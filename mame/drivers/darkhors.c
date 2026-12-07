@@ -1,72 +1,62 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-                            -= Dark Horse =-
-
-                driver by   Luca Elia (l.elia@tin.it)
-
-A bootleg of 1997 Seta's "Jockey Club II" on inferior hardware:
-
-|-----------------------------------------------------------|
-|  M6295    SND              GM76C512 GM76C512  |-------|   |
-|                            GM76C512 GM76C512  |ACTEL  |   |
-|      EEPROM         PRG1   GM76C512 GM76C512  |A40MX04|   |
-|                            GM76C512 GM76C512  |       |   |
-|                     PRG2                      |-------|   |
-|   |-------|                          62256   GM71C4260    |
-|   |ACTEL  |          3.6V_BATT       62256   GM71C4260    |
-|   |A40MX04| 68EC020      GAL                              |
-|   |       |              GAL                         GAL  |
-|J  |-------|                                               |
-|A                                           GFX1    GFX2   |
-|M                                                          |
-|M                                                   GFX3   |
-|A                                                          |
-|                                                    GFX4   |
-|  62256                                                    |
-|                                                    GFX5   |
-|  62256                       |-------|                    |
-|           62256              |ACTEL  |             GFX6   |
-|                              |A42MX09|                    |
-|           62256              |       |             GFX7   |
-|                              |-------|                    |
-|           GAL                                      GFX8   |
-|           GAL                                             |
-|           36MHz                                           |
-|-----------------------------------------------------------|
-
-Notes:
-
-- Sprite ram is parsed and converted from the original format (gdfs zooming sprites +
-  ssv row sprites?, see ssv.c) to this harware's plain sprites + 2 tilemaps.
-- During boot press: Test (F1) for test menu; Service (9) for config menu.
-- This game uses 72 input keys!
-
-To do:
-
-- Emulate coin double sensor. At the moment you will need to enter the config menu
-  (9 during boot), change to single sensor, press 9 again then 1 to save.
-- Remove the patch to pass the eeprom test.
-- Extend palette to 0x20000 entries (palette_start prevents more than 0x10000).
-- Fix the disalignment between sprites and tilemap (gap in the fence) during play,
-  without breaking the other screens, which are fine.
-- Implement a few missing inputs / outputs.
-- Correct clocks
-
-***************************************************************************/
+/*
+ *                             -= Dark Horse =-
+ *
+ *                 driver by   Luca Elia (l.elia@tin.it)
+ *
+ * A bootleg of 1997 Seta's "Jockey Club II" on inferior hardware:
+ *
+ * |-----------------------------------------------------------|
+ * |  M6295    SND              GM76C512 GM76C512  |-------|   |
+ * |                            GM76C512 GM76C512  |ACTEL  |   |
+ * |      EEPROM         PRG1   GM76C512 GM76C512  |A40MX04|   |
+ * |                            GM76C512 GM76C512  |       |   |
+ * |                     PRG2                      |-------|   |
+ * |   |-------|                          62256   GM71C4260    |
+ * |   |ACTEL  |          3.6V_BATT       62256   GM71C4260    |
+ * |   |A40MX04| 68EC020      GAL                              |
+ * |   |       |              GAL                         GAL  |
+ * |J  |-------|                                               |
+ * |A                                           GFX1    GFX2   |
+ * |M                                                          |
+ * |M                                                   GFX3   |
+ * |A                                                          |
+ * |                                                    GFX4   |
+ * |  62256                                                    |
+ * |                                                    GFX5   |
+ * |  62256                       |-------|                    |
+ * |           62256              |ACTEL  |             GFX6   |
+ * |                              |A42MX09|                    |
+ * |           62256              |       |             GFX7   |
+ * |                              |-------|                    |
+ * |           GAL                                      GFX8   |
+ * |           GAL                                             |
+ * |           36MHz                                           |
+ * |-----------------------------------------------------------|
+ *
+ * Notes:
+ *
+ * - Sprite ram is parsed and converted from the original format (gdfs zooming sprites +
+ *   ssv row sprites?, see ssv.c) to this harware's plain sprites + 2 tilemaps.
+ * - During boot press: Test (F1) for test menu; Service (9) for config menu.
+ * - This game uses 72 input keys!
+ *
+ * To do:
+ *
+ * - Emulate coin double sensor. At the moment you will need to enter the config menu
+ *   (9 during boot), change to single sensor, press 9 again then 1 to save.
+ * - Remove the patch to pass the eeprom test.
+ * - Extend palette to 0x20000 entries (palette_start prevents more than 0x10000).
+ * - Fix the disalignment between sprites and tilemap (gap in the fence) during play,
+ *   without breaking the other screens, which are fine.
+ * - Implement a few missing inputs / outputs.
+ * - Correct clocks
+ */
 
 #include "driver.h"
 #include "machine/eeprom.h"
 #include "sound/okim6295.h"
-
-/***************************************************************************
-
-
-                                Video Hardware
-
-
-***************************************************************************/
 
 VIDEO_START( darkhors );
 VIDEO_UPDATE( darkhors );
@@ -116,14 +106,14 @@ static void darkhors_draw_sprites(mame_bitmap *bitmap)
 		attr	=		(s[ 1 ] >> 16);
 		code	=		(s[ 1 ] & 0xffff);
 
-		// Last sprite
+		/* Last sprite */
 		if (sx & 0x8000) break;
 
 		flipx	=	0;
 		flipy	=	0;
 		color	=	(attr & 0x0200) ? (attr & 0x1ff) : (attr & 0x1ff) * 4;
 
-		// Sign extend the position
+		/* Sign extend the position */
 		sx	=	(sx & 0x1ff) - (sx & 0x200);
 		sy	=	(sy & 0x1ff) - (sy & 0x200);
 
@@ -187,26 +177,20 @@ VIDEO_UPDATE( darkhors )
 #endif
 }
 
-/***************************************************************************
-
-
-                                Memory Map
-
-
-***************************************************************************/
-
 static struct EEPROM_interface eeprom_interface =
 {
-	7,				// address bits 7
-	8,				// data bits    8
-	"*110",			// read         1 10 aaaaaaa
-	"*101",			// write        1 01 aaaaaaa dddddddd
-	"*111",			// erase        1 11 aaaaaaa
-	"*10000xxxx",	// lock         1 00 00xxxx
-	"*10011xxxx",	// unlock       1 00 11xxxx
+	7,				/* address bits 7 */
+	8,				/* data bits    8 */
+	"*110",			/* read         1 10 aaaaaaa */
+	"*101",			/* write        1 01 aaaaaaa dddddddd */
+	"*111",			/* erase        1 11 aaaaaaa */
+	"*10000xxxx",	/* lock         1 00 00xxxx */
+	"*10011xxxx",	/* unlock       1 00 11xxxx */
 	1,
-//  "*10001xxxx"    // write all    1 00 01xxxx dddddddd
-//  "*10010xxxx"    // erase all    1 00 10xxxx
+/*
+ * "*10001xxxx"    // write all    1 00 01xxxx dddddddd
+ * "*10010xxxx"    // erase all    1 00 10xxxx
+ */
 };
 
 NVRAM_HANDLER( darkhors )
@@ -220,7 +204,7 @@ NVRAM_HANDLER( darkhors )
 		if (file) EEPROM_load(file);
 		else
 		{
-			// Set the EEPROM to Factory Defaults
+			/* Set the EEPROM to Factory Defaults */
 			EEPROM_set_data(memory_region(REGION_USER1),(1<<7));
 		}
 	}
@@ -228,7 +212,7 @@ NVRAM_HANDLER( darkhors )
 
 READ32_HANDLER( darkhors_eeprom_r )
 {
-	// bit 31?
+	/* bit 31? */
 	return readinputport(4) | ((EEPROM_read_bit() & 1) << (7+16));
 }
 
@@ -239,13 +223,13 @@ WRITE32_HANDLER( darkhors_eeprom_w )
 
 	if ( ACCESSING_MSB32 )
 	{
-		// latch the bit
+		/* latch the bit */
 		EEPROM_write_bit(data & 0x04000000);
 
-		// reset line asserted: reset.
+		/* reset line asserted: reset. */
 		EEPROM_set_cs_line((data & 0x01000000) ? CLEAR_LINE : ASSERT_LINE );
 
-		// clock line asserted: write latch or select next bit to read
+		/* clock line asserted: write latch or select next bit to read */
 		EEPROM_set_clock_line((data & 0x02000000) ? ASSERT_LINE : CLEAR_LINE );
 	}
 }
@@ -292,7 +276,7 @@ static int mask_to_bit( int mask )
 
 static READ32_HANDLER( darkhors_input_sel_r )
 {
-	// from bit mask to bit number
+	/* from bit mask to bit number */
 	int bit_p1 = mask_to_bit((input_sel & 0x00ff0000) >> 16);
 	int bit_p2 = mask_to_bit((input_sel & 0xff000000) >> 24);
 
@@ -302,8 +286,7 @@ static READ32_HANDLER( darkhors_input_sel_r )
 
 static WRITE32_HANDLER( darkhors_unk1_w )
 {
-	// 0x1000 lockout
-//  if (ACCESSING_MSW32)    ui_popup("%04X",data >> 16);
+	/* 0x1000 lockout */
 }
 
 static ADDRESS_MAP_START( darkhors_readmem, ADDRESS_SPACE_PROGRAM, 32 )
@@ -333,68 +316,60 @@ static ADDRESS_MAP_START( darkhors_writemem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x874000, 0x87dfff) AM_WRITE( MWA32_RAM				)
 	AM_RANGE(0x87e000, 0x87ffff) AM_WRITE( MWA32_RAM				)	AM_BASE(&spriteram32)
 	AM_RANGE(0x880000, 0x89ffff) AM_WRITE( paletteram32_xBBBBBGGGGGRRRRR_dword_w)	AM_BASE(&paletteram32)
-	AM_RANGE(0x8a0000, 0x8bffff) AM_WRITE( MWA32_RAM				)	// this should still be palette ram!
+	AM_RANGE(0x8a0000, 0x8bffff) AM_WRITE( MWA32_RAM				)	/* this should still be palette ram! */
 	AM_RANGE(0x8c0120, 0x8c012f) AM_WRITE( MWA32_RAM				) AM_BASE(&darkhors_tmapscroll)
 	AM_RANGE(0x8c0130, 0x8c013f) AM_WRITE( MWA32_RAM				) AM_BASE(&darkhors_tmapscroll2)
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-
-
-                                Input Ports
-
-
-***************************************************************************/
-
 INPUT_PORTS_START( darkhors )
-	PORT_START	// IN0 - 580000
+	PORT_START	/* IN0 - 580000 */
 	PORT_BIT( 0xff7fffff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x00800000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("?") PORT_CODE(KEYCODE_RCONTROL)
 
-	PORT_START	// IN1 - 580004
+	PORT_START	/* IN1 - 580004 */
 	PORT_BIT( 0x0000ffff, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x00010000, IP_ACTIVE_LOW, IPT_BILL1 )	// bill in
-	PORT_BIT( 0x00020000, IP_ACTIVE_LOW, IPT_COIN1 )	// coin in s1
-	PORT_BIT( 0x00040000, IP_ACTIVE_LOW, IPT_COIN3 )	// coin in s2
-	PORT_BIT( 0x00080000, IP_ACTIVE_LOW, IPT_COIN1 )	// coin drop
-	PORT_BIT( 0x00100000, IP_ACTIVE_LOW, IPT_SPECIAL )	// hopper full
-	PORT_BIT( 0x01000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P1 Bet 1") PORT_CODE(KEYCODE_ENTER)	// bill in p2
-	PORT_BIT( 0x02000000, IP_ACTIVE_LOW, IPT_COIN2 )	// coin in s1 p2
-	PORT_BIT( 0x04000000, IP_ACTIVE_LOW, IPT_COIN4 )	// coin in s2 p2
-	PORT_BIT( 0x08000000, IP_ACTIVE_LOW, IPT_COIN2 )	// coin drop p2
-	PORT_BIT( 0x10000000, IP_ACTIVE_LOW, IPT_SPECIAL)	// hopper full p2
+	PORT_BIT( 0x00010000, IP_ACTIVE_LOW, IPT_BILL1 )	/* bill in */
+	PORT_BIT( 0x00020000, IP_ACTIVE_LOW, IPT_COIN1 )	/* coin in s1 */
+	PORT_BIT( 0x00040000, IP_ACTIVE_LOW, IPT_COIN3 )	/* coin in s2 */
+	PORT_BIT( 0x00080000, IP_ACTIVE_LOW, IPT_COIN1 )	/* coin drop */
+	PORT_BIT( 0x00100000, IP_ACTIVE_LOW, IPT_SPECIAL )	/* hopper full */
+	PORT_BIT( 0x01000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P1 Bet 1") PORT_CODE(KEYCODE_ENTER)	/* bill in p2 */
+	PORT_BIT( 0x02000000, IP_ACTIVE_LOW, IPT_COIN2 )	/* coin in s1 p2 */
+	PORT_BIT( 0x04000000, IP_ACTIVE_LOW, IPT_COIN4 )	/* coin in s2 p2 */
+	PORT_BIT( 0x08000000, IP_ACTIVE_LOW, IPT_COIN2 )	/* coin drop p2 */
+	PORT_BIT( 0x10000000, IP_ACTIVE_LOW, IPT_SPECIAL)	/* hopper full p2 */
 
-	PORT_START	// IN2 - 580400
+	PORT_START	/* IN2 - 580400 */
 	PORT_BIT( 0xfffcffff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x00010000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("0") PORT_CODE(KEYCODE_0_PAD)
 	PORT_BIT( 0x00020000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("9") PORT_CODE(KEYCODE_9_PAD)
 
-	PORT_START	// IN3 - 580420
+	PORT_START	/* IN3 - 580420 */
 	PORT_BIT( 0xfffcffff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x00010000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("0*") PORT_CODE(KEYCODE_0_PAD)
 	PORT_BIT( 0x00020000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("9*") PORT_CODE(KEYCODE_9_PAD)
 
-	PORT_START	// IN4 - 4e0080
+	PORT_START	/* IN4 - 4e0080 */
 	PORT_BIT( 0x0000ffff, IP_ACTIVE_LOW,  IPT_UNKNOWN )
-	PORT_BIT( 0x00010000, IP_ACTIVE_LOW,  IPT_SERVICE1 )	// config
-	PORT_BIT( 0x00020000, IP_ACTIVE_LOW,  IPT_SERVICE2 )	// reset
-	PORT_BIT( 0x00040000, IP_ACTIVE_LOW,  IPT_SERVICE3 )	// meter
-	PORT_BIT( 0x00080000, IP_ACTIVE_LOW,  IPT_SERVICE4 )	// lastgame
-	PORT_BIT( 0x00100000, IP_ACTIVE_LOW,  IPT_SERVICE  ) PORT_NAME(DEF_STR( Test )) PORT_CODE(KEYCODE_F1) // test
-	PORT_BIT( 0x00200000, IP_ACTIVE_LOW,  IPT_UNKNOWN  )	// door 1
-	PORT_BIT( 0x00400000, IP_ACTIVE_LOW,  IPT_UNKNOWN  )	// door 2
-	PORT_BIT( 0x00800000, IP_ACTIVE_HIGH, IPT_SPECIAL  )	// eeprom
-	PORT_BIT( 0x01000000, IP_ACTIVE_LOW,  IPT_START1   )	// start
-	PORT_BIT( 0x02000000, IP_ACTIVE_LOW,  IPT_OTHER ) PORT_NAME("P1 Payout") PORT_CODE(KEYCODE_LCONTROL)	// payout
-	PORT_BIT( 0x04000000, IP_ACTIVE_LOW,  IPT_OTHER ) PORT_NAME("P1 Cancel") PORT_CODE(KEYCODE_LALT)		// cancel
-	PORT_BIT( 0x08000000, IP_ACTIVE_LOW,  IPT_START2   ) 	// start p2
-	PORT_BIT( 0x10000000, IP_ACTIVE_LOW,  IPT_OTHER ) PORT_NAME("P2 Payout") PORT_CODE(KEYCODE_RCONTROL)	// payout p2
-	PORT_BIT( 0x20000000, IP_ACTIVE_LOW,  IPT_OTHER ) PORT_NAME("P2 Cancel") PORT_CODE(KEYCODE_RALT)		// cancel p2
+	PORT_BIT( 0x00010000, IP_ACTIVE_LOW,  IPT_SERVICE1 )	/* config */
+	PORT_BIT( 0x00020000, IP_ACTIVE_LOW,  IPT_SERVICE2 )	/* reset */
+	PORT_BIT( 0x00040000, IP_ACTIVE_LOW,  IPT_SERVICE3 )	/* meter */
+	PORT_BIT( 0x00080000, IP_ACTIVE_LOW,  IPT_SERVICE4 )	/* lastgame */
+	PORT_BIT( 0x00100000, IP_ACTIVE_LOW,  IPT_SERVICE  ) PORT_NAME(DEF_STR( Test )) PORT_CODE(KEYCODE_F1) /* test */
+	PORT_BIT( 0x00200000, IP_ACTIVE_LOW,  IPT_UNKNOWN  )	/* door 1 */
+	PORT_BIT( 0x00400000, IP_ACTIVE_LOW,  IPT_UNKNOWN  )	/* door 2 */
+	PORT_BIT( 0x00800000, IP_ACTIVE_HIGH, IPT_SPECIAL  )	/* eeprom */
+	PORT_BIT( 0x01000000, IP_ACTIVE_LOW,  IPT_START1   )	/* start */
+	PORT_BIT( 0x02000000, IP_ACTIVE_LOW,  IPT_OTHER ) PORT_NAME("P1 Payout") PORT_CODE(KEYCODE_LCONTROL)	/* payout */
+	PORT_BIT( 0x04000000, IP_ACTIVE_LOW,  IPT_OTHER ) PORT_NAME("P1 Cancel") PORT_CODE(KEYCODE_LALT)		/* cancel */
+	PORT_BIT( 0x08000000, IP_ACTIVE_LOW,  IPT_START2   ) 	/* start p2 */
+	PORT_BIT( 0x10000000, IP_ACTIVE_LOW,  IPT_OTHER ) PORT_NAME("P2 Payout") PORT_CODE(KEYCODE_RCONTROL)	/* payout p2 */
+	PORT_BIT( 0x20000000, IP_ACTIVE_LOW,  IPT_OTHER ) PORT_NAME("P2 Cancel") PORT_CODE(KEYCODE_RALT)		/* cancel p2 */
 	PORT_BIT( 0x40000000, IP_ACTIVE_LOW,  IPT_UNKNOWN  )
 	PORT_BIT( 0x80000000, IP_ACTIVE_LOW,  IPT_UNKNOWN  )
 
-	PORT_START	// IN5 - 580008(0)
+	PORT_START	/* IN5 - 580008(0) */
 	PORT_BIT( 0x0000ffff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x00010000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P1 Bet 1") PORT_CODE(KEYCODE_1_PAD)
 	PORT_BIT( 0x00020000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P1 Bet 2") PORT_CODE(KEYCODE_2_PAD)
@@ -404,16 +379,16 @@ INPUT_PORTS_START( darkhors )
 	PORT_BIT( 0x00200000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P1 Bet 6") PORT_CODE(KEYCODE_6_PAD)
 	PORT_BIT( 0x00400000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P1 Bet 7") PORT_CODE(KEYCODE_7_PAD)
 	PORT_BIT( 0x00800000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P1 Bet 8") PORT_CODE(KEYCODE_8_PAD)
-	PORT_BIT( 0x01000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 1") //PORT_CODE(KEYCODE_)
-	PORT_BIT( 0x02000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 2") //PORT_CODE(KEYCODE_)
-	PORT_BIT( 0x04000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 3") //PORT_CODE(KEYCODE_)
-	PORT_BIT( 0x08000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 4") //PORT_CODE(KEYCODE_)
-	PORT_BIT( 0x10000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 5") //PORT_CODE(KEYCODE_)
-	PORT_BIT( 0x20000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 6") //PORT_CODE(KEYCODE_)
-	PORT_BIT( 0x40000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 7") //PORT_CODE(KEYCODE_)
-	PORT_BIT( 0x80000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 8") //PORT_CODE(KEYCODE_)
+	PORT_BIT( 0x01000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 1") /* PORT_CODE(KEYCODE_) */
+	PORT_BIT( 0x02000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 2") /* PORT_CODE(KEYCODE_) */
+	PORT_BIT( 0x04000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 3") /* PORT_CODE(KEYCODE_) */
+	PORT_BIT( 0x08000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 4") /* PORT_CODE(KEYCODE_) */
+	PORT_BIT( 0x10000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 5") /* PORT_CODE(KEYCODE_) */
+	PORT_BIT( 0x20000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 6") /* PORT_CODE(KEYCODE_) */
+	PORT_BIT( 0x40000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 7") /* PORT_CODE(KEYCODE_) */
+	PORT_BIT( 0x80000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 8") /* PORT_CODE(KEYCODE_) */
 
-	PORT_START	// IN6 - 580008(1)
+	PORT_START	/* IN6 - 580008(1) */
 	PORT_BIT( 0x0000ffff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x00010000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P1 Bet 1-2") PORT_CODE(KEYCODE_Z)
 	PORT_BIT( 0x00020000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P1 Bet 1-3") PORT_CODE(KEYCODE_A)
@@ -423,16 +398,16 @@ INPUT_PORTS_START( darkhors )
 	PORT_BIT( 0x00200000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P1 Bet 1-7") PORT_CODE(KEYCODE_0_PAD)
 	PORT_BIT( 0x00400000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P1 Bet 1-8") PORT_CODE(KEYCODE_ENTER_PAD)
 	PORT_BIT( 0x00800000, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x01000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 1-2") //PORT_CODE(KEYCODE_)
-	PORT_BIT( 0x02000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 1-3") //PORT_CODE(KEYCODE_)
-	PORT_BIT( 0x04000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 1-4") //PORT_CODE(KEYCODE_)
-	PORT_BIT( 0x08000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 1-5") //PORT_CODE(KEYCODE_)
-	PORT_BIT( 0x10000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 1-6") //PORT_CODE(KEYCODE_)
-	PORT_BIT( 0x20000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 1-7") //PORT_CODE(KEYCODE_)
-	PORT_BIT( 0x40000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 1-8") //PORT_CODE(KEYCODE_)
+	PORT_BIT( 0x01000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 1-2") /* PORT_CODE(KEYCODE_) */
+	PORT_BIT( 0x02000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 1-3") /* PORT_CODE(KEYCODE_) */
+	PORT_BIT( 0x04000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 1-4") /* PORT_CODE(KEYCODE_) */
+	PORT_BIT( 0x08000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 1-5") /* PORT_CODE(KEYCODE_) */
+	PORT_BIT( 0x10000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 1-6") /* PORT_CODE(KEYCODE_) */
+	PORT_BIT( 0x20000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 1-7") /* PORT_CODE(KEYCODE_) */
+	PORT_BIT( 0x40000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 1-8") /* PORT_CODE(KEYCODE_) */
 	PORT_BIT( 0x80000000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN7 - 580008(2)
+	PORT_START	/* IN7 - 580008(2) */
 	PORT_BIT( 0x0000ffff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x00010000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P1 Bet 2-3") PORT_CODE(KEYCODE_X)
 	PORT_BIT( 0x00020000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P1 Bet 2-4") PORT_CODE(KEYCODE_S)
@@ -442,16 +417,16 @@ INPUT_PORTS_START( darkhors )
 	PORT_BIT( 0x00200000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P1 Bet 2-8") PORT_CODE(KEYCODE_DEL_PAD)
 	PORT_BIT( 0x00400000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x00800000, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x01000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 2-3") //PORT_CODE(KEYCODE_)
-	PORT_BIT( 0x02000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 2-4") //PORT_CODE(KEYCODE_)
-	PORT_BIT( 0x04000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 2-5") //PORT_CODE(KEYCODE_)
-	PORT_BIT( 0x08000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 2-6") //PORT_CODE(KEYCODE_)
-	PORT_BIT( 0x10000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 2-7") //PORT_CODE(KEYCODE_)
-	PORT_BIT( 0x20000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 2-8") //PORT_CODE(KEYCODE_)
+	PORT_BIT( 0x01000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 2-3") /* PORT_CODE(KEYCODE_) */
+	PORT_BIT( 0x02000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 2-4") /* PORT_CODE(KEYCODE_) */
+	PORT_BIT( 0x04000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 2-5") /* PORT_CODE(KEYCODE_) */
+	PORT_BIT( 0x08000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 2-6") /* PORT_CODE(KEYCODE_) */
+	PORT_BIT( 0x10000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 2-7") /* PORT_CODE(KEYCODE_) */
+	PORT_BIT( 0x20000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 2-8") /* PORT_CODE(KEYCODE_) */
 	PORT_BIT( 0x40000000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80000000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN - 580008(3)
+	PORT_START	/* IN - 580008(3) */
 	PORT_BIT( 0x0000ffff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x00010000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P1 Bet 3-4") PORT_CODE(KEYCODE_C)
 	PORT_BIT( 0x00020000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P1 Bet 3-5") PORT_CODE(KEYCODE_D)
@@ -461,16 +436,16 @@ INPUT_PORTS_START( darkhors )
 	PORT_BIT( 0x00200000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x00400000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x00800000, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x01000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 3-4") //PORT_CODE(KEYCODE_)
-	PORT_BIT( 0x02000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 3-5") //PORT_CODE(KEYCODE_)
-	PORT_BIT( 0x04000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 3-6") //PORT_CODE(KEYCODE_)
-	PORT_BIT( 0x08000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 3-7") //PORT_CODE(KEYCODE_)
-	PORT_BIT( 0x10000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 3-8") //PORT_CODE(KEYCODE_)
+	PORT_BIT( 0x01000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 3-4") /* PORT_CODE(KEYCODE_) */
+	PORT_BIT( 0x02000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 3-5") /* PORT_CODE(KEYCODE_) */
+	PORT_BIT( 0x04000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 3-6") /* PORT_CODE(KEYCODE_) */
+	PORT_BIT( 0x08000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 3-7") /* PORT_CODE(KEYCODE_) */
+	PORT_BIT( 0x10000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 3-8") /* PORT_CODE(KEYCODE_) */
 	PORT_BIT( 0x20000000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x40000000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80000000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN8 - 580008(4)
+	PORT_START	/* IN8 - 580008(4) */
 	PORT_BIT( 0x0000ffff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x00010000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P1 Bet 4-5") PORT_CODE(KEYCODE_V)
 	PORT_BIT( 0x00020000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P1 Bet 4-6") PORT_CODE(KEYCODE_F)
@@ -480,16 +455,16 @@ INPUT_PORTS_START( darkhors )
 	PORT_BIT( 0x00200000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x00400000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x00800000, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x01000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 4-5") //PORT_CODE(KEYCODE_)
-	PORT_BIT( 0x02000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 4-6") //PORT_CODE(KEYCODE_)
-	PORT_BIT( 0x04000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 4-7") //PORT_CODE(KEYCODE_)
-	PORT_BIT( 0x08000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 4-8") //PORT_CODE(KEYCODE_)
+	PORT_BIT( 0x01000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 4-5") /* PORT_CODE(KEYCODE_) */
+	PORT_BIT( 0x02000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 4-6") /* PORT_CODE(KEYCODE_) */
+	PORT_BIT( 0x04000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 4-7") /* PORT_CODE(KEYCODE_) */
+	PORT_BIT( 0x08000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 4-8") /* PORT_CODE(KEYCODE_) */
 	PORT_BIT( 0x10000000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x20000000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x40000000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80000000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN9 - 580008(5)
+	PORT_START	/* IN9 - 580008(5) */
 	PORT_BIT( 0x0000ffff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x00010000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P1 Bet 5-6") PORT_CODE(KEYCODE_B)
 	PORT_BIT( 0x00020000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P1 Bet 5-7") PORT_CODE(KEYCODE_G)
@@ -499,16 +474,16 @@ INPUT_PORTS_START( darkhors )
 	PORT_BIT( 0x00200000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x00400000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x00800000, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x01000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 5-6") //PORT_CODE(KEYCODE_)
-	PORT_BIT( 0x02000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 5-7") //PORT_CODE(KEYCODE_)
-	PORT_BIT( 0x04000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 5-8") //PORT_CODE(KEYCODE_)
+	PORT_BIT( 0x01000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 5-6") /* PORT_CODE(KEYCODE_) */
+	PORT_BIT( 0x02000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 5-7") /* PORT_CODE(KEYCODE_) */
+	PORT_BIT( 0x04000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 5-8") /* PORT_CODE(KEYCODE_) */
 	PORT_BIT( 0x08000000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x10000000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x20000000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x40000000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80000000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN10 - 580008(6)
+	PORT_START	/* IN10 - 580008(6) */
 	PORT_BIT( 0x0000ffff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x00010000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P1 Bet 6-7") PORT_CODE(KEYCODE_N)
 	PORT_BIT( 0x00020000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P1 Bet 6-8") PORT_CODE(KEYCODE_H)
@@ -518,8 +493,8 @@ INPUT_PORTS_START( darkhors )
 	PORT_BIT( 0x00200000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x00400000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x00800000, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x01000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 6-7") //PORT_CODE(KEYCODE_)
-	PORT_BIT( 0x02000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 6-8") //PORT_CODE(KEYCODE_)
+	PORT_BIT( 0x01000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 6-7") /* PORT_CODE(KEYCODE_) */
+	PORT_BIT( 0x02000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 6-8") /* PORT_CODE(KEYCODE_) */
 	PORT_BIT( 0x04000000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x08000000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x10000000, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -527,7 +502,7 @@ INPUT_PORTS_START( darkhors )
 	PORT_BIT( 0x40000000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80000000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN11 - 580008(7)
+	PORT_START	/* IN11 - 580008(7) */
 	PORT_BIT( 0x0000ffff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x00010000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P1 Bet 7-8") PORT_CODE(KEYCODE_M)
 	PORT_BIT( 0x00020000, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -537,7 +512,7 @@ INPUT_PORTS_START( darkhors )
 	PORT_BIT( 0x00200000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x00400000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x00800000, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x01000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 7-8") //PORT_CODE(KEYCODE_)
+	PORT_BIT( 0x01000000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("P2 Bet 7-8") /* PORT_CODE(KEYCODE_) */
 	PORT_BIT( 0x02000000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x04000000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x08000000, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -546,14 +521,6 @@ INPUT_PORTS_START( darkhors )
 	PORT_BIT( 0x40000000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80000000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
-
-/***************************************************************************
-
-
-                                Gfx Layouts
-
-
-***************************************************************************/
 
 static gfx_layout layout_16x16x8 =
 {
@@ -571,17 +538,9 @@ static gfx_layout layout_16x16x8 =
 
 static gfx_decode darkhors_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &layout_16x16x8, 0, 0x10000/64 },	// color codes should be doubled
+	{ REGION_GFX1, 0, &layout_16x16x8, 0, 0x10000/64 },	/* color codes should be doubled */
 	{ -1 }
 };
-
-/***************************************************************************
-
-
-                                Machine Drivers
-
-
-***************************************************************************/
 
 static INTERRUPT_GEN( darkhors )
 {
@@ -594,7 +553,7 @@ static INTERRUPT_GEN( darkhors )
 }
 
 static MACHINE_DRIVER_START( darkhors )
-	MDRV_CPU_ADD(M68EC020, 12000000) // 36MHz/3 ??
+	MDRV_CPU_ADD(M68EC020, 12000000) /* 36MHz/3 ?? */
 	MDRV_CPU_PROGRAM_MAP(darkhors_readmem,darkhors_writemem)
 	MDRV_CPU_VBLANK_INT(darkhors,3)
 
@@ -616,21 +575,13 @@ static MACHINE_DRIVER_START( darkhors )
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
-	MDRV_SOUND_ADD(OKIM6295, 4000)	// ??
+	MDRV_SOUND_ADD(OKIM6295, 4000)	/* ?? */
 	MDRV_SOUND_CONFIG(okim6295_interface_region_1)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
-/***************************************************************************
-
-
-                                ROMs Loading
-
-
-***************************************************************************/
-
 ROM_START( darkhors )
-	ROM_REGION( 0x100000, REGION_CPU1, 0 )	// 68EC020 code
+	ROM_REGION( 0x100000, REGION_CPU1, 0 )	/* 68EC020 code */
 	ROM_LOAD32_WORD_SWAP( "prg2", 0x00000, 0x80000, CRC(f2ec5818) SHA1(326937a331496880f517f41b0b8ab54e55fd7af7) )
 	ROM_LOAD32_WORD_SWAP( "prg1", 0x00002, 0x80000, CRC(b80f8f59) SHA1(abc26dd8b36da0d510978364febe385f69fb317f) )
 
@@ -641,36 +592,34 @@ ROM_START( darkhors )
 	ROM_LOAD( "gfx4", 0x180000, 0x80000, CRC(f28407ab) SHA1(47933719cff8099fc079fd736b4b08176f3aff66) )
 	ROM_LOAD( "gfx5", 0x200000, 0x80000, CRC(281402cd) SHA1(77f8e5e02c6e7161299c06e65a078c1cdda1ba66) )
 	ROM_LOAD( "gfx6", 0x280000, 0x80000, CRC(8ea0149b) SHA1(7792fd7e07a7baa4e15f50b6528c78fb15b40b40) )
-	ROM_LOAD( "gfx7", 0x300000, 0x80000, BAD_DUMP CRC(504bf849) SHA1(13a184ec9e176371808938015111f8918cb4df7d) ) // FIXED BITS (11111111)
-	ROM_FILL(         0x300000, 0x80000, 0 ) // a zero-fill seems fine
-	ROM_LOAD( "gfx8", 0x380000, 0x80000, CRC(590bec2a) SHA1(7fdbb21f1a3eccde65e91eb2443a0e01487c59c3) ) // 000xxxxxxxxxxxxxxxx = 0x00
+	ROM_LOAD( "gfx7", 0x300000, 0x80000, BAD_DUMP CRC(504bf849) SHA1(13a184ec9e176371808938015111f8918cb4df7d) ) /* FIXED BITS (11111111) */
+	ROM_FILL(         0x300000, 0x80000, 0 ) /* a zero-fill seems fine */
+	ROM_LOAD( "gfx8", 0x380000, 0x80000, CRC(590bec2a) SHA1(7fdbb21f1a3eccde65e91eb2443a0e01487c59c3) ) /* 000xxxxxxxxxxxxxxxx = 0x00 */
 
-	ROM_REGION( 0x80000, REGION_SOUND1, 0 )	// Samples
+	ROM_REGION( 0x80000, REGION_SOUND1, 0 )	/* Samples */
 	ROM_LOAD( "snd", 0x00000, 0x80000, CRC(7aeb12d3) SHA1(3e81725fc206baa7559da87552a0cd73b7616155) )
 
-	ROM_REGION( 0x80, REGION_USER1, 0 )	// EEPROM
-	ROM_LOAD( "eeprom", 0x000, 0x080, CRC(1f434f66) SHA1(e1bee11d83fb72aed9c312bdc794d8b9a6645534) ) // (SETA1997JC2W400 )
+	ROM_REGION( 0x80, REGION_USER1, 0 )	/* EEPROM */
+	ROM_LOAD( "eeprom", 0x000, 0x080, CRC(1f434f66) SHA1(e1bee11d83fb72aed9c312bdc794d8b9a6645534) ) /* (SETA1997JC2W400 ) */
 ROM_END
 
-/***************************************************************************
-
-                Jockey Club II (v1.12X, older hardware)
-
-Parent of the bootleg above. The original ST-0020 + ST-0016 hardware
-is not emulated, this entry is present only to provide the parent romset.
-
-***************************************************************************/
+/*
+ *                 Jockey Club II (v1.12X, older hardware)
+ *
+ * Parent of the bootleg above. The original ST-0020 + ST-0016 hardware
+ * is not emulated, this entry is present only to provide the parent romset.
+ */
 
 ROM_START( jclub2v112 )
 	ROM_REGION( 0x280000, REGION_CPU1, 0 )
-	ROM_LOAD16_WORD_SWAP( "sx006b-01.u26", 0x000000, 0x200000, CRC(f730dded) SHA1(efb966dcb98440a072d4825ef2788c85acdfd103) ) // v1.01  (1995 A   101, 20 FEB. 1995)
-	ROM_LOAD16_WORD_SWAP( "jc2-112x.u27",  0x200000, 0x080000, CRC(e1ab93bd) SHA1(78b618b3f7819bd5351ebf949f328fec7795cec9) ) // v1.12X (1996 4/5 112,  3 JUN. 1996)
+	ROM_LOAD16_WORD_SWAP( "sx006b-01.u26", 0x000000, 0x200000, CRC(f730dded) SHA1(efb966dcb98440a072d4825ef2788c85acdfd103) ) /* v1.01  (1995 A   101, 20 FEB. 1995) */
+	ROM_LOAD16_WORD_SWAP( "jc2-112x.u27",  0x200000, 0x080000, CRC(e1ab93bd) SHA1(78b618b3f7819bd5351ebf949f328fec7795cec9) ) /* v1.12X (1996 4/5 112,  3 JUN. 1996) */
 
-	ROM_REGION( 0x80000, REGION_CPU2, 0 ) // z80 core (used for sound)
-	ROM_LOAD( "sx006-04.u87", 0x00000, 0x80000, CRC(a87adedd) SHA1(1cd5af2d03738fff2230b46241659179467c828c) )  // SoundDriverV1.26
+	ROM_REGION( 0x80000, REGION_CPU2, 0 ) /* z80 core (used for sound) */
+	ROM_LOAD( "sx006-04.u87", 0x00000, 0x80000, CRC(a87adedd) SHA1(1cd5af2d03738fff2230b46241659179467c828c) )  /* SoundDriverV1.26 */
 
-	ROM_REGION( 0x100, REGION_USER1, 0 ) // EEPROM
-	ROM_LOAD16_WORD_SWAP( "eeprom_jc2v112", 0x000, 0x100, CRC(be1d26f9) SHA1(1b6c6fd1c3298439206d73cb934dd1c30aee8a6c) ) // (SETA1996JC24112E)
+	ROM_REGION( 0x100, REGION_USER1, 0 ) /* EEPROM */
+	ROM_LOAD16_WORD_SWAP( "eeprom_jc2v112", 0x000, 0x100, CRC(be1d26f9) SHA1(1b6c6fd1c3298439206d73cb934dd1c30aee8a6c) ) /* (SETA1996JC24112E) */
 ROM_END
 
 static MACHINE_DRIVER_START( jclub2v112 )
@@ -685,14 +634,6 @@ static MACHINE_DRIVER_START( jclub2v112 )
 	MDRV_PALETTE_LENGTH(2)
 MACHINE_DRIVER_END
 
-/***************************************************************************
-
-
-                                Game Drivers
-
-
-***************************************************************************/
-
 static DRIVER_INIT( darkhors )
 {
 	UINT32 *rom    = (UINT32 *) memory_region(REGION_CPU1);
@@ -701,7 +642,7 @@ static DRIVER_INIT( darkhors )
 	int i;
 
 #if 1
-	// eeprom error patch
+	/* eeprom error patch */
 	rom[0x0444c/4]	=	0x02b34e71;
 	rom[0x04450/4]	=	0x4e710839;
 
@@ -709,12 +650,14 @@ static DRIVER_INIT( darkhors )
 	rom[0x04600/4]	=	0x4e714eb9;
 #endif
 
-	// the dumped eeprom bytes are in a different order (offset 0x00, 0x40, 0x01, 0x41, ...)
-	// the eeprom contains the game ID, which must be valid for it to boot
+	/*
+	 * the dumped eeprom bytes are in a different order (offset 0x00, 0x40, 0x01, 0x41, ...)
+	 * the eeprom contains the game ID, which must be valid for it to boot
+	 */
 	for (i = 0; i < (1<<7); i++)
 		temp[i] = eeprom[((i & 0x3f) << 1) | ((i >> 6) & 1)];
 	memcpy(eeprom, temp, sizeof(temp));
 }
 
 GAME( 1996, jclub2v112, 0,        jclub2v112, darkhors, 0,        ROT0, "Seta",    "Jockey Club II (v1.12X, older hardware)", GAME_NOT_WORKING | GAME_NO_SOUND )
-GAME( 2001, darkhors, jclub2v112, darkhors, darkhors, darkhors, ROT0, "bootleg", "Dark Horse (USA v4.00, bootleg of Jockey Club II)", GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING ) // inserting coin doesn't work
+GAME( 2001, darkhors, jclub2v112, darkhors, darkhors, darkhors, ROT0, "bootleg", "Dark Horse (USA v4.00, bootleg of Jockey Club II)", GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING ) /* inserting coin doesn't work */

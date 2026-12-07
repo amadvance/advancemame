@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Farfetch'd
-/* Speed Spin Vidhrdw, see driver file for notes */
+/*
+ * Speed Spin Vidhrdw, see driver file for notes
+ */
 
 #include "driver.h"
 
@@ -99,7 +101,7 @@ VIDEO_UPDATE(speedspn)
 		return;
 	}
 
-	tilemap_set_scrollx(speedspn_tilemap,0, 0x100); // verify
+	tilemap_set_scrollx(speedspn_tilemap,0, 0x100); /* verify */
 	tilemap_draw(bitmap,cliprect,speedspn_tilemap,0,0);
 	speedspn_drawsprites(bitmap,cliprect);
 }

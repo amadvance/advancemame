@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Angelo Salese, ramacat
-/***************************************************************************
-
-    xavix.h
-
-    XaviX TV games
-
-***************************************************************************/
+/*
+ * XaviX TV games
+ */
 
 #ifndef XAVIX_H
 #define XAVIX_H

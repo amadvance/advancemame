@@ -1,14 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Alex Pasadyn, Howie Cohen, Frank Palazzolo, Ernesto Corvi, Aaron Giles
-/*************************************************************************
-
-    Sega Z80-3D system
-
-*************************************************************************/
+/*
+ * Sega Z80-3D system
+ */
 
 #include "sound/discrete.h"
-
-/*----------- defined in machine/turbo.c -----------*/
 
 extern UINT8 turbo_opa, turbo_opb, turbo_opc;
 extern UINT8 turbo_ipa, turbo_ipb, turbo_ipc;
@@ -40,8 +36,6 @@ READ8_HANDLER( buckrog_port_2_r );
 READ8_HANDLER( buckrog_port_3_r );
 
 
-/*----------- defined in sndhrdw/turbo.c -----------*/
-
 extern struct discrete_sound_block turbo_sound_interface[];
 
 WRITE8_HANDLER( turbo_sound_A_w );
@@ -55,8 +49,6 @@ WRITE8_HANDLER( subroc3d_sound_C_w );
 WRITE8_HANDLER( buckrog_sound_A_w );
 WRITE8_HANDLER( buckrog_sound_B_w );
 
-
-/*----------- defined in vidhrdw/turbo.c -----------*/
 
 extern UINT8 *sega_sprite_position;
 extern UINT8 turbo_collision;

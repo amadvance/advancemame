@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*****************************************************************************
-
-    knmidasm.c - a Konami CPU opcode disassembler
-
-*****************************************************************************/
+/*
+ * A Konami CPU opcode disassembler
+ */
 
 #include "debugger.h"
 #include "konami.h"
@@ -15,283 +13,273 @@
 #endif
 
 /*
-
-0x08 leax indexed
-0x09 leay indexed (not confirmed)
-0x0a leau indexed
-0x0b leas indexed (not confirmed)
-
-0x0c pushs xx
-0x0d pushu xx (not confirmed)
-0x0e pulls xx
-0x0f pulls xx (not confirmed)
-
-0x10 lda xx
-0x11 ldb xx
-0x12 lda indexed
-0x13 ldb indexed
-
-0x14 adda xx
-0x15 addb xx (not confirmed)
-0x16 adda indexed (not confirmed)
-0x17 addb indexed
-
-0x18 adca xx
-0x19 adcb xx (not confirmed)
-0x1a adca indexed (not confirmed)
-0x1b adcb indexed (not confirmed)
-
-0x1c suba xx
-0x1d subb xx
-0x1e suba indexed
-0x1f subb indexed
-
-0x20 sbca xx
-0x21 sbcb xx
-0x22 sbca indexed
-0x23 sbcb indexed
-
-0x24 anda xx
-0x25 andb xx
-0x26 anda indexed
-0x27 andb indexed
-
-0x28 bita xx
-0x29 bitb xx
-0x2a bita indexed
-0x2b bitb indexed
-
-0x2c eora xx
-0x2d eorb xx
-0x2e eora indexed
-0x2f eorb indexed
-
-0x30 ora xx
-0x31 orb xx
-0x32 ora indexed
-0x33 orb indexed
-
-0x34 cmpa xx
-0x35 cmpb xx
-0x36 cmpa indexed
-0x37 cmpb indexed
-
-CUSTOM OPCODE: Set Address lines 16-23
---------------------------------------
-0x38 setlines xx
-0x39 setlines indexed
-
-The eight bits taken as parameter set address lines 16 to 23.
-
-
-0x3a sta indexed
-0x3b stb indexed
-0x3c andcc
-0x3d orcc
-
-0x3e exg xx
-0x3f tfr xx
-
-0x40 ldd xx xx
-0x41 ldd indexed
-0x42 ldx xx xx
-0x43 ldx indexed
-0x44 ldy xx xx
-0x45 ldy indexed (not confirmed)
-0x46 ldu xx xx
-0x47 ldu indexed
-0x48 lds xx xx
-0x49 lds indexed (not confirmed)
-
-0x4a cmpd xx xx
-0x4b cmpd indexed
-0x4c cmpx xx xx
-0x4d cmpx indexed
-0x4e cmpy xx xx (not confirmed)
-0x4f cmpy indexed (not confirmed)
-0x50 cmpu xx xx (not confirmed)
-0x51 cmpu indexed (not confirmed)
-0x52 cmps xx xx (not confirmed)
-0x53 cmps indexed (not confirmed)
-
-0x54 addd xx xx
-0x55 addd indexed (not confirmed)
-0x56 subd xx xx
-0x57 subd indexed (not confirmed)
-
-0x58 std indexed
-0x59 stx indexed
-0x5a sty indexed
-0x5b stu indexed
-0x5c sts indexed (not confirmed)
-
-
-BRANCH OPCODE TABLE :
----------------------
-
-Opcode  M6809   Konami
-BRA     20      60
-BRN     21      70
-BHI     22      61
-BLS     23      71
-BCC     24      62
-BCS     25      72
-BNE     26      63
-BEQ     27      73
-BVC     28      64
-BVS     29      74
-BPL     2a      65
-BMI     2b      75
-BGE     2c      66
-BLT     2d      76
-BGT     2e      67
-BLE     2f      77
-
-Long versions of the branchs are the number + 8.
-
-0x80 clra
-0x81 clrb
-0x82 clr indexed
-
-0x83 coma
-0x84 comb
-0x85 com indexed
-
-0x86 nega (not confirmed)
-0x87 negb (not confirmed)
-0x88 neg indexed (not confirmed)
-
-0x89 inca
-0x8a incb (not confirmed)
-0x8b inc indexed
-
-0x8c deca
-0x8d decb
-0x8e dec indexed
-
-0x8f rts
-
-0x90 tsta (not confirmed)
-0x91 tstb (not confirmed)
-0x92 tst indexed (not confirmed)
-
-0x93 lsra
-0x94 lsrb
-0x95 lsr indexed
-
-0x96 rora
-0x97 rorb
-0x98 ror indexed
-
-0x99 asra
-0x9a asrb
-0x9b asr indexed
-
-0x9c asla
-0x9d aslb
-0x9e asl indexed
-
-0x9f rti
-
-0xa0 rola
-0xa1 rolb
-0xa2 rol indexed
-
-0xa3 lsrw indexed ( not confirmed )
-0xa4 rorw indexed ( not confirmed )
-0xa5 asrw indexed ( not confirmed )
-0xa6 aslw indexed ( not confirmed )
-0xa7 rolw indexed ( not confirmed )
-
-0xa8 jmp indexed
-0xa9 jsr indexed
-0xaa bsr xx
-0xab lbsr xx xx
-0xac decb,jnz xx
-0xad decx,jnz xx
-0xae nop
-
-0xb0 abx
-0xb1 daa
-0xb2 sex
-
-0xb3 mul
-
-0xb4 lmul    x:y = x * y
-
-0xb5 divx    x = ( x / b ), b = ( x % b )
-
-CUSTOM OPCODE: BlockMove (y,x,u):
----------------------------------
-0xb6 bmove y,x,u
-
-y = pointer to source address
-x = pointer to destination address
-u = bytes to move
-
-One byte is copied at a time and x and y get incremented for each access.
-
-CUSTOM OPCODE: Move (y,x,u):
----------------------------------
-0xb7 move y,x,u
-
-y = pointer to source address
-x = pointer to destination address
-u = counter
-
-Copy ONE byte, increment x and y, decrement u.
-
-0xb8 lsrd xx
-0xb9 lsrd indexed
-0xba rord xx ( not confirmed )
-0xbb rord indexed ( not confirmed )
-0xbc asrd xx ( not confirmed )
-0xbd asrd indexed ( not confirmed )
-0xbe asld xx
-0xbf asld indexed ( not confirmed )
-0xc0 rold xx ( not confirmed )
-0xc1 rold indexed ( not confirmed )
-
-0xc2 clrd
-0xc3 clrw indexed ( clears an entire word ) ( not confirmed )
-
-0xc4 negd (not confirmed )
-0xc5 negw indexed
-
-0xc6 incd (not confirmed )
-0xc7 incw indexed
-
-0xc8 decd (not confirmed )
-0xc9 decw indexed
-
-0xca tstd
-0xcb tstw indexed
-
-0xcc absa
-0xcd absb
-0xce absd
-
-CUSTOM OPCODE: BlockSet (a,x,u):
----------------------------------
-0xcf bset a,x,u
-
-a = source data
-x = pointer to destination address
-u = bytes to move
-
-One byte is copied at a time and x get incremented for each access.
-
-CUSTOM OPCODE: BlockSet (d,x,u): (not confirmed)
---------------------------------
-0xd0 bset d,x,u
-
-d = source data
-x = pointer to destination address
-u = bytes to move/2
-
-Two bytes are copied at a time and x get incremented twice for each access.
-
-*/
+ * 0x08 leax indexed
+ * 0x09 leay indexed (not confirmed)
+ * 0x0a leau indexed
+ * 0x0b leas indexed (not confirmed)
+ *
+ * 0x0c pushs xx
+ * 0x0d pushu xx (not confirmed)
+ * 0x0e pulls xx
+ * 0x0f pulls xx (not confirmed)
+ *
+ * 0x10 lda xx
+ * 0x11 ldb xx
+ * 0x12 lda indexed
+ * 0x13 ldb indexed
+ *
+ * 0x14 adda xx
+ * 0x15 addb xx (not confirmed)
+ * 0x16 adda indexed (not confirmed)
+ * 0x17 addb indexed
+ *
+ * 0x18 adca xx
+ * 0x19 adcb xx (not confirmed)
+ * 0x1a adca indexed (not confirmed)
+ * 0x1b adcb indexed (not confirmed)
+ *
+ * 0x1c suba xx
+ * 0x1d subb xx
+ * 0x1e suba indexed
+ * 0x1f subb indexed
+ *
+ * 0x20 sbca xx
+ * 0x21 sbcb xx
+ * 0x22 sbca indexed
+ * 0x23 sbcb indexed
+ *
+ * 0x24 anda xx
+ * 0x25 andb xx
+ * 0x26 anda indexed
+ * 0x27 andb indexed
+ *
+ * 0x28 bita xx
+ * 0x29 bitb xx
+ * 0x2a bita indexed
+ * 0x2b bitb indexed
+ *
+ * 0x2c eora xx
+ * 0x2d eorb xx
+ * 0x2e eora indexed
+ * 0x2f eorb indexed
+ *
+ * 0x30 ora xx
+ * 0x31 orb xx
+ * 0x32 ora indexed
+ * 0x33 orb indexed
+ *
+ * 0x34 cmpa xx
+ * 0x35 cmpb xx
+ * 0x36 cmpa indexed
+ * 0x37 cmpb indexed
+ *
+ * CUSTOM OPCODE: Set Address lines 16-23
+ * 0x38 setlines xx
+ * 0x39 setlines indexed
+ *
+ * The eight bits taken as parameter set address lines 16 to 23.
+ *
+ * 0x3a sta indexed
+ * 0x3b stb indexed
+ * 0x3c andcc
+ * 0x3d orcc
+ *
+ * 0x3e exg xx
+ * 0x3f tfr xx
+ *
+ * 0x40 ldd xx xx
+ * 0x41 ldd indexed
+ * 0x42 ldx xx xx
+ * 0x43 ldx indexed
+ * 0x44 ldy xx xx
+ * 0x45 ldy indexed (not confirmed)
+ * 0x46 ldu xx xx
+ * 0x47 ldu indexed
+ * 0x48 lds xx xx
+ * 0x49 lds indexed (not confirmed)
+ *
+ * 0x4a cmpd xx xx
+ * 0x4b cmpd indexed
+ * 0x4c cmpx xx xx
+ * 0x4d cmpx indexed
+ * 0x4e cmpy xx xx (not confirmed)
+ * 0x4f cmpy indexed (not confirmed)
+ * 0x50 cmpu xx xx (not confirmed)
+ * 0x51 cmpu indexed (not confirmed)
+ * 0x52 cmps xx xx (not confirmed)
+ * 0x53 cmps indexed (not confirmed)
+ *
+ * 0x54 addd xx xx
+ * 0x55 addd indexed (not confirmed)
+ * 0x56 subd xx xx
+ * 0x57 subd indexed (not confirmed)
+ *
+ * 0x58 std indexed
+ * 0x59 stx indexed
+ * 0x5a sty indexed
+ * 0x5b stu indexed
+ * 0x5c sts indexed (not confirmed)
+ *
+ * BRANCH OPCODE TABLE :
+ *
+ * Opcode  M6809   Konami
+ * BRA     20      60
+ * BRN     21      70
+ * BHI     22      61
+ * BLS     23      71
+ * BCC     24      62
+ * BCS     25      72
+ * BNE     26      63
+ * BEQ     27      73
+ * BVC     28      64
+ * BVS     29      74
+ * BPL     2a      65
+ * BMI     2b      75
+ * BGE     2c      66
+ * BLT     2d      76
+ * BGT     2e      67
+ * BLE     2f      77
+ *
+ * Long versions of the branchs are the number + 8.
+ *
+ * 0x80 clra
+ * 0x81 clrb
+ * 0x82 clr indexed
+ *
+ * 0x83 coma
+ * 0x84 comb
+ * 0x85 com indexed
+ *
+ * 0x86 nega (not confirmed)
+ * 0x87 negb (not confirmed)
+ * 0x88 neg indexed (not confirmed)
+ *
+ * 0x89 inca
+ * 0x8a incb (not confirmed)
+ * 0x8b inc indexed
+ *
+ * 0x8c deca
+ * 0x8d decb
+ * 0x8e dec indexed
+ *
+ * 0x8f rts
+ *
+ * 0x90 tsta (not confirmed)
+ * 0x91 tstb (not confirmed)
+ * 0x92 tst indexed (not confirmed)
+ *
+ * 0x93 lsra
+ * 0x94 lsrb
+ * 0x95 lsr indexed
+ *
+ * 0x96 rora
+ * 0x97 rorb
+ * 0x98 ror indexed
+ *
+ * 0x99 asra
+ * 0x9a asrb
+ * 0x9b asr indexed
+ *
+ * 0x9c asla
+ * 0x9d aslb
+ * 0x9e asl indexed
+ *
+ * 0x9f rti
+ *
+ * 0xa0 rola
+ * 0xa1 rolb
+ * 0xa2 rol indexed
+ *
+ * 0xa3 lsrw indexed ( not confirmed )
+ * 0xa4 rorw indexed ( not confirmed )
+ * 0xa5 asrw indexed ( not confirmed )
+ * 0xa6 aslw indexed ( not confirmed )
+ * 0xa7 rolw indexed ( not confirmed )
+ *
+ * 0xa8 jmp indexed
+ * 0xa9 jsr indexed
+ * 0xaa bsr xx
+ * 0xab lbsr xx xx
+ * 0xac decb,jnz xx
+ * 0xad decx,jnz xx
+ * 0xae nop
+ *
+ * 0xb0 abx
+ * 0xb1 daa
+ * 0xb2 sex
+ *
+ * 0xb3 mul
+ *
+ * 0xb4 lmul    x:y = x * y
+ *
+ * 0xb5 divx    x = ( x / b ), b = ( x % b )
+ *
+ * CUSTOM OPCODE: BlockMove (y,x,u):
+ * 0xb6 bmove y,x,u
+ *
+ * y = pointer to source address
+ * x = pointer to destination address
+ * u = bytes to move
+ *
+ * One byte is copied at a time and x and y get incremented for each access.
+ *
+ * CUSTOM OPCODE: Move (y,x,u):
+ * 0xb7 move y,x,u
+ *
+ * y = pointer to source address
+ * x = pointer to destination address
+ * u = counter
+ *
+ * Copy ONE byte, increment x and y, decrement u.
+ *
+ * 0xb8 lsrd xx
+ * 0xb9 lsrd indexed
+ * 0xba rord xx ( not confirmed )
+ * 0xbb rord indexed ( not confirmed )
+ * 0xbc asrd xx ( not confirmed )
+ * 0xbd asrd indexed ( not confirmed )
+ * 0xbe asld xx
+ * 0xbf asld indexed ( not confirmed )
+ * 0xc0 rold xx ( not confirmed )
+ * 0xc1 rold indexed ( not confirmed )
+ *
+ * 0xc2 clrd
+ * 0xc3 clrw indexed ( clears an entire word ) ( not confirmed )
+ *
+ * 0xc4 negd (not confirmed )
+ * 0xc5 negw indexed
+ *
+ * 0xc6 incd (not confirmed )
+ * 0xc7 incw indexed
+ *
+ * 0xc8 decd (not confirmed )
+ * 0xc9 decw indexed
+ *
+ * 0xca tstd
+ * 0xcb tstw indexed
+ *
+ * 0xcc absa
+ * 0xcd absb
+ * 0xce absd
+ *
+ * CUSTOM OPCODE: BlockSet (a,x,u):
+ * 0xcf bset a,x,u
+ *
+ * a = source data
+ * x = pointer to destination address
+ * u = bytes to move
+ *
+ * One byte is copied at a time and x get incremented for each access.
+ *
+ * CUSTOM OPCODE: BlockSet (d,x,u): (not confirmed)
+ * 0xd0 bset d,x,u
+ *
+ * d = source data
+ * x = pointer to destination address
+ * u = bytes to move/2
+ *
+ * Two bytes are copied at a time and x get incremented twice for each access.
+ */
 
 static unsigned byte_count;
 static unsigned local_pc;
@@ -553,12 +541,6 @@ static void do_addressing( char *buf ) {
 
 	calc_indexed( mode, buf );
 }
-
-/*********************************************************************************
-
-    Opcodes
-
-*********************************************************************************/
 
 static void illegal( char *buf ) {
 	sprintf( buf, "illegal/unknown " );
@@ -1581,12 +1563,6 @@ static void absb( char *buf ) {
 static void absd( char *buf ) {
 	sprintf( buf, "absd" );
 }
-
-/*********************************************************************************
-
-    Opcode Table
-
-*********************************************************************************/
 
 typedef struct {
 	void (*decode)( char *buf );

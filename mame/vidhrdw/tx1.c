@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Philip Bennett
-/***************************************************************************
-
-    Tatsumi TX-1/Buggy Boy hardware
-
-***************************************************************************/
+/*
+ * Tatsumi TX-1/Buggy Boy hardware
+ */
 #include "driver.h"
 #include "vidhrdw/res_net.h"
 #include "cpu/i86/i86.h"
@@ -257,8 +255,10 @@ static void tx1_draw_char(UINT8 *bitmap)
 	pix[NUM][3][0] = prom_a[0];			pix[NUM][3][1] = prom_b[0];			pix[NUM][3][2] = prom_c[0]; \
 }
 
-/* Cache the road color and select equations for all pixel and scanline
-   inputs. Only the road color register can invalidate the table. */
+/*
+ * Cache the road color and select equations for all pixel and scanline
+ * inputs. Only the road color register can invalidate the table.
+ */
 static UINT8 tx1_road_lut[64 * 4 * 64];
 static UINT16 tx1_road_lut_scol;
 static int tx1_road_lut_valid;

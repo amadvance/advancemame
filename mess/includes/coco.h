@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-	coco.h
-
-	CoCo/Dragon code
-
-*********************************************************************/
+/*
+ * CoCo/Dragon code
+ */
 
 #ifndef DRAGON_H
 #define DRAGON_H
@@ -20,19 +16,11 @@
 #define COCO_CPU_SPEED			(TIME_IN_HZ(COCO_CPU_SPEED_HZ))
 #define COCO_TIMER_CMPCARRIER	(COCO_CPU_SPEED * 0.25)
 
-/* ----------------------------------------------------------------------- *
- * from vidhrdw/coco.c                                                     *
- * ----------------------------------------------------------------------- */
-
 ATTR_CONST UINT8 coco_get_attributes(UINT8 c);
 
 VIDEO_START( dragon );
 VIDEO_START( coco );
 VIDEO_START( coco2b );
-
-/* ----------------------------------------------------------------------- *
- * from vidhrdw/coco3.c                                                    *
- * ----------------------------------------------------------------------- */
 
 VIDEO_START( coco3 );
 VIDEO_START( coco3p );
@@ -40,10 +28,6 @@ VIDEO_UPDATE( coco3 );
 WRITE8_HANDLER ( coco3_palette_w );
 UINT32 coco3_get_video_base(UINT8 ff9d_mask, UINT8 ff9e_mask);
 void coco3_vh_blink(void);
-
-/* ----------------------------------------------------------------------- *
- * from machine/coco.c                                                     *
- * ----------------------------------------------------------------------- */
 
 extern UINT8 coco3_gimereg[16];
 

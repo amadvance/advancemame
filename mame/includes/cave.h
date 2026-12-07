@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-    Cave hardware
-
-***************************************************************************/
-
-/*----------- defined in vidhrdw/cave.c -----------*/
+/*
+ * Cave hardware
+ */
 
 extern int cave_spritetype;
 extern int cave_kludge;

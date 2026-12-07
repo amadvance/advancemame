@@ -1,28 +1,24 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Midway/Williams Audio Boards
-    ----------------------------
-
-    6809 MEMORY MAP
-
-    Function                                  Address     R/W  Data
-    ---------------------------------------------------------------
-    Program RAM                               0000-07FF   R/W  D0-D7
-
-    Music (YM-2151)                           2000-2001   R/W  D0-D7
-
-    6821 PIA                                  4000-4003   R/W  D0-D7
-
-    HC55516 clock low, digit latch            6000        W    D0
-    HC55516 clock high                        6800        W    xx
-
-    Bank select                               7800        W    D0-D2
-
-    Banked Program ROM                        8000-FFFF   R    D0-D7
-
-****************************************************************************/
+/*
+ * Midway/Williams Audio Boards
+ *
+ * 6809 MEMORY MAP
+ *
+ * Function                                  Address     R/W  Data
+ * Program RAM                               0000-07FF   R/W  D0-D7
+ *
+ * Music (YM-2151)                           2000-2001   R/W  D0-D7
+ *
+ * 6821 PIA                                  4000-4003   R/W  D0-D7
+ *
+ * HC55516 clock low, digit latch            6000        W    D0
+ * HC55516 clock high                        6800        W    xx
+ *
+ * Bank select                               7800        W    D0-D2
+ *
+ * Banked Program ROM                        8000-FFFF   R    D0-D7
+ */
 
 #include "driver.h"
 #include "machine/6821pia.h"
@@ -34,10 +30,6 @@
 #include "sound/dac.h"
 
 
-/***************************************************************************
-    STATIC GLOBALS
-****************************************************************************/
-
 UINT8 williams_sound_int_state;
 
 static UINT8 audio_talkback;
@@ -47,10 +39,6 @@ static INT8 soundalt_cpunum;
 static UINT8 williams_pianum;
 
 
-
-/***************************************************************************
-    PROTOTYPES
-****************************************************************************/
 
 static void init_audio_state(void);
 
@@ -80,10 +68,6 @@ static WRITE8_HANDLER( narc_slave_talkback_w );
 static WRITE8_HANDLER( narc_slave_sync_w );
 
 
-
-/***************************************************************************
-    PROCESSOR STRUCTURES
-****************************************************************************/
 
 /* CVSD readmem/writemem structures */
 ADDRESS_MAP_START( williams_cvsd_map, ADDRESS_SPACE_PROGRAM, 8 )
@@ -155,10 +139,6 @@ static const pia6821_interface cvsd_pia_intf =
 
 
 
-/***************************************************************************
-    AUDIO STRUCTURES
-****************************************************************************/
-
 /* YM2151 structure (CVSD variant) */
 static struct YM2151interface cvsd_ym2151_interface =
 {
@@ -173,10 +153,6 @@ static struct YM2151interface adpcm_ym2151_interface =
 };
 
 
-
-/***************************************************************************
-    MACHINE DRIVERS
-****************************************************************************/
 
 MACHINE_DRIVER_START( williams_cvsd_sound )
 	MDRV_CPU_ADD_TAG("cvsd", M6809, 8000000/4)
@@ -244,10 +220,6 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-    INITIALIZATION
-****************************************************************************/
-
 void williams_cvsd_init(int pianum)
 {
 	UINT8 *ROM;
@@ -266,10 +238,10 @@ void williams_cvsd_init(int pianum)
 	for (bank = 0; bank < 16; bank++)
 	{
 		/*
-            D0/D1 -> selects: 0=U4 1=U19 2=U20 3=n/c
-            D2 -> A15
-            D3 -> A16
-         */
+		 * D0/D1 -> selects: 0=U4 1=U19 2=U20 3=n/c
+		 * D2 -> A15
+		 * D3 -> A16
+		 */
 		offs_t offset = 0x8000 * ((bank >> 2) & 3) + 0x20000 * (bank & 3);
 		memory_configure_bank(5, bank, 1, &ROM[0x10000 + offset], 0);
 	}
@@ -294,10 +266,10 @@ void williams_narc_init(void)
 	for (bank = 0; bank < 16; bank++)
 	{
 		/*
-            D0 -> A15
-            D1/D2 -> selects: 0=n/c 1=U3 2=U4 3=U5
-            D3 -> A16
-         */
+		 * D0 -> A15
+		 * D1/D2 -> selects: 0=n/c 1=U3 2=U4 3=U5
+		 * D3 -> A16
+		 */
 		offs_t offset = 0x8000 * (bank & 1) + 0x10000 * ((bank >> 3) & 1) + 0x20000 * ((bank >> 1) & 3);
 		memory_configure_bank(5, bank, 1, &ROM[0x10000 + offset], 0);
 	}
@@ -308,10 +280,10 @@ void williams_narc_init(void)
 	for (bank = 0; bank < 16; bank++)
 	{
 		/*
-            D0 -> A15
-            D1/D2 -> selects: 0=U35 1=U36 2=U37 3=U38
-            D3 -> A16
-        */
+		 * D0 -> A15
+		 * D1/D2 -> selects: 0=U35 1=U36 2=U37 3=U38
+		 * D3 -> A16
+		 */
 		offs_t offset = 0x8000 * (bank & 1) + 0x10000 * ((bank >> 3) & 1) + 0x20000 * ((bank >> 1) & 3);
 		memory_configure_bank(7, bank, 1, &ROM[0x10000 + offset], 0);
 	}
@@ -384,10 +356,6 @@ static void init_audio_state(void)
 
 
 
-/***************************************************************************
-    CVSD IRQ GENERATION CALLBACKS
-****************************************************************************/
-
 static void cvsd_ym2151_irq(int state)
 {
 	pia_set_input_ca1(williams_pianum, !state);
@@ -407,20 +375,12 @@ static void cvsd_irqb(int state)
 
 
 
-/***************************************************************************
-    ADPCM IRQ GENERATION CALLBACKS
-****************************************************************************/
-
 static void adpcm_ym2151_irq(int state)
 {
 	cpunum_set_input_line(sound_cpunum, M6809_FIRQ_LINE, state ? ASSERT_LINE : CLEAR_LINE);
 }
 
 
-
-/***************************************************************************
-    CVSD READ/WRITE HANDLERS
-****************************************************************************/
 
 static WRITE8_HANDLER( cvsd_bank_select_w )
 {
@@ -447,10 +407,6 @@ static WRITE8_HANDLER( cvsd_talkback_w )
 }
 
 
-
-/***************************************************************************
-    CVSD COMMUNICATIONS
-****************************************************************************/
 
 static void williams_cvsd_delayed_data_w(int param)
 {
@@ -481,10 +437,6 @@ void williams_cvsd_reset_w(int state)
 }
 
 
-
-/***************************************************************************
-    NARC READ/WRITE HANDLERS
-****************************************************************************/
 
 static WRITE8_HANDLER( narc_master_bank_select_w )
 {
@@ -546,10 +498,6 @@ static WRITE8_HANDLER( narc_slave_sync_w )
 
 
 
-/***************************************************************************
-    NARC COMMUNICATIONS
-****************************************************************************/
-
 void williams_narc_data_w(int data)
 {
 	soundlatch_w(0, data & 0xff);
@@ -583,10 +531,6 @@ void williams_narc_reset_w(int state)
 
 
 
-/***************************************************************************
-    ADPCM READ/WRITE HANDLERS
-****************************************************************************/
-
 static WRITE8_HANDLER( adpcm_bank_select_w )
 {
 	memory_set_bank(5, data & 0x07);
@@ -614,10 +558,6 @@ static WRITE8_HANDLER( adpcm_talkback_w )
 }
 
 
-
-/***************************************************************************
-    ADPCM COMMUNICATIONS
-****************************************************************************/
 
 void williams_adpcm_data_w(int data)
 {

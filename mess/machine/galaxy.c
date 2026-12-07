@@ -1,13 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Krzysztof Strzecha, Miodrag Milanovic
-/***************************************************************************
-
-  machine.c
-
-  Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
-  I/O ports)
-
-***************************************************************************/
+/*
+ * Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
+ * I/O ports)
+ */
 
 #include <stdarg.h>
 #include "driver.h"
@@ -26,10 +22,6 @@
 
 int galaxy_interrupts_enabled = TRUE;
 
-/***************************************************************************
-  I/O devices
-***************************************************************************/
-
 READ8_HANDLER( galaxy_keyboard_r )
 {
 	return readinputport((offset>>3)&0x07) & (0x01<<(offset&0x07)) ? 0xfe : 0xff;
@@ -47,10 +39,6 @@ WRITE8_HANDLER( galaxy_latch_w )
 	LOG_GALAXY_LATCH_W(offset, data);
 }
 
-/***************************************************************************
-  Interrupts
-***************************************************************************/
-
 INTERRUPT_GEN( galaxy_interrupt )
 {
 	cpunum_set_input_line(0, 0, PULSE_LINE);
@@ -61,10 +49,6 @@ static int galaxy_irq_callback (int cpu)
 	galaxy_interrupts_enabled = TRUE;
 	return 1;
 }
-
-/***************************************************************************
-  Snapshot files (GAL)
-***************************************************************************/
 
 #define GALAXY_SNAPSHOT_V1_SIZE	8268
 #define GALAXY_SNAPSHOT_V2_SIZE	8244
@@ -151,10 +135,6 @@ SNAPSHOT_LOAD( galaxy )
 }
 
 
-/***************************************************************************
-  Driver Initialization
-***************************************************************************/
-
 DRIVER_INIT( galaxy )
 {
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x2800, 0x2800+mess_ram_size-1, 0, 0, MRA8_BANK1);
@@ -167,10 +147,6 @@ DRIVER_INIT( galaxy )
 		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x2800+mess_ram_size, 0xffff, 0, 0, MWA8_NOP);
 	}
 }
-
-/***************************************************************************
-  Machine Initialization
-***************************************************************************/
 
 MACHINE_RESET( galaxy )
 {

@@ -1,15 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:K.Wilkins
-/***************************************************************************
-
-Namco System II
-
-  machine.c
-
-  Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
-  I/O ports)
-
-***************************************************************************/
+/*
+ * Namco System II
+ *
+ *   machine.c
+ *
+ *   Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
+ *   I/O ports)
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -64,9 +62,7 @@ READ16_HANDLER( namcos2_flap_prot_r )
 	return data;
 }
 
-/*************************************************************/
-/* Perform basic machine initialisation                      */
-/*************************************************************/
+/* Perform basic machine initialisation */
 
 static UINT16 namcos2_68k_gpu_C148[0x20];
 
@@ -92,10 +88,6 @@ MACHINE_RESET( namcos2 ){
 	}
 }
 
-/*************************************************************/
-/* EEPROM Load/Save and read/write handling                  */
-/*************************************************************/
-
 UINT16 *namcos2_eeprom;
 size_t namcos2_eeprom_size;
 
@@ -117,8 +109,10 @@ NVRAM_HANDLER( namcos2 )
 		{
 			int i;
 			const UINT8 *defaults = memory_region(REGION_USER4);
-			/* The physical EEPROM has one byte on each 16-bit bus word.
-			 * Load the factory control calibration on first boot. */
+			/*
+			 * The physical EEPROM has one byte on each 16-bit bus word.
+			 * Load the factory control calibration on first boot.
+			 */
 			for (i = 0; i < namcos2_eeprom_size / 2; ++i)
 				namcos2_eeprom[i] = defaults[i];
 		}
@@ -142,19 +136,12 @@ READ16_HANDLER( namcos2_68k_eeprom_r ){
 	return namcos2_eeprom[offset];
 }
 
-/*************************************************************/
-/* 68000 Shared memory area - Data ROM area                  */
-/*************************************************************/
 READ16_HANDLER( namcos2_68k_data_rom_r ){
 	UINT16 *ROM = (UINT16 *)memory_region(REGION_USER1);
 	return ROM[offset];
 }
 
 
-
-/**************************************************************/
-/* 68000 Shared serial communications processor (CPU5?)       */
-/**************************************************************/
 
 UINT16  namcos2_68k_serial_comms_ctrl[0x8];
 UINT16 *namcos2_68k_serial_comms_ram;
@@ -187,40 +174,37 @@ WRITE16_HANDLER( namcos2_68k_serial_comms_ctrl_w )
 	COMBINE_DATA( &namcos2_68k_serial_comms_ctrl[offset] );
 }
 
-/*************************************************************/
-/* 68000 Shared protection/random key generator              */
-/*************************************************************
-
-Custom chip ID numbers:
-
-Game        Year    ID (dec)    ID (hex)
---------    ----    ---         -----
-finallap    1987
-assault     1988    unused
-metlhawk    1988
-ordyne      1988    176         $00b0
-mirninja    1988    177         $00b1
-phelios     1988    178         $00b2   readme says 179
-dirtfoxj    1989    180         $00b4
-fourtrax    1989
-valkyrie    1989
-finehour    1989    188         $00bc
-burnforc    1989    189         $00bd
-marvland    1989    190         $00be
-kyukaidk    1990    191         $00bf
-dsaber      1990    192         $00c0
-finalap2    1990    318         $013e
-rthun2      1990    319         $013f
-gollygho    1990                $0143
-cosmogng    1991    330         $014a
-sgunner2    1991    346         $015a   ID out of order; gfx board is not standard
-finalap3    1992    318         $013e   same as finalap2
-suzuka8h    1992
-sws92       1992    331         $014b
-sws92g      1992    332         $014c
-suzuk8h2    1993
-sws93       1993    334         $014e
- *************************************************************/
+/*
+ * Custom chip ID numbers:
+ *
+ * Game        Year    ID (dec)    ID (hex)
+ * --------    ----    ---         -----
+ * finallap    1987
+ * assault     1988    unused
+ * metlhawk    1988
+ * ordyne      1988    176         $00b0
+ * mirninja    1988    177         $00b1
+ * phelios     1988    178         $00b2   readme says 179
+ * dirtfoxj    1989    180         $00b4
+ * fourtrax    1989
+ * valkyrie    1989
+ * finehour    1989    188         $00bc
+ * burnforc    1989    189         $00bd
+ * marvland    1989    190         $00be
+ * kyukaidk    1990    191         $00bf
+ * dsaber      1990    192         $00c0
+ * finalap2    1990    318         $013e
+ * rthun2      1990    319         $013f
+ * gollygho    1990                $0143
+ * cosmogng    1991    330         $014a
+ * sgunner2    1991    346         $015a   ID out of order; gfx board is not standard
+ * finalap3    1992    318         $013e   same as finalap2
+ * suzuka8h    1992
+ * sws92       1992    331         $014b
+ * sws92g      1992    332         $014c
+ * suzuk8h2    1993
+ * sws93       1993    334         $014e
+ */
 static int sendval = 0;
 READ16_HANDLER( namcos2_68k_key_r )
 {
@@ -334,7 +318,7 @@ READ16_HANDLER( namcos2_68k_key_r )
 	case NAMCOS2_SUPER_WSTADIUM:
 		switch(offset)
 		{
-	//  case 3: return 0x142;
+	/* case 3: return 0x142; */
 		case 4: return 0x142;
 		default: return mame_rand();
 		}
@@ -383,9 +367,9 @@ READ16_HANDLER( namcos2_68k_key_r )
 	case NAMCOS2_BUBBLE_TROUBLE:
 		switch(offset)
 		{
-		case 0: return 2; // not verified
-		case 1: return 2; // not verified
-		case 2: return 0; // not verified
+		case 0: return 2; /* not verified */
+		case 1: return 2; /* not verified */
+		case 2: return 0; /* not verified */
 		case 4: return 0x141;
 		}
 		break;
@@ -416,9 +400,7 @@ WRITE16_HANDLER( namcos2_68k_key_w )
 	}
 }
 
-/*************************************************************/
-/* 68000 Interrupt/IO Handlers - CUSTOM 148 - NOT SHARED     */
-/*************************************************************/
+/* 68000 Interrupt/IO Handlers - CUSTOM 148 - NOT SHARED */
 
 #define NO_OF_LINES 	256
 #define FRAME_TIME		(1.0/60.0)
@@ -608,10 +590,6 @@ INTERRUPT_GEN( namcos2_68k_slave_vblank )
 	cpunum_set_input_line( CPU_SLAVE, namcos2_68k_slave_C148[NAMCOS2_C148_VBLANKIRQ], HOLD_LINE);
 }
 
-/**************************************************************/
-/*  Sound sub-system                                          */
-/**************************************************************/
-
 WRITE8_HANDLER( namcos2_sound_bankselect_w )
 {
 	unsigned char *RAM=memory_region(REGION_CPU3);
@@ -619,12 +597,6 @@ WRITE8_HANDLER( namcos2_sound_bankselect_w )
 	int bank = ( data >> 4 ) % max;	/* 991104.CAB */
 	memory_set_bankptr( CPU3_ROM1, &RAM[ 0x10000 + ( 0x4000 * bank ) ] );
 }
-
-/**************************************************************/
-/*                                                            */
-/*  68705 IO CPU Support functions                            */
-/*                                                            */
-/**************************************************************/
 
 static int namcos2_mcu_analog_ctrl=0;
 static int namcos2_mcu_analog_data=0xaa;

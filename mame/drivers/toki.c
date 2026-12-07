@@ -1,24 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Jarek Parchanski
-/***************************************************************************
-
-Toki
-
-driver by Jarek Parchanski
-
-
-Coin inputs are handled by the sound CPU, so they don't work with sound
-disabled. Use the service switch instead.
-
-
-TODO
-----
-
-Does the bootleg use a 68000 @ 10MHz ? This causes some bad slow-
-downs at the floating monkey machine (round 1), so set to 12 MHz
-for now. Even at 12 this slowdown still happens a little.
-
-***************************************************************************/
+/*
+ * Toki
+ *
+ * driver by Jarek Parchanski
+ *
+ * Coin inputs are handled by the sound CPU, so they don't work with sound
+ * disabled. Use the service switch instead.
+ *
+ * TODO
+ *
+ * Does the bootleg use a 68000 @ 10MHz ? This causes some bad slow-
+ * downs at the floating monkey machine (round 1), so set to 12 MHz
+ * for now. Even at 12 this slowdown still happens a little.
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -89,8 +84,6 @@ static WRITE8_HANDLER( toki_adpcm_data_w )
 }
 
 
-/*****************************************************************************/
-
 static ADDRESS_MAP_START( toki_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x05ffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x060000, 0x06d7ff) AM_READ(MRA16_RAM)
@@ -149,8 +142,6 @@ static ADDRESS_MAP_START( tokib_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x075004, 0x07500b) AM_WRITE(MWA16_RAM) AM_BASE(&toki_scrollram16)
 ADDRESS_MAP_END
 
-/*****************************************************************************/
-
 static ADDRESS_MAP_START( tokib_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x8000, 0xbfff) AM_READ(MRA8_BANK1)
@@ -169,8 +160,6 @@ static ADDRESS_MAP_START( tokib_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xec09, 0xec09) AM_WRITE(YM3812_write_port_0_w)	/* mirror address, it seems */
 	AM_RANGE(0xf000, 0xf7ff) AM_WRITE(MWA8_RAM)
 ADDRESS_MAP_END
-
-/*****************************************************************************/
 
 INPUT_PORTS_START( toki )
 	SEIBU_COIN_INPUTS	/* Must be port 0: coin inputs read through sound cpu */
@@ -341,8 +330,6 @@ INPUT_PORTS_START( tokib )
 INPUT_PORTS_END
 
 
-/*****************************************************************************/
-
 static const gfx_layout toki_charlayout =
 {
 	8,8,
@@ -438,8 +425,6 @@ static const gfx_decode tokib_gfxdecodeinfo[] =
 };
 
 
-/*****************************************************************************/
-
 /* Parameters: YM3812 frequency, Oki frequency, Oki memory region */
 SEIBU_SOUND_SYSTEM_YM3812_HARDWARE
 
@@ -517,12 +502,6 @@ static MACHINE_DRIVER_START( tokib )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( tokij )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 )	/* 6*64k for 68000 code */

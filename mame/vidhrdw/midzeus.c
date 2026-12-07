@@ -1,43 +1,35 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Driver for Midway Zeus games
-
-**************************************************************************/
+/*
+ * Driver for Midway Zeus games
+ */
 
 /*
-    Differences from MAME:
-
-    Backported from the MAME video/midzeus.c of 2015 (alternate back-face
-    culling, blend modes, depth test and write enables), the last version
-    using the legacy polygon manager, now in polylgcy.c. The rendering logic
-    is unchanged in the later MAME versions.
-
-    Written in C with globals instead of the midzeus_state class, with the
-    0.106 screen functions (cpu_getscanline(), cpu_gethorzbeampos(),
-    force_partial_update(), set_visible_area()). The screen total size is
-    fixed by the machine driver: the Zeus video timing registers only change
-    the visible area.
-
-    The bilinear filter is the generic rgb_bilinear_filter() of the MAME
-    rgbgen.h of the same period, colors are handled as packed rgb_t values.
-
-    The debugging keys (waveram viewer and FIFO logging) and the logging are
-    disabled at compile time, as in the current MAME with DEBUG_KEYS false.
-*/
+ * Differences from MAME:
+ *
+ * Backported from the MAME video/midzeus.c of 2015 (alternate back-face
+ * culling, blend modes, depth test and write enables), the last version
+ * using the legacy polygon manager, now in polylgcy.c. The rendering logic
+ * is unchanged in the later MAME versions.
+ *
+ * Written in C with globals instead of the midzeus_state class, with the
+ * 0.106 screen functions (cpu_getscanline(), cpu_gethorzbeampos(),
+ * force_partial_update(), set_visible_area()). The screen total size is
+ * fixed by the machine driver: the Zeus video timing registers only change
+ * the visible area.
+ *
+ * The bilinear filter is the generic rgb_bilinear_filter() of the MAME
+ * rgbgen.h of the same period, colors are handled as packed rgb_t values.
+ *
+ * The debugging keys (waveram viewer and FIFO logging) and the logging are
+ * disabled at compile time, as in the current MAME with DEBUG_KEYS false.
+ */
 
 #include "driver.h"
 #include "includes/midzeus.h"
 #include "vidhrdw/polylgcy.h"
 
 
-
-/*************************************
- *
- *  Constants
- *
- *************************************/
 
 #define DUMP_WAVE_RAM		0
 #define DEBUG_KEYS			0
@@ -60,12 +52,6 @@
 
 
 
-/*************************************
- *
- *  Type definitions
- *
- *************************************/
-
 typedef struct _mz_poly_extra_data mz_poly_extra_data;
 struct _mz_poly_extra_data
 {
@@ -87,12 +73,6 @@ struct _mz_poly_extra_data
 };
 
 
-
-/*************************************
- *
- *  Global variables
- *
- *************************************/
 
 UINT32 *zeusbase;
 
@@ -118,12 +98,6 @@ static int is_mk4b;
 
 
 
-/*************************************
- *
- *  Function prototypes
- *
- *************************************/
-
 static void exit_handler(void);
 
 static void zeus_pointer_w(UINT32 which, UINT32 data, int logit);
@@ -146,12 +120,6 @@ static void log_fifo_command(const UINT32 *data, int numwords, const char *suffi
 static void log_waveram(UINT32 length_and_base);
 
 
-
-/*************************************
- *
- *  Macros
- *
- *************************************/
 
 #define WAVERAM_BLOCK0(blocknum)				((void *)((UINT8 *)waveram[0] + 8 * (blocknum)))
 #define WAVERAM_BLOCK1(blocknum)				((void *)((UINT8 *)waveram[1] + 8 * (blocknum)))
@@ -181,12 +149,6 @@ static void log_waveram(UINT32 length_and_base);
 
 
 
-/*************************************
- *
- *  Inlines for block addressing
- *
- *************************************/
-
 INLINE void *waveram0_ptr_from_block_addr(UINT32 addr)
 {
 	UINT32 blocknum = (addr % WAVERAM0_WIDTH) + ((addr >> 12) % WAVERAM0_HEIGHT) * WAVERAM0_WIDTH;
@@ -213,12 +175,6 @@ INLINE void *waveram0_ptr_from_texture_addr(UINT32 addr, int width)
 
 
 
-/*************************************
- *
- *  Inlines for rendering
- *
- *************************************/
-
 INLINE void waveram_plot_depth(int y, int x, UINT16 color, UINT16 depth)
 {
 	if (x >= zeus_cliprect.min_x && x <= zeus_cliprect.max_x && y >= zeus_cliprect.min_y && y <= zeus_cliprect.max_y)
@@ -229,12 +185,10 @@ INLINE void waveram_plot_depth(int y, int x, UINT16 color, UINT16 depth)
 }
 
 
-/*-------------------------------------------------
-    rgb_bilinear_filter - bilinear filter between
-    four pixel values; this code is derived from
-    code provided by Michael Herf
--------------------------------------------------*/
-
+/**
+ * Bilinear filter between four pixel values; this code is derived from code
+ * provided by Michael Herf
+ */
 INLINE rgb_t rgb_bilinear_filter(rgb_t rgb00, rgb_t rgb01, rgb_t rgb10, rgb_t rgb11, UINT8 u, UINT8 v)
 {
 	UINT32 ag0, ag1, rb0, rb1;
@@ -251,7 +205,9 @@ INLINE rgb_t rgb_bilinear_filter(rgb_t rgb00, rgb_t rgb01, rgb_t rgb10, rgb_t rg
 }
 
 
-/* convert a 5-5-5 color to a packed 8-8-8 one */
+/**
+ * Convert a 5-5-5 color to a packed 8-8-8 one
+ */
 INLINE rgb_t rgb555_to_rgb(UINT16 pix)
 {
 	return MAKE_RGB(pal5bit(pix >> 10), pal5bit(pix >> 5), pal5bit(pix));
@@ -259,13 +215,9 @@ INLINE rgb_t rgb555_to_rgb(UINT16 pix)
 
 
 
-/*************************************
- *
- *  Inlines for texel accesses
- *
- *************************************/
-
-/* 4x2 block size */
+/**
+ * 4x2 block size
+ */
 INLINE UINT8 get_texel_4bit(const void *base, int y, int x, int width)
 {
 	UINT32 byteoffs = (y / 2) * (width * 2) + ((x / 8) << 3) + ((y & 1) << 2) + ((x / 2) & 3);
@@ -278,7 +230,9 @@ INLINE UINT8 get_texel_8bit(const void *base, int y, int x, int width)
 	return WAVERAM_READ8(base, byteoffs);
 }
 
-/* 2x2 block size */
+/**
+ * 2x2 block size
+ */
 INLINE UINT8 get_texel_alt_4bit(const void *base, int y, int x, int width)
 {
 	UINT32 byteoffs = (y / 4) * (width * 4) + ((x / 4) << 3) + ((y & 3) << 1) + ((x / 2) & 1);
@@ -292,12 +246,6 @@ INLINE UINT8 get_texel_alt_8bit(const void *base, int y, int x, int width)
 }
 
 
-
-/*************************************
- *
- *  Video startup
- *
- *************************************/
 
 VIDEO_START( midzeus )
 {
@@ -373,12 +321,6 @@ static void exit_handler(void)
 
 
 
-/*************************************
- *
- *  Video update
- *
- *************************************/
-
 VIDEO_UPDATE( midzeus )
 {
 	int x, y;
@@ -425,12 +367,6 @@ VIDEO_UPDATE( midzeus )
 }
 
 
-
-/*************************************
- *
- *  Core read handler
- *
- *************************************/
 
 READ32_HANDLER( zeus_r )
 {
@@ -494,12 +430,6 @@ READ32_HANDLER( zeus_r )
 
 
 
-/*************************************
- *
- *  Core write handler
- *
- *************************************/
-
 WRITE32_HANDLER( zeus_w )
 {
 	int logit = VERBOSE && (zeus_enable_logging || ((offset < 0xb0 || offset > 0xb7) && (offset < 0xe0 || offset > 0xe1)));
@@ -518,13 +448,10 @@ WRITE32_HANDLER( zeus_w )
 
 
 
-/*************************************
- *
- *  Handle writes to an internal
- *  pointer register
- *
- *************************************/
-
+/**
+ * Handle writes to an internal
+ * pointer register
+ */
 static void zeus_pointer_w(UINT32 which, UINT32 data, int logit)
 {
 	switch (which & 0xffffff)
@@ -587,12 +514,9 @@ static void zeus_pointer_w(UINT32 which, UINT32 data, int logit)
 
 
 
-/*************************************
- *
- *  Handle register writes
- *
- *************************************/
-
+/**
+ * Handle register writes
+ */
 static void zeus_register16_w(offs_t offset, UINT16 data, int logit)
 {
 	/* writes to register $CC need to force a partial update */
@@ -642,12 +566,9 @@ static void zeus_register32_w(offs_t offset, UINT32 data, int logit)
 
 
 
-/*************************************
- *
- *  Update state after a register write
- *
- *************************************/
-
+/**
+ * Update state after a register write
+ */
 static void zeus_register_update(offs_t offset)
 {
 	/* handle the writes; only trigger on low accesses */
@@ -721,9 +642,11 @@ static void zeus_register_update(offs_t offset)
 			break;
 
 		case 0x80:
-			/* this bit enables the "FIFO empty" IRQ; since our virtual FIFO is always empty,
-                we simply assert immediately if this is enabled. invasn needs this for proper
-                operations */
+			/*
+			 * this bit enables the "FIFO empty" IRQ; since our virtual FIFO is always empty,
+			 *  we simply assert immediately if this is enabled. invasn needs this for proper
+			 *  operations
+			 */
 			if (zeusbase[0x80] & 0x02000000)
 				cpunum_set_input_line(0, 2, ASSERT_LINE);
 			else
@@ -832,12 +755,9 @@ static void zeus_register_update(offs_t offset)
 
 
 
-/*************************************
- *
- *  Process the FIFO
- *
- *************************************/
-
+/**
+ * Process the FIFO
+ */
 static int zeus_fifo_process(const UINT32 *data, int numwords)
 {
 	/* handle logging */
@@ -1053,12 +973,9 @@ static int zeus_fifo_process(const UINT32 *data, int numwords)
 
 
 
-/*************************************
- *
- *  Draw a model in waveram
- *
- *************************************/
-
+/**
+ * Draw a model in waveram
+ */
 static void zeus_draw_model(UINT32 texdata, int logit)
 {
 	UINT32 databuffer[32];
@@ -1152,12 +1069,9 @@ static void zeus_draw_model(UINT32 texdata, int logit)
 
 
 
-/*************************************
- *
- *  Draw a quad
- *
- *************************************/
-
+/**
+ * Draw a quad
+ */
 static void zeus_draw_quad(int long_fmt, const UINT32 *databuffer, UINT32 texdata, int logit)
 {
 	poly_draw_scanline_func callback;
@@ -1306,12 +1220,6 @@ static void zeus_draw_quad(int long_fmt, const UINT32 *databuffer, UINT32 texdat
 }
 
 
-
-/*************************************
- *
- *  Rasterizers
- *
- *************************************/
 
 static void render_poly(void *dest, INT32 scanline, const poly_extent *extent, const void *extradata, int threadid)
 {
@@ -1527,12 +1435,6 @@ static void render_poly_solid_fixedz(void *dest, INT32 scanline, const poly_exte
 }
 
 
-
-/*************************************
- *
- *  Debugging tools
- *
- *************************************/
 
 static void log_fifo_command(const UINT32 *data, int numwords, const char *suffix)
 {

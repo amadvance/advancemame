@@ -1,46 +1,41 @@
 // license:BSD-3-Clause
 // copyright-holders:Philip Bennett,Carlos A. Lozano, Rob Rosenbrock, Phil Stroffolino, Ernesto Corvi, David Haywood, R. Belmont
-/***************************************************************************
-
-  Video Hardware for some Technos games:
-    Double Dragon, Double Dragon bootleg, Double Dragon II and China Gate
-
-  Two Tile layers.
-    Background layer is 512x512 , tiles are 16x16
-    Top        layer is 256x256 , tiles are 8x8
-
-  Sprites are 16x16, 16x32, 32x16, or 32x32 (attribute bits set dimension)
-
-
-BG Tile Layout
-  0          1
-  ---- -xxx  xxxx xxxx  = Tile number
-  --xx x---  ---- ----  = Color
-  -x-- ----  ---- ----  = X Flip
-  x--- ----  ---- ----  = Y Flip
-
-
-Top Tile layout.
-  0          1
-  ---- xxxx  xxxx xxxx  = Tile number
-  xxxx ----  ---- ----  = Color (China Gate)
-  xxx- ----  ---- ----  = Color (Double Dragon)
-
-
-Sprite layout.
-  0          1          2          3          4
-  ---- ----  ---- ----  ---- xxxx  xxxx xxxx  ---- ----  = Sprite number
-  ---- ----  ---- ----  -xxx ----  ---- ----  ---- ----  = Color
-  xxxx xxxx  ---- ----  ---- ----  ---- ----  ---- ----  = Y position
-  ---- ----  ---- ---x  ---- ----  ---- ----  ---- ----  = Y MSb position ???
-  ---- ----  ---- ----  ---- ----  ---- ----  xxxx xxxx  = X position
-  ---- ----  ---- --x-  ---- ----  ---- ----  ---- ----  = X MSb position ???
-  ---- ----  ---- -x--  ---- ----  ---- ----  ---- ----  = Y Flip
-  ---- ----  ---- x---  ---- ----  ---- ----  ---- ----  = X Flip
-  ---- ----  --xx ----  ---- ----  ---- ----  ---- ----  = Sprite Dimension
-  ---- ----  x--- ----  ---- ----  ---- ----  ---- ----  = Visible
-
-***************************************************************************/
+/*
+ *   Video Hardware for some Technos games:
+ *     Double Dragon, Double Dragon bootleg, Double Dragon II and China Gate
+ *
+ *   Two Tile layers.
+ *     Background layer is 512x512 , tiles are 16x16
+ *     Top        layer is 256x256 , tiles are 8x8
+ *
+ *   Sprites are 16x16, 16x32, 32x16, or 32x32 (attribute bits set dimension)
+ *
+ * BG Tile Layout
+ *   0          1
+ *   ---- -xxx  xxxx xxxx  = Tile number
+ *   --xx x---  ---- ----  = Color
+ *   -x-- ----  ---- ----  = X Flip
+ *   x--- ----  ---- ----  = Y Flip
+ *
+ * Top Tile layout.
+ *   0          1
+ *   ---- xxxx  xxxx xxxx  = Tile number
+ *   xxxx ----  ---- ----  = Color (China Gate)
+ *   xxx- ----  ---- ----  = Color (Double Dragon)
+ *
+ * Sprite layout.
+ *   0          1          2          3          4
+ *   ---- ----  ---- ----  ---- xxxx  xxxx xxxx  ---- ----  = Sprite number
+ *   ---- ----  ---- ----  -xxx ----  ---- ----  ---- ----  = Color
+ *   xxxx xxxx  ---- ----  ---- ----  ---- ----  ---- ----  = Y position
+ *   ---- ----  ---- ---x  ---- ----  ---- ----  ---- ----  = Y MSb position ???
+ *   ---- ----  ---- ----  ---- ----  ---- ----  xxxx xxxx  = X position
+ *   ---- ----  ---- --x-  ---- ----  ---- ----  ---- ----  = X MSb position ???
+ *   ---- ----  ---- -x--  ---- ----  ---- ----  ---- ----  = Y Flip
+ *   ---- ----  ---- x---  ---- ----  ---- ----  ---- ----  = X Flip
+ *   ---- ----  --xx ----  ---- ----  ---- ----  ---- ----  = Sprite Dimension
+ *   ---- ----  x--- ----  ---- ----  ---- ----  ---- ----  = Visible
+ */
 
 #include "driver.h"
 
@@ -55,12 +50,6 @@ int technos_video_hw;
 static tilemap *fg_tilemap,*bg_tilemap;
 
 
-
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
 
 static UINT32 background_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
@@ -99,12 +88,9 @@ static void get_fg_16color_tile_info(int tile_index)
 }
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( ddragon )
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info,background_scan,  TILEMAP_OPAQUE,     16,16,32,32);
@@ -132,12 +118,6 @@ VIDEO_START( chinagat )
 }
 
 
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
-
 WRITE8_HANDLER( ddragon_bgvideoram_w )
 {
 	if (ddragon_bgvideoram[offset] != data)
@@ -156,12 +136,6 @@ WRITE8_HANDLER( ddragon_fgvideoram_w )
 	}
 }
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 #define DRAW_SPRITE( order, sx, sy ) drawgfx( bitmap, gfx, \
 					(which+order),color,flipx,flipy,sx,sy, \

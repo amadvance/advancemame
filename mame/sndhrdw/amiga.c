@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Angelo Salese
-/***************************************************************************
-
-    Amiga Computer / Arcadia Game System
-
-    Driver by:
-
-    Ernesto Corvi & Mariusz Wojcieszek
-
-***************************************************************************/
+/*
+ * Amiga Computer / Arcadia Game System
+ *
+ * Driver by:
+ *
+ * Ernesto Corvi & Mariusz Wojcieszek
+ */
 
 #include "driver.h"
 #include "streams.h"
@@ -16,32 +14,14 @@
 #include "cpu/m68000/m68000.h"
 
 
-/*************************************
- *
- *  Debugging
- *
- *************************************/
-
 #define LOG(x)
-//#define LOG(x)    logerror x
+/* #define LOG(x)    logerror x */
 
 
-
-/*************************************
- *
- *  Constants
- *
- *************************************/
 
 #define CLOCK_DIVIDER	16
 
 
-
-/*************************************
- *
- *  Type definitions
- *
- *************************************/
 
 typedef struct _audio_channel audio_channel;
 struct _audio_channel
@@ -67,21 +47,9 @@ struct _amiga_audio
 
 
 
-/*************************************
- *
- *  Globals
- *
- *************************************/
-
 static amiga_audio *audio_state;
 
 
-
-/*************************************
- *
- *  DMA reload/IRQ signalling
- *
- *************************************/
 
 static void signal_irq(int which)
 {
@@ -118,24 +86,12 @@ void amiga_audio_dmacon_w(UINT16 data)
 }
 
 
-/*************************************
- *
- *  Manual mode data writer
- *
- *************************************/
-
 void amiga_audio_data_w(int which, UINT16 data)
 {
 	audio_state->channel[which].manualmode = TRUE;
 }
 
 
-
-/*************************************
- *
- *  Stream updater
- *
- *************************************/
 
 void amiga_audio_update(void)
 {
@@ -267,12 +223,6 @@ static void amiga_stream_update(void *param, stream_sample_t **inputs, stream_sa
 }
 
 
-
-/*************************************
- *
- *  Sound system startup
- *
- *************************************/
 
 void *amiga_sh_start(int clock, const struct CustomSound_interface *config)
 {

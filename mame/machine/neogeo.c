@@ -16,7 +16,6 @@ UINT16 *neogeo_ram16;
 UINT16 *neogeo_sram16;
 
 
-/***************** MEMCARD GLOBAL VARIABLES ******************/
 UINT8 *neogeo_memcard;		/* Pointer to 2kb RAM zone */
 
 UINT8 *neogeo_game_vectors;
@@ -25,7 +24,9 @@ static void neogeo_custom_memory(void);
 static void neogeo_register_sub_savestate(void);
 
 
-/* This function is called on every reset */
+/**
+ * This function is called on every reset
+ */
 MACHINE_RESET( neogeo )
 {
 	time_t ltime;
@@ -40,8 +41,8 @@ MACHINE_RESET( neogeo )
 	mame_get_time(&ltime);
 	today = mame_get_localtime(&ltime);
 
-	/* Disable Real Time Clock if the user selects to record or playback an .inp file   */
-	/* This is needed in order to playback correctly an .inp on several games,as these  */
+	/* Disable Real Time Clock if the user selects to record or playback an .inp file */
+	/* This is needed in order to playback correctly an .inp on several games,as these */
 	/* use the RTC of the NEC pd4990a as pseudo-random number generator   -kal 8 apr 02 */
 	if( Machine->record_file != NULL || Machine->playback_file != NULL )
 	{
@@ -67,7 +68,7 @@ MACHINE_RESET( neogeo )
 	neogeo_rng = 0x2345;	/* seed for the protection RNG in KOF99 onwards */
 
 	/* it boots up with the BIOS vectors selected - see fatfury3 which has a corrupt vector in the game cart */
-	neogeo_select_bios_vectors(0,0,0); // data doesn't matter
+	neogeo_select_bios_vectors(0,0,0); /* data doesn't matter */
 
 	/* not ideal having these here, but they need to be checked every reset at least */
 	/* the rom banking is tied directly to the dipswitch?, or is there a bank write somewhere? */
@@ -86,7 +87,9 @@ MACHINE_RESET( neogeo )
 }
 
 
-/* This function is only called once per game. */
+/**
+ * This function is only called once per game.
+ */
 DRIVER_INIT( neogeo )
 {
 	extern struct YM2610interface neogeo_ym2610_interface;
@@ -201,8 +204,6 @@ MACHINE_START( neogeo )
 }
 
 
-/******************************************************************************/
-
 WRITE16_HANDLER (neogeo_select_bios_vectors)
 {
 	UINT8* gamerom = memory_region(REGION_CPU1);
@@ -216,8 +217,6 @@ WRITE16_HANDLER (neogeo_select_game_vectors)
 	UINT8* gamerom = memory_region(REGION_CPU1);
 	memcpy( gamerom, neogeo_game_vectors, 0x80 );
 }
-
-/******************************************************************************/
 
 
 
@@ -241,29 +240,28 @@ NVRAM_HANDLER( neogeo )
 
 
 /*
-    INFORMATION:
-
-    Memory card is a 2kb battery backed RAM.
-    It is accessed thru 0x800000-0x800FFF.
-    Even bytes are always 0xFF
-    Odd bytes are memcard data (0x800 bytes)
-
-    Status byte at 0x380000: (BITS ARE ACTIVE *LOW*)
-
-    0 PAD1 START
-    1 PAD1 SELECT
-    2 PAD2 START
-    3 PAD2 SELECT
-    4 --\  MEMORY CARD
-    5 --/  INSERTED
-    6 MEMORY CARD WRITE PROTECTION
-    7 UNUSED (?)
-*/
-
-
+ * INFORMATION:
+ *
+ * Memory card is a 2kb battery backed RAM.
+ * It is accessed thru 0x800000-0x800FFF.
+ * Even bytes are always 0xFF
+ * Odd bytes are memcard data (0x800 bytes)
+ *
+ * Status byte at 0x380000: (BITS ARE ACTIVE *LOW*)
+ *
+ * 0 PAD1 START
+ * 1 PAD1 SELECT
+ * 2 PAD2 START
+ * 3 PAD2 SELECT
+ * 4 --\  MEMORY CARD
+ * 5 --/  INSERTED
+ * 6 MEMORY CARD WRITE PROTECTION
+ * 7 UNUSED (?)
+ */
 
 
-/********************* MEMCARD ROUTINES **********************/
+
+
 READ16_HANDLER( neogeo_memcard16_r )
 {
 	if (memcard_present() != -1)
@@ -301,8 +299,6 @@ MEMCARD_HANDLER( neogeo )
 			break;
 	}
 }
-
-/******************************************************************************/
 
 static void neogeo_register_sub_savestate(void)
 {

@@ -1,34 +1,24 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/***************************************************************************
-
-    Atari Subs hardware
-
-    driver by Mike Balfour
-
-    Games supported:
-        * Subs
-
-    Known issues:
-        * none at this time
-
-****************************************************************************
-
-    If you have any questions about how this driver works, don't hesitate to
-    ask.  - Mike Balfour (mab22@po.cwru.edu)
-
-***************************************************************************/
+/*
+ * Atari Subs hardware
+ *
+ * driver by Mike Balfour
+ *
+ * Games supported:
+ *     * Subs
+ *
+ * Known issues:
+ *     * none at this time
+ *
+ * If you have any questions about how this driver works, don't hesitate to
+ * ask.  - Mike Balfour (mab22@po.cwru.edu)
+ */
 
 #include "driver.h"
 #include "subs.h"
 #include "sound/discrete.h"
 
-
-/*************************************
- *
- *  Palette generation
- *
- *************************************/
 
 static unsigned short colortable_source[] =
 {
@@ -47,12 +37,6 @@ static PALETTE_INIT( subs )
 
 
 
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x0007) AM_READ(subs_control_r)
 	AM_RANGE(0x0020, 0x0027) AM_READ(subs_coin_r)
@@ -67,12 +51,12 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x0000) AM_WRITE(subs_noise_reset_w)
 	AM_RANGE(0x0020, 0x0020) AM_WRITE(subs_steer_reset_w)
-//  AM_RANGE(0x0040, 0x0040) AM_WRITE(subs_timer_reset_w)
+/* AM_RANGE(0x0040, 0x0040) AM_WRITE(subs_timer_reset_w) */
 	AM_RANGE(0x0060, 0x0061) AM_WRITE(subs_lamp1_w)
 	AM_RANGE(0x0062, 0x0063) AM_WRITE(subs_lamp2_w)
 	AM_RANGE(0x0064, 0x0065) AM_WRITE(subs_sonar2_w)
 	AM_RANGE(0x0066, 0x0067) AM_WRITE(subs_sonar1_w)
-// Schematics show crash and explode reversed.  But this is proper.
+/* Schematics show crash and explode reversed.  But this is proper. */
 	AM_RANGE(0x0068, 0x0069) AM_WRITE(subs_explode_w)
 	AM_RANGE(0x006a, 0x006b) AM_WRITE(subs_crash_w)
 	AM_RANGE(0x006c, 0x006d) AM_WRITE(subs_invert1_w)
@@ -84,12 +68,6 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( subs )
 	PORT_START /* OPTIONS */
@@ -144,12 +122,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
-
 static const gfx_layout playfield_layout =
 {
 	8,8,
@@ -184,12 +156,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
-
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
 
 static MACHINE_DRIVER_START( subs )
 
@@ -227,12 +193,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
-
 ROM_START( subs )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 ) /* 64k for code */
 	ROM_LOAD( "34190.p1",     0x2800, 0x0800, CRC(a88aef21) SHA1(3811c137041ca43a6e49fbaf7d9d8ef37ba190a2) )
@@ -240,9 +200,9 @@ ROM_START( subs )
 	ROM_LOAD( "34192.n2",     0x3800, 0x0800, CRC(3ce63d33) SHA1(a413cb3e0d03dc40a50f5b03b76a4edbe7906f3e) )
 	ROM_RELOAD(               0xf800, 0x0800 )
 	/* Note: These are being loaded into a bogus location, */
-	/*       They are nibble wide rom images which will be */
-	/*       merged and loaded into the proper place by    */
-	/*       subs_rom_init()                               */
+	/* They are nibble wide rom images which will be */
+	/* merged and loaded into the proper place by */
+	/* subs_rom_init() */
 	ROM_LOAD( "34196.e2",     0x8000, 0x0100, CRC(7c7a04c3) SHA1(269d9f7573cc5da4412f53d647127c4884435353) )	/* ROM 0 D4-D7 */
 	ROM_LOAD( "34194.e1",     0x9000, 0x0100, CRC(6b1c4acc) SHA1(3a743b721d9e7e9bdc4533aeeab294eb0ea27500) )	/* ROM 0 D0-D3 */
 
@@ -258,30 +218,20 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
-
 static DRIVER_INIT( subs )
 {
 	unsigned char *rom = memory_region(REGION_CPU1);
 	int i;
 
-	/* Merge nibble-wide roms together,
-       and load them into 0x2000-0x20ff */
+	/*
+	 * Merge nibble-wide roms together,
+	 * and load them into 0x2000-0x20ff
+	 */
 
 	for(i=0;i<0x100;i++)
 		rom[0x2000+i] = (rom[0x8000+i]<<4)+rom[0x9000+i];
 }
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1977, subs, 0, subs, subs, subs, ROT0, "Atari", "Subs", GAME_IMPERFECT_SOUND )

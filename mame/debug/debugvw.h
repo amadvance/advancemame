@@ -1,20 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*********************************************************************
-
-    debugvw.h
-
-    Debugger view engine.
-
-*********************************************************************/
+/*
+ * Debugger view engine.
+ */
 
 #ifndef __DEBUGVIEW_H__
 #define __DEBUGVIEW_H__
 
-
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
 
 /* types passed to debug_view_alloc */
 #define DVT_CONSOLE							(1)
@@ -91,15 +83,7 @@
 
 
 
-/***************************************************************************
-    MACROS
-***************************************************************************/
 
-
-
-/***************************************************************************
-    TYPE DEFINITIONS
-***************************************************************************/
 
 /* opaque structure representing a debug view */
 typedef struct _debug_view debug_view;
@@ -125,10 +109,6 @@ typedef union _debug_property_info debug_property_info;
 
 
 
-/***************************************************************************
-    FUNCTION PROTOTYPES
-***************************************************************************/
-
 /* initialization */
 void				debug_view_init(void);
 void				debug_view_exit(void);
@@ -151,10 +131,6 @@ void				debug_view_update_type(int type);
 void				debug_view_add_to_errorlog(const char *text);
 
 
-
-/***************************************************************************
-    INLINE HELPERS
-***************************************************************************/
 
 INLINE UINT32 debug_view_get_property_UINT32(debug_view *view, int property)
 {

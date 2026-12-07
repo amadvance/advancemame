@@ -1,194 +1,176 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail,Ernesto Corvi,Andrew Prime,Zsolt Vasvari
 
-/***************************************************************************
-    M.A.M.E. Neo Geo driver presented to you by the Shin Emu Keikaku team.
-
-    The following people have all spent probably far too much time on this:
-
-    AVDB
-    Bryan McPhail
-    Fuzz
-    Ernesto Corvi
-    Andrew Prime
-
-    Neogeo Motherboard (info - courtesy of Guru)
-    --------------------------------------------
-
-    PCB Layout (single slot, older version)
-
-    NEO-MVH MV1
-    |---------------------------------------------------------------------|
-    |       4558                                                          |
-    |                                          HC04  HC32                 |
-    |                      SP-S2.SP1  NEO-E0   000-L0.L0   LS244  AS04    |
-    |             YM2610                                                  |
-    | 4558                                                                |
-    |       4558                        5814  HC259   SFIX.SFIX           |
-    |                                                             NEO-I0  |
-    | HA13001 YM3016                    5814                              |
-    --|                                                                   |
-      |     4558                                                          |
-    --|                                                 SM1.SM1   LS32    |
-    |                                                                     |
-    |                           LSPC-A0         PRO-C0            LS244   |
-    |                                                                     |
-    |J              68000                                                 |
-    |A                                                                    |
-    |M                                                                    |
-    |M                                                      NEO-ZMC2      |
-    |A                                                                    |
-    |   LS273  NEO-G0                          58256  58256     Z80A      |
-    |                           58256  58256   58256  58256     6116      |
-    |   LS273 5864                                                        |
-    --| LS05  5864  PRO-B0                                                |
-      |                                                                   |
-    --|             LS06   HC32           D4990A    NEO-F0   24.000MHz    |
-    |                      DSW1    BATT3.6V 32.768kHz       NEO-D0        |
-    |                                           2003  2003                |
-    |---------------------------------------------------------------------|
-
-    Notes:
-          68k clock: 12.000MHz
-          Z80 clock: 4.000MHz
-       YM2610 clock: 8.000MHz
-              VSync: 60Hz
-              HSync: 15.21kHz
-
-             Custom SNK chips
-             ----------------
-             NEO-G0: QFP64
-             NEO-E0: QFP64
-             PRO-B0: QFP136
-            LSPC-A0: QFP160
-             PRO-C0: QFP136
-             NEO-F0: QFP64
-             NEO-D0: QFP64
-           NEO-ZMC2: QFP80
-             NEO-I0: QFP64
-
-             ROMs        Type
-             ----------------------------
-             SP-S2.SP1   TC531024 (DIP40)
-             000-L0.L0   TC531000 (DIP28)
-             SFIX.SFIX   D27C1000 (DIP32)
-             SM1.SM1     MB832001 (DIP32)
-
-    ------------------------------------------------------
-
-=============================================================================
-
-Points to note, known and proven information deleted from this map:
-
-    0x3000001       Dipswitches
-                bit 0 : Selftest
-                bit 1 : Unknown (Unused ?) \ something to do with
-                bit 2 : Unknown (Unused ?) / auto repeating keys ?
-                bit 3 : \
-                bit 4 :  | communication setting ?
-                bit 5 : /
-                bit 6 : free play
-                bit 7 : stop mode ?
-
-    0x320001        bit 0 : COIN 1
-                bit 1 : COIN 2
-                bit 2 : SERVICE
-                bit 3 : UNKNOWN
-                bit 4 : UNKNOWN
-                bit 5 : UNKNOWN
-                bit 6 : 4990 test pulse bit.
-                bit 7 : 4990 data bit.
-
-    0x380051        4990 control write register
-                bit 0: C0
-                bit 1: C1
-                bit 2: C2
-                bit 3-7: unused.
-
-                0x02 = shift.
-                0x00 = register hold.
-                0x04 = ????.
-                0x03 = time read (reset register).
-
-    0x3c000c        IRQ acknowledge
-
-    0x380011        Backup bank select
-
-    0x3a0001        Enable display.
-    0x3a0011        Disable display
-
-    0x3a0003        Swap in Bios (0x80 bytes vector table of BIOS)
-    0x3a0013        Swap in Rom  (0x80 bytes vector table of ROM bank)
-
-    0x3a000d        lock backup ram
-    0x3a001d        unlock backup ram
-
-    0x3a000b        set game vector table (?)  mirror ?
-    0x3a001b        set bios vector table (?)  mirror ?
-
-    0x3a000c        Unknown (ghost pilots)
-    0x31001c        Unknown (ghost pilots)
-
-    IO word read
-
-    0x3c0002        return vidram word (pointed to by 0x3c0000)
-    0x3c0006        ?????.
-    0x3c0008        shadow adress for 0x3c0000 (not confirmed).
-    0x3c000a        shadow adress for 0x3c0002 (confirmed, see
-                               Puzzle de Pon).
-    IO word write
-
-    0x3c0006        Unknown, set vblank counter (?)
-
-    0x3c0008        shadow address for 0x3c0000 (not confirmed)
-    0x3c000a        shadow address for 0x3c0002 (not confirmed)
-
-    The Neo Geo contains an NEC 4990 Serial I/O calendar & clock.
-    accesed through 0x320001, 0x380050, 0x280050 (shadow adress).
-    A schematic for this device can be found on the NEC webpages.
-
-******************************************************************************/
+/*
+ *     M.A.M.E. Neo Geo driver presented to you by the Shin Emu Keikaku team.
+ *
+ *     The following people have all spent probably far too much time on this:
+ *
+ *     AVDB
+ *     Bryan McPhail
+ *     Fuzz
+ *     Ernesto Corvi
+ *     Andrew Prime
+ *
+ *     Neogeo Motherboard (info - courtesy of Guru)
+ *
+ *     PCB Layout (single slot, older version)
+ *
+ *     NEO-MVH MV1
+ *     |---------------------------------------------------------------------|
+ *     |       4558                                                          |
+ *     |                                          HC04  HC32                 |
+ *     |                      SP-S2.SP1  NEO-E0   000-L0.L0   LS244  AS04    |
+ *     |             YM2610                                                  |
+ *     | 4558                                                                |
+ *     |       4558                        5814  HC259   SFIX.SFIX           |
+ *     |                                                             NEO-I0  |
+ *     | HA13001 YM3016                    5814                              |
+ *     --|                                                                   |
+ *       |     4558                                                          |
+ *     --|                                                 SM1.SM1   LS32    |
+ *     |                                                                     |
+ *     |                           LSPC-A0         PRO-C0            LS244   |
+ *     |                                                                     |
+ *     |J              68000                                                 |
+ *     |A                                                                    |
+ *     |M                                                                    |
+ *     |M                                                      NEO-ZMC2      |
+ *     |A                                                                    |
+ *     |   LS273  NEO-G0                          58256  58256     Z80A      |
+ *     |                           58256  58256   58256  58256     6116      |
+ *     |   LS273 5864                                                        |
+ *     --| LS05  5864  PRO-B0                                                |
+ *       |                                                                   |
+ *     --|             LS06   HC32           D4990A    NEO-F0   24.000MHz    |
+ *     |                      DSW1    BATT3.6V 32.768kHz       NEO-D0        |
+ *     |                                           2003  2003                |
+ *     |---------------------------------------------------------------------|
+ *
+ *     Notes:
+ *           68k clock: 12.000MHz
+ *           Z80 clock: 4.000MHz
+ *        YM2610 clock: 8.000MHz
+ *               VSync: 60Hz
+ *               HSync: 15.21kHz
+ *
+ *              Custom SNK chips
+ *              NEO-G0: QFP64
+ *              NEO-E0: QFP64
+ *              PRO-B0: QFP136
+ *             LSPC-A0: QFP160
+ *              PRO-C0: QFP136
+ *              NEO-F0: QFP64
+ *              NEO-D0: QFP64
+ *            NEO-ZMC2: QFP80
+ *              NEO-I0: QFP64
+ *
+ *              ROMs        Type
+ *              SP-S2.SP1   TC531024 (DIP40)
+ *              000-L0.L0   TC531000 (DIP28)
+ *              SFIX.SFIX   D27C1000 (DIP32)
+ *              SM1.SM1     MB832001 (DIP32)
+ *
+ * Points to note, known and proven information deleted from this map:
+ *
+ *     0x3000001       Dipswitches
+ *                 bit 0 : Selftest
+ *                 bit 1 : Unknown (Unused ?) \ something to do with
+ *                 bit 2 : Unknown (Unused ?) / auto repeating keys ?
+ *                 bit 3 : \
+ *                 bit 4 :  | communication setting ?
+ *                 bit 5 : /
+ *                 bit 6 : free play
+ *                 bit 7 : stop mode ?
+ *
+ *     0x320001        bit 0 : COIN 1
+ *                 bit 1 : COIN 2
+ *                 bit 2 : SERVICE
+ *                 bit 3 : UNKNOWN
+ *                 bit 4 : UNKNOWN
+ *                 bit 5 : UNKNOWN
+ *                 bit 6 : 4990 test pulse bit.
+ *                 bit 7 : 4990 data bit.
+ *
+ *     0x380051        4990 control write register
+ *                 bit 0: C0
+ *                 bit 1: C1
+ *                 bit 2: C2
+ *                 bit 3-7: unused.
+ *
+ *                 0x02 = shift.
+ *                 0x00 = register hold.
+ *                 0x04 = ????.
+ *                 0x03 = time read (reset register).
+ *
+ *     0x3c000c        IRQ acknowledge
+ *
+ *     0x380011        Backup bank select
+ *
+ *     0x3a0001        Enable display.
+ *     0x3a0011        Disable display
+ *
+ *     0x3a0003        Swap in Bios (0x80 bytes vector table of BIOS)
+ *     0x3a0013        Swap in Rom  (0x80 bytes vector table of ROM bank)
+ *
+ *     0x3a000d        lock backup ram
+ *     0x3a001d        unlock backup ram
+ *
+ *     0x3a000b        set game vector table (?)  mirror ?
+ *     0x3a001b        set bios vector table (?)  mirror ?
+ *
+ *     0x3a000c        Unknown (ghost pilots)
+ *     0x31001c        Unknown (ghost pilots)
+ *
+ *     IO word read
+ *
+ *     0x3c0002        return vidram word (pointed to by 0x3c0000)
+ *     0x3c0006        ?????.
+ *     0x3c0008        shadow adress for 0x3c0000 (not confirmed).
+ *     0x3c000a        shadow adress for 0x3c0002 (confirmed, see
+ *                                Puzzle de Pon).
+ *     IO word write
+ *
+ *     0x3c0006        Unknown, set vblank counter (?)
+ *
+ *     0x3c0008        shadow address for 0x3c0000 (not confirmed)
+ *     0x3c000a        shadow address for 0x3c0002 (not confirmed)
+ *
+ *     The Neo Geo contains an NEC 4990 Serial I/O calendar & clock.
+ *     accesed through 0x320001, 0x380050, 0x280050 (shadow adress).
+ *     A schematic for this device can be found on the NEC webpages.
+ */
 
 /*
-
---------------------------------------------------------------------------------
-
-   Driver Notes / Known Problems
-
-   Fatal Fury 3 crashes during the ending
-    -- this doesn't occur if the language is set to Japanese, maybe the english endings
-       are incomplete / buggy?
-
-   Graphical Glitches caused by incorrect timing?
-    -- Blazing Star glitches during the tunnel sequence
-    -- Ninja Combat sometimes glitches
-    -- Some raster effects are imperfect (off by a couple of lines)
-
---------------------------------------------------------------------------------
-
-    *NON* bugs
-
-    Bad zooming in the Kof2003 bootlegs
-     -- this is what happens if you try and use the normal bios with a pcb set, it
-        looks like the bootleggers didn't care.
-
-    Glitches at the edges of the screen
-     -- the real hardware can display 320x240 but most of the games seem designed
-        to work with a width of 304, some less.
-
-    Distorted jumping sound in Nightmare in the Dark
-     -- Confirmed on real hardware
-
---------------------------------------------------------------------------------
-
-    Not Implemented
-
-    Multi Cart support
-     -- the MVS can take up to 6 carts depending on the board being used.
-
- --------------------------------------------------------------------------------
-
-*/
+ * Driver Notes / Known Problems
+ *
+ * Fatal Fury 3 crashes during the ending
+ *  -- this doesn't occur if the language is set to Japanese, maybe the english endings
+ *     are incomplete / buggy?
+ *
+ * Graphical Glitches caused by incorrect timing?
+ *  -- Blazing Star glitches during the tunnel sequence
+ *  -- Ninja Combat sometimes glitches
+ *  -- Some raster effects are imperfect (off by a couple of lines)
+ *
+ *  *NON* bugs
+ *
+ *  Bad zooming in the Kof2003 bootlegs
+ *   -- this is what happens if you try and use the normal bios with a pcb set, it
+ *      looks like the bootleggers didn't care.
+ *
+ *  Glitches at the edges of the screen
+ *   -- the real hardware can display 320x240 but most of the games seem designed
+ *      to work with a width of 304, some less.
+ *
+ *  Distorted jumping sound in Nightmare in the Dark
+ *   -- Confirmed on real hardware
+ *
+ *  Not Implemented
+ *
+ *  Multi Cart support
+ *   -- the MVS can take up to 6 carts depending on the board being used.
+ */
 
 
 
@@ -209,45 +191,42 @@ Points to note, known and proven information deleted from this map:
 #define SCANLINE_ADJUST 3	/* in theory should be 0, give or take an off-by-one mistake */
 
 
-/******************************************************************************/
-
 unsigned int neogeo_frame_counter;
 unsigned int neogeo_frame_counter_speed=4;
-
-/******************************************************************************/
 
 static INT32 irq2start=1000,irq2control;
 static INT32 current_rastercounter,current_rasterline,scanline_read;
 static UINT32 irq2pos_value;
 static INT32 vblank_int,scanline_int;
 
-/*  flags for irq2control:
-
-    0x07 unused? kof94 sets some random combination of these at the character
-         selection screen but only because it does andi.w #$ff2f, $3c0006. It
-         clears them immediately after.
-
-    0x08 shocktro2, stops autoanim counter
-
-    Maybe 0x07 writes to the autoanim counter, meaning that in conjunction with
-    0x08 one could fine control it. However, if that was the case, writing the
-    the IRQ2 control bits would interfere with autoanimation, so I'm probably
-    wrong.
-
-    0x10 irq2 enable, tile engine scanline irq that is triggered
-    when a certain scanline is reached.
-
-    0x20 when set, the next values written in the irq position register
-    sets irq2 to happen N lines after the current one
-
-    0x40 when set, irq position register is automatically loaded at vblank to
-    set the irq2 line.
-
-    0x80 when set, every time irq2 is triggered the irq position register is
-    automatically loaded to set the next irq2 line.
-
-    0x80 and 0x40 may be set at the same time (Viewpoint does this).
-*/
+/*
+ * flags for irq2control:
+ *
+ * 0x07 unused? kof94 sets some random combination of these at the character
+ *      selection screen but only because it does andi.w #$ff2f, $3c0006. It
+ *      clears them immediately after.
+ *
+ * 0x08 shocktro2, stops autoanim counter
+ *
+ * Maybe 0x07 writes to the autoanim counter, meaning that in conjunction with
+ * 0x08 one could fine control it. However, if that was the case, writing the
+ * the IRQ2 control bits would interfere with autoanimation, so I'm probably
+ * wrong.
+ *
+ * 0x10 irq2 enable, tile engine scanline irq that is triggered
+ * when a certain scanline is reached.
+ *
+ * 0x20 when set, the next values written in the irq position register
+ * sets irq2 to happen N lines after the current one
+ *
+ * 0x40 when set, irq position register is automatically loaded at vblank to
+ * set the irq2 line.
+ *
+ * 0x80 when set, every time irq2 is triggered the irq position register is
+ * automatically loaded to set the next irq2 line.
+ *
+ * 0x80 and 0x40 may be set at the same time (Viewpoint does this).
+ */
 
 #define IRQ2CTRL_AUTOANIM_STOP		0x08
 #define IRQ2CTRL_ENABLE				0x10
@@ -346,7 +325,9 @@ static INTERRUPT_GEN( neogeo_raster_interrupt )
 static INT32 pending_command;
 static INT32 result_code;
 
-/* Calendar, coins + Z80 communication */
+/**
+ * Calendar, coins + Z80 communication
+ */
 static READ16_HANDLER( timer16_r )
 {
 	UINT16 res;
@@ -365,9 +346,6 @@ static READ16_HANDLER( timer16_r )
 static WRITE16_HANDLER( neo_z80_w )
 {
 	/* tpgold uses 16-bit writes, this can't be correct */
-//  if (ACCESSING_LSB)
-//      return;
-
 	soundlatch_w(0,(data>>8)&0xff);
 	pending_command = 1;
 	cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
@@ -387,30 +365,30 @@ static READ16_HANDLER ( mjneogeo_r )
 	UINT16 res;
 
 /*
-cpu #0 (PC=00C18B9A): unmapped memory word write to 00380000 = 0012 & 00FF
-cpu #0 (PC=00C18BB6): unmapped memory word write to 00380000 = 001B & 00FF
-cpu #0 (PC=00C18D54): unmapped memory word write to 00380000 = 0024 & 00FF
-cpu #0 (PC=00C18D6C): unmapped memory word write to 00380000 = 0009 & 00FF
-cpu #0 (PC=00C18C40): unmapped memory word write to 00380000 = 0000 & 00FF
-*/
+ * cpu #0 (PC=00C18B9A): unmapped memory word write to 00380000 = 0012 & 00FF
+ * cpu #0 (PC=00C18BB6): unmapped memory word write to 00380000 = 001B & 00FF
+ * cpu #0 (PC=00C18D54): unmapped memory word write to 00380000 = 0024 & 00FF
+ * cpu #0 (PC=00C18D6C): unmapped memory word write to 00380000 = 0009 & 00FF
+ * cpu #0 (PC=00C18C40): unmapped memory word write to 00380000 = 0000 & 00FF
+ */
 	res = 0;
 
 	switch (mjneogo_select)
 	{
 		case 0x00:
-		res = 0; // nothing?
+		res = 0; /* nothing? */
 		break;
 		case 0x09:
-		res = (readinputport(7) << 8); // a,b,c,d,e,g ....
+		res = (readinputport(7) << 8); /* a,b,c,d,e,g .... */
 		break;
 		case 0x12:
-		res = (readinputport(8) << 8); // h,i,j,k,l ...
+		res = (readinputport(8) << 8); /* h,i,j,k,l ... */
 		break;
 		case 0x1b:
-		res = (readinputport(0) << 8); // player 1 normal inputs?
+		res = (readinputport(0) << 8); /* player 1 normal inputs? */
 		break;
 		case 0x24:
-		res = (readinputport(9) << 8); // call etc.
+		res = (readinputport(9) << 8); /* call etc. */
 		break;
 		default:
 		break;
@@ -501,32 +479,34 @@ logerror("PC %06x: warning: bankswitch to empty bank %02x\n",activecpu_get_pc(),
 
 
 
-/* TODO: Figure out how this really works! */
+/**
+ * TODO: Figure out how this really works!
+ */
 static READ16_HANDLER( neo_control_16_r )
 {
 	int res;
 
 	/*
-        The format of this very important location is:  AAAA AAAA A??? BCCC
-
-        A is the raster line counter. mosyougi relies solely on this to do the
-          raster effects on the title screen; sdodgeb loops waiting for the top
-          bit to be 1; zedblade heavily depends on it to work correctly (it
-          checks the top bit in the IRQ2 handler).
-        B is definitely a PAL/NTSC flag. Evidence:
-          1) trally changes the position of the speed indicator depending on
-             it (0 = lower 1 = higher).
-          2) samsho3 sets a variable to 60 when the bit is 0 and 50 when it's 1.
-             This is obviously the video refresh rate in Hz.
-          3) samsho3 sets another variable to 256 or 307. This could be the total
-             screen height (including vblank), or close to that.
-          Some games (e.g. lstbld2, samsho3) do this (or similar):
-          bclr    #$0, $3c000e.l
-          when the bit is set, so 3c000e (whose function is unknown) has to be
-          related
-        C is a variable speed counter. In blazstar, it controls the background
-          speed in level 2.
-    */
+	 * The format of this very important location is:  AAAA AAAA A??? BCCC
+	 *
+	 * A is the raster line counter. mosyougi relies solely on this to do the
+	 *   raster effects on the title screen; sdodgeb loops waiting for the top
+	 *   bit to be 1; zedblade heavily depends on it to work correctly (it
+	 *   checks the top bit in the IRQ2 handler).
+	 * B is definitely a PAL/NTSC flag. Evidence:
+	 *   1) trally changes the position of the speed indicator depending on
+	 *      it (0 = lower 1 = higher).
+	 *   2) samsho3 sets a variable to 60 when the bit is 0 and 50 when it's 1.
+	 *      This is obviously the video refresh rate in Hz.
+	 *   3) samsho3 sets another variable to 256 or 307. This could be the total
+	 *      screen height (including vblank), or close to that.
+	 *   Some games (e.g. lstbld2, samsho3) do this (or similar):
+	 *   bclr    #$0, $3c000e.l
+	 *   when the bit is set, so 3c000e (whose function is unknown) has to be
+	 *   related
+	 * C is a variable speed counter. In blazstar, it controls the background
+	 *   speed in level 2.
+	 */
 
 	scanline_read = 1;	/* needed for raster_busy optimization */
 
@@ -539,7 +519,9 @@ static READ16_HANDLER( neo_control_16_r )
 }
 
 
-/* this does much more than this, but I'm not sure exactly what */
+/**
+ * This does much more than this, but I'm not sure exactly what
+ */
 WRITE16_HANDLER( neo_control_16_w )
 {
 	logerror("%06x: neo_control_16_w %04x\n",activecpu_get_pc(),data);
@@ -561,7 +543,6 @@ static WRITE16_HANDLER( neo_irq2pos_16_w )
 
 	if (irq2control & IRQ2CTRL_LOAD_RELATIVE)
 	{
-//      int line = (irq2pos_value + 3) / 0x180; /* ridhero gives 0x17d */
 		int line = (irq2pos_value + 0x3b) / 0x180;	/* turfmast goes as low as 0x145 */
 
 		irq2start = current_rasterline + line;
@@ -576,8 +557,10 @@ static READ16_HANDLER ( neogeo_video_r )
 {
 
 	/* 8-bit reads of the low byte do NOT return the correct value on real hardware */
-	/* they actually seem to return 0xcf in tests, but kof2002 requires 0xff for the
-       'how to play' screen to work correctly */
+	/*
+	 * they actually seem to return 0xcf in tests, but kof2002 requires 0xff for the
+	 * 'how to play' screen to work correctly
+	 */
 	UINT16 retdata=0xffff;
 
 	if (!ACCESSING_MSB)
@@ -603,7 +586,7 @@ static WRITE16_HANDLER( neogeo_video_w )
 	int line = RASTER_LINES - cpu_getiloops();
 
 	/* If Video RAM changes force a partial update to the previous line */
-	force_partial_update(line-24); // tuned by ssideki4 / msyogui
+	force_partial_update(line-24); /* tuned by ssideki4 / msyogui */
 
 
 	offset &=0x7;
@@ -629,22 +612,22 @@ static WRITE16_HANDLER(neogeo_syscontrol_w)
 	{
 		case 0x00: trackball_select_16_w(0,data,mem_mask);break;
 
-		case 0x30: break; // LEDs (latch)
-		case 0x40: break; // LEDs (send)
+		case 0x30: break; /* LEDs (latch) */
+		case 0x40: break; /* LEDs (send) */
 
 
 		case 0x50: pd4990a_control_16_w(0,data,mem_mask);break;
-		case 0x60: break; // coin counters
-		case 0x62: break; // coin counters
-		case 0x64: break; // coin lockout
-		case 0x66: break;// coun lockout
+		case 0x60: break; /* coin counters */
+		case 0x62: break; /* coin counters */
+		case 0x64: break; /* coin lockout */
+		case 0x66: break; /* coun lockout */
 
 		case 0xd0: pd4990a_control_16_w(0,data,mem_mask);break;
 
-		case 0xe0: break;// coin counters
-		case 0xe2: break;// coin counters
-		case 0xe4: break;// coin lockout
-		case 0xe6: break;// coun lockout
+		case 0xe0: break; /* coin counters */
+		case 0xe2: break; /* coin counters */
+		case 0xe4: break; /* coin lockout */
+		case 0xe6: break; /* coun lockout */
 
 		default: /* put warning message here */ break;
 	}
@@ -665,7 +648,7 @@ static WRITE16_HANDLER( neogeo_syscontrol2_w )
 		case 0x0a: neo_board_fix_16_w(0,data,mem_mask);break;
 		case 0x0c: neogeo_sram16_lock_w(0,data,mem_mask);break;
 		case 0x0e:neogeo_setpalbank1_16_w(0,data,mem_mask);break;
-		/*GAME Select */
+		/* GAME Select */
 		case 0x10: break;
 		case 0x12: neogeo_select_game_vectors(0,data,mem_mask);break;
 		case 0x14: break;
@@ -690,36 +673,34 @@ static READ16_HANDLER(controller1and4_16_r)
 	return retvalue;
 }
 
-/******************************************************************************/
+/*
+ * Games check for the text '-SNK STG SYSTEM-' at 0xc20010
+ * if they find it they jump to a subroutine at 0xc200b8.
+ * For and example of this see routine at 0xb013c in kof2002
+ */
+
 
 /*
-Games check for the text '-SNK STG SYSTEM-' at 0xc20010
-if they find it they jump to a subroutine at 0xc200b8.
-For and example of this see routine at 0xb013c in kof2002
-*/
-
-
-/* NeoGeo Memory Map (not finished) *
-
-0x000000   0x0fffff   r/o        Rom Bank 1
-
-0x100000   0x1fffff   r/w        Work Ram (0xffff in size, mirrored 16 times)
-
-0x200000   0x2fffff   r/o        Rom Bank 2
-0x200000   0x2fffef   w/o        Protection etc. on some games
-0x2ffff0   0x2fffff   w/o        Banking registers
-
-0x3c0000   0x3dffff   r/w        Video Access
-
-0x400000   0x7fffff   r/w        Palette (0x1fff in size, mirrored)
-
-0x800000   0x800fff   r/w        Mem Card (mirrored?)
-
-0xc00000   0xcfffff   r/o        BIOS rom (mirrored 8 times)
-
-0xd00000   0xdfffff   r/w        SRAM
-
-*/
+ * NeoGeo Memory Map (not finished) *
+ *
+ * 0x000000   0x0fffff   r/o        Rom Bank 1
+ *
+ * 0x100000   0x1fffff   r/w        Work Ram (0xffff in size, mirrored 16 times)
+ *
+ * 0x200000   0x2fffff   r/o        Rom Bank 2
+ * 0x200000   0x2fffef   w/o        Protection etc. on some games
+ * 0x2ffff0   0x2fffff   w/o        Banking registers
+ *
+ * 0x3c0000   0x3dffff   r/w        Video Access
+ *
+ * 0x400000   0x7fffff   r/w        Palette (0x1fff in size, mirrored)
+ *
+ * 0x800000   0x800fff   r/w        Mem Card (mirrored?)
+ *
+ * 0xc00000   0xcfffff   r/o        BIOS rom (mirrored 8 times)
+ *
+ * 0xd00000   0xdfffff   r/w        SRAM
+ */
 
 
 /* Mirroring information thanks to Razoola */
@@ -753,8 +734,6 @@ static ADDRESS_MAP_START( neogeo_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x800000, 0x800fff) AM_WRITE(neogeo_memcard16_w)		/* Memory card */
 	AM_RANGE(0xd00000, 0xd0ffff) AM_WRITE(neogeo_sram16_w) AM_BASE(&neogeo_sram16) AM_MIRROR(0x0f0000)	/* 64k battery backed SRAM */
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
@@ -890,7 +869,6 @@ static ADDRESS_MAP_START( neo_writeio, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x0000, 0xffff) AM_WRITE(z80_port_w)
 ADDRESS_MAP_END
 
-/******************************************************************************/
 #define NGIN0\
 	PORT_START_TAG("IN0")\
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP )\
@@ -976,7 +954,7 @@ INPUT_PORTS_START( neogeo )
 	NGIN2
 	NGIN3
 	NGIN4
-	/* Fake*/
+	/* Fake */
 	PORT_START_TAG("IN5")
 
 	NGIN6
@@ -988,7 +966,7 @@ INPUT_PORTS_START( svcpcb )
 	NGIN2
 	NGIN3
 	NGIN4
-	/* Fake*/
+	/* Fake */
 	PORT_START_TAG("IN5")
 
 	NGIN6
@@ -1006,7 +984,7 @@ INPUT_PORTS_START( kog )
 	NGIN2
 	NGIN3
 	NGIN4
-	/* Fake*/
+	/* Fake */
 	PORT_START_TAG("IN5")
 
 	NGIN6
@@ -1048,7 +1026,7 @@ INPUT_PORTS_START( mjneogeo )
 	PORT_DIPSETTING(	0x00, DEF_STR( On ) )
 
 	NGIN4
-	/* Fake*/
+	/* Fake */
 	PORT_START_TAG("IN5")
 
 	NGIN6
@@ -1134,7 +1112,7 @@ INPUT_PORTS_START( popbounc )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT )
-	PORT_BIT( 0x90, IP_ACTIVE_LOW, IPT_BUTTON1 ) // note it needs it from 0x80 when using paddle
+	PORT_BIT( 0x90, IP_ACTIVE_LOW, IPT_BUTTON1 ) /* note it needs it from 0x80 when using paddle */
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2 )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON3 )
 
@@ -1143,7 +1121,7 @@ INPUT_PORTS_START( popbounc )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(2)
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(2)
-	PORT_BIT( 0x90, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2) // note it needs it from 0x80 when using paddle
+	PORT_BIT( 0x90, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2) /* note it needs it from 0x80 when using paddle */
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 
@@ -1151,7 +1129,7 @@ INPUT_PORTS_START( popbounc )
 	NGIN3
 	NGIN4
 
-	/* Fake*/
+	/* Fake */
 	PORT_START_TAG("IN5")
 
 	NGIN6
@@ -1217,14 +1195,12 @@ INPUT_PORTS_START( jockeygp )
 
 	NGIN3
 	NGIN4
-	/* Fake*/
+	/* Fake */
 	PORT_START_TAG("IN5")
 
 	NGIN6
 INPUT_PORTS_END
 
-
-/******************************************************************************/
 
 /* character layout (same for all games) */
 static const gfx_layout charlayout =	/* All games */
@@ -1258,8 +1234,6 @@ static const gfx_decode neogeo_mvs_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/******************************************************************************/
-
 static void neogeo_sound_irq( int irq )
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -1272,40 +1246,34 @@ struct YM2610interface neogeo_ym2610_interface =
 	REGION_SOUND1
 };
 
-/******************************************************************************/
-
 /*
-
-     - The watchdog timer will reset the system after ~0.13 seconds
-       On an MV-1F MVS system, the following code was used to test:
-          000100  203C 0001 4F51             MOVE.L   #0x14F51,D0
-          000106  13C0 0030 0001             MOVE.B   D0,0x300001
-          00010C  5380                       SUBQ.L   #1,D0
-          00010E  64FC                       BCC.S    *-0x2 [0x10C]
-          000110  13C0 0030 0001             MOVE.B   D0,0x300001
-          000116  60F8                       BRA.S    *-0x6 [0x110]
-       This code loops long enough to sometimes cause a reset, sometimes not.
-       The move takes 16 cycles, subq 8, bcc 10 if taken and 8 if not taken, so:
-       (0x14F51 * 18 + 14) cycles / 12000000 cycles per second = 0.128762 seconds
-       Newer games force a reset using the following code (this from kof99):
-          009CDA  203C 0003 0D40             MOVE.L   #0x30D40,D0
-          009CE0  5380                       SUBQ.L   #1,D0
-          009CE2  64FC                       BCC.S    *-0x2 [0x9CE0]
-       Note however that there is a valid code path after this loop.
-
-   -----
-
-    The watchdog is used as a form of protecetion on a number of games,
-    previously this was implemented as a specific hack which locked a single
-    address of SRAM.
-
-    What actually happens is if the game doesn't find valid data in the
-    backup ram it will initialize it, then sit in a loop.  The watchdog
-    should then reset the system while it is in this loop.  If the watchdog
-    fails to reset the system the code will continue and set a value in
-    backup ram to indiate that the protection check has failed.
-
-*/
+ *  - The watchdog timer will reset the system after ~0.13 seconds
+ *    On an MV-1F MVS system, the following code was used to test:
+ *       000100  203C 0001 4F51             MOVE.L   #0x14F51,D0
+ *       000106  13C0 0030 0001             MOVE.B   D0,0x300001
+ *       00010C  5380                       SUBQ.L   #1,D0
+ *       00010E  64FC                       BCC.S    *-0x2 [0x10C]
+ *       000110  13C0 0030 0001             MOVE.B   D0,0x300001
+ *       000116  60F8                       BRA.S    *-0x6 [0x110]
+ *    This code loops long enough to sometimes cause a reset, sometimes not.
+ *    The move takes 16 cycles, subq 8, bcc 10 if taken and 8 if not taken, so:
+ *    (0x14F51 * 18 + 14) cycles / 12000000 cycles per second = 0.128762 seconds
+ *    Newer games force a reset using the following code (this from kof99):
+ *       009CDA  203C 0003 0D40             MOVE.L   #0x30D40,D0
+ *       009CE0  5380                       SUBQ.L   #1,D0
+ *       009CE2  64FC                       BCC.S    *-0x2 [0x9CE0]
+ *    Note however that there is a valid code path after this loop.
+ *
+ * The watchdog is used as a form of protecetion on a number of games,
+ * previously this was implemented as a specific hack which locked a single
+ * address of SRAM.
+ *
+ * What actually happens is if the game doesn't find valid data in the
+ * backup ram it will initialize it, then sit in a loop.  The watchdog
+ * should then reset the system while it is in this loop.  If the watchdog
+ * fails to reset the system the code will continue and set a value in
+ * backup ram to indiate that the protection check has failed.
+ */
 
 
 static MACHINE_DRIVER_START( neogeo_full )
@@ -1392,11 +1360,7 @@ static MACHINE_DRIVER_START( neogeo )
 	MDRV_SOUND_ROUTE(2, "right", 1.0)
 MACHINE_DRIVER_END
 
-/******************************************************************************/
-
-/****
- These are the known Bios Roms, Set options.bios to the one you want
- ****/
+/* These are the known Bios Roms, Set options.bios to the one you want */
 
 SYSTEM_BIOS_START( neogeo )
 	SYSTEM_BIOS_ADD( 0, "euro",       "Europe MVS (Ver. 2)" )
@@ -1408,10 +1372,12 @@ SYSTEM_BIOS_START( neogeo )
 	SYSTEM_BIOS_ADD( 6, "japan-s2",   "Japan MVS (Ver. 2)" )
 	SYSTEM_BIOS_ADD( 7, "japan-s1",   "Japan MVS (Ver. 1)" )
 
-//  SYSTEM_BIOS_ADD( 8, "uni-bios.10","Unibios MVS (Hack, Ver. 1.0)" )
-//  SYSTEM_BIOS_ADD( 9, "uni-bios.11","Unibios MVS (Hack, Ver. 1.1)" )
-//  SYSTEM_BIOS_ADD(10, "debug",      "Debug MVS (Hack?)" )
-//  SYSTEM_BIOS_ADD(11, "asia-aes",   "Asia AES" )
+/*
+ * SYSTEM_BIOS_ADD( 8, "uni-bios.10","Unibios MVS (Hack, Ver. 1.0)" )
+ * SYSTEM_BIOS_ADD( 9, "uni-bios.11","Unibios MVS (Hack, Ver. 1.1)" )
+ * SYSTEM_BIOS_ADD(10, "debug",      "Debug MVS (Hack?)" )
+ * SYSTEM_BIOS_ADD(11, "asia-aes",   "Asia AES" )
+ */
 SYSTEM_BIOS_END
 
 SYSTEM_BIOS_START( irrmaze )
@@ -1432,13 +1398,11 @@ SYSTEM_BIOS_END
 	ROM_LOAD16_WORD_SWAP_BIOS( 6, "sp-j2.sp1",    0x00000, 0x020000, CRC(acede59c) SHA1(b6f97acd282fd7e94d9426078a90f059b5e9dd91) ) /* Japan, Older */ \
 	ROM_LOAD16_WORD_SWAP_BIOS( 7, "sp1.jipan.1024",0x00000, 0x020000,  CRC(9fb0abe4) SHA1(18a987ce2229df79a8cf6a84f968f0e42ce4e59d) ) /* Japan, Older */ \
 
-//  ROM_LOAD16_WORD_SWAP_BIOS( 8, "uni-bios.10",  0x00000, 0x020000, CRC(0ce453a0) SHA1(3b4c0cd26c176fc6b26c3a2f95143dd478f6abf9) ) /* Universe Bios v1.0 (hack) */
-//  ROM_LOAD16_WORD_SWAP_BIOS( 9, "uni-bios.11",  0x00000, 0x020000, CRC(5dda0d84) SHA1(4153d533c02926a2577e49c32657214781ff29b7) ) /* Universe Bios v1.1 (hack) */
-//  ROM_LOAD16_WORD_SWAP_BIOS(10, "neodebug.rom", 0x00000, 0x020000, CRC(698ebb7d) SHA1(081c49aa8cc7dad5939833dc1b18338321ea0a07) ) /* Debug (Development) Bios */
-//  ROM_LOAD16_WORD_SWAP_BIOS(11, "aes-bios.bin", 0x00000, 0x020000, CRC(d27a71f1) SHA1(1b3b22092f30c4d1b2c15f04d1670eb1e9fbea07) ) /* AES Console (Asia?) Bios */
 
-/* note you'll have to modify the last for lines of each block to use the extra bios roms,
-   they're hacks / homebrew / console bios roms so Mame doesn't list them by default */
+/*
+ * note you'll have to modify the last for lines of each block to use the extra bios roms,
+ * they're hacks / homebrew / console bios roms so Mame doesn't list them by default
+ */
 
 
 
@@ -1520,8 +1484,6 @@ SYSTEM_BIOS_END
 	ROM_LOAD( "sfix.sfix",  0x000000, 0x20000, CRC(c2ea0cfd) SHA1(fd4a618cdcdbf849374f0a50dd8efe9dbab706c3) )
 
 
-/******************************************************************************/
-
 ROM_START( nam1975 ) /* MVS AND AES VERSION */
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
 	ROM_LOAD16_WORD_SWAP( "001-p1.p1", 0x000000, 0x080000, CRC(cc9fc951) SHA1(92f4e6ddeeb825077d92dbb70b50afea985f15c0) ) /* MB834200 */
@@ -1532,7 +1494,7 @@ ROM_START( nam1975 ) /* MVS AND AES VERSION */
 
 	ROM_REGION( 0x080000, REGION_SOUND1, 0 )
 	ROM_LOAD( "001-v11.v11", 0x000000, 0x080000, CRC(a7c3d5e5) SHA1(e3efc86940f91c53b7724c4566cfc21ea1a7a465) ) /* MB834200 */
-	// AES has different label, data is the same: 001-v11.v1
+	/* AES has different label, data is the same: 001-v11.v1 */
 
 	ROM_REGION( 0x180000, REGION_SOUND2, 0 )
 	ROM_LOAD( "001-v21.v21", 0x000000, 0x080000, CRC(55e670b3) SHA1(a047049646a90b6db2d1882264df9256aa5a85e5) ) /* MB834200 */
@@ -1587,11 +1549,11 @@ ROM_START( tpgolf ) /* MVS AND AES VERSION */
 
 	ROM_REGION( 0x080000, REGION_SOUND1, 0 )
 	ROM_LOAD( "003-v11.v11", 0x000000, 0x080000, CRC(ff97f1cb) SHA1(defa249d46ae220f7bfa70746f5202bbbcc3e5fe) ) /* TC534000 */
-	// AES has different label, data is the same (also found on MVS): 003-v1.v11
+	/* AES has different label, data is the same (also found on MVS): 003-v1.v11 */
 
 	ROM_REGION( 0x200000, REGION_SOUND2, 0 )
 	ROM_LOAD( "003-v21.v21", 0x000000, 0x080000, CRC(d34960c6) SHA1(36d5877d5e42aab943f4d693159f4f3ad8b0addc) ) /* TC534000 */
-	// AES has different label, data is the same (also found on MVS): 003-v2.v21
+	/* AES has different label, data is the same (also found on MVS): 003-v2.v21 */
 	ROM_LOAD( "003-v22.v22", 0x080000, 0x080000, CRC(9a5f58d4) SHA1(2b580595e1820430a36f06fd3e0e0b8f7d686889) ) /* TC534000 */
 	ROM_LOAD( "003-v23.v23", 0x100000, 0x080000, CRC(30f53e54) SHA1(22461f88a56d272b78dbc23204c0c6816200532b) ) /* TC534000 */
 	ROM_LOAD( "003-v24.v24", 0x180000, 0x080000, CRC(5ba0f501) SHA1(ca02937a611a2c50c9e4b54f8fd4eaea09259894) ) /* TC534000 */
@@ -2443,7 +2405,7 @@ ROM_START( sengoku2 )
 
 	NEO_SFIX_128K( "040-s1.s1", CRC(cd9802a3) SHA1(f685d4638f4f68e7e3f101c0c39128454536721b) )
 
-//  NEO_BIOS_SOUND_128K( "040-m1o.bin", CRC(9902dfa2) SHA1(af6284c5298328156726b76b968995ad25fdf4de) )  // old rom, bad?, diff rev?
+/* NEO_BIOS_SOUND_128K( "040-m1o.bin", CRC(9902dfa2) SHA1(af6284c5298328156726b76b968995ad25fdf4de) )  // old rom, bad?, diff rev? */
 	NEO_BIOS_SOUND_128K( "040-m1.m1", CRC(d4de4bca) SHA1(ecf604d06f01d40b04e285facef66a6ae2d35661) )
 
 	ROM_REGION( 0x300000, REGION_SOUND1, 0 )
@@ -2503,9 +2465,9 @@ ROM_START( quizdai2 )
 ROM_END
 
 /*
-3countb > corrected Cx
-    > do P1 & P2 set exist ? my set is 8Mbit P1
-*/
+ * 3countb > corrected Cx
+ *     > do P1 & P2 set exist ? my set is 8Mbit P1
+ */
 
 ROM_START( 3countb ) /* MVS AND AES VERSION */
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
@@ -2518,9 +2480,9 @@ ROM_START( 3countb ) /* MVS AND AES VERSION */
 
 	ROM_REGION( 0x400000, REGION_SOUND1, 0 )
 	ROM_LOAD( "043-v1.v1", 0x000000, 0x200000, CRC(63688ce8) SHA1(5c6ac29a0cc0655a87cfe3ada8706838b86b86e4) ) /* TC5316200 */
-	// AES has different label: 043-v1.v2; same data
+	/* AES has different label: 043-v1.v2; same data */
 	ROM_LOAD( "043-v2.v2", 0x200000, 0x200000, CRC(c69a827b) SHA1(f5197ea87bb6573fa6aef3a1713c3679c58c1e74) ) /* TC5316200 */
-	// AES has different label: 040-v2.v4; same data
+	/* AES has different label: 040-v2.v4; same data */
 
 	ROM_REGION( 0x0800000, REGION_GFX3, 0 )
 	ROM_LOAD16_BYTE( "043-c1.c1", 0x000000, 0x100000, CRC(bad2d67f) SHA1(04928e50ca75b7fbc52b64e816ec5701901f5893) ) /* Plane 0,1 */ /* TC5316200 */
@@ -3038,8 +3000,10 @@ ROM_START( fightfeva )
 	ROM_LOAD16_WORD_SWAP( "060-p1.p1", 0x0000000, 0x100000, CRC(2a104b50) SHA1(3eb663d3df7074e1cdf4c0e450a35c9cf55d8979) )
 	/* this rom acts as a patch to the program rom in the cart, replacing the first 512kb */
 	ROM_LOAD16_WORD_SWAP( "1.sp2", 0x000000, 0x080000, CRC(3032041b) SHA1(4b8ed2e6f74579ea35a53e06ccac42d6905b0f51) )
-	/* there was also a copy of the 060-p1.bin with the name 060-p2.bin maybe it should be loaded over the top or this
-       larger rom is an older revision... */
+	/*
+	 * there was also a copy of the 060-p1.bin with the name 060-p2.bin maybe it should be loaded over the top or this
+	 * larger rom is an older revision...
+	 */
 
 	NEO_SFIX_128K( "060-s1.s1", CRC(d62a72e9) SHA1(a23e4c4fd4ec11a7467ce41227c418b4dd1ef649) )
 
@@ -3470,8 +3434,10 @@ ROM_START( doubledr )
 ROM_END
 
 ROM_START( pbobblen ) /* MVS ONLY RELEASE */
-	/* This set uses CHA and PROG board from Power Spikes II. Six Power Spikes II prom's are replaced with
-	Puzzle Bobble prom's. Confirmed on several original carts. Do other layouts also exist? */
+	/*
+	 * This set uses CHA and PROG board from Power Spikes II. Six Power Spikes II prom's are replaced with
+	 * Puzzle Bobble prom's. Confirmed on several original carts. Do other layouts also exist?
+	 */
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
 	ROM_LOAD16_WORD_SWAP( "d96-07.ep1", 0x000000, 0x080000, CRC(6102ca14) SHA1(328429d11de5b327a0654ae0548da4d0025a2ae6) ) /* 27C240 */
 
@@ -3525,7 +3491,7 @@ ROM_START( kof95h )
 	NEO_BIOS_SOUND_128K( "084-m1.m1", CRC(6f2d7429) SHA1(6f8462e4f07af82a5ca3197895d5dcbb67bdaa61) )
 
 	ROM_REGION( 0x900000, REGION_SOUND1, 0 )
-//  ROM_LOAD( "084-v1.bin", 0x000000, 0x400000, CRC(21469561) SHA1(f35c72d31f026efc9e74bc4f198a123999ab3fc3) ) // bad old rom ?
+/* ROM_LOAD( "084-v1.bin", 0x000000, 0x400000, CRC(21469561) SHA1(f35c72d31f026efc9e74bc4f198a123999ab3fc3) ) // bad old rom ? */
  	ROM_LOAD( "084-v1.v1", 0x000000, 0x400000, CRC(84861b56) SHA1(1b6c91ddaed01f45eb9b7e49d9c2b9b479d50da6) )
 	ROM_LOAD( "084-v2.v2", 0x400000, 0x200000, CRC(b38a2803) SHA1(dbc2c8606ca09ed7ff20906b022da3cf053b2f09) )
 	/* 600000-7fffff empty */
@@ -4074,11 +4040,13 @@ ROM_START( goalx3 ) /* MVS ONLY RELEASE */
 	ROM_LOAD16_BYTE( "209-c4.c4", 0x800001, 0x100000, CRC(1e9f76f2) SHA1(b57fdc226bfe328b8848127fb4292295f1287bf6) ) /* Plane 2,3 */ /* mask rom TC538200 */
 ROM_END
 
-/* this Zintrick set appears to be a bootleg made from the CD version, not a genuine
-   prototype the code is based on that of the NeoCD version with some minor patches,
-   for example the ADK SAMPLE TEST text that appears on the screen is actually a hacked
-   PROG LOAD ERROR message.  the set is supported in order to distinguish the hacks from
-   a real prototype should one turn up. */
+/*
+ * this Zintrick set appears to be a bootleg made from the CD version, not a genuine
+ * prototype the code is based on that of the NeoCD version with some minor patches,
+ * for example the ADK SAMPLE TEST text that appears on the screen is actually a hacked
+ * PROG LOAD ERROR message.  the set is supported in order to distinguish the hacks from
+ * a real prototype should one turn up.
+ */
 
 ROM_START( zintrckb )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
@@ -4620,7 +4588,7 @@ ROM_START( lastblad ) /* MVS VERSION */
 	ROM_LOAD16_WORD_SWAP( "234-p1.p1",  0x000000, 0x100000, CRC(e123a5a3) SHA1(a3ddabc00feeb54272b145246612ad4632b0e413) ) /* TC538200 */
 	ROM_LOAD16_WORD_SWAP( "234-p2.sp2", 0x100000, 0x400000, CRC(0fdc289e) SHA1(1ff31c0b0f4f9ddbedaf4bcf927faaae81892ec7) ) /* TC5332205 */
 	/* also found sets with P1 / SP2 / EP1 / EP2 / M1 on eprom with sticker */
-	/* chip labels for eproms are 0234-P1, 0234-SP2, 0234-EP1, 0234-EP2 and 0234-M1; same data  */
+	/* chip labels for eproms are 0234-P1, 0234-SP2, 0234-EP1, 0234-EP2 and 0234-M1; same data */
 
 	NEO_SFIX_128K( "234-s1.s1", CRC(95561412) SHA1(995de272f572fd08d909d3d0af4251b9957b3640) ) /* TC531000 */
 
@@ -4654,7 +4622,7 @@ ROM_START( lastbladh )
 	ROM_LOAD( "234-v1.v1", 0x000000, 0x400000, CRC(ed66b76f) SHA1(8a05ff06d9b6f01c6c16b3026282eaabb0e25b44) )
 	ROM_LOAD( "234-v2.v2", 0x400000, 0x400000, CRC(a0e7f6e2) SHA1(753ff74fa9294f695aae511ae01ead119b114a57) )
 	ROM_LOAD( "234-v3.v3", 0x800000, 0x400000, CRC(a506e1e2) SHA1(b3e04ba1a5cb50b77c6fbe9fe353b9b64b6f3f74) )
-	ROM_LOAD( "234-v4.v4", 0xc00000, 0x400000, CRC(0e34157f) SHA1(20A1F4833E5E29BA0073C1712D7A17AB7A2A035C) ) // this one is correct?
+	ROM_LOAD( "234-v4.v4", 0xc00000, 0x400000, CRC(0e34157f) SHA1(20A1F4833E5E29BA0073C1712D7A17AB7A2A035C) ) /* this one is correct? */
 
 	NO_DELTAT_REGION
 
@@ -4718,10 +4686,10 @@ ROM_START( irrmaze ) /* MVS ONLY RELEASE */
 	NEO_SFIX_128K( "236-s1.s1", CRC(5d1ca640) SHA1(40a9668a1742a44597a07ce72273d17119815637) ) /* TC531000 */
 
 	ROM_REGION16_BE( 0x20000, REGION_USER1, 0 )
-	// special BIOS with trackball support, we only have one Irritating Maze bios and that's Asian
+	/* special BIOS with trackball support, we only have one Irritating Maze bios and that's Asian */
 	ROM_LOAD16_WORD_SWAP_BIOS( 0, "236-bios.sp1", 0x00000, 0x020000, CRC(853e6b96) SHA1(de369cb4a7df147b55168fa7aaf0b98c753b735e) )
 	ROM_LOAD16_WORD_SWAP_BIOS( 1, "236-bios_japan_hack.sp1", 0x00000, 0x020000, CRC(02bf4426) SHA1(f4aa64bfe0b93e5df07b4fe2e0f638d91c7f2e71) )
-	// Universe BIOS 2.2 and later allow joystick play as a cheat
+	/* Universe BIOS 2.2 and later allow joystick play as a cheat */
 
 	ROM_REGION( 0x50000, REGION_CPU2, 0 )
 	ROM_LOAD( "236-m1.m1", 0x00000, 0x20000, CRC(880a1abd) SHA1(905afa157aba700e798243b842792e50729b19a0) ) /* TC531001 */
@@ -5725,8 +5693,10 @@ ROM_START( bangbead ) /* Original Version - Encrypted GFX */
 	ROM_LOAD16_BYTE( "259-c2.c2", 0x0000001, 0x800000, CRC(0efd98ff) SHA1(d350315d3c7f26d638458e5ccf2126069a4c7a5b) )
 ROM_END
 
-/* same data, diff. format roms, not encrypted, it could be a bootleg, not a prototype, since its identical
-   when decrypted i'm disabling it for now */
+/*
+ * same data, diff. format roms, not encrypted, it could be a bootleg, not a prototype, since its identical
+ * when decrypted i'm disabling it for now
+ */
 
 ROM_START( nitd ) /* Original Version - Encrypted GFX */
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
@@ -5867,9 +5837,11 @@ ROM_START( kof2001h )
 ROM_END
 
 ROM_START( mslug4 ) /* Original Version - Encrypted GFX */ /* MVS VERSION */
-	/* There also exist carts where p1 label is pg1; the PG1 revision has a Japanese cart label, SN 02Jxxxxx
-	The P1 revision has a US/EUR cart label, SN 02Txxxxx ; Rom data on both is identical.
-	These carts were manufactured by Mega Enterprise, not SNK. */
+	/*
+	 * There also exist carts where p1 label is pg1; the PG1 revision has a Japanese cart label, SN 02Jxxxxx
+	 * The P1 revision has a US/EUR cart label, SN 02Txxxxx ; Rom data on both is identical.
+	 * These carts were manufactured by Mega Enterprise, not SNK.
+	 */
 	ROM_REGION( 0x500000, REGION_CPU1, 0 )
 	ROM_LOAD16_WORD_SWAP( "263-p1.p1",  0x000000, 0x100000, CRC(27e4def3) SHA1(a08785e8145981bb6b5332a3b2df7eb321253cca) ) /* mask rom TC538200 */
 	ROM_LOAD16_WORD_SWAP( "263-p2.sp2", 0x100000, 0x400000, CRC(fdb7aed8) SHA1(dbeaec38f44e58ffedba99e70fa1439c2bf0dfa3) ) /* mask rom TC5332205 */
@@ -6639,7 +6611,7 @@ ROM_START( kf2k3pcb ) /* Encrypted Set, JAMMA PCB */
 	ROM_LOAD( "sfix.sfix", 0x000000, 0x20000, CRC(c2ea0cfd) SHA1(fd4a618cdcdbf849374f0a50dd8efe9dbab706c3) )
 
 	ROM_REGION16_BE( 0x80000, REGION_USER1, 0 )
-	ROM_LOAD16_WORD_SWAP( "spj.sp1", 0x00000, 0x080000, CRC(148dd727) SHA1(2cf592a16c7157de02a989675d47965f2b3a44dd) ) // encrypted
+	ROM_LOAD16_WORD_SWAP( "spj.sp1", 0x00000, 0x080000, CRC(148dd727) SHA1(2cf592a16c7157de02a989675d47965f2b3a44dd) ) /* encrypted */
 
 	/* Encrypted */
 	ROM_REGION( 0x80000, REGION_USER5, 0 )
@@ -7091,11 +7063,11 @@ ROM_START( kof2k4se )
 ROM_END
 
 ROM_START( kof10th )
-	ROM_REGION( 0x900000, REGION_CPU1, 0 ) // Modified
+	ROM_REGION( 0x900000, REGION_CPU1, 0 ) /* Modified */
 	ROM_LOAD16_WORD_SWAP( "kf10-p1.bin", 0x000000, 0x800000, CRC(b1fd0c43) SHA1(5f842a8a27be2d957fd4140d6431ae47154997bb) )
 
-	ROM_REGION( 0x40000, REGION_GFX1, 0 ) // modified
-	ROM_FILL(              0x000000, 0x40000, 0 ) // modified
+	ROM_REGION( 0x40000, REGION_GFX1, 0 ) /* modified */
+	ROM_FILL(              0x000000, 0x40000, 0 ) /* modified */
 	ROM_REGION( 0x20000, REGION_GFX2, 0 )
 	ROM_LOAD( "sfix.sfix",  0x000000, 0x20000, CRC(c2ea0cfd) SHA1(fd4a618cdcdbf849374f0a50dd8efe9dbab706c3) )
 
@@ -7169,7 +7141,7 @@ ROM_START( kf10thep ) /* this is a hack of kof2002 much like the various korean 
 	NEO_SFIX_128K( "5008-s1.bin", CRC(92410064) SHA1(1fb800b46341858207d3b6961a760289fbec7faa) )
 
 	NEO_BIOS_SOUND_128K( "5008-m1.bin", CRC(5a47d9ad) SHA1(0197737934653acc6c97221660d789e9914f3578) )
-	//NEO_BIOS_SOUND_128K( "5004-m1.bin", CRC(f6fab859) SHA1(0184aa1394b9f9946d610278b53b846020dd88dc) )
+	/* NEO_BIOS_SOUND_128K( "5004-m1.bin", CRC(f6fab859) SHA1(0184aa1394b9f9946d610278b53b846020dd88dc) ) */
 
 	ROM_REGION( 0x1000000, REGION_SOUND1, 0 )
 	ROM_LOAD( "kf10-v1.bin", 0x000000, 0x800000, CRC(0fc9a58d) SHA1(9d79ef00e2c2abd9f29af5521c2fbe5798bf336f) )
@@ -7368,9 +7340,10 @@ ROM_START( hypernoi )
 	ROM_LOAD16_BYTE( "447.c2", 0x000001, 0x200000, CRC(36f35df2) SHA1(22715561d5383263e41563fcb060f83a0c544531) )
 ROM_END
 
-/* Cyborg Force
-  Neo Byte Force Ltd, 20230409
-*/
+/*
+ * Cyborg Force
+ * Neo Byte Force Ltd, 20230409
+ */
 ROM_START( cyborg )
     ROM_REGION( 0x900000, REGION_CPU1, 0 )
     ROM_LOAD16_WORD_SWAP( "cyborg-p1.bin", 0x000000, 0x100000, CRC(89e1c728) SHA1(4b996f42373d77969c490534858aa0906d110685) )
@@ -7410,9 +7383,10 @@ ROM_START( knightsc )
 	ROM_LOAD16_BYTE( "340.c2", 0x000001, 0x400000, CRC(782437cb) SHA1(30bf0362663a42c1069f67ee65f49d19d2c695ec) )
 ROM_END
 
-/* Captain Barrel
-  Neo Byte Force Ltd
-*/
+/*
+ * Captain Barrel
+ * Neo Byte Force Ltd
+ */
 ROM_START( cbarrel )
     ROM_REGION( 0x200000, REGION_CPU1, 0 )
     ROM_LOAD16_WORD_SWAP( "captain-p1.bin", 0x000000, 0x100000, CRC(6da1737d) SHA1(49c8dafb1448bcbf706fcb5b3e713119d421d964) )
@@ -7453,7 +7427,7 @@ ROM_START( xeno )
 	ROM_LOAD16_BYTE( "BB01-c2.c2", 0x000001, 0x200000, CRC(a8610100) SHA1(aded6eaa17a518a8f4af9c3779c41ef8dd32a316) )
 ROM_END
 
-// 503 : Gladmort by Pixelheart/ChipsOnSteroids
+/* 503 : Gladmort by Pixelheart/ChipsOnSteroids */
 ROM_START( gladmort )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
 	ROM_LOAD16_WORD_SWAP( "503.p1", 0x000000, 0x100000, CRC(64d77ca4) SHA1(8cf0e12d462dd1f4f67c782c5c643a7da29bc718) )
@@ -7496,7 +7470,7 @@ ROM_START( doubled1 )
 	ROM_LOAD16_BYTE( "505.c2",   0x0000001, 0x1000000, CRC(718050d3) SHA1(4bab6c856a8e91d4d8dab12257211e6c6e82b306) )
 ROM_END
 
-ROM_START( 19yy ) // sound fixed by elrayzeur, 2022-10-20
+ROM_START( 19yy ) /* sound fixed by elrayzeur, 2022-10-20 */
 	ROM_REGION( 0x200000, REGION_CPU1, 0 )
 	ROM_LOAD16_WORD_SWAP( "334.p1", 0x100000, 0x100000, CRC(59374c47) SHA1(dfd8f5b8edba3116998c12b77dd2583d0363b76a) )
 	ROM_CONTINUE(0x000000, 0x100000)
@@ -7514,7 +7488,7 @@ ROM_START( 19yy ) // sound fixed by elrayzeur, 2022-10-20
 	ROM_LOAD16_BYTE( "334.c2",  0x000001, 0x400000, CRC(41b07be5) SHA1(3f0bb6ebf2e4b396fbc72e949cff415603c0ae96) )
 ROM_END
 
-// 316 : Treasure of the Caribbean
+/* 316 : Treasure of the Caribbean */
 ROM_START( totc )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
 	ROM_LOAD16_WORD_SWAP( "316.p1", 0x000000, 0x100000, CRC(99604539) SHA1(88d5f4fe56516aa36496cafd2508f6864118f1e2) )
@@ -7533,8 +7507,8 @@ ROM_START( totc )
 	ROM_LOAD16_BYTE( "316.c2", 0x000001, 0x200000, CRC(f362c271) SHA1(4a2efa043cd2553ff7039cb18a1dba8b41493be7) )
 ROM_END
 
-// 323 : The Eye of Typhoon
-ROM_START( teot ) // Beta 7, 2022-07-31
+/* 323 : The Eye of Typhoon */
+ROM_START( teot ) /* Beta 7, 2022-07-31 */
 	ROM_REGION( 0x900000, REGION_CPU1, 0 )
 	ROM_LOAD16_WORD_SWAP( "323j.p1", 0x000000, 0x100000, CRC(c0ae0a56) SHA1(d5817755641c5b105c1191b3a1f0dbca64060878) )
 	ROM_LOAD16_WORD_SWAP( "323h.p2", 0x100000, 0x800000, CRC(68dc7463) SHA1(e304187c3343d6a3f4dcad05ab68a1e73434079c) )
@@ -7552,8 +7526,10 @@ ROM_START( teot ) // Beta 7, 2022-07-31
 	ROM_LOAD16_BYTE( "323h.c2",   0x0000001, 0x1000000, CRC(4b953a79) SHA1(4851352e7f499f3cef20415072a0df7dc0c53bed) )
 ROM_END
 
-// 404 : Columns by Neobitz
-// No sound
+/*
+ * 404 : Columns by Neobitz
+ * No sound
+ */
 ROM_START( columnsn )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
 	ROM_LOAD16_WORD_SWAP( "404.p1", 0x000000, 0x080000, CRC(c6c9888d) SHA1(5a2ec1071872c817bf82053ca7b7d5d63fab6755) )
@@ -7586,9 +7562,11 @@ ROM_START( columnsncd )
 	ROM_LOAD16_BYTE( "404a.c2", 0x000001, 0x80000, CRC(c4d6e319) SHA1(19a5bb2622c01bea2c0eb2206724c7751caca318) )
 ROM_END
 
-// 410 : Codename: Blut Engel by Blastar (c) 2018
-// Bugs: Insert Coin causes reboot
-// Seems original didn't work correctly on MVS, this fixes it. Makes no difference in emulation.
+/*
+ * 410 : Codename: Blut Engel by Blastar (c) 2018
+ * Bugs: Insert Coin causes reboot
+ * Seems original didn't work correctly on MVS, this fixes it. Makes no difference in emulation.
+ */
 ROM_START( cnbe2018 )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
 	ROM_LOAD16_WORD_SWAP( "410a.p1", 0x000000, 0x40000, CRC(189fecd5) SHA1(d78ef1b3c6af9e75618dabd52fec9403f5007c36) )
@@ -7605,7 +7583,7 @@ ROM_START( cnbe2018 )
 	ROM_LOAD16_BYTE( "410a.c2", 0x000001, 0x40000, CRC(6114b6fb) SHA1(d62bc4a49c6ba2a03d637a5d06a4140e7bdc78b2) )
 ROM_END
 
-// 413 : Looptris by Blastar 2021-12-26
+/* 413 : Looptris by Blastar 2021-12-26 */
 ROM_START( looptris )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
 	ROM_LOAD16_WORD_SWAP( "413.p1", 0x000000, 0x080000, CRC(8fcb5104) SHA1(6a0da5c4e72ef57600ecd15cba64e3871f48391e) )
@@ -7622,7 +7600,7 @@ ROM_START( looptris )
 	ROM_LOAD16_BYTE( "413.c2", 0x000001, 0x080000, CRC(9409dbe8) SHA1(1e9562aa34f6202e8012104ab79916453fec072e) )
 ROM_END
 
-// 414 : Looptris Plus by Blastar 2022-12-24
+/* 414 : Looptris Plus by Blastar 2022-12-24 */
 ROM_START( looptrsp )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
 	ROM_LOAD16_WORD_SWAP( "414.p1", 0x000000, 0x080000, CRC(894bb290) SHA1(f33ed9fe75ca7b5a6da00fe5bff76e26cba85e08) )
@@ -7642,7 +7620,7 @@ ROM_START( looptrsp )
 	ROM_LOAD16_BYTE( "413.c2", 0x000001, 0x080000, CRC(9409dbe8) SHA1(1e9562aa34f6202e8012104ab79916453fec072e) )
 ROM_END
 
-// 415 : Flappy Chicken by Blastar 2023-04-30
+/* 415 : Flappy Chicken by Blastar 2023-04-30 */
 ROM_START( flapchck )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
 	ROM_LOAD16_WORD_SWAP( "415.p1", 0x000000, 0x080000, CRC(2a7454a1) SHA1(6351645c6afdc8b1392e05c6f508217dd7af5bb2) )
@@ -7660,7 +7638,7 @@ ROM_START( flapchck )
 	ROM_LOAD16_BYTE( "415.c2", 0x000001, 0x80000, CRC(47d06927) SHA1(bf9ada131768c23f816a9c367596782e5bedc739) )
 ROM_END
 
-// 416 : Block Panic DX 250101 by Blastar
+/* 416 : Block Panic DX 250101 by Blastar */
 ROM_START( bpanicdx )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
 	ROM_LOAD16_WORD_SWAP( "416.p1", 0x000000, 0x080000, CRC(8f59134f) SHA1(ddee11eec6f53b8b6375185c341bc11d39706921) )
@@ -7680,7 +7658,7 @@ ROM_START( bpanicdx )
 	ROM_LOAD16_BYTE( "416.c2", 0x000001, 0x80000, CRC(a290a403) SHA1(0b56485b00b10b94e21b9c08f93f01042ffc5e1d) )
 ROM_END
 
-// 418 : Tetris by Crim
+/* 418 : Tetris by Crim */
 ROM_START( ngtetris )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
 	ROM_LOAD16_WORD_SWAP( "418.p1", 0x000000, 0x80000, CRC(3465569a) SHA1(51506d549fa048581321fc39403c0a3bf8f77467) )
@@ -7697,7 +7675,7 @@ ROM_START( ngtetris )
 	ROM_LOAD16_BYTE( "418.c2", 0x000001, 0x80000, CRC(7ec06ab5) SHA1(3a8503be7f14d451f5ae964888b385334c12e8c6) )
 ROM_END
 
-// 430 : Time's UP! by NGF
+/* 430 : Time's UP! by NGF */
 ROM_START( timesup )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
 	ROM_LOAD16_WORD_SWAP( "430.p1", 0x000000, 0x100000, CRC(b4be3ede) SHA1(95a9b87e674cc3af0932f5dab51d1e8e3d84385b) )
@@ -7716,7 +7694,7 @@ ROM_START( timesup )
 	ROM_LOAD16_BYTE( "430.c2", 0x000001, 0x200000, CRC(2b3f48b4) SHA1(5d05d312d06e387fa532f71f5144347a0dd77bb3) )
 ROM_END
 
-// 431 : Frog Feast by Rastersoft
+/* 431 : Frog Feast by Rastersoft */
 ROM_START( ffeast ) /* Frog Feast - Full Version */
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
 	ROM_LOAD16_WORD_SWAP( "431.p1", 0x000000, 0x080000, CRC(c26848da) SHA1(33737f8d2366b3a554ceb9ea2fcd85aaed75f344) )
@@ -7734,7 +7712,7 @@ ROM_START( ffeast ) /* Frog Feast - Full Version */
 	ROM_LOAD16_BYTE( "431.c2", 0x000001, 0x100000, CRC(a7f18a6f) SHA1(1a277c79eaacf09d12a4b7c88421e7a6d6153503) )
 ROM_END
 
-// 436 : Neo Pang by CeL
+/* 436 : Neo Pang by CeL */
 ROM_START( neopang )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
 	ROM_LOAD16_WORD_SWAP( "436.p1", 0x000000, 0x080000, CRC(dc5922ee) SHA1(08804fa9894b7e84375300acbdec8ea6829575d0) )
@@ -7751,9 +7729,11 @@ ROM_START( neopang )
 	ROM_LOAD16_BYTE( "436.c2", 0x000001, 0x100000, CRC(e1183030) SHA1(60262d53ab12314db5e5c00a94463500abe3e8b0) )
 ROM_END
 
-// 469 : Neo Pong by Neodev (c) 2002
-// MAME bug : On the title screen, there's a vertical blank area that slowly moves from left to right
-ROM_START( neopong ) // v1.1
+/*
+ * 469 : Neo Pong by Neodev (c) 2002
+ * MAME bug : On the title screen, there's a vertical blank area that slowly moves from left to right
+ */
+ROM_START( neopong ) /* v1.1 */
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
 	ROM_LOAD16_WORD_SWAP( "469.p1", 0x000000, 0x020000, CRC(9f35e29d) SHA1(261ce9305950debbc2fe088a45ab0fa83d6cf10d) )
 
@@ -7769,9 +7749,11 @@ ROM_START( neopong ) // v1.1
 	ROM_LOAD16_BYTE( "469.c2", 0x000001, 0x100000, CRC(affde64e) SHA1(25ba8b4f6f961027d97d35f13cebeaee2dbb6f5a) )
 ROM_END
 
-// 492 : Project Neon Caravan Edition Prealpha 0.4.19 (c) 2019
-// Bugs: Insert Coin (first time) causes reboot
-// First time: Use video option to rotate 90CCW
+/*
+ * 492 : Project Neon Caravan Edition Prealpha 0.4.19 (c) 2019
+ * Bugs: Insert Coin (first time) causes reboot
+ * First time: Use video option to rotate 90CCW
+ */
 ROM_START( caravan )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
 	ROM_LOAD16_WORD_SWAP( "492.p1", 0x000000, 0x80000, CRC(f45cac3a) SHA1(21e283f5fa41d10f0c2bf1f9848bb8f10ea51ad5) )
@@ -7788,8 +7770,10 @@ ROM_START( caravan )
 	ROM_LOAD16_BYTE( "492.c2", 0x000001, 0x80000, CRC(7b854cc1) SHA1(df7084e1049c7b156cd17c02000d99dd37d679bb) )
 ROM_END
 
-// 495: New! Super Mario Brothers
-// Bugs: Even though you can collect coins, there's no point score.
+/*
+ * 495: New! Super Mario Brothers
+ * Bugs: Even though you can collect coins, there's no point score.
+ */
 ROM_START( nsmb )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
 	ROM_LOAD16_WORD_SWAP( "495.p1", 0x000000, 0x100000, CRC(9e0fded1) SHA1(333da236947c440e10e69ee70b8e99a818488f1d) )
@@ -7808,7 +7792,7 @@ ROM_START( nsmb )
 	ROM_LOAD16_BYTE( "495.c2", 0x0000001, 0x800000, CRC(7ecfc8bb) SHA1(2d61e86ccfe9e92dcc400efba63f91fd2e77e251) )
 ROM_END
 
-// 506: Karnov port by iq_132
+/* 506: Karnov port by iq_132 */
 ROM_START( karnovn )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
 	ROM_LOAD16_WORD_SWAP( "506.p1", 0x000000, 0x80000, CRC(79fd92aa) SHA1(4a56a325c32be69a27443776055152a0a436c1eb) )
@@ -7824,8 +7808,6 @@ ROM_START( karnovn )
 	ROM_LOAD16_BYTE( "506.c1",   0x0000000, 0x80000, CRC(a27d94ff) SHA1(1497a1e2a8b471edca7942201bd3e891f8fdb0b9) )
 	ROM_LOAD16_BYTE( "506.c2",   0x0000001, 0x80000, CRC(b9435703) SHA1(a0c309dc1d768c5182876883928588789eb1b372) )
 ROM_END
-
-/******************************************************************************/
 
 ROM_START( 240ptest1 )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
@@ -8324,8 +8306,10 @@ DRIVER_INIT ( kof98 )
 	install_kof98_protection();
 }
 
-/* The Mahjong games can use a Mahjong panel (although some sources indicate it may have only
-   been available for the home system */
+/**
+ * The Mahjong games can use a Mahjong panel (although some sources indicate it may have only
+ * been available for the home system
+ */
 DRIVER_INIT( mjneogeo )
 {
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x300000, 0x300001, 0, 0, mjneogeo_r);
@@ -8333,7 +8317,9 @@ DRIVER_INIT( mjneogeo )
 	init_neogeo();
 }
 
-/* Pop and Bounce and use a custom Spinner for Controls */
+/**
+ * Pop and Bounce and use a custom Spinner for Controls
+ */
 DRIVER_INIT( popbounc )
 {
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x300000, 0x300001, 0, 0, popbounc1_16_r);
@@ -8547,7 +8533,7 @@ DRIVER_INIT( kf2k3pcb ) /* Jamama, Single Board */
 			audio[i] = BITSWAP8(audio[i], 5, 6, 1, 4, 3, 0, 7, 2);
 	}
 	install_pvc_protection();
-	memory_install_read16_handler( 0, ADDRESS_SPACE_PROGRAM, 0xc00000, 0xc7ffff, 0, 0, MRA16_BANK3 );  // 512k bios
+	memory_install_read16_handler( 0, ADDRESS_SPACE_PROGRAM, 0xc00000, 0xc7ffff, 0, 0, MRA16_BANK3 );  /* 512k bios */
 }
 
 
@@ -8667,8 +8653,9 @@ DRIVER_INIT( vliner )
 	init_neogeo();
 }
 
-/* bootleg related INITs */
-
+/**
+ * Bootleg related INITs
+ */
 DRIVER_INIT( kog )
 {
 	kog_px_decrypt();
@@ -8736,8 +8723,6 @@ DRIVER_INIT( mslug3b6 )
 
 
 
-/******************************************************************************/
-
 static UINT32 cpu1_second_bankaddress;
 
 void neogeo_set_cpu1_second_bank(UINT32 bankaddress)
@@ -8788,8 +8773,6 @@ void neogeo_register_main_savestate(void)
 	state_save_register_func_postload(neogeo_init_cpu_banks);
 }
 
-/******************************************************************************/
-
 ROM_START( fixfelng )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
 	ROM_LOAD16_WORD_SWAP( "fixfelng.p1", 0x000000, 0x100000, CRC(79d32b5c) SHA1(4b773c56b6be5f76151dabbd9bb03b973c30a790) )
@@ -8811,13 +8794,9 @@ ROM_END
 /* them in every zip file */
 BIOSB( 1990, neogeo, 0, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Neo-Geo", 0 )
 
-/******************************************************************************/
+/* YEAR  NAME      PARENT    BIOS    MACHINE INPUT    INIT      MONITOR */
 
-/*     YEAR  NAME      PARENT    BIOS    MACHINE INPUT    INIT      MONITOR  */
-
-/*
-    In MAME 0.287.
-*/
+/* In MAME 0.287. */
 
 /* SNK */
 GAMEB( 1990, nam1975, neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "SNK", "NAM-1975 (NGM-001 ~ NGH-001)", 0 )
@@ -8880,7 +8859,7 @@ GAMEB( 1995, samsho3h, samsho3,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "SNK"
 GAMEB( 1995, fswords, samsho3,  neogeo, neogeo, neogeo,  neogeo,   ROT0, "SNK", "Fighters Swords (Korean release of Samurai Shodown III)", 0 )
 GAMEB( 1995, rbff1, neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "SNK", "Real Bout Fatal Fury / Real Bout Garou Densetsu (NGM-095 ~ NGH-095)", 0 )
 GAMEB( 1996, aof3, neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "SNK", "Art of Fighting 3 - The Path of the Warrior / Art of Fighting - Ryuuko no Ken Gaiden", 0 )
-GAMEB( 1996, aof3k, aof3,     neogeo, neogeo, neogeo,  neogeo,   ROT0, "SNK", "Art of Fighting 3 - The Path of the Warrior (Korean release)", 0 ) // no Japanese title / mode
+GAMEB( 1996, aof3k, aof3,     neogeo, neogeo, neogeo,  neogeo,   ROT0, "SNK", "Art of Fighting 3 - The Path of the Warrior (Korean release)", 0 ) /* no Japanese title / mode */
 GAMEB( 1996, kof96, neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "SNK", "The King of Fighters '96 (NGM-214)", 0 )
 GAMEB( 1996, kof96h, kof96,    neogeo, neogeo, neogeo,  neogeo,   ROT0, "SNK", "The King of Fighters '96 (NGH-214)", 0 )
 GAMEB( 1996, ssideki4, neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "SNK", "The Ultimate 11 - The SNK Football Championship / Tokuten Ou - Honoo no Libero", 0 )
@@ -8891,14 +8870,14 @@ GAMEB( 1996, rbffspec, neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "SNK",
 GAMEB( 1997, kof97, neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "SNK", "The King of Fighters '97 (NGM-2320)", 0 )
 GAMEB( 1997, kof97h, kof97,    neogeo, neogeo, neogeo,  neogeo,   ROT0, "SNK", "The King of Fighters '97 (NGH-2320)", 0 )
 GAMEB( 1997, kof97pls, kof97,    neogeo, neogeo, neogeo,  neogeo,   ROT0, "bootleg", "The King of Fighters '97 Plus (bootleg)", 0 )
-GAMEB( 1997, kog, kof97,    neogeo, neogeo, kog,     kog,      ROT0, "bootleg", "King of Gladiator (bootleg of The King of Fighters '97)", GAME_NOT_WORKING ) // protected bootleg
+GAMEB( 1997, kog, kof97,    neogeo, neogeo, kog,     kog,      ROT0, "bootleg", "King of Gladiator (bootleg of The King of Fighters '97)", GAME_NOT_WORKING ) /* protected bootleg */
 GAMEB( 1997, lastblad, neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "SNK", "The Last Blade / Bakumatsu Roman - Gekka no Kenshi (NGM-2340)", 0 )
 GAMEB( 1997, lastbladh, lastblad, neogeo, neogeo, neogeo,  neogeo,   ROT0, "SNK", "The Last Blade / Bakumatsu Roman - Gekka no Kenshi (NGH-2340)", 0 )
 GAMEB( 1997, lastsold, lastblad, neogeo, neogeo, neogeo,  neogeo,   ROT0, "SNK", "The Last Soldier (Korean release of The Last Blade)", 0 )
 GAMEB( 1997, irrmaze, neogeo,   irrmaze, neogeo, irrmaze, neogeo,   ROT0, "SNK / Saurus", "The Irritating Maze / Ultra Denryu Iraira Bou", 0 )
 GAMEB( 1998, rbff2, neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "SNK", "Real Bout Fatal Fury 2 - The Newcomers / Real Bout Garou Densetsu 2 - The Newcomers (NGM-2400)", 0 )
 GAMEB( 1998, rbff2h, rbff2,    neogeo, neogeo, neogeo,  neogeo,   ROT0, "SNK", "Real Bout Fatal Fury 2 - The Newcomers / Real Bout Garou Densetsu 2 - The Newcomers (NGH-2400)", 0 )
-GAMEB( 1998, rbff2k, rbff2,    neogeo, neogeo, neogeo,  neogeo,   ROT0, "SNK", "Real Bout Fatal Fury 2 - The Newcomers (Korean release)", 0 ) // no Japanese title / mode
+GAMEB( 1998, rbff2k, rbff2,    neogeo, neogeo, neogeo,  neogeo,   ROT0, "SNK", "Real Bout Fatal Fury 2 - The Newcomers (Korean release)", 0 ) /* no Japanese title / mode */
 GAMEB( 1998, mslug2, neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "SNK", "Metal Slug 2 - Super Vehicle-001/II (NGM-2410 ~ NGH-2410)", 0 )
 GAMEB( 1998, kof98, neogeo,   neogeo, neogeo, neogeo,  kof98,    ROT0, "SNK", "The King of Fighters '98 - The Slugfest / King of Fighters '98 - Dream Match Never Ends (NGM-2420)", 0 )
 GAMEB( 1998, kof98k, kof98,    neogeo, neogeo, neogeo,  kof98,    ROT0, "SNK", "The King of Fighters '98 - The Slugfest / King of Fighters '98 - Dream Match Never Ends (Korean board, set 1)", 0 )
@@ -8930,15 +8909,15 @@ GAMEB( 2002, kf2k2pls, kof2002,  neogeo, neogeo, neogeo,  kf2k2pls, ROT0, "bootl
 GAMEB( 2002, kf2k2pla, kof2002,  neogeo, neogeo, neogeo,  kf2k2pls, ROT0, "bootleg", "The King of Fighters 2002 Plus (bootleg set 2)", 0) /* Encrypted GFX */
 GAMEB( 2002, kf2k2mp, kof2002,  neogeo, neogeo, neogeo,  kf2k2mp,  ROT0, "bootleg", "The King of Fighters 2002 Magic Plus (bootleg)", 0) /* Encrypted GFX */
 GAMEB( 2002, kf2k2mp2, kof2002,  neogeo, neogeo, neogeo,  kof2km2,  ROT0, "bootleg", "The King of Fighters 2002 Magic Plus II (bootleg)", 0) /* Encrypted GFX */
-GAMEB( 2002, kof10th, kof2002,  neogeo, neogeo, neogeo,  kof10th,  ROT0, "bootleg", "The King of Fighters 10th Anniversary (bootleg of The King of Fighters 2002)", 0 ) // fake SNK copyright
-GAMEB( 2004, kf2k5uni, kof2002,  neogeo, neogeo, neogeo,  kf2k5uni, ROT0, "bootleg", "The King of Fighters 10th Anniversary 2005 Unique (bootleg of The King of Fighters 2002)", 0 ) // fake SNK copyright
-GAMEB( 2005, kf10thep, kof2002,  neogeo, neogeo, neogeo,  kf10thep, ROT0, "bootleg", "The King of Fighters 10th Anniversary Extra Plus (bootleg of The King of Fighters 2002)", 0 ) // fake SNK copyright
+GAMEB( 2002, kof10th, kof2002,  neogeo, neogeo, neogeo,  kof10th,  ROT0, "bootleg", "The King of Fighters 10th Anniversary (bootleg of The King of Fighters 2002)", 0 ) /* fake SNK copyright */
+GAMEB( 2004, kf2k5uni, kof2002,  neogeo, neogeo, neogeo,  kf2k5uni, ROT0, "bootleg", "The King of Fighters 10th Anniversary 2005 Unique (bootleg of The King of Fighters 2002)", 0 ) /* fake SNK copyright */
+GAMEB( 2005, kf10thep, kof2002,  neogeo, neogeo, neogeo,  kf10thep, ROT0, "bootleg", "The King of Fighters 10th Anniversary Extra Plus (bootleg of The King of Fighters 2002)", 0 ) /* fake SNK copyright */
 GAMEB( 2004, kof2k4se, kof2002,  neogeo, neogeo, neogeo,  kof2k4se, ROT0, "bootleg", "The King of Fighters Special Edition 2004 (bootleg of The King of Fighters 2002)", 0 ) /* Hack / Bootleg of kof2002 */
 GAMEB( 2003, mslug5, neogeo,   neogeo, neogeo, neogeo,  mslug5,   ROT0, "SNK Playmore", "Metal Slug 5 (NGM-2680)", 0 )
 /* clone of mslug5 even if it runs on a different hardware (JAMMA PCB), because it is the same game */
 GAME ( 2003, ms5pcb,   mslug5,          neogeo, neogeo,  ms5pcb,   ROT0, "SNK Playmore", "Metal Slug 5 (JAMMA PCB)", 0 )
 GAMEB( 2003, ms5plus, mslug5,   neogeo, neogeo, neogeo,  ms5plus,  ROT0, "bootleg", "Metal Slug 5 Plus (bootleg)",0 )
-GAME ( 2003, svcpcb,   0,                neogeo, svcpcb,  svcpcb,   ROT0, "Playmore / Capcom", "SNK vs. Capcom - SVC Chaos (JAMMA PCB, NEO-MVH MVO PCB)", 0 ) // not a clone of neogeo because it's NOT a neogeo cart.
+GAME ( 2003, svcpcb,   0,                neogeo, svcpcb,  svcpcb,   ROT0, "Playmore / Capcom", "SNK vs. Capcom - SVC Chaos (JAMMA PCB, NEO-MVH MVO PCB)", 0 ) /* not a clone of neogeo because it's NOT a neogeo cart. */
 GAME ( 2003, svcpcba,  svcpcb,           neogeo, svcpcb,  svcpcb,   ROT0, "Playmore / Capcom", "SNK vs. Capcom - SVC Chaos (JAMMA PCB, NEO-MVH MVOB PCB)" , 0 ) /* Encrypted Code */
 GAMEB( 2003, svc, neogeo,   neogeo, neogeo, neogeo,  svchaosa, ROT0, "Playmore / Capcom", "SNK vs. Capcom - SVC Chaos (NGM-2690 ~ NGH-2690)", 0 )
 GAMEB( 2003, svcboot, svc,      neogeo, neogeo, neogeo,  svcboot,  ROT0, "bootleg", "SNK vs. Capcom - SVC Chaos (bootleg)",0 )
@@ -8947,13 +8926,13 @@ GAMEB( 2003, svcplusa, svc,      neogeo, neogeo, neogeo,  svcplusa, ROT0, "bootl
 GAMEB( 2003, svcsplus, svc,      neogeo, neogeo, neogeo,  svcsplus, ROT0, "bootleg", "SNK vs. Capcom - SVC Chaos Super Plus (bootleg)",0 )
 GAMEB( 2003, samsho5, neogeo,   neogeo, neogeo, neogeo,  samsho5,  ROT0, "Yuki Enterprise / SNK Playmore", "Samurai Shodown V / Samurai Spirits Zero (NGM-2700, set 1)", 0 )
 GAMEB( 2003, samsho5h, samsho5,  neogeo, neogeo, neogeo,  samsho5,  ROT0, "Yuki Enterprise / SNK Playmore", "Samurai Shodown V / Samurai Spirits Zero (NGH-2700)", 0 )
-GAMEB( 2003, samsho5b, samsho5,  neogeo, neogeo, neogeo,  samsho5b, ROT0, "bootleg", "Samurai Shodown V / Samurai Spirits Zero (bootleg)", 0 ) // different program scrambling
-GAME ( 2003, kf2k3pcb, 0,                neogeo, neogeo,  kf2k3pcb, ROT0, "SNK Playmore", "The King of Fighters 2003 (Japan, JAMMA PCB)", 0 ) // not a clone of neogeo because it's NOT a neogeo cart.
+GAMEB( 2003, samsho5b, samsho5,  neogeo, neogeo, neogeo,  samsho5b, ROT0, "bootleg", "Samurai Shodown V / Samurai Spirits Zero (bootleg)", 0 ) /* different program scrambling */
+GAME ( 2003, kf2k3pcb, 0,                neogeo, neogeo,  kf2k3pcb, ROT0, "SNK Playmore", "The King of Fighters 2003 (Japan, JAMMA PCB)", 0 ) /* not a clone of neogeo because it's NOT a neogeo cart. */
 GAMEB( 2003, kof2003, neogeo,   neogeo, neogeo, neogeo,  kof2003,  ROT0, "SNK Playmore", "The King of Fighters 2003 (NGM-2710, Export)", 0 )
-GAMEB( 2003, kf2k3bl, kof2003,  neogeo, neogeo, neogeo,  kof2003b, ROT0, "bootleg", "The King of Fighters 2003 (bootleg set 1)",0 ) // zooming is wrong because its a bootleg of the pcb version on a cart (unless it was a bootleg pcb with the new bios?)
-GAMEB( 2003, kf2k3bla, kof2003,  neogeo, neogeo, neogeo,  kof2k3pl, ROT0, "bootleg", "The King of Fighters 2003 (bootleg set 2)",0 ) // zooming is wrong because its a bootleg of the pcb version on a cart
-GAMEB( 2003, kf2k3pl, kof2003,  neogeo, neogeo, neogeo,  kof2k3pl, ROT0, "bootleg", "The King of Fighters 2004 Plus / Hero (bootleg of The King of Fighters 2003)",0 ) // zooming is wrong because its a bootleg of the pcb version on a cart
-GAMEB( 2003, kf2k3upl, kof2003,  neogeo, neogeo, neogeo,  kof2k3up, ROT0, "bootleg", "The King of Fighters 2004 Ultra Plus (bootleg of The King of Fighters 2003)",0 ) // zooming is wrong because its a bootleg of the pcb version on a cart
+GAMEB( 2003, kf2k3bl, kof2003,  neogeo, neogeo, neogeo,  kof2003b, ROT0, "bootleg", "The King of Fighters 2003 (bootleg set 1)",0 ) /* zooming is wrong because its a bootleg of the pcb version on a cart (unless it was a bootleg pcb with the new bios?) */
+GAMEB( 2003, kf2k3bla, kof2003,  neogeo, neogeo, neogeo,  kof2k3pl, ROT0, "bootleg", "The King of Fighters 2003 (bootleg set 2)",0 ) /* zooming is wrong because its a bootleg of the pcb version on a cart */
+GAMEB( 2003, kf2k3pl, kof2003,  neogeo, neogeo, neogeo,  kof2k3pl, ROT0, "bootleg", "The King of Fighters 2004 Plus / Hero (bootleg of The King of Fighters 2003)",0 ) /* zooming is wrong because its a bootleg of the pcb version on a cart */
+GAMEB( 2003, kf2k3upl, kof2003,  neogeo, neogeo, neogeo,  kof2k3up, ROT0, "bootleg", "The King of Fighters 2004 Ultra Plus (bootleg of The King of Fighters 2003)",0 ) /* zooming is wrong because its a bootleg of the pcb version on a cart */
 GAMEB( 2004, samsh5sp, neogeo,   neogeo, neogeo, neogeo,  samsh5sp, ROT0, "Yuki Enterprise / SNK Playmore", "Samurai Shodown V Special / Samurai Spirits Zero Special (NGM-2720)", 0 )
 GAMEB( 2004, samsh5spho, samsh5sp, neogeo, neogeo, neogeo,  samsh5sp, ROT0, "Yuki Enterprise / SNK Playmore", "Samurai Shodown V Special / Samurai Spirits Zero Special (NGH-2720, 1st release, censored)", 0 )
 GAMEB( 2004, samsh5sph, samsh5sp, neogeo, neogeo, neogeo,  samsh5sp, ROT0, "Yuki Enterprise / SNK Playmore", "Samurai Shodown V Special / Samurai Spirits Zero Special (NGH-2720, 2nd release, less censored)", 0 )
@@ -9086,7 +9065,7 @@ GAMEB( 1999, ctomaday, neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "Visco
 GAMEB( 1999, ganryu, neogeo,   neogeo, neogeo, neogeo,  ganryu,   ROT0, "Visco", "Ganryu / Musashi Ganryuki", 0)	/* Encrypted GFX */
 GAMEB( 2000, bangbead, neogeo,   neogeo, neogeo, neogeo,  bangbead, ROT0, "Visco", "Bang Bead", 0 )
 GAMEB( 2000, b2b, neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "Visco", "Bang Bang Busters (2010 NCI release)", 0 )
-//GAMEB( 2000, bangbedp, bangbead, neogeo, neogeo, neogeo,  neogeo,   ROT0, "Visco", "Bang Bead (prototype)", 0 )
+/* GAMEB( 2000, bangbedp, bangbead, neogeo, neogeo, neogeo,  neogeo,   ROT0, "Visco", "Bang Bead (prototype)", 0 ) */
 
 /* Mega Enterprise */
 GAMEB( 2002, mslug4, neogeo,   neogeo, neogeo, neogeo,  mslug4,   ROT0, "Mega / Noise Factory / Playmore", "Metal Slug 4 (NGM-2630)", 0 )
@@ -9113,9 +9092,7 @@ GAMEB( 2000, diggerma, neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "Kyle 
 /* NG:DEV.TEAM */
 GAMEB( 2005, lasthope, neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "NG:DEV.TEAM", "Last Hope (bootleg AES to MVS conversion, no coin support)", 0 )
 
-/*
-    In HBMAME 0.289.4, not in MAME 0.287.
-*/
+/* In HBMAME 0.289.4, not in MAME 0.287. */
 
 GAMEB( 2003, ms5sp,   mslug5,   neogeo, neogeo, neogeo,  ms5plus,  ROT0, "hack", "Metal Slug 5 Plus (Super enhanced version)", 0 )
 GAMEB( 2026, csw2,     neogeo, neogeo, neogeo, neogeo,  neogeo,   ROT0, "pierpa86", "Crossed Swords 2 (full CD music)", 0 )
@@ -9158,9 +9135,7 @@ GAMEB( 2026, nosignal,   neogeo,   neogeo,   neogeo,  neogeo, neogeo,   ROT0, "E
 GAMEB( 2026, shadowlf,   neogeo,   neogeo,   neogeo,  neogeo, neogeo,   ROT0, "Eagle Software", "Shadow League Fighting v3.3.2", 0 )
 GAMEB( 2022, mslug5ast,  neogeo,   neogeo,   neogeo,  neogeo, mslug5ast, ROT0, "CB, Willnie", "Metal Slug Asteroids", 0 )
 
-/*
-    Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4.
-*/
+/* Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4. */
 
 GAMEB( 2026, centuryxi,  neogeo,   neogeo,   neogeo,  neogeo, neogeo,   ROT0, "Eagle Software", "Century XI: The Road to 2030 v4.0.0", 0 )
 GAMEB( 2026, warriorm,   neogeo,   neogeo,   neogeo,  neogeo, neogeo,   ROT0, "NK Home Entertainment", "Warrior Man v6", 0 )

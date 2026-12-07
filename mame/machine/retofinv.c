@@ -8,11 +8,7 @@ static unsigned char from_main,from_mcu;
 static int mcu_sent = 0,main_sent = 0;
 
 
-/***************************************************************************
-
- Return of Invaders 68705 protection interface
-
-***************************************************************************/
+/* Return of Invaders 68705 protection interface */
 
 static unsigned char portA_in,portA_out,ddrA;
 
@@ -34,12 +30,12 @@ WRITE8_HANDLER( retofinv_68705_ddrA_w )
 
 
 /*
- *  Port B connections:
+ * Port B connections:
  *
- *  all bits are logical 1 when read (+5V pullup)
+ * all bits are logical 1 when read (+5V pullup)
  *
- *  1   W  IRQ ack and enable latch which holds data from main Z80 memory
- *  2   W  loads latch to Z80
+ * 1   W  IRQ ack and enable latch which holds data from main Z80 memory
+ * 2   W  loads latch to Z80
  */
 
 static unsigned char portB_in,portB_out,ddrB;
@@ -74,12 +70,12 @@ WRITE8_HANDLER( retofinv_68705_ddrB_w )
 
 
 /*
- *  Port C connections:
+ * Port C connections:
  *
- *  all bits are logical 1 when read (+5V pullup)
+ * all bits are logical 1 when read (+5V pullup)
  *
- *  0   R  1 when pending command Z80->68705
- *  1   R  0 when pending command 68705->Z80
+ * 0   R  1 when pending command Z80->68705
+ * 1   R  0 when pending command 68705->Z80
  */
 
 static unsigned char portC_in,portC_out,ddrC;

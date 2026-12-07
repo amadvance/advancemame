@@ -1,18 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Driver for Gaelco 3D games
-
-    driver by Aaron Giles
-
-**************************************************************************/
+/*
+ * Driver for Gaelco 3D games
+ *
+ * driver by Aaron Giles
+ */
 
 /* should be 1, but can increased to 2 or 3 for speed */
 #define GAELCO3D_RESOLUTION_DIVIDE	1
 
-
-/*----------- defined in vidhrdw/gaelco3d.c -----------*/
 
 extern UINT8 *gaelco3d_texture;
 extern UINT8 *gaelco3d_texmask;

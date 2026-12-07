@@ -1,90 +1,83 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia, David Haywood
-/***************************************************************************
-
-                            -= Kaneko 16 Bit Games =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-
-CPU    :  68000  +  MCU [Optional]
-
-SOUND  :  OKI-M6295 x (1 | 2) + YM2149 x (0 | 2)
-   OR  :  Z80  +  YM2151
-
-OTHER  :  93C46 EEPROM [Optional]
-
-CUSTOM :  VU-001 046A                  (48pin PQFP)
-          VU-002 052 151021            (160pin PQFP)    <- Sprites
-          VU-003                                        <- High Colour Background
-          VIEW2-CHIP 23160-509 9047EAI (144pin PQFP)    <- Tilemaps
-          MUX2-CHIP                    (64pin PQFP)
-          HELP1-CHIP                   (64pin PQFP)
-          IU-001 9045KP002             (44pin PQFP)
-          I/O JAMMA MC-8282 047        (46pin)          <- Inputs
-
-
-----------------------------------------------------------------------------------------
-Year + Game                    PCB         Notes
-----------------------------------------------------------------------------------------
-91  The Berlin Wall
-    Magical Crystals           Z00FC-02
-92  Bakuretsu Breaker          ZOOFC-02
-93  Wing Force (prototype)     Z08AT-001   2 x VU-002 Sprites Chips, OKI sound
-    Blaze On                   Z02AT-002   2 VU-002 Sprites Chips (Atlus PCB ID: ATL-67140)
-    Shogun Warriors            ZO1DK-002   CALC3 MCU protection (EEPROM handling, 68k code snippet, data - palettes, tilemaps, fighters)
-    B.Rap Boys                 ZO1DK-002   CALC3 MCU protection (EEPROM handling, 68k code snippet, data - palettes, tilemaps, fighters)
-94  Great 1000 Miles Rally                 TBSOP01 MCU protection (EEPROM handling etc.)
-    Bonk's Adventure           Z09AF-003   TBSOP01 MCU protection (EEPROM handling, 68k code snippet, data)
-    Blood Warrior              Z09AF-005   TBSOP01 MCU protection (EEPROM handling etc.)
-95  Great 1000 Miles Rally 2   M201F00138  TBSOP02 MCU protection (EEPROM handling etc.)
-----------------------------------------------------------------------------------------
-
-Note: gtmr manual shows "Compatible with AX Kaneko System Board"
-Note: Magic Crystals reports "TOYBOX SYSTEM Version 0.93B+"
-
-Note: Decapping shows the CALC3 MCU to be a NEC uPD78322 series MCU with 16K internal ROM.  Both the
-      TBSOP01 and TBSOP02 are thought to be the NEC uPD78324 series MCU with 32K internal ROM.
-
-To Do:
-
-[gtmr]
-- Stage 4: The layers' scrolling is very jerky for a couple of seconds
-  in the middle of this level (probably interrupt related)
-- The layers' colours are not initialised when showing the self test
-  screen and the very first screen (with the Kaneko logo in the middle).
-  They're probably supposed to be disabled in those occasions, but the
-  relevant registers aren't changed throughout the game (?)
-
-[gtmr2]
-- Finish the Inputs (different wheels and pedals)
-- Find infos about the communication stuff (even if it won't be supported)
-
-[brapboys / shogwarr]
-
-- Verify collision protection on real hardware (appears to be a function of the system/memory controller, NOT the MCU)
-  - currently B.Rap Boys has it's own special case, it should work with the same code as Blood Warriors / Shogun Warriors (and probably SuperNova)
-- Figure out how MCU resets writeback address (currently hacked)
-- Find relationship between Key tables and final datablock
-- Clean up debug code file writes etc. (when above are done only!)
-- Interrupt timing? (some sprites flicker)
-- Sprite buffering (1-2 frames?, or related to above)
-
-Dip locations verified from manual for:
-
-- berlwall
-- mgcrystl
-- blazeon
-- bakubrkr
-- bloodwar
-- gtmr
-- gtmr2
-- shogwarr
-
-[general]
-- replace sample bank copying with new ADDRESS MAP system for OKI and do banking like CPUs
-
-***************************************************************************/
+/*
+ *                             -= Kaneko 16 Bit Games =-
+ *
+ *                     driver by   Luca Elia (l.elia@tin.it)
+ *
+ * CPU    :  68000  +  MCU [Optional]
+ *
+ * SOUND  :  OKI-M6295 x (1 | 2) + YM2149 x (0 | 2)
+ *    OR  :  Z80  +  YM2151
+ *
+ * OTHER  :  93C46 EEPROM [Optional]
+ *
+ * CUSTOM :  VU-001 046A                  (48pin PQFP)
+ *           VU-002 052 151021            (160pin PQFP)    <- Sprites
+ *           VU-003                                        <- High Colour Background
+ *           VIEW2-CHIP 23160-509 9047EAI (144pin PQFP)    <- Tilemaps
+ *           MUX2-CHIP                    (64pin PQFP)
+ *           HELP1-CHIP                   (64pin PQFP)
+ *           IU-001 9045KP002             (44pin PQFP)
+ *           I/O JAMMA MC-8282 047        (46pin)          <- Inputs
+ *
+ * Year + Game                    PCB         Notes
+ * 91  The Berlin Wall
+ *     Magical Crystals           Z00FC-02
+ * 92  Bakuretsu Breaker          ZOOFC-02
+ * 93  Wing Force (prototype)     Z08AT-001   2 x VU-002 Sprites Chips, OKI sound
+ *     Blaze On                   Z02AT-002   2 VU-002 Sprites Chips (Atlus PCB ID: ATL-67140)
+ *     Shogun Warriors            ZO1DK-002   CALC3 MCU protection (EEPROM handling, 68k code snippet, data - palettes, tilemaps, fighters)
+ *     B.Rap Boys                 ZO1DK-002   CALC3 MCU protection (EEPROM handling, 68k code snippet, data - palettes, tilemaps, fighters)
+ * 94  Great 1000 Miles Rally                 TBSOP01 MCU protection (EEPROM handling etc.)
+ *     Bonk's Adventure           Z09AF-003   TBSOP01 MCU protection (EEPROM handling, 68k code snippet, data)
+ *     Blood Warrior              Z09AF-005   TBSOP01 MCU protection (EEPROM handling etc.)
+ * 95  Great 1000 Miles Rally 2   M201F00138  TBSOP02 MCU protection (EEPROM handling etc.)
+ *
+ * Note: gtmr manual shows "Compatible with AX Kaneko System Board"
+ * Note: Magic Crystals reports "TOYBOX SYSTEM Version 0.93B+"
+ *
+ * Note: Decapping shows the CALC3 MCU to be a NEC uPD78322 series MCU with 16K internal ROM.  Both the
+ *       TBSOP01 and TBSOP02 are thought to be the NEC uPD78324 series MCU with 32K internal ROM.
+ *
+ * To Do:
+ *
+ * [gtmr]
+ * - Stage 4: The layers' scrolling is very jerky for a couple of seconds
+ *   in the middle of this level (probably interrupt related)
+ * - The layers' colours are not initialised when showing the self test
+ *   screen and the very first screen (with the Kaneko logo in the middle).
+ *   They're probably supposed to be disabled in those occasions, but the
+ *   relevant registers aren't changed throughout the game (?)
+ *
+ * [gtmr2]
+ * - Finish the Inputs (different wheels and pedals)
+ * - Find infos about the communication stuff (even if it won't be supported)
+ *
+ * [brapboys / shogwarr]
+ *
+ * - Verify collision protection on real hardware (appears to be a function of the system/memory controller, NOT the MCU)
+ *   - currently B.Rap Boys has it's own special case, it should work with the same code as Blood Warriors / Shogun Warriors (and probably SuperNova)
+ * - Figure out how MCU resets writeback address (currently hacked)
+ * - Find relationship between Key tables and final datablock
+ * - Clean up debug code file writes etc. (when above are done only!)
+ * - Interrupt timing? (some sprites flicker)
+ * - Sprite buffering (1-2 frames?, or related to above)
+ *
+ * Dip locations verified from manual for:
+ *
+ * - berlwall
+ * - mgcrystl
+ * - blazeon
+ * - bakubrkr
+ * - bloodwar
+ * - gtmr
+ * - gtmr2
+ * - shogwarr
+ *
+ * [general]
+ * - replace sample bank copying with new ADDRESS MAP system for OKI and do banking like CPUs
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -111,14 +104,6 @@ extern DRIVER_INIT( calc3_scantables );
 
 
 
-/***************************************************************************
-
-
-                            Machine Initialisation
-
-
-***************************************************************************/
-
 MACHINE_RESET( kaneko16 )
 {
 	kaneko16_sprite_type  = 0;
@@ -129,25 +114,25 @@ MACHINE_RESET( kaneko16 )
 	kaneko16_sprite_fliptype = 0;
 
 /*
-    Sx = Sprites with priority x, x = tiles with priority x,
-    Sprites - Tiles Order (bottom -> top):
-
-    0   S0  1   2   3
-    0   1   S1  2   3
-    0   1   2   S2  3
-    0   1   2   3   S3
-*/
-	kaneko16_priority.sprite[0] = 1;	// above tile[0],   below the others
-	kaneko16_priority.sprite[1] = 2;	// above tile[0-1], below the others
-	kaneko16_priority.sprite[2] = 3;	// above tile[0-2], below the others
-	kaneko16_priority.sprite[3] = 8;	// above all
+ * Sx = Sprites with priority x, x = tiles with priority x,
+ * Sprites - Tiles Order (bottom -> top):
+ *
+ * 0   S0  1   2   3
+ * 0   1   S1  2   3
+ * 0   1   2   S2  3
+ * 0   1   2   3   S3
+ */
+	kaneko16_priority.sprite[0] = 1;	/* above tile[0],   below the others */
+	kaneko16_priority.sprite[1] = 2;	/* above tile[0-1], below the others */
+	kaneko16_priority.sprite[2] = 3;	/* above tile[0-2], below the others */
+	kaneko16_priority.sprite[3] = 8;	/* above all */
 }
 
 static MACHINE_RESET( berlwall )
 {
 	machine_reset_kaneko16();
 
-	kaneko16_sprite_type = 2;	// like type 0, but using 16 instead of 8 bytes
+	kaneko16_sprite_type = 2;	/* like type 0, but using 16 instead of 8 bytes */
 }
 
 static MACHINE_RESET( blazeon )
@@ -158,27 +143,27 @@ static MACHINE_RESET( blazeon )
 	kaneko16_sprite_yoffs = 0x000;
 
 /*
-    Sx = Sprites with priority x, x = tiles with priority x,
-    Sprites - Tiles Order (bottom -> top):
-
-    0   S0  1   2   3
-    0   1   S1  2   3
-    0   1   2   3   S2
-    0   1   2   3   S3
-*/
-	kaneko16_priority.sprite[0] = 1;	// above tile[0], below the others
-	kaneko16_priority.sprite[1] = 2;	// above tile[0-1], below the others
-	kaneko16_priority.sprite[2] = 8;	// above all
-	kaneko16_priority.sprite[3] = 8;	// ""
+ * Sx = Sprites with priority x, x = tiles with priority x,
+ * Sprites - Tiles Order (bottom -> top):
+ *
+ * 0   S0  1   2   3
+ * 0   1   S1  2   3
+ * 0   1   2   3   S2
+ * 0   1   2   3   S3
+ */
+	kaneko16_priority.sprite[0] = 1;	/* above tile[0], below the others */
+	kaneko16_priority.sprite[1] = 2;	/* above tile[0-1], below the others */
+	kaneko16_priority.sprite[2] = 8;	/* above all */
+	kaneko16_priority.sprite[3] = 8;	/* "" */
 }
 
 static MACHINE_RESET( bloodwar )
 {
 	machine_reset_kaneko16();
 	
-	kaneko16_priority.sprite[0] = 2;	// ever used ?
-	kaneko16_priority.sprite[1] = 3;	// character selection / vs. portraits
-	kaneko16_priority.sprite[2] = 5;	// winning portrait
+	kaneko16_priority.sprite[0] = 2;	/* ever used ? */
+	kaneko16_priority.sprite[1] = 3;	/* character selection / vs. portraits */
+	kaneko16_priority.sprite[2] = 5;	/* winning portrait */
 	kaneko16_priority.sprite[3] = 7;
 
 	kaneko16_sprite_type = 1;
@@ -193,10 +178,10 @@ static MACHINE_RESET( bonkadv )
 {
 	machine_reset_kaneko16();
 	
-	kaneko16_priority.sprite[0] = 2;	// ever used ?
-	kaneko16_priority.sprite[1] = 3;	// volcano lava on level 2
-	kaneko16_priority.sprite[2] = 5;	// in-game player
-	kaneko16_priority.sprite[3] = 7;	// demostration text
+	kaneko16_priority.sprite[0] = 2;	/* ever used ? */
+	kaneko16_priority.sprite[1] = 3;	/* volcano lava on level 2 */
+	kaneko16_priority.sprite[2] = 5;	/* in-game player */
+	kaneko16_priority.sprite[3] = 7;	/* demostration text */
 
 	kaneko16_sprite_type = 1;
 
@@ -210,10 +195,10 @@ static MACHINE_RESET( bakubrkr )
 {
 	machine_reset_kaneko16();
 
-	kaneko16_priority.sprite[0] = 8;	// above all
-	kaneko16_priority.sprite[1] = 8;	// above all
-	kaneko16_priority.sprite[2] = 8;	// above all
-	kaneko16_priority.sprite[3] = 8;	// above all
+	kaneko16_priority.sprite[0] = 8;	/* above all */
+	kaneko16_priority.sprite[1] = 8;	/* above all */
+	kaneko16_priority.sprite[2] = 8;	/* above all */
+	kaneko16_priority.sprite[3] = 8;	/* above all */
 
 	kaneko16_priority.VIEW2_2_pri = 1;
 }
@@ -234,25 +219,24 @@ static MACHINE_RESET( mgcrystl )
 {
 	machine_reset_kaneko16();
 /*
-    Sx = Sprites with priority x, x = tiles with priority x,
-    Sprites - Tiles Order:
-
-    S0: below 0 2
-
-    S1: over  2
-        below 0
-
-    S2: over 0 2
-
-    S3: over all
-
-    tiles of the 2nd VIEW2 chip always behind sprites?
-
-*/
-	kaneko16_priority.sprite[0] = 2;	// below all
-	kaneko16_priority.sprite[1] = 3;	// above tile[0], below the others
-	kaneko16_priority.sprite[2] = 5;	// above all
-	kaneko16_priority.sprite[3] = 7;	// ""
+ * Sx = Sprites with priority x, x = tiles with priority x,
+ * Sprites - Tiles Order:
+ *
+ * S0: below 0 2
+ *
+ * S1: over  2
+ *     below 0
+ *
+ * S2: over 0 2
+ *
+ * S3: over all
+ *
+ * tiles of the 2nd VIEW2 chip always behind sprites?
+ */
+	kaneko16_priority.sprite[0] = 2;	/* below all */
+	kaneko16_priority.sprite[1] = 3;	/* above tile[0], below the others */
+	kaneko16_priority.sprite[2] = 5;	/* above all */
+	kaneko16_priority.sprite[3] = 7;	/* "" */
 
 	kaneko16_priority.VIEW2_2_pri = 0;
 }
@@ -261,7 +245,7 @@ static MACHINE_RESET( sandscrp )
 {
 	machine_reset_kaneko16();
 
-	kaneko16_sprite_type = 3;	// "different" sprites layout
+	kaneko16_sprite_type = 3;	/* "different" sprites layout */
 }
 
 
@@ -276,10 +260,10 @@ static MACHINE_RESET( shogwarr )
 	kaneko16_sprite_type = 0;
 	kaneko16_sprite_fliptype = 1;
 
-	kaneko16_priority.sprite[0] = 1;	// below all
-	kaneko16_priority.sprite[1] = 3;	// above tile[0], below the others
-	kaneko16_priority.sprite[2] = 5;	// above all
-	kaneko16_priority.sprite[3] = 7;	// ""
+	kaneko16_priority.sprite[0] = 1;	/* below all */
+	kaneko16_priority.sprite[1] = 3;	/* above tile[0], below the others */
+	kaneko16_priority.sprite[2] = 5;	/* above all */
+	kaneko16_priority.sprite[3] = 7;	/* "" */
 	kaneko16_priority.VIEW2_2_pri = 0;
 
 	calc3_mcu_init();
@@ -296,22 +280,14 @@ static MACHINE_RESET( brapboys )
 	kaneko16_sprite_type = 0;
 	kaneko16_sprite_fliptype = 1;
 
-	kaneko16_priority.sprite[0] = 1;	// below all
-	kaneko16_priority.sprite[1] = 3;	// above tile[0], below the others
-	kaneko16_priority.sprite[2] = 5;	// above all
-	kaneko16_priority.sprite[3] = 7;	// ""
+	kaneko16_priority.sprite[0] = 1;	/* below all */
+	kaneko16_priority.sprite[1] = 3;	/* above tile[0], below the others */
+	kaneko16_priority.sprite[2] = 5;	/* above all */
+	kaneko16_priority.sprite[3] = 7;	/* "" */
 	kaneko16_priority.VIEW2_2_pri = 0;
 
 	calc3_mcu_init();
 }
-
-/***************************************************************************
-
-
-                        Misc Machine Emulation Routines
-
-
-***************************************************************************/
 
 READ16_HANDLER( kaneko16_rnd_r )
 {
@@ -336,7 +312,9 @@ static UINT8 unknown_irq;
 static UINT8 vblank_irq;
 
 
-/* Update the IRQ state based on all possible causes */
+/**
+ * Update the IRQ state based on all possible causes
+ */
 static void update_irq_state(void)
 {
 	if (vblank_irq || sprite_irq || unknown_irq)
@@ -346,7 +324,9 @@ static void update_irq_state(void)
 }
 
 
-/* Called once/frame to generate the VBLANK interrupt */
+/**
+ * Called once/frame to generate the VBLANK interrupt
+ */
 static INTERRUPT_GEN( sandscrp_interrupt )
 {
 	vblank_irq = 1;
@@ -360,7 +340,9 @@ static VIDEO_EOF( sandscrp )
 	update_irq_state();
 }
 
-/* Reads the cause of the interrupt */
+/**
+ * Reads the cause of the interrupt
+ */
 static READ16_HANDLER( sandscrp_irq_cause_r )
 {
 	return 	( sprite_irq  ?  0x08  : 0 ) |
@@ -369,7 +351,9 @@ static READ16_HANDLER( sandscrp_irq_cause_r )
 }
 
 
-/* Clear the cause of the interrupt */
+/**
+ * Clear the cause of the interrupt
+ */
 static WRITE16_HANDLER( sandscrp_irq_cause_w )
 {
 	if (ACCESSING_LSB)
@@ -386,14 +370,6 @@ static WRITE16_HANDLER( sandscrp_irq_cause_w )
 }
 
 
-/***************************************************************************
-
-
-                                    Sound
-
-
-***************************************************************************/
-
 WRITE16_HANDLER( kaneko16_soundlatch_w )
 {
 	if (ACCESSING_MSB)
@@ -403,8 +379,9 @@ WRITE16_HANDLER( kaneko16_soundlatch_w )
 	}
 }
 
-/* Two identically mapped YM2149 chips */
-
+/**
+ * Two identically mapped YM2149 chips
+ */
 READ16_HANDLER( kaneko16_YM2149_0_r )
 {
 	/* Each 2149 register is mapped to a different address */
@@ -436,14 +413,6 @@ WRITE16_HANDLER( kaneko16_YM2149_1_w )
 }
 
 
-/***************************************************************************
-
-
-                                    EEPROM
-
-
-***************************************************************************/
-
 READ8_HANDLER( kaneko16_eeprom_r )
 {
 	return EEPROM_read_bit() & 1;
@@ -451,7 +420,7 @@ READ8_HANDLER( kaneko16_eeprom_r )
 
 WRITE8_HANDLER( kaneko16_eeprom_reset_w )
 {
-	// reset line asserted: reset.
+	/* reset line asserted: reset. */
 	EEPROM_set_cs_line((data & 0x01) ? CLEAR_LINE : ASSERT_LINE );
 }
 
@@ -459,13 +428,13 @@ WRITE16_HANDLER( kaneko16_eeprom_w )
 {
 	if (ACCESSING_LSB)
 	{
-		// latch the bit
+		/* latch the bit */
 		EEPROM_write_bit(data & 0x02);
 
-		// reset line asserted: reset.
-//      EEPROM_set_cs_line((data & 0x00) ? CLEAR_LINE : ASSERT_LINE );
+		/* reset line asserted: reset. */
+/* EEPROM_set_cs_line((data & 0x00) ? CLEAR_LINE : ASSERT_LINE ); */
 
-		// clock line asserted: write latch or select next bit to read
+		/* clock line asserted: write latch or select next bit to read */
 		EEPROM_set_clock_line((data & 0x01) ? ASSERT_LINE : CLEAR_LINE );
 	}
 
@@ -479,83 +448,64 @@ WRITE16_HANDLER( kaneko16_eeprom_w )
 }
 
 
-/***************************************************************************
-
-
-                            Memory Maps - Main CPU
-
-
-***************************************************************************/
-
-/***************************************************************************
-                                The Berlin Wall
-***************************************************************************/
-
 static ADDRESS_MAP_START( berlwall, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_ROM		// ROM
-	AM_RANGE(0x200000, 0x20ffff) AM_RAM		// Work RAM
-	AM_RANGE(0x30e000, 0x30ffff) AM_RAM AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)		// Sprites
-	AM_RANGE(0x400000, 0x400fff) AM_READWRITE(MRA16_RAM, paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	// Palette
-//  AM_RANGE(0x480000, 0x480001) AM_RAM     // ?
-	AM_RANGE(0x500000, 0x500001) AM_READWRITE(kaneko16_bg15_reg_r, kaneko16_bg15_reg_w) AM_BASE(&kaneko16_bg15_reg)	// High Color Background
+	AM_RANGE(0x000000, 0x03ffff) AM_ROM		/* ROM */
+	AM_RANGE(0x200000, 0x20ffff) AM_RAM		/* Work RAM */
+	AM_RANGE(0x30e000, 0x30ffff) AM_RAM AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)		/* Sprites */
+	AM_RANGE(0x400000, 0x400fff) AM_READWRITE(MRA16_RAM, paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	/* Palette */
+/* AM_RANGE(0x480000, 0x480001) AM_RAM     // ? */
+	AM_RANGE(0x500000, 0x500001) AM_READWRITE(kaneko16_bg15_reg_r, kaneko16_bg15_reg_w) AM_BASE(&kaneko16_bg15_reg)	/* High Color Background */
 	AM_RANGE(0x580000, 0x580001) AM_READWRITE(kaneko16_bg15_select_r, kaneko16_bg15_select_w) AM_BASE(&kaneko16_bg15_select)
-	AM_RANGE(0x600000, 0x60003f) AM_READWRITE(MRA16_RAM, kaneko16_sprites_regs_w) AM_BASE(&kaneko16_sprites_regs)	// Sprites Regs
-	AM_RANGE(0x680000, 0x680001) AM_READ(input_port_0_word_r)		// Inputs
+	AM_RANGE(0x600000, 0x60003f) AM_READWRITE(MRA16_RAM, kaneko16_sprites_regs_w) AM_BASE(&kaneko16_sprites_regs)	/* Sprites Regs */
+	AM_RANGE(0x680000, 0x680001) AM_READ(input_port_0_word_r)		/* Inputs */
 	AM_RANGE(0x680002, 0x680003) AM_READ(input_port_1_word_r)
 	AM_RANGE(0x680004, 0x680005) AM_READ(input_port_2_word_r)
-//  AM_RANGE(0x680006, 0x680007) AM_READ(input_port_3_word_r)
-	AM_RANGE(0x700000, 0x700001) AM_WRITE(kaneko16_coin_lockout_w)	// Coin Lockout
-	AM_RANGE(0x780000, 0x780001) AM_READ(watchdog_reset16_r)		// Watchdog
-	AM_RANGE(0x800000, 0x80001f) AM_READWRITE(kaneko16_YM2149_0_r, kaneko16_YM2149_0_w)	// Sound
+/* AM_RANGE(0x680006, 0x680007) AM_READ(input_port_3_word_r) */
+	AM_RANGE(0x700000, 0x700001) AM_WRITE(kaneko16_coin_lockout_w)	/* Coin Lockout */
+	AM_RANGE(0x780000, 0x780001) AM_READ(watchdog_reset16_r)		/* Watchdog */
+	AM_RANGE(0x800000, 0x80001f) AM_READWRITE(kaneko16_YM2149_0_r, kaneko16_YM2149_0_w)	/* Sound */
 	AM_RANGE(0x800200, 0x80021f) AM_READWRITE(kaneko16_YM2149_1_r, kaneko16_YM2149_1_w)
-	AM_RANGE(0x8003fe, 0x8003ff) AM_NOP // for OKI when accessed as .l
+	AM_RANGE(0x8003fe, 0x8003ff) AM_NOP /* for OKI when accessed as .l */
 	AM_RANGE(0x800400, 0x800401) AM_READWRITE(OKIM6295_status_0_lsb_r, OKIM6295_data_0_lsb_w)
-	AM_RANGE(0xc00000, 0xc00fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_1_w) AM_BASE(&kaneko16_vram_1)	// Layers
-	AM_RANGE(0xc01000, 0xc01fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_0_w) AM_BASE(&kaneko16_vram_0)	//
-	AM_RANGE(0xc02000, 0xc02fff) AM_RAM AM_BASE(&kaneko16_vscroll_1)									//
-	AM_RANGE(0xc03000, 0xc03fff) AM_RAM AM_BASE(&kaneko16_vscroll_0)									//
-	AM_RANGE(0xd00000, 0xd0001f) AM_READWRITE(MRA16_RAM, kaneko16_layers_0_regs_w) AM_BASE(&kaneko16_layers_0_regs)	// Layers Regs
+	AM_RANGE(0xc00000, 0xc00fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_1_w) AM_BASE(&kaneko16_vram_1)	/* Layers */
+	AM_RANGE(0xc01000, 0xc01fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_0_w) AM_BASE(&kaneko16_vram_0)
+	AM_RANGE(0xc02000, 0xc02fff) AM_RAM AM_BASE(&kaneko16_vscroll_1)
+	AM_RANGE(0xc03000, 0xc03fff) AM_RAM AM_BASE(&kaneko16_vscroll_0)
+	AM_RANGE(0xd00000, 0xd0001f) AM_READWRITE(MRA16_RAM, kaneko16_layers_0_regs_w) AM_BASE(&kaneko16_layers_0_regs)	/* Layers Regs */
 ADDRESS_MAP_END
-
-/***************************************************************************
-                        Pack'n Bang Bang
-***************************************************************************/
 
 static ADDRESS_MAP_START( packbang, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_ROM		// ROM
-	AM_RANGE(0x200000, 0x20ffff) AM_RAM		// Work RAM
-	AM_RANGE(0x30e000, 0x30ffff) AM_RAM AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)		// Sprites
-	AM_RANGE(0x400000, 0x400fff) AM_READWRITE(MRA16_RAM, paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	// Palette
-//  AM_RANGE(0x480000, 0x480001) AM_RAM     // ?
-	AM_RANGE(0x500000, 0x500001) AM_READWRITE(kaneko16_bg15_reg_r, kaneko16_bg15_reg_w) AM_BASE(&kaneko16_bg15_reg)	// High Color Background
+	AM_RANGE(0x000000, 0x03ffff) AM_ROM		/* ROM */
+	AM_RANGE(0x200000, 0x20ffff) AM_RAM		/* Work RAM */
+	AM_RANGE(0x30e000, 0x30ffff) AM_RAM AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)		/* Sprites */
+	AM_RANGE(0x400000, 0x400fff) AM_READWRITE(MRA16_RAM, paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	/* Palette */
+/* AM_RANGE(0x480000, 0x480001) AM_RAM     // ? */
+	AM_RANGE(0x500000, 0x500001) AM_READWRITE(kaneko16_bg15_reg_r, kaneko16_bg15_reg_w) AM_BASE(&kaneko16_bg15_reg)	/* High Color Background */
 	AM_RANGE(0x580000, 0x580001) AM_READWRITE(kaneko16_bg15_select_r, kaneko16_bg15_select_w) AM_BASE(&kaneko16_bg15_select)
-	AM_RANGE(0x600000, 0x60003f) AM_READWRITE(MRA16_RAM, kaneko16_sprites_regs_w) AM_BASE(&kaneko16_sprites_regs)	// Sprites Regs
-	AM_RANGE(0x680000, 0x680001) AM_READ(input_port_0_word_r)		// Inputs
+	AM_RANGE(0x600000, 0x60003f) AM_READWRITE(MRA16_RAM, kaneko16_sprites_regs_w) AM_BASE(&kaneko16_sprites_regs)	/* Sprites Regs */
+	AM_RANGE(0x680000, 0x680001) AM_READ(input_port_0_word_r)		/* Inputs */
 	AM_RANGE(0x680002, 0x680003) AM_READ(input_port_1_word_r)
 	AM_RANGE(0x680004, 0x680005) AM_READ(input_port_2_word_r)
-//  AM_RANGE(0x680006, 0x680007) AM_READ(input_port_3_word_r)
-	AM_RANGE(0x700000, 0x700001) AM_WRITE(kaneko16_coin_lockout_w)	// Coin Lockout
-	AM_RANGE(0x780000, 0x780001) AM_READ(watchdog_reset16_r)		// Watchdog
-	AM_RANGE(0x800000, 0x80001f) AM_READWRITE(kaneko16_YM2149_0_r, kaneko16_YM2149_0_w)	// Sound
+/* AM_RANGE(0x680006, 0x680007) AM_READ(input_port_3_word_r) */
+	AM_RANGE(0x700000, 0x700001) AM_WRITE(kaneko16_coin_lockout_w)	/* Coin Lockout */
+	AM_RANGE(0x780000, 0x780001) AM_READ(watchdog_reset16_r)		/* Watchdog */
+	AM_RANGE(0x800000, 0x80001f) AM_READWRITE(kaneko16_YM2149_0_r, kaneko16_YM2149_0_w)	/* Sound */
 	AM_RANGE(0x800200, 0x80021f) AM_READWRITE(kaneko16_YM2149_1_r, kaneko16_YM2149_1_w)
-	AM_RANGE(0x8003fe, 0x8003ff) AM_NOP // for OKI when accessed as .l
-	AM_RANGE(0x800400, 0x800401) AM_READWRITE(OKIM6295_status_0_msb_r, OKIM6295_data_0_msb_w) // msb for pack'n Bang Bang
-	AM_RANGE(0xc00000, 0xc00fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_1_w) AM_BASE(&kaneko16_vram_1)	// Layers
-	AM_RANGE(0xc01000, 0xc01fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_0_w) AM_BASE(&kaneko16_vram_0)	//
-	AM_RANGE(0xc02000, 0xc02fff) AM_RAM AM_BASE(&kaneko16_vscroll_1)									//
-	AM_RANGE(0xc03000, 0xc03fff) AM_RAM AM_BASE(&kaneko16_vscroll_0)									//
-	AM_RANGE(0xd00000, 0xd0001f) AM_READWRITE(MRA16_RAM, kaneko16_layers_0_regs_w) AM_BASE(&kaneko16_layers_0_regs)	// Layers Regs
+	AM_RANGE(0x8003fe, 0x8003ff) AM_NOP /* for OKI when accessed as .l */
+	AM_RANGE(0x800400, 0x800401) AM_READWRITE(OKIM6295_status_0_msb_r, OKIM6295_data_0_msb_w) /* msb for pack'n Bang Bang */
+	AM_RANGE(0xc00000, 0xc00fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_1_w) AM_BASE(&kaneko16_vram_1)	/* Layers */
+	AM_RANGE(0xc01000, 0xc01fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_0_w) AM_BASE(&kaneko16_vram_0)
+	AM_RANGE(0xc02000, 0xc02fff) AM_RAM AM_BASE(&kaneko16_vscroll_1)
+	AM_RANGE(0xc03000, 0xc03fff) AM_RAM AM_BASE(&kaneko16_vscroll_0)
+	AM_RANGE(0xd00000, 0xd0001f) AM_READWRITE(MRA16_RAM, kaneko16_layers_0_regs_w) AM_BASE(&kaneko16_layers_0_regs)	/* Layers Regs */
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-                            Bakuretsu Breaker
-***************************************************************************/
 
 /* Two un-assigned OKI samples get requested during game play. Leftover bug? */
 /* The two YM2149 chips are only used when entering high score initials, and */
-/* when the game is fully completed. Overkill??? */
-
+/**
+ * When the game is fully completed. Overkill???
+ */
 WRITE16_HANDLER( bakubrkr_oki_bank_sw )
 {
 	if (ACCESSING_LSB) {
@@ -565,104 +515,92 @@ WRITE16_HANDLER( bakubrkr_oki_bank_sw )
 }
 
 static ADDRESS_MAP_START( bakubrkr, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_ROM		// ROM
-	AM_RANGE(0x100000, 0x10ffff) AM_RAM		// Work RAM
-	AM_RANGE(0x400000, 0x40001f) AM_READ(kaneko16_YM2149_0_r)	// Sound
+	AM_RANGE(0x000000, 0x07ffff) AM_ROM		/* ROM */
+	AM_RANGE(0x100000, 0x10ffff) AM_RAM		/* Work RAM */
+	AM_RANGE(0x400000, 0x40001f) AM_READ(kaneko16_YM2149_0_r)	/* Sound */
 	AM_RANGE(0x400000, 0x40001d) AM_WRITE(kaneko16_YM2149_0_w)
-	AM_RANGE(0x40001e, 0x40001f) AM_WRITE(bakubrkr_oki_bank_sw)	// OKI bank Switch
-	AM_RANGE(0x400200, 0x40021f) AM_READWRITE(kaneko16_YM2149_1_r,kaneko16_YM2149_1_w)			// Sound
-	AM_RANGE(0x400400, 0x400401) AM_READWRITE(OKIM6295_status_0_lsb_r,OKIM6295_data_0_lsb_w)	//
-	AM_RANGE(0x500000, 0x500fff) AM_READWRITE(MRA16_RAM,kaneko16_vram_1_w) AM_BASE(&kaneko16_vram_1)	// Layers 0
-	AM_RANGE(0x501000, 0x501fff) AM_READWRITE(MRA16_RAM,kaneko16_vram_0_w) AM_BASE(&kaneko16_vram_0)	//
-	AM_RANGE(0x502000, 0x502fff) AM_RAM AM_BASE(&kaneko16_vscroll_1)									//
-	AM_RANGE(0x503000, 0x503fff) AM_RAM AM_BASE(&kaneko16_vscroll_0)									//
-	AM_RANGE(0x580000, 0x580fff) AM_READWRITE(MRA16_RAM,kaneko16_vram_3_w) AM_BASE(&kaneko16_vram_3)	// Layers 1
-	AM_RANGE(0x581000, 0x581fff) AM_READWRITE(MRA16_RAM,kaneko16_vram_2_w) AM_BASE(&kaneko16_vram_2)	//
-	AM_RANGE(0x582000, 0x582fff) AM_RAM AM_BASE(&kaneko16_vscroll_3)									//
-	AM_RANGE(0x583000, 0x583fff) AM_RAM AM_BASE(&kaneko16_vscroll_2)									//
-	AM_RANGE(0x600000, 0x601fff) AM_RAM AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)					// Sprites
-	AM_RANGE(0x700000, 0x700fff) AM_READWRITE(MRA16_RAM,paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	// Palette
-	AM_RANGE(0x800000, 0x80001f) AM_READWRITE(MRA16_RAM,kaneko16_layers_0_regs_w) AM_BASE(&kaneko16_layers_0_regs)	// Layers 0 Regs
-	AM_RANGE(0x900000, 0x90001f) AM_READWRITE(MRA16_RAM,kaneko16_sprites_regs_w) AM_BASE(&kaneko16_sprites_regs	)	// Sprites Regs
-	AM_RANGE(0xa80000, 0xa80001) AM_READ(watchdog_reset16_r)	// Watchdog
-	AM_RANGE(0xb00000, 0xb0001f) AM_READWRITE(MRA16_RAM,kaneko16_layers_1_regs_w) AM_BASE(&kaneko16_layers_1_regs)	// Layers 1 Regs
-	AM_RANGE(0xd00000, 0xd00001) AM_WRITE(kaneko16_eeprom_w)	// EEPROM
-	AM_RANGE(0xe00000, 0xe00001) AM_READ(input_port_0_word_r)	// Inputs
+	AM_RANGE(0x40001e, 0x40001f) AM_WRITE(bakubrkr_oki_bank_sw)	/* OKI bank Switch */
+	AM_RANGE(0x400200, 0x40021f) AM_READWRITE(kaneko16_YM2149_1_r,kaneko16_YM2149_1_w)			/* Sound */
+	AM_RANGE(0x400400, 0x400401) AM_READWRITE(OKIM6295_status_0_lsb_r,OKIM6295_data_0_lsb_w)
+	AM_RANGE(0x500000, 0x500fff) AM_READWRITE(MRA16_RAM,kaneko16_vram_1_w) AM_BASE(&kaneko16_vram_1)	/* Layers 0 */
+	AM_RANGE(0x501000, 0x501fff) AM_READWRITE(MRA16_RAM,kaneko16_vram_0_w) AM_BASE(&kaneko16_vram_0)
+	AM_RANGE(0x502000, 0x502fff) AM_RAM AM_BASE(&kaneko16_vscroll_1)
+	AM_RANGE(0x503000, 0x503fff) AM_RAM AM_BASE(&kaneko16_vscroll_0)
+	AM_RANGE(0x580000, 0x580fff) AM_READWRITE(MRA16_RAM,kaneko16_vram_3_w) AM_BASE(&kaneko16_vram_3)	/* Layers 1 */
+	AM_RANGE(0x581000, 0x581fff) AM_READWRITE(MRA16_RAM,kaneko16_vram_2_w) AM_BASE(&kaneko16_vram_2)
+	AM_RANGE(0x582000, 0x582fff) AM_RAM AM_BASE(&kaneko16_vscroll_3)
+	AM_RANGE(0x583000, 0x583fff) AM_RAM AM_BASE(&kaneko16_vscroll_2)
+	AM_RANGE(0x600000, 0x601fff) AM_RAM AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)					/* Sprites */
+	AM_RANGE(0x700000, 0x700fff) AM_READWRITE(MRA16_RAM,paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	/* Palette */
+	AM_RANGE(0x800000, 0x80001f) AM_READWRITE(MRA16_RAM,kaneko16_layers_0_regs_w) AM_BASE(&kaneko16_layers_0_regs)	/* Layers 0 Regs */
+	AM_RANGE(0x900000, 0x90001f) AM_READWRITE(MRA16_RAM,kaneko16_sprites_regs_w) AM_BASE(&kaneko16_sprites_regs	)	/* Sprites Regs */
+	AM_RANGE(0xa80000, 0xa80001) AM_READ(watchdog_reset16_r)	/* Watchdog */
+	AM_RANGE(0xb00000, 0xb0001f) AM_READWRITE(MRA16_RAM,kaneko16_layers_1_regs_w) AM_BASE(&kaneko16_layers_1_regs)	/* Layers 1 Regs */
+	AM_RANGE(0xd00000, 0xd00001) AM_WRITE(kaneko16_eeprom_w)	/* EEPROM */
+	AM_RANGE(0xe00000, 0xe00001) AM_READ(input_port_0_word_r)	/* Inputs */
 	AM_RANGE(0xe00002, 0xe00003) AM_READ(input_port_1_word_r)
 	AM_RANGE(0xe00004, 0xe00005) AM_READ(input_port_2_word_r)
 	AM_RANGE(0xe00006, 0xe00007) AM_READ(input_port_3_word_r)
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                                    Blaze On
-***************************************************************************/
-
 static ADDRESS_MAP_START( blazeon, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_ROM		// ROM
-	AM_RANGE(0x300000, 0x30ffff) AM_RAM		// Work RAM
-	AM_RANGE(0x500000, 0x500fff) AM_READWRITE(MRA16_RAM, paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	// Palette
-	AM_RANGE(0x600000, 0x600fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_1_w) AM_BASE(&kaneko16_vram_1)	// Layers 0
-	AM_RANGE(0x601000, 0x601fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_0_w) AM_BASE(&kaneko16_vram_0)	//
-	AM_RANGE(0x602000, 0x602fff) AM_RAM AM_BASE(&kaneko16_vscroll_1)									//
-	AM_RANGE(0x603000, 0x603fff) AM_RAM AM_BASE(&kaneko16_vscroll_0)									//
-	AM_RANGE(0x700000, 0x700fff) AM_RAM AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)					// Sprites
-	AM_RANGE(0x800000, 0x80001f) AM_READWRITE(MRA16_RAM, kaneko16_layers_0_regs_w) AM_BASE(&kaneko16_layers_0_regs)	// Layers 0 Regs
-	AM_RANGE(0x900000, 0x90001f) AM_READWRITE(MRA16_RAM, kaneko16_sprites_regs_w) AM_BASE(&kaneko16_sprites_regs)	// Sprites Regs #1
-	AM_RANGE(0x980000, 0x98001f) AM_RAM																				// Sprites Regs #2
-	AM_RANGE(0xc00000, 0xc00001) AM_READ(input_port_0_word_r)		// Inputs
+	AM_RANGE(0x000000, 0x07ffff) AM_ROM		/* ROM */
+	AM_RANGE(0x300000, 0x30ffff) AM_RAM		/* Work RAM */
+	AM_RANGE(0x500000, 0x500fff) AM_READWRITE(MRA16_RAM, paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	/* Palette */
+	AM_RANGE(0x600000, 0x600fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_1_w) AM_BASE(&kaneko16_vram_1)	/* Layers 0 */
+	AM_RANGE(0x601000, 0x601fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_0_w) AM_BASE(&kaneko16_vram_0)
+	AM_RANGE(0x602000, 0x602fff) AM_RAM AM_BASE(&kaneko16_vscroll_1)
+	AM_RANGE(0x603000, 0x603fff) AM_RAM AM_BASE(&kaneko16_vscroll_0)
+	AM_RANGE(0x700000, 0x700fff) AM_RAM AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)					/* Sprites */
+	AM_RANGE(0x800000, 0x80001f) AM_READWRITE(MRA16_RAM, kaneko16_layers_0_regs_w) AM_BASE(&kaneko16_layers_0_regs)	/* Layers 0 Regs */
+	AM_RANGE(0x900000, 0x90001f) AM_READWRITE(MRA16_RAM, kaneko16_sprites_regs_w) AM_BASE(&kaneko16_sprites_regs)	/* Sprites Regs #1 */
+	AM_RANGE(0x980000, 0x98001f) AM_RAM																				/* Sprites Regs #2 */
+	AM_RANGE(0xc00000, 0xc00001) AM_READ(input_port_0_word_r)		/* Inputs */
 	AM_RANGE(0xc00002, 0xc00003) AM_READ(input_port_1_word_r)
 	AM_RANGE(0xc00004, 0xc00005) AM_READ(input_port_2_word_r)
 	AM_RANGE(0xc00006, 0xc00007) AM_READ(input_port_3_word_r)
-	AM_RANGE(0xd00000, 0xd00001) AM_WRITE(kaneko16_coin_lockout_w)	// Coin Lockout
-	AM_RANGE(0xe00000, 0xe00001) AM_READWRITE(MRA16_NOP, kaneko16_soundlatch_w)	// Read = IRQ Ack ?
-	AM_RANGE(0xe40000, 0xe40001) AM_READ(MRA16_NOP)	// IRQ Ack ?
-//  AM_RANGE(0xe80000, 0xe80001) AM_READ(MRA16_NOP) // IRQ Ack ?
-	AM_RANGE(0xec0000, 0xec0001) AM_READ(MRA16_NOP)	// Lev 4 IRQ Ack ?
+	AM_RANGE(0xd00000, 0xd00001) AM_WRITE(kaneko16_coin_lockout_w)	/* Coin Lockout */
+	AM_RANGE(0xe00000, 0xe00001) AM_READWRITE(MRA16_NOP, kaneko16_soundlatch_w)	/* Read = IRQ Ack ? */
+	AM_RANGE(0xe40000, 0xe40001) AM_READ(MRA16_NOP)	/* IRQ Ack ? */
+/* AM_RANGE(0xe80000, 0xe80001) AM_READ(MRA16_NOP) // IRQ Ack ? */
+	AM_RANGE(0xec0000, 0xec0001) AM_READ(MRA16_NOP)	/* Lev 4 IRQ Ack ? */
 ADDRESS_MAP_END
 
-/***************************************************************************
-									Wing Force
-***************************************************************************/
-
 static ADDRESS_MAP_START( wingforc_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM				)	// ROM
-	AM_RANGE(0x300000, 0x30ffff) AM_READ(MRA16_RAM				)	// Work RAM
-	AM_RANGE(0x500000, 0x500fff) AM_READ(MRA16_RAM				)	// Palette
-	AM_RANGE(0x600000, 0x603fff) AM_READ(MRA16_RAM				)	// Layers 0
-	AM_RANGE(0x700000, 0x700fff) AM_READ(MRA16_RAM				)	// Sprites
-/**/AM_RANGE(0x800000, 0x80001f) AM_READ(MRA16_RAM				)	// Layers 0 Regs
-/**/AM_RANGE(0x900000, 0x90001f) AM_READ(MRA16_RAM				)	// Sprites Regs #1
-/**/AM_RANGE(0x980000, 0x98001f) AM_READ(MRA16_RAM				)	// Sprites Regs #2
-	AM_RANGE(0xc00000, 0xc00001) AM_READ(input_port_0_word_r	)	// Inputs
+	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM				)	/* ROM */
+	AM_RANGE(0x300000, 0x30ffff) AM_READ(MRA16_RAM				)	/* Work RAM */
+	AM_RANGE(0x500000, 0x500fff) AM_READ(MRA16_RAM				)	/* Palette */
+	AM_RANGE(0x600000, 0x603fff) AM_READ(MRA16_RAM				)	/* Layers 0 */
+	AM_RANGE(0x700000, 0x700fff) AM_READ(MRA16_RAM				)	/* Sprites */
+/**/AM_RANGE(0x800000, 0x80001f) AM_READ(MRA16_RAM				)	/* Layers 0 Regs */
+/**/AM_RANGE(0x900000, 0x90001f) AM_READ(MRA16_RAM				)	/* Sprites Regs #1 */
+/**/AM_RANGE(0x980000, 0x98001f) AM_READ(MRA16_RAM				)	/* Sprites Regs #2 */
+	AM_RANGE(0xc00000, 0xc00001) AM_READ(input_port_0_word_r	)	/* Inputs */
 	AM_RANGE(0xc00002, 0xc00003) AM_READ(input_port_1_word_r	)
 	AM_RANGE(0xc00004, 0xc00005) AM_READ(input_port_2_word_r	)
 	AM_RANGE(0xc00006, 0xc00007) AM_READ(input_port_3_word_r	)
-	AM_RANGE(0xe00000, 0xe00001) AM_READ(MRA16_NOP				)	// IRQ Ack ?
-	AM_RANGE(0xe40000, 0xe40001) AM_READ(MRA16_NOP				)	// IRQ Ack ?
-//	AM_RANGE(0xe80000, 0xe80001) AM_READ(MRA16_NOP				)	// IRQ Ack ?
-	AM_RANGE(0xec0000, 0xec0001) AM_READ(MRA16_NOP				)	// Lev 4 IRQ Ack ?
+	AM_RANGE(0xe00000, 0xe00001) AM_READ(MRA16_NOP				)	/* IRQ Ack ? */
+	AM_RANGE(0xe40000, 0xe40001) AM_READ(MRA16_NOP				)	/* IRQ Ack ? */
+/* AM_RANGE(0xe80000, 0xe80001) AM_READ(MRA16_NOP				)	// IRQ Ack ? */
+	AM_RANGE(0xec0000, 0xec0001) AM_READ(MRA16_NOP				)	/* Lev 4 IRQ Ack ? */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( wingforc_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM											)	// ROM
-	AM_RANGE(0x300000, 0x30ffff) AM_WRITE(MWA16_RAM											)	// Work RAM
-	AM_RANGE(0x500000, 0x500fff) AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0x600000, 0x600fff) AM_WRITE(kaneko16_vram_1_w) AM_BASE(&kaneko16_vram_1				)	// Layers 0
-	AM_RANGE(0x601000, 0x601fff) AM_WRITE(kaneko16_vram_0_w) AM_BASE(&kaneko16_vram_0				)	//
-	AM_RANGE(0x602000, 0x602fff) AM_WRITE(MWA16_RAM) AM_BASE(&kaneko16_vscroll_1					)	//
-	AM_RANGE(0x603000, 0x603fff) AM_WRITE(MWA16_RAM) AM_BASE(&kaneko16_vscroll_0					)	//
-	AM_RANGE(0x700000, 0x700fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(	&spriteram_size			)	// Sprites
-	AM_RANGE(0x800000, 0x80001f) AM_WRITE(kaneko16_layers_0_regs_w) AM_BASE(	&kaneko16_layers_0_regs	)	// Layers 1 Regs
-	AM_RANGE(0x900000, 0x90001f) AM_WRITE(kaneko16_sprites_regs_w) AM_BASE(	&kaneko16_sprites_regs	)	// Sprites Regs #1
-	AM_RANGE(0x980000, 0x98001f) AM_WRITE(MWA16_RAM											)	// Sprites Regs #2
-	AM_RANGE(0xd00000, 0xd00001) AM_WRITE(kaneko16_coin_lockout_w							)	// Coin Lockout
+	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM											)	/* ROM */
+	AM_RANGE(0x300000, 0x30ffff) AM_WRITE(MWA16_RAM											)	/* Work RAM */
+	AM_RANGE(0x500000, 0x500fff) AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0x600000, 0x600fff) AM_WRITE(kaneko16_vram_1_w) AM_BASE(&kaneko16_vram_1				)	/* Layers 0 */
+	AM_RANGE(0x601000, 0x601fff) AM_WRITE(kaneko16_vram_0_w) AM_BASE(&kaneko16_vram_0				)
+	AM_RANGE(0x602000, 0x602fff) AM_WRITE(MWA16_RAM) AM_BASE(&kaneko16_vscroll_1					)
+	AM_RANGE(0x603000, 0x603fff) AM_WRITE(MWA16_RAM) AM_BASE(&kaneko16_vscroll_0					)
+	AM_RANGE(0x700000, 0x700fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(	&spriteram_size			)	/* Sprites */
+	AM_RANGE(0x800000, 0x80001f) AM_WRITE(kaneko16_layers_0_regs_w) AM_BASE(	&kaneko16_layers_0_regs	)	/* Layers 1 Regs */
+	AM_RANGE(0x900000, 0x90001f) AM_WRITE(kaneko16_sprites_regs_w) AM_BASE(	&kaneko16_sprites_regs	)	/* Sprites Regs #1 */
+	AM_RANGE(0x980000, 0x98001f) AM_WRITE(MWA16_RAM											)	/* Sprites Regs #2 */
+	AM_RANGE(0xd00000, 0xd00001) AM_WRITE(kaneko16_coin_lockout_w							)	/* Coin Lockout */
 	AM_RANGE(0xe00000, 0xe00001) AM_WRITE(kaneko16_soundlatch_w								)
 ADDRESS_MAP_END
-
-/***************************************************************************
-                                Blood Warrior
-***************************************************************************/
 
 static WRITE16_HANDLER( bloodwar_oki_0_bank_w )
 {
@@ -692,45 +630,41 @@ static WRITE16_HANDLER( bloodwar_coin_lockout_w )
 }
 
 static ADDRESS_MAP_START( bloodwar, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_ROM		// ROM
-	AM_RANGE(0x100000, 0x10ffff) AM_RAM		// Work RAM
-	AM_RANGE(0x200000, 0x20ffff) AM_RAM AM_BASE(&kaneko16_mcu_ram)		// Shared With MCU
-	AM_RANGE(0x2a0000, 0x2a0001) AM_WRITE(toybox_mcu_com0_w)	// To MCU ?
+	AM_RANGE(0x000000, 0x0fffff) AM_ROM		/* ROM */
+	AM_RANGE(0x100000, 0x10ffff) AM_RAM		/* Work RAM */
+	AM_RANGE(0x200000, 0x20ffff) AM_RAM AM_BASE(&kaneko16_mcu_ram)		/* Shared With MCU */
+	AM_RANGE(0x2a0000, 0x2a0001) AM_WRITE(toybox_mcu_com0_w)	/* To MCU ? */
 	AM_RANGE(0x2b0000, 0x2b0001) AM_WRITE(toybox_mcu_com1_w)
 	AM_RANGE(0x2c0000, 0x2c0001) AM_WRITE(toybox_mcu_com2_w)
 	AM_RANGE(0x2d0000, 0x2d0001) AM_WRITE(toybox_mcu_com3_w)
-	AM_RANGE(0x300000, 0x30ffff) AM_READWRITE(MRA16_RAM, paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	// Palette
-	AM_RANGE(0x400000, 0x401fff) AM_RAM AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)					// Sprites
-	AM_RANGE(0x500000, 0x500fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_1_w) AM_BASE(&kaneko16_vram_1)	// Layers 0
-	AM_RANGE(0x501000, 0x501fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_0_w) AM_BASE(&kaneko16_vram_0)	//
-	AM_RANGE(0x502000, 0x502fff) AM_RAM AM_BASE(&kaneko16_vscroll_1)									//
-	AM_RANGE(0x503000, 0x503fff) AM_RAM AM_BASE(&kaneko16_vscroll_0)									//
-	AM_RANGE(0x580000, 0x580fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_3_w) AM_BASE(&kaneko16_vram_3)	// Layers 1
-	AM_RANGE(0x581000, 0x581fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_2_w) AM_BASE(&kaneko16_vram_2)	//
-	AM_RANGE(0x582000, 0x582fff) AM_RAM AM_BASE(&kaneko16_vscroll_3)									//
-	AM_RANGE(0x583000, 0x583fff) AM_RAM AM_BASE(&kaneko16_vscroll_2)									//
-	AM_RANGE(0x600000, 0x60001f) AM_READWRITE(MRA16_RAM, kaneko16_layers_0_regs_w) AM_BASE(&kaneko16_layers_0_regs)	// Layers 0 Regs
-	AM_RANGE(0x680000, 0x68001f) AM_READWRITE(MRA16_RAM, kaneko16_layers_1_regs_w) AM_BASE(&kaneko16_layers_1_regs)	// Layers 1 Regs
-	AM_RANGE(0x700000, 0x70001f) AM_READWRITE(MRA16_RAM, kaneko16_sprites_regs_w) AM_BASE(&kaneko16_sprites_regs)	// Sprites Regs
+	AM_RANGE(0x300000, 0x30ffff) AM_READWRITE(MRA16_RAM, paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	/* Palette */
+	AM_RANGE(0x400000, 0x401fff) AM_RAM AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)					/* Sprites */
+	AM_RANGE(0x500000, 0x500fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_1_w) AM_BASE(&kaneko16_vram_1)	/* Layers 0 */
+	AM_RANGE(0x501000, 0x501fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_0_w) AM_BASE(&kaneko16_vram_0)
+	AM_RANGE(0x502000, 0x502fff) AM_RAM AM_BASE(&kaneko16_vscroll_1)
+	AM_RANGE(0x503000, 0x503fff) AM_RAM AM_BASE(&kaneko16_vscroll_0)
+	AM_RANGE(0x580000, 0x580fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_3_w) AM_BASE(&kaneko16_vram_3)	/* Layers 1 */
+	AM_RANGE(0x581000, 0x581fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_2_w) AM_BASE(&kaneko16_vram_2)
+	AM_RANGE(0x582000, 0x582fff) AM_RAM AM_BASE(&kaneko16_vscroll_3)
+	AM_RANGE(0x583000, 0x583fff) AM_RAM AM_BASE(&kaneko16_vscroll_2)
+	AM_RANGE(0x600000, 0x60001f) AM_READWRITE(MRA16_RAM, kaneko16_layers_0_regs_w) AM_BASE(&kaneko16_layers_0_regs)	/* Layers 0 Regs */
+	AM_RANGE(0x680000, 0x68001f) AM_READWRITE(MRA16_RAM, kaneko16_layers_1_regs_w) AM_BASE(&kaneko16_layers_1_regs)	/* Layers 1 Regs */
+	AM_RANGE(0x700000, 0x70001f) AM_READWRITE(MRA16_RAM, kaneko16_sprites_regs_w) AM_BASE(&kaneko16_sprites_regs)	/* Sprites Regs */
 	AM_RANGE(0x800000, 0x800001) AM_READWRITE(OKIM6295_status_0_lsb_r, OKIM6295_data_0_lsb_w)
 	AM_RANGE(0x880000, 0x880001) AM_READWRITE(OKIM6295_status_1_lsb_r, OKIM6295_data_1_lsb_w)
 	AM_RANGE(0x900000, 0x900039) AM_READWRITE(bloodwar_calc_r, bloodwar_calc_w)
-	AM_RANGE(0xa00000, 0xa00001) AM_READWRITE(watchdog_reset16_r, watchdog_reset16_w)	// Watchdog
-	AM_RANGE(0xb00000, 0xb00001) AM_READ(input_port_0_word_r)	// Inputs
-	AM_RANGE(0xb00002, 0xb00003) AM_READ(input_port_1_word_r)	//
-	AM_RANGE(0xb00004, 0xb00005) AM_READ(input_port_2_word_r)	//
-	AM_RANGE(0xb00006, 0xb00007) AM_READ(input_port_3_word_r)	//
-	AM_RANGE(0xb80000, 0xb80001) AM_WRITE(bloodwar_coin_lockout_w)	// Coin Lockout
+	AM_RANGE(0xa00000, 0xa00001) AM_READWRITE(watchdog_reset16_r, watchdog_reset16_w)	/* Watchdog */
+	AM_RANGE(0xb00000, 0xb00001) AM_READ(input_port_0_word_r)	/* Inputs */
+	AM_RANGE(0xb00002, 0xb00003) AM_READ(input_port_1_word_r)
+	AM_RANGE(0xb00004, 0xb00005) AM_READ(input_port_2_word_r)
+	AM_RANGE(0xb00006, 0xb00007) AM_READ(input_port_3_word_r)
+	AM_RANGE(0xb80000, 0xb80001) AM_WRITE(bloodwar_coin_lockout_w)	/* Coin Lockout */
 	AM_RANGE(0xc00000, 0xc00001) AM_WRITE(kaneko16_display_enable)
 	AM_RANGE(0xd00000, 0xd00001) AM_READ(toybox_mcu_status_r)
 	AM_RANGE(0xe00000, 0xe00001) AM_WRITE(bloodwar_oki_0_bank_w)
 	AM_RANGE(0xe80000, 0xe80001) AM_WRITE(bloodwar_oki_1_bank_w)
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-                                Bonk's Adventure
-***************************************************************************/
 
 static WRITE16_HANDLER( bonkadv_oki_0_bank_w )
 {
@@ -752,35 +686,35 @@ static WRITE16_HANDLER( bonkadv_oki_1_bank_w )
 
 
 static ADDRESS_MAP_START( bonkadv, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_ROM		// ROM
-	AM_RANGE(0x100000, 0x10ffff) AM_RAM		// Work RAM
-	AM_RANGE(0x200000, 0x20ffff) AM_RAM AM_BASE(&kaneko16_mcu_ram)		// Shared With MCU
-	AM_RANGE(0x2a0000, 0x2a0001) AM_WRITE(toybox_mcu_com0_w)	// To MCU ?
+	AM_RANGE(0x000000, 0x0fffff) AM_ROM		/* ROM */
+	AM_RANGE(0x100000, 0x10ffff) AM_RAM		/* Work RAM */
+	AM_RANGE(0x200000, 0x20ffff) AM_RAM AM_BASE(&kaneko16_mcu_ram)		/* Shared With MCU */
+	AM_RANGE(0x2a0000, 0x2a0001) AM_WRITE(toybox_mcu_com0_w)	/* To MCU ? */
 	AM_RANGE(0x2b0000, 0x2b0001) AM_WRITE(toybox_mcu_com1_w)
 	AM_RANGE(0x2c0000, 0x2c0001) AM_WRITE(toybox_mcu_com2_w)
 	AM_RANGE(0x2d0000, 0x2d0001) AM_WRITE(toybox_mcu_com3_w)
-	AM_RANGE(0x300000, 0x30ffff) AM_READWRITE(MRA16_RAM, paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	// Palette
-	AM_RANGE(0x400000, 0x401fff) AM_RAM AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)					// Sprites
-	AM_RANGE(0x500000, 0x500fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_1_w) AM_BASE(&kaneko16_vram_1)	// Layers 0
-	AM_RANGE(0x501000, 0x501fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_0_w) AM_BASE(&kaneko16_vram_0)	//
-	AM_RANGE(0x502000, 0x502fff) AM_RAM AM_BASE(&kaneko16_vscroll_1)									//
-	AM_RANGE(0x503000, 0x503fff) AM_RAM AM_BASE(&kaneko16_vscroll_0)									//
-	AM_RANGE(0x580000, 0x580fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_3_w) AM_BASE(&kaneko16_vram_3)	// Layers 1
-	AM_RANGE(0x581000, 0x581fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_2_w) AM_BASE(&kaneko16_vram_2)	//
-	AM_RANGE(0x582000, 0x582fff) AM_RAM AM_BASE(&kaneko16_vscroll_3)									//
-	AM_RANGE(0x583000, 0x583fff) AM_RAM AM_BASE(&kaneko16_vscroll_2)									//
-	AM_RANGE(0x600000, 0x60001f) AM_READWRITE(MRA16_RAM, kaneko16_layers_0_regs_w) AM_BASE(&kaneko16_layers_0_regs)	// Layers 0 Regs
-	AM_RANGE(0x680000, 0x68001f) AM_READWRITE(MRA16_RAM, kaneko16_layers_1_regs_w) AM_BASE(&kaneko16_layers_1_regs)	// Layers 1 Regs
-	AM_RANGE(0x700000, 0x70001f) AM_READWRITE(MRA16_RAM, kaneko16_sprites_regs_w) AM_BASE(&kaneko16_sprites_regs)	// Sprites Regs
+	AM_RANGE(0x300000, 0x30ffff) AM_READWRITE(MRA16_RAM, paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	/* Palette */
+	AM_RANGE(0x400000, 0x401fff) AM_RAM AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)					/* Sprites */
+	AM_RANGE(0x500000, 0x500fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_1_w) AM_BASE(&kaneko16_vram_1)	/* Layers 0 */
+	AM_RANGE(0x501000, 0x501fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_0_w) AM_BASE(&kaneko16_vram_0)
+	AM_RANGE(0x502000, 0x502fff) AM_RAM AM_BASE(&kaneko16_vscroll_1)
+	AM_RANGE(0x503000, 0x503fff) AM_RAM AM_BASE(&kaneko16_vscroll_0)
+	AM_RANGE(0x580000, 0x580fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_3_w) AM_BASE(&kaneko16_vram_3)	/* Layers 1 */
+	AM_RANGE(0x581000, 0x581fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_2_w) AM_BASE(&kaneko16_vram_2)
+	AM_RANGE(0x582000, 0x582fff) AM_RAM AM_BASE(&kaneko16_vscroll_3)
+	AM_RANGE(0x583000, 0x583fff) AM_RAM AM_BASE(&kaneko16_vscroll_2)
+	AM_RANGE(0x600000, 0x60001f) AM_READWRITE(MRA16_RAM, kaneko16_layers_0_regs_w) AM_BASE(&kaneko16_layers_0_regs)	/* Layers 0 Regs */
+	AM_RANGE(0x680000, 0x68001f) AM_READWRITE(MRA16_RAM, kaneko16_layers_1_regs_w) AM_BASE(&kaneko16_layers_1_regs)	/* Layers 1 Regs */
+	AM_RANGE(0x700000, 0x70001f) AM_READWRITE(MRA16_RAM, kaneko16_sprites_regs_w) AM_BASE(&kaneko16_sprites_regs)	/* Sprites Regs */
 	AM_RANGE(0x800000, 0x800001) AM_READWRITE(OKIM6295_status_0_lsb_r, OKIM6295_data_0_lsb_w)
 	AM_RANGE(0x880000, 0x880001) AM_READWRITE(OKIM6295_status_1_lsb_r, OKIM6295_data_1_lsb_w)
 	AM_RANGE(0x900000, 0x900015) AM_READWRITE(galpanib_calc_r,galpanib_calc_w)
-	AM_RANGE(0xa00000, 0xa00001) AM_READWRITE(watchdog_reset16_r, watchdog_reset16_w)	// Watchdog
-	AM_RANGE(0xb00000, 0xb00001) AM_READ(input_port_0_word_r)	// Inputs
-	AM_RANGE(0xb00002, 0xb00003) AM_READ(input_port_1_word_r)	//
-	AM_RANGE(0xb00004, 0xb00005) AM_READ(input_port_2_word_r)	//
-	AM_RANGE(0xb00006, 0xb00007) AM_READ(input_port_3_word_r)	//
-	AM_RANGE(0xb80000, 0xb80001) AM_WRITE(bloodwar_coin_lockout_w)	// Coin Lockout
+	AM_RANGE(0xa00000, 0xa00001) AM_READWRITE(watchdog_reset16_r, watchdog_reset16_w)	/* Watchdog */
+	AM_RANGE(0xb00000, 0xb00001) AM_READ(input_port_0_word_r)	/* Inputs */
+	AM_RANGE(0xb00002, 0xb00003) AM_READ(input_port_1_word_r)
+	AM_RANGE(0xb00004, 0xb00005) AM_READ(input_port_2_word_r)
+	AM_RANGE(0xb00006, 0xb00007) AM_READ(input_port_3_word_r)
+	AM_RANGE(0xb80000, 0xb80001) AM_WRITE(bloodwar_coin_lockout_w)	/* Coin Lockout */
 	AM_RANGE(0xc00000, 0xc00001) AM_WRITE(kaneko16_display_enable)
 	AM_RANGE(0xd00000, 0xd00001) AM_READ(toybox_mcu_status_r)
 	AM_RANGE(0xe00000, 0xe00001) AM_WRITE(bonkadv_oki_0_bank_w)
@@ -788,17 +722,13 @@ static ADDRESS_MAP_START( bonkadv, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                            Great 1000 Miles Rally
-***************************************************************************/
-
 
 READ16_HANDLER( gtmr_wheel_r )
 {
-	if ( (readinputport(4) & 0x1800) == 0x1000)	// DSW setting
-		return	readinputport(5)<<8;			// 360' Wheel
+	if ( (readinputport(4) & 0x1800) == 0x1000)	/* DSW setting */
+		return	readinputport(5)<<8;			/* 360' Wheel */
 	else
-		return	readinputport(5);				// 270' Wheel
+		return	readinputport(5);				/* 270' Wheel */
 }
 
 WRITE16_HANDLER( gtmr_oki_0_bank_w )
@@ -834,23 +764,23 @@ WRITE16_HANDLER( gtmr_oki_1_data_w )
 }
 
 static ADDRESS_MAP_START( gtmr_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0ffffd) AM_READ(MRA16_ROM					)	// ROM
-	AM_RANGE(0x0ffffe, 0x0fffff) AM_READ(gtmr_wheel_r				)	// Wheel Value
-	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM					)	// Work RAM
-	AM_RANGE(0x200000, 0x20ffff) AM_READ(MRA16_RAM					)	// Shared With MCU
-	AM_RANGE(0x300000, 0x30ffff) AM_READ(MRA16_RAM					)	// Palette
-	AM_RANGE(0x310000, 0x327fff) AM_READ(MRA16_RAM					)	//
-	AM_RANGE(0x400000, 0x401fff) AM_READ(MRA16_RAM					)	// Sprites
-	AM_RANGE(0x500000, 0x503fff) AM_READ(MRA16_RAM					)	// Layers 0
-	AM_RANGE(0x580000, 0x583fff) AM_READ(MRA16_RAM					)	// Layers 1
-	AM_RANGE(0x600000, 0x60000f) AM_READ(MRA16_RAM					)	// Layers 0 Regs
-	AM_RANGE(0x680000, 0x68000f) AM_READ(MRA16_RAM					)	// Layers 1 Regs
-	AM_RANGE(0x700000, 0x70001f) AM_READ(kaneko16_sprites_regs_r	)	// Sprites Regs
-	AM_RANGE(0x800000, 0x800001) AM_READ(OKIM6295_status_0_lsb_r	)	// Samples
+	AM_RANGE(0x000000, 0x0ffffd) AM_READ(MRA16_ROM					)	/* ROM */
+	AM_RANGE(0x0ffffe, 0x0fffff) AM_READ(gtmr_wheel_r				)	/* Wheel Value */
+	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM					)	/* Work RAM */
+	AM_RANGE(0x200000, 0x20ffff) AM_READ(MRA16_RAM					)	/* Shared With MCU */
+	AM_RANGE(0x300000, 0x30ffff) AM_READ(MRA16_RAM					)	/* Palette */
+	AM_RANGE(0x310000, 0x327fff) AM_READ(MRA16_RAM					)
+	AM_RANGE(0x400000, 0x401fff) AM_READ(MRA16_RAM					)	/* Sprites */
+	AM_RANGE(0x500000, 0x503fff) AM_READ(MRA16_RAM					)	/* Layers 0 */
+	AM_RANGE(0x580000, 0x583fff) AM_READ(MRA16_RAM					)	/* Layers 1 */
+	AM_RANGE(0x600000, 0x60000f) AM_READ(MRA16_RAM					)	/* Layers 0 Regs */
+	AM_RANGE(0x680000, 0x68000f) AM_READ(MRA16_RAM					)	/* Layers 1 Regs */
+	AM_RANGE(0x700000, 0x70001f) AM_READ(kaneko16_sprites_regs_r	)	/* Sprites Regs */
+	AM_RANGE(0x800000, 0x800001) AM_READ(OKIM6295_status_0_lsb_r	)	/* Samples */
 	AM_RANGE(0x880000, 0x880001) AM_READ(OKIM6295_status_1_lsb_r	)
-	AM_RANGE(0x900014, 0x900015) AM_READ(kaneko16_rnd_r			)	// Random Number ?
-	AM_RANGE(0xa00000, 0xa00001) AM_READ(watchdog_reset16_r		)	// Watchdog
-	AM_RANGE(0xb00000, 0xb00001) AM_READ(input_port_0_word_r		)	// Inputs
+	AM_RANGE(0x900014, 0x900015) AM_READ(kaneko16_rnd_r			)	/* Random Number ? */
+	AM_RANGE(0xa00000, 0xa00001) AM_READ(watchdog_reset16_r		)	/* Watchdog */
+	AM_RANGE(0xb00000, 0xb00001) AM_READ(input_port_0_word_r		)	/* Inputs */
 	AM_RANGE(0xb00002, 0xb00003) AM_READ(input_port_1_word_r		)
 	AM_RANGE(0xb00004, 0xb00005) AM_READ(input_port_2_word_r		)
 	AM_RANGE(0xb00006, 0xb00007) AM_READ(input_port_3_word_r		)
@@ -858,53 +788,49 @@ static ADDRESS_MAP_START( gtmr_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( gtmr_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM					)	// ROM
-	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM					)	// Work RAM
-	AM_RANGE(0x200000, 0x20ffff) AM_WRITE(MWA16_RAM) AM_BASE(&kaneko16_mcu_ram		)	// Shared With MCU
-	AM_RANGE(0x2a0000, 0x2a0001) AM_WRITE(toybox_mcu_com0_w			)	// To MCU ?
+	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM					)	/* ROM */
+	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM					)	/* Work RAM */
+	AM_RANGE(0x200000, 0x20ffff) AM_WRITE(MWA16_RAM) AM_BASE(&kaneko16_mcu_ram		)	/* Shared With MCU */
+	AM_RANGE(0x2a0000, 0x2a0001) AM_WRITE(toybox_mcu_com0_w			)	/* To MCU ? */
 	AM_RANGE(0x2b0000, 0x2b0001) AM_WRITE(toybox_mcu_com1_w			)
 	AM_RANGE(0x2c0000, 0x2c0001) AM_WRITE(toybox_mcu_com2_w			)
 	AM_RANGE(0x2d0000, 0x2d0001) AM_WRITE(toybox_mcu_com3_w			)
-	AM_RANGE(0x300000, 0x30ffff) AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0x310000, 0x327fff) AM_WRITE(MWA16_RAM												)	//
-	AM_RANGE(0x400000, 0x401fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size			)	// Sprites
-	AM_RANGE(0x500000, 0x500fff) AM_WRITE(kaneko16_vram_1_w) AM_BASE(&kaneko16_vram_1				)	// Layers 0
-	AM_RANGE(0x501000, 0x501fff) AM_WRITE(kaneko16_vram_0_w) AM_BASE(&kaneko16_vram_0				)	//
-	AM_RANGE(0x502000, 0x502fff) AM_WRITE(MWA16_RAM) AM_BASE(&kaneko16_vscroll_1					)	//
-	AM_RANGE(0x503000, 0x503fff) AM_WRITE(MWA16_RAM) AM_BASE(&kaneko16_vscroll_0					)	//
-	AM_RANGE(0x580000, 0x580fff) AM_WRITE(kaneko16_vram_3_w) AM_BASE(&kaneko16_vram_3				)	// Layers 1
-	AM_RANGE(0x581000, 0x581fff) AM_WRITE(kaneko16_vram_2_w) AM_BASE(&kaneko16_vram_2				)	//
-	AM_RANGE(0x582000, 0x582fff) AM_WRITE(MWA16_RAM) AM_BASE(&kaneko16_vscroll_3					)	//
-	AM_RANGE(0x583000, 0x583fff) AM_WRITE(MWA16_RAM) AM_BASE(&kaneko16_vscroll_2					)	//
-	AM_RANGE(0x600000, 0x60000f) AM_WRITE(kaneko16_layers_0_regs_w) AM_BASE(&kaneko16_layers_0_regs	)	// Layers 0 Regs
-	AM_RANGE(0x680000, 0x68000f) AM_WRITE(kaneko16_layers_1_regs_w) AM_BASE(&kaneko16_layers_1_regs	)	// Layers 1 Regs
-	AM_RANGE(0x700000, 0x70001f) AM_WRITE(kaneko16_sprites_regs_w) AM_BASE(&kaneko16_sprites_regs	)	// Sprites Regs
-	AM_RANGE(0x800000, 0x800001) AM_WRITE(gtmr_oki_0_data_w			)	// Samples
+	AM_RANGE(0x300000, 0x30ffff) AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0x310000, 0x327fff) AM_WRITE(MWA16_RAM												)
+	AM_RANGE(0x400000, 0x401fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size			)	/* Sprites */
+	AM_RANGE(0x500000, 0x500fff) AM_WRITE(kaneko16_vram_1_w) AM_BASE(&kaneko16_vram_1				)	/* Layers 0 */
+	AM_RANGE(0x501000, 0x501fff) AM_WRITE(kaneko16_vram_0_w) AM_BASE(&kaneko16_vram_0				)
+	AM_RANGE(0x502000, 0x502fff) AM_WRITE(MWA16_RAM) AM_BASE(&kaneko16_vscroll_1					)
+	AM_RANGE(0x503000, 0x503fff) AM_WRITE(MWA16_RAM) AM_BASE(&kaneko16_vscroll_0					)
+	AM_RANGE(0x580000, 0x580fff) AM_WRITE(kaneko16_vram_3_w) AM_BASE(&kaneko16_vram_3				)	/* Layers 1 */
+	AM_RANGE(0x581000, 0x581fff) AM_WRITE(kaneko16_vram_2_w) AM_BASE(&kaneko16_vram_2				)
+	AM_RANGE(0x582000, 0x582fff) AM_WRITE(MWA16_RAM) AM_BASE(&kaneko16_vscroll_3					)
+	AM_RANGE(0x583000, 0x583fff) AM_WRITE(MWA16_RAM) AM_BASE(&kaneko16_vscroll_2					)
+	AM_RANGE(0x600000, 0x60000f) AM_WRITE(kaneko16_layers_0_regs_w) AM_BASE(&kaneko16_layers_0_regs	)	/* Layers 0 Regs */
+	AM_RANGE(0x680000, 0x68000f) AM_WRITE(kaneko16_layers_1_regs_w) AM_BASE(&kaneko16_layers_1_regs	)	/* Layers 1 Regs */
+	AM_RANGE(0x700000, 0x70001f) AM_WRITE(kaneko16_sprites_regs_w) AM_BASE(&kaneko16_sprites_regs	)	/* Sprites Regs */
+	AM_RANGE(0x800000, 0x800001) AM_WRITE(gtmr_oki_0_data_w			)	/* Samples */
 	AM_RANGE(0x880000, 0x880001) AM_WRITE(gtmr_oki_1_data_w			)
-	AM_RANGE(0xa00000, 0xa00001) AM_WRITE(watchdog_reset16_w		)	// Watchdog
-	AM_RANGE(0xb80000, 0xb80001) AM_WRITE(kaneko16_coin_lockout_w	)	// Coin Lockout
-	AM_RANGE(0xc00000, 0xc00001) AM_WRITE(kaneko16_display_enable	)	// might do more than that
-	AM_RANGE(0xe00000, 0xe00001) AM_WRITE(gtmr_oki_0_bank_w			)	// Samples Bankswitching
+	AM_RANGE(0xa00000, 0xa00001) AM_WRITE(watchdog_reset16_w		)	/* Watchdog */
+	AM_RANGE(0xb80000, 0xb80001) AM_WRITE(kaneko16_coin_lockout_w	)	/* Coin Lockout */
+	AM_RANGE(0xc00000, 0xc00001) AM_WRITE(kaneko16_display_enable	)	/* might do more than that */
+	AM_RANGE(0xe00000, 0xe00001) AM_WRITE(gtmr_oki_0_bank_w			)	/* Samples Bankswitching */
 	AM_RANGE(0xe80000, 0xe80001) AM_WRITE(gtmr_oki_1_bank_w			)
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-                            Great 1000 Miles Rally 2
-***************************************************************************/
 
 
 READ16_HANDLER( gtmr2_wheel_r )
 {
 	switch (readinputport(4) & 0x1800)
 	{
-		case 0x0000:	// 270' A. Wheel
+		case 0x0000:	/* 270' A. Wheel */
 			return	(readinputport(5));
 			break;
-		case 0x1000:	// 270' D. Wheel
+		case 0x1000:	/* 270' D. Wheel */
 			return	(readinputport(6) << 8);
 			break;
-		case 0x0800:	// 360' Wheel
+		case 0x0800:	/* 360' Wheel */
 			return	(readinputport(7) << 8);
 			break;
 		default:
@@ -920,24 +846,24 @@ READ16_HANDLER( gtmr2_IN1_r )
 }
 
 static ADDRESS_MAP_START( gtmr2_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0ffffd) AM_READ(MRA16_ROM					)	// ROM
-	AM_RANGE(0x0ffffe, 0x0fffff) AM_READ(gtmr2_wheel_r				)	// Wheel Value
-	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM					)	// Work RAM
-	AM_RANGE(0x200000, 0x20ffff) AM_READ(MRA16_RAM					)	// Shared With MCU
-	AM_RANGE(0x300000, 0x30ffff) AM_READ(MRA16_RAM					)	// Palette
-	AM_RANGE(0x310000, 0x327fff) AM_READ(MRA16_RAM					)	//
-	AM_RANGE(0x400000, 0x401fff) AM_READ(MRA16_RAM					)	// Sprites
-	AM_RANGE(0x500000, 0x503fff) AM_READ(MRA16_RAM					)	// Layers 0
-	AM_RANGE(0x580000, 0x583fff) AM_READ(MRA16_RAM					)	// Layers 1
-	AM_RANGE(0x600000, 0x60000f) AM_READ(MRA16_RAM					)	// Layers 0 Regs
-	AM_RANGE(0x680000, 0x68000f) AM_READ(MRA16_RAM					)	// Layers 1 Regs
-	AM_RANGE(0x700000, 0x70001f) AM_READ(kaneko16_sprites_regs_r	)	// Sprites Regs
-	AM_RANGE(0x800000, 0x800001) AM_READ(OKIM6295_status_0_lsb_r	)	// Samples
+	AM_RANGE(0x000000, 0x0ffffd) AM_READ(MRA16_ROM					)	/* ROM */
+	AM_RANGE(0x0ffffe, 0x0fffff) AM_READ(gtmr2_wheel_r				)	/* Wheel Value */
+	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM					)	/* Work RAM */
+	AM_RANGE(0x200000, 0x20ffff) AM_READ(MRA16_RAM					)	/* Shared With MCU */
+	AM_RANGE(0x300000, 0x30ffff) AM_READ(MRA16_RAM					)	/* Palette */
+	AM_RANGE(0x310000, 0x327fff) AM_READ(MRA16_RAM					)
+	AM_RANGE(0x400000, 0x401fff) AM_READ(MRA16_RAM					)	/* Sprites */
+	AM_RANGE(0x500000, 0x503fff) AM_READ(MRA16_RAM					)	/* Layers 0 */
+	AM_RANGE(0x580000, 0x583fff) AM_READ(MRA16_RAM					)	/* Layers 1 */
+	AM_RANGE(0x600000, 0x60000f) AM_READ(MRA16_RAM					)	/* Layers 0 Regs */
+	AM_RANGE(0x680000, 0x68000f) AM_READ(MRA16_RAM					)	/* Layers 1 Regs */
+	AM_RANGE(0x700000, 0x70001f) AM_READ(kaneko16_sprites_regs_r	)	/* Sprites Regs */
+	AM_RANGE(0x800000, 0x800001) AM_READ(OKIM6295_status_0_lsb_r	)	/* Samples */
 	AM_RANGE(0x880000, 0x880001) AM_READ(OKIM6295_status_1_lsb_r	)
-	AM_RANGE(0x900014, 0x900015) AM_READ(kaneko16_rnd_r			)	// Random Number ?
-	AM_RANGE(0xa00000, 0xa00001) AM_READ(watchdog_reset16_r		)	// Watchdog
-	AM_RANGE(0xb00000, 0xb00001) AM_READ(input_port_0_word_r		)	// Inputs
-//  AM_RANGE(0xb00002, 0xb00003) AM_READ(input_port_1_word_r        )
+	AM_RANGE(0x900014, 0x900015) AM_READ(kaneko16_rnd_r			)	/* Random Number ? */
+	AM_RANGE(0xa00000, 0xa00001) AM_READ(watchdog_reset16_r		)	/* Watchdog */
+	AM_RANGE(0xb00000, 0xb00001) AM_READ(input_port_0_word_r		)	/* Inputs */
+/* AM_RANGE(0xb00002, 0xb00003) AM_READ(input_port_1_word_r        ) */
 	AM_RANGE(0xb00002, 0xb00003) AM_READ(gtmr2_IN1_r		)
 	AM_RANGE(0xb00004, 0xb00005) AM_READ(input_port_2_word_r		)
 	AM_RANGE(0xb00006, 0xb00007) AM_READ(input_port_3_word_r		)
@@ -945,40 +871,32 @@ static ADDRESS_MAP_START( gtmr2_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                                Magical Crystal
-***************************************************************************/
-
 static ADDRESS_MAP_START( mgcrystl, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_ROM		// ROM
-	AM_RANGE(0x300000, 0x30ffff) AM_RAM		// Work RAM
-	AM_RANGE(0x400000, 0x40001f) AM_READWRITE(kaneko16_YM2149_0_r, kaneko16_YM2149_0_w)	// Sound
+	AM_RANGE(0x000000, 0x07ffff) AM_ROM		/* ROM */
+	AM_RANGE(0x300000, 0x30ffff) AM_RAM		/* Work RAM */
+	AM_RANGE(0x400000, 0x40001f) AM_READWRITE(kaneko16_YM2149_0_r, kaneko16_YM2149_0_w)	/* Sound */
 	AM_RANGE(0x400200, 0x40021f) AM_READWRITE(kaneko16_YM2149_1_r, kaneko16_YM2149_1_w)
 	AM_RANGE(0x400400, 0x400401) AM_READWRITE(OKIM6295_status_0_lsb_r, OKIM6295_data_0_lsb_w)
-	AM_RANGE(0x500000, 0x500fff) AM_READWRITE(MRA16_RAM, paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	// Palette
-	AM_RANGE(0x600000, 0x600fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_1_w) AM_BASE(&kaneko16_vram_1)	// Layers 0
-	AM_RANGE(0x601000, 0x601fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_0_w) AM_BASE(&kaneko16_vram_0)	//
-	AM_RANGE(0x602000, 0x602fff) AM_RAM AM_BASE(&kaneko16_vscroll_1)									//
-	AM_RANGE(0x603000, 0x603fff) AM_RAM AM_BASE(&kaneko16_vscroll_0)									//
-	AM_RANGE(0x680000, 0x680fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_3_w) AM_BASE(&kaneko16_vram_3)	// Layers 1
-	AM_RANGE(0x681000, 0x681fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_2_w) AM_BASE(&kaneko16_vram_2)	//
-	AM_RANGE(0x682000, 0x682fff) AM_RAM AM_BASE(&kaneko16_vscroll_3)									//
-	AM_RANGE(0x683000, 0x683fff) AM_RAM AM_BASE(&kaneko16_vscroll_2)									//
-	AM_RANGE(0x700000, 0x701fff) AM_RAM AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)					// Sprites
-	AM_RANGE(0x800000, 0x80001f) AM_READWRITE(MRA16_RAM, kaneko16_layers_0_regs_w) AM_BASE(&kaneko16_layers_0_regs)	// Layers 0 Regs
-	AM_RANGE(0x900000, 0x90001f) AM_READWRITE(MRA16_RAM, kaneko16_sprites_regs_w) AM_BASE(&kaneko16_sprites_regs)	// Sprites Regs
-	AM_RANGE(0xb00000, 0xb0001f) AM_READWRITE(MRA16_RAM, kaneko16_layers_1_regs_w) AM_BASE(&kaneko16_layers_1_regs)	// Layers 1 Regs
-	AM_RANGE(0xa00000, 0xa00001) AM_READ(watchdog_reset16_r)	// Watchdog
-	AM_RANGE(0xc00000, 0xc00001) AM_READ(input_port_0_word_r)	// Inputs
-	AM_RANGE(0xc00002, 0xc00003) AM_READ(input_port_1_word_r)	//
-	AM_RANGE(0xc00004, 0xc00005) AM_READ(input_port_2_word_r)	//
-	AM_RANGE(0xd00000, 0xd00001) AM_WRITE(kaneko16_eeprom_w)	// EEPROM
+	AM_RANGE(0x500000, 0x500fff) AM_READWRITE(MRA16_RAM, paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	/* Palette */
+	AM_RANGE(0x600000, 0x600fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_1_w) AM_BASE(&kaneko16_vram_1)	/* Layers 0 */
+	AM_RANGE(0x601000, 0x601fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_0_w) AM_BASE(&kaneko16_vram_0)
+	AM_RANGE(0x602000, 0x602fff) AM_RAM AM_BASE(&kaneko16_vscroll_1)
+	AM_RANGE(0x603000, 0x603fff) AM_RAM AM_BASE(&kaneko16_vscroll_0)
+	AM_RANGE(0x680000, 0x680fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_3_w) AM_BASE(&kaneko16_vram_3)	/* Layers 1 */
+	AM_RANGE(0x681000, 0x681fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_2_w) AM_BASE(&kaneko16_vram_2)
+	AM_RANGE(0x682000, 0x682fff) AM_RAM AM_BASE(&kaneko16_vscroll_3)
+	AM_RANGE(0x683000, 0x683fff) AM_RAM AM_BASE(&kaneko16_vscroll_2)
+	AM_RANGE(0x700000, 0x701fff) AM_RAM AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)					/* Sprites */
+	AM_RANGE(0x800000, 0x80001f) AM_READWRITE(MRA16_RAM, kaneko16_layers_0_regs_w) AM_BASE(&kaneko16_layers_0_regs)	/* Layers 0 Regs */
+	AM_RANGE(0x900000, 0x90001f) AM_READWRITE(MRA16_RAM, kaneko16_sprites_regs_w) AM_BASE(&kaneko16_sprites_regs)	/* Sprites Regs */
+	AM_RANGE(0xb00000, 0xb0001f) AM_READWRITE(MRA16_RAM, kaneko16_layers_1_regs_w) AM_BASE(&kaneko16_layers_1_regs)	/* Layers 1 Regs */
+	AM_RANGE(0xa00000, 0xa00001) AM_READ(watchdog_reset16_r)	/* Watchdog */
+	AM_RANGE(0xc00000, 0xc00001) AM_READ(input_port_0_word_r)	/* Inputs */
+	AM_RANGE(0xc00002, 0xc00003) AM_READ(input_port_1_word_r)
+	AM_RANGE(0xc00004, 0xc00005) AM_READ(input_port_2_word_r)
+	AM_RANGE(0xd00000, 0xd00001) AM_WRITE(kaneko16_eeprom_w)	/* EEPROM */
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-                                Sand Scorpion
-***************************************************************************/
 
 WRITE16_HANDLER( sandscrp_coin_counter_w )
 {
@@ -1020,39 +938,37 @@ static WRITE16_HANDLER( sandscrp_soundlatch_word_w )
 		latch1_full = 1;
 		soundlatch_w(0, data & 0xff);
 		cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
-		cpu_spinuntil_time(TIME_IN_USEC(100));	// Allow the other cpu to reply
+		cpu_spinuntil_time(TIME_IN_USEC(100));	/* Allow the other cpu to reply */
 	}
 }
 
 static ADDRESS_MAP_START( sandscrp, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_ROM		// ROM
-	AM_RANGE(0x700000, 0x70ffff) AM_RAM		// RAM
-	AM_RANGE(0x200000, 0x20001f) AM_READWRITE(galpanib_calc_r,galpanib_calc_w)	// Protection
-	AM_RANGE(0x300000, 0x30000f) AM_READWRITE(MRA16_RAM, kaneko16_layers_0_regs_w) AM_BASE(&kaneko16_layers_0_regs)	// Layers 0 Regs
-	AM_RANGE(0x400000, 0x400fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_1_w) AM_BASE(&kaneko16_vram_1)	// Layers 0
-	AM_RANGE(0x401000, 0x401fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_0_w) AM_BASE(&kaneko16_vram_0)	//
-	AM_RANGE(0x402000, 0x402fff) AM_RAM AM_BASE(&kaneko16_vscroll_1)									//
-	AM_RANGE(0x403000, 0x403fff) AM_RAM AM_BASE(&kaneko16_vscroll_0)									//
-	AM_RANGE(0x500000, 0x501fff) AM_RAM AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)				// Sprites
-	AM_RANGE(0x600000, 0x600fff) AM_READWRITE(MRA16_RAM, paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	// Palette
-	AM_RANGE(0xa00000, 0xa00001) AM_WRITE(sandscrp_coin_counter_w)	// Coin Counters (Lockout unused)
-	AM_RANGE(0xb00000, 0xb00001) AM_READ(input_port_0_word_r)	// Inputs
-	AM_RANGE(0xb00002, 0xb00003) AM_READ(input_port_1_word_r)	//
-	AM_RANGE(0xb00004, 0xb00005) AM_READ(input_port_2_word_r)	//
-	AM_RANGE(0xb00006, 0xb00007) AM_READ(input_port_3_word_r)	//
-	AM_RANGE(0xec0000, 0xec0001) AM_READ(watchdog_reset16_r)	//
-	AM_RANGE(0x800000, 0x800001) AM_READ(sandscrp_irq_cause_r)	// IRQ Cause
-	AM_RANGE(0xe00000, 0xe00001) AM_READWRITE(sandscrp_soundlatch_word_r, sandscrp_soundlatch_word_w)	// From/To Sound CPU
-	AM_RANGE(0xe40000, 0xe40001) AM_READWRITE(sandscrp_latchstatus_word_r, sandscrp_latchstatus_word_w)	//
-	AM_RANGE(0x100000, 0x100001) AM_WRITE(sandscrp_irq_cause_w)	// IRQ Ack
+	AM_RANGE(0x000000, 0x07ffff) AM_ROM		/* ROM */
+	AM_RANGE(0x700000, 0x70ffff) AM_RAM		/* RAM */
+	AM_RANGE(0x200000, 0x20001f) AM_READWRITE(galpanib_calc_r,galpanib_calc_w)	/* Protection */
+	AM_RANGE(0x300000, 0x30000f) AM_READWRITE(MRA16_RAM, kaneko16_layers_0_regs_w) AM_BASE(&kaneko16_layers_0_regs)	/* Layers 0 Regs */
+	AM_RANGE(0x400000, 0x400fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_1_w) AM_BASE(&kaneko16_vram_1)	/* Layers 0 */
+	AM_RANGE(0x401000, 0x401fff) AM_READWRITE(MRA16_RAM, kaneko16_vram_0_w) AM_BASE(&kaneko16_vram_0)
+	AM_RANGE(0x402000, 0x402fff) AM_RAM AM_BASE(&kaneko16_vscroll_1)
+	AM_RANGE(0x403000, 0x403fff) AM_RAM AM_BASE(&kaneko16_vscroll_0)
+	AM_RANGE(0x500000, 0x501fff) AM_RAM AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)				/* Sprites */
+	AM_RANGE(0x600000, 0x600fff) AM_READWRITE(MRA16_RAM, paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	/* Palette */
+	AM_RANGE(0xa00000, 0xa00001) AM_WRITE(sandscrp_coin_counter_w)	/* Coin Counters (Lockout unused) */
+	AM_RANGE(0xb00000, 0xb00001) AM_READ(input_port_0_word_r)	/* Inputs */
+	AM_RANGE(0xb00002, 0xb00003) AM_READ(input_port_1_word_r)
+	AM_RANGE(0xb00004, 0xb00005) AM_READ(input_port_2_word_r)
+	AM_RANGE(0xb00006, 0xb00007) AM_READ(input_port_3_word_r)
+	AM_RANGE(0xec0000, 0xec0001) AM_READ(watchdog_reset16_r)
+	AM_RANGE(0x800000, 0x800001) AM_READ(sandscrp_irq_cause_r)	/* IRQ Cause */
+	AM_RANGE(0xe00000, 0xe00001) AM_READWRITE(sandscrp_soundlatch_word_r, sandscrp_soundlatch_word_w)	/* From/To Sound CPU */
+	AM_RANGE(0xe40000, 0xe40001) AM_READWRITE(sandscrp_latchstatus_word_r, sandscrp_latchstatus_word_w)
+	AM_RANGE(0x100000, 0x100001) AM_WRITE(sandscrp_irq_cause_w)	/* IRQ Ack */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                                Shogun Warriors
-***************************************************************************/
-
-/* Untested */
+/**
+ * Untested
+ */
 WRITE16_HANDLER( shogwarr_oki_bank_w )
 {
 	if (ACCESSING_LSB)
@@ -1063,50 +979,38 @@ WRITE16_HANDLER( shogwarr_oki_bank_w )
 }
 
 static ADDRESS_MAP_START( shogwarr, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_ROM		// ROM
-	AM_RANGE(0x100000, 0x10ffff) AM_RAM AM_BASE(&kaneko16_mainram)		// Work RAM
-	AM_RANGE(0x200000, 0x20ffff) AM_READWRITE(MRA16_RAM,calc3_mcu_ram_w) AM_BASE(&kaneko16_mcu_ram)	// Shared With MCU
+	AM_RANGE(0x000000, 0x03ffff) AM_ROM		/* ROM */
+	AM_RANGE(0x100000, 0x10ffff) AM_RAM AM_BASE(&kaneko16_mainram)		/* Work RAM */
+	AM_RANGE(0x200000, 0x20ffff) AM_READWRITE(MRA16_RAM,calc3_mcu_ram_w) AM_BASE(&kaneko16_mcu_ram)	/* Shared With MCU */
 	AM_RANGE(0x280000, 0x280001) AM_WRITE(calc3_mcu_com0_w)
 	AM_RANGE(0x290000, 0x290001) AM_WRITE(calc3_mcu_com1_w)
 	AM_RANGE(0x2b0000, 0x2b0001) AM_WRITE(calc3_mcu_com2_w)
 	AM_RANGE(0x2d0000, 0x2d0001) AM_WRITE(calc3_mcu_com3_w)
-	AM_RANGE(0x380000, 0x380fff) AM_READWRITE(MRA16_RAM,paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	// Palette
+	AM_RANGE(0x380000, 0x380fff) AM_READWRITE(MRA16_RAM,paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	/* Palette */
 	AM_RANGE(0x400000, 0x400001) AM_READWRITE(OKIM6295_status_0_lsb_r, OKIM6295_data_0_lsb_w)
 	AM_RANGE(0x480000, 0x480001) AM_READWRITE(OKIM6295_status_1_lsb_r, OKIM6295_data_1_lsb_w)
-	AM_RANGE(0x580000, 0x581fff) AM_RAM AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)					// Sprites
-	AM_RANGE(0x600000, 0x600fff) AM_READWRITE(MRA16_RAM,kaneko16_vram_1_w) AM_BASE(&kaneko16_vram_1)	// Layers 0
+	AM_RANGE(0x580000, 0x581fff) AM_RAM AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)					/* Sprites */
+	AM_RANGE(0x600000, 0x600fff) AM_READWRITE(MRA16_RAM,kaneko16_vram_1_w) AM_BASE(&kaneko16_vram_1)	/* Layers 0 */
 	AM_RANGE(0x601000, 0x601fff) AM_READWRITE(MRA16_RAM,kaneko16_vram_0_w) AM_BASE(&kaneko16_vram_0)
 	AM_RANGE(0x602000, 0x602fff) AM_RAM AM_BASE(&kaneko16_vscroll_1)
 	AM_RANGE(0x603000, 0x603fff) AM_RAM AM_BASE(&kaneko16_vscroll_0)
-	AM_RANGE(0x800000, 0x80000f) AM_READWRITE(MRA16_RAM,kaneko16_layers_0_regs_w) AM_BASE(&kaneko16_layers_0_regs)	// Layers 0 Regs
-	AM_RANGE(0x900000, 0x90001f) AM_READWRITE(MRA16_RAM,kaneko16_sprites_regs_w) AM_BASE(&kaneko16_sprites_regs)	// Sprites Regs
+	AM_RANGE(0x800000, 0x80000f) AM_READWRITE(MRA16_RAM,kaneko16_layers_0_regs_w) AM_BASE(&kaneko16_layers_0_regs)	/* Layers 0 Regs */
+	AM_RANGE(0x900000, 0x90001f) AM_READWRITE(MRA16_RAM,kaneko16_sprites_regs_w) AM_BASE(&kaneko16_sprites_regs)	/* Sprites Regs */
 	AM_RANGE(0xa00000, 0xa0007f) AM_READWRITE(bloodwar_calc_r, bloodwar_calc_w)
-	AM_RANGE(0xa80000, 0xa80001) AM_READWRITE(watchdog_reset16_r, watchdog_reset16_w)	// Watchdog
-	AM_RANGE(0xb80000, 0xb80001) AM_READ(input_port_0_word_r)	// Inputs
+	AM_RANGE(0xa80000, 0xa80001) AM_READWRITE(watchdog_reset16_r, watchdog_reset16_w)	/* Watchdog */
+	AM_RANGE(0xb80000, 0xb80001) AM_READ(input_port_0_word_r)	/* Inputs */
 	AM_RANGE(0xb80002, 0xb80003) AM_READ(input_port_1_word_r)
 	AM_RANGE(0xb80004, 0xb80005) AM_READ(input_port_2_word_r)
 	AM_RANGE(0xb80006, 0xb80007) AM_READ(input_port_3_word_r)
-	AM_RANGE(0xd00000, 0xd00001) AM_NOP							// ? (bit 0)
-	AM_RANGE(0xe00000, 0xe00001) AM_WRITE(shogwarr_oki_bank_w)	// Samples Bankswitching
+	AM_RANGE(0xd00000, 0xd00001) AM_NOP							/* ? (bit 0) */
+	AM_RANGE(0xe00000, 0xe00001) AM_WRITE(shogwarr_oki_bank_w)	/* Samples Bankswitching */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-
-
-                            Memory Maps - Sound CPU
-
-
-***************************************************************************/
-
-/***************************************************************************
-                                    Blaze On
-***************************************************************************/
-
 
 static ADDRESS_MAP_START( blazeon_soundmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x7fff) AM_ROM		// ROM
-	AM_RANGE(0xc000, 0xdfff) AM_RAM		// RAM
+	AM_RANGE(0x0000, 0x7fff) AM_ROM		/* ROM */
+	AM_RANGE(0xc000, 0xdfff) AM_RAM		/* RAM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( blazeon_soundport, ADDRESS_SPACE_IO, 8 )
@@ -1115,10 +1019,6 @@ static ADDRESS_MAP_START( blazeon_soundport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x03, 0x03) AM_READWRITE(YM2151_status_port_0_r, YM2151_data_port_0_w)
 	AM_RANGE(0x06, 0x06) AM_READ(soundlatch_r)
 ADDRESS_MAP_END
-
-/***************************************************************************
-                                Wing Force
-***************************************************************************/
 
 WRITE8_HANDLER(wingforc_oki_bank_w)
 {
@@ -1129,13 +1029,13 @@ WRITE8_HANDLER(wingforc_oki_bank_w)
 }
 
 static ADDRESS_MAP_START( wingforc_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0xbfff) AM_READ(MRA8_ROM					)	// ROM
-	AM_RANGE(0xc000, 0xdfff) AM_READ(MRA8_RAM					)	// RAM
+	AM_RANGE(0x0000, 0xbfff) AM_READ(MRA8_ROM					)	/* ROM */
+	AM_RANGE(0xc000, 0xdfff) AM_READ(MRA8_RAM					)	/* RAM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( wingforc_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0xbfff) AM_WRITE(MWA8_ROM					)	// ROM
-	AM_RANGE(0xc000, 0xdfff) AM_WRITE(MWA8_RAM					)	// RAM
+	AM_RANGE(0x0000, 0xbfff) AM_WRITE(MWA8_ROM					)	/* ROM */
+	AM_RANGE(0xc000, 0xdfff) AM_WRITE(MWA8_RAM					)	/* RAM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( wingforc_sound_readport, ADDRESS_SPACE_IO, 8 )
@@ -1154,10 +1054,6 @@ static ADDRESS_MAP_START( wingforc_sound_writeport, ADDRESS_SPACE_IO, 8 )
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                                Sand Scorpion
-***************************************************************************/
-
 WRITE8_HANDLER( sandscrp_bankswitch_w )
 {
 	unsigned char *RAM = memory_region(REGION_CPU1);
@@ -1173,7 +1069,7 @@ WRITE8_HANDLER( sandscrp_bankswitch_w )
 
 static READ8_HANDLER( sandscrp_latchstatus_r )
 {
-	return	(latch2_full ? 0x80 : 0) |	// swapped!?
+	return	(latch2_full ? 0x80 : 0) |	/* swapped!? */
 			(latch1_full ? 0x40 : 0) ;
 }
 
@@ -1190,37 +1086,25 @@ static WRITE8_HANDLER( sandscrp_soundlatch_w )
 }
 
 static ADDRESS_MAP_START( sandscrp_soundmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x7fff) AM_ROM		// ROM
-	AM_RANGE(0x8000, 0xbfff) AM_READWRITE(MRA8_BANK1, MWA8_ROM)	// Banked ROM
-	AM_RANGE(0xc000, 0xdfff) AM_RAM		// RAM
+	AM_RANGE(0x0000, 0x7fff) AM_ROM		/* ROM */
+	AM_RANGE(0x8000, 0xbfff) AM_READWRITE(MRA8_BANK1, MWA8_ROM)	/* Banked ROM */
+	AM_RANGE(0xc000, 0xdfff) AM_RAM		/* RAM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sandscrp_soundport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x00, 0x00) AM_WRITE(sandscrp_bankswitch_w)	// ROM Bank
-	AM_RANGE(0x02, 0x02) AM_READWRITE(YM2203_status_port_0_r, YM2203_control_port_0_w)	// YM2203
-	AM_RANGE(0x03, 0x03) AM_READWRITE(YM2203_read_port_0_r, YM2203_write_port_0_w)		// PORTA/B read
-	AM_RANGE(0x04, 0x04) AM_WRITE(OKIM6295_data_0_w)		// OKIM6295
-	AM_RANGE(0x06, 0x06) AM_WRITE(sandscrp_soundlatch_w)	//
-	AM_RANGE(0x07, 0x07) AM_READ(sandscrp_soundlatch_r)		//
-	AM_RANGE(0x08, 0x08) AM_READ(sandscrp_latchstatus_r)	//
+	AM_RANGE(0x00, 0x00) AM_WRITE(sandscrp_bankswitch_w)	/* ROM Bank */
+	AM_RANGE(0x02, 0x02) AM_READWRITE(YM2203_status_port_0_r, YM2203_control_port_0_w)	/* YM2203 */
+	AM_RANGE(0x03, 0x03) AM_READWRITE(YM2203_read_port_0_r, YM2203_write_port_0_w)		/* PORTA/B read */
+	AM_RANGE(0x04, 0x04) AM_WRITE(OKIM6295_data_0_w)		/* OKIM6295 */
+	AM_RANGE(0x06, 0x06) AM_WRITE(sandscrp_soundlatch_w)
+	AM_RANGE(0x07, 0x07) AM_READ(sandscrp_soundlatch_r)
+	AM_RANGE(0x08, 0x08) AM_READ(sandscrp_latchstatus_r)
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-
-
-                                Input Ports
-
-
-***************************************************************************/
-
-/***************************************************************************
-                            Bakuretsu Breaker
-***************************************************************************/
-
 INPUT_PORTS_START( bakubrkr )
-	PORT_START	// IN0 - Player 1 + DSW - e00000.w
+	PORT_START	/* IN0 - Player 1 + DSW - e00000.w */
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On )  )
@@ -1253,7 +1137,7 @@ INPUT_PORTS_START( bakubrkr )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN1 - Player 2 - e00002.b
+	PORT_START	/* IN1 - Player 2 - e00002.b */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(2)
@@ -1263,17 +1147,17 @@ INPUT_PORTS_START( bakubrkr )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN2 - Coins - e00004.b
+	PORT_START	/* IN2 - Coins - e00004.b */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_START1	)
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_START2	)
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(2)
 	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(2)
 	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME( DEF_STR( Service_Mode )) PORT_CODE(KEYCODE_F2)
-	PORT_BIT(  0x2000, IP_ACTIVE_LOW, IPT_TILT		)	// pause
+	PORT_BIT(  0x2000, IP_ACTIVE_LOW, IPT_TILT		)	/* pause */
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_SERVICE1	)
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN	)
 
-	PORT_START	// IN3 - Seems unused ! - e00006.b
+	PORT_START	/* IN3 - Seems unused ! - e00006.b */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -1285,12 +1169,8 @@ INPUT_PORTS_START( bakubrkr )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                            The Berlin Wall (set 1)
-***************************************************************************/
-
 INPUT_PORTS_START( berlwall )
-	PORT_START	// IN0 - Player 1 - 680000.w
+	PORT_START	/* IN0 - Player 1 - 680000.w */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(1)
@@ -1300,7 +1180,7 @@ INPUT_PORTS_START( berlwall )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN1 - Player 2 - 680002.w
+	PORT_START	/* IN1 - Player 2 - 680002.w */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(2)
@@ -1310,7 +1190,7 @@ INPUT_PORTS_START( berlwall )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN2 - Coins - 680004.w
+	PORT_START	/* IN2 - Coins - 680004.w */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_START1	)
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_START2	)
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(2)
@@ -1320,7 +1200,7 @@ INPUT_PORTS_START( berlwall )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_SERVICE1	)
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN	)
 
-	PORT_START	// IN3 - ? - 680006.w
+	PORT_START	/* IN3 - ? - 680006.w */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -1330,7 +1210,7 @@ INPUT_PORTS_START( berlwall )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN4 - DSW 1 - $200018.b <- ! $80001d.b
+	PORT_START	/* IN4 - DSW 1 - $200018.b <- ! $80001d.b */
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -1356,13 +1236,13 @@ INPUT_PORTS_START( berlwall )
 	PORT_DIPSETTING(    0x20, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_6C ) )
 
-	PORT_START	// IN5 - DSW 2 - $200019.b <- $80001f.b
+	PORT_START	/* IN5 - DSW 2 - $200019.b <- $80001f.b */
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( Easy )    )
 	PORT_DIPSETTING(    0x03, DEF_STR( Normal )  )
 	PORT_DIPSETTING(    0x01, DEF_STR( Hard )    )
 	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )
-	PORT_DIPNAME( 0x0c, 0x0c, DEF_STR( Lives ) )	// 1p lives at 202982.b
+	PORT_DIPNAME( 0x0c, 0x0c, DEF_STR( Lives ) )	/* 1p lives at 202982.b */
 	PORT_DIPSETTING(    0x00, "1" )
 	PORT_DIPSETTING(    0x0c, "2" )
 	PORT_DIPSETTING(    0x08, "3" )
@@ -1379,14 +1259,10 @@ INPUT_PORTS_START( berlwall )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                            The Berlin Wall (set 2)
-***************************************************************************/
-
-//  Same as berlwall, but for a different lives setting
+/* Same as berlwall, but for a different lives setting */
 
 INPUT_PORTS_START( berlwalt )
-	PORT_START	// IN0 - Player 1 - 680000.w
+	PORT_START	/* IN0 - Player 1 - 680000.w */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(1)
@@ -1396,7 +1272,7 @@ INPUT_PORTS_START( berlwalt )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN1 - Player 2 - 680002.w
+	PORT_START	/* IN1 - Player 2 - 680002.w */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(2)
@@ -1406,7 +1282,7 @@ INPUT_PORTS_START( berlwalt )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN2 - Coins - 680004.w
+	PORT_START	/* IN2 - Coins - 680004.w */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_START1	)
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_START2	)
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(2)
@@ -1416,7 +1292,7 @@ INPUT_PORTS_START( berlwalt )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_SERVICE1	)
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN	)
 
-	PORT_START	// IN3 - ? - 680006.w
+	PORT_START	/* IN3 - ? - 680006.w */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -1426,7 +1302,7 @@ INPUT_PORTS_START( berlwalt )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN4 - DSW 1 - $80001d.b
+	PORT_START	/* IN4 - DSW 1 - $80001d.b */
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -1452,7 +1328,7 @@ INPUT_PORTS_START( berlwalt )
 	PORT_DIPSETTING(    0x20, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_6C ) )
 
-	PORT_START	// IN5 - DSW 2 - $80001f.b
+	PORT_START	/* IN5 - DSW 2 - $80001f.b */
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( Easy )    )
 	PORT_DIPSETTING(    0x03, DEF_STR( Normal )  )
@@ -1474,12 +1350,8 @@ INPUT_PORTS_START( berlwalt )
 	PORT_SERVICE( 0x80, IP_ACTIVE_LOW )
 INPUT_PORTS_END
 
-/***************************************************************************
-                               Pack'n Bang Bang
-***************************************************************************/
-
 INPUT_PORTS_START( packbang )
-	PORT_START	// IN0 - Player 1 - 680000.w
+	PORT_START	/* IN0 - Player 1 - 680000.w */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(1)
@@ -1489,7 +1361,7 @@ INPUT_PORTS_START( packbang )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN1 - Player 2 - 680002.w
+	PORT_START	/* IN1 - Player 2 - 680002.w */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(2)
@@ -1566,12 +1438,8 @@ INPUT_PORTS_START( packbang )
 	PORT_SERVICE( 0x80, IP_ACTIVE_LOW )
 INPUT_PORTS_END
 
-/***************************************************************************
-                                    Blaze On
-***************************************************************************/
-
 INPUT_PORTS_START( blazeon )
-	PORT_START	// IN0 - Player 1 + DSW - c00000.w
+	PORT_START	/* IN0 - Player 1 + DSW - c00000.w */
 	PORT_DIPNAME( 0x0003, 0x0003, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(      0x0002, DEF_STR( Easy )    )
 	PORT_DIPSETTING(      0x0003, DEF_STR( Normal )  )
@@ -1602,7 +1470,7 @@ INPUT_PORTS_START( blazeon )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_START1                       )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(2)
 
-	PORT_START	// IN1 - Player 2 - c00002.w
+	PORT_START	/* IN1 - Player 2 - c00002.w */
 	PORT_DIPNAME( 0x000f, 0x000f, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(      0x0007, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(      0x0008, DEF_STR( 3C_1C ) )
@@ -1610,11 +1478,11 @@ INPUT_PORTS_START( blazeon )
 	PORT_DIPSETTING(      0x0009, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(      0x0004, DEF_STR( 4C_3C ) )
 	PORT_DIPSETTING(      0x000f, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(      0x0000, DEF_STR( 1C_1C ) )
+/* PORT_DIPSETTING(      0x0000, DEF_STR( 1C_1C ) ) */
 	PORT_DIPSETTING(      0x0003, "5 Coins/6 Credits" )
 	PORT_DIPSETTING(      0x0002, DEF_STR( 4C_5C ) )
 	PORT_DIPSETTING(      0x0006, DEF_STR( 2C_3C ) )
-//  PORT_DIPSETTING(      0x0001, DEF_STR( 2C_3C ) )
+/* PORT_DIPSETTING(      0x0001, DEF_STR( 2C_3C ) ) */
 	PORT_DIPSETTING(      0x000e, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(      0x000d, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(      0x000c, DEF_STR( 1C_4C ) )
@@ -1628,11 +1496,11 @@ INPUT_PORTS_START( blazeon )
 	PORT_DIPSETTING(      0x0090, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(      0x0040, DEF_STR( 4C_3C ) )
 	PORT_DIPSETTING(      0x00f0, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(      0x0000, DEF_STR( 1C_1C ) )
+/* PORT_DIPSETTING(      0x0000, DEF_STR( 1C_1C ) ) */
 	PORT_DIPSETTING(      0x0030, "5 Coins/6 Credits" )
 	PORT_DIPSETTING(      0x0020, DEF_STR( 4C_5C ) )
 	PORT_DIPSETTING(      0x0060, DEF_STR( 2C_3C ) )
-//  PORT_DIPSETTING(      0x0010, DEF_STR( 2C_3C ) )
+/* PORT_DIPSETTING(      0x0010, DEF_STR( 2C_3C ) ) */
 	PORT_DIPSETTING(      0x00e0, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(      0x00d0, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(      0x00c0, DEF_STR( 1C_4C ) )
@@ -1648,10 +1516,10 @@ INPUT_PORTS_START( blazeon )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_START2                       )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(2)
 
-	PORT_START	// IN2 - ? - c00004.w
-	PORT_BIT(  0xffff, IP_ACTIVE_LOW, IPT_UNKNOWN )	// unused?
+	PORT_START	/* IN2 - ? - c00004.w */
+	PORT_BIT(  0xffff, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* unused? */
 
-	PORT_START	// IN3 - Other Buttons - c00006.w
+	PORT_START	/* IN3 - Other Buttons - c00006.w */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -1661,10 +1529,6 @@ INPUT_PORTS_START( blazeon )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_TILT  )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_SERVICE1 )
 INPUT_PORTS_END
-
-/***************************************************************************
-                                Wing Force
-***************************************************************************/
 
 INPUT_PORTS_START( wingforc )
 	PORT_START       /* c00000.w */
@@ -1706,7 +1570,7 @@ INPUT_PORTS_START( wingforc )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(2)
 	
 	PORT_START          /* ? - c00004.w */
-	PORT_BIT( 0xffff, IP_ACTIVE_LOW, IPT_UNKNOWN )  // unused?
+	PORT_BIT( 0xffff, IP_ACTIVE_LOW, IPT_UNKNOWN )  /* unused? */
 
 	PORT_START        /* c00006.w */
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -1714,17 +1578,13 @@ INPUT_PORTS_START( wingforc )
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_SERVICE_NO_TOGGLE( 0x2000, IP_ACTIVE_LOW )		// unused
-	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_TILT )			// unused
+	PORT_SERVICE_NO_TOGGLE( 0x2000, IP_ACTIVE_LOW )		/* unused */
+	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_TILT )			/* unused */
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_SERVICE1 )
 INPUT_PORTS_END
 
-/***************************************************************************
-                                Blood Warrior
-***************************************************************************/
-
 INPUT_PORTS_START( bloodwar )
-	PORT_START	// IN0 - Player 1 - b00000.w
+	PORT_START	/* IN0 - Player 1 - b00000.w */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP		) PORT_PLAYER(1)
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN		) PORT_PLAYER(1)
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT		) PORT_PLAYER(1)
@@ -1734,7 +1594,7 @@ INPUT_PORTS_START( bloodwar )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_BUTTON3			) PORT_PLAYER(1)
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_BUTTON4			) PORT_PLAYER(1)
 
-	PORT_START	// IN1 - Player 2 - b00002.w
+	PORT_START	/* IN1 - Player 2 - b00002.w */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP		) PORT_PLAYER(2)
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN		) PORT_PLAYER(2)
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT		) PORT_PLAYER(2)
@@ -1744,7 +1604,7 @@ INPUT_PORTS_START( bloodwar )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_BUTTON3			) PORT_PLAYER(2)
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_BUTTON4			) PORT_PLAYER(2)
 
-	PORT_START	// IN2 - Coins - b00004.w
+	PORT_START	/* IN2 - Coins - b00004.w */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_START1	)
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_START2	)
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(2)
@@ -1752,19 +1612,19 @@ INPUT_PORTS_START( bloodwar )
 	PORT_BIT(  0x1000, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME( DEF_STR( Service_Mode )) PORT_CODE(KEYCODE_F2)
 	PORT_BIT(  0x2000, IP_ACTIVE_LOW, IPT_TILT		)
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_SERVICE1	)
-	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_SERVICE2	)	// tested
+	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_SERVICE2	)	/* tested */
 
-	PORT_START	// IN3 - ? - b00006.w
-	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_UNKNOWN )	// tested
+	PORT_START	/* IN3 - ? - b00006.w */
+	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* tested */
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_UNKNOWN )	// tested
+	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* tested */
 	PORT_BIT(  0x0800, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x1000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x2000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN4 - DSW from the MCU - $10497e.b <- $208000.b
+	PORT_START	/* IN4 - DSW from the MCU - $10497e.b <- $208000.b */
 	PORT_DIPNAME( 0x0100, 0x0000, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(      0x0100, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -1789,12 +1649,8 @@ INPUT_PORTS_START( bloodwar )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 INPUT_PORTS_END
 
-/***************************************************************************
-                                Bonk's Adventure
-***************************************************************************/
-
 INPUT_PORTS_START( bonkadv )
-	PORT_START	// IN0 - Player 1 - b00000.w
+	PORT_START	/* IN0 - Player 1 - b00000.w */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP		) PORT_PLAYER(1)
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN		) PORT_PLAYER(1)
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT		) PORT_PLAYER(1)
@@ -1804,7 +1660,7 @@ INPUT_PORTS_START( bonkadv )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_BUTTON3			) PORT_PLAYER(1)
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_BUTTON4			) PORT_PLAYER(1)
 
-	PORT_START	// IN1 - Player 2 - b00002.w
+	PORT_START	/* IN1 - Player 2 - b00002.w */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP		) PORT_PLAYER(2)
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN		) PORT_PLAYER(2)
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT		) PORT_PLAYER(2)
@@ -1814,7 +1670,7 @@ INPUT_PORTS_START( bonkadv )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_BUTTON3			) PORT_PLAYER(2)
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_BUTTON4			) PORT_PLAYER(2)
 
-	PORT_START	// IN2 - Coins - b00004.w
+	PORT_START	/* IN2 - Coins - b00004.w */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_START1	)
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_START2	)
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(2)
@@ -1824,17 +1680,17 @@ INPUT_PORTS_START( bonkadv )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_SERVICE1	)
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_SERVICE2	)
 
-	PORT_START	// IN3 - ? - b00006.w
+	PORT_START	/* IN3 - ? - b00006.w */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0800, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT(  0x1000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // tested
-	PORT_BIT(  0x2000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // tested
+	PORT_BIT(  0x1000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* tested */
+	PORT_BIT(  0x2000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* tested */
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN4 - DSW from the MCU - $10019e.b <- $200200.b
+	PORT_START	/* IN4 - DSW from the MCU - $10019e.b <- $200200.b */
 	PORT_DIPNAME( 0x0100, 0x0100, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(      0x0100, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -1860,32 +1716,28 @@ INPUT_PORTS_START( bonkadv )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                            Great 1000 Miles Rally
-***************************************************************************/
-
 INPUT_PORTS_START( gtmr )
-	PORT_START	// IN0 - Player 1 - b00000.w
+	PORT_START	/* IN0 - Player 1 - b00000.w */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT(  0x0800, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT(  0x1000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1) // swapped for consistency:
-	PORT_BIT(  0x2000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1) // button1 is usually accel.
+	PORT_BIT(  0x1000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1) /* swapped for consistency: */
+	PORT_BIT(  0x2000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1) /* button1 is usually accel. */
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN1 - Player 2 - b00002.w
+	PORT_START	/* IN1 - Player 2 - b00002.w */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT(  0x0800, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT(  0x1000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2) // swapped for consistency:
-	PORT_BIT(  0x2000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2) // button1 is usually accel.
+	PORT_BIT(  0x1000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2) /* swapped for consistency: */
+	PORT_BIT(  0x2000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2) /* button1 is usually accel. */
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN2 - Coins - b00004.w
+	PORT_START	/* IN2 - Coins - b00004.w */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_START1	)
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_START2	)
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(2)
@@ -1895,7 +1747,7 @@ INPUT_PORTS_START( gtmr )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_SERVICE1	)
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN	)
 
-	PORT_START	// IN3 - Seems unused ! - b00006.w
+	PORT_START	/* IN3 - Seems unused ! - b00006.w */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -1905,7 +1757,7 @@ INPUT_PORTS_START( gtmr )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN4 - DSW from the MCU - 101265.b <- 206000.b
+	PORT_START	/* IN4 - DSW from the MCU - 101265.b <- 206000.b */
 	PORT_SERVICE( 0x0100, IP_ACTIVE_LOW )
 	PORT_DIPNAME( 0x0200, 0x0200, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(      0x0200, DEF_STR( Off ) )
@@ -1927,39 +1779,35 @@ INPUT_PORTS_START( gtmr )
 	PORT_DIPSETTING(      0x4000, "Flag Only"   )
 	PORT_DIPSETTING(      0x0000, DEF_STR( None )        )
 
-	PORT_START	// IN5 - Wheel - 100015.b <- ffffe.b
+	PORT_START	/* IN5 - Wheel - 100015.b <- ffffe.b */
 	PORT_BIT ( 0x00ff, 0x0080, IPT_PADDLE ) PORT_MINMAX(0x00,0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(1)
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                            Great 1000 Miles Rally 2
-***************************************************************************/
-
 INPUT_PORTS_START( gtmr2 )
-	PORT_START	// IN0 - Player 1 - 100004.w <- b00000.w (cpl)
+	PORT_START	/* IN0 - Player 1 - 100004.w <- b00000.w (cpl) */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT(  0x0800, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT(  0x1000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1) // swapped for consistency:
-	PORT_BIT(  0x2000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1) // button1 is usually accel.
+	PORT_BIT(  0x1000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1) /* swapped for consistency: */
+	PORT_BIT(  0x2000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1) /* button1 is usually accel. */
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN1 - Player 2 - 10000c.w <- b00002.w (cpl) - for "test mode" only
+	PORT_START	/* IN1 - Player 2 - 10000c.w <- b00002.w (cpl) - for "test mode" only */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT(  0x0800, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT(  0x1000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2) // swapped for consistency:
-	PORT_BIT(  0x2000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2) // button1 is usually accel.
+	PORT_BIT(  0x1000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2) /* swapped for consistency: */
+	PORT_BIT(  0x2000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2) /* button1 is usually accel. */
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN2 - Coins - 100014.w <- b00004.w (cpl)
+	PORT_START	/* IN2 - Coins - 100014.w <- b00004.w (cpl) */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_START1	)
-	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_START2	)	// only in "test mode"
+	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_START2	)	/* only in "test mode" */
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(2)
 	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(2)
 	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME( DEF_STR( Service_Mode )) PORT_CODE(KEYCODE_F2)
@@ -1967,68 +1815,65 @@ INPUT_PORTS_START( gtmr2 )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_SERVICE1	)
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN	)
 
-	PORT_START	// IN3 - 100017.w <- b00006.w
+	PORT_START	/* IN3 - 100017.w <- b00006.w */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0800, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x1000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x2000, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_NAME("IN 3-6")	// Code at 0x002236 - Centers 270D wheel ?
+	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_NAME("IN 3-6")	/* Code at 0x002236 - Centers 270D wheel ? */
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN4 - DSW from the MCU - 1016f7.b <- 206000.b
+	PORT_START	/* IN4 - DSW from the MCU - 1016f7.b <- 206000.b */
 	PORT_DIPNAME( 0x0700, 0x0700, "Communication" )
 	PORT_DIPSETTING(      0x0700, DEF_STR( None ) )
 	PORT_DIPSETTING(      0x0600, "Machine 1" )
 	PORT_DIPSETTING(      0x0500, "Machine 2" )
 	PORT_DIPSETTING(      0x0400, "Machine 3" )
 	PORT_DIPSETTING(      0x0300, "Machine 4" )
-	/* 0x0000 to 0x0200 : "Machine 4"
-    PORT_DIPSETTING(      0x0200, "Machine 4 (0x0200)" )
-    PORT_DIPSETTING(      0x0100, "Machine 4 (0x0100)" )
-    PORT_DIPSETTING(      0x0000, "Machine 4 (0x0000)" )
-    */
+	/*
+	 * 0x0000 to 0x0200 : "Machine 4"
+	 * PORT_DIPSETTING(      0x0200, "Machine 4 (0x0200)" )
+	 * PORT_DIPSETTING(      0x0100, "Machine 4 (0x0100)" )
+	 * PORT_DIPSETTING(      0x0000, "Machine 4 (0x0000)" )
+	 */
 	PORT_DIPNAME( 0x1800, 0x1800, DEF_STR( Controls ) )
 	PORT_DIPSETTING(      0x1800, DEF_STR( Joystick ) )
-	PORT_DIPSETTING(      0x0800, "Wheel (360)" )			// Not working correctly in race
-	PORT_DIPSETTING(      0x1000, "Wheel (270D)" )			// Not working correctly !
-	PORT_DIPSETTING(      0x0000, "Wheel (270A)" )			// Not working correctly in race
+	PORT_DIPSETTING(      0x0800, "Wheel (360)" )			/* Not working correctly in race */
+	PORT_DIPSETTING(      0x1000, "Wheel (270D)" )			/* Not working correctly ! */
+	PORT_DIPSETTING(      0x0000, "Wheel (270A)" )			/* Not working correctly in race */
 	PORT_DIPNAME( 0x2000, 0x2000, "Pedal Function" )
 	PORT_DIPSETTING(      0x2000, "Microswitch" )
-//  PORT_DIPSETTING(      0x0000, "Potentiometer" )         // Not implemented yet
+/* PORT_DIPSETTING(      0x0000, "Potentiometer" )         // Not implemented yet */
 	PORT_DIPNAME( 0x4000, 0x4000, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(      0x4000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On )  )
 	PORT_SERVICE( 0x8000, IP_ACTIVE_LOW )
 
-	PORT_START	// IN5 - Wheel (270A) - 100019.b <- fffff.b
+	PORT_START	/* IN5 - Wheel (270A) - 100019.b <- fffff.b */
 	PORT_BIT ( 0x00ff, 0x0080, IPT_PADDLE ) PORT_MINMAX(0x00,0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(1)
 
-	PORT_START	// IN6 - Wheel (270D) - 100019.b <- ffffe.b
+	PORT_START	/* IN6 - Wheel (270D) - 100019.b <- ffffe.b */
 	PORT_BIT ( 0x00ff, 0x0080, IPT_PADDLE ) PORT_MINMAX(0x00,0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(1)
 
-	PORT_START	// IN7 - Wheel (360) - 100019.b <- ffffe.b
+	PORT_START	/* IN7 - Wheel (360) - 100019.b <- ffffe.b */
 	PORT_BIT( 0x00ff, 0x0080, IPT_DIAL ) PORT_SENSITIVITY(30) PORT_KEYDELTA(1) PORT_CODE_DEC(KEYCODE_LEFT) PORT_CODE_INC(KEYCODE_RIGHT)
 
-	PORT_START	// Fake IN1 - To be pressed during boot sequence - Code at 0x000c9e
-	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_NAME("IN 1-0") PORT_CODE(KEYCODE_H)	// "sound test"
+	PORT_START	/* Fake IN1 - To be pressed during boot sequence - Code at 0x000c9e */
+	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_NAME("IN 1-0") PORT_CODE(KEYCODE_H)	/* "sound test" */
 	PORT_BIT(  0x2000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_BUTTON6 ) PORT_NAME("IN 1-4") PORT_CODE(KEYCODE_J)	// "view tiles"
-	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_BUTTON7 ) PORT_NAME("IN 1-5") PORT_CODE(KEYCODE_K)	// "view memory"
-	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_BUTTON8 ) PORT_NAME("IN 1-6") PORT_CODE(KEYCODE_L)	// "view sprites ?"
+	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_BUTTON6 ) PORT_NAME("IN 1-4") PORT_CODE(KEYCODE_J)	/* "view tiles" */
+	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_BUTTON7 ) PORT_NAME("IN 1-5") PORT_CODE(KEYCODE_K)	/* "view memory" */
+	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_BUTTON8 ) PORT_NAME("IN 1-6") PORT_CODE(KEYCODE_L)	/* "view sprites ?" */
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                                Magical Crystal
-***************************************************************************/
-
 INPUT_PORTS_START( mgcrystl )
-	PORT_START	// IN0 - Player 1 + DSW - c00000.w
+	PORT_START	/* IN0 - Player 1 + DSW - c00000.w */
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -2045,7 +1890,7 @@ INPUT_PORTS_START( mgcrystl )
 	PORT_DIPNAME( 0x0020, 0x0020, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(      0x0020, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0040, 0x0040, DEF_STR( Unknown ) )	// TESTED!
+	PORT_DIPNAME( 0x0040, 0x0040, DEF_STR( Unknown ) )	/* TESTED! */
 	PORT_DIPSETTING(      0x0040, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_DIPNAME( 0x0080, 0x0080, DEF_STR( Unknown ) )
@@ -2061,7 +1906,7 @@ INPUT_PORTS_START( mgcrystl )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN1 - Player 2 - c00002.b
+	PORT_START	/* IN1 - Player 2 - c00002.b */
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -2096,7 +1941,7 @@ INPUT_PORTS_START( mgcrystl )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN2 - Other Buttons - c00004.b
+	PORT_START	/* IN2 - Other Buttons - c00004.b */
 	PORT_BIT ( 0x00ff, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	PORT_BIT ( 0x0100, IP_ACTIVE_LOW, IPT_START1   )
 	PORT_BIT ( 0x0200, IP_ACTIVE_LOW, IPT_START2   )
@@ -2109,12 +1954,8 @@ INPUT_PORTS_START( mgcrystl )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                                Sand Scorpion
-***************************************************************************/
-
 INPUT_PORTS_START( sandscrp )
-	PORT_START	// IN0 - $b00000.w
+	PORT_START	/* IN0 - $b00000.w */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN	 ) PORT_PLAYER(1)
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
@@ -2126,7 +1967,7 @@ INPUT_PORTS_START( sandscrp )
 
 	PORT_BIT( 0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN1 - $b00002.w
+	PORT_START	/* IN1 - $b00002.w */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN	 ) PORT_PLAYER(2)
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(2)
@@ -2138,7 +1979,7 @@ INPUT_PORTS_START( sandscrp )
 
 	PORT_BIT( 0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN2 - $b00004.w
+	PORT_START	/* IN2 - $b00004.w */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_START1   )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_START2   )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_COIN1    )
@@ -2150,10 +1991,10 @@ INPUT_PORTS_START( sandscrp )
 
 	PORT_BIT( 0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN3 - $b00006.w
+	PORT_START	/* IN3 - $b00006.w */
 	PORT_BIT( 0xffff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN4 - DSW 1 read by the Z80 through the sound chip
+	PORT_START	/* IN4 - DSW 1 read by the Z80 through the sound chip */
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Lives ) )
 	PORT_DIPSETTING(    0x02, "1" )
 	PORT_DIPSETTING(    0x01, "2" )
@@ -2175,7 +2016,7 @@ INPUT_PORTS_START( sandscrp )
 	PORT_DIPSETTING(    0x40, "500K, 1000K" )
 	PORT_DIPSETTING(    0x00, "1000K, 3000K" )
 
-	PORT_START	// IN5 - DSW 2 read by the Z80 through the sound chip
+	PORT_START	/* IN5 - DSW 2 read by the Z80 through the sound chip */
 	PORT_DIPNAME( 0x0f, 0x0f, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x0a, DEF_STR( 6C_1C ) )
 	PORT_DIPSETTING(    0x0b, DEF_STR( 5C_1C ) )
@@ -2206,12 +2047,8 @@ INPUT_PORTS_START( sandscrp )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                                Shogun Warriors
-***************************************************************************/
-
 INPUT_PORTS_START( shogwarr )
-	PORT_START	// IN0 - - b80000.w
+	PORT_START	/* IN0 - - b80000.w */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(1)
@@ -2221,7 +2058,7 @@ INPUT_PORTS_START( shogwarr )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_COIN1 )
 	
-	PORT_START	// IN1 - - b80002.w
+	PORT_START	/* IN1 - - b80002.w */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(2)
@@ -2231,7 +2068,7 @@ INPUT_PORTS_START( shogwarr )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_COIN2 )
 	
-	PORT_START	// IN2 - Coins - b80004.w
+	PORT_START	/* IN2 - Coins - b80004.w */
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_START1	)
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_START2	)
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(1)
@@ -2241,7 +2078,7 @@ INPUT_PORTS_START( shogwarr )
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_SERVICE1	)
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN	)
 	
-	PORT_START	// IN3 - ? - b80006.w
+	PORT_START	/* IN3 - ? - b80006.w */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -2251,7 +2088,7 @@ INPUT_PORTS_START( shogwarr )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN4 - DSW from the MCU - 102e15.b <- 200059.b
+	PORT_START	/* IN4 - DSW from the MCU - 102e15.b <- 200059.b */
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -2269,8 +2106,8 @@ INPUT_PORTS_START( shogwarr )
 	PORT_DIPSETTING(    0x08, "7" )
 	PORT_DIPSETTING(    0x00, "8 Hard" )
 	PORT_DIPNAME( 0x40, 0x40, "Can Join During Game" )
-	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )	//  2 credits       winner vs computer
-	PORT_DIPSETTING(    0x40, DEF_STR( On ) )	//  1 credit        game over
+	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )	/* 2 credits       winner vs computer */
+	PORT_DIPSETTING(    0x40, DEF_STR( On ) )	/* 1 credit        game over */
 	PORT_DIPNAME( 0x80, 0x80, "Continue Coin" )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -2340,19 +2177,11 @@ static INPUT_PORTS_START( brapboys )
 INPUT_PORTS_END	
 
 
-/***************************************************************************
-
-
-                                Graphics Layouts
-
-
-***************************************************************************/
-
 
 /*
-    16x16x4 made of 4 8x8x4 blocks arrenged like:           01
-    (nibbles are swapped for tiles, not for sprites)        23
-*/
+ * 16x16x4 made of 4 8x8x4 blocks arrenged like:           01
+ * (nibbles are swapped for tiles, not for sprites)        23
+ */
 static const gfx_layout layout_16x16x4 =
 {
 	16,16,
@@ -2365,9 +2194,9 @@ static const gfx_layout layout_16x16x4 =
 };
 
 /*
-    16x16x8 made of 4 8x8x8 blocks arrenged like:   01
-                                                    23
-*/
+ * 16x16x8 made of 4 8x8x8 blocks arrenged like:   01
+ *                                                 23
+ */
 static const gfx_layout layout_16x16x8 =
 {
 	16,16,
@@ -2381,22 +2210,22 @@ static const gfx_layout layout_16x16x8 =
 
 static const gfx_decode kaneko16_gfx_1x4bit_1x4bit[] =
 {
-	{ REGION_GFX1, 0, &layout_16x16x4, 0,			0x40 }, // [0] Sprites
-	{ REGION_GFX2, 0, &layout_16x16x4, 0x40 * 16,	0x40 }, // [1] Layers
+	{ REGION_GFX1, 0, &layout_16x16x4, 0,			0x40 }, /* [0] Sprites */
+	{ REGION_GFX2, 0, &layout_16x16x4, 0x40 * 16,	0x40 }, /* [1] Layers */
 	{ -1 }
 };
 static const gfx_decode kaneko16_gfx_1x4bit_2x4bit[] =
 {
-	{ REGION_GFX1, 0, &layout_16x16x4, 0,			0x40 }, // [0] Sprites
-	{ REGION_GFX2, 0, &layout_16x16x4, 0x40 * 16,	0x40 }, // [1] Layers
-	{ REGION_GFX3, 0, &layout_16x16x4, 0x40 * 16,	0x40 }, // [2] Layers
+	{ REGION_GFX1, 0, &layout_16x16x4, 0,			0x40 }, /* [0] Sprites */
+	{ REGION_GFX2, 0, &layout_16x16x4, 0x40 * 16,	0x40 }, /* [1] Layers */
+	{ REGION_GFX3, 0, &layout_16x16x4, 0x40 * 16,	0x40 }, /* [2] Layers */
 	{ -1 }
 };
 static const gfx_decode kaneko16_gfx_1x8bit_2x4bit[] =
 {
-	{ REGION_GFX1, 0, &layout_16x16x8,	0x40 * 256,	0x40 }, // [0] Sprites
-	{ REGION_GFX2, 0, &layout_16x16x4,	0,			0x40 }, // [1] Layers
-	{ REGION_GFX3, 0, &layout_16x16x4,	0,			0x40 }, // [2] Layers
+	{ REGION_GFX1, 0, &layout_16x16x8,	0x40 * 256,	0x40 }, /* [0] Sprites */
+	{ REGION_GFX2, 0, &layout_16x16x4,	0,			0x40 }, /* [1] Layers */
+	{ REGION_GFX3, 0, &layout_16x16x4,	0,			0x40 }, /* [2] Layers */
 	{ -1 }
 };
 
@@ -2414,19 +2243,11 @@ static const gfx_layout layout_16x16x4_2 =
 };
 static const gfx_decode sandscrp_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &layout_16x16x4,   0x000, 0x10 }, // [0] Sprites
-	{ REGION_GFX2, 0, &layout_16x16x4_2, 0x400, 0x40 }, // [1] Layers
+	{ REGION_GFX1, 0, &layout_16x16x4,   0x000, 0x10 }, /* [0] Sprites */
+	{ REGION_GFX2, 0, &layout_16x16x4_2, 0x400, 0x40 }, /* [1] Layers */
 	{ -1 }
 };
 
-
-/***************************************************************************
-
-
-                                Machine Drivers
-
-
-***************************************************************************/
 
 #define KANEKO16_INTERRUPTS_NUM	3
 INTERRUPT_GEN( kaneko16_interrupt )
@@ -2454,18 +2275,14 @@ static struct AY8910interface ay8910_intf_eeprom =
 };
 
 
-/***************************************************************************
-                                The Berlin Wall
-***************************************************************************/
-
 /*
-    Berlwall interrupts:
-
-    1-3]    e8c:
-    4]      e54:
-    5]      de4:
-    6-7]    rte
-*/
+ * Berlwall interrupts:
+ *
+ * 1-3]    e8c:
+ * 4]      e54:
+ * 5]      de4:
+ * 6-7]    rte
+ */
 
 static MACHINE_DRIVER_START( berlwall )
 
@@ -2480,7 +2297,7 @@ static MACHINE_DRIVER_START( berlwall )
 	MDRV_MACHINE_RESET(berlwall)
 
 	/* video hardware */
-	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_UPDATE_AFTER_VBLANK)	// mangled sprites otherwise
+	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_UPDATE_AFTER_VBLANK)	/* mangled sprites otherwise */
 	MDRV_SCREEN_SIZE(256, 256)
 	MDRV_VISIBLE_AREA(0, 256-1, 16, 240-1)
 	MDRV_GFXDECODE(kaneko16_gfx_1x4bit_1x4bit)
@@ -2505,10 +2322,6 @@ static MACHINE_DRIVER_START( berlwall )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "left", 1.0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 1.0)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-                        Pack'n Bang Bang
-***************************************************************************/
 
 static MACHINE_DRIVER_START( packbang )
 
@@ -2523,7 +2336,7 @@ static MACHINE_DRIVER_START( packbang )
 	MDRV_MACHINE_RESET(berlwall)
 
 	/* video hardware */
-	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_UPDATE_AFTER_VBLANK)	// mangled sprites otherwise
+	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_UPDATE_AFTER_VBLANK)	/* mangled sprites otherwise */
 	MDRV_SCREEN_SIZE(256, 256)
 	MDRV_VISIBLE_AREA(0, 256-1, 16, 240-1)
 	MDRV_GFXDECODE(kaneko16_gfx_1x4bit_1x4bit)
@@ -2549,10 +2362,6 @@ static MACHINE_DRIVER_START( packbang )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 1.0)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-                            Bakuretsu Breaker
-***************************************************************************/
 
 static MACHINE_DRIVER_START( bakubrkr )
 
@@ -2568,7 +2377,7 @@ static MACHINE_DRIVER_START( bakubrkr )
 	MDRV_NVRAM_HANDLER(93C46)
 
 	/* video hardware */
-	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_UPDATE_AFTER_VBLANK)	// mangled sprites otherwise
+	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_UPDATE_AFTER_VBLANK)	/* mangled sprites otherwise */
 	MDRV_SCREEN_SIZE(256, 256)
 	MDRV_VISIBLE_AREA(0, 256-1, 16, 240-1)
 	MDRV_GFXDECODE(kaneko16_gfx_1x4bit_2x4bit)
@@ -2594,19 +2403,15 @@ static MACHINE_DRIVER_START( bakubrkr )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-                                    Blaze On
-***************************************************************************/
-
 /*
-    Blaze On:
-        1]      busy loop
-        2]      does nothing
-        3]      rte
-        4]      drives the game
-        5]      == 2
-        6-7]    busy loop
-*/
+ * Blaze On:
+ *     1]      busy loop
+ *     2]      does nothing
+ *     3]      rte
+ *     4]      drives the game
+ *     5]      == 2
+ *     6-7]    busy loop
+ */
 
 static MACHINE_DRIVER_START( blazeon )
 
@@ -2641,10 +2446,6 @@ static MACHINE_DRIVER_START( blazeon )
 	MDRV_SOUND_ROUTE(0, "left", 1.0)
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-                                 Wing Force
-***************************************************************************/
 
 static MACHINE_DRIVER_START( wingforc )
 
@@ -2687,19 +2488,15 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-                            Great 1000 Miles Rally
-***************************************************************************/
-
 /*
-    gtmr interrupts:
-
-    3] 476:         time, input ports, scroll registers
-    4] 466->258e:   set sprite ram
-    5] 438:         set sprite colors
-
-    VIDEO_UPDATE_AFTER_VBLANK fixes the mangled/wrong colored sprites
-*/
+ * gtmr interrupts:
+ *
+ * 3] 476:         time, input ports, scroll registers
+ * 4] 466->258e:   set sprite ram
+ * 5] 438:         set sprite colors
+ *
+ * VIDEO_UPDATE_AFTER_VBLANK fixes the mangled/wrong colored sprites
+ */
 
 static MACHINE_DRIVER_START( gtmr )
 
@@ -2737,10 +2534,6 @@ static MACHINE_DRIVER_START( gtmr )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.5)
 MACHINE_DRIVER_END
 
-/***************************************************************************
-                                Blood Warrior
-***************************************************************************/
-
 static MACHINE_DRIVER_START( bloodwar )
 
 	/* basic machine hardware */
@@ -2751,10 +2544,6 @@ static MACHINE_DRIVER_START( bloodwar )
 	MDRV_MACHINE_RESET( bloodwar )
 MACHINE_DRIVER_END
 
-/***************************************************************************
-                            Great 1000 Miles Rally 2
-***************************************************************************/
-
 static MACHINE_DRIVER_START( gtmr2 )
 
 	/* basic machine hardware */
@@ -2763,34 +2552,26 @@ static MACHINE_DRIVER_START( gtmr2 )
 	MDRV_CPU_PROGRAM_MAP(gtmr2_readmem,gtmr_writemem)
 MACHINE_DRIVER_END
 
-/***************************************************************************
-                            Bonk's Adventure
-***************************************************************************/
-
 /*
-    Even though 3 interrupts are triggered, I set an int_num of 4. (notice '+1')
-    I agree that it is kind of a misuse of the function, but I haven't found
-    clues in code on how interrupts are scheduled...
-    IT5 is the main int, and needs more time to execute than IT 3 and 4.
-    Between other things, each of these 2 int are responsible of translating
-    a part of sprite buffer from work ram to sprite ram.
-    So now test mode is fully working and visible.
-    SebV
-*/
+ * Even though 3 interrupts are triggered, I set an int_num of 4. (notice '+1')
+ * I agree that it is kind of a misuse of the function, but I haven't found
+ * clues in code on how interrupts are scheduled...
+ * IT5 is the main int, and needs more time to execute than IT 3 and 4.
+ * Between other things, each of these 2 int are responsible of translating
+ * a part of sprite buffer from work ram to sprite ram.
+ * So now test mode is fully working and visible.
+ * SebV
+ */
 static MACHINE_DRIVER_START( bonkadv )
 
 	/* basic machine hardware */
 	MDRV_IMPORT_FROM(gtmr)
 	MDRV_CPU_MODIFY("gtmr")
 	MDRV_CPU_PROGRAM_MAP(bonkadv,0)
-	MDRV_CPU_VBLANK_INT(kaneko16_interrupt,KANEKO16_INTERRUPTS_NUM + 1 ) // comment above
+	MDRV_CPU_VBLANK_INT(kaneko16_interrupt,KANEKO16_INTERRUPTS_NUM + 1 ) /* comment above */
 
 	MDRV_MACHINE_RESET( bonkadv )
 MACHINE_DRIVER_END
-
-/***************************************************************************
-                                Magical Crystal
-***************************************************************************/
 
 static MACHINE_DRIVER_START( mgcrystl )
 
@@ -2832,12 +2613,9 @@ static MACHINE_DRIVER_START( mgcrystl )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-                                Sand Scorpion
-***************************************************************************/
-
-/* YM3014B + YM2203C */
-
+/**
+ * YM3014B + YM2203C
+ */
 static void irq_handler(int irq)
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -2865,7 +2643,7 @@ static MACHINE_DRIVER_START( sandscrp )
 	MDRV_CPU_IO_MAP(sandscrp_soundport,0)
 
 	MDRV_FRAMES_PER_SECOND(60)
-	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)	// eof callback
+	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)	/* eof callback */
 	MDRV_WATCHDOG_VBLANK_INIT(DEFAULT_60HZ_3S_VBLANK_WATCHDOG)
 
 	MDRV_MACHINE_RESET(sandscrp)
@@ -2896,22 +2674,18 @@ static MACHINE_DRIVER_START( sandscrp )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-                                Shogun Warriors
-***************************************************************************/
-
 /*
-    shogwarr interrupts:
-
-    2] 100: rte
-    3] 102:
-    4] 136:
-        movem.l D0-D7/A0-A6, -(A7)
-        movea.l $207808.l, A0   ; from mcu?
-        jmp     ($4,A0)
-
-    other: busy loop
-*/
+ * shogwarr interrupts:
+ *
+ * 2] 100: rte
+ * 3] 102:
+ * 4] 136:
+ *     movem.l D0-D7/A0-A6, -(A7)
+ *     movea.l $207808.l, A0   ; from mcu?
+ *     jmp     ($4,A0)
+ *
+ * other: busy loop
+ */
 #define SHOGWARR_INTERRUPTS_NUM	3
 INTERRUPT_GEN( shogwarr_interrupt )
 {
@@ -2923,8 +2697,10 @@ INTERRUPT_GEN( shogwarr_interrupt )
 	}
 }
 
-// the above eeprom looks corrupt, some of the text is wrong, the game never writes this text tho.. maybe it should be as below
-// leaving both here incase they relate to which tables get 'locked out' by the MCU somehow
+/*
+ * the above eeprom looks corrupt, some of the text is wrong, the game never writes this text tho.. maybe it should be as below
+ * leaving both here incase they relate to which tables get 'locked out' by the MCU somehow
+ */
 static UINT8 shogwarr_default_eeprom[128] = {
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 	0x4B, 0x41, 0x4E, 0x45, 0x4B, 0x4F, 0x2F, 0x41, 0x54, 0x4F, 0x50, 0x20, 0x31, 0x39, 0x39, 0x32,
@@ -3042,19 +2818,11 @@ static MACHINE_DRIVER_START( brapboys )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
-/***************************************************************************
-
-
-                                ROMs Loading
-
-
-***************************************************************************/
-
-/*
- Sprites and tiles are stored in the ROMs using the same layout. But tiles
- have the even and odd pixels swapped. So we use this function to untangle
- them and have one single gfxlayout for both tiles and sprites.
-*/
+/**
+ * Sprites and tiles are stored in the ROMs using the same layout. But tiles
+ * have the even and odd pixels swapped. So we use this function to untangle
+ * them and have one single gfxlayout for both tiles and sprites.
+ */
 void kaneko16_unscramble_tiles(int region)
 {
 	unsigned char *RAM	=	memory_region(region);
@@ -3071,15 +2839,16 @@ void kaneko16_unscramble_tiles(int region)
 
 void kaneko16_expand_sample_banks(int region)
 {
-	/* The sample data for the first OKI has an address translator/
-       banking register in it that munges the addresses as follows:
-
-         Offsets 00000-2FFFF always come from ROM 00000-2FFFF
-         Offsets 30000-3FFFF come from ROM (10000*bank) + 00000-0FFFF
-
-       Because we can't do this dynamically, we pre-generate all 16
-       possible combinations of these and swap between them.
-    */
+	/*
+	 * The sample data for the first OKI has an address translator/
+	 * banking register in it that munges the addresses as follows:
+	 *
+	 *   Offsets 00000-2FFFF always come from ROM 00000-2FFFF
+	 *   Offsets 30000-3FFFF come from ROM (10000*bank) + 00000-0FFFF
+	 *
+	 * Because we can't do this dynamically, we pre-generate all 16
+	 * possible combinations of these and swap between them.
+	 */
 	int bank;
 
 	if (memory_region_length(region) < 0x40000 * 16)
@@ -3116,66 +2885,61 @@ DRIVER_INIT( samplebank )
 }
 
 
-/***************************************************************************
-
-                                Bakuretsu Breaker
-
-    USES TOSHIBA 68000 CPU W/TWO YM2149 & OKI M6295 FOR SOUND
-
-    LOCATION    TYPE
-    ------------------
-    U38         27C040
-    U37         "
-    U36         27C020
-    U19         "
-    U18         "
-
-Bakuretsu Breaker
-Kaneko, 1992
-
-PCB Layout
-----------
-
-ZOOFC-02
-|------------------------------------------|
-| PAL    TS020.U33                PAL      |
-| 6264                            6264     |
-| 6264    VIEW2-CHIP              6264     |
-| 4464 4464           VIEW2-CHIP  TS010.U4 |
-| 4464 4464                                |
-| 4464 4464                       699206P  |
-|                         5116    (QFP44)  |
-|                                          |
-|         TS002J.U36 MUX2-CHIP    699205P  |
-|VU-002   TS001J.U37      5116    (QFP44) J|
-|(QFP160) TS000J.U38                      A|
-|                   62256 TS100J.U18      M|
-|        6116 6116  62256 TS101J.U19      M|
-|        PAL                     PAL      A|
-|16MHz   PAL  PAL  TMP68HC000N-12          |
-|12MHz        PAL                IU-001    |
-|   VU-001                      (QFP44)    |
-|   (QFP48)  YM2149      PAL               |
-|93C46       YM2149  TS030.U5  M6295       |
-|    DSW1(4)                               |
-|------------------------------------------|
-
-Notes:
-       68000 clock: 12.000MHz
-      YM2149 clock: 2.000MHz
-       M6295 clock: 2.000MHz, sample rate = clock /132
-             VSync: 59Hz
-             HSync: 15.68kHz
-
-
-***************************************************************************/
+/*
+ *                                 Bakuretsu Breaker
+ *
+ *     USES TOSHIBA 68000 CPU W/TWO YM2149 & OKI M6295 FOR SOUND
+ *
+ *     LOCATION    TYPE
+ *     U38         27C040
+ *     U37         "
+ *     U36         27C020
+ *     U19         "
+ *     U18         "
+ *
+ * Bakuretsu Breaker
+ * Kaneko, 1992
+ *
+ * PCB Layout
+ *
+ * ZOOFC-02
+ * |------------------------------------------|
+ * | PAL    TS020.U33                PAL      |
+ * | 6264                            6264     |
+ * | 6264    VIEW2-CHIP              6264     |
+ * | 4464 4464           VIEW2-CHIP  TS010.U4 |
+ * | 4464 4464                                |
+ * | 4464 4464                       699206P  |
+ * |                         5116    (QFP44)  |
+ * |                                          |
+ * |         TS002J.U36 MUX2-CHIP    699205P  |
+ * |VU-002   TS001J.U37      5116    (QFP44) J|
+ * |(QFP160) TS000J.U38                      A|
+ * |                   62256 TS100J.U18      M|
+ * |        6116 6116  62256 TS101J.U19      M|
+ * |        PAL                     PAL      A|
+ * |16MHz   PAL  PAL  TMP68HC000N-12          |
+ * |12MHz        PAL                IU-001    |
+ * |   VU-001                      (QFP44)    |
+ * |   (QFP48)  YM2149      PAL               |
+ * |93C46       YM2149  TS030.U5  M6295       |
+ * |    DSW1(4)                               |
+ * |------------------------------------------|
+ *
+ * Notes:
+ *        68000 clock: 12.000MHz
+ *       YM2149 clock: 2.000MHz
+ *        M6295 clock: 2.000MHz, sample rate = clock /132
+ *              VSync: 59Hz
+ *              HSync: 15.68kHz
+ */
 
 ROM_START( explbrkr )
  	ROM_REGION( 0x080000, REGION_CPU1, 0 )			/* 68000 Code */
 	ROM_LOAD16_BYTE( "ts100e.u18", 0x000000, 0x040000, CRC(cc84a985) SHA1(1732a607cc1f894dd45cfc915dfe0407335f0073) )
 	ROM_LOAD16_BYTE( "ts101e.u19", 0x000001, 0x040000, CRC(88f4afb7) SHA1(08b8efd6bd935bc1b8cf9753d58b38ccf9a70b4d) )
 
-	/* these actually match the other set but have different names on the board..*/
+	/* these actually match the other set but have different names on the board.. */
 	ROM_REGION( 0x240000, REGION_GFX1, ROMREGION_DISPOSE )	/* Sprites */
 	ROM_LOAD( "ts001e.u37",  0x000000, 0x080000, CRC(70b66e7e) SHA1(307ba27b623f67ee4b4023179870c270bac8ea22) )
 	ROM_RELOAD(       0x100000, 0x080000             )
@@ -3256,38 +3020,33 @@ ROM_START( bakubrkr )
 ROM_END
 
 
-/***************************************************************************
-
-                                The Berlin Wall
-
-The Berlin Wall, Kaneko 1991, BW-002
-
-----
-
-BW-004 BW-008                    VU-003
-BW-005 BW-009                    VU-003
-BW-006 BW-00A                    VU-003
-BW-007 BW-00B                          6116-90
-                                       6116-90
-BW-003                           52256  52256
-                                 BW101A BW100A
-5864
-5864                   MUX2      68000
-            VIEW2
-BW300
-BW-002
-BW-001                      42101
-                            42101
-41464 41464      VU-002
-41464 41464                      YM2149  IU-004
-41464 41464                      YM2149
-                           SWB             BW-000  6295
-                           SWA
-
-
-PALs : BW-U47, BW-U48 (backgrounds encryption)
-
-***************************************************************************/
+/*
+ *                                 The Berlin Wall
+ *
+ * The Berlin Wall, Kaneko 1991, BW-002
+ *
+ * BW-004 BW-008                    VU-003
+ * BW-005 BW-009                    VU-003
+ * BW-006 BW-00A                    VU-003
+ * BW-007 BW-00B                          6116-90
+ *                                        6116-90
+ * BW-003                           52256  52256
+ *                                  BW101A BW100A
+ * 5864
+ * 5864                   MUX2      68000
+ *             VIEW2
+ * BW300
+ * BW-002
+ * BW-001                      42101
+ *                             42101
+ * 41464 41464      VU-002
+ * 41464 41464                      YM2149  IU-004
+ * 41464 41464                      YM2149
+ *                            SWB             BW-000  6295
+ *                            SWA
+ *
+ * PALs : BW-U47, BW-U48 (backgrounds encryption)
+ */
 
 ROM_START( berlwall )
 	ROM_REGION( 0x040000, REGION_CPU1, 0 )			/* 68000 Code */
@@ -3303,13 +3062,13 @@ ROM_START( berlwall )
 
 	ROM_REGION( 0x400000, REGION_GFX3, ROMREGION_DISPOSE )	/* High Color Background */
 	ROM_LOAD16_BYTE( "bw004.u73",  0x000000, 0x080000, CRC(5300c34d) SHA1(ccb12ea05f89ef68bcfe003faced2ffea24c4bf0) )
-	ROM_LOAD16_BYTE( "bw008.u65",  0x000001, 0x080000, CRC(9aaf2f2f) SHA1(1352856159e19f07e8e30f9c44b21347103ce024) ) // FIXED BITS (xxxxxxx0)
+	ROM_LOAD16_BYTE( "bw008.u65",  0x000001, 0x080000, CRC(9aaf2f2f) SHA1(1352856159e19f07e8e30f9c44b21347103ce024) ) /* FIXED BITS (xxxxxxx0) */
 	ROM_LOAD16_BYTE( "bw005.u74",  0x100000, 0x080000, CRC(16db6d43) SHA1(0158d0278d085487400ad4384b8cc9618503319e) )
-	ROM_LOAD16_BYTE( "bw009.u66",  0x100001, 0x080000, CRC(1151a0b0) SHA1(584a0da7eb7f06450f95e76faa20d19f053cb74c) ) // FIXED BITS (xxxxxxx0)
+	ROM_LOAD16_BYTE( "bw009.u66",  0x100001, 0x080000, CRC(1151a0b0) SHA1(584a0da7eb7f06450f95e76faa20d19f053cb74c) ) /* FIXED BITS (xxxxxxx0) */
 	ROM_LOAD16_BYTE( "bw006.u75",  0x200000, 0x080000, CRC(73a35d1f) SHA1(af919cf858c5923aea45e0d8d91493e6284cb99e) )
-	ROM_LOAD16_BYTE( "bw00a.u67",  0x200001, 0x080000, CRC(f447dfc2) SHA1(1254eafea92e8e416deedf21cb01990ffc4f896c) ) // FIXED BITS (xxxxxxx0)
+	ROM_LOAD16_BYTE( "bw00a.u67",  0x200001, 0x080000, CRC(f447dfc2) SHA1(1254eafea92e8e416deedf21cb01990ffc4f896c) ) /* FIXED BITS (xxxxxxx0) */
 	ROM_LOAD16_BYTE( "bw007.u76",  0x300000, 0x080000, CRC(97f85c87) SHA1(865e076e098c49c96639f62be793f2de24b4926b) )
-	ROM_LOAD16_BYTE( "bw00b.u68",  0x300001, 0x080000, CRC(b0a48225) SHA1(de256bb6e2a824114274bff0c6c1234934c31c49) ) // FIXED BITS (xxxxxxx0)
+	ROM_LOAD16_BYTE( "bw00b.u68",  0x300001, 0x080000, CRC(b0a48225) SHA1(de256bb6e2a824114274bff0c6c1234934c31c49) ) /* FIXED BITS (xxxxxxx0) */
 
 	ROM_REGION( 0x040000, REGION_SOUND1, 0 )	/* Samples */
 	ROM_LOAD( "bw000.u46",  0x000000, 0x040000, CRC(d8fe869d) SHA1(75e9044c4164ca6db9519fcff8eca6c8a2d8d5d1) )
@@ -3317,48 +3076,46 @@ ROM_END
 
 
 /*
-berlwalt original bug ?
-
-info from SebV:
-
-After about level 5 or so, if you insert a coin when the continue screen
-pops up, an error message "Copy Board" pops up.
-----------------------------------------
-Happened to me when player dies, at level 4.
-The message is not written in ROM, its sprite ram adress is (always?)
-$30fd40
-Routine $337d2 writes it (and routine $5c8c erases it)
-The 'COPY BOARD!' message in stored in ROM directly as sprite number
-($1cfa8)
-
-$20288a : seems to contain the level number (initialized to 2 (?) when a
-game is started, and is incremented by 1 once a level is finished)
-
-01CF3E: move.b  $20288a.l, D0
-01CF44: cmpi.b  #$d, D0
-01CF48: bcs     1cf76                   ; branch not taken -=> 'COPY BOARD!'
-01CF4A: movem.l D0/A0-A2, -(A7)
-01CF4E: movea.l A0, A1
-01CF50: lea     ($4c,PC), A0; ($1cf9e)
-01CF54: nop
-01CF56: lea     ($a,A0), A0             ; A0 = $1cfa8 = 'COPY BOARD!'
-01CF5A: lea     $30e064.l, A1
-01CF60: lea     (-$64,A1), A1
-01CF64: lea     ($1d40,A1), A1
-01CF68: move.b  #$80, D1
-01CF6C: jsr     $33776.l                ; display routine
-01CF72: movem.l (A7)+, D0/A0-A2
-01CF76:
-
-berlwall levels: 1-1,2,3(anim),...
-berlwalt levels: 1-1(anim)2-1/2/3/4/5(anim)3-1/2/3/4/5(anim)4-1(*)
-
-note: berlwall may be genuine while berlwalt may be bootleg! because
-stage 1-1 of berlwalt is stage 1-3 of berlwall, and berlwall has
-explanation ingame. + the flyer from TAFA shows main character as
-berlwall and not berlwalt!
---------------------------------------------------------------------------------
-*/
+ * berlwalt original bug ?
+ *
+ * info from SebV:
+ *
+ * After about level 5 or so, if you insert a coin when the continue screen
+ * pops up, an error message "Copy Board" pops up.
+ * Happened to me when player dies, at level 4.
+ * The message is not written in ROM, its sprite ram adress is (always?)
+ * $30fd40
+ * Routine $337d2 writes it (and routine $5c8c erases it)
+ * The 'COPY BOARD!' message in stored in ROM directly as sprite number
+ * ($1cfa8)
+ *
+ * $20288a : seems to contain the level number (initialized to 2 (?) when a
+ * game is started, and is incremented by 1 once a level is finished)
+ *
+ * 01CF3E: move.b  $20288a.l, D0
+ * 01CF44: cmpi.b  #$d, D0
+ * 01CF48: bcs     1cf76                   ; branch not taken -=> 'COPY BOARD!'
+ * 01CF4A: movem.l D0/A0-A2, -(A7)
+ * 01CF4E: movea.l A0, A1
+ * 01CF50: lea     ($4c,PC), A0; ($1cf9e)
+ * 01CF54: nop
+ * 01CF56: lea     ($a,A0), A0             ; A0 = $1cfa8 = 'COPY BOARD!'
+ * 01CF5A: lea     $30e064.l, A1
+ * 01CF60: lea     (-$64,A1), A1
+ * 01CF64: lea     ($1d40,A1), A1
+ * 01CF68: move.b  #$80, D1
+ * 01CF6C: jsr     $33776.l                ; display routine
+ * 01CF72: movem.l (A7)+, D0/A0-A2
+ * 01CF76:
+ *
+ * berlwall levels: 1-1,2,3(anim),...
+ * berlwalt levels: 1-1(anim)2-1/2/3/4/5(anim)3-1/2/3/4/5(anim)4-1(*)
+ *
+ * note: berlwall may be genuine while berlwalt may be bootleg! because
+ * stage 1-1 of berlwalt is stage 1-3 of berlwall, and berlwall has
+ * explanation ingame. + the flyer from TAFA shows main character as
+ * berlwall and not berlwalt!
+ */
 
 ROM_START( berlwallt )
  	ROM_REGION( 0x040000, REGION_CPU1, 0 )			/* 68000 Code */
@@ -3375,23 +3132,17 @@ ROM_START( berlwallt )
 
 	ROM_REGION( 0x400000, REGION_GFX3, ROMREGION_DISPOSE )	/* High Color Background */
 	ROM_LOAD16_BYTE( "bw004.u73",  0x000000, 0x080000, CRC(5300c34d) SHA1(ccb12ea05f89ef68bcfe003faced2ffea24c4bf0) )
-	ROM_LOAD16_BYTE( "bw008.u65",  0x000001, 0x080000, CRC(9aaf2f2f) SHA1(1352856159e19f07e8e30f9c44b21347103ce024) ) // FIXED BITS (xxxxxxx0)
+	ROM_LOAD16_BYTE( "bw008.u65",  0x000001, 0x080000, CRC(9aaf2f2f) SHA1(1352856159e19f07e8e30f9c44b21347103ce024) ) /* FIXED BITS (xxxxxxx0) */
 	ROM_LOAD16_BYTE( "bw005.u74",  0x100000, 0x080000, CRC(16db6d43) SHA1(0158d0278d085487400ad4384b8cc9618503319e) )
-	ROM_LOAD16_BYTE( "bw009.u66",  0x100001, 0x080000, CRC(1151a0b0) SHA1(584a0da7eb7f06450f95e76faa20d19f053cb74c) ) // FIXED BITS (xxxxxxx0)
+	ROM_LOAD16_BYTE( "bw009.u66",  0x100001, 0x080000, CRC(1151a0b0) SHA1(584a0da7eb7f06450f95e76faa20d19f053cb74c) ) /* FIXED BITS (xxxxxxx0) */
 	ROM_LOAD16_BYTE( "bw006.u75",  0x200000, 0x080000, CRC(73a35d1f) SHA1(af919cf858c5923aea45e0d8d91493e6284cb99e) )
-	ROM_LOAD16_BYTE( "bw00a.u67",  0x200001, 0x080000, CRC(f447dfc2) SHA1(1254eafea92e8e416deedf21cb01990ffc4f896c) ) // FIXED BITS (xxxxxxx0)
+	ROM_LOAD16_BYTE( "bw00a.u67",  0x200001, 0x080000, CRC(f447dfc2) SHA1(1254eafea92e8e416deedf21cb01990ffc4f896c) ) /* FIXED BITS (xxxxxxx0) */
 	ROM_LOAD16_BYTE( "bw007.u76",  0x300000, 0x080000, CRC(97f85c87) SHA1(865e076e098c49c96639f62be793f2de24b4926b) )
-	ROM_LOAD16_BYTE( "bw00b.u68",  0x300001, 0x080000, CRC(b0a48225) SHA1(de256bb6e2a824114274bff0c6c1234934c31c49) ) // FIXED BITS (xxxxxxx0)
+	ROM_LOAD16_BYTE( "bw00b.u68",  0x300001, 0x080000, CRC(b0a48225) SHA1(de256bb6e2a824114274bff0c6c1234934c31c49) ) /* FIXED BITS (xxxxxxx0) */
 
 	ROM_REGION( 0x040000, REGION_SOUND1, 0 )	/* Samples */
 	ROM_LOAD( "bw000.u46",  0x000000, 0x040000, CRC(d8fe869d) SHA1(75e9044c4164ca6db9519fcff8eca6c8a2d8d5d1) )
 ROM_END
-
-/***************************************************************************
-
-                      Pack'n Bang Bang (Prototype)
-
-***************************************************************************/
 
 ROM_START( packbang ) /* Final/retail version */
 	ROM_REGION( 0x040000, REGION_CPU1, 0 )            /* 68000 Code */
@@ -3417,31 +3168,27 @@ ROM_START( packbang ) /* Final/retail version */
 	ROM_LOAD( "bw_u46.u46",  0x000000, 0x040000, CRC(d8fe869d) SHA1(75e9044c4164ca6db9519fcff8eca6c8a2d8d5d1) ) /* labeled BW    /U46 */
 ROM_END
 
-/***************************************************************************
-
-                            Blaze On (Japan version)
-
-CPU:          TMP68HC000-12/D780C-2(Z80)
-SOUND:        YM2151
-OSC:          13.3330/16.000MHz
-CUSTOM:       KANEKO VU-002 x2
-              KANEKO 23160-509 VIEW2-CHIP
-              KANEKO MUX2-CHIP
-              KANEKO HELP1-CHIP
-
----------------------------------------------------
- filemanes          devices       kind
----------------------------------------------------
- BZ_PRG1.U80        27C020        68000 main prg.
- BZ_PRG2.U81        27C020        68000 main prg.
- 3.U45              27C010        Z80 sound prg.
- BZ_BG.U2           57C8200       BG CHR
- BZ_SP1.U20         27C8001       OBJ
- BZ_SP2.U21         27C8001       OBJ
- BZ_SP1.U68 ( == BZ_SP1.U20)
- BZ_SP2.U86 ( == BZ_SP2.U21)
-
-***************************************************************************/
+/*
+ *                             Blaze On (Japan version)
+ *
+ * CPU:          TMP68HC000-12/D780C-2(Z80)
+ * SOUND:        YM2151
+ * OSC:          13.3330/16.000MHz
+ * CUSTOM:       KANEKO VU-002 x2
+ *               KANEKO 23160-509 VIEW2-CHIP
+ *               KANEKO MUX2-CHIP
+ *               KANEKO HELP1-CHIP
+ *
+ *  filemanes          devices       kind
+ *  BZ_PRG1.U80        27C020        68000 main prg.
+ *  BZ_PRG2.U81        27C020        68000 main prg.
+ *  3.U45              27C010        Z80 sound prg.
+ *  BZ_BG.U2           57C8200       BG CHR
+ *  BZ_SP1.U20         27C8001       OBJ
+ *  BZ_SP2.U21         27C8001       OBJ
+ *  BZ_SP1.U68 ( == BZ_SP1.U20)
+ *  BZ_SP2.U86 ( == BZ_SP2.U21)
+ */
 
 ROM_START( blazeonj )
  	ROM_REGION( 0x080000, REGION_CPU1, 0 )			/* 68000 Code */
@@ -3449,7 +3196,7 @@ ROM_START( blazeonj )
 	ROM_LOAD16_BYTE( "bz_prg2.u81", 0x000001, 0x040000, CRC(b8a0a08b) SHA1(5f275b98d3e49a834850b45179d26e8c2f9fd604) )
 
  	ROM_REGION( 0x020000, REGION_CPU2, 0 )			/* Z80 Code */
-	ROM_LOAD( "3.u45", 0x000000, 0x020000, CRC(52fe4c94) SHA1(896230e4627503292575bbd84edc3cf9cb18b27e) )	// 1xxxxxxxxxxxxxxxx = 0xFF
+	ROM_LOAD( "3.u45", 0x000000, 0x020000, CRC(52fe4c94) SHA1(896230e4627503292575bbd84edc3cf9cb18b27e) )	/* 1xxxxxxxxxxxxxxxx = 0xFF */
 
 	ROM_REGION( 0x200000, REGION_GFX1, ROMREGION_DISPOSE )	/* Sprites */
 	ROM_LOAD( "bz_sp1.u20", 0x000000, 0x100000, CRC(0d5809a1) SHA1(e72669f95b050d1967d10a865bab8f3634c9daad) )
@@ -3467,7 +3214,7 @@ ROM_START( blazeon )
 	ROM_LOAD16_BYTE( "bz-prg2.u81", 0x000001, 0x040000, CRC(a16d3b1e) SHA1(45b205cad4401255725c649353ca86d4204efcfd) )
 
  	ROM_REGION( 0x020000, REGION_CPU2, 0 )			/* Z80 Code */
-	ROM_LOAD( "3.u45", 0x000000, 0x020000, CRC(52fe4c94) SHA1(896230e4627503292575bbd84edc3cf9cb18b27e) )	// 1xxxxxxxxxxxxxxxx = 0xFF
+	ROM_LOAD( "3.u45", 0x000000, 0x020000, CRC(52fe4c94) SHA1(896230e4627503292575bbd84edc3cf9cb18b27e) )	/* 1xxxxxxxxxxxxxxxx = 0xFF */
 
 	ROM_REGION( 0x200000, REGION_GFX1, ROMREGION_DISPOSE )	/* Sprites */
 	ROM_LOAD( "bz_sp1.u20", 0x000000, 0x100000, CRC(0d5809a1) SHA1(e72669f95b050d1967d10a865bab8f3634c9daad) )
@@ -3488,48 +3235,47 @@ ROM_START( blazeon )
 	ROM_LOAD( "peel18cv8.u79", 0xd00, 0x155, CRC(9d7ce11d) SHA1(031a0cd5d73b5bb1feea3fad0db0478db639eda1) )
 ROM_END
 
-/***************************************************************************
-                       Wing Force (Japan, prototype)
-Proto board without the later Z09AF-00x's Toybox protection MCU.
-The missing chip "KD" at U97 is a 74 pqfp just like the Toybox and connected to U92
-where the MCU code would be as well as connected to the EEPROM.
-Half way between the Blaze On board and the later Toybox protected Z09AF boards.
-Z08AT-001 PCB:
-    Toshiba TMP68HC000N-16
-    2 x VU-002
-    VIEW2-CHIP
-    MUX2-CHIP
-    HELP1-CHIP
-    YM2151
-    Y3014B
-    ATMEL AT93C46 @ U82 (EEPROM, looks like all its pins go to the unpopulated KD MCU)
-    DSW8
-    XTALs: 16.0000 MHz, 13.3330 MHz
-ATLAS-SUB PCB:
-    NEC D780C-2 @ U1
-    OKI M6295 @ U4
-    TL082CP @ U7 (Wide Bandwidth Dual JFET Input Operational AMP)
-ROMS:
-    Name            Size    Location    Device  Note
-    E_2.24.U80      524288  U80         27C040  32 pin riser
-    O_2.24.U81      524288  U81         27C040  32 pin riser
-    SP0M.U1         524288  U1          27C040  32 pin riser
-    SP1M.U1         524288  U1          27C040  32 pin riser
-    BG0AM.U2        524288  U2          27C040  42 pin riser
-    BG0BM.U2        524288  U2          27C040  42 pin riser
-    BG1AM.U3        524288  U3          27C040  42 pin riser
-    BG1BM.U3        524288  U3          27C040  42 pin riser
-    SP2M.U20        524288  U20         27C040  32 pin riser
-    SP3M.U20        524288  U20         27C040  32 pin riser
-    SP2M.U68        524288  U68         27C040  32 pin riser
-    SP3M.U68        524288  U68         27C040  32 pin riser
-    SP0M.U69        524288  U69         27C040  32 pin riser
-    SP1M.U69        524288  U69         27C040  32 pin riser
-    S-DRV_2.22.U45          U45          27512  under ATLAS SUB
-    PCM.U5          524288  U5          27C040  ATLAS SUB
-    EEPROM.U7               U7           TL082  ATLAS SUB, not dumped
-
-***************************************************************************/
+/*
+ *                        Wing Force (Japan, prototype)
+ * Proto board without the later Z09AF-00x's Toybox protection MCU.
+ * The missing chip "KD" at U97 is a 74 pqfp just like the Toybox and connected to U92
+ * where the MCU code would be as well as connected to the EEPROM.
+ * Half way between the Blaze On board and the later Toybox protected Z09AF boards.
+ * Z08AT-001 PCB:
+ *     Toshiba TMP68HC000N-16
+ *     2 x VU-002
+ *     VIEW2-CHIP
+ *     MUX2-CHIP
+ *     HELP1-CHIP
+ *     YM2151
+ *     Y3014B
+ *     ATMEL AT93C46 @ U82 (EEPROM, looks like all its pins go to the unpopulated KD MCU)
+ *     DSW8
+ *     XTALs: 16.0000 MHz, 13.3330 MHz
+ * ATLAS-SUB PCB:
+ *     NEC D780C-2 @ U1
+ *     OKI M6295 @ U4
+ *     TL082CP @ U7 (Wide Bandwidth Dual JFET Input Operational AMP)
+ * ROMS:
+ *     Name            Size    Location    Device  Note
+ *     E_2.24.U80      524288  U80         27C040  32 pin riser
+ *     O_2.24.U81      524288  U81         27C040  32 pin riser
+ *     SP0M.U1         524288  U1          27C040  32 pin riser
+ *     SP1M.U1         524288  U1          27C040  32 pin riser
+ *     BG0AM.U2        524288  U2          27C040  42 pin riser
+ *     BG0BM.U2        524288  U2          27C040  42 pin riser
+ *     BG1AM.U3        524288  U3          27C040  42 pin riser
+ *     BG1BM.U3        524288  U3          27C040  42 pin riser
+ *     SP2M.U20        524288  U20         27C040  32 pin riser
+ *     SP3M.U20        524288  U20         27C040  32 pin riser
+ *     SP2M.U68        524288  U68         27C040  32 pin riser
+ *     SP3M.U68        524288  U68         27C040  32 pin riser
+ *     SP0M.U69        524288  U69         27C040  32 pin riser
+ *     SP1M.U69        524288  U69         27C040  32 pin riser
+ *     S-DRV_2.22.U45          U45          27512  under ATLAS SUB
+ *     PCM.U5          524288  U5          27C040  ATLAS SUB
+ *     EEPROM.U7               U7           TL082  ATLAS SUB, not dumped
+ */
 
 ROM_START( wingforc )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )            /* 68000 Code */
@@ -3540,7 +3286,7 @@ ROM_START( wingforc )
 	ROM_LOAD( "s-drv_2.22.u45", 0x00000, 0x10000, CRC(ccdc2758) SHA1(5c0448a70306bd7574f35056ad45ffcbd4a866a8) )
 
 	ROM_REGION( 0x200000, REGION_GFX1, ROMREGION_DISPOSE )   /* Sprites */
-	// two sprite chips, roms are doubled
+	/* two sprite chips, roms are doubled */
 	ROM_LOAD( "sp0m.u69", 0x000000, 0x80000, CRC(8be26a05) SHA1(5b54cd74235c0e32a234ddbe9cf26817700451f1) )
 	ROM_LOAD( "sp0m.u1",  0x000000, 0x80000, CRC(8be26a05) SHA1(5b54cd74235c0e32a234ddbe9cf26817700451f1) )
 
@@ -3575,80 +3321,77 @@ ROM_START( wingforc )
 	ROM_COPY( REGION_USER1, 0x000000, 0x0e0000, 0x020000)
 ROM_END
 
-/***************************************************************************
-
-                                Blood Warrior
-
-Kaneko 1994
-
-TOP BOARD: Z09AF-005
-
-CPU - Toshiba TMP68HC000N - 16
-SOUND - OKI M6295  x2
-QUARTZ OSCILLATORS AT 27.0000MHz, 16.0000MHz, 20.0000MHz and 33.3330MHz
-RAM - LC3664 x6, 424260 x2, LH52B256D x6, D42101C x2
-
-
-PCU11.u11 - 18CV8PC    \
-PCU15.u15 - 18CV8PC     | NEAR OKI
-Z091P016.u16 - 18CV8PC /
-Z091P013.u13 - 18CV8PC \
-PCU17.u17 - 18CV8PC     |
-PCU14.u14 - 18CV8PC     | NEAR 68000
-PCU94.u94 - 18CV8PC     |
-PCU92.u92 - 18CV8PC     |
-Z092P093.u93 - 18CV8PC /
-ALL ABOVE NOT DUMPED
-
-Custom Chips
-
-231609-509 View2-Chip x2
-KC-002 L0002 023 9321EK702
-9343T - 44 pin PQFP (NEAR JAMMMA CONNECTOR)
-
-BOTTOM BOARD: Z09AF-ROM4
-
-TBS0P01 452 9339PK001 - MCU
-
-ofs1g006.u6 - GAL16V8B
-ofs1g007.u7 - GAL16V8B
-ofs1p059.u59 - 18CV8PC
-ofs1p511.u511 - 18CV8PC
-ALL ABOVE NOT DUMPED
-
-ROMS
-
-9346.u126 - 93C46
-ofdox3.U124 - 27C010
-ofp1f3.U513 - 27C4000
-ofpof3.U514 - 27C4000
-of101f0223.U101 - 27C800
-of20902011.u17 - 27C080
-of210000213.u19 - 27C080
-of2110215.u21 - 27C080
-of21200217.u23 - 27C080
-of21300219.u25 - 27C080
-of21400221.u27 - 27C080
-of1000222.u99 - 27C800
-of0010226.u55 - 27C800
-of3000225.u51 - 27C800
-of2080209.u28 - 27V160
-of2060207.u14 - 27V160
-of2070208.u15 - 27V160
-of2050206.u13 - 27V160
-of2040205.u12 - 27V160
-of2030204.u11 - 27V160
-of2020203.u10 - 27V160
-of2010202.u9 - 27V160
-of2000201.u8 - 27V160
-of209e0210.u16 - 27C080
-of210e0212.u18 - 27C080
-of211e0214.u20 - 27C080
-of212e0216.u22 - 27C080
-of213e0218.u24 - 27C080
-of214e0220.u26 - 27C080
-
-***************************************************************************/
+/*
+ *                                 Blood Warrior
+ *
+ * Kaneko 1994
+ *
+ * TOP BOARD: Z09AF-005
+ *
+ * CPU - Toshiba TMP68HC000N - 16
+ * SOUND - OKI M6295  x2
+ * QUARTZ OSCILLATORS AT 27.0000MHz, 16.0000MHz, 20.0000MHz and 33.3330MHz
+ * RAM - LC3664 x6, 424260 x2, LH52B256D x6, D42101C x2
+ *
+ * PCU11.u11 - 18CV8PC    \
+ * PCU15.u15 - 18CV8PC     | NEAR OKI
+ * Z091P016.u16 - 18CV8PC /
+ * Z091P013.u13 - 18CV8PC \
+ * PCU17.u17 - 18CV8PC     |
+ * PCU14.u14 - 18CV8PC     | NEAR 68000
+ * PCU94.u94 - 18CV8PC     |
+ * PCU92.u92 - 18CV8PC     |
+ * Z092P093.u93 - 18CV8PC /
+ * ALL ABOVE NOT DUMPED
+ *
+ * Custom Chips
+ *
+ * 231609-509 View2-Chip x2
+ * KC-002 L0002 023 9321EK702
+ * 9343T - 44 pin PQFP (NEAR JAMMMA CONNECTOR)
+ *
+ * BOTTOM BOARD: Z09AF-ROM4
+ *
+ * TBS0P01 452 9339PK001 - MCU
+ *
+ * ofs1g006.u6 - GAL16V8B
+ * ofs1g007.u7 - GAL16V8B
+ * ofs1p059.u59 - 18CV8PC
+ * ofs1p511.u511 - 18CV8PC
+ * ALL ABOVE NOT DUMPED
+ *
+ * ROMS
+ *
+ * 9346.u126 - 93C46
+ * ofdox3.U124 - 27C010
+ * ofp1f3.U513 - 27C4000
+ * ofpof3.U514 - 27C4000
+ * of101f0223.U101 - 27C800
+ * of20902011.u17 - 27C080
+ * of210000213.u19 - 27C080
+ * of2110215.u21 - 27C080
+ * of21200217.u23 - 27C080
+ * of21300219.u25 - 27C080
+ * of21400221.u27 - 27C080
+ * of1000222.u99 - 27C800
+ * of0010226.u55 - 27C800
+ * of3000225.u51 - 27C800
+ * of2080209.u28 - 27V160
+ * of2060207.u14 - 27V160
+ * of2070208.u15 - 27V160
+ * of2050206.u13 - 27V160
+ * of2040205.u12 - 27V160
+ * of2030204.u11 - 27V160
+ * of2020203.u10 - 27V160
+ * of2010202.u9 - 27V160
+ * of2000201.u8 - 27V160
+ * of209e0210.u16 - 27C080
+ * of210e0212.u18 - 27C080
+ * of211e0214.u20 - 27C080
+ * of212e0216.u22 - 27C080
+ * of213e0218.u24 - 27C080
+ * of214e0220.u26 - 27C080
+ */
 
 ROM_START( bloodwar )
  	ROM_REGION( 0x100000, REGION_CPU1, 0 )			/* 68000 Code */
@@ -3695,96 +3438,93 @@ ROM_START( bloodwar )
 ROM_END
 
 
-/***************************************************************************
+/*
+ *                             Great 1000 Miles Rally
+ *
+ * GMMU2+1 512K * 2    68k
+ * GMMU23  1M      OKI6295: 00000-2ffff + chunks of 0x10000 with headers
+ * GMMU24  1M      OKI6295: chunks of 0x40000 with headers - FIRST AND SECOND HALF IDENTICAL
+ *
+ * GMMU27  2M      sprites
+ * GMMU28  2M      sprites
+ * GMMU29  2M      sprites
+ * GMMU30  512k    sprites
+ *
+ * GMMU64  1M      sprites - FIRST AND SECOND HALF IDENTICAL
+ * GMMU65  1M      sprites - FIRST AND SECOND HALF IDENTICAL
+ *
+ * GMMU52  2M      tiles
+ *
+ *                                 Game code
+ *
+ * 100000.b    <- (!b00000.b) & 7f [1p]
+ *     01.b    previous value of the above
+ *     02.b    bits gone high
+ *
+ * 100008.b    <- (!b00002.b) & 7f [2p]
+ *
+ * 100010.b    <- !b00004.b [coins]
+ *     11.b    previous value of the above
+ *     12.b    bits gone high
+ *
+ * 100013.b    <- b00006.b (both never accessed again?)
+ *
+ * 100015.b    <- wheel value
+ *
+ * 600000.w    <- 100a20.w + 100a30.w      600002.w    <- 100a22.w + 100a32.w
+ * 600004.w    <- 100a24.w + 100a34.w      600006.w    <- 100a26.w + 100a36.w
+ *
+ * 680000.w    <- 100a28.w + 100a38.w      680002.w    <- 100a2a.w + 100a3a.w
+ * 680004.w    <- 100a2c.w + 100a3c.w      680006.w    <- 100a2e.w + 100a3e.w
+ *
+ * 101265.b    <- DSW (from 206000)
+ * 101266      <- Settings from NVRAM (0x80 bytes from 208000)
+ *
+ * 1034f8.b    credits
+ * 103502.b    coins x ..
+ * 103503.b    .. credits
+ *
+ * 1035ec.l    *** Time (BCD: seconds * 10000) ***
+ * 103e64.w    *** Speed << 4 ***
+ *
+ * 10421a.b    bank for the oki mapped at 800000
+ * 104216.b    last value of the above
+ *
+ * 10421c.b    bank for the oki mapped at 880000
+ * 104218.b    last value of the above
+ *
+ * ROUTINES:
+ *
+ * dd6 print string: a2->scr ; a1->string ; d1.l = xpos.w<<6|ypos.w<<6
+ *
+ * Trap #2 = 43a0 ; d0.w = routine index ; (where not specified: 43c0):
+ * 1:  43C4    2:  43F8    3:  448E    4:  44EE
+ * 5:  44D2    6:  4508    7:  453A    10: 0AF6
+ * 18: 4580    19: 4604
+ * 20> 2128    writes 700000-70001f
+ * 21: 21F6
+ * 24> 2346    clears 400000-401407 (641*8 = $281*8)
+ * 30> 282A    writes 600008/9/b/e-f, 680008/9/b/e-f
+ * 31: 295A
+ * 32> 2B36    100a30-f <- 100a10-f
+ * 34> 2B4C    clears 500000-503fff, 580000-583fff
+ * 35> 2B9E    d1.w = selects between: 500000;501000;580000;581000.
+ *             Fill 0x1000 bytes from there with d2.l
+ *
+ * 70: 2BCE>   11d8a
+ * 71: 2BD6
+ * 74: 2BDE    90: 3D44
+ * 91> 3D4C    wait for bit 0 of d00000 to be 0
+ * 92> 3D5C    200010.w<-D1    200012.w<-D2    200014.w<-D3
+ * f1: 10F6
+ */
 
-                            Great 1000 Miles Rally
-
-GMMU2+1 512K * 2    68k
-GMMU23  1M      OKI6295: 00000-2ffff + chunks of 0x10000 with headers
-GMMU24  1M      OKI6295: chunks of 0x40000 with headers - FIRST AND SECOND HALF IDENTICAL
-
-GMMU27  2M      sprites
-GMMU28  2M      sprites
-GMMU29  2M      sprites
-GMMU30  512k    sprites
-
-GMMU64  1M      sprites - FIRST AND SECOND HALF IDENTICAL
-GMMU65  1M      sprites - FIRST AND SECOND HALF IDENTICAL
-
-GMMU52  2M      tiles
-
-
----------------------------------------------------------------------------
-                                Game code
----------------------------------------------------------------------------
-
-100000.b    <- (!b00000.b) & 7f [1p]
-    01.b    previous value of the above
-    02.b    bits gone high
-
-100008.b    <- (!b00002.b) & 7f [2p]
-
-100010.b    <- !b00004.b [coins]
-    11.b    previous value of the above
-    12.b    bits gone high
-
-100013.b    <- b00006.b (both never accessed again?)
-
-100015.b    <- wheel value
-
-600000.w    <- 100a20.w + 100a30.w      600002.w    <- 100a22.w + 100a32.w
-600004.w    <- 100a24.w + 100a34.w      600006.w    <- 100a26.w + 100a36.w
-
-680000.w    <- 100a28.w + 100a38.w      680002.w    <- 100a2a.w + 100a3a.w
-680004.w    <- 100a2c.w + 100a3c.w      680006.w    <- 100a2e.w + 100a3e.w
-
-101265.b    <- DSW (from 206000)
-101266      <- Settings from NVRAM (0x80 bytes from 208000)
-
-1034f8.b    credits
-103502.b    coins x ..
-103503.b    .. credits
-
-1035ec.l    *** Time (BCD: seconds * 10000) ***
-103e64.w    *** Speed << 4 ***
-
-10421a.b    bank for the oki mapped at 800000
-104216.b    last value of the above
-
-10421c.b    bank for the oki mapped at 880000
-104218.b    last value of the above
-
-ROUTINES:
-
-dd6 print string: a2->scr ; a1->string ; d1.l = xpos.w<<6|ypos.w<<6
-
-Trap #2 = 43a0 ; d0.w = routine index ; (where not specified: 43c0):
-1:  43C4    2:  43F8    3:  448E    4:  44EE
-5:  44D2    6:  4508    7:  453A    10: 0AF6
-18: 4580    19: 4604
-20> 2128    writes 700000-70001f
-21: 21F6
-24> 2346    clears 400000-401407 (641*8 = $281*8)
-30> 282A    writes 600008/9/b/e-f, 680008/9/b/e-f
-31: 295A
-32> 2B36    100a30-f <- 100a10-f
-34> 2B4C    clears 500000-503fff, 580000-583fff
-35> 2B9E    d1.w = selects between: 500000;501000;580000;581000.
-            Fill 0x1000 bytes from there with d2.l
-
-70: 2BCE>   11d8a
-71: 2BD6
-74: 2BDE    90: 3D44
-91> 3D4C    wait for bit 0 of d00000 to be 0
-92> 3D5C    200010.w<-D1    200012.w<-D2    200014.w<-D3
-f1: 10F6
-
-***************************************************************************/
-
-/*  This version displays:
-
-    tb05mm-eu "1000 miglia"
-    master up= 94/07/18 15:12:35            */
+/*
+ * This version displays:
+ *
+ * tb05mm-eu "1000 miglia"
+ * master up= 94/07/18 15:12:35
+ */
 
 ROM_START( gtmr )
  	ROM_REGION( 0x100000, REGION_CPU1, 0 )			/* 68000 Code */
@@ -3792,7 +3532,7 @@ ROM_START( gtmr )
 	ROM_LOAD16_BYTE( "u1.bin", 0x000001, 0x080000, CRC(6238790a) SHA1(a137fd581138804534f3193068f117611a982004) )
 
  	ROM_REGION( 0x020000, REGION_CPU2, 0 )			/* MCU Code */
-	ROM_LOAD( "mmd0x2.u124.bin",  0x000000, 0x020000, CRC(3d7cb329) SHA1(053106acde642a414fde0b01105fe6762b6a10f6) ) // from gtmra
+	ROM_LOAD( "mmd0x2.u124.bin",  0x000000, 0x020000, CRC(3d7cb329) SHA1(053106acde642a414fde0b01105fe6762b6a10f6) ) /* from gtmra */
 
 	ROM_REGION( 0x840000, REGION_GFX1, ROMREGION_DISPOSE )	/* Sprites */
 	ROM_LOAD( "mm-200-402-s0.bin",  0x000000, 0x200000, CRC(c0ab3efc) SHA1(e6cd15480977b036234d91e6f3a6e21b7f0a3c3e) )
@@ -3806,10 +3546,10 @@ ROM_START( gtmr )
 	ROM_LOAD( "mm-300-406-a0.bin",  0x000000, 0x200000, CRC(b15f6b7f) SHA1(5e84919d788add53fc87f4d85f437df413b1dbc5) )
 
 	ROM_REGION( 0x200000, REGION_GFX3, ROMREGION_DISPOSE )	/* Tiles (scrambled) */
-	ROM_COPY(REGION_GFX2,0,0,0x200000) // it isn't on the board twice.
+	ROM_COPY(REGION_GFX2,0,0,0x200000) /* it isn't on the board twice. */
 
 	ROM_REGION( 0x400000, REGION_SOUND1, 0 )	/* Samples, plus room for expansion */
-	ROM_LOAD( "mm-100-401-e0.bin",  0x000000, 0x100000, CRC(b9cbfbee) SHA1(051d48a68477ef9c29bd5cc0bb7955d513a0ab94) )	// 16 x $10000
+	ROM_LOAD( "mm-100-401-e0.bin",  0x000000, 0x100000, CRC(b9cbfbee) SHA1(051d48a68477ef9c29bd5cc0bb7955d513a0ab94) )	/* 16 x $10000 */
 
 	ROM_REGION( 0x100000, REGION_SOUND2, ROMREGION_ERASE00 )	/* Samples */
 	/* Not present on this board */
@@ -3835,10 +3575,10 @@ ROM_START( gtmra )
 	ROM_LOAD( "mm-300-406-a0.bin",  0x000000, 0x200000, CRC(b15f6b7f) SHA1(5e84919d788add53fc87f4d85f437df413b1dbc5) )
 
 	ROM_REGION( 0x200000, REGION_GFX3, ROMREGION_DISPOSE )	/* Tiles (scrambled) */
-	ROM_COPY(REGION_GFX2,0,0,0x200000) // it isn't on the board twice.
+	ROM_COPY(REGION_GFX2,0,0,0x200000) /* it isn't on the board twice. */
 
 	ROM_REGION( 0x400000, REGION_SOUND1, 0 )	/* Samples, plus room for expansion */
-	ROM_LOAD( "mm-100-401-e0.bin",  0x000000, 0x100000, CRC(b9cbfbee) SHA1(051d48a68477ef9c29bd5cc0bb7955d513a0ab94) )	// 16 x $10000
+	ROM_LOAD( "mm-100-401-e0.bin",  0x000000, 0x100000, CRC(b9cbfbee) SHA1(051d48a68477ef9c29bd5cc0bb7955d513a0ab94) )	/* 16 x $10000 */
 
 	ROM_REGION( 0x100000, REGION_SOUND2, ROMREGION_ERASE00 )	/* Samples */
 	/* Not present on this board */
@@ -3846,10 +3586,12 @@ ROM_END
 
 /* The evolution and USA versions seem to be more like GTMR 1.5, they have some fairly significant changes */
 
-/*  This version displays:
-
-    tb05mm-eu "1000 miglia"
-    master up= 94/09/06 14:49:19            */
+/*
+ * This version displays:
+ *
+ * tb05mm-eu "1000 miglia"
+ * master up= 94/09/06 14:49:19
+ */
 
 ROM_START( gtmre )
  	ROM_REGION( 0x100000, REGION_CPU1, 0 )			/* 68000 Code */
@@ -3861,8 +3603,8 @@ ROM_START( gtmre )
 
 	ROM_REGION( 0x800000, REGION_GFX1, ROMREGION_DISPOSE )	/* Sprites */
 	/* fill the 0x700000-7fffff range first, with the second of the identical halves */
-	ROM_LOAD16_BYTE( "gmmu64.bin",  0x600000, 0x100000, CRC(57d77b33) SHA1(f7ae28ae889be4442b7b236705943eaad1f0c84e) )	// HALVES IDENTICAL
-	ROM_LOAD16_BYTE( "gmmu65.bin",  0x600001, 0x100000, CRC(05b8bdca) SHA1(44471d66787d5b48ae8b13676f42f27af44e5c6a) )	// HALVES IDENTICAL
+	ROM_LOAD16_BYTE( "gmmu64.bin",  0x600000, 0x100000, CRC(57d77b33) SHA1(f7ae28ae889be4442b7b236705943eaad1f0c84e) )	/* HALVES IDENTICAL */
+	ROM_LOAD16_BYTE( "gmmu65.bin",  0x600001, 0x100000, CRC(05b8bdca) SHA1(44471d66787d5b48ae8b13676f42f27af44e5c6a) )	/* HALVES IDENTICAL */
 	ROM_LOAD( "gmmu27.bin",  0x000000, 0x200000, CRC(c0ab3efc) SHA1(e6cd15480977b036234d91e6f3a6e21b7f0a3c3e) )
 	ROM_LOAD( "gmmu28.bin",  0x200000, 0x200000, CRC(cf6b23dc) SHA1(ccfd0b17507e091e55c169361cd6a6b19641b717) )
 	ROM_LOAD( "gmmu29.bin",  0x400000, 0x200000, CRC(8f27f5d3) SHA1(219a86446ce2556682009d8aff837480f040a01e) )
@@ -3873,20 +3615,22 @@ ROM_START( gtmre )
 	ROM_LOAD( "gmmu52.bin",  0x000000, 0x200000, CRC(b15f6b7f) SHA1(5e84919d788add53fc87f4d85f437df413b1dbc5) )
 
 	ROM_REGION( 0x200000, REGION_GFX3, ROMREGION_DISPOSE )	/* Tiles (scrambled) */
-	ROM_COPY(REGION_GFX2,0,0,0x200000) // it isn't on the board twice.
+	ROM_COPY(REGION_GFX2,0,0,0x200000) /* it isn't on the board twice. */
 
 	ROM_REGION( 0x400000, REGION_SOUND1, 0 )	/* Samples, plus room for expansion */
-	ROM_LOAD( "gmmu23.bin",  0x000000, 0x100000, CRC(b9cbfbee) SHA1(051d48a68477ef9c29bd5cc0bb7955d513a0ab94) )	// 16 x $10000
+	ROM_LOAD( "gmmu23.bin",  0x000000, 0x100000, CRC(b9cbfbee) SHA1(051d48a68477ef9c29bd5cc0bb7955d513a0ab94) )	/* 16 x $10000 */
 
 	ROM_REGION( 0x100000, REGION_SOUND2, 0 )	/* Samples */
-	ROM_LOAD( "gmmu24.bin",  0x000000, 0x100000, CRC(380cdc7c) SHA1(ba7f51201b0f2bf15e66557e45bb2af5cf797779) )	//  2 x $40000 - HALVES IDENTICAL
+	ROM_LOAD( "gmmu24.bin",  0x000000, 0x100000, CRC(380cdc7c) SHA1(ba7f51201b0f2bf15e66557e45bb2af5cf797779) )	/* 2 x $40000 - HALVES IDENTICAL */
 ROM_END
 
 
-/*  This version displays:
-
-    tb05mm-eu "1000 miglia"
-    master up= 94/09/06 20:30:39            */
+/*
+ * This version displays:
+ *
+ * tb05mm-eu "1000 miglia"
+ * master up= 94/09/06 20:30:39
+ */
 
 ROM_START( gtmrusa )
  	ROM_REGION( 0x100000, REGION_CPU1, 0 )			/* 68000 Code */
@@ -3898,8 +3642,8 @@ ROM_START( gtmrusa )
 
 	ROM_REGION( 0x800000, REGION_GFX1, ROMREGION_DISPOSE )	/* Sprites */
 	/* fill the 0x700000-7fffff range first, with the second of the identical halves */
-	ROM_LOAD16_BYTE( "mm-204-564.bin",  0x600000, 0x100000, CRC(57d77b33) SHA1(f7ae28ae889be4442b7b236705943eaad1f0c84e) )	// HALVES IDENTICAL
-	ROM_LOAD16_BYTE( "mm-204-406-565.bin",  0x600001, 0x100000, CRC(05b8bdca) SHA1(44471d66787d5b48ae8b13676f42f27af44e5c6a) )	// HALVES IDENTICAL
+	ROM_LOAD16_BYTE( "mm-204-564.bin",  0x600000, 0x100000, CRC(57d77b33) SHA1(f7ae28ae889be4442b7b236705943eaad1f0c84e) )	/* HALVES IDENTICAL */
+	ROM_LOAD16_BYTE( "mm-204-406-565.bin",  0x600001, 0x100000, CRC(05b8bdca) SHA1(44471d66787d5b48ae8b13676f42f27af44e5c6a) )	/* HALVES IDENTICAL */
 	ROM_LOAD( "mm-200-402-s0.bin",  0x000000, 0x200000, CRC(c0ab3efc) SHA1(e6cd15480977b036234d91e6f3a6e21b7f0a3c3e) )
 	ROM_LOAD( "mm-201-403-s1.bin",  0x200000, 0x200000, CRC(cf6b23dc) SHA1(ccfd0b17507e091e55c169361cd6a6b19641b717) )
 	ROM_LOAD( "mm-202-404-s2.bin",  0x400000, 0x200000, CRC(8f27f5d3) SHA1(219a86446ce2556682009d8aff837480f040a01e) )
@@ -3910,70 +3654,65 @@ ROM_START( gtmrusa )
 	ROM_LOAD( "mm-300-406-a0.bin",  0x000000, 0x200000, CRC(b15f6b7f) SHA1(5e84919d788add53fc87f4d85f437df413b1dbc5) )
 
 	ROM_REGION( 0x200000, REGION_GFX3, ROMREGION_DISPOSE )	/* Tiles (scrambled) */
-	ROM_COPY(REGION_GFX2,0,0,0x200000) // it isn't on the board twice.
+	ROM_COPY(REGION_GFX2,0,0,0x200000) /* it isn't on the board twice. */
 
 	ROM_REGION( 0x400000, REGION_SOUND1, 0 )	/* Samples, plus room for expansion */
-	ROM_LOAD( "mm-100-401-a0.bin",  0x000000, 0x100000, CRC(b9cbfbee) SHA1(051d48a68477ef9c29bd5cc0bb7955d513a0ab94) )	// 16 x $10000
+	ROM_LOAD( "mm-100-401-a0.bin",  0x000000, 0x100000, CRC(b9cbfbee) SHA1(051d48a68477ef9c29bd5cc0bb7955d513a0ab94) )	/* 16 x $10000 */
 
 	ROM_REGION( 0x100000, REGION_SOUND2, 0 )	/* Samples */
-	ROM_LOAD( "mm-101-402-e24.bin",  0x000000, 0x100000, CRC(380cdc7c) SHA1(ba7f51201b0f2bf15e66557e45bb2af5cf797779) )	//  2 x $40000 - HALVES IDENTICAL
+	ROM_LOAD( "mm-101-402-e24.bin",  0x000000, 0x100000, CRC(380cdc7c) SHA1(ba7f51201b0f2bf15e66557e45bb2af5cf797779) )	/* 2 x $40000 - HALVES IDENTICAL */
 ROM_END
 
 
-/***************************************************************************
-
-                        Great 1000 Miles Rally 2
-
-Bootup displays "TB06MM2EX 1000 Miglia 2"
-                "Master Up 95-04-04 19:39:01"
-
-Top board
----------
-PCB ID : M201F00138  KANEKO AX-SYSTEM BOARD
-CPU    : TMP68HC000N-16 (68000)
-SOUND  : Oki M6295 (x2)
-OSC    : 27.000MHz, 16.000MHz, 20.000MHz, 33.3330MHz
-RAM    : LC3664 (28 pin SOIC, x4)
-         UT6264 (28 pin SOIC, x2)
-         LH628256 (28 pin DIP, x6)
-         D42101 (24 pin DIP, x2)
-         424260 (40 pin SOIC, x2)
-PALs   : AXOP048, AXOP049, AXOP050 (GAL16V8, near M6295's)
-         AXOP021 \
-         AXOP022  |
-         AXOP062  |
-         AXOP063  |  (18CV8     )
-         AXOP064  |  (near 68000)
-         AXOP070  |
-         AXOP071  |
-         AXOP089 /
-
-OTHER  : Custom chips
-                      Kaneko Japan 9448 TA (44 pin PQFP, near JAMMA connector)
-                      Kaneko VIEW2-CHIP (x2, 144 pin PQFP)
-                      Kaneko KC002 L0002 023 9339EK706 (208 pin PQFP)
-
-ROMs   : None
-
-
-Bottom board
-------------
-PCB ID : AX09S00138  KANEKO AX-SYSTEM BOARD ROM-08
-DIP    : 8 position (x1)
-RAM    : 6116 (x4)
-PALs   : COMUX4, COMUX4 (GAL16V8, near U21)
-         MMs4P067 (18CV8, near U47)
-         MMs6G095 (GAL16V8, near U94)
-         MMs4G084 (GAL16V8, near U50)
-         COMUX2, COMUX3 (GAL16V8, near U33)
-         COMUX1, MMS4P004 (18CV8, near U33)
-
-OTHER  : 93C46 EEPROM
-         KANEKO TBSOP02 454 9451MK002 (74 pin PQFP, Custom MCU?)
-
-ROMs   :  (filename is ROM Label, extension is PCB 'u' location)
-
-***************************************************************************/
+/*
+ *                         Great 1000 Miles Rally 2
+ *
+ * Bootup displays "TB06MM2EX 1000 Miglia 2"
+ *                 "Master Up 95-04-04 19:39:01"
+ *
+ * Top board
+ * PCB ID : M201F00138  KANEKO AX-SYSTEM BOARD
+ * CPU    : TMP68HC000N-16 (68000)
+ * SOUND  : Oki M6295 (x2)
+ * OSC    : 27.000MHz, 16.000MHz, 20.000MHz, 33.3330MHz
+ * RAM    : LC3664 (28 pin SOIC, x4)
+ *          UT6264 (28 pin SOIC, x2)
+ *          LH628256 (28 pin DIP, x6)
+ *          D42101 (24 pin DIP, x2)
+ *          424260 (40 pin SOIC, x2)
+ * PALs   : AXOP048, AXOP049, AXOP050 (GAL16V8, near M6295's)
+ *          AXOP021 \
+ *          AXOP022  |
+ *          AXOP062  |
+ *          AXOP063  |  (18CV8     )
+ *          AXOP064  |  (near 68000)
+ *          AXOP070  |
+ *          AXOP071  |
+ *          AXOP089 /
+ *
+ * OTHER  : Custom chips
+ *                       Kaneko Japan 9448 TA (44 pin PQFP, near JAMMA connector)
+ *                       Kaneko VIEW2-CHIP (x2, 144 pin PQFP)
+ *                       Kaneko KC002 L0002 023 9339EK706 (208 pin PQFP)
+ *
+ * ROMs   : None
+ *
+ * Bottom board
+ * PCB ID : AX09S00138  KANEKO AX-SYSTEM BOARD ROM-08
+ * DIP    : 8 position (x1)
+ * RAM    : 6116 (x4)
+ * PALs   : COMUX4, COMUX4 (GAL16V8, near U21)
+ *          MMs4P067 (18CV8, near U47)
+ *          MMs6G095 (GAL16V8, near U94)
+ *          MMs4G084 (GAL16V8, near U50)
+ *          COMUX2, COMUX3 (GAL16V8, near U33)
+ *          COMUX1, MMS4P004 (18CV8, near U33)
+ *
+ * OTHER  : 93C46 EEPROM
+ *          KANEKO TBSOP02 454 9451MK002 (74 pin PQFP, Custom MCU?)
+ *
+ * ROMs   :  (filename is ROM Label, extension is PCB 'u' location)
+ */
 
 ROM_START( gtmr2 )
  	ROM_REGION( 0x100000, REGION_CPU1, 0 )			/* 68000 Code */
@@ -3997,7 +3736,7 @@ ROM_START( gtmr2 )
 	ROM_LOAD16_BYTE( "m2b1x0.u94", 0x400001, 0x020000, CRC(03c48bdb) SHA1(f5ba45d026530d46f760cf06d02a1ffcca89aa3c) )
 
 	ROM_REGION( 0x440000, REGION_GFX3, ROMREGION_DISPOSE )	/* Tiles (scrambled) */
-	ROM_COPY(REGION_GFX2,0,0,0x440000) // it isn't on the board twice.
+	ROM_COPY(REGION_GFX2,0,0,0x440000) /* it isn't on the board twice. */
 
 	ROM_REGION( 0x400000, REGION_SOUND1, 0 )	/* Samples, plus room for expansion */
 	ROM_LOAD( "m2-100-0.u48",      0x000000, 0x100000, CRC(5250fa45) SHA1(b1ad4660906997faea0aa89866de01a0e9f2b61d) )
@@ -4028,7 +3767,7 @@ ROM_START( gtmr2a )
 	ROM_LOAD16_BYTE( "m2b1x0.u94", 0x400001, 0x020000, CRC(03c48bdb) SHA1(f5ba45d026530d46f760cf06d02a1ffcca89aa3c) )
 
 	ROM_REGION( 0x440000, REGION_GFX3, ROMREGION_DISPOSE )	/* Tiles (scrambled) */
-	ROM_COPY(REGION_GFX2,0,0,0x440000) // it isn't on the board twice.
+	ROM_COPY(REGION_GFX2,0,0,0x440000) /* it isn't on the board twice. */
 
 	ROM_REGION( 0x400000, REGION_SOUND1, 0 )	/* Samples, plus room for expansion */
 	ROM_LOAD( "m2-100-0.u48",      0x000000, 0x100000, CRC(5250fa45) SHA1(b1ad4660906997faea0aa89866de01a0e9f2b61d) )
@@ -4059,7 +3798,7 @@ ROM_START( gtmr2ua )
 	ROM_LOAD16_BYTE( "m2b1x0.u94", 0x400001, 0x020000, CRC(03c48bdb) SHA1(f5ba45d026530d46f760cf06d02a1ffcca89aa3c) )
 
 	ROM_REGION( 0x440000, REGION_GFX3, ROMREGION_DISPOSE )	/* Tiles (scrambled) */
-	ROM_COPY(REGION_GFX2,0,0,0x440000) // it isn't on the board twice.
+	ROM_COPY(REGION_GFX2,0,0,0x440000) /* it isn't on the board twice. */
 
 	ROM_REGION( 0x400000, REGION_SOUND1, 0 )	/* Samples, plus room for expansion */
 	ROM_LOAD( "m2-100-0.u48",      0x000000, 0x100000, CRC(5250fa45) SHA1(b1ad4660906997faea0aa89866de01a0e9f2b61d) )
@@ -4090,7 +3829,7 @@ ROM_START( gtmr2u )
 	ROM_LOAD16_BYTE( "m2b1x0.u94", 0x400001, 0x020000, CRC(03c48bdb) SHA1(f5ba45d026530d46f760cf06d02a1ffcca89aa3c) )
 
 	ROM_REGION( 0x440000, REGION_GFX3, ROMREGION_DISPOSE )	/* Tiles (scrambled) */
-	ROM_COPY(REGION_GFX2,0,0,0x440000) // it isn't on the board twice.
+	ROM_COPY(REGION_GFX2,0,0,0x440000) /* it isn't on the board twice. */
 
 	ROM_REGION( 0x400000, REGION_SOUND1, 0 )	/* Samples, plus room for expansion */
 	ROM_LOAD( "m2-100-0.u48",      0x000000, 0x100000, CRC(5250fa45) SHA1(b1ad4660906997faea0aa89866de01a0e9f2b61d) )
@@ -4099,56 +3838,54 @@ ROM_START( gtmr2u )
 	ROM_LOAD( "m2w1a1.u47",        0x000000, 0x080000, CRC(15f25342) SHA1(9947e66575738700345c12c104701b812c62ce03) )
 ROM_END
 
-/***************************************************************************
-
-                                Magical Crystals
-
-(c)1991 Kaneko/Atlus
-Z00FC-02
-
-CPU  : TMP68HC000N-12
-Sound: YM2149Fx2 M6295
-OSC  : 16.0000MHz(X1) 12.0000MHz(X2)
-
-ROMs:
-mc100j.u18 - Main programs
-mc101j.u19 /
-
-mc000.u38  - Graphics (32pin mask)
-mc001.u37  | (32pin mask)
-mc002j.u36 / (27c010)
-
-mc010.u04 - Graphics (42pin mask)
-
-mc020.u33 - Graphics (42pin mask)
-
-mc030.u32 - Samples (32pin mask)
-
-PALs (18CV8PC):
-u08, u20, u41, u42, u50, u51, u54
-
-Custom chips:
-KANEKO VU-001 046A (u53, 48pin PQFP)
-KANEKO VU-002 052 151021 (u60, 160pin PQFP)
-KANEKO 23160-509 9047EAI VIEW2-CHIP (u24 & u34, 144pin PQFP)
-KANEKO MUX2-CHIP (u28, 64pin PQFP)
-KANEKO IU-001 9045KP002 (u22, 44pin PQFP)
-KANEKO I/O JAMMA MC-8282 047 (u5, 46pin)
-699206p (u09, 44pin PQFP)
-699205p (u10, 44pin PQFP)
-
-Other:
-93C46 EEPROM
-
-DIP settings:
-1: Flip screen
-2: Test mode
-3: Unused
-4: Unused
-
-Yes, one program rom actually is a 27C010 and the other one is a 27C020
-
-***************************************************************************/
+/*
+ *                                 Magical Crystals
+ *
+ * (c)1991 Kaneko/Atlus
+ * Z00FC-02
+ *
+ * CPU  : TMP68HC000N-12
+ * Sound: YM2149Fx2 M6295
+ * OSC  : 16.0000MHz(X1) 12.0000MHz(X2)
+ *
+ * ROMs:
+ * mc100j.u18 - Main programs
+ * mc101j.u19 /
+ *
+ * mc000.u38  - Graphics (32pin mask)
+ * mc001.u37  | (32pin mask)
+ * mc002j.u36 / (27c010)
+ *
+ * mc010.u04 - Graphics (42pin mask)
+ *
+ * mc020.u33 - Graphics (42pin mask)
+ *
+ * mc030.u32 - Samples (32pin mask)
+ *
+ * PALs (18CV8PC):
+ * u08, u20, u41, u42, u50, u51, u54
+ *
+ * Custom chips:
+ * KANEKO VU-001 046A (u53, 48pin PQFP)
+ * KANEKO VU-002 052 151021 (u60, 160pin PQFP)
+ * KANEKO 23160-509 9047EAI VIEW2-CHIP (u24 & u34, 144pin PQFP)
+ * KANEKO MUX2-CHIP (u28, 64pin PQFP)
+ * KANEKO IU-001 9045KP002 (u22, 44pin PQFP)
+ * KANEKO I/O JAMMA MC-8282 047 (u5, 46pin)
+ * 699206p (u09, 44pin PQFP)
+ * 699205p (u10, 44pin PQFP)
+ *
+ * Other:
+ * 93C46 EEPROM
+ *
+ * DIP settings:
+ * 1: Flip screen
+ * 2: Test mode
+ * 3: Unused
+ * 4: Unused
+ *
+ * Yes, one program rom actually is a 27C010 and the other one is a 27C020
+ */
 
 ROM_START( mgcrystl ) /* Master Up: 92/01/10 14:21:30 */
  	ROM_REGION( 0x040000*2, REGION_CPU1, ROMREGION_ERASE )			/* 68000 Code */
@@ -4250,26 +3987,24 @@ ROM_START( mgcrystlj ) /* Master Up: 92/01/13 14:44:20 */
 ROM_END
 
 
-/***************************************************************************
-
-                                Sand Scorpion
-
-(C) FACE
-68HC000N-12
-Z8400AB1
-OKI6295, YM2203C
-OSC:  16.000mhz,   12.000mhz
-
-SANDSC03.BIN     27C040
-SANDSC04.BIN     27C040
-SANDSC05.BIN     27C040
-SANDSC06.BIN     27C040
-SANDSC07.BIN     27C2001
-SANDSC08.BIN     27C1001
-SANDSC11.BIN     27C2001
-SANDSC12.BIN     27C2001
-
-***************************************************************************/
+/*
+ *                                 Sand Scorpion
+ *
+ * (C) FACE
+ * 68HC000N-12
+ * Z8400AB1
+ * OKI6295, YM2203C
+ * OSC:  16.000mhz,   12.000mhz
+ *
+ * SANDSC03.BIN     27C040
+ * SANDSC04.BIN     27C040
+ * SANDSC05.BIN     27C040
+ * SANDSC06.BIN     27C040
+ * SANDSC07.BIN     27C2001
+ * SANDSC08.BIN     27C1001
+ * SANDSC11.BIN     27C2001
+ * SANDSC12.BIN     27C2001
+ */
 
 ROM_START( sandscrp )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -4313,46 +4048,39 @@ ROM_START( sandscrpb )
 ROM_END
 
 
-/***************************************************************************
-
-                                Shogun Warriors
-
-Shogun Warriors, Kaneko 1992
-
-   fb010.u65           fb040.u33
-   fb011.u66
-   rb012.u67
-   rb013.u68
-
-                         fb001.u43
-     68000-12            fb000.u42  m6295
-    51257     fb030.u61  fb002.u44  m6295
-    51257     fb031.u62  fb003.u45
-
-
-                fb021a.u3
-                fb021b.u4
-                fb022a.u5
-   fb023.u7     fb022b.u6
-   fb020a.u1    fb020b.u2
-
-
-
----------------------------------------------------------------------------
-                                Game code
----------------------------------------------------------------------------
-
-102e04-7    <- !b80004-7
-102e18.w    -> $800000
-102e1c.w    -> $800002 , $800006
-102e1a.w    -> $800004
-102e20.w    -> $800008
-
-ROUTINES:
-
-6622    print ($600000)
-
-***************************************************************************/
+/*
+ *                                 Shogun Warriors
+ *
+ * Shogun Warriors, Kaneko 1992
+ *
+ *    fb010.u65           fb040.u33
+ *    fb011.u66
+ *    rb012.u67
+ *    rb013.u68
+ *
+ *                          fb001.u43
+ *      68000-12            fb000.u42  m6295
+ *     51257     fb030.u61  fb002.u44  m6295
+ *     51257     fb031.u62  fb003.u45
+ *
+ *                 fb021a.u3
+ *                 fb021b.u4
+ *                 fb022a.u5
+ *    fb023.u7     fb022b.u6
+ *    fb020a.u1    fb020b.u2
+ *
+ *                                 Game code
+ *
+ * 102e04-7    <- !b80004-7
+ * 102e18.w    -> $800000
+ * 102e1c.w    -> $800002 , $800006
+ * 102e1a.w    -> $800004
+ * 102e20.w    -> $800008
+ *
+ * ROUTINES:
+ *
+ * 6622    print ($600000)
+ */
 
 ROM_START( shogwarru )
  	ROM_REGION( 0x040000, REGION_CPU1, 0 )			/* 68000 Code */
@@ -4372,8 +4100,8 @@ ROM_START( shogwarru )
 	ROM_LOAD( "fb023.u7",   0x600000, 0x100000, CRC(132794bd) SHA1(bcc73c3183c59a4b66f79d04774773b8a9239501) )
 
 	ROM_REGION( 0x400000, REGION_GFX2, 0 )	/* Tiles (scrambled) */
-	ROM_LOAD( "fb010.u65",  0x000000, 0x100000, CRC(296ffd92) SHA1(183a28e4594c428deb4726ed22d5166592b94b60) )	// 42 pin mask rom
-	ROM_LOAD( "fb011.u66",  0x100000, 0x080000, CRC(500a0367) SHA1(6dc5190f81b21f59ee56a3b2332c8d86d6599782) )	// 40 pin mask rom (verified correct)
+	ROM_LOAD( "fb010.u65",  0x000000, 0x100000, CRC(296ffd92) SHA1(183a28e4594c428deb4726ed22d5166592b94b60) )	/* 42 pin mask rom */
+	ROM_LOAD( "fb011.u66",  0x100000, 0x080000, CRC(500a0367) SHA1(6dc5190f81b21f59ee56a3b2332c8d86d6599782) )	/* 40 pin mask rom (verified correct) */
 
 	ROM_REGION( 0x300000, REGION_USER1, 0 ) /*samples*/
 	ROM_LOAD( "fb001e.u43",  0x000000, 0x080000, CRC(f524aaa1) SHA1(006a886f9df2e57c51b61c6cea70a6574fc20304) )
@@ -4406,8 +4134,8 @@ ROM_START( shogwarr )
 	ROM_LOAD( "fb023.u7",   0x600000, 0x100000, CRC(132794bd) SHA1(bcc73c3183c59a4b66f79d04774773b8a9239501) )
 
 	ROM_REGION( 0x400000, REGION_GFX2, 0 )	/* Tiles (scrambled) */
-	ROM_LOAD( "fb010.u65",  0x000000, 0x100000, CRC(296ffd92) SHA1(183a28e4594c428deb4726ed22d5166592b94b60) )	// 42 pin mask rom
-	ROM_LOAD( "fb011.u66",  0x100000, 0x080000, CRC(500a0367) SHA1(6dc5190f81b21f59ee56a3b2332c8d86d6599782) )	// 40 pin mask rom (verified correct)
+	ROM_LOAD( "fb010.u65",  0x000000, 0x100000, CRC(296ffd92) SHA1(183a28e4594c428deb4726ed22d5166592b94b60) )	/* 42 pin mask rom */
+	ROM_LOAD( "fb011.u66",  0x100000, 0x080000, CRC(500a0367) SHA1(6dc5190f81b21f59ee56a3b2332c8d86d6599782) )	/* 40 pin mask rom (verified correct) */
 
 	ROM_REGION( 0x300000, REGION_USER1, 0 )
 	ROM_LOAD( "fb001e.u43",  0x000000, 0x080000, CRC(f524aaa1) SHA1(006a886f9df2e57c51b61c6cea70a6574fc20304) )
@@ -4423,45 +4151,42 @@ ROM_START( shogwarr )
 ROM_END
 
 
-/***************************************************************************
+/*
+ *                                 Fujiyama Buster
+ *
+ * Japan (c) 1992 Kaneko
+ * This is the Japanese version of Shogun Warriors
+ *
+ * Main PCB No: ZO1DK-002 (Same as B.Rap Boys)
+ *  ROM PCB No: ZO5DP
+ *         CPU: TMP68HC000N-12 (Toshiba)
+ *         SND: OKI M6295 x 2
+ *         OSC: 16.000MHz, 12.000MHz
+ *         DIP: 1 x 8 POSITION
+ *
+ * OTHER:
+ * 93C46 (8 Pin DIP, EEPROM, Linked to FB-040.U33 & CALC3 Chip)
+ * KANEKO JAPAN 9152EV 175101 (160 Pin PQFP)
+ * KANEKO VIEW2-CHIP (144 Pin PQFP)
+ * KANEKO MUX2-CHIP (64 Pin PQFP)
+ * KANEKO CALC3 508 (74 Pin PQFP, MCU, Linked to FB-040.U33)
+ * KANEKO JAPAN 9203 T (44 PIN PQFP)
+ *
+ * Differences from Shogun Warriors:
+ *
+ * File Name    CRC32       Labelled As   ROM Type
+ * fb030j.u61   0x32ce7909  FB030J/U61-00   27C010 | 68000 CPU Code
+ * fb031j.u62   0x000c8c08  FB031J/U62-00   27C010 /
+ *
+ * fb040j.u33   0x299d0746  FB040J/U33-00   27C010 - MCU Code? 68000 Code snipets??
+ *
+ * fb000j.u43   0xa7522555  FB000J/U43-00   27C040 | Japanese Sound Samples
+ * fb001j_u.101 0x07d4e8e2  FB001J/U101-0   27C040 /
+ *
+ * NOTE: U67 & U68 are empty on this Original board.
+ */
 
-                                Fujiyama Buster
-
-Japan (c) 1992 Kaneko
-This is the Japanese version of Shogun Warriors
-
-Main PCB No: ZO1DK-002 (Same as B.Rap Boys)
- ROM PCB No: ZO5DP
-        CPU: TMP68HC000N-12 (Toshiba)
-        SND: OKI M6295 x 2
-        OSC: 16.000MHz, 12.000MHz
-        DIP: 1 x 8 POSITION
-
-OTHER:
-93C46 (8 Pin DIP, EEPROM, Linked to FB-040.U33 & CALC3 Chip)
-KANEKO JAPAN 9152EV 175101 (160 Pin PQFP)
-KANEKO VIEW2-CHIP (144 Pin PQFP)
-KANEKO MUX2-CHIP (64 Pin PQFP)
-KANEKO CALC3 508 (74 Pin PQFP, MCU, Linked to FB-040.U33)
-KANEKO JAPAN 9203 T (44 PIN PQFP)
-
-Differences from Shogun Warriors:
-
-File Name    CRC32       Labelled As   ROM Type
-===============================================
-fb030j.u61   0x32ce7909  FB030J/U61-00   27C010 | 68000 CPU Code
-fb031j.u62   0x000c8c08  FB031J/U62-00   27C010 /
-
-fb040j.u33   0x299d0746  FB040J/U33-00   27C010 - MCU Code? 68000 Code snipets??
-
-fb000j.u43   0xa7522555  FB000J/U43-00   27C040 | Japanese Sound Samples
-fb001j_u.101 0x07d4e8e2  FB001J/U101-0   27C040 /
-
-NOTE: U67 & U68 are empty on this Original board.
-
-***************************************************************************/
-
-ROM_START( fjbuster )	// Fujiyama Buster - Japan version of Shogun Warriors
+ROM_START( fjbuster )	/* Fujiyama Buster - Japan version of Shogun Warriors */
  	ROM_REGION( 0x040000, REGION_CPU1, 0 )			/* 68000 Code */
 	ROM_LOAD16_BYTE( "fb030j.u61", 0x000000, 0x020000, CRC(32ce7909) SHA1(02d87342706ac9547eb611bd542f8498ba41e34a) )
 	ROM_LOAD16_BYTE( "fb031j.u62", 0x000001, 0x020000, CRC(000c8c08) SHA1(439daac1541c34557b5a4308ed69dfebb93abe13) )
@@ -4479,8 +4204,8 @@ ROM_START( fjbuster )	// Fujiyama Buster - Japan version of Shogun Warriors
 	ROM_LOAD( "fb023.u7",   0x600000, 0x100000, CRC(132794bd) SHA1(bcc73c3183c59a4b66f79d04774773b8a9239501) )
 
 	ROM_REGION( 0x400000, REGION_GFX2, 0 )	/* Tiles (scrambled) */
-	ROM_LOAD( "fb010.u65",  0x000000, 0x100000, CRC(296ffd92) SHA1(183a28e4594c428deb4726ed22d5166592b94b60) )	// 42 pin mask rom
-	ROM_LOAD( "fb011.u66",  0x100000, 0x080000, CRC(500a0367) SHA1(6dc5190f81b21f59ee56a3b2332c8d86d6599782) )	// 40 pin mask rom (verified correct)
+	ROM_LOAD( "fb010.u65",  0x000000, 0x100000, CRC(296ffd92) SHA1(183a28e4594c428deb4726ed22d5166592b94b60) )	/* 42 pin mask rom */
+	ROM_LOAD( "fb011.u66",  0x100000, 0x080000, CRC(500a0367) SHA1(6dc5190f81b21f59ee56a3b2332c8d86d6599782) )	/* 40 pin mask rom (verified correct) */
 
 
 	ROM_REGION( 0x300000, REGION_USER1, 0 )
@@ -4496,117 +4221,111 @@ ROM_START( fjbuster )	// Fujiyama Buster - Japan version of Shogun Warriors
 	ROM_LOAD( "fb-003.u44",   0x100000, 0x100000, CRC(0aea4ac5) SHA1(8f3b30e505b0ba51c140a0a2c071680d4fa05db9) )
 ROM_END
 
-/***************************************************************************
-
-                                B.Rap Boys
-
-B.Rap Boys
-Kaneko, 1992
-
-Game is a beat-em up, where a bunch of rapping boys (The B.Rap Boys) beats
-up anyone and anything that gets in their way, smashing shop windows
-and other property with their fists, chairs, wooden bats and whatever else
-they can lay their hands on!
-
-
-Main PCB No: ZO1DK-002
-ROM PCB No:  ZO1DK-EXROM
-CPU: TMP68HC000N-12
-SND: OKI M6295 x 2
-OSC: 16.000MHz, 12.000MHz
-DIP: 1 x 8 POSITION
-SW1 - PCB location for 2 position DIP but location is unpopulated.
-SW2:
-
-                    1   2   3   4   5   6   7   8
-SCREEN FLIP     NORMAL      OFF
-            FLIP        ON
-MODE            NORMAL          OFF
-            TEST            ON
-SWITCH TEST [1]     NO              OFF
-            YES             ON
-POSITION #4     NOT USED                OFF
-COIN TYPE       LOCAL COIN                  OFF
-            COMMON COIN                 ON
-GAME TYPE       3 PLAYERS                       OFF
-            2 PLAYERS                       ON
-DIFFICULTY [2]      EASY                                ON  OFF
-            NORMAL                              OFF OFF
-            HARD                                OFF ON
-            VERY HARD                           ON  ON
-
-[1] This additional test becomes available in test mode when this DIP is ON.
-[2] Additional settings available in test mode via another on-screen menu.
-Some text is written in Japanese. See scan in archive for details.
-
-Control is via 8 Way Joystick and 2 buttons
-
-There are two extra pin connectors near the JAMMA connector.
-Pinouts are....
-
-(A)
-10 3P START SW
- 9 3P COIN SW
- 8 3P BUTTON 2
- 7 3P BUTTON 1
- 6 3P UP
- 5 3P DOWN
- 4 3P LEFT
- 3 3P RIGHT
- 2 GND
- 1 GND
-
-(B)
-6 COIN COUNTER 3
-5 COIN LOCKOUT 3
-4 TOTAL COIN COUNTER
-3 NC
-2 NC
-1 NC
-
-RAM:
-M5M4464 x 6, M51257AL x 2, KM6264BLS x 2, D42101C x 2, LH5116D x 2, CAT71C256 x 2
-
-OTHER:
-93C46 (8 PIN DIP, EEPROM, LINKED TO RB-006.U33)
-KANEKO JAPAN 9152EV 175101 (160 PIN PQFP)
-KANEKO VIEW2-CHIP (144 PIN PQFP)
-KANEKO MUX2-CHIP (64 PIN PQFP)
-KANEKO CALC3 508 (74 PIN PQFP, MCU, LINKED TO RB-006.U33)
-KANEKO JAPAN 9204 T (44 PIN PQFP)
-PALs (x 11, read protected, not dumped)
-
-ROMs:
-RB-004.U61  27C010    \     Main program
-RB-005.U62  27C010    /
-
-RB-000.U43  2M mask   \
-RB-001.U44  4M mask    |    Located near main program and OKI M6295 chips
-RB-002.U45  4M mask    |    Possibly sound related / OKI Samples etc..
-RB-003.101  4M mask   /
-
-RB-006.U33  27C010      MCU program? (Linked to CALC3 508)
-
-RB-010.U65  8M mask   \
-RB-011.U66  8M mask    |    GFX
-RB-012.U67  8M mask    |
-RB-013.U68  8M mask   /
-
-RB-021.U76  4M mask   \
-RB-022.U77  4M mask    |
-RB-023.U78  4M mask    |    GFX (located under a plug-in ROM PCB)
-RB-024.U79  4M mask   /
-
-RB-020.U2   4M mask   \
-RB-025.U4   27C040     |    GFX (located on a plug-in ROM PCB)
-RB-026.U5   27C040    /
-
-
------
-
-Game can be ROM Swapped onto a Shogun Warriors board and works
-
-***************************************************************************/
+/*
+ *                                 B.Rap Boys
+ *
+ * B.Rap Boys
+ * Kaneko, 1992
+ *
+ * Game is a beat-em up, where a bunch of rapping boys (The B.Rap Boys) beats
+ * up anyone and anything that gets in their way, smashing shop windows
+ * and other property with their fists, chairs, wooden bats and whatever else
+ * they can lay their hands on!
+ *
+ * Main PCB No: ZO1DK-002
+ * ROM PCB No:  ZO1DK-EXROM
+ * CPU: TMP68HC000N-12
+ * SND: OKI M6295 x 2
+ * OSC: 16.000MHz, 12.000MHz
+ * DIP: 1 x 8 POSITION
+ * SW1 - PCB location for 2 position DIP but location is unpopulated.
+ * SW2:
+ *
+ *                     1   2   3   4   5   6   7   8
+ * SCREEN FLIP     NORMAL      OFF
+ *             FLIP        ON
+ * MODE            NORMAL          OFF
+ *             TEST            ON
+ * SWITCH TEST [1]     NO              OFF
+ *             YES             ON
+ * POSITION #4     NOT USED                OFF
+ * COIN TYPE       LOCAL COIN                  OFF
+ *             COMMON COIN                 ON
+ * GAME TYPE       3 PLAYERS                       OFF
+ *             2 PLAYERS                       ON
+ * DIFFICULTY [2]      EASY                                ON  OFF
+ *             NORMAL                              OFF OFF
+ *             HARD                                OFF ON
+ *             VERY HARD                           ON  ON
+ *
+ * [1] This additional test becomes available in test mode when this DIP is ON.
+ * [2] Additional settings available in test mode via another on-screen menu.
+ * Some text is written in Japanese. See scan in archive for details.
+ *
+ * Control is via 8 Way Joystick and 2 buttons
+ *
+ * There are two extra pin connectors near the JAMMA connector.
+ * Pinouts are....
+ *
+ * (A)
+ * 10 3P START SW
+ *  9 3P COIN SW
+ *  8 3P BUTTON 2
+ *  7 3P BUTTON 1
+ *  6 3P UP
+ *  5 3P DOWN
+ *  4 3P LEFT
+ *  3 3P RIGHT
+ *  2 GND
+ *  1 GND
+ *
+ * (B)
+ * 6 COIN COUNTER 3
+ * 5 COIN LOCKOUT 3
+ * 4 TOTAL COIN COUNTER
+ * 3 NC
+ * 2 NC
+ * 1 NC
+ *
+ * RAM:
+ * M5M4464 x 6, M51257AL x 2, KM6264BLS x 2, D42101C x 2, LH5116D x 2, CAT71C256 x 2
+ *
+ * OTHER:
+ * 93C46 (8 PIN DIP, EEPROM, LINKED TO RB-006.U33)
+ * KANEKO JAPAN 9152EV 175101 (160 PIN PQFP)
+ * KANEKO VIEW2-CHIP (144 PIN PQFP)
+ * KANEKO MUX2-CHIP (64 PIN PQFP)
+ * KANEKO CALC3 508 (74 PIN PQFP, MCU, LINKED TO RB-006.U33)
+ * KANEKO JAPAN 9204 T (44 PIN PQFP)
+ * PALs (x 11, read protected, not dumped)
+ *
+ * ROMs:
+ * RB-004.U61  27C010    \     Main program
+ * RB-005.U62  27C010    /
+ *
+ * RB-000.U43  2M mask   \
+ * RB-001.U44  4M mask    |    Located near main program and OKI M6295 chips
+ * RB-002.U45  4M mask    |    Possibly sound related / OKI Samples etc..
+ * RB-003.101  4M mask   /
+ *
+ * RB-006.U33  27C010      MCU program? (Linked to CALC3 508)
+ *
+ * RB-010.U65  8M mask   \
+ * RB-011.U66  8M mask    |    GFX
+ * RB-012.U67  8M mask    |
+ * RB-013.U68  8M mask   /
+ *
+ * RB-021.U76  4M mask   \
+ * RB-022.U77  4M mask    |
+ * RB-023.U78  4M mask    |    GFX (located under a plug-in ROM PCB)
+ * RB-024.U79  4M mask   /
+ *
+ * RB-020.U2   4M mask   \
+ * RB-025.U4   27C040     |    GFX (located on a plug-in ROM PCB)
+ * RB-026.U5   27C040    /
+ *
+ * Game can be ROM Swapped onto a Shogun Warriors board and works
+ */
 
 ROM_START( brapboys ) /* Single PCB, fully populated, no rom sub board */
  	ROM_REGION( 0x040000, REGION_CPU1, 0 )			/* 68000 Code */
@@ -4621,8 +4340,8 @@ ROM_START( brapboys ) /* Single PCB, fully populated, no rom sub board */
 	ROM_LOAD( "rb-021.u76", 0x100000, 0x100000, CRC(74001407) SHA1(90002056ceb4e0401246950b8c3f996af0a2463c) )
 	ROM_LOAD( "rb-022.u77", 0x200000, 0x100000, CRC(cb3f42dc) SHA1(5415f15621924dd263b8fe7daaf3dc25d470b814) )
 	ROM_LOAD( "rb-023.u78", 0x300000, 0x100000, CRC(0e6530c5) SHA1(72bff46f0672927e540f4f3546ae533dd0a231e0) )
-	ROM_LOAD( "rb-024.u79", 0x400000, 0x080000, CRC(65fa6447) SHA1(551e540d7bf412753b4a7098e25e6f9d8774bcf4) ) // correct, both halves identical when dumped as larger
-	ROM_LOAD( "rb-025.01.u80", 0x500000, 0x040000, CRC(36cd6b90) SHA1(45c50f2652726ded67c9c24185a71a6367e09270) ) // eprom, contains title logo for this version
+	ROM_LOAD( "rb-024.u79", 0x400000, 0x080000, CRC(65fa6447) SHA1(551e540d7bf412753b4a7098e25e6f9d8774bcf4) ) /* correct, both halves identical when dumped as larger */
+	ROM_LOAD( "rb-025.01.u80", 0x500000, 0x040000, CRC(36cd6b90) SHA1(45c50f2652726ded67c9c24185a71a6367e09270) ) /* eprom, contains title logo for this version */
 
 	ROM_REGION( 0x400000, REGION_GFX2, 0 )	/* Tiles (scrambled) */
 	ROM_LOAD( "rb-010.u65",  0x000000, 0x100000, CRC(ffd73f87) SHA1(1a661f71976be61c22d9b962850e738ba17f1d45) )
@@ -4661,9 +4380,9 @@ ROM_START( brapboyspj ) /* The Japanese version has an extra rom??? and used a r
 	ROM_LOAD( "rb-021.u76", 0x100000, 0x100000, CRC(74001407) SHA1(90002056ceb4e0401246950b8c3f996af0a2463c) )
 	ROM_LOAD( "rb-022.u77", 0x200000, 0x100000, CRC(cb3f42dc) SHA1(5415f15621924dd263b8fe7daaf3dc25d470b814) )
 	ROM_LOAD( "rb-023.u78", 0x300000, 0x100000, CRC(0e6530c5) SHA1(72bff46f0672927e540f4f3546ae533dd0a231e0) )
-	ROM_LOAD( "rb-024.u79", 0x400000, 0x080000, CRC(65fa6447) SHA1(551e540d7bf412753b4a7098e25e6f9d8774bcf4) ) // correct, both halves identical when dumped as larger
-	ROM_LOAD( "rb-025.a0.u80a",  0x500000, 0x080000, CRC(aa795ba5) SHA1(c5256dcceded2e76f548b60c18e51d0dd0209d81) ) // eprom, special title screen
-	ROM_LOAD( "rb-026.10.u80b",  0x580000, 0x080000, CRC(bb7604d4) SHA1(57d51ce4ea2000f9a50bae326cfcb66ec494249f) ) // eprom, logs that bounce past
+	ROM_LOAD( "rb-024.u79", 0x400000, 0x080000, CRC(65fa6447) SHA1(551e540d7bf412753b4a7098e25e6f9d8774bcf4) ) /* correct, both halves identical when dumped as larger */
+	ROM_LOAD( "rb-025.a0.u80a",  0x500000, 0x080000, CRC(aa795ba5) SHA1(c5256dcceded2e76f548b60c18e51d0dd0209d81) ) /* eprom, special title screen */
+	ROM_LOAD( "rb-026.10.u80b",  0x580000, 0x080000, CRC(bb7604d4) SHA1(57d51ce4ea2000f9a50bae326cfcb66ec494249f) ) /* eprom, logs that bounce past */
 
 	ROM_REGION( 0x400000, REGION_GFX2, 0 )	/* Tiles (scrambled) */
 	ROM_LOAD( "rb-010.u65",  0x000000, 0x100000, CRC(ffd73f87) SHA1(1a661f71976be61c22d9b962850e738ba17f1d45) )
@@ -4690,55 +4409,52 @@ ROM_END
 
 
 
-/**********************************************************************
-
-                            Bonk's Adventure
-
-Bonk's Adventure
-Kaneko, 1994
-
-PCB Layout
-----------
-
-Z09AF-003
-|--------------------------------------------------------|
-| LA4460  PC604109.101     PAL   3664 3664  PC500105.55  |
-|  M6295   PC603108.102    PAL                           |
-|  M6295   PC602107.100  PAL      VIEW2-CHIP             |
-|          PC601106.99   PAL                             |
-|                                           PC400104.51  |
-|                                 3664  3664             |
-|              62256                                     |
-|J  KANEKO     62256              VIEW2-CHIP             |
-|A  JAPAN                                                |
-|M  9203T                                     424260     |
-|M                                                       |
-|A   62256    62256   6116                               |
-|    PRG.7    PRG.8   6116      KANEKO    424260         |
-|                    3364       KC-002    PAL            |
-| 62256    68000     3364                                |
-| 62256                                                  |
-|          PAL      PAL  20MHz                           |
-|          PAL      PAL  16MHz   PC600106.42             |
-|                   PAL          PC700107.43             |
-|        MCU.124                 PC200102.40             |
-| DSW(8) KANEKO  93C46           PC100101.37 PC300103.38 |
-|        TBSOP01 27MHz 33.3333MHz                        |
-|--------------------------------------------------------|
-
-Notes:
-      68000 clock: 16.000MHz
-      M6295 clock: 2.000MHz, Sample Rate: /165 (both)
-      VSync: 60Hz
-      HSync: 15.625kHz
-
-      PC100-PC500: 16M MASK
-      PC601-PC604: 8M MASK
-      PC600-PC700: 27C4001
-            PRG's: 27C4001
-            MCU  : 27C010
-
-**********************************************************************/
+/*
+ *                             Bonk's Adventure
+ *
+ * Bonk's Adventure
+ * Kaneko, 1994
+ *
+ * PCB Layout
+ *
+ * Z09AF-003
+ * |--------------------------------------------------------|
+ * | LA4460  PC604109.101     PAL   3664 3664  PC500105.55  |
+ * |  M6295   PC603108.102    PAL                           |
+ * |  M6295   PC602107.100  PAL      VIEW2-CHIP             |
+ * |          PC601106.99   PAL                             |
+ * |                                           PC400104.51  |
+ * |                                 3664  3664             |
+ * |              62256                                     |
+ * |J  KANEKO     62256              VIEW2-CHIP             |
+ * |A  JAPAN                                                |
+ * |M  9203T                                     424260     |
+ * |M                                                       |
+ * |A   62256    62256   6116                               |
+ * |    PRG.7    PRG.8   6116      KANEKO    424260         |
+ * |                    3364       KC-002    PAL            |
+ * | 62256    68000     3364                                |
+ * | 62256                                                  |
+ * |          PAL      PAL  20MHz                           |
+ * |          PAL      PAL  16MHz   PC600106.42             |
+ * |                   PAL          PC700107.43             |
+ * |        MCU.124                 PC200102.40             |
+ * | DSW(8) KANEKO  93C46           PC100101.37 PC300103.38 |
+ * |        TBSOP01 27MHz 33.3333MHz                        |
+ * |--------------------------------------------------------|
+ *
+ * Notes:
+ *       68000 clock: 16.000MHz
+ *       M6295 clock: 2.000MHz, Sample Rate: /165 (both)
+ *       VSync: 60Hz
+ *       HSync: 15.625kHz
+ *
+ *       PC100-PC500: 16M MASK
+ *       PC601-PC604: 8M MASK
+ *       PC600-PC700: 27C4001
+ *             PRG's: 27C4001
+ *             MCU  : 27C010
+ */
 
 ROM_START( bonkadv )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )			/* 68000 Code */
@@ -4787,18 +4503,18 @@ DRIVER_INIT( calc3 )
 {
 	init_calc3_scantables();
 	init_kaneko16();
-    //  MCU is a 78K series III type CPU
+    /* MCU is a 78K series III type CPU */
 }
 
 static void expand_shogwarr_samples(void)
 {
 	/*
-        Expand the OKI sample data
-
-        OKI 1:
-        Address space 0x00000-0x2ffff is fixed
-        Address space 0x30000-0x3ffff is banked (13 banks)
-    */
+	 * Expand the OKI sample data
+	 *
+	 * OKI 1:
+	 * Address space 0x00000-0x2ffff is fixed
+	 * Address space 0x30000-0x3ffff is banked (13 banks)
+	 */
 
 	int bank;
 	UINT8 *src = memory_region(REGION_USER1);
@@ -4820,12 +4536,12 @@ static void expand_shogwarr_samples(void)
 static void expand_brapboys_music(void)
 {
 	/*
-        Expand the OKI sample data
-
-        OKI 2:
-        Address space 0x00000-0x1ffff is fixed
-        Address space 0x20000-0x3ffff is banked (15 banks)
-    */
+	 * Expand the OKI sample data
+	 *
+	 * OKI 2:
+	 * Address space 0x00000-0x1ffff is fixed
+	 * Address space 0x20000-0x3ffff is banked (15 banks)
+	 */
 
 	int bank;
 	UINT8 *src = memory_region(REGION_USER1);
@@ -4847,7 +4563,7 @@ static void expand_brapboys_music(void)
 DRIVER_INIT( brapboys )
 {
 	expand_shogwarr_samples();
-	// sample banking is different on brap boys for the music, why? GALs / PALs ?
+	/* sample banking is different on brap boys for the music, why? GALs / PALs ? */
 	expand_brapboys_music();
 	init_calc3();
 }
@@ -4858,14 +4574,6 @@ DRIVER_INIT( shogwarr )
 	init_calc3();
 }
 
-
-/***************************************************************************
-
-
-                                Game drivers
-
-
-***************************************************************************/
 
 /* Working games */
 
@@ -4886,7 +4594,7 @@ GAME( 1994, bloodwar, 0,        bloodwar, bloodwar, bloodwar,   ROT0,  "Kaneko",
 GAME( 1994, gtmr,     0,        gtmr,     gtmr,     bloodwar,   ROT0,  "Kaneko", "1000 Miglia: Great 1000 Miles Rally (Taiwan 94/07/18)", 0 )
 GAME( 1994, gtmra,    gtmr,     gtmr,     gtmr,     bloodwar,   ROT0,  "Kaneko", "1000 Miglia: Great 1000 Miles Rally (94/06/13)", 0 )
 GAME( 1994, gtmre,    gtmr,     gtmr,     gtmr,     gtmr,       ROT0,  "Kaneko", "Great 1000 Miles Rally: Evolution Model!!! (94/09/06)", 0 )
-GAME( 1994, gtmrusa,  gtmr,     gtmr,     gtmr,     gtmr,       ROT0,  "Kaneko", "Great 1000 Miles Rally: U.S.A Version! (94/09/06)", 0 ) // U.S.A version seems part of the title, rather than region
+GAME( 1994, gtmrusa,  gtmr,     gtmr,     gtmr,     gtmr,       ROT0,  "Kaneko", "Great 1000 Miles Rally: U.S.A Version! (94/09/06)", 0 ) /* U.S.A version seems part of the title, rather than region */
 GAME( 1995, gtmr2,    0,        gtmr2,    gtmr2,    gtmr,       ROT0,  "Kaneko", "Mille Miglia 2: Great 1000 Miles Rally (95/05/24)", 0 )
 GAME( 1995, gtmr2a,   gtmr2,    gtmr2,    gtmr2,    gtmr,       ROT0,  "Kaneko", "Mille Miglia 2: Great 1000 Miles Rally (95/04/04)", 0 )
 GAME( 1995, gtmr2u,   gtmr2,    gtmr2,    gtmr2,    gtmr,       ROT0,  "Kaneko", "Great 1000 Miles Rally 2 USA (95/07/11)", 0 )

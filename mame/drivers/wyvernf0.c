@@ -1,43 +1,41 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-Wyvern F-0 (1985, Taito)
-
-driver by Luca Elia
-
-Typical Taito mid-80s hardware but with dual video output.
-
-Sound board:    Z80, 2 x YM2149, OKI M5232
-CPU board:      Z80, ROM and RAM, 68705P5 MCU (protected)
-OBJ board:      48MHz OSC, ROMs and RAM
-Video board:    ROMs and RAM, 4 x Fujitsu MB112S146 (also used on arkanoid, lkage)
-
-The rest is just common logic, there are no custom chips.
-
-The cabinet uses a half-silvered mirror to mix the images from two screens for a pseudo-3D effect:
-
-http://www.higenekodo.jp/untiku/wy.htm
-
-Backgrounds and enemies on the ground are displayed in the lower screen, while
-player ship and enemies in the air are displayed in the upper screen.
-And the cabinet also has two speakers. The sound of enemies on the ground is heard
-from the bottom speaker and the sound of enemies in the air is heard from the top speaker.
-
-Actual game video: http://www.nicozon.net/watch/sm10823430
-
-TODO:
--  TA7630;
-
-***************************************************************************/
+/*
+ * Wyvern F-0 (1985, Taito)
+ *
+ * driver by Luca Elia
+ *
+ * Typical Taito mid-80s hardware but with dual video output.
+ *
+ * Sound board:    Z80, 2 x YM2149, OKI M5232
+ * CPU board:      Z80, ROM and RAM, 68705P5 MCU (protected)
+ * OBJ board:      48MHz OSC, ROMs and RAM
+ * Video board:    ROMs and RAM, 4 x Fujitsu MB112S146 (also used on arkanoid, lkage)
+ *
+ * The rest is just common logic, there are no custom chips.
+ *
+ * The cabinet uses a half-silvered mirror to mix the images from two screens for a pseudo-3D effect:
+ *
+ * http://www.higenekodo.jp/untiku/wy.htm
+ *
+ * Backgrounds and enemies on the ground are displayed in the lower screen, while
+ * player ship and enemies in the air are displayed in the upper screen.
+ * And the cabinet also has two speakers. The sound of enemies on the ground is heard
+ * from the bottom speaker and the sound of enemies in the air is heard from the top speaker.
+ *
+ * Actual game video: http://www.nicozon.net/watch/sm10823430
+ *
+ * TODO:
+ * -  TA7630;
+ */
 
 /*
-Differences from MAME:
-- The two screens are mixed in a single bitmap, like in MAME.
-- The Taito 68705 interface is implemented inline in this driver.
-- The YM2149 chips are emulated with the AY-3-8910 core.
-- The sound is mixed in mono.
-*/
+ * Differences from MAME:
+ * - The two screens are mixed in a single bitmap, like in MAME.
+ * - The Taito 68705 interface is implemented inline in this driver.
+ * - The YM2149 chips are emulated with the AY-3-8910 core.
+ * - The sound is mixed in mono.
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -66,10 +64,6 @@ static int mcu_sent;
 static UINT8 portA_in, portA_out, ddrA;
 static UINT8 portB_out, ddrB;
 static UINT8 portC_out, ddrC;
-
-/***************************************************************************
-  Video
-***************************************************************************/
 
 static void get_tile_info(int tile_index, int layer)
 {
@@ -200,14 +194,12 @@ static VIDEO_UPDATE( wyvernf0 )
 	tilemap_draw(bitmap, cliprect, tmap[1], 0, 0);
 }
 
-/***************************************************************************
-  MCU
-***************************************************************************/
-
 static READ8_HANDLER( mcu_status_r )
 {
-	/* bit 0 = when 1, MCU is ready to receive data from main CPU
-	   bit 1 = when 1, MCU has sent data to the main CPU */
+	/*
+	 * bit 0 = when 1, MCU is ready to receive data from main CPU
+	 * bit 1 = when 1, MCU has sent data to the main CPU
+	 */
 	return (main_sent ? 0x00 : 0x01) | (mcu_sent ? 0x02 : 0x00);
 }
 
@@ -291,10 +283,6 @@ static WRITE8_HANDLER( mcu_ddrC_w )
 {
 	ddrC = data;
 }
-
-/***************************************************************************
-  Memory maps
-***************************************************************************/
 
 static WRITE8_HANDLER( rambank_w )
 {
@@ -406,10 +394,6 @@ static ADDRESS_MAP_START( mcu_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0010, 0x007f) AM_WRITE(MWA8_RAM)
 	AM_RANGE(0x0080, 0x07ff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
-
-/***************************************************************************
-  Input ports
-***************************************************************************/
 
 INPUT_PORTS_START( wyvernf0 )
 	PORT_START	/* DSW1 */
@@ -548,10 +532,6 @@ INPUT_PORTS_START( wyvernf0 )
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 INPUT_PORTS_END
 
-/***************************************************************************
-  Graphics layouts
-***************************************************************************/
-
 static const gfx_layout layout_8x8x4 =
 {
 	8,8,
@@ -569,10 +549,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ REGION_GFX2, 0, &layout_8x8x4, 0, 32 },	/* tilemaps */
 	{ -1 }
 };
-
-/***************************************************************************
-  Machine drivers
-***************************************************************************/
 
 static struct AY8910interface ay8910_interface =
 {
@@ -652,10 +628,6 @@ static MACHINE_DRIVER_START( wyvernf0 )
 	MDRV_SOUND_ADD(DAC, 0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-  ROMs
-***************************************************************************/
 
 ROM_START( wyvernf0 )
 	ROM_REGION( 0x8000, REGION_CPU1, 0 )

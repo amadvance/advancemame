@@ -1,38 +1,35 @@
 // license:BSD-3-Clause
 // copyright-holders:Takahiro Nogi
-/******************************************************************************
-
-    Game Driver for Nichibutsu Mahjong series.
-
-    Niyanpai
-    (c)1996 Nihon Bussan Co.,Ltd.
-
-    Musoubana
-    (c)1995 Nihon Bussan Co.,Ltd. / Yubis Co.,Ltd.
-
-    Mahjong 4P Simasyo
-    (c)1994 SPHINX/AV JAPAN
-
-    Mahjong Housoukyoku Honbanchuu
-    (c)199? Nihon Bussan Co.,Ltd.
-
-    Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 2000/12/23 -
-
-******************************************************************************/
-/******************************************************************************
-Memo:
-
-- TMP68301 emulation is not implemented (machine/m68kfmly.c, .h does nothing).
-
-- niyanpai's 2p start does not mean 2p simultaneous or exchanging play.
-  Simply uses controls for 2p side.
-
-- Some games display "GFXROM BANK OVER!!" or "GFXROM ADDRESS OVER!!"
-  in Debug build.
-
-- Screen flip is not perfect.
-
-******************************************************************************/
+/*
+ * Game Driver for Nichibutsu Mahjong series.
+ *
+ * Niyanpai
+ * (c)1996 Nihon Bussan Co.,Ltd.
+ *
+ * Musoubana
+ * (c)1995 Nihon Bussan Co.,Ltd. / Yubis Co.,Ltd.
+ *
+ * Mahjong 4P Simasyo
+ * (c)1994 SPHINX/AV JAPAN
+ *
+ * Mahjong Housoukyoku Honbanchuu
+ * (c)199? Nihon Bussan Co.,Ltd.
+ *
+ * Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 2000/12/23 -
+ */
+/*
+ * Memo:
+ *
+ * - TMP68301 emulation is not implemented (machine/m68kfmly.c, .h does nothing).
+ *
+ * - niyanpai's 2p start does not mean 2p simultaneous or exchanging play.
+ *   Simply uses controls for 2p side.
+ *
+ * - Some games display "GFXROM BANK OVER!!" or "GFXROM ADDRESS OVER!!"
+ *   in Debug build.
+ *
+ * - Screen flip is not perfect.
+ */
 
 #include "driver.h"
 #include "machine/m68kfmly.h"
@@ -43,7 +40,7 @@ Memo:
 #include "cpu/z80/z80daisy.h"
 
 
-#define SIGNED_DAC	0		// 0:unsigned DAC, 1:signed DAC
+#define SIGNED_DAC	0		/* 0:unsigned DAC, 1:signed DAC */
 #if SIGNED_DAC
 #define DAC_0_WRITE	DAC_0_signed_data_w
 #define DAC_1_WRITE	DAC_1_signed_data_w
@@ -160,7 +157,9 @@ static void tmpz84c011_pio_w(int offset, int data)
 	}
 }
 
-/* CPU interface */
+/**
+ * CPU interface
+ */
 static READ8_HANDLER( tmpz84c011_0_pa_r )	{ return (tmpz84c011_pio_r(0) & ~pio_dir[0]) | (pio_latch[0] & pio_dir[0]); }
 static READ8_HANDLER( tmpz84c011_0_pb_r )	{ return (tmpz84c011_pio_r(1) & ~pio_dir[1]) | (pio_latch[1] & pio_dir[1]); }
 static READ8_HANDLER( tmpz84c011_0_pc_r )	{ return (tmpz84c011_pio_r(2) & ~pio_dir[2]) | (pio_latch[2] & pio_dir[2]); }
@@ -203,7 +202,7 @@ static z80ctc_interface ctc_intf =
 
 static void tmpz84c011_init(void)
 {
-	// initialize the CTC
+	/* initialize the CTC */
 	ctc_intf.baseclock = Machine->drv->cpu[1].cpu_clock;
 	z80ctc_init(0, &ctc_intf);
 }
@@ -212,7 +211,7 @@ static MACHINE_RESET( niyanpai )
 {
 	int i;
 
-	// initialize TMPZ84C011 PIO
+	/* initialize TMPZ84C011 PIO */
 	for (i = 0; i < 5; i++)
 	{
 		pio_dir[i] = pio_latch[i] = 0;
@@ -225,22 +224,22 @@ static void initialize_driver(void)
 	unsigned char *MAINROM = memory_region(REGION_CPU1);
 	unsigned char *SNDROM = memory_region(REGION_CPU2);
 
-	// main program patch (USR0 -> IRQ LEVEL1)
+	/* main program patch (USR0 -> IRQ LEVEL1) */
 	MAINROM[(25 * 4) + 0] = MAINROM[(64 * 4) + 0];
 	MAINROM[(25 * 4) + 1] = MAINROM[(64 * 4) + 1];
 	MAINROM[(25 * 4) + 2] = MAINROM[(64 * 4) + 2];
 	MAINROM[(25 * 4) + 3] = MAINROM[(64 * 4) + 3];
 
-	// sound program patch
-	SNDROM[0x0213] = 0x00;			// DI -> NOP
+	/* sound program patch */
+	SNDROM[0x0213] = 0x00;			/* DI -> NOP */
 
-	// initialize TMPZ84C011 PIO and CTC
+	/* initialize TMPZ84C011 PIO and CTC */
 	tmpz84c011_init();
 
-	// initialize sound rom bank
+	/* initialize sound rom bank */
 	niyanpai_soundbank_w(0);
 
-	// initialize out coin flag (musobana)
+	/* initialize out coin flag (musobana) */
 	musobana_outcoin_flag = 1;
 }
 
@@ -297,10 +296,12 @@ static READ16_HANDLER( musobana_inputport_0_r )
 
 static READ16_HANDLER( musobana_inputport_1_r )
 {
-	// tmp68301_parallel_interface[0x05]
-	//  bit 0   coin counter
-	//  bit 2   motor on
-	//  bit 3   coin lock
+	/*
+	 * tmp68301_parallel_interface[0x05]
+	 *  bit 0   coin counter
+	 *  bit 2   motor on
+	 *  bit 3   coin lock
+	 */
 
 	if (tmp68301_parallel_interface_r(0x0005, 0x00ff) & 0x0004) musobana_outcoin_flag ^= 1;
 	else musobana_outcoin_flag = 1;
@@ -319,7 +320,7 @@ static ADDRESS_MAP_START( niyanpai_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x040000, 0x040fff) AM_READ(MRA16_RAM)
 
 	AM_RANGE(0x0a0000, 0x0a08ff) AM_READ(niyanpai_palette_r)
-	AM_RANGE(0x0a0900, 0x0a11ff) AM_READ(MRA16_RAM)				// palette work ram?
+	AM_RANGE(0x0a0900, 0x0a11ff) AM_READ(MRA16_RAM)				/* palette work ram? */
 
 	AM_RANGE(0x0bf800, 0x0bffff) AM_READ(MRA16_RAM)
 
@@ -343,15 +344,15 @@ static ADDRESS_MAP_START( niyanpai_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x040000, 0x040fff) AM_WRITE(MWA16_RAM) AM_BASE(&generic_nvram16) AM_SIZE(&generic_nvram_size)
 
 	AM_RANGE(0x0a0000, 0x0a08ff) AM_WRITE(niyanpai_palette_w)
-	AM_RANGE(0x0a0900, 0x0a11ff) AM_WRITE(MWA16_RAM)			// palette work ram?
+	AM_RANGE(0x0a0900, 0x0a11ff) AM_WRITE(MWA16_RAM)			/* palette work ram? */
 
 	AM_RANGE(0x0bf800, 0x0bffff) AM_WRITE(MWA16_RAM)
 
 	AM_RANGE(0x200000, 0x200001) AM_WRITE(niyanpai_sound_w)
 
-	AM_RANGE(0x200200, 0x200201) AM_WRITE(MWA16_NOP)			// unknown
-	AM_RANGE(0x240000, 0x240009) AM_WRITE(MWA16_NOP)			// unknown
-	AM_RANGE(0x240200, 0x2403ff) AM_WRITE(MWA16_NOP)			// unknown
+	AM_RANGE(0x200200, 0x200201) AM_WRITE(MWA16_NOP)			/* unknown */
+	AM_RANGE(0x240000, 0x240009) AM_WRITE(MWA16_NOP)			/* unknown */
+	AM_RANGE(0x240200, 0x2403ff) AM_WRITE(MWA16_NOP)			/* unknown */
 
 	AM_RANGE(0x240400, 0x24041f) AM_WRITE(niyanpai_blitter_0_w)
 	AM_RANGE(0x240420, 0x24043f) AM_WRITE(niyanpai_clut_0_w)
@@ -378,7 +379,7 @@ static ADDRESS_MAP_START( musobana_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x040000, 0x040fff) AM_READ(MRA16_RAM)
 
 	AM_RANGE(0x0a0000, 0x0a08ff) AM_READ(niyanpai_palette_r)
-	AM_RANGE(0x0a0900, 0x0a11ff) AM_READ(MRA16_RAM)				// palette work ram?
+	AM_RANGE(0x0a0900, 0x0a11ff) AM_READ(MRA16_RAM)				/* palette work ram? */
 
 	AM_RANGE(0x0a8000, 0x0a87ff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x0bf800, 0x0bffff) AM_READ(MRA16_RAM)
@@ -403,16 +404,16 @@ static ADDRESS_MAP_START( musobana_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x040000, 0x040fff) AM_WRITE(MWA16_RAM)
 
 	AM_RANGE(0x0a0000, 0x0a08ff) AM_WRITE(niyanpai_palette_w)
-	AM_RANGE(0x0a0900, 0x0a11ff) AM_WRITE(MWA16_RAM)			// palette work ram?
+	AM_RANGE(0x0a0900, 0x0a11ff) AM_WRITE(MWA16_RAM)			/* palette work ram? */
 
 	AM_RANGE(0x0a8000, 0x0a87ff) AM_WRITE(MWA16_RAM) AM_BASE(&generic_nvram16) AM_SIZE(&generic_nvram_size)
 	AM_RANGE(0x0bf800, 0x0bffff) AM_WRITE(MWA16_RAM)
 
 	AM_RANGE(0x200000, 0x200001) AM_WRITE(niyanpai_sound_w)
 
-	AM_RANGE(0x200200, 0x200201) AM_WRITE(musobana_inputport_w)	// inputport select
-	AM_RANGE(0x240000, 0x240009) AM_WRITE(MWA16_NOP)			// unknown
-	AM_RANGE(0x240200, 0x2403ff) AM_WRITE(MWA16_NOP)			// unknown
+	AM_RANGE(0x200200, 0x200201) AM_WRITE(musobana_inputport_w)	/* inputport select */
+	AM_RANGE(0x240000, 0x240009) AM_WRITE(MWA16_NOP)			/* unknown */
+	AM_RANGE(0x240200, 0x2403ff) AM_WRITE(MWA16_NOP)			/* unknown */
 
 	AM_RANGE(0x240400, 0x24041f) AM_WRITE(niyanpai_blitter_0_w)
 	AM_RANGE(0x240420, 0x24043f) AM_WRITE(niyanpai_clut_0_w)
@@ -439,7 +440,7 @@ static ADDRESS_MAP_START( mhhonban_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x040000, 0x040fff) AM_READ(MRA16_RAM)
 
 	AM_RANGE(0x060000, 0x0608ff) AM_READ(niyanpai_palette_r)
-	AM_RANGE(0x060900, 0x0611ff) AM_READ(MRA16_RAM)				// palette work ram?
+	AM_RANGE(0x060900, 0x0611ff) AM_READ(MRA16_RAM)				/* palette work ram? */
 	AM_RANGE(0x07f800, 0x07ffff) AM_READ(MRA16_RAM)
 
 	AM_RANGE(0x0a8000, 0x0a87ff) AM_READ(MRA16_RAM)
@@ -465,7 +466,7 @@ static ADDRESS_MAP_START( mhhonban_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x040000, 0x040fff) AM_WRITE(MWA16_RAM)
 
 	AM_RANGE(0x060000, 0x0608ff) AM_WRITE(niyanpai_palette_w)
-	AM_RANGE(0x060900, 0x0611ff) AM_WRITE(MWA16_RAM)			// palette work ram?
+	AM_RANGE(0x060900, 0x0611ff) AM_WRITE(MWA16_RAM)			/* palette work ram? */
 	AM_RANGE(0x07f800, 0x07ffff) AM_WRITE(MWA16_RAM)
 
 	AM_RANGE(0x0a8000, 0x0a87ff) AM_WRITE(MWA16_RAM) AM_BASE(&generic_nvram16) AM_SIZE(&generic_nvram_size)
@@ -473,9 +474,9 @@ static ADDRESS_MAP_START( mhhonban_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 
 	AM_RANGE(0x200000, 0x200001) AM_WRITE(niyanpai_sound_w)
 
-	AM_RANGE(0x200200, 0x200201) AM_WRITE(musobana_inputport_w)	// inputport select
-	AM_RANGE(0x240000, 0x240009) AM_WRITE(MWA16_NOP)			// unknown
-	AM_RANGE(0x240200, 0x2403ff) AM_WRITE(MWA16_NOP)			// unknown
+	AM_RANGE(0x200200, 0x200201) AM_WRITE(musobana_inputport_w)	/* inputport select */
+	AM_RANGE(0x240000, 0x240009) AM_WRITE(MWA16_NOP)			/* unknown */
+	AM_RANGE(0x240200, 0x2403ff) AM_WRITE(MWA16_NOP)			/* unknown */
 
 	AM_RANGE(0x240400, 0x24041f) AM_WRITE(niyanpai_blitter_0_w)
 	AM_RANGE(0x240420, 0x24043f) AM_WRITE(niyanpai_clut_0_w)
@@ -578,14 +579,14 @@ INPUT_PORTS_START( niyanpai )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
 	PORT_START	/* (2) PORT 0 */
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )			// COIN1
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )			// COIN2
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_START3 )			// CREDIT CLEAR
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_START2 )			// START2
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE2 )		// ANALYZER
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_START1 )			// START1
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )		// ?
- 	PORT_SERVICE( 0x80, IP_ACTIVE_LOW )					// TEST
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )			/* COIN1 */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )			/* COIN2 */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_START3 )			/* CREDIT CLEAR */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_START2 )			/* START2 */
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE2 )		/* ANALYZER */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_START1 )			/* START1 */
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )		/* ? */
+ 	PORT_SERVICE( 0x80, IP_ACTIVE_LOW )					/* TEST */
 
 	PORT_START	/* (3) PLAYER-1 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
@@ -610,7 +611,7 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( musobana )
 
-	// I don't have manual for this game.
+	/* I don't have manual for this game. */
 
 	PORT_START	/* (0) DIPSW-A */
 	PORT_DIPNAME( 0x03, 0x03, "Game Out" )
@@ -661,14 +662,14 @@ INPUT_PORTS_START( musobana )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
 	PORT_START	/* (2) PORT 0 */
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )			// COIN1
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )			// COIN2
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_START3 )			// CREDIT CLEAR
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE3 )		// MEMORY RESET
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE2 )		// ANALYZER
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNUSED )			// OUT COIN
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )			/* COIN1 */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )			/* COIN2 */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_START3 )			/* CREDIT CLEAR */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE3 )		/* MEMORY RESET */
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE2 )		/* ANALYZER */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNUSED )			/* OUT COIN */
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
- 	PORT_SERVICE( 0x80, IP_ACTIVE_LOW )					// TEST
+ 	PORT_SERVICE( 0x80, IP_ACTIVE_LOW )					/* TEST */
 
 	NBMJCTRL_PORT1	/* (3)  PORT 1-1 */
 	NBMJCTRL_PORT2	/* (4)  PORT 1-2 */
@@ -685,7 +686,7 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( 4psimasy )
 
-	// I don't have manual for this game.
+	/* I don't have manual for this game. */
 
 	PORT_START	/* (0) DIPSW-A */
 	PORT_DIPNAME( 0x01, 0x01, "DIPSW 1-1" )
@@ -740,14 +741,14 @@ INPUT_PORTS_START( 4psimasy )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
 	PORT_START	/* (2) PORT 0 */
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )			// COIN1
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )			// COIN2
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_START3 )			// CREDIT CLEAR
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE3 )		// MEMORY RESET
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE2 )		// ANALYZER
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNUSED )			// OUT COIN
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )			/* COIN1 */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )			/* COIN2 */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_START3 )			/* CREDIT CLEAR */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE3 )		/* MEMORY RESET */
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE2 )		/* ANALYZER */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNUSED )			/* OUT COIN */
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
- 	PORT_SERVICE( 0x80, IP_ACTIVE_LOW )					// TEST
+ 	PORT_SERVICE( 0x80, IP_ACTIVE_LOW )					/* TEST */
 
 	NBMJCTRL_PORT1	/* (3)  PORT 1-1 */
 	NBMJCTRL_PORT2	/* (4)  PORT 1-2 */
@@ -764,7 +765,7 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( mhhonban )
 
-	// I don't have manual for this game.
+	/* I don't have manual for this game. */
 
 	PORT_START	/* (0) DIPSW-A */
 	PORT_DIPNAME( 0x01, 0x01, "DIPSW 1-1" )
@@ -819,14 +820,14 @@ INPUT_PORTS_START( mhhonban )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
 	PORT_START	/* (2) PORT 0 */
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )			// COIN1
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )			// COIN2
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_START3 )			// CREDIT CLEAR
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE3 )		// MEMORY RESET
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE2 )		// ANALYZER
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNUSED )			// OUT COIN
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )			/* COIN1 */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )			/* COIN2 */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_START3 )			/* CREDIT CLEAR */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE3 )		/* MEMORY RESET */
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE2 )		/* ANALYZER */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNUSED )			/* OUT COIN */
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
- 	PORT_SERVICE( 0x80, IP_ACTIVE_LOW )					// TEST
+ 	PORT_SERVICE( 0x80, IP_ACTIVE_LOW )					/* TEST */
 
 	NBMJCTRL_PORT1	/* (3)  PORT 1-1 */
 	NBMJCTRL_PORT2	/* (4)  PORT 1-2 */

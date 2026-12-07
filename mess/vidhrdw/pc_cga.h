@@ -4,8 +4,11 @@
 #include "includes/crtc6845.h"
 #include "vidhrdw/pc_video.h"
 
-#define CGA_PALETTE_SETS 83	/* one for colour, one for mono,
-				 * 81 for colour composite */
+#define CGA_PALETTE_SETS 83
+/*
+ * one for colour, one for mono,
+ * 81 for colour composite
+ */
 
 extern unsigned char cga_palette[CGA_PALETTE_SETS * 16][3];
 extern unsigned short cga_colortable[256*2 + 16*2 + 96*4];
@@ -33,7 +36,7 @@ WRITE8_HANDLER ( pc1512_videoram_w );
 
 #define CGA_FONT		(input_port_20_r(0)&3)
 
-//internal use
+/* internal use */
 void pc_cga_cursor(struct crtc6845_cursor *cursor);
 
 

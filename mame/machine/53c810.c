@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:smf
-/* LSI Logic LSI53C810A PCI to SCSI I/O Processor */
+/*
+ * LSI Logic LSI53C810A PCI to SCSI I/O Processor
+ */
 
 #include "driver.h"
 #include "53c810.h"
@@ -51,8 +53,8 @@ static struct {
 
 	struct
 	{
-		void *data;		// device's "this" pointer
-		pSCSIDispatch handler;	// device's handler routine
+		void *data;		/* device's "this" pointer */
+		pSCSIDispatch handler;	/* device's handler routine */
 	} devices[8];
 
 	UINT32 (* fetch)(UINT32 dsp);
@@ -122,15 +124,15 @@ static void dmaop_block_move(void)
 	address = FETCH();
 	count = lsi810.dcmd & 0x00ffffff;
 
-	// normal indirect
+	/* normal indirect */
 	if (lsi810.dcmd & 0x20000000)
 		address = intf->fetch(address);
 
-	// table indirect
+	/* table indirect */
 	if (lsi810.dcmd & 0x10000000)
 	{
 		dsps = (INT32)address&0xffffff;
-		// sign extend
+		/* sign extend */
 		if (dsps & 0x00800000)
 		{
 			dsps |= 0xff000000;
@@ -173,11 +175,11 @@ static void dmaop_select(void)
 		/* initiator mode */
 		logerror("53c810: SELECT: our ID %d, target ID %d\n", lsi810.scid&7, (lsi810.dcmd>>16)&7);
 
-		lsi810.sstat1 &= ~0x07;	// clear current bus phase
-		if (lsi810.dcmd & 0x01000000)	// select with ATN
+		lsi810.sstat1 &= ~0x07;	/* clear current bus phase */
+		if (lsi810.dcmd & 0x01000000)	/* select with ATN */
 		{
 			printf("53c810: want select with ATN, setting message phase\n");
-			lsi810.sstat1 |= 0x7;	// ATN means we want message in phase
+			lsi810.sstat1 |= 0x7;	/* ATN means we want message in phase */
 		}
 	}
 }
@@ -227,22 +229,22 @@ static void dmaop_set(void)
 	/* initiator mode */
 	if (lsi810.dcmd & 0x8)
 	{
-		// set ATN in SOCL
+		/* set ATN in SOCL */
 		lsi810.socl |= 0x08;
 	}
 	if (lsi810.dcmd & 0x40)
 	{
-		// set ACK in SOCL
+		/* set ACK in SOCL */
 		lsi810.socl |= 0x40;
 	}
 	if (lsi810.dcmd & 0x200)
 	{
-		// set target mode
+		/* set target mode */
 		lsi810.scntl0 |= 0x01;
 	}
 	if (lsi810.dcmd & 0x400)
 	{
-		// set carry in ALU
+		/* set carry in ALU */
 		lsi810.carry = 1;
 	}
 }
@@ -256,22 +258,22 @@ static void dmaop_clear(void)
 	/* initiator mode */
 	if (lsi810.dcmd & 0x8)
 	{
-		//  clear ATN in SOCL
+		/* clear ATN in SOCL */
 		lsi810.socl &= ~0x08;
 	}
 	if (lsi810.dcmd & 0x40)
 	{
-		// clear ACK in SOCL
+		/* clear ACK in SOCL */
 		lsi810.socl &= ~0x40;
 	}
 	if (lsi810.dcmd & 0x200)
 	{
-		// clear target mode
+		/* clear target mode */
 		lsi810.scntl0 &= ~0x01;
 	}
 	if (lsi810.dcmd & 0x400)
 	{
-		// clear carry in ALU
+		/* clear carry in ALU */
 		lsi810.carry = 0;
 	}
 }
@@ -295,12 +297,14 @@ static int scripts_compute_branch(void)
 {
 	int dtest, ptest, wanted, passed;
 
-//        |jump if true
-// 878b0000   ||compare data
-// 1000 0111 1000 1011 0000 0000 0000 0000
-//   |   |rel   ||wait valid phase
-//   |      |compare phase
-//   |desired phase: message in
+/*
+ *        |jump if true
+ * 878b0000   ||compare data
+ * 1000 0111 1000 1011 0000 0000 0000 0000
+ *   |   |rel   ||wait valid phase
+ *   |      |compare phase
+ *   |desired phase: message in
+ */
 
 	if (lsi810.dcmd & 0x00200000)
 	{
@@ -312,17 +316,17 @@ static int scripts_compute_branch(void)
 		fatalerror("LSI53C810: jump with interrupt on the fly not implemented");
 	}
 
-	// set desired result to take jump
+	/* set desired result to take jump */
 	wanted = (lsi810.dcmd & 0x00080000) ? 1 : 0;
-	// default to passing the tests in case they're disabled
+	/* default to passing the tests in case they're disabled */
 	dtest = ptest = wanted;
 
-	// phase test?
+	/* phase test? */
 	if (lsi810.dcmd & 0x00020000)
 	{
 		logerror("53c810: phase test.  current: %x.  target: %x\n", lsi810.sstat1 & 7, (lsi810.dcmd>>24)&7);
 
-		// do the phases match?
+		/* do the phases match? */
 		if (((lsi810.dcmd>>24)&7) == (lsi810.sstat1 & 7))
 		{
 			ptest = 1;
@@ -333,13 +337,13 @@ static int scripts_compute_branch(void)
 		}
 	}
 
-	// data test?
+	/* data test? */
 	if (lsi810.dcmd & 0x00040000)
 	{
 		logerror("53c810: data test.  target: %x [not yet implemented]\n", lsi810.dcmd&0xff);
 }
 
-	// if all conditions go, take the jump
+	/* if all conditions go, take the jump */
 	passed = 0;
 	if ((ptest == dtest) && (dtest == wanted))
 	{
@@ -361,7 +365,7 @@ static UINT32 scripts_get_jump_dest(void)
 	/* relative or absolute addressing? */
 	if (lsi810.dcmd & 0x00800000)
 	{
-		// sign-extend the 24-bit value
+		/* sign-extend the 24-bit value */
 		if (dsps & 0x00800000)
 		{
 			dsps |= 0xff000000;
@@ -386,7 +390,7 @@ static void dmaop_jump(void)
 	}
 	else
 	{
-		FETCH();	// skip operand to continue on
+		FETCH();	/* skip operand to continue on */
 	}
 }
 
@@ -394,29 +398,29 @@ static void dmaop_call(void)
 {
 	if (scripts_compute_branch())
 	{
-		// save return address
+		/* save return address */
 		lsi810.temp = lsi810.dsp;
 
-		// and go
+		/* and go */
 		lsi810.dsp = scripts_get_jump_dest();
 	}
 	else
 	{
-		FETCH();	// skip operand to continue on
+		FETCH();	/* skip operand to continue on */
 	}
 }
 
 static void dmaop_return(void)
 {
-	// is this correct?  return only happens if the condition is true?
+	/* is this correct?  return only happens if the condition is true? */
 	if (scripts_compute_branch())
 	{
-		// restore return address
+		/* restore return address */
 		lsi810.dsp = lsi810.temp;
 	}
 	else
 	{
-		FETCH();	// skip operand to continue on
+		FETCH();	/* skip operand to continue on */
 	}
 }
 
@@ -676,7 +680,7 @@ extern void lsi53c810_init(struct LSI53C810interface *interface)
 {
 	int i;
 
-	// save interface pointer for later
+	/* save interface pointer for later */
 	intf = interface;
 
 	memset(&lsi810, 0, sizeof(lsi810));
@@ -704,7 +708,7 @@ extern void lsi53c810_init(struct LSI53C810interface *interface)
 
 	memset(devices, 0, sizeof(devices));
 
-	// try to open the devices
+	/* try to open the devices */
 	for (i = 0; i < interface->scsidevs->devs_present; i++)
 	{
 		devices[interface->scsidevs->devices[i].scsiID].handler = interface->scsidevs->devices[i].handler;
@@ -750,12 +754,6 @@ void *lsi53c810_get_device(int id)
 
 	return NULL;
 }
-
-/*************************************
- *
- *  Disassembler
- *
- *************************************/
 
 static UINT32 lsi53c810_dasm_fetch(UINT32 pc)
 {

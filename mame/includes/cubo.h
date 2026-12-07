@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mariusz Wojcieszek
-/* Cubo CD32 interfaces */
+/*
+ * Cubo CD32 interfaces
+ */
 
 #ifndef CUBO_H
 #define CUBO_H

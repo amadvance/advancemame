@@ -1,11 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese, Miodrag Milanovic, Carl
-/******************************************************************************
-
-	i82720.h
-	Video driver for the Intel 82720 and NEC uPD7220 GDC.
-
-******************************************************************************/
+/*
+ * Video driver for the Intel 82720 and NEC uPD7220 GDC.
+ */
 
 #ifndef __I82720_H__
 #define __I82720_H__

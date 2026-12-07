@@ -1,29 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    textbuf.c
-
-    Debugger text buffering engine.
-
-***************************************************************************/
+/*
+ * Debugger text buffering engine.
+ */
 
 #include "mamecore.h"
 #include "textbuf.h"
 
 
 
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
-
 #define MAX_LINE_LENGTH			250
 
 
-
-/***************************************************************************
-    TYPE DEFINITIONS
-***************************************************************************/
 
 /* typedef struct _text_buffer text_buffer; -- declared in textbuf.h */
 struct _text_buffer
@@ -42,15 +30,9 @@ struct _text_buffer
 
 
 
-/***************************************************************************
-    INLINES
-***************************************************************************/
-
-/*-------------------------------------------------
-    buffer_used - return the number of bytes
-    currently held in the buffer
--------------------------------------------------*/
-
+/**
+ * Return the number of bytes currently held in the buffer
+ */
 INLINE INT32 buffer_used(text_buffer *text)
 {
 	INT32 used = text->bufend - text->bufstart;
@@ -60,11 +42,9 @@ INLINE INT32 buffer_used(text_buffer *text)
 }
 
 
-/*-------------------------------------------------
-    buffer_space - return the number of bytes
-    available in the buffer
--------------------------------------------------*/
-
+/**
+ * Return the number of bytes available in the buffer
+ */
 INLINE INT32 buffer_space(text_buffer *text)
 {
 	return text->bufsize - buffer_used(text);
@@ -72,16 +52,9 @@ INLINE INT32 buffer_space(text_buffer *text)
 
 
 
-/***************************************************************************
-
-    Buffer object management
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    text_buffer_alloc - allocate a new text buffer
--------------------------------------------------*/
-
+/**
+ * Allocate a new text buffer
+ */
 text_buffer *text_buffer_alloc(UINT32 bytes, UINT32 lines)
 {
 	text_buffer *text;
@@ -117,11 +90,9 @@ text_buffer *text_buffer_alloc(UINT32 bytes, UINT32 lines)
 }
 
 
-/*-------------------------------------------------
-    text_buffer_free - free a previously allocated
-    text buffer
--------------------------------------------------*/
-
+/**
+ * Free a previously allocated text buffer
+ */
 void text_buffer_free(text_buffer *text)
 {
 	if (text->lineoffs)
@@ -132,10 +103,9 @@ void text_buffer_free(text_buffer *text)
 }
 
 
-/*-------------------------------------------------
-    text_buffer_clear - clear a text buffer
--------------------------------------------------*/
-
+/**
+ * Clear a text buffer
+ */
 void text_buffer_clear(text_buffer *text)
 {
 	/* reset all the buffer pointers and other bits */
@@ -155,29 +125,18 @@ void text_buffer_clear(text_buffer *text)
 
 
 
-/***************************************************************************
-
-    Adding data to the buffer
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    text_buffer_print - print data to the text
-    buffer
--------------------------------------------------*/
-
+/**
+ * Print data to the text buffer
+ */
 void text_buffer_print(text_buffer *text, const char *data)
 {
 	text_buffer_print_wrap(text, data, 10000);
 }
 
 
-/*-------------------------------------------------
-    text_buffer_print_wrap - print data to the
-    text buffer with word wrapping to a given
-    column
--------------------------------------------------*/
-
+/**
+ * Print data to the text buffer with word wrapping to a given column
+ */
 void text_buffer_print_wrap(text_buffer *text, const char *data, int wrapcol)
 {
 	INT32 stopcol = (wrapcol < MAX_LINE_LENGTH) ? wrapcol : MAX_LINE_LENGTH;
@@ -268,28 +227,18 @@ void text_buffer_print_wrap(text_buffer *text, const char *data, int wrapcol)
 
 
 
-/***************************************************************************
-
-    Reading data from the buffer
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    text_buffer_max_width - return the maximum
-    width of all lines seen so far
--------------------------------------------------*/
-
+/**
+ * Return the maximum width of all lines seen so far
+ */
 UINT32 text_buffer_max_width(text_buffer *text)
 {
 	return text->maxwidth;
 }
 
 
-/*-------------------------------------------------
-    text_buffer_num_lines - return the number of
-    lines in the text buffer
--------------------------------------------------*/
-
+/**
+ * Return the number of lines in the text buffer
+ */
 UINT32 text_buffer_num_lines(text_buffer *text)
 {
 	INT32 lines = text->lineend + 1 - text->linestart;
@@ -299,22 +248,18 @@ UINT32 text_buffer_num_lines(text_buffer *text)
 }
 
 
-/*-------------------------------------------------
-    text_buffer_line_index_to_seqnum - convert a
-    line index into a sequence number
--------------------------------------------------*/
-
+/**
+ * Convert a line index into a sequence number
+ */
 UINT32 text_buffer_line_index_to_seqnum(text_buffer *text, UINT32 index)
 {
 	return text->linestartseq + index;
 }
 
 
-/*-------------------------------------------------
-    text_buffer_get_seqnum_line - get a pointer to
-    an indexed line in the buffer
--------------------------------------------------*/
-
+/**
+ * Get a pointer to an indexed line in the buffer
+ */
 const char *text_buffer_get_seqnum_line(text_buffer *text, UINT32 seqnum)
 {
 	UINT32 numlines = text_buffer_num_lines(text);

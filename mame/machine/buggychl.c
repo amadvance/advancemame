@@ -8,13 +8,11 @@ static unsigned char from_main,from_mcu;
 static int mcu_sent = 0,main_sent = 0;
 
 
-/***************************************************************************
-
- Buggy CHallenge 68705 protection interface
-
- This is accurate. FairyLand Story seems to be identical.
-
-***************************************************************************/
+/*
+ * Buggy CHallenge 68705 protection interface
+ *
+ * This is accurate. FairyLand Story seems to be identical.
+ */
 
 static unsigned char portA_in,portA_out,ddrA;
 
@@ -36,21 +34,21 @@ WRITE8_HANDLER( buggychl_68705_ddrA_w )
 
 
 /*
- *  Port B connections:
- *  parts in [ ] are optional (not used by buggychl)
+ * Port B connections:
+ * parts in [ ] are optional (not used by buggychl)
  *
- *  all bits are logical 1 when read (+5V pullup)
+ * all bits are logical 1 when read (+5V pullup)
  *
- *  0   n.c.
- *  1   W  IRQ ack and enable latch which holds data from main Z80 memory
- *  2   W  loads latch to Z80
- *  3   W  to Z80 BUSRQ (put it on hold?)
- *  4   W  n.c.
- *  5   W  [selects Z80 memory access direction (0 = write 1 = read)]
- *  6   W  [loads the latch which holds the low 8 bits of the address of
- *               the main Z80 memory location to access]
- *  7   W  [loads the latch which holds the high 8 bits of the address of
- *               the main Z80 memory location to access]
+ * 0   n.c.
+ * 1   W  IRQ ack and enable latch which holds data from main Z80 memory
+ * 2   W  loads latch to Z80
+ * 3   W  to Z80 BUSRQ (put it on hold?)
+ * 4   W  n.c.
+ * 5   W  [selects Z80 memory access direction (0 = write 1 = read)]
+ * 6   W  [loads the latch which holds the low 8 bits of the address of
+ *              the main Z80 memory location to access]
+ * 7   W  [loads the latch which holds the high 8 bits of the address of
+ *              the main Z80 memory location to access]
  */
 
 static unsigned char portB_in,portB_out,ddrB;
@@ -88,12 +86,12 @@ WRITE8_HANDLER( buggychl_68705_ddrB_w )
 
 
 /*
- *  Port C connections:
+ * Port C connections:
  *
- *  all bits are logical 1 when read (+5V pullup)
+ * all bits are logical 1 when read (+5V pullup)
  *
- *  0   R  1 when pending command Z80->68705
- *  1   R  0 when pending command 68705->Z80
+ * 0   R  1 when pending command Z80->68705
+ * 1   R  0 when pending command 68705->Z80
  */
 
 static unsigned char portC_in,portC_out,ddrC;

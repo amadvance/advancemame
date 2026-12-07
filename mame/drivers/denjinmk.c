@@ -1,27 +1,22 @@
 // license:BSD-3-Clause
 // copyright-holders:David Graves, Angelo Salese, David Haywood, Tomasz Slanina
-/***************************************************************************
-
-Denjin Makai (c) Banpresto 1994
------------
-
-David Graves
-
-Made from MAME D-con and Toki drivers (by Bryan McPhail, Jarek Parchanski)
-
-
-Denjin Makai
-------------
-
-- Palette Ram format correct,but color offset wrong? Probably protection related,game updates paletteram with rom data (or bad program rom?)..
-
-- Needs to patch a sound-related comm to make this to work, same as SD Gundam Psycho Salamander No Kyoui (68k never writes to port 6 for whatever reason).
-
-- There are a bunch of unemulated registers, one of them seems to be a brightness control of some sort. Needs a PCB side-by-side test.
-
-- there are some ROM writes from time to time, could be a coding bug or something related to the protection.
-
-***************************************************************************/
+/*
+ * Denjin Makai (c) Banpresto 1994
+ *
+ * David Graves
+ *
+ * Made from MAME D-con and Toki drivers (by Bryan McPhail, Jarek Parchanski)
+ *
+ * Denjin Makai
+ *
+ * - Palette Ram format correct,but color offset wrong? Probably protection related,game updates paletteram with rom data (or bad program rom?)..
+ *
+ * - Needs to patch a sound-related comm to make this to work, same as SD Gundam Psycho Salamander No Kyoui (68k never writes to port 6 for whatever reason).
+ *
+ * - There are a bunch of unemulated registers, one of them seems to be a brightness control of some sort. Needs a PCB side-by-side test.
+ *
+ * - there are some ROM writes from time to time, could be a coding bug or something related to the protection.
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -31,9 +26,9 @@ Denjin Makai
 #include "includes/denjinmk.h"
 
 
-/*****************************************************************************/
-
-/* did they swap the lines, or does the protection device swap the words during the DMA?? */
+/**
+ * Did they swap the lines, or does the protection device swap the words during the DMA??
+ */
 WRITE16_HANDLER( denjin_paletteram16_xBBBBBGGGGGRRRRR_word_w )
 {
 	offset^=1;
@@ -59,8 +54,6 @@ static ADDRESS_MAP_START( denjinmk_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x11f000, 0x11ffff) AM_RAM
 ADDRESS_MAP_END
 
-
-/*****************************************************************************/
 
 INPUT_PORTS_START( denjinmk )
 	PORT_START	/* coin inputs read through sound cpu, an impulse of 4 frame is too much for this game, especially for coin 2 */
@@ -178,8 +171,6 @@ INPUT_PORTS_START( denjinmk )
 INPUT_PORTS_END
 
 
-/*****************************************************************************/
-
 static const gfx_layout denjinmk_new_charlayout =
 {
 	8,8,
@@ -232,11 +223,7 @@ static const gfx_decode denjinmk_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/*****************************************************************************/
-
 SEIBU_SOUND_SYSTEM_YM2151_HARDWARE
-
-/*****************************************************************************/
 
 static MACHINE_DRIVER_START( denjinmk )
 
@@ -268,79 +255,74 @@ MACHINE_DRIVER_END
 
 
 /*
-
-Denjin Makai
-Banpresto, 1994
-
-This game runs on early 90's Seibu hardware.
-(i.e. Raiden II, Godzilla, Seibu Cup Soccer, Legionairre, Heated Barrel etc).
-The PCB looks to have been converted from some other game (a lot of flux traces are
-left on the PCB). The game might be a simple ROM swap for some other Seibu-based game.
-
-
-PCB Layout
-----------
-
-|-----------------------------------------------------|
-|LA4460   YM2151   M6295  ROM6  ROM5  Z80       PAL6  |
-|                                     6116      PAL9  |
-|        SEI0100BU   SEI0220BP  14.31818MHz           |
-|                                                     |
-|        6116                                         |
-|                              OBJ-0-3     OBJ-6-7    |
-|J       6116      SEI0211                            |
-|A                             OBJ-4-5     OBJ-8-9    |
-|M                                                    |
-|M                        ROM1     ROM3      62256    |
-|M                                           62256    |
-|                         ROM2     ROM4      62256    |
-|     DSW1   S68E08  PAL7                    62256    |
-|     DSW2                PAL6  PAL3                  |
-|SEI0200                                              |
-|     6264                                            |
-|     6264                   COPX-D2                  |
-|                                             SEI1000 |
-|BG-1-AB            ROM7         PAL2  PAL1           |
-|                                                     |
-|BG-2-AB   BG-3-AB  ROM8  20MHz  PAL5  68000          |
-|-----------------------------------------------------|
-Notes:
-      68000 clock  : 10.000MHz (20 / 2)
-      Z80 clock    : 3.579545MHz (14.31818 / 4)
-      YM2151 clock : 3.579545MHz (14.31818 / 4)
-      M6295 clock  : 1.000MHz, sample rate = M6295 clock / 132
-      VSync        : 56Hz
-
-      62256    : 32K x8 SRAM
-      6264     : 8K  x8 SRAM
-      6116     : 2K  x8 SRAM
-      SEI0200  : Custom Seibu QFP100 also stamped TC110G21AF
-      SEI1000  : Custom Seibu QFP184 also stamped SB01-001
-      SEI0211  : Custom Seibu QFP128
-      SEI0100BU: Custom Seibu SDIP64 also stamped YM3931
-      SEI0220BP: Custom Seibu QFP80
-
-      ROMs 1, 2, 3, 4   Main program   27C020 EPROM
-      ROM  6            OKI samples    27C020 EPROM
-      ROM  5            Sound program  27C512 EPROM
-      ROMs 7 and 8      Graphics       27C512 EPROM
-      ROMs BG*          Graphics       8M Mask ROM
-      ROMs OBJ*         Graphics       8M Mask ROM
-      COPX-D2           ?              4M Mask ROM
-
-      PAL1 : type AMI 18CV8PC,    labelled 'S68E01'
-      PAL2 : type MMI PAL16L8ACN, labelled 'S68E02'
-      PAL3 : type MMI PAL16L8ACN, labelled 'S68E03'
-      PAL4 : type AMI 18CV8PC,    labelled 'S68E04'
-      PAL5 : type AMI 18CV8PC,    labelled 'S68E05T'
-      PAL6 : type AMI 18CV8PC,    labelled 'S68E06T'
-      PAL7 : type AMI 18CV8PC,    labelled 'S68E07'
-      PAL9 : type MMI PAL16L8ACN, labelled 'S68E09'
-
-      S68E08 : PROM type 82S147, labelled 'S68E08'
-
-
-*/
+ * Denjin Makai
+ * Banpresto, 1994
+ *
+ * This game runs on early 90's Seibu hardware.
+ * (i.e. Raiden II, Godzilla, Seibu Cup Soccer, Legionairre, Heated Barrel etc).
+ * The PCB looks to have been converted from some other game (a lot of flux traces are
+ * left on the PCB). The game might be a simple ROM swap for some other Seibu-based game.
+ *
+ * PCB Layout
+ *
+ * |-----------------------------------------------------|
+ * |LA4460   YM2151   M6295  ROM6  ROM5  Z80       PAL6  |
+ * |                                     6116      PAL9  |
+ * |        SEI0100BU   SEI0220BP  14.31818MHz           |
+ * |                                                     |
+ * |        6116                                         |
+ * |                              OBJ-0-3     OBJ-6-7    |
+ * |J       6116      SEI0211                            |
+ * |A                             OBJ-4-5     OBJ-8-9    |
+ * |M                                                    |
+ * |M                        ROM1     ROM3      62256    |
+ * |M                                           62256    |
+ * |                         ROM2     ROM4      62256    |
+ * |     DSW1   S68E08  PAL7                    62256    |
+ * |     DSW2                PAL6  PAL3                  |
+ * |SEI0200                                              |
+ * |     6264                                            |
+ * |     6264                   COPX-D2                  |
+ * |                                             SEI1000 |
+ * |BG-1-AB            ROM7         PAL2  PAL1           |
+ * |                                                     |
+ * |BG-2-AB   BG-3-AB  ROM8  20MHz  PAL5  68000          |
+ * |-----------------------------------------------------|
+ * Notes:
+ *       68000 clock  : 10.000MHz (20 / 2)
+ *       Z80 clock    : 3.579545MHz (14.31818 / 4)
+ *       YM2151 clock : 3.579545MHz (14.31818 / 4)
+ *       M6295 clock  : 1.000MHz, sample rate = M6295 clock / 132
+ *       VSync        : 56Hz
+ *
+ *       62256    : 32K x8 SRAM
+ *       6264     : 8K  x8 SRAM
+ *       6116     : 2K  x8 SRAM
+ *       SEI0200  : Custom Seibu QFP100 also stamped TC110G21AF
+ *       SEI1000  : Custom Seibu QFP184 also stamped SB01-001
+ *       SEI0211  : Custom Seibu QFP128
+ *       SEI0100BU: Custom Seibu SDIP64 also stamped YM3931
+ *       SEI0220BP: Custom Seibu QFP80
+ *
+ *       ROMs 1, 2, 3, 4   Main program   27C020 EPROM
+ *       ROM  6            OKI samples    27C020 EPROM
+ *       ROM  5            Sound program  27C512 EPROM
+ *       ROMs 7 and 8      Graphics       27C512 EPROM
+ *       ROMs BG*          Graphics       8M Mask ROM
+ *       ROMs OBJ*         Graphics       8M Mask ROM
+ *       COPX-D2           ?              4M Mask ROM
+ *
+ *       PAL1 : type AMI 18CV8PC,    labelled 'S68E01'
+ *       PAL2 : type MMI PAL16L8ACN, labelled 'S68E02'
+ *       PAL3 : type MMI PAL16L8ACN, labelled 'S68E03'
+ *       PAL4 : type AMI 18CV8PC,    labelled 'S68E04'
+ *       PAL5 : type AMI 18CV8PC,    labelled 'S68E05T'
+ *       PAL6 : type AMI 18CV8PC,    labelled 'S68E06T'
+ *       PAL7 : type AMI 18CV8PC,    labelled 'S68E07'
+ *       PAL9 : type MMI PAL16L8ACN, labelled 'S68E09'
+ *
+ *       S68E08 : PROM type 82S147, labelled 'S68E08'
+ */
 
 ROM_START( denjinmk )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )	/* 68000 code */

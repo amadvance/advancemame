@@ -1,25 +1,23 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-    Bazooka (Taito do Brasil), 1977, TTL
-    Driver by Antonio "Nino MegaDriver" Tornisiello.
-
-    Simulated Audio Hardware
-
-    Original game hardware set had it's own analog sound card for generating
-    each vehicle sound and the fire and explosion FX, using simple circuitry
-    basic TTLs and counters. For vehicles and fire discrete frequencies are
-    generated, for the explosion it plays everything at the same time to
-    simulate a noise effect.
-
-    This implementation uses a four-chip setup for simulation:
-    - SN76496 #0 @ 640kHz:  For standard vehicle tones (Jeep, Truck, etc.).
-    - SN76496 #1 @ 640kHz:  For 80Hz low-frequency tank sound.
-    - SN76496 #2 @ 3.57MHz: For fire and explosion noise effects.
-    - SN76496 #3 @ 3.57MHz: For ambulance siren.
-
-**************************************************************************/
+/*
+ * Bazooka (Taito do Brasil), 1977, TTL
+ * Driver by Antonio "Nino MegaDriver" Tornisiello.
+ *
+ * Simulated Audio Hardware
+ *
+ * Original game hardware set had it's own analog sound card for generating
+ * each vehicle sound and the fire and explosion FX, using simple circuitry
+ * basic TTLs and counters. For vehicles and fire discrete frequencies are
+ * generated, for the explosion it plays everything at the same time to
+ * simulate a noise effect.
+ *
+ * This implementation uses a four-chip setup for simulation:
+ * - SN76496 #0 @ 640kHz:  For standard vehicle tones (Jeep, Truck, etc.).
+ * - SN76496 #1 @ 640kHz:  For 80Hz low-frequency tank sound.
+ * - SN76496 #2 @ 3.57MHz: For fire and explosion noise effects.
+ * - SN76496 #3 @ 3.57MHz: For ambulance siren.
+ */
 
 #include "driver.h"
 #include "sound/sn76496.h"
@@ -27,7 +25,9 @@
 
 int bazooka_effect_timer = 0;
 
-/* Plays vehicle sound on Chip #0. Handles lines 0, 1, and 2. */
+/**
+ * Plays vehicle sound on Chip #0. Handles lines 0, 1, and 2.
+ */
 void bazooka_vehicle_sound(int line, int freq, int volume)
 {
 
@@ -54,7 +54,9 @@ void bazooka_vehicle_sound(int line, int freq, int volume)
   }
 }
 
-/* Turns off the sound for a specific vehicle line on Chip #0 */
+/**
+ * Turns off the sound for a specific vehicle line on Chip #0
+ */
 void bazooka_vehicle_sound_off(int line)
 {
   switch (line)
@@ -65,7 +67,9 @@ void bazooka_vehicle_sound_off(int line)
   }
 }
 
-/* Plays a pure 80 Hz tone on the Tank chip with specified volume. */
+/**
+ * Plays a pure 80 Hz tone on the Tank chip with specified volume.
+ */
 void bazooka_tank_sound(int volume)
 {
   int divisor = 500;
@@ -77,13 +81,17 @@ void bazooka_tank_sound(int volume)
   SN76496_1_w(0, 0x90 | sn_volume);
 }
 
-/* Mutes the tank sound channel on Chip #1 */
+/**
+ * Mutes the tank sound channel on Chip #1
+ */
 void bazooka_tank_sound_off(void)
 {
   SN76496_1_w(0, 0x9F);
 }
 
-/* Plays the ambulance siren on its dedicated chip (Chip #3) */
+/**
+ * Plays the ambulance siren on its dedicated chip (Chip #3)
+ */
 void bazooka_ambulance_sound(int freq, int volume)
 {
   int sn_volume = 15 - (volume & 0x0f);
@@ -93,22 +101,26 @@ void bazooka_ambulance_sound(int freq, int volume)
   SN76496_3_w(0, 0x90 | sn_volume);
 }
 
-/* Mutes the ambulance sound channel on Chip #3 */
+/**
+ * Mutes the ambulance sound channel on Chip #3
+ */
 void bazooka_ambulance_sound_off(void)
 {
   SN76496_3_w(0, 0x9F);
 }
 
-/* Plays fire/explosion on the dedicated effects chip (Chip #2) */
+/**
+ * Plays fire/explosion on the dedicated effects chip (Chip #2)
+ */
 void bazooka_effects_sound(int type)
 {
-  if (type == 0) // Fire
+  if (type == 0) /* Fire */
   {
     /* Generate a high-frequency NOISE ("hiss"), not a tone */
     SN76496_2_w(0, 0b11100000 | 0b00000111);
     /* Set the noise volume to maximum */
     bazooka_noise_set_volume(15);
-  } else {// Explosion
+  } else { /* Explosion */
     /* The explosion still uses low-frequency white noise */
     SN76496_2_w(0, 0xE0 | 0x06);
     SN76496_2_w(0, 0xF0 | 0);
@@ -116,7 +128,9 @@ void bazooka_effects_sound(int type)
   }
 }
 
-/* Sets the volume for the Noise channel on the effects chip */
+/**
+ * Sets the volume for the Noise channel on the effects chip
+ */
 void bazooka_noise_set_volume(int volume)
 {
   int sn_volume = 15 - (volume & 0x0f);
@@ -124,7 +138,9 @@ void bazooka_noise_set_volume(int volume)
   SN76496_2_w(0, 0xF0 | sn_volume);
 }
 
-/* Mutes all channels on all chips */
+/**
+ * Mutes all channels on all chips
+ */
 void bazooka_sound_off(void)
 {
     /* Mute Chip 0 (Vehicles) */

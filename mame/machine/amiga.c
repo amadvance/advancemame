@@ -1,26 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi, Aaron Giles, Mariusz Wojcieszek
-/***************************************************************************
-
-    Amiga Computer / Arcadia Game System
-
-    Driver by:
-
-    Ernesto Corvi & Mariusz Wojcieszek
-
-***************************************************************************/
+/*
+ * Amiga Computer / Arcadia Game System
+ *
+ * Driver by:
+ *
+ * Ernesto Corvi & Mariusz Wojcieszek
+ */
 
 #include "driver.h"
 #include "includes/amiga.h"
 #include "cpu/m68000/m68000.h"
 #include "machine/6526cia.h"
 
-
-/*************************************
- *
- *  Debugging
- *
- *************************************/
 
 #define LOG_CUSTOM	0
 #define LOG_CIA		0
@@ -29,22 +21,10 @@
 
 
 
-/*************************************
- *
- *  Constants
- *
- *************************************/
-
 /* 715909 Hz for NTSC, 709379 for PAL */
 #define O2_TIMER_RATE		(TIME_IN_HZ(Machine->drv->cpu[0].cpu_clock / 10))
 
 
-
-/*************************************
- *
- *  Type definitions
- *
- *************************************/
 
 typedef struct _autoconfig_device autoconfig_device;
 struct _autoconfig_device
@@ -55,12 +35,6 @@ struct _autoconfig_device
 };
 
 
-
-/*************************************
- *
- *  Globals
- *
- *************************************/
 
 UINT16 *amiga_chip_ram;
 UINT32 *amiga_chip_ram32;
@@ -160,12 +134,6 @@ const char *amiga_custom_names[0x100] =
 
 
 
-/*************************************
- *
- *  Prototypes
- *
- *************************************/
-
 static mame_timer *amiga_irq_timer;
 static mame_timer *amiga_blitter_timer;
 static void amiga_irq_delayed(int param);
@@ -176,12 +144,6 @@ static void amiga_cia_0_irq(int state);
 static void amiga_cia_1_irq(int state);
 
 
-
-/*************************************
- *
- *  Machine config/reset
- *
- *************************************/
 
 void amiga_machine_config(const amiga_machine_interface *intf)
 {
@@ -248,12 +210,6 @@ MACHINE_RESET( amiga )
 
 
 
-/*************************************
- *
- *  Per scanline callback
- *
- *************************************/
-
 INTERRUPT_GEN( amiga_scanline_callback )
 {
 	int scanline = (IS_AGA(amiga_intf) ? 311 : 261) - cpu_getiloops();
@@ -286,12 +242,6 @@ INTERRUPT_GEN( amiga_scanline_callback )
 }
 
 
-
-/*************************************
- *
- *  Interrupt management
- *
- *************************************/
 
 static void update_irqs(void)
 {
@@ -341,12 +291,6 @@ static void amiga_irq_delayed(int param)
 
 
 
-/*************************************
- *
- *  Standard joystick conversion
- *
- *************************************/
-
 UINT32 amiga_joystick_convert(void *param)
 {
 	UINT8 bits = readinputportbytag(param);
@@ -362,12 +306,6 @@ UINT32 amiga_joystick_convert(void *param)
 }
 
 
-
-/*************************************
- *
- *  Ascending blitter variant
- *
- *************************************/
 
 static unsigned int blit_ascending(void)
 {
@@ -489,12 +427,6 @@ static unsigned int blit_ascending(void)
 }
 
 
-
-/*************************************
- *
- *  Descending blitter variant
- *
- *************************************/
 
 static unsigned int blit_descending(void)
 {
@@ -637,12 +569,6 @@ static unsigned int blit_descending(void)
 }
 
 
-
-/*************************************
- *
- *  Line drawing blitter variant
- *
- *************************************/
 
 
 static unsigned int blit_line(void)
@@ -793,12 +719,6 @@ static unsigned int blit_line(void)
 
 
 
-/*************************************
- *
- *  Blitter deferred callback
- *
- *************************************/
-
 static void blitter_proc(int param)
 {
 	unsigned int blitsum = 0;
@@ -850,12 +770,6 @@ static void blitter_proc(int param)
 }
 
 
-
-/*************************************
- *
- *  Blitter setup
- *
- *************************************/
 
 static void blitter_setup(void)
 {
@@ -915,12 +829,6 @@ static void blitter_setup(void)
 
 
 
-/*************************************
- *
- *  8520 CIA read handler
- *
- *************************************/
-
 READ16_HANDLER( amiga_cia_r )
 {
 	UINT8 data;
@@ -951,12 +859,6 @@ READ16_HANDLER( amiga_cia_r )
 }
 
 
-
-/*************************************
- *
- *  8520 CIA write handler
- *
- *************************************/
 
 WRITE16_HANDLER( amiga_cia_w )
 {
@@ -990,12 +892,6 @@ WRITE16_HANDLER( amiga_cia_w )
 
 
 
-/*************************************
- *
- *  CIA interrupt callbacks
- *
- *************************************/
-
 static void amiga_cia_0_irq(int state)
 {
 	amiga_custom_w(REG_INTREQ, (state ? 0x8000 : 0x0000) | INTENA_PORTS, 0);
@@ -1008,12 +904,6 @@ static void amiga_cia_1_irq(int state)
 }
 
 
-
-/*************************************
- *
- *  Custom chip reset
- *
- *************************************/
 
 static void custom_reset(void)
 {
@@ -1039,12 +929,6 @@ static void custom_reset(void)
 }
 
 
-
-/*************************************
- *
- *  Custom chip register read
- *
- *************************************/
 
 READ16_HANDLER( amiga_custom_r )
 {
@@ -1128,12 +1012,6 @@ READ16_HANDLER( amiga_custom_r )
 }
 
 
-
-/*************************************
- *
- *  Custom chip register write
- *
- *************************************/
 
 static void amiga_serial_sent(int param)
 {
@@ -1352,12 +1230,6 @@ WRITE16_HANDLER( amiga_custom_w )
 
 
 
-/*************************************
- *
- *  Autoconfig registration
- *
- *************************************/
-
 void amiga_add_autoconfig(amiga_autoconfig_device *device)
 {
 	autoconfig_device *dev, **d;
@@ -1379,12 +1251,6 @@ void amiga_add_autoconfig(amiga_autoconfig_device *device)
 
 
 
-/*************************************
- *
- *  Autoconfig reset
- *
- *************************************/
-
 static void autoconfig_reset(void)
 {
 	autoconfig_device *dev;
@@ -1403,12 +1269,6 @@ static void autoconfig_reset(void)
 
 
 
-/*************************************
- *
- *  Autoconfig space read
- *
- *************************************/
-
 READ16_HANDLER( amiga_autoconfig_r )
 {
 	UINT8 byte;
@@ -1425,18 +1285,18 @@ READ16_HANDLER( amiga_autoconfig_r )
 	switch (offset/2)
 	{
 		/*
-           00/02        1  1  x  x     x  0  0  0 = 8 Megabytes
-                              ^  ^     ^  0  0  1 = 64 Kbytes
-                              |  |     |  0  1  0 = 128 Kbytes
-                              |  |     |  0  1  1 = 256 Kbytes
-                              |  |     |  1  0  0 = 1 Megabyte
-                              |  |     |  1  1  0 = 2 Megabytes
-                              |  |     |  1  1  1 = 4 Megabytes
-                              |  |     |
-                              |  |     `-- 1 = multiple devices on this card
-                              |  `-------- 1 = ROM vector offset is valid
-                              `----------- 1 = link into free memory list
-        */
+		 * 00/02        1  1  x  x     x  0  0  0 = 8 Megabytes
+		 *                    ^  ^     ^  0  0  1 = 64 Kbytes
+		 *                    |  |     |  0  1  0 = 128 Kbytes
+		 *                    |  |     |  0  1  1 = 256 Kbytes
+		 *                    |  |     |  1  0  0 = 1 Megabyte
+		 *                    |  |     |  1  1  0 = 2 Megabytes
+		 *                    |  |     |  1  1  1 = 4 Megabytes
+		 *                    |  |     |
+		 *                    |  |     `-- 1 = multiple devices on this card
+		 *                    |  `-------- 1 = ROM vector offset is valid
+		 *                    `----------- 1 = link into free memory list
+		 */
 		case 0x00/4:
 			byte = 0xc0;
 			if (cur_autoconfig->device.link_memory)
@@ -1451,20 +1311,18 @@ READ16_HANDLER( amiga_autoconfig_r )
 			byte |= (i + 1) & 7;
 			break;
 
-		/*
-           04/06          product number (all bits inverted)
-        */
+		/* 04/06          product number (all bits inverted) */
 		case 0x04/4:
 			byte = ~cur_autoconfig->device.product_number;
 			break;
 
 		/*
-           08/0a        x  x  1  1     1  1  1  1
-                        ^  ^
-                        |  |
-                        |  `-- 1 = this board can be shut up
-                        `----- 0 = prefer 8 Meg address space
-        */
+		 * 08/0a        x  x  1  1     1  1  1  1
+		 *              ^  ^
+		 *              |  |
+		 *              |  `-- 1 = this board can be shut up
+		 *              `----- 0 = prefer 8 Meg address space
+		 */
 		case 0x08/4:
 			byte = 0x3f;
 			if (!cur_autoconfig->device.prefer_8meg)
@@ -1474,9 +1332,9 @@ READ16_HANDLER( amiga_autoconfig_r )
 			break;
 
 		/*
-           10/12         manufacturers number (high byte, all inverted)
-           14/16                  ''          (low byte, all inverted)
-        */
+		 * 10/12         manufacturers number (high byte, all inverted)
+		 * 14/16                  ''          (low byte, all inverted)
+		 */
 		case 0x10/4:
 			byte = ~cur_autoconfig->device.mfr_number >> 8;
 			break;
@@ -1486,11 +1344,11 @@ READ16_HANDLER( amiga_autoconfig_r )
 			break;
 
 		/*
-           18/1a         optional serial number (all bits inverted) byte0
-           1c/1e                              ''                    byte1
-           20/22                              ''                    byte2
-           24/26                              ''                    byte3
-        */
+		 * 18/1a         optional serial number (all bits inverted) byte0
+		 * 1c/1e                              ''                    byte1
+		 * 20/22                              ''                    byte2
+		 * 24/26                              ''                    byte3
+		 */
 		case 0x18/4:
 			byte = ~cur_autoconfig->device.serial_number >> 24;
 			break;
@@ -1508,9 +1366,9 @@ READ16_HANDLER( amiga_autoconfig_r )
 			break;
 
 		/*
-           28/2a         optional ROM vector offset (all bits inverted) high byte
-           2c/2e                              ''                        low byte
-        */
+		 * 28/2a         optional ROM vector offset (all bits inverted) high byte
+		 * 2c/2e                              ''                        low byte
+		 */
 		case 0x28/4:
 			byte = ~cur_autoconfig->device.rom_vector >> 8;
 			break;
@@ -1519,9 +1377,7 @@ READ16_HANDLER( amiga_autoconfig_r )
 			byte = ~cur_autoconfig->device.rom_vector >> 0;
 			break;
 
-		/*
-           40/42   optional interrupt control and status register
-        */
+		/* 40/42   optional interrupt control and status register */
 		case 0x40/4:
 			byte = 0x00;
 			if (cur_autoconfig->device.int_control_r)
@@ -1540,12 +1396,6 @@ READ16_HANDLER( amiga_autoconfig_r )
 
 
 
-/*************************************
- *
- *  Autoconfig space write
- *
- *************************************/
-
 WRITE16_HANDLER( amiga_autoconfig_w )
 {
 	int move_to_next = FALSE;
@@ -1559,9 +1409,7 @@ WRITE16_HANDLER( amiga_autoconfig_w )
 	/* switch off of the base offset */
 	switch (offset/2)
 	{
-		/*
-           48/4a        write-only register for base address (A23-A16)
-        */
+		/* 48/4a        write-only register for base address (A23-A16) */
 		case 0x48/4:
 			if ((offset & 1) == 0)
 				cur_autoconfig->base = (cur_autoconfig->base & ~0xf00000) | ((data & 0xf000) << 8);
@@ -1570,9 +1418,7 @@ WRITE16_HANDLER( amiga_autoconfig_w )
 			move_to_next = TRUE;
 			break;
 
-		/*
-           4c/4e        optional write-only 'shutup' trigger
-        */
+		/* 4c/4e        optional write-only 'shutup' trigger */
 		case 0x4c/4:
 			cur_autoconfig->base = 0;
 			move_to_next = TRUE;

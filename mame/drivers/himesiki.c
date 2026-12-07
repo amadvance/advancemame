@@ -1,25 +1,23 @@
 // license:BSD-3-Clause
 // copyright-holders:Uki, David Haywood
-/*****************************************************************************
-
-Himeshikibu (C) 1989 Hi-Soft
-Android (C) 1987? Nasco
-
-    Driver by Uki
-
-*****************************************************************************/
+/*
+ * Himeshikibu (C) 1989 Hi-Soft
+ * Android (C) 1987? Nasco
+ *
+ *     Driver by Uki
+ */
 
 /*
-Himeshikibu
-(c)1989 Hi-Soft (distributed by Rollertron)
-
-CPU: Z80x2
-XTAL1: 8.000MHz
-Sound: YM2203C Y3014B
-
-Android uses PCBS MK-P102 and MK-P101 ONLY, there is no MK-P103
-(extra sprites used on Himeshikibu)
-*/
+ * Himeshikibu
+ * (c)1989 Hi-Soft (distributed by Rollertron)
+ *
+ * CPU: Z80x2
+ * XTAL1: 8.000MHz
+ * Sound: YM2203C Y3014B
+ *
+ * Android uses PCBS MK-P102 and MK-P101 ONLY, there is no MK-P103
+ * (extra sprites used on Himeshikibu)
+ */
 
 #include "driver.h"
 #include "sound/2203intf.h"
@@ -282,8 +280,8 @@ INPUT_PORTS_START( himesiki )
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE1 ) // coin?
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_COIN2 ) // service?
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE1 ) /* coin? */
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_COIN2 ) /* service? */
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -301,7 +299,7 @@ INPUT_PORTS_START( androidpo )
 	PORT_DIPSETTING(    0x0c, "1" )
 	PORT_DIPSETTING(    0x04, "2" )
 	PORT_DIPSETTING(    0x08, "3" )
-	PORT_DIPSETTING(    0x00, "4" ) // first dragon scene only shows 3?
+	PORT_DIPSETTING(    0x00, "4" ) /* first dragon scene only shows 3? */
 	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -324,7 +322,7 @@ INPUT_PORTS_START( androidpo )
 	PORT_DIPSETTING(    0x05, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(    0x06, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(    0x07, DEF_STR( 1C_4C ) )
-	PORT_DIPSETTING(    0x03, "Invalid" ) // can't coin up or start? (probably a non-functioning freeplay)
+	PORT_DIPSETTING(    0x03, "Invalid" ) /* can't coin up or start? (probably a non-functioning freeplay) */
 
 	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
@@ -366,8 +364,8 @@ INPUT_PORTS_START( androidpo )
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE1 ) // coin?
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_COIN2 ) // service?
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE1 ) /* coin? */
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_COIN2 ) /* service? */
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )

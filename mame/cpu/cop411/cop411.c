@@ -1,10 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Dan Boris, Curt Coder
-/**************************************************************************
- *               National Semiconductor COP411  Emulator                  *
- *                                                                        *
- *                   Copyright (C) 2005 by Dan Boris                      *
- **************************************************************************/
+/*
+ * National Semiconductor COP411  Emulator
+ *
+ *     Copyright (C) 2005 by Dan Boris
+ */
 
 
 #include <stdio.h>
@@ -87,7 +87,9 @@ static offs_t cop411_dasm(char *buffer, offs_t pc)
 #endif
 }
 
-/* Get next opcode argument and increment program counter */
+/**
+ * Get next opcode argument and increment program counter
+ */
 INLINE unsigned M_RDMEM_OPCODE (void)
 {
 	unsigned retval;
@@ -147,17 +149,17 @@ static void jp(void)
 {
 	UINT8 op = M_RDOP(R.PREVPC.w.l);
 
-	if (((R.PC.w.l & 0x3E0) >= 0x80) && ((R.PC.w.l & 0x3E0) < 0x100)) //JP pages 2,3
+	if (((R.PC.w.l & 0x3E0) >= 0x80) && ((R.PC.w.l & 0x3E0) < 0x100)) /* JP pages 2,3 */
 	{
 		R.PC.w.l = (UINT16)((R.PC.w.l & 0x380) | (op & 0x7F));
 	}
 	else
 	{
-		if ((op & 0xC0) == 0xC0) //JP other pages
+		if ((op & 0xC0) == 0xC0) /* JP other pages */
 		{
 			R.PC.w.l = (UINT16)((R.PC.w.l & 0x3C0) | (op & 0x3F));
 		}
-		else					//JSRP
+		else					/* JSRP */
 		{
 			PUSH((UINT16)(R.PC.w.l));
 			R.PC.w.l = (UINT16)(0x80 | (op & 0x3F));
@@ -260,7 +262,7 @@ static void xad(void)
 {
 	UINT8 t;
 
-	R.PC.w.l++; //Skip the second byte, not significant on in the COP410
+	R.PC.w.l++; /* Skip the second byte, not significant on in the COP410 */
 	t = R.A;
 	R.A = M_IN(0x3F);
 	M_OUT(0x3F,t);
@@ -302,7 +304,9 @@ static void add(void) { R.A = (UINT8)((R.A + M_IN(R.B)) & 0x0F); }
 
 static void rc(void) { R.C = 0; }
 
-//OP33xx
+/**
+ * OP33xx
+ */
 static void op33(void)
 {
 	(*(opcode_op33[M_RDOP(R.PC.w.l++)].function))();
@@ -409,7 +413,9 @@ static void jid(void)
 	R.PC.w.l = (UINT16)((R.PC.w.l & 0x100) | M_RDOP(addr));
 }
 
-//ASIC
+/**
+ * ASIC
+ */
 static void aisc1(void) { AISC(0x1);}
 static void aisc2(void) { AISC(0x2);}
 static void aisc3(void) { AISC(0x3);}
@@ -432,7 +438,9 @@ static void jmp1(void) { JMP(1); }
 static void jsr0(void) {JSR(0); }
 static void jsr1(void) {JSR(1); }
 
-//STII
+/**
+ * STII
+ */
 static void stii0(void) {STII(0x0); }
 static void stii1(void) {STII(0x1); }
 static void stii2(void) {STII(0x2); }
@@ -527,9 +535,9 @@ static s_opcode opcode_main[256]=
 };
 
 
-/****************************************************************************
+/**
  * Initialize emulation
- ****************************************************************************/
+ */
 static void cop411_init(int index, int clock, const void *config, int (*irqcallback)(int))
 {
 	int i;
@@ -545,9 +553,9 @@ static void cop411_init(int index, int clock, const void *config, int (*irqcallb
 
 }
 
-/****************************************************************************
+/**
  * Reset registers to their initial values
- ****************************************************************************/
+ */
 static void cop411_reset(void)
 {
 	R.PC.d =0;
@@ -563,9 +571,9 @@ static void cop411_reset(void)
 }
 
 
-/****************************************************************************
+/**
  * Execute cycles CPU cycles. Return number of cycles really executed
- ****************************************************************************/
+ */
 static int cop411_execute(int cycles)
 {
 	unsigned opcode;
@@ -617,9 +625,9 @@ static int cop411_execute(int cycles)
 	return cycles - cop411_ICount;
 }
 
-/****************************************************************************
+/**
  * Get all registers in given buffer
- ****************************************************************************/
+ */
 static void cop411_get_context (void *dst)
 {
 	if( dst )
@@ -627,9 +635,9 @@ static void cop411_get_context (void *dst)
 }
 
 
-/****************************************************************************
+/**
  * Set all registers to given values
- ****************************************************************************/
+ */
 static void cop411_set_context (void *src)
 {
 	if( src )
@@ -644,15 +652,11 @@ static void cop411_set_context (void *src)
 
 
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void cop411_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_PC:
 		case CPUINFO_INT_REGISTER + COP411_PC:			R.PC.w.l = info->i;						break;
 
@@ -668,15 +672,11 @@ static void cop411_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void cop411_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(R);					break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 0;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -712,7 +712,7 @@ void cop411_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + COP411_SB:			info->i = R.SB;							break;
 
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = cop411_set_info;		break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = cop411_get_context;	break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = cop411_set_context;	break;
@@ -725,7 +725,7 @@ void cop411_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = cop411_reg_layout;				break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = cop411_win_layout;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "cop411"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "National Semiconductor COP"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;

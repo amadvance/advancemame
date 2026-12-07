@@ -1,85 +1,79 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia, David Haywood
-/***************************************************************************
-
-                              -= Metro Games =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-
-Main  CPU    :  MC68000
-
-Video Chips  :  Imagetek 14100 052 9227KK701    Or
-                Imagetek 14220 071 9338EK707    Or
-                Imagetek 14300 095
-
-Sound CPU    :  NEC78C10 [Optional]
-
-Sound Chips  :  OKIM6295 + YM2413  or
-                YRW801-M + YMF278B (YM2610 compatible)
-
-Other        :  Memory Blitter
-
----------------------------------------------------------------------------
-Year + Game                     PCB         Video Chip  Issues / Notes
----------------------------------------------------------------------------
-92  Last Fortress - Toride      VG420       14100
-92  Last Fortress - Toride (Ger)VG460-(A)   14100
-92  Pang Poms                   VG420       14100
-92  Sky Alert                   VG420       14100
-92  The Karate Tournament       VG460-B     14100
-93? Lady Killer / Moeyo Gonta!! VG460-B     14100
-93  Poitto!                     MTR5260-A   14100
-94  Dharma Doujou               MTR5260-A   14220
-94  Gun Master                  MTR5260-A   14220
-94  Toride II Adauchi Gaiden    MTR5260-A   14220
-94  Blazing Tornado             ?           14220       Also has Konami 053936 gfx chip
-96  Grand Striker 2             HUM-003(A)  14220       Also has Konami 053936 gfx chip
-95  Daitoride                   MTR5260-A   14220
-95  Pururun                     MTR5260-A   14220
-95  Puzzli                      MTR5260-A   14220
-96  Sankokushi                  MTR5260-A   14220
-96  Bal Cube                    ?           14220       No sound CPU
-96  Bang Bang Ball              ?           14220       No sound CPU
-95  Mahjong Doukyuhsei          VG330-B     14300       No sound CPU
-95  Mahjong Doukyuusei Special  VG340-A     14300       No sound CPU
-97  Mahjong Gakuensai           VG340-A     14300       No sound CPU
-98  Mahjong Gakuensai 2         VG340-A     14300       No sound CPU
-96  Mouja                       VG410-B     14300       No sound CPU
-99  Battle Bubble v2.00         LM2D-Y      14220       No sound CPU
----------------------------------------------------------------------------
-
-Not dumped yet:
-94  Toride II
-
-To Do:
-
--   1 pixel granularity in the window's placement (8 pixels now, see daitorid title)
--   Coin lockout
--   Some gfx problems in ladykill, 3kokushi, puzzli, gakusai
--   Are the 16x16 tiles used by Mouja a Imagetek 14300-only feature?
--   Flip screen doesn't work correctly in Mouja due to asymmetrical visible area
-
-Notes:
-
--   To enter service mode in Lady Killer, toggle the dip switch and reset
-    keeping  start 2 pressed.
--   Sprite zoom in Mouja at the end of a match looks wrong, but it's been verified
-    to be the same on the original board
-
-lastfort info from guru
----
-Master clock = 24.00MHz
-D7810 clock : 12.00MHz (24 / 2)
-M6295 clock: 1.200MHz (24 / 20), sample rate =  M6295 clock /165
-YM2413 clock: 3.579545MHz
-Vsync: 58Hz
-HSync: 15.16kHz
-
-Compared to the real PCB, MAME is too fast, so 60fps needs to be changed to 58fps (i.e 58Hz).
---
-driver modified by Eisuke Watanabe
-***************************************************************************/
+/*
+ *                               -= Metro Games =-
+ *
+ *                     driver by   Luca Elia (l.elia@tin.it)
+ *
+ * Main  CPU    :  MC68000
+ *
+ * Video Chips  :  Imagetek 14100 052 9227KK701    Or
+ *                 Imagetek 14220 071 9338EK707    Or
+ *                 Imagetek 14300 095
+ *
+ * Sound CPU    :  NEC78C10 [Optional]
+ *
+ * Sound Chips  :  OKIM6295 + YM2413  or
+ *                 YRW801-M + YMF278B (YM2610 compatible)
+ *
+ * Other        :  Memory Blitter
+ *
+ * Year + Game                     PCB         Video Chip  Issues / Notes
+ * 92  Last Fortress - Toride      VG420       14100
+ * 92  Last Fortress - Toride (Ger)VG460-(A)   14100
+ * 92  Pang Poms                   VG420       14100
+ * 92  Sky Alert                   VG420       14100
+ * 92  The Karate Tournament       VG460-B     14100
+ * 93? Lady Killer / Moeyo Gonta!! VG460-B     14100
+ * 93  Poitto!                     MTR5260-A   14100
+ * 94  Dharma Doujou               MTR5260-A   14220
+ * 94  Gun Master                  MTR5260-A   14220
+ * 94  Toride II Adauchi Gaiden    MTR5260-A   14220
+ * 94  Blazing Tornado             ?           14220       Also has Konami 053936 gfx chip
+ * 96  Grand Striker 2             HUM-003(A)  14220       Also has Konami 053936 gfx chip
+ * 95  Daitoride                   MTR5260-A   14220
+ * 95  Pururun                     MTR5260-A   14220
+ * 95  Puzzli                      MTR5260-A   14220
+ * 96  Sankokushi                  MTR5260-A   14220
+ * 96  Bal Cube                    ?           14220       No sound CPU
+ * 96  Bang Bang Ball              ?           14220       No sound CPU
+ * 95  Mahjong Doukyuhsei          VG330-B     14300       No sound CPU
+ * 95  Mahjong Doukyuusei Special  VG340-A     14300       No sound CPU
+ * 97  Mahjong Gakuensai           VG340-A     14300       No sound CPU
+ * 98  Mahjong Gakuensai 2         VG340-A     14300       No sound CPU
+ * 96  Mouja                       VG410-B     14300       No sound CPU
+ * 99  Battle Bubble v2.00         LM2D-Y      14220       No sound CPU
+ *
+ * Not dumped yet:
+ * 94  Toride II
+ *
+ * To Do:
+ *
+ * -   1 pixel granularity in the window's placement (8 pixels now, see daitorid title)
+ * -   Coin lockout
+ * -   Some gfx problems in ladykill, 3kokushi, puzzli, gakusai
+ * -   Are the 16x16 tiles used by Mouja a Imagetek 14300-only feature?
+ * -   Flip screen doesn't work correctly in Mouja due to asymmetrical visible area
+ *
+ * Notes:
+ *
+ * -   To enter service mode in Lady Killer, toggle the dip switch and reset
+ *     keeping  start 2 pressed.
+ * -   Sprite zoom in Mouja at the end of a match looks wrong, but it's been verified
+ *     to be the same on the original board
+ *
+ * lastfort info from guru
+ * Master clock = 24.00MHz
+ * D7810 clock : 12.00MHz (24 / 2)
+ * M6295 clock: 1.200MHz (24 / 20), sample rate =  M6295 clock /165
+ * YM2413 clock: 3.579545MHz
+ * Vsync: 58Hz
+ * HSync: 15.16kHz
+ *
+ * Compared to the real PCB, MAME is too fast, so 60fps needs to be changed to 58fps (i.e 58Hz).
+ * --
+ * driver modified by Eisuke Watanabe
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -124,14 +118,6 @@ VIDEO_START( gstrik2 );
 VIDEO_UPDATE( metro );
 
 
-/***************************************************************************
-
-
-                                Interrupts
-
-
-***************************************************************************/
-
 static int irq_line, blitter_bit;
 
 static UINT8 requested_int[8];
@@ -140,28 +126,34 @@ static UINT16 *metro_irq_levels, *metro_irq_vectors, *metro_irq_enable;
 
 READ16_HANDLER( metro_irq_cause_r )
 {
-	return	requested_int[0] * 0x01 +	// vblank
+	return	requested_int[0] * 0x01 +	/* vblank */
 			requested_int[1] * 0x02 +
-			requested_int[2] * 0x04 +	// blitter
+			requested_int[2] * 0x04 +	/* blitter */
 			requested_int[3] * 0x08 +
 			requested_int[4] * 0x10 +
 			requested_int[5] * 0x20 +
-			requested_int[6] * 0x40 +	// unused
-			requested_int[7] * 0x80 ;	// unused
+			requested_int[6] * 0x40 +	/* unused */
+			requested_int[7] * 0x80 ;	/* unused */
 }
 
 
-/* Update the IRQ state based on all possible causes */
+/**
+ * Update the IRQ state based on all possible causes
+ */
 static void update_irq_state(void)
 {
-	/*  Get the pending IRQs (only the enabled ones, e.g. where
-        irq_enable is *0*)  */
+	/*
+	 * Get the pending IRQs (only the enabled ones, e.g. where
+	 * irq_enable is *0*)
+	 */
 	UINT16 irq = metro_irq_cause_r(0,0) & ~*metro_irq_enable;
 
 	if (irq_line == -1)	/* mouja, gakusai, gakusai2, dokyusei, dokyusp */
 	{
-		/*  This is for games that supply an *IRQ Vector* on the data bus
-            together with an IRQ level for each possible IRQ source */
+		/*
+		 * This is for games that supply an *IRQ Vector* on the data bus
+		 * together with an IRQ level for each possible IRQ source
+		 */
 
 		int i = 0;
 		while ( i < 8 )
@@ -177,9 +169,11 @@ static void update_irq_state(void)
 	}
 	else
 	{
-		/*  This is for games where every IRQ source generates the same
-            IRQ level. The interrupt service routine then reads the actual
-            source by peeking a register (metro_irq_cause_r) */
+		/*
+		 * This is for games where every IRQ source generates the same
+		 * IRQ level. The interrupt service routine then reads the actual
+		 * source by peeking a register (metro_irq_cause_r)
+		 */
 
 		int state =	(irq ? ASSERT_LINE : CLEAR_LINE);
 		cpunum_set_input_line(0, irq_line, state);
@@ -187,7 +181,9 @@ static void update_irq_state(void)
 }
 
 
-/* For games that supply an *IRQ Vector* on the data bus */
+/**
+ * For games that supply an *IRQ Vector* on the data bus
+ */
 int metro_irq_callback(int int_level)
 {
 	return metro_irq_vectors[int_level]&0xff;
@@ -207,11 +203,11 @@ WRITE16_HANDLER( metro_irq_cause_w )
 	{
 		data &= ~*metro_irq_enable;
 		if (data & 0x01)	requested_int[0] = 0;
-		if (data & 0x02)	requested_int[1] = 0;	// DAITORIDE, BALCUBE, KARATOUR, MOUJA
+		if (data & 0x02)	requested_int[1] = 0;	/* DAITORIDE, BALCUBE, KARATOUR, MOUJA */
 		if (data & 0x04)	requested_int[2] = 0;
-		if (data & 0x08)	requested_int[3] = 0;	// KARATOUR
+		if (data & 0x08)	requested_int[3] = 0;	/* KARATOUR */
 		if (data & 0x10)	requested_int[4] = 0;
-		if (data & 0x20)	requested_int[5] = 0;	// KARATOUR, BLZNTRND
+		if (data & 0x20)	requested_int[5] = 0;	/* KARATOUR, BLZNTRND */
 		if (data & 0x40)	requested_int[6] = 0;
 		if (data & 0x80)	requested_int[7] = 0;
 	}
@@ -236,11 +232,13 @@ INTERRUPT_GEN( metro_interrupt )
 	}
 }
 
-/* Lev 1. Lev 2 seems sound related */
+/**
+ * Lev 1. Lev 2 seems sound related
+ */
 INTERRUPT_GEN( bangball_interrupt )
 {
-	requested_int[0] = 1;	// set scroll regs if a flag is set
-	requested_int[4] = 1;	// clear that flag
+	requested_int[0] = 1;	/* set scroll regs if a flag is set */
+	requested_int[4] = 1;	/* clear that flag */
 	update_irq_state();
 }
 
@@ -250,14 +248,16 @@ static void vblank_end_callback(int param)
 	requested_int[5] = param;
 }
 
-/* lev 2-7 (lev 1 seems sound related) */
+/**
+ * Lev 2-7 (lev 1 seems sound related)
+ */
 INTERRUPT_GEN( karatour_interrupt )
 {
 	switch ( cpu_getiloops() )
 	{
 		case 0:
 			requested_int[0] = 1;
-			requested_int[5] = 1;	// write the scroll registers
+			requested_int[5] = 1;	/* write the scroll registers */
 			timer_set(TIME_IN_USEC(DEFAULT_REAL_60HZ_VBLANK_DURATION), 0, vblank_end_callback);
 			update_irq_state();
 			break;
@@ -311,7 +311,7 @@ INTERRUPT_GEN( dokyusei_interrupt )
 			requested_int[1] = 1;
 			update_irq_state();
 			break;
-		case 1:	// needed?
+		case 1:	/* needed? */
 			requested_int[5] = 1;
 			update_irq_state();
 			break;
@@ -340,14 +340,6 @@ static void ymf278b_interrupt(int active)
 {
 	cpunum_set_input_line(0, 2, active);
 }
-
-/***************************************************************************
-
-
-                            Sound Communication
-
-
-***************************************************************************/
 
 static UINT16 metro_soundstatus;
 static int porta, portb, busy_sndcpu;
@@ -434,16 +426,17 @@ static WRITE8_HANDLER( metro_porta_w )
 
 static WRITE8_HANDLER( metro_portb_w )
 {
-	/* port B layout:
-       7 !clock latch for message to main CPU
-       6
-       5 !clock YM2413 I/O
-       4 !clock MSM6295 I/O
-       3
-       2 !enable write to YM2413/6295
-       1 select YM2151 register or data port
-       0
-    */
+	/*
+	 * port B layout:
+	 * 7 !clock latch for message to main CPU
+	 * 6
+	 * 5 !clock YM2413 I/O
+	 * 4 !clock MSM6295 I/O
+	 * 3
+	 * 2 !enable write to YM2413/6295
+	 * 1 select YM2151 register or data port
+	 * 0
+	 */
 
 	if (BIT(portb,7) && !BIT(data,7))	/* clock 1->0 */
 	{
@@ -478,16 +471,17 @@ static WRITE8_HANDLER( metro_portb_w )
 
 static WRITE8_HANDLER( daitorid_portb_w )
 {
-	/* port B layout:
-       7 !clock latch for message to main CPU
-       6 !clock YM2151 I/O
-       5
-       4 !clock MSM6295 I/O
-       3 !enable read from YM2151/6295
-       2 !enable write to YM2151/6295
-       1 select YM2151 register or data port
-       0
-    */
+	/*
+	 * port B layout:
+	 * 7 !clock latch for message to main CPU
+	 * 6 !clock YM2151 I/O
+	 * 5
+	 * 4 !clock MSM6295 I/O
+	 * 3 !enable read from YM2151/6295
+	 * 2 !enable write to YM2151/6295
+	 * 1 select YM2151 register or data port
+	 * 0
+	 */
 
 	if (BIT(portb,7) && !BIT(data,7))	/* clock 1->0 */
 	{
@@ -581,16 +575,9 @@ static struct YMF278B_interface ymf278b_interface =
 };
 
 
-/***************************************************************************
-
-
-                                Coin Lockout
-
-
-***************************************************************************/
-
-/* IT DOESN'T WORK PROPERLY */
-
+/**
+ * IT DOESN'T WORK PROPERLY
+ */
 WRITE16_HANDLER( metro_coin_lockout_1word_w )
 {
 	if (ACCESSING_LSB)
@@ -608,21 +595,13 @@ WRITE16_HANDLER( metro_coin_lockout_4words_w )
 
 
 
-/***************************************************************************
-
-
-                                Banked ROM access
-
-
-***************************************************************************/
-
 /*
-    The main CPU has access to the ROMs that hold the graphics through
-    a banked window of 64k. Those ROMs also usually store the tables for
-    the virtual tiles set. The tile codes to be written to the tilemap
-    memory to render the backgrounds are also stored here, in a format
-    that the blitter can readily use (which is a form of compression)
-*/
+ * The main CPU has access to the ROMs that hold the graphics through
+ * a banked window of 64k. Those ROMs also usually store the tables for
+ * the virtual tiles set. The tile codes to be written to the tilemap
+ * memory to render the backgrounds are also stored here, in a format
+ * that the blitter can readily use (which is a form of compression)
+ */
 
 static UINT16 *metro_rombank;
 
@@ -642,51 +621,46 @@ READ16_HANDLER( metro_bankedrom_r )
 
 
 
-/***************************************************************************
-
-
-                                    Blitter
-
-    [ Registers ]
-
-        Offset:     Value:
-
-        0.l         Destination Tilemap      (1,2,3)
-        4.l         Blitter Data Address     (byte offset into the gfx ROMs)
-        8.l         Destination Address << 7 (byte offset into the tilemap)
-
-        The Blitter reads a byte and looks at the most significative
-        bits for the opcode, while the remaining bits define a value
-        (usually how many bytes to write). The opcode byte may be
-        followed by a number of other bytes:
-
-            76------            Opcode
-            --543210            N
-            (at most N+1 bytes follow)
-
-
-        The blitter is designed to write every other byte (e.g. it
-        writes a byte and skips the next). Hence 2 blits are needed
-        to fill a tilemap (first even, then odd addresses)
-
-    [ Opcodes ]
-
-            0       Copy the following N+1 bytes. If the whole byte
-                    is $00: stop and generate an IRQ
-
-            1       Fill N+1 bytes with a sequence, starting with
-                    the  value in the following byte
-
-            2       Fill N+1 bytes with the value in the following
-                    byte
-
-            3       Skip N+1 bytes. If the whole byte is $C0:
-                    skip to the next row of the tilemap (+0x200 bytes)
-                    but preserve the column passed at the start of the
-                    blit (destination address % 0x200)
-
-
-***************************************************************************/
+/*
+ *                                 Blitter
+ *
+ * [ Registers ]
+ *
+ *     Offset:     Value:
+ *
+ *     0.l         Destination Tilemap      (1,2,3)
+ *     4.l         Blitter Data Address     (byte offset into the gfx ROMs)
+ *     8.l         Destination Address << 7 (byte offset into the tilemap)
+ *
+ *     The Blitter reads a byte and looks at the most significative
+ *     bits for the opcode, while the remaining bits define a value
+ *     (usually how many bytes to write). The opcode byte may be
+ *     followed by a number of other bytes:
+ *
+ *         76------            Opcode
+ *         --543210            N
+ *         (at most N+1 bytes follow)
+ *
+ *     The blitter is designed to write every other byte (e.g. it
+ *     writes a byte and skips the next). Hence 2 blits are needed
+ *     to fill a tilemap (first even, then odd addresses)
+ *
+ * [ Opcodes ]
+ *
+ *         0       Copy the following N+1 bytes. If the whole byte
+ *                 is $00: stop and generate an IRQ
+ *
+ *         1       Fill N+1 bytes with a sequence, starting with
+ *                 the  value in the following byte
+ *
+ *         2       Fill N+1 bytes with the value in the following
+ *                 byte
+ *
+ *         3       Skip N+1 bytes. If the whole byte is $C0:
+ *                 skip to the next row of the tilemap (+0x200 bytes)
+ *                 but preserve the column passed at the start of the
+ *                 blit (destination address % 0x200)
+ */
 
 UINT16 *metro_blitter_regs;
 
@@ -760,11 +734,13 @@ WRITE16_HANDLER( metro_blitter_w )
 			{
 				case 0:
 
-					/* Stop and Generate an IRQ. We can't generate it now
-                       both because it's unlikely that the blitter is so
-                       fast and because some games (e.g. lastfort) need to
-                       complete the blitter irq service routine before doing
-                       another blit. */
+					/*
+					 * Stop and Generate an IRQ. We can't generate it now
+					 * both because it's unlikely that the blitter is so
+					 * fast and because some games (e.g. lastfort) need to
+					 * complete the blitter irq service routine before doing
+					 * another blit.
+					 */
 					if (b1 == 0)
 					{
 						timer_set(TIME_IN_USEC(500),0,metro_blit_done);
@@ -845,19 +821,11 @@ WRITE16_HANDLER( metro_blitter_w )
 }
 
 
-/***************************************************************************
-
-
-                                Memory Maps
-
-
-***************************************************************************/
-
 /*
- Lines starting with an empty comment in the following MemoryReadAddress
- arrays are there for debug (e.g. the game does not read from those ranges
- AFAIK)
-*/
+ * Lines starting with an empty comment in the following MemoryReadAddress
+ * arrays are there for debug (e.g. the game does not read from those ranges
+ * AFAIK)
+ */
 
 
 static ADDRESS_MAP_START( metro_snd_readmem, ADDRESS_SPACE_PROGRAM, 8 )
@@ -884,8 +852,6 @@ static ADDRESS_MAP_START( metro_snd_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(UPD7810_PORTC, UPD7810_PORTC) AM_WRITE(metro_sound_rombank_w)
 ADDRESS_MAP_END
 
-/*****************/
-
 static ADDRESS_MAP_START( daitorid_snd_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_READ(MRA8_ROM)	/* External ROM */
 	AM_RANGE(0x4000, 0x7fff) AM_READ(MRA8_BANK1)	/* External ROM (Banked) */
@@ -910,11 +876,9 @@ static ADDRESS_MAP_START( daitorid_snd_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(UPD7810_PORTC, UPD7810_PORTC) AM_WRITE(daitorid_sound_rombank_w)
 ADDRESS_MAP_END
 
-/***************************************************************************
-                                    Bal Cube
-***************************************************************************/
-
-/* Really weird way of mapping 3 DSWs */
+/**
+ * Really weird way of mapping 3 DSWs
+ */
 static READ16_HANDLER( balcube_dsw_r )
 {
 	UINT16 dsw1 = readinputport(2) >> 0;
@@ -947,242 +911,224 @@ static READ16_HANDLER( balcube_dsw_r )
 
 
 static ADDRESS_MAP_START( balcube_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM				)	// ROM
-	AM_RANGE(0xf00000, 0xf0ffff) AM_READ(MRA16_RAM				)	// RAM
-	AM_RANGE(0x300000, 0x300001) AM_READ(ymf278b_r				)	// Sound
-	AM_RANGE(0x400000, 0x41ffff) AM_READ(balcube_dsw_r			)	// DSW x 3
-	AM_RANGE(0x600000, 0x61ffff) AM_READ(MRA16_RAM				)	// Layer 0
-	AM_RANGE(0x620000, 0x63ffff) AM_READ(MRA16_RAM				)	// Layer 1
-	AM_RANGE(0x640000, 0x65ffff) AM_READ(MRA16_RAM				)	// Layer 2
-	AM_RANGE(0x660000, 0x66ffff) AM_READ(metro_bankedrom_r		)	// Banked ROM
-	AM_RANGE(0x670000, 0x673fff) AM_READ(MRA16_RAM				)	// Palette
-	AM_RANGE(0x674000, 0x674fff) AM_READ(MRA16_RAM				)	// Sprites
-	AM_RANGE(0x678000, 0x6787ff) AM_READ(MRA16_RAM				)	// Tiles Set
-	AM_RANGE(0x6788a2, 0x6788a3) AM_READ(metro_irq_cause_r		)	// IRQ Cause
-	AM_RANGE(0x500000, 0x500001) AM_READ(input_port_0_word_r	)	// Inputs
-	AM_RANGE(0x500002, 0x500003) AM_READ(input_port_1_word_r	)	//
-	AM_RANGE(0x500006, 0x500007) AM_READ(MRA16_NOP				)	//
+	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM				)	/* ROM */
+	AM_RANGE(0xf00000, 0xf0ffff) AM_READ(MRA16_RAM				)	/* RAM */
+	AM_RANGE(0x300000, 0x300001) AM_READ(ymf278b_r				)	/* Sound */
+	AM_RANGE(0x400000, 0x41ffff) AM_READ(balcube_dsw_r			)	/* DSW x 3 */
+	AM_RANGE(0x600000, 0x61ffff) AM_READ(MRA16_RAM				)	/* Layer 0 */
+	AM_RANGE(0x620000, 0x63ffff) AM_READ(MRA16_RAM				)	/* Layer 1 */
+	AM_RANGE(0x640000, 0x65ffff) AM_READ(MRA16_RAM				)	/* Layer 2 */
+	AM_RANGE(0x660000, 0x66ffff) AM_READ(metro_bankedrom_r		)	/* Banked ROM */
+	AM_RANGE(0x670000, 0x673fff) AM_READ(MRA16_RAM				)	/* Palette */
+	AM_RANGE(0x674000, 0x674fff) AM_READ(MRA16_RAM				)	/* Sprites */
+	AM_RANGE(0x678000, 0x6787ff) AM_READ(MRA16_RAM				)	/* Tiles Set */
+	AM_RANGE(0x6788a2, 0x6788a3) AM_READ(metro_irq_cause_r		)	/* IRQ Cause */
+	AM_RANGE(0x500000, 0x500001) AM_READ(input_port_0_word_r	)	/* Inputs */
+	AM_RANGE(0x500002, 0x500003) AM_READ(input_port_1_word_r	)
+	AM_RANGE(0x500006, 0x500007) AM_READ(MRA16_NOP				)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( balcube_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0xf00000, 0xf0ffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0x300000, 0x30000b) AM_WRITE(ymf278b_w						)	// Sound
-	AM_RANGE(0x500002, 0x500009) AM_WRITE(metro_coin_lockout_4words_w	)	// Coin Lockout
-	AM_RANGE(0x670000, 0x673fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0x674000, 0x674fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	// Sprites
-	AM_RANGE(0x600000, 0x61ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	// Layer 0
-	AM_RANGE(0x620000, 0x63ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	// Layer 1
-	AM_RANGE(0x640000, 0x65ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	// Layer 2
-	AM_RANGE(0x678000, 0x6787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size		)	// Tiles Set
-	AM_RANGE(0x678840, 0x67884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs		)	// Tiles Blitter
-	AM_RANGE(0x678860, 0x67886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window				)	// Tilemap Window
-	AM_RANGE(0x678870, 0x67887b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	// Scroll
-	AM_RANGE(0x678880, 0x678881) AM_WRITE(MWA16_NOP						)	// ? increasing
-	AM_RANGE(0x678890, 0x678891) AM_WRITE(MWA16_NOP						)	// ? increasing
-	AM_RANGE(0x6788a2, 0x6788a3) AM_WRITE(metro_irq_cause_w				)	// IRQ Acknowledge
-	AM_RANGE(0x6788a4, 0x6788a5) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	// IRQ Enable
-	AM_RANGE(0x6788aa, 0x6788ab) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	// Rom Bank
-	AM_RANGE(0x6788ac, 0x6788ad) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	// Screen Control
-	AM_RANGE(0x679700, 0x679713) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	// Video Registers
+	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0xf00000, 0xf0ffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0x300000, 0x30000b) AM_WRITE(ymf278b_w						)	/* Sound */
+	AM_RANGE(0x500002, 0x500009) AM_WRITE(metro_coin_lockout_4words_w	)	/* Coin Lockout */
+	AM_RANGE(0x670000, 0x673fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0x674000, 0x674fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	/* Sprites */
+	AM_RANGE(0x600000, 0x61ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	/* Layer 0 */
+	AM_RANGE(0x620000, 0x63ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	/* Layer 1 */
+	AM_RANGE(0x640000, 0x65ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	/* Layer 2 */
+	AM_RANGE(0x678000, 0x6787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size		)	/* Tiles Set */
+	AM_RANGE(0x678840, 0x67884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs		)	/* Tiles Blitter */
+	AM_RANGE(0x678860, 0x67886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window				)	/* Tilemap Window */
+	AM_RANGE(0x678870, 0x67887b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	/* Scroll */
+	AM_RANGE(0x678880, 0x678881) AM_WRITE(MWA16_NOP						)	/* ? increasing */
+	AM_RANGE(0x678890, 0x678891) AM_WRITE(MWA16_NOP						)	/* ? increasing */
+	AM_RANGE(0x6788a2, 0x6788a3) AM_WRITE(metro_irq_cause_w				)	/* IRQ Acknowledge */
+	AM_RANGE(0x6788a4, 0x6788a5) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	/* IRQ Enable */
+	AM_RANGE(0x6788aa, 0x6788ab) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	/* Rom Bank */
+	AM_RANGE(0x6788ac, 0x6788ad) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	/* Screen Control */
+	AM_RANGE(0x679700, 0x679713) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	/* Video Registers */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                                Bang Bang Ball
-***************************************************************************/
-
 static ADDRESS_MAP_START( bangball_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM				)	// ROM
-	AM_RANGE(0xf00000, 0xf0ffff) AM_READ(MRA16_RAM				)	// RAM
-	AM_RANGE(0xf10000, 0xf10fff) AM_READ(MRA16_RAM				)	// RAM (bug in the ram test routine)
-	AM_RANGE(0xb00000, 0xb00001) AM_READ(ymf278b_r				)	// Sound
-	AM_RANGE(0xc00000, 0xc1ffff) AM_READ(balcube_dsw_r			)	// DSW x 3
-	AM_RANGE(0xd00000, 0xd00001) AM_READ(input_port_0_word_r	)	// Inputs
-	AM_RANGE(0xd00002, 0xd00003) AM_READ(input_port_1_word_r	)	//
-	AM_RANGE(0xd00006, 0xd00007) AM_READ(MRA16_NOP				)	//
-	AM_RANGE(0xe00000, 0xe1ffff) AM_READ(MRA16_RAM				)	// Layer 0
-	AM_RANGE(0xe20000, 0xe3ffff) AM_READ(MRA16_RAM				)	// Layer 1
-	AM_RANGE(0xe40000, 0xe5ffff) AM_READ(MRA16_RAM				)	// Layer 2
-	AM_RANGE(0xe60000, 0xe6ffff) AM_READ(metro_bankedrom_r		)	// Banked ROM
-	AM_RANGE(0xe70000, 0xe73fff) AM_READ(MRA16_RAM				)	// Palette
-	AM_RANGE(0xe74000, 0xe74fff) AM_READ(MRA16_RAM				)	// Sprites
-	AM_RANGE(0xe78000, 0xe787ff) AM_READ(MRA16_RAM				)	// Tiles Set
-	AM_RANGE(0xe788a2, 0xe788a3) AM_READ(metro_irq_cause_r		)	// IRQ Cause
+	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM				)	/* ROM */
+	AM_RANGE(0xf00000, 0xf0ffff) AM_READ(MRA16_RAM				)	/* RAM */
+	AM_RANGE(0xf10000, 0xf10fff) AM_READ(MRA16_RAM				)	/* RAM (bug in the ram test routine) */
+	AM_RANGE(0xb00000, 0xb00001) AM_READ(ymf278b_r				)	/* Sound */
+	AM_RANGE(0xc00000, 0xc1ffff) AM_READ(balcube_dsw_r			)	/* DSW x 3 */
+	AM_RANGE(0xd00000, 0xd00001) AM_READ(input_port_0_word_r	)	/* Inputs */
+	AM_RANGE(0xd00002, 0xd00003) AM_READ(input_port_1_word_r	)
+	AM_RANGE(0xd00006, 0xd00007) AM_READ(MRA16_NOP				)
+	AM_RANGE(0xe00000, 0xe1ffff) AM_READ(MRA16_RAM				)	/* Layer 0 */
+	AM_RANGE(0xe20000, 0xe3ffff) AM_READ(MRA16_RAM				)	/* Layer 1 */
+	AM_RANGE(0xe40000, 0xe5ffff) AM_READ(MRA16_RAM				)	/* Layer 2 */
+	AM_RANGE(0xe60000, 0xe6ffff) AM_READ(metro_bankedrom_r		)	/* Banked ROM */
+	AM_RANGE(0xe70000, 0xe73fff) AM_READ(MRA16_RAM				)	/* Palette */
+	AM_RANGE(0xe74000, 0xe74fff) AM_READ(MRA16_RAM				)	/* Sprites */
+	AM_RANGE(0xe78000, 0xe787ff) AM_READ(MRA16_RAM				)	/* Tiles Set */
+	AM_RANGE(0xe788a2, 0xe788a3) AM_READ(metro_irq_cause_r		)	/* IRQ Cause */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( bangball_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0xf00000, 0xf0ffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0xf10000, 0xf10fff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0xb00000, 0xb0000b) AM_WRITE(ymf278b_w						)	// Sound
-	AM_RANGE(0xd00002, 0xd00009) AM_WRITE(metro_coin_lockout_4words_w	)	// Coin Lockout
-	AM_RANGE(0xe00000, 0xe1ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	// Layer 0
-	AM_RANGE(0xe20000, 0xe3ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	// Layer 1
-	AM_RANGE(0xe40000, 0xe5ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	// Layer 2
-	AM_RANGE(0xe70000, 0xe73fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0xe74000, 0xe74fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	// Sprites
-	AM_RANGE(0xe78000, 0xe787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size		)	// Tiles Set
-	AM_RANGE(0xe78840, 0xe7884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs		)	// Tiles Blitter
-	AM_RANGE(0xe78860, 0xe7886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window				)	// Tilemap Window
-	AM_RANGE(0xe78870, 0xe7887b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	// Scroll
-	AM_RANGE(0xe78880, 0xe78881) AM_WRITE(MWA16_NOP						)	// ? increasing
-	AM_RANGE(0xe78890, 0xe78891) AM_WRITE(MWA16_NOP						)	// ? increasing
-	AM_RANGE(0xe788a2, 0xe788a3) AM_WRITE(metro_irq_cause_w				)	// IRQ Acknowledge
-	AM_RANGE(0xe788a4, 0xe788a5) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	// IRQ Enable
-	AM_RANGE(0xe788aa, 0xe788ab) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	// Rom Bank
-	AM_RANGE(0xe788ac, 0xe788ad) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	// Screen Control
-	AM_RANGE(0xe79700, 0xe79713) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	// Video Registers
+	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0xf00000, 0xf0ffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0xf10000, 0xf10fff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0xb00000, 0xb0000b) AM_WRITE(ymf278b_w						)	/* Sound */
+	AM_RANGE(0xd00002, 0xd00009) AM_WRITE(metro_coin_lockout_4words_w	)	/* Coin Lockout */
+	AM_RANGE(0xe00000, 0xe1ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	/* Layer 0 */
+	AM_RANGE(0xe20000, 0xe3ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	/* Layer 1 */
+	AM_RANGE(0xe40000, 0xe5ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	/* Layer 2 */
+	AM_RANGE(0xe70000, 0xe73fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0xe74000, 0xe74fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	/* Sprites */
+	AM_RANGE(0xe78000, 0xe787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size		)	/* Tiles Set */
+	AM_RANGE(0xe78840, 0xe7884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs		)	/* Tiles Blitter */
+	AM_RANGE(0xe78860, 0xe7886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window				)	/* Tilemap Window */
+	AM_RANGE(0xe78870, 0xe7887b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	/* Scroll */
+	AM_RANGE(0xe78880, 0xe78881) AM_WRITE(MWA16_NOP						)	/* ? increasing */
+	AM_RANGE(0xe78890, 0xe78891) AM_WRITE(MWA16_NOP						)	/* ? increasing */
+	AM_RANGE(0xe788a2, 0xe788a3) AM_WRITE(metro_irq_cause_w				)	/* IRQ Acknowledge */
+	AM_RANGE(0xe788a4, 0xe788a5) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	/* IRQ Enable */
+	AM_RANGE(0xe788aa, 0xe788ab) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	/* Rom Bank */
+	AM_RANGE(0xe788ac, 0xe788ad) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	/* Screen Control */
+	AM_RANGE(0xe79700, 0xe79713) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	/* Video Registers */
 ADDRESS_MAP_END
 
-/***************************************************************************
-                                Battle Bubble
-***************************************************************************/
-
 static ADDRESS_MAP_START( batlbubl_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM				)	// ROM
-	AM_RANGE(0x100000, 0x11ffff) AM_READ(MRA16_RAM				)	// Layer 0
-	AM_RANGE(0x120000, 0x13ffff) AM_READ(MRA16_RAM				)	// Layer 1
-	AM_RANGE(0x140000, 0x15ffff) AM_READ(MRA16_RAM				)	// Layer 2
-	AM_RANGE(0x160000, 0x16ffff) AM_READ(metro_bankedrom_r		)	// Banked ROM
-	AM_RANGE(0x170000, 0x173fff) AM_READ(MRA16_RAM				)	// Palette
-	AM_RANGE(0x174000, 0x174fff) AM_READ(MRA16_RAM				)	// Sprites
-	AM_RANGE(0x178000, 0x1787ff) AM_READ(MRA16_RAM				)	// Tiles Set
-	AM_RANGE(0x1788a2, 0x1788a3) AM_READ(metro_irq_cause_r		)	// IRQ Cause
+	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM				)	/* ROM */
+	AM_RANGE(0x100000, 0x11ffff) AM_READ(MRA16_RAM				)	/* Layer 0 */
+	AM_RANGE(0x120000, 0x13ffff) AM_READ(MRA16_RAM				)	/* Layer 1 */
+	AM_RANGE(0x140000, 0x15ffff) AM_READ(MRA16_RAM				)	/* Layer 2 */
+	AM_RANGE(0x160000, 0x16ffff) AM_READ(metro_bankedrom_r		)	/* Banked ROM */
+	AM_RANGE(0x170000, 0x173fff) AM_READ(MRA16_RAM				)	/* Palette */
+	AM_RANGE(0x174000, 0x174fff) AM_READ(MRA16_RAM				)	/* Sprites */
+	AM_RANGE(0x178000, 0x1787ff) AM_READ(MRA16_RAM				)	/* Tiles Set */
+	AM_RANGE(0x1788a2, 0x1788a3) AM_READ(metro_irq_cause_r		)	/* IRQ Cause */
 	AM_RANGE(0x200000, 0x200001) AM_READ(input_port_0_word_r	)
 	AM_RANGE(0x200002, 0x200003) AM_READ(input_port_1_word_r	)
 	AM_RANGE(0x200004, 0x200005) AM_READ(input_port_2_word_r	)
 	AM_RANGE(0x200006, 0x200007) AM_READ(input_port_3_word_r	)
-	AM_RANGE(0x300000, 0x31ffff) AM_READ(balcube_dsw_r			)	// read but ignored?
-	AM_RANGE(0x400000, 0x400001) AM_READ(ymf278b_r				)	// Sound
-	AM_RANGE(0xf00000, 0xf0ffff) AM_READ(MRA16_RAM				)	// RAM
-	AM_RANGE(0xf10000, 0xf10fff) AM_READ(MRA16_RAM				)	// RAM (bug in the ram test routine)
+	AM_RANGE(0x300000, 0x31ffff) AM_READ(balcube_dsw_r			)	/* read but ignored? */
+	AM_RANGE(0x400000, 0x400001) AM_READ(ymf278b_r				)	/* Sound */
+	AM_RANGE(0xf00000, 0xf0ffff) AM_READ(MRA16_RAM				)	/* RAM */
+	AM_RANGE(0xf10000, 0xf10fff) AM_READ(MRA16_RAM				)	/* RAM (bug in the ram test routine) */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( batlbubl_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0x100000, 0x11ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	// Layer 0
-	AM_RANGE(0x120000, 0x13ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	// Layer 1
-	AM_RANGE(0x140000, 0x15ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	// Layer 2
-	AM_RANGE(0x170000, 0x173fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0x174000, 0x174fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	// Sprites
-	AM_RANGE(0x178000, 0x1787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size		)	// Tiles Set
-	AM_RANGE(0x178840, 0x17884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs		)	// Tiles Blitter
-	AM_RANGE(0x178860, 0x17886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window				)	// Tilemap Window
-	AM_RANGE(0x178870, 0x17887b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	// Scroll
-	AM_RANGE(0x178880, 0x178881) AM_WRITE(MWA16_NOP						)	// ? increasing
-	AM_RANGE(0x178890, 0x178891) AM_WRITE(MWA16_NOP						)	// ? increasing
-	AM_RANGE(0x1788a2, 0x1788a3) AM_WRITE(metro_irq_cause_w				)	// IRQ Acknowledge
-	AM_RANGE(0x1788a4, 0x1788a5) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	// IRQ Enable
-	AM_RANGE(0x1788aa, 0x1788ab) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	// Rom Bank
-	AM_RANGE(0x1788ac, 0x1788ad) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	// Screen Control
-	AM_RANGE(0x179700, 0x179713) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	// Video Registers
-	AM_RANGE(0x200002, 0x200009) AM_WRITE(metro_coin_lockout_4words_w	)	// Coin Lockout
-	AM_RANGE(0x400000, 0x40000b) AM_WRITE(ymf278b_w						)	// Sound
-	AM_RANGE(0xf00000, 0xf0ffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0xf10000, 0xf10fff) AM_WRITE(MWA16_RAM						)	// RAM
+	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0x100000, 0x11ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	/* Layer 0 */
+	AM_RANGE(0x120000, 0x13ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	/* Layer 1 */
+	AM_RANGE(0x140000, 0x15ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	/* Layer 2 */
+	AM_RANGE(0x170000, 0x173fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0x174000, 0x174fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	/* Sprites */
+	AM_RANGE(0x178000, 0x1787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size		)	/* Tiles Set */
+	AM_RANGE(0x178840, 0x17884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs		)	/* Tiles Blitter */
+	AM_RANGE(0x178860, 0x17886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window				)	/* Tilemap Window */
+	AM_RANGE(0x178870, 0x17887b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	/* Scroll */
+	AM_RANGE(0x178880, 0x178881) AM_WRITE(MWA16_NOP						)	/* ? increasing */
+	AM_RANGE(0x178890, 0x178891) AM_WRITE(MWA16_NOP						)	/* ? increasing */
+	AM_RANGE(0x1788a2, 0x1788a3) AM_WRITE(metro_irq_cause_w				)	/* IRQ Acknowledge */
+	AM_RANGE(0x1788a4, 0x1788a5) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	/* IRQ Enable */
+	AM_RANGE(0x1788aa, 0x1788ab) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	/* Rom Bank */
+	AM_RANGE(0x1788ac, 0x1788ad) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	/* Screen Control */
+	AM_RANGE(0x179700, 0x179713) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	/* Video Registers */
+	AM_RANGE(0x200002, 0x200009) AM_WRITE(metro_coin_lockout_4words_w	)	/* Coin Lockout */
+	AM_RANGE(0x400000, 0x40000b) AM_WRITE(ymf278b_w						)	/* Sound */
+	AM_RANGE(0xf00000, 0xf0ffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0xf10000, 0xf10fff) AM_WRITE(MWA16_RAM						)	/* RAM */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                                Dai Toride
-***************************************************************************/
-
 static ADDRESS_MAP_START( daitorid_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM				)	// ROM
-	AM_RANGE(0x800000, 0x80ffff) AM_READ(MRA16_RAM				)	// RAM
-	AM_RANGE(0x400000, 0x41ffff) AM_READ(MRA16_RAM				)	// Layer 0
-	AM_RANGE(0x420000, 0x43ffff) AM_READ(MRA16_RAM				)	// Layer 1
-	AM_RANGE(0x440000, 0x45ffff) AM_READ(MRA16_RAM				)	// Layer 2
-	AM_RANGE(0x460000, 0x46ffff) AM_READ(metro_bankedrom_r		)	// Banked ROM
-	AM_RANGE(0x470000, 0x473fff) AM_READ(MRA16_RAM				)	// Palette
-	AM_RANGE(0x474000, 0x474fff) AM_READ(MRA16_RAM				)	// Sprites
-	AM_RANGE(0x478000, 0x4787ff) AM_READ(MRA16_RAM				)	// Tiles Set
-	AM_RANGE(0x4788a2, 0x4788a3) AM_READ(metro_irq_cause_r		)	// IRQ Cause
-	AM_RANGE(0xc00000, 0xc00001) AM_READ(daitorid_soundstatus_r)	// Inputs
-	AM_RANGE(0xc00002, 0xc00003) AM_READ(input_port_1_word_r	)	//
-	AM_RANGE(0xc00004, 0xc00005) AM_READ(input_port_2_word_r	)	//
-	AM_RANGE(0xc00006, 0xc00007) AM_READ(input_port_3_word_r	)	//
+	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM				)	/* ROM */
+	AM_RANGE(0x800000, 0x80ffff) AM_READ(MRA16_RAM				)	/* RAM */
+	AM_RANGE(0x400000, 0x41ffff) AM_READ(MRA16_RAM				)	/* Layer 0 */
+	AM_RANGE(0x420000, 0x43ffff) AM_READ(MRA16_RAM				)	/* Layer 1 */
+	AM_RANGE(0x440000, 0x45ffff) AM_READ(MRA16_RAM				)	/* Layer 2 */
+	AM_RANGE(0x460000, 0x46ffff) AM_READ(metro_bankedrom_r		)	/* Banked ROM */
+	AM_RANGE(0x470000, 0x473fff) AM_READ(MRA16_RAM				)	/* Palette */
+	AM_RANGE(0x474000, 0x474fff) AM_READ(MRA16_RAM				)	/* Sprites */
+	AM_RANGE(0x478000, 0x4787ff) AM_READ(MRA16_RAM				)	/* Tiles Set */
+	AM_RANGE(0x4788a2, 0x4788a3) AM_READ(metro_irq_cause_r		)	/* IRQ Cause */
+	AM_RANGE(0xc00000, 0xc00001) AM_READ(daitorid_soundstatus_r)	/* Inputs */
+	AM_RANGE(0xc00002, 0xc00003) AM_READ(input_port_1_word_r	)
+	AM_RANGE(0xc00004, 0xc00005) AM_READ(input_port_2_word_r	)
+	AM_RANGE(0xc00006, 0xc00007) AM_READ(input_port_3_word_r	)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( daitorid_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0x800000, 0x80ffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0x400000, 0x41ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	// Layer 0
-	AM_RANGE(0x420000, 0x43ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	// Layer 1
-	AM_RANGE(0x440000, 0x45ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	// Layer 2
-	AM_RANGE(0x470000, 0x473fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0x474000, 0x474fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	// Sprites
-	AM_RANGE(0x478000, 0x4787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size	)	// Tiles Set
-	AM_RANGE(0x478840, 0x47884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs	)	// Tiles Blitter
-	AM_RANGE(0x478860, 0x47886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window			)	// Tilemap Window
-	AM_RANGE(0x478870, 0x47887b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	// Scroll
-	AM_RANGE(0x478880, 0x478881) AM_WRITE(MWA16_NOP						)	// ? increasing
-	AM_RANGE(0x478890, 0x478891) AM_WRITE(MWA16_NOP						)	// ? increasing
-	AM_RANGE(0x4788a2, 0x4788a3) AM_WRITE(metro_irq_cause_w				)	// IRQ Acknowledge
-	AM_RANGE(0x4788a4, 0x4788a5) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	// IRQ Enable
-	AM_RANGE(0x4788a8, 0x4788a9) AM_WRITE(metro_soundlatch_w			)	// To Sound CPU
-	AM_RANGE(0x4788aa, 0x4788ab) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	// Rom Bank
-	AM_RANGE(0x4788ac, 0x4788ad) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	// Screen Control
-	AM_RANGE(0x479700, 0x479713) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	// Video Registers
-	AM_RANGE(0xc00000, 0xc00001) AM_WRITE(metro_soundstatus_w			)	// To Sound CPU
-	AM_RANGE(0xc00002, 0xc00009) AM_WRITE(metro_coin_lockout_4words_w	)	// Coin Lockout
+	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0x800000, 0x80ffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0x400000, 0x41ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	/* Layer 0 */
+	AM_RANGE(0x420000, 0x43ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	/* Layer 1 */
+	AM_RANGE(0x440000, 0x45ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	/* Layer 2 */
+	AM_RANGE(0x470000, 0x473fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0x474000, 0x474fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	/* Sprites */
+	AM_RANGE(0x478000, 0x4787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size	)	/* Tiles Set */
+	AM_RANGE(0x478840, 0x47884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs	)	/* Tiles Blitter */
+	AM_RANGE(0x478860, 0x47886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window			)	/* Tilemap Window */
+	AM_RANGE(0x478870, 0x47887b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	/* Scroll */
+	AM_RANGE(0x478880, 0x478881) AM_WRITE(MWA16_NOP						)	/* ? increasing */
+	AM_RANGE(0x478890, 0x478891) AM_WRITE(MWA16_NOP						)	/* ? increasing */
+	AM_RANGE(0x4788a2, 0x4788a3) AM_WRITE(metro_irq_cause_w				)	/* IRQ Acknowledge */
+	AM_RANGE(0x4788a4, 0x4788a5) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	/* IRQ Enable */
+	AM_RANGE(0x4788a8, 0x4788a9) AM_WRITE(metro_soundlatch_w			)	/* To Sound CPU */
+	AM_RANGE(0x4788aa, 0x4788ab) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	/* Rom Bank */
+	AM_RANGE(0x4788ac, 0x4788ad) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	/* Screen Control */
+	AM_RANGE(0x479700, 0x479713) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	/* Video Registers */
+	AM_RANGE(0xc00000, 0xc00001) AM_WRITE(metro_soundstatus_w			)	/* To Sound CPU */
+	AM_RANGE(0xc00002, 0xc00009) AM_WRITE(metro_coin_lockout_4words_w	)	/* Coin Lockout */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                                Dharma Doujou
-***************************************************************************/
-
 static ADDRESS_MAP_START( dharma_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM				)	// ROM
-	AM_RANGE(0x400000, 0x40ffff) AM_READ(MRA16_RAM				)	// RAM
-	AM_RANGE(0x800000, 0x81ffff) AM_READ(MRA16_RAM				)	// Layer 0
-	AM_RANGE(0x820000, 0x83ffff) AM_READ(MRA16_RAM				)	// Layer 1
-	AM_RANGE(0x840000, 0x85ffff) AM_READ(MRA16_RAM				)	// Layer 2
-	AM_RANGE(0x860000, 0x86ffff) AM_READ(metro_bankedrom_r		)	// Banked ROM
-	AM_RANGE(0x870000, 0x873fff) AM_READ(MRA16_RAM				)	// Palette
-	AM_RANGE(0x874000, 0x874fff) AM_READ(MRA16_RAM				)	// Sprites
-	AM_RANGE(0x878000, 0x8787ff) AM_READ(MRA16_RAM				)	// Tiles Set
-	AM_RANGE(0x8788a2, 0x8788a3) AM_READ(metro_irq_cause_r		)	// IRQ Cause
-	AM_RANGE(0xc00000, 0xc00001) AM_READ(daitorid_soundstatus_r)	// Inputs
-	AM_RANGE(0xc00002, 0xc00003) AM_READ(input_port_1_word_r	)	//
-	AM_RANGE(0xc00004, 0xc00005) AM_READ(input_port_2_word_r	)	//
-	AM_RANGE(0xc00006, 0xc00007) AM_READ(input_port_3_word_r	)	//
+	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM				)	/* ROM */
+	AM_RANGE(0x400000, 0x40ffff) AM_READ(MRA16_RAM				)	/* RAM */
+	AM_RANGE(0x800000, 0x81ffff) AM_READ(MRA16_RAM				)	/* Layer 0 */
+	AM_RANGE(0x820000, 0x83ffff) AM_READ(MRA16_RAM				)	/* Layer 1 */
+	AM_RANGE(0x840000, 0x85ffff) AM_READ(MRA16_RAM				)	/* Layer 2 */
+	AM_RANGE(0x860000, 0x86ffff) AM_READ(metro_bankedrom_r		)	/* Banked ROM */
+	AM_RANGE(0x870000, 0x873fff) AM_READ(MRA16_RAM				)	/* Palette */
+	AM_RANGE(0x874000, 0x874fff) AM_READ(MRA16_RAM				)	/* Sprites */
+	AM_RANGE(0x878000, 0x8787ff) AM_READ(MRA16_RAM				)	/* Tiles Set */
+	AM_RANGE(0x8788a2, 0x8788a3) AM_READ(metro_irq_cause_r		)	/* IRQ Cause */
+	AM_RANGE(0xc00000, 0xc00001) AM_READ(daitorid_soundstatus_r)	/* Inputs */
+	AM_RANGE(0xc00002, 0xc00003) AM_READ(input_port_1_word_r	)
+	AM_RANGE(0xc00004, 0xc00005) AM_READ(input_port_2_word_r	)
+	AM_RANGE(0xc00006, 0xc00007) AM_READ(input_port_3_word_r	)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( dharma_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0x400000, 0x40ffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0x800000, 0x81ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	// Layer 0
-	AM_RANGE(0x820000, 0x83ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	// Layer 1
-	AM_RANGE(0x840000, 0x85ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	// Layer 2
-	AM_RANGE(0x870000, 0x873fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0x874000, 0x874fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	// Sprites
-	AM_RANGE(0x878000, 0x8787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size	)	// Tiles Set
-	AM_RANGE(0x878840, 0x87884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs	)	// Tiles Blitter
-	AM_RANGE(0x878860, 0x87886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window	)	// Tilemap Window
-	AM_RANGE(0x878870, 0x87887b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	// Scroll Regs
-	AM_RANGE(0x878880, 0x878881) AM_WRITE(MWA16_NOP						)	// ? increasing
-	AM_RANGE(0x878890, 0x878891) AM_WRITE(MWA16_NOP						)	// ? increasing
-	AM_RANGE(0x8788a2, 0x8788a3) AM_WRITE(metro_irq_cause_w				)	// IRQ Acknowledge
-	AM_RANGE(0x8788a4, 0x8788a5) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	// IRQ Enable
-	AM_RANGE(0x8788a8, 0x8788a9) AM_WRITE(metro_soundlatch_w			)	// To Sound CPU
-	AM_RANGE(0x8788aa, 0x8788ab) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	// Rom Bank
-	AM_RANGE(0x8788ac, 0x8788ad) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	// Screen Control
-	AM_RANGE(0x879700, 0x879713) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	// Video Registers
-	AM_RANGE(0xc00000, 0xc00001) AM_WRITE(metro_soundstatus_w			)	// To Sound CPU
-	AM_RANGE(0xc00002, 0xc00009) AM_WRITE(metro_coin_lockout_4words_w	)	// Coin Lockout
+	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0x400000, 0x40ffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0x800000, 0x81ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	/* Layer 0 */
+	AM_RANGE(0x820000, 0x83ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	/* Layer 1 */
+	AM_RANGE(0x840000, 0x85ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	/* Layer 2 */
+	AM_RANGE(0x870000, 0x873fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0x874000, 0x874fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	/* Sprites */
+	AM_RANGE(0x878000, 0x8787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size	)	/* Tiles Set */
+	AM_RANGE(0x878840, 0x87884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs	)	/* Tiles Blitter */
+	AM_RANGE(0x878860, 0x87886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window	)	/* Tilemap Window */
+	AM_RANGE(0x878870, 0x87887b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	/* Scroll Regs */
+	AM_RANGE(0x878880, 0x878881) AM_WRITE(MWA16_NOP						)	/* ? increasing */
+	AM_RANGE(0x878890, 0x878891) AM_WRITE(MWA16_NOP						)	/* ? increasing */
+	AM_RANGE(0x8788a2, 0x8788a3) AM_WRITE(metro_irq_cause_w				)	/* IRQ Acknowledge */
+	AM_RANGE(0x8788a4, 0x8788a5) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	/* IRQ Enable */
+	AM_RANGE(0x8788a8, 0x8788a9) AM_WRITE(metro_soundlatch_w			)	/* To Sound CPU */
+	AM_RANGE(0x8788aa, 0x8788ab) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	/* Rom Bank */
+	AM_RANGE(0x8788ac, 0x8788ad) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	/* Screen Control */
+	AM_RANGE(0x879700, 0x879713) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	/* Video Registers */
+	AM_RANGE(0xc00000, 0xc00001) AM_WRITE(metro_soundstatus_w			)	/* To Sound CPU */
+	AM_RANGE(0xc00002, 0xc00009) AM_WRITE(metro_coin_lockout_4words_w	)	/* Coin Lockout */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                                Karate Tournament
-***************************************************************************/
-
-/* This game uses almost only the blitter to write to the tilemaps.
-   The CPU can only access a "window" of 512x256 pixels in the upper
-   left corner of the big tilemap */
+/*
+ * This game uses almost only the blitter to write to the tilemaps.
+ * The CPU can only access a "window" of 512x256 pixels in the upper
+ * left corner of the big tilemap
+ */
 
 #define KARATOUR_OFFS( _x_ ) ((_x_) & (0x3f)) + (((_x_) & ~(0x3f)) * (0x100 / 0x40))
 
@@ -1201,240 +1147,224 @@ KARATOUR_VRAM( 1 )
 KARATOUR_VRAM( 2 )
 
 static ADDRESS_MAP_START( karatour_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM				)	// ROM
-	AM_RANGE(0xffc000, 0xffffff) AM_READ(MRA16_RAM				)	// RAM
-	AM_RANGE(0x400000, 0x400001) AM_READ(metro_soundstatus_r	)	// From Sound CPU
-	AM_RANGE(0x400002, 0x400003) AM_READ(input_port_0_word_r	)	// Inputs
-	AM_RANGE(0x400004, 0x400005) AM_READ(input_port_1_word_r	)	//
-	AM_RANGE(0x400006, 0x400007) AM_READ(input_port_2_word_r	)	//
-	AM_RANGE(0x40000a, 0x40000b) AM_READ(input_port_3_word_r	)	//
-	AM_RANGE(0x40000c, 0x40000d) AM_READ(input_port_4_word_r	)	//
-	AM_RANGE(0x860000, 0x86ffff) AM_READ(metro_bankedrom_r		)	// Banked ROM
-	AM_RANGE(0x870000, 0x873fff) AM_READ(MRA16_RAM				)	// Palette
-	AM_RANGE(0x874000, 0x874fff) AM_READ(MRA16_RAM				)	// Sprites
-	AM_RANGE(0x875000, 0x875fff) AM_READ(karatour_vram_0_r		)	// Layer 0 (Part of)
-	AM_RANGE(0x876000, 0x876fff) AM_READ(karatour_vram_1_r		)	// Layer 1 (Part of)
-	AM_RANGE(0x877000, 0x877fff) AM_READ(karatour_vram_2_r		)	// Layer 2 (Part of)
-	AM_RANGE(0x878000, 0x8787ff) AM_READ(MRA16_RAM				)	// Tiles Set
-	AM_RANGE(0x8788a2, 0x8788a3) AM_READ(metro_irq_cause_r		)	// IRQ Cause
+	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM				)	/* ROM */
+	AM_RANGE(0xffc000, 0xffffff) AM_READ(MRA16_RAM				)	/* RAM */
+	AM_RANGE(0x400000, 0x400001) AM_READ(metro_soundstatus_r	)	/* From Sound CPU */
+	AM_RANGE(0x400002, 0x400003) AM_READ(input_port_0_word_r	)	/* Inputs */
+	AM_RANGE(0x400004, 0x400005) AM_READ(input_port_1_word_r	)
+	AM_RANGE(0x400006, 0x400007) AM_READ(input_port_2_word_r	)
+	AM_RANGE(0x40000a, 0x40000b) AM_READ(input_port_3_word_r	)
+	AM_RANGE(0x40000c, 0x40000d) AM_READ(input_port_4_word_r	)
+	AM_RANGE(0x860000, 0x86ffff) AM_READ(metro_bankedrom_r		)	/* Banked ROM */
+	AM_RANGE(0x870000, 0x873fff) AM_READ(MRA16_RAM				)	/* Palette */
+	AM_RANGE(0x874000, 0x874fff) AM_READ(MRA16_RAM				)	/* Sprites */
+	AM_RANGE(0x875000, 0x875fff) AM_READ(karatour_vram_0_r		)	/* Layer 0 (Part of) */
+	AM_RANGE(0x876000, 0x876fff) AM_READ(karatour_vram_1_r		)	/* Layer 1 (Part of) */
+	AM_RANGE(0x877000, 0x877fff) AM_READ(karatour_vram_2_r		)	/* Layer 2 (Part of) */
+	AM_RANGE(0x878000, 0x8787ff) AM_READ(MRA16_RAM				)	/* Tiles Set */
+	AM_RANGE(0x8788a2, 0x8788a3) AM_READ(metro_irq_cause_r		)	/* IRQ Cause */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( karatour_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0xffc000, 0xffffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0x400000, 0x400001) AM_WRITE(metro_soundstatus_w			)	// To Sound CPU
-	AM_RANGE(0x400002, 0x400003) AM_WRITE(metro_coin_lockout_1word_w	)	// Coin Lockout
-	AM_RANGE(0x870000, 0x873fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0x874000, 0x874fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	// Sprites
-	AM_RANGE(0x875000, 0x875fff) AM_WRITE(karatour_vram_0_w				)	// Layer 0 (Part of)
-	AM_RANGE(0x876000, 0x876fff) AM_WRITE(karatour_vram_1_w				)	// Layer 1 (Part of)
-	AM_RANGE(0x877000, 0x877fff) AM_WRITE(karatour_vram_2_w				)	// Layer 2 (Part of)
-	AM_RANGE(0x878000, 0x8787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size	)	// Tiles Set
-	AM_RANGE(0x878800, 0x878813) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	// Video Registers
-	AM_RANGE(0x878840, 0x87884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs	)	// Tiles Blitter
-	AM_RANGE(0x878860, 0x87886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window	)	// Tilemap Window
-	AM_RANGE(0x878870, 0x87887b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	// Scroll
-	AM_RANGE(0x878880, 0x878881) AM_WRITE(MWA16_NOP						)	// ? increasing
-	AM_RANGE(0x878890, 0x878891) AM_WRITE(MWA16_NOP						)	// ? increasing
-	AM_RANGE(0x8788a2, 0x8788a3) AM_WRITE(metro_irq_cause_w				)	// IRQ Acknowledge
-	AM_RANGE(0x8788a4, 0x8788a5) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	// IRQ Enable
-	AM_RANGE(0x8788a8, 0x8788a9) AM_WRITE(metro_soundlatch_w			)	// To Sound CPU
-	AM_RANGE(0x8788aa, 0x8788ab) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	// Rom Bank
-	AM_RANGE(0x8788ac, 0x8788ad) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	// Screen Control
+	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0xffc000, 0xffffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0x400000, 0x400001) AM_WRITE(metro_soundstatus_w			)	/* To Sound CPU */
+	AM_RANGE(0x400002, 0x400003) AM_WRITE(metro_coin_lockout_1word_w	)	/* Coin Lockout */
+	AM_RANGE(0x870000, 0x873fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0x874000, 0x874fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	/* Sprites */
+	AM_RANGE(0x875000, 0x875fff) AM_WRITE(karatour_vram_0_w				)	/* Layer 0 (Part of) */
+	AM_RANGE(0x876000, 0x876fff) AM_WRITE(karatour_vram_1_w				)	/* Layer 1 (Part of) */
+	AM_RANGE(0x877000, 0x877fff) AM_WRITE(karatour_vram_2_w				)	/* Layer 2 (Part of) */
+	AM_RANGE(0x878000, 0x8787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size	)	/* Tiles Set */
+	AM_RANGE(0x878800, 0x878813) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	/* Video Registers */
+	AM_RANGE(0x878840, 0x87884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs	)	/* Tiles Blitter */
+	AM_RANGE(0x878860, 0x87886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window	)	/* Tilemap Window */
+	AM_RANGE(0x878870, 0x87887b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	/* Scroll */
+	AM_RANGE(0x878880, 0x878881) AM_WRITE(MWA16_NOP						)	/* ? increasing */
+	AM_RANGE(0x878890, 0x878891) AM_WRITE(MWA16_NOP						)	/* ? increasing */
+	AM_RANGE(0x8788a2, 0x8788a3) AM_WRITE(metro_irq_cause_w				)	/* IRQ Acknowledge */
+	AM_RANGE(0x8788a4, 0x8788a5) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	/* IRQ Enable */
+	AM_RANGE(0x8788a8, 0x8788a9) AM_WRITE(metro_soundlatch_w			)	/* To Sound CPU */
+	AM_RANGE(0x8788aa, 0x8788ab) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	/* Rom Bank */
+	AM_RANGE(0x8788ac, 0x8788ad) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	/* Screen Control */
 ADDRESS_MAP_END
 
-/***************************************************************************
-                             Mouse Shooter GoGo
-***************************************************************************/
-
 static ADDRESS_MAP_START( msgogo_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0xf00000, 0xf0ffff) AM_READ(MRA16_RAM						)	// RAM
-	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM						)	// ROM
-	AM_RANGE(0x160000, 0x16ffff) AM_READ(metro_bankedrom_r		)	// Banked ROM
-	AM_RANGE(0x200000, 0x200001) AM_READ(input_port_0_word_r	)	// Inputs
-	AM_RANGE(0x200002, 0x200003) AM_READ(input_port_1_word_r	)	//
-	AM_RANGE(0x200006, 0x200007) AM_READ(MRA16_NOP				)	//
-	AM_RANGE(0x100000, 0x11ffff) AM_READ(MRA16_RAM             )	// Layer 0
-	AM_RANGE(0x120000, 0x13ffff) AM_READ(MRA16_RAM             )	// Layer 1
-	AM_RANGE(0x140000, 0x15ffff) AM_READ(MRA16_RAM             )	// Layer 2
-	AM_RANGE(0x400000, 0x400001) AM_READ(ymf278b_r      )					// Sound
-	AM_RANGE(0x300000, 0x31ffff) AM_READ(balcube_dsw_r )								// 3 x DSW
-	AM_RANGE(0x170000, 0x173fff) AM_READ(MRA16_RAM            )	// Palette
-	AM_RANGE(0x174000, 0x174fff) AM_READ(MRA16_RAM            )	// Sprites
-	AM_RANGE(0x178000, 0x1787ff) AM_READ(MRA16_RAM            )	// Tiles Set
-	AM_RANGE(0x1788a2, 0x1788a3) AM_READ(metro_irq_cause_r		)	// IRQ Cause
+	AM_RANGE(0xf00000, 0xf0ffff) AM_READ(MRA16_RAM						)	/* RAM */
+	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM						)	/* ROM */
+	AM_RANGE(0x160000, 0x16ffff) AM_READ(metro_bankedrom_r		)	/* Banked ROM */
+	AM_RANGE(0x200000, 0x200001) AM_READ(input_port_0_word_r	)	/* Inputs */
+	AM_RANGE(0x200002, 0x200003) AM_READ(input_port_1_word_r	)
+	AM_RANGE(0x200006, 0x200007) AM_READ(MRA16_NOP				)
+	AM_RANGE(0x100000, 0x11ffff) AM_READ(MRA16_RAM             )	/* Layer 0 */
+	AM_RANGE(0x120000, 0x13ffff) AM_READ(MRA16_RAM             )	/* Layer 1 */
+	AM_RANGE(0x140000, 0x15ffff) AM_READ(MRA16_RAM             )	/* Layer 2 */
+	AM_RANGE(0x400000, 0x400001) AM_READ(ymf278b_r      )					/* Sound */
+	AM_RANGE(0x300000, 0x31ffff) AM_READ(balcube_dsw_r )								/* 3 x DSW */
+	AM_RANGE(0x170000, 0x173fff) AM_READ(MRA16_RAM            )	/* Palette */
+	AM_RANGE(0x174000, 0x174fff) AM_READ(MRA16_RAM            )	/* Sprites */
+	AM_RANGE(0x178000, 0x1787ff) AM_READ(MRA16_RAM            )	/* Tiles Set */
+	AM_RANGE(0x1788a2, 0x1788a3) AM_READ(metro_irq_cause_r		)	/* IRQ Cause */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( msgogo_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x170000, 0x173fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0x174000, 0x174fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	// Sprites
-	AM_RANGE(0x178000, 0x1787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size		)	// Tiles Set
-	AM_RANGE(0x178840, 0x17884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs		)	// Tiles Blitter
-	AM_RANGE(0x178860, 0x17886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window				)	// Tilemap Window
-	AM_RANGE(0x178870, 0x17887b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	// Scroll
-	AM_RANGE(0x178880, 0x178881) AM_WRITE(MWA16_NOP								)		// ? increasing
-	AM_RANGE(0x178890, 0x178891) AM_WRITE(MWA16_NOP								)		// ? increasing
-	AM_RANGE(0x1788a2, 0x1788a3) AM_WRITE(metro_irq_cause_w     )			// IRQ Cause / IRQ Acknowledge
-	AM_RANGE(0x1788a4, 0x1788a5) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	// IRQ Enable
-	AM_RANGE(0x1788aa, 0x1788ab) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	// Rom Bank
-	AM_RANGE(0x1788ac, 0x1788ad) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	// Screen Control
-	AM_RANGE(0x179700, 0x179713) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	// Video Registers
-	AM_RANGE(0x200002, 0x200009) AM_WRITE(metro_coin_lockout_4words_w)					// Coin Lockout
-	AM_RANGE(0x400000, 0x40000b) AM_WRITE(ymf278b_w     )					//
-	AM_RANGE(0xf00000, 0xf0ffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0x100000, 0x11ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0)	// Layer 0
-	AM_RANGE(0x120000, 0x13ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1)	// Layer 1
-	AM_RANGE(0x140000, 0x15ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2)	// Layer 2
+	AM_RANGE(0x170000, 0x173fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0x174000, 0x174fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	/* Sprites */
+	AM_RANGE(0x178000, 0x1787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size		)	/* Tiles Set */
+	AM_RANGE(0x178840, 0x17884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs		)	/* Tiles Blitter */
+	AM_RANGE(0x178860, 0x17886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window				)	/* Tilemap Window */
+	AM_RANGE(0x178870, 0x17887b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	/* Scroll */
+	AM_RANGE(0x178880, 0x178881) AM_WRITE(MWA16_NOP								)		/* ? increasing */
+	AM_RANGE(0x178890, 0x178891) AM_WRITE(MWA16_NOP								)		/* ? increasing */
+	AM_RANGE(0x1788a2, 0x1788a3) AM_WRITE(metro_irq_cause_w     )			/* IRQ Cause / IRQ Acknowledge */
+	AM_RANGE(0x1788a4, 0x1788a5) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	/* IRQ Enable */
+	AM_RANGE(0x1788aa, 0x1788ab) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	/* Rom Bank */
+	AM_RANGE(0x1788ac, 0x1788ad) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	/* Screen Control */
+	AM_RANGE(0x179700, 0x179713) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	/* Video Registers */
+	AM_RANGE(0x200002, 0x200009) AM_WRITE(metro_coin_lockout_4words_w)					/* Coin Lockout */
+	AM_RANGE(0x400000, 0x40000b) AM_WRITE(ymf278b_w     )
+	AM_RANGE(0xf00000, 0xf0ffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0x100000, 0x11ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0)	/* Layer 0 */
+	AM_RANGE(0x120000, 0x13ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1)	/* Layer 1 */
+	AM_RANGE(0x140000, 0x15ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2)	/* Layer 2 */
 ADDRESS_MAP_END
-
-/***************************************************************************
-                                Sankokushi
-***************************************************************************/
 
 /* same limited tilemap access as karatour */
 
 static ADDRESS_MAP_START( kokushi_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM				)	// ROM
-	AM_RANGE(0x7fc000, 0x7fffff) AM_READ(MRA16_RAM				)	// RAM
-	AM_RANGE(0x860000, 0x86ffff) AM_READ(metro_bankedrom_r		)	// Banked ROM
-	AM_RANGE(0x870000, 0x873fff) AM_READ(MRA16_RAM				)	// Palette
-	AM_RANGE(0x874000, 0x874fff) AM_READ(MRA16_RAM				)	// Sprites
-	AM_RANGE(0x875000, 0x875fff) AM_READ(karatour_vram_0_r		)	// Layer 0 (Part of)
-	AM_RANGE(0x876000, 0x876fff) AM_READ(karatour_vram_1_r		)	// Layer 1 (Part of)
-	AM_RANGE(0x877000, 0x877fff) AM_READ(karatour_vram_2_r		)	// Layer 2 (Part of)
-	AM_RANGE(0x878000, 0x8787ff) AM_READ(MRA16_RAM				)	// Tiles Set
-	AM_RANGE(0x8788a2, 0x8788a3) AM_READ(metro_irq_cause_r		)	// IRQ Cause
-	AM_RANGE(0xc00000, 0xc00001) AM_READ(daitorid_soundstatus_r)	// From Sound CPU
-	AM_RANGE(0xc00002, 0xc00003) AM_READ(input_port_1_word_r	)	// Inputs
-	AM_RANGE(0xc00004, 0xc00005) AM_READ(input_port_2_word_r	)	//
+	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM				)	/* ROM */
+	AM_RANGE(0x7fc000, 0x7fffff) AM_READ(MRA16_RAM				)	/* RAM */
+	AM_RANGE(0x860000, 0x86ffff) AM_READ(metro_bankedrom_r		)	/* Banked ROM */
+	AM_RANGE(0x870000, 0x873fff) AM_READ(MRA16_RAM				)	/* Palette */
+	AM_RANGE(0x874000, 0x874fff) AM_READ(MRA16_RAM				)	/* Sprites */
+	AM_RANGE(0x875000, 0x875fff) AM_READ(karatour_vram_0_r		)	/* Layer 0 (Part of) */
+	AM_RANGE(0x876000, 0x876fff) AM_READ(karatour_vram_1_r		)	/* Layer 1 (Part of) */
+	AM_RANGE(0x877000, 0x877fff) AM_READ(karatour_vram_2_r		)	/* Layer 2 (Part of) */
+	AM_RANGE(0x878000, 0x8787ff) AM_READ(MRA16_RAM				)	/* Tiles Set */
+	AM_RANGE(0x8788a2, 0x8788a3) AM_READ(metro_irq_cause_r		)	/* IRQ Cause */
+	AM_RANGE(0xc00000, 0xc00001) AM_READ(daitorid_soundstatus_r)	/* From Sound CPU */
+	AM_RANGE(0xc00002, 0xc00003) AM_READ(input_port_1_word_r	)	/* Inputs */
+	AM_RANGE(0xc00004, 0xc00005) AM_READ(input_port_2_word_r	)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( kokushi_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0x7fc000, 0x7fffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0x870000, 0x873fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0x874000, 0x874fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	// Sprites
-	AM_RANGE(0x875000, 0x875fff) AM_WRITE(karatour_vram_0_w				)	// Layer 0 (Part of)
-	AM_RANGE(0x876000, 0x876fff) AM_WRITE(karatour_vram_1_w				)	// Layer 1 (Part of)
-	AM_RANGE(0x877000, 0x877fff) AM_WRITE(karatour_vram_2_w				)	// Layer 2 (Part of)
-	AM_RANGE(0x878000, 0x8787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size	)	// Tiles Set
-	AM_RANGE(0x878840, 0x87884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs	)	// Tiles Blitter
-	AM_RANGE(0x878860, 0x87886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window	)	// Tilemap Window
-	AM_RANGE(0x878870, 0x87887b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	// Scroll Regs - WRONG
-//  AM_RANGE(0x878880, 0x878881) AM_WRITE(MWA16_NOP                     )   // ? increasing
-	AM_RANGE(0x878890, 0x878891) AM_WRITE(MWA16_NOP						)	// ? increasing
-	AM_RANGE(0x8788a2, 0x8788a3) AM_WRITE(metro_irq_cause_w				)	// IRQ Acknowledge
-	AM_RANGE(0x8788a4, 0x8788a5) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	// IRQ Enable
-	AM_RANGE(0x8788a8, 0x8788a9) AM_WRITE(metro_soundlatch_w			)	// To Sound CPU
-	AM_RANGE(0x8788aa, 0x8788ab) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	// Rom Bank
-	AM_RANGE(0x8788ac, 0x8788ad) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	// Screen Control
-	AM_RANGE(0x879700, 0x879713) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	// Video Registers
-	AM_RANGE(0xc00000, 0xc00001) AM_WRITE(metro_soundstatus_w			)	// To Sound CPU
-	AM_RANGE(0xc00002, 0xc00009) AM_WRITE(metro_coin_lockout_4words_w	)	// Coin Lockout
+	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0x7fc000, 0x7fffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0x870000, 0x873fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0x874000, 0x874fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	/* Sprites */
+	AM_RANGE(0x875000, 0x875fff) AM_WRITE(karatour_vram_0_w				)	/* Layer 0 (Part of) */
+	AM_RANGE(0x876000, 0x876fff) AM_WRITE(karatour_vram_1_w				)	/* Layer 1 (Part of) */
+	AM_RANGE(0x877000, 0x877fff) AM_WRITE(karatour_vram_2_w				)	/* Layer 2 (Part of) */
+	AM_RANGE(0x878000, 0x8787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size	)	/* Tiles Set */
+	AM_RANGE(0x878840, 0x87884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs	)	/* Tiles Blitter */
+	AM_RANGE(0x878860, 0x87886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window	)	/* Tilemap Window */
+	AM_RANGE(0x878870, 0x87887b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	/* Scroll Regs - WRONG */
+/* AM_RANGE(0x878880, 0x878881) AM_WRITE(MWA16_NOP                     )   // ? increasing */
+	AM_RANGE(0x878890, 0x878891) AM_WRITE(MWA16_NOP						)	/* ? increasing */
+	AM_RANGE(0x8788a2, 0x8788a3) AM_WRITE(metro_irq_cause_w				)	/* IRQ Acknowledge */
+	AM_RANGE(0x8788a4, 0x8788a5) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	/* IRQ Enable */
+	AM_RANGE(0x8788a8, 0x8788a9) AM_WRITE(metro_soundlatch_w			)	/* To Sound CPU */
+	AM_RANGE(0x8788aa, 0x8788ab) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	/* Rom Bank */
+	AM_RANGE(0x8788ac, 0x8788ad) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	/* Screen Control */
+	AM_RANGE(0x879700, 0x879713) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	/* Video Registers */
+	AM_RANGE(0xc00000, 0xc00001) AM_WRITE(metro_soundstatus_w			)	/* To Sound CPU */
+	AM_RANGE(0xc00002, 0xc00009) AM_WRITE(metro_coin_lockout_4words_w	)	/* Coin Lockout */
 ADDRESS_MAP_END
 
 
 
-/***************************************************************************
-                                Last Fortress
-***************************************************************************/
-
 static ADDRESS_MAP_START( lastfort_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM				)	// ROM
-	AM_RANGE(0x400000, 0x40ffff) AM_READ(MRA16_RAM				)	// RAM
-	AM_RANGE(0x800000, 0x81ffff) AM_READ(MRA16_RAM				)	// Layer 0
-	AM_RANGE(0x820000, 0x83ffff) AM_READ(MRA16_RAM				)	// Layer 1
-	AM_RANGE(0x840000, 0x85ffff) AM_READ(MRA16_RAM				)	// Layer 2
-	AM_RANGE(0x860000, 0x86ffff) AM_READ(metro_bankedrom_r		)	// Banked ROM
-	AM_RANGE(0x870000, 0x873fff) AM_READ(MRA16_RAM				)	// Palette
-	AM_RANGE(0x874000, 0x874fff) AM_READ(MRA16_RAM				)	// Sprites
-	AM_RANGE(0x878000, 0x8787ff) AM_READ(MRA16_RAM				)	// Tiles Set
-	AM_RANGE(0x8788a2, 0x8788a3) AM_READ(metro_irq_cause_r		)	// IRQ Cause
-	AM_RANGE(0xc00000, 0xc00001) AM_READ(metro_soundstatus_r	)	// From Sound CPU
-	AM_RANGE(0xc00002, 0xc00003) AM_READ(MRA16_NOP				)	//
-	AM_RANGE(0xc00004, 0xc00005) AM_READ(input_port_0_word_r	)	// Inputs
-	AM_RANGE(0xc00006, 0xc00007) AM_READ(input_port_1_word_r	)	//
-	AM_RANGE(0xc00008, 0xc00009) AM_READ(input_port_2_word_r	)	//
-	AM_RANGE(0xc0000a, 0xc0000b) AM_READ(input_port_3_word_r	)	//
-	AM_RANGE(0xc0000c, 0xc0000d) AM_READ(input_port_4_word_r	)	//
-	AM_RANGE(0xc0000e, 0xc0000f) AM_READ(input_port_5_word_r	)	//
+	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM				)	/* ROM */
+	AM_RANGE(0x400000, 0x40ffff) AM_READ(MRA16_RAM				)	/* RAM */
+	AM_RANGE(0x800000, 0x81ffff) AM_READ(MRA16_RAM				)	/* Layer 0 */
+	AM_RANGE(0x820000, 0x83ffff) AM_READ(MRA16_RAM				)	/* Layer 1 */
+	AM_RANGE(0x840000, 0x85ffff) AM_READ(MRA16_RAM				)	/* Layer 2 */
+	AM_RANGE(0x860000, 0x86ffff) AM_READ(metro_bankedrom_r		)	/* Banked ROM */
+	AM_RANGE(0x870000, 0x873fff) AM_READ(MRA16_RAM				)	/* Palette */
+	AM_RANGE(0x874000, 0x874fff) AM_READ(MRA16_RAM				)	/* Sprites */
+	AM_RANGE(0x878000, 0x8787ff) AM_READ(MRA16_RAM				)	/* Tiles Set */
+	AM_RANGE(0x8788a2, 0x8788a3) AM_READ(metro_irq_cause_r		)	/* IRQ Cause */
+	AM_RANGE(0xc00000, 0xc00001) AM_READ(metro_soundstatus_r	)	/* From Sound CPU */
+	AM_RANGE(0xc00002, 0xc00003) AM_READ(MRA16_NOP				)
+	AM_RANGE(0xc00004, 0xc00005) AM_READ(input_port_0_word_r	)	/* Inputs */
+	AM_RANGE(0xc00006, 0xc00007) AM_READ(input_port_1_word_r	)
+	AM_RANGE(0xc00008, 0xc00009) AM_READ(input_port_2_word_r	)
+	AM_RANGE(0xc0000a, 0xc0000b) AM_READ(input_port_3_word_r	)
+	AM_RANGE(0xc0000c, 0xc0000d) AM_READ(input_port_4_word_r	)
+	AM_RANGE(0xc0000e, 0xc0000f) AM_READ(input_port_5_word_r	)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( lastfort_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0x400000, 0x40ffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0x800000, 0x81ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	// Layer 0
-	AM_RANGE(0x820000, 0x83ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	// Layer 1
-	AM_RANGE(0x840000, 0x85ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	// Layer 2
-	AM_RANGE(0x870000, 0x873fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0x874000, 0x874fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	// Sprites
-	AM_RANGE(0x878000, 0x8787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size	)	// Tiles Set
-	AM_RANGE(0x878800, 0x878813) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	// Video Registers
-	AM_RANGE(0x878840, 0x87884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs	)	// Tiles Blitter
-	AM_RANGE(0x878860, 0x87886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window	)	// Tilemap Window
-	AM_RANGE(0x878870, 0x87887b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	// Scroll
-	AM_RANGE(0x878880, 0x878881) AM_WRITE(MWA16_NOP						)	// ? increasing
-	AM_RANGE(0x878890, 0x878891) AM_WRITE(MWA16_NOP						)	// ? increasing
-	AM_RANGE(0x8788a2, 0x8788a3) AM_WRITE(metro_irq_cause_w				)	// IRQ Acknowledge
-	AM_RANGE(0x8788a4, 0x8788a5) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	// IRQ Enable
-	AM_RANGE(0x8788a8, 0x8788a9) AM_WRITE(metro_soundlatch_w			)	// To Sound CPU
-	AM_RANGE(0x8788aa, 0x8788ab) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	// Rom Bank
-	AM_RANGE(0x8788ac, 0x8788ad) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	// Screen Control
-	AM_RANGE(0xc00000, 0xc00001) AM_WRITE(metro_soundstatus_w			)	// To Sound CPU
-	AM_RANGE(0xc00002, 0xc00003) AM_WRITE(metro_coin_lockout_1word_w	)	// Coin Lockout
+	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0x400000, 0x40ffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0x800000, 0x81ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	/* Layer 0 */
+	AM_RANGE(0x820000, 0x83ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	/* Layer 1 */
+	AM_RANGE(0x840000, 0x85ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	/* Layer 2 */
+	AM_RANGE(0x870000, 0x873fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0x874000, 0x874fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	/* Sprites */
+	AM_RANGE(0x878000, 0x8787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size	)	/* Tiles Set */
+	AM_RANGE(0x878800, 0x878813) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	/* Video Registers */
+	AM_RANGE(0x878840, 0x87884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs	)	/* Tiles Blitter */
+	AM_RANGE(0x878860, 0x87886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window	)	/* Tilemap Window */
+	AM_RANGE(0x878870, 0x87887b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	/* Scroll */
+	AM_RANGE(0x878880, 0x878881) AM_WRITE(MWA16_NOP						)	/* ? increasing */
+	AM_RANGE(0x878890, 0x878891) AM_WRITE(MWA16_NOP						)	/* ? increasing */
+	AM_RANGE(0x8788a2, 0x8788a3) AM_WRITE(metro_irq_cause_w				)	/* IRQ Acknowledge */
+	AM_RANGE(0x8788a4, 0x8788a5) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	/* IRQ Enable */
+	AM_RANGE(0x8788a8, 0x8788a9) AM_WRITE(metro_soundlatch_w			)	/* To Sound CPU */
+	AM_RANGE(0x8788aa, 0x8788ab) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	/* Rom Bank */
+	AM_RANGE(0x8788ac, 0x8788ad) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	/* Screen Control */
+	AM_RANGE(0xc00000, 0xc00001) AM_WRITE(metro_soundstatus_w			)	/* To Sound CPU */
+	AM_RANGE(0xc00002, 0xc00003) AM_WRITE(metro_coin_lockout_1word_w	)	/* Coin Lockout */
 ADDRESS_MAP_END
 
 /* the German version is halfway between lastfort and ladykill (karatour) memory maps */
 
 /* todo: clean up input reads etc. */
 static ADDRESS_MAP_START( lastforg_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM				)	// ROM
-	AM_RANGE(0x400000, 0x400001) AM_READ(metro_soundstatus_r	)	// From Sound CPU
-	AM_RANGE(0x400002, 0x400003) AM_READ(input_port_0_word_r	)	// Inputs
-	AM_RANGE(0x400004, 0x400005) AM_READ(input_port_1_word_r	)	//
-	AM_RANGE(0x400006, 0x400007) AM_READ(input_port_2_word_r	)	//
-	AM_RANGE(0x40000a, 0x40000b) AM_READ(input_port_3_word_r	)	//
-	AM_RANGE(0x40000c, 0x40000d) AM_READ(input_port_4_word_r	)	//
-	AM_RANGE(0x880000, 0x89ffff) AM_READ(MRA16_RAM				)	// Layer 0
-	AM_RANGE(0x8a0000, 0x8bffff) AM_READ(MRA16_RAM				)	// Layer 1
-	AM_RANGE(0x8c0000, 0x8dffff) AM_READ(MRA16_RAM				)	// Layer 2
-	AM_RANGE(0x8e0000, 0x8effff) AM_READ(metro_bankedrom_r		)	// Banked ROM
-	AM_RANGE(0x8f0000, 0x8f3fff) AM_READ(MRA16_RAM				)	// Palette
-	AM_RANGE(0x8f4000, 0x8f4fff) AM_READ(MRA16_RAM				)	// Sprites
-	AM_RANGE(0x8f8000, 0x8f87ff) AM_READ(MRA16_RAM				)	// Tiles Set
-	AM_RANGE(0x8f88a2, 0x8f88a3) AM_READ(metro_irq_cause_r		)	// IRQ Cause
-	AM_RANGE(0xc00000, 0xc0ffff) AM_READ(MRA16_RAM				)	// RAM
+	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM				)	/* ROM */
+	AM_RANGE(0x400000, 0x400001) AM_READ(metro_soundstatus_r	)	/* From Sound CPU */
+	AM_RANGE(0x400002, 0x400003) AM_READ(input_port_0_word_r	)	/* Inputs */
+	AM_RANGE(0x400004, 0x400005) AM_READ(input_port_1_word_r	)
+	AM_RANGE(0x400006, 0x400007) AM_READ(input_port_2_word_r	)
+	AM_RANGE(0x40000a, 0x40000b) AM_READ(input_port_3_word_r	)
+	AM_RANGE(0x40000c, 0x40000d) AM_READ(input_port_4_word_r	)
+	AM_RANGE(0x880000, 0x89ffff) AM_READ(MRA16_RAM				)	/* Layer 0 */
+	AM_RANGE(0x8a0000, 0x8bffff) AM_READ(MRA16_RAM				)	/* Layer 1 */
+	AM_RANGE(0x8c0000, 0x8dffff) AM_READ(MRA16_RAM				)	/* Layer 2 */
+	AM_RANGE(0x8e0000, 0x8effff) AM_READ(metro_bankedrom_r		)	/* Banked ROM */
+	AM_RANGE(0x8f0000, 0x8f3fff) AM_READ(MRA16_RAM				)	/* Palette */
+	AM_RANGE(0x8f4000, 0x8f4fff) AM_READ(MRA16_RAM				)	/* Sprites */
+	AM_RANGE(0x8f8000, 0x8f87ff) AM_READ(MRA16_RAM				)	/* Tiles Set */
+	AM_RANGE(0x8f88a2, 0x8f88a3) AM_READ(metro_irq_cause_r		)	/* IRQ Cause */
+	AM_RANGE(0xc00000, 0xc0ffff) AM_READ(MRA16_RAM				)	/* RAM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( lastforg_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0x400000, 0x400001) AM_WRITE(metro_soundstatus_w			)	// To Sound CPU
-	AM_RANGE(0x400002, 0x400003) AM_WRITE(metro_coin_lockout_1word_w	)	// Coin Lockout
-	AM_RANGE(0x880000, 0x89ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	// Layer 0
-	AM_RANGE(0x8a0000, 0x8bffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	// Layer 1
-	AM_RANGE(0x8c0000, 0x8dffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	// Layer 2
-	AM_RANGE(0x8f0000, 0x8f3fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0x8f4000, 0x8f4fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	// Sprites
-	AM_RANGE(0x8f8000, 0x8f87ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size	)	// Tiles Set
-	AM_RANGE(0x8f8800, 0x8f8813) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	// Video Registers
-	AM_RANGE(0x8f8840, 0x8f884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs	)	// Tiles Blitter
-	AM_RANGE(0x8f8860, 0x8f886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window	)	// Tilemap Window
-	AM_RANGE(0x8f8870, 0x8f887b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	// Scroll
-	AM_RANGE(0x8f8880, 0x8f8881) AM_WRITE(MWA16_NOP						)	// ? increasing
-	AM_RANGE(0x8f8890, 0x8f8891) AM_WRITE(MWA16_NOP						)	// ? increasing
-	AM_RANGE(0x8f88a2, 0x8f88a3) AM_WRITE(metro_irq_cause_w				)	// IRQ Acknowledge
-	AM_RANGE(0x8f88a4, 0x8f88a5) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	// IRQ Enable
-	AM_RANGE(0x8f88a8, 0x8f88a9) AM_WRITE(metro_soundlatch_w			)	// To Sound CPU
-	AM_RANGE(0x8f88aa, 0x8f88ab) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	// Rom Bank
-	AM_RANGE(0x8f88ac, 0x8f88ad) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	// Screen Control
-	AM_RANGE(0xc00000, 0xc0ffff) AM_WRITE(MWA16_RAM						)	// RAM
+	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0x400000, 0x400001) AM_WRITE(metro_soundstatus_w			)	/* To Sound CPU */
+	AM_RANGE(0x400002, 0x400003) AM_WRITE(metro_coin_lockout_1word_w	)	/* Coin Lockout */
+	AM_RANGE(0x880000, 0x89ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	/* Layer 0 */
+	AM_RANGE(0x8a0000, 0x8bffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	/* Layer 1 */
+	AM_RANGE(0x8c0000, 0x8dffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	/* Layer 2 */
+	AM_RANGE(0x8f0000, 0x8f3fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0x8f4000, 0x8f4fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	/* Sprites */
+	AM_RANGE(0x8f8000, 0x8f87ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size	)	/* Tiles Set */
+	AM_RANGE(0x8f8800, 0x8f8813) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	/* Video Registers */
+	AM_RANGE(0x8f8840, 0x8f884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs	)	/* Tiles Blitter */
+	AM_RANGE(0x8f8860, 0x8f886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window	)	/* Tilemap Window */
+	AM_RANGE(0x8f8870, 0x8f887b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	/* Scroll */
+	AM_RANGE(0x8f8880, 0x8f8881) AM_WRITE(MWA16_NOP						)	/* ? increasing */
+	AM_RANGE(0x8f8890, 0x8f8891) AM_WRITE(MWA16_NOP						)	/* ? increasing */
+	AM_RANGE(0x8f88a2, 0x8f88a3) AM_WRITE(metro_irq_cause_w				)	/* IRQ Acknowledge */
+	AM_RANGE(0x8f88a4, 0x8f88a5) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	/* IRQ Enable */
+	AM_RANGE(0x8f88a8, 0x8f88a9) AM_WRITE(metro_soundlatch_w			)	/* To Sound CPU */
+	AM_RANGE(0x8f88aa, 0x8f88ab) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	/* Rom Bank */
+	AM_RANGE(0x8f88ac, 0x8f88ad) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	/* Screen Control */
+	AM_RANGE(0xc00000, 0xc0ffff) AM_WRITE(MWA16_RAM						)	/* RAM */
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-                                Mahjong Gakuensai
-***************************************************************************/
 
 static int gakusai_oki_bank_lo, gakusai_oki_bank_hi;
 
@@ -1467,7 +1397,7 @@ static UINT16 *gakusai_input_sel;
 static READ16_HANDLER( gakusai_input_r )
 {
 	UINT16 input_sel = (*gakusai_input_sel) ^ 0x3e;
-	// Bit 0 ??
+	/* Bit 0 ?? */
 	if (input_sel & 0x0002)	return readinputport(0);
 	if (input_sel & 0x0004)	return readinputport(1);
 	if (input_sel & 0x0008)	return readinputport(2);
@@ -1485,128 +1415,120 @@ WRITE16_HANDLER( gakusai_eeprom_w )
 {
 	if (ACCESSING_LSB)
 	{
-		// latch the bit
+		/* latch the bit */
 		EEPROM_write_bit(data & 0x01);
 
-		// reset line asserted: reset.
+		/* reset line asserted: reset. */
 		EEPROM_set_cs_line((data & 0x04) ? CLEAR_LINE : ASSERT_LINE );
 
-		// clock line asserted: write latch or select next bit to read
+		/* clock line asserted: write latch or select next bit to read */
 		EEPROM_set_clock_line((data & 0x02) ? ASSERT_LINE : CLEAR_LINE );
 	}
 }
 
 static ADDRESS_MAP_START( gakusai_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM					)	// ROM
-	AM_RANGE(0xff0000, 0xffffff) AM_READ(MRA16_RAM					)	// RAM
-	AM_RANGE(0x200000, 0x21ffff) AM_READ(MRA16_RAM					)	// Layer 0
-	AM_RANGE(0x220000, 0x23ffff) AM_READ(MRA16_RAM					)	// Layer 1
-	AM_RANGE(0x240000, 0x25ffff) AM_READ(MRA16_RAM					)	// Layer 2
-	AM_RANGE(0x260000, 0x26ffff) AM_READ(metro_bankedrom_r			)	// Banked ROM
-	AM_RANGE(0x270000, 0x273fff) AM_READ(MRA16_RAM					)	// Palette
-	AM_RANGE(0x274000, 0x274fff) AM_READ(MRA16_RAM					)	// Sprites
-	AM_RANGE(0x278000, 0x2787ff) AM_READ(MRA16_RAM					)	// Tiles Set
-	AM_RANGE(0x278832, 0x278833) AM_READ(metro_irq_cause_r			)	// IRQ Cause
-	AM_RANGE(0x278880, 0x278881) AM_READ(gakusai_input_r			)	// Inputs
-	AM_RANGE(0x278882, 0x278883) AM_READ(input_port_5_word_r		)	//
-	AM_RANGE(0x27880e, 0x27880f) AM_READ(MRA16_RAM					)	// Screen Control
-	AM_RANGE(0x700000, 0x700001) AM_READ(OKIM6295_status_0_lsb_r	)	// Sound
-	AM_RANGE(0xc00000, 0xc00001) AM_READ(gakusai_eeprom_r			)	// EEPROM
+	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM					)	/* ROM */
+	AM_RANGE(0xff0000, 0xffffff) AM_READ(MRA16_RAM					)	/* RAM */
+	AM_RANGE(0x200000, 0x21ffff) AM_READ(MRA16_RAM					)	/* Layer 0 */
+	AM_RANGE(0x220000, 0x23ffff) AM_READ(MRA16_RAM					)	/* Layer 1 */
+	AM_RANGE(0x240000, 0x25ffff) AM_READ(MRA16_RAM					)	/* Layer 2 */
+	AM_RANGE(0x260000, 0x26ffff) AM_READ(metro_bankedrom_r			)	/* Banked ROM */
+	AM_RANGE(0x270000, 0x273fff) AM_READ(MRA16_RAM					)	/* Palette */
+	AM_RANGE(0x274000, 0x274fff) AM_READ(MRA16_RAM					)	/* Sprites */
+	AM_RANGE(0x278000, 0x2787ff) AM_READ(MRA16_RAM					)	/* Tiles Set */
+	AM_RANGE(0x278832, 0x278833) AM_READ(metro_irq_cause_r			)	/* IRQ Cause */
+	AM_RANGE(0x278880, 0x278881) AM_READ(gakusai_input_r			)	/* Inputs */
+	AM_RANGE(0x278882, 0x278883) AM_READ(input_port_5_word_r		)
+	AM_RANGE(0x27880e, 0x27880f) AM_READ(MRA16_RAM					)	/* Screen Control */
+	AM_RANGE(0x700000, 0x700001) AM_READ(OKIM6295_status_0_lsb_r	)	/* Sound */
+	AM_RANGE(0xc00000, 0xc00001) AM_READ(gakusai_eeprom_r			)	/* EEPROM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( gakusai_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0xff0000, 0xffffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0x200000, 0x21ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	// Layer 0
-	AM_RANGE(0x220000, 0x23ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	// Layer 1
-	AM_RANGE(0x240000, 0x25ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	// Layer 2
-	AM_RANGE(0x270000, 0x273fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0x274000, 0x274fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	// Sprites
-	AM_RANGE(0x278000, 0x2787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size	)	// Tiles Set
-	AM_RANGE(0x27880e, 0x27880f) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	// Screen Control
-	AM_RANGE(0x278810, 0x27881f) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_levels	)	// IRQ Levels
-	AM_RANGE(0x278820, 0x27882f) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_vectors	)	// IRQ Vectors
-	AM_RANGE(0x278830, 0x278831) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	// IRQ Enable
-	AM_RANGE(0x278832, 0x278833) AM_WRITE(metro_irq_cause_w				)	// IRQ Acknowledge
-	AM_RANGE(0x278836, 0x278837) AM_WRITE(watchdog_reset16_w			)	// Watchdog
-	AM_RANGE(0x278840, 0x27884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs	)	// Tiles Blitter
-	AM_RANGE(0x278860, 0x27886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window	)	// Tilemap Window
-	AM_RANGE(0x278850, 0x27885b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	// Scroll Regs
-	AM_RANGE(0x278870, 0x278871) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	// Rom Bank
-	AM_RANGE(0x278888, 0x278889) AM_WRITE(MWA16_RAM) AM_BASE(&gakusai_input_sel	)	// Inputs
-	AM_RANGE(0x279700, 0x279713) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	// Video Registers
-	AM_RANGE(0x400000, 0x400001) AM_WRITE(MWA16_NOP						)	// ? 5
-	AM_RANGE(0x500000, 0x500001) AM_WRITE(gakusai_oki_bank_lo_w			)	// Sound
+	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0xff0000, 0xffffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0x200000, 0x21ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	/* Layer 0 */
+	AM_RANGE(0x220000, 0x23ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	/* Layer 1 */
+	AM_RANGE(0x240000, 0x25ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	/* Layer 2 */
+	AM_RANGE(0x270000, 0x273fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0x274000, 0x274fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	/* Sprites */
+	AM_RANGE(0x278000, 0x2787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size	)	/* Tiles Set */
+	AM_RANGE(0x27880e, 0x27880f) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	/* Screen Control */
+	AM_RANGE(0x278810, 0x27881f) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_levels	)	/* IRQ Levels */
+	AM_RANGE(0x278820, 0x27882f) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_vectors	)	/* IRQ Vectors */
+	AM_RANGE(0x278830, 0x278831) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	/* IRQ Enable */
+	AM_RANGE(0x278832, 0x278833) AM_WRITE(metro_irq_cause_w				)	/* IRQ Acknowledge */
+	AM_RANGE(0x278836, 0x278837) AM_WRITE(watchdog_reset16_w			)	/* Watchdog */
+	AM_RANGE(0x278840, 0x27884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs	)	/* Tiles Blitter */
+	AM_RANGE(0x278860, 0x27886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window	)	/* Tilemap Window */
+	AM_RANGE(0x278850, 0x27885b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	/* Scroll Regs */
+	AM_RANGE(0x278870, 0x278871) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	/* Rom Bank */
+	AM_RANGE(0x278888, 0x278889) AM_WRITE(MWA16_RAM) AM_BASE(&gakusai_input_sel	)	/* Inputs */
+	AM_RANGE(0x279700, 0x279713) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	/* Video Registers */
+	AM_RANGE(0x400000, 0x400001) AM_WRITE(MWA16_NOP						)	/* ? 5 */
+	AM_RANGE(0x500000, 0x500001) AM_WRITE(gakusai_oki_bank_lo_w			)	/* Sound */
 	AM_RANGE(0x600000, 0x600001) AM_WRITE(YM2413_register_port_0_lsb_w	)
 	AM_RANGE(0x600002, 0x600003) AM_WRITE(YM2413_data_port_0_lsb_w		)
 	AM_RANGE(0x700000, 0x700001) AM_WRITE(OKIM6295_data_0_lsb_w 		)
-	AM_RANGE(0xc00000, 0xc00001) AM_WRITE(gakusai_eeprom_w				)	// EEPROM
+	AM_RANGE(0xc00000, 0xc00001) AM_WRITE(gakusai_eeprom_w				)	/* EEPROM */
 	AM_RANGE(0xd00000, 0xd00001) AM_WRITE(gakusai_oki_bank_hi_w			)
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                                Mahjong Gakuensai 2
-***************************************************************************/
-
 static ADDRESS_MAP_START( gakusai2_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM					)	// ROM
-	AM_RANGE(0xff0000, 0xffffff) AM_READ(MRA16_RAM					)	// RAM
-	AM_RANGE(0x600000, 0x61ffff) AM_READ(MRA16_RAM					)	// Layer 0
-	AM_RANGE(0x620000, 0x63ffff) AM_READ(MRA16_RAM					)	// Layer 1
-	AM_RANGE(0x640000, 0x65ffff) AM_READ(MRA16_RAM					)	// Layer 2
-	AM_RANGE(0x660000, 0x66ffff) AM_READ(metro_bankedrom_r			)	// Banked ROM
-	AM_RANGE(0x670000, 0x673fff) AM_READ(MRA16_RAM					)	// Palette
-	AM_RANGE(0x674000, 0x674fff) AM_READ(MRA16_RAM					)	// Sprites
-	AM_RANGE(0x675000, 0x675fff) AM_READ(MRA16_RAM					)	// Sprites?
-	AM_RANGE(0x678000, 0x6787ff) AM_READ(MRA16_RAM					)	// Tiles Set
-	AM_RANGE(0x678832, 0x678833) AM_READ(metro_irq_cause_r			)	// IRQ Cause
-	AM_RANGE(0x678880, 0x678881) AM_READ(gakusai_input_r			)	// Inputs
-	AM_RANGE(0x678882, 0x678883) AM_READ(input_port_5_word_r		)	//
-	AM_RANGE(0x67880e, 0x67880f) AM_READ(MRA16_RAM					)	// Screen Control
-	AM_RANGE(0xb00000, 0xb00001) AM_READ(OKIM6295_status_0_lsb_r	)	// Sound
-	AM_RANGE(0xe00000, 0xe00001) AM_READ(gakusai_eeprom_r			)	// EEPROM
+	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM					)	/* ROM */
+	AM_RANGE(0xff0000, 0xffffff) AM_READ(MRA16_RAM					)	/* RAM */
+	AM_RANGE(0x600000, 0x61ffff) AM_READ(MRA16_RAM					)	/* Layer 0 */
+	AM_RANGE(0x620000, 0x63ffff) AM_READ(MRA16_RAM					)	/* Layer 1 */
+	AM_RANGE(0x640000, 0x65ffff) AM_READ(MRA16_RAM					)	/* Layer 2 */
+	AM_RANGE(0x660000, 0x66ffff) AM_READ(metro_bankedrom_r			)	/* Banked ROM */
+	AM_RANGE(0x670000, 0x673fff) AM_READ(MRA16_RAM					)	/* Palette */
+	AM_RANGE(0x674000, 0x674fff) AM_READ(MRA16_RAM					)	/* Sprites */
+	AM_RANGE(0x675000, 0x675fff) AM_READ(MRA16_RAM					)	/* Sprites? */
+	AM_RANGE(0x678000, 0x6787ff) AM_READ(MRA16_RAM					)	/* Tiles Set */
+	AM_RANGE(0x678832, 0x678833) AM_READ(metro_irq_cause_r			)	/* IRQ Cause */
+	AM_RANGE(0x678880, 0x678881) AM_READ(gakusai_input_r			)	/* Inputs */
+	AM_RANGE(0x678882, 0x678883) AM_READ(input_port_5_word_r		)
+	AM_RANGE(0x67880e, 0x67880f) AM_READ(MRA16_RAM					)	/* Screen Control */
+	AM_RANGE(0xb00000, 0xb00001) AM_READ(OKIM6295_status_0_lsb_r	)	/* Sound */
+	AM_RANGE(0xe00000, 0xe00001) AM_READ(gakusai_eeprom_r			)	/* EEPROM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( gakusai2_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0xff0000, 0xffffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0x600000, 0x61ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	// Layer 0
-	AM_RANGE(0x620000, 0x63ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	// Layer 1
-	AM_RANGE(0x640000, 0x65ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	// Layer 2
-	AM_RANGE(0x670000, 0x673fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0x674000, 0x674fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	// Sprites
-	AM_RANGE(0x675000, 0x675fff) AM_WRITE(MWA16_RAM						)	// Sprites?
-	AM_RANGE(0x678000, 0x6787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size	)	// Tiles Set
-	AM_RANGE(0x67880e, 0x67880f) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	// Screen Control
-	AM_RANGE(0x678810, 0x67881f) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_levels	)	// IRQ Levels
-	AM_RANGE(0x678820, 0x67882f) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_vectors	)	// IRQ Vectors
-	AM_RANGE(0x678830, 0x678831) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	// IRQ Enable
-	AM_RANGE(0x678832, 0x678833) AM_WRITE(metro_irq_cause_w				)	// IRQ Acknowledge
-	AM_RANGE(0x678836, 0x678837) AM_WRITE(watchdog_reset16_w			)	// Watchdog
-	AM_RANGE(0x678840, 0x67884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs	)	// Tiles Blitter
-	AM_RANGE(0x678860, 0x67886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window	)	// Tilemap Window
-	AM_RANGE(0x678850, 0x67885b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	// Scroll Regs
-	AM_RANGE(0x678870, 0x678871) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	// Rom Bank
-	AM_RANGE(0x678888, 0x678889) AM_WRITE(MWA16_RAM) AM_BASE(&gakusai_input_sel	)	// Inputs
-	AM_RANGE(0x679700, 0x679713) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	// Video Registers
-	AM_RANGE(0x800000, 0x800001) AM_WRITE(MWA16_NOP						)	// ? 5
-	AM_RANGE(0x900000, 0x900001) AM_WRITE(gakusai_oki_bank_lo_w			)	// Sound
+	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0xff0000, 0xffffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0x600000, 0x61ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	/* Layer 0 */
+	AM_RANGE(0x620000, 0x63ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	/* Layer 1 */
+	AM_RANGE(0x640000, 0x65ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	/* Layer 2 */
+	AM_RANGE(0x670000, 0x673fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0x674000, 0x674fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	/* Sprites */
+	AM_RANGE(0x675000, 0x675fff) AM_WRITE(MWA16_RAM						)	/* Sprites? */
+	AM_RANGE(0x678000, 0x6787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size	)	/* Tiles Set */
+	AM_RANGE(0x67880e, 0x67880f) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	/* Screen Control */
+	AM_RANGE(0x678810, 0x67881f) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_levels	)	/* IRQ Levels */
+	AM_RANGE(0x678820, 0x67882f) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_vectors	)	/* IRQ Vectors */
+	AM_RANGE(0x678830, 0x678831) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	/* IRQ Enable */
+	AM_RANGE(0x678832, 0x678833) AM_WRITE(metro_irq_cause_w				)	/* IRQ Acknowledge */
+	AM_RANGE(0x678836, 0x678837) AM_WRITE(watchdog_reset16_w			)	/* Watchdog */
+	AM_RANGE(0x678840, 0x67884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs	)	/* Tiles Blitter */
+	AM_RANGE(0x678860, 0x67886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window	)	/* Tilemap Window */
+	AM_RANGE(0x678850, 0x67885b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	/* Scroll Regs */
+	AM_RANGE(0x678870, 0x678871) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	/* Rom Bank */
+	AM_RANGE(0x678888, 0x678889) AM_WRITE(MWA16_RAM) AM_BASE(&gakusai_input_sel	)	/* Inputs */
+	AM_RANGE(0x679700, 0x679713) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	/* Video Registers */
+	AM_RANGE(0x800000, 0x800001) AM_WRITE(MWA16_NOP						)	/* ? 5 */
+	AM_RANGE(0x900000, 0x900001) AM_WRITE(gakusai_oki_bank_lo_w			)	/* Sound */
 	AM_RANGE(0xa00000, 0xa00001) AM_WRITE(gakusai_oki_bank_hi_w			)
 	AM_RANGE(0xb00000, 0xb00001) AM_WRITE(OKIM6295_data_0_lsb_w 		)
 	AM_RANGE(0xc00000, 0xc00001) AM_WRITE(YM2413_register_port_0_lsb_w	)
 	AM_RANGE(0xc00002, 0xc00003) AM_WRITE(YM2413_data_port_0_lsb_w		)
-	AM_RANGE(0xe00000, 0xe00001) AM_WRITE(gakusai_eeprom_w				)	// EEPROM
+	AM_RANGE(0xe00000, 0xe00001) AM_WRITE(gakusai_eeprom_w				)	/* EEPROM */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                        Mahjong Doukyuusei Special
-***************************************************************************/
-
 READ16_HANDLER( dokyusp_eeprom_r )
 {
-	// clock line asserted: write latch or select next bit to read
+	/* clock line asserted: write latch or select next bit to read */
 	EEPROM_set_clock_line(CLEAR_LINE);
 	EEPROM_set_clock_line(ASSERT_LINE);
 
@@ -1617,10 +1539,10 @@ WRITE16_HANDLER( dokyusp_eeprom_bit_w )
 {
 	if (ACCESSING_LSB)
 	{
-		// latch the bit
+		/* latch the bit */
 		EEPROM_write_bit(data & 0x01);
 
-		// clock line asserted: write latch or select next bit to read
+		/* clock line asserted: write latch or select next bit to read */
 		EEPROM_set_clock_line(CLEAR_LINE);
 		EEPROM_set_clock_line(ASSERT_LINE);
 	}
@@ -1630,354 +1552,326 @@ WRITE16_HANDLER( dokyusp_eeprom_reset_w )
 {
 	if (ACCESSING_LSB)
 	{
-		// reset line asserted: reset.
+		/* reset line asserted: reset. */
 		EEPROM_set_cs_line((data & 0x01) ? CLEAR_LINE : ASSERT_LINE);
 	}
 }
 
 static ADDRESS_MAP_START( dokyusp_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM					)	// ROM
-	AM_RANGE(0xff0000, 0xffffff) AM_READ(MRA16_RAM					)	// RAM
-	AM_RANGE(0x200000, 0x21ffff) AM_READ(MRA16_RAM					)	// Layer 0
-	AM_RANGE(0x220000, 0x23ffff) AM_READ(MRA16_RAM					)	// Layer 1
-	AM_RANGE(0x240000, 0x25ffff) AM_READ(MRA16_RAM					)	// Layer 2
-	AM_RANGE(0x260000, 0x26ffff) AM_READ(metro_bankedrom_r			)	// Banked ROM
-	AM_RANGE(0x270000, 0x273fff) AM_READ(MRA16_RAM					)	// Palette
-	AM_RANGE(0x274000, 0x274fff) AM_READ(MRA16_RAM					)	// Sprites
-	AM_RANGE(0x278000, 0x2787ff) AM_READ(MRA16_RAM					)	// Tiles Set
-	AM_RANGE(0x278832, 0x278833) AM_READ(metro_irq_cause_r			)	// IRQ Cause
-	AM_RANGE(0x278880, 0x278881) AM_READ(gakusai_input_r			)	// Inputs
-	AM_RANGE(0x278882, 0x278883) AM_READ(input_port_5_word_r		)	//
-	AM_RANGE(0x27880e, 0x27880f) AM_READ(MRA16_RAM					)	// Screen Control
-	AM_RANGE(0x700000, 0x700001) AM_READ(OKIM6295_status_0_lsb_r	)	// Sound
-	AM_RANGE(0xd00000, 0xd00001) AM_READ(dokyusp_eeprom_r			)	// EEPROM
+	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM					)	/* ROM */
+	AM_RANGE(0xff0000, 0xffffff) AM_READ(MRA16_RAM					)	/* RAM */
+	AM_RANGE(0x200000, 0x21ffff) AM_READ(MRA16_RAM					)	/* Layer 0 */
+	AM_RANGE(0x220000, 0x23ffff) AM_READ(MRA16_RAM					)	/* Layer 1 */
+	AM_RANGE(0x240000, 0x25ffff) AM_READ(MRA16_RAM					)	/* Layer 2 */
+	AM_RANGE(0x260000, 0x26ffff) AM_READ(metro_bankedrom_r			)	/* Banked ROM */
+	AM_RANGE(0x270000, 0x273fff) AM_READ(MRA16_RAM					)	/* Palette */
+	AM_RANGE(0x274000, 0x274fff) AM_READ(MRA16_RAM					)	/* Sprites */
+	AM_RANGE(0x278000, 0x2787ff) AM_READ(MRA16_RAM					)	/* Tiles Set */
+	AM_RANGE(0x278832, 0x278833) AM_READ(metro_irq_cause_r			)	/* IRQ Cause */
+	AM_RANGE(0x278880, 0x278881) AM_READ(gakusai_input_r			)	/* Inputs */
+	AM_RANGE(0x278882, 0x278883) AM_READ(input_port_5_word_r		)
+	AM_RANGE(0x27880e, 0x27880f) AM_READ(MRA16_RAM					)	/* Screen Control */
+	AM_RANGE(0x700000, 0x700001) AM_READ(OKIM6295_status_0_lsb_r	)	/* Sound */
+	AM_RANGE(0xd00000, 0xd00001) AM_READ(dokyusp_eeprom_r			)	/* EEPROM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( dokyusp_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0xff0000, 0xffffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0x200000, 0x21ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	// Layer 0
-	AM_RANGE(0x220000, 0x23ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	// Layer 1
-	AM_RANGE(0x240000, 0x25ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	// Layer 2
-	AM_RANGE(0x270000, 0x273fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0x274000, 0x274fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	// Sprites
-	AM_RANGE(0x278000, 0x2787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size	)	// Tiles Set
-	AM_RANGE(0x27880e, 0x27880f) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	// Screen Control
-	AM_RANGE(0x278810, 0x27881f) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_levels	)	// IRQ Levels
-	AM_RANGE(0x278820, 0x27882f) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_vectors	)	// IRQ Vectors
-	AM_RANGE(0x278830, 0x278831) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	// IRQ Enable
-	AM_RANGE(0x278832, 0x278833) AM_WRITE(metro_irq_cause_w				)	// IRQ Acknowledge
-	AM_RANGE(0x278836, 0x278837) AM_WRITE(watchdog_reset16_w			)	// Watchdog
-	AM_RANGE(0x278840, 0x27884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs	)	// Tiles Blitter
-	AM_RANGE(0x278860, 0x27886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window	)	// Tilemap Window
-	AM_RANGE(0x278850, 0x27885b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	// Scroll Regs
-	AM_RANGE(0x278870, 0x278871) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	// Rom Bank
-	AM_RANGE(0x278888, 0x278889) AM_WRITE(MWA16_RAM) AM_BASE(&gakusai_input_sel	)	// Inputs
-	AM_RANGE(0x279700, 0x279713) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	// Video Registers
-	AM_RANGE(0x400000, 0x400001) AM_WRITE(MWA16_NOP						)	// ? 5
-	AM_RANGE(0x500000, 0x500001) AM_WRITE(gakusai_oki_bank_lo_w			)	// Sound
+	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0xff0000, 0xffffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0x200000, 0x21ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	/* Layer 0 */
+	AM_RANGE(0x220000, 0x23ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	/* Layer 1 */
+	AM_RANGE(0x240000, 0x25ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	/* Layer 2 */
+	AM_RANGE(0x270000, 0x273fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0x274000, 0x274fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	/* Sprites */
+	AM_RANGE(0x278000, 0x2787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size	)	/* Tiles Set */
+	AM_RANGE(0x27880e, 0x27880f) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	/* Screen Control */
+	AM_RANGE(0x278810, 0x27881f) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_levels	)	/* IRQ Levels */
+	AM_RANGE(0x278820, 0x27882f) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_vectors	)	/* IRQ Vectors */
+	AM_RANGE(0x278830, 0x278831) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	/* IRQ Enable */
+	AM_RANGE(0x278832, 0x278833) AM_WRITE(metro_irq_cause_w				)	/* IRQ Acknowledge */
+	AM_RANGE(0x278836, 0x278837) AM_WRITE(watchdog_reset16_w			)	/* Watchdog */
+	AM_RANGE(0x278840, 0x27884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs	)	/* Tiles Blitter */
+	AM_RANGE(0x278860, 0x27886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window	)	/* Tilemap Window */
+	AM_RANGE(0x278850, 0x27885b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	/* Scroll Regs */
+	AM_RANGE(0x278870, 0x278871) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	/* Rom Bank */
+	AM_RANGE(0x278888, 0x278889) AM_WRITE(MWA16_RAM) AM_BASE(&gakusai_input_sel	)	/* Inputs */
+	AM_RANGE(0x279700, 0x279713) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	/* Video Registers */
+	AM_RANGE(0x400000, 0x400001) AM_WRITE(MWA16_NOP						)	/* ? 5 */
+	AM_RANGE(0x500000, 0x500001) AM_WRITE(gakusai_oki_bank_lo_w			)	/* Sound */
 	AM_RANGE(0x600000, 0x600001) AM_WRITE(YM2413_register_port_0_lsb_w	)
 	AM_RANGE(0x600002, 0x600003) AM_WRITE(YM2413_data_port_0_lsb_w		)
 	AM_RANGE(0x700000, 0x700001) AM_WRITE(OKIM6295_data_0_lsb_w 		)
-	AM_RANGE(0xc00000, 0xc00001) AM_WRITE(dokyusp_eeprom_reset_w		)	// EEPROM
-	AM_RANGE(0xd00000, 0xd00001) AM_WRITE(dokyusp_eeprom_bit_w			)	// EEPROM
+	AM_RANGE(0xc00000, 0xc00001) AM_WRITE(dokyusp_eeprom_reset_w		)	/* EEPROM */
+	AM_RANGE(0xd00000, 0xd00001) AM_WRITE(dokyusp_eeprom_bit_w			)	/* EEPROM */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                            Mahjong Doukyuusei
-***************************************************************************/
-
 static ADDRESS_MAP_START( dokyusei_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM					)	// ROM
-	AM_RANGE(0xff0000, 0xffffff) AM_READ(MRA16_RAM					)	// RAM
-	AM_RANGE(0x400000, 0x41ffff) AM_READ(MRA16_RAM					)	// Layer 0
-	AM_RANGE(0x420000, 0x43ffff) AM_READ(MRA16_RAM					)	// Layer 1
-	AM_RANGE(0x440000, 0x45ffff) AM_READ(MRA16_RAM					)	// Layer 2
-	AM_RANGE(0x460000, 0x46ffff) AM_READ(metro_bankedrom_r			)	// Banked ROM
-	AM_RANGE(0x470000, 0x473fff) AM_READ(MRA16_RAM					)	// Palette
-	AM_RANGE(0x474000, 0x474fff) AM_READ(MRA16_RAM					)	// Sprites
-	AM_RANGE(0x478000, 0x4787ff) AM_READ(MRA16_RAM					)	// Tiles Set
-//  AM_RANGE(0x478832, 0x478833) AM_READ(metro_irq_cause_r          )   // IRQ Cause
-	AM_RANGE(0x478880, 0x478881) AM_READ(gakusai_input_r			)	// Inputs
-	AM_RANGE(0x478882, 0x478883) AM_READ(input_port_5_word_r		)	//
-	AM_RANGE(0x478884, 0x478885) AM_READ(input_port_6_word_r		)	// 2 x DSW
-	AM_RANGE(0x478886, 0x478887) AM_READ(input_port_7_word_r		)	//
-	AM_RANGE(0xd00000, 0xd00001) AM_READ(OKIM6295_status_0_lsb_r	)	// Sound
+	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM					)	/* ROM */
+	AM_RANGE(0xff0000, 0xffffff) AM_READ(MRA16_RAM					)	/* RAM */
+	AM_RANGE(0x400000, 0x41ffff) AM_READ(MRA16_RAM					)	/* Layer 0 */
+	AM_RANGE(0x420000, 0x43ffff) AM_READ(MRA16_RAM					)	/* Layer 1 */
+	AM_RANGE(0x440000, 0x45ffff) AM_READ(MRA16_RAM					)	/* Layer 2 */
+	AM_RANGE(0x460000, 0x46ffff) AM_READ(metro_bankedrom_r			)	/* Banked ROM */
+	AM_RANGE(0x470000, 0x473fff) AM_READ(MRA16_RAM					)	/* Palette */
+	AM_RANGE(0x474000, 0x474fff) AM_READ(MRA16_RAM					)	/* Sprites */
+	AM_RANGE(0x478000, 0x4787ff) AM_READ(MRA16_RAM					)	/* Tiles Set */
+/* AM_RANGE(0x478832, 0x478833) AM_READ(metro_irq_cause_r          )   // IRQ Cause */
+	AM_RANGE(0x478880, 0x478881) AM_READ(gakusai_input_r			)	/* Inputs */
+	AM_RANGE(0x478882, 0x478883) AM_READ(input_port_5_word_r		)
+	AM_RANGE(0x478884, 0x478885) AM_READ(input_port_6_word_r		)	/* 2 x DSW */
+	AM_RANGE(0x478886, 0x478887) AM_READ(input_port_7_word_r		)
+	AM_RANGE(0xd00000, 0xd00001) AM_READ(OKIM6295_status_0_lsb_r	)	/* Sound */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( dokyusei_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0xff0000, 0xffffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0x400000, 0x41ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	// Layer 0
-	AM_RANGE(0x420000, 0x43ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	// Layer 1
-	AM_RANGE(0x440000, 0x45ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	// Layer 2
-	AM_RANGE(0x460000, 0x46ffff) AM_WRITE(MWA16_NOP						)	// DSW Selection
-	AM_RANGE(0x470000, 0x473fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0x474000, 0x474fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	// Sprites
-	AM_RANGE(0x478000, 0x4787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size	)	// Tiles Set
-	AM_RANGE(0x47880e, 0x47880f) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	// Screen Control
-	AM_RANGE(0x478810, 0x47881f) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_levels	)	// IRQ Levels
-	AM_RANGE(0x478820, 0x47882f) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_vectors	)	// IRQ Vectors
-	AM_RANGE(0x478830, 0x478831) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	// IRQ Enable
-	AM_RANGE(0x478832, 0x478833) AM_WRITE(metro_irq_cause_w				)	// IRQ Acknowledge
-	AM_RANGE(0x478836, 0x478837) AM_WRITE(MWA16_NOP						)	// ? watchdog ?
-	AM_RANGE(0x478840, 0x47884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs	)	// Tiles Blitter
-	AM_RANGE(0x478860, 0x47886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window	)	// Tilemap Window
-	AM_RANGE(0x478850, 0x47885b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	// Scroll Regs
-	AM_RANGE(0x478870, 0x478871) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	// Rom Bank
-	AM_RANGE(0x479700, 0x479713) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	// Video Registers
-	AM_RANGE(0x478888, 0x478889) AM_WRITE(MWA16_RAM) AM_BASE(&gakusai_input_sel	)	// Inputs
-	AM_RANGE(0x800000, 0x800001) AM_WRITE(gakusai_oki_bank_hi_w			)	// Samples Bank?
-	AM_RANGE(0x900000, 0x900001) AM_WRITE(MWA16_NOP						)	// ? 4
-	AM_RANGE(0xa00000, 0xa00001) AM_WRITE(gakusai_oki_bank_lo_w			)	// Samples Bank
-	AM_RANGE(0xc00000, 0xc00001) AM_WRITE(YM2413_register_port_0_lsb_w	)	// Sound
-	AM_RANGE(0xc00002, 0xc00003) AM_WRITE(YM2413_data_port_0_lsb_w		)	//
-	AM_RANGE(0xd00000, 0xd00001) AM_WRITE(OKIM6295_data_0_lsb_w			)	//
+	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0xff0000, 0xffffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0x400000, 0x41ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	/* Layer 0 */
+	AM_RANGE(0x420000, 0x43ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	/* Layer 1 */
+	AM_RANGE(0x440000, 0x45ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	/* Layer 2 */
+	AM_RANGE(0x460000, 0x46ffff) AM_WRITE(MWA16_NOP						)	/* DSW Selection */
+	AM_RANGE(0x470000, 0x473fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0x474000, 0x474fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	/* Sprites */
+	AM_RANGE(0x478000, 0x4787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size	)	/* Tiles Set */
+	AM_RANGE(0x47880e, 0x47880f) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	/* Screen Control */
+	AM_RANGE(0x478810, 0x47881f) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_levels	)	/* IRQ Levels */
+	AM_RANGE(0x478820, 0x47882f) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_vectors	)	/* IRQ Vectors */
+	AM_RANGE(0x478830, 0x478831) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	/* IRQ Enable */
+	AM_RANGE(0x478832, 0x478833) AM_WRITE(metro_irq_cause_w				)	/* IRQ Acknowledge */
+	AM_RANGE(0x478836, 0x478837) AM_WRITE(MWA16_NOP						)	/* ? watchdog ? */
+	AM_RANGE(0x478840, 0x47884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs	)	/* Tiles Blitter */
+	AM_RANGE(0x478860, 0x47886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window	)	/* Tilemap Window */
+	AM_RANGE(0x478850, 0x47885b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	/* Scroll Regs */
+	AM_RANGE(0x478870, 0x478871) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	/* Rom Bank */
+	AM_RANGE(0x479700, 0x479713) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	/* Video Registers */
+	AM_RANGE(0x478888, 0x478889) AM_WRITE(MWA16_RAM) AM_BASE(&gakusai_input_sel	)	/* Inputs */
+	AM_RANGE(0x800000, 0x800001) AM_WRITE(gakusai_oki_bank_hi_w			)	/* Samples Bank? */
+	AM_RANGE(0x900000, 0x900001) AM_WRITE(MWA16_NOP						)	/* ? 4 */
+	AM_RANGE(0xa00000, 0xa00001) AM_WRITE(gakusai_oki_bank_lo_w			)	/* Samples Bank */
+	AM_RANGE(0xc00000, 0xc00001) AM_WRITE(YM2413_register_port_0_lsb_w	)	/* Sound */
+	AM_RANGE(0xc00002, 0xc00003) AM_WRITE(YM2413_data_port_0_lsb_w		)
+	AM_RANGE(0xd00000, 0xd00001) AM_WRITE(OKIM6295_data_0_lsb_w			)
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                                Pang Poms
-***************************************************************************/
-
 static ADDRESS_MAP_START( pangpoms_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM				)	// ROM
-	AM_RANGE(0xc00000, 0xc0ffff) AM_READ(MRA16_RAM				)	// RAM
-	AM_RANGE(0x400000, 0x41ffff) AM_READ(MRA16_RAM				)	// Layer 0
-	AM_RANGE(0x420000, 0x43ffff) AM_READ(MRA16_RAM				)	// Layer 1
-	AM_RANGE(0x440000, 0x45ffff) AM_READ(MRA16_RAM				)	// Layer 2
-	AM_RANGE(0x460000, 0x46ffff) AM_READ(metro_bankedrom_r		)	// Banked ROM
-	AM_RANGE(0x470000, 0x473fff) AM_READ(MRA16_RAM				)	// Palette
-	AM_RANGE(0x474000, 0x474fff) AM_READ(MRA16_RAM				)	// Sprites
-	AM_RANGE(0x478000, 0x4787ff) AM_READ(MRA16_RAM				)	// Tiles Set
-	AM_RANGE(0x4788a2, 0x4788a3) AM_READ(metro_irq_cause_r		)	// IRQ Cause
-	AM_RANGE(0x800000, 0x800001) AM_READ(metro_soundstatus_r	)	// From Sound CPU
-	AM_RANGE(0x800002, 0x800003) AM_READ(MRA16_NOP				)	//
-	AM_RANGE(0x800004, 0x800005) AM_READ(input_port_0_word_r	)	// Inputs
-	AM_RANGE(0x800006, 0x800007) AM_READ(input_port_1_word_r	)	//
-	AM_RANGE(0x800008, 0x800009) AM_READ(input_port_2_word_r	)	//
-	AM_RANGE(0x80000a, 0x80000b) AM_READ(input_port_3_word_r	)	//
-	AM_RANGE(0x80000c, 0x80000d) AM_READ(input_port_4_word_r	)	//
-	AM_RANGE(0x80000e, 0x80000f) AM_READ(input_port_5_word_r	)	//
+	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM				)	/* ROM */
+	AM_RANGE(0xc00000, 0xc0ffff) AM_READ(MRA16_RAM				)	/* RAM */
+	AM_RANGE(0x400000, 0x41ffff) AM_READ(MRA16_RAM				)	/* Layer 0 */
+	AM_RANGE(0x420000, 0x43ffff) AM_READ(MRA16_RAM				)	/* Layer 1 */
+	AM_RANGE(0x440000, 0x45ffff) AM_READ(MRA16_RAM				)	/* Layer 2 */
+	AM_RANGE(0x460000, 0x46ffff) AM_READ(metro_bankedrom_r		)	/* Banked ROM */
+	AM_RANGE(0x470000, 0x473fff) AM_READ(MRA16_RAM				)	/* Palette */
+	AM_RANGE(0x474000, 0x474fff) AM_READ(MRA16_RAM				)	/* Sprites */
+	AM_RANGE(0x478000, 0x4787ff) AM_READ(MRA16_RAM				)	/* Tiles Set */
+	AM_RANGE(0x4788a2, 0x4788a3) AM_READ(metro_irq_cause_r		)	/* IRQ Cause */
+	AM_RANGE(0x800000, 0x800001) AM_READ(metro_soundstatus_r	)	/* From Sound CPU */
+	AM_RANGE(0x800002, 0x800003) AM_READ(MRA16_NOP				)
+	AM_RANGE(0x800004, 0x800005) AM_READ(input_port_0_word_r	)	/* Inputs */
+	AM_RANGE(0x800006, 0x800007) AM_READ(input_port_1_word_r	)
+	AM_RANGE(0x800008, 0x800009) AM_READ(input_port_2_word_r	)
+	AM_RANGE(0x80000a, 0x80000b) AM_READ(input_port_3_word_r	)
+	AM_RANGE(0x80000c, 0x80000d) AM_READ(input_port_4_word_r	)
+	AM_RANGE(0x80000e, 0x80000f) AM_READ(input_port_5_word_r	)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( pangpoms_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0xc00000, 0xc0ffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0x400000, 0x41ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	// Layer 0
-	AM_RANGE(0x420000, 0x43ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	// Layer 1
-	AM_RANGE(0x440000, 0x45ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	// Layer 2
-	AM_RANGE(0x470000, 0x473fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0x474000, 0x474fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	// Sprites
-	AM_RANGE(0x478000, 0x4787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size	)	// Tiles Set
-	AM_RANGE(0x478800, 0x478813) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	// Video Registers
-	AM_RANGE(0x478840, 0x47884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs	)	// Tiles Blitter
-	AM_RANGE(0x478860, 0x47886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window	)	// Tilemap Window
-	AM_RANGE(0x478870, 0x47887b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	// Scroll Regs
-	AM_RANGE(0x478880, 0x478881) AM_WRITE(MWA16_NOP						)	// ? increasing
-	AM_RANGE(0x478890, 0x478891) AM_WRITE(MWA16_NOP						)	// ? increasing
-	AM_RANGE(0x4788a2, 0x4788a3) AM_WRITE(metro_irq_cause_w				)	// IRQ Acknowledge
-	AM_RANGE(0x4788a4, 0x4788a5) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	// IRQ Enable
-	AM_RANGE(0x4788a8, 0x4788a9) AM_WRITE(metro_soundlatch_w			)	// To Sound CPU
-	AM_RANGE(0x4788aa, 0x4788ab) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	// Rom Bank
-	AM_RANGE(0x4788ac, 0x4788ad) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	// Screen Control
-	AM_RANGE(0x800000, 0x800001) AM_WRITE(metro_soundstatus_w			)	// To Sound CPU
-	AM_RANGE(0x800002, 0x800003) AM_WRITE(metro_coin_lockout_1word_w	)	// Coin Lockout
+	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0xc00000, 0xc0ffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0x400000, 0x41ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	/* Layer 0 */
+	AM_RANGE(0x420000, 0x43ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	/* Layer 1 */
+	AM_RANGE(0x440000, 0x45ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	/* Layer 2 */
+	AM_RANGE(0x470000, 0x473fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0x474000, 0x474fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	/* Sprites */
+	AM_RANGE(0x478000, 0x4787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size	)	/* Tiles Set */
+	AM_RANGE(0x478800, 0x478813) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	/* Video Registers */
+	AM_RANGE(0x478840, 0x47884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs	)	/* Tiles Blitter */
+	AM_RANGE(0x478860, 0x47886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window	)	/* Tilemap Window */
+	AM_RANGE(0x478870, 0x47887b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	/* Scroll Regs */
+	AM_RANGE(0x478880, 0x478881) AM_WRITE(MWA16_NOP						)	/* ? increasing */
+	AM_RANGE(0x478890, 0x478891) AM_WRITE(MWA16_NOP						)	/* ? increasing */
+	AM_RANGE(0x4788a2, 0x4788a3) AM_WRITE(metro_irq_cause_w				)	/* IRQ Acknowledge */
+	AM_RANGE(0x4788a4, 0x4788a5) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	/* IRQ Enable */
+	AM_RANGE(0x4788a8, 0x4788a9) AM_WRITE(metro_soundlatch_w			)	/* To Sound CPU */
+	AM_RANGE(0x4788aa, 0x4788ab) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	/* Rom Bank */
+	AM_RANGE(0x4788ac, 0x4788ad) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	/* Screen Control */
+	AM_RANGE(0x800000, 0x800001) AM_WRITE(metro_soundstatus_w			)	/* To Sound CPU */
+	AM_RANGE(0x800002, 0x800003) AM_WRITE(metro_coin_lockout_1word_w	)	/* Coin Lockout */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                                Poitto!
-***************************************************************************/
-
 static ADDRESS_MAP_START( poitto_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM				)	// ROM
-	AM_RANGE(0x400000, 0x40ffff) AM_READ(MRA16_RAM				)	// RAM
-	AM_RANGE(0xc00000, 0xc1ffff) AM_READ(MRA16_RAM				)	// Layer 0
-	AM_RANGE(0xc20000, 0xc3ffff) AM_READ(MRA16_RAM				)	// Layer 1
-	AM_RANGE(0xc40000, 0xc5ffff) AM_READ(MRA16_RAM				)	// Layer 2
-	AM_RANGE(0xc60000, 0xc6ffff) AM_READ(metro_bankedrom_r		)	// Banked ROM
-	AM_RANGE(0xc70000, 0xc73fff) AM_READ(MRA16_RAM				)	// Palette
-	AM_RANGE(0xc74000, 0xc74fff) AM_READ(MRA16_RAM				)	// Sprites
-	AM_RANGE(0xc78000, 0xc787ff) AM_READ(MRA16_RAM				)	// Tiles Set
-	AM_RANGE(0xc788a2, 0xc788a3) AM_READ(metro_irq_cause_r		)	// IRQ Cause
-	AM_RANGE(0x800000, 0x800001) AM_READ(daitorid_soundstatus_r)	// Inputs
-	AM_RANGE(0x800002, 0x800003) AM_READ(input_port_1_word_r	)	//
-	AM_RANGE(0x800004, 0x800005) AM_READ(input_port_2_word_r	)	//
-	AM_RANGE(0x800006, 0x800007) AM_READ(input_port_3_word_r	)	//
+	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM				)	/* ROM */
+	AM_RANGE(0x400000, 0x40ffff) AM_READ(MRA16_RAM				)	/* RAM */
+	AM_RANGE(0xc00000, 0xc1ffff) AM_READ(MRA16_RAM				)	/* Layer 0 */
+	AM_RANGE(0xc20000, 0xc3ffff) AM_READ(MRA16_RAM				)	/* Layer 1 */
+	AM_RANGE(0xc40000, 0xc5ffff) AM_READ(MRA16_RAM				)	/* Layer 2 */
+	AM_RANGE(0xc60000, 0xc6ffff) AM_READ(metro_bankedrom_r		)	/* Banked ROM */
+	AM_RANGE(0xc70000, 0xc73fff) AM_READ(MRA16_RAM				)	/* Palette */
+	AM_RANGE(0xc74000, 0xc74fff) AM_READ(MRA16_RAM				)	/* Sprites */
+	AM_RANGE(0xc78000, 0xc787ff) AM_READ(MRA16_RAM				)	/* Tiles Set */
+	AM_RANGE(0xc788a2, 0xc788a3) AM_READ(metro_irq_cause_r		)	/* IRQ Cause */
+	AM_RANGE(0x800000, 0x800001) AM_READ(daitorid_soundstatus_r)	/* Inputs */
+	AM_RANGE(0x800002, 0x800003) AM_READ(input_port_1_word_r	)
+	AM_RANGE(0x800004, 0x800005) AM_READ(input_port_2_word_r	)
+	AM_RANGE(0x800006, 0x800007) AM_READ(input_port_3_word_r	)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( poitto_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0x400000, 0x40ffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0xc00000, 0xc1ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	// Layer 0
-	AM_RANGE(0xc20000, 0xc3ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	// Layer 1
-	AM_RANGE(0xc40000, 0xc5ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	// Layer 2
-	AM_RANGE(0xc70000, 0xc73fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0xc74000, 0xc74fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	// Sprites
-	AM_RANGE(0xc78000, 0xc787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size	)	// Tiles Set
-	AM_RANGE(0xc78800, 0xc78813) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	// Video Registers
-	AM_RANGE(0xc78840, 0xc7884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs	)	// Tiles Blitter
-	AM_RANGE(0xc78860, 0xc7886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window	)	// Tilemap Window
-	AM_RANGE(0xc78870, 0xc7887b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	// Scroll Regs
-	AM_RANGE(0xc78880, 0xc78881) AM_WRITE(MWA16_NOP						)	// ? increasing
-	AM_RANGE(0xc78890, 0xc78891) AM_WRITE(MWA16_NOP						)	// ? increasing
-	AM_RANGE(0xc788a2, 0xc788a3) AM_WRITE(metro_irq_cause_w				)	// IRQ Acknowledge
-	AM_RANGE(0xc788a4, 0xc788a5) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	// IRQ Enable
-	AM_RANGE(0xc788a8, 0xc788a9) AM_WRITE(metro_soundlatch_w			)	// To Sound CPU
-	AM_RANGE(0xc788aa, 0xc788ab) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	// Rom Bank
-	AM_RANGE(0xc788ac, 0xc788ad) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	// Screen Control
-	AM_RANGE(0x800000, 0x800001) AM_WRITE(metro_soundstatus_w			)	// To Sound CPU
-	AM_RANGE(0x800002, 0x800009) AM_WRITE(metro_coin_lockout_4words_w	)	// Coin Lockout
+	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0x400000, 0x40ffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0xc00000, 0xc1ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	/* Layer 0 */
+	AM_RANGE(0xc20000, 0xc3ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	/* Layer 1 */
+	AM_RANGE(0xc40000, 0xc5ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	/* Layer 2 */
+	AM_RANGE(0xc70000, 0xc73fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0xc74000, 0xc74fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	/* Sprites */
+	AM_RANGE(0xc78000, 0xc787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size	)	/* Tiles Set */
+	AM_RANGE(0xc78800, 0xc78813) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	/* Video Registers */
+	AM_RANGE(0xc78840, 0xc7884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs	)	/* Tiles Blitter */
+	AM_RANGE(0xc78860, 0xc7886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window	)	/* Tilemap Window */
+	AM_RANGE(0xc78870, 0xc7887b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	/* Scroll Regs */
+	AM_RANGE(0xc78880, 0xc78881) AM_WRITE(MWA16_NOP						)	/* ? increasing */
+	AM_RANGE(0xc78890, 0xc78891) AM_WRITE(MWA16_NOP						)	/* ? increasing */
+	AM_RANGE(0xc788a2, 0xc788a3) AM_WRITE(metro_irq_cause_w				)	/* IRQ Acknowledge */
+	AM_RANGE(0xc788a4, 0xc788a5) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	/* IRQ Enable */
+	AM_RANGE(0xc788a8, 0xc788a9) AM_WRITE(metro_soundlatch_w			)	/* To Sound CPU */
+	AM_RANGE(0xc788aa, 0xc788ab) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	/* Rom Bank */
+	AM_RANGE(0xc788ac, 0xc788ad) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	/* Screen Control */
+	AM_RANGE(0x800000, 0x800001) AM_WRITE(metro_soundstatus_w			)	/* To Sound CPU */
+	AM_RANGE(0x800002, 0x800009) AM_WRITE(metro_coin_lockout_4words_w	)	/* Coin Lockout */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                                Sky Alert
-***************************************************************************/
-
 static ADDRESS_MAP_START( skyalert_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM				)	// ROM
-	AM_RANGE(0xc00000, 0xc0ffff) AM_READ(MRA16_RAM				)	// RAM
-	AM_RANGE(0x800000, 0x81ffff) AM_READ(MRA16_RAM				)	// Layer 0
-	AM_RANGE(0x820000, 0x83ffff) AM_READ(MRA16_RAM				)	// Layer 1
-	AM_RANGE(0x840000, 0x85ffff) AM_READ(MRA16_RAM				)	// Layer 2
-	AM_RANGE(0x860000, 0x86ffff) AM_READ(metro_bankedrom_r		)	// Banked ROM
-	AM_RANGE(0x870000, 0x873fff) AM_READ(MRA16_RAM				)	// Palette
-	AM_RANGE(0x874000, 0x874fff) AM_READ(MRA16_RAM				)	// Sprites
-	AM_RANGE(0x878000, 0x8787ff) AM_READ(MRA16_RAM				)	// Tiles Set
-	AM_RANGE(0x8788a2, 0x8788a3) AM_READ(metro_irq_cause_r		)	// IRQ Cause
-	AM_RANGE(0x400000, 0x400001) AM_READ(metro_soundstatus_r	)	// From Sound CPU
-	AM_RANGE(0x400002, 0x400003) AM_READ(MRA16_NOP				)	//
-	AM_RANGE(0x400004, 0x400005) AM_READ(input_port_0_word_r	)	// Inputs
-	AM_RANGE(0x400006, 0x400007) AM_READ(input_port_1_word_r	)	//
-	AM_RANGE(0x400008, 0x400009) AM_READ(input_port_2_word_r	)	//
-	AM_RANGE(0x40000a, 0x40000b) AM_READ(input_port_3_word_r	)	//
-	AM_RANGE(0x40000c, 0x40000d) AM_READ(input_port_4_word_r	)	//
-	AM_RANGE(0x40000e, 0x40000f) AM_READ(input_port_5_word_r	)	//
+	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM				)	/* ROM */
+	AM_RANGE(0xc00000, 0xc0ffff) AM_READ(MRA16_RAM				)	/* RAM */
+	AM_RANGE(0x800000, 0x81ffff) AM_READ(MRA16_RAM				)	/* Layer 0 */
+	AM_RANGE(0x820000, 0x83ffff) AM_READ(MRA16_RAM				)	/* Layer 1 */
+	AM_RANGE(0x840000, 0x85ffff) AM_READ(MRA16_RAM				)	/* Layer 2 */
+	AM_RANGE(0x860000, 0x86ffff) AM_READ(metro_bankedrom_r		)	/* Banked ROM */
+	AM_RANGE(0x870000, 0x873fff) AM_READ(MRA16_RAM				)	/* Palette */
+	AM_RANGE(0x874000, 0x874fff) AM_READ(MRA16_RAM				)	/* Sprites */
+	AM_RANGE(0x878000, 0x8787ff) AM_READ(MRA16_RAM				)	/* Tiles Set */
+	AM_RANGE(0x8788a2, 0x8788a3) AM_READ(metro_irq_cause_r		)	/* IRQ Cause */
+	AM_RANGE(0x400000, 0x400001) AM_READ(metro_soundstatus_r	)	/* From Sound CPU */
+	AM_RANGE(0x400002, 0x400003) AM_READ(MRA16_NOP				)
+	AM_RANGE(0x400004, 0x400005) AM_READ(input_port_0_word_r	)	/* Inputs */
+	AM_RANGE(0x400006, 0x400007) AM_READ(input_port_1_word_r	)
+	AM_RANGE(0x400008, 0x400009) AM_READ(input_port_2_word_r	)
+	AM_RANGE(0x40000a, 0x40000b) AM_READ(input_port_3_word_r	)
+	AM_RANGE(0x40000c, 0x40000d) AM_READ(input_port_4_word_r	)
+	AM_RANGE(0x40000e, 0x40000f) AM_READ(input_port_5_word_r	)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( skyalert_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0xc00000, 0xc0ffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0x800000, 0x81ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	// Layer 0
-	AM_RANGE(0x820000, 0x83ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	// Layer 1
-	AM_RANGE(0x840000, 0x85ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	// Layer 2
-	AM_RANGE(0x870000, 0x873fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0x874000, 0x874fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	// Sprites
-	AM_RANGE(0x878000, 0x8787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size	)	// Tiles Set
-	AM_RANGE(0x878800, 0x878813) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	// Video Registers
-	AM_RANGE(0x878840, 0x87884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs	)	// Tiles Blitter
-	AM_RANGE(0x878860, 0x87886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window	)	// Tilemap Window
-	AM_RANGE(0x878870, 0x87887b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	// Scroll
-	AM_RANGE(0x878880, 0x878881) AM_WRITE(MWA16_NOP						)	// ? increasing
-	AM_RANGE(0x878890, 0x878891) AM_WRITE(MWA16_NOP						)	// ? increasing
-	AM_RANGE(0x8788a2, 0x8788a3) AM_WRITE(metro_irq_cause_w				)	// IRQ Acknowledge
-	AM_RANGE(0x8788a4, 0x8788a5) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	// IRQ Enable
-	AM_RANGE(0x8788a8, 0x8788a9) AM_WRITE(metro_soundlatch_w			)	// To Sound CPU
-	AM_RANGE(0x8788aa, 0x8788ab) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	// Rom Bank
-	AM_RANGE(0x8788ac, 0x8788ad) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	// Screen Control
-	AM_RANGE(0x400000, 0x400001) AM_WRITE(metro_soundstatus_w			)	// To Sound CPU
-	AM_RANGE(0x400002, 0x400003) AM_WRITE(metro_coin_lockout_1word_w	)	// Coin Lockout
+	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0xc00000, 0xc0ffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0x800000, 0x81ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	/* Layer 0 */
+	AM_RANGE(0x820000, 0x83ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	/* Layer 1 */
+	AM_RANGE(0x840000, 0x85ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	/* Layer 2 */
+	AM_RANGE(0x870000, 0x873fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0x874000, 0x874fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	/* Sprites */
+	AM_RANGE(0x878000, 0x8787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size	)	/* Tiles Set */
+	AM_RANGE(0x878800, 0x878813) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	/* Video Registers */
+	AM_RANGE(0x878840, 0x87884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs	)	/* Tiles Blitter */
+	AM_RANGE(0x878860, 0x87886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window	)	/* Tilemap Window */
+	AM_RANGE(0x878870, 0x87887b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	/* Scroll */
+	AM_RANGE(0x878880, 0x878881) AM_WRITE(MWA16_NOP						)	/* ? increasing */
+	AM_RANGE(0x878890, 0x878891) AM_WRITE(MWA16_NOP						)	/* ? increasing */
+	AM_RANGE(0x8788a2, 0x8788a3) AM_WRITE(metro_irq_cause_w				)	/* IRQ Acknowledge */
+	AM_RANGE(0x8788a4, 0x8788a5) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	/* IRQ Enable */
+	AM_RANGE(0x8788a8, 0x8788a9) AM_WRITE(metro_soundlatch_w			)	/* To Sound CPU */
+	AM_RANGE(0x8788aa, 0x8788ab) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	/* Rom Bank */
+	AM_RANGE(0x8788ac, 0x8788ad) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	/* Screen Control */
+	AM_RANGE(0x400000, 0x400001) AM_WRITE(metro_soundstatus_w			)	/* To Sound CPU */
+	AM_RANGE(0x400002, 0x400003) AM_WRITE(metro_coin_lockout_1word_w	)	/* Coin Lockout */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                                Pururun
-***************************************************************************/
-
 static ADDRESS_MAP_START( pururun_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM				)	// ROM
-	AM_RANGE(0x800000, 0x80ffff) AM_READ(MRA16_RAM				)	// RAM
-	AM_RANGE(0xc00000, 0xc1ffff) AM_READ(MRA16_RAM				)	// Layer 0
-	AM_RANGE(0xc20000, 0xc3ffff) AM_READ(MRA16_RAM				)	// Layer 1
-	AM_RANGE(0xc40000, 0xc5ffff) AM_READ(MRA16_RAM				)	// Layer 2
-	AM_RANGE(0xc60000, 0xc6ffff) AM_READ(metro_bankedrom_r		)	// Banked ROM
-	AM_RANGE(0xc70000, 0xc73fff) AM_READ(MRA16_RAM				)	// Palette
-	AM_RANGE(0xc74000, 0xc74fff) AM_READ(MRA16_RAM				)	// Sprites
-	AM_RANGE(0xc78000, 0xc787ff) AM_READ(MRA16_RAM				)	// Tiles Set
-	AM_RANGE(0xc788a2, 0xc788a3) AM_READ(metro_irq_cause_r		)	// IRQ Cause
-	AM_RANGE(0x400000, 0x400001) AM_READ(daitorid_soundstatus_r)	// Inputs
-	AM_RANGE(0x400002, 0x400003) AM_READ(input_port_1_word_r	)	//
-	AM_RANGE(0x400004, 0x400005) AM_READ(input_port_2_word_r	)	//
-	AM_RANGE(0x400006, 0x400007) AM_READ(input_port_3_word_r	)	//
+	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM				)	/* ROM */
+	AM_RANGE(0x800000, 0x80ffff) AM_READ(MRA16_RAM				)	/* RAM */
+	AM_RANGE(0xc00000, 0xc1ffff) AM_READ(MRA16_RAM				)	/* Layer 0 */
+	AM_RANGE(0xc20000, 0xc3ffff) AM_READ(MRA16_RAM				)	/* Layer 1 */
+	AM_RANGE(0xc40000, 0xc5ffff) AM_READ(MRA16_RAM				)	/* Layer 2 */
+	AM_RANGE(0xc60000, 0xc6ffff) AM_READ(metro_bankedrom_r		)	/* Banked ROM */
+	AM_RANGE(0xc70000, 0xc73fff) AM_READ(MRA16_RAM				)	/* Palette */
+	AM_RANGE(0xc74000, 0xc74fff) AM_READ(MRA16_RAM				)	/* Sprites */
+	AM_RANGE(0xc78000, 0xc787ff) AM_READ(MRA16_RAM				)	/* Tiles Set */
+	AM_RANGE(0xc788a2, 0xc788a3) AM_READ(metro_irq_cause_r		)	/* IRQ Cause */
+	AM_RANGE(0x400000, 0x400001) AM_READ(daitorid_soundstatus_r)	/* Inputs */
+	AM_RANGE(0x400002, 0x400003) AM_READ(input_port_1_word_r	)
+	AM_RANGE(0x400004, 0x400005) AM_READ(input_port_2_word_r	)
+	AM_RANGE(0x400006, 0x400007) AM_READ(input_port_3_word_r	)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( pururun_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0x800000, 0x80ffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0xc00000, 0xc1ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	// Layer 0
-	AM_RANGE(0xc20000, 0xc3ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	// Layer 1
-	AM_RANGE(0xc40000, 0xc5ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	// Layer 2
-	AM_RANGE(0xc70000, 0xc73fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0xc74000, 0xc74fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	// Sprites
-	AM_RANGE(0xc78000, 0xc787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size	)	// Tiles Set
-	AM_RANGE(0xc78840, 0xc7884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs	)	// Tiles Blitter
-	AM_RANGE(0xc78860, 0xc7886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window	)	// Tilemap Window
-	AM_RANGE(0xc78870, 0xc7887b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	// Scroll Regs
-	AM_RANGE(0xc78880, 0xc78881) AM_WRITE(MWA16_NOP						)	// ? increasing
-	AM_RANGE(0xc78890, 0xc78891) AM_WRITE(MWA16_NOP						)	// ? increasing
-	AM_RANGE(0xc788a2, 0xc788a3) AM_WRITE(metro_irq_cause_w				)	// IRQ Acknowledge
-	AM_RANGE(0xc788a4, 0xc788a5) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	// IRQ Enable
-	AM_RANGE(0xc788a8, 0xc788a9) AM_WRITE(metro_soundlatch_w			)	// To Sound CPU
-	AM_RANGE(0xc788aa, 0xc788ab) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	// Rom Bank
-	AM_RANGE(0xc788ac, 0xc788ad) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	// Screen Control
-	AM_RANGE(0xc79700, 0xc79713) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	// Video Registers
-	AM_RANGE(0x400000, 0x400001) AM_WRITE(metro_soundstatus_w			)	// To Sound CPU
-	AM_RANGE(0x400002, 0x400009) AM_WRITE(metro_coin_lockout_4words_w	)	// Coin Lockout
+	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0x800000, 0x80ffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0xc00000, 0xc1ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	/* Layer 0 */
+	AM_RANGE(0xc20000, 0xc3ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	/* Layer 1 */
+	AM_RANGE(0xc40000, 0xc5ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	/* Layer 2 */
+	AM_RANGE(0xc70000, 0xc73fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0xc74000, 0xc74fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	/* Sprites */
+	AM_RANGE(0xc78000, 0xc787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size	)	/* Tiles Set */
+	AM_RANGE(0xc78840, 0xc7884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs	)	/* Tiles Blitter */
+	AM_RANGE(0xc78860, 0xc7886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window	)	/* Tilemap Window */
+	AM_RANGE(0xc78870, 0xc7887b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	/* Scroll Regs */
+	AM_RANGE(0xc78880, 0xc78881) AM_WRITE(MWA16_NOP						)	/* ? increasing */
+	AM_RANGE(0xc78890, 0xc78891) AM_WRITE(MWA16_NOP						)	/* ? increasing */
+	AM_RANGE(0xc788a2, 0xc788a3) AM_WRITE(metro_irq_cause_w				)	/* IRQ Acknowledge */
+	AM_RANGE(0xc788a4, 0xc788a5) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	/* IRQ Enable */
+	AM_RANGE(0xc788a8, 0xc788a9) AM_WRITE(metro_soundlatch_w			)	/* To Sound CPU */
+	AM_RANGE(0xc788aa, 0xc788ab) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	/* Rom Bank */
+	AM_RANGE(0xc788ac, 0xc788ad) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	/* Screen Control */
+	AM_RANGE(0xc79700, 0xc79713) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	/* Video Registers */
+	AM_RANGE(0x400000, 0x400001) AM_WRITE(metro_soundstatus_w			)	/* To Sound CPU */
+	AM_RANGE(0x400002, 0x400009) AM_WRITE(metro_coin_lockout_4words_w	)	/* Coin Lockout */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                            Toride II Adauchi Gaiden
-***************************************************************************/
-
 static ADDRESS_MAP_START( toride2g_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM				)	// ROM
-	AM_RANGE(0x400000, 0x4cffff) AM_READ(MRA16_RAM				)	// RAM (4xc000-4xffff mirrored?)
-	AM_RANGE(0xc00000, 0xc1ffff) AM_READ(MRA16_RAM				)	// Layer 0
-	AM_RANGE(0xc20000, 0xc3ffff) AM_READ(MRA16_RAM				)	// Layer 1
-	AM_RANGE(0xc40000, 0xc5ffff) AM_READ(MRA16_RAM				)	// Layer 2
-	AM_RANGE(0xc60000, 0xc6ffff) AM_READ(metro_bankedrom_r		)	// Banked ROM
-	AM_RANGE(0xc70000, 0xc73fff) AM_READ(MRA16_RAM				)	// Palette
-	AM_RANGE(0xc74000, 0xc74fff) AM_READ(MRA16_RAM				)	// Sprites
-	AM_RANGE(0xc78000, 0xc787ff) AM_READ(MRA16_RAM				)	// Tiles Set
-	AM_RANGE(0xc788a2, 0xc788a3) AM_READ(metro_irq_cause_r		)	// IRQ Cause
-	AM_RANGE(0x800000, 0x800001) AM_READ(daitorid_soundstatus_r)	// Inputs
-	AM_RANGE(0x800002, 0x800003) AM_READ(input_port_1_word_r	)	//
-	AM_RANGE(0x800004, 0x800005) AM_READ(input_port_2_word_r	)	//
-	AM_RANGE(0x800006, 0x800007) AM_READ(input_port_3_word_r	)	//
+	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM				)	/* ROM */
+	AM_RANGE(0x400000, 0x4cffff) AM_READ(MRA16_RAM				)	/* RAM (4xc000-4xffff mirrored?) */
+	AM_RANGE(0xc00000, 0xc1ffff) AM_READ(MRA16_RAM				)	/* Layer 0 */
+	AM_RANGE(0xc20000, 0xc3ffff) AM_READ(MRA16_RAM				)	/* Layer 1 */
+	AM_RANGE(0xc40000, 0xc5ffff) AM_READ(MRA16_RAM				)	/* Layer 2 */
+	AM_RANGE(0xc60000, 0xc6ffff) AM_READ(metro_bankedrom_r		)	/* Banked ROM */
+	AM_RANGE(0xc70000, 0xc73fff) AM_READ(MRA16_RAM				)	/* Palette */
+	AM_RANGE(0xc74000, 0xc74fff) AM_READ(MRA16_RAM				)	/* Sprites */
+	AM_RANGE(0xc78000, 0xc787ff) AM_READ(MRA16_RAM				)	/* Tiles Set */
+	AM_RANGE(0xc788a2, 0xc788a3) AM_READ(metro_irq_cause_r		)	/* IRQ Cause */
+	AM_RANGE(0x800000, 0x800001) AM_READ(daitorid_soundstatus_r)	/* Inputs */
+	AM_RANGE(0x800002, 0x800003) AM_READ(input_port_1_word_r	)
+	AM_RANGE(0x800004, 0x800005) AM_READ(input_port_2_word_r	)
+	AM_RANGE(0x800006, 0x800007) AM_READ(input_port_3_word_r	)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( toride2g_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0x400000, 0x4cffff) AM_WRITE(MWA16_RAM						)	// RAM (4xc000-4xffff mirrored?)
-	AM_RANGE(0xc00000, 0xc1ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	// Layer 0
-	AM_RANGE(0xc20000, 0xc3ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	// Layer 1
-	AM_RANGE(0xc40000, 0xc5ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	// Layer 2
-	AM_RANGE(0xc70000, 0xc73fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0xc74000, 0xc74fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	// Sprites
-	AM_RANGE(0xc78000, 0xc787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size	)	// Tiles Set
-	AM_RANGE(0xc78840, 0xc7884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs	)	// Tiles Blitter
-	AM_RANGE(0xc78860, 0xc7886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window	)	// Tilemap Window
-	AM_RANGE(0xc78870, 0xc7887b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	// Scroll Regs
-	AM_RANGE(0xc78880, 0xc78881) AM_WRITE(MWA16_NOP						)	// ? increasing
-	AM_RANGE(0xc78890, 0xc78891) AM_WRITE(MWA16_NOP						)	// ? increasing
-	AM_RANGE(0xc788a2, 0xc788a3) AM_WRITE(metro_irq_cause_w				)	// IRQ Acknowledge
-	AM_RANGE(0xc788a4, 0xc788a5) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	// IRQ Enable
-	AM_RANGE(0xc788a8, 0xc788a9) AM_WRITE(metro_soundlatch_w			)	// To Sound CPU
-	AM_RANGE(0xc788aa, 0xc788ab) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	// Rom Bank
-	AM_RANGE(0xc788ac, 0xc788ad) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	// Screen Control
-	AM_RANGE(0xc79700, 0xc79713) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	// Video Registers
-	AM_RANGE(0x800000, 0x800001) AM_WRITE(metro_soundstatus_w			)	// To Sound CPU
-	AM_RANGE(0x800002, 0x800009) AM_WRITE(metro_coin_lockout_4words_w	)	// Coin Lockout
+	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0x400000, 0x4cffff) AM_WRITE(MWA16_RAM						)	/* RAM (4xc000-4xffff mirrored?) */
+	AM_RANGE(0xc00000, 0xc1ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	/* Layer 0 */
+	AM_RANGE(0xc20000, 0xc3ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	/* Layer 1 */
+	AM_RANGE(0xc40000, 0xc5ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	/* Layer 2 */
+	AM_RANGE(0xc70000, 0xc73fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0xc74000, 0xc74fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	/* Sprites */
+	AM_RANGE(0xc78000, 0xc787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size	)	/* Tiles Set */
+	AM_RANGE(0xc78840, 0xc7884d) AM_WRITE(metro_blitter_w) AM_BASE(&metro_blitter_regs	)	/* Tiles Blitter */
+	AM_RANGE(0xc78860, 0xc7886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window	)	/* Tilemap Window */
+	AM_RANGE(0xc78870, 0xc7887b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	/* Scroll Regs */
+	AM_RANGE(0xc78880, 0xc78881) AM_WRITE(MWA16_NOP						)	/* ? increasing */
+	AM_RANGE(0xc78890, 0xc78891) AM_WRITE(MWA16_NOP						)	/* ? increasing */
+	AM_RANGE(0xc788a2, 0xc788a3) AM_WRITE(metro_irq_cause_w				)	/* IRQ Acknowledge */
+	AM_RANGE(0xc788a4, 0xc788a5) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	/* IRQ Enable */
+	AM_RANGE(0xc788a8, 0xc788a9) AM_WRITE(metro_soundlatch_w			)	/* To Sound CPU */
+	AM_RANGE(0xc788aa, 0xc788ab) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	/* Rom Bank */
+	AM_RANGE(0xc788ac, 0xc788ad) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	/* Screen Control */
+	AM_RANGE(0xc79700, 0xc79713) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	/* Video Registers */
+	AM_RANGE(0x800000, 0x800001) AM_WRITE(metro_soundstatus_w			)	/* To Sound CPU */
+	AM_RANGE(0x800002, 0x800009) AM_WRITE(metro_coin_lockout_4words_w	)	/* Coin Lockout */
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-                            Blazing Tornado
-***************************************************************************/
 
 static WRITE16_HANDLER( blzntrnd_sound_w )
 {
@@ -2036,54 +1930,50 @@ static ADDRESS_MAP_START( blzntrnd_sound_writeport, ADDRESS_SPACE_IO, 8 )
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( blzntrnd_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA16_ROM				)	// ROM
-	AM_RANGE(0xff0000, 0xffffff) AM_READ(MRA16_RAM				)	// RAM
-//  AM_RANGE(0x300000, 0x300001) AM_READ(MRA16_NOP              )   // Sound
-	AM_RANGE(0x200000, 0x21ffff) AM_READ(MRA16_RAM				)	// Layer 0
-	AM_RANGE(0x220000, 0x23ffff) AM_READ(MRA16_RAM				)	// Layer 1
-	AM_RANGE(0x240000, 0x25ffff) AM_READ(MRA16_RAM				)	// Layer 2
-	AM_RANGE(0x260000, 0x26ffff) AM_READ(metro_bankedrom_r		)	// Banked ROM
-	AM_RANGE(0x270000, 0x273fff) AM_READ(MRA16_RAM				)	// Palette
-	AM_RANGE(0x274000, 0x274fff) AM_READ(MRA16_RAM				)	// Sprites
-	AM_RANGE(0x278000, 0x2787ff) AM_READ(MRA16_RAM				)	// Tiles Set
-	AM_RANGE(0x2788a2, 0x2788a3) AM_READ(metro_irq_cause_r		)	// IRQ Cause
-	AM_RANGE(0xe00000, 0xe00001) AM_READ(input_port_0_word_r	)	// Inputs
-	AM_RANGE(0xe00002, 0xe00003) AM_READ(input_port_1_word_r	)	//
-	AM_RANGE(0xe00004, 0xe00005) AM_READ(input_port_2_word_r	)	//
-	AM_RANGE(0xe00006, 0xe00007) AM_READ(input_port_3_word_r	)	//
-	AM_RANGE(0xe00008, 0xe00009) AM_READ(input_port_4_word_r	)	//
-	AM_RANGE(0x400000, 0x43ffff) AM_READ(MRA16_RAM				)	// 053936
+	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA16_ROM				)	/* ROM */
+	AM_RANGE(0xff0000, 0xffffff) AM_READ(MRA16_RAM				)	/* RAM */
+/* AM_RANGE(0x300000, 0x300001) AM_READ(MRA16_NOP              )   // Sound */
+	AM_RANGE(0x200000, 0x21ffff) AM_READ(MRA16_RAM				)	/* Layer 0 */
+	AM_RANGE(0x220000, 0x23ffff) AM_READ(MRA16_RAM				)	/* Layer 1 */
+	AM_RANGE(0x240000, 0x25ffff) AM_READ(MRA16_RAM				)	/* Layer 2 */
+	AM_RANGE(0x260000, 0x26ffff) AM_READ(metro_bankedrom_r		)	/* Banked ROM */
+	AM_RANGE(0x270000, 0x273fff) AM_READ(MRA16_RAM				)	/* Palette */
+	AM_RANGE(0x274000, 0x274fff) AM_READ(MRA16_RAM				)	/* Sprites */
+	AM_RANGE(0x278000, 0x2787ff) AM_READ(MRA16_RAM				)	/* Tiles Set */
+	AM_RANGE(0x2788a2, 0x2788a3) AM_READ(metro_irq_cause_r		)	/* IRQ Cause */
+	AM_RANGE(0xe00000, 0xe00001) AM_READ(input_port_0_word_r	)	/* Inputs */
+	AM_RANGE(0xe00002, 0xe00003) AM_READ(input_port_1_word_r	)
+	AM_RANGE(0xe00004, 0xe00005) AM_READ(input_port_2_word_r	)
+	AM_RANGE(0xe00006, 0xe00007) AM_READ(input_port_3_word_r	)
+	AM_RANGE(0xe00008, 0xe00009) AM_READ(input_port_4_word_r	)
+	AM_RANGE(0x400000, 0x43ffff) AM_READ(MRA16_RAM				)	/* 053936 */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( blzntrnd_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x1fffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0x200000, 0x21ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	// Layer 0
-	AM_RANGE(0x220000, 0x23ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	// Layer 1
-	AM_RANGE(0x240000, 0x25ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	// Layer 2
-	AM_RANGE(0x260000, 0x26ffff) AM_WRITE(MWA16_NOP				)	// ??????
-	AM_RANGE(0x270000, 0x273fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0x274000, 0x274fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	// Sprites
-	AM_RANGE(0x278000, 0x2787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size		)	// Tiles Set
-	AM_RANGE(0x278860, 0x27886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window				)	// Tilemap Window
-	AM_RANGE(0x278870, 0x27887b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	// Scroll
-	AM_RANGE(0x278890, 0x278891) AM_WRITE(MWA16_NOP						)	// ? increasing
-	AM_RANGE(0x2788a2, 0x2788a3) AM_WRITE(metro_irq_cause_w				)	// IRQ Acknowledge
-	AM_RANGE(0x2788a4, 0x2788a5) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	// IRQ Enable
-	AM_RANGE(0x2788aa, 0x2788ab) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	// Rom Bank
-	AM_RANGE(0x2788ac, 0x2788ad) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	// Screen Control
-	AM_RANGE(0x279700, 0x279713) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	// Video Registers
-	AM_RANGE(0x400000, 0x43ffff) AM_WRITE(metro_K053936_w) AM_BASE(&metro_K053936_ram	)	// 053936
-	AM_RANGE(0x500000, 0x500fff) AM_WRITE(MWA16_RAM) AM_BASE(&K053936_0_linectrl)	// 053936 line control
-	AM_RANGE(0x600000, 0x60001f) AM_WRITE(MWA16_RAM) AM_BASE(&K053936_0_ctrl	)	// 053936 control
+	AM_RANGE(0x000000, 0x1fffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0x200000, 0x21ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	/* Layer 0 */
+	AM_RANGE(0x220000, 0x23ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	/* Layer 1 */
+	AM_RANGE(0x240000, 0x25ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	/* Layer 2 */
+	AM_RANGE(0x260000, 0x26ffff) AM_WRITE(MWA16_NOP				)	/* ?????? */
+	AM_RANGE(0x270000, 0x273fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0x274000, 0x274fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	/* Sprites */
+	AM_RANGE(0x278000, 0x2787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size		)	/* Tiles Set */
+	AM_RANGE(0x278860, 0x27886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window				)	/* Tilemap Window */
+	AM_RANGE(0x278870, 0x27887b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	/* Scroll */
+	AM_RANGE(0x278890, 0x278891) AM_WRITE(MWA16_NOP						)	/* ? increasing */
+	AM_RANGE(0x2788a2, 0x2788a3) AM_WRITE(metro_irq_cause_w				)	/* IRQ Acknowledge */
+	AM_RANGE(0x2788a4, 0x2788a5) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	/* IRQ Enable */
+	AM_RANGE(0x2788aa, 0x2788ab) AM_WRITE(MWA16_RAM) AM_BASE(&metro_rombank		)	/* Rom Bank */
+	AM_RANGE(0x2788ac, 0x2788ad) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	/* Screen Control */
+	AM_RANGE(0x279700, 0x279713) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	/* Video Registers */
+	AM_RANGE(0x400000, 0x43ffff) AM_WRITE(metro_K053936_w) AM_BASE(&metro_K053936_ram	)	/* 053936 */
+	AM_RANGE(0x500000, 0x500fff) AM_WRITE(MWA16_RAM) AM_BASE(&K053936_0_linectrl)	/* 053936 line control */
+	AM_RANGE(0x600000, 0x60001f) AM_WRITE(MWA16_RAM) AM_BASE(&K053936_0_ctrl	)	/* 053936 control */
 	AM_RANGE(0xe00000, 0xe00001) AM_WRITE(MWA16_NOP)
 	AM_RANGE(0xe00002, 0xe00003) AM_WRITE(blzntrnd_sound_w)
-	AM_RANGE(0xff0000, 0xffffff) AM_WRITE(MWA16_RAM						)	// RAM
+	AM_RANGE(0xff0000, 0xffffff) AM_WRITE(MWA16_RAM						)	/* RAM */
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-                                    Mouja
-***************************************************************************/
 
 static WRITE16_HANDLER( mouja_sound_rombank_w )
 {
@@ -2092,42 +1982,42 @@ static WRITE16_HANDLER( mouja_sound_rombank_w )
 }
 
 static ADDRESS_MAP_START( mouja_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM				)	// ROM
-	AM_RANGE(0xf00000, 0xf0ffff) AM_READ(MRA16_RAM				)	// RAM
-	AM_RANGE(0x400000, 0x41ffff) AM_READ(MRA16_RAM				)	// Layer 0
-	AM_RANGE(0x420000, 0x43ffff) AM_READ(MRA16_RAM				)	// Layer 1
-	AM_RANGE(0x440000, 0x45ffff) AM_READ(MRA16_RAM				)	// Layer 2
-	AM_RANGE(0x470000, 0x473fff) AM_READ(MRA16_RAM				)	// Palette
-	AM_RANGE(0x474000, 0x474fff) AM_READ(MRA16_RAM				)	// Sprites
-	AM_RANGE(0x478000, 0x4787ff) AM_READ(MRA16_RAM				)	// Tiles Set
-	AM_RANGE(0x478832, 0x478833) AM_READ(metro_irq_cause_r		)	// IRQ Cause
-	AM_RANGE(0x478880, 0x478881) AM_READ(input_port_0_word_r	)	// Inputs
-	AM_RANGE(0x478882, 0x478883) AM_READ(input_port_1_word_r	)	//
-	AM_RANGE(0x478884, 0x478885) AM_READ(input_port_2_word_r	)	//
-	AM_RANGE(0x478886, 0x478887) AM_READ(input_port_3_word_r	)	//
+	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM				)	/* ROM */
+	AM_RANGE(0xf00000, 0xf0ffff) AM_READ(MRA16_RAM				)	/* RAM */
+	AM_RANGE(0x400000, 0x41ffff) AM_READ(MRA16_RAM				)	/* Layer 0 */
+	AM_RANGE(0x420000, 0x43ffff) AM_READ(MRA16_RAM				)	/* Layer 1 */
+	AM_RANGE(0x440000, 0x45ffff) AM_READ(MRA16_RAM				)	/* Layer 2 */
+	AM_RANGE(0x470000, 0x473fff) AM_READ(MRA16_RAM				)	/* Palette */
+	AM_RANGE(0x474000, 0x474fff) AM_READ(MRA16_RAM				)	/* Sprites */
+	AM_RANGE(0x478000, 0x4787ff) AM_READ(MRA16_RAM				)	/* Tiles Set */
+	AM_RANGE(0x478832, 0x478833) AM_READ(metro_irq_cause_r		)	/* IRQ Cause */
+	AM_RANGE(0x478880, 0x478881) AM_READ(input_port_0_word_r	)	/* Inputs */
+	AM_RANGE(0x478882, 0x478883) AM_READ(input_port_1_word_r	)
+	AM_RANGE(0x478884, 0x478885) AM_READ(input_port_2_word_r	)
+	AM_RANGE(0x478886, 0x478887) AM_READ(input_port_3_word_r	)
 	AM_RANGE(0xd00000, 0xd00001) AM_READ(OKIM6295_status_0_lsb_r)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( mouja_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0xf00000, 0xf0ffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0x400000, 0x41ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	// Layer 0
-	AM_RANGE(0x420000, 0x43ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	// Layer 1
-	AM_RANGE(0x440000, 0x45ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	// Layer 2
-	AM_RANGE(0x470000, 0x473fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0x474000, 0x474fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	// Sprites
-	AM_RANGE(0x478000, 0x4787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size	)	// Tiles Set
-	AM_RANGE(0x47880e, 0x47880f) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	// Screen Control
-	AM_RANGE(0x478810, 0x47881f) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_levels	)	// IRQ Levels
-	AM_RANGE(0x478820, 0x47882f) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_vectors	)	// IRQ Vectors
-	AM_RANGE(0x478830, 0x478831) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	// IRQ Enable
-	AM_RANGE(0x478832, 0x478833) AM_WRITE(metro_irq_cause_w				)	// IRQ Acknowledge
-	AM_RANGE(0x478834, 0x478835) AM_WRITE(mouja_irq_timer_ctrl_w		)	// IRQ set timer count
-	AM_RANGE(0x478836, 0x478837) AM_WRITE(watchdog_reset16_w			)	// Watchdog
-	AM_RANGE(0x478860, 0x47886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window	)	// Tilemap Window
-	AM_RANGE(0x478850, 0x47885b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	// Scroll Regs
-	AM_RANGE(0x478888, 0x478889) AM_WRITE(MWA16_NOP)								// ??
-	AM_RANGE(0x479700, 0x479713) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	// Video Registers
+	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0xf00000, 0xf0ffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0x400000, 0x41ffff) AM_WRITE(metro_vram_0_w) AM_BASE(&metro_vram_0	)	/* Layer 0 */
+	AM_RANGE(0x420000, 0x43ffff) AM_WRITE(metro_vram_1_w) AM_BASE(&metro_vram_1	)	/* Layer 1 */
+	AM_RANGE(0x440000, 0x45ffff) AM_WRITE(metro_vram_2_w) AM_BASE(&metro_vram_2	)	/* Layer 2 */
+	AM_RANGE(0x470000, 0x473fff) AM_WRITE(metro_paletteram_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0x474000, 0x474fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size				)	/* Sprites */
+	AM_RANGE(0x478000, 0x4787ff) AM_WRITE(MWA16_RAM) AM_BASE(&metro_tiletable) AM_SIZE(&metro_tiletable_size	)	/* Tiles Set */
+	AM_RANGE(0x47880e, 0x47880f) AM_WRITE(MWA16_RAM) AM_BASE(&metro_screenctrl	)	/* Screen Control */
+	AM_RANGE(0x478810, 0x47881f) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_levels	)	/* IRQ Levels */
+	AM_RANGE(0x478820, 0x47882f) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_vectors	)	/* IRQ Vectors */
+	AM_RANGE(0x478830, 0x478831) AM_WRITE(MWA16_RAM) AM_BASE(&metro_irq_enable	)	/* IRQ Enable */
+	AM_RANGE(0x478832, 0x478833) AM_WRITE(metro_irq_cause_w				)	/* IRQ Acknowledge */
+	AM_RANGE(0x478834, 0x478835) AM_WRITE(mouja_irq_timer_ctrl_w		)	/* IRQ set timer count */
+	AM_RANGE(0x478836, 0x478837) AM_WRITE(watchdog_reset16_w			)	/* Watchdog */
+	AM_RANGE(0x478860, 0x47886b) AM_WRITE(metro_window_w) AM_BASE(&metro_window	)	/* Tilemap Window */
+	AM_RANGE(0x478850, 0x47885b) AM_WRITE(MWA16_RAM) AM_BASE(&metro_scroll		)	/* Scroll Regs */
+	AM_RANGE(0x478888, 0x478889) AM_WRITE(MWA16_NOP)								/* ?? */
+	AM_RANGE(0x479700, 0x479713) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	/* Video Registers */
 	AM_RANGE(0xc00000, 0xc00001) AM_WRITE(YM2413_register_port_0_lsb_w	)
 	AM_RANGE(0xc00002, 0xc00003) AM_WRITE(YM2413_data_port_0_lsb_w		)
 	AM_RANGE(0x800000, 0x800001) AM_WRITE(mouja_sound_rombank_w			)
@@ -2135,14 +2025,6 @@ static ADDRESS_MAP_START( mouja_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-
-
-                                Input Ports
-
-
-***************************************************************************/
 
 
 #define JOY_LSB(_n_, _b1_, _b2_, _b3_, _b4_) \
@@ -2204,19 +2086,15 @@ ADDRESS_MAP_END
 
 
 
-/***************************************************************************
-                                    Bal Cube
-***************************************************************************/
-
 INPUT_PORTS_START( balcube )
-	PORT_START_TAG("IN0")	// $500000
+	PORT_START_TAG("IN0")	/* $500000 */
 	COINS
 
-	PORT_START_TAG("IN1")	// $500002
+	PORT_START_TAG("IN1")	/* $500002 */
 	JOY_LSB(1, BUTTON1, UNKNOWN, UNKNOWN, UNKNOWN)
 	JOY_MSB(2, BUTTON1, UNKNOWN, UNKNOWN, UNKNOWN)
 
-	PORT_START_TAG("IN2")	// Strangely mapped in the 0x400000-0x41ffff range
+	PORT_START_TAG("IN2")	/* Strangely mapped in the 0x400000-0x41ffff range */
 	COINAGE_DSW
 	PORT_DIPNAME( 0x0300, 0x0300, "Difficulty?" )
 	PORT_DIPSETTING(      0x0100, "0" )
@@ -2242,24 +2120,20 @@ INPUT_PORTS_START( balcube )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x8000, DEF_STR( On ) )
 
-	PORT_START_TAG("IN3")	// Strangely mapped in the 0x400000-0x41ffff range
-	PORT_BIT(  0x00ff, IP_ACTIVE_LOW, IPT_UNKNOWN )	// unused
+	PORT_START_TAG("IN3")	/* Strangely mapped in the 0x400000-0x41ffff range */
+	PORT_BIT(  0x00ff, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* unused */
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                                Bang Bang Ball
-***************************************************************************/
-
 INPUT_PORTS_START( bangball )
-	PORT_START_TAG("IN0")	// $d00000
+	PORT_START_TAG("IN0")	/* $d00000 */
 	COINS
 
-	PORT_START_TAG("IN1")	// $d00002
+	PORT_START_TAG("IN1")	/* $d00002 */
 	JOY_LSB(1, BUTTON1, UNKNOWN, UNKNOWN, UNKNOWN)
 	JOY_MSB(2, BUTTON1, UNKNOWN, UNKNOWN, UNKNOWN)
 
-	PORT_START_TAG("IN2")	// Strangely mapped in the 0xc00000-0xc1ffff range
+	PORT_START_TAG("IN2")	/* Strangely mapped in the 0xc00000-0xc1ffff range */
 	COINAGE_DSW
 	PORT_DIPNAME( 0x0300, 0x0300, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(      0x0200, DEF_STR( Easy )    )
@@ -2284,20 +2158,16 @@ INPUT_PORTS_START( bangball )
 	PORT_DIPSETTING(      0x8000, DEF_STR( Japanese ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( English ) )
 
-	PORT_START_TAG("IN3")	// Strangely mapped in the 0xc00000-0xc1ffff range
-	PORT_BIT(  0x00ff, IP_ACTIVE_LOW, IPT_UNKNOWN )	// used for debug
+	PORT_START_TAG("IN3")	/* Strangely mapped in the 0xc00000-0xc1ffff range */
+	PORT_BIT(  0x00ff, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* used for debug */
 INPUT_PORTS_END
-
-/***************************************************************************
-                                Battle Bubble
-***************************************************************************/
 
 INPUT_PORTS_START( batlbubl )
 	PORT_START_TAG("IN0")
 	JOY_LSB(1, BUTTON1, UNKNOWN, UNKNOWN, UNKNOWN)
 	JOY_MSB(2, BUTTON1, UNKNOWN, UNKNOWN, UNKNOWN)
 
-	PORT_START_TAG("IN2")	// Strangely mapped in the 0xc00000-0xc1ffff range
+	PORT_START_TAG("IN2")	/* Strangely mapped in the 0xc00000-0xc1ffff range */
 	PORT_DIPNAME( 0x0003, 0x0003, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(      0x0002, DEF_STR( Easy )    )
 	PORT_DIPSETTING(      0x0003, DEF_STR( Normal )  )
@@ -2343,10 +2213,10 @@ INPUT_PORTS_START( batlbubl )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_SERVICE( 0x8000, IP_ACTIVE_LOW )
 
-	PORT_START_TAG("IN0")	// $d00000
+	PORT_START_TAG("IN0")	/* $d00000 */
 	COINS
 
-	PORT_START_TAG("IN3")	// Strangely mapped in the 0xc00000-0xc1ffff range
+	PORT_START_TAG("IN3")	/* Strangely mapped in the 0xc00000-0xc1ffff range */
     PORT_DIPNAME( 0x0001, 0x0001, "0" )
     PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
     PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -2397,10 +2267,6 @@ INPUT_PORTS_START( batlbubl )
     PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 INPUT_PORTS_END
 
-/***************************************************************************
-                            Blazing Tornado
-***************************************************************************/
-
 INPUT_PORTS_START( blzntrnd )
 	PORT_START_TAG("IN0")
 	PORT_DIPNAME( 0x0007, 0x0004, DEF_STR( Difficulty ) )
@@ -2423,7 +2289,7 @@ INPUT_PORTS_START( blzntrnd )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Yes ) )
 	PORT_DIPNAME( 0x00c0, 0x0000, "Control Panel" )
 	PORT_DIPSETTING(      0x0000, "4 Players" )
-//  PORT_DIPSETTING(      0x0040, "4 Players" )
+/* PORT_DIPSETTING(      0x0040, "4 Players" ) */
 	PORT_DIPSETTING(      0x0080, "1P & 2P Tag only" )
 	PORT_DIPSETTING(      0x00c0, "1P & 2P vs only" )
 	PORT_DIPNAME( 0x0300, 0x0300, "Half Continue" )
@@ -2513,10 +2379,6 @@ INPUT_PORTS_START( blzntrnd )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_START4 )
 INPUT_PORTS_END
 
-
-/***************************************************************************
-                            Grand Striker 2
-***************************************************************************/
 
 INPUT_PORTS_START( gstrik2 )
 	PORT_START_TAG("IN0")
@@ -2648,37 +2510,33 @@ INPUT_PORTS_START( gstrik2 )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_START4 )
 INPUT_PORTS_END
 
-/***************************************************************************
-                                Dai Toride
-***************************************************************************/
-
-/* If only ONE of the "Coinage" is set to "Free Play", it is in fact "5C_1C".
-
-   IN2 bits 12 and 13 are in fact "merged" :
-
-     12  13    effect
-     Off Off   Continue, Retry level
-     On  Off   Continue, Ask player for retry
-     Off On    No continue
-     On  On    Continue, Retry level
-
-*/
+/*
+ * If only ONE of the "Coinage" is set to "Free Play", it is in fact "5C_1C".
+ *
+ * IN2 bits 12 and 13 are in fact "merged" :
+ *
+ *   12  13    effect
+ *   Off Off   Continue, Retry level
+ *   On  Off   Continue, Ask player for retry
+ *   Off On    No continue
+ *   On  On    Continue, Retry level
+ */
 INPUT_PORTS_START( daitorid )
-	PORT_START_TAG("IN0") // $c00000
+	PORT_START_TAG("IN0") /* $c00000 */
 	COINS
 
-	PORT_START_TAG("IN1") // $c00002
-	JOY_LSB(1, BUTTON1, UNKNOWN, UNKNOWN, UNKNOWN)		// BUTTON2 and BUTTON3 in "test mode" only
-	JOY_MSB(2, BUTTON1, UNKNOWN, UNKNOWN, UNKNOWN)		// BUTTON2 and BUTTON3 in "test mode" only
+	PORT_START_TAG("IN1") /* $c00002 */
+	JOY_LSB(1, BUTTON1, UNKNOWN, UNKNOWN, UNKNOWN)		/* BUTTON2 and BUTTON3 in "test mode" only */
+	JOY_MSB(2, BUTTON1, UNKNOWN, UNKNOWN, UNKNOWN)		/* BUTTON2 and BUTTON3 in "test mode" only */
 
-	PORT_START_TAG("IN2") // $c00004
+	PORT_START_TAG("IN2") /* $c00004 */
 	COINAGE_DSW
 
-	PORT_DIPNAME( 0x0300, 0x0300, DEF_STR( Difficulty ) )		// Timer speed
-	PORT_DIPSETTING(      0x0200, DEF_STR( Easy ) )				//   Slow
-	PORT_DIPSETTING(      0x0300, DEF_STR( Normal ) )				//   Normal
-	PORT_DIPSETTING(      0x0100, DEF_STR( Hard ) )				//   Fast
-	PORT_DIPSETTING(      0x0000, DEF_STR( Hardest ) )				//   Fastest
+	PORT_DIPNAME( 0x0300, 0x0300, DEF_STR( Difficulty ) )		/* Timer speed */
+	PORT_DIPSETTING(      0x0200, DEF_STR( Easy ) )				/* Slow */
+	PORT_DIPSETTING(      0x0300, DEF_STR( Normal ) )				/* Normal */
+	PORT_DIPSETTING(      0x0100, DEF_STR( Hard ) )				/* Fast */
+	PORT_DIPSETTING(      0x0000, DEF_STR( Hardest ) )				/* Fastest */
 	PORT_DIPNAME( 0x0400, 0x0400, DEF_STR( Unused ) )
 	PORT_DIPSETTING(      0x0400, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -2698,43 +2556,43 @@ INPUT_PORTS_START( daitorid )
 	PORT_DIPSETTING(      0x8000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START_TAG("IN3") // $c00006
+	PORT_START_TAG("IN3") /* $c00006 */
 	PORT_BIT(  0xffff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                                Dharma Doujou
-***************************************************************************/
-
-/* I don't really know HOW to describe the effect of IN2 bits 8 and 9.
-   All I can tell is that in "table 2" the values are smaller for the 2
-   first levels (so the game is harder), but they vary less between the
-   levels (so there is almost no increasing difficulty).
-
-   Even if there are 4 "tables" the 2 first ones and the 2 last ones
-   contains the same values for the timer. */
+/*
+ * I don't really know HOW to describe the effect of IN2 bits 8 and 9.
+ * All I can tell is that in "table 2" the values are smaller for the 2
+ * first levels (so the game is harder), but they vary less between the
+ * levels (so there is almost no increasing difficulty).
+ *
+ * Even if there are 4 "tables" the 2 first ones and the 2 last ones
+ * contains the same values for the timer.
+ */
 INPUT_PORTS_START( dharma )
-	PORT_START_TAG("IN0") //$c00000
+	PORT_START_TAG("IN0") /* $c00000 */
 	COINS
 
-	PORT_START_TAG("IN1") //$c00002
-	JOY_LSB(1, BUTTON1, UNKNOWN, UNKNOWN, UNKNOWN)		// BUTTON2 and BUTTON3 in "test mode" only
-	JOY_MSB(2, BUTTON1, UNKNOWN, UNKNOWN, UNKNOWN)		// BUTTON2 and BUTTON3 in "test mode" only
+	PORT_START_TAG("IN1") /* $c00002 */
+	JOY_LSB(1, BUTTON1, UNKNOWN, UNKNOWN, UNKNOWN)		/* BUTTON2 and BUTTON3 in "test mode" only */
+	JOY_MSB(2, BUTTON1, UNKNOWN, UNKNOWN, UNKNOWN)		/* BUTTON2 and BUTTON3 in "test mode" only */
 
-	PORT_START_TAG("IN2") //$c00004
+	PORT_START_TAG("IN2") /* $c00004 */
 	COINAGE_DSW
 
-	PORT_DIPNAME( 0x0300, 0x0300, "Time" )				// Check code at 0x00da0a and see notes
-	PORT_DIPSETTING(      0x0000, "Table 1" )				//   Table offset : 0x00e668
-//  PORT_DIPSETTING(      0x0100, "Table 1" )               //   Table offset : 0x00e6c0
-//  PORT_DIPSETTING(      0x0200, "Table 2" )               //   Table offset : 0x00e718
-	PORT_DIPSETTING(      0x0300, "Table 2" )				//   Table offset : 0x00e770
-	PORT_DIPNAME( 0x0c00, 0x0c00, DEF_STR( Difficulty ) )		// Timer (crab) speed
-	PORT_DIPSETTING(      0x0800, DEF_STR( Easy ) )				//   Slow
-	PORT_DIPSETTING(      0x0c00, DEF_STR( Normal ) )				//   Normal
-	PORT_DIPSETTING(      0x0400, DEF_STR( Hard ) )				//   Fast
-	PORT_DIPSETTING(      0x0000, DEF_STR( Hardest ) )				//   Fastest
+	PORT_DIPNAME( 0x0300, 0x0300, "Time" )				/* Check code at 0x00da0a and see notes */
+	PORT_DIPSETTING(      0x0000, "Table 1" )				/* Table offset : 0x00e668 */
+/*
+ * PORT_DIPSETTING(      0x0100, "Table 1" )               //   Table offset : 0x00e6c0
+ * PORT_DIPSETTING(      0x0200, "Table 2" )               //   Table offset : 0x00e718
+ */
+	PORT_DIPSETTING(      0x0300, "Table 2" )				/* Table offset : 0x00e770 */
+	PORT_DIPNAME( 0x0c00, 0x0c00, DEF_STR( Difficulty ) )		/* Timer (crab) speed */
+	PORT_DIPSETTING(      0x0800, DEF_STR( Easy ) )				/* Slow */
+	PORT_DIPSETTING(      0x0c00, DEF_STR( Normal ) )				/* Normal */
+	PORT_DIPSETTING(      0x0400, DEF_STR( Hard ) )				/* Fast */
+	PORT_DIPSETTING(      0x0000, DEF_STR( Hardest ) )				/* Fastest */
 	PORT_DIPNAME( 0x1000, 0x1000, "2 Players Game" )
 	PORT_DIPSETTING(      0x1000, "2 Credits" )
 	PORT_DIPSETTING(      0x0000, "1 Credit" )
@@ -2748,23 +2606,19 @@ INPUT_PORTS_START( dharma )
 	PORT_DIPSETTING(      0x8000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START_TAG("IN3") // $c00006
+	PORT_START_TAG("IN3") /* $c00006 */
 	PORT_BIT(  0xffff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
 
-/***************************************************************************
-                                Gun Master
-***************************************************************************/
-
 INPUT_PORTS_START( gunmast )
-	PORT_START_TAG("IN0") //$400000
+	PORT_START_TAG("IN0") /* $400000 */
 	COINS
 
-	PORT_START_TAG("IN1") //$400002
+	PORT_START_TAG("IN1") /* $400002 */
 	JOY_LSB(1, BUTTON1, BUTTON2, BUTTON3, UNKNOWN)
 	JOY_MSB(2, BUTTON1, BUTTON2, BUTTON3, UNKNOWN)
 
-	PORT_START_TAG("IN2") //$400004
+	PORT_START_TAG("IN2") /* $400004 */
 	COINAGE_DSW
 
 	PORT_DIPNAME( 0x0300, 0x0300, DEF_STR( Difficulty ) )
@@ -2791,24 +2645,20 @@ INPUT_PORTS_START( gunmast )
 	PORT_DIPSETTING(      0x8000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START	// IN3 - $400006
+	PORT_START	/* IN3 - $400006 */
 	PORT_BIT(  0xffff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
 
 
 
-/***************************************************************************
-                                Karate Tournament
-***************************************************************************/
-
 INPUT_PORTS_START( karatour )
-	PORT_START_TAG("IN0") // $400002
+	PORT_START_TAG("IN0") /* $400002 */
 	JOY_LSB(2, BUTTON1, BUTTON2, UNKNOWN, UNKNOWN)
 
-	PORT_START_TAG("IN1") //$400004
+	PORT_START_TAG("IN1") /* $400004 */
 	COINS
 
-	PORT_START_TAG("IN2") // $400006
+	PORT_START_TAG("IN2") /* $400006 */
 	PORT_DIPNAME( 0x0003, 0x0003, DEF_STR( Lives ) )
 	PORT_DIPSETTING(      0x0001, "1" )
 	PORT_DIPSETTING(      0x0000, "2" )
@@ -2832,7 +2682,7 @@ INPUT_PORTS_START( karatour )
 	PORT_DIPSETTING(      0x0080, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START_TAG("IN3") // $40000a
+	PORT_START_TAG("IN3") /* $40000a */
 	PORT_DIPNAME( 0x0007, 0x0007, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( 2C_1C ) )
@@ -2856,14 +2706,10 @@ INPUT_PORTS_START( karatour )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_SERVICE( 0x0080, IP_ACTIVE_LOW )
 
-	PORT_START_TAG("IN4") // $40000c
+	PORT_START_TAG("IN4") /* $40000c */
 	JOY_LSB(1, BUTTON1, BUTTON2, UNKNOWN, UNKNOWN)
 INPUT_PORTS_END
 
-
-/***************************************************************************
-                                Lady Killer
-***************************************************************************/
 
 #define LKILL_COMMON1\
 	PORT_START_TAG("IN0") /*$400002*/\
@@ -2902,7 +2748,7 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( ladykill )
 	LKILL_COMMON1
-	PORT_START_TAG("IN2") // $400006
+	PORT_START_TAG("IN2") /* $400006 */
 	PORT_DIPNAME( 0x0003, 0x0003, DEF_STR( Lives ) )
 	PORT_DIPSETTING(      0x0001, "1" )
 	PORT_DIPSETTING(      0x0000, "2" )
@@ -2931,7 +2777,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( moegonta )
 	LKILL_COMMON1
 
-	PORT_START_TAG("IN2")	// $400006
+	PORT_START_TAG("IN2")	/* $400006 */
 	PORT_DIPNAME( 0x0003, 0x0003, DEF_STR( Lives ) )
 	PORT_DIPSETTING(      0x0001, "1" )
 	PORT_DIPSETTING(      0x0000, "2" )
@@ -2957,14 +2803,11 @@ INPUT_PORTS_START( moegonta )
 	INPUT_PORTS_END
 
 
-/***************************************************************************
-                                Last Fortress
-***************************************************************************/
-
-/* The code which tests IN4 bit 7 is the SAME as the one for 'lastfero'.
-   So WHY can't the game display cards instead of mahjong tiles ?
-   Is it due to different GFX ROMS or to an emulation bug ?
-*/
+/*
+ * The code which tests IN4 bit 7 is the SAME as the one for 'lastfero'.
+ * So WHY can't the game display cards instead of mahjong tiles ?
+ * Is it due to different GFX ROMS or to an emulation bug ?
+ */
 #define LFORT_COMMON\
 	PORT_START_TAG("IN0")/*$c00004*/\
 	COINS\
@@ -2979,12 +2822,12 @@ INPUT_PORTS_START( moegonta )
 INPUT_PORTS_START( lastfort )
 	LFORT_COMMON
 
-	PORT_START_TAG("IN4")// $c0000c
-	PORT_DIPNAME( 0x0003, 0x0003, DEF_STR( Difficulty ) )		// Timer speed
-	PORT_DIPSETTING(      0x0000, DEF_STR( Easiest ) )			//   Slowest
-	PORT_DIPSETTING(      0x0001, DEF_STR( Easy ) )				//   Slow
-	PORT_DIPSETTING(      0x0003, DEF_STR( Normal ) )			//   Normal
-	PORT_DIPSETTING(      0x0002, DEF_STR( Hard ) )				//   Fast
+	PORT_START_TAG("IN4") /* $c0000c */
+	PORT_DIPNAME( 0x0003, 0x0003, DEF_STR( Difficulty ) )		/* Timer speed */
+	PORT_DIPSETTING(      0x0000, DEF_STR( Easiest ) )			/* Slowest */
+	PORT_DIPSETTING(      0x0001, DEF_STR( Easy ) )				/* Slow */
+	PORT_DIPSETTING(      0x0003, DEF_STR( Normal ) )			/* Normal */
+	PORT_DIPSETTING(      0x0002, DEF_STR( Hard ) )				/* Fast */
 	PORT_DIPNAME( 0x0004, 0x0004, DEF_STR( Unused ) )
 	PORT_DIPSETTING(      0x0004, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -3002,27 +2845,23 @@ INPUT_PORTS_START( lastfort )
 	PORT_DIPSETTING(      0x0040, DEF_STR( On ) )
 	PORT_DIPNAME( 0x0080, 0x0080, "Tiles" )
 	PORT_DIPSETTING(      0x0080, "Mahjong" )
-//  PORT_DIPSETTING(      0x0000, "Cards" )             // Not working - See notes
+/* PORT_DIPSETTING(      0x0000, "Cards" )             // Not working - See notes */
 
-	PORT_START_TAG("IN5")// $c0000e
+	PORT_START_TAG("IN5") /* $c0000e */
 	PORT_BIT(  0xffff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
 
-
-/***************************************************************************
-                            Last Fortress (Erotic)
-***************************************************************************/
 
 /* Same as 'lastfort' but WORKING "Tiles" Dip Switch */
 INPUT_PORTS_START( lastfero )
 	LFORT_COMMON
 
-	PORT_START	// IN4 - $c0000c
-	PORT_DIPNAME( 0x0003, 0x0003, DEF_STR( Difficulty ) )		// Timer speed
-	PORT_DIPSETTING(      0x0000, DEF_STR( Easiest ) )			//   Slowest
-	PORT_DIPSETTING(      0x0001, DEF_STR( Easy ) )				//   Slow
-	PORT_DIPSETTING(      0x0003, DEF_STR( Normal ) )			//   Normal
-	PORT_DIPSETTING(      0x0002, DEF_STR( Hard ) )				//   Fast
+	PORT_START	/* IN4 - $c0000c */
+	PORT_DIPNAME( 0x0003, 0x0003, DEF_STR( Difficulty ) )		/* Timer speed */
+	PORT_DIPSETTING(      0x0000, DEF_STR( Easiest ) )			/* Slowest */
+	PORT_DIPSETTING(      0x0001, DEF_STR( Easy ) )				/* Slow */
+	PORT_DIPSETTING(      0x0003, DEF_STR( Normal ) )			/* Normal */
+	PORT_DIPSETTING(      0x0002, DEF_STR( Hard ) )				/* Fast */
 	PORT_DIPNAME( 0x0004, 0x0004, DEF_STR( Unused ) )
 	PORT_DIPSETTING(      0x0004, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -3042,14 +2881,10 @@ INPUT_PORTS_START( lastfero )
 	PORT_DIPSETTING(      0x0080, "Mahjong" )
 	PORT_DIPSETTING(      0x0000, "Cards" )
 
-	PORT_START	// IN5 - $c0000e
+	PORT_START	/* IN5 - $c0000e */
 	PORT_BIT(  0xffff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
 
-
-/***************************************************************************
-                            Mahjong Doukyuusei
-***************************************************************************/
 
 #define MAHJONG_PANEL\
 	PORT_START_TAG("IN0")\
@@ -3110,7 +2945,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( dokyusei )
 	MAHJONG_PANEL
 
-	PORT_START_TAG("IN6")	// $478884.w
+	PORT_START_TAG("IN6")	/* $478884.w */
 	PORT_DIPNAME( 0x0300, 0x0300, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(      0x0300, DEF_STR( Easy ) )
 	PORT_DIPSETTING(      0x0200, DEF_STR( Normal ) )
@@ -3135,7 +2970,7 @@ INPUT_PORTS_START( dokyusei )
 	PORT_DIPSETTING(      0x8000, DEF_STR( No ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Yes ) )
 
-	PORT_START_TAG("IN7")	// $478886.w
+	PORT_START_TAG("IN7")	/* $478886.w */
 	PORT_DIPNAME( 0x0100, 0x0100, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(      0x0100, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -3146,7 +2981,7 @@ INPUT_PORTS_START( dokyusei )
 	PORT_DIPSETTING(      0x0400, "Return to default" )
 	PORT_DIPSETTING(      0x0000, "Keep current status" )
 	PORT_SERVICE( 0x0800, IP_ACTIVE_LOW )
-	PORT_DIPNAME( 0x1000, 0x0000, "Self Test" ) //!
+	PORT_DIPNAME( 0x1000, 0x0000, "Self Test" ) /* ! */
 	PORT_DIPSETTING(      0x0000, DEF_STR( No ) )
 	PORT_DIPSETTING(      0x1000, DEF_STR( Yes ) )
 	PORT_DIPNAME( 0x2000, 0x2000, "Unknown 2-5" )
@@ -3161,10 +2996,6 @@ INPUT_PORTS_START( dokyusei )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                        Mahjong Gakuensai 1 & 2
-***************************************************************************/
-
 /* Same as dokyusei, without the DSWs (these games have an eeprom) */
 
 INPUT_PORTS_START( gakusai )
@@ -3174,12 +3005,8 @@ MAHJONG_PANEL
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                                    Mouja
-***************************************************************************/
-
 INPUT_PORTS_START( mouja )
-	PORT_START_TAG("IN0") //$478880
+	PORT_START_TAG("IN0") /* $478880 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
@@ -3197,7 +3024,7 @@ INPUT_PORTS_START( mouja )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 
-	PORT_START_TAG("IN1") //$478882
+	PORT_START_TAG("IN1") /* $478882 */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_START1 )
@@ -3207,7 +3034,7 @@ INPUT_PORTS_START( mouja )
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_SERVICE1 )
 	PORT_SERVICE_NO_TOGGLE(0x0080, IP_ACTIVE_LOW)
 
-	PORT_START_TAG("IN2") //$478884
+	PORT_START_TAG("IN2") /* $478884 */
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Free_Play ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -3254,30 +3081,26 @@ INPUT_PORTS_START( mouja )
 	PORT_DIPSETTING(      0x8000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START_TAG("IN3") //$478886
+	PORT_START_TAG("IN3") /* $478886 */
 	PORT_BIT(  0xffff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
 
-/***************************************************************************
-                             Mouse Shooter GoGo
-***************************************************************************/
-
 INPUT_PORTS_START( msgogo )
 
-	PORT_START_TAG("IN0")   // IN0 - $500000
+	PORT_START_TAG("IN0")   /* IN0 - $500000 */
 	COINS
 
-	PORT_START_TAG("IN1")   // IN1 - $500002
+	PORT_START_TAG("IN1")   /* IN1 - $500002 */
 	JOY_LSB(1, BUTTON1, BUTTON2, UNKNOWN, UNKNOWN)
 	JOY_MSB(2, BUTTON1, BUTTON2, UNKNOWN, UNKNOWN)
 
-	PORT_START_TAG("IN2")	// IN2 - Strangely mapped in the 0x400000-0x41ffff range
+	PORT_START_TAG("IN2")	/* IN2 - Strangely mapped in the 0x400000-0x41ffff range */
 	COINAGE_DSW
 	PORT_DIPNAME( 0x0300, 0x0300, DEF_STR( Difficulty ) )
-	PORT_DIPSETTING(      0x0200, "Easy"    )	// 0
-	PORT_DIPSETTING(      0x0300, "Normal"  )	// 1
-	PORT_DIPSETTING(      0x0100, "Hard"    )	// 2
-	PORT_DIPSETTING(      0x0000, "Hardest" )	// 3
+	PORT_DIPSETTING(      0x0200, "Easy"    )	/* 0 */
+	PORT_DIPSETTING(      0x0300, "Normal"  )	/* 1 */
+	PORT_DIPSETTING(      0x0100, "Hard"    )	/* 2 */
+	PORT_DIPSETTING(      0x0000, "Hardest" )	/* 3 */
 	PORT_DIPNAME( 0x0400, 0x0400, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(      0x0400, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -3297,8 +3120,8 @@ INPUT_PORTS_START( msgogo )
 	PORT_DIPSETTING(      0x8000, "Japanese" )
 	PORT_DIPSETTING(      0x0000, "English" )
 
-	PORT_START_TAG("IN3")	// Strangely mapped in the 0x300000-0x31ffff range
-	// DSW3 is used for debug (it's not soldered on the PCB)
+	PORT_START_TAG("IN3")	/* Strangely mapped in the 0x300000-0x31ffff range */
+	/* DSW3 is used for debug (it's not soldered on the PCB) */
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -3326,29 +3149,25 @@ INPUT_PORTS_START( msgogo )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                                Pang Poms
-***************************************************************************/
-
 INPUT_PORTS_START( pangpoms )
-	PORT_START_TAG("IN0") //$800004
+	PORT_START_TAG("IN0") /* $800004 */
 	COINS
 
-	PORT_START_TAG("IN1") //$800006
+	PORT_START_TAG("IN1") /* $800006 */
 	JOY_LSB(1, BUTTON1, BUTTON2, UNKNOWN, UNKNOWN)
 
-	PORT_START_TAG("IN2") //$800008
+	PORT_START_TAG("IN2") /* $800008 */
 	JOY_LSB(2, BUTTON1, BUTTON2, UNKNOWN, UNKNOWN)
 
-	PORT_START_TAG("IN3") //$80000a
+	PORT_START_TAG("IN3") /* $80000a */
 	COINAGE_DSW
 
-	PORT_START_TAG("IN4") //$80000c
+	PORT_START_TAG("IN4") /* $80000c */
 	PORT_DIPNAME( 0x0003, 0x0003, "Time Speed" )
-	PORT_DIPSETTING(      0x0000, "Slowest" )	// 60 (1 game sec. lasts x/60 real sec.)
-	PORT_DIPSETTING(      0x0001, "Slow"    )	// 90
-	PORT_DIPSETTING(      0x0003, DEF_STR( Normal )  )	// 120
-	PORT_DIPSETTING(      0x0002, "Fast"    )	// 150
+	PORT_DIPSETTING(      0x0000, "Slowest" )	/* 60 (1 game sec. lasts x/60 real sec.) */
+	PORT_DIPSETTING(      0x0001, "Slow"    )	/* 90 */
+	PORT_DIPSETTING(      0x0003, DEF_STR( Normal )  )	/* 120 */
+	PORT_DIPSETTING(      0x0002, "Fast"    )	/* 150 */
 	PORT_DIPNAME( 0x000c, 0x000c, DEF_STR( Lives ) )
 	PORT_DIPSETTING(      0x0008, "1" )
 	PORT_DIPSETTING(      0x0004, "2" )
@@ -3366,24 +3185,20 @@ INPUT_PORTS_START( pangpoms )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0080, DEF_STR( On ) )
 
-	PORT_START_TAG("IN5") //$80000e
+	PORT_START_TAG("IN5") /* $80000e */
 	PORT_BIT(  0xffff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                                Poitto!
-***************************************************************************/
-
 INPUT_PORTS_START( poitto )
-	PORT_START_TAG("IN0") //$800000
+	PORT_START_TAG("IN0") /* $800000 */
 	COINS
 
-	PORT_START_TAG("IN1") //$800002
-	JOY_LSB(1, BUTTON1, UNKNOWN, UNKNOWN, UNKNOWN)		// BUTTON2 and BUTTON3 in "test mode" only
-	JOY_MSB(2, BUTTON1, UNKNOWN, UNKNOWN, UNKNOWN)		// BUTTON2 and BUTTON3 in "test mode" only
+	PORT_START_TAG("IN1") /* $800002 */
+	JOY_LSB(1, BUTTON1, UNKNOWN, UNKNOWN, UNKNOWN)		/* BUTTON2 and BUTTON3 in "test mode" only */
+	JOY_MSB(2, BUTTON1, UNKNOWN, UNKNOWN, UNKNOWN)		/* BUTTON2 and BUTTON3 in "test mode" only */
 
-	PORT_START_TAG("IN2") //$800004
+	PORT_START_TAG("IN2") /* $800004 */
 	COINAGE_DSW
 
 	PORT_DIPNAME( 0x0300, 0x0300, DEF_STR( Difficulty ) )
@@ -3410,30 +3225,26 @@ INPUT_PORTS_START( poitto )
 	PORT_DIPSETTING(      0x8000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START_TAG("IN3") //$800006
+	PORT_START_TAG("IN3") /* $800006 */
 	PORT_BIT(  0xffff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                                Puzzli
-***************************************************************************/
-
 INPUT_PORTS_START( puzzli )
-	PORT_START_TAG("IN0") //$c00000
+	PORT_START_TAG("IN0") /* $c00000 */
 	COINS
 
-	PORT_START_TAG("IN1") //$c00002
-	JOY_LSB(1, BUTTON1, BUTTON2, UNKNOWN, UNKNOWN)		// BUTTON3 in "test mode" only
-	JOY_MSB(2, BUTTON1, BUTTON2, UNKNOWN, UNKNOWN)		// BUTTON3 in "test mode" only
+	PORT_START_TAG("IN1") /* $c00002 */
+	JOY_LSB(1, BUTTON1, BUTTON2, UNKNOWN, UNKNOWN)		/* BUTTON3 in "test mode" only */
+	JOY_MSB(2, BUTTON1, BUTTON2, UNKNOWN, UNKNOWN)		/* BUTTON3 in "test mode" only */
 
-	PORT_START_TAG("IN2") //$c00004
+	PORT_START_TAG("IN2") /* $c00004 */
 	COINAGE_DSW
 
 	PORT_DIPNAME( 0x0300, 0x0300, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(      0x0200, DEF_STR( Easy ) )
 	PORT_DIPSETTING(      0x0300, DEF_STR( Normal ) )
-//  PORT_DIPSETTING(      0x0100, DEF_STR( Normal ) )           // Duplicated setting
+/* PORT_DIPSETTING(      0x0100, DEF_STR( Normal ) )           // Duplicated setting */
 	PORT_DIPSETTING(      0x0000, DEF_STR( Hard ) )
 	PORT_DIPNAME( 0x0400, 0x0400, "Join In" )
 	PORT_DIPSETTING(      0x0000, DEF_STR( No ) )
@@ -3454,24 +3265,20 @@ INPUT_PORTS_START( puzzli )
 	PORT_DIPSETTING(      0x8000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START_TAG("IN3") //$c00006
+	PORT_START_TAG("IN3") /* $c00006 */
 	PORT_BIT(  0xffff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                                Sankokushi
-***************************************************************************/
-
 INPUT_PORTS_START( 3kokushi )
-	PORT_START_TAG("IN0") //$c00000
+	PORT_START_TAG("IN0") /* $c00000 */
 	COINS
 
-	PORT_START_TAG("IN1") //$c00002
+	PORT_START_TAG("IN1") /* $c00002 */
 	JOY_LSB(1, BUTTON1, BUTTON2, UNKNOWN, UNKNOWN)
 	JOY_MSB(2, BUTTON1, BUTTON2, UNKNOWN, UNKNOWN)
 
-	PORT_START_TAG("IN2") //$c00004
+	PORT_START_TAG("IN2") /* $c00004 */
 	PORT_DIPNAME( 0x0007, 0x0007, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( 2C_1C ) )
@@ -3496,11 +3303,11 @@ INPUT_PORTS_START( 3kokushi )
 	PORT_DIPNAME( 0x0080, 0x0080, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0080, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0300, 0x0300, DEF_STR( Difficulty ) )		// Timer speed
-	PORT_DIPSETTING(      0x0200, DEF_STR( Easy ) )				//   Slow
-	PORT_DIPSETTING(      0x0300, DEF_STR( Normal ) )				//   Normal
-	PORT_DIPSETTING(      0x0100, DEF_STR( Hard ) )				//   Fast
-	PORT_DIPSETTING(      0x0000, DEF_STR( Hardest ) )				//   Fastest
+	PORT_DIPNAME( 0x0300, 0x0300, DEF_STR( Difficulty ) )		/* Timer speed */
+	PORT_DIPSETTING(      0x0200, DEF_STR( Easy ) )				/* Slow */
+	PORT_DIPSETTING(      0x0300, DEF_STR( Normal ) )				/* Normal */
+	PORT_DIPSETTING(      0x0100, DEF_STR( Hard ) )				/* Fast */
+	PORT_DIPSETTING(      0x0000, DEF_STR( Hardest ) )				/* Fastest */
 	PORT_DIPNAME( 0x0400, 0x0400, DEF_STR( Unused ) )
 	PORT_DIPSETTING(      0x0400, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -3521,22 +3328,18 @@ INPUT_PORTS_START( 3kokushi )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                                Pururun
-***************************************************************************/
-
 INPUT_PORTS_START( pururun )
-	PORT_START_TAG("IN0") //$400000
+	PORT_START_TAG("IN0") /* $400000 */
 	COINS
 
-	PORT_START_TAG("IN1") //$400002
-	JOY_LSB(1, BUTTON1, BUTTON2, UNKNOWN, UNKNOWN)		// BUTTON3 in "test mode" only
-	JOY_MSB(2, BUTTON1, BUTTON2, UNKNOWN, UNKNOWN)		// BUTTON3 in "test mode" only
+	PORT_START_TAG("IN1") /* $400002 */
+	JOY_LSB(1, BUTTON1, BUTTON2, UNKNOWN, UNKNOWN)		/* BUTTON3 in "test mode" only */
+	JOY_MSB(2, BUTTON1, BUTTON2, UNKNOWN, UNKNOWN)		/* BUTTON3 in "test mode" only */
 
-	PORT_START_TAG("IN2") //$400004
+	PORT_START_TAG("IN2") /* $400004 */
 	COINAGE_DSW
 
-	PORT_DIPNAME( 0x0300, 0x0300, DEF_STR( Difficulty ) )		// Distance to goal
+	PORT_DIPNAME( 0x0300, 0x0300, DEF_STR( Difficulty ) )		/* Distance to goal */
 	PORT_DIPSETTING(      0x0200, DEF_STR( Easiest ) )
 	PORT_DIPSETTING(      0x0100, DEF_STR( Easy ) )
 	PORT_DIPSETTING(      0x0300, DEF_STR( Normal ) )
@@ -3560,44 +3363,40 @@ INPUT_PORTS_START( pururun )
 	PORT_DIPSETTING(      0x8000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START	// IN3 - $400006
+	PORT_START	/* IN3 - $400006 */
 	PORT_BIT(  0xffff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                                Sky Alert
-***************************************************************************/
-
-/* The game shows wrong values on screen for the "Bonus Life" Dip Switch !
-   The wrong values are text which is stored at 0x02671a, and to determine
-   which text to display, the routine at 0x0022f2 is called.
-   The REAL "Bonus Life" table is stored at 0x0097f6, and to determine what
-   are the values, the routine at 0x00974e is called.
-
-   Here is the correspondance between real and fake values :
-
-        Real         Fake
-     100K, 400K   100K, 400K
-     200K, 400K    50K, 300K
-     200K         150K, 500K
-       "none"       "none"
-
-*/
+/*
+ * The game shows wrong values on screen for the "Bonus Life" Dip Switch !
+ * The wrong values are text which is stored at 0x02671a, and to determine
+ * which text to display, the routine at 0x0022f2 is called.
+ * The REAL "Bonus Life" table is stored at 0x0097f6, and to determine what
+ * are the values, the routine at 0x00974e is called.
+ *
+ * Here is the correspondance between real and fake values :
+ *
+ *      Real         Fake
+ *   100K, 400K   100K, 400K
+ *   200K, 400K    50K, 300K
+ *   200K         150K, 500K
+ *     "none"       "none"
+ */
 INPUT_PORTS_START( skyalert )
-	PORT_START_TAG("IN0") //$400004
+	PORT_START_TAG("IN0") /* $400004 */
 	COINS
 
-	PORT_START_TAG("IN1") //$400006
-	JOY_LSB(1, BUTTON1, BUTTON2, UNKNOWN, UNKNOWN)		// BUTTON3 in "test mode" only
+	PORT_START_TAG("IN1") /* $400006 */
+	JOY_LSB(1, BUTTON1, BUTTON2, UNKNOWN, UNKNOWN)		/* BUTTON3 in "test mode" only */
 
-	PORT_START_TAG("IN2") //$400008
-	JOY_LSB(2, BUTTON1, BUTTON2, UNKNOWN, UNKNOWN)		// BUTTON3 in "test mode" only
+	PORT_START_TAG("IN2") /* $400008 */
+	JOY_LSB(2, BUTTON1, BUTTON2, UNKNOWN, UNKNOWN)		/* BUTTON3 in "test mode" only */
 
-	PORT_START_TAG("IN3") //$40000a
+	PORT_START_TAG("IN3") /* $40000a */
 	COINAGE_DSW
 
-	PORT_START_TAG("IN4") //$40000c
+	PORT_START_TAG("IN4") /* $40000c */
 	PORT_DIPNAME( 0x0003, 0x0003, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(      0x0002, DEF_STR( Easy ) )
 	PORT_DIPSETTING(      0x0003, DEF_STR( Normal ) )
@@ -3608,7 +3407,7 @@ INPUT_PORTS_START( skyalert )
 	PORT_DIPSETTING(      0x0004, "2" )
 	PORT_DIPSETTING(      0x000c, "3" )
 	PORT_DIPSETTING(      0x0000, "4" )
-	PORT_DIPNAME( 0x0030, 0x0030, DEF_STR( Bonus_Life ) )		// See notes
+	PORT_DIPNAME( 0x0030, 0x0030, DEF_STR( Bonus_Life ) )		/* See notes */
 	PORT_DIPSETTING(      0x0030, "100K, every 400K" )
 	PORT_DIPSETTING(      0x0020, "200K, every 400K" )
 	PORT_DIPSETTING(      0x0010, "200K" )
@@ -3620,28 +3419,26 @@ INPUT_PORTS_START( skyalert )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0080, DEF_STR( On ) )
 
-	PORT_START_TAG("IN5") //$40000e
+	PORT_START_TAG("IN5") /* $40000e */
 	PORT_BIT(  0xffff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                            Toride II Adauchi Gaiden
-***************************************************************************/
-
-/* I don't really know HOW to describe the effect of IN2 bit 10.
-   All I can tell is that is that it affects the levels which are
-   proposed, but there is no evidence that one "table" is harder
-   than another. */
+/*
+ * I don't really know HOW to describe the effect of IN2 bit 10.
+ * All I can tell is that is that it affects the levels which are
+ * proposed, but there is no evidence that one "table" is harder
+ * than another.
+ */
 INPUT_PORTS_START( toride2g )
-	PORT_START_TAG("IN0") //$800000
+	PORT_START_TAG("IN0") /* $800000 */
 	COINS
 
-	PORT_START_TAG("IN1") //$800002
-	JOY_LSB(1, BUTTON1, UNKNOWN, UNKNOWN, UNKNOWN)		// BUTTON2 and BUTTON3 in "test mode" only
-	JOY_MSB(2, BUTTON1, UNKNOWN, UNKNOWN, UNKNOWN)		// BUTTON2 and BUTTON3 in "test mode" only
+	PORT_START_TAG("IN1") /* $800002 */
+	JOY_LSB(1, BUTTON1, UNKNOWN, UNKNOWN, UNKNOWN)		/* BUTTON2 and BUTTON3 in "test mode" only */
+	JOY_MSB(2, BUTTON1, UNKNOWN, UNKNOWN, UNKNOWN)		/* BUTTON2 and BUTTON3 in "test mode" only */
 
-	PORT_START_TAG("IN2") //$800004
+	PORT_START_TAG("IN2") /* $800004 */
 	COINAGE_DSW
 
 	PORT_DIPNAME( 0x0300, 0x0300, DEF_STR( Difficulty ) )
@@ -3649,7 +3446,7 @@ INPUT_PORTS_START( toride2g )
 	PORT_DIPSETTING(      0x0300, DEF_STR( Normal ) )
 	PORT_DIPSETTING(      0x0100, DEF_STR( Hard ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Hardest ) )
-	PORT_DIPNAME( 0x0400, 0x0400, "Levels" )				// See notes
+	PORT_DIPNAME( 0x0400, 0x0400, "Levels" )				/* See notes */
 	PORT_DIPSETTING(      0x0400, "Table 1" )
 	PORT_DIPSETTING(      0x0000, "Table 2" )
 	PORT_DIPNAME( 0x0800, 0x0000, "Retry Level On Continue" )
@@ -3668,19 +3465,11 @@ INPUT_PORTS_START( toride2g )
 	PORT_DIPSETTING(      0x8000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START_TAG("IN3") //$800006
-	PORT_BIT(  0xffff, IP_ACTIVE_LOW, IPT_UNKNOWN )	// BIT 6 !?
+	PORT_START_TAG("IN3") /* $800006 */
+	PORT_BIT(  0xffff, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* BIT 6 !? */
 INPUT_PORTS_END
 
 
-
-/***************************************************************************
-
-
-                            Graphics Layouts
-
-
-***************************************************************************/
 
 
 /* 8x8x4 tiles */
@@ -3760,50 +3549,42 @@ static const gfx_layout layout_053936_16 =
 
 static const gfx_decode gfxdecodeinfo_14100[] =
 {
-	{ REGION_GFX1, 0, &layout_8x8x4,    0x0, 0x200 }, // [0] 4 Bit Tiles
+	{ REGION_GFX1, 0, &layout_8x8x4,    0x0, 0x200 }, /* [0] 4 Bit Tiles */
 	{ -1 }
 };
 
 static const gfx_decode gfxdecodeinfo_14220[] =
 {
-	{ REGION_GFX1, 0, &layout_8x8x4,    0x0, 0x200 }, // [0] 4 Bit Tiles
-	{ REGION_GFX1, 0, &layout_8x8x8h,   0x0,  0x20 }, // [1] 8 Bit Tiles
+	{ REGION_GFX1, 0, &layout_8x8x4,    0x0, 0x200 }, /* [0] 4 Bit Tiles */
+	{ REGION_GFX1, 0, &layout_8x8x8h,   0x0,  0x20 }, /* [1] 8 Bit Tiles */
 	{ -1 }
 };
 
 static const gfx_decode gfxdecodeinfo_blzntrnd[] =
 {
-	{ REGION_GFX1, 0, &layout_8x8x4,    0x0, 0x200 }, // [0] 4 Bit Tiles
-	{ REGION_GFX1, 0, &layout_8x8x8h,   0x0,  0x20 }, // [1] 8 Bit Tiles
-	{ REGION_GFX3, 0, &layout_053936,   0x0,  0x20 }, // [2] 053936 Tiles
+	{ REGION_GFX1, 0, &layout_8x8x4,    0x0, 0x200 }, /* [0] 4 Bit Tiles */
+	{ REGION_GFX1, 0, &layout_8x8x8h,   0x0,  0x20 }, /* [1] 8 Bit Tiles */
+	{ REGION_GFX3, 0, &layout_053936,   0x0,  0x20 }, /* [2] 053936 Tiles */
 	{ -1 }
 };
 
 static const gfx_decode gfxdecodeinfo_gstrik2[] =
 {
-	{ REGION_GFX1, 0, &layout_8x8x4,    0x0, 0x200 }, // [0] 4 Bit Tiles
-	{ REGION_GFX1, 0, &layout_8x8x8h,   0x0,  0x20 }, // [1] 8 Bit Tiles
-	{ REGION_GFX3, 0, &layout_053936_16,0x0,  0x20 }, // [2] 053936 Tiles
+	{ REGION_GFX1, 0, &layout_8x8x4,    0x0, 0x200 }, /* [0] 4 Bit Tiles */
+	{ REGION_GFX1, 0, &layout_8x8x8h,   0x0,  0x20 }, /* [1] 8 Bit Tiles */
+	{ REGION_GFX3, 0, &layout_053936_16,0x0,  0x20 }, /* [2] 053936 Tiles */
 	{ -1 }
 };
 
 static const gfx_decode gfxdecodeinfo_14300[] =
 {
-	{ REGION_GFX1, 0, &layout_8x8x4,    0x0, 0x200 }, // [0] 4 Bit Tiles
-	{ REGION_GFX1, 0, &layout_8x8x8h,   0x0,  0x20 }, // [1] 8 Bit Tiles
-	{ REGION_GFX1, 0, &layout_16x16x4q, 0x0, 0x200 }, // [2] 4 Bit Tiles 16x16
-	{ REGION_GFX1, 0, &layout_16x16x8o, 0x0, 0x200 }, // [2] 8 Bit Tiles 16x16
+	{ REGION_GFX1, 0, &layout_8x8x4,    0x0, 0x200 }, /* [0] 4 Bit Tiles */
+	{ REGION_GFX1, 0, &layout_8x8x8h,   0x0,  0x20 }, /* [1] 8 Bit Tiles */
+	{ REGION_GFX1, 0, &layout_16x16x4q, 0x0, 0x200 }, /* [2] 4 Bit Tiles 16x16 */
+	{ REGION_GFX1, 0, &layout_16x16x8o, 0x0, 0x200 }, /* [2] 8 Bit Tiles 16x16 */
 	{ -1 }
 };
 
-
-/***************************************************************************
-
-
-                                Machine Drivers
-
-
-***************************************************************************/
 
 UPD7810_CONFIG metro_cpu_config =
 {
@@ -4713,24 +4494,16 @@ static MACHINE_DRIVER_START( gstrik2 )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-
-                                ROMs Loading
-
-
-***************************************************************************/
-
 static void metro_common(void)
 {
 	int i;
 
 	/*
-      Tiles can be either 4-bit or 8-bit, and both depths can be used at the same
-      time. The transparent pen is the last one, that is 15 or 255. To make
-      tilemap.c handle that, we invert gfx data so the transparent pen becomes 0
-      for both tile depths.
-    */
+	 * Tiles can be either 4-bit or 8-bit, and both depths can be used at the same
+	 * time. The transparent pen is the last one, that is 15 or 255. To make
+	 * tilemap.c handle that, we invert gfx data so the transparent pen becomes 0
+	 * for both tile depths.
+	 */
 	for (i = 0;i < memory_region_length(REGION_GFX1);i++)
 		memory_region(REGION_GFX1)[i] ^= 0xff;
 
@@ -4789,7 +4562,9 @@ static DRIVER_INIT( daitorid )
 }
 
 
-/* Unscramble the GFX ROMs */
+/**
+ * Unscramble the GFX ROMs
+ */
 static DRIVER_INIT( balcube )
 {
 	const int region	=	REGION_GFX1;
@@ -4835,25 +4610,21 @@ static DRIVER_INIT( gakusai )
 }
 
 
-/***************************************************************************
-
-Bal Cube
-Metro 1996
-
-            7                             1
-            YRW801-M                      2
-   33.369MHz YMF278B                      3
-                                          4
-
-
-
-                     16MHz           Imagetek
-                6     5              14220
-                84256 84256
-                68000-16                 52258-20  61C640-20
-                             26.666MHz   52258-20
-
-***************************************************************************/
+/*
+ * Bal Cube
+ * Metro 1996
+ *
+ *             7                             1
+ *             YRW801-M                      2
+ *    33.369MHz YMF278B                      3
+ *                                           4
+ *
+ *                      16MHz           Imagetek
+ *                 6     5              14220
+ *                 84256 84256
+ *                 68000-16                 52258-20  61C640-20
+ *                              26.666MHz   52258-20
+ */
 
 ROM_START( balcube )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -4867,56 +4638,52 @@ ROM_START( balcube )
 	ROMX_LOAD( "3", 0x000006, 0x080000, CRC(eef1d3b4) SHA1(be535963c00390e34a2305586397a16325f3c3c0) , ROM_GROUPWORD | ROM_SKIP(6))
 
 	ROM_REGION( 0x280000, REGION_SOUND1, 0 )
-	ROM_LOAD( "yrw801-m", 0x000000, 0x200000, CRC(2a9d8d43) SHA1(32760893ce06dbe3930627755ba065cc3d8ec6ca) )	    // Yamaha YRW801 2MB ROM with samples for the OPL4.
-	ROM_LOAD( "7",        0x200000, 0x080000, CRC(f769287d) SHA1(dd0f781b4a1a1fd6bf0a50048b4996f3cf41e155) )	    // PCM 16 Bit (Signed)
+	ROM_LOAD( "yrw801-m", 0x000000, 0x200000, CRC(2a9d8d43) SHA1(32760893ce06dbe3930627755ba065cc3d8ec6ca) )	    /* Yamaha YRW801 2MB ROM with samples for the OPL4. */
+	ROM_LOAD( "7",        0x200000, 0x080000, CRC(f769287d) SHA1(dd0f781b4a1a1fd6bf0a50048b4996f3cf41e155) )	    /* PCM 16 Bit (Signed) */
 ROM_END
 
 
-/***************************************************************************
-
-Bang Bang Ball
-(c)1996 Banpresto/Kunihiko Tashiro/Goodhouse
-
-CPU  : TMP68HC000P-16
-Sound: YAMAHA OPL YMF278B-F
-OSC  : 16.0000MHz (OSC1) 26.6660MHz (OSC2) 33.869?MHz (OSC3)
-
-ROMs:
-rom#005.u19 - Main programs (27c020)
-rom#006.u18 /
-
-rom#007.u49 - Sound samples (27c040)
-yrw801-m.u52 - Wave data ROM (44pin SOP 16M mask (LH537019))
-
-bp963a.u27 - Graphics (mask, read as 27c800)
-bp963a.u28 |
-bp963a.u29 |
-bp963a.u30 /
-
-PLD:
-ALTERA EPM7032LC44-15T D9522
-
-Custom chip:
-Imagetek, Inc. I4220 071 9403EK701
-
-**********************************
-
-Battle Bubble
-(c)1999 Limenko
-
-  Listed on Limenko's Web site as kit LM2DY00
-
-PCB -
- REV: LM2D-Y
- SEL: 00-200-004
-
-Same basic componets as those listed for Bang Bang Ball, except
-PCB uses a Xlinix XC9536 istead of the Altera EMP7032LC44 PLD.
-
-Did Limenko license this or bootleg it?  The board doesn't look like a
-bootleg and has all original parts on it..
-
-***************************************************************************/
+/*
+ * Bang Bang Ball
+ * (c)1996 Banpresto/Kunihiko Tashiro/Goodhouse
+ *
+ * CPU  : TMP68HC000P-16
+ * Sound: YAMAHA OPL YMF278B-F
+ * OSC  : 16.0000MHz (OSC1) 26.6660MHz (OSC2) 33.869?MHz (OSC3)
+ *
+ * ROMs:
+ * rom#005.u19 - Main programs (27c020)
+ * rom#006.u18 /
+ *
+ * rom#007.u49 - Sound samples (27c040)
+ * yrw801-m.u52 - Wave data ROM (44pin SOP 16M mask (LH537019))
+ *
+ * bp963a.u27 - Graphics (mask, read as 27c800)
+ * bp963a.u28 |
+ * bp963a.u29 |
+ * bp963a.u30 /
+ *
+ * PLD:
+ * ALTERA EPM7032LC44-15T D9522
+ *
+ * Custom chip:
+ * Imagetek, Inc. I4220 071 9403EK701
+ *
+ * Battle Bubble
+ * (c)1999 Limenko
+ *
+ *   Listed on Limenko's Web site as kit LM2DY00
+ *
+ * PCB -
+ *  REV: LM2D-Y
+ *  SEL: 00-200-004
+ *
+ * Same basic componets as those listed for Bang Bang Ball, except
+ * PCB uses a Xlinix XC9536 istead of the Altera EMP7032LC44 PLD.
+ *
+ * Did Limenko license this or bootleg it?  The board doesn't look like a
+ * bootleg and has all original parts on it..
+ */
 
 ROM_START( bangball )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -4950,20 +4717,18 @@ ROM_START( batlbubl )
 	ROM_LOAD( "lm-03.u42", 0x200000, 0x080000, CRC(04cc91a9) SHA1(e5cf6055a0803f4ad44919090cd147702e805d88) )
 ROM_END
 
-/***************************************************************************
-
-Blazing Tornado
-(c)1994 Human
-
-CPU:    68000-16
-Sound:  Z80-8
-    YMF286K
-OSC:    16.0000MHz
-    26.666MHz
-Chips:  Imagetek 14220 071
-    Konami 053936 (PSAC2)
-
-***************************************************************************/
+/*
+ * Blazing Tornado
+ * (c)1994 Human
+ *
+ * CPU:    68000-16
+ * Sound:  Z80-8
+ *     YMF286K
+ * OSC:    16.0000MHz
+ *     26.666MHz
+ * Chips:  Imagetek 14220 071
+ *     Konami 053936 (PSAC2)
+ */
 
 ROM_START( blzntrnd )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 )	/* 68000 */
@@ -5001,48 +4766,45 @@ ROM_START( blzntrnd )
 ROM_END
 
 /*
-
-Grand Striker 2
-Human Entertainment, 1996
-
-PCB Layout
-----------
-
-HUM-003(A)
-|-----------------------------------------------------------------------|
-|           YM3016 ROM8.22  ROM342.88  ROM386.87  ROM331.86  ROM375.85  |
-|                                                                       |
-| 6264  YM2610         ROM142.80  ROM186.79  ROM131.78  ROM175.77       |
-|                                                                       |
-|                  ROM7.27  ROM442.92  ROM486.91  ROM431.90  ROM475.89  |
-|                                                                       |
-|          PAL         ROM242.84  ROM286.83  ROM231.82  ROM275.81       |
-|  SPRG.30                                                              |
-|  PAL     Z80     ROM6.23                                              |
-|                                                                       |
-|J                                                                      |
-|A                                                                      |
-|M                                               |--------|             |
-|M                   PRG2  PRG3                  |IMAGETEK|   6264      |
-|A                                               |14220   |             |
-|                    PRG0  PRG1                  |--------|             |
-|     16MHz  68000   62256  62256    26.666MHz                          |
-|                                                                       |
-|     DSW1                                                              |
-|     DSW2   EPM7032         |------|  62256  62256                     |
-|     DSW3            6116   |053936|  62256  62256                     |
-|     DSW4            6116   |PSAC2 |                   PAL             |
-|                            |------|                          ROM9.60  |
-|-----------------------------------------------------------------------|
-
-Notes:
-       68000 clock: 16.000MHz
-         Z80 clock: 8.000MHz
-      YM2610 clock: 8.000MHz
-             VSync: 58Hz
-             HSync: 15.11kHz
-
-*/
+ * Grand Striker 2
+ * Human Entertainment, 1996
+ *
+ * PCB Layout
+ *
+ * HUM-003(A)
+ * |-----------------------------------------------------------------------|
+ * |           YM3016 ROM8.22  ROM342.88  ROM386.87  ROM331.86  ROM375.85  |
+ * |                                                                       |
+ * | 6264  YM2610         ROM142.80  ROM186.79  ROM131.78  ROM175.77       |
+ * |                                                                       |
+ * |                  ROM7.27  ROM442.92  ROM486.91  ROM431.90  ROM475.89  |
+ * |                                                                       |
+ * |          PAL         ROM242.84  ROM286.83  ROM231.82  ROM275.81       |
+ * |  SPRG.30                                                              |
+ * |  PAL     Z80     ROM6.23                                              |
+ * |                                                                       |
+ * |J                                                                      |
+ * |A                                                                      |
+ * |M                                               |--------|             |
+ * |M                   PRG2  PRG3                  |IMAGETEK|   6264      |
+ * |A                                               |14220   |             |
+ * |                    PRG0  PRG1                  |--------|             |
+ * |     16MHz  68000   62256  62256    26.666MHz                          |
+ * |                                                                       |
+ * |     DSW1                                                              |
+ * |     DSW2   EPM7032         |------|  62256  62256                     |
+ * |     DSW3            6116   |053936|  62256  62256                     |
+ * |     DSW4            6116   |PSAC2 |                   PAL             |
+ * |                            |------|                          ROM9.60  |
+ * |-----------------------------------------------------------------------|
+ *
+ * Notes:
+ *        68000 clock: 16.000MHz
+ *          Z80 clock: 8.000MHz
+ *       YM2610 clock: 8.000MHz
+ *              VSync: 58Hz
+ *              HSync: 15.11kHz
+ */
 
 ROM_START( gstrik2 )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 )	/* 68000 */
@@ -5064,14 +4826,16 @@ ROM_START( gstrik2 )
 	ROMX_LOAD( "chr6.82", 0x0800004, 0x200000, CRC(32eb33b0) SHA1(2ea06484ca326b44a35ee470343147a9d91d5626) , ROM_GROUPWORD | ROM_SKIP(6))
 	ROMX_LOAD( "chr7.81", 0x0800006, 0x200000, CRC(2d30a21e) SHA1(749e86b7935ef71556eaee4caf6f954634e9bcbf) , ROM_GROUPWORD | ROM_SKIP(6))
 	/* not populated */
-//  ROMX_LOAD( "chr8.88", 0x1000000, 0x200000, CRC() SHA1() , ROM_GROUPWORD | ROM_SKIP(6))
-//  ROMX_LOAD( "chr9.87", 0x1000002, 0x200000, CRC() SHA1() , ROM_GROUPWORD | ROM_SKIP(6))
-//  ROMX_LOAD( "chr10.86", 0x1000004, 0x200000, CRC() SHA1() , ROM_GROUPWORD | ROM_SKIP(6))
-//  ROMX_LOAD( "chr11.85", 0x1000006, 0x200000, CRC() SHA1() , ROM_GROUPWORD | ROM_SKIP(6))
-//  ROMX_LOAD( "chr12.92", 0x1800000, 0x200000, CRC() SHA1() , ROM_GROUPWORD | ROM_SKIP(6))
-//  ROMX_LOAD( "chr13.91", 0x1800002, 0x200000, CRC() SHA1() , ROM_GROUPWORD | ROM_SKIP(6))
-//  ROMX_LOAD( "chr14.90", 0x1800004, 0x200000, CRC() SHA1() , ROM_GROUPWORD | ROM_SKIP(6))
-//  ROMX_LOAD( "chr15.89", 0x1800006, 0x200000, CRC() SHA1() , ROM_GROUPWORD | ROM_SKIP(6))
+/*
+ * ROMX_LOAD( "chr8.88", 0x1000000, 0x200000, CRC() SHA1() , ROM_GROUPWORD | ROM_SKIP(6))
+ * ROMX_LOAD( "chr9.87", 0x1000002, 0x200000, CRC() SHA1() , ROM_GROUPWORD | ROM_SKIP(6))
+ * ROMX_LOAD( "chr10.86", 0x1000004, 0x200000, CRC() SHA1() , ROM_GROUPWORD | ROM_SKIP(6))
+ * ROMX_LOAD( "chr11.85", 0x1000006, 0x200000, CRC() SHA1() , ROM_GROUPWORD | ROM_SKIP(6))
+ * ROMX_LOAD( "chr12.92", 0x1800000, 0x200000, CRC() SHA1() , ROM_GROUPWORD | ROM_SKIP(6))
+ * ROMX_LOAD( "chr13.91", 0x1800002, 0x200000, CRC() SHA1() , ROM_GROUPWORD | ROM_SKIP(6))
+ * ROMX_LOAD( "chr14.90", 0x1800004, 0x200000, CRC() SHA1() , ROM_GROUPWORD | ROM_SKIP(6))
+ * ROMX_LOAD( "chr15.89", 0x1800006, 0x200000, CRC() SHA1() , ROM_GROUPWORD | ROM_SKIP(6))
+ */
 
 	ROM_REGION( 0x200000, REGION_GFX3, ROMREGION_DISPOSE )	/* 053936 gfx data */
 	ROM_LOAD( "psacrom.60", 0x000000, 0x200000,  CRC(73f1f279) SHA1(1135b2b1eb4c52249bc12ee178340bbb202a94c8) )
@@ -5081,29 +4845,27 @@ ROM_START( gstrik2 )
 
 	ROM_REGION( 0x400000, REGION_SOUND2, 0 )	/* ? YRW801-M ? */
 	ROM_LOAD( "sndpcm-a.23", 0x000000, 0x200000, CRC(e6d32373) SHA1(8a79d4ea8b27d785fffd80e38d5ae73b7cea7304) )
-	/* ROM7.27 not populated?  */
+	/* ROM7.27 not populated? */
 ROM_END
 
-/***************************************************************************
-
-Daitoride
-Metro 1995
-
-MTR5260-A
-
-                                 12MHz  6116
-                   YM2151          DT7  DT8
-                            M6295
-     7C199                             78C10
-     7C199       Imagetek14220
-     61C64
-
-                  68000-16             DT1
-                  32MHz    52258       DT2
-   SW1                     52258       DT3
-   SW2            DT6  DT5             DT4
-
-***************************************************************************/
+/*
+ * Daitoride
+ * Metro 1995
+ *
+ * MTR5260-A
+ *
+ *                                  12MHz  6116
+ *                    YM2151          DT7  DT8
+ *                             M6295
+ *      7C199                             78C10
+ *      7C199       Imagetek14220
+ *      61C64
+ *
+ *                   68000-16             DT1
+ *                   32MHz    52258       DT2
+ *    SW1                     52258       DT3
+ *    SW2            DT6  DT5             DT4
+ */
 
 ROM_START( daitorid )
 	ROM_REGION( 0x040000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -5125,28 +4887,25 @@ ROM_START( daitorid )
 ROM_END
 
 
-/***************************************************************************
-
-Dharma Doujou
-Metro 1994
-
-
-                  M6395  JA-7 JA-8
-
-     26.666MHz          NEC78C10
-      7C199
-      7C199
-      7C199               JB-1
-                          JB-2
-                          JB-3
-           68000-12       JB-4
-
-           24MHz
-                  6264
-                  6264
-           JC-5 JC-6
-
-***************************************************************************/
+/*
+ * Dharma Doujou
+ * Metro 1994
+ *
+ *                   M6395  JA-7 JA-8
+ *
+ *      26.666MHz          NEC78C10
+ *       7C199
+ *       7C199
+ *       7C199               JB-1
+ *                           JB-2
+ *                           JB-3
+ *            68000-12       JB-4
+ *
+ *            24MHz
+ *                   6264
+ *                   6264
+ *            JC-5 JC-6
+ */
 
 ROM_START( dharma )
 	ROM_REGION( 0x040000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -5154,7 +4913,7 @@ ROM_START( dharma )
 	ROM_LOAD16_BYTE( "jc-6", 0x000001, 0x020000, CRC(bc5a202e) SHA1(c2b6d2e44e3605e0525bde4030c5162badad4d4b) )
 
 	ROM_REGION( 0x02c000, REGION_CPU2, 0 )		/* NEC78C10 Code */
-	ROM_LOAD( "ja-8", 0x000000, 0x004000, CRC(af7ebc4c) SHA1(6abf0036346da10be56932f9674f8c250a3ea592) )	// (c)1992 Imagetek (11xxxxxxxxxxxxxxx = 0xFF)
+	ROM_LOAD( "ja-8", 0x000000, 0x004000, CRC(af7ebc4c) SHA1(6abf0036346da10be56932f9674f8c250a3ea592) )	/* (c)1992 Imagetek (11xxxxxxxxxxxxxxx = 0xFF) */
 	ROM_CONTINUE(     0x010000, 0x01c000 )
 
 	ROM_REGION( 0x200000, REGION_GFX1, 0 )	/* Gfx + Data (Addressable by CPU & Blitter) */
@@ -5168,57 +4927,54 @@ ROM_START( dharma )
 ROM_END
 
 /*
-
-Gun Master
-Metro Corp. 1994
-
-PCB Layout
-----------
-
-MTR5260-A
-|-----------------------------------------------|
-|TA7222            3.579545MHz                  |
-|            YM3012                      6116   |
-|C3403  C3403      YM2151  M6295                |
-|       26.666MHz              GMJA-7   GMJA-8  |
-|            6264                               |
-|J           6264           |--------|  D78C10  |
-|A           6264           |IMAGETEK|          |
-|M                          |14220   |          |
-|M               MM1035     |        |          |
-|A         |------------|   |--------|          |
-|          |    68000   |               GMJA-1  |
-|          |------------|                       |
-|                                       GMJA-2  |
-|              24MHz                            |
-|       MACH110                         GMJA-3  |
-|                  6264                         |
-|DSW1              6264                 GMJA-4  |
-|DSW2    GMJA-6    GMJA-5                       |
-|-----------------------------------------------|
-Notes:
-      68000 clock     - 12.000MHz [24/2]
-      D78C10 clock    - 12.000MHz [24/2]
-      YM2151 clock    - 3.579545MHz
-      Oki M6295 clock - 1.200MHz [24/20], sample rate = 1200000 / 132
-      VSync - 60Hz
-      HSync - 15.55kHz
-
-68000 @ 12MHz
-NEC D78C10
-AMD Mach110
-Imagetek 14220
-YM2151 + M6295 + YM3012
-RAM - CY7C199 (x2), 6164 (x2), LH5168 (x2), 6116 (x1)
-DIPSW 8-position (x2)
-XTAL - 3.579545MHz (near YM2151 & M6295)
-OSC - 24MHz (near 68000 & Mach110)
-OSC - 26.666MHz (near 14220)
-ROMs 5+6 = Main Prg
-ROMs 7+8 = Sound Data
-ROMs 1-4 = GFX Data
-
-*/
+ * Gun Master
+ * Metro Corp. 1994
+ *
+ * PCB Layout
+ *
+ * MTR5260-A
+ * |-----------------------------------------------|
+ * |TA7222            3.579545MHz                  |
+ * |            YM3012                      6116   |
+ * |C3403  C3403      YM2151  M6295                |
+ * |       26.666MHz              GMJA-7   GMJA-8  |
+ * |            6264                               |
+ * |J           6264           |--------|  D78C10  |
+ * |A           6264           |IMAGETEK|          |
+ * |M                          |14220   |          |
+ * |M               MM1035     |        |          |
+ * |A         |------------|   |--------|          |
+ * |          |    68000   |               GMJA-1  |
+ * |          |------------|                       |
+ * |                                       GMJA-2  |
+ * |              24MHz                            |
+ * |       MACH110                         GMJA-3  |
+ * |                  6264                         |
+ * |DSW1              6264                 GMJA-4  |
+ * |DSW2    GMJA-6    GMJA-5                       |
+ * |-----------------------------------------------|
+ * Notes:
+ *       68000 clock     - 12.000MHz [24/2]
+ *       D78C10 clock    - 12.000MHz [24/2]
+ *       YM2151 clock    - 3.579545MHz
+ *       Oki M6295 clock - 1.200MHz [24/20], sample rate = 1200000 / 132
+ *       VSync - 60Hz
+ *       HSync - 15.55kHz
+ *
+ * 68000 @ 12MHz
+ * NEC D78C10
+ * AMD Mach110
+ * Imagetek 14220
+ * YM2151 + M6295 + YM3012
+ * RAM - CY7C199 (x2), 6164 (x2), LH5168 (x2), 6116 (x1)
+ * DIPSW 8-position (x2)
+ * XTAL - 3.579545MHz (near YM2151 & M6295)
+ * OSC - 24MHz (near 68000 & Mach110)
+ * OSC - 26.666MHz (near 14220)
+ * ROMs 5+6 = Main Prg
+ * ROMs 7+8 = Sound Data
+ * ROMs 1-4 = GFX Data
+ */
 
 ROM_START( gunmast )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -5226,7 +4982,7 @@ ROM_START( gunmast )
 	ROM_LOAD16_BYTE( "gmja-6.20c", 0x000001, 0x040000, CRC(c38d185e) SHA1(fdbc16a6ffc791778cb7ac2dafd15f4eb72c4cf9) )
 
 	ROM_REGION( 0x02c000, REGION_CPU2, 0 )		/* NEC78C10 Code */
-	ROM_LOAD( "gmja-8.3i", 0x000000, 0x004000, CRC(ab4bcc56) SHA1(9ef91e14d0974f30c874a12370ddd04ee8ab6d5d) )	// (c)1992 Imagetek (11xxxxxxxxxxxxxxx = 0xFF)
+	ROM_LOAD( "gmja-8.3i", 0x000000, 0x004000, CRC(ab4bcc56) SHA1(9ef91e14d0974f30c874a12370ddd04ee8ab6d5d) )	/* (c)1992 Imagetek (11xxxxxxxxxxxxxxx = 0xFF) */
 	ROM_CONTINUE(     0x010000, 0x01c000 )
 
 	ROM_REGION( 0x200000, REGION_GFX1, 0 )	/* Gfx + Data (Addressable by CPU & Blitter) */
@@ -5241,41 +4997,39 @@ ROM_END
 
 
 
-/***************************************************************************
-
-Karate Tournament
-
-68000-12
-NEC D78C10ACN
-OKI6295
-YM2413
-OSC:  24.000MHz,  20.000MHz,   XTAL 3579545
-
-On board, location for but unused things...
-Unused DIP#3
-Unused BAT1
-
-I can see a large square surface-mounted chip with
-these markings...
-
-ImageTek Inc.
-14100
-052
-9227KK702
-
-Filename    Type        Location
-KT001.BIN   27C010      1I
-KT002.BIN   27C2001     8G
-KT003.BIN   27C2001     10G
-KT008.BIN   27C2001     1D
-
-Filename    Chip Markings   Location
-KTMASK1.BIN 361A04 9241D    15F
-KTMASK2.BIN 361A05 9239D    17F
-KTMASK3.BIN 361A06 9239D    15D
-KTMASK4.BIN 361A07 9239D    17D
-
-***************************************************************************/
+/*
+ * Karate Tournament
+ *
+ * 68000-12
+ * NEC D78C10ACN
+ * OKI6295
+ * YM2413
+ * OSC:  24.000MHz,  20.000MHz,   XTAL 3579545
+ *
+ * On board, location for but unused things...
+ * Unused DIP#3
+ * Unused BAT1
+ *
+ * I can see a large square surface-mounted chip with
+ * these markings...
+ *
+ * ImageTek Inc.
+ * 14100
+ * 052
+ * 9227KK702
+ *
+ * Filename    Type        Location
+ * KT001.BIN   27C010      1I
+ * KT002.BIN   27C2001     8G
+ * KT003.BIN   27C2001     10G
+ * KT008.BIN   27C2001     1D
+ *
+ * Filename    Chip Markings   Location
+ * KTMASK1.BIN 361A04 9241D    15F
+ * KTMASK2.BIN 361A05 9239D    17F
+ * KTMASK3.BIN 361A06 9239D    15D
+ * KTMASK4.BIN 361A07 9239D    17D
+ */
 
 ROM_START( karatour )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -5283,7 +5037,7 @@ ROM_START( karatour )
 	ROM_LOAD16_BYTE( "kt003.10g", 0x000001, 0x040000, CRC(abe1b991) SHA1(9b6327169d66717dd9dd74816bc33eb208c3763c) )
 
 	ROM_REGION( 0x02c000, REGION_CPU2, 0 )		/* NEC78C10 Code */
-	ROM_LOAD( "kt001.1i", 0x000000, 0x004000, CRC(1dd2008c) SHA1(488b6f5d15bdbc069ee2cd6d7a0980a228d2f790) )	// 11xxxxxxxxxxxxxxx = 0xFF
+	ROM_LOAD( "kt001.1i", 0x000000, 0x004000, CRC(1dd2008c) SHA1(488b6f5d15bdbc069ee2cd6d7a0980a228d2f790) )	/* 11xxxxxxxxxxxxxxx = 0xFF */
 	ROM_CONTINUE(         0x010000, 0x01c000 )
 
 	ROM_REGION( 0x400000, REGION_GFX1, 0 )	/* Gfx + Data (Addressable by CPU & Blitter) */
@@ -5297,33 +5051,31 @@ ROM_START( karatour )
 ROM_END
 
 
-/***************************************************************************
-
-Moeyo Gonta!! (Lady Killer)
-(c)1993 Yanyaka
-VG460-(B)
-
-CPU  : TMP68HC000P-16
-Sound: D78C10ACW YM2413 M6295
-OSC  : 3.579545MHz(XTAL1) 20.0000MHz(XTAL2) 24.0000MHz(XTAL3)
-
-ROMs:
-e1.1i - Sound program (27c010)
-
-j2.8g  - Main programs (27c020)
-j3.10g /
-
-ladyj-4.15f - Graphics (mask, read as 27c800)
-ladyj-5.17f |
-ladyj-6.15d |
-ladyj-7.17d /
-
-e8j.1d - Samples (27c020)
-
-Others:
-Imagetek I4100 052 9330EK712
-
-***************************************************************************/
+/*
+ * Moeyo Gonta!! (Lady Killer)
+ * (c)1993 Yanyaka
+ * VG460-(B)
+ *
+ * CPU  : TMP68HC000P-16
+ * Sound: D78C10ACW YM2413 M6295
+ * OSC  : 3.579545MHz(XTAL1) 20.0000MHz(XTAL2) 24.0000MHz(XTAL3)
+ *
+ * ROMs:
+ * e1.1i - Sound program (27c010)
+ *
+ * j2.8g  - Main programs (27c020)
+ * j3.10g /
+ *
+ * ladyj-4.15f - Graphics (mask, read as 27c800)
+ * ladyj-5.17f |
+ * ladyj-6.15d |
+ * ladyj-7.17d /
+ *
+ * e8j.1d - Samples (27c020)
+ *
+ * Others:
+ * Imagetek I4100 052 9330EK712
+ */
 
 ROM_START( ladykill )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -5331,7 +5083,7 @@ ROM_START( ladykill )
 	ROM_LOAD16_BYTE( "e3.bin",    0x000001, 0x040000, CRC(581a55ea) SHA1(41bfcaae84e583bf185948ab53ec39c05180a7a4) )
 
 	ROM_REGION( 0x02c000, REGION_CPU2, 0 )		/* NEC78C10 Code */
-	ROM_LOAD( "e1.1i",    0x000000, 0x004000, CRC(a4d95cfb) SHA1(2fd8a5cbb0dc289bd5294519dbd5369bfb4c2d4d) )	// 11xxxxxxxxxxxxxxx = 0xFF
+	ROM_LOAD( "e1.1i",    0x000000, 0x004000, CRC(a4d95cfb) SHA1(2fd8a5cbb0dc289bd5294519dbd5369bfb4c2d4d) )	/* 11xxxxxxxxxxxxxxx = 0xFF */
 	ROM_CONTINUE(         0x010000, 0x01c000 )
 
 	ROM_REGION( 0x400000, REGION_GFX1, 0 )	/* Gfx + Data (Addressable by CPU & Blitter) */
@@ -5350,7 +5102,7 @@ ROM_START( moegonta )
 	ROM_LOAD16_BYTE( "j3.10g",    0x000001, 0x040000, CRC(b555e6ab) SHA1(adfc6eafec612c8770b9f832a0a2574c53c3d047) )
 
 	ROM_REGION( 0x02c000, REGION_CPU2, 0 )		/* NEC78C10 Code */
-	ROM_LOAD( "e1.1i",    0x000000, 0x004000, CRC(a4d95cfb) SHA1(2fd8a5cbb0dc289bd5294519dbd5369bfb4c2d4d) )	// 11xxxxxxxxxxxxxxx = 0xFF
+	ROM_LOAD( "e1.1i",    0x000000, 0x004000, CRC(a4d95cfb) SHA1(2fd8a5cbb0dc289bd5294519dbd5369bfb4c2d4d) )	/* 11xxxxxxxxxxxxxxx = 0xFF */
 	ROM_CONTINUE(         0x010000, 0x01c000 )
 
 	ROM_REGION( 0x400000, REGION_GFX1, 0 )	/* Gfx + Data (Addressable by CPU & Blitter) */
@@ -5364,27 +5116,25 @@ ROM_START( moegonta )
 ROM_END
 
 
-/***************************************************************************
-
-Last Fortress - Toride
-Metro 1992
-VG420
-
-                                     TR_JB12 5216
-                     SW2 SW1           NEC78C10   3.579MHz
-
-                                                          6269
-                                                          TR_JB11
-  55328 55328 55328       24MHz
-
-                           4064   4064   TR_   TR_          68000-12
-       Imagetek                          JC10  JC09
-       14100
-
-    TR_  TR_  TR_  TR_  TR_  TR_  TR_  TR_
-    JC08 JC07 JC06 JC05 JC04 JC03 JC02 JC01
-
-***************************************************************************/
+/*
+ * Last Fortress - Toride
+ * Metro 1992
+ * VG420
+ *
+ *                                      TR_JB12 5216
+ *                      SW2 SW1           NEC78C10   3.579MHz
+ *
+ *                                                           6269
+ *                                                           TR_JB11
+ *   55328 55328 55328       24MHz
+ *
+ *                            4064   4064   TR_   TR_          68000-12
+ *        Imagetek                          JC10  JC09
+ *        14100
+ *
+ *     TR_  TR_  TR_  TR_  TR_  TR_  TR_  TR_
+ *     JC08 JC07 JC06 JC05 JC04 JC03 JC02 JC01
+ */
 
 ROM_START( lastfort )
 	ROM_REGION( 0x040000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -5392,7 +5142,7 @@ ROM_START( lastfort )
 	ROM_LOAD16_BYTE( "tr_jc10", 0x000001, 0x020000, CRC(8d04da04) SHA1(5c7e65a39929e94d1fa99aeb5fed7030b110451f) )
 
 	ROM_REGION( 0x02c000, REGION_CPU2, 0 )		/* NEC78C10 Code */
-	ROM_LOAD( "tr_jb12", 0x000000, 0x004000, CRC(8a8f5fef) SHA1(530b4966ec058cd80a2fc5f9e961239ce59d0b89) )	// (c)1992 Imagetek (11xxxxxxxxxxxxxxx = 0xFF)
+	ROM_LOAD( "tr_jb12", 0x000000, 0x004000, CRC(8a8f5fef) SHA1(530b4966ec058cd80a2fc5f9e961239ce59d0b89) )	/* (c)1992 Imagetek (11xxxxxxxxxxxxxxx = 0xFF) */
 	ROM_CONTINUE(        0x010000, 0x01c000 )
 
 	ROM_REGION( 0x100000, REGION_GFX1, 0 )	/* Gfx + Data (Addressable by CPU & Blitter) */
@@ -5417,7 +5167,7 @@ ROM_START( lastforg )
 	ROM_LOAD16_BYTE( "trma03.bin",    0x000001, 0x020000, CRC(b00fb126) SHA1(7dd4b7a2d1c5401fde2275ef76fac1ccc586a0bd) )
 
 	ROM_REGION( 0x02c000, REGION_CPU2, 0 )		/* NEC78C10 Code */
-	ROM_LOAD( "trma01.bin",    0x000000, 0x004000,  CRC(8a8f5fef) SHA1(530b4966ec058cd80a2fc5f9e961239ce59d0b89) )	// 11xxxxxxxxxxxxxxx = 0xFF
+	ROM_LOAD( "trma01.bin",    0x000000, 0x004000,  CRC(8a8f5fef) SHA1(530b4966ec058cd80a2fc5f9e961239ce59d0b89) )	/* 11xxxxxxxxxxxxxxx = 0xFF */
 	ROM_CONTINUE(         0x010000, 0x01c000 )
 
 	ROM_REGION( 0x200000, REGION_GFX1, 0 )	/* Gfx + Data (Addressable by CPU & Blitter) */
@@ -5430,19 +5180,17 @@ ROM_START( lastforg )
 	ROM_LOAD( "trma08.bin",   0x000000, 0x020000, CRC(83786a09) SHA1(910cf0ccf4493f2a80062149f6364dbb6a1c2a5d) )
 ROM_END
 
-/***************************************************************************
-
-Last Fortress - Toride (Erotic)
-Metro Corporation.
-
-Board number VG420
-
-CPU: MC68000P12
-SND: OKI M6295+ YM2413 + NEC D78C10ACW + NEC D4016 (ram?)
-DSW: see manual (scanned in sub-directory Manual)
-OSC: 24.000 MHz
-
-***************************************************************************/
+/*
+ * Last Fortress - Toride (Erotic)
+ * Metro Corporation.
+ *
+ * Board number VG420
+ *
+ * CPU: MC68000P12
+ * SND: OKI M6295+ YM2413 + NEC D78C10ACW + NEC D4016 (ram?)
+ * DSW: see manual (scanned in sub-directory Manual)
+ * OSC: 24.000 MHz
+ */
 
 ROM_START( lastfero )
 	ROM_REGION( 0x040000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -5450,7 +5198,7 @@ ROM_START( lastfero )
 	ROM_LOAD16_BYTE( "tre_jc10", 0x000001, 0x020000, CRC(9536369c) SHA1(39291e92c107be35d130ff29533b42581efc308b) )
 
 	ROM_REGION( 0x02c000, REGION_CPU2, 0 )		/* NEC78C10 Code */
-	ROM_LOAD( "tr_jb12", 0x000000, 0x004000, CRC(8a8f5fef) SHA1(530b4966ec058cd80a2fc5f9e961239ce59d0b89) )	// (c)1992 Imagetek (11xxxxxxxxxxxxxxx = 0xFF)
+	ROM_LOAD( "tr_jb12", 0x000000, 0x004000, CRC(8a8f5fef) SHA1(530b4966ec058cd80a2fc5f9e961239ce59d0b89) )	/* (c)1992 Imagetek (11xxxxxxxxxxxxxxx = 0xFF) */
 	ROM_CONTINUE(        0x010000, 0x01c000 )
 
 	ROM_REGION( 0x100000, REGION_GFX1, 0 )	/* Gfx + Data (Addressable by CPU & Blitter) */
@@ -5468,19 +5216,17 @@ ROM_START( lastfero )
 ROM_END
 
 
-/***************************************************************************
-
-Mahjong Doukyuhsei (JPN Ver.)
-
-(c)1995 make software/elf/media trading corp.
-
-CPU   :68000 16MHz
-Sound :YM2413 custom
-OSC   :16.0000MHz 3.579545MHz 26.666MHz
-
-Board Name?:VG330-B
-
-***************************************************************************/
+/*
+ * Mahjong Doukyuhsei (JPN Ver.)
+ *
+ * (c)1995 make software/elf/media trading corp.
+ *
+ * CPU   :68000 16MHz
+ * Sound :YM2413 custom
+ * OSC   :16.0000MHz 3.579545MHz 26.666MHz
+ *
+ * Board Name?:VG330-B
+ */
 
 ROM_START( dokyusei )
 	ROM_REGION( 0x040000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -5494,26 +5240,24 @@ ROM_START( dokyusei )
 	ROMX_LOAD( "3.bin", 0x000006, 0x200000, CRC(5f6d7969) SHA1(bcb48c5808f268ca35a28f162d4e9da9df65b843) , ROM_GROUPWORD | ROM_SKIP(6))
 
 	ROM_REGION( 0x100000, REGION_SOUND1, 0 )	/* Samples */
-	ROM_LOAD( "7.bin", 0x000000, 0x100000, CRC(c572aee1) SHA1(2a3baf962617577f8ac3f9e58fb4e5a0dae4f0e8) )	// 4 x 0x40000
+	ROM_LOAD( "7.bin", 0x000000, 0x100000, CRC(c572aee1) SHA1(2a3baf962617577f8ac3f9e58fb4e5a0dae4f0e8) )	/* 4 x 0x40000 */
 ROM_END
 
 
-/***************************************************************************
-
-Mahjong Doukyuusei Special
-(c)1995 Make Software / Elf / Media Trading
-
-Board:  VG340-A
-
-CPU:    68000-16
-Sound:  M6295
-        YM2413
-OSC:    32.0000MHz
-        3.579545MHz
-EEPROM: 93C46
-Custom: 14300 095
-
-***************************************************************************/
+/*
+ * Mahjong Doukyuusei Special
+ * (c)1995 Make Software / Elf / Media Trading
+ *
+ * Board:  VG340-A
+ *
+ * CPU:    68000-16
+ * Sound:  M6295
+ *         YM2413
+ * OSC:    32.0000MHz
+ *         3.579545MHz
+ * EEPROM: 93C46
+ * Custom: 14300 095
+ */
 
 ROM_START( dokyusp )
 	ROM_REGION( 0x040000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -5531,22 +5275,20 @@ ROM_START( dokyusp )
 ROM_END
 
 
-/***************************************************************************
-
-Mahjong Gakuensai (JPN Ver.)
-(c)1997 Make Software
-
-Board:  VG340-A
-
-CPU:    68000-16
-Sound:  M6295
-        YM2413
-OSC:    26.6660MHz
-        3.5795MHz
-
-Custom: 14300 095
-
-***************************************************************************/
+/*
+ * Mahjong Gakuensai (JPN Ver.)
+ * (c)1997 Make Software
+ *
+ * Board:  VG340-A
+ *
+ * CPU:    68000-16
+ * Sound:  M6295
+ *         YM2413
+ * OSC:    26.6660MHz
+ *         3.5795MHz
+ *
+ * Custom: 14300 095
+ */
 
 ROM_START( gakusai )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -5568,22 +5310,20 @@ ROM_START( gakusai )
 ROM_END
 
 
-/***************************************************************************
-
-Mahjong Gakuensai 2 (JPN Ver.)
-(c)1998 Make Software
-
-Board:  VG340-A
-
-CPU:    68000-16
-Sound:  M6295
-        YM2413
-OSC:    26.6660MHz
-        3.579545MHz
-
-Custom: 14300 095
-
-***************************************************************************/
+/*
+ * Mahjong Gakuensai 2 (JPN Ver.)
+ * (c)1998 Make Software
+ *
+ * Board:  VG340-A
+ *
+ * CPU:    68000-16
+ * Sound:  M6295
+ *         YM2413
+ * OSC:    26.6660MHz
+ *         3.579545MHz
+ *
+ * Custom: 14300 095
+ */
 
 ROM_START( gakusai2 )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -5605,18 +5345,16 @@ ROM_START( gakusai2 )
 ROM_END
 
 
-/***************************************************************************
-
-Mouja (JPN Ver.)
-(c)1996 Etona / (c)1995 FPS/FWS
-VG410-B
-
-CPU     :TMP68H000P-12
-Sound   :YM2413,OKI M6295
-OSC     :16000.00KHz,3.579545MHz,26.666MHz
-other   :Imagetek Inc 14300 095
-
-***************************************************************************/
+/*
+ * Mouja (JPN Ver.)
+ * (c)1996 Etona / (c)1995 FPS/FWS
+ * VG410-B
+ *
+ * CPU     :TMP68H000P-12
+ * Sound   :YM2413,OKI M6295
+ * OSC     :16000.00KHz,3.579545MHz,26.666MHz
+ * other   :Imagetek Inc 14300 095
+ */
 
 ROM_START( mouja )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -5654,19 +5392,17 @@ ROM_START( mouja )
 ROM_END
 
 
-/***************************************************************************
-
-Pang Poms (c) 1992 Metro
-
-Pcb code:  VG420 (Same as Toride)
-
-Cpus:  M68000, Z80
-Clocks: 24 MHz, 3.579 MHz
-Sound: M6295, YM2413, _unused_ slot for a YM2151
-
-Custom graphics chip - Imagetek 14100 052 9227KK701 (same as Karate Tournament)
-
-***************************************************************************/
+/*
+ * Pang Poms (c) 1992 Metro
+ *
+ * Pcb code:  VG420 (Same as Toride)
+ *
+ * Cpus:  M68000, Z80
+ * Clocks: 24 MHz, 3.579 MHz
+ * Sound: M6295, YM2413, _unused_ slot for a YM2151
+ *
+ * Custom graphics chip - Imagetek 14100 052 9227KK701 (same as Karate Tournament)
+ */
 
 ROM_START( pangpoms )
 	ROM_REGION( 0x040000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -5715,36 +5451,34 @@ ROM_START( pangpomm )
 ROM_END
 
 
-/***************************************************************************
-
-Poitto! (c)1993 Metro corp
-MTR5260-A
-
-CPU  : TMP68HC000P-16
-Sound: D78C10ACW M6295 YM2413
-OSC  : 24.0000MHz  (OSC1)
-                   (OSC2)
-                   (OSC3)
-       3.579545MHz (OSC4)
-                   (OSC5)
-
-ROMs:
-pt-1.13i - Graphics (23c4000)
-pt-2.15i |
-pt-3.17i |
-pt-4.19i /
-
-pt-jd05.20e - Main programs (27c010)
-pt-jd06.20c /
-
-pt-jc07.3g - Sound data (27c020)
-pt-jc08.3i - Sound program (27c010)
-
-Others:
-Imagetek 14100 052 9309EK701 (208pin PQFP)
-AMD MACH110-20 (CPLD)
-
-***************************************************************************/
+/*
+ * Poitto! (c)1993 Metro corp
+ * MTR5260-A
+ *
+ * CPU  : TMP68HC000P-16
+ * Sound: D78C10ACW M6295 YM2413
+ * OSC  : 24.0000MHz  (OSC1)
+ *                    (OSC2)
+ *                    (OSC3)
+ *        3.579545MHz (OSC4)
+ *                    (OSC5)
+ *
+ * ROMs:
+ * pt-1.13i - Graphics (23c4000)
+ * pt-2.15i |
+ * pt-3.17i |
+ * pt-4.19i /
+ *
+ * pt-jd05.20e - Main programs (27c010)
+ * pt-jd06.20c /
+ *
+ * pt-jc07.3g - Sound data (27c020)
+ * pt-jc08.3i - Sound program (27c010)
+ *
+ * Others:
+ * Imagetek 14100 052 9309EK701 (208pin PQFP)
+ * AMD MACH110-20 (CPLD)
+ */
 
 ROM_START( poitto )
 	ROM_REGION( 0x040000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -5752,7 +5486,7 @@ ROM_START( poitto )
 	ROM_LOAD16_BYTE( "pt-jd06.20c", 0x000001, 0x020000, CRC(3092d9d4) SHA1(4ff95355fdf94eaa55c0ad46e6ce3b505e3ef790) )
 
 	ROM_REGION( 0x02c000, REGION_CPU2, 0 )		/* NEC78C10 Code */
-	ROM_LOAD( "pt-jc08.3i", 0x000000, 0x004000, CRC(f32d386a) SHA1(655c561aec1112d88c1b94725e932059e5d1d5a8) )	// 1xxxxxxxxxxxxxxxx = 0xFF
+	ROM_LOAD( "pt-jc08.3i", 0x000000, 0x004000, CRC(f32d386a) SHA1(655c561aec1112d88c1b94725e932059e5d1d5a8) )	/* 1xxxxxxxxxxxxxxxx = 0xFF */
 	ROM_CONTINUE(           0x010000, 0x01c000 )
 
 	ROM_REGION( 0x200000, REGION_GFX1, 0 )	/* Gfx + Data (Addressable by CPU & Blitter) */
@@ -5766,27 +5500,25 @@ ROM_START( poitto )
 ROM_END
 
 
-/***************************************************************************
-
-Puzzli
-Metro/Banpresto 1995
-
-MTR5260-A                3.5759MHz  12MHz
-               YM2151                         6116
-   26.666MHz           M6295    PZ.JB7  PZ.JB8
-                                     78C10
-      7C199         Imagetek
-      7C199           14220
-      61C64
-
-                                          PZ.JB1
-           68000-16                       PZ.JB2
-               32MHz   6164               PZ.JB3
-                       6164               PZ.JB4
-    SW      PZ.JB6 PZ.JB5
-    SW
-
-***************************************************************************/
+/*
+ * Puzzli
+ * Metro/Banpresto 1995
+ *
+ * MTR5260-A                3.5759MHz  12MHz
+ *                YM2151                         6116
+ *    26.666MHz           M6295    PZ.JB7  PZ.JB8
+ *                                      78C10
+ *       7C199         Imagetek
+ *       7C199           14220
+ *       61C64
+ *
+ *                                           PZ.JB1
+ *            68000-16                       PZ.JB2
+ *                32MHz   6164               PZ.JB3
+ *                        6164               PZ.JB4
+ *     SW      PZ.JB6 PZ.JB5
+ *     SW
+ */
 
 ROM_START( puzzli )
 	ROM_REGION( 0x040000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -5808,16 +5540,14 @@ ROM_START( puzzli )
 ROM_END
 
 
-/***************************************************************************
-
-Sankokushi (JPN Ver.)
-(c)1996 Mitchell
-
-Board:  MTR5260-A
-
-sound: YM2413 + M6295
-
-***************************************************************************/
+/*
+ * Sankokushi (JPN Ver.)
+ * (c)1996 Mitchell
+ *
+ * Board:  MTR5260-A
+ *
+ * sound: YM2413 + M6295
+ */
 
 ROM_START( 3kokushi )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -5825,7 +5555,7 @@ ROM_START( 3kokushi )
 	ROM_LOAD16_BYTE( "6.bin",        0x000001, 0x040000, CRC(aac25540) SHA1(811de761bb1b3cc47d811b00f4b5c960c8f061d0) )
 
 	ROM_REGION( 0x02c000, REGION_CPU2, 0 )		/* NEC78C10 Code */
-	ROM_LOAD( "8.bin",       0x000000, 0x004000, CRC(f56cca45) SHA1(4739b83b0b3a4235fac10def3d26b0bd190eb12a) )	// (c)1992 Imagetek (11xxxxxxxxxxxxxxx = 0xFF)
+	ROM_LOAD( "8.bin",       0x000000, 0x004000, CRC(f56cca45) SHA1(4739b83b0b3a4235fac10def3d26b0bd190eb12a) )	/* (c)1992 Imagetek (11xxxxxxxxxxxxxxx = 0xFF) */
 	ROM_CONTINUE(            0x010000, 0x01c000 )
 
 	ROM_REGION( 0x200000, REGION_GFX1, 0 )	/* Gfx + Data (Addressable by CPU & Blitter) */
@@ -5839,36 +5569,34 @@ ROM_START( 3kokushi )
 ROM_END
 
 
-/***************************************************************************
-
-Pururun (c)1995 Metro/Banpresto
-MTR5260-A
-
-CPU  : TMP68HC000P-16
-Sound: D78C10ACW M6295 YM2151 Y3012
-OSC  : 24.000MHz   (OSC1)
-                   (OSC2)
-       26.6660MHz  (OSC3)
-                   (OSC4)
-       3.579545MHz (OSC5)
-
-ROMs:
-pu9-19-1.12i - Graphics (27c4096)
-pu9-19-2.14i |
-pu9-19-3.16i |
-pu9-19-4.18i /
-
-pu9-19-5.20e - Main programs (27c010)
-pu9-19-6.20c /
-
-pu9-19-7.3g - Sound data (27c020)
-pu9-19-8.3i - Sound program (27c010)
-
-Others:
-Imagetek 14220 071 9338EK707 (208pin PQFP)
-AMD MACH110-20 (CPLD)
-
-***************************************************************************/
+/*
+ * Pururun (c)1995 Metro/Banpresto
+ * MTR5260-A
+ *
+ * CPU  : TMP68HC000P-16
+ * Sound: D78C10ACW M6295 YM2151 Y3012
+ * OSC  : 24.000MHz   (OSC1)
+ *                    (OSC2)
+ *        26.6660MHz  (OSC3)
+ *                    (OSC4)
+ *        3.579545MHz (OSC5)
+ *
+ * ROMs:
+ * pu9-19-1.12i - Graphics (27c4096)
+ * pu9-19-2.14i |
+ * pu9-19-3.16i |
+ * pu9-19-4.18i /
+ *
+ * pu9-19-5.20e - Main programs (27c010)
+ * pu9-19-6.20c /
+ *
+ * pu9-19-7.3g - Sound data (27c020)
+ * pu9-19-8.3i - Sound program (27c010)
+ *
+ * Others:
+ * Imagetek 14220 071 9338EK707 (208pin PQFP)
+ * AMD MACH110-20 (CPLD)
+ */
 
 ROM_START( pururun )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -5890,18 +5618,16 @@ ROM_START( pururun )
 ROM_END
 
 
-/***************************************************************************
-
-Sky Alert (JPN Ver.)
-(c)1992 Metro
-VG420
-
-CPU     :MC68000P12
-Sound   :YM2413,OKI M6295
-OSC     :24.0000MHz,3.579545MHz
-other   :D78C10ACW,Imagetek Inc 14100 052
-
-***************************************************************************/
+/*
+ * Sky Alert (JPN Ver.)
+ * (c)1992 Metro
+ * VG420
+ *
+ * CPU     :MC68000P12
+ * Sound   :YM2413,OKI M6295
+ * OSC     :24.0000MHz,3.579545MHz
+ * other   :D78C10ACW,Imagetek Inc 14100 052
+ */
 
 ROM_START( skyalert )
 	ROM_REGION( 0x040000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -5909,7 +5635,7 @@ ROM_START( skyalert )
 	ROM_LOAD16_BYTE( "sa_c_10.bin", 0x000001, 0x020000, CRC(f10bb216) SHA1(d904030fbb838d906ca69a77cffe286e903b273d) )
 
 	ROM_REGION( 0x02c000, REGION_CPU2, 0 )		/* NEC78C10 Code */
-	ROM_LOAD( "sa_b_12.bin", 0x000000, 0x004000, CRC(f358175d) SHA1(781d0f846217aa71e3c6d73c1d63bd87d1fa6b48) )	// (c)1992 Imagetek (1xxxxxxxxxxxxxxxx = 0xFF)
+	ROM_LOAD( "sa_b_12.bin", 0x000000, 0x004000, CRC(f358175d) SHA1(781d0f846217aa71e3c6d73c1d63bd87d1fa6b48) )	/* (c)1992 Imagetek (1xxxxxxxxxxxxxxxx = 0xFF) */
 	ROM_CONTINUE(            0x010000, 0x01c000 )
 
 	ROM_REGION( 0x200000, REGION_GFX1, 0 )	/* Gfx + Data (Addressable by CPU & Blitter) */
@@ -5927,36 +5653,34 @@ ROM_START( skyalert )
 ROM_END
 
 
-/***************************************************************************
-
-Toride II Adauchi Gaiden (c)1994 Metro corp
-MTR5260-A
-
-CPU  : TMP68HC000P-16
-Sound: D78C10ACW M6295 YM2413
-OSC  : 24.0000MHz  (OSC1)
-                   (OSC2)
-       26.6660MHz  (OSC3)
-       3.579545MHz (OSC4)
-                   (OSC5)
-
-ROMs:
-tr2aja-1.12i - Graphics (27c4096)
-tr2aja-2.14i |
-tr2aja-3.16i |
-tr2aja-4.18i /
-
-tr2aja-5.20e - Main programs (27c020)
-tr2aja-6.20c /
-
-tr2aja-7.3g - Sound data (27c010)
-tr2aja-8.3i - Sound program (27c010)
-
-Others:
-Imagetek 14220 071 9338EK700 (208pin PQFP)
-AMD MACH110-20 (CPLD)
-
-***************************************************************************/
+/*
+ * Toride II Adauchi Gaiden (c)1994 Metro corp
+ * MTR5260-A
+ *
+ * CPU  : TMP68HC000P-16
+ * Sound: D78C10ACW M6295 YM2413
+ * OSC  : 24.0000MHz  (OSC1)
+ *                    (OSC2)
+ *        26.6660MHz  (OSC3)
+ *        3.579545MHz (OSC4)
+ *                    (OSC5)
+ *
+ * ROMs:
+ * tr2aja-1.12i - Graphics (27c4096)
+ * tr2aja-2.14i |
+ * tr2aja-3.16i |
+ * tr2aja-4.18i /
+ *
+ * tr2aja-5.20e - Main programs (27c020)
+ * tr2aja-6.20c /
+ *
+ * tr2aja-7.3g - Sound data (27c010)
+ * tr2aja-8.3i - Sound program (27c010)
+ *
+ * Others:
+ * Imagetek 14220 071 9338EK700 (208pin PQFP)
+ * AMD MACH110-20 (CPLD)
+ */
 
 ROM_START( toride2g )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -6012,15 +5736,7 @@ ROM_START( msgogo )
 	ROM_LOAD( "ms_wa-7.7", 0x200000, 0x080000, CRC(e19941cb) SHA1(93777c9cd22ddd33d9584b6edad33b95c1e28bde) )
 ROM_END
 
-/***************************************************************************
-
-
-                                Game Drivers
-
-
-***************************************************************************/
-
-/*     year  rom       clone     machine   inputs    init */
+/* year  rom       clone     machine   inputs    init */
 GAME( 1992, karatour, 0,        karatour, karatour, karatour, ROT0,   "Mitchell",                   "The Karate Tournament",           GAME_IMPERFECT_GRAPHICS )
 GAME( 1992, pangpoms, 0,        pangpoms, pangpoms, metro,    ROT0,   "Metro",                      "Pang Poms"                          , 0 )
 GAME( 1992, pangpomm, pangpoms, pangpoms, pangpoms, metro,    ROT0,   "Metro (Mitchell license)",   "Pang Poms (Mitchell)"               , 0 )
@@ -6050,4 +5766,4 @@ GAME( 1998, gakusai2, 0,        gakusai2, gakusai,  gakusai,  ROT0,   "MakeSoft"
 GAME( 1995, msgogo,   0,        msgogo,   msgogo,   balcube,  ROT0,   "Metro",                      "Mouse Shooter GoGo", 0 ) 
 
 GAME( 1994, blzntrnd, 0,        blzntrnd, blzntrnd, blzntrnd, ROT0,   "Human Amusement",            "Blazing Tornado",                 GAME_IMPERFECT_GRAPHICS )
-GAME( 1996, gstrik2,  0,        gstrik2,  gstrik2,  blzntrnd, ROT0,   "Human Amusement",            "Grand Striker 2 (Japan)",			GAME_IMPERFECT_GRAPHICS ) // priority between rounds
+GAME( 1996, gstrik2,  0,        gstrik2,  gstrik2,  blzntrnd, ROT0,   "Human Amusement",            "Grand Striker 2 (Japan)",			GAME_IMPERFECT_GRAPHICS ) /* priority between rounds */

@@ -1,16 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/***************************************************************************
-
-    Atari Runaway hardware
-
-    Games supported:
-        * Qwak (prototype)
-        * Runaway (prototype)
-
-    original Qwak driver written by Mike Balfour
-
-****************************************************************************/
+/*
+ * Atari Runaway hardware
+ *
+ * Games supported:
+ *     * Qwak (prototype)
+ *     * Runaway (prototype)
+ *
+ * original Qwak driver written by Mike Balfour
+ */
 
 #include "driver.h"
 #include "machine/atari_vg.h"

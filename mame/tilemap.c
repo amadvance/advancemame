@@ -1,27 +1,23 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    tilemap.c
-
-    Generic tilemap management system.
-
-***************************************************************************/
+/*
+ * Generic tilemap management system.
+ */
 
 /*
-    When the videoram for a tile changes, call tilemap_mark_tile_dirty
-    with the appropriate memory offset.
-
-    In the video driver, follow these steps:
-
-    1)  Set each tilemap's scroll registers.
-
-    2)  Call tilemap_draw to draw the tilemaps to the screen, from back to front.
-
-    Notes:
-    -   You can currently configure a tilemap as xscroll + scrolling columns or
-        yscroll + scrolling rows, but not both types of scrolling simultaneously.
-*/
+ * When the videoram for a tile changes, call tilemap_mark_tile_dirty
+ * with the appropriate memory offset.
+ *
+ * In the video driver, follow these steps:
+ *
+ * 1)  Set each tilemap's scroll registers.
+ *
+ * 2)  Call tilemap_draw to draw the tilemaps to the screen, from back to front.
+ *
+ * Notes:
+ * -   You can currently configure a tilemap as xscroll + scrolling columns or
+ *     yscroll + scrolling rows, but not both types of scrolling simultaneously.
+ */
 
 #if !defined(DECLARE) && !defined(TRANSP)
 
@@ -126,8 +122,6 @@ static struct
 	UINT32				screen_bitmap_pitch_row;
 } blit;
 
-/***********************************************************************************/
-
 static void tilemap_dispose( tilemap *tmap );
 static int PenToPixel_Init( tilemap *tmap );
 static void PenToPixel_Term( tilemap *tmap );
@@ -140,16 +134,14 @@ static void install_draw_handlers( tilemap *tmap );
 
 static void update_tile_info( tilemap *tmap, UINT32 cached_indx, UINT32 cached_col, UINT32 cached_row );
 
-/***********************************************************************************/
-
 static int PenToPixel_Init( tilemap *tmap )
 {
 	/*
-        Construct a table for all tile orientations in advance.
-        This simplifies drawing tiles and masks tremendously.
-        If performance is an issue, we can always (re)introduce
-        customized code for each case and forgo tables.
-    */
+	 * Construct a table for all tile orientations in advance.
+	 * This simplifies drawing tiles and masks tremendously.
+	 * If performance is an issue, we can always (re)introduce
+	 * customized code for each case and forgo tables.
+	 */
 	int i,x,y,tx,ty;
 	UINT32 *pPenToPixel;
 	int lError;
@@ -211,9 +203,6 @@ void tilemap_set_depth( tilemap *tmap, int tile_depth, int tile_granularity )
 	tmap->tile_granularity = tile_granularity;
 }
 
-/***********************************************************************************/
-/* some common mappings */
-
 UINT32 tilemap_scan_rows( UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows )
 {
 	/* logical (col,row) -> memory offset */
@@ -255,8 +244,6 @@ UINT32 tilemap_scan_cols_flip_xy( UINT32 col, UINT32 row, UINT32 num_cols, UINT3
 	/* logical (col,row) -> memory offset */
 	return (num_cols-col-1)*num_rows + (num_rows-row-1);
 }
-
-/***********************************************************************************/
 
 static int mappings_create( tilemap *tmap )
 {
@@ -328,8 +315,6 @@ static void mappings_update( tilemap *tmap )
 	}
 }
 
-/***********************************************************************************/
-
 static void pio( void *dest, const void *source, int count, UINT8 *pri, UINT32 pcode )
 {
 	int i;
@@ -354,8 +339,6 @@ static void pit( void *dest, const void *source, const UINT8 *pMask, int mask, i
 			}
 		}
 }
-
-/***********************************************************************************/
 
 #ifndef pdo16
 static void pdo16( UINT16 *dest, const UINT16 *source, int count, UINT8 *pri, UINT32 pcode )
@@ -443,8 +426,6 @@ static void npdo32( UINT32 *dest, const UINT16 *source, int count, UINT8 *pri, U
 	}
 }
 #endif
-
-/***********************************************************************************/
 
 #ifndef pdt16
 static void pdt16( UINT16 *dest, const UINT16 *source, const UINT8 *pMask, int mask, int value, int count, UINT8 *pri, UINT32 pcode )
@@ -545,8 +526,6 @@ static void npdt32( UINT32 *dest, const UINT16 *source, const UINT8 *pMask, int 
 }
 #endif
 
-/***********************************************************************************/
-
 static void pbo15( UINT16 *dest, const UINT16 *source, int count, UINT8 *pri, UINT32 pcode )
 {
 	int i;
@@ -592,8 +571,6 @@ static void npbo32( UINT32 *dest, const UINT16 *source, int count, UINT8 *pri, U
 	}
 }
 #endif
-
-/***********************************************************************************/
 
 static void pbt15( UINT16 *dest, const UINT16 *source, const UINT8 *pMask, int mask, int value, int count, UINT8 *pri, UINT32 pcode )
 {
@@ -648,8 +625,6 @@ static void npbt32( UINT32 *dest, const UINT16 *source, const UINT8 *pMask, int 
 }
 #endif
 
-/***********************************************************************************/
-
 #define DEPTH 16
 #define DATA_TYPE UINT16
 #define DECLARE(function,args,body) static void function##16BPP args body
@@ -669,8 +644,6 @@ static void npbt32( UINT32 *dest, const UINT16 *source, const UINT8 *pMask, int 
 #define PAL_GET(pen) (palBase + (pen))
 #define TRANSP(f) f ## _raw
 #include "tilemap.c"
-
-/*********************************************************************************/
 
 static void install_draw_handlers( tilemap *tmap )
 {
@@ -722,8 +695,6 @@ INLINE tilemap_draw_func pick_draw_func( mame_bitmap *dest )
 }
 
 
-/***********************************************************************************/
-
 int tilemap_init( void )
 {
 	screen_width	= Machine->drv->screen_width;
@@ -752,8 +723,6 @@ void tilemap_exit( void )
 	}
 	bitmap_free( priority_bitmap );
 }
-
-/***********************************************************************************/
 
 static void tilemap_postload(void *param)
 {
@@ -909,8 +878,6 @@ static void tilemap_dispose( tilemap *tmap )
 	free( tmap );
 }
 
-/***********************************************************************************/
-
 void tilemap_set_enable( tilemap *tmap, int enable )
 {
 	tmap->enable = enable?1:0;
@@ -948,8 +915,6 @@ void tilemap_set_flip( tilemap *tmap, int attributes )
 	}
 }
 
-/***********************************************************************************/
-
 void tilemap_set_scroll_cols( tilemap *tmap, int n )
 {
 	tmap->logical_scroll_cols = n;
@@ -961,8 +926,6 @@ void tilemap_set_scroll_rows( tilemap *tmap, int n )
 	tmap->logical_scroll_rows = n;
 	tmap->cached_scroll_rows = n;
 }
-
-/***********************************************************************************/
 
 void tilemap_mark_tile_dirty( tilemap *tmap, int memory_offset )
 {
@@ -994,8 +957,6 @@ void tilemap_mark_all_tiles_dirty( tilemap *tmap )
 		tmap->all_tiles_clean = 0;
 	}
 }
-
-/***********************************************************************************/
 
 static void update_tile_info( tilemap *tmap, UINT32 cached_indx, UINT32 col, UINT32 row )
 {
@@ -1066,12 +1027,10 @@ mame_bitmap *tilemap_get_transparency_bitmap( tilemap * tmap )
 	return tmap->transparency_bitmap;
 }
 
-UINT8 *tilemap_get_transparency_data( tilemap * tmap ) //*
+UINT8 *tilemap_get_transparency_data( tilemap * tmap )
 {
 	return tmap->transparency_data;
 }
-
-/***********************************************************************************/
 
 static void
 recalculate_scroll( tilemap *tmap )
@@ -1155,21 +1114,15 @@ void tilemap_set_scrolly( tilemap *tmap, int which, int value )
 	tmap->cached_colscroll[which] = value;
 }
 
-/***********************************************************************************/
-
 void tilemap_set_palette_offset( tilemap *tmap, int offset )
 {
 	tmap->palette_offset = offset;
 }
 
-/***********************************************************************************/
-
 void tilemap_set_user_data( tilemap *tmap, void *user_data )
 {
 	tmap->user_data = user_data;
 }
-
-/***********************************************************************************/
 
 void tilemap_draw( mame_bitmap *dest, const rectangle *cliprect, tilemap *tmap, UINT32 flags, UINT32 priority )
 {
@@ -1254,7 +1207,7 @@ profiler_mark(PROFILER_TILEMAP_DRAW);
 				}
 				else
 				{
-					//* AAT APR2003: added 32-bit no-priority counterpart
+					/* * AAT APR2003: added 32-bit no-priority counterpart */
 					if( flags&TILEMAP_ALPHA )
 					{
 						blit.draw_masked = (blitmask_t)npbt32;
@@ -1493,10 +1446,11 @@ profiler_mark(PROFILER_TILEMAP_DRAW);
 profiler_mark(PROFILER_END);
 }
 
-/* notes:
-   - startx and starty MUST be UINT32 for calculations to work correctly
-   - srcbitmap->width and height are assumed to be a power of 2 to speed up wraparound
-   */
+/**
+ * Notes:
+ * - startx and starty MUST be UINT32 for calculations to work correctly
+ * - srcbitmap->width and height are assumed to be a power of 2 to speed up wraparound
+ */
 void tilemap_draw_roz( mame_bitmap *dest,const rectangle *cliprect,tilemap *tmap,
 		UINT32 startx,UINT32 starty,int incxx,int incxy,int incyx,int incyy,
 		int wraparound,
@@ -1547,9 +1501,10 @@ profiler_mark(PROFILER_TILEMAP_DRAW_ROZ);
 			{
 			case 32:
 
-				/* Opaque drawing routines not present due to difficulty with
-                optimization using current ROZ methods
-                */
+				/*
+				 * Opaque drawing routines not present due to difficulty with
+				 * optimization using current ROZ methods
+				 */
 				if (priority)
 				{
 					if( flags&TILEMAP_ALPHA )
@@ -1696,9 +1651,7 @@ void tilemap_nb_draw( mame_bitmap *dest, UINT32 number, UINT32 scrollx, UINT32 s
 }
 
 
-/***********************************************************************************/
-
-#endif // !DECLARE && !TRANSP
+#endif /* !DECLARE && !TRANSP */
 
 #define ROZ_PLOT_PIXEL(INPUT_VAL)										\
 	if (blit.draw_masked == (blitmask_t)pbt32)							\
@@ -2137,9 +2090,9 @@ DECLARE( draw, (tilemap *tmap, int xpos, int ypos, int mask, int value ),
 #endif /* DECLARE */
 
 #ifdef TRANSP
-/*************************************************************************************************/
 
-/* Each of the following routines draws pixmap and transarency data for a single tile.
+/**
+ * Each of the following routines draws pixmap and transarency data for a single tile.
  *
  * This function returns a per-tile code.  Each bit of this code is 0 if the corresponding
  * bit is zero in every byte of transparency data in the tile, or 1 if that bit is not
@@ -2148,7 +2101,6 @@ DECLARE( draw, (tilemap *tmap, int xpos, int ypos, int mask, int value ),
  * This precomputed value allows us for any particular tile and mask, to determine if all pixels
  * in that tile have the same masked transparency value.
  */
-
 static UINT8 TRANSP(HandleTransparencyBitmask)(tilemap *tmap, UINT32 x0, UINT32 y0, UINT32 flags)
 {
 	UINT32 tile_width = tmap->cached_tile_width;
@@ -2680,5 +2632,5 @@ static UINT8 TRANSP(HandleTransparencyNone)(tilemap *tmap, UINT32 x0, UINT32 y0,
 #undef TRANSP
 #undef PAL_INIT
 #undef PAL_GET
-#endif // TRANSP
+#endif /* TRANSP */
 

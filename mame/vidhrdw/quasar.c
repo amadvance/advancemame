@@ -1,20 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Coates, Pierpaolo Prazzoli
-/***************************************************************************
-
-  vidhrdw\quasar.c
-
-  Functions to emulate the video hardware of the machine.
-
-  Zaccaria S2650 games share various levels of design with the Century Video
-  System (CVS) games, and hence some routines are shared from there.
-
-  Shooting seems to mix custom boards from Zaccaria and sound boards from CVS
-  hinting at a strong link between the two companies.
-
-  Zaccaria are an italian company, Century were based in Manchester UK
-
-***************************************************************************/
+/*
+ * vidhrdw\quasar.c
+ *
+ * Functions to emulate the video hardware of the machine.
+ *
+ * Zaccaria S2650 games share various levels of design with the Century Video
+ * System (CVS) games, and hence some routines are shared from there.
+ *
+ * Shooting seems to mix custom boards from Zaccaria and sound boards from CVS
+ * hinting at a strong link between the two companies.
+ *
+ * Zaccaria are an italian company, Century were based in Manchester UK
+ */
 
 #include "driver.h"
 #include "vidhrdw/s2636.h"
@@ -36,7 +34,7 @@
 #define WL1 0
 #endif
 
-// All defined in vidhrdw/cvs.c
+/* All defined in vidhrdw/cvs.c */
 
 VIDEO_START( cvs );
 
@@ -63,16 +61,18 @@ PALETTE_INIT( quasar )
 	#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
 	#define COLOR(gfxn,offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
 
-	// Standard 1 bit per colour palette (background and sprites)
+	/* Standard 1 bit per colour palette (background and sprites) */
 
 	for(col = 0;col < 8; col++)
 	{
 		palette_set_color(col,(col & 1) * 255,((col >> 1) & 1) * 255,((col >> 2) & 1) * 255);
 	}
 
-	// Address 0-2 from graphic rom
-	//         3-5 from colour ram
-	//         6-8 from sprite chips (Used for priority)
+	/*
+	 * Address 0-2 from graphic rom
+	 *         3-5 from colour ram
+	 *         6-8 from sprite chips (Used for priority)
+	 */
 
 	for(col = 0; col < 512; col++)
 	{
@@ -81,8 +81,8 @@ PALETTE_INIT( quasar )
 
 	/* Background for collision */
 
-	COLOR(0,512) = 0;			// Black
-	for(col=1;col<8;col++)		// White
+	COLOR(0,512) = 0;			/* Black */
+	for(col=1;col<8;col++)		/* White */
 		COLOR(0,512+col) = 7;
 
 	/* Effects Colour Map */
@@ -106,13 +106,13 @@ PALETTE_INIT( quasar )
 		bit1 = BIT(i,7);
 		b = 0x4f * bit0 + 0xa8 * bit1;
 
-		// Intensity 1
+		/* Intensity 1 */
   	    palette_set_color(256+i,r>>2,g>>2,b>>2);
 
-		// Intensity 2
+		/* Intensity 2 */
  	    palette_set_color(512+i,(r>>2)+(r>>3),(g>>2)+(g>>3),(b>>2)+(b>>2));
 
-		// Intensity 3
+		/* Intensity 3 */
   	    palette_set_color(768+i,r>>1,g>>1,b>>1);
 	}
 
@@ -166,10 +166,11 @@ VIDEO_UPDATE( quasar )
 		sx = (offs % 32) * 8;
 		sy = (offs / 32) * 8;
 
-		// While we have the current character code, draw the effects layer
-		// intensity / on and off controlled by latch
+		/*
+		 * While we have the current character code, draw the effects layer
+		 * intensity / on and off controlled by latch
+		 */
 
-		//if (effectdirty[offs]) doesn't work!
 		{
 			effectdirty[offs] = 0;
 

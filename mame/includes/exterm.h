@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Alex Pasadyn,Zsolt Vasvari,Aaron Giles
-/*************************************************************************
-
-    Gottlieb Exterminator hardware
-
-*************************************************************************/
-
-/*----------- defined in vidhrdw/exterm.c -----------*/
+/*
+ * Gottlieb Exterminator hardware
+ */
 
 extern UINT16 *exterm_master_videoram;
 extern UINT16 *exterm_slave_videoram;

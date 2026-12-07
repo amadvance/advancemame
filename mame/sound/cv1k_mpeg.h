@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert
 /*
-license:BSD-3-Clause
-copyright-holders:Olivier Galibert
-***************************************************************************
-
-    MPEG audio support.  Only layer2 and variants for now.
-
-***************************************************************************/
+ * license:BSD-3-Clause
+ * copyright-holders:Olivier Galibert
+ *
+ *     MPEG audio support.  Only layer2 and variants for now.
+ */
 
 #ifndef CV1K_MPEG_H
 #define CV1K_MPEG_H

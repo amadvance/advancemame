@@ -1,93 +1,87 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-    Coors Light Bowling/Bowl-O-Rama hardware
-
-    driver by Zsolt Vasvari
-
-    Games supported:
-        * Capcom/Coors Light Bowling
-        * Bowlorama
-
-    Known issues:
-        * none
-
-****************************************************************************
-
-    CPU Board:
-
-    0000-3fff     3 Graphics ROMS mapped in using 0x4800 (Coors Light Bowling only)
-    0000-001f       Turbo board area (Bowl-O-Rama only) See Below.
-    4000          Display row selected
-    4800          Graphics ROM select
-    5000-57ff     Battery backed up RAM (Saves machine state after shut off)
-               Enter setup menu by holding down the F2 key on the
-               high score screen
-    5800-5fff       TMS34061 area
-
-               First 0x20 bytes of each row provide a 16 color palette for this
-               row. 2 bytes per color: 0000RRRR GGGGBBBB.
-
-               Remaining 0xe0 bytes contain 2 pixels each for a total of
-               448 pixels, but only 360 seem to be displayed.
-               (Each row appears vertically because the monitor is rotated)
-
-    6000          Sound command
-    6800            Trackball Reset. Double duties as a watchdog.
-    7000          Input port 1    Bit 0-3 Trackball Vertical Position
-                                Bit 4   Player 2 Hook Left
-                                Bit 5   Player 2 Hook Right
-                                Bit 6   Upright/Cocktail DIP Switch
-                               Bit 7   Coin 2
-    7800          Input port 2    Bit 0-3 Trackball Horizontal Positon
-                               Bit 4   Player 1 Hook Left
-                               Bit 5   Player 1 Hook Right
-                               Bit 6   Start
-                               Bit 7   Coin 1
-    8000-ffff       ROM
-
-
-    Sound Board:
-
-    0000-07ff       RAM
-    1000-1001       YM2203
-                Port A D7 Read  is ticket sensor
-                Port B D7 Write is ticket dispenser enable
-                Port B D6 looks like a diagnostics LED to indicate that
-                          the PCB is operating. It's pulsated by the
-                          sound CPU. It is kind of pointless to emulate it.
-    2000            Not hooked up according to the schematics
-    6000            DAC write
-    7000            Sound command read (0x34 is used to dispense a ticket)
-    8000-ffff       ROM
-
-
-    Turbo Board Layout (Plugs in place of GR0):
-
-    Bowl-O-Rama Copyright 1991 P&P Marketing
-                Marquee says "EXIT Entertainment"
-
-                This portion: Mike Appolo with the help of Andrew Pines.
-                Andrew was one of the game designers for Capcom Bowling,
-                Coors Light Bowling, Strata Bowling, and Bowl-O-Rama.
-
-                This game was an upgrade for Capcom Bowling and included a
-                "Turbo PCB" that had a GAL address decoder / data mask
-
-    Memory Map for turbo board (where GR0 is on Capcom Bowling PCBs:
-
-    0000        Read Mask
-    0001-0003       Unused
-    0004        Read Data
-    0005-0007       Unused
-    0008        GR Address High Byte (GR17-16)
-    0009-0016       Unused
-    0017            GR Address Middle Byte (GR15-0 written as a word to 0017-0018)
-    0018        GR address Low byte
-    0019-001f       Unused
-
-***************************************************************************/
+/*
+ * Coors Light Bowling/Bowl-O-Rama hardware
+ *
+ * driver by Zsolt Vasvari
+ *
+ * Games supported:
+ *     * Capcom/Coors Light Bowling
+ *     * Bowlorama
+ *
+ * Known issues:
+ *     * none
+ *
+ * CPU Board:
+ *
+ * 0000-3fff     3 Graphics ROMS mapped in using 0x4800 (Coors Light Bowling only)
+ * 0000-001f       Turbo board area (Bowl-O-Rama only) See Below.
+ * 4000          Display row selected
+ * 4800          Graphics ROM select
+ * 5000-57ff     Battery backed up RAM (Saves machine state after shut off)
+ *            Enter setup menu by holding down the F2 key on the
+ *            high score screen
+ * 5800-5fff       TMS34061 area
+ *
+ *            First 0x20 bytes of each row provide a 16 color palette for this
+ *            row. 2 bytes per color: 0000RRRR GGGGBBBB.
+ *
+ *            Remaining 0xe0 bytes contain 2 pixels each for a total of
+ *            448 pixels, but only 360 seem to be displayed.
+ *            (Each row appears vertically because the monitor is rotated)
+ *
+ * 6000          Sound command
+ * 6800            Trackball Reset. Double duties as a watchdog.
+ * 7000          Input port 1    Bit 0-3 Trackball Vertical Position
+ *                             Bit 4   Player 2 Hook Left
+ *                             Bit 5   Player 2 Hook Right
+ *                             Bit 6   Upright/Cocktail DIP Switch
+ *                            Bit 7   Coin 2
+ * 7800          Input port 2    Bit 0-3 Trackball Horizontal Positon
+ *                            Bit 4   Player 1 Hook Left
+ *                            Bit 5   Player 1 Hook Right
+ *                            Bit 6   Start
+ *                            Bit 7   Coin 1
+ * 8000-ffff       ROM
+ *
+ * Sound Board:
+ *
+ * 0000-07ff       RAM
+ * 1000-1001       YM2203
+ *             Port A D7 Read  is ticket sensor
+ *             Port B D7 Write is ticket dispenser enable
+ *             Port B D6 looks like a diagnostics LED to indicate that
+ *                       the PCB is operating. It's pulsated by the
+ *                       sound CPU. It is kind of pointless to emulate it.
+ * 2000            Not hooked up according to the schematics
+ * 6000            DAC write
+ * 7000            Sound command read (0x34 is used to dispense a ticket)
+ * 8000-ffff       ROM
+ *
+ * Turbo Board Layout (Plugs in place of GR0):
+ *
+ * Bowl-O-Rama Copyright 1991 P&P Marketing
+ *             Marquee says "EXIT Entertainment"
+ *
+ *             This portion: Mike Appolo with the help of Andrew Pines.
+ *             Andrew was one of the game designers for Capcom Bowling,
+ *             Coors Light Bowling, Strata Bowling, and Bowl-O-Rama.
+ *
+ *             This game was an upgrade for Capcom Bowling and included a
+ *             "Turbo PCB" that had a GAL address decoder / data mask
+ *
+ * Memory Map for turbo board (where GR0 is on Capcom Bowling PCBs:
+ *
+ * 0000        Read Mask
+ * 0001-0003       Unused
+ * 0004        Read Data
+ * 0005-0007       Unused
+ * 0008        GR Address High Byte (GR17-16)
+ * 0009-0016       Unused
+ * 0017            GR Address Middle Byte (GR15-0 written as a word to 0017-0018)
+ * 0018        GR address Low byte
+ * 0019-001f       Unused
+ */
 
 #include "driver.h"
 #include "machine/ticket.h"
@@ -102,14 +96,11 @@ static UINT8 last_trackball_val[2];
 
 
 
-/*************************************
- *
- *  NMI is to trigger the self test.
- *  We use a fake input port to tie
- *  that event to a keypress
- *
- *************************************/
-
+/**
+ * NMI is to trigger the self test.
+ * We use a fake input port to tie
+ * that event to a keypress
+ */
 static INTERRUPT_GEN( capbowl_interrupt )
 {
 	if (readinputport(4) & 1)	/* get status of the F2 key */
@@ -117,12 +108,6 @@ static INTERRUPT_GEN( capbowl_interrupt )
 }
 
 
-
-/*************************************
- *
- *  Partial updating
- *
- *************************************/
 
 static void capbowl_update(int scan)
 {
@@ -140,12 +125,6 @@ static MACHINE_RESET( capbowl )
 
 
 
-/*************************************
- *
- *  Graphics ROM banking
- *
- *************************************/
-
 WRITE8_HANDLER( capbowl_rom_select_w )
 {
 	int bankaddress = ((data & 0x0c) << 13) + ((data & 0x01) << 14);
@@ -153,12 +132,6 @@ WRITE8_HANDLER( capbowl_rom_select_w )
 }
 
 
-
-/*************************************
- *
- *  Trackball input handlers
- *
- *************************************/
 
 static READ8_HANDLER( track_0_r )
 {
@@ -183,12 +156,6 @@ static WRITE8_HANDLER( track_reset_w )
 
 
 
-/*************************************
- *
- *  Sound commands
- *
- *************************************/
-
 static WRITE8_HANDLER( capbowl_sndcmd_w )
 {
 	cpunum_set_input_line(1, M6809_IRQ_LINE, HOLD_LINE);
@@ -197,25 +164,16 @@ static WRITE8_HANDLER( capbowl_sndcmd_w )
 
 
 
-/*************************************
- *
- *  Handler called by the 2203 emulator
- *  when the internal timers cause an IRQ
- *
- *************************************/
-
+/**
+ * Handler called by the 2203 emulator
+ * when the internal timers cause an IRQ
+ */
 static void firqhandler(int irq)
 {
 	cpunum_set_input_line(1, 1, irq ? ASSERT_LINE : CLEAR_LINE);
 }
 
 
-
-/*************************************
- *
- *  NVRAM
- *
- *************************************/
 
 static NVRAM_HANDLER( capbowl )
 {
@@ -225,20 +183,16 @@ static NVRAM_HANDLER( capbowl )
 		mame_fread(file, generic_nvram, generic_nvram_size);
 	else
 	{
-		/* invalidate nvram to make the game initialize it.
-           A 0xff fill will cause the game to malfunction, so we use a
-           0x01 fill which seems OK */
+		/*
+		 * invalidate nvram to make the game initialize it.
+		 * A 0xff fill will cause the game to malfunction, so we use a
+		 * 0x01 fill which seems OK
+		 */
 		memset(generic_nvram,0x01,generic_nvram_size);
 	}
 }
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( capbowl_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_ROMBANK(1)
@@ -268,12 +222,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Sound CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x07ff) AM_RAM
 	AM_RANGE(0x1000, 0x1000) AM_READWRITE(YM2203_status_port_0_r, YM2203_control_port_0_w)
@@ -285,12 +233,6 @@ static ADDRESS_MAP_START( sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( capbowl )
 	PORT_START	/* IN0 */
@@ -323,12 +265,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Sound definitions
- *
- *************************************/
-
 static struct YM2203interface ym2203_interface =
 {
 	ticket_dispenser_r,
@@ -339,12 +275,6 @@ static struct YM2203interface ym2203_interface =
 };
 
 
-
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
 
 static MACHINE_DRIVER_START( capbowl )
 
@@ -400,12 +330,6 @@ static MACHINE_DRIVER_START( bowlrama )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( capbowl )
 	ROM_REGION( 0x28000, REGION_CPU1, 0 )
@@ -480,12 +404,6 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Driver init
- *
- *************************************/
-
 static DRIVER_INIT( capbowl )
 {
 	/* Initialize the ticket dispenser to 100 milliseconds */
@@ -494,12 +412,6 @@ static DRIVER_INIT( capbowl )
 }
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1988, capbowl,  0,       capbowl,  capbowl, capbowl, ROT270, "Incredible Technologies", "Capcom Bowling (set 1)", 0 )
 GAME( 1988, capbowl2, capbowl, capbowl,  capbowl, capbowl, ROT270, "Incredible Technologies", "Capcom Bowling (set 2)", 0 )

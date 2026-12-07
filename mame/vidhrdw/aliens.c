@@ -6,24 +6,12 @@
 
 static int layer_colorbase[3],sprite_colorbase;
 
-/***************************************************************************
-
-  Callbacks for the K052109
-
-***************************************************************************/
-
 static void tile_callback(int layer,int bank,int *code,int *color)
 {
 	*code |= ((*color & 0x3f) << 8) | (bank << 14);
 	*color = layer_colorbase[layer] + ((*color & 0xc0) >> 6);
 }
 
-
-/***************************************************************************
-
-  Callbacks for the K051960
-
-***************************************************************************/
 
 static void sprite_callback(int *code,int *color,int *priority_mask,int *shadow)
 {
@@ -47,12 +35,9 @@ static void sprite_callback(int *code,int *color,int *priority_mask,int *shadow)
 
 
 
-/***************************************************************************
-
-    Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( aliens )
 {
 	paletteram = auto_malloc(0x400);
@@ -70,12 +55,6 @@ VIDEO_START( aliens )
 }
 
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 VIDEO_UPDATE( aliens )
 {

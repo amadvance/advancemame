@@ -1,42 +1,38 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder,Tomasz Slanina
 /*
-
-    Vegas Roulette
-    World Games 1989
-
-    LE1000
-
-           6116  PGM  Z80    8255
-
-                             8255  SW1
-
-    GFX  6116                YM2149   SW3
-                                      SW2
-                        2148
-                        2148
-                        2148
-                N4
-    24MHz
-
-    ---
-
-    AGEMAME driver by Curt Coder
-
-Any fixes for this driver should be forwarded to AGEMAME HQ forum at (http://www.mameworld.net/agemame/)
-
-TODO:
-
-Find 'payout on' command to add simulator
-
-Tomasz Slanina 20050225
- - colors (4bpp tiles and 3bpp palette ? something is wrong then ....)
- - 8255x2
- - ball sprite (maybe it's something else in real machine , not sprite)
-   (hardcoded tile number and palette for now .. maybe x/y must be swapped)
-   are writes to 8000/c000 related to sprite tile/pal ?
-
-*/
+ *     Vegas Roulette
+ *     World Games 1989
+ *
+ *     LE1000
+ *
+ *            6116  PGM  Z80    8255
+ *
+ *                              8255  SW1
+ *
+ *     GFX  6116                YM2149   SW3
+ *                                       SW2
+ *                         2148
+ *                         2148
+ *                         2148
+ *                 N4
+ *     24MHz
+ *
+ *     AGEMAME driver by Curt Coder
+ *
+ * Any fixes for this driver should be forwarded to AGEMAME HQ forum at (http://www.mameworld.net/agemame/)
+ *
+ * TODO:
+ *
+ * Find 'payout on' command to add simulator
+ *
+ * Tomasz Slanina 20050225
+ *  - colors (4bpp tiles and 3bpp palette ? something is wrong then ....)
+ *  - 8255x2
+ *  - ball sprite (maybe it's something else in real machine , not sprite)
+ *    (hardcoded tile number and palette for now .. maybe x/y must be swapped)
+ *    are writes to 8000/c000 related to sprite tile/pal ?
+ */
 
 #include "driver.h"
 #include "machine/8255ppi.h"
@@ -50,9 +46,9 @@ static tilemap *bg_tilemap;
 static WRITE8_HANDLER(vroulet_paletteram_w)
 {
 	/*
-     paletteram_xxxxBBBBGGGGRRRR_be_w
-     but... each palette has 8 colors only, not 16 as expected...
-    */
+	 * paletteram_xxxxBBBBGGGGRRRR_be_w
+	 * but... each palette has 8 colors only, not 16 as expected...
+	 */
 
 	int i,j,a,b;
 	paletteram[offset]=data;
@@ -147,7 +143,7 @@ INPUT_PORTS_START( vroulet )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_OTHER ) PORT_CODE(KEYCODE_4) PORT_NAME("Payout")
 
 	PORT_START_TAG("IN1")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNUSED ) // button1 duplicate
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNUSED ) /* button1 duplicate */
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON1 )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON2 )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON3 )
@@ -236,31 +232,33 @@ static const gfx_decode gfxdecodeinfo[] =
 
 static struct AY8910interface ay8910_interface =
 {
- input_port_3_r,// DSWA
- input_port_4_r,// DSWB
+ input_port_3_r, /* DSWA */
+ input_port_4_r, /* DSWB */
  0,
  0
 };
 
-/* PPI8255 Interface */
-
-static WRITE8_HANDLER( ppi8255_a_w ){}// watchdog ?
-static WRITE8_HANDLER( ppi8255_b_w ){}// lamps ?
+/**
+ * PPI8255 Interface
+ */
+static WRITE8_HANDLER( ppi8255_a_w ){} /* watchdog ? */
+static WRITE8_HANDLER( ppi8255_b_w ){} /* lamps ? */
 static WRITE8_HANDLER( ppi8255_c_w ){}
 
 static ppi8255_interface ppi8255_intf =
 {
-	2, 							        // 2 chips
-	{ input_port_0_r,	NULL },	        // Port A read
-	{ input_port_1_r,	NULL },			// Port B read
-	{ input_port_2_r,	NULL },			// Port C read
-	{ NULL,				ppi8255_a_w },  // Port A write
-	{ NULL,				ppi8255_b_w },  // Port B write
-	{ NULL,				ppi8255_c_w },  // Port C write
+	2, 							        /* 2 chips */
+	{ input_port_0_r,	NULL },	        /* Port A read */
+	{ input_port_1_r,	NULL },			/* Port B read */
+	{ input_port_2_r,	NULL },			/* Port C read */
+	{ NULL,				ppi8255_a_w },  /* Port A write */
+	{ NULL,				ppi8255_b_w },  /* Port B write */
+	{ NULL,				ppi8255_c_w },  /* Port C write */
 };
 
-/* Machine Initialization */
-
+/**
+ * Machine Initialization
+ */
 static MACHINE_RESET( vroulet )
 {
 	ppi8255_init(&ppi8255_intf);
@@ -269,8 +267,8 @@ static MACHINE_RESET( vroulet )
 /* Machine Driver */
 
 static MACHINE_DRIVER_START( vroulet )
-	// basic machine hardware
-	MDRV_CPU_ADD(Z80, 4000000)	//???
+	/* basic machine hardware */
+	MDRV_CPU_ADD(Z80, 4000000)	/* ??? */
 	MDRV_CPU_PROGRAM_MAP(vroulet_map, 0)
 	MDRV_CPU_IO_MAP(vroulet_io_map, 0)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
@@ -281,7 +279,7 @@ static MACHINE_DRIVER_START( vroulet )
 
 	MDRV_NVRAM_HANDLER(generic_1fill)
 
-	// video hardware
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32*8, 32*8)
 	MDRV_VISIBLE_AREA(0*8, 32*8-1, 2*8, 30*8-1)
@@ -292,7 +290,7 @@ static MACHINE_DRIVER_START( vroulet )
 	MDRV_VIDEO_START(vroulet)
 	MDRV_VIDEO_UPDATE(vroulet)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
 	MDRV_SOUND_ADD(AY8910, 2000000)

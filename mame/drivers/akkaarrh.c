@@ -1,8 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
 /*
-    Atari Akka Arrh hardware
-*/
+ * Atari Akka Arrh hardware
+ */
 
 #include "driver.h"
 #include "cpu/m6502/m6502.h"

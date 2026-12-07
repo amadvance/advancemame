@@ -1,73 +1,66 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
 /*
-
-Steel Force
-
-ELECTRONIC DEVICES 1994 Milano Italy
-ECOGAMES S.L. Barcelona, Spain
-
-driver by David Haywood
-inputs etc. by Stephane Humbert
-
-----------------------------------------
-
-68000P12 processor
-15mHZ cyrstal next to it
-
-2 of these:
-
-TPC 1020AFN-084c
-
-32MHz crystal colse to this.
-
-1 GAL
-5 PROMS  (16S25H)
-
-27c4001
-u1, u27, u28, u29, u30
-
-27c2001
-u31,u32, u33, u34
-
-27c010
-u104, u105
-
-----------------------------------------
-
-notes:
-
-lev 1 : 0x64 : 0000 0100 - just rte
-lev 2 : 0x68 : 0000 0100 - just rte
-lev 3 : 0x6c : 0000 0100 - just rte
-lev 4 : 0x70 : 0000 CBD6 - vblank
-lev 5 : 0x74 : 0000 0100 - just rte
-lev 6 : 0x78 : 0000 0100 - just rte
-lev 7 : 0x7c : 0000 0100 - just rte
-
-
-  2002.02.03 : There doesn't seem to be Dip Switches
-               (you make the changes in the "test mode")
-               Bits 8 to 15 of IN1 seem to be unused
-               The 2nd part of the "test mode" ("sound and video") is in Spanish/Italian
-               (I can't tell for the moment)
-               Release date and manufacturers according to the title screen
-
- 2004.xx.10 - Pierpaolo Prazzoli
- - fixed bit 4 of IN1. it is vblank and it fixed scroll issue in attract mode
- - fixed sprite glitches with visible flag
- - added rows scroll
- - added eeprom
- - fixed sound banking
-
-TO DO :
-  - unknown registers
-  - clipping issues?
-  - priority issues?
-  - same sprites buffer used in Mighty Warriors
-  - clocks don't match on the games?
-
-*/
+ * Steel Force
+ *
+ * ELECTRONIC DEVICES 1994 Milano Italy
+ * ECOGAMES S.L. Barcelona, Spain
+ *
+ * driver by David Haywood
+ * inputs etc. by Stephane Humbert
+ *
+ * 68000P12 processor
+ * 15mHZ cyrstal next to it
+ *
+ * 2 of these:
+ *
+ * TPC 1020AFN-084c
+ *
+ * 32MHz crystal colse to this.
+ *
+ * 1 GAL
+ * 5 PROMS  (16S25H)
+ *
+ * 27c4001
+ * u1, u27, u28, u29, u30
+ *
+ * 27c2001
+ * u31,u32, u33, u34
+ *
+ * 27c010
+ * u104, u105
+ *
+ * notes:
+ *
+ * lev 1 : 0x64 : 0000 0100 - just rte
+ * lev 2 : 0x68 : 0000 0100 - just rte
+ * lev 3 : 0x6c : 0000 0100 - just rte
+ * lev 4 : 0x70 : 0000 CBD6 - vblank
+ * lev 5 : 0x74 : 0000 0100 - just rte
+ * lev 6 : 0x78 : 0000 0100 - just rte
+ * lev 7 : 0x7c : 0000 0100 - just rte
+ *
+ *   2002.02.03 : There doesn't seem to be Dip Switches
+ *                (you make the changes in the "test mode")
+ *                Bits 8 to 15 of IN1 seem to be unused
+ *                The 2nd part of the "test mode" ("sound and video") is in Spanish/Italian
+ *                (I can't tell for the moment)
+ *                Release date and manufacturers according to the title screen
+ *
+ *  2004.xx.10 - Pierpaolo Prazzoli
+ *  - fixed bit 4 of IN1. it is vblank and it fixed scroll issue in attract mode
+ *  - fixed sprite glitches with visible flag
+ *  - added rows scroll
+ *  - added eeprom
+ *  - fixed sound banking
+ *
+ * TO DO :
+ *   - unknown registers
+ *   - clipping issues?
+ *   - priority issues?
+ *   - same sprites buffer used in Mighty Warriors
+ *   - clocks don't match on the games?
+ */
 
 #include "driver.h"
 #include "machine/eeprom.h"
@@ -127,7 +120,7 @@ static ADDRESS_MAP_START( stlforce_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x400002, 0x400003) AM_READ(stlforce_input_port_1_r)
 	AM_RANGE(0x400010, 0x400011) AM_WRITE(eeprom_w)
 	AM_RANGE(0x400012, 0x400013) AM_WRITE(oki_bank_w)
-	AM_RANGE(0x40001e, 0x40001f) AM_WRITENOP // sprites buffer commands
+	AM_RANGE(0x40001e, 0x40001f) AM_WRITENOP /* sprites buffer commands */
 	AM_RANGE(0x410000, 0x410001) AM_READWRITE(OKIM6295_status_0_lsb_r, OKIM6295_data_0_lsb_w)
 ADDRESS_MAP_END
 
@@ -362,41 +355,38 @@ ROM_END
 
 
 /*
-
-Twin Brats
-Elettronica Video-Games S.R.L, 1995
-
-PCB Layout
-----------
-
-|----------------------------------------------|
-|  1.BIN                                       |
-|      M6295  PAL                  6116   6116 |
-|                                  6116   6116 |
-|   62256                PAL                   |
-|   62256                                      |
-|                        6116                  |
-|J  6116   |---------|   6116                  |
-|A  6116   |ACTEL    |                         |
-|M         |A1020A   |                         |
-|M         |PL84C    |                         |
-|A    PAL  |         |       30MHz       11.BIN|
-|          |---------|6264   PAL         10.BIN|
-|     62256    62256  6264   |---------| 9.BIN |
-|     2.BIN    3.BIN         |ACTEL    | 8.BIN |
-|   |-----------------|      |A1020A   | 7.BIN |
-|   |   MC68000P12    |      |PL84C    | 6.BIN |
-| * |                 | PAL  |         | 5.BIN |
-|   |-----------------| PAL  |---------| 4.BIN |
-| 93C46  14.7456MHz                            |
-|----------------------------------------------|
-Notes:
-      68000 clock : 14.7456MHz
-      M6295 clock : 0.9375MHz (30/32). Sample Rate = 937500 / 132
-      VSync       : 58Hz
-      *           : Push button test switch
-
-*/
+ * Twin Brats
+ * Elettronica Video-Games S.R.L, 1995
+ *
+ * PCB Layout
+ *
+ * |----------------------------------------------|
+ * |  1.BIN                                       |
+ * |      M6295  PAL                  6116   6116 |
+ * |                                  6116   6116 |
+ * |   62256                PAL                   |
+ * |   62256                                      |
+ * |                        6116                  |
+ * |J  6116   |---------|   6116                  |
+ * |A  6116   |ACTEL    |                         |
+ * |M         |A1020A   |                         |
+ * |M         |PL84C    |                         |
+ * |A    PAL  |         |       30MHz       11.BIN|
+ * |          |---------|6264   PAL         10.BIN|
+ * |     62256    62256  6264   |---------| 9.BIN |
+ * |     2.BIN    3.BIN         |ACTEL    | 8.BIN |
+ * |   |-----------------|      |A1020A   | 7.BIN |
+ * |   |   MC68000P12    |      |PL84C    | 6.BIN |
+ * | * |                 | PAL  |         | 5.BIN |
+ * |   |-----------------| PAL  |---------| 4.BIN |
+ * | 93C46  14.7456MHz                            |
+ * |----------------------------------------------|
+ * Notes:
+ *       68000 clock : 14.7456MHz
+ *       M6295 clock : 0.9375MHz (30/32). Sample Rate = 937500 / 132
+ *       VSync       : 58Hz
+ *       *           : Push button test switch
+ */
 
 
 ROM_START( mortalr )

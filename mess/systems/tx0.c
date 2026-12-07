@@ -1,10 +1,10 @@
 // license:GPL-2.0+
 // copyright-holders:Raphael Nabet
 /*
-	TX-0
-
-	Raphael Nabet, 2004
-*/
+ * TX-0
+ *
+ * Raphael Nabet, 2004
+ */
 
 #include <math.h>
 #include "driver.h"
@@ -18,11 +18,11 @@
 static UINT32 *tx0_memory;
 
 
-/*
-	driver init function
-
-	Set up the tx0_memory pointer
-*/
+/**
+ * Driver init function
+ *
+ * Set up the tx0_memory pointer
+ */
 static void init_tx0(void)
 {
 	UINT8 *dst;
@@ -225,13 +225,13 @@ static gfx_decode gfxdecodeinfo[] =
 
 
 /*
-	The static palette only includes the pens for the control panel and
-	the typewriter, as the CRT palette is generated dynamically.
-
-	The CRT palette defines various levels of intensity between white and
-	black.  Grey levels follow an exponential law, so that decrementing the
-	color index periodically will simulate the remanence of a cathode ray tube.
-*/
+ * The static palette only includes the pens for the control panel and
+ * the typewriter, as the CRT palette is generated dynamically.
+ *
+ * The CRT palette defines various levels of intensity between white and
+ * black.  Grey levels follow an exponential law, so that decrementing the
+ * color index periodically will simulate the remanence of a cathode ray tube.
+ */
 static const unsigned char palette[] =
 {
 	0xFF,0xFF,0xFF,	/* white */
@@ -248,7 +248,9 @@ static const unsigned short tx0_colortable[] =
 	pen_typewriter_bg, pen_red
 };
 
-/* Initialise the palette */
+/**
+ * Initialise the palette
+ */
 static PALETTE_INIT( tx0 )
 {
 	/* rgb components for the two color emissions */
@@ -298,8 +300,10 @@ static PALETTE_INIT( tx0 )
 		if (recommended_pen_crt_num_levels != pen_crt_num_levels)
 			printf("File %s line %d: recommended value for pen_crt_num_levels is %d\n", __FILE__, __LINE__, recommended_pen_crt_num_levels);
 	}
-	/*if ((cur_level_1 > 255.*cut_level) || (cur_level_2 > 255.*cut_level))
-		printf("File %s line %d: Please take higher value for pen_crt_num_levels or smaller value for decay\n", __FILE__, __LINE__);*/
+	/*
+	 * if ((cur_level_1 > 255.*cut_level) || (cur_level_2 > 255.*cut_level))
+	 *   printf("File %s line %d: Please take higher value for pen_crt_num_levels or smaller value for decay\n", __FILE__, __LINE__);
+	 */
 #endif
 
 	palette_set_color(0, 0, 0, 0);
@@ -331,25 +335,27 @@ tx0_reset_param_t tx0_reset_param =
 static MACHINE_DRIVER_START(tx0_64kw)
 
 	/* basic machine hardware */
-	/* TX0 CPU @ approx. 167 kHz (no master clock, but the memory cycle time is
-	approximately 6usec) */
+	/*
+	 * TX0 CPU @ approx. 167 kHz (no master clock, but the memory cycle time is
+	 * approximately 6usec)
+	 */
 	MDRV_CPU_ADD(TX0_64KW, 166667)
 	MDRV_CPU_CONFIG(tx0_reset_param)
 	MDRV_CPU_PROGRAM_MAP(tx0_64kw_map, 0)
-	/*MDRV_CPU_PORTS(readport, writeport)*/
+	/* MDRV_CPU_PORTS(readport, writeport) */
 	/* dummy interrupt: handles input */
 	MDRV_CPU_VBLANK_INT(tx0_interrupt, 1)
-	/*MDRV_CPU_PERIODIC_INT(func, rate)*/
+	/* MDRV_CPU_PERIODIC_INT(func, rate) */
 
 	MDRV_FRAMES_PER_SECOND(refresh_rate)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
-	/*MDRV_INTERLEAVE(interleave)*/
+	/* MDRV_INTERLEAVE(interleave) */
 
 	MDRV_MACHINE_START( tx0 )
 
 	/* video hardware (includes the control panel and typewriter output) */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
-	/*MDRV_ASPECT_RATIO(num, den)*/
+	/* MDRV_ASPECT_RATIO(num, den) */
 	MDRV_SCREEN_SIZE(virtual_width, virtual_height)
 	MDRV_VISIBLE_AREA(0, virtual_width-1, 0, virtual_height-1)
 
@@ -369,25 +375,27 @@ MACHINE_DRIVER_END
 static MACHINE_DRIVER_START(tx0_8kw)
 
 	/* basic machine hardware */
-	/* TX0 CPU @ approx. 167 kHz (no master clock, but the memory cycle time is
-	approximately 6usec) */
+	/*
+	 * TX0 CPU @ approx. 167 kHz (no master clock, but the memory cycle time is
+	 * approximately 6usec)
+	 */
 	MDRV_CPU_ADD(TX0_8KW, 166667)
 	MDRV_CPU_CONFIG(tx0_reset_param)
 	MDRV_CPU_PROGRAM_MAP(tx0_8kw_map, 0)
-	/*MDRV_CPU_PORTS(readport, writeport)*/
+	/* MDRV_CPU_PORTS(readport, writeport) */
 	/* dummy interrupt: handles input */
 	MDRV_CPU_VBLANK_INT(tx0_interrupt, 1)
-	/*MDRV_CPU_PERIODIC_INT(func, rate)*/
+	/* MDRV_CPU_PERIODIC_INT(func, rate) */
 
 	MDRV_FRAMES_PER_SECOND(refresh_rate)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
-	/*MDRV_INTERLEAVE(interleave)*/
+	/* MDRV_INTERLEAVE(interleave) */
 
 	MDRV_MACHINE_START( tx0 )
 
 	/* video hardware (includes the control panel and typewriter output) */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
-	/*MDRV_ASPECT_RATIO(num, den)*/
+	/* MDRV_ASPECT_RATIO(num, den) */
 	MDRV_SCREEN_SIZE(virtual_width, virtual_height)
 	MDRV_VISIBLE_AREA(0, virtual_width-1, 0, virtual_height-1)
 
@@ -405,7 +413,7 @@ static MACHINE_DRIVER_START(tx0_8kw)
 MACHINE_DRIVER_END
 
 ROM_START(tx0_64kw)
-	/*CPU memory space*/
+	/* CPU memory space */
 	ROM_REGION(0x10000 * sizeof(UINT32),REGION_CPU1,0)
 		/* Note this computer has no ROM... */
 
@@ -414,7 +422,7 @@ ROM_START(tx0_64kw)
 ROM_END
 
 ROM_START(tx0_8kw)
-	/*CPU memory space*/
+	/* CPU memory space */
 	ROM_REGION(0x2000 * sizeof(UINT32),REGION_CPU1,0)
 		/* Note this computer has no ROM... */
 
@@ -427,17 +435,17 @@ static void tx0_punchtape_getinfo(const device_class *devclass, UINT32 state, un
 	/* punchtape */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_PUNCHTAPE; break;
 		case DEVINFO_INT_COUNT:							info->i = 2; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:							info->init = device_init_tx0_tape; break;
 		case DEVINFO_PTR_LOAD:							info->load = device_load_tx0_tape; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_tx0_tape; break;
 		case DEVINFO_PTR_GET_DISPOSITIONS:				info->getdispositions = tx0_tape_get_open_mode; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "tap,rim"); break;
 	}
 }
@@ -447,18 +455,18 @@ static void tx0_printer_getinfo(const device_class *devclass, UINT32 state, unio
 	/* printer */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_PRINTER; break;
 		case DEVINFO_INT_READABLE:						info->i = 0; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 1; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 1; break;
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_tx0_typewriter; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_tx0_typewriter; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "typ"); break;
 	}
 }
@@ -468,19 +476,19 @@ static void tx0_magtape_getinfo(const device_class *devclass, UINT32 state, unio
 	/* magtape */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_CASSETTE; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 1; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 0; break;
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:							info->init = device_init_tx0_magtape; break;
 		case DEVINFO_PTR_LOAD:							info->load = device_load_tx0_magtape; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_tx0_magtape; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "tap"); break;
 	}
 }
@@ -492,12 +500,6 @@ SYSTEM_CONFIG_START(tx0)
 SYSTEM_CONFIG_END
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
-/*	  YEAR	NAME	  PARENT	COMPAT	MACHINE   INPUT 	INIT	CONFIG	COMPANY					  FULLNAME */
+/* YEAR	NAME	  PARENT	COMPAT	MACHINE   INPUT 	INIT	CONFIG	COMPANY					  FULLNAME */
 COMP( 1956, tx0_64kw, 0, 		0,		tx0_64kw, tx0,		tx0,	tx0,	"MIT", "TX-0 original demonstrator (64 kWords of RAM)" , 0)
 COMP( 1962, tx0_8kw,  0, 		0,		tx0_8kw,  tx0,		tx0,	tx0,	"MIT", "TX-0 upgraded system (8 kWords of RAM)" , 0)

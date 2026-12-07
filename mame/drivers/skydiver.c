@@ -1,92 +1,88 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/***************************************************************************
-
-    Atari Sky Diver hardware
-
-    driver by Mike Balfour
-
-    Games supported:
-        * Sky Diver
-
-    Known issues:
-        * There is a problem with coin input not starting when in demo mode.
-        * The NMI interrupt needs to be more accurate, to do 32V, adjusted
-          to VBLANK.  This also affects sound.
-        * The cuurent value of 5 interrupts per frame, works pretty good,
-          but is not 100% accurate timing wise.
-
-****************************************************************************
-
-    Memory Map:
-    0000-00FF    R/W    PAGE ZERO RAM
-    0010         R/W    H POS PLANE 1
-    0011         R/W    H POS PLANE 2
-    0012         R/W    H POS MAN 1
-    0013         R/W    H POS MAN 2
-    0014         R/W    RANGE LOAD
-    0015         R/W    NOTE LOAD
-    0016         R/W    NAM LD
-    0017         R/W    UNUSED
-    0018         R/W    V POS PLANE 1
-    0019         R/W    PICTURE PLANE 1
-    001A         R/W    V POS PLANE 2
-    001B         R/W    PICTURE PLANE 2
-    001C         R/W    V POS MAN 1
-    001D         R/W    PICTURE MAN 1
-    001E         R/W    V POS MAN 2
-    001F         R/W    PICTURE MAN 2
-    0400-077F    R/W    PLAYFIELD
-    0780-07FF    R/W    MAPS TO 0000-D0
-    0800-0801     W     S LAMP
-    0802-0803     W     K LAMP
-    0804-0805     W     START LITE 1
-    0806-0807     W     START LITE 2
-    0808-0809     W     Y LAMP
-    080A-080B     W     D LAMP
-    080C-080D     W     SOUND ENABLE
-    1000-1001     W     JUMP LITE 1
-    1002-1003     W     COIN LOCK OUT
-    1006-1007     W     JUMP LITE 2
-    1008-1009     W     WHISTLE 1
-    100A-100B     W     WHISTLE 2
-    100C-100D     W     NMION
-    100E-100F     W     WIDTH
-    1800          R     D6=LEFT 1, D7=RIGHT 1
-    1801          R     D6=LEFT 2, D7=RIGHT 2
-    1802          R     D6=JUMP 1, D7=CHUTE 1
-    1803          R     D6=JUMP 2, D7=CHUTE 2
-    1804          R     D6=(D) OPT SW: NEXT TEST, D7=(F) OPT SW
-    1805          R     D6=(E) OPT SW, D7= (H) OPT SW: DIAGNOSTICS
-    1806          R     D6=START 1, D7=COIN 1
-    1807          R     D6=START 2, D7=COIN 2
-    1808          R     D6=MISSES 2, D7=MISSES 1
-    1809          R     D6=COIN 2, D7=COIN1
-    180A          R     D6=HARD/EASY, D7=EXTENDED PLAY
-    180B          R     D6=LANGUAGE 2, D7=LANGUAGE 1
-    1810          R     D6=TEST, D7=!VBLANK
-    1811          R     D6=!SLAM, D7=UNUSED
-    2000          W     TIMER RESET
-    2002-2003     W     I LAMP
-    2004-2005     W     V LAMP
-    2006-2007     W     E LAMP
-    2008-2009     W     R LAMP
-    200A-200B     W     OCT 1
-    200C-200D     W     OCT 2
-    200E-200F     W     NOISE RESET
-    2800-2FFF     R     ROM 0
-    3000-37FF     R     ROM 1
-    3800-3FFF     R     ROM 2A
-    7800-7FFF     R     ROM 2B
-
-    If you have any questions about how this driver works, don't hesitate to
-    ask.  - Mike Balfour (mab22@po.cwru.edu)
-
-    Notes:
-
-    The NMI interrupts are only used to read the coin switches.
-
-***************************************************************************/
+/*
+ * Atari Sky Diver hardware
+ *
+ * driver by Mike Balfour
+ *
+ * Games supported:
+ *     * Sky Diver
+ *
+ * Known issues:
+ *     * There is a problem with coin input not starting when in demo mode.
+ *     * The NMI interrupt needs to be more accurate, to do 32V, adjusted
+ *       to VBLANK.  This also affects sound.
+ *     * The cuurent value of 5 interrupts per frame, works pretty good,
+ *       but is not 100% accurate timing wise.
+ *
+ * Memory Map:
+ * 0000-00FF    R/W    PAGE ZERO RAM
+ * 0010         R/W    H POS PLANE 1
+ * 0011         R/W    H POS PLANE 2
+ * 0012         R/W    H POS MAN 1
+ * 0013         R/W    H POS MAN 2
+ * 0014         R/W    RANGE LOAD
+ * 0015         R/W    NOTE LOAD
+ * 0016         R/W    NAM LD
+ * 0017         R/W    UNUSED
+ * 0018         R/W    V POS PLANE 1
+ * 0019         R/W    PICTURE PLANE 1
+ * 001A         R/W    V POS PLANE 2
+ * 001B         R/W    PICTURE PLANE 2
+ * 001C         R/W    V POS MAN 1
+ * 001D         R/W    PICTURE MAN 1
+ * 001E         R/W    V POS MAN 2
+ * 001F         R/W    PICTURE MAN 2
+ * 0400-077F    R/W    PLAYFIELD
+ * 0780-07FF    R/W    MAPS TO 0000-D0
+ * 0800-0801     W     S LAMP
+ * 0802-0803     W     K LAMP
+ * 0804-0805     W     START LITE 1
+ * 0806-0807     W     START LITE 2
+ * 0808-0809     W     Y LAMP
+ * 080A-080B     W     D LAMP
+ * 080C-080D     W     SOUND ENABLE
+ * 1000-1001     W     JUMP LITE 1
+ * 1002-1003     W     COIN LOCK OUT
+ * 1006-1007     W     JUMP LITE 2
+ * 1008-1009     W     WHISTLE 1
+ * 100A-100B     W     WHISTLE 2
+ * 100C-100D     W     NMION
+ * 100E-100F     W     WIDTH
+ * 1800          R     D6=LEFT 1, D7=RIGHT 1
+ * 1801          R     D6=LEFT 2, D7=RIGHT 2
+ * 1802          R     D6=JUMP 1, D7=CHUTE 1
+ * 1803          R     D6=JUMP 2, D7=CHUTE 2
+ * 1804          R     D6=(D) OPT SW: NEXT TEST, D7=(F) OPT SW
+ * 1805          R     D6=(E) OPT SW, D7= (H) OPT SW: DIAGNOSTICS
+ * 1806          R     D6=START 1, D7=COIN 1
+ * 1807          R     D6=START 2, D7=COIN 2
+ * 1808          R     D6=MISSES 2, D7=MISSES 1
+ * 1809          R     D6=COIN 2, D7=COIN1
+ * 180A          R     D6=HARD/EASY, D7=EXTENDED PLAY
+ * 180B          R     D6=LANGUAGE 2, D7=LANGUAGE 1
+ * 1810          R     D6=TEST, D7=!VBLANK
+ * 1811          R     D6=!SLAM, D7=UNUSED
+ * 2000          W     TIMER RESET
+ * 2002-2003     W     I LAMP
+ * 2004-2005     W     V LAMP
+ * 2006-2007     W     E LAMP
+ * 2008-2009     W     R LAMP
+ * 200A-200B     W     OCT 1
+ * 200C-200D     W     OCT 2
+ * 200E-200F     W     NOISE RESET
+ * 2800-2FFF     R     ROM 0
+ * 3000-37FF     R     ROM 1
+ * 3800-3FFF     R     ROM 2A
+ * 7800-7FFF     R     ROM 2B
+ *
+ * If you have any questions about how this driver works, don't hesitate to
+ * ask.  - Mike Balfour (mab22@po.cwru.edu)
+ *
+ * Notes:
+ *
+ * The NMI interrupts are only used to read the coin switches.
+ */
 
 #include "driver.h"
 #include "skydiver.h"
@@ -95,12 +91,6 @@
 static int skydiver_nmion;
 
 
-
-/*************************************
- *
- *  Palette generation
- *
- *************************************/
 
 static unsigned short colortable_source[] =
 {
@@ -121,12 +111,6 @@ static PALETTE_INIT( skydiver )
 
 
 
-/*************************************
- *
- *  Interrupt generation
- *
- *************************************/
-
 static WRITE8_HANDLER( skydiver_nmion_w )
 {
 	skydiver_nmion = offset;
@@ -136,23 +120,17 @@ static WRITE8_HANDLER( skydiver_nmion_w )
 static INTERRUPT_GEN( skydiver_interrupt )
 {
 	/* Convert range data to divide value and write to sound */
-	discrete_sound_w(SKYDIVER_RANGE_DATA, (0x01 << (~skydiver_videoram[0x394] & 0x07)) & 0xff);	// Range 0-2
+	discrete_sound_w(SKYDIVER_RANGE_DATA, (0x01 << (~skydiver_videoram[0x394] & 0x07)) & 0xff);	/* Range 0-2 */
 
-	discrete_sound_w(SKYDIVER_RANGE3_EN,  skydiver_videoram[0x394] & 0x08);		// Range 3 - note disable
-	discrete_sound_w(SKYDIVER_NOTE_DATA, ~skydiver_videoram[0x395] & 0xff);		// Note - freq
-	discrete_sound_w(SKYDIVER_NOISE_DATA,  skydiver_videoram[0x396] & 0x0f);	// NAM - Noise Amplitude
+	discrete_sound_w(SKYDIVER_RANGE3_EN,  skydiver_videoram[0x394] & 0x08);		/* Range 3 - note disable */
+	discrete_sound_w(SKYDIVER_NOTE_DATA, ~skydiver_videoram[0x395] & 0xff);		/* Note - freq */
+	discrete_sound_w(SKYDIVER_NOISE_DATA,  skydiver_videoram[0x396] & 0x0f);	/* NAM - Noise Amplitude */
 
 	if (skydiver_nmion)
 		cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 }
 
 
-
-/*************************************
- *
- *  Sound handlers
- *
- *************************************/
 
 static WRITE8_HANDLER( skydiver_sound_enable_w )
 {
@@ -166,12 +144,6 @@ static WRITE8_HANDLER( skydiver_whistle_w )
 
 
 
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( skydiver_map, ADDRESS_SPACE_PROGRAM, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(15) )
 	AM_RANGE(0x0000, 0x007f) AM_MIRROR(0x4300) AM_READWRITE(skydiver_wram_r, skydiver_wram_w)
@@ -184,9 +156,9 @@ static ADDRESS_MAP_START( skydiver_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0808, 0x0809) AM_MIRROR(0x47f0) AM_WRITE(skydiver_lamp_y_w)
 	AM_RANGE(0x080a, 0x080b) AM_MIRROR(0x47f0) AM_WRITE(skydiver_lamp_d_w)
 	AM_RANGE(0x080c, 0x080d) AM_MIRROR(0x47f0) AM_WRITE(skydiver_sound_enable_w)
-	// AM_RANGE(0x1000, 0x1001) AM_MIRROR(0x47f0) AM_WRITE(skydiver_jump1_lamps_w)
+	/* AM_RANGE(0x1000, 0x1001) AM_MIRROR(0x47f0) AM_WRITE(skydiver_jump1_lamps_w) */
 	AM_RANGE(0x1002, 0x1003) AM_MIRROR(0x47f0) AM_WRITE(skydiver_coin_lockout_w)
-	// AM_RANGE(0x1006, 0x1007) AM_MIRROR(0x47f0) AM_WRITE(skydiver_jump2_lamps_w)
+	/* AM_RANGE(0x1006, 0x1007) AM_MIRROR(0x47f0) AM_WRITE(skydiver_jump2_lamps_w) */
 	AM_RANGE(0x1008, 0x100b) AM_MIRROR(0x47f0) AM_WRITE(skydiver_whistle_w)
 	AM_RANGE(0x100c, 0x100d) AM_MIRROR(0x47f0) AM_WRITE(skydiver_nmion_w)
 	AM_RANGE(0x100e, 0x100f) AM_MIRROR(0x47f0) AM_WRITE(skydiver_width_w)
@@ -212,12 +184,6 @@ static ADDRESS_MAP_START( skydiver_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( skydiver )
 	PORT_START /* IN0 */
@@ -312,12 +278,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
-
 static const gfx_layout charlayout =
 {
 	8,8,
@@ -353,19 +313,13 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
-
 static MACHINE_DRIVER_START( skydiver )
 
 	/* basic machine hardware */
 	MDRV_CPU_ADD(M6800,3000000/4)	   /* ???? */
 	MDRV_CPU_PROGRAM_MAP(skydiver_map, 0)
 	MDRV_CPU_VBLANK_INT(skydiver_interrupt, 5)
-	MDRV_WATCHDOG_VBLANK_INIT(8)	// 128V clocks the same as VBLANK
+	MDRV_WATCHDOG_VBLANK_INIT(8)	/* 128V clocks the same as VBLANK */
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
@@ -393,12 +347,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
-
 ROM_START( skydiver )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 ) /* 64k for code */
 	ROM_LOAD( "33167-02.f1", 0x2800, 0x0800, CRC(25a5c976) SHA1(50fbf5dceab5d78292dc14bf25f2076e8139a594) )
@@ -415,11 +363,5 @@ ROM_START( skydiver )
 ROM_END
 
 
-
-/*************************************
- *
- *  Game driver
- *
- *************************************/
 
 GAME( 1978, skydiver, 0, skydiver, skydiver, 0, ROT0, "Atari", "Sky Diver", 0 )

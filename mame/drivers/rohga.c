@@ -1,111 +1,107 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-    Data East 'Rohga' era hardware:
-
-    Rogha Armour Attack         (c) 1991 Data East Corporation
-    Wizard Fire                 (c) 1992 Data East Corporation
-    Nitro Ball/Gun Ball         (c) 1992 Data East Corporation
-    Hangzo                      (c) 1992 Hot B
-    Schmeiser Robo              (c) 1993 Hot B
-
-    This hardware is capable of alpha-blending on sprites and playfields
-
-    Todo:  Sprite priority errors in Nitro Ball.
-
-    Todo:  There is some kind of full-screen flash in Rohga when you die,
-        not emulated.
-
-    Schmeiser Robo runs on a slightly modified Rohga pcb.
-
-    Emulation by Bryan McPhail, mish@tendril.co.uk
-
-    Schmeiser Robo PCB Layout
-    -------------------------
-
-    DE-0353-3
-    |---------------------------------------------------|
-    |62256  62256                         104  DSW2 DSW1|
-    |                                                   |
-    |               59     PAL                          |
-    |                      PAL                          |
-    |SR001J  SR006J                            DSW3     |
-    |                      6264                         |
-    |SR002-74  PAL         6264           113           |
-    |SR003-74       74     6264                        J|
-    |                      6264   HB00031E             A|
-    |                             PAL                  M|
-    |                                                  M|
-    |               55            SR011                A|
-    |                             SR012   M6295#2       |
-    |                                                   |
-    |                      45     YM2151  M6295#1    CN2|
-    |       SR007   52            LH5168                |
-    |       SR008          71     SR013   YM3014        |
-    |SR004  SR009   52                    JP3 VOL1 VOL2 |
-    |SR005  SR010                                       |
-    |                     28MHz  32.220MHz      TA8205  |
-    |---------------------------------------------------|
-
-    Notes:
-                68000 clock: 14.000MHz
-                VSync: 58kHz
-                HSync: 15.68kHz
-                YM2151 clock: 3.58MHz
-                M6295#1 clock: 1.00MHz, Sample Rate: = / 132
-                M6295#2 clock: 2.00MHz, Sample Rate: = / 132
-                CN2: Connector for stereo sound out
-                Vol1, Vol2: Volume POT for left/right speakers. In Mono mode, only right volume is used.
-                JP3: jumper to set mono/stereo output
-                PCB has several wire mods also
-
-                SR001, SR002 : 27C040
-                SR003, SR004 : 4M Mask (40 pin 16 bit)
-                SR004 - SR010: 8M Mask (42 pin 16 bit)
-                SR011, SR012 : 4M Mask (32 pin 8 bit)
-                HB00031E     : MB7116 (512 bytes x 4 bit) PROM near chip 113
-
-    Gun Ball PCB Layout
-    ---------------------
-
-    DE-0358-3
-    |---------------------------------------------------|
-    |62256   62256  |---|  PAL           |---|    CN3   |
-    |JC00    JC01   |59 |  PAL           |146| DSW1 DSW2|
-    |JC02    JC03   |---|  PAL           |---|          |
-    |JC04-3  JC05-3        PAL                          |
-    |                                                   |
-    |MAV-00  JC06 |----|                 |-----|        |
-    |MAV-01  JC07 | 56 |                 | 113 |        |
-    |             |----|     6264        |     |       J|
-    |                        6264        |-----|       A|
-    |             |----|     6264                      M|
-    |MAV-02 MAV-03| 74 |     6264                      M|
-    |             |----|     PAL                       A|
-    |             |----|     JN-00          M6295#2     |
-    |MAV-04 MAV-05| 52 | |---|       MAV-11       JP7   |
-    |             |----| | 71|       MAV-10 M6295#1  CN2|
-    |MAV-06 MAV-07       |---|       JC08               |
-    |             |----|       |----|LH5168  YM3012     |
-    |             | 52 | |---| |6280|         VOL1 VOL2 |
-    |             |----| | 71| |----|YM2151             |
-    |MAV-08 MAV-09  28MHz|---|   32.220MHz      TA8205  |
-    |---------------------------------------------------|
-
-    Notes:
-                68000 clock   : 14.000MHz [28/2]
-                HuC6280 clock : 8.050MHz [32.200/4]
-                YM2151 clock  : 3.577777778MHz [32.200/9]
-                M6295#1 clock : 1.00625MHz [32.200/32], Sample Rate = 1006250 / 132
-                M6295#2 clock : 2.0125MHz  [32.200/16], Sample Rate = 2012500 / 132
-                CN2           : Connector for stereo sound out
-                VOL1, VOL2    : Volume pot for left/right speakers. In Mono mode, only right volume is used.
-                JP7           : Jumper to set mono/stereo output
-                JN-00         : Fujitsu MB7116 PROM
-                VSync         : 58kHz
-
-***************************************************************************/
+/*
+ * Data East 'Rohga' era hardware:
+ *
+ * Rogha Armour Attack         (c) 1991 Data East Corporation
+ * Wizard Fire                 (c) 1992 Data East Corporation
+ * Nitro Ball/Gun Ball         (c) 1992 Data East Corporation
+ * Hangzo                      (c) 1992 Hot B
+ * Schmeiser Robo              (c) 1993 Hot B
+ *
+ * This hardware is capable of alpha-blending on sprites and playfields
+ *
+ * Todo:  Sprite priority errors in Nitro Ball.
+ *
+ * Todo:  There is some kind of full-screen flash in Rohga when you die,
+ *     not emulated.
+ *
+ * Schmeiser Robo runs on a slightly modified Rohga pcb.
+ *
+ * Emulation by Bryan McPhail, mish@tendril.co.uk
+ *
+ * Schmeiser Robo PCB Layout
+ *
+ * DE-0353-3
+ * |---------------------------------------------------|
+ * |62256  62256                         104  DSW2 DSW1|
+ * |                                                   |
+ * |               59     PAL                          |
+ * |                      PAL                          |
+ * |SR001J  SR006J                            DSW3     |
+ * |                      6264                         |
+ * |SR002-74  PAL         6264           113           |
+ * |SR003-74       74     6264                        J|
+ * |                      6264   HB00031E             A|
+ * |                             PAL                  M|
+ * |                                                  M|
+ * |               55            SR011                A|
+ * |                             SR012   M6295#2       |
+ * |                                                   |
+ * |                      45     YM2151  M6295#1    CN2|
+ * |       SR007   52            LH5168                |
+ * |       SR008          71     SR013   YM3014        |
+ * |SR004  SR009   52                    JP3 VOL1 VOL2 |
+ * |SR005  SR010                                       |
+ * |                     28MHz  32.220MHz      TA8205  |
+ * |---------------------------------------------------|
+ *
+ * Notes:
+ *             68000 clock: 14.000MHz
+ *             VSync: 58kHz
+ *             HSync: 15.68kHz
+ *             YM2151 clock: 3.58MHz
+ *             M6295#1 clock: 1.00MHz, Sample Rate: = / 132
+ *             M6295#2 clock: 2.00MHz, Sample Rate: = / 132
+ *             CN2: Connector for stereo sound out
+ *             Vol1, Vol2: Volume POT for left/right speakers. In Mono mode, only right volume is used.
+ *             JP3: jumper to set mono/stereo output
+ *             PCB has several wire mods also
+ *
+ *             SR001, SR002 : 27C040
+ *             SR003, SR004 : 4M Mask (40 pin 16 bit)
+ *             SR004 - SR010: 8M Mask (42 pin 16 bit)
+ *             SR011, SR012 : 4M Mask (32 pin 8 bit)
+ *             HB00031E     : MB7116 (512 bytes x 4 bit) PROM near chip 113
+ *
+ * Gun Ball PCB Layout
+ *
+ * DE-0358-3
+ * |---------------------------------------------------|
+ * |62256   62256  |---|  PAL           |---|    CN3   |
+ * |JC00    JC01   |59 |  PAL           |146| DSW1 DSW2|
+ * |JC02    JC03   |---|  PAL           |---|          |
+ * |JC04-3  JC05-3        PAL                          |
+ * |                                                   |
+ * |MAV-00  JC06 |----|                 |-----|        |
+ * |MAV-01  JC07 | 56 |                 | 113 |        |
+ * |             |----|     6264        |     |       J|
+ * |                        6264        |-----|       A|
+ * |             |----|     6264                      M|
+ * |MAV-02 MAV-03| 74 |     6264                      M|
+ * |             |----|     PAL                       A|
+ * |             |----|     JN-00          M6295#2     |
+ * |MAV-04 MAV-05| 52 | |---|       MAV-11       JP7   |
+ * |             |----| | 71|       MAV-10 M6295#1  CN2|
+ * |MAV-06 MAV-07       |---|       JC08               |
+ * |             |----|       |----|LH5168  YM3012     |
+ * |             | 52 | |---| |6280|         VOL1 VOL2 |
+ * |             |----| | 71| |----|YM2151             |
+ * |MAV-08 MAV-09  28MHz|---|   32.220MHz      TA8205  |
+ * |---------------------------------------------------|
+ *
+ * Notes:
+ *             68000 clock   : 14.000MHz [28/2]
+ *             HuC6280 clock : 8.050MHz [32.200/4]
+ *             YM2151 clock  : 3.577777778MHz [32.200/9]
+ *             M6295#1 clock : 1.00625MHz [32.200/32], Sample Rate = 1006250 / 132
+ *             M6295#2 clock : 2.0125MHz  [32.200/16], Sample Rate = 2012500 / 132
+ *             CN2           : Connector for stereo sound out
+ *             VOL1, VOL2    : Volume pot for left/right speakers. In Mono mode, only right volume is used.
+ *             JP7           : Jumper to set mono/stereo output
+ *             JN-00         : Fujitsu MB7116 PROM
+ *             VSync         : 58kHz
+ */
 
 #include "driver.h"
 #include "cpu/h6280/h6280.h"
@@ -137,14 +133,14 @@ static READ16_HANDLER( rohga_irq_ack_r )
 
 static WRITE16_HANDLER( wizdfire_irq_ack_w )
 {
-	/* This might actually do more, nitrobal for example sets 0xca->0xffff->0x80 at startup then writes 7 all the time
-	   except when a credit is inserted (writes 6 twice).
-	   Wizard Fire / Dark Seal 2 just writes 1 all the time, so I just don't trust it much for now... -AS */
+	/*
+	 * This might actually do more, nitrobal for example sets 0xca->0xffff->0x80 at startup then writes 7 all the time
+	 * except when a credit is inserted (writes 6 twice).
+	 * Wizard Fire / Dark Seal 2 just writes 1 all the time, so I just don't trust it much for now... -AS
+	 */
 	cpunum_set_input_line(0, 6, CLEAR_LINE);
 }
 
-
-/**********************************************************************************/
 
 static ADDRESS_MAP_START( rohga_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA16_ROM)
@@ -384,8 +380,6 @@ static ADDRESS_MAP_START( schmeisr_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xff0000, 0xff7fff) AM_WRITE(MWA16_RAM) /* Main ram */
 ADDRESS_MAP_END
 
-/******************************************************************************/
-
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x000000, 0x00ffff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x100000, 0x100001) AM_READ(MRA8_NOP)
@@ -406,8 +400,6 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x1fec00, 0x1fec01) AM_WRITE(H6280_timer_w)
 	AM_RANGE(0x1ff400, 0x1ff403) AM_WRITE(H6280_irq_status_w)
 ADDRESS_MAP_END
-
-/**********************************************************************************/
 
 INPUT_PORTS_START( rohga )
 	PORT_START
@@ -866,8 +858,6 @@ INPUT_PORTS_START( schmeisr )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 INPUT_PORTS_END
 
-/**********************************************************************************/
-
 static const gfx_layout charlayout =
 {
 	8,8,
@@ -959,8 +949,6 @@ static const gfx_decode gfxdecodeinfo_schmeisr[] =
 	{ -1 } /* end of array */
 };
 
-/**********************************************************************************/
-
 static void sound_irq(int state)
 {
 	cpunum_set_input_line(1,1,state); /* IRQ 2 */
@@ -977,8 +965,6 @@ static struct YM2151interface ym2151_interface =
 	sound_irq,
 	sound_bankswitch_w
 };
-
-/**********************************************************************************/
 
 static MACHINE_DRIVER_START( rohga )
 
@@ -1189,8 +1175,6 @@ static MACHINE_DRIVER_START( schmeisr )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "left", 0.40)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 0.40)
 MACHINE_DRIVER_END
-
-/**********************************************************************************/
 
 ROM_START( rohga ) /* Asia/Europe v5.0 */
 	ROM_REGION(0x200000, REGION_CPU1, 0 ) /* 68000 code */
@@ -1864,8 +1848,6 @@ ROM_START( schmeisr )
 	ROM_REGION( 512, REGION_PROMS, 0 )
 	ROM_LOAD( "hb-00.11p", 0x00000,  0x200,  CRC(b7a7baad) SHA1(39781c3412493b985d3616ac31142fc00bbcddf4) )
 ROM_END
-
-/**********************************************************************************/
 
 static DRIVER_INIT( rohga )
 {

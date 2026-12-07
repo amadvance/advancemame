@@ -1,20 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-  TODO:
-
-  - Get a dump of the PAL16L8 (IC38 - 4M).  This controls transparency.
-    It takes as input 4 bits of sprite color, and 6 bits of background tile
-    color.  It outputs a sprite enable line, a background enable line, and
-    a background select (which layer of background to draw).
-  - Add cocktail flipping.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ *
+ * TODO:
+ *
+ * - Get a dump of the PAL16L8 (IC38 - 4M).  This controls transparency.
+ *   It takes as input 4 bits of sprite color, and 6 bits of background tile
+ *   color.  It outputs a sprite enable line, a background enable line, and
+ *   a background select (which layer of background to draw).
+ * - Add cocktail flipping.
+ */
 
 #include "driver.h"
 
@@ -58,12 +54,12 @@ VIDEO_START( vigilant )
 
 
 
-/***************************************************************************
- update_background
-
- There are three background ROMs, each one contains a 512x256 picture.
- Redraw them if the palette changes.
- **************************************************************************/
+/**
+ * update_background
+ *
+ * There are three background ROMs, each one contains a 512x256 picture.
+ * Redraw them if the palette changes.
+ */
 VIDEO_START( bowmen )
 {
 	video_start_generic();
@@ -112,22 +108,22 @@ static void update_background( void )
 	}
 }
 
-/***************************************************************************
- vigilant_paletteram_w
-
- There are two palette chips, each one is labelled "KNA91H014".  One is
- used for the sprites, one is used for the two background layers.
-
- The chip has three enables (!CS, !E0, !E1), R/W pins, A0-A7 as input,
- 'L' and 'H' inputs, and D0-D4 as input.  'L' and 'H' are used to bank
- into Red, Green, and Blue memory.  There are only 5 bits of memory for
- each byte, and a total of 256*3 bytes memory per chip.
-
- There are additionally two sets of D0-D7 inputs per chip labelled 'A'
- and 'B'.  There is also an 'S' pin to select between the two input sets.
- These are used to index a color triplet of RGB.  The triplet is read
- from RAM, and output to R0-R4, G0-G4, and B0-B4.
- **************************************************************************/
+/**
+ * vigilant_paletteram_w
+ *
+ * There are two palette chips, each one is labelled "KNA91H014".  One is
+ * used for the sprites, one is used for the two background layers.
+ *
+ * The chip has three enables (!CS, !E0, !E1), R/W pins, A0-A7 as input,
+ * 'L' and 'H' inputs, and D0-D4 as input.  'L' and 'H' are used to bank
+ * into Red, Green, and Blue memory.  There are only 5 bits of memory for
+ * each byte, and a total of 256*3 bytes memory per chip.
+ *
+ * There are additionally two sets of D0-D7 inputs per chip labelled 'A'
+ * and 'B'.  There is also an 'S' pin to select between the two input sets.
+ * These are used to index a color triplet of RGB.  The triplet is read
+ * from RAM, and output to R0-R4, G0-G4, and B0-B4.
+ */
 WRITE8_HANDLER( vigilant_paletteram_w )
 {
 	int bank,r,g,b;
@@ -147,12 +143,12 @@ WRITE8_HANDLER( vigilant_paletteram_w )
 
 
 
-/***************************************************************************
- vigilant_horiz_scroll_w
-
- horiz_scroll_low  = HSPL, an 8-bit register
- horiz_scroll_high = HSPH, a 1-bit register
- **************************************************************************/
+/**
+ * vigilant_horiz_scroll_w
+ *
+ * horiz_scroll_low  = HSPL, an 8-bit register
+ * horiz_scroll_high = HSPH, a 1-bit register
+ */
 WRITE8_HANDLER( vigilant_horiz_scroll_w )
 {
 	if (offset==0)
@@ -161,12 +157,12 @@ WRITE8_HANDLER( vigilant_horiz_scroll_w )
 		horiz_scroll_high = (data & 0x01) * 256;
 }
 
-/***************************************************************************
- vigilant_rear_horiz_scroll_w
-
- rear_horiz_scroll_low  = RHSPL, an 8-bit register
- rear_horiz_scroll_high = RHSPH, an 8-bit register but only 3 bits are saved
-***************************************************************************/
+/**
+ * vigilant_rear_horiz_scroll_w
+ *
+ * rear_horiz_scroll_low  = RHSPL, an 8-bit register
+ * rear_horiz_scroll_high = RHSPH, an 8-bit register but only 3 bits are saved
+ */
 WRITE8_HANDLER( vigilant_rear_horiz_scroll_w )
 {
 	if (offset==0)
@@ -175,33 +171,32 @@ WRITE8_HANDLER( vigilant_rear_horiz_scroll_w )
 		rear_horiz_scroll_high = (data & 0x07) * 256;
 }
 
-/***************************************************************************
- vigilant_rear_color_w
-
- This is an 8-bit register labelled RCOD.
- D6 is hooked to !ROME (rear_disable)
- D3 = RCC2 (rear color bit 2)
- D2 = RCC1 (rear color bit 1)
- D0 = RCC0 (rear color bit 0)
-
- I know it looks odd, but D1, D4, D5, and D7 are empty.
-
- What makes this extremely odd is that RCC is supposed to hook up to the
- palette.  However, the top four bits of the palette inputs are labelled:
- "RCC3", "RCC2", "V256E", "RCC0".  Methinks there's a typo.
- **************************************************************************/
+/**
+ * vigilant_rear_color_w
+ *
+ * This is an 8-bit register labelled RCOD.
+ * D6 is hooked to !ROME (rear_disable)
+ * D3 = RCC2 (rear color bit 2)
+ * D2 = RCC1 (rear color bit 1)
+ * D0 = RCC0 (rear color bit 0)
+ *
+ * I know it looks odd, but D1, D4, D5, and D7 are empty.
+ *
+ * What makes this extremely odd is that RCC is supposed to hook up to the
+ * palette.  However, the top four bits of the palette inputs are labelled:
+ * "RCC3", "RCC2", "V256E", "RCC0".  Methinks there's a typo.
+ */
 WRITE8_HANDLER( vigilant_rear_color_w )
 {
 	rear_disable = data & 0x40;
 	rear_color = (data & 0x0d);
 }
 
-/***************************************************************************
- draw_foreground
-
- ???
- **************************************************************************/
-
+/**
+ * draw_foreground
+ *
+ * ???
+ */
 WRITE8_HANDLER( bowmen_rear_horiz_scroll_w )
 {
 	if (offset == 0)
@@ -291,11 +286,11 @@ static void draw_foreground( mame_bitmap *bitmap, int priority, int opaque )
 
 
 
-/***************************************************************************
- draw_background
-
- ???
- **************************************************************************/
+/**
+ * draw_background
+ *
+ * ???
+ */
 static void draw_background( mame_bitmap *bitmap )
 {
 	int scrollx = 0x17a + 16*8 - (rear_horiz_scroll_low + rear_horiz_scroll_high);
@@ -310,14 +305,11 @@ static void draw_background( mame_bitmap *bitmap )
 	copyscrollbitmap(bitmap,bg_bitmap,1,&scrollx,0,0,&bottomvisiblearea,TRANSPARENCY_NONE,0);
 }
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
-
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 static void draw_sprites(mame_bitmap *bitmap,const rectangle *clip)
 {
 	int offs;
@@ -388,7 +380,7 @@ VIDEO_UPDATE( vigilant )
 		draw_background(bitmap);
 		draw_foreground(bitmap,0,0);
 		draw_sprites(bitmap,&bottomvisiblearea);
-		draw_foreground(bitmap,1,0); // priority tiles
+		draw_foreground(bitmap,1,0); /* priority tiles */
 	}
 }
 

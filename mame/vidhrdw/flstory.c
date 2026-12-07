@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 #include "driver.h"
 
 
@@ -163,14 +159,11 @@ WRITE8_HANDLER( flstory_scrlram_w )
 	tilemap_set_scrolly(bg_tilemap, offset, data );
 }
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
-
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 void flstory_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int pri)
 {
 	int i;
@@ -236,7 +229,6 @@ void victnine_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 		int pr = spriteram[spriteram_size-1 -i];
 		int offs = (pr & 0x1f) * 4;
 
-		//if ((pr & 0x80) == pri)
 		{
 			int code,sx,sy,flipx,flipy;
 

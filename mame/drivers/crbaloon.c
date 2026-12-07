@@ -1,55 +1,53 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Crazy Balloon memory map (preliminary)
-
-0000-2fff ROM
-4000-43ff RAM
-4800-4bff Video RAM
-5000-53ff Color RAM
-
-I/O:
-
-read:
-00        dsw
-01        joystick
-02        bit 0-3 from chip PC3259 (bit 3 is the sprite/char collision detection)
-          bit 4-7 dsw
-03        bit 0 dsw
-          bit 1 high score name reset
-          bit 2 service
-          bit 3 tilt
-          bit 4-7 from chip PC3092; coin inputs & start buttons
-06-0a-0e  mirror addresses for 02; address lines 2 and 3 go to the PC3256 chip
-          so they probably alter its output, while the dsw bits (4-7) stay the same.
-
-write:
-01        ?
-02        bit 0-3 sprite code bit 4-7 sprite color
-03        sprite X pos
-04        sprite Y pos
-05        music?? to a counter?
-06        sound
-          bit 0 IRQ enable/acknowledge
-          bit 1 sound enable
-          bit 2 sound related (to amplifier)
-          bit 3 explosion (to 76477)
-          bit 4 breath (to 76477)
-          bit 5 appear (to 76477)
-          bit 6 sound related (to 555)
-          bit 7 to chip PC3259
-07        to chip PC3092 (bits 0-3)
-08        to chip PC3092 (bits 0-3)
-          bit 0 seems to be flip screen
-          bit 1 might enable coin input
-09        to chip PC3092 (bits 0-3)
-0a        to chip PC3092 (bits 0-3)
-0b        to chip PC3092 (bits 0-3)
-0c        MSK (to chip PC3259)
-0d        CC (not used)
-
-***************************************************************************/
+/*
+ * Crazy Balloon memory map (preliminary)
+ *
+ * 0000-2fff ROM
+ * 4000-43ff RAM
+ * 4800-4bff Video RAM
+ * 5000-53ff Color RAM
+ *
+ * I/O:
+ *
+ * read:
+ * 00        dsw
+ * 01        joystick
+ * 02        bit 0-3 from chip PC3259 (bit 3 is the sprite/char collision detection)
+ *           bit 4-7 dsw
+ * 03        bit 0 dsw
+ *           bit 1 high score name reset
+ *           bit 2 service
+ *           bit 3 tilt
+ *           bit 4-7 from chip PC3092; coin inputs & start buttons
+ * 06-0a-0e  mirror addresses for 02; address lines 2 and 3 go to the PC3256 chip
+ *           so they probably alter its output, while the dsw bits (4-7) stay the same.
+ *
+ * write:
+ * 01        ?
+ * 02        bit 0-3 sprite code bit 4-7 sprite color
+ * 03        sprite X pos
+ * 04        sprite Y pos
+ * 05        music?? to a counter?
+ * 06        sound
+ *           bit 0 IRQ enable/acknowledge
+ *           bit 1 sound enable
+ *           bit 2 sound related (to amplifier)
+ *           bit 3 explosion (to 76477)
+ *           bit 4 breath (to 76477)
+ *           bit 5 appear (to 76477)
+ *           bit 6 sound related (to 555)
+ *           bit 7 to chip PC3259
+ * 07        to chip PC3092 (bits 0-3)
+ * 08        to chip PC3092 (bits 0-3)
+ *           bit 0 seems to be flip screen
+ *           bit 1 might enable coin input
+ * 09        to chip PC3092 (bits 0-3)
+ * 0a        to chip PC3092 (bits 0-3)
+ * 0b        to chip PC3092 (bits 0-3)
+ * 0c        MSK (to chip PC3259)
+ * 0d        CC (not used)
+ */
 
 #include "driver.h"
 #include "sound/sn76477.h"
@@ -94,8 +92,10 @@ WRITE8_HANDLER( crbaloon_06_w )
 	SN76477_enable_w(0, (data & 0x08) ? 1 : 0);
 
 	/* BREATH changes slf_res to 10k (middle of two 10k resistors) */
-	/* it also puts a tantal capacitor agains GND on the output,
-       but this section of the schematics is not readable. */
+	/*
+	 * it also puts a tantal capacitor agains GND on the output,
+	 * but this section of the schematics is not readable.
+	 */
 	SN76477_set_slf_res(0, (data & 0x10) ? RES_K(10) : RES_K(20) );
 
 	/* APPEAR is connected to MIXER B */
@@ -215,7 +215,7 @@ ADDRESS_MAP_END
 
 
 INPUT_PORTS_START( crbaloon )
-	PORT_START_TAG("DSW0") // 0
+	PORT_START_TAG("DSW0") /* 0 */
 	PORT_DIPNAME( 0x01, 0x01, "Test?" )
 	PORT_DIPSETTING(    0x01, "I/O Check?" )
 	PORT_DIPSETTING(    0x00, "RAM Check?" )
@@ -240,7 +240,7 @@ INPUT_PORTS_START( crbaloon )
 	PORT_DIPSETTING(    0xe0, DEF_STR( 1C_4C ) )
 	PORT_DIPSETTING(    0x00, "Disable" )
 
-	PORT_START_TAG("IN0") // 1
+	PORT_START_TAG("IN0") /* 1 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY
@@ -250,7 +250,7 @@ INPUT_PORTS_START( crbaloon )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_COCKTAIL
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_COCKTAIL
 
-	PORT_START_TAG("DSW1") // 2
+	PORT_START_TAG("DSW1") /* 2 */
 	PORT_BIT( 0x0f, IP_ACTIVE_HIGH, IPT_UNKNOWN )	/* from chip PC3259 */
 	PORT_DIPNAME( 0x10, 0x10, "Invulnerability (Cheat)")
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
@@ -265,7 +265,7 @@ INPUT_PORTS_START( crbaloon )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
-	PORT_START_TAG("IN1") // 3
+	PORT_START_TAG("IN1") /* 3 */
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -278,10 +278,10 @@ INPUT_PORTS_START( crbaloon )
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_COIN1 )
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 
-	PORT_START // 4
+	PORT_START /* 4 */
 	PORT_ADJUSTER(50, "VR2 - Beep")
 
-	PORT_START // 5
+	PORT_START /* 5 */
 	PORT_ADJUSTER(50, "VR3 - Music")
 
 INPUT_PORTS_END
@@ -384,12 +384,6 @@ static MACHINE_DRIVER_START( crbaloon )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( crbaloon )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for code */

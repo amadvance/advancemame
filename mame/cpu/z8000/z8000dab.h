@@ -1,20 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller,Ernesto Corvi
-/************************************************
+/*
  * Result table for Z8000 DAB instruction
  *
  * bits    description
- * ----------------------------------------------
  * 0..7    destination value
  * 8       carry flag before
  * 9       half carry flag before
  * 10      D flag (0 add/adc, 1 sub/sbc)
  *
  * result  description
- * ----------------------------------------------
  * 0..7    result value
  * 8       carry flag after
- ************************************************/
+ */
 static UINT16 Z8000_dab[0x800] = {
 	/* add/adc results */
 	0x000,0x001,0x002,0x003,0x004,0x005,0x006,0x007,

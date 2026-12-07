@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Venture Line Super Rider driver
-
-***************************************************************************/
+/*
+ * Venture Line Super Rider driver
+ */
 
 #include "driver.h"
 #include "suprridr.h"
@@ -19,12 +17,6 @@ static tilemap *bg_tilemap_noscroll;
 static UINT8 flipx, flipy;
 
 
-
-/*************************************
- *
- *  Tilemap callbacks
- *
- *************************************/
 
 static void get_tile_info(int tile_index)
 {
@@ -41,12 +33,6 @@ static void get_tile_info2(int tile_index)
 
 
 
-/*************************************
- *
- *  Video startup
- *
- *************************************/
-
 VIDEO_START( suprridr )
 {
 	fg_tilemap          = tilemap_create(get_tile_info2, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8,8, 32,32);
@@ -60,12 +46,6 @@ VIDEO_START( suprridr )
 }
 
 
-
-/*************************************
- *
- *  Color PROM decoding
- *
- *************************************/
 
 PALETTE_INIT( suprridr )
 {
@@ -96,12 +76,6 @@ PALETTE_INIT( suprridr )
 }
 
 
-
-/*************************************
- *
- *  Screen flip/scroll registers
- *
- *************************************/
 
 WRITE8_HANDLER( suprridr_flipx_w )
 {
@@ -136,12 +110,6 @@ WRITE8_HANDLER( suprridr_bgscrolly_w )
 
 
 
-/*************************************
- *
- *  Video RAM writes
- *
- *************************************/
-
 WRITE8_HANDLER( suprridr_bgram_w )
 {
 	suprridr_bgram[offset] = data;
@@ -157,12 +125,6 @@ WRITE8_HANDLER( suprridr_fgram_w )
 }
 
 
-
-/*************************************
- *
- *  Video refresh
- *
- *************************************/
 
 VIDEO_UPDATE( suprridr )
 {

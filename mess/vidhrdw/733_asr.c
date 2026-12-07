@@ -1,26 +1,26 @@
 // license:GPL-2.0+
 // copyright-holders:Raphael Nabet
 /*
-	733 ASR emulation
-
-	We are emulating a TI Model 733 ASR ("Silent 700") data terminal,
-	interfaced through a TI asynchronous EIA/TTY interface module.
-
-	The ASR features a printer, a keyboard and a tape unit (which is not
-	emulated).  The ASR is attached to the computer with a serial interface.
-
-	References:
-	945401-9701 Model 990/4 Computer System Field Maintainance Manual p. C-1,
-	945250-9701 990 Computer Family Systems Handbook pp. 5-9 through 5-16,
-	0943442-9701 Model 990 Computer Reference Manual Preliminary pp. 3-13
-	through 3-21 and 3-39 through 3-44.
-
-	TODO:
-	* separate ASR emulation from EIA interface emulation?
-	* implement tape interface?
-
-	Raphael Nabet 2003
-*/
+ * 733 ASR emulation
+ *
+ * We are emulating a TI Model 733 ASR ("Silent 700") data terminal,
+ * interfaced through a TI asynchronous EIA/TTY interface module.
+ *
+ * The ASR features a printer, a keyboard and a tape unit (which is not
+ * emulated).  The ASR is attached to the computer with a serial interface.
+ *
+ * References:
+ * 945401-9701 Model 990/4 Computer System Field Maintainance Manual p. C-1,
+ * 945250-9701 990 Computer Family Systems Handbook pp. 5-9 through 5-16,
+ * 0943442-9701 Model 990 Computer Reference Manual Preliminary pp. 3-13
+ * through 3-21 and 3-39 through 3-44.
+ *
+ * TODO:
+ * * separate ASR emulation from EIA interface emulation?
+ * * implement tape interface?
+ *
+ * Raphael Nabet 2003
+ */
 
 #include "driver.h"
 
@@ -30,7 +30,7 @@
 
 enum
 {
-	/*ASROutQueueSize = 32,*/
+	/* ASROutQueueSize = 32, */
 
 	asr_window_offset_x = 0,
 	asr_window_offset_y = 0,
@@ -117,9 +117,9 @@ PALETTE_INIT( asr733 )
 	memcpy(colortable, & asr_colortable, sizeof(asr_colortable));
 }
 
-/*
-	Initialize the asr core
-*/
+/**
+ * Initialize the asr core
+ */
 void asr733_init(void)
 {
 	UINT8 *dst;
@@ -218,7 +218,9 @@ void asr733_reset(int unit)
 	asr_field_interrupt(unit);
 }
 
-/* write a single char on screen */
+/**
+ * Write a single char on screen
+ */
 static void asr_draw_char(int unit, int character, int x, int y, int color)
 {
 	drawgfx(asr[unit].bitmap, Machine->gfx[0], character-32, color, 0, 0,
@@ -308,18 +310,18 @@ static void asr_transmit(int unit, UINT8 data)
 }
 
 
-/*
-	0-7: receive buffer
-	8: XMITING transmit in progress, 1 if transmitting
-	9: TIMERR timing error, 1 if error
-	10: RCR reverse channel receive, not used
-	    "ASR733/33 ID" 1 -> TTY (???) (2270509-9701 pp. G-9 & G-10)
-	11: WRQ write request, 1 if ready to transmit
-	12: RRQ read request, 1 if ready to receive
-	13: DCD data carrier detect, not used
-	14: DSR data set ready, 1 if online
-	15: INT interrupt, 1 if interrupt
-*/
+/**
+ * 0-7: receive buffer
+ * 8: XMITING transmit in progress, 1 if transmitting
+ * 9: TIMERR timing error, 1 if error
+ * 10: RCR reverse channel receive, not used
+ *     "ASR733/33 ID" 1 -> TTY (???) (2270509-9701 pp. G-9 & G-10)
+ * 11: WRQ write request, 1 if ready to transmit
+ * 12: RRQ read request, 1 if ready to receive
+ * 13: DCD data carrier detect, not used
+ * 14: DSR data set ready, 1 if online
+ * 15: INT interrupt, 1 if interrupt
+ */
 int asr733_cru_r(int offset, int unit)
 {
 	int reply = 0;
@@ -340,17 +342,17 @@ int asr733_cru_r(int offset, int unit)
 	return reply;
 }
 
-/*
-	0-7: transmit buffer
-	8: not used
-	9: DTR data terminal ready (set to 1)
-	10: RTS request to send (set to 1)
-	11: CLRWRQ clear write request (write any value to execute)
-	12: CLRRRQ clear read request (write any value to execute)
-	13: CLRNSF clear new status flag - clear DSR/DCD interrupts (write any value to execute)
-	14: enable interrupts, 1 to enable interrupts
-	15: diagnostic mode, 0 for normal mode
-*/
+/**
+ * 0-7: transmit buffer
+ * 8: not used
+ * 9: DTR data terminal ready (set to 1)
+ * 10: RTS request to send (set to 1)
+ * 11: CLRWRQ clear write request (write any value to execute)
+ * 12: CLRRRQ clear read request (write any value to execute)
+ * 13: CLRNSF clear new status flag - clear DSR/DCD interrupts (write any value to execute)
+ * 14: enable interrupts, 1 to enable interrupts
+ * 15: diagnostic mode, 0 for normal mode
+ */
 void asr733_cru_w(int offset, int data, int unit)
 {
 	switch (offset)
@@ -411,9 +413,9 @@ WRITE8_HANDLER(asr733_0_cru_w)
 }
 
 
-/*
-	Video refresh
-*/
+/**
+ * Video refresh
+ */
 void asr733_refresh(mame_bitmap *bitmap, int unit, int x, int y)
 {
 	copybitmap(bitmap, asr[unit].bitmap, 0, 0, x, y, &Machine->visible_area, TRANSPARENCY_NONE, 0);
@@ -596,10 +598,10 @@ static unsigned char key_translate[3][51] =
 };
 
 
-/*
-	keyboard handler: should be called regularly by machine code, for instance
-	every Video Blank Interrupt.
-*/
+/**
+ * Keyboard handler: should be called regularly by machine code, for instance
+ * every Video Blank Interrupt.
+ */
 void asr733_keyboard(int unit)
 {
 	typedef enum

@@ -22,11 +22,9 @@ WRITE8_HANDLER( higemaru_colorram_w )
 	}
 }
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ */
 PALETTE_INIT( higemaru )
 {
 	int i;

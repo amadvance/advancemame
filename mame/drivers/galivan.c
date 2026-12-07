@@ -1,34 +1,30 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia, Olivier Galibert
-/***************************************************************************
-
-TODO:
-- Find out how layers are enabled\disabled
-- sprite/char priority
-- dangar input ports
-- wrong title screen in ninjemak
-- bit 3 of ninjemak_gfxbank_w, there currently is a kludge to clear text RAM
-  but it should really copy stuff from the extra ROM.
-
-
-Galivan
-(C) 1985 Nihon Bussan
-
-driver by
-
-Luca Elia (l.elia@tin.it)
-Olivier Galibert
-
-
-Ninja Emaki (US)
-(c)1986 NihonBussan Co.,Ltd.
-
-Youma Ninpou Chou (Japan)
-(c)1986 NihonBussan Co.,Ltd.
-
-Driver by Takahiro Nogi (nogi@kt.rim.or.jp) 1999/12/17 -
-
-***************************************************************************/
+/*
+ * TODO:
+ * - Find out how layers are enabled\disabled
+ * - sprite/char priority
+ * - dangar input ports
+ * - wrong title screen in ninjemak
+ * - bit 3 of ninjemak_gfxbank_w, there currently is a kludge to clear text RAM
+ *   but it should really copy stuff from the extra ROM.
+ *
+ * Galivan
+ * (C) 1985 Nihon Bussan
+ *
+ * driver by
+ *
+ * Luca Elia (l.elia@tin.it)
+ * Olivier Galibert
+ *
+ * Ninja Emaki (US)
+ * (c)1986 NihonBussan Co.,Ltd.
+ *
+ * Youma Ninpou Chou (Japan)
+ * (c)1986 NihonBussan Co.,Ltd.
+ *
+ * Driver by Takahiro Nogi (nogi@kt.rim.or.jp) 1999/12/17 -
+ */
 
 #include "driver.h"
 #include "sound/dac.h"
@@ -78,7 +74,9 @@ static READ8_HANDLER( IO_port_c0_r )
 }
 
 
-/* the scroll registers are memory mapped in ninjemak, I/O ports in the others */
+/**
+ * The scroll registers are memory mapped in ninjemak, I/O ports in the others
+ */
 static WRITE8_HANDLER( ninjemak_videoreg_w )
 {
 	switch (offset)
@@ -142,8 +140,8 @@ static ADDRESS_MAP_START( writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x41, 0x42) AM_WRITE(galivan_scrollx_w)
 	AM_RANGE(0x43, 0x44) AM_WRITE(galivan_scrolly_w)
 	AM_RANGE(0x45, 0x45) AM_WRITE(galivan_sound_command_w)
-/*  AM_RANGE(0x46, 0x46) AM_WRITE(MWA8_NOP) */
-/*  AM_RANGE(0x47, 0x47) AM_WRITE(MWA8_NOP) */
+/* AM_RANGE(0x46, 0x46) AM_WRITE(MWA8_NOP) */
+/* AM_RANGE(0x47, 0x47) AM_WRITE(MWA8_NOP) */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( ninjemak_readport, ADDRESS_SPACE_IO, 8 )
@@ -160,8 +158,10 @@ static ADDRESS_MAP_START( ninjemak_writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
 	AM_RANGE(0x80, 0x80) AM_WRITE(ninjemak_gfxbank_w)
 	AM_RANGE(0x85, 0x85) AM_WRITE(galivan_sound_command_w)
-//  AM_RANGE(0x86, 0x86) AM_WRITE(MWA8_NOP)         // ??
-//  AM_RANGE(0x87, 0x87) AM_WRITE(MWA8_NOP)         // ??
+/*
+ * AM_RANGE(0x86, 0x86) AM_WRITE(MWA8_NOP)         // ??
+ * AM_RANGE(0x87, 0x87) AM_WRITE(MWA8_NOP)         // ??
+ */
 ADDRESS_MAP_END
 
 
@@ -178,7 +178,7 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sound_readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-/*  AM_RANGE(0x04, 0x04) AM_READ(MRA8_NOP)    value read and *discarded*    */
+/* AM_RANGE(0x04, 0x04) AM_READ(MRA8_NOP)    value read and *discarded* */
 	AM_RANGE(0x06, 0x06) AM_READ(galivan_sound_command_r)
 ADDRESS_MAP_END
 
@@ -190,10 +190,6 @@ static ADDRESS_MAP_START( sound_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x03, 0x03) AM_WRITE(DAC_1_data_w)
 ADDRESS_MAP_END
 
-
-/***************
-   Dip Sitches
- ***************/
 
 #define NIHON_JOYSTICK(_n_) \
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(_n_) \
@@ -240,12 +236,14 @@ ADDRESS_MAP_END
 	/* This is how the Bonus Life are defined in Service Mode */
 	/* However, to keep the way Bonus Life are defined in MAME, */
 	/* below are the same values, but using the MAME way */
-//  PORT_DIPNAME( 0x04, 0x04, "1st Bonus Life" )
-//  PORT_DIPSETTING(    0x04, "20k" )
-//  PORT_DIPSETTING(    0x00, "50k" )
-//  PORT_DIPNAME( 0x08, 0x08, "2nd Bonus Life" )
-//  PORT_DIPSETTING(    0x08, "every 60k" )
-//  PORT_DIPSETTING(    0x00, "every 90k" )
+/*
+ * PORT_DIPNAME( 0x04, 0x04, "1st Bonus Life" )
+ * PORT_DIPSETTING(    0x04, "20k" )
+ * PORT_DIPSETTING(    0x00, "50k" )
+ * PORT_DIPNAME( 0x08, 0x08, "2nd Bonus Life" )
+ * PORT_DIPSETTING(    0x08, "every 60k" )
+ * PORT_DIPSETTING(    0x00, "every 90k" )
+ */
 #define NIHON_BONUS_LIFE \
 	PORT_DIPNAME( 0x0c, 0x0c, DEF_STR( Bonus_Life ) ) \
 	PORT_DIPSETTING(    0x0c, "20k and every 60k" ) \
@@ -647,12 +645,6 @@ static MACHINE_DRIVER_START( ninjemak )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( galivan )
 	ROM_REGION( 0x14000, REGION_CPU1, 0 )	/* main cpu code */

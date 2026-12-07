@@ -1,24 +1,20 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*******************************************************************************
- Sega System E (834-5803) Driver (vidhrdw/segasyse.c)
-********************************************************************************
- driver by David Haywood
-
- see (drivers/segasyse.c) for additional notes
-
- todo:
-
- clean up megatech code, covert to rgb_direct? might be needed for megatech
- some megatech games are also sms based so we'll need a way of supporting that
- for now support has been quickly added while the menu system is worked out
- megaplay has an sms vdp too
-
-*******************************************************************************/
+/*
+ * Sega System E (834-5803) Driver (vidhrdw/segasyse.c)
+ * driver by David Haywood
+ *
+ * see (drivers/segasyse.c) for additional notes
+ *
+ * todo:
+ *
+ * clean up megatech code, covert to rgb_direct? might be needed for megatech
+ * some megatech games are also sms based so we'll need a way of supporting that
+ * for now support has been quickly added while the menu system is worked out
+ * megaplay has an sms vdp too
+ */
 
 #include "driver.h"
-
-/*-- Variables --*/
 
 #define CHIPS 2							/* There are 2 VDP Chips */
 
@@ -37,14 +33,12 @@ UINT8 segae_vdp_vrambank[CHIPS];		/* Current VRAM Bank number (from writes to Po
 
 static UINT8 *cache_bitmap;					/* 8bpp bitmap with raw pen values */
 
-static int segasyse_palettebase; // needed for megatech for now..
+static int segasyse_palettebase; /* needed for megatech for now.. */
 
-/*- in (drivers/segasyse.c) -*/
+/* - in (drivers/segasyse.c) - */
 
 extern UINT8 vintpending;
 extern UINT8 hintpending;
-
-/*-- Prototypes --*/
 
 int	segae_vdp_start( UINT8 chip );
 void segae_vdp_stop( UINT8 chip );
@@ -59,10 +53,6 @@ void segae_drawscanline(int line, int chips, int blank);
 static void segae_draw8pix_solid16(UINT8 *dest, UINT8 chip, UINT16 tile, UINT8 line, UINT8 flipx, UINT8 col);
 static void segae_draw8pix(UINT8 *dest, UINT8 chip, UINT16 tile, UINT8 line, UINT8 flipx, UINT8 col);
 static void segae_draw8pixsprite(UINT8 *dest, UINT8 chip, UINT16 tile, UINT8 line);
-
-/*******************************************************************************
- vhstart, vhstop and vhrefresh functions
-*******************************************************************************/
 
 VIDEO_START( segae )
 {
@@ -82,7 +72,7 @@ VIDEO_UPDATE( segae )
 {
 	int i;
 
-	/*- Draw from cache_bitmap to screen -*/
+	/* - Draw from cache_bitmap to screen - */
 
 	for (i = 0;i < 192;i++)
 		draw_scanline8(bitmap,0,i,256,&cache_bitmap[i * (16+256+16) +16],&Machine->pens[segasyse_palettebase],15);
@@ -92,7 +82,7 @@ VIDEO_UPDATE( megrescu )
 {
 	int i;
 
-	/*- Draw from cache_bitmap to screen -*/
+	/* - Draw from cache_bitmap to screen - */
 
 	for (i = 0;i < 192;i++)
 		draw_scanline8(bitmap,0,i,256,&cache_bitmap[i * (16+256+16) +16],&Machine->pens[segasyse_palettebase],-1); /* otherwise broken sprites */
@@ -101,7 +91,9 @@ VIDEO_UPDATE( megrescu )
 
 /* these are used by megatech */
 
-/* starts vdp for bios screen only */
+/**
+ * Starts vdp for bios screen only
+ */
 int start_megatech_video_normal(void)
 {
 	segasyse_palettebase = 0x40;
@@ -118,7 +110,7 @@ void update_megatech_video_normal(mame_bitmap *bitmap, const rectangle *cliprect
 	int maxy = (cliprect->max_y > 192-1) ? 192-1 : cliprect->max_y;
 	int i;
 
-	/*- Draw from cache_bitmap to screen -*/
+	/* - Draw from cache_bitmap to screen - */
 
 	for (i = cliprect->min_y; i <= maxy;i++)
 		segae_drawscanline(i,0,0);
@@ -133,7 +125,7 @@ void update_megaplay_video_normal(mame_bitmap *bitmap, const rectangle *cliprect
 	int maxy = (cliprect->max_y > 16+192-1) ? 16+192-1 : cliprect->max_y;
 	int i;
 
-	/*- Draw from cache_bitmap to screen -*/
+	/* - Draw from cache_bitmap to screen - */
 
 	for (i = miny; i <= maxy;i++)
 		segae_drawscanline(i-16,0,0);
@@ -143,44 +135,42 @@ void update_megaplay_video_normal(mame_bitmap *bitmap, const rectangle *cliprect
 
 }
 
-/*******************************************************************************
- VDP Start / Stop Functions
-********************************************************************************
- note: we really should check after each allocation to make sure it was
-       successful then if one allocation fails we can free up the previous ones
-*******************************************************************************/
-
+/**
+ * VDP Start / Stop Functions
+ * note: we really should check after each allocation to make sure it was
+ *       successful then if one allocation fails we can free up the previous ones
+ */
 int	segae_vdp_start( UINT8 chip )
 {
 	UINT8 temp;
 
-	/*- VRAM -*/
+	/* - VRAM - */
 
 	segae_vdp_vram[chip] = auto_malloc(0x8000); /* 32kb (2 banks) */
 	segae_vdp_vrambank[chip] = 0;
 
-	/*- CRAM -*/
+	/* - CRAM - */
 
 	segae_vdp_cram[chip] = auto_malloc(0x20);
 
-	/*- VDP Registers -*/
+	/* - VDP Registers - */
 
 	segae_vdp_regs[chip] = auto_malloc(0x20);
 
-	/*- Clear Memory -*/
+	/* - Clear Memory - */
 
 	memset(segae_vdp_vram[chip], 0, 0x8000);
 	memset(segae_vdp_cram[chip], 0, 0x20);
 	memset(segae_vdp_regs[chip], 0, 0x20);
 
-	/*- Set Up Some Default Values */
+	/* - Set Up Some Default Values */
 
 	segae_vdp_accessaddr[chip] = 0;
 	segae_vdp_accessmode[chip] = 0;
 	segae_vdp_cmdpart[chip] = 0;
 	segae_vdp_command[chip] = 0;
 
-	/*- Black the Palette -*/
+	/* - Black the Palette - */
 
 	for (temp=0;temp<32;temp++)
 		palette_set_color(temp + 32*chip+segasyse_palettebase, 0, 0, 0);
@@ -200,38 +190,30 @@ int	segae_vdp_start( UINT8 chip )
 	return 0;
 }
 
-/*******************************************************************************
- Core VDP Functions
-*******************************************************************************/
-
-/*-- Reads --*/
-
-/***************************************
- segae_vdp_ctrl_r ( UINT8 chip )
-****************************************
- reading the vdp control port will
- return the following
-
- bit:
-  7 - vert int pending
-  6 - line int pending
-  5 - sprite collision (non 0 pixels) *not currently emulated (not needed by these games)*
-  4 - always 0
-  3 - always 0
-  2 - always 0
-  1 - always 0
-  0 - always 0
-
-  bits 5,6,7 are cleared after a read
-***************************************/
-
+/**
+ * segae_vdp_ctrl_r ( UINT8 chip )
+ * reading the vdp control port will
+ * return the following
+ *
+ * bit:
+ *  7 - vert int pending
+ *  6 - line int pending
+ *  5 - sprite collision (non 0 pixels) *not currently emulated (not needed by these games)*
+ *  4 - always 0
+ *  3 - always 0
+ *  2 - always 0
+ *  1 - always 0
+ *  0 - always 0
+ *
+ *  bits 5,6,7 are cleared after a read
+ */
 unsigned char segae_vdp_ctrl_r ( UINT8 chip )
 {
 	UINT8 temp;
 
 	if(strcmp(Machine->gamedrv->name, "opaopan") == 0 || strcmp(Machine->gamedrv->name, "opaopa") == 0)
 	{
-     if (chip == 0) return 0; // slave vdp (chip==0) doesn't get to clear hint/vint status. dink
+     if (chip == 0) return 0; /* slave vdp (chip==0) doesn't get to clear hint/vint status. dink */
 	} 
 
 	temp = 0;
@@ -263,8 +245,6 @@ unsigned char segae_vdp_data_r ( UINT8 chip )
 	}
 	return temp;
 }
-
-/*-- Writes --*/
 
 void segae_vdp_ctrl_w ( UINT8 chip, UINT8 data )
 {
@@ -306,31 +286,26 @@ void segae_vdp_data_w ( UINT8 chip, UINT8 data )
 	}
 }
 
-/*-- Associated Functions --*/
-
-/***************************************
- segae_vdp_processcmd
-****************************************
-
-general command format
-
- M M A A A A A A A A A A A A A A  M=Mode, A=Address
-
- the command will be one of 3 things according to the upper
- 4 bits
-
- 0 0 - - - - - - - - - - - - - -  VRAM Acess Mode (Special Read)
-
- 0 1 - - - - - - - - - - - - - -  VRAM Acesss Mode
-
- 1 0 0 0 - - - - - - - - - - - -  VDP Register Set (current mode & address _not_ changed)
-
- 1 0 x x - - - - - - - - - - - -  VRAM Access Mode (0x1000 - 0x3FFF only, x x is anything but 0 0)
-
- 1 1 - - - - - - - - - - - - - -  CRAM Access Mode
-
-***************************************/
-
+/**
+ *  segae_vdp_processcmd
+ *
+ * general command format
+ *
+ *  M M A A A A A A A A A A A A A A  M=Mode, A=Address
+ *
+ *  the command will be one of 3 things according to the upper
+ *  4 bits
+ *
+ *  0 0 - - - - - - - - - - - - - -  VRAM Acess Mode (Special Read)
+ *
+ *  0 1 - - - - - - - - - - - - - -  VRAM Acesss Mode
+ *
+ *  1 0 0 0 - - - - - - - - - - - -  VDP Register Set (current mode & address _not_ changed)
+ *
+ *  1 0 x x - - - - - - - - - - - -  VRAM Access Mode (0x1000 - 0x3FFF only, x x is anything but 0 0)
+ *
+ *  1 1 - - - - - - - - - - - - - -  CRAM Access Mode
+ */
 void segae_vdp_processcmd ( UINT8 chip, UINT16 cmd )
 {
 	if ( (cmd & 0xf000) == 0x8000 ) { /*  1 0 0 0 - - - - - - - - - - - -  VDP Register Set */
@@ -352,15 +327,13 @@ void segae_vdp_processcmd ( UINT8 chip, UINT16 cmd )
 	}
 }
 
-/***************************************
- segae_vdp_setregister
-
- general command format
-
- 1 0 0 0 R R R R D D D D D D D D  1/0 = Fixed Values, R = Register # / Address, D = Data
-
-***************************************/
-
+/**
+ * segae_vdp_setregister
+ *
+ * general command format
+ *
+ * 1 0 0 0 R R R R D D D D D D D D  1/0 = Fixed Values, R = Register # / Address, D = Data
+ */
 void segae_vdp_setregister ( UINT8 chip, UINT16 cmd )
 {
 	UINT8 regnumber;
@@ -379,7 +352,7 @@ void segae_vdp_setregister ( UINT8 chip, UINT16 cmd )
 			}
 		}
 		if (regnumber == 0 && chip == 1) {
-			if ((segae_vdp_regs[chip][0x0]&0x10) && hintpending) { // dink
+			if ((segae_vdp_regs[chip][0x0]&0x10) && hintpending) { /* dink */
 				cpunum_set_input_line(0, 0, HOLD_LINE);
 			} else {
 				cpunum_set_input_line(0, 0, CLEAR_LINE);
@@ -390,39 +363,36 @@ void segae_vdp_setregister ( UINT8 chip, UINT16 cmd )
 	}
 }
 
-/*******************************************************************************
- System E Drawing Capabilities Notes
-********************************************************************************
- Display Consists of
-
- VDP0 Backdrop Color (?)
- VDP0 Tiles (Low)
- VDP0 Sprites
- VDP0 Tiles (High)
- VDP1 Tiles (Low)
- VDP1 Sprites
- VDP1 Tiles (High)
-
- each vdp has its on vram, etc etc.
-
- the tilemaps are 256x224 in size, 256x192 of this is visible, the tiles
- are 8x8 pixels, so 32x28 of 8x8 tiles make a 256x224 tilemap.
-
- the tiles are 4bpp (16 colours), video ram can hold upto 512 tile gfx
-
- tile references are 16 bits (3 bits unused, 1 bit priority, 1 bit palette,
- 2 bits for flip, 9 bits for tile number)
-
- tilemaps can be scrolled horizontally, the top 16 lines of the display can
- have horinzontal scrolling disabled
-
- tilemaps can be scrolled vertically, the right 64 lines of the display can
- have the vertical scrolling disabled
-
- the leftmost 8 line of the display can be blanked
-
-*******************************************************************************/
-
+/**
+ * System E Drawing Capabilities Notes
+ * Display Consists of
+ *
+ * VDP0 Backdrop Color (?)
+ * VDP0 Tiles (Low)
+ * VDP0 Sprites
+ * VDP0 Tiles (High)
+ * VDP1 Tiles (Low)
+ * VDP1 Sprites
+ * VDP1 Tiles (High)
+ *
+ * each vdp has its on vram, etc etc.
+ *
+ * the tilemaps are 256x224 in size, 256x192 of this is visible, the tiles
+ * are 8x8 pixels, so 32x28 of 8x8 tiles make a 256x224 tilemap.
+ *
+ * the tiles are 4bpp (16 colours), video ram can hold upto 512 tile gfx
+ *
+ * tile references are 16 bits (3 bits unused, 1 bit priority, 1 bit palette,
+ * 2 bits for flip, 9 bits for tile number)
+ *
+ * tilemaps can be scrolled horizontally, the top 16 lines of the display can
+ * have horinzontal scrolling disabled
+ *
+ * tilemaps can be scrolled vertically, the right 64 lines of the display can
+ * have the vertical scrolling disabled
+ *
+ * the leftmost 8 line of the display can be blanked
+ */
 void segae_drawscanline(int line, int chips, int blank)
 {
 
@@ -461,8 +431,6 @@ void segae_drawscanline(int line, int chips, int blank)
 							   			  /* on the SMS this is bit 5 of register 0 (according to CMD's SMS docs) for system E this  */							   			  /* appears to be incorrect, most games need it blanked 99% of the time so we blank it      */
 	}
 }
-
-/*-- Drawing a line of tiles --*/
 
 void segae_drawtilesline(UINT8 *dest, int line, UINT8 chip, UINT8 pri)
 {
@@ -545,7 +513,7 @@ void segae_drawspriteline(UINT8 *dest, UINT8 chip, UINT8 line)
 		!strcmp(Machine->gamedrv->name,"megrescu"))
 		nosprites = 64;
 			
-	/*- draw sprites IN REVERSE ORDER -*/
+	/* - draw sprites IN REVERSE ORDER - */
 
 	for (loopcount = nosprites - 1; loopcount >= 0;loopcount--) {
 		int ypos;

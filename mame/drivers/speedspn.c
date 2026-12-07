@@ -1,59 +1,57 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Farfetch'd
-/*** DRIVER INFO & NOTES ******************************************************
- Speed Spin (c)1994 TCH
-  driver by David Haywood & Farfetch'd
-
-Notes:
-- To enter "easy" service mode, keep some input pressed during boot,
-  e.g. BUTTON 1.
-
-TODO:
-- A couple of garbage sprites on the player selection screen
-- Unknown Port Writes:
-  cpu #0 (PC=00000D88): unmapped port byte write to 00000001 = 02
-  cpu #0 (PC=00006974): unmapped port byte write to 00000010 = 10
-  cpu #0 (PC=00006902): unmapped port byte write to 00000010 = 20
-  etc.
-- Writes to ROM regions
-  cpu #0 (PC=00001119): byte write to ROM 0000C8B9 = 01
-  cpu #0 (PC=00001119): byte write to ROM 0000C899 = 01
-  etc.
-
-******************************************************************************/
+/*
+ * DRIVER INFO & NOTES
+ *  Speed Spin (c)1994 TCH
+ *   driver by David Haywood & Farfetch'd
+ *
+ * Notes:
+ * - To enter "easy" service mode, keep some input pressed during boot,
+ *   e.g. BUTTON 1.
+ *
+ * TODO:
+ * - A couple of garbage sprites on the player selection screen
+ * - Unknown Port Writes:
+ *   cpu #0 (PC=00000D88): unmapped port byte write to 00000001 = 02
+ *   cpu #0 (PC=00006974): unmapped port byte write to 00000010 = 10
+ *   cpu #0 (PC=00006902): unmapped port byte write to 00000010 = 20
+ *   etc.
+ * - Writes to ROM regions
+ *   cpu #0 (PC=00001119): byte write to ROM 0000C8B9 = 01
+ *   cpu #0 (PC=00001119): byte write to ROM 0000C899 = 01
+ *   etc.
+ */
 
 #include "driver.h"
 #include "sound/okim6295.h"
 
-/*** README INFO **************************************************************
-
-ROMSET: speedspn
-
-Speed Spin
-1994, TCH
-
-PCB No: PR02/2
-CPU   : Z80 (6Mhz)
-SOUND : Z80 (6Mhz), OKI M6295
-RAM   : 62256 (x1), 6264 (x1), 6116 (x6)
-XTAL  : 12.000MHz (near Z80's), 10.000MHz (near PLCC84)
-DIP   : 8 position (x2)
-OTHER : TPC1020AFN-084C (PLCC84, Gfx controller)
-
-ROMs          Type    Used            C'sum
--------------------------------------------
-TCH-SS1.u78   27C040  Main Program    C246h
-TCH-SS2.u96   27C512  Sound Program   5D04h
-TCH-SS3.u95   27C040  Oki Samples     7340h
-TCH-SS4.u70   27C010  \               ECD8h
-TCH-SS5.u69     "     |               9E7Bh
-TCH-SS6.u60     "     |               E844h
-TCH-SS7.u59     "     |  Gfx          3DDah
-TCH-SS8.u39     "     |               A9B5h
-TCH-SS9.u34     "     /               AB2Bh
-
-
-******************************************************************************/
+/*
+ * README INFO
+ *
+ * ROMSET: speedspn
+ *
+ * Speed Spin
+ * 1994, TCH
+ *
+ * PCB No: PR02/2
+ * CPU   : Z80 (6Mhz)
+ * SOUND : Z80 (6Mhz), OKI M6295
+ * RAM   : 62256 (x1), 6264 (x1), 6116 (x6)
+ * XTAL  : 12.000MHz (near Z80's), 10.000MHz (near PLCC84)
+ * DIP   : 8 position (x2)
+ * OTHER : TPC1020AFN-084C (PLCC84, Gfx controller)
+ *
+ * ROMs          Type    Used            C'sum
+ * TCH-SS1.u78   27C040  Main Program    C246h
+ * TCH-SS2.u96   27C512  Sound Program   5D04h
+ * TCH-SS3.u95   27C040  Oki Samples     7340h
+ * TCH-SS4.u70   27C010  \               ECD8h
+ * TCH-SS5.u69     "     |               9E7Bh
+ * TCH-SS6.u60     "     |               E844h
+ * TCH-SS7.u59     "     |  Gfx          3DDah
+ * TCH-SS8.u39     "     |               A9B5h
+ * TCH-SS9.u34     "     /               AB2Bh
+ */
 
 /* in vidhrdw */
 extern UINT8 *speedspn_attram;
@@ -68,8 +66,10 @@ WRITE8_HANDLER(speedspn_global_display_w);
 
 static READ8_HANDLER(speedspn_irq_ack_r)
 {
-	// I think this simply acknowledges the IRQ #0, it's read within the handler and the
-	//  value is discarded
+	/*
+	 * I think this simply acknowledges the IRQ #0, it's read within the handler and the
+	 *  value is discarded
+	 */
 	return 0;
 }
 
@@ -100,8 +100,6 @@ static WRITE8_HANDLER(speedspn_banked_rom_change)
 	memory_set_bankptr(1,&rom[addr + 0x8000]);
 }
 
-/*** SOUND RELATED ***********************************************************/
-
 static WRITE8_HANDLER(speedspn_sound_w)
 {
 	soundlatch_w(1,data);
@@ -112,8 +110,6 @@ static WRITE8_HANDLER( oki_banking_w )
 {
 	OKIM6295_set_bank_base(0, 0x40000 * (data & 3));
 }
-
-/*** MEMORY MAPS *************************************************************/
 
 /* main cpu */
 
@@ -149,12 +145,12 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x10, 0x10) AM_READ(input_port_0_r) // inputs
-	AM_RANGE(0x11, 0x11) AM_READ(input_port_1_r) // inputs
-	AM_RANGE(0x12, 0x12) AM_READ(input_port_2_r) // inputs
+	AM_RANGE(0x10, 0x10) AM_READ(input_port_0_r) /* inputs */
+	AM_RANGE(0x11, 0x11) AM_READ(input_port_1_r) /* inputs */
+	AM_RANGE(0x12, 0x12) AM_READ(input_port_2_r) /* inputs */
 	AM_RANGE(0x13, 0x13) AM_READ(input_port_3_r)
-	AM_RANGE(0x14, 0x14) AM_READ(input_port_4_r) // inputs
-	AM_RANGE(0x16, 0x16) AM_READ(speedspn_irq_ack_r) // @@@ could be watchdog, value is discarded
+	AM_RANGE(0x14, 0x14) AM_READ(input_port_4_r) /* inputs */
+	AM_RANGE(0x16, 0x16) AM_READ(speedspn_irq_ack_r) /* @@@ could be watchdog, value is discarded */
 ADDRESS_MAP_END
 
 
@@ -173,8 +169,6 @@ static ADDRESS_MAP_START( writemem2, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x9000, 0x9000) AM_WRITE(oki_banking_w)
 	AM_RANGE(0x9800, 0x9800) AM_WRITE(OKIM6295_data_0_w)
 ADDRESS_MAP_END
-
-/*** INPUT PORT **************************************************************/
 
 INPUT_PORTS_START( speedspn )
 	PORT_START
@@ -266,8 +260,6 @@ INPUT_PORTS_START( speedspn )
 	PORT_SERVICE( 0x80, IP_ACTIVE_LOW )
 INPUT_PORTS_END
 
-/*** GFX DECODE **************************************************************/
-
 static const gfx_layout speedspn_charlayout =
 {
 	8,8,
@@ -299,8 +291,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ REGION_GFX2, 0, &speedspn_spritelayout, 0x000, 0x40 },
 	{ -1 } /* end of array */
 };
-
-/*** MACHINE DRIVER **********************************************************/
 
 
 static MACHINE_DRIVER_START( speedspn )
@@ -336,8 +326,6 @@ static MACHINE_DRIVER_START( speedspn )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
-/*** ROM LOADING *************************************************************/
-
 ROM_START( speedspn )
 	ROM_REGION( 0x088000, REGION_CPU1, 0 )	/* CPU1 code */
 	/* most of this is probably actually banked */
@@ -345,7 +333,7 @@ ROM_START( speedspn )
 	ROM_CONTINUE(            0x10000, 0x078000 ) /* banked data */
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )	/* CPU2 code */
-	ROM_LOAD( "tch-ss2.u96", 0x00000, 0x10000, CRC(4611fd0c) SHA1(b49ad6a8be6ccfef0b2ed187fb3b008fb7eeb2b5) ) // FIRST AND SECOND HALF IDENTICAL
+	ROM_LOAD( "tch-ss2.u96", 0x00000, 0x10000, CRC(4611fd0c) SHA1(b49ad6a8be6ccfef0b2ed187fb3b008fb7eeb2b5) ) /* FIRST AND SECOND HALF IDENTICAL */
 
 	ROM_REGION( 0x080000, REGION_USER1, 0 )	/* Samples */
 	ROM_LOAD( "tch-ss3.u95", 0x00000, 0x080000, CRC(1c9deb5e) SHA1(89f01a8e8bdb0eee47e9195b312d2e65d41d3548) )
@@ -374,7 +362,5 @@ ROM_START( speedspn )
 ROM_END
 
 
-
-/*** GAME DRIVERS ************************************************************/
 
 GAME( 1994, speedspn, 0, speedspn, speedspn, 0, ROT180, "TCH", "Speed Spin", GAME_IMPERFECT_GRAPHICS )

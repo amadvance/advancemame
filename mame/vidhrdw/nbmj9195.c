@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Takahiro Nogi
-/******************************************************************************
-
-    Video Hardware for Nichibutsu Mahjong series.
-
-    Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 1999/11/05 -
-    Special thanks to Tatsuyuki Satoh
-
-******************************************************************************/
+/*
+ * Video Hardware for Nichibutsu Mahjong series.
+ *
+ * Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 1999/11/05 -
+ * Special thanks to Tatsuyuki Satoh
+ */
 
 #include "driver.h"
 
@@ -47,10 +45,6 @@ static void nbmj9195_vramflip(int vram);
 static void nbmj9195_gfxdraw(int vram);
 
 
-/******************************************************************************
-
-
-******************************************************************************/
 READ8_HANDLER( nbmj9195_palette_r )
 {
 	return nbmj9195_palette[offset];
@@ -100,10 +94,6 @@ WRITE8_HANDLER( nbmj9195_nb22090_palette_w )
 	palette_set_color(((offs_h * 0x100) + offs_l), r, g, b);
 }
 
-/******************************************************************************
-
-
-******************************************************************************/
 int nbmj9195_blitter_r(int vram, int offset)
 {
 	int ret;
@@ -111,8 +101,8 @@ int nbmj9195_blitter_r(int vram, int offset)
 
 	switch (offset)
 	{
-		case 0x00:	ret = 0xfe | ((nb19010_busyflag & 0x01) ^ 0x01); break;	// NB19010 Busy Flag
-		case 0x01:	ret = GFXROM[blitter_src_addr[vram]]; break;			// NB19010 GFX-ROM Read
+		case 0x00:	ret = 0xfe | ((nb19010_busyflag & 0x01) ^ 0x01); break;	/* NB19010 Busy Flag */
+		case 0x01:	ret = GFXROM[blitter_src_addr[vram]]; break;			/* NB19010 GFX-ROM Read */
 		default:	ret = 0xff; break;
 	}
 
@@ -180,10 +170,6 @@ void nbmj9195_gfxflag2_w(int data)
 	nbmj9195_gfxflag2 = data;
 }
 
-/******************************************************************************
-
-
-******************************************************************************/
 static void nbmj9195_vramflip(int vram)
 {
 	static int nbmj9195_flipscreen_old[VRAM_MAX] = { 0, 0 };
@@ -249,7 +235,7 @@ static void nbmj9195_gfxdraw(int vram)
 
 	if ((gfxdraw_mode == 2) && (nbmj9195_clutmode[vram]))
 	{
-		// NB22090 clut256 mode
+		/* NB22090 clut256 mode */
 		blitter_sizex[vram] = GFX[((blitter_src_addr[vram] + 0) & 0x00ffffff)];
 		blitter_sizey[vram] = GFX[((blitter_src_addr[vram] + 1) & 0x00ffffff)];
 	}
@@ -310,24 +296,24 @@ static void nbmj9195_gfxdraw(int vram)
 
 			if (blitter_direction_x[vram])
 			{
-				// flip
+				/* flip */
 				color1 = (color & 0x0f) >> 0;
 				color2 = (color & 0xf0) >> 4;
 			}
 			else
 			{
-				// normal
+				/* normal */
 				color1 = (color & 0xf0) >> 4;
 				color2 = (color & 0x0f) >> 0;
 			}
 
 			if ((gfxdraw_mode == 2) && (nbmj9195_clutmode[vram]))
 			{
-				// clut256 mode
+				/* clut256 mode */
 
 				if (nbmj9195_gfxflag2 & 0xc0)
 				{
-					// clut256 mode 1st(low)
+					/* clut256 mode 1st(low) */
 					nbmj9195_videoworkram[vram][(dy * Machine->drv->screen_width) + dx1] &= 0x00f0;
 					nbmj9195_videoworkram[vram][(dy * Machine->drv->screen_width) + dx1] |= color1 & 0x0f;
 					nbmj9195_videoworkram[vram][(dy * Machine->drv->screen_width) + dx2] &= 0x00f0;
@@ -337,7 +323,7 @@ static void nbmj9195_gfxdraw(int vram)
 				}
 				else
 				{
-					// clut256 mode 2nd(high)
+					/* clut256 mode 2nd(high) */
 					nbmj9195_videoworkram[vram][(dy * Machine->drv->screen_width) + dx1] &= 0x000f;
 					nbmj9195_videoworkram[vram][(dy * Machine->drv->screen_width) + dx1] |= (color1 & 0x0f) << 4;
 					nbmj9195_videoworkram[vram][(dy * Machine->drv->screen_width) + dx2] &= 0x000f;
@@ -352,7 +338,7 @@ static void nbmj9195_gfxdraw(int vram)
 			}
 			else
 			{
-				// clut16 mode
+				/* clut16 mode */
 				color1 = nbmj9195_clut[vram][(nbmj9195_clutsel * 0x10) + color1];
 				color2 = nbmj9195_clut[vram][(nbmj9195_clutsel * 0x10) + color2];
 			}
@@ -380,7 +366,7 @@ static void nbmj9195_gfxdraw(int vram)
 
 	if ((gfxdraw_mode == 2) && (nbmj9195_clutmode[vram]))
 	{
-		// NB22090 clut256 mode
+		/* NB22090 clut256 mode */
 		blitter_src_addr[vram] = gfxaddr;
 	}
 
@@ -388,10 +374,6 @@ static void nbmj9195_gfxdraw(int vram)
 	timer_set((double)nb19010_busyctr * TIME_IN_NSEC(1650), 0, blitter_timer_callback);
 }
 
-/******************************************************************************
-
-
-******************************************************************************/
 WRITE8_HANDLER( nbmj9195_blitter_0_w )	{ nbmj9195_blitter_w(0, offset, data); }
 WRITE8_HANDLER( nbmj9195_blitter_1_w )	{ nbmj9195_blitter_w(1, offset, data); }
 
@@ -401,10 +383,6 @@ READ8_HANDLER( nbmj9195_blitter_1_r )	{ return nbmj9195_blitter_r(1, offset); }
 WRITE8_HANDLER( nbmj9195_clut_0_w )		{ nbmj9195_clut_w(0, offset, data); }
 WRITE8_HANDLER( nbmj9195_clut_1_w )		{ nbmj9195_clut_w(1, offset, data); }
 
-/******************************************************************************
-
-
-******************************************************************************/
 VIDEO_START( nbmj9195_1layer )
 {
 	if ((nbmj9195_tmpbitmap[0] = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == 0) return 1;
@@ -456,10 +434,6 @@ VIDEO_START( nbmj9195_nb22090 )
 	return 0;
 }
 
-/******************************************************************************
-
-
-******************************************************************************/
 VIDEO_UPDATE( nbmj9195 )
 {
 	int i;
@@ -507,7 +481,7 @@ VIDEO_UPDATE( nbmj9195 )
 
 	if (nbmj9195_dispflag[0])
 	{
-		// nbmj9195 1layer
+		/* nbmj9195 1layer */
 		copyscrollbitmap(bitmap, nbmj9195_tmpbitmap[0], SCANLINE_MAX, nbmj9195_scrollx_raster[0], 1, &scrolly[0], &Machine->visible_area, TRANSPARENCY_NONE, 0);
 	}
 	else
@@ -519,12 +493,12 @@ VIDEO_UPDATE( nbmj9195 )
 	{
 		if (gfxdraw_mode == 1)
 		{
-			// nbmj9195 2layer
+			/* nbmj9195 2layer */
 			copyscrollbitmap(bitmap, nbmj9195_tmpbitmap[1], SCANLINE_MAX, nbmj9195_scrollx_raster[1], 1, &scrolly[1], &Machine->visible_area, TRANSPARENCY_PEN, Machine->pens[0x0ff]);
 		}
 		if (gfxdraw_mode == 2)
 		{
-			// nbmj9195 nb22090 2layer
+			/* nbmj9195 nb22090 2layer */
 			copyscrollbitmap(bitmap, nbmj9195_tmpbitmap[1], SCANLINE_MAX, nbmj9195_scrollx_raster[1], 1, &scrolly[1], &Machine->visible_area, TRANSPARENCY_PEN, Machine->pens[0x1ff]);
 		}
 	}

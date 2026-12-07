@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-	mflopimg.c
-
-	MESS interface to the floppy disk image abstraction code
-
-*********************************************************************/
+/*
+ * MESS interface to the floppy disk image abstraction code
+ */
 
 #include "mflopimg.h"
 #include "utils.h"
@@ -197,8 +193,6 @@ static floppy_interface mess_floppy_interface =
 	NULL
 };
 
-/* ----------------------------------------------------------------------- */
-
 static int mame_fseek_thunk(void *file, INT64 offset, int whence)
 {
 	return mame_fseek((mame_file *) file, offset, whence);
@@ -219,8 +213,6 @@ static UINT64 mame_fsize_thunk(void *file)
 	return mame_fsize((mame_file *) file);
 }
 
-/* ----------------------------------------------------------------------- */
-
 struct io_procs mess_ioprocs =
 {
 	NULL,
@@ -232,8 +224,6 @@ struct io_procs mess_ioprocs =
 
 
 
-
-/* ----------------------------------------------------------------------- */
 
 
 static int device_init_floppy(mess_image *image)
@@ -367,12 +357,6 @@ void specify_extension(char *extbuf, size_t extbuflen, const char *extension)
 
 
 
-/*************************************
- *
- *	Hacks for specific systems
- *
- *************************************/
-
 void floppy_install_unload_proc(mess_image *image, void (*proc)(mess_image *image))
 {
 	struct mess_flopimg *flopimg;
@@ -389,26 +373,20 @@ void floppy_install_tracktranslate_proc(mess_image *image, int (*proc)(mess_imag
 	flopimg->tracktranslate_proc = proc;
 }
 
-/************
- *  Another hack for ti99: Drive track count may differ from medium track count.
- *  It is possible to insert a 40 track medium in an 80 track drive; the TI
- *  controllers read the track count from sector 0 and automatically
- *  apply double steps. Setting the track count of the drive to the medium
- *  track count will lead to unreachable tracks.
- *  This function is called from 99_dsk.c to switch off the lines in
- *  internal_floppy_device_load which set the drive geometry to the medium
- *  geometry.
- *************/
+/**
+ * Another hack for ti99: Drive track count may differ from medium track count.
+ * It is possible to insert a 40 track medium in an 80 track drive; the TI
+ * controllers read the track count from sector 0 and automatically
+ * apply double steps. Setting the track count of the drive to the medium
+ * track count will lead to unreachable tracks.
+ * This function is called from 99_dsk.c to switch off the lines in
+ * internal_floppy_device_load which set the drive geometry to the medium
+ * geometry.
+ */
 void floppy_keep_drive_geometry(void)
 {
 	flopimg_keep_geometry = TRUE;
 }
-
-/*************************************
- *
- *	Device specification function
- *
- *************************************/
 
 void floppy_device_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
 {
@@ -418,7 +396,7 @@ void floppy_device_getinfo(const device_class *devclass, UINT32 state, union dev
 
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:				info->i = IO_FLOPPY; break;
 		case DEVINFO_INT_READABLE:			info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:			info->i = 1; break;
@@ -435,7 +413,7 @@ void floppy_device_getinfo(const device_class *devclass, UINT32 state, union dev
 			info->i = count;
 			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:
 			floppy_options = device_get_info_ptr(devclass, DEVINFO_PTR_FLOPPY_OPTIONS);
 			s = device_temp_str();
@@ -451,7 +429,7 @@ void floppy_device_getinfo(const device_class *devclass, UINT32 state, union dev
 			}
 			break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:				info->init = device_init_floppy; break;
 		case DEVINFO_PTR_LOAD:				info->load = device_load_floppy; break;
 		case DEVINFO_PTR_CREATE:			info->create = device_create_floppy; break;

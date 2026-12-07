@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Philip Bennett
-/***************************************************************************
-
-    Tatsumi TX-1/Buggy Boy hardware
-
-    TX-1 and Buggy Boy cockpit cabinets use three side-by-side monitors.
-    Buggy Boy Junior uses a single monitor.
-    TX-1 tire screech noises are not implemented.
-
-***************************************************************************/
+/*
+ * Tatsumi TX-1/Buggy Boy hardware
+ *
+ * TX-1 and Buggy Boy cockpit cabinets use three side-by-side monitors.
+ * Buggy Boy Junior uses a single monitor.
+ * TX-1 tire screech noises are not implemented.
+ */
 #include "driver.h"
 #include "cpu/z80/z80.h"
 #include "cpu/i86/i86.h"

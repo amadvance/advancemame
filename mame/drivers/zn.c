@@ -1,14 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:smf, R. Belmont
-/***************************************************************************
-
-  Sony ZN1/ZN2 - Arcade PSX Hardware
-  ==================================
-  Driver by smf & R Belmont
-  Board notes by The Guru
-  Thanks to Zinc Team, Amuse & Miguel Angel Horna
-
-***************************************************************************/
+/*
+ * Sony ZN1/ZN2 - Arcade PSX Hardware
+ * Driver by smf & R Belmont
+ * Board notes by The Guru
+ * Thanks to Zinc Team, Amuse & Miguel Angel Horna
+ */
 
 #include <stdarg.h>
 #include "driver.h"
@@ -154,8 +151,10 @@ static void sio_dip_handler( int n_data )
 			if( m_n_dip_bit == 8 )
 			{
 				/* the games wait for the ack before reading each following data byte */
-				/* Ray Storm boots in the test mode when the data byte is acknowledged,
-				   the mcu is not documented well enough to know why */
+				/*
+				 * Ray Storm boots in the test mode when the data byte is acknowledged,
+				 * the mcu is not documented well enough to know why
+				 */
 				if( m_n_dip_byte < 1 && strncmp( Machine->gamedrv->name, "raystorm", 8 ) != 0 )
 				{
 					timer_adjust( dip_timer, TIME_IN_USEC( 50 ), 1, 0 );
@@ -173,13 +172,13 @@ static void sio_dip_handler( int n_data )
 }
 
 /*
-    The MCU (uPD78081) as the znmcu_device of current MAME, on the boards
-    that read analog or trackball inputs through it (Taito G-NET); the
-    other boards keep the DIP switch reads above. Selected when znsecsel
-    bits 7, 3 and 2 are all set; bit 4 asks for the 8 analog inputs, bit 5
-    for the 4 trackball counters. It sends a header byte (data byte count,
-    DIP switches) and the data bytes, with a DSR pulse before each one.
-*/
+ * The MCU (uPD78081) as the znmcu_device of current MAME, on the boards
+ * that read analog or trackball inputs through it (Taito G-NET); the
+ * other boards keep the DIP switch reads above. Selected when znsecsel
+ * bits 7, 3 and 2 are all set; bit 4 asks for the 8 analog inputs, bit 5
+ * for the 4 trackball counters. It sends a header byte (data byte count,
+ * DIP switches) and the data bytes, with a DSR pulse before each one.
+ */
 static int znmcu_enabled;
 static UINT8 znmcu_select, znmcu_sck, znmcu_bit, znmcu_byte, znmcu_databytes;
 static UINT8 znmcu_analog_read, znmcu_trackball_read;
@@ -280,7 +279,9 @@ static void znmcu_select_w( int state )
 	}
 }
 
-/* driver init, after zn_driver_init */
+/**
+ * Driver init, after zn_driver_init
+ */
 static void znmcu_init( UINT16 ( *trackball )( int n ) )
 {
 	znmcu_enabled = 1;
@@ -342,8 +343,10 @@ static WRITE32_HANDLER( znsecsel_w )
 	}
 	else
 	{
-		/* the dips are read from the first bit and the games wait for the ack line
-		   to be pulsed, without it they are stuck in the test mode */
+		/*
+		 * the dips are read from the first bit and the games wait for the ack line
+		 * to be pulsed, without it they are stuck in the test mode
+		 */
 		m_n_dip_bit = 0;
 		m_n_dip_byte = 0;
 		m_b_lastclock = 1;
@@ -397,23 +400,23 @@ static READ32_HANDLER( jamma_5_r )
 static READ32_HANDLER( boardconfig_r )
 {
 	/*
-    ------00 mem=4M
-    ------01 mem=4M
-    ------10 mem=8M
-    ------11 mem=16M
-    -----0-- smem=hM
-    -----1-- smem=2M
-    ----0--- vmem=1M
-    ----1--- vmem=2M
-    000----- rev=-2
-    001----- rev=-1
-    010----- rev=0
-    011----- rev=1
-    100----- rev=2
-    101----- rev=3
-    110----- rev=4
-    111----- rev=5
-    */
+	 * ------00 mem=4M
+	 * ------01 mem=4M
+	 * ------10 mem=8M
+	 * ------11 mem=16M
+	 * -----0-- smem=hM
+	 * -----1-- smem=2M
+	 * ----0--- vmem=1M
+	 * ----1--- vmem=2M
+	 * 000----- rev=-2
+	 * 001----- rev=-1
+	 * 010----- rev=0
+	 * 011----- rev=1
+	 * 100----- rev=2
+	 * 101----- rev=3
+	 * 110----- rev=4
+	 * 111----- rev=5
+	 */
 
 	if( Machine->drv->screen_height == 1024 )
 	{
@@ -438,12 +441,13 @@ static WRITE32_HANDLER( coin_w )
 	if( ACCESSING_LSB32 )
 		zn_coin = data & 0xff;
 
-	/* 0x01=counter
-       0x02=coin lock 1
-       0x08=??
-       0x20=coin lock 2
-       0x80=??
-    */
+	/*
+	 * 0x01=counter
+	 * 0x02=coin lock 1
+	 * 0x08=??
+	 * 0x20=coin lock 2
+	 * 0x80=??
+	 */
 	if( ( data & ~0x23 ) != 0 )
 	{
 		verboselog( 0, "coin_w %08x\n", data );
@@ -500,8 +504,10 @@ static NVRAM_HANDLER( zn_eeprom )
 	nvram_handler_at28c16_0( file, read_or_write );
 	if( !read_or_write && !file && defaults )
 	{
-		/* Keep the native EEPROM's state registration and ID bytes while
-		   supplying the game's factory settings on the first boot. */
+		/*
+		 * Keep the native EEPROM's state registration and ID bytes while
+		 * supplying the game's factory settings on the first boot.
+		 */
 		for( i = 0; i < 0x800; i += 4 )
 			at28c16_32le_0_w( i / 4, defaults[i] | ( defaults[i+1] << 8 ) |
 				( defaults[i+2] << 16 ) | ( (UINT32)defaults[i+3] << 24 ), 0 );
@@ -538,119 +544,116 @@ static void zn_machine_init( void )
 	psx_machine_init();
 }
 
-/*
-Capcom ZN1 generic PCB Layout
-----------------------------
-
-Main board (Standard ZN1 Main Board with Capcom ZN1 BIOS)
-ZN-1 1-659-709-12  COH-1000C
-|--------------------------------------------------------|
-|  LA4705             |---------------------------|      |
-|                     |---------------------------|      |
-|    AKM_AK4310VM      AT28C16                           |
-|  VOL                                                   |
-|       SW1            BIOS                              |
-|  TD62064                                               |
-|  TD62064        PALCE16V8                              |
-|J                                                       |
-|                                                        |
-|A                EPM7032    814260    CXD2922CQ         |
-|                                                        |
-|M                                                       |
-|                                                        |
-|M                                                       |
-|                *                                       |
-|A           DSW                                         |
-|                                CXD8561Q    CXD8530CQ   |
-|                KM4132G271Q-12                          |
-|CN505  CN506                   53.693MHz    67.737MHz   |
-|            CAT702                                      |
-|                                                        |
-|CN504  CN503                                            |
-|                                                        |
-|                                                        |
-|  NEC_78081G503         KM48V514BJ-12   KM48V514BJ-12   |
-|            MC44200FT   KM48V514BJ-12   KM48V514BJ-12   |
-|CN651  CN652            KM48V514BJ-12   KM48V514BJ-12   |
-|                CN654   KM48V514BJ-12   KM48V514BJ-12   |
-|--------------------------------------------------------|
-Notes:
-      CN506 - Connector for optional 3rd player controls
-      CN505 - Connector for optional 4th player controls
-      CN503 - Connector for optional 15kHz external video output (R,G,B,Sync, GND)
-      CN504 - Connector for optional 2nd speaker (for stereo output)
-      CN652 - Connector for optional trackball
-      CN651 - Connector for optional analog controls
-      CN654 - Connector for optional memory card
-      SW1   - Slide switch for stereo or mono sound output
-      DSW   - Dip switch (4 position, defaults all OFF)
-
-      BIOS           - COH1000C.353, Capcom ZN1 BIOS, 4MBit MaskROM type M534002 (SOP40)
-      AT28C16        - Atmel AT28C16 2K x8 EEPROM (SOP24)
-      814260-70      - 256K x16 (4MBit) DRAM (SOJ40)
-      KM4132G271Q-12 - 128K x32 x2 banks (32MBit) SGRAM (QFP100)
-      *              - Unpopulated position for KM4132G271Q-12 SGRAM
-      KM48V514BJ-6   - 512k x8 (4MBit) DRAM (SOJ28)
-      EPM7032        - Altera EPM7032QC44-15 CPLD labelled 'ZN1A' (QFP44)
-      CAT702         - Protection chip labelled 'CP01' (DIP20)
-      PALCE16V8      - PAL, labelled 'ZN1A' (PLCC20)
-
-
-Game board (Gallop Racer)
-
-95681-2
-|--------------------------------------|
-|    |---------------------------|     |
-|    |---------------------------|     |
-|LM833    60MHz              1.3B  8MHz|
-|                                      |
-|                                  Z80 |
-|NE5532        CAPCOM-Q1               |
-|                                      |
-|                                      |
-|TDA1543   93C46   C.P.S.2-B           |
-|                            3.3E  2.2E|
-|                                      |
-|CN2                                   |
-|  CAT702                         8464 |
-|                                      |
-|                                      |
-|  PAL1                                |
-|                                      |
-|               7.5H  6.4H   5.3H  4.2H|
-|  PAL2                                |
-|PAL3                                  |
-|                                      |
-|M54532                                |
-|                                      |
-|                                      |
-|13.7K  12.6K  11.5K  10.4K  9.3K  8.2K|
-|                                      |
-|                                      |
-|--------------------------------------|
-Notes:
-      CN2    - Standard 34 pin CAPCOM connector for extra player controls.
-      CAT702 - protection chip labelled 'CP05' (DIP20)
-      PAL1   - PAL16L8 stamped "CS1CNT"
-      PAL2   - PALCE16V8 stamped "BANK01"
-      PAL3   - PALCE16V8 stamped "CS0CNT"
-      4.2H   - 27C4002 DIP40 EPROM labelled 'GPAJ_04'
-      5.3H   - uPD23C32020CZ 32MBit DIP42 MaskROM labelled 'GRA-05M'
-      6.4H   - uPD23C32020CZ 32MBit DIP42 MaskROM labelled 'GRA-06M'
-      7.5H   - uPD23C32020CZ 32MBit DIP42 MaskROM labelled 'GRA-07M'
-      8464   - 8K x8 SRAM
-      LM833  - National Semiconductor Dual Audio Operational Amplifier
-      NE5532 - Fairchild Semiconductor Dual Operational Amplifier
-      M54532 - Mitsubishi M54532 IC, connected to CN2
-      93C46  - 128Bytes EEPROM
-      TDA1543- PHILIPS Dual 16-bit DAC
-      CAPCOM-Q1 - Q-Sound chip also stamped DL-1425 45570 9420S 40 (C)92 AT&T (PLCC84)
-      C.P.S.2-B - RF5C320 CAPCOM C.P.S.2-B DL-3129 (QFP208)
-      Z80 clock - 4.000MHz
-
-      Unpopulated sockets - 1.3B, 2.2E, 3.3E, 8.2K, 9.3K, 10.4K, 11.5K, 12.6K & 13.7K
-*/
-
+/**
+ * Capcom ZN1 generic PCB Layout
+ *
+ * Main board (Standard ZN1 Main Board with Capcom ZN1 BIOS)
+ * ZN-1 1-659-709-12  COH-1000C
+ * |--------------------------------------------------------|
+ * |  LA4705             |---------------------------|      |
+ * |                     |---------------------------|      |
+ * |    AKM_AK4310VM      AT28C16                           |
+ * |  VOL                                                   |
+ * |       SW1            BIOS                              |
+ * |  TD62064                                               |
+ * |  TD62064        PALCE16V8                              |
+ * |J                                                       |
+ * |                                                        |
+ * |A                EPM7032    814260    CXD2922CQ         |
+ * |                                                        |
+ * |M                                                       |
+ * |                                                        |
+ * |M                                                       |
+ * |                *                                       |
+ * |A           DSW                                         |
+ * |                                CXD8561Q    CXD8530CQ   |
+ * |                KM4132G271Q-12                          |
+ * |CN505  CN506                   53.693MHz    67.737MHz   |
+ * |            CAT702                                      |
+ * |                                                        |
+ * |CN504  CN503                                            |
+ * |                                                        |
+ * |                                                        |
+ * |  NEC_78081G503         KM48V514BJ-12   KM48V514BJ-12   |
+ * |            MC44200FT   KM48V514BJ-12   KM48V514BJ-12   |
+ * |CN651  CN652            KM48V514BJ-12   KM48V514BJ-12   |
+ * |                CN654   KM48V514BJ-12   KM48V514BJ-12   |
+ * |--------------------------------------------------------|
+ * Notes:
+ *       CN506 - Connector for optional 3rd player controls
+ *       CN505 - Connector for optional 4th player controls
+ *       CN503 - Connector for optional 15kHz external video output (R,G,B,Sync, GND)
+ *       CN504 - Connector for optional 2nd speaker (for stereo output)
+ *       CN652 - Connector for optional trackball
+ *       CN651 - Connector for optional analog controls
+ *       CN654 - Connector for optional memory card
+ *       SW1   - Slide switch for stereo or mono sound output
+ *       DSW   - Dip switch (4 position, defaults all OFF)
+ *
+ *       BIOS           - COH1000C.353, Capcom ZN1 BIOS, 4MBit MaskROM type M534002 (SOP40)
+ *       AT28C16        - Atmel AT28C16 2K x8 EEPROM (SOP24)
+ *       814260-70      - 256K x16 (4MBit) DRAM (SOJ40)
+ *       KM4132G271Q-12 - 128K x32 x2 banks (32MBit) SGRAM (QFP100)
+ *       *              - Unpopulated position for KM4132G271Q-12 SGRAM
+ *       KM48V514BJ-6   - 512k x8 (4MBit) DRAM (SOJ28)
+ *       EPM7032        - Altera EPM7032QC44-15 CPLD labelled 'ZN1A' (QFP44)
+ *       CAT702         - Protection chip labelled 'CP01' (DIP20)
+ *       PALCE16V8      - PAL, labelled 'ZN1A' (PLCC20)
+ *
+ * Game board (Gallop Racer)
+ *
+ * 95681-2
+ * |--------------------------------------|
+ * |    |---------------------------|     |
+ * |    |---------------------------|     |
+ * |LM833    60MHz              1.3B  8MHz|
+ * |                                      |
+ * |                                  Z80 |
+ * |NE5532        CAPCOM-Q1               |
+ * |                                      |
+ * |                                      |
+ * |TDA1543   93C46   C.P.S.2-B           |
+ * |                            3.3E  2.2E|
+ * |                                      |
+ * |CN2                                   |
+ * |  CAT702                         8464 |
+ * |                                      |
+ * |                                      |
+ * |  PAL1                                |
+ * |                                      |
+ * |               7.5H  6.4H   5.3H  4.2H|
+ * |  PAL2                                |
+ * |PAL3                                  |
+ * |                                      |
+ * |M54532                                |
+ * |                                      |
+ * |                                      |
+ * |13.7K  12.6K  11.5K  10.4K  9.3K  8.2K|
+ * |                                      |
+ * |                                      |
+ * |--------------------------------------|
+ * Notes:
+ *       CN2    - Standard 34 pin CAPCOM connector for extra player controls.
+ *       CAT702 - protection chip labelled 'CP05' (DIP20)
+ *       PAL1   - PAL16L8 stamped "CS1CNT"
+ *       PAL2   - PALCE16V8 stamped "BANK01"
+ *       PAL3   - PALCE16V8 stamped "CS0CNT"
+ *       4.2H   - 27C4002 DIP40 EPROM labelled 'GPAJ_04'
+ *       5.3H   - uPD23C32020CZ 32MBit DIP42 MaskROM labelled 'GRA-05M'
+ *       6.4H   - uPD23C32020CZ 32MBit DIP42 MaskROM labelled 'GRA-06M'
+ *       7.5H   - uPD23C32020CZ 32MBit DIP42 MaskROM labelled 'GRA-07M'
+ *       8464   - 8K x8 SRAM
+ *       LM833  - National Semiconductor Dual Audio Operational Amplifier
+ *       NE5532 - Fairchild Semiconductor Dual Operational Amplifier
+ *       M54532 - Mitsubishi M54532 IC, connected to CN2
+ *       93C46  - 128Bytes EEPROM
+ *       TDA1543- PHILIPS Dual 16-bit DAC
+ *       CAPCOM-Q1 - Q-Sound chip also stamped DL-1425 45570 9420S 40 (C)92 AT&T (PLCC84)
+ *       C.P.S.2-B - RF5C320 CAPCOM C.P.S.2-B DL-3129 (QFP208)
+ *       Z80 clock - 4.000MHz
+ *
+ *       Unpopulated sockets - 1.3B, 2.2E, 3.3E, 8.2K, 9.3K, 10.4K, 11.5K, 12.6K & 13.7K
+ */
 static READ32_HANDLER( capcom_kickharness1_r )
 {
 	/* required for buttons 4,5&6 */
@@ -701,9 +704,11 @@ DRIVER_INIT( coh1000c )
 		strcmp( Machine->gamedrv->name, "glpracrj" ) == 0 ||
 		strcmp( Machine->gamedrv->name, "glpracr2l" ) == 0 )
 	{
-		/* disable:
-            the QSound CPU for glpracr as it doesn't have any roms &
-            the link cpu for glprac2l as the h/w is not emulated yet. */
+		/*
+		 * disable:
+		 *  the QSound CPU for glpracr as it doesn't have any roms &
+		 *  the link cpu for glprac2l as the h/w is not emulated yet.
+		 */
 		cpunum_suspend( 1, SUSPEND_REASON_DISABLE, 1 );
 	}
 }
@@ -826,146 +831,141 @@ static MACHINE_DRIVER_START( coh1002c )
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
 MACHINE_DRIVER_END
 
-/*
-
-Capcom ZN2 generic PCB Layout
------------------------------
-
-PCB Layouts
------------
-
-1-665-825-11
-ZN-2 COH-3000 (sticker says COH-3002C denoting Capcom ZN2 BIOS version)
-|--------------------------------------------------------|
-|  LA4705             |---------------------------|      |
-|                     |---------------------------|      |
-|    AKM_AK4310VM      AT28C16                           |
-|  VOL                                                   |
-|       S301           BIOS                              |
-|                                                        |
-|                                                        |
-|J                                                       |
-|                                                        |
-|A              814260    CXD2925Q     EPM7064           |
-|                                                        |
-|M                                     67.73MHz          |
-|                                                        |
-|M                                                       |
-|            S551    KM4132G271BQ-8                      |
-|A                                                       |
-|                                CXD8654Q    CXD8661R    |
-|                    KM4132G271BQ-8                      |
-|CN505  CN506                   53.693MHz    100MHz      |
-|            CAT702                                      |
-|                                                        |
-|CN504  CN503                                            |
-|                                                        |
-|            MC44200FT                                   |
-|  NEC_78081G503        KM416V1204BT-L5  KM416V1204BT-L5 |
-|                                                        |
-|CN651  CN652                 *                 *        |
-|                CN654                                   |
-|--------------------------------------------------------|
-Notes:
-      CN506 - Connector for optional 3rd player controls
-      CN505 - Connector for optional 4th player controls
-      CN503 - Connector for optional 15kHz external video output (R,G,B,Sync, GND)
-      CN504 - Connector for optional 2nd speaker (for stereo output)
-      CN652 - Connector for optional trackball
-      CN651 - Connector for optional analog controls
-      CN654 - Connector for optional memory card
-      S301  - Slide switch for stereo or mono sound output
-      S551  - Dip switch (4 position, defaults all OFF)
-
-      BIOS           - COH-3002C.353, Capcom ZN2 BIOS 4MBit MaskROM type M534002 (SOP40)
-      AT28C16        - Atmel AT28C16 2K x8 EEPROM
-      814260-70      - 256K x16 (4MBit) DRAM
-      KM4132G271BQ-8 - 128K x 32Bit x 2 Banks SGRAM
-      KM416V1204BT-L5- 1M x16 EDO DRAM
-      EPM7064        - Altera EPM7064QC100 CPLD (QFP100)
-      CAT702         - Protection chip labelled 'CP10' (DIP20)
-      *              - Unpopulated position for additional KM416V1204BT-L5 RAMs
-
-
-Game board
-(This covers at least Rival Schools and Street Fighter EX2, but likely all Capcom ZN2 games)
-
-97695-1
-|--------------------------------------|
-|    |---------------------------|     |
-|    |---------------------------|     |
-|LM833    60MHz              1.3A  8MHz|
-|                                      |
-|                                  Z80 |
-|NE5532        CAPCOM-Q1               |
-|                                      |
-|                                      |
-|TDA1543   93C46   C.P.S.2-B           |
-|                            3.3E  2.2E|
-|                                      |
-|CN2                                   |
-|  CAT702                      N341256 |
-|                                      |
-|                                      |
-|  PAL1                                |
-|                                      |
-|               7.5H  6.4H   5.3H  4.2H|
-|  PAL2                                |
-|PAL3                                  |
-|                                      |
-|M54532                                |
-|                                      |
-|                                      |
-|13.7K  12.6K  11.5K  10.4K  9.3K  8.2K|
-|                                      |
-|                                      |
-|--------------------------------------|
-Notes:
-      CN2    - Standard 34 pin CAPCOM connector for extra player controls.
-      CAT702 - protection chip
-                               SFEX2 labelled 'CP08' (DIP20)
-                               Rival Schools labelled 'CP06' (DIP20)
-      PAL1   - PAL16L8 stamped "CS1CNT"
-      PAL2   - PALCE16V8 stamped "BANK02"
-      PAL3   - PALCE16V8 stamped "MEMDEC"
-      N341256- 32K x8 SRAM
-      LM833  - National Semiconductor Dual Audio Operational Amplifier
-      NE5532 - Fairchild Semiconductor Dual Operational Amplifier
-      M54532 - Mitsubishi M54532 IC, connected to CN2
-      93C46  - 128Bytes EEPROM
-      TDA1543- PHILIPS Dual 16-bit DAC
-      CAPCOM-Q1 - Q-Sound chip also stamped DL-1425 11008 9741T 74 (C)92 LUCENT (PLCC84)
-      C.P.S.2-B - RF5C320 CAPCOM C.P.S.2-B DL-3129 (QFP208)
-      Z80 clock - 4.000MHz
-      ROMs      -
-                  SFEX2
-                       1.3A   - uPD23C32020CZ 32MBit DIP42 MaskROM labelled 'EX2-01M'
-                       2.2E   - 27C1001 DIP32 EPROM labelled 'EX2_02'
-                       4.2H   - 27C240 DIP40 EPROM labelled 'EX2J_04'
-                       5.3H   - 64MBit DIP42 MaskROM labelled 'EX2-05M'  \
-                       6.4H   - 64MBit DIP42 MaskROM labelled 'EX2-06M'  |
-                       7.5H   - 64MBit DIP42 MaskROM labelled 'EX2-07M'  |  Unknown type manufactured by Sharp
-                       8.2K   - 64MBit DIP42 MaskROM labelled 'EX2-08M'  /
-                       9.3K   - uPD23C32020CZ 32MBit DIP42 MaskROM labelled 'EX2-09M'
-                       Unpopulated sockets on SFEX2 - 3.3E, 10.4K, 11.5K, 12.6K & 13.7K
-
-                  Rival Schools
-                       1.3A   - M533203E 32MBit DIP42 MaskROM labelled 'JST-01M'
-                       2.2E   - 27C1001 DIP32 EPROM labelled 'JST_02'
-                       3.3E   - 27C1001 DIP32 EPROM labelled 'JST_03'
-                       4.2H   - 27C240 DIP40 EPROM labelled 'JSTJ_04A'
-                       5.3H   - M533203E 32MBit DIP42 MaskROM labelled 'JST-05M'
-                       6.4H   - M533203E 32MBit DIP42 MaskROM labelled 'JST-06M'
-                       7.5H   - M533203E 32MBit DIP42 MaskROM labelled 'JST-07M'
-                       8.2K   - TC5332202 32MBit DIP42 MaskROM labelled 'JST-08M'
-                       9.3K   - TC5332202 32MBit DIP42 MaskROM labelled 'JST-09M'
-                       10.4K  - TC5332202 32MBit DIP42 MaskROM labelled 'JST-10M'
-                       11.5K  - GM23C32100A 32MBit DIP42 MaskROM labelled 'JST-11M'
-                       12.6K  - GM23C32100A 32MBit DIP42 MaskROM labelled 'JST-12M'
-                       13.7K  - GM23C32100A 32MBit DIP42 MaskROM labelled 'JST-13M'
-                       Unpopulated sockets on Rival Schools - None
-*/
-
+/**
+ * Capcom ZN2 generic PCB Layout
+ *
+ * PCB Layouts
+ *
+ * 1-665-825-11
+ * ZN-2 COH-3000 (sticker says COH-3002C denoting Capcom ZN2 BIOS version)
+ * |--------------------------------------------------------|
+ * |  LA4705             |---------------------------|      |
+ * |                     |---------------------------|      |
+ * |    AKM_AK4310VM      AT28C16                           |
+ * |  VOL                                                   |
+ * |       S301           BIOS                              |
+ * |                                                        |
+ * |                                                        |
+ * |J                                                       |
+ * |                                                        |
+ * |A              814260    CXD2925Q     EPM7064           |
+ * |                                                        |
+ * |M                                     67.73MHz          |
+ * |                                                        |
+ * |M                                                       |
+ * |            S551    KM4132G271BQ-8                      |
+ * |A                                                       |
+ * |                                CXD8654Q    CXD8661R    |
+ * |                    KM4132G271BQ-8                      |
+ * |CN505  CN506                   53.693MHz    100MHz      |
+ * |            CAT702                                      |
+ * |                                                        |
+ * |CN504  CN503                                            |
+ * |                                                        |
+ * |            MC44200FT                                   |
+ * |  NEC_78081G503        KM416V1204BT-L5  KM416V1204BT-L5 |
+ * |                                                        |
+ * |CN651  CN652                 *                 *        |
+ * |                CN654                                   |
+ * |--------------------------------------------------------|
+ * Notes:
+ *       CN506 - Connector for optional 3rd player controls
+ *       CN505 - Connector for optional 4th player controls
+ *       CN503 - Connector for optional 15kHz external video output (R,G,B,Sync, GND)
+ *       CN504 - Connector for optional 2nd speaker (for stereo output)
+ *       CN652 - Connector for optional trackball
+ *       CN651 - Connector for optional analog controls
+ *       CN654 - Connector for optional memory card
+ *       S301  - Slide switch for stereo or mono sound output
+ *       S551  - Dip switch (4 position, defaults all OFF)
+ *
+ *       BIOS           - COH-3002C.353, Capcom ZN2 BIOS 4MBit MaskROM type M534002 (SOP40)
+ *       AT28C16        - Atmel AT28C16 2K x8 EEPROM
+ *       814260-70      - 256K x16 (4MBit) DRAM
+ *       KM4132G271BQ-8 - 128K x 32Bit x 2 Banks SGRAM
+ *       KM416V1204BT-L5- 1M x16 EDO DRAM
+ *       EPM7064        - Altera EPM7064QC100 CPLD (QFP100)
+ *       CAT702         - Protection chip labelled 'CP10' (DIP20)
+ *       *              - Unpopulated position for additional KM416V1204BT-L5 RAMs
+ *
+ * Game board
+ * (This covers at least Rival Schools and Street Fighter EX2, but likely all Capcom ZN2 games)
+ *
+ * 97695-1
+ * |--------------------------------------|
+ * |    |---------------------------|     |
+ * |    |---------------------------|     |
+ * |LM833    60MHz              1.3A  8MHz|
+ * |                                      |
+ * |                                  Z80 |
+ * |NE5532        CAPCOM-Q1               |
+ * |                                      |
+ * |                                      |
+ * |TDA1543   93C46   C.P.S.2-B           |
+ * |                            3.3E  2.2E|
+ * |                                      |
+ * |CN2                                   |
+ * |  CAT702                      N341256 |
+ * |                                      |
+ * |                                      |
+ * |  PAL1                                |
+ * |                                      |
+ * |               7.5H  6.4H   5.3H  4.2H|
+ * |  PAL2                                |
+ * |PAL3                                  |
+ * |                                      |
+ * |M54532                                |
+ * |                                      |
+ * |                                      |
+ * |13.7K  12.6K  11.5K  10.4K  9.3K  8.2K|
+ * |                                      |
+ * |                                      |
+ * |--------------------------------------|
+ * Notes:
+ *       CN2    - Standard 34 pin CAPCOM connector for extra player controls.
+ *       CAT702 - protection chip
+ *                                SFEX2 labelled 'CP08' (DIP20)
+ *                                Rival Schools labelled 'CP06' (DIP20)
+ *       PAL1   - PAL16L8 stamped "CS1CNT"
+ *       PAL2   - PALCE16V8 stamped "BANK02"
+ *       PAL3   - PALCE16V8 stamped "MEMDEC"
+ *       N341256- 32K x8 SRAM
+ *       LM833  - National Semiconductor Dual Audio Operational Amplifier
+ *       NE5532 - Fairchild Semiconductor Dual Operational Amplifier
+ *       M54532 - Mitsubishi M54532 IC, connected to CN2
+ *       93C46  - 128Bytes EEPROM
+ *       TDA1543- PHILIPS Dual 16-bit DAC
+ *       CAPCOM-Q1 - Q-Sound chip also stamped DL-1425 11008 9741T 74 (C)92 LUCENT (PLCC84)
+ *       C.P.S.2-B - RF5C320 CAPCOM C.P.S.2-B DL-3129 (QFP208)
+ *       Z80 clock - 4.000MHz
+ *       ROMs      -
+ *                   SFEX2
+ *                        1.3A   - uPD23C32020CZ 32MBit DIP42 MaskROM labelled 'EX2-01M'
+ *                        2.2E   - 27C1001 DIP32 EPROM labelled 'EX2_02'
+ *                        4.2H   - 27C240 DIP40 EPROM labelled 'EX2J_04'
+ *                        5.3H   - 64MBit DIP42 MaskROM labelled 'EX2-05M'  \
+ *                        6.4H   - 64MBit DIP42 MaskROM labelled 'EX2-06M'  |
+ *                        7.5H   - 64MBit DIP42 MaskROM labelled 'EX2-07M'  |  Unknown type manufactured by Sharp
+ *                        8.2K   - 64MBit DIP42 MaskROM labelled 'EX2-08M'  /
+ *                        9.3K   - uPD23C32020CZ 32MBit DIP42 MaskROM labelled 'EX2-09M'
+ *                        Unpopulated sockets on SFEX2 - 3.3E, 10.4K, 11.5K, 12.6K & 13.7K
+ *
+ *                   Rival Schools
+ *                        1.3A   - M533203E 32MBit DIP42 MaskROM labelled 'JST-01M'
+ *                        2.2E   - 27C1001 DIP32 EPROM labelled 'JST_02'
+ *                        3.3E   - 27C1001 DIP32 EPROM labelled 'JST_03'
+ *                        4.2H   - 27C240 DIP40 EPROM labelled 'JSTJ_04A'
+ *                        5.3H   - M533203E 32MBit DIP42 MaskROM labelled 'JST-05M'
+ *                        6.4H   - M533203E 32MBit DIP42 MaskROM labelled 'JST-06M'
+ *                        7.5H   - M533203E 32MBit DIP42 MaskROM labelled 'JST-07M'
+ *                        8.2K   - TC5332202 32MBit DIP42 MaskROM labelled 'JST-08M'
+ *                        9.3K   - TC5332202 32MBit DIP42 MaskROM labelled 'JST-09M'
+ *                        10.4K  - TC5332202 32MBit DIP42 MaskROM labelled 'JST-10M'
+ *                        11.5K  - GM23C32100A 32MBit DIP42 MaskROM labelled 'JST-11M'
+ *                        12.6K  - GM23C32100A 32MBit DIP42 MaskROM labelled 'JST-12M'
+ *                        13.7K  - GM23C32100A 32MBit DIP42 MaskROM labelled 'JST-13M'
+ *                        Unpopulated sockets on Rival Schools - None
+ */
 static WRITE32_HANDLER( bank_coh3002c_w )
 {
 	memory_set_bankptr( 2, memory_region( REGION_USER2 ) + 0x400000 + ( data * 0x400000 ) );
@@ -1035,222 +1035,218 @@ static MACHINE_DRIVER_START( coh3002c )
 MACHINE_DRIVER_END
 
 /*
-
-Main board (Standard ZN1 Main Board with Taito ZN1 BIOS)
-ZN-1 1-659-709-12  COH-1000T
-|--------------------------------------------------------|
-|  LA4705             |---------------------------|      |
-|                     |---------------------------|      |
-|    AKM_AK4310VM      AT28C16                           |
-|  VOL                                                   |
-|       SW1            BIOS                              |
-|  TD62064                                               |
-|  TD62064        PALCE16V8                              |
-|J                                                       |
-|                                                        |
-|A                EPM7032    814260    CXD2922CQ         |
-|                                                        |
-|M                                                       |
-|                                                        |
-|M                                                       |
-|                *                                       |
-|A           DSW                                         |
-|                                CXD8561Q    CXD8530CQ   |
-|                KM4132G271Q-12                          |
-|CN505  CN506                   53.693MHz    67.737MHz   |
-|            CAT702                                      |
-|                                                        |
-|CN504  CN503                                            |
-|                                                        |
-|                                                        |
-|  NEC_78081G503         KM48V514BJ-12   KM48V514BJ-12   |
-|            MC44200FT   KM48V514BJ-12   KM48V514BJ-12   |
-|CN651  CN652            KM48V514BJ-12   KM48V514BJ-12   |
-|                CN654   KM48V514BJ-12   KM48V514BJ-12   |
-|--------------------------------------------------------|
-Notes:
-      CN506 - Connector for optional 3rd player controls
-      CN505 - Connector for optional 4th player controls
-      CN503 - Connector for optional 15kHz external video output (R,G,B,Sync, GND)
-      CN504 - Connector for optional 2nd speaker (for stereo output)
-      CN652 - Connector for optional trackball
-      CN651 - Connector for optional analog controls
-      CN654 - Connector for optional memory card
-      SW1   - Slide switch for stereo or mono sound output
-      DSW   - Dip switch (4 position, defaults all OFF)
-
-      BIOS           - COH1000T.353, Taito ZN1 BIOS, 4MBit MaskROM type M534002 (SOP40)
-      AT28C16        - Atmel AT28C16 2K x8 EEPROM (SOP24)
-      814260-70      - 256K x16 (4MBit) DRAM (SOJ40)
-      KM4132G271Q-12 - 128K x32 x2 banks (32MBit) SGRAM (QFP100)
-      *              - Unpopulated position for KM4132G271Q-12 SGRAM
-      KM48V514BJ-6   - 512k x8 (4MBit) DRAM (SOJ28)
-      EPM7032        - Altera EPM7032QC44-15 CPLD labelled 'ZN1A' (QFP44)
-      CAT702         - Protection chip labelled 'TT01' (DIP20)
-      PALCE16V8      - PAL, labelled 'ZN1A' (PLCC20)
-
-
-Game board
-----------
-
-SROM PCB-A
-K11X0643A PSYCHIC FORCE
-M43J0308A 238102270
-|--------------------------------------------|
-|   |---------------------------|            |
-|   |---------------------------|            |
-|                                    IC1     |
-|              CAT702    E22-05.2            |
-|    E18-06                                  |
-|                        E22-10.7            |
-|                                    IC6     |
-| MB3773                                     |
-|                                            |
-|                                            |
-|              |---------|           IC12    |
-| E22-01.15    |TAITO    |                   |
-|              |TC0140SYT|                   |
-|              |         |                   |
-|              |         |          E22-02.16|
-|              |---------|                   |
-|  IC20                     16MHz            |
-|                                   E22-03.19|
-|                    84C000AM-6              |
-|                                            |
-|                                   E22-04.21|
-|TL074                                       |
-|                    LH5268AN-10LL           |
-|    MB87078                         IC27    |
-|                         E22-07.22          |
-|TL074           YM2610                      |
-|      Y3016                                 |
-|--------------------------------------------|
-Notes:
-      IC1, IC6     \
-      IC12, IC20   |   - Unpopulated positions for 16MBit SOP44 MaskROM
-      IC27         /
-      E22-01, E22-02 \
-      E22-03, E22-04 / - 23C16000 16MBit SOP44 MaskROMs
-      E22-05, E22-10   - 27C040 4MBit DIP32 EPROM
-      E22-07           - 27C010 1MBit DIP32 EPROM
-      E18-06           - AMD MACH111 CPLD stamped 'E18-06' (PLCC44)
-      LH5268AN-10LL    - Sharp 8K x8 SRAM (SOP28)
-      CAT702           - Protection chip labelled 'TT03' (DIP20)
-      MB3773           - Power Supply Monitor with Watch Dog Timer (i.e. Reset IC)
-      MB87078          - Electronic Volume Control IC
-      84C000AM-6       - Z80-A; clock 4.000MHz
-      YM2610           - clock 8.000MHz
-
-Main board (Standard ZN1 Main Board with Taito ZN1 BIOS)
-ZN-1 1-659-709-12  COH-1000T
-K11X0831A RAY STORM
-|--------------------------------------------------------|
-|  LA4705             |---------------------------|      |
-|                     |---------------------------|      |
-|    AKM_AK4310VM      AT28C16                           |
-|  VOL                                                   |
-|       SW1            BIOS                              |
-|  TD62064                                               |
-|  TD62064        PALCE16V8                              |
-|J                                                       |
-|                                                        |
-|A                EPM7032    814260    CXD2922CQ         |
-|                                                        |
-|M                                                       |
-|                                                        |
-|M                                                       |
-|                *                                       |
-|A           DSW                                         |
-|                                CXD8561Q    CXD8530CQ   |
-|                KM4132G271Q-12                          |
-|CN505  CN506                   53.693MHz    67.737MHz   |
-|            CAT702                                      |
-|                                                        |
-|CN504  CN503                                            |
-|                                                        |
-|                                                        |
-|  NEC_78081G503         KM48V514BJ-12   KM48V514BJ-12   |
-|            MC44200FT   KM48V514BJ-12   KM48V514BJ-12   |
-|CN651  CN652            KM48V514BJ-12   KM48V514BJ-12   |
-|                CN654   KM48V514BJ-12   KM48V514BJ-12   |
-|--------------------------------------------------------|
-Notes:
-      CN506 - Connector for optional 3rd player controls
-      CN505 - Connector for optional 4th player controls
-      CN503 - Connector for optional 15kHz external video output (R,G,B,Sync, GND)
-      CN504 - Connector for optional 2nd speaker (for stereo output)
-      CN652 - Connector for optional trackball
-      CN651 - Connector for optional analog controls
-      CN654 - Connector for optional memory card
-      SW1   - Slide switch for stereo or mono sound output
-      DSW   - Dip switch (4 position, defaults all OFF)
-
-      BIOS           - COH1000T.353, Taito ZN1 BIOS, 4MBit MaskROM type M534002 (SOP40)
-      AT28C16        - Atmel AT28C16 2K x8 EEPROM (SOP24)
-      814260-70      - 256K x16 (4MBit) DRAM (SOJ40)
-      KM4132G271Q-12 - 128K x32 x2 banks (32MBit) SGRAM (QFP100)
-      *              - Unpopulated position for KM4132G271Q-12 SGRAM
-      KM48V514BJ-6   - 512k x8 (4MBit) DRAM (SOJ28)
-      EPM7032        - Altera EPM7032QC44-15 CPLD labelled 'ZN1A' (QFP44)
-      CAT702         - Protection chip labelled 'TT01' (DIP20)
-      PALCE16V8      - PAL, labelled 'ZN1A' (PLCC20)
-
-
-Game board
-
-ZROM PCB
-K91J0636A RAY STORM
-M43J0311A 241103582
-|--------------------------------------------|
-|   |---------------------------|            |
-|   |---------------------------|            |
-|              CAT702                        |
-|                         E24-06.3           |
-|              E24-01                        |
-|                         E24-05.4   E24-02.1|
-|                                            |
-|  25MHz                                     |
-|                         LH52B256   E24-03.2|
-|      MB3773                                |
-|                    MN1020012A              |
-|                                    IC12    |
-|        MB87078                             |
-|                                            |
-| NJM2100                            IC13    |
-|                                            |
-| NJM2100                                    |
-|                                    IC20    |
-|              ZSG-2        E24-09.14        |
-|                                            |
-|                                    IC21    |
-| TMS57002DPHA                               |
-|                           M66220FP         |
-|                                    IC25    |
-|              IC28   E24-04.27              |
-| LC321664                                   |
-|                            FM1208S         |
-|--------------------------------------------|
-Notes:
-      IC12, IC13 \
-      IC20, IC21  |  - Unpopulated positions for 16MBit SOP44 MaskROM
-      IC25       /
-      IC28           - Unpopulated position for 32MBit SOP44 MaskROM
-      E24-04         - TC5332201 32MBit SOP44 MaskROM
-      E24-02, E24-03 - 23C16000 16MBit SOP44 MaskROM
-      E24-06, E24-05 - M27C4001 4MBit DIP32 EPROM
-      E24-09         - M27C4001 4MBit DIP32 EPROM
-      E24-01         - AMD MACH111 CPLD stamped 'E24-01' (PLCC44)
-      LH52B256       - Sharp 32K x8 SRAM (SOP28)
-      LC321664       - Sanyo 64K x16 EDO DRAM (SOP40)
-      MN1020012A     - Panasonic MN1020012A Sound CPU (QFP128)
-      ZSG-2          - Zoom Corp ZSG-2 sound DSP (QFP100)
-      TMS57002DPHA   - Texas Instruments TMS57002DPHA sound DSP (QFP80)
-      M66220FP       - 256 x8bit Mail-Box Inter-MPU data transfer
-      CAT702         - Protection chip labelled 'TT04' (DIP20)
-      MB3773         - Power Supply Monitor with Watch Dog Timer (i.e. Reset IC)
-      MB87078        - Electronic Volume Control IC
-      FM1208S        - RAMTRON 4096bit Nonvolatile Ferroelectric RAM (512w x 8b)
-*/
+ * Main board (Standard ZN1 Main Board with Taito ZN1 BIOS)
+ * ZN-1 1-659-709-12  COH-1000T
+ * |--------------------------------------------------------|
+ * |  LA4705             |---------------------------|      |
+ * |                     |---------------------------|      |
+ * |    AKM_AK4310VM      AT28C16                           |
+ * |  VOL                                                   |
+ * |       SW1            BIOS                              |
+ * |  TD62064                                               |
+ * |  TD62064        PALCE16V8                              |
+ * |J                                                       |
+ * |                                                        |
+ * |A                EPM7032    814260    CXD2922CQ         |
+ * |                                                        |
+ * |M                                                       |
+ * |                                                        |
+ * |M                                                       |
+ * |                *                                       |
+ * |A           DSW                                         |
+ * |                                CXD8561Q    CXD8530CQ   |
+ * |                KM4132G271Q-12                          |
+ * |CN505  CN506                   53.693MHz    67.737MHz   |
+ * |            CAT702                                      |
+ * |                                                        |
+ * |CN504  CN503                                            |
+ * |                                                        |
+ * |                                                        |
+ * |  NEC_78081G503         KM48V514BJ-12   KM48V514BJ-12   |
+ * |            MC44200FT   KM48V514BJ-12   KM48V514BJ-12   |
+ * |CN651  CN652            KM48V514BJ-12   KM48V514BJ-12   |
+ * |                CN654   KM48V514BJ-12   KM48V514BJ-12   |
+ * |--------------------------------------------------------|
+ * Notes:
+ *       CN506 - Connector for optional 3rd player controls
+ *       CN505 - Connector for optional 4th player controls
+ *       CN503 - Connector for optional 15kHz external video output (R,G,B,Sync, GND)
+ *       CN504 - Connector for optional 2nd speaker (for stereo output)
+ *       CN652 - Connector for optional trackball
+ *       CN651 - Connector for optional analog controls
+ *       CN654 - Connector for optional memory card
+ *       SW1   - Slide switch for stereo or mono sound output
+ *       DSW   - Dip switch (4 position, defaults all OFF)
+ *
+ *       BIOS           - COH1000T.353, Taito ZN1 BIOS, 4MBit MaskROM type M534002 (SOP40)
+ *       AT28C16        - Atmel AT28C16 2K x8 EEPROM (SOP24)
+ *       814260-70      - 256K x16 (4MBit) DRAM (SOJ40)
+ *       KM4132G271Q-12 - 128K x32 x2 banks (32MBit) SGRAM (QFP100)
+ *       *              - Unpopulated position for KM4132G271Q-12 SGRAM
+ *       KM48V514BJ-6   - 512k x8 (4MBit) DRAM (SOJ28)
+ *       EPM7032        - Altera EPM7032QC44-15 CPLD labelled 'ZN1A' (QFP44)
+ *       CAT702         - Protection chip labelled 'TT01' (DIP20)
+ *       PALCE16V8      - PAL, labelled 'ZN1A' (PLCC20)
+ *
+ * Game board
+ *
+ * SROM PCB-A
+ * K11X0643A PSYCHIC FORCE
+ * M43J0308A 238102270
+ * |--------------------------------------------|
+ * |   |---------------------------|            |
+ * |   |---------------------------|            |
+ * |                                    IC1     |
+ * |              CAT702    E22-05.2            |
+ * |    E18-06                                  |
+ * |                        E22-10.7            |
+ * |                                    IC6     |
+ * | MB3773                                     |
+ * |                                            |
+ * |                                            |
+ * |              |---------|           IC12    |
+ * | E22-01.15    |TAITO    |                   |
+ * |              |TC0140SYT|                   |
+ * |              |         |                   |
+ * |              |         |          E22-02.16|
+ * |              |---------|                   |
+ * |  IC20                     16MHz            |
+ * |                                   E22-03.19|
+ * |                    84C000AM-6              |
+ * |                                            |
+ * |                                   E22-04.21|
+ * |TL074                                       |
+ * |                    LH5268AN-10LL           |
+ * |    MB87078                         IC27    |
+ * |                         E22-07.22          |
+ * |TL074           YM2610                      |
+ * |      Y3016                                 |
+ * |--------------------------------------------|
+ * Notes:
+ *       IC1, IC6     \
+ *       IC12, IC20   |   - Unpopulated positions for 16MBit SOP44 MaskROM
+ *       IC27         /
+ *       E22-01, E22-02 \
+ *       E22-03, E22-04 / - 23C16000 16MBit SOP44 MaskROMs
+ *       E22-05, E22-10   - 27C040 4MBit DIP32 EPROM
+ *       E22-07           - 27C010 1MBit DIP32 EPROM
+ *       E18-06           - AMD MACH111 CPLD stamped 'E18-06' (PLCC44)
+ *       LH5268AN-10LL    - Sharp 8K x8 SRAM (SOP28)
+ *       CAT702           - Protection chip labelled 'TT03' (DIP20)
+ *       MB3773           - Power Supply Monitor with Watch Dog Timer (i.e. Reset IC)
+ *       MB87078          - Electronic Volume Control IC
+ *       84C000AM-6       - Z80-A; clock 4.000MHz
+ *       YM2610           - clock 8.000MHz
+ *
+ * Main board (Standard ZN1 Main Board with Taito ZN1 BIOS)
+ * ZN-1 1-659-709-12  COH-1000T
+ * K11X0831A RAY STORM
+ * |--------------------------------------------------------|
+ * |  LA4705             |---------------------------|      |
+ * |                     |---------------------------|      |
+ * |    AKM_AK4310VM      AT28C16                           |
+ * |  VOL                                                   |
+ * |       SW1            BIOS                              |
+ * |  TD62064                                               |
+ * |  TD62064        PALCE16V8                              |
+ * |J                                                       |
+ * |                                                        |
+ * |A                EPM7032    814260    CXD2922CQ         |
+ * |                                                        |
+ * |M                                                       |
+ * |                                                        |
+ * |M                                                       |
+ * |                *                                       |
+ * |A           DSW                                         |
+ * |                                CXD8561Q    CXD8530CQ   |
+ * |                KM4132G271Q-12                          |
+ * |CN505  CN506                   53.693MHz    67.737MHz   |
+ * |            CAT702                                      |
+ * |                                                        |
+ * |CN504  CN503                                            |
+ * |                                                        |
+ * |                                                        |
+ * |  NEC_78081G503         KM48V514BJ-12   KM48V514BJ-12   |
+ * |            MC44200FT   KM48V514BJ-12   KM48V514BJ-12   |
+ * |CN651  CN652            KM48V514BJ-12   KM48V514BJ-12   |
+ * |                CN654   KM48V514BJ-12   KM48V514BJ-12   |
+ * |--------------------------------------------------------|
+ * Notes:
+ *       CN506 - Connector for optional 3rd player controls
+ *       CN505 - Connector for optional 4th player controls
+ *       CN503 - Connector for optional 15kHz external video output (R,G,B,Sync, GND)
+ *       CN504 - Connector for optional 2nd speaker (for stereo output)
+ *       CN652 - Connector for optional trackball
+ *       CN651 - Connector for optional analog controls
+ *       CN654 - Connector for optional memory card
+ *       SW1   - Slide switch for stereo or mono sound output
+ *       DSW   - Dip switch (4 position, defaults all OFF)
+ *
+ *       BIOS           - COH1000T.353, Taito ZN1 BIOS, 4MBit MaskROM type M534002 (SOP40)
+ *       AT28C16        - Atmel AT28C16 2K x8 EEPROM (SOP24)
+ *       814260-70      - 256K x16 (4MBit) DRAM (SOJ40)
+ *       KM4132G271Q-12 - 128K x32 x2 banks (32MBit) SGRAM (QFP100)
+ *       *              - Unpopulated position for KM4132G271Q-12 SGRAM
+ *       KM48V514BJ-6   - 512k x8 (4MBit) DRAM (SOJ28)
+ *       EPM7032        - Altera EPM7032QC44-15 CPLD labelled 'ZN1A' (QFP44)
+ *       CAT702         - Protection chip labelled 'TT01' (DIP20)
+ *       PALCE16V8      - PAL, labelled 'ZN1A' (PLCC20)
+ *
+ * Game board
+ *
+ * ZROM PCB
+ * K91J0636A RAY STORM
+ * M43J0311A 241103582
+ * |--------------------------------------------|
+ * |   |---------------------------|            |
+ * |   |---------------------------|            |
+ * |              CAT702                        |
+ * |                         E24-06.3           |
+ * |              E24-01                        |
+ * |                         E24-05.4   E24-02.1|
+ * |                                            |
+ * |  25MHz                                     |
+ * |                         LH52B256   E24-03.2|
+ * |      MB3773                                |
+ * |                    MN1020012A              |
+ * |                                    IC12    |
+ * |        MB87078                             |
+ * |                                            |
+ * | NJM2100                            IC13    |
+ * |                                            |
+ * | NJM2100                                    |
+ * |                                    IC20    |
+ * |              ZSG-2        E24-09.14        |
+ * |                                            |
+ * |                                    IC21    |
+ * | TMS57002DPHA                               |
+ * |                           M66220FP         |
+ * |                                    IC25    |
+ * |              IC28   E24-04.27              |
+ * | LC321664                                   |
+ * |                            FM1208S         |
+ * |--------------------------------------------|
+ * Notes:
+ *       IC12, IC13 \
+ *       IC20, IC21  |  - Unpopulated positions for 16MBit SOP44 MaskROM
+ *       IC25       /
+ *       IC28           - Unpopulated position for 32MBit SOP44 MaskROM
+ *       E24-04         - TC5332201 32MBit SOP44 MaskROM
+ *       E24-02, E24-03 - 23C16000 16MBit SOP44 MaskROM
+ *       E24-06, E24-05 - M27C4001 4MBit DIP32 EPROM
+ *       E24-09         - M27C4001 4MBit DIP32 EPROM
+ *       E24-01         - AMD MACH111 CPLD stamped 'E24-01' (PLCC44)
+ *       LH52B256       - Sharp 32K x8 SRAM (SOP28)
+ *       LC321664       - Sanyo 64K x16 EDO DRAM (SOP40)
+ *       MN1020012A     - Panasonic MN1020012A Sound CPU (QFP128)
+ *       ZSG-2          - Zoom Corp ZSG-2 sound DSP (QFP100)
+ *       TMS57002DPHA   - Texas Instruments TMS57002DPHA sound DSP (QFP80)
+ *       M66220FP       - 256 x8bit Mail-Box Inter-MPU data transfer
+ *       CAT702         - Protection chip labelled 'TT04' (DIP20)
+ *       MB3773         - Power Supply Monitor with Watch Dog Timer (i.e. Reset IC)
+ *       MB87078        - Electronic Volume Control IC
+ *       FM1208S        - RAMTRON 4096bit Nonvolatile Ferroelectric RAM (512w x 8b)
+ */
 
 static size_t taitofx1_eeprom_size1 = 0;
 static UINT8 *taitofx1_eeprom1 = NULL;
@@ -1410,7 +1406,9 @@ static ADDRESS_MAP_START( fx1a_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf200, 0xf200) AM_WRITE(fx1a_sound_bankswitch_w)
 ADDRESS_MAP_END
 
-/* handler called by the YM2610 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the YM2610 emulator when the internal timers cause an IRQ
+ */
 static void irq_handler(int irq)
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -1560,42 +1558,40 @@ static MACHINE_DRIVER_START( coh1000tb )
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
 MACHINE_DRIVER_END
 
-/***************************************************************************
-
-  Taito G-NET (COH-3002T ZN-2 / COH-1002T ZN-1 with 2MB VRAM), from the
-  taitogn.cpp driver of current MAME (Olivier Galibert, smf)
-
-  The game is on a PC card (an ATA flash card, most of them locked by a
-  Taito key) behind a Ricoh RF5C296. At power-up the BIOS checks the card:
-  when the flash memories do not hold its game, it copies it into them
-  (U30 the sub BIOS, U27 the MN10200 program, U56/U55/U29 the ZSG-2
-  samples), which takes a minute or more ("Loading now"). The flashes are
-  kept in the NVRAM, so the following boots are immediate.
-
-  0x1f000000-0x1f7fffff: a bank, bit 2 of the control register and JP1:
-    bank 0: U30 sub BIOS, 0x200000 the card attribute memory, 0x300000
-            U27 (MN10200 program)
-    bank 1, 3: the three sample flashes
-    bank 2: the BIOS EPROM (the flasher on the mod BIOS boards), 0x100000
-            U27, 0x200000 U30
-  0x1fb00000: the RF5C296 I/O space (the ATA registers of the card)
-  0x1fb40000: control: bit 5 watchdog, bit 4 sound reset, bit 2 bank
-  Sound: the Taito Zoom board of the FX-1B on the main board, its program
-  and samples in the flashes, and the PSX SPU.
-
-  Differences from MAME:
-  - JP1 has an "Auto" setting, the default of the games that boot the
-    flasher of the BIOS EPROM: on while U30 holds what it comes with, then
-    off once the flasher has written it, with the restart (power off) that
-    the flasher asks for.
-  - the IRQ hack of Space Invaders Anniversary and Kollon uses a PC hook of
-    the PSX CPU instead of a read tap.
-  - Ray Storm reads the DIP switch byte of the MCU without the data byte
-    count, as on the FX-1, else it boots in the test mode (as in MAME).
-  - the Mawasunda lamps and weights and the coin counters are not
-    emulated.
-
-***************************************************************************/
+/*
+ * Taito G-NET (COH-3002T ZN-2 / COH-1002T ZN-1 with 2MB VRAM), from the
+ * taitogn.cpp driver of current MAME (Olivier Galibert, smf)
+ *
+ * The game is on a PC card (an ATA flash card, most of them locked by a
+ * Taito key) behind a Ricoh RF5C296. At power-up the BIOS checks the card:
+ * when the flash memories do not hold its game, it copies it into them
+ * (U30 the sub BIOS, U27 the MN10200 program, U56/U55/U29 the ZSG-2
+ * samples), which takes a minute or more ("Loading now"). The flashes are
+ * kept in the NVRAM, so the following boots are immediate.
+ *
+ * 0x1f000000-0x1f7fffff: a bank, bit 2 of the control register and JP1:
+ *   bank 0: U30 sub BIOS, 0x200000 the card attribute memory, 0x300000
+ *           U27 (MN10200 program)
+ *   bank 1, 3: the three sample flashes
+ *   bank 2: the BIOS EPROM (the flasher on the mod BIOS boards), 0x100000
+ *           U27, 0x200000 U30
+ * 0x1fb00000: the RF5C296 I/O space (the ATA registers of the card)
+ * 0x1fb40000: control: bit 5 watchdog, bit 4 sound reset, bit 2 bank
+ * Sound: the Taito Zoom board of the FX-1B on the main board, its program
+ * and samples in the flashes, and the PSX SPU.
+ *
+ * Differences from MAME:
+ * - JP1 has an "Auto" setting, the default of the games that boot the
+ *   flasher of the BIOS EPROM: on while U30 holds what it comes with, then
+ *   off once the flasher has written it, with the restart (power off) that
+ *   the flasher asks for.
+ * - the IRQ hack of Space Invaders Anniversary and Kollon uses a PC hook of
+ *   the PSX CPU instead of a read tap.
+ * - Ray Storm reads the DIP switch byte of the MCU without the data byte
+ *   count, as on the FX-1, else it boots in the test mode (as in MAME).
+ * - the Mawasunda lamps and weights and the coin counters are not
+ *   emulated.
+ */
 
 #define GNET_FLASH_FIRM			( 0 )	/* U30, TE28F160: the sub BIOS */
 #define GNET_FLASH_ZOOMPROG		( 1 )	/* U27, E28F400B: the MN10200 program */
@@ -1623,7 +1619,9 @@ static UINT8 gnet_zoom_reset;	/* the MN10200 reset line */
 static UINT8 gnet_zn2_spu_hack;
 static UINT16 gnet_mawasunda_trackball[ 2 ];
 
-/* the bank window: byte address in it, 16-bit accesses */
+/**
+ * The bank window: byte address in it, 16-bit accesses
+ */
 static UINT16 gnet_bank_r16( UINT32 a, UINT16 mem_mask )
 {
 	switch( gnet_bank )
@@ -1735,13 +1733,13 @@ static void gnet_bank_update( void )
 	gnet_bank = ( ( gnet_control >> 2 ) & 1 ) | ( gnet_jp1 << 1 );
 }
 
-/*
-    JP1 on boots the flasher of the BIOS EPROM (the mod BIOS boards, and the
-    v2 BIOS of the Compact Flash games), which writes U30 and asks to turn
-    the power off; with JP1 off the board then boots from U30 and copies
-    the card. "Auto" is on while U30 holds what it comes with, off once the
-    flasher has written it.
-*/
+/**
+ * JP1 on boots the flasher of the BIOS EPROM (the mod BIOS boards, and the
+ * v2 BIOS of the Compact Flash games), which writes U30 and asks to turn
+ * the power off; with JP1 off the board then boots from U30 and copies
+ * the card. "Auto" is on while U30 holds what it comes with, off once the
+ * flasher has written it.
+ */
 static void gnet_jp1_update( void )
 {
 	gnet_jp1 = readinputportbytag( "JP1" ) & 3;
@@ -1752,7 +1750,9 @@ static void gnet_jp1_update( void )
 }
 
 /* Auto: the flasher has written U30 and has been idle for 3 seconds (it */
-/* only shows its message, kicking the watchdog): the power off of the board */
+/**
+ * Only shows its message, kicking the watchdog): the power off of the board
+ */
 static void gnet_jp1_auto_check( void )
 {
 	if( gnet_jp1_auto && gnet_jp1 && gnet_flash_write_time >= 0 && timer_get_time() - gnet_flash_write_time > 3.0 )
@@ -1828,7 +1828,9 @@ static READ32_HANDLER( gnet_1fb70000_r )
 	return 2;
 }
 
-/* P4: the mahjong panel, its rows on the coin register bits 2, 3, 6, 7 */
+/**
+ * P4: the mahjong panel, its rows on the coin register bits 2, 3, 6, 7
+ */
 static READ32_HANDLER( gnet_mahjong_r )
 {
 	UINT32 data = 0xff;
@@ -1840,7 +1842,9 @@ static READ32_HANDLER( gnet_mahjong_r )
 	return data | 0xffffff00;
 }
 
-/* Mawasunda: the two handles turn the MCU trackball counters */
+/**
+ * Mawasunda: the two handles turn the MCU trackball counters
+ */
 static UINT16 gnet_mawasunda_trackball_r( int n )
 {
 	if( n > 1 )
@@ -1850,14 +1854,18 @@ static UINT16 gnet_mawasunda_trackball_r( int n )
 	return gnet_mawasunda_trackball[ n ];
 }
 
-/* ZN-2: bit 3 toggles at each read (MAME zn2_spu_hack_r) */
+/**
+ * ZN-2: bit 3 toggles at each read (MAME zn2_spu_hack_r)
+ */
 static READ32_HANDLER( gnet_zn2_spu_hack_r )
 {
 	gnet_zn2_spu_hack ^= 8;
 	return gnet_zn2_spu_hack;
 }
 
-/* the flashes as MAME starts them: U30 from the ROM, the others erased */
+/**
+ * The flashes as MAME starts them: U30 from the ROM, the others erased
+ */
 static void gnet_flash_default( void )
 {
 	int i;
@@ -1899,7 +1907,9 @@ static void taitogn_postload( void )
 
 /* Space Invaders Anniversary, Kollon: the IRQs are still enabled while the */
 /* game clears its BSS. As MAME (ttgnirq_state) they are masked when the game */
-/* code starts, at 0x80010008 */
+/**
+ * Code starts, at 0x80010008
+ */
 static void gnet_irq_hack_hook( void )
 {
 	psx_irq_w( 1, 0, 0 );	/* 0x1f801074, the IRQ mask */
@@ -1968,7 +1978,9 @@ static void taitogn_init( int card, int has_zoom, int variant )
 	state_save_register_func_postload( taitogn_postload );
 }
 
-/* the card of each game, and whether it has the Zoom sound */
+/**
+ * The card of each game, and whether it has the Zoom sound
+ */
 static DRIVER_INIT( coh3002t )		{ taitogn_init( ATAFLASH_TAITO_PCCARD1, 1, GNET_STANDARD ); }
 static DRIVER_INIT( coh3002t_nz )	{ taitogn_init( ATAFLASH_TAITO_PCCARD1, 0, GNET_STANDARD ); }
 static DRIVER_INIT( coh3002t_t2 )	{ taitogn_init( ATAFLASH_TAITO_PCCARD2, 1, GNET_STANDARD ); }
@@ -2051,120 +2063,116 @@ static MACHINE_DRIVER_START( coh1002t )
 MACHINE_DRIVER_END
 
 /*
-
-Primal Rage 2
-Atari, 1996
-
-This game runs on Sony ZN1 hardware with a custom Atari top board.
-
-
-PCB Layout
-----------
-
-Main board (Standard ZN1 Main Board with Atari BIOS)
-
-ZN-1 1-659-709-12  COH-1000W
-|--------------------------------------------------------|
-|  LA4705             |---------------------------|      |
-|                     |---------------------------|      |
-|    AKM_AK4310VM      AT28C16                           |
-|  VOL                                                   |
-|       SW1            BIOS                              |
-|  TD62064                                               |
-|  TD62064        PALCE16V8                              |
-|J                                                       |
-|                                                        |
-|A                EPM7032    814260    CXD2922CQ         |
-|                                                        |
-|M                                                       |
-|                                                        |
-|M                                                       |
-|                KM4132G271Q-12                          |
-|A           DSW                                         |
-|                                CXD8561Q    CXD8530CQ   |
-|                KM4132G271Q-12                          |
-|CN505  CN506                   53.693MHz    67.737MHz   |
-|            CAT702                                      |
-|                                                        |
-|CN504  CN503                                            |
-|                                                        |
-|                                                        |
-|  NEC_78081G503         KM48V2104AT-6   KM48V2104AT-6   |
-|            MC44200FT   KM48V2104AT-6   KM48V2104AT-6   |
-|CN651  CN652                 *                *         |
-|                CN654        *                *         |
-|--------------------------------------------------------|
-Notes:
-      CN506 - Connector for optional 3rd player controls
-      CN505 - Connector for optional 4th player controls
-      CN503 - Connector for optional 15kHz external video output (R,G,B,Sync, GND)
-      CN504 - Connector for optional 2nd speaker (for stereo output)
-      CN652 - Connector for optional trackball
-      CN651 - Connector for optional analog controls
-      CN654 - Connector for optional memory card
-      SW1   - Slide switch for stereo or mono sound output
-      DSW   - Dip switch (4 position, defaults all OFF)
-
-      BIOS           - COH1000W.353, Atari ZN1 BIOS, 4MBit MaskROM type M534002 (SOP40)
-      AT28C16        - Atmel AT28C16 2K x8 EEPROM (SOP24)
-      814260-70      - 256K x16 (4MBit) DRAM (SOJ40)
-      KM4132G271Q-12 - 128K x32 x2 banks (32MBit) SGRAM (QFP100)
-      KM48V2104AT-6  - Bank0: 2M x8 (16MBit) DRAM (SOP28).
-                       * - Note Bank1 is empty.
-      EPM7032        - Altera EPM7032QC44-15 CPLD labelled 'ZN1A' (QFP44)
-      CAT702         - Protection chip labelled 'TW01' (DIP20)
-      PALCE16V8      - PAL, labelled 'ZN1A' (PLCC20)
-
-
-Game board
-
-PSXTRA A055056-   055053-01 REV 1
-Also printed on the board near the ROMs is....
-"IM FEELING A LITTLE ANXIOUS, IF YOU KNOW WHAT I MEAN..."
-|--------------------------------------|
-|    |---------------------------|     |
-|    |---------------------------|     |
-|                                      |
-|CAT702                           JGUN1|
-|                                      |
-|                                      |
-|                           *1    JGUN2|
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|   DS1232S                       LED  |
-|LED                                   |
-|                                 IDE1 |
-|                VT83C461              |
-|                                      |
-|   EPM7160ELC84                       |
-|                                      |
-|                                 IDE2 |
-|                                      |
-|                                      |
-|*2                                    |
-|PR2_036.U14   PR2_036.U16          NW1|
-|      PR2_036.U15    PR2_036.U17   NW2|
-|                            2631      |
-|                            2631   NW3|
-|--------------------------------------|
-Notes:
-      CAT702              - protection chip labelled 'TW02' (DIP20)
-      JGUN1, JGUN2        - Connector for optional gun controllers
-      ROMs U14 thru U17   - 27C040 EPROM
-      DS1232S             - Dallas DS1232 (reset IC, SOIC16)
-      VT83C461            - VIA VT83C461 (IDE Hard Drive controller, QFP100)
-      EPM7160ELC84        - Altera MAX EPM7160ELC84-10 (PLCC84 CPLD, labelled 'PSX PiD 9-19-96 2FDA')
-      IDE1, IDE2          - 40 pin IDE Hard Drive connector, using Quantum Fireball 1080AT 1GB IDE hard drive.
-      NW1                 - 8 pin RJ45 network connector labelled "SERIN"
-      NW2                 - 8 pin RJ45 network connector labelled "SEROUT
-      NW3                 - 8 pin RJ45 network connector labelled "SLONET"
-      2631                - ICPL2631 IC (DIP8 x2)
-      *1                  - Unpopulated position for PLCC44 IC
-      *2                  - Unpopulated DIP28 socket
-*/
+ * Primal Rage 2
+ * Atari, 1996
+ *
+ * This game runs on Sony ZN1 hardware with a custom Atari top board.
+ *
+ * PCB Layout
+ *
+ * Main board (Standard ZN1 Main Board with Atari BIOS)
+ *
+ * ZN-1 1-659-709-12  COH-1000W
+ * |--------------------------------------------------------|
+ * |  LA4705             |---------------------------|      |
+ * |                     |---------------------------|      |
+ * |    AKM_AK4310VM      AT28C16                           |
+ * |  VOL                                                   |
+ * |       SW1            BIOS                              |
+ * |  TD62064                                               |
+ * |  TD62064        PALCE16V8                              |
+ * |J                                                       |
+ * |                                                        |
+ * |A                EPM7032    814260    CXD2922CQ         |
+ * |                                                        |
+ * |M                                                       |
+ * |                                                        |
+ * |M                                                       |
+ * |                KM4132G271Q-12                          |
+ * |A           DSW                                         |
+ * |                                CXD8561Q    CXD8530CQ   |
+ * |                KM4132G271Q-12                          |
+ * |CN505  CN506                   53.693MHz    67.737MHz   |
+ * |            CAT702                                      |
+ * |                                                        |
+ * |CN504  CN503                                            |
+ * |                                                        |
+ * |                                                        |
+ * |  NEC_78081G503         KM48V2104AT-6   KM48V2104AT-6   |
+ * |            MC44200FT   KM48V2104AT-6   KM48V2104AT-6   |
+ * |CN651  CN652                 *                *         |
+ * |                CN654        *                *         |
+ * |--------------------------------------------------------|
+ * Notes:
+ *       CN506 - Connector for optional 3rd player controls
+ *       CN505 - Connector for optional 4th player controls
+ *       CN503 - Connector for optional 15kHz external video output (R,G,B,Sync, GND)
+ *       CN504 - Connector for optional 2nd speaker (for stereo output)
+ *       CN652 - Connector for optional trackball
+ *       CN651 - Connector for optional analog controls
+ *       CN654 - Connector for optional memory card
+ *       SW1   - Slide switch for stereo or mono sound output
+ *       DSW   - Dip switch (4 position, defaults all OFF)
+ *
+ *       BIOS           - COH1000W.353, Atari ZN1 BIOS, 4MBit MaskROM type M534002 (SOP40)
+ *       AT28C16        - Atmel AT28C16 2K x8 EEPROM (SOP24)
+ *       814260-70      - 256K x16 (4MBit) DRAM (SOJ40)
+ *       KM4132G271Q-12 - 128K x32 x2 banks (32MBit) SGRAM (QFP100)
+ *       KM48V2104AT-6  - Bank0: 2M x8 (16MBit) DRAM (SOP28).
+ *                        * - Note Bank1 is empty.
+ *       EPM7032        - Altera EPM7032QC44-15 CPLD labelled 'ZN1A' (QFP44)
+ *       CAT702         - Protection chip labelled 'TW01' (DIP20)
+ *       PALCE16V8      - PAL, labelled 'ZN1A' (PLCC20)
+ *
+ * Game board
+ *
+ * PSXTRA A055056-   055053-01 REV 1
+ * Also printed on the board near the ROMs is....
+ * "IM FEELING A LITTLE ANXIOUS, IF YOU KNOW WHAT I MEAN..."
+ * |--------------------------------------|
+ * |    |---------------------------|     |
+ * |    |---------------------------|     |
+ * |                                      |
+ * |CAT702                           JGUN1|
+ * |                                      |
+ * |                                      |
+ * |                           *1    JGUN2|
+ * |                                      |
+ * |                                      |
+ * |                                      |
+ * |                                      |
+ * |                                      |
+ * |   DS1232S                       LED  |
+ * |LED                                   |
+ * |                                 IDE1 |
+ * |                VT83C461              |
+ * |                                      |
+ * |   EPM7160ELC84                       |
+ * |                                      |
+ * |                                 IDE2 |
+ * |                                      |
+ * |                                      |
+ * |*2                                    |
+ * |PR2_036.U14   PR2_036.U16          NW1|
+ * |      PR2_036.U15    PR2_036.U17   NW2|
+ * |                            2631      |
+ * |                            2631   NW3|
+ * |--------------------------------------|
+ * Notes:
+ *       CAT702              - protection chip labelled 'TW02' (DIP20)
+ *       JGUN1, JGUN2        - Connector for optional gun controllers
+ *       ROMs U14 thru U17   - 27C040 EPROM
+ *       DS1232S             - Dallas DS1232 (reset IC, SOIC16)
+ *       VT83C461            - VIA VT83C461 (IDE Hard Drive controller, QFP100)
+ *       EPM7160ELC84        - Altera MAX EPM7160ELC84-10 (PLCC84 CPLD, labelled 'PSX PiD 9-19-96 2FDA')
+ *       IDE1, IDE2          - 40 pin IDE Hard Drive connector, using Quantum Fireball 1080AT 1GB IDE hard drive.
+ *       NW1                 - 8 pin RJ45 network connector labelled "SERIN"
+ *       NW2                 - 8 pin RJ45 network connector labelled "SEROUT
+ *       NW3                 - 8 pin RJ45 network connector labelled "SLONET"
+ *       2631                - ICPL2631 IC (DIP8 x2)
+ *       *1                  - Unpopulated position for PLCC44 IC
+ *       *2                  - Unpopulated DIP28 socket
+ */
 
 /* Atari COH-1000W: VT83C461 IDE, PSX IRQ 10 and DMA channel 5. */
 static UINT16 atari_irqctrl;
@@ -2195,8 +2203,10 @@ static WRITE32_HANDLER( atari_irqctrl_w )
 	atari_irqctrl = control & 0xffff;
 }
 
-/* Reading the low half consumes a complete IDE dword and latches its high
-   half; reading only the high half must not advance to another disk word. */
+/**
+ * Reading the low half consumes a complete IDE dword and latches its high
+ * half; reading only the high half must not advance to another disk word.
+ */
 static READ32_HANDLER( atari_ide32_r )
 {
 	UINT32 result = 0xffffffff;
@@ -2338,153 +2348,147 @@ static MACHINE_DRIVER_START( coh1000w )
 	MDRV_SOUND_ROUTE(1, "right", 0.35)
 MACHINE_DRIVER_END
 
-/*
-
-Main board (Standard ZN1 Main Board with Raizing/8ing BIOS)
-
-ZN-1 1-659-709-12  COH-1002E
-|--------------------------------------------------------|
-|  LA4705             |---------------------------|      |
-|                     |---------------------------|      |
-|    AKM_AK4310VM      AT28C16                           |
-|  VOL                                                   |
-|       SW1            BIOS                              |
-|  TD62064                                               |
-|  TD62064        PALCE16V8                              |
-|J                                                       |
-|                                                        |
-|A                EPM7032    814260    CXD2925Q          |
-|                                                        |
-|M                                                       |
-|                                                        |
-|M                                                       |
-|                KM4132G271Q-12                          |
-|A           DSW                                         |
-|                                CXD8561BQ   CXD8530CQ   |
-|                KM4132G271Q-12                          |
-|CN505  CN506                   53.693MHz    67.737MHz   |
-|            CAT702                                      |
-|                                                        |
-|CN504  CN503                                            |
-|                                                        |
-|                                                        |
-|  NEC_78081G503         KM48V514BJ-12   KM48V514BJ-12   |
-|            MC44200FT   KM48V514BJ-12   KM48V514BJ-12   |
-|CN651  CN652            KM48V514BJ-12   KM48V514BJ-12   |
-|                CN654   KM48V514BJ-12   KM48V514BJ-12   |
-|--------------------------------------------------------|
-Notes:
-      CN506 - Connector for optional 3rd player controls
-      CN505 - Connector for optional 4th player controls
-      CN503 - Connector for optional 15kHz external video output (R,G,B,Sync, GND)
-      CN504 - Connector for optional 2nd speaker (for stereo output)
-      CN652 - Connector for optional trackball
-      CN651 - Connector for optional analog controls
-      CN654 - Connector for optional memory card
-      SW1   - Slide switch for stereo or mono sound output
-      DSW   - Dip switch (4 position, defaults all OFF)
-
-      BIOS           - COH1002E.353, Raizing/8ing ZN1 BIOS, 4MBit MaskROM type M53402CZ (SOP40)
-      AT28C16        - Atmel AT28C16 2K x8 EEPROM (SOP24)
-      814260-70      - 256K x16 (4MBit) DRAM (SOJ40)
-      KM4132G271Q-12 - 128K x32 x2 banks (32MBit) SGRAM (QFP100)
-      KM48V514BJ-6   - 512k x8 (4MBit) DRAM (SOJ28)
-      EPM7032        - Altera EPM7032QC44-15 CPLD labelled 'ZN1A' (QFP44)
-      CAT702         - Protection chip labelled 'ET01' (DIP20)
-      PALCE16V8      - PAL, labelled 'ZN1A' (PLCC20)
-
-
-Beastorizer Game board
-
-RA9701 SUB
-|--------------------------------------|
-|    |---------------------------|     |
-|    |---------------------------|     |
-|NJM2060   RA-B.ROAR-1.217             |
-|                    CAT702  GAL16V8B  |
-|                                      |
-|NJM2060                     B.ROAR.212|
-|YAC513    RA-B.ROAR-2.216             |
-|                                      |
-|                                      |
-|                            B.ROAR.214|
-|          MAIN_IF2                    |
-|                                      |
-|                                      |
-|                            B.ROAR.213|
-|                                      |
-|          SUB_IF2                     |
-|                                      |
-|16.93MHz                    B.ROAR.215|
-|  YMF271-F                            |
-|  (QFP128)                            |
-|                                      |
-|                            B.ROAR.042|
-| RA-B.ROAR-3.326                      |
-|                                      |
-|                                      |
-|  TMP68HC000N-16            B.ROAR.046|
-|12MHz                 M628032  M628032|
-|--------------------------------------|
-Notes:
-      CAT702              - protection chip labelled 'ET02' (DIP20)
-      ROMs 217, 216 & 326 - surface mounted 32MBit MASK ROM (SOP44)
-      ROMs 042 & 046      - 27C2001 EPROM
-      ROMs 212 thru 215   - 27C4001 EPROM
-      MAIN_IF2 & SUB_IF2  - AMD Mach211 CPLD (PLCC44)
-      M628032             - 32K x8 SRAM, equivalent to 62256 SRAM (SOJ28)
-      68000 clock         - 12MHz
-      YMF271-F clock      - 16.93MHz
-
-
-Brave Blade / Bloody Roar 2 Game board
-
-PS9805
-|--------------------------------------|
-|    |---------------------------|     |
-|    |---------------------------|     |
-|4560                    CAT702        |
-|          FLASH0.021    GAL16V8B      |
-|                                      |
-| YAC516   FLASH1.024                  |
-|                       ROM-1A.028     |
-|         *FLASH2.025                  |
-|                                      |
-|                                      |
-|             MAIN_IF2  ROM-1B.029     |
-|16.93MHz                              |
-|       YMF271-F                       |
-|12MHz  (QFP128)                       |
-|                       ROM-2A.026     |
-|             SUB_IF2                  |
-|                                      |
-|                                      |
-|    ROM-3.336          ROM-2B.210     |
-|                                      |
-|TMP68HC000N-16                        |
-|                                      |
-|                       *MASK4A.027    |
-|                                      |
-|    BR2_U0412.412    N341256          |
-|                     N341256          |
-|    BR2_U049.049       *MASK4B.016    |
-|--------------------------------------|
-Notes:
-      *                   - Unpopulated ROM positions.
-      CAT702              - protection chip labelled 'MG11' (DIP20)
-      ROM-x               - surface mounted 32MBit MASK ROM (SOP44)
-      ROMs 412 & 049      - 27C040 EPROM
-      MASK4A              - smt solder pads (unpopulated)
-      MASK4B              - DIP42 socket (unpopulated)
-      FLASHx              - surface mounted TSOP56 16MBit FlashROM type Sharp LH28F160S5T-L10
-      MAIN_IF2 & SUB_IF2  - AMD Mach211 CPLD (PLCC44)
-      N341256             - 32K x8 SRAM, equivalent to 62256 SRAM (SOJ28)
-      68000 clock         - 12MHz
-      YMF271-F clock      - 16.93MHz
-
-
-*/
-
+/**
+ * Main board (Standard ZN1 Main Board with Raizing/8ing BIOS)
+ *
+ * ZN-1 1-659-709-12  COH-1002E
+ * |--------------------------------------------------------|
+ * |  LA4705             |---------------------------|      |
+ * |                     |---------------------------|      |
+ * |    AKM_AK4310VM      AT28C16                           |
+ * |  VOL                                                   |
+ * |       SW1            BIOS                              |
+ * |  TD62064                                               |
+ * |  TD62064        PALCE16V8                              |
+ * |J                                                       |
+ * |                                                        |
+ * |A                EPM7032    814260    CXD2925Q          |
+ * |                                                        |
+ * |M                                                       |
+ * |                                                        |
+ * |M                                                       |
+ * |                KM4132G271Q-12                          |
+ * |A           DSW                                         |
+ * |                                CXD8561BQ   CXD8530CQ   |
+ * |                KM4132G271Q-12                          |
+ * |CN505  CN506                   53.693MHz    67.737MHz   |
+ * |            CAT702                                      |
+ * |                                                        |
+ * |CN504  CN503                                            |
+ * |                                                        |
+ * |                                                        |
+ * |  NEC_78081G503         KM48V514BJ-12   KM48V514BJ-12   |
+ * |            MC44200FT   KM48V514BJ-12   KM48V514BJ-12   |
+ * |CN651  CN652            KM48V514BJ-12   KM48V514BJ-12   |
+ * |                CN654   KM48V514BJ-12   KM48V514BJ-12   |
+ * |--------------------------------------------------------|
+ * Notes:
+ *       CN506 - Connector for optional 3rd player controls
+ *       CN505 - Connector for optional 4th player controls
+ *       CN503 - Connector for optional 15kHz external video output (R,G,B,Sync, GND)
+ *       CN504 - Connector for optional 2nd speaker (for stereo output)
+ *       CN652 - Connector for optional trackball
+ *       CN651 - Connector for optional analog controls
+ *       CN654 - Connector for optional memory card
+ *       SW1   - Slide switch for stereo or mono sound output
+ *       DSW   - Dip switch (4 position, defaults all OFF)
+ *
+ *       BIOS           - COH1002E.353, Raizing/8ing ZN1 BIOS, 4MBit MaskROM type M53402CZ (SOP40)
+ *       AT28C16        - Atmel AT28C16 2K x8 EEPROM (SOP24)
+ *       814260-70      - 256K x16 (4MBit) DRAM (SOJ40)
+ *       KM4132G271Q-12 - 128K x32 x2 banks (32MBit) SGRAM (QFP100)
+ *       KM48V514BJ-6   - 512k x8 (4MBit) DRAM (SOJ28)
+ *       EPM7032        - Altera EPM7032QC44-15 CPLD labelled 'ZN1A' (QFP44)
+ *       CAT702         - Protection chip labelled 'ET01' (DIP20)
+ *       PALCE16V8      - PAL, labelled 'ZN1A' (PLCC20)
+ *
+ * Beastorizer Game board
+ *
+ * RA9701 SUB
+ * |--------------------------------------|
+ * |    |---------------------------|     |
+ * |    |---------------------------|     |
+ * |NJM2060   RA-B.ROAR-1.217             |
+ * |                    CAT702  GAL16V8B  |
+ * |                                      |
+ * |NJM2060                     B.ROAR.212|
+ * |YAC513    RA-B.ROAR-2.216             |
+ * |                                      |
+ * |                                      |
+ * |                            B.ROAR.214|
+ * |          MAIN_IF2                    |
+ * |                                      |
+ * |                                      |
+ * |                            B.ROAR.213|
+ * |                                      |
+ * |          SUB_IF2                     |
+ * |                                      |
+ * |16.93MHz                    B.ROAR.215|
+ * |  YMF271-F                            |
+ * |  (QFP128)                            |
+ * |                                      |
+ * |                            B.ROAR.042|
+ * | RA-B.ROAR-3.326                      |
+ * |                                      |
+ * |                                      |
+ * |  TMP68HC000N-16            B.ROAR.046|
+ * |12MHz                 M628032  M628032|
+ * |--------------------------------------|
+ * Notes:
+ *       CAT702              - protection chip labelled 'ET02' (DIP20)
+ *       ROMs 217, 216 & 326 - surface mounted 32MBit MASK ROM (SOP44)
+ *       ROMs 042 & 046      - 27C2001 EPROM
+ *       ROMs 212 thru 215   - 27C4001 EPROM
+ *       MAIN_IF2 & SUB_IF2  - AMD Mach211 CPLD (PLCC44)
+ *       M628032             - 32K x8 SRAM, equivalent to 62256 SRAM (SOJ28)
+ *       68000 clock         - 12MHz
+ *       YMF271-F clock      - 16.93MHz
+ *
+ * Brave Blade / Bloody Roar 2 Game board
+ *
+ * PS9805
+ * |--------------------------------------|
+ * |    |---------------------------|     |
+ * |    |---------------------------|     |
+ * |4560                    CAT702        |
+ * |          FLASH0.021    GAL16V8B      |
+ * |                                      |
+ * | YAC516   FLASH1.024                  |
+ * |                       ROM-1A.028     |
+ * |         *FLASH2.025                  |
+ * |                                      |
+ * |                                      |
+ * |             MAIN_IF2  ROM-1B.029     |
+ * |16.93MHz                              |
+ * |       YMF271-F                       |
+ * |12MHz  (QFP128)                       |
+ * |                       ROM-2A.026     |
+ * |             SUB_IF2                  |
+ * |                                      |
+ * |                                      |
+ * |    ROM-3.336          ROM-2B.210     |
+ * |                                      |
+ * |TMP68HC000N-16                        |
+ * |                                      |
+ * |                       *MASK4A.027    |
+ * |                                      |
+ * |    BR2_U0412.412    N341256          |
+ * |                     N341256          |
+ * |    BR2_U049.049       *MASK4B.016    |
+ * |--------------------------------------|
+ * Notes:
+ *       *                   - Unpopulated ROM positions.
+ *       CAT702              - protection chip labelled 'MG11' (DIP20)
+ *       ROM-x               - surface mounted 32MBit MASK ROM (SOP44)
+ *       ROMs 412 & 049      - 27C040 EPROM
+ *       MASK4A              - smt solder pads (unpopulated)
+ *       MASK4B              - DIP42 socket (unpopulated)
+ *       FLASHx              - surface mounted TSOP56 16MBit FlashROM type Sharp LH28F160S5T-L10
+ *       MAIN_IF2 & SUB_IF2  - AMD Mach211 CPLD (PLCC44)
+ *       N341256             - 32K x8 SRAM, equivalent to 62256 SRAM (SOJ28)
+ *       68000 clock         - 12MHz
+ *       YMF271-F clock      - 16.93MHz
+ */
 static WRITE32_HANDLER( coh1002e_bank_w )
 {
 	znsecsel_w( offset, data, mem_mask );
@@ -2496,7 +2500,7 @@ static WRITE32_HANDLER( coh1002e_latch_w )
 {
 	if (offset)
 	{
-		cpunum_set_input_line(1, 2, HOLD_LINE);	// irq 2 on the 68k
+		cpunum_set_input_line(1, 2, HOLD_LINE);	/* irq 2 on the 68k */
 	}
 	else
 	{
@@ -2588,176 +2592,170 @@ static MACHINE_DRIVER_START( coh1002e )
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
 MACHINE_DRIVER_END
 
-/*
-
-Judge Dread
-
-light-gun type shooting game
-
-Uses the Capcom/Sony  ZN-1 hardware with Rom board and
-Hard disk Drive
-
-U35 and U36 eproms are 27c1001 are believed to be the bios
-data.
-
-Disk Drive is a Quantum ????2.1 GB??
-
-connectors CN506 and CN505 are the gun inputs pins 13, 14, 15
-white/blue/ black respectively.   The + 5 (red) is seperate source (not
-from the CN506 or Cn505).
-
-You'll have to get the +5 for the guns from the jamma harness.
-
-
-NBA Jam Extreme
-Acclaim, 1996
-
-
-Main board (Standard ZN1 Main Board with Acclaim ZN1 BIOS)
-ZN-1 1-659-709-11  COH-1000A
-|--------------------------------------------------------|
-|  LA4705             |---------------------------|      |
-|                     |---------------------------|      |
-|    AKM_AK4310VM      AT28C16                           |
-|  VOL                                                   |
-|       SW1            BIOS                              |
-|  TD62064                                               |
-|  TD62064        PALCE16V8                              |
-|J                                                       |
-|                                                        |
-|A                EPM7032   TC51V4260BJ-80   CXD2922CQ   |
-|                                                        |
-|M                                                       |
-|                                                        |
-|M                                                       |
-|                KM4132G271Q-12                          |
-|A           DSW                                         |
-|                                CXD8561Q    CXD8530CQ   |
-|                KM4132G271Q-12                          |
-|CN505  CN506                   53.693MHz    67.737MHz   |
-|            CAT702                                      |
-|                                                        |
-|CN504  CN503                                            |
-|                                                        |
-|                                                        |
-|  NEC_78081G503         424805AL-A60    424805AL-A60    |
-|            MC44200FT   424805AL-A60    424805AL-A60    |
-|CN651  CN652            424805AL-A60    424805AL-A60    |
-|                CN654   424805AL-A60    424805AL-A60    |
-|--------------------------------------------------------|
-Notes:
-      CN506 - Connector for optional 3rd player controls
-      CN505 - Connector for optional 4th player controls
-      CN503 - Connector for optional 15kHz external video output (R,G,B,Sync, GND)
-      CN504 - Connector for optional 2nd speaker (for stereo output)
-      CN652 - Connector for optional trackball
-      CN651 - Connector for optional analog controls
-      CN654 - Connector for optional memory card
-      SW1   - Slide switch for stereo or mono sound output
-      DSW   - Dip switch (4 position, defaults all OFF)
-
-      BIOS           - COH1000A.353, Acclaim ZN1 BIOS, 4MBit MaskROM type M534002 (SOP40)
-      AT28C16        - Atmel AT28C16 2K x8 EEPROM (SOP24)
-      TC51V4260BJ-80 - 256K x16 (4MBit) DRAM (SOJ40)
-      KM4132G271Q-12 - 128K x32 x2 banks (32MBit) SGRAM (QFP100)
-      424805AL-A60   - 512k x8 (4MBit) DRAM (SOJ28)
-      EPM7032        - Altera EPM7032QC44-15 CPLD labelled 'ZN1A' (QFP44)
-      CAT702         - Protection chip labelled 'AC01' (DIP20)
-      PALCE16V8      - PAL, labelled 'ZN1A' (PLCC20)
-
-
-Game board
-
-PCB-100102
-|--------------------------------------|
-|LED |---------------------------|     |
-|    |---------------------------|     |
-|                                      |
-|71256                                 |
-|       ADM619AR                   CN1 |
-|                                      |
-|  BATT_3V     A1425       CAT702      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|NBA0E.U41 NBA0O.U28 NBA4E.U17 NBA4O.U3|
-|                                      |
-|                                      |
-|NBA1E.U42 NBA1O.U29 NBA5E.U18 NBA5O.U4|
-|                                      |
-|                                      |
-|NBA2E.U43 NBA2O.U30 NBA6E.U19 NBA6O.U5|
-|                                      |
-|                                      |
-|NBA3E.U44 NBA3O.U31       U20       U6|
-|                                      |
-| 360-MP-A1_EVEN.U35       U21         |
-|                                      |
-|  360-MP-A1_ODD.U36       U22         |
-|                                      |
-|--------------------------------------|
-Notes:
-      CN1      - 40 pin IDC connector (for 40 pin flat cable joining game PCB to sound PCB)
-      CAT702   - protection chip labelled 'AC02' (DIP20)
-      71256    - 32K x8 SRAM
-      BATT_3V  - 3 Volt coin battery (CR2032)
-      ADM619AR - 900MHz RF Transceiver (SOIC16, compatible to AD6190)
-      A1425    - Actel A1425A-2 PQ100C 9536 (FPGA, QFP100, labelled 'PD-11010A REV A 05/21 C/S EEC1')
-      U35, U36 - 27C080 DIP32 EPROM
-      U21, U22 - Unpopulated positions for DIP32 EPROM
-      U6, U20  - Unpopulated position for SOP44 MaskROM
-      U3 thru U6    \
-      U17 thru U19  |  surface mounted 32MBit SOP44 MaskROM
-      U28 thru U31  |
-      U41 thru U44  /
-
-
-Sound Board
-
-PCB-100095
-|---------------------------|
-|  TDA7240A  TDA7240A       |
-|                    LMC6484|
-|                           |
-|                    LMC6484|
-|                           |
-|CN1         AD1866  LMC6484|
-|                           |
-|                           |
-|                  LED      |
-|                           |
-|                  LED      |
-|              *        *   |
-|                           |
-|              *        *   |
-|                           |
-|           SND1.U49    *   |
-| 16.67MHz                  |
-|                           |
-|           SND0.U48    *   |
-| ADSP-2181                 |
-|                           |
-|             360-SND-A1.U52|
-| 52258   MACH111           |
-| 52258                     |
-|---------------------------|
-Notes:
-      CN1       - 40 pin IDC connector (for 40 pin flat cable joining sound PCB to game PCB)
-      AD1866    - Dual 16bit Audio DAC
-      52258     - Sharp LH52258 32K x8 SRAM (SOJ28)
-      TDA7240A  - 20W Bridge Amplifier
-      LMC6484   - CMOS Quad Rail-to-Rail Input and Output Operational Amplifier
-      MACH111   - AMD MACH111 CPLD (PLCC44, labelled '360 PLD-A1 CS=0794')
-      ADSP-2181 - Analog Devices DSP (QFP128, 16Bit, 40 MIPs, 5V, 2 serial ports, 16Bit internal DMA
-                  port, a byte DMA port, programmable timer, 80K on-chip memory configured as
-                  16K words (24 Bit) RAM and 16K data (16Bit) RAM
-      U48, U49  - 32MBit DIP42 MaskROM
-      U52       - 27C040 DIP32 EPROM labelled '360-SND-A1 IC110345 CS = 7D5A'
-      *         - Unpopulated DIP42 socket
-*/
-
+/**
+ * Judge Dread
+ *
+ * light-gun type shooting game
+ *
+ * Uses the Capcom/Sony  ZN-1 hardware with Rom board and
+ * Hard disk Drive
+ *
+ * U35 and U36 eproms are 27c1001 are believed to be the bios
+ * data.
+ *
+ * Disk Drive is a Quantum ????2.1 GB??
+ *
+ * connectors CN506 and CN505 are the gun inputs pins 13, 14, 15
+ * white/blue/ black respectively.   The + 5 (red) is seperate source (not
+ * from the CN506 or Cn505).
+ *
+ * You'll have to get the +5 for the guns from the jamma harness.
+ *
+ * NBA Jam Extreme
+ * Acclaim, 1996
+ *
+ * Main board (Standard ZN1 Main Board with Acclaim ZN1 BIOS)
+ * ZN-1 1-659-709-11  COH-1000A
+ * |--------------------------------------------------------|
+ * |  LA4705             |---------------------------|      |
+ * |                     |---------------------------|      |
+ * |    AKM_AK4310VM      AT28C16                           |
+ * |  VOL                                                   |
+ * |       SW1            BIOS                              |
+ * |  TD62064                                               |
+ * |  TD62064        PALCE16V8                              |
+ * |J                                                       |
+ * |                                                        |
+ * |A                EPM7032   TC51V4260BJ-80   CXD2922CQ   |
+ * |                                                        |
+ * |M                                                       |
+ * |                                                        |
+ * |M                                                       |
+ * |                KM4132G271Q-12                          |
+ * |A           DSW                                         |
+ * |                                CXD8561Q    CXD8530CQ   |
+ * |                KM4132G271Q-12                          |
+ * |CN505  CN506                   53.693MHz    67.737MHz   |
+ * |            CAT702                                      |
+ * |                                                        |
+ * |CN504  CN503                                            |
+ * |                                                        |
+ * |                                                        |
+ * |  NEC_78081G503         424805AL-A60    424805AL-A60    |
+ * |            MC44200FT   424805AL-A60    424805AL-A60    |
+ * |CN651  CN652            424805AL-A60    424805AL-A60    |
+ * |                CN654   424805AL-A60    424805AL-A60    |
+ * |--------------------------------------------------------|
+ * Notes:
+ *       CN506 - Connector for optional 3rd player controls
+ *       CN505 - Connector for optional 4th player controls
+ *       CN503 - Connector for optional 15kHz external video output (R,G,B,Sync, GND)
+ *       CN504 - Connector for optional 2nd speaker (for stereo output)
+ *       CN652 - Connector for optional trackball
+ *       CN651 - Connector for optional analog controls
+ *       CN654 - Connector for optional memory card
+ *       SW1   - Slide switch for stereo or mono sound output
+ *       DSW   - Dip switch (4 position, defaults all OFF)
+ *
+ *       BIOS           - COH1000A.353, Acclaim ZN1 BIOS, 4MBit MaskROM type M534002 (SOP40)
+ *       AT28C16        - Atmel AT28C16 2K x8 EEPROM (SOP24)
+ *       TC51V4260BJ-80 - 256K x16 (4MBit) DRAM (SOJ40)
+ *       KM4132G271Q-12 - 128K x32 x2 banks (32MBit) SGRAM (QFP100)
+ *       424805AL-A60   - 512k x8 (4MBit) DRAM (SOJ28)
+ *       EPM7032        - Altera EPM7032QC44-15 CPLD labelled 'ZN1A' (QFP44)
+ *       CAT702         - Protection chip labelled 'AC01' (DIP20)
+ *       PALCE16V8      - PAL, labelled 'ZN1A' (PLCC20)
+ *
+ * Game board
+ *
+ * PCB-100102
+ * |--------------------------------------|
+ * |LED |---------------------------|     |
+ * |    |---------------------------|     |
+ * |                                      |
+ * |71256                                 |
+ * |       ADM619AR                   CN1 |
+ * |                                      |
+ * |  BATT_3V     A1425       CAT702      |
+ * |                                      |
+ * |                                      |
+ * |                                      |
+ * |                                      |
+ * |                                      |
+ * |NBA0E.U41 NBA0O.U28 NBA4E.U17 NBA4O.U3|
+ * |                                      |
+ * |                                      |
+ * |NBA1E.U42 NBA1O.U29 NBA5E.U18 NBA5O.U4|
+ * |                                      |
+ * |                                      |
+ * |NBA2E.U43 NBA2O.U30 NBA6E.U19 NBA6O.U5|
+ * |                                      |
+ * |                                      |
+ * |NBA3E.U44 NBA3O.U31       U20       U6|
+ * |                                      |
+ * | 360-MP-A1_EVEN.U35       U21         |
+ * |                                      |
+ * |  360-MP-A1_ODD.U36       U22         |
+ * |                                      |
+ * |--------------------------------------|
+ * Notes:
+ *       CN1      - 40 pin IDC connector (for 40 pin flat cable joining game PCB to sound PCB)
+ *       CAT702   - protection chip labelled 'AC02' (DIP20)
+ *       71256    - 32K x8 SRAM
+ *       BATT_3V  - 3 Volt coin battery (CR2032)
+ *       ADM619AR - 900MHz RF Transceiver (SOIC16, compatible to AD6190)
+ *       A1425    - Actel A1425A-2 PQ100C 9536 (FPGA, QFP100, labelled 'PD-11010A REV A 05/21 C/S EEC1')
+ *       U35, U36 - 27C080 DIP32 EPROM
+ *       U21, U22 - Unpopulated positions for DIP32 EPROM
+ *       U6, U20  - Unpopulated position for SOP44 MaskROM
+ *       U3 thru U6    \
+ *       U17 thru U19  |  surface mounted 32MBit SOP44 MaskROM
+ *       U28 thru U31  |
+ *       U41 thru U44  /
+ *
+ * Sound Board
+ *
+ * PCB-100095
+ * |---------------------------|
+ * |  TDA7240A  TDA7240A       |
+ * |                    LMC6484|
+ * |                           |
+ * |                    LMC6484|
+ * |                           |
+ * |CN1         AD1866  LMC6484|
+ * |                           |
+ * |                           |
+ * |                  LED      |
+ * |                           |
+ * |                  LED      |
+ * |              *        *   |
+ * |                           |
+ * |              *        *   |
+ * |                           |
+ * |           SND1.U49    *   |
+ * | 16.67MHz                  |
+ * |                           |
+ * |           SND0.U48    *   |
+ * | ADSP-2181                 |
+ * |                           |
+ * |             360-SND-A1.U52|
+ * | 52258   MACH111           |
+ * | 52258                     |
+ * |---------------------------|
+ * Notes:
+ *       CN1       - 40 pin IDC connector (for 40 pin flat cable joining sound PCB to game PCB)
+ *       AD1866    - Dual 16bit Audio DAC
+ *       52258     - Sharp LH52258 32K x8 SRAM (SOJ28)
+ *       TDA7240A  - 20W Bridge Amplifier
+ *       LMC6484   - CMOS Quad Rail-to-Rail Input and Output Operational Amplifier
+ *       MACH111   - AMD MACH111 CPLD (PLCC44, labelled '360 PLD-A1 CS=0794')
+ *       ADSP-2181 - Analog Devices DSP (QFP128, 16Bit, 40 MIPs, 5V, 2 serial ports, 16Bit internal DMA
+ *                   port, a byte DMA port, programmable timer, 80K on-chip memory configured as
+ *                   16K words (24 Bit) RAM and 16K data (16Bit) RAM
+ *       U48, U49  - 32MBit DIP42 MaskROM
+ *       U52       - 27C040 DIP32 EPROM labelled '360-SND-A1 IC110345 CS = 7D5A'
+ *       *         - Unpopulated DIP42 socket
+ */
 static void jdredd_ide_interrupt(int state)
 {
 	if (state)
@@ -2771,8 +2769,10 @@ static struct ide_interface jdredd_ide_intf =
 	jdredd_ide_interrupt
 };
 
-/* the IDE registers of a block (cs0 at 0x1f0, cs1 at 0x3f0), one per 16-bit
-   word; the data register is 16 bits, the others 8 bits on their byte lane */
+/**
+ * The IDE registers of a block (cs0 at 0x1f0, cs1 at 0x3f0), one per 16-bit
+ * word; the data register is 16 bits, the others 8 bits on their byte lane
+ */
 static UINT32 jdredd_ide_read( int n_base, offs_t offset, UINT32 mem_mask )
 {
 	UINT32 n_data = 0;
@@ -2817,10 +2817,12 @@ static WRITE32_HANDLER( jdredd_ide_cs0_w ) { jdredd_ide_write( 0x1f0, offset, da
 static READ32_HANDLER( jdredd_ide_cs1_r ) { return jdredd_ide_read( 0x3f0, offset, mem_mask ); }
 static WRITE32_HANDLER( jdredd_ide_cs1_w ) { jdredd_ide_write( 0x3f0, offset, data, mem_mask ); }
 
-/* Judge Dredd light guns, as in current MAME: at each vblank the board
-   switches to the other gun, reported on SERVICE bit 3, and the GPU latches
-   its coordinates when it points at the screen. The gun ports have one more
-   step on each side, outside the screen, to reload by shooting off screen */
+/*
+ * Judge Dredd light guns, as in current MAME: at each vblank the board
+ * switches to the other gun, reported on SERVICE bit 3, and the GPU latches
+ * its coordinates when it points at the screen. The gun ports have one more
+ * step on each side, outside the screen, to reload by shooting off screen
+ */
 #define JDREDD_GUN_MIN_X 0x392
 #define JDREDD_GUN_MAX_X 0xcb3
 #define JDREDD_GUN_MIN_Y 0x02c
@@ -2828,10 +2830,12 @@ static WRITE32_HANDLER( jdredd_ide_cs1_w ) { jdredd_ide_write( 0x3f0, offset, da
 
 static UINT8 jdredd_gun_mux;
 
-/* the mux bit is active low like the rest of the port, as in current MAME
-   where the custom bit is inverted with the digital inputs: with the
-   opposite polarity the game swaps the guns and never sees an off screen
-   shot of the gun that has to reload */
+/**
+ * The mux bit is active low like the rest of the port, as in current MAME
+ * where the custom bit is inverted with the digital inputs: with the
+ * opposite polarity the game swaps the guns and never sees an off screen
+ * shot of the gun that has to reload
+ */
 static READ32_HANDLER( jdredd_service_r )
 {
 	return ( readinputport( 2 ) & ~0x08 ) | ( jdredd_gun_mux ? 0 : 0x08 );
@@ -2874,8 +2878,10 @@ static UINT32 nbajamex_curr_rombank[ 2 ];
 static int nbajamex_bankmode;
 static int nbajamex_entry[ 2 ];
 
-/* the rom is banked in 16 pieces of 2MB, the first window is always visible, the second one
-   is visible only in the bank mode 1 and replaces the backup ram */
+/**
+ * The rom is banked in 16 pieces of 2MB, the first window is always visible, the second one
+ * is visible only in the bank mode 1 and replaces the backup ram
+ */
 static READ32_HANDLER( nbajamex_rom_r )
 {
 	const UINT8 *rom = memory_region( REGION_USER2 );
@@ -2956,10 +2962,12 @@ static NVRAM_HANDLER( coh1000a )
 	if( !read_or_write && !file && ( !strcmp( Machine->gamedrv->name, "jdredd" ) || !strcmp( Machine->gamedrv->name, "jdreddb" ) ) )
 	{
 		int i;
-		/* Judge Dredd needs a blank EEPROM erased to 0xff, as in current MAME:
-		   all zeros pass its checksum and leave the gun calibration at zero,
-		   and the game then divides by zero at the first gun read and halts;
-		   with 0xff it reports the bad NVRAM and restores the defaults on START */
+		/*
+		 * Judge Dredd needs a blank EEPROM erased to 0xff, as in current MAME:
+		 * all zeros pass its checksum and leave the gun calibration at zero,
+		 * and the game then divides by zero at the first gun read and halts;
+		 * with 0xff it reports the bad NVRAM and restores the defaults on START
+		 */
 		for( i = 0; i < 0x800; i += 4 )
 			at28c16_32le_0_w( i / 4, 0xffffffff, 0 );
 	}
@@ -2990,7 +2998,9 @@ static WRITE32_HANDLER( acpsx_10_w )
 	verboselog( 0, "acpsx_10_w( %08x, %08x, %08x )\n", offset, data, mem_mask );
 }
 
-/* all 16 bits go to the latch of the RAX sound board (see the sound test) */
+/**
+ * All 16 bits go to the latch of the RAX sound board (see the sound test)
+ */
 static WRITE32_HANDLER( nbajamex_80_w )
 {
 	verboselog( 0, "nbajamex_80_w( %08x, %08x, %08x )\n", offset, data, mem_mask );
@@ -3119,122 +3129,118 @@ static MACHINE_DRIVER_START( jdredd )
 	MDRV_VIDEO_UPDATE( jdredd )
 MACHINE_DRIVER_END
 
-/*
-
-Main board (Standard ZN1 Main Board with Atlus BIOS)
-
-ZN-1 1-659-709-12  COH-1001L
-|--------------------------------------------------------|
-|  LA4705             |---------------------------|      |
-|                     |---------------------------|      |
-|    AKM_AK4310VM      AT28C16                           |
-|  VOL                                                   |
-|       SW1            BIOS                              |
-|  TD62064                                               |
-|  TD62064        PALCE16V8                              |
-|J                                                       |
-|                                                        |
-|A                EPM7032     814260     CXD2925Q        |
-|                                                        |
-|M                                                       |
-|                                                        |
-|M                                                       |
-|                                                        |
-|A           DSW                                         |
-|                                CXD8561Q    CXD8530CQ   |
-|                MB81G83222-012                          |
-|CN505  CN506                   53.693MHz    67.737MHz   |
-|            CAT702                                      |
-|                                                        |
-|CN504  CN503                                            |
-|                                                        |
-|                                                        |
-|  NEC_78081G503         KM48V514BJ-12   KM48V514BJ-12   |
-|            MC44200FT   KM48V514BJ-12   KM48V514BJ-12   |
-|CN651  CN652            KM48V514BJ-12   KM48V514BJ-12   |
-|                CN654   KM48V514BJ-12   KM48V514BJ-12   |
-|--------------------------------------------------------|
-Notes:
-      CN506 - Connector for optional 3rd player controls
-      CN505 - Connector for optional 4th player controls
-      CN503 - Connector for optional 15kHz external video output (R,G,B,Sync, GND)
-      CN504 - Connector for optional 2nd speaker (for stereo output)
-      CN652 - Connector for optional trackball
-      CN651 - Connector for optional analog controls
-      CN654 - Connector for optional memory card
-      SW1   - Slide switch for stereo or mono sound output
-      DSW   - Dip switch (4 position, defaults all OFF)
-
-      BIOS           - coh1001l.353, Atlus ZN1 BIOS, 4MBit MaskROM type M534002 (SOP40)
-      AT28C16        - Atmel AT28C16 2K x8 EEPROM
-      814260         - 256K x16 (4MBit) DRAM
-      MB81G83222-012 - 128K x32 x2 banks (32MBit) SGRAM
-      KM48V514BJ-6   - 512k x8 (4MBit) DRAM
-      EPM7032        - Altera EPM7032QC44-15 CPLD labelled 'ZN1A' (QFP44)
-      CAT702         - Protection chip labelled 'AT01' (DIP20)
-      PALCE16V8      - PAL, labelled 'ZN1A' (PLCC20)
-
-
-Game board
-----------
-
-ATHG-01
-|--------------------------------------|
-|    |---------------------------|     |
-|    |---------------------------|     |
-|LM358  LM358  PAL(1) PAL(2)           |
-|                                      |
-|YAC513 LM358                          |
-|                            62256     |
-|              CAT702        62256     |
-|                                      |
-|                                      |
-| 16.9344MHz                           |
-| YMZ280B      ATHG-01B.18             |
-|                                      |
-|                       ATHG-02B.17    |
-|                                      |
-|                                      |
-|              ATHG-03.22     10MHz    |
-|                                      |
-|ATHG-06.4134           ATHG-04.21     |
-|                                      |
-|     ATHG-05.4136            68000    |
-|                                      |
-|                                PAL(3)|
-|                                      |
-|ATHG-11.215  ATHG-09.210   ATHG-07.027|
-|                                      |
-|                                      |
-|    ATHG-10.029    ATHG-08.028        |
-|--------------------------------------|
-Notes:
-      PAL(1)  - labelled 'ROM1'
-      PAL(2)  - labelled 'ROM2'
-      PAL(3)  - labelled 'ROM3'
-      CAT702  - Protection chip labelled 'AT02' (DIP20)
-      62256   - 32K x8 SRAM
-
-      ATHG-01B.18   - Main program (27C040 EPROM)
-      ATHG-02B.17   /
-
-      ATHG-03.22    - Sound program (27C010 EPROM)
-      ATHG-04.21    /
-
-      ATHG-05.4136  - Sound data (16MBit DIP42 MASKROM)
-      ATHG-06.4134  /
-
-      ATHG-07.027   - Graphics data (32MBit DIP42 MASKROM)
-      ATHG-08.028   /
-      ATHG-09.210   /
-      ATHG-10.029   /
-      ATHG-11.215   /
-
-      68000 clock  - 10.000MHz
-      YMZ280 clock - 16.9344MHz
-      VSync        - 60Hz
-*/
-
+/**
+ * Main board (Standard ZN1 Main Board with Atlus BIOS)
+ *
+ * ZN-1 1-659-709-12  COH-1001L
+ * |--------------------------------------------------------|
+ * |  LA4705             |---------------------------|      |
+ * |                     |---------------------------|      |
+ * |    AKM_AK4310VM      AT28C16                           |
+ * |  VOL                                                   |
+ * |       SW1            BIOS                              |
+ * |  TD62064                                               |
+ * |  TD62064        PALCE16V8                              |
+ * |J                                                       |
+ * |                                                        |
+ * |A                EPM7032     814260     CXD2925Q        |
+ * |                                                        |
+ * |M                                                       |
+ * |                                                        |
+ * |M                                                       |
+ * |                                                        |
+ * |A           DSW                                         |
+ * |                                CXD8561Q    CXD8530CQ   |
+ * |                MB81G83222-012                          |
+ * |CN505  CN506                   53.693MHz    67.737MHz   |
+ * |            CAT702                                      |
+ * |                                                        |
+ * |CN504  CN503                                            |
+ * |                                                        |
+ * |                                                        |
+ * |  NEC_78081G503         KM48V514BJ-12   KM48V514BJ-12   |
+ * |            MC44200FT   KM48V514BJ-12   KM48V514BJ-12   |
+ * |CN651  CN652            KM48V514BJ-12   KM48V514BJ-12   |
+ * |                CN654   KM48V514BJ-12   KM48V514BJ-12   |
+ * |--------------------------------------------------------|
+ * Notes:
+ *       CN506 - Connector for optional 3rd player controls
+ *       CN505 - Connector for optional 4th player controls
+ *       CN503 - Connector for optional 15kHz external video output (R,G,B,Sync, GND)
+ *       CN504 - Connector for optional 2nd speaker (for stereo output)
+ *       CN652 - Connector for optional trackball
+ *       CN651 - Connector for optional analog controls
+ *       CN654 - Connector for optional memory card
+ *       SW1   - Slide switch for stereo or mono sound output
+ *       DSW   - Dip switch (4 position, defaults all OFF)
+ *
+ *       BIOS           - coh1001l.353, Atlus ZN1 BIOS, 4MBit MaskROM type M534002 (SOP40)
+ *       AT28C16        - Atmel AT28C16 2K x8 EEPROM
+ *       814260         - 256K x16 (4MBit) DRAM
+ *       MB81G83222-012 - 128K x32 x2 banks (32MBit) SGRAM
+ *       KM48V514BJ-6   - 512k x8 (4MBit) DRAM
+ *       EPM7032        - Altera EPM7032QC44-15 CPLD labelled 'ZN1A' (QFP44)
+ *       CAT702         - Protection chip labelled 'AT01' (DIP20)
+ *       PALCE16V8      - PAL, labelled 'ZN1A' (PLCC20)
+ *
+ * Game board
+ *
+ * ATHG-01
+ * |--------------------------------------|
+ * |    |---------------------------|     |
+ * |    |---------------------------|     |
+ * |LM358  LM358  PAL(1) PAL(2)           |
+ * |                                      |
+ * |YAC513 LM358                          |
+ * |                            62256     |
+ * |              CAT702        62256     |
+ * |                                      |
+ * |                                      |
+ * | 16.9344MHz                           |
+ * | YMZ280B      ATHG-01B.18             |
+ * |                                      |
+ * |                       ATHG-02B.17    |
+ * |                                      |
+ * |                                      |
+ * |              ATHG-03.22     10MHz    |
+ * |                                      |
+ * |ATHG-06.4134           ATHG-04.21     |
+ * |                                      |
+ * |     ATHG-05.4136            68000    |
+ * |                                      |
+ * |                                PAL(3)|
+ * |                                      |
+ * |ATHG-11.215  ATHG-09.210   ATHG-07.027|
+ * |                                      |
+ * |                                      |
+ * |    ATHG-10.029    ATHG-08.028        |
+ * |--------------------------------------|
+ * Notes:
+ *       PAL(1)  - labelled 'ROM1'
+ *       PAL(2)  - labelled 'ROM2'
+ *       PAL(3)  - labelled 'ROM3'
+ *       CAT702  - Protection chip labelled 'AT02' (DIP20)
+ *       62256   - 32K x8 SRAM
+ *
+ *       ATHG-01B.18   - Main program (27C040 EPROM)
+ *       ATHG-02B.17   /
+ *
+ *       ATHG-03.22    - Sound program (27C010 EPROM)
+ *       ATHG-04.21    /
+ *
+ *       ATHG-05.4136  - Sound data (16MBit DIP42 MASKROM)
+ *       ATHG-06.4134  /
+ *
+ *       ATHG-07.027   - Graphics data (32MBit DIP42 MASKROM)
+ *       ATHG-08.028   /
+ *       ATHG-09.210   /
+ *       ATHG-10.029   /
+ *       ATHG-11.215   /
+ *
+ *       68000 clock  - 10.000MHz
+ *       YMZ280 clock - 16.9344MHz
+ *       VSync        - 60Hz
+ */
 static WRITE32_HANDLER( coh1001l_bnk_w )
 {
 	memory_set_bankptr( 1, memory_region( REGION_USER2 ) + ( ( ( data >> 16 ) & 3 ) * 0x800000 ) );
@@ -3260,9 +3266,11 @@ static MACHINE_DRIVER_START( coh1001l )
 	MDRV_CPU_PROGRAM_MAP( zn_map, 0 )
 	MDRV_CPU_VBLANK_INT( psx_vblank, 1 )
 
-//  MDRV_CPU_ADD( M68000, 10000000 )
-//  /* audio CPU */
-//  MDRV_CPU_PROGRAM_MAP( atlus_snd_map, 0 )
+/*
+ *  MDRV_CPU_ADD( M68000, 10000000 )
+ * audio CPU
+ *  MDRV_CPU_PROGRAM_MAP( atlus_snd_map, 0 )
+ */
 
 	MDRV_FRAMES_PER_SECOND( 60 )
 	MDRV_VBLANK_DURATION( 0 )
@@ -3288,22 +3296,19 @@ static MACHINE_DRIVER_START( coh1001l )
 	MDRV_SOUND_ROUTE(0, "left", 0.35)
 	MDRV_SOUND_ROUTE(1, "right", 0.35)
 
-//  MDRV_SOUND_ADD( YMZ280B, ymz280b_intf )
+/* MDRV_SOUND_ADD( YMZ280B, ymz280b_intf ) */
 MACHINE_DRIVER_END
 
-/*
-
-Sonic Wings Limited (JPN Ver.)
-(c)1996 Video System
-
-Board:  PS based (ZN-1,COH-1002V)
-    VS34 (ROM board)
-
-Key:    Mother    KN01
-    ROM board KN02
-
-*/
-
+/**
+ * Sonic Wings Limited (JPN Ver.)
+ * (c)1996 Video System
+ *
+ * Board:  PS based (ZN-1,COH-1002V)
+ *     VS34 (ROM board)
+ *
+ * Key:    Mother    KN01
+ *     ROM board KN02
+ */
 static WRITE32_HANDLER( coh1002v_bnk_w )
 {
 	UINT8 *region = memory_region( REGION_USER3 );
@@ -3412,161 +3417,159 @@ static MACHINE_DRIVER_START( coh1002v )
 MACHINE_DRIVER_END
 
 /*
-
-Main board (Standard ZN1 Main Board with Tecmo BIOS)
-
-ZN-1 1-659-709-12  COH-1002M
-|--------------------------------------------------------|
-|  LA4705             |---------------------------|      |
-|                     |---------------------------|      |
-|    AKM_AK4310VM      AT28C16                           |
-|  VOL                                                   |
-|       SW1            BIOS                              |
-|  TD62064                                               |
-|  TD62064        PALCE16V8                              |
-|J                                                       |
-|                                                        |
-|A                EPM7032   M5M44260     CXD2925Q        |
-|                                                        |
-|M                                                       |
-|                                                        |
-|M                                                       |
-|                KM4132G271Q-12                          |
-|A           DSW                                         |
-|                                CXD8561Q    CXD8530CQ   |
-|                KM4132G271Q-12                          |
-|CN505  CN506                   53.693MHz    67.737MHz   |
-|            CAT702                                      |
-|                                                        |
-|CN504  CN503                                            |
-|                                                        |
-|                                                        |
-|  NEC_78081G503         KM48V514BJ-12   KM48V514BJ-12   |
-|            MC44200FT   KM48V514BJ-12   KM48V514BJ-12   |
-|CN651  CN652            KM48V514BJ-12   KM48V514BJ-12   |
-|                CN654   KM48V514BJ-12   KM48V514BJ-12   |
-|--------------------------------------------------------|
-Notes:
-      CN506 - Connector for optional 3rd player controls
-      CN505 - Connector for optional 4th player controls
-      CN503 - Connector for optional 15kHz external video output (R,G,B,Sync, GND)
-      CN504 - Connector for optional 2nd speaker (for stereo output)
-      CN652 - Connector for optional trackball
-      CN651 - Connector for optional analog controls
-      CN654 - Connector for optional memory card
-      SW1   - Slide switch for stereo or mono sound output
-      DSW   - Dip switch (4 position, defaults all OFF)
-
-      BIOS           - COH1002M.353, Tecmo ZN1 BIOS, 4MBit MaskROM type M534002 (SOP40)
-      AT28C16        - Atmel AT28C16 2K x8 EEPROM
-      M5M44260       - 256K x16 (4MBit) DRAM
-      KM4132G271Q-12 - 128K x32 x2 banks (32MBit) SGRAM
-      KM48V514BJ-6   - 512k x8 (4MBit) DRAM
-      EPM7032        - Altera EPM7032QC44-15 CPLD labelled 'ZN1A' (QFP44)
-      CAT702         - Protection chip labelled 'MG01' (DIP20)
-      PALCE16V8      - PAL, labelled 'ZN1A' (PLCC20)
-
-
-Game board with sound
-
-Tecmo TPS1-7
-|--------------------------------------|
-|    |---------------------------|     |
-|    |---------------------------|     |
-|LM358  GAL16V8B(1)  CAT702            |
-|YAC513  LM358  CBAJ1.119  CBAJ2.120   |
-|        LM358                         |
-|                                      |
-|                                      |
-| CB-VO  CB-SE            CB-08  CB-07 |
-|                                      |
-|                                      |
-|      CB-05     CB-03     CB-01       |
-| CB-06     CB-04     CB-02     CB-00  |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|YMZ280B  16.9MHz  GAL16V8(2)  LH54020 |
-|                  GAL16V8(3)          |
-|                  GAL16V8(4)  LH54020 |
-|                                      |
-|                                      |
-|                                      |
-| 32MHz  GAL16V8(5)         GAL16V8(6) |
-|                   D43001             |
-|                                      |
-|                                      |
-|             CBAJZ80.3118     Z80     |
-|--------------------------------------|
-Notes:
-      There are a few unpopulated positions on this game board, including
-      4 unpopulated positions for 4x 32MBit smt SOP44 MASKROMs
-      1 unpopulated position for uPD72103AG near the D43001 RAM
-      2 unpopulated positions for 2 connectors near the Z80 ROM possibly for a network link?
-      1 unpopulated position for a PAL16V8 near ROM 'CBAJ2'
-
-      This board contains....
-      PAL16V8B(1) labelled 'SOPROM1'
-      PAL16V8B(2) labelled 'SOPROM3'
-      PAL16V8B(3) labelled 'SOPROM4C'
-      PAL16V8B(4) labelled 'SOPROM5B'
-      PAL16V8B(5) labelled 'SOPROM6A'
-      PAL16V8B(6) labelled 'SOPROM2B'
-      CAT702 Protection chip labelled 'MG03' (DIP20)
-      3 logic chips near main program ROMs.
-      2x 4MBit EPROMs labelled 'CBAJ1' and 'CBAJ2'
-      1x 2MBit EPROM labelled 'CBAJZ80'
-      9x 32MBit smt SOP44 MASKROMs labelled 'CB-00' thru 'CB-08' (Graphics)
-      2x 32MBit smt SOP44 MASKROMs labelled 'CB-SE' and 'CB-V0' (connected to the YMZ280B)
-      LH540202 - CMOS 1024 x 9 Asyncronous FIFO (PLCC32)
-      D43001   - 32K x8 SRAM, equivalent to 62256 SRAM
-
-      Z80 clock: 4.000MHz
-      VSync    : 60Hz
-
-Game board without sound
-
-Tecmo TPS1-7
-|--------------------------------------|
-|    |---------------------------|     |
-|    |---------------------------|     |
-|       GAL16V8B    CAT702             |
-|              SHMJ-B.119  SHMJ-A.120  |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|  SH-03.220       SH-01.218           |
-|         SH-02.219       SH-00.217    |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|--------------------------------------|
-Notes:
-      There are many unpopulated positions on this game board. This game only contains
-      the following parts...
-      PAL16V8B labelled 'SOPROM1'
-      CAT702 Protection chip labelled 'MG04' (DIP20)
-      3 logic chips
-      2x 4MBit EPROMs labelled 'SHMJ-B' and 'SHMJ-A'
-      4x 32MBit smt SOP44 MASKROMs labelled 'SH03, 'SH02', 'SH01' & 'SH00'. There is space
-      for 11 more 32MBit smt SOP44 MASKROMs.
-*/
+ * Main board (Standard ZN1 Main Board with Tecmo BIOS)
+ *
+ * ZN-1 1-659-709-12  COH-1002M
+ * |--------------------------------------------------------|
+ * |  LA4705             |---------------------------|      |
+ * |                     |---------------------------|      |
+ * |    AKM_AK4310VM      AT28C16                           |
+ * |  VOL                                                   |
+ * |       SW1            BIOS                              |
+ * |  TD62064                                               |
+ * |  TD62064        PALCE16V8                              |
+ * |J                                                       |
+ * |                                                        |
+ * |A                EPM7032   M5M44260     CXD2925Q        |
+ * |                                                        |
+ * |M                                                       |
+ * |                                                        |
+ * |M                                                       |
+ * |                KM4132G271Q-12                          |
+ * |A           DSW                                         |
+ * |                                CXD8561Q    CXD8530CQ   |
+ * |                KM4132G271Q-12                          |
+ * |CN505  CN506                   53.693MHz    67.737MHz   |
+ * |            CAT702                                      |
+ * |                                                        |
+ * |CN504  CN503                                            |
+ * |                                                        |
+ * |                                                        |
+ * |  NEC_78081G503         KM48V514BJ-12   KM48V514BJ-12   |
+ * |            MC44200FT   KM48V514BJ-12   KM48V514BJ-12   |
+ * |CN651  CN652            KM48V514BJ-12   KM48V514BJ-12   |
+ * |                CN654   KM48V514BJ-12   KM48V514BJ-12   |
+ * |--------------------------------------------------------|
+ * Notes:
+ *       CN506 - Connector for optional 3rd player controls
+ *       CN505 - Connector for optional 4th player controls
+ *       CN503 - Connector for optional 15kHz external video output (R,G,B,Sync, GND)
+ *       CN504 - Connector for optional 2nd speaker (for stereo output)
+ *       CN652 - Connector for optional trackball
+ *       CN651 - Connector for optional analog controls
+ *       CN654 - Connector for optional memory card
+ *       SW1   - Slide switch for stereo or mono sound output
+ *       DSW   - Dip switch (4 position, defaults all OFF)
+ *
+ *       BIOS           - COH1002M.353, Tecmo ZN1 BIOS, 4MBit MaskROM type M534002 (SOP40)
+ *       AT28C16        - Atmel AT28C16 2K x8 EEPROM
+ *       M5M44260       - 256K x16 (4MBit) DRAM
+ *       KM4132G271Q-12 - 128K x32 x2 banks (32MBit) SGRAM
+ *       KM48V514BJ-6   - 512k x8 (4MBit) DRAM
+ *       EPM7032        - Altera EPM7032QC44-15 CPLD labelled 'ZN1A' (QFP44)
+ *       CAT702         - Protection chip labelled 'MG01' (DIP20)
+ *       PALCE16V8      - PAL, labelled 'ZN1A' (PLCC20)
+ *
+ * Game board with sound
+ *
+ * Tecmo TPS1-7
+ * |--------------------------------------|
+ * |    |---------------------------|     |
+ * |    |---------------------------|     |
+ * |LM358  GAL16V8B(1)  CAT702            |
+ * |YAC513  LM358  CBAJ1.119  CBAJ2.120   |
+ * |        LM358                         |
+ * |                                      |
+ * |                                      |
+ * | CB-VO  CB-SE            CB-08  CB-07 |
+ * |                                      |
+ * |                                      |
+ * |      CB-05     CB-03     CB-01       |
+ * | CB-06     CB-04     CB-02     CB-00  |
+ * |                                      |
+ * |                                      |
+ * |                                      |
+ * |                                      |
+ * |YMZ280B  16.9MHz  GAL16V8(2)  LH54020 |
+ * |                  GAL16V8(3)          |
+ * |                  GAL16V8(4)  LH54020 |
+ * |                                      |
+ * |                                      |
+ * |                                      |
+ * | 32MHz  GAL16V8(5)         GAL16V8(6) |
+ * |                   D43001             |
+ * |                                      |
+ * |                                      |
+ * |             CBAJZ80.3118     Z80     |
+ * |--------------------------------------|
+ * Notes:
+ *       There are a few unpopulated positions on this game board, including
+ *       4 unpopulated positions for 4x 32MBit smt SOP44 MASKROMs
+ *       1 unpopulated position for uPD72103AG near the D43001 RAM
+ *       2 unpopulated positions for 2 connectors near the Z80 ROM possibly for a network link?
+ *       1 unpopulated position for a PAL16V8 near ROM 'CBAJ2'
+ *
+ *       This board contains....
+ *       PAL16V8B(1) labelled 'SOPROM1'
+ *       PAL16V8B(2) labelled 'SOPROM3'
+ *       PAL16V8B(3) labelled 'SOPROM4C'
+ *       PAL16V8B(4) labelled 'SOPROM5B'
+ *       PAL16V8B(5) labelled 'SOPROM6A'
+ *       PAL16V8B(6) labelled 'SOPROM2B'
+ *       CAT702 Protection chip labelled 'MG03' (DIP20)
+ *       3 logic chips near main program ROMs.
+ *       2x 4MBit EPROMs labelled 'CBAJ1' and 'CBAJ2'
+ *       1x 2MBit EPROM labelled 'CBAJZ80'
+ *       9x 32MBit smt SOP44 MASKROMs labelled 'CB-00' thru 'CB-08' (Graphics)
+ *       2x 32MBit smt SOP44 MASKROMs labelled 'CB-SE' and 'CB-V0' (connected to the YMZ280B)
+ *       LH540202 - CMOS 1024 x 9 Asyncronous FIFO (PLCC32)
+ *       D43001   - 32K x8 SRAM, equivalent to 62256 SRAM
+ *
+ *       Z80 clock: 4.000MHz
+ *       VSync    : 60Hz
+ *
+ * Game board without sound
+ *
+ * Tecmo TPS1-7
+ * |--------------------------------------|
+ * |    |---------------------------|     |
+ * |    |---------------------------|     |
+ * |       GAL16V8B    CAT702             |
+ * |              SHMJ-B.119  SHMJ-A.120  |
+ * |                                      |
+ * |                                      |
+ * |                                      |
+ * |                                      |
+ * |                                      |
+ * |                                      |
+ * |  SH-03.220       SH-01.218           |
+ * |         SH-02.219       SH-00.217    |
+ * |                                      |
+ * |                                      |
+ * |                                      |
+ * |                                      |
+ * |                                      |
+ * |                                      |
+ * |                                      |
+ * |                                      |
+ * |                                      |
+ * |                                      |
+ * |                                      |
+ * |                                      |
+ * |                                      |
+ * |                                      |
+ * |                                      |
+ * |--------------------------------------|
+ * Notes:
+ *       There are many unpopulated positions on this game board. This game only contains
+ *       the following parts...
+ *       PAL16V8B labelled 'SOPROM1'
+ *       CAT702 Protection chip labelled 'MG04' (DIP20)
+ *       3 logic chips
+ *       2x 4MBit EPROMs labelled 'SHMJ-B' and 'SHMJ-A'
+ *       4x 32MBit smt SOP44 MASKROMs labelled 'SH03, 'SH02', 'SH01' & 'SH00'. There is space
+ *       for 11 more 32MBit smt SOP44 MASKROMs.
+ */
 
 #define TPS_ROM_BANK_SIZE 0x800000
 
@@ -4312,8 +4315,9 @@ INPUT_PORTS_END
 	ROM_REGION( 0x000008, REGION_USER4, 0 ) /* CAT702, main board */ \
 	ROM_LOAD( "cp01.ic652", 0, 8, CRC(bb7ba033) SHA1(966f3aee5d00e1312c455f855915d621e6cb0672) )
 
-/* visible area of the game play, without the black borders */
-
+/**
+ * Visible area of the game play, without the black borders
+ */
 static DRIVER_INIT( sfchamp_crop )
 {
 	init_coh1000ta();
@@ -5516,11 +5520,9 @@ ROM_START( coh1002m )
 ROM_END
 
 /*
-
- TPS ROM addressing note: .216 *if present* goes at 0x400000, else nothing there.
- .217 goes at 0x800000, .218 at 0xc00000, .219 at 0x1000000, and so on.
-
-*/
+ * TPS ROM addressing note: .216 *if present* goes at 0x400000, else nothing there.
+ * .217 goes at 0x800000, .218 at 0xc00000, .219 at 0x1000000, and so on.
+ */
 
 ROM_START( glpracr2 )
 	TPS_BIOS
@@ -6395,11 +6397,13 @@ ROM_START( sfchampj )
 	ROM_LOAD( "tt02", 0, 8, CRC(b1585ac7) SHA1(d967eea539de2dd7a8d13fa2785c3033065bed9c) )
 ROM_END
 
-/* Taito G-NET: the main board BIOS and its CAT702 (TT10 on the ZN-2, TT01
-   on the ZN-1), the CAT702 of the G-NET board (TT16 / TT99), the U30 flash
-   as it comes, the BIOS EPROM of the game (MAME selects it as a system
-   BIOS: v1, v2 for the Compact Flash games, MB2011 for the mod BIOS
-   boards), the U27 and sample flashes (erased) and the PC card CHD */
+/*
+ * Taito G-NET: the main board BIOS and its CAT702 (TT10 on the ZN-2, TT01
+ * on the ZN-1), the CAT702 of the G-NET board (TT16 / TT99), the U30 flash
+ * as it comes, the BIOS EPROM of the game (MAME selects it as a system
+ * BIOS: v1, v2 for the Compact Flash games, MB2011 for the mod BIOS
+ * boards), the U27 and sample flashes (erased) and the PC card CHD
+ */
 #define COH3002T_BIOS \
 	ROM_REGION32_LE( 0x080000, REGION_USER1, 0 ) /* bios */ \
 	ROM_LOAD( "m534002c-60.ic353", 0x000000, 0x080000, CRC(03967fa7) SHA1(0e17fec2286e4e25deb23d40e41ce0986f373d49) ) /* english */ \
@@ -6851,7 +6855,7 @@ ROM_START( beastrzrb )
 	ROM_LOAD( "27c800.3",     0xb00000, 0x100000, CRC(7192eb4e) SHA1(bb276a38261099d91080d8613dc7500322f6fcab) )
 
 	ROM_REGION( 0x080000, REGION_CPU2, 0 )
-/*  http://www.atmel.com/dyn/products/product_card.asp?family_id=604&family_name=8051+Architecture&part_id=1939 */
+/* http://www.atmel.com/dyn/products/product_card.asp?family_id=604&family_name=8051+Architecture&part_id=1939 */
 	ROM_LOAD( "at89c4051",    0x000000, 0x001000, NO_DUMP ) /* cat 702 replacement or sound cpu? */
 
 	ROM_REGION( 0x400000, REGION_SOUND1, 0 )
@@ -7365,9 +7369,9 @@ GAME( 1995, sfchamp, coh1000t, sfchamp_crop, znt2p, sfchamp_crop, ROT0, "Taito",
 GAME( 1995, sfchampo, sfchamp, sfchamp_crop, znt2p, sfchamp_crop, ROT0, "Taito", "Super Football Champ (Ver 2.4O)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAME( 1995, sfchampu, sfchamp, sfchamp_crop, znt2p, sfchamp_crop, ROT0, "Taito", "Super Football Champ (Ver 2.4A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAME( 1995, sfchampj, sfchamp, sfchamp_crop, znt2p, sfchamp_crop, ROT0, "Taito", "Super Football Champ (Ver 2.4J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
-GAME( 1995, psyforce, coh1000t, coh1000ta, znt2p, coh1000ta, ROT0, "Taito", "Psychic Force (Ver 2.4O)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_NOT_WORKING ) // emulator hang
-GAME( 1995, psyforcej, psyforce, coh1000ta, znt2p, coh1000ta, ROT0, "Taito", "Psychic Force (Ver 2.4J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_NOT_WORKING ) // emulator hang
-GAME( 1995, psyforcex, psyforce, coh1000ta, znt2p, coh1000ta, ROT0, "Taito", "Psychic Force EX (Ver 2.0J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_NOT_WORKING ) // emulator hang
+GAME( 1995, psyforce, coh1000t, coh1000ta, znt2p, coh1000ta, ROT0, "Taito", "Psychic Force (Ver 2.4O)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_NOT_WORKING ) /* emulator hang */
+GAME( 1995, psyforcej, psyforce, coh1000ta, znt2p, coh1000ta, ROT0, "Taito", "Psychic Force (Ver 2.4J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_NOT_WORKING ) /* emulator hang */
+GAME( 1995, psyforcex, psyforce, coh1000ta, znt2p, coh1000ta, ROT0, "Taito", "Psychic Force EX (Ver 2.0J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_NOT_WORKING ) /* emulator hang */
 GAME( 1996, mgcldate, mgcldtex, mgcldtex_crop, znt2p, mgcldtex_crop, ROT0, "Taito", "Magical Date / Magical Date - Dokidoki Kokuhaku Daisakusen (Ver 2.02J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAME( 1997, mgcldtex, coh1000t, mgcldtex_crop, znt2p, mgcldtex_crop, ROT0, "Taito", "Magical Date EX / Magical Date - Sotsugyou Kokuhaku Daisakusen (Ver 2.01J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAME( 1996, raystorm, coh1000t, raystorm_crop, raystorm, raystorm_crop, ROT0, "Taito", "Ray Storm (Ver 2.06A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )

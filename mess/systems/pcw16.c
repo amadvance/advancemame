@@ -1,139 +1,140 @@
 // license:GPL-2.0+
 // copyright-holders:Kevin Thacker
-/******************************************************************************
-
-	pcw16.c
-	system driver
-
-	Kevin Thacker [MESS driver]
-
-  Thankyou to:
-
-	- Cliff Lawson @ Amstrad plc for his documentation (Anne ASIC documentation),
-					and extensive help.
-			(web.ukonline.co.uk/cliff.lawson/)
-			(www.amstrad.com)
-    - John Elliot for his help and tips
-			(he's written a CP/M implementation for the PCW16)
-			(www.seasip.deomon.co.uk)
-	- and others who offered their help (Richard Fairhurst, Richard Wildey)
-
-	Hardware:
-		- 2mb dram max,
-		- 2mb flash-file memory max (in 2 1mb chips),
-		- 16Mhz Z80 (core combined in Anne ASIC),
-		- Anne ASIC (keyboard interface, video (colours), dram/flash/rom paging,
-		real time clock, "glue" logic for Super I/O)
-		- Winbond Super I/O chip (PC type hardware - FDC, Serial, LPT, Hard-drive)
-		- PC/AT keyboard - some keys are coloured to identify special functions, but
-		these are the same as normal PC keys
-		- PC Serial Mouse - uses Mouse System Mouse protocol
-		- PC 1.44MB Floppy drive
-
-    Primary Purpose:
-		- built as a successor to the PCW8526/PCW9512 series
-		- wordprocessor system (also contains spreadsheet and other office applications)
-		- 16Mhz processor used so proportional fonts and enhanced wordprocessing features
-		  are possible, true WYSIWYG wordprocessing.
-		- flash-file can store documents.
-
-    To Do:
-		- reduce memory usage so it is more MESSD friendly
-		- different configurations
-		- implement configuration register
-		- extract game-port hardware from pc driver - used in any PCW16 progs?
-		- extract hard-drive code from PC driver and use in this driver
-		- implement printer
-		- .. anything else that requires implementing
-
-	 Info:
-	   - to use this driver you need a OS rescue disc.
-	   (HINT: This also contains the boot-rom)
-	  - the OS will be installed from the OS rescue disc into the Flash-ROM
-
-	Uses "MEMCARD" dir to hold flash-file data.
-	To use the power button, flick the dip switch off/on
-
- From comp.sys.amstrad.8bit FAQ:
-
-  "Amstrad made the following PCW systems :
-
-  - 1) PCW8256
-  - 2) PCW8512
-  - 3) PCW9512
-  - 4) PCW9512+
-  - 5) PcW10
-  - 6) PcW16
-
-  1 had 180K drives, 2 had a 180K A drive and a 720K B drive, 3 had only
-  720K drives. All subsequent models had 3.5" disks using CP/M format at
-  720K until 6 when it switched to 1.44MB in MS-DOS format. The + of
-  model 4 was that it had a "real" parallel interface so could be sold
-  with an external printer such as the Canon BJ10. The PcW10 wasn't
-  really anything more than 4 in a more modern looking case.
-
-  The PcW16 is a radical digression who's sole "raison d'etre" was to
-  make a true WYSIWYG product but this meant a change in the screen and
-  processor (to 16MHz) etc. which meant that it could not be kept
-  compatible with the previous models (though documents ARE compatible)"
-
-
-
-
- ******************************************************************************/
-/* PeT 19.October 2000
-   added/changed printer support
-   not working reliable, seams to expect parallelport in epp/ecp mode
-   epp/ecp modes in parallel port not supported yet
-   so ui disabled */
+/*
+ *    pcw16.c
+ *    system driver
+ *
+ *    Kevin Thacker [MESS driver]
+ *
+ *  Thankyou to:
+ *
+ *    - Cliff Lawson @ Amstrad plc for his documentation (Anne ASIC documentation),
+ *                    and extensive help.
+ *            (web.ukonline.co.uk/cliff.lawson/)
+ *            (www.amstrad.com)
+ *    - John Elliot for his help and tips
+ *            (he's written a CP/M implementation for the PCW16)
+ *            (www.seasip.deomon.co.uk)
+ *    - and others who offered their help (Richard Fairhurst, Richard Wildey)
+ *
+ *    Hardware:
+ *        - 2mb dram max,
+ *        - 2mb flash-file memory max (in 2 1mb chips),
+ *        - 16Mhz Z80 (core combined in Anne ASIC),
+ *        - Anne ASIC (keyboard interface, video (colours), dram/flash/rom paging,
+ *        real time clock, "glue" logic for Super I/O)
+ *        - Winbond Super I/O chip (PC type hardware - FDC, Serial, LPT, Hard-drive)
+ *        - PC/AT keyboard - some keys are coloured to identify special functions, but
+ *        these are the same as normal PC keys
+ *        - PC Serial Mouse - uses Mouse System Mouse protocol
+ *        - PC 1.44MB Floppy drive
+ *
+ *    Primary Purpose:
+ *        - built as a successor to the PCW8526/PCW9512 series
+ *        - wordprocessor system (also contains spreadsheet and other office applications)
+ *        - 16Mhz processor used so proportional fonts and enhanced wordprocessing features
+ *          are possible, true WYSIWYG wordprocessing.
+ *        - flash-file can store documents.
+ *
+ *    To Do:
+ *        - reduce memory usage so it is more MESSD friendly
+ *        - different configurations
+ *        - implement configuration register
+ *        - extract game-port hardware from pc driver - used in any PCW16 progs?
+ *        - extract hard-drive code from PC driver and use in this driver
+ *        - implement printer
+ *        - .. anything else that requires implementing
+ *
+ *     Info:
+ *       - to use this driver you need a OS rescue disc.
+ *       (HINT: This also contains the boot-rom)
+ *      - the OS will be installed from the OS rescue disc into the Flash-ROM
+ *
+ *    Uses "MEMCARD" dir to hold flash-file data.
+ *    To use the power button, flick the dip switch off/on
+ *
+ * From comp.sys.amstrad.8bit FAQ:
+ *
+ *  "Amstrad made the following PCW systems :
+ *
+ *  - 1) PCW8256
+ *  - 2) PCW8512
+ *  - 3) PCW9512
+ *  - 4) PCW9512+
+ *  - 5) PcW10
+ *  - 6) PcW16
+ *
+ *  1 had 180K drives, 2 had a 180K A drive and a 720K B drive, 3 had only
+ *  720K drives. All subsequent models had 3.5" disks using CP/M format at
+ *  720K until 6 when it switched to 1.44MB in MS-DOS format. The + of
+ *  model 4 was that it had a "real" parallel interface so could be sold
+ *  with an external printer such as the Canon BJ10. The PcW10 wasn't
+ *  really anything more than 4 in a more modern looking case.
+ *
+ *  The PcW16 is a radical digression who's sole "raison d'etre" was to
+ *  make a true WYSIWYG product but this meant a change in the screen and
+ *  processor (to 16MHz) etc. which meant that it could not be kept
+ *  compatible with the previous models (though documents ARE compatible)"
+ */
+/*
+ * PeT 19.October 2000
+ * added/changed printer support
+ * not working reliable, seams to expect parallelport in epp/ecp mode
+ * epp/ecp modes in parallel port not supported yet
+ * so ui disabled
+ */
 
 #include "driver.h"
 #include "includes/pcw16.h"
 
-// PC-Parallel Port
+/* PC-Parallel Port */
 #include "includes/pclpt.h"
-#include "includes/centroni.h" // centronics printer handshake simulation
-#include "devices/printer.h" // printer device
-// PC-AT keyboard
+#include "includes/centroni.h" /* centronics printer handshake simulation */
+#include "devices/printer.h" /* printer device */
+/* PC-AT keyboard */
 #include "machine/pckeybrd.h"
-// change to superio later
+/* change to superio later */
 #include "machine/pc_fdc.h"
-// for pc disk images
+/* for pc disk images */
 #include "devices/mflopimg.h"
 #include "formats/pc_dsk.h"
-// for pc com port
+/* for pc com port */
 #include "machine/uart8250.h"
-// for pc serial mouse
+/* for pc serial mouse */
 #include "includes/pc_mouse.h"
-// pcw/pcw16 beeper
+/* pcw/pcw16 beeper */
 #include "sound/beep.h"
 
 #include "includes/28f008sa.h"
 
 static void pcw16_machine_stop(void);
 
-// interrupt counter
+/* interrupt counter */
 unsigned long pcw16_interrupt_counter;
-// video control
+/* video control */
 extern int pcw16_video_control;
 /* controls which bank of 2mb address space is paged into memory */
 static int pcw16_banks[4];
 
-// output of 4-bit port from Anne ASIC
+/* output of 4-bit port from Anne ASIC */
 static int pcw16_4_bit_port;
-// code defining which INT fdc is connected to
+/* code defining which INT fdc is connected to */
 static int pcw16_fdc_int_code;
-// interrupt bits
-// bit 7: ??
-// bit 6: fdc
-// bit 5: ??
-// bit 3,4; Serial
-// bit 2: Vsync state
-// bit 1: keyboard int
-// bit 0: Display ints
+/*
+ * interrupt bits
+ * bit 7: ??
+ * bit 6: fdc
+ * bit 5: ??
+ * bit 3,4; Serial
+ * bit 2: Vsync state
+ * bit 1: keyboard int
+ * bit 0: Display ints
+ */
 static int pcw16_system_status;
 
-// debugging - write ram as seen by cpu
+/**
+ * Debugging - write ram as seen by cpu
+ */
 static void pcw16_refresh_ints(void)
 {
 	/* any bits set excluding vsync */
@@ -196,13 +197,14 @@ static const read8_handler pcw16_read_handler_dram[4] =
 	MRA8_BANK3,
 	MRA8_BANK4
 };
-/*******************************************/
 
 
 /* PCW16 Flash interface */
 /* PCW16 can have two 1mb flash chips */
 
-/* read flash0 */
+/**
+ * Read flash0
+ */
 static int pcw16_flash0_bank_handler_r(int bank, int offset)
 {
 	int flash_offset = (pcw16_banks[bank]<<14) | offset;
@@ -210,7 +212,9 @@ static int pcw16_flash0_bank_handler_r(int bank, int offset)
 	return flash_bank_handler_r(0, flash_offset);
 }
 
-/* read flash1 */
+/**
+ * Read flash1
+ */
 static int pcw16_flash1_bank_handler_r(int bank, int offset)
 {
 	int flash_offset = ((pcw16_banks[bank]&0x03f)<<14) | offset;
@@ -218,7 +222,9 @@ static int pcw16_flash1_bank_handler_r(int bank, int offset)
 	return flash_bank_handler_r(1, flash_offset);
 }
 
-/* flash 0 */
+/**
+ * Flash 0
+ */
 static  READ8_HANDLER(pcw16_flash0_bank_handler0_r)
 {
 	return pcw16_flash0_bank_handler_r(0, offset);
@@ -239,7 +245,9 @@ static  READ8_HANDLER(pcw16_flash0_bank_handler3_r)
 	return pcw16_flash0_bank_handler_r(3, offset);
 }
 
-/* flash 1 */
+/**
+ * Flash 1
+ */
 static  READ8_HANDLER(pcw16_flash1_bank_handler0_r)
 {
 	return pcw16_flash1_bank_handler_r(0, offset);
@@ -276,7 +284,9 @@ static read8_handler pcw16_flash1_bank_handlers_r[4] =
 	pcw16_flash1_bank_handler3_r,
 };
 
-/* write flash0 */
+/**
+ * Write flash0
+ */
 static void pcw16_flash0_bank_handler_w(int bank, int offset, int data)
 {
 	int flash_offset = (pcw16_banks[bank]<<14) | offset;
@@ -284,7 +294,9 @@ static void pcw16_flash0_bank_handler_w(int bank, int offset, int data)
 	flash_bank_handler_w(0, flash_offset, data);
 }
 
-/* read flash1 */
+/**
+ * Read flash1
+ */
 static void pcw16_flash1_bank_handler_w(int bank, int offset, int data)
 {
 	int flash_offset = ((pcw16_banks[bank]&0x03f)<<14) | offset;
@@ -292,7 +304,9 @@ static void pcw16_flash1_bank_handler_w(int bank, int offset, int data)
 	flash_bank_handler_w(1, flash_offset,data);
 }
 
-/* flash 0 */
+/**
+ * Flash 0
+ */
 static WRITE8_HANDLER(pcw16_flash0_bank_handler0_w)
 {
 	pcw16_flash0_bank_handler_w(0, offset, data);
@@ -315,7 +329,9 @@ static WRITE8_HANDLER(pcw16_flash0_bank_handler3_w)
 }
 
 
-/* flash 1 */
+/**
+ * Flash 1
+ */
 static WRITE8_HANDLER(pcw16_flash1_bank_handler0_w)
 {
 	pcw16_flash1_bank_handler_w(0, offset, data);
@@ -431,8 +447,10 @@ static void pcw16_update_bank(int bank)
 
 		if (bank_id<4)
 		{
-			/* lower 4 banks are write protected. Use the rom
-			loaded */
+			/*
+			 * lower 4 banks are write protected. Use the rom
+			 * loaded
+			 */
 			mem_ptr = &memory_region(REGION_CPU1)[0x010000];
 		}
 		else
@@ -471,8 +489,10 @@ static void pcw16_update_bank(int bank)
 		}
 		else
 		{
-			/* selections 0-63 are for flash-rom 0, selections
-			64-128 are for flash-rom 1 */
+			/*
+			 * selections 0-63 are for flash-rom 0, selections
+			 * 64-128 are for flash-rom 1
+			 */
 			if ((bank_id & 0x040)==0)
 			{
 				pcw16_set_bank_handlers(bank, PCW16_MEM_FLASH_1);
@@ -490,7 +510,9 @@ static void pcw16_update_bank(int bank)
 }
 
 
-/* update memory h/w */
+/**
+ * Update memory h/w
+ */
 static void pcw16_update_memory(void)
 {
 	pcw16_update_bank(0);
@@ -555,8 +577,10 @@ static void pcw16_keyboard_init(void)
 	int i;
 	int b;
 
-	/* if sum of all bits in the byte is even, then the data
-	has even parity, otherwise it has odd parity */
+	/*
+	 * if sum of all bits in the byte is even, then the data
+	 * has even parity, otherwise it has odd parity
+	 */
 	for (i=0; i<256; i++)
 	{
 		int data;
@@ -626,7 +650,9 @@ static void pcw16_keyboard_reset(void)
 	pcw16_keyboard_set_clock_state(1);
 }
 
-/* interfaces to a pc-at keyboard */
+/**
+ * Interfaces to a pc-at keyboard
+ */
 static  READ8_HANDLER(pcw16_keyboard_data_shift_r)
 {
 	pcw16_keyboard_state &= ~(PCW16_KEYBOARD_BUSY_STATUS);
@@ -639,7 +665,9 @@ static  READ8_HANDLER(pcw16_keyboard_data_shift_r)
 	return pcw16_keyboard_data_shift;
 }
 
-/* if force keyboard clock is low it is safe to send */
+/**
+ * If force keyboard clock is low it is safe to send
+ */
 static int		pcw16_keyboard_can_transmit(void)
 {
 	/* clock is not forced low */
@@ -647,13 +675,17 @@ static int		pcw16_keyboard_can_transmit(void)
 	return ((pcw16_keyboard_bits_output & PCW16_KEYBOARD_CLOCK)!=0);
 }
 
-/* issue a begin byte transfer */
+/**
+ * Issue a begin byte transfer
+ */
 static void	pcw16_begin_byte_transfer(void)
 {
 }
 
 
-/* signal a code has been received */
+/**
+ * Signal a code has been received
+ */
 static void	pcw16_keyboard_signal_byte_received(int data)
 {
 
@@ -669,9 +701,11 @@ static void	pcw16_keyboard_signal_byte_received(int data)
 	pcw16_keyboard_state &= ~PCW16_KEYBOARD_START_BIT_MASK;
 	pcw16_keyboard_state |=PCW16_KEYBOARD_STOP_BIT_MASK;
 
-	/* "Keyboard data has odd parity, so the parity bit in the
-	status register should only be set when the shift register
-	data itself has even parity. */
+	/*
+	 * "Keyboard data has odd parity, so the parity bit in the
+	 * status register should only be set when the shift register
+	 * data itself has even parity.
+	 */
 
 	pcw16_keyboard_state &= ~PCW16_KEYBOARD_PARITY_MASK;
 
@@ -896,8 +930,10 @@ static void rtc_timer_callback(int dummy)
 
 static  READ8_HANDLER(rtc_year_invalid_r)
 {
-	/* year in lower 7 bits. RTC Invalid status is rtc_control bit 0
-	inverted */
+	/*
+	 * year in lower 7 bits. RTC Invalid status is rtc_control bit 0
+	 * inverted
+	 */
 	return (rtc_years & 0x07f) | (((rtc_control & 0x01)<<7)^0x080);
 }
 
@@ -992,17 +1028,21 @@ static void pcw16_trigger_fdc_int(void)
 		case 0:
 		{
 			/* I'm assuming that the nmi is edge triggered */
-			/* a interrupt from the fdc will cause a change in line state, and
-			the nmi will be triggered, but when the state changes because the int
-			is cleared this will not cause another nmi */
+			/*
+			 * a interrupt from the fdc will cause a change in line state, and
+			 * the nmi will be triggered, but when the state changes because the int
+			 * is cleared this will not cause another nmi
+			 */
 			/* I'll emulate it like this to be sure */
 
 			if (state!=previous_fdc_int_state)
 			{
 				if (state)
 				{
-					/* I'll pulse it because if I used hold-line I'm not sure
-					it would clear - to be checked */
+					/*
+					 * I'll pulse it because if I used hold-line I'm not sure
+					 * it would clear - to be checked
+					 */
 					cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 				}
 			}
@@ -1130,7 +1170,7 @@ static WRITE8_HANDLER(pcw16_system_control_w)
 		{
 			/* bit 7 - ?? */
 			/* bit 6 - ?? */
-			/* bit 5 - green/red led (1==green)*/
+			/* bit 5 - green/red led (1==green) */
 			/* bit 4 - monitor on/off (1==on) */
 
 			pcw16_4_bit_port = data>>4;
@@ -1141,33 +1181,41 @@ static WRITE8_HANDLER(pcw16_system_control_w)
 	}
 }
 
-/**** SUPER I/O connections */
-
-/* write to Super I/O chip. FDC Data Rate. */
+/**
+ * Write to Super I/O chip. FDC Data Rate.
+ */
 static WRITE8_HANDLER(pcw16_superio_fdc_datarate_w)
 {
 	pc_fdc_w(PC_FDC_DATA_RATE_REGISTER,data);
 }
 
-/* write to Super I/O chip. FDC Digital output register */
+/**
+ * Write to Super I/O chip. FDC Digital output register
+ */
 static WRITE8_HANDLER(pcw16_superio_fdc_digital_output_register_w)
 {
 	pc_fdc_w(PC_FDC_DIGITAL_OUTPUT_REGISTER, data);
 }
 
-/* write to Super I/O chip. FDC Data Register */
+/**
+ * Write to Super I/O chip. FDC Data Register
+ */
 static WRITE8_HANDLER(pcw16_superio_fdc_data_w)
 {
 	pc_fdc_w(PC_FDC_DATA_REGISTER, data);
 }
 
-/* write to Super I/O chip. FDC Data Register */
+/**
+ * Write to Super I/O chip. FDC Data Register
+ */
 static  READ8_HANDLER(pcw16_superio_fdc_data_r)
 {
 	return pc_fdc_r(PC_FDC_DATA_REGISTER);
 }
 
-/* write to Super I/O chip. FDC Main Status Register */
+/**
+ * Write to Super I/O chip. FDC Main Status Register
+ */
 static  READ8_HANDLER(pcw16_superio_fdc_main_status_register_r)
 {
 	return pc_fdc_r(PC_FDC_MAIN_STATUS_REGISTER);
@@ -1242,7 +1290,7 @@ static uart8250_interface pcw16_com_interface[2]=
 		pcw16_com_interrupt,
 		NULL,
 		pc_mouse_handshake_in
-//		pcw16_com_refresh_connected
+/* pcw16_com_refresh_connected */
 	},
 	{
 		TYPE16550,
@@ -1314,7 +1362,7 @@ static void pcw16_reset(void)
 static PC_LPT_CONFIG lpt_config = 
 {
 	1,
-	LPT_UNIDIRECTIONAL, // more one of these epp/ecp aware ports
+	LPT_UNIDIRECTIONAL, /* more one of these epp/ecp aware ports */
 	NULL
 };
 
@@ -1424,14 +1472,10 @@ static MACHINE_DRIVER_START( pcw16 )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
-/* the lower 64k of the flash-file memory is write protected. This contains the boot
-	rom. The boot rom is also on the OS rescue disc. Handy! */
+/*
+ * the lower 64k of the flash-file memory is write protected. This contains the boot
+ *  rom. The boot rom is also on the OS rescue disc. Handy!
+ */
 ROM_START(pcw16)
 	ROM_REGION((0x010000+524288), REGION_CPU1,0)
 	ROM_LOAD("pcw045.sys",0x10000, 524288, CRC(c642f498))
@@ -1442,7 +1486,7 @@ static void pcw16_printer_getinfo(const device_class *devclass, UINT32 state, un
 	/* printer */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
 		default:										printer_device_getinfo(devclass, state, info); break;
@@ -1454,10 +1498,10 @@ static void pcw16_floppy_getinfo(const device_class *devclass, UINT32 state, uni
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 2; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_FLOPPY_OPTIONS:				info->p = (void *) floppyoptions_pc; break;
 
 		default:										floppy_device_getinfo(devclass, state, info); break;
@@ -1466,9 +1510,9 @@ static void pcw16_floppy_getinfo(const device_class *devclass, UINT32 state, uni
 
 SYSTEM_CONFIG_START(pcw16)
 	CONFIG_RAM_DEFAULT(2048 * 1024)
-	/*CONFIG_DEVICE(pcw16_printer_getinfo)*/
+	/* CONFIG_DEVICE(pcw16_printer_getinfo) */
 	CONFIG_DEVICE(pcw16_floppy_getinfo)
 SYSTEM_CONFIG_END
 
-/*     YEAR  NAME     PARENT	COMPAT	MACHINE    INPUT     INIT   CONFIG,  COMPANY          FULLNAME */
+/* YEAR  NAME     PARENT	COMPAT	MACHINE    INPUT     INIT   CONFIG,  COMPANY          FULLNAME */
 COMP( 1995, pcw16,	  0,		0,		pcw16,	   pcw16,    0,	    pcw16,   "Amstrad plc",   "PCW16", 0)

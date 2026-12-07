@@ -8,15 +8,17 @@
 
 typedef enum { 
 	LPT_UNIDIRECTIONAL
-//	, LPT_BIDIRECTIONAL
-// epp, ecp
+/*
+ *    , LPT_BIDIRECTIONAL
+ * epp, ecp
+ */
 } LPT_TYPE;
 
 typedef struct {
 	int on;
 	LPT_TYPE type;
 	void (*irq)(int nr, int level);
-	// dma for ecp
+	/* dma for ecp */
 } PC_LPT_CONFIG;
 
 void pc_lpt_config(int nr, PC_LPT_CONFIG *config);

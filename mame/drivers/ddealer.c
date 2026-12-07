@@ -1,28 +1,26 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese, David Haywood
-/*********************************************************************************************************
-
-    Double Dealer (c)NMK 1991
-
-    driver by Angelo Salese & David Haywood, based on early work by Tomasz Slanina
-
-    Appears to be a down-grade of the nmk16 HW
-
-    pcb marked GD91071
-
-    68000P10
-    YM2203C
-    91071-3 (Mask ROM)
-    NMK-110 8131
-    NMK 901
-    NMK 902
-    NMK 903 x2
-    82S135N ("5")
-    82S129N ("6")
-    xtals 16.000 MHz and 6.000 MHz
-    DSW x2
-
-*********************************************************************************************************/
+/*
+ * Double Dealer (c)NMK 1991
+ *
+ * driver by Angelo Salese & David Haywood, based on early work by Tomasz Slanina
+ *
+ * Appears to be a down-grade of the nmk16 HW
+ *
+ * pcb marked GD91071
+ *
+ * 68000P10
+ * YM2203C
+ * 91071-3 (Mask ROM)
+ * NMK-110 8131
+ * NMK 901
+ * NMK 902
+ * NMK 903 x2
+ * 82S135N ("5")
+ * 82S129N ("6")
+ * xtals 16.000 MHz and 6.000 MHz
+ * DSW x2
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -46,8 +44,9 @@ static MACHINE_RESET( ddealer )
 	bus_status = 0x04;
 }
 
-/* MCU */
-
+/**
+ * MCU
+ */
 static READ8_HANDLER( mcu_port5_r )
 {
 	return cpu_getscanline() >> 2;
@@ -79,7 +78,9 @@ static WRITE8_HANDLER( mcu_side_shared_hi_w )
 	cpunum_write_byte(0, 0x010000 + offset, data);
 }
 
-/* the work RAM is accessed directly, as switching context to the halted 68000 for every access is unreliable */
+/**
+ * The work RAM is accessed directly, as switching context to the halted 68000 for every access is unreliable
+ */
 static READ8_HANDLER( mcu_side_ram_r )
 {
 	return ((UINT8 *)ddealer_work_ram)[BYTE_XOR_BE(offset)];
@@ -105,8 +106,9 @@ static ADDRESS_MAP_START( prot_io_map, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(T90_P6, T90_P6) AM_READ(mcu_port6_r)
 ADDRESS_MAP_END
 
-/* video */
-
+/**
+ * Video
+ */
 static WRITE16_HANDLER( flipscreen_w )
 {
 	flip_screen_set(data & 0x01);

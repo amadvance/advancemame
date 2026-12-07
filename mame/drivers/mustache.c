@@ -1,19 +1,17 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina
-/***************************************************************************
-
-    Mustache Boy
-    (c)1987 March Electronics
-
-    (there are also Seibu and Taito logos/copyrights in the ROMs)
-
- driver by Tomasz Slanina dox@space.pl
-
- The hardware similar to Knuckle Joe.
-
-***************************************************************************/
+/*
+ *    Mustache Boy
+ *    (c)1987 March Electronics
+ *
+ *    (there are also Seibu and Taito logos/copyrights in the ROMs)
+ *
+ * driver by Tomasz Slanina dox@space.pl
+ *
+ * The hardware similar to Knuckle Joe.
+ */
 #include "driver.h"
-#include "sndhrdw/seibu.h" // for seibu_sound_decrypt on the MAIN cpu (not sound)
+#include "sndhrdw/seibu.h" /* for seibu_sound_decrypt on the MAIN cpu (not sound) */
 #include "sndhrdw/t5182.h"
 
 WRITE8_HANDLER( mustache_videoram_w );
@@ -61,8 +59,6 @@ static ADDRESS_MAP_START( memmap, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xe800, 0xefff) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram) AM_SIZE(&spriteram_size)
 	AM_RANGE(0xf000, 0xffff) AM_RAM
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 INPUT_PORTS_START( mustache )
 	PORT_START	/* IN 1 */
@@ -176,15 +172,16 @@ static void assert_irq(void)
 {
 	cpunum_set_input_line(0, 0, ASSERT_LINE);
 	timer_set(TIME_IN_CYCLES(14288, 0),0, clear_irq_cb);
-       /* Timing here is an educated GUESS, Z80 /INT must stay high so the irq
-          fires no less than TWICE per frame, else game doesn't work right.
-      6000000 / 56.747 = 105732.4616 cycles per frame, we'll call it A
-      screen size is 256x256, though less is visible.
-          lets assume we have 256 lines L and 40 'lines' (really line-times)
-          of vblank V:
-      So (A/(L+V))*V = the number of cycles spent in vblank.
-      (105732.4616 / (256+40)) * 40 = 14288.17049 z80 clocks in vblank
-       */
+       /*
+        * Timing here is an educated GUESS, Z80 /INT must stay high so the irq
+        *     fires no less than TWICE per frame, else game doesn't work right.
+        * 6000000 / 56.747 = 105732.4616 cycles per frame, we'll call it A
+        * screen size is 256x256, though less is visible.
+        *     lets assume we have 256 lines L and 40 'lines' (really line-times)
+        *     of vblank V:
+        * So (A/(L+V))*V = the number of cycles spent in vblank.
+        * (105732.4616 / (256+40)) * 40 = 14288.17049 z80 clocks in vblank
+        */
 }
 
 

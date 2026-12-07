@@ -1,15 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller,Ernesto Corvi
-/*****************************************************************************
+/*
+ * Portable Z8000(2) emulator
+ * Macros and types used in z8000.c / z8000ops.c / z8000tbl.c
  *
- *   z8000cpu.h
- *   Portable Z8000(2) emulator
- *   Macros and types used in z8000.c / z8000ops.c / z8000tbl.c
- *
- *   Copyright (c) 1998,1999 Juergen Buchmueller, all rights reserved.
- *   Bug fixes and MSB_FIRST compliance Ernesto Corvi.
- *
- *****************************************************************************/
+ * Copyright (c) 1998,1999 Juergen Buchmueller, all rights reserved.
+ * Bug fixes and MSB_FIRST compliance Ernesto Corvi.
+ */
 
 /* pointers to the registers inside the Z8000_Regs struct Z */
 #define RB(n)   (*pRB[n])
@@ -135,8 +132,8 @@
 #define CCF !GET_C						/* not carry / unsigned greater than */
 
 /* get data from the opcode words */
-/* o is the opcode word offset    */
-/* s is a nibble shift factor     */
+/* o is the opcode word offset */
+/* s is a nibble shift factor */
 #define GET_BIT(o)      UINT16 bit = 1 << (Z.op[o] & 15)
 #define GET_CCC(o,s)	UINT8 cc = (Z.op[o] >> (s)) & 15
 

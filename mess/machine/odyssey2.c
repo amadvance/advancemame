@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol
-/***************************************************************************
-
-  odyssey2.c
-
-  Machine file to handle emulation of the Odyssey 2.
-
-***************************************************************************/
+/*
+ * Machine file to handle emulation of the Odyssey 2.
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -39,8 +35,6 @@ MACHINE_RESET( odyssey2 )
 
 
 
-/****** External RAM ******************************/
-
 READ8_HANDLER( odyssey2_bus_r )
 {
     if ((p1 & 0x48) == 0)
@@ -60,8 +54,6 @@ WRITE8_HANDLER( odyssey2_bus_w )
 
 
 
-/***** 8048 Ports ************************/
-
 READ8_HANDLER( odyssey2_getp1 )
 {
     UINT8 data=p1;
@@ -74,12 +66,13 @@ WRITE8_HANDLER( odyssey2_putp1 )
 {
     p1=data;
     memory_set_bankptr(1, memory_region(REGION_USER1)+(((data&3)^3)<<11));
-/* 2kbyte eprom are connected a0..a9 to a0..a9
-   but a10 of the eprom is connected to a11 of the cpu
-
-   the first 0x400 bytes are internal rom, than comes 0x400 bytes of the eprom
-   and the 2nd 0x400 bytes are mapped 2 times
-*/
+/*
+ * 2kbyte eprom are connected a0..a9 to a0..a9
+ * but a10 of the eprom is connected to a11 of the cpu
+ *
+ * the first 0x400 bytes are internal rom, than comes 0x400 bytes of the eprom
+ * and the 2nd 0x400 bytes are mapped 2 times
+ */
     memory_set_bankptr(2, memory_region(REGION_USER1)+(((data&3)^3)<<11)+0x400);
     logerror("%.6f p1 written %.2x\n", timer_get_time(), data);
 }

@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia, David Haywood
-/***************************************************************************
-
-                            -= Kaneko 16 Bit Games =-
-
-***************************************************************************/
-
-/*----------- defined in machine/kaneko16.c -----------*/
+/*
+ * -= Kaneko 16 Bit Games =-
+ */
 
 extern UINT16 *kaneko16_mcu_ram; /* for calc3 and toybox */
 
@@ -45,11 +41,7 @@ DRIVER_INIT( calc3_scantables );
 
 
 
-/*----------- defined in drivers/kaneko16.c -----------*/
-
 MACHINE_RESET( kaneko16 );
-
-/*----------- defined in vidhrdw/kaneko16.c -----------*/
 
 WRITE16_HANDLER( kaneko16_display_enable );
 
@@ -120,11 +112,7 @@ VIDEO_UPDATE( kaneko16 );
 VIDEO_UPDATE( jchan_view2 );
 
 
-/*----------- defined in drivers/galpani2.c -----------*/
-
 void galpani2_mcu_run(void);
-
-/*----------- defined in vidhrdw/galpani2.c -----------*/
 
 extern UINT16 *galpani2_bg8_0,         *galpani2_bg8_1;
 extern UINT16 *galpani2_palette_0,     *galpani2_palette_1;

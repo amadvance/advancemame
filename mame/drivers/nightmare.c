@@ -1,12 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Tomasz Slanina, Roberto Fresca, AJR
 /*
-    Night Mare / Clean Octopus
-    E.F.O. S.A. Video IV System, Barcelona, Spain.
-
-    Two RCA CDP1802 CPUs, two EFO90501 video processors,
-    SDA2006 settings EEPROM and Sound-3 speech synthesizer board.
-*/
+ * Night Mare / Clean Octopus
+ * E.F.O. S.A. Video IV System, Barcelona, Spain.
+ *
+ * Two RCA CDP1802 CPUs, two EFO90501 video processors,
+ * SDA2006 settings EEPROM and Sound-3 speech synthesizer board.
+ */
 
 #include "driver.h"
 #include "cpu/cdp1802/cdp1802.h"

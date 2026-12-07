@@ -11,12 +11,6 @@ static int flipscreen;
 
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_bg_tile_info(int tile_index)
 {
 	UINT8 attr = cbasebal_scrollram[2*tile_index+1];
@@ -39,12 +33,9 @@ static void get_fg_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( cbasebal )
 {
 	cbasebal_textram = auto_malloc(0x1000);
@@ -61,12 +52,6 @@ VIDEO_START( cbasebal )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( cbasebal_textram_w )
 {
@@ -137,12 +122,6 @@ WRITE8_HANDLER( cbasebal_scrolly_w )
 }
 
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 {

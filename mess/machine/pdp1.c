@@ -1,15 +1,15 @@
 // license:GPL-2.0+
 // copyright-holders:Raphael Nabet
 /*
-	pdp1 machine code
-
-	includes emulation for I/O devices (with the IOT opcode) and control panel functions
-
-	TODO:
-	* typewriter out should overwrite the typewriter buffer
-	* improve emulation of the internals of tape reader?
-	* improve puncher timing?
-*/
+ * pdp1 machine code
+ *
+ * includes emulation for I/O devices (with the IOT opcode) and control panel functions
+ *
+ * TODO:
+ * * typewriter out should overwrite the typewriter buffer
+ * * improve emulation of the internals of tape reader?
+ * * improve puncher timing?
+ */
 
 #include <stdio.h>
 
@@ -19,21 +19,25 @@
 #include "includes/pdp1.h"
 
 
-/* This flag makes the emulated pdp-1 trigger a sequence break request when a character has been
-typed on the typewriter keyboard.  It is useful in order to test sequence break, but we need
-to emulate a connection box in which we can connect each wire to any interrupt line.  Also,
-we need to determine the exact relationship between the status register and the sequence break
-system (both standard and type 20). */
+/*
+ * This flag makes the emulated pdp-1 trigger a sequence break request when a character has been
+ * typed on the typewriter keyboard.  It is useful in order to test sequence break, but we need
+ * to emulate a connection box in which we can connect each wire to any interrupt line.  Also,
+ * we need to determine the exact relationship between the status register and the sequence break
+ * system (both standard and type 20).
+ */
 #define USE_SBS 0
 
 #define LOG_IOT 0
 #define LOG_IOT_EXTRA 0
 
-/* IOT completion may take much more than the 5us instruction time.  A possible programming
-error would be to execute an IOT before the last IOT of the same kind is over: such a thing
-would confuse the targeted IO device, which might ignore the latter IOT, execute either
-or both IOT incompletely, or screw up completely.  I insist that such an error can be caused
-by a pdp-1 programming error, even if there is no emulator error. */
+/*
+ * IOT completion may take much more than the 5us instruction time.  A possible programming
+ * error would be to execute an IOT before the last IOT of the same kind is over: such a thing
+ * would confuse the targeted IO device, which might ignore the latter IOT, execute either
+ * or both IOT incompletely, or screw up completely.  I insist that such an error can be caused
+ * by a pdp-1 programming error, even if there is no emulator error.
+ */
 #define LOG_IOT_OVERLAP 0
 
 
@@ -50,19 +54,19 @@ int *pdp1_memory;
 
 
 /*
-	devices which are known to generate a completion pulse (source: maintainance manual 9-??,
-	and 9-20, 9-21):
-	emulated:
-	* perforated tape reader
-	* perforated tape punch
-	* typewriter output
-	* CRT display
-	unemulated:
-	* card punch (pac: 43)
-	* line printer (lpr, lsp, but NOT lfb)
-
-	This list should probably include additional optional devices (card reader comes to mind).
-*/
+ * devices which are known to generate a completion pulse (source: maintainance manual 9-??,
+ * and 9-20, 9-21):
+ * emulated:
+ * * perforated tape reader
+ * * perforated tape punch
+ * * typewriter output
+ * * CRT display
+ * unemulated:
+ * * card punch (pac: 43)
+ * * line printer (lpr, lsp, but NOT lfb)
+ *
+ * This list should probably include additional optional devices (card reader comes to mind).
+ */
 
 /* IO status word */
 static int io_status;
@@ -183,17 +187,19 @@ static void pdp1_machine_reset(void)
 
 static void pdp1_machine_stop(void)
 {
-	/* the core will take care of freeing the timers, BUT we must set the variables
-	to NULL if we don't want to risk confusing the tape image init function */
+	/*
+	 * the core will take care of freeing the timers, BUT we must set the variables
+	 * to NULL if we don't want to risk confusing the tape image init function
+	 */
 	tape_reader.timer = tape_puncher.timer = typewriter.tyo_timer = dpy_timer = NULL;
 }
 
 
-/*
-	driver init function
-
-	Set up the pdp1_memory pointer, and generate font data.
-*/
+/**
+ * Driver init function
+ *
+ * Set up the pdp1_memory pointer, and generate font data.
+ */
 MACHINE_START( pdp1 )
 {
 	UINT8 *dst;
@@ -351,10 +357,9 @@ WRITE18_HANDLER(pdp1_write_mem)
 }
 
 
-/*
-	perforated tape handling
-*/
-
+/**
+ * Perforated tape handling
+ */
 void pdp1_get_open_mode(const struct IODevice *dev, int id,
 	unsigned int *readable, unsigned int *writeable, unsigned int *creatable)
 {
@@ -382,11 +387,11 @@ DEVICE_INIT( pdp1_tape )
 
 
 
-/*
-	Open a perforated tape image
-
-	unit 0 is reader (read-only), unit 1 is puncher (write-only)
-*/
+/**
+ * Open a perforated tape image
+ *
+ * unit 0 is reader (read-only), unit 1 is puncher (write-only)
+ */
 DEVICE_LOAD( pdp1_tape )
 {
 	int id = image_index_in_device(image);
@@ -401,9 +406,11 @@ DEVICE_LOAD( pdp1_tape )
 		tape_reader.motor_on = 1;
 
 		/* restart reader IO when necessary */
-		/* note that this function may be called before pdp1_init_machine, therefore
-		before tape_reader.timer is allocated.  It does not matter, as the clutch is never
-		down at power-up, but we must not call timer_enable with a NULL parameter! */
+		/*
+		 * note that this function may be called before pdp1_init_machine, therefore
+		 * before tape_reader.timer is allocated.  It does not matter, as the clutch is never
+		 * down at power-up, but we must not call timer_enable with a NULL parameter!
+		 */
 		if (tape_reader.timer)
 		{
 			if (tape_reader.motor_on && tape_reader.rcl)
@@ -451,9 +458,9 @@ DEVICE_UNLOAD( pdp1_tape )
 	}
 }
 
-/*
-	Read a byte from perforated tape
-*/
+/**
+ * Read a byte from perforated tape
+ */
 static int tape_read(UINT8 *reply)
 {
 	if (tape_reader.fd && (mame_fread(tape_reader.fd, reply, 1) == 1))
@@ -462,18 +469,18 @@ static int tape_read(UINT8 *reply)
 		return 1;	/* unit not ready */
 }
 
-/*
-	Write a byte to perforated tape
-*/
+/**
+ * Write a byte to perforated tape
+ */
 static void tape_write(UINT8 data)
 {
 	if (tape_puncher.fd)
 		mame_fwrite(tape_puncher.fd, & data, 1);
 }
 
-/*
-	common code for tape read commands (RPA, RPB, and read-in mode)
-*/
+/**
+ * Common code for tape read commands (RPA, RPB, and read-in mode)
+ */
 static void begin_tape_read(int binary, int nac)
 {
 	tape_reader.rb = 0;
@@ -499,9 +506,9 @@ static void begin_tape_read(int binary, int nac)
 	}
 }
 
-/*
-	timer callback to simulate reader IO
-*/
+/**
+ * Timer callback to simulate reader IO
+ */
 static void reader_callback(int dummy)
 {
 	int not_ready;
@@ -552,9 +559,9 @@ static void reader_callback(int dummy)
 		timer_enable(tape_reader.timer, 0);
 }
 
-/*
-	timer callback to generate punch completion pulse
-*/
+/**
+ * Timer callback to generate punch completion pulse
+ */
 static void puncher_callback(int nac)
 {
 	io_status |= io_st_ptp;
@@ -564,28 +571,26 @@ static void puncher_callback(int nac)
 	}
 }
 
-/*
-	Initiate read of a 18-bit word in binary format from tape (used in read-in mode)
-*/
+/**
+ * Initiate read of a 18-bit word in binary format from tape (used in read-in mode)
+ */
 void pdp1_tape_read_binary(void)
 {
 	begin_tape_read(1, 1);
 }
 
-/*
-	perforated tape reader iot callbacks
-*/
+/* perforated tape reader iot callbacks */
 
 /*
-	rpa iot callback
-
-	op2: iot command operation (equivalent to mb & 077)
-	nac: nead a completion pulse
-	mb: contents of the MB register
-	io: pointer on the IO register
-	ac: contents of the AC register
-*/
-/*
+ * rpa iot callback
+ *
+ * op2: iot command operation (equivalent to mb & 077)
+ * nac: nead a completion pulse
+ * mb: contents of the MB register
+ * io: pointer on the IO register
+ * ac: contents of the AC register
+ */
+/**
  * Read Perforated Tape, Alphanumeric
  * rpa Address 0001
  *
@@ -607,10 +612,8 @@ void iot_rpa(int op2, int nac, int mb, int *io, int ac)
 	begin_tape_read(0, nac);
 }
 
-/*
-	rpb iot callback
-*/
-/*
+/* rpb iot callback */
+/**
  * Read Perforated Tape, Binary rpb
  * Address 0002
  *
@@ -627,14 +630,14 @@ void iot_rpa(int op2, int nac, int mb, int *io, int ac)
  * Reader Buffer 100 010 101 001 011 111
  *
  * (Vertical dashed line indicates sprocket holes and the symbols "X" indicate holes
- * punched in tape). 
+ * punched in tape).
  *
  * If bits 5 and 6 of the rpb instruction are both zero (720002), the contents of
  * the Reader Buffer must be transferred to the IO Register by executing
  * a rrb instruction.  When the Reader Buffer has information ready to be transferred
  * to the IO Register, Status Register Bit 1 is set to one.  If bits 5 and 6 are
  * different (730002 or 724002) the 18-bit word read from tape is automatically
- * transferred to the IO Register via the Reader Buffer. 
+ * transferred to the IO Register via the Reader Buffer.
  */
 void iot_rpb(int op2, int nac, int mb, int *io, int ac)
 {
@@ -644,9 +647,9 @@ void iot_rpb(int op2, int nac, int mb, int *io, int ac)
 	begin_tape_read(1, nac);
 }
 
-/*
-	rrb iot callback
-*/
+/**
+ * Rrb iot callback
+ */
 void iot_rrb(int op2, int nac, int mb, int *io, int ac)
 {
 	if (LOG_IOT_EXTRA)
@@ -656,14 +659,10 @@ void iot_rrb(int op2, int nac, int mb, int *io, int ac)
 	io_status &= ~io_st_ptr;
 }
 
-/*
-	perforated tape punch iot callbacks
-*/
+/* perforated tape punch iot callbacks */
 
-/*
-	ppa iot callback
-*/
-/*
+/* ppa iot callback */
+/**
  * Punch Perforated Tape, Alphanumeric
  * ppa Address 0005
  *
@@ -687,16 +686,14 @@ void iot_ppa(int op2, int nac, int mb, int *io, int ac)
 	timer_adjust(tape_puncher.timer, TIME_IN_MSEC(15.8), nac, 0.);
 }
 
-/*
-	ppb iot callback
-*/
-/*
+/* ppb iot callback */
+/**
  * Punch Perforated Tape, Binary
- * ppb Addres 0006 
+ * ppb Addres 0006
  *
  * For each In-Out Transfer instruction one line of tape is punched. In-Out Register
  * Bit 5 conditions Hole 1. Bit 4 conditions Hole 2, etc. Bit 0 conditions Hole 6.
- * Hole 7 is left blank. Hole 8 is always punched in this mode. 
+ * Hole 7 is left blank. Hole 8 is always punched in this mode.
  */
 void iot_ppb(int op2, int nac, int mb, int *io, int ac)
 {
@@ -716,15 +713,15 @@ void iot_ppb(int op2, int nac, int mb, int *io, int ac)
 
 
 /*
-	Typewriter handling
+ * Typewriter handling
+ *
+ * The alphanumeric on-line typewriter is a standard device on pdp-1: it
+ * can both handle keyboard input and print output text.
+ */
 
-	The alphanumeric on-line typewriter is a standard device on pdp-1: it
-	can both handle keyboard input and print output text.
-*/
-
-/*
-	Open a file for typewriter output
-*/
+/**
+ * Open a file for typewriter output
+ */
 DEVICE_LOAD(pdp1_typewriter)
 {
 	/* open file */
@@ -740,9 +737,9 @@ DEVICE_UNLOAD(pdp1_typewriter)
 	typewriter.fd = NULL;
 }
 
-/*
-	Write a character to typewriter
-*/
+/**
+ * Write a character to typewriter
+ */
 static void typewriter_out(UINT8 data)
 {
 	if (LOG_IOT_EXTRA)
@@ -846,9 +843,9 @@ static void typewriter_out(UINT8 data)
 #endif
 }
 
-/*
-	timer callback to generate typewriter completion pulse
-*/
+/**
+ * Timer callback to generate typewriter completion pulse
+ */
 static void tyo_callback(int nac)
 {
 	io_status |= io_st_tyo;
@@ -858,9 +855,9 @@ static void tyo_callback(int nac)
 	}
 }
 
-/*
-	tyo iot callback
-*/
+/**
+ * Tyo iot callback
+ */
 void iot_tyo(int op2, int nac, int mb, int *io, int ac)
 {
 	int ch, delay;
@@ -900,10 +897,9 @@ void iot_tyo(int op2, int nac, int mb, int *io, int ac)
 	timer_adjust(typewriter.tyo_timer, TIME_IN_MSEC(delay), nac, 0.);
 }
 
-/*
-	tyi iot callback
-*/
-/* When a typewriter key is struck, the code for the struck key is placed in the
+/* tyi iot callback */
+/**
+ * When a typewriter key is struck, the code for the struck key is placed in the
  * typewriter buffer, Program Flag 1 is set, and the type-in status bit is set to
  * one. A program designed to accept typed-in data would periodically check
  * Program Flag 1, and if found to be set, an In-Out Transfer Instruction with
@@ -965,9 +961,9 @@ void iot_tyi(int op2, int nac, int mb, int *io, int ac)
  */
 
 
-/*
-	timer callback to generate crt completion pulse
-*/
+/**
+ * Timer callback to generate crt completion pulse
+ */
 static void dpy_callback(int dummy)
 {
 	(void) dummy;
@@ -975,11 +971,11 @@ static void dpy_callback(int dummy)
 }
 
 
-/*
-	dpy iot callback
-
-	Light on one pixel on CRT
-*/
+/**
+ * Dpy iot callback
+ *
+ * Light on one pixel on CRT
+ */
 void iot_dpy(int op2, int nac, int mb, int *io, int ac)
 {
 	int x;
@@ -1005,8 +1001,10 @@ void iot_dpy(int op2, int nac, int mb, int *io, int ac)
 		/* 50us delay */
 		if (LOG_IOT_OVERLAP)
 		{
-			/* note that overlap detection is incomplete: it will only work if both DPY
-			instructions require a completion pulse */
+			/*
+			 * note that overlap detection is incomplete: it will only work if both DPY
+			 * instructions require a completion pulse
+			 */
 			if (timer_enable(dpy_timer, 0))
 				logerror("Error: overlapped DPY instruction: mb=0%06o, pc=0%06o\n", (unsigned) mb, (unsigned) cpunum_get_reg(0, PDP1_PC));
 		}
@@ -1016,10 +1014,9 @@ void iot_dpy(int op2, int nac, int mb, int *io, int ac)
 
 
 
-/*
-	MIT parallel drum (variant of type 23)
-*/
-
+/**
+ * MIT parallel drum (variant of type 23)
+ */
 static void parallel_drum_set_il(int il)
 {
 	double il_phase;
@@ -1052,9 +1049,9 @@ static void parallel_drum_init(void)
 	parallel_drum_set_il(0);
 }
 
-/*
-	Open a file for drum
-*/
+/**
+ * Open a file for drum
+ */
 DEVICE_LOAD(pdp1_drum)
 {
 	/* open file */
@@ -1084,9 +1081,9 @@ void iot_dba(int op2, int nac, int mb, int *io, int ac)
 	parallel_drum.dba = 1;
 }
 
-/*
-	Read a word from drum
-*/
+/**
+ * Read a word from drum
+ */
 static UINT32 drum_read(int field, int position)
 {
 	int offset = (field*4096+position)*3;
@@ -1098,9 +1095,9 @@ static UINT32 drum_read(int field, int position)
 	return 0;
 }
 
-/*
-	Write a word to drum
-*/
+/**
+ * Write a word to drum
+ */
 static void drum_write(int field, int position, UINT32 data)
 {
 	int offset = (field*4096+position)*3;
@@ -1165,17 +1162,17 @@ void iot_dra(int op2, int nac, int mb, int *io, int ac)
 
 
 
-/*
-	iot 11 callback
-
-	Read state of Spacewar! controllers
-
-	Not documented, except a few comments in the Spacewar! source code:
-		it should leave the control word in the io as follows.
-		high order 4 bits, rotate ccw, rotate cw, (both mean hyperspace)
-		fire rocket, and fire torpedo. low order 4 bits, same for
-		other ship. routine is entered by jsp cwg.
-*/
+/**
+ * Iot 11 callback
+ *
+ * Read state of Spacewar! controllers
+ *
+ * Not documented, except a few comments in the Spacewar! source code:
+ *     it should leave the control word in the io as follows.
+ *     high order 4 bits, rotate ccw, rotate cw, (both mean hyperspace)
+ *     fire rocket, and fire torpedo. low order 4 bits, same for
+ *     other ship. routine is entered by jsp cwg.
+ */
 void iot_011(int op2, int nac, int mb, int *io, int ac)
 {
 	int key_state = readinputport(pdp1_spacewar_controllers);
@@ -1210,11 +1207,11 @@ void iot_011(int op2, int nac, int mb, int *io, int ac)
 }
 
 
-/*
-	cks iot callback
-
-	check IO status
-*/
+/**
+ * Cks iot callback
+ *
+ * check IO status
+ */
 void iot_cks(int op2, int nac, int mb, int *io, int ac)
 {
 	if (LOG_IOT_EXTRA)
@@ -1224,11 +1221,11 @@ void iot_cks(int op2, int nac, int mb, int *io, int ac)
 }
 
 
-/*
-	callback which is called when Start Clear is pulsed
-
-	IO devices should reset
-*/
+/**
+ * Callback which is called when Start Clear is pulsed
+ *
+ * IO devices should reset
+ */
 void pdp1_io_sc_callback(void)
 {
 	tape_reader.rcl = tape_reader.rc = 0;
@@ -1248,9 +1245,9 @@ void pdp1_io_sc_callback(void)
 }
 
 
-/*
-	typewriter keyboard handler
-*/
+/**
+ * Typewriter keyboard handler
+ */
 static void pdp1_keyboard(void)
 {
 	int i;
@@ -1340,9 +1337,9 @@ static void pdp1_lightpen(void)
 	pdp1_update_lightpen_state(&lightpen);
 }
 
-/*
-	Not a real interrupt - just handle keyboard input
-*/
+/**
+ * Not a real interrupt - just handle keyboard input
+ */
 INTERRUPT_GEN( pdp1_interrupt )
 {
 	int control_keys;
@@ -1393,9 +1390,12 @@ INTERRUPT_GEN( pdp1_interrupt )
 		if (control_transitions & pdp1_stop)
 		{
 			cpunum_set_reg(0, PDP1_RUN, 0);
-			cpunum_set_reg(0, PDP1_RIM, 0);	/* bug : we stop after reading an even-numbered word
-											(i.e. data), whereas a real pdp-1 stops after reading
-											an odd-numbered word (i.e. dio instruciton) */
+			cpunum_set_reg(0, PDP1_RIM, 0);
+			/*
+			 * bug : we stop after reading an even-numbered word
+			 * (i.e. data), whereas a real pdp-1 stops after reading
+			 * an odd-numbered word (i.e. dio instruciton)
+			 */
 		}
 		if (control_transitions & pdp1_continue)
 		{

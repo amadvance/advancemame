@@ -1,37 +1,36 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina, Pierpaolo Prazzoli
 /*
-Dynamic Dice (??)
-
-Driver by
-    Tomasz Slanina
-    Pierpaolo Prazzoli
---
-Old, rusty, not working pcb :
-
-
-Main PCB :
-
-m5l8080ap (8080)
-
-dy_1.bin (1H)
-dy_2.bin (1L)
-dy_3.bin (1P)
-
-dip 6x  (all off)
-
-xtal 18.432 mhz
-
---
-Sub PCB  DYNA-529-81ST :
-
-AY-3-8910
-Z80
-
-dy_4.bin
-dy_5.bin
-dy_6.bin (near Z80)
-*/
+ * Dynamic Dice (??)
+ *
+ * Driver by
+ *     Tomasz Slanina
+ *     Pierpaolo Prazzoli
+ * --
+ * Old, rusty, not working pcb :
+ *
+ * Main PCB :
+ *
+ * m5l8080ap (8080)
+ *
+ * dy_1.bin (1H)
+ * dy_2.bin (1L)
+ * dy_3.bin (1P)
+ *
+ * dip 6x  (all off)
+ *
+ * xtal 18.432 mhz
+ *
+ * --
+ * Sub PCB  DYNA-529-81ST :
+ *
+ * AY-3-8910
+ * Z80
+ *
+ * dy_4.bin
+ * dy_5.bin
+ * dy_6.bin (near Z80)
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -57,14 +56,13 @@ static WRITE8_HANDLER( sound_data_w )
 static WRITE8_HANDLER( sound_control_w )
 {
 /*
-    AY 3-8910 :
-
-    D0 - BC1
-    D1 - BC2
-    D2 - BDIR
-    D3 - /Reset
-
-*/
+ * AY 3-8910 :
+ *
+ * D0 - BC1
+ * D1 - BC2
+ * D2 - BDIR
+ * D3 - /Reset
+ */
 	if ((data &7)==7) AY8910_control_port_0_w(0,ay_data);
 	if ((data &7)==6) AY8910_write_port_0_w(0,ay_data);
 }

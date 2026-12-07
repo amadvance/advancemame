@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Laitinen, Aaron Giles
-/***************************************************************************
-
-    Sun Electronics Kangaroo hardware
-
-***************************************************************************/
+/*
+ * Sun Electronics Kangaroo hardware
+ */
 
 #include "driver.h"
 #include "kangaroo.h"
@@ -19,26 +17,23 @@ static int screen_flipped;
 static mame_bitmap *tmpbitmap2;
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Kangaroo doesn't have color PROMs, the playfield data is directly converted
-  into colors: 1 bit per gun, therefore only 8 possible colors, but there is
-  also a global mask register which controls intensities of the three guns,
-  separately for foreground and background. The fourth bit in the video RAM
-  data disables this mask, making the color display at full intensity
-  regardless of the mask value.
-  Actually the mask doesn't directly control intensity. The guns are rapidly
-  turned on and off at a subpixel rate, relying on the monitor to blend the
-  colors into a more or less uniform half intensity color.
-
-  We use three groups of 8 pens: the first is fixed and contains the 8
-  possible colors; the other two are dynamically modified when the mask
-  register is written to, one is for the background, the other for sprites.
-
-***************************************************************************/
-
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Kangaroo doesn't have color PROMs, the playfield data is directly converted
+ * into colors: 1 bit per gun, therefore only 8 possible colors, but there is
+ * also a global mask register which controls intensities of the three guns,
+ * separately for foreground and background. The fourth bit in the video RAM
+ * data disables this mask, making the color display at full intensity
+ * regardless of the mask value.
+ * Actually the mask doesn't directly control intensity. The guns are rapidly
+ * turned on and off at a subpixel rate, relying on the monitor to blend the
+ * colors into a more or less uniform half intensity color.
+ *
+ * We use three groups of 8 pens: the first is fixed and contains the 8
+ * possible colors; the other two are dynamically modified when the mask
+ * register is written to, one is for the background, the other for sprites.
+ */
 PALETTE_INIT( kangaroo )
 {
 	int i;
@@ -54,12 +49,9 @@ PALETTE_INIT( kangaroo )
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( kangaroo )
 {
 	if ((tmpbitmap = auto_bitmap_alloc(Machine->drv->screen_width,Machine->drv->screen_height)) == 0)
@@ -77,13 +69,15 @@ VIDEO_START( kangaroo )
 
 WRITE8_HANDLER( kangaroo_video_control_w )
 {
-	/* A & B bitmap control latch (A=playfield B=motion)
-          bit 5 FLIP A
-          bit 4 FLIP B
-          bit 3 EN A
-          bit 2 EN B
-          bit 1 PRI A
-          bit 0 PRI B */
+	/*
+	 * A & B bitmap control latch (A=playfield B=motion)
+	 *    bit 5 FLIP A
+	 *    bit 4 FLIP B
+	 *    bit 3 EN A
+	 *    bit 2 EN B
+	 *    bit 1 PRI A
+	 *    bit 0 PRI B
+	 */
 
 	if ((*kangaroo_video_control & 0x30) != (data & 0x30))
 	{
@@ -280,14 +274,11 @@ WRITE8_HANDLER( kangaroo_videoram_w )
 
 
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
-
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 VIDEO_UPDATE( kangaroo )
 {
 	int scrollx, scrolly;

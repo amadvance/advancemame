@@ -1,27 +1,25 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi
-/***************************************************************************
-
-    Kyugo hardware games
-
-    driver by:
-    Ernesto Corvi
-    someone@secureshell.com
-
-    Games supported:
-        * Gyrodine - (c) 1984 Taito Corporation.
-        * Son of Phoenix - (c) 1985 Associated Overseas MFR, Inc.
-        * Repulse - (c) 1985 Sega
-        * '99 The last war - (c) 1985 Proma
-        * Flashgal - (c) 1985 Sega
-        * SRD Mission - (c) 1986 Taito Corporation.
-        * Legend - no copyright, but readme says: (c) 1986 SEGA/Coreland
-        * Airwolf - (c) 1987 Kyugo
-
-    Known issues:
-        * attract mode in Son of Phoenix doesn't work
-
-***************************************************************************/
+/*
+ * Kyugo hardware games
+ *
+ * driver by:
+ * Ernesto Corvi
+ * someone@secureshell.com
+ *
+ * Games supported:
+ *     * Gyrodine - (c) 1984 Taito Corporation.
+ *     * Son of Phoenix - (c) 1985 Associated Overseas MFR, Inc.
+ *     * Repulse - (c) 1985 Sega
+ *     * '99 The last war - (c) 1985 Proma
+ *     * Flashgal - (c) 1985 Sega
+ *     * SRD Mission - (c) 1986 Taito Corporation.
+ *     * Legend - no copyright, but readme says: (c) 1986 SEGA/Coreland
+ *     * Airwolf - (c) 1987 Kyugo
+ *
+ * Known issues:
+ *     * attract mode in Son of Phoenix doesn't work
+ */
 
 #include "driver.h"
 #include "kyugo.h"
@@ -31,15 +29,9 @@
 static UINT8 *shared_ram;
 
 
-/*************************************
- *
- *  Machine initialization
- *
- *************************************/
-
 MACHINE_RESET( kyugo )
 {
-	// must start with interrupts and sub CPU disabled
+	/* must start with interrupts and sub CPU disabled */
 	cpu_interrupt_enable(0, 0);
 	kyugo_sub_cpu_control_w(0, 0);
 }
@@ -50,12 +42,6 @@ WRITE8_HANDLER( kyugo_sub_cpu_control_w )
 	cpunum_set_input_line(1, INPUT_LINE_HALT, data ? CLEAR_LINE : ASSERT_LINE);
 }
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_ROM
@@ -72,12 +58,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Main CPU port handlers
- *
- *************************************/
-
 #define Main_PortMap( name, base )										\
 static ADDRESS_MAP_START( name##_portmap, ADDRESS_SPACE_IO, 8 )			\
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )									\
@@ -92,12 +72,6 @@ Main_PortMap( flashgla, 0xc0 )
 Main_PortMap( srdmissn, 0x08 )
 
 
-
-/*************************************
- *
- *  Sub CPU memory handlers
- *
- *************************************/
 
 #define Sub_MemMap( name, rom_end, shared, in0, in1, in2 )					\
 static ADDRESS_MAP_START( name##_sub_map, ADDRESS_SPACE_PROGRAM, 8 )		\
@@ -116,12 +90,6 @@ Sub_MemMap( flashgla, 0x7fff, 0xe000, 0xc040, 0xc080, 0xc0c0 )
 
 
 
-/*************************************
- *
- *  Sub CPU port handlers
- *
- *************************************/
-
 #define Sub_PortMap( name, ay0_base, ay1_base )								\
 static ADDRESS_MAP_START( name##_sub_portmap, ADDRESS_SPACE_IO, 8 )			\
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )										\
@@ -137,12 +105,6 @@ Sub_PortMap( sonofphx, 0x00, 0x40 )
 Sub_PortMap( srdmissn, 0x80, 0x84 )
 Sub_PortMap( flashgla, 0x40, 0x80 )
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 #define START_COINS \
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_COIN1 ) 	\
@@ -432,12 +394,6 @@ COMMON_END
 INPUT_PORTS_END
 
 
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
-
 static const gfx_layout fg_tilelayout =
 {
 	8,8,
@@ -482,24 +438,12 @@ static const gfx_decode gfxdecodeinfo[] =
 };
 
 
-/*************************************
- *
- *  Sound definition
- *
- *************************************/
-
 static struct AY8910interface ay8910_interface =
 {
 	input_port_0_r,
 	input_port_1_r
 };
 
-
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
 
 static MACHINE_DRIVER_START( gyrodine )
 
@@ -592,12 +536,6 @@ static MACHINE_DRIVER_START( legend )
 	MDRV_CPU_IO_MAP(srdmissn_sub_portmap,0)
 MACHINE_DRIVER_END
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( gyrodinet )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 ) /* 64k for code */
@@ -1171,12 +1109,6 @@ ROM_START( legend )
 ROM_END
 
 
-/*************************************
- *
- *  Game specific initialization
- *
- *************************************/
-
 static DRIVER_INIT( gyrodine )
 {
 	/* add watchdog */
@@ -1186,24 +1118,18 @@ static DRIVER_INIT( gyrodine )
 
 static DRIVER_INIT( srdmissn )
 {
-	/* shared RAM is mapped at 0xe000 as well  */
+	/* shared RAM is mapped at 0xe000 as well */
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0xe000, 0xe7ff, 0, 0, MRA8_BANK1);
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xe000, 0xe7ff, 0, 0, MWA8_BANK1);
 	memory_set_bankptr(1, shared_ram);
 
-	/* extra RAM on sub CPU  */
+	/* extra RAM on sub CPU */
 	memory_install_read8_handler(1, ADDRESS_SPACE_PROGRAM, 0x8800, 0x8fff, 0, 0, MRA8_BANK2);
 	memory_install_write8_handler(1, ADDRESS_SPACE_PROGRAM, 0x8800, 0x8fff, 0, 0, MWA8_BANK2);
 	memory_set_bankptr(2, auto_malloc(0x800));
 }
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1984, gyrodine,  0,        gyrodine, gyrodine, gyrodine, ROT90, "Crux", "Gyrodine", 0 )
 GAME( 1984, gyrodinet, gyrodine, gyrodine, gyrodine, gyrodine, ROT90, "Crux (Taito Corporation license)", "Gyrodine (Taito Corporation license)", 0 )

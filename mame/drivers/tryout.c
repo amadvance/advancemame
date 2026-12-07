@@ -1,18 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli, Bryan McPhail
-/***************************************************************
-
- Pro Baseball Skill Tryout (JPN Ver.)
- (c) 1985 Data East
-
- Driver by Pierpaolo Prazzoli and Bryan McPhail
-
- TODO:
- - Fix the scroll properly
- - Some colors problems
- - Fix sprite position in cocktail mode
-
-****************************************************************/
+/*
+ * Pro Baseball Skill Tryout (JPN Ver.)
+ * (c) 1985 Data East
+ *
+ * Driver by Pierpaolo Prazzoli and Bryan McPhail
+ *
+ * TODO:
+ * - Fix the scroll properly
+ * - Some colors problems
+ * - Fix sprite position in cocktail mode
+ */
 
 #include "driver.h"
 #include "sound/2203intf.h"

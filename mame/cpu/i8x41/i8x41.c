@@ -1,61 +1,59 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/* ex: set tabstop=4 noexpandtab: */
-/*****************************************************************************
+/*
+ * ex: set tabstop=4 noexpandtab:
+ */
+/*
+ *  i8x41.c
+ *  Portable UPI-41/8041/8741/8042/8742 emulator V0.2
  *
- *   i8x41.c
- *   Portable UPI-41/8041/8741/8042/8742 emulator V0.2
+ *  Copyright (c) 1999 Juergen Buchmueller, all rights reserved.
  *
- *   Copyright (c) 1999 Juergen Buchmueller, all rights reserved.
+ *  Copyright (C) 1998,1999,2000 Juergen Buchmueller, all rights reserved.
+ *  You can contact me at juergen@mame.net or pullmoll@stop1984.com
  *
- *   Copyright (C) 1998,1999,2000 Juergen Buchmueller, all rights reserved.
- *   You can contact me at juergen@mame.net or pullmoll@stop1984.com
+ * This work is solely based on the
+ * 'Intel(tm) UPI(tm)-41AH/42AH Users Manual'
  *
+ * Change Log
+ * HJB (19-Dec-2004) changed version to 0.3
+ *  - Tried to handle accesses to registers in get_info/set_info
+ *    before i8x41.ram is is initialized.
+ *  - cosmetics: readability in get_info/set_info, replaced non-ASCII
+ *    codes in comments, add 'ex' tabstop definition
  *
- *  This work is solely based on the
- *  'Intel(tm) UPI(tm)-41AH/42AH Users Manual'
- *
- *
- *  **** Change Log ****
- *  HJB (19-Dec-2004) changed version to 0.3
- *   - Tried to handle accesses to registers in get_info/set_info
- *     before i8x41.ram is is initialized.
- *   - cosmetics: readability in get_info/set_info, replaced non-ASCII
- *     codes in comments, add 'ex' tabstop definition
- *
- *  TLP (10-Jan-2003) Changed ver from 0.1 to 0.2
- *   - Changed the internal RAM mask from 3Fh to FFh . The i8x41/i8x42 have
- *     128/256 bytes of internal RAM respectively.
- *   - Added output port data to the debug register view window.
- *   - Added some missing break commands to the set_reg switch function.
- *   - Changed Ports 1 and 2 to latched types (Quasi-bidirectional).
- *   - Stopped illegal access to Port 0 and 3 (they don't exist).
- *   - Changed ANLD, ORLD and MOVD instructions to act through Port 2 in
- *     nibble mode.
- *   - Copied F0 and moved F1 flags to the STATE flag bits where they belong.
- *   - Corrected the 'addr' field by changing it from UINT8 to UINT16 for:
- *     'INC @Rr' 'MOV @Rr,A' 'MOV @Rr,#N' 'XCH A,@Rr' 'XCHD A,@Rr'
- *   - Added mask to TIMER when the TEST1 Counter overflows.
- *   - Seperated the prescaler out of the timer/counter, in order to correct
- *     the TEST1 input counter step.
- *   - Moved TEST0 and TEST1 status flags out of the STATE register.
- *     STATE register uses these upper bits for user definable purposes.
- *   - TEST0 and TEST1 input lines are now sampled during the JTx/JNTx
- *     instructions.
- *   - Two methods for updating TEST1 input during counter mode are now
- *     supported depending on the mode of use required.
- *     You can use the Interrupt method, or input port read method.
- *   - TIMER is now only controlled by the timer or counter (not both)
- *     ie, When Starting the Counter, Stop the Timer and viceversa.
- *   - Nested IRQs of any sort are no longer allowed, however IRQs can
- *     become pending while a current interrupt is being serviced.
- *   - IBF Interrupt now has priority over the Timer Interrupt, when they
- *     occur simultaneously.
- *   - Add the external Interrupt FLAGS (Port 24, Port 25).
- *  To Do:
- *   - Add the external DMA FLAGS (Port 26, Port 27).  Page 4 and 37
- *
- *****************************************************************************/
+ * TLP (10-Jan-2003) Changed ver from 0.1 to 0.2
+ *  - Changed the internal RAM mask from 3Fh to FFh . The i8x41/i8x42 have
+ *    128/256 bytes of internal RAM respectively.
+ *  - Added output port data to the debug register view window.
+ *  - Added some missing break commands to the set_reg switch function.
+ *  - Changed Ports 1 and 2 to latched types (Quasi-bidirectional).
+ *  - Stopped illegal access to Port 0 and 3 (they don't exist).
+ *  - Changed ANLD, ORLD and MOVD instructions to act through Port 2 in
+ *    nibble mode.
+ *  - Copied F0 and moved F1 flags to the STATE flag bits where they belong.
+ *  - Corrected the 'addr' field by changing it from UINT8 to UINT16 for:
+ *    'INC @Rr' 'MOV @Rr,A' 'MOV @Rr,#N' 'XCH A,@Rr' 'XCHD A,@Rr'
+ *  - Added mask to TIMER when the TEST1 Counter overflows.
+ *  - Seperated the prescaler out of the timer/counter, in order to correct
+ *    the TEST1 input counter step.
+ *  - Moved TEST0 and TEST1 status flags out of the STATE register.
+ *    STATE register uses these upper bits for user definable purposes.
+ *  - TEST0 and TEST1 input lines are now sampled during the JTx/JNTx
+ *    instructions.
+ *  - Two methods for updating TEST1 input during counter mode are now
+ *    supported depending on the mode of use required.
+ *    You can use the Interrupt method, or input port read method.
+ *  - TIMER is now only controlled by the timer or counter (not both)
+ *    ie, When Starting the Counter, Stop the Timer and viceversa.
+ *  - Nested IRQs of any sort are no longer allowed, however IRQs can
+ *    become pending while a current interrupt is being serviced.
+ *  - IBF Interrupt now has priority over the Timer Interrupt, when they
+ *    occur simultaneously.
+ *  - Add the external Interrupt FLAGS (Port 24, Port 25).
+ * To Do:
+ *  - Add the external DMA FLAGS (Port 26, Port 27).  Page 4 and 37
+ */
 
 #include "debugger.h"
 #include "i8x41.h"
@@ -179,10 +177,6 @@ static UINT8 i8x41_win_layout[] = {
 static void set_irq_line(int irqline, int state);
 
 
-/************************************************************************
- *  Shortcuts
- ************************************************************************/
-
 INLINE void PUSH_PC_TO_STACK(void)
 {
 	WM( M_STACK + (PSW&SP) * 2 + 0, PC & 0xff);
@@ -191,21 +185,13 @@ INLINE void PUSH_PC_TO_STACK(void)
 }
 
 
-/************************************************************************
- *  Emulate the Instructions
- ************************************************************************/
+/* Emulate the Instructions */
 
-/***********************************
- *  illegal opcodes
- ***********************************/
 INLINE void illegal(void)
 {
 	logerror("i8x41 #%d: illegal opcode at 0x%03x: %02x\n", cpu_getactivecpu(), PC, ROP(PC));
 }
 
-/***********************************
- *  0110 1rrr *  ADD     A,Rr
- ***********************************/
 INLINE void add_r(int r)
 {
 	UINT8 res = A + R(r);
@@ -214,10 +200,10 @@ INLINE void add_r(int r)
 	A = res;
 }
 
-/***********************************
- *  0110 000r
- *  ADD     A,@Rr
- ***********************************/
+/**
+ * 0110 000r
+ * ADD     A,@Rr
+ */
 INLINE void add_rm(int r)
 {
 	UINT8 res = A + RM( M_IRAM + (R(r) & I8X42_intRAM_MASK) );
@@ -226,10 +212,10 @@ INLINE void add_rm(int r)
 	A = res;
 }
 
-/***********************************
- *  0000 0011 7654 3210
- *  ADD     A,#n
- ***********************************/
+/**
+ * 0000 0011 7654 3210
+ * ADD     A,#n
+ */
 INLINE void add_i(void)
 {
 	UINT8 res = A + ROP_ARG(PC);
@@ -239,10 +225,10 @@ INLINE void add_i(void)
 	A = res;
 }
 
-/***********************************
- *  0111 1rrr
- *  ADDC    A,Rr
- ***********************************/
+/**
+ * 0111 1rrr
+ * ADDC    A,Rr
+ */
 INLINE void addc_r(int r)
 {
 	UINT8 res = A + R(r) + (PSW >> 7);
@@ -251,10 +237,10 @@ INLINE void addc_r(int r)
 	A = res;
 }
 
-/***********************************
- *  0111 000r
- *  ADDC    A,@Rr
- ***********************************/
+/**
+ * 0111 000r
+ * ADDC    A,@Rr
+ */
 INLINE void addc_rm(int r)
 {
 	UINT8 res = A + RM( M_IRAM + (R(r) & I8X42_intRAM_MASK) ) + (PSW >> 7);
@@ -263,10 +249,10 @@ INLINE void addc_rm(int r)
 	A = res;
 }
 
-/***********************************
- *  0001 0011 7654 3210
- *  ADDC    A,#n
- ***********************************/
+/**
+ * 0001 0011 7654 3210
+ * ADDC    A,#n
+ */
 INLINE void addc_i(void)
 {
 	UINT8 res = A + ROP_ARG(PC);
@@ -276,38 +262,38 @@ INLINE void addc_i(void)
 	A = res;
 }
 
-/***********************************
- *  0101 1rrr
- *  ANL     A,Rr
- ***********************************/
+/**
+ * 0101 1rrr
+ * ANL     A,Rr
+ */
 INLINE void anl_r(int r)
 {
 	A = A & R(r);
 }
 
-/***********************************
- *  0101 000r
- *  ANL     A,@Rr
- ***********************************/
+/**
+ * 0101 000r
+ * ANL     A,@Rr
+ */
 INLINE void anl_rm(int r)
 {
 	A = A & RM( M_IRAM + (R(r) & I8X42_intRAM_MASK) );
 }
 
-/***********************************
- *  0101 0011 7654 3210
- *  ANL     A,#n
- ***********************************/
+/**
+ * 0101 0011 7654 3210
+ * ANL     A,#n
+ */
 INLINE void anl_i(void)
 {
 	A = A & ROP_ARG(PC);
 	PC++;
 }
 
-/***********************************
- *  1001 10pp 7654 3210
- *  ANL     Pp,#n
- ***********************************/
+/**
+ * 1001 10pp 7654 3210
+ * ANL     Pp,#n
+ */
 INLINE void anl_p_i(int p)
 {
 	UINT8 val = ROP_ARG(PC);
@@ -323,10 +309,10 @@ INLINE void anl_p_i(int p)
 	}
 }
 
-/***********************************
- *  1001 11pp 7654 3210
- *  ANLD    Pp,A
- ***********************************/
+/**
+ * 1001 11pp 7654 3210
+ * ANLD    Pp,A
+ */
 INLINE void anld_p_a(int p)
 {
 	/* added proper expanded port setup */
@@ -336,10 +322,10 @@ INLINE void anld_p_a(int p)
 	WP(I8X41_ps, 1);	/* release command strobe */
 }
 
-/***********************************
- *  aaa1 0100 7654 3210
- *  CALL    addr
- ***********************************/
+/**
+ * aaa1 0100 7654 3210
+ * CALL    addr
+ */
 INLINE void call_i(int page)
 {
 	UINT8 adr = ROP_ARG(PC);
@@ -348,84 +334,84 @@ INLINE void call_i(int page)
 	PC = page | adr;
 }
 
-/***********************************
- *  0010 0111
- *  CLR     A
- ***********************************/
+/**
+ * 0010 0111
+ * CLR     A
+ */
 INLINE void clr_a(void)
 {
 	A = 0;
 }
 
-/***********************************
- *  1001 0111
- *  CLR     C
- ***********************************/
+/**
+ * 1001 0111
+ * CLR     C
+ */
 INLINE void clr_c(void)
 {
 	PSW &= ~FC;
 }
 
-/***********************************
- *  1000 0101
- *  CLR     F0
- ***********************************/
+/**
+ * 1000 0101
+ * CLR     F0
+ */
 INLINE void clr_f0(void)
 {
 	PSW &= ~Ff0;
 	STATE &= ~F0;
 }
 
-/***********************************
- *  1010 0101
- *  CLR     F1
- ***********************************/
+/**
+ * 1010 0101
+ * CLR     F1
+ */
 INLINE void clr_f1(void)
 {
 	STATE &= ~F1;
 }
 
-/***********************************
- *  0011 0111
- *  CPL     A
- ***********************************/
+/**
+ * 0011 0111
+ * CPL     A
+ */
 INLINE void cpl_a(void)
 {
 	A = ~A;
 }
 
-/***********************************
- *  1010 0111
- *  CPL     C
- ***********************************/
+/**
+ * 1010 0111
+ * CPL     C
+ */
 INLINE void cpl_c(void)
 {
 	PSW ^= FC;
 }
 
-/***********************************
- *  1001 0101
- *  CPL     F0
- ***********************************/
+/**
+ * 1001 0101
+ * CPL     F0
+ */
 INLINE void cpl_f0(void)
 {
 	PSW ^= Ff0;
 	STATE ^= F0;
 }
 
-/***********************************
- *  1011 0101
- *  CPL     F1
- ***********************************/
+/**
+ * 1011 0101
+ * CPL     F1
+ */
 INLINE void cpl_f1(void)
 {
 	STATE ^= F1;
 }
 
-/***********************************
- *  0101 0111
- *  DA      A
- ***********************************/
+/**
+ * 0101 0111
+ * DA      A
+ */
 INLINE void da_a(void)
 {
 	UINT8 res = A + ((PSW & FA) || ((A & 0x0f) > 0x09)) ? 0x06 : 0x00;
@@ -438,46 +424,46 @@ INLINE void da_a(void)
 	A = res;
 }
 
-/***********************************
- *  0000 0111
- *  DEC     A
- ***********************************/
+/**
+ * 0000 0111
+ * DEC     A
+ */
 INLINE void dec_a(void)
 {
 	A -= 1;
 }
 
-/***********************************
- *  1100 1rrr
- *  DEC     Rr
- ***********************************/
+/**
+ * 1100 1rrr
+ * DEC     Rr
+ */
 INLINE void dec_r(int r)
 {
 	R(r) -= 1;
 }
 
-/***********************************
- *  0001 0101
- *  DIS     I
- ***********************************/
+/**
+ * 0001 0101
+ * DIS     I
+ */
 INLINE void dis_i(void)
 {
 	ENABLE &= ~IBFI;	/* disable input buffer full interrupt */
 }
 
-/***********************************
- *  0011 0101
- *  DIS     TCNTI
- ***********************************/
+/**
+ * 0011 0101
+ * DIS     TCNTI
+ */
 INLINE void dis_tcnti(void)
 {
 	ENABLE &= ~TCNTI;	/* disable timer/counter interrupt */
 }
 
-/***********************************
- *  0111 1rrr 7654 3210
- *  DJNZ    Rr,addr
- ***********************************/
+/**
+ * 0111 1rrr 7654 3210
+ * DJNZ    Rr,addr
+ */
 INLINE void djnz_r_i(int r)
 {
 	UINT8 adr = ROP_ARG(PC);
@@ -487,10 +473,10 @@ INLINE void djnz_r_i(int r)
 		PC = (PC & 0x700) | adr;
 }
 
-/***********************************
- *  1110 0101
- *  EN      DMA
- ***********************************/
+/**
+ * 1110 0101
+ * EN      DMA
+ */
 INLINE void en_dma(void)
 {
 	ENABLE |= DMA;		/* enable DMA handshake lines */
@@ -498,10 +484,10 @@ INLINE void en_dma(void)
 	WP(0x02, (P2 & P2_HS) );
 }
 
-/***********************************
- *  1111 0101
- *  EN      FLAGS
- ***********************************/
+/**
+ * 1111 0101
+ * EN      FLAGS
+ */
 INLINE void en_flags(void)
 {
 	if( 0 == (ENABLE & FLAGS) )
@@ -517,10 +503,10 @@ INLINE void en_flags(void)
 	}
 }
 
-/***********************************
- *  0000 0101
- *  EN      I
- ***********************************/
+/**
+ * 0000 0101
+ * EN      I
+ */
 INLINE void en_i(void)
 {
 	if( 0 == (ENABLE & IBFI) )
@@ -531,19 +517,19 @@ INLINE void en_i(void)
 	}
 }
 
-/***********************************
- *  0010 0101
- *  EN      TCNTI
- ***********************************/
+/**
+ * 0010 0101
+ * EN      TCNTI
+ */
 INLINE void en_tcnti(void)
 {
 	ENABLE |= TCNTI;	/* enable timer/counter interrupt */
 }
 
-/***********************************
- *  0010 0010
- *  IN      A,DBB
- ***********************************/
+/**
+ * 0010 0010
+ * IN      A,DBB
+ */
 INLINE void in_a_dbb(void)
 {
 	if( i8x41.irq_callback )
@@ -560,10 +546,10 @@ INLINE void in_a_dbb(void)
 	A = DBBI;
 }
 
-/***********************************
- *  0000 10pp
- *  IN      A,Pp
- ***********************************/
+/**
+ * 0000 10pp
+ * IN      A,Pp
+ */
 INLINE void in_a_p(int p)
 {
 	/* changed to latched port scheme */
@@ -577,38 +563,38 @@ INLINE void in_a_p(int p)
 	}
 }
 
-/***********************************
- *  0001 0111
- *  INC     A
- ***********************************/
+/**
+ * 0001 0111
+ * INC     A
+ */
 INLINE void inc_a(void)
 {
 	A += 1;
 }
 
-/***********************************
- *  0001 1rrr
- *  INC     Rr
- ***********************************/
+/**
+ * 0001 1rrr
+ * INC     Rr
+ */
 INLINE void inc_r(int r)
 {
 	R(r) += 1;
 }
 
-/***********************************
- *  0001 000r
- *  INC  @  Rr
- ***********************************/
+/**
+ * 0001 000r
+ * INC  @  Rr
+ */
 INLINE void inc_rm(int r)
 {
 	UINT16 addr = M_IRAM + (R(r) & I8X42_intRAM_MASK);
 	WM( addr, RM(addr) + 1 );
 }
 
-/***********************************
- *  bbb1 0010
- *  JBb     addr
- ***********************************/
+/**
+ * bbb1 0010
+ * JBb     addr
+ */
 INLINE void jbb_i(int bit)
 {
 	UINT8 adr = ROP_ARG(PC);
@@ -617,10 +603,10 @@ INLINE void jbb_i(int bit)
 		PC = (PC & 0x700) | adr;
 }
 
-/***********************************
- *  1111 0110
- *  JC      addr
- ***********************************/
+/**
+ * 1111 0110
+ * JC      addr
+ */
 INLINE void jc_i(void)
 {
 	UINT8 adr = ROP_ARG(PC);
@@ -629,10 +615,10 @@ INLINE void jc_i(void)
 		PC = (PC & 0x700) | adr;
 }
 
-/***********************************
- *  1011 0110
- *  JF0     addr
- ***********************************/
+/**
+ * 1011 0110
+ * JF0     addr
+ */
 INLINE void jf0_i(void)
 {
 	UINT8 adr = ROP_ARG(PC);
@@ -641,10 +627,10 @@ INLINE void jf0_i(void)
 		PC = (PC & 0x700) | adr;
 }
 
-/***********************************
- *  0111 0110
- *  JF1     addr
- ***********************************/
+/**
+ * 0111 0110
+ * JF1     addr
+ */
 INLINE void jf1_i(void)
 {
 	UINT8 adr = ROP_ARG(PC);
@@ -653,34 +639,35 @@ INLINE void jf1_i(void)
 		PC = (PC & 0x700) | adr;
 }
 
-/***********************************
- *  aaa0 0100
- *  JMP     addr
- ***********************************/
+/**
+ * aaa0 0100
+ * JMP     addr
+ */
 INLINE void jmp_i(int page)
 {
-	/* err.. do we have 10 or 11 PC bits?
-     * CALL is said to use 0aa1 (4 pages)
-     * JMP is said to use aaa0 (8 pages)
-     */
+	/*
+	 * err.. do we have 10 or 11 PC bits?
+	 * CALL is said to use 0aa1 (4 pages)
+	 * JMP is said to use aaa0 (8 pages)
+	 */
 	UINT8 adr = ROP_ARG(PC);
 	PC = page | adr;
 }
 
-/***********************************
- *  1011 0011
- *  JMP  @  A
- ***********************************/
+/**
+ * 1011 0011
+ * JMP  @  A
+ */
 INLINE void jmpp_a(void)
 {
 	UINT16 adr = (PC & 0x700) | A;
 	PC = (PC & 0x700) | RM(adr);
 }
 
-/***********************************
- *  1110 0110
- *  JNC     addr
- ***********************************/
+/**
+ * 1110 0110
+ * JNC     addr
+ */
 INLINE void jnc_i(void)
 {
 	UINT8 adr = ROP_ARG(PC);
@@ -689,10 +676,10 @@ INLINE void jnc_i(void)
 		PC = (PC & 0x700) | adr;
 }
 
-/***********************************
- *  1101 0110
- *  JNIBF   addr
- ***********************************/
+/**
+ * 1101 0110
+ * JNIBF   addr
+ */
 INLINE void jnibf_i(void)
 {
 	UINT8 adr = ROP_ARG(PC);
@@ -701,10 +688,10 @@ INLINE void jnibf_i(void)
 		PC = (PC & 0x700) | adr;
 }
 
-/***********************************
- *  0010 0110
- *  JNT0    addr
- ***********************************/
+/**
+ * 0010 0110
+ * JNT0    addr
+ */
 INLINE void jnt0_i(void)
 {
 	UINT8 adr = ROP_ARG(PC);
@@ -713,10 +700,10 @@ INLINE void jnt0_i(void)
 		PC = (PC & 0x700) | adr;
 }
 
-/***********************************
- *  0100 0110
- *  JNT1    addr
- ***********************************/
+/**
+ * 0100 0110
+ * JNT1    addr
+ */
 INLINE void jnt1_i(void)
 {
 	UINT8 adr = ROP_ARG(PC);
@@ -731,10 +718,10 @@ INLINE void jnt1_i(void)
 		PC = (PC & 0x700) | adr;
 }
 
-/***********************************
- *  1001 0110
- *  JNZ     addr
- ***********************************/
+/**
+ * 1001 0110
+ * JNZ     addr
+ */
 INLINE void jnz_i(void)
 {
 	UINT8 adr = ROP_ARG(PC);
@@ -743,10 +730,10 @@ INLINE void jnz_i(void)
 		PC = (PC & 0x700) | adr;
 }
 
-/***********************************
- *  1000 0110
- *  JOBF    addr
- ***********************************/
+/**
+ * 1000 0110
+ * JOBF    addr
+ */
 INLINE void jobf_i(void)
 {
 	UINT8 adr = ROP_ARG(PC);
@@ -755,10 +742,10 @@ INLINE void jobf_i(void)
 		PC = (PC & 0x700) | adr;
 }
 
-/***********************************
- *  0001 0110
- *  JTF     addr
- ***********************************/
+/**
+ * 0001 0110
+ * JTF     addr
+ */
 INLINE void jtf_i(void)
 {
 	UINT8 adr = ROP_ARG(PC);
@@ -768,10 +755,10 @@ INLINE void jtf_i(void)
 	CONTROL &= ~TOVF;
 }
 
-/***********************************
- *  0011 0110
- *  JT0     addr
- ***********************************/
+/**
+ * 0011 0110
+ * JT0     addr
+ */
 INLINE void jt0_i(void)
 {
 	UINT8 adr = ROP_ARG(PC);
@@ -780,10 +767,10 @@ INLINE void jt0_i(void)
 		PC = (PC & 0x700) | adr;
 }
 
-/***********************************
- *  0101 0110
- *  JT1     addr
- ***********************************/
+/**
+ * 0101 0110
+ * JT1     addr
+ */
 INLINE void jt1_i(void)
 {
 	UINT8 adr = ROP_ARG(PC);
@@ -798,10 +785,10 @@ INLINE void jt1_i(void)
 		PC = (PC & 0x700) | adr;
 }
 
-/***********************************
- *  1100 0110
- *  JZ      addr
- ***********************************/
+/**
+ * 1100 0110
+ * JZ      addr
+ */
 INLINE void jz_i(void)
 {
 	UINT8 adr = ROP_ARG(PC);
@@ -810,74 +797,74 @@ INLINE void jz_i(void)
 		PC = (PC & 0x700) | adr;
 }
 
-/***********************************
- *  0010 0011
- *  MOV     A,#n
- ***********************************/
+/**
+ * 0010 0011
+ * MOV     A,#n
+ */
 INLINE void mov_a_i(void)
 {
 	A = ROP(PC);
 	PC += 1;
 }
 
-/***********************************
- *  1100 0111
- *  MOV     A,PSW
- ***********************************/
+/**
+ * 1100 0111
+ * MOV     A,PSW
+ */
 INLINE void mov_a_psw(void)
 {
 	A = PSW;
 }
 
-/***********************************
- *  1111 1rrr
- *  MOV     A,Rr
- ***********************************/
+/**
+ * 1111 1rrr
+ * MOV     A,Rr
+ */
 INLINE void mov_a_r(int r)
 {
 	A = R(r);
 }
 
-/***********************************
- *  1111 000r
- *  MOV     A,Rr
- ***********************************/
+/**
+ * 1111 000r
+ * MOV     A,Rr
+ */
 INLINE void mov_a_rm(int r)
 {
 	A = RM( M_IRAM + (R(r) & I8X42_intRAM_MASK) );
 }
 
-/***********************************
- *  0100 0010
- *  MOV     A,T
- ***********************************/
+/**
+ * 0100 0010
+ * MOV     A,T
+ */
 INLINE void mov_a_t(void)
 {
 	A = TIMER;
 }
 
-/***********************************
- *  1101 0111
- *  MOV     PSW,A
- ***********************************/
+/**
+ * 1101 0111
+ * MOV     PSW,A
+ */
 INLINE void mov_psw_a(void)
 {
 	PSW = A;
 }
 
-/***********************************
- *  1010 1rrr
- *  MOV     Rr,A
- ***********************************/
+/**
+ * 1010 1rrr
+ * MOV     Rr,A
+ */
 INLINE void mov_r_a(int r)
 {
 	R(r) = A;
 }
 
-/***********************************
- *  1011 1rrr
- *  MOV     Rr,#n
- ***********************************/
+/**
+ * 1011 1rrr
+ * MOV     Rr,#n
+ */
 INLINE void mov_r_i(int r)
 {
 	UINT8 val = ROP_ARG(PC);
@@ -885,19 +872,19 @@ INLINE void mov_r_i(int r)
 	R(r) = val;
 }
 
-/***********************************
- *  1010 000r
- *  MOV     @Rr,A
- ***********************************/
+/**
+ * 1010 000r
+ * MOV     @Rr,A
+ */
 INLINE void mov_rm_a(int r)
 {
 	WM( M_IRAM + (R(r) & I8X42_intRAM_MASK), A );
 }
 
-/***********************************
- *  1011 000r
- *  MOV     @Rr,#n
- ***********************************/
+/**
+ * 1011 000r
+ * MOV     @Rr,#n
+ */
 INLINE void mov_rm_i(int r)
 {
 	UINT8 val = ROP_ARG(PC);
@@ -905,28 +892,28 @@ INLINE void mov_rm_i(int r)
 	WM( M_IRAM + (R(r) & I8X42_intRAM_MASK), val );
 }
 
-/***********************************
- *  1001 0000
- *  MOV     STS,A
- ***********************************/
+/**
+ * 1001 0000
+ * MOV     STS,A
+ */
 INLINE void mov_sts_a(void)
 {
 	STATE = (STATE & 0x0f) | (A & 0xf0);
 }
 
-/***********************************
- *  0110 0010
- *  MOV     T,A
- ***********************************/
+/**
+ * 0110 0010
+ * MOV     T,A
+ */
 INLINE void mov_t_a(void)
 {
 	TIMER = A;
 }
 
-/***********************************
- *  0000 11pp
- *  MOVD    A,Pp
- ***********************************/
+/**
+ * 0000 11pp
+ * MOVD    A,Pp
+ */
 INLINE void movd_a_p(int p)
 {
 	/* added proper expanded port setup */
@@ -936,10 +923,10 @@ INLINE void movd_a_p(int p)
 	WP(I8X41_ps, 1);		/* release command strobe */
 }
 
-/***********************************
- *  0011 11pp
- *  MOVD    Pp,A
- ***********************************/
+/**
+ * 0011 11pp
+ * MOVD    Pp,A
+ */
 INLINE void movd_p_a(int p)
 {
 	/* added proper expanded port setup */
@@ -949,56 +936,56 @@ INLINE void movd_p_a(int p)
 	WP(I8X41_ps, 1);		/* release command strobe */
 }
 
-/***********************************
- *  1010 0011
- *  MOVP    A,@A
- ***********************************/
+/**
+ * 1010 0011
+ * MOVP    A,@A
+ */
 INLINE void movp_a_am(void)
 {
 	UINT16 addr = (PC & 0x700) | A;
 	A = RM(addr);
 }
 
-/***********************************
- *  1110 0011
- *  MOVP3   A,@A
- ***********************************/
+/**
+ * 1110 0011
+ * MOVP3   A,@A
+ */
 INLINE void movp3_a_am(void)
 {
 	UINT16 addr = 0x300 | A;
 	A = RM(addr);
 }
 
-/***********************************
- *  0000 0000
- *  NOP
- ***********************************/
+/**
+ * 0000 0000
+ * NOP
+ */
 INLINE void nop(void)
 {
 }
 
-/***********************************
- *  0100 1rrr
- *  ORL     A,Rr
- ***********************************/
+/**
+ * 0100 1rrr
+ * ORL     A,Rr
+ */
 INLINE void orl_r(int r)
 {
 	A = A | R(r);
 }
 
-/***********************************
- *  0100 000r
- *  ORL     A,@Rr
- ***********************************/
+/**
+ * 0100 000r
+ * ORL     A,@Rr
+ */
 INLINE void orl_rm(int r)
 {
 	A = A | RM( M_IRAM + (R(r) & I8X42_intRAM_MASK) );
 }
 
-/***********************************
- *  0100 0011 7654 3210
- *  ORL     A,#n
- ***********************************/
+/**
+ * 0100 0011 7654 3210
+ * ORL     A,#n
+ */
 INLINE void orl_i(void)
 {
 	UINT8 val = ROP_ARG(PC);
@@ -1006,10 +993,10 @@ INLINE void orl_i(void)
 	A = A | val;
 }
 
-/***********************************
- *  1000 10pp 7654 3210
- *  ORL     Pp,#n
- ***********************************/
+/**
+ * 1000 10pp 7654 3210
+ * ORL     Pp,#n
+ */
 INLINE void orl_p_i(int p)
 {
 	UINT8 val = ROP_ARG(PC);
@@ -1025,10 +1012,10 @@ INLINE void orl_p_i(int p)
 	}
 }
 
-/***********************************
- *  1000 11pp 7654 3210
- *  ORLD    Pp,A
- ***********************************/
+/**
+ * 1000 11pp 7654 3210
+ * ORLD    Pp,A
+ */
 INLINE void orld_p_a(int p)
 {
 	/* added proper expanded port setup */
@@ -1038,10 +1025,10 @@ INLINE void orld_p_a(int p)
 	WP(I8X41_ps, 1);	/* release command strobe */
 }
 
-/***********************************
- *  0000 0010
- *  OUT     DBB,A
- ***********************************/
+/**
+ * 0000 0010
+ * OUT     DBB,A
+ */
 INLINE void out_dbb_a(void)
 {
 	DBBO = A;			/* DBB output buffer */
@@ -1055,10 +1042,10 @@ INLINE void out_dbb_a(void)
 	}
 }
 
-/***********************************
- *  0011 10pp
- *  OUT     Pp,A
- ***********************************/
+/**
+ * 0011 10pp
+ * OUT     Pp,A
+ */
 INLINE void out_p_a(int p)
 {
 	/* changed to latched port scheme */
@@ -1072,10 +1059,10 @@ INLINE void out_p_a(int p)
 	}
 }
 
-/***********************************
- *  1000 0011
- *  RET
- ***********************************/
+/**
+ * 1000 0011
+ * RET
+ */
 INLINE void ret(void)
 {
 	UINT8 msb;
@@ -1085,10 +1072,10 @@ INLINE void ret(void)
 	PC |= (msb << 8) & 0x700;
 }
 
-/***********************************
- *  1001 0011
- *  RETR
- ***********************************/
+/**
+ * 1001 0011
+ * RETR
+ */
 INLINE void retr(void)
 {
 	UINT8 msb;
@@ -1101,19 +1088,19 @@ INLINE void retr(void)
 	CONTROL &= ~TIRQ_EXEC;
 }
 
-/***********************************
- *  1110 0111
- *  RL      A
- ***********************************/
+/**
+ * 1110 0111
+ * RL      A
+ */
 INLINE void rl_a(void)
 {
 	A = (A << 1) | (A >> 7);
 }
 
-/***********************************
- *  1111 0111
- *  RLC     A
- ***********************************/
+/**
+ * 1111 0111
+ * RLC     A
+ */
 INLINE void rlc_a(void)
 {
 	UINT8 c = PSW >> 7;
@@ -1121,19 +1108,19 @@ INLINE void rlc_a(void)
 	A = (A << 1) | c;
 }
 
-/***********************************
- *  0111 0111
- *  RR      A
- ***********************************/
+/**
+ * 0111 0111
+ * RR      A
+ */
 INLINE void rr_a(void)
 {
 	A = (A >> 1) | (A << 7);
 }
 
-/***********************************
- *  0110 0111
- *  RRC     A
- ***********************************/
+/**
+ * 0110 0111
+ * RRC     A
+ */
 INLINE void rrc_a(void)
 {
 	UINT8 c = PSW & 0x80;
@@ -1141,66 +1128,66 @@ INLINE void rrc_a(void)
 	A = (A >> 1) | c;
 }
 
-/***********************************
- *  1100 0101
- *  SEL     RB0
- ***********************************/
+/**
+ * 1100 0101
+ * SEL     RB0
+ */
 INLINE void sel_rb0(void)
 {
 	PSW &= ~BS;
 }
 
-/***********************************
- *  1101 0101
- *  SEL     RB1
- ***********************************/
+/**
+ * 1101 0101
+ * SEL     RB1
+ */
 INLINE void sel_rb1(void)
 {
 	PSW |= BS;
 }
 
-/***********************************
- *  0110 0101
- *  STOP    TCNT
- ***********************************/
+/**
+ * 0110 0101
+ * STOP    TCNT
+ */
 INLINE void stop_tcnt(void)
 {
 	ENABLE &= ~(T|CNT);
 }
 
-/***********************************
- *  0100 0101
- *  STRT    CNT
- ***********************************/
+/**
+ * 0100 0101
+ * STRT    CNT
+ */
 INLINE void strt_cnt(void)
 {
 	ENABLE |= CNT;
 	ENABLE &= ~T;
 }
 
-/***********************************
- *  0101 0101
- *  STRT    T
- ***********************************/
+/**
+ * 0101 0101
+ * STRT    T
+ */
 INLINE void strt_t(void)
 {
 	ENABLE |= T;
 	ENABLE &= ~CNT;
 }
 
-/***********************************
- *  0100 0111
- *  SWAP    A
- ***********************************/
+/**
+ * 0100 0111
+ * SWAP    A
+ */
 INLINE void swap_a(void)
 {
 	A = (A << 4) | (A >> 4);
 }
 
-/***********************************
- *  0010 1rrr
- *  XCH     A,Rr
- ***********************************/
+/**
+ * 0010 1rrr
+ * XCH     A,Rr
+ */
 INLINE void xch_a_r(int r)
 {
 	UINT8 tmp = R(r);
@@ -1208,10 +1195,10 @@ INLINE void xch_a_r(int r)
 	A = tmp;
 }
 
-/***********************************
- *  0010 000r
- *  XCH     A,@Rr
- ***********************************/
+/**
+ * 0010 000r
+ * XCH     A,@Rr
+ */
 INLINE void xch_a_rm(int r)
 {
 	UINT16 addr = M_IRAM + (R(r) & I8X42_intRAM_MASK);
@@ -1220,10 +1207,10 @@ INLINE void xch_a_rm(int r)
 	A = tmp;
 }
 
-/***********************************
- *  0011 000r
- *  XCHD    A,@Rr
- ***********************************/
+/**
+ * 0011 000r
+ * XCHD    A,@Rr
+ */
 INLINE void xchd_a_rm(int r)
 {
 	UINT16 addr = M_IRAM + (R(r) & I8X42_intRAM_MASK);
@@ -1232,28 +1219,28 @@ INLINE void xchd_a_rm(int r)
 	A = (A & 0xf0) | (tmp & 0x0f);
 }
 
-/***********************************
- *  1101 1rrr
- *  XRL     A,Rr
- ***********************************/
+/**
+ * 1101 1rrr
+ * XRL     A,Rr
+ */
 INLINE void xrl_r(int r)
 {
 	A = A ^ R(r);
 }
 
-/***********************************
- *  1101 000r
- *  XRL     A,@Rr
- ***********************************/
+/**
+ * 1101 000r
+ * XRL     A,@Rr
+ */
 INLINE void xrl_rm(int r)
 {
 	A = A ^ RM( M_IRAM + (R(r) & I8X42_intRAM_MASK) );
 }
 
-/***********************************
- *  1101 0011 7654 3210
- *  XRL     A,#n
- ***********************************/
+/**
+ * 1101 0011 7654 3210
+ * XRL     A,#n
+ */
 INLINE void xrl_i(void)
 {
 	UINT8 val = ROP_ARG(PC);
@@ -1261,10 +1248,6 @@ INLINE void xrl_i(void)
 	A = A ^ val;
 }
 
-
-/***********************************************************************
- *  Cycle Timings
- ***********************************************************************/
 
 static UINT8 i8x41_cycles[] = {
 	1,1,1,2,2,1,1,1,2,2,2,2,2,2,2,2,
@@ -1285,10 +1268,6 @@ static UINT8 i8x41_cycles[] = {
 	1,1,2,1,2,1,2,1,2,2,2,2,2,2,2,2
 };
 
-
-/****************************************************************************
- *  Inits CPU emulation
- ****************************************************************************/
 
 static void i8x41_init(int index, int clock, const void *config, int (*irqcallback)(int))
 {
@@ -1312,10 +1291,9 @@ static void i8x41_init(int index, int clock, const void *config, int (*irqcallba
 }
 
 
-/****************************************************************************
- *  Reset registers to their initial values
- ****************************************************************************/
-
+/**
+ * Reset registers to their initial values
+ */
 static void i8x41_reset(void)
 {
 	int (*save_irqcallback)(int) = i8x41.irq_callback;
@@ -1336,20 +1314,18 @@ static void i8x41_reset(void)
 }
 
 
-/****************************************************************************
- *  Shut down CPU emulation
- ****************************************************************************/
-
+/**
+ * Shut down CPU emulation
+ */
 static void i8x41_exit(void)
 {
 	/* nothing to do */
 }
 
 
-/****************************************************************************
- *  Execute cycles - returns number of cycles actually run
- ****************************************************************************/
-
+/**
+ * Execute cycles - returns number of cycles actually run
+ */
 static int i8x41_execute(int cycles)
 {
 	int inst_cycles, T1_level;
@@ -1948,7 +1924,7 @@ static int i8x41_execute(int cycles)
 		if( ENABLE & T )
 		{
 			PRESCALER += i8x41_cycles[op];
-			/**** timer is prescaled by 32 ****/
+			/* timer is prescaled by 32 */
 			if( PRESCALER >= 32 )
 			{
 				PRESCALER -= 32;
@@ -1996,10 +1972,9 @@ static int i8x41_execute(int cycles)
 }
 
 
-/****************************************************************************
- *  Get all registers in given buffer
- ****************************************************************************/
-
+/**
+ * Get all registers in given buffer
+ */
 static void i8x41_get_context(void *dst)
 {
 	if( dst )
@@ -2007,20 +1982,18 @@ static void i8x41_get_context(void *dst)
 }
 
 
-/****************************************************************************
- *  Set all registers to given values
- ****************************************************************************/
-
+/**
+ * Set all registers to given values
+ */
 static void i8x41_set_context(void *src)
 {
 	if( src )
 		memcpy(&i8x41, src, sizeof(I8X41));
 }
 
-/****************************************************************************
- *  Set IRQ line state
- ****************************************************************************/
-
+/**
+ * Set IRQ line state
+ */
 static void set_irq_line(int irqline, int state)
 {
 	switch( irqline )
@@ -2079,9 +2052,6 @@ static offs_t i8x41_dasm(char *buffer, offs_t pc)
 }
 
 
-/**************************************************************************
- * Register accesses catching uninitialized i8x41.ram pointer
- **************************************************************************/
 #define GETR(n) (NULL == i8x41.ram ? 0 : \
 	i8x41.ram[((PSW & BS) ? M_BANK1:M_BANK0)+(n)])
 
@@ -2091,15 +2061,11 @@ static offs_t i8x41_dasm(char *buffer, offs_t pc)
 	} \
 } while (0)
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void i8x41_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + I8X41_INT_IBF:
 			set_irq_line(I8X41_INT_IBF, info->i);
 			break;
@@ -2204,15 +2170,11 @@ static void i8x41_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void i8x41_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:
 			info->i = sizeof(i8x41);
 			break;
@@ -2342,7 +2304,7 @@ void i8x41_get_info(UINT32 state, union cpuinfo *info)
 			info->i = STATE;
 			break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:
 			info->setinfo = i8x41_set_info;
 			break;
@@ -2380,7 +2342,7 @@ void i8x41_get_info(UINT32 state, union cpuinfo *info)
 			info->p = i8x41_win_layout;
 			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:
 			strcpy(info->s = cpuintrf_temp_str(), "I8X41");
 			break;

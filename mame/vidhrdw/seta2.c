@@ -1,76 +1,71 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-                          -= Newer Seta Hardware =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-
-    This hardware only generates sprites. But they're of various types,
-    including some large "floating tilemap" ones.
-
-    Sprites RAM is 0x40000 bytes long. All games write the sprites list
-    at offset 0x3000. Each entry in the list holds data for a multi-sprite
-    of up to 256 single-sprites. The list looks like this:
-
-    Offset:     Bits:                   Value:
-
-        0.w     f--- ---- ---- ----     Last sprite
-                -edc ---- ---- ----     ?
-                ---c ---- ---- ----     0 = Each sprite specifies its size, 1 = use the size in the following words
-                ---- b--- ---- ----     ?
-                ---- -a98 ---- ----     tile color depth
-                ---- ---- 7654 3210     Number of sprites - 1
-
-        2.w     fedc ---- ---- ----     Number of tiles?
-                ---- ba-- ---- ----     Number of tiles along X (1 << n)
-                ---- --98 7654 3210     X displacement
-
-        4.w     fedc ---- ---- ----     Number of tiles?
-                ---- ba-- ---- ----     Number of tiles along Y (1 << n)
-                ---- --98 7654 3210     Y displacement
-
-        6.w     f--- ---- ---- ----     Single-sprite(s) type: tile (0) or row of tiles (1)
-                -edc ba98 7654 3210     Offset of the single-sprite(s) data
-
-
-    A single-sprite can be a tile or some horizontal rows of tiles.
-
-    Tile case:
-
-        0.w     fedc ---- ---- ----     Number of tiles?
-                ---- ba-- ---- ----     Number of tiles along X (1 << n)
-                ---- --98 7654 3210     X
-
-        2.w     fedc ---- ---- ----     Number of tiles?
-                ---- ba-- ---- ----     Number of tiles along Y (1 << n)
-                ---- --98 7654 3210     Y
-
-        4.w     fedc ba98 765- ----     Color code (16 color steps)
-                ---- ---- ---4 ----     Flip X
-                ---- ---- ---- 3---     Flip Y
-                ---- ---- ---- -210     Code (high bits)
-
-        6.w                             Code (low bits)
-
-
-    Row case:
-
-        0.w     fedc ba-- ---- ----
-                ---- --98 7654 3210     X
-
-        2.w     fedc ba-- ---- ----     Number of rows - 1
-                ---- --98 7654 3210     Y
-
-        4.w     f--- ---- ---- ----     Tile size: 8x8 (0) or 16x16 (1)
-                -edc ba-- ---- ----     "Tilemap" page
-                ---- --98 7654 3210     "Tilemap" Scroll X
-
-        6.w     fedc ba9- ---- ----
-                ---- ---8 7654 3210     "Tilemap" Scroll Y
-
-***************************************************************************/
+/*
+ *                       -= Newer Seta Hardware =-
+ *
+ *                 driver by   Luca Elia (l.elia@tin.it)
+ *
+ * This hardware only generates sprites. But they're of various types,
+ * including some large "floating tilemap" ones.
+ *
+ * Sprites RAM is 0x40000 bytes long. All games write the sprites list
+ * at offset 0x3000. Each entry in the list holds data for a multi-sprite
+ * of up to 256 single-sprites. The list looks like this:
+ *
+ * Offset:     Bits:                   Value:
+ *
+ *     0.w     f--- ---- ---- ----     Last sprite
+ *             -edc ---- ---- ----     ?
+ *             ---c ---- ---- ----     0 = Each sprite specifies its size, 1 = use the size in the following words
+ *             ---- b--- ---- ----     ?
+ *             ---- -a98 ---- ----     tile color depth
+ *             ---- ---- 7654 3210     Number of sprites - 1
+ *
+ *     2.w     fedc ---- ---- ----     Number of tiles?
+ *             ---- ba-- ---- ----     Number of tiles along X (1 << n)
+ *             ---- --98 7654 3210     X displacement
+ *
+ *     4.w     fedc ---- ---- ----     Number of tiles?
+ *             ---- ba-- ---- ----     Number of tiles along Y (1 << n)
+ *             ---- --98 7654 3210     Y displacement
+ *
+ *     6.w     f--- ---- ---- ----     Single-sprite(s) type: tile (0) or row of tiles (1)
+ *             -edc ba98 7654 3210     Offset of the single-sprite(s) data
+ *
+ * A single-sprite can be a tile or some horizontal rows of tiles.
+ *
+ * Tile case:
+ *
+ *     0.w     fedc ---- ---- ----     Number of tiles?
+ *             ---- ba-- ---- ----     Number of tiles along X (1 << n)
+ *             ---- --98 7654 3210     X
+ *
+ *     2.w     fedc ---- ---- ----     Number of tiles?
+ *             ---- ba-- ---- ----     Number of tiles along Y (1 << n)
+ *             ---- --98 7654 3210     Y
+ *
+ *     4.w     fedc ba98 765- ----     Color code (16 color steps)
+ *             ---- ---- ---4 ----     Flip X
+ *             ---- ---- ---- 3---     Flip Y
+ *             ---- ---- ---- -210     Code (high bits)
+ *
+ *     6.w                             Code (low bits)
+ *
+ * Row case:
+ *
+ *     0.w     fedc ba-- ---- ----
+ *             ---- --98 7654 3210     X
+ *
+ *     2.w     fedc ba-- ---- ----     Number of rows - 1
+ *             ---- --98 7654 3210     Y
+ *
+ *     4.w     f--- ---- ---- ----     Tile size: 8x8 (0) or 16x16 (1)
+ *             -edc ba-- ---- ----     "Tilemap" page
+ *             ---- --98 7654 3210     "Tilemap" Scroll X
+ *
+ *     6.w     fedc ba9- ---- ----
+ *             ---- ---8 7654 3210     "Tilemap" Scroll Y
+ */
 
 #include "driver.h"
 #include "seta.h"
@@ -79,70 +74,66 @@ UINT16 *seta2_vregs;
 
 static int yoffset;
 
-/***************************************************************************
-
-
-                                Video Registers
-
-    Offset:     Bits:                   Value:
-
-    0/2/4/6                             ? Horizontal
-    8/a/c/e                             ? Vertical
-
-    10
-    12                                  Offset X?
-    14                                  Zoom X? low bits
-    16                                  Zoom X? high bits *
-
-    18
-    1a                                  Offset Y?
-    1c                                  Zoom Y? low bits
-    1e                                  Zoom Y? high bits
-
-    30          fedc ba98 7654 321-
-                ---- ---- ---- ---0     Disable video
-
-    32..3f                              ?
-
-
-    * A value of 1 is means no zoom, a value of 2 will halve the size.
-      It's unknown whether a value less than 1 means magnification (probably yes)
-
-***************************************************************************/
-
+/**
+ *                             Video Registers
+ *
+ * Offset:     Bits:                   Value:
+ *
+ * 0/2/4/6                             ? Horizontal
+ * 8/a/c/e                             ? Vertical
+ *
+ * 10
+ * 12                                  Offset X?
+ * 14                                  Zoom X? low bits
+ * 16                                  Zoom X? high bits *
+ *
+ * 18
+ * 1a                                  Offset Y?
+ * 1c                                  Zoom Y? low bits
+ * 1e                                  Zoom Y? high bits
+ *
+ * 30          fedc ba98 7654 321-
+ *             ---- ---- ---- ---0     Disable video
+ *
+ * 32..3f                              ?
+ *
+ * * A value of 1 is means no zoom, a value of 2 will halve the size.
+ *   It's unknown whether a value less than 1 means magnification (probably yes)
+ */
 WRITE16_HANDLER( seta2_vregs_w )
 {
-	/* 02/04 = horizontal display start/end
-               mj4simai = 0065/01E5 (0180 visible area)
-               myangel =  005D/01D5 (0178 visible area)
-               pzlbowl =  0058/01D8 (0180 visible area)
-               penbros =  0065/01A5 (0140 visible area)
-               grdians =  0059/0188 (012f visible area)
-       06    = horizontal total?
-               mj4simai = 0204
-               myangel =  0200
-               pzlbowl =  0204
-               penbros =  01c0
-               grdians =  019a
-    */
+	/*
+	 * 02/04 = horizontal display start/end
+	 *         mj4simai = 0065/01E5 (0180 visible area)
+	 *         myangel =  005D/01D5 (0178 visible area)
+	 *         pzlbowl =  0058/01D8 (0180 visible area)
+	 *         penbros =  0065/01A5 (0140 visible area)
+	 *         grdians =  0059/0188 (012f visible area)
+	 * 06    = horizontal total?
+	 *         mj4simai = 0204
+	 *         myangel =  0200
+	 *         pzlbowl =  0204
+	 *         penbros =  01c0
+	 *         grdians =  019a
+	 */
 
 	COMBINE_DATA(&seta2_vregs[offset]);
 	switch( offset*2 )
 	{
-	case 0x1c:	// FLIP SCREEN (myangel)    <- this is actually zoom
+	case 0x1c:	/* FLIP SCREEN (myangel)    <- this is actually zoom */
 		flip_screen_set( data & 1 );
 		if (data & ~1)	logerror("CPU #0 PC %06X: flip screen unknown bits %04X\n",activecpu_get_pc(),data);
 		break;
-	case 0x2a:	// FLIP X (pzlbowl)
+	case 0x2a:	/* FLIP X (pzlbowl) */
 		flip_screen_x_set( data & 1 );
 		if (data & ~1)	logerror("CPU #0 PC %06X: flipx unknown bits %04X\n",activecpu_get_pc(),data);
 		break;
-	case 0x2c:	// FLIP Y (pzlbowl)
+	case 0x2c:	/* FLIP Y (pzlbowl) */
 		flip_screen_y_set( data & 1 );
 		if (data & ~1)	logerror("CPU #0 PC %06X: flipy unknown bits %04X\n",activecpu_get_pc(),data);
 		break;
 
-	case 0x30:	// BLANK SCREEN (pzlbowl, myangel)
+	case 0x30:	/* BLANK SCREEN (pzlbowl, myangel) */
 		if (data & ~1)	logerror("CPU #0 PC %06X: blank unknown bits %04X\n",activecpu_get_pc(),data);
 		break;
 
@@ -151,14 +142,6 @@ WRITE16_HANDLER( seta2_vregs_w )
 	}
 }
 
-
-/***************************************************************************
-
-
-                                Sprites Drawing
-
-
-***************************************************************************/
 
 static void seta2_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {
@@ -193,21 +176,23 @@ static void seta2_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 			default:
 				ui_popup("unknown gfxset %x",(num & 0x0700)>>8);
 				gfx = mame_rand()&3; break;
-			case 0x0700: 	// 8bpp tiles (76543210)
+			case 0x0700: 	/* 8bpp tiles (76543210) */
 				gfx = 3; break;
-			case 0x0600:	// 6bpp tiles (--543210) (myangel sliding blocks test)
+			case 0x0600:	/* 6bpp tiles (--543210) (myangel sliding blocks test) */
 				gfx = 2; break;
-			case 0x0500:	// 4bpp tiles (3210----)
+			case 0x0500:	/* 4bpp tiles (3210----) */
 				gfx = 1; break;
-			case 0x0400:	// 4bpp tiles (----3210)
+			case 0x0400:	/* 4bpp tiles (----3210) */
 				gfx = 0; break;
-//          case 0x0300:
-//              unknown
-			case 0x0200:	// 3bpp tiles?  (-----210) (myangel "Graduate Tests")
+/*
+ * case 0x0300:
+ *     unknown
+ */
+			case 0x0200:	/* 3bpp tiles?  (-----210) (myangel "Graduate Tests") */
 				gfx = 4; break;
-			case 0x0100:	// 2bpp tiles??? (--10----) (myangel2 question bubble, myangel endgame)
+			case 0x0100:	/* 2bpp tiles??? (--10----) (myangel2 question bubble, myangel endgame) */
 				gfx = 5; break;
-			case 0x0000:	// no idea!
+			case 0x0000:	/* no idea! */
 				gfx = 0; break;
 		}
 
@@ -218,7 +203,7 @@ static void seta2_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 		{
 			if (s2 >= end)	break;
 
-// "tilemap" sprite
+/* "tilemap" sprite */
 
 			if (sprite & 0x8000)
 			{
@@ -254,9 +239,11 @@ static void seta2_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 				dx = sx + (scrollx & 0x3ff) + xoffs + 0x10;
 
 				/* Draw the rows */
-				/* I don't think the following is entirely correct (when using 16x16
-                   tiles x should probably loop from 0 to 0x20) but it seems to work
-                   fine in all the games we have for now. */
+				/*
+				 * I don't think the following is entirely correct (when using 16x16
+				 * tiles x should probably loop from 0 to 0x20) but it seems to work
+				 * fine in all the games we have for now.
+				 */
 				for (y = 0; y < (0x40 >> tilesize); y++)
 				{
 					int py = ((scrolly - (y+1) * (8 << tilesize) + 0x10) & 0x1ff) - 0x10 - yoffset;
@@ -301,7 +288,7 @@ static void seta2_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 				}
 			}
 			else
-// "normal" sprite
+/* "normal" sprite */
 			{
 				int sx    = s2[0];
 				int sy    = s2[1];
@@ -325,7 +312,7 @@ static void seta2_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 				sy &= 0x1ff;
 				sy -= yoffset;
 
-				code &= ~((sizex+1) * (sizey+1) - 1);	// see myangel, myangel2 and grdians
+				code &= ~((sizex+1) * (sizey+1) - 1);	/* see myangel, myangel2 and grdians */
 
 				for (y = 0; y <= sizey; y++)
 				{
@@ -346,14 +333,6 @@ static void seta2_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 	}	/* sprite list */
 }
 
-
-/***************************************************************************
-
-
-                                Screen Drawing
-
-
-***************************************************************************/
 
 VIDEO_START( seta2 )
 {
@@ -381,7 +360,7 @@ VIDEO_UPDATE( seta2 )
 	/* Black or pens[0]? */
 	fillbitmap(bitmap,Machine->pens[0],cliprect);
 
-	if (seta2_vregs[0x30/2] & 1)	return;		// BLANK SCREEN
+	if (seta2_vregs[0x30/2] & 1)	return;		/* BLANK SCREEN */
 
 	seta2_draw_sprites(bitmap,cliprect);
 }
@@ -393,22 +372,22 @@ VIDEO_UPDATE( seta2_gun )
 	/* Black or pens[0]? */
 	fillbitmap(bitmap,Machine->pens[0],cliprect);
 
-	if (seta2_vregs[0x30/2] & 1)	return;		// BLANK SCREEN
+	if (seta2_vregs[0x30/2] & 1)	return;		/* BLANK SCREEN */
 
 	seta2_draw_sprites(bitmap,cliprect);
 
-/* 
-old style hookup
-gun 1 = ports 3 and 2
-gun 2 - ports 5 and 4 
-*/
+/*
+ * old style hookup
+ * gun 1 = ports 3 and 2
+ * gun 2 - ports 5 and 4
+ */
 
 	xpos = (readinputport(3) * 320) / 160; 
-	if (readinputport(3) != 0xff) // player 1
+	if (readinputport(3) != 0xff) /* player 1 */
 	draw_crosshair(bitmap,xpos-8,readinputport(2)+46,cliprect,0);
 
 	xpos = (readinputport(5) * 320) / 160;
-	if (readinputport(5) != 0xff) // player 2
+	if (readinputport(5) != 0xff) /* player 2 */
 	draw_crosshair(bitmap,xpos-8,readinputport(4)+46,cliprect,1);
 }
 

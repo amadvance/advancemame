@@ -1,11 +1,9 @@
 // license:GPL-2.0+
 // copyright-holders:Peter Trauner, Robbbert
-/***************************************************************************
-
-  PeT mess@utanet.at
-  main part in vidhrdw
-
-***************************************************************************/
+/*
+ * PeT mess@utanet.at
+ * main part in vidhrdw
+ */
 
 #include <math.h>
 #include "mame.h"
@@ -32,17 +30,13 @@ void vc4000_soundport_w (int offset, int data)
 	case 0:
 	    vc4000_sound.pos = 0;
 	    vc4000_sound.level = TRUE;
-	    // frequency 7874/(data+1)
+	    /* frequency 7874/(data+1) */
 	    vc4000_sound.size=options.samplerate*(data+1)/7874;
 	    break;
 	}
 }
 
 
-
-/************************************/
-/* Sound handler update             */
-/************************************/
 
 static void vc4000_update(void *param,stream_sample_t **inputs, stream_sample_t **_buffer,int length)
 {
@@ -64,10 +58,6 @@ static void vc4000_update(void *param,stream_sample_t **inputs, stream_sample_t 
 }
 
 
-
-/************************************/
-/* Sound handler start              */
-/************************************/
 
 void *vc4000_custom_start(int clock, const struct CustomSound_interface *config)
 {

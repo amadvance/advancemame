@@ -12,25 +12,23 @@ static int palette_bank;
 
 static tilemap *bg_tilemap, *fg_tilemap;
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  King of Boxer has three 256x4 palette PROMs, connected to the RGB output
-  this way:
-
-  bit 3 -- 180 ohm resistor  -- RED/GREEN/BLUE
-        -- 360 ohm resistor  -- RED/GREEN/BLUE
-        -- 750 ohm resistor  -- RED/GREEN/BLUE
-  bit 0 -- 1.5kohm resistor  -- RED/GREEN/BLUE
-
-  The foreground color code directly goes to the RGB output, this way:
-
-  bit 5 --  51 ohm resistor  -- RED
-  bit 4 --  51 ohm resistor  -- GREEN
-  bit 3 --  51 ohm resistor  -- BLUE
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * King of Boxer has three 256x4 palette PROMs, connected to the RGB output
+ * this way:
+ *
+ * bit 3 -- 180 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 360 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 750 ohm resistor  -- RED/GREEN/BLUE
+ * bit 0 -- 1.5kohm resistor  -- RED/GREEN/BLUE
+ *
+ * The foreground color code directly goes to the RGB output, this way:
+ *
+ * bit 5 --  51 ohm resistor  -- RED
+ * bit 4 --  51 ohm resistor  -- GREEN
+ * bit 3 --  51 ohm resistor  -- BLUE
+ */
 PALETTE_INIT( kingofb )
 {
 	int i;
@@ -87,7 +85,9 @@ PALETTE_INIT( kingofb )
 }
 
 
-/* Ring King has one 256x8 PROM instead of two 256x4 */
+/**
+ * Ring King has one 256x8 PROM instead of two 256x4
+ */
 PALETTE_INIT( ringking )
 {
 	int i;
@@ -273,8 +273,9 @@ VIDEO_UPDATE( kingofb )
 	tilemap_draw(bitmap, &Machine->visible_area, fg_tilemap, 0, 0);
 }
 
-/* Ring King */
-
+/**
+ * Ring King
+ */
 static void ringking_get_bg_tile_info(int tile_index)
 {
 	int code = (tile_index / 16) ? videoram[tile_index] : 0;

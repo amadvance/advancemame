@@ -1,22 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari Skull & Crossbones hardware
-
-    driver by Aaron Giles
-
-    Games supported:
-        * Skull & Crossbones (1989) [5 sets]
-
-    Known bugs:
-        * none at this time
-
-****************************************************************************
-
-    Memory map (TBA)
-
-***************************************************************************/
+/*
+ * Atari Skull & Crossbones hardware
+ *
+ * driver by Aaron Giles
+ *
+ * Games supported:
+ *     * Skull & Crossbones (1989) [5 sets]
+ *
+ * Known bugs:
+ *     * none at this time
+ *
+ * Memory map (TBA)
+ */
 
 
 #include "driver.h"
@@ -25,12 +21,6 @@
 #include "skullxbo.h"
 
 
-
-/*************************************
- *
- *  Initialization & interrupts
- *
- *************************************/
 
 static void update_interrupts(void)
 {
@@ -81,12 +71,9 @@ static MACHINE_RESET( skullxbo )
 
 
 
-/*************************************
- *
- *  I/O read dispatch.
- *
- *************************************/
-
+/**
+ * I/O read dispatch.
+ */
 static READ16_HANDLER( special_port1_r )
 {
 	int temp = readinputport(1);
@@ -97,24 +84,12 @@ static READ16_HANDLER( special_port1_r )
 
 
 
-/*************************************
- *
- *  Who knows what this is?
- *
- *************************************/
-
 static WRITE16_HANDLER( skullxbo_mobwr_w )
 {
 	logerror("MOBWR[%02X] = %04X\n", offset, data);
 }
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_ROM
@@ -150,12 +125,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
-
 INPUT_PORTS_START( skullxbo )
 	PORT_START      /* ff5800 */
 	PORT_BIT( 0x00ff, IP_ACTIVE_LOW, IPT_UNUSED )
@@ -187,12 +156,6 @@ INPUT_PORTS_START( skullxbo )
 INPUT_PORTS_END
 
 
-
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
 
 static const gfx_layout pflayout =
 {
@@ -241,12 +204,6 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
-
 static MACHINE_DRIVER_START( skullxbo )
 
 	/* basic machine hardware */
@@ -275,12 +232,6 @@ static MACHINE_DRIVER_START( skullxbo )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
 
 ROM_START( skullxbo )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )	/* 8*64k for 68000 code */
@@ -603,12 +554,6 @@ ROM_END
 
 
 
-/*************************************
- *
- *  ROM decoding
- *
- *************************************/
-
 static DRIVER_INIT( skullxbo )
 {
 	atarigen_eeprom_default = NULL;
@@ -617,12 +562,6 @@ static DRIVER_INIT( skullxbo )
 }
 
 
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME( 1989, skullxbo, 0,        skullxbo, skullxbo, skullxbo, ROT0, "Atari Games", "Skull & Crossbones (rev 5)", 0 )
 GAME( 1989, skullxb4, skullxbo, skullxbo, skullxbo, skullxbo, ROT0, "Atari Games", "Skull & Crossbones (rev 4)", 0 )

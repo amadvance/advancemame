@@ -1,84 +1,81 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi, Roberto Fresca
-/***************************************************************************
-
-Tehkan World Cup - (c) Tehkan 1985
-
-
-Ernesto Corvi
-ernesto@imagina.com
-
-Roberto Juan Fresca
-robbiex@rocketmail.com
-
-TODO:
-- dip switches and input ports for Gridiron and Tee'd Off
-
-NOTES:
-- Samples MUST be on Memory Region 4
-
-Additional notes (Steph 2002.01.14)
-
-Even if there is NO "screen flipping" for 'tehkanwc' and 'gridiron', there are writes
-to 0xfe60 and 0xfe70 of the main CPU with 00 ...
-
-About 'teedoff' :
-
-The main problem with that game is that it should sometimes jumps into shared memory
-(see 'init_teedoff' function below) depending on a value that is supposed to be
-in the palette RAM !
-
-Palette RAM is reset here (main CPU) :
-
-5D15: ED 57       ld   a,i
-5D17: CB FF       set  7,a
-5D19: ED 47       ld   i,a
-5D1B: AF          xor  a
-5D1C: 21 00 D8    ld   hl,$D800
-5D1F: 01 80 0C    ld   bc,$0C80
-5D22: 77          ld   (hl),a
-5D23: 23          inc  hl
-5D24: 0D          dec  c
-5D25: 20 FB       jr   nz,$5D22
-5D27: 0E 80       ld   c,$80
-5D29: 10 F7       djnz $5D22
-....
-
-Then it is filled here (main CPU) :
-
-5D50: 21 C4 70    ld   hl,$70C4
-5D53: 11 00 D8    ld   de,$D800
-5D56: 01 00 02    ld   bc,$0200
-5D59: ED B0       ldir
-5D5B: 21 C4 72    ld   hl,$72C4
-5D5E: 01 00 01    ld   bc,$0100
-5D61: ED B0       ldir
-5D63: C9          ret
-
-0x72c4 is in ROM and it's ALWAYS 00 !
-
-Another place where the palette is filled is here (sub CPU) :
-
-16AC: 21 06 1D    ld   hl,$1D06
-16AF: 11 00 DA    ld   de,$DA00
-16B2: 01 C0 00    ld   bc,$00C0
-16B5: ED B0       ldir
-
-But here again, 0x1d06 is in ROM and it's ALWAYS 00 !
-
-So the "jp z" instruction at 0x0238 of the main CPU will ALWAYS jump
-in shared memory when NO code seems to be written !
-
-TO DO :
-
-  - Check MEMORY_* definitions (too many M?A_NOP areas)
-  - Check sound in all games (too many messages like this in the .log file :
-    'Warning: sound latch 2 written before being read')
-  - Figure out the controls in 'tehkanwc' (they are told to be better in MAME 0.34)
-  - Figure out the controls in 'teedoff'
-  - Confirm "Difficulty" Dip Switch in 'teedoff'
-
-***************************************************************************/
+/*
+ * Tehkan World Cup - (c) Tehkan 1985
+ *
+ * Ernesto Corvi
+ * ernesto@imagina.com
+ *
+ * Roberto Juan Fresca
+ * robbiex@rocketmail.com
+ *
+ * TODO:
+ * - dip switches and input ports for Gridiron and Tee'd Off
+ *
+ * NOTES:
+ * - Samples MUST be on Memory Region 4
+ *
+ * Additional notes (Steph 2002.01.14)
+ *
+ * Even if there is NO "screen flipping" for 'tehkanwc' and 'gridiron', there are writes
+ * to 0xfe60 and 0xfe70 of the main CPU with 00 ...
+ *
+ * About 'teedoff' :
+ *
+ * The main problem with that game is that it should sometimes jumps into shared memory
+ * (see 'init_teedoff' function below) depending on a value that is supposed to be
+ * in the palette RAM !
+ *
+ * Palette RAM is reset here (main CPU) :
+ *
+ * 5D15: ED 57       ld   a,i
+ * 5D17: CB FF       set  7,a
+ * 5D19: ED 47       ld   i,a
+ * 5D1B: AF          xor  a
+ * 5D1C: 21 00 D8    ld   hl,$D800
+ * 5D1F: 01 80 0C    ld   bc,$0C80
+ * 5D22: 77          ld   (hl),a
+ * 5D23: 23          inc  hl
+ * 5D24: 0D          dec  c
+ * 5D25: 20 FB       jr   nz,$5D22
+ * 5D27: 0E 80       ld   c,$80
+ * 5D29: 10 F7       djnz $5D22
+ * ....
+ *
+ * Then it is filled here (main CPU) :
+ *
+ * 5D50: 21 C4 70    ld   hl,$70C4
+ * 5D53: 11 00 D8    ld   de,$D800
+ * 5D56: 01 00 02    ld   bc,$0200
+ * 5D59: ED B0       ldir
+ * 5D5B: 21 C4 72    ld   hl,$72C4
+ * 5D5E: 01 00 01    ld   bc,$0100
+ * 5D61: ED B0       ldir
+ * 5D63: C9          ret
+ *
+ * 0x72c4 is in ROM and it's ALWAYS 00 !
+ *
+ * Another place where the palette is filled is here (sub CPU) :
+ *
+ * 16AC: 21 06 1D    ld   hl,$1D06
+ * 16AF: 11 00 DA    ld   de,$DA00
+ * 16B2: 01 C0 00    ld   bc,$00C0
+ * 16B5: ED B0       ldir
+ *
+ * But here again, 0x1d06 is in ROM and it's ALWAYS 00 !
+ *
+ * So the "jp z" instruction at 0x0238 of the main CPU will ALWAYS jump
+ * in shared memory when NO code seems to be written !
+ *
+ * TO DO :
+ *
+ *   - Check MEMORY_* definitions (too many M?A_NOP areas)
+ *   - Check sound in all games (too many messages like this in the .log file :
+ *     'Warning: sound latch 2 written before being read')
+ *   - Figure out the controls in 'tehkanwc' (they are told to be better in MAME 0.34)
+ *   - Figure out the controls in 'teedoff'
+ *   - Confirm "Difficulty" Dip Switch in 'teedoff'
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -556,12 +553,14 @@ INPUT_PORTS_START( gridiron )
 	PORT_DIPNAME( 0x03, 0x03, "Start Credits (P1&P2)/Extra" )
 	PORT_DIPSETTING (   0x01, "1&1/200%" )
 	PORT_DIPSETTING (   0x03, "1&2/100%" )
-//  PORT_DIPSETTING (   0x00, "2&1/200%" )              // Is this setting possible ?
+/* PORT_DIPSETTING (   0x00, "2&1/200%" )              // Is this setting possible ? */
 	PORT_DIPSETTING (   0x02, "2&2/100%" )
-	/* This Dip Switch only has an effect in a 2 players game.
-       If offense player selects his formation before defense player,
-       defense formation time will be set to 3, 5 or 7 seconds.
-       Check code at 0x3ed9 and table at 0x3f89. */
+	/*
+	 * This Dip Switch only has an effect in a 2 players game.
+	 * If offense player selects his formation before defense player,
+	 * defense formation time will be set to 3, 5 or 7 seconds.
+	 * Check code at 0x3ed9 and table at 0x3f89.
+	 */
 	PORT_DIPNAME( 0x0c, 0x0c, "Formation Time (Defense)" )
 	PORT_DIPSETTING (   0x0c, "Same as Offense" )
 	PORT_DIPSETTING (   0x00, "7" )
@@ -617,7 +616,7 @@ INPUT_PORTS_START( gridiron )
 	PORT_DIPSETTING (   0x18, "1:00/0:45 Extra" )
 	PORT_DIPSETTING (   0x38, "1:00/0:35 Extra" )
 	PORT_DIPSETTING (   0x58, "1:00/0:30 Extra" )
-	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Demo_Sounds ) )		// Check code at 0x14b4
+	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Demo_Sounds ) )		/* Check code at 0x14b4 */
 	PORT_DIPSETTING (   0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING (   0x80, DEF_STR( On ) )
 
@@ -670,24 +669,24 @@ INPUT_PORTS_START( teedoff )
 	PORT_DIPSETTING (   0x20, "6" )
 	PORT_DIPSETTING (   0x10, "7" )
 	PORT_DIPSETTING (   0x00, "8" )
-	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Cabinet ) )			// Check code at 0x0c5c
+	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Cabinet ) )			/* Check code at 0x0c5c */
 	PORT_DIPSETTING (   0x00, DEF_STR( Upright ) )
 	PORT_DIPSETTING (   0x40, DEF_STR( Cocktail ) )
-	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Demo_Sounds ) )		// Check code at 0x5dd0
+	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Demo_Sounds ) )		/* Check code at 0x5dd0 */
 	PORT_DIPSETTING (   0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING (   0x80, DEF_STR( On ) )
 
 	PORT_START /* DSW2 - Active LOW */
 	PORT_BIT( 0x07, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_DIPNAME( 0x18, 0x18, "Penalty (Over Par)" )		// Check table at 0x2d67
-	PORT_DIPSETTING (   0x10, "1/1/2/3/4" )				// +1 / +2 / +3 / +4 / +5 or +6
+	PORT_DIPNAME( 0x18, 0x18, "Penalty (Over Par)" )		/* Check table at 0x2d67 */
+	PORT_DIPSETTING (   0x10, "1/1/2/3/4" )				/* +1 / +2 / +3 / +4 / +5 or +6 */
 	PORT_DIPSETTING (   0x18, "1/2/3/3/4" )
 	PORT_DIPSETTING (   0x08, "1/2/3/4/4" )
 	PORT_DIPSETTING (   0x00, "2/3/3/4/4" )
 	PORT_DIPNAME( 0x20, 0x20, "Bonus Balls (Multiple coins)" )
 	PORT_DIPSETTING (   0x20, DEF_STR( None ) )
 	PORT_DIPSETTING (   0x00, "+1" )
-	PORT_DIPNAME( 0xc0, 0xc0, "Difficulty?" )				// Check table at 0x5df9
+	PORT_DIPNAME( 0xc0, 0xc0, "Difficulty?" )				/* Check table at 0x5df9 */
 	PORT_DIPSETTING (   0x80, DEF_STR( Easy ) )
 	PORT_DIPSETTING (   0xc0, DEF_STR( Normal ) )
 	PORT_DIPSETTING (   0x40, DEF_STR( Hard ) )
@@ -864,20 +863,21 @@ static DRIVER_INIT( teedoff )
 {
 	/* Patch to avoid the game jumping in shared memory */
 
-	/* Code at 0x0233 (main CPU) :
-
-        0233: 3A 00 DA    ld   a,($DA00)
-        0236: CB 7F       bit  7,a
-        0238: CA 00 C8    jp   z,$C800
-
-       changed to :
-
-        0233: 3A 00 DA    ld   a,($DA00)
-        0236: CB 7F       bit  7,a
-        0238: 00          nop
-        0239: 00          nop
-        023A: 00          nop
-    */
+	/*
+	 * Code at 0x0233 (main CPU) :
+	 *
+	 *  0233: 3A 00 DA    ld   a,($DA00)
+	 *  0236: CB 7F       bit  7,a
+	 *  0238: CA 00 C8    jp   z,$C800
+	 *
+	 * changed to :
+	 *
+	 *  0233: 3A 00 DA    ld   a,($DA00)
+	 *  0236: CB 7F       bit  7,a
+	 *  0238: 00          nop
+	 *  0239: 00          nop
+	 *  023A: 00          nop
+	 */
 
 	UINT8 *ROM = memory_region(REGION_CPU1);
 
@@ -887,12 +887,6 @@ static DRIVER_INIT( teedoff )
 }
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( tehkanwc )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */

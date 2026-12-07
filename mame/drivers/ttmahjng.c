@@ -1,9 +1,5 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-
- ***************************************************************************/
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -137,7 +133,7 @@ INPUT_PORTS_START( ttmahjng )
 	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_MAHJONG_I )
 	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_MAHJONG_M )
 	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_MAHJONG_KAN )
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_START1 )		// START2?
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_START1 )		/* START2? */
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
@@ -147,7 +143,7 @@ INPUT_PORTS_START( ttmahjng )
 	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_MAHJONG_J )
 	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_MAHJONG_N )
 	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_MAHJONG_REACH )
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_START2 )		// START1?
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_START2 )		/* START1? */
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
@@ -202,12 +198,6 @@ static MACHINE_DRIVER_START( ttmahjng )
 	MDRV_SOUND_ADD(AY8910, 10000000/8)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( ttmahjng )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for code */

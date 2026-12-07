@@ -1,29 +1,29 @@
 // license:LGPL-2.1+
 // copyright-holders:Michael Zapf
 /*
-	TI-99/4 and /4a disk controller emulation.
-
-	Known disk controllers:
-	* TI original SD disk controller.  First sold as a side port module
-	  (PHP1800), later as a card to be inserted in the PE-box (PHP1240).
-	  Uses a WD1771 FDC, and supports a format of 40 tracks of 9 sectors.
-	* TI DD disk controller prototype.  Uses some NEC FDC and supports 16
-	  sectors per track.  (Not emulated)
-	* CorComp FDC.  Specs unknown, but it supports DD.  (Not emulated)
-	* SNUG BwG.  A nice DD disk controller.  Supports 18 sectors per track.
-	* Myarc HFDC.  Extremely elaborate, supports DD (and even HD, provided that
-	  a) the data separator is a 9216B and not a 9216, and b) that the OS
-	  overrides the hfdc DSR, whose HD support is buggy) and MFM harddisks.
-
-	An alternative was installing the hexbus controller (which was just a
-	prototype, and is not emulated) and connecting a hexbus floppy disk
-	controller.  The integrated hexbus port was the only supported way to
-	attach a floppy drive to a TI-99/2 or a TI-99/5.  The integrated hexbus
-	port was the recommended way to attach a floppy drive to the TI-99/8,
-	but I think this computer supported the TI-99/4(a) disk controllers, too.
-
-	Raphael Nabet, 1999-2004.
-*/
+ * TI-99/4 and /4a disk controller emulation.
+ *
+ * Known disk controllers:
+ * * TI original SD disk controller.  First sold as a side port module
+ *   (PHP1800), later as a card to be inserted in the PE-box (PHP1240).
+ *   Uses a WD1771 FDC, and supports a format of 40 tracks of 9 sectors.
+ * * TI DD disk controller prototype.  Uses some NEC FDC and supports 16
+ *   sectors per track.  (Not emulated)
+ * * CorComp FDC.  Specs unknown, but it supports DD.  (Not emulated)
+ * * SNUG BwG.  A nice DD disk controller.  Supports 18 sectors per track.
+ * * Myarc HFDC.  Extremely elaborate, supports DD (and even HD, provided that
+ *   a) the data separator is a 9216B and not a 9216, and b) that the OS
+ *   overrides the hfdc DSR, whose HD support is buggy) and MFM harddisks.
+ *
+ * An alternative was installing the hexbus controller (which was just a
+ * prototype, and is not emulated) and connecting a hexbus floppy disk
+ * controller.  The integrated hexbus port was the only supported way to
+ * attach a floppy drive to a TI-99/2 or a TI-99/5.  The integrated hexbus
+ * port was the recommended way to attach a floppy drive to the TI-99/8,
+ * but I think this computer supported the TI-99/4(a) disk controllers, too.
+ *
+ * Raphael Nabet, 1999-2004.
+ */
 
 #include "machine/wd17xx.h"
 #include "smc92x4.h"
@@ -49,9 +49,9 @@ typedef struct ti99_geometry
 
 #define TI99DSK_TAG	"ti99dsktag"
 
-/*
-	Convert physical sector address to sector offset in disk image
-*/
+/**
+ * Convert physical sector address to sector offset in disk image
+ */
 static UINT64 ti99_translate_offset(floppy_image *floppy, const struct basicdsk_geometry *geom, int track, int head, int sector)
 {
 	UINT64 reply;
@@ -66,9 +66,9 @@ static UINT64 ti99_translate_offset(floppy_image *floppy, const struct basicdsk_
 	return reply;
 }
 
-/*
-	support for 48TPI disks in 96TPI drives
-*/
+/**
+ * Support for 48TPI disks in 96TPI drives
+ */
 static int ti99_tracktranslate(mess_image *image, floppy_image *floppy, int physical_track)
 {
 	struct ti99_geometry *geometry;
@@ -81,9 +81,9 @@ static int ti99_tracktranslate(mess_image *image, floppy_image *floppy, int phys
 		return physical_track;
 }
 
-/*
-	Sniff the geometry of a v9t9 format disk image
-*/
+/**
+ * Sniff the geometry of a v9t9 format disk image
+ */
 static void ti99_guess_geometry(floppy_image *floppy, ti99_geometry *geometry, int *vote, int *success)
 {
 	typedef struct ti99_vib
@@ -106,25 +106,31 @@ static void ti99_guess_geometry(floppy_image *floppy, ti99_geometry *geometry, i
 
 
 	/* Read sector 0 to identify format */
-	/*if (floppy_image_read(floppy, & vib, 0, sizeof(vib)))*/
+	/* if (floppy_image_read(floppy, & vib, 0, sizeof(vib))) */
 	floppy_image_read(floppy, & vib, 0, sizeof(vib));
 	{
 		/* If we have read the sector successfully, let us parse it */
 		totsecs = (vib.totsecsMSB << 8) | vib.totsecsLSB;
 		geometry->secspertrack = vib.secspertrack;
 		if (geometry->secspertrack == 0)
-			/* Some images might be like this, because the original SSSD TI
-			controller always assumes 9. */
+			/*
+			 * Some images might be like this, because the original SSSD TI
+			 * controller always assumes 9.
+			 */
 			geometry->secspertrack = 9;
 		geometry->tracksperside = vib.tracksperside;
 		if (geometry->tracksperside == 0)
-			/* Some images are like this, because the original SSSD TI
-			controller always assumes 40. */
+			/*
+			 * Some images are like this, because the original SSSD TI
+			 * controller always assumes 40.
+			 */
 			geometry->tracksperside = 40;
 		geometry->sides = vib.sides;
 		if (geometry->sides == 0)
-			/* Some images are like this, because the original SSSD TI
-			controller always assumes that tracks beyond 40 are on side 2. */
+			/*
+			 * Some images are like this, because the original SSSD TI
+			 * controller always assumes that tracks beyond 40 are on side 2.
+			 */
 			geometry->sides = totsecs / (geometry->secspertrack * geometry->tracksperside);
 		geometry->density = vib.density;
 		if (geometry->density == 0)
@@ -143,13 +149,15 @@ static void ti99_guess_geometry(floppy_image *floppy, ti99_geometry *geometry, i
 		}
 	}
 
-	/* If we have been unable to parse the format, let us guess according to
-	file lenght */
+	/*
+	 * If we have been unable to parse the format, let us guess according to
+	 * file lenght
+	 */
 	switch (floppy_image_size(floppy))
 	{
 	case 1*40*9*256:	/* 90kbytes: SSSD */
 	case 0:
-	/*default:*/
+	/* default: */
 		geometry->sides = 1;
 		geometry->tracksperside = 40;
 		geometry->secspertrack = 9;
@@ -160,10 +168,13 @@ static void ti99_guess_geometry(floppy_image *floppy, ti99_geometry *geometry, i
 			*success = TRUE;
 		return;
 
-	case 2*40*9*256:	/* 180kbytes: either DSSD or 18-sector-per-track
-						SSDD.  We assume DSSD since DSSD is more common
-						and is supported by the original TI SD disk
-						controller. */
+	case 2*40*9*256:
+	/*
+	 * 180kbytes: either DSSD or 18-sector-per-track
+	 * SSDD.  We assume DSSD since DSSD is more common
+	 * and is supported by the original TI SD disk
+	 * controller.
+	 */
 		geometry->sides = 2;
 		geometry->tracksperside = 40;
 		geometry->secspertrack = 9;
@@ -174,9 +185,12 @@ static void ti99_guess_geometry(floppy_image *floppy, ti99_geometry *geometry, i
 			*success = TRUE;
 		return;
 
-	case 1*40*16*256:	/* 160kbytes: 16-sector-per-track SSDD (standard
-						format for TI DD disk controller prototype, and
-						the TI hexbus disk controller???) */
+	case 1*40*16*256:
+	/*
+	 * 160kbytes: 16-sector-per-track SSDD (standard
+	 * format for TI DD disk controller prototype, and
+	 * the TI hexbus disk controller???)
+	 */
 		geometry->sides = 1;
 		geometry->tracksperside = 40;
 		geometry->secspertrack = 16;
@@ -187,9 +201,12 @@ static void ti99_guess_geometry(floppy_image *floppy, ti99_geometry *geometry, i
 			*success = TRUE;
 		return;
 
-	case 2*40*16*256:	/* 320kbytes: 16-sector-per-track DSDD (standard
-						format for TI DD disk controller prototype, and
-						TI hexbus disk controller???) */
+	case 2*40*16*256:
+	/*
+	 * 320kbytes: 16-sector-per-track DSDD (standard
+	 * format for TI DD disk controller prototype, and
+	 * TI hexbus disk controller???)
+	 */
 		geometry->sides = 2;
 		geometry->tracksperside = 40;
 		geometry->secspertrack = 16;
@@ -200,10 +217,13 @@ static void ti99_guess_geometry(floppy_image *floppy, ti99_geometry *geometry, i
 			*success = TRUE;
 		return;
 
-	case 2*40*18*256:	/* 360kbytes: 18-sector-per-track DSDD (standard
-						format for most third-party DD disk controllers,
-						but reportedly not supported by the original TI
-						DD disk controller) */
+	case 2*40*18*256:
+	/*
+	 * 360kbytes: 18-sector-per-track DSDD (standard
+	 * format for most third-party DD disk controllers,
+	 * but reportedly not supported by the original TI
+	 * DD disk controller)
+	 */
 		geometry->sides = 2;
 		geometry->tracksperside = 40;
 		geometry->secspertrack = 18;
@@ -214,8 +234,11 @@ static void ti99_guess_geometry(floppy_image *floppy, ti99_geometry *geometry, i
 			*success = TRUE;
 		return;
 
-	case 2*80*18*256:	/* 720kbytes: 18-sector-per-track 80-track DSDD
-						(Myarc only) */
+	case 2*80*18*256:
+	/*
+	 * 720kbytes: 18-sector-per-track 80-track DSDD
+	 * (Myarc only)
+	 */
 		geometry->sides = 2;
 		geometry->tracksperside = 80;
 		geometry->secspertrack = 18;
@@ -263,12 +286,13 @@ static FLOPPY_CONSTRUCT(ti99_floppy_construct)
 	int success;
 	floperr_t err;
 
-	/* Prevents internal_floppy_device_load (mflopimg) to set the drive
-	   geometry to the medium geometry. TI disk controllers determine the
-	   number of tracks from a field in sector 0, and if the medium has
-	   40 tracks but the drive has 80, the DSR ROM automatically
-	   double-steps the tracks.
-	*/
+	/*
+	 * Prevents internal_floppy_device_load (mflopimg) to set the drive
+	 * geometry to the medium geometry. TI disk controllers determine the
+	 * number of tracks from a field in sector 0, and if the medium has
+	 * 40 tracks but the drive has 80, the DSR ROM automatically
+	 * double-steps the tracks.
+	 */
 	floppy_keep_drive_geometry();
 
 	geometry1 = floppy_create_tag(floppy, TI99DSK_TAG, sizeof(*geometry1));
@@ -309,10 +333,7 @@ static void ti99_install_tracktranslate_procs(void)
 }
 
 
-/*===========================================================================*/
-/*
-	TI99/4(a) Floppy disk controller card emulation
-*/
+/* TI99/4(a) Floppy disk controller card emulation */
 
 /* prototypes */
 static void fdc_callback(int);
@@ -361,9 +382,9 @@ static const ti99_peb_card_handlers_t fdc_handlers =
 };
 
 
-/*
-	Reset fdc card, set up handlers
-*/
+/**
+ * Reset fdc card, set up handlers
+ */
 void ti99_fdc_init(void)
 {
 	ti99_disk_DSR = memory_region(region_dsr) + offset_fdc_dsr;
@@ -387,12 +408,12 @@ void ti99_fdc_init(void)
 }
 
 
-/*
-	call this when the state of DSKhold or DRQ/IRQ or DVENA change
-
-	Emulation is faulty because the CPU is actually stopped in the midst of instruction, at
-	the end of the memory access
-*/
+/**
+ * Call this when the state of DSKhold or DRQ/IRQ or DVENA change
+ *
+ * Emulation is faulty because the CPU is actually stopped in the midst of instruction, at
+ * the end of the memory access
+ */
 static void fdc_handle_hold(void)
 {
 	if (DSKhold && (!DRQ_IRQ_status) && DVENA)
@@ -401,9 +422,9 @@ static void fdc_handle_hold(void)
 		cpunum_set_input_line(0, INPUT_LINE_HALT, CLEAR_LINE);
 }
 
-/*
-	callback called whenever DRQ/IRQ state change
-*/
+/**
+ * Callback called whenever DRQ/IRQ state change
+ */
 static void fdc_callback(int event)
 {
 	switch (event)
@@ -427,25 +448,25 @@ static void fdc_callback(int event)
 	fdc_handle_hold();
 }
 
-/*
-	callback called at the end of DVENA pulse
-*/
+/**
+ * Callback called at the end of DVENA pulse
+ */
 static void motor_on_timer_callback(int dummy)
 {
 	DVENA = 0;
 	fdc_handle_hold();
 }
 
-/*
-	Read disk CRU interface
-
-	bit 0: HLD pin
-	bit 1-3: drive n active
-	bit 4: 0: motor strobe on
-	bit 5: always 0
-	bit 6: always 1
-	bit 7: selected side
-*/
+/**
+ * Read disk CRU interface
+ *
+ * bit 0: HLD pin
+ * bit 1-3: drive n active
+ * bit 4: 0: motor strobe on
+ * bit 5: always 0
+ * bit 6: always 1
+ * bit 7: selected side
+ */
 static int fdc_cru_r(int offset)
 {
 	int reply;
@@ -470,9 +491,9 @@ static int fdc_cru_r(int offset)
 	return reply;
 }
 
-/*
-	Write disk CRU interface
-*/
+/**
+ * Write disk CRU interface
+ */
 static void fdc_cru_w(int offset, int data)
 {
 	switch (offset)
@@ -494,11 +515,13 @@ static void fdc_cru_w(int offset, int data)
 		break;
 
 	case 2:
-		/* Set disk ready/hold (bit 2)
-			0: ignore IRQ and DRQ
-			1: TMS9900 is stopped until IRQ or DRQ are set (OR the motor stops rotating - rotates
-			  for 4.23s after write to revelant CRU bit, this is not emulated and could cause
-			  the TI99 to lock...) */
+		/*
+		 * Set disk ready/hold (bit 2)
+		 *  0: ignore IRQ and DRQ
+		 *  1: TMS9900 is stopped until IRQ or DRQ are set (OR the motor stops rotating - rotates
+		 *    for 4.23s after write to revelant CRU bit, this is not emulated and could cause
+		 *    the TI99 to lock...)
+		 */
 		DSKhold = data;
 		fdc_handle_hold();
 		break;
@@ -547,9 +570,9 @@ static void fdc_cru_w(int offset, int data)
 }
 
 
-/*
-	read a byte in disk DSR space
-*/
+/**
+ * Read a byte in disk DSR space
+ */
 static  READ8_HANDLER(fdc_mem_r)
 {
 	switch (offset)
@@ -572,9 +595,9 @@ static  READ8_HANDLER(fdc_mem_r)
 	}
 }
 
-/*
-	write a byte in disk DSR space
-*/
+/**
+ * Write a byte in disk DSR space
+ */
 static WRITE8_HANDLER(fdc_mem_w)
 {
 	data ^= 0xFF;	/* inverted data bus */
@@ -598,17 +621,16 @@ static WRITE8_HANDLER(fdc_mem_w)
 
 
 #if HAS_99CCFDC
-/*===========================================================================*/
 /*
-	Alternate fdc: CorcComp FDC
-
-	Advantages:
-	* this card supports Double Density.
-	* this card support an additional floppy drive, for a total of 4 floppies.
-
-	References:
-	* ???
-*/
+ * Alternate fdc: CorcComp FDC
+ *
+ * Advantages:
+ * * this card supports Double Density.
+ * * this card support an additional floppy drive, for a total of 4 floppies.
+ *
+ * References:
+ * * ???
+ */
 
 /* prototypes */
 static int ccfdc_cru_r(int offset);
@@ -625,9 +647,9 @@ static const ti99_peb_card_handlers_t ccfdc_handlers =
 };
 
 
-/*
-	Reset fdc card, set up handlers
-*/
+/**
+ * Reset fdc card, set up handlers
+ */
 void ti99_ccfdc_init(void)
 {
 	ti99_disk_DSR = memory_region(region_dsr) + offset_ccfdc_dsr;
@@ -652,13 +674,13 @@ void ti99_ccfdc_init(void)
 }
 
 
-/*
-	Read disk CRU interface
-
-	bit 0: drive 4 active (not emulated)
-	bit 1-3: drive n active
-	bit 4-7: dip switches 1-4
-*/
+/**
+ * Read disk CRU interface
+ *
+ * bit 0: drive 4 active (not emulated)
+ * bit 1-3: drive n active
+ * bit 4-7: dip switches 1-4
+ */
 static int ccfdc_cru_r(int offset)
 {
 	int reply;
@@ -666,7 +688,7 @@ static int ccfdc_cru_r(int offset)
 	switch (offset)
 	{
 	case 0:
-		/* CRU bits: beware, logic levels of DIP-switches are inverted  */
+		/* CRU bits: beware, logic levels of DIP-switches are inverted */
 		reply = 0x50;
 		if (DVENA)
 			reply |= ((DSEL << 1) | (DSEL >> 3)) & 0x0f;
@@ -681,9 +703,9 @@ static int ccfdc_cru_r(int offset)
 }
 
 
-/*
-	Write disk CRU interface
-*/
+/**
+ * Write disk CRU interface
+ */
 static void ccfdc_cru_w(int offset, int data)
 {
 	switch (offset)
@@ -705,11 +727,13 @@ static void ccfdc_cru_w(int offset, int data)
 		break;
 
 	case 2:
-		/* Set disk ready/hold (bit 2)
-			0: ignore IRQ and DRQ
-			1: TMS9900 is stopped until IRQ or DRQ are set (OR the motor stops rotating - rotates
-			  for 4.23s after write to revelant CRU bit, this is not emulated and could cause
-			  the TI99 to lock...) */
+		/*
+		 * Set disk ready/hold (bit 2)
+		 *  0: ignore IRQ and DRQ
+		 *  1: TMS9900 is stopped until IRQ or DRQ are set (OR the motor stops rotating - rotates
+		 *    for 4.23s after write to revelant CRU bit, this is not emulated and could cause
+		 *    the TI99 to lock...)
+		 */
 		DSKhold = data;
 		fdc_handle_hold();
 		break;
@@ -782,9 +806,9 @@ static void ccfdc_cru_w(int offset, int data)
 }
 
 
-/*
-	read a byte in disk DSR space
-*/
+/**
+ * Read a byte in disk DSR space
+ */
 static READ8_HANDLER(ccfdc_mem_r)
 {
 	int reply = 0;
@@ -794,30 +818,29 @@ static READ8_HANDLER(ccfdc_mem_r)
 	return reply;
 }
 
-/*
-	write a byte in disk DSR space
-*/
+/**
+ * Write a byte in disk DSR space
+ */
 static WRITE8_HANDLER(ccfdc_mem_w)
 {
 }
 #endif
 
 
-/*===========================================================================*/
 /*
-	Alternate fdc: BwG card from SNUG
-
-	Advantages:
-	* this card supports Double Density.
-	* as this card includes its own RAM, it does not need to allocate a portion
-	  of VDP RAM to store I/O buffers.
-	* this card includes a MM58274C RTC.
-	* this card support an additional floppy drive, for a total of 4 floppies.
-
-	Reference:
-	* BwG Disketten-Controller: Beschreibung der DSR
-		<http://home.t-online.de/home/harald.glaab/snug/bwg.pdf>
-*/
+ * Alternate fdc: BwG card from SNUG
+ *
+ * Advantages:
+ * * this card supports Double Density.
+ * * as this card includes its own RAM, it does not need to allocate a portion
+ *   of VDP RAM to store I/O buffers.
+ * * this card includes a MM58274C RTC.
+ * * this card support an additional floppy drive, for a total of 4 floppies.
+ *
+ * Reference:
+ * * BwG Disketten-Controller: Beschreibung der DSR
+ *     <http://home.t-online.de/home/harald.glaab/snug/bwg.pdf>
+ */
 
 /* prototypes */
 static int bwg_cru_r(int offset);
@@ -839,9 +862,9 @@ static int bwg_rom_offset;
 static UINT8 *bwg_ram;
 
 
-/*
-	Reset fdc card, set up handlers
-*/
+/**
+ * Reset fdc card, set up handlers
+ */
 void ti99_bwg_init(void)
 {
 	ti99_disk_DSR = memory_region(region_dsr) + offset_bwg_dsr;
@@ -872,13 +895,13 @@ void ti99_bwg_init(void)
 }
 
 
-/*
-	Read disk CRU interface
-
-	bit 0: drive 4 active (not emulated)
-	bit 1-3: drive n active
-	bit 4-7: dip switches 1-4
-*/
+/**
+ * Read disk CRU interface
+ *
+ * bit 0: drive 4 active (not emulated)
+ * bit 1-3: drive n active
+ * bit 4-7: dip switches 1-4
+ */
 static int bwg_cru_r(int offset)
 {
 	int reply;
@@ -886,7 +909,7 @@ static int bwg_cru_r(int offset)
 	switch (offset)
 	{
 	case 0:
-		/* CRU bits: beware, logic levels of DIP-switches are inverted  */
+		/* CRU bits: beware, logic levels of DIP-switches are inverted */
 		reply = 0x50;
 		if (DVENA)
 			reply |= ((DSEL << 1) | (DSEL >> 3)) & 0x0f;
@@ -901,9 +924,9 @@ static int bwg_cru_r(int offset)
 }
 
 
-/*
-	Write disk CRU interface
-*/
+/**
+ * Write disk CRU interface
+ */
 static void bwg_cru_w(int offset, int data)
 {
 	switch (offset)
@@ -925,11 +948,13 @@ static void bwg_cru_w(int offset, int data)
 		break;
 
 	case 2:
-		/* Set disk ready/hold (bit 2)
-			0: ignore IRQ and DRQ
-			1: TMS9900 is stopped until IRQ or DRQ are set (OR the motor stops rotating - rotates
-			  for 4.23s after write to revelant CRU bit, this is not emulated and could cause
-			  the TI99 to lock...) */
+		/*
+		 * Set disk ready/hold (bit 2)
+		 *  0: ignore IRQ and DRQ
+		 *  1: TMS9900 is stopped until IRQ or DRQ are set (OR the motor stops rotating - rotates
+		 *    for 4.23s after write to revelant CRU bit, this is not emulated and could cause
+		 *    the TI99 to lock...)
+		 */
 		DSKhold = data;
 		fdc_handle_hold();
 		break;
@@ -1015,9 +1040,9 @@ static void bwg_cru_w(int offset, int data)
 }
 
 
-/*
-	read a byte in disk DSR space
-*/
+/**
+ * Read a byte in disk DSR space
+ */
 static  READ8_HANDLER(bwg_mem_r)
 {
 	int reply = 0;
@@ -1059,9 +1084,9 @@ static  READ8_HANDLER(bwg_mem_r)
 	return reply;
 }
 
-/*
-	write a byte in disk DSR space
-*/
+/**
+ * Write a byte in disk DSR space
+ */
 static WRITE8_HANDLER(bwg_mem_w)
 {
 	if (offset < 0x1c00)
@@ -1101,22 +1126,21 @@ static WRITE8_HANDLER(bwg_mem_w)
 }
 
 
-/*===========================================================================*/
 /*
-	Alternate fdc: HFDC card built by Myarc
-
-	Advantages: same as BwG, plus:
-	* high density support (only on upgraded cards, I think)
-	* hard disk support (only prehistoric mfm hard disks are supported, though)
-	* DMA support (I think the DMA controller can only access the on-board RAM)
-
-	This card includes a MM58274C RTC and a 9234 HFDC with its various support
-	chips.
-
-	Reference:
-	* hfdc manual
-		<ftp://ftp.whtech.com//datasheets & manuals/Hardware manuals/hfdc manual.max>
-*/
+ * Alternate fdc: HFDC card built by Myarc
+ *
+ * Advantages: same as BwG, plus:
+ * * high density support (only on upgraded cards, I think)
+ * * hard disk support (only prehistoric mfm hard disks are supported, though)
+ * * DMA support (I think the DMA controller can only access the on-board RAM)
+ *
+ * This card includes a MM58274C RTC and a 9234 HFDC with its various support
+ * chips.
+ *
+ * Reference:
+ * * hfdc manual
+ *     <ftp://ftp.whtech.com//datasheets & manuals/Hardware manuals/hfdc manual.max>
+ */
 
 /* prototypes */
 static int hfdc_cru_r(int offset);
@@ -1153,10 +1177,10 @@ static const smc92x4_intf hfdc_intf =
 	hfdc_int_callback
 };
 
-/*
-	Select the correct HFDC disk units.
-	floppy disks are selected by the 4 gpos instead of the select lines.
-*/
+/**
+ * Select the correct HFDC disk units.
+ * floppy disks are selected by the 4 gpos instead of the select lines.
+ */
 static int hfdc_select_callback(int which, select_mode_t select_mode, int select_line, int gpos)
 {
 	int disk_unit;
@@ -1165,7 +1189,7 @@ static int hfdc_select_callback(int which, select_mode_t select_mode, int select
 
 	switch (select_mode)
 	{
-	/*case sm_at_harddisk:*/
+	/* case sm_at_harddisk: */
 	case sm_harddisk:
 		/* hard disk */
 		disk_unit = select_line - 1;
@@ -1174,8 +1198,10 @@ static int hfdc_select_callback(int which, select_mode_t select_mode, int select
 	case sm_floppy_slow:
 	case sm_floppy_fast:
 		/* floppy disk */
-		/* We use the 4 general purpose output as select lines in order to
-		support 4 drives. */
+		/*
+		 * We use the 4 general purpose output as select lines in order to
+		 * support 4 drives.
+		 */
 		switch (gpos & 0xf)
 		{
 		case 1:
@@ -1204,27 +1230,27 @@ static int hfdc_select_callback(int which, select_mode_t select_mode, int select
 	return disk_unit;
 }
 
-/*
-	Read a byte from buffer in DMA mode
-*/
+/**
+ * Read a byte from buffer in DMA mode
+ */
 static UINT8 hfdc_dma_read_callback(int which, offs_t offset)
 {
 	(void) which;
 	return hfdc_ram[offset & 0x7fff];
 }
 
-/*
-	Write a byte to buffer in DMA mode
-*/
+/**
+ * Write a byte to buffer in DMA mode
+ */
 static void hfdc_dma_write_callback(int which, offs_t offset, UINT8 data)
 {
 	(void) which;
 	hfdc_ram[offset & 0x7fff] = data;
 }
 
-/*
-	Called whenever the state of the sms9234 interrupt pin changes.
-*/
+/**
+ * Called whenever the state of the sms9234 interrupt pin changes.
+ */
 static void hfdc_int_callback(int which, int state)
 {
 	assert(which == 0);
@@ -1232,9 +1258,9 @@ static void hfdc_int_callback(int which, int state)
 	hfdc_irq_state = state;
 }
 
-/*
-	Reset fdc card, set up handlers
-*/
+/**
+ * Reset fdc card, set up handlers
+ */
 void ti99_hfdc_init(void)
 {
 	ti99_disk_DSR = memory_region(region_dsr) + offset_hfdc_dsr;
@@ -1264,9 +1290,9 @@ void ti99_hfdc_init(void)
 }
 
 
-/*
-	Read disk CRU interface
-*/
+/**
+ * Read disk CRU interface
+ */
 static int hfdc_cru_r(int offset)
 {
 	int reply;
@@ -1276,13 +1302,15 @@ static int hfdc_cru_r(int offset)
 	case 0:
 		/* CRU bits */
 		if (cru_sel)
-			/* DIP switches.  Logic levels are inverted (on->0, off->1).  CRU
-			bit order is the reverse of DIP-switch order, too (dip 1 -> bit 7,
-			dip 8 -> bit 0).  Return value examples:
-				ff -> 4 slow 40-track DD drives
-				55 -> 4 fast 40-track DD drives
-				aa -> 4 80-track DD drives
-				00 -> 4 80-track HD drives */
+			/*
+			 * DIP switches.  Logic levels are inverted (on->0, off->1).  CRU
+			 * bit order is the reverse of DIP-switch order, too (dip 1 -> bit 7,
+			 * dip 8 -> bit 0).  Return value examples:
+			 *     ff -> 4 slow 40-track DD drives
+			 *     55 -> 4 fast 40-track DD drives
+			 *     aa -> 4 80-track DD drives
+			 *     00 -> 4 80-track HD drives
+			 */
 			reply = use_80_track_drives ? 0x00 : 0x55;
 		else
 		{
@@ -1291,8 +1319,10 @@ static int hfdc_cru_r(int offset)
 				reply |= 1;
 			if (motor_on)
 				reply |= 2;
-			/*if (hfdc_dma_in_progress)
-				reply |= 4;*/
+			/*
+			 * if (hfdc_dma_in_progress)
+			 *   reply |= 4;
+			 */
 		}
 		break;
 
@@ -1305,9 +1335,9 @@ static int hfdc_cru_r(int offset)
 }
 
 
-/*
-	Write disk CRU interface
-*/
+/**
+ * Write disk CRU interface
+ */
 static void hfdc_cru_w(int offset, int data)
 {
 	switch (offset)
@@ -1380,9 +1410,9 @@ static void hfdc_cru_w(int offset, int data)
 }
 
 
-/*
-	read a byte in disk DSR space
-*/
+/**
+ * Read a byte in disk DSR space
+ */
 static  READ8_HANDLER(hfdc_mem_r)
 {
 	int reply = 0;
@@ -1431,9 +1461,9 @@ static  READ8_HANDLER(hfdc_mem_r)
 	return reply;
 }
 
-/*
-	write a byte in disk DSR space
-*/
+/**
+ * Write a byte in disk DSR space
+ */
 static WRITE8_HANDLER(hfdc_mem_w)
 {
 	if (offset < 0x0fc0)

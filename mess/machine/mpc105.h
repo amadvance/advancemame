@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Miodrag Milanovic
-/***************************************************************************
-
-	machine/mpc105.h
-
-	Motorola MPC105 PCI bridge
-
-***************************************************************************/
+/*
+ * Motorola MPC105 PCI bridge
+ */
 
 #ifndef MPC105_H
 #define MPC105_H

@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    sound.c
-
-    Core sound functions and definitions.
-
-***************************************************************************/
+/*
+ * Core sound functions and definitions.
+ */
 
 #include "driver.h"
 #include "osdepend.h"
@@ -16,10 +12,6 @@
 #include "sound/wavwrite.h"
 
 
-
-/***************************************************************************
-    DEBUGGING
-***************************************************************************/
 
 #define VERBOSE			(0)
 #define MAKE_WAVS		(0)
@@ -32,17 +24,9 @@
 
 
 
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
-
 #define MAX_MIXER_CHANNELS		100
 
 
-
-/***************************************************************************
-    TYPE DEFINITIONS
-***************************************************************************/
 
 typedef struct _sound_output sound_output;
 struct _sound_output
@@ -86,10 +70,6 @@ struct _speaker_info
 
 
 
-/***************************************************************************
-    GLOBAL VARIABLES
-***************************************************************************/
-
 static mame_timer *sound_update_timer;
 
 static int totalsnd;
@@ -108,10 +88,6 @@ static wav_file *wavfile;
 
 
 
-/***************************************************************************
-    FUNCTION PROTOTYPES
-***************************************************************************/
-
 static void sound_reset(void);
 static void sound_pause(int pause);
 static void sound_exit(void);
@@ -124,14 +100,9 @@ static void mixer_update(void *param, stream_sample_t **inputs, stream_sample_t 
 
 
 
-/***************************************************************************
-    INLINES
-***************************************************************************/
-
-/*-------------------------------------------------
-    find_speaker_by_tag - find a tagged speaker
--------------------------------------------------*/
-
+/**
+ * Find a tagged speaker
+ */
 INLINE speaker_info *find_speaker_by_tag(const char *tag)
 {
 	int spknum;
@@ -144,10 +115,9 @@ INLINE speaker_info *find_speaker_by_tag(const char *tag)
 }
 
 
-/*-------------------------------------------------
-    find_sound_by_tag - find a tagged sound chip
--------------------------------------------------*/
-
+/**
+ * Find a tagged sound chip
+ */
 INLINE sound_info *find_sound_by_tag(const char *tag)
 {
 	int sndnum;
@@ -161,16 +131,9 @@ INLINE sound_info *find_sound_by_tag(const char *tag)
 
 
 
-/***************************************************************************
-
-    Initialization/Tear Down
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    sound_init - start up the sound system
--------------------------------------------------*/
-
+/**
+ * Start up the sound system
+ */
 int sound_init(void)
 {
 	/* handle -nosound */
@@ -231,10 +194,9 @@ int sound_init(void)
 }
 
 
-/*-------------------------------------------------
-    sound_exit - clean up after ourselves
--------------------------------------------------*/
-
+/**
+ * Clean up after ourselves
+ */
 static void sound_exit(void)
 {
 	int sndnum;
@@ -277,17 +239,9 @@ static void sound_exit(void)
 
 
 
-/***************************************************************************
-
-    Initialization Helpers
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    start_sound_chips - loop over all sound chips
-    and initialize them
--------------------------------------------------*/
-
+/**
+ * Loop over all sound chips and initialize them
+ */
 static int start_sound_chips(void)
 {
 	int sndnum;
@@ -374,11 +328,9 @@ static int start_sound_chips(void)
 }
 
 
-/*-------------------------------------------------
-    start_speakers - loop over all speakers and
-    initialize them
--------------------------------------------------*/
-
+/**
+ * Loop over all speakers and initialize them
+ */
 static int start_speakers(void)
 {
 	/* reset the speaker array */
@@ -407,11 +359,9 @@ static int start_speakers(void)
 }
 
 
-/*-------------------------------------------------
-    route_sound - route sound outputs to target
-    inputs
--------------------------------------------------*/
-
+/**
+ * Route sound outputs to target inputs
+ */
 static int route_sound(void)
 {
 	int sndnum, spknum, routenum, outputnum;
@@ -518,16 +468,9 @@ static int route_sound(void)
 
 
 
-/***************************************************************************
-
-    Global state management
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    sound_reset - reset all sound chips
--------------------------------------------------*/
-
+/**
+ * Reset all sound chips
+ */
 static void sound_reset(void)
 {
 	int sndnum;
@@ -539,21 +482,18 @@ static void sound_reset(void)
 }
 
 
-/*-------------------------------------------------
-    sound_pause - pause sound output
--------------------------------------------------*/
-
+/**
+ * Pause sound output
+ */
 static void sound_pause(int pause)
 {
 	osd_sound_enable(!pause);
 }
 
 
-/*-------------------------------------------------
-    sound_global_enable - enable/disable sound
-    globally
--------------------------------------------------*/
-
+/**
+ * Enable/disable sound globally
+ */
 void sound_global_enable(int enable)
 {
 	global_sound_enabled = enable;
@@ -561,17 +501,9 @@ void sound_global_enable(int enable)
 
 
 
-/***************************************************************************
-
-    Sound save/load
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    sound_load - read and apply data from the
-    configuration file
--------------------------------------------------*/
-
+/**
+ * Read and apply data from the configuration file
+ */
 static void sound_load(int config_type, xml_data_node *parentnode)
 {
 	xml_data_node *channelnode;
@@ -600,11 +532,9 @@ static void sound_load(int config_type, xml_data_node *parentnode)
 }
 
 
-/*-------------------------------------------------
-    sound_save - save data to the configuration
-    file
--------------------------------------------------*/
-
+/**
+ * Save data to the configuration file
+ */
 static void sound_save(int config_type, xml_data_node *parentnode)
 {
 	int mixernum;
@@ -635,17 +565,9 @@ static void sound_save(int config_type, xml_data_node *parentnode)
 
 
 
-/***************************************************************************
-
-    Mixing Stage
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    sound_frame_update - mix everything down to
-    its final form and send it to the OSD layer
--------------------------------------------------*/
-
+/**
+ * Mix everything down to its final form and send it to the OSD layer
+ */
 void sound_frame_update(void)
 {
 	int sample, spknum;
@@ -749,10 +671,9 @@ void sound_frame_update(void)
 }
 
 
-/*-------------------------------------------------
-    mixer_update - mix all inputs to one output
--------------------------------------------------*/
-
+/**
+ * Mix all inputs to one output
+ */
 static void mixer_update(void *param, stream_sample_t **inputs, stream_sample_t **buffer, int length)
 {
 	speaker_info *speaker = param;
@@ -776,18 +697,10 @@ static void mixer_update(void *param, stream_sample_t **inputs, stream_sample_t 
 
 
 
-/***************************************************************************
-
-    Misc Helpers
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    sound_scalebufferpos - compute the fractional
-    part of value based on how far along we are
-    within the current frame
--------------------------------------------------*/
-
+/**
+ * Compute the fractional part of value based on how far along we are within
+ * the current frame
+ */
 int sound_scalebufferpos(int value)
 {
 	mame_time elapsed = mame_timer_timeelapsed(sound_update_timer);
@@ -805,11 +718,9 @@ int sound_scalebufferpos(int value)
 }
 
 
-/*-------------------------------------------------
-    sndti_set_output_gain - set the gain of a
-    particular output
--------------------------------------------------*/
-
+/**
+ * Set the gain of a particular output
+ */
 void sndti_set_output_gain(int type, int index, int output, float gain)
 {
 	int sndnum = sndti_to_sndnum(type, index);
@@ -829,17 +740,9 @@ void sndti_set_output_gain(int type, int index, int output, float gain)
 
 
 
-/***************************************************************************
-
-    User Gain Controls
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    index_to_input - map an absolute index to
-    a particular input
--------------------------------------------------*/
-
+/**
+ * Map an absolute index to a particular input
+ */
 INLINE speaker_info *index_to_input(int index, int *input)
 {
 	int count = 0, speakernum;
@@ -860,11 +763,9 @@ INLINE speaker_info *index_to_input(int index, int *input)
 }
 
 
-/*-------------------------------------------------
-    sound_get_user_gain_count - return the number
-    of user-controllable gain parameters
--------------------------------------------------*/
-
+/**
+ * Return the number of user-controllable gain parameters
+ */
 int sound_get_user_gain_count(void)
 {
 	int count = 0, speakernum;
@@ -876,11 +777,9 @@ int sound_get_user_gain_count(void)
 }
 
 
-/*-------------------------------------------------
-    sound_set_user_gain - set the nth user gain
-    value
--------------------------------------------------*/
-
+/**
+ * Set the nth user gain value
+ */
 void sound_set_user_gain(int index, float gain)
 {
 	int inputnum;
@@ -894,11 +793,9 @@ void sound_set_user_gain(int index, float gain)
 }
 
 
-/*-------------------------------------------------
-    sound_get_user_gain - get the nth user gain
-    value
--------------------------------------------------*/
-
+/**
+ * Get the nth user gain value
+ */
 float sound_get_user_gain(int index)
 {
 	int inputnum;
@@ -908,12 +805,9 @@ float sound_get_user_gain(int index)
 
 
 
-/*************************************
- *
- *  Get the nth user default gain value
- *
- *************************************/
-
+/**
+ * Get the nth user default gain value
+ */
 float sound_get_default_gain(int index)
 {
 	int inputnum;
@@ -923,12 +817,9 @@ float sound_get_default_gain(int index)
 
 
 
-/*************************************
- *
- *  Get the nth user gain name
- *
- *************************************/
-
+/**
+ * Get the nth user gain name
+ */
 const char *sound_get_user_gain_name(int index)
 {
 	int inputnum;

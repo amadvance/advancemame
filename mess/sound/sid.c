@@ -1,18 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner
 /*
-  copyright peter trauner 2000
-  
-  based on michael schwend's sid play
-
-  Noise generation algorithm is used courtesy of Asger Alstrup Nielsen.
-  His original publication can be found on the SID home page.
-
-  Noise table optimization proposed by Phillip Wooller. The output of
-  each table does not differ.
-
-  MOS-8580 R5 combined waveforms recorded by Dennis "Deadman" Lindroos.
-*/
+ * copyright peter trauner 2000
+ *
+ * based on michael schwend's sid play
+ *
+ * Noise generation algorithm is used courtesy of Asger Alstrup Nielsen.
+ * His original publication can be found on the SID home page.
+ *
+ * Noise table optimization proposed by Phillip Wooller. The output of
+ * each table does not differ.
+ *
+ * MOS-8580 R5 combined waveforms recorded by Dennis "Deadman" Lindroos.
+ */
 
 #define VERBOSE_DBG 0
 #include "includes/cbm.h"
@@ -103,7 +103,7 @@ INLINE void syncEm(SID6581 *This)
 
 void sidEmuFillBuffer(SID6581 *This, stream_sample_t *buffer, UINT32 bufferLen )
 {
-//void* fill16bitMono( SID6581 *This, void* buffer, UINT32 numberOfSamples )
+/* void* fill16bitMono( SID6581 *This, void* buffer, UINT32 numberOfSamples ) */
 
 	for ( ; bufferLen > 0; bufferLen-- )
 	{
@@ -111,21 +111,24 @@ void sidEmuFillBuffer(SID6581 *This, stream_sample_t *buffer, UINT32 bufferLen )
 								+(*This->optr1.outProc)(&This->optr1)
 								+(*This->optr2.outProc)(&This->optr2)
 								+(This->optr3.outProc(&This->optr3)&This->optr3_outputmask)
-/* hack for digi sounds
-   does n't seam to come from a tone operator
-   ghostbusters and goldrunner everything except volume zeroed */
+/*
+ * hack for digi sounds
+ * does n't seam to come from a tone operator
+ * ghostbusters and goldrunner everything except volume zeroed
+ */
 					      +(This->masterVolume<<2)
-//						  +(*sampleEmuRout)()
+/* +(*sampleEmuRout)() */
 		)];
 		syncEm(This);
     }
 }
 
-/* --------------------------------------------------------------------- Init */
+/* Init */
 
 
-/* Reset. */
-
+/**
+ * Reset.
+ */
 bool sidEmuReset(SID6581 *This)
 {
 	sidClearOperator( &This->optr1 );
@@ -160,7 +163,7 @@ void filterTableInit(void)
 	/* by purpose. */
 	const float filterRefFreq = 44100.0;
 
-/*	extern float filterTable[0x800]; */
+/* extern float filterTable[0x800]; */
 	float yMax = 1.0;
 	float yMin = 0.01;
 	float yAdd;
@@ -182,7 +185,7 @@ void filterTableInit(void)
 		uk++;
 	}
 
-	/*extern float bandPassParam[0x800]; */
+	/* extern float bandPassParam[0x800]; */
 	yMax = 0.22;
 	yMin = 0.05;  /* less for some R1/R4 chips */
 	yAdd = (yMax-yMin)/2048.0;
@@ -196,7 +199,7 @@ void filterTableInit(void)
 		uk++;
 	}
 
-	/*extern float filterResTable[16]; */
+	/* extern float filterResTable[16]; */
 	resDyMax = 1.0;
 	resDyMin = 2.0;
 	resDy = resDyMin;
@@ -295,7 +298,7 @@ void sid6581_port_w (SID6581 *This, int offset, int data)
 	sidEmuSet( &This->optr3 );	
 	sidEmuSet( &This->optr2 );
 
-	// relies on sidEmuSet also for other channels!
+	/* relies on sidEmuSet also for other channels! */
 	sidEmuSet2( &This->optr1 );
 	sidEmuSet2( &This->optr2 );
 	sidEmuSet2( &This->optr3 );
@@ -317,7 +320,7 @@ void sid6581_port_w (SID6581 *This, int offset, int data)
 	sidEmuSet( &This->optr3 );	
 	sidEmuSet( &This->optr2 );
 
-	// relies on sidEmuSet also for other channels!
+	/* relies on sidEmuSet also for other channels! */
 	sidEmuSet2( &This->optr1 );
 	sidEmuSet2( &This->optr2 );
 	sidEmuSet2( &This->optr3 );

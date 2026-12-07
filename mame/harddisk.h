@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    harddisk.h
-
-    Generic MAME hard disk implementation, with differencing files
-
-***************************************************************************/
+/*
+ * Generic MAME hard disk implementation, with differencing files
+ */
 
 #ifndef __HARDDISK_H__
 #define __HARDDISK_H__
@@ -28,12 +24,6 @@ struct _hard_disk_info
 typedef struct _hard_disk_info hard_disk_info;
 
 
-
-/*************************************
- *
- *  Prototypes
- *
- *************************************/
 
 hard_disk_file *hard_disk_open(chd_file *chd);
 hard_disk_file *hard_disk_open_diff(chd_file *chd, chd_write_file *diff);

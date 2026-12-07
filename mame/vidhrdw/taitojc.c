@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde, Angelo Salese, hap
-/* Taito JC video hardware. */
+/*
+ * Taito JC video hardware.
+ */
 #include "driver.h"
 #include "vidhrdw/poly.h"
 #include "taitojc.h"

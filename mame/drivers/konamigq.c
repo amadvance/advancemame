@@ -1,51 +1,48 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, smf
-/***************************************************************************
-
-  Konami GQ System - Arcade PSX Hardware
-  ======================================
-  Driver by R. Belmont & smf
-
-  Crypt Killer
-  Konami, 1995
-
-  PCB Layout
-  ----------
-
-  GQ420  PWB354905B
-  |----------------------------------------------------------|
-  |CN14     420A01.2G  420A02.3M           CN6  CN7   CN8    |
-  |056602    6264                                            |
-  |LA4705    6264         058141  424800                     |
-  |          68000                                           |
-  |  18.432MHz      PAL   056800  424800                     |
-  |  32MHz    48MHz PAL           424800                     |
-  |  RESET_SW             TMS57002                           |
-  |                               M514256                    |
-  |                               M514256                    |
-  |J  000180                                                 |
-  |A                              MACH110                    |
-  |M         53.693175MHz         (000619A)                  |
-  |M         KM4216V256                                      |
-  |A         KM4216V256     CXD8538Q        PAL (000613)     |
-  |          KM4216V256                     PAL (000612)     |
-  | TEST_SW  KM4216V256                     PAL (000618)     |
-  |   CXD2923AR   67.7376MHz                                 |
-  | DIPSW(8)                   93C46       NCR 53CF96-2      |
-  | KM48V514  KM48V514         420B03.27P    HD_LED          |
-  | KM48V514  KM48V514                                       |
-  | CN3                CXD8530BQ      TOSHIBA MK1924FBV      |
-  | KM48V514  KM48V514                (U420UAA04)            |
-  | KM48V514  KM48V514                                       |
-  |----------------------------------------------------------|
-
-  Notes:
-        CN6, CN7, CN8: For connection of guns.
-        CN3 : For connection of extra controls/buttons.
-        CN14: For connection of additional speaker for stereo output.
-        68000 clock: 8.000MHz
-        Vsync: 60Hz
-*/
+/*
+ * Konami GQ System - Arcade PSX Hardware
+ * Driver by R. Belmont & smf
+ *
+ * Crypt Killer
+ * Konami, 1995
+ *
+ * PCB Layout
+ *
+ * GQ420  PWB354905B
+ * |----------------------------------------------------------|
+ * |CN14     420A01.2G  420A02.3M           CN6  CN7   CN8    |
+ * |056602    6264                                            |
+ * |LA4705    6264         058141  424800                     |
+ * |          68000                                           |
+ * |  18.432MHz      PAL   056800  424800                     |
+ * |  32MHz    48MHz PAL           424800                     |
+ * |  RESET_SW             TMS57002                           |
+ * |                               M514256                    |
+ * |                               M514256                    |
+ * |J  000180                                                 |
+ * |A                              MACH110                    |
+ * |M         53.693175MHz         (000619A)                  |
+ * |M         KM4216V256                                      |
+ * |A         KM4216V256     CXD8538Q        PAL (000613)     |
+ * |          KM4216V256                     PAL (000612)     |
+ * | TEST_SW  KM4216V256                     PAL (000618)     |
+ * |   CXD2923AR   67.7376MHz                                 |
+ * | DIPSW(8)                   93C46       NCR 53CF96-2      |
+ * | KM48V514  KM48V514         420B03.27P    HD_LED          |
+ * | KM48V514  KM48V514                                       |
+ * | CN3                CXD8530BQ      TOSHIBA MK1924FBV      |
+ * | KM48V514  KM48V514                (U420UAA04)            |
+ * | KM48V514  KM48V514                                       |
+ * |----------------------------------------------------------|
+ *
+ * Notes:
+ *       CN6, CN7, CN8: For connection of guns.
+ *       CN3 : For connection of extra controls/buttons.
+ *       CN14: For connection of additional speaker for stereo output.
+ *       68000 clock: 8.000MHz
+ *       Vsync: 60Hz
+ */
 
 #include "driver.h"
 #include "cpu/mips/psx.h"
@@ -92,8 +89,9 @@ static READ32_HANDLER( soundr3k_r )
 	return data;
 }
 
-/* UART */
-
+/**
+ * UART
+ */
 static WRITE32_HANDLER( mb89371_w )
 {
 }
@@ -148,8 +146,9 @@ static READ32_HANDLER( read_inputs_1 )
 	return ( readinputport( 0 ) << 16 ) | readinputport( 3 );
 }
 
-/* EEPROM */
-
+/**
+ * EEPROM
+ */
 static NVRAM_HANDLER( konamigq_93C46 )
 {
 	if( read_or_write )
@@ -216,8 +215,9 @@ static READ32_HANDLER( pcmram_r )
 	return ( m_p_n_pcmram[ ( offset << 1 ) + 1 ] << 16 ) | m_p_n_pcmram[ offset << 1 ];
 }
 
-/* Video */
-
+/**
+ * Video
+ */
 static VIDEO_UPDATE( konamigq )
 {
 	video_update_psx( screen, bitmap, cliprect );
@@ -271,8 +271,9 @@ static ADDRESS_MAP_START( konamigq_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0xfffe0130, 0xfffe0133) AM_WRITENOP
 ADDRESS_MAP_END
 
-/* SOUND CPU */
-
+/**
+ * SOUND CPU
+ */
 static READ16_HANDLER( dual539_r )
 {
 	UINT16 data;

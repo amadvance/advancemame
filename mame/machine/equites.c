@@ -1,17 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Acho A. Tang, Nicola Salmoria
-/*******************************************************************************
-
-Equites           (c) 1984 Alpha Denshi Co./Sega
-Bull Fighter      (c) 1984 Alpha Denshi Co./Sega
-The Koukouyakyuh  (c) 1985 Alpha Denshi Co.
-Splendor Blast    (c) 1985 Alpha Denshi Co.
-High Voltage      (c) 1985 Alpha Denshi Co.
-
-drivers by Acho A. Tang
-
-*******************************************************************************/
-// Directives
+/*
+ * Equites           (c) 1984 Alpha Denshi Co./Sega
+ * Bull Fighter      (c) 1984 Alpha Denshi Co./Sega
+ * The Koukouyakyuh  (c) 1985 Alpha Denshi Co.
+ * Splendor Blast    (c) 1985 Alpha Denshi Co.
+ * High Voltage      (c) 1985 Alpha Denshi Co.
+ *
+ * drivers by Acho A. Tang
+ */
+/* Directives */
 
 #include "driver.h"
 #include "cpu/i8085/i8085.h"
@@ -22,13 +20,7 @@ drivers by Acho A. Tang
 #define MCU_RTNMSB 0x80
 
 
-/******************************************************************************/
-// Imports
-
 extern UINT16 *equites_workram;
-
-/******************************************************************************/
-// Locals
 
 static UINT16 e_ent_addr[8][4] =
 {
@@ -78,9 +70,9 @@ static UINT16 h_respawn_addr[2][4] =
 
 static UINT16 s_respawn_addr[3][6] =
 {
-	{0x0b6a, 0x0b52, 0x29da, 0x0846, 0x1610, 0x0c84}, // game over seq
-	{0x347e, 0x0e10, 0x0c2c, 0x0c2c, 0x0c2c, 0x0c2c}, // depth seq
-	{0x0c2e, 0x1fbe, 0x166a, 0x0c84, 0x0c2c, 0x0c2c}, // level change seq
+	{0x0b6a, 0x0b52, 0x29da, 0x0846, 0x1610, 0x0c84}, /* game over seq */
+	{0x347e, 0x0e10, 0x0c2c, 0x0c2c, 0x0c2c, 0x0c2c}, /* depth seq */
+	{0x0c2e, 0x1fbe, 0x166a, 0x0c84, 0x0c2c, 0x0c2c}, /* level change seq */
 };
 
 static UINT16 s_lvdata_addr[6] = {0xccc2, 0xd04a, 0xd408, 0xd796, 0xdaa8, 0xdbd6};
@@ -105,13 +97,7 @@ static struct MRULELIST
 	struct MRULE *tail;
 } *mrulemap;
 
-/******************************************************************************/
-// Exports
-
 UINT16 *equites_8404ram;
-
-/******************************************************************************/
-// Local Functions
 
 static void equites_synth_callback (int param)
 {
@@ -121,21 +107,21 @@ static void equites_synth_callback (int param)
 	cpunum_set_input_line(1, I8085_RST75_LINE, HOLD_LINE);
 }
 
-// Optimized Mersenne Twister - courtesy of Shawn J. Cokus, University of Washington
+/* Optimized Mersenne Twister - courtesy of Shawn J. Cokus, University of Washington */
 
 typedef UINT32 uint32;
 
-#define N              (624)                 // length of state vector
-#define M              (397)                 // a period parameter
-#define K              (0x9908B0DFU)         // a magic constant
-#define hiBit(u)       ((u) & 0x80000000U)   // mask all but highest   bit of u
-#define loBit(u)       ((u) & 0x00000001U)   // mask all but lowest    bit of u
-#define loBits(u)      ((u) & 0x7FFFFFFFU)   // mask     the highest   bit of u
-#define mixBits(u, v)  (hiBit(u)|loBits(v))  // move hi bit of u to hi bit of v
+#define N              (624)                 /* length of state vector */
+#define M              (397)                 /* a period parameter */
+#define K              (0x9908B0DFU)         /* a magic constant */
+#define hiBit(u)       ((u) & 0x80000000U)   /* mask all but highest   bit of u */
+#define loBit(u)       ((u) & 0x00000001U)   /* mask all but lowest    bit of u */
+#define loBits(u)      ((u) & 0x7FFFFFFFU)   /* mask     the highest   bit of u */
+#define mixBits(u, v)  (hiBit(u)|loBits(v))  /* move hi bit of u to hi bit of v */
 
-static uint32   state[N+1];     // state vector + 1 extra to not violate ANSI C
-static uint32   *next;          // next random value is computed from here
-static int      left = -1;      // can *next++ this many times before reloading
+static uint32   state[N+1];     /* state vector + 1 extra to not violate ANSI C */
+static uint32   *next;          /* next random value is computed from here */
+static int      left = -1;      /* can *next++ this many times before reloading */
 
 static void seedMT(uint32 seed)
 {
@@ -183,9 +169,6 @@ INLINE uint32 randomMT(void)
 	return(y ^ (y >> 18));
 }
 
-/******************************************************************************/
-// Export Functions
-
 void equites_8404init(void)
 {
 	UINT8 *byte_ptr;
@@ -193,10 +176,10 @@ void equites_8404init(void)
 	byte_ptr = auto_malloc(0x8000);
 	memset(byte_ptr, 0, 0x8000);
 
-	mrulemap = (struct MRULELIST *)byte_ptr; // pointer table to rule lists
-	mrulepool = (struct MRULE *)(byte_ptr + 0x4000); // rules pool
+	mrulemap = (struct MRULELIST *)byte_ptr; /* pointer table to rule lists */
+	mrulepool = (struct MRULE *)(byte_ptr + 0x4000); /* rules pool */
 
-	timer_pulse(TIME_IN_HZ(106.0), 0, equites_synth_callback); // hand tuned
+	timer_pulse(TIME_IN_HZ(106.0), 0, equites_synth_callback); /* hand tuned */
 
 	seedMT(mame_rand());
 }
@@ -225,9 +208,6 @@ void equites_8404rule(unsigned pc, int offset, int data)
 
 	listptr->tail = mrulepool++;
 }
-
-/******************************************************************************/
-// Export Handlers
 
 READ16_HANDLER(equites_8404_r)
 {
@@ -328,7 +308,7 @@ READ16_HANDLER(equites_8404_r)
 
 WRITE8_HANDLER(equites_5232_w)
 {
-	if (offset < 0x08 && data) data |= 0x80; // gets around a current 5232 emulation restriction
+	if (offset < 0x08 && data) data |= 0x80; /* gets around a current 5232 emulation restriction */
 	MSM5232_0_w(offset, data);
 }
 
@@ -344,12 +324,12 @@ WRITE8_HANDLER(equites_8910data_w)
 
 static WRITE8_HANDLER(equites_8910porta_w)
 {
-	// sync with one or more MSM5232 channels. MIDI out?
+	/* sync with one or more MSM5232 channels. MIDI out? */
 }
 
 static WRITE8_HANDLER(equites_8910portb_w)
 {
-	// sync with one or more MSM5232 channels. MIDI out?
+	/* sync with one or more MSM5232 channels. MIDI out? */
 }
 
 WRITE8_HANDLER(equites_dac0_w)
@@ -362,12 +342,9 @@ WRITE8_HANDLER(equites_dac1_w)
 	DAC_signed_data_w(1, data<<2);
 }
 
-/******************************************************************************/
-// Alpha "Soundboard 7" Chip Definitions
-
 struct MSM5232interface equites_5232intf =
 {
-	{ 0.39e-6, 0.39e-6, 0.39e-6, 0.39e-6, 0.39e-6, 0.39e-6, 0.39e-6, 0.39e-6 } // needs verification
+	{ 0.39e-6, 0.39e-6, 0.39e-6, 0.39e-6, 0.39e-6, 0.39e-6, 0.39e-6, 0.39e-6 } /* needs verification */
 };
 
 struct AY8910interface equites_8910intf =
@@ -378,4 +355,3 @@ struct AY8910interface equites_8910intf =
 	equites_8910portb_w
 };
 
-/******************************************************************************/

@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Manuel Abadia, David Haywood
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -19,35 +15,27 @@ int splash_bitmap_type;
 int splash_sprite_attr2_shift;
 static tilemap *bg_tilemap[2];
 
-/***************************************************************************
-
-    Callbacks for the TileMap code
-
-***************************************************************************/
-
-/*
-    Tile format
-    -----------
-
-    Tilemap 0: (64*32, 8x8 tiles)
-
-    Word | Bit(s)            | Description
-    -----+-FEDCBA98-76543210-+--------------------------
-      0  | -------- xxxxxxxx | sprite code (low 8 bits)
-      0  | ----xxxx -------- | sprite code (high 4 bits)
-      0  | xxxx---- -------- | color
-
-    Tilemap 1: (32*32, 16x16 tiles)
-
-    Word | Bit(s)            | Description
-    -----+-FEDCBA98-76543210-+--------------------------
-      0  | -------- -------x | flip y
-      0  | -------- ------x- | flip x
-      0  | -------- xxxxxx-- | sprite code (low 6 bits)
-      0  | ----xxxx -------- | sprite code (high 4 bits)
-      0  | xxxx---- -------- | color
-*/
-
+/**
+ * Tile format
+ *
+ * Tilemap 0: (64*32, 8x8 tiles)
+ *
+ * Word | Bit(s)            | Description
+ * -----+-FEDCBA98-76543210-+--------------------------
+ *   0  | -------- xxxxxxxx | sprite code (low 8 bits)
+ *   0  | ----xxxx -------- | sprite code (high 4 bits)
+ *   0  | xxxx---- -------- | color
+ *
+ * Tilemap 1: (32*32, 16x16 tiles)
+ *
+ * Word | Bit(s)            | Description
+ * -----+-FEDCBA98-76543210-+--------------------------
+ *   0  | -------- -------x | flip y
+ *   0  | -------- ------x- | flip x
+ *   0  | -------- xxxxxx-- | sprite code (low 6 bits)
+ *   0  | ----xxxx -------- | sprite code (high 4 bits)
+ *   0  | xxxx---- -------- | color
+ */
 static void get_tile_info_splash_tilemap0(int tile_index)
 {
 	int data = splash_videoram[tile_index];
@@ -73,12 +61,6 @@ static void get_tile_info_splash_tilemap1(int tile_index)
 			(attr & 0xf0) >> 4,
 			TILE_FLIPXY(code & 0x03));
 }
-
-/***************************************************************************
-
-    Memory Handlers
-
-***************************************************************************/
 
 READ16_HANDLER( splash_vram_r )
 {
@@ -174,12 +156,9 @@ static void splash_draw_bitmap(mame_bitmap *bitmap,const rectangle *cliprect)
 	}
 
 }
-/***************************************************************************
-
-    Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( splash )
 {
 	bg_tilemap[0] = tilemap_create(get_tile_info_splash_tilemap0,tilemap_scan_rows,TILEMAP_TRANSPARENT, 8, 8,64,32);
@@ -196,35 +175,27 @@ VIDEO_START( splash )
 	return 0;
 }
 
-/***************************************************************************
-
-    Sprites
-
-***************************************************************************/
-
-/*
-    Sprite Format
-    -------------
-
-    Word | Bit(s)            | Description
-    -----+-FEDCBA98-76543210-+--------------------------
-      0  | -------- xxxxxxxx | sprite number (low 8 bits)
-      0  | xxxxxxxx -------- | unused
-      1  | -------- xxxxxxxx | y position
-      1  | xxxxxxxx -------- | unused
-      2  | -------- xxxxxxxx | x position (low 8 bits)
-      2  | xxxxxxxx -------- | unused
-      3  | -------- ----xxxx | sprite number (high 4 bits)
-      3  | -------- --xx---- | unknown
-      3  | -------- -x------ | flip x
-      3  | -------- x------- | flip y
-      3  | xxxxxxxx -------- | unused
-      400| -------- ----xxxx | sprite color
-      400| -------- -xxx---- | unknown
-      400| -------- x------- | x position (high bit)
-      400| xxxxxxxx -------- | unused
-*/
-
+/**
+ * Sprite Format
+ *
+ * Word | Bit(s)            | Description
+ * -----+-FEDCBA98-76543210-+--------------------------
+ *   0  | -------- xxxxxxxx | sprite number (low 8 bits)
+ *   0  | xxxxxxxx -------- | unused
+ *   1  | -------- xxxxxxxx | y position
+ *   1  | xxxxxxxx -------- | unused
+ *   2  | -------- xxxxxxxx | x position (low 8 bits)
+ *   2  | xxxxxxxx -------- | unused
+ *   3  | -------- ----xxxx | sprite number (high 4 bits)
+ *   3  | -------- --xx---- | unknown
+ *   3  | -------- -x------ | flip x
+ *   3  | -------- x------- | flip y
+ *   3  | xxxxxxxx -------- | unused
+ *   400| -------- ----xxxx | sprite color
+ *   400| -------- -xxx---- | unknown
+ *   400| -------- x------- | x position (high bit)
+ *   400| xxxxxxxx -------- | unused
+ */
 static void splash_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {
 	int i;
@@ -265,12 +236,6 @@ static void funystrp_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 	}
 }
 
-/***************************************************************************
-
-    Display Refresh
-
-***************************************************************************/
-
 VIDEO_UPDATE( splash )
 {
 	/* set scroll registers */
@@ -293,7 +258,7 @@ VIDEO_UPDATE( funystrp )
 	splash_draw_bitmap(bitmap,cliprect);
 
 	tilemap_draw(bitmap,cliprect,bg_tilemap[1],0,0);
-	/*Sprite chip is similar but not the same*/
+	/* Sprite chip is similar but not the same */
 	funystrp_draw_sprites(bitmap,cliprect);
 	tilemap_draw(bitmap,cliprect,bg_tilemap[0],0,0);
 }

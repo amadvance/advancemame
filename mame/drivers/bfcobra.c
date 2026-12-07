@@ -1,9 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Philip Bennett, Paul Arnold, James Wallace, smf
 /*
-    Bell-Fruit Cobra II hardware
-    Break Ball (BFM/ATOD, 1994)
-*/
+ * Bell-Fruit Cobra II hardware
+ * Break Ball (BFM/ATOD, 1994)
+ */
 
 #include "driver.h"
 #include "cpu/z180/z180.h"
@@ -408,7 +408,9 @@ static void RunBlit(void)
 
 }
 
-/* State changes on the falling edge keep the ninth clock reserved for ACK. */
+/**
+ * State changes on the falling edge keep the ninth clock reserved for ACK.
+ */
 static void eeprom_sda(int level)
 {
 	if (ee_sda != level && ee_scl && ee_out)
@@ -748,7 +750,9 @@ static WRITE8_HANDLER( ym2413_w )
 	else YM2413_register_port_0_w(0, data);
 }
 
-/* The unconnected serial port keeps its transmit register empty. */
+/**
+ * The unconnected serial port keeps its transmit register empty.
+ */
 static READ8_HANDLER( acia_r ) { return offset ? 0 : 2; }
 
 static ADDRESS_MAP_START( cobra_mem, ADDRESS_SPACE_PROGRAM, 8 )

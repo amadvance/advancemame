@@ -1,10 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde
 /*
-   Analog Devices ADSP-2106x SHARC Disassembler
-
-   Written by Ville Linde for use in MAME
-*/
+ * Analog Devices ADSP-2106x SHARC Disassembler
+ *
+ * Written by Ville Linde for use in MAME
+ */
 
 #include "cpuintrf.h"
 #include "sharcdsm.h"
@@ -107,9 +107,7 @@ static void compute(UINT32 opcode)
 	} else {					/* Single-function */
 		switch(cu)
 		{
-			/******************/
 			/* ALU operations */
-			/******************/
 			case 0:
 			switch(op)
 			{
@@ -172,9 +170,7 @@ static void compute(UINT32 opcode)
 			}
 			break;
 
-			/*************************/
 			/* Multiplier operations */
-			/*************************/
 			case 1:
 				if( op == 0x30 ) {
 					print("F%d = F%d * F%d", rn, rx, ry);
@@ -215,9 +211,7 @@ static void compute(UINT32 opcode)
 				}
 			break;
 
-			/**********************/
 			/* Shifter operations */
-			/**********************/
 			case 2:
 				switch(op)
 				{
@@ -262,7 +256,7 @@ static void get_if_condition(int cond)
 
 void pm_dm_ureg(int g, int d, int i, int m, int ureg, int update)
 {
-	if (update)		// post-modify
+	if (update)		/* post-modify */
 	{
 		if( d ) {
 			if( g )
@@ -277,7 +271,7 @@ void pm_dm_ureg(int g, int d, int i, int m, int ureg, int update)
 		}
 
 	}
-	else			// pre-modify
+	else			/* pre-modify */
 	{
 		if( d ) {
 			if( g )
@@ -295,7 +289,7 @@ void pm_dm_ureg(int g, int d, int i, int m, int ureg, int update)
 
 void pm_dm_imm_dreg(int g, int d, int i, int data, int dreg, int update)
 {
-	if (update)		// post-modify
+	if (update)		/* post-modify */
 	{
 		if( d ) {
 			if( g )
@@ -310,7 +304,7 @@ void pm_dm_imm_dreg(int g, int d, int i, int data, int dreg, int update)
 		}
 
 	}
-	else			// pre-modify
+	else			/* pre-modify */
 	{
 		if( d ) {
 			if( g )

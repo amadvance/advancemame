@@ -1,15 +1,15 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina
 /*
-Dorachan (Dora-Chan ?) (c) 1980 Craul Denshi
-Driver by Tomasz Slanina
-
-Similar to Beam Invader
-Todo:
-- discrete sound
-- d14.rom - is it color map ?
-- dips (if any) - bits 5,6,7 of input port 0 ?
-*/
+ * Dorachan (Dora-Chan ?) (c) 1980 Craul Denshi
+ * Driver by Tomasz Slanina
+ *
+ * Similar to Beam Invader
+ * Todo:
+ * - discrete sound
+ * - d14.rom - is it color map ?
+ * - dips (if any) - bits 5,6,7 of input port 0 ?
+ */
 
 #include "driver.h"
 extern int dorachan_ctrl;

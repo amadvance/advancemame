@@ -1,19 +1,11 @@
 // license:GPL-2.0+
 // copyright-holders:Wilbert Pol, Kevin Thacker
-/***************************************************************************
-
-  nc.c
-
-***************************************************************************/
 
 #include "driver.h"
 #include "includes/nc.h"
 #include "includes/serial.h"
 #include "includes/msm8251.h"
 #include "image.h"
-
-/*************************************************************************************************/
-/* PCMCIA Ram Card management */
 
 /* the data is stored as a simple memory dump, there is no header or other information */
 
@@ -24,7 +16,9 @@ extern unsigned char *nc_card_ram;
 /* mask used to stop access over end of card ram area */
 extern int nc_membank_card_ram_mask;
 
-/* save card data back */
+/**
+ * Save card data back
+ */
 static void	nc_card_save(mess_image *image)
 {
 	mame_file *file;
@@ -42,7 +36,9 @@ static void	nc_card_save(mess_image *image)
 	logerror("write succeeded!\r\n");
 }
 
-/* this mask will prevent overwrites from end of data */
+/**
+ * This mask will prevent overwrites from end of data
+ */
 static int nc_card_calculate_mask(int size)
 {
 	int i;
@@ -62,7 +58,9 @@ static int nc_card_calculate_mask(int size)
 }
 
 
-/* load card image */
+/**
+ * Load card image
+ */
 static int nc_card_load(mess_image *image, mame_file *file, unsigned char **ptr)
 {
 	if (file)
@@ -112,7 +110,9 @@ DEVICE_INIT( nc_pcmcia_card )
 	return INIT_PASS;
 }
 
-/* load pcmcia card */
+/**
+ * Load pcmcia card
+ */
 DEVICE_LOAD( nc_pcmcia_card )
 {
 	/* filename specified */
@@ -152,9 +152,6 @@ DEVICE_UNLOAD( nc_pcmcia_card )
 	nc_set_card_present_state(0);
 }
 
-
-/*************************************************************************************************/
-/* Serial */
 
 DEVICE_LOAD( nc_serial )
 {

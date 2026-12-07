@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, Miodrag Milanovic
-/*********************************************************************
-
-	bitbngr.c
-
-	TRS style "bitbanger" serial port
-
-*********************************************************************/
+/*
+ * TRS style "bitbanger" serial port
+ */
 
 #include <math.h>
 #include <assert.h>
@@ -163,16 +159,16 @@ void bitbanger_device_getinfo(const device_class *devclass, UINT32 state, union 
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:						info->i = IO_BITBANGER; break;
 		case DEVINFO_INT_READABLE:					info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:					info->i = 1; break;
 		case DEVINFO_INT_CREATABLE:					info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:						info->init = bitbanger_init; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_DEV_FILE:					strcpy(info->s = device_temp_str(), __FILE__); break;
 		case DEVINFO_STR_FILE_EXTENSIONS:			strcpy(info->s = device_temp_str(), "prn"); break;
 	}

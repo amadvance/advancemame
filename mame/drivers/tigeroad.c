@@ -1,25 +1,23 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino
-/***************************************************************************
-
-Tiger Road (C) 1987 Romstar/Capcom USA
-
-Please contact Phil Stroffolino (phil@maya.com) if there are any questions
-regarding this driver.
-
-F1 Dream protection workaround by Eric Hustvedt
-
-Memory Overview:
-    0xfe0800    sprites
-    0xfec000    text
-    0xfe4000    input ports,dip switches (read); sound out, video reg (write)
-    0xfe4002    protection (F1 Dream only)
-    0xfe8000    scroll registers
-    0xff8200    palette
-    0xffC000    working RAM
-    0xffEC70    high scores (not saved)
-
-***************************************************************************/
+/*
+ * Tiger Road (C) 1987 Romstar/Capcom USA
+ *
+ * Please contact Phil Stroffolino (phil@maya.com) if there are any questions
+ * regarding this driver.
+ *
+ * F1 Dream protection workaround by Eric Hustvedt
+ *
+ * Memory Overview:
+ *     0xfe0800    sprites
+ *     0xfec000    text
+ *     0xfe4000    input ports,dip switches (read); sound out, video reg (write)
+ *     0xfe4002    protection (F1 Dream only)
+ *     0xfe8000    scroll registers
+ *     0xff8200    palette
+ *     0xffC000    working RAM
+ *     0xffEC70    high scores (not saved)
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -38,20 +36,20 @@ extern VIDEO_EOF( tigeroad );
 static UINT16 *ram16;
 
 /*
- F1 Dream protection code written by Eric Hustvedt (hustvedt@ma.ultranet.com).
-
- The genuine F1 Dream game uses an 8751 microcontroller as a protection measure.
- Since the microcontroller's ROM is unavailable all interactions with it are handled
- via blackbox algorithm.
-
- Some notes:
- - The 8751 is triggered via location 0xfe4002, in place of the soundlatch normally
-    present. The main cpu writes 0 to the location when it wants the 8751 to perform some work.
- - The 8751 has memory which shadows locations 0xffffe0-0xffffff of the main cpu's address space.
- - The word at 0xffffe0 contains an 'opcode' which is written just before the write to 0xfe4002.
- - Some of the writes to the soundlatch may not be handled. 0x27fc is the main sound routine, the
-    other locations are less frequently used.
-*/
+ * F1 Dream protection code written by Eric Hustvedt (hustvedt@ma.ultranet.com).
+ *
+ * The genuine F1 Dream game uses an 8751 microcontroller as a protection measure.
+ * Since the microcontroller's ROM is unavailable all interactions with it are handled
+ * via blackbox algorithm.
+ *
+ * Some notes:
+ * - The 8751 is triggered via location 0xfe4002, in place of the soundlatch normally
+ *    present. The main cpu writes 0 to the location when it wants the 8751 to perform some work.
+ * - The 8751 has memory which shadows locations 0xffffe0-0xffffff of the main cpu's address space.
+ * - The word at 0xffffe0 contains an 'opcode' which is written just before the write to 0xfe4002.
+ * - Some of the writes to the soundlatch may not be handled. 0x27fc is the main sound routine, the
+ *    other locations are less frequently used.
+ */
 
 static int f1dream_613ea_lookup[16] = {
 0x0052, 0x0031, 0x00a7, 0x0043, 0x0007, 0x008a, 0x00b1, 0x0066, 0x009f, 0x00cc, 0x0009, 0x004d, 0x0033, 0x0028, 0x00d0, 0x0025};
@@ -96,7 +94,7 @@ static void f1dream_protection_w(void)
 
 	if (prevpc == 0x244c)
 	{
-		/* Called once, when a race is started.*/
+		/* Called once, when a race is started. */
 		indx = ram16[0x3ff0/2];
 		ram16[0x3fe6/2] = f1dream_2450_lookup[indx];
 		ram16[0x3fe8/2] = f1dream_2450_lookup[++indx];
@@ -105,7 +103,7 @@ static void f1dream_protection_w(void)
 	}
 	else if (prevpc == 0x613a)
 	{
-		/* Called for every sprite on-screen.*/
+		/* Called for every sprite on-screen. */
 		if (ram16[0x3ff6/2] < 15)
 		{
 			indx = f1dream_613ea_lookup[ram16[0x3ff6/2]] - ram16[0x3ff4/2];
@@ -121,7 +119,7 @@ static void f1dream_protection_w(void)
 	}
 	else if (prevpc == 0x17b70)
 	{
-		/* Called only before a real race, not a time trial.*/
+		/* Called only before a real race, not a time trial. */
 		if (ram16[0x3ff0/2] >= 0x04) indx = 128;
 		else if (ram16[0x3ff0/2] > 0x02) indx = 96;
 		else if (ram16[0x3ff0/2] == 0x02) indx = 64;
@@ -146,7 +144,7 @@ static void f1dream_protection_w(void)
 	}
 	else if ((prevpc == 0x27f8) || (prevpc == 0x511a) || (prevpc == 0x5142) || (prevpc == 0x516a))
 	{
-		/* The main CPU stuffs the byte for the soundlatch into 0xfffffd.*/
+		/* The main CPU stuffs the byte for the soundlatch into 0xfffffd. */
 		soundlatch_w(2,ram16[0x3ffc/2]);
 	}
 }
@@ -172,8 +170,6 @@ static WRITE8_HANDLER( msm5205_w )
 }
 
 
-/***************************************************************************/
-
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0xfe0800, 0xfe0cff) AM_READ(MRA16_RAM)
@@ -191,7 +187,7 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xfe0800, 0xfe0cff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)
 	AM_RANGE(0xfe0d00, 0xfe1807) AM_WRITE(MWA16_RAM)  /* still part of OBJ RAM */
 	AM_RANGE(0xfe4000, 0xfe4001) AM_WRITE(tigeroad_videoctrl_w)	/* char bank, coin counters, + ? */
-	/*AM_RANGE(0xfe4002, 0xfe4003) AM_WRITE(tigeroad_soundcmd_w) added by init_tigeroad() */
+	/* AM_RANGE(0xfe4002, 0xfe4003) AM_WRITE(tigeroad_soundcmd_w) added by init_tigeroad() */
 	AM_RANGE(0xfec000, 0xfec7ff) AM_WRITE(tigeroad_videoram_w) AM_BASE(&videoram16)
 	AM_RANGE(0xfe8000, 0xfe8003) AM_WRITE(tigeroad_scroll_w)
 	AM_RANGE(0xfe800e, 0xfe800f) AM_WRITE(MWA16_RAM)    /* fe800e = watchdog or IRQ acknowledge */
@@ -529,7 +525,9 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 
-/* handler called by the 2203 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the 2203 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int irq)
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -604,12 +602,6 @@ static MACHINE_DRIVER_START( toramich )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( tigeroad )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 256K for 68000 code */

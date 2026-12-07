@@ -1,8 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Michael Zapf
 /*
-    generate the tms9980a/tms9981 emulator
-*/
+ * generate the tms9980a/tms9981 emulator
+ */
 
 #include "tms9900.h"
 

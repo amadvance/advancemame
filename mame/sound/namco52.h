@@ -3,7 +3,8 @@
 #ifndef namco52_h
 #define namco52_h
 
-/* While a little confusing, this interface uses 2 gains.
+/*
+ * While a little confusing, this interface uses 2 gains.
  *
  * "mixing_level" is the relative level of the signal
  * compared to other effects before entering the filter.

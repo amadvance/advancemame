@@ -1,101 +1,98 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-    Data East MLC Hardware:
-
-    The MLC system is basically an 8" x 6" x 2" plastic box with a JAMMA connector on it.
-    The PCB's are very compact and have almost entirely surface mounted components on both
-    sides of both boards. One board contains the RAM, sound hardware and I/O, the other
-    board contains the CPU and ROMs. All main boards are identical between the MLC games and
-    can be changed just by plugging in another game and pressing test to reset the EEPROM
-    defaults.
-
-    PCB Layout
-    ----------
-
-    Jamma Side:
-
-    DE-0444-1
-    |-----------------------------|
-    |                             |
-    | W24257            DE150     |
-    |   W24257                    |
-    |                             |
-    |J                      93C45 |
-    |A                            |
-    |M                            |
-    |M               DE223        |
-    |A                            |
-    |                             |
-    |                42MHz  W24257|
-    |                       W24257|
-    |                       W24257|
-    |            XILINK     W24257|
-    |5            XC3130          |
-    |0                            |
-    |P                            |
-    |I YMZ280B   YAC513           |
-    |N                            |
-    |-----------------------------|
-    Notes:
-        - Yamaha YMZ280B clock: 14.000MHz (42 / 3)
-        - DE150 custom (GFX)
-        - DE223 custom (GFX)
-        - Xilinx XC3130 (TQFP100, Bus Controller?)
-        - YAC513 D/A converter
-        - 93C45 EEPROM, 128 bytes x 8 bit (equivalent to 93C46)
-        - All SRAM is Winbond W24257S-70LL (32kx8)
-        - 50 PIN connector looks like flat cable SCSI connector used on any regular PC SCSI controller card. It appears
-        to be used for extra controls and hookup of a 2nd speaker for stereo output. It could also be used for externally
-        programming some IC's or factory diagnostic/repairs?
-        - Bottom side of the JAMMA side contains nothing significant except a sound AMP, test SW, LED, some
-        logic chips and connectors for joining the PCBs together.
-        - Vsync: 58Hz
-
-    As the CPU is stored on the game board it is possible that each game could
-    have a different CPU - however there are only two known configurations.  Avengers
-    in Galactic Storm uses a SH2 processor, whereas all the others use a custom Deco
-    processor (156 - encrypted ARM).
-
-    Skull Fang:
-
-    DE-0445-1 (top)                     DE-0445-1 (bottom)
-    |-----------------------------|     |-----------------------------|
-    |                             |     |                             |
-    |                             |     |                             |
-    |                             |     |           DE156     MCH-07  |
-    |  MCH-06             SH00-0  |     |                             |
-    |                             |     |                             |
-    |                     SH01-0  |     |                             |
-    |                             |     |                             |
-    |                             |     |                             |
-    |                             |     |                             |
-    |                             |     |                             |
-    |                             |     |                             |
-    | MCH-04    MCH-02    MCH-00  |     |                             |
-    |                             |     |                             |
-    |                             |     | MCH-01    MCH-03    MCH-05  |
-    |                             |     |                             |
-    | SH02-0                      |     |                             |
-    |                             |     |                             |
-    |                             |     |                             |
-    |                             |     |                             |
-    |-----------------------------|     |-----------------------------|
-
-    Notes:
-        - DE156 clock: 7.000MHz (42MHz / 6, QFP100, clock measured on pin 90)
-
-        Stadium Hero contains a '146' protection chip on the ROM/CPU pcb, but
-        it is barely used by the game (only checked at startup).  See decoprot.c
-
-    Driver todo:
-        stadhr96 seems to require raster IRQ video update support.
-        ddream95 seems to have a dual screen mode(??)
-
-    Driver by Bryan McPhail, bmcphail@tendril.co.uk, thank you to Avedis and The Guru.
-
-***************************************************************************/
+/*
+ * Data East MLC Hardware:
+ *
+ * The MLC system is basically an 8" x 6" x 2" plastic box with a JAMMA connector on it.
+ * The PCB's are very compact and have almost entirely surface mounted components on both
+ * sides of both boards. One board contains the RAM, sound hardware and I/O, the other
+ * board contains the CPU and ROMs. All main boards are identical between the MLC games and
+ * can be changed just by plugging in another game and pressing test to reset the EEPROM
+ * defaults.
+ *
+ * PCB Layout
+ *
+ * Jamma Side:
+ *
+ * DE-0444-1
+ * |-----------------------------|
+ * |                             |
+ * | W24257            DE150     |
+ * |   W24257                    |
+ * |                             |
+ * |J                      93C45 |
+ * |A                            |
+ * |M                            |
+ * |M               DE223        |
+ * |A                            |
+ * |                             |
+ * |                42MHz  W24257|
+ * |                       W24257|
+ * |                       W24257|
+ * |            XILINK     W24257|
+ * |5            XC3130          |
+ * |0                            |
+ * |P                            |
+ * |I YMZ280B   YAC513           |
+ * |N                            |
+ * |-----------------------------|
+ * Notes:
+ *     - Yamaha YMZ280B clock: 14.000MHz (42 / 3)
+ *     - DE150 custom (GFX)
+ *     - DE223 custom (GFX)
+ *     - Xilinx XC3130 (TQFP100, Bus Controller?)
+ *     - YAC513 D/A converter
+ *     - 93C45 EEPROM, 128 bytes x 8 bit (equivalent to 93C46)
+ *     - All SRAM is Winbond W24257S-70LL (32kx8)
+ *     - 50 PIN connector looks like flat cable SCSI connector used on any regular PC SCSI controller card. It appears
+ *     to be used for extra controls and hookup of a 2nd speaker for stereo output. It could also be used for externally
+ *     programming some IC's or factory diagnostic/repairs?
+ *     - Bottom side of the JAMMA side contains nothing significant except a sound AMP, test SW, LED, some
+ *     logic chips and connectors for joining the PCBs together.
+ *     - Vsync: 58Hz
+ *
+ * As the CPU is stored on the game board it is possible that each game could
+ * have a different CPU - however there are only two known configurations.  Avengers
+ * in Galactic Storm uses a SH2 processor, whereas all the others use a custom Deco
+ * processor (156 - encrypted ARM).
+ *
+ * Skull Fang:
+ *
+ * DE-0445-1 (top)                     DE-0445-1 (bottom)
+ * |-----------------------------|     |-----------------------------|
+ * |                             |     |                             |
+ * |                             |     |                             |
+ * |                             |     |           DE156     MCH-07  |
+ * |  MCH-06             SH00-0  |     |                             |
+ * |                             |     |                             |
+ * |                     SH01-0  |     |                             |
+ * |                             |     |                             |
+ * |                             |     |                             |
+ * |                             |     |                             |
+ * |                             |     |                             |
+ * |                             |     |                             |
+ * | MCH-04    MCH-02    MCH-00  |     |                             |
+ * |                             |     |                             |
+ * |                             |     | MCH-01    MCH-03    MCH-05  |
+ * |                             |     |                             |
+ * | SH02-0                      |     |                             |
+ * |                             |     |                             |
+ * |                             |     |                             |
+ * |                             |     |                             |
+ * |-----------------------------|     |-----------------------------|
+ *
+ * Notes:
+ *     - DE156 clock: 7.000MHz (42MHz / 6, QFP100, clock measured on pin 90)
+ *
+ *     Stadium Hero contains a '146' protection chip on the ROM/CPU pcb, but
+ *     it is barely used by the game (only checked at startup).  See decoprot.c
+ *
+ * Driver todo:
+ *     stadhr96 seems to require raster IRQ video update support.
+ *     ddream95 seems to have a dual screen mode(??)
+ *
+ * Driver by Bryan McPhail, bmcphail@tendril.co.uk, thank you to Avedis and The Guru.
+ */
 
 #include "driver.h"
 #include "machine/eeprom.h"
@@ -115,8 +112,6 @@ static void *raster_irq_timer;
 static int mainCpuIsArm=1;
 int mlc_raster_table[9][256];
 
-/***************************************************************************/
-
 static READ32_HANDLER( avengrs_control_r )
 {
 	return (readinputport(1)<<16) | (EEPROM_read_bit()<<23) | readinputport(0);
@@ -124,15 +119,12 @@ static READ32_HANDLER( avengrs_control_r )
 
 static READ32_HANDLER(test2_r)
 {
-	return mame_rand(); //0xffffffff;
+	return mame_rand(); /* 0xffffffff; */
 }
 
 static READ32_HANDLER(test3_r)
 {
-/*
-    test3 7 - vbl loop on 0x10 0000 at end of IRQ
-
-*/
+/* test3 7 - vbl loop on 0x10 0000 at end of IRQ */
 	return 0xffffffff;
 }
 
@@ -140,14 +132,12 @@ static WRITE32_HANDLER( avengrs_eprom_w )
 {
 	if (mem_mask==0xffff00ff) {
 		UINT8 ebyte=(data>>8)&0xff;
-//      if (ebyte&0x80) {
 			EEPROM_set_clock_line((ebyte & 0x2) ? ASSERT_LINE : CLEAR_LINE);
 			EEPROM_write_bit(ebyte & 0x1);
 			EEPROM_set_cs_line((ebyte & 0x4) ? CLEAR_LINE : ASSERT_LINE);
-//      }
 	}
 	else if (mem_mask==0xffffff00) {
-		//volume control todo
+		/* volume control todo */
 	}
 	else
 		logerror("%08x:  eprom_w %08x mask %08x\n",activecpu_get_pc(),data,mem_mask);
@@ -193,9 +183,8 @@ static WRITE32_HANDLER( avengrs_sound_w )
 static READ32_HANDLER( decomlc_vbl_r )
 {
 	static int i=0xffffffff;
-	i ^=0xffffffff;
-//logerror("vbl r %08x\n", activecpu_get_pc());
-	// Todo: Vblank probably in $10
+
+	/* Todo: Vblank probably in $10 */
 	return i;
 }
 
@@ -270,12 +259,12 @@ static READ32_HANDLER(mlc_vram_r)
 static READ32_HANDLER(stadhr96_prot_146_r)
 {
 	/*
-        cpu #0 (PC=00041BD0): unmapped program memory dword write to 00708004 = 000F0000 & FFFFFFFF
-        cpu #0 (PC=00041BFC): unmapped program memory dword write to 0070F0C8 = 00028800 & FFFFFFFF
-        cpu #0 (PC=00041C08): unmapped program memory dword write to 0070F010 = 00081920 & FFFFFFFF
-        cpu #0 (PC=00041C14): unmapped program memory dword write to 0070F020 = 00040960 & FFFFFFFF
-        cpu #0 (PC=00041C20): unmapped program memory dword write to 0070F03C = 5A5A5A5A & FFFFFFFF
-    */
+	 * cpu #0 (PC=00041BD0): unmapped program memory dword write to 00708004 = 000F0000 & FFFFFFFF
+	 * cpu #0 (PC=00041BFC): unmapped program memory dword write to 0070F0C8 = 00028800 & FFFFFFFF
+	 * cpu #0 (PC=00041C08): unmapped program memory dword write to 0070F010 = 00081920 & FFFFFFFF
+	 * cpu #0 (PC=00041C14): unmapped program memory dword write to 0070F020 = 00040960 & FFFFFFFF
+	 * cpu #0 (PC=00041C20): unmapped program memory dword write to 0070F03C = 5A5A5A5A & FFFFFFFF
+	 */
 	offset<<=1;
 
 	logerror("%08x:  Read prot %04x\n", activecpu_get_pc(), offset);
@@ -287,12 +276,10 @@ static READ32_HANDLER(stadhr96_prot_146_r)
 	if (offset==0x53c)
 		return 0x0008 << 16;
 	if (offset==0x304)
-		return 0x0001 << 16; // Unknown, is either 0,1,2,3
+		return 0x0001 << 16; /* Unknown, is either 0,1,2,3 */
 
 	return 0;
 }
-
-/******************************************************************************/
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 32 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(24) )
@@ -325,10 +312,8 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x044001c, 0x044001f) AM_WRITE(MWA32_NOP)
 	AM_RANGE(0x0500000, 0x0500003) AM_WRITE(avengrs_eprom_w)
 	AM_RANGE(0x0600000, 0x0600007) AM_WRITE(avengrs_sound_w)
-//  AM_RANGE(0x070f000, 0x070ffff) AM_READ(stadhr96_prot_146_w) AM_BASE(&deco32_prot_ram)
+/* AM_RANGE(0x070f000, 0x070ffff) AM_READ(stadhr96_prot_146_w) AM_BASE(&deco32_prot_ram) */
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 INPUT_PORTS_START( mlc )
 	PORT_START
@@ -367,8 +352,6 @@ INPUT_PORTS_START( mlc )
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
-
-/******************************************************************************/
 
 static const gfx_layout spritelayout_4bpp =
 {
@@ -423,8 +406,6 @@ static const gfx_decode gfxdecodeinfo_6bpp[] =
 	{ REGION_GFX1, 0, &spritelayout_6bpp,   0,  64 },
 	{ -1 } /* end of array */
 };
-
-/******************************************************************************/
 
 static MACHINE_RESET( mlc )
 {
@@ -509,8 +490,6 @@ static MACHINE_DRIVER_START( mlc_5bpp )
 	MDRV_GFXDECODE(gfxdecodeinfo_5bpp)
 MACHINE_DRIVER_END
 
-/***************************************************************************/
-
 ROM_START( avengrgs )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
 	ROM_LOAD32_WORD_SWAP( "sf_00-0.7k", 0x000002, 0x80000, CRC(7d20e2df) SHA1(e8be1751029aea74680ac00cd7f3cf84e1adfc56) )
@@ -534,9 +513,9 @@ ROM_START( avengrgs )
 	ROM_LOAD( "sf_02-0.6j", 0x000000, 0x80000, CRC(c98585dd) SHA1(752e246e2c72eb2b786c49d69f7ee4401a15c8aa) )
 
 	ROM_REGION( 0x800000, REGION_SOUND1, ROMREGION_ERASE00 )
-	ROM_LOAD( "mcg-12.5a",  0x000000, 0x200000, CRC(bef9b28f) SHA1(b7a2a0539ea4d22b48ce3f3eb367017f219da2c1) ) // basic coin sounds etc.
-	ROM_LOAD( "mcg-13.9k",  0x200000, 0x200000, CRC(92301551) SHA1(a7891e7a3c8d7f165ca73f5d5a034501df46e9a2) ) // music
-	ROM_LOAD( "mcg-14.6a",  0x400000, 0x200000, CRC(c0d8b5f0) SHA1(08eecf6e7d0273e41cda3472709a67e2b16068c9) ) // music
+	ROM_LOAD( "mcg-12.5a",  0x000000, 0x200000, CRC(bef9b28f) SHA1(b7a2a0539ea4d22b48ce3f3eb367017f219da2c1) ) /* basic coin sounds etc. */
+	ROM_LOAD( "mcg-13.9k",  0x200000, 0x200000, CRC(92301551) SHA1(a7891e7a3c8d7f165ca73f5d5a034501df46e9a2) ) /* music */
+	ROM_LOAD( "mcg-14.6a",  0x400000, 0x200000, CRC(c0d8b5f0) SHA1(08eecf6e7d0273e41cda3472709a67e2b16068c9) ) /* music */
 ROM_END
 
 ROM_START( avengrgj )
@@ -562,9 +541,9 @@ ROM_START( avengrgj )
 	ROM_LOAD( "sd_02-0.6j", 0x000000, 0x80000, CRC(24fc2b3c) SHA1(805eaa8e8ba49320ba83bda6307cc1d15d619358) )
 
 	ROM_REGION( 0x800000, REGION_SOUND1, ROMREGION_ERASE00 )
-	ROM_LOAD( "mcg-12.5a",  0x000000, 0x200000, CRC(bef9b28f) SHA1(b7a2a0539ea4d22b48ce3f3eb367017f219da2c1) ) // basic coin sounds etc.
-	ROM_LOAD( "mcg-13.9k",  0x200000, 0x200000, CRC(92301551) SHA1(a7891e7a3c8d7f165ca73f5d5a034501df46e9a2) ) // music
-	ROM_LOAD( "mcg-14.6a",  0x400000, 0x200000, CRC(c0d8b5f0) SHA1(08eecf6e7d0273e41cda3472709a67e2b16068c9) ) // music
+	ROM_LOAD( "mcg-12.5a",  0x000000, 0x200000, CRC(bef9b28f) SHA1(b7a2a0539ea4d22b48ce3f3eb367017f219da2c1) ) /* basic coin sounds etc. */
+	ROM_LOAD( "mcg-13.9k",  0x200000, 0x200000, CRC(92301551) SHA1(a7891e7a3c8d7f165ca73f5d5a034501df46e9a2) ) /* music */
+	ROM_LOAD( "mcg-14.6a",  0x400000, 0x200000, CRC(c0d8b5f0) SHA1(08eecf6e7d0273e41cda3472709a67e2b16068c9) ) /* music */
 ROM_END
 
 ROM_START( stadhr96 )
@@ -617,7 +596,7 @@ ROM_START( hoops96 )
 	ROM_LOAD16_BYTE( "mce-01.8m", 0x0000000, 0x200000, CRC(6817d0c6) SHA1(ac1ee407b3981e0a9d45c429d301a93997f52c35) )
 	ROM_LOAD16_BYTE( "mce-02.4e", 0x0400001, 0x200000, CRC(be7ff8ba) SHA1(40991d000dfbe7fc7f4f053e14c1b7b0b3cf2865) )
 	ROM_LOAD16_BYTE( "mce-03.10m",0x0400000, 0x200000, CRC(756c282e) SHA1(5095bf8d8aae8133543bdc3f5b787efd403a5cf6) )
-	ROM_LOAD32_WORD_SWAP( "mce-04.8n", 0x0800000, 0x200000, CRC(91da9b4f) SHA1(25c3a7abbaca006ad345150b5d689faf8b13affb) ) // extra plane of gfx, needs rearranging to decode
+	ROM_LOAD32_WORD_SWAP( "mce-04.8n", 0x0800000, 0x200000, CRC(91da9b4f) SHA1(25c3a7abbaca006ad345150b5d689faf8b13affb) ) /* extra plane of gfx, needs rearranging to decode */
 
 	ROM_REGION( 0x80000, REGION_GFX2, ROMREGION_ERASEFF ) /* Code Lookup */
 	ROM_LOAD( "rr02-0.6h", 0x020000, 0x20000, CRC(9490041c) SHA1(febedd0683dbcb080d304d03e4a3b501caeb6bb8) )
@@ -636,7 +615,7 @@ ROM_START( hoops95 )
 	ROM_LOAD16_BYTE( "mce-01.8m", 0x0000000, 0x200000, CRC(6817d0c6) SHA1(ac1ee407b3981e0a9d45c429d301a93997f52c35) )
 	ROM_LOAD16_BYTE( "mce-02.4e", 0x0400001, 0x200000, CRC(be7ff8ba) SHA1(40991d000dfbe7fc7f4f053e14c1b7b0b3cf2865) )
 	ROM_LOAD16_BYTE( "mce-03.10m",0x0400000, 0x200000, CRC(756c282e) SHA1(5095bf8d8aae8133543bdc3f5b787efd403a5cf6) )
-	ROM_LOAD32_WORD_SWAP( "mce-04.8n", 0x0800000, 0x200000, CRC(91da9b4f) SHA1(25c3a7abbaca006ad345150b5d689faf8b13affb) ) // extra plane of gfx, needs rearranging to decode
+	ROM_LOAD32_WORD_SWAP( "mce-04.8n", 0x0800000, 0x200000, CRC(91da9b4f) SHA1(25c3a7abbaca006ad345150b5d689faf8b13affb) ) /* extra plane of gfx, needs rearranging to decode */
 
 	ROM_REGION( 0x80000, REGION_GFX2, ROMREGION_ERASEFF ) /* Code Lookup */
 	ROM_LOAD( "rl02-0.6h", 0x020000, 0x20000, CRC(9490041c) SHA1(febedd0683dbcb080d304d03e4a3b501caeb6bb8) )
@@ -655,7 +634,7 @@ ROM_START( ddream95 )
 	ROM_LOAD16_BYTE( "mce-01.8m", 0x0000000, 0x200000, CRC(6817d0c6) SHA1(ac1ee407b3981e0a9d45c429d301a93997f52c35) )
 	ROM_LOAD16_BYTE( "mce-02.4e", 0x0400001, 0x200000, CRC(be7ff8ba) SHA1(40991d000dfbe7fc7f4f053e14c1b7b0b3cf2865) )
 	ROM_LOAD16_BYTE( "mce-03.10m",0x0400000, 0x200000, CRC(756c282e) SHA1(5095bf8d8aae8133543bdc3f5b787efd403a5cf6) )
-	ROM_LOAD32_WORD_SWAP( "mce-04.8n", 0x0800000, 0x200000, CRC(91da9b4f) SHA1(25c3a7abbaca006ad345150b5d689faf8b13affb) ) // extra plane of gfx, needs rearranging to decode
+	ROM_LOAD32_WORD_SWAP( "mce-04.8n", 0x0800000, 0x200000, CRC(91da9b4f) SHA1(25c3a7abbaca006ad345150b5d689faf8b13affb) ) /* extra plane of gfx, needs rearranging to decode */
 
 	ROM_REGION( 0x80000, REGION_GFX2, 0 )
 	ROM_LOAD( "rl02-0.6h", 0x020000, 0x20000, CRC(9490041c) SHA1(febedd0683dbcb080d304d03e4a3b501caeb6bb8) )
@@ -684,8 +663,6 @@ ROM_START( skullfng )
 	ROM_LOAD( "mch-06.6a",  0x200000, 0x200000, CRC(b2efe4ae) SHA1(5a9dab74c2ba73a65e8f1419b897467804734fa2) )
 	ROM_LOAD( "mch-07.11j", 0x400000, 0x200000, CRC(bc1a50a1) SHA1(3de191fbc92d2ae84e54263f1c70afec6ff7cc3c) )
 ROM_END
-
-/***************************************************************************/
 
 static void descramble_sound( void )
 {
@@ -734,16 +711,16 @@ static DRIVER_INIT( avengrgs )
 
 static DRIVER_INIT( mlc )
 {
-	/* The timing in the ARM core isn't as accurate as it should be, so bump up the
-        effective clock rate here to compensate otherwise we have slowdowns in
-        Skull Fung where there probably shouldn't be. */
+	/*
+	 * The timing in the ARM core isn't as accurate as it should be, so bump up the
+	 *  effective clock rate here to compensate otherwise we have slowdowns in
+	 *  Skull Fung where there probably shouldn't be.
+	 */
 	cpunum_set_clockscale(0, 2.0f);
 	mainCpuIsArm=1;
 	decrypt156();
 	descramble_sound();
 }
-
-/***************************************************************************/
 
 GAME( 1995, avengrgs, 0,        avengrgs, mlc, avengrgs, ROT0,   "Data East Corporation", "Avengers In Galactic Storm (US)", 0 )
 GAME( 1995, avengrgj, avengrgs, avengrgs, mlc, avengrgs, ROT0,   "Data East Corporation", "Avengers In Galactic Storm (Japan)", 0 )

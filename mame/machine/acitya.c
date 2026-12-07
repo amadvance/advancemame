@@ -1,18 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:David Widel
-/***************************************************************************
-
-  machine.c
-
-Same Epos board as usual(theglobp,beastf,street heat), see theglobp.c for hardware documentation.  This is fairly easy to decrypt since it has consecutive bytes with the same algorithym.  There are 4 different algorithyms.  One consists almost entirely of text, one contains the majority of code and the remaining 2 are not used much and are therefore the most difficult.  It is however difficult to decrypt to rom.  The data for the coin sound is actually program code in a different phase. You need to move the sound tables and add a rom to get it to run without the daughterboard.
-
-acitya contains a bug with the insurance in blackjack.  It's impossible to collect, so it's likely that acitya is earlier than bwcasino.
-
-I don't think this game is a gambling game.  For one thing there's no real output hardware on a pacman board and the epos daughterboard doesn't contain any either.
-
-David Widel d_widel@hotmail.com
-
-***************************************************************************/
+/*
+ *   machine.c
+ *
+ * Same Epos board as usual(theglobp,beastf,street heat), see theglobp.c for hardware documentation.  This is fairly easy to decrypt since it has consecutive bytes with the same algorithym.  There are 4 different algorithyms.  One consists almost entirely of text, one contains the majority of code and the remaining 2 are not used much and are therefore the most difficult.  It is however difficult to decrypt to rom.  The data for the coin sound is actually program code in a different phase. You need to move the sound tables and add a rom to get it to run without the daughterboard.
+ *
+ * acitya contains a bug with the insurance in blackjack.  It's impossible to collect, so it's likely that acitya is earlier than bwcasino.
+ *
+ * I don't think this game is a gambling game.  For one thing there's no real output hardware on a pacman board and the epos daughterboard doesn't contain any either.
+ *
+ * David Widel d_widel@hotmail.com
+ */
 
 #include "driver.h"
 #include "includes/pacman.h"
@@ -34,9 +32,11 @@ static void acitya_decrypt_rom_8(void)
 		oldbyte = RAM[mem];
 		inverted_oldbyte = ~oldbyte;
 
-		/*  Note: D2 is inverted and connected to D1, D5 is inverted and
-            connected to D0.  The other six data bits are converted by a
-            PAL10H8 driven by the counter. */
+		/*
+		 * Note: D2 is inverted and connected to D1, D5 is inverted and
+		 * connected to D0.  The other six data bits are converted by a
+		 * PAL10H8 driven by the counter.
+		 */
 		newbyte = 0;
 
 		/* Direct inversion */
@@ -69,9 +69,11 @@ static void acitya_decrypt_rom_9(void)
 		oldbyte = RAM[mem];
 		inverted_oldbyte = ~oldbyte;
 
-		/*  Note: D2 is inverted and connected to D1, D5 is inverted and
-            connected to D0.  The other six data bits are converted by a
-            PAL10H8 driven by the counter. */
+		/*
+		 * Note: D2 is inverted and connected to D1, D5 is inverted and
+		 * connected to D0.  The other six data bits are converted by a
+		 * PAL10H8 driven by the counter.
+		 */
 		newbyte = 0;
 
 		/* Direct inversion */
@@ -102,9 +104,11 @@ static void acitya_decrypt_rom_A(void)
 		oldbyte = RAM[mem];
 		inverted_oldbyte = ~oldbyte;
 
-		/*  Note: D2 is inverted and connected to D1, D5 is inverted and
-            connected to D0.  The other six data bits are converted by a
-            PAL10H8 driven by the counter. */
+		/*
+		 * Note: D2 is inverted and connected to D1, D5 is inverted and
+		 * connected to D0.  The other six data bits are converted by a
+		 * PAL10H8 driven by the counter.
+		 */
 		newbyte = 0;
 
 		newbyte  = (inverted_oldbyte & 0x80) >> 2;
@@ -135,9 +139,11 @@ static void acitya_decrypt_rom_B(void)
 		oldbyte = RAM[mem];
 		inverted_oldbyte = ~oldbyte;
 
-		/*  Note: D2 is inverted and connected to D1, D5 is inverted and
-            connected to D0.  The other six data bits are converted by a
-            PAL10H8 driven by the counter. */
+		/*
+		 * Note: D2 is inverted and connected to D1, D5 is inverted and
+		 * connected to D0.  The other six data bits are converted by a
+		 * PAL10H8 driven by the counter.
+		 */
 		newbyte = 0;
 
 		/* Direct inversion */
@@ -190,9 +196,11 @@ MACHINE_RESET( acitya )
 {
 	unsigned char *RAM = memory_region(REGION_CPU1);
 
-	/* While the PAL supports up to 16 decryption methods, only four
-        are actually used in the PAL.  Therefore, we'll take a little
-        memory overhead and decrypt the ROMs using each method in advance. */
+	/*
+	 * While the PAL supports up to 16 decryption methods, only four
+	 *  are actually used in the PAL.  Therefore, we'll take a little
+	 *  memory overhead and decrypt the ROMs using each method in advance.
+	 */
 	acitya_decrypt_rom_8();
 	acitya_decrypt_rom_9();
 	acitya_decrypt_rom_A();

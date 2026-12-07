@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner, Curt Coder
-/* RCA CDP1802 COSMAC */
+/*
+ * RCA CDP1802 COSMAC
+ */
 
 #ifndef _CDP1802_H
 #define _CDP1802_H

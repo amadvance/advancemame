@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Aaron Giles
-/***************************************************************************
-
-    config.c
-
-    Configuration file I/O.
-
-***************************************************************************/
+/*
+ * Configuration file I/O.
+ */
 
 #include "driver.h"
 #include "config.h"
@@ -17,21 +13,9 @@
 
 
 
-/*************************************
- *
- *  Constants
- *
- *************************************/
-
 #define CONFIG_VERSION			10
 
 
-
-/*************************************
- *
- *  Type definitions
- *
- *************************************/
 
 typedef struct _config_type config_type;
 struct _config_type
@@ -44,33 +28,18 @@ struct _config_type
 
 
 
-/*************************************
- *
- *  Global variables
- *
- *************************************/
-
 static config_type *typelist;
 
 
-
-/*************************************
- *
- *  Prototypes
- *
- *************************************/
 
 static int config_load_xml(mame_file *file, int type);
 static int config_save_xml(mame_file *file, int type);
 
 
 
-/*************************************
- *
- *  Reset the configuration callbacks
- *
- *************************************/
-
+/**
+ * Reset the configuration callbacks
+ */
 void config_init(void)
 {
 	typelist = NULL;
@@ -82,13 +51,10 @@ void config_init(void)
 
 
 
-/*************************************
- *
- *  Register to be involved in config
- *  save/load
- *
- *************************************/
-
+/**
+ * Register to be involved in config
+ * save/load
+ */
 void config_register(const char *nodename, config_callback load, config_callback save)
 {
 	config_type *newtype;
@@ -107,12 +73,6 @@ void config_register(const char *nodename, config_callback load, config_callback
 }
 
 
-
-/*************************************
- *
- *  Settings save/load frontend
- *
- *************************************/
 
 int input_config_load_settings();
 void input_config_save_settings(void);
@@ -209,12 +169,6 @@ void config_save_settings(void)
 
 
 
-/*************************************
- *
- *  XML file load
- *
- *************************************/
-
 static int config_load_xml(mame_file *file, int which_type)
 {
 	xml_data_node *root, *confignode, *systemnode;
@@ -309,12 +263,6 @@ error:
 }
 
 
-
-/*************************************
- *
- *  XML file save
- *
- *************************************/
 
 static int config_save_xml(mame_file *file, int which_type)
 {

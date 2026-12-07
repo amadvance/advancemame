@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Aaron Giles
-/***************************************************************************
-
-    mame.h
-
-    Controls execution of the core MAME system.
-
-***************************************************************************/
+/*
+ * Controls execution of the core MAME system.
+ */
 
 #ifndef __MAME_H__
 #define __MAME_H__
@@ -19,10 +15,6 @@
 #endif /* MESS */
 
 
-
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
 
 /* program phases */
 #define MAME_PHASE_PREINIT		0
@@ -112,10 +104,6 @@ extern const char *memory_region_names[REGION_MAX];
 
 
 
-/***************************************************************************
-    TYPE DEFINITIONS
-***************************************************************************/
-
 /* description of the currently-running machine */
 typedef struct _running_machine running_machine;
 struct _running_machine
@@ -162,11 +150,7 @@ struct _running_machine
 
 
 
-/***************************************************************************
-
-    Options passed from the frontend to the main core
-
-***************************************************************************/
+/* Options passed from the frontend to the main core */
 
 #ifdef MESS
 /*
@@ -248,11 +232,7 @@ struct _global_options
 
 
 
-/***************************************************************************
-
-    Globals referencing the current machine and the global options
-
-***************************************************************************/
+/* Globals referencing the current machine and the global options */
 
 extern global_options options;
 extern running_machine *Machine;
@@ -263,12 +243,6 @@ extern char build_version[];
 
 
 
-/***************************************************************************
-    FUNCTION PROTOTYPES
-***************************************************************************/
-
-
-/* ----- core system management ----- */
 
 /* validate a given game, or all games if the index is -1 */
 int mame_validitychecks(int game);
@@ -297,8 +271,6 @@ void add_pause_callback(void (*callback)(int));
 
 
 
-/* ----- global system states ----- */
-
 /* schedule an exit */
 void mame_schedule_exit(void);
 
@@ -325,8 +297,6 @@ int mame_is_paused(void);
 
 
 
-/* ----- memory region management ----- */
-
 /* allocate a new memory region */
 int new_memory_region(int type, size_t length, UINT32 flags);
 
@@ -347,15 +317,15 @@ UINT32 memory_region_flags(int num);
 
 
 
-/* ----- resource management ----- */
-
 /* begin tracking resources */
 void begin_resource_tracking(void);
 
 /* stop tracking resources and free everything since the last begin */
 void end_resource_tracking(void);
 
-/* return the current resource tag */
+/**
+ * Return the current resource tag
+ */
 INLINE int get_resource_tag(void)
 {
 	extern int resource_tracking_tag;
@@ -374,8 +344,6 @@ void *_auto_malloc(size_t size, const char *file, int line) ATTR_MALLOC;
 char *auto_strdup(const char *str) ATTR_MALLOC;
 
 
-
-/* ----- miscellaneous bits & pieces ----- */
 
 /* log to the standard error.log file */
 void CLIB_DECL logerror(const char *text,...) ATTR_PRINTF(1,2);

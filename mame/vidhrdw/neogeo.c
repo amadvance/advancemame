@@ -1,55 +1,52 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail,Ernesto Corvi,Andrew Prime,Zsolt Vasvari
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-
-Graphics information:
-
-0x00000 - 0xdfff    : Blocks of sprite data, each 0x80 bytes:
-    Each 0x80 block is made up of 0x20 double words, their format is:
-    Word: Sprite number (16 bits)
-    Byte: Palette number (8 bits)
-    Byte: Bit 0: X flip
-          Bit 1: Y flip
-          Bit 2: Automatic animation flag (4 tiles?)
-          Bit 3: Automatic animation flag (8 tiles?)
-          Bit 4: MSB of sprite number (confirmed, Karnov_r, Mslug). See note.
-          Bit 5: MSB of sprite number (MSlug2)
-          Bit 6: MSB of sprite number (Kof97)
-          Bit 7: Unknown for now
-
-    Each double word sprite is drawn directly underneath the previous one,
-    based on the starting coordinates.
-
-0x0e000 - 0x0ea00   : Front plane fix tiles (8*8), 2 bytes each
-
-0x10000: Control for sprites banks, arranged in words
-
-    Bit 0 to 3 - Y zoom LSB
-    Bit 4 to 7 - Y zoom MSB (ie, 1 byte for Y zoom).
-    Bit 8 to 11 - X zoom, 0xf is full size (no scale).
-    Bit 12 to 15 - Unknown, probably unused
-
-0x10400: Control for sprite banks, arranged in words
-
-    Bit 0 to 5: Number of sprites in this bank (see note below).
-    Bit 6 - If set, this bank is placed to right of previous bank (same Y-coord).
-    Bit 7 to 15 - Y position for sprite bank.
-
-0x10800: Control for sprite banks, arranged in words
-    Bit 0 to 5: Unknown
-    Bit 7 to 15 - X position for sprite bank.
-
-Notes:
-
-* If rom set has less than 0x10000 tiles then msb of tile must be ignored
-(see Magician Lord).
-
-***************************************************************************/
+/*
+ *   vidhrdw.c
+ *
+ *   Functions to emulate the video hardware of the machine.
+ *
+ * Graphics information:
+ *
+ * 0x00000 - 0xdfff    : Blocks of sprite data, each 0x80 bytes:
+ *     Each 0x80 block is made up of 0x20 double words, their format is:
+ *     Word: Sprite number (16 bits)
+ *     Byte: Palette number (8 bits)
+ *     Byte: Bit 0: X flip
+ *           Bit 1: Y flip
+ *           Bit 2: Automatic animation flag (4 tiles?)
+ *           Bit 3: Automatic animation flag (8 tiles?)
+ *           Bit 4: MSB of sprite number (confirmed, Karnov_r, Mslug). See note.
+ *           Bit 5: MSB of sprite number (MSlug2)
+ *           Bit 6: MSB of sprite number (Kof97)
+ *           Bit 7: Unknown for now
+ *
+ *     Each double word sprite is drawn directly underneath the previous one,
+ *     based on the starting coordinates.
+ *
+ * 0x0e000 - 0x0ea00   : Front plane fix tiles (8*8), 2 bytes each
+ *
+ * 0x10000: Control for sprites banks, arranged in words
+ *
+ *     Bit 0 to 3 - Y zoom LSB
+ *     Bit 4 to 7 - Y zoom MSB (ie, 1 byte for Y zoom).
+ *     Bit 8 to 11 - X zoom, 0xf is full size (no scale).
+ *     Bit 12 to 15 - Unknown, probably unused
+ *
+ * 0x10400: Control for sprite banks, arranged in words
+ *
+ *     Bit 0 to 5: Number of sprites in this bank (see note below).
+ *     Bit 6 - If set, this bank is placed to right of previous bank (same Y-coord).
+ *     Bit 7 to 15 - Y position for sprite bank.
+ *
+ * 0x10800: Control for sprite banks, arranged in words
+ *     Bit 0 to 5: Unknown
+ *     Bit 7 to 15 - X position for sprite bank.
+ *
+ * Notes:
+ *
+ * * If rom set has less than 0x10000 tiles then msb of tile must be ignored
+ * (see Magician Lord).
+ */
 
 #include "driver.h"
 #include "neogeo.h"
@@ -74,20 +71,21 @@ static UINT8 *memory_region_gfx3;
 
 void neogeo_set_lower_resolution( void )
 {
-	/* the neogeo has a display resolution of 320 pixels wide,
-      however, a large amount of the software produced for the
-      system expects the visible display width to be 304 pixels
-      and displays garbage in the left and right most 8 pixel
-      columns.
-
-      this function changes the resolution of the games known
-      to display garbage, thus hiding it.  this is done here
-      as not to misrepresent the real neogeo resolution in the
-      data output from MAME
-
-      I don't like to do this, but I don't like the idea of the
-      bug reports we'd get if we didn't
-    */
+	/*
+	 * the neogeo has a display resolution of 320 pixels wide,
+	 * however, a large amount of the software produced for the
+	 * system expects the visible display width to be 304 pixels
+	 * and displays garbage in the left and right most 8 pixel
+	 * columns.
+	 *
+	 * this function changes the resolution of the games known
+	 * to display garbage, thus hiding it.  this is done here
+	 * as not to misrepresent the real neogeo resolution in the
+	 * data output from MAME
+	 *
+	 * I don't like to do this, but I don't like the idea of the
+	 * bug reports we'd get if we didn't
+	 */
 
 	if (!strcmp(Machine->gamedrv->name,"nam1975") ||
 		!strcmp(Machine->gamedrv->name,"tpgolf") ||
@@ -258,24 +256,24 @@ int neogeo_fix_bank_type;
 
 
 /*
-    X zoom table - verified on real hardware
-            8         = 0
-        4   8         = 1
-        4   8  c      = 2
-      2 4   8  c      = 3
-      2 4   8  c e    = 4
-      2 4 6 8  c e    = 5
-      2 4 6 8 a c e   = 6
-    0 2 4 6 8 a c e   = 7
-    0 2 4 6 89a c e   = 8
-    0 234 6 89a c e   = 9
-    0 234 6 89a c ef  = A
-    0 234 6789a c ef  = B
-    0 234 6789a cdef  = C
-    01234 6789a cdef  = D
-    01234 6789abcdef  = E
-    0123456789abcdef  = F
-*/
+ * X zoom table - verified on real hardware
+ *         8         = 0
+ *     4   8         = 1
+ *     4   8  c      = 2
+ *   2 4   8  c      = 3
+ *   2 4   8  c e    = 4
+ *   2 4 6 8  c e    = 5
+ *   2 4 6 8 a c e   = 6
+ * 0 2 4 6 8 a c e   = 7
+ * 0 2 4 6 89a c e   = 8
+ * 0 234 6 89a c e   = 9
+ * 0 234 6 89a c ef  = A
+ * 0 234 6789a c ef  = B
+ * 0 234 6789a cdef  = C
+ * 01234 6789a cdef  = D
+ * 01234 6789abcdef  = E
+ * 0123456789abcdef  = F
+ */
 static char zoomx_draw_tables[16][16] =
 {
 	{ 0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0 },
@@ -297,8 +295,6 @@ static char zoomx_draw_tables[16][16] =
 };
 
 
-
-/******************************************************************************/
 
 static void set_palettebank_on_postload(void)
 {
@@ -336,8 +332,6 @@ static void register_savestate(void)
 	state_save_register_func_postload(set_palettebank_on_postload);
 }
 
-/******************************************************************************/
-
 VIDEO_START( neogeo_mvs )
 {
 	no_of_tiles=Machine->gfx[2]->total_elements;
@@ -373,8 +367,6 @@ VIDEO_START( neogeo_mvs )
 
 	return 0;
 }
-
-/******************************************************************************/
 
 static void swap_palettes(void)
 {
@@ -419,7 +411,7 @@ WRITE16_HANDLER( neogeo_setpalbank1_16_w )
 
 READ16_HANDLER( neogeo_paletteram16_r )
 {
-	offset &=0xfff; // mirrored
+	offset &=0xfff; /* mirrored */
 
 	return neogeo_paletteram16[offset];
 }
@@ -429,7 +421,7 @@ WRITE16_HANDLER( neogeo_paletteram16_w )
 	UINT16 oldword, newword;
 	int r,g,b;
 
-	offset &=0xfff; // mirrored
+	offset &=0xfff; /* mirrored */
 
 	oldword = newword = neogeo_paletteram16[offset];
 	COMBINE_DATA(&newword);
@@ -450,8 +442,6 @@ WRITE16_HANDLER( neogeo_paletteram16_w )
 	palette_set_color(offset, r, g, b);
 }
 
-/******************************************************************************/
-
 WRITE16_HANDLER( neogeo_vidram16_offset_w )
 {
 	COMBINE_DATA(&neogeo_vidram16_offset);
@@ -470,7 +460,9 @@ WRITE16_HANDLER( neogeo_vidram16_data_w )
 }
 
 /* Modulo can become negative , Puzzle Bobble Super Sidekicks and a lot */
-/* of other games use this */
+/**
+ * Of other games use this
+ */
 WRITE16_HANDLER( neogeo_vidram16_modulo_w )
 {
 	COMBINE_DATA(&neogeo_vidram16_modulo);
@@ -491,8 +483,6 @@ WRITE16_HANDLER( neo_game_fix_16_w )
 {
 	fix_bank = 0;
 }
-
-/******************************************************************************/
 
 
 static void NeoMVSDrawGfxLine_pow2(UINT16 **line,const gfx_element *gfx,
@@ -741,8 +731,6 @@ static void NeoMVSDrawGfxLine_generic(UINT16 **line,const gfx_element *gfx,
 
 
 
-/******************************************************************************/
-
 
 static void neogeo_draw_sprite_pow2( int my, int sx, int sy, int zx, int zy, int offs, int fullmode, UINT16 **line, const rectangle *cliprect, int scanline, int min_spriteline, int max_spriteline )
 {
@@ -758,7 +746,7 @@ static void neogeo_draw_sprite_pow2( int my, int sx, int sy, int zx, int zy, int
 	/* the maximum value for my is 0x200 */
 
 	/* work out if we need to draw the sprite on this scanline */
-	/******* CHECK THE LOGIC HERE, NOT WELL TESTED */
+	/* CHECK THE LOGIC HERE, NOT WELL TESTED */
 	if (my == 0x20)
 	{
 		/* if its a full strip we obviously want to draw */
@@ -778,7 +766,7 @@ static void neogeo_draw_sprite_pow2( int my, int sx, int sy, int zx, int zy, int
 	{
 		/* if the minimum is higher than the maxium it has wrapped so we draw anything outside outside the two */
 		if ( (scanline < max_spriteline) || (scanline >= min_spriteline) )
-			drawn_lines = (scanline - min_spriteline)&0x1ff; // check!
+			drawn_lines = (scanline - min_spriteline)&0x1ff; /* check! */
 		else
 			return; /* outside of sprite */
 	}
@@ -852,7 +840,7 @@ static void neogeo_draw_sprite_generic( int my, int sx, int sy, int zx, int zy, 
 	/* the maximum value for my is 0x200 */
 
 	/* work out if we need to draw the sprite on this scanline */
-	/******* CHECK THE LOGIC HERE, NOT WELL TESTED */
+	/* CHECK THE LOGIC HERE, NOT WELL TESTED */
 	if (my == 0x20)
 	{
 		/* if its a full strip we obviously want to draw */
@@ -872,7 +860,7 @@ static void neogeo_draw_sprite_generic( int my, int sx, int sy, int zx, int zy, 
 	{
 		/* if the minimum is higher than the maxium it has wrapped so we draw anything outside outside the two */
 		if ( (scanline < max_spriteline) || (scanline >= min_spriteline) )
-			drawn_lines = (scanline - min_spriteline)&0x1ff; // check!
+			drawn_lines = (scanline - min_spriteline)&0x1ff; /* check! */
 		else
 			return; /* outside of sprite */
 	}
@@ -999,7 +987,7 @@ static void neogeo_draw_s_layer(mame_bitmap *bitmap, const rectangle *cliprect)
 							cliprect,TRANSPARENCY_PEN,0);
 				}
 			}
-		} //Banked
+		} /* Banked */
 		else
 		{
 			for (y=cliprect->min_y / 8; y <= cliprect->max_y / 8; y++)
@@ -1020,7 +1008,7 @@ static void neogeo_draw_s_layer(mame_bitmap *bitmap, const rectangle *cliprect)
 							cliprect,TRANSPARENCY_PEN,0);
 				}
 			}
-		} // Not banked
+		} /* Not banked */
 	}
 
 }
@@ -1172,7 +1160,8 @@ static void neogeo_video_update_fallback_generic(mame_bitmap *bitmap, const rect
 }
 
 /* NEO_GEO_SPRITE_COLUMN_CACHE_V1 */
-/* Stable per-update sprite column metadata. No frame-to-frame caching: callers
+/*
+ * Stable per-update sprite column metadata. No frame-to-frame caching: callers
  * may render partial raster updates after writes to sprite control VRAM.
  */
 typedef struct neogeo_sprite_column
@@ -1182,7 +1171,9 @@ typedef struct neogeo_sprite_column
 	int min_spriteline, max_spriteline;
 } neogeo_sprite_column;
 
-/* NEO_GEO_SPRITE_SPECIALIZED_DISPATCH_V2 */
+/**
+ * NEO_GEO_SPRITE_SPECIALIZED_DISPATCH_V2
+ */
 VIDEO_UPDATE( neogeo )
 {
 	neogeo_sprite_column columns[0x180];
@@ -1193,7 +1184,8 @@ VIDEO_UPDATE( neogeo )
 	void **line = bitmap->line;
 	neogeo_sprite_column *c;
 
-	/* The original code carries column state between scanlines. This only
+	/*
+	 * The original code carries column state between scanlines. This only
 	 * affects the following scanline when the first column continues the
 	 * previous strip; retain the exact original path for that case.
 	 */
@@ -1206,7 +1198,8 @@ VIDEO_UPDATE( neogeo )
 		return;
 	}
 
-	/* Geometry and sprite control words do not change during one VIDEO_UPDATE
+	/*
+	 * Geometry and sprite control words do not change during one VIDEO_UPDATE
 	 * invocation. Decode the strip chain once, preserving its original order.
 	 */
 	for (count = 0; count < 0x180; count++)

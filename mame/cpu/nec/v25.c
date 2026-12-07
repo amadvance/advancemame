@@ -1,28 +1,26 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail, Alex W. Jackson
-/****************************************************************************
-
-    NEC V25 (and V25+) emulator
-
-    Port of MAME 0.264's src/devices/cpu/nec/v25.cpp and v25sfr.cpp to the
-    MAME 0.78 CPU interface, in C. The instructions (v25ops.h) are the ones
-    of MAME's necinstr.hxx and v25instr.hxx, converted by a script.
-
-    A V20 core with:
-    - the registers in 8 banks of the internal RAM (IDA, 256 bytes at IDB),
-      with the special function registers after it (ports, timers,
-      interrupt controller, clock);
-    - the extra V25 instructions (register banks, BRKN/BRKS, FINT...);
-    - the opcode decryption table of the "secure" V25 variants (Toaplan).
-
-    As in MAME: the macro service, DMA, serial ports and the polling of
-    the timers are not emulated, and the cycle counts are the V20 ones.
-
-    The CPU clock of the machine driver is the input clock (the crystal):
-    the CPU runs at clock / PCK, PCK being set by the PRC register (8 after
-    reset), and the timers count input clocks.
-
-****************************************************************************/
+/*
+ * NEC V25 (and V25+) emulator
+ *
+ * Port of MAME 0.264's src/devices/cpu/nec/v25.cpp and v25sfr.cpp to the
+ * MAME 0.78 CPU interface, in C. The instructions (v25ops.h) are the ones
+ * of MAME's necinstr.hxx and v25instr.hxx, converted by a script.
+ *
+ * A V20 core with:
+ * - the registers in 8 banks of the internal RAM (IDA, 256 bytes at IDB),
+ *   with the special function registers after it (ports, timers,
+ *   interrupt controller, clock);
+ * - the extra V25 instructions (register banks, BRKN/BRKS, FINT...);
+ * - the opcode decryption table of the "secure" V25 variants (Toaplan).
+ *
+ * As in MAME: the macro service, DMA, serial ports and the polling of
+ * the timers are not emulated, and the cycle counts are the V20 ones.
+ *
+ * The CPU clock of the machine driver is the input clock (the crystal):
+ * the CPU runs at clock / PCK, PCK being set by the PRC register (8 after
+ * reset), and the timers count input clocks.
+ */
 
 #include <stdio.h>
 #include <stdarg.h>
@@ -127,10 +125,6 @@ typedef enum {
 #endif
 
 
-/***************************************************************************
-    CPU state
-***************************************************************************/
-
 typedef struct
 {
 	/* internal RAM and register banks */
@@ -205,10 +199,6 @@ static write8_handler v25_config_out[MAX_CPU][3];	/* P0, P1, P2 */
 
 static UINT8 parity_table[256];
 
-
-/***************************************************************************
-    macros (MAME's v25priv.ipp)
-***************************************************************************/
 
 #define SetRB(x)        do { V.RBW = (x) << 4; V.RBB = (x) << 5; } while (0)
 
@@ -288,10 +278,6 @@ static UINT8 parity_table[256];
 }
 
 
-/***************************************************************************
-    special function registers and internal data area (v25sfr.cpp)
-***************************************************************************/
-
 static void v25_timer_callback(int param)
 {
 	cpuintrf_push_context(param >> 24);
@@ -299,13 +285,17 @@ static void v25_timer_callback(int param)
 	cpuintrf_pop_context();
 }
 
-/* time of n input clocks */
+/**
+ * Time of n input clocks
+ */
 static double v25_clocks_to_time(unsigned clocks)
 {
 	return (double)clocks * TIME_IN_HZ(Machine->drv->cpu[V.cpunum].cpu_clock);
 }
 
-/* the CPU runs at the input clock / PCK */
+/**
+ * The CPU runs at the input clock / PCK
+ */
 static void v25_update_clock(void)
 {
 	cpunum_set_clockscale(V.cpunum, 1.0 / V.PCK);
@@ -444,7 +434,9 @@ static void prc_w(UINT8 d)
 	v25_update_clock();
 }
 
-/* byte read of the special function registers (IDA 100-1ff) */
+/**
+ * Byte read of the special function registers (IDA 100-1ff)
+ */
 static UINT8 sfr_read(unsigned a)
 {
 	switch (a)
@@ -498,7 +490,9 @@ static UINT8 sfr_read(unsigned a)
 	return 0xff;
 }
 
-/* byte write of the special function registers */
+/**
+ * Byte write of the special function registers
+ */
 static void sfr_write(unsigned a, UINT8 d)
 {
 	switch (a)
@@ -545,7 +539,9 @@ static void sfr_write(unsigned a, UINT8 d)
 	}
 }
 
-/* the internal data area: RAM at 000-0ff, the registers at 100-1ff */
+/**
+ * The internal data area: RAM at 000-0ff, the registers at 100-1ff
+ */
 static UINT8 ida_read_byte(unsigned a)
 {
 	a &= 0x1ff;
@@ -634,10 +630,6 @@ static void v25_write_word(unsigned a, UINT16 d)
 }
 
 
-/***************************************************************************
-    fetch and prefetch
-***************************************************************************/
-
 static void prefetch(void)
 {
 	V.prefetch_count--;
@@ -647,7 +639,8 @@ static void do_prefetch(int previous_ICount)
 {
 	int diff = previous_ICount - (int) v25_ICount;
 
-	/* The implementation is not accurate, but comes close.
+	/*
+	 * The implementation is not accurate, but comes close.
 	 * It does not respect that the V30 will fetch two bytes
 	 * at once directly, but instead uses only 2 cycles instead
 	 * of 4. There are however only very few sources publicly
@@ -707,16 +700,8 @@ static void nec_bankswitch(unsigned bank_num);
 static void nec_trap(void);
 
 
-/***************************************************************************
-    instructions
-***************************************************************************/
-
 #include "v25ops.h"
 
-
-/***************************************************************************
-    interrupts
-***************************************************************************/
 
 static void nec_interrupt(unsigned int_num, int source)
 {
@@ -867,10 +852,6 @@ static void external_int(void)
 }
 
 
-/***************************************************************************
-    CPU interface
-***************************************************************************/
-
 void v25_set_decryption_table(int cpunum, const UINT8 *table)
 {
 	v25_config_table[cpunum] = table;
@@ -994,7 +975,9 @@ void v25_init(int index, int clock, const void *config, int (*irqcallback)(int))
 /* After a state load (with the context of this CPU active): the clock */
 /* divider is set again from the loaded registers. The timers are in the */
 /* state; with a state without them (another build), they are set again from */
-/* the registers and restart from the beginning of their period. */
+/**
+ * The registers and restart from the beginning of their period.
+ */
 static void v25_postload(void)
 {
 	v25_update_clock();
@@ -1257,15 +1240,11 @@ unsigned v25_dasm(char *buffer, unsigned pc)
 	return 1;
 }
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void v25_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + 0:				v25_set_irq_line(0, info->i); break;
 		case CPUINFO_INT_INPUT_STATE + INPUT_LINE_NMI:	v25_set_irq_line(INPUT_LINE_NMI, info->i); break;
 		case CPUINFO_INT_INPUT_STATE + V25_INPUT_LINE_INTP0: v25_set_irq_line(V25_INPUT_LINE_INTP0, info->i); break;
@@ -1301,15 +1280,11 @@ static void v25_set_info(UINT32 state, union cpuinfo *info)
 }
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void v25_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(V);					break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 1;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0xff;							break;
@@ -1355,7 +1330,7 @@ void v25_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + V25_IDB:			info->i = v25_get_reg(V25_IDB);			break;
 		case CPUINFO_INT_REGISTER + V25_PENDING:		info->i = v25_get_reg(V25_PENDING);		break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = v25_set_info;			break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = v25_get_context;		break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = v25_set_context;		break;
@@ -1369,7 +1344,7 @@ void v25_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = NULL;							break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = NULL;							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "V25"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "NEC V-Series"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "MAME 0.264"); break;

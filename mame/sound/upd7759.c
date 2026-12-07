@@ -1,103 +1,97 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller, Mike Balfour, Howie Cohen, Olivier Galibert, Aaron Giles
-/************************************************************
-
-    NEC UPD7759 ADPCM Speech Processor
-    by: Juergen Buchmueller, Mike Balfour, Howie Cohen,
-        Olivier Galibert, and Aaron Giles
-
-*************************************************************
-
-    Description:
-
-    The UPD7759 is a speech processing LSI that utilizes ADPCM to produce
-    speech or other sampled sounds.  It can directly address up to 1Mbit
-    (128k) of external data ROM, or the host CPU can control the speech
-    data transfer.  The UPD7759 is usually hooked up to a 640 kHz clock and
-    has one 8-bit input port, a start pin, a busy pin, and a clock output.
-
-    The chip is composed of 3 parts:
-    - a clock divider
-    - a rom-reading engine
-    - an adpcm engine
-    - a 4-to-9 bit adpcm converter
-
-    The clock divider takes the base 640KHz clock and divides it first
-    by a fixed divisor of 4 and then by a value between 9 and 32.  The
-    result gives a clock between 5KHz and 17.78KHz.  It's probably
-    possible, but not recommended and certainly out-of-spec, to push the
-    chip harder by reducing the divider.
-
-    The rom-reading engine reads one byte every two divided clock cycles.
-    The factor two comes from the fact that a byte has two nibbles, i.e.
-    two samples.
-
-    The apdcm engine takes bytes and interprets them as commands:
-
-        00000000                    sample end
-        00dddddd                    silence
-        01ffffff                    send the 256 following nibbles to the converter
-        10ffffff nnnnnnnn           send the n+1 following nibbles to the converter
-        11---rrr --ffffff nnnnnnnn  send the n+1 following nibbles to the converter, and repeat r+1 times
-
-    "ffffff" is sent to the clock divider to be the base clock for the
-    adpcm converter, i.e., it's the sampling rate.  If the number of
-    nibbles to send is odd the last nibble is ignored.  The commands
-    are always 8-bit aligned.
-
-    "dddddd" is the duration of the silence.  The base speed is unknown,
-    1ms sounds reasonably.  It does not seem linked to the adpcm clock
-    speed because there often is a silence before any 01 or 10 command.
-
-    The adpcm converter converts nibbles into 9-bit DAC values.  It has
-    an internal state of 4 bits that's used in conjunction with the
-    nibble to lookup which of the 256 possible steps is used.  Then
-    the state is changed according to the nibble value.  Essentially, the
-    higher the state, the bigger the steps are, and using big steps
-    increase the state.  Conversely, using small steps reduces the state.
-    This allows the engine to be a little more adaptative than a
-    classical ADPCM algorithm.
-
-    The UPD7759 can run in two modes, master (also known as standalone)
-    and slave.  The mode is selected through the "md" pin.  No known
-    game changes modes on the fly, and it's unsure if that's even
-    possible to do.
-
-
-    Master mode:
-
-    The output of the rom reader is directly connected to the adpcm
-    converter.  The controlling cpu only sends a sample number and the
-    7759 plays it.
-
-    The sample rom has a header at the beginning of the form
-
-        nn 5a a5 69 55
-
-    where nn is the number of the last sample.  This is then followed by
-    a vector of 2-bytes msb-first values, one per sample.  Multiplying
-    them by two gives the sample start offset in the rom.  A 0x00 marks
-    the end of each sample.
-
-    It seems that the UPD7759 reads at least part of the rom header at
-    startup.  Games doing rom banking are careful to reset the chip after
-    each change.
-
-
-    Slave mode:
-
-    The rom reader is completely disconnected.  The input port is
-    connected directly to the adpcm engine.  The first write to the input
-    port activates the engine (the value itself is ignored).  The engine
-    activates the clock output and waits for commands.  The clock speed
-    is unknown, but its probably a divider of 640KHz.  We use 40KHz here
-    because 80KHz crashes altbeast.  The chip probably has an internal
-    fifo to the converter and suspends the clock when the fifo is full.
-    The first command is always 0xFF.  A second 0xFF marks the end of the
-    sample and the engine stops.  OTOH, there is a 0x00 at the end too.
-    Go figure.
-
-*************************************************************/
+/*
+ * NEC UPD7759 ADPCM Speech Processor
+ * by: Juergen Buchmueller, Mike Balfour, Howie Cohen,
+ *     Olivier Galibert, and Aaron Giles
+ *
+ * Description:
+ *
+ * The UPD7759 is a speech processing LSI that utilizes ADPCM to produce
+ * speech or other sampled sounds.  It can directly address up to 1Mbit
+ * (128k) of external data ROM, or the host CPU can control the speech
+ * data transfer.  The UPD7759 is usually hooked up to a 640 kHz clock and
+ * has one 8-bit input port, a start pin, a busy pin, and a clock output.
+ *
+ * The chip is composed of 3 parts:
+ * - a clock divider
+ * - a rom-reading engine
+ * - an adpcm engine
+ * - a 4-to-9 bit adpcm converter
+ *
+ * The clock divider takes the base 640KHz clock and divides it first
+ * by a fixed divisor of 4 and then by a value between 9 and 32.  The
+ * result gives a clock between 5KHz and 17.78KHz.  It's probably
+ * possible, but not recommended and certainly out-of-spec, to push the
+ * chip harder by reducing the divider.
+ *
+ * The rom-reading engine reads one byte every two divided clock cycles.
+ * The factor two comes from the fact that a byte has two nibbles, i.e.
+ * two samples.
+ *
+ * The apdcm engine takes bytes and interprets them as commands:
+ *
+ *     00000000                    sample end
+ *     00dddddd                    silence
+ *     01ffffff                    send the 256 following nibbles to the converter
+ *     10ffffff nnnnnnnn           send the n+1 following nibbles to the converter
+ *     11---rrr --ffffff nnnnnnnn  send the n+1 following nibbles to the converter, and repeat r+1 times
+ *
+ * "ffffff" is sent to the clock divider to be the base clock for the
+ * adpcm converter, i.e., it's the sampling rate.  If the number of
+ * nibbles to send is odd the last nibble is ignored.  The commands
+ * are always 8-bit aligned.
+ *
+ * "dddddd" is the duration of the silence.  The base speed is unknown,
+ * 1ms sounds reasonably.  It does not seem linked to the adpcm clock
+ * speed because there often is a silence before any 01 or 10 command.
+ *
+ * The adpcm converter converts nibbles into 9-bit DAC values.  It has
+ * an internal state of 4 bits that's used in conjunction with the
+ * nibble to lookup which of the 256 possible steps is used.  Then
+ * the state is changed according to the nibble value.  Essentially, the
+ * higher the state, the bigger the steps are, and using big steps
+ * increase the state.  Conversely, using small steps reduces the state.
+ * This allows the engine to be a little more adaptative than a
+ * classical ADPCM algorithm.
+ *
+ * The UPD7759 can run in two modes, master (also known as standalone)
+ * and slave.  The mode is selected through the "md" pin.  No known
+ * game changes modes on the fly, and it's unsure if that's even
+ * possible to do.
+ *
+ * Master mode:
+ *
+ * The output of the rom reader is directly connected to the adpcm
+ * converter.  The controlling cpu only sends a sample number and the
+ * 7759 plays it.
+ *
+ * The sample rom has a header at the beginning of the form
+ *
+ *     nn 5a a5 69 55
+ *
+ * where nn is the number of the last sample.  This is then followed by
+ * a vector of 2-bytes msb-first values, one per sample.  Multiplying
+ * them by two gives the sample start offset in the rom.  A 0x00 marks
+ * the end of each sample.
+ *
+ * It seems that the UPD7759 reads at least part of the rom header at
+ * startup.  Games doing rom banking are careful to reset the chip after
+ * each change.
+ *
+ * Slave mode:
+ *
+ * The rom reader is completely disconnected.  The input port is
+ * connected directly to the adpcm engine.  The first write to the input
+ * port activates the engine (the value itself is ignored).  The engine
+ * activates the clock output and waits for commands.  The clock speed
+ * is unknown, but its probably a divider of 640KHz.  We use 40KHz here
+ * because 80KHz crashes altbeast.  The chip probably has an internal
+ * fifo to the converter and suspends the clock when the fifo is full.
+ * The first command is always 0xFF.  A second 0xFF marks the end of the
+ * sample and the engine stops.  OTOH, there is a 0x00 at the end too.
+ * Go figure.
+ */
 
 #include <math.h>
 
@@ -110,12 +104,6 @@
 #define DEBUG_METHOD	printf
 
 
-
-/************************************************************
-
-    Constants
-
-*************************************************************/
 
 /* step value fractional bits */
 #define FRAC_BITS		20
@@ -141,12 +129,6 @@ enum
 };
 
 
-
-/************************************************************
-
-    Type definitions
-
-*************************************************************/
 
 struct upd7759_chip
 {
@@ -193,12 +175,6 @@ struct upd7759_chip
 
 
 
-/************************************************************
-
-    Local variables
-
-*************************************************************/
-
 const static int upd7759_step[16][16] =
 {
 	{ 0,  0,  1,  2,  3,   5,   7,  10,  0,   0,  -1,  -2,  -3,   -5,   -7,  -10 },
@@ -223,12 +199,6 @@ const static int upd7759_state[16] = { -1, -1, 0, 0, 1, 2, 2, 3, -1, -1, 0, 0, 1
 
 
 
-/************************************************************
-
-    ADPCM sample updater
-
-*************************************************************/
-
 INLINE void update_adpcm(struct upd7759_chip *chip, int data)
 {
 	/* update the sample and the state */
@@ -243,12 +213,6 @@ INLINE void update_adpcm(struct upd7759_chip *chip, int data)
 }
 
 
-
-/************************************************************
-
-    Master chip state machine
-
-*************************************************************/
 
 static void advance_state(struct upd7759_chip *chip)
 {
@@ -272,13 +236,15 @@ static void advance_state(struct upd7759_chip *chip)
 			chip->req_sample = chip->rom ? chip->fifo_in : 0x10;
 			if (DEBUG_STATES) DEBUG_METHOD("UPD7759: req_sample = %02X\n", chip->req_sample);
 
-			/* 35+ cycles after we get here, the /DRQ goes low
-             *     (first byte (number of samples in ROM) should be sent in response)
-             *
-             * (35 is the minimum number of cycles I found during heavy tests.
-             * Depending on the state the chip was in just before the /MD was set to 0 (reset, standby
-             * or just-finished-playing-previous-sample) this number can range from 35 up to ~24000).
-             * It also varies slightly from test to test, but not much - a few cycles at most.) */
+			/*
+			 * 35+ cycles after we get here, the /DRQ goes low
+			 *     (first byte (number of samples in ROM) should be sent in response)
+			 *
+			 * (35 is the minimum number of cycles I found during heavy tests.
+			 * Depending on the state the chip was in just before the /MD was set to 0 (reset, standby
+			 * or just-finished-playing-previous-sample) this number can range from 35 up to ~24000).
+			 * It also varies slightly from test to test, but not much - a few cycles at most.)
+			 */
 			chip->clocks_left = 70;	/* 35 - breaks cotton */
 			chip->state = STATE_FIRST_REQ;
 			break;
@@ -455,12 +421,6 @@ static void advance_state(struct upd7759_chip *chip)
 
 
 
-/************************************************************
-
-    Stream callback
-
-*************************************************************/
-
 static void upd7759_update(void *param, stream_sample_t **inputs, stream_sample_t **_buffer, int samples)
 {
 	struct upd7759_chip *chip = param;
@@ -518,12 +478,6 @@ static void upd7759_update(void *param, stream_sample_t **inputs, stream_sample_
 
 
 
-/************************************************************
-
-    DRQ callback
-
-*************************************************************/
-
 static void upd7759_slave_update(void *param)
 {
 	struct upd7759_chip *chip = param;
@@ -546,12 +500,6 @@ static void upd7759_slave_update(void *param)
 }
 
 
-
-/************************************************************
-
-    Sound startup
-
-*************************************************************/
 
 static void upd7759_reset(struct upd7759_chip *chip)
 {
@@ -622,12 +570,6 @@ static void *upd7759_start(int sndindex, int clock, const void *config)
 }
 
 
-
-/************************************************************
-
-    I/O handlers
-
-*************************************************************/
 
 void upd7759_set_sample_offset_shift(int which, int shift)
 {
@@ -702,12 +644,6 @@ void upd7759_set_bank_base(int which, UINT32 base)
 
 
 
-/************************************************************
-
-    Convenience handlers
-
-*************************************************************/
-
 WRITE8_HANDLER(upd7759_0_start_w)
 {
 	upd7759_start_w(0,data);
@@ -735,10 +671,6 @@ READ8_HANDLER(upd7759_0_busy_r)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void upd7759_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -752,15 +684,15 @@ void upd7759_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = upd7759_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = upd7759_start;			break;
 		case SNDINFO_PTR_STOP:							/* Nothing */							break;
 		case SNDINFO_PTR_RESET:							/* Nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "UPD7759";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "NEC ADPCM";					break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

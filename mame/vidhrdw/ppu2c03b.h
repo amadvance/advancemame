@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi, Brad Oliver
-/******************************************************************************
-
-    Nintendo 2C03B PPU emulation.
-
-    Written by Ernesto Corvi.
-    This code is heavily based on Brad Oliver's MESS implementation.
-
-******************************************************************************/
+/*
+ * Nintendo 2C03B PPU emulation.
+ *
+ * Written by Ernesto Corvi.
+ * This code is heavily based on Brad Oliver's MESS implementation.
+ */
 #ifndef __PPU_2C03B_H__
 #define __PPU_2C03B_H__
 
@@ -86,7 +84,7 @@ void ppu2c03b_set_scanline_callback( int num, ppu2c03b_scanline_cb cb );
 void ppu2c03b_set_vidaccess_callback( int num, ppu2c03b_vidaccess_cb cb );
 void ppu2c03b_set_scanlines_per_frame( int num, int scanlines );
 
-//27/12/2002
+/* 27/12/2002 */
 extern void (*ppu_latch)( offs_t offset );
 
 void ppu2c03b_w( int num, int offset, int data );

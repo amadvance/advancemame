@@ -1,24 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller,Ernesto Corvi
-/*****************************************************************************
+/*
+ * Portable Z8000(2) emulator
+ * Opcode functions
  *
- *   z8000ops.c
- *   Portable Z8000(2) emulator
- *   Opcode functions
- *
- *   Copyright (c) 1998 Juergen Buchmueller, all rights reserved.
- *   Bug fixes and MSB_FIRST compliance Ernesto Corvi.
- *
- *****************************************************************************/
+ * Copyright (c) 1998 Juergen Buchmueller, all rights reserved.
+ * Bug fixes and MSB_FIRST compliance Ernesto Corvi.
+ */
 
-/******************************************
- helper functions
- ******************************************/
-
-/******************************************
- check new fcw for switch to system mode
- and swap stack pointer if needed
- ******************************************/
+/**
+ * Check new fcw for switch to system mode
+ * and swap stack pointer if needed
+ */
 INLINE void CHANGE_FCW(UINT16 fcw)
 {
 	if (fcw & F_S_N) {			/* system mode now? */
@@ -100,10 +93,10 @@ INLINE UINT32 POPL(UINT8 src)
 #define CHK_SUBL_V if (((~value & dest & ~result) | (value & ~dest & result)) & S32) SET_V
 
 
-/******************************************
- add byte
- flags:  CZSVDH
- ******************************************/
+/**
+ * Add byte
+ * flags:  CZSVDH
+ */
 INLINE UINT8 ADDB(UINT8 dest, UINT8 value)
 {
 	UINT8 result = dest + value;
@@ -116,10 +109,10 @@ INLINE UINT8 ADDB(UINT8 dest, UINT8 value)
 	return result;
 }
 
-/******************************************
- add word
- flags:  CZSV--
- ******************************************/
+/**
+ * Add word
+ * flags:  CZSV--
+ */
 INLINE UINT16 ADDW(UINT16 dest, UINT16 value)
 {
 	UINT16 result = dest + value;
@@ -130,10 +123,10 @@ INLINE UINT16 ADDW(UINT16 dest, UINT16 value)
 	return result;
 }
 
-/******************************************
- add long
- flags:  CZSV--
- ******************************************/
+/**
+ * Add long
+ * flags:  CZSV--
+ */
 INLINE UINT32 ADDL(UINT32 dest, UINT32 value)
 {
 	UINT32 result = dest + value;
@@ -144,10 +137,10 @@ INLINE UINT32 ADDL(UINT32 dest, UINT32 value)
 	return result;
 }
 
-/******************************************
- add with carry byte
- flags:  CZSVDH
- ******************************************/
+/**
+ * Add with carry byte
+ * flags:  CZSVDH
+ */
 INLINE UINT8 ADCB(UINT8 dest, UINT8 value)
 {
 	UINT8 result = dest + value + GET_C;
@@ -160,10 +153,10 @@ INLINE UINT8 ADCB(UINT8 dest, UINT8 value)
 	return result;
 }
 
-/******************************************
- add with carry word
- flags:  CZSV--
- ******************************************/
+/**
+ * Add with carry word
+ * flags:  CZSV--
+ */
 INLINE UINT16 ADCW(UINT16 dest, UINT16 value)
 {
 	UINT16 result = dest + value + GET_C;
@@ -174,10 +167,10 @@ INLINE UINT16 ADCW(UINT16 dest, UINT16 value)
 	return result;
 }
 
-/******************************************
- subtract byte
- flags:  CZSVDH
- ******************************************/
+/**
+ * Subtract byte
+ * flags:  CZSVDH
+ */
 INLINE UINT8 SUBB(UINT8 dest, UINT8 value)
 {
 	UINT8 result = dest - value;
@@ -190,10 +183,10 @@ INLINE UINT8 SUBB(UINT8 dest, UINT8 value)
 	return result;
 }
 
-/******************************************
- subtract word
- flags:  CZSV--
- ******************************************/
+/**
+ * Subtract word
+ * flags:  CZSV--
+ */
 INLINE UINT16 SUBW(UINT16 dest, UINT16 value)
 {
 	UINT16 result = dest - value;
@@ -204,10 +197,10 @@ INLINE UINT16 SUBW(UINT16 dest, UINT16 value)
 	return result;
 }
 
-/******************************************
- subtract long
- flags:  CZSV--
- ******************************************/
+/**
+ * Subtract long
+ * flags:  CZSV--
+ */
 INLINE UINT32 SUBL(UINT32 dest, UINT32 value)
 {
 	UINT32 result = dest - value;
@@ -218,10 +211,10 @@ INLINE UINT32 SUBL(UINT32 dest, UINT32 value)
 	return result;
 }
 
-/******************************************
- subtract with carry byte
- flags:  CZSVDH
- ******************************************/
+/**
+ * Subtract with carry byte
+ * flags:  CZSVDH
+ */
 INLINE UINT8 SBCB(UINT8 dest, UINT8 value)
 {
 	UINT8 result = dest - value - GET_C;
@@ -234,10 +227,10 @@ INLINE UINT8 SBCB(UINT8 dest, UINT8 value)
 	return result;
 }
 
-/******************************************
- subtract with carry word
- flags:  CZSV--
- ******************************************/
+/**
+ * Subtract with carry word
+ * flags:  CZSV--
+ */
 INLINE UINT16 SBCW(UINT16 dest, UINT16 value)
 {
 	UINT16 result = dest - value - GET_C;
@@ -248,10 +241,10 @@ INLINE UINT16 SBCW(UINT16 dest, UINT16 value)
 	return result;
 }
 
-/******************************************
- logical or byte
- flags:  -ZSP--
- ******************************************/
+/**
+ * Logical or byte
+ * flags:  -ZSP--
+ */
 INLINE UINT8 ORB(UINT8 dest, UINT8 value)
 {
 	UINT8 result = dest | value;
@@ -260,10 +253,10 @@ INLINE UINT8 ORB(UINT8 dest, UINT8 value)
 	return result;
 }
 
-/******************************************
- logical or word
- flags:  -ZS---
- ******************************************/
+/**
+ * Logical or word
+ * flags:  -ZS---
+ */
 INLINE UINT16 ORW(UINT16 dest, UINT16 value)
 {
 	UINT16 result = dest | value;
@@ -272,10 +265,10 @@ INLINE UINT16 ORW(UINT16 dest, UINT16 value)
 	return result;
 }
 
-/******************************************
- logical and byte
- flags:  -ZSP--
- ******************************************/
+/**
+ * Logical and byte
+ * flags:  -ZSP--
+ */
 INLINE UINT8 ANDB(UINT8 dest, UINT8 value)
 {
 	UINT8 result = dest & value;
@@ -284,10 +277,10 @@ INLINE UINT8 ANDB(UINT8 dest, UINT8 value)
 	return result;
 }
 
-/******************************************
- logical and word
- flags:  -ZS---
- ******************************************/
+/**
+ * Logical and word
+ * flags:  -ZS---
+ */
 INLINE UINT16 ANDW(UINT16 dest, UINT16 value)
 {
 	UINT16 result = dest & value;
@@ -296,10 +289,10 @@ INLINE UINT16 ANDW(UINT16 dest, UINT16 value)
 	return result;
 }
 
-/******************************************
- logical exclusive or byte
- flags:  -ZSP--
- ******************************************/
+/**
+ * Logical exclusive or byte
+ * flags:  -ZSP--
+ */
 INLINE UINT8 XORB(UINT8 dest, UINT8 value)
 {
 	UINT8 result = dest ^ value;
@@ -308,10 +301,10 @@ INLINE UINT8 XORB(UINT8 dest, UINT8 value)
 	return result;
 }
 
-/******************************************
- logical exclusive or word
- flags:  -ZS---
- ******************************************/
+/**
+ * Logical exclusive or word
+ * flags:  -ZS---
+ */
 INLINE UINT16 XORW(UINT16 dest, UINT16 value)
 {
 	UINT16 result = dest ^ value;
@@ -321,10 +314,10 @@ INLINE UINT16 XORW(UINT16 dest, UINT16 value)
 }
 
 
-/******************************************
- compare byte
- flags:  CZSV--
- ******************************************/
+/**
+ * Compare byte
+ * flags:  CZSV--
+ */
 INLINE void CPB(UINT8 dest, UINT8 value)
 {
 	UINT8 result = dest - value;
@@ -334,10 +327,10 @@ INLINE void CPB(UINT8 dest, UINT8 value)
 	CHK_SUBB_V;
 }
 
-/******************************************
- compare word
- flags:  CZSV--
- ******************************************/
+/**
+ * Compare word
+ * flags:  CZSV--
+ */
 INLINE void CPW(UINT16 dest, UINT16 value)
 {
 	UINT16 result = dest - value;
@@ -347,10 +340,10 @@ INLINE void CPW(UINT16 dest, UINT16 value)
 	CHK_SUBW_V;
 }
 
-/******************************************
- compare long
- flags:  CZSV--
- ******************************************/
+/**
+ * Compare long
+ * flags:  CZSV--
+ */
 INLINE void CPL(UINT32 dest, UINT32 value)
 {
 	UINT32 result = dest - value;
@@ -360,10 +353,10 @@ INLINE void CPL(UINT32 dest, UINT32 value)
 	CHK_SUBL_V;
 }
 
-/******************************************
- complement byte
- flags: -ZSP--
- ******************************************/
+/**
+ * Complement byte
+ * flags: -ZSP--
+ */
 INLINE UINT8 COMB(UINT8 dest)
 {
 	UINT8 result = ~dest;
@@ -372,10 +365,10 @@ INLINE UINT8 COMB(UINT8 dest)
 	return result;
 }
 
-/******************************************
- complement word
- flags: -ZS---
- ******************************************/
+/**
+ * Complement word
+ * flags: -ZS---
+ */
 INLINE UINT16 COMW(UINT16 dest)
 {
 	UINT16 result = ~dest;
@@ -384,10 +377,10 @@ INLINE UINT16 COMW(UINT16 dest)
 	return result;
 }
 
-/******************************************
- negate byte
- flags:  CZSV--
- ******************************************/
+/**
+ * Negate byte
+ * flags:  CZSV--
+ */
 INLINE UINT8 NEGB(UINT8 dest)
 {
 	UINT8 result = (UINT8) -dest;
@@ -398,10 +391,10 @@ INLINE UINT8 NEGB(UINT8 dest)
 	return result;
 }
 
-/******************************************
- negate word
- flags:  CZSV--
- ******************************************/
+/**
+ * Negate word
+ * flags:  CZSV--
+ */
 INLINE UINT16 NEGW(UINT16 dest)
 {
 	UINT16 result = (UINT16) -dest;
@@ -412,40 +405,40 @@ INLINE UINT16 NEGW(UINT16 dest)
 	return result;
 }
 
-/******************************************
- test byte
- flags:  -ZSP--
- ******************************************/
+/**
+ * Test byte
+ * flags:  -ZSP--
+ */
 INLINE void TESTB(UINT8 result)
 {
 	CLR_ZSP;
 	CHK_XXXB_ZSP;	/* set Z and S flags for result byte       */
 }
 
-/******************************************
- test word
- flags:  -ZS---
- ******************************************/
+/**
+ * Test word
+ * flags:  -ZS---
+ */
 INLINE void TESTW(UINT16 dest)
 {
 	CLR_ZS;
     if (!dest) SET_Z; else if (dest & S16) SET_S;
 }
 
-/******************************************
- test long
- flags:  -ZS---
- ******************************************/
+/**
+ * Test long
+ * flags:  -ZS---
+ */
 INLINE void TESTL(UINT32 dest)
 {
 	CLR_ZS;
 	if (!dest) SET_Z; else if (dest & S32) SET_S;
 }
 
-/******************************************
- increment byte
- flags: -ZSV--
- ******************************************/
+/**
+ * Increment byte
+ * flags: -ZSV--
+ */
 INLINE UINT8 INCB(UINT8 dest, UINT8 value)
 {
     UINT8 result = dest + value;
@@ -455,10 +448,10 @@ INLINE UINT8 INCB(UINT8 dest, UINT8 value)
 	return result;
 }
 
-/******************************************
- increment word
- flags: -ZSV--
- ******************************************/
+/**
+ * Increment word
+ * flags: -ZSV--
+ */
 INLINE UINT16 INCW(UINT16 dest, UINT16 value)
 {
     UINT16 result = dest + value;
@@ -468,10 +461,10 @@ INLINE UINT16 INCW(UINT16 dest, UINT16 value)
 	return result;
 }
 
-/******************************************
- decrement byte
- flags: -ZSV--
- ******************************************/
+/**
+ * Decrement byte
+ * flags: -ZSV--
+ */
 INLINE UINT8 DECB(UINT8 dest, UINT8 value)
 {
     UINT8 result = dest - value;
@@ -481,10 +474,10 @@ INLINE UINT8 DECB(UINT8 dest, UINT8 value)
 	return result;
 }
 
-/******************************************
- decrement word
- flags: -ZSV--
- ******************************************/
+/**
+ * Decrement word
+ * flags: -ZSV--
+ */
 INLINE UINT16 DECW(UINT16 dest, UINT16 value)
 {
     UINT16 result = dest - value;
@@ -494,10 +487,10 @@ INLINE UINT16 DECW(UINT16 dest, UINT16 value)
 	return result;
 }
 
-/******************************************
- multiply words
- flags:  CZSV--
- ******************************************/
+/**
+ * Multiply words
+ * flags:  CZSV--
+ */
 INLINE UINT32 MULTW(UINT16 dest, UINT16 value)
 {
 	UINT32 result = (INT32)(INT16)dest * (INT16)value;
@@ -512,10 +505,10 @@ INLINE UINT32 MULTW(UINT16 dest, UINT16 value)
 	return result;
 }
 
-/******************************************
- multiply longs
- flags:  CZSV--
- ******************************************/
+/**
+ * Multiply longs
+ * flags:  CZSV--
+ */
 INLINE UINT64 MULTL(UINT32 dest, UINT32 value)
 {
 	UINT64 result = (INT64)(INT32)dest * (INT32)value;
@@ -536,10 +529,10 @@ INLINE UINT64 MULTL(UINT32 dest, UINT32 value)
 	return result;
 }
 
-/******************************************
- divide long by word
- flags: CZSV--
- ******************************************/
+/**
+ * Divide long by word
+ * flags: CZSV--
+ */
 INLINE UINT32 DIVW(UINT32 dest, UINT16 value)
 {
 	UINT32 result = dest;
@@ -580,10 +573,10 @@ INLINE UINT32 DIVW(UINT32 dest, UINT16 value)
 	return result;
 }
 
-/******************************************
- divide quad word by long
- flags: CZSV--
- ******************************************/
+/**
+ * Divide quad word by long
+ * flags: CZSV--
+ */
 INLINE UINT64 DIVL(UINT64 dest, UINT32 value)
 {
 	UINT64 result = dest;
@@ -624,10 +617,10 @@ INLINE UINT64 DIVL(UINT64 dest, UINT32 value)
 	return result;
 }
 
-/******************************************
- rotate left byte
- flags:  CZSV--
- ******************************************/
+/**
+ * Rotate left byte
+ * flags:  CZSV--
+ */
 INLINE UINT8 RLB(UINT8 dest, UINT8 twice)
 {
 	UINT8 result = (dest << 1) | (dest >> 7);
@@ -639,10 +632,10 @@ INLINE UINT8 RLB(UINT8 dest, UINT8 twice)
 	return result;
 }
 
-/******************************************
- rotate left word
- flags:  CZSV--
- ******************************************/
+/**
+ * Rotate left word
+ * flags:  CZSV--
+ */
 INLINE UINT16 RLW(UINT16 dest, UINT8 twice)
 {
 	UINT16 result = (dest << 1) | (dest >> 15);
@@ -654,10 +647,10 @@ INLINE UINT16 RLW(UINT16 dest, UINT8 twice)
 	return result;
 }
 
-/******************************************
- rotate left through carry byte
- flags:  CZSV--
- ******************************************/
+/**
+ * Rotate left through carry byte
+ * flags:  CZSV--
+ */
 INLINE UINT8 RLCB(UINT8 dest, UINT8 twice)
 {
     UINT8 c = dest & S08;
@@ -674,10 +667,10 @@ INLINE UINT8 RLCB(UINT8 dest, UINT8 twice)
 	return result;
 }
 
-/******************************************
- rotate left through carry word
- flags:  CZSV--
- ******************************************/
+/**
+ * Rotate left through carry word
+ * flags:  CZSV--
+ */
 INLINE UINT16 RLCW(UINT16 dest, UINT8 twice)
 {
     UINT16 c = dest & S16;
@@ -694,10 +687,10 @@ INLINE UINT16 RLCW(UINT16 dest, UINT8 twice)
 	return result;
 }
 
-/******************************************
- rotate right byte
- flags:  CZSV--
- ******************************************/
+/**
+ * Rotate right byte
+ * flags:  CZSV--
+ */
 INLINE UINT8 RRB(UINT8 dest, UINT8 twice)
 {
 	UINT8 result = (dest >> 1) | (dest << 7);
@@ -708,10 +701,10 @@ INLINE UINT8 RRB(UINT8 dest, UINT8 twice)
 	return result;
 }
 
-/******************************************
- rotate right word
- flags:  CZSV--
- ******************************************/
+/**
+ * Rotate right word
+ * flags:  CZSV--
+ */
 INLINE UINT16 RRW(UINT16 dest, UINT8 twice)
 {
 	UINT16 result = (dest >> 1) | (dest << 15);
@@ -722,10 +715,10 @@ INLINE UINT16 RRW(UINT16 dest, UINT8 twice)
 	return result;
 }
 
-/******************************************
- rotate right through carry byte
- flags:  CZSV--
- ******************************************/
+/**
+ * Rotate right through carry byte
+ * flags:  CZSV--
+ */
 INLINE UINT8 RRCB(UINT8 dest, UINT8 twice)
 {
 	UINT8 c = dest & 1;
@@ -742,10 +735,10 @@ INLINE UINT8 RRCB(UINT8 dest, UINT8 twice)
 	return result;
 }
 
-/******************************************
- rotate right through carry word
- flags:  CZSV--
- ******************************************/
+/**
+ * Rotate right through carry word
+ * flags:  CZSV--
+ */
 INLINE UINT16 RRCW(UINT16 dest, UINT8 twice)
 {
 	UINT16 c = dest & 1;
@@ -762,10 +755,10 @@ INLINE UINT16 RRCW(UINT16 dest, UINT8 twice)
 	return result;
 }
 
-/******************************************
- shift dynamic arithmetic byte
- flags:  CZSV--
- ******************************************/
+/**
+ * Shift dynamic arithmetic byte
+ * flags:  CZSV--
+ */
 INLINE UINT8 SDAB(UINT8 dest, INT8 count)
 {
 	INT8 result = (INT8) dest;
@@ -787,10 +780,10 @@ INLINE UINT8 SDAB(UINT8 dest, INT8 count)
 	return (UINT8)result;
 }
 
-/******************************************
- shift dynamic arithmetic word
- flags:  CZSV--
- ******************************************/
+/**
+ * Shift dynamic arithmetic word
+ * flags:  CZSV--
+ */
 INLINE UINT16 SDAW(UINT16 dest, INT8 count)
 {
 	INT16 result = (INT16) dest;
@@ -812,10 +805,10 @@ INLINE UINT16 SDAW(UINT16 dest, INT8 count)
 	return (UINT16)result;
 }
 
-/******************************************
- shift dynamic arithmetic long
- flags:  CZSV--
- ******************************************/
+/**
+ * Shift dynamic arithmetic long
+ * flags:  CZSV--
+ */
 INLINE UINT32 SDAL(UINT32 dest, INT8 count)
 {
 	INT32 result = (INT32) dest;
@@ -837,10 +830,10 @@ INLINE UINT32 SDAL(UINT32 dest, INT8 count)
 	return (UINT32) result;
 }
 
-/******************************************
- shift dynamic logic byte
- flags:  CZSV--
- ******************************************/
+/**
+ * Shift dynamic logic byte
+ * flags:  CZSV--
+ */
 INLINE UINT8 SDLB(UINT8 dest, INT8 count)
 {
 	UINT8 result = dest;
@@ -862,10 +855,10 @@ INLINE UINT8 SDLB(UINT8 dest, INT8 count)
 	return result;
 }
 
-/******************************************
- shift dynamic logic word
- flags:  CZSV--
- ******************************************/
+/**
+ * Shift dynamic logic word
+ * flags:  CZSV--
+ */
 INLINE UINT16 SDLW(UINT16 dest, INT8 count)
 {
 	UINT16 result = dest;
@@ -887,10 +880,10 @@ INLINE UINT16 SDLW(UINT16 dest, INT8 count)
 	return result;
 }
 
-/******************************************
- shift dynamic logic long
- flags:  CZSV--
- ******************************************/
+/**
+ * Shift dynamic logic long
+ * flags:  CZSV--
+ */
 INLINE UINT32 SDLL(UINT32 dest, INT8 count)
 {
 	UINT32 result = dest;
@@ -912,10 +905,10 @@ INLINE UINT32 SDLL(UINT32 dest, INT8 count)
 	return result;
 }
 
-/******************************************
- shift left arithmetic byte
- flags:  CZSV--
- ******************************************/
+/**
+ * Shift left arithmetic byte
+ * flags:  CZSV--
+ */
 INLINE UINT8 SLAB(UINT8 dest, UINT8 count)
 {
     UINT8 c = (count) ? (dest << (count - 1)) & S08 : 0;
@@ -927,10 +920,10 @@ INLINE UINT8 SLAB(UINT8 dest, UINT8 count)
 	return result;
 }
 
-/******************************************
- shift left arithmetic word
- flags:  CZSV--
- ******************************************/
+/**
+ * Shift left arithmetic word
+ * flags:  CZSV--
+ */
 INLINE UINT16 SLAW(UINT16 dest, UINT8 count)
 {
     UINT16 c = (count) ? (dest << (count - 1)) & S16 : 0;
@@ -942,10 +935,10 @@ INLINE UINT16 SLAW(UINT16 dest, UINT8 count)
 	return result;
 }
 
-/******************************************
- shift left arithmetic long
- flags:  CZSV--
- ******************************************/
+/**
+ * Shift left arithmetic long
+ * flags:  CZSV--
+ */
 INLINE UINT32 SLAL(UINT32 dest, UINT8 count)
 {
     UINT32 c = (count) ? (dest << (count - 1)) & S32 : 0;
@@ -957,10 +950,10 @@ INLINE UINT32 SLAL(UINT32 dest, UINT8 count)
 	return result;
 }
 
-/******************************************
- shift left logic byte
- flags:  CZS---
- ******************************************/
+/**
+ * Shift left logic byte
+ * flags:  CZS---
+ */
 INLINE UINT8 SLLB(UINT8 dest, UINT8 count)
 {
     UINT8 c = (count) ? (dest << (count - 1)) & S08 : 0;
@@ -971,10 +964,10 @@ INLINE UINT8 SLLB(UINT8 dest, UINT8 count)
 	return result;
 }
 
-/******************************************
- shift left logic word
- flags:  CZS---
- ******************************************/
+/**
+ * Shift left logic word
+ * flags:  CZS---
+ */
 INLINE UINT16 SLLW(UINT16 dest, UINT8 count)
 {
     UINT16 c = (count) ? (dest << (count - 1)) & S16 : 0;
@@ -985,10 +978,10 @@ INLINE UINT16 SLLW(UINT16 dest, UINT8 count)
 	return result;
 }
 
-/******************************************
- shift left logic long
- flags:  CZS---
- ******************************************/
+/**
+ * Shift left logic long
+ * flags:  CZS---
+ */
 INLINE UINT32 SLLL(UINT32 dest, UINT8 count)
 {
     UINT32 c = (count) ? (dest << (count - 1)) & S32 : 0;
@@ -999,10 +992,10 @@ INLINE UINT32 SLLL(UINT32 dest, UINT8 count)
 	return result;
 }
 
-/******************************************
- shift right arithmetic byte
- flags:  CZSV--
- ******************************************/
+/**
+ * Shift right arithmetic byte
+ * flags:  CZSV--
+ */
 INLINE UINT8 SRAB(UINT8 dest, UINT8 count)
 {
 	UINT8 c = (count) ? ((INT8)dest >> (count - 1)) & 1 : 0;
@@ -1013,10 +1006,10 @@ INLINE UINT8 SRAB(UINT8 dest, UINT8 count)
 	return result;
 }
 
-/******************************************
- shift right arithmetic word
- flags:  CZSV--
- ******************************************/
+/**
+ * Shift right arithmetic word
+ * flags:  CZSV--
+ */
 INLINE UINT16 SRAW(UINT16 dest, UINT8 count)
 {
 	UINT8 c = (count) ? ((INT16)dest >> (count - 1)) & 1 : 0;
@@ -1027,10 +1020,10 @@ INLINE UINT16 SRAW(UINT16 dest, UINT8 count)
 	return result;
 }
 
-/******************************************
- shift right arithmetic long
- flags:  CZSV--
- ******************************************/
+/**
+ * Shift right arithmetic long
+ * flags:  CZSV--
+ */
 INLINE UINT32 SRAL(UINT32 dest, UINT8 count)
 {
 	UINT8 c = (count) ? ((INT32)dest >> (count - 1)) & 1 : 0;
@@ -1041,10 +1034,10 @@ INLINE UINT32 SRAL(UINT32 dest, UINT8 count)
 	return result;
 }
 
-/******************************************
- shift right logic byte
- flags:  CZSV--
- ******************************************/
+/**
+ * Shift right logic byte
+ * flags:  CZSV--
+ */
 INLINE UINT8 SRLB(UINT8 dest, UINT8 count)
 {
 	UINT8 c = (count) ? (dest >> (count - 1)) & 1 : 0;
@@ -1055,10 +1048,10 @@ INLINE UINT8 SRLB(UINT8 dest, UINT8 count)
 	return result;
 }
 
-/******************************************
- shift right logic word
- flags:  CZSV--
- ******************************************/
+/**
+ * Shift right logic word
+ * flags:  CZSV--
+ */
 INLINE UINT16 SRLW(UINT16 dest, UINT8 count)
 {
 	UINT8 c = (count) ? (dest >> (count - 1)) & 1 : 0;
@@ -1069,10 +1062,10 @@ INLINE UINT16 SRLW(UINT16 dest, UINT8 count)
 	return result;
 }
 
-/******************************************
- shift right logic long
- flags:  CZSV--
- ******************************************/
+/**
+ * Shift right logic long
+ * flags:  CZSV--
+ */
 INLINE UINT32 SRLL(UINT32 dest, UINT8 count)
 {
 	UINT8 c = (count) ? (dest >> (count - 1)) & 1 : 0;
@@ -1083,19 +1076,19 @@ INLINE UINT32 SRLL(UINT32 dest, UINT8 count)
 	return result;
 }
 
-/******************************************
- invalid
- flags:  ------
- ******************************************/
+/**
+ * Invalid
+ * flags:  ------
+ */
 static void  zinvalid(void)
 {
 	logerror("Z8000 invalid opcode %04x: %04x\n", PC, Z.op[0]);
 }
 
-/******************************************
- addb    rbd,imm8
- flags:  CZSVDH
- ******************************************/
+/**
+ * Addb    rbd,imm8
+ * flags:  CZSVDH
+ */
 static void  Z00_0000_dddd_imm8(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1103,10 +1096,10 @@ static void  Z00_0000_dddd_imm8(void)
 	RB(dst) = ADDB( RB(dst), imm8);
 }
 
-/******************************************
- addb    rbd,@rs
- flags:  CZSVDH
- ******************************************/
+/**
+ * Addb    rbd,@rs
+ * flags:  CZSVDH
+ */
 static void Z00_ssN0_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1114,10 +1107,10 @@ static void Z00_ssN0_dddd(void)
 	RB(dst) = ADDB( RB(dst), RDMEM_B(RW(src)) );
 }
 
-/******************************************
- add     rd,imm16
- flags:  CZSV--
- ******************************************/
+/**
+ * Add     rd,imm16
+ * flags:  CZSV--
+ */
 static void Z01_0000_dddd_imm16(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1125,10 +1118,10 @@ static void Z01_0000_dddd_imm16(void)
 	RW(dst) = ADDW( RW(dst), imm16 );
 }
 
-/******************************************
- add     rd,@rs
- flags:  CZSV--
- ******************************************/
+/**
+ * Add     rd,@rs
+ * flags:  CZSV--
+ */
 static void Z01_ssN0_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1136,10 +1129,10 @@ static void Z01_ssN0_dddd(void)
 	RW(dst) = ADDW( RW(dst), RDMEM_W(RW(src)) );
 }
 
-/******************************************
- subb    rbd,imm8
- flags:  CZSVDH
- ******************************************/
+/**
+ * Subb    rbd,imm8
+ * flags:  CZSVDH
+ */
 static void Z02_0000_dddd_imm8(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1147,10 +1140,10 @@ static void Z02_0000_dddd_imm8(void)
 	RB(dst) = SUBB( RB(dst), imm8 );
 }
 
-/******************************************
- subb    rbd,@rs
- flags:  CZSVDH
- ******************************************/
+/**
+ * Subb    rbd,@rs
+ * flags:  CZSVDH
+ */
 static void Z02_ssN0_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1158,10 +1151,10 @@ static void Z02_ssN0_dddd(void)
 	RB(dst) = SUBB( RB(dst), RDMEM_B(RW(src)) ); /* EHC */
 }
 
-/******************************************
- sub     rd,imm16
- flags:  CZSV--
- ******************************************/
+/**
+ * Sub     rd,imm16
+ * flags:  CZSV--
+ */
 static void Z03_0000_dddd_imm16(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1169,10 +1162,10 @@ static void Z03_0000_dddd_imm16(void)
 	RW(dst) = SUBW( RW(dst), imm16 );
 }
 
-/******************************************
- sub     rd,@rs
- flags:  CZSV--
- ******************************************/
+/**
+ * Sub     rd,@rs
+ * flags:  CZSV--
+ */
 static void Z03_ssN0_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1180,10 +1173,10 @@ static void Z03_ssN0_dddd(void)
 	RW(dst) = SUBW( RW(dst), RDMEM_W(RW(src)) );
 }
 
-/******************************************
- orb     rbd,imm8
- flags:  CZSP--
- ******************************************/
+/**
+ * Orb     rbd,imm8
+ * flags:  CZSP--
+ */
 static void Z04_0000_dddd_imm8(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1191,10 +1184,10 @@ static void Z04_0000_dddd_imm8(void)
 	RB(dst) = ORB( RB(dst), imm8 );
 }
 
-/******************************************
- orb     rbd,@rs
- flags:  CZSP--
- ******************************************/
+/**
+ * Orb     rbd,@rs
+ * flags:  CZSP--
+ */
 static void Z04_ssN0_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1202,10 +1195,10 @@ static void Z04_ssN0_dddd(void)
 	RB(dst) = ORB( RB(dst), RDMEM_B(RW(src)) );
 }
 
-/******************************************
- or      rd,imm16
- flags:  CZS---
- ******************************************/
+/**
+ * Or      rd,imm16
+ * flags:  CZS---
+ */
 static void Z05_0000_dddd_imm16(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1213,10 +1206,10 @@ static void Z05_0000_dddd_imm16(void)
 	RW(dst) = ORW( RW(dst), imm16 );
 }
 
-/******************************************
- or      rd,@rs
- flags:  CZS---
- ******************************************/
+/**
+ * Or      rd,@rs
+ * flags:  CZS---
+ */
 static void Z05_ssN0_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1224,10 +1217,10 @@ static void Z05_ssN0_dddd(void)
 	RW(dst) = ORW( RW(dst), RDMEM_W(RW(src)) );
 }
 
-/******************************************
- andb    rbd,imm8
- flags:  -ZSP--
- ******************************************/
+/**
+ * Andb    rbd,imm8
+ * flags:  -ZSP--
+ */
 static void Z06_0000_dddd_imm8(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1235,10 +1228,10 @@ static void Z06_0000_dddd_imm8(void)
 	RB(dst) = ANDB( RB(dst), imm8 );
 }
 
-/******************************************
- andb    rbd,@rs
- flags:  -ZSP--
- ******************************************/
+/**
+ * Andb    rbd,@rs
+ * flags:  -ZSP--
+ */
 static void Z06_ssN0_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1246,10 +1239,10 @@ static void Z06_ssN0_dddd(void)
 	RB(dst) = ANDB( RB(dst), RDMEM_B(RW(src)) );
 }
 
-/******************************************
- and     rd,imm16
- flags:  -ZS---
- ******************************************/
+/**
+ * And     rd,imm16
+ * flags:  -ZS---
+ */
 static void Z07_0000_dddd_imm16(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1257,10 +1250,10 @@ static void Z07_0000_dddd_imm16(void)
 	RW(dst) = ANDW( RW(dst), imm16 );
 }
 
-/******************************************
- and     rd,@rs
- flags:  -ZS---
- ******************************************/
+/**
+ * And     rd,@rs
+ * flags:  -ZS---
+ */
 static void Z07_ssN0_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1268,10 +1261,10 @@ static void Z07_ssN0_dddd(void)
 	RW(dst) = ANDW( RW(dst), RDMEM_W(RW(src)) );
 }
 
-/******************************************
- xorb    rbd,imm8
- flags:  -ZSP--
- ******************************************/
+/**
+ * Xorb    rbd,imm8
+ * flags:  -ZSP--
+ */
 static void Z08_0000_dddd_imm8(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1279,10 +1272,10 @@ static void Z08_0000_dddd_imm8(void)
 	RB(dst) = XORB(RB(dst), imm8);
 }
 
-/******************************************
- xorb    rbd,@rs
- flags:  -ZSP--
- ******************************************/
+/**
+ * Xorb    rbd,@rs
+ * flags:  -ZSP--
+ */
 static void Z08_ssN0_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1290,10 +1283,10 @@ static void Z08_ssN0_dddd(void)
 	RB(dst) = XORB( RB(dst), RDMEM_B(RW(src)) );
 }
 
-/******************************************
- xor     rd,imm16
- flags:  -ZS---
- ******************************************/
+/**
+ * Xor     rd,imm16
+ * flags:  -ZS---
+ */
 static void Z09_0000_dddd_imm16(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1301,10 +1294,10 @@ static void Z09_0000_dddd_imm16(void)
 	RW(dst) = XORW( RW(dst), imm16 );
 }
 
-/******************************************
- xor     rd,@rs
- flags:  -ZS---
- ******************************************/
+/**
+ * Xor     rd,@rs
+ * flags:  -ZS---
+ */
 static void Z09_ssN0_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1312,10 +1305,10 @@ static void Z09_ssN0_dddd(void)
 	RW(dst) = XORW( RW(dst), RDMEM_W(RW(src)) );
 }
 
-/******************************************
- cpb     rbd,imm8
- flags:  CZSV--
- ******************************************/
+/**
+ * Cpb     rbd,imm8
+ * flags:  CZSV--
+ */
 static void Z0A_0000_dddd_imm8(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1323,10 +1316,10 @@ static void Z0A_0000_dddd_imm8(void)
 	CPB(RB(dst), imm8);
 }
 
-/******************************************
- cpb     rbd,@rs
- flags:  CZSV--
- ******************************************/
+/**
+ * Cpb     rbd,@rs
+ * flags:  CZSV--
+ */
 static void Z0A_ssN0_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1334,10 +1327,10 @@ static void Z0A_ssN0_dddd(void)
 	CPB( RB(dst), RDMEM_B(RW(src)) );
 }
 
-/******************************************
- cp      rd,imm16
- flags:  CZSV--
- ******************************************/
+/**
+ * Cp      rd,imm16
+ * flags:  CZSV--
+ */
 static void Z0B_0000_dddd_imm16(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1345,10 +1338,10 @@ static void Z0B_0000_dddd_imm16(void)
 	CPW( RW(dst), imm16 );
 }
 
-/******************************************
- cp      rd,@rs
- flags:  CZSV--
- ******************************************/
+/**
+ * Cp      rd,@rs
+ * flags:  CZSV--
+ */
 static void Z0B_ssN0_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1356,20 +1349,20 @@ static void Z0B_ssN0_dddd(void)
 	CPW( RW(dst), RDMEM_W(RW(src)) );
 }
 
-/******************************************
- comb    @rd
- flags:  -ZSP--
- ******************************************/
+/**
+ * Comb    @rd
+ * flags:  -ZSP--
+ */
 static void Z0C_ddN0_0000(void)
 {
 	GET_DST(OP0,NIB3);
 	WRMEM_B( RW(dst), COMB(RDMEM_B(RW(dst))) );
 }
 
-/******************************************
- cpb     @rd,imm8
- flags:  CZSV--
- ******************************************/
+/**
+ * Cpb     @rd,imm8
+ * flags:  CZSV--
+ */
 static void Z0C_ddN0_0001_imm8(void)
 {
 	GET_DST(OP0,NIB2);
@@ -1377,30 +1370,30 @@ static void Z0C_ddN0_0001_imm8(void)
 	CPB( RB(dst), imm8 );
 }
 
-/******************************************
- negb    @rd
- flags:  CZSV--
- ******************************************/
+/**
+ * Negb    @rd
+ * flags:  CZSV--
+ */
 static void Z0C_ddN0_0010(void)
 {
 	GET_DST(OP0,NIB2);
 	WRMEM_B( RW(dst), NEGB(RDMEM_B(RW(dst))) );
 }
 
-/******************************************
- testb   @rd
- flags:  -ZSP--
- ******************************************/
+/**
+ * Testb   @rd
+ * flags:  -ZSP--
+ */
 static void Z0C_ddN0_0100(void)
 {
 	GET_DST(OP0,NIB2);
 	TESTB(RDMEM_B(RW(dst)));
 }
 
-/******************************************
- ldb     @rd,imm8
- flags:  ------
- ******************************************/
+/**
+ * Ldb     @rd,imm8
+ * flags:  ------
+ */
 static void Z0C_ddN0_0101_imm8(void)
 {
 	GET_DST(OP0,NIB2);
@@ -1408,10 +1401,10 @@ static void Z0C_ddN0_0101_imm8(void)
 	WRMEM_B( RW(dst), imm8 );
 }
 
-/******************************************
- tsetb   @rd
- flags:  --S---
- ******************************************/
+/**
+ * Tsetb   @rd
+ * flags:  --S---
+ */
 static void Z0C_ddN0_0110(void)
 {
 	GET_DST(OP0,NIB2);
@@ -1419,30 +1412,30 @@ static void Z0C_ddN0_0110(void)
     WRMEM_B(RW(dst), 0xff);
 }
 
-/******************************************
- clrb    @rd
- flags:  ------
- ******************************************/
+/**
+ * Clrb    @rd
+ * flags:  ------
+ */
 static void Z0C_ddN0_1000(void)
 {
 	GET_DST(OP0,NIB2);
 	WRMEM_B( RW(dst), 0 );
 }
 
-/******************************************
- com     @rd
- flags:  -ZS---
- ******************************************/
+/**
+ * Com     @rd
+ * flags:  -ZS---
+ */
 static void Z0D_ddN0_0000(void)
 {
 	GET_DST(OP0,NIB2);
 	WRMEM_W( RW(dst), COMW(RDMEM_W(RW(dst))) );
 }
 
-/******************************************
- cp      @rd,imm16
- flags:  CZSV--
- ******************************************/
+/**
+ * Cp      @rd,imm16
+ * flags:  CZSV--
+ */
 static void Z0D_ddN0_0001_imm16(void)
 {
 	GET_DST(OP0,NIB2);
@@ -1450,30 +1443,30 @@ static void Z0D_ddN0_0001_imm16(void)
 	CPW( RDMEM_W(RW(dst)), imm16 );
 }
 
-/******************************************
- neg     @rd
- flags:  CZSV--
- ******************************************/
+/**
+ * Neg     @rd
+ * flags:  CZSV--
+ */
 static void Z0D_ddN0_0010(void)
 {
 	GET_DST(OP0,NIB2);
 	WRMEM_W( RW(dst), NEGW(RDMEM_W(RW(dst))) );
 }
 
-/******************************************
- test    @rd
- flags:  -ZS---
- ******************************************/
+/**
+ * Test    @rd
+ * flags:  -ZS---
+ */
 static void Z0D_ddN0_0100(void)
 {
 	GET_DST(OP0,NIB2);
 	TESTW( RDMEM_W(RW(dst)) );
 }
 
-/******************************************
- ld      @rd,imm16
- flags:  ------
- ******************************************/
+/**
+ * Ld      @rd,imm16
+ * flags:  ------
+ */
 static void Z0D_ddN0_0101_imm16(void)
 {
 	GET_DST(OP0,NIB2);
@@ -1481,10 +1474,10 @@ static void Z0D_ddN0_0101_imm16(void)
 	WRMEM_W( RW(dst), imm16);
 }
 
-/******************************************
- tset    @rd
- flags:  --S---
- ******************************************/
+/**
+ * Tset    @rd
+ * flags:  --S---
+ */
 static void Z0D_ddN0_0110(void)
 {
 	GET_DST(OP0,NIB2);
@@ -1492,20 +1485,20 @@ static void Z0D_ddN0_0110(void)
     WRMEM_W(RW(dst), 0xffff);
 }
 
-/******************************************
- clr     @rd
- flags:  ------
- ******************************************/
+/**
+ * Clr     @rd
+ * flags:  ------
+ */
 static void Z0D_ddN0_1000(void)
 {
 	GET_DST(OP0,NIB2);
 	WRMEM_W( RDMEM_W(RW(dst)), 0 );
 }
 
-/******************************************
- push    @rd,imm16
- flags:  ------
- ******************************************/
+/**
+ * Push    @rd,imm16
+ * flags:  ------
+ */
 static void Z0D_ddN0_1001_imm16(void)
 {
 	GET_DST(OP0,NIB2);
@@ -1513,10 +1506,10 @@ static void Z0D_ddN0_1001_imm16(void)
 	PUSHW( dst, imm16 );
 }
 
-/******************************************
- ext0e   imm8
- flags:  ------
- ******************************************/
+/**
+ * ext0e   imm8
+ * flags:  ------
+ */
 static void Z0E_imm8(void)
 {
 	GET_IMM8(0);
@@ -1527,10 +1520,10 @@ static void Z0E_imm8(void)
 	}
 }
 
-/******************************************
- ext0f   imm8
- flags:  ------
- ******************************************/
+/**
+ * ext0f   imm8
+ * flags:  ------
+ */
 static void Z0F_imm8(void)
 {
 	GET_IMM8(0);
@@ -1541,10 +1534,10 @@ static void Z0F_imm8(void)
     }
 }
 
-/******************************************
- cpl     rrd,imm32
- flags:  CZSV--
- ******************************************/
+/**
+ * Cpl     rrd,imm32
+ * flags:  CZSV--
+ */
 static void Z10_0000_dddd_imm32(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1552,10 +1545,10 @@ static void Z10_0000_dddd_imm32(void)
 	CPL( RL(dst), imm32 );
 }
 
-/******************************************
- cpl     rrd,@rs
- flags:  CZSV--
- ******************************************/
+/**
+ * Cpl     rrd,@rs
+ * flags:  CZSV--
+ */
 static void Z10_ssN0_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1563,10 +1556,10 @@ static void Z10_ssN0_dddd(void)
 	CPL( RL(dst), RDMEM_L(RW(src)) );
 }
 
-/******************************************
- pushl   @rd,@rs
- flags:  ------
- ******************************************/
+/**
+ * Pushl   @rd,@rs
+ * flags:  ------
+ */
 static void Z11_ddN0_ssN0(void)
 {
 	GET_SRC(OP0,NIB3);
@@ -1574,10 +1567,10 @@ static void Z11_ddN0_ssN0(void)
 	PUSHL( dst, RDMEM_L(RW(src)) );
 }
 
-/******************************************
- subl    rrd,imm32
- flags:  CZSV--
- ******************************************/
+/**
+ * Subl    rrd,imm32
+ * flags:  CZSV--
+ */
 static void Z12_0000_dddd_imm32(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1585,10 +1578,10 @@ static void Z12_0000_dddd_imm32(void)
 	RL(dst) = SUBL( RL(dst), imm32 );
 }
 
-/******************************************
- subl    rrd,@rs
- flags:  CZSV--
- ******************************************/
+/**
+ * Subl    rrd,@rs
+ * flags:  CZSV--
+ */
 static void Z12_ssN0_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1596,10 +1589,10 @@ static void Z12_ssN0_dddd(void)
 	RL(dst) = SUBL( RL(dst), RDMEM_L(RW(src)) );
 }
 
-/******************************************
- push    @rd,@rs
- flags:  ------
- ******************************************/
+/**
+ * Push    @rd,@rs
+ * flags:  ------
+ */
 static void Z13_ddN0_ssN0(void)
 {
 	GET_SRC(OP0,NIB3);
@@ -1607,10 +1600,10 @@ static void Z13_ddN0_ssN0(void)
 	PUSHW( dst, RDMEM_W(RW(src)) );
 }
 
-/******************************************
- ldl     rrd,imm32
- flags:  ------
- ******************************************/
+/**
+ * Ldl     rrd,imm32
+ * flags:  ------
+ */
 static void Z14_0000_dddd_imm32(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1618,10 +1611,10 @@ static void Z14_0000_dddd_imm32(void)
 	RL(dst) = imm32;
 }
 
-/******************************************
- ldl     rrd,@rs
- flags:  ------
- ******************************************/
+/**
+ * Ldl     rrd,@rs
+ * flags:  ------
+ */
 static void Z14_ssN0_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1629,10 +1622,10 @@ static void Z14_ssN0_dddd(void)
 	RL(dst) = RDMEM_L( RW(src) );
 }
 
-/******************************************
- popl    @rd,@rs
- flags:  ------
- ******************************************/
+/**
+ * Popl    @rd,@rs
+ * flags:  ------
+ */
 static void Z15_ssN0_ddN0(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1640,10 +1633,10 @@ static void Z15_ssN0_ddN0(void)
 	RL(dst) = POPL( src );
 }
 
-/******************************************
- addl    rrd,imm32
- flags:  CZSV--
- ******************************************/
+/**
+ * Addl    rrd,imm32
+ * flags:  CZSV--
+ */
 static void Z16_0000_dddd_imm32(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1651,10 +1644,10 @@ static void Z16_0000_dddd_imm32(void)
 	RL(dst) = ADDL( RL(dst), imm32 );
 }
 
-/******************************************
- addl    rrd,@rs
- flags:  CZSV--
- ******************************************/
+/**
+ * Addl    rrd,@rs
+ * flags:  CZSV--
+ */
 static void Z16_ssN0_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1662,10 +1655,10 @@ static void Z16_ssN0_dddd(void)
 	RL(dst) = ADDL( RL(dst), RDMEM_L(RW(src)) );
 }
 
-/******************************************
- pop     @rd,@rs
- flags:  ------
- ******************************************/
+/**
+ * Pop     @rd,@rs
+ * flags:  ------
+ */
 static void Z17_ssN0_ddN0(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1673,10 +1666,10 @@ static void Z17_ssN0_ddN0(void)
 	RW(dst) = POPW( src );
 }
 
-/******************************************
- multl   rqd,@rs
- flags:  CZSV--
- ******************************************/
+/**
+ * Multl   rqd,@rs
+ * flags:  CZSV--
+ */
 static void Z18_ssN0_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1684,10 +1677,10 @@ static void Z18_ssN0_dddd(void)
 	RQ(dst) = MULTL( RQ(dst), RL(src) );
 }
 
-/******************************************
- mult    rrd,imm16
- flags:  CZSV--
- ******************************************/
+/**
+ * Mult    rrd,imm16
+ * flags:  CZSV--
+ */
 static void Z19_0000_dddd_imm16(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1695,10 +1688,10 @@ static void Z19_0000_dddd_imm16(void)
 	RL(dst) = MULTW( RL(dst), imm16 );
 }
 
-/******************************************
- mult    rrd,@rs
- flags:  CZSV--
- ******************************************/
+/**
+ * Mult    rrd,@rs
+ * flags:  CZSV--
+ */
 static void Z19_ssN0_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1706,10 +1699,10 @@ static void Z19_ssN0_dddd(void)
 	RL(dst) = MULTW( RL(dst), RDMEM_W(RW(src)) );
 }
 
-/******************************************
- divl    rqd,imm32
- flags:  CZSV--
- ******************************************/
+/**
+ * Divl    rqd,imm32
+ * flags:  CZSV--
+ */
 static void Z1A_0000_dddd_imm32(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1717,10 +1710,10 @@ static void Z1A_0000_dddd_imm32(void)
 	RQ(dst) = DIVL( RQ(dst), imm32 );
 }
 
-/******************************************
- divl    rqd,@rs
- flags:  CZSV--
- ******************************************/
+/**
+ * Divl    rqd,@rs
+ * flags:  CZSV--
+ */
 static void Z1A_ssN0_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1728,10 +1721,10 @@ static void Z1A_ssN0_dddd(void)
 	RQ(dst) = DIVL( RQ(dst), RDMEM_L(RW(src)) );
 }
 
-/******************************************
- div     rrd,imm16
- flags:  CZSV--
- ******************************************/
+/**
+ * Div     rrd,imm16
+ * flags:  CZSV--
+ */
 static void Z1B_0000_dddd_imm16(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1739,10 +1732,10 @@ static void Z1B_0000_dddd_imm16(void)
 	RL(dst) = DIVW( RL(dst), imm16 );
 }
 
-/******************************************
- div     rrd,@rs
- flags:  CZSV--
- ******************************************/
+/**
+ * Div     rrd,@rs
+ * flags:  CZSV--
+ */
 static void Z1B_ssN0_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1750,20 +1743,20 @@ static void Z1B_ssN0_dddd(void)
 	RL(dst) = DIVW( RL(dst), RDMEM_W(RW(src)) );
 }
 
-/******************************************
- testl   @rd
- flags:  -ZS---
- ******************************************/
+/**
+ * Testl   @rd
+ * flags:  -ZS---
+ */
 static void Z1C_ddN0_1000(void)
 {
 	GET_DST(OP0,NIB2);
 	TESTL( RDMEM_L(RW(dst)) );
 }
 
-/******************************************
- ldm     @rd,rs,n
- flags:  ------
- ******************************************/
+/**
+ * Ldm     @rd,rs,n
+ * flags:  ------
+ */
 static void Z1C_ddN0_1001_0000_ssss_0000_nmin1(void)
 {
     GET_DST(OP0,NIB2);
@@ -1777,10 +1770,10 @@ static void Z1C_ddN0_1001_0000_ssss_0000_nmin1(void)
     }
 }
 
-/******************************************
- ldm     rd,@rs,n
- flags:  ------
- ******************************************/
+/**
+ * Ldm     rd,@rs,n
+ * flags:  ------
+ */
 static void Z1C_ssN0_0001_0000_dddd_0000_nmin1(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -1794,10 +1787,10 @@ static void Z1C_ssN0_0001_0000_dddd_0000_nmin1(void)
     }
 }
 
-/******************************************
- ldl     @rd,rrs
- flags:  ------
- ******************************************/
+/**
+ * Ldl     @rd,rrs
+ * flags:  ------
+ */
 static void Z1D_ddN0_ssss(void)
 {
 	GET_SRC(OP0,NIB3);
@@ -1805,10 +1798,10 @@ static void Z1D_ddN0_ssss(void)
 	WRMEM_L( RW(dst), RL(src) );
 }
 
-/******************************************
- jp      cc,rd
- flags:  ------
- ******************************************/
+/**
+ * Jp      cc,rd
+ * flags:  ------
+ */
 static void Z1E_ddN0_cccc(void)
 {
 	GET_CCC(OP0,NIB3);
@@ -1834,10 +1827,10 @@ static void Z1E_ddN0_cccc(void)
 	change_pc(PC);
 }
 
-/******************************************
- call    @rd
- flags:  ------
- ******************************************/
+/**
+ * Call    @rd
+ * flags:  ------
+ */
 static void Z1F_ddN0_0000(void)
 {
 	GET_DST(OP0,NIB2);
@@ -1846,10 +1839,10 @@ static void Z1F_ddN0_0000(void)
 	change_pc(PC);
 }
 
-/******************************************
- ldb     rbd,@rs
- flags:  ------
- ******************************************/
+/**
+ * Ldb     rbd,@rs
+ * flags:  ------
+ */
 static void Z20_ssN0_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1857,10 +1850,10 @@ static void Z20_ssN0_dddd(void)
 	RB(dst) = RDMEM_B( RW(src) );
 }
 
-/******************************************
- ld      rd,imm16
- flags:  ------
- ******************************************/
+/**
+ * Ld      rd,imm16
+ * flags:  ------
+ */
 static void Z21_0000_dddd_imm16(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1868,10 +1861,10 @@ static void Z21_0000_dddd_imm16(void)
 	RW(dst) = imm16;
 }
 
-/******************************************
- ld      rd,@rs
- flags:  ------
- ******************************************/
+/**
+ * Ld      rd,@rs
+ * flags:  ------
+ */
 static void Z21_ssN0_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -1879,10 +1872,10 @@ static void Z21_ssN0_dddd(void)
 	RW(dst) = RDMEM_W( RW(src) );
 }
 
-/******************************************
- resb    rbd,rs
- flags:  ------
- ******************************************/
+/**
+ * Resb    rbd,rs
+ * flags:  ------
+ */
 static void Z22_0000_ssss_0000_dddd_0000_0000(void)
 {
 	GET_SRC(OP0,NIB3);
@@ -1890,10 +1883,10 @@ static void Z22_0000_ssss_0000_dddd_0000_0000(void)
 	RB(dst) = RB(dst) & ~(1 << (RW(src) & 7));
 }
 
-/******************************************
- resb    @rd,imm4
- flags:  ------
- ******************************************/
+/**
+ * Resb    @rd,imm4
+ * flags:  ------
+ */
 static void Z22_ddN0_imm4(void)
 {
 	GET_BIT(OP0);
@@ -1901,10 +1894,10 @@ static void Z22_ddN0_imm4(void)
 	WRMEM_B(RW(dst), RDMEM_B(RW(dst)) & ~bit);
 }
 
-/******************************************
- result     rd,rs
- flags:  ------
- ******************************************/
+/**
+ * Result     rd,rs
+ * flags:  ------
+ */
 static void Z23_0000_ssss_0000_dddd_0000_0000(void)
 {
 	GET_SRC(OP0,NIB3);
@@ -1912,10 +1905,10 @@ static void Z23_0000_ssss_0000_dddd_0000_0000(void)
 	RW(dst) = RW(dst) & ~(1 << (RW(src) & 15));
 }
 
-/******************************************
- res     @rd,imm4
- flags:  ------
- ******************************************/
+/**
+ * Res     @rd,imm4
+ * flags:  ------
+ */
 static void Z23_ddN0_imm4(void)
 {
 	GET_BIT(OP0);
@@ -1923,10 +1916,10 @@ static void Z23_ddN0_imm4(void)
 	WRMEM_W(RW(dst), RDMEM_W(RW(dst)) & ~bit);
 }
 
-/******************************************
- setb    rbd,rs
- flags:  ------
- ******************************************/
+/**
+ * Setb    rbd,rs
+ * flags:  ------
+ */
 static void Z24_0000_ssss_0000_dddd_0000_0000(void)
 {
 	GET_SRC(OP0,NIB3);
@@ -1934,10 +1927,10 @@ static void Z24_0000_ssss_0000_dddd_0000_0000(void)
 	RB(dst) = RB(dst) | (1 << (RW(src) & 7));
 }
 
-/******************************************
- setb    @rd,imm4
- flags:  ------
- ******************************************/
+/**
+ * Setb    @rd,imm4
+ * flags:  ------
+ */
 static void Z24_ddN0_imm4(void)
 {
 	GET_BIT(OP0);
@@ -1945,10 +1938,10 @@ static void Z24_ddN0_imm4(void)
 	WRMEM_B(RW(dst), RDMEM_B(RW(dst)) | bit);
 }
 
-/******************************************
- set     rd,rs
- flags:  ------
- ******************************************/
+/**
+ * Set     rd,rs
+ * flags:  ------
+ */
 static void Z25_0000_ssss_0000_dddd_0000_0000(void)
 {
 	GET_SRC(OP0,NIB3);
@@ -1956,10 +1949,10 @@ static void Z25_0000_ssss_0000_dddd_0000_0000(void)
 	RW(dst) = RW(dst) | (1 << (RW(src) & 15));
 }
 
-/******************************************
- set     @rd,imm4
- flags:  ------
- ******************************************/
+/**
+ * Set     @rd,imm4
+ * flags:  ------
+ */
 static void Z25_ddN0_imm4(void)
 {
 	GET_BIT(OP0);
@@ -1967,10 +1960,10 @@ static void Z25_ddN0_imm4(void)
 	WRMEM_W(RW(dst), RDMEM_W(RW(dst)) | bit);
 }
 
-/******************************************
- bitb    rbd,rs
- flags:  -Z----
- ******************************************/
+/**
+ * Bitb    rbd,rs
+ * flags:  -Z----
+ */
 static void Z26_0000_ssss_0000_dddd_0000_0000(void)
 {
 	GET_SRC(OP0,NIB3);
@@ -1978,10 +1971,10 @@ static void Z26_0000_ssss_0000_dddd_0000_0000(void)
 	if (RB(dst) & (1 << (RW(src) & 7))) CLR_Z; else SET_Z;
 }
 
-/******************************************
- bitb    @rd,imm4
- flags:  -Z----
- ******************************************/
+/**
+ * Bitb    @rd,imm4
+ * flags:  -Z----
+ */
 static void Z26_ddN0_imm4(void)
 {
 	GET_BIT(OP0);
@@ -1989,10 +1982,10 @@ static void Z26_ddN0_imm4(void)
 	if (RDMEM_B(RW(dst)) & bit) CLR_Z; else SET_Z;
 }
 
-/******************************************
- bit     rd,rs
- flags:  -Z----
- ******************************************/
+/**
+ * Bit     rd,rs
+ * flags:  -Z----
+ */
 static void Z27_0000_ssss_0000_dddd_0000_0000(void)
 {
 	GET_SRC(OP0,NIB3);
@@ -2000,10 +1993,10 @@ static void Z27_0000_ssss_0000_dddd_0000_0000(void)
 	if (RW(dst) & (1 << (RW(src) & 15))) CLR_Z; else SET_Z;
 }
 
-/******************************************
- bit     @rd,imm4
- flags:  -Z----
- ******************************************/
+/**
+ * Bit     @rd,imm4
+ * flags:  -Z----
+ */
 static void Z27_ddN0_imm4(void)
 {
 	GET_BIT(OP0);
@@ -2011,10 +2004,10 @@ static void Z27_ddN0_imm4(void)
 	if (RDMEM_W(RW(dst)) & bit) CLR_Z; else SET_Z;
 }
 
-/******************************************
- incb    @rd,imm4m1
- flags:  -ZSV--
- ******************************************/
+/**
+ * Incb    @rd,imm4m1
+ * flags:  -ZSV--
+ */
 static void Z28_ddN0_imm4m1(void)
 {
 	GET_I4M1(OP0,NIB3);
@@ -2022,10 +2015,10 @@ static void Z28_ddN0_imm4m1(void)
 	WRMEM_B( RW(dst), INCB( RDMEM_B(RW(dst)), i4p1) );
 }
 
-/******************************************
- inc     @rd,imm4m1
- flags:  -ZSV--
- ******************************************/
+/**
+ * Inc     @rd,imm4m1
+ * flags:  -ZSV--
+ */
 static void Z29_ddN0_imm4m1(void)
 {
 	GET_I4M1(OP0,NIB3);
@@ -2033,10 +2026,10 @@ static void Z29_ddN0_imm4m1(void)
 	WRMEM_W( RW(dst), INCW( RDMEM_W(RW(dst)), i4p1 ) );
 }
 
-/******************************************
- decb    @rd,imm4m1
- flags:  -ZSV--
- ******************************************/
+/**
+ * Decb    @rd,imm4m1
+ * flags:  -ZSV--
+ */
 static void Z2A_ddN0_imm4m1(void)
 {
 	GET_I4M1(OP0,NIB3);
@@ -2044,10 +2037,10 @@ static void Z2A_ddN0_imm4m1(void)
 	WRMEM_B( RW(dst), DECB( RDMEM_B(RW(dst)), i4p1 ) );
 }
 
-/******************************************
- dec     @rd,imm4m1
- flags:  -ZSV--
- ******************************************/
+/**
+ * Dec     @rd,imm4m1
+ * flags:  -ZSV--
+ */
 static void Z2B_ddN0_imm4m1(void)
 {
 	GET_I4M1(OP0,NIB3);
@@ -2055,10 +2048,10 @@ static void Z2B_ddN0_imm4m1(void)
 	WRMEM_W( RW(dst), DECW( RDMEM_W(RW(dst)), i4p1 ) );
 }
 
-/******************************************
- exb     rbd,@rs
- flags:  ------
- ******************************************/
+/**
+ * Exb     rbd,@rs
+ * flags:  ------
+ */
 static void Z2C_ssN0_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -2068,10 +2061,10 @@ static void Z2C_ssN0_dddd(void)
 	RB(dst) = tmp;
 }
 
-/******************************************
- ex      rd,@rs
- flags:  ------
- ******************************************/
+/**
+ * Ex      rd,@rs
+ * flags:  ------
+ */
 static void Z2D_ssN0_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -2081,10 +2074,10 @@ static void Z2D_ssN0_dddd(void)
 	RW(dst) = tmp;
 }
 
-/******************************************
- ldb     @rd,rbs
- flags:  ------
- ******************************************/
+/**
+ * Ldb     @rd,rbs
+ * flags:  ------
+ */
 static void Z2E_ddN0_ssss(void)
 {
 	GET_SRC(OP0,NIB3);
@@ -2092,10 +2085,10 @@ static void Z2E_ddN0_ssss(void)
 	WRMEM_B( RW(dst), RB(src) );
 }
 
-/******************************************
- ld      @rd,rs
- flags:  ------
- ******************************************/
+/**
+ * Ld      @rd,rs
+ * flags:  ------
+ */
 static void Z2F_ddN0_ssss(void)
 {
 	GET_SRC(OP0,NIB3);
@@ -2103,10 +2096,10 @@ static void Z2F_ddN0_ssss(void)
 	WRMEM_W( RW(dst), RW(src) );
 }
 
-/******************************************
- ldrb    rbd,dsp16
- flags:  ------
- ******************************************/
+/**
+ * Ldrb    rbd,dsp16
+ * flags:  ------
+ */
 static void Z30_0000_dddd_dsp16(void)
 {
 	GET_DST(OP0,NIB3);
@@ -2114,10 +2107,10 @@ static void Z30_0000_dddd_dsp16(void)
 	RB(dst) = RDMEM_B(dsp16);
 }
 
-/******************************************
- ldb     rbd,rs(imm16)
- flags:  ------
- ******************************************/
+/**
+ * Ldb     rbd,rs(imm16)
+ * flags:  ------
+ */
 static void Z30_ssN0_dddd_imm16(void)
 {
 	GET_DST(OP0,NIB3);
@@ -2127,10 +2120,10 @@ static void Z30_ssN0_dddd_imm16(void)
 	RB(dst) = RDMEM_B( imm16 );
 }
 
-/******************************************
- ldr     rd,dsp16
- flags:  ------
- ******************************************/
+/**
+ * Ldr     rd,dsp16
+ * flags:  ------
+ */
 static void Z31_0000_dddd_dsp16(void)
 {
 	GET_DST(OP0,NIB3);
@@ -2138,10 +2131,10 @@ static void Z31_0000_dddd_dsp16(void)
 	RW(dst) = RDMEM_W(dsp16);
 }
 
-/******************************************
- ld      rd,rs(imm16)
- flags:  ------
- ******************************************/
+/**
+ * Ld      rd,rs(imm16)
+ * flags:  ------
+ */
 static void Z31_ssN0_dddd_imm16(void)
 {
 	GET_DST(OP0,NIB3);
@@ -2151,10 +2144,10 @@ static void Z31_ssN0_dddd_imm16(void)
 	RW(dst) = RDMEM_W( imm16 );
 }
 
-/******************************************
- ldrb    dsp16,rbs
- flags:  ------
- ******************************************/
+/**
+ * Ldrb    dsp16,rbs
+ * flags:  ------
+ */
 static void Z32_0000_ssss_dsp16(void)
 {
 	GET_SRC(OP0,NIB3);
@@ -2162,10 +2155,10 @@ static void Z32_0000_ssss_dsp16(void)
 	WRMEM_B( dsp16, RB(src) );
 }
 
-/******************************************
- ldb     rd(imm16),rbs
- flags:  ------
- ******************************************/
+/**
+ * Ldb     rd(imm16),rbs
+ * flags:  ------
+ */
 static void Z32_ddN0_ssss_imm16(void)
 {
 	GET_SRC(OP0,NIB3);
@@ -2175,10 +2168,10 @@ static void Z32_ddN0_ssss_imm16(void)
 	WRMEM_B( imm16, RB(src) );
 }
 
-/******************************************
- ldr     dsp16,rs
- flags:  ------
- ******************************************/
+/**
+ * Ldr     dsp16,rs
+ * flags:  ------
+ */
 static void Z33_0000_ssss_dsp16(void)
 {
 	GET_SRC(OP0,NIB3);
@@ -2186,10 +2179,10 @@ static void Z33_0000_ssss_dsp16(void)
 	WRMEM_W( dsp16, RW(src) );
 }
 
-/******************************************
- ld      rd(imm16),rs
- flags:  ------
- ******************************************/
+/**
+ * Ld      rd(imm16),rs
+ * flags:  ------
+ */
 static void Z33_ddN0_ssss_imm16(void)
 {
 	GET_SRC(OP0,NIB3);
@@ -2199,10 +2192,10 @@ static void Z33_ddN0_ssss_imm16(void)
 	WRMEM_W( imm16, RW(src) );
 }
 
-/******************************************
- ldar    prd,dsp16
- flags:  ------
- ******************************************/
+/**
+ * Ldar    prd,dsp16
+ * flags:  ------
+ */
 static void Z34_0000_dddd_dsp16(void)
 {
 	GET_DST(OP0,NIB3);
@@ -2210,10 +2203,10 @@ static void Z34_0000_dddd_dsp16(void)
 	RW(dst) = dsp16;
 }
 
-/******************************************
- lda     prd,rs(imm16)
- flags:  ------
- ******************************************/
+/**
+ * Lda     prd,rs(imm16)
+ * flags:  ------
+ */
 static void Z34_ssN0_dddd_imm16(void)
 {
 	GET_DST(OP0,NIB3);
@@ -2223,10 +2216,10 @@ static void Z34_ssN0_dddd_imm16(void)
 	RW(dst) = imm16;
 }
 
-/******************************************
- ldrl    rrd,dsp16
- flags:  ------
- ******************************************/
+/**
+ * Ldrl    rrd,dsp16
+ * flags:  ------
+ */
 static void Z35_0000_dddd_dsp16(void)
 {
 	GET_DST(OP0,NIB3);
@@ -2234,10 +2227,10 @@ static void Z35_0000_dddd_dsp16(void)
 	RL(dst) = RDMEM_L( dsp16 );
 }
 
-/******************************************
- ldl     rrd,rs(imm16)
- flags:  ------
- ******************************************/
+/**
+ * Ldl     rrd,rs(imm16)
+ * flags:  ------
+ */
 static void Z35_ssN0_dddd_imm16(void)
 {
 	GET_DST(OP0,NIB3);
@@ -2247,20 +2240,20 @@ static void Z35_ssN0_dddd_imm16(void)
 	RL(dst) = RDMEM_L( imm16 );
 }
 
-/******************************************
- bpt
- flags:  ------
- ******************************************/
+/**
+ * Bpt
+ * flags:  ------
+ */
 static void Z36_0000_0000(void)
 {
 	/* execute break point trap IRQ_REQ */
 	IRQ_REQ = Z8000_TRAP;
 }
 
-/******************************************
- rsvd36
- flags:  ------
- ******************************************/
+/**
+ * rsvd36
+ * flags:  ------
+ */
 static void Z36_imm8(void)
 {
 	GET_IMM8(0);
@@ -2271,10 +2264,10 @@ static void Z36_imm8(void)
     }
 }
 
-/******************************************
- ldrl    dsp16,rrs
- flags:  ------
- ******************************************/
+/**
+ * Ldrl    dsp16,rrs
+ * flags:  ------
+ */
 static void Z37_0000_ssss_dsp16(void)
 {
 	GET_SRC(OP0,NIB3);
@@ -2282,10 +2275,10 @@ static void Z37_0000_ssss_dsp16(void)
 	WRMEM_L( dsp16, RL(src) );
 }
 
-/******************************************
- ldl     rd(imm16),rrs
- flags:  ------
- ******************************************/
+/**
+ * Ldl     rd(imm16),rrs
+ * flags:  ------
+ */
 static void Z37_ddN0_ssss_imm16(void)
 {
 	GET_SRC(OP0,NIB3);
@@ -2295,10 +2288,10 @@ static void Z37_ddN0_ssss_imm16(void)
 	WRMEM_L( imm16, RL(src) );
 }
 
-/******************************************
- rsvd38
- flags:  ------
- ******************************************/
+/**
+ * rsvd38
+ * flags:  ------
+ */
 static void Z38_imm8(void)
 {
 	GET_IMM8(0);
@@ -2309,10 +2302,10 @@ static void Z38_imm8(void)
     }
 }
 
-/******************************************
- ldps    @rs
- flags:  CZSVDH
- ******************************************/
+/**
+ * Ldps    @rs
+ * flags:  CZSVDH
+ */
 static void Z39_ssN0_0000(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -2323,10 +2316,10 @@ static void Z39_ssN0_0000(void)
     change_pc(PC);
 }
 
-/******************************************
- inib(r) @rd,@rs,ra
- flags:  ---V--
- ******************************************/
+/**
+ * inib(r) @rd,@rs,ra
+ * flags:  ---V--
+ */
 static void Z3A_ssss_0000_0000_aaaa_dddd_x000(void)
 {
     GET_SRC(OP0,NIB2);
@@ -2339,11 +2332,11 @@ static void Z3A_ssss_0000_0000_aaaa_dddd_x000(void)
 	if (--RW(cnt)) { CLR_V; if (cc == 0) PC -= 4; } else SET_V;
 }
 
-/******************************************
- sinib   @rd,@rs,ra
- sinibr  @rd,@rs,ra
- flags:  ------
- ******************************************/
+/**
+ * Sinib   @rd,@rs,ra
+ * sinibr  @rd,@rs,ra
+ * flags:  ------
+ */
 static void Z3A_ssss_0001_0000_aaaa_dddd_x000(void)
 {
     GET_SRC(OP0,NIB2);
@@ -2356,11 +2349,11 @@ static void Z3A_ssss_0001_0000_aaaa_dddd_x000(void)
 	if (--RW(cnt)) { CLR_V; if (cc == 0) PC -= 4; } else SET_V;
 }
 
-/******************************************
- outib   @rd,@rs,ra
- outibr  @rd,@rs,ra
- flags:  ---V--
- ******************************************/
+/**
+ * Outib   @rd,@rs,ra
+ * outibr  @rd,@rs,ra
+ * flags:  ---V--
+ */
 static void Z3A_ssss_0010_0000_aaaa_dddd_x000(void)
 {
     GET_SRC(OP0,NIB2);
@@ -2373,11 +2366,11 @@ static void Z3A_ssss_0010_0000_aaaa_dddd_x000(void)
 	if (--RW(cnt)) { CLR_V; if (cc == 0) PC -= 4; } else SET_V;
 }
 
-/******************************************
- soutib  @rd,@rs,ra
- soutibr @rd,@rs,ra
- flags:  ------
- ******************************************/
+/**
+ * Soutib  @rd,@rs,ra
+ * soutibr @rd,@rs,ra
+ * flags:  ------
+ */
 static void Z3A_ssss_0011_0000_aaaa_dddd_x000(void)
 {
     GET_SRC(OP0,NIB2);
@@ -2390,10 +2383,10 @@ static void Z3A_ssss_0011_0000_aaaa_dddd_x000(void)
 	if (--RW(cnt)) { CLR_V; if (cc == 0) PC -= 4; } else SET_V;
 }
 
-/******************************************
- inb     rbd,imm16
- flags:  ------
- ******************************************/
+/**
+ * Inb     rbd,imm16
+ * flags:  ------
+ */
 static void Z3A_dddd_0100_imm16(void)
 {
     GET_DST(OP0,NIB2);
@@ -2401,10 +2394,10 @@ static void Z3A_dddd_0100_imm16(void)
     RB(dst) = RDPORT_B( 0, imm16 );
 }
 
-/******************************************
- sinb    rbd,imm16
- flags:  ------
- ******************************************/
+/**
+ * Sinb    rbd,imm16
+ * flags:  ------
+ */
 static void Z3A_dddd_0101_imm16(void)
 {
     GET_DST(OP0,NIB2);
@@ -2412,10 +2405,10 @@ static void Z3A_dddd_0101_imm16(void)
     RB(dst) = RDPORT_B( 1, imm16 );
 }
 
-/******************************************
- outb    imm16,rbs
- flags:  ---V--
- ******************************************/
+/**
+ * Outb    imm16,rbs
+ * flags:  ---V--
+ */
 static void Z3A_ssss_0110_imm16(void)
 {
     GET_SRC(OP0,NIB2);
@@ -2423,10 +2416,10 @@ static void Z3A_ssss_0110_imm16(void)
     WRPORT_B( 0, imm16, RB(src) );
 }
 
-/******************************************
- soutb   imm16,rbs
- flags:  ------
- ******************************************/
+/**
+ * Soutb   imm16,rbs
+ * flags:  ------
+ */
 static void Z3A_ssss_0111_imm16(void)
 {
     GET_SRC(OP0,NIB2);
@@ -2434,11 +2427,11 @@ static void Z3A_ssss_0111_imm16(void)
     WRPORT_B( 1, imm16, RB(src) );
 }
 
-/******************************************
- indb    @rd,@rs,rba
- indbr   @rd,@rs,rba
- flags:  ---V--
- ******************************************/
+/**
+ * Indb    @rd,@rs,rba
+ * indbr   @rd,@rs,rba
+ * flags:  ---V--
+ */
 static void Z3A_ssss_1000_0000_aaaa_dddd_x000(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -2451,11 +2444,11 @@ static void Z3A_ssss_1000_0000_aaaa_dddd_x000(void)
 	if (--RW(cnt)) { CLR_V; if (cc == 0) PC -= 4; } else SET_V;
 }
 
-/******************************************
- sindb   @rd,@rs,rba
- sindbr  @rd,@rs,rba
- flags:  ------
- ******************************************/
+/**
+ * Sindb   @rd,@rs,rba
+ * sindbr  @rd,@rs,rba
+ * flags:  ------
+ */
 static void Z3A_ssss_1001_0000_aaaa_dddd_x000(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -2468,11 +2461,11 @@ static void Z3A_ssss_1001_0000_aaaa_dddd_x000(void)
 	if (--RW(cnt)) { CLR_V; if (cc == 0) PC -= 4; } else SET_V;
 }
 
-/******************************************
- outdb   @rd,@rs,rba
- outdbr  @rd,@rs,rba
- flags:  ---V--
- ******************************************/
+/**
+ * Outdb   @rd,@rs,rba
+ * outdbr  @rd,@rs,rba
+ * flags:  ---V--
+ */
 static void Z3A_ssss_1010_0000_aaaa_dddd_x000(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -2485,11 +2478,11 @@ static void Z3A_ssss_1010_0000_aaaa_dddd_x000(void)
 	if (--RW(cnt)) { CLR_V; if (cc == 0) PC -= 4; } else SET_V;
 }
 
-/******************************************
- soutdb  @rd,@rs,rba
- soutdbr @rd,@rs,rba
- flags:  ------
- ******************************************/
+/**
+ * Soutdb  @rd,@rs,rba
+ * soutdbr @rd,@rs,rba
+ * flags:  ------
+ */
 static void Z3A_ssss_1011_0000_aaaa_dddd_x000(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -2502,11 +2495,11 @@ static void Z3A_ssss_1011_0000_aaaa_dddd_x000(void)
 	if (--RW(cnt)) { CLR_V; if (cc == 0) PC -= 4; } else SET_V;
 }
 
-/******************************************
- ini     @rd,@rs,ra
- inir    @rd,@rs,ra
- flags:  ---V--
- ******************************************/
+/**
+ * Ini     @rd,@rs,ra
+ * inir    @rd,@rs,ra
+ * flags:  ---V--
+ */
 static void Z3B_ssss_0000_0000_aaaa_dddd_x000(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -2519,11 +2512,11 @@ static void Z3B_ssss_0000_0000_aaaa_dddd_x000(void)
 	if (--RW(cnt)) { CLR_V; if (cc == 0) PC -= 4; } else SET_V;
 }
 
-/******************************************
- sini    @rd,@rs,ra
- sinir   @rd,@rs,ra
- flags:  ------
- ******************************************/
+/**
+ * Sini    @rd,@rs,ra
+ * sinir   @rd,@rs,ra
+ * flags:  ------
+ */
 static void Z3B_ssss_0001_0000_aaaa_dddd_x000(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -2536,11 +2529,11 @@ static void Z3B_ssss_0001_0000_aaaa_dddd_x000(void)
 	if (--RW(cnt)) { CLR_V; if (cc == 0) PC -= 4; } else SET_V;
 }
 
-/******************************************
- outi    @rd,@rs,ra
- outir   @rd,@rs,ra
- flags:  ---V--
- ******************************************/
+/**
+ * Outi    @rd,@rs,ra
+ * outir   @rd,@rs,ra
+ * flags:  ---V--
+ */
 static void Z3B_ssss_0010_0000_aaaa_dddd_x000(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -2553,11 +2546,11 @@ static void Z3B_ssss_0010_0000_aaaa_dddd_x000(void)
 	if (--RW(cnt)) { CLR_V; if (cc == 0) PC -= 4; } else SET_V;
 }
 
-/******************************************
- souti   @rd,@rs,ra
- soutir  @rd,@rs,ra
- flags:  ------
- ******************************************/
+/**
+ * Souti   @rd,@rs,ra
+ * soutir  @rd,@rs,ra
+ * flags:  ------
+ */
 static void Z3B_ssss_0011_0000_aaaa_dddd_x000(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -2570,10 +2563,10 @@ static void Z3B_ssss_0011_0000_aaaa_dddd_x000(void)
 	if (--RW(cnt)) { CLR_V; if (cc == 0) PC -= 4; } else SET_V;
 }
 
-/******************************************
- in      rd,imm16
- flags:  ------
- ******************************************/
+/**
+ * In      rd,imm16
+ * flags:  ------
+ */
 static void Z3B_dddd_0100_imm16(void)
 {
     GET_DST(OP0,NIB2);
@@ -2581,10 +2574,10 @@ static void Z3B_dddd_0100_imm16(void)
 	RW(dst) = RDPORT_W( 0, imm16 );
 }
 
-/******************************************
- sin     rd,imm16
- flags:  ------
- ******************************************/
+/**
+ * Sin     rd,imm16
+ * flags:  ------
+ */
 static void Z3B_dddd_0101_imm16(void)
 {
     GET_DST(OP0,NIB2);
@@ -2592,10 +2585,10 @@ static void Z3B_dddd_0101_imm16(void)
 	RW(dst) = RDPORT_W( 1, imm16 );
 }
 
-/******************************************
- out     imm16,rs
- flags:  ---V--
- ******************************************/
+/**
+ * Out     imm16,rs
+ * flags:  ---V--
+ */
 static void Z3B_ssss_0110_imm16(void)
 {
     GET_SRC(OP0,NIB2);
@@ -2603,10 +2596,10 @@ static void Z3B_ssss_0110_imm16(void)
 	WRPORT_W( 0, imm16, RW(src) );
 }
 
-/******************************************
- sout    imm16,rbs
- flags:  ------
- ******************************************/
+/**
+ * Sout    imm16,rbs
+ * flags:  ------
+ */
 static void Z3B_ssss_0111_imm16(void)
 {
     GET_SRC(OP0,NIB2);
@@ -2614,11 +2607,11 @@ static void Z3B_ssss_0111_imm16(void)
 	WRPORT_W( 1, imm16, RW(src) );
 }
 
-/******************************************
- ind     @rd,@rs,ra
- indr    @rd,@rs,ra
- flags:  ---V--
- ******************************************/
+/**
+ * Ind     @rd,@rs,ra
+ * indr    @rd,@rs,ra
+ * flags:  ---V--
+ */
 static void Z3B_ssss_1000_0000_aaaa_dddd_x000(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -2631,11 +2624,11 @@ static void Z3B_ssss_1000_0000_aaaa_dddd_x000(void)
 	if (--RW(cnt)) { CLR_V; if (cc == 0) PC -= 4; } else SET_V;
 }
 
-/******************************************
- sind    @rd,@rs,ra
- sindr   @rd,@rs,ra
- flags:  ------
- ******************************************/
+/**
+ * Sind    @rd,@rs,ra
+ * sindr   @rd,@rs,ra
+ * flags:  ------
+ */
 static void Z3B_ssss_1001_0000_aaaa_dddd_x000(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -2648,11 +2641,11 @@ static void Z3B_ssss_1001_0000_aaaa_dddd_x000(void)
 	if (--RW(cnt)) { CLR_V; if (cc == 0) PC -= 4; } else SET_V;
 }
 
-/******************************************
- outd    @rd,@rs,ra
- outdr   @rd,@rs,ra
- flags:  ---V--
- ******************************************/
+/**
+ * Outd    @rd,@rs,ra
+ * outdr   @rd,@rs,ra
+ * flags:  ---V--
+ */
 static void Z3B_ssss_1010_0000_aaaa_dddd_x000(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -2665,11 +2658,11 @@ static void Z3B_ssss_1010_0000_aaaa_dddd_x000(void)
 	if (--RW(cnt)) { CLR_V; if (cc == 0) PC -= 4; } else SET_V;
 }
 
-/******************************************
- soutd   @rd,@rs,ra
- soutdr  @rd,@rs,ra
- flags:  ------
- ******************************************/
+/**
+ * Soutd   @rd,@rs,ra
+ * soutdr  @rd,@rs,ra
+ * flags:  ------
+ */
 static void Z3B_ssss_1011_0000_aaaa_dddd_x000(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -2682,10 +2675,10 @@ static void Z3B_ssss_1011_0000_aaaa_dddd_x000(void)
 	if (--RW(cnt)) { CLR_V; if (cc == 0) PC -= 4; } else SET_V;
 }
 
-/******************************************
- inb     rbd,@rs
- flags:  ------
- ******************************************/
+/**
+ * Inb     rbd,@rs
+ * flags:  ------
+ */
 static void Z3C_ssss_dddd(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -2693,10 +2686,10 @@ static void Z3C_ssss_dddd(void)
 	RB(dst) = RDPORT_B( 0, RDMEM_W( RW(src) ) );
 }
 
-/******************************************
- in      rd,@rs
- flags:  ------
- ******************************************/
+/**
+ * In      rd,@rs
+ * flags:  ------
+ */
 static void Z3D_ssss_dddd(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -2704,10 +2697,10 @@ static void Z3D_ssss_dddd(void)
 	RW(dst) = RDPORT_W( 0, RDMEM_W( RW(src) ) );
 }
 
-/******************************************
- outb    @rd,rbs
- flags:  ---V--
- ******************************************/
+/**
+ * Outb    @rd,rbs
+ * flags:  ---V--
+ */
 static void Z3E_dddd_ssss(void)
 {
 	GET_DST(OP0,NIB2);
@@ -2715,10 +2708,10 @@ static void Z3E_dddd_ssss(void)
 	WRPORT_B( 0, RDMEM_W( RW(dst) ), RB(src) );
 }
 
-/******************************************
- out     @rd,rs
- flags:  ---V--
- ******************************************/
+/**
+ * Out     @rd,rs
+ * flags:  ---V--
+ */
 static void Z3F_dddd_ssss(void)
 {
 	GET_DST(OP0,NIB2);
@@ -2726,10 +2719,10 @@ static void Z3F_dddd_ssss(void)
 	WRPORT_W( 0, RDMEM_W( RW(dst) ), RW(src) );
 }
 
-/******************************************
- addb    rbd,addr
- flags:  CZSVDH
- ******************************************/
+/**
+ * Addb    rbd,addr
+ * flags:  CZSVDH
+ */
 static void Z40_0000_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -2737,10 +2730,10 @@ static void Z40_0000_dddd_addr(void)
 	RB(dst) = ADDB( RB(dst), RDMEM_B(addr) );
 }
 
-/******************************************
- addb    rbd,addr(rs)
- flags:  CZSVDH
- ******************************************/
+/**
+ * Addb    rbd,addr(rs)
+ * flags:  CZSVDH
+ */
 static void Z40_ssN0_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -2750,10 +2743,10 @@ static void Z40_ssN0_dddd_addr(void)
 	RB(dst) = ADDB( RB(dst), RDMEM_B(addr) );
 }
 
-/******************************************
- add     rd,addr
- flags:  CZSV--
- ******************************************/
+/**
+ * Add     rd,addr
+ * flags:  CZSV--
+ */
 static void Z41_0000_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -2761,10 +2754,10 @@ static void Z41_0000_dddd_addr(void)
 	RW(dst) = ADDW( RW(dst), RDMEM_W(addr)); /* EHC */
 }
 
-/******************************************
- add     rd,addr(rs)
- flags:  CZSV--
- ******************************************/
+/**
+ * Add     rd,addr(rs)
+ * flags:  CZSV--
+ */
 static void Z41_ssN0_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -2774,10 +2767,10 @@ static void Z41_ssN0_dddd_addr(void)
 	RW(dst) = ADDW( RW(dst), RDMEM_W(addr) );	/* ASG */
 }
 
-/******************************************
- subb    rbd,addr
- flags:  CZSVDH
- ******************************************/
+/**
+ * Subb    rbd,addr
+ * flags:  CZSVDH
+ */
 static void Z42_0000_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -2785,10 +2778,10 @@ static void Z42_0000_dddd_addr(void)
 	RB(dst) = SUBB( RB(dst), RDMEM_B(addr)); /* EHC */
 }
 
-/******************************************
- subb    rbd,addr(rs)
- flags:  CZSVDH
- ******************************************/
+/**
+ * Subb    rbd,addr(rs)
+ * flags:  CZSVDH
+ */
 static void Z42_ssN0_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -2798,10 +2791,10 @@ static void Z42_ssN0_dddd_addr(void)
 	RB(dst) = SUBB( RB(dst), RDMEM_B(addr) );
 }
 
-/******************************************
- sub     rd,addr
- flags:  CZSV--
- ******************************************/
+/**
+ * Sub     rd,addr
+ * flags:  CZSV--
+ */
 static void Z43_0000_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -2809,10 +2802,10 @@ static void Z43_0000_dddd_addr(void)
 	RW(dst) = SUBW( RW(dst), RDMEM_W(addr) );
 }
 
-/******************************************
- sub     rd,addr(rs)
- flags:  CZSV--
- ******************************************/
+/**
+ * Sub     rd,addr(rs)
+ * flags:  CZSV--
+ */
 static void Z43_ssN0_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -2822,10 +2815,10 @@ static void Z43_ssN0_dddd_addr(void)
 	RW(dst) = SUBW( RW(dst), RDMEM_W(addr) );
 }
 
-/******************************************
- orb     rbd,addr
- flags:  CZSP--
- ******************************************/
+/**
+ * Orb     rbd,addr
+ * flags:  CZSP--
+ */
 static void Z44_0000_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -2833,10 +2826,10 @@ static void Z44_0000_dddd_addr(void)
 	RB(dst) = ORB( RB(dst), RDMEM_B(addr) );
 }
 
-/******************************************
- orb     rbd,addr(rs)
- flags:  CZSP--
- ******************************************/
+/**
+ * Orb     rbd,addr(rs)
+ * flags:  CZSP--
+ */
 static void Z44_ssN0_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -2846,10 +2839,10 @@ static void Z44_ssN0_dddd_addr(void)
 	RB(dst) = ORB( RB(dst), RDMEM_B(addr) );
 }
 
-/******************************************
- or      rd,addr
- flags:  CZS---
- ******************************************/
+/**
+ * Or      rd,addr
+ * flags:  CZS---
+ */
 static void Z45_0000_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -2857,10 +2850,10 @@ static void Z45_0000_dddd_addr(void)
 	RW(dst) = ORW( RW(dst), RDMEM_W(addr) );
 }
 
-/******************************************
- or      rd,addr(rs)
- flags:  CZS---
- ******************************************/
+/**
+ * Or      rd,addr(rs)
+ * flags:  CZS---
+ */
 static void Z45_ssN0_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -2870,10 +2863,10 @@ static void Z45_ssN0_dddd_addr(void)
 	RW(dst) = ORW( RW(dst), RDMEM_W(addr) );
 }
 
-/******************************************
- andb    rbd,addr
- flags:  -ZSP--
- ******************************************/
+/**
+ * Andb    rbd,addr
+ * flags:  -ZSP--
+ */
 static void Z46_0000_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -2881,10 +2874,10 @@ static void Z46_0000_dddd_addr(void)
 	RB(dst) = ANDB( RB(dst), RDMEM_B(addr) );
 }
 
-/******************************************
- andb    rbd,addr(rs)
- flags:  -ZSP--
- ******************************************/
+/**
+ * Andb    rbd,addr(rs)
+ * flags:  -ZSP--
+ */
 static void Z46_ssN0_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -2894,10 +2887,10 @@ static void Z46_ssN0_dddd_addr(void)
 	RB(dst) = ANDB( RB(dst), RDMEM_B(addr) );
 }
 
-/******************************************
- and     rd,addr
- flags:  -ZS---
- ******************************************/
+/**
+ * And     rd,addr
+ * flags:  -ZS---
+ */
 static void Z47_0000_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -2905,10 +2898,10 @@ static void Z47_0000_dddd_addr(void)
 	RW(dst) = ANDW( RW(dst), RDMEM_W(addr) );
 }
 
-/******************************************
- and     rd,addr(rs)
- flags:  -ZS---
- ******************************************/
+/**
+ * And     rd,addr(rs)
+ * flags:  -ZS---
+ */
 static void Z47_ssN0_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -2918,10 +2911,10 @@ static void Z47_ssN0_dddd_addr(void)
 	RW(dst) = ANDW( RW(dst), RDMEM_W(addr) );
 }
 
-/******************************************
- xorb    rbd,addr
- flags:  -ZSP--
- ******************************************/
+/**
+ * Xorb    rbd,addr
+ * flags:  -ZSP--
+ */
 static void Z48_0000_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -2929,10 +2922,10 @@ static void Z48_0000_dddd_addr(void)
 	RB(dst) = XORB( RB(dst), RDMEM_B(addr) );
 }
 
-/******************************************
- xorb    rbd,addr(rs)
- flags:  -ZSP--
- ******************************************/
+/**
+ * Xorb    rbd,addr(rs)
+ * flags:  -ZSP--
+ */
 static void Z48_ssN0_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -2942,10 +2935,10 @@ static void Z48_ssN0_dddd_addr(void)
 	RB(dst) = XORB( RB(dst), RDMEM_B(addr) );
 }
 
-/******************************************
- xor     rd,addr
- flags:  -ZS---
- ******************************************/
+/**
+ * Xor     rd,addr
+ * flags:  -ZS---
+ */
 static void Z49_0000_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -2953,10 +2946,10 @@ static void Z49_0000_dddd_addr(void)
 	RW(dst) = XORW( RW(dst), RDMEM_W(addr) );
 }
 
-/******************************************
- xor     rd,addr(rs)
- flags:  -ZS---
- ******************************************/
+/**
+ * Xor     rd,addr(rs)
+ * flags:  -ZS---
+ */
 static void Z49_ssN0_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -2966,10 +2959,10 @@ static void Z49_ssN0_dddd_addr(void)
 	RW(dst) = XORW( RW(dst), RDMEM_W(addr) );
 }
 
-/******************************************
- cpb     rbd,addr
- flags:  CZSV--
- ******************************************/
+/**
+ * Cpb     rbd,addr
+ * flags:  CZSV--
+ */
 static void Z4A_0000_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -2977,10 +2970,10 @@ static void Z4A_0000_dddd_addr(void)
 	CPB( RB(dst), RDMEM_B(addr) );
 }
 
-/******************************************
- cpb     rbd,addr(rs)
- flags:  CZSV--
- ******************************************/
+/**
+ * Cpb     rbd,addr(rs)
+ * flags:  CZSV--
+ */
 static void Z4A_ssN0_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -2990,10 +2983,10 @@ static void Z4A_ssN0_dddd_addr(void)
 	CPB( RB(dst), RDMEM_B(addr) );
 }
 
-/******************************************
- cp      rd,addr
- flags:  CZSV--
- ******************************************/
+/**
+ * Cp      rd,addr
+ * flags:  CZSV--
+ */
 static void Z4B_0000_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -3001,10 +2994,10 @@ static void Z4B_0000_dddd_addr(void)
 	CPW( RW(dst), RDMEM_W(addr) );
 }
 
-/******************************************
- cp      rd,addr(rs)
- flags:  CZSV--
- ******************************************/
+/**
+ * Cp      rd,addr(rs)
+ * flags:  CZSV--
+ */
 static void Z4B_ssN0_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -3014,20 +3007,20 @@ static void Z4B_ssN0_dddd_addr(void)
 	CPW( RW(dst), RDMEM_W(addr) );
 }
 
-/******************************************
- comb    addr
- flags:  -ZSP--
- ******************************************/
+/**
+ * Comb    addr
+ * flags:  -ZSP--
+ */
 static void Z4C_0000_0000_addr(void)
 {
 	GET_ADDR(OP1);
 	WRMEM_B( addr, COMB(RDMEM_W(addr)) );
 }
 
-/******************************************
- cpb     addr,imm8
- flags:  CZSV--
- ******************************************/
+/**
+ * Cpb     addr,imm8
+ * flags:  CZSV--
+ */
 static void Z4C_0000_0001_addr_imm8(void)
 {
 	GET_ADDR(OP1);
@@ -3035,30 +3028,30 @@ static void Z4C_0000_0001_addr_imm8(void)
 	CPB( RDMEM_B(addr), imm8 );
 }
 
-/******************************************
- negb    addr
- flags:  CZSV--
- ******************************************/
+/**
+ * Negb    addr
+ * flags:  CZSV--
+ */
 static void Z4C_0000_0010_addr(void)
 {
 	GET_ADDR(OP1);
 	WRMEM_B( addr, NEGB(RDMEM_B(addr)) );
 }
 
-/******************************************
- testb   addr
- flags:  -ZSP--
- ******************************************/
+/**
+ * Testb   addr
+ * flags:  -ZSP--
+ */
 static void Z4C_0000_0100_addr(void)
 {
 	GET_ADDR(OP1);
 	TESTB(RDMEM_B(addr));
 }
 
-/******************************************
- ldb     addr,imm8
- flags:  ------
- ******************************************/
+/**
+ * Ldb     addr,imm8
+ * flags:  ------
+ */
 static void Z4C_0000_0101_addr_imm8(void)
 {
 	GET_ADDR(OP1);
@@ -3066,10 +3059,10 @@ static void Z4C_0000_0101_addr_imm8(void)
 	WRMEM_B( addr, imm8 );
 }
 
-/******************************************
- tsetb   addr
- flags:  --S---
- ******************************************/
+/**
+ * Tsetb   addr
+ * flags:  --S---
+ */
 static void Z4C_0000_0110_addr(void)
 {
 	GET_ADDR(OP1);
@@ -3077,20 +3070,20 @@ static void Z4C_0000_0110_addr(void)
     WRMEM_B(addr, 0xff);
 }
 
-/******************************************
- clrb    addr
- flags:  ------
- ******************************************/
+/**
+ * Clrb    addr
+ * flags:  ------
+ */
 static void Z4C_0000_1000_addr(void)
 {
 	GET_ADDR(OP1);
 	WRMEM_B( addr, 0 );
 }
 
-/******************************************
- comb    addr(rd)
- flags:  -ZSP--
- ******************************************/
+/**
+ * Comb    addr(rd)
+ * flags:  -ZSP--
+ */
 static void Z4C_ddN0_0000_addr(void)
 {
 	GET_DST(OP0,NIB2);
@@ -3099,10 +3092,10 @@ static void Z4C_ddN0_0000_addr(void)
 	WRMEM_B( addr, COMB(RDMEM_B(addr)) );
 }
 
-/******************************************
- cpb     addr(rd),imm8
- flags:  CZSV--
- ******************************************/
+/**
+ * Cpb     addr(rd),imm8
+ * flags:  CZSV--
+ */
 static void Z4C_ddN0_0001_addr_imm8(void)
 {
 	GET_DST(OP0,NIB2);
@@ -3112,10 +3105,10 @@ static void Z4C_ddN0_0001_addr_imm8(void)
 	CPB( RDMEM_B(addr), imm8 );
 }
 
-/******************************************
- negb    addr(rd)
- flags:  CZSV--
- ******************************************/
+/**
+ * Negb    addr(rd)
+ * flags:  CZSV--
+ */
 static void Z4C_ddN0_0010_addr(void)
 {
 	GET_DST(OP0,NIB2);
@@ -3124,10 +3117,10 @@ static void Z4C_ddN0_0010_addr(void)
 	WRMEM_B( addr, NEGB(RDMEM_B(addr)) );
 }
 
-/******************************************
- testb   addr(rd)
- flags:  -ZSP--
- ******************************************/
+/**
+ * Testb   addr(rd)
+ * flags:  -ZSP--
+ */
 static void Z4C_ddN0_0100_addr(void)
 {
 	GET_DST(OP0,NIB2);
@@ -3136,10 +3129,10 @@ static void Z4C_ddN0_0100_addr(void)
 	TESTB( RDMEM_B(addr) );
 }
 
-/******************************************
- ldb     addr(rd),imm8
- flags:  ------
- ******************************************/
+/**
+ * Ldb     addr(rd),imm8
+ * flags:  ------
+ */
 static void Z4C_ddN0_0101_addr_imm8(void)
 {
 	GET_DST(OP0,NIB2);
@@ -3149,10 +3142,10 @@ static void Z4C_ddN0_0101_addr_imm8(void)
 	WRMEM_B( addr, imm8 );
 }
 
-/******************************************
- tsetb   addr(rd)
- flags:  --S---
- ******************************************/
+/**
+ * Tsetb   addr(rd)
+ * flags:  --S---
+ */
 static void Z4C_ddN0_0110_addr(void)
 {
 	GET_DST(OP0,NIB2);
@@ -3162,10 +3155,10 @@ static void Z4C_ddN0_0110_addr(void)
     WRMEM_B(addr, 0xff);
 }
 
-/******************************************
- clrb    addr(rd)
- flags:  ------
- ******************************************/
+/**
+ * Clrb    addr(rd)
+ * flags:  ------
+ */
 static void Z4C_ddN0_1000_addr(void)
 {
 	GET_DST(OP0,NIB2);
@@ -3174,20 +3167,20 @@ static void Z4C_ddN0_1000_addr(void)
 	WRMEM_B( addr, 0 );
 }
 
-/******************************************
- com     addr
- flags:  -ZS---
- ******************************************/
+/**
+ * Com     addr
+ * flags:  -ZS---
+ */
 static void Z4D_0000_0000_addr(void)
 {
 	GET_ADDR(OP1);
 	WRMEM_W( addr, COMW(RDMEM_W(addr)) );
 }
 
-/******************************************
- cp      addr,imm16
- flags:  CZSV--
- ******************************************/
+/**
+ * Cp      addr,imm16
+ * flags:  CZSV--
+ */
 static void Z4D_0000_0001_addr_imm16(void)
 {
 	GET_ADDR(OP1);
@@ -3195,30 +3188,30 @@ static void Z4D_0000_0001_addr_imm16(void)
 	CPW( RDMEM_W(addr), imm16 );
 }
 
-/******************************************
- neg     addr
- flags:  CZSV--
- ******************************************/
+/**
+ * Neg     addr
+ * flags:  CZSV--
+ */
 static void Z4D_0000_0010_addr(void)
 {
 	GET_ADDR(OP1);
 	WRMEM_W( addr, NEGW(RDMEM_W(addr)) );
 }
 
-/******************************************
- test    addr
- flags:  ------
- ******************************************/
+/**
+ * Test    addr
+ * flags:  ------
+ */
 static void Z4D_0000_0100_addr(void)
 {
 	GET_ADDR(OP1);
 	TESTW( RDMEM_W(addr) );
 }
 
-/******************************************
- ld      addr,imm16
- flags:  ------
- ******************************************/
+/**
+ * Ld      addr,imm16
+ * flags:  ------
+ */
 static void Z4D_0000_0101_addr_imm16(void)
 {
 	GET_ADDR(OP1);
@@ -3226,10 +3219,10 @@ static void Z4D_0000_0101_addr_imm16(void)
 	WRMEM_W( addr, imm16 );
 }
 
-/******************************************
- tset    addr
- flags:  --S---
- ******************************************/
+/**
+ * Tset    addr
+ * flags:  --S---
+ */
 static void Z4D_0000_0110_addr(void)
 {
 	GET_ADDR(OP1);
@@ -3237,20 +3230,20 @@ static void Z4D_0000_0110_addr(void)
     WRMEM_W(addr, 0xffff);
 }
 
-/******************************************
- clr     addr
- flags:  ------
- ******************************************/
+/**
+ * Clr     addr
+ * flags:  ------
+ */
 static void Z4D_0000_1000_addr(void)
 {
 	GET_ADDR(OP1);
 	WRMEM_W( addr, 0 );
 }
 
-/******************************************
- com     addr(rd)
- flags:  -ZS---
- ******************************************/
+/**
+ * Com     addr(rd)
+ * flags:  -ZS---
+ */
 static void Z4D_ddN0_0000_addr(void)
 {
 	GET_DST(OP0,NIB2);
@@ -3259,10 +3252,10 @@ static void Z4D_ddN0_0000_addr(void)
 	WRMEM_W( addr, COMW(RDMEM_W(addr)) );
 }
 
-/******************************************
- cp      addr(rd),imm16
- flags:  CZSV--
- ******************************************/
+/**
+ * Cp      addr(rd),imm16
+ * flags:  CZSV--
+ */
 static void Z4D_ddN0_0001_addr_imm16(void)
 {
 	GET_DST(OP0,NIB2);
@@ -3272,10 +3265,10 @@ static void Z4D_ddN0_0001_addr_imm16(void)
 	CPW( RDMEM_W(addr), imm16 );
 }
 
-/******************************************
- neg     addr(rd)
- flags:  CZSV--
- ******************************************/
+/**
+ * Neg     addr(rd)
+ * flags:  CZSV--
+ */
 static void Z4D_ddN0_0010_addr(void)
 {
 	GET_DST(OP0,NIB2);
@@ -3284,10 +3277,10 @@ static void Z4D_ddN0_0010_addr(void)
 	WRMEM_W( addr, NEGW(RDMEM_W(addr)) );
 }
 
-/******************************************
- test    addr(rd)
- flags:  ------
- ******************************************/
+/**
+ * Test    addr(rd)
+ * flags:  ------
+ */
 static void Z4D_ddN0_0100_addr(void)
 {
 	GET_DST(OP0,NIB2);
@@ -3296,10 +3289,10 @@ static void Z4D_ddN0_0100_addr(void)
 	TESTW( RDMEM_W(addr) );
 }
 
-/******************************************
- ld      addr(rd),imm16
- flags:  ------
- ******************************************/
+/**
+ * Ld      addr(rd),imm16
+ * flags:  ------
+ */
 static void Z4D_ddN0_0101_addr_imm16(void)
 {
 	GET_DST(OP0,NIB2);
@@ -3309,10 +3302,10 @@ static void Z4D_ddN0_0101_addr_imm16(void)
 	WRMEM_W( addr, imm16 );
 }
 
-/******************************************
- tset    addr(rd)
- flags:  --S---
- ******************************************/
+/**
+ * Tset    addr(rd)
+ * flags:  --S---
+ */
 static void Z4D_ddN0_0110_addr(void)
 {
 	GET_DST(OP0,NIB2);
@@ -3322,10 +3315,10 @@ static void Z4D_ddN0_0110_addr(void)
     WRMEM_W(addr, 0xffff);
 }
 
-/******************************************
- clr     addr(rd)
- flags:  ------
- ******************************************/
+/**
+ * Clr     addr(rd)
+ * flags:  ------
+ */
 static void Z4D_ddN0_1000_addr(void)
 {
 	GET_DST(OP0,NIB2);
@@ -3334,10 +3327,10 @@ static void Z4D_ddN0_1000_addr(void)
 	WRMEM_W( addr, 0 );
 }
 
-/******************************************
- ldb     addr(rd),rbs
- flags:  ------
- ******************************************/
+/**
+ * Ldb     addr(rd),rbs
+ * flags:  ------
+ */
 static void Z4E_ddN0_ssN0_addr(void)
 {
 	GET_DST(OP0,NIB2);
@@ -3347,10 +3340,10 @@ static void Z4E_ddN0_ssN0_addr(void)
 	WRMEM_B( addr, RB(src) );
 }
 
-/******************************************
- cpl     rrd,addr
- flags:  CZSV--
- ******************************************/
+/**
+ * Cpl     rrd,addr
+ * flags:  CZSV--
+ */
 static void Z50_0000_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -3358,10 +3351,10 @@ static void Z50_0000_dddd_addr(void)
 	CPL( RL(dst), RDMEM_L(addr) );
 }
 
-/******************************************
- cpl     rrd,addr(rs)
- flags:  CZSV--
- ******************************************/
+/**
+ * Cpl     rrd,addr(rs)
+ * flags:  CZSV--
+ */
 static void Z50_ssN0_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -3371,10 +3364,10 @@ static void Z50_ssN0_dddd_addr(void)
 	CPL( RL(dst), RDMEM_L(addr) );
 }
 
-/******************************************
- pushl   @rd,addr
- flags:  ------
- ******************************************/
+/**
+ * Pushl   @rd,addr
+ * flags:  ------
+ */
 static void Z51_ddN0_0000_addr(void)
 {
 	GET_DST(OP0,NIB2);
@@ -3382,10 +3375,10 @@ static void Z51_ddN0_0000_addr(void)
 	PUSHL( dst, RDMEM_L(addr) );
 }
 
-/******************************************
- pushl   @rd,addr(rs)
- flags:  ------
- ******************************************/
+/**
+ * Pushl   @rd,addr(rs)
+ * flags:  ------
+ */
 static void Z51_ddN0_ssN0_addr(void)
 {
 	GET_SRC(OP0,NIB3);
@@ -3395,10 +3388,10 @@ static void Z51_ddN0_ssN0_addr(void)
 	PUSHL( dst, RDMEM_L(addr) );
 }
 
-/******************************************
- subl    rrd,addr
- flags:  CZSV--
- ******************************************/
+/**
+ * Subl    rrd,addr
+ * flags:  CZSV--
+ */
 static void Z52_0000_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -3406,10 +3399,10 @@ static void Z52_0000_dddd_addr(void)
 	RL(dst) = SUBL( RL(dst), RDMEM_L(addr) );
 }
 
-/******************************************
- subl    rrd,addr(rs)
- flags:  CZSV--
- ******************************************/
+/**
+ * Subl    rrd,addr(rs)
+ * flags:  CZSV--
+ */
 static void Z52_ssN0_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -3419,10 +3412,10 @@ static void Z52_ssN0_dddd_addr(void)
 	RL(dst) = SUBL( RL(dst), RDMEM_L(addr) );
 }
 
-/******************************************
- push    @rd,addr
- flags:  ------
- ******************************************/
+/**
+ * Push    @rd,addr
+ * flags:  ------
+ */
 static void Z53_ddN0_0000_addr(void)
 {
 	GET_DST(OP0,NIB2);
@@ -3430,10 +3423,10 @@ static void Z53_ddN0_0000_addr(void)
 	PUSHW( dst, RDMEM_W(addr) );
 }
 
-/******************************************
- push    @rd,addr(rs)
- flags:  ------
- ******************************************/
+/**
+ * Push    @rd,addr(rs)
+ * flags:  ------
+ */
 static void Z53_ddN0_ssN0_addr(void)
 {
 	GET_DST(OP0,NIB2);
@@ -3443,10 +3436,10 @@ static void Z53_ddN0_ssN0_addr(void)
 	PUSHW( dst, RDMEM_W(addr) );
 }
 
-/******************************************
- ldl     rrd,addr
- flags:  ------
- ******************************************/
+/**
+ * Ldl     rrd,addr
+ * flags:  ------
+ */
 static void Z54_0000_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -3454,10 +3447,10 @@ static void Z54_0000_dddd_addr(void)
 	RL(dst) = RDMEM_L( addr );
 }
 
-/******************************************
- ldl     rrd,addr(rs)
- flags:  ------
- ******************************************/
+/**
+ * Ldl     rrd,addr(rs)
+ * flags:  ------
+ */
 static void Z54_ssN0_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -3467,10 +3460,10 @@ static void Z54_ssN0_dddd_addr(void)
 	RL(dst) = RDMEM_L( addr );
 }
 
-/******************************************
- popl    addr,@rs
- flags:  ------
- ******************************************/
+/**
+ * Popl    addr,@rs
+ * flags:  ------
+ */
 static void Z55_ssN0_0000_addr(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -3478,10 +3471,10 @@ static void Z55_ssN0_0000_addr(void)
 	WRMEM_L( addr, POPL(src) );
 }
 
-/******************************************
- popl    addr(rd),@rs
- flags:  ------
- ******************************************/
+/**
+ * Popl    addr(rd),@rs
+ * flags:  ------
+ */
 static void Z55_ssN0_ddN0_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -3491,10 +3484,10 @@ static void Z55_ssN0_ddN0_addr(void)
 	WRMEM_L( addr, POPL(src) );
 }
 
-/******************************************
- addl    rrd,addr
- flags:  CZSV--
- ******************************************/
+/**
+ * Addl    rrd,addr
+ * flags:  CZSV--
+ */
 static void Z56_0000_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -3502,10 +3495,10 @@ static void Z56_0000_dddd_addr(void)
 	RL(dst) = ADDL( RL(dst), RDMEM_L(addr) );
 }
 
-/******************************************
- addl    rrd,addr(rs)
- flags:  CZSV--
- ******************************************/
+/**
+ * Addl    rrd,addr(rs)
+ * flags:  CZSV--
+ */
 static void Z56_ssN0_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -3515,10 +3508,10 @@ static void Z56_ssN0_dddd_addr(void)
 	RL(dst) = ADDL( RL(dst), RDMEM_L(addr) );
 }
 
-/******************************************
- pop     addr,@rs
- flags:  ------
- ******************************************/
+/**
+ * Pop     addr,@rs
+ * flags:  ------
+ */
 static void Z57_ssN0_0000_addr(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -3526,10 +3519,10 @@ static void Z57_ssN0_0000_addr(void)
 	WRMEM_W( addr, POPW(src) );
 }
 
-/******************************************
- pop     addr(rd),@rs
- flags:  ------
- ******************************************/
+/**
+ * Pop     addr(rd),@rs
+ * flags:  ------
+ */
 static void Z57_ssN0_ddN0_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -3539,10 +3532,10 @@ static void Z57_ssN0_ddN0_addr(void)
 	WRMEM_W( addr, POPW(src) );
 }
 
-/******************************************
- multl   rqd,addr
- flags:  CZSV--
- ******************************************/
+/**
+ * Multl   rqd,addr
+ * flags:  CZSV--
+ */
 static void Z58_0000_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -3550,10 +3543,10 @@ static void Z58_0000_dddd_addr(void)
 	RQ(dst) = MULTL( RQ(dst), RDMEM_L(addr) );
 }
 
-/******************************************
- multl   rqd,addr(rs)
- flags:  CZSV--
- ******************************************/
+/**
+ * Multl   rqd,addr(rs)
+ * flags:  CZSV--
+ */
 static void Z58_ssN0_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -3563,10 +3556,10 @@ static void Z58_ssN0_dddd_addr(void)
 	RQ(dst) = MULTL( RQ(dst), RDMEM_L(addr) );
 }
 
-/******************************************
- mult    rrd,addr
- flags:  CZSV--
- ******************************************/
+/**
+ * Mult    rrd,addr
+ * flags:  CZSV--
+ */
 static void Z59_0000_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -3574,10 +3567,10 @@ static void Z59_0000_dddd_addr(void)
 	RL(dst) = MULTW( RL(dst), RDMEM_W(addr) );
 }
 
-/******************************************
- mult    rrd,addr(rs)
- flags:  CZSV--
- ******************************************/
+/**
+ * Mult    rrd,addr(rs)
+ * flags:  CZSV--
+ */
 static void Z59_ssN0_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -3587,10 +3580,10 @@ static void Z59_ssN0_dddd_addr(void)
 	RL(dst) = MULTW( RL(dst), RDMEM_W(addr) );
 }
 
-/******************************************
- divl    rqd,addr
- flags:  CZSV--
- ******************************************/
+/**
+ * Divl    rqd,addr
+ * flags:  CZSV--
+ */
 static void Z5A_0000_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -3598,10 +3591,10 @@ static void Z5A_0000_dddd_addr(void)
 	RQ(dst) = DIVL( RQ(dst), RDMEM_L(addr) );
 }
 
-/******************************************
- divl    rqd,addr(rs)
- flags:  CZSV--
- ******************************************/
+/**
+ * Divl    rqd,addr(rs)
+ * flags:  CZSV--
+ */
 static void Z5A_ssN0_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -3611,10 +3604,10 @@ static void Z5A_ssN0_dddd_addr(void)
 	RQ(dst) = DIVL( RQ(dst), RDMEM_L(addr) );
 }
 
-/******************************************
- div     rrd,addr
- flags:  CZSV--
- ******************************************/
+/**
+ * Div     rrd,addr
+ * flags:  CZSV--
+ */
 static void Z5B_0000_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -3622,10 +3615,10 @@ static void Z5B_0000_dddd_addr(void)
 	RL(dst) = DIVW( RL(dst), RDMEM_W(addr) );
 }
 
-/******************************************
- div     rrd,addr(rs)
- flags:  CZSV--
- ******************************************/
+/**
+ * Div     rrd,addr(rs)
+ * flags:  CZSV--
+ */
 static void Z5B_ssN0_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -3635,10 +3628,10 @@ static void Z5B_ssN0_dddd_addr(void)
 	RL(dst) = DIVW( RL(dst), RDMEM_W(addr) );
 }
 
-/******************************************
- ldm     rd,addr,n
- flags:  ------
- ******************************************/
+/**
+ * Ldm     rd,addr,n
+ * flags:  ------
+ */
 static void Z5C_0000_0001_0000_dddd_0000_nmin1_addr(void)
 {
 	GET_DST(OP1,NIB1);
@@ -3651,20 +3644,20 @@ static void Z5C_0000_0001_0000_dddd_0000_nmin1_addr(void)
 	}
 }
 
-/******************************************
- testl   addr
- flags:  -ZS---
- ******************************************/
+/**
+ * Testl   addr
+ * flags:  -ZS---
+ */
 static void Z5C_0000_1000_addr(void)
 {
 	GET_ADDR(OP1);
 	TESTL( RDMEM_L(addr) );
 }
 
-/******************************************
- ldm     addr,rs,n
- flags:  ------
- ******************************************/
+/**
+ * Ldm     addr,rs,n
+ * flags:  ------
+ */
 static void Z5C_0000_1001_0000_ssss_0000_nmin1_addr(void)
 {
 	GET_SRC(OP1,NIB1);
@@ -3677,10 +3670,10 @@ static void Z5C_0000_1001_0000_ssss_0000_nmin1_addr(void)
 	}
 }
 
-/******************************************
- testl   addr(rd)
- flags:  -ZS---
- ******************************************/
+/**
+ * Testl   addr(rd)
+ * flags:  -ZS---
+ */
 static void Z5C_ddN0_1000_addr(void)
 {
 	GET_DST(OP0,NIB2);
@@ -3689,10 +3682,10 @@ static void Z5C_ddN0_1000_addr(void)
 	TESTL( RDMEM_L(addr) );
 }
 
-/******************************************
- ldm     addr(rd),rs,n
- flags:  ------
- ******************************************/
+/**
+ * Ldm     addr(rd),rs,n
+ * flags:  ------
+ */
 static void Z5C_ddN0_1001_0000_ssN0_0000_nmin1_addr(void)
 {
 	GET_DST(OP0,NIB2);
@@ -3707,10 +3700,10 @@ static void Z5C_ddN0_1001_0000_ssN0_0000_nmin1_addr(void)
 	}
 }
 
-/******************************************
- ldm     rd,addr(rs),n
- flags:  ------
- ******************************************/
+/**
+ * Ldm     rd,addr(rs),n
+ * flags:  ------
+ */
 static void Z5C_ssN0_0001_0000_dddd_0000_nmin1_addr(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -3725,10 +3718,10 @@ static void Z5C_ssN0_0001_0000_dddd_0000_nmin1_addr(void)
 	}
 }
 
-/******************************************
- ldl     addr,rrs
- flags:  ------
- ******************************************/
+/**
+ * Ldl     addr,rrs
+ * flags:  ------
+ */
 static void Z5D_0000_ssss_addr(void)
 {
 	GET_SRC(OP0,NIB3);
@@ -3736,10 +3729,10 @@ static void Z5D_0000_ssss_addr(void)
 	WRMEM_L( addr, RL(src) );
 }
 
-/******************************************
- ldl     addr(rd),rrs
- flags:  ------
- ******************************************/
+/**
+ * Ldl     addr(rd),rrs
+ * flags:  ------
+ */
 static void Z5D_ddN0_ssss_addr(void)
 {
 	GET_SRC(OP0,NIB3);
@@ -3749,10 +3742,10 @@ static void Z5D_ddN0_ssss_addr(void)
 	WRMEM_L( addr, RL(src) );
 }
 
-/******************************************
- jp      cc,addr
- flags:  ------
- ******************************************/
+/**
+ * Jp      cc,addr
+ * flags:  ------
+ */
 static void Z5E_0000_cccc_addr(void)
 {
 	GET_CCC(OP0,NIB3);
@@ -3778,10 +3771,10 @@ static void Z5E_0000_cccc_addr(void)
 	change_pc(PC);
 }
 
-/******************************************
- jp      cc,addr(rd)
- flags:  ------
- ******************************************/
+/**
+ * Jp      cc,addr(rd)
+ * flags:  ------
+ */
 static void Z5E_ddN0_cccc_addr(void)
 {
 	GET_CCC(OP0,NIB3);
@@ -3809,10 +3802,10 @@ static void Z5E_ddN0_cccc_addr(void)
 	change_pc(PC);
 }
 
-/******************************************
- call    addr
- flags:  ------
- ******************************************/
+/**
+ * Call    addr
+ * flags:  ------
+ */
 static void Z5F_0000_0000_addr(void)
 {
 	GET_ADDR(OP1);
@@ -3821,10 +3814,10 @@ static void Z5F_0000_0000_addr(void)
 	change_pc(PC);
 }
 
-/******************************************
- call    addr(rd)
- flags:  ------
- ******************************************/
+/**
+ * Call    addr(rd)
+ * flags:  ------
+ */
 static void Z5F_ddN0_0000_addr(void)
 {
 	GET_DST(OP0,NIB2);
@@ -3835,10 +3828,10 @@ static void Z5F_ddN0_0000_addr(void)
 	change_pc(PC);
 }
 
-/******************************************
- ldb     rbd,addr
- flags:  ------
- ******************************************/
+/**
+ * Ldb     rbd,addr
+ * flags:  ------
+ */
 static void Z60_0000_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -3846,10 +3839,10 @@ static void Z60_0000_dddd_addr(void)
 	RB(dst) = RDMEM_B(addr);
 }
 
-/******************************************
- ldb     rbd,addr(rs)
- flags:  ------
- ******************************************/
+/**
+ * Ldb     rbd,addr(rs)
+ * flags:  ------
+ */
 static void Z60_ssN0_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -3859,10 +3852,10 @@ static void Z60_ssN0_dddd_addr(void)
 	RB(dst) = RDMEM_B(addr);
 }
 
-/******************************************
- ld      rd,addr
- flags:  ------
- ******************************************/
+/**
+ * Ld      rd,addr
+ * flags:  ------
+ */
 static void Z61_0000_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -3870,10 +3863,10 @@ static void Z61_0000_dddd_addr(void)
 	RW(dst) = RDMEM_W(addr);
 }
 
-/******************************************
- ld      rd,addr(rs)
- flags:  ------
- ******************************************/
+/**
+ * Ld      rd,addr(rs)
+ * flags:  ------
+ */
 static void Z61_ssN0_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -3883,10 +3876,10 @@ static void Z61_ssN0_dddd_addr(void)
 	RW(dst) = RDMEM_W(addr);
 }
 
-/******************************************
- resb    addr,imm4
- flags:  ------
- ******************************************/
+/**
+ * Resb    addr,imm4
+ * flags:  ------
+ */
 static void Z62_0000_imm4_addr(void)
 {
 	GET_BIT(OP0);
@@ -3894,10 +3887,10 @@ static void Z62_0000_imm4_addr(void)
 	WRMEM_B( addr, RDMEM_B(addr) & ~bit );
 }
 
-/******************************************
- resb    addr(rd),imm4
- flags:  ------
- ******************************************/
+/**
+ * Resb    addr(rd),imm4
+ * flags:  ------
+ */
 static void Z62_ddN0_imm4_addr(void)
 {
 	GET_BIT(OP0);
@@ -3907,10 +3900,10 @@ static void Z62_ddN0_imm4_addr(void)
 	WRMEM_B( addr, RDMEM_B(addr) & ~bit );
 }
 
-/******************************************
- res     addr,imm4
- flags:  ------
- ******************************************/
+/**
+ * Res     addr,imm4
+ * flags:  ------
+ */
 static void Z63_0000_imm4_addr(void)
 {
 	GET_BIT(OP0);
@@ -3918,10 +3911,10 @@ static void Z63_0000_imm4_addr(void)
 	WRMEM_W( addr, RDMEM_W(addr) & ~bit );
 }
 
-/******************************************
- res     addr(rd),imm4
- flags:  ------
- ******************************************/
+/**
+ * Res     addr(rd),imm4
+ * flags:  ------
+ */
 static void Z63_ddN0_imm4_addr(void)
 {
 	GET_BIT(OP0);
@@ -3931,10 +3924,10 @@ static void Z63_ddN0_imm4_addr(void)
 	WRMEM_W( addr, RDMEM_W(addr) & ~bit );
 }
 
-/******************************************
- setb    addr,imm4
- flags:  ------
- ******************************************/
+/**
+ * Setb    addr,imm4
+ * flags:  ------
+ */
 static void Z64_0000_imm4_addr(void)
 {
 	GET_BIT(OP0);
@@ -3942,10 +3935,10 @@ static void Z64_0000_imm4_addr(void)
 	WRMEM_B( addr, RDMEM_B(addr) | bit );
 }
 
-/******************************************
- setb    addr(rd),imm4
- flags:  ------
- ******************************************/
+/**
+ * Setb    addr(rd),imm4
+ * flags:  ------
+ */
 static void Z64_ddN0_imm4_addr(void)
 {
 	GET_BIT(OP0);
@@ -3955,10 +3948,10 @@ static void Z64_ddN0_imm4_addr(void)
 	WRMEM_B( addr, RDMEM_B(addr) | bit );
 }
 
-/******************************************
- set     addr,imm4
- flags:  ------
- ******************************************/
+/**
+ * Set     addr,imm4
+ * flags:  ------
+ */
 static void Z65_0000_imm4_addr(void)
 {
 	GET_BIT(OP0);
@@ -3966,10 +3959,10 @@ static void Z65_0000_imm4_addr(void)
 	WRMEM_W( addr, RDMEM_W(addr) | bit );
 }
 
-/******************************************
- set     addr(rd),imm4
- flags:  ------
- ******************************************/
+/**
+ * Set     addr(rd),imm4
+ * flags:  ------
+ */
 static void Z65_ddN0_imm4_addr(void)
 {
 	GET_BIT(OP0);
@@ -3979,10 +3972,10 @@ static void Z65_ddN0_imm4_addr(void)
 	WRMEM_W( addr, RDMEM_W(addr) | bit );
 }
 
-/******************************************
- bitb    addr,imm4
- flags:  -Z----
- ******************************************/
+/**
+ * Bitb    addr,imm4
+ * flags:  -Z----
+ */
 static void Z66_0000_imm4_addr(void)
 {
 	GET_BIT(OP0);
@@ -3990,10 +3983,10 @@ static void Z66_0000_imm4_addr(void)
 	if ( RDMEM_B(addr) & bit) CLR_Z; else SET_Z;
 }
 
-/******************************************
- bitb    addr(rd),imm4
- flags:  -Z----
- ******************************************/
+/**
+ * Bitb    addr(rd),imm4
+ * flags:  -Z----
+ */
 static void Z66_ddN0_imm4_addr(void)
 {
 	GET_BIT(OP0);
@@ -4003,10 +3996,10 @@ static void Z66_ddN0_imm4_addr(void)
     if ( RDMEM_B(addr) & bit) CLR_Z; else SET_Z;
 }
 
-/******************************************
- bit     addr,imm4
- flags:  -Z----
- ******************************************/
+/**
+ * Bit     addr,imm4
+ * flags:  -Z----
+ */
 static void Z67_0000_imm4_addr(void)
 {
 	GET_BIT(OP0);
@@ -4014,10 +4007,10 @@ static void Z67_0000_imm4_addr(void)
 	if ( RDMEM_W(addr) & bit) CLR_Z; else SET_Z;
 }
 
-/******************************************
- bit     addr(rd),imm4
- flags:  -Z----
- ******************************************/
+/**
+ * Bit     addr(rd),imm4
+ * flags:  -Z----
+ */
 static void Z67_ddN0_imm4_addr(void)
 {
 	GET_BIT(OP0);
@@ -4027,10 +4020,10 @@ static void Z67_ddN0_imm4_addr(void)
 	if ( RDMEM_W(addr) & bit) CLR_Z; else SET_Z;
 }
 
-/******************************************
- incb    addr,imm4m1
- flags:  -ZSV--
- ******************************************/
+/**
+ * Incb    addr,imm4m1
+ * flags:  -ZSV--
+ */
 static void Z68_0000_imm4m1_addr(void)
 {
 	GET_I4M1(OP0,NIB3);
@@ -4038,10 +4031,10 @@ static void Z68_0000_imm4m1_addr(void)
 	WRMEM_B( addr, INCB(RDMEM_B(addr), i4p1) );
 }
 
-/******************************************
- incb    addr(rd),imm4m1
- flags:  -ZSV--
- ******************************************/
+/**
+ * Incb    addr(rd),imm4m1
+ * flags:  -ZSV--
+ */
 static void Z68_ddN0_imm4m1_addr(void)
 {
 	GET_I4M1(OP0,NIB3);
@@ -4051,10 +4044,10 @@ static void Z68_ddN0_imm4m1_addr(void)
 	WRMEM_B( addr, INCB(RDMEM_B(addr), i4p1) );
 }
 
-/******************************************
- inc     addr,imm4m1
- flags:  -ZSV--
- ******************************************/
+/**
+ * Inc     addr,imm4m1
+ * flags:  -ZSV--
+ */
 static void Z69_0000_imm4m1_addr(void)
 {
 	GET_I4M1(OP0,NIB3);
@@ -4062,10 +4055,10 @@ static void Z69_0000_imm4m1_addr(void)
 	WRMEM_W( addr, INCW(RDMEM_W(addr), i4p1) );
 }
 
-/******************************************
- inc     addr(rd),imm4m1
- flags:  -ZSV--
- ******************************************/
+/**
+ * Inc     addr(rd),imm4m1
+ * flags:  -ZSV--
+ */
 static void Z69_ddN0_imm4m1_addr(void)
 {
 	GET_I4M1(OP0,NIB3);
@@ -4075,10 +4068,10 @@ static void Z69_ddN0_imm4m1_addr(void)
 	WRMEM_W( addr, INCW(RDMEM_W(addr), i4p1) );
 }
 
-/******************************************
- decb    addr,imm4m1
- flags:  -ZSV--
- ******************************************/
+/**
+ * Decb    addr,imm4m1
+ * flags:  -ZSV--
+ */
 static void Z6A_0000_imm4m1_addr(void)
 {
 	GET_I4M1(OP0,NIB3);
@@ -4086,10 +4079,10 @@ static void Z6A_0000_imm4m1_addr(void)
 	WRMEM_B( addr, DECB(RDMEM_B(addr), i4p1) );
 }
 
-/******************************************
- decb    addr(rd),imm4m1
- flags:  -ZSV--
- ******************************************/
+/**
+ * Decb    addr(rd),imm4m1
+ * flags:  -ZSV--
+ */
 static void Z6A_ddN0_imm4m1_addr(void)
 {
 	GET_I4M1(OP0,NIB3);
@@ -4099,10 +4092,10 @@ static void Z6A_ddN0_imm4m1_addr(void)
 	WRMEM_B( addr, DECB(RDMEM_B(addr), i4p1) );
 }
 
-/******************************************
- dec     addr,imm4m1
- flags:  -ZSV--
- ******************************************/
+/**
+ * Dec     addr,imm4m1
+ * flags:  -ZSV--
+ */
 static void Z6B_0000_imm4m1_addr(void)
 {
 	GET_I4M1(OP0,NIB3);
@@ -4110,10 +4103,10 @@ static void Z6B_0000_imm4m1_addr(void)
 	WRMEM_W( addr, DECW(RDMEM_W(addr), i4p1) );
 }
 
-/******************************************
- dec     addr(rd),imm4m1
- flags:  -ZSV--
- ******************************************/
+/**
+ * Dec     addr(rd),imm4m1
+ * flags:  -ZSV--
+ */
 static void Z6B_ddN0_imm4m1_addr(void)
 {
 	GET_I4M1(OP0,NIB3);
@@ -4123,10 +4116,10 @@ static void Z6B_ddN0_imm4m1_addr(void)
 	WRMEM_W( addr, DECW(RDMEM_W(addr), i4p1) );
 }
 
-/******************************************
- exb     rbd,addr
- flags:  ------
- ******************************************/
+/**
+ * Exb     rbd,addr
+ * flags:  ------
+ */
 static void Z6C_0000_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -4136,10 +4129,10 @@ static void Z6C_0000_dddd_addr(void)
 	RB(dst) = tmp;
 }
 
-/******************************************
- exb     rbd,addr(rs)
- flags:  ------
- ******************************************/
+/**
+ * Exb     rbd,addr(rs)
+ * flags:  ------
+ */
 static void Z6C_ssN0_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -4152,10 +4145,10 @@ static void Z6C_ssN0_dddd_addr(void)
     RB(dst) = tmp;
 }
 
-/******************************************
- ex      rd,addr
- flags:  ------
- ******************************************/
+/**
+ * Ex      rd,addr
+ * flags:  ------
+ */
 static void Z6D_0000_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -4165,10 +4158,10 @@ static void Z6D_0000_dddd_addr(void)
 	RW(dst) = tmp;
 }
 
-/******************************************
- ex      rd,addr(rs)
- flags:  ------
- ******************************************/
+/**
+ * Ex      rd,addr(rs)
+ * flags:  ------
+ */
 static void Z6D_ssN0_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -4181,10 +4174,10 @@ static void Z6D_ssN0_dddd_addr(void)
     RW(dst) = tmp;
 }
 
-/******************************************
- ldb     addr,rbs
- flags:  ------
- ******************************************/
+/**
+ * Ldb     addr,rbs
+ * flags:  ------
+ */
 static void Z6E_0000_ssss_addr(void)
 {
 	GET_SRC(OP0,NIB3);
@@ -4192,10 +4185,10 @@ static void Z6E_0000_ssss_addr(void)
 	WRMEM_B( addr, RB(src) );
 }
 
-/******************************************
- ldb     addr(rd),rbs
- flags:  ------
- ******************************************/
+/**
+ * Ldb     addr(rd),rbs
+ * flags:  ------
+ */
 static void Z6E_ddN0_ssss_addr(void)
 {
 	GET_SRC(OP0,NIB3);
@@ -4205,10 +4198,10 @@ static void Z6E_ddN0_ssss_addr(void)
 	WRMEM_B( addr, RB(src) );
 }
 
-/******************************************
- ld      addr,rs
- flags:  ------
- ******************************************/
+/**
+ * Ld      addr,rs
+ * flags:  ------
+ */
 static void Z6F_0000_ssss_addr(void)
 {
 	GET_SRC(OP0,NIB3);
@@ -4216,10 +4209,10 @@ static void Z6F_0000_ssss_addr(void)
 	WRMEM_W( addr, RW(src) );
 }
 
-/******************************************
- ld      addr(rd),rs
- flags:  ------
- ******************************************/
+/**
+ * Ld      addr(rd),rs
+ * flags:  ------
+ */
 static void Z6F_ddN0_ssss_addr(void)
 {
 	GET_SRC(OP0,NIB3);
@@ -4229,10 +4222,10 @@ static void Z6F_ddN0_ssss_addr(void)
 	WRMEM_W( addr, RW(src) );
 }
 
-/******************************************
- ldb     rbd,rs(rx)
- flags:  ------
- ******************************************/
+/**
+ * Ldb     rbd,rs(rx)
+ * flags:  ------
+ */
 static void Z70_ssN0_dddd_0000_xxxx_0000_0000(void)
 {
 	GET_DST(OP0,NIB3);
@@ -4241,10 +4234,10 @@ static void Z70_ssN0_dddd_0000_xxxx_0000_0000(void)
 	RB(dst) = RDMEM_B( (UINT16)(RW(src) + RW(idx)) );
 }
 
-/******************************************
- ld      rd,rs(rx)
- flags:  ------
- ******************************************/
+/**
+ * Ld      rd,rs(rx)
+ * flags:  ------
+ */
 static void Z71_ssN0_dddd_0000_xxxx_0000_0000(void)
 {
 	GET_DST(OP0,NIB3);
@@ -4253,10 +4246,10 @@ static void Z71_ssN0_dddd_0000_xxxx_0000_0000(void)
 	RW(dst) = RDMEM_W( (UINT16)(RW(src) + RW(idx)) );
 }
 
-/******************************************
- ldb     rd(rx),rbs
- flags:  ------
- ******************************************/
+/**
+ * Ldb     rd(rx),rbs
+ * flags:  ------
+ */
 static void Z72_ddN0_ssss_0000_xxxx_0000_0000(void)
 {
 	GET_SRC(OP0,NIB3);
@@ -4265,10 +4258,10 @@ static void Z72_ddN0_ssss_0000_xxxx_0000_0000(void)
 	WRMEM_B( (UINT16)(RW(dst) + RW(idx)), RB(src) );
 }
 
-/******************************************
- ld      rd(rx),rs
- flags:  ------
- ******************************************/
+/**
+ * Ld      rd(rx),rs
+ * flags:  ------
+ */
 static void Z73_ddN0_ssss_0000_xxxx_0000_0000(void)
 {
 	GET_SRC(OP0,NIB3);
@@ -4277,10 +4270,10 @@ static void Z73_ddN0_ssss_0000_xxxx_0000_0000(void)
 	WRMEM_W( (UINT16)(RW(dst) + RW(idx)), RW(src) );
 }
 
-/******************************************
- lda     prd,rs(rx)
- flags:  ------
- ******************************************/
+/**
+ * Lda     prd,rs(rx)
+ * flags:  ------
+ */
 static void Z74_ssN0_dddd_0000_xxxx_0000_0000(void)
 {
 	GET_DST(OP0,NIB3);
@@ -4289,10 +4282,10 @@ static void Z74_ssN0_dddd_0000_xxxx_0000_0000(void)
 	RW(dst) = (UINT16)(RW(src) + RW(idx));
 }
 
-/******************************************
- ldl     rrd,rs(rx)
- flags:  ------
- ******************************************/
+/**
+ * Ldl     rrd,rs(rx)
+ * flags:  ------
+ */
 static void Z75_ssN0_dddd_0000_xxxx_0000_0000(void)
 {
 	GET_DST(OP0,NIB3);
@@ -4301,10 +4294,10 @@ static void Z75_ssN0_dddd_0000_xxxx_0000_0000(void)
 	RL(dst) = RDMEM_L( (UINT16)(RW(src) + RW(idx)) );
 }
 
-/******************************************
- lda     prd,addr
- flags:  ------
- ******************************************/
+/**
+ * Lda     prd,addr
+ * flags:  ------
+ */
 static void Z76_0000_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -4312,10 +4305,10 @@ static void Z76_0000_dddd_addr(void)
 	RW(dst) = addr;
 }
 
-/******************************************
- lda     prd,addr(rs)
- flags:  ------
- ******************************************/
+/**
+ * Lda     prd,addr(rs)
+ * flags:  ------
+ */
 static void Z76_ssN0_dddd_addr(void)
 {
 	GET_DST(OP0,NIB3);
@@ -4325,10 +4318,10 @@ static void Z76_ssN0_dddd_addr(void)
     RW(dst) = addr;
 }
 
-/******************************************
- ldl     rd(rx),rrs
- flags:  ------
- ******************************************/
+/**
+ * Ldl     rd(rx),rrs
+ * flags:  ------
+ */
 static void Z77_ddN0_ssss_0000_xxxx_0000_0000(void)
 {
 	GET_SRC(OP0,NIB3);
@@ -4337,10 +4330,10 @@ static void Z77_ddN0_ssss_0000_xxxx_0000_0000(void)
 	WRMEM_L( (UINT16)(RW(dst) + RW(idx)), RL(src) );
 }
 
-/******************************************
- rsvd78
- flags:  ------
- ******************************************/
+/**
+ * rsvd78
+ * flags:  ------
+ */
 static void Z78_imm8(void)
 {
 	GET_IMM8(0);
@@ -4351,10 +4344,10 @@ static void Z78_imm8(void)
     }
 }
 
-/******************************************
- ldps    addr
- flags:  CZSVDH
- ******************************************/
+/**
+ * Ldps    addr
+ * flags:  CZSVDH
+ */
 static void Z79_0000_0000_addr(void)
 {
 	GET_ADDR(OP1);
@@ -4365,10 +4358,10 @@ static void Z79_0000_0000_addr(void)
     change_pc(PC);
 }
 
-/******************************************
- ldps    addr(rs)
- flags:  CZSVDH
- ******************************************/
+/**
+ * Ldps    addr(rs)
+ * flags:  CZSVDH
+ */
 static void Z79_ssN0_0000_addr(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -4381,20 +4374,20 @@ static void Z79_ssN0_0000_addr(void)
     change_pc(PC);
 }
 
-/******************************************
- halt
- flags:  ------
- ******************************************/
+/**
+ * Halt
+ * flags:  ------
+ */
 static void Z7A_0000_0000(void)
 {
 	IRQ_REQ |= Z8000_HALT;
 	if (z8000_ICount > 0) z8000_ICount = 0;
 }
 
-/******************************************
- iret
- flags:  CZSVDH
- ******************************************/
+/**
+ * Iret
+ * flags:  CZSVDH
+ */
 static void Z7B_0000_0000(void)
 {
 	UINT16 tag, fcw;
@@ -4407,46 +4400,46 @@ static void Z7B_0000_0000(void)
 	LOG(("Z8K#%d IRET tag $%04x, fcw $%04x, pc $%04x\n", cpu_getactivecpu(), tag, fcw, PC));
 }
 
-/******************************************
- mset
- flags:  ------
- ******************************************/
+/**
+ * Mset
+ * flags:  ------
+ */
 static void Z7B_0000_1000(void)
 {
 	/* set mu-0 line */
 }
 
-/******************************************
- mres
- flags:  ------
- ******************************************/
+/**
+ * Mres
+ * flags:  ------
+ */
 static void Z7B_0000_1001(void)
 {
 	/* reset mu-0 line */
 }
 
-/******************************************
- mbit
- flags:  CZS---
- ******************************************/
+/**
+ * Mbit
+ * flags:  CZS---
+ */
 static void Z7B_0000_1010(void)
 {
 	/* test mu-I line */
 }
 
-/******************************************
- mreq    rd
- flags:  -ZS---
- ******************************************/
+/**
+ * Mreq    rd
+ * flags:  -ZS---
+ */
 static void Z7B_dddd_1101(void)
 {
-	/* test mu-I line, invert cascade to mu-0  */
+	/* test mu-I line, invert cascade to mu-0 */
 }
 
-/******************************************
- di      i2
- flags:  ------
- ******************************************/
+/**
+ * Di      i2
+ * flags:  ------
+ */
 static void Z7C_0000_00ii(void)
 {
 	GET_IMM2(OP0,NIB3);
@@ -4455,10 +4448,10 @@ static void Z7C_0000_00ii(void)
 	CHANGE_FCW(fcw);
 }
 
-/******************************************
- ei      i2
- flags:  ------
- ******************************************/
+/**
+ * Ei      i2
+ * flags:  ------
+ */
 static void Z7C_0000_01ii(void)
 {
 	GET_IMM2(OP0,NIB3);
@@ -4467,10 +4460,10 @@ static void Z7C_0000_01ii(void)
 	CHANGE_FCW(fcw);
 }
 
-/******************************************
- ldctl   rd,ctrl
- flags:  ------
- ******************************************/
+/**
+ * Ldctl   rd,ctrl
+ * flags:  ------
+ */
 static void Z7D_dddd_0ccc(void)
 {
 	GET_IMM3(OP0,NIB3);
@@ -4493,10 +4486,10 @@ static void Z7D_dddd_0ccc(void)
     }
 }
 
-/******************************************
- ldctl   ctrl,rs
- flags:  ------
- ******************************************/
+/**
+ * Ldctl   ctrl,rs
+ * flags:  ------
+ */
 static void Z7D_ssss_1ccc(void)
 {
 	GET_IMM3(OP0,NIB3);
@@ -4523,10 +4516,10 @@ static void Z7D_ssss_1ccc(void)
     }
 }
 
-/******************************************
- rsvd7e
- flags:  ------
- ******************************************/
+/**
+ * rsvd7e
+ * flags:  ------
+ */
 static void Z7E_imm8(void)
 {
 	GET_IMM8(0);
@@ -4537,10 +4530,10 @@ static void Z7E_imm8(void)
     }
 }
 
-/******************************************
- sc      imm8
- flags:  CZSVDH
- ******************************************/
+/**
+ * Sc      imm8
+ * flags:  CZSVDH
+ */
 static void Z7F_imm8(void)
 {
     GET_IMM8(0);
@@ -4549,10 +4542,10 @@ static void Z7F_imm8(void)
 
 }
 
-/******************************************
- addb    rbd,rbs
- flags:  CZSVDH
- ******************************************/
+/**
+ * Addb    rbd,rbs
+ * flags:  CZSVDH
+ */
 static void Z80_ssss_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -4560,10 +4553,10 @@ static void Z80_ssss_dddd(void)
 	RB(dst) = ADDB( RB(dst), RB(src) );
 }
 
-/******************************************
- add     rd,rs
- flags:  CZSV--
- ******************************************/
+/**
+ * Add     rd,rs
+ * flags:  CZSV--
+ */
 static void Z81_ssss_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -4571,10 +4564,10 @@ static void Z81_ssss_dddd(void)
 	RW(dst) = ADDW( RW(dst), RW(src) );
 }
 
-/******************************************
- subb    rbd,rbs
- flags:  CZSVDH
- ******************************************/
+/**
+ * Subb    rbd,rbs
+ * flags:  CZSVDH
+ */
 static void Z82_ssss_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -4582,10 +4575,10 @@ static void Z82_ssss_dddd(void)
 	RB(dst) = SUBB( RB(dst), RB(src) );
 }
 
-/******************************************
- sub     rd,rs
- flags:  CZSV--
- ******************************************/
+/**
+ * Sub     rd,rs
+ * flags:  CZSV--
+ */
 static void Z83_ssss_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -4593,10 +4586,10 @@ static void Z83_ssss_dddd(void)
 	RW(dst) = SUBW( RW(dst), RW(src) );
 }
 
-/******************************************
- orb     rbd,rbs
- flags:  CZSP--
- ******************************************/
+/**
+ * Orb     rbd,rbs
+ * flags:  CZSP--
+ */
 static void Z84_ssss_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -4604,10 +4597,10 @@ static void Z84_ssss_dddd(void)
 	RB(dst) = ORB( RB(dst), RB(src) );
 }
 
-/******************************************
- or      rd,rs
- flags:  CZS---
- ******************************************/
+/**
+ * Or      rd,rs
+ * flags:  CZS---
+ */
 static void Z85_ssss_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -4615,10 +4608,10 @@ static void Z85_ssss_dddd(void)
 	RW(dst) = ORW( RW(dst), RW(src) );
 }
 
-/******************************************
- andb    rbd,rbs
- flags:  -ZSP--
- ******************************************/
+/**
+ * Andb    rbd,rbs
+ * flags:  -ZSP--
+ */
 static void Z86_ssss_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -4626,10 +4619,10 @@ static void Z86_ssss_dddd(void)
 	RB(dst) = ANDB( RB(dst), RB(src) );
 }
 
-/******************************************
- and     rd,rs
- flags:  -ZS---
- ******************************************/
+/**
+ * And     rd,rs
+ * flags:  -ZS---
+ */
 static void Z87_ssss_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -4637,10 +4630,10 @@ static void Z87_ssss_dddd(void)
 	RW(dst) = ANDW( RW(dst), RW(src) );
 }
 
-/******************************************
- xorb    rbd,rbs
- flags:  -ZSP--
- ******************************************/
+/**
+ * Xorb    rbd,rbs
+ * flags:  -ZSP--
+ */
 static void Z88_ssss_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -4648,10 +4641,10 @@ static void Z88_ssss_dddd(void)
 	RB(dst) = XORB( RB(dst), RB(src) );
 }
 
-/******************************************
- xor     rd,rs
- flags:  -ZS---
- ******************************************/
+/**
+ * Xor     rd,rs
+ * flags:  -ZS---
+ */
 static void Z89_ssss_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -4659,10 +4652,10 @@ static void Z89_ssss_dddd(void)
 	RW(dst) = XORW( RW(dst), RW(src) );
 }
 
-/******************************************
- cpb     rbd,rbs
- flags:  CZSV--
- ******************************************/
+/**
+ * Cpb     rbd,rbs
+ * flags:  CZSV--
+ */
 static void Z8A_ssss_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -4670,10 +4663,10 @@ static void Z8A_ssss_dddd(void)
 	CPB( RB(dst), RB(src) );
 }
 
-/******************************************
- cp      rd,rs
- flags:  CZSV--
- ******************************************/
+/**
+ * Cp      rd,rs
+ * flags:  CZSV--
+ */
 static void Z8B_ssss_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -4681,40 +4674,40 @@ static void Z8B_ssss_dddd(void)
 	CPW( RW(dst), RW(src) );
 }
 
-/******************************************
- comb    rbd
- flags:  -ZSP--
- ******************************************/
+/**
+ * Comb    rbd
+ * flags:  -ZSP--
+ */
 static void Z8C_dddd_0000(void)
 {
 	GET_DST(OP0,NIB2);
 	RB(dst) = COMB( RB(dst) );
 }
 
-/******************************************
- negb    rbd
- flags:  CZSV--
- ******************************************/
+/**
+ * Negb    rbd
+ * flags:  CZSV--
+ */
 static void Z8C_dddd_0010(void)
 {
 	GET_DST(OP0,NIB2);
 	RB(dst) = NEGB( RB(dst) );
 }
 
-/******************************************
- testb   rbd
- flags:  -ZSP--
- ******************************************/
+/**
+ * Testb   rbd
+ * flags:  -ZSP--
+ */
 static void Z8C_dddd_0100(void)
 {
 	GET_DST(OP0,NIB2);
 	TESTB( RB(dst) );
 }
 
-/******************************************
- tsetb   rbd
- flags:  --S---
- ******************************************/
+/**
+ * Tsetb   rbd
+ * flags:  --S---
+ */
 static void Z8C_dddd_0110(void)
 {
 	GET_DST(OP0,NIB2);
@@ -4722,59 +4715,59 @@ static void Z8C_dddd_0110(void)
     RB(dst) = 0xff;
 }
 
-/******************************************
- clrb    rbd
- flags:  ------
- ******************************************/
+/**
+ * Clrb    rbd
+ * flags:  ------
+ */
 static void Z8C_dddd_1000(void)
 {
 	GET_DST(OP0,NIB2);
 	RB(dst) = 0;
 }
 
-/******************************************
- nop
- flags:  ------
- ******************************************/
+/**
+ * Nop
+ * flags:  ------
+ */
 static void Z8D_0000_0111(void)
 {
 	/* nothing */
 }
 
-/******************************************
- com     rd
- flags:  -ZS---
- ******************************************/
+/**
+ * Com     rd
+ * flags:  -ZS---
+ */
 static void Z8D_dddd_0000(void)
 {
 	GET_DST(OP0,NIB2);
 	RW(dst) = COMW( RW(dst) );
 }
 
-/******************************************
- neg     rd
- flags:  CZSV--
- ******************************************/
+/**
+ * Neg     rd
+ * flags:  CZSV--
+ */
 static void Z8D_dddd_0010(void)
 {
 	GET_DST(OP0,NIB2);
 	RW(dst) = NEGW( RW(dst) );
 }
 
-/******************************************
- test    rd
- flags:  ------
- ******************************************/
+/**
+ * Test    rd
+ * flags:  ------
+ */
 static void Z8D_dddd_0100(void)
 {
 	GET_DST(OP0,NIB2);
 	TESTW( RW(dst) );
 }
 
-/******************************************
- tset    rd
- flags:  --S---
- ******************************************/
+/**
+ * Tset    rd
+ * flags:  --S---
+ */
 static void Z8D_dddd_0110(void)
 {
 	GET_DST(OP0,NIB2);
@@ -4782,47 +4775,47 @@ static void Z8D_dddd_0110(void)
     RW(dst) = 0xffff;
 }
 
-/******************************************
- clr     rd
- flags:  ------
- ******************************************/
+/**
+ * Clr     rd
+ * flags:  ------
+ */
 static void Z8D_dddd_1000(void)
 {
 	GET_DST(OP0,NIB2);
 	RW(dst) = 0;
 }
 
-/******************************************
- setflg  imm4
- flags:  CZSV--
- ******************************************/
+/**
+ * Setflg  imm4
+ * flags:  CZSV--
+ */
 static void Z8D_imm4_0001(void)
 {
 	FCW |= Z.op[0] & 0x00f0;
 }
 
-/******************************************
- resflg  imm4
- flags:  CZSV--
- ******************************************/
+/**
+ * Resflg  imm4
+ * flags:  CZSV--
+ */
 static void Z8D_imm4_0011(void)
 {
 	FCW &= ~(Z.op[0] & 0x00f0);
 }
 
-/******************************************
- comflg  flags
- flags:  CZSP--
- ******************************************/
+/**
+ * Comflg  flags
+ * flags:  CZSP--
+ */
 static void Z8D_imm4_0101(void)
 {
 	FCW ^= (Z.op[0] & 0x00f0);
 }
 
-/******************************************
- ext8e   imm8
- flags:  ------
- ******************************************/
+/**
+ * ext8e   imm8
+ * flags:  ------
+ */
 static void Z8E_imm8(void)
 {
 	GET_IMM8(0);
@@ -4833,10 +4826,10 @@ static void Z8E_imm8(void)
     }
 }
 
-/******************************************
- ext8f   imm8
- flags:  ------
- ******************************************/
+/**
+ * ext8f   imm8
+ * flags:  ------
+ */
 static void Z8F_imm8(void)
 {
 	GET_IMM8(0);
@@ -4847,10 +4840,10 @@ static void Z8F_imm8(void)
     }
 }
 
-/******************************************
- cpl     rrd,rrs
- flags:  CZSV--
- ******************************************/
+/**
+ * Cpl     rrd,rrs
+ * flags:  CZSV--
+ */
 static void Z90_ssss_dddd(void)
 {
     GET_DST(OP0,NIB3);
@@ -4858,10 +4851,10 @@ static void Z90_ssss_dddd(void)
     CPL( RL(dst), RL(src) );
 }
 
-/******************************************
- pushl   @rd,rrs
- flags:  ------
- ******************************************/
+/**
+ * Pushl   @rd,rrs
+ * flags:  ------
+ */
 static void Z91_ddN0_ssss(void)
 {
     GET_SRC(OP0,NIB3);
@@ -4869,10 +4862,10 @@ static void Z91_ddN0_ssss(void)
     PUSHL( dst, RL(src) );
 }
 
-/******************************************
- subl    rrd,rrs
- flags:  CZSV--
- ******************************************/
+/**
+ * Subl    rrd,rrs
+ * flags:  CZSV--
+ */
 static void Z92_ssss_dddd(void)
 {
     GET_DST(OP0,NIB3);
@@ -4880,10 +4873,10 @@ static void Z92_ssss_dddd(void)
     RL(dst) = SUBL( RL(dst), RL(src) );
 }
 
-/******************************************
- push    @rd,rs
- flags:  ------
- ******************************************/
+/**
+ * Push    @rd,rs
+ * flags:  ------
+ */
 static void Z93_ddN0_ssss(void)
 {
 	GET_SRC(OP0,NIB3);
@@ -4891,10 +4884,10 @@ static void Z93_ddN0_ssss(void)
 	PUSHW(dst, RW(src));
 }
 
-/******************************************
- ldl     rrd,rrs
- flags:  ------
- ******************************************/
+/**
+ * Ldl     rrd,rrs
+ * flags:  ------
+ */
 static void Z94_ssss_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -4902,10 +4895,10 @@ static void Z94_ssss_dddd(void)
 	RL(dst) = RL(src);
 }
 
-/******************************************
- popl    rrd,@rs
- flags:  ------
- ******************************************/
+/**
+ * Popl    rrd,@rs
+ * flags:  ------
+ */
 static void Z95_ssN0_dddd(void)
 {
     GET_DST(OP0,NIB3);
@@ -4913,10 +4906,10 @@ static void Z95_ssN0_dddd(void)
     RL(dst) = POPL( src );
 }
 
-/******************************************
- addl    rrd,rrs
- flags:  CZSV--
- ******************************************/
+/**
+ * Addl    rrd,rrs
+ * flags:  CZSV--
+ */
 static void Z96_ssss_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -4924,10 +4917,10 @@ static void Z96_ssss_dddd(void)
 	RL(dst) = ADDL( RL(dst), RL(src) );
 }
 
-/******************************************
- pop     rd,@rs
- flags:  ------
- ******************************************/
+/**
+ * Pop     rd,@rs
+ * flags:  ------
+ */
 static void Z97_ssN0_dddd(void)
 {
     GET_DST(OP0,NIB3);
@@ -4935,10 +4928,10 @@ static void Z97_ssN0_dddd(void)
     RW(dst) = POPW( src );
 }
 
-/******************************************
- multl   rqd,rrs
- flags:  CZSV--
- ******************************************/
+/**
+ * Multl   rqd,rrs
+ * flags:  CZSV--
+ */
 static void Z98_ssss_dddd(void)
 {
     GET_DST(OP0,NIB3);
@@ -4946,10 +4939,10 @@ static void Z98_ssss_dddd(void)
 	RQ(dst) = MULTL( RQ(dst), RL(src) );
 }
 
-/******************************************
- mult    rrd,rs
- flags:  CZSV--
- ******************************************/
+/**
+ * Mult    rrd,rs
+ * flags:  CZSV--
+ */
 static void Z99_ssss_dddd(void)
 {
     GET_DST(OP0,NIB3);
@@ -4957,10 +4950,10 @@ static void Z99_ssss_dddd(void)
 	RL(dst) = MULTW( RL(dst), RW(src) );
 }
 
-/******************************************
- divl    rqd,rrs
- flags:  CZSV--
- ******************************************/
+/**
+ * Divl    rqd,rrs
+ * flags:  CZSV--
+ */
 static void Z9A_ssss_dddd(void)
 {
     GET_DST(OP0,NIB3);
@@ -4968,10 +4961,10 @@ static void Z9A_ssss_dddd(void)
     RQ(dst) = DIVL( RQ(dst), RL(src) );
 }
 
-/******************************************
- div     rrd,rs
- flags:  CZSV--
- ******************************************/
+/**
+ * Div     rrd,rs
+ * flags:  CZSV--
+ */
 static void Z9B_ssss_dddd(void)
 {
     GET_DST(OP0,NIB3);
@@ -4979,10 +4972,10 @@ static void Z9B_ssss_dddd(void)
     RL(dst) = DIVW( RL(dst), RW(src) );
 }
 
-/******************************************
- testl   rrd
- flags:  -ZS---
- ******************************************/
+/**
+ * Testl   rrd
+ * flags:  -ZS---
+ */
 static void Z9C_dddd_1000(void)
 {
 	GET_DST(OP0,NIB2);
@@ -4991,10 +4984,10 @@ static void Z9C_dddd_1000(void)
     else if (RL(dst) & S32) SET_S;
 }
 
-/******************************************
- rsvd9d
- flags:  ------
- ******************************************/
+/**
+ * rsvd9d
+ * flags:  ------
+ */
 static void Z9D_imm8(void)
 {
 	GET_IMM8(0);
@@ -5005,10 +4998,10 @@ static void Z9D_imm8(void)
     }
 }
 
-/******************************************
- ret     cc
- flags:  ------
- ******************************************/
+/**
+ * Ret     cc
+ * flags:  ------
+ */
 static void Z9E_0000_cccc(void)
 {
 	GET_CCC(OP0,NIB3);
@@ -5033,10 +5026,10 @@ static void Z9E_0000_cccc(void)
 	change_pc(PC);
 }
 
-/******************************************
- rsvd9f
- flags:  ------
- ******************************************/
+/**
+ * rsvd9f
+ * flags:  ------
+ */
 static void Z9F_imm8(void)
 {
 	GET_IMM8(0);
@@ -5047,10 +5040,10 @@ static void Z9F_imm8(void)
     }
 }
 
-/******************************************
- ldb     rbd,rbs
- flags:  ------
- ******************************************/
+/**
+ * Ldb     rbd,rbs
+ * flags:  ------
+ */
 static void ZA0_ssss_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -5058,10 +5051,10 @@ static void ZA0_ssss_dddd(void)
 	RB(dst) = RB(src);
 }
 
-/******************************************
- ld      rd,rs
- flags:  ------
- ******************************************/
+/**
+ * Ld      rd,rs
+ * flags:  ------
+ */
 static void ZA1_ssss_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -5069,10 +5062,10 @@ static void ZA1_ssss_dddd(void)
 	RW(dst) = RW(src);
 }
 
-/******************************************
- resb    rbd,imm4
- flags:  ------
- ******************************************/
+/**
+ * Resb    rbd,imm4
+ * flags:  ------
+ */
 static void ZA2_dddd_imm4(void)
 {
 	GET_BIT(OP0);
@@ -5080,10 +5073,10 @@ static void ZA2_dddd_imm4(void)
 	RB(dst) &= ~bit;
 }
 
-/******************************************
- res     rd,imm4
- flags:  ------
- ******************************************/
+/**
+ * Res     rd,imm4
+ * flags:  ------
+ */
 static void ZA3_dddd_imm4(void)
 {
 	GET_BIT(OP0);
@@ -5091,10 +5084,10 @@ static void ZA3_dddd_imm4(void)
 	RW(dst) &= ~bit;
 }
 
-/******************************************
- setb    rbd,imm4
- flags:  ------
- ******************************************/
+/**
+ * Setb    rbd,imm4
+ * flags:  ------
+ */
 static void ZA4_dddd_imm4(void)
 {
 	GET_BIT(OP0);
@@ -5102,10 +5095,10 @@ static void ZA4_dddd_imm4(void)
 	RB(dst) |= bit;
 }
 
-/******************************************
- set     rd,imm4
- flags:  ------
- ******************************************/
+/**
+ * Set     rd,imm4
+ * flags:  ------
+ */
 static void ZA5_dddd_imm4(void)
 {
 	GET_BIT(OP0);
@@ -5113,10 +5106,10 @@ static void ZA5_dddd_imm4(void)
 	RW(dst) |= bit;
 }
 
-/******************************************
- bitb    rbd,imm4
- flags:  -Z----
- ******************************************/
+/**
+ * Bitb    rbd,imm4
+ * flags:  -Z----
+ */
 static void ZA6_dddd_imm4(void)
 {
 	GET_BIT(OP0);
@@ -5124,10 +5117,10 @@ static void ZA6_dddd_imm4(void)
 	if (RB(dst) & bit) CLR_Z; else SET_Z;
 }
 
-/******************************************
- bit     rd,imm4
- flags:  -Z----
- ******************************************/
+/**
+ * Bit     rd,imm4
+ * flags:  -Z----
+ */
 static void ZA7_dddd_imm4(void)
 {
 	GET_BIT(OP0);
@@ -5135,10 +5128,10 @@ static void ZA7_dddd_imm4(void)
 	if (RW(dst) & bit) CLR_Z; else SET_Z;
 }
 
-/******************************************
- incb    rbd,imm4m1
- flags:  -ZSV--
- ******************************************/
+/**
+ * Incb    rbd,imm4m1
+ * flags:  -ZSV--
+ */
 static void ZA8_dddd_imm4m1(void)
 {
 	GET_I4M1(OP0,NIB3);
@@ -5146,10 +5139,10 @@ static void ZA8_dddd_imm4m1(void)
 	RB(dst) = INCB( RB(dst), i4p1);
 }
 
-/******************************************
- inc     rd,imm4m1
- flags:  -ZSV--
- ******************************************/
+/**
+ * Inc     rd,imm4m1
+ * flags:  -ZSV--
+ */
 static void ZA9_dddd_imm4m1(void)
 {
 	GET_I4M1(OP0,NIB3);
@@ -5157,10 +5150,10 @@ static void ZA9_dddd_imm4m1(void)
 	RW(dst) = INCW( RW(dst), i4p1 );
 }
 
-/******************************************
- decb    rbd,imm4m1
- flags:  -ZSV--
- ******************************************/
+/**
+ * Decb    rbd,imm4m1
+ * flags:  -ZSV--
+ */
 static void ZAA_dddd_imm4m1(void)
 {
 	GET_I4M1(OP0,NIB3);
@@ -5168,10 +5161,10 @@ static void ZAA_dddd_imm4m1(void)
 	RB(dst) = DECB( RB(dst), i4p1 );
 }
 
-/******************************************
- dec     rd,imm4m1
- flags:  -ZSV--
- ******************************************/
+/**
+ * Dec     rd,imm4m1
+ * flags:  -ZSV--
+ */
 static void ZAB_dddd_imm4m1(void)
 {
 	GET_I4M1(OP0,NIB3);
@@ -5179,10 +5172,10 @@ static void ZAB_dddd_imm4m1(void)
 	RW(dst) = DECW( RW(dst), i4p1 );
 }
 
-/******************************************
- exb     rbd,rbs
- flags:  ------
- ******************************************/
+/**
+ * Exb     rbd,rbs
+ * flags:  ------
+ */
 static void ZAC_ssss_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -5192,10 +5185,10 @@ static void ZAC_ssss_dddd(void)
 	RB(dst) = tmp;
 }
 
-/******************************************
- ex      rd,rs
- flags:  ------
- ******************************************/
+/**
+ * Ex      rd,rs
+ * flags:  ------
+ */
 static void ZAD_ssss_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -5205,10 +5198,10 @@ static void ZAD_ssss_dddd(void)
 	RW(dst) = tmp;
 }
 
-/******************************************
- tccb    cc,rbd
- flags:  ------
- ******************************************/
+/**
+ * Tccb    cc,rbd
+ * flags:  ------
+ */
 static void ZAE_dddd_cccc(void)
 {
 	GET_CCC(OP0,NIB3);
@@ -5235,10 +5228,10 @@ static void ZAE_dddd_cccc(void)
 	RB(dst) = tmp;
 }
 
-/******************************************
- tcc     cc,rd
- flags:  ------
- ******************************************/
+/**
+ * Tcc     cc,rd
+ * flags:  ------
+ */
 static void ZAF_dddd_cccc(void)
 {
 	GET_CCC(OP0,NIB3);
@@ -5265,10 +5258,10 @@ static void ZAF_dddd_cccc(void)
 	RW(dst) = tmp;
 }
 
-/******************************************
- dab     rbd
- flags:  CZS---
- ******************************************/
+/**
+ * Dab     rbd
+ * flags:  CZS---
+ */
 static void ZB0_dddd_0000(void)
 {
 	GET_DST(OP0,NIB2);
@@ -5284,20 +5277,20 @@ static void ZB0_dddd_0000(void)
 	RB(dst) = result;
 }
 
-/******************************************
- extsb   rd
- flags:  ------
- ******************************************/
+/**
+ * Extsb   rd
+ * flags:  ------
+ */
 static void ZB1_dddd_0000(void)
 {
 	GET_DST(OP0,NIB2);
     RW(dst) = (RW(dst) & 0xff) | ((RW(dst) & S08) ? 0xff00 : 0x0000);
 }
 
-/******************************************
- extsl   rqd
- flags:  ------
- ******************************************/
+/**
+ * Extsl   rqd
+ * flags:  ------
+ */
 static void ZB1_dddd_0111(void)
 {
 	GET_DST(OP0,NIB2);
@@ -5305,10 +5298,10 @@ static void ZB1_dddd_0111(void)
 		0xfffffffful : 0, LO32_U32_U64(RQ(dst)));
 }
 
-/******************************************
- exts    rrd
- flags:  ------
- ******************************************/
+/**
+ * Exts    rrd
+ * flags:  ------
+ */
 static void ZB1_dddd_1010(void)
 {
 	GET_DST(OP0,NIB2);
@@ -5316,12 +5309,12 @@ static void ZB1_dddd_1010(void)
 		0xffff0000ul : 0x00000000ul);
 }
 
-/******************************************
- sllb    rbd,imm8
- flags:  CZS---
- srlb    rbd,imm8
- flags:  CZSV--
- ******************************************/
+/**
+ * Sllb    rbd,imm8
+ * flags:  CZS---
+ * srlb    rbd,imm8
+ * flags:  CZSV--
+ */
 static void ZB2_dddd_0001_imm8(void)
 {
 	GET_DST(OP0,NIB2);
@@ -5332,10 +5325,10 @@ static void ZB2_dddd_0001_imm8(void)
 		RB(dst) = SLLB( RB(dst), imm16 );
 }
 
-/******************************************
- sdlb    rbd,rs
- flags:  CZS---
- ******************************************/
+/**
+ * Sdlb    rbd,rs
+ * flags:  CZS---
+ */
 static void ZB2_dddd_0011_0000_ssss_0000_0000(void)
 {
 	GET_DST(OP0,NIB2);
@@ -5343,10 +5336,10 @@ static void ZB2_dddd_0011_0000_ssss_0000_0000(void)
 	RB(dst) = SRLB( RB(dst), (INT8)RW(src) );
 }
 
-/******************************************
- rlb     rbd,imm1or2
- flags:  CZSV--
- ******************************************/
+/**
+ * Rlb     rbd,imm1or2
+ * flags:  CZSV--
+ */
 static void ZB2_dddd_00I0(void)
 {
 	GET_DST(OP0,NIB2);
@@ -5354,10 +5347,10 @@ static void ZB2_dddd_00I0(void)
 	RB(dst) = RLB( RB(dst), imm1 );
 }
 
-/******************************************
- rrb     rbd,imm1or2
- flags:  CZSV--
- ******************************************/
+/**
+ * Rrb     rbd,imm1or2
+ * flags:  CZSV--
+ */
 static void ZB2_dddd_01I0(void)
 {
 	GET_DST(OP0,NIB2);
@@ -5365,12 +5358,12 @@ static void ZB2_dddd_01I0(void)
 	RB(dst) = RRB( RB(dst), imm1 );
 }
 
-/******************************************
- slab    rbd,imm8
- flags:  CZSV--
- srab    rbd,imm8
- flags:  CZSV--
- ******************************************/
+/**
+ * Slab    rbd,imm8
+ * flags:  CZSV--
+ * srab    rbd,imm8
+ * flags:  CZSV--
+ */
 static void ZB2_dddd_1001_imm8(void)
 {
 	GET_DST(OP0,NIB2);
@@ -5381,10 +5374,10 @@ static void ZB2_dddd_1001_imm8(void)
 		RB(dst) = SLAB( RB(dst), imm16 );
 }
 
-/******************************************
- sdab    rbd,rs
- flags:  CZSV--
- ******************************************/
+/**
+ * Sdab    rbd,rs
+ * flags:  CZSV--
+ */
 static void ZB2_dddd_1011_0000_ssss_0000_0000(void)
 {
 	GET_DST(OP0,NIB2);
@@ -5392,10 +5385,10 @@ static void ZB2_dddd_1011_0000_ssss_0000_0000(void)
 	RB(dst) = SDAB( RB(dst), (INT8) RW(src) );
 }
 
-/******************************************
- rlcb    rbd,imm1or2
- flags:  -Z----
- ******************************************/
+/**
+ * Rlcb    rbd,imm1or2
+ * flags:  -Z----
+ */
 static void ZB2_dddd_10I0(void)
 {
 	GET_DST(OP0,NIB2);
@@ -5403,10 +5396,10 @@ static void ZB2_dddd_10I0(void)
 	RB(dst) = RLCB( RB(dst), imm1 );
 }
 
-/******************************************
- rrcb    rbd,imm1or2
- flags:  -Z----
- ******************************************/
+/**
+ * Rrcb    rbd,imm1or2
+ * flags:  -Z----
+ */
 static void ZB2_dddd_11I0(void)
 {
 	GET_DST(OP0,NIB2);
@@ -5414,12 +5407,12 @@ static void ZB2_dddd_11I0(void)
 	RB(dst) = RRCB( RB(dst), imm1 );
 }
 
-/******************************************
- sll     rd,imm8
- flags:  CZS---
- srl     rd,imm8
- flags:  CZSV--
- ******************************************/
+/**
+ * Sll     rd,imm8
+ * flags:  CZS---
+ * srl     rd,imm8
+ * flags:  CZSV--
+ */
 static void ZB3_dddd_0001_imm8(void)
 {
 	GET_DST(OP0,NIB2);
@@ -5430,10 +5423,10 @@ static void ZB3_dddd_0001_imm8(void)
         RW(dst) = SLLW( RW(dst), imm16 );
 }
 
-/******************************************
- sdl     rd,rs
- flags:  CZS---
- ******************************************/
+/**
+ * Sdl     rd,rs
+ * flags:  CZS---
+ */
 static void ZB3_dddd_0011_0000_ssss_0000_0000(void)
 {
 	GET_DST(OP0,NIB2);
@@ -5441,10 +5434,10 @@ static void ZB3_dddd_0011_0000_ssss_0000_0000(void)
 	RW(dst) = SDLW( RW(dst), (INT8)RW(src) );
 }
 
-/******************************************
- rl      rd,imm1or2
- flags:  CZSV--
- ******************************************/
+/**
+ * Rl      rd,imm1or2
+ * flags:  CZSV--
+ */
 static void ZB3_dddd_00I0(void)
 {
 	GET_DST(OP0,NIB2);
@@ -5452,12 +5445,12 @@ static void ZB3_dddd_00I0(void)
 	RW(dst) = RLW( RW(dst), imm1 );
 }
 
-/******************************************
- slll    rrd,imm8
- flags:  CZS---
- srll    rrd,imm8
- flags:  CZSV--
- ******************************************/
+/**
+ * Slll    rrd,imm8
+ * flags:  CZS---
+ * srll    rrd,imm8
+ * flags:  CZSV--
+ */
 static void ZB3_dddd_0101_imm8(void)
 {
 	GET_DST(OP0,NIB2);
@@ -5468,10 +5461,10 @@ static void ZB3_dddd_0101_imm8(void)
 		RL(dst) = SLLL( RL(dst), imm16 );
 }
 
-/******************************************
- sdll    rrd,rs
- flags:  CZS---
- ******************************************/
+/**
+ * Sdll    rrd,rs
+ * flags:  CZS---
+ */
 static void ZB3_dddd_0111_0000_ssss_0000_0000(void)
 {
 	GET_DST(OP0,NIB2);
@@ -5479,10 +5472,10 @@ static void ZB3_dddd_0111_0000_ssss_0000_0000(void)
 	RL(dst) = SDLL( RL(dst), RW(src) & 0xff );
 }
 
-/******************************************
- rr      rd,imm1or2
- flags:  CZSV--
- ******************************************/
+/**
+ * Rr      rd,imm1or2
+ * flags:  CZSV--
+ */
 static void ZB3_dddd_01I0(void)
 {
 	GET_DST(OP0,NIB2);
@@ -5490,12 +5483,12 @@ static void ZB3_dddd_01I0(void)
 	RW(dst) = RRW( RW(dst), imm1 );
 }
 
-/******************************************
- sla     rd,imm8
- flags:  CZSV--
- sra     rd,imm8
- flags:  CZSV--
- ******************************************/
+/**
+ * Sla     rd,imm8
+ * flags:  CZSV--
+ * sra     rd,imm8
+ * flags:  CZSV--
+ */
 static void ZB3_dddd_1001_imm8(void)
 {
 	GET_DST(OP0,NIB2);
@@ -5506,10 +5499,10 @@ static void ZB3_dddd_1001_imm8(void)
         RW(dst) = SLAW( RW(dst), imm16 );
 }
 
-/******************************************
- sda     rd,rs
- flags:  CZSV--
- ******************************************/
+/**
+ * Sda     rd,rs
+ * flags:  CZSV--
+ */
 static void ZB3_dddd_1011_0000_ssss_0000_0000(void)
 {
 	GET_DST(OP0,NIB2);
@@ -5517,10 +5510,10 @@ static void ZB3_dddd_1011_0000_ssss_0000_0000(void)
 	RW(dst) = SDAW( RW(dst), (INT8)RW(src) );
 }
 
-/******************************************
- rlc     rd,imm1or2
- flags:  CZSV--
- ******************************************/
+/**
+ * Rlc     rd,imm1or2
+ * flags:  CZSV--
+ */
 static void ZB3_dddd_10I0(void)
 {
 	GET_DST(OP0,NIB2);
@@ -5528,12 +5521,12 @@ static void ZB3_dddd_10I0(void)
 	RW(dst) = RLCW( RW(dst), imm1 );
 }
 
-/******************************************
- slal    rrd,imm8
- flags:  CZSV--
- sral    rrd,imm8
- flags:  CZSV--
- ******************************************/
+/**
+ * Slal    rrd,imm8
+ * flags:  CZSV--
+ * sral    rrd,imm8
+ * flags:  CZSV--
+ */
 static void ZB3_dddd_1101_imm8(void)
 {
 	GET_DST(OP0,NIB2);
@@ -5544,10 +5537,10 @@ static void ZB3_dddd_1101_imm8(void)
 		RL(dst) = SLAL( RL(dst), imm16 );
 }
 
-/******************************************
- sdal    rrd,rs
- flags:  CZSV--
- ******************************************/
+/**
+ * Sdal    rrd,rs
+ * flags:  CZSV--
+ */
 static void ZB3_dddd_1111_0000_ssss_0000_0000(void)
 {
 	GET_DST(OP0,NIB2);
@@ -5555,10 +5548,10 @@ static void ZB3_dddd_1111_0000_ssss_0000_0000(void)
 	RL(dst) = SDAL( RL(dst), RW(src) & 0xff );
 }
 
-/******************************************
- rrc     rd,imm1or2
- flags:  CZSV--
- ******************************************/
+/**
+ * Rrc     rd,imm1or2
+ * flags:  CZSV--
+ */
 static void ZB3_dddd_11I0(void)
 {
 	GET_DST(OP0,NIB2);
@@ -5566,10 +5559,10 @@ static void ZB3_dddd_11I0(void)
 	RW(dst) = RRCW( RW(dst), imm1 );
 }
 
-/******************************************
- adcb    rbd,rbs
- flags:  CZSVDH
- ******************************************/
+/**
+ * Adcb    rbd,rbs
+ * flags:  CZSVDH
+ */
 static void ZB4_ssss_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -5577,10 +5570,10 @@ static void ZB4_ssss_dddd(void)
 	RB(dst) = ADCB( RB(dst), RB(src) );
 }
 
-/******************************************
- adc     rd,rs
- flags:  CZSV--
- ******************************************/
+/**
+ * Adc     rd,rs
+ * flags:  CZSV--
+ */
 static void ZB5_ssss_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -5588,10 +5581,10 @@ static void ZB5_ssss_dddd(void)
 	RW(dst) = ADCW( RW(dst), RW(src) );
 }
 
-/******************************************
- sbcb    rbd,rbs
- flags:  CZSVDH
- ******************************************/
+/**
+ * Sbcb    rbd,rbs
+ * flags:  CZSVDH
+ */
 static void ZB6_ssss_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -5599,10 +5592,10 @@ static void ZB6_ssss_dddd(void)
 	RB(dst) = SBCB( RB(dst), RB(src) );
 }
 
-/******************************************
- sbc     rd,rs
- flags:  CZSV--
- ******************************************/
+/**
+ * Sbc     rd,rs
+ * flags:  CZSV--
+ */
 static void ZB7_ssss_dddd(void)
 {
 	GET_DST(OP0,NIB3);
@@ -5610,10 +5603,10 @@ static void ZB7_ssss_dddd(void)
 	RW(dst) = SBCW( RW(dst), RW(src) );
 }
 
-/******************************************
- trtib   @rd,@rs,rr
- flags:  -ZSV--
- ******************************************/
+/**
+ * Trtib   @rd,@rs,rr
+ * flags:  -ZSV--
+ */
 static void ZB8_ddN0_0010_0000_rrrr_ssN0_0000(void)
 {
 	GET_DST(OP0,NIB2);
@@ -5626,10 +5619,10 @@ static void ZB8_ddN0_0010_0000_rrrr_ssN0_0000(void)
 	if (--RW(cnt)) CLR_V; else SET_V;
 }
 
-/******************************************
- trtirb  @rd,@rs,rbr
- flags:  -ZSV--
- ******************************************/
+/**
+ * Trtirb  @rd,@rs,rbr
+ * flags:  -ZSV--
+ */
 static void ZB8_ddN0_0110_0000_rrrr_ssN0_1110(void)
 {
 	GET_DST(OP0,NIB2);
@@ -5642,10 +5635,10 @@ static void ZB8_ddN0_0110_0000_rrrr_ssN0_1110(void)
 	if (--RW(cnt)) { CLR_V; PC -= 4; } else SET_V;
 }
 
-/******************************************
- trtdb   @rd,@rs,rbr
- flags:  -ZSV--
- ******************************************/
+/**
+ * Trtdb   @rd,@rs,rbr
+ * flags:  -ZSV--
+ */
 static void ZB8_ddN0_1010_0000_rrrr_ssN0_0000(void)
 {
 	GET_DST(OP0,NIB2);
@@ -5658,10 +5651,10 @@ static void ZB8_ddN0_1010_0000_rrrr_ssN0_0000(void)
 	if (--RW(cnt)) CLR_V; else SET_V;
 }
 
-/******************************************
- trtdrb  @rd,@rs,rbr
- flags:  -ZSV--
- ******************************************/
+/**
+ * Trtdrb  @rd,@rs,rbr
+ * flags:  -ZSV--
+ */
 static void ZB8_ddN0_1110_0000_rrrr_ssN0_1110(void)
 {
 	GET_DST(OP0,NIB2);
@@ -5674,10 +5667,10 @@ static void ZB8_ddN0_1110_0000_rrrr_ssN0_1110(void)
 	if (--RW(cnt)) { CLR_V; PC -= 4; } else SET_V;
 }
 
-/******************************************
- trib    @rd,@rs,rbr
- flags:  -ZSV--
- ******************************************/
+/**
+ * Trib    @rd,@rs,rbr
+ * flags:  -ZSV--
+ */
 static void ZB8_ddN0_0000_0000_rrrr_ssN0_0000(void)
 {
 	GET_DST(OP0,NIB2);
@@ -5689,10 +5682,10 @@ static void ZB8_ddN0_0000_0000_rrrr_ssN0_0000(void)
 	if (--RW(cnt)) CLR_V; else SET_V;
 }
 
-/******************************************
- trirb   @rd,@rs,rbr
- flags:  -ZSV--
- ******************************************/
+/**
+ * Trirb   @rd,@rs,rbr
+ * flags:  -ZSV--
+ */
 static void ZB8_ddN0_0100_0000_rrrr_ssN0_0000(void)
 {
 	GET_DST(OP0,NIB2);
@@ -5704,10 +5697,10 @@ static void ZB8_ddN0_0100_0000_rrrr_ssN0_0000(void)
 	if (--RW(cnt)) { CLR_V; PC -= 4; } else SET_V;
 }
 
-/******************************************
- trdb    @rd,@rs,rbr
- flags:  -ZSV--
- ******************************************/
+/**
+ * Trdb    @rd,@rs,rbr
+ * flags:  -ZSV--
+ */
 static void ZB8_ddN0_1000_0000_rrrr_ssN0_0000(void)
 {
 	GET_DST(OP0,NIB2);
@@ -5719,10 +5712,10 @@ static void ZB8_ddN0_1000_0000_rrrr_ssN0_0000(void)
 	if (--RW(cnt)) CLR_V; else SET_V;
 }
 
-/******************************************
- trdrb   @rd,@rs,rbr
- flags:  -ZSV--
- ******************************************/
+/**
+ * Trdrb   @rd,@rs,rbr
+ * flags:  -ZSV--
+ */
 static void ZB8_ddN0_1100_0000_rrrr_ssN0_0000(void)
 {
 	GET_DST(OP0,NIB2);
@@ -5734,10 +5727,10 @@ static void ZB8_ddN0_1100_0000_rrrr_ssN0_0000(void)
 	if (--RW(cnt)) { CLR_V; PC -= 4; } else SET_V;
 }
 
-/******************************************
- rsvdb9
- flags:  ------
- ******************************************/
+/**
+ * rsvdb9
+ * flags:  ------
+ */
 static void ZB9_imm8(void)
 {
 	GET_IMM8(0);
@@ -5749,10 +5742,10 @@ static void ZB9_imm8(void)
 	(void)imm8;
 }
 
-/******************************************
- cpib    rbd,@rs,rr,cc
- flags:  CZSV--
- ******************************************/
+/**
+ * Cpib    rbd,@rs,rr,cc
+ * flags:  CZSV--
+ */
 static void ZBA_ssN0_0000_0000_rrrr_dddd_cccc(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -5782,11 +5775,11 @@ static void ZBA_ssN0_0000_0000_rrrr_dddd_cccc(void)
 	if (--RW(cnt)) CLR_V; else SET_V;
 }
 
-/******************************************
- ldib    @rd,@rs,rr
- ldibr   @rd,@rs,rr
- flags:  ---V--
- ******************************************/
+/**
+ * Ldib    @rd,@rs,rr
+ * ldibr   @rd,@rs,rr
+ * flags:  ---V--
+ */
 static void ZBA_ssN0_0001_0000_rrrr_ddN0_x000(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -5799,10 +5792,10 @@ static void ZBA_ssN0_0001_0000_rrrr_ddN0_x000(void)
 	if (--RW(cnt)) { CLR_V; if (cc == 0) PC -= 4; } else SET_V;
 }
 
-/******************************************
- cpsib   @rd,@rs,rr,cc
- flags:  CZSV--
- ******************************************/
+/**
+ * Cpsib   @rd,@rs,rr,cc
+ * flags:  CZSV--
+ */
 static void ZBA_ssN0_0010_0000_rrrr_ddN0_cccc(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -5833,10 +5826,10 @@ static void ZBA_ssN0_0010_0000_rrrr_ddN0_cccc(void)
 	if (--RW(cnt)) { CLR_V; if (!(FCW & F_Z)) PC -= 4; } else SET_V;
 }
 
-/******************************************
- cpirb   rbd,@rs,rr,cc
- flags:  CZSV--
- ******************************************/
+/**
+ * Cpirb   rbd,@rs,rr,cc
+ * flags:  CZSV--
+ */
 static void ZBA_ssN0_0100_0000_rrrr_dddd_cccc(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -5866,10 +5859,10 @@ static void ZBA_ssN0_0100_0000_rrrr_dddd_cccc(void)
 	if (--RW(cnt)) { CLR_V; if (!(FCW & F_Z)) PC -= 4; } else SET_V;
 }
 
-/******************************************
- cpsirb  @rd,@rs,rr,cc
- flags:  CZSV--
- ******************************************/
+/**
+ * Cpsirb  @rd,@rs,rr,cc
+ * flags:  CZSV--
+ */
 static void ZBA_ssN0_0110_0000_rrrr_ddN0_cccc(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -5900,10 +5893,10 @@ static void ZBA_ssN0_0110_0000_rrrr_ddN0_cccc(void)
 	if (--RW(cnt)) { CLR_V; if (!(FCW & F_Z)) PC -= 4; } else SET_V;
 }
 
-/******************************************
- cpdb    rbd,@rs,rr,cc
- flags:  CZSV--
- ******************************************/
+/**
+ * Cpdb    rbd,@rs,rr,cc
+ * flags:  CZSV--
+ */
 static void ZBA_ssN0_1000_0000_rrrr_dddd_cccc(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -5933,11 +5926,11 @@ static void ZBA_ssN0_1000_0000_rrrr_dddd_cccc(void)
 	if (--RW(cnt)) CLR_V; else SET_V;
 }
 
-/******************************************
- lddb    @rs,@rd,rr
- lddbr   @rs,@rd,rr
- flags:  ---V--
- ******************************************/
+/**
+ * Lddb    @rs,@rd,rr
+ * lddbr   @rs,@rd,rr
+ * flags:  ---V--
+ */
 static void ZBA_ssN0_1001_0000_rrrr_ddN0_x000(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -5950,10 +5943,10 @@ static void ZBA_ssN0_1001_0000_rrrr_ddN0_x000(void)
 	if (--RW(cnt)) { CLR_V; if (cc == 0) PC -= 4; } else SET_V;
 }
 
-/******************************************
- cpsdb   @rd,@rs,rr,cc
- flags:  CZSV--
- ******************************************/
+/**
+ * Cpsdb   @rd,@rs,rr,cc
+ * flags:  CZSV--
+ */
 static void ZBA_ssN0_1010_0000_rrrr_ddN0_cccc(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -5984,10 +5977,10 @@ static void ZBA_ssN0_1010_0000_rrrr_ddN0_cccc(void)
 	if (--RW(cnt)) CLR_V; else SET_V;
 }
 
-/******************************************
- cpdrb   rbd,@rs,rr,cc
- flags:  CZSV--
- ******************************************/
+/**
+ * Cpdrb   rbd,@rs,rr,cc
+ * flags:  CZSV--
+ */
 static void ZBA_ssN0_1100_0000_rrrr_dddd_cccc(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -6017,10 +6010,10 @@ static void ZBA_ssN0_1100_0000_rrrr_dddd_cccc(void)
 	if (--RW(cnt)) { CLR_V; if (!(FCW & F_Z)) PC -= 4; } else SET_V;
 }
 
-/******************************************
- cpsdrb  @rd,@rs,rr,cc
- flags:  CZSV--
- ******************************************/
+/**
+ * Cpsdrb  @rd,@rs,rr,cc
+ * flags:  CZSV--
+ */
 static void ZBA_ssN0_1110_0000_rrrr_ddN0_cccc(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -6051,10 +6044,10 @@ static void ZBA_ssN0_1110_0000_rrrr_ddN0_cccc(void)
 	if (--RW(cnt)) { CLR_V; if (!(FCW & F_Z)) PC -= 4; } else SET_V;
 }
 
-/******************************************
- cpi     rd,@rs,rr,cc
- flags:  CZSV--
- ******************************************/
+/**
+ * Cpi     rd,@rs,rr,cc
+ * flags:  CZSV--
+ */
 static void ZBB_ssN0_0000_0000_rrrr_dddd_cccc(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -6084,11 +6077,11 @@ static void ZBB_ssN0_0000_0000_rrrr_dddd_cccc(void)
 	if (--RW(cnt)) CLR_V; else SET_V;
 }
 
-/******************************************
- ldi     @rd,@rs,rr
- ldir    @rd,@rs,rr
- flags:  ---V--
- ******************************************/
+/**
+ * Ldi     @rd,@rs,rr
+ * ldir    @rd,@rs,rr
+ * flags:  ---V--
+ */
 static void ZBB_ssN0_0001_0000_rrrr_ddN0_x000(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -6101,10 +6094,10 @@ static void ZBB_ssN0_0001_0000_rrrr_ddN0_x000(void)
 	if (--RW(cnt)) { CLR_V; if (cc == 0) PC -= 4; } else SET_V;
 }
 
-/******************************************
- cpsi    @rd,@rs,rr,cc
- flags:  CZSV--
- ******************************************/
+/**
+ * Cpsi    @rd,@rs,rr,cc
+ * flags:  CZSV--
+ */
 static void ZBB_ssN0_0010_0000_rrrr_ddN0_cccc(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -6135,10 +6128,10 @@ static void ZBB_ssN0_0010_0000_rrrr_ddN0_cccc(void)
 	if (--RW(cnt)) CLR_V; else SET_V;
 }
 
-/******************************************
- cpir    rd,@rs,rr,cc
- flags:  CZSV--
- ******************************************/
+/**
+ * Cpir    rd,@rs,rr,cc
+ * flags:  CZSV--
+ */
 static void ZBB_ssN0_0100_0000_rrrr_dddd_cccc(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -6168,10 +6161,10 @@ static void ZBB_ssN0_0100_0000_rrrr_dddd_cccc(void)
 	if (--RW(cnt)) { CLR_V; if (!(FCW & F_Z)) PC -= 4; } else SET_V;
 }
 
-/******************************************
- cpsir   @rd,@rs,rr,cc
- flags:  CZSV--
- ******************************************/
+/**
+ * Cpsir   @rd,@rs,rr,cc
+ * flags:  CZSV--
+ */
 static void ZBB_ssN0_0110_0000_rrrr_ddN0_cccc(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -6202,10 +6195,10 @@ static void ZBB_ssN0_0110_0000_rrrr_ddN0_cccc(void)
 	if (--RW(cnt)) { CLR_V; if (!(FCW & F_Z)) PC -= 4; } else SET_V;
 }
 
-/******************************************
- cpd     rd,@rs,rr,cc
- flags:  CZSV--
- ******************************************/
+/**
+ * Cpd     rd,@rs,rr,cc
+ * flags:  CZSV--
+ */
 static void ZBB_ssN0_1000_0000_rrrr_dddd_cccc(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -6235,11 +6228,11 @@ static void ZBB_ssN0_1000_0000_rrrr_dddd_cccc(void)
 	if (--RW(cnt)) CLR_V; else SET_V;
 }
 
-/******************************************
- ldd     @rs,@rd,rr
- lddr    @rs,@rd,rr
- flags:  ---V--
- ******************************************/
+/**
+ * Ldd     @rs,@rd,rr
+ * lddr    @rs,@rd,rr
+ * flags:  ---V--
+ */
 static void ZBB_ssN0_1001_0000_rrrr_ddN0_x000(void)
 {
     GET_SRC(OP0,NIB2);
@@ -6252,10 +6245,10 @@ static void ZBB_ssN0_1001_0000_rrrr_ddN0_x000(void)
 	if (--RW(cnt)) { CLR_V; if (cc == 0) PC -= 4; } else SET_V;
 }
 
-/******************************************
- cpsd    @rd,@rs,rr,cc
- flags:  CZSV--
- ******************************************/
+/**
+ * Cpsd    @rd,@rs,rr,cc
+ * flags:  CZSV--
+ */
 static void ZBB_ssN0_1010_0000_rrrr_ddN0_cccc(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -6286,10 +6279,10 @@ static void ZBB_ssN0_1010_0000_rrrr_ddN0_cccc(void)
 	if (--RW(cnt)) CLR_V; else SET_V;
 }
 
-/******************************************
- cpdr    rd,@rs,rr,cc
- flags:  CZSV--
- ******************************************/
+/**
+ * Cpdr    rd,@rs,rr,cc
+ * flags:  CZSV--
+ */
 static void ZBB_ssN0_1100_0000_rrrr_dddd_cccc(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -6319,10 +6312,10 @@ static void ZBB_ssN0_1100_0000_rrrr_dddd_cccc(void)
 	if (--RW(cnt)) { CLR_V; if (!(FCW & F_Z)) PC -= 4; } else SET_V;
 }
 
-/******************************************
- cpsdr   @rd,@rs,rr,cc
- flags:  CZSV--
- ******************************************/
+/**
+ * Cpsdr   @rd,@rs,rr,cc
+ * flags:  CZSV--
+ */
 static void ZBB_ssN0_1110_0000_rrrr_ddN0_cccc(void)
 {
 	GET_SRC(OP0,NIB2);
@@ -6353,10 +6346,10 @@ static void ZBB_ssN0_1110_0000_rrrr_ddN0_cccc(void)
 	if (--RW(cnt)) { CLR_V; if (!(FCW & F_Z)) PC -= 4; } else SET_V;
 }
 
-/******************************************
- rrdb    rbb,rba
- flags:  -Z----
- ******************************************/
+/**
+ * Rrdb    rbb,rba
+ * flags:  -Z----
+ */
 static void ZBC_aaaa_bbbb(void)
 {
 	UINT8 b = Z.op[0] & 15;
@@ -6367,10 +6360,10 @@ static void ZBC_aaaa_bbbb(void)
     if (RB(b)) CLR_Z; else SET_Z;
 }
 
-/******************************************
- ldk     rd,imm4
- flags:  ------
- ******************************************/
+/**
+ * Ldk     rd,imm4
+ * flags:  ------
+ */
 static void ZBD_dddd_imm4(void)
 {
 	GET_DST(OP0,NIB2);
@@ -6378,10 +6371,10 @@ static void ZBD_dddd_imm4(void)
 	RW(dst) = imm4;
 }
 
-/******************************************
- rldb    rbb,rba
- flags:  -Z----
- ******************************************/
+/**
+ * Rldb    rbb,rba
+ * flags:  -Z----
+ */
 static void ZBE_aaaa_bbbb(void)
 {
 	UINT8 b = Z.op[0] & 15;
@@ -6392,10 +6385,10 @@ static void ZBE_aaaa_bbbb(void)
 	if (RB(b)) CLR_Z; else SET_Z;
 }
 
-/******************************************
- rsvdbf
- flags:  ------
- ******************************************/
+/**
+ * Rsvdbf
+ * flags:  ------
+ */
 static void ZBF_imm8(void)
 {
 	GET_IMM8(0);
@@ -6407,10 +6400,10 @@ static void ZBF_imm8(void)
 	(void)imm8;
 }
 
-/******************************************
- ldb     rbd,imm8
- flags:  ------
- ******************************************/
+/**
+ * Ldb     rbd,imm8
+ * flags:  ------
+ */
 static void ZC_dddd_imm8(void)
 {
 	GET_DST(OP0,NIB1);
@@ -6418,10 +6411,10 @@ static void ZC_dddd_imm8(void)
 	RB(dst) = imm8;
 }
 
-/******************************************
- calr    dsp12
- flags:  ------
- ******************************************/
+/**
+ * Calr    dsp12
+ * flags:  ------
+ */
 static void ZD_dsp12(void)
 {
 	INT16 dsp12 = Z.op[0] & 0xfff;
@@ -6431,10 +6424,10 @@ static void ZD_dsp12(void)
 	change_pc(PC);
 }
 
-/******************************************
- jr      cc,dsp8
- flags:  ------
- ******************************************/
+/**
+ * Jr      cc,dsp8
+ * flags:  ------
+ */
 static void ZE_cccc_dsp8(void)
 {
 	GET_DSP8;
@@ -6460,10 +6453,10 @@ static void ZE_cccc_dsp8(void)
 	change_pc(PC);
 }
 
-/******************************************
- dbjnz   rbd,dsp7
- flags:  ------
- ******************************************/
+/**
+ * Dbjnz   rbd,dsp7
+ * flags:  ------
+ */
 static void ZF_dddd_0dsp7(void)
 {
 	GET_DST(OP0,NIB1);
@@ -6475,10 +6468,10 @@ static void ZF_dddd_0dsp7(void)
     }
 }
 
-/******************************************
- djnz    rd,dsp7
- flags:  ------
- ******************************************/
+/**
+ * Djnz    rd,dsp7
+ * flags:  ------
+ */
 static void ZF_dddd_1dsp7(void)
 {
 	GET_DST(OP0,NIB1);

@@ -1,13 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Tormod Tjaberg, Mirko Buffoni,Lee Taylor, Valerio Verrando, Zsolt Vasvari,Aaron Giles,Jonathan Gevaryahu,hap,Robbbert
-/***************************************************************************
-
-  machine.c
-
-  Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
-  I/O ports)
-
-***************************************************************************/
+/*
+ * Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
+ * I/O ports)
+ */
 
 #include "driver.h"
 #include "8080bw.h"
@@ -57,10 +53,9 @@ INTERRUPT_GEN( c8080bw_interrupt )
 }
 
 
-/****************************************************************************
-    Extra / Different functions for Boot Hill                (MJC 300198)
-****************************************************************************/
-
+/**
+ * Extra / Different functions for Boot Hill                (MJC 300198)
+ */
 READ8_HANDLER( boothill_shift_data_r )
 {
 	if (shift_amount < 0x10)

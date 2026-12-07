@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Exidy 6502 hardware
-
-*************************************************************************/
+/*
+ * Exidy 6502 hardware
+ */
 
 #include "driver.h"
 #include "exidy.h"
@@ -37,12 +35,6 @@ static UINT8 color_latch[3];
 
 
 
-/*************************************
- *
- *  Hard coded palettes
- *
- *************************************/
-
 /* Sidetrack/Targ/Spectar don't have a color PROM; colors are changed by the means of 8x3 */
 /* dip switches on the board. Here are the colors they map to. */
 UINT8 sidetrac_palette[PALETTE_LEN*3] =
@@ -60,7 +52,7 @@ UINT8 sidetrac_palette[PALETTE_LEN*3] =
 /* Targ has different colors */
 UINT8 targ_palette[PALETTE_LEN*3] =
 {
-					/* color   use                */
+					/* color   use */
 	0x00,0x00,0xff, /* blue    background         */
 	0x00,0xff,0xff, /* cyan    characters 192-255 */
 	0xff,0xff,0x00, /* yellow  characters 128-191 */
@@ -74,7 +66,7 @@ UINT8 targ_palette[PALETTE_LEN*3] =
 /* Spectar has different colors */
 UINT8 spectar_palette[PALETTE_LEN*3] =
 {
-					/* color   use                */
+					/* color   use */
 	0x00,0x00,0xff, /* blue    background         */
 	0x00,0xff,0x00, /* green   characters 192-255 */
 	0x00,0xff,0x00, /* green   characters 128-191 */
@@ -86,12 +78,6 @@ UINT8 spectar_palette[PALETTE_LEN*3] =
 };
 
 
-
-/*************************************
- *
- *  Hard coded color tables
- *
- *************************************/
 
 UINT16 exidy_1bpp_colortable[COLORTABLE_LEN] =
 {
@@ -111,9 +97,11 @@ UINT16 exidy_1bpp_colortable[COLORTABLE_LEN] =
 UINT16 exidy_2bpp_colortable[COLORTABLE_LEN] =
 {
 	/* two-bit characters */
-	/* (Because this is 2-bit color, the colorspace is only divided
-        in half instead of in quarters.  That's why 00-3F = 40-7F and
-        80-BF = C0-FF) */
+	/*
+	 * (Because this is 2-bit color, the colorspace is only divided
+	 *  in half instead of in quarters.  That's why 00-3F = 40-7F and
+	 *  80-BF = C0-FF)
+	 */
 	0, 0, 4, 3,  /* chars 0x00-0x3F */
 	0, 0, 4, 3,  /* chars 0x40-0x7F */
 	0, 0, 2, 1,  /* chars 0x80-0xBF */
@@ -128,12 +116,6 @@ UINT16 exidy_2bpp_colortable[COLORTABLE_LEN] =
 
 
 
-/*************************************
- *
- *  Palettes and colors
- *
- *************************************/
-
 PALETTE_INIT( exidy )
 {
 	if (exidy_palette)
@@ -147,12 +129,6 @@ PALETTE_INIT( exidy )
 }
 
 
-
-/*************************************
- *
- *  Video startup
- *
- *************************************/
 
 VIDEO_START( exidy )
 {
@@ -175,12 +151,6 @@ VIDEO_START( exidy )
 }
 
 
-
-/*************************************
- *
- *  Interrupt generation
- *
- *************************************/
 
 INLINE void latch_condition(int collision)
 {
@@ -222,12 +192,6 @@ READ8_HANDLER( exidy_interrupt_r )
 
 
 
-/*************************************
- *
- *  Character RAM
- *
- *************************************/
-
 WRITE8_HANDLER( exidy_characterram_w )
 {
 	if (exidy_characterram[offset] != data)
@@ -238,12 +202,6 @@ WRITE8_HANDLER( exidy_characterram_w )
 }
 
 
-
-/*************************************
- *
- *  Palette RAM
- *
- *************************************/
 
 WRITE8_HANDLER( exidy_color_w )
 {
@@ -261,12 +219,6 @@ WRITE8_HANDLER( exidy_color_w )
 }
 
 
-
-/*************************************
- *
- *  Sprite controls
- *
- *************************************/
 
 WRITE8_HANDLER( exidy_sprite1_xpos_w )
 {
@@ -299,12 +251,6 @@ WRITE8_HANDLER( exidy_sprite_enable_w )
 }
 
 
-
-/*************************************
- *
- *  Background update
- *
- *************************************/
 
 static void update_background(void)
 {
@@ -340,17 +286,16 @@ static void update_background(void)
 
 
 
-/*************************************
- *
- *  Determine the time when the beam
- *  will intersect a given pixel
- *
- *************************************/
-
+/**
+ * Determine the time when the beam
+ * will intersect a given pixel
+ */
 static double pixel_time(int x, int y)
 {
-	/* assuming this is called at refresh time, compute how long until we
-     * hit the given x,y position */
+	/*
+	 * assuming this is called at refresh time, compute how long until we
+	 * hit the given x,y position
+	 */
 	return cpu_getscanlinetime(y) + (cpu_getscanlineperiod() * (double)x * (1.0 / 256.0));
 }
 
@@ -366,24 +311,15 @@ static void collision_irq_callback(int param)
 
 
 
-/*************************************
- *
- *  End-of-frame callback
- *
- *************************************/
-
-/***************************************************************************
-
-    Exidy hardware checks for two types of collisions based on the video
-    signals.  If the Motion Object 1 and Motion Object 2 signals are on at
-    the same time, an M1M2 collision bit gets set.  If the Motion Object 1
-    and Background Character signals are on at the same time, an M1CHAR
-    collision bit gets set.  So effectively, there's a pixel-by-pixel
-    collision check comparing Motion Object 1 (the player) to the
-    background and to the other Motion Object (typically a bad guy).
-
-***************************************************************************/
-
+/**
+ * Exidy hardware checks for two types of collisions based on the video
+ * signals.  If the Motion Object 1 and Motion Object 2 signals are on at
+ * the same time, an M1M2 collision bit gets set.  If the Motion Object 1
+ * and Background Character signals are on at the same time, an M1CHAR
+ * collision bit gets set.  So effectively, there's a pixel-by-pixel
+ * collision check comparing Motion Object 1 (the player) to the
+ * background and to the other Motion Object (typically a bad guy).
+ */
 INLINE int sprite_1_enabled(void)
 {
 	/* if the exidy_collision_mask is 0x00, then we are on old hardware that always has */
@@ -488,12 +424,6 @@ VIDEO_EOF( exidy )
 }
 
 
-
-/*************************************
- *
- *  Standard screen refresh callback
- *
- *************************************/
 
 VIDEO_UPDATE( exidy )
 {

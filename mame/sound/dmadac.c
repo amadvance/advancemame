@@ -1,11 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    DMA-driven DAC driver
-    by Aaron Giles
-
-***************************************************************************/
+/*
+ * DMA-driven DAC driver
+ * by Aaron Giles
+ */
 
 #include "driver.h"
 #include "sndintrf.h"
@@ -13,12 +11,6 @@
 #include "dmadac.h"
 
 
-
-/*************************************
- *
- *  Debugging
- *
- *************************************/
 
 #define VERBOSE		0
 
@@ -29,12 +21,6 @@
 #endif
 
 
-
-/*************************************
- *
- *  Constants
- *
- *************************************/
 
 #define DEFAULT_SAMPLE_RATE			(44100 * 4)
 
@@ -48,12 +34,6 @@
 #define ADJUSTS_TO_QUIESCE			1
 
 
-
-/*************************************
- *
- *  Types
- *
- *************************************/
 
 struct dmadac_channel_data
 {
@@ -82,24 +62,12 @@ struct dmadac_channel_data
 
 
 
-/*************************************
- *
- *  Internal globals
- *
- *************************************/
-
 static double freqmult;
 static UINT32 freqmult_quiece_time;
 static UINT32 consecutive_shortages;
 static UINT32 consecutive_overruns;
 
 
-
-/*************************************
- *
- *  Step value computation
- *
- *************************************/
 
 INLINE void compute_step(struct dmadac_channel_data *ch)
 {
@@ -108,13 +76,10 @@ INLINE void compute_step(struct dmadac_channel_data *ch)
 
 
 
-/*************************************
- *
- *  Periodically adjust the effective
- *  frequency
- *
- *************************************/
-
+/**
+ * Periodically adjust the effective
+ * frequency
+ */
 static void adjust_freqmult(void)
 {
 	int shortages = 0;
@@ -187,12 +152,6 @@ static void adjust_freqmult(void)
 
 
 
-/*************************************
- *
- *  Stream callback
- *
- *************************************/
-
 static void dmadac_update(void *param, stream_sample_t **inputs, stream_sample_t **_buffer, int length)
 {
 	struct dmadac_channel_data *ch = param;
@@ -254,12 +213,6 @@ static void dmadac_update(void *param, stream_sample_t **inputs, stream_sample_t
 
 
 
-/*************************************
- *
- *  Sound hardware init
- *
- *************************************/
-
 static void *dmadac_start(int sndindex, int clock, const void *config)
 {
 	struct dmadac_channel_data *info;
@@ -296,12 +249,6 @@ static void *dmadac_start(int sndindex, int clock, const void *config)
 }
 
 
-
-/*************************************
- *
- *  Primary transfer routine
- *
- *************************************/
 
 void dmadac_transfer(UINT8 first_channel, UINT8 num_channels, offs_t channel_spacing, offs_t frame_spacing, offs_t total_frames, INT16 *data)
 {
@@ -351,12 +298,6 @@ void dmadac_transfer(UINT8 first_channel, UINT8 num_channels, offs_t channel_spa
 
 
 
-/*************************************
- *
- *  Enable/disable DMA channel(s)
- *
- *************************************/
-
 void dmadac_enable(UINT8 first_channel, UINT8 num_channels, UINT8 enable)
 {
 	int i;
@@ -374,12 +315,9 @@ void dmadac_enable(UINT8 first_channel, UINT8 num_channels, UINT8 enable)
 
 
 
-/*************************************
- *
- *  Set the frequency on DMA channel(s)
- *
- *************************************/
-
+/**
+ * Set the frequency on DMA channel(s)
+ */
 void dmadac_set_frequency(UINT8 first_channel, UINT8 num_channels, double frequency)
 {
 	int i;
@@ -396,12 +334,9 @@ void dmadac_set_frequency(UINT8 first_channel, UINT8 num_channels, double freque
 
 
 
-/*************************************
- *
- *  Set the volume on DMA channel(s)
- *
- *************************************/
-
+/**
+ * Set the volume on DMA channel(s)
+ */
 void dmadac_set_volume(UINT8 first_channel, UINT8 num_channels, UINT16 volume)
 {
 	int i;
@@ -417,10 +352,6 @@ void dmadac_set_volume(UINT8 first_channel, UINT8 num_channels, UINT16 volume)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void dmadac_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -434,15 +365,15 @@ void dmadac_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = dmadac_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = dmadac_start;				break;
 		case SNDINFO_PTR_STOP:							/* nothing */							break;
 		case SNDINFO_PTR_RESET:							/* nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "DMA-driven DAC";				break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "DAC";						break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

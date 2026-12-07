@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Chris Hardy
-/**************************************************************************
-
-Based on drivers from Juno First emulator by Chris Hardy (chris@junofirst.freeserve.co.uk)
-
-To enter service mode, keep 1&2 pressed on reset
-
-***************************************************************************/
+/*
+ * Based on drivers from Juno First emulator by Chris Hardy (chris@junofirst.freeserve.co.uk)
+ *
+ * To enter service mode, keep 1&2 pressed on reset
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -384,12 +382,6 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( megazone )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for code */
 	ROM_LOAD( "319i07.bin",    0x6000, 0x2000, CRC(94b22ea8) SHA1(dc3ed2a0d1a12df51e46561324d78b7d655be313) )
@@ -454,56 +446,53 @@ ROM_START( megaznik )
 	ROM_LOAD( "319b15.e8",   0x0240, 0x020, CRC(31fd7ab9) SHA1(04d6e51b4930619c8ee12fb0d7b5f981e4d6d8d3) ) /* timing (not used) */
 ROM_END
 
-/* Info provided with these alt sets
-
-        MEGA ZONE   CHIP PLACEMENT
-
-USES 69A09EP, Z80 CPU'S & AY-3-8910 SOUND CHIP W/8039 CPU
-
-THERE ARE AT LEAST THREE VERSIONS OF MEGA ZONE, ALL THE ROMS ARE THE
-SAME EXCEPT POSITION 6,7,8,9,11H IN SETS 1,2
-ALL ROMS ARE 2764 EXCEPT H01 (E01) IS A 2732
-
-CHIP #     POSITION                         VERS 3
------------------------------------------------------
-VER-1                VER-2
------------------------------------------------------
-319-E08    2D        E08      REAR BOARD    8  SAME
-319-E09    2E        E09       "            9  SAME
-319-E10    3D        E10       "           10  SAME
-319-E11    3E        E11       "           11  SAME
-319-G12    8C        G12       "           12
-319-G13    10C       G13       "           13  SAME
-319-E02    6D        E02      CONN BOARD    2  SAME
-319-H03    6H        J03       "            3
-319-H04    7H        J04       "            4
-319-H05    8H        J05       "            5
-319-H06    9H        J06       "            6
-319-H07    11H       J07       "            7
-319-H01    3A        E01       "            1  SAME
-Z80        7E                                        IC#
-AY-3-8910  8B                               PROM     98     TBP18S030 (82S123)
-AO72       12F   KONAMI                     PROM     48       "
-K824-501   8D    KONAMI                     PROM     42       "
-8039       4B                               PROM     63     TBP24S10  (823126)
-                                            PROM     33       "
-                                            PAL16L8  63
-                                            PAL16L8A 67
-
-VERSION 3 IS ON THE SAME SIZE CONNECTOR BOARD, BUT THE BOTTOM
-BOARD IS ABOUT 1 1/4" LONGER AND WIDER
-
-THE CHIPS THAT HAVE THE DESIGNATION SCRATCHED OFF ON THE ORIGINAL
-BOARDS ARE      NAME          CHIP TYPE
-            ---------------------------
-CONN BOARD      IC3             TMP8039P-6
- "              IC6             AY3-8910
- "              IC26            Z-80
- "              IC39            MC68A09EP (CUSTOM ON ORIGINAL)
- "              IC27            N/U       (CUSTOM ON ORIGINAL)
-REAR BOARD      1C026           N/U       (CUSTOM ON ORIGINAL)
-
-*/
+/*
+ * Info provided with these alt sets
+ *
+ *         MEGA ZONE   CHIP PLACEMENT
+ *
+ * USES 69A09EP, Z80 CPU'S & AY-3-8910 SOUND CHIP W/8039 CPU
+ *
+ * THERE ARE AT LEAST THREE VERSIONS OF MEGA ZONE, ALL THE ROMS ARE THE
+ * SAME EXCEPT POSITION 6,7,8,9,11H IN SETS 1,2
+ * ALL ROMS ARE 2764 EXCEPT H01 (E01) IS A 2732
+ *
+ * CHIP #     POSITION                         VERS 3
+ * VER-1                VER-2
+ * 319-E08    2D        E08      REAR BOARD    8  SAME
+ * 319-E09    2E        E09       "            9  SAME
+ * 319-E10    3D        E10       "           10  SAME
+ * 319-E11    3E        E11       "           11  SAME
+ * 319-G12    8C        G12       "           12
+ * 319-G13    10C       G13       "           13  SAME
+ * 319-E02    6D        E02      CONN BOARD    2  SAME
+ * 319-H03    6H        J03       "            3
+ * 319-H04    7H        J04       "            4
+ * 319-H05    8H        J05       "            5
+ * 319-H06    9H        J06       "            6
+ * 319-H07    11H       J07       "            7
+ * 319-H01    3A        E01       "            1  SAME
+ * Z80        7E                                        IC#
+ * AY-3-8910  8B                               PROM     98     TBP18S030 (82S123)
+ * AO72       12F   KONAMI                     PROM     48       "
+ * K824-501   8D    KONAMI                     PROM     42       "
+ * 8039       4B                               PROM     63     TBP24S10  (823126)
+ *                                             PROM     33       "
+ *                                             PAL16L8  63
+ *                                             PAL16L8A 67
+ *
+ * VERSION 3 IS ON THE SAME SIZE CONNECTOR BOARD, BUT THE BOTTOM
+ * BOARD IS ABOUT 1 1/4" LONGER AND WIDER
+ *
+ * THE CHIPS THAT HAVE THE DESIGNATION SCRATCHED OFF ON THE ORIGINAL
+ * BOARDS ARE      NAME          CHIP TYPE
+ * CONN BOARD      IC3             TMP8039P-6
+ *  "              IC6             AY3-8910
+ *  "              IC26            Z-80
+ *  "              IC39            MC68A09EP (CUSTOM ON ORIGINAL)
+ *  "              IC27            N/U       (CUSTOM ON ORIGINAL)
+ * REAR BOARD      1C026           N/U       (CUSTOM ON ORIGINAL)
+ */
 
 ROM_START( megazona )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for code */
@@ -517,11 +506,11 @@ ROM_START( megazona )
 	ROM_LOAD( "319-h02",   0x0000, 0x2000, CRC(d5d45edb) SHA1(3808d1b58fe152f8f5b49bf0aa40c53e9c9dd4bd) )
 
 	ROM_REGION( 0x1000, REGION_CPU3, 0 )     /* 4k for the 8039 DAC CPU */
-	ROM_LOAD( "319-h01",   0x0000, 0x1000, CRC(ed5725a0) SHA1(64f54621487291fbfe827fb4cecca299fd0db781) ) // same as e01?
+	ROM_LOAD( "319-h01",   0x0000, 0x1000, CRC(ed5725a0) SHA1(64f54621487291fbfe827fb4cecca299fd0db781) ) /* same as e01? */
 
 	ROM_REGION( 0x04000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "319e12.bin",    0x0000, 0x2000, CRC(e0fb7835) SHA1(44ccaaf92bdb83323f45e08dbe118697720e9105) ) // 12.9c
-	ROM_LOAD( "319-g13",  0x2000, 0x2000, CRC(3d8f3743) SHA1(1f6fbf804dacfa44cd11b4cf41d0bedb7f2ff6b6) ) // same as e13?
+	ROM_LOAD( "319e12.bin",    0x0000, 0x2000, CRC(e0fb7835) SHA1(44ccaaf92bdb83323f45e08dbe118697720e9105) ) /* 12.9c */
+	ROM_LOAD( "319-g13",  0x2000, 0x2000, CRC(3d8f3743) SHA1(1f6fbf804dacfa44cd11b4cf41d0bedb7f2ff6b6) ) /* same as e13? */
 
 	ROM_REGION( 0x08000, REGION_GFX2, ROMREGION_DISPOSE )
 	ROM_LOAD( "319e11.bin",    0x0000, 0x2000, CRC(965a7ff6) SHA1(210aae91a3838e5f7c78747d9b7419d266538ffc) )
@@ -549,11 +538,11 @@ ROM_START( megazonb )
 	ROM_LOAD( "319-h02",   0x0000, 0x2000, CRC(d5d45edb) SHA1(3808d1b58fe152f8f5b49bf0aa40c53e9c9dd4bd) )
 
 	ROM_REGION( 0x1000, REGION_CPU3, 0 )     /* 4k for the 8039 DAC CPU */
-	ROM_LOAD( "319-h01",   0x0000, 0x1000, CRC(ed5725a0) SHA1(64f54621487291fbfe827fb4cecca299fd0db781) ) // same as e01?
+	ROM_LOAD( "319-h01",   0x0000, 0x1000, CRC(ed5725a0) SHA1(64f54621487291fbfe827fb4cecca299fd0db781) ) /* same as e01? */
 
 	ROM_REGION( 0x04000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "319e12.bin",    0x0000, 0x2000, CRC(e0fb7835) SHA1(44ccaaf92bdb83323f45e08dbe118697720e9105) ) // 12.9c
-	ROM_LOAD( "319-g13",  0x2000, 0x2000, CRC(3d8f3743) SHA1(1f6fbf804dacfa44cd11b4cf41d0bedb7f2ff6b6) ) // same as e13?
+	ROM_LOAD( "319e12.bin",    0x0000, 0x2000, CRC(e0fb7835) SHA1(44ccaaf92bdb83323f45e08dbe118697720e9105) ) /* 12.9c */
+	ROM_LOAD( "319-g13",  0x2000, 0x2000, CRC(3d8f3743) SHA1(1f6fbf804dacfa44cd11b4cf41d0bedb7f2ff6b6) ) /* same as e13? */
 
 	ROM_REGION( 0x08000, REGION_GFX2, ROMREGION_DISPOSE )
 	ROM_LOAD( "319e11.bin",    0x0000, 0x2000, CRC(965a7ff6) SHA1(210aae91a3838e5f7c78747d9b7419d266538ffc) )
@@ -581,11 +570,11 @@ ROM_START( megazonc )
 	ROM_LOAD( "319-h02",   0x0000, 0x2000, CRC(d5d45edb) SHA1(3808d1b58fe152f8f5b49bf0aa40c53e9c9dd4bd) )
 
 	ROM_REGION( 0x1000, REGION_CPU3, 0 )     /* 4k for the 8039 DAC CPU */
-	ROM_LOAD( "319-h01",   0x0000, 0x1000, CRC(ed5725a0) SHA1(64f54621487291fbfe827fb4cecca299fd0db781) ) // same as e01?
+	ROM_LOAD( "319-h01",   0x0000, 0x1000, CRC(ed5725a0) SHA1(64f54621487291fbfe827fb4cecca299fd0db781) ) /* same as e01? */
 
 	ROM_REGION( 0x04000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "319e12.bin",    0x0000, 0x2000, CRC(e0fb7835) SHA1(44ccaaf92bdb83323f45e08dbe118697720e9105) ) // 12.9c
-	ROM_LOAD( "319-g13",  0x2000, 0x2000, CRC(3d8f3743) SHA1(1f6fbf804dacfa44cd11b4cf41d0bedb7f2ff6b6) ) // same as e13?
+	ROM_LOAD( "319e12.bin",    0x0000, 0x2000, CRC(e0fb7835) SHA1(44ccaaf92bdb83323f45e08dbe118697720e9105) ) /* 12.9c */
+	ROM_LOAD( "319-g13",  0x2000, 0x2000, CRC(3d8f3743) SHA1(1f6fbf804dacfa44cd11b4cf41d0bedb7f2ff6b6) ) /* same as e13? */
 
 	ROM_REGION( 0x08000, REGION_GFX2, ROMREGION_DISPOSE )
 	ROM_LOAD( "319e11.bin",    0x0000, 0x2000, CRC(965a7ff6) SHA1(210aae91a3838e5f7c78747d9b7419d266538ffc) )

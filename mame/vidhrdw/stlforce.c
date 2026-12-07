@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* vidhrdw/stlforce.c - see main driver for other notes */
+/*
+ * See main driver for other notes
+ */
 
 #include "driver.h"
 
@@ -16,8 +18,9 @@ static int mortalr_video;
 static UINT16 mortalr_sprites[0x400];
 static int mortalr_sprite_phase;
 
-/* background, appears to be the bottom layer */
-
+/**
+ * Background, appears to be the bottom layer
+ */
 static void get_stlforce_bg_tile_info(int tile_index)
 {
 	int tileno,colour;
@@ -37,8 +40,9 @@ WRITE16_HANDLER( stlforce_bg_videoram_w )
 	}
 }
 
-/* middle layer, low */
-
+/**
+ * Middle layer, low
+ */
 static void get_stlforce_mlow_tile_info(int tile_index)
 {
 	int tileno,colour;
@@ -61,8 +65,9 @@ WRITE16_HANDLER( stlforce_mlow_videoram_w )
 	}
 }
 
-/* middle layer, high */
-
+/**
+ * Middle layer, high
+ */
 static void get_stlforce_mhigh_tile_info(int tile_index)
 {
 	int tileno,colour;
@@ -85,8 +90,9 @@ WRITE16_HANDLER( stlforce_mhigh_videoram_w )
 	}
 }
 
-/* text layer, appears to be the top layer */
-
+/**
+ * Text layer, appears to be the top layer
+ */
 static void get_stlforce_tx_tile_info(int tile_index)
 {
 	int tileno,colour;
@@ -110,8 +116,9 @@ WRITE16_HANDLER( stlforce_tx_videoram_w )
 	}
 }
 
-/* sprites - quite a bit still needs doing .. */
-
+/**
+ * Sprites - quite a bit still needs doing ..
+ */
 static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 {
 
@@ -151,12 +158,12 @@ VIDEO_UPDATE( stlforce )
 	if(stlforce_vidattrram[6] & 1)
 	{
 		for(i=0;i<256;i++)
-			tilemap_set_scrollx(stlforce_bg_tilemap, i, stlforce_bg_scrollram[i]+9); //+9 for twinbrat
+			tilemap_set_scrollx(stlforce_bg_tilemap, i, stlforce_bg_scrollram[i]+9); /* +9 for twinbrat */
 	}
 	else
 	{
 		for(i=0;i<256;i++)
-			tilemap_set_scrollx(stlforce_bg_tilemap, i, stlforce_bg_scrollram[0]+9); //+9 for twinbrat
+			tilemap_set_scrollx(stlforce_bg_tilemap, i, stlforce_bg_scrollram[0]+9); /* +9 for twinbrat */
 	}
 
 	if(stlforce_vidattrram[6] & 4)

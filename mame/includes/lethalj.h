@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    The Game Room Lethal Justice hardware
-
-**************************************************************************/
-
-/*----------- defined in vidhrdw/lethalj.c -----------*/
+/*
+ * The Game Room Lethal Justice hardware
+ */
 
 READ16_HANDLER( lethalj_gun_r );
 

@@ -1,74 +1,71 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Mike Coates, Frank Palazzolo, Aaron Giles
-/****************************************************************************
-
-Bally Astrocade style games
-
-driver by Nicola Salmoria, Mike Coates, Frank Palazzolo
-
-TODO:
-    add rotate support
-    profpac_vm - self test
-    look into NVRAM problems in demndrgn
-    try 10-pin deluxe roms?
-    finish looking at noise gen bug
-    optimize sound code
-    dig into gorf timing hacks
-
-Notes:
-- In seawolf2, service mode dip switch turns on memory test. Reset with 2 pressed
-  to get to an input check screen, reset with 1+2 pressed to get to a convergence
-  test screen.
-
-
-memory map (preliminary)
-
-0000-3fff ROM but also "magic" RAM (which processes data and copies it to the video RAM)
-4000-7fff SCREEN RAM (bitmap)
-8000-cfff ROM
-d000-d3ff STATIC RAM
-
-I/O ports:
-IN:
-08        intercept register (collision detector)
-          bit 0: intercept in pixel 3 in an OR or XOR write since last reset
-          bit 1: intercept in pixel 2 in an OR or XOR write since last reset
-          bit 2: intercept in pixel 1 in an OR or XOR write since last reset
-          bit 3: intercept in pixel 0 in an OR or XOR write since last reset
-          bit 4: intercept in pixel 3 in last OR or XOR write
-          bit 5: intercept in pixel 2 in last OR or XOR write
-          bit 6: intercept in pixel 1 in last OR or XOR write
-          bit 7: intercept in pixel 0 in last OR or XOR write
-10        IN0
-11        IN1
-12        IN2
-13        DSW
-14        Video Retrace
-15        ?
-17        Speech Synthesizer (Output)
-
-OUT:
-00-07     palette (00-03 = right part of screen; 04-07 left part)
-08        select video mode (0 = low res 160x102, 1 = high res 320x204)
-09        --xxxxxx position where to switch from the "left" to the "right" palette (/2).
-          xx------ background color (portion of screen after vblank)
-0a        screen height
-0b        color block transfer
-0c        magic RAM control
-          bit 7: ?
-          bit 6: flip
-          bit 5: draw in XOR mode
-          bit 4: draw in OR mode
-          bit 3: "expand" mode (convert 1bpp data to 2bpp)
-          bit 2: "rotate" mode (rotate 90 degrees - NOT EMULATED)
-          bit 1:\ shift amount to be applied before copying
-          bit 0:/
-0d        set interrupt vector
-10-18     sound
-19        magic RAM expand mode color
-78-7e     pattern board (see vidhrdw.c for details)
-
-****************************************************************************/
+/*
+ * Bally Astrocade style games
+ *
+ * driver by Nicola Salmoria, Mike Coates, Frank Palazzolo
+ *
+ * TODO:
+ *     add rotate support
+ *     profpac_vm - self test
+ *     look into NVRAM problems in demndrgn
+ *     try 10-pin deluxe roms?
+ *     finish looking at noise gen bug
+ *     optimize sound code
+ *     dig into gorf timing hacks
+ *
+ * Notes:
+ * - In seawolf2, service mode dip switch turns on memory test. Reset with 2 pressed
+ *   to get to an input check screen, reset with 1+2 pressed to get to a convergence
+ *   test screen.
+ *
+ * memory map (preliminary)
+ *
+ * 0000-3fff ROM but also "magic" RAM (which processes data and copies it to the video RAM)
+ * 4000-7fff SCREEN RAM (bitmap)
+ * 8000-cfff ROM
+ * d000-d3ff STATIC RAM
+ *
+ * I/O ports:
+ * IN:
+ * 08        intercept register (collision detector)
+ *           bit 0: intercept in pixel 3 in an OR or XOR write since last reset
+ *           bit 1: intercept in pixel 2 in an OR or XOR write since last reset
+ *           bit 2: intercept in pixel 1 in an OR or XOR write since last reset
+ *           bit 3: intercept in pixel 0 in an OR or XOR write since last reset
+ *           bit 4: intercept in pixel 3 in last OR or XOR write
+ *           bit 5: intercept in pixel 2 in last OR or XOR write
+ *           bit 6: intercept in pixel 1 in last OR or XOR write
+ *           bit 7: intercept in pixel 0 in last OR or XOR write
+ * 10        IN0
+ * 11        IN1
+ * 12        IN2
+ * 13        DSW
+ * 14        Video Retrace
+ * 15        ?
+ * 17        Speech Synthesizer (Output)
+ *
+ * OUT:
+ * 00-07     palette (00-03 = right part of screen; 04-07 left part)
+ * 08        select video mode (0 = low res 160x102, 1 = high res 320x204)
+ * 09        --xxxxxx position where to switch from the "left" to the "right" palette (/2).
+ *           xx------ background color (portion of screen after vblank)
+ * 0a        screen height
+ * 0b        color block transfer
+ * 0c        magic RAM control
+ *           bit 7: ?
+ *           bit 6: flip
+ *           bit 5: draw in XOR mode
+ *           bit 4: draw in OR mode
+ *           bit 3: "expand" mode (convert 1bpp data to 2bpp)
+ *           bit 2: "rotate" mode (rotate 90 degrees - NOT EMULATED)
+ *           bit 1:\ shift amount to be applied before copying
+ *           bit 0:/
+ * 0d        set interrupt vector
+ * 10-18     sound
+ * 19        magic RAM expand mode color
+ * 78-7e     pattern board (see vidhrdw.c for details)
+ */
 
 #include "driver.h"
 #include "includes/astrocde.h"
@@ -91,7 +88,7 @@ static WRITE8_HANDLER( seawolf2_lamps_w )
 	set_led_status(offset^1,data & 0x10);
 }
 
-static WRITE8_HANDLER( seawolf2_sound_1_w )  // Port 40
+static WRITE8_HANDLER( seawolf2_sound_1_w )  /* Port 40 */
 {
 	if (game_on)
 	{
@@ -110,13 +107,13 @@ static WRITE8_HANDLER( seawolf2_sound_1_w )  // Port 40
 	}
 }
 
-static WRITE8_HANDLER( seawolf2_sound_2_w )  // Port 41
+static WRITE8_HANDLER( seawolf2_sound_2_w )  /* Port 41 */
 {
 	game_on = data & 0x80;
 
 	if (game_on)
 	{
-		// data & 0x07 control dive L/R panning - not implemented
+		/* data & 0x07 control dive L/R panning - not implemented */
 		if (data & 0x08)
 			sample_start (2, 2, 0);  /* Dive */
 		if (data & 0x10)
@@ -132,12 +129,6 @@ void astrocade_state_save_register_main(void)
 {
 	state_save_register_global(game_on);
 }
-
-/*************************************
- *
- *  Memory maps
- *
- *************************************/
 
 static ADDRESS_MAP_START( seawolf2_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_ROM
@@ -161,7 +152,7 @@ static ADDRESS_MAP_START( wow_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_WRITE(wow_magicram_w)
 	AM_RANGE(0x4000, 0x7fff) AM_RAM AM_BASE(&wow_videoram)
 	AM_RANGE(0x8000, 0xcfff) AM_ROM
-	AM_RANGE(0xd000, 0xd3ff) AM_RAM //AM_READWRITE(wow_protected_ram_r, wow_protected_ram_w) AM_BASE(&wow_protected_ram)
+	AM_RANGE(0xd000, 0xd3ff) AM_RAM /* AM_READWRITE(wow_protected_ram_r, wow_protected_ram_w) AM_BASE(&wow_protected_ram) */
 	AM_RANGE(0xd400, 0xdfff) AM_RAM
 ADDRESS_MAP_END
 
@@ -198,12 +189,6 @@ static ADDRESS_MAP_START( profpac_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port maps
- *
- *************************************/
 
 static ADDRESS_MAP_START( readport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x08, 0x08) AM_MIRROR(0xff00) AM_READ(wow_intercept_r)
@@ -262,12 +247,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Input ports
- *
- *************************************/
-
 INPUT_PORTS_START( seawolf2 )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x3f, 0x20, IPT_PADDLE ) PORT_MINMAX(0,0x3f) PORT_SENSITIVITY(20) PORT_KEYDELTA(5) PORT_CENTERDELTA(0) PORT_REVERSE PORT_PLAYER(1)
@@ -324,7 +303,7 @@ INPUT_PORTS_START( spacezap )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_TILT )
 	PORT_SERVICE( 0x08, IP_ACTIVE_LOW )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_START1 )
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_START2 )	// starts a 1 player game if 1 credit
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_START2 )	/* starts a 1 player game if 1 credit */
 	PORT_BIT( 0xc0, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START_TAG("IN1")
@@ -700,12 +679,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Sound definitions
- *
- *************************************/
-
 static const char *seawolf_sample_names[] =
 {
 	"*seawolf",
@@ -736,12 +709,6 @@ static struct Samplesinterface gorf_samples_interface =
 };
 
 
-
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
 
 static MACHINE_DRIVER_START( seawolf2 )
 
@@ -1012,12 +979,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
-
 ROM_START( seawolf2 )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
 	ROM_LOAD( "sw2x1.bin",    0x0000, 0x0800, CRC(ad0103f6) SHA1(c6e411444a824ce54b0eee10f7dc15e4229ec070) )
@@ -1054,7 +1015,7 @@ ROM_START( wow )
 	ROM_LOAD( "wow.x5",       0x8000, 0x1000, CRC(16912c2b) SHA1(faf9c96d99bc111c5f1618f6863f22fd9269027b) )
 	ROM_LOAD( "wow.x6",       0x9000, 0x1000, CRC(35797f82) SHA1(376bba29e88c16d95438fa996913b76581df0937) )
 	ROM_LOAD( "wow.x7",       0xa000, 0x1000, CRC(ce404305) SHA1(a52c6c7b77842f25c79515460be6b7ed959b5edb) )
-/*  ROM_LOAD( "wow.x8",       0xc000, CRC(00001000) , ? )   here would go the foreign language ROM */
+/* ROM_LOAD( "wow.x8",       0xc000, CRC(00001000) , ? )   here would go the foreign language ROM */
 ROM_END
 
 
@@ -1150,12 +1111,6 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Game-specific driver inits
- *
- *************************************/
-
 static DRIVER_INIT( seawolf2 )
 {
 	memory_install_read8_handler(0, ADDRESS_SPACE_IO, 0x10, 0x10, 0, 0xff00, seawolf2_controller2_r);
@@ -1238,12 +1193,6 @@ static DRIVER_INIT( profpac )
 }
 
 
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME( 1978, seawolf2, 0,    seawolf2, seawolf2, seawolf2, ROT0,   "Midway", "Sea Wolf II", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE )
 GAME( 1980, spacezap, 0,    spacezap, spacezap, spacezap, ROT0,   "Midway", "Space Zap", GAME_SUPPORTS_SAVE )

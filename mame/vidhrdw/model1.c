@@ -1,15 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert
 /*
-    Differences from MAME:
-
-    Sega Model 1 video: TGP display list interpreter, flat-shaded polygon
-    rasterizer and System 24 tilemaps.
-
-    Written in C from model1_v.cpp. Behaviour follows MAME; the differences are
-    only in the plumbing (bitmaps, palette and tilemaps of this MAME version,
-    vblank hook, no glm, no logging).
-*/
+ * Differences from MAME:
+ *
+ * Sega Model 1 video: TGP display list interpreter, flat-shaded polygon
+ * rasterizer and System 24 tilemaps.
+ *
+ * Written in C from model1_v.cpp. Behaviour follows MAME; the differences are
+ * only in the plumbing (bitmaps, palette and tilemaps of this MAME version,
+ * vblank hook, no glm, no logging).
+ */
 
 #include <math.h>
 
@@ -36,10 +36,6 @@ enum { RENDER_BELOW_HUD = 0, RENDER_ABOVE_HUD = 1 };
 UINT16 *model1_display_list0, *model1_display_list1;
 UINT16 *model1_color_xlat;
 
-
-/*************************************
- *  Types
- *************************************/
 
 struct m1_vec3
 {
@@ -92,10 +88,6 @@ struct m1_clipper
 };
 
 
-/*************************************
- *  State
- *************************************/
-
 static struct m1_view m1view;
 static struct m1_view *m_view = &m1view;
 
@@ -120,14 +112,12 @@ static UINT32 *m_overlay_hud_snapshot;
 static int m_vblank_frame;
 
 
-/*************************************
- *  Helpers
- *************************************/
 
-
-/* float to int as x86 converts it (MAME's reference): NaN and values out
-   of range give INT_MIN. C leaves them undefined and other CPUs (PowerPC,
-   ARM) saturate, which drew stray edge pixels from far away vertices */
+/**
+ * Float to int as x86 converts it (MAME's reference): NaN and values out
+ * of range give INT_MIN. C leaves them undefined and other CPUs (PowerPC,
+ * ARM) saturate, which drew stray edge pixels from far away vertices
+ */
 static int f2i(double v)
 {
 	if (!(v > -2147483649.0 && v < 2147483648.0))
@@ -135,7 +125,9 @@ static int f2i(double v)
 	return (int)v;
 }
 
-/* std::lround replacement (round half away from zero) */
+/**
+ * std::lround replacement (round half away from zero)
+ */
 static int m1_lround(double v)
 {
 	double r;
@@ -159,7 +151,9 @@ INLINE float vec3_dot(const struct m1_vec3 *a, const struct m1_vec3 *b)
 	return a->x * b->x + a->y * b->y + a->z * b->z;
 }
 
-/* glm::normalize: v * inversesqrt(dot(v, v)) */
+/**
+ * glm::normalize: v * inversesqrt(dot(v, v))
+ */
 INLINE void vec3_normalize(struct m1_vec3 *v)
 {
 	float inv = 1.0f / (float)sqrt((double)vec3_dot(v, v));
@@ -168,8 +162,10 @@ INLINE void vec3_normalize(struct m1_vec3 *v)
 	v->z *= inv;
 }
 
-/* position of the channels in a direct pen of the screen bitmap, from
-   direct_rgb_components (set once per frame, see pen_layout) */
+/*
+ * position of the channels in a direct pen of the screen bitmap, from
+ * direct_rgb_components (set once per frame, see pen_layout)
+ */
 static int m_pen_shift[3];
 static UINT32 m_pen_max;	/* 0xff (32 bit) or 0x1f (15 bit) */
 
@@ -190,7 +186,9 @@ static void pen_layout(void)
 	}
 }
 
-/* xRGB 8:8:8 -> native direct pen of the screen bitmap */
+/**
+ * xRGB 8:8:8 -> native direct pen of the screen bitmap
+ */
 static UINT32 rgb_to_pen(UINT32 rgb)
 {
 	UINT32 r = (rgb >> 16) & 0xff, g = (rgb >> 8) & 0xff, b = rgb & 0xff;
@@ -219,10 +217,6 @@ INLINE void set_pixel(mame_bitmap *bitmap, int x, int y, UINT32 pen)
 }
 
 
-/*************************************
- *  Display list access
- *************************************/
-
 static UINT32 readi(int adr)
 {
 	return (UINT32)m_display_list_current[(adr + 0) & 0x7fff] | ((UINT32)m_display_list_current[(adr + 1) & 0x7fff] << 16);
@@ -238,10 +232,6 @@ static float readf(int adr)
 	return u2f(readi(adr));
 }
 
-
-/*************************************
- *  View
- *************************************/
 
 static void transform_point(const struct m1_view *v, struct m1_point *p)
 {
@@ -294,23 +284,23 @@ static void project_point_direct(const struct m1_view *v, struct m1_point *p)
 	p->s.y = f2i(v->yc - p->yy);
 }
 
-/*
- xe = xc + (x/z * zm + tx)
- xe < x1 => xc + (x/z * zm + tx) < x1
-         => x/z < (x1-xc-tx)/zm
-         => x < z*(x1-xc-tx)/zm
-
- ye = yc - (y/z * zm + ty)
- ye < y1 => yc - (y/z * zm + ty) < y1
-         => -y/z < (y1-yc+ty)/zm
-         => y > -z*(y1-yc+ty)/zm
-
- xf = zf*a
- xx = x1*t+x2(1-t); zz = z1*t+z2(1-t)
- => x1*t+x2(1-t) = z1*t*a+z2*(1-t)*a
- => t*(x1-x2+a*(z2-z1) = -x2+a*z2
- => t = (z2*a-x2)/((z2-z1)*a-(x2-x1))
-*/
+/**
+ * Xe = xc + (x/z * zm + tx)
+ * xe < x1 => xc + (x/z * zm + tx) < x1
+ *         => x/z < (x1-xc-tx)/zm
+ *         => x < z*(x1-xc-tx)/zm
+ *
+ * ye = yc - (y/z * zm + ty)
+ * ye < y1 => yc - (y/z * zm + ty) < y1
+ *         => -y/z < (y1-yc+ty)/zm
+ *         => y > -z*(y1-yc+ty)/zm
+ *
+ * xf = zf*a
+ * xx = x1*t+x2(1-t); zz = z1*t+z2(1-t)
+ * => x1*t+x2(1-t) = z1*t*a+z2*(1-t)*a
+ * => t*(x1-x2+a*(z2-z1) = -x2+a*z2
+ * => t = (z2*a-x2)/((z2-z1)*a-(x2-x1))
+ */
 static void recompute_frustum(struct m1_view *v)
 {
 	v->a_left   = ( v->x1 - v->xc - v->viewx) / v->zoomx;
@@ -378,10 +368,6 @@ static void set_view_translation(struct m1_view *v, float x, float y)
 	recompute_frustum(v);
 }
 
-
-/*************************************
- *  Rasterizer
- *************************************/
 
 static void draw_hline(mame_bitmap *bitmap, int x1, int x2, int y, int color)
 {
@@ -523,21 +509,23 @@ static void fill_line(mame_bitmap *bitmap, struct m1_view *view, int color, INT3
 	}
 }
 
-/*
-  Draw a solid line between two screen points (integer Bresenham).  Wireframe
-  primitives reach the rasterizer as a degenerate quad with two coincident
-  vertex pairs (A,A,B,B); the scanline filler only touches one pixel per row,
-  collapsing near-horizontal wires to dots (e.g. the Star Wars Arcade target
-  box).  The endpoints come from the unclipped projection and can be garbage
-  (a degenerate projection yields inf/NaN, which float->int conversion turns
-  into INT32_MIN on x86 hosts), so clip the segment to the viewport first,
-  like fill_slope() does for the filler - unclipped, wingwar hung during boot
-  walking a ~2^31-pixel line.
-*/
+/**
+ * Draw a solid line between two screen points (integer Bresenham).  Wireframe
+ * primitives reach the rasterizer as a degenerate quad with two coincident
+ * vertex pairs (A,A,B,B); the scanline filler only touches one pixel per row,
+ * collapsing near-horizontal wires to dots (e.g. the Star Wars Arcade target
+ * box).  The endpoints come from the unclipped projection and can be garbage
+ * (a degenerate projection yields inf/NaN, which float->int conversion turns
+ * into INT32_MIN on x86 hosts), so clip the segment to the viewport first,
+ * like fill_slope() does for the filler - unclipped, wingwar hung during boot
+ * walking a ~2^31-pixel line.
+ */
 static void draw_wireframe_line(mame_bitmap *bitmap, int cleft, int cright, int ctop, int cbottom, int x1, int y1, int x2, int y2, UINT32 color, int moire)
 {
-	/* Liang-Barsky clip against the viewport rectangle (doubles hold every
-	   int32 exactly, so in-range endpoints pass through unchanged) */
+	/*
+	 * Liang-Barsky clip against the viewport rectangle (doubles hold every
+	 * int32 exactly, so in-range endpoints pass through unchanged)
+	 */
 	double lx1, ly1, cdx, cdy;
 	double p[4], q[4];
 	double t0 = 0.0, t1 = 1.0;
@@ -610,13 +598,17 @@ static void fill_quad(mame_bitmap *bitmap, struct m1_view *view, const struct m1
 	if (color < 0)
 		color = -1 - color;
 
-	/* MAME draws xRGB into a 32-bit bitmap; convert to this core's direct pen,
-	   keeping the moire flag */
+	/*
+	 * MAME draws xRGB into a 32-bit bitmap; convert to this core's direct pen,
+	 * keeping the moire flag
+	 */
 	color = (int)(rgb_to_pen(color & 0xffffff) | (color & MOIRE));
 
-	/* A wireframe primitive arrives as a degenerate quad with only two distinct
-	   screen vertices (A,A,B,B); rasterize it as a line so near-horizontal wires
-	   keep their full span instead of collapsing to one pixel per row. */
+	/*
+	 * A wireframe primitive arrives as a degenerate quad with only two distinct
+	 * screen vertices (A,A,B,B); rasterize it as a line so near-horizontal wires
+	 * keep their full span instead of collapsing to one pixel per row.
+	 */
 	{
 		int ax = q->p[0]->s.x, ay = q->p[0]->s.y;
 		int bx = ax, by = ay, ndist = 1;
@@ -743,10 +735,6 @@ static void fill_quad(mame_bitmap *bitmap, struct m1_view *view, const struct m1
 }
 
 
-/*************************************
- *  Sorting
- *************************************/
-
 static int quad_compare(const struct m1_quad *self, const struct m1_quad *other)
 {
 	float z2 = other->z;
@@ -804,10 +792,6 @@ static void draw_quads(mame_bitmap *bitmap, const rectangle *cliprect)
 	view->y2 = save_y2;
 }
 
-
-/*************************************
- *  Frustum clipping
- *************************************/
 
 static int fclip_isc_bottom(struct m1_view *view, struct m1_point *p)
 {
@@ -995,10 +979,6 @@ static float max4f(float a, float b, float c, float d)
 }
 
 
-/*************************************
- *  Lighting
- *************************************/
-
 static float compute_specular(const struct m1_vec3 *normal, const struct m1_vec3 *light, float diffuse, int lmode)
 {
 	const struct m1_lightparam *lp;
@@ -1011,9 +991,11 @@ static float compute_specular(const struct m1_vec3 *normal, const struct m1_vec3
 	if (lp->p == 0 || lp->s <= 0.0f)
 		return 0.0f;
 
-	/* z component of the reflected light vector, as computed by the Model 2
-	   GEO program: R.z = 2*(N.L)*N.z - L.z, raised to a power of two selected
-	   by the power field and scaled by the specular scale. */
+	/*
+	 * z component of the reflected light vector, as computed by the Model 2
+	 * GEO program: R.z = 2*(N.L)*N.z - L.z, raised to a power of two selected
+	 * by the power field and scaled by the specular scale.
+	 */
 	s = (2.0f * diffuse * normal->z) - light->z;
 	if (s <= 0.0f)
 		return 0.0f;
@@ -1028,18 +1010,14 @@ static float compute_specular(const struct m1_vec3 *normal, const struct m1_vec3
 }
 
 
-/*************************************
- *  Objects
- *************************************/
-
-/*
-  old_z is the flat-z "reuse" register (poly zmode 0 = keep previous poly's
-  sort z). It persists ACROSS objects within a display-list walk: NetMerc's
-  garage door wings (all-zmode-0 dynamic objects) must inherit the ~325k z of
-  the preceding object so the z~40k wall occludes them (real-hardware
-  capture); resetting per object made them sort at z=0 (nearest) and paint
-  through the wall.
-*/
+/**
+ * old_z is the flat-z "reuse" register (poly zmode 0 = keep previous poly's
+ * sort z). It persists ACROSS objects within a display-list walk: NetMerc's
+ * garage door wings (all-zmode-0 dynamic objects) must inherit the ~325k z of
+ * the preceding object so the z~40k wall occludes them (real-hardware
+ * capture); resetting per object made them sort at z=0 (nearest) and paint
+ * through the wall.
+ */
 static void push_object(UINT32 tex_adr, UINT32 poly_adr, UINT32 size, float *old_z)
 {
 	const UINT32 *poly_data;
@@ -1098,11 +1076,13 @@ static void push_object(UINT32 tex_adr, UINT32 poly_adr, UINT32 size, float *old
 
 		if (flags & 0x00001000)
 			tex_adr++;
-		/* Flags bit 22 selects the second light parameter bank. netmerc uploads
-		   two banks (0x00-0x0c organic/terrain, 0x80-0x9e metal) and mixes
-		   polygons from both within a single display list; the other games
-		   never set the bit. In the Model 2 GEO attribute word this same bit
-		   is the top bit of the texture parameter index. */
+		/*
+		 * Flags bit 22 selects the second light parameter bank. netmerc uploads
+		 * two banks (0x00-0x0c organic/terrain, 0x80-0x9e metal) and mixes
+		 * polygons from both within a single display list; the other games
+		 * never set the bit. In the Model 2 GEO attribute word this same bit
+		 * is the top bit of the texture parameter index.
+		 */
 		lightmode = ((flags >> 17) & 15) | ((flags & 0x00400000) ? 0x80 : 0);
 
 		p0 = m_pointpt++;
@@ -1176,9 +1156,11 @@ static void push_object(UINT32 tex_adr, UINT32 poly_adr, UINT32 size, float *old
 			float spec = compute_specular(&vn, &m_view->light, dif, lightmode);
 			float ln = m_view->lightparams[lightmode].a + m_view->lightparams[lightmode].d * STD_MAX(0.0f, dif) + spec;
 			int lumval = f2i(255.0f * STD_MIN(1.0f, ln));
-			/* bits [11:10] of the tile word select a colour mode: bit 10 marks a
-			   flat UI element (radar blips, HUD text) drawn unlit, and mode 01
-			   additionally blinks by rotating the BGR channels on alternate frames. */
+			/*
+			 * bits [11:10] of the tile word select a colour mode: bit 10 marks a
+			 * flat UI element (radar blips, HUD text) drawn unlit, and mode 01
+			 * additionally blinks by rotating the BGR channels on alternate frames.
+			 */
 			UINT16 tex_data = m_tgp_ram[tex_adr - 0x40000];
 			int color = paletteram16[0x1000 | (tex_data & 0x3ff)];
 			int r = (color >> 0x0) & 0x1f;
@@ -1248,11 +1230,13 @@ static int push_direct(int list_offset)
 	old_p1->y = readf(list_offset + 2 + 14);
 	old_p1->z = readf(list_offset + 2 + 16);
 
-	/* Direct (2D-projected) polys are screen-space: project_point_direct only
-	   offsets x/y by the viewport centre and ignores z, so project every vertex
-	   unconditionally.  Guarding on z > 0 and snapping behind-"camera" vertices
-	   to (0,0) spawns huge spurious triangles radiating from the screen origin
-	   (the bogus red cross over the SWA cockpit once direct polys draw on top). */
+	/*
+	 * Direct (2D-projected) polys are screen-space: project_point_direct only
+	 * offsets x/y by the viewport centre and ignores z, so project every vertex
+	 * unconditionally.  Guarding on z > 0 and snapping behind-"camera" vertices
+	 * to (0,0) spawns huge spurious triangles radiating from the screen origin
+	 * (the bogus red cross over the SWA cockpit once direct polys draw on top).
+	 */
 	project_point_direct(m_view, old_p0);
 	project_point_direct(m_view, old_p1);
 
@@ -1274,9 +1258,11 @@ static int push_direct(int list_offset)
 		if (flags & 0x00001000)
 			tex_adr++;
 
-		/* list+2+2 is luminosity
-		   list+2+4 is 0?
-		   list+2+12 is z? */
+		/*
+		 * list+2+2 is luminosity
+		 * list+2+4 is 0?
+		 * list+2+12 is z?
+		 */
 
 		p0 = m_pointpt++;
 		p1 = m_pointpt++;
@@ -1335,13 +1321,15 @@ static int push_direct(int list_offset)
 		if (flags & 0x00002000)
 		{
 			cquad.col |= MOIRE;
-			/* A moire (stipple-translucent) direct poly whose flat colour resolves
-			   to the transparent texture pen (index 0x1000 -> black) is a "fade
-			   toward backdrop" overlay, not a black fill.  Painting the pen
-			   literally gives a black/scene checkerboard (the Star Wars Arcade
-			   gunner 2nd-viewport overlay); the arcade alternates backdrop/scene.
-			   Paint the backdrop pen (palette[0]) so the stipple reads
-			   backdrop/scene. */
+			/*
+			 * A moire (stipple-translucent) direct poly whose flat colour resolves
+			 * to the transparent texture pen (index 0x1000 -> black) is a "fade
+			 * toward backdrop" overlay, not a black fill.  Painting the pen
+			 * literally gives a black/scene checkerboard (the Star Wars Arcade
+			 * gunner 2nd-viewport overlay); the arcade alternates backdrop/scene.
+			 * Paint the backdrop pen (palette[0]) so the stipple reads
+			 * backdrop/scene.
+			 */
 			if ((m_tgp_ram[tex_adr - 0x40000] & 0x3ff) == 0)
 			{
 				UINT8 pr, pg, pb;
@@ -1349,21 +1337,25 @@ static int push_direct(int list_offset)
 				cquad.col = MOIRE | (pr << 16) | (pg << 8) | pb;
 			}
 
-			/* wingwar's display list carries a constant degenerate moire record
-			   (all four vertices on one point) that the flat-quad filler would
-			   paint as a stray dot at the viewport centre; not seen on hardware. */
+			/*
+			 * wingwar's display list carries a constant degenerate moire record
+			 * (all four vertices on one point) that the flat-quad filler would
+			 * paint as a stray dot at the viewport centre; not seen on hardware.
+			 */
 			if (cquad.p[0]->s.x == cquad.p[1]->s.x && cquad.p[1]->s.x == cquad.p[2]->s.x && cquad.p[2]->s.x == cquad.p[3]->s.x &&
 				cquad.p[0]->s.y == cquad.p[1]->s.y && cquad.p[1]->s.y == cquad.p[2]->s.y && cquad.p[2]->s.y == cquad.p[3]->s.y)
 				goto next;
 		}
 
-		/* Direct polys are screen-space - project_point_direct only offsets x/y by
-		   the viewport centre and ignores z.  fclip_push_quad's frustum clip tests
-		   vertices against z-scaled planes (y > z*a_bottom, ...), which for a direct
-		   poly with small/zero z collapses every plane onto the origin and culls the
-		   whole poly (e.g. the SWA FIGHTER CONTROL console moire rect, all z = 0).
-		   Skip the frustum clip and queue the quad directly; fill_quad still scissors
-		   it to the viewport rectangle. */
+		/*
+		 * Direct polys are screen-space - project_point_direct only offsets x/y by
+		 * the viewport centre and ignores z.  fclip_push_quad's frustum clip tests
+		 * vertices against z-scaled planes (y > z*a_bottom, ...), which for a direct
+		 * poly with small/zero z collapses every plane onto the origin and culls the
+		 * whole poly (e.g. the SWA FIGHTER CONTROL console moire rect, all z = 0).
+		 * Skip the frustum clip and queue the quad directly; fill_quad still scissors
+		 * it to the viewport rectangle.
+		 */
 		*m_quadpt++ = cquad;
 
 	next:
@@ -1419,13 +1411,11 @@ static void draw_objects(mame_bitmap *bitmap, const rectangle *cliprect)
 	m_pointpt = m_pointdb;
 }
 
-/* draw_direct() / unsort_quads() are unused in current MAME (direct polys go
-   through push_direct in the below-HUD pass); not ported. */
+/*
+ * draw_direct() / unsort_quads() are unused in current MAME (direct polys go
+ * through push_direct in the below-HUD pass); not ported.
+ */
 
-
-/*************************************
- *  List control
- *************************************/
 
 static void set_current_render_list(void)
 {
@@ -1463,10 +1453,12 @@ WRITE16_HANDLER( model1_paletteram_w )
 	r = pal5bit((v >> 0) & 0x1f);
 	g = pal5bit((v >> 5) & 0x1f);
 	b = pal5bit((v >> 10) & 0x1f);
-	/* Bit 15 is an intensity/shade bit, not unused as the plain xBGR_555 decode
-	   assumes.  Almost every entry has it set (full brightness); a handful clear
-	   it to render dimmed (e.g. Star Wars Arcade's grey menu backdrop pen 0x7777).
-	   Halve the channels when it is clear so those pens stop reading too bright. */
+	/*
+	 * Bit 15 is an intensity/shade bit, not unused as the plain xBGR_555 decode
+	 * assumes.  Almost every entry has it set (full brightness); a handful clear
+	 * it to render dimmed (e.g. Star Wars Arcade's grey menu backdrop pen 0x7777).
+	 * Halve the channels when it is clear so those pens stop reading too bright.
+	 */
 	if (!(v & 0x8000))
 	{
 		r >>= 1;
@@ -1476,10 +1468,6 @@ WRITE16_HANDLER( model1_paletteram_w )
 	palette_set_color(offset, r, g, b);
 }
 
-
-/*************************************
- *  TGP display list walk
- *************************************/
 
 static void tgp_render(mame_bitmap *bitmap, const rectangle *cliprect, int pass)
 {
@@ -1516,8 +1504,10 @@ static void tgp_render(mame_bitmap *bitmap, const rectangle *cliprect, int pass)
 				list_offset += 8;
 				break;
 			case 2:
-				/* direct (2D-projected) polys; push them in the below-HUD pass so
-				   they share the per-viewport z-sort with the 0x01 objects */
+				/*
+				 * direct (2D-projected) polys; push them in the below-HUD pass so
+				 * they share the per-viewport z-sort with the 0x01 objects
+				 */
 				if (pass == RENDER_BELOW_HUD)
 					list_offset = push_direct(list_offset);
 				else
@@ -1579,10 +1569,12 @@ static void tgp_render(mame_bitmap *bitmap, const rectangle *cliprect, int pass)
 				break;
 			}
 			case 7:
-				/* Mode word, as in the Model 2 GEO command 7: bit 0 enables the
-				   specular term (netmerc toggles it mid-list, on for the enemy
-				   mechs and off for terrain/cockpit); bit 1 tracks the display
-				   list double buffer parity. */
+				/*
+				 * Mode word, as in the Model 2 GEO command 7: bit 0 enables the
+				 * specular term (netmerc toggles it mid-list, on for the enemy
+				 * mechs and off for terrain/cockpit); bit 1 tracks the display
+				 * list double buffer parity.
+				 */
 				m_view->spec_enable = readi(list_offset + 2) & 1;
 				list_offset += 4;
 				break;
@@ -1717,17 +1709,17 @@ static void tgp_scan(void)
 }
 
 
-/*************************************
- *  HUD overlay stencil
- *************************************/
-
-/* Snapshot the HUD after the cat1 tilemaps are composited: a pixel is a bright
-   "feature" (grid lines, struts) when any channel rises above near-black,
-   otherwise it is transparent/screen background where the above-HUD blips show. */
+/**
+ * Snapshot the HUD after the cat1 tilemaps are composited: a pixel is a bright
+ * "feature" (grid lines, struts) when any channel rises above near-black,
+ * otherwise it is transparent/screen background where the above-HUD blips show.
+ */
 static void build_overlay_mask(mame_bitmap *bitmap, const rectangle *cliprect)
 {
-	/* anything darker than 8 (of 255) counts as HUD background: in 5-bit
-	   channels (expanded as c << 3 | c >> 2) that is a value above 1 */
+	/*
+	 * anything darker than 8 (of 255) counts as HUD background: in 5-bit
+	 * channels (expanded as c << 3 | c >> 2) that is a value above 1
+	 */
 	const UINT32 level = (m_pen_max == 0xff) ? 8 : 1;
 	const UINT32 mx = m_pen_max;
 	const int s0 = m_pen_shift[0], s1 = m_pen_shift[1], s2 = m_pen_shift[2];
@@ -1744,8 +1736,10 @@ static void build_overlay_mask(mame_bitmap *bitmap, const rectangle *cliprect)
 	}
 }
 
-/* Restore the bright HUD features over the above-HUD blip pass, so blips only
-   remain where the HUD pixel was transparent / near-black. */
+/**
+ * Restore the bright HUD features over the above-HUD blip pass, so blips only
+ * remain where the HUD pixel was transparent / near-black.
+ */
 static void apply_overlay_stencil(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	int x, y;
@@ -1761,12 +1755,10 @@ static void apply_overlay_stencil(mame_bitmap *bitmap, const rectangle *cliprect
 }
 
 
-/*************************************
- *  Video start / update / vblank
- *************************************/
-
-/* The view (viewport, zoom, light, light parameters) is set by display
-   list commands that some games send only when a scene starts: save it */
+/*
+ * The view (viewport, zoom, light, light parameters) is set by display
+ * list commands that some games send only when a scene starts: save it
+ */
 static INT32 m_save_view_i[8];
 static float m_save_view_f[14 + 12 + 3];
 static float m_save_lp_f[256 * 3];
@@ -1908,8 +1900,10 @@ VIDEO_UPDATE( model1 )
 	sys24_tile_draw(bitmap, cliprect, 2, 0, 0);
 	sys24_tile_draw(bitmap, cliprect, 0, 0, 0);
 
-	/* 3D objects (0x01) and direct polys (0x02) render below the HUD tilemaps,
-	   sharing the per-viewport z-sort. */
+	/*
+	 * 3D objects (0x01) and direct polys (0x02) render below the HUD tilemaps,
+	 * sharing the per-viewport z-sort.
+	 */
 	m_above_hud = 0;
 	tgp_render(bitmap, cliprect, RENDER_BELOW_HUD);
 
@@ -1919,9 +1913,11 @@ VIDEO_UPDATE( model1 )
 	sys24_tile_draw(bitmap, cliprect, 3, 0, 0);
 	sys24_tile_draw(bitmap, cliprect, 1, 0, 0);
 
-	/* 0x41 objects (e.g. radar blips) draw on top of the HUD, but the hardware
-	   only lets them through "background" HUD pixels. Snapshot the HUD, draw the
-	   above-HUD pass, then restore the bright HUD features over it. */
+	/*
+	 * 0x41 objects (e.g. radar blips) draw on top of the HUD, but the hardware
+	 * only lets them through "background" HUD pixels. Snapshot the HUD, draw the
+	 * above-HUD pass, then restore the bright HUD features over it.
+	 */
 	if (m_above_hud)
 	{
 		build_overlay_mask(bitmap, cliprect);
@@ -1930,13 +1926,13 @@ VIDEO_UPDATE( model1 )
 	}
 }
 
-/*
-  Current MAME runs screen_vblank_model1 (tgp_scan + end_frame) on the rising
-  edge of vblank, i.e. BEFORE the VIDEO_UPDATE_AFTER_VBLANK screen update of
-  the same frame number.  The driver should call this from its vblank
-  interrupt (which this core runs at vblank start); VIDEO_EOF only falls back
-  to it for frames where that did not happen (e.g. V60 halted).
-*/
+/**
+ * Current MAME runs screen_vblank_model1 (tgp_scan + end_frame) on the rising
+ * edge of vblank, i.e. BEFORE the VIDEO_UPDATE_AFTER_VBLANK screen update of
+ * the same frame number.  The driver should call this from its vblank
+ * interrupt (which this core runs at vblank start); VIDEO_EOF only falls back
+ * to it for frames where that did not happen (e.g. V60 halted).
+ */
 void model1_video_vblank_start(void)
 {
 	m_vblank_frame = cpu_getcurrentframe();

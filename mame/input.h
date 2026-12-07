@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    input.h
-
-    Handle input from the user.
-
-***************************************************************************/
+/*
+ * Handle input from the user.
+ */
 
 #ifndef __INPUT_H__
 #define __INPUT_H__
@@ -14,12 +10,6 @@
 #include "mamecore.h"
 #include "osdepend.h"
 
-
-/*************************************
- *
- *  Constants
- *
- *************************************/
 
 /* NOTE: If you modify this value you need also to modify the SEQ_DEF declarations */
 #define SEQ_MAX				16
@@ -493,12 +483,6 @@ enum
 #define KEYCODE_F1 KEYCODE_NUMLOCK
 #endif
 
-/*************************************
- *
- *  Type definitions
- *
- *************************************/
-
 struct _input_seq
 {
 	input_code code[SEQ_MAX];
@@ -506,12 +490,6 @@ struct _input_seq
 typedef struct _input_seq input_seq;
 
 
-
-/*************************************
- *
- *  Macros
- *
- *************************************/
 
 /* NOTE: It's very important that this sequence is EXACTLY as long as SEQ_MAX */
 #define SEQ_DEF_6(a,b,c,d,e,f) {{ a, b, c, d, e, f, CODE_NONE, CODE_NONE, CODE_NONE, CODE_NONE, CODE_NONE, CODE_NONE, CODE_NONE, CODE_NONE, CODE_NONE, CODE_NONE }}
@@ -523,12 +501,6 @@ typedef struct _input_seq input_seq;
 #define SEQ_DEF_0 SEQ_DEF_1(CODE_NONE)
 
 
-
-/*************************************
- *
- *  Function prototypes
- *
- *************************************/
 
 /* single code functions */
 int code_init(void);

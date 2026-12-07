@@ -16,7 +16,7 @@ static void BuildCRCTable(void)
 
 	free(deviceCRCList);
 
-	// allocate list with single member (0x00000000)
+	/* allocate list with single member (0x00000000) */
 	deviceCRCList = calloc(1, sizeof(UINT32));
 	deviceCRCListLength = 1;
 

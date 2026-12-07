@@ -1,35 +1,35 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
 /*
-    Flash ROM emulation
-
-    Explicitly supports:
-    Intel 28F016S5 (byte-wide)
-    AMD/Fujitsu 29F016 (byte-wide)
-    Sharp LH28F400 (word-wide)
-
-    Flash ROMs use a standardized command set accross manufacturers,
-    so this emulation should work even for non-Intel and non-Sharp chips
-    as long as the game doesn't query the maker ID.
-*/
+ * Flash ROM emulation
+ *
+ * Explicitly supports:
+ * Intel 28F016S5 (byte-wide)
+ * AMD/Fujitsu 29F016 (byte-wide)
+ * Sharp LH28F400 (word-wide)
+ *
+ * Flash ROMs use a standardized command set accross manufacturers,
+ * so this emulation should work even for non-Intel and non-Sharp chips
+ * as long as the game doesn't query the maker ID.
+ */
 
 #include "driver.h"
 #include "intelfsh.h"
 
 enum
 {
-	FM_NORMAL,	// normal read/write
-	FM_READID,	// read ID
-	FM_READSTATUS,	// read status
-	FM_WRITEPART1,	// first half of programming, awaiting second
-	FM_CLEARPART1,	// first half of clear, awaiting second
-	FM_SETMASTER,	// first half of set master lock, awaiting on/off
-	FM_READAMDID1,	// part 1 of alt ID sequence
-	FM_READAMDID2,	// part 2 of alt ID sequence
-	FM_READAMDID3,	// part 3 of alt ID sequence
-	FM_ERASEAMD1,	// part 1 of AMD erase sequence
-	FM_ERASEAMD2,	// part 2 of AMD erase sequence
-	FM_ERASEAMD3,	// part 3 of AMD erase sequence
+	FM_NORMAL,	/* normal read/write */
+	FM_READID,	/* read ID */
+	FM_READSTATUS,	/* read status */
+	FM_WRITEPART1,	/* first half of programming, awaiting second */
+	FM_CLEARPART1,	/* first half of clear, awaiting second */
+	FM_SETMASTER,	/* first half of set master lock, awaiting on/off */
+	FM_READAMDID1,	/* part 1 of alt ID sequence */
+	FM_READAMDID2,	/* part 2 of alt ID sequence */
+	FM_READAMDID3,	/* part 3 of alt ID sequence */
+	FM_ERASEAMD1,	/* part 1 of AMD erase sequence */
+	FM_ERASEAMD2,	/* part 2 of AMD erase sequence */
+	FM_ERASEAMD3,	/* part 3 of AMD erase sequence */
 	FM_BYTEPROGRAM,
 	FM_BUFFER_COUNT,
 	FM_BUFFER_DATA,
@@ -186,7 +186,7 @@ UINT32 intelflash_read(int chip, UINT32 address)
 		data = c->status;
 		break;
 	case FM_READAMDID3:
-		// DDR and baseball require Intel 29F016, fishing requires 280F16
+		/* DDR and baseball require Intel 29F016, fishing requires 280F16 */
 		switch (address)
 		{
 			case 0:	data = c->maker_id; break;
@@ -197,16 +197,16 @@ UINT32 intelflash_read(int chip, UINT32 address)
 	case FM_READID:
 		switch (address)
 		{
-		case 0:	// maker ID
+		case 0:	/* maker ID */
 			data = c->maker_id;
 			break;
-		case 1:	// chip ID
+		case 1:	/* chip ID */
 			data = c->device_id;
 			break;
-		case 2:	// block lock config
-			data = 0; // we don't support this yet
+		case 2:	/* block lock config */
+			data = 0; /* we don't support this yet */
 			break;
-		case 3: // master lock config
+		case 3: /* master lock config */
 			if (c->flash_master_lock)
 			{
 				data = 1;
@@ -246,34 +246,34 @@ void intelflash_write(int chip, UINT32 address, UINT32 data)
 		switch( data & 0xff )
 		{
 		case 0xf0:
-		case 0xff:	// reset chip mode
+		case 0xff:	/* reset chip mode */
 			c->flash_mode = FM_NORMAL;
 			break;
-		case 0x90:	// read ID
+		case 0x90:	/* read ID */
 			c->flash_mode = FM_READID;
 			break;
 		case 0x40:
-		case 0x10:	// program
+		case 0x10:	/* program */
 			c->flash_mode = FM_WRITEPART1;
 			break;
 		case 0xe8:
 			if( c->type == FLASH_INTEL_28F640J5 )
 				c->flash_mode = FM_BUFFER_COUNT;
 			break;
-		case 0x50:	// clear status reg
+		case 0x50:	/* clear status reg */
 			c->status = 0x80;
 			c->flash_mode = FM_READSTATUS;
 			break;
-		case 0x20:	// block erase
+		case 0x20:	/* block erase */
 			c->flash_mode = FM_CLEARPART1;
 			break;
-		case 0x60:	// set master lock
+		case 0x60:	/* set master lock */
 			c->flash_mode = FM_SETMASTER;
 			break;
-		case 0x70:	// read status
+		case 0x70:	/* read status */
 			c->flash_mode = FM_READSTATUS;
 			break;
-		case 0xaa:	// AMD ID select part 1
+		case 0xaa:	/* AMD ID select part 1 */
 			if( ( address & 0xfff ) == 0x555 )
 			{
 				c->flash_mode = FM_READAMDID1;
@@ -331,14 +331,16 @@ void intelflash_write(int chip, UINT32 address, UINT32 data)
 	case FM_ERASEAMD3:
 		if( ( address & 0xfff ) == 0x555 && ( data & 0xff ) == 0x10 )
 		{
-			// chip erase
+			/* chip erase */
 			memset( c->flash_memory, 0xff, c->size);
 			c->flash_mode = FM_NORMAL;
 		}
 		else if ((data & 0xff) == 0x30)
 		{
-			// sector erase
-			// clear the 64k block containing the current address to all 0xffs
+			/*
+			 * sector erase
+			 * clear the 64k block containing the current address to all 0xffs
+			 */
 			switch( c->bits )
 			{
 			case 8:
@@ -427,7 +429,7 @@ void intelflash_write(int chip, UINT32 address, UINT32 data)
 	case FM_CLEARPART1:
 		if( ( data & 0xff ) == 0xd0 )
 		{
-			// clear the 64k block containing the current address to all 0xffs
+			/* clear the 64k block containing the current address to all 0xffs */
 			switch( c->bits )
 			{
 			case 8:

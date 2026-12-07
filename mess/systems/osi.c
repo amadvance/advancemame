@@ -186,12 +186,12 @@ static gfx_decode uk101_gfxdecodeinfo[] =
 #define X1 3932160
 
 static MACHINE_DRIVER_START( sb2m600 )
-	// basic machine hardware
-	MDRV_CPU_ADD_TAG("main", M6502, X1/4) // .98304 MHz
+	/* basic machine hardware */
+	MDRV_CPU_ADD_TAG("main", M6502, X1/4) /* .98304 MHz */
 	MDRV_CPU_PROGRAM_MAP(sb2m600_mem, 0)
-	MDRV_FRAMES_PER_SECOND(X1/256/256) // 60 Hz
+	MDRV_FRAMES_PER_SECOND(X1/256/256) /* 60 Hz */
 
-    // video hardware
+    /* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32*8, 32*8)
 	MDRV_VISIBLE_AREA(0, 32*8-1, 0, 32*8-1)
@@ -203,7 +203,7 @@ static MACHINE_DRIVER_START( sb2m600 )
 	MDRV_VIDEO_START(sb2m600)
 	MDRV_VIDEO_UPDATE(sb2m600)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 	MDRV_SOUND_ADD_TAG("discrete", DISCRETE, 0)
 	MDRV_SOUND_CONFIG(sb2m600_discrete_interface)
@@ -213,12 +213,12 @@ MACHINE_DRIVER_END
 #define XL1 8000000
 
 static MACHINE_DRIVER_START( uk101 )
-	// basic machine hardware
-	MDRV_CPU_ADD(M6502, XL1/8) // 1 MHz
+	/* basic machine hardware */
+	MDRV_CPU_ADD(M6502, XL1/8) /* 1 MHz */
 	MDRV_CPU_PROGRAM_MAP(uk101_mem, 0)
 	MDRV_FRAMES_PER_SECOND(50)
 
-    // video hardware
+    /* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32*8, 32*16)
 	MDRV_VISIBLE_AREA(0, 32*8-1, 0, 32*16-1)
@@ -257,25 +257,26 @@ ROM_START( uk101 )
 	ROM_LOAD( "chguk101.ic41", 0x0000, 0x0800, CRC(fce2c84a) SHA1(baa66a7a48e4d62282671ef53abfaf450b888b70) )
 ROM_END
 
-/* System Configuration */
-
+/**
+ * System Configuration
+ */
 static void sb2m600_cassette_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
 {
 	/* cassette */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_CASSETTE; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 0; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 0; break;
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_sb2m600_cassette; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_sb2m600_cassette; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "bas"); break;
 	}
 }
@@ -288,6 +289,6 @@ SYSTEM_CONFIG_END
 
 /* System Drivers */
 
-//    YEAR	NAME	  PARENT	COMPAT MACHINE INPUT INIT	  CONFIG   COMPANY			  FULLNAME
+/* YEAR	NAME	  PARENT	COMPAT MACHINE INPUT INIT	  CONFIG   COMPANY			  FULLNAME */
 COMP( 1978, sb2m600b, 0,        0, sb2m600, sb2m600, sb2m600, sb2m600, "Ohio Scientific", "Superboard II Model 600 (Rev. B)" , 0)
 COMP( 1979,	uk101,    sb2m600b, 0, uk101,   uk101,   sb2m600, sb2m600, "Compukit",        "UK101" , 0)

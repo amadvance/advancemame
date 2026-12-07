@@ -1,44 +1,40 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli
 /*
-
-Trivia Quest
-Sunn/Techstar 1984
-
-CPU: 6809
-Three SY6522 - for flashing lighted buttons?
-
-Sound: Two AY-3-8910
-
-Forty eight! MK4027 4K Rams
-
-Six 6116 Rams with battery backup
-
-Two Crystals:
-11.6688 Mhz
-6 Mhz
-
-Two 8 position DIPS
-
-rom3 thru rom7 - Main pcb PRG.
-
-roma thru romi - Sub pcb Questions.
-
-The main pcb had empty sockets for
-rom0, rom1 and rom2.
-This pcb has been tested and works
-as is.
-
-
- driver by Pierpaolo Prazzoli
-
-TODO:
-- Where are inputs ?!
-
-
-Graphics hardware is the same used in gameplan.c
-
-*/
+ * Trivia Quest
+ * Sunn/Techstar 1984
+ *
+ * CPU: 6809
+ * Three SY6522 - for flashing lighted buttons?
+ *
+ * Sound: Two AY-3-8910
+ *
+ * Forty eight! MK4027 4K Rams
+ *
+ * Six 6116 Rams with battery backup
+ *
+ * Two Crystals:
+ * 11.6688 Mhz
+ * 6 Mhz
+ *
+ * Two 8 position DIPS
+ *
+ * rom3 thru rom7 - Main pcb PRG.
+ *
+ * roma thru romi - Sub pcb Questions.
+ *
+ * The main pcb had empty sockets for
+ * rom0, rom1 and rom2.
+ * This pcb has been tested and works
+ * as is.
+ *
+ *  driver by Pierpaolo Prazzoli
+ *
+ * TODO:
+ * - Where are inputs ?!
+ *
+ * Graphics hardware is the same used in gameplan.c
+ */
 
 #include "driver.h"
 #include "machine/6522via.h"
@@ -65,15 +61,15 @@ static WRITE8_HANDLER( trvquest_video_CA2_w )
 
 	switch (cmd)
 	{
-		case 0:	// draw pixel
-			if (portA & 0x10)	// auto increment X
+		case 0:	/* draw pixel */
+			if (portA & 0x10)	/* auto increment X */
 			{
 				if (portA & 0x40)
 					xpos--;
 				else
 					xpos++;
 			}
-			if (portA & 0x20)	// auto increment Y
+			if (portA & 0x20)	/* auto increment Y */
 			{
 				if (portA & 0x80)
 					ypos--;
@@ -84,15 +80,15 @@ static WRITE8_HANDLER( trvquest_video_CA2_w )
 			plot_pixel(tmpbitmap, xpos, ypos, Machine->pens[portA & 7]);
 			break;
 
-		case 1:	// load X register
+		case 1:	/* load X register */
 			xpos = portA;
 			break;
 
-		case 2:	// load Y register
+		case 2:	/* load Y register */
 			ypos = portA;
 			break;
 
-		case 3:	// clear screen
+		case 3:	/* clear screen */
 			fillbitmap(tmpbitmap, Machine->pens[portA & 7], NULL);
 			break;
 	}
@@ -144,7 +140,7 @@ static ADDRESS_MAP_START( cpu_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8000, 0x9fff) AM_READ(trvquest_question_r)
 
 	AM_RANGE(0xa000, 0xa000) AM_WRITE(trvquest_question_w)
-	AM_RANGE(0xa000, 0xa000) AM_READNOP	// read because the game reads 2 bytes at time for questions roms tag
+	AM_RANGE(0xa000, 0xa000) AM_READNOP	/* read because the game reads 2 bytes at time for questions roms tag */
 
 	AM_RANGE(0xb000, 0xffff) AM_ROM
 ADDRESS_MAP_END

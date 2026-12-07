@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, MetalliC
-/* Konami PWB 452574A medal hardware: Z80, K054156/157, K053252, SCC and OKI6295. */
+/*
+ * Konami PWB 452574A medal hardware: Z80, K054156/157, K053252, SCC and OKI6295.
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -13,7 +15,9 @@ static UINT8 ccu_regs[16];
 static int ccu_time, ccu_count, avac_state;
 static mame_timer *scan_timer;
 
-/* The Z80 presents the register pairs low byte first. */
+/**
+ * The Z80 presents the register pairs low byte first.
+ */
 static WRITE8_HANDLER( video_regs_w ) { K056832_w(offset ^ 1, data); }
 static WRITE8_HANDLER( video_b_regs_w ) { K056832_b_w(offset ^ 1, data); }
 

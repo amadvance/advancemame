@@ -1,30 +1,26 @@
 // license:BSD-3-Clause
 // copyright-holders:Steve Baines, Frank Palazzolo
-/***************************************************************************
-
-    Atari Star Wars hardware
-
-    driver by Steve Baines (sulaco@ntlworld.com) and Frank Palazzolo
-
-    This file is Copyright 1997, Steve Baines.
-    Modified by Frank Palazzolo for sound support
-
-    Games supported:
-        * Star Wars
-        * The Empire Strikes Back
-
-    Known bugs:
-        * none at this time
-
-****************************************************************************
-
-    Memory map (TBA)
-
-***************************************************************************/
+/*
+ * Atari Star Wars hardware
+ *
+ * driver by Steve Baines (sulaco@ntlworld.com) and Frank Palazzolo
+ *
+ * This file is Copyright 1997, Steve Baines.
+ * Modified by Frank Palazzolo for sound support
+ *
+ * Games supported:
+ *     * Star Wars
+ *     * The Empire Strikes Back
+ *
+ * Known bugs:
+ *     * none at this time
+ *
+ * Memory map (TBA)
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
-//#include "machine/atari_vg.h"
+/* #include "machine/atari_vg.h" */
 #include "vidhrdw/vector.h"
 #include "vidhrdw/avgdvg.h"
 #include "sound/5220intf.h"
@@ -40,12 +36,6 @@ static UINT8 current_bank;
 UINT8 starwars_is_esb;
 
 
-
-/*************************************
- *
- *  Machine init
- *
- *************************************/
 
 MACHINE_RESET( starwars )
 {
@@ -67,24 +57,12 @@ MACHINE_RESET( starwars )
 
 
 
-/*************************************
- *
- *  Interrupt generation
- *
- *************************************/
-
 static WRITE8_HANDLER( irq_ack_w )
 {
 	cpunum_set_input_line(0, M6809_IRQ_LINE, CLEAR_LINE);
 }
 
 
-
-/*************************************
- *
- *  ESB Slapstic handler
- *
- *************************************/
 
 READ8_HANDLER( esb_slapstic_r )
 {
@@ -115,20 +93,14 @@ WRITE8_HANDLER( esb_slapstic_w )
 
 
 
-/*************************************
- *
- *  ESB Opcode base handler
- *
- *************************************/
-
 OPBASE_HANDLER( esb_setopbase )
 {
 	int prevpc = activecpu_get_previouspc();
 
 	/*
-     *  This is a slightly ugly kludge for Empire Strikes Back because it jumps
-     *  directly to code in the slapstic.
-     */
+	 * This is a slightly ugly kludge for Empire Strikes Back because it jumps
+	 * directly to code in the slapstic.
+	 */
 
 	/* if we're jumping into the slapstic region, tweak the new PC */
 	if ((address & 0xe000) == 0x8000)
@@ -150,12 +122,6 @@ OPBASE_HANDLER( esb_setopbase )
 	return address;
 }
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x2fff) AM_RAM AM_BASE(&vectorram) AM_SIZE(&vectorram_size) AM_REGION(REGION_CPU1, 0)
@@ -188,12 +154,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Sound CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( sound_map, ADDRESS_SPACE_PROGRAM, 8 )\
 	AM_RANGE(0x0000, 0x07ff) AM_WRITE(starwars_sout_w)
 	AM_RANGE(0x0800, 0x0fff) AM_READ(starwars_sin_r)		/* SIN Read */
@@ -206,12 +166,6 @@ static ADDRESS_MAP_START( sound_map, ADDRESS_SPACE_PROGRAM, 8 )\
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( starwars )
 	PORT_START	/* IN0 */
@@ -368,12 +322,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
-
 static MACHINE_DRIVER_START( starwars )
 
 	/* basic machine hardware */
@@ -418,12 +366,6 @@ static MACHINE_DRIVER_START( starwars )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( starwars )
 	ROM_REGION( 0x12000, REGION_CPU1, 0 )     /* 2 64k ROM spaces */
@@ -542,12 +484,6 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Driver init
- *
- *************************************/
-
 static DRIVER_INIT( starwars )
 {
 	/* X2212 nvram */
@@ -595,12 +531,6 @@ static DRIVER_INIT( esb )
 }
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1983, starwars,  0,        starwars, starwars, starwars, ROT0, "Atari", "Star Wars (set 1)", 0 )
 GAME( 1983, starwars1, starwars, starwars, starwars, starwars, ROT0, "Atari", "Star Wars (set 2)", 0 )

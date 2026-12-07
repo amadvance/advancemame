@@ -1,21 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-	mscommon.c
-
-	MESS specific generic functions
-
-*********************************************************************/
+/*
+ * MESS specific generic functions
+ */
 
 #include <assert.h>
 #include "mscommon.h"
-
-/***************************************************************************
-
-	Terminal code
-
-***************************************************************************/
 
 typedef short termchar_t;
 
@@ -171,12 +161,6 @@ void terminal_clear(struct terminal *terminal)
 {
 	terminal_fill(terminal, terminal->blank_char);
 }
-
-/***************************************************************************
-
-	LED code
-
-***************************************************************************/
 
 void draw_led(mame_bitmap *bitmap, const char *led, int valueorcolor, int x, int y)
 {

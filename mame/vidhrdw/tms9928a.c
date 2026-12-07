@@ -1,84 +1,83 @@
 // license:BSD-3-Clause
 // copyright-holders:Sean Young, Nathan Woods, Aaron Giles, Wilbert Pol, hap
 /*
-** File: tms9928a.c -- software implementation of the Texas Instruments
-**                     TMS9918(A), TMS9928(A) and TMS9929(A), used by the Coleco, MSX and
-**                     TI99/4(A).
-**
-** All undocumented features as described in the following file
-** should be emulated.
-**
-** http://www.msxnet.org/tech/tms9918a.txt
-**
-** By Sean Young 1999 (sean@msxnet.org).
-** Based on code by Mike Balfour. Features added:
-** - read-ahead
-** - single read/write address
-** - AND mask for mode 2
-** - multicolor mode
-** - undocumented screen modes
-** - illegal sprites (max 4 on one line)
-** - vertical coordinate corrected -- was one to high (255 => 0, 0 => 1)
-** - errors in interrupt emulation
-** - back drop correctly emulated.
-**
-** 19 feb 2000, Sean:
-** - now uses plot_pixel (..), so -ror works properly
-** - fixed bug in tms.patternmask
-**
-** 3 nov 2000, Raphael Nabet:
-** - fixed a nasty bug in _TMS9928A_sprites. A transparent sprite caused
-**   sprites at lower levels not to be displayed, which is wrong.
-**
-** 3 jan 2001, Sean Young:
-** - A few minor cleanups
-** - Changed TMS9928A_vram_[rw] and  TMS9928A_register_[rw] to READ8_HANDLER
-**   and WRITE8_HANDLER.
-** - Got rid of the color table, unused. Also got rid of the old colors,
-**   which were commented out anyway.
-**
-**
-** Todo:
-** - The screen image is rendered in `one go'. Modifications during
-**   screen build up are not shown.
-** - Correctly emulate 4,8,16 kb VRAM if needed.
-** - uses plot_pixel (...) in TMS_sprites (...), which is rended in
-**   in a back buffer created with malloc (). Hmm..
-** - Colours are incorrect. [fixed by R Nabet ?]
-*/
+ * * File: tms9928a.c -- software implementation of the Texas Instruments
+ * *                     TMS9918(A), TMS9928(A) and TMS9929(A), used by the Coleco, MSX and
+ * *                     TI99/4(A).
+ *
+ * * All undocumented features as described in the following file
+ * * should be emulated.
+ *
+ * * http://www.msxnet.org/tech/tms9918a.txt
+ *
+ * * By Sean Young 1999 (sean@msxnet.org).
+ * * Based on code by Mike Balfour. Features added:
+ * * - read-ahead
+ * * - single read/write address
+ * * - AND mask for mode 2
+ * * - multicolor mode
+ * * - undocumented screen modes
+ * * - illegal sprites (max 4 on one line)
+ * * - vertical coordinate corrected -- was one to high (255 => 0, 0 => 1)
+ * * - errors in interrupt emulation
+ * * - back drop correctly emulated.
+ *
+ * * 19 feb 2000, Sean:
+ * * - now uses plot_pixel (..), so -ror works properly
+ * * - fixed bug in tms.patternmask
+ *
+ * * 3 nov 2000, Raphael Nabet:
+ * * - fixed a nasty bug in _TMS9928A_sprites. A transparent sprite caused
+ * *   sprites at lower levels not to be displayed, which is wrong.
+ *
+ * * 3 jan 2001, Sean Young:
+ * * - A few minor cleanups
+ * * - Changed TMS9928A_vram_[rw] and  TMS9928A_register_[rw] to READ8_HANDLER
+ * *   and WRITE8_HANDLER.
+ * * - Got rid of the color table, unused. Also got rid of the old colors,
+ * *   which were commented out anyway.
+ *
+ * * Todo:
+ * * - The screen image is rendered in `one go'. Modifications during
+ * *   screen build up are not shown.
+ * * - Correctly emulate 4,8,16 kb VRAM if needed.
+ * * - uses plot_pixel (...) in TMS_sprites (...), which is rended in
+ * *   in a back buffer created with malloc (). Hmm..
+ * * - Colours are incorrect. [fixed by R Nabet ?]
+ */
 
 #include "driver.h"
 #include "tms9928a.h"
 
 
 /*
-    New palette (R. Nabet).
-
-    First 3 columns from TI datasheet (in volts).
-    Next 3 columns based on formula :
-        Y = .299*R + .587*G + .114*B (NTSC)
-    (the coefficients are likely to be slightly different with PAL, but who cares ?)
-    I assumed the "zero" for R-Y and B-Y was 0.47V.
-    Last 3 coeffs are the 8-bit values.
-
-    Color            Y      R-Y     B-Y     R       G       B       R   G   B
-    0 Transparent
-    1 Black         0.00    0.47    0.47    0.00    0.00    0.00      0   0   0
-    2 Medium green  0.53    0.07    0.20    0.13    0.79    0.26     33 200  66
-    3 Light green   0.67    0.17    0.27    0.37    0.86    0.47     94 220 120
-    4 Dark blue     0.40    0.40    1.00    0.33    0.33    0.93     84  85 237
-    5 Light blue    0.53    0.43    0.93    0.49    0.46    0.99    125 118 252
-    6 Dark red      0.47    0.83    0.30    0.83    0.32    0.30    212  82  77
-    7 Cyan          0.73    0.00    0.70    0.26    0.92    0.96     66 235 245
-    8 Medium red    0.53    0.93    0.27    0.99    0.33    0.33    252  85  84
-    9 Light red     0.67    0.93    0.27    1.13(!) 0.47    0.47    255 121 120
-    A Dark yellow   0.73    0.57    0.07    0.83    0.76    0.33    212 193  84
-    B Light yellow  0.80    0.57    0.17    0.90    0.81    0.50    230 206 128
-    C Dark green    0.47    0.13    0.23    0.13    0.69    0.23     33 176  59
-    D Magenta       0.53    0.73    0.67    0.79    0.36    0.73    201  91 186
-    E Gray          0.80    0.47    0.47    0.80    0.80    0.80    204 204 204
-    F White         1.00    0.47    0.47    1.00    1.00    1.00    255 255 255
-*/
+ * New palette (R. Nabet).
+ *
+ * First 3 columns from TI datasheet (in volts).
+ * Next 3 columns based on formula :
+ *     Y = .299*R + .587*G + .114*B (NTSC)
+ * (the coefficients are likely to be slightly different with PAL, but who cares ?)
+ * I assumed the "zero" for R-Y and B-Y was 0.47V.
+ * Last 3 coeffs are the 8-bit values.
+ *
+ * Color            Y      R-Y     B-Y     R       G       B       R   G   B
+ * 0 Transparent
+ * 1 Black         0.00    0.47    0.47    0.00    0.00    0.00      0   0   0
+ * 2 Medium green  0.53    0.07    0.20    0.13    0.79    0.26     33 200  66
+ * 3 Light green   0.67    0.17    0.27    0.37    0.86    0.47     94 220 120
+ * 4 Dark blue     0.40    0.40    1.00    0.33    0.33    0.93     84  85 237
+ * 5 Light blue    0.53    0.43    0.93    0.49    0.46    0.99    125 118 252
+ * 6 Dark red      0.47    0.83    0.30    0.83    0.32    0.30    212  82  77
+ * 7 Cyan          0.73    0.00    0.70    0.26    0.92    0.96     66 235 245
+ * 8 Medium red    0.53    0.93    0.27    0.99    0.33    0.33    252  85  84
+ * 9 Light red     0.67    0.93    0.27    1.13(!) 0.47    0.47    255 121 120
+ * A Dark yellow   0.73    0.57    0.07    0.83    0.76    0.33    212 193  84
+ * B Light yellow  0.80    0.57    0.17    0.90    0.81    0.50    230 206 128
+ * C Dark green    0.47    0.13    0.23    0.13    0.69    0.23     33 176  59
+ * D Magenta       0.53    0.73    0.67    0.79    0.36    0.73    201  91 186
+ * E Gray          0.80    0.47    0.47    0.80    0.80    0.80    204 204 204
+ * F White         1.00    0.47    0.47    1.00    1.00    1.00    255 255 255
+ */
 static unsigned char TMS9928A_palette[16*3] =
 {
 	0, 0, 0,
@@ -99,17 +98,13 @@ static unsigned char TMS9928A_palette[16*3] =
 	255, 255, 255
 };
 
-/*
-** Defines for `dirty' optimization
-*/
+/* * Defines for `dirty' optimization */
 
 #define MAX_DIRTY_COLOUR        (256*3)
 #define MAX_DIRTY_PATTERN       (256*3)
 #define MAX_DIRTY_NAME          (40*24)
 
-/*
-** Forward declarations of internal functions.
-*/
+/* * Forward declarations of internal functions. */
 static void _TMS9928A_mode0 (mame_bitmap*);
 static void _TMS9928A_mode1 (mame_bitmap*);
 static void _TMS9928A_mode2 (mame_bitmap*);
@@ -166,18 +161,18 @@ static TMS9928A tms_chip[2];
 static int tms_index;
 #define tms tms_chip[tms_index]
 
-/*
-** initialize the palette
-*/
+/**
+ * * initialize the palette
+ */
 static PALETTE_INIT( tms9928a )
 {
 	palette_set_colors(0, TMS9928A_palette, TMS9928A_PALETTE_SIZE);
 }
 
 
-/*
-** The init, reset and shutdown functions
-*/
+/**
+ * * The init, reset and shutdown functions
+ */
 void TMS9928A_reset () {
     int  i;
 
@@ -265,9 +260,9 @@ void TMS9928A_post_load (void) {
 	if (tms.INTCallback) tms.INTCallback (tms.INT);
 }
 
-/*
-** Set all dirty / clean
-*/
+/**
+ * * Set all dirty / clean
+ */
 static void _TMS9928A_set_dirty (char dirty) {
     tms.anyDirtyColour = tms.anyDirtyName = tms.anyDirtyPattern = dirty;
     memset (tms.DirtyName, dirty, MAX_DIRTY_NAME);
@@ -275,9 +270,9 @@ static void _TMS9928A_set_dirty (char dirty) {
     memset (tms.DirtyPattern, dirty, MAX_DIRTY_PATTERN);
 }
 
-/*
-** The I/O functions.
-*/
+/**
+ * * The I/O functions.
+ */
 READ8_HANDLER (TMS9928A_vram_r) {
     UINT8 b;
     b = tms.ReadAhead;
@@ -336,7 +331,6 @@ WRITE8_HANDLER (TMS9928A_register_w) {
         if (data & 0x80) {
             /* register write */
 			reg = data & 7;
-			/*if (tms.FirstByte != tms.Regs[reg])*/ /* Removed to fix ColecoVision MESS Driver*/
 	            _TMS9928A_change_register (reg, tms.FirstByte);
         } else {
             /* set read/write address */
@@ -441,18 +435,16 @@ static void _TMS9928A_change_register (int reg, UINT8 val) {
     }
 }
 
-/*
-** Interface functions
-*/
-
-
+/**
+ * * Interface functions
+ */
 void TMS9928A_set_spriteslimit (int limit) {
     tms.LimitSprites = limit;
 }
 
-/*
-** Updates the screen (the dMem memory area).
-*/
+/**
+ * * Updates the screen (the dMem memory area).
+ */
 static void tms9928a_draw(mame_bitmap *bitmap, const rectangle *area, int overlay)
 {
     int c;
@@ -506,8 +498,10 @@ static void tms9928a_draw(mame_bitmap *bitmap, const rectangle *area, int overla
 			_TMS9928A_sprites(bitmap);
 	}
 
-    /* store Status register, so it can be restored at the next frame
-       if there are no changes (sprite collision bit is lost) */
+    /*
+     * store Status register, so it can be restored at the next frame
+     * if there are no changes (sprite collision bit is lost)
+     */
     tms.oldStatusReg = tms.StatusReg;
     tms.Change = 0;
 	return;
@@ -791,15 +785,15 @@ static void _TMS9928A_modebogus (mame_bitmap *bmp) {
     _TMS9928A_set_dirty (0);
 }
 
-/*
-** This function renders the sprites. Sprite collision is calculated in
-** in a back buffer (tms.dBackMem), because sprite collision detection
-** is rather complicated (transparent sprites also cause the sprite
-** collision bit to be set, and ``illegal'' sprites do not count
-** (they're not displayed)).
-**
-** This code should be optimized. One day.
-*/
+/**
+ * * This function renders the sprites. Sprite collision is calculated in
+ * * in a back buffer (tms.dBackMem), because sprite collision detection
+ * * is rather complicated (transparent sprites also cause the sprite
+ * * collision bit to be set, and ``illegal'' sprites do not count
+ * * (they're not displayed)).
+ *
+ * * This code should be optimized. One day.
+ */
 static void _TMS9928A_sprites (mame_bitmap *bmp) {
     UINT8 *attributeptr,*patternptr,c;
     int p,x,y,size,i,j,large,yy,xx,limit[192],
@@ -950,9 +944,9 @@ void mdrv_tms9928a(machine_config *machine, const TMS9928a_interface *intf)
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_UPDATE_BEFORE_VBLANK | VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(LEFT_BORDER+32*8+RIGHT_BORDER, top_border+24*8+bottom_border)
 	/* display no border */
-	/*MDRV_VISIBLE_AREA(LEFT_BORDER+0*8, LEFT_BORDER+32*8-1, top_border+0*8, top_border+24*8-1)*/
+	/* MDRV_VISIBLE_AREA(LEFT_BORDER+0*8, LEFT_BORDER+32*8-1, top_border+0*8, top_border+24*8-1) */
 	/* display max borders */
-	/*MDRV_VISIBLE_AREA(0, LEFT_BORDER+32*8+RIGHT_BORDER-1, 0, top_border+24*8+bottom_border-1)*/
+	/* MDRV_VISIBLE_AREA(0, LEFT_BORDER+32*8+RIGHT_BORDER-1, 0, top_border+24*8+bottom_border-1) */
 	/* display fixed (12+12)*(9+9) borders */
 	MDRV_VISIBLE_AREA(LEFT_BORDER-12, LEFT_BORDER+32*8+12-1, top_border-9, top_border+24*8+9-1)
 	MDRV_PALETTE_LENGTH(TMS9928A_PALETTE_SIZE)
@@ -963,7 +957,9 @@ void mdrv_tms9928a(machine_config *machine, const TMS9928a_interface *intf)
 	MDRV_VIDEO_UPDATE(tms9928a)
 }
 
-/* Each indexed operation restores chip zero for the original single-VDP API. */
+/**
+ * Each indexed operation restores chip zero for the original single-VDP API.
+ */
 int TMS9928A_start_indexed(int index, const TMS9928a_interface *intf)
 {
 	int result;

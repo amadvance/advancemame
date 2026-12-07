@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    cpuint.h
-
-    Core multi-CPU interrupt engine.
-
-***************************************************************************/
+/*
+ * Core multi-CPU interrupt engine.
+ */
 
 #ifndef __CPUINT_H__
 #define __CPUINT_H__
@@ -17,12 +13,6 @@
 
 
 
-/*************************************
- *
- *  Startup/shutdown
- *
- *************************************/
-
 int cpuint_init(void);
 
 void cpuint_reset(void);
@@ -30,12 +20,6 @@ void cpuint_reset(void);
 extern int (*cpu_irq_callbacks[])(int);
 
 
-
-/*************************************
- *
- *  CPU lines
- *
- *************************************/
 
 /* Set the logical state (ASSERT_LINE/CLEAR_LINE) of the an input line on a CPU */
 void cpunum_set_input_line(int cpunum, int line, int state);

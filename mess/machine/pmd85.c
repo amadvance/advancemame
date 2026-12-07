@@ -1,15 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Krzysztof Strzecha
-/***************************************************************************
-
-  machine.c
-
-  Functions to emulate general aspects of PMD-85 (RAM, ROM, interrupts,
-  I/O ports)
-
-  Krzysztof Strzecha
-
-***************************************************************************/
+/*
+ * Functions to emulate general aspects of PMD-85 (RAM, ROM, interrupts,
+ * I/O ports)
+ *
+ * Krzysztof Strzecha
+ */
 
 #include <stdarg.h>
 #include "driver.h"
@@ -190,14 +186,10 @@ static void mato_update_memory (void)
 	}
 }
 
-/*******************************************************************************
-
-	Motherboard 8255 (PMD-85.1, PMD-85.2, PMD-85.3, Didaktik Alfa)
-	--------------------------------------------------------------
-		keyboard, speaker, LEDs
-
-*******************************************************************************/
-
+/**
+ * Motherboard 8255 (PMD-85.1, PMD-85.2, PMD-85.3, Didaktik Alfa)
+ *     keyboard, speaker, LEDs
+ */
 static  READ8_HANDLER ( pmd85_ppi_0_porta_r )
 {
 	return 0xff;
@@ -230,14 +222,10 @@ static WRITE8_HANDLER ( pmd85_ppi_0_portc_w )
 	set_led_status(PMD85_LED_3, (data & 0x04) ? 1 : 0);
 }
 
-/*******************************************************************************
-
-	Motherboard 8255 (Mato)
-	-----------------------
-		keyboard, speaker, LEDs, tape
-
-*******************************************************************************/
-
+/**
+ * Motherboard 8255 (Mato)
+ *     keyboard, speaker, LEDs, tape
+ */
 static  READ8_HANDLER ( mato_ppi_0_portb_r )
 {
 	int i;
@@ -263,14 +251,10 @@ static WRITE8_HANDLER ( mato_ppi_0_portc_w )
 	set_led_status(PMD85_LED_3, (data & 0x04) ? 1 : 0);
 }
 
-/*******************************************************************************
-
-	I/O board 8255
-	--------------
-		GPIO/0 (K3 connector), GPIO/1 (K4 connector)
-
-*******************************************************************************/
-
+/**
+ * I/O board 8255
+ *     GPIO/0 (K3 connector), GPIO/1 (K4 connector)
+ */
 static  READ8_HANDLER ( pmd85_ppi_1_porta_r )
 {
 	return 0xff;
@@ -301,18 +285,14 @@ static WRITE8_HANDLER ( pmd85_ppi_1_portc_w )
 	pmd85_ppi_port_outputs[1][2] = data;
 }
 
-/*******************************************************************************
-
-	I/O board 8255
-	--------------
-		IMS-2 (K5 connector)
-
-	- 8251 - cassette recorder and V.24/IFSS (selectable by switch)
-
-	- external interfaces connector (K2)
-
-*******************************************************************************/
-
+/**
+ * I/O board 8255
+ *     IMS-2 (K5 connector)
+ *
+ * - 8251 - cassette recorder and V.24/IFSS (selectable by switch)
+ *
+ * - external interfaces connector (K2)
+ */
 static  READ8_HANDLER ( pmd85_ppi_2_porta_r )
 {
 	return 0xff;
@@ -343,13 +323,10 @@ static WRITE8_HANDLER ( pmd85_ppi_2_portc_w )
 	pmd85_ppi_port_outputs[2][2] = data;
 }
 
-/*******************************************************************************
-
-	I/O board 8251
-	--------------
-		cassette recorder and V.24/IFSS (selectable by switch)
-
-*******************************************************************************/
+/*
+ * I/O board 8251
+ *     cassette recorder and V.24/IFSS (selectable by switch)
+ */
 
 static struct msm8251_interface pmd85_msm8251_interface =
 {
@@ -358,25 +335,22 @@ static struct msm8251_interface pmd85_msm8251_interface =
 	NULL
 };
 
-/*******************************************************************************
-
-	I/O board 8253
-	--------------
-
-	Timer 0:
-		OUT0	- external interfaces connector (K2)
-		CLK0	- external interfaces connector (K2)
-		GATE0	- external interfaces connector (K2), default = 1
-	Timer 1:
-		OUT0	- external interfaces connector (K2), msm8251 (for V24 only)
-		CLK0	- hardwired to 2Mhz system clock
-		GATE0	- external interfaces connector (K2), default = 1
-	Timer 2:
-		OUT0	- unused
-		CLK0	- hardwired to 1HZ signal generator
-		GATE0	- hardwired to 5V, default = 1
-
-*******************************************************************************/
+/*
+ * I/O board 8253
+ *
+ * Timer 0:
+ *     OUT0    - external interfaces connector (K2)
+ *     CLK0    - external interfaces connector (K2)
+ *     GATE0   - external interfaces connector (K2), default = 1
+ * Timer 1:
+ *     OUT0    - external interfaces connector (K2), msm8251 (for V24 only)
+ *     CLK0    - hardwired to 2Mhz system clock
+ *     GATE0   - external interfaces connector (K2), default = 1
+ * Timer 2:
+ *     OUT0    - unused
+ *     CLK0    - hardwired to 1HZ signal generator
+ *     GATE0   - hardwired to 5V, default = 1
+ */
 
 static struct pit8253_config pmd85_pit8253_interface =
 {
@@ -388,24 +362,13 @@ static struct pit8253_config pmd85_pit8253_interface =
 	}
 };
 
-/*******************************************************************************
-
-	I/O board external interfaces connector (K2)
-	--------------------------------------------
-
-*******************************************************************************/
 
 
-
-/*******************************************************************************
-
-	ROM Module 8255
-	---------------
-		port A - data read
-		ports B, C - address select
-
-*******************************************************************************/
-
+/**
+ * ROM Module 8255
+ *     port A - data read
+ *     ports B, C - address select
+ */
 static  READ8_HANDLER ( pmd85_ppi_3_porta_r )
 {
 	return memory_region(REGION_USER1)[pmd85_ppi_port_outputs[3][1]|(pmd85_ppi_port_outputs[3][2]<<8)];
@@ -436,28 +399,25 @@ static WRITE8_HANDLER ( pmd85_ppi_3_portc_w )
 	pmd85_ppi_port_outputs[3][2] = data;
 }
 
-/*******************************************************************************
-
-	I/O ports (PMD-85.1, PMD-85.2, PMD-85.3, Didaktik Alfa)
-	-------------------------------------------------------
-
-	I/O board
-	1xxx11aa	external interfaces connector (K2)
-					
-	0xxx11aa	I/O board interfaces
-		000111aa	8251 (casette recorder, V24)
-		010011aa	8255 (GPIO/0, GPIO/1)
-		010111aa	8253
-		011111aa	8255 (IMS-2)
-
-	Motherboard
-	1xxx01aa	8255 (keyboard, speaker, LEDs)
-			PMD-85.3 memory banking
-
-	ROM Module
-	1xxx10aa	8255 (ROM reading)
-
-*******************************************************************************/
+/*
+ * I/O ports (PMD-85.1, PMD-85.2, PMD-85.3, Didaktik Alfa)
+ *
+ * I/O board
+ * 1xxx11aa    external interfaces connector (K2)
+ *
+ * 0xxx11aa    I/O board interfaces
+ *     000111aa    8251 (casette recorder, V24)
+ *     010011aa    8255 (GPIO/0, GPIO/1)
+ *     010111aa    8253
+ *     011111aa    8255 (IMS-2)
+ *
+ * Motherboard
+ * 1xxx01aa    8255 (keyboard, speaker, LEDs)
+ *         PMD-85.3 memory banking
+ *
+ * ROM Module
+ * 1xxx10aa    8255 (ROM reading)
+ */
 
  READ8_HANDLER ( pmd85_io_r )
 {
@@ -599,15 +559,12 @@ WRITE8_HANDLER ( pmd85_io_w )
 	}
 }
 
-/*******************************************************************************
-
-	I/O ports (Mato)
-	----------------
-
-	Motherboard
-	1xxx01aa	8255 (keyboard, speaker, LEDs, tape)
-
-*******************************************************************************/
+/*
+ * I/O ports (Mato)
+ *
+ * Motherboard
+ * 1xxx01aa    8255 (keyboard, speaker, LEDs, tape)
+ */
 
  READ8_HANDLER ( mato_io_r )
 {

@@ -2,7 +2,6 @@
 // copyright-holders:smf
 /*
  * Matsushita CR-589
- *
  */
 
 /*

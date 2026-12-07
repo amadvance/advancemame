@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-// Any fixes for this driver should be forwarded to AGEMAME HQ (http://www.mameworld.net/agemame/)
+/*
+ * Any fixes for this driver should be forwarded to AGEMAME HQ (http://www.mameworld.net/agemame/)
+ */
 
 #ifndef INC_LAMPS
 #define INC_LAMPS

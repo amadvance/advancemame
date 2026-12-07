@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -68,14 +64,14 @@ WRITE8_HANDLER( commando_scrolly_w )
 
 WRITE8_HANDLER( commando_c804_w )
 {
-	// bits 0 and 1 are coin counters
+	/* bits 0 and 1 are coin counters */
 	coin_counter_w(0, data & 0x01);
 	coin_counter_w(1, data & 0x02);
 
-	// bit 4 resets the sound CPU
+	/* bit 4 resets the sound CPU */
 	cpunum_set_input_line(1, INPUT_LINE_RESET, (data & 0x10) ? ASSERT_LINE : CLEAR_LINE);
 
-	// bit 7 flips screen
+	/* bit 7 flips screen */
 	flip_screen_set(data & 0x80);
 }
 
@@ -124,7 +120,7 @@ static void commando_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprec
 
 	for (offs = spriteram_size - 4; offs >= 0; offs -= 4)
 	{
-		// bit 1 of attr is not used
+		/* bit 1 of attr is not used */
 		int attr = buffered_spriteram[offs + 1];
 		int bank = (attr & 0xc0) >> 6;
 		int code = buffered_spriteram[offs] + 256 * bank;

@@ -1,27 +1,26 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner
-/*****************************************************************************
+/*
+ * Portable sharp 61860 emulator interface
+ * (sharp pocket computers)
  *
- *	 sc61860.h
- *	 portable sharp 61860 emulator interface
- *   (sharp pocket computers)
- *
- *	 Copyright (c) 2000 Peter Trauner, all rights reserved.
- *
- *****************************************************************************/
+ * Copyright (c) 2000 Peter Trauner, all rights reserved.
+ */
 #ifndef _SC61860_H
 #define _SC61860_H
 
 /*
-  official names seam to be
-  ESR-H, ESR-J
-  (ESR-L SC62015 ist complete different)
+ * official names seam to be
+ * ESR-H, ESR-J
+ * (ESR-L SC62015 ist complete different)
  */
 
-/* unsolved problems
-   the processor has 8 kbyte internal rom
-   only readable with special instructions and program execution
-   64 kb external ram (first 8kbyte not seen for program execution?) */
+/*
+ * unsolved problems
+ * the processor has 8 kbyte internal rom
+ * only readable with special instructions and program execution
+ * 64 kb external ram (first 8kbyte not seen for program execution?)
+ */
 
 #include "cpuintrf.h"
 

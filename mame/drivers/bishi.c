@@ -1,16 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont
-/***************************************************************************
-
- Bishi Bashi Champ Mini Game Senshuken
- (c) 1996 Konami
-
- Driver by R. Belmont
-
- WORKING: ram/rom test passes, IRQs, sound/music, inputs, colors.
- TODO: "bishi" needs a ROM redumped, K056832 needs per-tile priority
-
-***************************************************************************/
+/*
+ * Bishi Bashi Champ Mini Game Senshuken
+ * (c) 1996 Konami
+ *
+ * Driver by R. Belmont
+ *
+ * WORKING: ram/rom test passes, IRQs, sound/music, inputs, colors.
+ * TODO: "bishi" needs a ROM redumped, K056832 needs per-tile priority
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -37,13 +35,13 @@ static READ16_HANDLER( control_r )
 
 static WRITE16_HANDLER( control_w )
 {
-	// bit 8 = interrupt gate
+	/* bit 8 = interrupt gate */
 	COMBINE_DATA(&cur_control);
 }
 
 static WRITE16_HANDLER( control2_w )
 {
-	// bit 12 = part of the banking calculation for the K056832 ROM readback
+	/* bit 12 = part of the banking calculation for the K056832 ROM readback */
 	COMBINE_DATA(&cur_control2);
 }
 
@@ -64,7 +62,9 @@ static INTERRUPT_GEN(bishi_interrupt)
 	}
 }
 
-/* compensate for a bug in the ram/rom test */
+/**
+ * Compensate for a bug in the ram/rom test
+ */
 static READ16_HANDLER( bishi_mirror_r )
 {
 	return paletteram16[offset];
@@ -87,17 +87,17 @@ static WRITE16_HANDLER( bishi_sound_w )
 	}
 }
 
-static READ16_HANDLER( dipsw_r )	// dips
+static READ16_HANDLER( dipsw_r )	/* dips */
 {
 	return input_port_1_r(0) | (input_port_5_r(0)<<8);
 }
 
-static READ16_HANDLER( player1_r ) 	// players 1 and 3
+static READ16_HANDLER( player1_r ) 	/* players 1 and 3 */
 {
 	return 0xff | (input_port_2_r(0)<<8);
 }
 
-static READ16_HANDLER( player2_r )	// players 2 and 4
+static READ16_HANDLER( player2_r )	/* players 2 and 4 */
 {
 	return input_port_3_r(0) | (input_port_4_r(0)<<8);
 }
@@ -122,15 +122,15 @@ static READ16_HANDLER( bishi_K056832_rom_r )
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM)
-	AM_RANGE(0x400000, 0x407fff) AM_READ(MRA16_RAM)		// work RAM
+	AM_RANGE(0x400000, 0x407fff) AM_READ(MRA16_RAM)		/* work RAM */
 	AM_RANGE(0x800000, 0x800001) AM_READ(control_r)
 	AM_RANGE(0x800004, 0x800005) AM_READ(dipsw_r)
 	AM_RANGE(0x800006, 0x800007) AM_READ(player1_r)
 	AM_RANGE(0x800008, 0x800009) AM_READ(player2_r)
 	AM_RANGE(0x880000, 0x880003) AM_READ(bishi_sound_r)
-	AM_RANGE(0xa00000, 0xa01fff) AM_READ(K056832_ram_word_r)	// VRAM
+	AM_RANGE(0xa00000, 0xa01fff) AM_READ(K056832_ram_word_r)	/* VRAM */
 	AM_RANGE(0xb00000, 0xb03fff) AM_READ(MRA16_RAM)
-	AM_RANGE(0xb04000, 0xb047ff) AM_READ(bishi_mirror_r)		// bug in the ram/rom test?
+	AM_RANGE(0xb04000, 0xb047ff) AM_READ(bishi_mirror_r)		/* bug in the ram/rom test? */
 	AM_RANGE(0xc00000, 0xc01fff) AM_READ(bishi_K056832_rom_r)
 ADDRESS_MAP_END
 
@@ -138,12 +138,12 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM)
 	AM_RANGE(0x400000, 0x407fff) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x800000, 0x800001) AM_WRITE(control_w)
-	AM_RANGE(0x810000, 0x810003) AM_WRITE(control2_w)		// bank switch for K056832 character ROM test
-	AM_RANGE(0x820000, 0x820001) AM_WRITE(MWA16_NOP)		// lamps (see lamp test in service menu)
+	AM_RANGE(0x810000, 0x810003) AM_WRITE(control2_w)		/* bank switch for K056832 character ROM test */
+	AM_RANGE(0x820000, 0x820001) AM_WRITE(MWA16_NOP)		/* lamps (see lamp test in service menu) */
 	AM_RANGE(0x830000, 0x83003f) AM_WRITE(K056832_word_w)
-	AM_RANGE(0x840000, 0x840007) AM_WRITE(K056832_b_word_w)	// VSCCS
-	AM_RANGE(0x850000, 0x85001f) AM_WRITE(K054338_word_w)		// CLTC
-	AM_RANGE(0x870000, 0x8700ff) AM_WRITE(K055555_word_w)		// PCU2
+	AM_RANGE(0x840000, 0x840007) AM_WRITE(K056832_b_word_w)	/* VSCCS */
+	AM_RANGE(0x850000, 0x85001f) AM_WRITE(K054338_word_w)		/* CLTC */
+	AM_RANGE(0x870000, 0x8700ff) AM_WRITE(K055555_word_w)		/* PCU2 */
 	AM_RANGE(0x880000, 0x880003) AM_WRITE(bishi_sound_w)
 	AM_RANGE(0xa00000, 0xa01fff) AM_WRITE(K056832_ram_word_w)	/* Graphic planes */
 	AM_RANGE(0xb00000, 0xb03fff) AM_WRITE(paletteram16_xbgr_word_be_w) AM_BASE(&paletteram16)
@@ -297,7 +297,7 @@ static MACHINE_DRIVER_START( bishi )
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
 MACHINE_DRIVER_END
 
-// ROM definitions
+/* ROM definitions */
 
 
 ROM_START( bishi )
@@ -309,9 +309,9 @@ ROM_START( bishi )
 	ROM_LOAD16_BYTE( "575jaa07.14n", 0x000000, 0x080000, CRC(37bbf387) SHA1(dcf7b151b865d251f3122611b6339dd84eb1f990) )
 	ROM_LOAD16_BYTE( "575jaa08.17n", 0x000001, 0x080000, CRC(47ecd559) SHA1(7baac23557d40cccc21b93f181606563924244b0) )
 	ROM_LOAD16_BYTE( "575jaa09.19n", 0x100000, 0x080000, CRC(c1db6e68) SHA1(e951661e3b39a83db21aed484764e032adcf3c2a) )
-	ROM_LOAD16_BYTE( "575jaa10.22n", 0x100001, 0x080000, BAD_DUMP CRC(c8b145d6) SHA1(15cb3e4bebb999f1791fafa7a2ce3875a56991ff) )  // both halves identical (bad)
+	ROM_LOAD16_BYTE( "575jaa10.22n", 0x100001, 0x080000, BAD_DUMP CRC(c8b145d6) SHA1(15cb3e4bebb999f1791fafa7a2ce3875a56991ff) )  /* both halves identical (bad) */
 
-	// dummy region (game has no sprites, but we want to use the GX mixer)
+	/* dummy region (game has no sprites, but we want to use the GX mixer) */
 	ROM_REGION( 0x80000, REGION_GFX2, ROMREGION_ERASE00 )
 
 	ROM_REGION( 0x200000, REGION_SOUND1, 0 )
@@ -332,7 +332,7 @@ ROM_START( sbishi )
 	ROM_LOAD16_BYTE( "675jaa09.19n", 0x100000, 0x080000, CRC(63fe85a5) SHA1(e5ef1f3fc634264260d5fc3a669646abf1601b23) )
 	ROM_LOAD16_BYTE( "675jaa10.22n", 0x100001, 0x080000, CRC(703ac462) SHA1(6dd05b2a78517a46b9ae8322c6b94bddbe91e848) )
 
-	// dummy region (game has no sprites, but we want to use the GX mixer)
+	/* dummy region (game has no sprites, but we want to use the GX mixer) */
 	ROM_REGION( 0x80000, REGION_GFX2, ROMREGION_ERASE00 )
 
 	ROM_REGION( 0x200000, REGION_SOUND1, 0 )

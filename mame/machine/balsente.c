@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Bally/Sente SAC-1 system
-
-    driver by Aaron Giles
-
-***************************************************************************/
+/*
+ * Bally/Sente SAC-1 system
+ *
+ * driver by Aaron Giles
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -96,12 +94,6 @@ static UINT8 grudge_steering_result;
 static UINT8 grudge_last_steering[3];
 
 
-
-/*************************************
- *
- *  Interrupt handling
- *
- *************************************/
 
 static void irq_off(int param)
 {
@@ -243,14 +235,12 @@ MACHINE_RESET( balsente )
 
 
 
-/*************************************
+/*
+ * MM5837 noise generator
  *
- *  MM5837 noise generator
- *
- *  NOTE: this is stolen straight from
- *          POKEY.c
- *
- *************************************/
+ * NOTE: this is stolen straight from
+ *         POKEY.c
+ */
 
 #define POLY17_BITS 17
 #define POLY17_SIZE ((1 << POLY17_BITS) - 1)
@@ -309,12 +299,6 @@ void balsente_noise_gen(int chip, int count, short *buffer)
 
 
 
-/*************************************
- *
- *  Hardware random numbers
- *
- *************************************/
-
 WRITE8_HANDLER( balsente_random_reset_w )
 {
 	/* reset random number generator */
@@ -334,12 +318,6 @@ READ8_HANDLER( balsente_random_num_r )
 }
 
 
-
-/*************************************
- *
- *  ROM banking
- *
- *************************************/
 
 WRITE8_HANDLER( balsente_rombank_select_w )
 {
@@ -374,12 +352,6 @@ WRITE8_HANDLER( balsente_rombank2_select_w )
 
 
 
-/*************************************
- *
- *  Special outputs
- *
- *************************************/
-
 WRITE8_HANDLER( balsente_misc_output_w )
 {
 	offset = (offset / 4) % 8;
@@ -397,12 +369,6 @@ WRITE8_HANDLER( balsente_misc_output_w )
 }
 
 
-
-/*************************************
- *
- *  6850 UART communications
- *
- *************************************/
 
 static void m6850_update_io(void)
 {
@@ -490,12 +456,6 @@ static void m6850_update_io(void)
 
 
 
-/*************************************
- *
- *  6850 UART (main CPU)
- *
- *************************************/
-
 READ8_HANDLER( balsente_m6850_r )
 {
 	int result;
@@ -559,12 +519,6 @@ WRITE8_HANDLER( balsente_m6850_w )
 
 
 
-/*************************************
- *
- *  6850 UART (sound CPU)
- *
- *************************************/
-
 READ8_HANDLER( balsente_m6850_sound_r )
 {
 	int result;
@@ -607,12 +561,6 @@ WRITE8_HANDLER( balsente_m6850_sound_w )
 }
 
 
-
-/*************************************
- *
- *  ADC handlers
- *
- *************************************/
 
 INTERRUPT_GEN( balsente_update_analog_inputs )
 {
@@ -676,14 +624,11 @@ logerror("adc_select %d\n", offset & 7);
 
 
 
-/*************************************
+/**
+ * 8253-5 timer utilities
  *
- *  8253-5 timer utilities
- *
- *  NOTE: this is far from complete!
- *
- *************************************/
-
+ * NOTE: this is far from complete!
+ */
 INLINE void counter_start(int which)
 {
 	/* don't start a timer for channel 0; it is clocked manually */
@@ -721,14 +666,11 @@ INLINE void counter_update_count(int which)
 
 
 
-/*************************************
+/**
+ * 8253-5 timer internals
  *
- *  8253-5 timer internals
- *
- *  NOTE: this is far from complete!
- *
- *************************************/
-
+ * NOTE: this is far from complete!
+ */
 static void counter_set_gate(int which, int gate)
 {
 	int oldgate = counter[which].gate;
@@ -793,14 +735,11 @@ static void counter_callback(int param)
 
 
 
-/*************************************
+/**
+ * 8253-5 timer handlers
  *
- *  8253-5 timer handlers
- *
- *  NOTE: this is far from complete!
- *
- *************************************/
-
+ * NOTE: this is far from complete!
+ */
 READ8_HANDLER( balsente_counter_8253_r )
 {
 	int which;
@@ -903,12 +842,6 @@ WRITE8_HANDLER( balsente_counter_8253_w )
 
 
 
-/*************************************
- *
- *  Sound CPU counter 0 emulation
- *
- *************************************/
-
 static void set_counter_0_ff(int newstate)
 {
 	/* the flip/flop output is inverted, so if we went high to low, that's a clock */
@@ -973,12 +906,6 @@ static void update_counter_0_timer(void)
 
 
 
-/*************************************
- *
- *  Sound CPU counter handlers
- *
- *************************************/
-
 READ8_HANDLER( balsente_counter_state_r )
 {
 	/* bit D0 is the inverse of the flip-flop state */
@@ -1032,12 +959,6 @@ WRITE8_HANDLER( balsente_counter_control_w )
 }
 
 
-
-/*************************************
- *
- *  CEM3394 Interfaces
- *
- *************************************/
 
 WRITE8_HANDLER( balsente_chip_select_w )
 {
@@ -1123,12 +1044,6 @@ WRITE8_HANDLER( balsente_register_addr_w )
 }
 
 
-
-/*************************************
- *
- *  Game-specific handlers
- *
- *************************************/
 
 READ8_HANDLER( nstocker_port2_r )
 {
@@ -1221,19 +1136,13 @@ READ8_HANDLER( grudge_steering_r )
 
 
 
-/*************************************
- *
- *  Shrike Avenger CPU memory handlers
- *
- *************************************/
-
 READ8_HANDLER( shrike_shared_6809_r )
 {
   UINT16 mem_mask = offset & 1 ? 0xff : 0xff00;
 
   switch( offset )
   {
-    case 6: // return OK for 68k status register until motors hooked up
+    case 6: /* return OK for 68k status register until motors hooked up */
       return 0;
     default:
       return ( shrike_shared[offset >> 1] & mem_mask ) >> ( ~mem_mask & 8 );
@@ -1247,8 +1156,10 @@ WRITE8_HANDLER( shrike_shared_6809_w )
   shrike_shared[offset >> 1] = ( shrike_shared[offset >> 1] & ~mem_mask ) | ( data << ( ~mem_mask & 0x8 ) );
 }
 
-// uses movep, so writes even 8 bit addresses to odd 16 bit addresses, reads as 16 bit from odd addresses
-// i.e. write 0xdeadbeef to 10000, read 0xde from 10001, 0xad from 10003, 0xbe from 10005...
+/**
+ * Uses movep, so writes even 8 bit addresses to odd 16 bit addresses, reads as 16 bit from odd addresses
+ * i.e. write 0xdeadbeef to 10000, read 0xde from 10001, 0xad from 10003, 0xbe from 10005...
+ */
 WRITE16_HANDLER( shrike_io_68k_w )
 {
   COMBINE_DATA( &shrike_io[offset] );

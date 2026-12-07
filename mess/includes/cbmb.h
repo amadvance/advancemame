@@ -1,10 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner, Curt Coder
-/***************************************************************************
-	commodore b series computer
-
-    peter.trauner@jk.uni-linz.ac.at
-***************************************************************************/
+/*
+ * commodore b series computer
+ *
+ * peter.trauner@jk.uni-linz.ac.at
+ */
 #ifndef __CBMB_H_
 #define __CBMB_H_
 
@@ -217,7 +217,7 @@
 
 extern UINT8 *cbmb_basic;
 extern UINT8 *cbmb_kernal;
-//extern UINT8 *cbmb_chargen;
+/* extern UINT8 *cbmb_chargen; */
 extern UINT8 *cbmb_memory;
 extern UINT8 *cbmb_videoram;
 extern UINT8 *cbmb_colorram;

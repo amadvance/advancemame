@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*##########################################################################
-
-    atarigen.c
-
-    General functions for Atari raster games.
-
-##########################################################################*/
+/*
+ * General functions for Atari raster games.
+ */
 
 
 #include "driver.h"
@@ -16,18 +12,10 @@
 
 
 
-/*##########################################################################
-    CONSTANTS
-##########################################################################*/
-
 #define SOUND_INTERLEAVE_RATE		TIME_IN_USEC(50)
 #define SOUND_INTERLEAVE_REPEAT		20
 
 
-
-/*##########################################################################
-    GLOBAL VARIABLES
-##########################################################################*/
 
 UINT8 				atarigen_scanline_int_state;
 UINT8 				atarigen_sound_int_state;
@@ -62,10 +50,6 @@ struct atarivc_state_desc atarivc_state;
 
 
 
-/*##########################################################################
-    STATIC VARIABLES
-##########################################################################*/
-
 static atarigen_int_callback update_int_callback;
 static void *		scanline_interrupt_timer;
 
@@ -96,10 +80,6 @@ static int			playfield2_latch;
 
 
 
-/*##########################################################################
-    STATIC FUNCTION DECLARATIONS
-##########################################################################*/
-
 static void scanline_interrupt_callback(int param);
 
 static void decompress_eeprom_word(const UINT16 *data);
@@ -122,15 +102,9 @@ static void unhalt_cpu(int param);
 
 
 
-/*##########################################################################
-    INTERRUPT HANDLING
-##########################################################################*/
-
-/*---------------------------------------------------------------
-    atarigen_interrupt_reset: Initializes the state of all
-    the interrupt sources.
----------------------------------------------------------------*/
-
+/**
+ * Initializes the state of all the interrupt sources.
+ */
 void atarigen_interrupt_reset(atarigen_int_callback update_int)
 {
 	/* set the callback */
@@ -145,12 +119,10 @@ void atarigen_interrupt_reset(atarigen_int_callback update_int)
 }
 
 
-/*---------------------------------------------------------------
-    atarigen_update_interrupts: Forces the interrupt callback
-    to be called with the current VBLANK and sound interrupt
-    states.
----------------------------------------------------------------*/
-
+/**
+ * Forces the interrupt callback to be called with the current VBLANK and sound
+ * interrupt states.
+ */
 void atarigen_update_interrupts(void)
 {
 	(*update_int_callback)();
@@ -158,22 +130,18 @@ void atarigen_update_interrupts(void)
 
 
 
-/*---------------------------------------------------------------
-    atarigen_scanline_int_set: Sets the scanline when the next
-    scanline interrupt should be generated.
----------------------------------------------------------------*/
-
+/**
+ * Sets the scanline when the next scanline interrupt should be generated.
+ */
 void atarigen_scanline_int_set(int scanline)
 {
 	timer_adjust(scanline_interrupt_timer, cpu_getscanlinetime(scanline), 0, 0);
 }
 
 
-/*---------------------------------------------------------------
-    atarigen_scanline_int_gen: Standard interrupt routine
-    which sets the scanline interrupt state.
----------------------------------------------------------------*/
-
+/**
+ * Standard interrupt routine which sets the scanline interrupt state.
+ */
 INTERRUPT_GEN( atarigen_scanline_int_gen )
 {
 	atarigen_scanline_int_state = 1;
@@ -181,11 +149,9 @@ INTERRUPT_GEN( atarigen_scanline_int_gen )
 }
 
 
-/*---------------------------------------------------------------
-    atarigen_scanline_int_ack_w: Resets the state of the
-    scanline interrupt.
----------------------------------------------------------------*/
-
+/**
+ * Resets the state of the scanline interrupt.
+ */
 WRITE16_HANDLER( atarigen_scanline_int_ack_w )
 {
 	atarigen_scanline_int_state = 0;
@@ -199,11 +165,9 @@ WRITE32_HANDLER( atarigen_scanline_int_ack32_w )
 }
 
 
-/*---------------------------------------------------------------
-    atarigen_sound_int_gen: Standard interrupt routine which
-    sets the sound interrupt state.
----------------------------------------------------------------*/
-
+/**
+ * Standard interrupt routine which sets the sound interrupt state.
+ */
 INTERRUPT_GEN( atarigen_sound_int_gen )
 {
 	atarigen_sound_int_state = 1;
@@ -211,11 +175,9 @@ INTERRUPT_GEN( atarigen_sound_int_gen )
 }
 
 
-/*---------------------------------------------------------------
-    atarigen_sound_int_ack_w: Resets the state of the sound
-    interrupt.
----------------------------------------------------------------*/
-
+/**
+ * Resets the state of the sound interrupt.
+ */
 WRITE16_HANDLER( atarigen_sound_int_ack_w )
 {
 	atarigen_sound_int_state = 0;
@@ -229,11 +191,9 @@ WRITE32_HANDLER( atarigen_sound_int_ack32_w )
 }
 
 
-/*---------------------------------------------------------------
-    atarigen_video_int_gen: Standard interrupt routine which
-    sets the video interrupt state.
----------------------------------------------------------------*/
-
+/**
+ * Standard interrupt routine which sets the video interrupt state.
+ */
 INTERRUPT_GEN( atarigen_video_int_gen )
 {
 	atarigen_video_int_state = 1;
@@ -241,11 +201,9 @@ INTERRUPT_GEN( atarigen_video_int_gen )
 }
 
 
-/*---------------------------------------------------------------
-    atarigen_video_int_ack_w: Resets the state of the video
-    interrupt.
----------------------------------------------------------------*/
-
+/**
+ * Resets the state of the video interrupt.
+ */
 WRITE16_HANDLER( atarigen_video_int_ack_w )
 {
 	atarigen_video_int_state = 0;
@@ -259,10 +217,9 @@ WRITE32_HANDLER( atarigen_video_int_ack32_w )
 }
 
 
-/*---------------------------------------------------------------
-    scanline_interrupt_callback: Signals an interrupt.
----------------------------------------------------------------*/
-
+/**
+ * Signals an interrupt.
+ */
 static void scanline_interrupt_callback(int param)
 {
 	/* generate the interrupt */
@@ -274,27 +231,19 @@ static void scanline_interrupt_callback(int param)
 
 
 
-/*##########################################################################
-    EEPROM HANDLING
-##########################################################################*/
-
-/*---------------------------------------------------------------
-    atarigen_eeprom_reset: Makes sure that the unlocked state
-    is cleared when we reset.
----------------------------------------------------------------*/
-
+/**
+ * Makes sure that the unlocked state is cleared when we reset.
+ */
 void atarigen_eeprom_reset(void)
 {
 	eeprom_unlocked = 0;
 }
 
 
-/*---------------------------------------------------------------
-    atarigen_eeprom_enable_w: Any write to this handler will
-    allow one byte to be written to the EEPROM data area the
-    next time.
----------------------------------------------------------------*/
-
+/**
+ * Any write to this handler will allow one byte to be written to the EEPROM
+ * data area the next time.
+ */
 WRITE16_HANDLER( atarigen_eeprom_enable_w )
 {
 	eeprom_unlocked = 1;
@@ -306,13 +255,11 @@ WRITE32_HANDLER( atarigen_eeprom_enable32_w )
 }
 
 
-/*---------------------------------------------------------------
-    atarigen_eeprom_w: Writes a "word" to the EEPROM, which is
-    almost always accessed via the low byte of the word only.
-    If the EEPROM hasn't been unlocked, the write attempt is
-    ignored.
----------------------------------------------------------------*/
-
+/**
+ * Writes a "word" to the EEPROM, which is almost always accessed via the low
+ * byte of the word only. If the EEPROM hasn't been unlocked, the write attempt
+ * is ignored.
+ */
 WRITE16_HANDLER( atarigen_eeprom_w )
 {
 	if (!eeprom_unlocked)
@@ -335,11 +282,10 @@ WRITE32_HANDLER( atarigen_eeprom32_w )
 }
 
 
-/*---------------------------------------------------------------
-    atarigen_eeprom_r: Reads a "word" from the EEPROM, which is
-    almost always accessed via the low byte of the word only.
----------------------------------------------------------------*/
-
+/**
+ * Reads a "word" from the EEPROM, which is almost always accessed via the low
+ * byte of the word only.
+ */
 READ16_HANDLER( atarigen_eeprom_r )
 {
 	return atarigen_eeprom[offset] | 0xff00;
@@ -356,10 +302,9 @@ READ32_HANDLER( atarigen_eeprom_upper32_r )
 }
 
 
-/*---------------------------------------------------------------
-    nvram_handler_atarigen: Loads the EEPROM data.
----------------------------------------------------------------*/
-
+/**
+ * nvram_handler_atarigen: Loads the EEPROM data.
+ */
 NVRAM_HANDLER( atarigen )
 {
 	if (read_or_write)
@@ -383,11 +328,9 @@ NVRAM_HANDLER( atarigen )
 }
 
 
-/*---------------------------------------------------------------
-    decompress_eeprom_word: Used for decompressing EEPROM data
-    that has every other byte invalid.
----------------------------------------------------------------*/
-
+/**
+ * Used for decompressing EEPROM data that has every other byte invalid.
+ */
 void decompress_eeprom_word(const UINT16 *data)
 {
 	UINT16 *dest = (UINT16 *)atarigen_eeprom;
@@ -404,11 +347,9 @@ void decompress_eeprom_word(const UINT16 *data)
 }
 
 
-/*---------------------------------------------------------------
-    decompress_eeprom_byte: Used for decompressing EEPROM data
-    that is byte-packed.
----------------------------------------------------------------*/
-
+/**
+ * Used for decompressing EEPROM data that is byte-packed.
+ */
 void decompress_eeprom_byte(const UINT16 *data)
 {
 	UINT8 *dest = (UINT8 *)atarigen_eeprom;
@@ -425,10 +366,6 @@ void decompress_eeprom_byte(const UINT16 *data)
 }
 
 
-
-/*##########################################################################
-    SLAPSTIC HANDLING
-##########################################################################*/
 
 INLINE void update_bank(int bank)
 {
@@ -447,11 +384,9 @@ INLINE void update_bank(int bank)
 }
 
 
-/*---------------------------------------------------------------
-    atarigen_slapstic_init: Installs memory handlers for the
-    slapstic and sets the chip number.
----------------------------------------------------------------*/
-
+/**
+ * Installs memory handlers for the slapstic and sets the chip number.
+ */
 void atarigen_slapstic_init(int cpunum, int base, int chipnum)
 {
 	atarigen_slapstic_num = chipnum;
@@ -474,11 +409,9 @@ void atarigen_slapstic_init(int cpunum, int base, int chipnum)
 }
 
 
-/*---------------------------------------------------------------
-    atarigen_slapstic_reset: Makes the selected slapstic number
-    active and resets its state.
----------------------------------------------------------------*/
-
+/**
+ * Makes the selected slapstic number active and resets its state.
+ */
 void atarigen_slapstic_reset(void)
 {
 	if (atarigen_slapstic_num)
@@ -489,23 +422,20 @@ void atarigen_slapstic_reset(void)
 }
 
 
-/*---------------------------------------------------------------
-    atarigen_slapstic_w: Assuming that the slapstic sits in
-    ROM memory space, we just simply tweak the slapstic at this
-    address and do nothing more.
----------------------------------------------------------------*/
-
+/**
+ * Assuming that the slapstic sits in ROM memory space, we just simply tweak
+ * the slapstic at this address and do nothing more.
+ */
 WRITE16_HANDLER( atarigen_slapstic_w )
 {
 	update_bank(slapstic_tweak(offset));
 }
 
 
-/*---------------------------------------------------------------
-    atarigen_slapstic_r: Tweaks the slapstic at the appropriate
-    address and then reads a word from the underlying memory.
----------------------------------------------------------------*/
-
+/**
+ * Tweaks the slapstic at the appropriate address and then reads a word from
+ * the underlying memory.
+ */
 READ16_HANDLER( atarigen_slapstic_r )
 {
 	/* fetch the result from the current bank first */
@@ -518,14 +448,9 @@ READ16_HANDLER( atarigen_slapstic_r )
 
 
 
-/*##########################################################################
-    SOUND I/O
-##########################################################################*/
-
-/*---------------------------------------------------------------
-    atarigen_sound_io_reset: Resets the state of the sound I/O.
----------------------------------------------------------------*/
-
+/**
+ * Resets the state of the sound I/O.
+ */
 void atarigen_sound_io_reset(int cpu_num)
 {
 	/* remember which CPU is the sound CPU */
@@ -540,11 +465,9 @@ void atarigen_sound_io_reset(int cpu_num)
 }
 
 
-/*---------------------------------------------------------------
-    atarigen_6502_irq_gen: Generates an IRQ signal to the 6502
-    sound processor.
----------------------------------------------------------------*/
-
+/**
+ * Generates an IRQ signal to the 6502 sound processor.
+ */
 INTERRUPT_GEN( atarigen_6502_irq_gen )
 {
 	timed_int = 1;
@@ -552,11 +475,10 @@ INTERRUPT_GEN( atarigen_6502_irq_gen )
 }
 
 
-/*---------------------------------------------------------------
-    atarigen_6502_irq_ack_r: Resets the IRQ signal to the 6502
-    sound processor. Both reads and writes can be used.
----------------------------------------------------------------*/
-
+/**
+ * Resets the IRQ signal to the 6502 sound processor. Both reads and writes can
+ * be used.
+ */
 READ8_HANDLER( atarigen_6502_irq_ack_r )
 {
 	timed_int = 0;
@@ -571,11 +493,9 @@ WRITE8_HANDLER( atarigen_6502_irq_ack_w )
 }
 
 
-/*---------------------------------------------------------------
-    atarigen_ym2151_irq_gen: Sets the state of the YM2151's
-    IRQ line.
----------------------------------------------------------------*/
-
+/**
+ * Sets the state of the YM2151's IRQ line.
+ */
 void atarigen_ym2151_irq_gen(int irq)
 {
 	ym2151_int = irq;
@@ -583,35 +503,29 @@ void atarigen_ym2151_irq_gen(int irq)
 }
 
 
-/*---------------------------------------------------------------
-    atarigen_sound_reset_w: Write handler which resets the
-    sound CPU in response.
----------------------------------------------------------------*/
-
+/**
+ * Write handler which resets the sound CPU in response.
+ */
 WRITE16_HANDLER( atarigen_sound_reset_w )
 {
 	timer_set(TIME_NOW, 0, delayed_sound_reset);
 }
 
 
-/*---------------------------------------------------------------
-    atarigen_sound_reset: Resets the state of the sound CPU
-    manually.
----------------------------------------------------------------*/
-
+/**
+ * Resets the state of the sound CPU manually.
+ */
 void atarigen_sound_reset(void)
 {
 	timer_set(TIME_NOW, 1, delayed_sound_reset);
 }
 
 
-/*---------------------------------------------------------------
-    atarigen_sound_w: Handles communication from the main CPU
-    to the sound CPU. Two versions are provided, one with the
-    data byte in the low 8 bits, and one with the data byte in
-    the upper 8 bits.
----------------------------------------------------------------*/
-
+/**
+ * Handles communication from the main CPU to the sound CPU. Two versions are
+ * provided, one with the data byte in the low 8 bits, and one with the data
+ * byte in the upper 8 bits.
+ */
 WRITE16_HANDLER( atarigen_sound_w )
 {
 	if (ACCESSING_LSB)
@@ -631,13 +545,11 @@ WRITE32_HANDLER( atarigen_sound_upper32_w )
 }
 
 
-/*---------------------------------------------------------------
-    atarigen_sound_r: Handles reading data communicated from the
-    sound CPU to the main CPU. Two versions are provided, one
-    with the data byte in the low 8 bits, and one with the data
-    byte in the upper 8 bits.
----------------------------------------------------------------*/
-
+/**
+ * Handles reading data communicated from the sound CPU to the main CPU. Two
+ * versions are provided, one with the data byte in the low 8 bits, and one
+ * with the data byte in the upper 8 bits.
+ */
 READ16_HANDLER( atarigen_sound_r )
 {
 	atarigen_sound_to_cpu_ready = 0;
@@ -660,22 +572,18 @@ READ32_HANDLER( atarigen_sound_upper32_r )
 }
 
 
-/*---------------------------------------------------------------
-    atarigen_6502_sound_w: Handles communication from the sound
-    CPU to the main CPU.
----------------------------------------------------------------*/
-
+/**
+ * Handles communication from the sound CPU to the main CPU.
+ */
 WRITE8_HANDLER( atarigen_6502_sound_w )
 {
 	timer_set(TIME_NOW, data, delayed_6502_sound_w);
 }
 
 
-/*---------------------------------------------------------------
-    atarigen_6502_sound_r: Handles reading data communicated
-    from the main CPU to the sound CPU.
----------------------------------------------------------------*/
-
+/**
+ * Handles reading data communicated from the main CPU to the sound CPU.
+ */
 READ8_HANDLER( atarigen_6502_sound_r )
 {
 	atarigen_cpu_to_sound_ready = 0;
@@ -684,13 +592,11 @@ READ8_HANDLER( atarigen_6502_sound_r )
 }
 
 
-/*---------------------------------------------------------------
-    update_6502_irq: Called whenever the IRQ state changes. An
-    interrupt is generated if either atarigen_6502_irq_gen()
-    was called, or if the YM2151 generated an interrupt via
-    the atarigen_ym2151_irq_gen() callback.
----------------------------------------------------------------*/
-
+/**
+ * Called whenever the IRQ state changes. An interrupt is generated if either
+ * atarigen_6502_irq_gen() was called, or if the YM2151 generated an interrupt
+ * via the atarigen_ym2151_irq_gen() callback.
+ */
 void update_6502_irq(void)
 {
 	if (timed_int || ym2151_int)
@@ -700,13 +606,11 @@ void update_6502_irq(void)
 }
 
 
-/*---------------------------------------------------------------
-    sound_comm_timer: Set whenever a command is written from
-    the main CPU to the sound CPU, in order to temporarily bump
-    up the interleave rate. This helps ensure that communications
-    between the two CPUs works properly.
----------------------------------------------------------------*/
-
+/**
+ * Set whenever a command is written from the main CPU to the sound CPU, in
+ * order to temporarily bump up the interleave rate. This helps ensure that
+ * communications between the two CPUs works properly.
+ */
 static void sound_comm_timer(int reps_left)
 {
 	if (--reps_left)
@@ -714,11 +618,9 @@ static void sound_comm_timer(int reps_left)
 }
 
 
-/*---------------------------------------------------------------
-    delayed_sound_reset: Synchronizes the sound reset command
-    between the two CPUs.
----------------------------------------------------------------*/
-
+/**
+ * Synchronizes the sound reset command between the two CPUs.
+ */
 static void delayed_sound_reset(int param)
 {
 	/* unhalt and reset the sound CPU */
@@ -734,11 +636,9 @@ static void delayed_sound_reset(int param)
 }
 
 
-/*---------------------------------------------------------------
-    delayed_sound_w: Synchronizes a data write from the main
-    CPU to the sound CPU.
----------------------------------------------------------------*/
-
+/**
+ * Synchronizes a data write from the main CPU to the sound CPU.
+ */
 static void delayed_sound_w(int param)
 {
 	/* warn if we missed something */
@@ -756,11 +656,9 @@ static void delayed_sound_w(int param)
 }
 
 
-/*---------------------------------------------------------------
-    delayed_6502_sound_w: Synchronizes a data write from the
-    sound CPU to the main CPU.
----------------------------------------------------------------*/
-
+/**
+ * Synchronizes a data write from the sound CPU to the main CPU.
+ */
 static void delayed_6502_sound_w(int param)
 {
 	/* warn if we missed something */
@@ -775,15 +673,10 @@ static void delayed_6502_sound_w(int param)
 
 
 
-/*##########################################################################
-    SOUND HELPERS
-##########################################################################*/
-
-/*---------------------------------------------------------------
-    atarigen_set_vol: Scans for a particular sound chip and
-    changes the volume on all channels associated with it.
----------------------------------------------------------------*/
-
+/**
+ * Scans for a particular sound chip and changes the volume on all channels
+ * associated with it.
+ */
 void atarigen_set_vol(int volume, int type)
 {
 	int sndindex = 0;
@@ -800,11 +693,10 @@ void atarigen_set_vol(int volume, int type)
 }
 
 
-/*---------------------------------------------------------------
-    atarigen_set_XXXXX_vol: Sets the volume for a given type
-    of chip.
----------------------------------------------------------------*/
-
+/**
+ * atarigen_set_XXXXX_vol: Sets the volume for a given type
+ * of chip.
+ */
 void atarigen_set_ym2151_vol(int volume)
 {
 	atarigen_set_vol(volume, SOUND_YM2151);
@@ -832,14 +724,9 @@ void atarigen_set_oki6295_vol(int volume)
 
 
 
-/*##########################################################################
-    SCANLINE TIMING
-##########################################################################*/
-
-/*---------------------------------------------------------------
-    atarigen_scanline_timer_reset: Sets up the scanline timer.
----------------------------------------------------------------*/
-
+/**
+ * Sets up the scanline timer.
+ */
 void atarigen_scanline_timer_reset(atarigen_scanline_callback update_graphics, int frequency)
 {
 	/* set the scanline callback */
@@ -855,11 +742,9 @@ void atarigen_scanline_timer_reset(atarigen_scanline_callback update_graphics, i
 }
 
 
-/*---------------------------------------------------------------
-    vblank_timer: Called once every VBLANK to prime the scanline
-    timers.
----------------------------------------------------------------*/
-
+/**
+ * Called once every VBLANK to prime the scanline timers.
+ */
 static void vblank_timer(int param)
 {
 	/* set a timer to go off at scanline 0 */
@@ -870,11 +755,10 @@ static void vblank_timer(int param)
 }
 
 
-/*---------------------------------------------------------------
-    scanline_timer: Called once every n scanlines to generate
-    the periodic callback to the main system.
----------------------------------------------------------------*/
-
+/**
+ * Called once every n scanlines to generate the periodic callback to the main
+ * system.
+ */
 static void scanline_timer(int scanline)
 {
 	/* callback */
@@ -891,15 +775,10 @@ static void scanline_timer(int scanline)
 
 
 
-/*##########################################################################
-    VIDEO CONTROLLER
-##########################################################################*/
-
-/*---------------------------------------------------------------
-    atarivc_eof_update: Callback that slurps up data and feeds
-    it into the video controller registers every refresh.
----------------------------------------------------------------*/
-
+/**
+ * Callback that slurps up data and feeds it into the video controller
+ * registers every refresh.
+ */
 static void atarivc_eof_update(int param)
 {
 	atarivc_update(atarivc_eof_data);
@@ -907,10 +786,9 @@ static void atarivc_eof_update(int param)
 }
 
 
-/*---------------------------------------------------------------
-    atarivc_reset: Initializes the video controller.
----------------------------------------------------------------*/
-
+/**
+ * Initializes the video controller.
+ */
 void atarivc_reset(UINT16 *eof_data, int playfields)
 {
 	/* this allows us to manually reset eof_data to NULL if it's not used */
@@ -931,11 +809,10 @@ void atarivc_reset(UINT16 *eof_data, int playfields)
 }
 
 
-/*---------------------------------------------------------------
-    atarivc_update: Copies the data from the specified location
-    once/frame into the video controller registers.
----------------------------------------------------------------*/
-
+/**
+ * Copies the data from the specified location once/frame into the video
+ * controller registers.
+ */
 void atarivc_update(const UINT16 *data)
 {
 	int i;
@@ -962,10 +839,9 @@ void atarivc_update(const UINT16 *data)
 }
 
 
-/*---------------------------------------------------------------
-    atarivc_w: Handles an I/O write to the video controller.
----------------------------------------------------------------*/
-
+/**
+ * Handles an I/O write to the video controller.
+ */
 WRITE16_HANDLER( atarivc_w )
 {
 	int oldword = atarivc_data[offset];
@@ -977,11 +853,9 @@ WRITE16_HANDLER( atarivc_w )
 
 
 
-/*---------------------------------------------------------------
-    atarivc_common_w: Does the bulk of the word for an I/O
-    write.
----------------------------------------------------------------*/
-
+/**
+ * Does the bulk of the word for an I/O write.
+ */
 static void atarivc_common_w(offs_t offset, UINT16 newword)
 {
 	int oldword = atarivc_data[offset];
@@ -991,11 +865,11 @@ static void atarivc_common_w(offs_t offset, UINT16 newword)
 	switch (offset)
 	{
 		/*
-            additional registers:
-
-                01 = vertical start (for centering)
-                04 = horizontal start (for centering)
-        */
+		 * additional registers:
+		 *
+		 *     01 = vertical start (for centering)
+		 *     04 = horizontal start (for centering)
+		 */
 
 		/* set the scanline interrupt here */
 		case 0x03:
@@ -1086,10 +960,9 @@ static void atarivc_common_w(offs_t offset, UINT16 newword)
 }
 
 
-/*---------------------------------------------------------------
-    atarivc_r: Handles an I/O read from the video controller.
----------------------------------------------------------------*/
-
+/**
+ * Handles an I/O read from the video controller.
+ */
 READ16_HANDLER( atarivc_r )
 {
 	logerror("vc_r(%02X)\n", offset);
@@ -1113,14 +986,9 @@ READ16_HANDLER( atarivc_r )
 
 
 
-/*##########################################################################
-    PLAYFIELD/ALPHA MAP HELPERS
-##########################################################################*/
-
-/*---------------------------------------------------------------
-    atarigen_alpha_w: Generic write handler for alpha RAM.
----------------------------------------------------------------*/
-
+/**
+ * Generic write handler for alpha RAM.
+ */
 WRITE16_HANDLER( atarigen_alpha_w )
 {
 	COMBINE_DATA(&atarigen_alpha[offset]);
@@ -1144,11 +1012,9 @@ WRITE16_HANDLER( atarigen_alpha2_w )
 
 
 
-/*---------------------------------------------------------------
-    atarigen_set_playfield_latch: Sets the latch for the latched
-    playfield handlers below.
----------------------------------------------------------------*/
-
+/**
+ * Sets the latch for the latched playfield handlers below.
+ */
 void atarigen_set_playfield_latch(int data)
 {
 	playfield_latch = data;
@@ -1161,10 +1027,9 @@ void atarigen_set_playfield2_latch(int data)
 
 
 
-/*---------------------------------------------------------------
-    atarigen_playfield_w: Generic write handler for PF RAM.
----------------------------------------------------------------*/
-
+/**
+ * Generic write handler for PF RAM.
+ */
 WRITE16_HANDLER( atarigen_playfield_w )
 {
 	COMBINE_DATA(&atarigen_playfield[offset]);
@@ -1188,11 +1053,9 @@ WRITE16_HANDLER( atarigen_playfield2_w )
 
 
 
-/*---------------------------------------------------------------
-    atarigen_playfield_large_w: Generic write handler for
-    large (2-word) playfield RAM.
----------------------------------------------------------------*/
-
+/**
+ * Generic write handler for large (2-word) playfield RAM.
+ */
 WRITE16_HANDLER( atarigen_playfield_large_w )
 {
 	COMBINE_DATA(&atarigen_playfield[offset]);
@@ -1201,11 +1064,9 @@ WRITE16_HANDLER( atarigen_playfield_large_w )
 
 
 
-/*---------------------------------------------------------------
-    atarigen_playfield_upper_w: Generic write handler for
-    upper word of split playfield RAM.
----------------------------------------------------------------*/
-
+/**
+ * Generic write handler for upper word of split playfield RAM.
+ */
 WRITE16_HANDLER( atarigen_playfield_upper_w )
 {
 	COMBINE_DATA(&atarigen_playfield_upper[offset]);
@@ -1214,11 +1075,9 @@ WRITE16_HANDLER( atarigen_playfield_upper_w )
 
 
 
-/*---------------------------------------------------------------
-    atarigen_playfield_dual_upper_w: Generic write handler for
-    upper word of split dual playfield RAM.
----------------------------------------------------------------*/
-
+/**
+ * Generic write handler for upper word of split dual playfield RAM.
+ */
 WRITE16_HANDLER( atarigen_playfield_dual_upper_w )
 {
 	COMBINE_DATA(&atarigen_playfield_upper[offset]);
@@ -1228,12 +1087,10 @@ WRITE16_HANDLER( atarigen_playfield_dual_upper_w )
 
 
 
-/*---------------------------------------------------------------
-    atarigen_playfield_latched_lsb_w: Generic write handler for
-    lower word of playfield RAM with a latch in the LSB of the
-    upper word.
----------------------------------------------------------------*/
-
+/**
+ * Generic write handler for lower word of playfield RAM with a latch in the
+ * LSB of the upper word.
+ */
 WRITE16_HANDLER( atarigen_playfield_latched_lsb_w )
 {
 	COMBINE_DATA(&atarigen_playfield[offset]);
@@ -1245,12 +1102,11 @@ WRITE16_HANDLER( atarigen_playfield_latched_lsb_w )
 
 
 
-/*---------------------------------------------------------------
-    atarigen_playfield_latched_lsb_w: Generic write handler for
-    lower word of playfield RAM with a latch in the MSB of the
-    upper word.
----------------------------------------------------------------*/
-
+/**
+ * atarigen_playfield_latched_lsb_w: Generic write handler for
+ * lower word of playfield RAM with a latch in the MSB of the
+ * upper word.
+ */
 WRITE16_HANDLER( atarigen_playfield_latched_msb_w )
 {
 	COMBINE_DATA(&atarigen_playfield[offset]);
@@ -1262,12 +1118,11 @@ WRITE16_HANDLER( atarigen_playfield_latched_msb_w )
 
 
 
-/*---------------------------------------------------------------
-    atarigen_playfield_latched_lsb_w: Generic write handler for
-    lower word of second playfield RAM with a latch in the MSB
-    of the upper word.
----------------------------------------------------------------*/
-
+/**
+ * atarigen_playfield_latched_lsb_w: Generic write handler for
+ * lower word of second playfield RAM with a latch in the MSB
+ * of the upper word.
+ */
 WRITE16_HANDLER( atarigen_playfield2_latched_msb_w )
 {
 	COMBINE_DATA(&atarigen_playfield2[offset]);
@@ -1280,27 +1135,19 @@ WRITE16_HANDLER( atarigen_playfield2_latched_msb_w )
 
 
 
-/*##########################################################################
-    VIDEO HELPERS
-##########################################################################*/
-
-/*---------------------------------------------------------------
-    atarigen_get_hblank: Returns a guesstimate about the current
-    HBLANK state, based on the assumption that HBLANK represents
-    10% of the scanline period.
----------------------------------------------------------------*/
-
+/**
+ * Returns a guesstimate about the current HBLANK state, based on the
+ * assumption that HBLANK represents 10% of the scanline period.
+ */
 int atarigen_get_hblank(void)
 {
 	return (cpu_gethorzbeampos() > (Machine->drv->screen_width * 9 / 10));
 }
 
 
-/*---------------------------------------------------------------
-    atarigen_halt_until_hblank_0_w: Halts CPU 0 until the
-    next HBLANK.
----------------------------------------------------------------*/
-
+/**
+ * Halts CPU 0 until the next HBLANK.
+ */
 WRITE16_HANDLER( atarigen_halt_until_hblank_0_w )
 {
 	/* halt the CPU until the next HBLANK */
@@ -1319,10 +1166,9 @@ WRITE16_HANDLER( atarigen_halt_until_hblank_0_w )
 }
 
 
-/*---------------------------------------------------------------
-    atarigen_666_paletteram_w: 6-6-6 RGB palette RAM handler.
----------------------------------------------------------------*/
-
+/**
+ * 6-6-6 RGB palette RAM handler.
+ */
 WRITE16_HANDLER( atarigen_666_paletteram_w )
 {
 	int newword, r, g, b;
@@ -1342,11 +1188,9 @@ WRITE16_HANDLER( atarigen_666_paletteram_w )
 }
 
 
-/*---------------------------------------------------------------
-    atarigen_expanded_666_paletteram_w: 6-6-6 RGB expanded
-    palette RAM handler.
----------------------------------------------------------------*/
-
+/**
+ * 6-6-6 RGB expanded palette RAM handler.
+ */
 WRITE16_HANDLER( atarigen_expanded_666_paletteram_w )
 {
 	COMBINE_DATA(&paletteram16[offset]);
@@ -1371,10 +1215,9 @@ WRITE16_HANDLER( atarigen_expanded_666_paletteram_w )
 }
 
 
-/*---------------------------------------------------------------
-    atarigen_666_paletteram32_w: 6-6-6 RGB palette RAM handler.
----------------------------------------------------------------*/
-
+/**
+ * 6-6-6 RGB palette RAM handler.
+ */
 WRITE32_HANDLER( atarigen_666_paletteram32_w )
 {
 	int newword, r, g, b;
@@ -1413,10 +1256,9 @@ WRITE32_HANDLER( atarigen_666_paletteram32_w )
 }
 
 
-/*---------------------------------------------------------------
-    unhalt_cpu: Timer callback to release the CPU from a halted state.
----------------------------------------------------------------*/
-
+/**
+ * Timer callback to release the CPU from a halted state.
+ */
 static void unhalt_cpu(int param)
 {
 	cpunum_set_input_line(param, INPUT_LINE_HALT, CLEAR_LINE);
@@ -1424,14 +1266,9 @@ static void unhalt_cpu(int param)
 
 
 
-/*##########################################################################
-    MISC HELPERS
-##########################################################################*/
-
-/*---------------------------------------------------------------
-    atarigen_swap_mem: Inverts the bits in a region.
----------------------------------------------------------------*/
-
+/**
+ * Inverts the bits in a region.
+ */
 void atarigen_swap_mem(void *ptr1, void *ptr2, int bytes)
 {
 	UINT8 *p1 = ptr1;
@@ -1445,11 +1282,10 @@ void atarigen_swap_mem(void *ptr1, void *ptr2, int bytes)
 }
 
 
-/*---------------------------------------------------------------
-    atarigen_blend_gfx: Takes two GFXElements and blends their
-    data together to form one. Then frees the second.
----------------------------------------------------------------*/
-
+/**
+ * Takes two GFXElements and blends their data together to form one. Then frees
+ * the second.
+ */
 void atarigen_blend_gfx(int gfx0, int gfx1, int mask0, int mask1)
 {
 	gfx_element *gx0 = Machine->gfx[gfx0];

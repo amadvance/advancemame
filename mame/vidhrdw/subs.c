@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/***************************************************************************
-
-    Atari Subs hardware
-
-***************************************************************************/
+/*
+ * Atari Subs hardware
+ */
 
 #include "driver.h"
 #include "subs.h"
@@ -39,14 +37,11 @@ WRITE8_HANDLER( subs_invert2_w )
 }
 
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
-
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 VIDEO_UPDATE( subs )
 {
 	int updateall = get_vh_global_attribute_changed();
@@ -163,6 +158,6 @@ VIDEO_UPDATE( subs )
 	}
 
 	/* Update sound */
-	discrete_sound_w(SUBS_LAUNCH_DATA, spriteram[5] & 0x0f);	// Launch data
-	discrete_sound_w(SUBS_CRASH_DATA, spriteram[5] >> 4);		// Crash/explode data
+	discrete_sound_w(SUBS_LAUNCH_DATA, spriteram[5] & 0x0f);	/* Launch data */
+	discrete_sound_w(SUBS_CRASH_DATA, spriteram[5] >> 4);		/* Crash/explode data */
 }

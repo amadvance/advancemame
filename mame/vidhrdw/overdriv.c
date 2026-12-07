@@ -7,12 +7,6 @@
 static int zoom_colorbase[2],road_colorbase[2],sprite_colorbase;
 
 
-/***************************************************************************
-
-  Callbacks for the K053247
-
-***************************************************************************/
-
 static void overdriv_sprite_callback(int *code,int *color,int *priority_mask)
 {
 	int pri = (*color & 0xffe0) >> 5;	/* ??????? */
@@ -22,12 +16,6 @@ static void overdriv_sprite_callback(int *code,int *color,int *priority_mask)
 	*color = sprite_colorbase + (*color & 0x001f);
 }
 
-
-/***************************************************************************
-
-  Callbacks for the K051316
-
-***************************************************************************/
 
 static void zoom_callback_0(int *code,int *color)
 {
@@ -45,12 +33,9 @@ static void zoom_callback_1(int *code,int *color)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( overdriv )
 {
 	K053251_vh_start();
@@ -72,12 +57,6 @@ VIDEO_START( overdriv )
 }
 
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 VIDEO_UPDATE( overdriv )
 {

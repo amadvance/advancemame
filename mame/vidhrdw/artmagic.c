@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles,Nicola Salmoria
-/***************************************************************************
-
-    Art & Magic hardware
-
-***************************************************************************/
+/*
+ * Art & Magic hardware
+ */
 
 #include "driver.h"
 #include "profiler.h"
@@ -33,12 +31,6 @@ static double blitter_busy_until;
 
 
 
-/*************************************
- *
- *  Inlines
- *
- *************************************/
-
 INLINE UINT16 *address_to_vram(offs_t *address)
 {
 	offs_t original = *address;
@@ -52,12 +44,6 @@ INLINE UINT16 *address_to_vram(offs_t *address)
 
 
 
-/*************************************
- *
- *  Video start
- *
- *************************************/
-
 VIDEO_START( artmagic )
 {
 	blitter_base = (UINT16 *)memory_region(REGION_GFX1);
@@ -66,12 +52,6 @@ VIDEO_START( artmagic )
 }
 
 
-
-/*************************************
- *
- *  Shift register transfers
- *
- *************************************/
 
 void artmagic_to_shiftreg(offs_t address, UINT16 *data)
 {
@@ -89,12 +69,6 @@ void artmagic_from_shiftreg(offs_t address, UINT16 *data)
 }
 
 
-
-/*************************************
- *
- *  Custom blitter
- *
- *************************************/
 
 static void execute_blit(void)
 {
@@ -123,15 +97,16 @@ static void execute_blit(void)
 				int tsy = sy * TOWORD(0x2000);
 				sx = x;
 
-				/* The first pixel of every line doesn't have a previous pixel
-                   to depend on, so it takes the "feed" from other bits.
-                   The very first pixel blitted is also treated differently.
-
-                   ultennis/stonebal use a different encryption from cheesech,
-                   however the former only need to set bits 0 and 2 of the
-                   feed (the others are irrelevant), while the latter only
-                   bits 1 and 3, so I can handle both at the same time.
-                 */
+				/*
+				 * The first pixel of every line doesn't have a previous pixel
+				 * to depend on, so it takes the "feed" from other bits.
+				 * The very first pixel blitted is also treated differently.
+				 *
+				 * ultennis/stonebal use a different encryption from cheesech,
+				 * however the former only need to set bits 0 and 2 of the
+				 * feed (the others are irrelevant), while the latter only
+				 * bits 1 and 3, so I can handle both at the same time.
+				 */
 				last = 0;
 				if (i == 0)	/* first line */
 				{
@@ -226,10 +201,10 @@ static void execute_blit(void)
 READ16_HANDLER( artmagic_blitter_r )
 {
 	/*
-        bit 1 is a busy flag; loops tightly if clear
-        bit 2 is tested in a similar fashion
-        bit 4 reflects the page
-    */
+	 * bit 1 is a busy flag; loops tightly if clear
+	 * bit 2 is tested in a similar fashion
+	 * bit 4 reflects the page
+	 */
 	UINT16 result = 0xffef | (blitter_page << 4);
 #if (!INSTANT_BLIT)
 	if (timer_get_time() < blitter_busy_until)
@@ -253,12 +228,6 @@ WRITE16_HANDLER( artmagic_blitter_w )
 }
 
 
-
-/*************************************
- *
- *  Video update
- *
- *************************************/
 
 VIDEO_UPDATE( artmagic )
 {

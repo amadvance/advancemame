@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari G1 hardware
-
-****************************************************************************/
+/*
+ * Atari G1 hardware
+ */
 
 #include "driver.h"
 #include "machine/atarigen.h"
@@ -12,21 +10,9 @@
 
 
 
-/*************************************
- *
- *  Globals we own
- *
- *************************************/
-
 UINT8 atarig1_pitfight;
 
 
-
-/*************************************
- *
- *  Statics
- *
- *************************************/
 
 static int pfscroll_xoffset;
 static UINT16 current_control;
@@ -35,12 +21,6 @@ static UINT16 playfield_xscroll;
 static UINT16 playfield_yscroll;
 
 
-
-/*************************************
- *
- *  Tilemap callbacks
- *
- *************************************/
 
 static void get_alpha_tile_info(int tile_index)
 {
@@ -61,12 +41,6 @@ static void get_playfield_tile_info(int tile_index)
 }
 
 
-
-/*************************************
- *
- *  Video system start
- *
- *************************************/
 
 VIDEO_START( atarig1 )
 {
@@ -141,12 +115,6 @@ VIDEO_START( atarig1 )
 
 
 
-/*************************************
- *
- *  Periodic scanline updater
- *
- *************************************/
-
 WRITE16_HANDLER( atarig1_mo_control_w )
 {
 	logerror("MOCONT = %d (scan = %d)\n", data, cpu_getscanline());
@@ -208,12 +176,6 @@ void atarig1_scanline_update(int scanline)
 }
 
 
-
-/*************************************
- *
- *  Main refresh
- *
- *************************************/
 
 VIDEO_UPDATE( atarig1 )
 {

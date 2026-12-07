@@ -1,27 +1,27 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
 /*
-    Flash ROM emulation
-
-    Explicitly supports:
-    Intel 28F016S5 (byte-wide)
-    AMD/Fujitsu 29F016 (byte-wide)
-    Sharp LH28F400 (word-wide)
-
-    Flash ROMs use a standardized command set across manufacturers,
-    so this emulation should work even for non-Intel and non-Sharp chips
-    as long as the game doesn't query the maker ID.
-*/
+ * Flash ROM emulation
+ *
+ * Explicitly supports:
+ * Intel 28F016S5 (byte-wide)
+ * AMD/Fujitsu 29F016 (byte-wide)
+ * Sharp LH28F400 (word-wide)
+ *
+ * Flash ROMs use a standardized command set across manufacturers,
+ * so this emulation should work even for non-Intel and non-Sharp chips
+ * as long as the game doesn't query the maker ID.
+ */
 
 /*
-    Differences from MAME:
-
-    Only the 16-bit chips with the Intel command set used by the Taito
-    G-NET, see intelfsh16.h. The words are kept in host order instead of
-    big endian bytes. A block erase clears the block at once and reads
-    busy in the status for the time of MAME (1 second for a 64KB block,
-    0.3 / 0.6 seconds for the E28F400B boot / main blocks).
-*/
+ * Differences from MAME:
+ *
+ * Only the 16-bit chips with the Intel command set used by the Taito
+ * G-NET, see intelfsh16.h. The words are kept in host order instead of
+ * big endian bytes. A block erase clears the block at once and reads
+ * busy in the status for the time of MAME (1 second for a 64KB block,
+ * 0.3 / 0.6 seconds for the E28F400B boot / main blocks).
+ */
 
 #include <string.h>
 #include "driver.h"

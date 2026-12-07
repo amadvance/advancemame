@@ -1,9 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/****************************************************************************
-*             real mode i286 emulator v1.4 by Fabrice Frances               *
-*               (initial work based on David Hedley's pcemu)                *
-****************************************************************************/
+/*
+ * real mode i286 emulator v1.4 by Fabrice Frances
+ *   (initial work based on David Hedley's pcemu)
+ */
 /* 26.March 2000 PeT changed set_irq_line */
 
 #include "host.h"
@@ -70,14 +70,12 @@ i86_Regs;
 
 #include "i86time.c"
 
-/***************************************************************************/
-/* cpu state                                                               */
-/***************************************************************************/
-
 int i86_ICount;
 
 static i86_Regs I;
-/* Aligned 8086 words must reach device handlers as a single bus cycle. */
+/**
+ * Aligned 8086 words must reach device handlers as a single bus cycle.
+ */
 INLINE UINT8 i86_read_byte(offs_t address)
 {
 	return I.bus16 ? program_read_byte_16le(address & AMASK) : program_read_byte_8(address & AMASK);
@@ -118,7 +116,7 @@ static UINT8 parity_table[256];
 
 static struct i86_timing cycles;
 
-/* The interrupt number of a pending external interrupt pending NMI is 2.   */
+/* The interrupt number of a pending external interrupt pending NMI is 2. */
 /* For INTR interrupts, the level is caught on the bus during an INTA cycle */
 
 #define PREFIX(name) i86##name
@@ -133,7 +131,6 @@ static struct i86_timing cycles;
 #include "instr86.c"
 #undef I86
 
-/***************************************************************************/
 static void i86_state_register(int index)
 {
 	static const char type[] = "I86";
@@ -211,8 +208,9 @@ static void i86_exit(void)
 	/* nothing to do ? */
 }
 
-/* ASG 971222 -- added these interface functions */
-
+/**
+ * ASG 971222 -- added these interface functions
+ */
 static void i86_get_context(void *dst)
 {
 	if (dst)
@@ -254,7 +252,9 @@ static void set_irq_line(int irqline, int state)
 	}
 }
 
-/* PJB 03/05 */
+/**
+ * PJB 03/05
+ */
 static void set_test_line(int state)
 {
         I.test_state = !state;
@@ -274,7 +274,7 @@ static int i86_execute(int num_cycles)
 	/* run until we're out */
 	while (i86_ICount > 0)
 	{
-//#define VERBOSE_DEBUG
+/* #define VERBOSE_DEBUG */
 #ifdef VERBOSE_DEBUG
 		logerror("[%04x:%04x]=%02x\tF:%04x\tAX=%04x\tBX=%04x\tCX=%04x\tDX=%04x %d%d%d%d%d%d%d%d%d\n",
 				I.sregs[CS], I.pc - I.base[CS], ReadByte(I.pc), I.flags, I.regs.w[AX], I.regs.w[BX], I.regs.w[CX], I.regs.w[DX], I.AuxVal ? 1 : 0, I.OverVal ? 1 : 0,
@@ -491,15 +491,11 @@ static offs_t v30_dasm(char *buffer, offs_t pc, UINT8 *oprom, UINT8 *opram, int 
 
 
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void i86_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + 0:				set_irq_line(0, info->i);				break;
 		case CPUINFO_INT_INPUT_STATE + INPUT_LINE_NMI:	set_irq_line(INPUT_LINE_NMI, info->i);	break;
 		case CPUINFO_INT_INPUT_STATE + INPUT_LINE_TEST:	set_test_line(info->i);	break; /* PJB 03/05 */
@@ -545,15 +541,11 @@ static void i86_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void i86_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(I);					break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 1;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0xff;							break;
@@ -600,7 +592,7 @@ void i86_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + I86_DS:				info->i = I.sregs[DS];					break;
 		case CPUINFO_INT_REGISTER + I86_VECTOR:			info->i = I.int_vector;					break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = i86_set_info;			break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = i86_get_context;		break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = i86_set_context;		break;
@@ -614,7 +606,7 @@ void i86_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = i86_reg_layout;				break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = i86_win_layout;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "I8086"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Intel 80x86"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.4"); break;
@@ -663,15 +655,12 @@ void i86_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_I88)
-/**************************************************************************
- * CPU-specific get_info/set_info
- **************************************************************************/
 
 void i88_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "I8088"); break;
 
 		default:
@@ -683,19 +672,16 @@ void i88_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_I186)
-/**************************************************************************
- * CPU-specific get_info/set_info
- **************************************************************************/
 
 void i186_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_EXECUTE:						info->execute = i186_execute;			break;
 		case CPUINFO_PTR_DISASSEMBLE_NEW:				info->disassemble_new = i186_dasm;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "I80186"); break;
 
 		default:
@@ -707,19 +693,16 @@ void i186_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_I188)
-/**************************************************************************
- * CPU-specific get_info/set_info
- **************************************************************************/
 
 void i188_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_EXECUTE:						info->execute = i186_execute;			break;
 		case CPUINFO_PTR_DISASSEMBLE_NEW:				info->disassemble_new = i186_dasm;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "I80188"); break;
 
 		default:
@@ -731,21 +714,18 @@ void i188_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if defined(INCLUDE_V20) && (HAS_V20)
-/**************************************************************************
- * CPU-specific get_info/set_info
- **************************************************************************/
 
 void v20_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_INIT:							info->init = v30_init;					break;
 		case CPUINFO_PTR_RESET:							info->reset = v30_reset;				break;
 		case CPUINFO_PTR_EXECUTE:						info->execute = v30_execute;			break;
 		case CPUINFO_PTR_DISASSEMBLE_NEW:				info->disassemble_new = v30_dasm;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "V20"); break;
 		case CPUINFO_STR_FLAGS:
 			I.flags = CompressFlags();
@@ -777,21 +757,18 @@ void v20_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if defined(INCLUDE_V20) && (HAS_V30)
-/**************************************************************************
- * CPU-specific get_info/set_info
- **************************************************************************/
 
 void v30_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_INIT:							info->init = v30_init;					break;
 		case CPUINFO_PTR_RESET:							info->reset = v30_reset;				break;
 		case CPUINFO_PTR_EXECUTE:						info->execute = v30_execute;			break;
 		case CPUINFO_PTR_DISASSEMBLE_NEW:				info->disassemble_new = v30_dasm;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "V30"); break;
 		case CPUINFO_STR_FLAGS:
 			I.flags = CompressFlags();
@@ -823,21 +800,18 @@ void v30_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if defined(INCLUDE_V20) && (HAS_V33)
-/**************************************************************************
- * CPU-specific get_info/set_info
- **************************************************************************/
 
 void v33_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_INIT:							info->init = v33_init;					break;
 		case CPUINFO_PTR_RESET:							info->reset = v33_reset;				break;
 		case CPUINFO_PTR_EXECUTE:						info->execute = v33_execute;			break;
 		case CPUINFO_PTR_DISASSEMBLE_NEW:				info->disassemble_new = v33_dasm;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "V33"); break;
 		case CPUINFO_STR_FLAGS:
 			I.flags = CompressFlags();

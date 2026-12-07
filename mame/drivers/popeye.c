@@ -1,22 +1,20 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Couriersud
-/***************************************************************************
-
-Popeye  (c) 1982 Nintendo
-
-driver by Marc Lafontaine
-
-To enter service mode, reset keeping the service button pressed.
-
-Notes:
-- The main set has a protection device mapped at E000/E001. The second set
-  (which is the same revision of the program code) has the protection disabled
-  in a very clean way, so I don't know if it's an original (without the
-  protection device to save costs), or a very well done bootleg.
-- The bootleg derives from a different revision of the program code which we
-  don't have.
-
-***************************************************************************/
+/*
+ * Popeye  (c) 1982 Nintendo
+ *
+ * driver by Marc Lafontaine
+ *
+ * To enter service mode, reset keeping the service button pressed.
+ *
+ * Notes:
+ * - The main set has a protection device mapped at E000/E001. The second set
+ *   (which is the same revision of the program code) has the protection disabled
+ *   in a very clean way, so I don't know if it's an original (without the
+ *   protection device to save costs), or a very well done bootleg.
+ * - The bootleg derives from a different revision of the program code which we
+ *   don't have.
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -305,7 +303,7 @@ INPUT_PORTS_START( popeye )
 	PORT_DIPSETTING(    0x40, "Nintendo" )
 	PORT_DIPSETTING(    0x20, "Nintendo Co.,Ltd" )
 	PORT_DIPSETTING(    0x60, "Nintendo of America" )
-//  PORT_DIPSETTING(    0x00, "Nintendo of America" )
+/* PORT_DIPSETTING(    0x00, "Nintendo of America" ) */
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* scans DSW1 one bit at a time */
 
 	PORT_START	/* DSW1 (FAKE - appears as bit 7 of DSW0, see code below) */
@@ -389,7 +387,7 @@ INPUT_PORTS_START( popeyef )
 	PORT_DIPSETTING(    0x40, "Nintendo" )
 	PORT_DIPSETTING(    0x20, "Nintendo Co.,Ltd" )
 	PORT_DIPSETTING(    0x60, "Nintendo of America" )
-//  PORT_DIPSETTING(    0x00, "Nintendo of America" )
+/* PORT_DIPSETTING(    0x00, "Nintendo of America" ) */
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* scans DSW1 one bit at a time */
 
 	PORT_START	/* DSW1 (FAKE - appears as bit 7 of DSW0, see code below) */
@@ -533,12 +531,6 @@ static MACHINE_DRIVER_START( popeyebl )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( skyskipr )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */

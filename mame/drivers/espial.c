@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Brad Oliver
-/***************************************************************************
-
- Espial hardware games
-
-Espial: The Orca logo is displayed, but looks to be "blacked out" via the
-        color proms by having 0x1c & 0x1d set to black.
-
-***************************************************************************/
+/*
+ *  Espial hardware games
+ *
+ * Espial: The Orca logo is displayed, but looks to be "blacked out" via the
+ *         color proms by having 0x1c & 0x1d set to black.
+ */
 
 #include "driver.h"
 #include "espial.h"
@@ -100,8 +98,10 @@ static ADDRESS_MAP_START( espial_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-/* there are a lot of unmapped reads from all over memory as the
-   code uses POP instructions in a delay loop */
+/*
+ * there are a lot of unmapped reads from all over memory as the
+ * code uses POP instructions in a delay loop
+ */
 static ADDRESS_MAP_START( netwars_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x5800, 0x5fff) AM_READ(MRA8_RAM)
@@ -361,12 +361,6 @@ static MACHINE_DRIVER_START( netwars )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( espial )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */

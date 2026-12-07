@@ -1,162 +1,152 @@
 // license:BSD-3-Clause
 // copyright-holders:Mirko Buffoni, Nicola Salmoria, Tomasz Slanina
-/***************************************************************************
-
-Prebillian        (c) 1986 Taito
-Hot Smash         (c) 1987 Taito
-Super Qix         (c) 1987 Taito
-Perestroika Girls (c) 1994 Promat (hack of Super Qix)
-
-driver by Mirko Buffoni, Nicola Salmoria, Tomasz Slanina
-
-Super Qix is a later revision of the hardware, featuring a bitmap layer that
-is not present in the earlier games. It also has two 8910, while the earlier
-games have one 8910 + a sample player.
-
-Notes:
-- All versions of the hardware have four 64kx4 DRAMs near the video roms;
-  the gfx hardware draws to this as a backing framebuffer for sprites and
-  background layer during display. This ram is not tested, or even testable
-  by the z80. See http://www.jammarcade.net/tag/super-qix/
-  Super Qix: 6S and 6R are the BG framebuffer
-             5P and 5M are the Sprite framebuffer
-
-Super Qix:
-- The sq07.ic108 ROM came from a bootleg where the 8751 MCU was replaced by an
-  8031 MCU plus an external ROM (i.e. the sqixb1 romset). The 8031 ROM was bad
-  (bit 3 was stuck high). It was originally recovered by carefully checking
-  the disassembly, and this repair was later verified from another dump of an
-  intact chip to be correct. The majority of the bootleg 8031 MCU code matches
-  the deprotected sqix b03__03.l2 MCU code, implying the sq07.ic108 8031 MCU
-  code ROM was derived from code dumped from an original Taito b03__03.l2 8751
-  MCU somehow.
-  The bootleg MCU code is different from the original b03__03.l2 MCU since
-  an 8031 when running in external ROM mode cannot use ports 0 or 2, hence
-  the code was extensively patched by the bootleggers to avoid use of those
-  ports, by adding an additional multiplexer to port 1, and moving various
-  read and write pins around.
-  An important note about the sqixb1 bootleg pcb: the SOCKET on the pcb for
-  sq07.ic108 is populated backwards compared to the way the ROM will fit into
-  it! This is probably the cause of the bad bit 3 in the original dump in MAME
-  (due to someone inserting and powering the chip backwards) and is definitely
-  the cause of at least one other ROM failure during a repair. Be aware of
-  this, if you find or own one of these PCBs!
-  On certain pcbs the rom may be labeled just '7' rather than 'sq07'.
-  The 8031 may have a capacitor or diode (unclear?) between vcc and p1.2 for an
-  unknown reason. Some pcbs have it, some do not.
-
-- The MCU sends some ID to the Z80 on startup, but the Z80 happily ignores it.
-  This happens in all sets. There appears to be code that would check part of
-  the MCU init sequence ($5973 onwards), but it doesn't seem to be called.
-
-- sqixr0 (World/Japan V1.0) (and sqixb1 which is the exact same ROMs but the
-  8751 MCU replaced with an 8031) has a bug with coin lockout: it is activated
-  after inserting 10 coins instead of 9.
-  This is fixed in World/Japan V1.1, V1.2 and the US set.
-  In addition, the polarity of the coin lockout on V1.0 (and sqixb1) is
-  flat-out reversed, so the pcb will not work in a standard JAMMA harness with
-  coin lockouts without inverting JAMMA pins K and/or 9. The hack below on V1.0
-  pcbs with the two wires connecting to IC 7H may have been a workaround which
-  involved a customized JAMMA connector/harness. How exactly is unclear.
-
-- All Taito Super Qix PCBS are part M6100237A, and have a wiring hack on top of
-  component 7H (a 74LS86 Quad XOR gate):
-  (reference: 74LS86 pins 4, 5 and 12 are 2A, 2B and 4A respectively, none are
-  outputs)
-  The V1.0 PCBs have two greenwires running on the back of the pcb, connected
-  from 7H pins 4 and 5, to JAMMA pins e (GND) and d (unused) respectively.
-  This implies there was a hack done on the JAMMA harness connector itself
-  (possibly to invert the coin lockout value using one of the XOR gates
-  at 7H (or perhaps 7H controls the coin lockouts themselves?)) but what
-  exactly the hack does is unclear without further tracing.
-
-  The V1.1, V1.2 and US PCBS have two resistors from VCC to GND forming a
-  voltage divider on top of 7H, the resistor from VCC/Pin 14 to Common is
-  22KOhms, the other resistor is also 22KOhms and seems to connect to
-  GND/Pin 7. The center of the two resistors connects to one end of a 0.1uf
-  capacitor and also to 7H pin 4, the other end of the capacitor connects to
-  7H pin 12.
-  This implies some sort of brief/reset pulse generation or filter on pin 12,
-  or more likely some abuse of the TTL input hysteresis of the 74LS86 IC itself
-  such that transitions of pin 12 cause transitions on pin 4 as well, or similar.
-  Again, what exactly this accomplishes is unclear without further tracing.
-
-- sqixb2 is a bootleg of sqixb1, with the MCU removed.
-
-- Prebillian controls: (from the Japanese flyer):
-  - pullout plunger for shot power (there's no on-screen power indicator in the game)
-  - dial for aiming
-  - button (fire M powerup, high score initials)
-  They are mapped a bit differently in MAME. BUTTON1 simlates pulling out the
-  plunger and releasing it. The plunger strength is controlled by an analog input
-  (by default mapped to up/down arrows) and shown on screen. The dial is mapped
-  as expected. The button is mapped on BUTTON2. BUTTON3 is also recognized by the
-  game when entering initials, but was probably not present in the cabinet.
-
-
-TODO:
-- The way we generate NMI in sqix doesn't make much sense, but is a workaround
-  for the slow gameplay you would otherwise get. Some interaction with vblank?
-
-- I'm not sure about the NMI ack at 0418 in the original sqix, but the game hangs
-  at the end of a game without it. Note that the bootleg replaces that call with
-  something else.
-
-
-Prebillian :
-------------
-
-PCB Layout (Prebillian, from The Guru ( http://unemulated.emuunlim.com/ )
-
- M6100211A
- -------------------------------------------------------------------
- |                    HM50464                                       |
- |  6                 HM50464                                       |
- |  5                 HM50464                               6116    |
- |  4                 HM50464                                       |
- |                                                                  |
- |                                                                  |
- |                                                               J  |
- |                                            68705P5 SW1(8)        |
- |               6264                                            A  |
- |                                              3     SW2(8)        |
- |                                                               M  |
- |                                                                  |
- |                                                               M  |
- |                                                                  |
- |                                   2                           A  |
- |                                                                  |
- |                                   1                              |
- |                                                                  |
- |                                   Z80B            AY-3-8910      |
- | 12MHz                                                            |
- --------------------------------------------------------------------
-
-Notes:
-       Vertical Sync: 60Hz
-         Horiz. Sync: 15.67kHz
-         Z80B Clock : 5.995MHz
-     AY-3-8910 Clock: 1.499MHz
-
-
-
-Hot (Vs) Smash :
-----------------
-
-Dips (not verified):
-
-DSW1 stored @ $f236
-76------ coin a
---54---- coin b
-----3--- stored @ $f295 , tested @ $2a3b
-------1- code @ $03ed, stored @ $f253 (flip screen)
-
-DSW2 stored @ $f237
----4---- code @ $03b4, stored @ $f290
-----32-- code @ $03d8, stored @ $f293 (3600/5400/2400/1200  -> bonus  ?)
-------10 code @ $03be, stored @ $f291/92 (8,8/0,12/16,6/24,4 -> difficulty ? )
-
-***************************************************************************/
+/*
+ * Prebillian        (c) 1986 Taito
+ * Hot Smash         (c) 1987 Taito
+ * Super Qix         (c) 1987 Taito
+ * Perestroika Girls (c) 1994 Promat (hack of Super Qix)
+ *
+ * driver by Mirko Buffoni, Nicola Salmoria, Tomasz Slanina
+ *
+ * Super Qix is a later revision of the hardware, featuring a bitmap layer that
+ * is not present in the earlier games. It also has two 8910, while the earlier
+ * games have one 8910 + a sample player.
+ *
+ * Notes:
+ * - All versions of the hardware have four 64kx4 DRAMs near the video roms;
+ *   the gfx hardware draws to this as a backing framebuffer for sprites and
+ *   background layer during display. This ram is not tested, or even testable
+ *   by the z80. See http://www.jammarcade.net/tag/super-qix/
+ *   Super Qix: 6S and 6R are the BG framebuffer
+ *              5P and 5M are the Sprite framebuffer
+ *
+ * Super Qix:
+ * - The sq07.ic108 ROM came from a bootleg where the 8751 MCU was replaced by an
+ *   8031 MCU plus an external ROM (i.e. the sqixb1 romset). The 8031 ROM was bad
+ *   (bit 3 was stuck high). It was originally recovered by carefully checking
+ *   the disassembly, and this repair was later verified from another dump of an
+ *   intact chip to be correct. The majority of the bootleg 8031 MCU code matches
+ *   the deprotected sqix b03__03.l2 MCU code, implying the sq07.ic108 8031 MCU
+ *   code ROM was derived from code dumped from an original Taito b03__03.l2 8751
+ *   MCU somehow.
+ *   The bootleg MCU code is different from the original b03__03.l2 MCU since
+ *   an 8031 when running in external ROM mode cannot use ports 0 or 2, hence
+ *   the code was extensively patched by the bootleggers to avoid use of those
+ *   ports, by adding an additional multiplexer to port 1, and moving various
+ *   read and write pins around.
+ *   An important note about the sqixb1 bootleg pcb: the SOCKET on the pcb for
+ *   sq07.ic108 is populated backwards compared to the way the ROM will fit into
+ *   it! This is probably the cause of the bad bit 3 in the original dump in MAME
+ *   (due to someone inserting and powering the chip backwards) and is definitely
+ *   the cause of at least one other ROM failure during a repair. Be aware of
+ *   this, if you find or own one of these PCBs!
+ *   On certain pcbs the rom may be labeled just '7' rather than 'sq07'.
+ *   The 8031 may have a capacitor or diode (unclear?) between vcc and p1.2 for an
+ *   unknown reason. Some pcbs have it, some do not.
+ *
+ * - The MCU sends some ID to the Z80 on startup, but the Z80 happily ignores it.
+ *   This happens in all sets. There appears to be code that would check part of
+ *   the MCU init sequence ($5973 onwards), but it doesn't seem to be called.
+ *
+ * - sqixr0 (World/Japan V1.0) (and sqixb1 which is the exact same ROMs but the
+ *   8751 MCU replaced with an 8031) has a bug with coin lockout: it is activated
+ *   after inserting 10 coins instead of 9.
+ *   This is fixed in World/Japan V1.1, V1.2 and the US set.
+ *   In addition, the polarity of the coin lockout on V1.0 (and sqixb1) is
+ *   flat-out reversed, so the pcb will not work in a standard JAMMA harness with
+ *   coin lockouts without inverting JAMMA pins K and/or 9. The hack below on V1.0
+ *   pcbs with the two wires connecting to IC 7H may have been a workaround which
+ *   involved a customized JAMMA connector/harness. How exactly is unclear.
+ *
+ * - All Taito Super Qix PCBS are part M6100237A, and have a wiring hack on top of
+ *   component 7H (a 74LS86 Quad XOR gate):
+ *   (reference: 74LS86 pins 4, 5 and 12 are 2A, 2B and 4A respectively, none are
+ *   outputs)
+ *   The V1.0 PCBs have two greenwires running on the back of the pcb, connected
+ *   from 7H pins 4 and 5, to JAMMA pins e (GND) and d (unused) respectively.
+ *   This implies there was a hack done on the JAMMA harness connector itself
+ *   (possibly to invert the coin lockout value using one of the XOR gates
+ *   at 7H (or perhaps 7H controls the coin lockouts themselves?)) but what
+ *   exactly the hack does is unclear without further tracing.
+ *
+ *   The V1.1, V1.2 and US PCBS have two resistors from VCC to GND forming a
+ *   voltage divider on top of 7H, the resistor from VCC/Pin 14 to Common is
+ *   22KOhms, the other resistor is also 22KOhms and seems to connect to
+ *   GND/Pin 7. The center of the two resistors connects to one end of a 0.1uf
+ *   capacitor and also to 7H pin 4, the other end of the capacitor connects to
+ *   7H pin 12.
+ *   This implies some sort of brief/reset pulse generation or filter on pin 12,
+ *   or more likely some abuse of the TTL input hysteresis of the 74LS86 IC itself
+ *   such that transitions of pin 12 cause transitions on pin 4 as well, or similar.
+ *   Again, what exactly this accomplishes is unclear without further tracing.
+ *
+ * - sqixb2 is a bootleg of sqixb1, with the MCU removed.
+ *
+ * - Prebillian controls: (from the Japanese flyer):
+ *   - pullout plunger for shot power (there's no on-screen power indicator in the game)
+ *   - dial for aiming
+ *   - button (fire M powerup, high score initials)
+ *   They are mapped a bit differently in MAME. BUTTON1 simlates pulling out the
+ *   plunger and releasing it. The plunger strength is controlled by an analog input
+ *   (by default mapped to up/down arrows) and shown on screen. The dial is mapped
+ *   as expected. The button is mapped on BUTTON2. BUTTON3 is also recognized by the
+ *   game when entering initials, but was probably not present in the cabinet.
+ *
+ * TODO:
+ * - The way we generate NMI in sqix doesn't make much sense, but is a workaround
+ *   for the slow gameplay you would otherwise get. Some interaction with vblank?
+ *
+ * - I'm not sure about the NMI ack at 0418 in the original sqix, but the game hangs
+ *   at the end of a game without it. Note that the bootleg replaces that call with
+ *   something else.
+ *
+ * Prebillian :
+ *
+ * PCB Layout (Prebillian, from The Guru ( http://unemulated.emuunlim.com/ )
+ *
+ *  M6100211A
+ *  |                    HM50464                                       |
+ *  |  6                 HM50464                                       |
+ *  |  5                 HM50464                               6116    |
+ *  |  4                 HM50464                                       |
+ *  |                                                                  |
+ *  |                                                                  |
+ *  |                                                               J  |
+ *  |                                            68705P5 SW1(8)        |
+ *  |               6264                                            A  |
+ *  |                                              3     SW2(8)        |
+ *  |                                                               M  |
+ *  |                                                                  |
+ *  |                                                               M  |
+ *  |                                                                  |
+ *  |                                   2                           A  |
+ *  |                                                                  |
+ *  |                                   1                              |
+ *  |                                                                  |
+ *  |                                   Z80B            AY-3-8910      |
+ *  | 12MHz                                                            |
+ *
+ * Notes:
+ *        Vertical Sync: 60Hz
+ *          Horiz. Sync: 15.67kHz
+ *          Z80B Clock : 5.995MHz
+ *      AY-3-8910 Clock: 1.499MHz
+ *
+ * Hot (Vs) Smash :
+ *
+ * Dips (not verified):
+ *
+ * DSW1 stored @ $f236
+ * 76------ coin a
+ * --54---- coin b
+ * ----3--- stored @ $f295 , tested @ $2a3b
+ * ------1- code @ $03ed, stored @ $f253 (flip screen)
+ *
+ * DSW2 stored @ $f237
+ * ---4---- code @ $03b4, stored @ $f290
+ * ----32-- code @ $03d8, stored @ $f293 (3600/5400/2400/1200  -> bonus  ?)
+ * ------10 code @ $03be, stored @ $f291/92 (8,8/0,12/16,6/24,4 -> difficulty ? )
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -204,40 +194,38 @@ static WRITE8_HANDLER( pbillian_sample_trigger_w )
 	while (end < 0x8000 && samplebuf[end] != (0xff^0x80))
 		end++;
 
-	sample_start_raw(0, samplebuf + start, end - start, 5000, 0); // 5khz ?
+	sample_start_raw(0, samplebuf + start, end - start, 5000, 0); /* 5khz ? */
 }
 
 
 
-/**************************************************************************
-
-Z80 <-> 8751 communication
-
-This is quite hackish, because the communication protocol is not very clear.
-Add to that that we are not sure the 8751 is behaving 100% correctly because
-the ROM was bad...
-
-The Z80 acts this way:
-- wait for 8910 #0 port B, bit 6 to be 0
-- write command for MCU to 8910 #1 port B
-- read port 0408
-- wait for 8910 #0 port B, bit 6 to be 1
-- read answer from MCU from 8910 #1 port B
-- read port 0408
-
-also, in other places it waits for 8910 #0 port B, bit 7 to be 0
-
-The MCU acts this way:
-- write FF to latch
-- fiddle with port 1
-- wait for IN2 bit 7 to be 1
-- read command from latch
-- process command
-- fiddle with port 1
-- write answer to latch
-- wait for IN2 bit 7 to be 1
-
-**************************************************************************/
+/*
+ * Z80 <-> 8751 communication
+ *
+ * This is quite hackish, because the communication protocol is not very clear.
+ * Add to that that we are not sure the 8751 is behaving 100% correctly because
+ * the ROM was bad...
+ *
+ * The Z80 acts this way:
+ * - wait for 8910 #0 port B, bit 6 to be 0
+ * - write command for MCU to 8910 #1 port B
+ * - read port 0408
+ * - wait for 8910 #0 port B, bit 6 to be 1
+ * - read answer from MCU from 8910 #1 port B
+ * - read port 0408
+ *
+ * also, in other places it waits for 8910 #0 port B, bit 7 to be 0
+ *
+ * The MCU acts this way:
+ * - write FF to latch
+ * - fiddle with port 1
+ * - wait for IN2 bit 7 to be 1
+ * - read command from latch
+ * - process command
+ * - fiddle with port 1
+ * - write answer to latch
+ * - wait for IN2 bit 7 to be 1
+ */
 
 static UINT8 port2, bl_port1, bl_fake_port2, bl_port3_out, from_mcu, from_z80;
 static int from_mcu_pending, from_z80_pending, invert_coin_lockout;
@@ -337,12 +325,11 @@ static READ8_HANDLER( mcu_port3_r )
 	return from_z80;
 }
 
-/*
+/**
  * The 8031 bootleg cannot use the ports 0 and 2 with an external ROM: the
  * low 4 bits of port 1 emulate the port 2 latch, the high 4 bits drive a
  * multiplexer for the port 3 input and a latch for the port 3 output.
  */
-
 static void bootleg_mcu_port1_callback(int data)
 {
 	int changed = bl_port1 ^ data;
@@ -400,18 +387,11 @@ WRITE8_HANDLER( bootleg_flipscreen_w )
 }
 
 
-/***************************************************************************
-
- Hot Smash 68705 protection interface
-
-***************************************************************************/
-
-/*
+/**
  * This wrapper routine is necessary because the dial is not connected to an
  * hardware counter as usual, but the DIR and CLOCK inputs are directly
  * connected to the 68705 which acts as a counter.
  */
-
 int read_dial(int player)
 {
 	int newpos;
@@ -428,7 +408,7 @@ int read_dial(int player)
 
 	if (player == 0)
 		return ((oldpos[player] & 1) << 2) | (sign[player] << 3);
-	else	// player == 1
+	else	/* player == 1 */
 		return ((oldpos[player] & 1) << 3) | (sign[player] << 2);
 }
 
@@ -452,20 +432,20 @@ logerror("68705 sends answer %02x\n",data);
 
 
 /*
- *  Port C connections:
- *  (all lines active low)
+ * Port C connections:
+ * (all lines active low)
  *
- *  0-2 W  select I/O; inputs are read from port A, outputs are written to port B
- *         000  dsw A (I)
- *         001  dsw B (I)
- *         010  not used
- *         011  from Z80 (I)
- *         100  not used
- *         101  to Z80 (O)
- *         110  P1 dial input (I)
- *         111  P2 dial input (I)
- *  3   W  clocks the active latch
- *  4-7 W  not used
+ * 0-2 W  select I/O; inputs are read from port A, outputs are written to port B
+ *        000  dsw A (I)
+ *        001  dsw B (I)
+ *        010  not used
+ *        011  from Z80 (I)
+ *        100  not used
+ *        101  to Z80 (O)
+ *        110  P1 dial input (I)
+ *        111  P2 dial input (I)
+ * 3   W  clocks the active latch
+ * 4-7 W  not used
  */
 
 static UINT8 portA_in, portB_out, portC;
@@ -493,18 +473,18 @@ WRITE8_HANDLER( hotsmash_68705_portC_w )
 	{
 		switch (data & 0x07)
 		{
-			case 0x0:	// dsw A
+			case 0x0:	/* dsw A */
 				portA_in = readinputport(0);
 				break;
 
-			case 0x1:	// dsw B
+			case 0x1:	/* dsw B */
 				portA_in = readinputport(1);
 				break;
 
 			case 0x2:
 				break;
 
-			case 0x3:	// command from Z80
+			case 0x3:	/* command from Z80 */
 				portA_in = from_z80;
 logerror("%04x: z80 reads command %02x\n",activecpu_get_pc(),from_z80);
 				break;
@@ -512,7 +492,7 @@ logerror("%04x: z80 reads command %02x\n",activecpu_get_pc(),from_z80);
 			case 0x4:
 				break;
 
-			case 0x5:	// answer to Z80
+			case 0x5:	/* answer to Z80 */
 				timer_set(TIME_NOW, portB_out, delayed_mcu_z80_w);
 				break;
 
@@ -543,12 +523,6 @@ static READ8_HANDLER(hotsmash_ay_port_a_r)
 {
 	return readinputport(2) | ((from_mcu_pending^1) << 7);
 }
-
-/**************************************************************************
-
-pbillian MCU simulation
-
-**************************************************************************/
 
 static WRITE8_HANDLER( pbillian_z80_mcu_w )
 {
@@ -599,10 +573,10 @@ static ADDRESS_MAP_START( pbillian_port_map, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x0408, 0x0408) AM_READ(pbillian_from_mcu_r)
 	AM_RANGE(0x0408, 0x0408) AM_WRITE(pbillian_z80_mcu_w)
 	AM_RANGE(0x0410, 0x0410) AM_WRITE(pbillian_0410_w)
-	AM_RANGE(0x0418, 0x0418) AM_READ(MRA8_NOP)  //?
-	AM_RANGE(0x0419, 0x0419) AM_WRITE(MWA8_NOP)  //? watchdog ?
+	AM_RANGE(0x0418, 0x0418) AM_READ(MRA8_NOP)  /* ? */
+	AM_RANGE(0x0419, 0x0419) AM_WRITE(MWA8_NOP)  /* ? watchdog ? */
 	AM_RANGE(0x041a, 0x041a) AM_WRITE(pbillian_sample_trigger_w)
-	AM_RANGE(0x041b, 0x041b) AM_READ(MRA8_NOP)  // input related? but probably not used
+	AM_RANGE(0x041b, 0x041b) AM_READ(MRA8_NOP)  /* input related? but probably not used */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( pbillianb_port_map, ADDRESS_SPACE_IO, 8 )
@@ -629,10 +603,10 @@ static ADDRESS_MAP_START( hotsmash_port_map, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x0408, 0x0408) AM_READ(hotsmash_from_mcu_r)
 	AM_RANGE(0x0408, 0x0408) AM_WRITE(hotsmash_z80_mcu_w)
 	AM_RANGE(0x0410, 0x0410) AM_WRITE(pbillian_0410_w)
-	AM_RANGE(0x0418, 0x0418) AM_READ(MRA8_NOP)  //?
-	AM_RANGE(0x0419, 0x0419) AM_WRITE(MWA8_NOP)  //? watchdog ?
+	AM_RANGE(0x0418, 0x0418) AM_READ(MRA8_NOP)  /* ? */
+	AM_RANGE(0x0419, 0x0419) AM_WRITE(MWA8_NOP)  /* ? watchdog ? */
 	AM_RANGE(0x041a, 0x041a) AM_WRITE(pbillian_sample_trigger_w)
-	AM_RANGE(0x041b, 0x041b) AM_READ(MRA8_NOP)  // input related? but probably not used
+	AM_RANGE(0x041b, 0x041b) AM_READ(MRA8_NOP)  /* input related? but probably not used */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sqix_port_map, ADDRESS_SPACE_IO, 8 )
@@ -678,7 +652,7 @@ ADDRESS_MAP_END
 
 /* I8751 memory handlers */
 static ADDRESS_MAP_START( mcu_map, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x0fff) AM_RAM	AM_REGION(REGION_CPU2, 0) // AM_ROM
+	AM_RANGE(0x0000, 0x0fff) AM_RAM	AM_REGION(REGION_CPU2, 0) /* AM_ROM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( mcu_io_map, ADDRESS_SPACE_IO, 8 )
@@ -756,14 +730,14 @@ INPUT_PORTS_START( pbillian )
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_SPECIAL )
 
 	PORT_START
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON3 )	// high score initials
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 )	// fire (M powerup) + high score initials
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_COCKTAIL	// high score initials
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_COCKTAIL	// fire (M powerup) + high score initials
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON3 )	/* high score initials */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 )	/* fire (M powerup) + high score initials */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_COCKTAIL	/* high score initials */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_COCKTAIL	/* fire (M powerup) + high score initials */
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_SPECIAL )	// mcu status (pending mcu->z80)
-	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_SPECIAL )	// mcu status (pending z80->mcu)
+	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* mcu status (pending mcu->z80) */
+	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* mcu status (pending z80->mcu) */
 
 	PORT_START
 	PORT_BIT( 0x3f, 0x00, IPT_PADDLE_V  ) PORT_MINMAX(0,0x3f) PORT_SENSITIVITY(30) PORT_KEYDELTA(3) PORT_CENTERDELTA(0) PORT_REVERSE
@@ -830,17 +804,17 @@ INPUT_PORTS_START( pbillianb )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
-	PORT_START // ay port B (register F)
+	PORT_START /* ay port B (register F) */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SERVICE1 )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN ) // hblank?
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* hblank? */
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_VBLANK )
 
-	PORT_START // 0xc06: both players in upright, player 1 in cocktail
+	PORT_START /* 0xc06: both players in upright, player 1 in cocktail */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT )
@@ -850,7 +824,7 @@ INPUT_PORTS_START( pbillianb )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED )
 
-	PORT_START // 0xc07: player 2 in cocktail
+	PORT_START /* 0xc07: player 2 in cocktail */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_COCKTAIL
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_COCKTAIL
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_COCKTAIL
@@ -860,15 +834,15 @@ INPUT_PORTS_START( pbillianb )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED )
 
-	PORT_START // ay port A (register E)
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNUSED )     // N/C
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 )    // P1 fire (M powerup) + high score initials
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNUSED )     // N/C
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_COCKTAIL  // P2 fire (M powerup) + high score initials
+	PORT_START /* ay port A (register E) */
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNUSED )     /* N/C */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 )    /* P1 fire (M powerup) + high score initials */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNUSED )     /* N/C */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_COCKTAIL  /* P2 fire (M powerup) + high score initials */
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_UNKNOWN ) // z80 and mcu semaphores of the parent, it needs to be high in this MCU-less bootleg
+	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_UNKNOWN ) /* z80 and mcu semaphores of the parent, it needs to be high in this MCU-less bootleg */
 INPUT_PORTS_END
 
 
@@ -926,10 +900,10 @@ INPUT_PORTS_START( hotsmash )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SERVICE1 )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_START1 )
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_COIN2 )//$49c
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_COIN1 )//$42d
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_COIN2 ) /* $49c */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_COIN1 ) /* $42d */
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_SPECIAL )	// mcu status (0 = pending mcu->z80)
+	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* mcu status (0 = pending mcu->z80) */
 
 	PORT_START
 	PORT_BIT( 0xff, 0x00, IPT_DIAL ) PORT_SENSITIVITY(15) PORT_KEYDELTA(30) PORT_CENTERDELTA(0) PORT_PLAYER(1)
@@ -992,10 +966,10 @@ INPUT_PORTS_START( superqix )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_START2 )
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE1 )	// doesn't work in bootleg
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE1 )	/* doesn't work in bootleg */
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_SPECIAL )	// Z80 status (pending z80->mcu)
+	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* Z80 status (pending z80->mcu) */
 
 	PORT_START
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_4WAY
@@ -1014,8 +988,8 @@ INPUT_PORTS_START( superqix )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_4WAY PORT_COCKTAIL
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_COCKTAIL
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_SPECIAL )	// mcu status (pending mcu->z80)
-	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_SPECIAL )	// mcu status (pending z80->mcu)
+	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* mcu status (pending mcu->z80) */
+	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* mcu status (pending z80->mcu) */
 INPUT_PORTS_END
 
 
@@ -1300,19 +1274,13 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( pbillian )
 	ROM_REGION( 0x018000, REGION_CPU1, 0 )
 	ROM_LOAD( "mitsubishi__electric__1.m5l27256k.6bc", 0x00000, 0x08000, CRC(d379fe23) SHA1(e147a9151b1cdeacb126d9713687bd0aa92980ac) )
 	ROM_LOAD( "mitsubishi__electric__2.m5l27128k.6d",  0x14000, 0x04000, CRC(1af522bc) SHA1(83e002dc831bfcedbd7096b350c9b34418b79674) )
 
-	ROM_REGION( 0x0800, REGION_CPU2, 0 ) // internal 68705P5 MCU code
-	ROM_LOAD( "mitsubishi__electric__7.mc68705p5s.7k", 0x0000, 0x0800, CRC(03de0c74) SHA1(ee2bc8be9bab9557c6776b996b85ed6f32300b47) ) // dumped from actual decapped MCU
+	ROM_REGION( 0x0800, REGION_CPU2, 0 ) /* internal 68705P5 MCU code */
+	ROM_LOAD( "mitsubishi__electric__7.mc68705p5s.7k", 0x0000, 0x0800, CRC(03de0c74) SHA1(ee2bc8be9bab9557c6776b996b85ed6f32300b47) ) /* dumped from actual decapped MCU */
 
 	ROM_REGION( 0x8000, REGION_SOUND1, 0 )
 	ROM_LOAD( "mitsubishi__electric__3.m5l27256k.7h", 0x0000, 0x08000, CRC(3f9bc7f1) SHA1(0b0c2ec3bea6a7f3fc6c0c8b750318f3f9ec3d1f) )
@@ -1325,24 +1293,24 @@ ROM_END
 
 ROM_START( pbillianb )
 	ROM_REGION( 0x018000, REGION_CPU1, 0 )
-	ROM_LOAD( "1", 0x00000, 0x08000, CRC(cd8e34f0) SHA1(6598a594b4e305a6139d03e6d1d564c093da713a) ) // different
-	ROM_LOAD( "2", 0x10000, 0x08000, CRC(e60a2cb0) SHA1(949bb7ff5df36ee10d910a33f595e6a90350304e) ) // 2nd half identical to the corresponding ROM of the parent
+	ROM_LOAD( "1", 0x00000, 0x08000, CRC(cd8e34f0) SHA1(6598a594b4e305a6139d03e6d1d564c093da713a) ) /* different */
+	ROM_LOAD( "2", 0x10000, 0x08000, CRC(e60a2cb0) SHA1(949bb7ff5df36ee10d910a33f595e6a90350304e) ) /* 2nd half identical to the corresponding ROM of the parent */
 
-	ROM_REGION( 0x8000, REGION_SOUND1, 0 ) // identical to the parent
-	ROM_LOAD( "3", 0x0000, 0x08000, CRC(3f9bc7f1) SHA1(0b0c2ec3bea6a7f3fc6c0c8b750318f3f9ec3d1f) ) // == mitsubishi__electric__3.m5l27256k.7h
+	ROM_REGION( 0x8000, REGION_SOUND1, 0 ) /* identical to the parent */
+	ROM_LOAD( "3", 0x0000, 0x08000, CRC(3f9bc7f1) SHA1(0b0c2ec3bea6a7f3fc6c0c8b750318f3f9ec3d1f) ) /* == mitsubishi__electric__3.m5l27256k.7h */
 
 	ROM_REGION( 0x018000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "4", 0x00000, 0x08000, CRC(9c08a072) SHA1(25f31fcf72216cf42528b07ad8c09113aa69861a) ) // == mitsubishi__electric__4.m5l27256k.1n
-	ROM_LOAD( "5", 0x08000, 0x08000, CRC(63f3437b) SHA1(a2234019bac27256692d4b059d39caaddfb9fb08) ) // 5 bytes different compared to mitsubishi__electric__5.m5l27256k.1r
-	ROM_LOAD( "6", 0x10000, 0x08000, CRC(33b855b0) SHA1(5a1df4f82fc0d6f78883b759fd61f395942645eb) ) // == mitsubishi__electric__6.m5l27256k.1t
+	ROM_LOAD( "4", 0x00000, 0x08000, CRC(9c08a072) SHA1(25f31fcf72216cf42528b07ad8c09113aa69861a) ) /* == mitsubishi__electric__4.m5l27256k.1n */
+	ROM_LOAD( "5", 0x08000, 0x08000, CRC(63f3437b) SHA1(a2234019bac27256692d4b059d39caaddfb9fb08) ) /* 5 bytes different compared to mitsubishi__electric__5.m5l27256k.1r */
+	ROM_LOAD( "6", 0x10000, 0x08000, CRC(33b855b0) SHA1(5a1df4f82fc0d6f78883b759fd61f395942645eb) ) /* == mitsubishi__electric__6.m5l27256k.1t */
 ROM_END
 
 ROM_START( hotsmash )
 	ROM_REGION( 0x018000, REGION_CPU1, 0 )
 	ROM_LOAD( "b18-04.6bc", 0x00000, 0x08000, CRC(981bde2c) SHA1(ebcc901a036cde16b33d534d423500d74523b781) )
 
-	ROM_REGION( 0x0800, REGION_CPU2, 0 ) // internal 68705P5 MCU code
-	ROM_LOAD( "b18-06.7k", 0x0000, 0x0800, CRC(67c0920a) SHA1(23a294892823d1d9216ea8ddfa9df1c8af149477) ) // dumped from actual decapped MCU, contains valid RESET & INT vectors, SWI & TIMER vectors are NOPs
+	ROM_REGION( 0x0800, REGION_CPU2, 0 ) /* internal 68705P5 MCU code */
+	ROM_LOAD( "b18-06.7k", 0x0000, 0x0800, CRC(67c0920a) SHA1(23a294892823d1d9216ea8ddfa9df1c8af149477) ) /* dumped from actual decapped MCU, contains valid RESET & INT vectors, SWI & TIMER vectors are NOPs */
 
 	ROM_REGION( 0x8000, REGION_SOUND1, 0 )
 	ROM_LOAD( "b18-05.7h", 0x0000, 0x08000, CRC(dab5e718) SHA1(6cf6486f283f5177dfdc657b1627fbfa3f0743e8) )
@@ -1358,14 +1326,14 @@ ROM_START( sqix )
 	ROM_LOAD( "b03__01-2.ef3", 0x00000, 0x08000, CRC(5ded636b) SHA1(827954001b4617b3bd439be75094d8dca06ea32b) )
 	ROM_LOAD( "b03__02.h3",    0x10000, 0x10000, CRC(9c23cb64) SHA1(7e04cb18cabdc0031621162cbc228cd95875a022) )
 
-	ROM_REGION( 0x1000, REGION_CPU2, 0 ) // internal I8751 MCU code
-	ROM_LOAD( "b03__03.l2", 0x00000, 0x1000, CRC(f0c3af2b) SHA1(6dce2175011b5c8d0f1bce433c53979841d5d1a4) ) // B03  03 C8751-88 MCU, dumped from actual decapped MCU
+	ROM_REGION( 0x1000, REGION_CPU2, 0 ) /* internal I8751 MCU code */
+	ROM_LOAD( "b03__03.l2", 0x00000, 0x1000, CRC(f0c3af2b) SHA1(6dce2175011b5c8d0f1bce433c53979841d5d1a4) ) /* B03  03 C8751-88 MCU, dumped from actual decapped MCU */
 
 	ROM_REGION( 0x08000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD( "b03__04.s8", 0x00000, 0x08000, CRC(f815ef45) SHA1(4189d455b6ccf3ae922d410fb624c4665203febf) )
 
 	ROM_REGION( 0x20000, REGION_GFX2, ROMREGION_DISPOSE )
-	ROM_LOAD( "taito_sq-iu3__lh231041__sharp_japan__8709_d.p8", 0x00000, 0x20000, CRC(b8d0c493) SHA1(ef5d62ef3835c7ae088a7aa98945f747130fe0ec) ) // Sharp LH231041 28 pin 128K x 8bit mask ROM
+	ROM_LOAD( "taito_sq-iu3__lh231041__sharp_japan__8709_d.p8", 0x00000, 0x20000, CRC(b8d0c493) SHA1(ef5d62ef3835c7ae088a7aa98945f747130fe0ec) ) /* Sharp LH231041 28 pin 128K x 8bit mask ROM */
 
 	ROM_REGION( 0x10000, REGION_GFX3, ROMREGION_DISPOSE )
 	ROM_LOAD( "b03__05.t8", 0x00000, 0x10000, CRC(df326540) SHA1(1fe025edcd38202e24c4e1005f478b6a88533453) )
@@ -1376,14 +1344,14 @@ ROM_START( sqixr1 )
 	ROM_LOAD( "b03__01-1.ef3", 0x00000, 0x08000, CRC(ad614117) SHA1(c461f00a2aecde1bc3860c15a3c31091b14665a2) )
 	ROM_LOAD( "b03__02.h3",    0x10000, 0x10000, CRC(9c23cb64) SHA1(7e04cb18cabdc0031621162cbc228cd95875a022) )
 
-	ROM_REGION( 0x1000, REGION_CPU2, 0 ) // internal I8751 MCU code
-	ROM_LOAD( "b03__03.l2", 0x00000, 0x1000, CRC(f0c3af2b) SHA1(6dce2175011b5c8d0f1bce433c53979841d5d1a4) ) // B03  03 C8751-88 MCU, dumped from actual decapped MCU
+	ROM_REGION( 0x1000, REGION_CPU2, 0 ) /* internal I8751 MCU code */
+	ROM_LOAD( "b03__03.l2", 0x00000, 0x1000, CRC(f0c3af2b) SHA1(6dce2175011b5c8d0f1bce433c53979841d5d1a4) ) /* B03  03 C8751-88 MCU, dumped from actual decapped MCU */
 
 	ROM_REGION( 0x08000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD( "b03__04.s8", 0x00000, 0x08000, CRC(f815ef45) SHA1(4189d455b6ccf3ae922d410fb624c4665203febf) )
 
 	ROM_REGION( 0x20000, REGION_GFX2, ROMREGION_DISPOSE )
-	ROM_LOAD( "taito_sq-iu3__lh231041__sharp_japan__8709_d.p8", 0x00000, 0x20000, CRC(b8d0c493) SHA1(ef5d62ef3835c7ae088a7aa98945f747130fe0ec) ) // Sharp LH231041 28 pin 128K x 8bit mask ROM
+	ROM_LOAD( "taito_sq-iu3__lh231041__sharp_japan__8709_d.p8", 0x00000, 0x20000, CRC(b8d0c493) SHA1(ef5d62ef3835c7ae088a7aa98945f747130fe0ec) ) /* Sharp LH231041 28 pin 128K x 8bit mask ROM */
 
 	ROM_REGION( 0x10000, REGION_GFX3, ROMREGION_DISPOSE )
 	ROM_LOAD( "b03__05.t8", 0x00000, 0x10000, CRC(df326540) SHA1(1fe025edcd38202e24c4e1005f478b6a88533453) )
@@ -1394,14 +1362,14 @@ ROM_START( sqixr0 )
 	ROM_LOAD( "b03__01.ef3", 0x00000, 0x08000, CRC(0888b7de) SHA1(de3e4637436de185f43d2ad4186d4cfdcd4d33d9) )
 	ROM_LOAD( "b03__02.h3",  0x10000, 0x10000, CRC(9c23cb64) SHA1(7e04cb18cabdc0031621162cbc228cd95875a022) )
 
-	ROM_REGION( 0x1000, REGION_CPU2, 0 ) // internal I8751 MCU code
-	ROM_LOAD( "b03__03.l2", 0x00000, 0x1000, CRC(f0c3af2b) SHA1(6dce2175011b5c8d0f1bce433c53979841d5d1a4) ) // B03 03 C8751-88 MCU, dumped from actual decapped MCU
+	ROM_REGION( 0x1000, REGION_CPU2, 0 ) /* internal I8751 MCU code */
+	ROM_LOAD( "b03__03.l2", 0x00000, 0x1000, CRC(f0c3af2b) SHA1(6dce2175011b5c8d0f1bce433c53979841d5d1a4) ) /* B03 03 C8751-88 MCU, dumped from actual decapped MCU */
 
 	ROM_REGION( 0x08000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD( "b03__04.s8", 0x00000, 0x08000, CRC(f815ef45) SHA1(4189d455b6ccf3ae922d410fb624c4665203febf) )
 
 	ROM_REGION( 0x20000, REGION_GFX2, ROMREGION_DISPOSE )
-	ROM_LOAD( "taito_sq-iu3__lh231041__sharp_japan__8709_d.p8", 0x00000, 0x20000, CRC(b8d0c493) SHA1(ef5d62ef3835c7ae088a7aa98945f747130fe0ec) ) // Sharp LH231041 28 pin 128K x 8bit mask ROM
+	ROM_LOAD( "taito_sq-iu3__lh231041__sharp_japan__8709_d.p8", 0x00000, 0x20000, CRC(b8d0c493) SHA1(ef5d62ef3835c7ae088a7aa98945f747130fe0ec) ) /* Sharp LH231041 28 pin 128K x 8bit mask ROM */
 
 	ROM_REGION( 0x10000, REGION_GFX3, ROMREGION_DISPOSE )
 	ROM_LOAD( "b03__05.t8", 0x00000, 0x10000, CRC(df326540) SHA1(1fe025edcd38202e24c4e1005f478b6a88533453) )
@@ -1412,14 +1380,14 @@ ROM_START( sqixu )
 	ROM_LOAD( "b03__06.ef3", 0x00000, 0x08000, CRC(4f59f7af) SHA1(6ea627ea8505cf8d1a5a1350258180c61fbd1ed9) )
 	ROM_LOAD( "b03__07.h3",  0x10000, 0x10000, CRC(4c417d4a) SHA1(de46551da1b27312dca40240a210e77595cf9dbd) )
 
-	ROM_REGION( 0x1000, REGION_CPU2, 0 ) // internal I8751 MCU code
-	ROM_LOAD( "b03__08.l2", 0x00000, 0x01000, CRC(7c338c0f) SHA1(b91468c881641f807067835b2dd490cd3e3c577e) ) // B03 08 C8751-88 MCU, dumped from actual decapped MCU, 3 bytes different from B03 03
+	ROM_REGION( 0x1000, REGION_CPU2, 0 ) /* internal I8751 MCU code */
+	ROM_LOAD( "b03__08.l2", 0x00000, 0x01000, CRC(7c338c0f) SHA1(b91468c881641f807067835b2dd490cd3e3c577e) ) /* B03 08 C8751-88 MCU, dumped from actual decapped MCU, 3 bytes different from B03 03 */
 
 	ROM_REGION( 0x08000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD( "b03__04.s8", 0x00000, 0x08000, CRC(f815ef45) SHA1(4189d455b6ccf3ae922d410fb624c4665203febf) )
 
 	ROM_REGION( 0x20000, REGION_GFX2, ROMREGION_DISPOSE )
-	ROM_LOAD( "taito_sq-iu3__lh231041__sharp_japan__8709_d.p8", 0x00000, 0x20000, CRC(b8d0c493) SHA1(ef5d62ef3835c7ae088a7aa98945f747130fe0ec) ) // Sharp LH231041 28 pin 128K x 8bit mask ROM
+	ROM_LOAD( "taito_sq-iu3__lh231041__sharp_japan__8709_d.p8", 0x00000, 0x20000, CRC(b8d0c493) SHA1(ef5d62ef3835c7ae088a7aa98945f747130fe0ec) ) /* Sharp LH231041 28 pin 128K x 8bit mask ROM */
 
 	ROM_REGION( 0x10000, REGION_GFX3, ROMREGION_DISPOSE )
 	ROM_LOAD( "b03__09.t8", 0x00000, 0x10000, CRC(69d2a84a) SHA1(b461d8a01f73c6aaa4aac85602c688c111bdca5d) )
@@ -1427,37 +1395,37 @@ ROM_END
 
 ROM_START( sqixb1 )
 	ROM_REGION( 0x20000, REGION_CPU1, 0 )
-	ROM_LOAD( "sq01.97",    0x00000, 0x08000, CRC(0888b7de) SHA1(de3e4637436de185f43d2ad4186d4cfdcd4d33d9) ) // == b03__01.ef3
-	ROM_LOAD( "b03__02.h3", 0x10000, 0x10000, CRC(9c23cb64) SHA1(7e04cb18cabdc0031621162cbc228cd95875a022) ) // actual label is something different on the bootleg
+	ROM_LOAD( "sq01.97",    0x00000, 0x08000, CRC(0888b7de) SHA1(de3e4637436de185f43d2ad4186d4cfdcd4d33d9) ) /* == b03__01.ef3 */
+	ROM_LOAD( "b03__02.h3", 0x10000, 0x10000, CRC(9c23cb64) SHA1(7e04cb18cabdc0031621162cbc228cd95875a022) ) /* actual label is something different on the bootleg */
 
-	ROM_REGION( 0x01000, REGION_CPU2, 0 ) // external I8031 MCU code
-	ROM_LOAD( "sq07.ic108", 0x00000, 0x1000, CRC(d11411fb) SHA1(31183f433596c4d2503c01f6dc8d91024f2cf5de) ) // actual label is something different on the bootleg
+	ROM_REGION( 0x01000, REGION_CPU2, 0 ) /* external I8031 MCU code */
+	ROM_LOAD( "sq07.ic108", 0x00000, 0x1000, CRC(d11411fb) SHA1(31183f433596c4d2503c01f6dc8d91024f2cf5de) ) /* actual label is something different on the bootleg */
 
 	ROM_REGION( 0x08000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "b03__04.s8", 0x00000, 0x08000, CRC(f815ef45) SHA1(4189d455b6ccf3ae922d410fb624c4665203febf) ) // actual label is something different on the bootleg
+	ROM_LOAD( "b03__04.s8", 0x00000, 0x08000, CRC(f815ef45) SHA1(4189d455b6ccf3ae922d410fb624c4665203febf) ) /* actual label is something different on the bootleg */
 
 	ROM_REGION( 0x20000, REGION_GFX2, ROMREGION_DISPOSE )
-	ROM_LOAD( "b03-03", 0x00000, 0x10000, CRC(6e8b6a67) SHA1(c71117cc880a124c46397c446d1edc1cbf681200) ) // == 1st half of taito_sq-iu3__lh231041__sharp_japan__8709_d.p8, fake label
-	ROM_LOAD( "b03-06", 0x10000, 0x10000, CRC(38154517) SHA1(703ad4cfe54a4786c67aedcca5998b57f39fd857) ) // == 2nd half of taito_sq-iu3__lh231041__sharp_japan__8709_d.p8, fake label
+	ROM_LOAD( "b03-03", 0x00000, 0x10000, CRC(6e8b6a67) SHA1(c71117cc880a124c46397c446d1edc1cbf681200) ) /* == 1st half of taito_sq-iu3__lh231041__sharp_japan__8709_d.p8, fake label */
+	ROM_LOAD( "b03-06", 0x10000, 0x10000, CRC(38154517) SHA1(703ad4cfe54a4786c67aedcca5998b57f39fd857) ) /* == 2nd half of taito_sq-iu3__lh231041__sharp_japan__8709_d.p8, fake label */
 
 	ROM_REGION( 0x10000, REGION_GFX3, ROMREGION_DISPOSE )
-	ROM_LOAD( "b03__05.t8",    0x00000, 0x10000, CRC(df326540) SHA1(1fe025edcd38202e24c4e1005f478b6a88533453) ) // actual label is something different on the bootleg
+	ROM_LOAD( "b03__05.t8",    0x00000, 0x10000, CRC(df326540) SHA1(1fe025edcd38202e24c4e1005f478b6a88533453) ) /* actual label is something different on the bootleg */
 ROM_END
 
 ROM_START( sqixb2 )
 	ROM_REGION( 0x20000, REGION_CPU1, 0 )
 	ROM_LOAD( "cpu.2",      0x00000, 0x08000, CRC(682e28e3) SHA1(fe9221d26d7397be5a0fc8fdc51672b5924f3cf2) )
-	ROM_LOAD( "b03__02.h3", 0x10000, 0x10000, CRC(9c23cb64) SHA1(7e04cb18cabdc0031621162cbc228cd95875a022) ) // actual label is something different on the bootleg
+	ROM_LOAD( "b03__02.h3", 0x10000, 0x10000, CRC(9c23cb64) SHA1(7e04cb18cabdc0031621162cbc228cd95875a022) ) /* actual label is something different on the bootleg */
 
 	ROM_REGION( 0x08000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "b03__04.s8", 0x00000, 0x08000, CRC(f815ef45) SHA1(4189d455b6ccf3ae922d410fb624c4665203febf) ) // actual label is something different on the bootleg
+	ROM_LOAD( "b03__04.s8", 0x00000, 0x08000, CRC(f815ef45) SHA1(4189d455b6ccf3ae922d410fb624c4665203febf) ) /* actual label is something different on the bootleg */
 
 	ROM_REGION( 0x20000, REGION_GFX2, ROMREGION_DISPOSE )
-	ROM_LOAD( "b03-03", 0x00000, 0x10000, CRC(6e8b6a67) SHA1(c71117cc880a124c46397c446d1edc1cbf681200) ) // == 1st half of taito_sq-iu3__lh231041__sharp_japan__8709_d.p8, fake label
-	ROM_LOAD( "b03-06", 0x10000, 0x10000, CRC(38154517) SHA1(703ad4cfe54a4786c67aedcca5998b57f39fd857) ) // == 2nd half of taito_sq-iu3__lh231041__sharp_japan__8709_d.p8, fake label
+	ROM_LOAD( "b03-03", 0x00000, 0x10000, CRC(6e8b6a67) SHA1(c71117cc880a124c46397c446d1edc1cbf681200) ) /* == 1st half of taito_sq-iu3__lh231041__sharp_japan__8709_d.p8, fake label */
+	ROM_LOAD( "b03-06", 0x10000, 0x10000, CRC(38154517) SHA1(703ad4cfe54a4786c67aedcca5998b57f39fd857) ) /* == 2nd half of taito_sq-iu3__lh231041__sharp_japan__8709_d.p8, fake label */
 
 	ROM_REGION( 0x10000, REGION_GFX3, ROMREGION_DISPOSE )
-	ROM_LOAD( "b03__05.t8", 0x00000, 0x10000, CRC(df326540) SHA1(1fe025edcd38202e24c4e1005f478b6a88533453) ) // actual label is something different on the bootleg
+	ROM_LOAD( "b03__05.t8", 0x00000, 0x10000, CRC(df326540) SHA1(1fe025edcd38202e24c4e1005f478b6a88533453) ) /* actual label is something different on the bootleg */
 ROM_END
 
 ROM_START( perestrof )

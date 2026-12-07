@@ -1,13 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Robbbert
-/***********************************************************************
-
-	apf.c
-
-	Functions to emulate general aspects of the machine (RAM, ROM,
-	interrupts, I/O ports)
-
-***********************************************************************/
+/*
+ * Functions to emulate general aspects of the machine (RAM, ROM,
+ * interrupts, I/O ports)
+ */
 
 #include "driver.h"
 #include "includes/apf.h"
@@ -15,7 +11,9 @@
 #include "devices/basicdsk.h"
 #include "image.h"
 
-/* 256 bytes per sector, single sided, single density, 40 track  */
+/**
+ * 256 bytes per sector, single sided, single density, 40 track
+ */
 DEVICE_LOAD( apfimag_floppy )
 {
 	if (device_load_basicdsk_floppy(image, file)==INIT_PASS)

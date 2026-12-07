@@ -1,24 +1,22 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/**********************************************************************
-
-    8237 DMA interface and emulation
-
-    The DMA works like this:
-    (summarized from http://www.infran.ru/TechInfo/BSD/handbook258.html#410)
-
-    1.  The device asserts the DRQn line
-    2.  The DMA clears the TC (terminal count) line
-    3.  The DMA asserts the CPU's HRQ (halt request) line
-    4.  Upon acknowledgement of the halt, the DMA will let the device
-        know that it needs to send information by asserting the DACKn
-        line
-    5.  The DMA will read the byte from the device
-    6.  The device clears the DRQn line
-    7.  The DMA clears the CPU's HRQ line
-    8.  (steps 3-7 are repeated for every byte in the chain)
-
-**********************************************************************/
+/*
+ * 8237 DMA interface and emulation
+ *
+ * The DMA works like this:
+ * (summarized from http://www.infran.ru/TechInfo/BSD/handbook258.html#410)
+ *
+ * 1.  The device asserts the DRQn line
+ * 2.  The DMA clears the TC (terminal count) line
+ * 3.  The DMA asserts the CPU's HRQ (halt request) line
+ * 4.  Upon acknowledgement of the halt, the DMA will let the device
+ *     know that it needs to send information by asserting the DACKn
+ *     line
+ * 5.  The DMA will read the byte from the device
+ * 6.  The device clears the DRQn line
+ * 7.  The DMA clears the CPU's HRQ line
+ * 8.  (steps 3-7 are repeated for every byte in the chain)
+ */
 
 #include "8237dma.h"
 #include "memconv.h"
@@ -43,8 +41,10 @@ struct dma8237
 	UINT8 drq;
 	UINT8 mask;
 
-	/* bits  0- 3 :  Terminal count for channels 0-3
-     * bits  4- 7 :  Transfer in progress for channels 0-3 */
+	/*
+	 * bits  0- 3 :  Terminal count for channels 0-3
+	 * bits  4- 7 :  Transfer in progress for channels 0-3
+	 */
 	UINT8 status;
 };
 
@@ -62,8 +62,6 @@ static int dma_count;
 static void dma8237_timerproc(int param);
 static void dma8237_msbflip_timerproc(int param);
 static void dma8237_update_status(int which);
-
-/* ----------------------------------------------------------------------- */
 
 int dma8237_init(int count)
 {
@@ -109,8 +107,6 @@ void dma8237_reset(void)
 }
 
 
-
-/* ----------------------------------------------------------------------- */
 
 
 
@@ -227,8 +223,6 @@ static void dma8237_update_status(int which)
 
 
 
-/* ----------------------------------------------------------------------- */
-
 static void dma8237_verify(int which)
 {
 }
@@ -259,9 +253,11 @@ static UINT8 dma8237_read(int which, offs_t offset)
 		data = dma[which].chan[offset / 2].address >> (dma[which].msb ? 8 : 0);
 		prepare_msb_flip(which);
 
-		/* hack simulating refresh activity for 'ibmxt' BIOS; I do not know
-         * why this is needed; but in any case, the ibmxt driver does not load
-         * if this code is not present */
+		/*
+		 * hack simulating refresh activity for 'ibmxt' BIOS; I do not know
+		 * why this is needed; but in any case, the ibmxt driver does not load
+		 * if this code is not present
+		 */
 		mode = dma[which].chan[0].mode;
 		if ((DMA_MODE_OPERATION(mode) == 2) && (offset == 0))
 		{
@@ -412,8 +408,6 @@ void dma8237_drq_write(int which, int channel, int state)
 
 
 
-/******************* Unfortunate hacks *******************/
-
 void dma8237_run_transfer(int which, int channel)
 {
 	dma[which].status |= 0x10 << channel;	/* reset DMA running flag */
@@ -426,8 +420,6 @@ void dma8237_run_transfer(int which, int channel)
 }
 
 
-
-/******************* Standard 8-bit/32-bit/64-bit CPU interfaces *******************/
 
 READ8_HANDLER( dma8237_0_r )	{ return dma8237_read(0, offset); }
 READ8_HANDLER( dma8237_1_r )	{ return dma8237_read(1, offset); }

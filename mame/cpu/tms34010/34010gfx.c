@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Alex Pasadyn,Zsolt Vasvari,Aaron Giles
-/***************************************************************************
-
-    TMS34010: Portable Texas Instruments TMS34010 emulator
-
-    Copyright (C) Alex Pasadyn/Zsolt Vasvari 1998
-    Parts based on code by Aaron Giles
-
-***************************************************************************/
+/*
+ * TMS34010: Portable Texas Instruments TMS34010 emulator
+ *
+ * Copyright (C) Alex Pasadyn/Zsolt Vasvari 1998
+ * Parts based on code by Aaron Giles
+ */
 
 #ifndef RECURSIVE_INCLUDE
 
@@ -18,8 +16,9 @@
 #endif
 
 
-/* Graphics Instructions */
-
+/**
+ * Graphics Instructions
+ */
 static void line(void)
 {
 	if (!P_FLAG)
@@ -65,15 +64,14 @@ static void line(void)
 }
 
 
-/*
-cases:
-* window modes (0,1,2,3)
-* boolean/arithmetic ops (16+6)
-* transparency (on/off)
-* plane masking
-* directions (left->right/right->left, top->bottom/bottom->top)
-*/
-
+/**
+ * Cases:
+ * * window modes (0,1,2,3)
+ * * boolean/arithmetic ops (16+6)
+ * * transparency (on/off)
+ * * plane masking
+ * * directions (left->right/right->left, top->bottom/bottom->top)
+ */
 static int apply_window(const char *inst_name,int srcbpp, UINT32 *srcaddr, XY *dst, int *dx, int *dy)
 {
 	/* apply the window */
@@ -148,27 +146,24 @@ static int apply_window(const char *inst_name,int srcbpp, UINT32 *srcaddr, XY *d
 }
 
 
-/*******************************************************************
-
-    About the timing of gfx operations:
-
-    The 34010 manual lists a fairly intricate and accurate way of
-    computing cycle timings for graphics ops. However, there are
-    enough typos and misleading statements to make the reliability
-    of the timing info questionable.
-
-    So, to address this, here is a simplified approximate version
-    of the timing.
-
-        timing = setup + (srcwords * 2 + dstwords * gfxop) * rows
-
-    Each read access takes 2 cycles. Each gfx operation has
-    its own timing as specified in the 34010 manual. So, it's 2
-    cycles per read plus gfxop cycles per operation. Pretty
-    simple, no?
-
-*******************************************************************/
-
+/**
+ * About the timing of gfx operations:
+ *
+ * The 34010 manual lists a fairly intricate and accurate way of
+ * computing cycle timings for graphics ops. However, there are
+ * enough typos and misleading statements to make the reliability
+ * of the timing info questionable.
+ *
+ * So, to address this, here is a simplified approximate version
+ * of the timing.
+ *
+ *     timing = setup + (srcwords * 2 + dstwords * gfxop) * rows
+ *
+ * Each read access takes 2 cycles. Each gfx operation has
+ * its own timing as specified in the 34010 manual. So, it's 2
+ * cycles per read plus gfxop cycles per operation. Pretty
+ * simple, no?
+ */
 static int compute_fill_cycles(int left_partials, int right_partials, int full_words, int op_timing)
 {
 	int dstwords;
@@ -205,7 +200,9 @@ static int compute_pixblt_b_cycles(int left_partials, int right_partials, int fu
 }
 
 
-/* Shift register handling */
+/**
+ * Shift register handling
+ */
 static void shiftreg_w(offs_t offset,UINT16 data)
 {
 	if (state.config->from_shiftreg)
@@ -230,7 +227,9 @@ static UINT16 dummy_shiftreg_r(offs_t offset)
 
 
 
-/* Pixel operations */
+/**
+ * Pixel operations
+ */
 static UINT16 pixel_op00(UINT16 dstpix, UINT16 mask, UINT16 srcpix) { return srcpix; }
 static UINT16 pixel_op01(UINT16 dstpix, UINT16 mask, UINT16 srcpix) { return srcpix & dstpix; }
 static UINT16 pixel_op02(UINT16 dstpix, UINT16 mask, UINT16 srcpix) { return srcpix & ~dstpix; }
@@ -355,7 +354,9 @@ static void fill_8_opx_trans(int dst_is_linear);
 static void fill_16_opx_trans(int dst_is_linear);
 
 
-/* tables */
+/**
+ * Tables
+ */
 static void (*pixblt_op_table[])(int, int) =
 {
 	pixblt_1_op0,	pixblt_1_op0_trans,		pixblt_1_opx,	pixblt_1_opx_trans,

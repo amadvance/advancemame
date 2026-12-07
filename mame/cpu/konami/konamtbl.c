@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-    konamtbl.c
-
-    Portable Konami CPU emulator - Inlines and tables
-
-*********************************************************************/
+/*
+ * Portable Konami CPU emulator - Inlines and tables
+ */
 
 #define m_pc (konami.pc)
 #define m_ppc (konami.ppc)

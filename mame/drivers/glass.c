@@ -1,13 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Manuel Abadia
-/***************************************************************************
-
-Glass (c) 1993 Gaelco (Developed by OMK. Produced by Gaelco)
-
-Driver by Manuel Abadia <manu@teleline.es>
-
-
-***************************************************************************/
+/*
+ * Glass (c) 1993 Gaelco (Developed by OMK. Produced by Gaelco)
+ *
+ * Driver by Manuel Abadia <manu@teleline.es>
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -371,12 +368,9 @@ ROM_START( glass10a )
 
 ROM_END
 
-/***************************************************************************
-
-    Split even/odd bytes from ROMs in 16 bit mode to different memory areas
-
-***************************************************************************/
-
+/**
+ * Split even/odd bytes from ROMs in 16 bit mode to different memory areas
+ */
 void glass_ROM16_split(int src_reg, int dst_reg, int start, int length, int dest1, int dest2)
 {
 	int i;
@@ -397,16 +391,16 @@ void glass_ROM16_split(int src_reg, int dst_reg, int start, int length, int dest
 static DRIVER_INIT( glass )
 {
 	/*
-    For REGION_GFX2 we have this memory map:
-        0x000000-0x1fffff ROM H13
-        0x200000-0x3fffff ROM H11
-
-    and we are going to construct this one for REGION_GFX1:
-        0x000000-0x0fffff ROM H13 even bytes
-        0x100000-0x1fffff ROM H13 odd bytes
-        0x200000-0x2fffff ROM H11 even bytes
-        0x300000-0x3fffff ROM H11 odd bytes
-    */
+	 * For REGION_GFX2 we have this memory map:
+	 *     0x000000-0x1fffff ROM H13
+	 *     0x200000-0x3fffff ROM H11
+	 *
+	 * and we are going to construct this one for REGION_GFX1:
+	 *     0x000000-0x0fffff ROM H13 even bytes
+	 *     0x100000-0x1fffff ROM H13 odd bytes
+	 *     0x200000-0x2fffff ROM H11 even bytes
+	 *     0x300000-0x3fffff ROM H11 odd bytes
+	 */
 
 	/* split ROM H13 */
 	glass_ROM16_split(REGION_GFX2, REGION_GFX1, 0x0000000, 0x0200000, 0x0000000, 0x0100000);

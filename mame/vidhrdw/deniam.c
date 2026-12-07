@@ -45,12 +45,6 @@ DRIVER_INIT( karianx )
 
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static UINT32 scan_pages(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
 	/* logical (col,row) -> memory offset */
@@ -91,12 +85,9 @@ static void get_tx_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( deniam )
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info,scan_pages,       TILEMAP_OPAQUE,     8,8,128,64);
@@ -113,12 +104,6 @@ VIDEO_START( deniam )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE16_HANDLER( deniam_videoram_w )
 {
@@ -189,15 +174,8 @@ WRITE16_HANDLER( deniam_coinctrl_w )
 
 
 
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
-
-/*
+/**
  * Sprite Format
- * ------------------
  *
  * Word | Bit(s)           | Use
  * -----+-fedcba9876543210-+----------------

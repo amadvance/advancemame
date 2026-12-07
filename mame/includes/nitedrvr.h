@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/*************************************************************************
-
-    Atari Night Driver hardware
-
-*************************************************************************/
+/*
+ * Atari Night Driver hardware
+ */
 
 #include "sound/discrete.h"
 
@@ -17,8 +15,6 @@
 #define NITEDRVR_ATTRACT_EN	NODE_06
 
 
-/*----------- defined in machine/nitedrvr.c -----------*/
-
 READ8_HANDLER( nitedrvr_in0_r );
 READ8_HANDLER( nitedrvr_in1_r );
 READ8_HANDLER( nitedrvr_steering_reset_r );
@@ -29,12 +25,8 @@ WRITE8_HANDLER( nitedrvr_out1_w );
 void nitedrvr_crash_toggle(int dummy);
 
 
-/*----------- defined in sndhrdw/nitedrvr.c -----------*/
-
 extern struct discrete_sound_block nitedrvr_discrete_interface[];
 
-
-/*----------- defined in vidhrdw/nitedrvr.c -----------*/
 
 extern unsigned char *nitedrvr_hvc;
 WRITE8_HANDLER( nitedrvr_hvc_w );

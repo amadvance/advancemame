@@ -1,15 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Anthony Kruize,Wilbert Pol
-/***************************************************************************
-
-  wswan.c
-
-  File to handle video emulation of the Bandai WonderSwan.
-
-  Anthony Kruize
-  Wilbert Pol
-
-***************************************************************************/
+/*
+ * File to handle video emulation of the Bandai WonderSwan.
+ *
+ * Anthony Kruize
+ * Wilbert Pol
+ */
 #include "driver.h"
 #include "vidhrdw/generic.h"
 #include "includes/wswan.h"
@@ -225,7 +221,7 @@ void wswan_draw_foreground_0( void ) {
 			if ( x_offset >= 0 && x_offset < WSWAN_X_PIXELS ) {
 				if ( vdp.colors_16 ) {
 					if ( col ) {
-//						if ( vdp.color_mode ) {
+/* if ( vdp.color_mode ) { */
 							wswan_plot_pixel( x_offset, vdp.current_line, Machine->pens[pal[tile_palette][col]] );
 					}
 				} else {
@@ -505,7 +501,7 @@ void wswan_handle_sprites( int mask ) {
 						}
 					} else {
 						if ( x_offset < vdp.window_sprites_left || x_offset > vdp.window_sprites_right ) {
-//							continue;
+/* continue; */
 						}
 					}
 				}
@@ -555,23 +551,17 @@ void wswan_refresh_scanline(void)
 		return;
 	}
 
-	/*
-	 * Draw background layer
-	 */
+	/* Draw background layer */
 	if ( vdp.layer_bg_enable ) {
 		wswan_draw_background();
 	}
 
-	/*
-	 * Draw sprites between background and foreground layers
-	 */
+	/* Draw sprites between background and foreground layers */
 	if ( vdp.sprites_enable ) {
 		wswan_handle_sprites( 0 );
 	}
 
-	/*
-	 * Draw foreground layer, taking window settings into account
-	 */
+	/* Draw foreground layer, taking window settings into account */
 	if ( vdp.layer_fg_enable ) {
 		switch( vdp.window_fg_mode ) {
 		case 0:	/* FG inside & outside window area */
@@ -595,9 +585,7 @@ void wswan_refresh_scanline(void)
 		}
 	}
 
-	/*
-	 * Draw sprites in front of foreground layer
-	 */
+	/* Draw sprites in front of foreground layer */
 	if ( vdp.sprites_enable ) {
 		wswan_handle_sprites( 0x2000 );
 	}

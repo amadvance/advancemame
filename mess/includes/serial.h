@@ -5,74 +5,71 @@
 
 /* internal serial transmission */
 
-/* 
+/*
+ * This code is used to transmit a file stored on the host filesystem
+ * (e.g. PC harddrive) to an emulated system.
+ *
+ * The file is converted into a serial bit-stream which can be received
+ * by the emulated serial chip in the emulated system.
+ *
+ * The file can be transmitted using different protocols
+ */
 
-	This code is used to transmit a file stored on the host filesystem
-	(e.g. PC harddrive) to an emulated system.
-	
-	The file is converted into a serial bit-stream which can be received
-	by the emulated serial chip in the emulated system.
+/*
+ *  A and B are two computers linked with a serial connection
+ *
+ * A and B can transmit and receive data, through the same connection
+ */
 
-	The file can be transmitted using different protocols
-*/
-
-/* 
-	A and B are two computers linked with a serial connection 
- 
-   A and B can transmit and receive data, through the same connection
-*/
-
-/* 
-	these flags apply to A and B, and give the state of the input & output
-	signals at each side.
-*/
+/*
+ * these flags apply to A and B, and give the state of the input & output
+ * signals at each side.
+ */
 
 
-/*	
-	CTS = Clear to Send. (INPUT)
-	Other end of connection is ready to accept data
-	
-	  
-	NOTE: 
-	
-	  This output is active low on serial chips (e.g. 0 is CTS is set), 
-	  but here it is active high!
-*/
+/*
+ * CTS = Clear to Send. (INPUT)
+ * Other end of connection is ready to accept data
+ *
+ * NOTE:
+ *
+ *   This output is active low on serial chips (e.g. 0 is CTS is set),
+ *   but here it is active high!
+ */
 	
 #define SERIAL_STATE_CTS	0x0001
-/* 
-	RTS = Request to Send. (OUTPUT)
-	This end is ready to send data, and requests if the other
-	end is ready to accept it
-
-	NOTE: 
-	
-	  This output is active low on serial chips (e.g. 0 is RTS is set), 
-	  but here it is active high!
-*/
+/*
+ * RTS = Request to Send. (OUTPUT)
+ * This end is ready to send data, and requests if the other
+ * end is ready to accept it
+ *
+ * NOTE:
+ *
+ *   This output is active low on serial chips (e.g. 0 is RTS is set),
+ *   but here it is active high!
+ */
 #define SERIAL_STATE_RTS	0x0002
 
-/* 
-	DSR = Data Set ready. (INPUT)
-	Other end of connection has data 
-
-
-	NOTE: 
-	
-	  This output is active low on serial chips (e.g. 0 is DSR is set), 
-	  but here it is active high!
-*/
+/*
+ * DSR = Data Set ready. (INPUT)
+ * Other end of connection has data
+ *
+ * NOTE:
+ *
+ *   This output is active low on serial chips (e.g. 0 is DSR is set),
+ *   but here it is active high!
+ */
 #define SERIAL_STATE_DSR	0x0004
 
-/* 
-	DTR = Data terminal Ready. (OUTPUT)
-	TX contains new data.
-
-  	NOTE: 
-	
-	  This output is active low on serial chips (e.g. 0 is DTR is set), 
-	  but here it is active high!
-*/
+/*
+ * DTR = Data terminal Ready. (OUTPUT)
+ * TX contains new data.
+ *
+ * NOTE:
+ *
+ *   This output is active low on serial chips (e.g. 0 is DTR is set),
+ *   but here it is active high!
+ */
 #define SERIAL_STATE_DTR	0x0008
 /* RX = Recieve data. (INPUT) */ 
 #define SERIAL_STATE_RX_DATA	0x00010
@@ -81,8 +78,10 @@
 
 /* protocol selections */
 
-/* all data is transmitted with a start bit, data bits, optional parity bit,
-and stop bits. These are programmable. */
+/*
+ * all data is transmitted with a start bit, data bits, optional parity bit,
+ * and stop bits. These are programmable.
+ */
 enum
 {
 	SERIAL_PROTOCOL_NONE,		/* no protocol applied */		
@@ -90,10 +89,11 @@ enum
 };
 
 /* parity selections */
-/* if all the bits are added in a byte, if the result is:
-	even -> parity is even
-	odd -> parity is odd
-*/
+/*
+ * if all the bits are added in a byte, if the result is:
+ *  even -> parity is even
+ *  odd -> parity is odd
+ */
 enum
 {
 	SERIAL_PARITY_NONE,		/* no parity. a parity bit will not be in the transmitted/received data */
@@ -110,9 +110,6 @@ enum
 	x|=(data<<5)
 
 
-/*******************************************************************************/
-/**** SERIAL CONNECTION ***/
-
 
 /* this structure represents a serial connection */
 struct serial_connection
@@ -125,11 +122,15 @@ struct serial_connection
 	/* state of other side - store here */
 	unsigned long input_state;
 	
-	/* this callback is executed when this side has refreshed it's state,
-	to let the other end know */
+	/*
+	 * this callback is executed when this side has refreshed it's state,
+	 * to let the other end know
+	 */
 	void	(*out_callback)(int id, unsigned long state);
-	/* this callback is executed when the other side has refreshed it's state,
-	to let the other end know */
+	/*
+	 * this callback is executed when the other side has refreshed it's state,
+	 * to let the other end know
+	 */
 	void	(*in_callback)(int id, unsigned long state);
 };
 
@@ -149,8 +150,6 @@ void serial_connection_out(struct serial_connection *connection);
 void serial_connection_link(struct serial_connection *connection_a, struct serial_connection *connection_b);
 
 
-/*******************************************************************************/
-
 /* form of data being transmitted and received */
 struct data_form
 {
@@ -162,17 +161,18 @@ struct data_form
 	unsigned long stop_bit_count;
 };
 
-/*******************************************************************************/
+/* RECEIVE AND TRANSMIT GENERIC CODE */
 
-/*******************************************************************************/
-/**** RECEIVE AND TRANSMIT GENERIC CODE ****/
+/*
+ * this can be used by most of the serial chip implementations,
+ * because they all work in roughly the same way.
+ * There is generic code to send and receive data in the specified form
+ */
 
-/* this can be used by most of the serial chip implementations, 
-because they all work in roughly the same way.
-There is generic code to send and receive data in the specified form */
-
-/* receive is waiting for start bit. The transition from high-low indicates
-start of start bit. This is used to synchronise with the data being transfered */
+/*
+ * receive is waiting for start bit. The transition from high-low indicates
+ * start of start bit. This is used to synchronise with the data being transfered
+ */
 #define RECEIVE_REGISTER_WAITING_FOR_START_BIT 0x01
 /* receive is synchronised with data, data bits will be clocked in */
 #define RECEIVE_REGISTER_SYNCHRONISED 0x02
@@ -202,10 +202,14 @@ void	receive_register_update_bit(struct serial_receive_register *receive, int bi
 void	receive_register_extract(struct serial_receive_register *receive_reg, struct data_form *data_form);
 void	receive_register_reset(struct serial_receive_register *receive_reg);
 
-/* the transmit register is the final stage
-in the serial transmit procedure */
-/* normally, data is written to the transmit reg,
-then it is assembled into transmit form and transmitted */
+/*
+ * the transmit register is the final stage
+ * in the serial transmit procedure
+ */
+/*
+ * normally, data is written to the transmit reg,
+ * then it is assembled into transmit form and transmitted
+ */
 /* the transmit register holds data in transmit form */
 
 /* register is empty and ready to be filled with data */
@@ -230,14 +234,8 @@ void transmit_register_setup(struct serial_transmit_register *transmit_reg, stru
 void	transmit_register_send_bit(struct serial_transmit_register *transmit_reg, struct serial_connection *connection);
 void	transmit_register_reset(struct serial_transmit_register *transmit_reg);
 
-/*******************************************************************************/
-/**** SERIAL HELPER ****/
-
 void serial_helper_setup(void);
 unsigned char serial_helper_get_parity(unsigned char data);
-
-/*******************************************************************************/
-/**** SERIAL DEVICE ****/
 
 /* a read/write bit stream. used to transmit data and to receive data */
 struct data_stream
@@ -314,9 +312,6 @@ const char *serial_device_get_protocol_name(int protocol_id);
 void serial_device_set_protocol(mess_image *image, int protocol_id);
 /* set the transmit state of the serial device */
 void serial_device_set_transmit_state(mess_image *image, int state);
-
-/***********************************************************************************************/
-/* XModem protocol */
 
 #define XMODEM_CRC_NAK	67 /* begins a xmodem-crc transfer */
 #define XMODEM_SOH		1	/* id of a 256 byte block */

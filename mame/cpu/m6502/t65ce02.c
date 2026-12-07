@@ -1,13 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/*****************************************************************************
+/*
+ * 65ce02 opcode functions and function pointer table
  *
- *   t65ce02.c
- *   65ce02 opcode functions and function pointer table
- *
- *   Copyright (c) 2000 Peter Trauner, all rights reserved.
- *
- *****************************************************************************/
+ * Copyright (c) 2000 Peter Trauner, all rights reserved.
+ */
 
 #undef	OP
 #ifdef M4510
@@ -16,13 +13,11 @@
 #define OP(nn) INLINE void m65ce02_##nn(void)
 #endif
 
-/*****************************************************************************
- *****************************************************************************
- *
+/**
  *   overrides for 65CE02 opcodes
  *
- *****************************************************************************
- * op    temp     cycles             rdmem   opc  wrmem   ********************/
+ * op    temp     cycles             rdmem   opc  wrmem
+ */
 OP(00) {		  m65ce02_ICount-=7;		 BRK;		  } /* 7 BRK */
 OP(20) {		  m65ce02_ICount-=5;		 JSR;		  } /* 6 JSR */
 OP(40) {		  m65ce02_ICount-=5;		 RTI;		  } /* 6 RTI */

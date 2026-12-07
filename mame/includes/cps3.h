@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Andreas Naive, Tomasz Slanina, ElSemi
-/***************************************************************************
-
-    Capcom CPS-3 Hardware
-
-****************************************************************************/
+/*
+ * Capcom CPS-3 Hardware
+ */
 #include "driver.h"
 #include "sound/custom.h"
 

@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Stefan Jokisch
-/***************************************************************************
-
-Atari Poolshark video emulation
-
-***************************************************************************/
+/*
+ * Atari Poolshark video emulation
+ */
 
 #include "driver.h"
 #include "includes/poolshrk.h"

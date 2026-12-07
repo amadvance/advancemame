@@ -1,25 +1,24 @@
 // license:BSD-3-Clause
 // copyright-holders:Roberto Ventura, Leandro Dardini, Yochizo, Nicola Salmoria
-/*******************************************************************************
- Ninja Kid / Ninjakun Majou no Bouken | (c) 1984 UPL / Taito
-********************************************************************************
- Driver by David Haywood
- with help from Steph and Phil Stroffolino
-
- Last Changes: 5 Mar 2001
-
- This driver was started after interest was shown in the game by a poster at
- various messageboards going under the name of 'ninjakid'  I decided to attempt
- a driver for this game to gain some experience with Z80 & Multi-processor
- games.
-
-Hold P1 Start after a reset to skip the startup memory tests.
-
-Change Log:
-5 Mar - Added Saved State Support (DJH)
-8 Jun - Added palette animation, Fixed FG priority. (Uki)
-9 Jun - Fixed BG scroll handling, Fixed CPU clock.
-*******************************************************************************/
+/*
+ *  Ninja Kid / Ninjakun Majou no Bouken | (c) 1984 UPL / Taito
+ *  Driver by David Haywood
+ *  with help from Steph and Phil Stroffolino
+ *
+ *  Last Changes: 5 Mar 2001
+ *
+ *  This driver was started after interest was shown in the game by a poster at
+ *  various messageboards going under the name of 'ninjakid'  I decided to attempt
+ *  a driver for this game to gain some experience with Z80 & Multi-processor
+ *  games.
+ *
+ * Hold P1 Start after a reset to skip the startup memory tests.
+ *
+ * Change Log:
+ * 5 Mar - Added Saved State Support (DJH)
+ * 8 Jun - Added palette animation, Fixed FG priority. (Uki)
+ * 9 Jun - Fixed BG scroll handling, Fixed CPU clock.
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -38,8 +37,6 @@ extern WRITE8_HANDLER( ninjakun_flipscreen_w );
 
 extern WRITE8_HANDLER( ninjakun_paletteram_w );
 
-/******************************************************************************/
-
 static UINT8 *ninjakid_gfx_rom;
 
 static READ8_HANDLER( ninjakid_shared_rom_r ){
@@ -55,10 +52,6 @@ static WRITE8_HANDLER( shareram_w ){
 static READ8_HANDLER( shareram_r ){
 	return shareram[offset^0x400];
 }
-
-/*******************************************************************************
- 0xA000 Read / Write Handlers
-*******************************************************************************/
 
 static UINT8 ninjakun_io_a002_ctrl;
 
@@ -76,20 +69,15 @@ static WRITE8_HANDLER( cpu2_A002_w ){
 	if( data == 0x80 ) ninjakun_io_a002_ctrl &= ~0x04;
 }
 
-/*******************************************************************************
- Init
-*******************************************************************************/
-
+/**
+ * Init
+ */
 static MACHINE_START( ninjakid )
 {
 	/* Save State Stuff */
 	state_save_register_global(ninjakun_io_a002_ctrl);
 	return 0;
 }
-
-/*******************************************************************************
- Memory Maps
-*******************************************************************************/
 
 static ADDRESS_MAP_START( ninjakid_primary_readmem, ADDRESS_SPACE_PROGRAM, 8 )
     AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
@@ -143,10 +131,6 @@ static ADDRESS_MAP_START( ninjakid_secondary_writemem, ADDRESS_SPACE_PROGRAM, 8 
     AM_RANGE(0xe000, 0xe7ff) AM_WRITE(shareram_w)
 ADDRESS_MAP_END
 
-/*******************************************************************************
- GFX Decoding Information
-*******************************************************************************/
-
 static const gfx_layout tile_layout =
 {
 	8,8,	/* tile size */
@@ -182,10 +166,6 @@ static const gfx_decode ninjakid_gfxdecodeinfo[] =
 	{ REGION_GFX1, 0, &sprite_layout,	0x200, 0x10 },
 	{ -1 }
 };
-
-/*******************************************************************************
- Machine Driver Structure(s)
-*******************************************************************************/
 
 static MACHINE_DRIVER_START( ninjakid )
 
@@ -224,10 +204,6 @@ static MACHINE_DRIVER_START( ninjakid )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 MACHINE_DRIVER_END
 
-/*******************************************************************************
- Rom Definitions
-*******************************************************************************/
-
 ROM_START( ninjakun ) /* Original Board? */
 	ROM_REGION( 0x10000, REGION_CPU1, 0 ) /* Main CPU */
 	ROM_LOAD( "ninja-1.7a",  0x0000, 0x02000, CRC(1c1dc141) SHA1(423d3ed35e73a8d5bfce075a889b0322b207bd0d) )
@@ -251,12 +227,11 @@ ROM_START( ninjakun ) /* Original Board? */
 	ROM_LOAD16_BYTE( "ninja-13.4d", 0x4001, 0x02000, CRC(1760ed2c) SHA1(ee4c8efcce483c8051873714856824a1a1e14b61) )
 ROM_END
 
-/*******************************************************************************
- Input Ports
-********************************************************************************
- 2 Sets of Controls
- 2 Sets of Dipsiwtches
-*******************************************************************************/
+/*
+ * Input Ports
+ * 2 Sets of Controls
+ * 2 Sets of Dipsiwtches
+ */
 
 INPUT_PORTS_START( ninjakid )
 	PORT_START_TAG("IN0")	/* 0xa000 */
@@ -332,9 +307,5 @@ INPUT_PORTS_START( ninjakid )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
-
-/*******************************************************************************
- Game Drivers
-*******************************************************************************/
 
 GAME( 1984, ninjakun, 0, ninjakid, ninjakid, 0, ROT0, "[UPL] (Taito license)", "Ninjakun Majou no Bouken", 0 )

@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Carlos A. Lozano
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -20,9 +16,11 @@ UINT16 *amazon_videoram;
 static void
 get_bg_tile_info(int tile_index)
 {
-	/* xxxx.----.----.----
-     * ----.xx--.----.----
-     * ----.--xx.xxxx.xxxx */
+	/*
+	 * xxxx.----.----.----
+	 * ----.xx--.----.----
+	 * ----.--xx.xxxx.xxxx
+	 */
 	unsigned data = amazon_videoram[tile_index];
 	unsigned color = data>>11;
 	SET_TILE_INFO( 1,data&0x3ff,color,0 );

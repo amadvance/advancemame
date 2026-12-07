@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Dan Boris, Mirko Buffoni
-/***************************************************************************
-
-    Atari Cloak & Dagger hardware
-
-***************************************************************************/
+/*
+ * Atari Cloak & Dagger hardware
+ */
 
 #include "driver.h"
 #include "cloak.h"
@@ -15,32 +13,30 @@ static UINT8 *tmpvideoram,*tmpvideoram2;
 
 static tilemap *bg_tilemap;
 
-/***************************************************************************
-
-  CLOAK & DAGGER uses RAM to dynamically
-  create the palette. The resolution is 9 bit (3 bits per gun). The palette
-  contains 64 entries, but it is accessed through a memory windows 128 bytes
-  long: writing to the first 64 bytes sets the msb of the red component to 0,
-  while writing to the last 64 bytes sets it to 1.
-
-  Colors 0-15  Character mapped graphics
-  Colors 16-31 Bitmapped graphics (maybe 8 colors per bitmap?)
-  Colors 32-47 Sprites
-  Colors 48-63 not used
-
-  These are the exact resistor values from the schematics:
-
-  bit 8 -- diode |< -- pullup 1 kohm -- 2.2 kohm resistor -- pulldown 100 pf -- RED
-        -- diode |< -- pullup 1 kohm -- 4.7 kohm resistor -- pulldown 100 pf -- RED
-        -- diode |< -- pullup 1 kohm -- 10  kohm resistor -- pulldown 100 pf -- RED
-        -- diode |< -- pullup 1 kohm -- 2.2 kohm resistor -- pulldown 100 pf -- GREEN
-        -- diode |< -- pullup 1 kohm -- 4.7 kohm resistor -- pulldown 100 pf -- GREEN
-        -- diode |< -- pullup 1 kohm -- 10  kohm resistor -- pulldown 100 pf -- GREEN
-        -- diode |< -- pullup 1 kohm -- 2.2 kohm resistor -- pulldown 100 pf -- BLUE
-        -- diode |< -- pullup 1 kohm -- 4.7 kohm resistor -- pulldown 100 pf -- BLUE
-  bit 0 -- diode |< -- pullup 1 kohm -- 10  kohm resistor -- pulldown 100 pf -- BLUE
-
-***************************************************************************/
+/**
+ * CLOAK & DAGGER uses RAM to dynamically
+ * create the palette. The resolution is 9 bit (3 bits per gun). The palette
+ * contains 64 entries, but it is accessed through a memory windows 128 bytes
+ * long: writing to the first 64 bytes sets the msb of the red component to 0,
+ * while writing to the last 64 bytes sets it to 1.
+ *
+ * Colors 0-15  Character mapped graphics
+ * Colors 16-31 Bitmapped graphics (maybe 8 colors per bitmap?)
+ * Colors 32-47 Sprites
+ * Colors 48-63 not used
+ *
+ * These are the exact resistor values from the schematics:
+ *
+ * bit 8 -- diode |< -- pullup 1 kohm -- 2.2 kohm resistor -- pulldown 100 pf -- RED
+ *       -- diode |< -- pullup 1 kohm -- 4.7 kohm resistor -- pulldown 100 pf -- RED
+ *       -- diode |< -- pullup 1 kohm -- 10  kohm resistor -- pulldown 100 pf -- RED
+ *       -- diode |< -- pullup 1 kohm -- 2.2 kohm resistor -- pulldown 100 pf -- GREEN
+ *       -- diode |< -- pullup 1 kohm -- 4.7 kohm resistor -- pulldown 100 pf -- GREEN
+ *       -- diode |< -- pullup 1 kohm -- 10  kohm resistor -- pulldown 100 pf -- GREEN
+ *       -- diode |< -- pullup 1 kohm -- 2.2 kohm resistor -- pulldown 100 pf -- BLUE
+ *       -- diode |< -- pullup 1 kohm -- 4.7 kohm resistor -- pulldown 100 pf -- BLUE
+ * bit 0 -- diode |< -- pullup 1 kohm -- 10  kohm resistor -- pulldown 100 pf -- BLUE
+ */
 WRITE8_HANDLER( cloak_paletteram_w )
 {
 	int r,g,b;
@@ -53,7 +49,7 @@ WRITE8_HANDLER( cloak_paletteram_w )
 	g = (~color & 0x038) >> 3;
 	b = (~color & 0x007);
 
-	// the following is WRONG! fix it
+	/* the following is WRONG! fix it */
 
 	bit0 = (r >> 0) & 0x01;
 	bit1 = (r >> 1) & 0x01;

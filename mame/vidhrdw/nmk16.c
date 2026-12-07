@@ -21,13 +21,9 @@ extern UINT16 *nmk16_mainram;
 static tilemap *bg_tilemap,*fg_tilemap,*tx_tilemap;
 static mame_bitmap *background_bitmap;
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
-//not 100% right yet (check attract mode in raphero)
+/**
+ * Not 100% right yet (check attract mode in raphero)
+ */
 static UINT32 bg_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
 	/* logical (col,row) -> memory offset */
@@ -96,12 +92,9 @@ static void get_tile_info_0_8bit(int tile_index)
 }
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( bioship )
 {
 	bg_tilemap = tilemap_create(macross_get_bg_tile_info,bg_scan,TILEMAP_TRANSPARENT,16,16,256,32);
@@ -253,12 +246,6 @@ VIDEO_START( bjtwin )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 READ16_HANDLER( nmk_bgvideoram_r )
 {
@@ -433,14 +420,9 @@ WRITE16_HANDLER( gunnail_scrolly_w )
 	COMBINE_DATA(&gunnail_scrolly);
 }
 
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
-
-// manybloc uses extra flip bits on the sprites, but these break other games
-
+/**
+ * Manybloc uses extra flip bits on the sprites, but these break other games
+ */
 static void nmk16_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int priority)
 {
 	int offs;

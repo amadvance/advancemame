@@ -1,15 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Frank Palazzolo, Aaron Giles, Jonathan Gevaryahu, Raphael Nabet, Couriersud, Michael Zapf
-/**********************************************************************************************
-
-     TMS5220 interface
-
-     Written for MAME by Frank Palazzolo
-     With help from Neill Corlett
-     Additional tweaking by Aaron Giles
-     Speech ROM support and a few bug fixes by R Nabet
-
-***********************************************************************************************/
+/*
+ * TMS5220 interface
+ *
+ * Written for MAME by Frank Palazzolo
+ * With help from Neill Corlett
+ * Additional tweaking by Aaron Giles
+ * Speech ROM support and a few bug fixes by R Nabet
+ */
 
 #include <math.h>
 
@@ -37,12 +35,9 @@ static void tms5220_update(void *param, stream_sample_t **inputs, stream_sample_
 
 
 
-/**********************************************************************************************
-
-     tms5220_start -- allocate buffers and reset the 5220
-
-***********************************************************************************************/
-
+/**
+ * Allocate buffers and reset the 5220
+ */
 static void *tms5220_start(int sndindex, int clock, const void *config)
 {
 	static const struct TMS5220interface dummy = { 0 };
@@ -76,12 +71,9 @@ static void *tms5220_start(int sndindex, int clock, const void *config)
 
 
 
-/**********************************************************************************************
-
-     tms5220_stop -- free buffers
-
-***********************************************************************************************/
-
+/**
+ * Free buffers
+ */
 static void tms5220_stop(void *chip)
 {
 	struct tms5220_info *info = chip;
@@ -98,12 +90,9 @@ static void tms5220_reset(void *chip)
 
 
 
-/**********************************************************************************************
-
-     tms5220_data_w -- write data to the sound chip
-
-***********************************************************************************************/
-
+/**
+ * Write data to the sound chip
+ */
 WRITE8_HANDLER( tms5220_data_w )
 {
 	struct tms5220_info *info = sndti_token(SOUND_TMS5220, 0);
@@ -114,12 +103,9 @@ WRITE8_HANDLER( tms5220_data_w )
 
 
 
-/**********************************************************************************************
-
-     tms5220_status_r -- read status or data from the sound chip
-
-***********************************************************************************************/
-
+/**
+ * Read status or data from the sound chip
+ */
 READ8_HANDLER( tms5220_status_r )
 {
 	struct tms5220_info *info = sndti_token(SOUND_TMS5220, 0);
@@ -130,12 +116,9 @@ READ8_HANDLER( tms5220_status_r )
 
 
 
-/**********************************************************************************************
-
-     tms5220_ready_r -- return the not ready status from the sound chip
-
-***********************************************************************************************/
-
+/**
+ * Return the not ready status from the sound chip
+ */
 int tms5220_ready_r(void)
 {
 	struct tms5220_info *info = sndti_token(SOUND_TMS5220, 0);
@@ -146,12 +129,9 @@ int tms5220_ready_r(void)
 
 
 
-/**********************************************************************************************
-
-     tms5220_ready_r -- return the time in seconds until the ready line is asserted
-
-***********************************************************************************************/
-
+/**
+ * tms5220_ready_r -- return the time in seconds until the ready line is asserted
+ */
 double tms5220_time_to_ready(void)
 {
 	struct tms5220_info *info = sndti_token(SOUND_TMS5220, 0);
@@ -165,12 +145,9 @@ double tms5220_time_to_ready(void)
 
 
 
-/**********************************************************************************************
-
-     tms5220_int_r -- return the int status from the sound chip
-
-***********************************************************************************************/
-
+/**
+ * Return the int status from the sound chip
+ */
 int tms5220_int_r(void)
 {
 	struct tms5220_info *info = sndti_token(SOUND_TMS5220, 0);
@@ -181,12 +158,9 @@ int tms5220_int_r(void)
 
 
 
-/**********************************************************************************************
-
-     tms5220_update -- update the sound chip so that it is in sync with CPU execution
-
-***********************************************************************************************/
-
+/**
+ * Update the sound chip so that it is in sync with CPU execution
+ */
 static void tms5220_update(void *param, stream_sample_t **inputs, stream_sample_t **_buffer, int length)
 {
 	struct tms5220_info *info = param;
@@ -211,12 +185,9 @@ static void tms5220_update(void *param, stream_sample_t **inputs, stream_sample_
 
 
 
-/**********************************************************************************************
-
-     tms5220_set_frequency -- adjusts the playback frequency
-
-***********************************************************************************************/
-
+/**
+ * Adjusts the playback frequency
+ */
 void tms5220_set_frequency(int frequency)
 {
 	struct tms5220_info *info = sndti_token(SOUND_TMS5220, 0);
@@ -225,10 +196,6 @@ void tms5220_set_frequency(int frequency)
 }
 
 
-
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
 
 static void tms5220_set_info(void *token, UINT32 state, sndinfo *info)
 {
@@ -245,15 +212,15 @@ void tms5220_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = tms5220_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = tms5220_start;			break;
 		case SNDINFO_PTR_STOP:							info->stop = tms5220_stop;				break;
 		case SNDINFO_PTR_RESET:							info->reset = tms5220_reset;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "TMS5220";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "TI Speech";					break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

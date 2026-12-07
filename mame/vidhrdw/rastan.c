@@ -1,14 +1,13 @@
 // license:GPL-2.0+
 // copyright-holders:Jarek Burczynski
-/***************************************************************************
-  Functions to emulate similar video hardware on these Taito games:
-
-  - rastan
-  - operation wolf
-  - rainbow islands
-  - jumping (bootleg)
-
-***************************************************************************/
+/*
+ * Functions to emulate similar video hardware on these Taito games:
+ *
+ * - rastan
+ * - operation wolf
+ * - rainbow islands
+ * - jumping (bootleg)
+ */
 
 #include "driver.h"
 #include "vidhrdw/taitoic.h"
@@ -16,8 +15,6 @@
 
 static UINT16 sprite_ctrl = 0;
 static UINT16 sprites_flipscreen = 0;
-
-/***************************************************************************/
 
 VIDEO_START( rastan )
 {
@@ -110,8 +107,6 @@ WRITE16_HANDLER( jumping_spritectrl_w )
 
 
 
-/***************************************************************************/
-
 VIDEO_UPDATE( rastan )
 {
 	int layer[2];
@@ -129,8 +124,6 @@ VIDEO_UPDATE( rastan )
 	PC090OJ_draw_sprites(bitmap,cliprect,0);
 }
 
-/***************************************************************************/
-
 VIDEO_UPDATE( opwolf )
 {
 	int layer[2];
@@ -147,18 +140,12 @@ VIDEO_UPDATE( opwolf )
 
 	PC090OJ_draw_sprites(bitmap,cliprect,1);
 
-//  if (input_port_5_word_r(0,0xffff))
-
-
 	/* See if we should draw artificial gun targets */
-	if (1) //input_port_4_word_r(0,0) &0x1) /* Fake DSW */
 	{
 		/* Draw an aiming crosshair */
 		draw_crosshair(bitmap,(input_port_4_word_r(0,0xffff)*320)/256,input_port_5_word_r(0,0xffff),cliprect,0);
 	}
 }
-
-/***************************************************************************/
 
 VIDEO_UPDATE( rainbow )
 {
@@ -177,16 +164,13 @@ VIDEO_UPDATE( rainbow )
 	PC090OJ_draw_sprites(bitmap,cliprect,1);
 }
 
-/***************************************************************************
-
-Jumping uses different sprite controller
-than rainbow island. - values are remapped
-at address 0x2EA in the code. Apart from
-physical layout, the main change is that
-the Y settings are active low.
-
-*/
-
+/**
+ * Jumping uses different sprite controller
+ * than rainbow island. - values are remapped
+ * at address 0x2EA in the code. Apart from
+ * physical layout, the main change is that
+ * the Y settings are active low.
+ */
 VIDEO_UPDATE( jumping )
 {
 	int offs,layer[2];

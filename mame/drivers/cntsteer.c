@@ -1,31 +1,28 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail,Pierpaolo Prazzoli, David Haywood, Angelo Salese
-/*******************************************************************************
-
-    Counter Steer                   (c) 1985 Data East Corporation
-    Zero Target                     (c) 1985 Data East Corporation
-    Gekitsui Oh                     (c) 1985 Data East Corporation
-
-    Emulation by Bryan McPhail, mish@tendril.co.uk
-    Improvements by Pierpaolo Prazzoli, David Haywood
-
-    Various things aren't fully understood, for example the rotating BG layer
-
-    todo:
-    finish
-        sprite fixes
-        roz fixes
-        colour fixes?
-        input fixes?
-        sound
-        make cntsteer work
-    cleanup
-        split into driver/vidhrdw
-        add any missing sha info etc.
-        remove unneeded debug code
-
-
-*******************************************************************************/
+/*
+ * Counter Steer                   (c) 1985 Data East Corporation
+ * Zero Target                     (c) 1985 Data East Corporation
+ * Gekitsui Oh                     (c) 1985 Data East Corporation
+ *
+ * Emulation by Bryan McPhail, mish@tendril.co.uk
+ * Improvements by Pierpaolo Prazzoli, David Haywood
+ *
+ * Various things aren't fully understood, for example the rotating BG layer
+ *
+ * todo:
+ * finish
+ *     sprite fixes
+ *     roz fixes
+ *     colour fixes?
+ *     input fixes?
+ *     sound
+ *     make cntsteer work
+ * cleanup
+ *     split into driver/vidhrdw
+ *     add any missing sha info etc.
+ *     remove unneeded debug code
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -106,18 +103,18 @@ static void drawsprites(mame_bitmap *bitmap, int pri)
 		int multi,fx,fy,sx,sy,sy2,code,code2,color;
 
 		code = spriteram[offs+3] + ( ( spriteram[offs+1] & 0xc0 ) << 2 );
-//todo..
+/* todo.. */
 
 		code2 = code+1;
 		sx = (241 - spriteram[offs+2]);
-	//if (sx < -7) sx += 256;
+	/* if (sx < -7) sx += 256; */
 
 		sy = 241 - spriteram[offs];
 		color = (spriteram[offs+1] & 0x03) + ((spriteram[offs+1] & 0x08) >> 1);
 
 
 		fx = spriteram[offs+1] & 0x04;
-		fy = spriteram[offs+1] & 0x02;  //check
+		fy = spriteram[offs+1] & 0x02;  /* check */
 
 		multi = spriteram[offs+1] & 0x10;
 
@@ -286,13 +283,11 @@ static WRITE8_HANDLER( zerotrgt_ctrl_w )
 {
 	logerror("CTRL: %04x: %04x: %04x\n",activecpu_get_pc(),offset,data);
 
-	// Wrong - bits 0 & 1 used on this
+	/* Wrong - bits 0 & 1 used on this */
 	if (offset==1) cpunum_set_input_line(1, M6809_IRQ_LINE, ASSERT_LINE);
 }
 
 
-
-/***************************************************************************/
 
 
 static ADDRESS_MAP_START( gekitsui_cpu1_map, ADDRESS_SPACE_PROGRAM, 8 )
@@ -316,8 +311,8 @@ static WRITE8_HANDLER(scrivi)
 
 	if(offset == 1)
 	{
-		//rotation related? zoom?
-//      increment or decrement.. incyx?
+		/* rotation related? zoom? */
+/* increment or decrement.. incyx? */
 		rotation_y = data;
 		return;
 	}
@@ -379,8 +374,6 @@ static ADDRESS_MAP_START( gekitsui_cpu2_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-/***************************************************************************/
-
 static int nmimask;
 static WRITE8_HANDLER( nmimask_w ) { nmimask = data & 0x80; }
 
@@ -388,7 +381,7 @@ static INTERRUPT_GEN ( sound_interrupt ) { if (!nmimask) cpunum_set_input_line(2
 
 static ADDRESS_MAP_START( sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x01ff) AM_RAM
-//  AM_RANGE(0x1000, 0x1000) AM_WRITE(nmiack_w)
+/* AM_RANGE(0x1000, 0x1000) AM_WRITE(nmiack_w) */
 	AM_RANGE(0x2000, 0x2000) AM_WRITE(AY8910_write_port_0_w)
 	AM_RANGE(0x4000, 0x4000) AM_WRITE(AY8910_control_port_0_w)
 	AM_RANGE(0x6000, 0x6000) AM_WRITE(AY8910_write_port_1_w)
@@ -399,7 +392,6 @@ static ADDRESS_MAP_START( sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-/***************************************************************************/
 INPUT_PORTS_START( cntsteer )
 	PORT_START
 	PORT_DIPNAME( 0x01, 0x01, "0" )
@@ -471,8 +463,10 @@ INPUT_PORTS_START( cntsteer )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON3 )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON4 )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON5 )
-//  PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_VBLANK )
-//  PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON6 )
+/*
+ * PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_VBLANK )
+ * PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON6 )
+ */
 	PORT_DIPNAME( 0x80, 0x80, "vblank" )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -553,8 +547,6 @@ INPUT_PORTS_START( zerotrgt )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON6 )
 INPUT_PORTS_END
 
-/***************************************************************************/
-
 /* this layout is bad and reads way beyond the end of the array */
 static const gfx_layout cntsteer_charlayout =
 {
@@ -624,8 +616,6 @@ static const gfx_decode zerotrgt_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/***************************************************************************/
-
 MACHINE_RESET( zerotrgt )
 {
 	nmimask = 0;
@@ -639,12 +629,11 @@ static MACHINE_DRIVER_START( cntsteer )
 
 	MDRV_CPU_ADD(M6809, 2000000)		 /* ? */
 	MDRV_CPU_PROGRAM_MAP(gekitsui_cpu2_map,0)
-//  MDRV_CPU_VBLANK_INT(nmi_line_pulse,1) /* ? */
 
-//  MDRV_CPU_ADD(M6502, 1500000)        /* ? */
-//  /* audio CPU */
-//  MDRV_CPU_PROGRAM_MAP(sound_map,0)
-//  MDRV_CPU_VBLANK_INT(nmi_line_pulse,16) /* ? */ // should be interrupt, 16?
+/*
+ * audio CPU
+ *  MDRV_CPU_PROGRAM_MAP(sound_map,0)
+ */
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
@@ -654,17 +643,17 @@ static MACHINE_DRIVER_START( cntsteer )
 	MDRV_SCREEN_SIZE(256, 256)
 	MDRV_VISIBLE_AREA(0*8, 32*8-1, 0*8, 32*8-1)
 
-	// interleave 200?
+	/* interleave 200? */
 	MDRV_GFXDECODE(cntsteer_gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(256)
-//  MDRV_PALETTE_INIT(zerotrgt)
+/* MDRV_PALETTE_INIT(zerotrgt) */
 
 	MDRV_VIDEO_START(zerotrgt)
 	MDRV_VIDEO_UPDATE(zerotrgt)
 
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
-//  MDRV_SOUND_ADD(YM2203, ym2203_interface)
+/* MDRV_SOUND_ADD(YM2203, ym2203_interface) */
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START( zerotrgt )
@@ -674,12 +663,11 @@ static MACHINE_DRIVER_START( zerotrgt )
 
 	MDRV_CPU_ADD(M6809, 2000000)		 /* ? */
 	MDRV_CPU_PROGRAM_MAP(gekitsui_cpu2_map,0)
-//  MDRV_CPU_VBLANK_INT(nmi_line_pulse,1) /* ? */
 
 	MDRV_CPU_ADD(M6502, 1500000)		/* ? */
 	/* audio CPU */
 	MDRV_CPU_PROGRAM_MAP(sound_map,0)
-	MDRV_CPU_VBLANK_INT(irq0_line_pulse,16) /* ? */ // should be interrupt, 16?
+	MDRV_CPU_VBLANK_INT(irq0_line_pulse,16) /* ? */ /* should be interrupt, 16? */
 	MDRV_CPU_PERIODIC_INT(sound_interrupt, TIME_IN_HZ(1000))
 
 	MDRV_FRAMES_PER_SECOND(60)
@@ -692,7 +680,7 @@ static MACHINE_DRIVER_START( zerotrgt )
 
 	MDRV_MACHINE_RESET(zerotrgt)
 
-	// interleave 200?
+	/* interleave 200? */
 	MDRV_GFXDECODE(zerotrgt_gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(256)
 
@@ -709,8 +697,6 @@ static MACHINE_DRIVER_START( zerotrgt )
 	MDRV_SOUND_ADD(AY8910, 1500000)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 MACHINE_DRIVER_END
-
-/***************************************************************************/
 
 ROM_START( cntsteer )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
@@ -828,8 +814,6 @@ ROM_START( gekitsui )
 	ROM_LOAD( "mb7052.6k",   0x0100, 0x100, CRC(cc9c7d43) SHA1(707fcc9579bae4233903142efa7dfee7d463ae9a) )
 ROM_END
 
-/***************************************************************************/
-
 static void zerotrgt_rearrange_gfx(int romsize, int romarea)
 {
 	UINT8 *src = memory_region(REGION_GFX4);
@@ -856,8 +840,6 @@ DRIVER_INIT( zerotrgt )
 	zerotrgt_rearrange_gfx(0x02000, 0x10000);
 }
 
-
-/***************************************************************************/
 
 GAME( 1985, cntsteer, 0,        cntsteer,  cntsteer, zerotrgt, ROT270, "Data East Corporation", "Counter Steer", GAME_NO_SOUND|GAME_NOT_WORKING )
 GAME( 1985, zerotrgt, 0,        zerotrgt,  cntsteer, zerotrgt, ROT0,   "Data East Corporation", "Zero Target (World)", GAME_NO_SOUND|GAME_NOT_WORKING )

@@ -1,15 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Mark McDougall, R. Belmont
-/***************************************************************************
-
-  Namco ND-1
-
-  machine.c
-
-  Functions to emulate general aspects of the machine
-  (RAM, ROM, interrupts, I/O ports)
-
-***************************************************************************/
+/*
+ * Namco ND-1
+ *
+ * machine.c
+ *
+ * Functions to emulate general aspects of the machine
+ * (RAM, ROM, interrupts, I/O ports)
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -31,19 +29,19 @@ MACHINE_START( namcond1 )
 MACHINE_RESET( namcond1 )
 {
 #ifdef MAME_DEBUG
-    /*unsigned int debug_trigger_addr;*/
-    /*int             i;*/
+    /* unsigned int debug_trigger_addr; */
+    /* int             i; */
 
 #endif
 
-    // initialise MCU states
+    /* initialise MCU states */
     namcond1_h8_irq5_enabled = 0;
 
-    // halt the MCU
+    /* halt the MCU */
     cpunum_set_input_line(1,INPUT_LINE_RESET,ASSERT_LINE);
 }
 
-// instance of the shared ram pointer
+/* instance of the shared ram pointer */
 UINT16 *namcond1_shared_ram;
 
 READ16_HANDLER( namcond1_shared_ram_r )
@@ -51,13 +49,17 @@ READ16_HANDLER( namcond1_shared_ram_r )
 	return namcond1_shared_ram[offset];
 }
 
-// $c3ff00-$c3ffff
+/**
+ * $c3ff00-$c3ffff
+ */
 READ16_HANDLER( namcond1_cuskey_r )
 {
     switch( offset )
     {
-        // this address returns a jump vector inside ISR2
-        // - if zero then the ISR returns without jumping
+        /*
+         * this address returns a jump vector inside ISR2
+         * - if zero then the ISR returns without jumping
+         */
         case (0x2e>>1):
             return( 0x0000 );
         case (0x30>>1):
@@ -86,7 +88,7 @@ WRITE16_HANDLER( namcond1_cuskey_w )
     switch( offset )
     {
         case (0x0a>>1):
-            // this is a kludge until we emulate the h8
+            /* this is a kludge until we emulate the h8 */
 	    if ((namcond1_h8_irq5_enabled == 0) && (data != 0x0000))
 	    {
 	    	cpunum_set_input_line(1, INPUT_LINE_RESET, CLEAR_LINE);
@@ -95,8 +97,8 @@ WRITE16_HANDLER( namcond1_cuskey_w )
             break;
 
 		case (0x0c>>1):
-			namcond1_gfxbank = (data & 0x0002) >>1; // i think
-			// should mark tilemaps dirty but i think they already are
+			namcond1_gfxbank = (data & 0x0002) >>1; /* i think */
+			/* should mark tilemaps dirty but i think they already are */
 			break;
 
         default :

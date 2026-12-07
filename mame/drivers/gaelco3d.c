@@ -1,149 +1,138 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Driver for Gaelco 3D games
-
-    driver by Aaron Giles
-
-    Games supported:
-        * Speed Up
-        * Surf Planet
-        * Radikal Bikers
-        * Football Power
-
-    Known bugs:
-        * EEPROM interface not right
-
-***************************************************************************
-
-PCB Layout -- Radikal Bikers
-----------
-
-Top board
-
-REF. 980311
-|----------------------------------------------------------------|
-|  RAB.6  RAB.14                          PAL            RAB.48* |
-|     RAB.12  RAB.19                                             |
-|                         RAB.23*   ADSP-2115  16MHz     RAB.45* |
-|                                                                |
-|                                                                |
-|                             RAB.24  RAB.32           TDA1543   |
-|                                                         TL074  |
-| RAB.8*    RAB.15*           RAB.25  RAB.33                     |
-| RAB.9*    RAB.16*                                              |
-|                             RAB.26  RAB.34                     |
-|                                                                |
-| RAB.10*   RAB.17*           RAB.27  RAB.35           TDA1543   |
-| RAB.11*   RAB.18*                                       TL074  |
-|                                                                |
-|                                                                |
-|                                                                |
-|----------------------------------------------------------------|
-Notes:
-      Contents of RAB.24 to RAB.27 = RAB.32 to RAB.35
-      * - These ROMs are surface mounted
-
-
-Bottom board
-
-REF. 980512
-|----------------------------------------------------------------|
-|       ALTERA                             TMS320C31      50MHz  |
-|50MHz  EPM7064   68EC020  CY7C199         (QFP132)              |
-|                          CY7C199                               |
-|                          CY7C199         KM4216C256            |
-|93C66                     CY7C199                               |
-|                          CY7C199        |--------|             |
-|                          CY7C199        |3D-3G   |             |
-|75LBC176                                 |(QFP206)|             |
-|75LBC176                                 |        |             |
-|                   |------------|        |--------|             |
-|                   |CHIP EXPRESS|                               |
-|                   |RASTER      |         45MHz                 |
-|                   |M1178-01    |                               |
-|                   |M032541-4   |                               |
-|     CY7C199       |------------|                               |
-|     CY7C199                                                    |
-|     CY7C199                                                    |
-|     CY7C199                                                    |
-|                  KM4216C256   KM4216C256                       |
-|  |------------|                                                |
-|  |CHIP EXPRESS|  KM4216C256   KM4216C256    PAL                |
-|  |CHK1        |                                                |
-|  |M1105-01    |               KM4216C256                       |
-|  |M048494-22  |                                                |
-|  |------------|                                                |
-|----------------------------------------------------------------|
-
-
-PCB Layout -- Surf Planet
-----------
-
-Top board
-
-REF. 971223
-|----------------------------------------------------------------|
-|  PLS.5  PLS.11                          PAL            PLS.37* |
-|     PLS.8  PLS.13                                              |
-|                         PLS.18*   ADSP-2115  16MHz     PLS.40* |
-|                                                                |
-|                                                                |
-|                             PLS.19  PLS.27           TDA1543   |
-|                                                         TL074  |
-|                             PLS.20  PLS.28                     |
-|                                                                |
-|                             PLS.21  PLS.29                     |
-|                                                                |
-| PLS.7*  PLS.12*             PLS.22  PLS.30           TDA1543   |
-|    PLS.9*   PLS.15*                                     TL074  |
-|                                                                |
-| TLC549                                                         |
-| LM358                                                          |
-|----------------------------------------------------------------|
-Notes:
-      Contents of PLS.19 to PLS.22 = PLS.27 to PLS.30
-      * - These ROMs are surface mounted
-
-
-Bottom board
-
-REF. 970429
-|----------------------------------------------------------------|
-|       PAL                 60MHz          TMS320C31             |
-|          68HC000         CY7C199         (QFP132)              |
-|                          CY7C199                               |
-|                          CY7C199         KM4216C256            |
-|93C66                     CY7C199                               |
-|                          CY7C199        |--------|             |
-|                          CY7C199        |3D-3G   |             |
-|75LBC176                                 |(QFP206)|             |
-|75LBC176                                 |        |             |
-|                   |------------|        |--------|             |
-|                   |CHIP EXPRESS|                               |
-|                   |RASTER      |         45MHz                 |
-|                   |M027851-1   |                               |
-|                   |9706 CI USA |                               |
-|     CY7C199       |------------|                               |
-|     CY7C199                                                    |
-|     CY7C199                                                    |
-|     CY7C199                                                    |
-|                  KM4216C256   KM4216C256                       |
-|  |------------|                                                |
-|  |CHIP EXPRESS|  KM4216C256   KM4216C256    PAL                |
-|  |SU3DCOL     |                                                |
-|  |M026402-3   |               KM4216C256                       |
-|  |9647 CI USA |                                                |
-|  |------------|                                                |
-|----------------------------------------------------------------|
-
-
-6 * KM4216C256G = 6 * 256k x 16
-10 * CY7C199 =   10 * 32k x 8
-
-
-**************************************************************************/
+/*
+ *     Driver for Gaelco 3D games
+ *
+ *     driver by Aaron Giles
+ *
+ *     Games supported:
+ *         * Speed Up
+ *         * Surf Planet
+ *         * Radikal Bikers
+ *         * Football Power
+ *
+ *     Known bugs:
+ *         * EEPROM interface not right
+ *
+ * PCB Layout -- Radikal Bikers
+ *
+ * Top board
+ *
+ * REF. 980311
+ * |----------------------------------------------------------------|
+ * |  RAB.6  RAB.14                          PAL            RAB.48* |
+ * |     RAB.12  RAB.19                                             |
+ * |                         RAB.23*   ADSP-2115  16MHz     RAB.45* |
+ * |                                                                |
+ * |                                                                |
+ * |                             RAB.24  RAB.32           TDA1543   |
+ * |                                                         TL074  |
+ * | RAB.8*    RAB.15*           RAB.25  RAB.33                     |
+ * | RAB.9*    RAB.16*                                              |
+ * |                             RAB.26  RAB.34                     |
+ * |                                                                |
+ * | RAB.10*   RAB.17*           RAB.27  RAB.35           TDA1543   |
+ * | RAB.11*   RAB.18*                                       TL074  |
+ * |                                                                |
+ * |                                                                |
+ * |                                                                |
+ * |----------------------------------------------------------------|
+ * Notes:
+ *       Contents of RAB.24 to RAB.27 = RAB.32 to RAB.35
+ *       * - These ROMs are surface mounted
+ *
+ * Bottom board
+ *
+ * REF. 980512
+ * |----------------------------------------------------------------|
+ * |       ALTERA                             TMS320C31      50MHz  |
+ * |50MHz  EPM7064   68EC020  CY7C199         (QFP132)              |
+ * |                          CY7C199                               |
+ * |                          CY7C199         KM4216C256            |
+ * |93C66                     CY7C199                               |
+ * |                          CY7C199        |--------|             |
+ * |                          CY7C199        |3D-3G   |             |
+ * |75LBC176                                 |(QFP206)|             |
+ * |75LBC176                                 |        |             |
+ * |                   |------------|        |--------|             |
+ * |                   |CHIP EXPRESS|                               |
+ * |                   |RASTER      |         45MHz                 |
+ * |                   |M1178-01    |                               |
+ * |                   |M032541-4   |                               |
+ * |     CY7C199       |------------|                               |
+ * |     CY7C199                                                    |
+ * |     CY7C199                                                    |
+ * |     CY7C199                                                    |
+ * |                  KM4216C256   KM4216C256                       |
+ * |  |------------|                                                |
+ * |  |CHIP EXPRESS|  KM4216C256   KM4216C256    PAL                |
+ * |  |CHK1        |                                                |
+ * |  |M1105-01    |               KM4216C256                       |
+ * |  |M048494-22  |                                                |
+ * |  |------------|                                                |
+ * |----------------------------------------------------------------|
+ *
+ * PCB Layout -- Surf Planet
+ *
+ * Top board
+ *
+ * REF. 971223
+ * |----------------------------------------------------------------|
+ * |  PLS.5  PLS.11                          PAL            PLS.37* |
+ * |     PLS.8  PLS.13                                              |
+ * |                         PLS.18*   ADSP-2115  16MHz     PLS.40* |
+ * |                                                                |
+ * |                                                                |
+ * |                             PLS.19  PLS.27           TDA1543   |
+ * |                                                         TL074  |
+ * |                             PLS.20  PLS.28                     |
+ * |                                                                |
+ * |                             PLS.21  PLS.29                     |
+ * |                                                                |
+ * | PLS.7*  PLS.12*             PLS.22  PLS.30           TDA1543   |
+ * |    PLS.9*   PLS.15*                                     TL074  |
+ * |                                                                |
+ * | TLC549                                                         |
+ * | LM358                                                          |
+ * |----------------------------------------------------------------|
+ * Notes:
+ *       Contents of PLS.19 to PLS.22 = PLS.27 to PLS.30
+ *       * - These ROMs are surface mounted
+ *
+ * Bottom board
+ *
+ * REF. 970429
+ * |----------------------------------------------------------------|
+ * |       PAL                 60MHz          TMS320C31             |
+ * |          68HC000         CY7C199         (QFP132)              |
+ * |                          CY7C199                               |
+ * |                          CY7C199         KM4216C256            |
+ * |93C66                     CY7C199                               |
+ * |                          CY7C199        |--------|             |
+ * |                          CY7C199        |3D-3G   |             |
+ * |75LBC176                                 |(QFP206)|             |
+ * |75LBC176                                 |        |             |
+ * |                   |------------|        |--------|             |
+ * |                   |CHIP EXPRESS|                               |
+ * |                   |RASTER      |         45MHz                 |
+ * |                   |M027851-1   |                               |
+ * |                   |9706 CI USA |                               |
+ * |     CY7C199       |------------|                               |
+ * |     CY7C199                                                    |
+ * |     CY7C199                                                    |
+ * |     CY7C199                                                    |
+ * |                  KM4216C256   KM4216C256                       |
+ * |  |------------|                                                |
+ * |  |CHIP EXPRESS|  KM4216C256   KM4216C256    PAL                |
+ * |  |SU3DCOL     |                                                |
+ * |  |M026402-3   |               KM4216C256                       |
+ * |  |9647 CI USA |                                                |
+ * |  |------------|                                                |
+ * |----------------------------------------------------------------|
+ *
+ * 6 * KM4216C256G = 6 * 256k x 16
+ * 10 * CY7C199 =   10 * 32k x 8
+ */
 
 #include "driver.h"
 #include "gaelco3d.h"
@@ -179,12 +168,6 @@ static void adsp_tx_callback(int port, INT32 data);
 static void adsp_autobuffer_irq(int state);
 
 
-
-/*************************************
- *
- *  Machine init
- *
- *************************************/
 
 static void init_machine_common(void)
 {
@@ -233,12 +216,6 @@ static MACHINE_RESET( gaelco3d2 )
 
 
 
-/*************************************
- *
- *  IRQ handling
- *
- *************************************/
-
 static INTERRUPT_GEN( vblank_gen )
 {
 	gaelco3d_render();
@@ -262,12 +239,6 @@ static WRITE32_HANDLER( irq_ack_020_w ) { if ((mem_mask & 0xffff0000) != 0xffff0
 
 
 
-/*************************************
- *
- *  EEPROM (93C66)
- *
- *************************************/
-
 static struct EEPROM_interface gaelco2_eeprom_interface =
 {
 	8,				/* address bits */
@@ -277,8 +248,10 @@ static struct EEPROM_interface gaelco2_eeprom_interface =
 	"*111",			/* erase command */
 	"*10000xxxxxx",	/* lock command */
 	"*10011xxxxxx", /* unlock command */
-//  "*10001xxxxxx", /* write all */
-//  "*10010xxxxxx", /* erase all */
+/*
+ * "*10001xxxxxx", write all
+ * "*10010xxxxxx", erase all
+ */
 	1
 };
 
@@ -331,12 +304,6 @@ static WRITE32_HANDLER( eeprom_cs_020_w ) { if ((mem_mask & 0xffff) != 0xffff) e
 
 
 
-/*************************************
- *
- *  Sound CPU comms
- *
- *************************************/
-
 static void delayed_sound_w(int data)
 {
 	logerror("delayed_sound_w(%02X)\n", data);
@@ -379,12 +346,6 @@ static WRITE16_HANDLER( sound_status_w )
 }
 
 
-
-/*************************************
- *
- *  Input ports
- *
- *************************************/
 
 static READ32_HANDLER( input_port_0_020_r ) { return readinputport(0) << 16; }
 static READ32_HANDLER( input_port_1_020_r ) { return readinputport(1) << 16; }
@@ -473,12 +434,6 @@ static WRITE32_HANDLER( fp_analog_clock_w )
 }
 
 
-/*************************************
- *
- *  TMS32031 interface
- *
- *************************************/
-
 static READ32_HANDLER( tms_m68k_ram_r )
 {
 	return (INT32)(INT16)m68k_ram_base[offset ^ tms_offset_xor];
@@ -498,12 +453,6 @@ static void iack_w(UINT8 state, offs_t addr)
 }
 
 
-
-/*************************************
- *
- *  TMS32031 control
- *
- *************************************/
 
 static WRITE16_HANDLER( tms_reset_w )
 {
@@ -546,12 +495,6 @@ static WRITE32_HANDLER( tms_comm_020_w )
 
 
 
-/*************************************
- *
- *  ADSP control registers
- *
- *************************************/
-
 /* These are the some of the control register, we dont use them all */
 enum
 {
@@ -574,15 +517,14 @@ enum
 	SYSCONTROL_REG
 };
 
-/*
-ADSP control 3FFF W = 0008  (SYSCONTROL_REG)
-ADSP control 3FFE W = 1249  (WAITSTATES_REG)
-ADSP control 3FEF W = 0D82  (S1_AUTOBUF_REG)
-ADSP control 3FF1 W = 0005  (S1_SCLKDIV_REG)
-ADSP control 3FF2 W = 4A0F  (S1_CONTROL_REG)
-ADSP control 3FFF W = 0C08  (SYSCONTROL_REG)
-*/
-
+/**
+ * ADSP control 3FFF W = 0008  (SYSCONTROL_REG)
+ * ADSP control 3FFE W = 1249  (WAITSTATES_REG)
+ * ADSP control 3FEF W = 0D82  (S1_AUTOBUF_REG)
+ * ADSP control 3FF1 W = 0005  (S1_SCLKDIV_REG)
+ * ADSP control 3FF2 W = 4A0F  (S1_CONTROL_REG)
+ * ADSP control 3FFF W = 0C08  (SYSCONTROL_REG)
+ */
 static WRITE16_HANDLER( adsp_control_w )
 {
 	logerror("ADSP control %04X W = %04X\n", 0x3fe0 + offset, data);
@@ -625,12 +567,6 @@ static WRITE16_HANDLER( adsp_rombank_w )
 }
 
 
-
-/*************************************
- *
- *  ADSP sound generation
- *
- *************************************/
 
 static void adsp_autobuffer_irq(int state)
 {
@@ -725,12 +661,6 @@ static void adsp_tx_callback(int port, INT32 data)
 
 
 
-/*************************************
- *
- *  Unknown accesses
- *
- *************************************/
-
 static WRITE32_HANDLER( unknown_107_w )
 {
 	/* arbitrary data written */
@@ -788,12 +718,6 @@ static WRITE32_HANDLER( led_1_020_w ) { if ((mem_mask & 0xffff) != 0xffff) led_1
 
 
 
-/*************************************
- *
- *  Memory maps
- *
- *************************************/
-
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
 	AM_RANGE(0x000000, 0x1fffff) AM_ROM
@@ -806,7 +730,7 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x510042, 0x510043) AM_READ(sound_status_r)
 	AM_RANGE(0x510100, 0x510101) AM_READ(eeprom_data_r)
 	AM_RANGE(0x510100, 0x510101) AM_WRITE(irq_ack_w)
-	AM_RANGE(0x51010a, 0x51010b) AM_WRITENOP		// very noisy when starting a new game
+	AM_RANGE(0x51010a, 0x51010b) AM_WRITENOP		/* very noisy when starting a new game */
 	AM_RANGE(0x510110, 0x510113) AM_WRITE(eeprom_data_w)
 	AM_RANGE(0x510116, 0x510117) AM_WRITE(tms_control3_w)
 	AM_RANGE(0x510118, 0x51011b) AM_WRITE(eeprom_clock_w)
@@ -880,22 +804,16 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Input ports
- *
- *************************************/
-
 INPUT_PORTS_START( speedup )
 	PORT_START	    /* DIPs */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_VOLUME_UP )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_VOLUME_DOWN )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_BUTTON5 )
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_BUTTON4 )
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_CODE(KEYCODE_LSHIFT) // view
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_CODE(KEYCODE_LALT)	// brake
-	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_CODE(KEYCODE_SPACE)	PORT_TOGGLE // gear (low=1 high=2)
-	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_START1 )	// start
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_CODE(KEYCODE_LSHIFT) /* view */
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_CODE(KEYCODE_LALT)	/* brake */
+	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_CODE(KEYCODE_SPACE)	PORT_TOGGLE /* gear (low=1 high=2) */
+	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_START1 )	/* start */
 	PORT_BIT( 0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	PORT_START
@@ -903,18 +821,18 @@ INPUT_PORTS_START( speedup )
 
 	PORT_START
 	PORT_BIT( 0x00ff, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_COIN1 ) 	// verified
-	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)	// checked after reading analog from port 1
-	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)	// checked after reading analog from port 2
-	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(2)	// checked after reading analog from port 3
+	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_COIN1 ) 	/* verified */
+	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)	/* checked after reading analog from port 1 */
+	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)	/* checked after reading analog from port 2 */
+	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(2)	/* checked after reading analog from port 3 */
 	PORT_BIT( 0x1000, IP_ACTIVE_HIGH, IPT_SPECIAL) PORT_CUSTOM(analog_bit_r, 0)
 	PORT_BIT( 0x2000, IP_ACTIVE_HIGH, IPT_SPECIAL) PORT_CUSTOM(analog_bit_r, 1)
 	PORT_BIT( 0x4000, IP_ACTIVE_HIGH, IPT_SPECIAL) PORT_CUSTOM(analog_bit_r, 2)
 	PORT_BIT( 0x8000, IP_ACTIVE_HIGH, IPT_SPECIAL) PORT_CUSTOM(analog_bit_r, 3)
 
 	PORT_START
-	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_COIN2 )	// verified
-	PORT_SERVICE_NO_TOGGLE( 0x0200, IP_ACTIVE_LOW )	// verified
+	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_COIN2 )	/* verified */
+	PORT_SERVICE_NO_TOGGLE( 0x0200, IP_ACTIVE_LOW )	/* verified */
 	PORT_BIT( 0xfc00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	PORT_START_TAG("ANALOG0")
@@ -927,14 +845,14 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( surfplnt )
 	PORT_START	    /* DIPs */
-	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_VOLUME_UP )	// low two bits read, compared against 3
-	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_VOLUME_DOWN )	// low four bits read, compared against f
+	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_VOLUME_UP )	/* low two bits read, compared against 3 */
+	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_VOLUME_DOWN )	/* low four bits read, compared against f */
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_UNKNOWN )	// checked
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* checked */
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_START1 )	// start
+	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_START1 )	/* start */
 	PORT_BIT( 0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	PORT_START
@@ -942,7 +860,7 @@ INPUT_PORTS_START( surfplnt )
 
 	PORT_START
 	PORT_BIT( 0x00ff, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_COIN1 )	// coin
+	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_COIN1 )	/* coin */
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_SERVICE1 )
 	PORT_SERVICE_NO_TOGGLE( 0x0800, IP_ACTIVE_LOW )
@@ -964,11 +882,11 @@ INPUT_PORTS_START( radikalb )
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_VOLUME_UP )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_VOLUME_DOWN )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_UP )	// handle up
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON3 )	// view
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 )	// brake
-	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON1 )	// accel
-	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_START1 )	// start
+	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_UP )	/* handle up */
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON3 )	/* view */
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 )	/* brake */
+	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON1 )	/* accel */
+	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_START1 )	/* start */
 	PORT_BIT( 0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	PORT_START
@@ -976,7 +894,7 @@ INPUT_PORTS_START( radikalb )
 
 	PORT_START
 	PORT_BIT( 0x00ff, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_COIN1 )	// coin
+	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_COIN1 )	/* coin */
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_SERVICE1 )
 	PORT_SERVICE_NO_TOGGLE( 0x0800, IP_ACTIVE_LOW )
@@ -1043,12 +961,6 @@ static INPUT_PORTS_START( footbpow )
 	PORT_BIT( 0xff, 0x80, IPT_AD_STICK_X ) PORT_MINMAX(0x00, 0xff) PORT_PLAYER(2) PORT_SENSITIVITY(25) PORT_KEYDELTA(50)
 INPUT_PORTS_END
 
-
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
 
 static struct tms32031_config tms_config =
 {
@@ -1145,12 +1057,6 @@ static MACHINE_DRIVER_START( footbpow )
 MACHINE_DRIVER_END
 
 
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
-
 ROM_START( speedup )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 )	/* 68000 code */
 	ROM_LOAD16_BYTE( "sup10.bin", 0x000000, 0x80000, CRC(07e70bae) SHA1(17013d859ec075e12518b094040a056d850b3271) )
@@ -1173,8 +1079,10 @@ ROM_START( speedup )
 	ROM_LOAD( "ic35.bin", 0x0000000, 0x020000, CRC(34737d1d) SHA1(e9109a88e211aa49851e72a6fa3417f1cad1cb8b) )
 	ROM_LOAD( "ic34.bin", 0x0020000, 0x020000, CRC(e89e829b) SHA1(50c99bd9667d78a61252eaad5281a2e7f57be85a) )
 	/* these 2 are copies of the previous 2 */
-//  ROM_LOAD( "ic43.bin", 0x0000000, 0x020000, CRC(34737d1d) SHA1(e9109a88e211aa49851e72a6fa3417f1cad1cb8b) )
-//  ROM_LOAD( "ic42.bin", 0x0020000, 0x020000, CRC(e89e829b) SHA1(50c99bd9667d78a61252eaad5281a2e7f57be85a) )
+/*
+ * ROM_LOAD( "ic43.bin", 0x0000000, 0x020000, CRC(34737d1d) SHA1(e9109a88e211aa49851e72a6fa3417f1cad1cb8b) )
+ * ROM_LOAD( "ic42.bin", 0x0020000, 0x020000, CRC(e89e829b) SHA1(50c99bd9667d78a61252eaad5281a2e7f57be85a) )
+ */
 ROM_END
 
 
@@ -1204,10 +1112,12 @@ ROM_START( surfplnt )
 	ROM_LOAD( "surfplnt.u21", 0x0040000, 0x020000, CRC(b80611fb) SHA1(70d6767ddfb04e94cf2796e3f7090f89fd36fe8c) )
 	ROM_LOAD( "surfplnt.u22", 0x0060000, 0x020000, CRC(ccf88f7e) SHA1(c6a3bb9d6cf14a93a36ed20a47b7c068ccd630aa) )
 	/* these 4 are copies of the previous 4 */
-//  ROM_LOAD( "surfplnt.u27", 0x0000000, 0x020000, CRC(691bd7a7) SHA1(2ff404b3974a64097372ed15fb5fbbe52c503265) )
-//  ROM_LOAD( "surfplnt.u28", 0x0020000, 0x020000, CRC(fb293318) SHA1(d255fe3db1b91ec7cc744b0158e70503bca5ceab) )
-//  ROM_LOAD( "surfplnt.u29", 0x0040000, 0x020000, CRC(b80611fb) SHA1(70d6767ddfb04e94cf2796e3f7090f89fd36fe8c) )
-//  ROM_LOAD( "surfplnt.u30", 0x0060000, 0x020000, CRC(ccf88f7e) SHA1(c6a3bb9d6cf14a93a36ed20a47b7c068ccd630aa) )
+/*
+ * ROM_LOAD( "surfplnt.u27", 0x0000000, 0x020000, CRC(691bd7a7) SHA1(2ff404b3974a64097372ed15fb5fbbe52c503265) )
+ * ROM_LOAD( "surfplnt.u28", 0x0020000, 0x020000, CRC(fb293318) SHA1(d255fe3db1b91ec7cc744b0158e70503bca5ceab) )
+ * ROM_LOAD( "surfplnt.u29", 0x0040000, 0x020000, CRC(b80611fb) SHA1(70d6767ddfb04e94cf2796e3f7090f89fd36fe8c) )
+ * ROM_LOAD( "surfplnt.u30", 0x0060000, 0x020000, CRC(ccf88f7e) SHA1(c6a3bb9d6cf14a93a36ed20a47b7c068ccd630aa) )
+ */
 ROM_END
 
 
@@ -1242,10 +1152,12 @@ ROM_START( radikalb )
 	ROM_LOAD( "rab.26", 0x0040000, 0x020000, CRC(bd9c1b54) SHA1(c9ef679cf7eca9ed315ea62a7ada452bc85f7a6a) )
 	ROM_LOAD( "rab.27", 0x0060000, 0x020000, CRC(bbcf6977) SHA1(0282c8ba79c35ed1240711d5812bfb590d151738) )
 	/* these 4 are copies of the previous 4 */
-//  ROM_LOAD( "rab.32", 0x0000000, 0x020000, CRC(2984bc1d) SHA1(1f62bdaa86feeff96640e325f8241b9c5f383a44) )
-//  ROM_LOAD( "rab.33", 0x0020000, 0x020000, CRC(777758e3) SHA1(bd334b1ba46189ac8509eee3a4ab295c121400fd) )
-//  ROM_LOAD( "rab.34", 0x0040000, 0x020000, CRC(bd9c1b54) SHA1(c9ef679cf7eca9ed315ea62a7ada452bc85f7a6a) )
-//  ROM_LOAD( "rab.35", 0x0060000, 0x020000, CRC(bbcf6977) SHA1(0282c8ba79c35ed1240711d5812bfb590d151738) )
+/*
+ * ROM_LOAD( "rab.32", 0x0000000, 0x020000, CRC(2984bc1d) SHA1(1f62bdaa86feeff96640e325f8241b9c5f383a44) )
+ * ROM_LOAD( "rab.33", 0x0020000, 0x020000, CRC(777758e3) SHA1(bd334b1ba46189ac8509eee3a4ab295c121400fd) )
+ * ROM_LOAD( "rab.34", 0x0040000, 0x020000, CRC(bd9c1b54) SHA1(c9ef679cf7eca9ed315ea62a7ada452bc85f7a6a) )
+ * ROM_LOAD( "rab.35", 0x0060000, 0x020000, CRC(bbcf6977) SHA1(0282c8ba79c35ed1240711d5812bfb590d151738) )
+ */
 ROM_END
 
 
@@ -1278,12 +1190,6 @@ ROM_START( footbpow )
 ROM_END
 
 
-
-/*************************************
- *
- *  Driver init
- *
- *************************************/
 
 static DRIVER_INIT( gaelco3d )
 {
@@ -1324,10 +1230,12 @@ static DRIVER_INIT( speedup )
 
 	init_gaelco3d();
 
-	/* The wheel learns its limits one step per sample from an inverted range.
-	   Seed the calibrated limits for the paddle's 0x10..0xf0 travel so short
-	   movements cannot leave a displaced midpoint after returning to neutral.
-	   Keep the sum of the two constants unchanged for the ROM checksum. */
+	/*
+	 * The wheel learns its limits one step per sample from an inverted range.
+	 * Seed the calibrated limits for the paddle's 0x10..0xf0 travel so short
+	 * movements cannot leave a displaced midpoint after returning to neutral.
+	 * Keep the sum of the two constants unchanged for the ROM checksum.
+	 */
 	rom[0x831e / 2] = 0x0020;
 	rom[0x8324 / 2] = 0x00e0;
 }
@@ -1340,17 +1248,13 @@ static DRIVER_INIT( footbpow )
 	init_gaelco3d();
 	memory_install_write32_handler(0, ADDRESS_SPACE_PROGRAM, 0x510154, 0x510157, 0, 0, fp_analog_clock_w);
 
-	/* Valid player positions reach a leftover TRAP #1 in ball-target selection,
-	   entering the development monitor at kick-off instead of continuing play. */
+	/*
+	 * Valid player positions reach a leftover TRAP #1 in ball-target selection,
+	 * entering the development monitor at kick-off instead of continuing play.
+	 */
 	rom[0x83e8 / 4] = (rom[0x83e8 / 4] & 0xffff0000) | 0x4e71;
 }
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1996, speedup,  0,        gaelco3d,  speedup,  speedup,  ROT0, "Gaelco", "Speed Up", GAME_IMPERFECT_GRAPHICS )
 GAME( 1997, surfplnt, 0,        gaelco3d,  surfplnt, gaelco3d, ROT0, "Gaelco", "Surf Planet", GAME_IMPERFECT_GRAPHICS )

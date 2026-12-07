@@ -1,26 +1,23 @@
 // license:BSD-3-Clause
 // copyright-holders:Takahiro Nogi
-/******************************************************************************
-
-    Game Driver for Nichibutsu Mahjong series.
-
-    Pastel Gal
-    (c)1985 Nihon Bussan Co.,Ltd.
-
-    Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 2000/06/07 -
-
-******************************************************************************/
-/******************************************************************************
-Memo:
-
-- Custom chip used by pastelg PCB is 1411M1.
-
-- Some games display "GFXROM BANK OVER!!" or "GFXROM ADDRESS OVER!!"
-  in Debug build.
-
-- Screen flip is not perfect.
-
-******************************************************************************/
+/*
+ * Game Driver for Nichibutsu Mahjong series.
+ *
+ * Pastel Gal
+ * (c)1985 Nihon Bussan Co.,Ltd.
+ *
+ * Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 2000/06/07 -
+ */
+/*
+ * Memo:
+ *
+ * - Custom chip used by pastelg PCB is 1411M1.
+ *
+ * - Some games display "GFXROM BANK OVER!!" or "GFXROM ADDRESS OVER!!"
+ *   in Debug build.
+ *
+ * - Screen flip is not perfect.
+ */
 
 #include "driver.h"
 #include "nb1413m3.h"
@@ -28,7 +25,7 @@ Memo:
 #include "sound/dac.h"
 
 
-#define SIGNED_DAC	0		// 0:unsigned DAC, 1:signed DAC
+#define SIGNED_DAC	0		/* 0:unsigned DAC, 1:signed DAC */
 #if SIGNED_DAC
 #define DAC_0_WRITE	DAC_0_signed_data_w
 #else
@@ -80,13 +77,13 @@ static ADDRESS_MAP_START( readport_pastelg, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0xa0, 0xa0) AM_READ(nb1413m3_inputport1_r)
 	AM_RANGE(0xb0, 0xb0) AM_READ(nb1413m3_inputport2_r)
 	AM_RANGE(0xc0, 0xc0) AM_READ(pastelg_sndrom_r)
-	AM_RANGE(0xd0, 0xd0) AM_READ(MRA8_NOP)					// unknown
+	AM_RANGE(0xd0, 0xd0) AM_READ(MRA8_NOP)					/* unknown */
 	AM_RANGE(0xe0, 0xe0) AM_READ(input_port_2_r)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writeport_pastelg, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-//  AM_RANGE(0x00, 0x00) AM_WRITE(MWA8_NOP)
+/* AM_RANGE(0x00, 0x00) AM_WRITE(MWA8_NOP) */
 	AM_RANGE(0x82, 0x82) AM_WRITE(AY8910_write_port_0_w)
 	AM_RANGE(0x83, 0x83) AM_WRITE(AY8910_control_port_0_w)
 	AM_RANGE(0x90, 0x96) AM_WRITE(pastelg_blitter_w)
@@ -172,14 +169,14 @@ INPUT_PORTS_START( pastelg )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
 	PORT_START	/* (3) PORT 0 */
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNUSED )			// DRAW BUSY
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNUSED )			//
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE3 )		// MEMORY RESET
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE2 )		// ANALYZER
-	PORT_SERVICE( 0x10, IP_ACTIVE_LOW )					// TEST
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_COIN1 )			// COIN1
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_SERVICE4 )		// CREDIT CLEAR
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_SERVICE1 )		// SERVICE
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNUSED )			/* DRAW BUSY */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNUSED )
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE3 )		/* MEMORY RESET */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE2 )		/* ANALYZER */
+	PORT_SERVICE( 0x10, IP_ACTIVE_LOW )					/* TEST */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_COIN1 )			/* COIN1 */
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_SERVICE4 )		/* CREDIT CLEAR */
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_SERVICE1 )		/* SERVICE */
 
 	NBMJCTRL_PORT1	/* (4)  PORT 1-1 */
 	NBMJCTRL_PORT2	/* (5)  PORT 1-2 */
@@ -208,7 +205,7 @@ static MACHINE_DRIVER_START( pastelg )
 	MDRV_CPU_ADD(Z80, 19968000/8)	/* 2.496 MHz ? */
 	MDRV_CPU_PROGRAM_MAP(readmem_pastelg, writemem_pastelg)
 	MDRV_CPU_IO_MAP(readport_pastelg, writeport_pastelg)
-//  MDRV_CPU_VBLANK_INT(nb1413m3_interrupt,96)  // nmiclock not written, chip is 1411M1 instead of 1413M3
+/* MDRV_CPU_VBLANK_INT(nb1413m3_interrupt,96)  // nmiclock not written, chip is 1411M1 instead of 1413M3 */
 	MDRV_CPU_VBLANK_INT(nb1413m3_interrupt, 1)
 
 	MDRV_FRAMES_PER_SECOND(60)

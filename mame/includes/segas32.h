@@ -1,20 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
+/*
+ * Sega System 32/Multi 32 hardware
+ */
 
-    Sega System 32/Multi 32 hardware
-
-***************************************************************************/
-
-
-/*----------- defined in drivers/segas32.c -----------*/
 
 extern UINT8 *ga2_dpram;
 extern UINT16 *system32_workram;
 extern UINT16 *system32_protram;
 
-
-/*----------- defined in machine/segas32.c -----------*/
 
 READ16_HANDLER( arabfgt_protection_r );
 READ16_HANDLER( arf_wakeup_protection_r );
@@ -40,8 +34,6 @@ WRITE16_HANDLER(sonic_level_load_protection);
 READ16_HANDLER( arescue_dsp_r );
 WRITE16_HANDLER( arescue_dsp_w );
 
-
-/*----------- defined in vidhrdw/segas32.c -----------*/
 
 extern UINT16 *system32_videoram;
 extern UINT16 *system32_spriteram;

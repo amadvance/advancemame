@@ -1,11 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/********************************************************************
-
-    Ashita no Joe (Success Joe) [Wave]
-    video hardware emulation
-
-*********************************************************************/
+/*
+ * Ashita no Joe (Success Joe) [Wave]
+ * video hardware emulation
+ */
 
 #include "driver.h"
 
@@ -210,7 +208,7 @@ VIDEO_START( ashnojoe )
 VIDEO_UPDATE( ashnojoe )
 {
 
-//  ashnojoe_tilemap_reg[0] & 0x10 // ?? on coin insertion
+/* ashnojoe_tilemap_reg[0] & 0x10 // ?? on coin insertion */
 
 	flip_screen_set(ashnojoe_tilemap_reg[0] & 1);
 

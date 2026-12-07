@@ -1,13 +1,12 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller
-/******************************************************************************
-	KIM-1
-
-	video driver
-
-	Juergen Buchmueller, Jan 2000
-
-******************************************************************************/
+/*
+ * KIM-1
+ *
+ * video driver
+ *
+ * Juergen Buchmueller, Jan 2000
+ */
 #include "driver.h"
 #include "artwork.h"
 #include "vidhrdw/generic.h"

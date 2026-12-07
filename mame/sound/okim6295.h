@@ -6,11 +6,11 @@
 /* an interface for the OKIM6295 and similar chips */
 
 /*
-  Note about the playback frequency: the external clock is internally divided,
-  depending on pin 7, by 132 (high) or 165 (low). This isn't handled by the
-  emulation, so you have to provide the didvided internal clock instead of the
-  external clock.
-*/
+ * Note about the playback frequency: the external clock is internally divided,
+ * depending on pin 7, by 132 (high) or 165 (low). This isn't handled by the
+ * emulation, so you have to provide the didvided internal clock instead of the
+ * external clock.
+ */
 struct OKIM6295interface
 {
 	int region;		/* memory region where the sample ROM lives */
@@ -46,9 +46,9 @@ WRITE16_HANDLER( OKIM6295_data_1_msb_w );
 WRITE16_HANDLER( OKIM6295_data_2_msb_w );
 
 /*
-    To help the various custom ADPCM generators out there,
-    the following routines may be used.
-*/
+ * To help the various custom ADPCM generators out there,
+ * the following routines may be used.
+ */
 struct adpcm_state
 {
 	INT32	signal;

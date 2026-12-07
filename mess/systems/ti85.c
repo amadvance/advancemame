@@ -1,138 +1,136 @@
 // license:BSD-3-Clause
 // copyright-holders:Krzysztof Strzecha,Jon Sturm
-/***************************************************************************
-TI-85 and TI-86 drivers by Krzysztof Strzecha
-
-Notes:
-1. After start TI-85 waits for ON key interrupt, so press ON key to start
-   calculator.
-2. Only difference beetwen all TI-85 drivers is ROM version.
-3. TI-86 is TI-85 with more RAM and ROM.
-4. Only difference beetwen all TI-86 drivers is ROM version.
-5. Video engine (with grayscale support) based on the idea found in VTI source
-   emulator written by Rusty Wagner.
-6. NVRAM is saved properly only when calculator is turned off before exiting MESS.
-7. To receive data from TI press "R" immediately after TI starts to send data.
-8. To request screen dump from calculator press "S".
-9. TI-81 have not serial link.
-
-Needed:
-1. Info about ports 3 (bit 2 seems to be allways 0) and 4.
-2. Any info on TI-81 hardware.
-3. ROM dumps of unemulated models.
-4. Artworks.
-
-New:
-05/10/2002 TI-85 serial link works again.
-17/09/2002 TI-85 snapshots loading fixed. Few code cleanups.
-	   TI-86 SNAPSHOT LOADING DOESNT WORK.
-	   TI-85, TI-86 SERIAL LINK DOESNT WORK.
-08/09/2001 TI-81, TI-85, TI-86 modified to new core.
-	   TI-81, TI-85, TI-86 reset corrected.
-21/08/2001 TI-81, TI-85, TI-86 NVRAM corrected.
-20/08/2001 TI-81 ON/OFF fixed.
-	   TI-81 ROM bank switching added (port 5).
-	   TI-81 NVRAM support added.
-15/08/2001 TI-81 kayboard is now mapped as it should be.
-14/08/2001 TI-81 preliminary driver added.
-05/07/2001 Serial communication corrected (transmission works now after reset).
-02/07/2001 Many source cleanups.
-	   PCR added.
-01/07/2001 Possibility to request screen dump from TI (received dumps are saved
-	   as t85i file).
-29/06/2001 Received variables can be saved now.
-19/06/2001 Possibility to receive variables from calculator (they are nor saved
-	   yet).
-17/06/2001 TI-86 reset fixed.
-15/06/2001 Possibility to receive memory backups from calculator.
-07/06/2001 TI-85 reset fixed.
-	   Work on receiving data from calculator started.
-04/06/2001 TI-85 is able to receive variables and memory backups.
-14/05/2001 Many source cleanups.
-11/05/2001 Release years corrected. Work on serial link started.
-26/04/2001 NVRAM support added.
-25/04/2001 Video engine totaly rewriten so grayscale works now.
-17/04/2001 TI-86 snapshots loading added.
-	   ti86grom driver added.
-16/04/2001 Sound added.
-	   Five TI-86 drivers added (all features of TI-85 drivers without
-	   snapshot loading).
-13/04/2001 Snapshot loading (VTI 2.0 save state files).
-18/02/2001 Palette (not perfect).
-	   Contrast control (port 2) implemented.
-	   LCD ON/OFF implemented (port 3).
-	   Interrupts corrected (port 3) - ON/OFF and APD works now.
-	   Artwork added.
-09/02/2001 Keypad added.
-	   200Hz timer interrupts implemented.
-	   ON key and its interrupts implemented.
-	   Calculator is now fully usable.
-02/02/2001 Preliminary driver
-
-To do:
-- port 7 (TI-86)
-- port 4 (all models)
-- artwork (all models)
-- add TI-82, TI-83 and TI-83+ drivers
-
-
-TI-81 memory map
-
-	CPU: Z80 2MHz
-		0000-7fff ROM
-		8000-ffff RAM (?)
-
-TI-85 memory map
-
-	CPU: Z80 6MHz
-		0000-3fff ROM 0
-		4000-7fff ROM 1-7 (switched)
-		8000-ffff RAM
-
-TI-86 memory map
-
-	CPU: Z80 6MHz
-		0000-3fff ROM 0
-		4000-7fff ROM 0-15 or RAM 0-7 (switched)
-		7000-bfff ROM 0-15 or RAM 0-7 (switched)
-		c000-ffff RAM 0
-		
-Interrupts:
-
-	IRQ: 200Hz timer
-	     ON key	
-
-TI-81 ports:
-	0: Video buffer offset (write only)
-	1: Keypad
-	2: Contrast (write only)
-	3: ON status, LCD power
-	4: Video buffer width, interrupt control (write only)
-	5: ?
-	6: 
-	7: ?
-
-TI-85 ports:
-	0: Video buffer offset (write only)
-	1: Keypad
-	2: Contrast (write only)
-	3: ON status, LCD power
-	4: Video buffer width, interrupt control (write only)
-	5: Memory page
-	6: Power mode
-	7: Link
-
-TI-86 ports:
-	0: Video buffer offset (write only)
-	1: Keypad
-	2: Contrast (write only)
-	3: ON status, LCD power
-	4: Power mode
-	5: Memory page
-	6: Memory page
-	7: Link
-
-***************************************************************************/
+/*
+ * TI-85 and TI-86 drivers by Krzysztof Strzecha
+ *
+ * Notes:
+ * 1. After start TI-85 waits for ON key interrupt, so press ON key to start
+ *    calculator.
+ * 2. Only difference beetwen all TI-85 drivers is ROM version.
+ * 3. TI-86 is TI-85 with more RAM and ROM.
+ * 4. Only difference beetwen all TI-86 drivers is ROM version.
+ * 5. Video engine (with grayscale support) based on the idea found in VTI source
+ *    emulator written by Rusty Wagner.
+ * 6. NVRAM is saved properly only when calculator is turned off before exiting MESS.
+ * 7. To receive data from TI press "R" immediately after TI starts to send data.
+ * 8. To request screen dump from calculator press "S".
+ * 9. TI-81 have not serial link.
+ *
+ * Needed:
+ * 1. Info about ports 3 (bit 2 seems to be allways 0) and 4.
+ * 2. Any info on TI-81 hardware.
+ * 3. ROM dumps of unemulated models.
+ * 4. Artworks.
+ *
+ * New:
+ * 05/10/2002 TI-85 serial link works again.
+ * 17/09/2002 TI-85 snapshots loading fixed. Few code cleanups.
+ *        TI-86 SNAPSHOT LOADING DOESNT WORK.
+ *        TI-85, TI-86 SERIAL LINK DOESNT WORK.
+ * 08/09/2001 TI-81, TI-85, TI-86 modified to new core.
+ *        TI-81, TI-85, TI-86 reset corrected.
+ * 21/08/2001 TI-81, TI-85, TI-86 NVRAM corrected.
+ * 20/08/2001 TI-81 ON/OFF fixed.
+ *        TI-81 ROM bank switching added (port 5).
+ *        TI-81 NVRAM support added.
+ * 15/08/2001 TI-81 kayboard is now mapped as it should be.
+ * 14/08/2001 TI-81 preliminary driver added.
+ * 05/07/2001 Serial communication corrected (transmission works now after reset).
+ * 02/07/2001 Many source cleanups.
+ *        PCR added.
+ * 01/07/2001 Possibility to request screen dump from TI (received dumps are saved
+ *        as t85i file).
+ * 29/06/2001 Received variables can be saved now.
+ * 19/06/2001 Possibility to receive variables from calculator (they are nor saved
+ *        yet).
+ * 17/06/2001 TI-86 reset fixed.
+ * 15/06/2001 Possibility to receive memory backups from calculator.
+ * 07/06/2001 TI-85 reset fixed.
+ *        Work on receiving data from calculator started.
+ * 04/06/2001 TI-85 is able to receive variables and memory backups.
+ * 14/05/2001 Many source cleanups.
+ * 11/05/2001 Release years corrected. Work on serial link started.
+ * 26/04/2001 NVRAM support added.
+ * 25/04/2001 Video engine totaly rewriten so grayscale works now.
+ * 17/04/2001 TI-86 snapshots loading added.
+ *        ti86grom driver added.
+ * 16/04/2001 Sound added.
+ *        Five TI-86 drivers added (all features of TI-85 drivers without
+ *        snapshot loading).
+ * 13/04/2001 Snapshot loading (VTI 2.0 save state files).
+ * 18/02/2001 Palette (not perfect).
+ *        Contrast control (port 2) implemented.
+ *        LCD ON/OFF implemented (port 3).
+ *        Interrupts corrected (port 3) - ON/OFF and APD works now.
+ *        Artwork added.
+ * 09/02/2001 Keypad added.
+ *        200Hz timer interrupts implemented.
+ *        ON key and its interrupts implemented.
+ *        Calculator is now fully usable.
+ * 02/02/2001 Preliminary driver
+ *
+ * To do:
+ * - port 7 (TI-86)
+ * - port 4 (all models)
+ * - artwork (all models)
+ * - add TI-82, TI-83 and TI-83+ drivers
+ *
+ * TI-81 memory map
+ *
+ *     CPU: Z80 2MHz
+ *         0000-7fff ROM
+ *         8000-ffff RAM (?)
+ *
+ * TI-85 memory map
+ *
+ *     CPU: Z80 6MHz
+ *         0000-3fff ROM 0
+ *         4000-7fff ROM 1-7 (switched)
+ *         8000-ffff RAM
+ *
+ * TI-86 memory map
+ *
+ *     CPU: Z80 6MHz
+ *         0000-3fff ROM 0
+ *         4000-7fff ROM 0-15 or RAM 0-7 (switched)
+ *         7000-bfff ROM 0-15 or RAM 0-7 (switched)
+ *         c000-ffff RAM 0
+ *
+ * Interrupts:
+ *
+ *     IRQ: 200Hz timer
+ *          ON key
+ *
+ * TI-81 ports:
+ *     0: Video buffer offset (write only)
+ *     1: Keypad
+ *     2: Contrast (write only)
+ *     3: ON status, LCD power
+ *     4: Video buffer width, interrupt control (write only)
+ *     5: ?
+ *     6:
+ *     7: ?
+ *
+ * TI-85 ports:
+ *     0: Video buffer offset (write only)
+ *     1: Keypad
+ *     2: Contrast (write only)
+ *     3: ON status, LCD power
+ *     4: Video buffer width, interrupt control (write only)
+ *     5: Memory page
+ *     6: Power mode
+ *     7: Link
+ *
+ * TI-86 ports:
+ *     0: Video buffer offset (write only)
+ *     1: Keypad
+ *     2: Contrast (write only)
+ *     3: ON status, LCD power
+ *     4: Power mode
+ *     5: Memory page
+ *     6: Memory page
+ *     7: Link
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -463,10 +461,10 @@ static void ti85_snapshot_getinfo(const device_class *devclass, UINT32 state, un
 	/* snapshot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "sav"); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_SNAPSHOT_LOAD:					info->f = (genf *) snapshot_load_ti8x; break;
 
 		default:										snapshot_device_getinfo(devclass, state, info); break;
@@ -478,19 +476,19 @@ static void ti85_serial_getinfo(const device_class *devclass, UINT32 state, unio
 	/* serial */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_SERIAL; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 0; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 0; break;
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:							info->init = device_init_ti85_serial; break;
 		case DEVINFO_PTR_LOAD:							info->load = device_load_ti85_serial; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_ti85_serial; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "85p,85s,85i,85n,85c,85l,85k,85m,85v,85d,85e,85r,85g,85b"); break;
 	}
 }
@@ -505,10 +503,10 @@ static void ti86_snapshot_getinfo(const device_class *devclass, UINT32 state, un
 	/* snapshot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "sav"); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_SNAPSHOT_LOAD:					info->f = (genf *) snapshot_load_ti8x; break;
 
 		default:										snapshot_device_getinfo(devclass, state, info); break;
@@ -520,19 +518,19 @@ static void ti86_serial_getinfo(const device_class *devclass, UINT32 state, unio
 	/* serial */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_SERIAL; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 0; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 0; break;
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:							info->init = device_init_ti85_serial; break;
 		case DEVINFO_PTR_LOAD:							info->load = device_load_ti85_serial; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_ti85_serial; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "86p,86s,86i,86n,86c,86l,86k,86m,86v,86d,86e,86r,86g"); break;
 	}
 }
@@ -542,7 +540,7 @@ SYSTEM_CONFIG_START(ti86)
 	CONFIG_DEVICE(ti86_snapshot_getinfo)
 SYSTEM_CONFIG_END
                             
-/*    YEAR  NAME		PARENT	COMPAT	MACHINE INPUT	INIT	CONFIG	COMPANY        FULLNAME */
+/* YEAR  NAME		PARENT	COMPAT	MACHINE INPUT	INIT	CONFIG	COMPANY        FULLNAME */
 COMP( 1990, ti81,          0,   0,		ti81,	ti81,	0,		NULL,	"Texas Instruments", "TI-81 Ver. 1.8" , 0)
 
 COMP( 1992, ti85,          0,   0,		ti85,	ti85,	0,		ti85,	"Texas Instruments", "TI-85 ver. 3.0a" , 0)

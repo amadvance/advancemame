@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Manuel Abadia
-/***************************************************************************
-
-Aliens (c) 1990 Konami Co. Ltd
-
-Preliminary driver by:
-    Manuel Abadia <manu@teleline.es>
-
-***************************************************************************/
+/*
+ * Aliens (c) 1990 Konami Co. Ltd
+ *
+ * Preliminary driver by:
+ *     Manuel Abadia <manu@teleline.es>
+ */
 
 #include "driver.h"
 #include "cpu/konami/konami.h" /* for the callback and the firq irq definition */
@@ -123,12 +121,6 @@ static ADDRESS_MAP_START( aliens_writemem_sound, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xe000, 0xe00d) AM_WRITE(K007232_write_port_0_w)
 ADDRESS_MAP_END
 
-/***************************************************************************
-
-    Input Ports
-
-***************************************************************************/
-
 INPUT_PORTS_START( aliens )
 	PORT_START_TAG("DSW1")
 	PORT_DIPNAME( 0x0f, 0x0f, DEF_STR( Coin_A ) )
@@ -164,7 +156,7 @@ INPUT_PORTS_START( aliens )
 	PORT_DIPSETTING(    0xb0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) )
-//  PORT_DIPSETTING(    0x00, "Invalid" )
+/* PORT_DIPSETTING(    0x00, "Invalid" ) */
 
 	PORT_START_TAG("DSW2")
 	PORT_DIPNAME( 0x03, 0x02, DEF_STR( Lives ) )
@@ -228,12 +220,6 @@ INPUT_PORTS_START( aliens )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-
-    Machine Driver
-
-***************************************************************************/
-
 static void volume_callback(int v)
 {
 	K007232_set_volume(0,0,(v & 0x0f) * 0x11,0);
@@ -291,12 +277,6 @@ static MACHINE_DRIVER_START( aliens )
 	MDRV_SOUND_ROUTE(1, "mono", 0.20)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game ROMs
-
-***************************************************************************/
 
 ROM_START( aliens )
 	ROM_REGION( 0x38000, REGION_CPU1, 0 ) /* code + banked roms */
@@ -489,12 +469,6 @@ ROM_START( aliensj2 )
 	ROM_REGION( 0x40000, REGION_SOUND1, 0 ) /* samples for 007232 */
 	ROM_LOAD( "875b04.bin",  0x00000, 0x40000, CRC(4e209ac8) SHA1(09d9eaae61bfd04bf318555ccd44d7371571d86d) )
 ROM_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 static void aliens_banking( int lines )
 {

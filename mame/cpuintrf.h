@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    cpuintrf.h
-
-    Core CPU interface functions and definitions.
-
-***************************************************************************/
+/*
+ * Core CPU interface functions and definitions.
+ */
 
 #ifndef __CPUINTRF_H__
 #define __CPUINTRF_H__
@@ -17,12 +13,6 @@
 #include "state.h"
 
 
-
-/*************************************
- *
- *  Enum listing all the CPUs
- *
- *************************************/
 
 enum
 {
@@ -226,12 +216,6 @@ enum
 
 
 
-/*************************************
- *
- *  Interrupt line constants
- *
- *************************************/
-
 enum
 {
 	/* line states */
@@ -268,12 +252,6 @@ enum
 
 
 
-/*************************************
- *
- *  CPU information constants
- *
- *************************************/
-
 enum
 {
 	MAX_REGS = 256				/* maximum number of register of any CPU */
@@ -282,7 +260,7 @@ enum
 
 enum
 {
-	/* --- the following bits of info are returned as 64-bit signed integers --- */
+	/* the following bits of info are returned as 64-bit signed integers */
 	CPUINFO_INT_FIRST = 0x00000,
 
 	CPUINFO_INT_CONTEXT_SIZE = CPUINFO_INT_FIRST,		/* R/O: size of CPU context in bytes */
@@ -319,7 +297,7 @@ enum
 
 	CPUINFO_INT_CPU_SPECIFIC = 0x08000,					/* R/W: CPU-specific values start here */
 
-	/* --- the following bits of info are returned as pointers to data or functions --- */
+	/* the following bits of info are returned as pointers to data or functions */
 	CPUINFO_PTR_FIRST = 0x10000,
 
 	CPUINFO_PTR_SET_INFO = CPUINFO_PTR_FIRST,			/* R/O: void (*set_info)(UINT32 state, INT64 data, void *ptr) */
@@ -346,7 +324,7 @@ enum
 
 	CPUINFO_PTR_CPU_SPECIFIC = 0x18000,					/* R/W: CPU-specific values start here */
 
-	/* --- the following bits of info are returned as NULL-terminated strings --- */
+	/* the following bits of info are returned as NULL-terminated strings */
 	CPUINFO_STR_FIRST = 0x20000,
 
 	CPUINFO_STR_NAME = CPUINFO_STR_FIRST,				/* R/O: name of the CPU */
@@ -392,17 +370,23 @@ union cpuinfo
 /* get_reg/set_reg constants */
 enum
 {
-	/* This value is passed to activecpu_get_reg to retrieve the previous
-     * program counter value, ie. before a CPU emulation started
-     * to fetch opcodes and arguments for the current instrution. */
+	/*
+	 * This value is passed to activecpu_get_reg to retrieve the previous
+	 * program counter value, ie. before a CPU emulation started
+	 * to fetch opcodes and arguments for the current instrution.
+	 */
 	REG_PREVIOUSPC = CPUINFO_INT_PREVIOUSPC - CPUINFO_INT_REGISTER,
 
-	/* This value is passed to activecpu_get_reg to retrieve the current
-     * program counter value. */
+	/*
+	 * This value is passed to activecpu_get_reg to retrieve the current
+	 * program counter value.
+	 */
 	REG_PC = CPUINFO_INT_PC - CPUINFO_INT_REGISTER,
 
-	/* This value is passed to activecpu_get_reg to retrieve the current
-     * stack pointer value. */
+	/*
+	 * This value is passed to activecpu_get_reg to retrieve the current
+	 * stack pointer value.
+	 */
 	REG_SP = CPUINFO_INT_SP - CPUINFO_INT_REGISTER
 };
 
@@ -425,12 +409,6 @@ enum
 #define DASMFLAG_STEP_OVER_EXTRA(x)			((x) << DASMFLAG_OVERINSTSHIFT)
 
 
-
-/*************************************
- *
- *  Core CPU interface structure
- *
- *************************************/
 
 struct _cpu_interface
 {
@@ -457,12 +435,6 @@ typedef struct _cpu_interface cpu_interface;
 
 
 
-/*************************************
- *
- *   Core CPU interface functions
- *
- *************************************/
-
 /* reset the internal CPU tracking */
 void cpuintrf_init(void);
 
@@ -485,12 +457,6 @@ char *cpuintrf_temp_str(void);
 void cpuintrf_set_dasm_override(offs_t (*dasm_override)(int cpunum, char *buffer, offs_t pc));
 
 
-
-/*************************************
- *
- *   Active CPU acccessors
- *
- *************************************/
 
 /* get info accessors */
 INT64 activecpu_get_info_int(UINT32 state);
@@ -560,12 +526,6 @@ const char *activecpu_dump_state(void);
 
 
 
-/*************************************
- *
- *   Specific CPU acccessors
- *
- *************************************/
-
 /* get info accessors */
 INT64 cpunum_get_info_int(int cpunum, UINT32 state);
 void *cpunum_get_info_ptr(int cpunum, UINT32 state);
@@ -589,8 +549,10 @@ UINT8 cpunum_read_byte(int cpunum, offs_t address);
 /* write a byte from another CPU's memory space */
 void cpunum_write_byte(int cpunum, offs_t address, UINT8 data);
 
-/* return a pointer to the saved context of a given CPU, or NULL if the
-   context is active (and contained within the CPU core */
+/*
+ * return a pointer to the saved context of a given CPU, or NULL if the
+ * context is active (and contained within the CPU core
+ */
 void *cpunum_get_context_ptr(int cpunum);
 
 /* return the PC, corrected to a byte offset, on a given CPU */
@@ -638,12 +600,6 @@ const char *cpunum_dump_state(int cpunum);
 
 
 
-/*************************************
- *
- *   CPU type acccessors
- *
- *************************************/
-
 /* get info accessors */
 INT64 cputype_get_info_int(int cputype, UINT32 state);
 void *cputype_get_info_ptr(int cputype, UINT32 state);
@@ -675,22 +631,10 @@ const char *cputype_get_info_string(int cputype, UINT32 state);
 
 
 
-/*************************************
- *
- *   Miscellaneous functions
- *
- *************************************/
-
 /* dump the states of all CPUs */
 void cpu_dump_states(void);
 
 
-
-/*************************************
- *
- *   Macros
- *
- *************************************/
 
 #define		activecpu_get_previouspc()			((offs_t)activecpu_get_reg(REG_PREVIOUSPC))
 #define		activecpu_get_pc()					((offs_t)activecpu_get_reg(REG_PC))
@@ -698,13 +642,9 @@ void cpu_dump_states(void);
 
 
 
-/*************************************
- *
- *   CPU interface accessors
- *
- *************************************/
-
-/* return a pointer to the interface struct for a given CPU type */
+/**
+ * Return a pointer to the interface struct for a given CPU type
+ */
 INLINE const cpu_interface *cputype_get_interface(int cputype)
 {
 	extern cpu_interface cpuintrf[];
@@ -712,7 +652,9 @@ INLINE const cpu_interface *cputype_get_interface(int cputype)
 }
 
 
-/* return a the index of the active CPU */
+/**
+ * Return a the index of the active CPU
+ */
 INLINE int cpu_getactivecpu(void)
 {
 	extern int activecpu;
@@ -720,7 +662,9 @@ INLINE int cpu_getactivecpu(void)
 }
 
 
-/* return a the index of the executing CPU */
+/**
+ * Return a the index of the executing CPU
+ */
 INLINE int cpu_getexecutingcpu(void)
 {
 	extern int executingcpu;
@@ -728,7 +672,9 @@ INLINE int cpu_getexecutingcpu(void)
 }
 
 
-/* return a the total number of registered CPUs */
+/**
+ * Return a the total number of registered CPUs
+ */
 INLINE int cpu_gettotalcpu(void)
 {
 	extern int totalcpu;
@@ -736,7 +682,9 @@ INLINE int cpu_gettotalcpu(void)
 }
 
 
-/* return the current PC or ~0 if no CPU is active */
+/**
+ * Return the current PC or ~0 if no CPU is active
+ */
 INLINE offs_t safe_activecpu_get_pc(void)
 {
 	return (cpu_getactivecpu() >= 0) ? activecpu_get_pc() : ~0;

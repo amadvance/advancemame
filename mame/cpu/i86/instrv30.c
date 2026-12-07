@@ -22,8 +22,11 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 
 			(*GetEA[ModRM]) ();;
 			tmp = ReadByte(EA);
-			nec_ICount = old - 12;		/* my source says 14 cycles everytime and not
-                                         * ModRM-dependent like GetEA[] does..hmmm */
+			nec_ICount = old - 12;
+			/*
+			 * my source says 14 cycles everytime and not
+			 * ModRM-dependent like GetEA[] does..hmmm
+			 */
 		}
 		tmp2 = I.regs.b[CL] & 0x7;
 		I.ZeroVal = tmp & bytes[tmp2] ? 1 : 0;
@@ -42,8 +45,11 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 
 			(*GetEA[ModRM]) ();;
 			tmp = ReadWord(EA);
-			nec_ICount = old - 12;		/* my source says 14 cycles everytime and not
-                                         * ModRM-dependent like GetEA[] does..hmmm */
+			nec_ICount = old - 12;
+			/*
+			 * my source says 14 cycles everytime and not
+			 * ModRM-dependent like GetEA[] does..hmmm
+			 */
 		}
 		tmp2 = I.regs.b[CL] & 0xF;
 		I.ZeroVal = tmp & bytes[tmp2] ? 1 : 0;
@@ -63,8 +69,11 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 
 			(*GetEA[ModRM]) ();;
 			tmp = ReadByte(EA);
-			nec_ICount = old - 14;		/* my source says 14 cycles everytime and not
-                                         * ModRM-dependent like GetEA[] does..hmmm */
+			nec_ICount = old - 14;
+			/*
+			 * my source says 14 cycles everytime and not
+			 * ModRM-dependent like GetEA[] does..hmmm
+			 */
 		}
 		tmp2 = I.regs.b[CL] & 0x7;		/* hey its a Byte so &07 NOT &0f */
 		tmp &= ~(bytes[tmp2]);
@@ -84,8 +93,11 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 
 			(*GetEA[ModRM]) ();;
 			tmp = ReadWord(EA);
-			nec_ICount = old - 14;		/* my source says 14 cycles everytime and not
-                                         * ModRM-dependent like GetEA[] does..hmmm */
+			nec_ICount = old - 14;
+			/*
+			 * my source says 14 cycles everytime and not
+			 * ModRM-dependent like GetEA[] does..hmmm
+			 */
 		}
 		tmp2 = I.regs.b[CL] & 0xF;		/* this time its a word */
 		tmp &= ~(bytes[tmp2]);
@@ -146,8 +158,11 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 
 			(*GetEA[ModRM]) ();;
 			tmp = ReadByte(EA);
-			nec_ICount = old - 18;		/* my source says 18 cycles everytime and not
-                                         * ModRM-dependent like GetEA[] does..hmmm */
+			nec_ICount = old - 18;
+			/*
+			 * my source says 18 cycles everytime and not
+			 * ModRM-dependent like GetEA[] does..hmmm
+			 */
 		}
 		tmp2 = I.regs.b[CL] & 0x7;		/* hey its a Byte so &07 NOT &0f */
 		if (tmp & bytes[tmp2])
@@ -170,8 +185,11 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 
 			(*GetEA[ModRM]) ();;
 			tmp = ReadWord(EA);
-			nec_ICount = old - 18;		/* my source says 14 cycles everytime and not
-                                         * ModRM-dependent like GetEA[] does..hmmm */
+			nec_ICount = old - 18;
+			/*
+			 * my source says 14 cycles everytime and not
+			 * ModRM-dependent like GetEA[] does..hmmm
+			 */
 		}
 		tmp2 = I.regs.b[CL] & 0xF;		/* this time its a word */
 		if (tmp & bytes[tmp2])
@@ -194,8 +212,11 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 
 			(*GetEA[ModRM]) ();;
 			tmp = ReadByte(EA);
-			nec_ICount = old - 13;		/* my source says 15 cycles everytime and not
-                                         * ModRM-dependent like GetEA[] does..hmmm */
+			nec_ICount = old - 13;
+			/*
+			 * my source says 15 cycles everytime and not
+			 * ModRM-dependent like GetEA[] does..hmmm
+			 */
 		}
 		tmp2 = FETCH;
 		tmp2 &= 0xF;
@@ -215,8 +236,11 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 
 			(*GetEA[ModRM]) ();;
 			tmp = ReadWord(EA);
-			nec_ICount = old - 13;		/* my source says 14 cycles everytime and not
-                                         * ModRM-dependent like GetEA[] does..hmmm */
+			nec_ICount = old - 13;
+			/*
+			 * my source says 14 cycles everytime and not
+			 * ModRM-dependent like GetEA[] does..hmmm
+			 */
 		}
 		tmp2 = FETCH;
 		tmp2 &= 0xf;
@@ -236,8 +260,11 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 
 			(*GetEA[ModRM]) ();;
 			tmp = ReadByte(EA);
-			nec_ICount = old - 15;		/* my source says 15 cycles everytime and not
-                                         * ModRM-dependent like GetEA[] does..hmmm */
+			nec_ICount = old - 15;
+			/*
+			 * my source says 15 cycles everytime and not
+			 * ModRM-dependent like GetEA[] does..hmmm
+			 */
 		}
 		tmp2 = FETCH;
 		tmp2 &= 0x7;
@@ -258,8 +285,11 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 
 			(*GetEA[ModRM]) ();;
 			tmp = ReadWord(EA);
-			nec_ICount = old - 15;		/* my source says 15 cycles everytime and not
-                                         * ModRM-dependent like GetEA[] does..hmmm */
+			nec_ICount = old - 15;
+			/*
+			 * my source says 15 cycles everytime and not
+			 * ModRM-dependent like GetEA[] does..hmmm
+			 */
 		}
 		tmp2 = FETCH;
 		tmp2 &= 0xF;
@@ -280,8 +310,11 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 
 			(*GetEA[ModRM]) ();;
 			tmp = ReadByte(EA);
-			nec_ICount = old - 14;		/* my source says 15 cycles everytime and not
-                                         * ModRM-dependent like GetEA[] does..hmmm */
+			nec_ICount = old - 14;
+			/*
+			 * my source says 15 cycles everytime and not
+			 * ModRM-dependent like GetEA[] does..hmmm
+			 */
 		}
 		tmp2 = FETCH;
 		tmp2 &= 0x7;
@@ -347,8 +380,11 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 
 			(*GetEA[ModRM]) ();;
 			tmp = ReadWord(EA);
-			nec_ICount = old - 19;		/* my source says 15 cycles everytime and not
-                                         * ModRM-dependent like GetEA[] does..hmmm */
+			nec_ICount = old - 19;
+			/*
+			 * my source says 15 cycles everytime and not
+			 * ModRM-dependent like GetEA[] does..hmmm
+			 */
 		}
 		tmp2 = FETCH;
 		tmp2 &= 0xF;
@@ -438,28 +474,28 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 
 	case 0x25:
 		/*
-         * ----------O-MOVSPA---------------------------------
-         * OPCODE MOVSPA     -  Move Stack Pointer After Bank Switched
-         *
-         * CPU:  NEC V25,V35,V25 Plus,V35 Plus,V25 Software Guard
-         * Type of Instruction: System
-         *
-         * Instruction:  MOVSPA
-         *
-         * Description:  This instruction transfer   both SS and SP  of the old register
-         * bank to new register bank after the bank has been switched by
-         * interrupt or BRKCS instruction.
-         *
-         * Flags Affected:   None
-         *
-         * CPU mode: RM
-         *
-         * +++++++++++++++++++++++
-         * Physical Form:   MOVSPA
-         * COP (Code of Operation)   : 0Fh 25h
-         *
-         * Clocks:   16
-         */
+		 * ----------O-MOVSPA---------------------------------
+		 * OPCODE MOVSPA     -  Move Stack Pointer After Bank Switched
+		 *
+		 * CPU:  NEC V25,V35,V25 Plus,V35 Plus,V25 Software Guard
+		 * Type of Instruction: System
+		 *
+		 * Instruction:  MOVSPA
+		 *
+		 * Description:  This instruction transfer   both SS and SP  of the old register
+		 * bank to new register bank after the bank has been switched by
+		 * interrupt or BRKCS instruction.
+		 *
+		 * Flags Affected:   None
+		 *
+		 * CPU mode: RM
+		 *
+		 * +++++++++++++++++++++++
+		 * Physical Form:   MOVSPA
+		 * COP (Code of Operation)   : 0Fh 25h
+		 *
+		 * Clocks:   16
+		 */
 		logerror("PC=%06x : MOVSPA\n", activecpu_get_pc() - 2);
 		nec_ICount -= 16;
 		break;
@@ -501,7 +537,7 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 				di++;
 			}
 			I.OverVal = I.CarryVal;
-			nec_ICount -= 7 + 19 * (I.regs.b[CL] + 1);	// 7+19n, n #operand bytes
+			nec_ICount -= 7 + 19 * (I.regs.b[CL] + 1);	/* 7+19n, n #operand bytes */
 		}
 		break;
 	case 0x28:							/* 0F 28 C7 - ROL4 bh */
@@ -554,72 +590,73 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		PutbackRMByte(ModRM, tmp);
 		break;
 
-	case 0x2B:							// 0F 2b c2 - ROR4 bx
+	case 0x2B:							/* 0F 2b c2 - ROR4 bx */
 		ModRM = FETCH;
 		logerror("PC=%06x : ROR4 %02x\n", activecpu_get_pc() - 3, ModRM);
 		break;
 
 	case 0x2D:							/* 0Fh 2Dh <1111 1RRR> */
-		/* OPCODE BRKCS  -   Break with Contex Switch
-         * CPU:  NEC V25,V35,V25 Plus,V35 Plus,V25 Software Guard
-         * Description:
-         *
-         * Perform a High-Speed Software Interrupt with contex-switch to
-         * register bank indicated by the lower 3-bits of 'bank'.
-         *
-         * Info:    NEC V25/V35/V25 Plus/V35 Plus Bank System
-         *
-         * This Chips have   8 32bytes register banks, which placed in
-         * Internal chip RAM by addresses:
-         * xxE00h..xxE1Fh Bank 0
-         * xxE20h..xxE3Fh Bank 1
-         * .........
-         * xxEC0h..xxEDFh Bank 6
-         * xxEE0h..xxEFFh Bank 7
-         * xxF00h..xxFFFh Special Functions Register
-         * Where xx is Value of IDB register.
-         * IBD is Byte Register contained Internal data area base
-         * IBD addresses is FFFFFh and xxFFFh where xx is data in IBD.
-         *
-         * Format of Bank:
-         * +0   Reserved
-         * +2   Vector PC
-         * +4   Save   PSW
-         * +6   Save   PC
-         * +8   DS0     ;DS
-         * +A   SS      ;SS
-         * +C   PS      ;CS
-         * +E   DS1     ;ES
-         * +10  IY      ;DI
-         * +11  IX      ;SI
-         * +14  BP      ;BP
-         * +16  SP      ;SP
-         * +18  BW      ;BX
-         * +1A  DW      ;DX
-         * +1C  CW      ;CX
-         * +1E  AW      ;AX
-         *
-         * Format of V25 etc. PSW (FLAGS):
-         * Bit  Description
-         * 15   1
-         * 14   RB2 \
-         * 13   RB1  >  Current Bank Number
-         * 12   RB0 /
-         * 11   V   ;OF
-         * 10   IYR ;DF
-         * 9    IE  ;IF
-         * 8    BRK ;TF
-         * 7    S   ;SF
-         * 6    Z   ;ZF
-         * 5    F1  General Purpose user flag #1 (accessed by Flag Special Function Register)
-         * 4    AC  ;AF
-         * 3    F0  General purpose user flag #0 (accessed by Flag Special Function Register)
-         * 2    P   ;PF
-         * 1    BRKI    I/O Trap Enable Flag
-         * 0    CY  ;CF
-         *
-         * Flags Affected:   None
-         */
+		/*
+		 * OPCODE BRKCS  -   Break with Contex Switch
+		 * CPU:  NEC V25,V35,V25 Plus,V35 Plus,V25 Software Guard
+		 * Description:
+		 *
+		 * Perform a High-Speed Software Interrupt with contex-switch to
+		 * register bank indicated by the lower 3-bits of 'bank'.
+		 *
+		 * Info:    NEC V25/V35/V25 Plus/V35 Plus Bank System
+		 *
+		 * This Chips have   8 32bytes register banks, which placed in
+		 * Internal chip RAM by addresses:
+		 * xxE00h..xxE1Fh Bank 0
+		 * xxE20h..xxE3Fh Bank 1
+		 * .........
+		 * xxEC0h..xxEDFh Bank 6
+		 * xxEE0h..xxEFFh Bank 7
+		 * xxF00h..xxFFFh Special Functions Register
+		 * Where xx is Value of IDB register.
+		 * IBD is Byte Register contained Internal data area base
+		 * IBD addresses is FFFFFh and xxFFFh where xx is data in IBD.
+		 *
+		 * Format of Bank:
+		 * +0   Reserved
+		 * +2   Vector PC
+		 * +4   Save   PSW
+		 * +6   Save   PC
+		 * +8   DS0     ;DS
+		 * +A   SS      ;SS
+		 * +C   PS      ;CS
+		 * +E   DS1     ;ES
+		 * +10  IY      ;DI
+		 * +11  IX      ;SI
+		 * +14  BP      ;BP
+		 * +16  SP      ;SP
+		 * +18  BW      ;BX
+		 * +1A  DW      ;DX
+		 * +1C  CW      ;CX
+		 * +1E  AW      ;AX
+		 *
+		 * Format of V25 etc. PSW (FLAGS):
+		 * Bit  Description
+		 * 15   1
+		 * 14   RB2 \
+		 * 13   RB1  >  Current Bank Number
+		 * 12   RB0 /
+		 * 11   V   ;OF
+		 * 10   IYR ;DF
+		 * 9    IE  ;IF
+		 * 8    BRK ;TF
+		 * 7    S   ;SF
+		 * 6    Z   ;ZF
+		 * 5    F1  General Purpose user flag #1 (accessed by Flag Special Function Register)
+		 * 4    AC  ;AF
+		 * 3    F0  General purpose user flag #0 (accessed by Flag Special Function Register)
+		 * 2    P   ;PF
+		 * 1    BRKI    I/O Trap Enable Flag
+		 * 0    CY  ;CF
+		 *
+		 * Flags Affected:   None
+		 */
 		ModRM = FETCH;
 		logerror("PC=%06x : BRKCS %02x\n", activecpu_get_pc() - 3, ModRM);
 		nec_ICount -= 15;				/* checked ! */
@@ -645,33 +682,34 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		}
 
 
-		/* 2do: the rest is silence....yet
-         * ----------O-INS------------------------------------
-         * OPCODE INS  -  Insert Bit String
-         *
-         * CPU: NEC/Sony  all V-series
-         * Type of Instruction: User
-         *
-         * Instruction:  INS  start,len
-         *
-         * Description:
-         *
-         * BitField [        BASE =  ES:DI
-         * START BIT OFFSET =  start
-         * LENGTH =  len
-         * ]   <-    AX [ bits= (len-1)..0]
-         *
-         * Note:    di and start automatically UPDATE
-         * Note:    Alternative Name of this instruction is NECINS
-         *
-         * Flags Affected: None
-         *
-         * CPU mode: RM
-         *
-         * +++++++++++++++++++++++
-         * Physical Form         : INS  reg8,reg8
-         * COP (Code of Operation)   : 0FH 31H  PostByte
-         */
+		/*
+		 * 2do: the rest is silence....yet
+		 * ----------O-INS------------------------------------
+		 * OPCODE INS  -  Insert Bit String
+		 *
+		 * CPU: NEC/Sony  all V-series
+		 * Type of Instruction: User
+		 *
+		 * Instruction:  INS  start,len
+		 *
+		 * Description:
+		 *
+		 * BitField [        BASE =  ES:DI
+		 * START BIT OFFSET =  start
+		 * LENGTH =  len
+		 * ]   <-    AX [ bits= (len-1)..0]
+		 *
+		 * Note:    di and start automatically UPDATE
+		 * Note:    Alternative Name of this instruction is NECINS
+		 *
+		 * Flags Affected: None
+		 *
+		 * CPU mode: RM
+		 *
+		 * +++++++++++++++++++++++
+		 * Physical Form         : INS  reg8,reg8
+		 * COP (Code of Operation)   : 0FH 31H  PostByte
+		 */
 
 		/* nec_ICount-=31; */			/* 31 -117 clocks ....*/
 		break;
@@ -696,97 +734,96 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		}
 
 		/*
-         *
-         * ----------O-EXT------------------------------------
-         * OPCODE EXT  -  Extract Bit Field
-         *
-         * CPU: NEC/Sony all  V-series
-         * Type of Instruction: User
-         *
-         * Instruction:  EXT  start,len
-         *
-         * Description:
-         *
-         * AX <- BitField [
-         *     BASE =  DS:SI
-         *     START BIT OFFSET =  start
-         *     LENGTH =  len
-         * ];
-         *
-         * Note:    si and start automatically UPDATE
-         *
-         * Flags Affected: None
-         *
-         * CPU mode: RM
-         *
-         * +++++++++++++++++++++++
-         * Physical Form         : EXT  reg8,reg8
-         * COP (Code of Operation)   : 0FH 33H  PostByte
-         *
-         * Clocks:      EXT  reg8,reg8
-         * NEC V20: 26-55
-         */
+		 * ----------O-EXT------------------------------------
+		 * OPCODE EXT  -  Extract Bit Field
+		 *
+		 * CPU: NEC/Sony all  V-series
+		 * Type of Instruction: User
+		 *
+		 * Instruction:  EXT  start,len
+		 *
+		 * Description:
+		 *
+		 * AX <- BitField [
+		 *     BASE =  DS:SI
+		 *     START BIT OFFSET =  start
+		 *     LENGTH =  len
+		 * ];
+		 *
+		 * Note:    si and start automatically UPDATE
+		 *
+		 * Flags Affected: None
+		 *
+		 * CPU mode: RM
+		 *
+		 * +++++++++++++++++++++++
+		 * Physical Form         : EXT  reg8,reg8
+		 * COP (Code of Operation)   : 0FH 33H  PostByte
+		 *
+		 * Clocks:      EXT  reg8,reg8
+		 * NEC V20: 26-55
+		 */
 
 		/* NEC_ICount-=26; */			/* 26 -55 clocks ....*/
 		break;
 
     case 0x91:
 		/*
-         * ----------O-RETRBI---------------------------------
-         * OPCODE RETRBI     -  Return from Register Bank Context
-         * Switch  Interrupt.
-         *
-         * CPU:  NEC V25,V35,V25 Plus,V35 Plus,V25 Software Guard
-         * Type of Instruction: System
-         *
-         * Instruction:  RETRBI
-         *
-         * Description:
-         *
-         * PC  <- Save PC;
-         * PSW <- Save PSW;
-         *
-         * Flags Affected:   All
-         *
-         * CPU mode: RM
-         *
-         * +++++++++++++++++++++++
-         * Physical Form:   RETRBI
-         * COP (Code of Operation)   : 0Fh 91h
-         *
-         * Clocks:   12
-         */
+		 * ----------O-RETRBI---------------------------------
+		 * OPCODE RETRBI     -  Return from Register Bank Context
+		 * Switch  Interrupt.
+		 *
+		 * CPU:  NEC V25,V35,V25 Plus,V35 Plus,V25 Software Guard
+		 * Type of Instruction: System
+		 *
+		 * Instruction:  RETRBI
+		 *
+		 * Description:
+		 *
+		 * PC  <- Save PC;
+		 * PSW <- Save PSW;
+		 *
+		 * Flags Affected:   All
+		 *
+		 * CPU mode: RM
+		 *
+		 * +++++++++++++++++++++++
+		 * Physical Form:   RETRBI
+		 * COP (Code of Operation)   : 0Fh 91h
+		 *
+		 * Clocks:   12
+		 */
 		logerror("PC=%06x : RETRBI\n", activecpu_get_pc() - 2);
 		nec_ICount -= 12;
 		break;
 
 	case 0x94:
 		/*
-         * ----------O-TSKSW----------------------------------
-         * OPCODE TSKSW  -    Task Switch
-         *
-         * CPU:  NEC V25,V35,V25 Plus,V35 Plus,V25 Software Guard
-         * Type of Instruction: System
-         *
-         * Instruction:  TSKSW   reg16
-         *
-         * Description:  Perform a High-Speed task switch to the register bank indicated
-         * by lower 3 bits of reg16. The PC and PSW are saved in the old
-         * banks. PC and PSW save Registers and the new PC and PSW values
-         * are retrived from the new register bank's save area.
-         *
-         * Note:         See BRKCS instruction for more Info about banks.
-         *
-         * Flags Affected:   All
-         *
-         * CPU mode: RM
-         *
-         * +++++++++++++++++++++++
-         * Physical Form:   TSCSW reg16
-         * COP (Code of Operation)   : 0Fh 94h <1111 1RRR>
-         *
-         * Clocks:   11
-         */
+		 * ----------O-TSKSW----------------------------------
+		 * OPCODE TSKSW  -    Task Switch
+		 *
+		 * CPU:  NEC V25,V35,V25 Plus,V35 Plus,V25 Software Guard
+		 * Type of Instruction: System
+		 *
+		 * Instruction:  TSKSW   reg16
+		 *
+		 * Description:  Perform a High-Speed task switch to the register bank indicated
+		 * by lower 3 bits of reg16. The PC and PSW are saved in the old
+		 * banks. PC and PSW save Registers and the new PC and PSW values
+		 * are retrived from the new register bank's save area.
+		 *
+		 * Note:         See BRKCS instruction for more Info about banks.
+		 *
+		 * Flags Affected:   All
+		 *
+		 * CPU mode: RM
+		 *
+		 * +++++++++++++++++++++++
+		 * Physical Form:   TSCSW reg16
+		 * COP (Code of Operation)   : 0Fh 94h <1111 1RRR>
+		 *
+		 * Clocks:   11
+		 */
 		ModRM = FETCH;
 
 		logerror("PC=%06x : TSCSW %02x\n", activecpu_get_pc() - 3, ModRM);
@@ -795,32 +832,32 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 
     case 0x95:
 		/*
-         * ----------O-MOVSPB---------------------------------
-         * OPCODE MOVSPB     -  Move Stack Pointer Before Bamk Switching
-         *
-         * CPU:  NEC V25,V35,V25 Plus,V35 Plus,V25 Software Guard
-         * Type of Instruction: System
-         *
-         * Instruction:  MOVSPB  Number_of_bank
-         *
-         * Description:  The MOVSPB instruction transfers the current SP and SS before
-         * the bank switching to new register bank.
-         *
-         * Note:          New Register Bank Number indicated by lower 3bit of Number_of_
-         * _bank.
-         *
-         * Note:          See BRKCS instruction for more info about banks.
-         *
-         * Flags Affected:   None
-         *
-         * CPU mode: RM
-         *
-         * +++++++++++++++++++++++
-         * Physical Form:   MOVSPB    reg16
-         * COP (Code of Operation)   : 0Fh 95h <1111 1RRR>
-         *
-         * Clocks:   11
-         */
+		 * ----------O-MOVSPB---------------------------------
+		 * OPCODE MOVSPB     -  Move Stack Pointer Before Bamk Switching
+		 *
+		 * CPU:  NEC V25,V35,V25 Plus,V35 Plus,V25 Software Guard
+		 * Type of Instruction: System
+		 *
+		 * Instruction:  MOVSPB  Number_of_bank
+		 *
+		 * Description:  The MOVSPB instruction transfers the current SP and SS before
+		 * the bank switching to new register bank.
+		 *
+		 * Note:          New Register Bank Number indicated by lower 3bit of Number_of_
+		 * _bank.
+		 *
+		 * Note:          See BRKCS instruction for more info about banks.
+		 *
+		 * Flags Affected:   None
+		 *
+		 * CPU mode: RM
+		 *
+		 * +++++++++++++++++++++++
+		 * Physical Form:   MOVSPB    reg16
+		 * COP (Code of Operation)   : 0Fh 95h <1111 1RRR>
+		 *
+		 * Clocks:   11
+		 */
 		ModRM = FETCH;
 		logerror("PC=%06x : MOVSPB %02x\n", activecpu_get_pc() - 3, ModRM);
 		nec_ICount -= 11;
@@ -828,99 +865,99 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 
     case 0xbe:
 		/*
-         * ----------O-STOP-----------------------------------
-         * OPCODE STOP    -  Stop CPU
-         *
-         * CPU:  NEC V25,V35,V25 Plus,V35 Plus,V25 Software Guard
-         * Type of Instruction: System
-         *
-         * Instruction:  STOP
-         *
-         * Description:
-         * PowerDown instruction, Stop Oscillator,
-         * Halt CPU.
-         *
-         * Flags Affected:   None
-         *
-         * CPU mode: RM
-         *
-         * +++++++++++++++++++++++
-         * Physical Form:   STOP
-         * COP (Code of Operation)   : 0Fh BEh
-         *
-         * Clocks:   N/A
-         */
+		 * ----------O-STOP-----------------------------------
+		 * OPCODE STOP    -  Stop CPU
+		 *
+		 * CPU:  NEC V25,V35,V25 Plus,V35 Plus,V25 Software Guard
+		 * Type of Instruction: System
+		 *
+		 * Instruction:  STOP
+		 *
+		 * Description:
+		 * PowerDown instruction, Stop Oscillator,
+		 * Halt CPU.
+		 *
+		 * Flags Affected:   None
+		 *
+		 * CPU mode: RM
+		 *
+		 * +++++++++++++++++++++++
+		 * Physical Form:   STOP
+		 * COP (Code of Operation)   : 0Fh BEh
+		 *
+		 * Clocks:   N/A
+		 */
 		logerror("PC=%06x : STOP\n", activecpu_get_pc() - 2);
 		nec_ICount -= 2;				/* of course this is crap */
 		break;
 
     case 0xe0:
 		/*
-         * ----------O-BRKXA----------------------------------
-         * OPCODE BRKXA   -  Break to Expansion Address
-         *
-         * CPU:  NEC V33/V53  only
-         * Type of Instruction: System
-         *
-         * Instruction:  BRKXA int_vector
-         *
-         * Description:
-         * [sp-1,sp-2] <- PSW       ; PSW EQU FLAGS
-         * [sp-3,sp-4] <- PS        ; PS  EQU CS
-         * [sp-5,sp-6] <- PC        ; PC  EQU IP
-         * SP    <-  SP -6
-         * IE    <-  0
-         * BRK <-  0
-         * MD    <-  0
-         * PC    <- [int_vector*4 +0,+1]
-         * PS    <- [int_vector*4 +2,+3]
-         * Enter Expansion Address Mode.
-         *
-         * Note:    In NEC V53 Memory Space dividing into 1024 16K pages.
-         * The programming model is Same as in Normal mode.
-         *
-         * Mechanism is:
-         * 20 bit Logical Address:   19..14 Page Num  13..0 Offset
-         *
-         * page Num convertin by internal table to 23..14 Page Base
-         * tHE pHYIXCAL ADDRESS is both Base and Offset.
-         *
-         * Address Expansion Registers:
-         * logical Address A19..A14 I/O Address
-         * 0                FF00h
-         * 1                FF02h
-         * ...              ...
-         * 63               FF7Eh
-         *
-         * Register XAM aliased with port # FF80h indicated current mode
-         * of operation.
-         * Format of XAM register (READ ONLY):
-         * 15..1    reserved
-         * 0    XA Flag, if=1 then in XA mode.
-         *
-         * Format   of  V53 PSW:
-         * 15..12   1
-         * 11   V
-         * 10   IYR
-         * 9    IE
-         * 8    BRK
-         * 7    S
-         * 6    Z
-         * 5    0
-         * 4    AC
-         * 3    0
-         * 2    P
-         * 1    1
-         * 0    CY
-         *
-         * Flags Affected:   None
-         *
-         * CPU mode: RM
-         *
-         * +++++++++++++++++++++++
-         * Physical Form:   BRKXA  imm8
-         * COP (Code of Operation)   : 0Fh E0h imm8
-         */
+		 * ----------O-BRKXA----------------------------------
+		 * OPCODE BRKXA   -  Break to Expansion Address
+		 *
+		 * CPU:  NEC V33/V53  only
+		 * Type of Instruction: System
+		 *
+		 * Instruction:  BRKXA int_vector
+		 *
+		 * Description:
+		 * [sp-1,sp-2] <- PSW       ; PSW EQU FLAGS
+		 * [sp-3,sp-4] <- PS        ; PS  EQU CS
+		 * [sp-5,sp-6] <- PC        ; PC  EQU IP
+		 * SP    <-  SP -6
+		 * IE    <-  0
+		 * BRK <-  0
+		 * MD    <-  0
+		 * PC    <- [int_vector*4 +0,+1]
+		 * PS    <- [int_vector*4 +2,+3]
+		 * Enter Expansion Address Mode.
+		 *
+		 * Note:    In NEC V53 Memory Space dividing into 1024 16K pages.
+		 * The programming model is Same as in Normal mode.
+		 *
+		 * Mechanism is:
+		 * 20 bit Logical Address:   19..14 Page Num  13..0 Offset
+		 *
+		 * page Num convertin by internal table to 23..14 Page Base
+		 * tHE pHYIXCAL ADDRESS is both Base and Offset.
+		 *
+		 * Address Expansion Registers:
+		 * logical Address A19..A14 I/O Address
+		 * 0                FF00h
+		 * 1                FF02h
+		 * ...              ...
+		 * 63               FF7Eh
+		 *
+		 * Register XAM aliased with port # FF80h indicated current mode
+		 * of operation.
+		 * Format of XAM register (READ ONLY):
+		 * 15..1    reserved
+		 * 0    XA Flag, if=1 then in XA mode.
+		 *
+		 * Format   of  V53 PSW:
+		 * 15..12   1
+		 * 11   V
+		 * 10   IYR
+		 * 9    IE
+		 * 8    BRK
+		 * 7    S
+		 * 6    Z
+		 * 5    0
+		 * 4    AC
+		 * 3    0
+		 * 2    P
+		 * 1    1
+		 * 0    CY
+		 *
+		 * Flags Affected:   None
+		 *
+		 * CPU mode: RM
+		 *
+		 * +++++++++++++++++++++++
+		 * Physical Form:   BRKXA  imm8
+		 * COP (Code of Operation)   : 0Fh E0h imm8
+		 */
 
 		ModRM = FETCH;
 		logerror("PC=%06x : BRKXA %02x\n", activecpu_get_pc() - 3, ModRM);
@@ -929,36 +966,36 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 
     case 0xf0:
 		/*
-         * ----------O-RETXA----------------------------------
-         * OPCODE RETXA   -  Return from  Expansion Address
-         *
-         * CPU:  NEC V33/V53 only
-         * Type of Instruction: System
-         *
-         * Instruction:  RETXA int_vector
-         *
-         * Description:
-         * [sp-1,sp-2] <- PSW       ; PSW EQU FLAGS
-         * [sp-3,sp-4] <- PS        ; PS  EQU CS
-         * [sp-5,sp-6] <- PC        ; PC  EQU IP
-         * SP    <-  SP -6
-         * IE    <-  0
-         * BRK <-  0
-         * MD    <-  0
-         * PC    <- [int_vector*4 +0,+1]
-         * PS    <- [int_vector*4 +2,+3]
-         * Disable EA mode.
-         *
-         * Flags Affected:   None
-         *
-         * CPU mode: RM
-         *
-         * +++++++++++++++++++++++
-         * Physical Form:   RETXA  imm8
-         * COP (Code of Operation)   : 0Fh F0h imm8
-         *
-         * Clocks:   12
-         */
+		 * ----------O-RETXA----------------------------------
+		 * OPCODE RETXA   -  Return from  Expansion Address
+		 *
+		 * CPU:  NEC V33/V53 only
+		 * Type of Instruction: System
+		 *
+		 * Instruction:  RETXA int_vector
+		 *
+		 * Description:
+		 * [sp-1,sp-2] <- PSW       ; PSW EQU FLAGS
+		 * [sp-3,sp-4] <- PS        ; PS  EQU CS
+		 * [sp-5,sp-6] <- PC        ; PC  EQU IP
+		 * SP    <-  SP -6
+		 * IE    <-  0
+		 * BRK <-  0
+		 * MD    <-  0
+		 * PC    <- [int_vector*4 +0,+1]
+		 * PS    <- [int_vector*4 +2,+3]
+		 * Disable EA mode.
+		 *
+		 * Flags Affected:   None
+		 *
+		 * CPU mode: RM
+		 *
+		 * +++++++++++++++++++++++
+		 * Physical Form:   RETXA  imm8
+		 * COP (Code of Operation)   : 0Fh F0h imm8
+		 *
+		 * Clocks:   12
+		 */
 		ModRM = FETCH;
 		logerror("PC=%06x : RETXA %02x\n", activecpu_get_pc() - 3, ModRM);
 		nec_ICount -= 12;
@@ -966,29 +1003,29 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 
     case 0xff:                          /* 0F ff imm8 - BRKEM */
 		/*
-         * OPCODE BRKEM  -   Break for Emulation
-         *
-         * CPU: NEC/Sony V20/V30/V40/V50
-         * Description:
-         *
-         * PUSH FLAGS
-         * PUSH CS
-         * PUSH IP
-         * MOV  CS,0:[intnum*4+2]
-         * MOV  IP,0:[intnum*4]
-         * MD <- 0; // Enable 8080 emulation
-         *
-         * Note:
-         * BRKEM instruction do software interrupt and then New CS,IP loaded
-         * it switch to 8080 mode i.e. CPU will execute 8080 code.
-         * Mapping Table of Registers in 8080 Mode
-         * 8080 Md.   A  B   C  D  E  H  L  SP PC  F
-         * native.     AL CH CL DH DL BH BL BP IP  FLAGS(low)
-         * For Return of 8080 mode use CALLN instruction.
-         * Note:    I.e. 8080 addressing only 64KB then "Real Address" is CS*16+PC
-         *
-         * Flags Affected: MD
-         */
+		 * OPCODE BRKEM  -   Break for Emulation
+		 *
+		 * CPU: NEC/Sony V20/V30/V40/V50
+		 * Description:
+		 *
+		 * PUSH FLAGS
+		 * PUSH CS
+		 * PUSH IP
+		 * MOV  CS,0:[intnum*4+2]
+		 * MOV  IP,0:[intnum*4]
+		 * MD <- 0; // Enable 8080 emulation
+		 *
+		 * Note:
+		 * BRKEM instruction do software interrupt and then New CS,IP loaded
+		 * it switch to 8080 mode i.e. CPU will execute 8080 code.
+		 * Mapping Table of Registers in 8080 Mode
+		 * 8080 Md.   A  B   C  D  E  H  L  SP PC  F
+		 * native.     AL CH CL DH DL BH BL BP IP  FLAGS(low)
+		 * For Return of 8080 mode use CALLN instruction.
+		 * Note:    I.e. 8080 addressing only 64KB then "Real Address" is CS*16+PC
+		 *
+		 * Flags Affected: MD
+		 */
 		ModRM = FETCH;
 		nec_ICount -= 38;
 		logerror("PC=%06x : BRKEM %02x\n", activecpu_get_pc() - 3, ModRM);
@@ -1000,34 +1037,34 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 static void PREFIXV30(_brkn) (void)		/* Opcode 0x63 BRKN -  Break to Native Mode */
 {
 	/*
-     * CPU:  NEC (V25/V35) Software Guard only
-     * Instruction:  BRKN int_vector
-     *
-     * Description:
-     * [sp-1,sp-2] <- PSW       ; PSW EQU FLAGS
-     * [sp-3,sp-4] <- PS        ; PS  EQU CS
-     * [sp-5,sp-6] <- PC        ; PC  EQU IP
-     * SP    <-  SP -6
-     * IE    <-  0
-     * BRK <-  0
-     * MD    <-  1
-     * PC    <- [int_vector*4 +0,+1]
-     * PS    <- [int_vector*4 +2,+3]
-     *
-     * Note:    The BRKN instruction switches operations in Native Mode
-     * from Security Mode via Interrupt call. In Normal Mode
-     * Instruction executed as   mPD70320/70322 (V25) operation mode.
-     *
-     * Flags Affected:   None
-     *
-     * CPU mode: RM
-     *
-     * +++++++++++++++++++++++
-     * Physical Form:   BRKN  imm8
-     * COP (Code of Operation)   : 63h imm8
-     *
-     * Clocks:   56+10T [44+10T]
-     */
+	 * CPU:  NEC (V25/V35) Software Guard only
+	 * Instruction:  BRKN int_vector
+	 *
+	 * Description:
+	 * [sp-1,sp-2] <- PSW       ; PSW EQU FLAGS
+	 * [sp-3,sp-4] <- PS        ; PS  EQU CS
+	 * [sp-5,sp-6] <- PC        ; PC  EQU IP
+	 * SP    <-  SP -6
+	 * IE    <-  0
+	 * BRK <-  0
+	 * MD    <-  1
+	 * PC    <- [int_vector*4 +0,+1]
+	 * PS    <- [int_vector*4 +2,+3]
+	 *
+	 * Note:    The BRKN instruction switches operations in Native Mode
+	 * from Security Mode via Interrupt call. In Normal Mode
+	 * Instruction executed as   mPD70320/70322 (V25) operation mode.
+	 *
+	 * Flags Affected:   None
+	 *
+	 * CPU mode: RM
+	 *
+	 * +++++++++++++++++++++++
+	 * Physical Form:   BRKN  imm8
+	 * COP (Code of Operation)   : 63h imm8
+	 *
+	 * Clocks:   56+10T [44+10T]
+	 */
 	/* nec_ICount-=56; */
 	unsigned int_vector;
 
@@ -1037,9 +1074,10 @@ static void PREFIXV30(_brkn) (void)		/* Opcode 0x63 BRKN -  Break to Native Mode
 
 static void PREFIXV30(repc) (int flagval)
 {
-	/* Handles repc- and repnc- prefixes. flagval is the value of ZF
-     * for the loop to continue for CMPS and SCAS instructions.
-     */
+	/*
+	 * Handles repc- and repnc- prefixes. flagval is the value of ZF
+	 * for the loop to continue for CMPS and SCAS instructions.
+	 */
 
 	unsigned next = FETCHOP;
 	unsigned count = I.regs.w[CX];
@@ -1172,36 +1210,35 @@ static void PREFIXV30(_repc) (void)		/* Opcode 0x65 */
 static void PREFIXV30(_setalc) (void)	/* Opcode 0xd6 */
 {
 	/*
-     * ----------O-SETALC---------------------------------
-     * OPCODE SETALC  - Set AL to Carry Flag
-     *
-     * CPU:  Intel 8086 and all its clones and upward
-     * compatibility chips.
-     * Type of Instruction: User
-     *
-     * Instruction: SETALC
-     *
-     * Description:
-     *
-     * IF (CF=0) THEN AL:=0 ELSE AL:=FFH;
-     *
-     * Flags Affected: None
-     *
-     * CPU mode: RM,PM,VM,SMM
-     *
-     * Physical Form:        SETALC
-     * COP (Code of Operation): D6H
-     * Clocks:        80286    : n/a   [3]
-     * 80386    : n/a   [3]
-     * Cx486SLC  : n/a   [2]
-     * i486     : n/a   [3]
-     * Pentium  : n/a   [3]
-     * Note: n/a is Time that Intel etc not say.
-     * [3] is real time it executed.
-     *
-     */
+	 * ----------O-SETALC---------------------------------
+	 * OPCODE SETALC  - Set AL to Carry Flag
+	 *
+	 * CPU:  Intel 8086 and all its clones and upward
+	 * compatibility chips.
+	 * Type of Instruction: User
+	 *
+	 * Instruction: SETALC
+	 *
+	 * Description:
+	 *
+	 * IF (CF=0) THEN AL:=0 ELSE AL:=FFH;
+	 *
+	 * Flags Affected: None
+	 *
+	 * CPU mode: RM,PM,VM,SMM
+	 *
+	 * Physical Form:        SETALC
+	 * COP (Code of Operation): D6H
+	 * Clocks:        80286    : n/a   [3]
+	 * 80386    : n/a   [3]
+	 * Cx486SLC  : n/a   [2]
+	 * i486     : n/a   [3]
+	 * Pentium  : n/a   [3]
+	 * Note: n/a is Time that Intel etc not say.
+	 * [3] is real time it executed.
+	 */
 	I.regs.b[AL] = (CF) ? 0xff : 0x00;
-	nec_ICount -= 3;					// V30
+	nec_ICount -= 3;					/* V30 */
 	logerror("PC=%06x : SETALC\n", activecpu_get_pc() - 1);
 }
 

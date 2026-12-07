@@ -9,69 +9,65 @@
 #include "mscommon.h"
 
 /*
-
- */
-
-/*
-  europc
-  fe107 bios checksum test
-   memory test
-  fe145
-   irq vector init
-  fe156
-  fe169 fd774 // test of special europc registers 254 354
-  fe16c fe817
-  fe16f
-   fec08 // test of special europc registers 800a rtc time or date error, rtc corrected
-    fef66 0xf
-    fdb3e 0x8..0xc
-	fd7f8
-     fdb5f
-  fe172 
-   fecc5 // 801a video setup error
-    fd6c9
-   copyright output
-  fe1b7
-  fe1be di bits set mean output text!!!,
-   (801a)
-   0x8000 output
-        1 rtc error
-		2 rtc time or date error
-		4 checksum error in setup
-		8 rtc status corrected
-	   10 video setup error
-	   20 video ram bad
-	   40 monitor type not recogniced
-	   80 mouse port enabled
-	  100 joystick port enabled
-
-  fe1e2 fdc0c cpu speed is 4.77 mhz
-  fe1e5 ff9c0 keyboard processor error
-  fe1eb fc617 external lpt1 at 0x3bc
-  fe1ee fe8ee external coms at
-
-  routines:
-  fc92d output text at bp
-  fdb3e rtc read reg cl
-  fe8ee piep
-  fe95e rtc write reg cl
-   polls until jim 0xa is zero,
-   output cl at jim 0xa
-   write ah hinibble as lownibble into jim 0xa
-   write ah lownibble into jim 0xa
-  fef66 rtc read reg cl
-   polls until jim 0xa is zero,
-   output cl at jim 0xa
-   read low 4 nibble at jim 0xa
-   read low 4 nibble at jim 0xa
-   return first nibble<<4|second nibble in ah
-  ff046 seldom compares ret 
-  ffe87 0 -> ds
-
-  469:
-   bit 0: b0000 memory available
-   bit 1: b8000 memory available
-  46a: 00 jim 250 01 jim 350
+ * europc
+ * fe107 bios checksum test
+ *  memory test
+ * fe145
+ *  irq vector init
+ * fe156
+ * fe169 fd774 // test of special europc registers 254 354
+ * fe16c fe817
+ * fe16f
+ *  fec08 // test of special europc registers 800a rtc time or date error, rtc corrected
+ *   fef66 0xf
+ *   fdb3e 0x8..0xc
+ *   fd7f8
+ *    fdb5f
+ * fe172
+ *  fecc5 // 801a video setup error
+ *   fd6c9
+ *  copyright output
+ * fe1b7
+ * fe1be di bits set mean output text!!!,
+ *  (801a)
+ *  0x8000 output
+ *       1 rtc error
+ *       2 rtc time or date error
+ *       4 checksum error in setup
+ *       8 rtc status corrected
+ *      10 video setup error
+ *      20 video ram bad
+ *      40 monitor type not recogniced
+ *      80 mouse port enabled
+ *     100 joystick port enabled
+ *
+ * fe1e2 fdc0c cpu speed is 4.77 mhz
+ * fe1e5 ff9c0 keyboard processor error
+ * fe1eb fc617 external lpt1 at 0x3bc
+ * fe1ee fe8ee external coms at
+ *
+ * routines:
+ * fc92d output text at bp
+ * fdb3e rtc read reg cl
+ * fe8ee piep
+ * fe95e rtc write reg cl
+ *  polls until jim 0xa is zero,
+ *  output cl at jim 0xa
+ *  write ah hinibble as lownibble into jim 0xa
+ *  write ah lownibble into jim 0xa
+ * fef66 rtc read reg cl
+ *  polls until jim 0xa is zero,
+ *  output cl at jim 0xa
+ *  read low 4 nibble at jim 0xa
+ *  read low 4 nibble at jim 0xa
+ *  return first nibble<<4|second nibble in ah
+ * ff046 seldom compares ret
+ * ffe87 0 -> ds
+ *
+ * 469:
+ *  bit 0: b0000 memory available
+ *  bit 1: b8000 memory available
+ * 46a: 00 jim 250 01 jim 350
  */
 
 static struct {
@@ -80,22 +76,21 @@ static struct {
 	AGA_MODE mode;
 } europc_jim= { { 0 } } ;
 
-/*
-  250..253 write only 00 be 00 10
-
-  252 write 0 b0000 memory activ
-  252 write 0x10 b8000 memory activ
-
-  jim 04: 0:4.77 0x40:7.16
-  pio 63: 11,19 4.77 51,59 7.16
-
-  63 bit 6,7 clock select
-  254 bit 6,7 clock select
-  250 bit 0: mouse on
-	  bit 1: joystick on
-  254..257 r/w memory ? JIM asic? ram behaviour
-
-*/
+/**
+ * 250..253 write only 00 be 00 10
+ *
+ * 252 write 0 b0000 memory activ
+ * 252 write 0x10 b8000 memory activ
+ *
+ * jim 04: 0:4.77 0x40:7.16
+ * pio 63: 11,19 4.77 51,59 7.16
+ *
+ * 63 bit 6,7 clock select
+ * 254 bit 6,7 clock select
+ * 250 bit 0: mouse on
+ *     bit 1: joystick on
+ * 254..257 r/w memory ? JIM asic? ram behaviour
+ */
 extern WRITE8_HANDLER ( europc_jim_w )
 {
 	switch (offset) {
@@ -104,8 +99,8 @@ extern WRITE8_HANDLER ( europc_jim_w )
 			switch (data) {
 			case 0x1f:
 			case 0x0b: europc_jim.mode=AGA_MONO; break;
-			case 0xe: //80 columns?
-			case 0xd: //40 columns?
+			case 0xe: /* 80 columns? */
+			case 0xd: /* 40 columns? */
 			case 0x18:
 			case 0x1a: europc_jim.mode=AGA_COLOR; break;
 			default: europc_jim.mode=AGA_OFF; break;
@@ -148,10 +143,10 @@ extern  READ8_HANDLER ( europc_jim2_r )
 	case 2: 
 		europc_jim.state=0;
 		switch (europc_jim.mode) {
-		case AGA_COLOR: return 0x87; // for color;
-		case AGA_MONO: return 0x90; //for mono
-		case AGA_OFF: return 0x80; // for vram
-//		return 0x97; //for error
+		case AGA_COLOR: return 0x87; /* for color; */
+		case AGA_MONO: return 0x90; /* for mono */
+		case AGA_OFF: return 0x80; /* for vram */
+/* return 0x97; //for error */
 		}
 	}
 	return 0;
@@ -160,7 +155,7 @@ extern  READ8_HANDLER ( europc_jim2_r )
 /* port 2e0 polling!? at fd6e1 */
 
 static struct {
-	int port61; // bit 0,1 must be 0 for startup; reset?
+	int port61; /* bit 0,1 must be 0 for startup; reset? */
 } europc_pio= { 0 };
 
 WRITE8_HANDLER( europc_pio_w )
@@ -195,31 +190,31 @@ WRITE8_HANDLER( europc_pio_w )
 	return data;
 }
 
-// realtime clock and nvram
+/* realtime clock and nvram */
 static struct {
 	/*
-	   reg 0: seconds
-	   reg 1: minutes
-	   reg 2: hours
-	   reg 3: day 1 based
-	   reg 4: month 1 based
-	   reg 5: year bcd (no century, values bigger 88? are handled as 1900, else 2000)
-	   reg 6:
-	   reg 7:
-	   reg 8:
-	   reg 9:
-	   reg a:
-	   reg b: 0x10 written
-	    bit 0,1: 0 video startup mode: 0=specialadapter, 1=color40, 2=color80, 3=monochrom
-		bit 2: internal video on
-		bit 4: color
-		bit 6,7: clock
-	   reg c:
-	    bit 0,1: language/country
-	   reg d: xor checksum
-	   reg e:
-	   reg 0f: 01 status ok, when not 01 written
-	*/
+	 * reg 0: seconds
+	 * reg 1: minutes
+	 * reg 2: hours
+	 * reg 3: day 1 based
+	 * reg 4: month 1 based
+	 * reg 5: year bcd (no century, values bigger 88? are handled as 1900, else 2000)
+	 * reg 6:
+	 * reg 7:
+	 * reg 8:
+	 * reg 9:
+	 * reg a:
+	 * reg b: 0x10 written
+	 *  bit 0,1: 0 video startup mode: 0=specialadapter, 1=color40, 2=color80, 3=monochrom
+	 *  bit 2: internal video on
+	 *  bit 4: color
+	 *  bit 6,7: clock
+	 * reg c:
+	 *  bit 0,1: language/country
+	 * reg d: xor checksum
+	 * reg e:
+	 * reg 0f: 01 status ok, when not 01 written
+	 */
 	UINT8 data[0x10];
 	int reg;
 	int state;
@@ -244,7 +239,7 @@ void europc_rtc_set_time(void)
 	europc_rtc.data[4]=dec_2_bcd(tmtime->tm_mon+1);
 	europc_rtc.data[5]=dec_2_bcd(tmtime->tm_year%100);
 
-	// freeing of gmtime??
+	/* freeing of gmtime?? */
 }
 
 static void europc_rtc_timer(int param)
@@ -261,7 +256,7 @@ static void europc_rtc_timer(int param)
 				europc_rtc.data[2]=0;
 				europc_rtc.data[3]=bcd_adjust(europc_rtc.data[3]+1);
 				month=bcd_2_dec(europc_rtc.data[4]);
-				year=bcd_2_dec(europc_rtc.data[5])+2000; // save for julian_days_in_month_calculation
+				year=bcd_2_dec(europc_rtc.data[5])+2000; /* save for julian_days_in_month_calculation */
 				if (europc_rtc.data[3]> gregorian_days_in_month(month, year)) {
 					europc_rtc.data[3]=1;
 					europc_rtc.data[4]=bcd_adjust(europc_rtc.data[4]+1);
@@ -331,8 +326,8 @@ static void europc_rtc_save_stream(mame_file *file)
 NVRAM_HANDLER( europc_rtc )
 {
 	if (file==NULL) {
-		// init only 
-//		europc_rtc_set_time();
+		/* init only */
+/* europc_rtc_set_time(); */
 	} else if (read_or_write) {
 		europc_rtc_save_stream(file);
 	} else {

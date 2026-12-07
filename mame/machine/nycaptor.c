@@ -1,13 +1,9 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina
-/***************************************************************************
-
-  machine.c
-
-  Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
-  I/O ports)
-
-***************************************************************************/
+/*
+ * Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
+ * I/O ports)
+ */
 
 #include "driver.h"
 
@@ -35,12 +31,12 @@ WRITE8_HANDLER( nycaptor_68705_ddrA_w )
 }
 
 /*
- *  Port B connections:
+ * Port B connections:
  *
- *  all bits are logical 1 when read (+5V pullup)
+ * all bits are logical 1 when read (+5V pullup)
  *
- *  1   W  when 1->0, enables latch which brings the command from main CPU (read from port A)
- *  2   W  when 0->1, copies port A to the latch for the main CPU
+ * 1   W  when 1->0, enables latch which brings the command from main CPU (read from port A)
+ * 2   W  when 0->1, copies port A to the latch for the main CPU
  */
 
 static unsigned char portB_in,portB_out,ddrB;

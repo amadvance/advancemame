@@ -1,12 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller
-/*********************************************************************
-
-	formats/vt_dsk.c
-
-	VTech Laser/VZ disk images
-
-*********************************************************************/
+/*
+ * VTech Laser/VZ disk images
+ */
 
 #include <stdio.h>
 #include <string.h>

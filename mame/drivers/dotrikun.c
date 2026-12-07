@@ -1,26 +1,23 @@
 // license:BSD-3-Clause
 // copyright-holders:Takahiro Nogi, hap
-/***************************************************************************
-
-Dottori Kun (Head On's mini game)
-(c)1990 SEGA
-
-Driver by Takahiro Nogi (nogi@kt.rim.or.jp) 1999/12/15 -
-
-
-CPU   : Z-80 (4MHz)
-SOUND : (none)
-
-14479.MPR  ; PRG (FIRST VER)
-14479A.MPR ; PRG (NEW VER)
-
-* This game is only for the test of cabinet
-* BackRaster = WHITE on the FIRST version.
-* BackRaster = BLACK on the NEW version.
-* On the NEW version, push COIN-SW as TEST MODE.
-* 0000-3FFF:ROM 8000-85FF:VRAM(128x96) 8600-87FF:WORK-RAM
-
-***************************************************************************/
+/*
+ * Dottori Kun (Head On's mini game)
+ * (c)1990 SEGA
+ *
+ * Driver by Takahiro Nogi (nogi@kt.rim.or.jp) 1999/12/15 -
+ *
+ * CPU   : Z-80 (4MHz)
+ * SOUND : (none)
+ *
+ * 14479.MPR  ; PRG (FIRST VER)
+ * 14479A.MPR ; PRG (NEW VER)
+ *
+ * * This game is only for the test of cabinet
+ * * BackRaster = WHITE on the FIRST version.
+ * * BackRaster = BLACK on the NEW version.
+ * * On the NEW version, push COIN-SW as TEST MODE.
+ * * 0000-3FFF:ROM 8000-85FF:VRAM(128x96) 8600-87FF:WORK-RAM
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -75,8 +72,10 @@ INPUT_PORTS_END
 static MACHINE_DRIVER_START( dotrikun )
 
 	/* basic machine hardware */
-	/* Video fetches steal a quarter of the CPU cycles during the
-	   visible 128 of 256 clocks on each of the 192 active lines. */
+	/*
+	 * Video fetches steal a quarter of the CPU cycles during the
+	 * visible 128 of 256 clocks on each of the 192 active lines.
+	 */
 	MDRV_CPU_ADD(Z80, DOTRIKUN_MASTER_CLOCK * 29 / 32)
 	MDRV_CPU_PROGRAM_MAP(readmem,writemem)
 	MDRV_CPU_IO_MAP(readport,writeport)
@@ -97,12 +96,6 @@ static MACHINE_DRIVER_START( dotrikun )
 
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( dotrikun )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */

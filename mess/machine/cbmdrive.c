@@ -5,7 +5,7 @@
 #include <ctype.h>
 #include <string.h>
 #include "driver.h"
-/*#include "usrintrf.h" */
+/* #include "usrintrf.h" */
 
 #define VERBOSE_DBG 1				   /* general debug messages */
 #include "includes/cbm.h"
@@ -14,7 +14,8 @@
 
 #include "includes/cbmdrive.h"
 
-/* tracks 1 to 35
+/*
+ * tracks 1 to 35
  * sectors number from 0
  * each sector holds 256 data bytes
  * directory and Bitmap Allocation Memory in track 18
@@ -56,7 +57,9 @@ int d64_sectors_per_track[] =
 
 static int d64_offset[D64_MAX_TRACKS];		   /* offset of begin of track in d64 file */
 
-/* must be called before other functions */
+/**
+ * Must be called before other functions
+ */
 void cbm_drive_open_helper (void)
 {
 	int i;
@@ -66,7 +69,9 @@ void cbm_drive_open_helper (void)
 		d64_offset[i] = d64_offset[i - 1] + d64_sectors_per_track[i - 1] * 256;
 }
 
-/* calculates offset to beginning of d64 file for sector beginning */
+/**
+ * Calculates offset to beginning of d64 file for sector beginning
+ */
 int d64_tracksector2offset (int track, int sector)
 {
 	return d64_offset[track - 1] + sector * 256;
@@ -91,9 +96,11 @@ static int cbm_compareNames (unsigned char *left, unsigned char *right)
 	return 1;
 }
 
-/* searches program with given name in directory
+/**
+ * Searches program with given name in directory
  * delivers -1 if not found
- * or pos in image of directory node */
+ * or pos in image of directory node
+ */
 static int d64_find (CBM_Drive * drive, unsigned char *name)
 {
 	int pos, track, sector, i;
@@ -121,7 +128,9 @@ static int d64_find (CBM_Drive * drive, unsigned char *name)
 	return -1;
 }
 
-/* reads file into buffer */
+/**
+ * Reads file into buffer
+ */
 static void d64_readprg (CBM_Drive * c1551, int pos)
 {
 	int i;
@@ -172,7 +181,9 @@ static void d64_readprg (CBM_Drive * c1551, int pos)
 	}
 }
 
-/* reads sector into buffer */
+/**
+ * Reads sector into buffer
+ */
 static void d64_read_sector (CBM_Drive * c1551, int track, int sector)
 {
 	int pos;
@@ -193,7 +204,9 @@ static void d64_read_sector (CBM_Drive * c1551, int track, int sector)
 	c1551->pos = 0;
 }
 
-/* reads directory into buffer */
+/**
+ * Reads directory into buffer
+ */
 static void d64_read_directory (CBM_Drive * c1551)
 {
 	int pos, track, sector, i, j, blocksfree, addr = 0x0101/*0x1001*/;
@@ -223,7 +236,7 @@ static void d64_read_directory (CBM_Drive * c1551)
 	c1551->buffer[c1551->size++] = '\"';
 	for (j = 0; j < 16; j++)
 		c1551->buffer[c1551->size++] = c1551->image[pos + 0x90 + j];
-/*memcpy(c1551->buffer+c1551->size,c1551->image+pos+0x90, 16);c1551->size+=16; */
+/* memcpy(c1551->buffer+c1551->size,c1551->image+pos+0x90, 16);c1551->size+=16; */
 	c1551->buffer[c1551->size++] = '\"';
 	c1551->buffer[c1551->size++] = ' ';
 	c1551->buffer[c1551->size++] = c1551->image[pos + 162];
@@ -326,57 +339,55 @@ static int c1551_d64_command (CBM_Drive * c1551, unsigned char *name)
 }
 
 /**
-  7.1 Serial bus
-
-   CBM Serial Bus Control Codes
-
-	20	Talk
-	3F	Untalk
-	40	Listen
-	5F	Unlisten
-	60	Open Channel
-	70	-
-	80	-
-	90	-
-	A0	-
-	B0	-
-	C0	-
-	D0	-
-	E0	Close
-	F0	Open
-
-
-
-	 How the C1541 is called by the C64:
-
-		read (drive 8)
-		/28 /f0 filename /3f
-		/48 /60 read data /5f
-		/28 /e0 /3f
-
-		write (drive 8)
-		/28 /f0 filename /3f
-		/28 /60 send data /3f
-		/28 /e0 /3f
-
-	 I used '/' to denote bytes sent under Attention (ATN low).
-
-	28 == LISTEN command + device number 8
-	f0 == secondary addres for OPEN file on channel 0
-
-  Note that there's no acknowledge bit, but timeout/EOI handshake for each
-  byte. Check the C64 Kernel for exact description...
-
- computer master
-
- c16 called
- dload
-  20 f0 30 3a name 3f
-  40 60 listening 5f
-  20 e0 3f
-
- load
-  20 f0 name 3f
+ *  7.1 Serial bus
+ *
+ *   CBM Serial Bus Control Codes
+ *
+ *    20  Talk
+ *    3F  Untalk
+ *    40  Listen
+ *    5F  Unlisten
+ *    60  Open Channel
+ *    70  -
+ *    80  -
+ *    90  -
+ *    A0  -
+ *    B0  -
+ *    C0  -
+ *    D0  -
+ *    E0  Close
+ *    F0  Open
+ *
+ *     How the C1541 is called by the C64:
+ *
+ *        read (drive 8)
+ *        /28 /f0 filename /3f
+ *        /48 /60 read data /5f
+ *        /28 /e0 /3f
+ *
+ *        write (drive 8)
+ *        /28 /f0 filename /3f
+ *        /28 /60 send data /3f
+ *        /28 /e0 /3f
+ *
+ *     I used '/' to denote bytes sent under Attention (ATN low).
+ *
+ *    28 == LISTEN command + device number 8
+ *    f0 == secondary addres for OPEN file on channel 0
+ *
+ *  Note that there's no acknowledge bit, but timeout/EOI handshake for each
+ *  byte. Check the C64 Kernel for exact description...
+ *
+ * computer master
+ *
+ * c16 called
+ * dload
+ *  20 f0 30 3a name 3f
+ *  40 60 listening 5f
+ *  20 e0 3f
+ *
+ * load
+ *  20 f0 name 3f
  */
 static void cbm_command (CBM_Drive * drive)
 {
@@ -876,8 +887,10 @@ void vc1541_state (CBM_Drive * vc1541)
 			break;
 		}
 		break;
-		/* if computer lowers clk not in 200micros (last byte following)
-		 * negativ pulse on data by listener */
+		/*
+		 * if computer lowers clk not in 200micros (last byte following)
+		 * negativ pulse on data by listener
+		 */
 	case 118:
 		if (!cbm_serial.clock[0])
 		{
@@ -1294,9 +1307,10 @@ void vc1541_state (CBM_Drive * vc1541)
 #endif
 }
 
-/* difference between vic20 and pet (first series)
-   pet lowers atn and wants a reaction on ndac */
-
+/**
+ * Difference between vic20 and pet (first series)
+ * pet lowers atn and wants a reaction on ndac
+ */
 void c2031_state(CBM_Drive *drive)
 {
 #if VERBOSE_DBG

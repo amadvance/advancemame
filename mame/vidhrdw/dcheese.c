@@ -1,32 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    HAR MadMax hardware
-
-**************************************************************************/
+/*
+ * HAR MadMax hardware
+ */
 
 
 #include "driver.h"
 #include "dcheese.h"
 
 
-/*************************************
- *
- *  Constants
- *
- *************************************/
-
 #define DSTBITMAP_WIDTH		512
 #define DSTBITMAP_HEIGHT	512
 
 
-
-/*************************************
- *
- *  Local variables
- *
- *************************************/
 
 static UINT16 blitter_color[2];
 static UINT16 blitter_xparam[16];
@@ -37,12 +23,6 @@ static mame_bitmap *dstbitmap;
 static mame_timer *blitter_timer;
 
 
-
-/*************************************
- *
- *  Palette translation
- *
- *************************************/
 
 PALETTE_INIT( dcheese )
 {
@@ -67,12 +47,6 @@ PALETTE_INIT( dcheese )
 }
 
 
-
-/*************************************
- *
- *  Scanline interrupt
- *
- *************************************/
 
 static void update_scanline_irq(void)
 {
@@ -104,12 +78,6 @@ static void blitter_scanline_callback(int param)
 
 
 
-/*************************************
- *
- *  Video start
- *
- *************************************/
-
 VIDEO_START( dcheese )
 {
 	/* the destination bitmap is not directly accessible to the CPU */
@@ -130,12 +98,6 @@ VIDEO_START( dcheese )
 
 
 
-/*************************************
- *
- *  Video update
- *
- *************************************/
-
 VIDEO_UPDATE( dcheese )
 {
 	int x, y;
@@ -152,12 +114,6 @@ VIDEO_UPDATE( dcheese )
 }
 
 
-
-/*************************************
- *
- *  Blitter implementation
- *
- *************************************/
 
 static void do_clear(void)
 {
@@ -243,12 +199,6 @@ static void do_blit(void)
 }
 
 
-
-/*************************************
- *
- *  Blitter read/write
- *
- *************************************/
 
 WRITE16_HANDLER( madmax_blitter_color_w )
 {

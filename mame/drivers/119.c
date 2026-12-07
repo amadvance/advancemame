@@ -1,7 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* Coreland / Sega 119 (C) 1986, limited release.
-   Galaxian-like video with three graphics planes, AY8910 and DAC audio. */
+/*
+ * Coreland / Sega 119 (C) 1986, limited release.
+ * Galaxian-like video with three graphics planes, AY8910 and DAC audio.
+ */
 
 #include "driver.h"
 #include "includes/galaxian.h"

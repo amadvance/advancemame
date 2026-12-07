@@ -1,39 +1,37 @@
 // license:BSD-3-Clause
 // copyright-holders:hap
-/***************************************************************************
-
-SNK Micon-Kit series
-
-Games on this hardware:
-- Micon-Kit
-- Micon-Kit Part II (aka Yamato)
-- Space Micon Kit
-
-The cocktail cabinets were called Table Micon, and the upright version of the
-first game was apparently called Micon-Block.
-
-Micon-Kit was SNK's first arcade game, it's a simple Breakout clone. The sequel
-adds moving obstacles. The 3rd game in the series, Space Micon Kit, adds a 2nd
-row of bricks.
-
-Hardware notes:
-
-Micon-Kit (1/2):
-- 2 PCBs: one with CPU and video hardware, one with RAM, ROM, PPI
-- NEC D8080A-C, 18.432MHz XTAL, NEC uPB8224C (/9 divider)
-- NEC uPB8228C, NEC D8255C
-- 4KB ROM (4*MB8518), 256 bytes RAM (2*D2111AL-4)
-- 4KB VRAM (32*MB8102), 1bpp video with color overlay
-- video timing: 10MHz XTAL, h/v: ?
-- beeper
-
-Space Micon Kit:
-- PCB label: OKAYA ELECTRIC IND.CO.,LTD., SHIN NIHON KIKAKU
-- 5KB ROM (room for 8KB), 1KB RAM (2*TMM314APL)
-- 4KB VRAM (8*TMM314APL)
-- same CPU/divider/PPI but Mitsubishi brand, rest is same as above
-
-***************************************************************************/
+/*
+ * SNK Micon-Kit series
+ *
+ * Games on this hardware:
+ * - Micon-Kit
+ * - Micon-Kit Part II (aka Yamato)
+ * - Space Micon Kit
+ *
+ * The cocktail cabinets were called Table Micon, and the upright version of the
+ * first game was apparently called Micon-Block.
+ *
+ * Micon-Kit was SNK's first arcade game, it's a simple Breakout clone. The sequel
+ * adds moving obstacles. The 3rd game in the series, Space Micon Kit, adds a 2nd
+ * row of bricks.
+ *
+ * Hardware notes:
+ *
+ * Micon-Kit (1/2):
+ * - 2 PCBs: one with CPU and video hardware, one with RAM, ROM, PPI
+ * - NEC D8080A-C, 18.432MHz XTAL, NEC uPB8224C (/9 divider)
+ * - NEC uPB8228C, NEC D8255C
+ * - 4KB ROM (4*MB8518), 256 bytes RAM (2*D2111AL-4)
+ * - 4KB VRAM (32*MB8102), 1bpp video with color overlay
+ * - video timing: 10MHz XTAL, h/v: ?
+ * - beeper
+ *
+ * Space Micon Kit:
+ * - PCB label: OKAYA ELECTRIC IND.CO.,LTD., SHIN NIHON KIKAKU
+ * - 5KB ROM (room for 8KB), 1KB RAM (2*TMM314APL)
+ * - 4KB VRAM (8*TMM314APL)
+ * - same CPU/divider/PPI but Mitsubishi brand, rest is same as above
+ */
 
 #include "driver.h"
 #include "machine/8255ppi.h"

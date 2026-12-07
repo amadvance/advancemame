@@ -1,72 +1,61 @@
 // license:BSD-3-Clause
 // copyright-holders:Paul Leaman
-/***************************************************************************
-
-    Gun.Smoke
-    Capcom
-
-    driver by Paul Leaman
-
-    Games supported:
-        * Gun.Smoke (World)
-        * Gun.Smoke (Japan)
-        * Gun.Smoke (US set 1)
-        * Gun.Smoke (US set 2)
-
-****************************************************************************
-
-  GUNSMOKE
-  ========
-
-  Driver provided by Paul Leaman
-
-
-Stephh's notes (based on the games Z80 code and some tests) :
-
-0) all games
-
-  - There is some code that allows you to select your starting level
-    (at 0x08dc in 'gunsmoka' and at 0x08d2 in the other sets).
-    To do so, once the game has booted (after the "notice" screen),
-    turn the "service" mode Dip Switch ON, and change Dip Switches
-    DSW 1-0 to 1-3 (which are used by coinage).
-  - About the ingame bug at the end of level 2 : enemy's energy
-    (stored at 0xf790) is in fact not infinite, but it turns back to
-    0xff, so when it reaches 0 again, the boss is dead.
-
-
-1) 'gunsmoke'
-
-  - World version.
-    You can enter 3 chars for your initials.
-
-
-2) 'gunsmokj'
-
-  - Japan version (but English text though).
-    You can enter 8 chars for your initials.
-
-
-3) 'gunsmoku'
-
-  - US version licenced to Romstar.
-    You can enter 3 chars for your initials.
-
-
-4) 'gunsmoka'
-
-  - US version licenced to Romstar.
-    You can enter 3 chars for your initials.
-  - This is probably a later version of the game because some code
-    has been added for the "Lives" Dip Switch that replaces the
-    "Demonstation" one (so demonstration is always OFF).
-  - Other changes :
-      * Year is 1986 instead of 1985.
-      * High score is 110000 instead of 100000.
-      * Levels 3 and 6 are swapped.
-
-
-***************************************************************************/
+/*
+ *     Gun.Smoke
+ *     Capcom
+ *
+ *     driver by Paul Leaman
+ *
+ *     Games supported:
+ *         * Gun.Smoke (World)
+ *         * Gun.Smoke (Japan)
+ *         * Gun.Smoke (US set 1)
+ *         * Gun.Smoke (US set 2)
+ *
+ *   GUNSMOKE
+ *
+ *   Driver provided by Paul Leaman
+ *
+ * Stephh's notes (based on the games Z80 code and some tests) :
+ *
+ * 0) all games
+ *
+ *   - There is some code that allows you to select your starting level
+ *     (at 0x08dc in 'gunsmoka' and at 0x08d2 in the other sets).
+ *     To do so, once the game has booted (after the "notice" screen),
+ *     turn the "service" mode Dip Switch ON, and change Dip Switches
+ *     DSW 1-0 to 1-3 (which are used by coinage).
+ *   - About the ingame bug at the end of level 2 : enemy's energy
+ *     (stored at 0xf790) is in fact not infinite, but it turns back to
+ *     0xff, so when it reaches 0 again, the boss is dead.
+ *
+ * 1) 'gunsmoke'
+ *
+ *   - World version.
+ *     You can enter 3 chars for your initials.
+ *
+ * 2) 'gunsmokj'
+ *
+ *   - Japan version (but English text though).
+ *     You can enter 8 chars for your initials.
+ *
+ * 3) 'gunsmoku'
+ *
+ *   - US version licenced to Romstar.
+ *     You can enter 3 chars for your initials.
+ *
+ * 4) 'gunsmoka'
+ *
+ *   - US version licenced to Romstar.
+ *     You can enter 3 chars for your initials.
+ *   - This is probably a later version of the game because some code
+ *     has been added for the "Lives" Dip Switch that replaces the
+ *     "Demonstation" one (so demonstration is always OFF).
+ *   - Other changes :
+ *       * Year is 1986 instead of 1985.
+ *       * High score is 110000 instead of 100000.
+ *       * Levels 3 and 6 are swapped.
+ */
 
 #include "driver.h"
 #include "sound/2203intf.h"
@@ -83,24 +72,25 @@ extern PALETTE_INIT( gunsmoke );
 extern VIDEO_START( gunsmoke );
 extern VIDEO_UPDATE( gunsmoke );
 
-/* Read/Write Handlers */
-
+/**
+ * Read/Write Handlers
+ */
 static READ8_HANDLER( gunsmoke_protection_r )
 {
     /*
-        The routine at 0x0e69 tries to read data starting at 0xc4c9.
-        If this value is zero, it interprets the next two bytes as a
-        jump address.
-
-        This was resulting in a reboot which happens at the end of level 3
-        if you go too far to the right of the screen when fighting the level boss.
-
-        A non-zero for the first byte seems to be harmless
-        (although it may not be the correct behaviour).
-
-        This could be some devious protection or it could be a bug in the
-        arcade game.  It's hard to tell without pulling the code apart.
-    */
+     * The routine at 0x0e69 tries to read data starting at 0xc4c9.
+     * If this value is zero, it interprets the next two bytes as a
+     * jump address.
+     *
+     * This was resulting in a reboot which happens at the end of level 3
+     * if you go too far to the right of the screen when fighting the level boss.
+     *
+     * A non-zero for the first byte seems to be harmless
+     * (although it may not be the correct behaviour).
+     *
+     * This could be some devious protection or it could be a bug in the
+     * arcade game.  It's hard to tell without pulling the code apart.
+     */
 
 	static int gunsmoke_fixed_data[] = { 0xff, 0x00, 0x00 };
 
@@ -119,13 +109,13 @@ static ADDRESS_MAP_START( gunsmoke_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xc004, 0xc004) AM_READ(input_port_4_r)
 	AM_RANGE(0xc4c9, 0xc4cb) AM_READ(gunsmoke_protection_r)
 	AM_RANGE(0xc800, 0xc800) AM_WRITE(soundlatch_w)
-	AM_RANGE(0xc804, 0xc804) AM_WRITE(gunsmoke_c804_w)	// ROM bank switch, screen flip
+	AM_RANGE(0xc804, 0xc804) AM_WRITE(gunsmoke_c804_w)	/* ROM bank switch, screen flip */
 	AM_RANGE(0xc806, 0xc806) AM_WRITE(watchdog_reset_w)
 	AM_RANGE(0xd000, 0xd3ff) AM_RAM AM_WRITE(gunsmoke_videoram_w) AM_BASE(&videoram)
 	AM_RANGE(0xd400, 0xd7ff) AM_RAM AM_WRITE(gunsmoke_colorram_w) AM_BASE(&colorram)
 	AM_RANGE(0xd800, 0xd801) AM_RAM AM_BASE(&gunsmoke_scrollx)
 	AM_RANGE(0xd802, 0xd802) AM_RAM AM_BASE(&gunsmoke_scrolly)
-	AM_RANGE(0xd806, 0xd806) AM_WRITE(gunsmoke_d806_w)	// sprites and bg enable
+	AM_RANGE(0xd806, 0xd806) AM_WRITE(gunsmoke_d806_w)	/* sprites and bg enable */
 	AM_RANGE(0xe000, 0xefff) AM_RAM
 	AM_RANGE(0xf000, 0xffff) AM_RAM AM_BASE(&spriteram) AM_SIZE(&spriteram_size)
 ADDRESS_MAP_END
@@ -147,7 +137,7 @@ INPUT_PORTS_START( gunsmoke )
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SPECIAL )	// VBLANK
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SPECIAL )	/* VBLANK */
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE1 )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN2 )
@@ -193,7 +183,7 @@ INPUT_PORTS_START( gunsmoke )
 	PORT_DIPNAME( 0x40, 0x40, "Freeze" )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_SERVICE( 0x80, IP_ACTIVE_LOW )	// Also "debug mode"
+	PORT_SERVICE( 0x80, IP_ACTIVE_LOW )	/* Also "debug mode" */
 
 	PORT_START_TAG("DSW1")
 	PORT_DIPNAME( 0x07, 0x07, DEF_STR( Coin_B ) )
@@ -225,7 +215,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( gunsmoka )
 	PORT_INCLUDE(gunsmoke)
 
-	// Same as 'gunsmoke', but "Lives" Dip Switch instead of "Demonstration" Dip Switch
+	/* Same as 'gunsmoke', but "Lives" Dip Switch instead of "Demonstration" Dip Switch */
 	PORT_MODIFY("DSW0")
 	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Lives ) )
 	PORT_DIPSETTING(    0x04, "3" )
@@ -288,12 +278,12 @@ static const gfx_decode gfxdecodeinfo[] =
 /* Machine Driver */
 
 static MACHINE_DRIVER_START( gunsmoke )
-	// basic machine hardware
-	MDRV_CPU_ADD(Z80, 4000000)	// 4 MHz
+	/* basic machine hardware */
+	MDRV_CPU_ADD(Z80, 4000000)	/* 4 MHz */
 	MDRV_CPU_PROGRAM_MAP(gunsmoke_map, 0)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
 
-	MDRV_CPU_ADD(Z80, 3000000)	// 3 MHz
+	MDRV_CPU_ADD(Z80, 3000000)	/* 3 MHz */
 	/* audio CPU */
 	MDRV_CPU_PROGRAM_MAP(sound_map, 0)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 4)
@@ -301,7 +291,7 @@ static MACHINE_DRIVER_START( gunsmoke )
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
-	// video hardware
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32*8, 32*8)
 	MDRV_VISIBLE_AREA(0*8, 32*8-1, 2*8, 30*8-1)
@@ -313,7 +303,7 @@ static MACHINE_DRIVER_START( gunsmoke )
 	MDRV_VIDEO_START(gunsmoke)
 	MDRV_VIDEO_UPDATE(gunsmoke)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
 	MDRV_SOUND_ADD(YM2203, 1500000)

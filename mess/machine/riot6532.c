@@ -1,6 +1,6 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner, Juergen Buchmueller, Aaron Giles
-/**********************************************************************
+/*
  * RIOT emulation
  *
  * MOS RAM IO Timer 6532
@@ -11,7 +11,7 @@
  *
  * synertek sym1
  * rockwell aim65 ?
- **********************************************************************/
+ */
 #include "driver.h"
 #include "includes/riot6532.h"
 
@@ -19,22 +19,21 @@
 #define LOG(a) ((void) 0)
 
 
-/* 
-aim65 hardware documentation contains readable 6532 info
-
-Reg.    Name    Description
----------------------------
- 0      PA      Port A data
- 1      DDRA    Port A Data Direction Register
- 2      PB      Port B data
- 3      DDRB    Port B Data Direction Register
- 4      Timer   Timer read register
-
-0c   T1      1 clocks per decrement
-0d   T8      8
-0e   T64     64
-0f   T1024   1024
-*/
+/*
+ * aim65 hardware documentation contains readable 6532 info
+ *
+ * Reg.    Name    Description
+ *  0      PA      Port A data
+ *  1      DDRA    Port A Data Direction Register
+ *  2      PB      Port B data
+ *  3      DDRB    Port B Data Direction Register
+ *  4      Timer   Timer read register
+ *
+ * 0c   T1      1 clocks per decrement
+ * 0d   T8      8
+ * 0e   T64     64
+ * 0f   T1024   1024
+ */
 
 typedef struct {
 	RIOT_CONFIG *config;
@@ -81,7 +80,7 @@ int riot_r(int chip, int offset)
 	int data = 0xff;
 
 	offset&=0xf;
-	if (!(offset&4)) { // io part of chip
+	if (!(offset&4)) { /* io part of chip */
 		switch( offset&3 )
 		{
 		case 0: /* Data register A */
@@ -106,7 +105,7 @@ int riot_r(int chip, int offset)
 			LOG(("riot(%d) DDRB  read : $%02x\n", chip, data));
 			break;
 		}
-	} else { // timer part of chip
+	} else { /* timer part of chip */
 		switch (offset&1) {
 		case 0: /* Timer count read */
 			switch (riot[chip].state) {
@@ -143,7 +142,7 @@ int riot_r(int chip, int offset)
 			LOG(("riot(%d) STAT  read : $%02x%s\n", chip, data, (char*)((offset & 8) ? " (IRQ)":"    ")));
 			break;
 		}
-		// problem when restarting with read the timer!?
+		/* problem when restarting with read the timer!? */
 		riot[chip].irqen = (offset & 8) ? 1 : 0;
     }
 	return data;

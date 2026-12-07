@@ -1,98 +1,89 @@
 // license:BSD-3-Clause
 // copyright-holders:Carlos A. Lozano
-/**************************************************************************
-
-Blood Bros, West Story [+Sky Smasher]
-TAD Corporation 1990
-68000 + Z80 + YM3931 + YM3812
-
-driver by Carlos A. Lozano Baides
-
-Coin inputs are handled by the sound CPU, so they don't work with sound
-disabled. Use the service switch instead.
-
-TODO:
-West Story:
-- sound
-- some bad sprites, probably bad ROMs.
-- tilemap scroll
-
-
-Sky Smasher  (c) 1990 Nihon System [Seibu hardware]
------------
-
-Like some other Seibu hardware games, hold P1 right at boot to
-view DIP descriptions.
-
-Game does not appear to have cocktail mode. The screen hardware
-is undoubtedly capable of flipscreen and layer priority flipping
-however.(which is why we have GAME_NO_COCKTAIL despite the games
-being upright)
-
-Dumpers Notes
-=============
-
-PCB is made by Seibu
-
-Sound           - Z80
-                - YM3931 SEI0100BU    (64 pin DIP)
-                - YM3812
-                - M6295
-
-GFX             - SEI0210   custom    (128 pin PQFP)
-                - SEI0220BP custom    (80 pin PQFP)
-                - SEI0200   custom    (100 pin PQFP)
-                - SEI0160   custom    (60 pin PQFP)
-
-
-Stephh's notes (based on the games M68000 code and some tests) :
-
-1) 'bloodbro'
-
-  - When "Starting Coin" Dip Switch is set to "x2", you need 2 coins to start
-    a game (but 1 coin to join), then 1 coin to continue.
-    However, it you insert 2 coins, and press START2, you start a 2 players game.
-    Also note that when "Starting Coin" Dip Switch is set to "x2", SERVICE1
-    adds 2 credits instead of 1.
-
-  - Bits 6 and 7 of DSW are told to be unused, but they are tested before
-    entering the initials (code at 0x004a1e, 0x014bb0 and 0x014c84)
-
-
-2) 'weststry'
-
-  - This bootleg has been realised by Datsu in 1991. This "company" also
-    bootlegged "Toki" (another TAD game) in 1990.
-
-  - When "Starting Coin" Dip Switch is set to "x2", you need 2 coins to start
-    a game (but 1 coin to join), then 1 coin to continue.
-    However, it you insert 2 coins, and press START2, you start a 2 players game.
-
-  - Bits 6 and 7 of DSW are told to be unused, but bit 7 is tested when
-    entering the initials (code at 0x00497e, 0x014cf2 and 0x014dc4
-    Note that bit 8 (!) is tested at 0x0049a2, so this has no effect.
-  - Bit 7 of DSW is also "merged" with bit 6 (code at 0x0002f6 and 0x000326).
-
-
-3) 'skysmash'
-
-  - This game only has 2 buttons : bits 6 and 14 of players inputs are NEVER tested !
-
-  - When "Starting Coin" Dip Switch is set to "x2", you need 2 coins to start
-    a game (but 1 coin to join), then 1 coin to continue.
-    However, it you insert 2 coins, and press START2, you start a 2 players game.
-    Also note that when "Starting Coin" Dip Switch is set to "x2", SERVICE1
-    adds 2 credits instead of 1.
-
-  - Bit 6 of DSW was previouly used as a "Cabinet" Dip Switch (OFF = Upright
-    and ON = Cocktail), but it isn't tested outside of the "test mode".
-    Check code from 0x021abe to 0x021afc (and the "rts" instruction at 0x021adc)
-  - Bit 7 of DSW is only tested at 0x02035e and writes a value to 0x0c0100.
-    I don't know what it is supposed to do, but it could be a "Flip Screen"
-    Dip Switch as in 'toki' (same manufacturer and similar hardware).
-
-
-**************************************************************************/
+/*
+ * Blood Bros, West Story [+Sky Smasher]
+ * TAD Corporation 1990
+ * 68000 + Z80 + YM3931 + YM3812
+ *
+ * driver by Carlos A. Lozano Baides
+ *
+ * Coin inputs are handled by the sound CPU, so they don't work with sound
+ * disabled. Use the service switch instead.
+ *
+ * TODO:
+ * West Story:
+ * - sound
+ * - some bad sprites, probably bad ROMs.
+ * - tilemap scroll
+ *
+ * Sky Smasher  (c) 1990 Nihon System [Seibu hardware]
+ *
+ * Like some other Seibu hardware games, hold P1 right at boot to
+ * view DIP descriptions.
+ *
+ * Game does not appear to have cocktail mode. The screen hardware
+ * is undoubtedly capable of flipscreen and layer priority flipping
+ * however.(which is why we have GAME_NO_COCKTAIL despite the games
+ * being upright)
+ *
+ * Dumpers Notes
+ *
+ * PCB is made by Seibu
+ *
+ * Sound           - Z80
+ *                 - YM3931 SEI0100BU    (64 pin DIP)
+ *                 - YM3812
+ *                 - M6295
+ *
+ * GFX             - SEI0210   custom    (128 pin PQFP)
+ *                 - SEI0220BP custom    (80 pin PQFP)
+ *                 - SEI0200   custom    (100 pin PQFP)
+ *                 - SEI0160   custom    (60 pin PQFP)
+ *
+ * Stephh's notes (based on the games M68000 code and some tests) :
+ *
+ * 1) 'bloodbro'
+ *
+ *   - When "Starting Coin" Dip Switch is set to "x2", you need 2 coins to start
+ *     a game (but 1 coin to join), then 1 coin to continue.
+ *     However, it you insert 2 coins, and press START2, you start a 2 players game.
+ *     Also note that when "Starting Coin" Dip Switch is set to "x2", SERVICE1
+ *     adds 2 credits instead of 1.
+ *
+ *   - Bits 6 and 7 of DSW are told to be unused, but they are tested before
+ *     entering the initials (code at 0x004a1e, 0x014bb0 and 0x014c84)
+ *
+ * 2) 'weststry'
+ *
+ *   - This bootleg has been realised by Datsu in 1991. This "company" also
+ *     bootlegged "Toki" (another TAD game) in 1990.
+ *
+ *   - When "Starting Coin" Dip Switch is set to "x2", you need 2 coins to start
+ *     a game (but 1 coin to join), then 1 coin to continue.
+ *     However, it you insert 2 coins, and press START2, you start a 2 players game.
+ *
+ *   - Bits 6 and 7 of DSW are told to be unused, but bit 7 is tested when
+ *     entering the initials (code at 0x00497e, 0x014cf2 and 0x014dc4
+ *     Note that bit 8 (!) is tested at 0x0049a2, so this has no effect.
+ *   - Bit 7 of DSW is also "merged" with bit 6 (code at 0x0002f6 and 0x000326).
+ *
+ * 3) 'skysmash'
+ *
+ *   - This game only has 2 buttons : bits 6 and 14 of players inputs are NEVER tested !
+ *
+ *   - When "Starting Coin" Dip Switch is set to "x2", you need 2 coins to start
+ *     a game (but 1 coin to join), then 1 coin to continue.
+ *     However, it you insert 2 coins, and press START2, you start a 2 players game.
+ *     Also note that when "Starting Coin" Dip Switch is set to "x2", SERVICE1
+ *     adds 2 credits instead of 1.
+ *
+ *   - Bit 6 of DSW was previouly used as a "Cabinet" Dip Switch (OFF = Upright
+ *     and ON = Cocktail), but it isn't tested outside of the "test mode".
+ *     Check code from 0x021abe to 0x021afc (and the "rts" instruction at 0x021adc)
+ *   - Bit 7 of DSW is only tested at 0x02035e and writes a value to 0x0c0100.
+ *     I don't know what it is supposed to do, but it could be a "Flip Screen"
+ *     Dip Switch as in 'toki' (same manufacturer and similar hardware).
+ */
 
 #include "driver.h"
 #include "sndhrdw/seibu.h"
@@ -130,9 +121,9 @@ static ADDRESS_MAP_START( bloodbro_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x08f800, 0x08ffff) AM_RAM
 	AM_RANGE(0x0a0000, 0x0a000d) AM_READWRITE(seibu_main_word_r, seibu_main_word_w)
 	AM_RANGE(0x0c0000, 0x0c007f) AM_RAM AM_BASE(&bloodbro_scroll)
-	AM_RANGE(0x0c0080, 0x0c0081) AM_WRITENOP // ??? IRQ Ack VBL?
-	AM_RANGE(0x0c00c0, 0x0c00c1) AM_WRITENOP // ??? watchdog?
-	AM_RANGE(0x0c0100, 0x0c0101) AM_WRITENOP // ??? written once
+	AM_RANGE(0x0c0080, 0x0c0081) AM_WRITENOP /* ??? IRQ Ack VBL? */
+	AM_RANGE(0x0c00c0, 0x0c00c1) AM_WRITENOP /* ??? watchdog? */
+	AM_RANGE(0x0c0100, 0x0c0101) AM_WRITENOP /* ??? written once */
 	AM_RANGE(0x0e0000, 0x0e0001) AM_READ(input_port_1_word_r)
 	AM_RANGE(0x0e0002, 0x0e0003) AM_READ(input_port_2_word_r)
 	AM_RANGE(0x0e0004, 0x0e0005) AM_READ(input_port_3_word_r)
@@ -183,18 +174,19 @@ INPUT_PORTS_START( bloodbro )
 	PORT_DIPSETTING(      0x000c, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(      0x000a, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Free_Play ) )
-	/* Coin Mode 2
-    PORT_DIPNAME( 0x0006, 0x0006, DEF_STR( Coin_A ) )
-    PORT_DIPSETTING(      0x0000, DEF_STR( 5C_1C ) )
-    PORT_DIPSETTING(      0x0002, DEF_STR( 3C_1C ) )
-    PORT_DIPSETTING(      0x0004, DEF_STR( 2C_1C ) )
-    PORT_DIPSETTING(      0x0006, DEF_STR( 1C_1C ) )
-    PORT_DIPNAME( 0x0018, 0x0018, DEF_STR( Coin_B ) )
-    PORT_DIPSETTING(      0x0018, DEF_STR( 1C_2C ) )
-    PORT_DIPSETTING(      0x0010, DEF_STR( 1C_3C ) )
-    PORT_DIPSETTING(      0x0008, DEF_STR( 1C_5C ) )
-    PORT_DIPSETTING(      0x0000, DEF_STR( 1C_6C ) )
-    */
+	/*
+	 * Coin Mode 2
+	 * PORT_DIPNAME( 0x0006, 0x0006, DEF_STR( Coin_A ) )
+	 * PORT_DIPSETTING(      0x0000, DEF_STR( 5C_1C ) )
+	 * PORT_DIPSETTING(      0x0002, DEF_STR( 3C_1C ) )
+	 * PORT_DIPSETTING(      0x0004, DEF_STR( 2C_1C ) )
+	 * PORT_DIPSETTING(      0x0006, DEF_STR( 1C_1C ) )
+	 * PORT_DIPNAME( 0x0018, 0x0018, DEF_STR( Coin_B ) )
+	 * PORT_DIPSETTING(      0x0018, DEF_STR( 1C_2C ) )
+	 * PORT_DIPSETTING(      0x0010, DEF_STR( 1C_3C ) )
+	 * PORT_DIPSETTING(      0x0008, DEF_STR( 1C_5C ) )
+	 * PORT_DIPSETTING(      0x0000, DEF_STR( 1C_6C ) )
+	 */
 	PORT_DIPNAME( 0x0020, 0x0020, "Starting Coin" )
 	PORT_DIPSETTING(      0x0020, DEF_STR( Normal ) )
 	PORT_DIPSETTING(      0x0000, "x2" )
@@ -226,17 +218,17 @@ INPUT_PORTS_START( bloodbro )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)	// "Fire"
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)	// "Roll"
-	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)	// "Dynamite"
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)	/* "Fire" */
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)	/* "Roll" */
+	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)	/* "Dynamite" */
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* tested when "continue" - check code at 0x000598 */
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)	// "Fire"
-	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)	// "Roll"
-	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)	// "Dynamite"
+	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)	/* "Fire" */
+	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)	/* "Roll" */
+	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)	/* "Dynamite" */
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* tested - check code at 0x0005fe - VBLANK ? */
 
 	PORT_START
@@ -273,18 +265,19 @@ INPUT_PORTS_START( weststry )
 	PORT_DIPSETTING(      0x000c, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(      0x000a, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Free_Play ) )
-	/* Coin Mode 2
-    PORT_DIPNAME( 0x0006, 0x0006, DEF_STR( Coin_A ) )
-    PORT_DIPSETTING(      0x0000, DEF_STR( 5C_1C ) )
-    PORT_DIPSETTING(      0x0002, DEF_STR( 3C_1C ) )
-    PORT_DIPSETTING(      0x0004, DEF_STR( 2C_1C ) )
-    PORT_DIPSETTING(      0x0006, DEF_STR( 1C_1C ) )
-    PORT_DIPNAME( 0x0018, 0x0018, DEF_STR( Coin_B ) )
-    PORT_DIPSETTING(      0x0018, DEF_STR( 1C_2C ) )
-    PORT_DIPSETTING(      0x0010, DEF_STR( 1C_3C ) )
-    PORT_DIPSETTING(      0x0008, DEF_STR( 1C_5C ) )
-    PORT_DIPSETTING(      0x0000, DEF_STR( 1C_6C ) )
-    */
+	/*
+	 * Coin Mode 2
+	 * PORT_DIPNAME( 0x0006, 0x0006, DEF_STR( Coin_A ) )
+	 * PORT_DIPSETTING(      0x0000, DEF_STR( 5C_1C ) )
+	 * PORT_DIPSETTING(      0x0002, DEF_STR( 3C_1C ) )
+	 * PORT_DIPSETTING(      0x0004, DEF_STR( 2C_1C ) )
+	 * PORT_DIPSETTING(      0x0006, DEF_STR( 1C_1C ) )
+	 * PORT_DIPNAME( 0x0018, 0x0018, DEF_STR( Coin_B ) )
+	 * PORT_DIPSETTING(      0x0018, DEF_STR( 1C_2C ) )
+	 * PORT_DIPSETTING(      0x0010, DEF_STR( 1C_3C ) )
+	 * PORT_DIPSETTING(      0x0008, DEF_STR( 1C_5C ) )
+	 * PORT_DIPSETTING(      0x0000, DEF_STR( 1C_6C ) )
+	 */
 	PORT_DIPNAME( 0x0020, 0x0020, "Starting Coin" )
 	PORT_DIPSETTING(      0x0020, DEF_STR( Normal ) )
 	PORT_DIPSETTING(      0x0000, "x2" )
@@ -316,17 +309,17 @@ INPUT_PORTS_START( weststry )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)	// "Fire"
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)	// "Roll"
-	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)	// "Dynamite"
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)	/* "Fire" */
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)	/* "Roll" */
+	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)	/* "Dynamite" */
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)	// "Fire"
-	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)	// "Roll"
-	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)	// "Dynamite"
+	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)	/* "Fire" */
+	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)	/* "Roll" */
+	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)	/* "Dynamite" */
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	PORT_START
@@ -364,18 +357,19 @@ INPUT_PORTS_START( skysmash )
 	PORT_DIPSETTING(      0x000c, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(      0x000a, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Free_Play ) )
-	/* Coin Mode 2
-    PORT_DIPNAME( 0x0006, 0x0006, DEF_STR( Coin_A ) )
-    PORT_DIPSETTING(      0x0000, DEF_STR( 5C_1C ) )
-    PORT_DIPSETTING(      0x0002, DEF_STR( 3C_1C ) )
-    PORT_DIPSETTING(      0x0004, DEF_STR( 2C_1C ) )
-    PORT_DIPSETTING(      0x0006, DEF_STR( 1C_1C ) )
-    PORT_DIPNAME( 0x0018, 0x0018, DEF_STR( Coin_B ) )
-    PORT_DIPSETTING(      0x0018, DEF_STR( 1C_2C ) )
-    PORT_DIPSETTING(      0x0010, DEF_STR( 1C_3C ) )
-    PORT_DIPSETTING(      0x0008, DEF_STR( 1C_5C ) )
-    PORT_DIPSETTING(      0x0000, DEF_STR( 1C_6C ) )
-    */
+	/*
+	 * Coin Mode 2
+	 * PORT_DIPNAME( 0x0006, 0x0006, DEF_STR( Coin_A ) )
+	 * PORT_DIPSETTING(      0x0000, DEF_STR( 5C_1C ) )
+	 * PORT_DIPSETTING(      0x0002, DEF_STR( 3C_1C ) )
+	 * PORT_DIPSETTING(      0x0004, DEF_STR( 2C_1C ) )
+	 * PORT_DIPSETTING(      0x0006, DEF_STR( 1C_1C ) )
+	 * PORT_DIPNAME( 0x0018, 0x0018, DEF_STR( Coin_B ) )
+	 * PORT_DIPSETTING(      0x0018, DEF_STR( 1C_2C ) )
+	 * PORT_DIPSETTING(      0x0010, DEF_STR( 1C_3C ) )
+	 * PORT_DIPSETTING(      0x0008, DEF_STR( 1C_5C ) )
+	 * PORT_DIPSETTING(      0x0000, DEF_STR( 1C_6C ) )
+	 */
 	PORT_DIPNAME( 0x0020, 0x0020, "Starting Coin" )
 	PORT_DIPSETTING(      0x0020, DEF_STR( Normal ) )
 	PORT_DIPSETTING(      0x0000, "x2" )
@@ -407,16 +401,16 @@ INPUT_PORTS_START( skysmash )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)	// "Fire"
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)	// "Bomb"
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)	/* "Fire" */
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)	/* "Bomb" */
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)	// "Fire"
-	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)	// "Bomb"
+	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)	/* "Fire" */
+	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)	/* "Bomb" */
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
@@ -529,14 +523,14 @@ static const gfx_decode weststry_gfxdecodeinfo[] =
 
 /* Sound Interfaces */
 
-// Parameters: YM3812 frequency, Oki frequency, Oki memory region
+/* Parameters: YM3812 frequency, Oki frequency, Oki memory region */
 SEIBU_SOUND_SYSTEM_YM3812_HARDWARE
 
 /* Machine Drivers */
 
 static MACHINE_DRIVER_START( bloodbro )
-	// basic machine hardware
-	MDRV_CPU_ADD_TAG("main", M68000, 10000000) // 10 MHz
+	/* basic machine hardware */
+	MDRV_CPU_ADD_TAG("main", M68000, 10000000) /* 10 MHz */
 	MDRV_CPU_PROGRAM_MAP(bloodbro_map, 0)
 	MDRV_CPU_VBLANK_INT(irq4_line_hold, 1)
 
@@ -547,7 +541,7 @@ static MACHINE_DRIVER_START( bloodbro )
 
 	MDRV_MACHINE_RESET(seibu_sound_1)
 
-	// video hardware
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32*8, 32*8)
 	MDRV_VISIBLE_AREA(0*8, 32*8-1, 2*8, 30*8-1)
@@ -557,7 +551,7 @@ static MACHINE_DRIVER_START( bloodbro )
 	MDRV_VIDEO_START(bloodbro)
 	MDRV_VIDEO_UPDATE(bloodbro)
 
-	// sound hardware
+	/* sound hardware */
 	SEIBU_SOUND_SYSTEM_YM3812_INTERFACE(14318180/4, 8000, 1)
 MACHINE_DRIVER_END
 
@@ -709,14 +703,15 @@ ROM_START( skysmash )
 	ROM_LOAD( "rom1",    0x00000, 0x20000, CRC(e69986f6) SHA1(de38bf2d5638cb40740882e1abccf7928e43a5a6) )
 ROM_END
 
-/* Driver Initialization */
-
+/**
+ * Driver Initialization
+ */
 static DRIVER_INIT( weststry )
 {
 	UINT8 *gfx = memory_region(REGION_GFX3);
 	int i;
 
-	// invert sprite data
+	/* invert sprite data */
 	for (i = 0; i < memory_region_length(REGION_GFX3); i++)
 		gfx[i] = ~gfx[i];
 }

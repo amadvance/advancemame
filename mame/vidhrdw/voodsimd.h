@@ -1,29 +1,25 @@
 // license:BSD-3-Clause
 // copyright-holders:Andrea Mazzoleni
-/***************************************************************************
-
-    voodsimd.h
-
-    SIMD helpers for the Voodoo texture and color pipelines.
-
-    Three implementations are selected at compile time, with the same
-    detection of advance/lib/portable.h:
-      VOODOO_SSE2   - x86-64, or x86-32 compiled with SSE2, 128-bit vectors
-      VOODOO_NEON   - AArch64 NEON, 128-bit vectors
-      VOODOO_NEON32 - ARM 32-bit NEON, 64-bit vectors to keep more registers
-                      available, as the 32-bit NEON has half of them; a
-                      128-bit version measured the same on a Raspberry Pi 4
-    Otherwise the plain C version is used.
-
-    All the implementations return exactly the same values of the original
-    bilinear filter of TEXTURE_PIPELINE(), with the same weights and
-    truncations.
-
-    Decoding the 16-bit texels with SIMD instead of the 64K-entry lookup
-    tables was measured slower on x86-64 and not faster on ARM 32-bit, so
-    the texels are still decoded with the tables.
-
-***************************************************************************/
+/*
+ * SIMD helpers for the Voodoo texture and color pipelines.
+ *
+ * Three implementations are selected at compile time, with the same
+ * detection of advance/lib/portable.h:
+ *   VOODOO_SSE2   - x86-64, or x86-32 compiled with SSE2, 128-bit vectors
+ *   VOODOO_NEON   - AArch64 NEON, 128-bit vectors
+ *   VOODOO_NEON32 - ARM 32-bit NEON, 64-bit vectors to keep more registers
+ *                   available, as the 32-bit NEON has half of them; a
+ *                   128-bit version measured the same on a Raspberry Pi 4
+ * Otherwise the plain C version is used.
+ *
+ * All the implementations return exactly the same values of the original
+ * bilinear filter of TEXTURE_PIPELINE(), with the same weights and
+ * truncations.
+ *
+ * Decoding the 16-bit texels with SIMD instead of the 64K-entry lookup
+ * tables was measured slower on x86-64 and not faster on ARM 32-bit, so
+ * the texels are still decoded with the tables.
+ */
 
 #ifndef __VOODSIMD_H__
 #define __VOODSIMD_H__
@@ -42,12 +38,10 @@
 #endif
 
 
-/***************************************************************************
-    ITERATED COLOR
-***************************************************************************/
-
-/* Keep the four fixed-point channels in one register across pixels. This
-   leaves integer registers available for texture coordinates and depth. */
+/*
+ * Keep the four fixed-point channels in one register across pixels. This
+ * leaves integer registers available for texture coordinates and depth.
+ */
 #if defined(VOODOO_SSE2)
 
 typedef __m128i voodoo_iter_color;
@@ -69,8 +63,10 @@ INLINE UINT32 voodoo_color_argb(voodoo_iter_color color, int clamp)
 	else
 	{
 		__m128i under, over;
-		/* The hardware wraps to 12 bits, with two exceptional values:
-		   -1 becomes zero and 256 becomes 255. Saturation alone differs. */
+		/*
+		 * The hardware wraps to 12 bits, with two exceptional values:
+		 * -1 becomes zero and 256 becomes 255. Saturation alone differs.
+		 */
 		color = _mm_and_si128(_mm_srli_epi32(color, 12), _mm_set1_epi32(0xfff));
 		under = _mm_cmpeq_epi32(color, _mm_set1_epi32(0xfff));
 		over = _mm_cmpeq_epi32(color, _mm_set1_epi32(0x100));
@@ -126,15 +122,11 @@ INLINE UINT32 voodoo_color_argb(voodoo_iter_color color, int clamp)
 #endif
 
 
-/***************************************************************************
-    BILINEAR WEIGHTS
-***************************************************************************/
-
 /*
-    The weights of the four texels, as computed by the original code. The
-    last one makes the sum exactly 0x100, so every weighted channel sum fits
-    in 16 bits (at most 0xff * 0x100), and so does every partial sum.
-*/
+ * The weights of the four texels, as computed by the original code. The
+ * last one makes the sum exactly 0x100, so every weighted channel sum fits
+ * in 16 bits (at most 0xff * 0x100), and so does every partial sum.
+ */
 #define VOODOO_BILINEAR_WEIGHTS(sfrac, tfrac, f0, f1, f2, f3)	\
 	do {														\
 		(f0) = ((0x100 - (sfrac)) * (0x100 - (tfrac))) >> 8;	\
@@ -143,10 +135,6 @@ INLINE UINT32 voodoo_color_argb(voodoo_iter_color color, int clamp)
 		(f3) = 0x100 - (f0) - (f1) - (f2);						\
 	} while (0)
 
-
-/***************************************************************************
-    SSE2
-***************************************************************************/
 
 #if defined(VOODOO_SSE2)
 
@@ -179,10 +167,6 @@ INLINE UINT32 voodoo_bilinear(UINT32 t0, UINT32 t1, UINT32 t2, UINT32 t3, UINT32
 }
 
 
-/***************************************************************************
-    NEON (AArch64, 128-bit)
-***************************************************************************/
-
 #elif defined(VOODOO_NEON)
 
 INLINE UINT32 voodoo_bilinear(UINT32 t0, UINT32 t1, UINT32 t2, UINT32 t3, UINT32 sfrac, UINT32 tfrac)
@@ -208,10 +192,6 @@ INLINE UINT32 voodoo_bilinear(UINT32 t0, UINT32 t1, UINT32 t2, UINT32 t3, UINT32
 }
 
 
-/***************************************************************************
-    NEON32 (ARM 32-bit, 64-bit vectors)
-***************************************************************************/
-
 #elif defined(VOODOO_NEON32)
 
 INLINE UINT32 voodoo_bilinear(UINT32 t0, UINT32 t1, UINT32 t2, UINT32 t3, UINT32 sfrac, UINT32 tfrac)
@@ -234,13 +214,11 @@ INLINE UINT32 voodoo_bilinear(UINT32 t0, UINT32 t1, UINT32 t2, UINT32 t3, UINT32
 }
 
 
-/***************************************************************************
-    PLAIN C
-***************************************************************************/
-
 #else
 
-/* two channels at a time in the 16-bit halves of a 32-bit value, as the original code */
+/**
+ * Two channels at a time in the 16-bit halves of a 32-bit value, as the original code
+ */
 INLINE UINT32 voodoo_bilinear(UINT32 t0, UINT32 t1, UINT32 t2, UINT32 t3, UINT32 sfrac, UINT32 tfrac)
 {
 	UINT32 f0, f1, f2, f3;

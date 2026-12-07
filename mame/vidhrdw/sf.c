@@ -10,12 +10,6 @@ static int sf_active = 0;
 static tilemap *bg_tilemap, *fg_tilemap, *tx_tilemap;
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_bg_tile_info(int tile_index)
 {
 	unsigned char *base = memory_region(REGION_GFX5) + 2*tile_index;
@@ -54,12 +48,9 @@ static void get_tx_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( sf )
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info,tilemap_scan_cols,TILEMAP_OPAQUE,     16,16,2048,16);
@@ -76,12 +67,6 @@ VIDEO_START( sf )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE16_HANDLER( sf_videoram_w )
 {
@@ -126,12 +111,6 @@ WRITE16_HANDLER( sf_gfxctrl_w )
 }
 
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 INLINE int sf_invert(int nb)
 {

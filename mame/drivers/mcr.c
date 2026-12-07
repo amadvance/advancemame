@@ -1,287 +1,258 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Midway MCR systems
-
-    driver by Christopher Kirmse, Aaron Giles
-
-    Games supported:
-        * Solar Fox
-        * Kick
-        * Satan's Hollow
-        * Tron
-        * Kozmik Krooz'r
-        * Domino Man
-        * Wacko
-        * Two Tigers
-        * Journey
-        * Tapper
-        * Timber
-        * Discs of Tron (Squawk n' Talk)
-        * NFL Football (Squawk n' Talk + laserdisk)
-        * Demolition Derby (Turbo Chip Squeak)
-
-    Known bugs:
-        * none at this time
-
-****************************************************************************
-
-    Early MCR systems have three PCBs, which can be intermixed to a certain
-    degree:
-
-        CPU board contains:
-            * the main Z80 and program ROMs
-            * the video sync chain
-            * the background generation and background graphics ROMs
-            * the mixing logic and color generation
-
-        Video generator board contains:
-            * the foreground generation and foreground graphics ROMs
-
-        Sound I/O board contains:
-            * the Z80 that drivers the sound
-            * two AY-8910s for sound generation
-            * all input/output ports accessed by the main CPU
-
-    The layout of the PCB is identified by a five-digit number silkscreened
-    on the PCB. This number also matches the number in the bottom-right
-    corner of the schematics. Note, however, that the wiring diagrams in
-    the schematics are generally a horrible cut and paste job and often
-    have incorrect board numbers!
-
-    Below is the definitive list of MCR games and which boards comprise
-    their stack. Anything with identical boards should be interchangeable
-    without problems. If you want to hook up some of the odd boards, you
-    should look at the board descriptions below to understand the
-    differences between each type of board:
-
-
-                          CPU   Video  Sound  Others
-                         -----  -----  -----  ------------
-        Kick             90009  91399  90908
-        Solar Fox        90009  91399  90908
-
-        Satan's Hollow   90010  91399  90913
-        Tron             90010  91399  90913  91418
-        Kozmik Krooz'r   90010  91399  91483  91458  91482
-        Domino Man       90010  91399  90913
-        Wacko            90010  91399  90913
-        Two Tigers
-        Journey          91475  91464  90913
-
-        Tapper           91490  91464  90913
-        Timber
-        Discs of Tron    91490  91464  91657  91660
-        NFL Football     91490  91464  91657  91660  91695
-        Demolition Derby 91490  91464  90913
-
-        Spy Hunter       91442  91433  91657/90913  91671
-        Crater Raider    91721  91464  91657
-        Turbo Tag        91442  91433  91657
-
-****************************************************************************
-
-    Detailed CPU board descriptions:
-        90009 (Kick, Solar Fox)
-            * 2.5MHz Z80
-            * up to 7x2k program EPROMs
-            * 2x4k background EPROMs
-            * 32 entry palette RAM
-            * background colors 0-15
-            * sprite colors 16-31
-            * sprite pen 8 shows foreground through
-
-        90010 (Satan's Hollow, Tron, Kozmik Krooz'r, Domino Man, Wacko)
-            * 2.5MHz Z80
-            * up to 6x8k program EPROMs
-            * 2x8k background EPROMs
-            * 64 entry palette RAM
-            * background colors 0-63, upper two bits come from tile RAM
-            * sprite colors 0-63, upper two bits come from tile RAM
-            * sprite pen 8 shows foreground through
-
-        91442 (Spy Hunter, Turbo Tag)
-            * 5MHz Z80
-            * up to 6x8k program EPROMs
-            * 4x8k background EPROMs (odd format)
-            * 1x4k alpha EPROM
-            * 64 entry palette RAM
-            * background colors 0-15 on top half of screen, 32-47 on bottom
-            * sprite colors 16-31 on top half of screen, 48-63 on bottom
-            * alpha colors hard coded to green, blue, or white
-
-        91475 (Journey)
-            * identical to 90010 except:
-            * sprite colors 0-63, upper two bits come from video gen
-            * sprite colors 48-63 have an extra bit for higher grayscale resolution
-
-        91490 (Tapper, Discs of Tron, Demolition Derby)
-            * 5MHz Z80
-            * up to 3x16k + 1x8k program EPROMs
-            * 2x16k background EPROMs
-            * 64 entry palette RAM
-            * background colors 0-63, upper two bits come from tile RAM
-            * sprite colors 0-63, upper two bits come from either tile RAM or video gen (select via jumpers)
-
-        91721 (Crater Raider)
-            * unknown, but expected to be identical to 91442 except:
-            * background colors 0-15 on all scanlines
-            * sprite colors 0-63, upper two bits come from video gen
-
-****************************************************************************
-
-    Detailed Video board descriptions:
-        91399 (Kick, Solar Fox, Satan's Hollow, Tron, Kozmik Krooz'r, Domino Man, Wacko)
-            * 4x8k sprite EPROMs
-            * data is ORed into linebuffers
-            * support for hflip, vflip (code bits 6,7)
-            * output is 4 bits: VID0-3
-
-        91442 (Spy Hunter, Turbo Tag)
-            * 8x32k sprite EPROMs
-            * data is written to linebuffers if not all F's
-            * support for hflip, vflip (flags bits 4,5)
-            * output is 4 bits: VID0-3
-
-        91464 (Journey, Tapper, Discs of Tron, Demolition Derby)
-            * 8x32k sprite EPROMs
-            * data is written to linebuffers if not all F's
-            * support for hflip, vflip (flags bits 4,5)
-            * support for 4 bits of extra data per pixel (flags bits 0-3)
-            * output is 8 bits: VID0-3, COL0-3
-
-****************************************************************************
-
-    Detailed Sound Board descriptions:
-        90908 (Kick, Solar Fox)
-            * 2MHz Z80
-            * 2x2MHz AY8910
-            * each AY8910 channel has a duty cycle controlled @ 50kHz by a down counter
-            * each AY8910 has a 3-to-8 demux that controls the left/right panning
-                * anecdotal evidence suggests that this was not stuffed
-            * input port 0 (J4 1-8)
-            * input port 1 (J4 10-13,14-18)
-            * input port 2 (J5 1-8)
-            * DIP switch (10 position, port 3)
-            * DIP switch (8 position, port 4)
-            * output port (J5 10-17)
-
-        90913 (Satan's Hollow, Tron, Domino Man, Wacko, Journey, Tapper, Demolition Derby)
-            * 2MHz Z80
-            * 2x2MHz AY8910
-            * each AY8910 channel has a duty cycle controlled @ 50kHz by a down counter
-            * removed the panning controls
-            * input port 0 (J4 1-8)
-            * input port 1 (J4 10-13,14-18)
-            * input port 2 (J5 1-8)
-            * DIP switch (10 position, port 3), top bit goes to J6 10
-            * input port 4 (J6 1-7,9)
-            * output port (J5 10-17)
-
-        91483 (Kozmik Krooz'r)
-            * basically identical to 90913
-            * input port 4 has a set of jumpers between it and the J6 outputs
-
-        91657 (NFL Football, Discs of Tron, Spy Hunter)
-            * appears to be identical in every way to 90908
-            * the panning circuitry is stuffed on these boards
-
-****************************************************************************
-
-    90009 = CPU Board (Kick, SolarFox)
-    90010 = Super CPU (Kroozr, Tron, SHollow)
-    90908 = Sound I/O (Kick, SolarFox)
-    90913 = Super Sound I/O (SHollow, Tron)
-    91399 = Video Gen (Kick, SolarFox, SHollow, Tron, Kroozr)
-    91418 = Optical Encoder (Tron)
-    91433 = Video Gen III (SpyHunt)
-    91434 = Optical Sensor PC (Kroozr)
-    91442 = CPU Board MCR III (SpyHunt)
-    91458 = Analog Joystick PC (Kroozr)
-    91464 = Super Video Gen MCR III (Tapper)
-    91482 = Optical Sensor PC (Kroozr)
-    91483 = Super Sound I/O (Kroozr)
-    91490 = 5MHz CPU (Tapper)
-    91649 = Absolute Position PC (SpyHunt)
-    91657 = Super Sound I/O with Panning (DOTron)
-    91658 = Lamp Sequencer (DOTron)
-    91659 = Flashing Fluorescent Assembly (DOTron)
-    91660 = Squawk & Talk (DOTron, NFLFoot)
-    91671 = Chip Squeak Deluxe (SpyHunt)
-    91673 = Lamp Driver (SpyHunt)
-    91695 = IPU laserdisk controller (NFLFoot)
-    91794 = Optical Encoder Deluxe (DemoDerb)
-    91799 = Turbo Chip Squeak (DemoDerb)
-
-****************************************************************************
-
-    SSIO outputs:
-        Output port 4 = J5=10-17
-        Output port
-
-****************************************************************************
-
-    Memory map
-
-****************************************************************************
-
-    ========================================================================
-    CPU #1
-    ========================================================================
-    0000-6FFF   R     xxxxxxxx    Program ROM
-    7000-77FF   R/W   xxxxxxxx    NVRAM
-    F000-F1FF   R/W   xxxxxxxx    Sprite RAM
-    F400-F41F     W   xxxxxxxx    Palette RAM blue/green
-    F800-F81F     W   xxxxxxxx    Palette RAM red
-    FC00-FFFF   R/W   xxxxxxxx    Background video RAM
-    ========================================================================
-    0000        R     x-xxxxxx    Input ports
-                R     x-------    Service switch (active low)
-                R     --x-----    Tilt
-                R     ---xxx--    External inputs
-                R     ------x-    Right coin
-                R     -------x    Left coin
-    0000        W     xxxxxxxx    Data latch OP0 (coin meters, 2 led's and cocktail 'flip')
-    0001        R     xxxxxxxx    External inputs
-    0002        R     xxxxxxxx    External inputs
-    0003        R     xxxxxxxx    DIP switches
-    0004        R     xxxxxxxx    External inputs
-    0004        W     xxxxxxxx    Data latch OP4 (comm. with external hardware)
-    0007        R     xxxxxxxx    Audio status
-    001C-001F   W     xxxxxxxx    Audio latches 1-4
-    00E0        W     --------    Watchdog reset
-    00E8        W     xxxxxxxx    Unknown (written at initialization time)
-    00F0-00F3   W     xxxxxxxx    CTC communications
-    ========================================================================
-    Interrupts:
-        NMI ???
-        INT generated by CTC
-    ========================================================================
-
-
-    ========================================================================
-    CPU #2 (Super Sound I/O)
-    ========================================================================
-    0000-3FFF   R     xxxxxxxx    Program ROM
-    8000-83FF   R/W   xxxxxxxx    Program RAM
-    9000-9003   R     xxxxxxxx    Audio latches 1-4
-    A000          W   xxxxxxxx    AY-8910 #1 control
-    A001        R     xxxxxxxx    AY-8910 #1 status
-    A002          W   xxxxxxxx    AY-8910 #1 data
-    B000          W   xxxxxxxx    AY-8910 #2 control
-    B001        R     xxxxxxxx    AY-8910 #2 status
-    B002          W   xxxxxxxx    AY-8910 #2 data
-    C000          W   xxxxxxxx    Audio status
-    E000          W   xxxxxxxx    Unknown
-    F000        R     xxxxxxxx    Audio board switches
-    ========================================================================
-    Interrupts:
-        NMI ???
-        INT generated by external circuitry 780 times/second
-    ========================================================================
-
-***************************************************************************/
+/*
+ * Midway MCR systems
+ *
+ * driver by Christopher Kirmse, Aaron Giles
+ *
+ * Games supported:
+ *     * Solar Fox
+ *     * Kick
+ *     * Satan's Hollow
+ *     * Tron
+ *     * Kozmik Krooz'r
+ *     * Domino Man
+ *     * Wacko
+ *     * Two Tigers
+ *     * Journey
+ *     * Tapper
+ *     * Timber
+ *     * Discs of Tron (Squawk n' Talk)
+ *     * NFL Football (Squawk n' Talk + laserdisk)
+ *     * Demolition Derby (Turbo Chip Squeak)
+ *
+ * Known bugs:
+ *     * none at this time
+ *
+ * Early MCR systems have three PCBs, which can be intermixed to a certain
+ * degree:
+ *
+ *     CPU board contains:
+ *         * the main Z80 and program ROMs
+ *         * the video sync chain
+ *         * the background generation and background graphics ROMs
+ *         * the mixing logic and color generation
+ *
+ *     Video generator board contains:
+ *         * the foreground generation and foreground graphics ROMs
+ *
+ *     Sound I/O board contains:
+ *         * the Z80 that drivers the sound
+ *         * two AY-8910s for sound generation
+ *         * all input/output ports accessed by the main CPU
+ *
+ * The layout of the PCB is identified by a five-digit number silkscreened
+ * on the PCB. This number also matches the number in the bottom-right
+ * corner of the schematics. Note, however, that the wiring diagrams in
+ * the schematics are generally a horrible cut and paste job and often
+ * have incorrect board numbers!
+ *
+ * Below is the definitive list of MCR games and which boards comprise
+ * their stack. Anything with identical boards should be interchangeable
+ * without problems. If you want to hook up some of the odd boards, you
+ * should look at the board descriptions below to understand the
+ * differences between each type of board:
+ *
+ *                       CPU   Video  Sound  Others
+ *                      -----  -----  -----  ------------
+ *     Kick             90009  91399  90908
+ *     Solar Fox        90009  91399  90908
+ *
+ *     Satan's Hollow   90010  91399  90913
+ *     Tron             90010  91399  90913  91418
+ *     Kozmik Krooz'r   90010  91399  91483  91458  91482
+ *     Domino Man       90010  91399  90913
+ *     Wacko            90010  91399  90913
+ *     Two Tigers
+ *     Journey          91475  91464  90913
+ *
+ *     Tapper           91490  91464  90913
+ *     Timber
+ *     Discs of Tron    91490  91464  91657  91660
+ *     NFL Football     91490  91464  91657  91660  91695
+ *     Demolition Derby 91490  91464  90913
+ *
+ *     Spy Hunter       91442  91433  91657/90913  91671
+ *     Crater Raider    91721  91464  91657
+ *     Turbo Tag        91442  91433  91657
+ *
+ * Detailed CPU board descriptions:
+ *     90009 (Kick, Solar Fox)
+ *         * 2.5MHz Z80
+ *         * up to 7x2k program EPROMs
+ *         * 2x4k background EPROMs
+ *         * 32 entry palette RAM
+ *         * background colors 0-15
+ *         * sprite colors 16-31
+ *         * sprite pen 8 shows foreground through
+ *
+ *     90010 (Satan's Hollow, Tron, Kozmik Krooz'r, Domino Man, Wacko)
+ *         * 2.5MHz Z80
+ *         * up to 6x8k program EPROMs
+ *         * 2x8k background EPROMs
+ *         * 64 entry palette RAM
+ *         * background colors 0-63, upper two bits come from tile RAM
+ *         * sprite colors 0-63, upper two bits come from tile RAM
+ *         * sprite pen 8 shows foreground through
+ *
+ *     91442 (Spy Hunter, Turbo Tag)
+ *         * 5MHz Z80
+ *         * up to 6x8k program EPROMs
+ *         * 4x8k background EPROMs (odd format)
+ *         * 1x4k alpha EPROM
+ *         * 64 entry palette RAM
+ *         * background colors 0-15 on top half of screen, 32-47 on bottom
+ *         * sprite colors 16-31 on top half of screen, 48-63 on bottom
+ *         * alpha colors hard coded to green, blue, or white
+ *
+ *     91475 (Journey)
+ *         * identical to 90010 except:
+ *         * sprite colors 0-63, upper two bits come from video gen
+ *         * sprite colors 48-63 have an extra bit for higher grayscale resolution
+ *
+ *     91490 (Tapper, Discs of Tron, Demolition Derby)
+ *         * 5MHz Z80
+ *         * up to 3x16k + 1x8k program EPROMs
+ *         * 2x16k background EPROMs
+ *         * 64 entry palette RAM
+ *         * background colors 0-63, upper two bits come from tile RAM
+ *         * sprite colors 0-63, upper two bits come from either tile RAM or video gen (select via jumpers)
+ *
+ *     91721 (Crater Raider)
+ *         * unknown, but expected to be identical to 91442 except:
+ *         * background colors 0-15 on all scanlines
+ *         * sprite colors 0-63, upper two bits come from video gen
+ *
+ * Detailed Video board descriptions:
+ *     91399 (Kick, Solar Fox, Satan's Hollow, Tron, Kozmik Krooz'r, Domino Man, Wacko)
+ *         * 4x8k sprite EPROMs
+ *         * data is ORed into linebuffers
+ *         * support for hflip, vflip (code bits 6,7)
+ *         * output is 4 bits: VID0-3
+ *
+ *     91442 (Spy Hunter, Turbo Tag)
+ *         * 8x32k sprite EPROMs
+ *         * data is written to linebuffers if not all F's
+ *         * support for hflip, vflip (flags bits 4,5)
+ *         * output is 4 bits: VID0-3
+ *
+ *     91464 (Journey, Tapper, Discs of Tron, Demolition Derby)
+ *         * 8x32k sprite EPROMs
+ *         * data is written to linebuffers if not all F's
+ *         * support for hflip, vflip (flags bits 4,5)
+ *         * support for 4 bits of extra data per pixel (flags bits 0-3)
+ *         * output is 8 bits: VID0-3, COL0-3
+ *
+ * Detailed Sound Board descriptions:
+ *     90908 (Kick, Solar Fox)
+ *         * 2MHz Z80
+ *         * 2x2MHz AY8910
+ *         * each AY8910 channel has a duty cycle controlled @ 50kHz by a down counter
+ *         * each AY8910 has a 3-to-8 demux that controls the left/right panning
+ *             * anecdotal evidence suggests that this was not stuffed
+ *         * input port 0 (J4 1-8)
+ *         * input port 1 (J4 10-13,14-18)
+ *         * input port 2 (J5 1-8)
+ *         * DIP switch (10 position, port 3)
+ *         * DIP switch (8 position, port 4)
+ *         * output port (J5 10-17)
+ *
+ *     90913 (Satan's Hollow, Tron, Domino Man, Wacko, Journey, Tapper, Demolition Derby)
+ *         * 2MHz Z80
+ *         * 2x2MHz AY8910
+ *         * each AY8910 channel has a duty cycle controlled @ 50kHz by a down counter
+ *         * removed the panning controls
+ *         * input port 0 (J4 1-8)
+ *         * input port 1 (J4 10-13,14-18)
+ *         * input port 2 (J5 1-8)
+ *         * DIP switch (10 position, port 3), top bit goes to J6 10
+ *         * input port 4 (J6 1-7,9)
+ *         * output port (J5 10-17)
+ *
+ *     91483 (Kozmik Krooz'r)
+ *         * basically identical to 90913
+ *         * input port 4 has a set of jumpers between it and the J6 outputs
+ *
+ *     91657 (NFL Football, Discs of Tron, Spy Hunter)
+ *         * appears to be identical in every way to 90908
+ *         * the panning circuitry is stuffed on these boards
+ *
+ * 90009 = CPU Board (Kick, SolarFox)
+ * 90010 = Super CPU (Kroozr, Tron, SHollow)
+ * 90908 = Sound I/O (Kick, SolarFox)
+ * 90913 = Super Sound I/O (SHollow, Tron)
+ * 91399 = Video Gen (Kick, SolarFox, SHollow, Tron, Kroozr)
+ * 91418 = Optical Encoder (Tron)
+ * 91433 = Video Gen III (SpyHunt)
+ * 91434 = Optical Sensor PC (Kroozr)
+ * 91442 = CPU Board MCR III (SpyHunt)
+ * 91458 = Analog Joystick PC (Kroozr)
+ * 91464 = Super Video Gen MCR III (Tapper)
+ * 91482 = Optical Sensor PC (Kroozr)
+ * 91483 = Super Sound I/O (Kroozr)
+ * 91490 = 5MHz CPU (Tapper)
+ * 91649 = Absolute Position PC (SpyHunt)
+ * 91657 = Super Sound I/O with Panning (DOTron)
+ * 91658 = Lamp Sequencer (DOTron)
+ * 91659 = Flashing Fluorescent Assembly (DOTron)
+ * 91660 = Squawk & Talk (DOTron, NFLFoot)
+ * 91671 = Chip Squeak Deluxe (SpyHunt)
+ * 91673 = Lamp Driver (SpyHunt)
+ * 91695 = IPU laserdisk controller (NFLFoot)
+ * 91794 = Optical Encoder Deluxe (DemoDerb)
+ * 91799 = Turbo Chip Squeak (DemoDerb)
+ *
+ * SSIO outputs:
+ *     Output port 4 = J5=10-17
+ *     Output port
+ *
+ * Memory map
+ *
+ * CPU #1
+ * 0000-6FFF   R     xxxxxxxx    Program ROM
+ * 7000-77FF   R/W   xxxxxxxx    NVRAM
+ * F000-F1FF   R/W   xxxxxxxx    Sprite RAM
+ * F400-F41F     W   xxxxxxxx    Palette RAM blue/green
+ * F800-F81F     W   xxxxxxxx    Palette RAM red
+ * FC00-FFFF   R/W   xxxxxxxx    Background video RAM
+ * 0000        R     x-xxxxxx    Input ports
+ *             R     x-------    Service switch (active low)
+ *             R     --x-----    Tilt
+ *             R     ---xxx--    External inputs
+ *             R     ------x-    Right coin
+ *             R     -------x    Left coin
+ * 0000        W     xxxxxxxx    Data latch OP0 (coin meters, 2 led's and cocktail 'flip')
+ * 0001        R     xxxxxxxx    External inputs
+ * 0002        R     xxxxxxxx    External inputs
+ * 0003        R     xxxxxxxx    DIP switches
+ * 0004        R     xxxxxxxx    External inputs
+ * 0004        W     xxxxxxxx    Data latch OP4 (comm. with external hardware)
+ * 0007        R     xxxxxxxx    Audio status
+ * 001C-001F   W     xxxxxxxx    Audio latches 1-4
+ * 00E0        W     --------    Watchdog reset
+ * 00E8        W     xxxxxxxx    Unknown (written at initialization time)
+ * 00F0-00F3   W     xxxxxxxx    CTC communications
+ * Interrupts:
+ *     NMI ???
+ *     INT generated by CTC
+ *
+ * CPU #2 (Super Sound I/O)
+ * 0000-3FFF   R     xxxxxxxx    Program ROM
+ * 8000-83FF   R/W   xxxxxxxx    Program RAM
+ * 9000-9003   R     xxxxxxxx    Audio latches 1-4
+ * A000          W   xxxxxxxx    AY-8910 #1 control
+ * A001        R     xxxxxxxx    AY-8910 #1 status
+ * A002          W   xxxxxxxx    AY-8910 #1 data
+ * B000          W   xxxxxxxx    AY-8910 #2 control
+ * B001        R     xxxxxxxx    AY-8910 #2 status
+ * B002          W   xxxxxxxx    AY-8910 #2 data
+ * C000          W   xxxxxxxx    Audio status
+ * E000          W   xxxxxxxx    Unknown
+ * F000        R     xxxxxxxx    Audio board switches
+ * Interrupts:
+ *     NMI ???
+ *     INT generated by external circuitry 780 times/second
+ */
 
 
 #include "driver.h"
@@ -307,18 +278,12 @@ static UINT8 nflfoot_serial_in_numbits;
 
 
 
-/*************************************
- *
- *  Solar Fox input ports
- *
- *************************************/
-
 static READ8_HANDLER( solarfox_ip0_r )
 {
 	/* This is a kludge; according to the wiring diagram, the player 2 */
 	/* controls are hooked up as documented below. If you go into test */
-	/* mode, they will respond. However, if you try it in a 2-player   */
-	/* game in cocktail mode, they don't work at all. So we fake-mux   */
+	/* mode, they will respond. However, if you try it in a 2-player */
+	/* game in cocktail mode, they don't work at all. So we fake-mux */
 	/* the controls through player 1's ports */
 	if (mcr_cocktail_flip)
 		return readinputportbytag("SSIO.IP0") | 0x08;
@@ -329,7 +294,7 @@ static READ8_HANDLER( solarfox_ip0_r )
 
 static READ8_HANDLER( solarfox_ip1_r )
 {
-	/*  same deal as above */
+	/* same deal as above */
 	if (mcr_cocktail_flip)
 		return readinputportbytag("SSIO.IP1") | 0xf0;
 	else
@@ -338,24 +303,12 @@ static READ8_HANDLER( solarfox_ip1_r )
 
 
 
-/*************************************
- *
- *  Kick input ports
- *
- *************************************/
-
 static READ8_HANDLER( kick_ip1_r )
 {
 	return (readinputportbytag("DIAL2") << 4) & 0xf0;
 }
 
 
-
-/*************************************
- *
- *  Wacko input ports
- *
- *************************************/
 
 static WRITE8_HANDLER( wacko_op4_w )
 {
@@ -382,12 +335,6 @@ static READ8_HANDLER( wacko_ip2_r )
 
 
 
-/*************************************
- *
- *  Kozmik Krooz'r input ports
- *
- *************************************/
-
 static READ8_HANDLER( kroozr_ip1_r )
 {
 	int dial = readinputportbytag("DIAL");
@@ -398,19 +345,13 @@ static READ8_HANDLER( kroozr_ip1_r )
 static WRITE8_HANDLER( kroozr_op4_w )
 {
 	/*
-        bit 2 = ship control
-        bit 4 = cargo light cntl 1
-        bit 5 = cargo light cntl 2
-    */
+	 * bit 2 = ship control
+	 * bit 4 = cargo light cntl 1
+	 * bit 5 = cargo light cntl 2
+	 */
 }
 
 
-
-/*************************************
- *
- *  Journey I/O ports
- *
- *************************************/
 
 static WRITE8_HANDLER( journey_op4_w )
 {
@@ -424,59 +365,52 @@ static WRITE8_HANDLER( journey_op4_w )
 
 
 
-/*************************************
- *
- *  Discs of Tron I/O ports
- *
- *************************************/
-
 static WRITE8_HANDLER( dotron_op4_w )
 {
 	/*
-        Flasher Control:
-            A 555 timer is set up in astable mode with R1=R2=56k and C=1uF giving
-            a frequency of 8.5714 Hz. The timer is enabled if J1-3 is high (1).
-            The output of the timer is connected to the input of a D-type flip
-            flop at 1A, which is clocked by the AC sync (since this is a
-            fluorescent light fixture).
-
-            The J1-4 input is also connected the input of another D-type flip flop
-            on the same chip at 1A. The output of this directly controls the light
-            fixture.
-
-            Thus:
-                J1-3 enables a strobe effect at 8.5714 Hz (77.616ms high, 38.808ms low)
-                J1-4 directly enables/disables the lamp.
-                The two outputs are wire-ored together.
-    */
+	 * Flasher Control:
+	 *     A 555 timer is set up in astable mode with R1=R2=56k and C=1uF giving
+	 *     a frequency of 8.5714 Hz. The timer is enabled if J1-3 is high (1).
+	 *     The output of the timer is connected to the input of a D-type flip
+	 *     flop at 1A, which is clocked by the AC sync (since this is a
+	 *     fluorescent light fixture).
+	 *
+	 *     The J1-4 input is also connected the input of another D-type flip flop
+	 *     on the same chip at 1A. The output of this directly controls the light
+	 *     fixture.
+	 *
+	 *     Thus:
+	 *         J1-3 enables a strobe effect at 8.5714 Hz (77.616ms high, 38.808ms low)
+	 *         J1-4 directly enables/disables the lamp.
+	 *         The two outputs are wire-ored together.
+	 */
 	/* bit 7 = FL1 (J1-3) on flasher control board */
 	/* bit 6 = FL0 (J1-4) on flasher control board */
 	artwork_show("backdrop", data & 0x40);
 
 	/*
-        Lamp Sequencer:
-            A 556 timer is set up in astable mode with two different frequencies,
-            one using R1=R2=10k and C=10uF giving a frequency of 4.8 Hz, and the
-            second using R1=R2=5.1k and C=10uF giving a frequency of 9.4118 Hz.
-
-            The outputs of these clocks go into a mux at U4, whose input is
-            selected by the input bit latched from J1-6.
-
-            The output of the mux clocks a 16-bit binary counter at U3. The
-            output of the binary counter becomes the low 4 address bits of the
-            82S123 PROM at U2. The upper address bit comes from the input bit
-            latched from J1-5.
-
-            Each of the 5 output bits from the 82S123 is inverted and connected
-            to one of the lamps. The /CE pin on the 82S123 is connected to the
-            input bit latched from J1-4.
-
-            Thus:
-                J1-4 enables (0) or disables (1) the lamp sequencing.
-                J1-5 selects one of two 16-entry sequences stored in the 82S123.
-                J1-6 selects one of two speeds (0=4.8 Hz, 1=9.4118 Hz)
-
-    */
+	 * Lamp Sequencer:
+	 *     A 556 timer is set up in astable mode with two different frequencies,
+	 *     one using R1=R2=10k and C=10uF giving a frequency of 4.8 Hz, and the
+	 *     second using R1=R2=5.1k and C=10uF giving a frequency of 9.4118 Hz.
+	 *
+	 *     The outputs of these clocks go into a mux at U4, whose input is
+	 *     selected by the input bit latched from J1-6.
+	 *
+	 *     The output of the mux clocks a 16-bit binary counter at U3. The
+	 *     output of the binary counter becomes the low 4 address bits of the
+	 *     82S123 PROM at U2. The upper address bit comes from the input bit
+	 *     latched from J1-5.
+	 *
+	 *     Each of the 5 output bits from the 82S123 is inverted and connected
+	 *     to one of the lamps. The /CE pin on the 82S123 is connected to the
+	 *     input bit latched from J1-4.
+	 *
+	 *     Thus:
+	 *         J1-4 enables (0) or disables (1) the lamp sequencing.
+	 *         J1-5 selects one of two 16-entry sequences stored in the 82S123.
+	 *         J1-6 selects one of two speeds (0=4.8 Hz, 1=9.4118 Hz)
+	 */
 	/* bit 5 = SEL1 (J1-1) on the Lamp Sequencer board */
 	if (((last_op4 ^ data) & 0x20) && (data & 0x20))
 	{
@@ -493,12 +427,6 @@ static WRITE8_HANDLER( dotron_op4_w )
 }
 
 
-
-/*************************************
- *
- *  NFL Football Tron I/O ports
- *
- *************************************/
 
 WRITE8_HANDLER( mcr_ipu_sio_transmit )
 {
@@ -575,12 +503,6 @@ static WRITE8_HANDLER( nflfoot_op4_w )
 
 
 
-/*************************************
- *
- *  Demolition Derby I/O ports
- *
- *************************************/
-
 static READ8_HANDLER( demoderb_ip1_r )
 {
 	return readinputportbytag(input_mux ? "SSIO.IP1.ALT" : "SSIO.IP1");
@@ -601,12 +523,6 @@ static WRITE8_HANDLER( demoderb_op4_w )
 }
 
 
-
-/*************************************
- *
- *  CPU board 90009 memory handlers
- *
- *************************************/
 
 /* address map verified from schematics */
 static ADDRESS_MAP_START( cpu_90009_map, ADDRESS_SPACE_PROGRAM, 8 )
@@ -630,12 +546,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  CPU board 90010 memory handlers
- *
- *************************************/
-
 /* address map verified from schematics */
 static ADDRESS_MAP_START( cpu_90010_map, ADDRESS_SPACE_PROGRAM, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
@@ -655,12 +565,6 @@ static ADDRESS_MAP_START( cpu_90010_portmap, ADDRESS_SPACE_IO, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  CPU board 91490 memory handlers
- *
- *************************************/
 
 /* address map verified from schematics */
 static ADDRESS_MAP_START( cpu_91490_map, ADDRESS_SPACE_PROGRAM, 8 )
@@ -683,12 +587,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  IPU board 91695 memory handlers
- *
- *************************************/
-
 /* address map verified from schematics */
 static ADDRESS_MAP_START( ipu_91695_map, ADDRESS_SPACE_PROGRAM, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
@@ -708,12 +606,6 @@ static ADDRESS_MAP_START( ipu_91695_portmap, ADDRESS_SPACE_IO, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 /* verified from wiring diagram, plus DIP switches from manual */
 INPUT_PORTS_START( solarfox )
@@ -1448,12 +1340,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
-
 static const gfx_decode gfxdecodeinfo[] =
 {
 	{ REGION_GFX1, 0, &mcr_bg_layout,     0, 4 },	/* colors 0-15 */
@@ -1462,12 +1348,6 @@ static const gfx_decode gfxdecodeinfo[] =
 };
 
 
-
-/*************************************
- *
- *  Sound definitions
- *
- *************************************/
 
 static const char *journey_sample_names[] =
 {
@@ -1483,12 +1363,6 @@ struct Samplesinterface journey_samples_interface =
 };
 
 
-
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
 
 /* 90009 CPU board plus 90908/90913/91483 sound board */
 static MACHINE_DRIVER_START( mcr_90009 )
@@ -1595,12 +1469,6 @@ static MACHINE_DRIVER_START( mcr_91490_tcs )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( solarfox )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
@@ -2357,12 +2225,6 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
-
 static void mcr_init(int cpuboard, int vidboard, int ssioboard)
 {
 	mcr_cpu_board = cpuboard;
@@ -2496,12 +2358,6 @@ static DRIVER_INIT( demoderb )
 }
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 /* 90009 CPU board + 91399 video gen + 90908 sound I/O */
 GAME( 1981, solarfox, 0,        mcr_90009,     solarfox, solarfox,  ROT90 ^ ORIENTATION_FLIP_Y, "Bally Midway", "Solar Fox (upright)", GAME_SUPPORTS_SAVE )

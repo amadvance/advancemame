@@ -7,43 +7,43 @@
 
 static const char *zl_condition_codes[] =
 {
-	// bit 3, 2 (ZL), bit 1, 0 (MASK)
-	"",				// Z=0, L=0, ZM=0, ZL=0
-	"gt",			// Z=0, L=0, ZM=0, ZL=1
-	"neq",			// Z=0, L=0, ZM=1, ZL=0
-	"gt",			// Z=0, L=0, ZM=1, ZL=1
-	"",				// Z=0, L=1, ZM=0, ZL=0
-	"lt",			// Z=0, L=1, ZM=0, ZL=1
-	"neq",			// Z=0, L=1, ZM=1, ZL=0
-	"lt",			// Z=0, L=1, ZM=1, ZL=1
-	"",				// Z=1, L=0, ZM=0, ZL=0
-	"gt",			// Z=1, L=0, ZM=0, ZL=1
-	"eq",			// Z=1, L=0, ZM=1, ZL=0
-	"geq",			// Z=1, L=0, ZM=1, ZL=1
-	"",				// Z=1, L=1, ZM=0, ZL=0
-	"lt",			// Z=1, L=1, ZM=0, ZL=1
-	"eq",			// Z=1, L=1, ZM=1, ZL=0
-	"leq",			// Z=1, L=1, ZM=1, ZL=1
+	/* bit 3, 2 (ZL), bit 1, 0 (MASK) */
+	"",				/* Z=0, L=0, ZM=0, ZL=0 */
+	"gt",			/* Z=0, L=0, ZM=0, ZL=1 */
+	"neq",			/* Z=0, L=0, ZM=1, ZL=0 */
+	"gt",			/* Z=0, L=0, ZM=1, ZL=1 */
+	"",				/* Z=0, L=1, ZM=0, ZL=0 */
+	"lt",			/* Z=0, L=1, ZM=0, ZL=1 */
+	"neq",			/* Z=0, L=1, ZM=1, ZL=0 */
+	"lt",			/* Z=0, L=1, ZM=1, ZL=1 */
+	"",				/* Z=1, L=0, ZM=0, ZL=0 */
+	"gt",			/* Z=1, L=0, ZM=0, ZL=1 */
+	"eq",			/* Z=1, L=0, ZM=1, ZL=0 */
+	"geq",			/* Z=1, L=0, ZM=1, ZL=1 */
+	"",				/* Z=1, L=1, ZM=0, ZL=0 */
+	"lt",			/* Z=1, L=1, ZM=0, ZL=1 */
+	"eq",			/* Z=1, L=1, ZM=1, ZL=0 */
+	"leq",			/* Z=1, L=1, ZM=1, ZL=1 */
 };
 
 static const char *cv_condition_codes[16] =
 {
-	"",				// C=0, V=0, CM=0, VM=0
-	"nov",			// C=0, V=0, CM=0, VM=1
-	"nc",			// C=0, V=0, CM=1, VM=0
-	"nc nov",		// C=0, V=0, CM=1, VM=1
-	"",				// C=0, V=1, CM=0, VM=0
-	"ov",			// C=0, V=1, CM=0, VM=1
-	"nc",			// C=0, V=1, CM=1, VM=0
-	"nc ov",		// C=0, V=1, CM=1, VM=1
-	"",				// C=1, V=0, CM=0, VM=0
-	"nov",			// C=1, V=0, CM=0, VM=1
-	"c",			// C=1, V=0, CM=1, VM=0
-	"c nov",		// C=1, V=0, CM=1, VM=1
-	"",				// C=1, V=1, CM=0, VM=0
-	"ov",			// C=1, V=1, CM=0, VM=1
-	"c",			// C=1, V=1, CM=1, VM=0
-	"c ov",			// C=1, V=1, CM=1, VM=1
+	"",				/* C=0, V=0, CM=0, VM=0 */
+	"nov",			/* C=0, V=0, CM=0, VM=1 */
+	"nc",			/* C=0, V=0, CM=1, VM=0 */
+	"nc nov",		/* C=0, V=0, CM=1, VM=1 */
+	"",				/* C=0, V=1, CM=0, VM=0 */
+	"ov",			/* C=0, V=1, CM=0, VM=1 */
+	"nc",			/* C=0, V=1, CM=1, VM=0 */
+	"nc ov",		/* C=0, V=1, CM=1, VM=1 */
+	"",				/* C=1, V=0, CM=0, VM=0 */
+	"nov",			/* C=1, V=0, CM=0, VM=1 */
+	"c",			/* C=1, V=0, CM=1, VM=0 */
+	"c nov",		/* C=1, V=0, CM=1, VM=1 */
+	"",				/* C=1, V=1, CM=0, VM=0 */
+	"ov",			/* C=1, V=1, CM=0, VM=1 */
+	"c",			/* C=1, V=1, CM=1, VM=0 */
+	"c ov",			/* C=1, V=1, CM=1, VM=1 */
 };
 
 static const char *tp_condition_codes[4] =
@@ -82,7 +82,7 @@ static char *GET_ADDRESS(int addr_mode, int address)
 {
 	static char buffer[100];
 
-	if (addr_mode)		// Indirect addressing
+	if (addr_mode)		/* Indirect addressing */
 	{
 		int nar = address & 0x7;
 
@@ -107,7 +107,7 @@ static char *GET_ADDRESS(int addr_mode, int address)
 			default:	sprintf(buffer, "??? (indirect)"); break;
 		}
 	}
-	else			// Direct addressing
+	else			/* Direct addressing */
 	{
 		sprintf(buffer, "#%02X", address);
 	}

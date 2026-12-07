@@ -1,53 +1,48 @@
 // license:GPL-2.0+
 // copyright-holders:Kevin Thacker, Dirk Best, Phill Harvey-Smith
-/******************************************************************************
-
-	Tatung Einstein
-	system driver
-
-
-	TMS9129 VDP Graphics
-		16k ram
-
-	Z80 CPU (4Mhz)
-
-	Z80 CTC (4Mhz)
-		channel 0 is serial transmit clock
-		channel 1 is serial receive clock
-		trigger for channel 0,1 and 2 is a 2mhz clock
-		trigger for channel 3 is the terminal count of channel 2
-
-	Intel 8251 Serial (2Mhz clock?)
-	
-	WD1770 Floppy Disc controller
-		density is fixed, 4 drives and double sided supported
-
-	AY-3-8910 PSG (2Mhz)
-		port A and port B are connected to the keyboard. Port A is keyboard 
-		line select, Port B is data.
-
-	printer connected to port A of PIO. /ACK from printer is connected to /ASTB.
-	D7-D0 of PIO port A is printer data lines.
-	ARDY of PIO is connected to /STROBE on printer.
-
-	user port is port B of PIO
-	keyboard connected to port A and port B of PSG
-
-	TODO:
-	- The ADC is not emulated!
-	- printer emulation needs checking!
-
-	Many thanks to Chris Coxall for the schematics of the TC-01, the dump of the
-	system rom and a dump of a Xtal boot disc.
-
-	Many thanks to Andrew Dunipace for his help with the 80-column card
-	and Speculator hardware (Spectrum emulator).
-
-	Kevin Thacker [MESS driver]
-
-
-
- ******************************************************************************/
+/*
+ * Tatung Einstein
+ * system driver
+ *
+ * TMS9129 VDP Graphics
+ *     16k ram
+ *
+ * Z80 CPU (4Mhz)
+ *
+ * Z80 CTC (4Mhz)
+ *     channel 0 is serial transmit clock
+ *     channel 1 is serial receive clock
+ *     trigger for channel 0,1 and 2 is a 2mhz clock
+ *     trigger for channel 3 is the terminal count of channel 2
+ *
+ * Intel 8251 Serial (2Mhz clock?)
+ *
+ * WD1770 Floppy Disc controller
+ *     density is fixed, 4 drives and double sided supported
+ *
+ * AY-3-8910 PSG (2Mhz)
+ *     port A and port B are connected to the keyboard. Port A is keyboard
+ *     line select, Port B is data.
+ *
+ * printer connected to port A of PIO. /ACK from printer is connected to /ASTB.
+ * D7-D0 of PIO port A is printer data lines.
+ * ARDY of PIO is connected to /STROBE on printer.
+ *
+ * user port is port B of PIO
+ * keyboard connected to port A and port B of PSG
+ *
+ * TODO:
+ * - The ADC is not emulated!
+ * - printer emulation needs checking!
+ *
+ * Many thanks to Chris Coxall for the schematics of the TC-01, the dump of the
+ * system rom and a dump of a Xtal boot disc.
+ *
+ * Many thanks to Andrew Dunipace for his help with the 80-column card
+ * and Speculator hardware (Spectrum emulator).
+ *
+ * Kevin Thacker [MESS driver]
+ */
 
 
 /* I/O ports */
@@ -61,15 +56,21 @@
 /* 0x38-0x3f ADC */
 
 /* MISC */
-/* 0x20 - bit 0 is keyboard int mask; read to get state of some keys and /fire button states;
-		set to 0 to ENABLE interrupt; 1 to DISABLE interrupt; write to set mask. */
-/* 0x21 - bit 0 is adc int mask; set to 0 to ENABLE interrupt; 1 to DISABLE interrupt; 
-		write to set mask; read has no effect */
+/*
+ * 0x20 - bit 0 is keyboard int mask; read to get state of some keys and /fire button states;
+ *      set to 0 to ENABLE interrupt; 1 to DISABLE interrupt; write to set mask.
+ */
+/*
+ * 0x21 - bit 0 is adc int mask; set to 0 to ENABLE interrupt; 1 to DISABLE interrupt;
+ *      write to set mask; read has no effect
+ */
 /* 0x22 - alph */
 /* 0x23 - drive select and side select */
 /* 0x24 - rom */
-/* 0x25 - bit 0 is fire int mask; set to 0 to ENABLE interrupt; 1 to DISABLE interrupt;
-		write to set mask; read has no effect */
+/*
+ * 0x25 - bit 0 is fire int mask; set to 0 to ENABLE interrupt; 1 to DISABLE interrupt;
+ *      write to set mask; read has no effect
+ */
 /* 0x25 - */
 /* 0x26 - */
 /* 0x27 - */
@@ -123,47 +124,46 @@ static void einstein_dump_ram(void)
 }
 #endif
 
-/**********************************************************/
-/* 
-	80 column board has a UM6845,2K ram and a char rom:
-
-	0x040-0x047 used to access 2K ram. (bits 3-0 define a 256 byte row, bits 15-8 define 
-				the offset in the row)
- 	0x048 = crtc register index (w), 
-	0x049 = crtc data register (w)
-
-	0x04c 
-		bit 2 = 50/60hz mode?
-		bit 1 = 1
-		bit 0 = vsync state?
-
-	0: 126 (127) horizontal total
-	1: 80 horizontal displayed
-	2: 97 horizontal sync position
-	3: &38
-	4: 26 vertical total
-	5: 19 vertical adjust
-	6: 25 vertical displayed
-	7: 26 vertical sync pos
-	8: 0 no interlace
-	9: 8 (9 scanlines tall)
-	10: 32
-
-  total scanlines: ((reg 9+1) * (reg 4+1))+reg 5 = 262
-  127 cycles per line
-  127*262 = 33274 cycles per frame, vsync len 375 cycles
-
-
-*/
+/*
+ *   80 column board has a UM6845,2K ram and a char rom:
+ *
+ *   0x040-0x047 used to access 2K ram. (bits 3-0 define a 256 byte row, bits 15-8 define
+ *               the offset in the row)
+ *   0x048 = crtc register index (w),
+ *   0x049 = crtc data register (w)
+ *
+ *   0x04c
+ *       bit 2 = 50/60hz mode?
+ *       bit 1 = 1
+ *       bit 0 = vsync state?
+ *
+ *   0: 126 (127) horizontal total
+ *   1: 80 horizontal displayed
+ *   2: 97 horizontal sync position
+ *   3: &38
+ *   4: 26 vertical total
+ *   5: 19 vertical adjust
+ *   6: 25 vertical displayed
+ *   7: 26 vertical sync pos
+ *   8: 0 no interlace
+ *   9: 8 (9 scanlines tall)
+ *   10: 32
+ *
+ * total scanlines: ((reg 9+1) * (reg 4+1))+reg 5 = 262
+ * 127 cycles per line
+ * 127*262 = 33274 cycles per frame, vsync len 375 cycles
+ */
 #include "vidhrdw/m6845.h"
 static int einstein_80col_state;
 static char *einstein_80col_ram = NULL;
 
 static WRITE8_HANDLER(einstein_80col_ram_w)
 {
-	/* lower 3 bits of address define a 256-byte "row".
-		upper 8 bits define the offset in the row,
-		data bits define data to write */
+	/*
+	 * lower 3 bits of address define a 256-byte "row".
+	 *  upper 8 bits define the offset in the row,
+	 *  data bits define data to write
+	 */
 	einstein_80col_ram[((offset & 0x07)<<8)|((offset>>8) & 0x0ff)] = data;
 }
 
@@ -186,14 +186,18 @@ static int Einstein_HSync = 0;
 static int Einstein_VSync = 0;
 static int Einstein_DE = 0;
 
-// called when the 6845 changes the character row
+/**
+ * Called when the 6845 changes the character row
+ */
 static void Einstein_Set_RA(int offset, int data)
 {
 	Einstein_6845_RA=data;
 }
 
 
-// called when the 6845 changes the HSync
+/**
+ * Called when the 6845 changes the HSync
+ */
 static void Einstein_Set_HSync(int offset, int data)
 {
 	Einstein_HSync=data;
@@ -204,7 +208,9 @@ static void Einstein_Set_HSync(int offset, int data)
 	}
 }
 
-// called when the 6845 changes the VSync
+/**
+ * Called when the 6845 changes the VSync
+ */
 static void Einstein_Set_VSync(int offset, int data)
 {
 	Einstein_VSync=data;
@@ -222,15 +228,17 @@ static void Einstein_Set_DE(int offset, int data)
 
 static struct crtc6845_interface
 einstein_crtc6845_interface= {
-	0,// Memory Address register
-	Einstein_Set_RA,// Row Address register
-	Einstein_Set_HSync,// Horizontal status
-	Einstein_Set_VSync,// Vertical status
-	Einstein_Set_DE,// Display Enabled status
-	0,// Cursor status
+	0, /* Memory Address register */
+	Einstein_Set_RA, /* Row Address register */
+	Einstein_Set_HSync, /* Horizontal status */
+	Einstein_Set_VSync, /* Vertical status */
+	Einstein_Set_DE, /* Display Enabled status */
+	0, /* Cursor status */
 };
 
-/* 80 column card init */
+/**
+ * 80 column card init
+ */
 static void	einstein_80col_init(void)
 {
 	/* 2K RAM */
@@ -298,7 +306,9 @@ static void einstein_ctc_trigger_callback(int dummy)
 	z80ctc_0_trg1_w(0,einstein_ctc_trigger);
 }
 
-/* refresh keyboard data. It is refreshed when the keyboard line is written */
+/**
+ * Refresh keyboard data. It is refreshed when the keyboard line is written
+ */
 static void einstein_scan_keyboard(void)
 {
 	unsigned char data = 0x0ff;
@@ -349,7 +359,9 @@ static void	einstein_keyboard_timer_callback(int dummy)
 }
 
 
-/* interrupt state callback for ctc */
+/**
+ * Interrupt state callback for ctc
+ */
 static void einstein_ctc_interrupt(int state)
 {
 	logerror("ctc irq state: %02x\n",state);
@@ -404,7 +416,9 @@ static z80pio_interface einstein_pio_intf =
 	NULL
 };
 
-/* not required for this interrupt source */
+/**
+ * Not required for this interrupt source
+ */
 static void einstein_keyboard_int_reset(int which)
 {
 	einstein_int_mask &= ~EINSTEIN_KEY_INT;
@@ -413,7 +427,9 @@ static void einstein_keyboard_int_reset(int which)
 }
 
 
-/* not required for this interrupt source */
+/**
+ * Not required for this interrupt source
+ */
 static void einstein_adc_int_reset(int which)
 {
 	einstein_int_mask &= ~EINSTEIN_ADC_INT;
@@ -421,7 +437,9 @@ static void einstein_adc_int_reset(int which)
 	einstein_update_interrupts();
 }
 
-/* not required for this interrupt source */
+/**
+ * Not required for this interrupt source
+ */
 static void einstein_fire_int_reset(int which)
 {
 	einstein_int_mask &= ~EINSTEIN_FIRE_INT;
@@ -451,17 +469,23 @@ static int einstein_fire_interrupt(int which)
 	return 0x0ff;
 }
 
-/* reti has no effect on this interrupt */
+/**
+ * Reti has no effect on this interrupt
+ */
 static void einstein_keyboard_reti(int which)
 {
 }
 
-/* reti has no effect on this interrupt */
+/**
+ * Reti has no effect on this interrupt
+ */
 static void einstein_adc_reti(int which)
 {
 }
 
-/* reti has no effect on this interrupt */
+/**
+ * Reti has no effect on this interrupt
+ */
 static void einstein_fire_reti(int which)
 {
 }
@@ -472,7 +496,7 @@ static struct z80_irq_daisy_chain einstein_daisy_chain[] =
     {z80ctc_reset, z80ctc_irq_state, z80ctc_irq_ack, z80ctc_irq_reti, 0},
 	{einstein_adc_int_reset,einstein_adc_interrupt, 0, einstein_adc_reti, 0},
 	{z80pio_reset, z80pio_irq_state, z80pio_irq_ack, z80pio_irq_reti, 0},
-//	{einstein_fire_int_reset,einstein_fire_interrupt, einstein_fire_reti, 0},
+/* {einstein_fire_int_reset,einstein_fire_interrupt, einstein_fire_reti, 0}, */
     {0,0,0,0,-1}
 };
 
@@ -651,31 +675,26 @@ static  READ8_HANDLER(einstein_serial_r)
 	return msm8251_status_r(reg);
 }
 
-/* 
-
-	AY-3-8912 PSG:
-
-	NOTE: BC2 is connected to +5v
-
-	BDIR	BC1		FUNCTION
-	0		0		INACTIVE
-	0		1		READ FROM PSG
-	1		0		WRITE TO PSG
-	1		1		LATCH ADDRESS
-
-	/PSG select, /WR connected to NOR -> BDIR
-
-	when /PSG=0 and /WR=0, BDIR is 1. (write to psg or latch address)
-
-	/PSG select, A0 connected to NOR -> BC1
-	when A0 = 0, BC1 is 1. when A0 = 1, BC1 is 0.
-
-	when /PSG = 1, BDIR is 0 and BC1 is 0.
-
-
-*/
-
-
+/**
+ * AY-3-8912 PSG:
+ *
+ * NOTE: BC2 is connected to +5v
+ *
+ * BDIR    BC1     FUNCTION
+ * 0       0       INACTIVE
+ * 0       1       READ FROM PSG
+ * 1       0       WRITE TO PSG
+ * 1       1       LATCH ADDRESS
+ *
+ * /PSG select, /WR connected to NOR -> BDIR
+ *
+ * when /PSG=0 and /WR=0, BDIR is 1. (write to psg or latch address)
+ *
+ * /PSG select, A0 connected to NOR -> BC1
+ * when A0 = 0, BC1 is 1. when A0 = 1, BC1 is 0.
+ *
+ * when /PSG = 1, BDIR is 0 and BC1 is 0.
+ */
 static WRITE8_HANDLER(einstein_psg_w)
 {
 	int reg = offset & 0x03;
@@ -827,7 +846,7 @@ static  READ8_HANDLER(einstein_key_int_r)
 
 	if ((centronics_handshake & CENTRONICS_NOT_BUSY)==0)
 	{
-		/*  if CENTRONICS_NOT_BUSY flag set then not busy */
+		/* if CENTRONICS_NOT_BUSY flag set then not busy */
 	
 		/* busy */
 		data |= (1<<2);
@@ -1295,7 +1314,9 @@ static CENTRONICS_CONFIG einstein_cent_config[1]={
 
 
 /* when Z80 acknowledges int, /IORQ and /M1 will be low */
-/* this allows I057 octal latch to output data onto the bus */
+/**
+ * This allows I057 octal latch to output data onto the bus
+ */
 static int einstein_cpu_acknowledge_int(int cpu)
 {
 	int vector = 0;
@@ -1345,16 +1366,20 @@ static MACHINE_RESET( einstein )
 	einstein_ctc_trigger = 0;
 
 	einstein_int=0;
-	/* a reset causes the fire int, adc int, keyboard int mask
-	to be set to 1, which causes all these to be DISABLED */
+	/*
+	 * a reset causes the fire int, adc int, keyboard int mask
+	 * to be set to 1, which causes all these to be DISABLED
+	 */
 	einstein_int_mask = 0;
 	floppy_drive_set_geometry(image_from_devtype_and_index(IO_FLOPPY, 0), FLOPPY_DRIVE_SS_40);
 
 	cpunum_set_irq_callback(0, einstein_cpu_acknowledge_int);
 
 	/* the einstein keyboard can generate a interrupt */
-	/* the int is actually clocked at the system clock 4Mhz, but this would be too fast for our
-	driver. So we update at 50Hz and hope this is good enough. */
+	/*
+	 * the int is actually clocked at the system clock 4Mhz, but this would be too fast for our
+	 * driver. So we update at 50Hz and hope this is good enough.
+	 */
 	timer_pulse(TIME_IN_HZ(50), 0, einstein_keyboard_timer_callback);
 
 	/* the input to channel 0 and 1 of the ctc is a 2mhz clock */
@@ -1510,24 +1535,23 @@ static struct AY8910interface einstein_ay_interface =
 	NULL
 };
 
-/*
-	0: 126 (127) horizontal total
-	1: 80 horizontal displayed
-	2: 97 horizontal sync position
-	3: &38
-	4: 26 vertical total
-	5: 19 vertical adjust
-	6: 25 vertical displayed
-	7: 26 vertical sync pos
-	8: 0 no interlace
-	9: 8 (9 scanlines tall)
-	10: 32
-
-  total scanlines: ((reg 9+1) * (reg 4+1))+reg 5 = 262
-  127 cycles per line
-  127*262 = 33274 cycles per frame, vsync len 375 cycles
-*/
-
+/**
+ *   0: 126 (127) horizontal total
+ *   1: 80 horizontal displayed
+ *   2: 97 horizontal sync position
+ *   3: &38
+ *   4: 26 vertical total
+ *   5: 19 vertical adjust
+ *   6: 25 vertical displayed
+ *   7: 26 vertical sync pos
+ *   8: 0 no interlace
+ *   9: 8 (9 scanlines tall)
+ *   10: 32
+ *
+ * total scanlines: ((reg 9+1) * (reg 4+1))+reg 5 = 262
+ * 127 cycles per line
+ * 127*262 = 33274 cycles per frame, vsync len 375 cycles
+ */
 static void einstein_80col_plot_char_line(int x,int y, mame_bitmap *bitmap)
 {
 	if (Einstein_DE)
@@ -1573,20 +1597,22 @@ static void einstein_80col_plot_char_line(int x,int y, mame_bitmap *bitmap)
 
 static VIDEO_UPDATE( einstein_80col )
 {
-	long c=0; // this is used to time out the screen redraw, in the case that the 6845 is in some way out state.
+	long c=0; /* this is used to time out the screen redraw, in the case that the 6845 is in some way out state. */
 
 	c=0;
 
-	// loop until the end of the Vertical Sync pulse
+	/* loop until the end of the Vertical Sync pulse */
 	while((Einstein_VSync)&&(c<33274))
 	{
-		// Clock the 6845
+		/* Clock the 6845 */
 		crtc6845_clock();
 		c++;
 	}
 
-	// loop until the Vertical Sync pulse goes high
-	// or until a timeout (this catches the 6845 with silly register values that would not give a VSYNC signal)
+	/*
+	 * loop until the Vertical Sync pulse goes high
+	 * or until a timeout (this catches the 6845 with silly register values that would not give a VSYNC signal)
+	 */
 	while((!Einstein_VSync)&&(c<33274))
 	{
 		while ((Einstein_HSync)&&(c<33274))
@@ -1594,11 +1620,11 @@ static VIDEO_UPDATE( einstein_80col )
 			crtc6845_clock();
 			c++;
 		}
-		// Do all the clever split mode changes in here before the next while loop
+		/* Do all the clever split mode changes in here before the next while loop */
 
 		while ((!Einstein_HSync)&&(c<33274))
 		{
-			// check that we are on the emulated screen area.
+			/* check that we are on the emulated screen area. */
 			if ((Einstein_scr_x>=0) && (Einstein_scr_x<640) && (Einstein_scr_y>=0) && (Einstein_scr_y<400))
 			{
 				einstein_80col_plot_char_line(Einstein_scr_x, Einstein_scr_y, bitmap);
@@ -1606,7 +1632,7 @@ static VIDEO_UPDATE( einstein_80col )
 
 			Einstein_scr_x+=8;
 
-			// Clock the 6845
+			/* Clock the 6845 */
 			crtc6845_clock();
 			c++;
 		}
@@ -1663,12 +1689,6 @@ static MACHINE_DRIVER_START( einstei2 )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START(einstein)
 	ROM_REGION(0x010000+0x02000, REGION_CPU1,0)
 	ROM_LOAD("einstein.rom",0x10000, 0x02000, CRC(ec134953) SHA1(a02125d8ebcda48aa784adbb42a8b2d7ef3a4b77))
@@ -1685,7 +1705,7 @@ static void einstein_printer_getinfo(const device_class *devclass, UINT32 state,
 	/* printer */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
 		default:										printer_device_getinfo(devclass, state, info); break;
@@ -1697,7 +1717,7 @@ static void einstein_floppy_getinfo(const device_class *devclass, UINT32 state, 
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 4; break;
 
 		default:										legacydsk_device_getinfo(devclass, state, info); break;
@@ -1710,7 +1730,7 @@ SYSTEM_CONFIG_START(einstein)
 	CONFIG_DEVICE(einstein_floppy_getinfo)
 SYSTEM_CONFIG_END
 
-/*     YEAR  NAME		PARENT	COMPAT	MACHINE    INPUT     INIT  CONFIG,   COMPANY   FULLNAME */
+/* YEAR  NAME		PARENT	COMPAT	MACHINE    INPUT     INIT  CONFIG,   COMPANY   FULLNAME */
 COMP( 1984, einstein,	0,      0,		einstein,  einstein, 0,    einstein, "Tatung", "Tatung Einstein TC-01", 0)
 COMP( 1984, einstei2,	0,      0,		einstei2,  einstein, 0,    einstein, "Tatung", "Tatung Einstein TC-01 + 80 column device", 0)
 

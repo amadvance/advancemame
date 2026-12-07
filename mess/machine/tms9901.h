@@ -1,10 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Michael Zapf
 /*
-	tms9901.h: header file for tms9901.c
-
-	Raphael Nabet
-*/
+ * Header file for tms9901.c
+ *
+ * Raphael Nabet
+ */
 
 
 /* Masks for the interrupts levels available on TMS9901 */
@@ -44,8 +44,6 @@ void tms9901_set_single_int(int which, int pin_number, int state);
 
 int tms9901_cru_r(int which, int offset);
 void tms9901_cru_w(int which, int offset, int data);
-
-/*********************** Standard 8-bit CPU interfaces *********************/
 
  READ8_HANDLER ( tms9901_0_cru_r );
 WRITE8_HANDLER ( tms9901_0_cru_w );

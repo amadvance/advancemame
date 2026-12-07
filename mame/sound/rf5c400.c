@@ -1,17 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde
 /*
-    Ricoh RF5C400 emulator
-
-    Written by Ville Linde
-*/
+ * Ricoh RF5C400 emulator
+ *
+ * Written by Ville Linde
+ */
 
 #include "sndintrf.h"
 #include "streams.h"
 #include "rf5c400.h"
 #include <math.h>
 
-#define CLOCK (44100 * 384)	// = 16.9344 MHz
+#define CLOCK (44100 * 384)	/* = 16.9344 MHz */
 
 struct rf5c400_info
 {
@@ -44,11 +44,9 @@ struct rf5c400_info
 static int volume_table[256];
 
 enum {
-	RF5C400_FLG_LOOP		= 0x1000,	// loop ?
+	RF5C400_FLG_LOOP		= 0x1000,	/* loop ? */
 };
 
-
-/*****************************************************************************/
 
 static void rf5c400_update(void *param, stream_sample_t **inputs, stream_sample_t **buffer, int length)
 {
@@ -117,7 +115,7 @@ static void rf5c400_init_chip(struct rf5c400_info *info, int sndindex)
 	info->rom = (INT16*)memory_region(info->intf->region);
 	info->rom_length = memory_region_length(info->intf->region) / 2;
 
-	// preprocess sample data
+	/* preprocess sample data */
 	sample = (UINT16*)memory_region(info->intf->region);
 	for (i=0; i < memory_region_length(info->intf->region) / 2; i++)
 	{
@@ -127,7 +125,7 @@ static void rf5c400_init_chip(struct rf5c400_info *info, int sndindex)
 		}
 	}
 
-	// init volume table
+	/* init volume table */
 	{
 		double max=255.0;
 		for (i = 0; i < 256; i++) {
@@ -153,8 +151,6 @@ static void *rf5c400_start(int sndindex, int clock, const void *config)
 
 	return info;
 }
-
-/*****************************************************************************/
 
 static UINT16 rf5c400_status = 0;
 static UINT16 rf5c400_r(int chipnum, int offset)
@@ -189,7 +185,7 @@ static void rf5c400_w(int chipnum, int offset, UINT16 data)
 				break;
 			}
 
-			case 0x01:		// channel control
+			case 0x01:		/* channel control */
 			{
 				switch ( data & 0x60 ) {
 					case 0x60:
@@ -232,7 +228,7 @@ static void rf5c400_w(int chipnum, int offset, UINT16 data)
 	}
 	else
 	{
-		// channel registers
+		/* channel registers */
 		int ch = (offset >> 5) & 0x1f;
 		int reg = (offset & 0x1f);
 
@@ -240,19 +236,19 @@ static void rf5c400_w(int chipnum, int offset, UINT16 data)
 
 		switch (reg)
 		{
-			case 0x00:		// sample start address, bits 23 - 16
+			case 0x00:		/* sample start address, bits 23 - 16 */
 			{
 				channel->start &= 0xffff;
 				channel->start |= (UINT32)(data & 0xff00) << 8;
 				break;
 			}
-			case 0x01:		// sample start address, bits 15 - 0
+			case 0x01:		/* sample start address, bits 15 - 0 */
 			{
 				channel->start &= 0xff0000;
 				channel->start |= data;
 				break;
 			}
-			case 0x02:		// sample playing frequency
+			case 0x02:		/* sample playing frequency */
 			{
 				int frequency = (CLOCK/384) / 8;
 				int multiple = 1 << (data >> 13);
@@ -260,32 +256,32 @@ static void rf5c400_w(int chipnum, int offset, UINT16 data)
 				channel->step = (UINT64)((((double)(frequency) * rate) / (double)(Machine->sample_rate)) * 65536.0);
 				break;
 			}
-			case 0x03:		// sample end address, bits 15 - 0
+			case 0x03:		/* sample end address, bits 15 - 0 */
 			{
 				channel->end &= 0xff0000;
 				channel->end |= data;
 				break;
 			}
-			case 0x04:		// sample end address, bits 23 - 16
+			case 0x04:		/* sample end address, bits 23 - 16 */
 			{
 				channel->end &= 0xffff;
 				channel->end |= (UINT32)(data & 0xff) << 16;
 				break;
 			}
-			case 0x05:		// unknown
+			case 0x05:		/* unknown */
 			{
 				break;
 			}
-			case 0x06:		// unknown
+			case 0x06:		/* unknown */
 			{
 				break;
 			}
-			case 0x07:		// channel volume
+			case 0x07:		/* channel volume */
 			{
 				channel->pan = data;
 				break;
 			}
-			case 0x08:		// volume
+			case 0x08:		/* volume */
 			{
 				channel->volume = data & 0xff;
 				channel->type = (data >> 8) & 0x00c0;
@@ -296,7 +292,7 @@ static void rf5c400_w(int chipnum, int offset, UINT16 data)
 				channel->keyflag = data;
 				break;
 			}
-			case 0x10:		// unknown
+			case 0x10:		/* unknown */
 			{
 				channel->flag = data;
 				break;
@@ -315,10 +311,6 @@ WRITE16_HANDLER( RF5C400_0_w )
 	rf5c400_w(0, offset, data);
 }
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void rf5c400_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -332,15 +324,15 @@ void rf5c400_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = rf5c400_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = rf5c400_start;			break;
 		case SNDINFO_PTR_STOP:							/* nothing */							break;
 		case SNDINFO_PTR_RESET:							/* nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "RF5C400";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Ricoh PCM";					break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

@@ -5,12 +5,12 @@
 
 const struct discrete_dac_r1_ladder sb2m600_dac =
 {
-	4,			// size of ladder
-	{180, 180, 180, 180, 0, 0, 0, 0},	// R68, R69, R70, R71
-	5,			// 5V
-	RES_K(1),	// R67
-	0,			// no rGnd
-	0			// no cFilter
+	4,			/* size of ladder */
+	{180, 180, 180, 180, 0, 0, 0, 0},	/* R68, R69, R70, R71 */
+	5,			/* 5V */
+	RES_K(1),	/* R67 */
+	0,			/* no rGnd */
+	0			/* no cFilter */
 };
 
 DISCRETE_SOUND_START(sb2m600_discrete_interface)

@@ -1,34 +1,26 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-    Exidy Car Polo hardware
-
-    driver by Zsolt Vasvari
-
-    Games supported:
-        * Car Polo
-
-    Known issues:
-        * sound
-
-     Original Bugs:
-        * if you insert a coin too fast (before the GAME OVER sign appears),
-          the cars will chase *away* from the ball
-
-****************************************************************************/
+/*
+ * Exidy Car Polo hardware
+ *
+ * driver by Zsolt Vasvari
+ *
+ * Games supported:
+ *     * Car Polo
+ *
+ * Known issues:
+ *     * sound
+ *
+ *  Original Bugs:
+ *     * if you insert a coin too fast (before the GAME OVER sign appears),
+ *       the cars will chase *away* from the ball
+ */
 
 #include "driver.h"
 #include "machine/6821pia.h"
 #include "carpolo.h"
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x01ff) AM_READ(MRA8_RAM)
@@ -63,12 +55,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
-
 INPUT_PORTS_START( carpolo )
 	PORT_START	/* IN0 */
 	PORT_BIT (0x01, IP_ACTIVE_HIGH, IPT_COIN1 )
@@ -77,8 +63,10 @@ INPUT_PORTS_START( carpolo )
 	PORT_BIT (0x08, IP_ACTIVE_HIGH, IPT_COIN4 )
 	PORT_BIT (0xf0, IP_ACTIVE_HIGH, IPT_UNUSED )
 
-	/* the value read from here is used directly,
-       the result is calculated by 60/value */
+	/*
+	 * the value read from here is used directly,
+	 * the result is calculated by 60/value
+	 */
 	PORT_START	/* IN1 */
 	PORT_BIT (0x03, IP_ACTIVE_HIGH, IPT_UNUSED )	/* the lowest 2 bits of the counter */
 	PORT_DIPNAME( 0xfc, 0x3c, "Game Sec/Real Sec" )
@@ -178,12 +166,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
-
 static const gfx_layout spritelayout =
 {
 	16,16,
@@ -231,20 +213,17 @@ static const gfx_decode gfxdecodeinfo[] =
 };
 
 
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
-
 static MACHINE_DRIVER_START( carpolo )
 
 	/* basic machine hardware */
 	MDRV_CPU_ADD(M6502,11289000/12)		/* 940.75 kHz */
 	MDRV_CPU_PROGRAM_MAP(readmem,writemem)
-	MDRV_CPU_VBLANK_INT(carpolo_timer_interrupt,1)	/* this not strictly VBLANK,
-                                                       but it's supposed to happen 60
-                                                       times a sec, so it's a good place */
+	MDRV_CPU_VBLANK_INT(carpolo_timer_interrupt,1)
+	/*
+	 * this not strictly VBLANK,
+	 * but it's supposed to happen 60
+	 * times a sec, so it's a good place
+	 */
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
@@ -266,12 +245,6 @@ static MACHINE_DRIVER_START( carpolo )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( carpolo )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for code */
@@ -306,12 +279,6 @@ ROM_START( carpolo )
 ROM_END
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 static DRIVER_INIT( carpolo )
 {

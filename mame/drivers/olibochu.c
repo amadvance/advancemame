@@ -1,16 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Oli-Boo-Chu
-
-driver by Nicola Salmoria
-
-TODO:
-- main->sound cpu communication is completely wrong, commands don't play the
-  intended sound.
-
-***************************************************************************/
+/*
+ * Oli-Boo-Chu
+ *
+ * driver by Nicola Salmoria
+ *
+ * TODO:
+ * - main->sound cpu communication is completely wrong, commands don't play the
+ *   intended sound.
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -471,12 +469,6 @@ static MACHINE_DRIVER_START( olibochu )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( olibochu )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* main CPU */

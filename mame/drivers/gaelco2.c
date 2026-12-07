@@ -1,24 +1,21 @@
 // license:BSD-3-Clause
 // copyright-holders:Manuel Abadia
-/***************************************************************************
-
-    Gaelco CG-1V/GAE1 based games
-
-    Driver by Manuel Abadia <manu@teleline.es>
-
-    Known games that run on this hardware:
-    ======================================
-    Game           | Year | Chip      | Ref      |Protected
-    ---------------+------+-----------+----------+--------------------
-    Alligator Hunt | 1994 | GAE1 449  | 940411   | DS5002FP, but unprotected version available
-    World Rally 2  | 1995 | GAE1 449  | 950510   | DS5002FP
-    Touch & Go     | 1995 | GAE1 501  | 950906   | DS5002FP
-    Touch & Go     | 1995 | GAE1 501  | 950510-1 | DS5002FP
-    Maniac Square  | 1996 | Unknown   | ???      | DS5002FP, but unprotected version available
-    Snow Board     | 1996 | CG-1V 366 | 960419/1 | Lattice IspLSI 1016-80LJ
-    Bang!          | 1998 | CG-1V 388 | ???      | No
-
-***************************************************************************/
+/*
+ * Gaelco CG-1V/GAE1 based games
+ *
+ * Driver by Manuel Abadia <manu@teleline.es>
+ *
+ * Known games that run on this hardware:
+ * Game           | Year | Chip      | Ref      |Protected
+ * ---------------+------+-----------+----------+--------------------
+ * Alligator Hunt | 1994 | GAE1 449  | 940411   | DS5002FP, but unprotected version available
+ * World Rally 2  | 1995 | GAE1 449  | 950510   | DS5002FP
+ * Touch & Go     | 1995 | GAE1 501  | 950906   | DS5002FP
+ * Touch & Go     | 1995 | GAE1 501  | 950510-1 | DS5002FP
+ * Maniac Square  | 1996 | Unknown   | ???      | DS5002FP, but unprotected version available
+ * Snow Board     | 1996 | CG-1V 366 | 960419/1 | Lattice IspLSI 1016-80LJ
+ * Bang!          | 1998 | CG-1V 388 | ???      | No
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -142,10 +139,6 @@ GFXDECODEINFO(0x0200000, 128);
 TILELAYOUT16(0x0400000);
 GFXDECODEINFO(0x0400000, 128);
 
-
-/*============================================================================
-                            MANIAC SQUARE (FINAL)
-  ============================================================================*/
 
 static ADDRESS_MAP_START( maniacsq_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM)			/* ROM */
@@ -320,10 +313,6 @@ ROM_START( maniacsqu )
 ROM_END
 
 
-
-/*============================================================================
-                                BANG
-  ============================================================================*/
 
 static int clr_gun_int;
 
@@ -513,10 +502,6 @@ ROM_START( bangj )
 ROM_END
 
 
-/*============================================================================
-                            ALLIGATOR HUNT
-  ============================================================================*/
-
 
 static ADDRESS_MAP_START( alighunt_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM)			/* ROM */
@@ -657,39 +642,38 @@ MACHINE_DRIVER_END
 
 
 /*
-PCB Layout:
-
-REF: 940411
-------------------------------------------------------------------------------
-|                POT1               KM428C256J-6 (x3)                        |
-|                                                                            |
-|                POT2                                                        |
-|---                                                                         |
-   |                                                               U47       |
-   |                   30.000MHz          |----------|                       |
-|---                                      |          |             U48       |
-|                                         | GAE1 449 |                       |
-| J                            6264       | (QFP208) |             U49       |
-|                              6264       |          |                       |
-| A                                       |----------|             U50       |
-|                                                                            |
-| M                                                                          |
-|                         |-------------------------|                        |
-| M                       |                         |  24.000MHz     62256   |
-|                         |  62256  DS5002  BATT_3V |                62256   |
-| A                       |                         |                        |
-|                         |-------------------------|                        |
-|                                                                            |
-|---                                    62256                                |
-   |                                    62256                                |
-   |                                                                         |
-|---                                                                         |
-|   DSW1                         MC68000P12        U45                       |
-|                                                  U44                       |
-|   DSW2                                                                     |
-|                                                                            |
------------------------------------------------------------------------------|
-*/
+ * PCB Layout:
+ *
+ * REF: 940411
+ * |                POT1               KM428C256J-6 (x3)                        |
+ * |                                                                            |
+ * |                POT2                                                        |
+ * |---                                                                         |
+ *    |                                                               U47       |
+ *    |                   30.000MHz          |----------|                       |
+ * |---                                      |          |             U48       |
+ * |                                         | GAE1 449 |                       |
+ * | J                            6264       | (QFP208) |             U49       |
+ * |                              6264       |          |                       |
+ * | A                                       |----------|             U50       |
+ * |                                                                            |
+ * | M                                                                          |
+ * |                         |-------------------------|                        |
+ * | M                       |                         |  24.000MHz     62256   |
+ * |                         |  62256  DS5002  BATT_3V |                62256   |
+ * | A                       |                         |                        |
+ * |                         |-------------------------|                        |
+ * |                                                                            |
+ * |---                                    62256                                |
+ *    |                                    62256                                |
+ *    |                                                                         |
+ * |---                                                                         |
+ * |   DSW1                         MC68000P12        U45                       |
+ * |                                                  U44                       |
+ * |   DSW2                                                                     |
+ * |                                                                            |
+ * -----------------------------------------------------------------------------|
+ */
 
 
 ROM_START( aligator )
@@ -728,10 +712,6 @@ ROM_END
 
 
 
-
-/*============================================================================
-                            TOUCH & GO
-  ============================================================================*/
 
 static WRITE16_HANDLER( touchgo_coin_w )
 {
@@ -930,11 +910,13 @@ static MACHINE_DRIVER_START( touchgo )
 	MDRV_VIDEO_UPDATE(gaelco2_dual)
 
 	/* sound hardware */
-	/* the chip is stereo, but the game sound is mono because the right channel
-       output is for cabinet 1 and the left channel output is for cabinet 2 */
-//#ifndef ONE_MONITOR
+	/*
+	 * the chip is stereo, but the game sound is mono because the right channel
+	 * output is for cabinet 1 and the left channel output is for cabinet 2
+	 */
+/* #ifndef ONE_MONITOR */
 	MDRV_SPEAKER_STANDARD_STEREO("left", "right")
-//#endif
+/* #endif */
 	MDRV_SOUND_ADD(GAELCO_GAE1, 0)
 	MDRV_SOUND_CONFIG(touchgo_snd_interface)
 	MDRV_SOUND_ROUTE(0, "left", 1.0)
@@ -967,11 +949,13 @@ static MACHINE_DRIVER_START( touchgok )
 	MDRV_VIDEO_UPDATE(gaelco2_dual)
 
 	/* sound hardware */
-	/* the chip is stereo, but the game sound is mono because the right channel
-       output is for cabinet 1 and the left channel output is for cabinet 2 */
-//#ifndef ONE_MONITOR
+	/*
+	 * the chip is stereo, but the game sound is mono because the right channel
+	 * output is for cabinet 1 and the left channel output is for cabinet 2
+	 */
+/* #ifndef ONE_MONITOR */
 	MDRV_SPEAKER_STANDARD_STEREO("left", "right")
-//#endif
+/* #endif */
 	MDRV_SOUND_ADD(GAELCO_GAE1, 0)
 	MDRV_SOUND_CONFIG(touchgo_snd_interface)
 	MDRV_SOUND_ROUTE(0, "left", 1.0)
@@ -979,46 +963,45 @@ static MACHINE_DRIVER_START( touchgok )
 MACHINE_DRIVER_END
 
 /*
-PCB Layout:
-
-REF: 950510-1
-------------------------------------------------------------------------------
-|                POT1                        KM428C256J-6 (x4)               |
-|                POT2                                                        |
-|                                            ----------------------------    |
-|                                            | (Plug-In Daughterboard)  |    |
-|                                            |                          |    |
-|---                                         |     IC66        IC67     |    |
-   |                                         |                          |    |
-   |                                         |                          |    |
-|---                                         |     IC65        IC69     |    |
-|                                            |                          |    |
-|                                            ----------------------------    |
-|                                                                            |
-|                                            |----------|                    |
-| J                                          |          |                    |
-|                                            | GAE1 501 |                    |
-| A                               6264       | (QFP208) |                    |
-|                                 6264       |          |                    |
-| M                                          |----------|                    |
-|                                                                            |
-| M                       |-------------------------|                        |
-|                         |                         |  40.000MHz     62256   |
-| A                       |  62256  DS5002  BATT_3V |                62256   |
-|                         |                         |                        |
-|                         |-------------------------|                        |
-|                                                                            |
-|---                                    62256                                |
-   |                                    62256                                |
-   |  DSW1                                                                   |
-|---  DSW2                                                                   |
-|                                                                            |
-|                                32.000MHz      MC68000P16      TG57         |
-| CONN1                                                         TG56         |
-|                                                                            |
-| CONN4    CONN2    CONN3                                                    |
------------------------------------------------------------------------------|
-*/
+ * PCB Layout:
+ *
+ * REF: 950510-1
+ * |                POT1                        KM428C256J-6 (x4)               |
+ * |                POT2                                                        |
+ * |                                            ----------------------------    |
+ * |                                            | (Plug-In Daughterboard)  |    |
+ * |                                            |                          |    |
+ * |---                                         |     IC66        IC67     |    |
+ *    |                                         |                          |    |
+ *    |                                         |                          |    |
+ * |---                                         |     IC65        IC69     |    |
+ * |                                            |                          |    |
+ * |                                            ----------------------------    |
+ * |                                                                            |
+ * |                                            |----------|                    |
+ * | J                                          |          |                    |
+ * |                                            | GAE1 501 |                    |
+ * | A                               6264       | (QFP208) |                    |
+ * |                                 6264       |          |                    |
+ * | M                                          |----------|                    |
+ * |                                                                            |
+ * | M                       |-------------------------|                        |
+ * |                         |                         |  40.000MHz     62256   |
+ * | A                       |  62256  DS5002  BATT_3V |                62256   |
+ * |                         |                         |                        |
+ * |                         |-------------------------|                        |
+ * |                                                                            |
+ * |---                                    62256                                |
+ *    |                                    62256                                |
+ *    |  DSW1                                                                   |
+ * |---  DSW2                                                                   |
+ * |                                                                            |
+ * |                                32.000MHz      MC68000P16      TG57         |
+ * | CONN1                                                         TG56         |
+ * |                                                                            |
+ * | CONN4    CONN2    CONN3                                                    |
+ * -----------------------------------------------------------------------------|
+ */
 
 
 ROM_START( touchgo ) /* REF: 950906 */
@@ -1096,10 +1079,6 @@ ROM_START( touchgok ) /* REF: 950510-1 - ds5002fp unpopulated, game is unprotect
 	ROM_FILL(				0x0600000, 0x0200000, 0x0 )			/* Empty */
 	ROM_LOAD( "ic67",		0x0800000, 0x0400000, CRC(c0a2ce5b) SHA1(94b024373c7c546c0f4fe9737639f02e9c7ebbdb) )	/* GFX only */
 ROM_END
-
-/*============================================================================
-                            SNOW BOARD
-  ============================================================================*/
 
 static ADDRESS_MAP_START( snowboar_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM)			/* ROM */
@@ -1201,39 +1180,38 @@ MACHINE_DRIVER_END
 
 
 /*
-PCB Layout:
-
-REF: 960419/1
-------------------------------------------------------------------------------
-|                                   KM428C256J-6 (x2)                        |
-|                                                                            |
-|                POT1                                                        |
-|---                                                                         |
-   |         SW1                                                   IC43      |
-   |                   34.000MHz          |----------|                       |
-|---        93C66                         |          |             IC44      |
-|                                         | GC-1V    |                       |
-| J                            6264       |   366    |             IC45      |
-|                              6264       |          |                       |
-| A                                       |----------|             IC46      |
-|                                                                            |
-| M                                                                          |
-|                                                                            |
-| M                         62256                                    62256   |
-|                                                                    62256   |
-| A                         62256                                    62256   |
-|                                            |----------|                    |
-|                                30.000MHz   | Lattice  |                    |
-|---                                         | IspLSI   |                    |
-   |                                         |   1016   |          SB55      |
-   |                                         |----------|                    |
-|---                                        |------------|           62256   |
-|                                           |            |                   |
-|                                           |  MC68HC000 |         SB53      |
-|                                           |    FN16    |                   |
-|                                           |------------|                   |
------------------------------------------------------------------------------|
-*/
+ * PCB Layout:
+ *
+ * REF: 960419/1
+ * |                                   KM428C256J-6 (x2)                        |
+ * |                                                                            |
+ * |                POT1                                                        |
+ * |---                                                                         |
+ *    |         SW1                                                   IC43      |
+ *    |                   34.000MHz          |----------|                       |
+ * |---        93C66                         |          |             IC44      |
+ * |                                         | GC-1V    |                       |
+ * | J                            6264       |   366    |             IC45      |
+ * |                              6264       |          |                       |
+ * | A                                       |----------|             IC46      |
+ * |                                                                            |
+ * | M                                                                          |
+ * |                                                                            |
+ * | M                         62256                                    62256   |
+ * |                                                                    62256   |
+ * | A                         62256                                    62256   |
+ * |                                            |----------|                    |
+ * |                                30.000MHz   | Lattice  |                    |
+ * |---                                         | IspLSI   |                    |
+ *    |                                         |   1016   |          SB55      |
+ *    |                                         |----------|                    |
+ * |---                                        |------------|           62256   |
+ * |                                           |            |                   |
+ * |                                           |  MC68HC000 |         SB53      |
+ * |                                           |    FN16    |                   |
+ * |                                           |------------|                   |
+ * -----------------------------------------------------------------------------|
+ */
 
 ROM_START( snowboara )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )	/* 68000 code */
@@ -1289,10 +1267,6 @@ ROM_START( snowboar )
 ROM_END
 
 
-
-/*============================================================================
-                            WORLD RALLY 2
-  ============================================================================*/
 
 static READ16_HANDLER( wrally2_input1_r )
 {
@@ -1483,11 +1457,13 @@ static MACHINE_DRIVER_START( wrally2 )
 	MDRV_VIDEO_UPDATE(gaelco2_dual)
 
 	/* sound hardware */
-	/* the chip is stereo, but the game sound is mono because the right channel
-       output is for cabinet 1 and the left channel output is for cabinet 2 */
-//#ifndef ONE_MONITOR
+	/*
+	 * the chip is stereo, but the game sound is mono because the right channel
+	 * output is for cabinet 1 and the left channel output is for cabinet 2
+	 */
+/* #ifndef ONE_MONITOR */
 	MDRV_SPEAKER_STANDARD_STEREO("left", "right")
-//#endif
+/* #endif */
 	MDRV_SOUND_ADD(GAELCO_GAE1, 0)
 	MDRV_SOUND_CONFIG(wrally2_snd_interface)
 	MDRV_SOUND_ROUTE(0, "left", 1.0)
@@ -1495,55 +1471,52 @@ static MACHINE_DRIVER_START( wrally2 )
 MACHINE_DRIVER_END
 
 /*
-PCB Layout:
-
-REF: 950510
-------------------------------------------------------------------------------
-|                POT1                        KM428C256J-6 (x4)               |
-|                POT2                                                        |
-|                                            ----------------------------    |
-|                                            | (Plug-In Daughterboard)  |    |
-|                                            | WR2.1   WR2.9    WR2.16  |    |
-|---                                         | WR2.2   WR2.10   WR2.17  |    |
-   |                                         |         WR2.11   WR2.18  |    |
-   |                                         |         WR2.12   WR2.19  |    |
-|---                                         |         WR2.13   WR2.20  |    |
-|                                            |         WR2.14   WR2.21  |    |
-|                                            ----------------------------    |
-|                                                                            |
-|                                            |----------|                    |
-| J                                          |          |                    |
-|                                            | GAE1 449 |                    |
-| A                               6264       | (QFP208) |                    |
-|                                 6264       |          |                    |
-| M                                          |----------|                    |
-|                                                                            |
-| M                       |-------------------------|                        |
-|                         |                         |  34.000MHz     62256   |
-| A                       |  62256  DS5002  BATT_3V |                62256   |
-|                         |                         |                        |
-|                         |-------------------------|                        |
-|                                                                            |
-|---                                    62256                                |
-   |                                    62256                                |
-   |  DSW1                                                                   |
-|---  DSW2                                                                   |
-|                                                                            |
-|                                26.000MHz      MC68000P12      WR2.63       |
-| CONN1                                                         WR2.64       |
-|                                                                            |
-| CONN2    CONN3                                                             |
------------------------------------------------------------------------------|
-
-
-Notes
------
-All ROMs are type 27C040
-CONN1: RGBSync OUT (additional to JAMMA RGBSync)
-CONN2: Right speaker sound OUT (for second cabinat)
-CONN3: For connection of wheel etc
-POT1/2: Volume adjust of left/right channel
-*/
+ * PCB Layout:
+ *
+ * REF: 950510
+ * |                POT1                        KM428C256J-6 (x4)               |
+ * |                POT2                                                        |
+ * |                                            ----------------------------    |
+ * |                                            | (Plug-In Daughterboard)  |    |
+ * |                                            | WR2.1   WR2.9    WR2.16  |    |
+ * |---                                         | WR2.2   WR2.10   WR2.17  |    |
+ *    |                                         |         WR2.11   WR2.18  |    |
+ *    |                                         |         WR2.12   WR2.19  |    |
+ * |---                                         |         WR2.13   WR2.20  |    |
+ * |                                            |         WR2.14   WR2.21  |    |
+ * |                                            ----------------------------    |
+ * |                                                                            |
+ * |                                            |----------|                    |
+ * | J                                          |          |                    |
+ * |                                            | GAE1 449 |                    |
+ * | A                               6264       | (QFP208) |                    |
+ * |                                 6264       |          |                    |
+ * | M                                          |----------|                    |
+ * |                                                                            |
+ * | M                       |-------------------------|                        |
+ * |                         |                         |  34.000MHz     62256   |
+ * | A                       |  62256  DS5002  BATT_3V |                62256   |
+ * |                         |                         |                        |
+ * |                         |-------------------------|                        |
+ * |                                                                            |
+ * |---                                    62256                                |
+ *    |                                    62256                                |
+ *    |  DSW1                                                                   |
+ * |---  DSW2                                                                   |
+ * |                                                                            |
+ * |                                26.000MHz      MC68000P12      WR2.63       |
+ * | CONN1                                                         WR2.64       |
+ * |                                                                            |
+ * | CONN2    CONN3                                                             |
+ * -----------------------------------------------------------------------------|
+ *
+ * Notes
+ * All ROMs are type 27C040
+ * CONN1: RGBSync OUT (additional to JAMMA RGBSync)
+ * CONN2: Right speaker sound OUT (for second cabinat)
+ * CONN3: For connection of wheel etc
+ * POT1/2: Volume adjust of left/right channel
+ */
 
 ROM_START( wrally2 )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )	/* 68000 code */

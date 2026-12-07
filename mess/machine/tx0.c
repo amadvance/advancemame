@@ -1,10 +1,10 @@
 // license:GPL-2.0+
 // copyright-holders:Raphael Nabet
 /*
-	TX-0
-*
-	Raphael Nabet, 2004
-*/
+ * TX-0
+ *
+ * Raphael Nabet, 2004
+ */
 
 #include "driver.h"
 
@@ -160,8 +160,10 @@ static void tx0_machine_reset(void)
 
 static void tx0_machine_stop(void)
 {
-	/* the core will take care of freeing the timers, BUT we must set the variables
-	to NULL if we don't want to risk confusing the tape image init function */
+	/*
+	 * the core will take care of freeing the timers, BUT we must set the variables
+	 * to NULL if we don't want to risk confusing the tape image init function
+	 */
 	tape_reader.timer = tape_puncher.timer = typewriter.prt_timer = dis_timer = NULL;
 }
 
@@ -181,10 +183,9 @@ MACHINE_START( tx0 )
 }
 
 
-/*
-	perforated tape handling
-*/
-
+/**
+ * Perforated tape handling
+ */
 void tx0_tape_get_open_mode(const struct IODevice *dev, int id,
 	unsigned int *readable, unsigned int *writeable, unsigned int *creatable)
 {
@@ -210,11 +211,11 @@ DEVICE_INIT( tx0_tape )
 }
 
 
-/*
-	Open a perforated tape image
-
-	unit 0 is reader (read-only), unit 1 is puncher (write-only)
-*/
+/**
+ * Open a perforated tape image
+ *
+ * unit 0 is reader (read-only), unit 1 is puncher (write-only)
+ */
 DEVICE_LOAD( tx0_tape )
 {
 	int id = image_index_in_device(image);
@@ -229,9 +230,11 @@ DEVICE_LOAD( tx0_tape )
 		tape_reader.motor_on = 1;
 
 		/* restart reader IO when necessary */
-		/* note that this function may be called before tx0_init_machine, therefore
-		before tape_reader.timer is allocated.  It does not matter, as the clutch is never
-		down at power-up, but we must not call timer_enable with a NULL parameter! */
+		/*
+		 * note that this function may be called before tx0_init_machine, therefore
+		 * before tape_reader.timer is allocated.  It does not matter, as the clutch is never
+		 * down at power-up, but we must not call timer_enable with a NULL parameter!
+		 */
 		if (tape_reader.timer)
 		{
 			if (tape_reader.motor_on && tape_reader.rcl)
@@ -279,9 +282,9 @@ DEVICE_UNLOAD( tx0_tape )
 	}
 }
 
-/*
-	Read a byte from perforated tape
-*/
+/**
+ * Read a byte from perforated tape
+ */
 static int tape_read(UINT8 *reply)
 {
 	if (tape_reader.fd && (mame_fread(tape_reader.fd, reply, 1) == 1))
@@ -290,18 +293,18 @@ static int tape_read(UINT8 *reply)
 		return 1;	/* unit not ready */
 }
 
-/*
-	Write a byte to perforated tape
-*/
+/**
+ * Write a byte to perforated tape
+ */
 static void tape_write(UINT8 data)
 {
 	if (tape_puncher.fd)
 		mame_fwrite(tape_puncher.fd, & data, 1);
 }
 
-/*
-	common code for tape read commands (R1C, R3C, and read-in mode)
-*/
+/**
+ * Common code for tape read commands (R1C, R3C, and read-in mode)
+ */
 static void begin_tape_read(int binary)
 {
 	tape_reader.rcl = 1;
@@ -320,9 +323,9 @@ static void begin_tape_read(int binary)
 }
 
 
-/*
-	timer callback to simulate reader IO
-*/
+/**
+ * Timer callback to simulate reader IO
+ */
 static void reader_callback(int dummy)
 {
 	int not_ready;
@@ -370,33 +373,33 @@ static void reader_callback(int dummy)
 		timer_enable(tape_reader.timer, 0);
 }
 
-/*
-	timer callback to generate punch completion pulse
-*/
+/**
+ * Timer callback to generate punch completion pulse
+ */
 static void puncher_callback(int dummy)
 {
 	tx0_pulse_io_complete();
 }
 
-/*
-	Initiate read of a 6-bit word from tape
-*/
+/**
+ * Initiate read of a 6-bit word from tape
+ */
 void tx0_io_r1l(void)
 {
 	begin_tape_read(0);
 }
 
-/*
-	Initiate read of a 18-bit word from tape (used in read-in mode)
-*/
+/**
+ * Initiate read of a 18-bit word from tape (used in read-in mode)
+ */
 void tx0_io_r3l(void)
 {
 	begin_tape_read(1);
 }
 
-/*
-	Write a 7-bit word to tape (7th bit clear)
-*/
+/**
+ * Write a 7-bit word to tape (7th bit clear)
+ */
 void tx0_io_p6h(void)
 {
 	int ac;
@@ -409,9 +412,9 @@ void tx0_io_p6h(void)
 	timer_adjust(tape_puncher.timer, TIME_IN_MSEC(15.8), 0, 0.);
 }
 
-/*
-	Write a 7-bit word to tape (7th bit set)
-*/
+/**
+ * Write a 7-bit word to tape (7th bit set)
+ */
 void tx0_io_p7h(void)
 {
 	int ac;
@@ -426,15 +429,15 @@ void tx0_io_p7h(void)
 
 
 /*
-	Typewriter handling
+ * Typewriter handling
+ *
+ * The alphanumeric on-line typewriter is a standard device on tx-0: it can
+ * both handle keyboard input and print output text.
+ */
 
-	The alphanumeric on-line typewriter is a standard device on tx-0: it can
-	both handle keyboard input and print output text.
-*/
-
-/*
-	Open a file for typewriter output
-*/
+/**
+ * Open a file for typewriter output
+ */
 DEVICE_LOAD(tx0_typewriter)
 {
 	/* open file */
@@ -448,9 +451,9 @@ DEVICE_UNLOAD(tx0_typewriter)
 	typewriter.fd = NULL;
 }
 
-/*
-	Write a character to typewriter
-*/
+/**
+ * Write a character to typewriter
+ */
 static void typewriter_out(UINT8 data)
 {
 	tx0_typewriter_drawchar(data);
@@ -458,18 +461,18 @@ static void typewriter_out(UINT8 data)
 		mame_fwrite(typewriter.fd, & data, 1);
 }
 
-/*
-	timer callback to generate typewriter completion pulse
-*/
+/**
+ * Timer callback to generate typewriter completion pulse
+ */
 static void prt_callback(int dummy)
 {
 	(void) dummy;
 	tx0_pulse_io_complete();
 }
 
-/*
-	prt io callback
-*/
+/**
+ * Prt io callback
+ */
 void tx0_io_prt(void)
 {
 	int ac;
@@ -485,18 +488,18 @@ void tx0_io_prt(void)
 }
 
 
-/*
-	timer callback to generate crt completion pulse
-*/
+/**
+ * Timer callback to generate crt completion pulse
+ */
 static void dis_callback(int dummy)
 {
 	(void) dummy;
 	tx0_pulse_io_complete();
 }
 
-/*
-	Plot one point on crt
-*/
+/**
+ * Plot one point on crt
+ */
 void tx0_io_dis(void)
 {
 	int ac;
@@ -512,16 +515,13 @@ void tx0_io_dis(void)
 }
 
 
-/*
-	Magtape support
-
-	Magtape format:
-
-	7-track tape, 6-bit data, 1-bit parity
-
-	
-*/
-
+/**
+ * Magtape support
+ *
+ * Magtape format:
+ *
+ * 7-track tape, 6-bit data, 1-bit parity
+ */
 static void schedule_select(void)
 {
 	double delay = 0.0;
@@ -573,9 +573,9 @@ DEVICE_INIT( tx0_magtape )
 	return INIT_PASS;
 }
 
-/*
-	Open a magnetic tape image
-*/
+/**
+ * Open a magnetic tape image
+ */
 DEVICE_LOAD( tx0_magtape )
 {
 	magtape.fd = file;
@@ -583,9 +583,11 @@ DEVICE_LOAD( tx0_magtape )
 	magtape.irg_pos = MTIRGP_END;
 
 	/* restart IO when necessary */
-	/* note that this function may be called before tx0_init_machine, therefore
-	before magtape.timer is allocated.  We must not call timer_enable with a
-	NULL parameter! */
+	/*
+	 * note that this function may be called before tx0_init_machine, therefore
+	 * before magtape.timer is allocated.  We must not call timer_enable with a
+	 * NULL parameter!
+	 */
 	if (magtape.timer)
 	{
 		if (magtape.state == MTS_SELECTING)
@@ -633,8 +635,11 @@ static void magtape_callback(int dummy)
 			mar = cpunum_get_reg(0, TX0_MAR);
 
 			if ((mar & 03) != 1)
-			{	/* unimplemented device: remain in unselected state and set rwc
-				flag? */
+			{
+			/*
+			 * unimplemented device: remain in unselected state and set rwc
+			 * flag?
+			 */
 				cpunum_set_reg(0, TX0_PF, cpunum_get_reg(0, TX0_PF) | PF_RWC);
 			}
 			else
@@ -715,23 +720,29 @@ static void magtape_callback(int dummy)
 				switch (magtape.u.backspace_state)
 				{
 				case MTBSS_STATE0:
-					/* STATE0 -> initial interrecord gap, longitudinal parity;
-					if longitudinal parity was all 0s, gap between longitudinal
-					parity and data, first byte of data */
+					/*
+					 * STATE0 -> initial interrecord gap, longitudinal parity;
+					 * if longitudinal parity was all 0s, gap between longitudinal
+					 * parity and data, first byte of data
+					 */
 					if (buf != 0)
 						magtape.u.backspace_state = MTBSS_STATE1;
 					break;
 				case MTBSS_STATE1:
-					/* STATE1 -> first byte of gap between longitudinal parity and
-					data, second byte of data */
+					/*
+					 * STATE1 -> first byte of gap between longitudinal parity and
+					 * data, second byte of data
+					 */
 					if (buf == 0)
 						magtape.u.backspace_state = MTBSS_STATE2;
 					else
 						magtape.u.backspace_state = MTBSS_STATE5;
 					break;
 				case MTBSS_STATE2:
-					/* STATE2 -> second byte of gap between longitudinal parity and
-					data */
+					/*
+					 * STATE2 -> second byte of gap between longitudinal parity and
+					 * data
+					 */
 					if (buf == 0)
 						magtape.u.backspace_state = MTBSS_STATE3;
 					else
@@ -742,8 +753,10 @@ static void magtape_callback(int dummy)
 					}
 					break;
 				case MTBSS_STATE3:
-					/* STATE3 -> third byte of gap between longitudinal parity and
-					data */
+					/*
+					 * STATE3 -> third byte of gap between longitudinal parity and
+					 * data
+					 */
 					if (buf == 0)
 						magtape.u.backspace_state = MTBSS_STATE4;
 					else
@@ -754,8 +767,10 @@ static void magtape_callback(int dummy)
 					}
 					break;
 				case MTBSS_STATE4:
-					/* STATE4 -> first byte of data word, first byte of
-					interrecord gap after data */
+					/*
+					 * STATE4 -> first byte of data word, first byte of
+					 * interrecord gap after data
+					 */
 					if (buf == 0)
 					{
 						if (magtape.long_parity)
@@ -800,10 +815,12 @@ static void magtape_callback(int dummy)
 		case 1:	/* read */
 			if (mame_fread(magtape.fd, &buf, 1) != 1)
 			{	/* I/O error or EOF? */
-				/* The MAME fileio layer makes it very hard to make the
-				difference...  MAME seems to assume that I/O errors never
-				happen, whereas it is really easy to cause one by
-				deconnecting an external drive the image is located on!!! */
+				/*
+				 * The MAME fileio layer makes it very hard to make the
+				 * difference...  MAME seems to assume that I/O errors never
+				 * happen, whereas it is really easy to cause one by
+				 * deconnecting an external drive the image is located on!!!
+				 */
 				UINT64 offs;
 				offs = mame_ftell(magtape.fd);
 				if (mame_fseek(magtape.fd, 0, SEEK_END) || (offs != mame_ftell(magtape.fd)))
@@ -813,8 +830,10 @@ static void magtape_callback(int dummy)
 				}
 				else
 				{	/* end of tape -> ??? */
-					/* maybe we run past end of tape, so that tape is ejected from
-					upper reel and unit becomes unavailable??? */
+					/*
+					 * maybe we run past end of tape, so that tape is ejected from
+					 * upper reel and unit becomes unavailable???
+					 */
 					/* Or do we stop at EOT mark??? */
 					magtape.state = MTS_UNSELECTING;
 					cpunum_set_reg(0, TX0_PF, cpunum_get_reg(0, TX0_PF) | PF_EOT);
@@ -890,8 +909,10 @@ static void magtape_callback(int dummy)
 					magtape.u.read.state = MTRDS_STATE3;
 					break;
 				case MTRDS_STATE3:
-					/* STATE3 -> first byte of new word of data, or first byte
-					of gap between data and longitudinal parity */
+					/*
+					 * STATE3 -> first byte of new word of data, or first byte
+					 * of gap between data and longitudinal parity
+					 */
 					if (buf != 0)
 					{
 						magtape.u.read.state = MTRDS_STATE1;
@@ -908,8 +929,10 @@ static void magtape_callback(int dummy)
 						magtape.u.read.state = MTRDS_STATE4;
 					break;
 				case MTRDS_STATE4:
-					/* STATE4 -> second byte of gap between data and
-					longitudinal parity */
+					/*
+					 * STATE4 -> second byte of gap between data and
+					 * longitudinal parity
+					 */
 					if (buf != 0)
 					{
 						logerror("tape seems to be corrupt\n");
@@ -921,8 +944,10 @@ static void magtape_callback(int dummy)
 					break;
 
 				case MTRDS_STATE5:
-					/* STATE5 -> third byte of gap between data and
-					longitudinal parity */
+					/*
+					 * STATE5 -> third byte of gap between data and
+					 * longitudinal parity
+					 */
 					if (buf != 0)
 					{
 						logerror("tape seems to be corrupt\n");
@@ -939,8 +964,10 @@ static void magtape_callback(int dummy)
 					if (magtape.long_parity)
 					{
 						logerror("invalid longitudinal parity\n");
-						/* no idea if the original tx-0 magtape controller
-						checks parity, but can't harm if we do */
+						/*
+						 * no idea if the original tx-0 magtape controller
+						 * checks parity, but can't harm if we do
+						 */
 						cpunum_set_reg(0, TX0_PF, cpunum_get_reg(0, TX0_PF) | PF_PC);
 					}
 					/* set EOR and unselect... */
@@ -1090,11 +1117,11 @@ void tx0_io_cpy(void)
 }
 
 
-/*
-	callback which is called when reset line is pulsed
-
-	IO devices should reset
-*/
+/**
+ * Callback which is called when reset line is pulsed
+ *
+ * IO devices should reset
+ */
 void tx0_io_reset_callback(void)
 {
 	tape_reader.rcl = tape_reader.rc = 0;
@@ -1112,9 +1139,9 @@ void tx0_io_reset_callback(void)
 }
 
 
-/*
-	typewriter keyboard handler
-*/
+/**
+ * Typewriter keyboard handler
+ */
 static void tx0_keyboard(void)
 {
 	int i;
@@ -1139,8 +1166,10 @@ static void tx0_keyboard(void)
 				;
 			charcode = (i << 4) + j;
 			/* shuffle and insert data into LR */
-			/* BTW, I am not sure how the char code is combined with the
-			previous LR */
+			/*
+			 * BTW, I am not sure how the char code is combined with the
+			 * previous LR
+			 */
 			lr = (1 << 17) | ((charcode & 040) << 10) | ((charcode & 020) << 8) | ((charcode & 010) << 6) | ((charcode & 004) << 4) | ((charcode & 002) << 2) | ((charcode & 001) << 1);
 			/* write modified LR */
 			cpunum_set_reg(0, TX0_LR, lr);
@@ -1153,9 +1182,9 @@ static void tx0_keyboard(void)
 		old_typewriter_keys[i] = typewriter_keys[i];
 }
 
-/*
-	Not a real interrupt - just handle keyboard input
-*/
+/**
+ * Not a real interrupt - just handle keyboard input
+ */
 INTERRUPT_GEN( tx0_interrupt )
 {
 	int control_keys;

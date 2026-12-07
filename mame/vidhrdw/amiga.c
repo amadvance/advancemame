@@ -1,23 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi, Mariusz Wojcieszek, Aaron Giles
-/***************************************************************************
-
-    Amiga hardware
-
-    Driver by: Ernesto Corvi, Mariusz Wojcieszek, Aaron Giles
-
-***************************************************************************/
+/*
+ * Amiga hardware
+ *
+ * Driver by: Ernesto Corvi, Mariusz Wojcieszek, Aaron Giles
+ */
 
 #include "driver.h"
 #include "includes/amiga.h"
 
 
-
-/*************************************
- *
- *  Debugging
- *
- *************************************/
 
 #define LOG_COPPER			0
 #define GUESS_COPPER_OFFSET	0
@@ -25,21 +17,9 @@
 
 
 
-/*************************************
- *
- *  Macros
- *
- *************************************/
-
 #define COPPER_CYCLES_TO_PIXELS(x)		(4 * (x))
 
 
-
-/*************************************
- *
- *  Statics
- *
- *************************************/
 
 /* sprite states */
 static UINT8 sprite_comparitor_enable_mask;
@@ -66,12 +46,6 @@ static int wait_offset = 3;
 #endif
 
 
-
-/*************************************
- *
- *  Tables
- *
- *************************************/
 
 /* expand an 8-bit bit pattern into 16 bits, every other bit */
 static const UINT16 expand_byte[256] =
@@ -116,12 +90,6 @@ static UINT8 separate_bitplanes[2][64];
 
 
 
-/*************************************
- *
- *  4-4-4 palette init
- *
- *************************************/
-
 PALETTE_INIT( amiga )
 {
 	int i;
@@ -131,12 +99,6 @@ PALETTE_INIT( amiga )
 }
 
 
-
-/*************************************
- *
- *  Video startup
- *
- *************************************/
 
 VIDEO_START( amiga )
 {
@@ -157,24 +119,12 @@ VIDEO_START( amiga )
 
 
 
-/*************************************
- *
- *  Beam position
- *
- *************************************/
-
 UINT32 amiga_gethvpos(void)
 {
 	return (last_scanline << 8) | (cpu_gethorzbeampos() >> 1);
 }
 
 
-
-/*************************************
- *
- *  Copper emulation
- *
- *************************************/
 
 void copper_setpc(UINT32 pc)
 {
@@ -311,12 +261,6 @@ static int copper_execute_next(int xpos)
 
 
 
-/*************************************
- *
- *  External sprite controls
- *
- *************************************/
-
 void amiga_sprite_dma_reset(int which)
 {
 	sprite_dma_reload_mask |= 1 << which;
@@ -336,12 +280,6 @@ void amiga_sprite_enable_comparitor(int which, int enable)
 }
 
 
-
-/*************************************
- *
- *  Per-scanline sprite fetcher
- *
- *************************************/
 
 static void update_sprite_dma(int scanline)
 {
@@ -406,12 +344,6 @@ static void update_sprite_dma(int scanline)
 }
 
 
-
-/*************************************
- *
- *  Per-pixel sprite computations
- *
- *************************************/
 
 INLINE UINT32 interleave_sprite_data(UINT16 lobits, UINT16 hibits)
 {
@@ -480,11 +412,12 @@ static int get_sprite_pixel(int x)
 		for (pair = 0; pixels; pair++, pixels >>= 4)
 			if (pixels & 0x0f)
 			{
-				/* final result is:
-                    topmost sprite color in bits 0-5
-                    sprite present bitmask in bits 6-9
-                    topmost sprite pair index in bits 10-11
-                */
+				/*
+				 * final result is:
+				 *  topmost sprite color in bits 0-5
+				 *  sprite present bitmask in bits 6-9
+				 *  topmost sprite pair index in bits 10-11
+				 */
 
 				/* attached case */
 				if (CUSTOM_REG(REG_SPR1CTL + 8 * pair) & 0x0080)
@@ -504,12 +437,6 @@ static int get_sprite_pixel(int x)
 }
 
 
-
-/*************************************
- *
- *  Bitplane assembly
- *
- *************************************/
 
 INLINE UINT8 assemble_odd_bitplanes(int planes, int obitoffs)
 {
@@ -542,12 +469,6 @@ INLINE UINT8 assemble_even_bitplanes(int planes, int ebitoffs)
 
 
 
-/*************************************
- *
- *  Hold and modify pixel computations
- *
- *************************************/
-
 INLINE int update_ham(int newpix)
 {
 	switch (newpix >> 4)
@@ -572,12 +493,6 @@ INLINE int update_ham(int newpix)
 }
 
 
-
-/*************************************
- *
- *  Single scanline rasterizer
- *
- *************************************/
 
 void amiga_render_scanline(int scanline)
 {

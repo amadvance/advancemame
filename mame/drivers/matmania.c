@@ -1,26 +1,24 @@
 // license:BSD-3-Clause
 // copyright-holders:Brad Oliver
-/***************************************************************************
-
-Mat Mania
-Memetron, 1985
-(copyright Taito, licensed by Technos, distributed by Memetron)
-
-driver by Brad Oliver
-
-MAIN BOARD:
-
-0000-0fff RAM
-1000-13ff Video RAM
-1400-17ff Attribute RAM
-1800-1fff ?? Only used in self-test ??
-2000-21ff Background video RAM #1
-2200-23ff Background attribute RAM #1
-2400-25ff Background video RAM #2
-2600-27ff Background attribute RAM #2
-4000-ffff ROM
-
-***************************************************************************/
+/*
+ * Mat Mania
+ * Memetron, 1985
+ * (copyright Taito, licensed by Technos, distributed by Memetron)
+ *
+ * driver by Brad Oliver
+ *
+ * MAIN BOARD:
+ *
+ * 0000-0fff RAM
+ * 1000-13ff Video RAM
+ * 1400-17ff Attribute RAM
+ * 1800-1fff ?? Only used in self-test ??
+ * 2000-21ff Background video RAM #1
+ * 2200-23ff Background attribute RAM #1
+ * 2400-25ff Background video RAM #2
+ * 2600-27ff Background attribute RAM #2
+ * 4000-ffff ROM
+ */
 
 #include "driver.h"
 #include "cpu/m6502/m6502.h"
@@ -103,7 +101,6 @@ static ADDRESS_MAP_START( matmania_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x3000, 0x3000) AM_WRITE(MWA8_RAM) AM_BASE(&matmania_pageselect)
 	AM_RANGE(0x3010, 0x3010) AM_WRITE(matmania_sh_command_w)
 	AM_RANGE(0x3020, 0x3020) AM_WRITE(MWA8_RAM) AM_BASE(&matmania_scroll)
-//  AM_RANGE(0x3030, 0x3030) AM_WRITE(MWA8_NOP) /* ?? */
 	AM_RANGE(0x3050, 0x307f) AM_WRITE(matmania_paletteram_w) AM_BASE(&paletteram)
 	AM_RANGE(0x4000, 0xffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
@@ -219,7 +216,7 @@ INPUT_PORTS_START( matmania )
 	PORT_DIPSETTING(   0x02, DEF_STR( Medium ) )
 	PORT_DIPSETTING(   0x01, DEF_STR( Hard ) )
 	PORT_DIPSETTING(   0x00, DEF_STR( Hardest ) )
-	PORT_DIPNAME(0x0c, 0x0c, "Tournament Time" )    // Tournament time is always 3:00, but time per 1 second is shorter.
+	PORT_DIPNAME(0x0c, 0x0c, "Tournament Time" )    /* Tournament time is always 3:00, but time per 1 second is shorter. */
 	PORT_DIPSETTING(   0x00, "2:12" )
 	PORT_DIPSETTING(   0x04, "2:24" )
 	PORT_DIPSETTING(   0x08, "2:30" )
@@ -251,7 +248,7 @@ INPUT_PORTS_START( matmania )
 	PORT_DIPNAME(0x10, 0x10, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(   0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(   0x10, DEF_STR( On ) )
-	PORT_DIPNAME(0x20, 0x00, DEF_STR( Cabinet ) )    // The default setting should be cocktail.
+	PORT_DIPNAME(0x20, 0x00, DEF_STR( Cabinet ) )    /* The default setting should be cocktail. */
 	PORT_DIPSETTING(   0x00, DEF_STR( Upright ) )
 	PORT_DIPSETTING(   0x20, DEF_STR( Cocktail ) )
 	PORT_SERVICE( 0x40, IP_ACTIVE_LOW )
@@ -382,7 +379,9 @@ MACHINE_DRIVER_END
 
 
 
-/* handler called by the 3526 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the 3526 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int linestate)
 {
 	cpunum_set_input_line(1,1,linestate);
@@ -434,12 +433,6 @@ static MACHINE_DRIVER_START( maniach )
 	MDRV_SOUND_ADD(DAC, 0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.40)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Mat Mania driver
-
-***************************************************************************/
 
 ROM_START( matmania )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */

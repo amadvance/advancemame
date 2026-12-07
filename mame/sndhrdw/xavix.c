@@ -1,30 +1,26 @@
 // license:BSD-3-Clause
 // copyright-holders:ramacat, David Haywood
-/***************************************************************************
-
-    xavix.c
-
-    XaviX Audio Renderer
-
-    - The sound core mixes up to 16 voices per sample at a fixed render rate.
-    - Each voice reads 8-bit inverted sign-magnitude PCM, with four wave modes (WM):
-        WM0: RAM wavetable            WM1: noise LFSR
-        WM2: ROM wavetable w/ loop    WM3: ROM one-shot (stops at 0x80)
-    - Phase is 18.14 fixed-point.
-    - Byte value 0x80 is a sentinel: WM2 loops to the loop position, WM3 disables the voice.
-    - Envelope Modes (VM) control per-side levels:
-        VM0: direct LA/RA registers (no clock); VM1: nibble table;
-        VM2: byte stream; VM3: exponential-ish decay.
-    - The envelope advance is driven by per-group tempo tp[0..3] and the cyclerate.
-    - The pitch bends slew the rate by +/-1 per render tick toward the wanted value.
-    - Per-voice volume = sample * voice gain(4-bit) * master volume * envelope L/R, then summed.
-    - Noise (WM1) uses a 16-bit LFSR with a fixed/nonzero seed.
-
-    Differences from MAME:
-    - The stream is generated at the sound sample rate, averaging the ticks of
-      the sequencer, instead of using the sequencer rate for the stream.
-
-***************************************************************************/
+/*
+ * XaviX Audio Renderer
+ *
+ * - The sound core mixes up to 16 voices per sample at a fixed render rate.
+ * - Each voice reads 8-bit inverted sign-magnitude PCM, with four wave modes (WM):
+ *     WM0: RAM wavetable            WM1: noise LFSR
+ *     WM2: ROM wavetable w/ loop    WM3: ROM one-shot (stops at 0x80)
+ * - Phase is 18.14 fixed-point.
+ * - Byte value 0x80 is a sentinel: WM2 loops to the loop position, WM3 disables the voice.
+ * - Envelope Modes (VM) control per-side levels:
+ *     VM0: direct LA/RA registers (no clock); VM1: nibble table;
+ *     VM2: byte stream; VM3: exponential-ish decay.
+ * - The envelope advance is driven by per-group tempo tp[0..3] and the cyclerate.
+ * - The pitch bends slew the rate by +/-1 per render tick toward the wanted value.
+ * - Per-voice volume = sample * voice gain(4-bit) * master volume * envelope L/R, then summed.
+ * - Noise (WM1) uses a 16-bit LFSR with a fixed/nonzero seed.
+ *
+ * Differences from MAME:
+ * - The stream is generated at the sound sample rate, averaging the ticks of
+ *   the sequencer, instead of using the sequencer rate for the stream.
+ */
 
 #include "driver.h"
 #include "includes/xavix.h"
@@ -83,12 +79,6 @@ static UINT8 tempo_div[4];
 static UINT8 cyclerate_div;
 static UINT8 tempo_reset_value;
 static UINT32 tick_accum;
-
-/***************************************************************************
-
-    Rates
-
-***************************************************************************/
 
 static UINT32 tempo_to_period_ticks(UINT8 tp)
 {
@@ -191,12 +181,6 @@ void xavix_sound_set_cyclerate(UINT8 value)
 	}
 }
 
-/***************************************************************************
-
-    Envelopes
-
-***************************************************************************/
-
 INLINE UINT8 fetch_env_byte_direct(int v, UINT16 addr)
 {
 	return xavix_sound_sample_read(((UINT32)voice[v].env_bank << 16) | addr);
@@ -207,7 +191,9 @@ INLINE UINT16 advance_nibble(UINT16 value)
 	return (value & 0xfff0) | ((value + 1) & 0x000f);
 }
 
-/* the level of a side from the nibble table (VM1) or from the byte stream (VM2) */
+/**
+ * The level of a side from the nibble table (VM1) or from the byte stream (VM2)
+ */
 static void step_side(int vi, int channel, int stream_mode)
 {
 	struct xavix_voice *v = &voice[vi];
@@ -314,7 +300,9 @@ static void step_envelope(int vi)
 	}
 }
 
-/* the pitch slews toward the wanted rate */
+/**
+ * The pitch slews toward the wanted rate
+ */
 static void step_pitch(int vi)
 {
 	struct xavix_voice *v = &voice[vi];
@@ -333,12 +321,6 @@ static void step_pitch(int vi)
 	else if (v->rate > target)
 		v->rate -= 1;
 }
-
-/***************************************************************************
-
-    Voices
-
-***************************************************************************/
 
 int xavix_sound_is_voice_enabled(int vi)
 {
@@ -450,12 +432,6 @@ void xavix_sound_disable_voice(int vi)
 	voice[vi].enabled = 0;
 }
 
-/***************************************************************************
-
-    Mixer registers
-
-***************************************************************************/
-
 UINT8 xavix_sound_volume_get(void)
 {
 	return mix.mastervol;
@@ -495,13 +471,9 @@ void xavix_sound_dac_control_set(UINT8 data)
 	mix.lag = data & 3;
 }
 
-/***************************************************************************
-
-    Rendering
-
-***************************************************************************/
-
-/* one tick of the sequencer, a sample of both the channels */
+/**
+ * One tick of the sequencer, a sample of both the channels
+ */
 static void render_tick(INT32 *out_l, INT32 *out_r)
 {
 	const UINT8 *visit_order = mix.dac ? MIXER_ORDER_BROADCAST : MIXER_ORDER_MULTIPLEX;

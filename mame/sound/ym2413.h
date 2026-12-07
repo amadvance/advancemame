@@ -18,16 +18,6 @@ typedef signed int		INT32;   /* signed 32bit   */
 #endif
 
 typedef stream_sample_t SAMP;
-/*
-#if (SAMPLE_BITS==16)
-typedef INT16 SAMP;
-#endif
-#if (SAMPLE_BITS==8)
-typedef INT8 SAMP;
-#endif
-*/
-
-
 
 void *YM2413Init(int clock, int rate);
 void YM2413Shutdown(void *chip);

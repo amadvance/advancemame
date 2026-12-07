@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-    pc_turbo.c
-
-	The PC "turbo" button
-
-**********************************************************************/
+/*
+ * The PC "turbo" button
+ */
 
 #include "driver.h"
 #include "pc_turbo.h"

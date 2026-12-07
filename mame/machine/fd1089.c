@@ -1,65 +1,62 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Andreas Naive, Charles MacDonald
-/***************************************************************************
-
-Hitachi FD1089A/FD1089B encryption emulation
-
-Decryption tables provided by Charles MacDonald
-Decryption algorithm by Nicola Salmoria
-
-The FD1089 is a 680000 with built-in encryption.
-It contains some battery-backed RAM, when the battery dies the CPU stops
-working.
-
-Both opcodes and data are encrypted, using different (but related) tables.
-Decryption works on 16-bit words, but only 8 bits are affected, the other 8 are
-left untouched. Opcodes are always encrypted; data can be not encrypted, this
-is necessary otherwise RAM would not work as expected (writing data and reading
-it back would return a different number).
-
-The FD1089A and FD1089B work in the same way, but the decryption tables are
-different. The internal RAM only contains the code of the table to use at every
-address (only 12 bits of the address are used, so the encryption repeats).
-
-The FD1089 design is clearly derived from the MC8123. The MC8123 is a Z80 so it
-made sense to encrypt all 8 data bits and use 12 of the 16 address bits. It makes
-a lot less sense to encrypt only half of the 16 data bits; using 12 of the 24
-address bits might be ok, but not in the way they did it. The choice of address
-bits to use was probably dictated by the need to not encrypt data in certain areas
-of the address space, so they had to include the top 8 bits of the address.
-However this means that if you pick e.g. area 000000-00FFFF, where most of the
-program code resides, just 4 address bits affect the encryption, making it very
-weak when compared to the MC8123. Out of the 16KB of internal RAM, you need less
-than 128 bytes to decrypt a whole game - the rest is not used. A waste of space
-and security. Also, since only 8 of the 16 bits are encrypted, it is very easy
-to use the unencrypted ones to search for known sequences of code or data.
-
-
-Known games that use this CPU are:
-
-CPU #   Status   Game                     Notes
---------- --- ------------------------ ------------------
-FD1089A
-317-0018  [1] Action Fighter
-317-0021? [2] Alex Kidd
-317-0022  [1] Dunk Shot
-317-0028  [2] Defense
-317-0033  [1] Alien Syndrome
-317-0167  [2] Aurail
-
-FD1089B
-317-0013A [1] Enduro Racer
-317-0024  [2] Time Scanner             FD1089B 6J2 317-0024
-317-0027  [2] SDI
-317-0034  [1] Super Hang-On
-317-0168  [1] Aurail
-317-5021  [3] Sukeban Jansi Ryuko
-
-[1] Complete
-[2] Partial tables derived by comparison with unencrypted version
-[3] Partial tables derived staring at the ROMs intensely
-
-***************************************************************************/
+/*
+ * Hitachi FD1089A/FD1089B encryption emulation
+ *
+ * Decryption tables provided by Charles MacDonald
+ * Decryption algorithm by Nicola Salmoria
+ *
+ * The FD1089 is a 680000 with built-in encryption.
+ * It contains some battery-backed RAM, when the battery dies the CPU stops
+ * working.
+ *
+ * Both opcodes and data are encrypted, using different (but related) tables.
+ * Decryption works on 16-bit words, but only 8 bits are affected, the other 8 are
+ * left untouched. Opcodes are always encrypted; data can be not encrypted, this
+ * is necessary otherwise RAM would not work as expected (writing data and reading
+ * it back would return a different number).
+ *
+ * The FD1089A and FD1089B work in the same way, but the decryption tables are
+ * different. The internal RAM only contains the code of the table to use at every
+ * address (only 12 bits of the address are used, so the encryption repeats).
+ *
+ * The FD1089 design is clearly derived from the MC8123. The MC8123 is a Z80 so it
+ * made sense to encrypt all 8 data bits and use 12 of the 16 address bits. It makes
+ * a lot less sense to encrypt only half of the 16 data bits; using 12 of the 24
+ * address bits might be ok, but not in the way they did it. The choice of address
+ * bits to use was probably dictated by the need to not encrypt data in certain areas
+ * of the address space, so they had to include the top 8 bits of the address.
+ * However this means that if you pick e.g. area 000000-00FFFF, where most of the
+ * program code resides, just 4 address bits affect the encryption, making it very
+ * weak when compared to the MC8123. Out of the 16KB of internal RAM, you need less
+ * than 128 bytes to decrypt a whole game - the rest is not used. A waste of space
+ * and security. Also, since only 8 of the 16 bits are encrypted, it is very easy
+ * to use the unencrypted ones to search for known sequences of code or data.
+ *
+ * Known games that use this CPU are:
+ *
+ * CPU #   Status   Game                     Notes
+ * --------- --- ------------------------ ------------------
+ * FD1089A
+ * 317-0018  [1] Action Fighter
+ * 317-0021? [2] Alex Kidd
+ * 317-0022  [1] Dunk Shot
+ * 317-0028  [2] Defense
+ * 317-0033  [1] Alien Syndrome
+ * 317-0167  [2] Aurail
+ *
+ * FD1089B
+ * 317-0013A [1] Enduro Racer
+ * 317-0024  [2] Time Scanner             FD1089B 6J2 317-0024
+ * 317-0027  [2] SDI
+ * 317-0034  [1] Super Hang-On
+ * 317-0168  [1] Aurail
+ * 317-5021  [3] Sukeban Jansi Ryuko
+ *
+ * [1] Complete
+ * [2] Partial tables derived by comparison with unencrypted version
+ * [3] Partial tables derived staring at the ROMs intensely
+ */
 
 #include "driver.h"
 

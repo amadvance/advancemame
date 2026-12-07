@@ -1,42 +1,37 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese, David Haywood, Mike Green
 /*
-G4001
-Diamond Derby - Electrocoin on an SNK board
-
-this seems to be a gambling game, it will
-probably be removed once the driver works
-
-SNK/Electrocoin 1987
-
---------------------------------------------
-G4001UP01
-
-SWA SWB   C1        DD1
-                    DD2
-
-                6116              DD4
-                          Z80     DD5
-                                  DD6
-                          DD3     6116
-             8910  Z80    6116    6116
-
----------------------------------------------
-G4001UP02
-
-DD7  DD11  DD15           K1
-DD8  DD12  DD16                   DD19
-DD9  DD13  DD17                   DD20
-DD10 DD14  DD18     H5            DD21
-
-
-                                  DD22
-                                  DD23
- 2114                  2148 2148
- 2114              H10
-
-
-*/
+ * G4001
+ * Diamond Derby - Electrocoin on an SNK board
+ *
+ * this seems to be a gambling game, it will
+ * probably be removed once the driver works
+ *
+ * SNK/Electrocoin 1987
+ *
+ * G4001UP01
+ *
+ * SWA SWB   C1        DD1
+ *                     DD2
+ *
+ *                 6116              DD4
+ *                           Z80     DD5
+ *                                   DD6
+ *                           DD3     6116
+ *              8910  Z80    6116    6116
+ *
+ * G4001UP02
+ *
+ * DD7  DD11  DD15           K1
+ * DD8  DD12  DD16                   DD19
+ * DD9  DD13  DD17                   DD20
+ * DD10 DD14  DD18     H5            DD21
+ *
+ *                                   DD22
+ *                                   DD23
+ *  2114                  2148 2148
+ *  2114              H10
+ */
 
 #include "driver.h"
 
@@ -226,11 +221,11 @@ ROM_START( dmndrby )
 	ROM_LOAD( "dd20.n3", 0x02000, 0x02000, CRC(1497e52f) SHA1(f08c20c97c8d2148fcc705297cf1129bc65c9b83) )
 	ROM_LOAD( "dd21.n4", 0x04000, 0x02000, CRC(87605d44) SHA1(c985fb15eac7bcc89e92909cf588b5982d0cabd0) )
 
-	ROM_REGION( 0x4000, REGION_USER1, 0 ) // something else
+	ROM_REGION( 0x4000, REGION_USER1, 0 ) /* something else */
 	ROM_LOAD( "dd22.n6", 0x00000, 0x02000, CRC(db6b13fc) SHA1(3415deb2ffa86679e4f8abb644b75963e5368ba0) )
 	ROM_LOAD( "dd23.n7", 0x02000, 0x02000, CRC(595fdb9b) SHA1(133d227bb156be52337da974e37973b049722e49) )
 
-	ROM_REGION( 0x520, REGION_USER2, 0 ) // proms
+	ROM_REGION( 0x520, REGION_USER2, 0 ) /* proms */
 	ROM_LOAD( "ddprom1.c1", 0x0000, 0x0100, CRC(e1c2fa1b) SHA1(6b8b0b2c1ac4b2796070452c923ba96dd8b29048) )
 	ROM_LOAD( "ddprom2.j5", 0x0100, 0x0100, CRC(3e5402dc) SHA1(2f497333f49064c54995cec8919f3aebdc17e977) )
 	ROM_LOAD( "ddprom4.h10",0x0200, 0x0100, CRC(7280f000) SHA1(bfad2b547b8abe6c67928bec08e7d00431c539d5) )
@@ -271,13 +266,13 @@ ROM_START( dmndrbya )
 	ROM_LOAD( "dd20.n3", 0x02000, 0x02000, CRC(1497e52f) SHA1(f08c20c97c8d2148fcc705297cf1129bc65c9b83) )
 	ROM_LOAD( "dd21.n4", 0x04000, 0x02000, CRC(87605d44) SHA1(c985fb15eac7bcc89e92909cf588b5982d0cabd0) )
 
-	ROM_REGION( 0x4000, REGION_USER1, 0 ) // something else
+	ROM_REGION( 0x4000, REGION_USER1, 0 ) /* something else */
 	ROM_LOAD( "dd22.n6", 0x00000, 0x02000, CRC(db6b13fc) SHA1(3415deb2ffa86679e4f8abb644b75963e5368ba0) )
 	ROM_LOAD( "dd23.n7", 0x02000, 0x02000, CRC(595fdb9b) SHA1(133d227bb156be52337da974e37973b049722e49) )
 
-	ROM_REGION( 0x520, REGION_USER2, 0 ) // proms
+	ROM_REGION( 0x520, REGION_USER2, 0 ) /* proms */
 	ROM_LOAD( "ddprom1.c1", 0x0000, 0x0100, CRC(e1c2fa1b) SHA1(6b8b0b2c1ac4b2796070452c923ba96dd8b29048) )
-	ROM_LOAD( "ddprom2.j5", 0x0100, 0x0100, CRC(3e5402dc) SHA1(2f497333f49064c54995cec8919f3aebdc17e977) ) // wasn't in this set
+	ROM_LOAD( "ddprom2.j5", 0x0100, 0x0100, CRC(3e5402dc) SHA1(2f497333f49064c54995cec8919f3aebdc17e977) ) /* wasn't in this set */
 	ROM_LOAD( "ddprom4.h10",0x0200, 0x0100, CRC(7280f000) SHA1(bfad2b547b8abe6c67928bec08e7d00431c539d5) )
 	ROM_LOAD( "ddprom5.k1", 0x0300, 0x0100, CRC(15edbdac) SHA1(298640afb24830d32f54c0c7c5960d777f51f2bd) )
 	ROM_LOAD( "ddprom6.m12",0x0400, 0x0100, CRC(7f677b7d) SHA1(946014cb01f5954a3cb196796741ee174a0de641) )

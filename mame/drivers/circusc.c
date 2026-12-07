@@ -1,19 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria,Chris Hardy, Couriersud
-/***************************************************************************
-
-        Circus Charlie   GX380 (c) 1984 Konami
-
-         Upper board PWB (B)3000148  - OSC 14.31818MHz
-         Lower board PWB (A)3000161  - OSC 18432.00KHz
-
-
-Based on drivers from Juno First emulator by Chris Hardy (chrish@kcbbs.gen.nz)
-
-To enter service mode, keep 1&2 pressed on reset
-
-
-***************************************************************************/
+/*
+ *         Circus Charlie   GX380 (c) 1984 Konami
+ *
+ *          Upper board PWB (B)3000148  - OSC 14.31818MHz
+ *          Lower board PWB (A)3000161  - OSC 18432.00KHz
+ *
+ * Based on drivers from Juno First emulator by Chris Hardy (chrish@kcbbs.gen.nz)
+ *
+ * To enter service mode, keep 1&2 pressed on reset
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -288,12 +284,6 @@ static MACHINE_DRIVER_START( circusc )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( circusc )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for code */

@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Uki
-/******************************************************************************
-
-Markham (c) 1983 Sun Electronics
-
-Video hardware driver by Uki
-
-    17/Jun/2001 -
-
-******************************************************************************/
+/*
+ * Markham (c) 1983 Sun Electronics
+ *
+ * Video hardware driver by Uki
+ *
+ *     17/Jun/2001 -
+ */
 
 #include "driver.h"
 

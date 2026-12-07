@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Richard Davies
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 #include "phoenix.h"
@@ -25,28 +21,25 @@ static UINT8 survival_input_readc;
 static tilemap *fg_tilemap, *bg_tilemap;
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Phoenix has two 256x4 palette PROMs, one containing the high bits and the
-  other the low bits (2x2x2 color space).
-  The palette PROMs are connected to the RGB output this way:
-
-  bit 3 --
-        -- 270 ohm resistor  -- GREEN
-        -- 270 ohm resistor  -- BLUE
-  bit 0 -- 270 ohm resistor  -- RED
-
-  bit 3 --
-        -- GREEN
-        -- BLUE
-  bit 0 -- RED
-
-  plus 270 ohm pullup and pulldown resistors on all lines
-
-***************************************************************************/
-
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Phoenix has two 256x4 palette PROMs, one containing the high bits and the
+ * other the low bits (2x2x2 color space).
+ * The palette PROMs are connected to the RGB output this way:
+ *
+ * bit 3 --
+ *       -- 270 ohm resistor  -- GREEN
+ *       -- 270 ohm resistor  -- BLUE
+ * bit 0 -- 270 ohm resistor  -- RED
+ *
+ * bit 3 --
+ *       -- GREEN
+ *       -- BLUE
+ * bit 0 -- RED
+ *
+ * plus 270 ohm pullup and pulldown resistors on all lines
+ */
 PALETTE_INIT( phoenix )
 {
 	int i;
@@ -175,12 +168,6 @@ PALETTE_INIT( pleiads )
 	}
 }
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_fg_tile_info(int tile_index)
 {
 	int code;
@@ -206,12 +193,9 @@ static void get_bg_tile_info(int tile_index)
 }
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( phoenix )
 {
 	videoram_pg1 = auto_malloc(0x1000);
@@ -240,12 +224,6 @@ VIDEO_START( phoenix )
 	return 0;
 }
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( phoenix_videoram_w )
 {
@@ -305,9 +283,11 @@ WRITE8_HANDLER( pleiads_videoreg_w )
 	}
 
 
-	/* the palette table is at $0420-$042f and is set by $06bc.
-       Four palette changes by level.  The palette selection is
-       wrong, but the same paletter is used for both layers. */
+	/*
+	 * the palette table is at $0420-$042f and is set by $06bc.
+	 * Four palette changes by level.  The palette selection is
+	 * wrong, but the same paletter is used for both layers.
+	 */
 
     if (palette_bank != ((data >> 1) & 3))
 	{
@@ -441,12 +421,6 @@ MACHINE_RESET( survival )
 	survival_input_latches[0] = survival_input_latches[1] = 0;
 	cpunum_set_info_int(0,CPUINFO_INT_I8085_SID,0);
 }
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 VIDEO_UPDATE( phoenix )
 {

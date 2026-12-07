@@ -1,39 +1,37 @@
 // license:BSD-3-Clause
 // copyright-holders:Manuel Abadia
-/***************************************************************************
-                    Gaelco Sound Hardware
-
-                By Manuel Abadia <manu@teleline.es>
-
-CG-1V/GAE1 (Gaelco custom GFX & Sound chip):
-    The CG-1V/GAE1 can handle up to 7 stereo channels.
-    The chip output is connected to a TDA1543 (16 bit DAC).
-
-Registers per channel:
-======================
-    Word | Bit(s)            | Description
-    -----+-FEDCBA98-76543210-+--------------------------
-      0  | xxxxxxxx xxxxxxxx | not used?
-      1  | xxxx---- -------- | left channel volume (0x00..0x0f)
-      1  | ----xxxx -------- | right channel volume (0x00..0x0f)
-      1  | -------- xxxx---- | sample type (0x0c = PCM 8 bits mono, 0x08 = PCM 8 bits stereo)
-      1  | -------- ----xxxx | ROM Bank
-      2  | xxxxxxxx xxxxxxxx | sample end position
-      3  | xxxxxxxx xxxxxxxx | remaining bytes to play
-
-      the following are used only when looping (usually used for music)
-
-      4  | xxxxxxxx xxxxxxxx | not used?
-      5  | xxxx---- -------- | left channel volume (0x00..0x0f)
-      5  | ----xxxx -------- | right channel volume (0x00..0x0f)
-      5  | -------- xxxx---- | sample type (0x0c = PCM 8 bits mono, 0x08 = PCM 8 bits stereo)
-      5  | -------- ----xxxx | ROM Bank
-      6  | xxxxxxxx xxxxxxxx | sample end position
-      7  | xxxxxxxx xxxxxxxx | remaining bytes to play
-
-    The samples are played from (end position + length) to (end position)!
-
-***************************************************************************/
+/*
+ *                     Gaelco Sound Hardware
+ *
+ *                 By Manuel Abadia <manu@teleline.es>
+ *
+ * CG-1V/GAE1 (Gaelco custom GFX & Sound chip):
+ *     The CG-1V/GAE1 can handle up to 7 stereo channels.
+ *     The chip output is connected to a TDA1543 (16 bit DAC).
+ *
+ * Registers per channel:
+ *     Word | Bit(s)            | Description
+ *     -----+-FEDCBA98-76543210-+--------------------------
+ *       0  | xxxxxxxx xxxxxxxx | not used?
+ *       1  | xxxx---- -------- | left channel volume (0x00..0x0f)
+ *       1  | ----xxxx -------- | right channel volume (0x00..0x0f)
+ *       1  | -------- xxxx---- | sample type (0x0c = PCM 8 bits mono, 0x08 = PCM 8 bits stereo)
+ *       1  | -------- ----xxxx | ROM Bank
+ *       2  | xxxxxxxx xxxxxxxx | sample end position
+ *       3  | xxxxxxxx xxxxxxxx | remaining bytes to play
+ *
+ *       the following are used only when looping (usually used for music)
+ *
+ *       4  | xxxxxxxx xxxxxxxx | not used?
+ *       5  | xxxx---- -------- | left channel volume (0x00..0x0f)
+ *       5  | ----xxxx -------- | right channel volume (0x00..0x0f)
+ *       5  | -------- xxxx---- | sample type (0x0c = PCM 8 bits mono, 0x08 = PCM 8 bits stereo)
+ *       5  | -------- ----xxxx | ROM Bank
+ *       6  | xxxxxxxx xxxxxxxx | sample end position
+ *       7  | xxxxxxxx xxxxxxxx | remaining bytes to play
+ *
+ *     The samples are played from (end position + length) to (end position)!
+ */
 
 #include "sndintrf.h"
 #include "streams.h"
@@ -41,10 +39,12 @@ Registers per channel:
 #include "wavwrite.h"
 
 
-//#define LOG_SOUND 1
-//#define LOG_READ_WRITES 1
-//#define LOG_WAVE  1
-//#define ALT_MIX
+/*
+ * #define LOG_SOUND 1
+ * #define LOG_READ_WRITES 1
+ * #define LOG_WAVE  1
+ * #define ALT_MIX
+ */
 
 #define GAELCO_NUM_CHANNELS 	0x07
 #define VOLUME_LEVELS 			0x10
@@ -78,12 +78,11 @@ struct GAELCOSND
 void *	wavraw;					/* raw waveform */
 #endif
 
-/*============================================================================
-                        CG-1V/GAE1 Sound Update
-
-            Writes length bytes to the sound buffer
-  ============================================================================*/
-
+/**
+ *             CG-1V/GAE1 Sound Update
+ *
+ * Writes length bytes to the sound buffer
+ */
 static void gaelco_update(void *param, stream_sample_t **inputs, stream_sample_t **buffer, int length)
 {
 	struct GAELCOSND *info = param;
@@ -187,10 +186,6 @@ static void gaelco_update(void *param, stream_sample_t **inputs, stream_sample_t
 #endif
 }
 
-/*============================================================================
-                        CG-1V/GAE1 Read Handler
-  ============================================================================*/
-
 READ16_HANDLER( gaelcosnd_r )
 {
 	struct GAELCOSND *info = sndti_token(chip_type, 0);
@@ -203,10 +198,6 @@ READ16_HANDLER( gaelcosnd_r )
 
 	return gaelco_sndregs[offset];
 }
-
-/*============================================================================
-                        CG-1V/GAE1 Write Handler
-  ============================================================================*/
 
 WRITE16_HANDLER( gaelcosnd_w )
 {
@@ -249,10 +240,6 @@ WRITE16_HANDLER( gaelcosnd_w )
 			break;
 	}
 }
-
-/*============================================================================
-                        CG-1V/GAE1 Init
-  ============================================================================*/
 
 static void *gaelcosnd_start(int sndtype, int sndindex, int clock, const void *config)
 {
@@ -307,10 +294,6 @@ static void gaelco_stop(void *chip)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void gaelco_gae1_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -324,15 +307,15 @@ void gaelco_gae1_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = gaelco_gae1_set_info;	break;
 		case SNDINFO_PTR_START:							info->start = gaelco_gae1_start;		break;
 		case SNDINFO_PTR_STOP:							info->stop = gaelco_stop;				break;
 		case SNDINFO_PTR_RESET:							/* nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "Gaelco GAE1";				break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Gaelco custom";				break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;
@@ -342,10 +325,6 @@ void gaelco_gae1_get_info(void *token, UINT32 state, sndinfo *info)
 }
 
 
-
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
 
 static void gaelco_cg1v_set_info(void *token, UINT32 state, sndinfo *info)
 {
@@ -360,15 +339,15 @@ void gaelco_cg1v_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = gaelco_cg1v_set_info;	break;
 		case SNDINFO_PTR_START:							info->start = gaelco_cg1v_start;		break;
 		case SNDINFO_PTR_STOP:							info->stop = gaelco_stop;				break;
 		case SNDINFO_PTR_RESET:							/* nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "Gaelco CG1V";				break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Gaelco custom";				break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

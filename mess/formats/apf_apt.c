@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Original author, Robbbert
-/* .APT tape images */
+/*
+ * .APT tape images
+ */
 #include "formats/apf_apt.h"
 
 #define WAVEENTRY_LOW  -32768
@@ -16,8 +18,9 @@ static INT16 xor_wave_state = WAVEENTRY_HIGH^WAVEENTRY_LOW;
 #define APF_APT_BIT_0_LENGTH ((int)(APF_WAV_FREQUENCY*0.0005))
 #define APF_APT_BIT_1_LENGTH ((int)(APF_WAV_FREQUENCY*0.001))
 
-/* 500 microsecond of bit 0 and 1000 microsecond of bit 1 */
-
+/**
+ * 500 microsecond of bit 0 and 1000 microsecond of bit 1
+ */
 static INT16 *apf_emit_level(INT16 *p, int count)
 {	
 	int i;
@@ -30,7 +33,9 @@ static INT16 *apf_emit_level(INT16 *p, int count)
 	return p;
 }
 
-/* 4 periods at 1200hz */ 
+/**
+ * 4 periods at 1200hz
+ */
 static INT16* apf_output_bit(INT16 *p, UINT8 b)
 {
 	if (b)
@@ -58,10 +63,11 @@ static int apf_get_bit_size_in_samples(UINT8 b)
 }
 
 
-/*************************************************************************************/
 static int apf_cassette_length;
 
-/* each bit in the data represents a "1" or "0" waveform */
+/**
+ * Each bit in the data represents a "1" or "0" waveform
+ */
 static int apf_cassette_calculate_size_in_samples(const UINT8 *bytes, int length)
 {
 	unsigned i;
@@ -86,8 +92,6 @@ static int apf_cassette_calculate_size_in_samples(const UINT8 *bytes, int length
 
 	return size;
 }
-
-/*************************************************************************************/
 
 static int apf_cassette_fill_wave(INT16 *buffer, int length, UINT8 *bytes)
 {

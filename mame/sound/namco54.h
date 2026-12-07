@@ -22,7 +22,6 @@
  *   D0 >--ZZZZ--'             Z                  .--|+ /
  *                             |                  |  | /|
  *                            gnd          2V >---'  |/ gnd
- *
  */
 
 struct namco_54xx_interface

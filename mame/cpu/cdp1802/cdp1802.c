@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner, Curt Coder
-/* RCA CDP1802 COSMAC */
+/*
+ * RCA CDP1802 COSMAC
+ */
 
 #include "driver.h"
 #include "state.h"
@@ -859,8 +861,10 @@ static void cdp1802_set_dmaout_line(int state)
 
 static void cdp1802_reset(void)
 {
-	/* Drivers may enter RUN immediately after a core reset, without executing
-	   a slice in RESET mode. Initialize the reset-defined registers here too. */
+	/*
+	 * Drivers may enter RUN immediately after a core reset, without executing
+	 * a slice in RESET mode. Initialize the reset-defined registers here too.
+	 */
 	I = 0;
 	N = 0;
 	Q = 0;

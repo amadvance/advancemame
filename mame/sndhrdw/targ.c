@@ -1,17 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
+/*
+ * Exidy 6502 hardware
+ */
 
-    Exidy 6502 hardware
-
-*************************************************************************/
-
-/* Sound channel usage
-   0 = CPU music,  Shoot
-   1 = Crash
-   2 = Spectar sound
-   3 = Tone generator
-*/
+/*
+ * Sound channel usage
+ * 0 = CPU music,  Shoot
+ * 1 = Crash
+ * 2 = Spectar sound
+ * 3 = Tone generator
+ */
 
 #include "driver.h"
 #include "exidy.h"

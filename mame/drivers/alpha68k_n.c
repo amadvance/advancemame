@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli, Bryan McPhail, Stephane Humbert, Angelo Salese, David Haywood
-/***************************************************************************
-
-    SNK/Alpha 68000 N based board games
-
-    Super Stingray, Kyros and Mahjong Block Jongbou hardware.
-
-***************************************************************************/
+/*
+ * SNK/Alpha 68000 N based board games
+ *
+ * Super Stingray, Kyros and Mahjong Block Jongbou hardware.
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"

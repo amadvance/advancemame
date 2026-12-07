@@ -24,67 +24,63 @@
 #endif
 
 /*
-ibm xt bios
------------
-
-fe0ac
-fe10c
-fe12b: hangs after reset
-fe15e
-fe19c
-fe2c6
- graphics adapter sync signals
-fe332
- search roms
-fe35d
- pic test
-fe38f
-fe3c6
-fe3e6
- 301 written
- expect 0xaa after reset, send when lines activated in short time
- (keyboard polling in frame interrupt is not quick enough now)
-fe424
-fe448
- i/o expansion test
-fe49c
- memory test
-fe500
- harddisk bios used
-fe55c
- disk booting
-
- f0bef
-  f0b85
-   f096d
-    disk related
-    feca0
-     prueft kanal 0 adress register (memory refresh!?)
-
-ibm pc bios
------------
-fe104
-fe165
-fe1b4
-fe205
-fe23f
-fe256
-fe363
-fe382 expansion test
-fe3c4
- memory test
-fe43b
-fe443 call fe643 keyboard test
-fe4a1 call ff979 tape!!! test
-*/
-
-
-/*************************************************************************
+ * ibm xt bios
  *
- *		PIO
- *		parallel input output
+ * fe0ac
+ * fe10c
+ * fe12b: hangs after reset
+ * fe15e
+ * fe19c
+ * fe2c6
+ *  graphics adapter sync signals
+ * fe332
+ *  search roms
+ * fe35d
+ *  pic test
+ * fe38f
+ * fe3c6
+ * fe3e6
+ *  301 written
+ *  expect 0xaa after reset, send when lines activated in short time
+ *  (keyboard polling in frame interrupt is not quick enough now)
+ * fe424
+ * fe448
+ *  i/o expansion test
+ * fe49c
+ *  memory test
+ * fe500
+ *  harddisk bios used
+ * fe55c
+ *  disk booting
  *
- *************************************************************************/
+ *  f0bef
+ *   f0b85
+ *    f096d
+ *     disk related
+ *     feca0
+ *      prueft kanal 0 adress register (memory refresh!?)
+ *
+ * ibm pc bios
+ * fe104
+ * fe165
+ * fe1b4
+ * fe205
+ * fe23f
+ * fe256
+ * fe363
+ * fe382 expansion test
+ * fe3c4
+ *  memory test
+ * fe43b
+ * fe443 call fe643 keyboard test
+ * fe4a1 call ff979 tape!!! test
+ */
+
+
+/*
+ * PIO
+ * parallel input output
+ */
 static  READ8_HANDLER  ( pc_ppi_porta_r );
 static  READ8_HANDLER  ( pc_ppi_portb_r );
 static  READ8_HANDLER  ( pc_ppi_portc_r );
@@ -92,8 +88,10 @@ static WRITE8_HANDLER ( pc_ppi_porta_w );
 static WRITE8_HANDLER ( pc_ppi_portb_w );
 static WRITE8_HANDLER ( pc_ppi_portc_w );
 
-/* PC-XT has a 8255 which is connected to keyboard and other
-status information */
+/*
+ * PC-XT has a 8255 which is connected to keyboard and other
+ * status information
+ */
 ppi8255_interface pc_ppi8255_interface =
 {
 	1,
@@ -118,14 +116,15 @@ static struct {
 	/* KB port A */
 	if (pc_ppi.keyboard_disabled)
 	{
-		/*   0  0 - no floppy drives  
-		 *   1  Not used  
-		 * 2-3  The number of memory banks on the system board  
+		/*
+		 * 0  0 - no floppy drives
+		 *   1  Not used
+		 * 2-3  The number of memory banks on the system board
 		 * 4-5  Display mode
-		 *	    11 = monochrome
+		 *      11 = monochrome
 		 *      10 - color 80x25
-		 *      01 - color 40x25  
-		 * 6-7  The number of floppy disk drives  
+		 *      01 - color 40x25
+		 * 6-7  The number of floppy disk drives
 		 */
 		data = readinputport(1);
 	}
@@ -150,10 +149,10 @@ static struct {
 {
 	int data=0xff;
 
-	data&=~0x80; // no parity error
-	data&=~0x40; // no error on expansion board
+	data&=~0x80; /* no parity error */
+	data&=~0x40; /* no error on expansion board */
 	/* KB port C: equipment flags */
-//	if (pc_port[0x61] & 0x08)
+/* if (pc_port[0x61] & 0x08) */
 	if (pc_ppi.portc_switch_high)
 	{
 		/* read hi nibble of S2 */
@@ -194,8 +193,10 @@ WRITE8_HANDLER ( pc_ppi_portc_w )
 	PIO_LOG(1,"PIO_C_w",("$%02x\n", data));
 }
 
-// damned old checkit doesn't test at standard adresses
-// will do more when I have a program supporting it
+/*
+ * damned old checkit doesn't test at standard adresses
+ * will do more when I have a program supporting it
+ */
 static struct {
 	int data[0x18];
 	mame_timer *timer;
@@ -251,21 +252,19 @@ WRITE8_HANDLER( pc_rtc_w )
 	}
 }
 
-/*************************************************************************
- *
- *		EXP
- *		expansion port
- *
- *************************************************************************/
+/*
+ * EXP
+ * expansion port
+ */
 
-// I even don't know what it is!
+/* I even don't know what it is! */
 static struct {
 	/*
-	  reg 0 ram behaviour if in
-	  reg 3 write 1 to enable it
-	  reg 4 ram behaviour ???
-	  reg 5,6 (5 hi, 6 lowbyte) ???
-	*/
+	 * reg 0 ram behaviour if in
+	 * reg 3 write 1 to enable it
+	 * reg 4 ram behaviour ???
+	 * reg 5,6 (5 hi, 6 lowbyte) ???
+	 */
 	/* selftest in ibmpc, ibmxt */
 	UINT8 reg[8];
 } pc_expansion={ { 0,0,0,0,0,0,1 } };

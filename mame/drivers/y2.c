@@ -1,18 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Wilhelmsen, R. Belmont, David Haywood
 /*
-    SI Electronics System Board Y2 (2009)
-    Emulation by Peter Wilhelmsen and R. Belmont, based on a skeleton by David Haywood
+ * SI Electronics System Board Y2 (2009)
+ * Emulation by Peter Wilhelmsen and R. Belmont, based on a skeleton by David Haywood
  */
 
 /*
-    Differences from MAME:
-
-    The existing MIPS III/IV core executes the VR5500 instruction set.
-    Devices use C handlers, timers and the CUSTOM sound interface.
-    Graphics use the shared polylgcy manager. Coin edges are sampled per frame.
-    The BIOS-only set allocates small empty NAND placeholders; it has no loader.
-    Boot entry is deferred until the CPU reset callbacks have completed.
+ * Differences from MAME:
+ *
+ * The existing MIPS III/IV core executes the VR5500 instruction set.
+ * Devices use C handlers, timers and the CUSTOM sound interface.
+ * Graphics use the shared polylgcy manager. Coin edges are sampled per frame.
+ * The BIOS-only set allocates small empty NAND placeholders; it has no loader.
+ * Boot entry is deferred until the CPU reset callbacks have completed.
  */
 #include "driver.h"
 #include "cpu/mips/mips3.h"
@@ -1159,7 +1159,9 @@ static INTERRUPT_GEN( y2_inputs )
 			y2_coin_pending[chute] = MIN(7, y2_coin_pending[chute] + 1);
 	old_coins = coins;
 }
-/* an RGB888 pixel of the display buffer, in pixel mode 'mode' */
+/**
+ * An RGB888 pixel of the display buffer, in pixel mode 'mode'
+ */
 static inline UINT32 y2_display_pixel(UINT32 word, UINT32 address, const unsigned mode)
 {
 	UINT32 p = word >> ((mode == 3) ? 0 : (address & 2) * 8);
@@ -1172,7 +1174,9 @@ static inline UINT32 y2_display_pixel(UINT32 word, UINT32 address, const unsigne
 	}
 }
 
-/* pixels x0 to x1 of the display row y (mode is a constant in each instance) */
+/**
+ * Pixels x0 to x1 of the display row y (mode is a constant in each instance)
+ */
 static inline void y2_update_row(UINT32 *dst, UINT32 base, unsigned width, int y, int x0, int x1, const unsigned mode)
 {
 	const int linear = BIT(base, 31);

@@ -1,17 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi
-/***************************************************************************
-
-  2608intf.c
-
-  The YM2608 emulator supports up to 2 chips.
-  Each chip has the following connections:
-  - Status Read / Control Write A
-  - Port Read / Data Write A
-  - Control Write B
-  - Data Write B
-
-***************************************************************************/
+/*
+ * The YM2608 emulator supports up to 2 chips.
+ * Each chip has the following connections:
+ * - Status Read / Control Write A
+ * - Port Read / Data Write A
+ * - Control Write B
+ * - Data Write B
+ */
 
 #include "sndintrf.h"
 #include "streams.h"
@@ -65,14 +61,18 @@ static const struct ssg_callbacks psgintf =
 };
 
 
-/* IRQ Handler */
+/**
+ * IRQ Handler
+ */
 static void IRQHandler(void *param,int irq)
 {
 	struct ym2608_info *info = param;
 	if(info->intf->handler) info->intf->handler(irq);
 }
 
-/* Timer overflow callback from timer.c */
+/**
+ * Timer overflow callback from timer.c
+ */
 static void timer_callback_2608_0(void *param)
 {
 	struct ym2608_info *info = param;
@@ -85,7 +85,9 @@ static void timer_callback_2608_1(void *param)
 	YM2608TimerOver(info->chip,1);
 }
 
-/* TimerHandler from fm.c */
+/**
+ * TimerHandler from fm.c
+ */
 static void TimerHandler(void *param,int c,int count,double stepTime)
 {
 	struct ym2608_info *info = param;
@@ -101,7 +103,9 @@ static void TimerHandler(void *param,int c,int count,double stepTime)
 	}
 }
 
-/* update request from fm.c */
+/**
+ * Update request from fm.c
+ */
 void YM2608UpdateRequest(void *param)
 {
 	struct ym2608_info *info = param;
@@ -176,9 +180,6 @@ static void ym2608_reset(void *token)
 	YM2608ResetChip(info->chip);
 }
 
-/************************************************/
-/* Status Read for YM2608 - Chip 0              */
-/************************************************/
 READ8_HANDLER( YM2608_status_port_0_A_r )
 {
 	struct ym2608_info *info = sndti_token(SOUND_YM2608, 0);
@@ -191,9 +192,6 @@ READ8_HANDLER( YM2608_status_port_0_B_r )
 	return YM2608Read(info->chip,2);
 }
 
-/************************************************/
-/* Status Read for YM2608 - Chip 1              */
-/************************************************/
 READ8_HANDLER( YM2608_status_port_1_A_r ) {
 	struct ym2608_info *info = sndti_token(SOUND_YM2608, 1);
 	return YM2608Read(info->chip,0);
@@ -204,26 +202,20 @@ READ8_HANDLER( YM2608_status_port_1_B_r ) {
 	return YM2608Read(info->chip,2);
 }
 
-/************************************************/
-/* Port Read for YM2608 - Chip 0                */
-/************************************************/
 READ8_HANDLER( YM2608_read_port_0_r ){
 	struct ym2608_info *info = sndti_token(SOUND_YM2608, 0);
 	return YM2608Read(info->chip,1);
 }
 
-/************************************************/
-/* Port Read for YM2608 - Chip 1                */
-/************************************************/
 READ8_HANDLER( YM2608_read_port_1_r ){
 	struct ym2608_info *info = sndti_token(SOUND_YM2608, 1);
 	return YM2608Read(info->chip,1);
 }
 
-/************************************************/
-/* Control Write for YM2608 - Chip 0            */
-/* Consists of 2 addresses                      */
-/************************************************/
+/**
+ * Control Write for YM2608 - Chip 0
+ * Consists of 2 addresses
+ */
 WRITE8_HANDLER( YM2608_control_port_0_A_w )
 {
 	struct ym2608_info *info = sndti_token(SOUND_YM2608, 0);
@@ -236,10 +228,10 @@ WRITE8_HANDLER( YM2608_control_port_0_B_w )
 	YM2608Write(info->chip,2,data);
 }
 
-/************************************************/
-/* Control Write for YM2608 - Chip 1            */
-/* Consists of 2 addresses                      */
-/************************************************/
+/**
+ * Control Write for YM2608 - Chip 1
+ * Consists of 2 addresses
+ */
 WRITE8_HANDLER( YM2608_control_port_1_A_w ){
 	struct ym2608_info *info = sndti_token(SOUND_YM2608, 1);
 	YM2608Write(info->chip,0,data);
@@ -250,10 +242,10 @@ WRITE8_HANDLER( YM2608_control_port_1_B_w ){
 	YM2608Write(info->chip,2,data);
 }
 
-/************************************************/
-/* Data Write for YM2608 - Chip 0               */
-/* Consists of 2 addresses                      */
-/************************************************/
+/**
+ * Data Write for YM2608 - Chip 0
+ * Consists of 2 addresses
+ */
 WRITE8_HANDLER( YM2608_data_port_0_A_w )
 {
 	struct ym2608_info *info = sndti_token(SOUND_YM2608, 0);
@@ -266,10 +258,10 @@ WRITE8_HANDLER( YM2608_data_port_0_B_w )
 	YM2608Write(info->chip,3,data);
 }
 
-/************************************************/
-/* Data Write for YM2608 - Chip 1               */
-/* Consists of 2 addresses                      */
-/************************************************/
+/**
+ * Data Write for YM2608 - Chip 1
+ * Consists of 2 addresses
+ */
 WRITE8_HANDLER( YM2608_data_port_1_A_w ){
 	struct ym2608_info *info = sndti_token(SOUND_YM2608, 1);
 	YM2608Write(info->chip,1,data);
@@ -279,12 +271,6 @@ WRITE8_HANDLER( YM2608_data_port_1_B_w ){
 	YM2608Write(info->chip,3,data);
 }
 
-/**************** end of file ****************/
-
-
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
 
 static void ym2608_set_info(void *token, UINT32 state, sndinfo *info)
 {
@@ -299,15 +285,15 @@ void ym2608_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = ym2608_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = ym2608_start;				break;
 		case SNDINFO_PTR_STOP:							info->stop = ym2608_stop;				break;
 		case SNDINFO_PTR_RESET:							info->reset = ym2608_reset;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "YM2608";						break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Yamaha FM";					break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

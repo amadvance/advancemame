@@ -1,172 +1,162 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Driver for Atari polygon racer games
-
-    This collection of games uses many CPUs and many boards in many
-    different combinations. There are 3 different main boards:
-
-        - the "driver" board (A045988) is the original Hard Drivin' PCB
-            - Hard Drivin'
-            - Race Drivin' Upgrade
-
-        - the "multisync" board (A046901)
-            - STUN Runner
-            - Steel Talons
-            - Hard Drivin' Compact
-            - Race Drivin' Compact
-            - Street Drivin'
-
-        - the "multisync II" board (A049852)
-            - Hard Drivin's Airborne
-
-    To first order, all of the above boards had the same basic features:
-
-        a 68010 @ 8MHz to drive the whole game
-        a TMS34010 @ 48MHz (GSP) to render the polygons and graphics
-        a TMS34012 @ 50MHz (PSP, labelled SCX6218UTP) to expand pixels
-        a TMS34010 @ 50MHz (MSP, optional) to handle in-game calculations
-
-    The original "driver" board had 1MB of VRAM. The "multisync" board
-    reduced that to 512k. The "multisync II" board went back to a full
-    MB again.
-
-    Stacked on top of the main board were two or more additional boards
-    that were accessible through an expansion bus. Each game had at least
-    an ADSP board and a sound board. Later games had additional boards for
-    extra horsepower or for communications between multiple players.
-
-    -----------------------------------------------------------------------
-
-    The ADSP board is usually the board stacked closest to the main board.
-    It also comes in four varieties, though these do not match
-    one-for-one with the main boards listed above. They are:
-
-        - the "ADSP" board (A044420)
-            - early Hard Drivin' revisions
-
-        - the "ADSP II" board (A047046)
-            - later Hard Drivin'
-            - STUN Runner
-            - Hard Drivin' Compact
-            - Race Drivin' Upgrade
-            - Race Drivin' Compact
-
-        - the "DS III" board (A049096)
-            - Steel Talons
-            - Street Drivin'
-
-        - the "DS IV" board (A051973)
-            - Hard Drivin's Airborne
-
-    These boards are the workhorses of the game. They contain a single
-    8MHz ADSP-2100 (ADSP and ADSP II) or 12MHz ADSP-2101 (DS III and DS IV)
-    chip that is responsible for all the polygon transformations, lighting,
-    and slope computations. Along with the DSP, there are several high-speed
-    serial-access ROMs and RAMs.
-
-    The "ADSP II" board is nearly identical to the original "ADSP" board
-    except that is has space for extra serial ROM data. The "DS III" is
-    an advanced design that contains space for a bunch of complex sound
-    circuitry that was not used on Steel Talons, but was used for the
-    prototype Street Drivin'. The "DS IV" looks to have the same board
-    layout as the "DS III", but the sound circuitry is actually populated.
-
-    -----------------------------------------------------------------------
-
-    Three sound boards were used:
-
-        - the "driver sound" board (A046491)
-            - Hard Drivin'
-            - Hard Drivin' Compact
-            - Race Drivin' Upgrade
-            - Race Drivin' Compact
-
-        - the "JSA II" board
-            - STUN Runner
-
-        - the "JSA IIIS" board
-            - Steel Talons
-
-    The "driver sound" board runs with a 68000 master and a TMS32010 slave
-    driving a DAC. The "JSA" boards are both standard Atari sound boards
-    with a 6502 driving a YM2151 and an OKI6295 ADPCM chip. Hard Drivin's
-    Airborne uses the "DS IV" board for its sound.
-
-    -----------------------------------------------------------------------
-
-    In addition, there were a number of supplemental boards that were
-    included with certain games:
-
-        - the "DSK" board (A047724)
-            - Race Drivin' Upgrade
-            - Race Drivin' Compact
-            - Street Drivin'
-
-        - the "DSPCOM" board (A049349)
-            - Steel Talons
-
-        - the "DSK II" board (A051028)
-            - Hard Drivin' Airborne
-
-    -----------------------------------------------------------------------
-
-    There are a total of 8 known games (plus variants) on this hardware:
-
-    Hard Drivin' Cockpit
-        - "driver" board (8MHz 68010, 2x50MHz TMS34010, 50MHz TMS34012)
-        - "ADSP" or "ADSP II" board (8MHz ADSP-2100)
-        - "driver sound" board (8MHz 68000, 20MHz TMS32010)
-
-    Hard Drivin' Compact
-        - "multisync" board (8MHz 68010, 2x50MHz TMS34010, 50MHz TMS34012)
-        - "ADSP II" board (8MHz ADSP-2100)
-        - "driver sound" board (8MHz 68000, 20MHz TMS32010)
-
-    S.T.U.N. Runner
-        - "multisync" board (8MHz 68010, 2x50MHz TMS34010, 50MHz TMS34012)
-        - "ADSP II" board (8MHz ADSP-2100)
-        - "JSA II" sound board (1.7MHz 6502, YM2151, OKI6295)
-
-    Race Drivin' Cockpit
-        - "driver" board (8MHz 68010, 50MHz TMS34010, 50MHz TMS34012)
-        - "ADSP" or "ADSP II" board (8MHz ADSP-2100)
-        - "DSK" board (40MHz DSP32C, 20MHz TMS32015)
-        - "driver sound" board (8MHz 68000, 20MHz TMS32010)
-
-    Race Drivin' Compact
-        - "multisync" board (8MHz 68010, 50MHz TMS34010, 50MHz TMS34012)
-        - "ADSP II" board (8MHz ADSP-2100)
-        - "DSK" board (40MHz DSP32C, 20MHz TMS32015)
-        - "driver sound" board (8MHz 68000, 20MHz TMS32010)
-
-    Steel Talons
-        - "multisync" board (8MHz 68010, 2x50MHz TMS34010, 50MHz TMS34012)
-        - "DS III" board (12MHz ADSP-2101)
-        - "JSA IIIS" sound board (1.7MHz 6502, YM2151, OKI6295)
-        - "DSPCOM" I/O board (10MHz ADSP-2105)
-
-    Street Drivin'
-        - "multisync" board (8MHz 68010, 50MHz TMS34010, 50MHz TMS34012)
-        - "DS III" board (12MHz ADSP-2101, plus 10MHz ADSP-2105 for sound)
-        - "DSK" board (40MHz DSP32C, 20MHz TMS32015)
-
-    Hard Drivin's Airborne (prototype)
-        - "multisync ii" main board (8MHz 68010, 50MHz TMS34010, 50MHz TMS34012)
-        - "DS IV" board (12MHz ADSP-2101, plus 2x10MHz ADSP-2105s for sound)
-        - "DSK II" board (40MHz DSP32C, 20MHz TMS32015)
-
-    BMX Heat (prototype)
-        - unknown boards ???
-
-    Police Trainer (prototype)
-        - unknown boards ???
-
-    Metal Maniax (prototype)
-        - reworked hardware that is similar but not of the same layout
-
-****************************************************************************/
+/*
+ * Driver for Atari polygon racer games
+ *
+ * This collection of games uses many CPUs and many boards in many
+ * different combinations. There are 3 different main boards:
+ *
+ *     - the "driver" board (A045988) is the original Hard Drivin' PCB
+ *         - Hard Drivin'
+ *         - Race Drivin' Upgrade
+ *
+ *     - the "multisync" board (A046901)
+ *         - STUN Runner
+ *         - Steel Talons
+ *         - Hard Drivin' Compact
+ *         - Race Drivin' Compact
+ *         - Street Drivin'
+ *
+ *     - the "multisync II" board (A049852)
+ *         - Hard Drivin's Airborne
+ *
+ * To first order, all of the above boards had the same basic features:
+ *
+ *     a 68010 @ 8MHz to drive the whole game
+ *     a TMS34010 @ 48MHz (GSP) to render the polygons and graphics
+ *     a TMS34012 @ 50MHz (PSP, labelled SCX6218UTP) to expand pixels
+ *     a TMS34010 @ 50MHz (MSP, optional) to handle in-game calculations
+ *
+ * The original "driver" board had 1MB of VRAM. The "multisync" board
+ * reduced that to 512k. The "multisync II" board went back to a full
+ * MB again.
+ *
+ * Stacked on top of the main board were two or more additional boards
+ * that were accessible through an expansion bus. Each game had at least
+ * an ADSP board and a sound board. Later games had additional boards for
+ * extra horsepower or for communications between multiple players.
+ *
+ * The ADSP board is usually the board stacked closest to the main board.
+ * It also comes in four varieties, though these do not match
+ * one-for-one with the main boards listed above. They are:
+ *
+ *     - the "ADSP" board (A044420)
+ *         - early Hard Drivin' revisions
+ *
+ *     - the "ADSP II" board (A047046)
+ *         - later Hard Drivin'
+ *         - STUN Runner
+ *         - Hard Drivin' Compact
+ *         - Race Drivin' Upgrade
+ *         - Race Drivin' Compact
+ *
+ *     - the "DS III" board (A049096)
+ *         - Steel Talons
+ *         - Street Drivin'
+ *
+ *     - the "DS IV" board (A051973)
+ *         - Hard Drivin's Airborne
+ *
+ * These boards are the workhorses of the game. They contain a single
+ * 8MHz ADSP-2100 (ADSP and ADSP II) or 12MHz ADSP-2101 (DS III and DS IV)
+ * chip that is responsible for all the polygon transformations, lighting,
+ * and slope computations. Along with the DSP, there are several high-speed
+ * serial-access ROMs and RAMs.
+ *
+ * The "ADSP II" board is nearly identical to the original "ADSP" board
+ * except that is has space for extra serial ROM data. The "DS III" is
+ * an advanced design that contains space for a bunch of complex sound
+ * circuitry that was not used on Steel Talons, but was used for the
+ * prototype Street Drivin'. The "DS IV" looks to have the same board
+ * layout as the "DS III", but the sound circuitry is actually populated.
+ *
+ * Three sound boards were used:
+ *
+ *     - the "driver sound" board (A046491)
+ *         - Hard Drivin'
+ *         - Hard Drivin' Compact
+ *         - Race Drivin' Upgrade
+ *         - Race Drivin' Compact
+ *
+ *     - the "JSA II" board
+ *         - STUN Runner
+ *
+ *     - the "JSA IIIS" board
+ *         - Steel Talons
+ *
+ * The "driver sound" board runs with a 68000 master and a TMS32010 slave
+ * driving a DAC. The "JSA" boards are both standard Atari sound boards
+ * with a 6502 driving a YM2151 and an OKI6295 ADPCM chip. Hard Drivin's
+ * Airborne uses the "DS IV" board for its sound.
+ *
+ * In addition, there were a number of supplemental boards that were
+ * included with certain games:
+ *
+ *     - the "DSK" board (A047724)
+ *         - Race Drivin' Upgrade
+ *         - Race Drivin' Compact
+ *         - Street Drivin'
+ *
+ *     - the "DSPCOM" board (A049349)
+ *         - Steel Talons
+ *
+ *     - the "DSK II" board (A051028)
+ *         - Hard Drivin' Airborne
+ *
+ * There are a total of 8 known games (plus variants) on this hardware:
+ *
+ * Hard Drivin' Cockpit
+ *     - "driver" board (8MHz 68010, 2x50MHz TMS34010, 50MHz TMS34012)
+ *     - "ADSP" or "ADSP II" board (8MHz ADSP-2100)
+ *     - "driver sound" board (8MHz 68000, 20MHz TMS32010)
+ *
+ * Hard Drivin' Compact
+ *     - "multisync" board (8MHz 68010, 2x50MHz TMS34010, 50MHz TMS34012)
+ *     - "ADSP II" board (8MHz ADSP-2100)
+ *     - "driver sound" board (8MHz 68000, 20MHz TMS32010)
+ *
+ * S.T.U.N. Runner
+ *     - "multisync" board (8MHz 68010, 2x50MHz TMS34010, 50MHz TMS34012)
+ *     - "ADSP II" board (8MHz ADSP-2100)
+ *     - "JSA II" sound board (1.7MHz 6502, YM2151, OKI6295)
+ *
+ * Race Drivin' Cockpit
+ *     - "driver" board (8MHz 68010, 50MHz TMS34010, 50MHz TMS34012)
+ *     - "ADSP" or "ADSP II" board (8MHz ADSP-2100)
+ *     - "DSK" board (40MHz DSP32C, 20MHz TMS32015)
+ *     - "driver sound" board (8MHz 68000, 20MHz TMS32010)
+ *
+ * Race Drivin' Compact
+ *     - "multisync" board (8MHz 68010, 50MHz TMS34010, 50MHz TMS34012)
+ *     - "ADSP II" board (8MHz ADSP-2100)
+ *     - "DSK" board (40MHz DSP32C, 20MHz TMS32015)
+ *     - "driver sound" board (8MHz 68000, 20MHz TMS32010)
+ *
+ * Steel Talons
+ *     - "multisync" board (8MHz 68010, 2x50MHz TMS34010, 50MHz TMS34012)
+ *     - "DS III" board (12MHz ADSP-2101)
+ *     - "JSA IIIS" sound board (1.7MHz 6502, YM2151, OKI6295)
+ *     - "DSPCOM" I/O board (10MHz ADSP-2105)
+ *
+ * Street Drivin'
+ *     - "multisync" board (8MHz 68010, 50MHz TMS34010, 50MHz TMS34012)
+ *     - "DS III" board (12MHz ADSP-2101, plus 10MHz ADSP-2105 for sound)
+ *     - "DSK" board (40MHz DSP32C, 20MHz TMS32015)
+ *
+ * Hard Drivin's Airborne (prototype)
+ *     - "multisync ii" main board (8MHz 68010, 50MHz TMS34010, 50MHz TMS34012)
+ *     - "DS IV" board (12MHz ADSP-2101, plus 2x10MHz ADSP-2105s for sound)
+ *     - "DSK II" board (40MHz DSP32C, 20MHz TMS32015)
+ *
+ * BMX Heat (prototype)
+ *     - unknown boards ???
+ *
+ * Police Trainer (prototype)
+ *     - unknown boards ???
+ *
+ * Metal Maniax (prototype)
+ *     - reworked hardware that is similar but not of the same layout
+ */
 
 
 #include "driver.h"
@@ -184,12 +174,6 @@
 void slapstic_init(int chip);
 
 
-
-/*************************************
- *
- *  CPU configs
- *
- *************************************/
 
 static struct tms34010_config gsp_config =
 {
@@ -217,12 +201,6 @@ static struct dsp32_config dsp32c_config =
 };
 
 
-
-/*************************************
- *
- *  Driver board memory maps
- *
- *************************************/
 
 static ADDRESS_MAP_START( driver_68k_map, ADDRESS_SPACE_PROGRAM, 16 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
@@ -266,12 +244,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Multisync board memory maps
- *
- *************************************/
-
 static ADDRESS_MAP_START( multisync_68k_map, ADDRESS_SPACE_PROGRAM, 16 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
 	AM_RANGE(0x000000, 0x0fffff) AM_ROM
@@ -304,12 +276,6 @@ static ADDRESS_MAP_START( multisync_gsp_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Multisync II board memory maps
- *
- *************************************/
 
 static ADDRESS_MAP_START( multisync2_68k_map, ADDRESS_SPACE_PROGRAM, 16 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
@@ -344,12 +310,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  ADSP/ADSP II board memory maps
- *
- *************************************/
-
 static ADDRESS_MAP_START( adsp_program_map, ADDRESS_SPACE_PROGRAM, 32 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
 	AM_RANGE(0x0000, 0x1fff) AM_RAM AM_BASE(&hdadsp_pgm_memory)
@@ -363,12 +323,6 @@ static ADDRESS_MAP_START( adsp_data_map, ADDRESS_SPACE_DATA, 16 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  DS III/IV board memory maps
- *
- *************************************/
 
 static ADDRESS_MAP_START( ds3_program_map, ADDRESS_SPACE_PROGRAM, 32 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
@@ -386,12 +340,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  DSK board memory maps
- *
- *************************************/
-
 static ADDRESS_MAP_START( dsk_dsp32_map, ADDRESS_SPACE_PROGRAM, 32 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
 	AM_RANGE(0x000000, 0x001fff) AM_RAM
@@ -400,12 +348,6 @@ static ADDRESS_MAP_START( dsk_dsp32_map, ADDRESS_SPACE_PROGRAM, 32 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  DSK II board memory maps
- *
- *************************************/
 
 static ADDRESS_MAP_START( dsk2_dsp32_map, ADDRESS_SPACE_PROGRAM, 32 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
@@ -416,12 +358,6 @@ static ADDRESS_MAP_START( dsk2_dsp32_map, ADDRESS_SPACE_PROGRAM, 32 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Driver sound board memory maps
- *
- *************************************/
 
 static ADDRESS_MAP_START( driversnd_68k_map, ADDRESS_SPACE_PROGRAM, 16 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
@@ -459,12 +395,6 @@ static ADDRESS_MAP_START( driversnd_dsp_io_map, ADDRESS_SPACE_IO, 16 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( harddriv )
 	PORT_START_TAG("600000")
@@ -884,24 +814,18 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Main board pieces
- *
- *************************************/
-
 /*
-    Video timing:
-
-                VERTICAL                    HORIZONTAL
-    Harddriv:   001D-019D / 01A0 (384)      001A-0099 / 009F (508)
-    Harddrvc:   0011-0131 / 0133 (288)      003A-013A / 0142 (512)
-    Racedriv:   001D-019D / 01A0 (384)      001A-0099 / 009F (508)
-    Racedrvc:   0011-0131 / 0133 (288)      003A-013A / 0142 (512)
-    Stunrun:    0013-00F8 / 0105 (229)      0037-0137 / 013C (512)
-    Steeltal:   0011-0131 / 0133 (288)      003A-013A / 0142 (512)
-    Hdrivair:   0011-0131 / 0133 (288)      003A-013A / 0142 (512)
-*/
+ * Video timing:
+ *
+ *             VERTICAL                    HORIZONTAL
+ * Harddriv:   001D-019D / 01A0 (384)      001A-0099 / 009F (508)
+ * Harddrvc:   0011-0131 / 0133 (288)      003A-013A / 0142 (512)
+ * Racedriv:   001D-019D / 01A0 (384)      001A-0099 / 009F (508)
+ * Racedrvc:   0011-0131 / 0133 (288)      003A-013A / 0142 (512)
+ * Stunrun:    0013-00F8 / 0105 (229)      0037-0137 / 013C (512)
+ * Steeltal:   0011-0131 / 0133 (288)      003A-013A / 0142 (512)
+ * Hdrivair:   0011-0131 / 0133 (288)      003A-013A / 0142 (512)
+ */
 
 /* Driver board without MSP (used by Race Drivin' cockpit) */
 static MACHINE_DRIVER_START( driver_nomsp )
@@ -994,12 +918,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  ADSP board pieces
- *
- *************************************/
-
 /* ADSP/ADSP II boards (used by Hard/Race Drivin', STUN Runner) */
 static MACHINE_DRIVER_START( adsp )
 
@@ -1030,13 +948,17 @@ static MACHINE_DRIVER_START( ds4 )
 	MDRV_CPU_PROGRAM_MAP(ds3_program_map,0)
 	MDRV_CPU_DATA_MAP(ds3_data_map,0)
 
-//  MDRV_CPU_ADD_TAG("sound", ADSP2105, 10000000)
-//  /* audio CPU */
-//  MDRV_CPU_PROGRAM_MAP(ds3snd_program_map,0)
+/*
+ *  MDRV_CPU_ADD_TAG("sound", ADSP2105, 10000000)
+ * audio CPU
+ *  MDRV_CPU_PROGRAM_MAP(ds3snd_program_map,0)
+ */
 
-//  MDRV_CPU_ADD_TAG("sounddsp", ADSP2105, 10000000)
-//  /* audio CPU */
-//  MDRV_CPU_PROGRAM_MAP(ds3snd_program_map,0)
+/*
+ *  MDRV_CPU_ADD_TAG("sounddsp", ADSP2105, 10000000)
+ * audio CPU
+ *  MDRV_CPU_PROGRAM_MAP(ds3snd_program_map,0)
+ */
 
 	MDRV_SPEAKER_STANDARD_STEREO("left", "right")
 
@@ -1048,12 +970,6 @@ static MACHINE_DRIVER_START( ds4 )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  DSK board pieces
- *
- *************************************/
 
 /* DSK board (used by Race Drivin') */
 static MACHINE_DRIVER_START( dsk )
@@ -1076,12 +992,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  Sound board pieces
- *
- *************************************/
-
 static MACHINE_DRIVER_START( driversnd )
 
 	/* basic machine hardware */
@@ -1103,12 +1013,6 @@ static MACHINE_DRIVER_START( driversnd )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
 
 static MACHINE_DRIVER_START( harddriv )
 
@@ -1209,18 +1113,12 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
-
 /*
-    these sound ROMs were original being used in MAME:
-        ROM_LOAD16_BYTE( "hd_s.70n", 0x00000, 0x08000, CRC(0c77fab6) SHA1(4efcb64c261c7c4bfdd1f94d082404d6b4d25e54) )
-        ROM_LOAD16_BYTE( "hd_s.45n", 0x00001, 0x08000, CRC(54d6dd5f) SHA1(b93e918a395f6cdea787650d4b7beffba1a77b8f) )
-    they look legit, but I can't find any official record of them
-*/
+ * these sound ROMs were original being used in MAME:
+ *     ROM_LOAD16_BYTE( "hd_s.70n", 0x00000, 0x08000, CRC(0c77fab6) SHA1(4efcb64c261c7c4bfdd1f94d082404d6b4d25e54) )
+ *     ROM_LOAD16_BYTE( "hd_s.45n", 0x00001, 0x08000, CRC(54d6dd5f) SHA1(b93e918a395f6cdea787650d4b7beffba1a77b8f) )
+ * they look legit, but I can't find any official record of them
+ */
 
 ROM_START( harddriv )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )		/* 1MB for 68000 code */
@@ -3091,7 +2989,7 @@ ROM_START( hdrivair )
 	ROM_LOAD32_BYTE( "roads3.bin",  0x000003, 0x80000, CRC(2f2023b2) SHA1(d474892443db2f0710c2be0d6b90735a2fbee12a) )
 
 	ROM_REGION16_BE( 0x100000, REGION_USER5, 0 )
-	/* DS IV sound section (2 x ADSP2105)*/
+	/* DS IV sound section (2 x ADSP2105) */
 	ROM_LOAD16_BYTE( "ds3rom0.bin", 0x00001, 0x80000, CRC(90b8dbb6) SHA1(fff693cb81e88bc00e048bb71406295fe7be5122) )
 	ROM_LOAD16_BYTE( "ds3rom1.bin", 0x00000, 0x80000, CRC(58173812) SHA1(b7e9f724011a362e1fc17aa7a7a95841e01d5430) )
 	ROM_LOAD16_BYTE( "ds3rom2.bin", 0x00001, 0x80000, CRC(5a4b18fa) SHA1(1e9193c1daf14fc0aeca6fab762f5753ec73435f) )
@@ -3143,7 +3041,7 @@ ROM_START( hdrivaip )
 	ROM_LOAD16_BYTE( "roads.3",     0x000003, 0x80000, CRC(1e6a4ca0) SHA1(2cf06d6c73be11cf10515246fca2baa05ce5091b) )
 
 	ROM_REGION16_BE( 0x100000, REGION_USER5, 0 )
-	/* DS IV sound section (2 x ADSP2105)*/
+	/* DS IV sound section (2 x ADSP2105) */
 	ROM_LOAD16_BYTE( "ds3rom.0",    0x00001, 0x80000, CRC(90b8dbb6) SHA1(fff693cb81e88bc00e048bb71406295fe7be5122) )
 	ROM_LOAD16_BYTE( "ds3rom.1",    0x00000, 0x80000, CRC(03673d8d) SHA1(13596f7acb58fba78d6e4f2ac7bb21d9d2589668) )
 	ROM_LOAD16_BYTE( "ds3rom.2",    0x00001, 0x80000, CRC(f67754e9) SHA1(3548412ccdfa9b482942c78778f05d67eb7835ea) )
@@ -3156,13 +3054,9 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Common initialization
- *
- *************************************/
-
-/* COMMON INIT: find all the CPUs */
+/**
+ * COMMON INIT: find all the CPUs
+ */
 static void find_cpus(void)
 {
 	hdcpu_main = mame_find_cpu_index("main");
@@ -3184,7 +3078,9 @@ static const UINT16 default_eeprom[] =
 };
 
 
-/* COMMON INIT: initialize the original "driver" main board */
+/**
+ * COMMON INIT: initialize the original "driver" main board
+ */
 static void init_driver(void)
 {
 	/* assume we're first to be called */
@@ -3196,7 +3092,9 @@ static void init_driver(void)
 }
 
 
-/* COMMON INIT: initialize the later "multisync" main board */
+/**
+ * COMMON INIT: initialize the later "multisync" main board
+ */
 static void init_multisync(int compact_inputs)
 {
 	/* assume we're first to be called */
@@ -3216,7 +3114,9 @@ static void init_multisync(int compact_inputs)
 }
 
 
-/* COMMON INIT: initialize the ADSP/ADSP2 board */
+/**
+ * COMMON INIT: initialize the ADSP/ADSP2 board
+ */
 static void init_adsp(void)
 {
 	/* install ADSP program RAM */
@@ -3238,7 +3138,9 @@ static void init_adsp(void)
 }
 
 
-/* COMMON INIT: initialize the DS3 board */
+/**
+ * COMMON INIT: initialize the DS3 board
+ */
 static void init_ds3(void)
 {
 	/* install ADSP program RAM */
@@ -3270,75 +3172,71 @@ static void init_ds3(void)
 								(UINT32 *)(memory_region(REGION_CPU1 + hdcpu_sounddsp)));
 
 /*
-
-
-/PMEM   = RVASB & EXTB &         /AB20 & /AB19 & /AB18 & /AB17 & /AB16 & /AB15
-        = 0 0000 0xxx xxxx xxxx xxxx (read/write)
-        = 0x000000-0x007fff
-
-/DMEM   = RVASB & EXTB &         /AB20 & /AB19 & /AB18 & /AB17 & /AB16 &  AB15
-        = 0 0000 1xxx xxxx xxxx xxxx (read/write)
-        = 0x008000-0x00ffff
-
-/G68WR  = RVASB & EXTB &  EWRB & /AB20 & /AB19 & /AB18 &  AB17 & /AB16 & /AB15 & /AB14 & /AB13 & /AB12 & /AB11
-        = 0 0010 0000 0xxx xxxx xxxx (write)
-        = 0x020000-0x0207ff
-
-/G68RD0 = RVASB & EXTB & /EWRB & /AB20 & /AB19 & /AB18 &  AB17 & /AB16 & /AB15 & /AB14 & /AB13 & /AB12 & /AB11
-        = 0 0010 0000 0xxx xxxx xxxx (read)
-        = 0x020000-0x0207ff
-
-/G68RD1 = RVASB & EXTB & /EWRB & /AB20 & /AB19 & /AB18 &  AB17 & /AB16 & /AB15 & /AB14 & /AB13 & /AB12 &  AB11
-        = 0 0010 0000 1xxx xxxx xxxx (read)
-        = 0x020800-0x020fff
-
-/GCGINT = RVASB & EXTB &  EWRB & /AB20 & /AB19 & /AB18 &  AB17 & /AB16 & /AB15 & /AB14 & /AB13 &  AB12 & /AB11
-        = 0 0010 0001 0xxx xxxx xxxx (write)
-        = 0x021000-0x0217ff
-
-/S68WR  = RVASB & EXTB &  EWRB & /AB20 & /AB19 & /AB18 & AB17 & /AB16 & /AB15 & /AB14 & AB13 & /AB12 & /AB11
-        = 0 0010 0010 0xxx xxxx xxxx (write)
-        = 0x022000-0x0227ff
-
-/S68RD0 = RVASB & EXTB & /EWRB & /AB20 & /AB19 & /AB18 & AB17 & /AB16 & /AB15 & /AB14 & AB13 & /AB12 & /AB11
-        = 0 0010 0010 0xxx xxxx xxxx (read)
-        = 0x022000-0x0227ff
-
-/S68RD1 = RVASB & EXTB & /EWRB & /AB20 & /AB19 & /AB18 & AB17 & /AB16 & /AB15 & /AB14 & AB13 & /AB12 &  AB11
-        = 0 0010 0010 1xxx xxxx xxxx (read)
-        = 0x022800-0x022fff
-
-/SCGINT = RVASB & EXTB &  EWRB & /AB20 & /AB19 & /AB18 & AB17 & /AB16 & /AB15 & /AB14 & AB13 &  AB12 & /AB11
-        = 0 0010 0011 0xxx xxxx xxxx (write)
-        = 0x023000-0x0237ff
-
-/LATCH  = RVASB & EXTB &  EWRB & /AB20 & /AB19 & /AB18 & AB17 & /AB16 & /AB15 & /AB14 & AB13 &  AB12 &  AB11
-        = 0 0010 0011 1xxx xxxx xxxx (write)
-        = 0x023800-0x023fff
-
-
-
-
-/SBUFF  =         EXTB & /EWRB & /AB20 & /AB19 & /AB18 & AB17 & /AB16 & /AB15 & /AB14 & AB13 & /AB12
-        |         EXTB &         /AB20 & /AB19 & /AB18 & AB17 & /AB16 & /AB15 & /AB14 & AB13 & /AB12 & /AB11
-        = 0 0010 0010 xxxx xxxx xxxx (read)
-        | 0 0010 0010 0xxx xxxx xxxx (read/write)
-
-/GBUFF  =         EXTB &         /AB20 & /AB19 & /AB18 & /AB17 & /AB16
-        |         EXTB & /EWRB & /AB20 & /AB19 & /AB18 &         /AB16 & /AB15 & /AB14 & /AB13 &         /AB11
-        |         EXTB &         /AB20 & /AB19 & /AB18 &         /AB16 & /AB15 & /AB14 & /AB13 & /AB12 & /AB11
-        = 0 0000 xxxx xxxx xxxx xxxx (read/write)
-        | 0 00x0 000x 0xxx xxxx xxxx (read)
-        | 0 00x0 0000 0xxx xxxx xxxx (read/write)
-
-/GBUFF2 =         EXTB &         /AB20 & /AB19 & /AB18 & /AB17 & /AB16
-        = 0 0000 xxxx xxxx xxxx xxxx (read/write)
-
-*/
+ * /PMEM   = RVASB & EXTB &         /AB20 & /AB19 & /AB18 & /AB17 & /AB16 & /AB15
+ *         = 0 0000 0xxx xxxx xxxx xxxx (read/write)
+ *         = 0x000000-0x007fff
+ *
+ * /DMEM   = RVASB & EXTB &         /AB20 & /AB19 & /AB18 & /AB17 & /AB16 &  AB15
+ *         = 0 0000 1xxx xxxx xxxx xxxx (read/write)
+ *         = 0x008000-0x00ffff
+ *
+ * /G68WR  = RVASB & EXTB &  EWRB & /AB20 & /AB19 & /AB18 &  AB17 & /AB16 & /AB15 & /AB14 & /AB13 & /AB12 & /AB11
+ *         = 0 0010 0000 0xxx xxxx xxxx (write)
+ *         = 0x020000-0x0207ff
+ *
+ * /G68RD0 = RVASB & EXTB & /EWRB & /AB20 & /AB19 & /AB18 &  AB17 & /AB16 & /AB15 & /AB14 & /AB13 & /AB12 & /AB11
+ *         = 0 0010 0000 0xxx xxxx xxxx (read)
+ *         = 0x020000-0x0207ff
+ *
+ * /G68RD1 = RVASB & EXTB & /EWRB & /AB20 & /AB19 & /AB18 &  AB17 & /AB16 & /AB15 & /AB14 & /AB13 & /AB12 &  AB11
+ *         = 0 0010 0000 1xxx xxxx xxxx (read)
+ *         = 0x020800-0x020fff
+ *
+ * /GCGINT = RVASB & EXTB &  EWRB & /AB20 & /AB19 & /AB18 &  AB17 & /AB16 & /AB15 & /AB14 & /AB13 &  AB12 & /AB11
+ *         = 0 0010 0001 0xxx xxxx xxxx (write)
+ *         = 0x021000-0x0217ff
+ *
+ * /S68WR  = RVASB & EXTB &  EWRB & /AB20 & /AB19 & /AB18 & AB17 & /AB16 & /AB15 & /AB14 & AB13 & /AB12 & /AB11
+ *         = 0 0010 0010 0xxx xxxx xxxx (write)
+ *         = 0x022000-0x0227ff
+ *
+ * /S68RD0 = RVASB & EXTB & /EWRB & /AB20 & /AB19 & /AB18 & AB17 & /AB16 & /AB15 & /AB14 & AB13 & /AB12 & /AB11
+ *         = 0 0010 0010 0xxx xxxx xxxx (read)
+ *         = 0x022000-0x0227ff
+ *
+ * /S68RD1 = RVASB & EXTB & /EWRB & /AB20 & /AB19 & /AB18 & AB17 & /AB16 & /AB15 & /AB14 & AB13 & /AB12 &  AB11
+ *         = 0 0010 0010 1xxx xxxx xxxx (read)
+ *         = 0x022800-0x022fff
+ *
+ * /SCGINT = RVASB & EXTB &  EWRB & /AB20 & /AB19 & /AB18 & AB17 & /AB16 & /AB15 & /AB14 & AB13 &  AB12 & /AB11
+ *         = 0 0010 0011 0xxx xxxx xxxx (write)
+ *         = 0x023000-0x0237ff
+ *
+ * /LATCH  = RVASB & EXTB &  EWRB & /AB20 & /AB19 & /AB18 & AB17 & /AB16 & /AB15 & /AB14 & AB13 &  AB12 &  AB11
+ *         = 0 0010 0011 1xxx xxxx xxxx (write)
+ *         = 0x023800-0x023fff
+ *
+ * /SBUFF  =         EXTB & /EWRB & /AB20 & /AB19 & /AB18 & AB17 & /AB16 & /AB15 & /AB14 & AB13 & /AB12
+ *         |         EXTB &         /AB20 & /AB19 & /AB18 & AB17 & /AB16 & /AB15 & /AB14 & AB13 & /AB12 & /AB11
+ *         = 0 0010 0010 xxxx xxxx xxxx (read)
+ *         | 0 0010 0010 0xxx xxxx xxxx (read/write)
+ *
+ * /GBUFF  =         EXTB &         /AB20 & /AB19 & /AB18 & /AB17 & /AB16
+ *         |         EXTB & /EWRB & /AB20 & /AB19 & /AB18 &         /AB16 & /AB15 & /AB14 & /AB13 &         /AB11
+ *         |         EXTB &         /AB20 & /AB19 & /AB18 &         /AB16 & /AB15 & /AB14 & /AB13 & /AB12 & /AB11
+ *         = 0 0000 xxxx xxxx xxxx xxxx (read/write)
+ *         | 0 00x0 000x 0xxx xxxx xxxx (read)
+ *         | 0 00x0 0000 0xxx xxxx xxxx (read/write)
+ *
+ * /GBUFF2 =         EXTB &         /AB20 & /AB19 & /AB18 & /AB17 & /AB16
+ *         = 0 0000 xxxx xxxx xxxx xxxx (read/write)
+ */
 }
 
 
-/* COMMON INIT: initialize the DSK add-on board */
+/**
+ * COMMON INIT: initialize the DSK add-on board
+ */
 static void init_dsk(void)
 {
 	/* install ASIC61 */
@@ -3372,7 +3270,9 @@ static void init_dsk(void)
 }
 
 
-/* COMMON INIT: initialize the DSK II add-on board */
+/**
+ * COMMON INIT: initialize the DSK II add-on board
+ */
 static void init_dsk2(void)
 {
 	/* install ASIC65 */
@@ -3401,7 +3301,9 @@ static void init_dsk2(void)
 }
 
 
-/* COMMON INIT: initialize the DSPCOM add-on board */
+/**
+ * COMMON INIT: initialize the DSPCOM add-on board
+ */
 static void init_dspcom(void)
 {
 	/* install ASIC65 */
@@ -3417,7 +3319,9 @@ static void init_dspcom(void)
 }
 
 
-/* COMMON INIT: initialize the original "driver" sound board */
+/**
+ * COMMON INIT: initialize the original "driver" sound board
+ */
 static void init_driver_sound(void)
 {
 	hdsnd_init();
@@ -3431,12 +3335,6 @@ static void init_driver_sound(void)
 
 
 
-
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
 
 static DRIVER_INIT( harddriv )
 {
@@ -3730,12 +3628,6 @@ static DRIVER_INIT( hdrivaip )
 }
 
 
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME( 1988, harddriv, 0,        harddriv, harddriv, harddriv, ROT0, "Atari Games", "Hard Drivin' (cockpit, rev 7)", 0 )
 GAME( 1988, harddrvb, harddriv, harddriv, harddriv, harddriv, ROT0, "Atari Games", "Hard Drivin' (cockpit, British, rev 7)", 0 )

@@ -1,17 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, R. Belmont, Miodrag Milanovic
-/*********************************************************************
-
-	Code to interface the MESS image code with MAME's CHD-CD core.
-
-	Based on harddriv.c by Raphael Nabet 2003
-
-*********************************************************************/
+/*
+ * Code to interface the MESS image code with MAME's CHD-CD core.
+ *
+ * Based on harddriv.c by Raphael Nabet 2003
+ */
 
 #include "chd_cd.h"
 #include "chdwrite.h"
 
-#define MAX_CDROMS	(4)	// up to this many drives
+#define MAX_CDROMS	(4)	/* up to this many drives */
 
 static cdrom_file *drive_handles[MAX_CDROMS];
 
@@ -43,14 +41,11 @@ static struct mess_cd *get_drive(mess_image *img)
 
 
 
-/*************************************
+/**
+ * device_init_mess_cd()
  *
- *	device_init_mess_cd()
- *
- *	Device init
- *
- *************************************/
-
+ * Device init
+ */
 int device_init_mess_cd(mess_image *image)
 {
 	struct mess_cd *cd;
@@ -67,15 +62,12 @@ int device_init_mess_cd(mess_image *image)
 
 
 
-/*************************************
+/**
+ * device_load_mess_cd()
+ *     device_create_mess_cd()
  *
- *	device_load_mess_cd()
- *  	device_create_mess_cd()
- *
- *	Device load and create
- *
- *************************************/
-
+ * Device load and create
+ */
 static int internal_load_mess_cd(mess_image *image, const char *metadata)
 {
 	chd_error err = CHDERR_NONE;
@@ -121,19 +113,16 @@ int device_load_mess_cd(mess_image *image, mame_file *file)
 
 static int device_create_mess_cd(mess_image *image, mame_file *file, int create_format, option_resolution *create_args)
 {
-	return INIT_FAIL;   	// cd-roms are not writable
+	return INIT_FAIL;   	/* cd-roms are not writable */
 }
 
 
 
-/*************************************
+/**
+ * device_unload_mess_cd()
  *
- *	device_unload_mess_cd()
- *
- *	Device unload
- *
- *************************************/
-
+ * Device unload
+ */
 void device_unload_mess_cd(mess_image *image)
 {
 	struct mess_cd *cd = get_drive(image);
@@ -150,13 +139,10 @@ void device_unload_mess_cd(mess_image *image)
 
 
 
-/*************************************
- *
- *  Get the MESS/MAME cdrom handle (from the mame/cdrom.c core)
- *  after an image has been opened with the mess_cd core
- *
- *************************************/
-
+/**
+ * Get the MESS/MAME cdrom handle (from the mame/cdrom.c core)
+ * after an image has been opened with the mess_cd core
+ */
 cdrom_file *mess_cd_get_cdrom_file(mess_image *image)
 {
 	struct mess_cd *cd = get_drive(image);
@@ -165,13 +151,10 @@ cdrom_file *mess_cd_get_cdrom_file(mess_image *image)
 
 
 
-/*************************************
- *
- *	Get the MESS/MAME CHD file (from the mame/chd.c core)
- *  after an image has been opened with the mess_cd core
- *
- *************************************/
-
+/**
+ * Get the MESS/MAME CHD file (from the mame/chd.c core)
+ * after an image has been opened with the mess_cd core
+ */
 chd_file *mess_cd_get_chd_file(mess_image *image)
 {
 	chd_file *result = NULL;
@@ -188,24 +171,18 @@ chd_file *mess_cd_get_chd_file(mess_image *image)
 
 
 
-/*************************************
- *
- *	Device specification function
- *
- *************************************/
-
 void cdrom_device_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:						info->i = IO_CDROM; break;
 		case DEVINFO_INT_READABLE:					info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:					info->i = 0; break;
 		case DEVINFO_INT_CREATABLE:					info->i = 0; break;
 		case DEVINFO_INT_CREATE_OPTCOUNT:			info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:						info->init = device_init_mess_cd; break;
 		case DEVINFO_PTR_LOAD:						info->load = device_load_mess_cd; break;
 		case DEVINFO_PTR_CREATE:					info->create = device_create_mess_cd; break;
@@ -213,7 +190,7 @@ void cdrom_device_getinfo(const device_class *devclass, UINT32 state, union devi
 		case DEVINFO_PTR_CREATE_OPTGUIDE:			info->p = (void *) mess_cd_option_guide; break;
 		case DEVINFO_PTR_CREATE_OPTSPEC+0:			info->p = (void *) mess_cd_option_spec; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_DEV_FILE:					strcpy(info->s = device_temp_str(), __FILE__); break;
 		case DEVINFO_STR_FILE_EXTENSIONS:			strcpy(info->s = device_temp_str(), "chd"); break;
 		case DEVINFO_STR_CREATE_OPTNAME+0:			strcpy(info->s = device_temp_str(), "chdcd"); break;

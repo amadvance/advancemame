@@ -1,69 +1,64 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller
-/***************************************************************************
-	vtech2.c
-
-    system driver
-	Juergen Buchmueller <pullmoll@t-online.de> MESS driver, Jan 2000
-	Davide Moretti <dave@rimini.com> ROM dump and hardware description
-
-	LASER 350 (it has only 16K of RAM)
-	FFFF|-------|
-		| Empty |
-		|	5	|
-	C000|-------|
-		|  RAM	|
-		|	3	|
-	8000|-------|-------|-------|
-		|  ROM	|Display|  I/O	|
-		|	1	|	3	|	2	|
-	4000|-------|-------|-------|
-		|  ROM	|
-		|	0	|
-	0000|-------|
-
-
-	Laser 500/700 with 64K of RAM and
-	Laser 350 with 64K RAM expansion module
-	FFFF|-------|
-		|  RAM	|
-		|	5	|
-	C000|-------|
-		|  RAM	|
-		|	4	|
-	8000|-------|-------|-------|
-		|  ROM	|Display|  I/O	|
-		|	1	|	7	|	2	|
-	4000|-------|-------|-------|
-		|  ROM	|
-		|	0	|
-	0000|-------|
-
-
-	Bank REGION_CPU1	   Contents
-	0	 0x00000 - 0x03fff ROM 1st half
-	1	 0x04000 - 0x07fff ROM 2nd half
-	2			n/a 	   I/O 2KB area (mirrored 8 times?)
-	3	 0x0c000 - 0x0ffff Display RAM (16KB) present in Laser 350 only!
-	4	 0x10000 - 0x13fff RAM #4
-	5	 0x14000 - 0x17fff RAM #5
-	6	 0x18000 - 0x1bfff RAM #6
-	7	 0x1c000 - 0x1ffff RAM #7 (Display RAM with 64KB)
-	8	 0x20000 - 0x23fff RAM #8 (Laser 700 or 128KB extension)
-	9	 0x24000 - 0x27fff RAM #9
-	A	 0x28000 - 0x2bfff RAM #A
-	B	 0x2c000 - 0x2ffff RAM #B
-	C	 0x30000 - 0x33fff ROM expansion
-	D	 0x34000 - 0x34fff ROM expansion
-	E	 0x38000 - 0x38fff ROM expansion
-	F	 0x3c000 - 0x3ffff ROM expansion
-
-    TODO:
-		Add ROMs and drivers for the Laser100, 110,
-		210 and 310 machines and the Texet 8000.
-		They should probably go to the vtech1.c files, though.
-
-***************************************************************************/
+/*
+ * System driver
+ * Juergen Buchmueller <pullmoll@t-online.de> MESS driver, Jan 2000
+ * Davide Moretti <dave@rimini.com> ROM dump and hardware description
+ *
+ * LASER 350 (it has only 16K of RAM)
+ * FFFF|-------|
+ *     | Empty |
+ *     |   5   |
+ * C000|-------|
+ *     |  RAM  |
+ *     |   3   |
+ * 8000|-------|-------|-------|
+ *     |  ROM  |Display|  I/O  |
+ *     |   1   |   3   |   2   |
+ * 4000|-------|-------|-------|
+ *     |  ROM  |
+ *     |   0   |
+ * 0000|-------|
+ *
+ * Laser 500/700 with 64K of RAM and
+ * Laser 350 with 64K RAM expansion module
+ * FFFF|-------|
+ *     |  RAM  |
+ *     |   5   |
+ * C000|-------|
+ *     |  RAM  |
+ *     |   4   |
+ * 8000|-------|-------|-------|
+ *     |  ROM  |Display|  I/O  |
+ *     |   1   |   7   |   2   |
+ * 4000|-------|-------|-------|
+ *     |  ROM  |
+ *     |   0   |
+ * 0000|-------|
+ *
+ * Bank REGION_CPU1       Contents
+ * 0    0x00000 - 0x03fff ROM 1st half
+ * 1    0x04000 - 0x07fff ROM 2nd half
+ * 2           n/a        I/O 2KB area (mirrored 8 times?)
+ * 3    0x0c000 - 0x0ffff Display RAM (16KB) present in Laser 350 only!
+ * 4    0x10000 - 0x13fff RAM #4
+ * 5    0x14000 - 0x17fff RAM #5
+ * 6    0x18000 - 0x1bfff RAM #6
+ * 7    0x1c000 - 0x1ffff RAM #7 (Display RAM with 64KB)
+ * 8    0x20000 - 0x23fff RAM #8 (Laser 700 or 128KB extension)
+ * 9    0x24000 - 0x27fff RAM #9
+ * A    0x28000 - 0x2bfff RAM #A
+ * B    0x2c000 - 0x2ffff RAM #B
+ * C    0x30000 - 0x33fff ROM expansion
+ * D    0x34000 - 0x34fff ROM expansion
+ * E    0x38000 - 0x38fff ROM expansion
+ * F    0x3c000 - 0x3ffff ROM expansion
+ *
+ * TODO:
+ *     Add ROMs and drivers for the Laser100, 110,
+ *     210 and 310 machines and the Texet 8000.
+ *     They should probably go to the vtech1.c files, though.
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -443,7 +438,9 @@ static unsigned char vt_palette[] =
     255,255,255,    /* bright white */
 };
 
-/* Initialise the palette */
+/**
+ * Initialise the palette
+ */
 static PALETTE_INIT( vtech2 )
 {
 	int i;
@@ -538,21 +535,15 @@ ROM_START(laser700)
 ROM_END
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 static void laser_cassette_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
 {
 	/* cassette */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_CASSETTE_FORMATS:				info->p = (void *) vtech2_cassette_formats; break;
 
 		default:										cassette_device_getinfo(devclass, state, info); break;
@@ -564,14 +555,14 @@ static void laser_cartslot_getinfo(const device_class *devclass, UINT32 state, u
 	/* cartslot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_laser_cart; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_laser_cart; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "rom"); break;
 
 		default:										cartslot_device_getinfo(devclass, state, info); break;
@@ -583,17 +574,17 @@ static void laser_floppy_getinfo(const device_class *devclass, UINT32 state, uni
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_FLOPPY; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 0; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 0; break;
 		case DEVINFO_INT_COUNT:							info->i = 2; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_laser_floppy; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "dsk"); break;
 	}
 }
@@ -604,7 +595,7 @@ SYSTEM_CONFIG_START(laser)
 	CONFIG_DEVICE(laser_floppy_getinfo)
 SYSTEM_CONFIG_END
 
-/*	  YEAR	 NAME      PARENT    COMPAT MACHINE   INPUT	    INIT      CONFIG    COMPANY	             FULLNAME */
+/* YEAR	 NAME      PARENT    COMPAT MACHINE   INPUT	    INIT      CONFIG    COMPANY	             FULLNAME */
 COMP( 1984?, laser350, 0,		 0,		laser350, laser350, laser,    laser,	"Video Technology",  "Laser 350" , 0)
 COMP( 1984?, laser500, laser350, 0,		laser500, laser500, laser,    laser,	"Video Technology",  "Laser 500" , 0)
 COMP( 1984?, laser700, laser350, 0,		laser700, laser500, laser,    laser,	"Video Technology",  "Laser 700" , 0)

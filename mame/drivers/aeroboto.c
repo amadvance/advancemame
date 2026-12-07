@@ -1,27 +1,24 @@
 // license:BSD-3-Clause
 // copyright-holders:Carlos A. Lozano, Uki
-/****************************************************************************
-
-Formation Z / Aeroboto
-
-Driver by Carlos A. Lozano
-
-
-TODO:
-- star field
-  Uki's report:
-  - The color of stars:
-    at 1st title screen = neutral tints of blue and aqua (1 color only)
-    at 2nd title screen and attract mode (purple surface) = light & dark aqua
-    This color will not be affected by scroll. Leftmost 8pixels are light, next
-    16 pixels are dark, the next 16 pixels are light, and so on.
-
-Revisions:
-- Updated starfield according to Uki's report. (AT)
-
-*note: Holding any key at boot puts the game in MCU test. Press F3 to quit.
-
-****************************************************************************/
+/*
+ * Formation Z / Aeroboto
+ *
+ * Driver by Carlos A. Lozano
+ *
+ * TODO:
+ * - star field
+ *   Uki's report:
+ *   - The color of stars:
+ *     at 1st title screen = neutral tints of blue and aqua (1 color only)
+ *     at 2nd title screen and attract mode (purple surface) = light & dark aqua
+ *     This color will not be affected by scroll. Leftmost 8pixels are light, next
+ *     16 pixels are dark, the next 16 pixels are light, and so on.
+ *
+ * Revisions:
+ * - Updated starfield according to Uki's report. (AT)
+ *
+ * *note: Holding any key at boot puts the game in MCU test. Press F3 to quit.
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -75,38 +72,38 @@ static WRITE8_HANDLER ( aeroboto_1a2_w )
 }
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x07ff) AM_READ(MRA8_RAM) // main RAM
-	AM_RANGE(0x0800, 0x08ff) AM_READ(MRA8_RAM) // tile color buffer; copied to 0x2000
-	AM_RANGE(0x1000, 0x17ff) AM_READ(MRA8_RAM) // tile RAM
-	AM_RANGE(0x1800, 0x183f) AM_READ(MRA8_RAM) // horizontal scroll regs
-	AM_RANGE(0x2000, 0x20ff) AM_READ(MRA8_RAM) // tile color RAM
-	AM_RANGE(0x2800, 0x28ff) AM_READ(MRA8_RAM) // sprite RAM
-	AM_RANGE(0x2973, 0x2973) AM_READ(aeroboto_2973_r) // protection read
+	AM_RANGE(0x0000, 0x07ff) AM_READ(MRA8_RAM) /* main RAM */
+	AM_RANGE(0x0800, 0x08ff) AM_READ(MRA8_RAM) /* tile color buffer; copied to 0x2000 */
+	AM_RANGE(0x1000, 0x17ff) AM_READ(MRA8_RAM) /* tile RAM */
+	AM_RANGE(0x1800, 0x183f) AM_READ(MRA8_RAM) /* horizontal scroll regs */
+	AM_RANGE(0x2000, 0x20ff) AM_READ(MRA8_RAM) /* tile color RAM */
+	AM_RANGE(0x2800, 0x28ff) AM_READ(MRA8_RAM) /* sprite RAM */
+	AM_RANGE(0x2973, 0x2973) AM_READ(aeroboto_2973_r) /* protection read */
 	AM_RANGE(0x3000, 0x3000) AM_READ(aeroboto_in0_r)
 	AM_RANGE(0x3001, 0x3001) AM_READ(input_port_2_r)
 	AM_RANGE(0x3002, 0x3002) AM_READ(input_port_3_r)
-	AM_RANGE(0x3004, 0x3004) AM_READ(aeroboto_201_r) // protection read
-	AM_RANGE(0x3800, 0x3800) AM_READ(MRA8_NOP) // watchdog or IRQ ack
-	AM_RANGE(0x4000, 0xffff) AM_READ(MRA8_ROM) // main ROM
+	AM_RANGE(0x3004, 0x3004) AM_READ(aeroboto_201_r) /* protection read */
+	AM_RANGE(0x3800, 0x3800) AM_READ(MRA8_NOP) /* watchdog or IRQ ack */
+	AM_RANGE(0x4000, 0xffff) AM_READ(MRA8_ROM) /* main ROM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x01a2, 0x01a2) AM_WRITE(aeroboto_1a2_w) // affects IRQ line (more protection?)
+	AM_RANGE(0x01a2, 0x01a2) AM_WRITE(aeroboto_1a2_w) /* affects IRQ line (more protection?) */
 	AM_RANGE(0x0000, 0x07ff) AM_WRITE(MWA8_RAM) AM_BASE(&aeroboto_mainram)
 	AM_RANGE(0x0800, 0x08ff) AM_WRITE(MWA8_RAM)
-	AM_RANGE(0x0900, 0x09ff) AM_WRITE(MWA8_RAM) // a backup of default tile colors
+	AM_RANGE(0x0900, 0x09ff) AM_WRITE(MWA8_RAM) /* a backup of default tile colors */
 	AM_RANGE(0x1000, 0x17ff) AM_WRITE(aeroboto_videoram_w) AM_BASE(&aeroboto_videoram)
 	AM_RANGE(0x1800, 0x183f) AM_WRITE(MWA8_RAM) AM_BASE(&aeroboto_hscroll)
 	AM_RANGE(0x2000, 0x20ff) AM_WRITE(aeroboto_tilecolor_w) AM_BASE(&aeroboto_tilecolor)
-	AM_RANGE(0x1840, 0x27ff) AM_WRITE(MWA8_NOP) // cleared during custom LSI test
+	AM_RANGE(0x1840, 0x27ff) AM_WRITE(MWA8_NOP) /* cleared during custom LSI test */
 	AM_RANGE(0x2800, 0x28ff) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram) AM_SIZE(&spriteram_size)
-	AM_RANGE(0x2900, 0x2fff) AM_WRITE(MWA8_NOP) // cleared along with sprite RAM
+	AM_RANGE(0x2900, 0x2fff) AM_WRITE(MWA8_NOP) /* cleared along with sprite RAM */
 	AM_RANGE(0x3000, 0x3000) AM_WRITE(aeroboto_3000_w)
 	AM_RANGE(0x3001, 0x3001) AM_WRITE(soundlatch_w)
 	AM_RANGE(0x3002, 0x3002) AM_WRITE(soundlatch2_w)
 	AM_RANGE(0x3003, 0x3003) AM_WRITE(MWA8_RAM) AM_BASE(&aeroboto_vscroll)
 	AM_RANGE(0x3004, 0x3004) AM_WRITE(MWA8_RAM) AM_BASE(&aeroboto_starx)
-	AM_RANGE(0x3005, 0x3005) AM_WRITE(MWA8_RAM) AM_BASE(&aeroboto_stary) // usable but probably wrong
+	AM_RANGE(0x3005, 0x3005) AM_WRITE(MWA8_RAM) AM_BASE(&aeroboto_stary) /* usable but probably wrong */
 	AM_RANGE(0x3006, 0x3006) AM_WRITE(MWA8_RAM) AM_BASE(&aeroboto_bgcolor)
 	AM_RANGE(0x4000, 0xffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
@@ -170,9 +167,11 @@ INPUT_PORTS_START( formatz )
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Upright ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Cocktail ) )
-	/* The last dip switch is directly connected to the video hardware and
-       flips the screen. The program instead sees the coin input, which must
-       stay low for exactly 2 frames to be consistently recognized. */
+	/*
+	 * The last dip switch is directly connected to the video hardware and
+	 * flips the screen. The program instead sees the coin input, which must
+	 * stay low for exactly 2 frames to be consistently recognized.
+	 */
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(2)
 
 	PORT_START_TAG("DSW2")
@@ -214,18 +213,18 @@ static const gfx_layout charlayout =
 	8*8
 };
 /*
-// exact star layout unknown... could be anything
-static const gfx_layout starlayout =
-{
-    8,8,
-    RGN_FRAC(1,1),
-    1,
-    { 0 },
-    { 0, 1, 2, 3, 4, 5, 6, 7 },
-    { 0*8, 1*8, 2*8, 3*8, 4*8, 5*8, 6*8, 7*8 },
-    8*8
-};
-*/
+ * // exact star layout unknown... could be anything
+ * static const gfx_layout starlayout =
+ * {
+ *     8,8,
+ *     RGN_FRAC(1,1),
+ *     1,
+ *     { 0 },
+ *     { 0, 1, 2, 3, 4, 5, 6, 7 },
+ *     { 0*8, 1*8, 2*8, 3*8, 4*8, 5*8, 6*8, 7*8 },
+ *     8*8
+ * };
+ */
 static const gfx_layout spritelayout =
 {
 	8,16,
@@ -241,7 +240,6 @@ static const gfx_layout spritelayout =
 static const gfx_decode gfxdecodeinfo[] =
 {
 	{ REGION_GFX1, 0, &charlayout,     0,  64 },     /* chars */
-//  { REGION_GFX2, 0, &starlayout,     0, 128 },     /* sky */
 	{ REGION_GFX3, 0, &spritelayout,   0,   8 },
 	{ -1 } /* end of array */
 };
@@ -257,7 +255,7 @@ static struct AY8910interface ay8910_interface =
 static MACHINE_DRIVER_START( formatz )
 
 	/* basic machine hardware */
-	MDRV_CPU_ADD(M6809, 1250000) // 1.25MHz
+	MDRV_CPU_ADD(M6809, 1250000) /* 1.25MHz */
 	MDRV_CPU_PROGRAM_MAP(readmem,writemem)
 	MDRV_CPU_VBLANK_INT(aeroboto_interrupt,1)
 
@@ -294,12 +292,6 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( formatz )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for main CPU */
 	ROM_LOAD( "format_z.8",   0x4000, 0x4000, CRC(81a2416c) SHA1(d43c6bcc079847cb4c8e77fdc4d9d5bb9c2cc41a) )
@@ -312,7 +304,7 @@ ROM_START( formatz )
 	ROM_REGION( 0x2000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD( "format_z.5",   0x0000, 0x2000, CRC(ba50be57) SHA1(aa37b644e8c1944b4c0ba81164d5a52be8ab491f) )  /* characters */
 
-	ROM_REGION( 0x2000, REGION_GFX2, 0 ) // starfield data
+	ROM_REGION( 0x2000, REGION_GFX2, 0 ) /* starfield data */
 	ROM_LOAD( "format_z.4",   0x0000, 0x2000, CRC(910375a0) SHA1(1044e0f45ce34c15986d9ab520c0e7d08fd46dde) )  /* characters */
 
 	ROM_REGION( 0x3000, REGION_GFX3, ROMREGION_DISPOSE )
@@ -338,7 +330,7 @@ ROM_START( aeroboto )
 	ROM_REGION( 0x2000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD( "aeroboto.5",   0x0000, 0x2000, CRC(32fc00f9) SHA1(fd912fe2ab0101057c15c846f0cc4259cd94b035) )  /* characters */
 
-	ROM_REGION( 0x2000, REGION_GFX2, 0 ) // starfield data
+	ROM_REGION( 0x2000, REGION_GFX2, 0 ) /* starfield data */
 	ROM_LOAD( "format_z.4",   0x0000, 0x2000, CRC(910375a0) SHA1(1044e0f45ce34c15986d9ab520c0e7d08fd46dde) )  /* characters */
 
 	ROM_REGION( 0x3000, REGION_GFX3, ROMREGION_DISPOSE )

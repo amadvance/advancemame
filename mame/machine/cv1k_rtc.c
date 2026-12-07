@@ -1,15 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese, David Haywood
 /*
-license:BSD-3-Clause
-copyright-holders:Angelo Salese, David Haywood
-
-    rtc9701.c
-
-    Epson RTC-9701-JE
-
-    Serial Real Time Clock + EEPROM
-*/
+ * license:BSD-3-Clause
+ * copyright-holders:Angelo Salese, David Haywood
+ *
+ *     rtc9701.c
+ *
+ *     Epson RTC-9701-JE
+ *
+ *     Serial Real Time Clock + EEPROM
+ */
 #include "driver.h"
 #include "includes/cv1k.h"
 #include <time.h>

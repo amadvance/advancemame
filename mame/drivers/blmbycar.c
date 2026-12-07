@@ -1,29 +1,26 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-                              -= Blomby Car =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-
-Main  CPU    :  68000
-Video Chips  :  TI TPC1020AFN-084 (= Actel A1020A PL84C 9548)
-Sound Chips  :  K-665 9546 (= M6295)
-
-To Do:
-
-- Flip screen unused ?
-- Better driving wheel(s) support
-
-Blomby Car is said to be a bootleg of Gaelco's World Rally and uses many
-of the same fonts
-
-Waterball
-
-Check game speed, it depends on a bit we toggle..
-
-***************************************************************************/
+/*
+ *                               -= Blomby Car =-
+ *
+ *                     driver by   Luca Elia (l.elia@tin.it)
+ *
+ * Main  CPU    :  68000
+ * Video Chips  :  TI TPC1020AFN-084 (= Actel A1020A PL84C 9548)
+ * Sound Chips  :  K-665 9546 (= M6295)
+ *
+ * To Do:
+ *
+ * - Flip screen unused ?
+ * - Better driving wheel(s) support
+ *
+ * Blomby Car is said to be a bootleg of Gaelco's World Rally and uses many
+ * of the same fonts
+ *
+ * Waterball
+ *
+ * Check game speed, it depends on a bit we toggle..
+ */
 
 #include "driver.h"
 #include "sound/okim6295.h"
@@ -44,16 +41,9 @@ VIDEO_START( blmbycar );
 VIDEO_UPDATE( blmbycar );
 
 
-/***************************************************************************
-
-
-                                Sound Banking
-
-
-***************************************************************************/
-
-/* The top 64k of samples are banked (16 banks total) */
-
+/**
+ * The top 64k of samples are banked (16 banks total)
+ */
 WRITE16_HANDLER( blmbycar_okibank_w )
 {
 	if (ACCESSING_LSB)
@@ -62,14 +52,6 @@ WRITE16_HANDLER( blmbycar_okibank_w )
 		memcpy(&RAM[0x30000],&RAM[0x40000 + 0x10000*(data & 0xf)],0x10000);
 	}
 }
-
-/***************************************************************************
-
-
-                                Input Handling
-
-
-***************************************************************************/
 
 /* Preliminary potentiometric wheel support */
 
@@ -99,121 +81,106 @@ static READ16_HANDLER( blmbycar_pot_wheel_r )
 }
 
 
-/* Preliminary optical wheel support */
-
+/**
+ * Preliminary optical wheel support
+ */
 static READ16_HANDLER( blmbycar_opt_wheel_r )
 {
 	return	(~readinputport(2) & 0xff) << 8;
 }
 
 
-/***************************************************************************
-
-
-                                Memory Maps
-
-
-***************************************************************************/
-
 static ADDRESS_MAP_START( blmbycar_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM					)	// ROM
-	AM_RANGE(0xfec000, 0xfeffff) AM_READ(MRA16_RAM					)	// RAM
-	AM_RANGE(0x200000, 0x2005ff) AM_READ(MRA16_RAM					)	// Palette
-	AM_RANGE(0x200600, 0x203fff) AM_READ(MRA16_RAM					)	//
-	AM_RANGE(0x204000, 0x2045ff) AM_READ(MRA16_RAM					)	// Palette
-	AM_RANGE(0x204600, 0x207fff) AM_READ(MRA16_RAM					)	//
-	AM_RANGE(0x104000, 0x105fff) AM_READ(MRA16_RAM					)	// Layer 1
-	AM_RANGE(0x106000, 0x107fff) AM_READ(MRA16_RAM					)	// Layer 0
-	AM_RANGE(0x440000, 0x441fff) AM_READ(MRA16_RAM					)	//
-	AM_RANGE(0x444000, 0x445fff) AM_READ(MRA16_RAM					)	// Sprites (size?)
-	AM_RANGE(0x700000, 0x700001) AM_READ(input_port_0_word_r		)	// 2 x DSW0
-	AM_RANGE(0x700002, 0x700003) AM_READ(input_port_1_word_r		)	// Joystick + Buttons
-	AM_RANGE(0x700004, 0x700005) AM_READ(blmbycar_opt_wheel_r		)	// Wheel (optical)
-	AM_RANGE(0x700006, 0x700007) AM_READ(input_port_3_word_r		)	//
-	AM_RANGE(0x700008, 0x700009) AM_READ(blmbycar_pot_wheel_r		)	// Wheel (potentiometer)
-	AM_RANGE(0x70000e, 0x70000f) AM_READ(OKIM6295_status_0_lsb_r	)	// Sound
+	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM					)	/* ROM */
+	AM_RANGE(0xfec000, 0xfeffff) AM_READ(MRA16_RAM					)	/* RAM */
+	AM_RANGE(0x200000, 0x2005ff) AM_READ(MRA16_RAM					)	/* Palette */
+	AM_RANGE(0x200600, 0x203fff) AM_READ(MRA16_RAM					)
+	AM_RANGE(0x204000, 0x2045ff) AM_READ(MRA16_RAM					)	/* Palette */
+	AM_RANGE(0x204600, 0x207fff) AM_READ(MRA16_RAM					)
+	AM_RANGE(0x104000, 0x105fff) AM_READ(MRA16_RAM					)	/* Layer 1 */
+	AM_RANGE(0x106000, 0x107fff) AM_READ(MRA16_RAM					)	/* Layer 0 */
+	AM_RANGE(0x440000, 0x441fff) AM_READ(MRA16_RAM					)
+	AM_RANGE(0x444000, 0x445fff) AM_READ(MRA16_RAM					)	/* Sprites (size?) */
+	AM_RANGE(0x700000, 0x700001) AM_READ(input_port_0_word_r		)	/* 2 x DSW0 */
+	AM_RANGE(0x700002, 0x700003) AM_READ(input_port_1_word_r		)	/* Joystick + Buttons */
+	AM_RANGE(0x700004, 0x700005) AM_READ(blmbycar_opt_wheel_r		)	/* Wheel (optical) */
+	AM_RANGE(0x700006, 0x700007) AM_READ(input_port_3_word_r		)
+	AM_RANGE(0x700008, 0x700009) AM_READ(blmbycar_pot_wheel_r		)	/* Wheel (potentiometer) */
+	AM_RANGE(0x70000e, 0x70000f) AM_READ(OKIM6295_status_0_lsb_r	)	/* Sound */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( blmbycar_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM								)	// ROM
-	AM_RANGE(0xfec000, 0xfeffff) AM_WRITE(MWA16_RAM								)	// RAM
-	AM_RANGE(0x100000, 0x103fff) AM_WRITE(MWA16_RAM								)	//
-	AM_RANGE(0x104000, 0x105fff) AM_WRITE(blmbycar_vram_1_w) AM_BASE(&blmbycar_vram_1	)	// Layer 1
-	AM_RANGE(0x106000, 0x107fff) AM_WRITE(blmbycar_vram_0_w) AM_BASE(&blmbycar_vram_0	)	// Layer 0
-	AM_RANGE(0x108000, 0x10bfff) AM_WRITE(MWA16_RAM								)	//
-	AM_RANGE(0x10c000, 0x10c003) AM_WRITE(MWA16_RAM) AM_BASE(&blmbycar_scroll_1			)	// Scroll 1
-	AM_RANGE(0x10c004, 0x10c007) AM_WRITE(MWA16_RAM) AM_BASE(&blmbycar_scroll_0			)	// Scroll 0
-	AM_RANGE(0x200000, 0x2005ff) AM_WRITE(blmbycar_palette_w					)	// Palette
-	AM_RANGE(0x200600, 0x203fff) AM_WRITE(MWA16_RAM								)	//
-	AM_RANGE(0x204000, 0x2045ff) AM_WRITE(blmbycar_palette_w) AM_BASE(&paletteram16		)	// Palette
-	AM_RANGE(0x204600, 0x207fff) AM_WRITE(MWA16_RAM								)	//
-	AM_RANGE(0x440000, 0x441fff) AM_WRITE(MWA16_RAM								)	//
-	AM_RANGE(0x444000, 0x445fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	// Sprites (size?)
-	AM_RANGE(0x70000a, 0x70000b) AM_WRITE(MWA16_NOP								)	// ? Wheel
-	AM_RANGE(0x70000c, 0x70000d) AM_WRITE(blmbycar_okibank_w					)	// Sound
-	AM_RANGE(0x70000e, 0x70000f) AM_WRITE(OKIM6295_data_0_lsb_w					)	//
-	AM_RANGE(0x70006a, 0x70006b) AM_WRITE(blmbycar_pot_wheel_reset_w			)	// Wheel (potentiometer)
-	AM_RANGE(0x70007a, 0x70007b) AM_WRITE(blmbycar_pot_wheel_shift_w			)	//
+	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM								)	/* ROM */
+	AM_RANGE(0xfec000, 0xfeffff) AM_WRITE(MWA16_RAM								)	/* RAM */
+	AM_RANGE(0x100000, 0x103fff) AM_WRITE(MWA16_RAM								)
+	AM_RANGE(0x104000, 0x105fff) AM_WRITE(blmbycar_vram_1_w) AM_BASE(&blmbycar_vram_1	)	/* Layer 1 */
+	AM_RANGE(0x106000, 0x107fff) AM_WRITE(blmbycar_vram_0_w) AM_BASE(&blmbycar_vram_0	)	/* Layer 0 */
+	AM_RANGE(0x108000, 0x10bfff) AM_WRITE(MWA16_RAM								)
+	AM_RANGE(0x10c000, 0x10c003) AM_WRITE(MWA16_RAM) AM_BASE(&blmbycar_scroll_1			)	/* Scroll 1 */
+	AM_RANGE(0x10c004, 0x10c007) AM_WRITE(MWA16_RAM) AM_BASE(&blmbycar_scroll_0			)	/* Scroll 0 */
+	AM_RANGE(0x200000, 0x2005ff) AM_WRITE(blmbycar_palette_w					)	/* Palette */
+	AM_RANGE(0x200600, 0x203fff) AM_WRITE(MWA16_RAM								)
+	AM_RANGE(0x204000, 0x2045ff) AM_WRITE(blmbycar_palette_w) AM_BASE(&paletteram16		)	/* Palette */
+	AM_RANGE(0x204600, 0x207fff) AM_WRITE(MWA16_RAM								)
+	AM_RANGE(0x440000, 0x441fff) AM_WRITE(MWA16_RAM								)
+	AM_RANGE(0x444000, 0x445fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	/* Sprites (size?) */
+	AM_RANGE(0x70000a, 0x70000b) AM_WRITE(MWA16_NOP								)	/* ? Wheel */
+	AM_RANGE(0x70000c, 0x70000d) AM_WRITE(blmbycar_okibank_w					)	/* Sound */
+	AM_RANGE(0x70000e, 0x70000f) AM_WRITE(OKIM6295_data_0_lsb_w					)
+	AM_RANGE(0x70006a, 0x70006b) AM_WRITE(blmbycar_pot_wheel_reset_w			)	/* Wheel (potentiometer) */
+	AM_RANGE(0x70007a, 0x70007b) AM_WRITE(blmbycar_pot_wheel_shift_w			)
 ADDRESS_MAP_END
 
 READ16_HANDLER( waterball_unk_r )
 {
 	static int retvalue = 0;
 
-	retvalue ^= 0x0008; // must toggle.. but not vblank?
+	retvalue ^= 0x0008; /* must toggle.. but not vblank? */
 
 	return retvalue;
 }
 
 static ADDRESS_MAP_START( watrball_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM					)	// ROM
-	AM_RANGE(0xfec000, 0xfeffff) AM_READ(MRA16_RAM					)	// RAM
-	AM_RANGE(0x200000, 0x2005ff) AM_READ(MRA16_RAM					)	// Palette
-	AM_RANGE(0x200600, 0x203fff) AM_READ(MRA16_RAM					)	//
-	AM_RANGE(0x204000, 0x2045ff) AM_READ(MRA16_RAM					)	// Palette
-	AM_RANGE(0x204600, 0x207fff) AM_READ(MRA16_RAM					)	//
-	AM_RANGE(0x104000, 0x105fff) AM_READ(MRA16_RAM					)	// Layer 1
-	AM_RANGE(0x106000, 0x107fff) AM_READ(MRA16_RAM					)	// Layer 0
-	AM_RANGE(0x440000, 0x441fff) AM_READ(MRA16_RAM					)	//
-	AM_RANGE(0x444000, 0x445fff) AM_READ(MRA16_RAM					)	// Sprites (size?)
+	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM					)	/* ROM */
+	AM_RANGE(0xfec000, 0xfeffff) AM_READ(MRA16_RAM					)	/* RAM */
+	AM_RANGE(0x200000, 0x2005ff) AM_READ(MRA16_RAM					)	/* Palette */
+	AM_RANGE(0x200600, 0x203fff) AM_READ(MRA16_RAM					)
+	AM_RANGE(0x204000, 0x2045ff) AM_READ(MRA16_RAM					)	/* Palette */
+	AM_RANGE(0x204600, 0x207fff) AM_READ(MRA16_RAM					)
+	AM_RANGE(0x104000, 0x105fff) AM_READ(MRA16_RAM					)	/* Layer 1 */
+	AM_RANGE(0x106000, 0x107fff) AM_READ(MRA16_RAM					)	/* Layer 0 */
+	AM_RANGE(0x440000, 0x441fff) AM_READ(MRA16_RAM					)
+	AM_RANGE(0x444000, 0x445fff) AM_READ(MRA16_RAM					)	/* Sprites (size?) */
 	AM_RANGE(0x700000, 0x700001) AM_READ(input_port_0_word_r		)
 	AM_RANGE(0x700002, 0x700003) AM_READ(input_port_1_word_r		)
-	AM_RANGE(0x700006, 0x700007) AM_READ(MRA16_NOP	            	)   // read
-	AM_RANGE(0x700008, 0x700009) AM_READ(waterball_unk_r	     	)   // 0x0008 must toggle
-	AM_RANGE(0x70000e, 0x70000f) AM_READ(OKIM6295_status_0_lsb_r	)	// Sound
+	AM_RANGE(0x700006, 0x700007) AM_READ(MRA16_NOP	            	)   /* read */
+	AM_RANGE(0x700008, 0x700009) AM_READ(waterball_unk_r	     	)   /* 0x0008 must toggle */
+	AM_RANGE(0x70000e, 0x70000f) AM_READ(OKIM6295_status_0_lsb_r	)	/* Sound */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( watrball_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM								)	// ROM
-	AM_RANGE(0xfec000, 0xfeffff) AM_WRITE(MWA16_RAM								)	// RAM
-	AM_RANGE(0x100000, 0x103fff) AM_WRITE(MWA16_RAM								)	//
-	AM_RANGE(0x104000, 0x105fff) AM_WRITE(blmbycar_vram_1_w) AM_BASE(&blmbycar_vram_1	)	// Layer 1
-	AM_RANGE(0x106000, 0x107fff) AM_WRITE(blmbycar_vram_0_w) AM_BASE(&blmbycar_vram_0	)	// Layer 0
-	AM_RANGE(0x108000, 0x10bfff) AM_WRITE(MWA16_RAM								)	//
-	AM_RANGE(0x10c000, 0x10c003) AM_WRITE(MWA16_RAM) AM_BASE(&blmbycar_scroll_1			)	// Scroll 1
-	AM_RANGE(0x10c004, 0x10c007) AM_WRITE(MWA16_RAM) AM_BASE(&blmbycar_scroll_0			)	// Scroll 0
-	AM_RANGE(0x200000, 0x2005ff) AM_WRITE(blmbycar_palette_w					)	// Palette
-	AM_RANGE(0x200600, 0x203fff) AM_WRITE(MWA16_RAM								)	//
-	AM_RANGE(0x204000, 0x2045ff) AM_WRITE(blmbycar_palette_w) AM_BASE(&paletteram16		)	// Palette
-	AM_RANGE(0x204600, 0x207fff) AM_WRITE(MWA16_RAM								)	//
-	AM_RANGE(0x440000, 0x441fff) AM_WRITE(MWA16_RAM								)	//
-	AM_RANGE(0x444000, 0x445fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	// Sprites (size?)
-	AM_RANGE(0x70000a, 0x70000b) AM_WRITE(MWA16_NOP								)	// ?? busy
-	AM_RANGE(0x70000c, 0x70000d) AM_WRITE(blmbycar_okibank_w					)	// Sound
-	AM_RANGE(0x70000e, 0x70000f) AM_WRITE(OKIM6295_data_0_lsb_w					)	//
+	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM								)	/* ROM */
+	AM_RANGE(0xfec000, 0xfeffff) AM_WRITE(MWA16_RAM								)	/* RAM */
+	AM_RANGE(0x100000, 0x103fff) AM_WRITE(MWA16_RAM								)
+	AM_RANGE(0x104000, 0x105fff) AM_WRITE(blmbycar_vram_1_w) AM_BASE(&blmbycar_vram_1	)	/* Layer 1 */
+	AM_RANGE(0x106000, 0x107fff) AM_WRITE(blmbycar_vram_0_w) AM_BASE(&blmbycar_vram_0	)	/* Layer 0 */
+	AM_RANGE(0x108000, 0x10bfff) AM_WRITE(MWA16_RAM								)
+	AM_RANGE(0x10c000, 0x10c003) AM_WRITE(MWA16_RAM) AM_BASE(&blmbycar_scroll_1			)	/* Scroll 1 */
+	AM_RANGE(0x10c004, 0x10c007) AM_WRITE(MWA16_RAM) AM_BASE(&blmbycar_scroll_0			)	/* Scroll 0 */
+	AM_RANGE(0x200000, 0x2005ff) AM_WRITE(blmbycar_palette_w					)	/* Palette */
+	AM_RANGE(0x200600, 0x203fff) AM_WRITE(MWA16_RAM								)
+	AM_RANGE(0x204000, 0x2045ff) AM_WRITE(blmbycar_palette_w) AM_BASE(&paletteram16		)	/* Palette */
+	AM_RANGE(0x204600, 0x207fff) AM_WRITE(MWA16_RAM								)
+	AM_RANGE(0x440000, 0x441fff) AM_WRITE(MWA16_RAM								)
+	AM_RANGE(0x444000, 0x445fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	/* Sprites (size?) */
+	AM_RANGE(0x70000a, 0x70000b) AM_WRITE(MWA16_NOP								)	/* ?? busy */
+	AM_RANGE(0x70000c, 0x70000d) AM_WRITE(blmbycar_okibank_w					)	/* Sound */
+	AM_RANGE(0x70000e, 0x70000f) AM_WRITE(OKIM6295_data_0_lsb_w					)
 ADDRESS_MAP_END
-
-/***************************************************************************
-
-
-                                Input Ports
-
-
-***************************************************************************/
 
 INPUT_PORTS_START( blmbycar )
 
-	PORT_START	// IN0 - $700000.w
+	PORT_START	/* IN0 - $700000.w */
 	PORT_DIPNAME( 0x0003, 0x0003, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(      0x0002, DEF_STR( Easy )    )
 	PORT_DIPSETTING(      0x0003, DEF_STR( Normal )  )
@@ -224,9 +191,11 @@ INPUT_PORTS_START( blmbycar )
 	PORT_DIPSETTING(      0x0004, "2" )
 	PORT_DIPNAME( 0x0018, 0x0018, DEF_STR( Controls ) )
 	PORT_DIPSETTING(      0x0018, DEF_STR( Joystick ) )
-//  PORT_DIPSETTING(      0x0010, "Pot Wheel" ) // Preliminary
-//  PORT_DIPSETTING(      0x0008, "Opt Wheel" ) // Preliminary
-//  PORT_DIPSETTING(      0x0000, DEF_STR( Unused ) )   // Time goes to 0 rally fast!
+/*
+ * PORT_DIPSETTING(      0x0010, "Pot Wheel" ) // Preliminary
+ * PORT_DIPSETTING(      0x0008, "Opt Wheel" ) // Preliminary
+ * PORT_DIPSETTING(      0x0000, DEF_STR( Unused ) )   // Time goes to 0 rally fast!
+ */
 	PORT_DIPNAME( 0x0020, 0x0000, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(      0x0020, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -260,7 +229,7 @@ INPUT_PORTS_START( blmbycar )
 	PORT_DIPSETTING(      0x8000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START	// IN1 - $700002.w
+	PORT_START	/* IN1 - $700002.w */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN	 ) PORT_PLAYER(1)
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1)
@@ -279,10 +248,10 @@ INPUT_PORTS_START( blmbycar )
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_START1  )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_START2  )
 
-	PORT_START	// IN2 - $700004.w
+	PORT_START	/* IN2 - $700004.w */
 	PORT_BIT ( 0x00ff, 0x0080, IPT_AD_STICK_X ) PORT_MINMAX(0x00,0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(1)
 
-	PORT_START	// IN3 - $700006.w
+	PORT_START	/* IN3 - $700006.w */
 	PORT_BIT( 0xffff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 INPUT_PORTS_END
@@ -359,14 +328,6 @@ INPUT_PORTS_START( watrball )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_START2  )
 INPUT_PORTS_END
 
-/***************************************************************************
-
-
-                                Graphics Layouts
-
-
-***************************************************************************/
-
 /* 16x16x4 tiles (made of four 8x8 tiles) */
 static const gfx_layout layout_16x16x4 =
 {
@@ -382,19 +343,11 @@ static const gfx_layout layout_16x16x4 =
 /* Layers both use the first $20 color codes. Sprites the next $10 */
 static const gfx_decode blmbycar_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &layout_16x16x4, 0x0, 0x30 }, // [0] Layers + Sprites
+	{ REGION_GFX1, 0, &layout_16x16x4, 0x0, 0x30 }, /* [0] Layers + Sprites */
 	{ -1 }
 };
 
 
-
-/***************************************************************************
-
-
-                                Machine Drivers
-
-
-***************************************************************************/
 
 static MACHINE_DRIVER_START( blmbycar )
 
@@ -455,26 +408,16 @@ static MACHINE_DRIVER_START( watrball )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-
-                                ROMs Loading
-
-
-***************************************************************************/
-
-/***************************************************************************
-
-                                Blomby Car
-Abm & Gecas, 1990.
-
-CPU : 68000
-SND : Oki M6295 (samples only)
-OSC : 30.000 + 24.000
-DSW : 2 x 8
-GFX : TI TPC1020AFN-084
-
-***************************************************************************/
+/*
+ *                                 Blomby Car
+ * Abm & Gecas, 1990.
+ *
+ * CPU : 68000
+ * SND : Oki M6295 (samples only)
+ * OSC : 30.000 + 24.000
+ * DSW : 2 x 8
+ * GFX : TI TPC1020AFN-084
+ */
 
 ROM_START( blmbycar )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -511,20 +454,18 @@ ROM_START( blmbycau )
 ROM_END
 
 /*
-
-Waterball by ABM (sticker on the pcb 12-3-96)
-The pcb has some empty sockets, maybe it was used for other games since it has no markings.
-
-The game has fonts identical to World rally and obiviously Blomby car ;)
-
-1x 68k
-1x oki 6295
-1x OSC 30mhz
-1x OSC 24mhz
-1x FPGA
-1x dispswitch
-
-*/
+ * Waterball by ABM (sticker on the pcb 12-3-96)
+ * The pcb has some empty sockets, maybe it was used for other games since it has no markings.
+ *
+ * The game has fonts identical to World rally and obiviously Blomby car ;)
+ *
+ * 1x 68k
+ * 1x oki 6295
+ * 1x OSC 30mhz
+ * 1x OSC 24mhz
+ * 1x FPGA
+ * 1x dispswitch
+ */
 
 ROM_START( watrball )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -539,7 +480,6 @@ ROM_START( watrball )
 
 	ROM_REGION( 0x140000, REGION_SOUND1, 0 )	/* 8 bit adpcm (banked) */
 	ROM_LOAD( "rom1.bin",     0x040000, 0x080000, CRC(7f88dee7) SHA1(d493b961fa4631185a33faee7f61786430707209))
-//  ROM_LOAD( "rom2.bin",     0x0c0000, 0x080000, /* not populated for this game */ )
 	ROM_COPY( REGION_SOUND1, 0x040000, 0x000000,   0x040000 )
 ROM_END
 
@@ -557,14 +497,6 @@ DRIVER_INIT( blmbycar )
 		RAM[i] = x;
 	}
 }
-
-/***************************************************************************
-
-
-                                Game Drivers
-
-
-***************************************************************************/
 
 GAME( 1994, blmbycar, 0,        blmbycar, blmbycar, blmbycar, ROT0, "ABM & Gecas", "Blomby Car", 0 )
 GAME( 1994, blmbycau, blmbycar, blmbycar, blmbycar, 0,        ROT0, "ABM & Gecas", "Blomby Car (not encrypted)", 0 )

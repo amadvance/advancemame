@@ -1,24 +1,20 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/***************************************************************************
-
-    xavix.c
-
-    XaviX (SSD 2000 NEC 85605-621) CPU
-
-    6502 with custom opcodes, integrated gfx / sound.
-
-    The 0x0000-0x7fff area is a 'low bus' area, always the same regardless
-    of the banking. The 0x8000-0xffff area is banked, with individual code
-    and data banks.
-
-    The zero page address 0x00ff contains the DATA bank, and the address
-    0x00fe the CODE bank.
-
-    The program address space is the external bus (24 bit), the data
-    address space is the low bus (15 bit).
-
-***************************************************************************/
+/*
+ * XaviX (SSD 2000 NEC 85605-621) CPU
+ *
+ * 6502 with custom opcodes, integrated gfx / sound.
+ *
+ * The 0x0000-0x7fff area is a 'low bus' area, always the same regardless
+ * of the banking. The 0x8000-0xffff area is banked, with individual code
+ * and data banks.
+ *
+ * The zero page address 0x00ff contains the DATA bank, and the address
+ * 0x00fe the CODE bank.
+ *
+ * The program address space is the external bus (24 bit), the data
+ * address space is the low bus (15 bit).
+ */
 
 #include "debugger.h"
 #include "xavix.h"
@@ -107,12 +103,10 @@ static const UINT8 xavix_cycles[256] = {
 	2,5,2,4,2,4,6,4,2,4,2,2,2,4,7,2
 };
 
-/***************************************************************
- * memory access
- ***************************************************************/
-
-/* The low bus is accessed only by the data banks below 0x80 at the
-   addresses below 0x8000, everything else goes to the external bus */
+/**
+ * The low bus is accessed only by the data banks below 0x80 at the
+ * addresses below 0x8000, everything else goes to the external bus
+ */
 INLINE UINT8 xavix_read_data(UINT8 databank, UINT16 adr)
 {
 	if (databank < 0x80 && adr < 0x8000)
@@ -147,7 +141,9 @@ INLINE void xavix_write_data(UINT8 databank, UINT16 adr, UINT8 data)
 	program_write_byte_8(((databank << 16) | adr) & 0x7fffff, data);
 }
 
-/* the zero page and the stack are always in the low bus, whatever the data bank is */
+/**
+ * The zero page and the stack are always in the low bus, whatever the data bank is
+ */
 INLINE UINT8 xavix_read_zp(UINT8 adr)
 {
 	if (adr == 0xfe)
@@ -167,8 +163,10 @@ INLINE void xavix_write_zp(UINT8 adr, UINT8 data)
 		data_write_byte_8(adr, data);
 }
 
-/* opcodes and operands are read with the code bank. The ROM is the only
-   thing visible by the code in the banks above 0x80 */
+/**
+ * Opcodes and operands are read with the code bank. The ROM is the only
+ * thing visible by the code in the banks above 0x80
+ */
 INLINE UINT8 xavix_read_code(UINT16 adr)
 {
 	UINT32 addr = adr | (xavix.codebank << 16);
@@ -238,12 +236,10 @@ void xavix_write_full_data(UINT32 addr, UINT8 data)
 		tmp |= 0x80;											\
 	}
 
-/***************************************************************
- * interrupts
- ***************************************************************/
-
-/* The interrupts and the BRK force the code bank to 0, and push the old one
-   before the return address. The vectors can be redirected by the custom ones */
+/**
+ * The interrupts and the BRK force the code bank to 0, and push the old one
+ * before the return address. The vectors can be redirected by the custom ones
+ */
 static void xavix_interrupt(int vector, int which, int software)
 {
 	int lo = -1;
@@ -281,10 +277,6 @@ INLINE void xavix_take_irq(void)
 	}
 	xavix.pending_irq = 0;
 }
-
-/***************************************************************
- * opcodes
- ***************************************************************/
 
 /* ALU operations in the order of the opcode bits 7-5 (ora, and, eor, adc, sta, lda, cmp, sbc) */
 #define ALU_OP(alu, val)										\
@@ -346,7 +338,9 @@ static void xavix_execute_alu(int op)
 	}
 }
 
-/* custom opcodes, with the lower two bits set */
+/**
+ * Custom opcodes, with the lower two bits set
+ */
 static void xavix_execute_custom(int op)
 {
 	int tmp;
@@ -628,10 +622,6 @@ static void xavix_execute_op(int op)
 	}
 }
 
-/***************************************************************
- * CPU interface
- ***************************************************************/
-
 static void xavix_init(int index, int clock, const void *config, int (*irqcallback)(int))
 {
 	const struct xavix_config *intf = config;
@@ -785,7 +775,7 @@ void xavix2000_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(xavix);				break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 2;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -828,7 +818,7 @@ void xavix2000_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + XAVIX_PA:			info->i = xavix.pa;						break;
 		case CPUINFO_INT_REGISTER + XAVIX_PB:			info->i = xavix.pb;						break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = xavix_set_info;			break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = xavix_get_context;	break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = xavix_set_context;	break;
@@ -844,7 +834,7 @@ void xavix2000_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = xavix_reg_layout;				break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = xavix_win_layout;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "XaviX 2000"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "SSD XaviX"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;

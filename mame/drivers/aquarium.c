@@ -1,54 +1,51 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* Aquarium (c)1996 Excellent Systems */
+/*
+ * Aquarium (c)1996 Excellent Systems
+ */
 
 /* the hardware is similar to gcpinbal.c, probably should merge it at some point */
 
 /*
+ * AQUARIUM
+ * EXCELLENT SYSTEMS
+ * ES-9206
+ *                                    3
+ *                       14.318MHz                 7
+ *        ES 9207
+ *                                         8
+ *        ES 9303
+ *                                        ES 9208  2
+ *
+ * AQUARF1              68000-16            6
+ *
+ *                                                  SW1
+ *    YM2151  M6295  4  32MHz               1
+ *                      Z80-6  5                    SW2Q
+ */
 
-AQUARIUM
-EXCELLENT SYSTEMS
-ES-9206
-                                   3
-                      14.318MHz                 7
-       ES 9207
-                                        8
-       ES 9303
-                                       ES 9208  2
-
-AQUARF1              68000-16            6
-
-                                                 SW1
-   YM2151  M6295  4  32MHz               1
-                     Z80-6  5                    SW2Q
-
-*/
-
-/* To Do (top are higher priorities)
-
-Controls + Dipswitches *done* - stephh
-Verify Z80 program banking
-Fix Priority Problems *done* - Pierpaolo Prazzoli
-Merge with gcpinbal.c (and clean up gcpinbal.c)
-
-
-Note, a bug in the program code causes the OKI to be reset on the very
-first coin inserted.
-
-
-Stephh's notes (based on the game M68000 code and some tests) :
-
-  - The current set is a Japan set (0x0a5c.w = 0x0000), so there must exist
-    a non-Japan set which is AFAIK not dumped at the moment.
-    I have however no clue about what should be the value in the non-Japan set.
-  - Use AQUARIUS_HACK to be able to change the game to English language
-    via the FAKE Dip Switch.
-    Change the Dip Switch then reset the game to make the changes effective.
-  - I haven't found a way to enter sort of "test mode", even if there seems
-    to be code (or at least data) for it.
-
-
-*/
+/*
+ * To Do (top are higher priorities)
+ *
+ * Controls + Dipswitches *done* - stephh
+ * Verify Z80 program banking
+ * Fix Priority Problems *done* - Pierpaolo Prazzoli
+ * Merge with gcpinbal.c (and clean up gcpinbal.c)
+ *
+ * Note, a bug in the program code causes the OKI to be reset on the very
+ * first coin inserted.
+ *
+ * Stephh's notes (based on the game M68000 code and some tests) :
+ *
+ *   - The current set is a Japan set (0x0a5c.w = 0x0000), so there must exist
+ *     a non-Japan set which is AFAIK not dumped at the moment.
+ *     I have however no clue about what should be the value in the non-Japan set.
+ *   - Use AQUARIUS_HACK to be able to change the game to English language
+ *     via the FAKE Dip Switch.
+ *     Change the Dip Switch then reset the game to make the changes effective.
+ *   - I haven't found a way to enter sort of "test mode", even if there seems
+ *     to be code (or at least data) for it.
+ */
 
 
 #include "driver.h"
@@ -207,12 +204,12 @@ INPUT_PORTS_START( aquarium )
 	PORT_DIPSETTING(      0x000c, "1/1" )
 	PORT_DIPSETTING(      0x0008, "2/3" )
 	PORT_DIPSETTING(      0x0004, "3/5" )
-//  PORT_DIPSETTING(      0x0000, "1/1" )
+/* PORT_DIPSETTING(      0x0000, "1/1" ) */
 	PORT_DIPNAME( 0x0030, 0x0030, "Winning Rounds (Player VS Player)" )
 	PORT_DIPSETTING(      0x0030, "1/1" )
 	PORT_DIPSETTING(      0x0020, "2/3" )
 	PORT_DIPSETTING(      0x0010, "3/5" )
-//  PORT_DIPSETTING(      0x0000, "1/1" )
+/* PORT_DIPSETTING(      0x0000, "1/1" ) */
 	PORT_DIPNAME( 0x0040, 0x0040, DEF_STR( Unused ) )
 	PORT_DIPSETTING(      0x0040, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -231,7 +228,7 @@ INPUT_PORTS_START( aquarium )
 	PORT_DIPNAME( 0x0800, 0x0800, DEF_STR( Unused ) )
 	PORT_DIPSETTING(      0x0800, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x1000, 0x1000, DEF_STR( Flip_Screen ) )	// to be confirmed - code at 0x01f82c
+	PORT_DIPNAME( 0x1000, 0x1000, DEF_STR( Flip_Screen ) )	/* to be confirmed - code at 0x01f82c */
 	PORT_DIPSETTING(      0x1000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_DIPNAME( 0x2000, 0x2000, DEF_STR( Demo_Sounds ) )
@@ -277,7 +274,7 @@ INPUT_PORTS_START( aquarium )
 	PORT_START_TAG("FAKE")	/* FAKE DSW to support language */
 	PORT_DIPNAME( 0xffff, 0x0001, DEF_STR( Language ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Japanese ) )
-	PORT_DIPSETTING(      0x0001, DEF_STR( English ) )		// This is a guess of what should be the value
+	PORT_DIPSETTING(      0x0001, DEF_STR( English ) )		/* This is a guess of what should be the value */
 #endif
 INPUT_PORTS_END
 
@@ -316,9 +313,11 @@ static const gfx_layout tilelayout =
 
 static DRIVER_INIT( aquarium )
 {
-	/* The BG tiles are 5bpp, this rearranges the data from
-       the roms containing the 1bpp data so we can decode it
-       correctly */
+	/*
+	 * The BG tiles are 5bpp, this rearranges the data from
+	 * the roms containing the 1bpp data so we can decode it
+	 * correctly
+	 */
 
 	UINT8 *DAT2 = memory_region(REGION_GFX1)+0x080000;
 	UINT8 *DAT = memory_region(REGION_USER1);
@@ -428,16 +427,16 @@ ROM_START( aquarium )
 	ROM_RELOAD( 		0x010000, 0x40000 )
 
 	ROM_REGION( 0x100000, REGION_GFX1, ROMREGION_DISPOSE ) /* BG Tiles */
-	ROM_LOAD( "aquar1",      0x000000, 0x080000, CRC(575df6ac) SHA1(071394273e512666fe124facdd8591a767ad0819) ) // 4bpp
+	ROM_LOAD( "aquar1",      0x000000, 0x080000, CRC(575df6ac) SHA1(071394273e512666fe124facdd8591a767ad0819) ) /* 4bpp */
 	/* data is expanded here from USER1 */
 	ROM_REGION( 0x100000, REGION_USER1, ROMREGION_DISPOSE ) /* BG Tiles */
-	ROM_LOAD( "aquar6",      0x000000, 0x020000, CRC(9065b146) SHA1(befc218bbcd63453ea7eb8f976796d36f2b2d552) ) // 1bpp
+	ROM_LOAD( "aquar6",      0x000000, 0x020000, CRC(9065b146) SHA1(befc218bbcd63453ea7eb8f976796d36f2b2d552) ) /* 1bpp */
 
 	ROM_REGION( 0x100000, REGION_GFX4, ROMREGION_DISPOSE ) /* BG Tiles */
-	ROM_LOAD( "aquar8",      0x000000, 0x080000, CRC(915520c4) SHA1(308207cb20f1ed6df365710c808644a6e4f07614) ) // 4bpp
+	ROM_LOAD( "aquar8",      0x000000, 0x080000, CRC(915520c4) SHA1(308207cb20f1ed6df365710c808644a6e4f07614) ) /* 4bpp */
 	/* data is expanded here from USER2 */
 	ROM_REGION( 0x100000, REGION_USER2, ROMREGION_DISPOSE ) /* BG Tiles */
-	ROM_LOAD( "aquar7",      0x000000, 0x020000, CRC(b96b2b82) SHA1(2b719d0c185d1eca4cd9ea66bed7842b74062288) ) // 1bpp
+	ROM_LOAD( "aquar7",      0x000000, 0x020000, CRC(b96b2b82) SHA1(2b719d0c185d1eca4cd9ea66bed7842b74062288) ) /* 1bpp */
 
 	ROM_REGION( 0x060000, REGION_GFX2, ROMREGION_DISPOSE ) /* FG Tiles */
 	ROM_LOAD( "aquar2",   0x000000, 0x020000, CRC(aa071b05) SHA1(517415bfd8e4dd51c6eb03a25c706f8613d34a09) )

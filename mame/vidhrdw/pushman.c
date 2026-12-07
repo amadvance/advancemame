@@ -6,12 +6,6 @@ static tilemap *bg_tilemap,*tx_tilemap;
 static UINT16 control[2];
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static UINT32 background_scan_rows(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
 	/* logical (col,row) -> memory offset */
@@ -43,12 +37,9 @@ static void get_text_tile_info( int tile_index )
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( pushman )
 {
 	bg_tilemap = tilemap_create(get_back_tile_info,background_scan_rows,TILEMAP_OPAQUE,     32,32,128,64);
@@ -63,12 +54,6 @@ VIDEO_START( pushman )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE16_HANDLER( pushman_scroll_w )
 {
@@ -85,12 +70,6 @@ WRITE16_HANDLER( pushman_videoram_w )
 }
 
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {

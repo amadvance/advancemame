@@ -25,8 +25,10 @@ extern void vic2_set_rastering(int onoff);
 #define VIC2_HRETRACERATE 15625
 
 /* to be inserted in MachineDriver-Structure */
-/* the following values depend on the VIC clock,
- * but to achieve TV-frequency the clock must have a fix frequency */
+/*
+ * the following values depend on the VIC clock,
+ * but to achieve TV-frequency the clock must have a fix frequency
+ */
 #define VIC2_HSIZE	320
 #define VIC2_VSIZE	200
 /* of course you clock select an other clock, but for accurate */
@@ -41,8 +43,10 @@ extern void vic2_set_rastering(int onoff);
 /* cpu driven with one (visible screen area) */
 #define VIC2_CLOCK ((vic2.pal?VIC6569_CLOCK:VIC6567_CLOCK))
 
-/* pal 50 Hz vertical screen refresh, screen consists of 312 lines
- * ntsc 60 Hz vertical screen refresh, screen consists of 262 lines */
+/*
+ * pal 50 Hz vertical screen refresh, screen consists of 312 lines
+ * ntsc 60 Hz vertical screen refresh, screen consists of 262 lines
+ */
 #define VIC6567_LINES 261
 #define VIC6569_LINES 312
 #define VIC2_LINES (vic2.pal?VIC6569_LINES:VIC6567_LINES)
@@ -73,8 +77,8 @@ extern INTERRUPT_GEN( vic2_frame_interrupt );
 
 /* private area */
 
-/*extern UINT8 vic2[]; */
-/*extern bool vic2_pal; */
+/* extern UINT8 vic2[]; */
+/* extern bool vic2_pal; */
 
 #endif
 

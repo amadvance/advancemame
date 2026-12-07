@@ -6,10 +6,6 @@
 #include "utils.h"
 
 
-/*********************************************************************
-	ioprocs implementation on stdio
-*********************************************************************/
-
 static void stdio_closeproc(void *file)
 {
 	fclose(file);
@@ -61,10 +57,6 @@ struct io_procs stdio_ioprocs_noclose =
 };
 
 
-
-/*********************************************************************
-	calls for accessing generic IO
-*********************************************************************/
 
 static void io_generic_seek(struct io_generic *generic, UINT64 offset)
 {

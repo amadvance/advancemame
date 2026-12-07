@@ -1,22 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Ryan Holtz
-/*****************************************************************************
+/*
+ *  arm7core.h
+ *  Portable ARM7TDMI Core Emulator
  *
- *   arm7core.h
- *   Portable ARM7TDMI Core Emulator
+ *  Copyright Steve Ellenoff
  *
- *   Copyright Steve Ellenoff
+ * This work is based on:
+ * #1) 'Atmel Corporation ARM7TDMI (Thumb) Datasheet - January 1999'
+ * #2) Arm 2/3/6 emulator By Bryan McPhail (bmcphail@tendril.co.uk) and Phil Stroffolino (MAME CORE 0.76)
  *
- *  This work is based on:
- *  #1) 'Atmel Corporation ARM7TDMI (Thumb) Datasheet - January 1999'
- *  #2) Arm 2/3/6 emulator By Bryan McPhail (bmcphail@tendril.co.uk) and Phil Stroffolino (MAME CORE 0.76)
- *
- *****************************************************************************
-
- This file contains everything related to the arm7 core itself, and is presumed
- to be cpu implementation non-specific, ie, applies to only the core.
-
- ******************************************************************************/
+ * This file contains everything related to the arm7 core itself, and is presumed
+ * to be cpu implementation non-specific, ie, applies to only the core.
+ */
 
 #ifndef MAME_CPU_ARM7_ARM7CORE_H
 #define MAME_CPU_ARM7_ARM7CORE_H
@@ -27,10 +23,6 @@
 #define ARM7_MMU_ENABLE_HACK 0
 #define ARM7_DEBUG_CORE 0
 
-
-/****************************************************************************************************
- *  ARM7 CORE REGISTERS
- ***************************************************************************************************/
 
 /* There are 36 Unique - 32 bit processor registers */
 /* Each mode has 17 registers (except user & system, which have 16) */
@@ -141,48 +133,47 @@ enum
 
 #define COPRO_FCSE_PID                      m_fcsePID
 
-//#define ARM7_USE_DRC
+/* #define ARM7_USE_DRC */
 
-/****************************************************************************************************
- *  VARIOUS INTERNAL STRUCS/DEFINES/ETC..
- ***************************************************************************************************/
+/* VARIOUS INTERNAL STRUCS/DEFINES/ETC.. */
 
-// Mode values come from bit 4-0 of CPSR, but we are ignoring bit 4 here, since bit 4 always = 1 for valid modes
+/* Mode values come from bit 4-0 of CPSR, but we are ignoring bit 4 here, since bit 4 always = 1 for valid modes */
 enum
 {
-	eARM7_MODE_USER = 0x0,      // Bit: 4-0 = 10000
-	eARM7_MODE_FIQ  = 0x1,      // Bit: 4-0 = 10001
-	eARM7_MODE_IRQ  = 0x2,      // Bit: 4-0 = 10010
-	eARM7_MODE_SVC  = 0x3,      // Bit: 4-0 = 10011
-	eARM7_MODE_ABT  = 0x7,      // Bit: 4-0 = 10111
-	eARM7_MODE_UND  = 0xb,      // Bit: 4-0 = 11011
-	eARM7_MODE_SYS  = 0xf       // Bit: 4-0 = 11111
+	eARM7_MODE_USER = 0x0,      /* Bit: 4-0 = 10000 */
+	eARM7_MODE_FIQ  = 0x1,      /* Bit: 4-0 = 10001 */
+	eARM7_MODE_IRQ  = 0x2,      /* Bit: 4-0 = 10010 */
+	eARM7_MODE_SVC  = 0x3,      /* Bit: 4-0 = 10011 */
+	eARM7_MODE_ABT  = 0x7,      /* Bit: 4-0 = 10111 */
+	eARM7_MODE_UND  = 0xb,      /* Bit: 4-0 = 11011 */
+	eARM7_MODE_SYS  = 0xf       /* Bit: 4-0 = 11111 */
 };
 
 #define ARM7_NUM_MODES 0x10
 
 static const int thumbCycles[256] =
 {
-//  0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
-	1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,  // 0
-	1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,  // 1
-	1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,  // 2
-	1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,  // 3
-	1, 1, 1, 1, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3,  // 4
-	2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,  // 5
-	2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3,  // 6
-	2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3,  // 7
-	2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3,  // 8
-	2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3,  // 9
-	3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,  // a
-	1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 2, 4, 1, 1,  // b
-	2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,  // c
-	1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3,  // d
-	3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,  // e
-	2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2   // f
+/* 0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f */
+	1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,  /* 0 */
+	1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,  /* 1 */
+	1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,  /* 2 */
+	1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,  /* 3 */
+	1, 1, 1, 1, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3,  /* 4 */
+	2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,  /* 5 */
+	2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3,  /* 6 */
+	2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3,  /* 7 */
+	2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3,  /* 8 */
+	2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3,  /* 9 */
+	3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,  /* a */
+	1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 2, 4, 1, 1,  /* b */
+	2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,  /* c */
+	1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3,  /* d */
+	3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,  /* e */
+	2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2   /* f */
 };
 
-/* 17 processor registers are visible at any given time,
+/*
+ * 17 processor registers are visible at any given time,
  * banked depending on processor mode.
  */
 
@@ -192,7 +183,7 @@ static const int sRegisterTable[ARM7_NUM_MODES][18] =
 		eR0, eR1, eR2, eR3, eR4, eR5, eR6, eR7,
 		eR8, eR9, eR10, eR11, eR12,
 		eR13, eR14,
-		eR15, eCPSR  // No SPSR in this mode
+		eR15, eCPSR  /* No SPSR in this mode */
 	},
 	{ /* FIQ */
 		eR0, eR1, eR2, eR3, eR4, eR5, eR6, eR7,
@@ -212,26 +203,26 @@ static const int sRegisterTable[ARM7_NUM_MODES][18] =
 		eR13_SVC, eR14_SVC,
 		eR15, eCPSR, eSPSR_SVC
 	},
-	{0}, {0}, {0},        // values for modes 4,5,6 are not valid
+	{0}, {0}, {0},        /* values for modes 4,5,6 are not valid */
 	{ /* ABT */
 		eR0, eR1, eR2, eR3, eR4, eR5, eR6, eR7,
 		eR8, eR9, eR10, eR11, eR12,
 		eR13_ABT, eR14_ABT,
 		eR15, eCPSR, eSPSR_ABT
 	},
-	{0}, {0}, {0},        // values for modes 8,9,a are not valid!
+	{0}, {0}, {0},        /* values for modes 8,9,a are not valid! */
 	{ /* UND */
 		eR0, eR1, eR2, eR3, eR4, eR5, eR6, eR7,
 		eR8, eR9, eR10, eR11, eR12,
 		eR13_UND, eR14_UND,
 		eR15, eCPSR, eSPSR_UND
 	},
-	{0}, {0}, {0},        // values for modes c,d, e are not valid!
+	{0}, {0}, {0},        /* values for modes c,d, e are not valid! */
 	{ /* SYS */
 		eR0, eR1, eR2, eR3, eR4, eR5, eR6, eR7,
 		eR8, eR9, eR10, eR11, eR12,
 		eR13, eR14,
-		eR15, eCPSR  // No SPSR in this mode
+		eR15, eCPSR  /* No SPSR in this mode */
 	}
 };
 
@@ -242,7 +233,7 @@ static const int sRegisterTable[ARM7_NUM_MODES][18] =
 #define Q_BIT   27
 #define I_BIT   7
 #define F_BIT   6
-#define T_BIT   5   // Thumb mode
+#define T_BIT   5   /* Thumb mode */
 
 #define N_MASK  ((uint32_t)(1U << N_BIT)) /* Negative flag */
 #define Z_MASK  ((uint32_t)(1U << Z_BIT)) /* Zero flag */
@@ -272,7 +263,7 @@ static const int sRegisterTable[ARM7_NUM_MODES][18] =
 #define T_IS_CLEAR(pc)  (!T_IS_SET(pc))
 
 /* Deconstructing an instruction */
-// TODO: use these in all places (including dasm file)
+/* TODO: use these in all places (including dasm file) */
 #define INSN_COND           ((uint32_t)0xf0000000u)
 #define INSN_SDT_L          ((uint32_t)0x00100000u)
 #define INSN_SDT_W          ((uint32_t)0x00200000u)
@@ -434,9 +425,9 @@ enum
 
 /* Convenience Macros */
 #define R15                     m_r[eR15]
-#define SPSR                    17                     // SPSR is always the 18th register in our 0 based array sRegisterTable[][18]
+#define SPSR                    17                     /* SPSR is always the 18th register in our 0 based array sRegisterTable[][18] */
 #define GET_CPSR                m_r[eCPSR]
-#define MODE_FLAG               0xF                    // Mode bits are 4:0 of CPSR, but we ignore bit 4.
+#define MODE_FLAG               0xF                    /* Mode bits are 4:0 of CPSR, but we ignore bit 4. */
 #define GET_MODE                (GET_CPSR & MODE_FLAG)
 #define SIGN_BIT                ((uint32_t)(1U << 31))
 #define SIGN_BITS_DIFFER(a, b)  (((a) ^ (b)) >> 31)
@@ -458,15 +449,15 @@ enum
 /* ARM flavors */
 enum arm_arch_flag
 {
-	ARCHFLAG_T        = 1U << 0,    // Thumb present
-	ARCHFLAG_E        = 1U << 1,    // extended DSP operations present (only for v5+)
-	ARCHFLAG_J        = 1U << 2,    // "Jazelle" (direct execution of Java bytecode)
-	ARCHFLAG_MMU      = 1U << 3,    // has on-board MMU (traditional ARM style like the SA1110)
-	ARCHFLAG_SA       = 1U << 4,    // StrongARM extensions (enhanced TLB)
-	ARCHFLAG_XSCALE   = 1U << 5,    // XScale extensions (CP14, enhanced TLB)
-	ARCHFLAG_MODE26   = 1U << 6,    // supports 26-bit backwards compatibility mode
-	ARCHFLAG_K        = 1U << 7,    // enhanced MMU extensions present (only for v6)
-	ARCHFLAG_T2       = 1U << 8,    // Thumb-2 present
+	ARCHFLAG_T        = 1U << 0,    /* Thumb present */
+	ARCHFLAG_E        = 1U << 1,    /* extended DSP operations present (only for v5+) */
+	ARCHFLAG_J        = 1U << 2,    /* "Jazelle" (direct execution of Java bytecode) */
+	ARCHFLAG_MMU      = 1U << 3,    /* has on-board MMU (traditional ARM style like the SA1110) */
+	ARCHFLAG_SA       = 1U << 4,    /* StrongARM extensions (enhanced TLB) */
+	ARCHFLAG_XSCALE   = 1U << 5,    /* XScale extensions (CP14, enhanced TLB) */
+	ARCHFLAG_MODE26   = 1U << 6,    /* supports 26-bit backwards compatibility mode */
+	ARCHFLAG_K        = 1U << 7,    /* enhanced MMU extensions present (only for v6) */
+	ARCHFLAG_T2       = 1U << 8,    /* Thumb-2 present */
 };
 
 enum arm_copro_id
@@ -521,4 +512,4 @@ enum arm_copro_id
 	ARM9_COPRO_ID_MFR_INTEL = 0x69 << 24
 };
 
-#endif // MAME_CPU_ARM7_ARM7CORE_H
+#endif /* MAME_CPU_ARM7_ARM7CORE_H */

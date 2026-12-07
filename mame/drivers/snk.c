@@ -1,229 +1,217 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi,Tim Lindquist,Carlos A. Lozano,Bryan McPhail,Jarek Parchanski,Nicola Salmoria,Tomasz Slanina,Phil Stroffolino,Acho A. Tang,Victor Trucco
 /*
-snk.c
-various SNK triple Z80 games
-
-Known Issues:
-- consolidate gfx decode/drivers, if possible
-- emulate protection (get rid of patches)
-
-Bryan McPhail, 27/01/00:
-
-  Fixed Gwar, Gwarj, both working properly now.
-  Renamed Gwarjp to Gwarj.
-  Added Gwara
-  Removed strcmp(drv->names) :)
-  Made Gwara (the new clone) the main set, and old gwar to gwara.  This is
-  because (what is now) gwara seemingly has a different graphics board.  Fix
-  chars and scroll registers are in different locations, while gwar (new)
-  matches the bootleg and original japanese versions.
-
-  Added Bermuda Triangle (alternate), World Wars, these are the 'early'
-  versions of the main set with different sprites, gameplay etc.  All roms
-  are different except for the samples, technically Bermuda Triangle (Alt)
-  is a clone of World Wars rather than the main Bermuda set.
-
-  Bermuda Triangle (alt) has some tile banking problems (see attract mode),
-  this may also be the cause of the title screen corruption in Bermuda
-  Triangle (main set).
-
-
-Oct. 5, 2003:
-
-  Added tdfever2, all ROMs are replacements for those in tdfever except
-  td22.6l, td21.6k, and td20.8k. td20.8k is the reason the new gfx code
-  is needed. Though the gfx appear strange on the vs. screens / choose
-  number of players screens eg. the numbers aren't in the boxes, they're
-  in the lower right corners, and there is no background color like
-  there is in tdfever, this is not a bug, we have confirmed it to be
-  correct against my pcb.
-
-
-Stephh's notes (based on the games Z80 code and some tests) :
-
-1)  'fsoccerb'
-
-  - The code to support the rotary jotsticks has been removed and/or patched
-    in this version (check the 'jmp' instruction at 0x00f1).
-    I'm SURE that I've played a version in France with the rotary joysticks,
-    and IMO it isn't dumped at the moment 8(
-
-  - DEF_STR( Game_Time ) Dip Switch is the time for match type A. Here is what you
-    have to add for games B to E :
-
-      Match Type       B        C        D        E
-      Time to add    00:30    01:00    01:30    02:00
-
-  - When "Game Mode" Dip Switch is set to "Win Match Against CPU", this has an
-    effect on matches types A and B : player is awarded 99 goals at the end of
-    the round, which is enough to win all matches then see the ending credits.
-
-  - Here are the buttons mapped to start a game :
-      * IPT_START1    : starts game A
-      * IPT_START2    : starts game B
-      * IPT_START3    : starts game C
-      * IPT_START4    : starts game D
-      * IPT_SERVICE2  : starts game E
-
-
-2a) 'bermudat'
-
-  - Japan version (5 letters when entering initials, and "TOKYO" as default names)
-
-  - How to enter the "test mode" : while "front turbo check" is displayed on screen,
-    press '1' (start player 1) until a grid is displayed. You can then press '1'
-    to go to the next part or press '2' to reset the game.
-
-  - The typo bug from 'bermudatj' "test mode" is fixed.
-
-
-2b) 'bermudatj'
-
-  - Japan version (5 letters when entering initials, and "TOKYO" as default names)
-
-  - How to enter the "test mode" : while "front turbo check" is displayed on screen,
-    press '1' (start player 1) until a grid is displayed. You can then press '1'
-    to go to the next part or press '2' to reset the game.
-
-  - There is typo bug in the "test mode" : when "Bonus Life" Dip Switch is set to
-    "60k 120k", it is written "80000P  160000P every".
-
-
-2c) 'bermudata'
-
-  - US version (3 letters when entering initials, and "SNK  " as default names)
-
-  - How to enter the "test mode" : reset the game and press F2 until is a grid is
-    displayed. You can then press F2 again to go to the next part.
-
-
-2d) 'worldwar'
-
-  - World version (5 letters when entering initials, and "WORLD" as default names)
-    And this had been confirmed by the guy who loant the PCB.
-
-  - How to enter the "test mode" : reset the game and press F2 until is a grid is
-    displayed. You can then press F2 again to go to the next part.
-
-  - Don't trust the "test mode" for the Dip Switches ! The infos which are
-    displayed are the one from 'bermudatj' (see what the "unknown" Dip Switches do).
-
-
-AT042903:
- - fixed Psycho Soldier lyrics tempo
- - fixed char layer alignment in Fighting Golf, Athena and TNK3
- - cleaned garbage tiles in Bermuda Triangle and improved sprite priority
- - corrected tile ROM loading in Bermuda(alt)/Worldwar
- - corrected sound ROM loading and palette in Touchdown Fever
- - various sprite adjustments from MAME32 plus
-
-AT08XX03:
- - revamped CPU handshaking, improved clipping and made changes public to
-   marvins.c, hal21.c and sgladiat.c
- - fixed shadows in tnk3, athena, fitegolf, countryc,
- and ftsoccer
- - added highlights to tdfever and ftsoccer(needs masking at team selection)
- - notes:
-
-    Mad Crasher and Gladiator(sgladiat.c) have different memory maps but
-    their code base and port layouts are quite similar. The following are
-    some distinctive designs of these two games common to many other SNK
-    triple Z80 boards made in the mid-80's.
-
-    1) Shared RAM
-
-        The "shared" RAM in Mad Crasher is more appropriately
-        "switched" RAM. Marvin's schematics indicate selector
-        circuits and when a CPU wants to access specific part of
-        the memory it will write to the first byte of the 4k page
-        and give the selector a few cycles to settle.
-
-        It is not known what exactly happens when more than one CPU
-        try to access the same page.
-
-    2) IRQ
-
-        CPUA starts recalculating game logic and constructing
-        sprites for the next frame upon receiving IRQ0. When CPUB
-        receives its own IRQ0 it copies sprite data prepared by
-        CPUA in the previous frame to VRAM and updates scroll
-        registers. The process takes about 2ms which fits in vblank
-        nicely. However, if CPUA modifies sprite data before
-        blitting is complete sprites for the current frame may get
-        overwritten by those for the next and it creates a funny
-        rubber-band effect.
-
-        In essence CPUA's IRQ0 should fire 1-2ms later than CPUB's
-        to maintain visual stability. Increasing the delay will only
-        waste cycles in idle loops. Note that certain games may have
-        CPUA and B switched roles.
-
-    3) NMI
-
-        CPUA and B handshake through NMIs. They were implemented in
-        all SNK triple Z80 drivers as
-
-            ENABLE->SIGNAL->HOLDUP->MAKEUP->ACKNOWLEDGE
-
-        but upon close examination of the games code no evidence of
-        any game relying on this behavior to function correctly was
-        found. Sometimes it even has adverse effects by triggering
-        extra NMI's therefore handshaking has been reduced to basic
-
-            SIGNAL->ACKNOWLEDGE
-
-    4) Sound Latching
-
-        Each game has a byte-size sound command port being
-        represented by Marvin's scheme as a single unit consists
-        of one flip-flop and two latches. The flip-flop may be
-        responsible for the sound busy flag but the second latch's
-        function is unclear. HAL21 seems to have the most complex
-        soundlatch circuit and the hardware is able to report
-        playback status in six different bits.
-
-        The sound busy flag is raised when CPUA writes to the
-        soundlatch and is lowered when a designated port is read.
-        For games based on Marvin's hardware the designated port is
-        the soundlatch itself. Most games clear the flag within the
-        alerting IRQ autonomously but some like ASO and HAL21 do it
-        shortly after the sound CPU has finished modulating an effect.
-
-****************************************************************************
-
-ym3526
-Aso, Tank
-
-ym3526x2
-Athena, Ikari, Fighting Golf
-
-ym3526 + y8950
-Victory Road, Psycho Soldier, Bermuda Triangle, Touchdown Fever, Guerilla War
-
-ym3812 + y8950
-Legofair, Chopper1
-
-y8950
-Fighting Soccer
-
-Credits (in alphabetical order)
-    Ernesto Corvi
-    Carlos A. Lozano
-    Jarek Parchanski
-    Phil Stroffolino (pjstroff@hotmail.com)
-    Victor Trucco
-    Marco Cassili
-
-***************************************************************************/
+ * Various SNK triple Z80 games
+ *
+ * Known Issues:
+ * - consolidate gfx decode/drivers, if possible
+ * - emulate protection (get rid of patches)
+ *
+ * Bryan McPhail, 27/01/00:
+ *
+ *   Fixed Gwar, Gwarj, both working properly now.
+ *   Renamed Gwarjp to Gwarj.
+ *   Added Gwara
+ *   Removed strcmp(drv->names) :)
+ *   Made Gwara (the new clone) the main set, and old gwar to gwara.  This is
+ *   because (what is now) gwara seemingly has a different graphics board.  Fix
+ *   chars and scroll registers are in different locations, while gwar (new)
+ *   matches the bootleg and original japanese versions.
+ *
+ *   Added Bermuda Triangle (alternate), World Wars, these are the 'early'
+ *   versions of the main set with different sprites, gameplay etc.  All roms
+ *   are different except for the samples, technically Bermuda Triangle (Alt)
+ *   is a clone of World Wars rather than the main Bermuda set.
+ *
+ *   Bermuda Triangle (alt) has some tile banking problems (see attract mode),
+ *   this may also be the cause of the title screen corruption in Bermuda
+ *   Triangle (main set).
+ *
+ * Oct. 5, 2003:
+ *
+ *   Added tdfever2, all ROMs are replacements for those in tdfever except
+ *   td22.6l, td21.6k, and td20.8k. td20.8k is the reason the new gfx code
+ *   is needed. Though the gfx appear strange on the vs. screens / choose
+ *   number of players screens eg. the numbers aren't in the boxes, they're
+ *   in the lower right corners, and there is no background color like
+ *   there is in tdfever, this is not a bug, we have confirmed it to be
+ *   correct against my pcb.
+ *
+ * Stephh's notes (based on the games Z80 code and some tests) :
+ *
+ * 1)  'fsoccerb'
+ *
+ *   - The code to support the rotary jotsticks has been removed and/or patched
+ *     in this version (check the 'jmp' instruction at 0x00f1).
+ *     I'm SURE that I've played a version in France with the rotary joysticks,
+ *     and IMO it isn't dumped at the moment 8(
+ *
+ *   - DEF_STR( Game_Time ) Dip Switch is the time for match type A. Here is what you
+ *     have to add for games B to E :
+ *
+ *       Match Type       B        C        D        E
+ *       Time to add    00:30    01:00    01:30    02:00
+ *
+ *   - When "Game Mode" Dip Switch is set to "Win Match Against CPU", this has an
+ *     effect on matches types A and B : player is awarded 99 goals at the end of
+ *     the round, which is enough to win all matches then see the ending credits.
+ *
+ *   - Here are the buttons mapped to start a game :
+ *       * IPT_START1    : starts game A
+ *       * IPT_START2    : starts game B
+ *       * IPT_START3    : starts game C
+ *       * IPT_START4    : starts game D
+ *       * IPT_SERVICE2  : starts game E
+ *
+ * 2a) 'bermudat'
+ *
+ *   - Japan version (5 letters when entering initials, and "TOKYO" as default names)
+ *
+ *   - How to enter the "test mode" : while "front turbo check" is displayed on screen,
+ *     press '1' (start player 1) until a grid is displayed. You can then press '1'
+ *     to go to the next part or press '2' to reset the game.
+ *
+ *   - The typo bug from 'bermudatj' "test mode" is fixed.
+ *
+ * 2b) 'bermudatj'
+ *
+ *   - Japan version (5 letters when entering initials, and "TOKYO" as default names)
+ *
+ *   - How to enter the "test mode" : while "front turbo check" is displayed on screen,
+ *     press '1' (start player 1) until a grid is displayed. You can then press '1'
+ *     to go to the next part or press '2' to reset the game.
+ *
+ *   - There is typo bug in the "test mode" : when "Bonus Life" Dip Switch is set to
+ *     "60k 120k", it is written "80000P  160000P every".
+ *
+ * 2c) 'bermudata'
+ *
+ *   - US version (3 letters when entering initials, and "SNK  " as default names)
+ *
+ *   - How to enter the "test mode" : reset the game and press F2 until is a grid is
+ *     displayed. You can then press F2 again to go to the next part.
+ *
+ * 2d) 'worldwar'
+ *
+ *   - World version (5 letters when entering initials, and "WORLD" as default names)
+ *     And this had been confirmed by the guy who loant the PCB.
+ *
+ *   - How to enter the "test mode" : reset the game and press F2 until is a grid is
+ *     displayed. You can then press F2 again to go to the next part.
+ *
+ *   - Don't trust the "test mode" for the Dip Switches ! The infos which are
+ *     displayed are the one from 'bermudatj' (see what the "unknown" Dip Switches do).
+ *
+ * AT042903:
+ *  - fixed Psycho Soldier lyrics tempo
+ *  - fixed char layer alignment in Fighting Golf, Athena and TNK3
+ *  - cleaned garbage tiles in Bermuda Triangle and improved sprite priority
+ *  - corrected tile ROM loading in Bermuda(alt)/Worldwar
+ *  - corrected sound ROM loading and palette in Touchdown Fever
+ *  - various sprite adjustments from MAME32 plus
+ *
+ * AT08XX03:
+ *  - revamped CPU handshaking, improved clipping and made changes public to
+ *    marvins.c, hal21.c and sgladiat.c
+ *  - fixed shadows in tnk3, athena, fitegolf, countryc,
+ *  and ftsoccer
+ *  - added highlights to tdfever and ftsoccer(needs masking at team selection)
+ *  - notes:
+ *
+ *     Mad Crasher and Gladiator(sgladiat.c) have different memory maps but
+ *     their code base and port layouts are quite similar. The following are
+ *     some distinctive designs of these two games common to many other SNK
+ *     triple Z80 boards made in the mid-80's.
+ *
+ *     1) Shared RAM
+ *
+ *         The "shared" RAM in Mad Crasher is more appropriately
+ *         "switched" RAM. Marvin's schematics indicate selector
+ *         circuits and when a CPU wants to access specific part of
+ *         the memory it will write to the first byte of the 4k page
+ *         and give the selector a few cycles to settle.
+ *
+ *         It is not known what exactly happens when more than one CPU
+ *         try to access the same page.
+ *
+ *     2) IRQ
+ *
+ *         CPUA starts recalculating game logic and constructing
+ *         sprites for the next frame upon receiving IRQ0. When CPUB
+ *         receives its own IRQ0 it copies sprite data prepared by
+ *         CPUA in the previous frame to VRAM and updates scroll
+ *         registers. The process takes about 2ms which fits in vblank
+ *         nicely. However, if CPUA modifies sprite data before
+ *         blitting is complete sprites for the current frame may get
+ *         overwritten by those for the next and it creates a funny
+ *         rubber-band effect.
+ *
+ *         In essence CPUA's IRQ0 should fire 1-2ms later than CPUB's
+ *         to maintain visual stability. Increasing the delay will only
+ *         waste cycles in idle loops. Note that certain games may have
+ *         CPUA and B switched roles.
+ *
+ *     3) NMI
+ *
+ *         CPUA and B handshake through NMIs. They were implemented in
+ *         all SNK triple Z80 drivers as
+ *
+ *             ENABLE->SIGNAL->HOLDUP->MAKEUP->ACKNOWLEDGE
+ *
+ *         but upon close examination of the games code no evidence of
+ *         any game relying on this behavior to function correctly was
+ *         found. Sometimes it even has adverse effects by triggering
+ *         extra NMI's therefore handshaking has been reduced to basic
+ *
+ *             SIGNAL->ACKNOWLEDGE
+ *
+ *     4) Sound Latching
+ *
+ *         Each game has a byte-size sound command port being
+ *         represented by Marvin's scheme as a single unit consists
+ *         of one flip-flop and two latches. The flip-flop may be
+ *         responsible for the sound busy flag but the second latch's
+ *         function is unclear. HAL21 seems to have the most complex
+ *         soundlatch circuit and the hardware is able to report
+ *         playback status in six different bits.
+ *
+ *         The sound busy flag is raised when CPUA writes to the
+ *         soundlatch and is lowered when a designated port is read.
+ *         For games based on Marvin's hardware the designated port is
+ *         the soundlatch itself. Most games clear the flag within the
+ *         alerting IRQ autonomously but some like ASO and HAL21 do it
+ *         shortly after the sound CPU has finished modulating an effect.
+ *
+ * ym3526
+ * Aso, Tank
+ *
+ * ym3526x2
+ * Athena, Ikari, Fighting Golf
+ *
+ * ym3526 + y8950
+ * Victory Road, Psycho Soldier, Bermuda Triangle, Touchdown Fever, Guerilla War
+ *
+ * ym3812 + y8950
+ * Legofair, Chopper1
+ *
+ * y8950
+ * Fighting Soccer
+ *
+ * Credits (in alphabetical order)
+ *     Ernesto Corvi
+ *     Carlos A. Lozano
+ *     Jarek Parchanski
+ *     Phil Stroffolino (pjstroff@hotmail.com)
+ *     Victor Trucco
+ *     Marco Cassili
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
 #include "snk.h"
 #include "sound/3812intf.h"
 
-/*********************************************************************/
-// Variables and Interrupt Handlers Common to All SNK Triple Z80 Games
+/* Variables and Interrupt Handlers Common to All SNK Triple Z80 Games */
 
 int snk_gamegroup = 0;
 int snk_sound_busy_bit = 0;
@@ -232,7 +220,9 @@ int direction = 0;
 int directionb = 0;
 int directionset = 0;
 
-// see IRQ notes in drivers\marvins.c
+/**
+ * See IRQ notes in drivers\marvins.c
+ */
 static void irq_trigger_callback(int cpu) { cpunum_set_input_line(cpu, 0, HOLD_LINE); }
 
 INTERRUPT_GEN( snk_irq_AB )
@@ -247,14 +237,14 @@ INTERRUPT_GEN( snk_irq_BA )
 	timer_set(TIME_IN_USEC(snk_irq_delay), 0, irq_trigger_callback);
 }
 
-// NMI handshakes between CPUs are determined to be much simpler
+/**
+ * NMI handshakes between CPUs are determined to be much simpler
+ */
 READ8_HANDLER ( snk_cpuA_nmi_trigger_r ) { cpunum_set_input_line(0, INPUT_LINE_NMI, ASSERT_LINE); return 0; }
 WRITE8_HANDLER( snk_cpuA_nmi_ack_w ) { cpunum_set_input_line(0, INPUT_LINE_NMI, CLEAR_LINE); }
 
 READ8_HANDLER ( snk_cpuB_nmi_trigger_r ) { cpunum_set_input_line(1, INPUT_LINE_NMI, ASSERT_LINE); return 0; }
 WRITE8_HANDLER( snk_cpuB_nmi_ack_w ) { cpunum_set_input_line(1, INPUT_LINE_NMI, CLEAR_LINE); }
-
-/*********************************************************************/
 
 #define SNK_MAX_INPUT_PORTS 13
 
@@ -276,22 +266,18 @@ static const SNK_INPUT_PORT_TYPE *snk_io; /* input port configuration */
 
 static int hard_flags;
 
-/*********************************************************************/
-
 /*
-    This 4 bit register is mapped at 0xf800.
-
-    Writes to this register always contain 0x0f in the lower nibble.
-    The upper nibble contains a mask, which clears bits
-
-    bit 0:  set by YM3526/YM3812 callback?
-    bit 1:  set by Y8950 callback?
-    bit 2:  sound cpu busy
-    bit 3:  sound command pending
-*/
+ * This 4 bit register is mapped at 0xf800.
+ *
+ * Writes to this register always contain 0x0f in the lower nibble.
+ * The upper nibble contains a mask, which clears bits
+ *
+ * bit 0:  set by YM3526/YM3812 callback?
+ * bit 1:  set by Y8950 callback?
+ * bit 2:  sound cpu busy
+ * bit 3:  sound command pending
+ */
 static int snk_sound_register;
-
-/*********************************************************************/
 
 static int snk_rot8( int which ){
 	static const int dial_8[8]   = { 0xf0,0x30,0x10,0x50,0x40,0xc0,0x80,0xa0 };
@@ -300,7 +286,9 @@ static int snk_rot8( int which ){
 	return (value&0xf) | dial_8[joypos16>>1];
 }
 
-/* BritneysPAIRS*/
+/**
+ * BritneysPAIRS
+ */
 static int snk_rot8_ikarijpb( int which ){
 	static const int dial_8[8]   = { 0xf0,0x30,0x10,0x50,0x40,0xc0,0x80,0xa0 };
 	int value = readinputport(which+1);
@@ -355,11 +343,12 @@ static int snk_rotx( int which ){
 	static const int dial_12[13] = {
 	0xb0,0xa0,0x90,0x80,0x70,0x60,
 	0xf0,
-	/* 0xf0 isn't a valid direction, but avoids the "joystick error"
-	protection
-	** in Guerilla War which happens when direction changes directly from
-	** 0x50<->0x60 8 times.
-	*/
+	/*
+	 * 0xf0 isn't a valid direction, but avoids the "joystick error"
+	 * protection
+	 * ** in Guerilla War which happens when direction changes directly from
+	 * ** 0x50<->0x60 8 times.
+	 */
 	0x50,0x40,0x30,0x20,0x10,0x00
 	};
 	int value = readinputport(which+1);
@@ -372,17 +361,18 @@ static int snk_rotx( int which ){
 
 static int snk_rot12( int which ){
 /*
-    This routine converts a 4 bit (16 directional) analog input to the 12
-    directional input that many SNK games require.
-*/
+ * This routine converts a 4 bit (16 directional) analog input to the 12
+ * directional input that many SNK games require.
+ */
 	static const int dial_12[13] = {
 	0xb0,0xa0,0x90,0x80,0x70,0x60,
 	0xf0,
-	/* 0xf0 isn't a valid direction, but avoids the "joystick error"
-    protection
-    ** in Guerilla War which happens when direction changes directly from
-    ** 0x50<->0x60 8 times.
-    */
+	/*
+	 * 0xf0 isn't a valid direction, but avoids the "joystick error"
+	 * protection
+	 * ** in Guerilla War which happens when direction changes directly from
+	 * ** 0x50<->0x60 8 times.
+	 */
 	0x50,0x40,0x30,0x20,0x10,0x00
 	};
 	int value = readinputport(which+1);
@@ -445,14 +435,12 @@ static int snk_input_port_r( int which ){
 	return 0;
 }
 
-/*********************************************************************/
-
 static WRITE8_HANDLER( snk_sound_register_w ){
 	snk_sound_register &= (data>>4);
 }
 
 static READ8_HANDLER( snk_sound_register_r ){
-	return snk_sound_register;// | 0x2; /* hack; lets chopper1 play music */
+	return snk_sound_register; /* hack; lets chopper1 play music */
 }
 
 void snk_sound_callback0_w( int state ){ /* ? */
@@ -490,8 +478,6 @@ static READ8_HANDLER( snk_soundlatch_clear_r ){ /* TNK3 */
 	snk_sound_register = 0;
 	return 0x00;
 }
-
-/*********************************************************************/
 
 static ADDRESS_MAP_START( YM3526_sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_ROM
@@ -549,23 +535,21 @@ static ADDRESS_MAP_START( Y8950_sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-/**********************  Tnk3, Athena, Fighting Golf ********************/
-
 static READ8_HANDLER( cpuA_io_r ){
 	switch( offset ){
-		case 0x000: return snk_input_port_r( 0 );	// coin input, player start
-		case 0x100: return snk_input_port_r( 1 );	// joy1
-		case 0x180: return snk_input_port_r( 2 );	// joy2
-		case 0x200: return snk_input_port_r( 3 );	// joy3
-		case 0x280: return snk_input_port_r( 4 );	// joy4
-		case 0x300: return snk_input_port_r( 5 );	// aim1
-		case 0x380: return snk_input_port_r( 6 );	// aim2
-		case 0x400: return snk_input_port_r( 7 );	// aim3
-		case 0x480: return snk_input_port_r( 8 );	// aim4
-		case 0x500: return snk_input_port_r( 9 );	// unused by tdfever
-		case 0x580: return snk_input_port_r( 10 );	// dsw
-		case 0x600: return snk_input_port_r( 11 );	// dsw
-		case 0x080: return snk_input_port_r( 12 );	// player start (types C and D in 'fsoccer')
+		case 0x000: return snk_input_port_r( 0 );	/* coin input, player start */
+		case 0x100: return snk_input_port_r( 1 );	/* joy1 */
+		case 0x180: return snk_input_port_r( 2 );	/* joy2 */
+		case 0x200: return snk_input_port_r( 3 );	/* joy3 */
+		case 0x280: return snk_input_port_r( 4 );	/* joy4 */
+		case 0x300: return snk_input_port_r( 5 );	/* aim1 */
+		case 0x380: return snk_input_port_r( 6 );	/* aim2 */
+		case 0x400: return snk_input_port_r( 7 );	/* aim3 */
+		case 0x480: return snk_input_port_r( 8 );	/* aim4 */
+		case 0x500: return snk_input_port_r( 9 );	/* unused by tdfever */
+		case 0x580: return snk_input_port_r( 10 );	/* dsw */
+		case 0x600: return snk_input_port_r( 11 );	/* dsw */
+		case 0x080: return snk_input_port_r( 12 );	/* player start (types C and D in 'fsoccer') */
 
 		case 0x700: return(snk_cpuB_nmi_trigger_r(0));
 
@@ -625,8 +609,6 @@ static WRITE8_HANDLER( cpuB_io_w )
 	if (offset==0 || offset==0x700) snk_cpuB_nmi_ack_w(0, 0);
 }
 
-/**********************  Tnk3, Athena, Fighting Golf ********************/
-
 static ADDRESS_MAP_START( tnk3_cpuA_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xbfff) AM_ROM
 	AM_RANGE(0xc000, 0xcfff) AM_READWRITE(cpuA_io_r, cpuA_io_w) AM_BASE(&io_ram)
@@ -656,8 +638,6 @@ static ADDRESS_MAP_START( cpuB_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xc000, 0xcfff) AM_READWRITE(cpuB_io_r, cpuB_io_w)
 	AM_RANGE(0xd000, 0xffff) AM_RAM AM_SHARE(1)
 ADDRESS_MAP_END
-
-/*********************************************************************/
 
 static const gfx_layout char512 =
 {
@@ -853,8 +833,6 @@ static const gfx_layout tdfever_big_sprite1024 =
 	1024
 };
 
-/*********************************************************************/
-
 static const gfx_decode tnk3_gfxdecodeinfo[] =
 {
 	{ REGION_GFX1, 0x0, &char512,	128*3,  8 },
@@ -923,8 +901,6 @@ static const gfx_decode tdfever2_gfxdecodeinfo[] =
 	{ REGION_GFX3, 0x0, &tdfever_big_sprite1024,	256*1, 16 },
 	{ -1 }
 };
-
-/**********************************************************************/
 
 static MACHINE_DRIVER_START( tnk3 )
 
@@ -1149,7 +1125,7 @@ static MACHINE_DRIVER_START( bermudat )
 	MDRV_CPU_PROGRAM_MAP(cpuA_map,0)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold,1)
 
-	// 5MHz gives CPUB higher priority or ROM test will fail if the first NMI is triggered too early by CPUA
+	/* 5MHz gives CPUB higher priority or ROM test will fail if the first NMI is triggered too early by CPUA */
 	MDRV_CPU_ADD(Z80, 5000000)
 	MDRV_CPU_PROGRAM_MAP(cpuB_map,0)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold,1)
@@ -1284,7 +1260,7 @@ static MACHINE_DRIVER_START( tdfever )
 
 	MDRV_CPU_ADD(Z80, 4000000)
 	MDRV_CPU_PROGRAM_MAP(cpuB_map,0)
-//  MDRV_CPU_VBLANK_INT(irq0_line_hold,1)
+/* MDRV_CPU_VBLANK_INT(irq0_line_hold,1) */
 
 	MDRV_CPU_ADD(Z80, 4000000)
 	/* audio CPU */
@@ -1328,7 +1304,7 @@ static MACHINE_DRIVER_START( tdfever2 )
 
 	MDRV_CPU_ADD(Z80, 4000000)
 	MDRV_CPU_PROGRAM_MAP(cpuB_map,0)
-//  MDRV_CPU_VBLANK_INT(irq0_line_hold,1)
+/* MDRV_CPU_VBLANK_INT(irq0_line_hold,1) */
 
 	MDRV_CPU_ADD(Z80, 4000000)
 	/* audio CPU */
@@ -1402,8 +1378,6 @@ static MACHINE_DRIVER_START( ftsoccer )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
-
-/***********************************************************************/
 
 ROM_START( tnk3 )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for cpuA code */
@@ -1507,8 +1481,6 @@ ROM_START( tnk3b ) /* Korean bootleg, hacked to use standard joysticks */
 	ROM_LOAD( "p9.7e", 0x10000, 0x4000, CRC(872e3fac) SHA1(98e7e9315fe7ccc51151c67dc60a362a1c2d8372) )
 ROM_END
 
-/***********************************************************************/
-
 ROM_START( athena )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 ) /* 64k for cpuA code */
 	ROM_LOAD( "p1.4p",  0x0000, 0x4000,  CRC(900a113c) SHA1(3a85f87cbf79d60f58858df4852d6d97300c9280) )
@@ -1538,8 +1510,6 @@ ROM_START( athena )
 	ROM_LOAD( "p8.2s",  0x08000, 0x8000, CRC(760568d8) SHA1(9dc447c446791c79322e21e3caef6ceae347e2fb) )
 	ROM_LOAD( "p9.2t",  0x10000, 0x8000, CRC(57b35c73) SHA1(6d15b94b50c3734f7d60bd9bd1c5e6c76591d829) )
 ROM_END
-
-/***********************************************************************/
 
 ROM_START( fitegolf )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for cpuA code */
@@ -1577,12 +1547,12 @@ ROM_START( fitegolfu )
 	ROM_LOAD( "gu1_ver2.4m", 0x4000, 0x8000, CRC(a4fa09d5) SHA1(ae7f0cb47de06006ae71252c4201a93a01a26887) )
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )	/* 64k for cpuB code */
-	ROM_LOAD( "gu6.8p",    0x0000, 0x4000, CRC(2b9978c5) SHA1(5490e9f796697318650fc5f70c0e64d6785ad7fc) )	// NP8.256
-	ROM_LOAD( "gu5.8m",    0x4000, 0x8000, CRC(ea3d138c) SHA1(af0a0bfe2d266179946948cf42fe697505798a4f) )	// MN8.256
+	ROM_LOAD( "gu6.8p",    0x0000, 0x4000, CRC(2b9978c5) SHA1(5490e9f796697318650fc5f70c0e64d6785ad7fc) )	/* NP8.256 */
+	ROM_LOAD( "gu5.8m",    0x4000, 0x8000, CRC(ea3d138c) SHA1(af0a0bfe2d266179946948cf42fe697505798a4f) )	/* MN8.256 */
 
 	ROM_REGION( 0x10000, REGION_CPU3, 0 )	/* 64k for sound code */
-	ROM_LOAD( "gu3.6g",    0x0000, 0x4000, CRC(811b87d7) SHA1(fb387f42085d6e0e5a88729ca0e50656411ce037) )	// FG67.256
-	ROM_LOAD( "gu4.6k",    0x4000, 0x8000, CRC(2d998e2b) SHA1(a471cfbb4dabc90fcc29c562620b9965eaff6861) )	// K67.256
+	ROM_LOAD( "gu3.6g",    0x0000, 0x4000, CRC(811b87d7) SHA1(fb387f42085d6e0e5a88729ca0e50656411ce037) )	/* FG67.256 */
+	ROM_LOAD( "gu4.6k",    0x4000, 0x8000, CRC(2d998e2b) SHA1(a471cfbb4dabc90fcc29c562620b9965eaff6861) )	/* K67.256 */
 
 	ROM_REGION( 0x0c00, REGION_PROMS, 0 )
 	ROM_LOAD( "3.2c",  0x00000, 0x00400, CRC(6e4c7836) SHA1(3ab3c498939fac992e2bf1c33983ee821a9b6a18) )
@@ -1590,15 +1560,15 @@ ROM_START( fitegolfu )
 	ROM_LOAD( "2.1c",  0x00800, 0x00400, CRC(27ba9ff9) SHA1(f021d10460f40de4447560df5ac47fa53bb57ff9) )
 
 	ROM_REGION( 0x4000, REGION_GFX1, ROMREGION_DISPOSE ) /* characters */
-	ROM_LOAD( "gu8.2d",   0x0000, 0x4000, CRC(f1628dcf) SHA1(efea343d3a9dd45ef74947c297e166e34afbb680) )		// D2.128
+	ROM_LOAD( "gu8.2d",   0x0000, 0x4000, CRC(f1628dcf) SHA1(efea343d3a9dd45ef74947c297e166e34afbb680) )		/* D2.128 */
 
 	ROM_REGION( 0x8000, REGION_GFX2, ROMREGION_DISPOSE ) /* tiles */
-	ROM_LOAD( "gu7.2b",  0x0000, 0x8000, CRC(4655f94e) SHA1(08526206d8e929bb01d61fff8de2ee99fd287c17) )		// BC2.256
+	ROM_LOAD( "gu7.2b",  0x0000, 0x8000, CRC(4655f94e) SHA1(08526206d8e929bb01d61fff8de2ee99fd287c17) )		/* BC2.256 */
 
 	ROM_REGION( 0x18000, REGION_GFX3, ROMREGION_DISPOSE ) /* sprites */
-	ROM_LOAD( "gu9.2p",   0x00000, 0x8000, CRC(d4957ec5) SHA1(8ead7866ba5ac66ead6b707aa868bcae30c486e1) )	// P2.256
-	ROM_LOAD( "gu10.2rs",  0x08000, 0x8000, CRC(b3acdac2) SHA1(7377480d5e1b5ab2c49f5fee2927623ce8240e19) )	// R2.256
-	ROM_LOAD( "gu11.2t",  0x10000, 0x8000, CRC(b99cf73b) SHA1(23989fc3914e77d364807a9eb96a4ddf75ad7cf1) )	// S2.256
+	ROM_LOAD( "gu9.2p",   0x00000, 0x8000, CRC(d4957ec5) SHA1(8ead7866ba5ac66ead6b707aa868bcae30c486e1) )	/* P2.256 */
+	ROM_LOAD( "gu10.2rs",  0x08000, 0x8000, CRC(b3acdac2) SHA1(7377480d5e1b5ab2c49f5fee2927623ce8240e19) )	/* R2.256 */
+	ROM_LOAD( "gu11.2t",  0x10000, 0x8000, CRC(b99cf73b) SHA1(23989fc3914e77d364807a9eb96a4ddf75ad7cf1) )	/* S2.256 */
 ROM_END
 
 ROM_START( countryc )
@@ -1634,8 +1604,6 @@ ROM_START( countryc )
 	ROM_LOAD( "cc8.7e",   0x10000, 0x8000, CRC(55943065) SHA1(ea545c6e8666c915994836d2f2cfc02db35e37c1) )
 
 ROM_END
-
-/***********************************************************************/
 
 ROM_START( ikari )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* CPU A */
@@ -1756,8 +1724,6 @@ ROM_START( ikarijpb )
 	ROM_LOAD( "p13.4r", 0x20000, 0x8000, CRC(315383d7) SHA1(1c1c5931e3447c4dcbd54fc8ae383b03cb5fbf5b) )
 	ROM_LOAD( "p16.2r", 0x28000, 0x8000, CRC(e9b03e07) SHA1(124e5328a965ea2af28c4d74934a82394a2ffd72) )
 ROM_END
-
-/***********************************************************************/
 
 ROM_START( victroad )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* CPU A code */
@@ -1884,8 +1850,6 @@ ROM_START( dogosokb ) /* Victory Road Japan (Joystik version) */
 	ROM_LOAD( "p4.5e", 0x00000, 0x10000, CRC(5b43fe9f) SHA1(28f803f633b83b17f9b10516d38c862f90d55ff3) )
 	ROM_LOAD( "p5.5g", 0x10000, 0x10000, CRC(aae30cd6) SHA1(9d0d2c0f947387a0924bf0ed73de9305c1625054) )
 ROM_END
-
-/***********************************************************************/
 
 ROM_START( gwar )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
@@ -2035,9 +1999,9 @@ ROM_START( gwarb )
 	ROM_LOAD( "g03",  0x00000, 0x10000, CRC(eb544ab9) SHA1(433af63feb4c4ef0e3bd383f2f9bc19e436fb103) )
 
 	ROM_REGION( 0x0c00, REGION_PROMS, 0 )
-	ROM_LOAD( "1.1k", 0x000, 0x400, CRC(090236a3) SHA1(40d066e34291492c6baf8c120657e3d547274b59) ) /* red */ // up03_k1.rom
-	ROM_LOAD( "3.2l", 0x400, 0x400, CRC(9147de69) SHA1(e4b3b546e429c195e82f97322e2a295882e38a58) ) /* green */ // up03_l1.rom
-	ROM_LOAD( "2.1l", 0x800, 0x400, CRC(7f9c839e) SHA1(2fa60fa335f76891d961c9bd0066fa7f82f76779) ) /* blue */ // up03_k2.rom
+	ROM_LOAD( "1.1k", 0x000, 0x400, CRC(090236a3) SHA1(40d066e34291492c6baf8c120657e3d547274b59) ) /* red */ /* up03_k1.rom */
+	ROM_LOAD( "3.2l", 0x400, 0x400, CRC(9147de69) SHA1(e4b3b546e429c195e82f97322e2a295882e38a58) ) /* green */ /* up03_l1.rom */
+	ROM_LOAD( "2.1l", 0x800, 0x400, CRC(7f9c839e) SHA1(2fa60fa335f76891d961c9bd0066fa7f82f76779) ) /* blue */ /* up03_k2.rom */
 
 	ROM_REGION( 0x8000, REGION_GFX1, ROMREGION_DISPOSE ) /* characters */
 	ROM_LOAD( "gv5.3a",  0x0000, 0x08000, CRC(80f73e2e) SHA1(820824fb10f7dfec6247b46dde8ff7124bde3734) )
@@ -2069,242 +2033,238 @@ ROM_START( gwarb )
 ROM_END
 
 /*
-pals
-----
-Fuse Plot - a6003-3
-?
-
-PAL16L8/A/A-2/A-4
-*
-DD PAL16L8/A/A-2/A-4*
-QP20*
-QF2048*
-G0*
-F0*
-L0     11111111111111111111111111111111*
-L32    11111110111111111111111111111111*
-L64    11111111111111101111111111111011*
-L96    11111111110111101111111111111111*
-L128   00000000000000000000000000000000*
-L160   00000000000000000000000000000000*
-L192   00000000000000000000000000000000*
-L224   00000000000000000000000000000000*
-L256   11111111111111111111111111111111*
-L288   11101111111111111111111111111111*
-L320   10111111111111111111111111111111*
-L352   11111011111111111111111111111111*
-L384   11111111101111111111111111111111*
-L416   00000000000000000000000000000000*
-L448   00000000000000000000000000000000*
-L480   00000000000000000000000000000000*
-L512   11111111111111111111111111111111*
-L544   11111111111111111111111111111110*
-L576   11111111111111111111111111101111*
-L608   11111111111111111111111011111111*
-L640   11111111111111111110111111111111*
-L672   00000000000000000000000000000000*
-L704   00000000000000000000000000000000*
-L736   00000000000000000000000000000000*
-L768   11111111111111111111111111111111*
-L800   11111111111110111111111111111111*
-L832   11111111111111111011111111111111*
-L864   11111111111111111111101111111111*
-L896   11111111111111111111111110111111*
-L928   00000000000000000000000000000000*
-L960   00000000000000000000000000000000*
-L992   00000000000000000000000000000000*
-L1024  00000000000000000000000000000000*
-L1056  00000000000000000000000000000000*
-L1088  00000000000000000000000000000000*
-L1120  00000000000000000000000000000000*
-L1152  00000000000000000000000000000000*
-L1184  00000000000000000000000000000000*
-L1216  00000000000000000000000000000000*
-L1248  00000000000000000000000000000000*
-L1280  00000000000000000000000000000000*
-L1312  00000000000000000000000000000000*
-L1344  00000000000000000000000000000000*
-L1376  00000000000000000000000000000000*
-L1408  00000000000000000000000000000000*
-L1440  00000000000000000000000000000000*
-L1472  00000000000000000000000000000000*
-L1504  00000000000000000000000000000000*
-L1536  00000000000000000000000000000000*
-L1568  00000000000000000000000000000000*
-L1600  00000000000000000000000000000000*
-L1632  00000000000000000000000000000000*
-L1664  00000000000000000000000000000000*
-L1696  00000000000000000000000000000000*
-L1728  00000000000000000000000000000000*
-L1760  00000000000000000000000000000000*
-L1792  11111111111111111111111111111111*
-L1824  11111110111111111111111111111111*
-L1856  11111111111011111111111111110111*
-L1888  11111111111001110111011101111111*
-L1920  00000000000000000000000000000000*
-L1952  00000000000000000000000000000000*
-L1984  00000000000000000000000000000000*
-L2016  00000000000000000000000000000000*
-C57BE*
-?
-
-
-Fuse Plot - a6004-1
-?
-
-PAL16R6B-2/B-4
-*
-DD PAL16R6B-2/B-4*
-QP20*
-QF2048*
-G0*
-F0*
-L0     11111111111111111111111111111111*
-L32    11111111111111111111011111111111*
-L64    11111110111111111111111111111111*
-L96    00000000000000000000000000000000*
-L128   00000000000000000000000000000000*
-L160   00000000000000000000000000000000*
-L192   00000000000000000000000000000000*
-L224   00000000000000000000000000000000*
-L256   01111111011111111111111111111111*
-L288   00000000000000000000000000000000*
-L320   00000000000000000000000000000000*
-L352   00000000000000000000000000000000*
-L384   00000000000000000000000000000000*
-L416   00000000000000000000000000000000*
-L448   00000000000000000000000000000000*
-L480   00000000000000000000000000000000*
-L512   11111111101111111111111111111111*
-L544   00000000000000000000000000000000*
-L576   00000000000000000000000000000000*
-L608   00000000000000000000000000000000*
-L640   00000000000000000000000000000000*
-L672   00000000000000000000000000000000*
-L704   00000000000000000000000000000000*
-L736   00000000000000000000000000000000*
-L768   11111110111101110111101111111111*
-L800   00000000000000000000000000000000*
-L832   00000000000000000000000000000000*
-L864   00000000000000000000000000000000*
-L896   00000000000000000000000000000000*
-L928   00000000000000000000000000000000*
-L960   00000000000000000000000000000000*
-L992   00000000000000000000000000000000*
-L1024  11111101111111110111101111111111*
-L1056  00000000000000000000000000000000*
-L1088  00000000000000000000000000000000*
-L1120  00000000000000000000000000000000*
-L1152  00000000000000000000000000000000*
-L1184  00000000000000000000000000000000*
-L1216  00000000000000000000000000000000*
-L1248  00000000000000000000000000000000*
-L1280  11111101111111111111101111111111*
-L1312  00000000000000000000000000000000*
-L1344  00000000000000000000000000000000*
-L1376  00000000000000000000000000000000*
-L1408  00000000000000000000000000000000*
-L1440  00000000000000000000000000000000*
-L1472  00000000000000000000000000000000*
-L1504  00000000000000000000000000000000*
-L1536  00000000000000000000000000000000*
-L1568  00000000000000000000000000000000*
-L1600  00000000000000000000000000000000*
-L1632  00000000000000000000000000000000*
-L1664  00000000000000000000000000000000*
-L1696  00000000000000000000000000000000*
-L1728  00000000000000000000000000000000*
-L1760  00000000000000000000000000000000*
-L1792  11111111111111111111111111111111*
-L1824  11111101111111111111111110111111*
-L1856  01110111011111111111111111111111*
-L1888  01111111011111111111111110111111*
-L1920  01110101011111111111111111111111*
-L1952  00000000000000000000000000000000*
-L1984  00000000000000000000000000000000*
-L2016  00000000000000000000000000000000*
-C311C*
-?
-
-
-Fuse Plot - a6004-2
-?
-
-PAL20L8A/A-2
-*
-DD PAL20L8A/A-2*
-QP24*
-QF2560*
-G0*
-F0*
-L0     0000000000000000000000000000000000000000*
-L40    0000000000000000000000000000000000000000*
-L80    0000000000000000000000000000000000000000*
-L120   0000000000000000000000000000000000000000*
-L160   0000000000000000000000000000000000000000*
-L200   0000000000000000000000000000000000000000*
-L240   0000000000000000000000000000000000000000*
-L280   0000000000000000000000000000000000000000*
-L320   1111111111111111111111111111111111111111*
-L360   1010011001111011111111111111111111111111*
-L400   1010011010110111111111111111111111111111*
-L440   1111110111111111101110110111011110111111*
-L480   1111110111111111101110110111101101111111*
-L520   0000000000000000000000000000000000000000*
-L560   0000000000000000000000000000000000000000*
-L600   0000000000000000000000000000000000000000*
-L640   1111111111111111111111111111111111111111*
-L680   1010011001110111111111111111111111111111*
-L720   1111110111111111101110110111011101111111*
-L760   0000000000000000000000000000000000000000*
-L800   0000000000000000000000000000000000000000*
-L840   0000000000000000000000000000000000000000*
-L880   0000000000000000000000000000000000000000*
-L920   0000000000000000000000000000000000000000*
-L960   1111111111111111111111111111111111111111*
-L1000  1010101010110111111111111111111111111111*
-L1040  1111110111111111101110111011101101111111*
-L1080  0000000000000000000000000000000000000000*
-L1120  0000000000000000000000000000000000000000*
-L1160  0000000000000000000000000000000000000000*
-L1200  0000000000000000000000000000000000000000*
-L1240  0000000000000000000000000000000000000000*
-L1280  1111111111111111111111111111111111111111*
-L1320  1111111011111111111111111111111111111011*
-L1360  1111110111111111111111111111111111111110*
-L1400  0000000000000000000000000000000000000000*
-L1440  0000000000000000000000000000000000000000*
-L1480  0000000000000000000000000000000000000000*
-L1520  0000000000000000000000000000000000000000*
-L1560  0000000000000000000000000000000000000000*
-L1600  1111111111111111111111111111111111111111*
-L1640  1010101001111011111111111111111111111111*
-L1680  1010101001110111111111111111111111111111*
-L1720  1111110111111111101110111011011110111111*
-L1760  1111110111111111101110111011011101111111*
-L1800  0000000000000000000000000000000000000000*
-L1840  0000000000000000000000000000000000000000*
-L1880  0000000000000000000000000000000000000000*
-L1920  1111111111111111111111111111111111111111*
-L1960  1010011010111011111111111111111111111111*
-L2000  1111110111111111101110110111101110111111*
-L2040  0000000000000000000000000000000000000000*
-L2080  0000000000000000000000000000000000000000*
-L2120  0000000000000000000000000000000000000000*
-L2160  0000000000000000000000000000000000000000*
-L2200  0000000000000000000000000000000000000000*
-L2240  0000000000000000000000000000000000000000*
-L2280  0000000000000000000000000000000000000000*
-L2320  0000000000000000000000000000000000000000*
-L2360  0000000000000000000000000000000000000000*
-L2400  0000000000000000000000000000000000000000*
-L2440  0000000000000000000000000000000000000000*
-L2480  0000000000000000000000000000000000000000*
-L2520  0000000000000000000000000000000000000000*
-C63C0*
-?
-*/
-/***********************************************************************/
+ * pals
+ * Fuse Plot - a6003-3
+ * ?
+ *
+ * PAL16L8/A/A-2/A-4
+ *
+ * DD PAL16L8/A/A-2/A-4*
+ * QP20*
+ * QF2048*
+ * G0*
+ * F0*
+ * L0     11111111111111111111111111111111*
+ * L32    11111110111111111111111111111111*
+ * L64    11111111111111101111111111111011*
+ * L96    11111111110111101111111111111111*
+ * L128   00000000000000000000000000000000*
+ * L160   00000000000000000000000000000000*
+ * L192   00000000000000000000000000000000*
+ * L224   00000000000000000000000000000000*
+ * L256   11111111111111111111111111111111*
+ * L288   11101111111111111111111111111111*
+ * L320   10111111111111111111111111111111*
+ * L352   11111011111111111111111111111111*
+ * L384   11111111101111111111111111111111*
+ * L416   00000000000000000000000000000000*
+ * L448   00000000000000000000000000000000*
+ * L480   00000000000000000000000000000000*
+ * L512   11111111111111111111111111111111*
+ * L544   11111111111111111111111111111110*
+ * L576   11111111111111111111111111101111*
+ * L608   11111111111111111111111011111111*
+ * L640   11111111111111111110111111111111*
+ * L672   00000000000000000000000000000000*
+ * L704   00000000000000000000000000000000*
+ * L736   00000000000000000000000000000000*
+ * L768   11111111111111111111111111111111*
+ * L800   11111111111110111111111111111111*
+ * L832   11111111111111111011111111111111*
+ * L864   11111111111111111111101111111111*
+ * L896   11111111111111111111111110111111*
+ * L928   00000000000000000000000000000000*
+ * L960   00000000000000000000000000000000*
+ * L992   00000000000000000000000000000000*
+ * L1024  00000000000000000000000000000000*
+ * L1056  00000000000000000000000000000000*
+ * L1088  00000000000000000000000000000000*
+ * L1120  00000000000000000000000000000000*
+ * L1152  00000000000000000000000000000000*
+ * L1184  00000000000000000000000000000000*
+ * L1216  00000000000000000000000000000000*
+ * L1248  00000000000000000000000000000000*
+ * L1280  00000000000000000000000000000000*
+ * L1312  00000000000000000000000000000000*
+ * L1344  00000000000000000000000000000000*
+ * L1376  00000000000000000000000000000000*
+ * L1408  00000000000000000000000000000000*
+ * L1440  00000000000000000000000000000000*
+ * L1472  00000000000000000000000000000000*
+ * L1504  00000000000000000000000000000000*
+ * L1536  00000000000000000000000000000000*
+ * L1568  00000000000000000000000000000000*
+ * L1600  00000000000000000000000000000000*
+ * L1632  00000000000000000000000000000000*
+ * L1664  00000000000000000000000000000000*
+ * L1696  00000000000000000000000000000000*
+ * L1728  00000000000000000000000000000000*
+ * L1760  00000000000000000000000000000000*
+ * L1792  11111111111111111111111111111111*
+ * L1824  11111110111111111111111111111111*
+ * L1856  11111111111011111111111111110111*
+ * L1888  11111111111001110111011101111111*
+ * L1920  00000000000000000000000000000000*
+ * L1952  00000000000000000000000000000000*
+ * L1984  00000000000000000000000000000000*
+ * L2016  00000000000000000000000000000000*
+ * C57BE*
+ * ?
+ *
+ * Fuse Plot - a6004-1
+ * ?
+ *
+ * PAL16R6B-2/B-4
+ *
+ * DD PAL16R6B-2/B-4*
+ * QP20*
+ * QF2048*
+ * G0*
+ * F0*
+ * L0     11111111111111111111111111111111*
+ * L32    11111111111111111111011111111111*
+ * L64    11111110111111111111111111111111*
+ * L96    00000000000000000000000000000000*
+ * L128   00000000000000000000000000000000*
+ * L160   00000000000000000000000000000000*
+ * L192   00000000000000000000000000000000*
+ * L224   00000000000000000000000000000000*
+ * L256   01111111011111111111111111111111*
+ * L288   00000000000000000000000000000000*
+ * L320   00000000000000000000000000000000*
+ * L352   00000000000000000000000000000000*
+ * L384   00000000000000000000000000000000*
+ * L416   00000000000000000000000000000000*
+ * L448   00000000000000000000000000000000*
+ * L480   00000000000000000000000000000000*
+ * L512   11111111101111111111111111111111*
+ * L544   00000000000000000000000000000000*
+ * L576   00000000000000000000000000000000*
+ * L608   00000000000000000000000000000000*
+ * L640   00000000000000000000000000000000*
+ * L672   00000000000000000000000000000000*
+ * L704   00000000000000000000000000000000*
+ * L736   00000000000000000000000000000000*
+ * L768   11111110111101110111101111111111*
+ * L800   00000000000000000000000000000000*
+ * L832   00000000000000000000000000000000*
+ * L864   00000000000000000000000000000000*
+ * L896   00000000000000000000000000000000*
+ * L928   00000000000000000000000000000000*
+ * L960   00000000000000000000000000000000*
+ * L992   00000000000000000000000000000000*
+ * L1024  11111101111111110111101111111111*
+ * L1056  00000000000000000000000000000000*
+ * L1088  00000000000000000000000000000000*
+ * L1120  00000000000000000000000000000000*
+ * L1152  00000000000000000000000000000000*
+ * L1184  00000000000000000000000000000000*
+ * L1216  00000000000000000000000000000000*
+ * L1248  00000000000000000000000000000000*
+ * L1280  11111101111111111111101111111111*
+ * L1312  00000000000000000000000000000000*
+ * L1344  00000000000000000000000000000000*
+ * L1376  00000000000000000000000000000000*
+ * L1408  00000000000000000000000000000000*
+ * L1440  00000000000000000000000000000000*
+ * L1472  00000000000000000000000000000000*
+ * L1504  00000000000000000000000000000000*
+ * L1536  00000000000000000000000000000000*
+ * L1568  00000000000000000000000000000000*
+ * L1600  00000000000000000000000000000000*
+ * L1632  00000000000000000000000000000000*
+ * L1664  00000000000000000000000000000000*
+ * L1696  00000000000000000000000000000000*
+ * L1728  00000000000000000000000000000000*
+ * L1760  00000000000000000000000000000000*
+ * L1792  11111111111111111111111111111111*
+ * L1824  11111101111111111111111110111111*
+ * L1856  01110111011111111111111111111111*
+ * L1888  01111111011111111111111110111111*
+ * L1920  01110101011111111111111111111111*
+ * L1952  00000000000000000000000000000000*
+ * L1984  00000000000000000000000000000000*
+ * L2016  00000000000000000000000000000000*
+ * C311C*
+ * ?
+ *
+ * Fuse Plot - a6004-2
+ * ?
+ *
+ * PAL20L8A/A-2
+ *
+ * DD PAL20L8A/A-2*
+ * QP24*
+ * QF2560*
+ * G0*
+ * F0*
+ * L0     0000000000000000000000000000000000000000*
+ * L40    0000000000000000000000000000000000000000*
+ * L80    0000000000000000000000000000000000000000*
+ * L120   0000000000000000000000000000000000000000*
+ * L160   0000000000000000000000000000000000000000*
+ * L200   0000000000000000000000000000000000000000*
+ * L240   0000000000000000000000000000000000000000*
+ * L280   0000000000000000000000000000000000000000*
+ * L320   1111111111111111111111111111111111111111*
+ * L360   1010011001111011111111111111111111111111*
+ * L400   1010011010110111111111111111111111111111*
+ * L440   1111110111111111101110110111011110111111*
+ * L480   1111110111111111101110110111101101111111*
+ * L520   0000000000000000000000000000000000000000*
+ * L560   0000000000000000000000000000000000000000*
+ * L600   0000000000000000000000000000000000000000*
+ * L640   1111111111111111111111111111111111111111*
+ * L680   1010011001110111111111111111111111111111*
+ * L720   1111110111111111101110110111011101111111*
+ * L760   0000000000000000000000000000000000000000*
+ * L800   0000000000000000000000000000000000000000*
+ * L840   0000000000000000000000000000000000000000*
+ * L880   0000000000000000000000000000000000000000*
+ * L920   0000000000000000000000000000000000000000*
+ * L960   1111111111111111111111111111111111111111*
+ * L1000  1010101010110111111111111111111111111111*
+ * L1040  1111110111111111101110111011101101111111*
+ * L1080  0000000000000000000000000000000000000000*
+ * L1120  0000000000000000000000000000000000000000*
+ * L1160  0000000000000000000000000000000000000000*
+ * L1200  0000000000000000000000000000000000000000*
+ * L1240  0000000000000000000000000000000000000000*
+ * L1280  1111111111111111111111111111111111111111*
+ * L1320  1111111011111111111111111111111111111011*
+ * L1360  1111110111111111111111111111111111111110*
+ * L1400  0000000000000000000000000000000000000000*
+ * L1440  0000000000000000000000000000000000000000*
+ * L1480  0000000000000000000000000000000000000000*
+ * L1520  0000000000000000000000000000000000000000*
+ * L1560  0000000000000000000000000000000000000000*
+ * L1600  1111111111111111111111111111111111111111*
+ * L1640  1010101001111011111111111111111111111111*
+ * L1680  1010101001110111111111111111111111111111*
+ * L1720  1111110111111111101110111011011110111111*
+ * L1760  1111110111111111101110111011011101111111*
+ * L1800  0000000000000000000000000000000000000000*
+ * L1840  0000000000000000000000000000000000000000*
+ * L1880  0000000000000000000000000000000000000000*
+ * L1920  1111111111111111111111111111111111111111*
+ * L1960  1010011010111011111111111111111111111111*
+ * L2000  1111110111111111101110110111101110111111*
+ * L2040  0000000000000000000000000000000000000000*
+ * L2080  0000000000000000000000000000000000000000*
+ * L2120  0000000000000000000000000000000000000000*
+ * L2160  0000000000000000000000000000000000000000*
+ * L2200  0000000000000000000000000000000000000000*
+ * L2240  0000000000000000000000000000000000000000*
+ * L2280  0000000000000000000000000000000000000000*
+ * L2320  0000000000000000000000000000000000000000*
+ * L2360  0000000000000000000000000000000000000000*
+ * L2400  0000000000000000000000000000000000000000*
+ * L2440  0000000000000000000000000000000000000000*
+ * L2480  0000000000000000000000000000000000000000*
+ * L2520  0000000000000000000000000000000000000000*
+ * C63C0*
+ * ?
+ */
 
 ROM_START( bermudat )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for cpuA code */
@@ -2492,8 +2452,6 @@ ROM_START( bermudata )
 	ROM_REGION( 0x20000, REGION_SOUND1, ROMREGION_ERASEFF )	/* ADPCM samples, not present on the PCB of the World Wars gameplay version */
 ROM_END
 
-/***********************************************************************/
-
 ROM_START( psychos )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for cpuA code */
 	ROM_LOAD( "ps7.4m",  0x00000, 0x10000, CRC(562809f4) SHA1(71d2a0fbfbe953e2bc4169d3c0a4f259911f04c3) )
@@ -2591,8 +2549,6 @@ ROM_START( psychosj )
 	ROM_LOAD( "ps3.5d",  0x20000, 0x10000, CRC(aa583c5e) SHA1(8433517d789c6b30938bfef366b44a0412dd5e7e) )
 	ROM_LOAD( "ps4.5f",  0x30000, 0x10000, CRC(7e8bce7a) SHA1(dd482045332719c76e598110d7285997b337352a) )
 ROM_END
-
-/***********************************************************************/
 
 ROM_START( chopperb )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for cpuA code */
@@ -2770,8 +2726,6 @@ ROM_START( legofair ) /* ChopperI (Japan) */
 	ROM_LOAD( "kk2.5b",  0x00000, 0x10000, CRC(06169ae0) SHA1(2690ce7cb28cf5c6d37886ce5fbe444067c08403) )
 ROM_END
 
-/***********************************************************************/
-
 ROM_START( fsoccer )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for cpuA code */
 	ROM_LOAD( "fs3_ver4.6c",  0x00000, 0x10000, CRC(94c3f918) SHA1(7c8343556d6c3897e72f8b41c6fbdc5c58e78b8c) )
@@ -2794,7 +2748,6 @@ ROM_START( fsoccer )
 	ROM_LOAD( "fs14.8d",  0x00000, 0x10000, CRC(38c38b40) SHA1(c4580add0946720441f5ef751d0d4a944cd92ad5) )
 	ROM_LOAD( "fs15.8e",  0x10000, 0x10000, CRC(a614834f) SHA1(d73930e4bd780915e1b0d7f3fe7cbeaad19c233f) )
 
-//  ROM_REGION( 0x40000, REGION_GFX3, ROMREGION_DISPOSE ) /* 16x16 sprites */
 
 	ROM_REGION( 0x80000, REGION_GFX3, ROMREGION_DISPOSE ) /* 32x32 sprites */
 	ROM_LOAD( "fs5.2j",  0x10000, 0x10000, CRC(def2f1d8) SHA1(b72e4dec3306d8afe461ac812b2de67ee85f9dd9) )
@@ -2835,7 +2788,6 @@ ROM_START( fsoccerb )
 	ROM_LOAD( "fs14.8d",  0x00000, 0x10000, CRC(38c38b40) SHA1(c4580add0946720441f5ef751d0d4a944cd92ad5) )
 	ROM_LOAD( "fs15.8e",  0x10000, 0x10000, CRC(a614834f) SHA1(d73930e4bd780915e1b0d7f3fe7cbeaad19c233f) )
 
-//  ROM_REGION( 0x40000, REGION_GFX3, ROMREGION_DISPOSE ) /* 16x16 sprites */
 
 	ROM_REGION( 0x80000, REGION_GFX3, ROMREGION_DISPOSE ) /* 32x32 sprites */
 	ROM_LOAD( "fs5.2j",  0x10000, 0x10000, CRC(def2f1d8) SHA1(b72e4dec3306d8afe461ac812b2de67ee85f9dd9) )
@@ -2853,8 +2805,6 @@ ROM_START( fsoccerb )
 	ROM_REGION( 0x10000, REGION_SOUND1, 0 )
 	ROM_LOAD( "fs4.7p",  0x00000, 0x10000, CRC(435c3716) SHA1(42053741f60594e7ae8516b3ba600f5badb3620f) )
 ROM_END
-
-/***********************************************************************/
 
 ROM_START( tdfever ) /* USA set */
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for cpuA code */
@@ -2978,8 +2928,6 @@ ROM_START( tdfever2 )
 	ROM_LOAD( "td22.7l",	  0x20000, 0x10000, CRC(34b4bce9) SHA1(bf9b000995dcbb27450c0ad1a8ef1bcc4feee080) )
 	ROM_LOAD( "td21.7k",	  0x30000, 0x10000, CRC(f5a96d8e) SHA1(33bb2c41426449179fc27ee88b2c8db27b4ed1da) )
 ROM_END
-
-/***********************************************************************/
 
 #define SNK_JOY1_PORT \
 	PORT_START_TAG("IN1") \
@@ -3525,7 +3473,7 @@ INPUT_PORTS_START( tnk3 )
 	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) ) // unused in manual
+	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) ) /* unused in manual */
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Allow_Continue ) )
@@ -4090,7 +4038,7 @@ INPUT_PORTS_START( fsoccer )
 	PORT_DIPSETTING(    0x04, DEF_STR( Europe ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( USA ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( Japan ) )
-/*  PORT_DIPSETTING(    0x0c, DEF_STR( Europe ) ) */
+/* PORT_DIPSETTING(    0x0c, DEF_STR( Europe ) ) */
 	SNK_COINAGE
 
 	PORT_START_TAG("DSW2")
@@ -4256,20 +4204,20 @@ INPUT_PORTS_START( tdfever )
 	PORT_DIPSETTING(    0x10, "2:00" )
 	PORT_DIPSETTING(    0x00, "2:10" )
 /*
-Actual Play Times listed in manual based on Players & cabinet type:
-
-                Upright/Cocktail     Cocktail Only
- Dip Switch       A       B         C      D      E    <-- Start button "MODE"
- SW6 SW7 SW8    1PvsCPU 2PvsCPU   1Pvs2P 2Pvs1P 2Pvs2P
- OFF OFF OFF     1:00    1:10      2:00   2:10   3:00
- ON  OFF OFF     1:10    1:20      2:10   2:20   3:10
- OFF ON  OFF     1:20    1:30      2:20   2:30   3:20
- ON  ON  OFF     1:30    1:40      2:30   2:40   3:30
- OFF OFF ON      1:40    1:50      2:40   2:50   3:40
- ON  OFF ON      1:50    2:00      2:50   3:00   3:50
- OFF ON  ON      2:00    2:10      3:00   3:10   4:00
- ON  ON  ON      2:10    2:20      3:10   3:20   4:10
-*/
+ * Actual Play Times listed in manual based on Players & cabinet type:
+ *
+ *                 Upright/Cocktail     Cocktail Only
+ *  Dip Switch       A       B         C      D      E    <-- Start button "MODE"
+ *  SW6 SW7 SW8    1PvsCPU 2PvsCPU   1Pvs2P 2Pvs1P 2Pvs2P
+ *  OFF OFF OFF     1:00    1:10      2:00   2:10   3:00
+ *  ON  OFF OFF     1:10    1:20      2:10   2:20   3:10
+ *  OFF ON  OFF     1:20    1:30      2:20   2:30   3:20
+ *  ON  ON  OFF     1:30    1:40      2:30   2:40   3:30
+ *  OFF OFF ON      1:40    1:50      2:40   2:50   3:40
+ *  ON  OFF ON      1:50    2:00      2:50   3:00   3:50
+ *  OFF ON  ON      2:00    2:10      3:00   3:10   4:00
+ *  ON  ON  ON      2:10    2:20      3:10   3:20   4:10
+ */
 	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -4397,20 +4345,20 @@ INPUT_PORTS_START( tdfeverj )
 	PORT_DIPSETTING(    0x10, "2:00" )
 	PORT_DIPSETTING(    0x00, "2:10" )
 /*
-Actual Play Times listed in manual based on Players & cabinet type:
-
-                Upright/Cocktail     Cocktail Only
- Dip Switch       A       B         C      D      E    <-- Start button "MODE"
- SW6 SW7 SW8    1PvsCPU 2PvsCPU   1Pvs2P 2Pvs1P 2Pvs2P
- OFF OFF OFF     1:00    1:10      2:00   2:10   3:00
- ON  OFF OFF     1:10    1:20      2:10   2:20   3:10
- OFF ON  OFF     1:20    1:30      2:20   2:30   3:20
- ON  ON  OFF     1:30    1:40      2:30   2:40   3:30
- OFF OFF ON      1:40    1:50      2:40   2:50   3:40
- ON  OFF ON      1:50    2:00      2:50   3:00   3:50
- OFF ON  ON      2:00    2:10      3:00   3:10   4:00
- ON  ON  ON      2:10    2:20      3:10   3:20   4:10
-*/
+ * Actual Play Times listed in manual based on Players & cabinet type:
+ *
+ *                 Upright/Cocktail     Cocktail Only
+ *  Dip Switch       A       B         C      D      E    <-- Start button "MODE"
+ *  SW6 SW7 SW8    1PvsCPU 2PvsCPU   1Pvs2P 2Pvs1P 2Pvs2P
+ *  OFF OFF OFF     1:00    1:10      2:00   2:10   3:00
+ *  ON  OFF OFF     1:10    1:20      2:10   2:20   3:10
+ *  OFF ON  OFF     1:20    1:30      2:20   2:30   3:20
+ *  ON  ON  OFF     1:30    1:40      2:30   2:40   3:30
+ *  OFF OFF ON      1:40    1:50      2:40   2:50   3:40
+ *  ON  OFF ON      1:50    2:00      2:50   3:00   3:50
+ *  OFF ON  ON      2:00    2:10      3:00   3:10   4:00
+ *  ON  ON  ON      2:10    2:20      3:10   3:20   4:10
+ */
 	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -4425,8 +4373,6 @@ Actual Play Times listed in manual based on Players & cabinet type:
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_START3 ) PORT_NAME("Start Game C")
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_START4 ) PORT_NAME("Start Game D")
 INPUT_PORTS_END
-
-/***********************************************************************/
 
 /* input port configuration */
 
@@ -4507,7 +4453,7 @@ const SNK_INPUT_PORT_TYPE tdfever_io[SNK_MAX_INPUT_PORTS] = {
 
 static DRIVER_INIT( ikari ){
 	UINT8 *RAM = memory_region(REGION_CPU1);
-	/*  Hack ROM test */
+	/* Hack ROM test */
 	RAM[0x11a6] = 0x00;
 	RAM[0x11a7] = 0x00;
 	RAM[0x11a8] = 0x00;
@@ -4627,7 +4573,7 @@ static DRIVER_INIT( choppera ){
 static DRIVER_INIT( bermudat ){
 	UINT8 *RAM = memory_region(REGION_CPU1);
 
-	// Patch "Turbo Error"
+	/* Patch "Turbo Error" */
 	RAM[0x127e] = 0xc9;
 	RAM[0x118d] = 0x00;
 	RAM[0x118e] = 0x00;
@@ -4713,7 +4659,7 @@ static DRIVER_INIT( psychos ){
 	snk_gamegroup = 0;
 }
 
-/*          rom       parent    machine   inp       init */
+/* rom       parent    machine   inp       init */
 GAME( 1985, tnk3,     0,        tnk3,     tnk3,     tnk3,     ROT270, "SNK", "T.N.K III (US)", GAME_NO_COCKTAIL )
 GAME( 1985, tnk3j,    tnk3,     tnk3,     tnk3,     tnk3,     ROT270, "SNK", "T.A.N.K (Japan)", GAME_NO_COCKTAIL )
 GAME( 1985, tnk3b,    tnk3,     tnk3,     tnk3,     tnk3b,    ROT270, "bootleg", "T.A.N.K (bootleg, 8-way joystick)", GAME_NO_COCKTAIL )

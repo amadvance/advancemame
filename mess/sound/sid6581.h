@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, Curt Coder
-/***************************************************************************
-
-	sid6581.h
-
-	MAME/MESS interface for SID6581 and SID8580 chips
-
-***************************************************************************/
+/*
+ * MAME/MESS interface for SID6581 and SID8580 chips
+ */
 
 #ifndef SID6581_H
 #define SID6581_H

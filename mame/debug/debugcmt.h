@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, MAME Team
-/***************************************************************************
-
-    debugcmt.h
-
-    Debugger code-comment management functions.
-
-***************************************************************************/
+/*
+ * Debugger code-comment management functions.
+ */
 
 #ifndef __DEBUGCMT_H__
 #define __DEBUGCMT_H__

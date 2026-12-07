@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino, Carlos A. Lozano, Rob Rosenbrock
-/***************************************************************************
-
-    Renegade Video Hardware
-
-***************************************************************************/
+/*
+ * Renegade Video Hardware
+ */
 
 #include "driver.h"
 

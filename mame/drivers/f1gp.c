@@ -1,25 +1,23 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-F-1 Grand Prix       (c) 1991 Video System Co.
-
-driver by Nicola Salmoria
-
-Notes:
-- The ROZ layer generator is a Konami 053936.
-- f1gp2's hardware is very similar to Lethal Crash Race, main difference
-  being an extra 68000.
-
-TODO:
-f1gp:
-- gfxctrl register not understood - handling of fg/sprite priority to fix
-  "continue" screen is just a kludge.
-f1gp2:
-- sprite lag noticeable in the animation at the end of a race (the wheels
-  of the car are sprites while the car is the fg tilemap)
-
-***************************************************************************/
+/*
+ * F-1 Grand Prix       (c) 1991 Video System Co.
+ *
+ * driver by Nicola Salmoria
+ *
+ * Notes:
+ * - The ROZ layer generator is a Konami 053936.
+ * - f1gp2's hardware is very similar to Lethal Crash Race, main difference
+ *   being an extra 68000.
+ *
+ * TODO:
+ * f1gp:
+ * - gfxctrl register not understood - handling of fg/sprite priority to fix
+ *   "continue" screen is just a kludge.
+ * f1gp2:
+ * - sprite lag noticeable in the animation at the end of a race (the wheels
+ *   of the car are sprites while the car is the fg tilemap)
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -108,7 +106,7 @@ static ADDRESS_MAP_START( f1gp_readmem1, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xffd000, 0xffdfff) AM_READ(MRA16_RAM)
 	AM_RANGE(0xffe000, 0xffefff) AM_READ(MRA16_RAM)
 	AM_RANGE(0xfff000, 0xfff001) AM_READ(input_port_0_word_r)
-//  AM_RANGE(0xfff002, 0xfff003)    analog wheel?
+/* AM_RANGE(0xfff002, 0xfff003)    analog wheel? */
 	AM_RANGE(0xfff004, 0xfff005) AM_READ(input_port_1_word_r)
 	AM_RANGE(0xfff006, 0xfff007) AM_READ(input_port_2_word_r)
 	AM_RANGE(0xfff008, 0xfff009) AM_READ(command_pending_r)
@@ -118,18 +116,18 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( f1gp_writemem1, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x01ffff) AM_WRITE(MWA16_ROM)
 	AM_RANGE(0xc00000, 0xc3ffff) AM_WRITE(f1gp_zoomdata_w)
-	AM_RANGE(0xd00000, 0xd01fff) AM_WRITE(f1gp_rozvideoram_w) AM_BASE(&f1gp_rozvideoram)					// BACK VRAM
+	AM_RANGE(0xd00000, 0xd01fff) AM_WRITE(f1gp_rozvideoram_w) AM_BASE(&f1gp_rozvideoram)					/* BACK VRAM */
 	AM_RANGE(0xd02000, 0xd03fff) AM_WRITE(f1gp_rozvideoram_w)	/* mirror */
 	AM_RANGE(0xd04000, 0xd05fff) AM_WRITE(f1gp_rozvideoram_w)	/* mirror */
 	AM_RANGE(0xd06000, 0xd07fff) AM_WRITE(f1gp_rozvideoram_w)	/* mirror */
-	AM_RANGE(0xe00000, 0xe03fff) AM_WRITE(MWA16_RAM) AM_BASE(&f1gp_spr1cgram) AM_SIZE(&f1gp_spr1cgram_size)		// SPR-1 CG RAM
-	AM_RANGE(0xe04000, 0xe07fff) AM_WRITE(MWA16_RAM) AM_BASE(&f1gp_spr2cgram) AM_SIZE(&f1gp_spr2cgram_size)		// SPR-2 CG RAM
-	AM_RANGE(0xf00000, 0xf003ff) AM_WRITE(MWA16_RAM) AM_BASE(&f1gp_spr1vram)								// SPR-1 VRAM
-	AM_RANGE(0xf10000, 0xf103ff) AM_WRITE(MWA16_RAM) AM_BASE(&f1gp_spr2vram)								// SPR-2 VRAM
-	AM_RANGE(0xff8000, 0xffbfff) AM_WRITE(MWA16_RAM)												// WORK RAM-1
-	AM_RANGE(0xffc000, 0xffcfff) AM_WRITE(sharedram_w) AM_BASE(&sharedram)								// DUAL RAM
-	AM_RANGE(0xffd000, 0xffdfff) AM_WRITE(f1gp_fgvideoram_w) AM_BASE(&f1gp_fgvideoram)					// CHARACTER
-	AM_RANGE(0xffe000, 0xffefff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16)	// PALETTE
+	AM_RANGE(0xe00000, 0xe03fff) AM_WRITE(MWA16_RAM) AM_BASE(&f1gp_spr1cgram) AM_SIZE(&f1gp_spr1cgram_size)		/* SPR-1 CG RAM */
+	AM_RANGE(0xe04000, 0xe07fff) AM_WRITE(MWA16_RAM) AM_BASE(&f1gp_spr2cgram) AM_SIZE(&f1gp_spr2cgram_size)		/* SPR-2 CG RAM */
+	AM_RANGE(0xf00000, 0xf003ff) AM_WRITE(MWA16_RAM) AM_BASE(&f1gp_spr1vram)								/* SPR-1 VRAM */
+	AM_RANGE(0xf10000, 0xf103ff) AM_WRITE(MWA16_RAM) AM_BASE(&f1gp_spr2vram)								/* SPR-2 VRAM */
+	AM_RANGE(0xff8000, 0xffbfff) AM_WRITE(MWA16_RAM)												/* WORK RAM-1 */
+	AM_RANGE(0xffc000, 0xffcfff) AM_WRITE(sharedram_w) AM_BASE(&sharedram)								/* DUAL RAM */
+	AM_RANGE(0xffd000, 0xffdfff) AM_WRITE(f1gp_fgvideoram_w) AM_BASE(&f1gp_fgvideoram)					/* CHARACTER */
+	AM_RANGE(0xffe000, 0xffefff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16)	/* PALETTE */
 	AM_RANGE(0xfff000, 0xfff001) AM_WRITE(f1gp_gfxctrl_w)
 	AM_RANGE(0xfff002, 0xfff005) AM_WRITE(f1gp_fgscroll_w)
 	AM_RANGE(0xfff008, 0xfff009) AM_WRITE(sound_command_w)
@@ -147,7 +145,7 @@ static ADDRESS_MAP_START( f1gp2_readmem1, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xffd000, 0xffdfff) AM_READ(MRA16_RAM)
 	AM_RANGE(0xffe000, 0xffefff) AM_READ(MRA16_RAM)
 	AM_RANGE(0xfff000, 0xfff001) AM_READ(input_port_0_word_r)
-//  AM_RANGE(0xfff002, 0xfff003)    analog wheel?
+/* AM_RANGE(0xfff002, 0xfff003)    analog wheel? */
 	AM_RANGE(0xfff004, 0xfff005) AM_READ(input_port_1_word_r)
 	AM_RANGE(0xfff006, 0xfff007) AM_READ(input_port_2_word_r)
 	AM_RANGE(0xfff008, 0xfff009) AM_READ(command_pending_r)
@@ -156,13 +154,13 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( f1gp2_writemem1, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM)
-	AM_RANGE(0xa00000, 0xa07fff) AM_WRITE(MWA16_RAM) AM_BASE(&f1gp2_sprcgram)								// SPR-1 CG RAM + SPR-2 CG RAM
-	AM_RANGE(0xd00000, 0xd01fff) AM_WRITE(f1gp_rozvideoram_w) AM_BASE(&f1gp_rozvideoram)					// BACK VRAM
-	AM_RANGE(0xe00000, 0xe00fff) AM_WRITE(MWA16_RAM) AM_BASE(&f1gp2_spritelist)							// not checked + SPR-1 VRAM + SPR-2 VRAM
-	AM_RANGE(0xff8000, 0xffbfff) AM_WRITE(MWA16_RAM)												// WORK RAM-1
-	AM_RANGE(0xffc000, 0xffcfff) AM_WRITE(sharedram_w) AM_BASE(&sharedram)								// DUAL RAM
-	AM_RANGE(0xffd000, 0xffdfff) AM_WRITE(f1gp_fgvideoram_w) AM_BASE(&f1gp_fgvideoram)					// CHARACTER
-	AM_RANGE(0xffe000, 0xffefff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16)	// PALETTE
+	AM_RANGE(0xa00000, 0xa07fff) AM_WRITE(MWA16_RAM) AM_BASE(&f1gp2_sprcgram)								/* SPR-1 CG RAM + SPR-2 CG RAM */
+	AM_RANGE(0xd00000, 0xd01fff) AM_WRITE(f1gp_rozvideoram_w) AM_BASE(&f1gp_rozvideoram)					/* BACK VRAM */
+	AM_RANGE(0xe00000, 0xe00fff) AM_WRITE(MWA16_RAM) AM_BASE(&f1gp2_spritelist)							/* not checked + SPR-1 VRAM + SPR-2 VRAM */
+	AM_RANGE(0xff8000, 0xffbfff) AM_WRITE(MWA16_RAM)												/* WORK RAM-1 */
+	AM_RANGE(0xffc000, 0xffcfff) AM_WRITE(sharedram_w) AM_BASE(&sharedram)								/* DUAL RAM */
+	AM_RANGE(0xffd000, 0xffdfff) AM_WRITE(f1gp_fgvideoram_w) AM_BASE(&f1gp_fgvideoram)					/* CHARACTER */
+	AM_RANGE(0xffe000, 0xffefff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16)	/* PALETTE */
 	AM_RANGE(0xfff000, 0xfff001) AM_WRITE(f1gp2_gfxctrl_w)
 	AM_RANGE(0xfff008, 0xfff009) AM_WRITE(sound_command_w)
 	AM_RANGE(0xfff020, 0xfff02f) AM_WRITE(MWA16_RAM) AM_BASE(&K053936_0_ctrl)
@@ -202,8 +200,8 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sound_writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x00, 0x00) AM_WRITE(f1gp_sh_bankswitch_w)	// f1gp
-	AM_RANGE(0x0c, 0x0c) AM_WRITE(f1gp_sh_bankswitch_w)	// f1gp2
+	AM_RANGE(0x00, 0x00) AM_WRITE(f1gp_sh_bankswitch_w)	/* f1gp */
+	AM_RANGE(0x0c, 0x0c) AM_WRITE(f1gp_sh_bankswitch_w)	/* f1gp2 */
 	AM_RANGE(0x14, 0x14) AM_WRITE(pending_command_clear_w)
 	AM_RANGE(0x18, 0x18) AM_WRITE(YM2610_control_port_0_A_w)
 	AM_RANGE(0x19, 0x19) AM_WRITE(YM2610_data_port_0_A_w)
@@ -254,7 +252,7 @@ INPUT_PORTS_START( f1gp )
 	PORT_DIPSETTING(      0x2000, DEF_STR( 1C_4C ) )
 	PORT_DIPSETTING(      0x1000, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( 1C_6C ) )
-	PORT_DIPNAME( 0x8000, 0x8000, "2 to Start, 1 to Cont." )	// Other desc. was too long !
+	PORT_DIPNAME( 0x8000, 0x8000, "2 to Start, 1 to Cont." )	/* Other desc. was too long ! */
 	PORT_DIPSETTING(      0x8000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_DIPNAME( 0x0003, 0x0003, DEF_STR( Difficulty ) )
@@ -359,7 +357,7 @@ INPUT_PORTS_START( f1gp2 )
 	PORT_DIPSETTING(      0x2000, DEF_STR( 1C_4C ) )
 	PORT_DIPSETTING(      0x1000, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( 1C_6C ) )
-	PORT_DIPNAME( 0x8000, 0x8000, "2 to Start, 1 to Cont." )	// Other desc. was too long !
+	PORT_DIPNAME( 0x8000, 0x8000, "2 to Start, 1 to Cont." )	/* Other desc. was too long ! */
 	PORT_DIPSETTING(      0x8000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_DIPNAME( 0x0003, 0x0003, DEF_STR( Difficulty ) )

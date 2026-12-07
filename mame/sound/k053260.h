@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi, Alex W. Jackson
-/*********************************************************
-
-    Konami 053260 PCM/ADPCM Sound Chip
-
-*********************************************************/
+/*
+ * Konami 053260 PCM/ADPCM Sound Chip
+ */
 #ifndef __K053260_H__
 #define __K053260_H__
 

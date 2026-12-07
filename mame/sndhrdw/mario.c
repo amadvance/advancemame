@@ -15,7 +15,9 @@ WRITE8_HANDLER( mario_sh_w )
 }
 
 
-/* Mario running sample */
+/**
+ * Mario running sample
+ */
 WRITE8_HANDLER( mario_sh1_w )
 {
 	static int last;
@@ -27,7 +29,9 @@ WRITE8_HANDLER( mario_sh1_w )
 	}
 }
 
-/* Luigi running sample */
+/**
+ * Luigi running sample
+ */
 WRITE8_HANDLER( mario_sh2_w )
 {
 	static int last;
@@ -39,7 +43,9 @@ WRITE8_HANDLER( mario_sh2_w )
 	}
 }
 
-/* Misc samples */
+/**
+ * Misc samples
+ */
 WRITE8_HANDLER( mario_sh3_w )
 {
 	static int state[8];

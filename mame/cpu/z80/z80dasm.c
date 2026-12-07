@@ -1,13 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/*****************************************************************************
+/*
+ * Portable Z80 disassembler
  *
- *   z80dasm.c
- *   Portable Z80 disassembler
- *
- *   Copyright (C) 1998 Juergen Buchmueller, all rights reserved.
- *
- *****************************************************************************/
+ * Copyright (C) 1998 Juergen Buchmueller, all rights reserved.
+ */
 
 #include "debugger.h"
 #include "debug/eainfo.h"
@@ -415,9 +412,9 @@ static int offs(INT8 offset)
 
 static unsigned z80_get_reg(int reg) { union cpuinfo info; z80_get_info(CPUINFO_INT_REGISTER + (reg), &info); return info.i; }
 
-/****************************************************************************
+/**
  * Disassemble opcode at PC and return number of bytes it takes
- ****************************************************************************/
+ */
 unsigned z80_dasm(char *buffer, offs_t pc, UINT8 *oprom, UINT8 *opram, int bytes)
 {
     const z80dasm *d;

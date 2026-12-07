@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -17,19 +13,16 @@ UINT8 *gaplus_spriteram;
 static tilemap *bg_tilemap;
 
 
-/***************************************************************************
-
-  Convert the color PROMs.
-
-  The palette PROMs are connected to the RGB output this way:
-
-  bit 3 -- 220 ohm resistor  -- RED/GREEN/BLUE
-        -- 470 ohm resistor  -- RED/GREEN/BLUE
-        -- 1  kohm resistor  -- RED/GREEN/BLUE
-  bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
-
-***************************************************************************/
-
+/**
+ * Convert the color PROMs.
+ *
+ * The palette PROMs are connected to the RGB output this way:
+ *
+ * bit 3 -- 220 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 470 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 1  kohm resistor  -- RED/GREEN/BLUE
+ * bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
+ */
 PALETTE_INIT( gaplus )
 {
 	int i;
@@ -82,13 +75,9 @@ PALETTE_INIT( gaplus )
 
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
-/* convert from 32x32 to 36x28 */
+/**
+ * Convert from 32x32 to 36x28
+ */
 static UINT32 tilemap_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
 	int offs;
@@ -116,16 +105,16 @@ static void get_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-    Starfield information
-    There's 3 sets of stars planes at different speeds.
-
-    a000 ---> (bit 0 = 1) enable starfield.
-              (bit 0 = 0) disable starfield.
-    a001 ---> starfield plane 0 control
-    a002 ---> starfield plane 1 control
-    a003 ---> starfield plane 2 control
-***************************************************************************/
+/*
+ * Starfield information
+ * There's 3 sets of stars planes at different speeds.
+ *
+ * a000 ---> (bit 0 = 1) enable starfield.
+ *           (bit 0 = 0) disable starfield.
+ * a001 ---> starfield plane 0 control
+ * a002 ---> starfield plane 1 control
+ * a003 ---> starfield plane 2 control
+ */
 
 #define MAX_STARS			250
 
@@ -190,12 +179,9 @@ static void starfield_init( void )
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( gaplus )
 {
 	bg_tilemap = tilemap_create(get_tile_info,tilemap_scan,TILEMAP_TRANSPARENT_COLOR,8,8,36,28);
@@ -215,12 +201,6 @@ VIDEO_START( gaplus )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 READ8_HANDLER( gaplus_videoram_r )
 {
@@ -243,12 +223,6 @@ WRITE8_HANDLER( gaplus_starfield_control_w )
 }
 
 
-
-/***************************************************************************
-
-    Display Refresh
-
-***************************************************************************/
 
 static void starfield_render( mame_bitmap *bitmap )
 {
@@ -309,7 +283,7 @@ static void gaplus_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect 
 			}
 
 			sy -= 16 * sizey;
-			sy = (sy & 0xff) - 32;	// fix wraparound
+			sy = (sy & 0xff) - 32;	/* fix wraparound */
 
 			for (y = 0;y <= sizey;y++)
 			{

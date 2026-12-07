@@ -1,64 +1,57 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Paul Priest
-/*----------------------------------------------------------------
-   Psikyo PS4 SH-2 Based Systems
-   driver by David Haywood (+ Paul Priest)
-------------------------------------------------------------------
-
-This driver is for the dual-screen PS4 boards using an SH-2 processor
-
- Board PS4 (Custom Chip PS6807)
- ------------------------------
- Taisen Hot Gimmick (c)1997
- Taisen Hot Gimmick Kairakuten (c)1998
- Taisen Hot Gimmick 3 Digital Surfing (c)1999
- Lode Runner - The Dig Fight (c)2000
- Quiz de Idol! Hot Debut (c)2000
-
- Incomplete Dumps
- Taisen Hot Gimmick 4 Ever (c)2000 (confirmed by Japump)
- Taisen Hot Gimmick Integral (c)2001 (confirmed by Yahoo! Japan auction)
-
-
- The PS4 board appears to be a cheaper board than PS3/5/5v2, with only simple sprites, no bgs,
- smaller palette etc, only 8bpp sprites too.
- Supports dual-screen though.
-
-All the boards have
-
-YMF278B-F (80 pin PQFP) & YAC513 (16 pin SOIC)
-( YMF278B-F is OPL4 == OPL3 plus a sample playback engine. )
-
-93C56 EEPROM
-( 93c56 is a 93c46 with double the address space. )
-
-To Do:
-
-  Sprite List format not 100% understood.
-  Some of the games suffer from sound problems (wrong pitch / samples played)
-
-
-*-----------------------------------*
-|         Tips and Tricks           |
-*-----------------------------------*
-
-Hold Button during booting to test roms (Checksum 16-bit) for:
-
-Lode Runner - The Dig Fight:   PL1 Start (passes gfx, sample result:05A5, expects:0BB0 [both sets])
-Quiz de Idol! Hot Debut:       PL1 Start (passes)
-
---- Lode Runner: The Dig Fight ---
-
-5-0-8-2-0 Maintenance Mode
-
---- Quiz de Idol! Hot Debut ---
-
-9-2-3-0-1 Maintenance Mode
-
-NOTE: The version number (A/B) on Lode Runner: The Dig Fight is ONLY displayed when the game is set
-      to Japanese.  The same is true for Space Bomber in psikyosh.c
-
-----------------------------------------------------------------*/
+/*
+ *    Psikyo PS4 SH-2 Based Systems
+ *    driver by David Haywood (+ Paul Priest)
+ *
+ * This driver is for the dual-screen PS4 boards using an SH-2 processor
+ *
+ *  Board PS4 (Custom Chip PS6807)
+ *  Taisen Hot Gimmick (c)1997
+ *  Taisen Hot Gimmick Kairakuten (c)1998
+ *  Taisen Hot Gimmick 3 Digital Surfing (c)1999
+ *  Lode Runner - The Dig Fight (c)2000
+ *  Quiz de Idol! Hot Debut (c)2000
+ *
+ *  Incomplete Dumps
+ *  Taisen Hot Gimmick 4 Ever (c)2000 (confirmed by Japump)
+ *  Taisen Hot Gimmick Integral (c)2001 (confirmed by Yahoo! Japan auction)
+ *
+ *  The PS4 board appears to be a cheaper board than PS3/5/5v2, with only simple sprites, no bgs,
+ *  smaller palette etc, only 8bpp sprites too.
+ *  Supports dual-screen though.
+ *
+ * All the boards have
+ *
+ * YMF278B-F (80 pin PQFP) & YAC513 (16 pin SOIC)
+ * ( YMF278B-F is OPL4 == OPL3 plus a sample playback engine. )
+ *
+ * 93C56 EEPROM
+ * ( 93c56 is a 93c46 with double the address space. )
+ *
+ * To Do:
+ *
+ *   Sprite List format not 100% understood.
+ *   Some of the games suffer from sound problems (wrong pitch / samples played)
+ *
+ * |         Tips and Tricks           |
+ *
+ * Hold Button during booting to test roms (Checksum 16-bit) for:
+ *
+ * Lode Runner - The Dig Fight:   PL1 Start (passes gfx, sample result:05A5, expects:0BB0 [both sets])
+ * Quiz de Idol! Hot Debut:       PL1 Start (passes)
+ *
+ * --- Lode Runner: The Dig Fight ---
+ *
+ * 5-0-8-2-0 Maintenance Mode
+ *
+ * --- Quiz de Idol! Hot Debut ---
+ *
+ * 9-2-3-0-1 Maintenance Mode
+ *
+ * NOTE: The version number (A/B) on Lode Runner: The Dig Fight is ONLY displayed when the game is set
+ *       to Japanese.  The same is true for Space Bomber in psikyosh.c
+ */
 
 #include "driver.h"
 
@@ -73,7 +66,7 @@ UINT32 *psikyo4_vidregs;
 static UINT32 *ps4_ram, *ps4_io_select;
 static UINT32 *bgpen_1, *bgpen_2;
 
-#define MASTER_CLOCK 57272700	// main oscillator frequency
+#define MASTER_CLOCK 57272700	/* main oscillator frequency */
 
 /* defined in vidhrdw/psikyo4.c */
 VIDEO_START( psikyo4 );
@@ -92,21 +85,23 @@ static const gfx_layout layout_16x16x8 =
 
 static const gfx_decode gfxdecodeinfops4[] =
 {
-	{ REGION_GFX1, 0, &layout_16x16x8, 0x000, 0x80 }, // 8bpp tiles
+	{ REGION_GFX1, 0, &layout_16x16x8, 0x000, 0x80 }, /* 8bpp tiles */
 	{ -1 }
 };
 
 static struct EEPROM_interface eeprom_interface_93C56 =
 {
-	8,		// address bits 8
-	8,		// data bits    8
-	"*110x",	// read         110x aaaaaaaa
-	"*101x",	// write        101x aaaaaaaa dddddddd
-	"*111x",	// erase        111x aaaaaaaa
-	"*10000xxxxxxx",// lock         100x 00xxxx
-	"*10011xxxxxxx",// unlock       100x 11xxxx
-//  "*10001xxxx",   // write all    1 00 01xxxx dddddddddddddddd
-//  "*10010xxxx"    // erase all    1 00 10xxxx
+	8,		/* address bits 8 */
+	8,		/* data bits    8 */
+	"*110x",	/* read         110x aaaaaaaa */
+	"*101x",	/* write        101x aaaaaaaa dddddddd */
+	"*111x",	/* erase        111x aaaaaaaa */
+	"*10000xxxxxxx", /* lock         100x 00xxxx */
+	"*10011xxxxxxx", /* unlock       100x 11xxxx */
+/*
+ * "*10001xxxx",   // write all    1 00 01xxxx dddddddddddddddd
+ * "*10010xxxx"    // erase all    1 00 10xxxx
+ */
 };
 
 static NVRAM_HANDLER(93C56)
@@ -122,7 +117,7 @@ static NVRAM_HANDLER(93C56)
 		{
 			EEPROM_load(file);
 		}
-		else	// these games want the eeprom all zeros by default
+		else	/* these games want the eeprom all zeros by default */
 		{
 			int length;
 			UINT8 *dat;
@@ -191,7 +186,7 @@ static WRITE32_HANDLER( ps4_paletteram32_RRRRRRRRGGGGGGGGBBBBBBBBxxxxxxxx_dword_
 	r = ((paletteram32[offset] & 0xff000000) >>24);
 
 	palette_set_color(offset,r,g,b);
-	palette_set_color(offset+0x800,r,g,b); // For screen 2
+	palette_set_color(offset+0x800,r,g,b); /* For screen 2 */
 }
 
 static WRITE32_HANDLER( ps4_bgpen_1_dword_w )
@@ -203,7 +198,7 @@ static WRITE32_HANDLER( ps4_bgpen_1_dword_w )
 	g = ((bgpen_1[0] & 0x00ff0000) >>16);
 	r = ((bgpen_1[0] & 0xff000000) >>24);
 
-	palette_set_color(0x1000,r,g,b); // Clear colour for screen 1
+	palette_set_color(0x1000,r,g,b); /* Clear colour for screen 1 */
 }
 
 static WRITE32_HANDLER( ps4_bgpen_2_dword_w )
@@ -215,7 +210,7 @@ static WRITE32_HANDLER( ps4_bgpen_2_dword_w )
 	g = ((bgpen_2[0] & 0x00ff0000) >>16);
 	r = ((bgpen_2[0] & 0xff000000) >>24);
 
-	palette_set_color(0x1001,r,g,b); // Clear colour for screen 2
+	palette_set_color(0x1001,r,g,b); /* Clear colour for screen 2 */
 }
 
 static WRITE32_HANDLER( ps4_screen1_brt_w )
@@ -278,7 +273,7 @@ static WRITE32_HANDLER( ps4_vidregs_w )
 #if ROMTEST
 	if(offset==2) /* Configure bank for gfx test */
 	{
-		if (!(mem_mask & 0x000000ff) || !(mem_mask & 0x0000ff00))	// Bank
+		if (!(mem_mask & 0x000000ff) || !(mem_mask & 0x0000ff00))	/* Bank */
 		{
 			unsigned char *ROM = memory_region(REGION_GFX1);
 			memory_set_bankptr(2,&ROM[0x2000 * (psikyo4_vidregs[offset]&0xfff)]); /* Bank comes from vidregs */
@@ -305,22 +300,22 @@ static READ32_HANDLER( psh_ymf_fm_r )
 
 static WRITE32_HANDLER( psh_ymf_fm_w )
 {
-	if (!(mem_mask & 0xff000000))	// FM bank 1 address (OPL2/OPL3 compatible)
+	if (!(mem_mask & 0xff000000))	/* FM bank 1 address (OPL2/OPL3 compatible) */
 	{
 		YMF278B_control_port_0_A_w(0, data>>24);
 	}
 
-	if (!(mem_mask & 0x00ff0000))	// FM bank 1 data
+	if (!(mem_mask & 0x00ff0000))	/* FM bank 1 data */
 	{
 		YMF278B_data_port_0_A_w(0, data>>16);
 	}
 
-	if (!(mem_mask & 0x0000ff00))	// FM bank 2 address (OPL3/YMF 262 extended)
+	if (!(mem_mask & 0x0000ff00))	/* FM bank 2 address (OPL3/YMF 262 extended) */
 	{
 		YMF278B_control_port_0_B_w(0, data>>8);
 	}
 
-	if (!(mem_mask & 0x000000ff))	// FM bank 2 data
+	if (!(mem_mask & 0x000000ff))	/* FM bank 2 data */
 	{
 		YMF278B_data_port_0_B_w(0, data);
 	}
@@ -328,19 +323,19 @@ static WRITE32_HANDLER( psh_ymf_fm_w )
 
 static WRITE32_HANDLER( psh_ymf_pcm_w )
 {
-	if (!(mem_mask & 0xff000000))	// PCM address (OPL4/YMF 278B extended)
+	if (!(mem_mask & 0xff000000))	/* PCM address (OPL4/YMF 278B extended) */
 	{
 		YMF278B_control_port_0_C_w(0, data>>24);
 
 #if ROMTEST
-		if (data>>24 == 0x06)	// Reset Sample reading (They always write this code immediately before reading data)
+		if (data>>24 == 0x06)	/* Reset Sample reading (They always write this code immediately before reading data) */
 		{
 			sample_offs = 0;
 		}
 #endif
 	}
 
-	if (!(mem_mask & 0x00ff0000))	// PCM data
+	if (!(mem_mask & 0x00ff0000))	/* PCM data */
 	{
 		YMF278B_data_port_0_C_w(0, data>>16);
 	}
@@ -375,38 +370,38 @@ static WRITE32_HANDLER( hotgmck_pcm_bank_w )
 }
 
 static ADDRESS_MAP_START( ps4_readmem, ADDRESS_SPACE_PROGRAM, 32 )
-	AM_RANGE(0x00000000, 0x000fffff) AM_READ(MRA32_ROM)	// program ROM (1 meg)
-	AM_RANGE(0x02000000, 0x021fffff) AM_READ(MRA32_BANK1) // data ROM
+	AM_RANGE(0x00000000, 0x000fffff) AM_READ(MRA32_ROM)	/* program ROM (1 meg) */
+	AM_RANGE(0x02000000, 0x021fffff) AM_READ(MRA32_BANK1) /* data ROM */
 	AM_RANGE(0x03000000, 0x030037ff) AM_READ(MRA32_RAM)
 	AM_RANGE(0x03003fe0, 0x03003fe3) AM_READ(ps4_eeprom_r)
-	AM_RANGE(0x03003fe4, 0x03003fe7) AM_READ(MRA32_NOP) // also writes to this address - might be vblank?
-//  AM_RANGE(0x03003fe8, 0x03003fef) AM_READ(MRA32_RAM) // vid regs?
+	AM_RANGE(0x03003fe4, 0x03003fe7) AM_READ(MRA32_NOP) /* also writes to this address - might be vblank? */
+/* AM_RANGE(0x03003fe8, 0x03003fef) AM_READ(MRA32_RAM) // vid regs? */
 	AM_RANGE(0x03004000, 0x03005fff) AM_READ(MRA32_RAM)
-	AM_RANGE(0x05000000, 0x05000003) AM_READ(psh_ymf_fm_r) // read YMF status
-	AM_RANGE(0x05800000, 0x05800007) AM_READ(ps4_io32_r) // Screen 1+2's Controls
-	AM_RANGE(0x06000000, 0x060fffff) AM_READ(MRA32_RAM)	// main RAM (1 meg)
+	AM_RANGE(0x05000000, 0x05000003) AM_READ(psh_ymf_fm_r) /* read YMF status */
+	AM_RANGE(0x05800000, 0x05800007) AM_READ(ps4_io32_r) /* Screen 1+2's Controls */
+	AM_RANGE(0x06000000, 0x060fffff) AM_READ(MRA32_RAM)	/* main RAM (1 meg) */
 
 #if ROMTEST
-	AM_RANGE(0x05000004, 0x05000007) AM_READ(ps4_sample_r) // data for rom tests (Used to verify Sample rom)
-	AM_RANGE(0x03006000, 0x03007fff) AM_READ(MRA32_BANK2) // data for rom tests (gfx), data is controlled by vidreg
+	AM_RANGE(0x05000004, 0x05000007) AM_READ(ps4_sample_r) /* data for rom tests (Used to verify Sample rom) */
+	AM_RANGE(0x03006000, 0x03007fff) AM_READ(MRA32_BANK2) /* data for rom tests (gfx), data is controlled by vidreg */
 #endif
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( ps4_writemem, ADDRESS_SPACE_PROGRAM, 32 )
-	AM_RANGE(0x00000000, 0x000fffff) AM_WRITE(MWA32_ROM)	// program ROM (1 meg)
+	AM_RANGE(0x00000000, 0x000fffff) AM_WRITE(MWA32_ROM)	/* program ROM (1 meg) */
 	AM_RANGE(0x03000000, 0x030037ff) AM_WRITE(MWA32_RAM) AM_BASE(&spriteram32) AM_SIZE(&spriteram_size)
 	AM_RANGE(0x03003fe0, 0x03003fe3) AM_WRITE(ps4_eeprom_w)
-//  AM_RANGE(0x03003fe4, 0x03003fe7) AM_WRITE(MWA32_NOP) // might be vblank?
-	AM_RANGE(0x03003fe4, 0x03003fef) AM_WRITE(ps4_vidregs_w) AM_BASE(&psikyo4_vidregs) // vid regs?
-	AM_RANGE(0x03003ff0, 0x03003ff3) AM_WRITE(ps4_screen1_brt_w) // screen 1 brightness
-	AM_RANGE(0x03003ff4, 0x03003ff7) AM_WRITE(ps4_bgpen_1_dword_w) AM_BASE(&bgpen_1) // screen 1 clear colour
-	AM_RANGE(0x03003ff8, 0x03003ffb) AM_WRITE(ps4_screen2_brt_w) // screen 2 brightness
-	AM_RANGE(0x03003ffc, 0x03003fff) AM_WRITE(ps4_bgpen_2_dword_w) AM_BASE(&bgpen_2) // screen 2 clear colour
-	AM_RANGE(0x03004000, 0x03005fff) AM_WRITE(ps4_paletteram32_RRRRRRRRGGGGGGGGBBBBBBBBxxxxxxxx_dword_w) AM_BASE(&paletteram32) // palette
-	AM_RANGE(0x05000000, 0x05000003) AM_WRITE(psh_ymf_fm_w) // first 2 OPL4 register banks
-	AM_RANGE(0x05000004, 0x05000007) AM_WRITE(psh_ymf_pcm_w) // third OPL4 register bank
-	AM_RANGE(0x05800008, 0x0580000b) AM_WRITE(MWA32_RAM) AM_BASE(&ps4_io_select) // Used by Mahjong games to choose input (also maps normal loderndf inputs to offsets)
-	AM_RANGE(0x06000000, 0x060fffff) AM_WRITE(MWA32_RAM) AM_BASE(&ps4_ram)	// work RAM
+/* AM_RANGE(0x03003fe4, 0x03003fe7) AM_WRITE(MWA32_NOP) // might be vblank? */
+	AM_RANGE(0x03003fe4, 0x03003fef) AM_WRITE(ps4_vidregs_w) AM_BASE(&psikyo4_vidregs) /* vid regs? */
+	AM_RANGE(0x03003ff0, 0x03003ff3) AM_WRITE(ps4_screen1_brt_w) /* screen 1 brightness */
+	AM_RANGE(0x03003ff4, 0x03003ff7) AM_WRITE(ps4_bgpen_1_dword_w) AM_BASE(&bgpen_1) /* screen 1 clear colour */
+	AM_RANGE(0x03003ff8, 0x03003ffb) AM_WRITE(ps4_screen2_brt_w) /* screen 2 brightness */
+	AM_RANGE(0x03003ffc, 0x03003fff) AM_WRITE(ps4_bgpen_2_dword_w) AM_BASE(&bgpen_2) /* screen 2 clear colour */
+	AM_RANGE(0x03004000, 0x03005fff) AM_WRITE(ps4_paletteram32_RRRRRRRRGGGGGGGGBBBBBBBBxxxxxxxx_dword_w) AM_BASE(&paletteram32) /* palette */
+	AM_RANGE(0x05000000, 0x05000003) AM_WRITE(psh_ymf_fm_w) /* first 2 OPL4 register banks */
+	AM_RANGE(0x05000004, 0x05000007) AM_WRITE(psh_ymf_pcm_w) /* third OPL4 register bank */
+	AM_RANGE(0x05800008, 0x0580000b) AM_WRITE(MWA32_RAM) AM_BASE(&ps4_io_select) /* Used by Mahjong games to choose input (also maps normal loderndf inputs to offsets) */
+	AM_RANGE(0x06000000, 0x060fffff) AM_WRITE(MWA32_RAM) AM_BASE(&ps4_ram)	/* work RAM */
 ADDRESS_MAP_END
 
 static void irqhandler(int linestate)
@@ -567,11 +562,11 @@ INPUT_PORTS_START( hotgmck )
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	PORT_START_TAG("IN8")	/* system inputs */
-	PORT_BIT(  0x01, IP_ACTIVE_LOW,  IPT_COIN1    ) // Screen 1
+	PORT_BIT(  0x01, IP_ACTIVE_LOW,  IPT_COIN1    ) /* Screen 1 */
 	PORT_BIT(  0x02, IP_ACTIVE_LOW,  IPT_UNKNOWN  )
-	PORT_BIT(  0x04, IP_ACTIVE_LOW,  IPT_COIN2    ) // Screen 2
+	PORT_BIT(  0x04, IP_ACTIVE_LOW,  IPT_COIN2    ) /* Screen 2 */
 	PORT_BIT(  0x08, IP_ACTIVE_LOW,  IPT_UNKNOWN  )
-	PORT_BIT(  0x10, IP_ACTIVE_LOW,  IPT_SERVICE1 ) // Screen 1
+	PORT_BIT(  0x10, IP_ACTIVE_LOW,  IPT_SERVICE1 ) /* Screen 1 */
 	PORT_SERVICE_NO_TOGGLE( 0x20, IP_ACTIVE_LOW)
 #if ROMTEST
 	PORT_DIPNAME( 0x40, 0x40, "Debug" ) /* Unknown effects */
@@ -580,7 +575,7 @@ INPUT_PORTS_START( hotgmck )
 #else
 	PORT_BIT(  0x40, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 #endif
-	PORT_BIT(  0x80, IP_ACTIVE_LOW,  IPT_SERVICE2 ) // Screen 2
+	PORT_BIT(  0x80, IP_ACTIVE_LOW,  IPT_SERVICE2 ) /* Screen 2 */
 
 #if !DUAL_SCREEN
 	PORT_START_TAG("FAKE")	/* fake port for screen switching */
@@ -601,7 +596,7 @@ INPUT_PORTS_START( loderndf )
 	PORT_BIT(  0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1)
 	PORT_BIT(  0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
 	PORT_BIT(  0x20, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
-	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1) // Can be used as Retry button
+	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1) /* Can be used as Retry button */
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_START1 )
 
 	PORT_START_TAG("IN1")	/* player 2 controls */
@@ -611,18 +606,18 @@ INPUT_PORTS_START( loderndf )
 	PORT_BIT(  0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(2)
 	PORT_BIT(  0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
 	PORT_BIT(  0x20, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
-	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2) // Can be used as Retry button
+	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2) /* Can be used as Retry button */
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_START2 )
 
 	PORT_START_TAG("IN2")
 	UNUSED_PORT /* unused? */
 
 	PORT_START_TAG("IN3")	/* system inputs */
-	PORT_BIT(  0x01, IP_ACTIVE_LOW,  IPT_COIN1    ) // Screen 1
-	PORT_BIT(  0x02, IP_ACTIVE_LOW,  IPT_COIN2    ) // Screen 1 - 2nd slot
-	PORT_BIT(  0x04, IP_ACTIVE_LOW,  IPT_COIN3    ) // Screen 2
-	PORT_BIT(  0x08, IP_ACTIVE_LOW,  IPT_COIN4    ) // Screen 2 - 2nd slot
-	PORT_BIT(  0x10, IP_ACTIVE_LOW,  IPT_SERVICE1 ) // Screen 1
+	PORT_BIT(  0x01, IP_ACTIVE_LOW,  IPT_COIN1    ) /* Screen 1 */
+	PORT_BIT(  0x02, IP_ACTIVE_LOW,  IPT_COIN2    ) /* Screen 1 - 2nd slot */
+	PORT_BIT(  0x04, IP_ACTIVE_LOW,  IPT_COIN3    ) /* Screen 2 */
+	PORT_BIT(  0x08, IP_ACTIVE_LOW,  IPT_COIN4    ) /* Screen 2 - 2nd slot */
+	PORT_BIT(  0x10, IP_ACTIVE_LOW,  IPT_SERVICE1 ) /* Screen 1 */
 	PORT_SERVICE_NO_TOGGLE( 0x20, IP_ACTIVE_LOW)
 #if ROMTEST
 	PORT_DIPNAME( 0x40, 0x40, "Debug" ) /* Must be high for rom test, unknown other side-effects */
@@ -631,7 +626,7 @@ INPUT_PORTS_START( loderndf )
 #else
 	PORT_BIT(  0x40, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 #endif
-	PORT_BIT(  0x80, IP_ACTIVE_LOW,  IPT_SERVICE2 ) // Screen 2
+	PORT_BIT(  0x80, IP_ACTIVE_LOW,  IPT_SERVICE2 ) /* Screen 2 */
 
 	PORT_START_TAG("IN4")	/* player 1 controls on second screen */
 	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(3)
@@ -640,7 +635,7 @@ INPUT_PORTS_START( loderndf )
 	PORT_BIT(  0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(3)
 	PORT_BIT(  0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(3)
 	PORT_BIT(  0x20, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(3)
-	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(3) // Can be used as Retry button
+	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(3) /* Can be used as Retry button */
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_START3 )
 
 	PORT_START_TAG("IN5")	/* player 2 controls on second screen */
@@ -650,7 +645,7 @@ INPUT_PORTS_START( loderndf )
 	PORT_BIT(  0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(4)
 	PORT_BIT(  0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(4)
 	PORT_BIT(  0x20, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(4)
-	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(4) // Can be used as Retry button
+	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(4) /* Can be used as Retry button */
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_START4 )
 
 	PORT_START_TAG("IN6")
@@ -669,8 +664,10 @@ INPUT_PORTS_START( loderndf )
 #endif
 
 	PORT_START_TAG("JP4")/* jumper pads 'JP4' on the PCB */
-//  1-ON,2-ON,3-ON,4-ON  --> Japanese
-//  1-ON,2-ON,3-ON,4-OFF --> English
+/*
+ * 1-ON,2-ON,3-ON,4-ON  --> Japanese
+ * 1-ON,2-ON,3-ON,4-OFF --> English
+ */
 	PORT_DIPNAME( 0x03, 0x01, DEF_STR( Region ) )
 	PORT_DIPSETTING(    0x00, "Japan (Shows Version Number)" )
 	PORT_DIPSETTING(    0x01, "World (Does Not Show Version Number)" )
@@ -702,11 +699,11 @@ INPUT_PORTS_START( hotdebut )
 	UNUSED_PORT
 
 	PORT_START_TAG("IN3")	/* system inputs */
-	PORT_BIT( 0x01, IP_ACTIVE_LOW,  IPT_COIN1    ) // Screen 1
-	PORT_BIT( 0x02, IP_ACTIVE_LOW,  IPT_COIN2    ) // Screen 1 - 2nd slot
-	PORT_BIT( 0x04, IP_ACTIVE_LOW,  IPT_COIN3    ) // Screen 2
-	PORT_BIT( 0x08, IP_ACTIVE_LOW,  IPT_COIN4    ) // Screen 2 - 2nd slot
-	PORT_BIT( 0x10, IP_ACTIVE_LOW,  IPT_SERVICE1 ) // Screen 1
+	PORT_BIT( 0x01, IP_ACTIVE_LOW,  IPT_COIN1    ) /* Screen 1 */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW,  IPT_COIN2    ) /* Screen 1 - 2nd slot */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW,  IPT_COIN3    ) /* Screen 2 */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW,  IPT_COIN4    ) /* Screen 2 - 2nd slot */
+	PORT_BIT( 0x10, IP_ACTIVE_LOW,  IPT_SERVICE1 ) /* Screen 1 */
 	PORT_SERVICE_NO_TOGGLE(0x20, IP_ACTIVE_LOW)
 #if ROMTEST
 	PORT_DIPNAME( 0x40, 0x40, "Debug" ) /* Must be high for rom test, unknown other side-effects */
@@ -715,7 +712,7 @@ INPUT_PORTS_START( hotdebut )
 #else
 	PORT_BIT( 0x40, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 #endif
-	PORT_BIT( 0x80, IP_ACTIVE_LOW,  IPT_SERVICE2 ) // Screen 2
+	PORT_BIT( 0x80, IP_ACTIVE_LOW,  IPT_SERVICE2 ) /* Screen 2 */
 
 	PORT_START_TAG("IN4")	/* player 1 controls on second screen */
 	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(3)
@@ -929,7 +926,7 @@ ROM_START( loderndf )
 	ROM_LOAD32_WORD( "1h.u12", 0x1000002, 0x800000, CRC(78f40d0d) SHA1(243acb73a183a41a3e35a2c746ad31dd6fcd3ef4) )
 
 	ROM_REGION( 0x800000, REGION_SOUND1, ROMREGION_ERASE00 )
-	ROM_LOAD( "snd0.u10", 0x000000, 0x800000, CRC(2da3788f) SHA1(199d4d750a107cbdf8c16cd5b097171743769d9c) ) // Fails hidden rom test
+	ROM_LOAD( "snd0.u10", 0x000000, 0x800000, CRC(2da3788f) SHA1(199d4d750a107cbdf8c16cd5b097171743769d9c) ) /* Fails hidden rom test */
 ROM_END
 
 ROM_START( loderdfa )
@@ -944,7 +941,7 @@ ROM_START( loderdfa )
 	ROM_LOAD32_WORD( "1h.u12", 0x1000002, 0x800000, CRC(78f40d0d) SHA1(243acb73a183a41a3e35a2c746ad31dd6fcd3ef4) )
 
 	ROM_REGION( 0x800000, REGION_SOUND1, ROMREGION_ERASE00 )
-	ROM_LOAD( "snd0.u10", 0x000000, 0x800000, CRC(2da3788f) SHA1(199d4d750a107cbdf8c16cd5b097171743769d9c) ) // Fails hidden rom test
+	ROM_LOAD( "snd0.u10", 0x000000, 0x800000, CRC(2da3788f) SHA1(199d4d750a107cbdf8c16cd5b097171743769d9c) ) /* Fails hidden rom test */
 ROM_END
 
 ROM_START( hotdebut )
@@ -964,22 +961,22 @@ ROM_START( hotdebut )
 	ROM_LOAD( "snd0.u10", 0x000000, 0x400000, CRC(eef28aa7) SHA1(d10d3f62a2e4c2a8e5fccece9c272f8ead50e5ed) )
 ROM_END
 
-/* are these right? should i fake the counter return?
-   'speedups / idle skipping isn't needed for 'hotgmck, hgkairak'
-   as the core catches and skips the idle loops automatically'
-*/
-
+/**
+ * Are these right? should i fake the counter return?
+ * 'speedups / idle skipping isn't needed for 'hotgmck, hgkairak'
+ * as the core catches and skips the idle loops automatically'
+ */
 static READ32_HANDLER( loderndf_speedup_r )
 {
 /*
-PC  :00001B3C: MOV.L   @R14,R3  R14 = 0x6000020
-PC  :00001B3E: ADD     #$01,R3
-PC  :00001B40: MOV.L   R3,@R14
-PC  :00001B42: MOV.L   @($54,PC),R1
-PC  :00001B44: MOV.L   @R1,R2
-PC  :00001B46: TST     R2,R2
-PC  :00001B48: BT      $00001B3C
-*/
+ * PC  :00001B3C: MOV.L   @R14,R3  R14 = 0x6000020
+ * PC  :00001B3E: ADD     #$01,R3
+ * PC  :00001B40: MOV.L   R3,@R14
+ * PC  :00001B42: MOV.L   @($54,PC),R1
+ * PC  :00001B44: MOV.L   @R1,R2
+ * PC  :00001B46: TST     R2,R2
+ * PC  :00001B48: BT      $00001B3C
+ */
 
 	if (activecpu_get_pc()==0x00001B3E) cpu_spinuntil_int();
 	return ps4_ram[0x000020/4];
@@ -988,14 +985,14 @@ PC  :00001B48: BT      $00001B3C
 static READ32_HANDLER( loderdfa_speedup_r )
 {
 /*
-PC  :00001B48: MOV.L   @R14,R3  R14 = 0x6000020
-PC  :00001B4A: ADD     #$01,R3
-PC  :00001B4C: MOV.L   R3,@R14
-PC  :00001B4E: MOV.L   @($54,PC),R1
-PC  :00001B50: MOV.L   @R1,R2
-PC  :00001B52: TST     R2,R2
-PC  :00001B54: BT      $00001B48
-*/
+ * PC  :00001B48: MOV.L   @R14,R3  R14 = 0x6000020
+ * PC  :00001B4A: ADD     #$01,R3
+ * PC  :00001B4C: MOV.L   R3,@R14
+ * PC  :00001B4E: MOV.L   @($54,PC),R1
+ * PC  :00001B50: MOV.L   @R1,R2
+ * PC  :00001B52: TST     R2,R2
+ * PC  :00001B54: BT      $00001B48
+ */
 
 	if (activecpu_get_pc()==0x00001B4A) cpu_spinuntil_int();
 	return ps4_ram[0x000020/4];
@@ -1004,14 +1001,14 @@ PC  :00001B54: BT      $00001B48
 static READ32_HANDLER( hotdebut_speedup_r )
 {
 /*
-PC  :000029EC: MOV.L   @R14,R2
-PC  :000029EE: ADD     #$01,R2
-PC  :000029F0: MOV.L   R2,@R14
-PC  :000029F2: MOV.L   @($64,PC),R1
-PC  :000029F4: MOV.L   @R1,R3
-PC  :000029F6: TST     R3,R3
-PC  :000029F8: BT      $000029EC
-*/
+ * PC  :000029EC: MOV.L   @R14,R2
+ * PC  :000029EE: ADD     #$01,R2
+ * PC  :000029F0: MOV.L   R2,@R14
+ * PC  :000029F2: MOV.L   @($64,PC),R1
+ * PC  :000029F4: MOV.L   @R1,R3
+ * PC  :000029F6: TST     R3,R3
+ * PC  :000029F8: BT      $000029EC
+ */
 
 	if (activecpu_get_pc()==0x000029EE) cpu_spinuntil_int();
 	return ps4_ram[0x00001c/4];
@@ -1037,8 +1034,8 @@ static DRIVER_INIT( hotgmck )
 {
 	unsigned char *RAM = memory_region(REGION_CPU1);
 	memory_set_bankptr(1,&RAM[0x100000]);
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x5800000, 0x5800007, 0, 0, hotgmck_io32_r ); // Different Inputs
-	install_hotgmck_pcm_bank();	// Banked PCM ROM
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x5800000, 0x5800007, 0, 0, hotgmck_io32_r ); /* Different Inputs */
+	install_hotgmck_pcm_bank();	/* Banked PCM ROM */
 }
 
 static DRIVER_INIT( loderndf )
@@ -1057,7 +1054,7 @@ static DRIVER_INIT( hotdebut )
 }
 
 
-/*     YEAR  NAME      PARENT    MACHINE    INPUT     INIT      MONITOR COMPANY   FULLNAME FLAGS */
+/* YEAR  NAME      PARENT    MACHINE    INPUT     INIT      MONITOR COMPANY   FULLNAME FLAGS */
 
 GAME( 1997, hotgmck,  0,        ps4big,    hotgmck,  hotgmck,  ROT0,   "Psikyo", "Taisen Hot Gimmick (Japan)", 0 )
 GAME( 1998, hgkairak, 0,        ps4big,    hotgmck,  hotgmck,  ROT0,   "Psikyo", "Taisen Hot Gimmick Kairakuten (Japan)", 0 )

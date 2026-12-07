@@ -1,42 +1,38 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Andrea Mazzoleni
-/***************************************************************************
-
-    adsp2100jit.c
-
-    Optional ADSP-2100 family recompiler built on sljit (included by
-    adsp2100.c). Blocks of up to 32 instructions, decoded once:
-
-    - the common instructions in native code: data register loads and
-      moves, data memory reads and writes through the DAGs (and at fixed
-      addresses) when they hit RAM, the ALU/MAC/shifter operations called
-      directly; the others call the interpreter's C for their class
-      (adsp2100_execute_op, specialized for it);
-    - DO loops counted by CNTR end in the block, and jump back to the
-      body inside it when the body is there;
-    - PC, PPC and the cycle count are brought up to date before any
-      instruction that can see them (jumps, calls, interrupts, I/O
-      handlers, control registers), exactly as the interpreter has them,
-      and the block leaves after such an instruction when it changed the
-      PC, used up the timeslice or wrote program memory.
-
-    Data memory goes through a direct pointer only where the memory map
-    gives RAM of this CPU; handlers stay handlers (reads the driver marks
-    as free of side effects, adsp2100_jit_pure_read, are called without
-    the bookkeeping). Program memory writes drop the translations over
-    the word written; boot loads, reset and a loaded state drop them all.
-
-    Off unless a driver enables it with adsp2100_set_jit(); used by
-    Killer Instinct and Denver DCS. The interpreter is unchanged: its code is the
-    same functions with fast = 0.
-
-***************************************************************************/
+/*
+ * Optional ADSP-2100 family recompiler built on sljit (included by
+ * adsp2100.c). Blocks of up to 32 instructions, decoded once:
+ *
+ * - the common instructions in native code: data register loads and
+ *   moves, data memory reads and writes through the DAGs (and at fixed
+ *   addresses) when they hit RAM, the ALU/MAC/shifter operations called
+ *   directly; the others call the interpreter's C for their class
+ *   (adsp2100_execute_op, specialized for it);
+ * - DO loops counted by CNTR end in the block, and jump back to the
+ *   body inside it when the body is there;
+ * - PC, PPC and the cycle count are brought up to date before any
+ *   instruction that can see them (jumps, calls, interrupts, I/O
+ *   handlers, control registers), exactly as the interpreter has them,
+ *   and the block leaves after such an instruction when it changed the
+ *   PC, used up the timeslice or wrote program memory.
+ *
+ * Data memory goes through a direct pointer only where the memory map
+ * gives RAM of this CPU; handlers stay handlers (reads the driver marks
+ * as free of side effects, adsp2100_jit_pure_read, are called without
+ * the bookkeeping). Program memory writes drop the translations over
+ * the word written; boot loads, reset and a loaded state drop them all.
+ *
+ * Off unless a driver enables it with adsp2100_set_jit(); used by
+ * Killer Instinct and Denver DCS. The interpreter is unchanged: its code is the
+ * same functions with fast = 0.
+ */
 
 /*
-    Differences from MAME:
-
-    Not in MAME, which runs the ADSP-2100 family only with the interpreter.
-*/
+ * Differences from MAME:
+ *
+ * Not in MAME, which runs the ADSP-2100 family only with the interpreter.
+ */
 
 #if ADSP2100_JIT_SUPPORTED
 
@@ -45,9 +41,11 @@
 static int adsp_jit_enabled;
 /* adsp_jit_code (declared in adsp2100.c): translation of the block at each PC, or NULL */
 
-/* A clear bit guarantees no translation covers this program word. Bits
-   remain set after individual invalidations: stale bits only cause an
-   unnecessary scan, while clearing shared coverage could miss a block. */
+/*
+ * A clear bit guarantees no translation covers this program word. Bits
+ * remain set after individual invalidations: stale bits only cause an
+ * unnecessary scan, while clearing shared coverage could miss a block.
+ */
 static UINT32 adsp_jit_pgm_covered[0x4000 / 32];
 
 static void adsp_jit_cover_block(UINT32 pc, UINT32 length)
@@ -65,8 +63,10 @@ static void adsp_jit_cover_block(UINT32 pc, UINT32 length)
 	}
 }
 
-/* Program-data reads can trigger polling speedups. Decoding the current
-   opcode window must have the same lack of side effects as ROPCODE(). */
+/**
+ * Program-data reads can trigger polling speedups. Decoding the current
+ * opcode window must have the same lack of side effects as ROPCODE().
+ */
 static UINT32 adsp_jit_readop(UINT32 pc)
 {
 	offs_t address = pc << 2;
@@ -76,10 +76,10 @@ static UINT32 adsp_jit_readop(UINT32 pc)
 }
 
 /*
-	Possible ends of DO loops: the addresses DO instructions in program
-	memory (or the loop stack) name. Only there does a block check the
-	loop address. Written program memory adds what a new DO names.
-*/
+ * Possible ends of DO loops: the addresses DO instructions in program
+ * memory (or the loop stack) name. Only there does a block check the
+ * loop address. Written program memory adds what a new DO names.
+ */
 static UINT8 adsp_jit_loopend[0x4000];
 
 static void adsp_jit_scan_loops(void)
@@ -98,11 +98,11 @@ static void adsp_jit_scan_loops(void)
 }
 
 /*
-	Data memory through direct pointers: the words the memory map gives as
-	RAM of this CPU (its region), so handlers (latches, control registers,
-	the banked ROM, speedups installed over RAM) are still called. Built
-	once the CPU runs, as the map is complete then.
-*/
+ * Data memory through direct pointers: the words the memory map gives as
+ * RAM of this CPU (its region), so handlers (latches, control registers,
+ * the banked ROM, speedups installed over RAM) are still called. Built
+ * once the CPU runs, as the map is complete then.
+ */
 static int adsp_dm_built;
 static UINT8 adsp_dm_banked[0x4000];
 
@@ -111,8 +111,10 @@ void adsp2100_jit_banked_data(UINT32 start, UINT32 end)
 	UINT32 a;
 	for (a = start; a <= end && a < 0x4000; a++)
 		adsp_dm_banked[a] = 1;
-	/* Fixed-address loads embed pointers, so changing this policy also
-	   invalidates translations, even if the driver configures it later. */
+	/*
+	 * Fixed-address loads embed pointers, so changing this policy also
+	 * invalidates translations, even if the driver configures it later.
+	 */
 	adsp_jit_flush_all = adsp2100_pgm_dirty = 1;
 }
 
@@ -148,7 +150,9 @@ static void adsp_jit_free_dead(void)
 		sljit_free_code(adsp_jit_dead[--adsp_jit_ndead], NULL);
 }
 
-/* frees every translation */
+/**
+ * Frees every translation
+ */
 static void adsp_jit_free_all(void)
 {
 	int i;
@@ -162,9 +166,11 @@ static void adsp_jit_free_all(void)
 	memset(adsp_jit_pgm_covered, 0, sizeof(adsp_jit_pgm_covered));
 }
 
-/* drops every translation, and finds the loop ends again in program
-   memory: only while the ADSP is the active CPU (its program memory is
-   reached through OP_ROM) */
+/**
+ * Drops every translation, and finds the loop ends again in program
+ * memory: only while the ADSP is the active CPU (its program memory is
+ * reached through OP_ROM)
+ */
 static void adsp_jit_flush(void)
 {
 	if (!adsp_jit_code)
@@ -176,17 +182,19 @@ static void adsp_jit_flush(void)
 	adsp_jit_scan_loops();
 }
 
-/* a loaded state: everything goes at the next stop (the ADSP may not be the active CPU now) */
+/**
+ * A loaded state: everything goes at the next stop (the ADSP may not be the active CPU now)
+ */
 static void adsp_jit_postload(void)
 {
 	adsp_jit_flush_all = adsp2100_pgm_dirty = 1;
 }
 
-/*
-	An instruction wrote program memory at 'addr': the blocks over that
-	word are dropped (a block holds at most ADSP_JIT_MAX_BLOCK words from
-	its start), and the running block leaves after the instruction.
-*/
+/**
+ * An instruction wrote program memory at 'addr': the blocks over that
+ * word are dropped (a block holds at most ADSP_JIT_MAX_BLOCK words from
+ * its start), and the running block leaves after the instruction.
+ */
 static void adsp_jit_pgm_write(UINT32 addr, UINT32 data)
 {
 	int s;
@@ -197,8 +205,10 @@ static void adsp_jit_pgm_write(UINT32 addr, UINT32 data)
 		adsp_jit_loopend[(data >> 4) & 0x3fff] = 1;
 		adsp_jit_pgm_write((data >> 4) & 0x3fff, 0);
 	}
-	/* A new DO can affect compiled code even when its own word is data,
-	   so discover and invalidate its loop end before taking this shortcut. */
+	/*
+	 * A new DO can affect compiled code even when its own word is data,
+	 * so discover and invalidate its loop end before taking this shortcut.
+	 */
 	if (!(adsp_jit_pgm_covered[addr >> 5] & (1U << (addr & 31))))
 		return;
 	for (s = (int)addr - (ADSP_JIT_MAX_BLOCK - 1); s <= (int)addr; s++)
@@ -512,7 +522,9 @@ static void (*const adsp_jit_ops[256])(sljit_u32) =
 	adsp_jit_op_f8, adsp_jit_op_f9, adsp_jit_op_fa, adsp_jit_op_fb, adsp_jit_op_fc, adsp_jit_op_fd, adsp_jit_op_fe, adsp_jit_op_ff
 };
 
-/* an instruction at the end of a DO loop: the interpreter's steps */
+/**
+ * An instruction at the end of a DO loop: the interpreter's steps
+ */
 static void adsp_jit_loop_end(sljit_u32 op)
 {
 	adsp2100.ppc = adsp2100.pc;
@@ -521,13 +533,13 @@ static void adsp_jit_loop_end(sljit_u32 op)
 	adsp2100_icount--;
 }
 
-/*
-	The end of a DO loop counted by CNTR (CE) at 'a', its body starting at
-	't' (or anywhere, t = ~0): the interpreter's loop step, before the
-	instruction runs. Returns 1 (back to the body, PC = its start), 0 (the
-	loop is over, PC = a + 1), or -1 (another case: nothing done, the
-	interpreter's code does it all).
-*/
+/**
+ * The end of a DO loop counted by CNTR (CE) at 'a', its body starting at
+ * 't' (or anywhere, t = ~0): the interpreter's loop step, before the
+ * instruction runs. Returns 1 (back to the body, PC = its start), 0 (the
+ * loop is over, PC = a + 1), or -1 (another case: nothing done, the
+ * interpreter's code does it all).
+ */
 static sljit_sw adsp_jit_loop_ce(sljit_u32 a, sljit_u32 t)
 {
 	UINT32 top = pc_stack_top();
@@ -546,7 +558,9 @@ static sljit_sw adsp_jit_loop_ce(sljit_u32 a, sljit_u32 t)
 	return 0;
 }
 
-/* one instruction through the interpreter */
+/**
+ * One instruction through the interpreter
+ */
 static void adsp_jit_step(void)
 {
 	UINT32 op;
@@ -559,20 +573,22 @@ static void adsp_jit_step(void)
 
 #define AJ_MEM(field)	SLJIT_MEM1(SLJIT_S0), offsetof(adsp2100_Regs, field)
 
-/*
-	Instructions that only work on registers (ALU, MAC, shifter, data and
-	DAG register moves and loads, without memory, stacks, PC or the
-	interrupt and mode registers): nothing outside reads PC, PPC or the
-	cycle count while they run, and they cannot change those, so the
-	block runs them back to back and brings PC, PPC and the cycle count
-	up to date before the next instruction that can see them (and where
-	it leaves).
-*/
+/**
+ * Instructions that only work on registers (ALU, MAC, shifter, data and
+ * DAG register moves and loads, without memory, stacks, PC or the
+ * interrupt and mode registers): nothing outside reads PC, PPC or the
+ * cycle count while they run, and they cannot change those, so the
+ * block runs them back to back and brings PC, PPC and the cycle count
+ * up to date before the next instruction that can see them (and where
+ * it leaves).
+ */
 static int adsp_jit_pure(UINT32 op)
 {
 	UINT32 k = op >> 16;
-	/* DMOVLAY changes the live data bank. Keep PC and cycles current for
-	   its callback, just as for other control-register writes. */
+	/*
+	 * DMOVLAY changes the live data bank. Keep PC and cycles current for
+	 * its callback, just as for other control-register writes.
+	 */
 	if (chip_type >= CHIP_TYPE_ADSP2181 &&
 		((k >= 0x38 && k <= 0x3b && (op & 15) == 15) ||
 		 (k == 0x0d && ((op >> 10) & 3) == 2 && ((op >> 4) & 15) == 15)))
@@ -590,13 +606,13 @@ static int adsp_jit_pure(UINT32 op)
 
 static UINT8 adsp_jit_len[0x4000];		/* instructions in the block at each PC */
 
-/*
-	Data memory instructions through a DAG: when the address register
-	points at RAM (adsp_dm_rptr/wptr) the access is plain memory, and the
-	instruction is as pure as the others; the block checks that before
-	the call (and otherwise runs it as the interpreter, in its state).
-	Returns 0 (not one), or the DAG (1, 2) with *write set.
-*/
+/**
+ * Data memory instructions through a DAG: when the address register
+ * points at RAM (adsp_dm_rptr/wptr) the access is plain memory, and the
+ * instruction is as pure as the others; the block checks that before
+ * the call (and otherwise runs it as the interpreter, in its state).
+ * Returns 0 (not one), or the DAG (1, 2) with *write set.
+ */
 static int adsp_jit_dmop(UINT32 op, int *write)
 {
 	UINT32 k = op >> 16;
@@ -616,7 +632,9 @@ static int adsp_jit_dmop(UINT32 op, int *write)
 	return 0;
 }
 
-/* data memory at a fixed address (registers of groups 0 and 1): pure when it is RAM */
+/**
+ * Data memory at a fixed address (registers of groups 0 and 1): pure when it is RAM
+ */
 static int adsp_jit_direct_ram(UINT32 op)
 {
 	UINT32 k = op >> 16;
@@ -640,7 +658,9 @@ static int adsp_jit_kind(UINT32 op)
 	return AJ_OTHER;
 }
 
-/* DAG1 in bit-reversed mode (MSTAT): the address in R0 through reverse_table, as the accessors */
+/**
+ * DAG1 in bit-reversed mode (MSTAT): the address in R0 through reverse_table, as the accessors
+ */
 static void adsp_jit_emit_reverse(struct sljit_compiler *C)
 {
 	struct sljit_jump *plain;
@@ -653,11 +673,11 @@ static void adsp_jit_emit_reverse(struct sljit_compiler *C)
 }
 
 /*
-	Data memory read through a handler the driver says has no side
-	effects and depends on nothing but the address and its own state (a
-	banked ROM): the block calls it without bringing PC and the cycle
-	count up to date (adsp2100_jit_pure_read).
-*/
+ * Data memory read through a handler the driver says has no side
+ * effects and depends on nothing but the address and its own state (a
+ * banked ROM): the block calls it without bringing PC and the cycle
+ * count up to date (adsp2100_jit_pure_read).
+ */
 static UINT8 adsp_dm_rpure[0x4000];
 
 void adsp2100_jit_pure_read(UINT32 start, UINT32 end)
@@ -668,7 +688,9 @@ void adsp2100_jit_pure_read(UINT32 start, UINT32 end)
 }
 
 /* the checks that the DAG of a data memory instruction points at RAM: jumps out */
-/* when not (to *purecall, when not NULL, for a read through a pure handler) */
+/**
+ * When not (to *purecall, when not NULL, for a read through a pure handler)
+ */
 static int adsp_jit_emit_dmcheck_p(struct sljit_compiler *C, UINT32 op, struct sljit_jump **slow, struct sljit_jump **purecall)
 {
 	int write, dag = adsp_jit_dmop(op, &write), n = 0;
@@ -702,11 +724,11 @@ static int adsp_jit_emit_dmcheck(struct sljit_compiler *C, UINT32 op, struct slj
 }
 
 /*
-	Native code for the common instructions, exactly what their C does:
-	the data registers (group 0) read and written in place, the DAG
-	registers and the ALU/MAC/shifter operations through their C
-	functions (called directly), RAM through the pointer the check found.
-*/
+ * Native code for the common instructions, exactly what their C does:
+ * the data registers (group 0) read and written in place, the DAG
+ * registers and the ALU/MAC/shifter operations through their C
+ * functions (called directly), RAM through the pointer the check found.
+ */
 static const sljit_sw adsp_jit_dreg_off[16] =
 {
 	offsetof(adsp2100_Regs, core.ax0), offsetof(adsp2100_Regs, core.ax1), offsetof(adsp2100_Regs, core.mx0), offsetof(adsp2100_Regs, core.mx1),
@@ -715,7 +737,9 @@ static const sljit_sw adsp_jit_dreg_off[16] =
 	offsetof(adsp2100_Regs, core.mr.mrx.mr1), offsetof(adsp2100_Regs, core.mr.mrx.mr2), offsetof(adsp2100_Regs, core.sr.srx.sr0), offsetof(adsp2100_Regs, core.sr.srx.sr1)
 };
 
-/* READ_REG(grp, reg) into 'dst' (INT32) */
+/**
+ * READ_REG(grp, reg) into 'dst' (INT32)
+ */
 static void adsp_jit_emit_rdreg(struct sljit_compiler *C, int grp, int reg, sljit_s32 dst)
 {
 	if (grp == 0)
@@ -728,7 +752,9 @@ static void adsp_jit_emit_rdreg(struct sljit_compiler *C, int grp, int reg, slji
 	}
 }
 
-/* WRITE_REG(grp, reg, src) (src a register other than R1-R3, or an immediate) */
+/**
+ * WRITE_REG(grp, reg, src) (src a register other than R1-R3, or an immediate)
+ */
 static void adsp_jit_emit_wrreg(struct sljit_compiler *C, int grp, int reg, sljit_s32 src, sljit_sw srcw)
 {
 	if (grp != 0)
@@ -756,7 +782,9 @@ static void adsp_jit_emit_wrreg(struct sljit_compiler *C, int grp, int reg, slji
 	}
 }
 
-/* i[ireg] += m[mreg], kept in its circular buffer (as the DAG accessors) */
+/**
+ * i[ireg] += m[mreg], kept in its circular buffer (as the DAG accessors)
+ */
 static void adsp_jit_emit_dag_step(struct sljit_compiler *C, int ireg, int mreg)
 {
 	struct sljit_jump *above, *done, *inside;
@@ -775,8 +803,10 @@ static void adsp_jit_emit_dag_step(struct sljit_compiler *C, int ireg, int mreg)
 	sljit_emit_op1(C, SLJIT_MOV32, SLJIT_MEM1(SLJIT_S0), offsetof(adsp2100_Regs, i) + ireg * 4, SLJIT_R2, 0);
 }
 
-/* Common ALU operations, with their operation and register offsets decoded
-   once. Destination 0 is AR, 1 is AF, 2 updates flags only (2181). */
+/**
+ * Common ALU operations, with their operation and register offsets decoded
+ * once. Destination 0 is AR, 1 is AF, 2 updates flags only (2181).
+ */
 static int adsp_jit_emit_alu(struct sljit_compiler *C, UINT32 op, int destination, int constant_y)
 {
 	int operation = (op >> 13) & 15;
@@ -809,8 +839,10 @@ static int adsp_jit_emit_alu(struct sljit_compiler *C, UINT32 op, int destinatio
 		case 14: sljit_emit_op2(C, SLJIT_XOR32, SLJIT_R2, 0, SLJIT_R0, 0, SLJIT_R1, 0); break;
 	}
 
-	/* Preserve sticky V and the non-ALU flags through the interpreter's
-	   current clear mask. Flags use the untruncated result, before AR saturation. */
+	/*
+	 * Preserve sticky V and the non-ALU flags through the interpreter's
+	 * current clear mask. Flags use the untruncated result, before AR saturation.
+	 */
 	sljit_emit_op2(C, SLJIT_AND32, SLJIT_R3, 0, AJ_MEM(astat), AJ_MEM(astat_clear));
 	if (operation == 3 || operation == 7 || operation == 9)
 	{
@@ -853,7 +885,9 @@ static int adsp_jit_emit_alu(struct sljit_compiler *C, UINT32 op, int destinatio
 	return 1;
 }
 
-/* the ALU/MAC operation of classes 0x60-0x7f by its two low class bits */
+/**
+ * The ALU/MAC operation of classes 0x60-0x7f by its two low class bits
+ */
 static void adsp_jit_emit_aluop(struct sljit_compiler *C, UINT32 op, int which)
 {
 	static void (*const fn[4])(int) = { mac_op_mr, alu_op_ar, mac_op_mf, alu_op_af };
@@ -863,11 +897,11 @@ static void adsp_jit_emit_aluop(struct sljit_compiler *C, UINT32 op, int which)
 	sljit_emit_icall(C, SLJIT_CALL, SLJIT_ARGS1V(32), SLJIT_IMM, SLJIT_FUNC_ADDR(fn[which & 3]));
 }
 
-/*
-	A data memory instruction on RAM (the check's pointer in R1): native
-	for the DAG classes 0x60-0x7f and 0xa0-0xbf. Returns 0 when it has no
-	native form (the caller then calls its C).
-*/
+/**
+ * A data memory instruction on RAM (the check's pointer in R1): native
+ * for the DAG classes 0x60-0x7f and 0xa0-0xbf. Returns 0 when it has no
+ * native form (the caller then calls its C).
+ */
 static int adsp_jit_emit_native_dm(struct sljit_compiler *C, UINT32 op)
 {
 	UINT32 k = op >> 16;
@@ -903,7 +937,9 @@ static int adsp_jit_emit_native_dm(struct sljit_compiler *C, UINT32 op)
 	return 0;
 }
 
-/* a pure instruction natively; 0 when it has no native form */
+/**
+ * A pure instruction natively; 0 when it has no native form
+ */
 static int adsp_jit_emit_native(struct sljit_compiler *C, UINT32 op)
 {
 	UINT32 k = op >> 16;
@@ -968,7 +1004,9 @@ static int adsp_jit_emit_native(struct sljit_compiler *C, UINT32 op)
 	return 0;
 }
 
-/* the RAM pointer again (R1), once the check passed and nothing it looks at changed */
+/**
+ * The RAM pointer again (R1), once the check passed and nothing it looks at changed
+ */
 static void adsp_jit_emit_dmptr(struct sljit_compiler *C, UINT32 op)
 {
 	int write, dag = adsp_jit_dmop(op, &write);
@@ -990,8 +1028,10 @@ static void adsp_jit_change_pc(void)
 	CHANGEPC();
 }
 
-/* Immediate conditional jumps outside an active DO loop. PC, PPC and the
-   preceding cycles are already current, as for the generic instruction. */
+/**
+ * Immediate conditional jumps outside an active DO loop. PC, PPC and the
+ * preceding cycles are already current, as for the generic instruction.
+ */
 static int adsp_jit_emit_jump(struct sljit_compiler *C, UINT32 op, UINT32 pc)
 {
 	UINT32 condition = op & 15, target = (op >> 4) & 0x3fff;
@@ -1008,8 +1048,10 @@ static int adsp_jit_emit_jump(struct sljit_compiler *C, UINT32 op, UINT32 pc)
 		not_taken = sljit_emit_cmp(C, SLJIT_EQUAL | SLJIT_32, SLJIT_R0, 0, SLJIT_IMM, 0);
 	}
 	sljit_emit_op1(C, SLJIT_MOV32, AJ_MEM(pc), SLJIT_IMM, target);
-	/* Preserve opcode mapping callbacks, including mappings outside the
-	   current opcode window. Only their branch-cache check remains in C. */
+	/*
+	 * Preserve opcode mapping callbacks, including mappings outside the
+	 * current opcode window. Only their branch-cache check remains in C.
+	 */
 	sljit_emit_icall(C, SLJIT_CALL, SLJIT_ARGS0V(), SLJIT_IMM, SLJIT_FUNC_ADDR(adsp_jit_change_pc));
 	if (target == pc)
 		sljit_emit_op1(C, SLJIT_MOV32, SLJIT_MEM1(SLJIT_S1), 0, SLJIT_IMM, 0);
@@ -1277,7 +1319,9 @@ static void *adsp_jit_compile(UINT32 pc)
 
 typedef void (SLJIT_FUNC *adsp_jit_func)(void);
 
-/* the execution loop with the recompiler: as the interpreter's, a block at a time */
+/**
+ * The execution loop with the recompiler: as the interpreter's, a block at a time
+ */
 static void adsp_jit_run(void)
 {
 	do
@@ -1293,8 +1337,10 @@ static void adsp_jit_run(void)
 			adsp_jit_free_dead();
 			adsp2100_pgm_dirty = 0;
 		}
-		/* A reset/postload flush invalidates RAM pointers as well. Rebuild
-		   them before compiling fixed-address loads into native code. */
+		/*
+		 * A reset/postload flush invalidates RAM pointers as well. Rebuild
+		 * them before compiling fixed-address loads into native code.
+		 */
 		if (!adsp_dm_built)
 			adsp_jit_build_dm();
 		if (pc > 0x3fff)
@@ -1313,9 +1359,11 @@ static void adsp_jit_run(void)
 	} while (adsp2100_icount > 0);
 }
 
-/* at exit there is no active CPU, and OP_ROM no longer points to the
-   program memory of the ADSP: the translations are freed without
-   scanning it again */
+/**
+ * At exit there is no active CPU, and OP_ROM no longer points to the
+ * program memory of the ADSP: the translations are freed without
+ * scanning it again
+ */
 static void adsp_jit_exit(void)
 {
 	adsp_jit_free_all();

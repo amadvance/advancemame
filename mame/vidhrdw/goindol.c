@@ -1,11 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Jarek Parchanski
-/***************************************************************************
-  Goindol
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Goindol
+ *
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -21,12 +20,6 @@ int goindol_char_bank;
 static tilemap *bg_tilemap,*fg_tilemap;
 
 
-
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
 
 static void get_fg_tile_info(int tile_index)
 {
@@ -52,12 +45,9 @@ static void get_bg_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( goindol )
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info,tilemap_scan_rows,TILEMAP_SPLIT,      8,8,32,32);
@@ -71,12 +61,6 @@ VIDEO_START( goindol )
 	return 0;
 }
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( goindol_fg_videoram_w )
 {
@@ -97,12 +81,6 @@ WRITE8_HANDLER( goindol_bg_videoram_w )
 }
 
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int gfxbank, unsigned char *sprite_ram)
 {

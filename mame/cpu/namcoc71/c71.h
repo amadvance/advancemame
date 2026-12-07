@@ -1,18 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Tony La Porta, hap, Quench
-/***************************************************************************
-
-    Namco C71 (TMS320C25 with Namco internal ROM) - fast DSP core
-
-    Written for Namco System 22 / Super System 22. The instruction
-    semantics follow the TMS320C2x core of current MAME; the memory
-    system is a page table set up by the driver, so the core does not
-    go through the generic memory handlers.
-
-    Word addresses everywhere: program, data and I/O are 16-bit word
-    spaces.
-
-***************************************************************************/
+/*
+ * Namco C71 (TMS320C25 with Namco internal ROM) - fast DSP core
+ *
+ * Written for Namco System 22 / Super System 22. The instruction
+ * semantics follow the TMS320C2x core of current MAME; the memory
+ * system is a page table set up by the driver, so the core does not
+ * go through the generic memory handlers.
+ *
+ * Word addresses everywhere: program, data and I/O are 16-bit word
+ * spaces.
+ */
 
 #ifndef C71_H
 #define C71_H

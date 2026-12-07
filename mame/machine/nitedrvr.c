@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/***************************************************************************
-
-    Atari Night Driver hardware
-
-***************************************************************************/
+/*
+ * Atari Night Driver hardware
+ */
 
 #include "driver.h"
 #include "nitedrvr.h"
@@ -16,19 +14,19 @@ static INT32 nitedrvr_steering_buf;
 static INT32 nitedrvr_steering_val;
 static UINT8 nitedrvr_crash_en;
 static UINT8 nitedrvr_crash_data = 0x0f;
-static UINT8 nitedrvr_crash_data_en;	// IC D8
+static UINT8 nitedrvr_crash_data_en;	/* IC D8 */
 static UINT8 ac_line;
 static INT32 last_steering_val;
 
-/***************************************************************************
-Steering
-
-When D7 is high, the steering wheel has moved.
-If D6 is low, it moved left.  If D6 is high, it moved right.
-Be sure to keep returning a direction until steering_reset is called,
-because D6 and D7 are apparently checked at different times, and a
-change in-between can affect the direction you move.
-***************************************************************************/
+/**
+ * Steering
+ *
+ * When D7 is high, the steering wheel has moved.
+ * If D6 is low, it moved left.  If D6 is high, it moved right.
+ * Be sure to keep returning a direction until steering_reset is called,
+ * because D6 and D7 are apparently checked at different times, and a
+ * change in-between can affect the direction you move.
+ */
 static int nitedrvr_steering(void)
 {
 	int this_val;
@@ -61,9 +59,6 @@ static int nitedrvr_steering(void)
 	return nitedrvr_steering_val;
 }
 
-/***************************************************************************
-nitedrvr_steering_reset
-***************************************************************************/
 READ8_HANDLER( nitedrvr_steering_reset_r )
 {
 	nitedrvr_steering_val = 0;
@@ -76,34 +71,33 @@ WRITE8_HANDLER( nitedrvr_steering_reset_w )
 }
 
 
-/***************************************************************************
-nitedrvr_in0_r
-
-Night Driver looks for the following:
-    A: $00
-        D4 - OPT1
-        D5 - OPT2
-        D6 - OPT3
-        D7 - OPT4
-    A: $01
-        D4 - TRACK SET
-        D5 - BONUS TIME ALLOWED
-        D6 - VBLANK
-        D7 - !TEST
-    A: $02
-        D4 - !GEAR 1
-        D5 - !GEAR 2
-        D6 - !GEAR 3
-        D7 - SPARE
-    A: $03
-        D4 - SPARE
-        D5 - DIFFICULT BONUS
-        D6 - STEER A
-        D7 - STEER B
-
-Fill in the steering and gear bits in a special way.
-***************************************************************************/
-
+/**
+ * nitedrvr_in0_r
+ *
+ * Night Driver looks for the following:
+ *     A: $00
+ *         D4 - OPT1
+ *         D5 - OPT2
+ *         D6 - OPT3
+ *         D7 - OPT4
+ *     A: $01
+ *         D4 - TRACK SET
+ *         D5 - BONUS TIME ALLOWED
+ *         D6 - VBLANK
+ *         D7 - !TEST
+ *     A: $02
+ *         D4 - !GEAR 1
+ *         D5 - !GEAR 2
+ *         D6 - !GEAR 3
+ *         D7 - SPARE
+ *     A: $03
+ *         D4 - SPARE
+ *         D5 - DIFFICULT BONUS
+ *         D6 - STEER A
+ *         D7 - STEER B
+ *
+ * Fill in the steering and gear bits in a special way.
+ */
 READ8_HANDLER( nitedrvr_in0_r )
 {
 	int gear;
@@ -132,38 +126,37 @@ READ8_HANDLER( nitedrvr_in0_r )
 	}
 }
 
-/***************************************************************************
-nitedrvr_in1_r
-
-Night Driver looks for the following:
-    A: $00
-        D6 - SPARE
-        D7 - COIN 1
-    A: $01
-        D6 - SPARE
-        D7 - COIN 2
-    A: $02
-        D6 - SPARE
-        D7 - !START
-    A: $03
-        D6 - SPARE
-        D7 - !ACC
-    A: $04
-        D6 - SPARE
-        D7 - EXPERT
-    A: $05
-        D6 - SPARE
-        D7 - NOVICE
-    A: $06
-        D6 - SPARE
-        D7 - Special Alternating Signal
-    A: $07
-        D6 - SPARE
-        D7 - Ground
-
-Fill in the track difficulty switch and special signal in a special way.
-***************************************************************************/
-
+/**
+ * nitedrvr_in1_r
+ *
+ * Night Driver looks for the following:
+ *     A: $00
+ *         D6 - SPARE
+ *         D7 - COIN 1
+ *     A: $01
+ *         D6 - SPARE
+ *         D7 - COIN 2
+ *     A: $02
+ *         D6 - SPARE
+ *         D7 - !START
+ *     A: $03
+ *         D6 - SPARE
+ *         D7 - !ACC
+ *     A: $04
+ *         D6 - SPARE
+ *         D7 - EXPERT
+ *     A: $05
+ *         D6 - SPARE
+ *         D7 - NOVICE
+ *     A: $06
+ *         D6 - SPARE
+ *         D7 - Special Alternating Signal
+ *     A: $07
+ *         D6 - SPARE
+ *         D7 - Ground
+ *
+ * Fill in the track difficulty switch and special signal in a special way.
+ */
 READ8_HANDLER( nitedrvr_in1_r )
 {
 	int port;
@@ -199,42 +192,42 @@ READ8_HANDLER( nitedrvr_in1_r )
 	}
 }
 
-/***************************************************************************
-nitedrvr_out0_w
-
-Sound bits:
-
-D0 = !SPEED1
-D1 = !SPEED2
-D2 = !SPEED3
-D3 = !SPEED4
-D4 = SKID1
-D5 = SKID2
-***************************************************************************/
+/**
+ * nitedrvr_out0_w
+ *
+ * Sound bits:
+ *
+ * D0 = !SPEED1
+ * D1 = !SPEED2
+ * D2 = !SPEED3
+ * D3 = !SPEED4
+ * D4 = SKID1
+ * D5 = SKID2
+ */
 WRITE8_HANDLER( nitedrvr_out0_w )
 {
-	discrete_sound_w(NITEDRVR_MOTOR_DATA, data & 0x0f);	// Motor freq data
-	discrete_sound_w(NITEDRVR_SKID1_EN, data & 0x10);	// Skid1 enable
-	discrete_sound_w(NITEDRVR_SKID2_EN, data & 0x20);	// Skid2 enable
+	discrete_sound_w(NITEDRVR_MOTOR_DATA, data & 0x0f);	/* Motor freq data */
+	discrete_sound_w(NITEDRVR_SKID1_EN, data & 0x10);	/* Skid1 enable */
+	discrete_sound_w(NITEDRVR_SKID2_EN, data & 0x20);	/* Skid2 enable */
 }
 
-/***************************************************************************
-nitedrvr_out1_w
-
-D0 = !CRASH - also drives a video invert signal
-D1 = ATTRACT
-D2 = Spare (Not used)
-D3 = Not used?
-D4 = LED START
-D5 = Spare (Not used)
-***************************************************************************/
+/**
+ * nitedrvr_out1_w
+ *
+ * D0 = !CRASH - also drives a video invert signal
+ * D1 = ATTRACT
+ * D2 = Spare (Not used)
+ * D3 = Not used?
+ * D4 = LED START
+ * D5 = Spare (Not used)
+ */
 WRITE8_HANDLER( nitedrvr_out1_w )
 {
 	set_led_status(0,data & 0x10);
 
 	nitedrvr_crash_en = data & 0x01;
-	discrete_sound_w(NITEDRVR_CRASH_EN, nitedrvr_crash_en);	// Crash enable
-	discrete_sound_w(NITEDRVR_ATTRACT_EN, data & 0x02);		// Attract enable (sound disable)
+	discrete_sound_w(NITEDRVR_CRASH_EN, nitedrvr_crash_en);	/* Crash enable */
+	discrete_sound_w(NITEDRVR_ATTRACT_EN, data & 0x02);		/* Attract enable (sound disable) */
 
 	if (!nitedrvr_crash_en)
 	{
@@ -245,7 +238,7 @@ WRITE8_HANDLER( nitedrvr_out1_w )
 		palette_set_color(1,0x00,0x00,0x00); /* BLACK */
 		palette_set_color(0,0xff,0xff,0xff); /* WHITE */
 	}
-	discrete_sound_w(NITEDRVR_BANG_DATA, nitedrvr_crash_data_en ? nitedrvr_crash_data : 0);	// Crash Volume
+	discrete_sound_w(NITEDRVR_BANG_DATA, nitedrvr_crash_data_en ? nitedrvr_crash_data : 0);	/* Crash Volume */
 }
 
 
@@ -254,8 +247,8 @@ void nitedrvr_crash_toggle(int dummy)
 	if (nitedrvr_crash_en && nitedrvr_crash_data_en)
 	{
 		nitedrvr_crash_data--;
-		discrete_sound_w(NITEDRVR_BANG_DATA, nitedrvr_crash_data);	// Crash Volume
-		if (!nitedrvr_crash_data) nitedrvr_crash_data_en = 0;	// Done counting?
+		discrete_sound_w(NITEDRVR_BANG_DATA, nitedrvr_crash_data);	/* Crash Volume */
+		if (!nitedrvr_crash_data) nitedrvr_crash_data_en = 0;	/* Done counting? */
 		if (nitedrvr_crash_data & 0x01)
 		{
 			/* Invert video */

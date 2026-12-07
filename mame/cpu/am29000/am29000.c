@@ -1,30 +1,27 @@
 // license:BSD-3-Clause
 // copyright-holders:Philip Bennett
-/***************************************************************************
-
-    am29000.c
-    Core implementation of the Am29000 emulator
-
-    Written by Philip Bennett
-
-    Features missing:
-    * MMU
-    * Some instructions
-    * Various exceptions
-
-***************************************************************************/
 /*
-    Differences from MAME:
-
-    Only one Am29000 per machine is supported (the state is static).
-
-    The interrupt lines are sampled at the start of every timeslice, as in
-    the original core: the driver has to keep the slices short around the
-    events that raise them.
-
-    The opcodes are read from the opcode base of the memory system, checking
-    both bounds of the region.
-*/
+ * Core implementation of the Am29000 emulator
+ *
+ * Written by Philip Bennett
+ *
+ * Features missing:
+ * * MMU
+ * * Some instructions
+ * * Various exceptions
+ */
+/*
+ * Differences from MAME:
+ *
+ * Only one Am29000 per machine is supported (the state is static).
+ *
+ * The interrupt lines are sampled at the start of every timeslice, as in
+ * the original core: the driver has to keep the slices short around the
+ * events that raise them.
+ *
+ * The opcodes are read from the opcode base of the memory system, checking
+ * both bounds of the region.
+ */
 
 #include <stdio.h>
 #include <string.h>
@@ -35,10 +32,6 @@
 #include "am29000.h"
 #include "am29dasm.h"
 
-
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
 
 #define PFLAG_FETCH_EN              (1 << 0)
 #define PFLAG_DECODE_EN             (1 << 1)
@@ -85,16 +78,12 @@
 #define SET_CHC_CR(x)               do { a29k.chc &= ~(CHC_CR_MASK << CHC_CR_SHIFT); a29k.chc |= ((x) & CHC_CR_MASK) << CHC_CR_SHIFT; } while(0)
 
 
-/***************************************************************************
-    STATE
-***************************************************************************/
-
 typedef struct
 {
 	UINT32          pc;
 
 	/* General purpose */
-	UINT32          r[256];     // TODO: There's only 192 implemented!
+	UINT32          r[256];     /* TODO: There's only 192 implemented! */
 
 	/* TLB */
 	UINT32          tlb[128];
@@ -157,10 +146,6 @@ typedef struct
 } op_info;
 
 
-/***************************************************************************
-    HELPER FUNCTIONS
-***************************************************************************/
-
 static void signal_exception(UINT32 type)
 {
 	a29k.exception_queue[a29k.exceptions++] = type;
@@ -202,8 +187,10 @@ static UINT32 read_program_word(UINT32 address)
 	/* TODO: ROM enable? */
 	if (a29k.cps & CPS_PI || a29k.cps & CPS_RE)
 	{
-		/* both bounds are checked: a jump to a lower region (ROM to RAM)
-		   would otherwise read outside the block */
+		/*
+		 * both bounds are checked: a jump to a lower region (ROM to RAM)
+		 * would otherwise read outside the block
+		 */
 		if (address < opcode_memory_min || address > opcode_memory_max)
 			memory_set_opbase(address);
 		return cpu_readop32_unsafe(address);
@@ -234,14 +221,6 @@ static UINT32 get_abs_reg(UINT8 r, UINT32 iptr)
 	}
 	return r;
 }
-
-/***************************************************************************
-    CORE INCLUDE
-***************************************************************************/
-
-/***************************************************************************
-    DEFINES
-***************************************************************************/
 
 #define IFLAG_ILLEGAL               (1 << 0)
 #define IFLAG_SUPERVISOR_ONLY       (1 << 1)
@@ -290,10 +269,6 @@ static UINT32 get_abs_reg(UINT8 r, UINT32 iptr)
 
 #define UNHANDLED_OP                fatalerror("Am29000: Unhandled inst %s at %x\n", __FUNCTION__, a29k.exec_pc);
 
-
-/***************************************************************************
-    ALU FLAG CALCULATION
-***************************************************************************/
 
 #define SET_ALU_Z(r)            a29k.alu &= ~ALU_Z; \
 								a29k.alu |= (r == 0) << ALU_Z_SHIFT;
@@ -400,11 +375,11 @@ static void write_spr(UINT32 idx, UINT32 val)
 						break;
 		case SPR_LRU:   a29k.lru = val & (LRU_MASK << LRU_SHIFT);
 						break;
-		case SPR_IPC:   a29k.ipc = val;// & IPX_MASK;
+		case SPR_IPC:   a29k.ipc = val; /* & IPX_MASK; */
 						break;
-		case SPR_IPA:   a29k.ipa = val;// & IPX_MASK;
+		case SPR_IPA:   a29k.ipa = val; /* & IPX_MASK; */
 						break;
-		case SPR_IPB:   a29k.ipb = val;// & IPX_MASK;
+		case SPR_IPB:   a29k.ipb = val; /* & IPX_MASK; */
 						break;
 		case SPR_Q:     a29k.q = val;
 						break;
@@ -423,14 +398,6 @@ static void write_spr(UINT32 idx, UINT32 val)
 	}
 }
 
-
-/***************************************************************************
-    INSTRUCTIONS
-***************************************************************************/
-
-/***************************************************************************
-    INTEGER ARITHMETIC
-***************************************************************************/
 
 static void ADD(void)
 {
@@ -484,7 +451,7 @@ static void ADDCS(void)
 		a29k.alu |= carry << ALU_C_SHIFT;
 	}
 
-	// TODO: Trap on signed overflow
+	/* TODO: Trap on signed overflow */
 	a29k.r[RC] = r;
 }
 
@@ -507,7 +474,7 @@ static void SUB(void)
 		SET_ALU_C_SUB(a, b);
 	}
 
-	// TODO: Trap on unsigned overflow
+	/* TODO: Trap on unsigned overflow */
 	a29k.r[RC] = r;
 }
 
@@ -634,7 +601,7 @@ static void MUL(void)
 		sign = b >> 31;
 	}
 
-	// Shift combined value right one bit position, entering sign into bit 31 of destination
+	/* Shift combined value right one bit position, entering sign into bit 31 of destination */
 	a29k.r[RC] = (r >> 1) | (sign << 31);
 	a29k.q = (a29k.q >> 1) | (r << 31);
 }
@@ -658,7 +625,7 @@ static void MULL(void)
 		sign = b >> 31;
 	}
 
-	// Shift combined value right one bit position, entering sign into bit 31 of destination
+	/* Shift combined value right one bit position, entering sign into bit 31 of destination */
 	a29k.r[RC] = (r >> 1) | (sign << 31);
 	a29k.q = (a29k.q >> 1) | (r << 31);
 }
@@ -682,7 +649,7 @@ static void MULU(void)
 		c = 0;
 	}
 
-	// Shift combined value right one bit position, entering carry into bit 31 of destination
+	/* Shift combined value right one bit position, entering carry into bit 31 of destination */
 	a29k.r[RC] = (r >> 1) | (c << 31);
 	a29k.q = (a29k.q >> 1) | (r << 31);
 }
@@ -711,7 +678,7 @@ static void DIV0(void)
 		SET_ALU_N(b);
 	}
 
-	// Shift combined value left one bit position, zeroing bit 0 of Q
+	/* Shift combined value left one bit position, zeroing bit 0 of Q */
 	a29k.r[RC] = (b << 1) | (a29k.q >> 31);
 	a29k.q <<= 1;
 }
@@ -745,7 +712,7 @@ static void DIV(void)
 		SET_ALU_N(r);
 	}
 
-	// Shift combined value left one bit position, entering DF into bit 0 of Q
+	/* Shift combined value left one bit position, entering DF into bit 0 of Q */
 	a29k.r[RC] = (r << 1) | (a29k.q >> 31);
 	a29k.q = (a29k.q << 1) | df;
 }
@@ -793,10 +760,6 @@ static void DIVREM(void)
 		a29k.r[RC] = a + b;
 }
 
-
-/***************************************************************************
-    COMPARE
-***************************************************************************/
 
 static void CPEQ(void)
 {
@@ -983,10 +946,6 @@ static void ASGEU(void)
 }
 
 
-/***************************************************************************
-    LOGICAL
-***************************************************************************/
-
 static void AND(void)
 {
 	UINT32 a = GET_RA_VAL;
@@ -1093,10 +1052,6 @@ static void XNOR(void)
 }
 
 
-/***************************************************************************
-    SHIFT
-***************************************************************************/
-
 static void SLL(void)
 {
 	UINT32 a = GET_RA_VAL;
@@ -1136,10 +1091,6 @@ static void EXTRACT(void)
 }
 
 
-/***************************************************************************
-    DATA MOVEMENT
-***************************************************************************/
-
 static void LOAD(void)
 {
 	UINT32 addr = INST_M_BIT ? I8: GET_RB_VAL;
@@ -1170,9 +1121,6 @@ static void LOAD(void)
 			r = data_read_dword_32be(addr);
 		}
 	}
-
-//  if (opt & 2)
-//      logerror("Am29000: Half word LOAD\n");
 
 	if (!FREEZE_MODE)
 	{
@@ -1239,11 +1187,11 @@ static void LOADM(void)
 
 	if (!FREEZE_MODE)
 	{
-		// TODO
+		/* TODO */
 		a29k.chc &= (CHC_CR_MASK << CHC_CR_SHIFT);
 		a29k.chc |= ((a29k.exec_ir << 8) & 0xff) | RA << CHC_TR_SHIFT | CHC_CV;
 		a29k.cha = addr;
-		a29k.chd = r; // ?????
+		a29k.chd = r; /* ????? */
 
 		if (!(a29k.cfg & CFG_DW) && INST_SB_BIT)
 		{
@@ -1352,7 +1300,7 @@ static void STOREM(void)
 
 	if (!FREEZE_MODE)
 	{
-		// TODO
+		/* TODO */
 		a29k.chc &= (CHC_CR_MASK << CHC_CR_SHIFT);
 		a29k.chc |= ((a29k.exec_ir << 8) & 0xff) | RA << CHC_TR_SHIFT | CHC_CV;
 		a29k.cha = addr;
@@ -1483,10 +1431,6 @@ static void MTTLB(void)
 }
 
 
-/***************************************************************************
-    CONSTANT
-***************************************************************************/
-
 static void CONST(void)
 {
 	a29k.r[RA] = I16_ZEX;
@@ -1502,10 +1446,6 @@ static void CONSTN(void)
 	a29k.r[RA] = I16_OEX;
 }
 
-
-/***************************************************************************
-    BRANCH INSTRUCTIONS
-***************************************************************************/
 
 static void CALL(void)
 {
@@ -1607,10 +1547,6 @@ static void JMPFDEC(void)
 }
 
 
-/***************************************************************************
-    MISCELLANEOUS INSTRUCTIONS
-***************************************************************************/
-
 static void CLZ(void)
 {
 	UINT32 b = INST_M_BIT ? I8: GET_RB_VAL;
@@ -1660,10 +1596,6 @@ static void ILLEGAL(void)
 }
 
 
-
-/***************************************************************************
-    UNHANDLED
-***************************************************************************/
 
 static void CONVERT(void)
 {
@@ -1928,15 +1860,13 @@ static const op_info op_table[256] =
 	{ ILLEGAL,  IFLAG_ILLEGAL                                                      },
 	{ ILLEGAL,  IFLAG_ILLEGAL                                                      },
 	{ ILLEGAL,  IFLAG_ILLEGAL                                                      },
-	// FEQ
-	// DEQ
-	// TODO! etc
+	/*
+	 * FEQ
+	 * DEQ
+	 * TODO! etc
+	 */
 };
 
-
-/***************************************************************************
-    PIPELINE STAGES
-***************************************************************************/
 
 static void fetch_decode(void)
 {
@@ -1993,10 +1923,6 @@ static void fetch_decode(void)
 		a29k.next_pc += 4;
 }
 
-
-/***************************************************************************
-    CORE EXECUTION LOOP
-***************************************************************************/
 
 static int am29000_execute(int cycles)
 {
@@ -2074,10 +2000,6 @@ static void am29000_set_irq_line(int irqline, int state)
 	/* TODO : CHECK IRQs */
 }
 
-
-/***************************************************************************
-    INITIALIZATION AND SHUTDOWN
-***************************************************************************/
 
 static void am29000_init(int index, int clock, const void *config, int (*irqcallback)(int))
 {

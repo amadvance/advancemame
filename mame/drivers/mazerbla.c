@@ -1,84 +1,79 @@
 // license:GPL-2.0+
 // copyright-holders:Jarek Burczynski, Angelo Salese
-/****************************************************************************
-
-Mazer Blazer by Stern Electronics (c) 1983
-Great Guns by Stern Electronics (c) 1983
-
-
-Driver by Jarek Burczynski
-Added notes by Lord Nightmare
-2003.03.19
-
-Notes:
-======
-Mazer blazer consists of four boards in a cage:
-ZPU-2000 - main cpu board (Zentral (sic) Processor Unit)
- - this board has the main cpu on it and four roms (seven sockets for roms, three empty)
-   - roms in sockets "ROM0"@H1 "ROM1"@H2 "ROM2"@H3 "ROM3"@H4
-   - "ROM4"@H5 "ROM5"@H6 "ROM6"@H7 are empty
-   - roms are marked "MAZER BLAZER // ZPU <rom#> RA<revision#> // 1983 STERN"
- - 32 dipswitches in 4 banks of 8
- - four 'test button' style switches
- - one 4Mhz xtal @A1
- - one PAL16R8? @7D (UNDUMPED, if present)
- - this same board is shared with cliff hanger (stern/cliffhgr.cpp)
-
-CFB-1000 - video/subcpu board (Color Frame Board)
- - this board has a sub-cpu on it and four roms (six sockets for roms, two empty)
-   - the roms go in sockets "ROM0"@G8, "ROM2"@K8, "ROM3"@K10, "ROM4"@K11
-   - "ROM1"@G6 and "ROM5"@K12 are empty
-   - roms are marked "MAZER BLAZER // CFB <rom#> RA<revision#> // 1983 STERN"
- - "shared ram" ?6116? SRAM @G3
- - DIP64 custom framebuffer controller "Video Controller"@E11
- - "Parameter ram" ?6116? SRAM @K13
- - "Frame buffer" 16x ?4116? DRAM @ right edge of pcb
- - "Erase PROM" 82S137 or MMI6353-1 @A16 (UNDUMPED)
- - 22.1164Mhz xtal @K14
- - 8 dipswitches in 2 banks of 4, @B5 and @B7
- - LED @B7
-
-VSB-2000 - sound/speech/subcpu board (Voice and Sound Board)
- - this board has a sub-cpu on it, a digitalker speech chip, 4 roms (2 dumped, 2 undumped) and 4 PROMs (all dumped)
- - Z80 CPU @E6
-   - Roms at "ROM0"@D2, "ROM1"@D4
- - MM54104 Digitalker "SPU" @A6
-   - Roms at "ROM2"@A2, "ROM3"@A4 (UNDUMPED)
- - roms are marked "MAZER BLAZER // VSB <rom#> RA<revision#> // 1983 STERN"
- - Sound section
-   - PROMS: 82s123: @B8 @B9; 82s129: @G8 @G9 (all dumped)
-
-CRF-1001 - RF Filter board for video/audio output
- - this same board is shared with cliff hanger (stern/cliffhgr.cpp)
-
-UIB-1000 - coin inputs, start/fire buttons and gun ADCs (Vin(-) and Vref/2 are calibrated by potentiometers)
-
-Versions:
-======
-Mazer blazer's zpu-2000 roms are known to exist in at least the following versions:
-RA3
-and probably exist in versions RA1 and RA2 as well.
-It is currently unknown what versions the two sets in MAME correspond to.
-The other roms are likely always version RA1, as the RA3-zpu-2000 board has RA1
-roms for all roms except the zpu-2000 board.
-
-TO DO:
-=====
-- fix remaining issues in mb_vcu device.
-
-- figure out what really should happen during VCU test in Great Guns (patched
-  out at the moment) (btw. Mazer Blazer doesn't test VCU)
-
-- add sound interface to Mazer Blazer - Speech processor is Digitalker chip, sample ROMs are currently
-  undumped;
-****************************************************************************/
+/*
+ * Mazer Blazer by Stern Electronics (c) 1983
+ * Great Guns by Stern Electronics (c) 1983
+ *
+ * Driver by Jarek Burczynski
+ * Added notes by Lord Nightmare
+ * 2003.03.19
+ *
+ * Notes:
+ * Mazer blazer consists of four boards in a cage:
+ * ZPU-2000 - main cpu board (Zentral (sic) Processor Unit)
+ *  - this board has the main cpu on it and four roms (seven sockets for roms, three empty)
+ *    - roms in sockets "ROM0"@H1 "ROM1"@H2 "ROM2"@H3 "ROM3"@H4
+ *    - "ROM4"@H5 "ROM5"@H6 "ROM6"@H7 are empty
+ *    - roms are marked "MAZER BLAZER // ZPU <rom#> RA<revision#> // 1983 STERN"
+ *  - 32 dipswitches in 4 banks of 8
+ *  - four 'test button' style switches
+ *  - one 4Mhz xtal @A1
+ *  - one PAL16R8? @7D (UNDUMPED, if present)
+ *  - this same board is shared with cliff hanger (stern/cliffhgr.cpp)
+ *
+ * CFB-1000 - video/subcpu board (Color Frame Board)
+ *  - this board has a sub-cpu on it and four roms (six sockets for roms, two empty)
+ *    - the roms go in sockets "ROM0"@G8, "ROM2"@K8, "ROM3"@K10, "ROM4"@K11
+ *    - "ROM1"@G6 and "ROM5"@K12 are empty
+ *    - roms are marked "MAZER BLAZER // CFB <rom#> RA<revision#> // 1983 STERN"
+ *  - "shared ram" ?6116? SRAM @G3
+ *  - DIP64 custom framebuffer controller "Video Controller"@E11
+ *  - "Parameter ram" ?6116? SRAM @K13
+ *  - "Frame buffer" 16x ?4116? DRAM @ right edge of pcb
+ *  - "Erase PROM" 82S137 or MMI6353-1 @A16 (UNDUMPED)
+ *  - 22.1164Mhz xtal @K14
+ *  - 8 dipswitches in 2 banks of 4, @B5 and @B7
+ *  - LED @B7
+ *
+ * VSB-2000 - sound/speech/subcpu board (Voice and Sound Board)
+ *  - this board has a sub-cpu on it, a digitalker speech chip, 4 roms (2 dumped, 2 undumped) and 4 PROMs (all dumped)
+ *  - Z80 CPU @E6
+ *    - Roms at "ROM0"@D2, "ROM1"@D4
+ *  - MM54104 Digitalker "SPU" @A6
+ *    - Roms at "ROM2"@A2, "ROM3"@A4 (UNDUMPED)
+ *  - roms are marked "MAZER BLAZER // VSB <rom#> RA<revision#> // 1983 STERN"
+ *  - Sound section
+ *    - PROMS: 82s123: @B8 @B9; 82s129: @G8 @G9 (all dumped)
+ *
+ * CRF-1001 - RF Filter board for video/audio output
+ *  - this same board is shared with cliff hanger (stern/cliffhgr.cpp)
+ *
+ * UIB-1000 - coin inputs, start/fire buttons and gun ADCs (Vin(-) and Vref/2 are calibrated by potentiometers)
+ *
+ * Versions:
+ * Mazer blazer's zpu-2000 roms are known to exist in at least the following versions:
+ * RA3
+ * and probably exist in versions RA1 and RA2 as well.
+ * It is currently unknown what versions the two sets in MAME correspond to.
+ * The other roms are likely always version RA1, as the RA3-zpu-2000 board has RA1
+ * roms for all roms except the zpu-2000 board.
+ *
+ * TO DO:
+ * - fix remaining issues in mb_vcu device.
+ *
+ * - figure out what really should happen during VCU test in Great Guns (patched
+ *   out at the moment) (btw. Mazer Blazer doesn't test VCU)
+ *
+ * - add sound interface to Mazer Blazer - Speech processor is Digitalker chip, sample ROMs are currently
+ *   undumped;
+ */
 
 /*
-Differences from MAME:
-- The Mazer Blazer VCU is implemented inline in this driver instead of
-  in a separate device.
-- The video RAM has only the two layers used by the VCU draw commands.
-*/
+ * Differences from MAME:
+ * - The Mazer Blazer VCU is implemented inline in this driver instead of
+ *   in a separate device.
+ * - The video RAM has only the two layers used by the VCU draw commands.
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -99,23 +94,20 @@ static UINT8 vcu_vregs[4];
 static UINT32 gfx_rom_bank = 0xff; /* graphics ROMs are banked */
 
 #include "vidhrdw/res_net.h"
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-
-  bit 0 -- 10.0Kohm resistor--\
-  bit 1 -- 4.7 Kohm resistor --+-- 3.6 Kohm pulldown resistor -- BLUE
-  bit 2 -- 2.2 Kohm resistor --/
-
-  bit 3 -- 10.0Kohm resistor--\
-  bit 4 -- 4.7 Kohm resistor --+-- 3.6 Kohm pulldown resistor -- GREEN
-  bit 5 -- 2.2 Kohm resistor --/
-
-  bit 6 -- 4.7 Kohm resistor --+-- 3.6 Kohm pulldown resistor -- RED
-  bit 7 -- 2.2 Kohm resistor --/
-
-***************************************************************************/
+/*
+ * Convert the color PROMs into a more useable format.
+ *
+ * bit 0 -- 10.0Kohm resistor--\
+ * bit 1 -- 4.7 Kohm resistor --+-- 3.6 Kohm pulldown resistor -- BLUE
+ * bit 2 -- 2.2 Kohm resistor --/
+ *
+ * bit 3 -- 10.0Kohm resistor--\
+ * bit 4 -- 4.7 Kohm resistor --+-- 3.6 Kohm pulldown resistor -- GREEN
+ * bit 5 -- 2.2 Kohm resistor --/
+ *
+ * bit 6 -- 4.7 Kohm resistor --+-- 3.6 Kohm pulldown resistor -- RED
+ * bit 7 -- 2.2 Kohm resistor --/
+ */
 
 static double weights_r[2], weights_g[3], weights_b[3];
 
@@ -185,8 +177,10 @@ static VIDEO_UPDATE( mazerbla )
 	}
 }
 
-/* gun position as computed by the game: the coordinates are clamped and the
-   vertical one is shifted, leaving out the ammo bar at the bottom */
+/**
+ * Gun position as computed by the game: the coordinates are clamped and the
+ * vertical one is shifted, leaving out the ammo bar at the bottom
+ */
 static void draw_gun_crosshair(mame_bitmap *bitmap, const rectangle *cliprect, int x, int y, int player)
 {
 	if (x < 0x04)
@@ -247,13 +241,15 @@ static int irq_callback(int irqline)
 /* D1 is set to GND when INT comes from CFB */
 /* D2 is set to GND when INT comes from ZPU board - from 6850 on schematics (RS232 controller) */
 
-/* resulting vectors:
-1111 11000 (0xf8)
-1111 11010 (0xfa)
-1111 11100 (0xfc)
-
-note:
-1111 11110 (0xfe) - cannot happen and is not handled by game */
+/*
+ * resulting vectors:
+ * 1111 11000 (0xf8)
+ * 1111 11010 (0xfa)
+ * 1111 11100 (0xfc)
+ *
+ * note:
+ * 1111 11110 (0xfe) - cannot happen and is not handled by game
+ */
 
 	return (zpu_int_vector & ~1);	/* D0->GND is performed on CFB board */
 }
@@ -329,50 +325,47 @@ static WRITE8_HANDLER(zpu_bcd_decoder_w)
 {
 
 /*
-name:           Strobe(bcd_value)   BIT
----------------------------------------
-ZPU switch 1    0                   6
-ZPU switch 2    0                   7
-
-dipsw 35        1                   7
-dipsw 34        1                   6
-dipsw 33        1                   5
-dipsw 32        1                   4
-dipsw 31        1                   3
-dipsw 30        1                   2
-dipsw 29        1                   1
-dipsw 28        1                   0
-dipsw 27        2                   7
-dipsw 26        2                   6
-...
-dipsw 8         4                   4
-dipsw 7         4                   3
-dipsw 6         4                   2
-dipsw 5         4                   1
-dipsw 4         4                   0
-
-Right Coin Sw.  5                   0
-Left Coin Sw.   5                   1
-Player One      5                   2
-Player Two      5                   3
-Fire Button     5                   4
-
-Horizontal movement of gun is Strobe 6, Bits 0-7.
-    Movement is from 0000 0000 to 1111 1111
-
-Vertical movement of gun is Strobe 7, Bits 0-7.
-    Movement is from 0000 0000 to 1111 1111
-
-
-Great Guns has two guns and here is necessary support for second gun:
-
-Horizontal movement of gun is Strobe 8, Bits 0-7.
-    Movement is from 0000 0000 to 1111 1111
-
-Vertical movement of gun is Strobe 9, Bits 0-7.
-    Movement is from 0000 0000 to 1111 1111
-
-*/
+ * name:           Strobe(bcd_value)   BIT
+ * ZPU switch 1    0                   6
+ * ZPU switch 2    0                   7
+ *
+ * dipsw 35        1                   7
+ * dipsw 34        1                   6
+ * dipsw 33        1                   5
+ * dipsw 32        1                   4
+ * dipsw 31        1                   3
+ * dipsw 30        1                   2
+ * dipsw 29        1                   1
+ * dipsw 28        1                   0
+ * dipsw 27        2                   7
+ * dipsw 26        2                   6
+ * ...
+ * dipsw 8         4                   4
+ * dipsw 7         4                   3
+ * dipsw 6         4                   2
+ * dipsw 5         4                   1
+ * dipsw 4         4                   0
+ *
+ * Right Coin Sw.  5                   0
+ * Left Coin Sw.   5                   1
+ * Player One      5                   2
+ * Player Two      5                   3
+ * Fire Button     5                   4
+ *
+ * Horizontal movement of gun is Strobe 6, Bits 0-7.
+ *     Movement is from 0000 0000 to 1111 1111
+ *
+ * Vertical movement of gun is Strobe 7, Bits 0-7.
+ *     Movement is from 0000 0000 to 1111 1111
+ *
+ * Great Guns has two guns and here is necessary support for second gun:
+ *
+ * Horizontal movement of gun is Strobe 8, Bits 0-7.
+ *     Movement is from 0000 0000 to 1111 1111
+ *
+ * Vertical movement of gun is Strobe 9, Bits 0-7.
+ *     Movement is from 0000 0000 to 1111 1111
+ */
 	bcd_7445 = data & 15;
 }
 
@@ -393,7 +386,7 @@ static READ8_HANDLER( zpu_inputs_r )
 
 static WRITE8_HANDLER(zpu_led_w)
 {
-	/* 0x6e - reset (offset = 0)*/
+	/* 0x6e - reset (offset = 0) */
 	/* 0x6f - set */
 	set_led_status(0, offset&1 );
 }
@@ -479,7 +472,9 @@ ADDRESS_MAP_END
 
 
 
-/* Color Frame Buffer PCB */
+/**
+ * Color Frame Buffer PCB
+ */
 static WRITE8_HANDLER ( cfb_ram_w )
 {
 	cfb_ram[offset] = data;
@@ -509,7 +504,9 @@ static WRITE8_HANDLER(cfb_vbank_w)
 	vbank = (data & 0x40) >> 6;
 }
 
-/* Great Guns clears the selected page when switching it */
+/**
+ * Great Guns clears the selected page when switching it
+ */
 static WRITE8_HANDLER(cfb_vbank_clear_w)
 {
 	vbank = (data & 0x40) >> 6;
@@ -561,7 +558,9 @@ static WRITE8_HANDLER( VCU_video_reg_w )
 	vcu_vregs[offset] = data;
 }
 
-/* latches the parameters of the next VCU command */
+/**
+ * Latches the parameters of the next VCU command
+ */
 static READ8_HANDLER( VCU_set_cmd_param_r )
 {
 	param_latch = offset;
@@ -659,13 +658,13 @@ static READ8_HANDLER( VCU_set_gfx_addr_r )
 	return 0;
 }
 
-/*
-Read-Modify-Write operations
-
----0 -111 (0x07) write to the palette
----0 -011 (0x03) clear VRAM
----1 -011 (0x13) collision detection
-*/
+/**
+ * Read-Modify-Write operations
+ *
+ * ---0 -111 (0x07) write to the palette
+ * ---0 -011 (0x03) clear VRAM
+ * ---1 -011 (0x13) collision detection
+ */
 static READ8_HANDLER( VCU_set_clr_addr_r )
 {
 	int x, y;
@@ -790,7 +789,9 @@ ADDRESS_MAP_END
 
 
 
-/* frequency is 14.318 MHz/16/16/16/16 */
+/**
+ * Frequency is 14.318 MHz/16/16/16/16
+ */
 static INTERRUPT_GEN( sound_interrupt )
 {
 	cpunum_set_input_line(1, 0, ASSERT_LINE);
@@ -922,10 +923,10 @@ INPUT_PORTS_START( mazerbla )
 	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) )	//probably unused
+	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) )	/* probably unused */
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unknown ) )	//probably unused
+	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unknown ) )	/* probably unused */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
@@ -938,20 +939,20 @@ INPUT_PORTS_START( mazerbla )
 	PORT_DIPNAME( 0x04, 0x04, "Gun Knocker" )
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	//dips 7-11 - not listed in manual
-	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unknown ) )	//probably unused
+	/* dips 7-11 - not listed in manual */
+	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unknown ) )	/* probably unused */
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) )	//probably unused
+	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) )	/* probably unused */
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )	//probably unused
+	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )	/* probably unused */
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) )	//probably unused
+	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) )	/* probably unused */
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unknown ) )	//probably unused
+	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unknown ) )	/* probably unused */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
@@ -1006,9 +1007,10 @@ INPUT_PORTS_START( greatgun )
 	PORT_DIPSETTING(	0x20, "6000" )
 	PORT_DIPSETTING(	0x10, "7000" )
 	PORT_DIPSETTING(	0x00, "8000" )
-	/* from manual:
-        "This switch is used when an optional coin return or ticket dispenser is used"
-    */
+	/*
+	 * from manual:
+	 *  "This switch is used when an optional coin return or ticket dispenser is used"
+	 */
 	PORT_DIPNAME( 0x80, 0x80, "Number of coins or tickets returned" )
 	PORT_DIPSETTING(	0x80, "1" )
 	PORT_DIPSETTING(	0x00, "2" )
@@ -1069,10 +1071,10 @@ INPUT_PORTS_START( greatgun )
 	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) )	//probably unused
+	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) )	/* probably unused */
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unknown ) )	//probably unused
+	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unknown ) )	/* probably unused */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
@@ -1080,7 +1082,7 @@ INPUT_PORTS_START( greatgun )
 	PORT_DIPNAME( 0x01, 0x01, "Free game/coin return" )
 	PORT_DIPSETTING(	0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(	0x00, DEF_STR( On ) )
-	//dips 5-11 - not listed in manual
+	/* dips 5-11 - not listed in manual */
 	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(	0x02, DEF_STR( Off ) )
 	PORT_DIPSETTING(	0x00, DEF_STR( On ) )
@@ -1144,11 +1146,13 @@ static MACHINE_RESET( greatgun )
 	cpunum_set_irq_callback(0, irq_callback);
 
 
-//patch VCU test
-//VCU test starts at PC=0x56f
+/*
+ * patch VCU test
+ * VCU test starts at PC=0x56f
+ */
 	memory_region(REGION_CPU3)[0x05b6] = 0;
 	memory_region(REGION_CPU3)[0x05b7] = 0;
-//so we also need to patch ROM checksum test
+/* so we also need to patch ROM checksum test */
 	memory_region(REGION_CPU3)[0x037f] = 0;
 	memory_region(REGION_CPU3)[0x0380] = 0;
 }
@@ -1179,15 +1183,15 @@ static MACHINE_DRIVER_START( mazerbla )
 	MDRV_CPU_ADD(Z80, 4000000)	/* 4 MHz, NMI, IM1 INT */
 	MDRV_CPU_PROGRAM_MAP(readmem_cpu2,writemem_cpu2)
 	MDRV_CPU_IO_MAP(readport_cpu2,writeport_cpu2)
-//MDRV_CPU_PERIODIC_INT(irq0_line_hold, TIME_IN_HZ(400) ) /* frequency in Hz */
 
 	MDRV_CPU_ADD(Z80, 4000000)	/* 4 MHz, no  NMI, IM1 INT */
 	MDRV_CPU_PROGRAM_MAP(readmem_cpu3,writemem_cpu3)
 	MDRV_CPU_IO_MAP(readport_cpu3,writeport_cpu3_mb)
-/* (vblank related ??) int generated by a custom video processor
-and cleared on ANY port access.
-but handled differently for now
-*/
+/*
+ * (vblank related ??) int generated by a custom video processor
+ * and cleared on ANY port access.
+ * but handled differently for now
+ */
 	MDRV_CPU_VBLANK_INT(irq0_line_hold,1)
 
 	MDRV_FRAMES_PER_SECOND(60)
@@ -1221,16 +1225,17 @@ static MACHINE_DRIVER_START( greatgun )
 	MDRV_CPU_ADD(Z80, 14318000 / 4)	/* 3.579500 MHz, NMI - caused by sound command write, periodic INT */
 	MDRV_CPU_PROGRAM_MAP(sound_readmem,sound_writemem)
 	/* IRQ frequency is: 14318000.0 Hz/16/16/16/16 = 218.475341796875 Hz */
-	/*   that is a period of 1000000000.0 / 218.475341796875 = 4577175.5831 ns */
+	/* that is a period of 1000000000.0 / 218.475341796875 = 4577175.5831 ns */
 	MDRV_CPU_PERIODIC_INT(sound_interrupt, TIME_IN_NSEC(4577176) ) /* period in nanoseconds */
 
 	MDRV_CPU_ADD(Z80, 4000000)	/* 4 MHz, no  NMI, IM1 INT */
 	MDRV_CPU_PROGRAM_MAP(readmem_cpu3,writemem_cpu3)
 	MDRV_CPU_IO_MAP(readport_cpu3,writeport_cpu3_gg)
-/* (vblank related ??) int generated by a custom video processor
-and cleared on ANY port access.
-but handled differently for now
-*/
+/*
+ * (vblank related ??) int generated by a custom video processor
+ * and cleared on ANY port access.
+ * but handled differently for now
+ */
 	MDRV_CPU_VBLANK_INT(irq0_line_hold,1)
 
 	MDRV_FRAMES_PER_SECOND(60)
@@ -1261,12 +1266,6 @@ but handled differently for now
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( mazerbla )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for main CPU (ZPU board) */
 	ROM_LOAD( "mblzpu0.bin",0x0000, 0x2000, CRC(82766187) SHA1(cfc425c87cccb84180f1091998eafeaede126d9d) )
@@ -1283,7 +1282,7 @@ ROM_START( mazerbla )
 
 	ROM_LOAD( "mblrom2.bin",0x10000,0x2000, CRC(36237058) SHA1(9db8fced37a3d40c4ea5b87ea18ac8e75d71e586) )/*banked at 0x4000 (select=0)*/
 	ROM_LOAD( "mblrom3.bin",0x12000,0x2000, CRC(18d75d7f) SHA1(51c35ea4a2127439a1299863eb74e57be833e2e4) )/*banked at 0x4000 (select=1)*/
-	/* empty socket??? (the *name* of next rom seems good ?) or wrong schematics ?*/
+	/* empty socket??? (the *name* of next rom seems good ?) or wrong schematics ? */
 	ROM_LOAD( "mblrom4.bin",0x16000,0x2000, CRC(1805acdc) SHA1(40b8e70e6ba69ac864af0b276e81218e63e48deb) )/*banked at 0x4000 (select=3)*/
 
 	ROM_REGION( 0x00240, REGION_PROMS, 0 )
@@ -1309,7 +1308,7 @@ ROM_START( mzrblzra )
 
 	ROM_LOAD( "mblrom2.bin",0x10000,0x2000, CRC(36237058) SHA1(9db8fced37a3d40c4ea5b87ea18ac8e75d71e586) )/*banked at 0x4000 (select=0)*/
 	ROM_LOAD( "mblrom3.bin",0x12000,0x2000, CRC(18d75d7f) SHA1(51c35ea4a2127439a1299863eb74e57be833e2e4) )/*banked at 0x4000 (select=1)*/
-	/* empty socket??? (the *name* of next rom seems good ?) or wrong schematics ?*/
+	/* empty socket??? (the *name* of next rom seems good ?) or wrong schematics ? */
 	ROM_LOAD( "mblrom4.bin",0x16000,0x2000, CRC(1805acdc) SHA1(40b8e70e6ba69ac864af0b276e81218e63e48deb) )/*banked at 0x4000 (select=3)*/
 
 	ROM_REGION( 0x00240, REGION_PROMS, 0 )

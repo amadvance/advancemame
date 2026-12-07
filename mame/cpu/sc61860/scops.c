@@ -1,20 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner
-/*****************************************************************************
- *
- *	 scops.c
- *	 portable sharp 61860 emulator interface
+/*
+ *   scops.c
+ *   portable sharp 61860 emulator interface
  *   (sharp pocket computers)
  *
- *	 Copyright (c) 2000 Peter Trauner, all rights reserved.
+ *   Copyright (c) 2000 Peter Trauner, all rights reserved.
  *
  * History of changes:
  * 21.07.2001 Several changes listed below were made by Mario Konegger
  *            (konegger@itp.tu-graz.ac.at)
- *	      replaced buggy BCD-commands add_bcd, sub_bcd, add_bcd_a,
+ *        replaced buggy BCD-commands add_bcd, sub_bcd, add_bcd_a,
  *            sub_bcd_a and changed out_c, to implement HLT-mode of the CPU.
- *
- *****************************************************************************/
+ */
 
 INLINE UINT8 READ_OP(void)
 {
@@ -169,7 +167,9 @@ INLINE void sc61860_swap(void)
 	sc61860.ram[A]=(t<<4)|((t>>4)&0xf);
 }
 
-// q=reg sideeffect
+/**
+ * q=reg sideeffect
+ */
 INLINE void sc61860_inc(int reg)
 {
 	sc61860.q=reg;
@@ -182,7 +182,9 @@ INLINE void sc61860_inc_p(void)
 	sc61860.p++;
 }
 
-// q=reg sideeffect
+/**
+ * q=reg sideeffect
+ */
 INLINE void sc61860_dec(int reg)
 {
 	sc61860.q=reg;
@@ -211,7 +213,9 @@ INLINE void sc61860_add_carry(void)
 	sc61860.carry=t>=0x100;
 }
 
-// p++ sideeffect
+/**
+ * p++ sideeffect
+ */
 INLINE void sc61860_add_word(void)
 {
 	int t=sc61860.ram[sc61860.p]+sc61860.ram[A],t2;
@@ -241,7 +245,9 @@ INLINE void sc61860_sub_carry(void)
 }
 
 
-// p++ sideeffect
+/**
+ * p++ sideeffect
+ */
 INLINE void sc61860_sub_word(void)
 {
 	int t=sc61860.ram[sc61860.p]-sc61860.ram[A],t2;
@@ -402,17 +408,19 @@ INLINE void sc61860_out_b(void)
 INLINE void sc61860_out_f(void)
 {
 	sc61860.q=F0;
-	/*sc61860.ram[F0]; */
+	/* sc61860.ram[F0]; */
 }
 
 
-/*   c0 display on
-   c1 counter reset
-   c2 cpu halt
-   c3 computer off
-   c4 beeper frequency (1 4khz, 0 2khz), or (c5=0) membran pos1/pos2
-   c5 beeper on
-   c6 beeper steuerung*/
+/**
+ * c0 display on
+ * c1 counter reset
+ * c2 cpu halt
+ * c3 computer off
+ * c4 beeper frequency (1 4khz, 0 2khz), or (c5=0) membran pos1/pos2
+ * c5 beeper on
+ * c6 beeper steuerung
+ */
 INLINE void sc61860_out_c(void)
 {
     sc61860.q=C;
@@ -437,14 +445,16 @@ INLINE void sc61860_in_b(void)
 	sc61860.zero=data==0;
 }
 
-/* 0 systemclock 512ms
-   1 systemclock 2ms
-   2 ?
-   3 brk/on key
-   4 ?
-   5 ?
-   6 reset
-   7 cassette input */
+/**
+ * 0 systemclock 512ms
+ * 1 systemclock 2ms
+ * 2 ?
+ * 3 brk/on key
+ * 4 ?
+ * 5 ?
+ * 6 reset
+ * 7 cassette input
+ */
 INLINE void sc61860_test_special(void)
 {
 	int t=0;
@@ -457,11 +467,9 @@ INLINE void sc61860_test_special(void)
 	sc61860.zero=(t&READ_OP())==0;
 }
 
-/************************************************************************************
- "string" operations
-***********************************************************************************/
-
-// p-=I+1 sideeffect
+/**
+ * p-=I+1 sideeffect
+ */
 INLINE void sc61860_add_bcd_a(void)
 {
  UINT8 help = sc61860.ram[A];
@@ -482,7 +490,9 @@ INLINE void sc61860_add_bcd_a(void)
 }
 
 
-// p-=I+1, q-=I+2 sideeffect
+/**
+ * p-=I+1, q-=I+2 sideeffect
+ */
 INLINE void sc61860_add_bcd(void)
 {
  int i, hlp, hlp1 = 0; sc61860.zero=1;
@@ -504,7 +514,9 @@ hlp1;
 }
 
 
-// p-=I+1 sideeffect
+/**
+ * p-=I+1 sideeffect
+ */
 INLINE void sc61860_sub_bcd_a(void)
 {
  UINT8 help = sc61860.ram[A];
@@ -525,7 +537,9 @@ INLINE void sc61860_sub_bcd_a(void)
 }
 
 
-// p-=I+1, q-=I+2 sideeffect
+/**
+ * p-=I+1, q-=I+2 sideeffect
+ */
 INLINE void sc61860_sub_bcd(void)
 {
  int i, hlp, hlp1 = 0; sc61860.zero=1;
@@ -545,7 +559,9 @@ hlp1;
  sc61860.q--;
 }
 
-/* side effect p-i-1 -> p correct! */
+/**
+ * Side effect p-i-1 -> p correct!
+ */
 INLINE void sc61860_shift_left_nibble(void)
 {
 	int i,t=0;
@@ -557,7 +573,9 @@ INLINE void sc61860_shift_left_nibble(void)
 	}
 }
 
-/* side effect p+i+1 -> p correct! */
+/**
+ * Side effect p+i+1 -> p correct!
+ */
 INLINE void sc61860_shift_right_nibble(void)
 {
 	int i,t=0;
@@ -569,7 +587,9 @@ INLINE void sc61860_shift_right_nibble(void)
 	}
 }
 
-// q=reg+1 sideeffect
+/**
+ * q=reg+1 sideeffect
+ */
 INLINE void sc61860_inc_load_dp(int reg)
 {
     if (++sc61860.ram[reg]==0) sc61860.ram[reg+1]++;
@@ -577,7 +597,9 @@ INLINE void sc61860_inc_load_dp(int reg)
     sc61860.q=reg+1;
 }
 
-// q=reg+1 sideeffect
+/**
+ * q=reg+1 sideeffect
+ */
 INLINE void sc61860_dec_load_dp(int reg)
 {    
     if (--sc61860.ram[reg]==0xff) sc61860.ram[reg+1]--;
@@ -585,39 +607,47 @@ INLINE void sc61860_dec_load_dp(int reg)
     sc61860.q=reg+1;
 }
 
-// q=XH sideeffect
+/**
+ * q=XH sideeffect
+ */
 INLINE void sc61860_inc_load_dp_load(void)
 {
     if (++sc61860.ram[XL]==0) sc61860.ram[XH]++;
     sc61860.dp=sc61860.ram[XL]|(sc61860.ram[XH]<<8);
-    sc61860.q=XH; // hopefully correct before real read
+    sc61860.q=XH; /* hopefully correct before real read */
     sc61860.ram[A]=READ_BYTE(sc61860.dp);
 }
 
-// q=XH sideeffect
+/**
+ * q=XH sideeffect
+ */
 INLINE void sc61860_dec_load_dp_load(void)
 {
     if (--sc61860.ram[XL]==0xff) sc61860.ram[XH]--;
     sc61860.dp=sc61860.ram[XL]|(sc61860.ram[XH]<<8);
-    sc61860.q=XH; // hopefully correct before real read
+    sc61860.q=XH; /* hopefully correct before real read */
     sc61860.ram[A]=READ_BYTE(sc61860.dp);
 }
 
-// q=YH sideeffect
+/**
+ * q=YH sideeffect
+ */
 INLINE void sc61860_inc_load_dp_store(void)
 {
     if (++sc61860.ram[YL]==0) sc61860.ram[YH]++;
     sc61860.dp=sc61860.ram[YL]|(sc61860.ram[YH]<<8);
-    sc61860.q=YH; // hopefully correct before real write!
+    sc61860.q=YH; /* hopefully correct before real write! */
     WRITE_BYTE(sc61860.dp,sc61860.ram[A]);
 }
 
-// q=YH sideeffect
+/**
+ * q=YH sideeffect
+ */
 INLINE void sc61860_dec_load_dp_store(void)
 {
     if (--sc61860.ram[YL]==0xff) sc61860.ram[YH]--;
     sc61860.dp=sc61860.ram[YL]|(sc61860.ram[YH]<<8);
-    sc61860.q=XH; // hopefully correct before real write!
+    sc61860.q=XH; /* hopefully correct before real write! */
     WRITE_BYTE(sc61860.dp,sc61860.ram[A]);
 }
 
@@ -640,7 +670,9 @@ INLINE void sc61860_fill_ext(void)
 	}
 }
 
-// p+=count+1, q+=count+1 sideeffects
+/**
+ * p+=count+1, q+=count+1 sideeffects
+ */
 INLINE void sc61860_copy(int count)
 {
 	int i;
@@ -651,7 +683,9 @@ INLINE void sc61860_copy(int count)
 
 }
 
-// p+=count+1, dp+=count sideeffects
+/**
+ * p+=count+1, dp+=count sideeffects
+ */
 INLINE void sc61860_copy_ext(int count)
 {
 	int i;
@@ -700,9 +734,11 @@ INLINE void sc61860_exchange_ext(int count)
 	}
 }
 
-// undocumented
-// only 1 opcode working in pc1403
-// both opcodes working in pc1350
+/**
+ * Undocumented
+ * only 1 opcode working in pc1403
+ * both opcodes working in pc1350
+ */
 INLINE void sc61860_wait_x(bool level)
 {
     int c;
@@ -710,7 +746,7 @@ INLINE void sc61860_wait_x(bool level)
 
     if (sc61860.config&&sc61860.config->x) {
 	for (c=sc61860.ram[I]; c>=0; c--) {
-//	    sc61860.ram[sc61860.p]=(sc61860.ram[sc61860.p]+1)%0x60;
+/* sc61860.ram[sc61860.p]=(sc61860.ram[sc61860.p]+1)%0x60; */
 	    sc61860.ram[sc61860.p]=(sc61860.ram[sc61860.p]+1)&0x7f;
 	    sc61860.zero=sc61860.config->x();
 	    sc61860_ICount-=4;

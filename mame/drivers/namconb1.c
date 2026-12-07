@@ -1,276 +1,251 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino
 /*
-Namco System NB-1
-
-Notes:
-- tilemap system is identical to Namco System2
-
-ToDo:
-- gunbulet force feedback
-- MCU simulation (coin/inputs) is incomplete; it doesn't handle coinage
-- sound support
-
-Main CPU : Motorola 68020 32-bit processor @ 25MHz
-Secondary CPUs : C329 + 137 (both custom)
-Custom Graphics Chips : GFX:123,145,156,C116 - Motion Objects:C355,187,C347
-Sound CPU : C351 (custom)
-PCM Sound chip : C352 (custom)
-I/O Chip : 160 (custom)
-Board composition : Single board
-
-Known games using this hardware:
-- Great Sluggers '93
-- Great Sluggers '94
-- Gun Bullet / Point Blank
-- Nebulas Ray
-- Super World Stadium '95
-- Super World Stadium '96
-- Super World Stadium '97
-- OutFoxies
-- Mach Breakers
-
-*****************************************************
-
-Gun Bullet (JPN Ver.)
-(c)1994 Namco
-KeyCus.:C386
-
-Note: CPU - Main PCB  (NB-1)
-      MEM - MEMEXT OBJ8 PCB at J103 on the main PCB
-      SPR - MEMEXT SPR PCB at location 5B on the main PCB
-
-          - Namco main PCB:  NB-1  8634961101, (8634963101)
-          - MEMEXT OBJ8 PCB:       8635902201, (8635902301)
-
-        * - Surface mounted ROMs
-        # - 32 pin DIP Custom IC (16bytes x 16-bit)
-
-Brief hardware overview
------------------------
-
-Main processor    - MC68EC020FG25 25MHz   (100 pin PQFP)
-                  - C329 custom           (100 pin PQFP)
-                  - 137  custom PLD       (28 pin NDIP)
-                  - C366 Key Custom
-
-Sound processor   - C351 custom           (160 pin PQFP)
- (PCM)            - C352 custom           (100 pin PQFP)
- (control inputs) - 160  custom           (80 pin PQFP)
-
-GFX               - 123  custom           (80 pin PQFP)
-                  - 145  custom           (80 pin PQFP)
-                  - 156  custom           (64 pin PQFP)
-                  - C116 custom           (80 pin PQFP)
-
-Motion Objects    - C355 custom           (160 pin PQFP)
-                  - 187  custom           (160 pin PQFP)
-                  - C347 custom           (80 pin PQFP)
-
-PCB Jumper Settings
--------------------
-
-Location      Setting       Alt. Setting
-----------------------------------------
-  JP1           1M              4M
-  JP2           4M              1M
-  JP5          <1M              1M
-  JP6           8M             >8M
-  JP7           4M              1M
-  JP8           4M              1M
-  JP9           cON             cOFF
-  JP10          24M (MHz)       12M (MHz)
-  JP11          24M (MHz)       28M (MHz)
-  JP12          355             F32
-
-*****************************************************
-
-Super World Stadium '95 (JPN Ver.)
-(c)1986-1993 1995 Namco
-
-Namco NB-1 system
-
-KeyCus.:C393
-
-*****************************************************
-
-Super World Stadium '96 (JPN Ver.)
-(c)1986-1993 1995 1996 Namco
-
-Namco NB-1 system
-
-KeyCus.:C426
-
-*****************************************************
-
-Super World Stadium '97 (JPN Ver.)
-(c)1986-1993 1995 1996 1997 Namco
-
-Namco NB-1 system
-
-KeyCus.:C434
-
-*****************************************************
-
-Great Sluggers Featuring 1994 Team Rosters
-(c)1993 1994 Namco / 1994 MLBPA
-
-Namco NB-1 system
-
-KeyCus.:C359
-
-*****************************************************
-
---------------------------
-Nebulasray by NAMCO (1994)
---------------------------
-Location      Device        File ID      Checksum
--------------------------------------------------
-CPU 13B         27C402      NR1-MPRU       B0ED      [  MAIN PROG  ]
-CPU 15B         27C240      NR1-MPRL       90C4      [  MAIN PROG  ]
-SPR            27C1024      NR1-SPR0       99A6      [  SOUND PRG  ]
-CPU 5M       MB834000B      NR1-SHA0       DD59      [    SHAPE    ]
-CPU 8J       MB838000B      NR1-CHR0       22A4      [  CHARACTER  ]
-CPU 9J       MB838000B      NR1-CHR1       19D0      [  CHARACTER  ]
-CPU 10J      MB838000B      NR1-CHR2       B524      [  CHARACTER  ]
-CPU 11J      MB838000B      NR1-CHR3       0AF4      [  CHARACTER  ]
-CPU 5J       KM2316000      NR1-VOI0       8C41      [    VOICE    ]
-MEM IC1     MT26C1600 *     NR1-OBJ0L      FD7C      [ MOTION OBJL ]
-MEM IC3     MT26C1600 *     NR1-OBJ1L      7069      [ MOTION OBJL ]
-MEM IC5     MT26C1600 *     NR1-OBJ2L      07DC      [ MOTION OBJL ]
-MEM IC7     MT26C1600 *     NR1-OBJ3L      A61E      [ MOTION OBJL ]
-MEM IC2     MT26C1600 *     NR1-OBJ0U      44D3      [ MOTION OBJU ]
-MEM IC4     MT26C1600 *     NR1-OBJ1U      F822      [ MOTION OBJU ]
-MEM IC6     MT26C1600 *     NR1-OBJ2U      DD24      [ MOTION OBJU ]
-MEM IC8     MT26C1600 *     NR1-OBJ3U      F750      [ MOTION OBJU ]
-CPU 11D        Custom #      C366.BIN      1C93      [  KEYCUSTUM  ]
-
-Note: CPU - Main PCB  (NB-1)
-      MEM - MEMEXT OBJ8 PCB at J103 on the main PCB
-      SPR - MEMEXT SPR PCB at location 5B on the main PCB
-
-          - Namco main PCB:  NB-1  8634961101, (8634963101)
-          - MEMEXT OBJ8 PCB:       8635902201, (8635902301)
-
-        * - Surface mounted ROMs
-        # - 32 pin DIP Custom IC (16bytes x 16-bit)
-
-Brief hardware overview
------------------------
-
-Main processor    - MC68EC020FG25 25MHz   (100 pin PQFP)
-                  - C329 custom           (100 pin PQFP)
-                  - 137  custom PLD       (28 pin NDIP)
-                  - C366 Key Custom
-
-Sound processor   - C351 custom           (160 pin PQFP)
- (PCM)            - C352 custom           (100 pin PQFP)
- (control inputs) - 160  custom           (80 pin PQFP)
-
-GFX               - 123  custom           (80 pin PQFP)
-                  - 145  custom           (80 pin PQFP)
-                  - 156  custom           (64 pin PQFP)
-                  - C116 custom           (80 pin PQFP)
-
-Motion Objects    - C355 custom           (160 pin PQFP)
-                  - 187  custom           (160 pin PQFP)
-                  - C347 custom           (80 pin PQFP)
-
-PCB Jumper Settings
--------------------
-
-Location      Setting       Alt. Setting
-----------------------------------------
-  JP1           1M              4M
-  JP2           4M              1M
-  JP5          <1M              1M
-  JP6           8M             >8M
-  JP7           4M              1M
-  JP8           4M              1M
-  JP9           cON             cOFF
-  JP10          24M (MHz)       12M (MHz)
-  JP11          24M (MHz)       28M (MHz)
-  JP12          355             F32
-
-
-Namco System NB2
-
-Games running on this hardware:
-- Outfoxies
-- Mach Breakers
-
-Changes from Namcon System NB1 include:
-- different memory map
-- more complex sprite and tile banking
-- 2 additional ROZ layers
-
------------------------------
-The Outfoxies by NAMCO (1994)
------------------------------
-Location            Device     File ID     Checksum
-----------------------------------------------------
-CPU 11C PRGL       27C4002     OU2-MPRL      166F
-CPU 11D PRGU       27C4002     OU2-MPRU      F4C1
-CPU 5B  SPR0        27C240     OU1-SPR0      7361
-CPU 20A DAT0       27C4002     OU1-DAT0      FCD1
-CPU 20B DAT1       27C4002     OU1-DAT1      0973
-CPU 18S SHAPE-R    MB83800     OU1-SHAR      C922
-CPU 12S SHAPE-S    MB83400     OU1-SHAS      2820
-CPU 6N  VOICE0    MB831600     OU1-VOI0      4132
-ROM 4C  OBJ0L    16Meg SMD     OU1-OBJ0L     171B
-ROM 8C  OBJ0U    16Meg SMD     OU1-OBJ0U     F961
-ROM 4B  OBJ1L    16Meg SMD     OU1-OBJ1L     1579
-ROM 8B  OBJ1U    16Meg SMD     OU1-OBJ1U     E8DF
-ROM 4A  OBJ2L    16Meg SMD     OU1-OBJ2L     AE7B
-ROM 8A  OBJ2U    16Meg SMD     OU1-OBJ2U     6588
-ROM 6C  OBJ3L    16Meg SMD     OU1-OBJ3L     9ED3
-ROM 9C  OBJ3U    16Meg SMD     OU1-OBJ3U     ED3B
-ROM 6B  OBJ4L    16Meg SMD     OU1-OBJ4L     59D4
-ROM 9B  OBJ4U    16Meg SMD     OU1-OBJ4U     56CA
-ROM 3D  ROT0     16Meg SMD     OU1-ROT0      A615
-ROM 3C  ROT1     16Meg SMD     OU1-ROT1      6C0A
-ROM 3B  ROT2     16Meg SMD     OU1-ROT2      313E
-ROM 1D  SCR0     16Meg SMD     OU1-SCR0      751A
-
-CPU 8B  DEC75     PAL16L8A        NB1-2
-CPU 16N MIXER     PAL16V8H        NB2-1
-CPU 11E SIZE      PAL16L8A        NB2-2
-CPU 22C KEYCUS   KeyCustom         C390
-
-CPU  -  Namco NB-2 Main PCB        8639960102 (8639970102)
-ROM  -  Namco NB-2 Mask ROM PCB    8639969800 (8639979800)
-
-     -  Audio out is Stereo
-
-Jumper Settings:
-
-     Setting     Alternate
-JP1    4M           1M
-JP2    GND          A20
-JP3    GND          A20
-JP6    4M           1M
-JP8    GND          A20
-JP9    CON          COFF
-JP10   GND          A20
-
-Hardware info:
-
-Main CPU:           MC68EC020FG25
-                    Custom C383    (100 pin PQFP)
-                    Custom C385    (144 pin PQFP)
-
-Slave CPU:         ?Custom C382    (160 pin PQFP)
-                    Custom 160     ( 80 pin PQFP)
-                    Custom C352    (100 pin PQFP)
-
-GFX:                Custom 145     ( 80 pin PQFP)
-                    Custom 156     ( 64 pin PQFP)
-                    Custom 123     ( 64 pin PQFP)
-                 3x Custom 384     ( 48 pin PQFP)
-                    Custom C355    (160 pin PQFP)
-                    Custom 187     (120 pin PQFP)
-                    Custom 169     (120 pin PQFP)
-*/
+ * Namco System NB-1
+ *
+ * Notes:
+ * - tilemap system is identical to Namco System2
+ *
+ * ToDo:
+ * - gunbulet force feedback
+ * - MCU simulation (coin/inputs) is incomplete; it doesn't handle coinage
+ * - sound support
+ *
+ * Main CPU : Motorola 68020 32-bit processor @ 25MHz
+ * Secondary CPUs : C329 + 137 (both custom)
+ * Custom Graphics Chips : GFX:123,145,156,C116 - Motion Objects:C355,187,C347
+ * Sound CPU : C351 (custom)
+ * PCM Sound chip : C352 (custom)
+ * I/O Chip : 160 (custom)
+ * Board composition : Single board
+ *
+ * Known games using this hardware:
+ * - Great Sluggers '93
+ * - Great Sluggers '94
+ * - Gun Bullet / Point Blank
+ * - Nebulas Ray
+ * - Super World Stadium '95
+ * - Super World Stadium '96
+ * - Super World Stadium '97
+ * - OutFoxies
+ * - Mach Breakers
+ *
+ * Gun Bullet (JPN Ver.)
+ * (c)1994 Namco
+ * KeyCus.:C386
+ *
+ * Note: CPU - Main PCB  (NB-1)
+ *       MEM - MEMEXT OBJ8 PCB at J103 on the main PCB
+ *       SPR - MEMEXT SPR PCB at location 5B on the main PCB
+ *
+ *           - Namco main PCB:  NB-1  8634961101, (8634963101)
+ *           - MEMEXT OBJ8 PCB:       8635902201, (8635902301)
+ *
+ *         * - Surface mounted ROMs
+ *         # - 32 pin DIP Custom IC (16bytes x 16-bit)
+ *
+ * Brief hardware overview
+ *
+ * Main processor    - MC68EC020FG25 25MHz   (100 pin PQFP)
+ *                   - C329 custom           (100 pin PQFP)
+ *                   - 137  custom PLD       (28 pin NDIP)
+ *                   - C366 Key Custom
+ *
+ * Sound processor   - C351 custom           (160 pin PQFP)
+ *  (PCM)            - C352 custom           (100 pin PQFP)
+ *  (control inputs) - 160  custom           (80 pin PQFP)
+ *
+ * GFX               - 123  custom           (80 pin PQFP)
+ *                   - 145  custom           (80 pin PQFP)
+ *                   - 156  custom           (64 pin PQFP)
+ *                   - C116 custom           (80 pin PQFP)
+ *
+ * Motion Objects    - C355 custom           (160 pin PQFP)
+ *                   - 187  custom           (160 pin PQFP)
+ *                   - C347 custom           (80 pin PQFP)
+ *
+ * PCB Jumper Settings
+ *
+ * Location      Setting       Alt. Setting
+ *   JP1           1M              4M
+ *   JP2           4M              1M
+ *   JP5          <1M              1M
+ *   JP6           8M             >8M
+ *   JP7           4M              1M
+ *   JP8           4M              1M
+ *   JP9           cON             cOFF
+ *   JP10          24M (MHz)       12M (MHz)
+ *   JP11          24M (MHz)       28M (MHz)
+ *   JP12          355             F32
+ *
+ * Super World Stadium '95 (JPN Ver.)
+ * (c)1986-1993 1995 Namco
+ *
+ * Namco NB-1 system
+ *
+ * KeyCus.:C393
+ *
+ * Super World Stadium '96 (JPN Ver.)
+ * (c)1986-1993 1995 1996 Namco
+ *
+ * Namco NB-1 system
+ *
+ * KeyCus.:C426
+ *
+ * Super World Stadium '97 (JPN Ver.)
+ * (c)1986-1993 1995 1996 1997 Namco
+ *
+ * Namco NB-1 system
+ *
+ * KeyCus.:C434
+ *
+ * Great Sluggers Featuring 1994 Team Rosters
+ * (c)1993 1994 Namco / 1994 MLBPA
+ *
+ * Namco NB-1 system
+ *
+ * KeyCus.:C359
+ *
+ * Nebulasray by NAMCO (1994)
+ * Location      Device        File ID      Checksum
+ * CPU 13B         27C402      NR1-MPRU       B0ED      [  MAIN PROG  ]
+ * CPU 15B         27C240      NR1-MPRL       90C4      [  MAIN PROG  ]
+ * SPR            27C1024      NR1-SPR0       99A6      [  SOUND PRG  ]
+ * CPU 5M       MB834000B      NR1-SHA0       DD59      [    SHAPE    ]
+ * CPU 8J       MB838000B      NR1-CHR0       22A4      [  CHARACTER  ]
+ * CPU 9J       MB838000B      NR1-CHR1       19D0      [  CHARACTER  ]
+ * CPU 10J      MB838000B      NR1-CHR2       B524      [  CHARACTER  ]
+ * CPU 11J      MB838000B      NR1-CHR3       0AF4      [  CHARACTER  ]
+ * CPU 5J       KM2316000      NR1-VOI0       8C41      [    VOICE    ]
+ * MEM IC1     MT26C1600 *     NR1-OBJ0L      FD7C      [ MOTION OBJL ]
+ * MEM IC3     MT26C1600 *     NR1-OBJ1L      7069      [ MOTION OBJL ]
+ * MEM IC5     MT26C1600 *     NR1-OBJ2L      07DC      [ MOTION OBJL ]
+ * MEM IC7     MT26C1600 *     NR1-OBJ3L      A61E      [ MOTION OBJL ]
+ * MEM IC2     MT26C1600 *     NR1-OBJ0U      44D3      [ MOTION OBJU ]
+ * MEM IC4     MT26C1600 *     NR1-OBJ1U      F822      [ MOTION OBJU ]
+ * MEM IC6     MT26C1600 *     NR1-OBJ2U      DD24      [ MOTION OBJU ]
+ * MEM IC8     MT26C1600 *     NR1-OBJ3U      F750      [ MOTION OBJU ]
+ * CPU 11D        Custom #      C366.BIN      1C93      [  KEYCUSTUM  ]
+ *
+ * Note: CPU - Main PCB  (NB-1)
+ *       MEM - MEMEXT OBJ8 PCB at J103 on the main PCB
+ *       SPR - MEMEXT SPR PCB at location 5B on the main PCB
+ *
+ *           - Namco main PCB:  NB-1  8634961101, (8634963101)
+ *           - MEMEXT OBJ8 PCB:       8635902201, (8635902301)
+ *
+ *         * - Surface mounted ROMs
+ *         # - 32 pin DIP Custom IC (16bytes x 16-bit)
+ *
+ * Brief hardware overview
+ *
+ * Main processor    - MC68EC020FG25 25MHz   (100 pin PQFP)
+ *                   - C329 custom           (100 pin PQFP)
+ *                   - 137  custom PLD       (28 pin NDIP)
+ *                   - C366 Key Custom
+ *
+ * Sound processor   - C351 custom           (160 pin PQFP)
+ *  (PCM)            - C352 custom           (100 pin PQFP)
+ *  (control inputs) - 160  custom           (80 pin PQFP)
+ *
+ * GFX               - 123  custom           (80 pin PQFP)
+ *                   - 145  custom           (80 pin PQFP)
+ *                   - 156  custom           (64 pin PQFP)
+ *                   - C116 custom           (80 pin PQFP)
+ *
+ * Motion Objects    - C355 custom           (160 pin PQFP)
+ *                   - 187  custom           (160 pin PQFP)
+ *                   - C347 custom           (80 pin PQFP)
+ *
+ * PCB Jumper Settings
+ *
+ * Location      Setting       Alt. Setting
+ *   JP1           1M              4M
+ *   JP2           4M              1M
+ *   JP5          <1M              1M
+ *   JP6           8M             >8M
+ *   JP7           4M              1M
+ *   JP8           4M              1M
+ *   JP9           cON             cOFF
+ *   JP10          24M (MHz)       12M (MHz)
+ *   JP11          24M (MHz)       28M (MHz)
+ *   JP12          355             F32
+ *
+ * Namco System NB2
+ *
+ * Games running on this hardware:
+ * - Outfoxies
+ * - Mach Breakers
+ *
+ * Changes from Namcon System NB1 include:
+ * - different memory map
+ * - more complex sprite and tile banking
+ * - 2 additional ROZ layers
+ *
+ * The Outfoxies by NAMCO (1994)
+ * Location            Device     File ID     Checksum
+ * CPU 11C PRGL       27C4002     OU2-MPRL      166F
+ * CPU 11D PRGU       27C4002     OU2-MPRU      F4C1
+ * CPU 5B  SPR0        27C240     OU1-SPR0      7361
+ * CPU 20A DAT0       27C4002     OU1-DAT0      FCD1
+ * CPU 20B DAT1       27C4002     OU1-DAT1      0973
+ * CPU 18S SHAPE-R    MB83800     OU1-SHAR      C922
+ * CPU 12S SHAPE-S    MB83400     OU1-SHAS      2820
+ * CPU 6N  VOICE0    MB831600     OU1-VOI0      4132
+ * ROM 4C  OBJ0L    16Meg SMD     OU1-OBJ0L     171B
+ * ROM 8C  OBJ0U    16Meg SMD     OU1-OBJ0U     F961
+ * ROM 4B  OBJ1L    16Meg SMD     OU1-OBJ1L     1579
+ * ROM 8B  OBJ1U    16Meg SMD     OU1-OBJ1U     E8DF
+ * ROM 4A  OBJ2L    16Meg SMD     OU1-OBJ2L     AE7B
+ * ROM 8A  OBJ2U    16Meg SMD     OU1-OBJ2U     6588
+ * ROM 6C  OBJ3L    16Meg SMD     OU1-OBJ3L     9ED3
+ * ROM 9C  OBJ3U    16Meg SMD     OU1-OBJ3U     ED3B
+ * ROM 6B  OBJ4L    16Meg SMD     OU1-OBJ4L     59D4
+ * ROM 9B  OBJ4U    16Meg SMD     OU1-OBJ4U     56CA
+ * ROM 3D  ROT0     16Meg SMD     OU1-ROT0      A615
+ * ROM 3C  ROT1     16Meg SMD     OU1-ROT1      6C0A
+ * ROM 3B  ROT2     16Meg SMD     OU1-ROT2      313E
+ * ROM 1D  SCR0     16Meg SMD     OU1-SCR0      751A
+ *
+ * CPU 8B  DEC75     PAL16L8A        NB1-2
+ * CPU 16N MIXER     PAL16V8H        NB2-1
+ * CPU 11E SIZE      PAL16L8A        NB2-2
+ * CPU 22C KEYCUS   KeyCustom         C390
+ *
+ * CPU  -  Namco NB-2 Main PCB        8639960102 (8639970102)
+ * ROM  -  Namco NB-2 Mask ROM PCB    8639969800 (8639979800)
+ *
+ *      -  Audio out is Stereo
+ *
+ * Jumper Settings:
+ *
+ *      Setting     Alternate
+ * JP1    4M           1M
+ * JP2    GND          A20
+ * JP3    GND          A20
+ * JP6    4M           1M
+ * JP8    GND          A20
+ * JP9    CON          COFF
+ * JP10   GND          A20
+ *
+ * Hardware info:
+ *
+ * Main CPU:           MC68EC020FG25
+ *                     Custom C383    (100 pin PQFP)
+ *                     Custom C385    (144 pin PQFP)
+ *
+ * Slave CPU:         ?Custom C382    (160 pin PQFP)
+ *                     Custom 160     ( 80 pin PQFP)
+ *                     Custom C352    (100 pin PQFP)
+ *
+ * GFX:                Custom 145     ( 80 pin PQFP)
+ *                     Custom 156     ( 64 pin PQFP)
+ *                     Custom 123     ( 64 pin PQFP)
+ *                  3x Custom 384     ( 48 pin PQFP)
+ *                     Custom C355    (160 pin PQFP)
+ *                     Custom 187     (120 pin PQFP)
+ *                     Custom 169     (120 pin PQFP)
+ */
 #include "driver.h"
 #include "namconb1.h"
 #include "namcos2.h"
@@ -283,8 +258,6 @@ static UINT32 *nvmem32;
 UINT32 *namconb1_workram32;
 UINT32 *namconb1_spritebank32;
 UINT32 *namconb1_tilebank32;
-
-/****************************************************************************/
 
 static UINT32 *namconb_cpureg32;
 
@@ -310,35 +283,35 @@ static void namconb2_TriggerPOSIRQ( int scanline )
 
 static INTERRUPT_GEN( namconb2_interrupt )
 {
-	/**
-     * f00000 0x01 // VBLANK irq level
-     * f00001 0x00
-     * f00002 0x05 // POSIRQ level
-     * f00003 0x00
-     *
-     * f00004 VBLANK ack
-     * f00005
-     * f00006 POSIRQ ack
-     * f00007
-     *
-     * f00008
-     *
-     * f00009 0x62
-     * f0000a 0x0f
-     * f0000b 0x41
-     * f0000c 0x70
-     * f0000d 0x70
-     * f0000e 0x23
-     * f0000f 0x50
-     * f00010 0x00
-     * f00011 0x64
-     * f00012 0x18
-     * f00013 0xe7
-     * f00014 (watchdog)
-     * f00016 0x00
-     * f0001e 0x00
-     * f0001f 0x01
-     */
+	/*
+	 * f00000 0x01 // VBLANK irq level
+	 * f00001 0x00
+	 * f00002 0x05 // POSIRQ level
+	 * f00003 0x00
+	 *
+	 * f00004 VBLANK ack
+	 * f00005
+	 * f00006 POSIRQ ack
+	 * f00007
+	 *
+	 * f00008
+	 *
+	 * f00009 0x62
+	 * f0000a 0x0f
+	 * f0000b 0x41
+	 * f0000c 0x70
+	 * f0000d 0x70
+	 * f0000e 0x23
+	 * f0000f 0x50
+	 * f00010 0x00
+	 * f00011 0x64
+	 * f00012 0x18
+	 * f00013 0xe7
+	 * f00014 (watchdog)
+	 * f00016 0x00
+	 * f0001e 0x00
+	 * f0001f 0x01
+	 */
 	int scanline = (paletteram32[0x1808/4]&0xffff)-32;
 	int irqlevel = GetCPURegister(0x00);
 	cpunum_set_input_line( 0, irqlevel, HOLD_LINE);
@@ -354,40 +327,40 @@ static INTERRUPT_GEN( namconb2_interrupt )
 } /* namconb2_interrupt */
 static INTERRUPT_GEN( namconb1_interrupt )
 {
-	/**
-     * 400000 0x00
-     * 400001 0x00
-     * 400002 0x00
-     * 400003 0x00
-     * 400004 0x35 // irq levels
-     * 400005 0x00
-     * 400006 0x00
-     * 400007 0x00
-     * 400008 0x00
-     * 400009 0x00 VBLANK ack
-     * 40000a 0x00
-     * 40000b 0x03
-     * 40000c 0x07
-     * 40000d 0x01
-     * 40000e 0x10
-     * 40000f 0x03
-     * 400010 0x00
-     * 400011 0x07
-     * 400012 0x10
-     * 400013 0x10
-     * 400014 0x00
-     * 400015 0x01
-     * 400016 (watchdog)
-     * 400017 0x00
-     * 400018 0x01
-     * 400019 0x00
-     * 40001a 0x00
-     * 40001b 0x00
-     * 40001c 0x00
-     * 40001d 0x00
-     * 40001e 0x00
-     * 40001f 0x00
-     */
+	/*
+	 * 400000 0x00
+	 * 400001 0x00
+	 * 400002 0x00
+	 * 400003 0x00
+	 * 400004 0x35 // irq levels
+	 * 400005 0x00
+	 * 400006 0x00
+	 * 400007 0x00
+	 * 400008 0x00
+	 * 400009 0x00 VBLANK ack
+	 * 40000a 0x00
+	 * 40000b 0x03
+	 * 40000c 0x07
+	 * 40000d 0x01
+	 * 40000e 0x10
+	 * 40000f 0x03
+	 * 400010 0x00
+	 * 400011 0x07
+	 * 400012 0x10
+	 * 400013 0x10
+	 * 400014 0x00
+	 * 400015 0x01
+	 * 400016 (watchdog)
+	 * 400017 0x00
+	 * 400018 0x01
+	 * 400019 0x00
+	 * 40001a 0x00
+	 * 40001b 0x00
+	 * 40001c 0x00
+	 * 40001d 0x00
+	 * 40001e 0x00
+	 * 40001f 0x00
+	 */
 	int scanline = (paletteram32[0x1808/4]&0xffff)-32;
 	int irqlevel = GetCPURegister(0x04)&0xf;
 	cpunum_set_input_line( 0, irqlevel, HOLD_LINE);
@@ -405,8 +378,6 @@ static WRITE32_HANDLER( namconb_cpureg_w )
 {
 	COMBINE_DATA( &namconb_cpureg32[offset] );
 } /* namconb_cpureg_w */
-
-/****************************************************************************/
 
 static NVRAM_HANDLER( namconb1 )
 {
@@ -601,8 +572,6 @@ static READ32_HANDLER( custom_key_r )
 	return 0;
 } /* custom_key_r */
 
-/***************************************************************/
-
 static const gfx_layout obj_layout =
 {
 	16,16,
@@ -664,8 +633,6 @@ static const gfx_decode gfxdecodeinfo2[] =
 	{ -1 }
 }; /* gfxdecodeinfo2 */
 
-/***************************************************************/
-
 static READ32_HANDLER( gunbulet_gun_r )
 {
 	int result = 0;
@@ -689,10 +656,10 @@ READ32_HANDLER( randgen_r )
 static
 WRITE32_HANDLER( srand_w )
 {
-	/**
-     * Used to seed the hardware random number generator.
-     * We don't yet know the algorithm that is used, so for now this is a NOP.
-     */
+	/*
+	 * Used to seed the hardware random number generator.
+	 * We don't yet know the algorithm that is used, so for now this is a NOP.
+	 */
 } /* srand_w */
 
 static WRITE32_HANDLER( sharedram_w )
@@ -796,8 +763,6 @@ static MACHINE_DRIVER_START( namconb2 )
 
 	NAMCO_C7X_SOUND(MASTER_CLOCK_HZ/3)
 MACHINE_DRIVER_END
-
-/***************************************************************/
 
 ROM_START( ptblank )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 ) /* main program */
@@ -1217,8 +1182,6 @@ ROM_START( machbrkr )
 	ROM_LOAD( "mb1_dat0.20a", 0x00000, 0x80000, CRC(fb2e3cd1) SHA1(019b1d645a07619036522f42e0b9a537f39b6b93) )
 ROM_END
 
-/***************************************************************/
-
 INPUT_PORTS_START( gunbulet )
 	PORT_START
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_COIN1 )
@@ -1280,9 +1243,9 @@ INPUT_PORTS_START( machbrkr )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED ) /* C75 status */
 
 	PORT_START
-	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_BUTTON1 ) // self test: up
-	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_BUTTON2 ) // self test: enter
-	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_BUTTON3 ) // self test: down
+	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_BUTTON1 ) /* self test: up */
+	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_BUTTON2 ) /* self test: enter */
+	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_BUTTON3 ) /* self test: down */
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_START1 )
 
 	PORT_START
@@ -1412,7 +1375,7 @@ GAME( 1996, sws96,    0,        namconb1, namconb1, sws96,    ROT0,  "Namco", "S
 GAME( 1997, sws97,    0,        namconb1, namconb1, sws97,    ROT0,  "Namco", "Super World Stadium '97 (Japan)", GAME_IMPERFECT_SOUND )
 GAME( 1994, vshoot,   0,        namconb1, namconb1, vshoot,   ROT0,  "Namco", "J-League Soccer V-Shoot", GAME_IMPERFECT_SOUND )
 
-/*     YEAR, NAME,     PARENT,   MACHINE,  INPUT,    INIT,     MNTR,  COMPANY, FULLNAME,   FLAGS */
+/* YEAR, NAME,     PARENT,   MACHINE,  INPUT,    INIT,     MNTR,  COMPANY, FULLNAME,   FLAGS */
 GAME( 1994, outfxies, 0,	 namconb2, outfxies, outfxies, ROT0, "Namco", "Outfoxies", GAME_IMPERFECT_SOUND )
 GAME( 1994, outfxesj, outfxies, namconb2, outfxies, outfxies, ROT0, "Namco", "Outfoxies (Japan)", GAME_IMPERFECT_SOUND )
 GAME( 1995, machbrkr, 0,	 namconb2, namconb1, machbrkr, ROT0, "Namco", "Mach Breakers (Japan)", GAME_IMPERFECT_SOUND )

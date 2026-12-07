@@ -10,27 +10,20 @@ extern UINT16 *gs_mixer_regs;
 extern UINT16 *gstriker_lineram;
 
 
-/*** VS920A (score tilemap) **********************************************/
-
 /*
-
-    VS920A - (Very) Simple tilemap chip
-    -----------------------------------
-
-- 1 Plane
-- Tiles 8x8, 4bpp
-- Map 64x64
-- No scrolling or other effects (at least in gstriker)
-
-
-    Videoram format:
-    ----------------
-
-pppp tttt tttt tttt
-
-t=tile, p=palette
-
-*/
+ *     VS920A - (Very) Simple tilemap chip
+ *
+ * - 1 Plane
+ * - Tiles 8x8, 4bpp
+ * - Map 64x64
+ * - No scrolling or other effects (at least in gstriker)
+ *
+ *     Videoram format:
+ *
+ * pppp tttt tttt tttt
+ *
+ * t=tile, p=palette
+ */
 
 sVS920A VS920A[MAX_VS920A];
 static sVS920A* VS920A_cur_chip;
@@ -99,51 +92,42 @@ static void VS920A_draw(int numchip, mame_bitmap* screen, const rectangle* clipr
 
 
 
-/*** Fujitsu MB60553 (screen tilemap) **********************************************/
-
 /*
-
-    Fujitsu MB60553 - Tilemap chip
-    ------------------------------
-
-- 1 Plane
-- Tiles 16x16, 4bpp
-- Map 64x64
-- Scrolling
-- Indexed banking (8 banks)
-- Surely another effect like roz/tilezoom, yet to be implemented
-
-
-    Videoram format
-    ---------------
-
-pppp bbbt tttt tttt
-
-t=tile, b=bank, p=palette
-
-
-    Registers
-    ---------
-
-0 - Scroll X
-Fixed point 12.4 (seems wrong)
-
-1 - Scroll Y
-Fixed point 12.4 (seems wrong)
-
-2 - ????
-
-3 - ????
-
-4 - Tilebank #0/#1   ---a aaaa  ---b bbbb
-5 - Tilebank #2/#3   ---a aaaa  ---b bbbb
-6 - Tilebank #4/#5   ---a aaaa  ---b bbbb
-7 - Tilebank #6/#7   ---a aaaa  ---b bbbb
-
-Indexed tilebank. Each bank is 0x200 tiles wide. Notice that within each register, the bank with the lower
-index is in the MSB. gstriker uses 5 bits for banking, but the chips could be able to do more.
-
-*/
+ *     Fujitsu MB60553 - Tilemap chip
+ *
+ * - 1 Plane
+ * - Tiles 16x16, 4bpp
+ * - Map 64x64
+ * - Scrolling
+ * - Indexed banking (8 banks)
+ * - Surely another effect like roz/tilezoom, yet to be implemented
+ *
+ *     Videoram format
+ *
+ * pppp bbbt tttt tttt
+ *
+ * t=tile, b=bank, p=palette
+ *
+ *     Registers
+ *
+ * 0 - Scroll X
+ * Fixed point 12.4 (seems wrong)
+ *
+ * 1 - Scroll Y
+ * Fixed point 12.4 (seems wrong)
+ *
+ * 2 - ????
+ *
+ * 3 - ????
+ *
+ * 4 - Tilebank #0/#1   ---a aaaa  ---b bbbb
+ * 5 - Tilebank #2/#3   ---a aaaa  ---b bbbb
+ * 6 - Tilebank #4/#5   ---a aaaa  ---b bbbb
+ * 7 - Tilebank #6/#7   ---a aaaa  ---b bbbb
+ *
+ * Indexed tilebank. Each bank is 0x200 tiles wide. Notice that within each register, the bank with the lower
+ * index is in the MSB. gstriker uses 5 bits for banking, but the chips could be able to do more.
+ */
 
 tMB60553 MB60553[MAX_MB60553];
 
@@ -211,7 +195,9 @@ static void MB60553_reg_written(int numchip, int num_reg)
 	}
 }
 
-/* twc94 has the tilemap made of 2 pages .. it needs this */
+/**
+ * twc94 has the tilemap made of 2 pages .. it needs this
+ */
 UINT32 twc94_scan( UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows )
 {
 	/* logical (col,row) -> memory offset */
@@ -243,7 +229,9 @@ void MB60553_set_gfx_region(int numchip, int gfx_region)
 	MB60553[numchip].gfx_region = gfx_region;
 }
 
-/* THIS IS STILL WRONG! */
+/**
+ * THIS IS STILL WRONG!
+ */
 void MB60553_draw(int numchip, mame_bitmap* screen, const rectangle* cliprect, int priority)
 {
 	int line;
@@ -268,7 +256,7 @@ void MB60553_draw(int numchip, mame_bitmap* screen, const rectangle* cliprect, i
 		startx = MB60553_cur_chip->regs[0];
 		starty = MB60553_cur_chip->regs[1];
 
-		startx += (24<<4); // maybe not..
+		startx += (24<<4); /* maybe not.. */
 
 		startx -=  gstriker_lineram[(line)*8+7]/2;
 
@@ -330,61 +318,52 @@ WRITE16_HANDLER(MB60553_1_vram_w)
 
 
 
-/*** Fujitsu CG10103 **********************************************/
-
 /*
-    Fujitsu CG10103 sprite generator
-    --------------------------------
-
-- Tile based
-- 16x16 4bpp tiles
-- Up to 7x7 in each block
-- 5 bit of palette selection for the mixer
-- Scaling (x/y)
-- Flipping
-- Indipendent sorting list
-- 1 bit of priority for the mixer
-
-Note that this chip can be connected to a VS9210 which adds a level of indirection for
-tile numbers. Basically, the VS9210 indirects the tile number through a table in its attached
-memory, before accessing the ROMs.
-
-
-    Sorting list format (VideoRAM offset 0)
-    ---------------------------------------
-
-?e-- ---f ssss ssss
-
-e=end of list
-f=sprite present in this position
-s=sprite index
-?=used together with 'e' almost always
-
-
-    Sprite format (VideoRAM offset 0x400)
-    -------------------------------------
-
-0: nnnn jjjy yyyy yyyy
-1: mmmm iiix xxxx xxxx
-2: fFpc cccc ---- ---t
-3: tttt tttt tttt tttt
-
-t=tile, x=posx, y=posy, i=blockx, j=blocky
-c=color, m=zoomx, n=zoomy, p=priority
-
-The zoom (scaling) is probably non-linear, it would require a hand-made table unless we find the correct
-formula. I'd probably try 1/x. I'm almost sure that it scales between full size (value=0) and half size
-(value=0xF) but I couldn't get much more than that from a soccer game.
-
-
-TODO:
-Priorities should be right, but they probably need to be orthogonal with the mixer priorities.
-Zoom factor is not correct, the scale is probably non-linear
-Horizontal wrapping is just a hack. The chip probably calculates if it needs to draw the sprite at the
-  normal position, or wrapped along X/Y.
-Abstracts the VS9210
-
-*/
+ *     Fujitsu CG10103 sprite generator
+ *
+ * - Tile based
+ * - 16x16 4bpp tiles
+ * - Up to 7x7 in each block
+ * - 5 bit of palette selection for the mixer
+ * - Scaling (x/y)
+ * - Flipping
+ * - Indipendent sorting list
+ * - 1 bit of priority for the mixer
+ *
+ * Note that this chip can be connected to a VS9210 which adds a level of indirection for
+ * tile numbers. Basically, the VS9210 indirects the tile number through a table in its attached
+ * memory, before accessing the ROMs.
+ *
+ *     Sorting list format (VideoRAM offset 0)
+ *
+ * ?e-- ---f ssss ssss
+ *
+ * e=end of list
+ * f=sprite present in this position
+ * s=sprite index
+ * ?=used together with 'e' almost always
+ *
+ *     Sprite format (VideoRAM offset 0x400)
+ *
+ * 0: nnnn jjjy yyyy yyyy
+ * 1: mmmm iiix xxxx xxxx
+ * 2: fFpc cccc ---- ---t
+ * 3: tttt tttt tttt tttt
+ *
+ * t=tile, x=posx, y=posy, i=blockx, j=blocky
+ * c=color, m=zoomx, n=zoomy, p=priority
+ *
+ * The zoom (scaling) is probably non-linear, it would require a hand-made table unless we find the correct
+ * formula. I'd probably try 1/x. I'm almost sure that it scales between full size (value=0) and half size
+ * (value=0xF) but I couldn't get much more than that from a soccer game.
+ *
+ * TODO:
+ * Priorities should be right, but they probably need to be orthogonal with the mixer priorities.
+ * Zoom factor is not correct, the scale is probably non-linear
+ * Horizontal wrapping is just a hack. The chip probably calculates if it needs to draw the sprite at the
+ *   normal position, or wrapped along X/Y.
+ * Abstracts the VS9210
+ */
 
 tCG10103 CG10103[MAX_CG10103];
 static tCG10103* CG10103_cur_chip;
@@ -406,11 +385,11 @@ static void CG10103_draw_sprite(mame_bitmap* screen, const rectangle* cliprect, 
 	int xstep, ystep;
 	int xfact, yfact;
 
-	// Check if we want to draw this sprite now
+	/* Check if we want to draw this sprite now */
 	if (pri != drawpri)
 		return;
 
-	// Convert in fixed point to handle the scaling
+	/* Convert in fixed point to handle the scaling */
 	xpos <<= 16;
 	ypos <<= 16;
 
@@ -418,14 +397,14 @@ static void CG10103_draw_sprite(mame_bitmap* screen, const rectangle* cliprect, 
 	ynum++;
 	xstep = ystep = 16;
 
-	// Linear scale, surely wrong
+	/* Linear scale, surely wrong */
 	xfact = 0x10000 - ((0x8000 * xzoom) / 15);
 	yfact = 0x10000 - ((0x8000 * yzoom) / 15);
 
 	xstep *= xfact;
 	ystep *= yfact;
 
-	// Handle flipping
+	/* Handle flipping */
 	if (flipy)
 	{
 		ypos += (ynum-1) * ystep;
@@ -438,16 +417,16 @@ static void CG10103_draw_sprite(mame_bitmap* screen, const rectangle* cliprect, 
 		xstep = -xstep;
 	}
 
-	// @@@ Add here optional connection to the VS9210 for extra level of tile number indirection
+	/* @@@ Add here optional connection to the VS9210 for extra level of tile number indirection */
 
-	// Draw the block
+	/* Draw the block */
 	for (y=0;y<ynum;y++)
 	{
 		int xp = xpos;
 
 		for (x=0;x<xnum;x++)
 		{
-			// Hack to handle horizontal wrapping
+			/* Hack to handle horizontal wrapping */
 			drawgfxzoom(screen, Machine->gfx[CG10103_cur_chip->gfx_region], tile, color+CG10103_cur_chip->pal_base, flipx, flipy, xp>>16, ypos>>16, cliprect, TRANSPARENCY_PEN, 0x0, xfact, yfact);
 			drawgfxzoom(screen, Machine->gfx[CG10103_cur_chip->gfx_region], tile, color+CG10103_cur_chip->pal_base, flipx, flipy, (xp>>16) - 0x200, ypos>>16, cliprect, TRANSPARENCY_PEN, 0x0, xfact, yfact);
 			xp += xstep;
@@ -468,22 +447,22 @@ static void CG10103_draw(int numchip, mame_bitmap* screen, const rectangle* clip
 
 	splist = CG10103_cur_chip->vram;
 
-	// Parse the sorting list
+	/* Parse the sorting list */
 	for (i=0;i<0x400;i++)
 	{
 		UINT16 cmd = *splist++;
 
-		// End of list
+		/* End of list */
 		if (cmd & 0x4000)
 			break;
 
-		// Normal sprite here
+		/* Normal sprite here */
 		if (cmd & 0x100)
 		{
-			// Extract sprite index
+			/* Extract sprite index */
 			int num = cmd & 0xFF;
 
-			// Draw the sprite
+			/* Draw the sprite */
 			CG10103_draw_sprite(screen, cliprect, CG10103_cur_chip->vram + 0x400 + num*4, priority);
 		}
 	}
@@ -498,8 +477,10 @@ void CG10103_init(int numchips)
 
 	for (i=0;i<numchips;i++)
 	{
-		// No initalization required, as for now. I'll keep the init function in case we later
-		//  need something
+		/*
+		 * No initalization required, as for now. I'll keep the init function in case we later
+		 *  need something
+		 */
 	}
 }
 
@@ -515,12 +496,10 @@ void CG10103_set_gfx_region(int numchip, int gfx_region)
 
 
 
-/*** VIDEO UPDATE/START **********************************************/
-
 
 WRITE16_HANDLER( gsx_videoram3_w )
 {
-	// This memory appears to be empty in gstriker
+	/* This memory appears to be empty in gstriker */
 	gs_videoram3[offset] = data;
 }
 
@@ -529,8 +508,10 @@ VIDEO_UPDATE(gstriker)
 {
 	fillbitmap(bitmap,get_black_pen(),cliprect);
 
-	// Sandwitched screen/sprite0/score/sprite1. Surely wrong, probably
-	//  needs sprite orthogonality
+	/*
+	 * Sandwitched screen/sprite0/score/sprite1. Surely wrong, probably
+	 *  needs sprite orthogonality
+	 */
 	MB60553_draw(0, bitmap,cliprect, 0);
 
 	CG10103_draw(0, bitmap, cliprect, 0);
@@ -544,21 +525,21 @@ VIDEO_UPDATE(gstriker)
 
 VIDEO_START(gstriker)
 {
-	// Palette bases are hardcoded, but should be probably extracted from the mixer registers
+	/* Palette bases are hardcoded, but should be probably extracted from the mixer registers */
 
-	// Initalize the chip for the score plane
+	/* Initalize the chip for the score plane */
 	VS920A_init(1);
 	VS920A_set_gfx_region(0, 0);
 	VS920A_set_pal_base(0, 0x30);
 	tilemap_set_transparent_pen(VS920A_get_tilemap(0),  0xf);
 
-	// Initalize the chip for the screen plane
+	/* Initalize the chip for the screen plane */
 	MB60553_init(1);
 	MB60553_set_gfx_region(0, 1);
 	MB60553_set_pal_base(0, 0);
 	tilemap_set_transparent_pen(MB60553_get_tilemap(0), 0xf);
 
-	// Initialize the sprite generator
+	/* Initialize the sprite generator */
 	CG10103_init(1);
 	CG10103_set_gfx_region(0, 2);
 	CG10103_set_pal_base(0, 0x10);
@@ -568,21 +549,21 @@ VIDEO_START(gstriker)
 
 VIDEO_START(twrldc94)
 {
-	// Palette bases are hardcoded, but should be probably extracted from the mixer registers
+	/* Palette bases are hardcoded, but should be probably extracted from the mixer registers */
 
-	// Initalize the chip for the score plane
+	/* Initalize the chip for the score plane */
 	VS920A_init(1);
 	VS920A_set_gfx_region(0, 0);
 	VS920A_set_pal_base(0, 0x40);
 	tilemap_set_transparent_pen(VS920A_get_tilemap(0),  0xf);
 
-	// Initalize the chip for the screen plane
+	/* Initalize the chip for the screen plane */
 	MB60553_init(1);
 	MB60553_set_gfx_region(0, 1);
 	MB60553_set_pal_base(0, 0x50);
 	tilemap_set_transparent_pen(MB60553_get_tilemap(0), 0xf);
 
-	// Initialize the sprite generator
+	/* Initialize the sprite generator */
 	CG10103_init(1);
 	CG10103_set_gfx_region(0, 2);
 	CG10103_set_pal_base(0, 0x60);

@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Manuel Abadia
-/***************************************************************************
-
-  Gaelco Type 1 Video Hardware
-
-  Functions to emulate the video hardware of the machine
-
-***************************************************************************/
+/*
+ * Gaelco Type 1 Video Hardware
+ *
+ * Functions to emulate the video hardware of the machine
+ */
 
 #include "driver.h"
 
@@ -17,28 +15,20 @@ UINT16 *gaelco_spriteram;
 tilemap *pant[2];
 
 
-/***************************************************************************
-
-    Callbacks for the TileMap code
-
-***************************************************************************/
-
-/*
-    Tile format
-    -----------
-
-    Screen 0 & 1: (32*32, 16x16 tiles)
-
-    Word | Bit(s)            | Description
-    -----+-FEDCBA98-76543210-+--------------------------
-      0  | -------- -------x | flip x
-      0  | -------- ------x- | flip y
-      0  | xxxxxxxx xxxxxx-- | code
-      1  | -------- --xxxxxx | color
-      1  | -------- xx------ | priority
-      1  | xxxxxxxx -------- | not used
-*/
-
+/**
+ * Tile format
+ *
+ * Screen 0 & 1: (32*32, 16x16 tiles)
+ *
+ * Word | Bit(s)            | Description
+ * -----+-FEDCBA98-76543210-+--------------------------
+ *   0  | -------- -------x | flip x
+ *   0  | -------- ------x- | flip y
+ *   0  | xxxxxxxx xxxxxx-- | code
+ *   1  | -------- --xxxxxx | color
+ *   1  | -------- xx------ | priority
+ *   1  | xxxxxxxx -------- | not used
+ */
 static void get_tile_info_gaelco_screen0(int tile_index)
 {
 	int data = gaelco_videoram[tile_index << 1];
@@ -62,12 +52,6 @@ static void get_tile_info_gaelco_screen1(int tile_index)
 	SET_TILE_INFO(1, 0x4000 + code, data2 & 0x3f, TILE_FLIPYX(data & 0x03));
 }
 
-/***************************************************************************
-
-    Memory Handlers
-
-***************************************************************************/
-
 WRITE16_HANDLER( gaelco_vram_w )
 {
 	int oldword = gaelco_videoram[offset];
@@ -77,12 +61,9 @@ WRITE16_HANDLER( gaelco_vram_w )
 		tilemap_mark_tile_dirty(pant[offset >> 11],((offset << 1) & 0x0fff) >> 2);
 }
 
-/***************************************************************************
-
-    Start/Stop the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start/Stop the video hardware emulation.
+ */
 VIDEO_START( bigkarnk )
 {
 	pant[0] = tilemap_create(get_tile_info_gaelco_screen0,tilemap_scan_rows,TILEMAP_SPLIT,16,16,32,32);
@@ -123,31 +104,23 @@ VIDEO_START( xorwflat )
 	return 0;
 }
 
-/***************************************************************************
-
-    Sprites
-
-***************************************************************************/
-
-/*
-    Sprite Format
-    -------------
-
-    Word | Bit(s)            | Description
-    -----+-FEDCBA98-76543210-+--------------------------
-      0  | -------- xxxxxxxx | y position
-      0  | -----xxx -------- | not used
-      0  | ----x--- -------- | sprite size
-      0  | --xx---- -------- | sprite priority
-      0  | -x------ -------- | flipx
-      0  | x------- -------- | flipy
-      1  | xxxxxxxx xxxxxxxx | not used
-      2  | -------x xxxxxxxx | x position
-      2  | -xxxxxx- -------- | sprite color
-      3  | -------- ------xx | sprite code (8x8 cuadrant)
-      3  | xxxxxxxx xxxxxx-- | sprite code
-*/
-
+/**
+ * Sprite Format
+ *
+ * Word | Bit(s)            | Description
+ * -----+-FEDCBA98-76543210-+--------------------------
+ *   0  | -------- xxxxxxxx | y position
+ *   0  | -----xxx -------- | not used
+ *   0  | ----x--- -------- | sprite size
+ *   0  | --xx---- -------- | sprite priority
+ *   0  | -x------ -------- | flipx
+ *   0  | x------- -------- | flipy
+ *   1  | xxxxxxxx xxxxxxxx | not used
+ *   2  | -------x xxxxxxxx | x position
+ *   2  | -xxxxxx- -------- | sprite color
+ *   3  | -------- ------xx | sprite code (8x8 cuadrant)
+ *   3  | xxxxxxxx xxxxxx-- | sprite code
+ */
 static void gaelco_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int sprite_y_offset)
 {
 	int i, x, y, ex, ey;
@@ -205,12 +178,6 @@ static void gaelco_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, 
 		}
 	}
 }
-
-/***************************************************************************
-
-    Display Refresh
-
-***************************************************************************/
 
 static void gaelco_update_maniacsq(mame_bitmap *bitmap, const rectangle *cliprect, int sprite_y_offset)
 {

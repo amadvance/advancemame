@@ -1,42 +1,40 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-  machine.c
-
-  Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
-  I/O ports)
-
-***************************************************************************/
+/*
+ * Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
+ * I/O ports)
+ */
 
 #include "driver.h"
 
 
-/*Creation date: 98-02-18 */
-/*  A few words of comment:
-**
-**   What's inside of this file is a PAL16R6 emulator. Maybe someday we will
-**need to use it for some other game too. We will need to make it more exact
-**then (some of the functionality of this chip IS NOT implemented). However I
-**have bought a book about PALs and I'm able to improve it. Just LMK.
-**  Jarek Burczynski
-**  bujar at mame dot net
-*/
+/* Creation date: 98-02-18 */
+/*
+ * A few words of comment:
+ *
+ * *   What's inside of this file is a PAL16R6 emulator. Maybe someday we will
+ * *need to use it for some other game too. We will need to make it more exact
+ * *then (some of the functionality of this chip IS NOT implemented). However I
+ * *have bought a book about PALs and I'm able to improve it. Just LMK.
+ * *  Jarek Burczynski
+ * *  bujar at mame dot net
+ */
 
 
-/*table holds outputs of all ANDs (after AND map)*/
+/* table holds outputs of all ANDs (after AND map) */
 static unsigned char andmap[64];
 
-/*table holds inputs (ie. not x, x, not q, q) to the AND map*/
+/* table holds inputs (ie. not x, x, not q, q) to the AND map */
 static unsigned char columnvalue[32];
 
-/*8 output pins (actually 6 output and 2 input/output)*/
+/* 8 output pins (actually 6 output and 2 input/output) */
 static unsigned char outvalue[8];
 
-/*      64 rows x 32 columns
-**  1 - fuse blown: disconnected from input (equal to 1)
-**  0 - fuse not blown: connected to input (ie. x, not x, q, not q accordingly)
-*/
+/*
+ * 64 rows x 32 columns
+ * *  1 - fuse blown: disconnected from input (equal to 1)
+ * *  0 - fuse not blown: connected to input (ie. x, not x, q, not q accordingly)
+ */
 static unsigned char fusemap[64*32]=
 {
 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
@@ -111,7 +109,7 @@ static void update_pal(void)
 unsigned short rowoffs;
 unsigned char row, column, val;
 
-/*calculate all rows ANDs*/
+/* calculate all rows ANDs */
 	for (row = 0; row < 64; row++)
 	{
 		rowoffs = row*32;
@@ -136,7 +134,7 @@ unsigned char row, column, val;
 	}
 	else
 	{
-		/*pin is in INPUT configuration so it doesn't create output...*/
+		/* pin is in INPUT configuration so it doesn't create output... */
 		columnvalue[2] = 0;
 		columnvalue[3] = 1;
 	}
@@ -201,7 +199,7 @@ unsigned char row, column, val;
 	}
 	else
 	{
-		/*pin is in INPUT configuration so it doesn't create output...*/
+		/* pin is in INPUT configuration so it doesn't create output... */
 		columnvalue[30] = 0;
 		columnvalue[31] = 1;
 	}
@@ -237,8 +235,9 @@ READ8_HANDLER( bagman_pal16r6_r )
 	return	(outvalue[6]) + (outvalue[5]<<1) + (outvalue[4]<<2) +
 		(outvalue[3]<<3) + (outvalue[2]<<4) + (outvalue[1]<<5);
 
-/* Bagman schematics show that this is right mapping order of PAL outputs to bits.
-** This is the PAL 16R6 shown almost in the middle of the schematics.
-** The /RD4 line goes low (active) whenever CPU reads from memory address a000.
-*/
+/*
+ * Bagman schematics show that this is right mapping order of PAL outputs to bits.
+ * * This is the PAL 16R6 shown almost in the middle of the schematics.
+ * * The /RD4 line goes low (active) whenever CPU reads from memory address a000.
+ */
 }

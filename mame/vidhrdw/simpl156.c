@@ -1,49 +1,49 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* Simple 156 based board
-
-*/
+/*
+ * Simple 156 based board
+ */
 
 #include "driver.h"
 #include "deco16ic.h"
 
 /*
+ * offs +0
+ * -------- --------
+ *  fFb ssy yyyyyyyy
+ *
+ * s = size (multipart)
+ * f = flipy
+ * b = flash
+ * F = flipx
+ * y = ypos
+ *
+ * offs +1
+ * -------- --------
+ * tttttttt tttttttt
+ *
+ * t = sprite tile
+ *
+ * offs +2
+ * -------- --------
+ * ppcccccx xxxxxxxx
+ *
+ * c = colour palette
+ * p = priority
+ * x = xpos
+ */
 
-offs +0
--------- --------
- fFb ssy yyyyyyyy
-
-s = size (multipart)
-f = flipy
-b = flash
-F = flipx
-y = ypos
-
-offs +1
--------- --------
-tttttttt tttttttt
-
-t = sprite tile
-
-offs +2
--------- --------
-ppcccccx xxxxxxxx
-
-c = colour palette
-p = priority
-x = xpos
-
-*/
-
-/* spriteram is really 16-bit.. this can be changed to use 16-bit ram like the tilemaps
- its the same sprite chip Data East used on many, many 16-bit era titles */
+/**
+ * Spriteram is really 16-bit.. this can be changed to use 16-bit ram like the tilemaps
+ * its the same sprite chip Data East used on many, many 16-bit era titles
+ */
 static void simpl156_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {
 	int offs;
 
 	flip_screen = 1;
 
-	for (offs = (0x1400/4)-4;offs >= 0;offs -= 4) // 0x1400 for charlien
+	for (offs = (0x1400/4)-4;offs >= 0;offs -= 4) /* 0x1400 for charlien */
 	{
 		int x,y,sprite,colour,multi,fx,fy,inc,flash,mult, pri;
 
@@ -56,7 +56,7 @@ static void simpl156_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect)
 		x = spriteram32[offs+2]&0xffff;
 		colour = (x >>9) & 0x1f;
 
-		pri = (x&0xc000); // 2 bits or 1?
+		pri = (x&0xc000); /* 2 bits or 1? */
 
 		switch (pri&0xc000) {
 		case 0x0000: pri=0; break;

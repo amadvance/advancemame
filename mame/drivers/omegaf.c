@@ -1,58 +1,45 @@
 // license:BSD-3-Clause
 // copyright-holders:Roberto Ventura, Leandro Dardini, Yochizo, Nicola Salmoria
-/***************************************************************************
-
-Omega Fighter
-----------------------
-driver by Yochizo
-
-This driver is heavily dependent on the Raine source.
-Very thanks to Richard Bush and the Raine team.
-
-
-Supported games :
-==================
- Omega Fighter     (C) 1989 UPL
- Atomic Robokid    (C) 1988 UPL
-
-Known issues :
-================
- - Cocktail mode has not been supported yet.
- - Omega Fighter has a input protection. Currently it is hacked instead
-   of emulated.
- - I don't know if Omega Fighter uses sprite overdraw flag or not.
- - Sometimes sprites stays behind the screen in Atomic Robokid due to
-   incomplete sprite overdraw emulation.
- - Currently it has not been implemented palette marking in sprite
-   overdraw mode.
- - When RAM and ROM check and color test mode, the palette is overflows.
-   16 bit color is needed ?
-
-NOTE :
-========
- - To skip dip setting display, press 1P + 2P start in Atomic Robokid.
- - To enter the level code in Atomic Robokid, in the title screen insert 1 coin
-   and then press 1P or 2P start while keeping pressed 1P or 2P button1
-
-***************************************************************************/
+/*
+ * Omega Fighter
+ * driver by Yochizo
+ *
+ * This driver is heavily dependent on the Raine source.
+ * Very thanks to Richard Bush and the Raine team.
+ *
+ * Supported games :
+ *  Omega Fighter     (C) 1989 UPL
+ *  Atomic Robokid    (C) 1988 UPL
+ *
+ * Known issues :
+ *  - Cocktail mode has not been supported yet.
+ *  - Omega Fighter has a input protection. Currently it is hacked instead
+ *    of emulated.
+ *  - I don't know if Omega Fighter uses sprite overdraw flag or not.
+ *  - Sometimes sprites stays behind the screen in Atomic Robokid due to
+ *    incomplete sprite overdraw emulation.
+ *  - Currently it has not been implemented palette marking in sprite
+ *    overdraw mode.
+ *  - When RAM and ROM check and color test mode, the palette is overflows.
+ *    16 bit color is needed ?
+ *
+ * NOTE :
+ *  - To skip dip setting display, press 1P + 2P start in Atomic Robokid.
+ *  - To enter the level code in Atomic Robokid, in the title screen insert 1 coin
+ *    and then press 1P or 2P start while keeping pressed 1P or 2P button1
+ */
 
 /*
-
-    TODO:
-
-    - "XXX Intturupt Hold ???" msg at post screen
-    - coin counters/lockouts
-    - sprites are invisible in flipscreen mode
-
-*/
+ * TODO:
+ *
+ * - "XXX Intturupt Hold ???" msg at post screen
+ * - coin counters/lockouts
+ * - sprites are invisible in flipscreen mode
+ */
 
 #include "driver.h"
 #include "sound/2203intf.h"
 
-
-/**************************************************************************
-  Variables
-**************************************************************************/
 
 extern UINT8 *omegaf_fg_videoram;
 extern size_t omegaf_fgvideoram_size;
@@ -97,16 +84,12 @@ extern VIDEO_UPDATE( robokid );
 static int omegaf_bank_latch = 2;
 
 
-/**************************************************************************
-  Initializers
-**************************************************************************/
-
 static DRIVER_INIT( omegaf )
 {
 	UINT8 *RAM = memory_region(REGION_CPU1);
 
 	/* Hack the input protection. $00 and $01 code is written to $C005 */
-	/* and $C006.                                                      */
+	/* and $C006. */
 
 	RAM[0x029a] = 0x00;
 	RAM[0x029b] = 0x00;
@@ -131,19 +114,11 @@ static DRIVER_INIT( omegaf )
 }
 
 
-/**************************************************************************
-  Interrupts
-**************************************************************************/
-
 static INTERRUPT_GEN( omegaf_interrupt )
 {
 	cpunum_set_input_line_and_vector(0, 0, HOLD_LINE, 0xd7);	/* RST 10h */
 }
 
-
-/**************************************************************************
-  Inputs
-**************************************************************************/
 
 INPUT_PORTS_START( omegaf )
 	PORT_START			/* Player 1 inputs */
@@ -227,8 +202,8 @@ INPUT_PORTS_START( robokid )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 )	// fire
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2 )	// jump
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 )	/* fire */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2 )	/* jump */
 	PORT_BIT( 0xc0, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START			/* Player 2 inputs */
@@ -296,8 +271,8 @@ INPUT_PORTS_START( robokidj )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 )	// fire
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2 )	// jump
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 )	/* fire */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2 )	/* jump */
 	PORT_BIT( 0xc0, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START			/* Player 2 inputs */
@@ -358,10 +333,6 @@ INPUT_PORTS_START( robokidj )
 INPUT_PORTS_END
 
 
-/**************************************************************************
-  Memory handlers
-**************************************************************************/
-
 static WRITE8_HANDLER( omegaf_bankselect_w )
 {
 	UINT8 *RAM = memory_region(REGION_CPU1);
@@ -379,10 +350,6 @@ static WRITE8_HANDLER( omegaf_bankselect_w )
 	}
 }
 
-
-/**************************************************************************
-  Memory maps
-**************************************************************************/
 
 static ADDRESS_MAP_START( omegaf_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
@@ -496,7 +463,7 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xe000, 0xe000) AM_WRITE(MWA8_NOP)
 	AM_RANGE(0xeff5, 0xeff6) AM_WRITE(MWA8_NOP)	/* sample frequency ??? */
 	AM_RANGE(0xefee, 0xefee) AM_WRITE(MWA8_NOP)	/* chip command ?? */
-	AM_RANGE(0xf000, 0xf000) AM_WRITE(MWA8_NOP)	// ???
+	AM_RANGE(0xf000, 0xf000) AM_WRITE(MWA8_NOP)	/* ??? */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sound_readport, ADDRESS_SPACE_IO, 8 )
@@ -515,10 +482,6 @@ static ADDRESS_MAP_START( sound_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x81, 0x81) AM_WRITE(YM2203_write_port_1_w)
 ADDRESS_MAP_END
 
-
-/**************************************************************************
-  GFX decoding
-**************************************************************************/
 
 static const gfx_layout omegaf_charlayout =
 {
@@ -627,10 +590,6 @@ static const gfx_decode robokid_gfxdecodeinfo[] =
 };
 
 
-/**************************************************************************
-  Machine drivers
-**************************************************************************/
-
 static MACHINE_DRIVER_START( omegaf )
 
 	/* basic machine hardware */
@@ -680,10 +639,6 @@ static MACHINE_DRIVER_START( robokid )
 	MDRV_VIDEO_UPDATE(robokid)
 MACHINE_DRIVER_END
 
-
-/**************************************************************************
-  ROM loaders
-**************************************************************************/
 
 ROM_START( omegaf )
 	ROM_REGION( 0x48000, REGION_CPU1, 0 )						/* main CPU */
@@ -882,7 +837,7 @@ ROM_START( robokdj2 )
 ROM_END
 
 
-/*   ( YEAR  NAME      PARENT   MACHINE  INPUT    INIT      MONITOR COMPANY  FULLNAME                 FLAGS ) */
+/* ( YEAR  NAME      PARENT   MACHINE  INPUT    INIT      MONITOR COMPANY  FULLNAME                 FLAGS ) */
 GAME( 1988, robokid,  0,       robokid, robokid, 0,        ROT0,   "UPL",  "Atomic Robo-kid",                GAME_NO_COCKTAIL )
 GAME( 1988, robokidj, robokid, robokid, robokidj,0,        ROT0,   "UPL",  "Atomic Robo-kid (Japan, Set 1)", GAME_NO_COCKTAIL )
 GAME( 1988, robokdj2, robokid, robokid, robokidj,0,        ROT0,   "UPL",  "Atomic Robo-kid (Japan, Set 2)", GAME_NO_COCKTAIL )

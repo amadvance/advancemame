@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Parodius (Konami GX955) (c) 1990 Konami
-
-driver by Nicola Salmoria
-
-***************************************************************************/
+/*
+ * Parodius (Konami GX955) (c) 1990 Konami
+ *
+ * driver by Nicola Salmoria
+ */
 
 #include "driver.h"
 #include "cpu/konami/konami.h" /* for the callback and the firq irq definition */
@@ -116,8 +114,6 @@ static WRITE8_HANDLER( sound_arm_nmi_w )
 	timer_set(TIME_IN_USEC(50),0,nmi_callback);	/* kludge until the K053260 is emulated correctly */
 }
 
-/********************************************/
-
 static ADDRESS_MAP_START( parodius_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x07ff) AM_READ(bankedram_r)
 	AM_RANGE(0x0800, 0x1fff) AM_READ(MRA8_RAM)
@@ -166,12 +162,6 @@ static ADDRESS_MAP_START( parodius_writemem_sound, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xfc00, 0xfc2f) AM_WRITE(K053260_0_w)
 ADDRESS_MAP_END
 
-/***************************************************************************
-
-    Input Ports
-
-***************************************************************************/
-
 INPUT_PORTS_START( parodius )
 	PORT_START	/* PLAYER 1 INPUTS */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_START1 )
@@ -179,9 +169,9 @@ INPUT_PORTS_START( parodius )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)		// power-up
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)		// shoot
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)		// missile
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)		/* power-up */
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)		/* shoot */
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)		/* missile */
 
 	PORT_START	/* PLAYER 2 INPUTS */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_START2 )
@@ -227,7 +217,7 @@ INPUT_PORTS_START( parodius )
 	PORT_DIPSETTING(    0xb0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) )
-//  PORT_DIPSETTING(    0x00, "No Use" )
+/* PORT_DIPSETTING(    0x00, "No Use" ) */
 
 	PORT_START	/* DSW #2 */
 	PORT_DIPNAME( 0x03, 0x02, DEF_STR( Lives ) )
@@ -270,12 +260,6 @@ INPUT_PORTS_START( parodius )
 INPUT_PORTS_END
 
 
-
-/***************************************************************************
-
-    Machine Driver
-
-***************************************************************************/
 
 static struct K053260_interface k053260_interface =
 {
@@ -322,12 +306,6 @@ static MACHINE_DRIVER_START( parodius )
 	MDRV_SOUND_ROUTE(1, "right", 0.70)
 MACHINE_DRIVER_END
 
-/***************************************************************************
-
-  Game ROMs
-
-***************************************************************************/
-
 ROM_START( parodius )
 	ROM_REGION( 0x51000, REGION_CPU1, 0 ) /* code + banked roms + palette RAM */
 	ROM_LOAD( "955l01.bin", 0x10000, 0x20000, CRC(49a658eb) SHA1(dd53060c4da99b8e1f896ebfec572296ef2b5665) )
@@ -369,12 +347,6 @@ ROM_START( parodisj )
 	ROM_REGION( 0x80000, REGION_SOUND1, 0 ) /* 053260 samples */
 	ROM_LOAD( "955d04.bin", 0x00000, 0x80000, CRC(e671491a) SHA1(79e71cb5212eb7d14d3479b0734ea0270473a66d) )
 ROM_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 static void parodius_banking(int lines)
 {

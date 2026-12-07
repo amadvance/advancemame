@@ -1,20 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Paul Leaman
-/***************************************************************************
-
-  Capcom System 1
-  ===============
-
-  Driver provided by:
-  Paul Leaman (paul@vortexcomputing.demon.co.uk)
-
-  M680000 for game, Z80, YM-2151 and OKIM6295 for sound.
-
-  68000 clock speeds are unknown for all games (except where commented)
-
-merged Street Fighter Zero for MESS
-
-***************************************************************************/
+/*
+ *   Capcom System 1
+ *
+ *   Driver provided by:
+ *   Paul Leaman (paul@vortexcomputing.demon.co.uk)
+ *
+ *   M680000 for game, Z80, YM-2151 and OKIM6295 for sound.
+ *
+ *   68000 clock speeds are unknown for all games (except where commented)
+ *
+ * merged Street Fighter Zero for MESS
+ */
 
 #include "driver.h"
 
@@ -27,7 +24,9 @@ merged Street Fighter Zero for MESS
 /* Include the shared driver explicitly; its GAME entries are suppressed above. */
 #include "../../mame/drivers/cps1.c"
 
-/* this is to keep GCC from whining about unused statics */
+/**
+ * This is to keep GCC from whining about unused statics
+ */
 int dummy_function(void)
 {
 	return ((int)(FPTR)construct_forgottn) | ((int)(FPTR)construct_sf2) | ((int)(FPTR)construct_qsound);
@@ -37,12 +36,6 @@ void wof_decode(void)      { }
 void dino_decode(void)     { }
 void punisher_decode(void) { }
 void slammast_decode(void) { }
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 #define CODE_SIZE 0x200000
 
@@ -130,12 +123,6 @@ ROM_START( sfzch )
 	ROM_LOAD( "sfz19",         0x20000, 0x20000, CRC(3b5886d5) SHA1(7e1b7d40ef77b5df628dd663d45a9a13c742cf58))
 ROM_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
-/*	  YEAR	NAME	  PARENT	COMPAT	MACHINE   INPUT		INIT	CONFIG	COMPANY		FULLNAME */
+/* YEAR	NAME	  PARENT	COMPAT	MACHINE   INPUT		INIT	CONFIG	COMPANY		FULLNAME */
 CONS( 1995, sfzch,    0,        0,		cps1,	  sfzch,    cps1,	NULL,	"Capcom", "CPS Changer (Street Fighter ZERO)" , 0)
 

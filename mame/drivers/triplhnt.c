@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Stefan Jokisch
-/***************************************************************************
-
-Atari Triple Hunt Driver
-
-***************************************************************************/
+/*
+ * Atari Triple Hunt Driver
+ */
 
 #include "driver.h"
 #include "triplhnt.h"
@@ -103,9 +101,9 @@ static void triplhnt_update_misc(int offset)
 	coin_lockout_w(0, !(triplhnt_misc_flags & 0x08));
 	coin_lockout_w(1, !(triplhnt_misc_flags & 0x08));
 
-	discrete_sound_w(TRIPLHNT_SCREECH_EN, triplhnt_misc_flags & 0x04);	// screech
-	discrete_sound_w(TRIPLHNT_LAMP_EN, triplhnt_misc_flags & 0x02);	// Lamp is used to reset noise
-	discrete_sound_w(TRIPLHNT_BEAR_EN, triplhnt_misc_flags & 0x80);	// bear
+	discrete_sound_w(TRIPLHNT_SCREECH_EN, triplhnt_misc_flags & 0x04);	/* screech */
+	discrete_sound_w(TRIPLHNT_LAMP_EN, triplhnt_misc_flags & 0x02);	/* Lamp is used to reset noise */
+	discrete_sound_w(TRIPLHNT_BEAR_EN, triplhnt_misc_flags & 0x80);	/* bear */
 }
 
 

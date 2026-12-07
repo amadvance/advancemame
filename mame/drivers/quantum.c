@@ -1,49 +1,43 @@
 // license:BSD-3-Clause
 // copyright-holders:Hedley Rainnie, Aaron Giles, Couriersud, Paul Forgey
-/***************************************************************************
-
-    Atari Quantum hardware
-
-    driver by Paul Forgey, with some help from Aaron Giles
-
-    Games supported:
-        * Quantum
-
-    Known bugs:
-        * none at this time
-
-****************************************************************************
-
-    Memory map
-
-****************************************************************************
-
-    QUANTUM MEMORY MAP (per schem):
-
-    000000-003FFF   ROM0
-    004000-004FFF   ROM1
-    008000-00BFFF   ROM2
-    00C000-00FFFF   ROM3
-    010000-013FFF   ROM4
-
-    018000-01BFFF   RAM0
-    01C000-01CFFF   RAM1
-
-    940000          TRACKBALL
-    948000          SWITCHES
-    950000          COLORRAM
-    958000          CONTROL (LED and coin control)
-    960000-970000   RECALL (nvram read)
-    968000          VGRST (vector reset)
-    970000          VGGO (vector go)
-    978000          WDCLR (watchdog)
-    900000          NVRAM (nvram write)
-    840000          I/OS (sound and dip switches)
-    800000-801FFF   VMEM (vector display list)
-    940000          I/O (shematic label really - covered above)
-    900000          DTACK1
-
-***************************************************************************/
+/*
+ * Atari Quantum hardware
+ *
+ * driver by Paul Forgey, with some help from Aaron Giles
+ *
+ * Games supported:
+ *     * Quantum
+ *
+ * Known bugs:
+ *     * none at this time
+ *
+ * Memory map
+ *
+ * QUANTUM MEMORY MAP (per schem):
+ *
+ * 000000-003FFF   ROM0
+ * 004000-004FFF   ROM1
+ * 008000-00BFFF   ROM2
+ * 00C000-00FFFF   ROM3
+ * 010000-013FFF   ROM4
+ *
+ * 018000-01BFFF   RAM0
+ * 01C000-01CFFF   RAM1
+ *
+ * 940000          TRACKBALL
+ * 948000          SWITCHES
+ * 950000          COLORRAM
+ * 958000          CONTROL (LED and coin control)
+ * 960000-970000   RECALL (nvram read)
+ * 968000          VGRST (vector reset)
+ * 970000          VGGO (vector go)
+ * 978000          WDCLR (watchdog)
+ * 900000          NVRAM (nvram write)
+ * 840000          I/OS (sound and dip switches)
+ * 800000-801FFF   VMEM (vector display list)
+ * 940000          I/O (shematic label really - covered above)
+ * 900000          DTACK1
+ */
 
 #include "driver.h"
 #include "vidhrdw/vector.h"
@@ -51,12 +45,6 @@
 #include "sound/pokey.h"
 
 
-
-/*************************************
- *
- *  Inputs
- *
- *************************************/
 
 static READ16_HANDLER( switches_r )
 {
@@ -83,12 +71,6 @@ static READ8_HANDLER( input_2_r )
 
 
 
-/*************************************
- *
- *  LEDs/coin counters
- *
- *************************************/
-
 static WRITE16_HANDLER( led_w )
 {
 	if (ACCESSING_LSB)
@@ -111,12 +93,6 @@ static WRITE16_HANDLER( led_w )
 
 
 
-/*************************************
- *
- *  POKEY I/O
- *
- *************************************/
-
 static WRITE16_HANDLER( pokey_word_w )
 {
 	if (offset & 0x10) /* A5 selects chip */
@@ -135,12 +111,6 @@ static READ16_HANDLER( pokey_word_r )
 }
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x013fff) AM_READ(MRA16_ROM)
@@ -164,23 +134,19 @@ ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x958000, 0x958001) AM_WRITE(led_w)
 	AM_RANGE(0x960000, 0x960001) AM_WRITE(MWA16_NOP)	/* enable NVRAM? */
 	AM_RANGE(0x968000, 0x968001) AM_WRITE(avgdvg_reset_word_w)
-//  AM_RANGE(0x970000, 0x970001) AM_WRITE(avgdvg_go_w)
-//  AM_RANGE(0x978000, 0x978001) AM_WRITE(watchdog_reset_w)
+/*
+ * AM_RANGE(0x970000, 0x970001) AM_WRITE(avgdvg_go_w)
+ * AM_RANGE(0x978000, 0x978001) AM_WRITE(watchdog_reset_w)
+ */
 	/* the following is wrong, but it's the only way I found to fix the service mode */
 	AM_RANGE(0x978000, 0x978001) AM_WRITE(avgdvg_go_word_w)
 ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
-
 INPUT_PORTS_START( quantum )
 	PORT_START		/* IN0 */
-	/* YHALT here MUST BE ALWAYS 0  */
+	/* YHALT here MUST BE ALWAYS 0 */
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH,IPT_SPECIAL )	/* vg YHALT */
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN3 )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_START1 )
@@ -224,12 +190,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Sound definitions
- *
- *************************************/
-
 static struct POKEYinterface pokey_interface_1 =
 {
 	{ input_1_r,input_1_r,input_1_r,input_1_r,input_1_r,input_1_r,input_1_r,input_1_r }
@@ -241,12 +201,6 @@ static struct POKEYinterface pokey_interface_2 =
 };
 
 
-
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
 
 static MACHINE_DRIVER_START( quantum )
 
@@ -280,12 +234,6 @@ static MACHINE_DRIVER_START( quantum )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
 
 ROM_START( quantum )
 	ROM_REGION( 0x014000, REGION_CPU1, 0 )
@@ -344,12 +292,6 @@ ROM_START( quantump )
 ROM_END
 
 
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME( 1982, quantum,  0,       quantum, quantum, 0, ROT270, "Atari", "Quantum (rev 2)", 0 )
 GAME( 1982, quantum1, quantum, quantum, quantum, 0, ROT270, "Atari", "Quantum (rev 1)", 0 )

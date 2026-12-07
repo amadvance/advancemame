@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Couriersud
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -39,21 +35,18 @@ static rectangle desertdn_spritevisibleareaflip =
 };
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  bit 7 -- 220 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-        -- 220 ohm resistor  -- GREEN
-        -- 470 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 220 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-  bit 0 -- 1  kohm resistor  -- RED
-
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * bit 7 -- 220 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ *       -- 220 ohm resistor  -- GREEN
+ *       -- 470 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 220 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ * bit 0 -- 1  kohm resistor  -- RED
+ */
 PALETTE_INIT( thepit )
 {
 	int i;
@@ -97,11 +90,9 @@ PALETTE_INIT( thepit )
 }
 
 
-/***************************************************************************
-
- Super Mouse has 5 bits per gun for red and green and 4 bits for blue.
-
-***************************************************************************/
+/**
+ * Super Mouse has 5 bits per gun for red and green and 4 bits for blue.
+ */
 PALETTE_INIT( suprmous )
 {
 	int i;
@@ -162,8 +153,10 @@ WRITE8_HANDLER( intrepid_graphics_bank_select_w )
 
 READ8_HANDLER( thepit_input_port_0_r )
 {
-	/* Read either the real or the fake input ports depending on the
-       horizontal flip switch. (This is how the real PCB does it) */
+	/*
+	 * Read either the real or the fake input ports depending on the
+	 * horizontal flip switch. (This is how the real PCB does it)
+	 */
 	if (flip_screen_x)
 	{
 		return input_port_3_r(offset);
@@ -181,13 +174,11 @@ WRITE8_HANDLER( thepit_sound_enable_w )
 }
 
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 static void drawtiles(mame_bitmap *bitmap,int priority)
 {
 	int offs,spacechar=0;

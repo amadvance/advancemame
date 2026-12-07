@@ -1,15 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Robbbert
-/******************************************************************************
+/*
+ * Machine interface for Kaypro 2x
  *
- *	kaypro.c
- *
- *	Machine interface for Kaypro 2x
- *
- *	Juergen Buchmueller, July 1998
- *	Benjamin C. W. Sittler, July 1998 (new keyboard table)
- *
- ******************************************************************************/
+ * Juergen Buchmueller, July 1998
+ * Benjamin C. W. Sittler, July 1998 (new keyboard table)
+ */
 
 #include "driver.h"
 #include "includes/kaypro.h"
@@ -141,13 +137,13 @@ MACHINE_RESET( kaypro )
 	set_led_status(1, 0);
 }
 
-/******************************************************
- * vertical blank interrupt
+/**
+ * Vertical blank interrupt
  * used to scan keyboard; newly pressed keys
  * are stuffed into a keyboard buffer;
  * also drives keyboard LEDs and
  * and handles autorepeating keys
- ******************************************************/
+ */
 INTERRUPT_GEN( kaypro_interrupt )
 {
 	int mod, row, col, chg, new;

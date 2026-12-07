@@ -1,18 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Dan Boris, Fabio Priuli, Mike Saarna, Robert Tuccitto
-/***************************************************************************
-
-  a7800.c
-
-  Driver file to handle emulation of the Atari 7800.
-
-  Dan Boris
-
-	2002/05/13 kubecj	added more banks for bankswitching
-							added PAL machine description
-							changed clock to be precise
-
-***************************************************************************/
+/*
+ * Driver file to handle emulation of the Atari 7800.
+ *
+ * Dan Boris
+ *
+ *   2002/05/13 kubecj   added more banks for bankswitching
+ *                           added PAL machine description
+ *                           changed clock to be precise
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -244,7 +240,9 @@ static unsigned short a7800_colortable[] =
 };
 
 
-/* Initialise the palette */
+/**
+ * Initialise the palette
+ */
 static PALETTE_INIT(a7800)
 {
 
@@ -268,8 +266,11 @@ static PALETTE_INIT(a7800p)
 
 static MACHINE_DRIVER_START( a7800_ntsc )
 	/* basic machine hardware */
-	MDRV_CPU_ADD_TAG("main", M6502, CLK_NTSC)	/* 1.79Mhz (note: The clock switches to 1.19Mhz
-												 * when the TIA or RIOT are accessed) */
+	MDRV_CPU_ADD_TAG("main", M6502, CLK_NTSC)
+	/*
+	 * 1.79Mhz (note: The clock switches to 1.19Mhz
+	 * when the TIA or RIOT are accessed)
+	 */
 	MDRV_CPU_PROGRAM_MAP(a7800_mem, 0)
 	MDRV_CPU_VBLANK_INT(a7800_interrupt,262)
 
@@ -303,8 +304,11 @@ static MACHINE_DRIVER_START( a7800_pal )
 	MDRV_IMPORT_FROM( a7800_ntsc )
 
 	/* basic machine hardware */
-	MDRV_CPU_REPLACE("main", M6502, CLK_PAL)	/* 1.79Mhz (note: The clock switches to 1.19Mhz
-												 * when the TIA or RIOT are accessed) */
+	MDRV_CPU_REPLACE("main", M6502, CLK_PAL)
+	/*
+	 * 1.79Mhz (note: The clock switches to 1.19Mhz
+	 * when the TIA or RIOT are accessed)
+	 */
 	MDRV_CPU_VBLANK_INT(a7800_interrupt,312)
 	MDRV_FRAMES_PER_SECOND(50)
 	MDRV_SCREEN_SIZE(640,312)
@@ -318,22 +322,16 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START (a7800)
     ROM_REGION(0x30000,REGION_CPU1,0)
     ROM_LOAD ("7800.rom", 0xf000, 0x1000, CRC(5d13730c) SHA1(d9d134bb6b36907c615a594cc7688f7bfcef5b43))
-/*      ROM_LOAD ("7800a.rom", 0xc000, 0x4000, CRC(649913e5)) */
+/* ROM_LOAD ("7800a.rom", 0xc000, 0x4000, CRC(649913e5)) */
 
 ROM_END
 
 ROM_START (a7800p)
     ROM_REGION(0x30000,REGION_CPU1,0)
-    //ROM_LOAD ("7800pal.rom", 0xF000, 0x1000, CRC(d5b61170 ))
+    /* ROM_LOAD ("7800pal.rom", 0xF000, 0x1000, CRC(d5b61170 )) */
     ROM_LOAD ("7800pal.rom", 0xc000, 0x4000, CRC(d5b61170) SHA1(5a140136a16d1d83e4ff32a19409ca376a8df874))
 ROM_END
 
@@ -342,15 +340,15 @@ static void a7800_ntsc_cartslot_getinfo(const device_class *devclass, UINT32 sta
 	/* cartslot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 		case DEVINFO_INT_MUST_BE_LOADED:				info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_a7800_cart; break;
 		case DEVINFO_PTR_PARTIAL_HASH:					info->partialhash = a7800_partialhash; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "a78"); break;
 
 		default:										cartslot_device_getinfo(devclass, state, info); break;
@@ -366,15 +364,15 @@ static void a7800_pal_cartslot_getinfo(const device_class *devclass, UINT32 stat
 	/* cartslot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 		case DEVINFO_INT_MUST_BE_LOADED:				info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_a7800_cart; break;
 		case DEVINFO_PTR_PARTIAL_HASH:					info->partialhash = a7800_partialhash; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "a78"); break;
 
 		default:										cartslot_device_getinfo(devclass, state, info); break;
@@ -385,12 +383,6 @@ SYSTEM_CONFIG_START(a7800_pal)
 	CONFIG_DEVICE(a7800_pal_cartslot_getinfo)
 SYSTEM_CONFIG_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
-/*    YEAR  NAME      PARENT    COMPAT	MACHINE		INPUT     INIT			CONFIG		COMPANY   FULLNAME */
+/* YEAR  NAME      PARENT    COMPAT	MACHINE		INPUT     INIT			CONFIG		COMPANY   FULLNAME */
 CONS( 1986, a7800,    0,        0,		a7800_ntsc,	a7800,    a7800_ntsc,	a7800_ntsc,	"Atari",  "Atari 7800 (NTSC)" , 0)
 CONS( 1986, a7800p,   a7800,    0,		a7800_pal,	a7800,    a7800_pal,	a7800_pal,	"Atari",  "Atari 7800 (PAL)" , 0)

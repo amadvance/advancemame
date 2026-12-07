@@ -1,21 +1,21 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese, Roberto Fresca
-/* Forte Card */
+/*
+ * Forte Card
+ */
 
 /*
-
-Forte Card (POKER GAME)
-
-CPU  SGS Z8400AB1 (Z80ACPU)
-VIDEO CM607P
-PIO M5L8255AP
-snd ay38910/P (microchip)
-+ 8251A
-
-RAM 6116 + GOLDSTAR GM76C256ALL-70
-dip 1X8
-
-*/
+ * Forte Card (POKER GAME)
+ *
+ * CPU  SGS Z8400AB1 (Z80ACPU)
+ * VIDEO CM607P
+ * PIO M5L8255AP
+ * snd ay38910/P (microchip)
+ * + 8251A
+ *
+ * RAM 6116 + GOLDSTAR GM76C256ALL-70
+ * dip 1X8
+ */
 
 
 
@@ -41,7 +41,7 @@ static ADDRESS_MAP_START( fortecar_ports, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
 	AM_RANGE(0x40, 0x40) AM_WRITE(MWA8_NOP)
 	AM_RANGE(0x41, 0x41) AM_WRITE(MWA8_NOP)
-//  AM_RANGE(0x62, 0x62) AM_READ(fortecar_read62) // nvram eeprom?
+/* AM_RANGE(0x62, 0x62) AM_READ(fortecar_read62) // nvram eeprom? */
 ADDRESS_MAP_END
 
 

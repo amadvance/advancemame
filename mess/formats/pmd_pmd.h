@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Sandro Ronco
-/*********************************************************************
-
-	pmd_pmd.h
-
-	Format code for PMD-85 casette files
-
-*********************************************************************/
+/*
+ * Format code for PMD-85 casette files
+ */
 
 #ifndef PMD_PMD_H
 #define PMD_PMD_H

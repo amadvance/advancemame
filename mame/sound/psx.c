@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:smf
-/***************************************************************************
-
-    PSX SPU
-
-    CXD2922BQ/CXD2925Q
-
-    preliminary version by smf.
-
-***************************************************************************/
+/*
+ * PSX SPU
+ *
+ * CXD2922BQ/CXD2925Q
+ *
+ * preliminary version by smf.
+ */
 
 #include <stdarg.h>
 #include "sndintrf.h"
@@ -122,7 +120,9 @@ INLINE int limit( int v )
 #define ADSR_SUSTAIN ( 3 )
 #define ADSR_RELEASE ( 4 )
 
-/* advance one envelope rate: returns new level */
+/**
+ * Advance one envelope rate: returns new level
+ */
 INLINE int adsr_rate( struct psxinfo *chip, int n_channel, int n_level, int n_exp, int n_decrease, int n_shift, int n_step )
 {
 	int n_cycles = 1 << ( n_shift > 11 ? n_shift - 11 : 0 );
@@ -797,10 +797,6 @@ WRITE32_HANDLER( psx_spu_w )
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void psxspu_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -814,15 +810,15 @@ void psxspu_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = psxspu_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = psxspu_start;				break;
 		case SNDINFO_PTR_STOP:							/* Nothing */							break;
 		case SNDINFO_PTR_RESET:							/* Nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "SPU";						break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Sony custom";				break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

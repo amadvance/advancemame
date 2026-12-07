@@ -1,8 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/* This is a basic disc image format.
-Each driver which uses this must use basicdsk_set_geometry, so that
-the data will be accessed correctly */
+/*
+ * This is a basic disc image format.
+ * Each driver which uses this must use basicdsk_set_geometry, so that
+ * the data will be accessed correctly
+ */
 
 
 /* THIS DISK IMAGE CODE USED TO BE PART OF THE WD179X EMULATION, EXTRACTED INTO THIS FILE */
@@ -48,9 +50,11 @@ typedef struct
 
 	int		track_divider;			/* 2 if using a 40-track image in a 80-track drive, 1 otherwise */
 
-	/* a bit for each sector in the image. If the bit is set, this sector
-	has a deleted data address mark. If the bit is not set, this sector
-	has a data address mark */
+	/*
+	 * a bit for each sector in the image. If the bit is set, this sector
+	 * has a deleted data address mark. If the bit is not set, this sector
+	 * has a data address mark
+	 */
 	UINT8	*ddam_map;
 	unsigned long ddam_map_size;
 
@@ -90,7 +94,9 @@ int device_init_basicdsk_floppy(mess_image *image)
 	return floppy_drive_init(image, &basicdsk_floppy_interface);
 }
 
-/* attempt to insert a disk into the drive specified with id */
+/**
+ * Attempt to insert a disk into the drive specified with id
+ */
 int device_load_basicdsk_floppy(mess_image *image, mame_file *file)
 {
 	basicdsk *w = get_basicdsk(image);
@@ -101,8 +107,10 @@ int device_load_basicdsk_floppy(mess_image *image, mame_file *file)
 	/* this will be setup in the set_geometry function */
 	w->ddam_map = NULL;
 
-	/* the following line is unsafe, but floppy_drives_init assumes we start on track 0,
-	so we need to reflect this */
+	/*
+	 * the following line is unsafe, but floppy_drives_init assumes we start on track 0,
+	 * so we need to reflect this
+	 */
 	w->track = 0;
 
 	floppy_drive_set_disk_image_interface(image, &basicdsk_floppy_interface);
@@ -117,8 +125,10 @@ void device_unload_basicdsk_floppy(mess_image *image)
 	w->mode = 0;
 }
 
-/* set data mark/deleted data mark for the sector specified. If ddam!=0, the sector will
-have a deleted data mark, if ddam==0, the sector will have a data mark */
+/**
+ * Set data mark/deleted data mark for the sector specified. If ddam!=0, the sector will
+ * have a deleted data mark, if ddam==0, the sector will have a data mark
+ */
 void basicdsk_set_ddam(mess_image *img, UINT8 physical_track, UINT8 physical_side, UINT8 sector_id,UINT8 ddam)
 {
 	unsigned long ddam_bit_offset, ddam_bit_index, ddam_byte_offset;
@@ -153,7 +163,9 @@ void basicdsk_set_ddam(mess_image *img, UINT8 physical_track, UINT8 physical_sid
 	}
 }
 
-/* get dam state for specified sector */
+/**
+ * Get dam state for specified sector
+ */
 static int basicdsk_get_ddam(mess_image *img, UINT8 physical_track, UINT8 physical_side, UINT8 sector_id)
 {
 	unsigned long ddam_bit_offset, ddam_bit_index, ddam_byte_offset;
@@ -187,8 +199,10 @@ void basicdsk_set_calcoffset(mess_image *img, unsigned long (*calcoffset)(UINT8 
 	pDisk->calcoffset = calcoffset;
 }
 
-/* dir_sector is a relative offset from the start of the disc,
-dir_length is a relative offset from the start of the disc */
+/**
+ * dir_sector is a relative offset from the start of the disc,
+ * dir_length is a relative offset from the start of the disc
+ */
 void basicdsk_set_geometry(mess_image *img, UINT8 tracks, UINT8 heads, UINT8 sec_per_track, UINT16 sector_length, UINT8 first_sector_id, UINT16 offset_track_zero, int track_skipping)
 {
 	unsigned long N;
@@ -231,8 +245,10 @@ void basicdsk_set_geometry(mess_image *img, UINT8 tracks, UINT8 heads, UINT8 sec
 			ShiftCount++;
 		}
 
-		/* get left-shift required to shift 1 to this
-		power of 2 */
+		/*
+		 * get left-shift required to shift 1 to this
+		 * power of 2
+		 */
 
 		pDisk->N = (31 - ShiftCount)-7;
 	}
@@ -243,7 +259,9 @@ void basicdsk_set_geometry(mess_image *img, UINT8 tracks, UINT8 heads, UINT8 sec
 }
 
 
-/* seek to track/head/sector relative position in image file */
+/**
+ * Seek to track/head/sector relative position in image file
+ */
 static int basicdsk_seek(basicdsk * w, UINT8 t, UINT8 h, UINT8 s)
 {
 	unsigned long offset;
@@ -373,18 +391,18 @@ void legacybasicdsk_device_getinfo(const device_class *devclass, UINT32 state, u
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:						info->i = IO_FLOPPY; break;
 		case DEVINFO_INT_READABLE:					info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:					info->i = 1; break;
 		case DEVINFO_INT_CREATABLE:					info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:						info->init = device_init_basicdsk_floppy; break;
 		case DEVINFO_PTR_UNLOAD:					info->unload = device_unload_basicdsk_floppy; break;
 		case DEVINFO_PTR_STATUS: break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_DEV_FILE:					strcpy(info->s = device_temp_str(), __FILE__); break;
 	}
 }

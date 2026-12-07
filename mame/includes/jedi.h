@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Dan Boris, Aaron Giles
-/*************************************************************************
-
-    Atari Return of the Jedi hardware
-
-*************************************************************************/
-
-/*----------- defined in vidhrdw/jedi.c -----------*/
+/*
+ * Atari Return of the Jedi hardware
+ */
 
 extern UINT8 *jedi_PIXIRAM;
 extern UINT8 *jedi_backgroundram;

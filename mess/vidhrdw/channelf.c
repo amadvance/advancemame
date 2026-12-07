@@ -35,7 +35,9 @@ static UINT16 colormap[] = {
 	LTGREEN, BLUE,  RED,   GREEN,
 };
 
-/* Initialise the palette */
+/**
+ * Initialise the palette
+ */
 PALETTE_INIT( channelf )
 {
 	palette_set_colors(0, channelf_palette, sizeof(channelf_palette) / 3);
@@ -50,8 +52,8 @@ VIDEO_START( channelf )
 
 static int recalc_palette_offset(int reg1, int reg2)
 {
-	/* Note: This is based on the decoding they used to   */
-	/*       determine which palette this line is using   */
+	/* Note: This is based on the decoding they used to */
+	/* determine which palette this line is using */
 
 	return ((reg2&0x2)|(reg1>>1)) << 2;
 }

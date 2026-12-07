@@ -35,9 +35,6 @@ void filter_state_free(filter_state* s) {
 	free(s);
 }
 
-/****************************************************************************/
-/* FIR */
-
 filter_real filter_compute(filter* f, filter_state* s) {
 	unsigned order = f->order;
 	unsigned midorder = f->order / 2;
@@ -145,7 +142,7 @@ void filter2_setup(int type, double fc, double d, double gain,
 	double two_over_T_squared = two_over_T * two_over_T;
 
 	/* calculate digital filter coefficents */
-	/*w = 2.0*M_PI*fc; no pre-warping */
+	/* w = 2.0*M_PI*fc; no pre-warping */
 	w = Machine->sample_rate*2.0*tan(M_PI*fc/Machine->sample_rate); /* pre-warping */
 	w_squared = w*w;
 
@@ -180,7 +177,9 @@ void filter2_setup(int type, double fc, double d, double gain,
 }
 
 
-/* Reset the input/output voltages to 0. */
+/**
+ * Reset the input/output voltages to 0.
+ */
 void filter2_reset(struct filter2_context *filter)
 {
 	filter->x0 = 0;
@@ -192,7 +191,9 @@ void filter2_reset(struct filter2_context *filter)
 }
 
 
-/* Step the filter. */
+/**
+ * Step the filter.
+ */
 void filter2_step(struct filter2_context *filter)
 {
 	filter->y0 = -filter->a1 * filter->y1 - filter->a2 * filter->y2 +
@@ -204,7 +205,9 @@ void filter2_step(struct filter2_context *filter)
 }
 
 
-/* Setup a filter2 structure based on an op-amp multipole bandpass circuit. */
+/**
+ * Setup a filter2 structure based on an op-amp multipole bandpass circuit.
+ */
 void filter_opamp_m_bandpass_setup(double r1, double r2, double r3, double c1, double c2,
 					struct filter2_context *filter)
 {

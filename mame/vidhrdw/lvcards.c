@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari, Curt Coder
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -47,7 +43,7 @@ PALETTE_INIT( ponttehk )
 	}
 }
 
-PALETTE_INIT( lvcards ) //Ever so slightly different, but different enough.
+PALETTE_INIT( lvcards ) /* Ever so slightly different, but different enough. */
 {
 	int i;
 

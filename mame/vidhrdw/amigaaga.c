@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Mariusz Wojcieszek, Ernesto Corvi
-/* Amiga Advanced Graphics Architecture */
+/*
+ * Amiga Advanced Graphics Architecture
+ */
 
 
 

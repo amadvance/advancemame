@@ -1,10 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
 /*
-	Calcune (Japan, prototype)
-	Two Sega 315-5660-02 VDPs, HD68HC000CP8 and YMZ280B-F.
-	The TMPZ84C00AU-6 on the board is unused by this program.
-*/
+ * Calcune (Japan, prototype)
+ * Two Sega 315-5660-02 VDPs, HD68HC000CP8 and YMZ280B-F.
+ * The TMPZ84C00AU-6 on the board is unused by this program.
+ */
 
 #include "driver.h"
 #include "calcune.h"

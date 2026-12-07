@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-	mz_cas.h
-
-	Format code for MZ700 casette files
-
-*********************************************************************/
+/*
+ * Format code for MZ700 casette files
+ */
 
 #ifndef MZ_CAS_H
 #define MZ_CAS_H

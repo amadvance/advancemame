@@ -1,23 +1,21 @@
 // license:BSD-3-Clause
 // copyright-holders:Paul Hampson, Nicola Salmoria
-/***************************************************************************
-
-Super Dodgeball / Nekketsu Koukou Dodgeball Bu
-
-briver by Paul Hampson and Nicola Salmoria
-
-TODO:
-- sprite lag (the real game has quite a bit of lag too)
-- rowscroll (not used expect for status display)
-- double-tap tolerance
-
-Notes:
-- there's probably a 63701 on the board, used for protection. It is checked
-  on startup and then just used to read the input ports. It doesn't return
-  the ports verbatim, it adds further processing, setting flags when the
-  player double-taps in one direction to run.(updated to edge-triggering)
-
-***************************************************************************/
+/*
+ * Super Dodgeball / Nekketsu Koukou Dodgeball Bu
+ *
+ * briver by Paul Hampson and Nicola Salmoria
+ *
+ * TODO:
+ * - sprite lag (the real game has quite a bit of lag too)
+ * - rowscroll (not used expect for status display)
+ * - double-tap tolerance
+ *
+ * Notes:
+ * - there's probably a 63701 on the board, used for protection. It is checked
+ *   on startup and then just used to read the input ports. It doesn't return
+ *   the ports verbatim, it adds further processing, setting flags when the
+ *   player double-taps in one direction to run.(updated to edge-triggering)
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -38,9 +36,9 @@ WRITE8_HANDLER( spdodgeb_videoram_w );
 /* private globals */
 static int toggle=0;
 static int adpcm_pos[2],adpcm_end[2],adpcm_idle[2];
-/* end of private globals */
-
-
+/**
+ * End of private globals
+ */
 static WRITE8_HANDLER( sound_command_w )
 {
 	soundlatch_w(offset,data);
@@ -109,7 +107,7 @@ static void mcu63705_update_inputs(void)
 #define A 0x10
 #define D 0x20
 
-	static UINT8 tapc[4] = {0,0,0,0};	// R1, R2, L1, L2
+	static UINT8 tapc[4] = {0,0,0,0};	/* R1, R2, L1, L2 */
 	static UINT8 last_port[2] = {0,0};
 	static UINT8 last_dash[2] = {0,0};
 	UINT8 curr_port[2];
@@ -207,12 +205,13 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x0fff) AM_WRITE(MWA8_RAM)
 	AM_RANGE(0x1000, 0x10ff) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram) AM_SIZE(&spriteram_size)
 	AM_RANGE(0x2000, 0x2fff) AM_WRITE(spdodgeb_videoram_w) AM_BASE(&spdodgeb_videoram)
-//  AM_RANGE(0x3000, 0x3000) AM_WRITE(MWA8_RAM)
-//  AM_RANGE(0x3001, 0x3001) AM_WRITE(MWA8_RAM)
+/*
+ * AM_RANGE(0x3000, 0x3000) AM_WRITE(MWA8_RAM)
+ * AM_RANGE(0x3001, 0x3001) AM_WRITE(MWA8_RAM)
+ */
 	AM_RANGE(0x3002, 0x3002) AM_WRITE(sound_command_w)
-//  AM_RANGE(0x3003, 0x3003) AM_WRITE(MWA8_RAM)
+/* AM_RANGE(0x3003, 0x3003) AM_WRITE(MWA8_RAM) */
 	AM_RANGE(0x3004, 0x3004) AM_WRITE(spdodgeb_scrollx_lo_w)
-//  AM_RANGE(0x3005, 0x3005) AM_WRITE(MWA8_RAM) /* mcu63701_output_w */
 	AM_RANGE(0x3006, 0x3006) AM_WRITE(spdodgeb_ctrl_w)	/* scroll hi, flip screen, bank switch, palette select */
 	AM_RANGE(0x3800, 0x3800) AM_WRITE(mcu63701_w)
 	AM_RANGE(0x4000, 0xffff) AM_WRITE(MWA8_ROM)

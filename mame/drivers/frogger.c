@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Couriersud,Stephane Humbert
-/***************************************************************************
-
- Frogger hardware
-
-***************************************************************************/
+/*
+ * Frogger hardware
+ */
 
 #include "driver.h"
 #include "galaxian.h"
@@ -138,12 +136,6 @@ static MACHINE_DRIVER_START( frogger )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.33)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( frogger )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */

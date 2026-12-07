@@ -1,11 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert
 /*
-    Differences from MAME:
-
-    Written in C. Declarations shared by drivers/model1.c, machine/model1.c and
-    vidhrdw/model1.c.
-*/
+ * Differences from MAME:
+ *
+ * Written in C. Declarations shared by drivers/model1.c, machine/model1.c and
+ * vidhrdw/model1.c.
+ */
 
 #ifndef MODEL1_H
 #define MODEL1_H

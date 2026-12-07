@@ -1,17 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-  This file contains functions to emulate the sound hardware found on
-  Scramble type boards.
-
-  There are two types, one has 2 AY8910's and the other one has one of the
-  AY8910's removed.  Interestingly, it appears that the one AY8910 version
-  came after the 2 AY8910 one.  This is supported by the fact that in the
-  one 8190 version, the filter system uses bits 6-11, while bits 0-5 are
-  left unused.
-
-***************************************************************************/
+/*
+ * This file contains functions to emulate the sound hardware found on
+ * Scramble type boards.
+ *
+ * There are two types, one has 2 AY8910's and the other one has one of the
+ * AY8910's removed.  Interestingly, it appears that the one AY8910 version
+ * came after the 2 AY8910 one.  This is supported by the fact that in the
+ * one 8190 version, the filter system uses bits 6-11, while bits 0-5 are
+ * left unused.
+ */
 
 
 #include "driver.h"
@@ -22,22 +20,22 @@
 #include "includes/galaxian.h"
 
 
-/* The timer clock in Scramble which feeds the upper 4 bits of          */
-/* AY-3-8910 port A is based on the same clock                          */
-/* feeding the sound CPU Z80.  It is a divide by                        */
-/* 5120, formed by a standard divide by 512,                            */
-/* followed by a divide by 10 using a 4 bit                             */
-/* bi-quinary count sequence. (See LS90 data sheet                      */
-/* for an example).                                                     */
+/* The timer clock in Scramble which feeds the upper 4 bits of */
+/* AY-3-8910 port A is based on the same clock */
+/* feeding the sound CPU Z80.  It is a divide by */
+/* 5120, formed by a standard divide by 512, */
+/* followed by a divide by 10 using a 4 bit */
+/* bi-quinary count sequence. (See LS90 data sheet */
+/* for an example). */
 /*                                                                      */
-/* Bit 4 comes from the output of the divide by 1024                    */
-/*       0, 1, 0, 1, 0, 1, 0, 1, 0, 1                                   */
-/* Bit 5 comes from the QC output of the LS90 producing a sequence of   */
-/*       0, 0, 1, 1, 0, 0, 1, 1, 1, 0                                   */
-/* Bit 6 comes from the QD output of the LS90 producing a sequence of   */
-/*       0, 0, 0, 0, 1, 0, 0, 0, 0, 1                                   */
-/* Bit 7 comes from the QA output of the LS90 producing a sequence of   */
-/*       0, 0, 0, 0, 0, 1, 1, 1, 1, 1                                   */
+/* Bit 4 comes from the output of the divide by 1024 */
+/* 0, 1, 0, 1, 0, 1, 0, 1, 0, 1 */
+/* Bit 5 comes from the QC output of the LS90 producing a sequence of */
+/* 0, 0, 1, 1, 0, 0, 1, 1, 1, 0 */
+/* Bit 6 comes from the QD output of the LS90 producing a sequence of */
+/* 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 */
+/* Bit 7 comes from the QA output of the LS90 producing a sequence of */
+/* 0, 0, 0, 0, 0, 1, 1, 1, 1, 1 */
 
 static int scramble_timer[10] =
 {
@@ -64,22 +62,22 @@ READ8_HANDLER( scramble_portB_r )
 
 
 
-/* The timer clock in Frogger which feeds the upper 4 bits of           */
-/* AY-3-8910 port A is based on the same clock                          */
-/* feeding the sound CPU Z80.  It is a divide by                        */
-/* 5120, formed by a standard divide by 512,                            */
-/* followed by a divide by 10 using a 4 bit                             */
-/* bi-quinary count sequence. (See LS90 data sheet                      */
-/* for an example).                                                     */
+/* The timer clock in Frogger which feeds the upper 4 bits of */
+/* AY-3-8910 port A is based on the same clock */
+/* feeding the sound CPU Z80.  It is a divide by */
+/* 5120, formed by a standard divide by 512, */
+/* followed by a divide by 10 using a 4 bit */
+/* bi-quinary count sequence. (See LS90 data sheet */
+/* for an example). */
 /*                                                                      */
-/* Bit 4 comes from the output of the divide by 1024                    */
-/*       0, 1, 0, 1, 0, 1, 0, 1, 0, 1                                   */
-/* Bit 3 comes from the QC output of the LS90 producing a sequence of   */
-/*       0, 0, 1, 1, 0, 0, 1, 1, 1, 0                                   */
-/* Bit 6 comes from the QD output of the LS90 producing a sequence of   */
-/*       0, 0, 0, 0, 1, 0, 0, 0, 0, 1                                   */
-/* Bit 7 comes from the QA output of the LS90 producing a sequence of   */
-/*       0, 0, 0, 0, 0, 1, 1, 1, 1, 1                                   */
+/* Bit 4 comes from the output of the divide by 1024 */
+/* 0, 1, 0, 1, 0, 1, 0, 1, 0, 1 */
+/* Bit 3 comes from the QC output of the LS90 producing a sequence of */
+/* 0, 0, 1, 1, 0, 0, 1, 1, 1, 0 */
+/* Bit 6 comes from the QD output of the LS90 producing a sequence of */
+/* 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 */
+/* Bit 7 comes from the QA output of the LS90 producing a sequence of */
+/* 0, 0, 0, 0, 0, 1, 1, 1, 1, 1 */
 
 static int frogger_timer[10] =
 {
@@ -139,9 +137,11 @@ WRITE8_HANDLER( froggrmc_sh_irqtrigger_w )
 
 static int scramble_sh_irq_callback(int irqline)
 {
-	/* interrupt acknowledge clears the flip-flop --
-       we need to pulse the CLR line because MAME's core never clears this
-       line, only asserts it */
+	/*
+	 * interrupt acknowledge clears the flip-flop --
+	 * we need to pulse the CLR line because MAME's core never clears this
+	 * line, only asserts it
+	 */
 	TTL7474_clear_w(2, 0);
 	TTL7474_update(2);
 
@@ -153,9 +153,11 @@ static int scramble_sh_irq_callback(int irqline)
 
 static int sfx_sh_irq_callback(int irqline)
 {
-	/* interrupt acknowledge clears the flip-flop --
-       we need to pulse the CLR line because MAME's core never clears this
-       line, only asserts it */
+	/*
+	 * interrupt acknowledge clears the flip-flop --
+	 * we need to pulse the CLR line because MAME's core never clears this
+	 * line, only asserts it
+	 */
 	TTL7474_clear_w(3, 0);
 	TTL7474_update(3);
 

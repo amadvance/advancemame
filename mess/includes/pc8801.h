@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese
-/***************************************************************************
-
-	includes/pc8801.h
-
-	NEC PC-8801 series driver
-
-***************************************************************************/
+/*
+ * NEC PC-8801 series driver
+ */
 
 #ifndef _PC8801_H_
 #define _PC8801_H_

@@ -5,13 +5,13 @@
 #include "formats/basicdsk.h"
 #include "formats/coco_dsk.h"
 
-/* ----------------------------------------------------------------------- 
- * JV1 (Jeff Vavasour 1) format                                         
- *                                                                         
- * Used by Jeff Vavasour's TRS-80 Emulators                                  
+/*
+ * JV1 (Jeff Vavasour 1) format
+ *
+ * Used by Jeff Vavasour's TRS-80 Emulators
  *
  * Very straight basic disk; 1 head, 10 sectors, 256 sector length
- * ----------------------------------------------------------------------- */
+ */
 
 #define TRS80_JV1_HEADS				1
 #define TRS80_JV1_SECTORS			10
@@ -54,8 +54,6 @@ static floperr_t trs80_jv1_construct(floppy_image *floppy, option_resolution *pa
 }
 
 
-
-/* ----------------------------------------------------------------------- */
 
 FLOPPY_OPTIONS_START( trs80 )
 	FLOPPY_OPTION( trs80_jv1, "dsk\0",			"TRS-80 JV1 disk image",	trs80_jv1_identify,	trs80_jv1_construct,

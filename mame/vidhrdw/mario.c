@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mirko Buffoni
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -14,26 +10,24 @@ static UINT8 gfx_bank, palette_bank;
 
 static tilemap *bg_tilemap;
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Mario Bros. has a 512x8 palette PROM; interstingly, bytes 0-255 contain an
-  inverted palette, as other Nintendo games like Donkey Kong, while bytes
-  256-511 contain a non inverted palette. This was probably done to allow
-  connection to both the special Nintendo and a standard monitor.
-  The palette PROM is connected to the RGB output this way:
-
-  bit 7 -- 220 ohm resistor -- inverter  -- RED
-        -- 470 ohm resistor -- inverter  -- RED
-        -- 1  kohm resistor -- inverter  -- RED
-        -- 220 ohm resistor -- inverter  -- GREEN
-        -- 470 ohm resistor -- inverter  -- GREEN
-        -- 1  kohm resistor -- inverter  -- GREEN
-        -- 220 ohm resistor -- inverter  -- BLUE
-  bit 0 -- 470 ohm resistor -- inverter  -- BLUE
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Mario Bros. has a 512x8 palette PROM; interstingly, bytes 0-255 contain an
+ * inverted palette, as other Nintendo games like Donkey Kong, while bytes
+ * 256-511 contain a non inverted palette. This was probably done to allow
+ * connection to both the special Nintendo and a standard monitor.
+ * The palette PROM is connected to the RGB output this way:
+ *
+ * bit 7 -- 220 ohm resistor -- inverter  -- RED
+ *       -- 470 ohm resistor -- inverter  -- RED
+ *       -- 1  kohm resistor -- inverter  -- RED
+ *       -- 220 ohm resistor -- inverter  -- GREEN
+ *       -- 470 ohm resistor -- inverter  -- GREEN
+ *       -- 1  kohm resistor -- inverter  -- GREEN
+ *       -- 220 ohm resistor -- inverter  -- BLUE
+ * bit 0 -- 470 ohm resistor -- inverter  -- BLUE
+ */
 PALETTE_INIT( mario )
 {
 	int i;

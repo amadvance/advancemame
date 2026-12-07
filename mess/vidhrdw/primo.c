@@ -1,14 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Krzysztof Strzecha
-/***************************************************************************
-
-  primo.c
-
-  Functions to emulate the video hardware of Primo.
-
-  Krzysztof Strzecha
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of Primo.
+ *
+ * Krzysztof Strzecha
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"

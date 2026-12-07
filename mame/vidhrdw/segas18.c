@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Sega System 18 hardware
-
-***************************************************************************/
+/*
+ * Sega System 18 hardware
+ */
 
 #include "driver.h"
 #include "segaic16.h"
@@ -12,21 +10,9 @@
 
 
 
-/*************************************
- *
- *  Debugging
- *
- *************************************/
-
 #define DEBUG_VDP				(0)
 
 
-
-/*************************************
- *
- *  Statics
- *
- *************************************/
 
 static mame_bitmap *tempbitmap;
 
@@ -36,22 +22,10 @@ static UINT8 vdp_mixing;
 
 
 
-/*************************************
- *
- *  Prototypes
- *
- *************************************/
-
 extern int start_system18_vdp(void);
 extern void update_system18_vdp(mame_bitmap *bitmap, const rectangle *cliprect);
 
 
-
-/*************************************
- *
- *  Video startup
- *
- *************************************/
 
 VIDEO_START( system18 )
 {
@@ -78,12 +52,6 @@ VIDEO_START( system18 )
 }
 
 
-
-/*************************************
- *
- *  Miscellaneous setters
- *
- *************************************/
 
 void system18_set_grayscale(int enable)
 {
@@ -124,12 +92,6 @@ void system18_set_vdp_mixing(int mixing)
 
 
 
-/*************************************
- *
- *  VDP drawing
- *
- *************************************/
-
 static void draw_vdp(mame_bitmap *bitmap, const rectangle *cliprect, int priority)
 {
 	int x, y;
@@ -154,47 +116,41 @@ static void draw_vdp(mame_bitmap *bitmap, const rectangle *cliprect, int priorit
 
 
 
-/*************************************
- *
- *  Video update
- *
- *************************************/
-
 VIDEO_UPDATE( system18 )
 {
 	int vdppri, vdplayer;
 
 /*
-    Current understanding of VDP mixing:
-
-    mixing = 0x00:
-        astorm: layer = 0, pri = 0x00 or 0x01
-        lghost: layer = 0, pri = 0x00 or 0x01
-
-    mixing = 0x01:
-        ddcrew: layer = 0, pri = 0x00 or 0x01 or 0x02
-
-    mixing = 0x02:
-        never seen
-
-    mixing = 0x03:
-        ddcrew: layer = 1, pri = 0x00 or 0x01 or 0x02
-
-    mixing = 0x04:
-        astorm: layer = 2 or 3, pri = 0x00 or 0x01 or 0x02
-        mwalk:  layer = 2 or 3, pri = 0x00 or 0x01 or 0x02
-
-    mixing = 0x05:
-        ddcrew: layer = 2, pri = 0x04
-        wwally: layer = 2, pri = 0x04
-
-    mixing = 0x06:
-        never seen
-
-    mixing = 0x07:
-        cltchitr: layer = 1 or 2 or 3, pri = 0x02 or 0x04 or 0x08
-        mwalk:    layer = 3, pri = 0x04 or 0x08
-*/
+ * Current understanding of VDP mixing:
+ *
+ * mixing = 0x00:
+ *     astorm: layer = 0, pri = 0x00 or 0x01
+ *     lghost: layer = 0, pri = 0x00 or 0x01
+ *
+ * mixing = 0x01:
+ *     ddcrew: layer = 0, pri = 0x00 or 0x01 or 0x02
+ *
+ * mixing = 0x02:
+ *     never seen
+ *
+ * mixing = 0x03:
+ *     ddcrew: layer = 1, pri = 0x00 or 0x01 or 0x02
+ *
+ * mixing = 0x04:
+ *     astorm: layer = 2 or 3, pri = 0x00 or 0x01 or 0x02
+ *     mwalk:  layer = 2 or 3, pri = 0x00 or 0x01 or 0x02
+ *
+ * mixing = 0x05:
+ *     ddcrew: layer = 2, pri = 0x04
+ *     wwally: layer = 2, pri = 0x04
+ *
+ * mixing = 0x06:
+ *     never seen
+ *
+ * mixing = 0x07:
+ *     cltchitr: layer = 1 or 2 or 3, pri = 0x02 or 0x04 or 0x08
+ *     mwalk:    layer = 3, pri = 0x04 or 0x08
+ */
 	vdplayer = (vdp_mixing >> 1) & 3;
 	vdppri = (vdp_mixing & 1) ? (1 << vdplayer) : 0;
 

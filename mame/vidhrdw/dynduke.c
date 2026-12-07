@@ -9,8 +9,6 @@ UINT8 *dynduke_back_data,*dynduke_fore_data,*dynduke_scroll_ram;
 static int back_bankbase,fore_bankbase;
 static int back_enable,fore_enable,sprite_enable,txt_enable;;
 
-/******************************************************************************/
-
 WRITE8_HANDLER( dynduke_paletteram_w )
 {
 	int r,g,b;
@@ -121,14 +119,16 @@ WRITE8_HANDLER( dynduke_gfxbank_w )
 WRITE8_HANDLER( dynduke_control_w )
 {
 
-	// bit 0x80 toggles, maybe sprite buffering?
-	// bit 0x40 is flipscreen
-	// bit 0x20 not used?
-	// bit 0x10 not used?
-	// bit 0x08 is set on the title screen (sprite disable?)
-	// bit 0x04 unused? txt disable?
-	// bit 0x02 is used on the map screen (fore disable?)
-	// bit 0x01 set when inserting coin.. bg disable?
+	/*
+	 * bit 0x80 toggles, maybe sprite buffering?
+	 * bit 0x40 is flipscreen
+	 * bit 0x20 not used?
+	 * bit 0x10 not used?
+	 * bit 0x08 is set on the title screen (sprite disable?)
+	 * bit 0x04 unused? txt disable?
+	 * bit 0x02 is used on the map screen (fore disable?)
+	 * bit 0x01 set when inserting coin.. bg disable?
+	 */
 
 	if (data&0x1) back_enable = 0; else back_enable = 1;
 	if (data&0x2) fore_enable=0; else fore_enable=1;
@@ -205,20 +205,19 @@ static void draw_background(mame_bitmap *bitmap, const rectangle *cliprect, int 
 			int realx = (x + scrollx) & 0x1ff;
 			UINT16 srcdat = src[realx];
 
-			/* 0x01 - data bits
-               0x02
-               0x04
-               0x08
-               0x10 - extra colour bit? (first boss)
-               0x20 - priority over sprites
-               the old driver also had 'bg_palbase' but I don't see what it's for?
-            */
+			/*
+			 * 0x01 - data bits
+			 * 0x02
+			 * 0x04
+			 * 0x08
+			 * 0x10 - extra colour bit? (first boss)
+			 * 0x20 - priority over sprites
+			 * the old driver also had 'bg_palbase' but I don't see what it's for?
+			 */
 
 			if ((srcdat & 0x20) == pri)
 			{
 				if (srcdat & 0x10) srcdat += 0x400;
-				//if (srcdat & 0x10) srcdat += mame_rand(machine)&0x1f;
-
 				srcdat = (srcdat & 0x000f) | ((srcdat & 0xffc0) >> 2);
 				dst[x] = srcdat;
 			}
@@ -237,7 +236,7 @@ VIDEO_UPDATE( dynduke )
 	tilemap_set_enable( tx_layer,txt_enable);
 
         draw_background(bitmap, cliprect,0x00);
-	draw_sprites(bitmap,cliprect,0); // Untested: does anything use it? Could be behind background
+	draw_sprites(bitmap,cliprect,0); /* Untested: does anything use it? Could be behind background */
 	draw_sprites(bitmap,cliprect,1);
         draw_background(bitmap, cliprect,0x20);
 	draw_sprites(bitmap,cliprect,2);
@@ -248,5 +247,5 @@ VIDEO_UPDATE( dynduke )
 
 VIDEO_EOF( dynduke )
 {
-	buffer_spriteram_w(0,0); // Could be a memory location instead
+	buffer_spriteram_w(0,0); /* Could be a memory location instead */
 }

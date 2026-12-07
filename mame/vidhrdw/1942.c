@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Paul Leaman, Couriersud
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -19,20 +15,18 @@ static tilemap *fg_tilemap, *bg_tilemap;
 
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  1942 has three 256x4 palette PROMs (one per gun) and three 256x4 lookup
-  table PROMs (one for characters, one for sprites, one for background tiles).
-  The palette PROMs are connected to the RGB output this way:
-
-  bit 3 -- 220 ohm resistor  -- RED/GREEN/BLUE
-        -- 470 ohm resistor  -- RED/GREEN/BLUE
-        -- 1  kohm resistor  -- RED/GREEN/BLUE
-  bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * 1942 has three 256x4 palette PROMs (one per gun) and three 256x4 lookup
+ * table PROMs (one for characters, one for sprites, one for background tiles).
+ * The palette PROMs are connected to the RGB output this way:
+ *
+ * bit 3 -- 220 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 470 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 1  kohm resistor  -- RED/GREEN/BLUE
+ * bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
+ */
 PALETTE_INIT( 1942 )
 {
 	int i;
@@ -91,12 +85,6 @@ PALETTE_INIT( 1942 )
 }
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_fg_tile_info(int tile_index)
 {
 	int code, color;
@@ -126,11 +114,9 @@ static void get_bg_tile_info(int tile_index)
 }
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( 1942 )
 {
 	fg_tilemap = tilemap_create(get_fg_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT, 8, 8,32,32);
@@ -144,12 +130,6 @@ VIDEO_START( 1942 )
 	return 0;
 }
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( c1942_fgvideoram_w )
 {
@@ -184,9 +164,11 @@ WRITE8_HANDLER( c1942_scroll_w )
 
 WRITE8_HANDLER( c1942_c804_w )
 {
-	/* bit 7: flip screen
-       bit 4: cpu B reset
-       bit 0: coin counter */
+	/*
+	 * bit 7: flip screen
+	 * bit 4: cpu B reset
+	 * bit 0: coin counter
+	 */
 
 	coin_counter_w(0,data & 0x01);
 
@@ -195,12 +177,6 @@ WRITE8_HANDLER( c1942_c804_w )
 	flip_screen_set(data & 0x80);
 }
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {

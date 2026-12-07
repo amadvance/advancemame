@@ -1,14 +1,12 @@
 // license:GPL-2.0+
 // copyright-holders:Jarek Burczynski
 /*
-*   Video Driver for Metal Soldier Isaac II (1985)
-*/
+ * Video Driver for Metal Soldier Isaac II (1985)
+ */
 
 #include "driver.h"
 
-/*
-*   variables
-*/
+/* variables */
 unsigned char *msisaac_videoram;
 unsigned char *msisaac_videoram2;
 
@@ -16,12 +14,6 @@ static int textbank1, bg2_textbank;
 
 static tilemap *background, *background2, *foreground;
 
-
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
 
 static void get_fg_tile_info(int tile_index)
 {
@@ -54,12 +46,9 @@ static void get_bg_tile_info(int tile_index)
 			0);
 }
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( msisaac )
 {
 	background  = tilemap_create(get_bg_tile_info, tilemap_scan_rows,TILEMAP_OPAQUE,     8,8,32,32);
@@ -75,12 +64,6 @@ VIDEO_START( msisaac )
 	return 0;
 }
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( msisaac_fg_scrolly_w )
 {
@@ -129,7 +112,7 @@ WRITE8_HANDLER( msisaac_bg2_textbank_w )
 		bg2_textbank = data;
 		tilemap_mark_all_tiles_dirty( background2 );
 
-		//check if we are correct on this one
+		/* check if we are correct on this one */
 		if ((data!=8) && (data!=0))
 		{
 			logerror("bg2 control=%2x\n",data);
@@ -165,11 +148,6 @@ WRITE8_HANDLER( msisaac_fg_videoram_w )
 }
 
 
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 {
 	const unsigned char *source = spriteram+32*4-4;

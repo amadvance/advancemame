@@ -66,8 +66,6 @@ typedef enum { AH,AL,CH,CL,DH,DL,BH,BL,SPH,SPL,BPH,BPL,IXH,IXL,IYH,IYL } BREGS;
 #define OF		(I.OverVal!=0)
 #define MD		(I.MF!=0)
 
-/************************************************************************/
-
 #define CHANGE_PC change_pc((I.sregs[CS]<<4) + I.ip)
 
 #define SegBase(Seg) (I.sregs[Seg] << 4)
@@ -98,17 +96,17 @@ typedef enum { AH,AL,CH,CL,DH,DL,BH,BL,SPH,SPL,BPH,BPL,IXH,IXL,IYH,IYL } BREGS;
 
 #define GetModRM UINT32 ModRM=cpu_readop_arg((I.sregs[CS]<<4)+I.ip++)
 
-/* Cycle count macros:
-    CLK  - cycle count is the same on all processors
-    CLKS - cycle count differs between processors, list all counts
-    CLKW - cycle count for word read/write differs for odd/even source/destination address
-    CLKM - cycle count for reg/mem instructions
-    CLKR - cycle count for reg/mem instructions with different counts for odd/even addresses
-
-
-    Prefetch & buswait time is not emulated.
-    Extra cycles for PUSH'ing or POP'ing registers to odd addresses is not emulated.
-*/
+/*
+ * Cycle count macros:
+ *  CLK  - cycle count is the same on all processors
+ *  CLKS - cycle count differs between processors, list all counts
+ *  CLKW - cycle count for word read/write differs for odd/even source/destination address
+ *  CLKM - cycle count for reg/mem instructions
+ *  CLKR - cycle count for reg/mem instructions with different counts for odd/even addresses
+ *
+ *  Prefetch & buswait time is not emulated.
+ *  Extra cycles for PUSH'ing or POP'ing registers to odd addresses is not emulated.
+ */
 
 #define CLK(all) nec_ICount-=all
 #define CLKS(v20,v30,v33) { const UINT32 ccount=(v20<<16)|(v30<<8)|v33; nec_ICount-=(ccount>>cpu_type)&0x7f; }
@@ -116,7 +114,6 @@ typedef enum { AH,AL,CH,CL,DH,DL,BH,BL,SPH,SPL,BPH,BPL,IXH,IXL,IYH,IYL } BREGS;
 #define CLKM(v20,v30,v33,v20m,v30m,v33m) { const UINT32 ccount=(v20<<16)|(v30<<8)|v33, mcount=(v20m<<16)|(v30m<<8)|v33m; nec_ICount-=( ModRM >=0xc0 )?((ccount>>cpu_type)&0x7f):((mcount>>cpu_type)&0x7f); }
 #define CLKR(v20o,v30o,v33o,v20e,v30e,v33e,vall,addr) { const UINT32 ocount=(v20o<<16)|(v30o<<8)|v33o, ecount=(v20e<<16)|(v30e<<8)|v33e; if (ModRM >=0xc0) nec_ICount-=vall; else nec_ICount-=(addr&1)?((ocount>>cpu_type)&0x7f):((ecount>>cpu_type)&0x7f); }
 
-/************************************************************************/
 #define CompressFlags() (WORD)(CF | (PF << 2) | (AF << 4) | (ZF << 6) \
 				| (SF << 7) | (I.TF << 8) | (I.IF << 9) \
 				| (I.DF << 10) | (OF << 11)| (MD << 15))

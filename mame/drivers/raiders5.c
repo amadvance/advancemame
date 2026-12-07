@@ -1,29 +1,25 @@
 // license:BSD-3-Clause
 // copyright-holders:Howie Cohen, Frank Palazzolo, Alex Pasadyn, David Haywood, Phil Stroffolino, Uki,Stephane Humbert
-/*****************************************************************************
-
-Raiders5 (c) 1985 Taito / UPL
-
-    Driver by Uki
-
-    02/Jun/2001 -
-
-******************************************************************************
-
-Thanks to:
-
-David Haywood for ninjakid driver.
-
-Howie Cohen
-Frank Palazzolo
-Alex Pasadyn
-    for nova2001 driver.
-
-Notes:
-
-"Free Play" does not work properly...?
-
-*****************************************************************************/
+/*
+ * Raiders5 (c) 1985 Taito / UPL
+ *
+ *     Driver by Uki
+ *
+ *     02/Jun/2001 -
+ *
+ * Thanks to:
+ *
+ * David Haywood for ninjakid driver.
+ *
+ * Howie Cohen
+ * Frank Palazzolo
+ * Alex Pasadyn
+ *     for nova2001 driver.
+ *
+ * Notes:
+ *
+ * "Free Play" does not work properly...?
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -56,8 +52,6 @@ READ8_HANDLER( raiders5_shared_workram_r )
 {
 	return raiders5_shared_workram[offset];
 }
-
-/****************************************************************************/
 
 static ADDRESS_MAP_START( readmem1, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
@@ -129,8 +123,6 @@ static ADDRESS_MAP_START( writemem2, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xe001, 0xe001) AM_WRITE(raiders5_scroll_y_w)
 	AM_RANGE(0xe002, 0xe002) AM_WRITE(raiders5_flipscreen_w)
 ADDRESS_MAP_END
-
-/****************************************************************************/
 
 INPUT_PORTS_START( raiders5 )
 	PORT_START
@@ -206,8 +198,6 @@ INPUT_PORTS_START( raiders5 )
 
 INPUT_PORTS_END
 
-/****************************************************************************/
-
 static const gfx_layout charlayout =
 {
 	8,8,   /* 8*8 characters */
@@ -242,8 +232,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ REGION_GFX1, 0x4000, &charlayout,   256, 16 }, /* BG (?)*/
 	{ -1 } /* end of array */
 };
-
-/****************************************************************************/
 
 static struct AY8910interface ay8910_interface_1 =
 {
@@ -294,8 +282,6 @@ static MACHINE_DRIVER_START( raiders5 )
 	MDRV_SOUND_CONFIG(ay8910_interface_2)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)
 MACHINE_DRIVER_END
-
-/****************************************************************************/
 
 
 ROM_START( raiders5 )

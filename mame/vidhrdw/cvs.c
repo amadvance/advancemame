@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Coates, Couriersud
-/***************************************************************************
-
-  vidhrdw\cvs.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * vidhrdw\cvs.c
+ *
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 #include "vidhrdw/s2636.h"
@@ -59,15 +57,14 @@ int CollisionRegister=0;
 
 static int ModeOffset[4] = {223,191,255,127};
 
-/******************************************************
- * Convert Colour prom to format for Mame Colour Map  *
- *                                                    *
- * There is a prom used for colour mapping and plane  *
- * priority. This is converted to a colour table here *
- *                                                    *
- * colours are taken from SRAM and are programmable   *
- ******************************************************/
-
+/**
+ * Convert Colour prom to format for Mame Colour Map
+ *
+ * There is a prom used for colour mapping and plane
+ * priority. This is converted to a colour table here
+ *
+ * colours are taken from SRAM and are programmable
+ */
 PALETTE_INIT( cvs )
 {
 	int attr,col,map;
@@ -192,13 +189,13 @@ WRITE8_HANDLER( cvs_videoram_w )
 {
 	if(!activecpu_get_reg(S2650_FO))
     {
-    	// Colour Map
+    	/* Colour Map */
 
         colorram_w(offset,data);
     }
     else
     {
-    	// Data
+    	/* Data */
 
         videoram_w(offset,data);
     }
@@ -208,13 +205,13 @@ READ8_HANDLER( cvs_videoram_r )
 {
 	if(!activecpu_get_reg(S2650_FO))
     {
-    	// Colour Map
+    	/* Colour Map */
 
         return colorram[offset];
     }
     else
     {
-    	// Data
+    	/* Data */
 
         return videoram[offset];
     }
@@ -224,13 +221,13 @@ WRITE8_HANDLER( cvs_bullet_w )
 {
 	if(!activecpu_get_reg(S2650_FO))
     {
-    	// Bullet Ram
+    	/* Bullet Ram */
 
         bullet_ram[offset] = data;
     }
     else
     {
-    	// Pallette Ram - Inverted ?
+    	/* Pallette Ram - Inverted ? */
 		offset &= 0x0f;
 		data ^= 0xff;
 
@@ -243,13 +240,13 @@ READ8_HANDLER( cvs_bullet_r )
 {
 	if(!activecpu_get_reg(S2650_FO))
     {
-    	// Bullet Ram
+    	/* Bullet Ram */
 
         return bullet_ram[offset];
     }
     else
     {
-    	// Pallette Ram
+    	/* Pallette Ram */
 
         return (paletteram[offset] ^ 0xff);
     }
@@ -259,13 +256,13 @@ WRITE8_HANDLER( cvs_2636_1_w )
 {
 	if(!activecpu_get_reg(S2650_FO))
     {
-    	// First 2636
+    	/* First 2636 */
 
         s2636_w(s2636_1_ram,offset,data,s2636_1_dirty);
     }
     else
     {
-    	// Character Ram 1
+    	/* Character Ram 1 */
 
         if(character_1_ram[character_page + offset] != data)
         {
@@ -279,13 +276,13 @@ READ8_HANDLER( cvs_2636_1_r )
 {
 	if(!activecpu_get_reg(S2650_FO))
     {
-    	// First 2636
+    	/* First 2636 */
 
         return s2636_1_ram[offset];
     }
     else
     {
-    	// Character Ram 1
+    	/* Character Ram 1 */
 
         return character_1_ram[character_page + offset];
     }
@@ -295,13 +292,13 @@ WRITE8_HANDLER( cvs_2636_2_w )
 {
 	if(!activecpu_get_reg(S2650_FO))
     {
-    	// Second 2636
+    	/* Second 2636 */
 
         s2636_w(s2636_2_ram,offset,data,s2636_2_dirty);
     }
     else
     {
-    	// Character Ram 2
+    	/* Character Ram 2 */
 
         if(character_2_ram[character_page + offset] != data)
         {
@@ -315,13 +312,13 @@ READ8_HANDLER( cvs_2636_2_r )
 {
 	if(!activecpu_get_reg(S2650_FO))
     {
-    	// Second 2636
+    	/* Second 2636 */
 
         return s2636_2_ram[offset];
     }
     else
     {
-    	// Character Ram 2
+    	/* Character Ram 2 */
 
         return character_2_ram[character_page + offset];
     }
@@ -331,13 +328,13 @@ WRITE8_HANDLER( cvs_2636_3_w )
 {
 	if(!activecpu_get_reg(S2650_FO))
     {
-    	// Third 2636
+    	/* Third 2636 */
 
         s2636_w(s2636_3_ram,offset,data,s2636_3_dirty);
     }
     else
     {
-    	// Character Ram 3
+    	/* Character Ram 3 */
 
         if(character_3_ram[character_page + offset] != data)
         {
@@ -351,13 +348,13 @@ READ8_HANDLER( cvs_2636_3_r )
 {
 	if(!activecpu_get_reg(S2650_FO))
     {
-    	// Third 2636
+    	/* Third 2636 */
 
         return s2636_3_ram[offset];
     }
     else
     {
-    	// Character Ram 3
+    	/* Character Ram 3 */
 
         return character_3_ram[character_page + offset];
     }

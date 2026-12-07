@@ -10,13 +10,17 @@ extern INTERRUPT_GEN( arcadia_video_line );
 WRITE8_HANDLER(arcadia_video_w);
 
 
-// space vultures sprites above
-// combat below and invisible
+/*
+ * space vultures sprites above
+ * combat below and invisible
+ */
 #define YPOS 0
-//#define YBOTTOM_SIZE 24
-// grand slam sprites left and right
-// space vultures left
-// space attack left
+/*
+ * #define YBOTTOM_SIZE 24
+ *  grand slam sprites left and right
+ *  space vultures left
+ *  space attack left
+ */
 #define XPOS 32
 
 extern VIDEO_START( arcadia );

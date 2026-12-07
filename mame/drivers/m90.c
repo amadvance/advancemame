@@ -1,32 +1,29 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/*****************************************************************************
-
-    Irem M90/M97 system games:
-
-    Hasamu                                                  1991 M90
-    Bomberman / Atomic Punk / Dynablaster                   1992 M90
-    Bomberman World / New Atomic Punk / New Dyna Blaster    1992 M99 A
-    Quiz F-1 1,2finish                                      1992 M97
-    Risky Challenge / Gussun Oyoyo                          1993 M97
-    Match It II / Shisensho II                              1993 M97-A
-
-
-    Uses M72 sound hardware.
-
-    Emulation by Bryan McPhail, mish@tendril.co.uk, thanks to Chris Hardy!
-
-Notes:
-
-- Not sure about the clock speeds. In hasamu and quizf1 service mode, the
-  selection moves too fast with the clock set at 16 MHz. It's still fast at
-  8 MHz, but at least it's usable.
-  
-- Probably all games use a nec V35+ cpu: for gussun and risky challenge
-  we need a proper V35+ core for the use of the 0x63 instruction (brkn, to call a unencrypted
-  routine from encrypted code); for simulate the instruction there's an hack (m90_game_kludge).
-
-*****************************************************************************/
+/*
+ *     Irem M90/M97 system games:
+ *
+ *     Hasamu                                                  1991 M90
+ *     Bomberman / Atomic Punk / Dynablaster                   1992 M90
+ *     Bomberman World / New Atomic Punk / New Dyna Blaster    1992 M99 A
+ *     Quiz F-1 1,2finish                                      1992 M97
+ *     Risky Challenge / Gussun Oyoyo                          1993 M97
+ *     Match It II / Shisensho II                              1993 M97-A
+ *
+ *     Uses M72 sound hardware.
+ *
+ *     Emulation by Bryan McPhail, mish@tendril.co.uk, thanks to Chris Hardy!
+ *
+ * Notes:
+ *
+ * - Not sure about the clock speeds. In hasamu and quizf1 service mode, the
+ *   selection moves too fast with the clock set at 16 MHz. It's still fast at
+ *   8 MHz, but at least it's usable.
+ *
+ * - Probably all games use a nec V35+ cpu: for gussun and risky challenge
+ *   we need a proper V35+ core for the use of the 0x63 instruction (brkn, to call a unencrypted
+ *   routine from encrypted code); for simulate the instruction there's an hack (m90_game_kludge).
+ */
 
 #include "driver.h"
 #include "m92.h"
@@ -50,8 +47,6 @@ VIDEO_UPDATE( m90 );
 VIDEO_UPDATE( bomblord );
 VIDEO_UPDATE( dynablsb );
 
-/***************************************************************************/
-
 static void set_m90_bank(void)
 {
 	UINT8 *rom = memory_region(REGION_USER1);
@@ -61,8 +56,6 @@ static void set_m90_bank(void)
 	else
 		memory_set_bankptr(1,rom + bankaddress);
 }
-
-/***************************************************************************/
 
 static WRITE8_HANDLER( m90_coincounter_w )
 {
@@ -83,8 +76,6 @@ static WRITE8_HANDLER( quizf1_bankswitch_w )
 		set_m90_bank();
 	}
 }
-
-/***************************************************************************/
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x00000, 0x7ffff) AM_READ(MRA8_ROM)
@@ -165,7 +156,9 @@ static ADDRESS_MAP_START( dice_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x80, 0x8f) AM_WRITE(m90_video_control_w)
 ADDRESS_MAP_END
 
-/* the bootleg sound CPU takes an NMI when a command is written */
+/**
+ * The bootleg sound CPU takes an NMI when a command is written
+ */
 static WRITE8_HANDLER( dynablsb_sound_command_w )
 {
 	if (offset == 0)
@@ -180,8 +173,6 @@ static ADDRESS_MAP_START( dynablsb_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x02, 0x03) AM_WRITE(m90_coincounter_w)
 	AM_RANGE(0x80, 0x8f) AM_WRITE(m90_video_control_w)
 ADDRESS_MAP_END
-
-/*****************************************************************************/
 
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xefff) AM_READ(MRA8_ROM)
@@ -236,8 +227,6 @@ static ADDRESS_MAP_START( bbmanw_sound_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x42, 0x42) AM_WRITE(m72_sound_irq_ack_w)
 ADDRESS_MAP_END
 
-/*****************************************************************************/
-
 
 INPUT_PORTS_START( hasamu )
 	IREM_JOYSTICK_1_2(1)
@@ -284,7 +273,7 @@ INPUT_PORTS_START( hasamu )
 	/* Coin Mode 1 */
 	IREM_COIN_MODE_1_NEW
 	/* Coin Mode 2, not supported yet */
-//  IREM_COIN_MODE_2
+/* IREM_COIN_MODE_2 */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( dynablst )
@@ -329,7 +318,7 @@ INPUT_PORTS_START( dynablst )
 	/* Coin Mode 1 */
 	IREM_COIN_MODE_1_NEW
 	/* Coin Mode 2, not supported yet */
-//  IREM_COIN_MODE_2
+/* IREM_COIN_MODE_2 */
 
 	IREM_JOYSTICK_3_4(3)
 	IREM_JOYSTICK_3_4(4)
@@ -377,7 +366,7 @@ INPUT_PORTS_START( dynablsb )
 	/* Coin Mode 1 */
 	IREM_COIN_MODE_1_NEW
 	/* Coin Mode 2, not supported yet */
-//  IREM_COIN_MODE_2
+/* IREM_COIN_MODE_2 */
 
 	IREM_JOYSTICK_3_4(3)
 	IREM_JOYSTICK_3_4(4)
@@ -435,7 +424,7 @@ INPUT_PORTS_START( bombrman ) /* Does not appear to support 4 players or cocktai
 	/* Coin Mode 1 */
 	IREM_COIN_MODE_1_NEW
 	/* Coin Mode 2, not supported yet */
-//  IREM_COIN_MODE_2
+/* IREM_COIN_MODE_2 */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( bbmanw )
@@ -480,7 +469,7 @@ INPUT_PORTS_START( bbmanw )
 	/* Coin Mode 1 */
 	IREM_COIN_MODE_1_NEW
 	/* Coin Mode 2, not supported yet */
-//  IREM_COIN_MODE_2
+/* IREM_COIN_MODE_2 */
 
 	IREM_JOYSTICK_3_4(3)
 	IREM_JOYSTICK_3_4(4)
@@ -555,7 +544,7 @@ INPUT_PORTS_START( quizf1 )
 	/* Coin Mode 1 */
 	IREM_COIN_MODE_1_NEW
 	/* Coin Mode 2, not supported yet */
-//  IREM_COIN_MODE_2
+/* IREM_COIN_MODE_2 */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( matchit2 )
@@ -625,7 +614,7 @@ INPUT_PORTS_START( matchit2 )
 	/* Coin Mode 1 */
 	IREM_COIN_MODE_1_NEW
 	/* Coin Mode 2, not supported yet */
-//  IREM_COIN_MODE_2
+/* IREM_COIN_MODE_2 */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( shisen2 )
@@ -697,7 +686,7 @@ INPUT_PORTS_START( shisen2 )
 	/* Coin Mode 1 */
 	IREM_COIN_MODE_1_NEW
 	/* Coin Mode 2, not supported yet */
-//  IREM_COIN_MODE_2
+/* IREM_COIN_MODE_2 */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( riskchal )
@@ -743,7 +732,7 @@ INPUT_PORTS_START( riskchal )
 	/* Coin Mode 1 */
 	IREM_COIN_MODE_1_NEW
 	/* Coin Mode 2, not supported yet */
-/*	IREM_COIN_MODE_2 */
+/* IREM_COIN_MODE_2 */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( dicegame )
@@ -790,10 +779,8 @@ INPUT_PORTS_START( dicegame )
 	/* Coin Mode 1 */
 	IREM_COIN_MODE_1_NEW
 	/* Coin Mode 2, not supported yet */
-//	IREM_COIN_MODE_2
+/* IREM_COIN_MODE_2 */
 INPUT_PORTS_END
-
-/*****************************************************************************/
 
 static const gfx_layout charlayout =
 {
@@ -825,8 +812,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ REGION_GFX1, 0, &spritelayout, 256, 16 },
 	{ -1 } /* end of array */
 };
-
-/*****************************************************************************/
 
 static struct YM2151interface ym2151_interface =
 {
@@ -1126,8 +1111,6 @@ static MACHINE_DRIVER_START( dynablsb )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************/
-
 #define CODE_SIZE 0x100000
 
 ROM_START( hasamu )
@@ -1308,14 +1291,16 @@ ROM_START( bomblord )
 	ROM_COPY( REGION_CPU1, 0x7fff0,  0xffff0, 0x10 )	/* start vector */
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )	/* 64k for the audio CPU */
-	ROM_LOAD( "27c512_1.u100",    0x0000, 0x10000, CRC(6bc1689e) SHA1(099c275632965e19eb6131863f69d2afa9916e90) ) // bomblord.1
+	ROM_LOAD( "27c512_1.u100",    0x0000, 0x10000, CRC(6bc1689e) SHA1(099c275632965e19eb6131863f69d2afa9916e90) ) /* bomblord.1 */
 
 	ROM_REGION( 0x200000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD( "27c020_5.u69",  0x000000, 0x40000, CRC(3ded3278) SHA1(2fec2f10d875e44d966b6f652e3b09308db9b343) )
 	ROM_LOAD( "27c020_6.u70",  0x080000, 0x40000, CRC(1c489632) SHA1(f4412b138e4933c8d152ec51d05baa02abc7fc00) )
 	ROM_LOAD( "27c020_7.u71",  0x100000, 0x40000, CRC(cc2b6237) SHA1(8450edac25817afdc393e2e6960fec4da382d2c9) )
-	// previous 7.u71 dump had a single different byte at 0x86eb: 0x6f instead of 0x2f. Hashes left as a remainder:
-	// ROM_LOAD( "bomblord.7",  0x100000, 0x40000, CRC(68935e94) SHA1(6725c7ad49bd0ee6ed1db22193852a11cdf95aaa) )
+	/*
+	 * previous 7.u71 dump had a single different byte at 0x86eb: 0x6f instead of 0x2f. Hashes left as a remainder:
+	 * ROM_LOAD( "bomblord.7",  0x100000, 0x40000, CRC(68935e94) SHA1(6725c7ad49bd0ee6ed1db22193852a11cdf95aaa) )
+	 */
 	ROM_LOAD( "27c020_8.u72",  0x180000, 0x40000, CRC(6a423b24) SHA1(d30dac90a7dc2a616714eae7450ae0edef566c31) )
 
 	ROM_REGION( 0x20000, REGION_SOUND1, 0 )
@@ -1421,7 +1406,7 @@ ROM_START( shisen2 )
 	/* Does this have a sample rom? */
 ROM_END
 
-/*This is a clone of Dice Dice Dice (Irem Corp, 1991). It came from Germany sold by Tuning, and is JP language. */
+/* This is a clone of Dice Dice Dice (Irem Corp, 1991). It came from Germany sold by Tuning, and is JP language. */
 ROM_START( dicegame )
 	ROM_REGION( CODE_SIZE, REGION_CPU1, 0 )
 	ROM_LOAD16_BYTE( "dice-p1.ic61",  0x00001, 0x20000, CRC(8f2257d8) SHA1(d804c0ca7cd70bdc30c028607040eaf260d877d4) )

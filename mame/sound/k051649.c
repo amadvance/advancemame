@@ -1,28 +1,26 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-    Konami 051649 - SCC1 sound as used in Haunted Castle, City Bomber
-
-    This file is pieced together by Bryan McPhail from a combination of
-    Namco Sound, Amuse by Cab, Haunted Castle schematics and whoever first
-    figured out SCC!
-
-    The 051649 is a 5 channel sound generator, each channel gets it's
-    waveform from RAM (32 bytes per waveform, 8 bit signed data).
-
-    This sound chip is the same as the sound chip in some Konami
-    megaROM cartridges for the MSX. It is actually well researched
-    and documented:
-
-        http://www.msxnet.org/tech/scc
-
-    Thanks to Sean Young (sean@mess.org) for some bugfixes.
-
-    K052539 is equivalent to this chip except channel 5 does not share
-    waveforms with channel 4.
-
-***************************************************************************/
+/*
+ * Konami 051649 - SCC1 sound as used in Haunted Castle, City Bomber
+ *
+ * This file is pieced together by Bryan McPhail from a combination of
+ * Namco Sound, Amuse by Cab, Haunted Castle schematics and whoever first
+ * figured out SCC!
+ *
+ * The 051649 is a 5 channel sound generator, each channel gets it's
+ * waveform from RAM (32 bytes per waveform, 8 bit signed data).
+ *
+ * This sound chip is the same as the sound chip in some Konami
+ * megaROM cartridges for the MSX. It is actually well researched
+ * and documented:
+ *
+ *     http://www.msxnet.org/tech/scc
+ *
+ * Thanks to Sean Young (sean@mess.org) for some bugfixes.
+ *
+ * K052539 is equivalent to this chip except channel 5 does not share
+ * waveforms with channel 4.
+ */
 
 #include "sndintrf.h"
 #include "streams.h"
@@ -56,7 +54,9 @@ struct k051649_info
 	int f[10];
 };
 
-/* build a table to divide by the number of voices */
+/**
+ * Build a table to divide by the number of voices
+ */
 static int make_mixer_table(struct k051649_info *info, int voices)
 {
 	int count = voices * 256;
@@ -82,7 +82,9 @@ static int make_mixer_table(struct k051649_info *info, int voices)
 }
 
 
-/* generate sound to the mix buffer */
+/**
+ * Generate sound to the mix buffer
+ */
 static void K051649_update(void *param, stream_sample_t **inputs, stream_sample_t **_buffer, int length)
 {
 	struct k051649_info *info = param;
@@ -112,7 +114,7 @@ static void K051649_update(void *param, stream_sample_t **inputs, stream_sample_
 				int offs;
 
 				/* Amuse source:  Cab suggests this method gives greater resolution */
-				/* Sean Young 20010417: the formula is really: f = clock/(16*(f+1))*/
+				/* Sean Young 20010417: the formula is really: f = clock/(16*(f+1)) */
 				c+=(long)((((float)info->mclock / (float)((f+1) * 16))*(float)(1<<FREQBASEBITS)) / (float)(info->rate / 32));
 				offs = (c >> 16) & 0x1f;
 				*mix++ += (w[offs] * v)>>3;
@@ -165,8 +167,6 @@ static void k051649_reset(void *chip)
 	}
 }
 
-/********************************************************************************/
-
 WRITE8_HANDLER( K051649_waveform_w )
 {
 	struct k051649_info *info = sndti_token(SOUND_K051649, 0);
@@ -183,7 +183,9 @@ READ8_HANDLER ( K051649_waveform_r )
 	return info->channel_list[offset>>5].waveform[offset&0x1f];
 }
 
-/* SY 20001114: Channel 5 doesn't share the waveform with channel 4 on this chip */
+/**
+ * SY 20001114: Channel 5 doesn't share the waveform with channel 4 on this chip
+ */
 WRITE8_HANDLER( K052539_waveform_w )
 {
 	struct k051649_info *info = sndti_token(SOUND_K051649, 0);
@@ -221,10 +223,6 @@ WRITE8_HANDLER( K051649_keyonoff_w )
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void k051649_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -238,15 +236,15 @@ void k051649_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = k051649_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = k051649_start;			break;
 		case SNDINFO_PTR_STOP:							/* nothing */							break;
 		case SNDINFO_PTR_RESET:							/* nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "K051649";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Konami custom";				break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

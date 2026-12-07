@@ -1,7 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Kevin Thacker
 
-/* mfm is used to describe a disc with a fm or mfm data structure */
+/*
+ * mfm is used to describe a disc with a fm or mfm data structure
+ */
 /* disc images are converted to this format at run-time */
 
 /* byte to signal start of id block */
@@ -23,11 +25,13 @@ typedef enum {
 } DENSITY;
 
 
-/* the floppy disc controller is simple.
-It searches for a id mark which matches the sector specified,
-and will then read data from the data block which follows.
-In each implementation, if a id cannot be found after x revolutions
-of the disc, the command will timeout */
+/*
+ * the floppy disc controller is simple.
+ * It searches for a id mark which matches the sector specified,
+ * and will then read data from the data block which follows.
+ * In each implementation, if a id cannot be found after x revolutions
+ * of the disc, the command will timeout
+ */
 
 /* get time in cycles for a complete track */
 double	mfm_get_track_time(void);

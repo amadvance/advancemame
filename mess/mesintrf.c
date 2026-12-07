@@ -112,12 +112,6 @@ void mess_ui_update(void)
 
 
 
-/*************************************
- *
- *  Image info
- *
- *************************************/
-
 int ui_sprintf_image_info(char *buf)
 {
 	char *dst = buf;

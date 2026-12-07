@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Frank Palazzolo
-/***************************************************************************
-
-    Atari Star Wars hardware
-
-    This file is Copyright 1997, Steve Baines.
-    Modified by Frank Palazzolo for sound support
-
-***************************************************************************/
+/*
+ * Atari Star Wars hardware
+ *
+ * This file is Copyright 1997, Steve Baines.
+ * Modified by Frank Palazzolo for sound support
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -15,20 +13,20 @@
 #include "includes/starwars.h"
 
 /* Sound commands from the main CPU are stored in a single byte */
-/* register.  The main CPU then interrupts the Sound CPU.       */
+/* register.  The main CPU then interrupts the Sound CPU. */
 
 static int port_A = 0;   /* 6532 port A data register */
 
-                         /* Configured as follows:           */
-                         /* d7 (in)  Main Ready Flag         */
-                         /* d6 (in)  Sound Ready Flag        */
-                         /* d5 (out) Mute Speech             */
-                         /* d4 (in)  Not Sound Self Test     */
+                         /* Configured as follows: */
+                         /* d7 (in)  Main Ready Flag */
+                         /* d6 (in)  Sound Ready Flag */
+                         /* d5 (out) Mute Speech */
+                         /* d4 (in)  Not Sound Self Test */
                          /* d3 (out) Hold Main CPU in Reset? */
-                         /*          + enable delay circuit? */
-                         /* d2 (in)  TMS5220 Not Ready       */
-                         /* d1 (out) TMS5220 Not Read        */
-                         /* d0 (out) TMS5220 Not Write       */
+                         /* + enable delay circuit? */
+                         /* d2 (in)  TMS5220 Not Ready */
+                         /* d1 (out) TMS5220 Not Read */
+                         /* d0 (out) TMS5220 Not Write */
 
 static int port_B = 0;     /* 6532 port B data register        */
                            /* (interfaces to TMS5220 data bus) */
@@ -46,12 +44,6 @@ static int main_data;   /* data for the main  cpu */
 
 
 
-/*************************************
- *
- *  Sound interrupt generation
- *
- *************************************/
-
 static void snd_interrupt(int foo)
 {
 	irq_flag |= 0x80; /* set timer interrupt flag */
@@ -59,12 +51,6 @@ static void snd_interrupt(int foo)
 }
 
 
-
-/*************************************
- *
- *  M6532 I/O read
- *
- *************************************/
 
 READ8_HANDLER( starwars_m6532_r )
 {
@@ -103,12 +89,6 @@ READ8_HANDLER( starwars_m6532_r )
 
 
 
-/*************************************
- *
- *  M6532 I/O write
- *
- *************************************/
-
 WRITE8_HANDLER( starwars_m6532_w )
 {
 	switch (offset)
@@ -146,16 +126,16 @@ WRITE8_HANDLER( starwars_m6532_w )
 
 		case 7: /* 0x87 - Enable Interrupt on PA7 Transitions */
 
-			/* This feature is emulated now.  When the Main CPU  */
-			/* writes to mainwrite, it may send an IRQ to the    */
-			/* sound CPU, depending on the state of this flag.   */
+			/* This feature is emulated now.  When the Main CPU */
+			/* writes to mainwrite, it may send an IRQ to the */
+			/* sound CPU, depending on the state of this flag. */
 
 			PA7_irq = data;
 			return;
 
 
 		case 0x1f: /* 0x9f - Set Timer to decrement every n*1024 clocks, */
-			/*        With IRQ enabled on countdown               */
+			/* With IRQ enabled on countdown */
 
 			/* Should be decrementing every data*1024 6532 clock cycles */
 			/* 6532 runs at 1.5 MHz, so there a 3 cylces in 2 usec */
@@ -172,12 +152,6 @@ WRITE8_HANDLER( starwars_m6532_w )
 }
 
 
-
-/*************************************
- *
- *  Sound CPU to/from main CPU
- *
- *************************************/
 
 static void sound_callback(int param)
 {
@@ -201,12 +175,6 @@ WRITE8_HANDLER( starwars_sout_w )
 }
 
 
-
-/*************************************
- *
- *  Main CPU to/from source CPU
- *
- *************************************/
 
 READ8_HANDLER( starwars_main_read_r )
 {
@@ -243,7 +211,7 @@ WRITE8_HANDLER( starwars_soundrst_w )
 {
 	port_A &= 0x3f;
 
-	/* reset sound CPU here  */
+	/* reset sound CPU here */
 	cpunum_set_input_line(1, INPUT_LINE_RESET, PULSE_LINE);
 }
 

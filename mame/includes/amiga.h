@@ -1,13 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Ernesto Corvi, Mariusz Wojcieszek
-/***************************************************************************
-Amiga Computer / Arcadia Game System
-
-Driver by:
-
-Ernesto Corvi & Mariusz Wojcieszek
-
-***************************************************************************/
+/*
+ * Amiga Computer / Arcadia Game System
+ *
+ * Driver by:
+ *
+ * Ernesto Corvi & Mariusz Wojcieszek
+ */
 
 #ifndef __AMIGA_H__
 #define __AMIGA_H__
@@ -24,15 +23,15 @@ Ernesto Corvi & Mariusz Wojcieszek
 #define CUSTOM_REG_LONG(x)		(*(UINT32 *)&amiga_custom_regs[x])
 
 /*
-    A = Angus
-    D = Denise
-    P = Paula
-
-    R = read-only
-    ER = early read
-    W = write-only
-    S = strobe
-*/
+ * A = Angus
+ * D = Denise
+ * P = Paula
+ *
+ * R = read-only
+ * ER = early read
+ * W = write-only
+ * S = strobe
+ */
 #define REG_BLTDDAT		(0x000/2)	/* ER A      Blitter destination early read (dummy address) */
 #define REG_DMACONR		(0x002/2)	/* R  A   P  DMA control (and blitter status) read */
 #define REG_VPOSR		(0x004/2)	/* R  A      Read vert most signif. bit (and frame flop) */
@@ -354,8 +353,6 @@ struct _amiga_autoconfig_device
 };
 
 
-/*----------- defined in machine/amiga.c -----------*/
-
 extern UINT16 *amiga_chip_ram;
 extern UINT32 *amiga_chip_ram32;
 extern const amiga_machine_interface *amiga_intf;
@@ -395,15 +392,11 @@ READ16_HANDLER( amiga_autoconfig_r );
 WRITE16_HANDLER( amiga_autoconfig_w );
 
 
-/*----------- defined in sndhrdw/amiga.c -----------*/
-
 void *amiga_sh_start(int clock, const struct CustomSound_interface *config);
 void amiga_audio_update(void);
 void amiga_audio_dmacon_w(UINT16 data);
 void amiga_audio_data_w(int which, UINT16 data);
 
-
-/*----------- defined in vidhrdw/amiga.c -----------*/
 
 PALETTE_INIT( amiga );
 VIDEO_START( amiga );

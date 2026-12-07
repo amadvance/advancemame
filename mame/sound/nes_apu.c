@@ -1,46 +1,40 @@
 // license:GPL-2.0+
 // copyright-holders:Matthew Conte
-/*****************************************************************************
-
-  MAME/MESS NES APU CORE
-
-  Based on the Nofrendo/Nosefart NES N2A03 sound emulation core written by
-  Matthew Conte (matt@conte.com) and redesigned for use in MAME/MESS by
-  Who Wants to Know? (wwtk@mail.com)
-
-  This core is written with the advise and consent of Matthew Conte and is
-  released under the GNU Public License.
-
-  timing notes:
-  master = 21477270
-  2A03 clock = master/12
-  sequencer = master/89490 or CPU/7457
-
- *****************************************************************************
-
-   NES_APU.C
-
-   Actual NES APU interface.
-
-   LAST MODIFIED 02/29/2004
-
-   - Based on Matthew Conte's Nofrendo/Nosefart core and redesigned to
-     use MAME system calls and to enable multiple APUs.  Sound at this
-     point should be just about 100% accurate, though I cannot tell for
-     certain as yet.
-
-     A queue interface is also available for additional speed.  However,
-     the implementation is not yet 100% (DPCM sounds are inaccurate),
-     so it is disabled by default.
-
- *****************************************************************************
-
-   BUGFIXES:
-
-   - Various bugs concerning the DPCM channel fixed. (Oliver Achten)
-   - Fixed $4015 read behaviour. (Oliver Achten)
-
- *****************************************************************************/
+/*
+ * MAME/MESS NES APU CORE
+ *
+ * Based on the Nofrendo/Nosefart NES N2A03 sound emulation core written by
+ * Matthew Conte (matt@conte.com) and redesigned for use in MAME/MESS by
+ * Who Wants to Know? (wwtk@mail.com)
+ *
+ * This core is written with the advise and consent of Matthew Conte and is
+ * released under the GNU Public License.
+ *
+ * timing notes:
+ * master = 21477270
+ * 2A03 clock = master/12
+ * sequencer = master/89490 or CPU/7457
+ *
+ *  NES_APU.C
+ *
+ *  Actual NES APU interface.
+ *
+ *  LAST MODIFIED 02/29/2004
+ *
+ *  - Based on Matthew Conte's Nofrendo/Nosefart core and redesigned to
+ *    use MAME system calls and to enable multiple APUs.  Sound at this
+ *    point should be just about 100% accurate, though I cannot tell for
+ *    certain as yet.
+ *
+ *    A queue interface is also available for additional speed.  However,
+ *    the implementation is not yet 100% (DPCM sounds are inaccurate),
+ *    so it is disabled by default.
+ *
+ *  BUGFIXES:
+ *
+ *  - Various bugs concerning the DPCM channel fixed. (Oliver Achten)
+ *  - Fixed $4015 read behaviour. (Oliver Achten)
+ */
 
 #include "driver.h"
 #include "streams.h"
@@ -71,7 +65,9 @@ struct nesapu_info
 
 /* INTERNAL FUNCTIONS */
 
-/* INITIALIZE WAVE TIMES RELATIVE TO SAMPLE RATE */
+/**
+ * INITIALIZE WAVE TIMES RELATIVE TO SAMPLE RATE
+ */
 static void create_vbltimes(uint16 * table,const uint8 *vbl,unsigned int rate)
 {
   int i;
@@ -80,7 +76,9 @@ static void create_vbltimes(uint16 * table,const uint8 *vbl,unsigned int rate)
     table[i]=vbl[i]*rate;
 }
 
-/* INITIALIZE SAMPLE TIMES IN TERMS OF VSYNCS */
+/**
+ * INITIALIZE SAMPLE TIMES IN TERMS OF VSYNCS
+ */
 static void create_syncs(struct nesapu_info *info, UINT32 sps)
 {
   int i;
@@ -101,7 +99,9 @@ static void create_syncs(struct nesapu_info *info, UINT32 sps)
   }
 }
 
-/* INITIALIZE NOISE LOOKUP TABLE */
+/**
+ * INITIALIZE NOISE LOOKUP TABLE
+ */
 static void create_noise(uint8 *buf, const int bits, int size)
 {
    static int m = 0x0011;
@@ -120,18 +120,21 @@ static void create_noise(uint8 *buf, const int bits, int size)
 
 /* TODO: sound channels should *ALL* have DC volume decay */
 
-/* OUTPUT SQUARE WAVE SAMPLE (VALUES FROM -16 to +15) */
+/**
+ * OUTPUT SQUARE WAVE SAMPLE (VALUES FROM -16 to +15)
+ */
 static int8 apu_square(struct nesapu_info *info, square_t *chan)
 {
    int env_delay;
    int sweep_delay;
    int8 output;
 
-   /* reg0: 0-3=volume, 4=envelope, 5=hold, 6-7=duty cycle
-   ** reg1: 0-2=sweep shifts, 3=sweep inc/dec, 4-6=sweep length, 7=sweep on
-   ** reg2: 8 bits of freq
-   ** reg3: 0-2=high freq, 7-4=vbl length counter
-   */
+   /*
+    * reg0: 0-3=volume, 4=envelope, 5=hold, 6-7=duty cycle
+    * * reg1: 0-2=sweep shifts, 3=sweep inc/dec, 4-6=sweep length, 7=sweep on
+    * * reg2: 8 bits of freq
+    * * reg3: 0-2=high freq, 7-4=vbl length counter
+    */
 
    if (FALSE == chan->enabled)
       return 0;
@@ -195,15 +198,18 @@ static int8 apu_square(struct nesapu_info *info, square_t *chan)
    return (int8) output;
 }
 
-/* OUTPUT TRIANGLE WAVE SAMPLE (VALUES FROM -16 to +15) */
+/**
+ * OUTPUT TRIANGLE WAVE SAMPLE (VALUES FROM -16 to +15)
+ */
 static int8 apu_triangle(struct nesapu_info *info, triangle_t *chan)
 {
    int freq;
    int8 output;
-   /* reg0: 7=holdnote, 6-0=linear length counter
-   ** reg2: low 8 bits of frequency
-   ** reg3: 7-3=length counter, 2-0=high 3 bits of frequency
-   */
+   /*
+    * reg0: 7=holdnote, 6-0=linear length counter
+    * * reg2: low 8 bits of frequency
+    * * reg3: 7-3=length counter, 2-0=high 3 bits of frequency
+    */
 
    if (FALSE == chan->enabled)
       return 0;
@@ -253,17 +259,20 @@ static int8 apu_triangle(struct nesapu_info *info, triangle_t *chan)
    return (int8) chan->output_vol;
 }
 
-/* OUTPUT NOISE WAVE SAMPLE (VALUES FROM -16 to +15) */
+/**
+ * OUTPUT NOISE WAVE SAMPLE (VALUES FROM -16 to +15)
+ */
 static int8 apu_noise(struct nesapu_info *info, noise_t *chan)
 {
    int freq, env_delay;
    uint8 outvol;
    uint8 output;
 
-   /* reg0: 0-3=volume, 4=envelope, 5=hold
-   ** reg2: 7=small(93 byte) sample,3-0=freq lookup
-   ** reg3: 7-4=vbl length counter
-   */
+   /*
+    * reg0: 0-3=volume, 4=envelope, 5=hold
+    * * reg2: 7=small(93 byte) sample,3-0=freq lookup
+    * * reg3: 7-4=vbl length counter
+    */
 
    if (FALSE == chan->enabled)
       return 0;
@@ -320,7 +329,9 @@ static int8 apu_noise(struct nesapu_info *info, noise_t *chan)
    return (int8) output;
 }
 
-/* RESET DPCM PARAMETERS */
+/**
+ * RESET DPCM PARAMETERS
+ */
 INLINE void apu_dpcmreset(dpcm_t *chan)
 {
    chan->address = 0xC000 + (uint16) (chan->regs[2] << 6);
@@ -332,16 +343,19 @@ INLINE void apu_dpcmreset(dpcm_t *chan)
 }
 
 /* OUTPUT DPCM WAVE SAMPLE (VALUES FROM -64 to +63) */
-/* TODO: centerline naughtiness */
+/**
+ * TODO: centerline naughtiness
+ */
 static int8 apu_dpcm(struct nesapu_info *info, dpcm_t *chan)
 {
    int freq, bit_pos;
 
-   /* reg0: 7=irq gen, 6=looping, 3-0=pointer to clock table
-   ** reg1: output dc level, 7 bits unsigned
-   ** reg2: 8 bits of 64-byte aligned address offset : $C000 + (value * 64)
-   ** reg3: length, (value * 16) + 1
-   */
+   /*
+    * reg0: 7=irq gen, 6=looping, 3-0=pointer to clock table
+    * * reg1: output dc level, 7 bits unsigned
+    * * reg2: 8 bits of 64-byte aligned address offset : $C000 + (value * 64)
+    * * reg3: length, (value * 16) + 1
+    */
 
    if (chan->enabled)
    {
@@ -380,10 +394,10 @@ static int8 apu_dpcm(struct nesapu_info *info, dpcm_t *chan)
          }
 
          if (chan->cur_byte & (1 << bit_pos))
-//            chan->regs[1]++;
+/* chan->regs[1]++; */
             chan->vol+=2; /* FIXED * DPCM channel only uses the upper 6 bits of the DAC */
          else
-//            chan->regs[1]--;
+/* chan->regs[1]--; */
             chan->vol-=2;
       }
    }
@@ -396,7 +410,9 @@ static int8 apu_dpcm(struct nesapu_info *info, dpcm_t *chan)
    return (int8) (chan->vol);
 }
 
-/* WRITE REGISTER VALUE */
+/**
+ * WRITE REGISTER VALUE
+ */
 INLINE void apu_regwrite(struct nesapu_info *info,int address, uint8 value)
 {
    int chan = (address & 4) ? 1 : 0;
@@ -458,20 +474,21 @@ INLINE void apu_regwrite(struct nesapu_info *info,int address, uint8 value)
    case APU_WRC3:
       info->APU.tri.regs[3] = value;
 
-      /* this is somewhat of a hack.  there is some latency on the Real
-      ** Thing between when trireg0 is written to and when the linear
-      ** length counter actually begins its countdown.  we want to prevent
-      ** the case where the program writes to the freq regs first, then
-      ** to reg 0, and the counter accidentally starts running because of
-      ** the sound queue's timestamp processing.
-      **
-      ** set to a few NES sample -- should be sufficient
-      **
-      **     3 * (1789772.727 / 44100) = ~122 cycles, just around one scanline
-      **
-      ** should be plenty of time for the 6502 code to do a couple of table
-      ** dereferences and load up the other triregs
-      */
+      /*
+       * this is somewhat of a hack.  there is some latency on the Real
+       * * Thing between when trireg0 is written to and when the linear
+       * * length counter actually begins its countdown.  we want to prevent
+       * * the case where the program writes to the freq regs first, then
+       * * to reg 0, and the counter accidentally starts running because of
+       * * the sound queue's timestamp processing.
+       *
+       * * set to a few NES sample -- should be sufficient
+       *
+       * *     3 * (1789772.727 / 44100) = ~122 cycles, just around one scanline
+       *
+       * * should be plenty of time for the 6502 code to do a couple of table
+       * * dereferences and load up the other triregs
+       */
 
       info->APU.tri.write_latency = 3;
 
@@ -516,7 +533,7 @@ INLINE void apu_regwrite(struct nesapu_info *info,int address, uint8 value)
       break;
 
    case APU_WRE1: /* 7-bit DAC */
-      //info->APU.dpcm.regs[1] = value - 0x40;
+      /* info->APU.dpcm.regs[1] = value - 0x40; */
       info->APU.dpcm.regs[1] = value & 0x7F;
       info->APU.dpcm.vol = (info->APU.dpcm.regs[1]-64);
       break;
@@ -591,7 +608,9 @@ logerror("invalid apu write: $%02X at $%04X\n", value, address);
    }
 }
 
-/* UPDATE SOUND BUFFER USING CURRENT DATA */
+/**
+ * UPDATE SOUND BUFFER USING CURRENT DATA
+ */
 INLINE void apu_update(struct nesapu_info *info, stream_sample_t *buffer16, int samples)
 {
    int accum;
@@ -614,7 +633,9 @@ INLINE void apu_update(struct nesapu_info *info, stream_sample_t *buffer16, int 
    }
 }
 
-/* READ VALUES FROM REGISTERS */
+/**
+ * READ VALUES FROM REGISTERS
+ */
 INLINE uint8 apu_read(int chip,int address)
 {
   struct nesapu_info *info = sndti_token(SOUND_NES, chip);
@@ -636,7 +657,9 @@ INLINE uint8 apu_read(int chip,int address)
   return info->APU.regs[address];
 }
 
-/* WRITE VALUE TO TEMP REGISTRY AND QUEUE EVENT */
+/**
+ * WRITE VALUE TO TEMP REGISTRY AND QUEUE EVENT
+ */
 INLINE void apu_write(int chip,int address, uint8 value)
 {
   struct nesapu_info *info = sndti_token(SOUND_NES, chip);
@@ -647,13 +670,17 @@ INLINE void apu_write(int chip,int address, uint8 value)
 
 /* EXTERNAL INTERFACE FUNCTIONS */
 
-/* REGISTER READ/WRITE FUNCTIONS */
+/**
+ * REGISTER READ/WRITE FUNCTIONS
+ */
 READ8_HANDLER( NESPSG_0_r ) {return apu_read(0,offset);}
 READ8_HANDLER( NESPSG_1_r ) {return apu_read(1,offset);}
 WRITE8_HANDLER( NESPSG_0_w ) {apu_write(0,offset,data);}
 WRITE8_HANDLER( NESPSG_1_w ) {apu_write(1,offset,data);}
 
-/* UPDATE APU SYSTEM */
+/**
+ * UPDATE APU SYSTEM
+ */
 void NESPSG_update_sound(void *param, stream_sample_t **inputs, stream_sample_t **buffer, int length)
 {
   struct nesapu_info *info = param;
@@ -661,7 +688,9 @@ void NESPSG_update_sound(void *param, stream_sample_t **inputs, stream_sample_t 
 }
 
 
-/* INITIALIZE APU SYSTEM */
+/**
+ * INITIALIZE APU SYSTEM
+ */
 static void *nesapu_start(int sndindex, int clock, const void *config)
 {
 	const struct NESinterface *intf = config;
@@ -749,10 +778,6 @@ static void *nesapu_start(int sndindex, int clock, const void *config)
 }
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void nesapu_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -766,15 +791,15 @@ void nesapu_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = nesapu_set_info;       break;
 		case SNDINFO_PTR_START:							info->start = nesapu_start;		break;
 		case SNDINFO_PTR_STOP:							/* Nothing */				break;
 		case SNDINFO_PTR_RESET:							/* Nothing */				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:						info->s = "N2A03";				break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Nintendo custom";			break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";				break;

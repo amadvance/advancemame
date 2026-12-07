@@ -1,22 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    ccpu.c
-    Core implementation for the portable Cinematronics CPU emulator.
-
-    Written by Aaron Giles
-    Special thanks to Zonn Moore for his detailed documentation.
-
-***************************************************************************/
+/*
+ * Core implementation for the portable Cinematronics CPU emulator.
+ *
+ * Written by Aaron Giles
+ * Special thanks to Zonn Moore for his detailed documentation.
+ */
 
 #include "debugger.h"
 #include "ccpu.h"
 
-
-/***************************************************************************
-    STRUCTURES & TYPEDEFS
-***************************************************************************/
 
 typedef struct
 {
@@ -41,10 +34,6 @@ typedef struct
 
 
 
-/***************************************************************************
-    PRIVATE GLOBAL VARIABLES
-***************************************************************************/
-
 static ccpuRegs ccpu;
 static int ccpu_icount;
 
@@ -65,10 +54,6 @@ static UINT8 ccpu_win_layout[] =
 };
 
 
-
-/***************************************************************************
-    MACROS
-***************************************************************************/
 
 #define READOP(a) 			(cpu_readop(a))
 
@@ -106,10 +91,6 @@ do { \
 
 
 
-/***************************************************************************
-    CONTEXT SWITCHING
-***************************************************************************/
-
 static void ccpu_get_context(void *dst)
 {
 	/* copy the context */
@@ -126,10 +107,6 @@ static void ccpu_set_context(void *src)
 }
 
 
-
-/***************************************************************************
-    INITIALIZATION AND SHUTDOWN
-***************************************************************************/
 
 static UINT8 read_jmi(void)
 {
@@ -183,10 +160,6 @@ static void ccpu_reset(void)
 }
 
 
-
-/***************************************************************************
-    CORE EXECUTION LOOP
-***************************************************************************/
 
 static int ccpu_execute(int cycles)
 {
@@ -675,10 +648,6 @@ static int ccpu_execute(int cycles)
 
 
 
-/***************************************************************************
-    DISASSEMBLER INTERFACE
-***************************************************************************/
-
 static offs_t ccpu_dasm(char *buffer, offs_t pc)
 {
 #ifdef MAME_DEBUG
@@ -691,15 +660,11 @@ static offs_t ccpu_dasm(char *buffer, offs_t pc)
 
 
 
-/***************************************************************************
-    INFORMATION SETTERS
-***************************************************************************/
-
 static void ccpu_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_PC:
 		case CPUINFO_INT_REGISTER + CCPU_PC:			ccpu.PC = info->i;						break;
 		case CPUINFO_INT_REGISTER + CCPU_FLAGS:
@@ -724,15 +689,11 @@ static void ccpu_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/***************************************************************************
-    INFORMATION GETTERS
-***************************************************************************/
-
 void ccpu_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(ccpuRegs);				break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 0;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -775,7 +736,7 @@ void ccpu_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + CCPU_Y: 			info->i = ccpu.Y;						break;
 		case CPUINFO_INT_REGISTER + CCPU_T: 			info->i = ccpu.T;						break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = ccpu_set_info;			break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = ccpu_get_context;	break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = ccpu_set_context;	break;
@@ -789,7 +750,7 @@ void ccpu_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = ccpu_reg_layout;				break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = ccpu_win_layout;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "CCPU"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Cinematronics CPU"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;

@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Chris Hardy
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -18,31 +14,30 @@ unsigned char *megazone_videoram2;
 unsigned char *megazone_colorram2;
 size_t megazone_videoram2_size;
 
-/***************************************************************************
-Based on driver from MAME 0.55
-Changes by Martin M. (pfloyd@gmx.net) 14.10.2001:
+/*
+ * Based on driver from MAME 0.55
+ * Changes by Martin M. (pfloyd@gmx.net) 14.10.2001:
+ *
+ *  - Added support for screen flip in cocktail mode (tricky!)
+ */
 
- - Added support for screen flip in cocktail mode (tricky!) */
 
-
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Megazone has one 32x8 palette PROM and two 256x4 lookup table PROMs
-  (one for characters, one for sprites).
-  The palette PROM is connected to the RGB output this way:
-
-  bit 7 -- 220 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-        -- 220 ohm resistor  -- GREEN
-        -- 470 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 220 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-  bit 0 -- 1  kohm resistor  -- RED
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Megazone has one 32x8 palette PROM and two 256x4 lookup table PROMs
+ * (one for characters, one for sprites).
+ * The palette PROM is connected to the RGB output this way:
+ *
+ * bit 7 -- 220 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ *       -- 220 ohm resistor  -- GREEN
+ *       -- 470 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 220 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ * bit 0 -- 1  kohm resistor  -- RED
+ */
 PALETTE_INIT( megazone )
 {
 	int i;
@@ -109,13 +104,11 @@ VIDEO_START( megazone )
 }
 
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 VIDEO_UPDATE( megazone )
 {
 	int offs;
@@ -164,7 +157,7 @@ VIDEO_UPDATE( megazone )
 		}
 		else
 		{
-			scrollx = -*megazone_scrolly+4*8; // leave space for credit&score overlay
+			scrollx = -*megazone_scrolly+4*8; /* leave space for credit&score overlay */
 			scrolly = -*megazone_scrollx;
 		}
 
@@ -181,9 +174,9 @@ VIDEO_UPDATE( megazone )
 
 
 			sx = spriteram[offs + 3];
-			if (flipscreen) sx-=11; else sx+=4*8;   	  // Sprite y-position correction depending on screen flip
+			if (flipscreen) sx-=11; else sx+=4*8;   	  /* Sprite y-position correction depending on screen flip */
 			sy = 255-((spriteram[offs + 1]+16)&0xff);
-			if (flipscreen) sy+=2; 			  	  // Sprite x-position correction depending on screen flip
+			if (flipscreen) sy+=2; 			  	  /* Sprite x-position correction depending on screen flip */
 
 			flipx = ~spriteram[offs+0] & 0x40;
 			flipy = spriteram[offs+0] & 0x80;

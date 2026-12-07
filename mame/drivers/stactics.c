@@ -1,48 +1,44 @@
 // license:BSD-3-Clause
 // copyright-holders:Frank Palazzolo
-/****************************************************************************
-
-Sega "Space Tactics" Driver
-
-Frank Palazzolo (palazzol@home.com)
-
-Master processor - Intel 8080A
-
-Memory Map:
-
-0000-2fff ROM                       R
-4000-47ff RAM                       R/W
-5000-5fff switches/status           R
-6000-6fff dips sw                   R
-6000-600f Coin rjct/palette select  W
-6010-601f sound triggers            W
-6020-602f lamp latch                W
-6030-603f speed latch               W
-6040-605f shot related              W
-6060-606f score display             W
-60a0-60e0 sound triggers2           W
-7000-7fff RNG/swit                  R     LS Nibble are a VBlank counter
-                                          used as a RNG
-8000-8fff swit/stat                 R
-8000-8fff offset RAM                W
-9000-9fff V pos reg.                R     Reads counter from an encoder wheel
-a000-afff H pos reg.                R     Reads counter from an encoder wheel
-b000-bfff VRAM B                    R/W   alphanumerics, bases, barrier,
-                                          enemy bombs
-d000-dfff VRAM D                    R/W   furthest aliens (scrolling)
-e000-efff VRAM E                    R/W   middle aliens (scrolling)
-f000-ffff VRAM F                    R/W   closest aliens (scrolling)
-
---------------------------------------------------------------------
-
-At this time, emulation is missing:
-
-Lamps (Credit, Barrier, and 5 lamps for firing from the bases)
-Sound (all discrete and a 76477)
-Verify Color PROM resistor values (Last 8 colors)
-Verify Bar graph displays
-
-****************************************************************************/
+/*
+ * Sega "Space Tactics" Driver
+ *
+ * Frank Palazzolo (palazzol@home.com)
+ *
+ * Master processor - Intel 8080A
+ *
+ * Memory Map:
+ *
+ * 0000-2fff ROM                       R
+ * 4000-47ff RAM                       R/W
+ * 5000-5fff switches/status           R
+ * 6000-6fff dips sw                   R
+ * 6000-600f Coin rjct/palette select  W
+ * 6010-601f sound triggers            W
+ * 6020-602f lamp latch                W
+ * 6030-603f speed latch               W
+ * 6040-605f shot related              W
+ * 6060-606f score display             W
+ * 60a0-60e0 sound triggers2           W
+ * 7000-7fff RNG/swit                  R     LS Nibble are a VBlank counter
+ *                                           used as a RNG
+ * 8000-8fff swit/stat                 R
+ * 8000-8fff offset RAM                W
+ * 9000-9fff V pos reg.                R     Reads counter from an encoder wheel
+ * a000-afff H pos reg.                R     Reads counter from an encoder wheel
+ * b000-bfff VRAM B                    R/W   alphanumerics, bases, barrier,
+ *                                           enemy bombs
+ * d000-dfff VRAM D                    R/W   furthest aliens (scrolling)
+ * e000-efff VRAM E                    R/W   middle aliens (scrolling)
+ * f000-ffff VRAM F                    R/W   closest aliens (scrolling)
+ *
+ * At this time, emulation is missing:
+ *
+ * Lamps (Credit, Barrier, and 5 lamps for firing from the bases)
+ * Sound (all discrete and a 76477)
+ * Verify Color PROM resistor values (Last 8 colors)
+ * Verify Bar graph displays
+ */
 
 #include "driver.h"
 
@@ -134,7 +130,7 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
     AM_RANGE(0xb800, 0xbfff) AM_WRITE(stactics_chardata_b_w) AM_BASE(&stactics_chardata_b)
 
     AM_RANGE(0xc000, 0xcfff) AM_WRITE(MWA8_NOP) /* according to the schematics, nothing is mapped here */
-                                 /* but, the game still tries to clear this out         */
+                                 /* but, the game still tries to clear this out */
 
     AM_RANGE(0xd000, 0xd3ff) AM_WRITE(stactics_videoram_d_w) AM_BASE(&stactics_videoram_d)
     AM_RANGE(0xd400, 0xd7ff) AM_WRITE(MWA8_RAM)   /* Used as scratch RAM, high scores, etc. */
@@ -153,7 +149,7 @@ ADDRESS_MAP_END
 INPUT_PORTS_START( stactics )
 
     PORT_START  /*  IN0 */
-    /*PORT_BIT (0x80, IP_ACTIVE_HIGH, IPT_UNUSED ) Motor status. see stactics_port_0_r */
+    /* PORT_BIT (0x80, IP_ACTIVE_HIGH, IPT_UNUSED ) Motor status. see stactics_port_0_r */
     PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON2 )
     PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_START1 )
     PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON3 )
@@ -190,7 +186,7 @@ INPUT_PORTS_START( stactics )
 
     PORT_START  /* IN2 */
     /* This is accessed by stactics_port_2_r() */
-    /*PORT_BIT (0x0f, IP_ACTIVE_HIGH, IPT_UNUSED ) Random number generator */
+    /* PORT_BIT (0x0f, IP_ACTIVE_HIGH, IPT_UNUSED ) Random number generator */
     PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_COIN1 )
     PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_COIN2 )
     PORT_DIPNAME( 0x40, 0x40, DEF_STR( Free_Play ) )
@@ -283,12 +279,6 @@ static MACHINE_DRIVER_START( stactics )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( stactics )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 ) /* 64k for code */

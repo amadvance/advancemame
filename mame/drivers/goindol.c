@@ -1,23 +1,22 @@
 // license:BSD-3-Clause
 // copyright-holders:Jarek Parchanski
-/***************************************************************************
-  GOINDOL
-
-  Driver provided by Jarek Parchanski (jpdev@friko6.onet.pl)
-
-Notes:
-- byte at 7f87 controls region:
-  0 = Japan
-  1 = USA
-  2 = World
-  Regardless of the setting of this byte, the startup notice in Korean is
-  always displayed.
-  After the title screen, depending on the byte you get "for use only in Japan",
-  "for use only in USA", or the Korean notice again! So 2 might actually mean
-  Korea instead of World... but that version surely got to Europe since Gerald
-  has three boards with this ROM.
-
-***************************************************************************/
+/*
+ *   GOINDOL
+ *
+ *   Driver provided by Jarek Parchanski (jpdev@friko6.onet.pl)
+ *
+ * Notes:
+ * - byte at 7f87 controls region:
+ *   0 = Japan
+ *   1 = USA
+ *   2 = World
+ *   Regardless of the setting of this byte, the startup notice in Korean is
+ *   always displayed.
+ *   After the title screen, depending on the byte you get "for use only in Japan",
+ *   "for use only in USA", or the Korean notice again! So 2 might actually mean
+ *   Korea instead of World... but that version surely got to Europe since Gerald
+ *   has three boards with this ROM.
+ */
 
 #include "driver.h"
 #include "sound/2203intf.h"
@@ -100,7 +99,7 @@ static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x8000, 0xbfff) AM_READ(MRA8_BANK1)
 	AM_RANGE(0xc000, 0xc7ff) AM_READ(MRA8_RAM)
-	AM_RANGE(0xc800, 0xc800) AM_READ(MRA8_NOP)	// watchdog?
+	AM_RANGE(0xc800, 0xc800) AM_READ(MRA8_NOP)	/* watchdog? */
 	AM_RANGE(0xd000, 0xefff) AM_READ(MRA8_RAM)
 	AM_RANGE(0xf000, 0xf000) AM_READ(input_port_3_r)
 	AM_RANGE(0xf422, 0xf422) AM_READ(prot_f422_r)
@@ -306,12 +305,6 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( goindol )
 	ROM_REGION( 0x20000, REGION_CPU1, 0 )     /* 2*64k for code */
 	ROM_LOAD( "r1w", 0x00000, 0x8000, CRC(df77c502) SHA1(15d111e38d63a8a800fbf5f15c4fb72efb0e5cf4) ) /* Code 0000-7fff */
@@ -421,17 +414,17 @@ DRIVER_INIT( goindol )
 
 	/* I hope that's all patches to avoid protection */
 
-	rom[0x18e9] = 0x18;	// ROM 1 check
-	rom[0x1964] = 0x00; // ROM 9 error (MCU?)
-	rom[0x1965] = 0x00; //
+	rom[0x18e9] = 0x18;	/* ROM 1 check */
+	rom[0x1964] = 0x00; /* ROM 9 error (MCU?) */
+	rom[0x1965] = 0x00;
 	rom[0x1966] = 0x00;
-	rom[0x063f] = 0x18;	//->fc55
-	rom[0x0b30] = 0x00;	// verify code at 0601-064b
-	rom[0x1bdf] = 0x18;	//->fc49
+	rom[0x063f] = 0x18;	/* ->fc55 */
+	rom[0x0b30] = 0x00;	/* verify code at 0601-064b */
+	rom[0x1bdf] = 0x18;	/* ->fc49 */
 
 	rom[0x04a7] = 0xc9;
 	rom[0x0831] = 0xc9;
-	rom[0x3365] = 0x00;	// verify code at 081d-0876
+	rom[0x3365] = 0x00;	/* verify code at 081d-0876 */
 	rom[0x0c13] = 0xc9;
 	rom[0x134e] = 0xc9;
 	rom[0x333d] = 0xc9;

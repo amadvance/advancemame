@@ -19,12 +19,6 @@ PALETTE_INIT( rockrage )
 	}
 }
 
-/***************************************************************************
-
-  Callback for the K007342
-
-***************************************************************************/
-
 static void tile_callback(int layer, int bank, int *code, int *color)
 {
 	if (layer == 1)
@@ -33,12 +27,6 @@ static void tile_callback(int layer, int bank, int *code, int *color)
 		*code |= ((*color & 0x40) << 2) | ((bank & 0x03) << 10) | ((rockrage_vreg & 0x04) << 7) | ((rockrage_vreg & 0x08) << 9);
 	*color = layer_colorbase[layer] + (*color & 0x0f);
 }
-
-/***************************************************************************
-
-  Callback for the K007420
-
-***************************************************************************/
 
 static void sprite_callback(int *code,int *color)
 {
@@ -60,12 +48,9 @@ WRITE8_HANDLER( rockrage_vreg_w ){
 	rockrage_vreg = data;
 }
 
-/***************************************************************************
-
-    Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( rockrage )
 {
 	layer_colorbase[0] = 0x00;
@@ -77,17 +62,11 @@ VIDEO_START( rockrage )
 	if (K007420_vh_start(1,sprite_callback))
 		return 1;
 
-	K007420_set_banklimit(0x3ff); // bladestl and battlnts may also need this
+	K007420_set_banklimit(0x3ff); /* bladestl and battlnts may also need this */
 
 	return 0;
 }
 
-
-/***************************************************************************
-
-  Screen Refresh
-
-***************************************************************************/
 
 VIDEO_UPDATE( rockrage )
 {

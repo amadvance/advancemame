@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -22,39 +18,37 @@ static tilemap* bg_tilemap;
 static int alpha1v_video;
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Moon Patrol has one 256x8 character palette PROM, one 32x8 background
-  palette PROM, one 32x8 sprite palette PROM and one 256x4 sprite lookup
-  table PROM.
-
-  The character and background palette PROMs are connected to the RGB output
-  this way:
-
-  bit 7 -- 220 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-        -- 220 ohm resistor  -- GREEN
-        -- 470 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 220 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-  bit 0 -- 1  kohm resistor  -- RED
-
-  The sprite palette PROM is connected to the RGB output this way. Note that
-  RED and BLUE are swapped wrt the usual configuration.
-
-  bit 7 -- 220 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-        -- 220 ohm resistor  -- GREEN
-        -- 470 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 220 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-  bit 0 -- 1  kohm resistor  -- BLUE
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Moon Patrol has one 256x8 character palette PROM, one 32x8 background
+ * palette PROM, one 32x8 sprite palette PROM and one 256x4 sprite lookup
+ * table PROM.
+ *
+ * The character and background palette PROMs are connected to the RGB output
+ * this way:
+ *
+ * bit 7 -- 220 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ *       -- 220 ohm resistor  -- GREEN
+ *       -- 470 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 220 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ * bit 0 -- 1  kohm resistor  -- RED
+ *
+ * The sprite palette PROM is connected to the RGB output this way. Note that
+ * RED and BLUE are swapped wrt the usual configuration.
+ *
+ * bit 7 -- 220 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ *       -- 220 ohm resistor  -- GREEN
+ *       -- 470 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 220 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ * bit 0 -- 1  kohm resistor  -- BLUE
+ */
 PALETTE_INIT( mpatrol )
 {
 	int i;

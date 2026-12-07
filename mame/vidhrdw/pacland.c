@@ -1,30 +1,28 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi
-/***************************************************************************
-
-Sprite/tile priority is quite complex in this game: it is handled both
-internally to the CUS29 chip, and externally to it.
-
-The bg tilemap is always behind everything.
-
-The CUS29 mixes two 8-bit inputs, one from sprites and one from the fg
-tilemap. 0xff is the transparent color. CUS29 also takes a PRI input, telling
-which of the two color inputs has priority. Additionally, sprite pixels of
-color >= 0xf0 always have priority.
-The priority bit comes from the tilemap RAM, but through an additional filter:
-sprite pixels of color < 0x80 act as a "cookie cut" mask, handled externally,
-which overload the PRI bit, making the sprite always have priority. The external
-RAM that holds this mask contains the OR of all sprite pixels drawn at a certain
-position, therefore when sprites overlap, it is sufficient for one of them to
-have color < 0x80 to promote priority of the frontmost sprite. This is used
-to draw the light in round 19.
-
-The CUS29 outputs an 8-bit pixel color, but only the bottom 7 bits are externally
-checked to determine whether it is transparent or not; therefore, both 0xff and
-0x7f are transparent. This is again used to draw the light in round 19, because
-sprite color 0x7f will erase the tilemap and force it to be transparent.
-
-***************************************************************************/
+/*
+ * Sprite/tile priority is quite complex in this game: it is handled both
+ * internally to the CUS29 chip, and externally to it.
+ *
+ * The bg tilemap is always behind everything.
+ *
+ * The CUS29 mixes two 8-bit inputs, one from sprites and one from the fg
+ * tilemap. 0xff is the transparent color. CUS29 also takes a PRI input, telling
+ * which of the two color inputs has priority. Additionally, sprite pixels of
+ * color >= 0xf0 always have priority.
+ * The priority bit comes from the tilemap RAM, but through an additional filter:
+ * sprite pixels of color < 0x80 act as a "cookie cut" mask, handled externally,
+ * which overload the PRI bit, making the sprite always have priority. The external
+ * RAM that holds this mask contains the OR of all sprite pixels drawn at a certain
+ * position, therefore when sprites overlap, it is sufficient for one of them to
+ * have color < 0x80 to promote priority of the frontmost sprite. This is used
+ * to draw the light in round 19.
+ *
+ * The CUS29 outputs an 8-bit pixel color, but only the bottom 7 bits are externally
+ * checked to determine whether it is transparent or not; therefore, both 0xff and
+ * 0x7f are transparent. This is again used to draw the light in round 19, because
+ * sprite color 0x7f will erase the tilemap and force it to be transparent.
+ */
 
 #include "driver.h"
 
@@ -39,33 +37,30 @@ static mame_bitmap *sprite_bitmap,*fg_bitmap;
 
 static int scroll0,scroll1;
 
-/***************************************************************************
-
-  Convert the color PROMs.
-
-  Pacland has one 1024x8 and one 1024x4 palette PROM; and three 1024x8 lookup
-  table PROMs (sprites, bg tiles, fg tiles).
-  The palette has 1024 colors, but it is bank switched (4 banks) and only 256
-  colors are visible at a time. So, instead of creating a static palette, we
-  modify it when the bank switching takes place.
-  The color PROMs are connected to the RGB output this way:
-
-  bit 7 -- 220 ohm resistor  -- GREEN
-        -- 470 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 2.2kohm resistor  -- GREEN
-        -- 220 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-        -- 1  kohm resistor  -- RED
-  bit 0 -- 2.2kohm resistor  -- RED
-
-  bit 3 -- 220 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-        -- 1  kohm resistor  -- BLUE
-  bit 0 -- 2.2kohm resistor  -- BLUE
-
-***************************************************************************/
-
+/**
+ * Convert the color PROMs.
+ *
+ * Pacland has one 1024x8 and one 1024x4 palette PROM; and three 1024x8 lookup
+ * table PROMs (sprites, bg tiles, fg tiles).
+ * The palette has 1024 colors, but it is bank switched (4 banks) and only 256
+ * colors are visible at a time. So, instead of creating a static palette, we
+ * modify it when the bank switching takes place.
+ * The color PROMs are connected to the RGB output this way:
+ *
+ * bit 7 -- 220 ohm resistor  -- GREEN
+ *       -- 470 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 2.2kohm resistor  -- GREEN
+ *       -- 220 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ *       -- 1  kohm resistor  -- RED
+ * bit 0 -- 2.2kohm resistor  -- RED
+ *
+ * bit 3 -- 220 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ *       -- 1  kohm resistor  -- BLUE
+ * bit 0 -- 2.2kohm resistor  -- BLUE
+ */
 static void switch_palette(void)
 {
 	int i;
@@ -121,7 +116,7 @@ PALETTE_INIT( pacland )
 	for (i = 0;i < 0x400;i++)
 	{
 		COLOR(2,i) = *(color_prom++);
-		COLOR(2,i + 0x400) = (COLOR(2,i) < 0x80) ? 0x7f : 0xff;	// for high priority mask (round 19)
+		COLOR(2,i + 0x400) = (COLOR(2,i) < 0x80) ? 0x7f : 0xff;	/* for high priority mask (round 19) */
 	}
 
 	palette_bank = 0;
@@ -129,12 +124,6 @@ PALETTE_INIT( pacland )
 }
 
 
-
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
 
 static void get_bg_tile_info(int tile_index)
 {
@@ -162,12 +151,9 @@ static void get_fg_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( pacland )
 {
 	fg_bitmap = auto_bitmap_alloc(Machine->drv->screen_width,Machine->drv->screen_height);
@@ -190,12 +176,6 @@ VIDEO_START( pacland )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( pacland_videoram_w )
 {
@@ -243,13 +223,9 @@ WRITE8_HANDLER( pacland_bankswitch_w )
 
 
 
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
-
-/* the sprite generator IC is the same as Mappy */
+/**
+ * The sprite generator IC is the same as Mappy
+ */
 static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, int draw_mask )
 {
 	int offs;
@@ -281,7 +257,7 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, int dr
 		}
 
 		sy -= 16 * sizey;
-		sy = (sy & 0xff) - 32;	// fix wraparound
+		sy = (sy & 0xff) - 32;	/* fix wraparound */
 
 		for (y = 0;y <= sizey;y++)
 		{

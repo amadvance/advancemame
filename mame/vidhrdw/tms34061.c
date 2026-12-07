@@ -1,16 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari, Aaron Giles
-/****************************************************************************
- *                                                                          *
- *  Functions to emulate the TMS34061 video controller                      *
- *                                                                          *
- *  Created by Zsolt Vasvari on 5/26/1998.                                  *
- *  Updated by Aaron Giles on 11/21/2000.                                   *
- *                                                                          *
- *  This is far from complete. See the TMS34061 User's Guide available on   *
- *  www.spies.com/arcade                                                    *
- *                                                                          *
- ****************************************************************************/
+/*
+ * Functions to emulate the TMS34061 video controller
+ *
+ * Created by Zsolt Vasvari on 5/26/1998.
+ * Updated by Aaron Giles on 11/21/2000.
+ *
+ * This is far from complete. See the TMS34061 User's Guide available on
+ * www.spies.com/arcade
+ */
 
 #include "driver.h"
 #include "tms34061.h"
@@ -18,12 +16,6 @@
 
 #define VERBOSE		(0)
 
-
-/*************************************
- *
- *  Internal structure
- *
- *************************************/
 
 struct tms34061_data
 {
@@ -41,12 +33,6 @@ struct tms34061_data
 
 
 
-/*************************************
- *
- *  Global variables
- *
- *************************************/
-
 static struct tms34061_data tms34061;
 
 static const char *regnames[] =
@@ -60,21 +46,9 @@ static const char *regnames[] =
 
 
 
-/*************************************
- *
- *  Prototypes
- *
- *************************************/
-
 static void tms34061_interrupt(int param);
 
 
-
-/*************************************
- *
- *  Hardware startup
- *
- *************************************/
 
 int tms34061_start(struct tms34061_interface *interface)
 {
@@ -129,12 +103,6 @@ int tms34061_start(struct tms34061_interface *interface)
 
 
 
-/*************************************
- *
- *  Interrupt handling
- *
- *************************************/
-
 INLINE void update_interrupts(void)
 {
 	/* if we have a callback, process it */
@@ -179,12 +147,6 @@ static void tms34061_interrupt(int param)
 }
 
 
-
-/*************************************
- *
- *  Register writes
- *
- *************************************/
 
 static WRITE8_HANDLER( register_w )
 {
@@ -242,12 +204,6 @@ static WRITE8_HANDLER( register_w )
 
 
 
-/*************************************
- *
- *  Register reads
- *
- *************************************/
-
 static READ8_HANDLER( register_r )
 {
 	int regnum = offset >> 2;
@@ -277,12 +233,6 @@ static READ8_HANDLER( register_r )
 }
 
 
-
-/*************************************
- *
- *  XY addressing
- *
- *************************************/
 
 INLINE void adjust_xyaddress(int offset)
 {
@@ -405,12 +355,6 @@ static READ8_HANDLER( xypixel_r )
 
 
 
-/*************************************
- *
- *  Core writes
- *
- *************************************/
-
 void tms34061_w(int col, int row, int func, UINT8 data)
 {
 	offs_t offs;
@@ -527,12 +471,6 @@ UINT8 tms34061_r(int col, int row, int func)
 }
 
 
-
-/*************************************
- *
- *  Misc functions
- *
- *************************************/
 
 READ8_HANDLER( tms34061_latch_r )
 {

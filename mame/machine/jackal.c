@@ -1,15 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/***************************************************************************
-
-  machine.c
-
-  Written by Kenneth Lin (kenneth_lin@ai.vancouver.bc.ca)
-
-  Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
-  I/O ports)
-
-***************************************************************************/
+/*
+ * Written by Kenneth Lin (kenneth_lin@ai.vancouver.bc.ca)
+ *
+ * Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
+ * I/O ports)
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"

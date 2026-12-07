@@ -1,306 +1,290 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*********************************************************************
-
-    artwork.c
-
-    Second generation artwork implementation.
-
-**********************************************************************
-
-    Still to do:
-        - tinting
-        - mechanism to disable built-in artwork
-
-    Longer term:
-        - struct mame_layer
-          {
-            mame_bitmap *bitmap;
-            int rectcount;
-            rectangle rectlist[MAX_RECTS];
-          }
-        - add 4 mame_layers for backdrop, overlay, bezel, ui to mame_display
-        - some mechanism to let the OSD do the blending
-        - MMX optimized implementations
-
-**********************************************************************
-
-    This file represents the second attempt at providing external
-    artwork support. Some parts of this code are based on the
-    original version, by Mike Balfour and Mathis Rosenhauer.
-
-    The goal: to provide artwork support with minimal knowledge of
-    the game drivers. The previous implementation required the
-    game drivers to allocate extra pens, extend the screen bitmap,
-    and handle a lot of the mundane details by hand. This is no
-    longer the case.
-
-    The key to all this is the .art file. A .art file is just a
-    text file describing all the artwork needed for a particular
-    game. It lives either in the $ARTWORK/gamename/ directory
-    or in the $ARTWORK/gamename.zip file, and is called
-    gamename.art.
-
-**********************************************************************
-
-    THE ART FILE
-
-    The .art file is very simply formatted. It consists of any
-    number of entries that look like this:
-
-    [artname]:
-        file       = [filename]
-        alphafile  = [alphafilename]
-        layer      = [backdrop|overlay|bezel|marquee|panel|side|flyer]
-        position   = [left],[top],[right],[bottom]
-        priority   = [priority]
-        visible    = [visible]
-        alpha      = [alpha]
-        brightness = [brightness]
-
-    Comments in the .art file follow standard C++ comment format,
-    starting with a double-slash //. C-style comments are not
-    recognized.
-
-    Fields are:
-
-    [artname] - name that is used to reference this piece of
-        artwork in the game driver. Game drivers can show/hide
-        pieces of artwork. It is permissible to use the same
-        name for multiple pieces; in that case, a show/hide
-        command from the game will affect all pieces with that
-        name. This field is required.
-
-    file - name of the PNG file containing the main artwork.
-        This file should live in the same directory as the .art
-        file itself. Most PNG formats are supported. If the
-        PNG file does not have an alpha channel or transparent
-        colors, it will be loaded fully opaque. This field is
-        required.
-
-    alphafile - name of a PNG file containing the alpha channel.
-        Like the main file, this file should live in the same
-        directory as the .art file. The alphafile must have the
-        exact same dimensions as the main art file in order to
-        be valid. When loaded, the brightness of each pixel in
-        the alphafile controls the alpha channel for the
-        corresponding pixel in the main art.
-
-    layer - classifies this piece of artwork into one of several
-        predefined categories. Command line options can control
-        which categories of artwork are actually displayed. The
-        layer is also used to group the artwork for rendering
-        (see discussion of rendering below.) This field is
-        required.
-
-    position - specifies the position of this piece of artwork
-        relative to the game bitmap. See the section on
-        positioning, below, for the precise details. This field
-        is required.
-
-    priority - specifies the front-to-back ordering of this
-        piece of art. The various artwork pieces are assembled
-        from the bottom up, lowest priority to highest priority.
-        If you want a piece of artwork to appear behind another
-        piece of artwork, use a lower priority. The default
-        priority is 0.
-
-    visible - sets the initial visible state. By default, all
-        artwork is visible. The driver code can change this state
-        at runtime.
-
-    alpha - specifies a global, additional alpha value for the
-        entire piece of artwork. This alpha value is multiplied
-        by the per-pixel alpha value for the loaded artwork.
-        The default value is 1.0, which has no net effect on the
-        loaded alpha. An alpha of 0.0 will make the entire piece
-        of artwork fully transparent.
-
-    brightness - specifies a global brightness adjustment factor
-        for the entire piece of artwork. The red, green, and blue
-        components of every pixel are multiplied by this value
-        when the image is loaded. The default value is 1.0, which
-        has no net effect on the loaded artwork. A brightness
-        value of 0.0 will produce an entirely black image.
-
-    Once the .art file is loaded, the artwork is categories into
-    three groups: backdrops, overlays, and everything else. Each
-    of these groups is handled in its own way.
-
-**********************************************************************
-
-    BLENDING
-
-    Conceptually, here is how it all fits together:
-
-    1. A combined backdrop bitmap is assembled. This consists of
-    taking an opaque black bitmap, and alpha blending all the
-    backdrop graphics, in order from lowest priority to highest,
-    into it.
-
-    2. A combined overlay bitmap is assembled. This consists of
-    taking a translucent white overlay and performing a CMY blend
-    of all the overlay graphics, in order from lowest priority to
-    highest, into it.
-
-    3. A combined bezel bitmap is assembled. This consists of
-    taking a fully transparent bitmap, and alpha blending all the
-    bezel, marquee, panel, side, and flyer graphics, in order from
-    lowest to highest, into it.
-
-    4. Depending on the user configurable artwork scale setting,
-    the game bitmap is potentially expanded 2x.
-
-    5. The combined overlay bitmap is applied to the game bitmap,
-    by using the brightness of the game pixel to control the
-    brightness of the corresponding overlay bitmap pixel, as
-    follows:
-
-        RGB[mix1] = (RGB[overlay] * A[overlay]) +
-                (RGB[overlay] - RGB[overlay] * A[overlay]) * Y[game];
-
-    where
-
-        RGB[mix1] -> RGB components of final mixed bitmap
-        A[overlay] -> alpha value of combined overlay
-        RGB[overlay] -> RGB components of combined overlay
-        Y[game] -> brightness of game pixel
-
-    6. The result of the overlay + game blending is then added to
-    the backdrop, as follows:
-
-        RGB[mix2] = RGB[mix1] + RGB[backdrop]
-
-    where
-
-        RGB[mix2] -> RGB components of final mixed bitmap
-        RGB[mix1] -> RGB components of game + overlay mixing
-        RGB[backdrop] -> RGB components of combined backdrop graphics
-
-    7. The combined bezel bitmap is alpha blended against the
-    result of the previous operation, as follows:
-
-        RGB[final] = (RGB[mix2] * (1 - A[bezel])) + (RGB[bezel] * A[bezel])
-
-    where
-
-        RGB[final] -> RGB components of final bitmap
-        A[bezel] -> alpha value of combined bezel
-        RGB[bezel] -> RGB components of combined bezel
-        RGB[mix2] -> RGB components of game + overlay + backdrop mixing
-
-**********************************************************************
-
-    POSITIONING
-
-    The positioning of the artwork is a little tricky.
-    Conceptually, the game bitmap occupies the space from (0,0)
-    to (1,1). If you have a piece of artwork that exactly covers
-    the game area, then it too should stretch from (0,0) to (1,1).
-    However, most of the time, this is not the case.
-
-    For example, if you have, say, the Spy Hunter bezel at the
-    bottom of the screen, then you will want to specify the top
-    of the artwork at 1.0 and the bottom at something larger, maybe
-    1.25. The nice thing about the new artwork system is that it
-    will automatically stretch the bitmaps out to accomodate areas
-    beyond the game bitmap, and will still keep the proper aspect
-    ratio.
-
-    Another common example is a backdrop that extends beyond all
-    four corners of the game bitmap. Here is how you would handle
-    that, in detail:
-
-    Let's say you have some artwork like this:
-
-     <============ 883 pixels ===============>
-
-    (1)-------------------------------------(2)  ^
-     |                  ^                    |   |
-     |              26 pixels                |   |
-     |                  v                    |   |
-     |     (5)-----------------------(6)     |   |
-     |      |                         |      |   |
-     |      |                         |      |   |
-     |      |                         |      |   |
-     |<---->|                         |      |   |
-     |  97  |      Game screen        |      |  768
-     |pixels|       700 x 500         |      | pixels
-     |      |                         |<---->|   |
-     |      |                         |  86  |   |
-     |      |                         |pixels|   |
-     |      |                         |      |   |
-     |      |                         |      |   |
-     |     (7)-----------------------(8)     |   |
-     |                  ^                    |   |
-     |              42 pixels                |   |
-     |                  v                    |   |
-    (3)-------------------------------------(4)  v
-
-    If you're looking at the raw coordinates as might seem
-    logical, you would imagine that they come out like this:
-
-        (1) is at (0,0)
-        (2) is at (883,0)
-        (3) is at (0,768)
-        (4) is at (883,768)
-
-        (5) is at (97,26)
-        (6) is at (797,26)
-        (7) is at (97,526)
-        (8) is at (797,526)
-
-    The first thing you need to do is adjust the coordinates
-    so that the upper left corner of the game screen (point 5)
-    is at (0,0). To do that, you need to subtract 97 from
-    each X coordinate and 26 from each Y coordinate:
-
-        (1) is at (0-97,0-26)     -> (-97,-26)
-        (2) is at (883-97,0-26)   -> (786,-26)
-        (3) is at (0-97,768-26)   -> (-97,742)
-        (4) is at (883-97,768-26) -> (883,742)
-
-        (5) is at (97-97,26-26)   -> (0,0)
-        (6) is at (797-97,26-26)  -> (700,0)
-        (7) is at (97-97,526-26)  -> (0,500)
-        (8) is at (797-97,526-26) -> (700,500)
-
-    The final thing you need to do is make it so the bottom
-    right corner of the image (point 8) is at (1.0,1.0). To do
-    that, you need to divide each coordinate by the width
-    or height of the image
-
-        (1) is at (-97/700,-26/500)  -> (-0.13857,-0.052)
-        (2) is at (786/700,-26/500)  -> (1.122857,-0.052)
-        (3) is at (-97/700,742/500)  -> (-0.13857, 1.484)
-        (4) is at (883/700,742/500)  -> (1.122857, 1.484)
-
-        (5) is at (0/700,0/500)      -> (0.0,0.0)
-        (6) is at (700/700,0/500)    -> (1.0,0.0)
-        (7) is at (0/700,500/500)    -> (0.0,1.0)
-        (8) is at (700/700,500/500)  -> (1.0,1.0)
-
-    Alternately, you can also provide pixel coordinates, but it will
-    still be relative to the game's native resolution. So, if
-    the game normally runs at 256x224, you'll need to compute
-    the division factor so that the bottom right corner of the
-    game (point 8) ends up at (256,224) instead of (1.0,1.0).
-
-    Basically, if you have the original coordinates shown
-    right below the image, you can compute the values needed by
-    doing this for X coordinates:
-
-        (X coordinate on artwork) - (X coordinate of game's upper-left)
-        ---------------------------------------------------------------
-                   (width of game in artwork pixels)
-
-    And this for Y coordinates:
-
-        (Y coordinate on artwork) - (Y coordinate of game's upper-left)
-        ---------------------------------------------------------------
-                   (height of game in artwork pixels)
-
-*********************************************************************/
+/*
+ * Second generation artwork implementation.
+ *
+ * Still to do:
+ *     - tinting
+ *     - mechanism to disable built-in artwork
+ *
+ * Longer term:
+ *     - struct mame_layer
+ *       {
+ *         mame_bitmap *bitmap;
+ *         int rectcount;
+ *         rectangle rectlist[MAX_RECTS];
+ *       }
+ *     - add 4 mame_layers for backdrop, overlay, bezel, ui to mame_display
+ *     - some mechanism to let the OSD do the blending
+ *     - MMX optimized implementations
+ *
+ * This file represents the second attempt at providing external
+ * artwork support. Some parts of this code are based on the
+ * original version, by Mike Balfour and Mathis Rosenhauer.
+ *
+ * The goal: to provide artwork support with minimal knowledge of
+ * the game drivers. The previous implementation required the
+ * game drivers to allocate extra pens, extend the screen bitmap,
+ * and handle a lot of the mundane details by hand. This is no
+ * longer the case.
+ *
+ * The key to all this is the .art file. A .art file is just a
+ * text file describing all the artwork needed for a particular
+ * game. It lives either in the $ARTWORK/gamename/ directory
+ * or in the $ARTWORK/gamename.zip file, and is called
+ * gamename.art.
+ *
+ * THE ART FILE
+ *
+ * The .art file is very simply formatted. It consists of any
+ * number of entries that look like this:
+ *
+ * [artname]:
+ *     file       = [filename]
+ *     alphafile  = [alphafilename]
+ *     layer      = [backdrop|overlay|bezel|marquee|panel|side|flyer]
+ *     position   = [left],[top],[right],[bottom]
+ *     priority   = [priority]
+ *     visible    = [visible]
+ *     alpha      = [alpha]
+ *     brightness = [brightness]
+ *
+ * Comments in the .art file follow standard C++ comment format,
+ * starting with a double-slash //. C-style comments are not
+ * recognized.
+ *
+ * Fields are:
+ *
+ * [artname] - name that is used to reference this piece of
+ *     artwork in the game driver. Game drivers can show/hide
+ *     pieces of artwork. It is permissible to use the same
+ *     name for multiple pieces; in that case, a show/hide
+ *     command from the game will affect all pieces with that
+ *     name. This field is required.
+ *
+ * file - name of the PNG file containing the main artwork.
+ *     This file should live in the same directory as the .art
+ *     file itself. Most PNG formats are supported. If the
+ *     PNG file does not have an alpha channel or transparent
+ *     colors, it will be loaded fully opaque. This field is
+ *     required.
+ *
+ * alphafile - name of a PNG file containing the alpha channel.
+ *     Like the main file, this file should live in the same
+ *     directory as the .art file. The alphafile must have the
+ *     exact same dimensions as the main art file in order to
+ *     be valid. When loaded, the brightness of each pixel in
+ *     the alphafile controls the alpha channel for the
+ *     corresponding pixel in the main art.
+ *
+ * layer - classifies this piece of artwork into one of several
+ *     predefined categories. Command line options can control
+ *     which categories of artwork are actually displayed. The
+ *     layer is also used to group the artwork for rendering
+ *     (see discussion of rendering below.) This field is
+ *     required.
+ *
+ * position - specifies the position of this piece of artwork
+ *     relative to the game bitmap. See the section on
+ *     positioning, below, for the precise details. This field
+ *     is required.
+ *
+ * priority - specifies the front-to-back ordering of this
+ *     piece of art. The various artwork pieces are assembled
+ *     from the bottom up, lowest priority to highest priority.
+ *     If you want a piece of artwork to appear behind another
+ *     piece of artwork, use a lower priority. The default
+ *     priority is 0.
+ *
+ * visible - sets the initial visible state. By default, all
+ *     artwork is visible. The driver code can change this state
+ *     at runtime.
+ *
+ * alpha - specifies a global, additional alpha value for the
+ *     entire piece of artwork. This alpha value is multiplied
+ *     by the per-pixel alpha value for the loaded artwork.
+ *     The default value is 1.0, which has no net effect on the
+ *     loaded alpha. An alpha of 0.0 will make the entire piece
+ *     of artwork fully transparent.
+ *
+ * brightness - specifies a global brightness adjustment factor
+ *     for the entire piece of artwork. The red, green, and blue
+ *     components of every pixel are multiplied by this value
+ *     when the image is loaded. The default value is 1.0, which
+ *     has no net effect on the loaded artwork. A brightness
+ *     value of 0.0 will produce an entirely black image.
+ *
+ * Once the .art file is loaded, the artwork is categories into
+ * three groups: backdrops, overlays, and everything else. Each
+ * of these groups is handled in its own way.
+ *
+ * BLENDING
+ *
+ * Conceptually, here is how it all fits together:
+ *
+ * 1. A combined backdrop bitmap is assembled. This consists of
+ * taking an opaque black bitmap, and alpha blending all the
+ * backdrop graphics, in order from lowest priority to highest,
+ * into it.
+ *
+ * 2. A combined overlay bitmap is assembled. This consists of
+ * taking a translucent white overlay and performing a CMY blend
+ * of all the overlay graphics, in order from lowest priority to
+ * highest, into it.
+ *
+ * 3. A combined bezel bitmap is assembled. This consists of
+ * taking a fully transparent bitmap, and alpha blending all the
+ * bezel, marquee, panel, side, and flyer graphics, in order from
+ * lowest to highest, into it.
+ *
+ * 4. Depending on the user configurable artwork scale setting,
+ * the game bitmap is potentially expanded 2x.
+ *
+ * 5. The combined overlay bitmap is applied to the game bitmap,
+ * by using the brightness of the game pixel to control the
+ * brightness of the corresponding overlay bitmap pixel, as
+ * follows:
+ *
+ *     RGB[mix1] = (RGB[overlay] * A[overlay]) +
+ *             (RGB[overlay] - RGB[overlay] * A[overlay]) * Y[game];
+ *
+ * where
+ *
+ *     RGB[mix1] -> RGB components of final mixed bitmap
+ *     A[overlay] -> alpha value of combined overlay
+ *     RGB[overlay] -> RGB components of combined overlay
+ *     Y[game] -> brightness of game pixel
+ *
+ * 6. The result of the overlay + game blending is then added to
+ * the backdrop, as follows:
+ *
+ *     RGB[mix2] = RGB[mix1] + RGB[backdrop]
+ *
+ * where
+ *
+ *     RGB[mix2] -> RGB components of final mixed bitmap
+ *     RGB[mix1] -> RGB components of game + overlay mixing
+ *     RGB[backdrop] -> RGB components of combined backdrop graphics
+ *
+ * 7. The combined bezel bitmap is alpha blended against the
+ * result of the previous operation, as follows:
+ *
+ *     RGB[final] = (RGB[mix2] * (1 - A[bezel])) + (RGB[bezel] * A[bezel])
+ *
+ * where
+ *
+ *     RGB[final] -> RGB components of final bitmap
+ *     A[bezel] -> alpha value of combined bezel
+ *     RGB[bezel] -> RGB components of combined bezel
+ *     RGB[mix2] -> RGB components of game + overlay + backdrop mixing
+ *
+ * POSITIONING
+ *
+ * The positioning of the artwork is a little tricky.
+ * Conceptually, the game bitmap occupies the space from (0,0)
+ * to (1,1). If you have a piece of artwork that exactly covers
+ * the game area, then it too should stretch from (0,0) to (1,1).
+ * However, most of the time, this is not the case.
+ *
+ * For example, if you have, say, the Spy Hunter bezel at the
+ * bottom of the screen, then you will want to specify the top
+ * of the artwork at 1.0 and the bottom at something larger, maybe
+ * 1.25. The nice thing about the new artwork system is that it
+ * will automatically stretch the bitmaps out to accomodate areas
+ * beyond the game bitmap, and will still keep the proper aspect
+ * ratio.
+ *
+ * Another common example is a backdrop that extends beyond all
+ * four corners of the game bitmap. Here is how you would handle
+ * that, in detail:
+ *
+ * Let's say you have some artwork like this:
+ *
+ *  <============ 883 pixels ===============>
+ *
+ * (1)-------------------------------------(2)  ^
+ *  |                  ^                    |   |
+ *  |              26 pixels                |   |
+ *  |                  v                    |   |
+ *  |     (5)-----------------------(6)     |   |
+ *  |      |                         |      |   |
+ *  |      |                         |      |   |
+ *  |      |                         |      |   |
+ *  |<---->|                         |      |   |
+ *  |  97  |      Game screen        |      |  768
+ *  |pixels|       700 x 500         |      | pixels
+ *  |      |                         |<---->|   |
+ *  |      |                         |  86  |   |
+ *  |      |                         |pixels|   |
+ *  |      |                         |      |   |
+ *  |      |                         |      |   |
+ *  |     (7)-----------------------(8)     |   |
+ *  |                  ^                    |   |
+ *  |              42 pixels                |   |
+ *  |                  v                    |   |
+ * (3)-------------------------------------(4)  v
+ *
+ * If you're looking at the raw coordinates as might seem
+ * logical, you would imagine that they come out like this:
+ *
+ *     (1) is at (0,0)
+ *     (2) is at (883,0)
+ *     (3) is at (0,768)
+ *     (4) is at (883,768)
+ *
+ *     (5) is at (97,26)
+ *     (6) is at (797,26)
+ *     (7) is at (97,526)
+ *     (8) is at (797,526)
+ *
+ * The first thing you need to do is adjust the coordinates
+ * so that the upper left corner of the game screen (point 5)
+ * is at (0,0). To do that, you need to subtract 97 from
+ * each X coordinate and 26 from each Y coordinate:
+ *
+ *     (1) is at (0-97,0-26)     -> (-97,-26)
+ *     (2) is at (883-97,0-26)   -> (786,-26)
+ *     (3) is at (0-97,768-26)   -> (-97,742)
+ *     (4) is at (883-97,768-26) -> (883,742)
+ *
+ *     (5) is at (97-97,26-26)   -> (0,0)
+ *     (6) is at (797-97,26-26)  -> (700,0)
+ *     (7) is at (97-97,526-26)  -> (0,500)
+ *     (8) is at (797-97,526-26) -> (700,500)
+ *
+ * The final thing you need to do is make it so the bottom
+ * right corner of the image (point 8) is at (1.0,1.0). To do
+ * that, you need to divide each coordinate by the width
+ * or height of the image
+ *
+ *     (1) is at (-97/700,-26/500)  -> (-0.13857,-0.052)
+ *     (2) is at (786/700,-26/500)  -> (1.122857,-0.052)
+ *     (3) is at (-97/700,742/500)  -> (-0.13857, 1.484)
+ *     (4) is at (883/700,742/500)  -> (1.122857, 1.484)
+ *
+ *     (5) is at (0/700,0/500)      -> (0.0,0.0)
+ *     (6) is at (700/700,0/500)    -> (1.0,0.0)
+ *     (7) is at (0/700,500/500)    -> (0.0,1.0)
+ *     (8) is at (700/700,500/500)  -> (1.0,1.0)
+ *
+ * Alternately, you can also provide pixel coordinates, but it will
+ * still be relative to the game's native resolution. So, if
+ * the game normally runs at 256x224, you'll need to compute
+ * the division factor so that the bottom right corner of the
+ * game (point 8) ends up at (256,224) instead of (1.0,1.0).
+ *
+ * Basically, if you have the original coordinates shown
+ * right below the image, you can compute the values needed by
+ * doing this for X coordinates:
+ *
+ *     (X coordinate on artwork) - (X coordinate of game's upper-left)
+ *                (width of game in artwork pixels)
+ *
+ * And this for Y coordinates:
+ *
+ *     (Y coordinate on artwork) - (Y coordinate of game's upper-left)
+ *                (height of game in artwork pixels)
+ */
 
 
 #include "osdepend.h"
@@ -314,12 +298,6 @@
 #include <ctype.h>
 #include <math.h>
 
-
-/***************************************************************************
-
-    Constants & macros
-
-***************************************************************************/
 
 /* maxima */
 #define MAX_PIECES				1024
@@ -352,12 +330,6 @@ enum
 #define ASSEMBLE_ARGB(a,r,g,b)	(((a) << ashift) | ((r) << rshift) | ((g) << gshift) | ((b) << bshift))
 
 
-
-/***************************************************************************
-
-    Type definitions
-
-***************************************************************************/
 
 struct _artwork_piece
 {
@@ -394,12 +366,6 @@ typedef struct _artwork_piece artwork_piece;
 
 
 
-/***************************************************************************
-
-    Local variables
-
-***************************************************************************/
-
 static UINT8 rshift, gshift, bshift, ashift;
 static UINT32 nonalpha_mask;
 static UINT32 transparent_color;
@@ -429,12 +395,6 @@ extern mame_bitmap *scrbitmap[];
 
 
 
-/***************************************************************************
-
-    Prototypes
-
-***************************************************************************/
-
 static int artwork_prep(void);
 static void render_lay_transformed_game(mame_bitmap *, const rgb_t *, mame_display *);
 static int artwork_load(const game_driver *gamename, int width, int height, const artwork_callbacks *callbacks);
@@ -459,10 +419,9 @@ static void add_range_to_hint(UINT32 *hintbase, int scanline, int startx, int en
 
 
 
-/*-------------------------------------------------
-    union_rect - compute the union of two rects
--------------------------------------------------*/
-
+/**
+ * Compute the union of two rects
+ */
 INLINE void union_rect(rectangle *dst, const rectangle *src)
 {
 	if (dst->max_x == 0)
@@ -478,11 +437,9 @@ INLINE void union_rect(rectangle *dst, const rectangle *src)
 
 
 
-/*-------------------------------------------------
-    compute_brightness - compute the effective
-    brightness for an RGB pixel
--------------------------------------------------*/
-
+/**
+ * Compute the effective brightness for an RGB pixel
+ */
 INLINE UINT8 compute_brightness(rgb_t rgb)
 {
 	return (RGB_RED(rgb) * 222 + RGB_GREEN(rgb) * 707 + RGB_BLUE(rgb) * 71) / 1000;
@@ -490,11 +447,9 @@ INLINE UINT8 compute_brightness(rgb_t rgb)
 
 
 
-/*-------------------------------------------------
-    compute_pre_pixel - compute a premultiplied
-    pixel
--------------------------------------------------*/
-
+/**
+ * Compute a premultiplied pixel
+ */
 INLINE UINT32 compute_pre_pixel(UINT8 a, UINT8 r, UINT8 g, UINT8 b)
 {
 	/* premultiply the RGB components with the pixel's alpha */
@@ -509,10 +464,9 @@ INLINE UINT32 compute_pre_pixel(UINT8 a, UINT8 r, UINT8 g, UINT8 b)
 
 
 
-/*-------------------------------------------------
-    compute_yrgb_pixel - compute a YRGB pixel
--------------------------------------------------*/
-
+/**
+ * Compute a YRGB pixel
+ */
 INLINE UINT32 compute_yrgb_pixel(UINT8 a, UINT8 r, UINT8 g, UINT8 b)
 {
 	/* compute the premultiplied brightness */
@@ -525,11 +479,9 @@ INLINE UINT32 compute_yrgb_pixel(UINT8 a, UINT8 r, UINT8 g, UINT8 b)
 
 
 
-/*-------------------------------------------------
-    add_and_clamp - add two pixels and clamp
-    each component to the max
--------------------------------------------------*/
-
+/**
+ * Add two pixels and clamp each component to the max
+ */
 INLINE UINT32 add_and_clamp(UINT32 game, UINT32 underpix)
 {
 	UINT32 temp1 = game + underpix;
@@ -564,10 +516,9 @@ INLINE UINT32 add_and_clamp(UINT32 game, UINT32 underpix)
 
 
 
-/*-------------------------------------------------
-    blend_over - blend two pixels with overlay
--------------------------------------------------*/
-
+/**
+ * Blend two pixels with overlay
+ */
 INLINE UINT32 blend_over(UINT32 game, UINT32 pre, UINT32 yrgb)
 {
 	/* case 1: no game pixels; just return the premultiplied pixel */
@@ -591,12 +542,11 @@ INLINE UINT32 blend_over(UINT32 game, UINT32 pre, UINT32 yrgb)
 
 
 
-/*-------------------------------------------------
-    artwork_create_display - tweak the display
-    parameters based on artwork, and call through
-    to osd_create_display
--------------------------------------------------*/
-
+/**
+ * artwork_create_display - tweak the display
+ * parameters based on artwork, and call through
+ * to osd_create_display
+ */
 static void artwork_lay_exit(void)
 {
 	if (lay_scaled_game) {
@@ -744,11 +694,9 @@ int artwork_create_display(osd_create_params *params, UINT32 *rgb_components, co
 
 
 
-/*-------------------------------------------------
-    artwork_system_active - checks to see if the
-    artwork system is currently active
--------------------------------------------------*/
-
+/**
+ * Checks to see if the artwork system is currently active
+ */
 static int artwork_system_active(void)
 {
 	return artwork_list || artwork_lay_active() || uioverlay;
@@ -756,11 +704,9 @@ static int artwork_system_active(void)
 
 
 
-/*-------------------------------------------------
-    artwork_update_visible_area - resize artwork
-    when the game changes resolution
--------------------------------------------------*/
-
+/**
+ * Resize artwork when the game changes resolution
+ */
 void artwork_update_visible_area(mame_display *display)
 {
 	double min_x, min_y, max_x, max_y;
@@ -822,11 +768,9 @@ void artwork_update_visible_area(mame_display *display)
 
 
 
-/*-------------------------------------------------
-    artwork_update_video_and_audio - update the
-    screen, adjusting for artwork
--------------------------------------------------*/
-
+/**
+ * Update the screen, adjusting for artwork
+ */
 void artwork_update_video_and_audio(mame_display *display)
 {
 	static rectangle ui_changed_bounds;
@@ -961,11 +905,9 @@ void artwork_update_video_and_audio(mame_display *display)
 
 
 
-/*-------------------------------------------------
-    artwork_override_screenshot_params - override
-    certain parameters when saving a screenshot
--------------------------------------------------*/
-
+/**
+ * Override certain parameters when saving a screenshot
+ */
 void artwork_override_screenshot_params(mame_bitmap **bitmap, rectangle *rect, UINT32 *rgb_components)
 {
 	if ((*bitmap == scrbitmap[0] || *bitmap == uioverlay) && artwork_system_active())
@@ -982,10 +924,9 @@ void artwork_override_screenshot_params(mame_bitmap **bitmap, rectangle *rect, U
 
 
 
-/*-------------------------------------------------
-    artwork_get_ui_bitmap - get the UI bitmap
--------------------------------------------------*/
-
+/**
+ * Get the UI bitmap
+ */
 mame_bitmap *artwork_get_ui_bitmap(void)
 {
 	return uioverlay ? uioverlay : scrbitmap[0];
@@ -993,11 +934,9 @@ mame_bitmap *artwork_get_ui_bitmap(void)
 
 
 
-/*-------------------------------------------------
-    artwork_mark_ui_dirty - mark a portion of the
-    UI bitmap dirty
--------------------------------------------------*/
-
+/**
+ * Mark a portion of the UI bitmap dirty
+ */
 void artwork_mark_ui_dirty(int minx, int miny, int maxx, int maxy)
 {
 	/* add to the UI overlay hint if it exists */
@@ -1032,11 +971,9 @@ void artwork_mark_ui_dirty(int minx, int miny, int maxx, int maxy)
 
 
 
-/*-------------------------------------------------
-    artwork_get_screensize - get the real screen
-    size
--------------------------------------------------*/
-
+/**
+ * Get the real screen size
+ */
 void artwork_get_screensize(int *width, int *height)
 {
 	if (artwork_list || artwork_lay_active())
@@ -1053,11 +990,9 @@ void artwork_get_screensize(int *width, int *height)
 
 
 
-/*-------------------------------------------------
-    artwork_enable - globally enable/disable
-    artwork
--------------------------------------------------*/
-
+/**
+ * Globally enable/disable artwork
+ */
 void artwork_enable(int enable)
 {
 	global_artwork_enable = enable;
@@ -1065,11 +1000,9 @@ void artwork_enable(int enable)
 
 
 
-/*-------------------------------------------------
-    artwork_set_overlay - set the hard-coded
-    overlay for this game
--------------------------------------------------*/
-
+/**
+ * Set the hard-coded overlay for this game
+ */
 void artwork_set_overlay(const artwork_overlay_piece *overlist)
 {
 	overlay_list = overlist;
@@ -1077,10 +1010,9 @@ void artwork_set_overlay(const artwork_overlay_piece *overlist)
 
 
 
-/*-------------------------------------------------
-    artwork_show - show/hide a tagged piece of art
--------------------------------------------------*/
-
+/**
+ * Show/hide a tagged piece of art
+ */
 void artwork_show(const char *tag, int show)
 {
 	artwork_piece *piece;
@@ -1112,11 +1044,9 @@ void artwork_show(const char *tag, int show)
 
 
 
-/*-------------------------------------------------
-    update_layers - update any dirty areas of
-    the layers
--------------------------------------------------*/
-
+/**
+ * Update any dirty areas of the layers
+ */
 static int update_layers(void)
 {
 	artwork_piece *piece = artwork_list;
@@ -1177,11 +1107,9 @@ static int update_layers(void)
 
 
 
-/*-------------------------------------------------
-    erase_rect - erase the given bounds of a 32bpp
-    bitmap
--------------------------------------------------*/
-
+/**
+ * Erase the given bounds of a 32bpp bitmap
+ */
 static void erase_rect(mame_bitmap *bitmap, const rectangle *bounds, UINT32 color)
 {
 	int x, y;
@@ -1197,11 +1125,9 @@ static void erase_rect(mame_bitmap *bitmap, const rectangle *bounds, UINT32 colo
 
 
 
-/*-------------------------------------------------
-    alpha_blend_intersecting_rect - alpha blend an
-    artwork piece into a bitmap
--------------------------------------------------*/
-
+/**
+ * Alpha blend an artwork piece into a bitmap
+ */
 static void alpha_blend_intersecting_rect(mame_bitmap *dstbitmap, const rectangle *dstbounds, mame_bitmap *srcbitmap, const rectangle *srcbounds, const UINT32 *hintlist)
 {
 	rectangle sect = *srcbounds;
@@ -1279,11 +1205,9 @@ static void alpha_blend_intersecting_rect(mame_bitmap *dstbitmap, const rectangl
 
 
 
-/*-------------------------------------------------
-    add_intersecting_rect - add a
-    artwork piece into a bitmap
--------------------------------------------------*/
-
+/**
+ * Add a artwork piece into a bitmap
+ */
 static void add_intersecting_rect(mame_bitmap *dstbitmap, const rectangle *dstbounds, mame_bitmap *srcbitmap, const rectangle *srcbounds)
 {
 	rectangle sect = *srcbounds;
@@ -1313,11 +1237,9 @@ static void add_intersecting_rect(mame_bitmap *dstbitmap, const rectangle *dstbo
 
 
 
-/*-------------------------------------------------
-    cmy_blend_intersecting_rect - CMY blend an
-    artwork piece into a bitmap
--------------------------------------------------*/
-
+/**
+ * CMY blend an artwork piece into a bitmap
+ */
 static void cmy_blend_intersecting_rect(
 	mame_bitmap *dstprebitmap, mame_bitmap *dstyrgbbitmap, const rectangle *dstbounds,
 	mame_bitmap *srcprebitmap, mame_bitmap *srcyrgbbitmap, const rectangle *srcbounds,
@@ -1413,11 +1335,10 @@ static void cmy_blend_intersecting_rect(
 
 
 
-/*-------------------------------------------------
-    update_palette - update any dirty palette
-    entries
--------------------------------------------------*/
-
+/**
+ * update_palette - update any dirty palette
+ * entries
+ */
 static void update_palette_lookup(mame_display *display)
 {
 	int i, j;
@@ -1449,10 +1370,10 @@ static void update_palette_lookup(mame_display *display)
 
 
 
-/*-------------------------------------------------
-    render_game_bitmap - render the game bitmap
-    raw
--------------------------------------------------*/
+/*
+ * render_game_bitmap - render the game bitmap
+ * raw
+ */
 
 #define PIXEL(x,y,srcdstbase,srcdstrpix,bits)	(*((UINT##bits *)srcdstbase##base + (y) * srcdstrpix##rowpixels + (x)))
 
@@ -1571,11 +1492,9 @@ static void render_game_bitmap(mame_bitmap *bitmap, const rgb_t *palette, mame_d
 
 
 
-/*-------------------------------------------------
-    render_game_bitmap_underlay - render the game
-    bitmap on top of an underlay
--------------------------------------------------*/
-
+/**
+ * Render the game bitmap on top of an underlay
+ */
 static void render_game_bitmap_underlay(mame_bitmap *bitmap, const rgb_t *palette, mame_display *display)
 {
 	int srcrowpixels = bitmap->rowpixels;
@@ -1725,11 +1644,9 @@ static void render_game_bitmap_underlay(mame_bitmap *bitmap, const rgb_t *palett
 
 
 
-/*-------------------------------------------------
-    render_game_bitmap_overlay - render the game
-    bitmap blended with an overlay
--------------------------------------------------*/
-
+/**
+ * Render the game bitmap blended with an overlay
+ */
 static void render_game_bitmap_overlay(mame_bitmap *bitmap, const rgb_t *palette, mame_display *display)
 {
 	int srcrowpixels = bitmap->rowpixels;
@@ -1886,12 +1803,9 @@ static void render_game_bitmap_overlay(mame_bitmap *bitmap, const rgb_t *palette
 
 
 
-/*-------------------------------------------------
-    render_game_bitmap_underlay_overlay - render
-    the game bitmap blended with an overlay and
-    added to an underlay
--------------------------------------------------*/
-
+/**
+ * Render the game bitmap blended with an overlay and added to an underlay
+ */
 static void render_game_bitmap_underlay_overlay(mame_bitmap *bitmap, const rgb_t *palette, mame_display *display)
 {
 	int srcrowpixels = bitmap->rowpixels;
@@ -2057,10 +1971,9 @@ static void render_game_bitmap_underlay_overlay(mame_bitmap *bitmap, const rgb_t
 
 
 
-/*-------------------------------------------------
-    render_ui_overlay - render the UI overlay
--------------------------------------------------*/
-
+/**
+ * Render the UI overlay
+ */
 static void render_ui_overlay(mame_bitmap *bitmap, UINT32 *dirty, const rgb_t *palette, mame_display *display)
 {
 	int srcrowpixels = bitmap->rowpixels;
@@ -2132,11 +2045,9 @@ static void render_ui_overlay(mame_bitmap *bitmap, UINT32 *dirty, const rgb_t *p
 
 
 
-/*-------------------------------------------------
-    artwork_load_artwork_file - default MAME way
-    to locate an artwork file
--------------------------------------------------*/
-
+/**
+ * Default MAME way to locate an artwork file
+ */
 mame_file *artwork_load_artwork_file(const game_driver **driver)
 {
     /* Retained only for ABI compatibility with the video callback table. */
@@ -2147,11 +2058,9 @@ mame_file *artwork_load_artwork_file(const game_driver **driver)
 
 
 
-/*-------------------------------------------------
-    artwork_load - locate the .art file and
-    read all the bitmaps
--------------------------------------------------*/
-
+/**
+ * Locate the .art file and read all the bitmaps
+ */
 static int artwork_load(const game_driver *driver, int width, int height, const artwork_callbacks *callbacks)
 {
     const artwork_overlay_piece *built_in = overlay_list;
@@ -2179,8 +2088,10 @@ static int artwork_load(const game_driver *driver, int width, int height, const 
         if (!generate_overlay(built_in, width, height))
             printf("artwork: unable to generate built-in overlay\n");
     }
-    /* Built-in overlays are created in reverse linked-list order. Preserve
-     * the original priority sort and category counts. */
+    /*
+     * Built-in overlays are created in reverse linked-list order. Preserve
+     * the original priority sort and category counts.
+     */
     sort_pieces();
     for (piece = artwork_list; piece; piece = piece->next) {
         if (piece->layer == LAYER_OVERLAY) num_overlays++;
@@ -2192,10 +2103,9 @@ static int artwork_load(const game_driver *driver, int width, int height, const 
 
 
 
-/*-------------------------------------------------
-    artwork_prep - prepare the artwork
--------------------------------------------------*/
-
+/**
+ * Prepare the artwork
+ */
 static int artwork_prep(void)
 {
 	artwork_piece *piece;
@@ -2248,11 +2158,9 @@ static int artwork_prep(void)
 
 
 
-/*-------------------------------------------------
-    scale_bitmap - scale the bitmap for a
-    given piece of artwork
--------------------------------------------------*/
-
+/**
+ * Scale the bitmap for a given piece of artwork
+ */
 static int scale_bitmap(artwork_piece *piece, int newwidth, int newheight)
 {
 	UINT32 global_brightness, global_alpha;
@@ -2453,11 +2361,9 @@ static int scale_bitmap(artwork_piece *piece, int newwidth, int newheight)
 
 
 
-/*-------------------------------------------------
-    trim_bitmap - remove any transparent borders
-    from a scaled image
--------------------------------------------------*/
-
+/**
+ * Remove any transparent borders from a scaled image
+ */
 static void trim_bitmap(artwork_piece *piece)
 {
 	UINT32 *hintbase = piece->scanlinehint;
@@ -2543,11 +2449,9 @@ static void trim_bitmap(artwork_piece *piece)
 
 
 
-/*-------------------------------------------------
-    create_new_piece - allocate a new piece
-    entry
--------------------------------------------------*/
-
+/**
+ * Allocate a new piece entry
+ */
 static artwork_piece *create_new_piece(const char *tag)
 {
 	/* allocate a new piece */
@@ -2578,11 +2482,9 @@ static artwork_piece *create_new_piece(const char *tag)
 
 
 
-/*-------------------------------------------------
-    artwork_sort_compare - qsort compare function
-    to sort pieces by priority
--------------------------------------------------*/
-
+/**
+ * Qsort compare function to sort pieces by priority
+ */
 static int CLIB_DECL artwork_sort_compare(const void *item1, const void *item2)
 {
 	const artwork_piece *piece1 = *((const artwork_piece **)item1);
@@ -2601,10 +2503,9 @@ static int CLIB_DECL artwork_sort_compare(const void *item1, const void *item2)
 
 
 
-/*-------------------------------------------------
-    sort_pieces - sort the pieces by priority
--------------------------------------------------*/
-
+/**
+ * Sort the pieces by priority
+ */
 static void sort_pieces(void)
 {
 	artwork_piece *array[MAX_PIECES];
@@ -2655,20 +2556,16 @@ static void sort_pieces(void)
 
 
 
-/*-------------------------------------------------
-    validate_pieces - make sure we got valid data
--------------------------------------------------*/
+/* validate_pieces - make sure we got valid data */
 
 
 
 
 
 
-/*-------------------------------------------------
-    generate_rect_piece - generate a rectangular
-    overlay piece
--------------------------------------------------*/
-
+/**
+ * Generate a rectangular overlay piece
+ */
 static int generate_rect_piece(artwork_piece *piece, const artwork_overlay_piece *data, int width, int height)
 {
 	int gfxwidth, gfxheight;
@@ -2705,11 +2602,10 @@ static int generate_rect_piece(artwork_piece *piece, const artwork_overlay_piece
 
 
 
-/*-------------------------------------------------
-    generate_disk_piece - generate a disk-shaped
-    overlay piece
--------------------------------------------------*/
-
+/**
+ * generate_disk_piece - generate a disk-shaped
+ * overlay piece
+ */
 static void render_disk(mame_bitmap *bitmap, int r, UINT32 color)
 {
 	int xc = bitmap->width / 2, yc = bitmap->height / 2;
@@ -2789,11 +2685,9 @@ static int generate_disk_piece(artwork_piece *piece, const artwork_overlay_piece
 
 
 
-/*-------------------------------------------------
-    generate_overlay - generate an overlay with
-    the given pieces
--------------------------------------------------*/
-
+/**
+ * Generate an overlay with the given pieces
+ */
 static int generate_overlay(const artwork_overlay_piece *list, int width, int height)
 {
 	artwork_piece *piece;
@@ -2837,11 +2731,9 @@ static int generate_overlay(const artwork_overlay_piece *list, int width, int he
 
 
 
-/*-------------------------------------------------
-    compute_rgb_components - compute the RGB
-    components
--------------------------------------------------*/
-
+/**
+ * Compute the RGB components
+ */
 static int compute_rgb_components(int depth, UINT32 rgb_components[3], UINT32 rgb32_components[3])
 {
 	UINT32 temp;
@@ -2903,11 +2795,9 @@ static int compute_rgb_components(int depth, UINT32 rgb_components[3], UINT32 rg
 
 
 
-/*-------------------------------------------------
-    add_range_to_hint - add a given range to the
-    hint record for the specified scanline
--------------------------------------------------*/
-
+/**
+ * Add a given range to the hint record for the specified scanline
+ */
 static void add_range_to_hint(UINT32 *hintbase, int scanline, int startx, int endx)
 {
 	int closestdiff = 100000, closestindex = -1;
@@ -2990,7 +2880,7 @@ intersect:
 	}
 }
 
-/*
+/**
  * Export some variables needed by OSD vector code in xmame.
  */
 const rectangle *artwork_get_game_rect(void)
@@ -3006,9 +2896,11 @@ int artwork_overlay_active(void)
 	return num_overlays || artwork_lay_has_overlay();
 }
 
-/* Draw the emulated screen into a transformed .lay screen rectangle.
+/**
+ * Draw the emulated screen into a transformed .lay screen rectangle.
  * Uses the existing OSD stretcher for game video effects before applying the
- * layout's orthogonal transform, keeping artwork images out of video filters. */
+ * layout's orthogonal transform, keeping artwork images out of video filters.
+ */
 static void render_lay_transformed_game(mame_bitmap *bitmap,
                                         const rgb_t *palette,
                                         mame_display *display)
@@ -3061,8 +2953,10 @@ static void render_lay_transformed_game(mame_bitmap *bitmap,
             dst[gamerect.min_x+x]=pix;
         }
     }
-    /* A transformed vector screen is fully composed, not incrementally
-     * addressed using the untransformed vector dirty-pixel list. */
+    /*
+     * A transformed vector screen is fully composed, not incrementally
+     * addressed using the untransformed vector dirty-pixel list.
+     */
     if(display->changed_flags & VECTOR_PIXELS_CHANGED){
         display->changed_flags &= ~VECTOR_PIXELS_CHANGED;
         display->vector_dirty_pixels=NULL;

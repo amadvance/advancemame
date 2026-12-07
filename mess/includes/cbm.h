@@ -12,20 +12,22 @@
 /* must be defined until some driver init problems are solved */
 #define NEW_GAMEDRIVER
 
-/* global header file for
+/*
+ * global header file for
  * vc20
  * c16
  * c64
  * c128
- * c65*/
+ * c65
+ */
 
 void cbmcartslot_device_getinfo(const device_class *devclass, UINT32 state, union devinfo *info);
 
-/**************************************************************************
+/*
  * Logging
  * call the XXX_LOG with XXX_LOG("info",(errorlog,"%fmt\n",args));
  * where "info" can also be 0 to append .."%fmt",args to a line.
- **************************************************************************/
+ */
 #define LOG(LEVEL,N,M,A)  \
         { \
 	  if(LEVEL>=N) { \
@@ -80,18 +82,22 @@ extern INT8 cbm_c64_game;
 extern INT8 cbm_c64_exrom;
 extern CBM_ROM cbm_rom[0x20];
 
-/* prg file format
+/*
+ * prg file format
  * sfx file format
  * sda file format
  * 0 lsb 16bit address
- * 2 chip data */
+ * 2 chip data
+ */
 
-/* p00 file format (p00 .. p63, s00 .. s63, ..)
+/*
+ * p00 file format (p00 .. p63, s00 .. s63, ..)
  * 0x0000 C64File
  * 0x0007 0
  * 0x0008 Name in commodore encoding?
  * 0x0018 0 0
  * 0x001a lsb 16bit address
- * 0x001c data */
+ * 0x001c data
+ */
 
 #endif

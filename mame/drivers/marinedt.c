@@ -1,103 +1,98 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese
-/*****************************************************************************************************************
-
-	Marine Date (c) 1981 Taito
-
-	driver by Angelo Salese
-
-	TODO:
-	- discrete sound
-	- imperfect colors: unused bit 2 of color prom, guesswokred sea gradient, mg16 entirely unused.
-	  also unused colors 0x10-0x1f (might be a flashing bank)
-	- collision detection isn't perfect, sometimes octopus gets stuck and dies even if moves are still available.
-	  HW collision detection isn't perfect even from the reference, presumably needs a trojan run on the real HW.
-	- ROM writes (irq mask?)
-	- Merge devices with crbaloon/bking/grchamp drivers (PC3259).
-
-*****************************************************************************************************************
-
-Marine Date
-Taito 1981
-PCB Layout
-----------
-Top board
-MGO70001
-MGN00001
- |---------------------------------------------|
- | VOL   VR1  VR2  VR3  VR4  VR5  VR6  VR7     |
- |  LM3900 LM3900 LM3900 LM3900 LM3900 LM3900 |-|
- |MB3712                                      |P|
- |   4006  LM3900 LM3900 LM3900               | |
- |2  4030                                     |-|
- |2                                            |
- |W                                  DSW(8)    |
- |A                                           |-|
- |Y   HD14584     NE555       MG17   DSW(8)   |Q|
- |                                            | |
- |    HD14584                                 |-|
- |          HD14584                            |
- |---------------------------------------------|
-Notes: (PCB contains lots of resistors/caps/transistors etc)
-      MG17    - 82S123 bipolar PROM (no location on PCB)
-      MB3712  - Hitachi MB3712 Audio Power Amplifier
-      LM3900  - Texas Instruments LM3900 Quad Operational Amplifier
-      HD14584 - Hitachi HD14584 Hex schmitt Trigger
-      NE555   - NE555 Timer
-      4006    - RCA CD4006 18-Stage Static Register
-      4030    - RCA CD4030 Quad Exclusive-Or Gate
-      VR*     - Volume pots for each sound
-      VOL     - Master Volume pot
-Middle board
-MGO70002
-MGN00002
- |---------------------------------------------|
- |                                    MG15.1A  |
-|-|                                   MG14.2A |-|
-|S|                                           |Q|
-| |                                           | |
-|-|               MG16.4E                     |-|
- |                                             |
- |                                             |
-|-|    MG13.6H              MG12.6C           |-|
-|R|                                           |P|
-| |                                   PC3259  | |
-|-|                                   PC3259  |-|
- |                                             |
- |---------------------------------------------|
-Notes:
-      MG12/13    - Hitachi HN462532 4kx8 EPROM
-      MG14/15/16 - 82S123 bipolar PROM
-      PC3259     - PC3259 8025 H08 unknown DIP24 IC. Package design indicates it was manufactured by Fujitsu
-Lower board
-AA017779
-sticker: MGN00003
-sticker: CLN00002
- |---------------------------------------------|
- | 9.987MHz               2114                 |
-|-|                       2114                 |
-|R|             MG07.10D       2114            |
-| |             MG06.9D        2114            |
-|-|                            2114           1|
- |              MG05.7D                       8|Edge
- |              MG04.6D                       W|Connector 'T'
-|-|             MG03.5D                       A|
-|S|             MG02.4D                       Y|
-| |             MG01.3D  MG09.4F               |
-|-|                      MG10.3F               |
- |              Z80      MG11.1F               |
- |---------------------------------------------|
-Notes:
-      Z80  - Clock 2.49675MHz [9.987/4]
-      2114 - 1kx4 SRAM
-      All EPROMs are 2716
-      Wire jumpers for ROM configuration - J1 open
-                                           J2 1-2, 3-9, 4-8, 5-7
-                                           J4 1-2, 4-5, 7-8, 10-11
-Top and Middle PCBs are plugged in with the solder-sides together.
-Lower PCB is plugged in with components facing up.
-
-*****************************************************************************************************************/
+/*
+ *     Marine Date (c) 1981 Taito
+ *
+ *     driver by Angelo Salese
+ *
+ *     TODO:
+ *     - discrete sound
+ *     - imperfect colors: unused bit 2 of color prom, guesswokred sea gradient, mg16 entirely unused.
+ *       also unused colors 0x10-0x1f (might be a flashing bank)
+ *     - collision detection isn't perfect, sometimes octopus gets stuck and dies even if moves are still available.
+ *       HW collision detection isn't perfect even from the reference, presumably needs a trojan run on the real HW.
+ *     - ROM writes (irq mask?)
+ *     - Merge devices with crbaloon/bking/grchamp drivers (PC3259).
+ *
+ * Marine Date
+ * Taito 1981
+ * PCB Layout
+ * Top board
+ * MGO70001
+ * MGN00001
+ *  |---------------------------------------------|
+ *  | VOL   VR1  VR2  VR3  VR4  VR5  VR6  VR7     |
+ *  |  LM3900 LM3900 LM3900 LM3900 LM3900 LM3900 |-|
+ *  |MB3712                                      |P|
+ *  |   4006  LM3900 LM3900 LM3900               | |
+ *  |2  4030                                     |-|
+ *  |2                                            |
+ *  |W                                  DSW(8)    |
+ *  |A                                           |-|
+ *  |Y   HD14584     NE555       MG17   DSW(8)   |Q|
+ *  |                                            | |
+ *  |    HD14584                                 |-|
+ *  |          HD14584                            |
+ *  |---------------------------------------------|
+ * Notes: (PCB contains lots of resistors/caps/transistors etc)
+ *       MG17    - 82S123 bipolar PROM (no location on PCB)
+ *       MB3712  - Hitachi MB3712 Audio Power Amplifier
+ *       LM3900  - Texas Instruments LM3900 Quad Operational Amplifier
+ *       HD14584 - Hitachi HD14584 Hex schmitt Trigger
+ *       NE555   - NE555 Timer
+ *       4006    - RCA CD4006 18-Stage Static Register
+ *       4030    - RCA CD4030 Quad Exclusive-Or Gate
+ *       VR*     - Volume pots for each sound
+ *       VOL     - Master Volume pot
+ * Middle board
+ * MGO70002
+ * MGN00002
+ *  |---------------------------------------------|
+ *  |                                    MG15.1A  |
+ * |-|                                   MG14.2A |-|
+ * |S|                                           |Q|
+ * | |                                           | |
+ * |-|               MG16.4E                     |-|
+ *  |                                             |
+ *  |                                             |
+ * |-|    MG13.6H              MG12.6C           |-|
+ * |R|                                           |P|
+ * | |                                   PC3259  | |
+ * |-|                                   PC3259  |-|
+ *  |                                             |
+ *  |---------------------------------------------|
+ * Notes:
+ *       MG12/13    - Hitachi HN462532 4kx8 EPROM
+ *       MG14/15/16 - 82S123 bipolar PROM
+ *       PC3259     - PC3259 8025 H08 unknown DIP24 IC. Package design indicates it was manufactured by Fujitsu
+ * Lower board
+ * AA017779
+ * sticker: MGN00003
+ * sticker: CLN00002
+ *  |---------------------------------------------|
+ *  | 9.987MHz               2114                 |
+ * |-|                       2114                 |
+ * |R|             MG07.10D       2114            |
+ * | |             MG06.9D        2114            |
+ * |-|                            2114           1|
+ *  |              MG05.7D                       8|Edge
+ *  |              MG04.6D                       W|Connector 'T'
+ * |-|             MG03.5D                       A|
+ * |S|             MG02.4D                       Y|
+ * | |             MG01.3D  MG09.4F               |
+ * |-|                      MG10.3F               |
+ *  |              Z80      MG11.1F               |
+ *  |---------------------------------------------|
+ * Notes:
+ *       Z80  - Clock 2.49675MHz [9.987/4]
+ *       2114 - 1kx4 SRAM
+ *       All EPROMs are 2716
+ *       Wire jumpers for ROM configuration - J1 open
+ *                                            J2 1-2, 3-9, 4-8, 5-7
+ *                                            J4 1-2, 4-5, 7-8, 10-11
+ * Top and Middle PCBs are plugged in with the solder-sides together.
+ * Lower PCB is plugged in with components facing up.
+ */
 
 #include "driver.h"
 
@@ -125,7 +120,9 @@ static void get_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, 0, 0);
 }
 
-// initialize sea bitmap gradient
+/**
+ * Initialize sea bitmap gradient
+ */
 static void init_seabitmap(void)
 {
 	rectangle clip;
@@ -223,7 +220,7 @@ static void marinedt_obj_reg_w(UINT8 which, UINT8 reg, UINT8 data)
 	switch (reg)
 	{
 		case 0: marinedt_obj[which].offs = data; break;
-		// TODO: are offsets good?
+		/* TODO: are offsets good? */
 		case 1: marinedt_obj[which].x = (data + 4) & 0xff; break;
 		case 2: marinedt_obj[which].y = (data + 1) & 0xff; break;
 	}
@@ -254,7 +251,7 @@ inline static UINT32 marinedt_obj_to_obj_collision(void)
 {
 	int x, y;
 
-	// bail out if any obj is disabled
+	/* bail out if any obj is disabled */
 	if ((marinedt_layer_en & 3) != 3)
 		return 0;
 
@@ -273,7 +270,7 @@ inline static UINT32 marinedt_obj_to_obj_collision(void)
 			if ((read_pixel(marinedt_obj_bitmap[0], resx, resy) & 3) == 0)
 				continue;
 
-			// return value is never read most likely
+			/* return value is never read most likely */
 			if (read_pixel(marinedt_obj_bitmap[1], resx, resy) != 0)
 				return ((resy / 8) * 32) | (((resx / 8) - 1) & 0x1f);
 		}
@@ -287,7 +284,7 @@ inline static UINT32 marinedt_obj_to_layer_collision(void)
 	int x, y;
 	mame_bitmap *pixmap;
 
-	// bail out if obj target is disabled
+	/* bail out if obj target is disabled */
 	if ((marinedt_layer_en & 1) == 0)
 		return 0;
 
@@ -314,7 +311,7 @@ inline static UINT32 marinedt_obj_to_layer_collision(void)
 			if (resx < 0 || resx >= pixmap->width || resy < 0 || resy >= pixmap->height)
 				continue;
 
-			// TODO: non screen flip path doesn't work properly
+			/* TODO: non screen flip path doesn't work properly */
 			if (read_pixel(pixmap, resx, resy) != 0)
 			{
 				if (marinedt_screen_flip)
@@ -372,7 +369,9 @@ static READ8_HANDLER( marinedt_trackball_r )
 	return readinputport(3 + (marinedt_in_select & 3));
 }
 
-// discrete sound
+/**
+ * Discrete sound
+ */
 static WRITE8_HANDLER( marinedt_bgm_w )
 {
 }
@@ -380,24 +379,24 @@ static WRITE8_HANDLER( marinedt_bgm_w )
 static WRITE8_HANDLER( marinedt_sfx_w )
 {
 	/*
-	 x--- ---- unknown, probably ties to PC3259 pin 16 like crbaloon
-	 --x- ---- jet sound SFX
-	 ---x ---- foam SFX
-	 ---- x--- ink SFX
-	 ---- -x-- collision SFX
-	 ---- --x- dots hit SFX
-	 ---- ---x irq mask in crbaloon, doesn't seem to apply here?
+	 * x--- ---- unknown, probably ties to PC3259 pin 16 like crbaloon
+	 * --x- ---- jet sound SFX
+	 * ---x ---- foam SFX
+	 * ---- x--- ink SFX
+	 * ---- -x-- collision SFX
+	 * ---- --x- dots hit SFX
+	 * ---- ---x irq mask in crbaloon, doesn't seem to apply here?
 	 */
 }
 
 static WRITE8_HANDLER( marinedt_layer_enable_w )
 {
 	/*
-	    ---x ---- enabled when shark appears (enables red gradient on sea bitmap apparently)
-	    ---- x--- sea layer draw enable (disabled in test mode)
-	    ---- --x- obj 2 draw enable
-	    ---- ---x obj 1 draw enable
-	*/
+	 * ---x ---- enabled when shark appears (enables red gradient on sea bitmap apparently)
+	 * ---- x--- sea layer draw enable (disabled in test mode)
+	 * ---- --x- obj 2 draw enable
+	 * ---- ---x obj 1 draw enable
+	 */
 	marinedt_layer_en = data & 0x0f;
 	marinedt_sea_bank = (data & 0x10) >> 4;
 }
@@ -405,11 +404,11 @@ static WRITE8_HANDLER( marinedt_layer_enable_w )
 static WRITE8_HANDLER( marinedt_output_w )
 {
 	/*
-	    ---- x--- trackball input select (x/y)
-	    ---- -x-- trackball player select
-	    ---- --x- flipscreen
-	    ---- ---x global coin lockout (disabled in service mode)
-	*/
+	 * ---- x--- trackball input select (x/y)
+	 * ---- -x-- trackball player select
+	 * ---- --x- flipscreen
+	 * ---- ---x global coin lockout (disabled in service mode)
+	 */
 	marinedt_in_select = (data & 0x0c) >> 2;
 	marinedt_screen_flip = (data >> 1) & 1;
 	flip_screen_set(!marinedt_screen_flip);
@@ -596,7 +595,7 @@ PALETTE_INIT( marinedt )
 		bit1 = (color_prom[i] >> 6) & 0x01;
 		bit2 = (color_prom[i] >> 7) & 0x01;
 		b = (0x55 * bit0 + 0xaa * bit1);
-		// matches yellow haired siren
+		/* matches yellow haired siren */
 		if (bit2 == 0)
 			b /= 2;
 
@@ -636,14 +635,8 @@ static MACHINE_DRIVER_START( marinedt )
 	MDRV_VIDEO_UPDATE(marinedt)
 
 	/* sound hardware */
-	// discrete sound
+	/* discrete sound */
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( marinedt )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )

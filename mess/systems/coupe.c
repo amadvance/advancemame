@@ -1,31 +1,27 @@
 // license:GPL-2.0+
 // copyright-holders:Lee Hammerton, Dirk Best
-/***************************************************************************
-
- SAM Coupe Driver - Written By Lee Hammerton
-
-
-	Sam Coupe Memory Map - Based around the current spectrum.c (for obvious reasons!!)
-
-	CPU:
-		0000-7fff Banked rom/ram
-		8000-ffff Banked rom/ram
-
-
-Interrupts:
-
-Changes:
-
- V0.2	- Added FDC support. - Based on 1771 document. Coupe had a 1772... (any difference?)
-		  	floppy supports only read sector single mode at present will add write sector
-			in next version.
-		  Fixed up palette - had red & green wrong way round.
-
-
- KT 26-Aug-2000 - Changed to use wd179x code. This is the same as the 1772.
-                - Coupe supports the basic disk image format, but can be changed in
-                  the future to support others
-***************************************************************************/
+/*
+ *  SAM Coupe Driver - Written By Lee Hammerton
+ *
+ *     Sam Coupe Memory Map - Based around the current spectrum.c (for obvious reasons!!)
+ *
+ *     CPU:
+ *         0000-7fff Banked rom/ram
+ *         8000-ffff Banked rom/ram
+ *
+ * Interrupts:
+ *
+ * Changes:
+ *
+ *  V0.2   - Added FDC support. - Based on 1771 document. Coupe had a 1772... (any difference?)
+ *             floppy supports only read sector single mode at present will add write sector
+ *             in next version.
+ *           Fixed up palette - had red & green wrong way round.
+ *
+ *  KT 26-Aug-2000 - Changed to use wd179x code. This is the same as the 1772.
+ *                 - Coupe supports the basic disk image format, but can be changed in
+ *                   the future to support others
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -200,16 +196,16 @@ static READ8_HANDLER( coupe_port_r )
 
 static WRITE8_HANDLER( coupe_port_w )
 {
-	if (offset==SSND_ADDR)						// Set sound address
+	if (offset==SSND_ADDR)						/* Set sound address */
 	{
-		SOUND_ADDR=data&0x1F;					// 32 registers max
+		SOUND_ADDR=data&0x1F;					/* 32 registers max */
 		saa1099_control_port_0_w(0, SOUND_ADDR);
         return;
 	}
 
 	switch (offset & 0xFF)
 	{
-	case DSK1_PORT+0:							// This covers the total range of ports for 1 floppy controller
+	case DSK1_PORT+0:							/* This covers the total range of ports for 1 floppy controller */
     case DSK1_PORT+4:
 		wd179x_set_side((offset >> 2) & 1);
         wd179x_command_w(0, data);
@@ -233,10 +229,10 @@ static WRITE8_HANDLER( coupe_port_w )
         wd179x_data_w(0, data);
 		break;
 	case CLUT_PORT:
-		CLUT[(offset >> 8)&0x0F]=data&0x7F;		// set CLUT data
+		CLUT[(offset >> 8)&0x0F]=data&0x7F;		/* set CLUT data */
 		break;
 	case LINE_PORT:
-		LINE_INT=data;						// Line to generate interrupt on
+		LINE_INT=data;						/* Line to generate interrupt on */
 		break;
     case LMPR_PORT:
 		LMPR=data;
@@ -273,7 +269,7 @@ static gfx_decode coupe_gfxdecodeinfo[] = {
 };	 /* end of array */
 
 INPUT_PORTS_START( coupe )
-	PORT_START // FE  0
+	PORT_START /* FE  0 */
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("SHIFT") PORT_CODE(KEYCODE_LSHIFT)
 	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("Z") PORT_CODE(KEYCODE_Z)
 	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("X") PORT_CODE(KEYCODE_X)
@@ -283,7 +279,7 @@ INPUT_PORTS_START( coupe )
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("F2") PORT_CODE(KEYCODE_F2)
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("F3") PORT_CODE(KEYCODE_F3)
 
-	PORT_START // FD  1
+	PORT_START /* FD  1 */
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("A") PORT_CODE(KEYCODE_A)
 	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("S") PORT_CODE(KEYCODE_S)
 	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("D") PORT_CODE(KEYCODE_D)
@@ -293,7 +289,7 @@ INPUT_PORTS_START( coupe )
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("F5") PORT_CODE(KEYCODE_F5)
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("F6") PORT_CODE(KEYCODE_F6)
 
-	PORT_START // FB  2
+	PORT_START /* FB  2 */
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("Q") PORT_CODE(KEYCODE_Q)
 	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("W") PORT_CODE(KEYCODE_W)
 	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("E") PORT_CODE(KEYCODE_E)
@@ -303,7 +299,7 @@ INPUT_PORTS_START( coupe )
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("F8") PORT_CODE(KEYCODE_F8)
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("F9") PORT_CODE(KEYCODE_F9)
 
-	PORT_START // F7  3
+	PORT_START /* F7  3 */
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("1") PORT_CODE(KEYCODE_1)
 	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("2") PORT_CODE(KEYCODE_2)
 	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("3") PORT_CODE(KEYCODE_3)
@@ -313,7 +309,7 @@ INPUT_PORTS_START( coupe )
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("TAB") PORT_CODE(KEYCODE_TAB)
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("CAPS LOCK") PORT_CODE(KEYCODE_CAPSLOCK)
 
-	PORT_START // EF  4
+	PORT_START /* EF  4 */
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("0") PORT_CODE(KEYCODE_0)
 	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("9") PORT_CODE(KEYCODE_9)
 	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("8") PORT_CODE(KEYCODE_8)
@@ -323,7 +319,7 @@ INPUT_PORTS_START( coupe )
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("+") PORT_CODE(KEYCODE_EQUALS)
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("BACKSPACE") PORT_CODE(KEYCODE_BACKSPACE)
 
-	PORT_START // DF  5
+	PORT_START /* DF  5 */
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("P") PORT_CODE(KEYCODE_P)
 	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("O") PORT_CODE(KEYCODE_O)
 	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("I") PORT_CODE(KEYCODE_I)
@@ -333,7 +329,7 @@ INPUT_PORTS_START( coupe )
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("\"") PORT_CODE(KEYCODE_CLOSEBRACE)
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("F0") PORT_CODE(KEYCODE_F10)
 
-	PORT_START // BF  6
+	PORT_START /* BF  6 */
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("RETURN") PORT_CODE(KEYCODE_ENTER)
 	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("L") PORT_CODE(KEYCODE_L)
 	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("K") PORT_CODE(KEYCODE_K)
@@ -343,7 +339,7 @@ INPUT_PORTS_START( coupe )
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME(":") PORT_CODE(KEYCODE_QUOTE)
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("EDIT") PORT_CODE(KEYCODE_RALT)
 
-	PORT_START // 7F  7
+	PORT_START /* 7F  7 */
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("SPACE") PORT_CODE(KEYCODE_SPACE)
 	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("SYMBOL") PORT_CODE(KEYCODE_LCONTROL)
 	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("M") PORT_CODE(KEYCODE_M)
@@ -353,7 +349,7 @@ INPUT_PORTS_START( coupe )
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME(".") PORT_CODE(KEYCODE_STOP)
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("INV") PORT_CODE(KEYCODE_SLASH)
 
-	PORT_START // FF  8
+	PORT_START /* FF  8 */
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("CTRL") PORT_CODE(KEYCODE_LALT)
 	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("UP") PORT_CODE(KEYCODE_UP)
 	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("DOWN") PORT_CODE(KEYCODE_DOWN)
@@ -362,21 +358,24 @@ INPUT_PORTS_START( coupe )
 
 INPUT_PORTS_END
 
-/* Initialise the palette */
+/**
+ * Initialise the palette
+ */
 static PALETTE_INIT( coupe )
 {
 	unsigned char red,green,blue;
 	int a;
-	unsigned short coupe_colortable[128];		// 1-1 relationship to palette!
+	unsigned short coupe_colortable[128];		/* 1-1 relationship to palette! */
 
 	for (a=0;a<128;a++)
 	{
-		/* decode colours for palette as follows :
-		 * bit number		7		6		5		4		3		2		1		0
-		 *						|		|		|		|		|		|		|
-		 *				 nothing   G+4	   R+4	   B+4	  ALL+1    G+2	   R+2	   B+2
+		/*
+		 * decode colours for palette as follows :
+		 * bit number       7       6       5       4       3       2       1       0
+		 *                      |       |       |       |       |       |       |
+		 *               nothing   G+4     R+4     B+4    ALL+1    G+2     R+2     B+2
 		 *
-		 * these values scaled up to 0-255 range would give modifiers of :	+4 = +(4*36), +2 = +(2*36), +1 = *(1*36)
+		 * these values scaled up to 0-255 range would give modifiers of :  +4 = +(4*36), +2 = +(2*36), +1 = *(1*36)
 		 * not quite max of 255 but close enough for me!
 		 */
 		red=green=blue=0;
@@ -439,12 +438,6 @@ static MACHINE_DRIVER_START( coupe )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 MACHINE_DRIVER_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START(coupe)
 	ROM_REGION(0x8000,REGION_CPU1,0)
 	ROM_LOAD("sam_rom0.rom", 0x0000, 0x4000, CRC(9954CF1A) SHA1(d92e3fd2a65dbf439d7050d9cea732a63640d567))
@@ -456,13 +449,13 @@ static void coupe_floppy_getinfo(const device_class *devclass, UINT32 state, uni
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 2; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_coupe_floppy; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "dsk"); break;
 
 		default:										legacybasicdsk_device_getinfo(devclass, state, info); break;
@@ -476,5 +469,5 @@ SYSTEM_CONFIG_START(coupe)
 	CONFIG_DEVICE(coupe_floppy_getinfo)
 SYSTEM_CONFIG_END
 
-/*    YEAR  NAME      PARENT	COMPAT	MACHINE         INPUT     INIT  CONFIG  COMPANY                 		  FULLNAME */
+/* YEAR  NAME      PARENT	COMPAT	MACHINE         INPUT     INIT  CONFIG  COMPANY                 		  FULLNAME */
 COMP( 1989, coupe,	  0,		0,		coupe,			coupe,	  0,	coupe,	"Miles Gordon Technology plc",    "Sam Coupe" , 0)

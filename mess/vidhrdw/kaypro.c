@@ -1,14 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Robbbert
-/******************************************************************************
- *	kaypro.c
+/*
+ * KAYPRO terminal emulation for CP/M
  *
- *	KAYPRO terminal emulation for CP/M
- *
- *	from Juergen Buchmueller's VT52 emulation, July 1998
- *	Benjamin C. W. Sittler, July 1998
- *
- ******************************************************************************/
+ * from Juergen Buchmueller's VT52 emulation, July 1998
+ * Benjamin C. W. Sittler, July 1998
+ */
 
 /*
  * The Kaypro 2/II, 4 and 10 emulate the Lear-Siegler ADM-3A terminal.
@@ -65,18 +62,18 @@
  * Illegal escape sequences are ignored.
  *
  * [0] - These sequences were used by the Kaypro 2/II. They are ignored
- *		 on later machines.
+ *       on later machines.
  *
  * [1] - These sequences are reversed in the KAYPRO documentation;
- *		 this is how they're actually implemented by the ROM console
- *		 driver.
+ *       this is how they're actually implemented by the ROM console
+ *       driver.
  *
  * [2] - In video mode, block graphics (characters in the range 0x80 - 0xff)
- *		 are treated specially. Every GB1 block graphic (the 1st, 3rd, etc.
- *		 after starting video mode) is not printed; rather, its low bit is
- *		 used to set the lower-left block of the next (GB2) block graphic (by
- *		 inverting the low 7 bits and setting the reverse video bit,)
- *		 without affecting the reverse video mode for normal characters.
+ *       are treated specially. Every GB1 block graphic (the 1st, 3rd, etc.
+ *       after starting video mode) is not printed; rather, its low bit is
+ *       used to set the lower-left block of the next (GB2) block graphic (by
+ *       inverting the low 7 bits and setting the reverse video bit,)
+ *       without affecting the reverse video mode for normal characters.
  */
 
 #include "driver.h"
@@ -218,34 +215,34 @@ VIDEO_UPDATE( kaypro )
 	terminal_draw(bitmap, NULL, kaypro_terminal);
 }
 
-/******************************************************
- *	kaypro_vgbout
- *	output a character code to the given offset
- *	the given attributes are combined to the code
- *	and the dirty flag is set if the code changed
- ******************************************************/
+/**
+ * kaypro_vgbout
+ * output a character code to the given offset
+ * the given attributes are combined to the code
+ * and the dirty flag is set if the code changed
+ */
 static void kaypro_vgbout(int offset, int data, short attr)
 {
 	data |= attr & AT_MASK;
 	terminal_putchar(kaypro_terminal, offset % KAYPRO_SCREEN_W, offset / KAYPRO_SCREEN_W, data);
 }
 
-/******************************************************
- *	kaypro_out
- *	output a character code to the given offset
- *	the current attributes are combined to the code
- *	and the dirty flag is set if the code changed
- ******************************************************/
+/**
+ * kaypro_out
+ * output a character code to the given offset
+ * the current attributes are combined to the code
+ * and the dirty flag is set if the code changed
+ */
 static void kaypro_out(int offset, int data)
 {
 	kaypro_vgbout(offset, data, attrib);
 }
 
-/******************************************************
+/*
  * kaypro_const_r (read console status)
  * 00  no key available
  * ff  key(s) available
- ******************************************************/
+ */
  READ8_HANDLER (	kaypro_const_r )
 {
 	int data = 0x00;
@@ -254,22 +251,22 @@ static void kaypro_out(int offset, int data)
 	return data;
 }
 
-/******************************************************
- *	kaypro_const_w (write console status ;)
- *	bit
- *	0	flush keyboard buffer
- ******************************************************/
+/**
+ * kaypro_const_w (write console status ;)
+ * bit
+ * 0   flush keyboard buffer
+ */
 WRITE8_HANDLER ( kaypro_const_w )
 {
 	if (data & 1)
 		kbd_head = kbd_tail = 0;
 }
 
-/******************************************************
- *	kaypro_conin_r (read console input, ie. keyboard)
- *	returns next character from the keyboard buffer
- *	suspends CPU if no key is available
- ******************************************************/
+/*
+ * kaypro_conin_r (read console input, ie. keyboard)
+ * returns next character from the keyboard buffer
+ * suspends CPU if no key is available
+ */
  READ8_HANDLER (	kaypro_conin_r )
 {
 	int data = 0;
@@ -282,12 +279,12 @@ WRITE8_HANDLER ( kaypro_const_w )
 	return data;
 }
 
-/******************************************************
- *	kaypro_conin_w
- *	stuff character into the keyboard buffer
- *	releases CPU if it was waiting for a key
- *	sounds bell if buffer would overflow
- ******************************************************/
+/**
+ * kaypro_conin_w
+ * stuff character into the keyboard buffer
+ * releases CPU if it was waiting for a key
+ * sounds bell if buffer would overflow
+ */
 WRITE8_HANDLER ( kaypro_conin_w )
 {
 	int kbd_head_old;
@@ -305,12 +302,12 @@ WRITE8_HANDLER ( kaypro_conin_w )
 	}
 }
 
-/******************************************************************************
- *	kaypro_scroll
- *	scroll the screen buffer from line top to line scroll_lines-1
- *	either up or down. scroll up if lines > 0, down if lines < 0
- *	repeat lines times and mark changes in dirtybuffer
- ******************************************************************************/
+/**
+ * kaypro_scroll
+ * scroll the screen buffer from line top to line scroll_lines-1
+ * either up or down. scroll up if lines > 0, down if lines < 0
+ * repeat lines times and mark changes in dirtybuffer
+ */
 static void kaypro_scroll(int top, int lines)
 {
 	int x, y;

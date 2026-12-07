@@ -1,64 +1,62 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/***************************************************************************
-
-  machine/coco.c
-
-  Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
-  I/O ports)
-
-  References:
-		There are two main references for the info for this driver
-		- Tandy Color Computer Unravelled Series
-					(http://www.giftmarket.org/unravelled/unravelled.shtml)
-		- Assembly Language Programming For the CoCo 3 by Laurence A. Tepolt
-		- Kevin K. Darlings GIME reference
-					(http://www.cris.com/~Alxevans/gime.txt)
-		- Sock Masters's GIME register reference
-					(http://www.axess.com/twilight/sock/gime.html)
-		- Robert Gault's FAQ
-					(http://home.att.net/~robert.gault/Coco/FAQ/FAQ_main.htm)
-		- Discussions with L. Curtis Boyle (LCB) and John Kowalski (JK)
-
-  TODO:
-		- Implement unimplemented SAM registers
-		- Implement unimplemented interrupts (serial)
-		- Choose and implement more appropriate ratios for the speed up poke
-		- Handle resets correctly
-
-  In the CoCo, all timings should be exactly relative to each other.  This
-  table shows how all clocks are relative to each other (info: JK):
-		- Main CPU Clock				0.89 MHz
-		- Horizontal Sync Interrupt		15.7 kHz/63.5us	(57 clock cycles)
-		- Vertical Sync Interrupt		60 Hz			(14934 clock cycles)
-		- Composite Video Color Carrier	3.58 MHz/279ns	(1/4 clock cycles)
-
-  It is also noting that the CoCo 3 had two sets of VSync interrupts.  To quote
-  John Kowalski:
-
-	One other thing to mention is that the old vertical interrupt and the new
-	vertical interrupt are not the same..  The old one is triggered by the
-	video's vertical sync pulse, but the new one is triggered on the next scan
-	line *after* the last scan line of the active video display.  That is : new
-	vertical interrupt triggers somewheres around scan line 230 of the 262 line
-	screen (if a 200 line graphics mode is used, a bit earlier if a 192 line
-	mode is used and a bit later if a 225 line mode is used).  The old vsync
-	interrupt triggers on scanline zero.
-
-	230 is just an estimate [(262-200)/2+200].  I don't think the active part
-	of the screen is exactly centered within the 262 line total.  I can
-	research that for you if you want an exact number for scanlines before the
-	screen starts and the scanline that the v-interrupt triggers..etc.
-
-Dragon Alpha code added 21-Oct-2004, 
-			Phill Harvey-Smith (afra@aurigae.demon.co.uk)
-
-			Added AY-8912 and FDC code 30-Oct-2004.
-
-Fixed Dragon Alpha NMI enable/disable, following circuit traces on a real machine.
-	P.Harvey-Smith, 11-Aug-2005.
-
-***************************************************************************/
+/*
+ *   machine/coco.c
+ *
+ *   Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
+ *   I/O ports)
+ *
+ *   References:
+ *         There are two main references for the info for this driver
+ *         - Tandy Color Computer Unravelled Series
+ *                     (http://www.giftmarket.org/unravelled/unravelled.shtml)
+ *         - Assembly Language Programming For the CoCo 3 by Laurence A. Tepolt
+ *         - Kevin K. Darlings GIME reference
+ *                     (http://www.cris.com/~Alxevans/gime.txt)
+ *         - Sock Masters's GIME register reference
+ *                     (http://www.axess.com/twilight/sock/gime.html)
+ *         - Robert Gault's FAQ
+ *                     (http://home.att.net/~robert.gault/Coco/FAQ/FAQ_main.htm)
+ *         - Discussions with L. Curtis Boyle (LCB) and John Kowalski (JK)
+ *
+ *   TODO:
+ *         - Implement unimplemented SAM registers
+ *         - Implement unimplemented interrupts (serial)
+ *         - Choose and implement more appropriate ratios for the speed up poke
+ *         - Handle resets correctly
+ *
+ *   In the CoCo, all timings should be exactly relative to each other.  This
+ *   table shows how all clocks are relative to each other (info: JK):
+ *         - Main CPU Clock                0.89 MHz
+ *         - Horizontal Sync Interrupt     15.7 kHz/63.5us (57 clock cycles)
+ *         - Vertical Sync Interrupt       60 Hz           (14934 clock cycles)
+ *         - Composite Video Color Carrier 3.58 MHz/279ns  (1/4 clock cycles)
+ *
+ *   It is also noting that the CoCo 3 had two sets of VSync interrupts.  To quote
+ *   John Kowalski:
+ *
+ *     One other thing to mention is that the old vertical interrupt and the new
+ *     vertical interrupt are not the same..  The old one is triggered by the
+ *     video's vertical sync pulse, but the new one is triggered on the next scan
+ *     line *after* the last scan line of the active video display.  That is : new
+ *     vertical interrupt triggers somewheres around scan line 230 of the 262 line
+ *     screen (if a 200 line graphics mode is used, a bit earlier if a 192 line
+ *     mode is used and a bit later if a 225 line mode is used).  The old vsync
+ *     interrupt triggers on scanline zero.
+ *
+ *     230 is just an estimate [(262-200)/2+200].  I don't think the active part
+ *     of the screen is exactly centered within the 262 line total.  I can
+ *     research that for you if you want an exact number for scanlines before the
+ *     screen starts and the scanline that the v-interrupt triggers..etc.
+ *
+ * Dragon Alpha code added 21-Oct-2004,
+ *             Phill Harvey-Smith (afra@aurigae.demon.co.uk)
+ *
+ *             Added AY-8912 and FDC code 30-Oct-2004.
+ *
+ * Fixed Dragon Alpha NMI enable/disable, following circuit traces on a real machine.
+ *     P.Harvey-Smith, 11-Aug-2005.
+ */
 
 #include <math.h>
 #include <assert.h>
@@ -146,7 +144,8 @@ static int dgnalpha_just_reset;		/* Reset flag used to ignore first NMI after re
 
 /* End Dragon Alpha */
 
-/* These sets of defines control logging.  When MAME_DEBUG is off, all logging
+/*
+ * These sets of defines control logging.  When MAME_DEBUG is off, all logging
  * is off.  There is a different set of defines for when MAME_DEBUG is on so I
  * don't have to worry abount accidently committing a version of the driver
  * with logging enabled after doing some debugging work
@@ -175,8 +174,8 @@ static unsigned coco_dasm_override(int cpunum, char *buffer, unsigned pc);
 #endif /* MAME_DEBUG */
 
 
-/* ----------------------------------------------------------------------- */
-/* The bordertop and borderbottom return values are used for calculating
+/*
+ * The bordertop and borderbottom return values are used for calculating
  * field sync timing.  Unfortunately, I cannot seem to find an agreement
  * about how exactly field sync works..
  *
@@ -202,8 +201,8 @@ static unsigned coco_dasm_override(int cpunum, char *buffer, unsigned pc);
  * Notes of interest:  Below are some observations of key programs and what
  * they rely on:
  *
- *		COLOR3:
- *			 (fs_pia_flip ? fall_scanline : rise_scanline) = border_top - 32
+ *      COLOR3:
+ *           (fs_pia_flip ? fall_scanline : rise_scanline) = border_top - 32
  */
 
 const struct coco3_video_vars coco3_vidvars =
@@ -222,8 +221,6 @@ const struct coco3_video_vars coco3_vidvars =
 };
 
 
-
-/* ----------------------------------------------------------------------- */
 
 static const pia6821_interface coco_pia_intf[] =
 {
@@ -351,14 +348,13 @@ static const sam6883_interface dragon64_sam_intf =
 
 static const struct cartridge_slot *coco_cart_interface;
 
-/***************************************************************************
-  PAK files
-
-  PAK files were originally for storing Program PAKs, but the file format has
-  evolved into a snapshot file format, with a file format so convoluted and
-  changing to make it worthy of Microsoft.
-***************************************************************************/
-
+/**
+ * PAK files
+ *
+ * PAK files were originally for storing Program PAKs, but the file format has
+ * evolved into a snapshot file format, with a file format so convoluted and
+ * changing to make it worthy of Microsoft.
+ */
 static int load_pak_into_region(mame_file *fp, int *pakbase, int *paklen, UINT8 *mem, int segaddr, int seglen)
 {
 	if (*paklen)
@@ -414,7 +410,8 @@ static void pak_load_trailer(const pak_decodedtrailer *trailer)
 	cpunum_set_reg(0, M6809_A, trailer->reg_a);
 	cpunum_set_reg(0, M6809_CC, trailer->reg_cc);
 
-	/* I seem to only be able to get a small amount of the PIA state from the
+	/*
+	 * I seem to only be able to get a small amount of the PIA state from the
 	 * snapshot trailers. Thus I am going to configure the PIA myself. The
 	 * following PIA writes are the same thing that the CoCo ROM does on
 	 * startup. I wish I had a better solution
@@ -439,7 +436,8 @@ static void pak_load_trailer(const pak_decodedtrailer *trailer)
 	pia_write(1, 3, trailer->pia[7]);
 	pia_write(1, 2, trailer->pia[6]);
 
-	/* For some reason, specifying use of high ram seems to screw things up;
+	/*
+	 * For some reason, specifying use of high ram seems to screw things up;
 	 * I'm not sure whether it is because I'm using the wrong method to get
 	 * access that bit or or whether it is something else.  So that is why
 	 * I am specifying 0x7fff instead of 0xffff here
@@ -516,7 +514,8 @@ static int generic_pak_load(mame_file *fp, int rambase_index, int rombase_index,
 	if (paklength > 0xff00)
 		paklength = 0xff00;
 
-	/* PAK files reflect the fact that JeffV's emulator did not appear to
+	/*
+	 * PAK files reflect the fact that JeffV's emulator did not appear to
 	 * differentiate between RAM and ROM memory.  So what we do when a PAK
 	 * loads is to copy the ROM into RAM, load the PAK into RAM, and then
 	 * copy the part of RAM corresponding to PAK ROM to the actual PAK ROM
@@ -549,13 +548,12 @@ SNAPSHOT_LOAD ( coco3_pak )
 	return generic_pak_load(fp, (0x70000 % mess_ram_size), 0x0000, 0xc000);
 }
 
-/***************************************************************************
-  ROM files
-
-  ROM files are simply raw dumps of cartridges.  I believe that they should
-  be used in place of PAK files, when possible
-***************************************************************************/
-
+/**
+ * ROM files
+ *
+ * ROM files are simply raw dumps of cartridges.  I believe that they should
+ * be used in place of PAK files, when possible
+ */
 static int generic_rom_load(mess_image *img, mame_file *fp, UINT8 *dest, UINT16 destlength)
 {
 	UINT8 *rombase;
@@ -563,12 +561,14 @@ static int generic_rom_load(mess_image *img, mame_file *fp, UINT8 *dest, UINT16 
 
 	romsize = mame_fsize(fp);
 
-	/* The following hack is for Arkanoid running on the CoCo2.
-		The issuse is the CoCo2 hardware only allows the cartridge
-		interface to access 0xC000-0xFEFF (16K). The Arkanoid ROM is
-		32K starting at 0x8000. The first 16K is totally inaccessable
-		from a CoCo2. Thus we need to skip ahead in the ROM file. On
-		the CoCo3 the entire 32K ROM is accessable. */
+	/*
+	 * The following hack is for Arkanoid running on the CoCo2.
+	 *  The issuse is the CoCo2 hardware only allows the cartridge
+	 *  interface to access 0xC000-0xFEFF (16K). The Arkanoid ROM is
+	 *  32K starting at 0x8000. The first 16K is totally inaccessable
+	 *  from a CoCo2. Thus we need to skip ahead in the ROM file. On
+	 *  the CoCo3 the entire 32K ROM is accessable.
+	 */
 
 	if (image_crc(img) == 0x25C3AA70)     /* Test for Arkanoid  */
 	{
@@ -644,41 +644,39 @@ DEVICE_UNLOAD(coco3_rom)
 	memset(&ROM[0x8000], 0, 0x8000);
 }
 
-/***************************************************************************
-  Interrupts
-
-  The Dragon/CoCo2 have two PIAs.  These PIAs can trigger interrupts.  PIA0
-  is set up to trigger IRQ on the CPU, and PIA1 can trigger FIRQ.  Each PIA
-  has two output lines, and an interrupt will be triggered if either of these
-  lines are asserted.
-
-  -----  IRQ
-  6809 |-<----------- PIA0
-       |
-       |
-       |
-       |
-       |
-       |-<----------- PIA1
-  -----
-
-  The CoCo 3 still supports these interrupts, but the GIME can chose whether
-  "old school" interrupts are generated, or the new ones generated by the GIME
-
-  -----  IRQ
-  6809 |-<----------- PIA0
-       |       |                ------
-       |       -<-------<-------|    |
-       |                        |GIME|
-       |       -<-------<-------|    |
-       | FIRQ  |                ------
-       |-<----------- PIA1
-  -----
-
-  In an email discussion with JK, he informs me that when GIME interrupts are
-  enabled, this actually does not prevent PIA interrupts.  Apparently JeffV's
-  CoCo 3 emulator did not handle this properly.
-***************************************************************************/
+/*
+ * Interrupts
+ *
+ * The Dragon/CoCo2 have two PIAs.  These PIAs can trigger interrupts.  PIA0
+ * is set up to trigger IRQ on the CPU, and PIA1 can trigger FIRQ.  Each PIA
+ * has two output lines, and an interrupt will be triggered if either of these
+ * lines are asserted.
+ *
+ * -----  IRQ
+ * 6809 |-<----------- PIA0
+ *      |
+ *      |
+ *      |
+ *      |
+ *      |
+ *      |-<----------- PIA1
+ *
+ * The CoCo 3 still supports these interrupts, but the GIME can chose whether
+ * "old school" interrupts are generated, or the new ones generated by the GIME
+ *
+ * -----  IRQ
+ * 6809 |-<----------- PIA0
+ *      |       |                ------
+ *      |       -<-------<-------|    |
+ *      |                        |GIME|
+ *      |       -<-------<-------|    |
+ *      | FIRQ  |                ------
+ *      |-<----------- PIA1
+ *
+ * In an email discussion with JK, he informs me that when GIME interrupts are
+ * enabled, this actually does not prevent PIA interrupts.  Apparently JeffV's
+ * CoCo 3 emulator did not handle this properly.
+ */
 
 enum
 {
@@ -758,7 +756,9 @@ static void d_pia1_firq_b(int state)
 	d_recalc_firq();
 }
 
-/* Dragon Alpha second PIA IRQ lines also cause FIRQ */
+/**
+ * Dragon Alpha second PIA IRQ lines also cause FIRQ
+ */
 static void d_pia2_firq_a(int state)
 {
 	d_recalc_firq();
@@ -847,10 +847,6 @@ void coco3_gime_field_sync_callback(void)
 
 
 
-/***************************************************************************
-  Halt line
-***************************************************************************/
-
 static void d_recalc_interrupts(int dummy)
 {
 	d_recalc_firq();
@@ -872,10 +868,6 @@ void coco_set_halt_line(int halt_line)
 		timer_set(TIME_IN_CYCLES(1,0), 0, recalc_interrupts);
 }
 
-
-/***************************************************************************
-  Joystick Abstractions
-***************************************************************************/
 
 #define JOYSTICK_RIGHT_X	7
 #define JOYSTICK_RIGHT_Y	8
@@ -902,10 +894,6 @@ static joystick_mode_t joystick_mode(void)
 }
 
 
-
-/***************************************************************************
-  Hires Joystick
-***************************************************************************/
 
 static int coco_hiresjoy_ca = 1;
 static double coco_hiresjoy_xtransitiontime = 0;
@@ -961,18 +949,18 @@ static int coco_hiresjoy_ry(void)
 	return coco_hiresjoy_readone(coco_hiresjoy_ytransitiontime);
 }
 
-/***************************************************************************
-  Sound MUX
-
-  The sound MUX has 4 possible settings, depend on SELA and SELB inputs:
-
-  00	- DAC (digital - analog converter)
-  01	- CSN (cassette)
-  10	- SND input from cartridge (NYI because we only support the FDC)
-  11	- Grounded (0)
-
-  Source - Tandy Color Computer Service Manual
-***************************************************************************/
+/*
+ * Sound MUX
+ *
+ * The sound MUX has 4 possible settings, depend on SELA and SELB inputs:
+ *
+ * 00    - DAC (digital - analog converter)
+ * 01    - CSN (cassette)
+ * 10    - SND input from cartridge (NYI because we only support the FDC)
+ * 11    - Grounded (0)
+ *
+ * Source - Tandy Color Computer Service Manual
+ */
 
 #define SOUNDMUX_STATUS_ENABLE	4
 #define SOUNDMUX_STATUS_SEL2	2
@@ -1012,7 +1000,8 @@ static int get_soundmux_status(void)
 
 static void soundmux_update(void)
 {
-	/* This function is called whenever the MUX (selector switch) is changed
+	/*
+	 * This function is called whenever the MUX (selector switch) is changed
 	 * It mainly turns on and off the cassette audio depending on the switch.
 	 * It also calls a function into the cartridges device to tell it if it is
 	 * switch on or off.
@@ -1036,7 +1025,8 @@ static void soundmux_update(void)
 
 static void coco_sound_update(void)
 {
-	/* Call this function whenever you need to update the sound. It will
+	/*
+	 * Call this function whenever you need to update the sound. It will
 	 * automatically mute any devices that are switched out.
 	 */
 	UINT8 dac = pia_get_output_a(1) & 0xFC;
@@ -1093,17 +1083,16 @@ WRITE8_HANDLER ( dgnalpha_psg_porta_write )
 	}
 }
 
-/***************************************************************************
-  PIA0 ($FF00-$FF1F) (Chip U8)
-
-  PIA0 PA0-PA7	- Keyboard/Joystick read
-  PIA0 PB0-PB7	- Keyboard write
-  PIA0 CA1		- M6847 HS (Horizontal Sync)
-  PIA0 CA2		- SEL1 (Used by sound mux and joystick)
-  PIA0 CB1		- M6847 FS (Field Sync)
-  PIA0 CB2		- SEL2 (Used by sound mux and joystick)
-***************************************************************************/
-
+/**
+ * PIA0 ($FF00-$FF1F) (Chip U8)
+ *
+ * PIA0 PA0-PA7  - Keyboard/Joystick read
+ * PIA0 PB0-PB7  - Keyboard write
+ * PIA0 CA1      - M6847 HS (Horizontal Sync)
+ * PIA0 CA2      - SEL1 (Used by sound mux and joystick)
+ * PIA0 CB1      - M6847 FS (Field Sync)
+ * PIA0 CB2      - SEL2 (Used by sound mux and joystick)
+ */
 static WRITE8_HANDLER ( d_pia0_ca2_w )
 {
 	soundmux_update();
@@ -1207,7 +1196,8 @@ static WRITE8_HANDLER ( d_pia0_pa_w )
 
 
 
-/* The following hacks are necessary because a large portion of cartridges
+/**
+ * The following hacks are necessary because a large portion of cartridges
  * tie the Q line to the CART line.  Since Q pulses with every single clock
  * cycle, this would be prohibitively slow to emulate.  Thus we are only
  * going to pulse when the PIA is read from; which seems good enough (for now)
@@ -1232,26 +1222,25 @@ READ8_HANDLER( coco3_pia_1_r )
 	return pia_1_r(offset);
 }
 
-/***************************************************************************
-  PIA1 ($FF20-$FF3F) (Chip U4)
-
-  PIA1 PA0		- CASSDIN
-  PIA1 PA1		- RS232 OUT (CoCo), Printer Strobe (Dragon)
-  PIA1 PA2-PA7	- DAC
-  PIA1 PB0		- RS232 IN
-  PIA1 PB1		- Single bit sound
-  PIA1 PB2		- RAMSZ (32/64K, 16K, and 4K three position switch)
-  PIA1 PB3		- M6847 CSS
-  PIA1 PB4		- M6847 INT/EXT and M6847 GM0
-  PIA1 PB5		- M6847 GM1
-  PIA1 PB6		- M6847 GM2
-  PIA1 PB7		- M6847 A/G
-  PIA1 CA1		- CD (Carrier Detect; NYI)
-  PIA1 CA2		- CASSMOT (Cassette Motor)
-  PIA1 CB1		- CART (Cartridge Detect)
-  PIA1 CB2		- SNDEN (Sound Enable)
-***************************************************************************/
-
+/**
+ * PIA1 ($FF20-$FF3F) (Chip U4)
+ *
+ * PIA1 PA0      - CASSDIN
+ * PIA1 PA1      - RS232 OUT (CoCo), Printer Strobe (Dragon)
+ * PIA1 PA2-PA7  - DAC
+ * PIA1 PB0      - RS232 IN
+ * PIA1 PB1      - Single bit sound
+ * PIA1 PB2      - RAMSZ (32/64K, 16K, and 4K three position switch)
+ * PIA1 PB3      - M6847 CSS
+ * PIA1 PB4      - M6847 INT/EXT and M6847 GM0
+ * PIA1 PB5      - M6847 GM1
+ * PIA1 PB6      - M6847 GM2
+ * PIA1 PB7      - M6847 A/G
+ * PIA1 CA1      - CD (Carrier Detect; NYI)
+ * PIA1 CA2      - CASSMOT (Cassette Motor)
+ * PIA1 CB1      - CART (Cartridge Detect)
+ * PIA1 CB2      - SNDEN (Sound Enable)
+ */
 static  READ8_HANDLER ( d_pia1_cb1_r )
 {
 	return cart_line ? ASSERT_LINE : CLEAR_LINE;
@@ -1265,11 +1254,11 @@ static WRITE8_HANDLER ( d_pia1_cb2_w )
 static WRITE8_HANDLER ( d_pia1_pa_w )
 {
 	/*
-	 *	This port appears at $FF20
+	 * This port appears at $FF20
 	 *
-	 *	Bits
-	 *  7-2:	DAC to speaker or cassette
-	 *    1:	Serial out (CoCo), Printer strobe (Dragon)
+	 * Bits
+	 * 7-2:    DAC to speaker or cassette
+	 *   1:    Serial out (CoCo), Printer strobe (Dragon)
 	 */
 	UINT8 dac = pia_get_output_a(1) & 0xFC;
 
@@ -1298,19 +1287,19 @@ static WRITE8_HANDLER ( d_pia1_pa_w )
 	}
 }
 
-/*
+/**
  * This port appears at $FF23
  *
  * The CoCo 1/2 and Dragon kept the gmode and vmode separate, and the CoCo
  * 3 tied them together.  In the process, the CoCo 3 dropped support for the
  * semigraphics modes
  */
-
 static WRITE8_HANDLER( d_pia1_pb_w )
 {
 	m6847_video_changed();
 
-	/* PB1 will drive the sound output.  This is a rarely
+	/*
+	 * PB1 will drive the sound output.  This is a rarely
 	 * used single bit sound mode. It is always connected thus
 	 * cannot be disabled.
 	 *
@@ -1340,17 +1329,16 @@ static WRITE8_HANDLER( dragon64_pia1_pb_w )
 	}	
 }
 
-/***************************************************************************
-  PIA2 ($FF24-$FF28) on Daragon Alpha/Professional
-
-	PIA2 PA0		bcdir to AY-8912
-	PIA2 PA1		bc0	to AY-8912
-	PIA2 PA2		Rom switch, 0=basic rom, 1=boot rom.
-	PIA2 PA3-PA7	Unknown/unused ?
-	PIA2 PB0-PB7	connected to D0..7 of the AY8912.
-	CB1				DRQ from WD2797 disk controler.
-***************************************************************************/
-  
+/**
+ * PIA2 ($FF24-$FF28) on Daragon Alpha/Professional
+ *
+ *   PIA2 PA0        bcdir to AY-8912
+ *   PIA2 PA1        bc0 to AY-8912
+ *   PIA2 PA2        Rom switch, 0=basic rom, 1=boot rom.
+ *   PIA2 PA3-PA7    Unknown/unused ?
+ *   PIA2 PB0-PB7    connected to D0..7 of the AY8912.
+ *   CB1             DRQ from WD2797 disk controler.
+ */
 static WRITE8_HANDLER( dgnalpha_pia2_pa_w )
 {
 	int	bc_flags;		/* BCDDIR/BC1, as connected to PIA2 port a bits 0 and 1 */
@@ -1386,7 +1374,9 @@ static WRITE8_HANDLER( dgnalpha_pia2_pa_w )
 
 /* Controls rom paging in Dragon 64, and Dragon Alpha */
 /* On 64, switches between the two versions of the basic rom mapped in at 0x8000 */
-/* on the alpha switches between the Boot/Diagnostic rom and the basic rom */
+/**
+ * On the alpha switches between the Boot/Diagnostic rom and the basic rom
+ */
 static void dragon_page_rom(int	romswitch)
 {
 	UINT8 *bank;
@@ -1401,10 +1391,6 @@ static void dragon_page_rom(int	romswitch)
 
 	dragon64_sam_set_maptype(dragon_map_type);	/* Call to setup correct mapping */
 }
-
-/********************************************************************************************/
-/* Dragon Alpha onboard FDC */
-/********************************************************************************************/
 
 static void	dgnalpha_fdc_callback(int event)
 {
@@ -1434,7 +1420,9 @@ static void	dgnalpha_fdc_callback(int event)
 	}
 }
 
-/* The Dragon Alpha hardware reverses the order of the WD2797 registers */
+/**
+ * The Dragon Alpha hardware reverses the order of the WD2797 registers
+ */
 READ8_HANDLER(wd2797_r)
 {
 	int result = 0;
@@ -1503,7 +1491,8 @@ static READ8_HANDLER ( d_pia1_pa_r )
 
 static READ8_HANDLER ( d_pia1_pb_r_coco )
 {
-	/* This handles the reading of the memory sense switch (pb2) for the Dragon and CoCo 1,
+	/*
+	 * This handles the reading of the memory sense switch (pb2) for the Dragon and CoCo 1,
 	 * on the CoCo serial-in (pb0). Serial-in not yet implemented.
 	 * on the Dragon pb0, is the printer /busy line.
 	 */
@@ -1523,7 +1512,8 @@ static READ8_HANDLER ( d_pia1_pb_r_coco )
 
 static READ8_HANDLER ( d_pia1_pb_r_coco2 )
 {
-	/* This handles the reading of the memory sense switch (pb2) for the CoCo 2 and 3,
+	/*
+	 * This handles the reading of the memory sense switch (pb2) for the CoCo 2 and 3,
 	 * and serial-in (pb0). Serial-in not yet implemented.
 	 */
 	int result;
@@ -1539,25 +1529,22 @@ static READ8_HANDLER ( d_pia1_pb_r_coco2 )
 
 
 
-/***************************************************************************
-  Misc
-***************************************************************************/
-
 static void d_sam_set_mpurate(int val)
 {
-	/* The infamous speed up poke.
+	/*
+	 * The infamous speed up poke.
 	 *
 	 * This was a SAM switch that occupied 4 addresses:
 	 *
-	 *		$FFD9	(set)	R1
-	 *		$FFD8	(clear)	R1
-	 *		$FFD7	(set)	R0
-	 *		$FFD6	(clear)	R0
+	 *      $FFD9   (set)   R1
+	 *      $FFD8   (clear) R1
+	 *      $FFD7   (set)   R0
+	 *      $FFD6   (clear) R0
 	 *
 	 * R1:R0 formed the following states:
-	 *		00	- slow          0.89 MHz
-	 *		01	- dual speed    ???
-	 *		1x	- fast          1.78 MHz
+	 *      00  - slow          0.89 MHz
+	 *      01  - dual speed    ???
+	 *      1x  - fast          1.78 MHz
 	 *
 	 * R1 controlled whether the video addressing was speeded up and R0
 	 * did the same for the CPU.  On pre-CoCo 3 machines, setting R1 caused
@@ -1579,7 +1566,8 @@ READ8_HANDLER(dragon_alpha_mapped_irq_r)
 
 static void d_sam_set_pageonemode(int val)
 {
-	/* Page mode - allowed switching between the low 32k and the high 32k,
+	/*
+	 * Page mode - allowed switching between the low 32k and the high 32k,
 	 * assuming that 64k wasn't enabled
 	 *
 	 * TODO:  Actually implement this.  Also find out what the CoCo 3 did with
@@ -1589,21 +1577,22 @@ static void d_sam_set_pageonemode(int val)
 
 static void d_sam_set_memorysize(int val)
 {
-	/* Memory size - allowed restricting memory accesses to something less than
+	/*
+	 * Memory size - allowed restricting memory accesses to something less than
 	 * 32k
 	 *
 	 * This was a SAM switch that occupied 4 addresses:
 	 *
-	 *		$FFDD	(set)	R1
-	 *		$FFDC	(clear)	R1
-	 *		$FFDB	(set)	R0
-	 *		$FFDA	(clear)	R0
+	 *      $FFDD   (set)   R1
+	 *      $FFDC   (clear) R1
+	 *      $FFDB   (set)   R0
+	 *      $FFDA   (clear) R0
 	 *
 	 * R1:R0 formed the following states:
-	 *		00	- 4k
-	 *		01	- 16k
-	 *		10	- 64k
-	 *		11	- static RAM (??)
+	 *      00  - 4k
+	 *      01  - 16k
+	 *      10  - 64k
+	 *      11  - static RAM (??)
 	 *
 	 * If something less than 64k was set, the low RAM would be smaller and
 	 * mirror the other parts of the RAM
@@ -1616,25 +1605,25 @@ static void d_sam_set_memorysize(int val)
 
 
 
-/***************************************************************************
-  CoCo 3 Timer
-
-  The CoCo 3 had a timer that had would activate when first written to, and
-  would decrement over and over again until zero was reached, and at that
-  point, would flag an interrupt.  At this point, the timer starts back up
-  again.
-
-  I am deducing that the timer interrupt line was asserted if the timer was
-  zero and unasserted if the timer was non-zero.  Since we never truly track
-  the timer, we just use timer callback (coco3_timer_callback() asserts the
-  line)
-
-  Most CoCo 3 docs, including the specs that Tandy released, say that the
-  high speed timer is 70ns (half of the speed of the main clock crystal).
-  However, it seems that this is in error, and the GIME timer is really a
-  280ns timer (one eighth the speed of the main clock crystal.  Gault's
-  FAQ agrees with this
-***************************************************************************/
+/*
+ * CoCo 3 Timer
+ *
+ * The CoCo 3 had a timer that had would activate when first written to, and
+ * would decrement over and over again until zero was reached, and at that
+ * point, would flag an interrupt.  At this point, the timer starts back up
+ * again.
+ *
+ * I am deducing that the timer interrupt line was asserted if the timer was
+ * zero and unasserted if the timer was non-zero.  Since we never truly track
+ * the timer, we just use timer callback (coco3_timer_callback() asserts the
+ * line)
+ *
+ * Most CoCo 3 docs, including the specs that Tandy released, say that the
+ * high speed timer is 70ns (half of the speed of the main clock crystal).
+ * However, it seems that this is in error, and the GIME timer is really a
+ * 280ns timer (one eighth the speed of the main clock crystal.  Gault's
+ * FAQ agrees with this
+ */
 
 static mame_timer *coco3_gime_timer;
 
@@ -1699,10 +1688,6 @@ static void coco3_timer_init(void)
 
 
 
-/***************************************************************************
-  MMU
-***************************************************************************/
-
 static void d_sam_set_maptype(int val)
 {
 	UINT8 *readbank;
@@ -1726,8 +1711,9 @@ static void d_sam_set_maptype(int val)
 /* The hack that was dragon64_set_hipage, is now included in dragon64_set_maptype */
 /* this now correctly selects between roms and ram in the 0x8000-0xFEFF reigon */
 /* these can now be changed by code in *ANY* memory loaction, this more closeley */
-/* resembles what happens on a real Dragon 64/Alpha */
-
+/**
+ * Resembles what happens on a real Dragon 64/Alpha
+ */
 static void dragon64_sam_set_maptype(int val)
 {
 	UINT8 *readbank2;
@@ -1760,27 +1746,21 @@ static void dragon64_sam_set_maptype(int val)
 
 
 
-/*************************************
- *
- *	CoCo 3
- *
- *************************************/
 
-
-/*
+/**
  * coco3_mmu_translate() takes a zero counted bank index and an offset and
  * translates it into a physical RAM address.  The following logical memory
  * addresses have the following bank indexes:
  *
- *	Bank 0		$0000-$1FFF
- *	Bank 1		$2000-$3FFF
- *	Bank 2		$4000-$5FFF
- *	Bank 3		$6000-$7FFF
- *	Bank 4		$8000-$9FFF
- *	Bank 5		$A000-$BFFF
- *	Bank 6		$C000-$DFFF
- *	Bank 7		$E000-$FDFF
- *	Bank 8		$FE00-$FEFF
+ *  Bank 0      $0000-$1FFF
+ *  Bank 1      $2000-$3FFF
+ *  Bank 2      $4000-$5FFF
+ *  Bank 3      $6000-$7FFF
+ *  Bank 4      $8000-$9FFF
+ *  Bank 5      $A000-$BFFF
+ *  Bank 6      $C000-$DFFF
+ *  Bank 7      $E000-$FDFF
+ *  Bank 8      $FE00-$FEFF
  *
  * The result represents a physical RAM address.  Since ROM/Cartidge space is
  * outside of the standard RAM memory map, ROM addresses get a "physical RAM"
@@ -1800,8 +1780,10 @@ offs_t coco3_mmu_translate(int bank, int offset)
 	{
 		if (coco3_gimereg[0] & 8)
 		{
-			/* this GIME register fixes logical addresses $FExx to physical
-			 * addresses $7FExx ($1FExx if 128k */
+			/*
+			 * this GIME register fixes logical addresses $FExx to physical
+			 * addresses $7FExx ($1FExx if 128k
+			 */
 			assert(offset < 0x200);
 			return ((mess_ram_size - 0x200) & 0x7ffff) + offset;
 		}
@@ -1827,15 +1809,16 @@ offs_t coco3_mmu_translate(int bank, int offset)
 		block = bank + 56;
 	}
 
-	/* Are we actually in ROM?
+	/*
+	 * Are we actually in ROM?
 	 *
 	 * In our world, ROM is represented by memory blocks 0x40-0x47
 	 *
-	 * 0	Extended Color Basic
-	 * 1	Color Basic
-	 * 2	Reset Initialization
-	 * 3	Super Extended Color Basic
-	 * 4-7	Cartridge ROM
+	 * 0    Extended Color Basic
+	 * 1    Color Basic
+	 * 2    Reset Initialization
+	 * 3    Super Extended Color Basic
+	 * 4-7  Cartridge ROM
 	 *
 	 * This is the level where ROM is mapped, according to Tepolt (p21)
 	 */
@@ -1916,7 +1899,8 @@ static void coco3_mmu_update(int lowblock, int hiblock)
 
 READ8_HANDLER(coco3_mmu_r)
 {
-	/* The high two bits are floating (high resistance).  Therefore their
+	/*
+	 * The high two bits are floating (high resistance).  Therefore their
 	 * value is undefined.  But we are exposing them anyways here
 	 */
 	return coco3_mmu[offset];
@@ -1937,10 +1921,6 @@ WRITE8_HANDLER(coco3_mmu_w)
 }
 
 
-
-/***************************************************************************
-  GIME Registers (Reference: Super Extended Basic Unravelled)
-***************************************************************************/
 
 READ8_HANDLER(coco3_gime_r)
 {
@@ -1965,7 +1945,8 @@ READ8_HANDLER(coco3_gime_r)
 
 	case 4:	/* Timer MSB/LSB; these arn't readable */
 	case 5:
-		/* JK tells me that these values are indeterminate; and $7E appears
+		/*
+		 * JK tells me that these values are indeterminate; and $7E appears
 		 * to be the value most commonly returned
 		 */
 		result = 0x7e;
@@ -1991,45 +1972,48 @@ WRITE8_HANDLER(coco3_gime_w)
 	switch(offset)
 	{
 		case 0:
-			/*	$FF90 Initialization register 0
-			*		  Bit 7 COCO 1=CoCo compatible mode
-			*		  Bit 6 MMUEN 1=MMU enabled
-			*		  Bit 5 IEN 1 = GIME chip IRQ enabled
-			*		  Bit 4 FEN 1 = GIME chip FIRQ enabled
-			*		  Bit 3 MC3 1 = RAM at FEXX is constant
-			*		  Bit 2 MC2 1 = standard SCS (Spare Chip Select)
-			*		  Bit 1 MC1 ROM map control
-			*		  Bit 0 MC0 ROM map control
-			*/
+			/*
+			 * $FF90 Initialization register 0
+			 *       Bit 7 COCO 1=CoCo compatible mode
+			 *       Bit 6 MMUEN 1=MMU enabled
+			 *       Bit 5 IEN 1 = GIME chip IRQ enabled
+			 *       Bit 4 FEN 1 = GIME chip FIRQ enabled
+			 *       Bit 3 MC3 1 = RAM at FEXX is constant
+			 *       Bit 2 MC2 1 = standard SCS (Spare Chip Select)
+			 *       Bit 1 MC1 ROM map control
+			 *       Bit 0 MC0 ROM map control
+			 */
 			coco3_mmu_update(0, 8);
 			break;
 
 		case 1:
-			/*	$FF91 Initialization register 1
-			*		  Bit 7 Unused
-			*		  Bit 6 Unused
-			*		  Bit 5 TINS Timer input select; 1 = 280 nsec, 0 = 63.5 usec
-			*		  Bit 4 Unused
-			*		  Bit 3 Unused
-			*		  Bit 2 Unused
-			*		  Bit 1 Unused
-			*		  Bit 0 TR Task register select
-			*/
+			/*
+			 * $FF91 Initialization register 1
+			 *       Bit 7 Unused
+			 *       Bit 6 Unused
+			 *       Bit 5 TINS Timer input select; 1 = 280 nsec, 0 = 63.5 usec
+			 *       Bit 4 Unused
+			 *       Bit 3 Unused
+			 *       Bit 2 Unused
+			 *       Bit 1 Unused
+			 *       Bit 0 TR Task register select
+			 */
 			coco3_mmu_update(0, 8);
 			coco3_timer_reset();
 			break;
 
 		case 2:
-			/*	$FF92 Interrupt request enable register
-			*		  Bit 7 Unused
-			*		  Bit 6 Unused
-			*		  Bit 5 TMR Timer interrupt
-			*		  Bit 4 HBORD Horizontal border interrupt
-			*		  Bit 3 VBORD Vertical border interrupt
-			*		! Bit 2 EI2 Serial data interrupt
-			*		  Bit 1 EI1 Keyboard interrupt
-			*		  Bit 0 EI0 Cartridge interrupt
-			*/
+			/*
+			 * $FF92 Interrupt request enable register
+			 *       Bit 7 Unused
+			 *       Bit 6 Unused
+			 *       Bit 5 TMR Timer interrupt
+			 *       Bit 4 HBORD Horizontal border interrupt
+			 *       Bit 3 VBORD Vertical border interrupt
+			 *     ! Bit 2 EI2 Serial data interrupt
+			 *       Bit 1 EI1 Keyboard interrupt
+			 *       Bit 0 EI0 Cartridge interrupt
+			 */
 			if (LOG_INT_MASKING)
 			{
 				logerror("CoCo3 IRQ: Interrupts { %s%s%s%s%s%s} enabled\n",
@@ -2043,16 +2027,17 @@ WRITE8_HANDLER(coco3_gime_w)
 			break;
 
 		case 3:
-			/*	$FF93 Fast interrupt request enable register
-			*		  Bit 7 Unused
-			*		  Bit 6 Unused
-			*		  Bit 5 TMR Timer interrupt
-			*		  Bit 4 HBORD Horizontal border interrupt
-			*		  Bit 3 VBORD Vertical border interrupt
-			*		! Bit 2 EI2 Serial border interrupt
-			*		  Bit 1 EI1 Keyboard interrupt
-			*		  Bit 0 EI0 Cartridge interrupt
-			*/
+			/*
+			 * $FF93 Fast interrupt request enable register
+			 *       Bit 7 Unused
+			 *       Bit 6 Unused
+			 *       Bit 5 TMR Timer interrupt
+			 *       Bit 4 HBORD Horizontal border interrupt
+			 *       Bit 3 VBORD Vertical border interrupt
+			 *     ! Bit 2 EI2 Serial border interrupt
+			 *       Bit 1 EI1 Keyboard interrupt
+			 *       Bit 0 EI0 Cartridge interrupt
+			 */
 			if (LOG_INT_MASKING)
 			{
 				logerror("CoCo3 FIRQ: Interrupts { %s%s%s%s%s%s} enabled\n",
@@ -2066,74 +2051,81 @@ WRITE8_HANDLER(coco3_gime_w)
 			break;
 
 		case 4:
-			/*	$FF94 Timer register MSB
-			*		  Bits 4-7 Unused
-			*		  Bits 0-3 High order four bits of the timer
-			*/
+			/*
+			 * $FF94 Timer register MSB
+			 *       Bits 4-7 Unused
+			 *       Bits 0-3 High order four bits of the timer
+			 */
 			coco3_timer_reset();
 			break;
 
 		case 5:
-			/*	$FF95 Timer register LSB
-			*		  Bits 0-7 Low order eight bits of the timer
-			*/
+			/*
+			 * $FF95 Timer register LSB
+			 *       Bits 0-7 Low order eight bits of the timer
+			 */
 			break;
 
 		case 8:
-			/*	$FF98 Video Mode Register
-			*		  Bit 7 BP 0 = Text modes, 1 = Graphics modes
-			*		  Bit 6 Unused
-			*		! Bit 5 BPI Burst Phase Invert (Color Set)
-			*		  Bit 4 MOCH 1 = Monochrome on Composite
-			*		! Bit 3 H50 1 = 50 Hz power, 0 = 60 Hz power
-			*		  Bits 0-2 LPR Lines per row
-			*/
+			/*
+			 * $FF98 Video Mode Register
+			 *       Bit 7 BP 0 = Text modes, 1 = Graphics modes
+			 *       Bit 6 Unused
+			 *     ! Bit 5 BPI Burst Phase Invert (Color Set)
+			 *       Bit 4 MOCH 1 = Monochrome on Composite
+			 *     ! Bit 3 H50 1 = 50 Hz power, 0 = 60 Hz power
+			 *       Bits 0-2 LPR Lines per row
+			 */
 			break;
 
 		case 9:
-			/*	$FF99 Video Resolution Register
-			*		  Bit 7 Undefined
-			*		  Bits 5-6 LPF Lines per Field (Number of Rows)
-			*		  Bits 2-4 HRES Horizontal Resolution
-			*		  Bits 0-1 CRES Color Resolution
-			*/
+			/*
+			 * $FF99 Video Resolution Register
+			 *       Bit 7 Undefined
+			 *       Bits 5-6 LPF Lines per Field (Number of Rows)
+			 *       Bits 2-4 HRES Horizontal Resolution
+			 *       Bits 0-1 CRES Color Resolution
+			 */
 			break;
 
 		case 10:
-			/*	$FF9A Border Register
-			*		  Bits 6,7 Unused
-			*		  Bits 0-5 BRDR Border color
-			*/
+			/*
+			 * $FF9A Border Register
+			 *       Bits 6,7 Unused
+			 *       Bits 0-5 BRDR Border color
+			 */
 			break;
 
 		case 12:
-			/*	$FF9C Vertical Scroll Register
-			*		  Bits 4-7 Reserved
-			*		! Bits 0-3 VSC Vertical Scroll bits
-			*/
+			/*
+			 * $FF9C Vertical Scroll Register
+			 *       Bits 4-7 Reserved
+			 *     ! Bits 0-3 VSC Vertical Scroll bits
+			 */
 			break;
 
 		case 11:
 		case 13:
 		case 14:
-			/*	$FF9B,$FF9D,$FF9E Vertical Offset Registers
-			*
-			*	According to JK, if an odd value is placed in $FF9E on the 1986
-			*	GIME, the GIME crashes
-			*
-			*  The reason that $FF9B is not mentioned in offical documentation
-			*  is because it is only meaninful in CoCo 3's with the 2MB upgrade
-			*/
+			/*
+			 * $FF9B,$FF9D,$FF9E Vertical Offset Registers
+			 *
+			 *  According to JK, if an odd value is placed in $FF9E on the 1986
+			 *  GIME, the GIME crashes
+			 *
+			 * The reason that $FF9B is not mentioned in offical documentation
+			 * is because it is only meaninful in CoCo 3's with the 2MB upgrade
+			 */
 			break;
 
 		case 15:
 			/*
-			*	$FF9F Horizontal Offset Register
-			*		  Bit 7 HVEN Horizontal Virtual Enable
-			*		  Bits 0-6 X0-X6 Horizontal Offset Address
-			*
-			*  Unline $FF9D-E, this value can be modified mid frame
-			*/
+			 *  $FF9F Horizontal Offset Register
+			 *        Bit 7 HVEN Horizontal Virtual Enable
+			 *        Bits 0-6 X0-X6 Horizontal Offset Address
+			 *
+			 * Unline $FF9D-E, this value can be modified mid frame
+			 */
 			break;
 	}
 }
@@ -2157,10 +2149,6 @@ static void coco3_sam_set_maptype(int val)
 }
 
 
-
-/***************************************************************************
-  Cartridge Expansion Slot
- ***************************************************************************/
 
 static void coco_cartrige_init(const struct cartridge_slot *cartinterface, const struct cartridge_callback *callbacks)
 {
@@ -2201,10 +2189,6 @@ static void coco_cartridge_enablesound(int enable)
 		coco_cart_interface->enablesound(enable);
 }
 
-/***************************************************************************
-  Machine Initialization
-***************************************************************************/
-
 static void coco_setcartline(int data)
 {
 	/* If cart autostart enabled then start it, else do not autostart */
@@ -2228,7 +2212,9 @@ static void coco3_setcartline(int data)
 	coco3_raise_interrupt(COCO3_INT_EI0, cart_line ? 1 : 0);
 }
 
-/* This function, and all calls of it, are hacks for bankswitched games */
+/**
+ * This function, and all calls of it, are hacks for bankswitched games
+ */
 static int count_bank(void)
 {
 	unsigned int crc;
@@ -2260,7 +2246,9 @@ static int count_bank(void)
 	}
 }
 
-/* This function, and all calls of it, are hacks for bankswitched games */
+/**
+ * This function, and all calls of it, are hacks for bankswitched games
+ */
 static int is_Orch90(void)
 {
 	unsigned int crc;
@@ -2461,10 +2449,6 @@ static void coco_machine_stop(void)
 		coco_cart_interface->term();
 	cart_inserted = 0;
 }
-
-/***************************************************************************
-  OS9 Syscalls for disassembly
-****************************************************************************/
 
 #ifdef MAME_DEBUG
 

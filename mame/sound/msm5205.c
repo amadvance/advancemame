@@ -1,19 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
 /*
- *   streaming ADPCM driver
- *   by Aaron Giles
+ *  streaming ADPCM driver
+ *  by Aaron Giles
  *
- *   Library to transcode from an ADPCM source to raw PCM.
- *   Written by Buffoni Mirko in 08/06/97
- *   References: various sources and documents.
+ *  Library to transcode from an ADPCM source to raw PCM.
+ *  Written by Buffoni Mirko in 08/06/97
+ *  References: various sources and documents.
  *
- *   HJB 08/31/98
- *   modified to use an automatically selected oversampling factor
- *   for the current Machine->sample_rate
+ *  HJB 08/31/98
+ *  modified to use an automatically selected oversampling factor
+ *  for the current Machine->sample_rate
  *
- *   01/06/99
- *  separate MSM5205 emulator form adpcm.c and some fix
+ *  01/06/99
+ * separate MSM5205 emulator form adpcm.c and some fix
  */
 
 #include <math.h>
@@ -23,13 +23,11 @@
 #include "msm5205.h"
 
 /*
+ * MSM 5205 ADPCM chip:
  *
- *  MSM 5205 ADPCM chip:
+ * Data is streamed from a CPU by means of a clock generated on the chip.
  *
- *  Data is streamed from a CPU by means of a clock generated on the chip.
- *
- *  A reset signal is set high or low to determine whether playback (and interrupts) are occuring
- *
+ * A reset signal is set high or low to determine whether playback (and interrupts) are occuring
  */
 
 struct MSM5205Voice
@@ -50,17 +48,14 @@ struct MSM5205Voice
 };
 
 
-/*
- * ADPCM lockup tabe
- */
+/* ADPCM lockup tabe */
 
 /* step size index shift table */
 static const int index_shift[8] = { -1, -1, -1, -1, 2, 4, 6, 8 };
 
-/*
- *   Compute the difference table
+/**
+ * Compute the difference table
  */
-
 static void ComputeTables (struct MSM5205Voice *voice)
 {
 	/* nibble to bit map */
@@ -92,7 +87,9 @@ static void ComputeTables (struct MSM5205Voice *voice)
 	}
 }
 
-/* stream update callbacks */
+/**
+ * Stream update callbacks
+ */
 static void MSM5205_update(void *param,stream_sample_t **inputs, stream_sample_t **_buffer,int length)
 {
 	struct MSM5205Voice *voice = param;
@@ -112,7 +109,9 @@ static void MSM5205_update(void *param,stream_sample_t **inputs, stream_sample_t
 		memset (buffer,0,length*sizeof(*buffer));
 }
 
-/* timer callback at VCLK low eddge */
+/**
+ * Timer callback at VCLK low eddge
+ */
 static void MSM5205_vclk_callback(void *param)
 {
 	struct MSM5205Voice *voice = param;
@@ -147,8 +146,8 @@ static void MSM5205_vclk_callback(void *param)
 	}
 }
 
-/*
- *    Reset emulation of an MSM5205-compatible chip
+/**
+ * Reset emulation of an MSM5205-compatible chip
  */
 static void msm5205_reset(void *chip)
 {
@@ -164,10 +163,9 @@ static void msm5205_reset(void *chip)
 	MSM5205_playmode_w(voice->index,voice->intf->select);
 }
 
-/*
- *    Start emulation of an MSM5205-compatible chip
+/**
+ * Start emulation of an MSM5205-compatible chip
  */
-
 static void *msm5205_start(int sndindex, int clock, const void *config)
 {
 	struct MSM5205Voice *voice;
@@ -205,9 +203,9 @@ static void *msm5205_start(int sndindex, int clock, const void *config)
 	return voice;
 }
 
-/*
- *    Handle an update of the vclk status of a chip (1 is reset ON, 0 is reset OFF)
- *    This function can use selector = MSM5205_SEX only
+/**
+ * Handle an update of the vclk status of a chip (1 is reset ON, 0 is reset OFF)
+ * This function can use selector = MSM5205_SEX only
  */
 void MSM5205_vclk_w (int num, int vclk)
 {
@@ -227,20 +225,18 @@ void MSM5205_vclk_w (int num, int vclk)
 	}
 }
 
-/*
- *    Handle an update of the reset status of a chip (1 is reset ON, 0 is reset OFF)
+/**
+ * Handle an update of the reset status of a chip (1 is reset ON, 0 is reset OFF)
  */
-
 void MSM5205_reset_w (int num, int reset)
 {
 	struct MSM5205Voice *voice = sndti_token(SOUND_MSM5205, num);
 	voice->reset = reset;
 }
 
-/*
- *    Handle an update of the data to the chip
+/**
+ * Handle an update of the data to the chip
  */
-
 void MSM5205_data_w (int num, int data)
 {
 	struct MSM5205Voice *voice = sndti_token(SOUND_MSM5205, num);
@@ -250,10 +246,9 @@ void MSM5205_data_w (int num, int data)
 		voice->data = (data & 0x07)<<1; /* unknown */
 }
 
-/*
- *    Handle an change of the selector
+/**
+ * Handle an change of the selector
  */
-
 void MSM5205_playmode_w(int num,int select)
 {
 	struct MSM5205Voice *voice = sndti_token(SOUND_MSM5205, num);
@@ -296,10 +291,6 @@ void MSM5205_set_volume(int num,int volume)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void msm5205_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -313,15 +304,15 @@ void msm5205_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = msm5205_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = msm5205_start;			break;
 		case SNDINFO_PTR_STOP:							/* nothing */							break;
 		case SNDINFO_PTR_RESET:							/* nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "MSM5205";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "ADPCM";						break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

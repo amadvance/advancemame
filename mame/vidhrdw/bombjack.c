@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mirko Buffoni
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -100,18 +96,18 @@ static void bombjack_draw_sprites( mame_bitmap *bitmap )
 	{
 
 /*
- abbbbbbb cdefgggg hhhhhhhh iiiiiiii
-
- a        use big sprites (32x32 instead of 16x16)
- bbbbbbb  sprite code
- c        x flip
- d        y flip (used only in death sequence?)
- e        ? (set when big sprites are selected)
- f        ? (set only when the bonus (B) materializes?)
- gggg     color
- hhhhhhhh x position
- iiiiiiii y position
-*/
+ * abbbbbbb cdefgggg hhhhhhhh iiiiiiii
+ *
+ * a        use big sprites (32x32 instead of 16x16)
+ * bbbbbbb  sprite code
+ * c        x flip
+ * d        y flip (used only in death sequence?)
+ * e        ? (set when big sprites are selected)
+ * f        ? (set only when the bonus (B) materializes?)
+ * gggg     color
+ * hhhhhhhh x position
+ * iiiiiiii y position
+ */
 		int sx,sy,flipx,flipy;
 
 

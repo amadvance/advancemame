@@ -1,15 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail, David Haywood
 /*
-    Diet Go Go
-
-    Driver by Bryan McPhail and David Haywood.
-
-    Todo:
-
-    Tile banking is incorrect after a world is completed (cutscene and map are corrupt)
-
-*/
+ * Diet Go Go
+ *
+ * Driver by Bryan McPhail and David Haywood.
+ *
+ * Todo:
+ *
+ * Tile banking is incorrect after a world is completed (cutscene and map are corrupt)
+ */
 
 #include "driver.h"
 #include "cpu/h6280/h6280.h"
@@ -36,7 +35,7 @@ static ADDRESS_MAP_START( dietgo_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x280000, 0x2807ff) AM_RAM AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)
 	AM_RANGE(0x300000, 0x300bff) AM_READ(MRA16_RAM) AM_WRITE(deco16_nonbuffered_palette_w) AM_BASE(&paletteram16)
 	AM_RANGE(0x340000, 0x3407ff) AM_READ(dietgo_104_prot_r) AM_WRITE(dietgo_104_prot_w)
-	AM_RANGE(0x380000, 0x38ffff) AM_RAM // mainram
+	AM_RANGE(0x380000, 0x38ffff) AM_RAM /* mainram */
 ADDRESS_MAP_END
 
 
@@ -144,8 +143,8 @@ INPUT_PORTS_START( dietgo )
 	PORT_DIPNAME( 0x2000, 0x2000, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(      0x2000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x4000, 0x4000, DEF_STR( Unknown ) ) // Demo_Sounds ) )
-	PORT_DIPSETTING(      0x4000, DEF_STR( Off ) ) // Players dont move in attract mode if on!?
+	PORT_DIPNAME( 0x4000, 0x4000, DEF_STR( Unknown ) ) /* Demo_Sounds ) ) */
+	PORT_DIPSETTING(      0x4000, DEF_STR( Off ) ) /* Players dont move in attract mode if on!? */
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_DIPNAME( 0x8000, 0x8000, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(      0x8000, DEF_STR( Off ) )
@@ -260,14 +259,12 @@ ROM_START( dietgou )
 ROM_END
 
 /*
-
-Diet Go Go (Euro version 1.1)
-
-Alternative program ROMs only
-
-Hold both START buttons on bootup to display version notice.
-
-*/
+ * Diet Go Go (Euro version 1.1)
+ *
+ * Alternative program ROMs only
+ *
+ * Hold both START buttons on bootup to display version notice.
+ */
 
 ROM_START( dietgoe )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* DE102 code (encrypted) */
@@ -308,21 +305,16 @@ ROM_START( dietgo )
 ROM_END
 
 /*
-
-               DIET GO GO    DATA EAST
-
-
-
-NAME    LOCATION   TYPE
------------------------
-JW-02    14M       27C512
-JW-01-2  5H        27C2001
-JW-00-2  4H         "
-PAL16L8B 7H
-PAL16L8B 6H
-PAL16R6A 11H
-
-*/
+ *                DIET GO GO    DATA EAST
+ *
+ * NAME    LOCATION   TYPE
+ * JW-02    14M       27C512
+ * JW-01-2  5H        27C2001
+ * JW-00-2  4H         "
+ * PAL16L8B 7H
+ * PAL16L8B 6H
+ * PAL16R6A 11H
+ */
 
 ROM_START( dietgoj )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* DE102 code (encrypted) */
@@ -351,6 +343,6 @@ static DRIVER_INIT( dietgo )
 }
 
 GAME( 1992, dietgo,   0,      dietgo, dietgo,  dietgo,    ROT0, "Data East Corporation", "Diet Go Go (Euro v1.1 1992.09.26)", 0 )
-GAME( 1992, dietgoe,  dietgo, dietgo, dietgo,  dietgo,    ROT0, "Data East Corporation", "Diet Go Go (Euro v1.1 1992.08.04)" , 0) // weird, still version 1.1 but different date
+GAME( 1992, dietgoe,  dietgo, dietgo, dietgo,  dietgo,    ROT0, "Data East Corporation", "Diet Go Go (Euro v1.1 1992.08.04)" , 0) /* weird, still version 1.1 but different date */
 GAME( 1992, dietgou,  dietgo, dietgo, dietgo,  dietgo,    ROT0, "Data East Corporation", "Diet Go Go (USA v1.1 1992.09.26)", 0 )
 GAME( 1992, dietgoj,  dietgo, dietgo, dietgo,  dietgo,    ROT0, "Data East Corporation", "Diet Go Go (Japan v1.1 1992.09.26)", 0 )

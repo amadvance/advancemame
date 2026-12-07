@@ -1,19 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Paul Leaman
-/***************************************************************************
-
-  Black Tiger
-
-  Driver provided by Paul Leaman
-
-  Thanks to Ishmair for providing information about the screen
-  layout on level 3.
-
-Notes:
-- sprites/tile priority is a guess. I didn't find a PROM that would simply
-  translate to the scheme I implemented.
-
-***************************************************************************/
+/*
+ *   Black Tiger
+ *
+ *   Driver provided by Paul Leaman
+ *
+ *   Thanks to Ishmair for providing information about the screen
+ *   layout on level 3.
+ *
+ * Notes:
+ * - sprites/tile priority is a guess. I didn't find a PROM that would simply
+ *   translate to the scheme I implemented.
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -40,7 +38,9 @@ VIDEO_EOF( blktiger );
 
 
 /* this is a protection check. The game crashes (thru a jump to 0x8000) */
-/* if a read from this address doesn't return the value it expects. */
+/**
+ * If a read from this address doesn't return the value it expects.
+ */
 static READ8_HANDLER( blktiger_protection_r )
 {
 	int data = activecpu_get_reg(Z80_DE) >> 8;
@@ -248,7 +248,9 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 
-/* handler called by the 2203 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the 2203 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int irq)
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -308,12 +310,6 @@ static MACHINE_DRIVER_START( blktiger )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.15)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( blktiger )
 	ROM_REGION( 0x50000, REGION_CPU1, 0 )	/* 64k for code + banked ROMs images */

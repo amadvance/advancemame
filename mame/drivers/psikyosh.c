@@ -1,275 +1,256 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Paul Priest
-/*----------------------------------------------------------------
-   Psikyo PS3/PS5/PS5v2 SH-2 Based Systems
-   driver by David Haywood (+ Paul Priest)
-   thanks to Farfetch'd for information about the sprite zoom table.
-------------------------------------------------------------------
-
-Moving on from the 68020 based system used for the first Strikers
-1945 game Psikyo introduced a system using Hitachi's SH-2 CPU
-
-This driver is for the single-screen PS3/PS5/PS5v2 boards
-
-There appear to be multiple revisions of this board
-
- Board PS3-V1 (Custom Chip PS6406B)
- -----------------------------------
- Sol Divide (c)1997
- Strikers 1945 II (c)1997
- Space Bomber Ver.B (c)1998
- Daraku Tenshi - The Fallen Angels (c)1998
-
- Board PS5 (Custom Chip PS6406B)
- -------------------------------
- Gunbird 2 (c)1998
- Strikers 1999 / Strikers 1945 III (c)1999
-
- The PS5 board appears to just have a different memory map to PS3
- Otherwise identical.
-
- Board PS5V2 (Custom Chip PS6406B)
- ---------------------------------
- Dragon Blaze (c)2000
- Tetris The Grand Master 2 (c)2000
- Tetris The Grand Master 2 Plus (c)2000 (Confirmed by Japump to be a Dragon Blaze upgraded board)
- GunBarich (c)2001 (Appears to be a Dragon Blaze upgraded board, easily replaced chips have been swapped)
- Mahjong G-Taste (c)2002
-
- The PS5v2 board is only different physically.
-
-All the boards have
-
-YMF278B-F (80 pin PQFP) & YAC513 (16 pin SOIC)
-( YMF278B-F is OPL4 == OPL3 plus a sample playback engine. )
-
-93C56 EEPROM
-( 93c56 is a 93c46 with double the address space. )
-
-To Do:
-
-  - see notes in vidhrdw file -
-
-  Sol Divid's music is not correct, related to sh-2 timers.
-
-
-*-----------------------------------*
-|         Tips and Tricks           |
-*-----------------------------------*
-
-Hold Button during booting to test roms (Checksum 16-bit, on Words for gfx and Bytes for sound) for:
-
-Daraku:           PL1 Button 1 (passes, doesn't test sound)
-Space Bomber:     PL1 Start (passes all, only if bit 0x40 is set. But then EEPROM resets?)
-Gunbird 2:        PL1 Start (passes all, only if bit 0x40 is set. But then EEPROM resets)
-Strikers 1945III: PL1 Start (passes all, only if bit 0x40 is set)
-Dragon Blaze:     PL1 Start (passes all, only if bit 0x40 is set)
-Gunbarich:        PL1 Start (passes all, only if bit 0x40 is set)
-
-
-Hold PL1 Button 1 and Test Mode button to get Maintenance mode for:
-
-Space Bomber, Strikers 1945 II, Sol Divide, Daraku
-(this works for earlier Psikyo games as well)
-
---- Space Bomber ---
-
-Keywords, what are these for???, you earn them when you complete the game
-with different points.:
-
-DOG-1
-CAT-2
-BUTA-3
-KAME-4
-IKA-5
-RABBIT-6
-FROG-7
-TAKO-8
-
---- Gunbird 2 ---
-
-5-2-0-4-8 Maintenance Mode
-5-3-5-7-3 All Data Initialised
-
-[Aine]
-5-1-0-2-4 Secret Command Enabled ["Down" on ?]
-5-3-7-6-5 Secret Random Enabled
-5-3-1-5-7 Secret All Disabled
-
---- Strikers 1945 III / S1999 ---
-
-8-1-6-5-0 Maintenance Mode
-8-1-6-1-0 All Data Initialised
-1-2-3-4-5 Best Score Erased
-
-[X-36]
-0-1-9-9-9 Secret Command Enabled ["Up" on ?]
-8-1-6-3-0 Secret Random Enabled
-8-1-6-2-0 Secret All Disabled
-
---- Dragon Blaze ---
-
-9-2-2-2-0 Maintenance Mode
-9-2-2-1-0 All Data Initialised
-1-2-3-4-5 Best Score Erased
-
---- Gunbarich ---
-
-0-2-9-2-0 Maintainance Mode
-0-2-9-1-0 All Data Initialised
-1-2-3-4-5 Best Score Erased
-
---- Tetris The Grand Master 2 / TGM2+ ---
-
-4-1-5-7-3 All Data Initialised
-4-1-7-6-5 Best Score Erased
-
-The following 4 are also tested for, but appear to be disabled:
-1-3-5-7-9
-0-2-4-6-8
-4-1-3-7-3
-5-0-2-1-3
-
-----------------------------------------------------------------*/
+/*
+ *    Psikyo PS3/PS5/PS5v2 SH-2 Based Systems
+ *    driver by David Haywood (+ Paul Priest)
+ *    thanks to Farfetch'd for information about the sprite zoom table.
+ *
+ * Moving on from the 68020 based system used for the first Strikers
+ * 1945 game Psikyo introduced a system using Hitachi's SH-2 CPU
+ *
+ * This driver is for the single-screen PS3/PS5/PS5v2 boards
+ *
+ * There appear to be multiple revisions of this board
+ *
+ *  Board PS3-V1 (Custom Chip PS6406B)
+ *  Sol Divide (c)1997
+ *  Strikers 1945 II (c)1997
+ *  Space Bomber Ver.B (c)1998
+ *  Daraku Tenshi - The Fallen Angels (c)1998
+ *
+ *  Board PS5 (Custom Chip PS6406B)
+ *  Gunbird 2 (c)1998
+ *  Strikers 1999 / Strikers 1945 III (c)1999
+ *
+ *  The PS5 board appears to just have a different memory map to PS3
+ *  Otherwise identical.
+ *
+ *  Board PS5V2 (Custom Chip PS6406B)
+ *  Dragon Blaze (c)2000
+ *  Tetris The Grand Master 2 (c)2000
+ *  Tetris The Grand Master 2 Plus (c)2000 (Confirmed by Japump to be a Dragon Blaze upgraded board)
+ *  GunBarich (c)2001 (Appears to be a Dragon Blaze upgraded board, easily replaced chips have been swapped)
+ *  Mahjong G-Taste (c)2002
+ *
+ *  The PS5v2 board is only different physically.
+ *
+ * All the boards have
+ *
+ * YMF278B-F (80 pin PQFP) & YAC513 (16 pin SOIC)
+ * ( YMF278B-F is OPL4 == OPL3 plus a sample playback engine. )
+ *
+ * 93C56 EEPROM
+ * ( 93c56 is a 93c46 with double the address space. )
+ *
+ * To Do:
+ *
+ *   - see notes in vidhrdw file -
+ *
+ *   Sol Divid's music is not correct, related to sh-2 timers.
+ *
+ * |         Tips and Tricks           |
+ *
+ * Hold Button during booting to test roms (Checksum 16-bit, on Words for gfx and Bytes for sound) for:
+ *
+ * Daraku:           PL1 Button 1 (passes, doesn't test sound)
+ * Space Bomber:     PL1 Start (passes all, only if bit 0x40 is set. But then EEPROM resets?)
+ * Gunbird 2:        PL1 Start (passes all, only if bit 0x40 is set. But then EEPROM resets)
+ * Strikers 1945III: PL1 Start (passes all, only if bit 0x40 is set)
+ * Dragon Blaze:     PL1 Start (passes all, only if bit 0x40 is set)
+ * Gunbarich:        PL1 Start (passes all, only if bit 0x40 is set)
+ *
+ * Hold PL1 Button 1 and Test Mode button to get Maintenance mode for:
+ *
+ * Space Bomber, Strikers 1945 II, Sol Divide, Daraku
+ * (this works for earlier Psikyo games as well)
+ *
+ * --- Space Bomber ---
+ *
+ * Keywords, what are these for???, you earn them when you complete the game
+ * with different points.:
+ *
+ * DOG-1
+ * CAT-2
+ * BUTA-3
+ * KAME-4
+ * IKA-5
+ * RABBIT-6
+ * FROG-7
+ * TAKO-8
+ *
+ * --- Gunbird 2 ---
+ *
+ * 5-2-0-4-8 Maintenance Mode
+ * 5-3-5-7-3 All Data Initialised
+ *
+ * [Aine]
+ * 5-1-0-2-4 Secret Command Enabled ["Down" on ?]
+ * 5-3-7-6-5 Secret Random Enabled
+ * 5-3-1-5-7 Secret All Disabled
+ *
+ * --- Strikers 1945 III / S1999 ---
+ *
+ * 8-1-6-5-0 Maintenance Mode
+ * 8-1-6-1-0 All Data Initialised
+ * 1-2-3-4-5 Best Score Erased
+ *
+ * [X-36]
+ * 0-1-9-9-9 Secret Command Enabled ["Up" on ?]
+ * 8-1-6-3-0 Secret Random Enabled
+ * 8-1-6-2-0 Secret All Disabled
+ *
+ * --- Dragon Blaze ---
+ *
+ * 9-2-2-2-0 Maintenance Mode
+ * 9-2-2-1-0 All Data Initialised
+ * 1-2-3-4-5 Best Score Erased
+ *
+ * --- Gunbarich ---
+ *
+ * 0-2-9-2-0 Maintainance Mode
+ * 0-2-9-1-0 All Data Initialised
+ * 1-2-3-4-5 Best Score Erased
+ *
+ * --- Tetris The Grand Master 2 / TGM2+ ---
+ *
+ * 4-1-5-7-3 All Data Initialised
+ * 4-1-7-6-5 Best Score Erased
+ *
+ * The following 4 are also tested for, but appear to be disabled:
+ * 1-3-5-7-9
+ * 0-2-4-6-8
+ * 4-1-3-7-3
+ * 5-0-2-1-3
+ */
 
 /*
-
-Psikyo PS3-V1 hardware readme
------------------------------
-
-Strikers 1945 II
-Sol Divid
-Daraku
-Space Bomber
-
-PCB Layout
-----------
-
-PS3-V1
-|-------------------------------------------------|
-|HA13118         3771    PROG_L                   |
-|    VOL  YAC513         PROG_H      |-----|      |
-|      JRC4741                       | SH2 |      |
-|                          *U16      |     |      |
-|     YMF278B  SOUND.U32             |-----|      |
-|                                                 |
-|J                                                |
-|A                57.2727MHz   HY514260   HY514260|
-|M                                                |
-|M                 |-------|                      |
-|A                 |PSIKYO |                      |
-|                  |PS6406B|        *4L.10  0L.4  |
-|          62256   |       |                      |
-|93C56     62256   |-------|        *5L.9   1L.3  |
-|JP5                                              |
-|   *6H.37  *4H.31   2H.20   0H.13  *6L.8   2L.2  |
-|                                                 |
-|                                   *7L.7   3L.1  |
-|   *7H.36  *5H.30   3H.19   1H.12                |
-|-------------------------------------------------|
-Notes:
-      JP5 - hardwired jumper bank (x4) for region selection. Cut 2ND jumper from left
-            for International/English region. All jumpers shorted = Japan region (default)
-      SH2 - Hitachi HD6417604F28 SH-2 CPU, clock input 28.63635 [57.2727/2] (QFP144)
-      YMF278B - Yamaha YMF278B OPL4 sound chip, clock input 28.63635MHz [57.2727/2] (QFP80)
-      PROG_H/PROG_L - 27C4096 DIP40 EPROM
-      All other ROMs - 32M SOP44 MaskROM
-      * - ROM locations not populated
-      VSync - 60Hz
-      HSync - 15.27kHz
-
-
-Psikyo PS5 hardware readme
---------------------------
-
-Gunbird 2
-Strikers 1945 III / Strikers 1999
-
-PCB Layout
-----------
-
-PS5
-|-------------------------------------------------|
-|HA13118      M514260      PROG_L.U16    DATA.U1  |
-| VOL    3771 M514260      PROG_H.U17             |
-|                                    *PROG_DATA.U2|
-|                          PAL                    |
-|                                                 |
-|   JRC4741                          0H.10   0L.3 |
-|J          |-----|                               |
-|A          | SH2 |      57.2727MHz  1H.11   1L.4 |
-|M  YAC513  |     |                               |
-|M          |-----|       |-------|  2H.12   2L.5 |
-|A                        |PSIKYO |               |
-|                         |PS6406B|  3H.13   3L.6 |
-|                         |       |               |
-|                         |-------| *4H.14  *4L.7 |
-|                                                 |
-|                           62256   *5H.15  *5L.8 |
-|                           62256                 |
-|                   93C56                         |
-|            JP4             YMF278B    SOUND.9   |
-|-------------------------------------------------|
-Notes:
-      JP4 - hardwired jumper bank (x4) for region selection. Cut leftmost jumper
-            for International/English region. All jumpers shorted = Japan region (default)
-      SH2 - Hitachi HD6417604F28 SH-2 CPU, clock input 28.63635 [57.2727/2] (QFP144)
-      YMF278B - Yamaha YMF278B OPL4 sound chip, clock input 28.63635MHz [57.2727/2] (QFP80)
-      PAL - AMD PALCE 16V8H stamped 'PS5-1' (DIP20)
-      PROG_H/PROG_L/DATA - 27C4096 DIP40 EPROM
-      All other ROMs - 64M/32M SOP44 MaskROM
-      * - ROM locations not populated
-      VSync - 60Hz
-      HSync - 15.27kHz
-
-
-Psikyo PS5V2 hardware readme
-----------------------------
-
-Dragon Blaze, Psikyo, 2000
-Gunbarich, Psikyo, 2001
-Tetris The Grand Master 2 , Psikyo, 2000
-Tetris The Grand Master 2+, Psikyo, 2000
-
-PCB Layout
-----------
-
-PS5V2
-|----------------------------------------------------|
-|HA13118  PS5-1  SM81C256  PROG_H.U21 *0H.U11 *0L.U3 |
-|VOL  JRC4741    SM81C256  PROG_L.U22                |
-|     YAC516  3771                    *1H.U12 *1L.U4 |
-|              |-----|          *U23                 |
-|              | SH2 |                *2H.U13 *2L.U5 |
-|              |     |                               |
-|J    YMF278B  |-----|                 3H.U14  3L.U6 |
-|A                          57.2727MHz               |
-|M                                     4H.U15  4L.U7 |
-|M    SND.U52               |-------|                |
-|A                          |PSIKYO |  5H.U16  5L.U8 |
-|                           |PS6406B|                |
-|                           |       | *6H.U17 *6L.U9 |
-|                    62256  |-------|                |
-|         JP3 93C56  62256            *7H.U18 *7L.U10|
-|                                                    |
-|  10L.U58    9L.U41    8L.U28    7L.U19     6L.U1   |
-|                                                    |
-|  10H.U59    9H.U42    8H.U29    7H.U20     6H.U2   |
-|----------------------------------------------------|
-Notes:
-      JP3     - hardwired jumper bank (x4) for region selection. Cut rightmost jumper
-                for International/English region. All jumpers shorted = Japan region (default)
-      SH2     - Hitachi HD6417604F28 SH-2 CPU, clock input 28.63635 [57.2727/2] (QFP144)
-      YMF278B - Yamaha YMF278B OPL4 sound chip, clock input 28.63635MHz [57.2727/2] (QFP80)
-      PROG_H/PROG_L - 27C4096 DIP40 EPROM
-      ROMs U1-U59 (at bottom of PCB) - 16M DIP42 MaskROM
-      ROMs U3-U10 & U11-U18 (at side of PCB) - 16M TSOP48 Type-II surface-mounted MaskROM
-      ROM U52 - 32M TSOP48 Type-II surface-mounted MaskROM
-      * - ROM locations not populated on tgm2 & tgm2+
-      VSync - 60Hz
-      HSync - 15.27kHz
-
-*/
+ * Psikyo PS3-V1 hardware readme
+ *
+ * Strikers 1945 II
+ * Sol Divid
+ * Daraku
+ * Space Bomber
+ *
+ * PCB Layout
+ *
+ * PS3-V1
+ * |-------------------------------------------------|
+ * |HA13118         3771    PROG_L                   |
+ * |    VOL  YAC513         PROG_H      |-----|      |
+ * |      JRC4741                       | SH2 |      |
+ * |                          *U16      |     |      |
+ * |     YMF278B  SOUND.U32             |-----|      |
+ * |                                                 |
+ * |J                                                |
+ * |A                57.2727MHz   HY514260   HY514260|
+ * |M                                                |
+ * |M                 |-------|                      |
+ * |A                 |PSIKYO |                      |
+ * |                  |PS6406B|        *4L.10  0L.4  |
+ * |          62256   |       |                      |
+ * |93C56     62256   |-------|        *5L.9   1L.3  |
+ * |JP5                                              |
+ * |   *6H.37  *4H.31   2H.20   0H.13  *6L.8   2L.2  |
+ * |                                                 |
+ * |                                   *7L.7   3L.1  |
+ * |   *7H.36  *5H.30   3H.19   1H.12                |
+ * |-------------------------------------------------|
+ * Notes:
+ *       JP5 - hardwired jumper bank (x4) for region selection. Cut 2ND jumper from left
+ *             for International/English region. All jumpers shorted = Japan region (default)
+ *       SH2 - Hitachi HD6417604F28 SH-2 CPU, clock input 28.63635 [57.2727/2] (QFP144)
+ *       YMF278B - Yamaha YMF278B OPL4 sound chip, clock input 28.63635MHz [57.2727/2] (QFP80)
+ *       PROG_H/PROG_L - 27C4096 DIP40 EPROM
+ *       All other ROMs - 32M SOP44 MaskROM
+ *       * - ROM locations not populated
+ *       VSync - 60Hz
+ *       HSync - 15.27kHz
+ *
+ * Psikyo PS5 hardware readme
+ *
+ * Gunbird 2
+ * Strikers 1945 III / Strikers 1999
+ *
+ * PCB Layout
+ *
+ * PS5
+ * |-------------------------------------------------|
+ * |HA13118      M514260      PROG_L.U16    DATA.U1  |
+ * | VOL    3771 M514260      PROG_H.U17             |
+ * |                                    *PROG_DATA.U2|
+ * |                          PAL                    |
+ * |                                                 |
+ * |   JRC4741                          0H.10   0L.3 |
+ * |J          |-----|                               |
+ * |A          | SH2 |      57.2727MHz  1H.11   1L.4 |
+ * |M  YAC513  |     |                               |
+ * |M          |-----|       |-------|  2H.12   2L.5 |
+ * |A                        |PSIKYO |               |
+ * |                         |PS6406B|  3H.13   3L.6 |
+ * |                         |       |               |
+ * |                         |-------| *4H.14  *4L.7 |
+ * |                                                 |
+ * |                           62256   *5H.15  *5L.8 |
+ * |                           62256                 |
+ * |                   93C56                         |
+ * |            JP4             YMF278B    SOUND.9   |
+ * |-------------------------------------------------|
+ * Notes:
+ *       JP4 - hardwired jumper bank (x4) for region selection. Cut leftmost jumper
+ *             for International/English region. All jumpers shorted = Japan region (default)
+ *       SH2 - Hitachi HD6417604F28 SH-2 CPU, clock input 28.63635 [57.2727/2] (QFP144)
+ *       YMF278B - Yamaha YMF278B OPL4 sound chip, clock input 28.63635MHz [57.2727/2] (QFP80)
+ *       PAL - AMD PALCE 16V8H stamped 'PS5-1' (DIP20)
+ *       PROG_H/PROG_L/DATA - 27C4096 DIP40 EPROM
+ *       All other ROMs - 64M/32M SOP44 MaskROM
+ *       * - ROM locations not populated
+ *       VSync - 60Hz
+ *       HSync - 15.27kHz
+ *
+ * Psikyo PS5V2 hardware readme
+ *
+ * Dragon Blaze, Psikyo, 2000
+ * Gunbarich, Psikyo, 2001
+ * Tetris The Grand Master 2 , Psikyo, 2000
+ * Tetris The Grand Master 2+, Psikyo, 2000
+ *
+ * PCB Layout
+ *
+ * PS5V2
+ * |----------------------------------------------------|
+ * |HA13118  PS5-1  SM81C256  PROG_H.U21 *0H.U11 *0L.U3 |
+ * |VOL  JRC4741    SM81C256  PROG_L.U22                |
+ * |     YAC516  3771                    *1H.U12 *1L.U4 |
+ * |              |-----|          *U23                 |
+ * |              | SH2 |                *2H.U13 *2L.U5 |
+ * |              |     |                               |
+ * |J    YMF278B  |-----|                 3H.U14  3L.U6 |
+ * |A                          57.2727MHz               |
+ * |M                                     4H.U15  4L.U7 |
+ * |M    SND.U52               |-------|                |
+ * |A                          |PSIKYO |  5H.U16  5L.U8 |
+ * |                           |PS6406B|                |
+ * |                           |       | *6H.U17 *6L.U9 |
+ * |                    62256  |-------|                |
+ * |         JP3 93C56  62256            *7H.U18 *7L.U10|
+ * |                                                    |
+ * |  10L.U58    9L.U41    8L.U28    7L.U19     6L.U1   |
+ * |                                                    |
+ * |  10H.U59    9H.U42    8H.U29    7H.U20     6H.U2   |
+ * |----------------------------------------------------|
+ * Notes:
+ *       JP3     - hardwired jumper bank (x4) for region selection. Cut rightmost jumper
+ *                 for International/English region. All jumpers shorted = Japan region (default)
+ *       SH2     - Hitachi HD6417604F28 SH-2 CPU, clock input 28.63635 [57.2727/2] (QFP144)
+ *       YMF278B - Yamaha YMF278B OPL4 sound chip, clock input 28.63635MHz [57.2727/2] (QFP80)
+ *       PROG_H/PROG_L - 27C4096 DIP40 EPROM
+ *       ROMs U1-U59 (at bottom of PCB) - 16M DIP42 MaskROM
+ *       ROMs U3-U10 & U11-U18 (at side of PCB) - 16M TSOP48 Type-II surface-mounted MaskROM
+ *       ROM U52 - 32M TSOP48 Type-II surface-mounted MaskROM
+ *       * - ROM locations not populated on tgm2 & tgm2+
+ *       VSync - 60Hz
+ *       HSync - 15.27kHz
+ */
 
 #include "driver.h"
 
@@ -315,22 +296,24 @@ static const gfx_layout layout_16x16x8 =
 
 static const gfx_decode gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &layout_16x16x4, 0x000, 0x100 }, // 4bpp tiles
-	{ REGION_GFX1, 0, &layout_16x16x8, 0x000, 0x100 }, // 8bpp tiles
+	{ REGION_GFX1, 0, &layout_16x16x4, 0x000, 0x100 }, /* 4bpp tiles */
+	{ REGION_GFX1, 0, &layout_16x16x8, 0x000, 0x100 }, /* 8bpp tiles */
 	{ -1 }
 };
 
 static struct EEPROM_interface eeprom_interface_93C56 =
 {
-	8,		// address bits 8
-	8,		// data bits    8
-	"*110x",	// read         110x aaaaaaaa
-	"*101x",	// write        101x aaaaaaaa dddddddd
-	"*111x",	// erase        111x aaaaaaaa
-	"*10000xxxxxxx",// lock         100x 00xxxx
-	"*10011xxxxxxx",// unlock       100x 11xxxx
-//  "*10001xxxx",   // write all    1 00 01xxxx dddddddddddddddd
-//  "*10010xxxx"    // erase all    1 00 10xxxx
+	8,		/* address bits 8 */
+	8,		/* data bits    8 */
+	"*110x",	/* read         110x aaaaaaaa */
+	"*101x",	/* write        101x aaaaaaaa dddddddd */
+	"*111x",	/* erase        111x aaaaaaaa */
+	"*10000xxxxxxx", /* lock         100x 00xxxx */
+	"*10011xxxxxxx", /* unlock       100x 11xxxx */
+/*
+ * "*10001xxxx",   // write all    1 00 01xxxx dddddddddddddddd
+ * "*10010xxxx"    // erase all    1 00 10xxxx
+ */
 };
 
 static NVRAM_HANDLER(93C56)
@@ -346,7 +329,7 @@ static NVRAM_HANDLER(93C56)
 		{
 			EEPROM_load(file);
 		}
-		else	// these games want the eeprom all zeros by default
+		else	/* these games want the eeprom all zeros by default */
 		{
 			int length;
 			UINT8 *dat;
@@ -439,7 +422,7 @@ static WRITE32_HANDLER( psikyosh_vidregs_w )
 #if ROMTEST
 	if(offset==4) /* Configure bank for gfx test */
 	{
-		if (!(mem_mask & 0x000000ff) || !(mem_mask & 0x0000ff00))	// Bank
+		if (!(mem_mask & 0x000000ff) || !(mem_mask & 0x0000ff00))	/* Bank */
 		{
 			unsigned char *ROM = memory_region(REGION_GFX1);
 			memory_set_bankptr(2,&ROM[0x20000 * (psikyosh_vidregs[offset]&0xfff)]); /* Bank comes from vidregs */
@@ -466,22 +449,22 @@ static READ32_HANDLER( psh_ymf_fm_r )
 
 static WRITE32_HANDLER( psh_ymf_fm_w )
 {
-	if (!(mem_mask & 0xff000000))	// FM bank 1 address (OPL2/OPL3 compatible)
+	if (!(mem_mask & 0xff000000))	/* FM bank 1 address (OPL2/OPL3 compatible) */
 	{
 		YMF278B_control_port_0_A_w(0, data>>24);
 	}
 
-	if (!(mem_mask & 0x00ff0000))	// FM bank 1 data
+	if (!(mem_mask & 0x00ff0000))	/* FM bank 1 data */
 	{
 		YMF278B_data_port_0_A_w(0, data>>16);
 	}
 
-	if (!(mem_mask & 0x0000ff00))	// FM bank 2 address (OPL3/YMF 262 extended)
+	if (!(mem_mask & 0x0000ff00))	/* FM bank 2 address (OPL3/YMF 262 extended) */
 	{
 		YMF278B_control_port_0_B_w(0, data>>8);
 	}
 
-	if (!(mem_mask & 0x000000ff))	// FM bank 2 data
+	if (!(mem_mask & 0x000000ff))	/* FM bank 2 data */
 	{
 		YMF278B_data_port_0_B_w(0, data);
 	}
@@ -489,92 +472,92 @@ static WRITE32_HANDLER( psh_ymf_fm_w )
 
 static WRITE32_HANDLER( psh_ymf_pcm_w )
 {
-	if (!(mem_mask & 0xff000000))	// PCM address (OPL4/YMF 278B extended)
+	if (!(mem_mask & 0xff000000))	/* PCM address (OPL4/YMF 278B extended) */
 	{
 		YMF278B_control_port_0_C_w(0, data>>24);
 
 #if ROMTEST
-		if (data>>24 == 0x06)	// Reset Sample reading (They always write this code immediately before reading data)
+		if (data>>24 == 0x06)	/* Reset Sample reading (They always write this code immediately before reading data) */
 		{
 			sample_offs = 0;
 		}
 #endif
 	}
 
-	if (!(mem_mask & 0x00ff0000))	// PCM data
+	if (!(mem_mask & 0x00ff0000))	/* PCM data */
 	{
 		YMF278B_data_port_0_C_w(0, data>>16);
 	}
 }
 
 static ADDRESS_MAP_START( ps3v1_readmem, ADDRESS_SPACE_PROGRAM, 32 )
-	AM_RANGE(0x00000000, 0x000fffff) AM_READ(MRA32_ROM)	// program ROM (1 meg)
-	AM_RANGE(0x02000000, 0x021fffff) AM_READ(MRA32_BANK1) // data ROM
-	AM_RANGE(0x03000000, 0x03003fff) AM_READ(MRA32_RAM)	// sprites
+	AM_RANGE(0x00000000, 0x000fffff) AM_READ(MRA32_ROM)	/* program ROM (1 meg) */
+	AM_RANGE(0x02000000, 0x021fffff) AM_READ(MRA32_BANK1) /* data ROM */
+	AM_RANGE(0x03000000, 0x03003fff) AM_READ(MRA32_RAM)	/* sprites */
 	AM_RANGE(0x03004000, 0x0300ffff) AM_READ(MRA32_RAM)
 	AM_RANGE(0x03040000, 0x03044fff) AM_READ(MRA32_RAM)
 	AM_RANGE(0x03050000, 0x030501ff) AM_READ(MRA32_RAM)
-	AM_RANGE(0x0305ffdc, 0x0305ffdf) AM_READ(MRA32_NOP) // also writes to this address - might be vblank reads?
-	AM_RANGE(0x0305ffe0, 0x0305ffff) AM_READ(MRA32_RAM) //  video registers
-	AM_RANGE(0x05000000, 0x05000003) AM_READ(psh_ymf_fm_r) // read YMF status
+	AM_RANGE(0x0305ffdc, 0x0305ffdf) AM_READ(MRA32_NOP) /* also writes to this address - might be vblank reads? */
+	AM_RANGE(0x0305ffe0, 0x0305ffff) AM_READ(MRA32_RAM) /* video registers */
+	AM_RANGE(0x05000000, 0x05000003) AM_READ(psh_ymf_fm_r) /* read YMF status */
 	AM_RANGE(0x05800000, 0x05800003) AM_READ(io32_r)
 	AM_RANGE(0x05800004, 0x05800007) AM_READ(psh_eeprom_r)
-	AM_RANGE(0x06000000, 0x060fffff) AM_READ(MRA32_RAM) // main RAM (1 meg)
+	AM_RANGE(0x06000000, 0x060fffff) AM_READ(MRA32_RAM) /* main RAM (1 meg) */
 
 #if ROMTEST
-	AM_RANGE(0x05000004, 0x05000007) AM_READ(psh_sample_r) // data for rom tests (Used to verify Sample rom)
-	AM_RANGE(0x03060000, 0x0307ffff) AM_READ(MRA32_BANK2) // data for rom tests (gfx), data is controlled by vidreg
-	AM_RANGE(0x04060000, 0x0407ffff) AM_READ(MRA32_BANK2) // data for rom tests (gfx) (Mirrored?)
+	AM_RANGE(0x05000004, 0x05000007) AM_READ(psh_sample_r) /* data for rom tests (Used to verify Sample rom) */
+	AM_RANGE(0x03060000, 0x0307ffff) AM_READ(MRA32_BANK2) /* data for rom tests (gfx), data is controlled by vidreg */
+	AM_RANGE(0x04060000, 0x0407ffff) AM_READ(MRA32_BANK2) /* data for rom tests (gfx) (Mirrored?) */
 #endif
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( ps3v1_writemem, ADDRESS_SPACE_PROGRAM, 32 )
-	AM_RANGE(0x00000000, 0x000fffff) AM_WRITE(MWA32_ROM)	// program ROM (1 meg)
-	AM_RANGE(0x02000000, 0x021fffff) AM_WRITE(MWA32_ROM) // data ROM
-	AM_RANGE(0x03000000, 0x03003fff) AM_WRITE(MWA32_RAM) AM_BASE(&spriteram32) AM_SIZE(&spriteram_size)	// sprites (might be a bit longer)
-	AM_RANGE(0x03004000, 0x0300ffff) AM_WRITE(MWA32_RAM) AM_BASE(&psikyosh_bgram) // backgrounds
-	AM_RANGE(0x03040000, 0x03044fff) AM_WRITE(paletteram32_RRRRRRRRGGGGGGGGBBBBBBBBxxxxxxxx_dword_w) AM_BASE(&paletteram32) // palette..
-	AM_RANGE(0x03050000, 0x030501ff) AM_WRITE(MWA32_RAM) AM_BASE(&psikyosh_zoomram) // a gradient sometimes ...
-	AM_RANGE(0x0305ffdc, 0x0305ffdf) AM_WRITE(MWA32_RAM) // also reads from this address
-	AM_RANGE(0x0305ffe0, 0x0305ffff) AM_WRITE(psikyosh_vidregs_w) AM_BASE(&psikyosh_vidregs) //  video registers
-	AM_RANGE(0x05000000, 0x05000003) AM_WRITE(psh_ymf_fm_w) // first 2 OPL4 register banks
-	AM_RANGE(0x05000004, 0x05000007) AM_WRITE(psh_ymf_pcm_w) // third OPL4 register bank
+	AM_RANGE(0x00000000, 0x000fffff) AM_WRITE(MWA32_ROM)	/* program ROM (1 meg) */
+	AM_RANGE(0x02000000, 0x021fffff) AM_WRITE(MWA32_ROM) /* data ROM */
+	AM_RANGE(0x03000000, 0x03003fff) AM_WRITE(MWA32_RAM) AM_BASE(&spriteram32) AM_SIZE(&spriteram_size)	/* sprites (might be a bit longer) */
+	AM_RANGE(0x03004000, 0x0300ffff) AM_WRITE(MWA32_RAM) AM_BASE(&psikyosh_bgram) /* backgrounds */
+	AM_RANGE(0x03040000, 0x03044fff) AM_WRITE(paletteram32_RRRRRRRRGGGGGGGGBBBBBBBBxxxxxxxx_dword_w) AM_BASE(&paletteram32) /* palette.. */
+	AM_RANGE(0x03050000, 0x030501ff) AM_WRITE(MWA32_RAM) AM_BASE(&psikyosh_zoomram) /* a gradient sometimes ... */
+	AM_RANGE(0x0305ffdc, 0x0305ffdf) AM_WRITE(MWA32_RAM) /* also reads from this address */
+	AM_RANGE(0x0305ffe0, 0x0305ffff) AM_WRITE(psikyosh_vidregs_w) AM_BASE(&psikyosh_vidregs) /* video registers */
+	AM_RANGE(0x05000000, 0x05000003) AM_WRITE(psh_ymf_fm_w) /* first 2 OPL4 register banks */
+	AM_RANGE(0x05000004, 0x05000007) AM_WRITE(psh_ymf_pcm_w) /* third OPL4 register bank */
 	AM_RANGE(0x05800004, 0x05800007) AM_WRITE(psh_eeprom_w)
-	AM_RANGE(0x06000000, 0x060fffff) AM_WRITE(MWA32_RAM) AM_BASE(&psh_ram) // work RAM
+	AM_RANGE(0x06000000, 0x060fffff) AM_WRITE(MWA32_RAM) AM_BASE(&psh_ram) /* work RAM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( ps5_readmem, ADDRESS_SPACE_PROGRAM, 32 )
-	AM_RANGE(0x00000000, 0x000fffff) AM_READ(MRA32_ROM) // program ROM (1 meg)
+	AM_RANGE(0x00000000, 0x000fffff) AM_READ(MRA32_ROM) /* program ROM (1 meg) */
 	AM_RANGE(0x03000000, 0x03000003) AM_READ(io32_r)
 	AM_RANGE(0x03000004, 0x03000007) AM_READ(psh_eeprom_r)
 	AM_RANGE(0x03100000, 0x03100003) AM_READ(psh_ymf_fm_r)
-	AM_RANGE(0x04000000, 0x04003fff) AM_READ(MRA32_RAM)	// sprites
+	AM_RANGE(0x04000000, 0x04003fff) AM_READ(MRA32_RAM)	/* sprites */
 	AM_RANGE(0x04004000, 0x0400ffff) AM_READ(MRA32_RAM)
 	AM_RANGE(0x04040000, 0x04044fff) AM_READ(MRA32_RAM)
 	AM_RANGE(0x04050000, 0x040501ff) AM_READ(MRA32_RAM)
-	AM_RANGE(0x0405ffdc, 0x0405ffdf) AM_READ(MRA32_NOP) // also writes to this address - might be vblank reads?
-	AM_RANGE(0x0405ffe0, 0x0405ffff) AM_READ(MRA32_RAM) // video registers
-	AM_RANGE(0x05000000, 0x0507ffff) AM_READ(MRA32_BANK1) // data ROM
+	AM_RANGE(0x0405ffdc, 0x0405ffdf) AM_READ(MRA32_NOP) /* also writes to this address - might be vblank reads? */
+	AM_RANGE(0x0405ffe0, 0x0405ffff) AM_READ(MRA32_RAM) /* video registers */
+	AM_RANGE(0x05000000, 0x0507ffff) AM_READ(MRA32_BANK1) /* data ROM */
 	AM_RANGE(0x06000000, 0x060fffff) AM_READ(MRA32_RAM)
 
 #if ROMTEST
-	AM_RANGE(0x03100004, 0x03100007) AM_READ(psh_sample_r) // data for rom tests (Used to verify Sample rom)
-	AM_RANGE(0x04060000, 0x0407ffff) AM_READ(MRA32_BANK2) // data for rom tests (gfx), data is controlled by vidreg
+	AM_RANGE(0x03100004, 0x03100007) AM_READ(psh_sample_r) /* data for rom tests (Used to verify Sample rom) */
+	AM_RANGE(0x04060000, 0x0407ffff) AM_READ(MRA32_BANK2) /* data for rom tests (gfx), data is controlled by vidreg */
 #endif
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( ps5_writemem, ADDRESS_SPACE_PROGRAM, 32 )
-	AM_RANGE(0x00000000, 0x000fffff) AM_WRITE(MWA32_ROM)	// program ROM (1 meg)
+	AM_RANGE(0x00000000, 0x000fffff) AM_WRITE(MWA32_ROM)	/* program ROM (1 meg) */
 	AM_RANGE(0x03000004, 0x03000007) AM_WRITE(psh_eeprom_w)
-	AM_RANGE(0x03100000, 0x03100003) AM_WRITE(psh_ymf_fm_w) // first 2 OPL4 register banks
-	AM_RANGE(0x03100004, 0x03100007) AM_WRITE(psh_ymf_pcm_w) // third OPL4 register bank
+	AM_RANGE(0x03100000, 0x03100003) AM_WRITE(psh_ymf_fm_w) /* first 2 OPL4 register banks */
+	AM_RANGE(0x03100004, 0x03100007) AM_WRITE(psh_ymf_pcm_w) /* third OPL4 register bank */
 	AM_RANGE(0x04000000, 0x04003fff) AM_WRITE(MWA32_RAM) AM_BASE(&spriteram32) AM_SIZE(&spriteram_size)
-	AM_RANGE(0x04004000, 0x0400ffff) AM_WRITE(MWA32_RAM) AM_BASE(&psikyosh_bgram) // backgrounds
+	AM_RANGE(0x04004000, 0x0400ffff) AM_WRITE(MWA32_RAM) AM_BASE(&psikyosh_bgram) /* backgrounds */
 	AM_RANGE(0x04040000, 0x04044fff) AM_WRITE(paletteram32_RRRRRRRRGGGGGGGGBBBBBBBBxxxxxxxx_dword_w) AM_BASE(&paletteram32)
 	AM_RANGE(0x04050000, 0x040501ff) AM_WRITE(MWA32_RAM) AM_BASE(&psikyosh_zoomram)
-	AM_RANGE(0x0405ffdc, 0x0405ffdf) AM_WRITE(MWA32_RAM) // also reads from this address
-	AM_RANGE(0x0405ffe0, 0x0405ffff) AM_WRITE(psikyosh_vidregs_w) AM_BASE(&psikyosh_vidregs) // video registers
-	AM_RANGE(0x05000000, 0x0507ffff) AM_WRITE(MWA32_ROM) // data ROM
+	AM_RANGE(0x0405ffdc, 0x0405ffdf) AM_WRITE(MWA32_RAM) /* also reads from this address */
+	AM_RANGE(0x0405ffe0, 0x0405ffff) AM_WRITE(psikyosh_vidregs_w) AM_BASE(&psikyosh_vidregs) /* video registers */
+	AM_RANGE(0x05000000, 0x0507ffff) AM_WRITE(MWA32_ROM) /* data ROM */
 	AM_RANGE(0x06000000, 0x060fffff) AM_WRITE(MWA32_RAM) AM_BASE(&psh_ram)
 ADDRESS_MAP_END
 
@@ -881,8 +864,10 @@ ROM_START( s1945ii )
 	ROM_REGION( 0x800000, REGION_SOUND1, 0 ) /* Samples */
 	ROM_LOAD( "sound.u32", 0x000000, 0x400000, CRC(ba680ca7) SHA1(b645896e297aad426784aa656bff738e1b33c2a2) )
 	ROM_RELOAD ( 0x400000, 0x400000 )
-	/* 0x400000 - 0x7fffff allocated but left blank, it randomly reads from here on the
-        Iron Casket level causing a crash otherwise, not sure why, bug in the sound emulation? */
+	/*
+	 * 0x400000 - 0x7fffff allocated but left blank, it randomly reads from here on the
+	 *  Iron Casket level causing a crash otherwise, not sure why, bug in the sound emulation?
+	 */
 ROM_END
 
 ROM_START( daraku )
@@ -1016,21 +1001,13 @@ ROM_START( gnbarich )
 	ROM_LOAD32_WORD_SWAP( "1-prog_h.u22",   0x000002, 0x080000, CRC(6588fc96) SHA1(3db29fcf17e8b2aee465319b557bd3e45bc966b2) )
 
 	ROM_REGION( 0x2c00000, REGION_GFX1, ROMTEST_GFX )	/* Sprites */
-	/* Gunbarich doesn't actually use 1-5 and 10, they're on the board, but all the gfx are in 6-9
-       The game was an upgrade to Dragon Blaze, only some of the roms were replaced however it
-       appears the board needs to be fully populated to work correctly so the Dragon Blaze roms
-       were left on it.  After hooking up hidden rom test we can see only the 8 roms we load are
-       tested */
-//  ROM_LOAD32_WORD( "1l.u4",  0x0400000, 0x200000, CRC(c2eb565c) SHA1(07e41b36cc03a87f28d091754fdb0d1a7316a532) ) /* From Dragon Blaze */
-//  ROM_LOAD32_WORD( "1h.u12", 0x0400002, 0x200000, CRC(23cb46b7) SHA1(005b7cc40eea103688a64a72c219c7535970dbfb) ) /* From Dragon Blaze */
-//  ROM_LOAD32_WORD( "2l.u5",  0x0800000, 0x200000, CRC(bc256aea) SHA1(1f1d678e8a63513a95f296b8a07d2ea485d1e53f) ) /* From Dragon Blaze */
-//  ROM_LOAD32_WORD( "2h.u13", 0x0800002, 0x200000, CRC(b75f59ec) SHA1(a6cde94bc972e46e54c962fde49fc2174b312882) ) /* From Dragon Blaze */
-//  ROM_LOAD32_WORD( "3l.u6",  0x0c00000, 0x200000, CRC(4284f008) SHA1(610b13304043411b3088fd4299b3cb0a4d8b0cc2) ) /* From Dragon Blaze */
-//  ROM_LOAD32_WORD( "3h.u14", 0x0c00002, 0x200000, CRC(abe5cbbf) SHA1(c2fb1d8ea8772572c08b36496cf9fc5b91cf848b) ) /* From Dragon Blaze */
-//  ROM_LOAD32_WORD( "4l.u7",  0x1000000, 0x200000, CRC(c9fcf2e5) SHA1(7cecdf3406da11289b54aaf58d12883ddfdc5e6b) ) /* From Dragon Blaze */
-//  ROM_LOAD32_WORD( "4h.u15", 0x1000002, 0x200000, CRC(0ab0a12a) SHA1(1b29b6dc79e69edb56634517365d0ee8e6ea78ae) ) /* From Dragon Blaze */
-//  ROM_LOAD32_WORD( "5l.u8",  0x1400000, 0x200000, CRC(68d03ccf) SHA1(d2bf6da5fa6e346b05872ed9616ffe51c3768f50) ) /* From Dragon Blaze */
-//  ROM_LOAD32_WORD( "5h.u16", 0x1400002, 0x200000, CRC(5450fbca) SHA1(7a804263549cea951782a67855e69cb8cb417e98) ) /* From Dragon Blaze */
+	/*
+	 * Gunbarich doesn't actually use 1-5 and 10, they're on the board, but all the gfx are in 6-9
+	 * The game was an upgrade to Dragon Blaze, only some of the roms were replaced however it
+	 * appears the board needs to be fully populated to work correctly so the Dragon Blaze roms
+	 * were left on it.  After hooking up hidden rom test we can see only the 8 roms we load are
+	 * tested
+	 */
 	ROM_LOAD32_WORD( "6l.u1",  0x1800000, 0x200000, CRC(0432e1a8) SHA1(632cb6534a19a92aa16d1dc8bb98c0c1fa17e428) )
 	ROM_LOAD32_WORD( "6h.u2",  0x1800002, 0x200000, CRC(f90fa3ea) SHA1(773861c6c559f2df88e395669f27c43bd4dd6eb6) )
 	ROM_LOAD32_WORD( "7l.u19", 0x1c00000, 0x200000, CRC(36bf9a58) SHA1(b546425f17f4b0b1112f0a22f9f5c695f5d97fe9) )
@@ -1039,8 +1016,6 @@ ROM_START( gnbarich )
 	ROM_LOAD32_WORD( "8h.u29", 0x2000002, 0x200000, CRC(8cd7aaa0) SHA1(83469c5407cba134ec1d22330623d8be8e0eabec) )
 	ROM_LOAD32_WORD( "9l.u41", 0x2400000, 0x200000, CRC(02c066fe) SHA1(ecd5f36d9e55a341aff956bab4e7b0ae9e6cc15f) )
 	ROM_LOAD32_WORD( "9h.u42", 0x2400002, 0x200000, CRC(5433385a) SHA1(138d62409cfb9e1a4eb3ca378ab8f6df45d478c0) )
-//  ROM_LOAD32_WORD( "10l.u58",0x2800000, 0x200000, CRC(a3f5c7f8) SHA1(d17478ca3e7ef46270f350ffa35d43acb05b1185) ) /* From Dragon Blaze */
-//  ROM_LOAD32_WORD( "10h.u59",0x2800002, 0x200000, CRC(30e304c4) SHA1(1d866276bfe7f7524306a880d225aaf11ac2e5dd) ) /* From Dragon Blaze */
 
 	ROM_REGION( 0x800000, REGION_SOUND1, 0 ) /* Samples */
 	ROM_LOAD( "snd0.u52", 0x000000, 0x200000, CRC(7b10436b) SHA1(c731fcce024e286a677ca10a91761c1ee06094a5) )
@@ -1084,7 +1059,7 @@ ROM_START( tgm2 )
 	ROM_LOAD32_WORD_SWAP( "1.u22",   0x000002, 0x080000, CRC(c521bf24) SHA1(0ee5b9f74b6b8bcc01b2270c53f30d99e877ed64) )
 
 	ROM_REGION( 0x3000000, REGION_GFX1, ROMTEST_GFX )	/* Sprites */
-	// Lower positions not populated
+	/* Lower positions not populated */
 	ROM_LOAD32_WORD( "81ts_3l.u6",   0x0c00000, 0x200000, CRC(d77cff9c) SHA1(93ee48c350110ebf9a80cca95c599c90a523147d) )
 	ROM_LOAD32_WORD( "82ts_3h.u14",  0x0c00002, 0x200000, CRC(f012b583) SHA1(907e1c93cbfa6a0285f96c53f5ccb63e313053d7) )
 	ROM_LOAD32_WORD( "83ts_4l.u7",   0x1000000, 0x200000, CRC(078cafc3) SHA1(26e47c8f0aaa461e69e9f40ee61ce4b4cc480776) )
@@ -1106,7 +1081,7 @@ ROM_START( tgm2 )
 	ROM_LOAD( "97ts_snd.u52", 0x000000, 0x400000, CRC(9155eca6) SHA1(f0b4f68462d8a465c39815d3b7fd9818788132ae) )
 
 	ROM_REGION( 0x100, REGION_USER1, 0 ) /* Default Eeprom (contains scores etc.) */
-	// might need byteswapping to reprogram actual chip
+	/* might need byteswapping to reprogram actual chip */
 	ROM_LOAD( "tgm2.default.nv", 0x000, 0x100, CRC(50e2348c) SHA1(d17d2739c97a1d93a95dcc9f11feb1f6f228729e) )
 ROM_END
 
@@ -1117,7 +1092,7 @@ ROM_START( tgm2p )
 	ROM_LOAD32_WORD_SWAP( "1b.u22",   0x000002, 0x080000, CRC(7599fb19) SHA1(3f7e81756470c173cc17a7e7dee91437571fd0c3) )
 
 	ROM_REGION( 0x3000000, REGION_GFX1, ROMTEST_GFX )	/* Sprites */
-	// Lower positions not populated
+	/* Lower positions not populated */
 	ROM_LOAD32_WORD( "81ts_3l.u6",   0x0c00000, 0x200000, CRC(d77cff9c) SHA1(93ee48c350110ebf9a80cca95c599c90a523147d) )
 	ROM_LOAD32_WORD( "82ts_3h.u14",  0x0c00002, 0x200000, CRC(f012b583) SHA1(907e1c93cbfa6a0285f96c53f5ccb63e313053d7) )
 	ROM_LOAD32_WORD( "83ts_4l.u7",   0x1000000, 0x200000, CRC(078cafc3) SHA1(26e47c8f0aaa461e69e9f40ee61ce4b4cc480776) )
@@ -1140,27 +1115,27 @@ ROM_START( tgm2p )
 	ROM_LOAD( "97ts_snd.u52", 0x000000, 0x400000, CRC(9155eca6) SHA1(f0b4f68462d8a465c39815d3b7fd9818788132ae) )
 
 	ROM_REGION( 0x100, REGION_USER1, 0 ) /* Default Eeprom (contains scores etc.) */
-	// might need byteswapping to reprogram actual chip
+	/* might need byteswapping to reprogram actual chip */
 	ROM_LOAD( "tgm2p.default.nv", 0x000, 0x100, CRC(b2328b40) SHA1(e6cda4d6f4e91b9f78d2ca84a5eee6c3bd03fe02) )
 ROM_END
-/* are these right? should i fake the counter return?
-   'speedups / idle skipping isn't needed for 'hotgmck, hgkairak'
-   as the core catches and skips the idle loops automatically'
-*/
-
+/**
+ * Are these right? should i fake the counter return?
+ * 'speedups / idle skipping isn't needed for 'hotgmck, hgkairak'
+ * as the core catches and skips the idle loops automatically'
+ */
 static READ32_HANDLER( soldivid_speedup_r )
 {
  /*
-PC  : 0001AE74: MOV.L   @R14,R1
-PC  : 0001AE76: ADD     #$01,R1
-PC  : 0001AE78: MOV.L   R1,@R14
-PC  : 0001AE7A: MOV.L   @($7C,PC),R3
-PC  : 0001AE7C: MOV.L   @R3,R0
-PC  : 0001AE7E: TST     R0,R0
-PC  : 0001AE80: BT      $0001AE74
-*/
-	if (activecpu_get_pc()==0x0001AFAC) cpu_spinuntil_int(); // Character Select + InGame
-	if (activecpu_get_pc()==0x0001AE76) cpu_spinuntil_int(); // Everything Else?
+  * PC  : 0001AE74: MOV.L   @R14,R1
+  * PC  : 0001AE76: ADD     #$01,R1
+  * PC  : 0001AE78: MOV.L   R1,@R14
+  * PC  : 0001AE7A: MOV.L   @($7C,PC),R3
+  * PC  : 0001AE7C: MOV.L   @R3,R0
+  * PC  : 0001AE7E: TST     R0,R0
+  * PC  : 0001AE80: BT      $0001AE74
+  */
+	if (activecpu_get_pc()==0x0001AFAC) cpu_spinuntil_int(); /* Character Select + InGame */
+	if (activecpu_get_pc()==0x0001AE76) cpu_spinuntil_int(); /* Everything Else? */
 
 	return psh_ram[0x00000C/4];
 }
@@ -1168,17 +1143,17 @@ PC  : 0001AE80: BT      $0001AE74
 static READ32_HANDLER( s1945ii_speedup_r )
 {
 /*
-PC  : 0609FC68: MOV.L   @R13,R1  // R13 is 600000C  R1 is counter  (read from r13)
-PC  : 0609FC6A: ADD     #$01,R1  // add 1 to counter
-PC  : 0609FC6C: MOV.L   R1,@R13  // write it back
-PC  : 0609FC6E: MOV.L   @($3C,PC),R3 // 609fdac into r3
-PC  : 0609FC70: MOV.L   @R3,R0  // whats there into r0
-PC  : 0609FC72: TST     R0,R0 // test
-PC  : 0609FC74: BT      $0609FC68
-*/
-	if (activecpu_get_pc()==0x609FC6A) cpu_spinuntil_int(); // Title Screens
-	if (activecpu_get_pc()==0x609FED4) cpu_spinuntil_int(); // In Game
-	if (activecpu_get_pc()==0x60A0172) cpu_spinuntil_int(); // Attract Demo
+ * PC  : 0609FC68: MOV.L   @R13,R1  // R13 is 600000C  R1 is counter  (read from r13)
+ * PC  : 0609FC6A: ADD     #$01,R1  // add 1 to counter
+ * PC  : 0609FC6C: MOV.L   R1,@R13  // write it back
+ * PC  : 0609FC6E: MOV.L   @($3C,PC),R3 // 609fdac into r3
+ * PC  : 0609FC70: MOV.L   @R3,R0  // whats there into r0
+ * PC  : 0609FC72: TST     R0,R0 // test
+ * PC  : 0609FC74: BT      $0609FC68
+ */
+	if (activecpu_get_pc()==0x609FC6A) cpu_spinuntil_int(); /* Title Screens */
+	if (activecpu_get_pc()==0x609FED4) cpu_spinuntil_int(); /* In Game */
+	if (activecpu_get_pc()==0x60A0172) cpu_spinuntil_int(); /* Attract Demo */
 
 	return psh_ram[0x00000C/4];
 }
@@ -1186,17 +1161,17 @@ PC  : 0609FC74: BT      $0609FC68
 static READ32_HANDLER( daraku_speedup_r )
 {
 /*
-PC  : 00047618: MOV.L   @($BC,PC),R0
-PC  : 0004761A: MOV.L   @R0,R1
-PC  : 0004761C: ADD     #$01,R1
-PC  : 0004761E: MOV.L   R1,@R0
-PC  : 00047620: MOV.L   @($BC,PC),R3
-PC  : 00047622: MOV.L   @R3,R0
-PC  : 00047624: TST     R0,R0
-PC  : 00047626: BT      $00047618
-*/
-	if (activecpu_get_pc()==0x0004761C) cpu_spinuntil_int(); // title
-	if (activecpu_get_pc()==0x00047978) cpu_spinuntil_int(); // ingame
+ * PC  : 00047618: MOV.L   @($BC,PC),R0
+ * PC  : 0004761A: MOV.L   @R0,R1
+ * PC  : 0004761C: ADD     #$01,R1
+ * PC  : 0004761E: MOV.L   R1,@R0
+ * PC  : 00047620: MOV.L   @($BC,PC),R3
+ * PC  : 00047622: MOV.L   @R3,R0
+ * PC  : 00047624: TST     R0,R0
+ * PC  : 00047626: BT      $00047618
+ */
+	if (activecpu_get_pc()==0x0004761C) cpu_spinuntil_int(); /* title */
+	if (activecpu_get_pc()==0x00047978) cpu_spinuntil_int(); /* ingame */
 
 	return psh_ram[0x00000C/4];
 }
@@ -1204,17 +1179,17 @@ PC  : 00047626: BT      $00047618
 static READ32_HANDLER( sbomberb_speedup_r )
 {
 /*
-PC  : 060A10EC: MOV.L   @R13,R3
-PC  : 060A10EE: ADD     #$01,R3
-PC  : 060A10F0: MOV.L   R3,@R13
-PC  : 060A10F2: MOV.L   @($34,PC),R1
-PC  : 060A10F4: MOV.L   @R1,R2
-PC  : 060A10F6: TST     R2,R2
-PC  : 060A10F8: BT      $060A10EC
-*/
-	if (activecpu_get_pc()==0x060A10EE) cpu_spinuntil_int(); // title
-	if (activecpu_get_pc()==0x060A165A) cpu_spinuntil_int(); // attract
-	if (activecpu_get_pc()==0x060A1382) cpu_spinuntil_int(); // game
+ * PC  : 060A10EC: MOV.L   @R13,R3
+ * PC  : 060A10EE: ADD     #$01,R3
+ * PC  : 060A10F0: MOV.L   R3,@R13
+ * PC  : 060A10F2: MOV.L   @($34,PC),R1
+ * PC  : 060A10F4: MOV.L   @R1,R2
+ * PC  : 060A10F6: TST     R2,R2
+ * PC  : 060A10F8: BT      $060A10EC
+ */
+	if (activecpu_get_pc()==0x060A10EE) cpu_spinuntil_int(); /* title */
+	if (activecpu_get_pc()==0x060A165A) cpu_spinuntil_int(); /* attract */
+	if (activecpu_get_pc()==0x060A1382) cpu_spinuntil_int(); /* game */
 
 	return psh_ram[0x00000C/4];
 }
@@ -1222,14 +1197,14 @@ PC  : 060A10F8: BT      $060A10EC
 static READ32_HANDLER( gunbird2_speedup_r )
 {
 /*
-PC  : 06028972: MOV.L   @R14,R3   // r14 is 604000c on this one
-PC  : 06028974: MOV.L   @($D4,PC),R1
-PC  : 06028976: ADD     #$01,R3
-PC  : 06028978: MOV.L   R3,@R14
-PC  : 0602897A: MOV.L   @R1,R2
-PC  : 0602897C: TST     R2,R2
-PC  : 0602897E: BT      $06028972
-*/
+ * PC  : 06028972: MOV.L   @R14,R3   // r14 is 604000c on this one
+ * PC  : 06028974: MOV.L   @($D4,PC),R1
+ * PC  : 06028976: ADD     #$01,R3
+ * PC  : 06028978: MOV.L   R3,@R14
+ * PC  : 0602897A: MOV.L   @R1,R2
+ * PC  : 0602897C: TST     R2,R2
+ * PC  : 0602897E: BT      $06028972
+ */
 	if (activecpu_get_pc()==0x06028974) cpu_spinuntil_int();
 	if (activecpu_get_pc()==0x06028E64) cpu_spinuntil_int();
 	if (activecpu_get_pc()==0x06028BE6) cpu_spinuntil_int();
@@ -1239,10 +1214,10 @@ PC  : 0602897E: BT      $06028972
 
 static READ32_HANDLER( s1945iii_speedup_r )
 {
-	if (activecpu_get_pc()==0x0602B464) cpu_spinuntil_int(); // start up text
-	if (activecpu_get_pc()==0x0602B6E2) cpu_spinuntil_int(); // intro attract
-	if (activecpu_get_pc()==0x0602BC1E) cpu_spinuntil_int(); // game attract
-	if (activecpu_get_pc()==0x0602B97C) cpu_spinuntil_int(); // game
+	if (activecpu_get_pc()==0x0602B464) cpu_spinuntil_int(); /* start up text */
+	if (activecpu_get_pc()==0x0602B6E2) cpu_spinuntil_int(); /* intro attract */
+	if (activecpu_get_pc()==0x0602BC1E) cpu_spinuntil_int(); /* game attract */
+	if (activecpu_get_pc()==0x0602B97C) cpu_spinuntil_int(); /* game */
 
 	return psh_ram[0x06000C/4];
 }
@@ -1250,10 +1225,10 @@ static READ32_HANDLER( s1945iii_speedup_r )
 
 static READ32_HANDLER( dragnblz_speedup_r )
 {
-	if (activecpu_get_pc()==0x06027440) cpu_spinuntil_int(); // startup texts
-	if (activecpu_get_pc()==0x060276E6) cpu_spinuntil_int(); // attract intro
-	if (activecpu_get_pc()==0x06027C74) cpu_spinuntil_int(); // attract game
-	if (activecpu_get_pc()==0x060279A8) cpu_spinuntil_int(); // game
+	if (activecpu_get_pc()==0x06027440) cpu_spinuntil_int(); /* startup texts */
+	if (activecpu_get_pc()==0x060276E6) cpu_spinuntil_int(); /* attract intro */
+	if (activecpu_get_pc()==0x06027C74) cpu_spinuntil_int(); /* attract game */
+	if (activecpu_get_pc()==0x060279A8) cpu_spinuntil_int(); /* game */
 
 	return psh_ram[0x006000C/4];
 }
@@ -1261,19 +1236,19 @@ static READ32_HANDLER( dragnblz_speedup_r )
 static READ32_HANDLER( gnbarich_speedup_r )
 {
 /*
-PC  :0602CAE6: MOV.L   @R14,R3 // R14 = 0x606000C
-PC  :0602CAE8: MOV.L   @($F4,PC),R1
-PC  :0602CAEA: ADD     #$01,R3
-PC  :0602CAEC: MOV.L   R3,@R14 // R14 = 0x606000C
-PC  :0602CAEE: MOV.L   @R1,R2
-PC  :0602CAF0: TST     R2,R2
-PC  :0602CAF2: BT      $0602CAE6
-*/
+ * PC  :0602CAE6: MOV.L   @R14,R3 // R14 = 0x606000C
+ * PC  :0602CAE8: MOV.L   @($F4,PC),R1
+ * PC  :0602CAEA: ADD     #$01,R3
+ * PC  :0602CAEC: MOV.L   R3,@R14 // R14 = 0x606000C
+ * PC  :0602CAEE: MOV.L   @R1,R2
+ * PC  :0602CAF0: TST     R2,R2
+ * PC  :0602CAF2: BT      $0602CAE6
+ */
 
-	if (activecpu_get_pc()==0x0602CAE8) cpu_spinuntil_int(); // title logos
-	if (activecpu_get_pc()==0x0602CD88) cpu_spinuntil_int(); // attract intro
-	if (activecpu_get_pc()==0x0602D2F0) cpu_spinuntil_int(); // game attract
-	if (activecpu_get_pc()==0x0602D042) cpu_spinuntil_int(); // game play
+	if (activecpu_get_pc()==0x0602CAE8) cpu_spinuntil_int(); /* title logos */
+	if (activecpu_get_pc()==0x0602CD88) cpu_spinuntil_int(); /* attract intro */
+	if (activecpu_get_pc()==0x0602D2F0) cpu_spinuntil_int(); /* game attract */
+	if (activecpu_get_pc()==0x0602D042) cpu_spinuntil_int(); /* game play */
 
 	return psh_ram[0x006000C/4];
 }
@@ -1281,8 +1256,8 @@ PC  :0602CAF2: BT      $0602CAE6
 static READ32_HANDLER( mjgtaste_speedup_r )
 {
 
-	if (activecpu_get_pc()==0x6031f04) {cpu_spinuntil_int();return psh_ram[0x006000C/4];} // title logos
-	if (activecpu_get_pc()==0x603214c) {cpu_spinuntil_int();return psh_ram[0x006000C/4];} // attract game
+	if (activecpu_get_pc()==0x6031f04) {cpu_spinuntil_int();return psh_ram[0x006000C/4];} /* title logos */
+	if (activecpu_get_pc()==0x603214c) {cpu_spinuntil_int();return psh_ram[0x006000C/4];} /* attract game */
 
 
 	return psh_ram[0x006000C/4];
@@ -1290,9 +1265,9 @@ static READ32_HANDLER( mjgtaste_speedup_r )
 
 static READ32_HANDLER( tgm2_speedup_r )
 {
-	if (activecpu_get_pc()==0x0602895A) cpu_spinuntil_int(); // startup texts
-	if (activecpu_get_pc()==0x06028EF2) cpu_spinuntil_int(); // attract game
-	if (activecpu_get_pc()==0x06028CAC) cpu_spinuntil_int(); // game
+	if (activecpu_get_pc()==0x0602895A) cpu_spinuntil_int(); /* startup texts */
+	if (activecpu_get_pc()==0x06028EF2) cpu_spinuntil_int(); /* attract game */
+	if (activecpu_get_pc()==0x06028CAC) cpu_spinuntil_int(); /* game */
 	
 
 	return psh_ram[0x006000C/4];
@@ -1300,9 +1275,9 @@ static READ32_HANDLER( tgm2_speedup_r )
 
 static READ32_HANDLER( tgm2p_speedup_r )
 {
-	if (activecpu_get_pc()==0x0602AE5A) cpu_spinuntil_int(); // startup texts
-	if (activecpu_get_pc()==0x0602B3F2) cpu_spinuntil_int(); // attract game
-	if (activecpu_get_pc()==0x0602B1AC) cpu_spinuntil_int(); // game
+	if (activecpu_get_pc()==0x0602AE5A) cpu_spinuntil_int(); /* startup texts */
+	if (activecpu_get_pc()==0x0602B3F2) cpu_spinuntil_int(); /* attract game */
+	if (activecpu_get_pc()==0x0602B1AC) cpu_spinuntil_int(); /* game */
 	
 
 	return psh_ram[0x006000C/4];
@@ -1380,17 +1355,17 @@ static DRIVER_INIT( tgm2p )
 	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x606000c, 0x606000f, 0, 0, tgm2p_speedup_r );
 	use_factory_eeprom=EEPROM_TGM2;
 }
-/*     YEAR  NAME      PARENT    MACHINE    INPUT     INIT      MONITOR COMPANY   FULLNAME FLAGS */
+/* YEAR  NAME      PARENT    MACHINE    INPUT     INIT      MONITOR COMPANY   FULLNAME FLAGS */
 
 /* ps3-v1 */
-GAME( 1997, soldivid, 0,        soldivid,    soldivid, soldivid, ROT0,   "Psikyo", "Sol Divide - The Sword Of Darkness", GAME_IMPERFECT_SOUND ) // Music Tempo
-GAME( 1997, s1945ii,  0,        psikyo3v1,   s1945ii,  s1945ii,  ROT270, "Psikyo", "Strikers 1945 II", GAME_IMPERFECT_GRAPHICS ) // linescroll/zoom
+GAME( 1997, soldivid, 0,        soldivid,    soldivid, soldivid, ROT0,   "Psikyo", "Sol Divide - The Sword Of Darkness", GAME_IMPERFECT_SOUND ) /* Music Tempo */
+GAME( 1997, s1945ii,  0,        psikyo3v1,   s1945ii,  s1945ii,  ROT270, "Psikyo", "Strikers 1945 II", GAME_IMPERFECT_GRAPHICS ) /* linescroll/zoom */
 GAME( 1998, daraku,   0,        psikyo3v1,   daraku,   daraku,   ROT0,   "Psikyo", "Daraku Tenshi - The Fallen Angels", 0 )
 GAME( 1998, sbomber,  0,        psikyo3v1,   sbomberb, sbomberb, ROT270, "Psikyo", "Space Bomber (ver. B)", 0 )
 
 /* ps5 */
 GAME( 1998, gunbird2, 0,        psikyo5,     gunbird2, gunbird2, ROT270, "Psikyo", "Gunbird 2", 0 )
-GAME( 1999, s1945iii, 0,        psikyo5,     s1945iii, s1945iii, ROT270, "Psikyo", "Strikers 1945 III (World) / Strikers 1999 (Japan)", GAME_IMPERFECT_GRAPHICS ) // linescroll/zoom
+GAME( 1999, s1945iii, 0,        psikyo5,     s1945iii, s1945iii, ROT270, "Psikyo", "Strikers 1945 III (World) / Strikers 1999 (Japan)", GAME_IMPERFECT_GRAPHICS ) /* linescroll/zoom */
 
 /* ps5v2 */
 GAME( 2000, dragnblz, 0,        psikyo5,     dragnblz, dragnblz, ROT270, "Psikyo", "Dragon Blaze", 0 )

@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-	wavfile.h
-
-	Format code for wave (*.wav) files
-
-*********************************************************************/
+/*
+ * Format code for wave (*.wav) files
+ */
 
 #ifndef WAVFILE_H
 #define WAVFILE_H

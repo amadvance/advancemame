@@ -1,65 +1,60 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina
 /*
-Kusayakyuu (Sandlot Baseball)
-(c)1985 Taito
-
-driver by Tomasz Slanina
-
-TODO:
-- verify sound CPU interrupt frequency and clock dividers
-
-M6100097A
-
----------------
-CPU/Sound board
----------------
-AGC-1 ECB-405010 ASY-410011
-
-CPU  : Zilog Z8400APS(Z80A)
-Sound: Zilog Z8400APS(Z80A) AY-3-8910(x2) DAC
-OSC  : 18.432MHz
-
-ROMs:
- 1.3A [6607976d] - Main program (27128)
- 2.3B [a289de5c] |
- 3.3C [bb4104a5] /
- 4.3D [db0ca023] - Main program (2764)
-
- 5.5F [b0b21817] - Samples
- 6.5H [17986662] |
- 7.5J [ad242eda] /
- 8.5L [3fbae535] - Samples + Sound program?
-
-SRAM:
-Hitachi HM6116 (x1)
-
------------
-Video Board
------------
-AGC-1 ECB-405011 ASY-410011
-
-ROMs:
- 9.3J [ef8411dd] - Graphics (2764)
-10.3K [1bdee573] |
-11.3L [c5859887] /
-
-12.7N [ae8d6ed2] - Graphics (2764)
-13.7R [0acb8c61] /
-
-14.9J [982d06f0] - Graphics (2764)
-15.9K [dc126df9] |
-16.9M [574a172d] |
-17.9N [a4c4e4ce] |
-18.9R [9d75b104] /
-
-PROM:
-6309-1.9F
-
-SRAM:
-93422(256x4) (x4)
-
-*/
+ * Kusayakyuu (Sandlot Baseball)
+ * (c)1985 Taito
+ *
+ * driver by Tomasz Slanina
+ *
+ * TODO:
+ * - verify sound CPU interrupt frequency and clock dividers
+ *
+ * M6100097A
+ *
+ * CPU/Sound board
+ * AGC-1 ECB-405010 ASY-410011
+ *
+ * CPU  : Zilog Z8400APS(Z80A)
+ * Sound: Zilog Z8400APS(Z80A) AY-3-8910(x2) DAC
+ * OSC  : 18.432MHz
+ *
+ * ROMs:
+ *  1.3A [6607976d] - Main program (27128)
+ *  2.3B [a289de5c] |
+ *  3.3C [bb4104a5] /
+ *  4.3D [db0ca023] - Main program (2764)
+ *
+ *  5.5F [b0b21817] - Samples
+ *  6.5H [17986662] |
+ *  7.5J [ad242eda] /
+ *  8.5L [3fbae535] - Samples + Sound program?
+ *
+ * SRAM:
+ * Hitachi HM6116 (x1)
+ *
+ * Video Board
+ * AGC-1 ECB-405011 ASY-410011
+ *
+ * ROMs:
+ *  9.3J [ef8411dd] - Graphics (2764)
+ * 10.3K [1bdee573] |
+ * 11.3L [c5859887] /
+ *
+ * 12.7N [ae8d6ed2] - Graphics (2764)
+ * 13.7R [0acb8c61] /
+ *
+ * 14.9J [982d06f0] - Graphics (2764)
+ * 15.9K [dc126df9] |
+ * 16.9M [574a172d] |
+ * 17.9N [a4c4e4ce] |
+ * 18.9R [9d75b104] /
+ *
+ * PROM:
+ * 6309-1.9F
+ *
+ * SRAM:
+ * 93422(256x4) (x4)
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -100,12 +95,11 @@ static WRITE8_HANDLER( dac_w )
 static WRITE8_HANDLER( bank_select_w )
 {
 	/*
-        bits:
-        76543210
-               x - ROM bank
-        xxxxxxx  - unused ?
-
-    */
+	 * bits:
+	 * 76543210
+	 *        x - ROM bank
+	 * xxxxxxx  - unused ?
+	 */
 	memory_set_bankptr( 1, memory_region(REGION_CPU1) + ((data&1) * 0x4000) + 0x10000 );
 }
 

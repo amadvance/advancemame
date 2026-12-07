@@ -1,19 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* Miss Bubble 2
-
-A rather odd bootleg of Bubble Bobble with level select, redesigned levels,
-redesigned (8bpp!) graphics and different sound hardware... Crazy
-
-The Sound NMI and/or Interrupts aren't likely to be right. The Sound CPU
-starts writing to unusual memory ports - either because the NMI/Interrupt
-timing is out, or the sheer fact that the Sound CPU code is rather poorly
-written, so it may be normal behaviour.
-
-Also, the OKI M6295 seems to be playing the wrong samples, however the current
-OKI M6295 sound ROM dump is bad.
-
-*/
+/*
+ * Miss Bubble 2
+ *
+ * A rather odd bootleg of Bubble Bobble with level select, redesigned levels,
+ * redesigned (8bpp!) graphics and different sound hardware... Crazy
+ *
+ * The Sound NMI and/or Interrupts aren't likely to be right. The Sound CPU
+ * starts writing to unusual memory ports - either because the NMI/Interrupt
+ * timing is out, or the sheer fact that the Sound CPU code is rather poorly
+ * written, so it may be normal behaviour.
+ *
+ * Also, the OKI M6295 seems to be playing the wrong samples, however the current
+ * OKI M6295 sound ROM dump is bad.
+ */
 
 #include "driver.h"
 #include "sound/okim6295.h"
@@ -33,8 +33,9 @@ WRITE8_HANDLER( bublbobl_sh_nmi_disable_w );
 WRITE8_HANDLER( bublbobl_sh_nmi_enable_w );
 extern int bublbobl_video_enable;
 
-/* Video Hardware */
-
+/**
+ * Video Hardware
+ */
 VIDEO_UPDATE( missb2 )
 {
 	int offs;
@@ -155,7 +156,7 @@ static WRITE8_HANDLER( missb2_bg_bank_w )
 	int bankaddress;
 	UINT8 *RAM = memory_region(REGION_CPU2);
 
-	// I don't know how this is really connected,bit 1 is always high afaik...
+	/* I don't know how this is really connected,bit 1 is always high afaik... */
 	bankaddress = ((data & 2) ? 0x1000 : 0x0000) | ((data & 1) ? 0x4000 : 0x0000) | (0x8000);
 	memory_set_bankptr(2, &RAM[bankaddress]);
 }
@@ -170,34 +171,34 @@ static ADDRESS_MAP_START( master_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xe000, 0xf7ff) AM_RAM AM_SHARE(1)
 	AM_RANGE(0xf800, 0xf9ff) AM_RAM AM_WRITE(paletteram_RRRRGGGGBBBBxxxx_be_w) AM_BASE(&paletteram)
 	AM_RANGE(0xfa00, 0xfa00) AM_WRITE(bublbobl_sound_command_w)
-	AM_RANGE(0xfa03, 0xfa03) AM_WRITENOP // sound cpu reset
+	AM_RANGE(0xfa03, 0xfa03) AM_WRITENOP /* sound cpu reset */
 	AM_RANGE(0xfa80, 0xfa80) AM_WRITENOP
 	AM_RANGE(0xfb40, 0xfb40) AM_WRITE(bublbobl_bankswitch_w)
 	AM_RANGE(0xfc00, 0xfcff) AM_RAM
-	AM_RANGE(0xfd00, 0xfdff) AM_RAM			// ???
-	AM_RANGE(0xfe00, 0xfe03) AM_RAM			// ???
-	AM_RANGE(0xfe80, 0xfe83) AM_RAM			// ???
+	AM_RANGE(0xfd00, 0xfdff) AM_RAM			/* ??? */
+	AM_RANGE(0xfe00, 0xfe03) AM_RAM			/* ??? */
+	AM_RANGE(0xfe80, 0xfe83) AM_RAM			/* ??? */
 	AM_RANGE(0xff00, 0xff00) AM_READ(input_port_0_r)
 	AM_RANGE(0xff01, 0xff01) AM_READ(input_port_1_r)
 	AM_RANGE(0xff02, 0xff02) AM_READ(input_port_2_r)
 	AM_RANGE(0xff03, 0xff03) AM_READ(input_port_3_r)
-	AM_RANGE(0xff94, 0xff94) AM_WRITENOP	// ???
-	AM_RANGE(0xff98, 0xff98) AM_WRITENOP	// ???
+	AM_RANGE(0xff94, 0xff94) AM_WRITENOP	/* ??? */
+	AM_RANGE(0xff98, 0xff98) AM_WRITENOP	/* ??? */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( slave_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_ROM
-	AM_RANGE(0x9000, 0xafff) AM_ROMBANK(2)	// ROM data for the background palette ram
-	AM_RANGE(0xb000, 0xb1ff) AM_ROM			// banked ???
+	AM_RANGE(0x9000, 0xafff) AM_ROMBANK(2)	/* ROM data for the background palette ram */
+	AM_RANGE(0xb000, 0xb1ff) AM_ROM			/* banked ??? */
 	AM_RANGE(0xc000, 0xc1ff) AM_RAM AM_WRITE(bg_paletteram_RRRRGGGGBBBBxxxx_be_w) AM_BASE(&bg_paletteram)
-	AM_RANGE(0xc800, 0xcfff) AM_RAM			// main ???
+	AM_RANGE(0xc800, 0xcfff) AM_RAM			/* main ??? */
 	AM_RANGE(0xd000, 0xd000) AM_WRITE(missb2_bg_bank_w)
 	AM_RANGE(0xd002, 0xd002) AM_WRITENOP
 	AM_RANGE(0xd003, 0xd003) AM_RAM AM_BASE(&missb2_bgvram)
 	AM_RANGE(0xe000, 0xf7ff) AM_RAM AM_SHARE(1)
 ADDRESS_MAP_END
 
-// Looks like the original bublbobl code modified to support the OKI M6295.
+/* Looks like the original bublbobl code modified to support the OKI M6295. */
 
 static ADDRESS_MAP_START( sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_ROM
@@ -205,10 +206,10 @@ static ADDRESS_MAP_START( sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x9000, 0x9000) AM_READWRITE(OKIM6295_status_0_r, OKIM6295_data_0_w)
 	AM_RANGE(0xa000, 0xa000) AM_READWRITE(YM3526_status_port_0_r, YM3526_control_port_0_w)
 	AM_RANGE(0xa001, 0xa001) AM_WRITE(YM3526_write_port_0_w)
-	AM_RANGE(0xb000, 0xb000) AM_READ(soundlatch_r) AM_WRITENOP // message for main cpu
-	AM_RANGE(0xb001, 0xb001) AM_READNOP AM_WRITE(bublbobl_sh_nmi_enable_w)	// bit 0: message pending for main cpu, bit 1: message pending for sound cpu
+	AM_RANGE(0xb000, 0xb000) AM_READ(soundlatch_r) AM_WRITENOP /* message for main cpu */
+	AM_RANGE(0xb001, 0xb001) AM_READNOP AM_WRITE(bublbobl_sh_nmi_enable_w)	/* bit 0: message pending for main cpu, bit 1: message pending for sound cpu */
 	AM_RANGE(0xb002, 0xb002) AM_WRITE(bublbobl_sh_nmi_disable_w)
-	AM_RANGE(0xe000, 0xefff) AM_ROM			// space for diagnostic ROM?
+	AM_RANGE(0xe000, 0xefff) AM_ROM			/* space for diagnostic ROM? */
 ADDRESS_MAP_END
 
 /* Input Ports */
@@ -271,7 +272,7 @@ INPUT_PORTS_START( missb2 )
 	PORT_START_TAG("IN1")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT  ) PORT_2WAY PORT_PLAYER(2)
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_2WAY PORT_PLAYER(2)
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_TILT ) // ???
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_TILT ) /* ??? */
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE1 )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
@@ -351,11 +352,13 @@ static const gfx_decode gfxdecodeinfo[] =
 };
 
 
-#define MAIN_XTAL 24000000	// not sure about this
+#define MAIN_XTAL 24000000	/* not sure about this */
 
 /* Sound Interfaces */
 
-// Handler called by the 3526 emulator when the internal timers cause an IRQ
+/**
+ * Handler called by the 3526 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int irq)
 {
 	logerror("YM3526 firing an IRQ\n");
@@ -366,8 +369,9 @@ static struct YM3526interface ym3526_interface =
 	irqhandler
 };
 
-/* Interrupt Generator */
-
+/**
+ * Interrupt Generator
+ */
 static INTERRUPT_GEN( missb2_interrupt )
 {
 	cpunum_set_input_line(2, 0, HOLD_LINE);
@@ -376,26 +380,26 @@ static INTERRUPT_GEN( missb2_interrupt )
 /* Machine Driver */
 
 static MACHINE_DRIVER_START( missb2 )
-	// basic machine hardware
-	MDRV_CPU_ADD(Z80, MAIN_XTAL/4)	// 6 MHz
+	/* basic machine hardware */
+	MDRV_CPU_ADD(Z80, MAIN_XTAL/4)	/* 6 MHz */
 	MDRV_CPU_PROGRAM_MAP(master_map, 0)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
 
-	MDRV_CPU_ADD(Z80, MAIN_XTAL/4)	// 6 MHz
+	MDRV_CPU_ADD(Z80, MAIN_XTAL/4)	/* 6 MHz */
 	MDRV_CPU_PROGRAM_MAP(slave_map, 0)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
 
 	MDRV_CPU_ADD(Z80, MAIN_XTAL/8)
-	/* audio CPU */	// 3 MHz
+	/* audio CPU */	/* 3 MHz */
 	MDRV_CPU_PROGRAM_MAP(sound_map, 0)
-//  MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
+/* MDRV_CPU_VBLANK_INT(irq0_line_hold, 1) */
 	MDRV_CPU_VBLANK_INT(missb2_interrupt, 1)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
-	MDRV_INTERLEAVE(100) // 100 CPU slices per frame - a high value to ensure proper synchronization of the CPUs
+	MDRV_INTERLEAVE(100) /* 100 CPU slices per frame - a high value to ensure proper synchronization of the CPUs */
 
-	// video hardware
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32*8, 32*8)
 	MDRV_VISIBLE_AREA(0, 32*8-1, 2*8, 30*8-1)
@@ -404,7 +408,7 @@ static MACHINE_DRIVER_START( missb2 )
 
 	MDRV_VIDEO_UPDATE(missb2)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
 	MDRV_SOUND_ADD(YM3526, MAIN_XTAL/8)
@@ -451,14 +455,17 @@ ROM_START( missb2 )
 	ROM_LOAD( "a71-25.bin",  0x0000, 0x0100, CRC(2d0f8545) SHA1(089c31e2f614145ef2743164f7b52ae35bc06808) )	/* video timing - taken from bublbobl */
 ROM_END
 
-/* Driver Initialization */
-
+/**
+ * Driver Initialization
+ */
 static DRIVER_INIT( missb2 )
 {
 	UINT8 *ROM = memory_region(REGION_CPU1);
 
-	/* in Bubble Bobble, bank 0 has code falling from 7fff to 8000,
-       so I have to copy it there because bank switching wouldn't catch it */
+	/*
+	 * in Bubble Bobble, bank 0 has code falling from 7fff to 8000,
+	 * so I have to copy it there because bank switching wouldn't catch it
+	 */
 	memcpy(ROM+0x08000,ROM+0x10000,0x4000);
 
 }

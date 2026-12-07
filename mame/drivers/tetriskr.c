@@ -1,18 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese, David Haywood, Tomasz Slanina
-/******************************************************************************************
-
-Korean Tetris Arcade game
-(blantant rip-off of the Mirrorsoft/Andromeda Software Tetris PC-XT)
-
-original tetriunk.c by David Haywood & Tomasz Slanina
-
-TODO:
-- tetriskr can store inputs read during the timer irq. If ds is 0x40 when the irq is taken
-  it will corrupt the BIOS data area which can lead to corrupt graphics
-- buzzer sound;
-
-******************************************************************************************/
+/*
+ * Korean Tetris Arcade game
+ * (blantant rip-off of the Mirrorsoft/Andromeda Software Tetris PC-XT)
+ *
+ * original tetriunk.c by David Haywood & Tomasz Slanina
+ *
+ * TODO:
+ * - tetriskr can store inputs read during the timer irq. If ds is 0x40 when the irq is taken
+ *   it will corrupt the BIOS data area which can lead to corrupt graphics
+ * - buzzer sound;
+ */
 
 #include "driver.h"
 #include "cpu/i86/i88intf.h"

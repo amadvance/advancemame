@@ -1,253 +1,240 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina
 /*
-Pinball Champ '95 / Witch
-
-witch   : Witch
-pbchmp95: Pinball Champ '95. Seems to be a simple mod with the following differences:
-                        -The title screen is changed
-                        -The sample saying "witch" is not played (obviously)
-                        -Different configuration values (time limit, etc)
-                        -Auto-initialization on NVRAM error(?)
-                        -Stars keep falling at the title screen
-
-
-rom will be banked
-
-
-This is so far what could be reverse-engineered from the code.
-BEWARE : these are only suppositions, not facts.
-
-Featured hardware
-
-    2xZ80 ; frequency unknown (CPU2 used mainly for sound effects)
-    2xYM2203 (or compatible?) ; frequency unknown (music + sound effects + video scrolling access)
-    1xES8712 ; frequency unknown (samples)
-
-
-GFX
-
-    2 gfx layers accessed by cpu1 (& cpu2 for scrolling) + 1 sprite layer
-
-    In (assumed) order of priority :
-        - Top layer @0xc000-0xc3ff(vram) + 0xc400-0xc7ff(cram) apparently not scrollable (gfx0)
-            Uses tiles from REGION_GFX2
-
-            tileno =    vram | ((cram & 0xe0) << 3)
-            color  =    cram & 0x0f
-
-        - Sprites @0xd000-0xd7ff + 0xd800-0xdfff
-                One sprite every 0x20 bytes
-                0x40 sprites
-                Tiles are from REGION_GFX2
-                Seems to be only 16x16 sprites (2x2 tiles)
-                xflip and yflip available
-
-                tileno                = sprite_ram[i*0x20] << 2 | (( sprite_ram[i*0x20+0x800] & 0x07 ) << 10 );
-                sx                    = sprite_ram[i*0x20+1];
-                sy              = sprite_ram[i*0x20+2];
-                flags+colors    = sprite_ram[i*0x20+3];
-
-        - Background layer @0xc800-0xcbff(vram) + 0xcc00-0xcfff(cram) (gfx1)
-                Uses tiles from REGION_GFX1
-                    tileno = vram | ((cram & 0xf0) << 4),
-                    color  = cram & 0x0f
-
-                The background is scrolled via 2 registers accessed through one of the ym2203, port A&B
-                The scrolling is set by CPU2 in its interrupt handler.
-                CPU1 doesn't seem to offset vram accesses for the scrolling, so it's assumed to be done
-                in hardware.
-                This layer looks misaligned with the sprites, but the top layer is not. This is perhaps
-                due to the weird handling of the scrolling. For now we just offset it by 7 pixels.
-
-
-Palette
-
-    3*0x100 palette banks @ 0xe000-0xe300 & 0xe800-0xe8ff (xBBBBBGGGGGRRRRR_split format?)
-    Bank 1 is used for gfx0 (top layer) and sprites
-    Bank 2 is for gfx1 (background layer)
-
-    Could not find any use of bank 0 ; I'm probably missing a flag somewhere.
-
-
-Sound
-
-    Mainly handled by CPU2
-
-    2xYM2203
-
-    0x8000-0x8001 : Mainly used for sound effects & to read dipswitches
-    0x8008-0x8009 : Music & scrolling
-
-    1xES8712
-
-    Mapped @0x8010-0x8016
-    Had to patch es8712.c to start playing on 0x8016 write and to prevent continuous looping.
-    There's a test on bit1 at offset 0 (0x8010), so this may be a "read status" kind of port.
-    For now reading at 8010 always reports ready.
-
-
-Ports
-
-    0xA000-0xA00f : Various ports yet to figure out...
-
-      - 0xA000 : unknown ; seems muxed with a002
-      - 0xA002 : banking?
-                         bank number = bits 7&6 (swapped?)
-                 mapped 0x0800-0x7fff?
-                 0x0000-0x07ff ignored?
-                 see code @ 61d
-                 lower bits seems to mux port A000 reads
-      - 0xA003 : ?
-      - 0xA004 : dipswitches
-      - 0xA005 : dipswitches
-      - 0xA006 : bit1(out) = release coin?
-      - 0xA007 : ?
-      - 0xA008 : cpu1 sets it to 0x80 on reset ; cleared in interrupt handler
-                             cpu2 sets it to 0x40 on reset ; cleared in interrupt handler
-      - 0xA00C : bit0 = payout related?
-                         bit3 = reset? (see cpu2 code @14C)
-      - 0xA00E : ?
-
-
-Memory
-
-    RAM:
-        Considering that
-            -CPU1 busy loops on fd00 and that CPU2 modifies fd00 once it is initialized
-            -CPU1 writes to fd01-fd05 and CPU2 reads there and plays sounds accordingly
-            -CPU1 writes to f208-f209 and CPU2 forwards this to the scrolling registers
-        we can assume that the 0xf2xx and 0fdxx segments are shared.
-
-        From the fact that
-            -CPU1's SP is set to 0xf100 on reset
-            -CPU2's SP is set to 0xf080 on reset
-        we may suppose that this memory range (0xf000-0xf0ff) is shared too.
-
-        Moreover, range 0xf100-0xf17f is checked after reset without prior initialization and
-        is being reset ONLY by changing a particular port bit whose modification ends up with
-        a soft reboot. This looks like a good candidate for an NVRAM segment.
-        Whether CPU2 can access the NVRAM or not is still a mystery considering that it never
-        attempts to do so.
-
-        From these we consider that the 0xfxxx segment, except for the NVRAM range, is shared
-        between the two CPUs.
-
-  CPU1:
-      The ROM segment (0x0000-0x7fff) is banked, but the 0x0000-0x07ff region does not look
-      like being affected (the SEGA Master System did something similar IIRC). A particular
-      bank is selected by changing the two most significant bits of port 0xa002 (swapped?).
-
-    CPU2:
-        Doesn't seem to be banking going on. However there's a strange piece of code @0x021a:
-
-        -----------------------------------------
-        ROM:021A                 xor     a
-        ROM:021B                 ld      (0FD11h), a
-        ROM:021E                 ld      a, 7
-        ROM:0220                 ld      (byte_700F), a
-        ROM:0223                 halt
-        ROM:0224                 ld      a, 6
-        ROM:0226                 ld      (byte_700F), a
-        ROM:0229                 halt
-        ROM:022A                 ld      a, 0
-        ROM:022C                 ld      (byte_700F), a
-        ROM:022F                 ld      b, 3Ch
-        ROM:0231 _1SEC_WAIT:
-        ROM:0231                 push    bc
-        ROM:0232                 halt
-        ROM:0233                 pop     bc
-        ROM:0234                 djnz    _1SEC_WAIT
-        ROM:0236                 ld      a, 1
-        ROM:0238                 ld      (byte_700D), a
-        ROM:023B loc_23B:
-        ROM:023B                 halt
-        ROM:023C                 ld      a, (byte_700D)
-        ROM:023F                 bit     1, a
-        ROM:0241                 jr      nz, loc_23B
-        ROM:0243                 ld      a, (byte_7000)
-        ROM:0246                 ld      (0FD12h), a
-        ROM:0249                 ld      a, (byte_7001)
-        ROM:024C                 ld      (0FD13h), a
-        ROM:024F                 ld      a, (byte_7002)
-        ROM:0252                 ld      (0FD14h), a
-        ROM:0255                 ld      a, (byte_7003)
-        ROM:0258                 ld      (0FD15h), a
-        ROM:025B                 ld      a, (byte_7004)
-        ROM:025E                 ld      (0FD16h), a
-        ROM:0261                 ld      ix, 0FD12h
-        ROM:0265                 ld      a, (ix+0)
-        ROM:0268                 cp      (ix+1)
-        ROM:026B                 jr      nz, loc_27D
-        ROM:026D                 cp      (ix+2)
-        ROM:0270                 jr      nz, loc_27D
-        ROM:0272                 cp      (ix+3)
-        ROM:0275                 jr      nz, loc_27D
-        ROM:0277                 cp      (ix+4)
-        ROM:027A                 jr      nz, loc_27D
-        ROM:027C                 ret
-        ROM:027D loc_27D:
-        ROM:027D                 ld      a, 1
-        ROM:027F                 ld      (0FD11h), a
-        ROM:0282                 ret
-        -----------------------------------------
-
-        Considering that 0x700x is ROM(?), I'm clueless about what's going on here.
-        It looks like some initialization routine, but the fd12-fd16 values are not
-        used afterward(?). For now, I just put a hack to keep CPU2 happy.
-
-
-Interesting memory locations
-
-        +f180-f183 : dipswitches stored here (see code@2746). Beware, all values are "CPL"ed!
-            *f180   : kkkbbppp / A005
-                             ppp  = PAY OUT | 60 ; 65 ; 70 ; 75 ; 80 ; 85 ; 90 ; 95
-                             bb   = MAX BET | 20 ; 30 ; 40 ; 60
-                             kkk  = KEY IN  | 1-10 ; 1-20 ; 1-40 ; 1-50 ; 1-100 ; 1-200 ; 1-250 ; 1-500
-
-            *f181   : ccccxxxd / A004
-                             d    = DOUBLE UP | ON ; OFF
-                             cccc = COIN IN1 | 1-1 ; 1-2 ; 1-3 ; 1-4 ; 1-5 ; 1-6 ; 1-7 ; 1-8 ; 1-9 ; 1-10 ; 1-15 ; 1-20 ; 1-25 ; 1-30 ; 1-40 ; 1-50
-
-            *f182   : sttpcccc / PortA
-                             cccc = COIN IN2 | 1-1 ; 1-2 ; 1-3 ; 1-4 ; 1-5 ; 1-6 ; 1-7 ; 1-8 ; 1-9 ; 1-10 ; 2-1 ; 3-1 ; 4-1 ; 5-1 ; 6-1 ; 10-1
-                             p    = PAYOUT SWITCH | ON ; OFF
-                             tt   = TIME | 40 ; 45 ; 50 ; 55
-                             s    = DEMO SOUND | ON ; OFF
-            *f183 : xxxxhllb / PortB
-                             b    = AUTO BET | ON ; OFF
-                             ll   = GAME LIMIT | 500 ; 1000 ; 5000 ; 990000
-                             h    = HOPPER ACTIVE | LOW ; HIGH
-
-
-        +f15c-f15e : MAX WIN
-        +f161      : JACK POT
-        +f166-f168 : DOUBLE UP
-        +f16b-f16d : MAX D-UP WIN
-
-        +f107-f109 : TOTAL IN
-        +f10c-f10e : TOTAL OUT
-
-        +f192-f194 : credits (bcd)
-
-        +fd00 = cpu2 ready
-        +f211 = input port cache?
-
-    CPU2 Commands :
-        -0xfd01 start music
-        -0xfd02 play sound effect
-        -0xfd03 play sample on the ES8712
-        -0xfd04 ?
-        -0xfd05 ?
-
-
-TODO :
-
-    -Figure out the input ports
-    -Figure out the ports for the "PayOut" stuff (a006/a00c?)
-    -Find out why the ball freezes ingame
-
-*/
+ * Pinball Champ '95 / Witch
+ *
+ * witch   : Witch
+ * pbchmp95: Pinball Champ '95. Seems to be a simple mod with the following differences:
+ *                         -The title screen is changed
+ *                         -The sample saying "witch" is not played (obviously)
+ *                         -Different configuration values (time limit, etc)
+ *                         -Auto-initialization on NVRAM error(?)
+ *                         -Stars keep falling at the title screen
+ *
+ * rom will be banked
+ *
+ * This is so far what could be reverse-engineered from the code.
+ * BEWARE : these are only suppositions, not facts.
+ *
+ * Featured hardware
+ *
+ *     2xZ80 ; frequency unknown (CPU2 used mainly for sound effects)
+ *     2xYM2203 (or compatible?) ; frequency unknown (music + sound effects + video scrolling access)
+ *     1xES8712 ; frequency unknown (samples)
+ *
+ * GFX
+ *
+ *     2 gfx layers accessed by cpu1 (& cpu2 for scrolling) + 1 sprite layer
+ *
+ *     In (assumed) order of priority :
+ *         - Top layer @0xc000-0xc3ff(vram) + 0xc400-0xc7ff(cram) apparently not scrollable (gfx0)
+ *             Uses tiles from REGION_GFX2
+ *
+ *             tileno =    vram | ((cram & 0xe0) << 3)
+ *             color  =    cram & 0x0f
+ *
+ *         - Sprites @0xd000-0xd7ff + 0xd800-0xdfff
+ *                 One sprite every 0x20 bytes
+ *                 0x40 sprites
+ *                 Tiles are from REGION_GFX2
+ *                 Seems to be only 16x16 sprites (2x2 tiles)
+ *                 xflip and yflip available
+ *
+ *                 tileno                = sprite_ram[i*0x20] << 2 | (( sprite_ram[i*0x20+0x800] & 0x07 ) << 10 );
+ *                 sx                    = sprite_ram[i*0x20+1];
+ *                 sy              = sprite_ram[i*0x20+2];
+ *                 flags+colors    = sprite_ram[i*0x20+3];
+ *
+ *         - Background layer @0xc800-0xcbff(vram) + 0xcc00-0xcfff(cram) (gfx1)
+ *                 Uses tiles from REGION_GFX1
+ *                     tileno = vram | ((cram & 0xf0) << 4),
+ *                     color  = cram & 0x0f
+ *
+ *                 The background is scrolled via 2 registers accessed through one of the ym2203, port A&B
+ *                 The scrolling is set by CPU2 in its interrupt handler.
+ *                 CPU1 doesn't seem to offset vram accesses for the scrolling, so it's assumed to be done
+ *                 in hardware.
+ *                 This layer looks misaligned with the sprites, but the top layer is not. This is perhaps
+ *                 due to the weird handling of the scrolling. For now we just offset it by 7 pixels.
+ *
+ * Palette
+ *
+ *     3*0x100 palette banks @ 0xe000-0xe300 & 0xe800-0xe8ff (xBBBBBGGGGGRRRRR_split format?)
+ *     Bank 1 is used for gfx0 (top layer) and sprites
+ *     Bank 2 is for gfx1 (background layer)
+ *
+ *     Could not find any use of bank 0 ; I'm probably missing a flag somewhere.
+ *
+ * Sound
+ *
+ *     Mainly handled by CPU2
+ *
+ *     2xYM2203
+ *
+ *     0x8000-0x8001 : Mainly used for sound effects & to read dipswitches
+ *     0x8008-0x8009 : Music & scrolling
+ *
+ *     1xES8712
+ *
+ *     Mapped @0x8010-0x8016
+ *     Had to patch es8712.c to start playing on 0x8016 write and to prevent continuous looping.
+ *     There's a test on bit1 at offset 0 (0x8010), so this may be a "read status" kind of port.
+ *     For now reading at 8010 always reports ready.
+ *
+ * Ports
+ *
+ *     0xA000-0xA00f : Various ports yet to figure out...
+ *
+ *       - 0xA000 : unknown ; seems muxed with a002
+ *       - 0xA002 : banking?
+ *                          bank number = bits 7&6 (swapped?)
+ *                  mapped 0x0800-0x7fff?
+ *                  0x0000-0x07ff ignored?
+ *                  see code @ 61d
+ *                  lower bits seems to mux port A000 reads
+ *       - 0xA003 : ?
+ *       - 0xA004 : dipswitches
+ *       - 0xA005 : dipswitches
+ *       - 0xA006 : bit1(out) = release coin?
+ *       - 0xA007 : ?
+ *       - 0xA008 : cpu1 sets it to 0x80 on reset ; cleared in interrupt handler
+ *                              cpu2 sets it to 0x40 on reset ; cleared in interrupt handler
+ *       - 0xA00C : bit0 = payout related?
+ *                          bit3 = reset? (see cpu2 code @14C)
+ *       - 0xA00E : ?
+ *
+ * Memory
+ *
+ *     RAM:
+ *         Considering that
+ *             -CPU1 busy loops on fd00 and that CPU2 modifies fd00 once it is initialized
+ *             -CPU1 writes to fd01-fd05 and CPU2 reads there and plays sounds accordingly
+ *             -CPU1 writes to f208-f209 and CPU2 forwards this to the scrolling registers
+ *         we can assume that the 0xf2xx and 0fdxx segments are shared.
+ *
+ *         From the fact that
+ *             -CPU1's SP is set to 0xf100 on reset
+ *             -CPU2's SP is set to 0xf080 on reset
+ *         we may suppose that this memory range (0xf000-0xf0ff) is shared too.
+ *
+ *         Moreover, range 0xf100-0xf17f is checked after reset without prior initialization and
+ *         is being reset ONLY by changing a particular port bit whose modification ends up with
+ *         a soft reboot. This looks like a good candidate for an NVRAM segment.
+ *         Whether CPU2 can access the NVRAM or not is still a mystery considering that it never
+ *         attempts to do so.
+ *
+ *         From these we consider that the 0xfxxx segment, except for the NVRAM range, is shared
+ *         between the two CPUs.
+ *
+ *   CPU1:
+ *       The ROM segment (0x0000-0x7fff) is banked, but the 0x0000-0x07ff region does not look
+ *       like being affected (the SEGA Master System did something similar IIRC). A particular
+ *       bank is selected by changing the two most significant bits of port 0xa002 (swapped?).
+ *
+ *     CPU2:
+ *         Doesn't seem to be banking going on. However there's a strange piece of code @0x021a:
+ *
+ *         ROM:021A                 xor     a
+ *         ROM:021B                 ld      (0FD11h), a
+ *         ROM:021E                 ld      a, 7
+ *         ROM:0220                 ld      (byte_700F), a
+ *         ROM:0223                 halt
+ *         ROM:0224                 ld      a, 6
+ *         ROM:0226                 ld      (byte_700F), a
+ *         ROM:0229                 halt
+ *         ROM:022A                 ld      a, 0
+ *         ROM:022C                 ld      (byte_700F), a
+ *         ROM:022F                 ld      b, 3Ch
+ *         ROM:0231 _1SEC_WAIT:
+ *         ROM:0231                 push    bc
+ *         ROM:0232                 halt
+ *         ROM:0233                 pop     bc
+ *         ROM:0234                 djnz    _1SEC_WAIT
+ *         ROM:0236                 ld      a, 1
+ *         ROM:0238                 ld      (byte_700D), a
+ *         ROM:023B loc_23B:
+ *         ROM:023B                 halt
+ *         ROM:023C                 ld      a, (byte_700D)
+ *         ROM:023F                 bit     1, a
+ *         ROM:0241                 jr      nz, loc_23B
+ *         ROM:0243                 ld      a, (byte_7000)
+ *         ROM:0246                 ld      (0FD12h), a
+ *         ROM:0249                 ld      a, (byte_7001)
+ *         ROM:024C                 ld      (0FD13h), a
+ *         ROM:024F                 ld      a, (byte_7002)
+ *         ROM:0252                 ld      (0FD14h), a
+ *         ROM:0255                 ld      a, (byte_7003)
+ *         ROM:0258                 ld      (0FD15h), a
+ *         ROM:025B                 ld      a, (byte_7004)
+ *         ROM:025E                 ld      (0FD16h), a
+ *         ROM:0261                 ld      ix, 0FD12h
+ *         ROM:0265                 ld      a, (ix+0)
+ *         ROM:0268                 cp      (ix+1)
+ *         ROM:026B                 jr      nz, loc_27D
+ *         ROM:026D                 cp      (ix+2)
+ *         ROM:0270                 jr      nz, loc_27D
+ *         ROM:0272                 cp      (ix+3)
+ *         ROM:0275                 jr      nz, loc_27D
+ *         ROM:0277                 cp      (ix+4)
+ *         ROM:027A                 jr      nz, loc_27D
+ *         ROM:027C                 ret
+ *         ROM:027D loc_27D:
+ *         ROM:027D                 ld      a, 1
+ *         ROM:027F                 ld      (0FD11h), a
+ *         ROM:0282                 ret
+ *
+ *         Considering that 0x700x is ROM(?), I'm clueless about what's going on here.
+ *         It looks like some initialization routine, but the fd12-fd16 values are not
+ *         used afterward(?). For now, I just put a hack to keep CPU2 happy.
+ *
+ * Interesting memory locations
+ *
+ *         +f180-f183 : dipswitches stored here (see code@2746). Beware, all values are "CPL"ed!
+ *             *f180   : kkkbbppp / A005
+ *                              ppp  = PAY OUT | 60 ; 65 ; 70 ; 75 ; 80 ; 85 ; 90 ; 95
+ *                              bb   = MAX BET | 20 ; 30 ; 40 ; 60
+ *                              kkk  = KEY IN  | 1-10 ; 1-20 ; 1-40 ; 1-50 ; 1-100 ; 1-200 ; 1-250 ; 1-500
+ *
+ *             *f181   : ccccxxxd / A004
+ *                              d    = DOUBLE UP | ON ; OFF
+ *                              cccc = COIN IN1 | 1-1 ; 1-2 ; 1-3 ; 1-4 ; 1-5 ; 1-6 ; 1-7 ; 1-8 ; 1-9 ; 1-10 ; 1-15 ; 1-20 ; 1-25 ; 1-30 ; 1-40 ; 1-50
+ *
+ *             *f182   : sttpcccc / PortA
+ *                              cccc = COIN IN2 | 1-1 ; 1-2 ; 1-3 ; 1-4 ; 1-5 ; 1-6 ; 1-7 ; 1-8 ; 1-9 ; 1-10 ; 2-1 ; 3-1 ; 4-1 ; 5-1 ; 6-1 ; 10-1
+ *                              p    = PAYOUT SWITCH | ON ; OFF
+ *                              tt   = TIME | 40 ; 45 ; 50 ; 55
+ *                              s    = DEMO SOUND | ON ; OFF
+ *             *f183 : xxxxhllb / PortB
+ *                              b    = AUTO BET | ON ; OFF
+ *                              ll   = GAME LIMIT | 500 ; 1000 ; 5000 ; 990000
+ *                              h    = HOPPER ACTIVE | LOW ; HIGH
+ *
+ *         +f15c-f15e : MAX WIN
+ *         +f161      : JACK POT
+ *         +f166-f168 : DOUBLE UP
+ *         +f16b-f16d : MAX D-UP WIN
+ *
+ *         +f107-f109 : TOTAL IN
+ *         +f10c-f10e : TOTAL OUT
+ *
+ *         +f192-f194 : credits (bcd)
+ *
+ *         +fd00 = cpu2 ready
+ *         +f211 = input port cache?
+ *
+ *     CPU2 Commands :
+ *         -0xfd01 start music
+ *         -0xfd02 play sound effect
+ *         -0xfd03 play sample on the ES8712
+ *         -0xfd04 ?
+ *         -0xfd05 ?
+ *
+ * TODO :
+ *
+ *     -Figure out the input ports
+ *     -Figure out the ports for the "PayOut" stuff (a006/a00c?)
+ *     -Find out why the ball freezes ingame
+ */
 
 #include "driver.h"
 #include "sound/es8712.h"
@@ -279,7 +266,7 @@ static void get_gfx0_tile_info(int tile_index)
 
 	SET_TILE_INFO(
 			1,
-			code | ((color & 0xe0) << 3),//tiles beyond 0x7ff only for sprites?
+			code | ((color & 0xe0) << 3), /* tiles beyond 0x7ff only for sprites? */
 			(color>>0) & 0x0f,
 			0);
 }
@@ -368,19 +355,19 @@ static READ8_HANDLER(read_a00x)
 	  case 0x05:
 	    return readinputportbytag("A005");
 		case 0x0c:
-			return input_port_0_r(0); // stats / reset
+			return input_port_0_r(0); /* stats / reset */
 		case 0x0e:
-			return readinputportbytag("A00E");// coin/reset
+			return readinputportbytag("A00E"); /* coin/reset */
 	}
 
 
-  if(offset==0x00) //muxed with A002?
+  if(offset==0x00) /* muxed with A002? */
   {
     switch(reg_a002&0x3f) {
       case 0x3b:
-        return input_port_2_r(0);//bet10 / pay out
+        return input_port_2_r(0); /* bet10 / pay out */
       case 0x3e:
-        return input_port_3_r(0);//TODO : trace f564
+        return input_port_3_r(0); /* TODO : trace f564 */
       case 0x3d:
       	return input_port_4_r(0);
       default:
@@ -395,12 +382,14 @@ static WRITE8_HANDLER(write_a00x)
 {
   switch(offset)
   {
-		case 0x02: //A002 bit 7&6 = bank ????
+		case 0x02: /* A002 bit 7&6 = bank ???? */
 		{
 			int newbank;
 
-	    /*if(cpu_getactivecpu()!=0)
-          return;*/
+	    /*
+	     * if(cpu_getactivecpu()!=0)
+	     * return;
+	     */
 
 		  reg_a002=data;
 
@@ -421,8 +410,8 @@ static WRITE8_HANDLER(write_a00x)
 		case 0x06:
 			break;
 
-    case 0x08: //A008
-//      if(cpu_getactivecpu()==0) cpunum_set_input_line(1,0,HOLD_LINE);
+    case 0x08: /* A008 */
+/* if(cpu_getactivecpu()==0) cpunum_set_input_line(1,0,HOLD_LINE); */
     	cpunum_set_input_line(cpu_getactivecpu(),0,CLEAR_LINE);
       break;
 
@@ -435,13 +424,13 @@ static READ8_HANDLER(read_700x)
 {
 	switch(offset)
 	{
-		case 0xd://0x700d : CPU2 waiting loop on bit1 @ 0x023B
+		case 0xd: /* 0x700d : CPU2 waiting loop on bit1 @ 0x023B */
 			return 0xfd;
 	}
-	return offset;//needs differents values
+	return offset; /* needs differents values */
 }
 
-/*
+/**
  * Status from ES8712?
  * BIT1 is zero when no sample is playing?
  */
@@ -509,7 +498,7 @@ static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xeb00, 0xefff) AM_READ(MRA8_NOP)
 
 	AM_RANGE(0xf000, 0xf0ff) AM_READ(MRA8_RAM) AM_SHARE(1)
-	AM_RANGE(0xf100, 0xf17f) AM_READ(MRA8_RAM) /*AM_SHARE(2)*/ //AM_BASE(&generic_nvram) AM_SIZE(&generic_nvram_size)
+	AM_RANGE(0xf100, 0xf17f) AM_READ(MRA8_RAM) /*AM_SHARE(2)*/ /* AM_BASE(&generic_nvram) AM_SIZE(&generic_nvram_size) */
 	AM_RANGE(0xf180, 0xffff) AM_READ(MRA8_RAM) AM_SHARE(2)
 ADDRESS_MAP_END
 
@@ -545,7 +534,7 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( cpu2_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-//  AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
+/* AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM) */
 
 	AM_RANGE(0x0000, 0x6fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x7000, 0x700f) AM_READ(read_700x)
@@ -558,7 +547,7 @@ static ADDRESS_MAP_START( cpu2_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xa000, 0xa00f) AM_READ(read_a00x)
 
   AM_RANGE(0xf000, 0xf0ff) AM_READ(MRA8_RAM) AM_SHARE(1)
-	//AM_RANGE(0xf100, 0xf17f) AM_READ(MRA8_RAM) AM_SHARE(2) AM_BASE(&generic_nvram) AM_SIZE(&generic_nvram_size)
+	/* AM_RANGE(0xf100, 0xf17f) AM_READ(MRA8_RAM) AM_SHARE(2) AM_BASE(&generic_nvram) AM_SIZE(&generic_nvram_size) */
 	AM_RANGE(0xf180, 0xffff) AM_READ(MRA8_RAM) AM_SHARE(2)
 
 ADDRESS_MAP_END
@@ -575,7 +564,7 @@ static ADDRESS_MAP_START( cpu2_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xa000, 0xa00f) AM_WRITE(write_a00x)
 
 	AM_RANGE(0xf000, 0xf0ff) AM_WRITE(MWA8_RAM) AM_SHARE(1)
-	//AM_RANGE(0xf100, 0xf17f) AM_WRITE(MWA8_RAM) AM_SHARE(2) AM_BASE(&generic_nvram) AM_SIZE(&generic_nvram_size)
+	/* AM_RANGE(0xf100, 0xf17f) AM_WRITE(MWA8_RAM) AM_SHARE(2) AM_BASE(&generic_nvram) AM_SIZE(&generic_nvram_size) */
 	AM_RANGE(0xf180, 0xffff) AM_WRITE(MWA8_RAM) AM_SHARE(2)
 ADDRESS_MAP_END
 
@@ -814,7 +803,7 @@ VIDEO_START(witch)
 	tilemap_set_transparent_pen(gfx0_tilemap,0);
   tilemap_set_palette_offset(gfx0_tilemap,0x100);
   tilemap_set_palette_offset(gfx1_tilemap,0x200);
-//What about 0x00-0xff?
+/* What about 0x00-0xff? */
 
 	return 0;
 }
@@ -846,7 +835,7 @@ static void draw_sprites(mame_bitmap *bitmap)
 				sx+8*flipx,sy+8*flipy,
 				&Machine->visible_area,TRANSPARENCY_PEN,0);
 
-			if(1) {//only 4x4 sprites?
+			if(1) { /* only 4x4 sprites? */
 				drawgfx(bitmap,Machine->gfx[gfx],
 				tileno+1, color,
 				flipx, flipy,
@@ -872,7 +861,7 @@ static void draw_sprites(mame_bitmap *bitmap)
 
 VIDEO_UPDATE(witch)
 {
-	tilemap_set_scrollx( gfx1_tilemap, 0, scrollx-7 ); //offset to have it aligned with the sprites
+	tilemap_set_scrollx( gfx1_tilemap, 0, scrollx-7 ); /* offset to have it aligned with the sprites */
 	tilemap_set_scrolly( gfx1_tilemap, 0, scrolly );
 
 	tilemap_draw(bitmap,cliprect,gfx1_tilemap,0,0);
@@ -896,7 +885,7 @@ static MACHINE_DRIVER_START( witch )
 	MDRV_CPU_PROGRAM_MAP(cpu2_readmem,cpu2_writemem)
 
 	MDRV_FRAMES_PER_SECOND(60)
-//  MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+/* MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION) */
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
 	MDRV_NVRAM_HANDLER(generic_0fill)
@@ -905,7 +894,7 @@ static MACHINE_DRIVER_START( witch )
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER )
 	MDRV_SCREEN_SIZE(256, 256)
 	MDRV_VISIBLE_AREA(8, 256-1-8, 8*2, 256-8*2)
-//  MDRV_VISIBLE_AREA(0, 256-1, 0, 256-1)
+/* MDRV_VISIBLE_AREA(0, 256-1, 0, 256-1) */
 	MDRV_GFXDECODE(gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(0x300)
 

@@ -1,17 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi, Alex W. Jackson
-/*********************************************************
-
-    Konami 053260 PCM Sound Chip
-
-*********************************************************/
+/*
+ * Konami 053260 PCM Sound Chip
+ */
 
 #include "sndintrf.h"
 #include "streams.h"
 #include "cpuintrf.h"
 #include "k053260.h"
 
-/* 2004-02-28: Fixed ppcm decoding. Games sound much better now.*/
+/* 2004-02-28: Fixed ppcm decoding. Games sound much better now. */
 
 #define LOG 0
 
@@ -404,9 +402,6 @@ UINT8 K053260_read( int chip, offs_t offset )
 	return ic->regs[offset];
 }
 
-/**************************************************************************************************/
-/* Accesors */
-
 READ8_HANDLER( K053260_0_r )
 {
 	return K053260_read( 0, offset );
@@ -452,10 +447,6 @@ READ16_HANDLER( K053260_1_lsb_r )
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void k053260_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -469,15 +460,15 @@ void k053260_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = k053260_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = k053260_start;			break;
 		case SNDINFO_PTR_STOP:							/* nothing */							break;
 		case SNDINFO_PTR_RESET:							/* nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "K053260";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Konami custom";				break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

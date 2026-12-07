@@ -5,8 +5,7 @@
 
 #include "rescap.h"
 
-/***********************************************************************
- *
+/*
  *  MAME - Discrete sound system emulation library
  *
  *  Written by Keith Wilkins (mame@esplexo.co.uk)
@@ -17,12 +16,8 @@
  *
  *  Additions/bugfix February 2003 - D.Renaud, F.Palazzolo, K.Wilkins
  *
- ***********************************************************************
- *
  * For good free text books on electronic theory check out:
  * http://www.ibiblio.org/obp/electricCircuits/
- *
- ***********************************************************************
  *
  * Currently only one instance of a discrete sound system is supported.
  * If more then one instance is required in the future, then a chip #
@@ -109,10 +104,7 @@
  * create it.  The final mixing of all sound effects should come
  * at the end of the interface.
  *
- ***********************************************************************
- *
  * LIST OF CURRENTLY IMPLEMENTED DISCRETE BLOCKS
- * ---------------------------------------------
  *
  * DISCRETE_SOUND_START(STRUCTURENAME)
  * DISCRETE_SOUND_END
@@ -233,11 +225,7 @@
  * DISCRETE_WAVELOG2(NODE1,GAIN1,NODE2,GAIN2)
  * DISCRETE_OUTPUT(OPNODE,GAIN)
  *
- ***********************************************************************
- =======================================================================
  * from from disc_inp.c
- =======================================================================
- ***********************************************************************
  *
  * DISCRETE_ADJUSTMENT - Adjustable constant set by the UI [~] menu.
  *
@@ -267,8 +255,6 @@
  *
  * EXAMPLES: see Hit Me, Fire Truck
  *
- ***********************************************************************
- *
  * DISCRETE_CONSTANT - Single output, fixed at compile time
  *
  *                        .----------.
@@ -285,8 +271,6 @@
  *     DISCRETE_CONSTANT(NODE_01, 100)
  *
  *  Define a node that has a constant value of 100
- *
- ***********************************************************************
  *
  * DISCRETE_INPUT_DATA  - accepts 8-bit data.  Value at reset is 0.
  * DISCRETE_INPUT_LOGIC - 0 if data=0; 1 if data=1.  Value at reset is 0.
@@ -320,8 +304,6 @@
  *
  *  Can be written to with:    discrete_sound_w(NODE_xx, data);
  *
- ***********************************************************************
- *
  * !!!!! NOT WORKING YET !!!!!
  *
  * DISCRETE_INPUT_STREAM(NODE)              - Accepts a stream input
@@ -341,12 +323,8 @@
  *
  * EXAMPLES: see
  *
- ***********************************************************************
- =======================================================================
  * from from disc_wav.c
  * Generic modules
- =======================================================================
- ***********************************************************************
  *
  * DISCRETE_COUNTER     - up/down counter.
  *
@@ -386,8 +364,6 @@
  *        Use another DISCRETE_COUNTER for the /2 stage.
  *
  * EXAMPLES: see Fire Truck, Monte Carlo, Super Bug, Polaris
- *
- ***********************************************************************
  *
  * DISCRETE_LFSR_NOISE - Noise waveform generator node, generates
  *                       psuedo random digital stream at the requested
@@ -436,8 +412,6 @@
  *
  * EXAMPLES: see Fire Truck, Monte Carlo, Super Bug, Polaris
  *
- ***********************************************************************
- *
  * DISCRETE_NOISE      - Noise waveform generator node, generates
  *                       random noise of the chosen frequency.
  *
@@ -464,8 +438,6 @@
  *
  *     DISCRETE_NOISE(NODE_03,1,5000,NODE_01,0)
  *
- ***********************************************************************
- *
  * DISCRETE_NOTE - Note generator.  This takes a chosen clock, and
  *                 clocks an up counter that is preloaded with the data
  *                 value at every max 1 count.  Every time max 1 count
@@ -485,8 +457,6 @@
  *                   clock type  (see DISCRETE_COUNTER))
  *
  * EXAMPLES: see Polaris, Blockade
- *
- ***********************************************************************
  *
  * DISCRETE_SAWTOOTHWAVE - Saw tooth shape waveform generator, rapid
  *                         rise and then graduated fall
@@ -521,8 +491,6 @@
  *
  *     DISCRETE_SAWTOOTHWAVE(NODE_03,1,5000,NODE_01,0,0,90)
  *
- ***********************************************************************
- *
  * DISCRETE_SINEWAVE   - Sinewave waveform generator node, has four
  *                       input nodes FREQUENCY, AMPLITUDE, ENABLE and
  *                       PHASE, if a node is not connected it will
@@ -554,8 +522,6 @@
  *  Example config line
  *
  *     DISCRETE_SINEWAVE(NODE_03,NODE_01,NODE_02,10000,5000.0,90)
- *
- ***********************************************************************
  *
  * DISCRETE_SQUAREWAVE - Squarewave waveform generator node.
  * DISCRETE_SQUAREWFIX   Waveform is defined by frequency and duty
@@ -600,8 +566,6 @@
  *
  * EXAMPLES: see Polaris
  *
- ***********************************************************************
- *
  * DISCRETE_SQUAREWAVE2 - Squarewave waveform generator node.
  *                        Waveform is defined by it's off/on time
  *                        periods.
@@ -636,8 +600,6 @@
  *
  *   DISCRETE_SQUAREWAVE2(NODE_03,NODE_01,NODE_02,0.01,0.001,0.0,0.001)
  *
- ***********************************************************************
- *
  * DISCRETE_TRIANGLEW  - Triagular waveform generator, generates
  *                       equal ramp up/down at chosen frequency
  *
@@ -668,12 +630,8 @@
  *
  *     DISCRETE_TRIANGLEWAVE(NODE_03,1,5000,NODE_01,0.0,0.0)
  *
- ***********************************************************************
- =======================================================================
  * from from disc_wav.c
  * Component specific modules
- =======================================================================
- ***********************************************************************
  *
  * DISCRETE_OP_AMP_OSCILLATOR - Various single power supply op-amp oscillator circuits
  *
@@ -712,8 +670,6 @@
  *             '-----------------------------'
  *
  * EXAMPLES: see Polaris
- *
- ***********************************************************************
  *
  * DISCRETE_OP_AMP_VCOn - Various single power supply op-amp VCO circuits
  *                   (n = 1 or 2)
@@ -758,8 +714,6 @@
  * Notes: The 'En' block can be a transistor or 4066 switch.  It connects
  *        r6 to ground when En is high.
  *
- *          --------------------------------------------------
- *
  *     DISC_OP_AMP_OSCILLATOR_VCO_1 | DISC_OP_AMP_IS_NORTON
  *          Basic Norton Op Amp Voltage Controlled Oscillator circuit.
  *
@@ -781,8 +735,6 @@
  *                                   '--------------------------------'
  *
  * EXAMPLES: see Polaris
- *
- ***********************************************************************
  *
  * DISCRETE_SCHMITT_OSCILLATOR - Schmitt Inverter gate oscillator
  *
@@ -830,12 +782,8 @@
  *
  * EXAMPLES: see Fire Truck, Monte Carlo, Super Bug
  *
- ***********************************************************************
- =======================================================================
  * from from disc_wav.c
  * Not yet implemented
- =======================================================================
- ***********************************************************************
  *
  * DISCRETE_ADSR_ENV  - Attack Decay Sustain Release envelope generator
  *
@@ -862,12 +810,8 @@
  *
  *     DISCRETE_ADSR_ENV(NODE_3,1,NODE_21,1.0,&adsrdesc)
  *
- ***********************************************************************
- =======================================================================
  * from from disc_mth.c
  * Generic modules
- =======================================================================
- ***********************************************************************
  *
  * DISCRETE_ADDER      - Node addition function, available in three
  *                       lovely flavours, ADDER2,ADDER3,ADDER4
@@ -899,8 +843,6 @@
  *     DISCRETE_ADDER2(NODE_03,1,NODE_12,-2000)
  *
  *  Always enabled, subtracts 2000 from the output of NODE_12
- *
- ***********************************************************************
  *
  * DISCRETE_CLAMP - Force a signal to stay within bounds MIN/MAX
  *
@@ -935,8 +877,6 @@
  *  on the node output, to be within the MIN/MAX boundard. When enable
  *  is set to zero the node will output the clamp value
  *
- ***********************************************************************
- *
  * DISCRETE_DIVIDE     - Node division function
  *
  *                        .------------.
@@ -964,8 +904,6 @@
  *  divide by zero condition will give a LARGE number output, it
  *  will not stall the machine or simulation. It will also attempt
  *  to write a divide by zero error to the Mame log if enabled.
- *
- ***********************************************************************
  *
  * DISCRETE_LOGIC_INVERT - Logic invertor
  * DISCRETE_LOGIC_AND  - Logic AND gate (3 & 4 input also available)
@@ -1007,8 +945,6 @@
  *  Node output is always either 0.0 or 1.0 any input value !=0.0 is
  *  taken as a logic 1.
  *
- ***********************************************************************
- *
  * DISCRETE_LOGIC_DFLIPFLOP - Standard D-type flip-flop.
  *                            Changes on rising edge of clock.
  *
@@ -1044,8 +980,6 @@
  *
  * EXAMPLES: see Hit Me, Polaris
  *
- ***********************************************************************
- *
  * DISCRETE_MULTIPLEX - 1 of 2/4/8 multiplexer
  *
  *                 .-------------.
@@ -1073,8 +1007,6 @@
  *                           address node,
  *                           input 0 node or static value,
  *                           input 1 node or static value, ...)
- *
- ***********************************************************************
  *
  * DISCRETE_GAIN       - Node multiplication function output is equal
  * DISCRETE_MULTIPLY     to INPUT0 * INPUT1
@@ -1114,8 +1046,6 @@
  *
  *  Always enabled, multiplies the input NODE_12 by 112.0
  *
- ***********************************************************************
- *
  * DISCRETE_ONESHOT    - Monostable multivibrator, no reset
  * DISCRETE_ONESHOTR   - Monostable multivibrator, with reset
  *
@@ -1150,8 +1080,6 @@
  *        of the sample rate.
  *
  * EXAMPLES: see Polaris
- *
- ***********************************************************************
  *
  * DISCRETE_RAMP - Ramp up/down circuit with clamps & reset
  *
@@ -1190,8 +1118,6 @@
  *  gradient from start to end. 1 is reverse. Output is clamped to max-
  *  min values. Gradient is specified in change/second.
  *
- ***********************************************************************
- *
  * DISCRETE_SAMPHOLD - Sample & Hold circuit
  *
  *                        .------------.
@@ -1226,8 +1152,6 @@
  *   DISC_SAMPHOLD_HLATCH - Output is latched whilst clock is high
  *   DISC_SAMPHOLD_LLATCH - Output is latched whilst clock is low
  *
- ***********************************************************************
- *
  * DISCRETE_SWITCH     - Node switch function, output node is switched
  *                       by switch input to take one node/contst or
  *                       other. Can be nodes or constants.
@@ -1257,8 +1181,6 @@
  *  Always enabled, NODE_10 switches output to be either NODE_90 or
  *  constant value 5.0. Switch==0 inp0=output else inp1=output
  *
- ***********************************************************************
- *
  * DISCRETE_ASWITCH     - Node switch function, output node is same
  *                        as input when CTRL is above threshold.
  *
@@ -1285,8 +1207,6 @@
  *
  *  Always enabled, NODE_10 switches output to be either NODE_90 or
  *  constant value 5.0. Switch==0 inp0=output else inp1=output
- *
- ***********************************************************************
  *
  * DISCRETE_TRANSFORMn - Node arithmatic logic (postfix arithmatic)
  *     (n=2,3,4,5)
@@ -1345,12 +1265,8 @@
  *
  * EXAMPLES: see Polaris
  *
- ***********************************************************************
- =======================================================================
  * from from disc_mth.c
  * Component specific modules
- =======================================================================
- ***********************************************************************
  *
  * DISCRETE_COMP_ADDER - Selecatable parallel component adder.
  *                       The total netlist out will be the parallel sum of all
@@ -1381,8 +1297,6 @@
  *     DISC_COMP_P_RESISTOR  - parallel resistors
  *
  * EXAMPLES: see Hit Me
- *
- ***********************************************************************
  *
  * DISCRETE_DAC_R1 - R1 ladder DAC with cap smoothing and external bias
  *
@@ -1426,10 +1340,7 @@
  *
  * EXAMPLES: see Fire Truck, Monte Carlo, Super Bug, Polaris
  *
- ***********************************************************************
- *
  * DISCRETE_DIODE_MIXER - mixes inputs through diodes
- *
  *
  *    input 0 >----|>|---.
  *                       |
@@ -1451,8 +1362,6 @@
  *                           ...)
  *
  * EXAMPLES: see
- *
- ***********************************************************************
  *
  * DISCRETE_INTEGRATE - Various Integration circuits
  *
@@ -1489,10 +1398,7 @@
  *               |       |
  *              gnd     gnd
  *
- *
  * EXAMPLES: see Tank8
- *
- *          --------------------------------------------------
  *
  *     DISC_INTEGRATE_OP_AMP_1 | DISC_OP_AMP_IS_NORTON
  *
@@ -1508,8 +1414,6 @@
  *                             |/
  *
  * EXAMPLES: see
- *
- *          --------------------------------------------------
  *
  *     DISC_INTEGRATE_OP_AMP_2 | DISC_OP_AMP_IS_NORTON
  *
@@ -1535,8 +1439,6 @@
  *       see DISCRETE_OP_AMP_TRIG_VCA below.
  *
  * EXAMPLES: see Polaris
- *
- ***********************************************************************
  *
  * DISCRETE_MIXER - Mixes multiple input signals.
  *
@@ -1584,8 +1486,6 @@
  *
  * EXAMPLES: see Polaris, Super Bug
  *
- *          --------------------------------------------------
- *
  *     DISC_MIXER_IS_OP_AMP
  *
  *                                               cF
@@ -1607,8 +1507,6 @@
  * Note: rI is not always used and should then be 0.
  *
  * EXAMPLES: see Fire Truck, Monte Carlo
- *
- ***********************************************************************
  *
  * DISCRETE_OP_AMP_TRIG_VCA - Triggered Norton op amp voltage controlled amplifier.
  *                            This means the cap is rapidly charged thru r5 when F2=1.
@@ -1681,12 +1579,8 @@
  *
  * EXAMPLES: see Polaris
  *
- ***********************************************************************
- =======================================================================
  * from from disc_flt.c
  * Generic modules
- =======================================================================
- ***********************************************************************
  *
  * DISCRETE_FILTER1
  *
@@ -1701,8 +1595,6 @@
  *  Filter types: DISC_FILTER_LOWPASS,
  *                DISC_FILTER_HIGHPASS
  *                DISC_FILTER_BANDPASS
- *
- ***********************************************************************
  *
  * DISCRETE_FILTER2
  *
@@ -1721,12 +1613,8 @@
  *
  * Note: Damp = 1/Q
  *
- ***********************************************************************
- =======================================================================
  * from from disc_flt.c
  * Component specific modules
- =======================================================================
- ***********************************************************************
  *
  * DISCRETE_CRFILTER - Simple single pole CR filter network (vRef = 0)
  * DISCRETE_CRFILTER_VREF - Same but refrenced to vRef not 0V
@@ -1773,8 +1661,6 @@
  *
  *  (3dB cutoff is where the output power has dropped by 3dB ie Half)
  *
- ***********************************************************************
- *
  *  DISCRETE_OP_AMP_FILTER - Various Op Amp Filters.
  *
  *  Declaration syntax
@@ -1811,8 +1697,6 @@
  *                               |  | /
  *  vRef >-----------------------'  |/
  *
- *          --------------------------------------------------
- *
  *     DISC_OP_AMP_FILTER_IS_HIGH_PASS_1
  *          First Order High Pass Filter
  *
@@ -1826,8 +1710,6 @@
  * vRef >--ZZZZ--'               .--|+ /
  *                               |  | /
  *  vRef >-----------------------'  |/
- *
- *          --------------------------------------------------
  *
  *     DISC_OP_AMP_FILTER_IS_BAND_PASS_1
  *          First Order Band Pass Filter
@@ -1845,8 +1727,6 @@
  * vRef >--ZZZZ--'               .--|+ /
  *                               |  | /
  *  vRef >-----------------------'  |/
- *
- *          --------------------------------------------------
  *
  *     DISC_OP_AMP_FILTER_IS_BAND_PASS_1M
  *          Single Pole Multiple Feedback Band Pass Filter
@@ -1867,8 +1747,6 @@
  *
  * EXAMPLES: see Tank 8, Atari Baseball, Monte Carlo
  *
- *          --------------------------------------------------
- *
  *     DISC_OP_AMP_FILTER_IS_HIGH_PASS_0 | DISC_OP_AMP_IS_NORTON
  *          Basic Norton High Pass Filter
  *
@@ -1882,10 +1760,8 @@
  *                               .--|+ /
  *                     r4        |  | /
  *  vRef >------------ZZZZ-------'  |/
-  *
+ *
  * EXAMPLES: see Polaris
-*
- *          --------------------------------------------------
  *
  *     DISC_OP_AMP_FILTER_IS_BAND_PASS_0 | DISC_OP_AMP_IS_NORTON
  *          Basic Norton Band Pass Filter
@@ -1904,8 +1780,6 @@
  *  vRef >--------------------------------ZZZZ----'
  *
  * EXAMPLES: see Polaris
- *
- ***********************************************************************
  *
  * DISCRETE_RCDISC - Simple single pole RC discharge network
  *
@@ -1935,8 +1809,6 @@
  *
  *  When enabled by NODE_10, C discharges from 10v as indicated by RC
  *  of 100R & 1uF.
- *
- ***********************************************************************
  *
  * DISCRETE_RCDISC2  - Switched input RC discharge network
  *
@@ -1974,8 +1846,6 @@
  *  as dictated by R0/C & R1/C combos respectively
  *  of 100R & 1uF.
  *
- ***********************************************************************
- *
  * DISCRETE_RCDISC3 - RC discharge network
  *
  *                        .-----------------.
@@ -2009,8 +1879,6 @@
  *  of 100R & 1uF.
  *
  * EXAMPLES: see Tank8
- *
- ***********************************************************************
  *
  * DISCRETE_RCDISC4 - RC discharge networks triggered by logic levels
  *
@@ -2049,8 +1917,6 @@
  *
  * EXAMPLES: see Phoenix
  *
- *          --------------------------------------------------
- *
  *  Type: 2
  *
  *      5V >---.                                    .------.
@@ -2069,8 +1935,6 @@
  *
  * EXAMPLES: see
  *
- *          --------------------------------------------------
- *
  *  Type: 3
  *
  *      5V >---.                                     .------.
@@ -2086,10 +1950,7 @@
  *                                 gnd        |
  *                                           gnd
  *
- *
  * EXAMPLES: see
- *
- ***********************************************************************
  *
  * DISCRETE_RCDISC5 - Diode in series with R//C
  *
@@ -2122,8 +1983,6 @@
  *  of 100R & 1uF.
  *
  *  EXAMPLES: see Spiders
- *
- ***********************************************************************
  *
  * DISCRETE_RCFILTER - Simple single pole RC filter network (vRef = 0)
  * DISCRETE_RCFILTER_VREF - Same but refrenced to vRef not 0V
@@ -2172,12 +2031,8 @@
  *
  * EXAMPLES: see Polaris
  *
- ***********************************************************************
- =======================================================================
  * from from disc_flt.c
  * Component specific modules
- =======================================================================
- ***********************************************************************
  *
  * DISCRETE_555_ASTABLE    - NE555 Chip simulation (astable mode).
  * DISCRETE_555_ASTABLE_CV - NE555 Chip simulation (astable mode) with CV control.
@@ -2281,8 +2136,6 @@
  *
  * EXAMPLES: see Hit Me, Canyon Bomber, Sky Diver
  *
- ***********************************************************************
- *
  * DISCRETE_555_MSTABLE - NE555 Chip simulation (monostable mode)
  *                      - Triggered on falling edge.
  *
@@ -2333,8 +2186,6 @@
  *     DISC_555_OUT_CAP     - Output is Timing Capacitor 'C' voltage.
  *
  * EXAMPLES: see Frogs
- *
- ***********************************************************************
  *
  * DISCRETE_555_CC - Constant Current Controlled 555 Oscillator
  *                   Which works out to a VCO when R is fixed.
@@ -2417,8 +2268,6 @@
  *
  * EXAMPLES: see Fire Truck, Monte Carlo, Super Bug
  *
- ***********************************************************************
- *
  * DISCRETE_555_VCO1    - Op-Amp based 555 VCO circuit.
  * DISCRETE_555_VCO1_CV - Op-Amp based 555 VCO circuit with CV control.
  *
@@ -2459,8 +2308,6 @@
  *        The 'En' block can be a transistor or 4066 switch.  It connects
  *        r4 to ground when En is high.
  *
- ***********************************************************************
- *
  * DISCRETE_566 - NE566 VCO simulation.
  *
  *                       vPlus
@@ -2499,11 +2346,7 @@
  *     DISC_566_OUT_TRIANGLE - Pin 4 Triangle Wave Output
  *     DISC_566_OUT_LOGIC    - Internal Flip/Flop Output
  *
- ***********************************************************************
- =======================================================================
  * Debugging modules.
- =======================================================================
- ***********************************************************************
  *
  * DISCRETE_CSVLOGx - Dump n nodes into a csv (comma separated value) file
  *
@@ -2523,8 +2366,6 @@
  *
  *  This can be used to monitor how multiple nodes relate to each other.
  *  The resulting file can be imported to a spreadsheet.
- *
- ************************************************************************
  *
  * DISCRETE_WAVELOG - Dump nodes into a wav file
  *
@@ -2551,11 +2392,7 @@
  *  When logging nodes that are voltage levels, you may want to use a
  *  gain of 1000.  This will make the wav sample level reflect milli-volts.
  *
- ************************************************************************
- =======================================================================
  * Must be last module.
- =======================================================================
- ***********************************************************************
  *
  * DISCRETE_OUTPUT - Single output node to Mame mixer and output
  *
@@ -2576,15 +2413,8 @@
  *  Output stream will be generated from the NODE_02 output stream * 1000.
  *
  *  Multiple outputs can be used up to DISCRETE_MAX_OUTPUTS.
- *
- ************************************************************************/
+ */
 
-
-/*************************************
- *
- *  Core constants
- *
- *************************************/
 
 #define DISCRETE_MAX_NODES				300
 #define DISCRETE_MAX_INPUTS				10
@@ -2593,12 +2423,6 @@
 #define DISCRETE_MAX_CSVLOGS			10
 
 
-
-/*************************************
- *
- *  Node-specific constants
- *
- *************************************/
 
 #define DEFAULT_TTL_V_LOGIC_1	3.4
 
@@ -2624,7 +2448,7 @@
 #define DISC_OUT_HAS_XTIME		0x20
 
 /* Function possibilities for the LFSR feedback nodes */
-/* 2 inputs, one output                               */
+/* 2 inputs, one output */
 #define DISC_LFSR_XOR					0
 #define DISC_LFSR_OR					1
 #define DISC_LFSR_AND					2
@@ -2662,9 +2486,9 @@
 #define DISC_MIXER_IS_RESISTOR			0
 #define DISC_MIXER_IS_OP_AMP			1
 
-#define DISC_MIXER_IS_OP_AMP_WITH_RI 	2	// Used only internally.  Use DISC_MIXER_IS_OP_AMP
-#define DISC_MIXER_TYPE_MASK			3	// Used only internally.
-#define DISC_MIXER_HAS_R_NODE			4	// Used only internally.
+#define DISC_MIXER_IS_OP_AMP_WITH_RI 	2	/* Used only internally.  Use DISC_MIXER_IS_OP_AMP */
+#define DISC_MIXER_TYPE_MASK			3	/* Used only internally. */
+#define DISC_MIXER_HAS_R_NODE			4	/* Used only internally. */
 
 /* Triggered Op Amp Functions */
 enum
@@ -2683,8 +2507,8 @@ enum
 
 /* Common Op Amp Flags and values */
 #define DISC_OP_AMP_IS_NORTON	0x01
-#define OP_AMP_NORTON_VBE		0.5		// This is the norton junction voltage. Used only internally.
-#define OP_AMP_VP_RAIL_OFFSET	1.5		// This is how close an op-amp can get to the vP rail. Used only internally.
+#define OP_AMP_NORTON_VBE		0.5		/* This is the norton junction voltage. Used only internally. */
+#define OP_AMP_VP_RAIL_OFFSET	1.5		/* This is how close an op-amp can get to the vP rail. Used only internally. */
 
 /* Integrate options */
 #define DISC_INTEGRATE_OP_AMP_1	0x00
@@ -2698,7 +2522,7 @@ enum
 #define DISC_OP_AMP_FILTER_IS_HIGH_PASS_0	0x40
 #define DISC_OP_AMP_FILTER_IS_BAND_PASS_0	0x50
 
-#define DISC_OP_AMP_FILTER_TYPE_MASK		(0xf0 | DISC_OP_AMP_IS_NORTON)	// Used only internally.
+#define DISC_OP_AMP_FILTER_TYPE_MASK		(0xf0 | DISC_OP_AMP_IS_NORTON)	/* Used only internally. */
 
 /* Op Amp Oscillator Flags */
 #define DISC_OP_AMP_OSCILLATOR_1			0x00
@@ -2706,8 +2530,8 @@ enum
 #define DISC_OP_AMP_OSCILLATOR_OUT_CAP		0x00
 #define DISC_OP_AMP_OSCILLATOR_OUT_SQW		0x02
 
-#define DISC_OP_AMP_OSCILLATOR_TYPE_MASK	(0xf0 | DISC_OP_AMP_IS_NORTON)	// Used only internally.
-#define DISC_OP_AMP_OSCILLATOR_VCO_MASK		0x80	// Used only internally.
+#define DISC_OP_AMP_OSCILLATOR_TYPE_MASK	(0xf0 | DISC_OP_AMP_IS_NORTON)	/* Used only internally. */
+#define DISC_OP_AMP_OSCILLATOR_VCO_MASK		0x80	/* Used only internally. */
 
 /* Schmitt Oscillator Options */
 #define DISC_SCHMITT_OSC_IN_IS_LOGIC	0x00
@@ -2718,8 +2542,11 @@ enum
 #define DISC_SCHMITT_OSC_ENAB_IS_OR		0x04
 #define DISC_SCHMITT_OSC_ENAB_IS_NOR	0x06
 
-#define DISC_SCHMITT_OSC_ENAB_MASK		0x06	/* Bits that define output enable type.
-                                                 * Used only internally in module. */
+#define DISC_SCHMITT_OSC_ENAB_MASK		0x06
+/*
+ * Bits that define output enable type.
+ * Used only internally in module.
+ */
 
 /* 555 Common output flags */
 #define DISC_555_OUT_DC					0x00
@@ -2737,8 +2564,11 @@ enum
 #define DISC_555_OUT_COUNT_F_X			0x06
 #define DISC_555_OUT_COUNT_R_X			0x07
 
-#define DISC_555_OUT_MASK				0x07	/* Bits that define output type.
-                                                 * Used only internally in module. */
+#define DISC_555_OUT_MASK				0x07
+/*
+ * Bits that define output type.
+ * Used only internally in module.
+ */
 
 #define DISC_555_ASTABLE_HAS_FAST_CHARGE_DIODE		0x80
 #define DISCRETE_555_CC_TO_DISCHARGE_PIN			0x00
@@ -2752,8 +2582,11 @@ enum
 #define DISC_566_OUT_TRIANGLE			0x10	/* Triangle waveform */
 #define DISC_566_OUT_LOGIC				0x20	/* 0/1 logic output */
 
-#define DISC_566_OUT_MASK				0x30	/* Bits that define output type.
-                                                 * Used only internally in module. */
+#define DISC_566_OUT_MASK				0x30
+/*
+ * Bits that define output type.
+ * Used only internally in module.
+ */
 
 /* Oneshot types */
 #define DISC_ONESHOT_FEDGE				0x00
@@ -2766,12 +2599,10 @@ enum
 #define DISC_OUT_ACTIVE_HIGH			0x00
 
 #define DISC_CD4066_THRESHOLD           2.75
-/*************************************
- *
- *  The discrete sound blocks as
- *  defined in the drivers
- *
- *************************************/
+/*
+ * The discrete sound blocks as
+ * defined in the drivers
+ */
 
 struct discrete_sound_block
 {
@@ -2785,12 +2616,6 @@ struct discrete_sound_block
 };
 
 
-/*************************************
- *
- *  Discrete module definition
- *
- *************************************/
-
 struct node_description;
 struct discrete_module
 {
@@ -2802,12 +2627,6 @@ struct discrete_module
 };
 
 
-
-/*************************************
- *
- *  Internal structure of a node
- *
- *************************************/
 
 struct node_description
 {
@@ -2826,12 +2645,6 @@ struct node_description
 };
 
 
-
-/*************************************
- *
- *  Node-specific struct types
- *
- *************************************/
 
 struct discrete_lfsr_desc
 {
@@ -2866,7 +2679,7 @@ struct discrete_op_amp_osc_info
 	double	r7;
 	double	r8;
 	double	c;
-	double	vP;		// Op amp B+
+	double	vP;		/* Op amp B+ */
 };
 
 
@@ -2879,39 +2692,39 @@ struct discrete_schmitt_osc_desc
 	double	rIn;
 	double	rFeedback;
 	double	c;
-	double	trshRise;	// voltage that triggers the gate input to go high (vGate) on rise
-	double	trshFall;	// voltage that triggers the gate input to go low (0V) on fall
-	double	vGate;		// the output high voltage of the gate that gets fedback through rFeedback
-	int		options;	// bitmaped options
+	double	trshRise;	/* voltage that triggers the gate input to go high (vGate) on rise */
+	double	trshFall;	/* voltage that triggers the gate input to go low (0V) on fall */
+	double	vGate;		/* the output high voltage of the gate that gets fedback through rFeedback */
+	int		options;	/* bitmaped options */
 };
 
 
 struct discrete_comp_adder_table
 {
 	int		type;
-	double	cDefault;				// Default componet.  0 if not used.
+	double	cDefault;				/* Default componet.  0 if not used. */
 	int		length;
-	double	c[DISC_LADDER_MAXRES];	// Componet table
+	double	c[DISC_LADDER_MAXRES];	/* Componet table */
 };
 
 
 struct discrete_dac_r1_ladder
 {
-	int		ladderLength;		// 2 to DISC_LADDER_MAXRES.  1 would be useless.
-	double	r[DISC_LADDER_MAXRES];	// Don't use 0 for valid resistors.  That is a short.
-	double	vBias;			// Voltage Bias resistor is tied to (0 = not used)
-	double	rBias;			// Additional resistor tied to vBias (0 = not used)
-	double	rGnd;			// Resistor tied to ground (0 = not used)
-	double	cFilter;		// Filtering cap (0 = not used)
+	int		ladderLength;		/* 2 to DISC_LADDER_MAXRES.  1 would be useless. */
+	double	r[DISC_LADDER_MAXRES];	/* Don't use 0 for valid resistors.  That is a short. */
+	double	vBias;			/* Voltage Bias resistor is tied to (0 = not used) */
+	double	rBias;			/* Additional resistor tied to vBias (0 = not used) */
+	double	rGnd;			/* Resistor tied to ground (0 = not used) */
+	double	cFilter;		/* Filtering cap (0 = not used) */
 };
 
 
 struct discrete_integrate_info
 {
 	int		type;
-	double	r1;		// r1a + r1b
-	double	r2;		// r2a + r2b
-	double	r3;		// r3a + r3b
+	double	r1;		/* r1a + r1b */
+	double	r2;		/* r2a + r2b */
+	double	r3;		/* r3a + r3b */
 	double	c;
 	double	v1;
 	double	vP;
@@ -2925,23 +2738,23 @@ struct discrete_integrate_info
 struct discrete_mixer_desc
 {
 	int		type;
-	double	r[DISC_MAX_MIXER_INPUTS];	// static input resistance values.  These are in series with rNode, if used.
-	int		rNode[DISC_MAX_MIXER_INPUTS];	// variable resistance nodes, if needed.  0 if not used.
+	double	r[DISC_MAX_MIXER_INPUTS];	/* static input resistance values.  These are in series with rNode, if used. */
+	int		rNode[DISC_MAX_MIXER_INPUTS];	/* variable resistance nodes, if needed.  0 if not used. */
 	double	c[DISC_MAX_MIXER_INPUTS];
 	double	rI;
 	double	rF;
 	double	cF;
 	double	cAmp;
 	double	vRef;
-	double	gain;				// Scale value to get output close to +/- 32767
+	double	gain;				/* Scale value to get output close to +/- 32767 */
 };
 
 
 struct discrete_op_amp_tvca_info
 {
 	double	r1;
-	double	r2;		// r2a + r2b
-	double	r3;		// r3a + r3b
+	double	r2;		/* r2a + r2b */
+	double	r3;		/* r3a + r3b */
 	double	r4;
 	double	r5;
 	double	r6;
@@ -2986,31 +2799,31 @@ struct discrete_op_amp_filt_info
 
 struct discrete_555_desc
 {
-	int		options;		// bit mapped options
-	double	v555;			// B+ voltage of 555
-	double	v555high;		// High output voltage of 555 (Usually v555 - 1.2V)
-	double	threshold555;	// normally 2/3 of v555
-	double	trigger555;		// normally 1/3 of v555
+	int		options;		/* bit mapped options */
+	double	v555;			/* B+ voltage of 555 */
+	double	v555high;		/* High output voltage of 555 (Usually v555 - 1.2V) */
+	double	threshold555;	/* normally 2/3 of v555 */
+	double	trigger555;		/* normally 1/3 of v555 */
 };
 
 
 struct discrete_555_cc_desc
 {
-	int		options;		// bit mapped options
-	double	v555;			// B+ voltage of 555
-	double	v555high;		// High output voltage of 555 (Usually v555 - 1.2V)
-	double	threshold555;	// normally 2/3 of v555
-	double	trigger555;		// normally 1/3 of v555
-	double	vCCsource;		// B+ voltage of the Constant Current source
-	double	vCCjunction;	// The voltage drop of the Constant Current source transitor (0 if Op Amp)
+	int		options;		/* bit mapped options */
+	double	v555;			/* B+ voltage of 555 */
+	double	v555high;		/* High output voltage of 555 (Usually v555 - 1.2V) */
+	double	threshold555;	/* normally 2/3 of v555 */
+	double	trigger555;		/* normally 1/3 of v555 */
+	double	vCCsource;		/* B+ voltage of the Constant Current source */
+	double	vCCjunction;	/* The voltage drop of the Constant Current source transitor (0 if Op Amp) */
 };
 
 
 struct discrete_566_desc
 {
-	int		options;	// bit mapped options
-	double	vPlus;		// B+ voltage of 566
-	double	vNeg;		// B- voltage of 566
+	int		options;	/* bit mapped options */
+	double	vPlus;		/* B+ voltage of 566 */
+	double	vNeg;		/* B- voltage of 566 */
 };
 
 
@@ -3027,12 +2840,6 @@ struct discrete_adsr
 };
 
 
-
-/*************************************
- *
- *  The node numbers themselves
- *
- *************************************/
 
 enum { NODE_00=0x40000000
               , NODE_01, NODE_02, NODE_03, NODE_04, NODE_05, NODE_06, NODE_07, NODE_08, NODE_09,
@@ -3075,17 +2882,15 @@ enum { NODE_00=0x40000000
 
 
 
-/*************************************
+/*
+ * Enumerated values for Node types
+ * in the simulation
  *
- *  Enumerated values for Node types
- *  in the simulation
- *
- *      DSS - Discrete Sound Source
- *      DST - Discrete Sound Transform
- *      DSD - Discrete Sound Device
- *      DSO - Discrete Sound Output
- *
- *************************************/
+ *     DSS - Discrete Sound Source
+ *     DST - Discrete Sound Transform
+ *     DSD - Discrete Sound Device
+ *     DSO - Discrete Sound Output
+ */
 
 enum
 {
@@ -3149,7 +2954,7 @@ enum
 	DST_MIXER,			/* Final Mixing Stage */
 	DST_TVCA_OP_AMP,	/* Triggered Op Amp Voltage controlled  amplifier circuits */
 	DST_VCA,			/* IC Voltage controlled  amplifiers */
-//  DST_DELAY,          /* Phase shift/Delay line */
+/* DST_DELAY, Phase shift/Delay line */
 
 	/* from disc_flt.c */
 	/* generic modules */
@@ -3190,12 +2995,10 @@ enum
 
 
 
-/*************************************
- *
- *  Encapsulation macros for defining
- *  your simulation
- *
- *************************************/
+/*
+ * Encapsulation macros for defining
+ * your simulation
+ */
 
 #define DISCRETE_SOUND_START(STRUCTURENAME) struct discrete_sound_block STRUCTURENAME[] = {
 #define DISCRETE_SOUND_END                                              { NODE_00, DSS_NULL     , 0, { NODE_NC }, { 0 } ,NULL  ,"End Marker" }  };
@@ -3338,12 +3141,6 @@ enum
 #define DISCRETE_OUTPUT(OPNODE,GAIN)                               { NODE_SPECIAL, DSO_OUTPUT   , 2, { OPNODE,NODE_NC }, { 0,GAIN }, NULL, "Output Node" },
 
 
-
-/*************************************
- *
- *  Interface to the external world
- *
- *************************************/
 
 struct node_description *discrete_find_node(void *chip, int node);
 

@@ -36,7 +36,7 @@ int pc1350_ina(void)
 		if (PC1350_KEY_COMMA) data|=8;
 		if (PC1350_KEY_SML) data|=0x10;
 		if (PC1350_KEY_DEF) data|=0x20;
-		// not sure if both shifts are wired to the same contacts
+		/* not sure if both shifts are wired to the same contacts */
 		if (PC1350_KEY_LSHIFT||PC1350_KEY_RSHIFT) data|=0x40;
 	}
 	if (t&2) {
@@ -85,7 +85,7 @@ int pc1350_ina(void)
 		if (PC1350_KEY_T) data|=0x40;
 	}
 	if (outa&1) {
-//		if (PC1350_KEY_1) data|=2; //?
+/* if (PC1350_KEY_1) data|=2; //? */
 		if (PC1350_KEY_INS) data|=4;
 		if (PC1350_KEY_DEL) data|=8;
 		if (PC1350_KEY_N) data|=0x10;
@@ -93,7 +93,7 @@ int pc1350_ina(void)
 		if (PC1350_KEY_Y) data|=0x40;
 	}
 	if (outa&2) {
-//		if (PC1350_KEY_2) data|=4; //?
+/* if (PC1350_KEY_2) data|=4; //? */
 		if (PC1350_KEY_MODE) data|=8;
 		if (PC1350_KEY_M) data|=0x10;
 		if (PC1350_KEY_J) data|=0x20;
@@ -116,7 +116,7 @@ int pc1350_ina(void)
 	}
 	if (PC1350_KEY_OFF&&(outa&0xc0) ) data|=0xc0;
 
-	// missing lshift
+	/* missing lshift */
 	
 	return data;
 }
@@ -132,7 +132,9 @@ bool pc1350_brk(void)
 	return PC1350_KEY_BRK;
 }
 
-/* currently enough to save the external ram */
+/**
+ * Currently enough to save the external ram
+ */
 NVRAM_HANDLER( pc1350 )
 {
 	UINT8 *ram=memory_region(REGION_CPU1)+0x2000,

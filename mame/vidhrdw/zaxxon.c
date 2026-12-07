@@ -1,19 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria,Stephane Humbert
 /*
-
-    SEGA Zaxxon Hardware - Video
-
-    TODO:
-
-    - get rid of zaxxon_vid_type
-    - draw backgrounds as tilemaps
-    - convert skewing to use tilemap scrolling?
-    - zaxxon fg tilemap color calculation
-    - fix background size bug
-    - clean up background functions
-
-*/
+ * SEGA Zaxxon Hardware - Video
+ *
+ * TODO:
+ *
+ * - get rid of zaxxon_vid_type
+ * - draw backgrounds as tilemaps
+ * - convert skewing to use tilemap scrolling?
+ * - zaxxon fg tilemap color calculation
+ * - fix background size bug
+ * - clean up background functions
+ */
 
 #include "driver.h"
 
@@ -32,28 +30,26 @@ int zaxxon_vid_type;	/* set by init_machine; 0 = zaxxon; 1 = congobongo */
 
 static tilemap *fg_tilemap;
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Zaxxon has one 256x8 palette PROM and one 256x4 PROM which contains the
-  color codes to use for characters on a per row/column basis (groups of
-  of 4 characters in the same row).
-  Congo Bongo has similar hardware, but it has color RAM instead of the
-  lookup PROM.
-
-  The palette PROM is connected to the RGB output this way:
-
-  bit 7 -- 220 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-        -- 220 ohm resistor  -- GREEN
-        -- 470 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 220 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-  bit 0 -- 1  kohm resistor  -- RED
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Zaxxon has one 256x8 palette PROM and one 256x4 PROM which contains the
+ * color codes to use for characters on a per row/column basis (groups of
+ * of 4 characters in the same row).
+ * Congo Bongo has similar hardware, but it has color RAM instead of the
+ * lookup PROM.
+ *
+ * The palette PROM is connected to the RGB output this way:
+ *
+ * bit 7 -- 220 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ *       -- 220 ohm resistor  -- GREEN
+ *       -- 470 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 220 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ * bit 0 -- 1  kohm resistor  -- RED
+ */
 PALETTE_INIT( zaxxon )
 {
 	int i;
@@ -173,7 +169,7 @@ static void zaxxon_get_fg_tile_info(int tile_index)
 	int sx = tile_index % 32;
 	int code = videoram[tile_index];
 	int color = (color_codes[sx + 32 * (sy / 4)] & 0x0f) + 16 * (*zaxxon_char_color_bank & 1);
-	// not sure about the color code calculation - char_color_bank is used only in test mode
+	/* not sure about the color code calculation - char_color_bank is used only in test mode */
 
 	SET_TILE_INFO(0, code, color, 0);
 }
@@ -285,8 +281,9 @@ VIDEO_UPDATE( zaxxon )
 	tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
 }
 
-/* Razzmatazz */
-
+/**
+ * Razzmatazz
+ */
 static void razmataz_get_fg_tile_info(int tile_index)
 {
 	int code = videoram[tile_index];
@@ -371,8 +368,9 @@ VIDEO_UPDATE( ixion )
 	zaxxon_draw_sprites(bitmap, cliprect);
 }
 
-/* Congo Bongo */
-
+/**
+ * Congo Bongo
+ */
 static void congo_get_fg_tile_info(int tile_index)
 {
 	int code = videoram[tile_index];
@@ -401,13 +399,15 @@ static void congo_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 {
 	int offs;
 	int i;
-	static unsigned int sprpri[0x100]; /* this really should not be more
-                                    * than 0x1e, but I did not want to check
-                                    * for 0xff which is set when sprite is off
-                                    * -V-
-                                    */
+	static unsigned int sprpri[0x100];
+	/*
+	 * this really should not be more
+	 * than 0x1e, but I did not want to check
+	 * for 0xff which is set when sprite is off
+	 * -V-
+	 */
 
-	/* Sprites actually start at 0xff * [0xc031], it seems to be static tho'*/
+	/* Sprites actually start at 0xff * [0xc031], it seems to be static tho' */
 	/* The number of active sprites is stored at 0xc032 */
 
 	for (offs = 0x1e * 0x20; offs >= 0x00; offs -= 0x20)
@@ -447,8 +447,9 @@ VIDEO_UPDATE( congo )
 	tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
 }
 
-/* Future Spy */
-
+/**
+ * Future Spy
+ */
 static void futspy_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 {
 	int offs;

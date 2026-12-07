@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* vidhrdw/spbactn.c - see drivers/spbactn.c for more info */
+/*
+ * See drivers/spbactn.c for more info
+ */
 /* rather similar to galspnbl.c */
 
 #include "driver.h"
@@ -8,7 +10,9 @@
 extern UINT16 *spbactn_bgvideoram, *spbactn_fgvideoram, *spbactn_spvideoram;
 static mame_bitmap *tile_bitmap_bg, *tile_bitmap_fg;
 
-/* mix & blend the paletted 16-bit tile and sprite bitmaps into an RGB 32-bit bitmap */
+/**
+ * Mix & blend the paletted 16-bit tile and sprite bitmaps into an RGB 32-bit bitmap
+ */
 static void blendbitmaps(
 		mame_bitmap *dest,mame_bitmap *src1,mame_bitmap *src2,
 		int sx,int sy,const rectangle *clip)
@@ -104,7 +108,9 @@ static void blendbitmaps(
 	}
 }
 
-/* from gals pinball (which was in turn from ninja gaiden) */
+/**
+ * From gals pinball (which was in turn from ninja gaiden)
+ */
 static int draw_sprites(mame_bitmap *bitmap, int priority)
 {
 	static const UINT8 layout[8][8] =

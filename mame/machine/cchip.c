@@ -1,43 +1,37 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail, Nicola Salmoria
-/***************************************************************************
-
-   cchip.c
-
-This file contains routines to interface with the Taito Controller Chip
-(or "Command Chip") version 1. It's currently used by Superman and Mega
-Blast. [Further cchip emulation is in machine/rainbow.c, machine/volfied.c,
-drivers/opwolf.c]
-
-According to Richard Bush, the C-Chip is an encrypted Z80 which communicates
-with the main board as a protection feature.
-
-
-Superman (revised SJ 060601)
---------
-
-In Superman, the C-chip's main purpose is to handle player inputs and
-coins and pass commands along to the sound chip.
-
-The 68k queries the c-chip, which passes back $100 bytes of 68k code which
-are then executed in RAM. To get around this, we hack in our own code to
-communicate with the sound board, since we are familiar with the interface
-as it's used in Rastan and Super Space Invaders '91.
-
-It is believed that the NOPs in the 68k code are there to supply the
-necessary cycles to the cchip to switch banks.
-
-This code requires that the player & coin inputs be in input ports 2-4.
-
-
-Mega Blast
-----------
-
-C-Chip simply used as RAM, the game doesn't even bother to change banks.
-It does read the chip id though. The dump is confirmed to be from an
-original board.
-
-***************************************************************************/
+/*
+ *    cchip.c
+ *
+ * This file contains routines to interface with the Taito Controller Chip
+ * (or "Command Chip") version 1. It's currently used by Superman and Mega
+ * Blast. [Further cchip emulation is in machine/rainbow.c, machine/volfied.c,
+ * drivers/opwolf.c]
+ *
+ * According to Richard Bush, the C-Chip is an encrypted Z80 which communicates
+ * with the main board as a protection feature.
+ *
+ * Superman (revised SJ 060601)
+ *
+ * In Superman, the C-chip's main purpose is to handle player inputs and
+ * coins and pass commands along to the sound chip.
+ *
+ * The 68k queries the c-chip, which passes back $100 bytes of 68k code which
+ * are then executed in RAM. To get around this, we hack in our own code to
+ * communicate with the sound board, since we are familiar with the interface
+ * as it's used in Rastan and Super Space Invaders '91.
+ *
+ * It is believed that the NOPs in the 68k code are there to supply the
+ * necessary cycles to the cchip to switch banks.
+ *
+ * This code requires that the player & coin inputs be in input ports 2-4.
+ *
+ * Mega Blast
+ *
+ * C-Chip simply used as RAM, the game doesn't even bother to change banks.
+ * It does read the chip id though. The dump is confirmed to be from an
+ * original board.
+ */
 
 #include "driver.h"
 #include "includes/taito_f2.h"
@@ -46,8 +40,10 @@ static UINT16 current_bank = 0;
 
 static UINT8 cc_port = 0;
 
-/* This code for sound communication is a hack, it will not be
-   identical to the code derived from the real c-chip */
+/*
+ * This code for sound communication is a hack, it will not be
+ * identical to the code derived from the real c-chip
+ */
 
 static UINT8 superman_code[40] =
 {

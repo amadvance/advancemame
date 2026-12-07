@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Carlos A. Lozano
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -70,28 +66,23 @@ PALETTE_INIT( cop01 )
 
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_bg_tile_info(int tile_index)
 {
 	int tile = cop01_bgvideoram[tile_index];
 	int attr = cop01_bgvideoram[tile_index+0x800];
 	int pri  = (attr & 0x80) >> 7;
 
-	/* kludge: priority is not actually pen based, but color based. Since the
-     * game uses a lookup table, the two are not the same thing.
-     * Palette entries with bits 2&3 set have priority over sprites.
-     * tilemap.c can't handle that yet, so I'm cheating, because I know that
-     * color codes using the second row of the lookup table don't use palette
-     * entries 12-15.
-     * The only place where this has any effect is the beach at the bottom of
-     * the screen right at the beginning of mightguy. cop01 doesn't seem to
-     * use priority at all.
-     */
+	/*
+	 * kludge: priority is not actually pen based, but color based. Since the
+	 * game uses a lookup table, the two are not the same thing.
+	 * Palette entries with bits 2&3 set have priority over sprites.
+	 * tilemap.c can't handle that yet, so I'm cheating, because I know that
+	 * color codes using the second row of the lookup table don't use palette
+	 * entries 12-15.
+	 * The only place where this has any effect is the beach at the bottom of
+	 * the screen right at the beginning of mightguy. cop01 doesn't seem to
+	 * use priority at all.
+	 */
 	if (attr & 0x10) pri = 0;
 
 	SET_TILE_INFO(1,tile + ((attr & 0x03) << 8),(attr & 0x1c) >> 2,TILE_SPLIT(pri));
@@ -105,12 +96,9 @@ static void get_fg_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( cop01 )
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info,tilemap_scan_rows,TILEMAP_SPLIT,      8,8,64,32);
@@ -129,12 +117,6 @@ VIDEO_START( cop01 )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( cop01_background_w )
 {
@@ -156,17 +138,18 @@ WRITE8_HANDLER( cop01_foreground_w )
 
 WRITE8_HANDLER( cop01_vreg_w )
 {
-	/*  0x40: --xx---- sprite bank, coin counters, flip screen
-     *        -----x-- flip screen
-     *        ------xx coin counters
-     *  0x41: xxxxxxxx xscroll
-     *  0x42: ---xx--- ? matches the bg tile color most of the time, but not
-     *                 during level transitions. Maybe sprite palette bank?
-     *                 (the four banks in the PROM are identical)
-     *        ------x- unused (xscroll overflow)
-     *        -------x msb xscroll
-     *  0x43: xxxxxxxx yscroll
-     */
+	/*
+	 * 0x40: --xx---- sprite bank, coin counters, flip screen
+	 *       -----x-- flip screen
+	 *       ------xx coin counters
+	 * 0x41: xxxxxxxx xscroll
+	 * 0x42: ---xx--- ? matches the bg tile color most of the time, but not
+	 *                during level transitions. Maybe sprite palette bank?
+	 *                (the four banks in the PROM are identical)
+	 *       ------x- unused (xscroll overflow)
+	 *       -------x msb xscroll
+	 * 0x43: xxxxxxxx yscroll
+	 */
 	mightguy_vreg[offset] = data;
 
 	if (offset == 0)
@@ -179,12 +162,6 @@ WRITE8_HANDLER( cop01_vreg_w )
 
 
 
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
-
 static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 {
 	int offs,code,attr,sx,sy,flipx,flipy,color;
@@ -193,10 +170,11 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 	{
 		code = spriteram[offs+1];
 		attr = spriteram[offs+2];
-		/* xxxx---- color
-         * ----xx-- flipy,flipx
-         * -------x msbx
-         */
+		/*
+		 * xxxx---- color
+		 * ----xx-- flipy,flipx
+		 * -------x msbx
+		 */
 		color = attr>>4;
 		flipx = attr & 0x04;
 		flipy = attr & 0x08;

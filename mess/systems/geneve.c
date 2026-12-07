@@ -1,203 +1,196 @@
 // license:LGPL-2.1+
 // copyright-holders:Michael Zapf
 /*
-	MESS Driver for the Myarc Geneve 9640.
-	Raphael Nabet, 2003.
-
-	The Geneve has two operation modes.  One is compatible with the TI-99/4a,
-	the other is not.
-
-
-	General architecture:
-
-	TMS9995@12MHz (including 256 bytes of on-chip 16-bit RAM and a timer),
-	V9938, SN76496 (compatible with TMS9919), TMS9901, MM58274 RTC, 512 kbytes
-	of 1-wait-state CPU RAM (expandable to almost 2 Mbytes), 32 kbytes of
-	0-wait-state CPU RAM (expandable to 64 kbytes), 128 kbytes of VRAM
-	(expandable to 192 kbytes).
-
-
-	Memory map:
-
-	64-kbyte CPU address space is mapped to a 2-Mbyte virtual address space.
-	8 8-kbyte pages are available simultaneously, out of a total of 256.
-
-	Page map (regular console):
-	>00->3f: 512kbytes of CPU RAM (pages >36 and >37 are used to emulate
-	  cartridge CPU ROMs in ti99 mode, and pages >38 through >3f are used to
-	  emulate console and cartridge GROMs in ti99 mode)
-	>40->7f: optional Memex RAM (except >7a and >7c that are mirrors of >ba and
-	  >bc?)
-	>80->b7: PE-bus space using spare address lines (AMA-AMC)?  Used by RAM
-		extension (Memex or PE-Bus 512k card).
-	>b8->bf: PE-bus space (most useful pages are >ba: DSR space and >bc: speech
-	  synthesizer page; other pages are used by RAM extension)
-	>c0->e7: optional Memex RAM
-	>e8->ef: 64kbytes of 0-wait-state RAM (with 32kbytes of SRAM installed,
-	  only even pages (>e8, >ea, >ec and >ee) are available)
-	>f0->f1: boot ROM
-	>f2->fe: optional Memex RAM? (except >fa and >fc that are mirrors of >ba
-	  and >bc?)
-	>ff: always empty?
-
-	Page map (genmod console):
-	>00->39, >40->b9, >bb, >bd->ef, f2->fe: Memex RAM (except >3a, >3c, >7a,
-	  >7c, >fa and >fc that are mirrors of >ba and >bc?) (I don't know if
-	  >e8->ef is on the Memex board or the Geneve motherboard)
-	>ba: DSR space
-	>bc: speech synthesizer space
-	>f0->f1: boot ROM
-	>ff: always empty?
-
-	>00->3f: switch-selectable(?): 512kbytes of onboard RAM (1-wait-state DRAM)
-	  or first 512kbytes of the Memex Memory board (0-wait-state SRAM).  The
-	  latter setting is incompatible with TI mode.
-
-	Note that >bc is actually equivalent to >8000->9fff on the /4a bus,
-	therefore the speech synthesizer is only available at offsets >1800->1bff
-	(read port) and >1c00->1fff (write port).  OTOH, if you installed a FORTI
-	sound card, it will be available in the same page at offsets >0400->7ff.
-
-
-	Unpaged locations (ti99 mode):
-	>8000->8007: memory page registers (>8000 for page 0, >8001 for page 1,
-	  etc.  register >8003 is ignored (this page is hard-wired to >36->37).
-	>8008: key buffer
-	>8009->800f: ???
-	>8010->801f: clock chip
-	>8400->9fff: sound, VDP, speech, and GROM registers (according to one
-	  source, the GROM and sound registers are only available if page >3
-	  is mapped in at location >c000 (register 6).  I am not sure the Speech
-	  registers are implemented, though I guess they are.)
-	Note that >8020->83ff is mapped to regular CPU RAM according to map
-	register 4.
-
-	Unpaged locations (native mode):
-	>f100: VDP data port (read/write)
-	>f102: VDP address/status port (read/write)
-	>f104: VDP port 2
-	>f106: VDP port 3
-	>f108->f10f: VDP mirror (used by Barry Boone's converted Tomy cartridges)
-	>f110->f117: memory page registers (>f110 for page 0, >f111 for page 1,
-	  etc.)
-	>f118: key buffer
-	>f119->f11f: ???
-	>f120: sound chip
-	>f121->f12f: ???
-	>f130->f13f: clock chip
-
-	Unpaged locations (tms9995 locations):
-	>f000->f0fb and >fffc->ffff: tms9995 RAM
-	>fffa->fffb: tms9995 timer register
-	Note: accessing tms9995 locations will also read/write corresponding paged
-	  locations.
-
-
-	GROM emulator:
-
-	The GPL interface is accessible only in TI99 mode.  GPL data is fetched
-	from pages >38->3f.  It uses a straight 16-bit address pointer.  The
-	address pointer is incremented when the read data and write data ports
-	are accessed, and when the second byte of the GPL address is written.  A
-	weird consequence of this is the fact that GPL data is always off by one
-	byte, i.e. GPL bytes 0, 1, 2... are stored in bytes 1, 2, 3... of pages 
-	>38->3f (byte 0 of page >38 corresponds to GPL address >ffff).
-
-	I think that I have once read that the geneve GROM emulator does not
-	emulate wrap-around within a GROM, i.e. address >1fff is followed by >2000
-	(instead of >0000 with a real GROM).
-
-	There are two ways to implement GPL address load and store.
-	One is maintaining 2 flags (one for address read and one for address write)
-	that tell if you are accessing address LSB: these flags must be cleared
-	whenever data is read, and the read flag must be cleared when the write
-	address port is written to.
-	The other is to shift the register and always read/write the MSByte of the
-	address pointer.  The LSByte is copied to the MSbyte when the address is
-	read, whereas the former MSByte is copied to the LSByte when the address is
-	written.  The address pointer must be incremented after the address is
-	written to.  It will not harm if it is incremented after the address is
-	read, provided the LSByte has been cleared.
-
-
-	Cartridge emulator:
-
-	The cartridge interface is in the >6000->7fff area.
-
-	If CRU bit @>F7C is set, the cartridge area is always mapped to virtual
-	page >36.  Writes in the >6000->6fff area are ignored if the CRU bit @>F7D
-	is 0, whereas writes in the >7000->7fff area are ignored if the CRU bit
-	@>F7E is 0.
-
-	If CRU bit @>F7C is clear, the cartridge area is mapped either to virtual
-	page >36 or to page >37 according to which page is currently selected.
-	Writing data to address >6000->7fff will select page >36 if A14 is 0,
-	>37 if A14 is 1.
-
-
-	CRU map:
-
-	Base >0000: tms9901
-	tms9901 pin assignment:
-	int1: external interrupt (INTA on PE-bus) (connected to tms9995 (int4/EC)*
-	  pin as well)
-	int2: VDP interrupt
-	int3-int7: joystick port inputs (fire, left, right, down, up)
-	int8: keyboard interrupt (asserted when key buffer full)
-	int9/p13: unused
-	int10/p12: third mouse button
-	int11/p11: clock interrupt?
-	int12/p10: INTB from PE-bus
-	int13/p9: (used as output)
-	int14/p8: unused
-	int15/p7: (used as output)
-	p0: PE-bus reset line
-	p1: VDP reset line
-	p2: joystick select (0 for joystick 1, 1 for joystick 2)
-	p3-p5: unused
-	p6: keyboard reset line
-	p7/int15: external mem cycles 0=long, 1=short
-	p9/int13: vdp wait cycles 1=add 15 cycles, 0=add none
-
-	Base >1EE0 (>0F70): tms9995 flags and geneve mode register
-	bits 0-1: tms9995 flags
-	Bits 2-4: tms9995 interrupt state register
-	Bits 5-15: tms9995 user flags - overlaps geneve mode, but hopefully the
-	  geneve registers are write-only, so no real conflict happens
-	TMS9995 user flags:
-	Bit 5: 0 if NTSC, 1 if PAL video
-	Bit 6: unused???
-	Bit 7: some keyboard flag, set to 1 if caps is on
-	Geneve gate array + TMS9995 user flags:
-	Bit 8: 1 = allow keyboard clock
-	Bit 9: 0 = clear keyboard input buffer, 1 = allow keyboard buffer to be
-	  loaded
-	Bit 10: 1 = geneve mode, 0 = ti99 mode
-	Bit 11: 1 = ROM mode, 0 = map mode
-	Bit 12: 0 = Enable cartridge paging
-	Bit 13: 0 = protect cartridge range >6000->6fff
-	Bit 14: 0 = protect cartridge range >7000->7fff
-	bit 15: 1 = add 1 extra wait state when accessing 0-wait-state SRAM???
-
-
-	Keyboard interface:
-
-	The XT keyboard interface is described in various places on the internet,
-	like (http://www-2.cs.cmu.edu/afs/cs/usr/jmcm/www/info/key2.txt).  It is a
-	synchronous unidirectional serial interface: the data line is driven by the
-	keyboard to send data to the CPU; the CTS/clock line has a pull up resistor
-	and can be driven low by both keyboard and CPU.  To send data to the CPU,
-	the keyboard pulses the clock line low 9 times, and the Geneve samples all
-	8 bits of data (plus one start bit) on each falling edge of the clock.
-	When the key code buffer is full, the Geneve gate array asserts the kbdint*
-	line (connected to 9901 INT8*).  The Geneve gate array will hold the
-	CTS/clock line low as long as the keyboard buffer is full or CRU bit @>F78
-	is 0.  Writing a 0 to >F79 will clear the Geneve keyboard buffer, and
-	writing a 1 will resume normal operation: you need to write a 0 to >F78
-	before clearing >F79, or the keyboard will be enabled to send data the gate
-	array when >F79 is is set to 0, and any such incoming data from the
-	keyboard will be cleared as soon as it is buffered by the gate array.
-*/
+ * MESS Driver for the Myarc Geneve 9640.
+ * Raphael Nabet, 2003.
+ *
+ * The Geneve has two operation modes.  One is compatible with the TI-99/4a,
+ * the other is not.
+ *
+ * General architecture:
+ *
+ * TMS9995@12MHz (including 256 bytes of on-chip 16-bit RAM and a timer),
+ * V9938, SN76496 (compatible with TMS9919), TMS9901, MM58274 RTC, 512 kbytes
+ * of 1-wait-state CPU RAM (expandable to almost 2 Mbytes), 32 kbytes of
+ * 0-wait-state CPU RAM (expandable to 64 kbytes), 128 kbytes of VRAM
+ * (expandable to 192 kbytes).
+ *
+ * Memory map:
+ *
+ * 64-kbyte CPU address space is mapped to a 2-Mbyte virtual address space.
+ * 8 8-kbyte pages are available simultaneously, out of a total of 256.
+ *
+ * Page map (regular console):
+ * >00->3f: 512kbytes of CPU RAM (pages >36 and >37 are used to emulate
+ *   cartridge CPU ROMs in ti99 mode, and pages >38 through >3f are used to
+ *   emulate console and cartridge GROMs in ti99 mode)
+ * >40->7f: optional Memex RAM (except >7a and >7c that are mirrors of >ba and
+ *   >bc?)
+ * >80->b7: PE-bus space using spare address lines (AMA-AMC)?  Used by RAM
+ *     extension (Memex or PE-Bus 512k card).
+ * >b8->bf: PE-bus space (most useful pages are >ba: DSR space and >bc: speech
+ *   synthesizer page; other pages are used by RAM extension)
+ * >c0->e7: optional Memex RAM
+ * >e8->ef: 64kbytes of 0-wait-state RAM (with 32kbytes of SRAM installed,
+ *   only even pages (>e8, >ea, >ec and >ee) are available)
+ * >f0->f1: boot ROM
+ * >f2->fe: optional Memex RAM? (except >fa and >fc that are mirrors of >ba
+ *   and >bc?)
+ * >ff: always empty?
+ *
+ * Page map (genmod console):
+ * >00->39, >40->b9, >bb, >bd->ef, f2->fe: Memex RAM (except >3a, >3c, >7a,
+ *   >7c, >fa and >fc that are mirrors of >ba and >bc?) (I don't know if
+ *   >e8->ef is on the Memex board or the Geneve motherboard)
+ * >ba: DSR space
+ * >bc: speech synthesizer space
+ * >f0->f1: boot ROM
+ * >ff: always empty?
+ *
+ * >00->3f: switch-selectable(?): 512kbytes of onboard RAM (1-wait-state DRAM)
+ *   or first 512kbytes of the Memex Memory board (0-wait-state SRAM).  The
+ *   latter setting is incompatible with TI mode.
+ *
+ * Note that >bc is actually equivalent to >8000->9fff on the /4a bus,
+ * therefore the speech synthesizer is only available at offsets >1800->1bff
+ * (read port) and >1c00->1fff (write port).  OTOH, if you installed a FORTI
+ * sound card, it will be available in the same page at offsets >0400->7ff.
+ *
+ * Unpaged locations (ti99 mode):
+ * >8000->8007: memory page registers (>8000 for page 0, >8001 for page 1,
+ *   etc.  register >8003 is ignored (this page is hard-wired to >36->37).
+ * >8008: key buffer
+ * >8009->800f: ???
+ * >8010->801f: clock chip
+ * >8400->9fff: sound, VDP, speech, and GROM registers (according to one
+ *   source, the GROM and sound registers are only available if page >3
+ *   is mapped in at location >c000 (register 6).  I am not sure the Speech
+ *   registers are implemented, though I guess they are.)
+ * Note that >8020->83ff is mapped to regular CPU RAM according to map
+ * register 4.
+ *
+ * Unpaged locations (native mode):
+ * >f100: VDP data port (read/write)
+ * >f102: VDP address/status port (read/write)
+ * >f104: VDP port 2
+ * >f106: VDP port 3
+ * >f108->f10f: VDP mirror (used by Barry Boone's converted Tomy cartridges)
+ * >f110->f117: memory page registers (>f110 for page 0, >f111 for page 1,
+ *   etc.)
+ * >f118: key buffer
+ * >f119->f11f: ???
+ * >f120: sound chip
+ * >f121->f12f: ???
+ * >f130->f13f: clock chip
+ *
+ * Unpaged locations (tms9995 locations):
+ * >f000->f0fb and >fffc->ffff: tms9995 RAM
+ * >fffa->fffb: tms9995 timer register
+ * Note: accessing tms9995 locations will also read/write corresponding paged
+ *   locations.
+ *
+ * GROM emulator:
+ *
+ * The GPL interface is accessible only in TI99 mode.  GPL data is fetched
+ * from pages >38->3f.  It uses a straight 16-bit address pointer.  The
+ * address pointer is incremented when the read data and write data ports
+ * are accessed, and when the second byte of the GPL address is written.  A
+ * weird consequence of this is the fact that GPL data is always off by one
+ * byte, i.e. GPL bytes 0, 1, 2... are stored in bytes 1, 2, 3... of pages
+ * >38->3f (byte 0 of page >38 corresponds to GPL address >ffff).
+ *
+ * I think that I have once read that the geneve GROM emulator does not
+ * emulate wrap-around within a GROM, i.e. address >1fff is followed by >2000
+ * (instead of >0000 with a real GROM).
+ *
+ * There are two ways to implement GPL address load and store.
+ * One is maintaining 2 flags (one for address read and one for address write)
+ * that tell if you are accessing address LSB: these flags must be cleared
+ * whenever data is read, and the read flag must be cleared when the write
+ * address port is written to.
+ * The other is to shift the register and always read/write the MSByte of the
+ * address pointer.  The LSByte is copied to the MSbyte when the address is
+ * read, whereas the former MSByte is copied to the LSByte when the address is
+ * written.  The address pointer must be incremented after the address is
+ * written to.  It will not harm if it is incremented after the address is
+ * read, provided the LSByte has been cleared.
+ *
+ * Cartridge emulator:
+ *
+ * The cartridge interface is in the >6000->7fff area.
+ *
+ * If CRU bit @>F7C is set, the cartridge area is always mapped to virtual
+ * page >36.  Writes in the >6000->6fff area are ignored if the CRU bit @>F7D
+ * is 0, whereas writes in the >7000->7fff area are ignored if the CRU bit
+ * @>F7E is 0.
+ *
+ * If CRU bit @>F7C is clear, the cartridge area is mapped either to virtual
+ * page >36 or to page >37 according to which page is currently selected.
+ * Writing data to address >6000->7fff will select page >36 if A14 is 0,
+ * >37 if A14 is 1.
+ *
+ * CRU map:
+ *
+ * Base >0000: tms9901
+ * tms9901 pin assignment:
+ * int1: external interrupt (INTA on PE-bus) (connected to tms9995 (int4/EC)*
+ *   pin as well)
+ * int2: VDP interrupt
+ * int3-int7: joystick port inputs (fire, left, right, down, up)
+ * int8: keyboard interrupt (asserted when key buffer full)
+ * int9/p13: unused
+ * int10/p12: third mouse button
+ * int11/p11: clock interrupt?
+ * int12/p10: INTB from PE-bus
+ * int13/p9: (used as output)
+ * int14/p8: unused
+ * int15/p7: (used as output)
+ * p0: PE-bus reset line
+ * p1: VDP reset line
+ * p2: joystick select (0 for joystick 1, 1 for joystick 2)
+ * p3-p5: unused
+ * p6: keyboard reset line
+ * p7/int15: external mem cycles 0=long, 1=short
+ * p9/int13: vdp wait cycles 1=add 15 cycles, 0=add none
+ *
+ * Base >1EE0 (>0F70): tms9995 flags and geneve mode register
+ * bits 0-1: tms9995 flags
+ * Bits 2-4: tms9995 interrupt state register
+ * Bits 5-15: tms9995 user flags - overlaps geneve mode, but hopefully the
+ *   geneve registers are write-only, so no real conflict happens
+ * TMS9995 user flags:
+ * Bit 5: 0 if NTSC, 1 if PAL video
+ * Bit 6: unused???
+ * Bit 7: some keyboard flag, set to 1 if caps is on
+ * Geneve gate array + TMS9995 user flags:
+ * Bit 8: 1 = allow keyboard clock
+ * Bit 9: 0 = clear keyboard input buffer, 1 = allow keyboard buffer to be
+ *   loaded
+ * Bit 10: 1 = geneve mode, 0 = ti99 mode
+ * Bit 11: 1 = ROM mode, 0 = map mode
+ * Bit 12: 0 = Enable cartridge paging
+ * Bit 13: 0 = protect cartridge range >6000->6fff
+ * Bit 14: 0 = protect cartridge range >7000->7fff
+ * bit 15: 1 = add 1 extra wait state when accessing 0-wait-state SRAM???
+ *
+ * Keyboard interface:
+ *
+ * The XT keyboard interface is described in various places on the internet,
+ * like (http://www-2.cs.cmu.edu/afs/cs/usr/jmcm/www/info/key2.txt).  It is a
+ * synchronous unidirectional serial interface: the data line is driven by the
+ * keyboard to send data to the CPU; the CTS/clock line has a pull up resistor
+ * and can be driven low by both keyboard and CPU.  To send data to the CPU,
+ * the keyboard pulses the clock line low 9 times, and the Geneve samples all
+ * 8 bits of data (plus one start bit) on each falling edge of the clock.
+ * When the key code buffer is full, the Geneve gate array asserts the kbdint*
+ * line (connected to 9901 INT8*).  The Geneve gate array will hold the
+ * CTS/clock line low as long as the keyboard buffer is full or CRU bit @>F78
+ * is 0.  Writing a 0 to >F79 will clear the Geneve keyboard buffer, and
+ * writing a 1 will resume normal operation: you need to write a 0 to >F78
+ * before clearing >F79, or the keyboard will be enabled to send data the gate
+ * array when >F79 is is set to 0, and any such incoming data from the
+ * keyboard will be cleared as soon as it is buffered by the gate array.
+ */
 
 #include "driver.h"
 #include "inputx.h"
@@ -217,9 +210,7 @@
 #include "sound/5220intf.h"
 #include "devices/harddriv.h"
 
-/*
-	memory map
-*/
+/* memory map */
 
 static ADDRESS_MAP_START(memmap, ADDRESS_SPACE_PROGRAM, 8)
 
@@ -228,9 +219,7 @@ static ADDRESS_MAP_START(memmap, ADDRESS_SPACE_PROGRAM, 8)
 ADDRESS_MAP_END
 
 
-/*
-	CRU map
-*/
+/* CRU map */
 
 static ADDRESS_MAP_START(writecru, ADDRESS_SPACE_IO, 8)
 
@@ -247,9 +236,7 @@ static ADDRESS_MAP_START(readcru, ADDRESS_SPACE_IO, 8)
 ADDRESS_MAP_END
 
 
-/*
-	Input ports, used by machine code for keyboard and joystick emulation.
-*/
+/* Input ports, used by machine code for keyboard and joystick emulation. */
 
 #define AT_KEYB_HELPER(bit, text, key1) \
 	PORT_BIT( bit, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME(text) PORT_CODE(key1)
@@ -451,31 +438,31 @@ static MACHINE_DRIVER_START(geneve_60hz)
 	/* basic machine hardware */
 	/* TMS9995 CPU @ 12.0 MHz */
 	MDRV_CPU_ADD(TMS9995, 12000000)
-	/*MDRV_CPU_CONFIG(0)*/
+	/* MDRV_CPU_CONFIG(0) */
 	MDRV_CPU_PROGRAM_MAP(memmap, 0)
 	MDRV_CPU_IO_MAP(readcru, writecru)
 	MDRV_CPU_VBLANK_INT(geneve_hblank_interrupt, 262)	/* 262.5 in 60Hz, 312.5 in 50Hz */
-	/*MDRV_CPU_PERIODIC_INT(func, rate)*/
+	/* MDRV_CPU_PERIODIC_INT(func, rate) */
 
 	MDRV_FRAMES_PER_SECOND(60)	/* or 50Hz */
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
-	/*MDRV_INTERLEAVE(interleave)*/
+	/* MDRV_INTERLEAVE(interleave) */
 
 	MDRV_MACHINE_START( geneve )
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
-	/*MDRV_ASPECT_RATIO(num, den)*/
+	/* MDRV_ASPECT_RATIO(num, den) */
 	MDRV_SCREEN_SIZE(512 + 32, (212 + 28) * 2)
 	MDRV_VISIBLE_AREA(0, 512 + 32 - 1, 0, (212 + 28) * 2 - 1)
 
-	/*MDRV_GFXDECODE(NULL)*/
+	/* MDRV_GFXDECODE(NULL) */
 	MDRV_PALETTE_LENGTH(512)
 	MDRV_COLORTABLE_LENGTH(512)
 
 	MDRV_PALETTE_INIT(v9938)
 	MDRV_VIDEO_START(geneve)
-	/*MDRV_VIDEO_EOF(name)*/
+	/* MDRV_VIDEO_EOF(name) */
 	MDRV_VIDEO_UPDATE(generic_bitmapped)
 
 	MDRV_SPEAKER_STANDARD_MONO("mono")
@@ -489,17 +476,17 @@ MACHINE_DRIVER_END
 
 
 /*
-	ROM loading
-
-	Note that we use the same ROMset for 50Hz and 60Hz versions.
-*/
+ * ROM loading
+ *
+ * Note that we use the same ROMset for 50Hz and 60Hz versions.
+ */
 
 ROM_START(geneve)
-	/*CPU memory space*/
+	/* CPU memory space */
 	ROM_REGION(region_cpu1_len_geneve, REGION_CPU1, 0)
 	ROM_LOAD("genbt100.bin", offset_rom_geneve, 0x4000, CRC(8001e386) SHA1(b44618b54dabac3882543e18555d482b299e0109)) /* CPU ROMs */
 
-	/*DSR ROM space*/
+	/* DSR ROM space */
 	ROM_REGION(region_dsr_len, region_dsr, 0)
 	ROM_LOAD_OPTIONAL("disk.bin", offset_fdc_dsr, 0x2000, CRC(8f7df93f) SHA1(ed91d48c1eaa8ca37d5055bcf67127ea51c4cad5)) /* TI disk DSR ROM */
 #if HAS_99CCFDC
@@ -509,17 +496,17 @@ ROM_START(geneve)
 	ROM_LOAD_OPTIONAL("hfdc.bin", offset_hfdc_dsr, 0x4000, CRC(66fbe0ed) SHA1(11df2ecef51de6f543e4eaf8b2529d3e65d0bd59)) /* HFDC disk DSR ROM */
 	ROM_LOAD_OPTIONAL("rs232.bin", offset_rs232_dsr, 0x1000, CRC(eab382fb) SHA1(ee609a18a21f1a3ddab334e8798d5f2a0fcefa91)) /* TI rs232 DSR ROM */
 
-	/*TMS5220 ROM space*/
+	/* TMS5220 ROM space */
 	ROM_REGION(0x8000, region_speech_rom, 0)
 	ROM_LOAD_OPTIONAL("spchrom.bin", 0x0000, 0x8000, CRC(58b155f7) SHA1(382292295c00dff348d7e17c5ce4da12a1d87763)) /* system speech ROM */
 ROM_END
 
 ROM_START(genmod)
-	/*CPU memory space*/
+	/* CPU memory space */
 	ROM_REGION(region_cpu1_len_geneve, REGION_CPU1, 0)
 	ROM_LOAD("gnmbt100.bin", offset_rom_geneve, 0x4000, CRC(19b89479) SHA1(6ef297eda78dc705946f6494e9d7e95e5216ec47)) /* CPU ROMs */
 
-	/*DSR ROM space*/
+	/* DSR ROM space */
 	ROM_REGION(region_dsr_len, region_dsr, 0)
 	ROM_LOAD_OPTIONAL("disk.bin", offset_fdc_dsr, 0x2000, CRC(8f7df93f) SHA1(ed91d48c1eaa8ca37d5055bcf67127ea51c4cad5)) /* TI disk DSR ROM */
 #if HAS_99CCFDC
@@ -529,7 +516,7 @@ ROM_START(genmod)
 	ROM_LOAD_OPTIONAL("hfdc.bin", offset_hfdc_dsr, 0x4000, CRC(66fbe0ed) SHA1(11df2ecef51de6f543e4eaf8b2529d3e65d0bd59)) /* HFDC disk DSR ROM */
 	ROM_LOAD_OPTIONAL("rs232.bin", offset_rs232_dsr, 0x1000, CRC(eab382fb) SHA1(ee609a18a21f1a3ddab334e8798d5f2a0fcefa91)) /* TI rs232 DSR ROM */
 
-	/*TMS5220 ROM space*/
+	/* TMS5220 ROM space */
 	ROM_REGION(0x8000, region_speech_rom, 0)
 	ROM_LOAD_OPTIONAL("spchrom.bin", 0x0000, 0x8000, CRC(58b155f7) SHA1(382292295c00dff348d7e17c5ce4da12a1d87763)) /* system speech ROM */
 ROM_END
@@ -539,10 +526,10 @@ static void geneve_floppy_getinfo(const device_class *devclass, UINT32 state, un
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 4; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_FLOPPY_OPTIONS:				info->p = (void *) floppyoptions_ti99; break;
 
 		default:										floppy_device_getinfo(devclass, state, info); break;
@@ -554,19 +541,19 @@ static void geneve_harddisk_getinfo(const device_class *devclass, UINT32 state, 
 	/* harddisk */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_HARDDISK; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 1; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 0; break;
 		case DEVINFO_INT_COUNT:							info->i = 3; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:							info->init = device_init_mess_hd; break;
 		case DEVINFO_PTR_LOAD:							info->load = device_load_ti99_hd; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_ti99_hd; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "hd"); break;
 	}
 }
@@ -576,18 +563,18 @@ static void geneve_parallel_getinfo(const device_class *devclass, UINT32 state, 
 	/* parallel */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_PARALLEL; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 1; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 1; break;
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_ti99_4_pio; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_ti99_4_pio; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), ""); break;
 	}
 }
@@ -597,18 +584,18 @@ static void geneve_serial_getinfo(const device_class *devclass, UINT32 state, un
 	/* serial */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_SERIAL; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 1; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 1; break;
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_ti99_4_rs232; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_ti99_4_rs232; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), ""); break;
 	}
 }
@@ -618,19 +605,19 @@ static void geneve_memcard_getinfo(const device_class *devclass, UINT32 state, u
 	/* memcard */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_MEMCARD; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 1; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 0; break;
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:							info->init = device_init_smartmedia; break;
 		case DEVINFO_PTR_LOAD:							info->load = device_load_smartmedia; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_smartmedia; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), ""); break;
 	}
 }
@@ -644,6 +631,6 @@ SYSTEM_CONFIG_START(geneve)
 	CONFIG_DEVICE(geneve_memcard_getinfo)
 SYSTEM_CONFIG_END
 
-/*	  YEAR	NAME	  PARENT	COMPAT	MACHINE		 INPUT	  INIT		CONFIG	COMPANY		FULLNAME */
+/* YEAR	NAME	  PARENT	COMPAT	MACHINE		 INPUT	  INIT		CONFIG	COMPANY		FULLNAME */
 COMP( 1987?,geneve,   0,		0,		geneve_60hz,  geneve,  geneve,	geneve,	"Myarc",	"Geneve 9640" , 0)
 COMP( 199??,genmod,   geneve,	0,		geneve_60hz,  geneve,  genmod,	geneve,	"Myarc",	"Geneve 9640 (with Genmod modification)" , 0)

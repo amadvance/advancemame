@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
- Pang Video Hardware
-
-***************************************************************************/
+/*
+ * Pang Video Hardware
+ */
 
 #include "driver.h"
 #include "sound/okim6295.h"
@@ -23,12 +21,6 @@ static int flipscreen;
 
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_tile_info(int tile_index)
 {
 	unsigned char attr = pang_colorram[tile_index];
@@ -42,12 +34,9 @@ static void get_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( pang )
 {
 	pang_objram=NULL;
@@ -61,15 +50,11 @@ VIDEO_START( pang )
 
 	tilemap_set_transparent_pen(bg_tilemap,15);
 
-	/*
-        OBJ RAM
-    */
+	/* OBJ RAM */
 	pang_objram=auto_malloc(pang_videoram_size);
 	memset(pang_objram, 0, pang_videoram_size);
 
-	/*
-        Palette RAM
-    */
+	/* Palette RAM */
 	paletteram = auto_malloc(2*Machine->drv->total_colors);
 	memset(paletteram, 0, 2*Machine->drv->total_colors);
 
@@ -78,15 +63,7 @@ VIDEO_START( pang )
 
 
 
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
-
-/***************************************************************************
-  OBJ / CHAR RAM HANDLERS (BANK 0 = CHAR, BANK 1=OBJ)
-***************************************************************************/
+/* OBJ / CHAR RAM HANDLERS (BANK 0 = CHAR, BANK 1=OBJ) */
 
 static int video_bank;
 
@@ -139,10 +116,6 @@ READ8_HANDLER( pang_videoram_r )
 	else return mgakuen_videoram_r(offset);
 }
 
-/***************************************************************************
-  COLOUR RAM
-****************************************************************************/
-
 WRITE8_HANDLER( pang_colorram_w )
 {
 	if (pang_colorram[offset] != data)
@@ -157,9 +130,7 @@ READ8_HANDLER( pang_colorram_r )
 	return pang_colorram[offset];
 }
 
-/***************************************************************************
-  PALETTE HANDLERS (COLOURS: BANK 0 = 0x00-0x3f BANK 1=0x40-0xff)
-****************************************************************************/
+/* PALETTE HANDLERS (COLOURS: BANK 0 = 0x00-0x3f BANK 1=0x40-0xff) */
 
 static int paletteram_bank;
 
@@ -254,12 +225,6 @@ READ8_HANDLER( mgakuen_paletteram_r )
 }
 
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {

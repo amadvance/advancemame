@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-    Haunted Castle video emulation
-
-***************************************************************************/
+/*
+ * Haunted Castle video emulation
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -43,12 +41,6 @@ PALETTE_INIT( hcastle )
 
 
 
-
-/***************************************************************************
-
-    Callbacks for the TileMap code
-
-***************************************************************************/
 
 static UINT32 tilemap_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
@@ -102,12 +94,9 @@ static void get_bg_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-    Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( hcastle )
 {
 	fg_tilemap = tilemap_create(get_fg_tile_info,tilemap_scan,TILEMAP_TRANSPARENT,8,8,64,32);
@@ -122,12 +111,6 @@ VIDEO_START( hcastle )
 }
 
 
-
-/***************************************************************************
-
-    Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( hcastle_pf1_video_w )
 {
@@ -189,15 +172,11 @@ WRITE8_HANDLER( hcastle_pf2_control_w )
 	K007121_ctrl_1_w(offset,data);
 }
 
-/*****************************************************************************/
-
 static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, unsigned char *sbank, int bank )
 {
 	int bank_base = (bank == 0) ? 0x4000 * (gfx_bank & 1) : 0;
 	K007121_sprites_draw(bank,bitmap,cliprect,sbank,(K007121_ctrlram[bank][6]&0x30)*2,0,bank_base,-1);
 }
-
-/*****************************************************************************/
 
 VIDEO_UPDATE( hcastle )
 {
@@ -224,8 +203,6 @@ VIDEO_UPDATE( hcastle )
 	tilemap_set_scrolly(fg_tilemap,0,K007121_ctrlram[0][2]);
 	tilemap_set_scrollx(fg_tilemap,0,((K007121_ctrlram[0][1]<<8)+K007121_ctrlram[0][0]));
 
-//  /* Sprite priority */
-//  if (K007121_ctrlram[0][3]&0x20)
 	if ((gfx_bank & 0x04) == 0)
 	{
 		tilemap_draw(bitmap,cliprect,bg_tilemap,0,0);

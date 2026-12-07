@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* Aquarium */
+/*
+ * Aquarium
+ */
 
 #include "driver.h"
 
@@ -15,7 +17,9 @@ extern UINT16 *aquarium_mid_videoram;
 static tilemap *aquarium_bak_tilemap;
 extern UINT16 *aquarium_bak_videoram;
 
-/* gcpinbal.c modified */
+/**
+ * gcpinbal.c modified
+ */
 static void aquarium_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect,int y_offs)
 {
 	int offs,chain_pos;
@@ -86,8 +90,9 @@ static void aquarium_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect,
 	}
 }
 
-/* TXT Layer */
-
+/**
+ * TXT Layer
+ */
 static void get_aquarium_txt_tile_info(int tile_index)
 {
 	int tileno,colour;
@@ -106,8 +111,9 @@ WRITE16_HANDLER( aquarium_txt_videoram_w )
 	}
 }
 
-/* MID Layer */
-
+/**
+ * MID Layer
+ */
 static void get_aquarium_mid_tile_info(int tile_index)
 {
 	int tileno,colour,flag;

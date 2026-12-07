@@ -1,35 +1,33 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Cinematronics vector hardware
-
-    driver by Aaron Giles
-
-    Special thanks to Neil Bradley, Zonn Moore, and Jeff Mitchell of the
-    Retrocade Alliance
-
-    Games supported:
-        * Space Wars
-        * Barrier
-        * Star Hawk
-        * Star Castle
-        * Tailgunner
-        * Rip Off
-        * Speed Freak
-        * Sundance
-        * Warrior
-        * Armor Attack
-        * Solar Quest
-        * Demon
-        * War of the Worlds
-        * Boxing Bugs
-        * QB-3
-
-    To do:
-        * look into bad sample latency
-
-***************************************************************************/
+/*
+ * Cinematronics vector hardware
+ *
+ * driver by Aaron Giles
+ *
+ * Special thanks to Neil Bradley, Zonn Moore, and Jeff Mitchell of the
+ * Retrocade Alliance
+ *
+ * Games supported:
+ *     * Space Wars
+ *     * Barrier
+ *     * Star Hawk
+ *     * Star Castle
+ *     * Tailgunner
+ *     * Rip Off
+ *     * Speed Freak
+ *     * Sundance
+ *     * Warrior
+ *     * Armor Attack
+ *     * Solar Quest
+ *     * Demon
+ *     * War of the Worlds
+ *     * Boxing Bugs
+ *     * QB-3
+ *
+ * To do:
+ *     * look into bad sample latency
+ */
 
 #include "driver.h"
 #include "vidhrdw/vector.h"
@@ -46,12 +44,6 @@ static UINT8 coin_last_reset;
 static UINT8 mux_select;
 
 
-
-/*************************************
- *
- *  General machine init
- *
- *************************************/
 
 MACHINE_START( cinemat )
 {
@@ -76,12 +68,6 @@ MACHINE_RESET( cinemat )
 
 
 
-/*************************************
- *
- *  General input handlers
- *
- *************************************/
-
 static READ8_HANDLER( inputs_r )
 {
 	return (readinputportbytag("INPUTS") >> offset) & 1;
@@ -95,12 +81,6 @@ static READ8_HANDLER( switches_r )
 }
 
 
-
-/*************************************
- *
- *  Coin handlers
- *
- *************************************/
 
 static INTERRUPT_GEN( check_coins )
 {
@@ -120,12 +100,6 @@ static READ8_HANDLER( coin_input_r )
 
 
 
-/*************************************
- *
- *  General output handlers
- *
- *************************************/
-
 static WRITE8_HANDLER( coin_reset_w )
 {
 	/* on the rising edge of a coin reset, clear the coin_detected flag */
@@ -143,12 +117,6 @@ static WRITE8_HANDLER( mux_select_w )
 
 
 
-/*************************************
- *
- *  Joystick inputs
- *
- *************************************/
-
 static UINT8 joystick_read(void)
 {
 	if (port_tag_to_index("ANALOGX") != -1)
@@ -160,12 +128,6 @@ static UINT8 joystick_read(void)
 }
 
 
-
-/*************************************
- *
- *  Speed Freak inputs
- *
- *************************************/
 
 static READ8_HANDLER( speedfrk_wheel_r )
 {
@@ -200,12 +162,6 @@ static READ8_HANDLER( speedfrk_gear_r )
 }
 
 
-
-/*************************************
- *
- *  Sundance inputs
- *
- *************************************/
 
 static const struct
 {
@@ -246,12 +202,6 @@ static READ8_HANDLER( sundance_inputs_r )
 
 
 
-/*************************************
- *
- *  Boxing Bugs inputs
- *
- *************************************/
-
 static READ8_HANDLER( boxingb_dial_r )
 {
 	int value = readinputportbytag("DIAL");
@@ -260,12 +210,6 @@ static READ8_HANDLER( boxingb_dial_r )
 }
 
 
-
-/*************************************
- *
- *  QB3 inputs & RAM banking
- *
- *************************************/
 
 static READ8_HANDLER( qb3_frame_r )
 {
@@ -280,12 +224,6 @@ static WRITE8_HANDLER( qb3_ram_bank_w )
 }
 
 
-
-/*************************************
- *
- *  Video overlays
- *
- *************************************/
 
 OVERLAY_START( sundance_overlay )
 	OVERLAY_RECT( 0.0, 0.0, 1.0, 1.0, MAKE_ARGB(0x04,0xff,0xff,0x20) )
@@ -312,12 +250,6 @@ OVERLAY_START( solarq_overlay )
 OVERLAY_END
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( program_map_4k, ADDRESS_SPACE_PROGRAM, 8 )
 	ADDRESS_MAP_FLAGS(AMEF_ABITS(12))
@@ -361,12 +293,6 @@ static ADDRESS_MAP_START( io_map, ADDRESS_SPACE_IO, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( spacewar )
 	PORT_START_TAG("INPUTS")
@@ -927,7 +853,7 @@ INPUT_PORTS_START( demon )
 	PORT_DIPSETTING(    0x30, "1" )
 	PORT_DIPSETTING(    0x10, "5" )
 	PORT_DIPSETTING(    0x00, "10" )
-/*  PORT_DIPSETTING(    0x20, "1" )*/
+/* PORT_DIPSETTING(    0x20, "1" ) */
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Free_Play ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -945,11 +871,11 @@ INPUT_PORTS_START( qb3 )
 	PORT_BIT( 0x0020, IP_ACTIVE_LOW,  IPT_JOYSTICKRIGHT_DOWN )
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW,  IPT_START1 )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW,  IPT_START2 )
-	PORT_BIT( 0x0100, IP_ACTIVE_LOW,  IPT_BUTTON4 )					// read at $1a5; if 0 add 8 to $25
+	PORT_BIT( 0x0100, IP_ACTIVE_LOW,  IPT_BUTTON4 )					/* read at $1a5; if 0 add 8 to $25 */
 	PORT_DIPNAME( 0x0200, 0x0200, "Debug" )
 	PORT_DIPSETTING(	  0x0200, DEF_STR( Off ) )
 	PORT_DIPSETTING(	  0x0000, DEF_STR( On ) )
-	PORT_BIT( 0x0400, IP_ACTIVE_LOW,  IPT_BUTTON2 )					// read at $c7; jmp to $3AF1 if 0
+	PORT_BIT( 0x0400, IP_ACTIVE_LOW,  IPT_BUTTON2 )					/* read at $c7; jmp to $3AF1 if 0 */
 	PORT_BIT( 0x0800, IP_ACTIVE_LOW,  IPT_JOYSTICKLEFT_RIGHT )
 	PORT_DIPNAME( 0x1000, 0x1000, "Infinite Lives" )
 	PORT_DIPSETTING(	  0x1000, DEF_STR( Off ) )
@@ -967,13 +893,13 @@ INPUT_PORTS_START( qb3 )
 	PORT_DIPNAME( 0x04,	0x00, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(	0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(	0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x08,	0x08, DEF_STR( Free_Play ) )	// read at $244, $2c1
+	PORT_DIPNAME( 0x08,	0x08, DEF_STR( Free_Play ) )	/* read at $244, $2c1 */
 	PORT_DIPSETTING(	0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(	0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x10,	0x00, DEF_STR( Unknown ) )	// read at $27d
+	PORT_DIPNAME( 0x10,	0x00, DEF_STR( Unknown ) )	/* read at $27d */
 	PORT_DIPSETTING(	0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(	0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x20,	0x20, DEF_STR( Unknown ) )	 // read at $282
+	PORT_DIPNAME( 0x20,	0x20, DEF_STR( Unknown ) )	 /* read at $282 */
 	PORT_DIPSETTING(	0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(	0x00, DEF_STR( On ) )
 	PORT_SERVICE( 0x40,	IP_ACTIVE_LOW )
@@ -981,12 +907,6 @@ INPUT_PORTS_START( qb3 )
 INPUT_PORTS_END
 
 
-
-/*************************************
- *
- *  CPU configurations
- *
- *************************************/
 
 static struct CCPUConfig config_nojmi =
 {
@@ -1001,12 +921,6 @@ static struct CCPUConfig config_jmi =
 };
 
 
-
-/*************************************
- *
- *  Core machine drivers
- *
- *************************************/
 
 static MACHINE_DRIVER_START( cinemat_nojmi_4k )
 
@@ -1070,12 +984,6 @@ MACHINE_DRIVER_END
 
 
 
-
-/*************************************
- *
- *  Game-specific machine drivers
- *
- *************************************/
 
 static MACHINE_DRIVER_START( spacewar )
 	MDRV_IMPORT_FROM(cinemat_nojmi_4k)
@@ -1186,12 +1094,6 @@ MACHINE_DRIVER_END
 
 
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 #define CCPU_PROMS \
 	ROM_REGION( 0x1a0, REGION_PROMS, ROMREGION_DISPOSE ) \
@@ -1464,12 +1366,6 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
-
 static DRIVER_INIT( speedfrk )
 {
 	memory_install_read8_handler(0, ADDRESS_SPACE_IO, 0x00, 0x03, 0, 0, speedfrk_wheel_r);
@@ -1519,12 +1415,6 @@ static DRIVER_INIT( qb3 )
 }
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1977, spacewar, 0,       spacewar, spacewar, 0,        ORIENTATION_FLIP_Y,   "Cinematronics", "Space Wars", GAME_SUPPORTS_SAVE )
 GAME( 1979, barrier,  0,       barrier,  barrier,  0,        ORIENTATION_FLIP_X ^ ROT270, "Vectorbeam", "Barrier", GAME_SUPPORTS_SAVE )

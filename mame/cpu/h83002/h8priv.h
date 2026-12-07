@@ -1,17 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont
-/***************************************************************************
-
- h8priv.h : Private constants and other definitions for the H8/3002 emulator.
-
-****************************************************************************/
+/*
+ * Private constants and other definitions for the H8/3002 emulator.
+ */
 
 #ifndef _H8PRIV_H_
 #define _H8PRIV_H_
 
 typedef struct
 {
-	// main CPU stuff
+	/* main CPU stuff */
 	UINT32 h8err;
 	UINT32 regs[8];
 	UINT32 pc, ppc;
@@ -23,7 +21,7 @@ typedef struct
 
 	int (*irq_cb)(int);
 
-	// H8/3002 onboard peripherals stuff
+	/* H8/3002 onboard peripherals stuff */
 
 	UINT8 per_regs[256];
 

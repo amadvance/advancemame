@@ -14,12 +14,6 @@ static tilemap *tilemap1,*tilemap2;
 
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_tile_info1(int tile_index)
 {
 	int code = crshrace_videoram1[tile_index];
@@ -35,12 +29,9 @@ static void get_tile_info2(int tile_index)
 }
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( crshrace )
 {
 	tilemap1 = tilemap_create(get_tile_info1,tilemap_scan_rows,TILEMAP_TRANSPARENT,16,16,64,64);
@@ -58,12 +49,6 @@ VIDEO_START( crshrace )
 	return 0;
 }
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE16_HANDLER( crshrace_videoram1_w )
 {
@@ -103,12 +88,6 @@ WRITE16_HANDLER( crshrace_gfxctrl_w )
 	}
 }
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {

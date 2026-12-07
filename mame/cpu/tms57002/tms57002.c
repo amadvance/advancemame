@@ -1,7 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert
 
-/* TMS57002 DASP with 256 program words and 256 KB of external data RAM. */
+/*
+ * TMS57002 DASP with 256 program words and 256 KB of external data RAM.
+ */
 
 #include <string.h>
 #include "driver.h"

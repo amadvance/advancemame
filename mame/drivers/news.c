@@ -1,19 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
 /*
-
-News
-
-from the program ROM:
-PROGRAMED BY KWANG-HO CHO
-COPYRIGHT(C) 1993
-ALL RIGHTS RESERVED BY POBY
-Hi-tel ID:poby:
-
-
-driver by David Haywood
-
-*/
+ * News
+ *
+ * from the program ROM:
+ * PROGRAMED BY KWANG-HO CHO
+ * COPYRIGHT(C) 1993
+ * ALL RIGHTS RESERVED BY POBY
+ * Hi-tel ID:poby:
+ *
+ * driver by David Haywood
+ */
 
 #include "driver.h"
 #include "news.h"

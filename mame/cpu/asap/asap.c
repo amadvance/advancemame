@@ -1,23 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    asap.c
-    Core implementation for the portable ASAP emulator.
-    ASAP = Atari Simplified Architecture Processor
-
-    Written by Aaron Giles
-    Special thanks to Mike Albaugh for clarification on a couple of fine points.
-
-***************************************************************************/
+/*
+ * Core implementation for the portable ASAP emulator.
+ * ASAP = Atari Simplified Architecture Processor
+ *
+ * Written by Aaron Giles
+ * Special thanks to Mike Albaugh for clarification on a couple of fine points.
+ */
 
 #include "debugger.h"
 #include "asap.h"
 
-
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
 
 #define PS_CFLAG			0x00000001
 #define PS_VFLAG			0x00000002
@@ -62,10 +55,6 @@
 							} while (0);
 
 
-/***************************************************************************
-    STRUCTURES & TYPEDEFS
-***************************************************************************/
-
 /* ASAP Registers */
 typedef struct
 {
@@ -91,10 +80,6 @@ typedef struct
 
 
 
-/***************************************************************************
-    PRIVATE GLOBAL VARIABLES
-***************************************************************************/
-
 static asap_regs asap;
 
 static void (**opcode)(void);
@@ -103,10 +88,6 @@ static UINT32 *src2val;
 static int asap_icount;
 
 
-
-/***************************************************************************
-    OPCODE TABLE
-***************************************************************************/
 
 static void noop(void);
 static void trap0(void);
@@ -263,10 +244,6 @@ static void (*conditiontable[16])(void) =
 
 
 
-/***************************************************************************
-    MEMORY ACCESSORS
-***************************************************************************/
-
 #define ROPCODE(pc)		cpu_readop32(pc)
 #define UPDATEPC()		change_pc(asap.pc)
 
@@ -349,10 +326,6 @@ INLINE void WRITELONG(offs_t address, UINT32 data)
 
 
 
-/***************************************************************************
-    EXCEPTION HANDLING
-***************************************************************************/
-
 INLINE void generate_exception(int exception)
 {
 	asap.pflag = asap.iflag;
@@ -369,10 +342,6 @@ INLINE void generate_exception(int exception)
 }
 
 
-
-/***************************************************************************
-    IRQ HANDLING
-***************************************************************************/
 
 INLINE void check_irqs(void)
 {
@@ -392,10 +361,6 @@ static void set_irq_line(int irqline, int state)
 }
 
 
-
-/***************************************************************************
-    CONTEXT SWITCHING
-***************************************************************************/
 
 static void asap_get_context(void *dst)
 {
@@ -425,10 +390,6 @@ static void asap_set_context(void *src)
 }
 
 
-
-/***************************************************************************
-    INITIALIZATION AND SHUTDOWN
-***************************************************************************/
 
 static void init_tables(void)
 {
@@ -502,10 +463,6 @@ static void asap_exit(void)
 
 
 
-/***************************************************************************
-    CORE EXECUTION LOOP
-***************************************************************************/
-
 INLINE void fetch_instruction(void)
 {
 	/* debugging */
@@ -562,10 +519,6 @@ static int asap_execute(int cycles)
 
 
 
-/***************************************************************************
-    DEBUGGER DEFINITIONS
-***************************************************************************/
-
 static UINT8 asap_reg_layout[] =
 {
 	ASAP_PC,		ASAP_PS,		-1,
@@ -598,10 +551,6 @@ static UINT8 asap_win_layout[] =
 
 
 
-/***************************************************************************
-    DISASSEMBLY HOOK
-***************************************************************************/
-
 static offs_t asap_dasm(char *buffer, offs_t pc)
 {
 #ifdef MAME_DEBUG
@@ -615,10 +564,6 @@ static offs_t asap_dasm(char *buffer, offs_t pc)
 
 
 
-/***************************************************************************
-    HELPER MACROS
-***************************************************************************/
-
 #define OPCODE		(asap.op.d >> 27)
 #define DSTREG		((asap.op.d >> 22) & 31)
 #define DSTVAL		src2val[REGBASE + DSTREG]
@@ -628,22 +573,14 @@ static offs_t asap_dasm(char *buffer, offs_t pc)
 
 
 
-/***************************************************************************
-    OPCODES
-***************************************************************************/
-
 static void noop(void)
 {
 }
-
-/**************************** TRAP 0 ******************************/
 
 static void trap0(void)
 {
 	generate_exception(EXCEPTION_TRAP0);
 }
-
-/**************************** Bcc ******************************/
 
 static void bsp(void)
 {
@@ -885,8 +822,6 @@ static void bvs(void)
 	}
 }
 
-/**************************** BSR ******************************/
-
 static void bsr(void)
 {
 	DSTVAL = asap.pc + 4;
@@ -911,8 +846,6 @@ static void bsr_0(void)
 	execute_instruction();
 	asap_icount--;
 }
-
-/**************************** LEA ******************************/
 
 static void lea(void)
 {
@@ -946,8 +879,6 @@ static void lea_c0(void)
 		SET_VFLAG(1);
 }
 
-/**************************** LEAH ******************************/
-
 static void leah(void)
 {
 	DSTVAL = SRC1VAL + (SRC2VAL << 1);
@@ -980,8 +911,6 @@ static void leah_c0(void)
 		SET_VFLAG(1);
 }
 
-/**************************** SUBR ******************************/
-
 static void subr(void)
 {
 	DSTVAL = SRC2VAL - SRC1VAL;
@@ -1006,8 +935,6 @@ static void subr_c0(void)
 	SET_ZNCV_SUB(dst, src2, src1);
 }
 
-/**************************** XOR ******************************/
-
 static void xor(void)
 {
 	DSTVAL = SRC1VAL ^ SRC2VAL;
@@ -1025,8 +952,6 @@ static void xor_c0(void)
 	UINT32 dst = SRC1VAL ^ SRC2VAL;
 	SET_ZN(dst);
 }
-
-/**************************** XOR ******************************/
 
 static void xorn(void)
 {
@@ -1046,8 +971,9 @@ static void xorn_c0(void)
 	SET_ZN(dst);
 }
 
-/**************************** ADD ******************************/
-
+/**
+ * ADD
+ */
 static void add(void)
 {
 	DSTVAL = SRC1VAL + SRC2VAL;
@@ -1072,8 +998,9 @@ static void add_c0(void)
 	SET_ZNCV_ADD(dst, src1, src2);
 }
 
-/**************************** ADD ******************************/
-
+/**
+ * ADD
+ */
 static void sub(void)
 {
 	DSTVAL = SRC1VAL - SRC2VAL;
@@ -1097,8 +1024,6 @@ static void sub_c0(void)
 
 	SET_ZNCV_SUB(dst, src1, src2);
 }
-
-/**************************** ADDC ******************************/
 
 static void addc(void)
 {
@@ -1124,8 +1049,6 @@ static void addc_c0(void)
 	SET_ZNCV_ADD(dst, src1, src2);
 }
 
-/**************************** SUBC ******************************/
-
 static void subc(void)
 {
 	DSTVAL = SRC1VAL - SRC2VAL - 1 + asap.cflag;
@@ -1150,8 +1073,6 @@ static void subc_c0(void)
 	SET_ZNCV_SUB(dst, src1, src2);
 }
 
-/**************************** AND ******************************/
-
 static void and(void)
 {
 	DSTVAL = SRC1VAL & SRC2VAL;
@@ -1169,8 +1090,6 @@ static void and_c0(void)
 	UINT32 dst = SRC1VAL & SRC2VAL;
 	SET_ZN(dst);
 }
-
-/**************************** ANDN ******************************/
 
 static void andn(void)
 {
@@ -1190,8 +1109,6 @@ static void andn_c0(void)
 	SET_ZN(dst);
 }
 
-/**************************** OR ******************************/
-
 static void or(void)
 {
 	DSTVAL = SRC1VAL | SRC2VAL;
@@ -1210,8 +1127,6 @@ static void or_c0(void)
 	SET_ZN(dst);
 }
 
-/**************************** ORN ******************************/
-
 static void orn(void)
 {
 	DSTVAL = SRC1VAL | ~SRC2VAL;
@@ -1229,8 +1144,6 @@ static void orn_c0(void)
 	UINT32 dst = SRC1VAL | ~SRC2VAL;
 	SET_ZN(dst);
 }
-
-/**************************** LD ******************************/
 
 static void ld(void)
 {
@@ -1255,8 +1168,6 @@ static void ld_c0(void)
 	SET_ZN(dst);
 }
 
-/**************************** LDH ******************************/
-
 static void ldh(void)
 {
 	DSTVAL = (INT16)READWORD(SRC1VAL + (SRC2VAL << 1));
@@ -1279,8 +1190,6 @@ static void ldh_c0(void)
 	UINT32 dst = (INT16)READWORD(SRC1VAL + (SRC2VAL << 1));
 	SET_ZN(dst);
 }
-
-/**************************** LDUH ******************************/
 
 static void lduh(void)
 {
@@ -1305,8 +1214,6 @@ static void lduh_c0(void)
 	SET_ZN(dst);
 }
 
-/**************************** STH ******************************/
-
 static void sth(void)
 {
 	WRITEWORD(SRC1VAL + (SRC2VAL << 1), DSTVAL);
@@ -1329,8 +1236,6 @@ static void sth_c0(void)
 	SET_ZN(0);
 	WRITEWORD(SRC1VAL + (SRC2VAL << 1), 0);
 }
-
-/**************************** ST ******************************/
 
 static void st(void)
 {
@@ -1355,8 +1260,6 @@ static void st_c0(void)
 	WRITELONG(SRC1VAL + (SRC2VAL << 2), 0);
 }
 
-/**************************** LDB ******************************/
-
 static void ldb(void)
 {
 	DSTVAL = (INT8)READBYTE(SRC1VAL + SRC2VAL);
@@ -1379,8 +1282,6 @@ static void ldb_c0(void)
 	UINT32 dst = (INT8)READBYTE(SRC1VAL + SRC2VAL);
 	SET_ZN(dst);
 }
-
-/**************************** LDUB ******************************/
 
 static void ldub(void)
 {
@@ -1405,8 +1306,6 @@ static void ldub_c0(void)
 	SET_ZN(dst);
 }
 
-/**************************** STB ******************************/
-
 static void stb(void)
 {
 	WRITEBYTE(SRC1VAL + SRC2VAL, DSTVAL);
@@ -1429,8 +1328,6 @@ static void stb_c0(void)
 	SET_ZN(0);
 	WRITEBYTE(SRC1VAL + SRC2VAL, 0);
 }
-
-/**************************** ASHR ******************************/
 
 static void ashr(void)
 {
@@ -1484,8 +1381,6 @@ static void ashr_c0(void)
 	}
 }
 
-/**************************** LSHR ******************************/
-
 static void lshr(void)
 {
 	UINT32 src2 = SRC2VAL;
@@ -1538,8 +1433,6 @@ static void lshr_c0(void)
 	}
 }
 
-/**************************** ASHL ******************************/
-
 static void ashl(void)
 {
 	UINT32 src2 = SRC2VAL;
@@ -1590,8 +1483,6 @@ static void ashl_c0(void)
 		SET_ZN(0);
 }
 
-/**************************** ROTL ******************************/
-
 static void rotl(void)
 {
 	UINT32 src1 = SRC1VAL;
@@ -1616,14 +1507,10 @@ static void rotl_c0(void)
 	SET_ZN(dst);
 }
 
-/**************************** GETPS ******************************/
-
 static void getps(void)
 {
 	DSTVAL = GET_FLAGS(&asap);
 }
-
-/**************************** PUTPS ******************************/
 
 static void putps(void)
 {
@@ -1631,8 +1518,6 @@ static void putps(void)
 	SET_FLAGS(&asap, src2);
 	check_irqs();
 }
-
-/**************************** JSR ******************************/
 
 static void jsr(void)
 {
@@ -1692,23 +1577,17 @@ static void jsr_c0(void)
 	check_irqs();
 }
 
-/**************************** TRAP F ******************************/
-
 static void trapf(void)
 {
 	generate_exception(EXCEPTION_TRAPF);
 }
 
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void asap_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + ASAP_IRQ0:	set_irq_line(ASAP_IRQ0, info->i);				break;
 
 		case CPUINFO_INT_PC:
@@ -1753,15 +1632,11 @@ static void asap_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void asap_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(asap);					break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 1;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -1823,7 +1698,7 @@ void asap_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + ASAP_R30:			info->i = src2val[REGBASE + 30];		break;
 		case CPUINFO_INT_REGISTER + ASAP_R31:			info->i = src2val[REGBASE + 31];		break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = asap_set_info;			break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = asap_get_context;	break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = asap_set_context;	break;
@@ -1837,7 +1712,7 @@ void asap_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = asap_reg_layout;				break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = asap_win_layout;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "ASAP"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Atari ASAP"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;

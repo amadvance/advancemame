@@ -17,19 +17,17 @@
 DISCRETE_SOUND_START(blockade_discrete_interface)
 	DISCRETE_INPUT_DATA  (BLOCKADE_NOTE_DATA)
 
-	/************************************************/
-	/* Note sound is created by a divider circuit.  */
+	/* Note sound is created by a divider circuit. */
 	/* The master clock is the 93681.5 Hz, from the */
-	/* 555 oscillator.  This is then sent to a      */
-	/* preloadable 8 bit counter, which loads the   */
-	/* value from OUT02 when overflowing from 0xFF  */
-	/* to 0x00.  Therefore it divides by 2 (OUT02   */
-	/* = FE) to 256 (OUT02 = 00).                   */
-	/* There is also a final /2 stage.              */
-	/* Note that there is no music disable line.    */
-	/* When there is no music, the game sets the    */
-	/* oscillator to 0Hz.  (OUT02 = FF)             */
-	/************************************************/
+	/* 555 oscillator.  This is then sent to a */
+	/* preloadable 8 bit counter, which loads the */
+	/* value from OUT02 when overflowing from 0xFF */
+	/* to 0x00.  Therefore it divides by 2 (OUT02 */
+	/* = FE) to 256 (OUT02 = 00). */
+	/* There is also a final /2 stage. */
+	/* Note that there is no music disable line. */
+	/* When there is no music, the game sets the */
+	/* oscillator to 0Hz.  (OUT02 = FF) */
 	DISCRETE_NOTE(BLOCKADE_NOTE, 1, 93681.5, BLOCKADE_NOTE_DATA, 255, 1, DISC_CLK_IS_FREQ | DISC_OUT_IS_ENERGY)
 	DISCRETE_CRFILTER(NODE_10, 1, BLOCKADE_NOTE, RES_K(35), CAP_U(.01))
 
@@ -44,18 +42,22 @@ WRITE8_HANDLER( blockade_sound_freq_w )
 
 WRITE8_HANDLER( blockade_env_on_w )
 {
-//#ifdef BLOCKADE_LOG
-//    printf("Boom Start\n");
-//#endif
+/*
+ * #ifdef BLOCKADE_LOG
+ *     printf("Boom Start\n");
+ * #endif
+ */
     sample_start(0,0,0);
     return;
 }
 
 WRITE8_HANDLER( blockade_env_off_w )
 {
-//#ifdef BLOCKADE_LOG
-//    printf("Boom End\n");
-//#endif
+/*
+ * #ifdef BLOCKADE_LOG
+ *     printf("Boom End\n");
+ * #endif
+ */
     return;
 }
 

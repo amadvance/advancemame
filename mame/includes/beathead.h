@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Atari "Stella on Steroids" hardware
-
-*************************************************************************/
-
-/*----------- defined in vidhrdw/beathead.c -----------*/
+/*
+ * Atari "Stella on Steroids" hardware
+ */
 
 extern UINT32 *	beathead_vram_bulk_latch;
 extern UINT32 *	beathead_palette_select;

@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol, Miodrag Milanovic
-/***************************************************************************
-    
-	IBM AT Compatibles
-
-***************************************************************************/
+/*
+ * IBM AT Compatibles
+ */
 
 #ifndef AT_H
 #define AT_H

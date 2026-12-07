@@ -1,68 +1,64 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli
-/********************************************************************
-
- F-E1-32 driver
-
-
- Supported Games      PCB-ID
- ----------------------------------
- Mosaic               F-E1-32-009
-
- driver by Pierpaolo Prazzoli
-
-   CPU: Hyperstone E1-32XN
- Video: QuickLogic QL2003-XPL84C
- Sound: OKI 6295, BS901 (YM2151) & BS902 (YM3012)
-   OSC: 20MHz & 14.31818MHz
-EEPROM: 93C46
-
-F-E1-32-009
-+------------------------------------------------------------------+
-|            VOL                               +---------+         |
-+-+                              YM3812        |   SND   |         |
-  |                                            +---------+         |
-+-+                              YM2151            OKI6295         |
-|                                                                  |
-|                                   +---------------+              |
-|                                   |               |              |
-|J                   +-------+      |               |              |
-|A                   | VRAML |      | QuickLogic    |  14.31818MHz |
-|M                   +-------+      | QL2003-XPL84C |              |
-|M                   +-------+      | 9819 BA       |   +-----+    |
-|A                   | VRAMU |      |               |   |93C46|    |
-|                    +-------+      +---------------+   +-----+    |
-|C                                                                 |
-|O                                      +---------+   +---------+  |
-|N                                      |   L00   |   |   U00   |  |
-|N                                      |         |   |         |  |
-|E                                      +---------+   +---------+  |
-|C                   +------------+     +---------+   +---------+  |
-|T                   |            |     |   L01   |   |   U01   |  |
-|O                   |            |     |         |   |         |  |
-|R                   | HyperStone |     +---------+   +---------+  |
-|                    |  E1-32XN   |     +---------+   +---------+  |
-|                    |            |     |   L02   |   |   U02   |  |
-|          +-----+   |            |     |         |   |         |  |
-|          |DRAML|   +------------+     +---------+   +---------+  |
-+-+        +-----+                      +---------+   +---------+  |
-  |        +-----+               20MHz  |   L03   |   |   U03   |  |
-+-+        |DRAMU|                      |         |   |         |  |
-|          +-----+    +----------+      +---------+   +---------+  |
-|  +--+ +--+          |   ROM1   |                                 |
-|  |S3| |S1|          +----------+                                 |
-+------------------------------------------------------------------+
-
-S3 is a reset button
-S1 is the setup button
-
-VRAML & VRAMU are KM6161002CJ-12
-DRAML & DRAMU are GM71C18163CJ6
-
-ROM1 & SND are stardard 27C040 and/or 27C020 eproms
-L00-L03 & U00-U03 are 29F1610ML Flash roms
-
-*********************************************************************/
+/*
+ *  F-E1-32 driver
+ *
+ *  Supported Games      PCB-ID
+ *  Mosaic               F-E1-32-009
+ *
+ *  driver by Pierpaolo Prazzoli
+ *
+ *    CPU: Hyperstone E1-32XN
+ *  Video: QuickLogic QL2003-XPL84C
+ *  Sound: OKI 6295, BS901 (YM2151) & BS902 (YM3012)
+ *    OSC: 20MHz & 14.31818MHz
+ * EEPROM: 93C46
+ *
+ * F-E1-32-009
+ * +------------------------------------------------------------------+
+ * |            VOL                               +---------+         |
+ * +-+                              YM3812        |   SND   |         |
+ *   |                                            +---------+         |
+ * +-+                              YM2151            OKI6295         |
+ * |                                                                  |
+ * |                                   +---------------+              |
+ * |                                   |               |              |
+ * |J                   +-------+      |               |              |
+ * |A                   | VRAML |      | QuickLogic    |  14.31818MHz |
+ * |M                   +-------+      | QL2003-XPL84C |              |
+ * |M                   +-------+      | 9819 BA       |   +-----+    |
+ * |A                   | VRAMU |      |               |   |93C46|    |
+ * |                    +-------+      +---------------+   +-----+    |
+ * |C                                                                 |
+ * |O                                      +---------+   +---------+  |
+ * |N                                      |   L00   |   |   U00   |  |
+ * |N                                      |         |   |         |  |
+ * |E                                      +---------+   +---------+  |
+ * |C                   +------------+     +---------+   +---------+  |
+ * |T                   |            |     |   L01   |   |   U01   |  |
+ * |O                   |            |     |         |   |         |  |
+ * |R                   | HyperStone |     +---------+   +---------+  |
+ * |                    |  E1-32XN   |     +---------+   +---------+  |
+ * |                    |            |     |   L02   |   |   U02   |  |
+ * |          +-----+   |            |     |         |   |         |  |
+ * |          |DRAML|   +------------+     +---------+   +---------+  |
+ * +-+        +-----+                      +---------+   +---------+  |
+ *   |        +-----+               20MHz  |   L03   |   |   U03   |  |
+ * +-+        |DRAMU|                      |         |   |         |  |
+ * |          +-----+    +----------+      +---------+   +---------+  |
+ * |  +--+ +--+          |   ROM1   |                                 |
+ * |  |S3| |S1|          +----------+                                 |
+ * +------------------------------------------------------------------+
+ *
+ * S3 is a reset button
+ * S1 is the setup button
+ *
+ * VRAML & VRAMU are KM6161002CJ-12
+ * DRAML & DRAMU are GM71C18163CJ6
+ *
+ * ROM1 & SND are stardard 27C040 and/or 27C020 eproms
+ * L00-L03 & U00-U03 are 29F1610ML Flash roms
+ */
 
 #include "driver.h"
 #include "machine/eeprom.h"
@@ -188,7 +184,7 @@ INPUT_PORTS_END
 
 
 static MACHINE_DRIVER_START( common )
-	MDRV_CPU_ADD_TAG("main", E132XT, 20000000) // E132XN actually! /* 20 MHz */
+	MDRV_CPU_ADD_TAG("main", E132XT, 20000000) /* E132XN actually! 20 MHz */
 	MDRV_CPU_PROGRAM_MAP(common_map,0)
 	MDRV_CPU_VBLANK_INT(irq5_line_pulse, 1)
 

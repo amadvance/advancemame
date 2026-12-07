@@ -122,13 +122,15 @@ int pc1350_keyboard_line_r(void)
 	return pc1350_lcd.reg[0xe00];
 }
 
-/* pc1350
-   24x4 5x8 no space between chars
-   7000 .. 701d, 7200..721d, 7400 ..741d, 7600 ..761d, 7800 .. 781d
-   7040 .. 705d, 7240..725d, 7440 ..745d, 7640 ..765d, 7840 .. 785d
-   701e .. 703b, 721e..723b, 741e ..743b, 761e ..763b, 781e .. 783b
-   705e .. 707b, 725e..727b, 745e ..747b, 765e ..767b, 785e .. 787b
-   783c: 0 SHIFT 1 DEF 4 RUN 5 PRO 6 JAPAN 7 SML */
+/*
+ * pc1350
+ * 24x4 5x8 no space between chars
+ * 7000 .. 701d, 7200..721d, 7400 ..741d, 7600 ..761d, 7800 .. 781d
+ * 7040 .. 705d, 7240..725d, 7440 ..745d, 7640 ..765d, 7840 .. 785d
+ * 701e .. 703b, 721e..723b, 741e ..743b, 761e ..763b, 781e .. 783b
+ * 705e .. 707b, 725e..727b, 745e ..747b, 765e ..767b, 785e .. 787b
+ * 783c: 0 SHIFT 1 DEF 4 RUN 5 PRO 6 JAPAN 7 SML
+ */
 static int pc1350_addr[4]={ 0, 0x40, 0x1e, 0x5e };
 
 #define DOWN 45

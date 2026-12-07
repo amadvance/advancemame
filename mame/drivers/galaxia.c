@@ -1,25 +1,25 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, hap, Nicola Salmoria, Peter Trauner
-/* Galxaia */
+/*
+ * Galxaia
+ */
 
 /*
-
-Galaxia by Zaccaria (1980)
-
-Taken from an untested board.
-
-1K byte files were 2708 or equivalent.
-512 byte file is the 82S130 colour PROM.
-
-This is not a direct pirate of Galaxians as you might think from the name.
-The game uses a Signetics 2650A CPU with three 40-pin 2636 chips. I have
-no idea what 2636's are but I am hoping they are something to do with the
-sound since the board has no apparent sound circuitry. The video hardware
-looks like it's similar to Galaxians (2 x 2114, 2 x 2101, 2 x EPROM) but
-there is no attack RAM and the graphics EPROMS are 2708. The graphics EPROMS
-do contain Galaxian-like graphics...
-
-*/
+ * Galaxia by Zaccaria (1980)
+ *
+ * Taken from an untested board.
+ *
+ * 1K byte files were 2708 or equivalent.
+ * 512 byte file is the 82S130 colour PROM.
+ *
+ * This is not a direct pirate of Galaxians as you might think from the name.
+ * The game uses a Signetics 2650A CPU with three 40-pin 2636 chips. I have
+ * no idea what 2636's are but I am hoping they are something to do with the
+ * sound since the board has no apparent sound circuitry. The video hardware
+ * looks like it's similar to Galaxians (2 x 2114, 2 x 2101, 2 x EPROM) but
+ * there is no attack RAM and the graphics EPROMS are 2708. The graphics EPROMS
+ * do contain Galaxian-like graphics...
+ */
 
 #include "driver.h"
 #include "cpu/s2650/s2650.h"
@@ -788,11 +788,11 @@ ROM_START( galaxia )
 	ROM_LOAD( "galaxia.13l", 0x03000, 0x0400, CRC(3a9c38c7) SHA1(d1e934092b69c0f3f9636eba05a1d8a6d9588e6b) )
 
 	ROM_REGION( 0x0800, REGION_GFX1, 0 )
-	ROM_LOAD( "galaxia.3d", 0x00000, 0x0400, CRC(1dc30185) SHA1(e3c75eecb80b376ece98f602e1b9587487841824) ) // taken from galaxiaa
-	ROM_LOAD( "galaxia.1d", 0x00400, 0x0400, CRC(2dd50aab) SHA1(758d7a5383c9a1ee134d99e3f7025819cfbe0e0f) ) // taken from galaxiaa
+	ROM_LOAD( "galaxia.3d", 0x00000, 0x0400, CRC(1dc30185) SHA1(e3c75eecb80b376ece98f602e1b9587487841824) ) /* taken from galaxiaa */
+	ROM_LOAD( "galaxia.1d", 0x00400, 0x0400, CRC(2dd50aab) SHA1(758d7a5383c9a1ee134d99e3f7025819cfbe0e0f) ) /* taken from galaxiaa */
 
 	ROM_REGION( 0x0200, REGION_PROMS, 0 )
-	ROM_LOAD( "prom.11o", 0x0000, 0x0200, CRC(ae816417) SHA1(9497857d13c943a2735c3b85798199054e613b2c) ) // colors + priority
+	ROM_LOAD( "prom.11o", 0x0000, 0x0200, CRC(ae816417) SHA1(9497857d13c943a2735c3b85798199054e613b2c) ) /* colors + priority */
 ROM_END
 
 ROM_START( astrowar )

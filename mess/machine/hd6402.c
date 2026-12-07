@@ -1,7 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Robbbert
 
-/* not optimised! */
+/*
+ * not optimised!
+ */
 
 #include "driver.h"
 #include "includes/hd6402.h"
@@ -69,14 +71,18 @@ void	hd6402_receive_clock(void)
 }
 
 
-/* set callback - callback is called whenever one of the output pins changes state */
+/**
+ * Set callback - callback is called whenever one of the output pins changes state
+ */
 void	hd6402_set_callback(void (*callback)(int,int))
 {
 	uart.callback = callback;
 
 }
 
-/* connect this uart to the serial connection specified */
+/**
+ * Connect this uart to the serial connection specified
+ */
 void	hd6402_connect(struct serial_connection *other_connection)
 {
 	serial_connection_link(&uart.connection, other_connection);
@@ -147,7 +153,9 @@ static void hd6402_update_stop_bits(void)
 }
 
 
-/* set an input */
+/**
+ * Set an input
+ */
 void	hd6402_set_input(int mask, int data)
 {
 	logerror("hd6402 set input: %04x %04x\n",mask,data);
@@ -216,7 +224,9 @@ void	hd6402_set_input(int mask, int data)
 
 
 /* low on /TBRL transfers data into transmit register */
-/* transmit buffer write */
+/**
+ * Transmit buffer write
+ */
 WRITE8_HANDLER(hd6402_data_w)
 {
 }

@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Dan Boris, Mirko Buffoni
-/*************************************************************************
-
-    Atari Cloak & Dagger hardware
-
-*************************************************************************/
-
-/*----------- defined in vidhrdw/cloak.c -----------*/
+/*
+ * Atari Cloak & Dagger hardware
+ */
 
 WRITE8_HANDLER( cloak_paletteram_w );
 READ8_HANDLER( graph_processor_r );

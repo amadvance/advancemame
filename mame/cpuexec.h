@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    cpuexec.h
-
-    Core multi-CPU execution engine.
-
-***************************************************************************/
+/*
+ * Core multi-CPU execution engine.
+ */
 
 #ifndef __CPUEXEC_H__
 #define __CPUEXEC_H__
@@ -15,12 +11,6 @@
 #include "timer.h"
 
 
-
-/*************************************
- *
- *  CPU description for drivers
- *
- *************************************/
 
 typedef struct _cpu_config cpu_config;
 struct _cpu_config
@@ -39,12 +29,6 @@ struct _cpu_config
 
 
 
-/*************************************
- *
- *  CPU flag constants
- *
- *************************************/
-
 enum
 {
 	/* set this flag to disable execution of a CPU (if one is there for documentation */
@@ -55,12 +39,6 @@ enum
 
 
 
-/*************************************
- *
- *  Core CPU execution
- *
- *************************************/
-
 /* Prepare CPUs for execution */
 int cpuexec_init(void);
 
@@ -68,12 +46,6 @@ int cpuexec_init(void);
 void cpuexec_timeslice(void);
 
 
-
-/*************************************
- *
- *  Optional watchdog
- *
- *************************************/
 
 /* bang on the watchdog */
 void watchdog_reset(void);
@@ -83,12 +55,6 @@ void watchdog_reset(void);
 void watchdog_enable(int enable);
 
 
-
-/*************************************
- *
- *  CPU scheduling
- *
- *************************************/
 
 /* Suspension reasons */
 enum
@@ -117,8 +83,10 @@ void activecpu_abort_timeslice(void);
 mame_time cpunum_get_localtime(int cpunum);
 
 /* Returns the current CPU's unscaled running clock speed */
-/* If you want to know the current effective running clock
- * after scaling it is just the double sec_to_cycles[cpunum] */
+/*
+ * If you want to know the current effective running clock
+ * after scaling it is just the double sec_to_cycles[cpunum]
+ */
 int cpunum_get_clock(int cpunum);
 
 /* Sets the current CPU's clock speed and then adjusts for scaling */
@@ -135,12 +103,6 @@ void cpunum_set_clockscale(int cpunum, double clockscale);
 void cpu_boost_interleave(double timeslice_time, double boost_duration);
 
 
-
-/*************************************
- *
- *  Timing helpers
- *
- *************************************/
 
 /* Returns the number of cycles run so far this timeslice */
 int cycles_currently_ran(void);
@@ -167,12 +129,6 @@ int cpu_scalebyfcount(int value);
 
 
 
-/*************************************
- *
- *  Video timing
- *
- *************************************/
-
 /* Recomputes the scanling timing after, e.g., a visible area change */
 void cpu_compute_scanline_timing(void);
 
@@ -197,12 +153,6 @@ int cpu_gethorzbeampos(void);
 int cpu_getvblank(void);
 
 
-
-/*************************************
- *
- *  Synchronization
- *
- *************************************/
 
 /* generate a trigger now */
 void cpu_trigger(int trigger);
@@ -242,17 +192,13 @@ void cpu_yielduntil_time(double duration);
 
 
 
-/*************************************
- *
- *  Core timing
- *
- *************************************/
-
-/* Returns the number of times the interrupt handler will be called before
-   the end of the current video frame. This is can be useful to interrupt
-   handlers to synchronize their operation. If you call this from outside
-   an interrupt handler, add 1 to the result, i.e. if it returns 0, it means
-   that the interrupt handler will be called once. */
+/*
+ * Returns the number of times the interrupt handler will be called before
+ * the end of the current video frame. This is can be useful to interrupt
+ * handlers to synchronize their operation. If you call this from outside
+ * an interrupt handler, add 1 to the result, i.e. if it returns 0, it means
+ * that the interrupt handler will be called once.
+ */
 int cpu_getiloops(void);
 
 

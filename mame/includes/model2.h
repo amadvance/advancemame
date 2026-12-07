@@ -1,11 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, Olivier Galibert, ElSemi, Angelo Salese, Matthew Daniels
 /*
-    Differences from MAME:
-
-    Written in C. Declarations shared by drivers/model2.c, machine/model2.c and
-    vidhrdw/model2.c.
-*/
+ * Differences from MAME:
+ *
+ * Written in C. Declarations shared by drivers/model2.c, machine/model2.c and
+ * vidhrdw/model2.c.
+ */
 
 #ifndef MODEL2_H
 #define MODEL2_H

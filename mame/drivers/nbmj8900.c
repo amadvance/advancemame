@@ -1,29 +1,25 @@
 // license:BSD-3-Clause
 // copyright-holders:Takahiro Nogi
-/******************************************************************************
-
-    nbmj8900 - Nichibutsu Mahjong games for years 1989
-
-    Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 2007/05/13 -
-
-******************************************************************************/
-/******************************************************************************
-
-Notes:
-
-TODO:
-
-- Real machine has ROMs for protection, but I don't know how to access the ROM,
-  so I'm doing something that works but is probably wrong.
-  The interesting thing about that ROM is that it comes from other, older games,
-  so it isn't needed, it's just verified for protection.
-
-- Some games display "GFXROM BANK OVER!!" or "GFXROM ADDRESS OVER!!"
-  in Debug build.
-
-- Screen flipping is not perfect.
-
-******************************************************************************/
+/*
+ * nbmj8900 - Nichibutsu Mahjong games for years 1989
+ *
+ * Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 2007/05/13 -
+ */
+/*
+ * Notes:
+ *
+ * TODO:
+ *
+ * - Real machine has ROMs for protection, but I don't know how to access the ROM,
+ *   so I'm doing something that works but is probably wrong.
+ *   The interesting thing about that ROM is that it comes from other, older games,
+ *   so it isn't needed, it's just verified for protection.
+ *
+ * - Some games display "GFXROM BANK OVER!!" or "GFXROM ADDRESS OVER!!"
+ *   in Debug build.
+ *
+ * - Screen flipping is not perfect.
+ */
 
 #include "driver.h"
 #include "nb1413m3.h"
@@ -31,7 +27,7 @@ TODO:
 #include "sound/3812intf.h"
 
 
-#define SIGNED_DAC	0		// 0:unsigned DAC, 1:signed DAC
+#define SIGNED_DAC	0		/* 0:unsigned DAC, 1:signed DAC */
 #if SIGNED_DAC
 #define DAC_0_WRITE	DAC_0_signed_data_w
 #else
@@ -57,11 +53,11 @@ static DRIVER_INIT( ohpaipee )
 {
 	unsigned char *ROM = memory_region(REGION_CPU1);
 
-	// Protection ROM check skip
+	/* Protection ROM check skip */
 	ROM[0x00e4] = 0x00;
 	ROM[0x00e5] = 0x00;
 	ROM[0x00e6] = 0x00;
-	// Program ROM SUM check skip
+	/* Program ROM SUM check skip */
 	ROM[0x025c] = 0x00;
 	ROM[0x025d] = 0x00;
 
@@ -72,7 +68,7 @@ static DRIVER_INIT( togenkyo )
 {
 	unsigned char *ROM = memory_region(REGION_CPU1);
 
-	// Protection ROM check skip
+	/* Protection ROM check skip */
 	ROM[0x010b] = 0x00;
 	ROM[0x010c] = 0x00;
 	ROM[0x010d] = 0x00;
@@ -177,7 +173,7 @@ INPUT_PORTS_START( ohpaipee )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
 	PORT_START	/* (2) PORT 0 */
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNUSED )			// DRAW BUSY
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNUSED )			/* DRAW BUSY */
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNUSED )
@@ -261,7 +257,7 @@ INPUT_PORTS_START( togenkyo )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
 	PORT_START	/* (2) PORT 0 */
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNUSED )			// DRAW BUSY
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNUSED )			/* DRAW BUSY */
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNUSED )
@@ -345,7 +341,7 @@ ROM_START( ohpaipee )
 	ROM_LOAD( "11.8m",  0x080000, 0x10000, CRC(d779661b) SHA1(914f29a1dde2861542ced28735441b05a520409a) )
 
 	ROM_REGION( 0x40000, REGION_USER1, 0 ) /* protection data */
-	ROM_LOAD( "4i.bin", 0x000000, 0x40000, CRC(88f33049) SHA1(8b2d019b09ed854f40a8b0c7782645f50b1f2900) )	// same as housemnq/4i.bin gfx data
+	ROM_LOAD( "4i.bin", 0x000000, 0x40000, CRC(88f33049) SHA1(8b2d019b09ed854f40a8b0c7782645f50b1f2900) )	/* same as housemnq/4i.bin gfx data */
 ROM_END
 
 ROM_START( togenkyo )
@@ -370,7 +366,7 @@ ROM_START( togenkyo )
 	ROM_LOAD( "14.10d", 0x0b0000, 0x10000, CRC(cb472acc) SHA1(82b4089412ecded903745e5382a301c53a483698) )
 
 	ROM_REGION( 0x40000, REGION_USER1, 0 ) /* protection data */
-	ROM_LOAD( "4i.bin", 0x000000, 0x40000, CRC(88f33049) SHA1(8b2d019b09ed854f40a8b0c7782645f50b1f2900) )	// same as housemnq/4i.bin gfx data
+	ROM_LOAD( "4i.bin", 0x000000, 0x40000, CRC(88f33049) SHA1(8b2d019b09ed854f40a8b0c7782645f50b1f2900) )	/* same as housemnq/4i.bin gfx data */
 ROM_END
 
 GAME( 1989, ohpaipee, 0, ohpaipee, ohpaipee, ohpaipee, ROT270, "Nichibutsu", "Oh! Paipee (Japan 890227)", GAME_IMPERFECT_GRAPHICS )

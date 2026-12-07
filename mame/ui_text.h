@@ -1,13 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Aaron Giles, Nathan Woods
-/***************************************************************************
-
-    ui_text.h
-
-    Functions used to retrieve text used by MAME, to aid in
-    translation.
-
-***************************************************************************/
+/*
+ * Functions used to retrieve text used by MAME, to aid in
+ * translation.
+ */
 
 #ifndef __UI_TEXT_H__
 #define __UI_TEXT_H__

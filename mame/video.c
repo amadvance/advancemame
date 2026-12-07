@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    video.c
-
-    Core MAME video routines.
-
-***************************************************************************/
+/*
+ * Core MAME video routines.
+ */
 
 #include "osdepend.h"
 #include "driver.h"
@@ -22,15 +18,13 @@
 
 
 
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
-
 #define FRAMES_PER_FPS_UPDATE		12
 
-/* VERY IMPORTANT: bitmap_alloc must allocate also a "safety area" 16 pixels wide all
-   around the bitmap. This is required because, for performance reasons, some graphic
-   routines don't clip at boundaries of the bitmap. */
+/*
+ * VERY IMPORTANT: bitmap_alloc must allocate also a "safety area" 16 pixels wide all
+ * around the bitmap. This is required because, for performance reasons, some graphic
+ * routines don't clip at boundaries of the bitmap.
+ */
 #define BITMAP_SAFETY				16
 
 
@@ -47,10 +41,6 @@ struct _callback_item
 };
 #endif
 
-
-/***************************************************************************
-    GLOBALS
-***************************************************************************/
 
 /* handy globals for other parts of the system */
 int vector_updates = 0;
@@ -98,10 +88,6 @@ static artwork_callbacks mame_artwork_callbacks =
 
 
 
-/***************************************************************************
-    PROTOTYPES
-***************************************************************************/
-
 static void video_pause(int pause);
 static void video_exit(void);
 static int allocate_graphics(const gfx_decode *gfxdecodeinfo);
@@ -113,16 +99,9 @@ static void recompute_fps(int skipped_it);
 
 
 
-/***************************************************************************
-
-    Core system management
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    video_init - start up the video system
--------------------------------------------------*/
-
+/**
+ * Start up the video system
+ */
 int video_init(void)
 {
 	osd_create_params params;
@@ -191,7 +170,7 @@ int video_init(void)
 	set_refresh_rate(Machine->drv->frames_per_second);
 
 	/* set the default visible area */
-	set_visible_area(0,1,0,1);	// make sure everything is recalculated on multiple runs
+	set_visible_area(0,1,0,1);	/* make sure everything is recalculated on multiple runs */
 	set_visible_area(
 			Machine->drv->default_visible_area.min_x,
 			Machine->drv->default_visible_area.max_x,
@@ -259,10 +238,9 @@ int video_init(void)
 }
 
 
-/*-------------------------------------------------
-    video_pause - pause the video system
--------------------------------------------------*/
-
+/**
+ * Pause the video system
+ */
 static void video_pause(int pause)
 {
 	palette_set_global_brightness_adjust(pause ? options.pause_bright : 1.00);
@@ -270,10 +248,9 @@ static void video_pause(int pause)
 }
 
 
-/*-------------------------------------------------
-    video_exit - close down the video system
--------------------------------------------------*/
-
+/**
+ * Close down the video system
+ */
 static void video_exit(void)
 {
 	int i;
@@ -303,11 +280,9 @@ static void video_exit(void)
 }
 
 
-/*-------------------------------------------------
-    compute_aspect_ratio - determine the aspect
-    ratio encoded in the video attributes
--------------------------------------------------*/
-
+/**
+ * Determine the aspect ratio encoded in the video attributes
+ */
 static void compute_aspect_ratio(const machine_config *drv, int *aspect_x, int *aspect_y)
 {
 	/* if it's explicitly specified, use it */
@@ -326,11 +301,9 @@ static void compute_aspect_ratio(const machine_config *drv, int *aspect_x, int *
 }
 
 
-/*-------------------------------------------------
-    allocate_graphics - allocate memory for the
-    graphics
--------------------------------------------------*/
-
+/**
+ * Allocate memory for the graphics
+ */
 static int allocate_graphics(const gfx_decode *gfxdecodeinfo)
 {
 	int i;
@@ -415,10 +388,9 @@ static int allocate_graphics(const gfx_decode *gfxdecodeinfo)
 }
 
 
-/*-------------------------------------------------
-    decode_graphics - decode the graphics
--------------------------------------------------*/
-
+/**
+ * Decode the graphics
+ */
 static void decode_graphics(const gfx_decode *gfxdecodeinfo)
 {
 	int totalgfx = 0, curgfx = 0;
@@ -456,11 +428,9 @@ static void decode_graphics(const gfx_decode *gfxdecodeinfo)
 }
 
 
-/*-------------------------------------------------
-    scale_vectorgames - scale the vector games
-    to a given resolution
--------------------------------------------------*/
-
+/**
+ * Scale the vector games to a given resolution
+ */
 static void scale_vectorgames(int gfx_width, int gfx_height, int *width, int *height)
 {
 	double x_scale, y_scale, scale;
@@ -482,11 +452,9 @@ static void scale_vectorgames(int gfx_width, int gfx_height, int *width, int *he
 }
 
 
-/*-------------------------------------------------
-    init_buffered_spriteram - initialize the
-    double-buffered spriteram
--------------------------------------------------*/
-
+/**
+ * Initialize the double-buffered spriteram
+ */
 static int init_buffered_spriteram(void)
 {
 	/* make sure we have a valid size */
@@ -522,17 +490,11 @@ static int init_buffered_spriteram(void)
 
 
 
-/***************************************************************************
+/* Screen rendering and management. */
 
-    Screen rendering and management.
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    set_visible_area - adjusts the visible portion
-    of the bitmap area dynamically
--------------------------------------------------*/
-
+/**
+ * Adjusts the visible portion of the bitmap area dynamically
+ */
 void set_visible_area(int min_x, int max_x, int min_y, int max_y)
 {
 	if (       Machine->visible_area.min_x == min_x
@@ -583,11 +545,9 @@ void set_visible_area(int min_x, int max_x, int min_y, int max_y)
 }
 
 
-/*-------------------------------------------------
-    set_refresh_rate - adjusts the refresh rate
-    of the video mode dynamically
--------------------------------------------------*/
-
+/**
+ * Adjusts the refresh rate of the video mode dynamically
+ */
 void set_refresh_rate(float fps)
 {
 	/* bail if already equal */
@@ -605,22 +565,18 @@ void set_refresh_rate(float fps)
 }
 
 
-/*-------------------------------------------------
-    schedule_full_refresh - force a full erase
-    and refresh the next frame
--------------------------------------------------*/
-
+/**
+ * Force a full erase and refresh the next frame
+ */
 void schedule_full_refresh(void)
 {
 	full_refresh_pending = 1;
 }
 
 
-/*-------------------------------------------------
-    reset_partial_updates - reset the partial
-    updating mechanism for a new frame
--------------------------------------------------*/
-
+/**
+ * Reset the partial updating mechanism for a new frame
+ */
 void reset_partial_updates(void)
 {
 	last_partial_scanline = 0;
@@ -628,12 +584,10 @@ void reset_partial_updates(void)
 }
 
 
-/*-------------------------------------------------
-    force_partial_update - perform a partial
-    update from the last scanline up to and
-    including the specified scanline
--------------------------------------------------*/
-
+/**
+ * Perform a partial update from the last scanline up to and including the
+ * specified scanline
+ */
 void force_partial_update(int scanline)
 {
 	rectangle clip = Machine->visible_area;
@@ -693,11 +647,9 @@ void force_partial_update(int scanline)
 
 
 #ifdef MESS
-/*-------------------------------------------------
-    add_full_refresh_callback - request callback on
-    full refresh
--------------------------------------------------*/
-
+/**
+ * Request callback on full refresh
+ */
 void add_full_refresh_callback(void (*callback)(void))
 {
 	callback_item *cb, **cur;
@@ -714,11 +666,9 @@ void add_full_refresh_callback(void (*callback)(void))
 #endif
 
 
-/*-------------------------------------------------
-    draw_screen - render the final screen bitmap
-    and update any artwork
--------------------------------------------------*/
-
+/**
+ * Render the final screen bitmap and update any artwork
+ */
 void draw_screen(void)
 {
 	/* finish updating the screen */
@@ -726,11 +676,9 @@ void draw_screen(void)
 }
 
 
-/*-------------------------------------------------
-    update_video_and_audio - actually call the
-    OSD layer to perform an update
--------------------------------------------------*/
-
+/**
+ * Actually call the OSD layer to perform an update
+ */
 void update_video_and_audio(void)
 {
 	int skipped_it = osd_skip_this_frame();
@@ -814,10 +762,9 @@ void update_video_and_audio(void)
 }
 
 
-/*-------------------------------------------------
-    recompute_fps - recompute the frame rate
--------------------------------------------------*/
-
+/**
+ * Recompute the frame rate
+ */
 static void recompute_fps(int skipped_it)
 {
 	/* increment the frame counters */
@@ -855,12 +802,10 @@ static void recompute_fps(int skipped_it)
 }
 
 
-/*-------------------------------------------------
-    updatescreen - handle frameskipping and UI,
-    plus updating the screen during normal
-    operations
--------------------------------------------------*/
-
+/**
+ * Handle frameskipping and UI, plus updating the screen during normal
+ * operations
+ */
 void updatescreen(void)
 {
 	/* update sound */
@@ -896,10 +841,6 @@ void updatescreen(void)
 }
 
 
-/*-------------------------------------------------
-    skip_this_frame -
--------------------------------------------------*/
-
 int skip_this_frame(void)
 {
 	return osd_skip_this_frame();
@@ -907,11 +848,9 @@ int skip_this_frame(void)
 
 
 
-/*-------------------------------------------------
-    mame_get_performance_info - return performance
-    info
--------------------------------------------------*/
-
+/**
+ * Return performance info
+ */
 const performance_info *mame_get_performance_info(void)
 {
 	return &performance;
@@ -920,34 +859,27 @@ const performance_info *mame_get_performance_info(void)
 
 
 
-/***************************************************************************
-
-    Screen snapshot and movie recording code
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    save_frame_with - save a frame with a
-    given handler for screenshots and movies
--------------------------------------------------*/
+/*
+ * save_frame_with - save a frame with a
+ * given handler for screenshots and movies
+ */
 
 
 
- /*-------------------------------------------------
-    save_screen_snapshot_as - save a snapshot to
-    the given file handle
--------------------------------------------------*/
+ /*
+  * save_screen_snapshot_as - save a snapshot to
+  * the given file handle
+  */
 
 void save_screen_snapshot_as(mame_file *fp, mame_bitmap *bitmap)
 {
 }
 
 
-/*-------------------------------------------------
-    open the next non-existing file of type
-    filetype according to our numbering scheme
--------------------------------------------------*/
-
+/**
+ * Open the next non-existing file of type
+ * filetype according to our numbering scheme
+ */
 static mame_file *mame_fopen_next(int filetype)
 {
 	char name[FILENAME_MAX];
@@ -970,10 +902,9 @@ static mame_file *mame_fopen_next(int filetype)
 }
 
 
-/*-------------------------------------------------
-    save_screen_snapshot - save a snapshot.
--------------------------------------------------*/
-
+/**
+ * Save a snapshot.
+ */
 void save_screen_snapshot(mame_bitmap *bitmap)
 {
 #if 1 /* AdvanceMAME has its snapshot code */
@@ -990,11 +921,10 @@ void save_screen_snapshot(mame_bitmap *bitmap)
 }
 
 
-/*-------------------------------------------------
-    record_movie - start, stop and update the
-    recording of a MNG movie
--------------------------------------------------*/
-
+/**
+ * record_movie - start, stop and update the
+ * recording of a MNG movie
+ */
 void record_movie_start(const char *name)
 {
 }
@@ -1016,42 +946,20 @@ void record_movie_frame(mame_bitmap *bitmap)
 
 
 
-/***************************************************************************
-
-    Bitmap allocation/freeing code
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    pp_* -- pixel plotting callbacks
--------------------------------------------------*/
-
 static void pp_8 (mame_bitmap *b, int x, int y, pen_t p)  { ((UINT8 *)b->line[y])[x] = p; }
 static void pp_16(mame_bitmap *b, int x, int y, pen_t p)  { ((UINT16 *)b->line[y])[x] = p; }
 static void pp_32(mame_bitmap *b, int x, int y, pen_t p)  { ((UINT32 *)b->line[y])[x] = p; }
 
-
-/*-------------------------------------------------
-    rp_* -- pixel reading callbacks
--------------------------------------------------*/
 
 static pen_t rp_8 (mame_bitmap *b, int x, int y)  { return ((UINT8 *)b->line[y])[x]; }
 static pen_t rp_16(mame_bitmap *b, int x, int y)  { return ((UINT16 *)b->line[y])[x]; }
 static pen_t rp_32(mame_bitmap *b, int x, int y)  { return ((UINT32 *)b->line[y])[x]; }
 
 
-/*-------------------------------------------------
-    pb_* -- box plotting callbacks
--------------------------------------------------*/
-
 static void pb_8 (mame_bitmap *b, int x, int y, int w, int h, pen_t p)  { int t=x; while(h-->0){ int c=w; x=t; while(c-->0){ ((UINT8 *)b->line[y])[x] = p; x++; } y++; } }
 static void pb_16(mame_bitmap *b, int x, int y, int w, int h, pen_t p)  { int t=x; while(h-->0){ int c=w; x=t; while(c-->0){ ((UINT16 *)b->line[y])[x] = p; x++; } y++; } }
 static void pb_32(mame_bitmap *b, int x, int y, int w, int h, pen_t p)  { int t=x; while(h-->0){ int c=w; x=t; while(c-->0){ ((UINT32 *)b->line[y])[x] = p; x++; } y++; } }
 
-
-/*-------------------------------------------------
-    bitmap_alloc_core
--------------------------------------------------*/
 
 mame_bitmap *bitmap_alloc_core(int width,int height,int depth,int use_auto)
 {
@@ -1149,32 +1057,27 @@ mame_bitmap *bitmap_alloc_core(int width,int height,int depth,int use_auto)
 }
 
 
-/*-------------------------------------------------
-    bitmap_alloc_depth - allocate a bitmap for a
-    specific depth
--------------------------------------------------*/
-
+/**
+ * Allocate a bitmap for a specific depth
+ */
 mame_bitmap *bitmap_alloc_depth(int width, int height, int depth)
 {
 	return bitmap_alloc_core(width, height, depth, FALSE);
 }
 
 
-/*-------------------------------------------------
-    auto_bitmap_alloc_depth - allocate a bitmap
-    for a specific depth
--------------------------------------------------*/
-
+/**
+ * Allocate a bitmap for a specific depth
+ */
 mame_bitmap *auto_bitmap_alloc_depth(int width, int height, int depth)
 {
 	return bitmap_alloc_core(width, height, depth, TRUE);
 }
 
 
-/*-------------------------------------------------
-    bitmap_free - free a bitmap
--------------------------------------------------*/
-
+/**
+ * Free a bitmap
+ */
 void bitmap_free(mame_bitmap *bitmap)
 {
 	/* skip if NULL */
@@ -1189,16 +1092,9 @@ void bitmap_free(mame_bitmap *bitmap)
 	free(bitmap);
 }
 
-/***************************************************************************
-
-    LED code
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    set_led_status - set the state of a given LED
--------------------------------------------------*/
-
+/**
+ * Set the state of a given LED
+ */
 void set_led_status(int num, int on)
 {
 	if (on)
@@ -1207,10 +1103,9 @@ void set_led_status(int num, int on)
 		leds_status &= ~(1 << num);
 }
 
-/*-------------------------------------------------
-    set_knocker_status - set the state of the knocker
--------------------------------------------------*/
-
+/**
+ * Set the state of the knocker
+ */
 void set_knocker_status(int on)
 {
 	if (on)

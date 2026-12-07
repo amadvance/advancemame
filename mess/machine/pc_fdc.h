@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol
-/**********************************************************************
-
-	PC-style floppy disk controller emulation
-
-**********************************************************************/
+/*
+ * PC-style floppy disk controller emulation
+ */
 
 #ifndef PC_FDC_H
 #define PC_FDC_H

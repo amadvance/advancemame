@@ -1,7 +1,7 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol
 /*
- * msx.c: MSX emulation
+ * MSX emulation
  *
  * Copyright (C) 2004 Sean Young
  *
@@ -206,8 +206,10 @@ DEVICE_LOAD (msx_cart)
 		}
 		else /*if (size <= 0xc000) */ {
 			if (page) {
-				/* shift up 16kB; custom memcpy so overlapping memory
-				   isn't corrupted. ROM starts in page 1 (0x4000) */
+				/*
+				 * shift up 16kB; custom memcpy so overlapping memory
+				 * isn't corrupted. ROM starts in page 1 (0x4000)
+				 */
 				UINT8 *m;
 
 				page = 1;
@@ -405,10 +407,9 @@ INTERRUPT_GEN( msx_interrupt )
 	TMS9928A_interrupt();
 }
 
-/*
-** The I/O funtions
-*/
-
+/**
+ * * The I/O funtions
+ */
 READ8_HANDLER ( msx_psg_r )
 {
 	return AY8910_read_port_0_r (offset);
@@ -530,10 +531,9 @@ WRITE8_HANDLER (msx_fmpac_w)
 	}
 }
 
-/*
-** RTC functions
-*/
-
+/**
+ * * RTC functions
+ */
 WRITE8_HANDLER (msx_rtc_latch_w)
 {
 	msx1.rtc_latch = data & 15;
@@ -562,37 +562,34 @@ NVRAM_HANDLER( msx2 )
 	}
 }
 
-/*
-From: erbo@xs4all.nl (erik de boer)
-
-sony and philips have used (almost) the same design
-and this is the memory layout
-but it is not a msx standard !
-
-WD1793 or wd2793 registers
-
-adress
-
-7FF8H read	status register
-	  write command register
-7FF9H  r/w	track register (r/o on NMS 8245 and Sony)
-7FFAH  r/w	sector register (r/o on NMS 8245 and Sony)
-7FFBH  r/w	data register
-
-
-hardware registers
-
-adress
-
-7FFCH r/w  bit 0 side select
-7FFDH r/w  b7>M-on , b6>in-use , b1>ds1 , b0>ds0  (all neg. logic)
-7FFEH		  not used
-7FFFH read b7>drq , b6>intrq
-
-set on 7FFDH bit 2 always to 0 (some use it as disk change reset)
-
-*/
-
+/**
+ * From: erbo@xs4all.nl (erik de boer)
+ *
+ * sony and philips have used (almost) the same design
+ * and this is the memory layout
+ * but it is not a msx standard !
+ *
+ * WD1793 or wd2793 registers
+ *
+ * adress
+ *
+ * 7FF8H read  status register
+ *       write command register
+ * 7FF9H  r/w  track register (r/o on NMS 8245 and Sony)
+ * 7FFAH  r/w  sector register (r/o on NMS 8245 and Sony)
+ * 7FFBH  r/w  data register
+ *
+ * hardware registers
+ *
+ * adress
+ *
+ * 7FFCH r/w  bit 0 side select
+ * 7FFDH r/w  b7>M-on , b6>in-use , b1>ds1 , b0>ds0  (all neg. logic)
+ * 7FFEH         not used
+ * 7FFFH read b7>drq , b6>intrq
+ *
+ * set on 7FFDH bit 2 always to 0 (some use it as disk change reset)
+ */
 static void msx_wd179x_int (int state)
 	{
 	switch (state) {
@@ -633,10 +630,9 @@ DEVICE_LOAD( msx_floppy )
 	return INIT_PASS;
 }
 
-/*
-** The PPI functions
-*/
-
+/**
+ * * The PPI functions
+ */
 static WRITE8_HANDLER ( msx_ppi_port_a_w )
 {
 	msx1.primary_slot = ppi8255_peek (0,0);
@@ -686,12 +682,6 @@ static READ8_HANDLER( msx_ppi_port_b_r )
 	}
 	return result;
 }
-
-/************************************************************************
- *
- * New memory emulation !!
- *
- ***********************************************************************/
 
 void msx_memory_init (void)
 {

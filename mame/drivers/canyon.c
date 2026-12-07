@@ -1,38 +1,34 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/***************************************************************************
-
-    Atari Canyon Bomber hardware
-
-    driver by Mike Balfour
-
-    Games supported:
-        * Canyon Bomber
-
-    Known issues:
-        * none at this time
-
-****************************************************************************
-
-    Memory Map:
-        0000-01FF       WRAM
-        0400-04FF       W A0=0:MOTOR1, A0=1:MOTOR2
-        0500-05FF       W A0=0:EXPLODE, A0=1:TIMER RESET
-        0600-067F       W A0=0:WHISTLE1, A0=1:WHISTLE2
-        0680-06FF       W A0=0:LED1, A0=1:LED2
-        0700-077F       W A0=0:ATTRACT1, A0=1:ATTRACT2
-        0800-0FFF       DISPLAY / RAM
-        1000-17FF       SWITCHES
-        1800-1FFF       OPTIONS
-        2000-27FF       ROM1
-        2800-2FFF       ROM2
-        3000-37FF       ROM3 (Language ROM)
-        3800-3FFF       ROM4 (Program ROM)
-
-    If you have any questions about how this driver works, don't hesitate to
-    ask.  - Mike Balfour (mab22@po.cwru.edu)
-
-***************************************************************************/
+/*
+ * Atari Canyon Bomber hardware
+ *
+ * driver by Mike Balfour
+ *
+ * Games supported:
+ *     * Canyon Bomber
+ *
+ * Known issues:
+ *     * none at this time
+ *
+ * Memory Map:
+ *     0000-01FF       WRAM
+ *     0400-04FF       W A0=0:MOTOR1, A0=1:MOTOR2
+ *     0500-05FF       W A0=0:EXPLODE, A0=1:TIMER RESET
+ *     0600-067F       W A0=0:WHISTLE1, A0=1:WHISTLE2
+ *     0680-06FF       W A0=0:LED1, A0=1:LED2
+ *     0700-077F       W A0=0:ATTRACT1, A0=1:ATTRACT2
+ *     0800-0FFF       DISPLAY / RAM
+ *     1000-17FF       SWITCHES
+ *     1800-1FFF       OPTIONS
+ *     2000-27FF       ROM1
+ *     2800-2FFF       ROM2
+ *     3000-37FF       ROM3 (Language ROM)
+ *     3800-3FFF       ROM4 (Program ROM)
+ *
+ * If you have any questions about how this driver works, don't hesitate to
+ * ask.  - Mike Balfour (mab22@po.cwru.edu)
+ */
 
 #include "driver.h"
 #include "canyon.h"
@@ -40,12 +36,6 @@
 
 
 
-
-/*************************************
- *
- *  Palette generation
- *
- *************************************/
 
 static PALETTE_INIT( canyon )
 {
@@ -60,12 +50,9 @@ static PALETTE_INIT( canyon )
 }
 
 
-/*************************************
- *
- *  Read handlers
- *
- *************************************/
-
+/**
+ * Read handlers
+ */
 static READ8_HANDLER( canyon_switches_r )
 {
 	UINT8 val = 0;
@@ -91,12 +78,9 @@ static READ8_HANDLER( canyon_options_r )
 
 
 
-/*************************************
- *
- *  Write handlers
- *
- *************************************/
-
+/**
+ * Write handlers
+ */
 static WRITE8_HANDLER( canyon_led_w )
 {
 	set_led_status(offset & 0x01, offset & 0x02);
@@ -104,12 +88,6 @@ static WRITE8_HANDLER( canyon_led_w )
 
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(14) )
@@ -127,12 +105,6 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( canyon )
 	PORT_START      /* DSW */
@@ -183,12 +155,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
-
 static const gfx_layout tile_layout =
 {
 	8, 8,
@@ -234,12 +200,6 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
-
 static MACHINE_DRIVER_START( canyon )
 
 	/* basic machine hardware */
@@ -273,12 +233,6 @@ static MACHINE_DRIVER_START( canyon )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( canyon )
 	ROM_REGION( 0x4000, REGION_CPU1, 0 )
@@ -317,12 +271,6 @@ ROM_START( canyonp )
 ROM_END
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1977, canyon,  0,      canyon, canyon, 0, ROT0, "Atari", "Canyon Bomber", 0 )
 GAME( 1977, canyonp, canyon, canyon, canyon, 0, ROT0, "Atari", "Canyon Bomber (prototype)", 0 )

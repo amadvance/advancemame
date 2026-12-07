@@ -1,11 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Ryan Holtz, Olivier Galibert
-/***************************************************************************
-
-    Silicon Systems SSI-263A Phoneme Speech Synthesizer
-    Temporary implementation using the Votrax SC-01A
-
-****************************************************************************/
+/*
+ * Silicon Systems SSI-263A Phoneme Speech Synthesizer
+ * Temporary implementation using the Votrax SC-01A
+ */
 
 #include "driver.h"
 #include "hash.h"

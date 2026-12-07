@@ -10,12 +10,6 @@ static int layer_colorbase[3],sprite_colorbase,zoom_colorbase;
 
 
 
-/***************************************************************************
-
-  Callbacks for the K052109
-
-***************************************************************************/
-
 static void tile_callback(int layer,int bank,int *code,int *color)
 {
 	*code |= ((*color & 0x0f) << 8) | (bank << 12);
@@ -23,24 +17,12 @@ static void tile_callback(int layer,int bank,int *code,int *color)
 }
 
 
-/***************************************************************************
-
-  Callbacks for the K051960
-
-***************************************************************************/
-
 static void sprite_callback(int *code,int *color,int *priority,int *shadow)
 {
 	*priority = (*color & 0x20) >> 5;	/* ??? */
 	*color = sprite_colorbase + (*color & 0x0f);
 }
 
-
-/***************************************************************************
-
-  Callbacks for the K051316
-
-***************************************************************************/
 
 static void zoom_callback(int *code,int *color)
 {
@@ -50,12 +32,9 @@ static void zoom_callback(int *code,int *color)
 }
 
 
-/***************************************************************************
-
-    Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( 88games )
 {
 	layer_colorbase[0] = 64;
@@ -74,12 +53,6 @@ VIDEO_START( 88games )
 }
 
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 VIDEO_UPDATE( 88games )
 {

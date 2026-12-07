@@ -26,7 +26,6 @@
  * The next 2 are the 2's complement of the total sample size (big endian)
  * The next byte is unknown.
  * The next 3 are envelope attack / decay / release parameters (not yet emulated)
- *
  */
 
 #include <math.h>
@@ -39,13 +38,13 @@
 
 static int ctbl[] =
 {
-	0, 1, 2, 3, 4, 5, 6 , -1,	// voice number mapping
+	0, 1, 2, 3, 4, 5, 6 , -1,	/* voice number mapping */
 	7, 8, 9, 10,11,12,13, -1,
 	14,15,16,17,18,19,20, -1,
 	21,22,23,24,25,26,27, -1,
 };
 
-static int decaytbl[16] =	// decay times
+static int decaytbl[16] =	/* decay times */
 {
      0,   300,   800,  1400,
   2100,  3000,  4000,  5200,
@@ -54,7 +53,7 @@ static int decaytbl[16] =	// decay times
 };
 
 
-// sample info struct
+/* sample info struct */
 typedef struct PCM_t
 {
 	INT32	st;
@@ -63,40 +62,40 @@ typedef struct PCM_t
 	UINT8	env[4];
 } PCMInfoT;
 
-// voice structure
+/* voice structure */
 typedef struct Voice_t
 {
-	INT8    active;		// active flag
-	INT8	loop;	        // loop flag
-	INT32   end;		// length of sample
-	INT32	loopst;		// loop start offset
-	INT32     pan;		// panning
-	INT32 	vol;		// volume
-	INT8    *pSamp;		// pointer to start of sample data
+	INT8    active;		/* active flag */
+	INT8	loop;	        /* loop flag */
+	INT32   end;		/* length of sample */
+	INT32	loopst;		/* loop start offset */
+	INT32     pan;		/* panning */
+	INT32 	vol;		/* volume */
+	INT8    *pSamp;		/* pointer to start of sample data */
 
-	INT32	ptdelta;	// pitch step
-	INT32	ptoffset;	// fixed point offset
-	INT32	ptsum;		// fixed point sum
-  	INT32 	relamt;		// release amount
-  	INT32 	relcount;	// release counter
-	INT8	relstage;	// release stage
+	INT32	ptdelta;	/* pitch step */
+	INT32	ptoffset;	/* fixed point offset */
+	INT32	ptsum;		/* fixed point sum */
+  	INT32 	relamt;		/* release amount */
+  	INT32 	relcount;	/* release counter */
+	INT8	relstage;	/* release stage */
 } VoiceT;
 
-// chip structure
+/* chip structure */
 typedef struct MultiPCM_t
 {
 	sound_stream * stream;
 
-	UINT8 registers[28][8];	// 8 registers per voice?
+	UINT8 registers[28][8];	/* 8 registers per voice? */
 	UINT32 bankL, bankR;
 
 	VoiceT Voices[28];
 	int curreg, curvoice;
 	INT8 *romptr;
 
-	long dlttbl[0x1001];		// pre-calculated pitch table
-	long voltbl[128];	// pre-calculated volume table
-	long pantbl[16];		// pre-calculated panning table
+	long dlttbl[0x1001];		/* pre-calculated pitch table */
+	long voltbl[128];	/* pre-calculated volume table */
+	long pantbl[16];		/* pre-calculated panning table */
 
 	PCMInfoT samples[512];
 
@@ -137,9 +136,9 @@ static void MultiPCM_update(void *param, stream_sample_t **inputs, stream_sample
 	{
 		vptr = &mpcm->Voices[j];
 
-		// is voice playing?
+		/* is voice playing? */
 		if ((vptr->active) || (vptr->relstage))
-		{	// only calculate volume once per voice per update cycle
+		{	/* only calculate volume once per voice per update cycle */
 			rvol = mpcm->pantbl[vptr->pan];
 			lvol = mpcm->pantbl[15-vptr->pan];
 
@@ -148,7 +147,7 @@ static void MultiPCM_update(void *param, stream_sample_t **inputs, stream_sample
 
 			decTemp = 1.0f;
 
-			// copy our "working set" into locals
+			/* copy our "working set" into locals */
 			ptsum = vptr->ptsum;
 			ptoffset = vptr->ptoffset;
 			ptdelta = vptr->ptdelta;
@@ -200,7 +199,7 @@ static void MultiPCM_update(void *param, stream_sample_t **inputs, stream_sample
 				datap[1][i] += ((pSamp[ptoffset] * rvol)>>2);
 			}
 
-			// copy back the working values we need to keep
+			/* copy back the working values we need to keep */
 			vptr->ptsum = ptsum;
 			vptr->ptoffset = ptoffset;
 			vptr->relcount = relcount;
@@ -218,7 +217,7 @@ static void *multipcm_start(int sndindex, int clock, const void *config)
 	const struct MultiPCM_interface *intf = config;
 	MultiPCMT *mpcm;
 
-	// make volume table
+	/* make volume table */
 	double	max=255.0;
 	double	db=(48.0/128);
 
@@ -232,7 +231,7 @@ static void *multipcm_start(int sndindex, int clock, const void *config)
 	}
 	mpcm->voltbl[127]=0;
 
-	// make pan table
+	/* make pan table */
 	for(i=0; i<16; i++)
 	{
 		mpcm->pantbl[i]=(long)( (255/sqrt(15)) * sqrt(i));
@@ -259,13 +258,13 @@ static void *multipcm_start(int sndindex, int clock, const void *config)
 
 	mpcm->stream = stream_create(0, 2, clock / MULTIPCM_CLOCKDIV, mpcm, MultiPCM_update);
 
-	// make pitch delta table (1 octave)
+	/* make pitch delta table (1 octave) */
 	for(i=0; i<0x1001; i++)
 	{
 		mpcm->dlttbl[i] = (long)(unity * (1.0 + ((double)i / 4096.0)));
 	}
 
-	// precalculate the PCM data for a small speedup
+	/* precalculate the PCM data for a small speedup */
 	phdr = (UINT8 *)mpcm->romptr;
 	for(i = 0; i < 511; i++)
 	{
@@ -273,7 +272,7 @@ static void *multipcm_start(int sndindex, int clock, const void *config)
 		nowadrs = (phdr[idx + 0]<<16) + (phdr[idx + 1]<<8) + (phdr[idx + 2]);
 
 		if((nowadrs == 0)||(nowadrs==0xffffff))
-		{	// invalid entry
+		{	/* invalid entry */
 			mpcm->samples[i].st=0;
 			mpcm->samples[i].size=0;
 		}
@@ -328,7 +327,9 @@ static void *multipcm_start(int sndindex, int clock, const void *config)
 	return mpcm;
 }
 
-/* write register */
+/**
+ * Write register
+ */
 static void MultiPCM_reg_w(int chip, int offset, UINT8 data)
 {
 	int ppp, inum;
@@ -342,7 +343,7 @@ static void MultiPCM_reg_w(int chip, int offset, UINT8 data)
 
 	switch (offset)
 	{
-		case 0:	      	// data / status
+		case 0:	      	/* data / status */
 			if ((cptr->curvoice > 27) || (cptr->curvoice < 0))
 			{
 				return;
@@ -355,7 +356,7 @@ static void MultiPCM_reg_w(int chip, int offset, UINT8 data)
 
 			switch (cptr->curreg)
 			{
-			 	case 0:	// panning
+			 	case 0:	/* panning */
 					ppp = (cptr->registers[vnum][0]>>4)&0xf;
 					if (ppp >= 8)
 					{
@@ -364,13 +365,13 @@ static void MultiPCM_reg_w(int chip, int offset, UINT8 data)
 					vptr->pan = ppp + 8;
 					break;
 
-				case 1:	// sample
+				case 1:	/* sample */
 					break;
 
-				case 2:	// pitch LSB
-				// MUST fall through to update pitch also!
-				case 3: // pitch MSB
-					// compute frequency divisor
+				case 2:	/* pitch LSB */
+				/* MUST fall through to update pitch also! */
+				case 3: /* pitch MSB */
+					/* compute frequency divisor */
 					pitch = (cptr->registers[vnum][3]<<8) + cptr->registers[vnum][2];
 					pt_abs = (double)abs(pitch);
 					pt_oct = pt_abs>>12;
@@ -386,26 +387,20 @@ static void MultiPCM_reg_w(int chip, int offset, UINT8 data)
 					}
 					break;
 
-				case 4:	// key on/off
+				case 4:	/* key on/off */
 					if (data & 0x80)
 					{
 						inum = cptr->registers[vnum][1];
 
-						// calc decay amount
+						/* calc decay amount */
 						vptr->relamt = decaytbl[(0x0f - cptr->samples[inum].env[2])];
 
-						// compute start and end pointers
+						/* compute start and end pointers */
 						st = cptr->samples[inum].st;
 
-						// perform banking
+						/* perform banking */
 						if (st >= 0x100000)
 						{
-/*                              logerror("MPCM: key on chip %d voice %d\n", chip, vnum);
-                           logerror("regs %02x %02x %02x %02x %02x %02x %02x %02x\n", cptr->registers[vnum][0],
-                               cptr->registers[vnum][1],cptr->registers[vnum][2],cptr->registers[vnum][3],
-                               cptr->registers[vnum][4],cptr->registers[vnum][5],
-                               cptr->registers[vnum][6],cptr->registers[vnum][7]);*/
-
 							if (vptr->pan < 8)
 							{
 								st = (st & 0xfffff) + cptr->bankL;
@@ -436,12 +431,12 @@ static void MultiPCM_reg_w(int chip, int offset, UINT8 data)
 					}
 				 	break;
 
-				case 5:	// volume/loop
+				case 5:	/* volume/loop */
 					vptr->vol = cptr->voltbl[(cptr->registers[vnum][5]>>1)&0x7f];
 					vptr->loop = (cptr->registers[vnum][5]&0x1) || !vptr->loopst;
 					break;
 
-				case 6: // ??? LFO? reverb?
+				case 6: /* ??? LFO? reverb? */
 				case 7:
 					break;
 
@@ -450,11 +445,11 @@ static void MultiPCM_reg_w(int chip, int offset, UINT8 data)
 			}
 			break;
 
-		case 1:		// voice select
+		case 1:		/* voice select */
 			cptr->curvoice = ctbl[data&0x1f];
 			break;
 
-		case 2:		// register select
+		case 2:		/* register select */
 			cptr->curreg = data;
 			if (cptr->curreg > 7)
 				cptr->curreg = 7;
@@ -462,8 +457,9 @@ static void MultiPCM_reg_w(int chip, int offset, UINT8 data)
 	}
 }
 
-/* read register */
-
+/**
+ * Read register
+ */
 static UINT8 MultiPCM_reg_r(int chip, int offset)
 {
 	UINT8 retval = 0;
@@ -471,7 +467,7 @@ static UINT8 MultiPCM_reg_r(int chip, int offset)
 	switch (offset)
 	{
 	case 0:
-		retval = 0;	// always return READY
+		retval = 0;	/* always return READY */
 		break;
 
 	default:
@@ -481,8 +477,9 @@ static UINT8 MultiPCM_reg_r(int chip, int offset)
 	return retval;
 }
 
-/* MAME/M1 access functions */
-
+/**
+ * MAME/M1 access functions
+ */
 READ8_HANDLER( MultiPCM_reg_0_r )
 {
 	return MultiPCM_reg_r(0, offset);
@@ -512,10 +509,6 @@ void multipcm_set_bank(int which, UINT32 leftoffs, UINT32 rightoffs)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void multipcm_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -529,15 +522,15 @@ void multipcm_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = multipcm_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = multipcm_start;			break;
 		case SNDINFO_PTR_STOP:							/* Nothing */							break;
 		case SNDINFO_PTR_RESET:							/* Nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "MultiPCM";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Sega custom";				break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

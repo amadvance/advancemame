@@ -1,24 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Mathis Rosenhauer
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
 static int palette_offset;
 static tilemap *bg_tilemap;
 
-
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
 
 static void holeland_get_tile_info(int tile_index)
 {
@@ -44,12 +34,9 @@ static void crzrally_get_tile_info(int tile_index)
 			TILE_FLIPYX((attr >> 2) & 0x03) | TILE_SPLIT((attr >> 4) & 1));
 }
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( holeland )
 {
 	bg_tilemap = tilemap_create(holeland_get_tile_info,tilemap_scan_rows,TILEMAP_SPLIT,16,16,32,32);

@@ -70,7 +70,6 @@ if (offs >= mexico86_objectram_size+0x1c0) continue;
 		else
 		{
 			sx = mexico86_objectram[offs + 2];
-//          if (gfx_attr & 0x40) sx -= 256;
 		}
 		sy = 256 - height*8 - (mexico86_objectram[offs + 0]);
 
@@ -99,8 +98,9 @@ if (offs >= mexico86_objectram_size+0x1c0) continue;
 		}
 	}
 }
-//AT
-
+/**
+ * AT
+ */
 VIDEO_UPDATE( kikikai )
 {
 	int offs;
@@ -165,4 +165,4 @@ VIDEO_UPDATE( kikikai )
 		}
 	}
 }
-//ZT
+/* ZT */

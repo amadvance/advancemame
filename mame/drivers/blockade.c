@@ -1,34 +1,31 @@
 // license:BSD-3-Clause
 // copyright-holders:Frank Palazzolo, Dirk Best
-/****************************************************************************
-
-Blockade/Comotion/Blasto/Hustle Memory MAP
-Frank Palazzolo (palazzol@comcast.net)
-
-CPU - Intel 8080A
-
-Memory Address              (Upper/Lower)
-
-0xxx 00aa aaaa aaaa     ROM     U2/U3    R       1K for Blockade/Comotion/Blasto
-0xxx 01aa aaaa aaaa     ROM     U4/U5    R       1K for Comotion/Blasto/Hustle Only
-1xx0 xxaa aaaa aaaa    VRAM              W       1K playfield
-xxx1 xxxx aaaa aaaa     RAM              R/W     256 bytes
-
-                    CHAR ROM  U29/U43            256 bytes for Blockade/Comotion
-                                                 512 for Blasto/Hustle
-
-Ports    In            Out
-1        Controls      bit 7 = Coin Latch Reset
-                       bit 5 = Pin 19?
-2        Controls      Square Wave Pitch Register
-4        Controls      Noise On
-8        N/A           Noise Off
-
-
-Notes:  Support is complete with the exception of the noise generator.
-        Hopefully I can add this based on some measurements from a real board
-
-****************************************************************************/
+/*
+ * Blockade/Comotion/Blasto/Hustle Memory MAP
+ * Frank Palazzolo (palazzol@comcast.net)
+ *
+ * CPU - Intel 8080A
+ *
+ * Memory Address              (Upper/Lower)
+ *
+ * 0xxx 00aa aaaa aaaa     ROM     U2/U3    R       1K for Blockade/Comotion/Blasto
+ * 0xxx 01aa aaaa aaaa     ROM     U4/U5    R       1K for Comotion/Blasto/Hustle Only
+ * 1xx0 xxaa aaaa aaaa    VRAM              W       1K playfield
+ * xxx1 xxxx aaaa aaaa     RAM              R/W     256 bytes
+ *
+ *                     CHAR ROM  U29/U43            256 bytes for Blockade/Comotion
+ *                                                  512 for Blasto/Hustle
+ *
+ * Ports    In            Out
+ * 1        Controls      bit 7 = Coin Latch Reset
+ *                        bit 5 = Pin 19?
+ * 2        Controls      Square Wave Pitch Register
+ * 4        Controls      Noise On
+ * 8        N/A           Noise Off
+ *
+ * Notes:  Support is complete with the exception of the noise generator.
+ *         Hopefully I can add this based on some measurements from a real board
+ */
 
 #include "driver.h"
 #include "includes/blockade.h"
@@ -48,23 +45,22 @@ DRIVER_INIT( blockade )
 	just_been_reset = 0;
 }
 
-/*************************************************************/
-/*                                                           */
-/* Inserting a coin should work like this:                   */
-/*  1) Reset the CPU                                         */
-/*  2) CPU Sets the coin latch                               */
-/*  3) Finally the CPU coin latch is Cleared by the hardware */
-/*     (by the falling coin..?)                              */
-/*                                                           */
-/*  I am faking this by keeping the CPU from Setting         */
-/*  the coin latch if we have just been reset.               */
-/*                                                           */
-/*************************************************************/
+/*
+ * Inserting a coin should work like this:
+ *  1) Reset the CPU
+ *  2) CPU Sets the coin latch
+ *  3) Finally the CPU coin latch is Cleared by the hardware
+ *     (by the falling coin..?)
+ *
+ *  I am faking this by keeping the CPU from Setting
+ *  the coin latch if we have just been reset.
+ */
 
 
 /* Need to check for a coin on the interrupt, */
-/* This will reset the cpu                    */
-
+/**
+ * This will reset the cpu
+ */
 INTERRUPT_GEN( blockade_interrupt )
 {
 	cpunum_resume(0, SUSPEND_ANY_REASON);
@@ -143,9 +139,9 @@ static ADDRESS_MAP_START( writeport, ADDRESS_SPACE_IO, 8 )
 ADDRESS_MAP_END
 
 /* These are not dip switches, they are mapped to */
-/* connectors on the board.  Different games had  */
+/* connectors on the board.  Different games had */
 /* different harnesses which plugged in here, and */
-/* some pins were unused.                         */
+/* some pins were unused. */
 
 INPUT_PORTS_START( blockade )
     PORT_START  /* IN0 */
@@ -161,8 +157,8 @@ INPUT_PORTS_START( blockade )
     PORT_DIPSETTING( 0x30, "5" )
     PORT_DIPSETTING( 0x70, "6" )
     PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(1)
-                                /* this is really used for the coin latch,  */
-                                /* see blockade_interrupt()                 */
+                                /* this is really used for the coin latch, */
+                                /* see blockade_interrupt() */
 
     PORT_START  /* IN1 */
     PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_4WAY PORT_PLAYER(2)
@@ -203,8 +199,8 @@ INPUT_PORTS_START( comotion )
     PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
     PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
     PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(1)
-                                /* this is really used for the coin latch,  */
-                                /* see blockade_interrupt()                 */
+                                /* this is really used for the coin latch, */
+                                /* see blockade_interrupt() */
 
     PORT_START  /* IN1 */
     PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_4WAY PORT_PLAYER(1)
@@ -248,8 +244,8 @@ INPUT_PORTS_START( blasto )
     PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
     PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
     PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(1)
-                                /* this is really used for the coin latch,  */
-                                /* see blockade_interrupt()                 */
+                                /* this is really used for the coin latch, */
+                                /* see blockade_interrupt() */
 
     PORT_START  /* IN1 */
     PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
@@ -291,8 +287,8 @@ INPUT_PORTS_START( hustle )
     PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
     PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
     PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(1)
-                                /* this is really used for the coin latch,  */
-                                /* see blockade_interrupt()                 */
+                                /* this is really used for the coin latch, */
+                                /* see blockade_interrupt() */
 
     PORT_START  /* IN1 */
     PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_4WAY PORT_PLAYER(2)
@@ -334,8 +330,8 @@ INPUT_PORTS_START( mineswpr )
     PORT_DIPSETTING( 0x30, "5" )
     PORT_DIPSETTING( 0x70, "6" )
     PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(1)
-                                /* this is really used for the coin latch,  */
-                                /* see blockade_interrupt()                 */
+                                /* this is really used for the coin latch, */
+                                /* see blockade_interrupt() */
 
     PORT_START  /* IN1 */
     PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_4WAY PORT_PLAYER(1)
@@ -376,8 +372,8 @@ INPUT_PORTS_START( mineswpr4 )
     PORT_DIPSETTING( 0x30, "5" )
     PORT_DIPSETTING( 0x70, "6" )
     PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(1)
-                                /* this is really used for the coin latch,  */
-                                /* see blockade_interrupt()                 */
+                                /* this is really used for the coin latch, */
+                                /* see blockade_interrupt() */
 
     PORT_START  /* IN1 */
     PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_4WAY PORT_PLAYER(1)
@@ -509,12 +505,6 @@ static MACHINE_DRIVER_START( hustle )
 	MDRV_GFXDECODE(blasto_gfxdecodeinfo)
 	MDRV_PALETTE_INIT(yellow)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( blockade )
     ROM_REGION( 0x10000, REGION_CPU1, 0 ) /* 64k for code */

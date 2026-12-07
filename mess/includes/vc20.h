@@ -81,13 +81,13 @@
 #define KEY_DOWN ((readinputport(8)&0x0004)||KEY_UP)
 #define KEY_RIGHT ((readinputport(8)&0x0002)||KEY_LEFT)
 
-/**
-  joystick (4 directions switches, 1 button),
-  paddles (2) button, 270 degree wheel,
-  and lightpen are all connected to the gameport connector
-  lightpen to joystick button
-  paddle 1 button to joystick left
-  paddle 2 button to joystick right
+/*
+ * joystick (4 directions switches, 1 button),
+ * paddles (2) button, 270 degree wheel,
+ * and lightpen are all connected to the gameport connector
+ * lightpen to joystick button
+ * paddle 1 button to joystick left
+ * paddle 2 button to joystick right
  */
 
 #define JOYSTICK (readinputport(11)&0x80)

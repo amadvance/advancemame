@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Stefan Jokisch
-/***************************************************************************
-
-Atari Sprint 8 driver
-
-***************************************************************************/
+/*
+ * Atari Sprint 8 driver
+ */
 
 #include "driver.h"
 #include "sprint8.h"

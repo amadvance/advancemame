@@ -11,7 +11,9 @@
 extern WRITE16_HANDLER( legionna_dma_video_w );
 extern WRITE16_HANDLER( legionna_dma_palette_w );
 
-/* The 68000 bus exposes word accesses, so long words require two transfers. */
+/**
+ * The 68000 bus exposes word accesses, so long words require two transfers.
+ */
 static UINT32 legioncop_read_dword(offs_t address)
 {
 	return ((UINT32)program_read_word(address) << 16) | program_read_word(address + 2);

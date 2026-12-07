@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Philip Bennett
-/***************************************************************************
-
-    Turret Tower by Dell Electronics
-
-    The startup inspection wait is bypassed in DRIVER_INIT.
-
-****************************************************************************/
+/*
+ * Turret Tower by Dell Electronics
+ *
+ * The startup inspection wait is bypassed in DRIVER_INIT.
+ */
 
 #include "driver.h"
 #include "cpu/mips/r3000.h"
@@ -58,12 +56,6 @@ static struct
 } channels[SOUND_CHANNELS];
 static INT32 volume_table[0x50];
 static sound_stream *sound_channel;
-
-/*************************************
- *
- *  Video
- *
- *************************************/
 
 INLINE int clamp_5bit(int val)
 {
@@ -187,7 +179,9 @@ static UINT32 write_video_ram(UINT16 data)
 	return clocks;
 }
 
-/* in this core the mem_mask has the accessed lanes cleared */
+/**
+ * In this core the mem_mask has the accessed lanes cleared
+ */
 static READ32_HANDLER( video_r )
 {
 	mem_mask = ~mem_mask;
@@ -324,12 +318,6 @@ static WRITE32_HANDLER( dma_w )
 	}
 }
 
-/*************************************
- *
- *  Inputs
- *
- *************************************/
-
 static UINT32 update_inputs(void)
 {
 	UINT32 val = 0;
@@ -388,7 +376,9 @@ static READ32_HANDLER( int_r )
 	return update_inputs() << 24;
 }
 
-/* the digital inputs raise an event when they change, the coin and service ones only when pressed */
+/**
+ * The digital inputs raise an event when they change, the coin and service ones only when pressed
+ */
 static void poll_inputs(void)
 {
 	UINT32 cur = (readinputport(2) & 0xff) | ((readinputport(3) & 0xff) << 8);
@@ -439,13 +429,9 @@ static int sbrc3_r(void)
 	return dma_idle;
 }
 
-/*************************************
- *
- *  Hard drive
- *
- *************************************/
-
-/* the game addresses the disk 63 sectors below the standard LBA mapping */
+/**
+ * The game addresses the disk 63 sectors below the standard LBA mapping
+ */
 static READ32_HANDLER( ide_r )
 {
 	mem_mask = ~mem_mask;
@@ -473,12 +459,6 @@ static struct ide_interface ide_intf =
 {
 	ide_interrupt
 };
-
-/*************************************
- *
- *  Sound
- *
- *************************************/
 
 static READ32_HANDLER( sound_r )
 {
@@ -575,12 +555,6 @@ static struct CustomSound_interface turrett_sound_interface =
 	turrett_sh_start
 };
 
-/*************************************
- *
- *  Machine initialization
- *
- *************************************/
-
 static MACHINE_START( turrett )
 {
 	int i;
@@ -645,17 +619,13 @@ static DRIVER_INIT( turrett )
 {
 	UINT32 *rom = (UINT32 *)memory_region(REGION_USER1);
 
-	/* Replace the inspection screen's endless branch at 0x9fc00794 with
-	   a branch to 0x9fc0a138, the same resume routine invoked by Service.
-	   Keep its initialization and the original branch delay slot intact. */
+	/*
+	 * Replace the inspection screen's endless branch at 0x9fc00794 with
+	 * a branch to 0x9fc0a138, the same resume routine invoked by Service.
+	 * Keep its initialization and the original branch delay slot intact.
+	 */
 	rom[0x794 / 4] = 0x10002668;
 }
-
-/*************************************
- *
- *  Memory maps
- *
- *************************************/
 
 static ADDRESS_MAP_START( cpu_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x00000000, 0x0007ffff) AM_RAM
@@ -671,12 +641,6 @@ static ADDRESS_MAP_START( cpu_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x08000200, 0x080003ff) AM_READWRITE(ide_r, ide_w)
 	AM_RANGE(0x1fc00000, 0x1fdfffff) AM_ROM AM_REGION(REGION_USER1, 0)
 ADDRESS_MAP_END
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( turrett )
 	PORT_START
@@ -715,12 +679,6 @@ INPUT_PORTS_START( turrett )
 	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_BUTTON7 ) PORT_NAME("Emergency Stop") PORT_TOGGLE
 INPUT_PORTS_END
 
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
-
 static struct r3000_config config =
 {
 	0,		/* 1 if we have an FPU, 0 otherwise */
@@ -755,12 +713,6 @@ static MACHINE_DRIVER_START( turrett )
 	MDRV_SOUND_ROUTE(0, "right", 1.0)
 	MDRV_SOUND_ROUTE(1, "left", 1.0)
 MACHINE_DRIVER_END
-
-/*************************************
- *
- *  ROM definition
- *
- *************************************/
 
 ROM_START( turrett )
 	ROM_REGION32_BE( 0x200000, REGION_USER1, 0 )

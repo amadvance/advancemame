@@ -1,22 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont
-/***************************************************************************
-
-	apple2.h
-
-	Include file to handle emulation of the Apple II series.
-
-***************************************************************************/
+/*
+ * Include file to handle emulation of the Apple II series.
+ */
 
 #ifndef APPLE2_H
 #define APPLE2_H
 
 #include "mame.h"
 #include "machine/ay3600.h"
-
-/* -----------------------------------------------------------------------
- * Softswitch values
- * ----------------------------------------------------------------------- */
 
 #define VAR_80STORE		0x000001
 #define VAR_RAMRD		0x000002
@@ -42,8 +34,6 @@
 #define VAR_DHIRES		VAR_AN3
 
 extern UINT32 a2;
-
-/* ----------------------------------------------------------------------- */
 
 #define APPLE2_SLOT_COUNT	8
 
@@ -105,10 +95,6 @@ int apple2_get_bgcolor(void);
 #define SPECIALKEY_BUTTON1		0x20	/* closed apple */
 #define SPECIALKEY_BUTTON2		0x40
 #define SPECIALKEY_RESET		0x80
-
-/* -----------------------------------------------------------------------
- * New Apple II memory manager
- * ----------------------------------------------------------------------- */
 
 #define APPLE2_MEM_AUX		0x40000000
 #define APPLE2_MEM_SLOT		0x80000000

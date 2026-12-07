@@ -1,17 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Atari GT hardware
-
-*************************************************************************/
-
-/*----------- defined in drivers/atarigt.c -----------*/
+/*
+ * Atari GT hardware
+ */
 
 extern UINT8 atarigt_is_primrage;
 
-
-/*----------- defined in vidhrdw/atarigt.c -----------*/
 
 extern UINT16 *atarigt_colorram;
 

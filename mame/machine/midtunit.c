@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Alex Pasadyn, Zsolt Vasvari, Ernesto Corvi, Aaron Giles
-/*************************************************************************
-
-    Driver for Midway T-unit games.
-
-**************************************************************************/
+/*
+ * Driver for Midway T-unit games.
+ */
 
 #include "driver.h"
 #include "cpu/tms34010/tms34010.h"
@@ -32,12 +30,6 @@ static UINT8	sound_type;
 static UINT8	fake_sound_state;
 
 
-
-/*************************************
- *
- *  CMOS reads/writes
- *
- *************************************/
 
 WRITE16_HANDLER( midtunit_cmos_enable_w )
 {
@@ -67,24 +59,12 @@ READ16_HANDLER( midtunit_cmos_r )
 
 
 
-/*************************************
- *
- *  Generic input ports
- *
- *************************************/
-
 READ16_HANDLER( midtunit_input_r )
 {
 	return readinputport(offset);
 }
 
 
-
-/*************************************
- *
- *  Mortal Kombat (T-unit) protection
- *
- *************************************/
 
 static const UINT8 mk_prot_values[] =
 {
@@ -141,12 +121,6 @@ static WRITE16_HANDLER( mk_prot_w )
 
 
 
-/*************************************
- *
- *  Mortal Kombat 2 protection
- *
- *************************************/
-
 static UINT16 mk2_prot_data;
 
 static READ16_HANDLER( mk2_prot_const_r )
@@ -170,12 +144,6 @@ static WRITE16_HANDLER( mk2_prot_w )
 }
 
 
-
-/*************************************
- *
- *  NBA Jam protection
- *
- *************************************/
 
 static const UINT32 nbajam_prot_values[128] =
 {
@@ -243,12 +211,6 @@ static WRITE16_HANDLER( nbajam_prot_w )
 }
 
 
-
-/*************************************
- *
- *  Judge Dredd protection
- *
- *************************************/
 
 static const UINT8 jdredd_prot_values_10740[] =
 {
@@ -367,12 +329,6 @@ static READ16_HANDLER( jdredd_hack_r )
 
 
 
-/*************************************
- *
- *  Generic driver init
- *
- *************************************/
-
 static void init_tunit_generic(int sound)
 {
 	offs_t gfx_chunk = midyunit_gfx_rom_size / 4;
@@ -409,14 +365,11 @@ static void init_tunit_generic(int sound)
 
 
 
-/*************************************
+/**
+ * T-unit init (ADPCM)
  *
- *  T-unit init (ADPCM)
- *
- *  music: 6809 driving YM2151, DAC, and OKIM6295
- *
- *************************************/
-
+ * music: 6809 driving YM2151, DAC, and OKIM6295
+ */
 DRIVER_INIT( mktunit )
 {
 	/* common init */
@@ -491,14 +444,11 @@ DRIVER_INIT( jdreddp )
 
 
 
-/*************************************
+/**
+ * T-unit init (DCS)
  *
- *  T-unit init (DCS)
- *
- *  music: ADSP2105
- *
- *************************************/
-
+ * music: ADSP2105
+ */
 DRIVER_INIT( mk2 )
 {
 	/* common init */
@@ -516,12 +466,6 @@ DRIVER_INIT( mk2 )
 }
 
 
-
-/*************************************
- *
- *  Machine init
- *
- *************************************/
 
 MACHINE_RESET( midtunit )
 {
@@ -542,12 +486,6 @@ MACHINE_RESET( midtunit )
 }
 
 
-
-/*************************************
- *
- *  Sound write handlers
- *
- *************************************/
 
 READ16_HANDLER( midtunit_sound_state_r )
 {

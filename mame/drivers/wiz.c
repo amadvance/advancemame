@@ -1,163 +1,152 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-Wiz/Stinger/Scion/Kung-Fu Taikun  memory map (preliminary)
-
-Driver by Zsolt Vasvari
-
-
-These boards are similar to a Galaxian board in the way it handles scrolling
-and sprites, but the similarities pretty much end there. The most notable
-difference is that there are 2 independently scrollable playfields.
-
-
-Main CPU:
-
-0000-BFFF  ROM
-C000-C7FF  RAM
-D000-D3FF  Video RAM (Foreground)
-D400-D7FF  Color RAM (Foreground) (Wiz)
-D800-D83F  Attributes RAM (Foreground)
-D840-D85F  Sprite RAM 1
-E000-E3FF  Video RAM (Background)
-E400-E7FF  Color RAM (Background) (Wiz)
-E800-E83F  Attributes RAM (Background)
-E840-E85F  Sprite RAM 2
-
-I/O read:
-d400 Protection (Wiz)
-f000 DIP SW#1
-f008 DIP SW#2
-f010 Input Port 1
-f018 Input Port 2
-f800 Watchdog
-
-I/O write:
-c800 Coin Counter A
-c801 Coin Counter B
-f000 Sprite bank select (Wiz)
-f001 NMI enable
-f002 \ Palette select
-f003 /
-f004 \ Character bank select
-f005 /
-f006 \ Flip screen
-f007 /
-f800 Sound Command write
-f818 (?) Sound or Background color
-
-
-Sound CPU:
-
-0000-1FFF  ROM
-2000-23FF  RAM
-
-I/O read:
-3000 Sound Command Read (Stinger/Scion)
-7000 Sound Command Read (Wiz)
-
-I/O write:
-3000 NMI enable (Stinger/Scion)
-4000 AY8910 Control Port #1 (Wiz)
-4001 AY8910 Write Port #1   (Wiz)
-5000 AY8910 Control Port #2
-5001 AY8910 Write Port #2
-6000 AY8910 Control Port #3
-6001 AY8910 Write Port #3
-7000 NMI enable (Wiz)
-
-
-TODO:
-
-- Verify sprite colors in stinger/scion
-- Background noise in scion (but not scionc). Note that the sound program is
-  almost identical, except for three patches affecting noise period, noise
-  channel C enable and channel C volume. So it looks just like a bug in the
-  original (weird), or some strange form of protection.
-
-Wiz:
-- Possible sprite/char priority issues.
-- There is unknown device (Sony CXK5808-55) on the board.
-- And the supplier of the screenshot says there still may be some wrong
-  colors. Just before the break on Level 2 there is a cresent moon,
-  the background should probably be black.
-
-2001-Jun-24 Fixed protection and added save states (SJ)
-
-2002-Nov-30 Kung-Fu Taikun added
-  2xZ80 , 3x AY8910
-  (DSW 1 , bit 2 )
-  "THE MICROPHONE IS OUT OF CONTROL, SO THIS GAME DEPENDS ON THE BUTTONS"
-  There's no additional hw or connectors on the pcb
-  (except for small (bit 0 - ON, bit 1 - ON)  DSW near AY chips )
-  Tomasz Slanina -  dox@space.pl
-
-Notes:
-  The microphone is for summoning clouds. The game falls back to use
-  buttons if it's not functioning.
-
-2003-JUL-30 updated Scion/Stinger analogue sound framework (AT)
-
-
-Stephh's notes (based on the games Z80 code and some tests) :
-
-1a) 'stinger'
-
-  - Here are some infos about the "Debug Mode" Dip Switch :
-
-      * when it it set to OFF, the value which was previously written
-        to 0xc500 is NOT erased, but the only value written to it is 0x00.
-      * when it is set to ON, 0x00 is ALWAYS written to 0xc500.
-        (check code at 0x0ef6)
-
-    As you can see, there is no VISIBLE difference ...
-
-    This is because it's in fact a leftover from 'stinger2' (the code for the
-    "TEST PLAY" still exists !)
-
-
-1b) 'stinger2'
-
-  - Here are some infos about the "Debug Mode" Dip Switch :
-
-      * when it it set to OFF, the value which was previously written
-        to 0xc500 is NOT erased, but the only value written to it is 0x00.
-      * when it is set to ON, 0x01 is ALWAYS written to 0xc500.
-        (check code at 0x0ef6)
-
-  - When 0xc500 = 0x01, you enter what the game calls "TEST PLAY".
-
-  - "TEST PLAY" features :
-
-      * automatically sets credits to 1
-      * impossible to insert a coin
-      * only one player game is available
-      * player 1 has infinite lives (always set to 5)
-
-  - "Coin B" settings also affect the "difficulty" and the "bongo time" :
-    compare the code from 0x0e69 to 0x0e9c in the 2 sets, and you'll notice
-    that it is the SAME ! That's why I've set the default coinage to be
-    the same as the "difficulty" and "bongo time" settings in 'stinger'.
-
-
-2)  'scion*'
-
-  - Dip Switches 1-6 to 1-8 must remain OFF because of code at 0x28bf :
-    there is NO "and $03" instruction, so it goes over the "coin B" table,
-    which means that you have really weird coinage if you set them ON !
-
-
-3)  'kungfut'
-
-  - When "Microphone" Dip Switch is OFF, press BUTTON3 (bit 4 of IN1 -
-    shared by the 2 players) to make a little cloud appear so players
-    can climb it to go up.
-  - "20000 60000" setting for the "Bonus Life" Dip Switch is NEVER used
-    due to the "bit 0,a" instruction at 0x94fd !
-
-
-***************************************************************************/
+/*
+ * Wiz/Stinger/Scion/Kung-Fu Taikun  memory map (preliminary)
+ *
+ * Driver by Zsolt Vasvari
+ *
+ * These boards are similar to a Galaxian board in the way it handles scrolling
+ * and sprites, but the similarities pretty much end there. The most notable
+ * difference is that there are 2 independently scrollable playfields.
+ *
+ * Main CPU:
+ *
+ * 0000-BFFF  ROM
+ * C000-C7FF  RAM
+ * D000-D3FF  Video RAM (Foreground)
+ * D400-D7FF  Color RAM (Foreground) (Wiz)
+ * D800-D83F  Attributes RAM (Foreground)
+ * D840-D85F  Sprite RAM 1
+ * E000-E3FF  Video RAM (Background)
+ * E400-E7FF  Color RAM (Background) (Wiz)
+ * E800-E83F  Attributes RAM (Background)
+ * E840-E85F  Sprite RAM 2
+ *
+ * I/O read:
+ * d400 Protection (Wiz)
+ * f000 DIP SW#1
+ * f008 DIP SW#2
+ * f010 Input Port 1
+ * f018 Input Port 2
+ * f800 Watchdog
+ *
+ * I/O write:
+ * c800 Coin Counter A
+ * c801 Coin Counter B
+ * f000 Sprite bank select (Wiz)
+ * f001 NMI enable
+ * f002 \ Palette select
+ * f003 /
+ * f004 \ Character bank select
+ * f005 /
+ * f006 \ Flip screen
+ * f007 /
+ * f800 Sound Command write
+ * f818 (?) Sound or Background color
+ *
+ * Sound CPU:
+ *
+ * 0000-1FFF  ROM
+ * 2000-23FF  RAM
+ *
+ * I/O read:
+ * 3000 Sound Command Read (Stinger/Scion)
+ * 7000 Sound Command Read (Wiz)
+ *
+ * I/O write:
+ * 3000 NMI enable (Stinger/Scion)
+ * 4000 AY8910 Control Port #1 (Wiz)
+ * 4001 AY8910 Write Port #1   (Wiz)
+ * 5000 AY8910 Control Port #2
+ * 5001 AY8910 Write Port #2
+ * 6000 AY8910 Control Port #3
+ * 6001 AY8910 Write Port #3
+ * 7000 NMI enable (Wiz)
+ *
+ * TODO:
+ *
+ * - Verify sprite colors in stinger/scion
+ * - Background noise in scion (but not scionc). Note that the sound program is
+ *   almost identical, except for three patches affecting noise period, noise
+ *   channel C enable and channel C volume. So it looks just like a bug in the
+ *   original (weird), or some strange form of protection.
+ *
+ * Wiz:
+ * - Possible sprite/char priority issues.
+ * - There is unknown device (Sony CXK5808-55) on the board.
+ * - And the supplier of the screenshot says there still may be some wrong
+ *   colors. Just before the break on Level 2 there is a cresent moon,
+ *   the background should probably be black.
+ *
+ * 2001-Jun-24 Fixed protection and added save states (SJ)
+ *
+ * 2002-Nov-30 Kung-Fu Taikun added
+ *   2xZ80 , 3x AY8910
+ *   (DSW 1 , bit 2 )
+ *   "THE MICROPHONE IS OUT OF CONTROL, SO THIS GAME DEPENDS ON THE BUTTONS"
+ *   There's no additional hw or connectors on the pcb
+ *   (except for small (bit 0 - ON, bit 1 - ON)  DSW near AY chips )
+ *   Tomasz Slanina -  dox@space.pl
+ *
+ * Notes:
+ *   The microphone is for summoning clouds. The game falls back to use
+ *   buttons if it's not functioning.
+ *
+ * 2003-JUL-30 updated Scion/Stinger analogue sound framework (AT)
+ *
+ * Stephh's notes (based on the games Z80 code and some tests) :
+ *
+ * 1a) 'stinger'
+ *
+ *   - Here are some infos about the "Debug Mode" Dip Switch :
+ *
+ *       * when it it set to OFF, the value which was previously written
+ *         to 0xc500 is NOT erased, but the only value written to it is 0x00.
+ *       * when it is set to ON, 0x00 is ALWAYS written to 0xc500.
+ *         (check code at 0x0ef6)
+ *
+ *     As you can see, there is no VISIBLE difference ...
+ *
+ *     This is because it's in fact a leftover from 'stinger2' (the code for the
+ *     "TEST PLAY" still exists !)
+ *
+ * 1b) 'stinger2'
+ *
+ *   - Here are some infos about the "Debug Mode" Dip Switch :
+ *
+ *       * when it it set to OFF, the value which was previously written
+ *         to 0xc500 is NOT erased, but the only value written to it is 0x00.
+ *       * when it is set to ON, 0x01 is ALWAYS written to 0xc500.
+ *         (check code at 0x0ef6)
+ *
+ *   - When 0xc500 = 0x01, you enter what the game calls "TEST PLAY".
+ *
+ *   - "TEST PLAY" features :
+ *
+ *       * automatically sets credits to 1
+ *       * impossible to insert a coin
+ *       * only one player game is available
+ *       * player 1 has infinite lives (always set to 5)
+ *
+ *   - "Coin B" settings also affect the "difficulty" and the "bongo time" :
+ *     compare the code from 0x0e69 to 0x0e9c in the 2 sets, and you'll notice
+ *     that it is the SAME ! That's why I've set the default coinage to be
+ *     the same as the "difficulty" and "bongo time" settings in 'stinger'.
+ *
+ * 2)  'scion*'
+ *
+ *   - Dip Switches 1-6 to 1-8 must remain OFF because of code at 0x28bf :
+ *     there is NO "and $03" instruction, so it goes over the "coin B" table,
+ *     which means that you have really weird coinage if you set them ON !
+ *
+ * 3)  'kungfut'
+ *
+ *   - When "Microphone" Dip Switch is OFF, press BUTTON3 (bit 4 of IN1 -
+ *     shared by the 2 players) to make a little cloud appear so players
+ *     can climb it to go up.
+ *   - "20000 60000" setting for the "Bonus Life" Dip Switch is NEVER used
+ *     due to the "bit 0,a" instruction at 0x94fd !
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -192,18 +181,18 @@ static WRITE8_HANDLER( sound_command_w )
 
 	switch (offset)
 	{
-		// 0x90 triggers a jump to non-existant address(development system?) and must be filtered
+		/* 0x90 triggers a jump to non-existant address(development system?) and must be filtered */
 		case 0x00:
 			if (data != 0x90) soundlatch_w(0, data);
 		break;
 
-		// explosion sound trigger(analog?)
+		/* explosion sound trigger(analog?) */
 		case 0x08:
 			discrete_sound_w(STINGER_BOOM_EN1, dsc1);
 			discrete_sound_w(STINGER_BOOM_EN2, dsc1^=1);
 		break;
 
-		// player shot sound trigger(analog?)
+		/* player shot sound trigger(analog?) */
 		case 0x0a:
 			discrete_sound_w(STINGER_SHOT_EN1, dsc0);
 			discrete_sound_w(STINGER_SHOT_EN2, dsc0^=1);
@@ -258,8 +247,8 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf004, 0xf005) AM_WRITE(wiz_char_bank_select_w)
 	AM_RANGE(0xf006, 0xf006) AM_WRITE(wiz_flipx_w)
 	AM_RANGE(0xf007, 0xf007) AM_WRITE(wiz_flipy_w)
-	AM_RANGE(0xf008, 0xf00f) AM_WRITE(MWA8_NOP)			// initialized by Stinger/Scion
-	AM_RANGE(0xf800, 0xf80f) AM_WRITE(sound_command_w)	// sound registers
+	AM_RANGE(0xf008, 0xf00f) AM_WRITE(MWA8_NOP)			/* initialized by Stinger/Scion */
+	AM_RANGE(0xf800, 0xf80f) AM_WRITE(sound_command_w)	/* sound registers */
 	AM_RANGE(0xf818, 0xf818) AM_WRITE(wiz_bgcolor_w)
 ADDRESS_MAP_END
 
@@ -435,13 +424,10 @@ COMMON_IN01
 	PORT_DIPSETTING(    0x10, DEF_STR( 1C_2C ) )
 	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-//  PORT_DIPSETTING(    0x20, DEF_STR( On ) )       /* See notes */
 	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-//  PORT_DIPSETTING(    0x40, DEF_STR( On ) )       /* See notes */
 	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-//  PORT_DIPSETTING(    0x80, DEF_STR( On ) )       /* See notes */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( kungfut )
@@ -507,7 +493,7 @@ INPUT_PORTS_START( kungfut )
 	PORT_DIPSETTING(    0x18, "5" )
 	PORT_DIPNAME( 0x60, 0x00, DEF_STR( Bonus_Life ) )
 	PORT_DIPSETTING(    0x00, "20000 40000" )
-//  PORT_DIPSETTING(    0x20, "20000 40000" )       // duplicated setting
+/* PORT_DIPSETTING(    0x20, "20000 40000" )       // duplicated setting */
 	PORT_DIPSETTING(    0x10, "20000 80000" )
 	PORT_DIPSETTING(    0x30, "30000 90000" )
 	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Unused ) )
@@ -516,8 +502,8 @@ INPUT_PORTS_START( kungfut )
 INPUT_PORTS_END
 
 INPUT_PORTS_START( wiz )
-	PORT_START_TAG("IN1") //Are Buttons 1 and 2 the right way around? Because the majority of hardware
-	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_COIN1 ) // In this driver has 2 first, then 1 (See COMMON_IN01 macro)
+	PORT_START_TAG("IN1") /* Are Buttons 1 and 2 the right way around? Because the majority of hardware */
+	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_COIN1 ) /* In this driver has 2 first, then 1 (See COMMON_IN01 macro) */
 	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_COCKTAIL
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_BUTTON1 )
 	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_START2 )
@@ -638,9 +624,9 @@ static const gfx_decode stinger_gfxdecodeinfo[] =
 
 
 
-//* ANALOG SOUND STARTS
+/* * ANALOG SOUND STARTS */
 
-// cut-and-pasted from Asteroid
+/* cut-and-pasted from Asteroid */
 const struct discrete_lfsr_desc stinger_lfsr={
 	DISC_CLK_IS_FREQ,
 	16,			/* Bit Length */
@@ -661,14 +647,13 @@ DISCRETE_SOUND_START(stinger_discrete_interface)
 #define STINGER_BOOM_OUT	NODE_91
 #define STINGER_FINAL_MIX	NODE_99
 
-	// triggers are interleaved to give each circuit sufficient time to reset
-	DISCRETE_INPUT_LOGIC	(STINGER_SHOT_EN1) // even-inteval shots
-	DISCRETE_INPUT_LOGIC	(STINGER_SHOT_EN2) // odd-inteval shots
-	DISCRETE_INPUT_LOGIC	(STINGER_BOOM_EN1) // even-inteval explosions
-	DISCRETE_INPUT_LOGIC	(STINGER_BOOM_EN2) // odd-inteval explosions
+	/* triggers are interleaved to give each circuit sufficient time to reset */
+	DISCRETE_INPUT_LOGIC	(STINGER_SHOT_EN1) /* even-inteval shots */
+	DISCRETE_INPUT_LOGIC	(STINGER_SHOT_EN2) /* odd-inteval shots */
+	DISCRETE_INPUT_LOGIC	(STINGER_BOOM_EN1) /* even-inteval explosions */
+	DISCRETE_INPUT_LOGIC	(STINGER_BOOM_EN2) /* odd-inteval explosions */
 
-	//---------------------------------------
-	// Sample Shot Sound Circuit
+	/* Sample Shot Sound Circuit */
 
 	#define SHOT_IN1	NODE_11
 	#define SHOT_IN2	NODE_12
@@ -683,8 +668,7 @@ DISCRETE_SOUND_START(stinger_discrete_interface)
 	DISCRETE_MULTIPLY	(SHOT_AMP, 1, SHOT_MOD,  800)
 	DISCRETE_SQUAREWAVE	(STINGER_SHOT_OUT, 1, SHOT_FRQ, SHOT_AMP, 50, 0, 0)
 
-	//---------------------------------------
-	// Sample Explosion Sound Circuit
+	/* Sample Explosion Sound Circuit */
 
 	#define BOOM_IN1	NODE_21
 	#define BOOM_IN2	NODE_22
@@ -697,14 +681,12 @@ DISCRETE_SOUND_START(stinger_discrete_interface)
 	DISCRETE_MULTIPLY	(BOOM_AMP, 1, BOOM_MOD, 1500)
 	DISCRETE_LFSR_NOISE	(STINGER_BOOM_OUT, 1, 1, 1800, BOOM_AMP, 0, 0, &stinger_lfsr)
 
-	//---------------------------------------
-
 	DISCRETE_ADDER2	(STINGER_FINAL_MIX, 1, STINGER_SHOT_OUT, STINGER_BOOM_OUT)
 
 	DISCRETE_OUTPUT	(STINGER_FINAL_MIX, 5)
 
 DISCRETE_SOUND_END
-//* ANALOG SOUND ENDS
+/* * ANALOG SOUND ENDS */
 
 
 static MACHINE_DRIVER_START( wiz )
@@ -796,12 +778,6 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( kungfut )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
 	ROM_LOAD( "p1.bin",  0x0000, 0x4000, CRC(b1e56960) SHA1(993388bbb663412110d1012be9ffc00b06fce4d0) )
@@ -846,9 +822,9 @@ ROM_START( kungfuta )
 	ROM_LOAD( "kungfu.05",  0x4000, 0x2000, CRC(ff9aced4) SHA1(b13f8ea4131b54bdd2888841f52f1482b02b6624) )
 
 	ROM_REGION( 0x0300,  REGION_PROMS, 0 )
-	ROM_LOAD( "82s129.0", 0x0000, 0x0100, CRC(eb823177) SHA1(a28233dbf87744a9896fe675b76603557e7f596b) ) // ic.23
-	ROM_LOAD( "82s129.1", 0x0100, 0x0100, CRC(6eec5dd9) SHA1(e846209c167b2a7d790faacea082a7edc1338e47) ) // ic.24
-	ROM_LOAD( "82s129.2", 0x0200, 0x0100, CRC(c31eb3e6) SHA1(94fb8c6d83432c5f456510d628971147d373faf5) ) // ic.25
+	ROM_LOAD( "82s129.0", 0x0000, 0x0100, CRC(eb823177) SHA1(a28233dbf87744a9896fe675b76603557e7f596b) ) /* ic.23 */
+	ROM_LOAD( "82s129.1", 0x0100, 0x0100, CRC(6eec5dd9) SHA1(e846209c167b2a7d790faacea082a7edc1338e47) ) /* ic.24 */
+	ROM_LOAD( "82s129.2", 0x0200, 0x0100, CRC(c31eb3e6) SHA1(94fb8c6d83432c5f456510d628971147d373faf5) ) /* ic.25 */
 ROM_END
 
 ROM_START( wiz )

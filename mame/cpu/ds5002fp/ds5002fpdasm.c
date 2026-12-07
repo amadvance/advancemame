@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Steve Ellenoff
-/*****************************************************************************
- *   DS5002FP emulator
- *   
- *   The emulator is just a modified version of the MCS-51 Family Emulator by Steve Ellenoff
- *      
- *****************************************************************************/
-
-/*****************************************************************************
+/*
+ * DS5002FP emulator
  *
+ * The emulator is just a modified version of the MCS-51 Family Emulator by Steve Ellenoff
+ */
+
+/*
  *   i8051dasm.c
  *   Portable MCS-51 Family Emulator
  *
@@ -25,10 +23,9 @@
  *  #2) 8051 simulator by Travis Marlatte
  *  #3) Portable UPI-41/8041/8741/8042/8742 emulator V0.1 by Juergen Buchmueller (MAME CORE)
  *
- *****************************************************************************
  * Symbol Memory Name Tables borrowed from:
  * D52 8052 Disassembler - Copyright Jeffery L. Post
- *****************************************************************************/
+ */
 
 #include "debugger.h"
 #include "ds5002fp.h"
@@ -37,9 +34,9 @@
 
 #ifdef SHOW_MEMORY_NAMES
 
-/*Display the memory address names for data & bit address access*/
+/* Display the memory address names for data & bit address access */
 
-//SFR Names
+/* SFR Names */
 static const char sfr[128][7] = {
     "p0",     "sp",     "dpl",    "dph",    /* 80 - 83 */
     "84h",    "85h",    "86h",    "pcon",   /* 84 - 87 */
@@ -75,7 +72,7 @@ static const char sfr[128][7] = {
     "0fch",   "0fdh",   "0feh",   "0ffh"    /* fc - ff */
 };
 
-//SFR Addressable bits
+/* SFR Addressable bits */
 static const char sfrbits[128][8] = {
     "p0.0",   "p0.1",   "p0.2",   "p0.3",   /* 80 - 83 */
     "p0.4",   "p0.5",   "p0.6",   "p0.7",   /* 84 - 87 */
@@ -111,7 +108,7 @@ static const char sfrbits[128][8] = {
     "0f8h.4", "0f8h.5", "0f8h.6", "0f8h.7"  /* fc - ff */
 } ;
 
-//Names for bit addressable memory
+/* Names for bit addressable memory */
 static const char membits[128][6] = {
     "20h.0",  "20h.1",  "20h.2",  "20h.3",
     "20h.4",  "20h.5",  "20h.6",  "20h.7",
@@ -147,7 +144,7 @@ static const char membits[128][6] = {
     "2fh.4",  "2fh.5",  "2fh.6",  "2fh.7"
 };
 
-//Regiser Bank memory names
+/* Regiser Bank memory names */
 static const char regbank[][6] = {
     "rb0r0",  "rb0r1",  "rb0r2",  "rb0r3",
     "rb0r4",  "rb0r5",  "rb0r6",  "rb0r7",
@@ -165,7 +162,7 @@ static const char *get_data_address( UINT8 arg )
 
 	if(arg < 0x80)
 	{
-		//Ram locations 0-0x1F are considered register access in 3 banks
+		/* Ram locations 0-0x1F are considered register access in 3 banks */
 		if(arg < 0x1f)
 			sprintf(buffer,"%s",regbank[arg]);
 		else
@@ -182,7 +179,7 @@ static const char *get_bit_address( UINT8 arg )
 
 	if(arg < 0x80)
 	{
-		//Bit address 0-7F can be referred to as 20.0, 20.1, to 20.7 for address 0, and 2f.0,2f.1 to 2f.7 for address 7f
+		/* Bit address 0-7F can be referred to as 20.0, 20.1, to 20.7 for address 0, and 2f.0,2f.1 to 2f.7 for address 7f */
 		if(arg < 0x7f)
 			sprintf(buffer,"%s",membits[arg]);
 		else
@@ -195,8 +192,9 @@ static const char *get_bit_address( UINT8 arg )
 
 #else
 
-/*Just display the actual memory address for data & bit address access*/
-
+/**
+ * Just display the actual memory address for data & bit address access
+ */
 static const char *get_data_address( UINT8 arg )
 {
 	char *buffer = cpuintrf_temp_str();
@@ -226,12 +224,12 @@ unsigned ds5002fp_dasm(char *dst, unsigned pc, const UINT8 *oprom, const UINT8 *
 	op = oprom[PC++ - pc];
 	switch( op )
 	{
-		//NOP
+		/* NOP */
 		case 0x00:				/* 1: 0000 0000 */
 			sprintf(dst, "nop");
 			break;
 
-		//AJMP code addr        /* 1: aaa0 0001 */
+		/* AJMP code addr (1: aaa0 0001) */
 		case 0x01:
 		case 0x21:
 		case 0x41:
@@ -245,36 +243,36 @@ unsigned ds5002fp_dasm(char *dst, unsigned pc, const UINT8 *oprom, const UINT8 *
 			sprintf(dst, "ajmp  $%04X", addr);
 			break;
 
-		//LJMP code addr
+		/* LJMP code addr */
 		case 0x02:				/* 1: 0000 0010 */
 			addr = (opram[PC++ - pc]<<8) & 0xff00;
 			addr|= opram[PC++ - pc];
 			sprintf(dst, "ljmp  $%04X", addr);
 			break;
 
-		//RR A
+		/* RR A */
 		case 0x03:				/* 1: 0000 0011 */
 			sprintf(dst, "rr    a");
 			break;
 
-		//INC A
+		/* INC A */
 		case 0x04:				/* 1: 0000 0100 */
 			sprintf(dst, "inc   a");
 			break;
 
-		//INC data addr
+		/* INC data addr */
 		case 0x05:				/* 1: 0000 0101 */
 			sym = get_data_address(opram[PC++ - pc]);
 			sprintf(dst, "inc   %s", sym);
 			break;
 
-		//INC @R0/@R1           /* 1: 0000 011i */
+		/* INC @R0/@R1 (1: 0000 011i) */
 		case 0x06:
 		case 0x07:
 			sprintf(dst, "inc   @r%d", op&1);
 			break;
 
-		//INC R0 to R7          /* 1: 0000 1rrr */
+		/* INC R0 to R7 (1: 0000 1rrr) */
 		case 0x08:
 		case 0x09:
 		case 0x0a:
@@ -286,14 +284,14 @@ unsigned ds5002fp_dasm(char *dst, unsigned pc, const UINT8 *oprom, const UINT8 *
 			sprintf(dst, "inc   r%d", op&7);
 			break;
 
-		//JBC bit addr, code addr
+		/* JBC bit addr, code addr */
 		case 0x10:				/* 1: 0001 0000 */
 			sym = get_bit_address(opram[PC++ - pc]);
 			rel  = opram[PC++ - pc];
 			sprintf(dst, "jbc   %s,$%04X", sym, PC + rel);
 			break;
 
-		//ACALL code addr       /* 1: aaa1 0001 */
+		/* ACALL code addr (1: aaa1 0001) */
 		case 0x11:
 		case 0x31:
 		case 0x51:
@@ -307,7 +305,7 @@ unsigned ds5002fp_dasm(char *dst, unsigned pc, const UINT8 *oprom, const UINT8 *
 			flags = DASMFLAG_STEP_OVER;
 			break;
 
-		//LCALL code addr
+		/* LCALL code addr */
 		case 0x12:				/* 1: 0001 0010 */
 			addr = (opram[PC++ - pc]<<8) & 0xff00;
 			addr|= opram[PC++ - pc];
@@ -315,30 +313,32 @@ unsigned ds5002fp_dasm(char *dst, unsigned pc, const UINT8 *oprom, const UINT8 *
 			flags = DASMFLAG_STEP_OVER;
 			break;
 
-		//RRC A
+		/* RRC A */
 		case 0x13:				/* 1: 0001 0011 */
 			sprintf(dst, "rrc   a");
 			break;
 
-		//DEC A
+		/* DEC A */
 		case 0x14:				/* 1: 0001 0100 */
 			sprintf(dst, "dec   a");
 			break;
 
-		//DEC data addr
+		/* DEC data addr */
 		case 0x15:				/* 1: 0001 0101 */
 			sym = get_data_address(opram[PC++ - pc]);
 			sprintf(dst, "dec   %s", sym);
 			break;
 
-		//Unable to test
-		//DEC @R0/@R1           /* 1: 0001 011i */
+		/*
+		 * Unable to test
+		 *  DEC @R0/@R1 (1: 0001 011i)
+		 */
 		case 0x16:
 		case 0x17:
 			sprintf(dst, "dec   @r%d", op&1);
 			break;
 
-		//DEC R0 to R7          /* 1: 0001 1rrr */
+		/* DEC R0 to R7 (1: 0001 1rrr) */
 		case 0x18:
 		case 0x19:
 		case 0x1a:
@@ -350,43 +350,45 @@ unsigned ds5002fp_dasm(char *dst, unsigned pc, const UINT8 *oprom, const UINT8 *
 			sprintf(dst, "dec   r%d", op&7);
 			break;
 
-		//JB  bit addr, code addr
+		/* JB  bit addr, code addr */
 		case 0x20:				/* 1: 0010 0000 */
 			sym = get_bit_address(opram[PC++ - pc]);
 			rel  = opram[PC++ - pc];
 			sprintf(dst, "jb    %s,$%04X", sym, (PC + rel));
 			break;
 
-		//RET
+		/* RET */
 		case 0x22:				/* 1: 0010 0010 */
 			sprintf(dst, "ret");
 			flags = DASMFLAG_STEP_OUT;
 			break;
 
-		//RL A
+		/* RL A */
 		case 0x23:				/* 1: 0010 0011 */
 			sprintf(dst, "rl    a");
 			break;
 
-		//ADD A, #data
+		/* ADD A, #data */
 		case 0x24:				/* 1: 0010 0100 */
 			sprintf(dst, "add   a,#$%02X", opram[PC++ - pc]);
 			break;
 
-		//ADD A, data addr
+		/* ADD A, data addr */
 		case 0x25:				/* 1: 0010 0101 */
 			sym = get_data_address(opram[PC++ - pc]);
 			sprintf(dst, "add   a,%s", sym);
 			break;
 
-		//Unable to Test
-		//ADD A, @R0/@R1        /* 1: 0010 011i */
+		/*
+		 * Unable to Test
+		 *  ADD A, @R0/@R1 (1: 0010 011i)
+		 */
 		case 0x26:
 		case 0x27:
 			sprintf(dst, "add   a,@r%d", op&1);
 			break;
 
-		//ADD A, R0 to R7       /* 1: 0010 1rrr */
+		/* ADD A, R0 to R7 (1: 0010 1rrr) */
 		case 0x28:
 		case 0x29:
 		case 0x2a:
@@ -398,42 +400,42 @@ unsigned ds5002fp_dasm(char *dst, unsigned pc, const UINT8 *oprom, const UINT8 *
 			sprintf(dst, "add   a,r%d", op&7);
 			break;
 
-		//JNB bit addr, code addr
+		/* JNB bit addr, code addr */
 		case 0x30:				/* 1: 0011 0000 */
 			sym = get_bit_address(opram[PC++ - pc]);
 			rel  = opram[PC++ - pc];
 			sprintf(dst, "jnb   %s,$%04X", sym, (PC + rel));
 			break;
 
-		//RETI
+		/* RETI */
 		case 0x32:				/* 1: 0011 0010 */
 			sprintf(dst, "reti");
 			flags = DASMFLAG_STEP_OUT;
 			break;
 
-		//RLC A
+		/* RLC A */
 		case 0x33:				/* 1: 0011 0011 */
 			sprintf(dst, "rlc   a");
 			break;
 
-		//ADDC A, #data
+		/* ADDC A, #data */
 		case 0x34:				/* 1: 0011 0100 */
 			sprintf(dst, "addc  a,#$%02X", opram[PC++ - pc]);
 			break;
 
-		//ADDC A, data addr
+		/* ADDC A, data addr */
 		case 0x35:				/* 1: 0011 0101 */
 			sym = get_data_address(opram[PC++ - pc]);
 			sprintf(dst, "addc  a,%s", sym);
 			break;
 
-		//ADDC A, @R0/@R1       /* 1: 0011 011i */
+		/* ADDC A, @R0/@R1 (1: 0011 011i) */
 		case 0x36:
 		case 0x37:
 			sprintf(dst, "addc  a,@r%d", op&1);
 			break;
 
-		//ADDC A, R0 to R7      /* 1: 0011 1rrr */
+		/* ADDC A, R0 to R7 (1: 0011 1rrr) */
 		case 0x38:
 		case 0x39:
 		case 0x3a:
@@ -445,43 +447,45 @@ unsigned ds5002fp_dasm(char *dst, unsigned pc, const UINT8 *oprom, const UINT8 *
 			sprintf(dst, "addc  a,r%d", op&7);
 			break;
 
-		//JC code addr
+		/* JC code addr */
 		case 0x40:				/* 1: 0100 0000 */
 			rel = opram[PC++ - pc];
 			sprintf(dst, "jc    $%04X", PC + rel);
 			break;
 
-		//ORL data addr, A
+		/* ORL data addr, A */
 		case 0x42:				/* 1: 0100 0010 */
 			sym = get_data_address(opram[PC++ - pc]);
 			sprintf(dst, "orl   %s,a", sym);
 			break;
 
-		//ORL data addr, #data
+		/* ORL data addr, #data */
 		case 0x43:				/* 1: 0100 0011 */
 			sym = get_data_address(opram[PC++ - pc]);
 			sprintf(dst, "orl   %s,#$%02X", sym, opram[PC++ - pc]);
 			break;
 
-		//Unable to Test
-		//ORL A, #data
+		/*
+		 * Unable to Test
+		 * ORL A, #data
+		 */
 		case 0x44:				/* 1: 0100 0100 */
 			sprintf(dst, "orl   a,#$%02X", opram[PC++ - pc]);
 			break;
 
-		//ORL A, data addr
+		/* ORL A, data addr */
 		case 0x45:				/* 1: 0100 0101 */
 			sym = get_data_address(opram[PC++ - pc]);
 			sprintf(dst, "orl   a,%s", sym);
 			break;
 
-		//ORL A, @RO/@R1        /* 1: 0100 011i */
+		/* ORL A, @RO/@R1 (1: 0100 011i) */
 		case 0x46:
 		case 0x47:
 			sprintf(dst, "orl   a,@r%d", op&1);
 			break;
 
-		//ORL A, RO to R7       /* 1: 0100 1rrr */
+		/* ORL A, RO to R7 (1: 0100 1rrr) */
 		case 0x48:
 		case 0x49:
 		case 0x4a:
@@ -493,45 +497,51 @@ unsigned ds5002fp_dasm(char *dst, unsigned pc, const UINT8 *oprom, const UINT8 *
 			sprintf(dst, "orl   a,r%d", op&7);
 			break;
 
-		//JNC code addr
+		/* JNC code addr */
 		case 0x50:				/* 1: 0101 0000 */
 			rel = opram[PC++ - pc];
 			sprintf(dst, "jnc   $%04X", PC + rel);
 			break;
 
-		//Unable to test
-		//ANL data addr, A
+		/*
+		 * Unable to test
+		 * ANL data addr, A
+		 */
 		case 0x52:				/* 1: 0101 0010 */
 			sym = get_data_address(opram[PC++ - pc]);
 			sprintf(dst, "anl   %s,a", sym);
 			break;
 
-		//Unable to test
-		//ANL data addr, #data
+		/*
+		 * Unable to test
+		 * ANL data addr, #data
+		 */
 		case 0x53:				/* 1: 0101 0011 */
 			sym = get_data_address(opram[PC++ - pc]);
 			sprintf(dst, "anl   %s,#$%02X", sym, opram[PC++ - pc]);
 			break;
 
-		//ANL A, #data
+		/* ANL A, #data */
 		case 0x54:				/* 1: 0101 0100 */
 			sprintf(dst, "anl   a,#$%02X", opram[PC++ - pc]);
 			break;
 
-		//ANL A, data addr
+		/* ANL A, data addr */
 		case 0x55:				/* 1: 0101 0101 */
 			sym = get_data_address(opram[PC++ - pc]);
 			sprintf(dst, "anl   a,%s", sym);
 			break;
 
-		//Unable to test
-		//ANL A, @RO/@R1        /* 1: 0101 011i */
+		/*
+		 * Unable to test
+		 *  ANL A, @RO/@R1 (1: 0101 011i)
+		 */
 		case 0x56:
 		case 0x57:
 			sprintf(dst, "anl   a,@r%d", op&1);
 			break;
 
-		//ANL A, RO to R7       /* 1: 0101 1rrr */
+		/* ANL A, RO to R7 (1: 0101 1rrr) */
 		case 0x58:
 		case 0x59:
 		case 0x5a:
@@ -543,44 +553,48 @@ unsigned ds5002fp_dasm(char *dst, unsigned pc, const UINT8 *oprom, const UINT8 *
 			sprintf(dst, "anl   a,r%d", op&7);
 			break;
 
-		//JZ code addr
+		/* JZ code addr */
 		case 0x60:				/* 1: 0110 0000 */
 			rel = opram[PC++ - pc];
 			sprintf(dst, "jz    $%04X", PC + rel);
 			break;
 
-		//Unable to test
-		//XRL data addr, A
+		/*
+		 * Unable to test
+		 * XRL data addr, A
+		 */
 		case 0x62:				/* 1: 0110 0010 */
 			sym = get_data_address(opram[PC++ - pc]);
 			sprintf(dst, "xrl   %s,a", sym);
 			break;
 
-		//XRL data addr, #data
+		/* XRL data addr, #data */
 		case 0x63:				/* 1: 0110 0011 */
 			sym = get_data_address(opram[PC++ - pc]);
 			sprintf(dst, "xrl   %s,#$%02X", sym, opram[PC++ - pc]);
 			break;
 
-		//XRL A, #data
+		/* XRL A, #data */
 		case 0x64:				/* 1: 0110 0100 */
 			sprintf(dst, "xrl   a,#$%02X", opram[PC++ - pc]);
 			break;
 
-		//XRL A, data addr
+		/* XRL A, data addr */
 		case 0x65:				/* 1: 0110 0101 */
 			sym = get_data_address(opram[PC++ - pc]);
 			sprintf(dst, "xrl   a,%s", sym);
 			break;
 
-		//Unable to test
-		//XRL A, @R0/@R1        /* 1: 0110 011i */
+		/*
+		 * Unable to test
+		 *  XRL A, @R0/@R1 (1: 0110 011i)
+		 */
 		case 0x66:
 		case 0x67:
 			sprintf(dst, "xrl   a,@r%d", op&1);
 			break;
 
-		//XRL A, R0 to R7       /* 1: 0110 1rrr */
+		/* XRL A, R0 to R7 (1: 0110 1rrr) */
 		case 0x68:
 		case 0x69:
 		case 0x6a:
@@ -592,44 +606,50 @@ unsigned ds5002fp_dasm(char *dst, unsigned pc, const UINT8 *oprom, const UINT8 *
 			sprintf(dst, "xrl   a,r%d", op&7);
 			break;
 
-		//JNZ code addr
+		/* JNZ code addr */
 		case 0x70:				/* 1: 0111 0000 */
 			rel = opram[PC++ - pc];
 			sprintf(dst, "jnz   $%04X", PC + rel);
 			break;
 
-		//Unable to test
-		//ORL C, bit addr
+		/*
+		 * Unable to test
+		 * ORL C, bit addr
+		 */
 		case 0x72:				/* 1: 0111 0010 */
 			sym = get_bit_address(opram[PC++ - pc]);
 			sprintf(dst, "orl   c,%s", sym);
 			break;
 
-		//Unable to test
-		//JMP @A+DPTR
+		/*
+		 * Unable to test
+		 * JMP @A+DPTR
+		 */
 		case 0x73:				/* 1: 0111 0011 */
 			sprintf(dst, "jmp   @a+dptr");
 			break;
 
-		//MOV A, #data
+		/* MOV A, #data */
 		case 0x74:				/* 1: 0111 0100 */
 			sprintf(dst, "mov   a,#$%02X", opram[PC++ - pc]);
 			break;
 
-		//MOV data addr, #data
+		/* MOV data addr, #data */
 		case 0x75:				/* 1: 0111 0101 */
 			sym = get_data_address(opram[PC++ - pc]);
 			sprintf(dst, "mov   %s,#$%02X", sym, opram[PC++ - pc]);
 			break;
 
-		//Unable to test
-		//MOV @R0/@R1, #data    /* 1: 0111 011i */
+		/*
+		 * Unable to test
+		 *  MOV @R0/@R1, #data (1: 0111 011i)
+		 */
 		case 0x76:
 		case 0x77:
 			sprintf(dst, "mov   @r%d,#$%02X", op&1, opram[PC++ - pc]);
 			break;
 
-		//MOV R0 to R7, #data   /* 1: 0111 1rrr */
+		/* MOV R0 to R7, #data (1: 0111 1rrr) */
 		case 0x78:
 		case 0x79:
 		case 0x7a:
@@ -641,44 +661,46 @@ unsigned ds5002fp_dasm(char *dst, unsigned pc, const UINT8 *oprom, const UINT8 *
 			sprintf(dst, "mov   r%d,#$%02X", (op & 7), opram[PC++ - pc]);
 			break;
 
-		//SJMP code addr
+		/* SJMP code addr */
 		case 0x80:				/* 1: 1000 0000 */
 			rel = opram[PC++ - pc];
 			sprintf(dst, "sjmp  $%04X", PC + rel);
 			break;
 
-		//ANL C, bit addr
+		/* ANL C, bit addr */
 		case 0x82:				/* 1: 1000 0010 */
 			sym = get_bit_address(opram[PC++ - pc]);
 			sprintf(dst, "anl   c,%s", sym);
 			break;
 
-		//MOVC A, @A + PC
+		/* MOVC A, @A + PC */
 		case 0x83:				/* 1: 1000 0011 */
 			sprintf(dst, "movc  a,@a+pc");
 			break;
 
-		//DIV AB
+		/* DIV AB */
 		case 0x84:				/* 1: 1000 0100 */
 			sprintf(dst, "div   ab");
 			break;
 
-		//MOV data addr, data addr  (Note: 1st address is src, 2nd is dst, but the mov command works as mov dst,src)
+		/* MOV data addr, data addr  (Note: 1st address is src, 2nd is dst, but the mov command works as mov dst,src) */
 		case 0x85:				/* 1: 1000 0101 */
 			sym  = get_data_address(opram[PC++ - pc]);
 			sym2 = get_data_address(opram[PC++ - pc]);
 			sprintf(dst, "mov   %s,%s", sym2, sym);
 			break;
 
-		//Unable to test
-		//MOV data addr, @R0/@R1/* 1: 1000 011i */
+		/*
+		 * Unable to test
+		 *  MOV data addr, @R0/@R1 (1: 1000 011i)
+		 */
 		case 0x86:
 		case 0x87:
 			sym = get_data_address(opram[PC++ - pc]);
 			sprintf(dst, "mov   %s,@r%d", sym, op&1);
 			break;
 
-		//MOV data addr,R0 to R7/* 1: 1000 1rrr */
+		/* MOV data addr,R0 to R7 (1: 1000 1rrr) */
 		case 0x88:
 		case 0x89:
 		case 0x8a:
@@ -691,43 +713,45 @@ unsigned ds5002fp_dasm(char *dst, unsigned pc, const UINT8 *oprom, const UINT8 *
 			sprintf(dst, "mov   %s,r%d", sym, op&7);
 			break;
 
-		//MOV DPTR, #data16
+		/* MOV DPTR, #data16 */
 		case 0x90:				/* 1: 1001 0000 */
 			addr = (opram[PC++ - pc]<<8) & 0xff00;
 			addr|= opram[PC++ - pc];
 			sprintf(dst, "mov   dptr,#$%04X", addr);
 			break;
 
-		//MOV bit addr, C
+		/* MOV bit addr, C */
 		case 0x92:				/* 1: 1001 0010 */
 			sym = get_bit_address(opram[PC++ - pc]);
 			sprintf(dst, "mov   %s,c", sym);
 			break;
 
-		//MOVC A, @A + DPTR
+		/* MOVC A, @A + DPTR */
 		case 0x93:				/* 1: 1001 0011 */
 			sprintf(dst, "movc  a,@a+dptr");
 			break;
 
-		//SUBB A, #data
+		/* SUBB A, #data */
 		case 0x94:				/* 1: 1001 0100 */
 			sprintf(dst, "subb  a,#$%02X", opram[PC++ - pc]);
 			break;
 
-		//SUBB A, data addr
+		/* SUBB A, data addr */
 		case 0x95:				/* 1: 1001 0101 */
 			sym = get_data_address(opram[PC++ - pc]);
 			sprintf(dst, "subb  a,%s", sym);
 			break;
 
-		//Unable to test
-		//SUBB A, @R0/@R1       /* 1: 1001 011i */
+		/*
+		 * Unable to test
+		 *  SUBB A, @R0/@R1 (1: 1001 011i)
+		 */
 		case 0x96:
 		case 0x97:
 			sprintf(dst, "subb  a,@r%d", op&1);
 			break;
 
-		//SUBB A, R0 to R7      /* 1: 1001 1rrr */
+		/* SUBB A, R0 to R7 (1: 1001 1rrr) */
 		case 0x98:
 		case 0x99:
 		case 0x9a:
@@ -739,43 +763,47 @@ unsigned ds5002fp_dasm(char *dst, unsigned pc, const UINT8 *oprom, const UINT8 *
 			sprintf(dst, "subb  a,r%d", op&7);
 			break;
 
-		//Unable to test
-		//ORL C, /bit addr
+		/*
+		 * Unable to test
+		 * ORL C, /bit addr
+		 */
 		case 0xa0:				  /* 1: 1010 0000 */
 			sym = get_bit_address(opram[PC++ - pc]);
 			sprintf(dst, "orl   c,/%s", sym);
 			break;
 
-		//MOV C, bit addr
+		/* MOV C, bit addr */
 		case 0xa2:				  /* 1: 1010 0010 */
 			sym = get_bit_address(opram[PC++ - pc]);
 			sprintf(dst, "mov   c,%s", sym);
 			break;
 
-		//INC DPTR
+		/* INC DPTR */
 		case 0xa3:				  /* 1: 1010 0011 */
 			sprintf(dst, "inc   dptr");
 			break;
 
-		//MUL AB
+		/* MUL AB */
 		case 0xa4:				  /* 1: 1010 0100 */
 			sprintf(dst, "mul   ab");
 			break;
 
-		//reserved
+		/* reserved */
 		case 0xa5:				  /* 1: 1010 0101 */
 			sprintf(dst, "ill/rsv");
 			break;
 
-		//Unable to test
-		//MOV @R0/@R1, data addr  /* 1: 1010 011i */
+		/*
+		 * Unable to test
+		 *  MOV @R0/@R1, data addr (1: 1010 011i)
+		 */
 		case 0xa6:
 		case 0xa7:
 			sym = get_data_address(opram[PC++ - pc]);
 			sprintf(dst, "mov   @r%d,%s", op&1, sym);
 			break;
 
-		//MOV R0 to R7, data addr /* 1: 1010 1rrr */
+		/* MOV R0 to R7, data addr (1: 1010 1rrr) */
 		case 0xa8:
 		case 0xa9:
 		case 0xaa:
@@ -788,40 +816,44 @@ unsigned ds5002fp_dasm(char *dst, unsigned pc, const UINT8 *oprom, const UINT8 *
 			sprintf(dst, "mov   r%d,%s", op&7, sym);
 			break;
 
-		//ANL C,/bit addr
+		/* ANL C,/bit addr */
 		case 0xb0:						 /* 1: 1011 0000 */
 			sym = get_bit_address(opram[PC++ - pc]);
 			sprintf(dst, "anl   c,/%s", sym);
 			break;
 
-		//CPL bit addr
+		/* CPL bit addr */
 		case 0xb2:						 /* 1: 1011 0010 */
 			sym = get_bit_address(opram[PC++ - pc]);
 			sprintf(dst, "cpl   %s", sym);
 			break;
 
-		//Unable to test
-		//CPL C
+		/*
+		 * Unable to test
+		 * CPL C
+		 */
 		case 0xb3:						 /* 1: 1011 0011 */
 			sprintf(dst, "cpl   c");
 			break;
 
-		//CJNE A, #data, code addr
+		/* CJNE A, #data, code addr */
 		case 0xb4:						 /* 1: 1011 0100 */
 			data = opram[PC++ - pc];
 			rel  = opram[PC++ - pc];
 			sprintf(dst, "cjne  a,#$%02X,$%04X", data, PC + rel);
 			break;
 
-		//CJNE A, data addr, code addr
+		/* CJNE A, data addr, code addr */
 		case 0xb5:						 /* 1: 1011 0101 */
 			sym = get_data_address(opram[PC++ - pc]);
 			rel  = opram[PC++ - pc];
 			sprintf(dst, "cjne  a,%s,$%04X", sym, PC + rel);
 			break;
 
-		//Unable to test
-		//CJNE @R0/@R1, #data, code addr /* 1: 1011 011i */
+		/*
+		 * Unable to test
+		 *  CJNE @R0/@R1, #data, code addr (1: 1011 011i)
+		 */
 		case 0xb6:
 		case 0xb7:
 			data = opram[PC++ - pc];
@@ -829,7 +861,7 @@ unsigned ds5002fp_dasm(char *dst, unsigned pc, const UINT8 *oprom, const UINT8 *
 			sprintf(dst, "cjne  @r%d,#$%02X,$%04X", op&1, data, PC + rel);
 			break;
 
-		//CJNE R0 to R7, #data, code addr/* 1: 1011 1rrr */
+		/* CJNE R0 to R7, #data, code addr (1: 1011 1rrr) */
 		case 0xb8:
 		case 0xb9:
 		case 0xba:
@@ -843,41 +875,41 @@ unsigned ds5002fp_dasm(char *dst, unsigned pc, const UINT8 *oprom, const UINT8 *
 			sprintf(dst, "cjne  r%d,#$%02X,$%04X", op&7, data, PC + rel);
 			break;
 
-		//PUSH data addr
+		/* PUSH data addr */
 		case 0xc0:						/* 1: 1100 0000 */
 			sym = get_data_address(opram[PC++ - pc]);
 			sprintf(dst, "push  %s", sym);
 			break;
 
-		//CLR bit addr
+		/* CLR bit addr */
 		case 0xc2:						/* 1: 1100 0010 */
 			sym = get_bit_address(opram[PC++ - pc]);
 			sprintf(dst, "clr   %s", sym);
 			break;
 
-		//CLR C
+		/* CLR C */
 		case 0xc3:						/* 1: 1100 0011 */
 			sprintf(dst, "clr   c");
 			break;
 
-		//SWAP A
+		/* SWAP A */
 		case 0xc4:						/* 1: 1100 0100 */
 			sprintf(dst, "swap  a");
 			break;
 
-		//XCH A, data addr
+		/* XCH A, data addr */
 		case 0xc5:						/* 1: 1100 0101 */
 			sym = get_data_address(opram[PC++ - pc]);
 			sprintf(dst, "xch   a,%s", sym);
 			break;
 
-		//XCH A, @RO/@R1                /* 1: 1100 011i */
+		/* XCH A, @RO/@R1 (1: 1100 011i) */
 		case 0xc6:
 		case 0xc7:
 			sprintf(dst, "xch   a,@r%d", op&1);
 			break;
 
-		//XCH A, RO to R7               /* 1: 1100 1rrr */
+		/* XCH A, RO to R7 (1: 1100 1rrr) */
 		case 0xc8:
 		case 0xc9:
 		case 0xca:
@@ -889,30 +921,32 @@ unsigned ds5002fp_dasm(char *dst, unsigned pc, const UINT8 *oprom, const UINT8 *
 			sprintf(dst, "xch   a,r%d", op&7);
 			break;
 
-		//POP data addr
+		/* POP data addr */
 		case 0xd0:						/* 1: 1101 0000 */
 			sym = get_data_address(opram[PC++ - pc]);
 			sprintf(dst, "pop   %s", sym);
 			break;
 
-		//SETB bit addr
+		/* SETB bit addr */
 		case 0xd2:						/* 1: 1101 0010 */
 			sym = get_bit_address(opram[PC++ - pc]);
 			sprintf(dst, "setb  %s", sym);
 			break;
 
-		//SETB C
+		/* SETB C */
 		case 0xd3:						/* 1: 1101 0011 */
 			sprintf(dst, "setb  c");
 			break;
 
-		//Unable to test
-		//DA A
+		/*
+		 * Unable to test
+		 * DA A
+		 */
 		case 0xd4:						/* 1: 1101 0100 */
 			sprintf(dst, "da   a");
 			break;
 
-		//DJNZ data addr, code addr
+		/* DJNZ data addr, code addr */
 		case 0xd5:						/* 1: 1101 0101 */
 			sym = get_data_address(opram[PC++ - pc]);
 			rel  = opram[PC++ - pc];
@@ -920,13 +954,13 @@ unsigned ds5002fp_dasm(char *dst, unsigned pc, const UINT8 *oprom, const UINT8 *
 			flags = DASMFLAG_STEP_OVER;
 			break;
 
-		//XCHD A, @R0/@R1               /* 1: 1101 011i */
+		/* XCHD A, @R0/@R1 (1: 1101 011i) */
 		case 0xd6:
 		case 0xd7:
 			sprintf(dst, "xchd  a,@r%d", op&1);
 			break;
 
-		//DJNZ R0 to R7,code addr       /* 1: 1101 1rrr */
+		/* DJNZ R0 to R7,code addr (1: 1101 1rrr) */
 		case 0xd8:
 		case 0xd9:
 		case 0xda:
@@ -940,37 +974,41 @@ unsigned ds5002fp_dasm(char *dst, unsigned pc, const UINT8 *oprom, const UINT8 *
 			flags = DASMFLAG_STEP_OVER;
 			break;
 
-		//MOVX A,@DPTR
+		/* MOVX A,@DPTR */
 		case 0xe0:						/* 1: 1110 0000 */
 			sprintf(dst, "movx  a,@dptr");
 			break;
 
-		//Unable to test
-		//MOVX A, @R0/@R1               /* 1: 1110 001i */
+		/*
+		 * Unable to test
+		 *  MOVX A, @R0/@R1 (1: 1110 001i)
+		 */
 		case 0xe2:
 		case 0xe3:
 			sprintf(dst, "movx  a,@r%d", op&1);
 			break;
 
-		//CLR A
+		/* CLR A */
 		case 0xe4:						/* 1: 1110 0100 */
 			sprintf(dst, "clr   a");
 			break;
 
-		//MOV A, data addr
+		/* MOV A, data addr */
 		case 0xe5:						/* 1: 1110 0101 */
 			sym = get_data_address(opram[PC++ - pc]);
 			sprintf(dst, "mov   a,%s", sym);
 			break;
 
-		//Unable to test
-		//MOV A,@RO/@R1                 /* 1: 1110 011i */
+		/*
+		 * Unable to test
+		 *  MOV A,@RO/@R1 (1: 1110 011i)
+		 */
 		case 0xe6:
 		case 0xe7:
 			sprintf(dst, "mov   a,@r%d", op&1);
 			break;
 
-		//MOV A,R0 to R7                /* 1: 1110 1rrr */
+		/* MOV A,R0 to R7 (1: 1110 1rrr) */
 		case 0xe8:
 		case 0xe9:
 		case 0xea:
@@ -982,36 +1020,38 @@ unsigned ds5002fp_dasm(char *dst, unsigned pc, const UINT8 *oprom, const UINT8 *
 			sprintf(dst, "mov   a,r%d", op&7);
 			break;
 
-		//MOVX @DPTR,A
+		/* MOVX @DPTR,A */
 		case 0xf0:						/* 1: 1111 0000 */
 			sprintf(dst, "movx  @dptr,a");
 			break;
 
-		//Unable to test
-		//MOVX @R0/@R1,A                /* 1: 1111 001i */
+		/*
+		 * Unable to test
+		 *  MOVX @R0/@R1,A (1: 1111 001i)
+		 */
 		case 0xf2:
 		case 0xf3:
 			sprintf(dst, "movx  @r%d,a", op&1);
 			break;
 
-		//CPL A
+		/* CPL A */
 		case 0xf4:						/* 1: 1111 0100 */
 			sprintf(dst, "cpl   a");
 			break;
 
-		//MOV data addr, A
+		/* MOV data addr, A */
 		case 0xf5:						/* 1: 1111 0101 */
 			sym = get_data_address(opram[PC++ - pc]);
 			sprintf(dst, "mov   %s,a", sym);
 			break;
 
-		//MOV @R0/@R1, A                /* 1: 1111 011i */
+		/* MOV @R0/@R1, A (1: 1111 011i) */
 		case 0xf6:
 		case 0xf7:
 			sprintf(dst, "mov   @r%d,a", op&1);
 			break;
 
-		//MOV R0 to R7, A               /* 1: 1111 1rrr */
+		/* MOV R0 to R7, A (1: 1111 1rrr) */
 		case 0xf8:
 		case 0xf9:
 		case 0xfa:

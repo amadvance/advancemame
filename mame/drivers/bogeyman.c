@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-    Bogey Manor               (c) 1985 Technos Japan
-
-    This game runs on Data East designed hardware.
-
-    Emulation by Bryan McPhail, mish@tendril.co.uk and T.Nogi
-
-***************************************************************************/
+/*
+ * Bogey Manor               (c) 1985 Technos Japan
+ *
+ * This game runs on Data East designed hardware.
+ *
+ * Emulation by Bryan McPhail, mish@tendril.co.uk and T.Nogi
+ */
 
 #include "driver.h"
 #include "cpu/m6502/m6502.h"
@@ -27,7 +25,7 @@ extern VIDEO_UPDATE( bogeyman );
 
 /* Read/Write Handlers */
 
-// Sound section is copied from Mysterious Stones driver by Nicola, Mike, Brad
+/* Sound section is copied from Mysterious Stones driver by Nicola, Mike, Brad */
 
 static int psg_latch;
 
@@ -40,23 +38,23 @@ static WRITE8_HANDLER( bogeyman_8910_control_w )
 {
 	static int last;
 
-	// bit 0 is flipscreen
+	/* bit 0 is flipscreen */
 	flip_screen_set(data & 0x01);
 
-	// bit 5 goes to 8910 #0 BDIR pin
+	/* bit 5 goes to 8910 #0 BDIR pin */
 	if ((last & 0x20) == 0x20 && (data & 0x20) == 0x00)
 	{
-		// bit 4 goes to the 8910 #0 BC1 pin
+		/* bit 4 goes to the 8910 #0 BC1 pin */
 		if (last & 0x10)
 			AY8910_control_port_0_w(0,psg_latch);
 		else
 			AY8910_write_port_0_w(0,psg_latch);
 	}
 
-	// bit 7 goes to 8910 #1 BDIR pin
+	/* bit 7 goes to 8910 #1 BDIR pin */
 	if ((last & 0x80) == 0x80 && (data & 0x80) == 0x00)
 	{
-		// bit 6 goes to the 8910 #1 BC1 pin
+		/* bit 6 goes to the 8910 #1 BC1 pin */
 		if (last & 0x40)
 			AY8910_control_port_1_w(0,psg_latch);
 		else
@@ -79,7 +77,7 @@ static ADDRESS_MAP_START( bogeyman_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x3800, 0x3800) AM_READWRITE(input_port_0_r, bogeyman_8910_control_w)
 	AM_RANGE(0x3801, 0x3801) AM_READWRITE(input_port_1_r, bogeyman_8910_latch_w)
 	AM_RANGE(0x3802, 0x3802) AM_READ(input_port_2_r)
-	AM_RANGE(0x3803, 0x3803) AM_READ(input_port_3_r) AM_WRITENOP // ??? sound
+	AM_RANGE(0x3803, 0x3803) AM_READ(input_port_3_r) AM_WRITENOP /* ??? sound */
 	AM_RANGE(0x4000, 0xffff) AM_ROM
 ADDRESS_MAP_END
 
@@ -220,7 +218,7 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ REGION_GFX3, 0x00000, &tiles1b,     16+128,  8 },
 	{ REGION_GFX3, 0x04000, &tiles1a,     16+128,  8 },
 	{ REGION_GFX3, 0x04000, &tiles1b,     16+128,  8 },
-	// colors 16+192 to 16+255 are currently unassigned
+	/* colors 16+192 to 16+255 are currently unassigned */
 	{ -1 }
 };
 
@@ -228,15 +226,15 @@ static const gfx_decode gfxdecodeinfo[] =
 /* Machine Driver */
 
 static MACHINE_DRIVER_START( bogeyman )
-	// basic machine hardware
-	MDRV_CPU_ADD(M6502, 2000000)	// 12 MHz clock on board
+	/* basic machine hardware */
+	MDRV_CPU_ADD(M6502, 2000000)	/* 12 MHz clock on board */
 	MDRV_CPU_PROGRAM_MAP(bogeyman_map, 0)
-	MDRV_CPU_VBLANK_INT(irq0_line_hold, 16) // Controls sound
+	MDRV_CPU_VBLANK_INT(irq0_line_hold, 16) /* Controls sound */
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
-	// video hardware
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_UPDATE_BEFORE_VBLANK)
 	MDRV_SCREEN_SIZE(32*8, 32*8)
 	MDRV_VISIBLE_AREA(0*8, 32*8-1, 1*8, 31*8-1)
@@ -249,7 +247,7 @@ static MACHINE_DRIVER_START( bogeyman )
 	MDRV_VIDEO_START(bogeyman)
 	MDRV_VIDEO_UPDATE(bogeyman)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
 	MDRV_SOUND_ADD(AY8910, 1500000)

@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/*******************************************************************************
-
-    actfancr - Bryan McPhail, mish@tendril.co.uk
-
-*******************************************************************************/
+/*
+ * actfancr - Bryan McPhail, mish@tendril.co.uk
+ */
 
 #include "driver.h"
 
@@ -78,8 +76,6 @@ static void get_pf2_tile_info(int tile_index)
 				0);
 }
 
-/******************************************************************************/
-
 static void register_savestate(void)
 {
 	state_save_register_global_array(actfancr_control_1);
@@ -119,8 +115,6 @@ VIDEO_START( triothep )
 	return 0;
 }
 
-/******************************************************************************/
-
 WRITE8_HANDLER( actfancr_pf1_control_w )
 {
 	actfancr_control_1[offset]=data;
@@ -153,8 +147,6 @@ READ8_HANDLER( actfancr_pf2_data_r )
 {
 	return actfancr_pf2_data[offset];
 }
-
-/******************************************************************************/
 
 VIDEO_UPDATE( actfancr )
 {

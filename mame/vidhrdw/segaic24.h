@@ -3,17 +3,20 @@
 #ifndef __SEGAIC_H
 #define __SEGAIC_H
 
-/* system24temp_ functions / variables are from shared rewrite files,
-   once the rest of the rewrite is complete they can be removed, I
-   just made a copy & renamed them for now to avoid any conflicts
-*/
+/*
+ * system24temp_ functions / variables are from shared rewrite files,
+ * once the rest of the rewrite is complete they can be removed, I
+ * just made a copy & renamed them for now to avoid any conflicts
+ */
 
-//#include "vmixer.h"
+/* #include "vmixer.h" */
 
 WRITE16_HANDLER (system24temp_sys16_paletteram1_w);
 
-// Tilemaps
-//  System24
+/*
+ * Tilemaps
+ *  System24
+ */
 int sys24_tile_vh_start(UINT16 tile_mask);
 void sys24_tile_update(void);
 void sys24_tile_draw(mame_bitmap *bitmap, const rectangle *cliprect, int layer, int pri, int flags);
@@ -28,16 +31,20 @@ READ32_HANDLER(sys24_char32_r);
 WRITE32_HANDLER(sys24_tile32_w);
 WRITE32_HANDLER(sys24_char32_w);
 
-// Sprites
-//  System24
+/*
+ * Sprites
+ *  System24
+ */
 int sys24_sprite_vh_start(void);
 void sys24_sprite_draw(mame_bitmap *bitmap, const rectangle *cliprect, const int *spri);
 
 WRITE16_HANDLER (sys24_sprite_w);
 READ16_HANDLER (sys24_sprite_r);
 
-// Programmable mixers
-//  System24
+/*
+ * Programmable mixers
+ *  System24
+ */
 int sys24_mixer_vh_start(void);
 int sys24_mixer_get_reg(int reg);
 

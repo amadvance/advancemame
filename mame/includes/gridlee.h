@@ -1,23 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Videa Gridlee hardware
-
-    driver by Aaron Giles
-
-***************************************************************************/
+/*
+ * Videa Gridlee hardware
+ *
+ * driver by Aaron Giles
+ */
 
 #include "sound/custom.h"
 
 
-/*----------- defined in sndhrdw/gridlee.c -----------*/
-
 WRITE8_HANDLER( gridlee_sound_w );
 void *gridlee_sh_start(int clock, const struct CustomSound_interface *config);
 
-
-/*----------- defined in vidhrdw/gridlee.c -----------*/
 
 /* video driver data & functions */
 extern UINT8 gridlee_cocktail_flip;

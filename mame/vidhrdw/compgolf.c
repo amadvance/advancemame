@@ -1,11 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese, Pierpaolo Prazzoli, Bryan McPhail
-/****************************************************************************************
-
- Competition Golf Final Round
- video hardware emulation
-
-****************************************************************************************/
+/*
+ * Competition Golf Final Round
+ * video hardware emulation
+ */
 
 #include "driver.h"
 
@@ -84,17 +82,17 @@ VIDEO_START( compgolf )
 	return 0;
 }
 
-/*
-preliminary sprite list:
-       0        1        2        3
-xx------ xxxxxxxx -------- -------- sprite code
----x---- -------- -------- -------- Double Height
-----x--- -------- -------- -------- Color,all of it?
--------- -------- xxxxxxxx -------- Y pos
--------- -------- -------- xxxxxxxx X pos
------x-- -------- -------- -------- Flip X
--------- -------- -------- -------- Flip Y(used?)
-*/
+/**
+ * Preliminary sprite list:
+ *        0        1        2        3
+ * xx------ xxxxxxxx -------- -------- sprite code
+ * ---x---- -------- -------- -------- Double Height
+ * ----x--- -------- -------- -------- Color,all of it?
+ * -------- -------- xxxxxxxx -------- Y pos
+ * -------- -------- -------- xxxxxxxx X pos
+ * -----x-- -------- -------- -------- Flip X
+ * -------- -------- -------- -------- Flip Y(used?)
+ */
 static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {
 	int offs,fx,fy,x,y,color,sprite;

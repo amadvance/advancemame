@@ -1,105 +1,98 @@
 // license:BSD-3-Clause
 // copyright-holders:Tomasz Slanina, Angelo Salese, hap, David Haywood
-/* Air Raid (aka Cross Shooter) (c) 1987 Seibu
-
-  this driver is for the single board version on the S-0087-011A-0 PCB
-  for the version using a S-0086-002-B0 base PCB and separate video board see stfight.c
-
-  Video system is very similar to darkmist.c
-
-  Custom Modules note:
-
-  The Air Raid / Cross Shooter PCB contains 3 custom modules.
-  These modules have not been dumped.
-
-  2 of these are responsible for background layer generation.
-  the 3rd is responsible for sprites.
-
-  Both the tile gfx data, and tilemap layout data are
-  contained within the background modules, none of this is
-  accessible by the CPU (the CPU simply provides a scroll
-  position)
-
-  The sprite modules contain the sprite gfx data.
-
-  The modules also contain the CLUT PROM data for their layer
-  which controls colours and transparency.  It is likely
-  each module contains the equivalent logic of a SEI0010BU
-  in order to handle this.  This means there is a possibility
-  that the raw data from the ROMs is not exposed on the edge
-  of the modules, only post-lookup data.
-
-  The above information is based off a development board
-  which was unfortunately stripped of all ROMs.
-
------------------------------------------------------------------------
-
-  TODO:
-  - cshooter/airraid gfx, obviously
-
------------------------------------------------------------------------
-
-Stephh's notes (based on the game Z80 code and some tests) :
-
-  - Other notes :
-
-      * 0x0006 contains the "region" stuff (value in 'cshooter' = 0xc4) :
-          . bits 2 and 3 determine the manufacturer :
-              0x00 : "J.K.H. Corp."         (no logo)
-              0x04 : "Taito Corporation."   (+ logo)
-              0x08 : "International Games"  (+ logo)
-              0x0c : "Seibu Kaihatsu,Inc."  (+ logo)
-          . bits 6 and 7 determine the title screen :
-              0x00 : unknown - scrambled GFX *probably air raid, haze
-              0x40 : unknown - scrambled GFX (alternate entry) *probably air raid, haze
-              0x80 : "Cross Shooter"
-              0xc0 : "Cross Shooter" (same as 0x80)
-
------------------------------------------------------------------------
-
-    Custom SIMM module placement
-
-    The Air Raid PCB has 3 custom modules shown
-    in the rough diagram of the PCB below.
-
-    The modules do not appear to be 100%
-    identical based on external shapes visible.
-
-    The data they contain is as follows
-    MODULE1
-    Background tilemap graphic data
-    Background tilemap layout data
-
-    MODULE2
-    Foreground tilemap graphic data
-    Foreground tilemap layout data
-
-    MODULE3
-    Sprite graphic data
-
-    it's also possible each module contains a
-    0x100 colour look up table for that layer.
-
-
-   |-------------------------------------------------|
-   |    A   B   C   D   E   F   G   H   I   J   K    |
- 20|            ##MOD1#######                        |
-   | #                            Z80                |
-   | M                                              -|
-   | O                                              |
-   | D                                              |=J
-   | 2                                              |=A
-   | #                                              |=M
- 11|                                                |=M
-   |                                                |=A
-   |                                                |
-   |                                                -|
-   |                                  Z80            |
-   |                                                 |
-   |        ##MOD3#######                            |
-   |-------------------------------------------------|
-
-*/
+/*
+ * Air Raid (aka Cross Shooter) (c) 1987 Seibu
+ *
+ *   this driver is for the single board version on the S-0087-011A-0 PCB
+ *   for the version using a S-0086-002-B0 base PCB and separate video board see stfight.c
+ *
+ *   Video system is very similar to darkmist.c
+ *
+ *   Custom Modules note:
+ *
+ *   The Air Raid / Cross Shooter PCB contains 3 custom modules.
+ *   These modules have not been dumped.
+ *
+ *   2 of these are responsible for background layer generation.
+ *   the 3rd is responsible for sprites.
+ *
+ *   Both the tile gfx data, and tilemap layout data are
+ *   contained within the background modules, none of this is
+ *   accessible by the CPU (the CPU simply provides a scroll
+ *   position)
+ *
+ *   The sprite modules contain the sprite gfx data.
+ *
+ *   The modules also contain the CLUT PROM data for their layer
+ *   which controls colours and transparency.  It is likely
+ *   each module contains the equivalent logic of a SEI0010BU
+ *   in order to handle this.  This means there is a possibility
+ *   that the raw data from the ROMs is not exposed on the edge
+ *   of the modules, only post-lookup data.
+ *
+ *   The above information is based off a development board
+ *   which was unfortunately stripped of all ROMs.
+ *
+ *   TODO:
+ *   - cshooter/airraid gfx, obviously
+ *
+ * Stephh's notes (based on the game Z80 code and some tests) :
+ *
+ *   - Other notes :
+ *
+ *       * 0x0006 contains the "region" stuff (value in 'cshooter' = 0xc4) :
+ *           . bits 2 and 3 determine the manufacturer :
+ *               0x00 : "J.K.H. Corp."         (no logo)
+ *               0x04 : "Taito Corporation."   (+ logo)
+ *               0x08 : "International Games"  (+ logo)
+ *               0x0c : "Seibu Kaihatsu,Inc."  (+ logo)
+ *           . bits 6 and 7 determine the title screen :
+ *               0x00 : unknown - scrambled GFX *probably air raid, haze
+ *               0x40 : unknown - scrambled GFX (alternate entry) *probably air raid, haze
+ *               0x80 : "Cross Shooter"
+ *               0xc0 : "Cross Shooter" (same as 0x80)
+ *
+ *     Custom SIMM module placement
+ *
+ *     The Air Raid PCB has 3 custom modules shown
+ *     in the rough diagram of the PCB below.
+ *
+ *     The modules do not appear to be 100%
+ *     identical based on external shapes visible.
+ *
+ *     The data they contain is as follows
+ *     MODULE1
+ *     Background tilemap graphic data
+ *     Background tilemap layout data
+ *
+ *     MODULE2
+ *     Foreground tilemap graphic data
+ *     Foreground tilemap layout data
+ *
+ *     MODULE3
+ *     Sprite graphic data
+ *
+ *     it's also possible each module contains a
+ *     0x100 colour look up table for that layer.
+ *
+ *    |-------------------------------------------------|
+ *    |    A   B   C   D   E   F   G   H   I   J   K    |
+ *  20|            ##MOD1#######                        |
+ *    | #                            Z80                |
+ *    | M                                              -|
+ *    | O                                              |
+ *    | D                                              |=J
+ *    | 2                                              |=A
+ *    | #                                              |=M
+ *  11|                                                |=M
+ *    |                                                |=A
+ *    |                                                |
+ *    |                                                -|
+ *    |                                  Z80            |
+ *    |                                                 |
+ *    |        ##MOD3#######                            |
+ *    |-------------------------------------------------|
+ */
 
 #include "driver.h"
 #include "sndhrdw/seibu.h"
@@ -130,13 +123,15 @@ static WRITE8_HANDLER( txram_w )
 
 static WRITE8_HANDLER( bank_w )
 {
-	/* format of this address is TTBB tbfs
-	   TT = bg tilemap upper scroll bits
-	   BB = prg ROM bank select
-	   t = text layer enable
-	   b = bg layer disable
-	   f = fg layer disable
-	   s = sprite layer enable */
+	/*
+	 * format of this address is TTBB tbfs
+	 * TT = bg tilemap upper scroll bits
+	 * BB = prg ROM bank select
+	 * t = text layer enable
+	 * b = bg layer disable
+	 * f = fg layer disable
+	 * s = sprite layer enable
+	 */
 	memory_set_bankptr(1, memory_region(REGION_USER1) + 0x4000 * ((data >> 4) & 3));
 
 	hw = data & 0xcf;
@@ -367,8 +362,10 @@ static const gfx_decode gfxdecodeinfo[] =
 
 SEIBU_SOUND_SYSTEM_YM2151_HARDWARE
 
-/* the clut of each layer selects the final pen and its transparency (0x40),
-   so the layers are drawn directly to the screen instead of a temporary bitmap */
+/**
+ * The clut of each layer selects the final pen and its transparency (0x40),
+ * so the layers are drawn directly to the screen instead of a temporary bitmap
+ */
 static void draw_gfx(mame_bitmap *bitmap, const rectangle *cliprect, const gfx_element *gfx, int code, int color, int sx, int sy, const UINT8 *clut, int base, int transparent0)
 {
 	const UINT8 *data;

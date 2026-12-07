@@ -1,18 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert
-/***************************************************************************
-
-    MPEG audio support.  Only layer2 and variants for now.
-
-***************************************************************************/
+/*
+ * MPEG audio support.  Only layer2 and variants for now.
+ */
 
 /*
-    Differences from MAME:
-
-    Written in C89. The layer III and II.5 variants of MAME are left out (no
-    user here). Reading past the limit unwinds with longjmp, as MAME's exception
-    does.
-*/
+ * Differences from MAME:
+ *
+ * Written in C89. The layer III and II.5 variants of MAME are left out (no
+ * user here). Reading past the limit unwinds with longjmp, as MAME's exception
+ * does.
+ */
 
 #include <math.h>
 #include <string.h>
@@ -355,7 +353,9 @@ static int gb( struct mpeg_audio *m, int count )
 	return v;
 }
 
-/* without the limit check (the sync scan checks it itself) */
+/**
+ * Without the limit check (the sync scan checks it itself)
+ */
 static int gb_raw( struct mpeg_audio *m, int count )
 {
 	int v = 0, i;

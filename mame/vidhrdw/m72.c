@@ -49,23 +49,18 @@ INTERRUPT_GEN( m72_interrupt )
 
 		force_partial_update(line + 128);
 
-		/* this is used to do a raster effect and show the score display at
-           the bottom of the screen or other things. The line where the
-           interrupt happens is programmable (and the interrupt can be triggered
-           multiple times, by changing the interrupt line register in the
-           interrupt handler).
-         */
+		/*
+		 * this is used to do a raster effect and show the score display at
+		 * the bottom of the screen or other things. The line where the
+		 * interrupt happens is programmable (and the interrupt can be triggered
+		 * multiple times, by changing the interrupt line register in the
+		 * interrupt handler).
+		 */
 		cpunum_set_input_line_and_vector(0, 0, HOLD_LINE, irqbase+2);
 	}
 }
 
 
-
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
 
 INLINE void m72_get_tile_info(int tile_index,unsigned char *vram,int gfxnum)
 {
@@ -147,12 +142,9 @@ static UINT32 majtitle_scan_rows( UINT32 col, UINT32 row, UINT32 num_cols, UINT3
 }
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 static void register_savestate(void)
 {
 	state_save_register_global(splitline);
@@ -236,13 +228,17 @@ VIDEO_START( poundfor )
 
 
 /* Major Title has a larger background RAM, and rowscroll */
-/* the Air Duel conversion on the same PCB selects the normal size background through the tilemap control port */
+/**
+ * The Air Duel conversion on the same PCB selects the normal size background through the tilemap control port
+ */
 VIDEO_START( majtitle )
 {
 	bg_tilemap = tilemap_create(rtype2_get_bg_tile_info,tilemap_scan_rows,TILEMAP_SPLIT,8,8,64,64);
-// The tilemap can be 256x64, but seems to be used at 128x64 (scroll wraparound).
-// The layout ramains 256x64, the right half is just not displayed.
-//  bg_tilemap_large = tilemap_create(rtype2_get_bg_tile_info,tilemap_scan_rows,TILEMAP_SPLIT,8,8,256,64);
+/*
+ * The tilemap can be 256x64, but seems to be used at 128x64 (scroll wraparound).
+ * The layout ramains 256x64, the right half is just not displayed.
+ *  bg_tilemap_large = tilemap_create(rtype2_get_bg_tile_info,tilemap_scan_rows,TILEMAP_SPLIT,8,8,256,64);
+ */
 	bg_tilemap_large = tilemap_create(rtype2_get_bg_tile_info,majtitle_scan_rows,TILEMAP_SPLIT,8,8,128,64);
 	fg_tilemap = tilemap_create(rtype2_get_fg_tile_info,tilemap_scan_rows,TILEMAP_SPLIT,8,8,64,64);
 
@@ -314,12 +310,6 @@ VIDEO_START( hharry )
 	return 0;
 }
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 READ8_HANDLER( m72_palette1_r )
 {
@@ -507,7 +497,9 @@ WRITE8_HANDLER( rtype2_port02_w )
 static int majtitle_rowscroll;
 static int majtitle_tmcontrol;
 
-/* the following is mostly a kludge. This register seems to be used for something else */
+/**
+ * The following is mostly a kludge. This register seems to be used for something else
+ */
 WRITE8_HANDLER( majtitle_gfx_ctrl_w )
 {
 	if (offset == 1)
@@ -518,19 +510,15 @@ WRITE8_HANDLER( majtitle_gfx_ctrl_w )
 }
 
 
-/* bit 6 selects the large background tilemap used by Major Title */
+/**
+ * Bit 6 selects the large background tilemap used by Major Title
+ */
 WRITE8_HANDLER( majtitle_tm_ctrl_w )
 {
 	if (offset == 0)
 		majtitle_tmcontrol = data;
 }
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {
@@ -601,7 +589,7 @@ static void majtitle_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 		flipx = spriteram_2[offs+5] & 0x08;
 		flipy = spriteram_2[offs+5] & 0x04;
 
-		w = 1;// << ((spriteram_2[offs+5] & 0xc0) >> 6);
+		w = 1; /* << ((spriteram_2[offs+5] & 0xc0) >> 6); */
 		h = 1 << ((spriteram_2[offs+5] & 0x30) >> 4);
 		sy -= 16 * h;
 

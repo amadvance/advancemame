@@ -1,187 +1,162 @@
 // license:BSD-3-Clause
 // copyright-holders:Victor Trucco,Steve Ellenoff,Phil Stroffolino,Tatsuyuki Satoh,Tomasz Slanina,Nicola Salmoria,Angelo Salese
-/***************************************************************************
-
-Ping Pong King  (c) Taito 1985
-Gladiator       (c) Taito 1986
-
-Credits:
-- Victor Trucco: original emulation and MAME driver
-- Steve Ellenoff: YM2203 Sound, ADPCM Sound, dip switch fixes, high score save,
-          input port patches, panning fix, sprite banking,
-          Golden Castle Rom Set Support
-- Phil Stroffolino: palette, sprites, misc video driver fixes
-- Tatsuyuki Satoh: YM2203 sound improvements, NEC 8741 simulation,ADPCM with MC6809
-- Tomasz Slanina   preliminary Ping POng King driver
-- Nicola Salmoria  clean up
-
-special thanks to:
-- Camilty for precious hardware information and screenshots
-- Jason Richmond for hardware information and misc. notes
-- Joe Rounceville for schematics
-- and everyone else who'se offered support along the way!
-
-
-***************************************************************************
-
-PING PONG KING
-TAITO 1985
-M6100094A
-
--------------
-P0-003
-
-
-X Q0_10 Q0_9 Q0_8 Q0_7 Q0_6 6116 Q0_5 Q0_4 Q0_3 Q1_2 Q1_1
-                                                 Q1
-                                   Z80B
-                                       8251
- 2009 2009 2009
-               AQ-001
-          Q2
-              2116
-              2116
-                                 AQ-003
--------------
-P1-004
-
-
- QO_15 TMM2009 Q0_14 Q0_13 Q0_12     2128 2128
-
-
-                                                           SW1
-                                                    AQ-004
-
-                                              SW2          SW3
-   6809 X Q0_19 Q0_18
-                           Z80  Q0_17 Q0_16 2009 AQ-003 YM2203
-
-
-***************************************************************************
-
-Gladiator Memory Map
---------------------
-
-Main CPU (Z80)
---------------
-The address decoding is done by two PROMs, Q3 @ 2B and Q4 @ 5S.
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-00xxxxxxxxxxxxxx R   xxxxxxxx ROM 1F    program ROM
-010xxxxxxxxxxxxx R   xxxxxxxx ROM 1D    program ROM
-011xxxxxxxxxxxxx R   xxxxxxxx ROM 1A    program ROM (paged)
-10xxxxxxxxxxxxxx R   xxxxxxxx ROM 1C    program ROM (paged)
-110000xxxxxxxxxx R/W xxxxxxxx RAM 4S    sprite RAM [1]
-110001xxxxxxxxxx R/W xxxxxxxx RAM 4U    sprite RAM
-110010xxxxxxxxxx R/W xxxxxxxx RAM 4T    sprite RAM
-110011000-------   W xxxxxxxx VCSA2     fg relative scroll Y?
-110011001-------   W ------xx           fg tile bank select
-110011001-------   W -----x--           bg scroll X msb
-110011001-------   W ----x---           fg scroll X msb
-110011001-------   W ---x----           bg tile bank select
-110011001-------   W --x-----           blank screen?
-11001101--------   W xxxxxxxx VCSA1     fg scroll X
-11001110--------   W xxxxxxxx           fg+bg scroll Y?
-11001111--------   W xxxxxxxx VCSA3     bg scroll X
-11010xxxxxxxxxxx R/W xxxxxxxx CCS       palette RAM
-11011xxxxxxxxxxx R/W xxxxxxxx VCS1      bg tilemap RAM
-11100xxxxxxxxxxx R/W xxxxxxxx VCS2      bg tilemap RAM
-11101xxxxxxxxxxx R/W xxxxxxxx VCS3      fg tilemap RAM
-11110xxxxxxxxxxx R/W xxxxxxxx RAM 1H    work RAM (battery backed)
-11111-----------              n.c.
-
-[1] only the first 256 bytes of each RAM actually contain sprite data (two buffers
-    of 128 bytes).
-
-I/O ports:
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
---------000--000   W -------x OBJACS ?  select active sprite buffer
---------000--001   W -------x OBJCGBK   sprite bank select
---------000--010   W -------x PR.BK     ROM bank select
---------000--011   W -------x NMIFG     NMI enable/acknowledge (NMI not used by Gladiator)
---------000--100   W -------x SRST      reset sound CPU
---------000--101   W -------x CBK0      unknown
---------000--110   W -------x LOBJ      unknown (related to sprites)
---------000--111   W -------x REVERS    flip screen
---------001-----              n.c.
---------010-----              n.c.
---------011-----              n.c.
---------100----x R/W xxxxxxxx CIOMCS    8741 #0 (communication with 2nd Z80, DIPSW1)
---------101----- R/W          ARST      watchdog reset
---------110----x R/W xxxxxxxx SI/.CS    8251 (serial communication for debug purposes)
---------111-----              n.c.
-
-
-Sound CPU (Z80)
----------------
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-00xxxxxxxxxxxxxx R   xxxxxxxx ROM 6F    program ROM
-01xxxxxxxxxxxxxx R   xxxxxxxx ROM 6E    program ROM
-10----xxxxxxxxxx R/W xxxxxxxx RAM 6D    work RAM
-11--------------              n.c.
-
-I/O ports:
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
---------000----x R/W xxxxxxxx OPNCS     YM2203 (portA: SSRST, unknown; portB: DIPSW3)
---------001----x R/W xxxxxxxx CIOSCS    8741 #1 (communication with main Z80, DIPSW2)
---------010----- R/W -------- INTCS     irq enable/acknowledge
---------011----x R/W xxxxxxxx AX1       8741 #2 (digital inputs, coins)
---------100----x R/W xxxxxxxx AX2       8741 #3 (digital inputs)
---------101--xxx   W -------x FCS       control filters in sound output section
---------110-----              n.c.
---------111-----   W xxxxxxxx ADCS      command to 6809
-
-
-Third CPU (6809)
-----------------
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-0000------------              n.c.
-0001------------   W ----xxxx           MSM5205 data
-0001------------   W ---x----           MSM5205 clock
-0001------------   W --x-----           MSM5205 reset
-0001------------   W -x------ ADBR      ROM bank select
-0010------------ R   xxxxxxxx           command from Z80
-0011------------              n.c.
-01xxxxxxxxxxxxxx R   xxxxxxxx ROM 5P    program ROM (banked)
-10xxxxxxxxxxxxxx R   xxxxxxxx ROM 5N    program ROM (banked)
-11xxxxxxxxxxxxxx R   xxxxxxxx ROM 5M    program ROM (banked)
-
-
-***************************************************************************
-
-Notes:
-------
-- The fg tilemap is a 1bpp layer which selects the second palette bank when
-  active, so it could be used for some cool effects. Gladiator just sets the
-  whole palette to white so we can just treat it as a monochromatic layer.
-- tilemap Y scroll is not implemented because the game doesn't use it so I can't
-  verify it's right.
-
-TODO:
------
-- gladiatr_irq_patch_w, which triggers irq on the second CPU, is a kludge. It
-  shouldn't work that way, that address should actually reset the second CPU
-  (but the main CPU never asserts the line). The schematics are too fuzzy to
-  understand what should trigger irq on the second CPU. Just using a vblank
-  interrupt doesn't work, probably because the CPU expects interrupts to only
-  begin happening when the main CPU has finished the self test.
-- YM2203 mixing problems (loss of bass notes)
-- YM2203 some sound effects just don't sound correct
-- Audio Filter Switch not hooked up (might solve YM2203 mixing issue)
-- Ports 60,61,80,81 not fully understood yet...
-- The four 8741 ROMs are available but not used.
-
-
-***************************************************************************/
+/*
+ * Ping Pong King  (c) Taito 1985
+ * Gladiator       (c) Taito 1986
+ *
+ * Credits:
+ * - Victor Trucco: original emulation and MAME driver
+ * - Steve Ellenoff: YM2203 Sound, ADPCM Sound, dip switch fixes, high score save,
+ *           input port patches, panning fix, sprite banking,
+ *           Golden Castle Rom Set Support
+ * - Phil Stroffolino: palette, sprites, misc video driver fixes
+ * - Tatsuyuki Satoh: YM2203 sound improvements, NEC 8741 simulation,ADPCM with MC6809
+ * - Tomasz Slanina   preliminary Ping POng King driver
+ * - Nicola Salmoria  clean up
+ *
+ * special thanks to:
+ * - Camilty for precious hardware information and screenshots
+ * - Jason Richmond for hardware information and misc. notes
+ * - Joe Rounceville for schematics
+ * - and everyone else who'se offered support along the way!
+ *
+ * PING PONG KING
+ * TAITO 1985
+ * M6100094A
+ *
+ * P0-003
+ *
+ * X Q0_10 Q0_9 Q0_8 Q0_7 Q0_6 6116 Q0_5 Q0_4 Q0_3 Q1_2 Q1_1
+ *                                                  Q1
+ *                                    Z80B
+ *                                        8251
+ *  2009 2009 2009
+ *                AQ-001
+ *           Q2
+ *               2116
+ *               2116
+ *                                  AQ-003
+ * P1-004
+ *
+ *  QO_15 TMM2009 Q0_14 Q0_13 Q0_12     2128 2128
+ *
+ *                                                            SW1
+ *                                                     AQ-004
+ *
+ *                                               SW2          SW3
+ *    6809 X Q0_19 Q0_18
+ *                            Z80  Q0_17 Q0_16 2009 AQ-003 YM2203
+ *
+ * Gladiator Memory Map
+ *
+ * Main CPU (Z80)
+ * The address decoding is done by two PROMs, Q3 @ 2B and Q4 @ 5S.
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 00xxxxxxxxxxxxxx R   xxxxxxxx ROM 1F    program ROM
+ * 010xxxxxxxxxxxxx R   xxxxxxxx ROM 1D    program ROM
+ * 011xxxxxxxxxxxxx R   xxxxxxxx ROM 1A    program ROM (paged)
+ * 10xxxxxxxxxxxxxx R   xxxxxxxx ROM 1C    program ROM (paged)
+ * 110000xxxxxxxxxx R/W xxxxxxxx RAM 4S    sprite RAM [1]
+ * 110001xxxxxxxxxx R/W xxxxxxxx RAM 4U    sprite RAM
+ * 110010xxxxxxxxxx R/W xxxxxxxx RAM 4T    sprite RAM
+ * 110011000-------   W xxxxxxxx VCSA2     fg relative scroll Y?
+ * 110011001-------   W ------xx           fg tile bank select
+ * 110011001-------   W -----x--           bg scroll X msb
+ * 110011001-------   W ----x---           fg scroll X msb
+ * 110011001-------   W ---x----           bg tile bank select
+ * 110011001-------   W --x-----           blank screen?
+ * 11001101--------   W xxxxxxxx VCSA1     fg scroll X
+ * 11001110--------   W xxxxxxxx           fg+bg scroll Y?
+ * 11001111--------   W xxxxxxxx VCSA3     bg scroll X
+ * 11010xxxxxxxxxxx R/W xxxxxxxx CCS       palette RAM
+ * 11011xxxxxxxxxxx R/W xxxxxxxx VCS1      bg tilemap RAM
+ * 11100xxxxxxxxxxx R/W xxxxxxxx VCS2      bg tilemap RAM
+ * 11101xxxxxxxxxxx R/W xxxxxxxx VCS3      fg tilemap RAM
+ * 11110xxxxxxxxxxx R/W xxxxxxxx RAM 1H    work RAM (battery backed)
+ * 11111-----------              n.c.
+ *
+ * [1] only the first 256 bytes of each RAM actually contain sprite data (two buffers
+ *     of 128 bytes).
+ *
+ * I/O ports:
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * --------000--000   W -------x OBJACS ?  select active sprite buffer
+ * --------000--001   W -------x OBJCGBK   sprite bank select
+ * --------000--010   W -------x PR.BK     ROM bank select
+ * --------000--011   W -------x NMIFG     NMI enable/acknowledge (NMI not used by Gladiator)
+ * --------000--100   W -------x SRST      reset sound CPU
+ * --------000--101   W -------x CBK0      unknown
+ * --------000--110   W -------x LOBJ      unknown (related to sprites)
+ * --------000--111   W -------x REVERS    flip screen
+ * --------001-----              n.c.
+ * --------010-----              n.c.
+ * --------011-----              n.c.
+ * --------100----x R/W xxxxxxxx CIOMCS    8741 #0 (communication with 2nd Z80, DIPSW1)
+ * --------101----- R/W          ARST      watchdog reset
+ * --------110----x R/W xxxxxxxx SI/.CS    8251 (serial communication for debug purposes)
+ * --------111-----              n.c.
+ *
+ * Sound CPU (Z80)
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 00xxxxxxxxxxxxxx R   xxxxxxxx ROM 6F    program ROM
+ * 01xxxxxxxxxxxxxx R   xxxxxxxx ROM 6E    program ROM
+ * 10----xxxxxxxxxx R/W xxxxxxxx RAM 6D    work RAM
+ * 11--------------              n.c.
+ *
+ * I/O ports:
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * --------000----x R/W xxxxxxxx OPNCS     YM2203 (portA: SSRST, unknown; portB: DIPSW3)
+ * --------001----x R/W xxxxxxxx CIOSCS    8741 #1 (communication with main Z80, DIPSW2)
+ * --------010----- R/W -------- INTCS     irq enable/acknowledge
+ * --------011----x R/W xxxxxxxx AX1       8741 #2 (digital inputs, coins)
+ * --------100----x R/W xxxxxxxx AX2       8741 #3 (digital inputs)
+ * --------101--xxx   W -------x FCS       control filters in sound output section
+ * --------110-----              n.c.
+ * --------111-----   W xxxxxxxx ADCS      command to 6809
+ *
+ * Third CPU (6809)
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 0000------------              n.c.
+ * 0001------------   W ----xxxx           MSM5205 data
+ * 0001------------   W ---x----           MSM5205 clock
+ * 0001------------   W --x-----           MSM5205 reset
+ * 0001------------   W -x------ ADBR      ROM bank select
+ * 0010------------ R   xxxxxxxx           command from Z80
+ * 0011------------              n.c.
+ * 01xxxxxxxxxxxxxx R   xxxxxxxx ROM 5P    program ROM (banked)
+ * 10xxxxxxxxxxxxxx R   xxxxxxxx ROM 5N    program ROM (banked)
+ * 11xxxxxxxxxxxxxx R   xxxxxxxx ROM 5M    program ROM (banked)
+ *
+ * Notes:
+ * - The fg tilemap is a 1bpp layer which selects the second palette bank when
+ *   active, so it could be used for some cool effects. Gladiator just sets the
+ *   whole palette to white so we can just treat it as a monochromatic layer.
+ * - tilemap Y scroll is not implemented because the game doesn't use it so I can't
+ *   verify it's right.
+ *
+ * TODO:
+ * - gladiatr_irq_patch_w, which triggers irq on the second CPU, is a kludge. It
+ *   shouldn't work that way, that address should actually reset the second CPU
+ *   (but the main CPU never asserts the line). The schematics are too fuzzy to
+ *   understand what should trigger irq on the second CPU. Just using a vblank
+ *   interrupt doesn't work, probably because the CPU expects interrupts to only
+ *   begin happening when the main CPU has finished the self test.
+ * - YM2203 mixing problems (loss of bass notes)
+ * - YM2203 some sound effects just don't sound correct
+ * - Audio Filter Switch not hooked up (might solve YM2203 mixing issue)
+ * - Ports 60,61,80,81 not fully understood yet...
+ * - The four 8741 ROMs are available but not used.
+ */
 
 #include "driver.h"
 #include "machine/tait8741.h"
@@ -190,7 +165,7 @@ TODO:
 #include "sound/msm5205.h"
 
 
-/*Video functions*/
+/* Video functions */
 extern UINT8 *gladiatr_videoram, *gladiatr_colorram,*gladiatr_textram;
 WRITE8_HANDLER( gladiatr_videoram_w );
 WRITE8_HANDLER( gladiatr_colorram_w );
@@ -206,7 +181,9 @@ VIDEO_START( gladiatr );
 VIDEO_UPDATE( gladiatr );
 
 
-/*Rom bankswitching*/
+/**
+ * Rom bankswitching
+ */
 WRITE8_HANDLER( gladiatr_bankswitch_w )
 {
 	UINT8 *rom = memory_region(REGION_CPU1) + 0x10000;
@@ -276,26 +253,34 @@ static MACHINE_RESET( gladiator )
 	}
 }
 
-/* YM2203 port A handler (input) */
+/**
+ * YM2203 port A handler (input)
+ */
 static READ8_HANDLER( gladiator_dsw3_r )
 {
 	return readinputportbytag("DSW3");
 }
-/* YM2203 port B handler (output) */
+/**
+ * YM2203 port B handler (output)
+ */
 static WRITE8_HANDLER( gladiator_int_control_w )
 {
 	/* bit 7   : SSRST = sound reset ? */
-	/* bit 6-1 : N.C.                  */
-	/* bit 0   : ??                    */
+	/* bit 6-1 : N.C. */
+	/* bit 0   : ?? */
 }
-/* YM2203 IRQ */
+/**
+ * YM2203 IRQ
+ */
 static void gladiator_ym_irq(int irq)
 {
 	/* NMI IRQ is not used by gladiator sound program */
 	cpunum_set_input_line(1, INPUT_LINE_NMI, irq ? ASSERT_LINE : CLEAR_LINE);
 }
 
-/*Sound Functions*/
+/**
+ * Sound Functions
+ */
 static WRITE8_HANDLER( glad_adpcm_w )
 {
 	UINT8 *rom = memory_region(REGION_CPU3) + 0x10000;
@@ -327,7 +312,9 @@ static WRITE8_HANDLER( gladiatr_flipscreen_w )
 
 
 #if 1
-/* !!!!! patch to IRQ timming for 2nd CPU !!!!! */
+/**
+ * !!!!! patch to IRQ timming for 2nd CPU !!!!!
+ */
 WRITE8_HANDLER( gladiatr_irq_patch_w )
 {
 	cpunum_set_input_line(1,0,HOLD_LINE);
@@ -628,7 +615,7 @@ static ADDRESS_MAP_START( gladiatr_cpu1_io, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x04, 0x04) AM_WRITE(gladiatr_irq_patch_w) /* !!! patch to 2nd CPU IRQ !!! */
 	AM_RANGE(0x07, 0x07) AM_WRITE(gladiatr_flipscreen_w)
 	AM_RANGE(0x9e, 0x9f) AM_READWRITE(TAITO8741_0_r, TAITO8741_0_w)
-	AM_RANGE(0xbf, 0xbf) AM_NOP	// watchdog_reset_w doesn't work
+	AM_RANGE(0xbf, 0xbf) AM_NOP	/* watchdog_reset_w doesn't work */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( gladiatr_cpu2_io, ADDRESS_SPACE_IO, 8 )
@@ -636,10 +623,10 @@ static ADDRESS_MAP_START( gladiatr_cpu2_io, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x00, 0x00) AM_READWRITE(YM2203_status_port_0_r, YM2203_control_port_0_w)
 	AM_RANGE(0x01, 0x01) AM_READWRITE(YM2203_read_port_0_r, YM2203_write_port_0_w)
 	AM_RANGE(0x20, 0x21) AM_READWRITE(TAITO8741_1_r, TAITO8741_1_w)
-	AM_RANGE(0x40, 0x40) AM_NOP	// WRITE(sub_irq_ack_w)
+	AM_RANGE(0x40, 0x40) AM_NOP	/* WRITE(sub_irq_ack_w) */
 	AM_RANGE(0x60, 0x61) AM_READWRITE(TAITO8741_2_r, TAITO8741_2_w)
 	AM_RANGE(0x80, 0x81) AM_READWRITE(TAITO8741_3_r, TAITO8741_3_w)
-	AM_RANGE(0xa0, 0xa7) AM_NOP	// filters on sound output
+	AM_RANGE(0xa0, 0xa7) AM_NOP	/* filters on sound output */
 	AM_RANGE(0xe0, 0xe0) AM_WRITE(glad_cpu_sound_command_w)
 ADDRESS_MAP_END
 
@@ -856,8 +843,6 @@ INPUT_PORTS_START( gladiatr )
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 INPUT_PORTS_END
 
-/*******************************************************************/
-
 static const gfx_layout charlayout  =
 {
 	8,8,
@@ -1039,12 +1024,6 @@ static MACHINE_DRIVER_START( gladiatr )
 	MDRV_SOUND_CONFIG(msm5205_interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.60)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( ppking )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
@@ -1242,7 +1221,7 @@ static DRIVER_INIT( gladiatr )
 	int i,j;
 
 	rom = memory_region(REGION_GFX2);
-	// unpack 3bpp graphics
+	/* unpack 3bpp graphics */
 	for (j = 3; j >= 0; j--)
 	{
 		for (i = 0; i < 0x2000; i++)
@@ -1251,12 +1230,12 @@ static DRIVER_INIT( gladiatr )
 			rom[i+2*j*0x2000] = rom[i+j*0x2000];
 		}
 	}
-	// sort data
+	/* sort data */
 	swap_block(rom + 0x14000, rom + 0x18000, 0x4000);
 
 
 	rom = memory_region(REGION_GFX3);
-	// unpack 3bpp graphics
+	/* unpack 3bpp graphics */
 	for (j = 5; j >= 0; j--)
 	{
 		for (i = 0; i < 0x2000; i++)
@@ -1265,7 +1244,7 @@ static DRIVER_INIT( gladiatr )
 			rom[i+2*j*0x2000] = rom[i+j*0x2000];
 		}
 	}
-	// sort data
+	/* sort data */
 	swap_block(rom + 0x1a000, rom + 0x1c000, 0x2000);
 	swap_block(rom + 0x22000, rom + 0x28000, 0x2000);
 	swap_block(rom + 0x26000, rom + 0x2c000, 0x2000);
@@ -1279,14 +1258,14 @@ static DRIVER_INIT(ppking)
 	int i,j;
 
 	rom = memory_region(REGION_GFX2);
-	// unpack 3bpp graphics
+	/* unpack 3bpp graphics */
 	for (i = 0; i < 0x2000; i++)
 	{
 		rom[i+0x2000] = rom[i] >> 4;
 	}
 
 	rom = memory_region(REGION_GFX3);
-	// unpack 3bpp graphics
+	/* unpack 3bpp graphics */
 	for (j = 1; j >= 0; j--)
 	{
 		for (i = 0; i < 0x2000; i++)

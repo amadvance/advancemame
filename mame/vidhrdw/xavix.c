@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/***************************************************************************
-
-    xavix.c
-
-    XaviX TV games, video hardware
-
-***************************************************************************/
+/*
+ * XaviX TV games, video hardware
+ */
 
 #include "driver.h"
 #include "includes/xavix.h"
@@ -84,12 +80,6 @@ VIDEO_START( xavix )
 {
 	return 0;
 }
-
-/***************************************************************************
-
-    Palette
-
-***************************************************************************/
 
 static UINT8 get_pen_lightness_from_dat(UINT16 dat)
 {
@@ -216,12 +206,6 @@ WRITE8_HANDLER( xavix_palram_l_w )
 	xavix_palram_l[offset] = data;
 	update_pen(offset, xavix_palram_sh[offset], xavix_palram_l[offset]);
 }
-
-/***************************************************************************
-
-    Sprite RAM and registers
-
-***************************************************************************/
 
 WRITE8_HANDLER( xavix_spriteram_w )
 {
@@ -391,12 +375,6 @@ READ8_HANDLER( xavix_memoryemu_txarray_r )
 {
 	return xavix_txarray_r(offset);
 }
-
-/***************************************************************************
-
-    Drawing
-
-***************************************************************************/
 
 static void draw_tile_line(mame_bitmap *bitmap, const rectangle *cliprect, int tile, int bpp, int xpos, int ypos, int drawheight, int drawwidth, int flipx, int flipy, int pal, int zval, int line)
 {
@@ -842,7 +820,9 @@ static void draw_sprites_line(mame_bitmap *bitmap, const rectangle *cliprect, in
 	}
 }
 
-/* the arena clips the layers to the visible area */
+/**
+ * The arena clips the layers to the visible area
+ */
 static void do_arena(mame_bitmap *bitmap, const rectangle *cliprect, rectangle *clip)
 {
 	int y;

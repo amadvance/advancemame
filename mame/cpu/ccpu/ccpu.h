@@ -1,23 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    ccpu.h
-    Core implementation for the portable Cinematronics CPU emulator.
-
-    Written by Aaron Giles
-    Special thanks to Zonn Moore for his detailed documentation.
-
-***************************************************************************/
+/*
+ * Core implementation for the portable Cinematronics CPU emulator.
+ *
+ * Written by Aaron Giles
+ * Special thanks to Zonn Moore for his detailed documentation.
+ */
 
 #ifndef _CCPU_H_
 #define	_CCPU_H_
 
 #include "cpuintrf.h"
-
-/***************************************************************************
-    REGISTER ENUMERATION
-***************************************************************************/
 
 enum
 {
@@ -34,20 +27,12 @@ enum
 };
 
 
-/***************************************************************************
-    CONFIG STRUCTURE
-***************************************************************************/
-
 struct CCPUConfig
 {
 	UINT8		(*external_input)(void);		/* if NULL, assume JMI jumper is present */
 	void		(*vector_callback)(INT16 sx, INT16 sy, INT16 ex, INT16 ey, UINT8 shift);
 };
 
-
-/***************************************************************************
-    PUBLIC FUNCTIONS
-***************************************************************************/
 
 extern void ccpu_get_info(UINT32 state, union cpuinfo *info);
 

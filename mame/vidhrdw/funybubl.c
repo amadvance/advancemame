@@ -1,9 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* Funny Bubble Video hardware
-
-todo - convert to tilemap
-
+/*
+ * Funny Bubble Video hardware
+ *
+ * todo - convert to tilemap
  */
 
 
@@ -51,18 +51,18 @@ static void funybubl_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect
 	{
 		int xpos, ypos, tile;
 
-		/* the sprites are in the sprite list twice
-         the first format (in comments) appears to be a buffer, if you use
-         this list you get garbage sprites in 2 player mode
-         the second format (used) seems correct
-
-         */
+		/*
+		 * the sprites are in the sprite list twice
+		 * the first format (in comments) appears to be a buffer, if you use
+		 * this list you get garbage sprites in 2 player mode
+		 * the second format (used) seems correct
+		 */
 		ypos = source[2];
 		xpos = source[3];
 		tile =  source[0] | ( (source[1] & 0x0f) <<8);
 		if (source[1] & 0x80) tile += 0x1000;
 		if (source[1] & 0x20) {	if (xpos < 0xe0) xpos += 0x100; }
-		// bits 0x40 and 0x10 not used?...
+		/* bits 0x40 and 0x10 not used?... */
 
 		drawgfx(bitmap,Machine->gfx[1],tile,0,0,0,xpos,ypos,cliprect,TRANSPARENCY_PEN,255);
 

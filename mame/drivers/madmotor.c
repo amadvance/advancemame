@@ -1,18 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-  Mad Motor                             (c) 1989 Mitchell Corporation
-
-  But it's really a Data East game..  Bad Dudes era graphics hardware with
-  Dark Seal era sound hardware.  Maybe a license for a specific territory?
-
-  "This game is developed by Mitchell, but they entrusted PCB design and some
-  routines to Data East."
-
-  Emulation by Bryan McPhail, mish@tendril.co.uk
-
-***************************************************************************/
+/*
+ * Mad Motor                             (c) 1989 Mitchell Corporation
+ *
+ * But it's really a Data East game..  Bad Dudes era graphics hardware with
+ * Dark Seal era sound hardware.  Maybe a license for a specific territory?
+ *
+ * "This game is developed by Mitchell, but they entrusted PCB design and some
+ * routines to Data East."
+ *
+ * Emulation by Bryan McPhail, mish@tendril.co.uk
+ */
 
 #include "driver.h"
 #include "cpu/h6280/h6280.h"
@@ -38,8 +36,6 @@ extern UINT16 *madmotor_pf1_rowscroll;
 extern UINT16 *madmotor_pf1_data,*madmotor_pf2_data,*madmotor_pf3_data;
 
 
-/******************************************************************************/
-
 static WRITE16_HANDLER( madmotor_sound_w )
 {
 	if (ACCESSING_LSB)
@@ -49,8 +45,6 @@ static WRITE16_HANDLER( madmotor_sound_w )
 	}
 }
 
-
-/******************************************************************************/
 
 static ADDRESS_MAP_START( madmotor_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM)
@@ -83,8 +77,6 @@ static ADDRESS_MAP_START( madmotor_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x3f0000, 0x3f07ff) AM_WRITE(paletteram16_xxxxBBBBGGGGRRRR_word_w) AM_BASE(&paletteram16)
 	AM_RANGE(0x3fc004, 0x3fc005) AM_WRITE(madmotor_sound_w)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 static WRITE8_HANDLER( YM2151_w )
 {
@@ -131,8 +123,6 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x1fec00, 0x1fec01) AM_WRITE(H6280_timer_w)
 	AM_RANGE(0x1ff400, 0x1ff403) AM_WRITE(H6280_irq_status_w)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 INPUT_PORTS_START( madmotor )
 	PORT_START
@@ -212,8 +202,6 @@ INPUT_PORTS_START( madmotor )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
 
-/******************************************************************************/
-
 static const gfx_layout charlayout =
 {
 	8,8,	/* 8*8 chars */
@@ -273,8 +261,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/******************************************************************************/
-
 static void sound_irq(int state)
 {
 	cpunum_set_input_line(1,1,state); /* IRQ 2 */
@@ -329,8 +315,6 @@ static MACHINE_DRIVER_START( madmotor )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)
 MACHINE_DRIVER_END
 
-/******************************************************************************/
-
 ROM_START( madmotor )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "02", 0x00000, 0x20000, CRC(50b554e0) SHA1(e33d0ab5464ab5ff394dd630536ac83baf0aa2c9) )
@@ -371,8 +355,6 @@ ROM_START( madmotor )
 	ROM_REGION( 0x20000, REGION_SOUND2, 0 )	/* ADPCM samples */
 	ROM_LOAD( "13",    0x00000, 0x20000, CRC(cc4d65e9) SHA1(b9bcaa52c570f94d2f2e5dd84c94773cc4115442) )
 ROM_END
-
-/******************************************************************************/
 
 static DRIVER_INIT( madmotor )
 {

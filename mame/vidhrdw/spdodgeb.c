@@ -49,12 +49,6 @@ PALETTE_INIT( spdodgeb )
 }
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static UINT32 background_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
 	/* logical (col,row) -> memory offset */
@@ -73,12 +67,9 @@ static void get_bg_tile_info(int tile_index)
 }
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( spdodgeb )
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info,background_scan,TILEMAP_OPAQUE,8,8,64,32);
@@ -91,12 +82,6 @@ VIDEO_START( spdodgeb )
 	return 0;
 }
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 static int lastscroll;
 
@@ -153,12 +138,6 @@ WRITE8_HANDLER( spdodgeb_videoram_w )
 
 
 
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
-
 #define DRAW_SPRITE( order, sx, sy ) drawgfx( bitmap, gfx, \
 					(which+order),color+ 8 * sprite_palbank,flipx,flipy,sx,sy, \
 					cliprect,TRANSPARENCY_PEN,0);
@@ -171,9 +150,10 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 
 	src = spriteram;
 
-/*  240-SY   Z|F|CLR|WCH WHICH    SX
-    xxxxxxxx x|x|xxx|xxx xxxxxxxx xxxxxxxx
-*/
+/*
+ * 240-SY   Z|F|CLR|WCH WHICH    SX
+ * xxxxxxxx x|x|xxx|xxx xxxxxxxx xxxxxxxx
+ */
 	for (i = 0;i < spriteram_size;i += 4)
 	{
 		int attr = src[i+1];

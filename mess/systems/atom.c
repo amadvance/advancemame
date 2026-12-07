@@ -1,63 +1,59 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/***************************************************************************
-Acorn Atom:
-
-Memory map.
-
-CPU: 65C02
-		0000-00ff Zero page
-		0100-01ff Stack
-		0200-1fff RAM (expansion)
-		0a00-0a04 FDC 8271
-		2000-21ff RAM (dos catalogue buffer)
-		2200-27ff RAM (dos seq file buffer)
-		2800-28ff RAM (float buffer)
-		2900-7fff RAM (text RAM)
-		8000-97ff VDG 6847
-		9800-9fff RAM (expansion)
-		a000-afff ROM (extension)
-		b000-b003 PPIA 8255
-		b003-b7ff NOP
-		b800-bbff VIA 6522
-		bc00-bfdf NOP
-		bfe0-bfe2 MOUSE	- extension??
-		bfe3-bfff NOP
-		c000-cfff ROM (basic)
-		d000-dfff ROM (float)
-		e000-efff ROM (dos)
-		f000-ffff ROM (kernel)
-
-Video:		MC6847
-
-Sound:		Buzzer
-Floppy:		FDC8271
-
-Hardware:	PPIA 8255
-
-	output	b000	0 - 3 keyboard row, 4 - 7 graphics mode
-			b002	0 cas output, 1 enable 2.4Khz, 2 buzzer, 3 colour set
-
-	input	b001	0 - 5 keyboard column, 6 CTRL key, 7 SHIFT key
-			b002	4 2.4kHz input, 5 cas input, 6 REPT key, 7 60 Hz input
-
-			VIA 6522
-
-
-	DOS:
-
-	The original location of the 8271 memory mapped registers is 0xa00-0x0a04.
-	(This is the memory range assigned by Acorn in their design.)
-
-	This is in the middle of the area for expansion RAM. Many Atom owners
-	thought this was a bad design and have modified their Atom's and dos rom
-	to use a different memory area.
-
-	The atom driver in MESS uses the original memory area.
-
-
-
-***************************************************************************/
+/*
+ * Acorn Atom:
+ *
+ * Memory map.
+ *
+ * CPU: 65C02
+ *         0000-00ff Zero page
+ *         0100-01ff Stack
+ *         0200-1fff RAM (expansion)
+ *         0a00-0a04 FDC 8271
+ *         2000-21ff RAM (dos catalogue buffer)
+ *         2200-27ff RAM (dos seq file buffer)
+ *         2800-28ff RAM (float buffer)
+ *         2900-7fff RAM (text RAM)
+ *         8000-97ff VDG 6847
+ *         9800-9fff RAM (expansion)
+ *         a000-afff ROM (extension)
+ *         b000-b003 PPIA 8255
+ *         b003-b7ff NOP
+ *         b800-bbff VIA 6522
+ *         bc00-bfdf NOP
+ *         bfe0-bfe2 MOUSE - extension??
+ *         bfe3-bfff NOP
+ *         c000-cfff ROM (basic)
+ *         d000-dfff ROM (float)
+ *         e000-efff ROM (dos)
+ *         f000-ffff ROM (kernel)
+ *
+ * Video:      MC6847
+ *
+ * Sound:      Buzzer
+ * Floppy:     FDC8271
+ *
+ * Hardware:   PPIA 8255
+ *
+ *     output  b000    0 - 3 keyboard row, 4 - 7 graphics mode
+ *             b002    0 cas output, 1 enable 2.4Khz, 2 buzzer, 3 colour set
+ *
+ *     input   b001    0 - 5 keyboard column, 6 CTRL key, 7 SHIFT key
+ *             b002    4 2.4kHz input, 5 cas input, 6 REPT key, 7 60 Hz input
+ *
+ *             VIA 6522
+ *
+ *     DOS:
+ *
+ *     The original location of the 8271 memory mapped registers is 0xa00-0x0a04.
+ *     (This is the memory range assigned by Acorn in their design.)
+ *
+ *     This is in the middle of the area for expansion RAM. Many Atom owners
+ *     thought this was a bad design and have modified their Atom's and dos rom
+ *     to use a different memory area.
+ *
+ *     The atom driver in MESS uses the original memory area.
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -277,7 +273,7 @@ static void atom_cassette_getinfo(const device_class *devclass, UINT32 state, un
 	/* cassette */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
 		default:										cassette_device_getinfo(devclass, state, info); break;
@@ -289,13 +285,13 @@ static void atom_floppy_getinfo(const device_class *devclass, UINT32 state, unio
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 2; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_atom_floppy; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "ssd"); break;
 
 		default:										legacybasicdsk_device_getinfo(devclass, state, info); break;
@@ -307,7 +303,7 @@ static void atom_printer_getinfo(const device_class *devclass, UINT32 state, uni
 	/* printer */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
 		default:										printer_device_getinfo(devclass, state, info); break;
@@ -319,10 +315,10 @@ static void atom_quickload_getinfo(const device_class *devclass, UINT32 state, u
 	/* quickload */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "atm"); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_QUICKLOAD_LOAD:				info->f = (genf *) quickload_load_atom; break;
 
 		default:										quickload_device_getinfo(devclass, state, info); break;
@@ -336,6 +332,6 @@ SYSTEM_CONFIG_START(atom)
 	CONFIG_DEVICE(atom_quickload_getinfo)
 SYSTEM_CONFIG_END
 
-/*    YEAR  NAME      PARENT	COMPAT	MACHINE   INPUT     INIT      CONFIG   COMPANY   FULLNAME */
+/* YEAR  NAME      PARENT	COMPAT	MACHINE   INPUT     INIT      CONFIG   COMPANY   FULLNAME */
 COMP( 1979, atom,     0,        0,		atom,     atom,     0,        atom,    "Acorn",  "Atom" , 0)
 COMP( 1979, atomeb,   atom,     0,		atomeb,   atom,     0,        atom,    "Acorn",  "Atom with Eprom Box" , 0)

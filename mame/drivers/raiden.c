@@ -1,43 +1,41 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-    Raiden (World set 1)                    (c) 1990 Seibu Kaihatsu
-    Raiden (World set 2, newer hardware)    (c) 1990 Seibu Kaihatsu
-    Raiden (Korea)                          (c) 1990 Seibu Kaihatsu (IBL Corporation license)
-    Raiden (Taiwan)                         (c) 1990 Seibu Kaihatsu (Liang HWA Electronics license)
-
-    driver by Oliver Bergmann, Bryan McPhail, Randy Mongenel
-
-    The older hardware (raiden, raidenk and raident) is probably earlier than the
-    newer hardware set (raidenb). It looks closer to Dynamite Duke (1989 game), while
-    raidenb looks closer to the newer 68000 games in terms of graphics registers used, etc.
-
-    As well as different graphics registers the alternate set has a
-    different memory map, and different fix char layer memory layout!
-
-    To access test mode, reset with both start buttons held.
-
-    Coin inputs are handled by the sound CPU, so they don't work with sound
-    disabled. Just put the game in Free Play mode.
-
-    The country byte is stored at 0xffffd in the main cpu region,
-    (that's 0x1fffe in program rom 4).
-
-        0x80  = World/Japan version? (Seibu Kaihatsu)
-        0x81  = USA version (Fabtek license)
-        0x82  = Taiwan version (Liang HWA Electronics license)
-        0x83  = Hong Kong version (Wah Yan Electronics license)
-        0x84  = Korean version (IBL Corporation license)
-
-        There are also strings for Spanish, Greece, Mexico, Middle &
-        South America though it's not clear if they are used.
-
-    Todo: add support for Coin Mode B
-
-    One of the boards is SEI8904 with SEI9008 subboard.
-
-***************************************************************************/
+/*
+ * Raiden (World set 1)                    (c) 1990 Seibu Kaihatsu
+ * Raiden (World set 2, newer hardware)    (c) 1990 Seibu Kaihatsu
+ * Raiden (Korea)                          (c) 1990 Seibu Kaihatsu (IBL Corporation license)
+ * Raiden (Taiwan)                         (c) 1990 Seibu Kaihatsu (Liang HWA Electronics license)
+ *
+ * driver by Oliver Bergmann, Bryan McPhail, Randy Mongenel
+ *
+ * The older hardware (raiden, raidenk and raident) is probably earlier than the
+ * newer hardware set (raidenb). It looks closer to Dynamite Duke (1989 game), while
+ * raidenb looks closer to the newer 68000 games in terms of graphics registers used, etc.
+ *
+ * As well as different graphics registers the alternate set has a
+ * different memory map, and different fix char layer memory layout!
+ *
+ * To access test mode, reset with both start buttons held.
+ *
+ * Coin inputs are handled by the sound CPU, so they don't work with sound
+ * disabled. Just put the game in Free Play mode.
+ *
+ * The country byte is stored at 0xffffd in the main cpu region,
+ * (that's 0x1fffe in program rom 4).
+ *
+ *     0x80  = World/Japan version? (Seibu Kaihatsu)
+ *     0x81  = USA version (Fabtek license)
+ *     0x82  = Taiwan version (Liang HWA Electronics license)
+ *     0x83  = Hong Kong version (Wah Yan Electronics license)
+ *     0x84  = Korean version (IBL Corporation license)
+ *
+ *     There are also strings for Spanish, Greece, Mexico, Middle &
+ *     South America though it's not clear if they are used.
+ *
+ * Todo: add support for Coin Mode B
+ *
+ * One of the boards is SEI8904 with SEI9008 subboard.
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -59,12 +57,8 @@ VIDEO_UPDATE( raiden );
 static unsigned char *raiden_shared_ram;
 extern unsigned char *raiden_back_data,*raiden_fore_data,*raiden_scroll_ram;
 
-/***************************************************************************/
-
 static READ8_HANDLER( raiden_shared_r ) { return raiden_shared_ram[offset]; }
 static WRITE8_HANDLER( raiden_shared_w ) { raiden_shared_ram[offset]=data; }
-
-/******************************************************************************/
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x00000, 0x07fff) AM_READ(MRA8_RAM)
@@ -107,8 +101,6 @@ static ADDRESS_MAP_START( sub_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xc0000, 0xfffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
 
-/************************* Alternate board set ************************/
-
 static ADDRESS_MAP_START( alt_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x00000, 0x07fff) AM_READ(MRA8_RAM)
 	AM_RANGE(0x08000, 0x08fff) AM_READ(raiden_shared_r)
@@ -130,8 +122,6 @@ static ADDRESS_MAP_START( alt_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0f000, 0x0f035) AM_WRITE(MWA8_RAM) AM_BASE(&raiden_scroll_ram)
 	AM_RANGE(0xa0000, 0xfffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 INPUT_PORTS_START( raiden )
 	SEIBU_COIN_INPUTS	/* Must be port 0: coin inputs read through sound cpu */
@@ -180,16 +170,18 @@ INPUT_PORTS_START( raiden )
 	PORT_DIPSETTING(    0x00, DEF_STR( Free_Play ) )
 
 	/* Coin Mode B */
-/*  PORT_DIPNAME( 0x06, 0x06, DEF_STR( Coin_A ) )
-    PORT_DIPSETTING(    0x00, "5C/1C or Free if Coin B too" )
-    PORT_DIPSETTING(    0x02, DEF_STR( 3C_1C ) )
-    PORT_DIPSETTING(    0x04, DEF_STR( 2C_1C ) )
-    PORT_DIPSETTING(    0x06, DEF_STR( 1C_1C ) )
-    PORT_DIPNAME( 0x18, 0x18, DEF_STR( Coin_B ) )
-    PORT_DIPSETTING(    0x18, DEF_STR( 1C_2C ) )
-    PORT_DIPSETTING(    0x10, DEF_STR( 1C_3C ) )
-    PORT_DIPSETTING(    0x08, DEF_STR( 1C_5C ) )
-    PORT_DIPSETTING(    0x00, "1C/6C or Free if Coin A too" ) */
+/*
+ * PORT_DIPNAME( 0x06, 0x06, DEF_STR( Coin_A ) )
+ * PORT_DIPSETTING(    0x00, "5C/1C or Free if Coin B too" )
+ * PORT_DIPSETTING(    0x02, DEF_STR( 3C_1C ) )
+ * PORT_DIPSETTING(    0x04, DEF_STR( 2C_1C ) )
+ * PORT_DIPSETTING(    0x06, DEF_STR( 1C_1C ) )
+ * PORT_DIPNAME( 0x18, 0x18, DEF_STR( Coin_B ) )
+ * PORT_DIPSETTING(    0x18, DEF_STR( 1C_2C ) )
+ * PORT_DIPSETTING(    0x10, DEF_STR( 1C_3C ) )
+ * PORT_DIPSETTING(    0x08, DEF_STR( 1C_5C ) )
+ * PORT_DIPSETTING(    0x00, "1C/6C or Free if Coin A too" )
+ */
 
 	PORT_DIPNAME( 0x20, 0x20, "Credits to Start" )
 	PORT_DIPSETTING(    0x20, "1" )
@@ -224,8 +216,6 @@ INPUT_PORTS_START( raiden )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( On ) )
 INPUT_PORTS_END
-
-/******************************************************************************/
 
 static const gfx_layout raiden_charlayout =
 {
@@ -264,8 +254,6 @@ static const gfx_decode raiden_gfxdecodeinfo[] =
 	{ REGION_GFX4, 0, &raiden_spritelayout, 512, 16 },
 	{ -1 } /* end of array */
 };
-
-/******************************************************************************/
 
 /* Parameters: YM3812 frequency, Oki frequency, Oki memory region */
 SEIBU_SOUND_SYSTEM_YM3812_HARDWARE
@@ -348,8 +336,6 @@ static MACHINE_DRIVER_START( raiden )
 	/* sound hardware */
 	SEIBU_SOUND_SYSTEM_YM3812_RAIDEN_INTERFACE(14318180/4,8000,1)
 MACHINE_DRIVER_END
-
-/***************************************************************************/
 
 ROM_START( raiden )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 ) /* v30 main cpu */
@@ -483,9 +469,9 @@ ROM_START( raident )
 	ROM_LOAD( "7.u203", 0x00000, 0x10000, CRC(8f927822) SHA1(592f2719f2c448c3b4b239eeaec078b411e12dbb) )
 ROM_END
 
-/***************************************************************************/
-
-/* Spin the sub-cpu if it is waiting on the master cpu */
+/**
+ * Spin the sub-cpu if it is waiting on the master cpu
+ */
 static READ8_HANDLER( sub_cpu_spin_r )
 {
 	int pc=activecpu_get_pc();
@@ -522,9 +508,11 @@ static void memory_patcha(void)
 	memory_install_read8_handler(1, ADDRESS_SPACE_PROGRAM, 0x4008, 0x4009, 0, 0, sub_cpu_spina_r);
 }
 
-/* This is based on code by Niclas Karlsson Mate, who figured out the
-encryption method! The technique is a combination of a XOR table plus
-bit-swapping */
+/**
+ * This is based on code by Niclas Karlsson Mate, who figured out the
+ * encryption method! The technique is a combination of a XOR table plus
+ * bit-swapping
+ */
 static void common_decrypt(void)
 {
 	unsigned char *RAM = memory_region(REGION_CPU1);
@@ -595,8 +583,6 @@ static DRIVER_INIT( raiden )
 	common_decrypt();
 	seibu_sound_decrypt(REGION_CPU3,0x20000);
 }
-
-/***************************************************************************/
 
 GAME( 1990, raiden,  0,      raiden,  raiden, raiden,  ROT270, "Seibu Kaihatsu", "Raiden (World set 1)", 0 )
 GAME( 1990, raidenb, raiden, raidenb, raiden, raidenb, ROT270, "Seibu Kaihatsu", "Raiden (World set 2, newer hardware)", 0 )

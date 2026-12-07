@@ -1,22 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari "Round" hardware
-
-    driver by Aaron Giles
-
-    Games supported:
-        * Relief Pitcher (1990) [2 sets]
-
-    Known bugs:
-        * none at this time
-
-****************************************************************************
-
-    Memory map (TBA)
-
-***************************************************************************/
+/*
+ * Atari "Round" hardware
+ *
+ * driver by Aaron Giles
+ *
+ * Games supported:
+ *     * Relief Pitcher (1990) [2 sets]
+ *
+ * Known bugs:
+ *     * none at this time
+ *
+ * Memory map (TBA)
+ */
 
 
 #include "driver.h"
@@ -26,23 +22,11 @@
 #include "sound/2413intf.h"
 
 
-/*************************************
- *
- *  Statics
- *
- *************************************/
-
 static UINT8 ym2413_volume;
 static UINT8 overall_volume;
 static UINT32 adpcm_bank_base;
 
 
-
-/*************************************
- *
- *  Interrupt handling
- *
- *************************************/
 
 static void update_interrupts(void)
 {
@@ -59,12 +43,6 @@ static void update_interrupts(void)
 
 
 
-/*************************************
- *
- *  Initialization
- *
- *************************************/
-
 static MACHINE_RESET( relief )
 {
 	atarigen_eeprom_reset();
@@ -79,12 +57,6 @@ static MACHINE_RESET( relief )
 
 
 
-/*************************************
- *
- *  I/O handling
- *
- *************************************/
-
 static READ16_HANDLER( special_port2_r )
 {
 	int result = readinputport(2);
@@ -94,12 +66,6 @@ static READ16_HANDLER( special_port2_r )
 }
 
 
-
-/*************************************
- *
- *  Audio control I/O
- *
- *************************************/
 
 static WRITE16_HANDLER( audio_control_w )
 {
@@ -128,12 +94,6 @@ static WRITE16_HANDLER( audio_volume_w )
 
 
 
-/*************************************
- *
- *  MSM5295 I/O
- *
- *************************************/
-
 static READ16_HANDLER( adpcm_r )
 {
 	return OKIM6295_status_0_r(offset) | 0xff00;
@@ -148,12 +108,6 @@ static WRITE16_HANDLER( adpcm_w )
 
 
 
-/*************************************
- *
- *  YM2413 I/O
- *
- *************************************/
-
 static WRITE16_HANDLER( ym2413_w )
 {
 	if (ACCESSING_LSB)
@@ -166,12 +120,6 @@ static WRITE16_HANDLER( ym2413_w )
 }
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) | AMEF_ABITS(22) )
@@ -200,12 +148,6 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( relief )
 	PORT_START	/* 260000 */
@@ -277,12 +219,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
-
 static const gfx_layout pfmolayout =
 {
 	8,8,
@@ -316,12 +252,6 @@ static const gfx_decode gfxdecodeinfo[] =
 };
 
 
-
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
 
 static MACHINE_DRIVER_START( relief )
 
@@ -358,12 +288,6 @@ static MACHINE_DRIVER_START( relief )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
 
 ROM_START( relief )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )	/* 8*64k for 68000 code */
@@ -428,12 +352,6 @@ ROM_START( relief2 )
 ROM_END
 
 
-
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
 
 static void init_common(const UINT16 *def_eeprom)
 {
@@ -501,12 +419,6 @@ static DRIVER_INIT( relief2 )
 }
 
 
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME( 1992, relief,  0,      relief, relief, relief,  ROT0, "Atari Games", "Relief Pitcher (set 1)", 0 )
 GAME( 1992, relief2, relief, relief, relief, relief2, ROT0, "Atari Games", "Relief Pitcher (set 2)", 0 )

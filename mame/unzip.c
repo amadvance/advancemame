@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Vas Crabb
-/***************************************************************************
-
-    unzip.c
-
-    Functions to manipulate data within ZIP files.
-
-***************************************************************************/
+/*
+ * Functions to manipulate data within ZIP files.
+ */
 
 #include "unzip.h"
 #include "driver.h"
@@ -24,7 +20,9 @@ int	gUnzipQuiet = 0;		/* flag controls error messages */
 
 #define INFLATE_INPUT_BUFFER_MAX 16384
 
-/* Print a error message */
+/**
+ * Print a error message
+ */
 void errormsg(const char* extmsg, const char* usermsg, const char* zipname) {
 	/* Output to the user with no internal detail */
 	if (!gUnzipQuiet)
@@ -33,31 +31,32 @@ void errormsg(const char* extmsg, const char* usermsg, const char* zipname) {
 	logerror("Error in zipfile %s: %s\n", zipname, extmsg);
 }
 
-/* -------------------------------------------------------------------------
-   Unzip support
- ------------------------------------------------------------------------- */
-
-/* Use these to avoid structure padding and byte-ordering problems */
+/**
+ * Use these to avoid structure padding and byte-ordering problems
+ */
 static UINT16 read_word (char *buf) {
    unsigned char *ubuf = (unsigned char *) buf;
 
    return ((UINT16)ubuf[1] << 8) | (UINT16)ubuf[0];
 }
 
-/* Use these to avoid structure padding and byte-ordering problems */
+/**
+ * Use these to avoid structure padding and byte-ordering problems
+ */
 static UINT32 read_dword (char *buf) {
    unsigned char *ubuf = (unsigned char *) buf;
 
    return ((UINT32)ubuf[3] << 24) | ((UINT32)ubuf[2] << 16) | ((UINT32)ubuf[1] << 8) | (UINT32)ubuf[0];
 }
 
-/* Locate end-of-central-dir sig in buffer and return offset
-   out:
-    *offset offset of cent dir start in buffer
-   return:
-    ==0 not found
-    !=0 found, *offset valid
-*/
+/**
+ * Locate end-of-central-dir sig in buffer and return offset
+ * out:
+ *  *offset offset of cent dir start in buffer
+ * return:
+ *  ==0 not found
+ *  !=0 found, *offset valid
+ */
 static int ecd_find_sig (char *buffer, int buflen, int *offset)
 {
 	static char ecdsig[] = { 'P', 'K', 0x05, 0x06 };
@@ -71,12 +70,13 @@ static int ecd_find_sig (char *buffer, int buflen, int *offset)
 	return 0;
 }
 
-/* Read ecd data in zip structure
-   in:
-     zip->fp, zip->length zip file
-   out:
-     zip->ecd, zip->ecd_length ecd data
-*/
+/**
+ * Read ecd data in zip structure
+ * in:
+ *   zip->fp, zip->length zip file
+ * out:
+ *   zip->ecd, zip->ecd_length ecd data
+ */
 static int ecd_read(zip_file* zip) {
 	char* buf;
 	int buf_length = 1024; /* initial buffer length */
@@ -178,11 +178,12 @@ static int ecd_read(zip_file* zip) {
 #define ZIPXTRALN	0x1c
 #define ZIPNAME		0x1e
 
-/* Opens a zip stream for reading
-   return:
-     !=0 success, zip stream
-     ==0 error
-*/
+/**
+ * Opens a zip stream for reading
+ * return:
+ *   !=0 success, zip stream
+ *   ==0 error
+ */
 zip_file* openzip(int pathtype, int pathindex, const char* zipfile) {
 	osd_file_error error;
 
@@ -301,13 +302,14 @@ zip_file* openzip(int pathtype, int pathindex, const char* zipfile) {
 	return zip;
 }
 
-/* Reads the current entry from a zip stream
-   in:
-     zip opened zip
-   return:
-     !=0 success
-     ==0 error
-*/
+/**
+ * Reads the current entry from a zip stream
+ * in:
+ *   zip opened zip
+ * return:
+ *   !=0 success
+ *   ==0 error
+ */
 zip_entry* readzip(zip_file* zip) {
 
 	/* end of directory */
@@ -335,8 +337,10 @@ zip_entry* readzip(zip_file* zip) {
 	zip->ent.external_file_attrib = read_dword (zip->cd+zip->cd_pos+ZIPEXT);
 	zip->ent.offset_lcl_hdr_frm_frst_disk = read_dword (zip->cd+zip->cd_pos+ZIPOFST);
 
-    /* check to see if filename length is illegally long (past the size of this directory
-       entry) */
+    /*
+     * check to see if filename length is illegally long (past the size of this directory
+     * entry)
+     */
     if (zip->cd_pos + ZIPCFN + zip->ent.filename_length > zip->size_of_cent_dir)
     {
         errormsg("Invalid filename length in directory", ERROR_CORRUPT,zip->zip);
@@ -355,7 +359,9 @@ zip_entry* readzip(zip_file* zip) {
 	return &zip->ent;
 }
 
-/* Closes a zip stream */
+/**
+ * Closes a zip stream
+ */
 void closezip(zip_file* zip) {
 	/* release all */
 	free(zip->ent.name);
@@ -368,13 +374,14 @@ void closezip(zip_file* zip) {
 	free(zip);
 }
 
-/* Suspend access to a zip file (release file handler)
-   in:
-      zip opened zip
-   note:
-     A suspended zip is automatically reopened at first call of
-     readuncompressd() or readcompressed() functions
-*/
+/**
+ * Suspend access to a zip file (release file handler)
+ * in:
+ *    zip opened zip
+ * note:
+ *   A suspended zip is automatically reopened at first call of
+ *   readuncompressd() or readcompressed() functions
+ */
 void suspendzip(zip_file* zip) {
 	if (zip->fp) {
 		osd_fclose(zip->fp);
@@ -382,13 +389,14 @@ void suspendzip(zip_file* zip) {
 	}
 }
 
-/* Revive a suspended zip file (reopen file handler)
-   in:
-     zip suspended zip
-   return:
-    zip success
-    ==0 error (zip must be closed with closezip)
-*/
+/**
+ * Revive a suspended zip file (reopen file handler)
+ * in:
+ *   zip suspended zip
+ * return:
+ *  zip success
+ *  ==0 error (zip must be closed with closezip)
+ */
 static zip_file* revivezip(zip_file* zip) {
 	osd_file_error error;
 
@@ -402,21 +410,23 @@ static zip_file* revivezip(zip_file* zip) {
 
 }
 
-/* Reset a zip stream to the first entry
-   in:
-     zip opened zip
-   note:
-     ZIP file must be opened and not suspended
-*/
+/**
+ * Reset a zip stream to the first entry
+ * in:
+ *   zip opened zip
+ * note:
+ *   ZIP file must be opened and not suspended
+ */
 void rewindzip(zip_file* zip) {
 	zip->cd_pos = 0;
 }
 
-/* Seek zip->fp to compressed data
-   return:
-    ==0 success
-    <0 error
-*/
+/**
+ * Seek zip->fp to compressed data
+ * return:
+ *  ==0 success
+ *  <0 error
+ */
 int seekcompresszip(zip_file* zip, zip_entry* ent) {
 	char buf[ZIPNAME];
 	long offset;
@@ -453,18 +463,19 @@ int seekcompresszip(zip_file* zip, zip_entry* ent) {
 	return 0;
 }
 
-/* Inflate a file
-   in:
-   in_file stream to inflate
-   in_size size of the compressed data to read
-   out_size size of decompressed data
-   out:
-   out_data buffer for decompressed data
-   return:
-   ==0 ok
-
-   990525 rewritten for use with zlib MLR
-*/
+/**
+ * Inflate a file
+ * in:
+ * in_file stream to inflate
+ * in_size size of the compressed data to read
+ * out_size size of decompressed data
+ * out:
+ * out_data buffer for decompressed data
+ * return:
+ * ==0 ok
+ *
+ * 990525 rewritten for use with zlib MLR
+ */
 static int inflate_file(osd_file* in_file, unsigned in_size, unsigned char* out_data, unsigned out_size)
 {
     int err;
@@ -481,11 +492,12 @@ static int inflate_file(osd_file* in_file, unsigned in_size, unsigned char* out_
     d_stream.avail_out = out_size;
 
     err = inflateInit2(&d_stream, -MAX_WBITS);
-	/* windowBits is passed < 0 to tell that there is no zlib header.
-     * Note that in this case inflate *requires* an extra "dummy" byte
-     * after the compressed stream in order to complete decompression and
-     * return Z_STREAM_END.
-     */
+	/*
+	 * windowBits is passed < 0 to tell that there is no zlib header.
+	 * Note that in this case inflate *requires* an extra "dummy" byte
+	 * after the compressed stream in order to complete decompression and
+	 * return Z_STREAM_END.
+	 */
     if (err != Z_OK)
 	{
 		logerror("inflateInit error: %d\n", err);
@@ -540,13 +552,14 @@ static int inflate_file(osd_file* in_file, unsigned in_size, unsigned char* out_
 	return 0;
 }
 
-/* Read compressed data
-   out:
-    data compressed data read
-   return:
-    ==0 success
-    <0 error
-*/
+/**
+ * Read compressed data
+ * out:
+ *  data compressed data read
+ * return:
+ *  ==0 success
+ *  <0 error
+ */
 int readcompresszip(zip_file* zip, zip_entry* ent, char* data) {
 	int err = seekcompresszip(zip,ent);
 	if (err!=0)
@@ -560,13 +573,14 @@ int readcompresszip(zip_file* zip, zip_entry* ent, char* data) {
 	return 0;
 }
 
-/* Read UNcompressed data
-   out:
-    data UNcompressed data
-   return:
-    ==0 success
-    <0 error
-*/
+/**
+ * Read UNcompressed data
+ * out:
+ *  data UNcompressed data
+ * return:
+ *  ==0 success
+ *  <0 error
+ */
 int readuncompresszip(zip_file* zip, zip_entry* ent, char* data) {
 	if (ent->compression_method == 0x0000) {
 		/* file is not compressed, simply stored */
@@ -614,10 +628,6 @@ int readuncompresszip(zip_file* zip, zip_entry* ent, char* data) {
 	}
 }
 
-/* -------------------------------------------------------------------------
-   Zip cache support
- ------------------------------------------------------------------------- */
-
 /* Use the zip cache */
 #define ZIP_CACHE
 
@@ -626,10 +636,11 @@ int readuncompresszip(zip_file* zip, zip_entry* ent, char* data) {
 /* ZIP cache entries */
 #define ZIP_CACHE_MAX 5
 
-/* ZIP cache buffer LRU ( Last Recently Used )
-     zip_cache_map[0] is the newer
-     zip_cache_map[ZIP_CACHE_MAX-1] is the older
-*/
+/*
+ * ZIP cache buffer LRU ( Last Recently Used )
+ *   zip_cache_map[0] is the newer
+ *   zip_cache_map[ZIP_CACHE_MAX-1] is the older
+ */
 static zip_file* zip_cache_map[ZIP_CACHE_MAX];
 
 static zip_file* cache_openzip(int pathtype, int pathindex, const char* zipfile) {
@@ -706,8 +717,10 @@ static void cache_closezip(zip_file* zip) {
 	closezip(zip);
 }
 
-/* CK980415 added to allow osd code to clear zip cache for auditing--each time
-   the user opens up an audit for a game we should reread the zip */
+/**
+ * CK980415 added to allow osd code to clear zip cache for auditing--each time
+ * the user opens up an audit for a game we should reread the zip
+ */
 void unzip_cache_clear()
 {
 	unsigned i;
@@ -720,7 +733,7 @@ void unzip_cache_clear()
 
 			/* reset cache entry */
 			zip_cache_map[i] = 0;
-/*          return; */
+/* return; */
 
 		}
 	}
@@ -738,14 +751,11 @@ void unzip_cache_clear()
 
 #endif
 
-/* -------------------------------------------------------------------------
-   Backward MAME compatibility
- ------------------------------------------------------------------------- */
-
-/* Compare two filename
-   note:
-     don't check directory in zip and ignore case
-*/
+/**
+ * Compare two filename
+ * note:
+ *   don't check directory in zip and ignore case
+ */
 static int equal_filename(const char* zipfile, const char* file) {
 	const char* s1 = file;
 	/* start comparison after last / */
@@ -761,9 +771,11 @@ static int equal_filename(const char* zipfile, const char* file) {
 	return !*s1 && !*s2;
 }
 
-/* Pass the path to the zipfile and the name of the file within the zipfile.
-   buf will be set to point to the uncompressed image of that zipped file.
-   length will be set to the length of the uncompressed data. */
+/**
+ * Pass the path to the zipfile and the name of the file within the zipfile.
+ * buf will be set to point to the uncompressed image of that zipped file.
+ * length will be set to the length of the uncompressed data.
+ */
 int /* error */ load_zipped_file (int pathtype, int pathindex, const char* zipfile, const char* filename, unsigned char** buf, unsigned int* length) {
 	zip_file* zip;
 	zip_entry* ent;
@@ -806,9 +818,13 @@ int /* error */ load_zipped_file (int pathtype, int pathindex, const char* zipfi
 	return -1;
 }
 
-/*  Pass the path to the zipfile and the name of the file within the zipfile.
-    sum will be set to the CRC-32 of that zipped file. */
-/*  The caller can preset sum to the expected checksum to enable "load by CRC" */
+/*
+ * Pass the path to the zipfile and the name of the file within the zipfile.
+ * sum will be set to the CRC-32 of that zipped file.
+ */
+/**
+ * The caller can preset sum to the expected checksum to enable "load by CRC"
+ */
 int /* error */ checksum_zipped_file (int pathtype, int pathindex, const char *zipfile, const char *filename, unsigned int *length, unsigned int *sum) {
 	zip_file* zip;
 	zip_entry* ent;

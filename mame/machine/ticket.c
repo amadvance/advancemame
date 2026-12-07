@@ -1,22 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-  machine.c
-
-  Functions to emulate a prototypical ticket dispenser hardware.
-
-  Right now, this is an *extremely* basic ticket dispenser.
-  TODO: Active Bit may not be Bit 7 in all applications.
-        Add a ticket dispenser interface instead of passing a bunch
-        of arguments to ticket_dispenser_init.
-        Add sound, graphical output?
-***************************************************************************/
+/*
+ * Functions to emulate a prototypical ticket dispenser hardware.
+ *
+ * Right now, this is an *extremely* basic ticket dispenser.
+ * TODO: Active Bit may not be Bit 7 in all applications.
+ *       Add a ticket dispenser interface instead of passing a bunch
+ *       of arguments to ticket_dispenser_init.
+ *       Add sound, graphical output?
+ */
 
 #include "driver.h"
 #include "machine/ticket.h"
 
-/*#define DEBUG_TICKET*/
+/* #define DEBUG_TICKET */
 
 #define MAX_DISPENSERS	2
 
@@ -39,10 +36,6 @@ static struct ticket_state dispenser[MAX_DISPENSERS];
 static void ticket_dispenser_toggle(int parm);
 
 
-/***************************************************************************
-  ticket_dispenser_init
-
-***************************************************************************/
 void ticket_dispenser_init(int msec, int motoronhigh, int statusactivehigh)
 {
 	int i;
@@ -64,9 +57,6 @@ void ticket_dispenser_init(int msec, int motoronhigh, int statusactivehigh)
 	}
 }
 
-/***************************************************************************
-  ticket_dispenser_r
-***************************************************************************/
 READ8_HANDLER( ticket_dispenser_r )
 {
 	return ticket_dispenser_0_r(offset);
@@ -88,9 +78,6 @@ READ8_HANDLER( ticket_dispenser_1_r )
 	return dispenser[1].status;
 }
 
-/***************************************************************************
-  ticket_dispenser_w
-***************************************************************************/
 WRITE8_HANDLER( ticket_dispenser_w )
 {
 	ticket_dispenser_0_w(offset, data);
@@ -157,13 +144,13 @@ WRITE8_HANDLER( ticket_dispenser_1_w )
 }
 
 
-/***************************************************************************
-  ticket_dispenser_toggle
-
-  How I think this works:
-  When a ticket dispenses, there is N milliseconds of status = high,
-  and N milliseconds of status = low (a wait cycle?).
-***************************************************************************/
+/**
+ * ticket_dispenser_toggle
+ *
+ * How I think this works:
+ * When a ticket dispenses, there is N milliseconds of status = high,
+ * and N milliseconds of status = low (a wait cycle?).
+ */
 static void ticket_dispenser_toggle(int which)
 {
 	/* If we still have power, keep toggling ticket states. */

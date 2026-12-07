@@ -1,21 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Gradius 3 (GX945) (c) 1989 Konami
-
-driver by Nicola Salmoria
-
-This board uses the well known 052109 051962 custom gfx chips, however unlike
-all other games they fetch gfx data from RAM. The gfx ROMs are memory mapped
-on cpu B and the needed parts are copied to RAM at run time.
-To handle this efficiently in MAME, some changes would be required to the
-tilemap system and to vidhrdw/konamiic.c. For the time being, I'm kludging
-my way in.
-There's also something wrong in the way tile banks are implemented in
-konamiic.c. They don't seem to be used by this game.
-
-***************************************************************************/
+/*
+ * Gradius 3 (GX945) (c) 1989 Konami
+ *
+ * driver by Nicola Salmoria
+ *
+ * This board uses the well known 052109 051962 custom gfx chips, however unlike
+ * all other games they fetch gfx data from RAM. The gfx ROMs are memory mapped
+ * on cpu B and the needed parts are copied to RAM at run time.
+ * To handle this efficiently in MAME, some changes would be required to the
+ * tilemap system and to vidhrdw/konamiic.c. For the time being, I'm kludging
+ * my way in.
+ * There's also something wrong in the way tile banks are implemented in
+ * konamiic.c. They don't seem to be used by this game.
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -268,9 +266,9 @@ INPUT_PORTS_START( gradius3 )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 )	// power-up
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2 )	// shoot
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON3 )	// missile
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 )	/* power-up */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2 )	/* shoot */
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON3 )	/* missile */
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	PORT_START      /* PLAYER 2 */
@@ -317,7 +315,7 @@ INPUT_PORTS_START( gradius3 )
 	PORT_DIPSETTING(    0xb0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) )
-//  PORT_DIPSETTING(    0x00, "Invalid" )
+/* PORT_DIPSETTING(    0x00, "Invalid" ) */
 
 	PORT_START	/* DSW2 */
 	PORT_DIPNAME( 0x03, 0x02, DEF_STR( Lives ) )
@@ -419,12 +417,6 @@ static MACHINE_DRIVER_START( gradius3 )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( gradius3 )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )

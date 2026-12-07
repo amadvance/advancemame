@@ -1,15 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner, Kevin Thacker
-/**********************************************************************
-
-    pckeybrd.h
-
-    PC-style keyboard emulation
-
-    This emulation is decoupled from the AT 8042 emulation used in the
-    IBM ATs and above
-
-**********************************************************************/
+/*
+ * PC-style keyboard emulation
+ *
+ * This emulation is decoupled from the AT 8042 emulation used in the
+ * IBM ATs and above
+ */
 
 #ifndef PCKEYBRD_H
 #define PCKEYBRD_H

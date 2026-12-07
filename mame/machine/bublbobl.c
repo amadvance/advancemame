@@ -1,13 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Chris Moore, Nicola Salmoria
-/***************************************************************************
-
-  machine.c
-
-  Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
-  I/O ports)
-
-***************************************************************************/
+/*
+ * Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
+ * I/O ports)
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -31,7 +27,7 @@ WRITE8_HANDLER( bublbobl_bankswitch_w )
 	cpunum_set_input_line(1, INPUT_LINE_RESET, (data & 0x10) ? CLEAR_LINE : ASSERT_LINE);
 
 	/* bit 5 resets mcu */
-	if (Machine->drv->cpu[3].cpu_type)	// only if we have a MCU
+	if (Machine->drv->cpu[3].cpu_type)	/* only if we have a MCU */
 		cpunum_set_input_line(3, INPUT_LINE_RESET, (data & 0x20) ? CLEAR_LINE : ASSERT_LINE);
 
 	/* bit 6 enables display */
@@ -98,12 +94,6 @@ WRITE8_HANDLER( bublbobl_sh_nmi_enable_w )
 
 
 
-/***************************************************************************
-
-Bubble Bobble MCU
-
-***************************************************************************/
-
 static UINT8 ddr1, ddr2, ddr3, ddr4;
 static UINT8 port1_in, port2_in, port3_in, port4_in;
 static UINT8 port1_out, port2_out, port3_out, port4_out;
@@ -157,20 +147,22 @@ READ8_HANDLER( bublbobl_mcu_port1_r )
 WRITE8_HANDLER( bublbobl_mcu_port1_w )
 {
 
-	// bit 4: coin lockout
+	/* bit 4: coin lockout */
 	coin_lockout_global_w(~data & 0x10);
 
-	// bit 5: select 1-way or 2-way coin counter
+	/* bit 5: select 1-way or 2-way coin counter */
 
-	// bit 6: trigger IRQ on main CPU (jumper switchable to vblank)
-	// trigger on high->low transition
+	/*
+	 * bit 6: trigger IRQ on main CPU (jumper switchable to vblank)
+	 * trigger on high->low transition
+	 */
 	if ((port1_out & 0x40) && (~data & 0x40))
 	{
 		cpunum_set_input_line_vector(0,0,bublbobl_mcu_sharedram[0]);
 		cpunum_set_input_line(0,0,HOLD_LINE);
 	}
 
-	// bit 7: select read or write shared RAM
+	/* bit 7: select read or write shared RAM */
 
 	port1_out = data;
 }
@@ -183,17 +175,19 @@ READ8_HANDLER( bublbobl_mcu_port2_r )
 WRITE8_HANDLER( bublbobl_mcu_port2_w )
 {
 
-	// bits 0-3: bits 8-11 of shared RAM address
+	/* bits 0-3: bits 8-11 of shared RAM address */
 
-	// bit 4: clock (goes to PAL A78-04.12)
-	// latch on low->high transition
+	/*
+	 * bit 4: clock (goes to PAL A78-04.12)
+	 * latch on low->high transition
+	 */
 	if ((~port2_out & 0x10) && (data & 0x10))
 	{
 		int address = port4_out | ((data & 0x0f) << 8);
 
 		if (port1_out & 0x80)
 		{
-			// read
+			/* read */
 			if ((address & 0x0800) == 0x0000)
 				port3_in = readinputport((address & 3) + 1);
 			else if ((address & 0x0c00) == 0x0c00)
@@ -201,8 +195,7 @@ WRITE8_HANDLER( bublbobl_mcu_port2_w )
 		}
 		else
 		{
-			// write
-//          logerror("writing %02x to shared RAM %04x\n",port3_out,address);
+			/* write */
 			if ((address & 0x0c00) == 0x0c00)
 				bublbobl_mcu_sharedram[address & 0x03ff] = port3_out;
 		}
@@ -230,28 +223,23 @@ READ8_HANDLER( bublbobl_mcu_port4_r )
 WRITE8_HANDLER( bublbobl_mcu_port4_w )
 {
 
-	// bits 0-7 of shared RAM address
+	/* bits 0-7 of shared RAM address */
 
 	port4_out = data;
 }
 
-/***************************************************************************
-
-Bobble Bobble protection (IC43). This appears to be a PAL.
-
-Note: the checks on the values returned by ic43_b_r are actually patched out
-in boblbobl, so they don't matter. All checks are patched out in sboblbob.
-
-***************************************************************************/
+/*
+ * Bobble Bobble protection (IC43). This appears to be a PAL.
+ *
+ * Note: the checks on the values returned by ic43_b_r are actually patched out
+ * in boblbobl, so they don't matter. All checks are patched out in sboblbob.
+ */
 
 static int ic43_a,ic43_b;
 
 
 READ8_HANDLER( boblbobl_ic43_a_r )
 {
-//  if (offset >= 2)
-//      logerror("%04x: ic43_a_r (offs %d) res = %02x\n",activecpu_get_pc(),offset,res);
-
 	if (offset == 0)
 		return ic43_a << 4;
 	else
@@ -308,19 +296,17 @@ READ8_HANDLER( boblbobl_ic43_b_r )
 	if (offset == 0)
 		return ic43_b << 4;
 	else
-		return 0xff;	// not used?
+		return 0xff;	/* not used? */
 }
 
 
 
-/***************************************************************************
-
- Bootleg Bubble Bobble 68705 protection interface
-
- Not used at the moment, left in only for reference. Note that this actually
- wasn't working 100%, for some unknown reason the enemy movement wasn't right.
-
- The following is ENTIRELY GUESSWORK!!!
-
-***************************************************************************/
+/*
+ * Bootleg Bubble Bobble 68705 protection interface
+ *
+ * Not used at the moment, left in only for reference. Note that this actually
+ * wasn't working 100%, for some unknown reason the enemy movement wasn't right.
+ *
+ * The following is ENTIRELY GUESSWORK!!!
+ */
 

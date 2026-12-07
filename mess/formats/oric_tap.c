@@ -30,7 +30,7 @@ enum
 #define WAVEENTRY_HIGH  32767
 #define WAVEENTRY_NULL  0
 
-/* to write a bit to the tape, the rom routines output either 4 periods at 1200 Hz for a 0 or 8 periods at 2400 Hz for a 1  */
+/* to write a bit to the tape, the rom routines output either 4 periods at 1200 Hz for a 0 or 8 periods at 2400 Hz for a 1 */
 /* 4800 is twice 2400hz */
 
 /* 8 periods at 2400hz */
@@ -51,7 +51,9 @@ static INT16 *oric_emit_level(INT16 *p, int count)
 	return p;
 }
 
-/* 4 periods at 1200hz */ 
+/**
+ * 4 periods at 1200hz
+ */
 static INT16* oric_output_bit(INT16 *p, UINT8 b)
 {
 	p = oric_emit_level(p,1);
@@ -87,35 +89,34 @@ static int oric_get_bit_size_in_samples(UINT8 b)
 }
 
 
-/*	each byte on cassette is stored as: 
-	
-	start bit		0 * 1
-	data bits		8 * x (x is 0 or 1, and depends on data-bit value)
-	parity bit		1 * x (x is 0 or 1, and depends on the parity of the data bits)
-	stop bits		1 * 3
-
-	if data has even parity, parity bit will be 1.
-	if data has odd parity, parity bit will be 0.
-*/
-
 /*
-	512 * data byte 0x016		-> leader
-	1   * data byte 0x024		-> sync byte
-	9   * data byte 			-> header
-	delay (of last pulse written)
-	x   * data byte			-> length
+ * each byte on cassette is stored as:
+ *
+ * start bit       0 * 1
+ * data bits       8 * x (x is 0 or 1, and depends on data-bit value)
+ * parity bit      1 * x (x is 0 or 1, and depends on the parity of the data bits)
+ * stop bits       1 * 3
+ *
+ * if data has even parity, parity bit will be 1.
+ * if data has odd parity, parity bit will be 0.
+ */
 
-
-	header structure:
-	3	* ?			->		???
-	1	* ?			->		???
-	1	* x			->		end address high byte
-	1	* x			->		end address low byte
-	1	* x			->		start address high byte
-	1	* x			->		start address low byte
-	1	* ?			->		???
-*/
-
+/**
+ * 512 * data byte 0x016       -> leader
+ * 1   * data byte 0x024       -> sync byte
+ * 9   * data byte             -> header
+ * delay (of last pulse written)
+ * x   * data byte         -> length
+ *
+ * header structure:
+ * 3   * ?         ->      ???
+ * 1   * ?         ->      ???
+ * 1   * x         ->      end address high byte
+ * 1   * x         ->      end address low byte
+ * 1   * x         ->      start address high byte
+ * 1   * x         ->      start address low byte
+ * 1   * ?         ->      ???
+ */
 static int oric_calculate_byte_size_in_samples(UINT8 byte)
 {
 	int count;
@@ -221,7 +222,9 @@ static int oric_data_count;
 static int oric_data_length;
 static int oric_tap_size;
 
-/* length is length of .tap file! */
+/**
+ * Length is length of .tap file!
+ */
 static int oric_cassette_calculate_size_in_samples(const UINT8 *bytes, int length)
 {
 	unsigned char header[9];
@@ -318,10 +321,10 @@ static int oric_cassette_calculate_size_in_samples(const UINT8 *bytes, int lengt
 					
 					end = (((header[4] & 0x0ff)<<8) | (header[5] & 0x0ff));
 					start = (((header[6] & 0x0ff)<<8) | (header[7] & 0x0ff));
-//#ifdef ORIC_WAV_DEBUG		
+/* #ifdef ORIC_WAV_DEBUG */
 					logerror("start (from header): %02x\n",start);
 					logerror("end (from header): %02x\n",end);
-//#endif
+/* #endif */
                                         oric_data_length =end - start + 1;
 				}
 			}
@@ -346,7 +349,9 @@ static int oric_cassette_calculate_size_in_samples(const UINT8 *bytes, int lengt
 	return count;
 }
 
-/* length is length of sample buffer to fill! */
+/**
+ * Length is length of sample buffer to fill!
+ */
 static int oric_cassette_fill_wave(INT16 *buffer, int length, UINT8 *bytes)
 {
 	unsigned char header[9];
@@ -359,8 +364,10 @@ static int oric_cassette_fill_wave(INT16 *buffer, int length, UINT8 *bytes)
 
 
 	/* header and trailer act as pauses */
-	/* the trailer is required so that the via sees the last bit of the last 
-		byte */
+	/*
+	 * the trailer is required so that the via sees the last bit of the last
+	 *  byte
+	 */
     if (bytes == CODE_HEADER) {
         for (i = 0; i < ORIC_WAVESAMPLES_HEADER; i++)
             *(p++) = WAVEENTRY_NULL;
@@ -445,8 +452,10 @@ static int oric_cassette_fill_wave(INT16 *buffer, int length, UINT8 *bytes)
 					UINT16 end, start;
 					logerror("got end of filename\n");
 
-					/* oric includes a small delay, but I don't see
-					it being 1 bits */
+					/*
+					 * oric includes a small delay, but I don't see
+					 * it being 1 bits
+					 */
 					for (i=0; i<100; i++)
 					{
                                             p = oric_output_bit(p,1);
@@ -457,10 +466,10 @@ static int oric_cassette_fill_wave(INT16 *buffer, int length, UINT8 *bytes)
 					
 					end = (((header[4] & 0x0ff)<<8) | (header[5] & 0x0ff));
 					start = (((header[6] & 0x0ff)<<8) | (header[7] & 0x0ff));
-//#ifdef ORIC_WAV_DEBUG		
+/* #ifdef ORIC_WAV_DEBUG */
 					logerror("start (from header): %02x\n",start);
 					logerror("end (from header): %02x\n",end);
-//#endif
+/* #endif */
                                         oric_data_length = end - start + 1;
 				}
 			}

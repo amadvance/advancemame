@@ -1,38 +1,36 @@
 // license:BSD-3-Clause
 // copyright-holders:Brad Oliver,Stephane Humbert
-/****************************************************************************
-
-  This hardware is derived from Arkanoid's hardware.  The 1986 date found in
-  the roms probably comes from Arkanoid.  This is a Columns style game and
-  the original Columns wasn't released until 1990 and I find it hard to
-  believe that this would pre-date Columns.
-
-HEXA
-
-driver by Howie Cohen
-
-Memory map (prelim)
-0000 7fff ROM
-8000 bfff bank switch rom space??
-c000 c7ff RAM
-e000 e7ff video ram
-e800-efff unused RAM
-
-read:
-d001      AY8910 read
-f000      ???????
-
-write:
-d000      AY8910 control
-d001      AY8910 write
-d008      bit0/1 = flip screen x/y
-          bit 4 = ROM bank??
-          bit 5 = char bank
-          other bits????????
-d010      watchdog reset, or IRQ acknowledge, or both
-f000      ????????
-
-*************************************************************************/
+/*
+ *   This hardware is derived from Arkanoid's hardware.  The 1986 date found in
+ *   the roms probably comes from Arkanoid.  This is a Columns style game and
+ *   the original Columns wasn't released until 1990 and I find it hard to
+ *   believe that this would pre-date Columns.
+ *
+ * HEXA
+ *
+ * driver by Howie Cohen
+ *
+ * Memory map (prelim)
+ * 0000 7fff ROM
+ * 8000 bfff bank switch rom space??
+ * c000 c7ff RAM
+ * e000 e7ff video ram
+ * e800-efff unused RAM
+ *
+ * read:
+ * d001      AY8910 read
+ * f000      ???????
+ *
+ * write:
+ * d000      AY8910 control
+ * d001      AY8910 write
+ * d008      bit0/1 = flip screen x/y
+ *           bit 4 = ROM bank??
+ *           bit 5 = char bank
+ *           other bits????????
+ * d010      watchdog reset, or IRQ acknowledge, or both
+ * f000      ????????
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -161,12 +159,6 @@ static MACHINE_DRIVER_START( hexa )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( hexa )
 	ROM_REGION( 0x18000, REGION_CPU1, 0 )		/* 64k for code + 32k for banked ROM */

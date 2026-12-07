@@ -1,83 +1,70 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-                              -= Paradise / Target Ball / Torus =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-
-CPU          :  Z8400B
-Video Chips  :  TPC1024AFN-084C
-Sound Chips  :  2 x AR17961 (OKI M6295) (only 1 in Torus)
-
----------------------------------------------------------------------------
-Year + Game          Board#
----------------------------------------------------------------------------
-94+ Paradise         YS-1600
-94+ Paradise Deluxe  YS-1604
-95  Target Ball      YS-2002
-96  Torus            ?
-98  Mad Ball         YS-0402
----------------------------------------------------------------------------
-
-Notes:
-
-paradise: I'm not sure it's working correctly:
-
-- The high scores table can't be entered !?
-- The chance to play a bonus game is very slim. I think I got to play
-  a couple in total. Is there a way to trigger them !?
-
-Target Ball
-Yunsung, 1995
-
-PCB Layout
-----------
-
-YS-2002 YUNSUNG
-|---------------------------------------------------------|
-|  M6295  M6295   Z80              4MHz       YUNSUNG.110 |
-| YUNSUNG.113   YUNSUNG.128                   YUNSUNG.111 |
-| YUNSUNG.85     6264                                     |
-|                                             YUNSUNG.92  |
-|                                             YUNSUNG.93  |
-|                                                         |
-|                6116                                     |
-|                6116              6116                   |
-|J               6116                                     |
-|A                                                        |
-|M                                            6116        |
-|M                                            6116        |
-|A                            |-------|                   |
-|                             | ACTEL |                   |
-|                             |A1020B |                   |
-|DSW1(8)                      |PLCC84 |                   |
-|         12MHz               |-------|                   |
-|                           4464                          |
-|                           4464     YUNSUNG.114          |
-|                           4464     YUNSUNG.115          |
-|DSW2(8)                    4464                          |
-|                                                         |
-|---------------------------------------------------------|
-Notes:
-      Z80 clock: 6.000MHz
-     6295 clock: 1.000MHz (both), sample rate = 1000000/132 (both)
-          VSync: 54Hz
-
- note even with these settings game runs slightly faster in Mame than real PCB
-
-***************************************************************************/
+/*
+ *                               -= Paradise / Target Ball / Torus =-
+ *
+ *                     driver by   Luca Elia (l.elia@tin.it)
+ *
+ * CPU          :  Z8400B
+ * Video Chips  :  TPC1024AFN-084C
+ * Sound Chips  :  2 x AR17961 (OKI M6295) (only 1 in Torus)
+ *
+ * Year + Game          Board#
+ * 94+ Paradise         YS-1600
+ * 94+ Paradise Deluxe  YS-1604
+ * 95  Target Ball      YS-2002
+ * 96  Torus            ?
+ * 98  Mad Ball         YS-0402
+ *
+ * Notes:
+ *
+ * paradise: I'm not sure it's working correctly:
+ *
+ * - The high scores table can't be entered !?
+ * - The chance to play a bonus game is very slim. I think I got to play
+ *   a couple in total. Is there a way to trigger them !?
+ *
+ * Target Ball
+ * Yunsung, 1995
+ *
+ * PCB Layout
+ *
+ * YS-2002 YUNSUNG
+ * |---------------------------------------------------------|
+ * |  M6295  M6295   Z80              4MHz       YUNSUNG.110 |
+ * | YUNSUNG.113   YUNSUNG.128                   YUNSUNG.111 |
+ * | YUNSUNG.85     6264                                     |
+ * |                                             YUNSUNG.92  |
+ * |                                             YUNSUNG.93  |
+ * |                                                         |
+ * |                6116                                     |
+ * |                6116              6116                   |
+ * |J               6116                                     |
+ * |A                                                        |
+ * |M                                            6116        |
+ * |M                                            6116        |
+ * |A                            |-------|                   |
+ * |                             | ACTEL |                   |
+ * |                             |A1020B |                   |
+ * |DSW1(8)                      |PLCC84 |                   |
+ * |         12MHz               |-------|                   |
+ * |                           4464                          |
+ * |                           4464     YUNSUNG.114          |
+ * |                           4464     YUNSUNG.115          |
+ * |DSW2(8)                    4464                          |
+ * |                                                         |
+ * |---------------------------------------------------------|
+ * Notes:
+ *       Z80 clock: 6.000MHz
+ *      6295 clock: 1.000MHz (both), sample rate = 1000000/132 (both)
+ *           VSync: 54Hz
+ *
+ *  note even with these settings game runs slightly faster in Mame than real PCB
+ */
 
 #include "driver.h"
 #include "paradise.h"
 #include "sound/okim6295.h"
-
-/***************************************************************************
-
-                                Memory Maps
-
-***************************************************************************/
 
 static WRITE8_HANDLER( paradise_rombank_w )
 {
@@ -116,62 +103,52 @@ static WRITE8_HANDLER( torus_coin_counter_w )
 
 static ADDRESS_MAP_START( paradise_map, ADDRESS_SPACE_PROGRAM, 8 )
 	STANDARD_MAP
-	AM_RANGE(0xd800, 0xd8ff) AM_RAM	// RAM
-	AM_RANGE(0xd900, 0xe0ff) AM_RAM AM_BASE(&spriteram) AM_SIZE(&spriteram_size	)	// Sprites
-	AM_RANGE(0xe100, 0xffff) AM_RAM	// RAM
+	AM_RANGE(0xd800, 0xd8ff) AM_RAM	/* RAM */
+	AM_RANGE(0xd900, 0xe0ff) AM_RAM AM_BASE(&spriteram) AM_SIZE(&spriteram_size	)	/* Sprites */
+	AM_RANGE(0xe100, 0xffff) AM_RAM	/* RAM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( tgtball_map, ADDRESS_SPACE_PROGRAM, 8 )
 	STANDARD_MAP
-	AM_RANGE(0xd800, 0xd8ff) AM_RAM	// RAM
-	AM_RANGE(0xd900, 0xd9ff) AM_RAM AM_BASE(&spriteram) AM_SIZE(&spriteram_size	)	// Sprites
-	AM_RANGE(0xda00, 0xffff) AM_RAM	// RAM
+	AM_RANGE(0xd800, 0xd8ff) AM_RAM	/* RAM */
+	AM_RANGE(0xd900, 0xd9ff) AM_RAM AM_BASE(&spriteram) AM_SIZE(&spriteram_size	)	/* Sprites */
+	AM_RANGE(0xda00, 0xffff) AM_RAM	/* RAM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( torus_map, ADDRESS_SPACE_PROGRAM, 8 )
 	STANDARD_MAP
-	AM_RANGE(0xd800, 0xdfff) AM_RAM AM_BASE(&spriteram) AM_SIZE(&spriteram_size	)	// Sprites
-	AM_RANGE(0xe000, 0xffff) AM_RAM	// RAM
+	AM_RANGE(0xd800, 0xdfff) AM_RAM AM_BASE(&spriteram) AM_SIZE(&spriteram_size	)	/* Sprites */
+	AM_RANGE(0xe000, 0xffff) AM_RAM	/* RAM */
 ADDRESS_MAP_END
 
 
 static ADDRESS_MAP_START( paradise_readport, ADDRESS_SPACE_IO, 8 )
-	AM_RANGE(0x0000, 0x17ff) AM_READ(paletteram_r			)	// Palette
-	AM_RANGE(0x2010, 0x2010) AM_READ(OKIM6295_status_0_r	)	// OKI 0
-	AM_RANGE(0x2030, 0x2030) AM_READ(OKIM6295_status_1_r	)	// OKI 1
-	AM_RANGE(0x2020, 0x2020) AM_READ(input_port_0_r		)	// DSW 1
-	AM_RANGE(0x2021, 0x2021) AM_READ(input_port_1_r		)	// DSW 2
-	AM_RANGE(0x2022, 0x2022) AM_READ(input_port_2_r		)	// P1
-	AM_RANGE(0x2023, 0x2023) AM_READ(input_port_3_r		)	// P2
-	AM_RANGE(0x2024, 0x2024) AM_READ(input_port_4_r		)	// Coins
-	AM_RANGE(0x8000, 0xffff) AM_READ(videoram_r			)	// Pixmap
+	AM_RANGE(0x0000, 0x17ff) AM_READ(paletteram_r			)	/* Palette */
+	AM_RANGE(0x2010, 0x2010) AM_READ(OKIM6295_status_0_r	)	/* OKI 0 */
+	AM_RANGE(0x2030, 0x2030) AM_READ(OKIM6295_status_1_r	)	/* OKI 1 */
+	AM_RANGE(0x2020, 0x2020) AM_READ(input_port_0_r		)	/* DSW 1 */
+	AM_RANGE(0x2021, 0x2021) AM_READ(input_port_1_r		)	/* DSW 2 */
+	AM_RANGE(0x2022, 0x2022) AM_READ(input_port_2_r		)	/* P1 */
+	AM_RANGE(0x2023, 0x2023) AM_READ(input_port_3_r		)	/* P2 */
+	AM_RANGE(0x2024, 0x2024) AM_READ(input_port_4_r		)	/* Coins */
+	AM_RANGE(0x8000, 0xffff) AM_READ(videoram_r			)	/* Pixmap */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( paradise_writeport, ADDRESS_SPACE_IO, 8 )
-	AM_RANGE(0x0000, 0x17ff) AM_WRITE(paradise_palette_w	)	// Palette
-	AM_RANGE(0x1800, 0x1800) AM_WRITE(paradise_priority_w	)	// Layers priority
-	AM_RANGE(0x2001, 0x2001) AM_WRITE(paradise_flipscreen_w	)	// Flip Screen
-	AM_RANGE(0x2004, 0x2004) AM_WRITE(paradise_palbank_w	)	// Layers palette bank
-	AM_RANGE(0x2006, 0x2006) AM_WRITE(paradise_rombank_w	)	// ROM bank
-	AM_RANGE(0x2007, 0x2007) AM_WRITE(paradise_okibank_w	)	// OKI 1 samples bank
-	AM_RANGE(0x2010, 0x2010) AM_WRITE(OKIM6295_data_0_w		)	// OKI 0
-	AM_RANGE(0x2030, 0x2030) AM_WRITE(OKIM6295_data_1_w		)	// OKI 1
-	AM_RANGE(0x8000, 0xffff) AM_WRITE(paradise_pixmap_w		)	// Pixmap
+	AM_RANGE(0x0000, 0x17ff) AM_WRITE(paradise_palette_w	)	/* Palette */
+	AM_RANGE(0x1800, 0x1800) AM_WRITE(paradise_priority_w	)	/* Layers priority */
+	AM_RANGE(0x2001, 0x2001) AM_WRITE(paradise_flipscreen_w	)	/* Flip Screen */
+	AM_RANGE(0x2004, 0x2004) AM_WRITE(paradise_palbank_w	)	/* Layers palette bank */
+	AM_RANGE(0x2006, 0x2006) AM_WRITE(paradise_rombank_w	)	/* ROM bank */
+	AM_RANGE(0x2007, 0x2007) AM_WRITE(paradise_okibank_w	)	/* OKI 1 samples bank */
+	AM_RANGE(0x2010, 0x2010) AM_WRITE(OKIM6295_data_0_w		)	/* OKI 0 */
+	AM_RANGE(0x2030, 0x2030) AM_WRITE(OKIM6295_data_1_w		)	/* OKI 1 */
+	AM_RANGE(0x8000, 0xffff) AM_WRITE(paradise_pixmap_w		)	/* Pixmap */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-
-                                Input Ports
-
-***************************************************************************/
-
-/***************************************************************************
-                                Paradise
-***************************************************************************/
-
 INPUT_PORTS_START( paradise )
-	PORT_START	// IN0 - port $2020 - DSW 1
+	PORT_START	/* IN0 - port $2020 - DSW 1 */
 	PORT_DIPNAME( 0x03, 0x02, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(    0x03, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( Normal ) )
@@ -194,7 +171,7 @@ INPUT_PORTS_START( paradise )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
-	PORT_START_TAG("DSW2")	// IN1 - port $2021 - DSW 2
+	PORT_START_TAG("DSW2")	/* IN1 - port $2021 - DSW 2 */
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( 2C_1C ) )
@@ -219,27 +196,27 @@ INPUT_PORTS_START( paradise )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
-	PORT_START	// IN2 - port $2022 - Player 1
+	PORT_START	/* IN2 - port $2022 - Player 1 */
 	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 	PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
 	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
 	PORT_BIT(  0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1)
 	PORT_BIT(  0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
-	PORT_BIT(  0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )	// alias for button1?
-	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )	// alias for button1?
+	PORT_BIT(  0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* alias for button1? */
+	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* alias for button1? */
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_START1  )
 
-	PORT_START	// IN3 - port $2023 - Player 2
+	PORT_START	/* IN3 - port $2023 - Player 2 */
 	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
 	PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
 	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(2)
 	PORT_BIT(  0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(2)
 	PORT_BIT(  0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
-	PORT_BIT(  0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )	// alias for button1?
-	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )	// alias for button1?
+	PORT_BIT(  0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* alias for button1? */
+	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* alias for button1? */
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_START2  )
 
-	PORT_START	// IN4 - port $2024 - Coins
+	PORT_START	/* IN4 - port $2024 - Coins */
 	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(5)
 	PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(5)
 	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -334,7 +311,7 @@ static INPUT_PORTS_START( penky )
 INPUT_PORTS_END
 
 INPUT_PORTS_START( tgtball )
-	PORT_START	// IN0 - port $2020 - DSW 1
+	PORT_START	/* IN0 - port $2020 - DSW 1 */
 	PORT_DIPNAME( 0x03, 0x02, "Time" )
 	PORT_DIPSETTING(    0x03, "60" )
 	PORT_DIPSETTING(    0x02, "80" )
@@ -357,7 +334,7 @@ INPUT_PORTS_START( tgtball )
 	PORT_DIPSETTING(    0x80, "Target Score" )
 	PORT_DIPSETTING(    0x00, "Balls Sequence" )
 
-	PORT_START	// IN1 - port $2021 - DSW 2
+	PORT_START	/* IN1 - port $2021 - DSW 2 */
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( 2C_1C ) )
@@ -381,7 +358,7 @@ INPUT_PORTS_START( tgtball )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
-	PORT_START	// IN2 - port $2022 - Player 1
+	PORT_START	/* IN2 - port $2022 - Player 1 */
 	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 	PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
 	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
@@ -391,7 +368,7 @@ INPUT_PORTS_START( tgtball )
 	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_START1  )
 
-	PORT_START	// IN3 - port $2023 - Player 2
+	PORT_START	/* IN3 - port $2023 - Player 2 */
 	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
 	PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
 	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(2)
@@ -401,7 +378,7 @@ INPUT_PORTS_START( tgtball )
 	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_START2  )
 
-	PORT_START	// IN4 - port $2024 - Coins
+	PORT_START	/* IN4 - port $2024 - Coins */
 	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(5)
 	PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(5)
 	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -414,7 +391,7 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( torus )
 
-	PORT_START	// IN0 - port $2020 - DSW 1
+	PORT_START	/* IN0 - port $2020 - DSW 1 */
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( 2C_1C ) )
@@ -439,7 +416,7 @@ INPUT_PORTS_START( torus )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
-	PORT_START	// IN1 - port $2021 - DSW 2
+	PORT_START	/* IN1 - port $2021 - DSW 2 */
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -465,7 +442,7 @@ INPUT_PORTS_START( torus )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
-	PORT_START	// IN2 - port $2022 - Player 1
+	PORT_START	/* IN2 - port $2022 - Player 1 */
 	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 	PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
 	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
@@ -475,7 +452,7 @@ INPUT_PORTS_START( torus )
 	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_START1  )
 
-	PORT_START	// IN3 - port $2023 - Player 2
+	PORT_START	/* IN3 - port $2023 - Player 2 */
 	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
 	PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
 	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(2)
@@ -485,7 +462,7 @@ INPUT_PORTS_START( torus )
 	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_START2  )
 
-	PORT_START	// IN4 - port $2024 - Coins
+	PORT_START	/* IN4 - port $2024 - Coins */
 	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(5)
 	PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -547,7 +524,7 @@ INPUT_PORTS_START( madball )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
-	PORT_START	// IN2 - port $2022 - Player 1
+	PORT_START	/* IN2 - port $2022 - Player 1 */
 	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 	PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
 	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
@@ -557,7 +534,7 @@ INPUT_PORTS_START( madball )
 	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_START1  )
 
-	PORT_START	// IN3 - port $2023 - Player 2
+	PORT_START	/* IN3 - port $2023 - Player 2 */
 	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
 	PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
 	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(2)
@@ -567,7 +544,7 @@ INPUT_PORTS_START( madball )
 	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_START2  )
 
-	PORT_START	// IN4 - port $2024 - Coins
+	PORT_START	/* IN4 - port $2024 - Coins */
 	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(5)
 	PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -577,12 +554,6 @@ INPUT_PORTS_START( madball )
 	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_VBLANK  )
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
-
-/***************************************************************************
-
-                                Graphics Layouts
-
-***************************************************************************/
 
 static const gfx_layout layout_8x8x4 =
 {
@@ -630,36 +601,30 @@ static const gfx_layout torus_layout_16x16x8 =
 
 static const gfx_decode paradise_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &layout_16x16x8,	0x100, 1  }, // [0] Sprites
-	{ REGION_GFX2, 0, &layout_8x8x4,	0x400, 16 }, // [1] Background
-	{ REGION_GFX3, 0, &layout_8x8x8,	0x300, 1  }, // [2] Midground
-	{ REGION_GFX4, 0, &layout_8x8x8,	0x000, 1  }, // [3] Foreground
+	{ REGION_GFX1, 0, &layout_16x16x8,	0x100, 1  }, /* [0] Sprites */
+	{ REGION_GFX2, 0, &layout_8x8x4,	0x400, 16 }, /* [1] Background */
+	{ REGION_GFX3, 0, &layout_8x8x8,	0x300, 1  }, /* [2] Midground */
+	{ REGION_GFX4, 0, &layout_8x8x8,	0x000, 1  }, /* [3] Foreground */
 	{ -1 }
 };
 
 static const gfx_decode torus_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &torus_layout_16x16x8, 0x100, 1  }, // [0] Sprites
-	{ REGION_GFX2, 0, &layout_8x8x4,	     0x400, 16 }, // [1] Background
-	{ REGION_GFX3, 0, &layout_8x8x8,	     0x300, 1  }, // [2] Midground
-	{ REGION_GFX4, 0, &layout_8x8x8,	     0x000, 1  }, // [3] Foreground
+	{ REGION_GFX1, 0, &torus_layout_16x16x8, 0x100, 1  }, /* [0] Sprites */
+	{ REGION_GFX2, 0, &layout_8x8x4,	     0x400, 16 }, /* [1] Background */
+	{ REGION_GFX3, 0, &layout_8x8x8,	     0x300, 1  }, /* [2] Midground */
+	{ REGION_GFX4, 0, &layout_8x8x8,	     0x000, 1  }, /* [3] Foreground */
 	{ -1 }
 };
 
 static const gfx_decode madball_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &torus_layout_16x16x8, 0x500, 1  }, // [0] Sprites
-	{ REGION_GFX2, 0, &layout_8x8x4,	     0x400, 16 }, // [1] Background
-	{ REGION_GFX3, 0, &layout_8x8x8,	     0x300, 1  }, // [2] Midground
-	{ REGION_GFX4, 0, &layout_8x8x8,	     0x000, 1  }, // [3] Foreground
+	{ REGION_GFX1, 0, &torus_layout_16x16x8, 0x500, 1  }, /* [0] Sprites */
+	{ REGION_GFX2, 0, &layout_8x8x4,	     0x400, 16 }, /* [1] Background */
+	{ REGION_GFX3, 0, &layout_8x8x8,	     0x300, 1  }, /* [2] Midground */
+	{ REGION_GFX4, 0, &layout_8x8x8,	     0x000, 1  }, /* [3] Foreground */
 	{ -1 }
 };
-
-/***************************************************************************
-
-                                Machine Drivers
-
-***************************************************************************/
 
 static MACHINE_DRIVER_START( paradise )
 
@@ -758,56 +723,48 @@ static MACHINE_DRIVER_START( madball )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-                                ROMs Loading
-
-***************************************************************************/
-
-/***************************************************************************
-
-                          Paradise / Paradise Deluxe
-
-(c) Yun Sung  year unkown
-
-Another porn qix like game
-
-YS-1600 / YS-1604
-  CPU: Z8400B PS (Z80 6Mhz)
-Sound: 2 x AR17961 or AD-65 (OKI M6295)
-Video: TPC1020AFN-084C
-  OSC: 12.000MHz & 4.000MHz
-
-YS-1604
-|---------------------------------------------------------|
-|  AD-65  AD-65   Z80              4MHz       YUNSUNG.110 |
-| YUNSUNG.113   YUNSUNG.128                   YUNSUNG.111 |
-| YUNSUNG.85     6264                                     |
-|                                             YUNSUNG.92  |
-|                                             YUNSUNG.93  |
-|                                             YUNSUNG.94  |
-|                6116                                     |
-|                6116              6116                   |
-|J               6116                                     |
-|A                                                        |
-|M                                            6116        |
-|M                                            6116        |
-|A                            |-------|       6116        |
-|                             | TI    |                   |
-|                             |TPC1020|                   |
-|DSW1(8)                      | 084C  |                   |
-|         12MHz               |-------|                   |
-|                           4464                          |
-|                           4464     YUNSUNG.114          |
-|                           4464     YUNSUNG.115          |
-|DSW2(8)                    4464                          |
-|                                                         |
-|---------------------------------------------------------|
-
-The year is not shown but must be >= 1994, since the development system
-(cross compiler?) they used left a "1994.8-1989" in the rom
-
-***************************************************************************/
+/*
+ *                           Paradise / Paradise Deluxe
+ *
+ * (c) Yun Sung  year unkown
+ *
+ * Another porn qix like game
+ *
+ * YS-1600 / YS-1604
+ *   CPU: Z8400B PS (Z80 6Mhz)
+ * Sound: 2 x AR17961 or AD-65 (OKI M6295)
+ * Video: TPC1020AFN-084C
+ *   OSC: 12.000MHz & 4.000MHz
+ *
+ * YS-1604
+ * |---------------------------------------------------------|
+ * |  AD-65  AD-65   Z80              4MHz       YUNSUNG.110 |
+ * | YUNSUNG.113   YUNSUNG.128                   YUNSUNG.111 |
+ * | YUNSUNG.85     6264                                     |
+ * |                                             YUNSUNG.92  |
+ * |                                             YUNSUNG.93  |
+ * |                                             YUNSUNG.94  |
+ * |                6116                                     |
+ * |                6116              6116                   |
+ * |J               6116                                     |
+ * |A                                                        |
+ * |M                                            6116        |
+ * |M                                            6116        |
+ * |A                            |-------|       6116        |
+ * |                             | TI    |                   |
+ * |                             |TPC1020|                   |
+ * |DSW1(8)                      | 084C  |                   |
+ * |         12MHz               |-------|                   |
+ * |                           4464                          |
+ * |                           4464     YUNSUNG.114          |
+ * |                           4464     YUNSUNG.115          |
+ * |DSW2(8)                    4464                          |
+ * |                                                         |
+ * |---------------------------------------------------------|
+ *
+ * The year is not shown but must be >= 1994, since the development system
+ * (cross compiler?) they used left a "1994.8-1989" in the rom
+ */
 
 ROM_START( paradise )
 	ROM_REGION( 0x44000, REGION_CPU1, 0 )		/* Z80 Code */
@@ -942,34 +899,31 @@ ROM_START( torus )
 ROM_END
 
 /*
-
-Yun Sung Mad Ball
-
-PCB: YS-0402
-
-Z80A
-AD-65 (OKI M6295)
-Actel A1020B PLC84C
-OSC: 12.000 MHz, 4.000Mhz
-
-RAM 4 Hyundai HY62256ALP-70
-    1 Hyundai HY6264LP-10 (by P rom & Z80A)
-DSW 2 8-switch DIP
-
-
-P.u1  Intel i27C010A - Program (next to Z80A)
-s.u28 ST M27C4001    - Sound (next to AD-65)
-
-1.u66  ST M27C2001
-2.u67  ST M27C2001
-3.u92  TI 27C040
-4.u93  TI 27C040
-5.u105 TI 27C040
-6.u106 TI 27C040
-
-All roms read with manufacturer's IDs and routines
-
-*/
+ * Yun Sung Mad Ball
+ *
+ * PCB: YS-0402
+ *
+ * Z80A
+ * AD-65 (OKI M6295)
+ * Actel A1020B PLC84C
+ * OSC: 12.000 MHz, 4.000Mhz
+ *
+ * RAM 4 Hyundai HY62256ALP-70
+ *     1 Hyundai HY6264LP-10 (by P rom & Z80A)
+ * DSW 2 8-switch DIP
+ *
+ * P.u1  Intel i27C010A - Program (next to Z80A)
+ * s.u28 ST M27C4001    - Sound (next to AD-65)
+ *
+ * 1.u66  ST M27C2001
+ * 2.u67  ST M27C2001
+ * 3.u92  TI 27C040
+ * 4.u93  TI 27C040
+ * 5.u105 TI 27C040
+ * 6.u106 TI 27C040
+ *
+ * All roms read with manufacturer's IDs and routines
+ */
 
 ROM_START( madball )
 	ROM_REGION( 0x24000, REGION_CPU1, 0 )		/* Z80 Code */
@@ -1053,7 +1007,9 @@ DRIVER_INIT (paradise)
 	paradise_sprite_inc = 0x20;
 }
 
-// Inverted flipscreen and sprites are packed in less memory (same number though)
+/**
+ * Inverted flipscreen and sprites are packed in less memory (same number though)
+ */
 DRIVER_INIT (tgtball)
 {
 	paradise_sprite_inc = 4;
@@ -1073,12 +1029,6 @@ DRIVER_INIT (torus)
 	memory_install_write8_handler(0, ADDRESS_SPACE_IO, 0x2070, 0x2070, 0, 0, torus_coin_counter_w);
 }
 
-
-/***************************************************************************
-
-                                Game Drivers
-
-***************************************************************************/
 
 GAME( 1994+, paradise, 0,       paradise, paradise, paradise, ROT90, "Yun Sung", "Paradise", 0 )
 GAME( 1994+, paradlx,  0,       paradise, paradise, paradise, ROT90, "Yun Sung", "Paradise Deluxe", GAME_IMPERFECT_GRAPHICS )

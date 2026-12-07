@@ -5,17 +5,17 @@
 
 /* ram area is not handled in this riot compoment */
 
-/* 
-mos ram io timer 6532
-chip also contains 128 bytes ram (own chip select line)
-
-significant differences to rriot6530
-no rom
-separate irq output
-a7 acts as interrupt input
-(level configurable through access addresses)
-state of this interrupt input can be read as bit 6 in interrupt status
-*/
+/*
+ * mos ram io timer 6532
+ * chip also contains 128 bytes ram (own chip select line)
+ *
+ * significant differences to rriot6530
+ * no rom
+ * separate irq output
+ * a7 acts as interrupt input
+ * (level configurable through access addresses)
+ * state of this interrupt input can be read as bit 6 in interrupt status
+ */
  
 #define MAX_RIOTS   4
 

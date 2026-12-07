@@ -1,34 +1,32 @@
 // license:BSD-3-Clause
 // copyright-holders:Jarek Parchanski, Andrea Mazzoleni
-/***************************************************************************
-
-Return of the Invaders
-
-driver by Jarek Parchanski, Andrea Mazzoleni
-
-the game was developed by UPL for Taito.
-
-Notes:
-- I derived the ROM names from the board diagram in the manual. There might
-  be some mistakes. The diagram actually shows 4 PROMs on the ROM board
-  (a37-17, -18, -19 and -20), while we only have one: 82s191n. I think it's
-  possible that the single 2KB PROM replaced four 512B PROMs in a later
-  revision of the board.
-
-- The video hardware (especially the sprite system) is quite obviously derived
-  from a Namco design.
-
-- Two bits of tilemap RAM might be used for tile flip, but the game never sets
-  them so we can't verify without schematics.
-
-- We don't have a dump of the original MCU. We have a dump from a bootleg MCU,
-  which however cannot be the same as the original. The game works fine with it,
-  but only when the flip screen dip switch is set to off. If it is set to on, it
-  hangs when starting a game because the mcu doesn't answer a command.
-  See MCU code at $206 and $435: when the dip switch is on, the lda #$00 should
-  be replaced by lda #$01.
-
-***************************************************************************/
+/*
+ * Return of the Invaders
+ *
+ * driver by Jarek Parchanski, Andrea Mazzoleni
+ *
+ * the game was developed by UPL for Taito.
+ *
+ * Notes:
+ * - I derived the ROM names from the board diagram in the manual. There might
+ *   be some mistakes. The diagram actually shows 4 PROMs on the ROM board
+ *   (a37-17, -18, -19 and -20), while we only have one: 82s191n. I think it's
+ *   possible that the single 2KB PROM replaced four 512B PROMs in a later
+ *   revision of the board.
+ *
+ * - The video hardware (especially the sprite system) is quite obviously derived
+ *   from a Namco design.
+ *
+ * - Two bits of tilemap RAM might be used for tile flip, but the game never sets
+ *   them so we can't verify without schematics.
+ *
+ * - We don't have a dump of the original MCU. We have a dump from a bootleg MCU,
+ *   which however cannot be the same as the original. The game works fine with it,
+ *   but only when the flip screen dip switch is set to off. If it is set to on, it
+ *   hangs when starting a game because the mcu doesn't answer a command.
+ *   See MCU code at $206 and $435: when the dip switch is on, the lda #$00 should
+ *   be replaced by lda #$01.
+ */
 
 #include "driver.h"
 #include "sound/sn76496.h"
@@ -147,7 +145,7 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xc801, 0xc801) AM_WRITE(coinlockout_w)
 	AM_RANGE(0xc802, 0xc802) AM_WRITE(cpu2_reset_w)
 	AM_RANGE(0xc803, 0xc803) AM_WRITE(mcu_reset_w)
-//  AM_RANGE(0xc804, 0xc804) AM_WRITE(irq1_ack_w)   // presumably (meaning memory map is shared with cpu 1)
+/* AM_RANGE(0xc804, 0xc804) AM_WRITE(irq1_ack_w)   // presumably (meaning memory map is shared with cpu 1) */
 	AM_RANGE(0xc805, 0xc805) AM_WRITE(cpu1_reset_w)
 	AM_RANGE(0xd000, 0xd000) AM_WRITE(watchdog_reset_w)
 	AM_RANGE(0xd800, 0xd800) AM_WRITE(soundcommand_w)
@@ -232,7 +230,7 @@ INPUT_PORTS_START( retofinv )
 	PORT_DIPSETTING(    0x10, "2" )
 	PORT_DIPSETTING(    0x08, "3" )
 	PORT_DIPSETTING(    0x00, "5" )
-	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unused ) )	// according to manual
+	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unused ) )	/* according to manual */
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Flip_Screen ) )
@@ -282,13 +280,13 @@ INPUT_PORTS_START( retofinv )
 	PORT_DIPNAME( 0x01, 0x01, "Push Start to Skip Stage (Cheat)")
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Unused ) )	// according to manual
+	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Unused ) )	/* according to manual */
 	PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unused ) )	// according to manual
+	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unused ) )	/* according to manual */
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unused ) )	// according to manual
+	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unused ) )	/* according to manual */
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x10, 0x10, "Coin Per Play Display" )
@@ -300,7 +298,7 @@ INPUT_PORTS_START( retofinv )
 	PORT_DIPNAME( 0x40, 0x40, "Invulnerability (Cheat)")
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Coinage ) )	// unused according to manual
+	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Coinage ) )	/* unused according to manual */
 	PORT_DIPSETTING(    0x80, "A and B" )
 	PORT_DIPSETTING(    0x00, "A only" )
 INPUT_PORTS_END
@@ -414,12 +412,6 @@ static MACHINE_DRIVER_START( retofinb )
 
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( retofinv )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */

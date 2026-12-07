@@ -1,10 +1,10 @@
 // license:GPL-2.0+
 // copyright-holders:Raphael Nabet
 /*
-	TX-0
-
-	Raphael Nabet, 2004
-*/
+ * TX-0
+ *
+ * Raphael Nabet, 2004
+ */
 
 #include "driver.h"
 
@@ -33,9 +33,9 @@ static void tx0_draw_panel(mame_bitmap *bitmap);
 
 
 
-/*
-	video init
-*/
+/**
+ * Video init
+ */
 VIDEO_START( tx0 )
 {
 	/* alloc bitmaps for our private fun */
@@ -60,9 +60,9 @@ VIDEO_START( tx0 )
 }
 
 
-/*
-	schedule a pixel to be plotted
-*/
+/**
+ * Schedule a pixel to be plotted
+ */
 void tx0_plot(int x, int y)
 {
 	/* compute pixel coordinates and plot */
@@ -72,9 +72,9 @@ void tx0_plot(int x, int y)
 }
 
 
-/*
-	video_update_tx0: effectively redraw the screen
-*/
+/**
+ * video_update_tx0: effectively redraw the screen
+ */
 VIDEO_UPDATE( tx0 )
 {
 	video_update_crt(bitmap);
@@ -87,9 +87,7 @@ VIDEO_UPDATE( tx0 )
 
 
 
-/*
-	Operator control panel code
-*/
+/* Operator control panel code */
 
 enum
 {
@@ -125,7 +123,9 @@ enum
 	y_panel_pf_offset = y_panel_ir_offset+2*8
 };
 
-/* draw a small 8*8 LED (or is this a lamp? ) */
+/**
+ * Draw a small 8*8 LED (or is this a lamp? )
+ */
 static void tx0_draw_led(mame_bitmap *bitmap, int x, int y, int state)
 {
 	int xx, yy;
@@ -135,7 +135,9 @@ static void tx0_draw_led(mame_bitmap *bitmap, int x, int y, int state)
 			plot_pixel(bitmap, x+xx, y+yy, Machine->pens[state ? pen_lit_lamp : pen_unlit_lamp]);
 }
 
-/* draw nb_bits leds which represent nb_bits bits in value */
+/**
+ * Draw nb_bits leds which represent nb_bits bits in value
+ */
 static void tx0_draw_multipleled(mame_bitmap *bitmap, int x, int y, int value, int nb_bits)
 {
 	while (nb_bits)
@@ -149,7 +151,9 @@ static void tx0_draw_multipleled(mame_bitmap *bitmap, int x, int y, int value, i
 }
 
 
-/* draw a small 8*8 switch */
+/**
+ * Draw a small 8*8 switch
+ */
 static void tx0_draw_switch(mame_bitmap *bitmap, int x, int y, int state)
 {
 	int xx, yy;
@@ -190,7 +194,9 @@ static void tx0_draw_switch(mame_bitmap *bitmap, int x, int y, int state)
 }
 
 
-/* draw nb_bits switches which represent nb_bits bits in value */
+/**
+ * Draw nb_bits switches which represent nb_bits bits in value
+ */
 static void tx0_draw_multipleswitch(mame_bitmap *bitmap, int x, int y, int value, int nb_bits)
 {
 	while (nb_bits)
@@ -204,14 +210,18 @@ static void tx0_draw_multipleswitch(mame_bitmap *bitmap, int x, int y, int value
 }
 
 
-/* write a single char on screen */
+/**
+ * Write a single char on screen
+ */
 static void tx0_draw_char(mame_bitmap *bitmap, char character, int x, int y, int color)
 {
 	drawgfx(bitmap, Machine->gfx[0], character-32, color, 0, 0,
 				x+1, y, &Machine->visible_area, TRANSPARENCY_PEN, 0);
 }
 
-/* write a string on screen */
+/**
+ * Write a string on screen
+ */
 static void tx0_draw_string(mame_bitmap *bitmap, const char *buf, int x, int y, int color)
 {
 	while (* buf)
@@ -224,14 +234,18 @@ static void tx0_draw_string(mame_bitmap *bitmap, const char *buf, int x, int y, 
 }
 
 
-/* draw a vertical line */
+/**
+ * Draw a vertical line
+ */
 static void tx0_draw_vline(mame_bitmap *bitmap, int x, int y, int height, int color)
 {
 	while (height--)
 		plot_pixel(bitmap, x, y++, color);
 }
 
-/* draw a horizontal line */
+/**
+ * Draw a horizontal line
+ */
 static void tx0_draw_hline(mame_bitmap *bitmap, int x, int y, int width, int color)
 {
 	while (width--)
@@ -239,9 +253,9 @@ static void tx0_draw_hline(mame_bitmap *bitmap, int x, int y, int width, int col
 }
 
 
-/*
-	draw the operator control panel (fixed backdrop)
-*/
+/**
+ * Draw the operator control panel (fixed backdrop)
+ */
 static void tx0_draw_panel_backdrop(mame_bitmap *bitmap)
 {
 	int i;
@@ -286,9 +300,9 @@ static void tx0_draw_panel_backdrop(mame_bitmap *bitmap)
 }
 
 
-/*
-	draw the operator control panel (dynamic elements)
-*/
+/**
+ * Draw the operator control panel (dynamic elements)
+ */
 static void tx0_draw_panel(mame_bitmap *bitmap)
 {
 	int cm_sel, lr_sel;
@@ -328,9 +342,7 @@ static void tx0_draw_panel(mame_bitmap *bitmap)
 
 
 
-/*
-	Typewriter code
-*/
+/* Typewriter code */
 
 
 static int pos;

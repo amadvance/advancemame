@@ -1,11 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol
 /*
-  fairchild f3853 static ram interface smi
-  with integrated interrupt controller and timer
-
-  timer shift register basically the same as in f3851!
-*/
+ * fairchild f3853 static ram interface smi
+ * with integrated interrupt controller and timer
+ *
+ * timer shift register basically the same as in f3851!
+ */
 
 #include "memory.h"
 #include "mess.h"
@@ -18,7 +18,7 @@ typedef struct {
 void f3853_init(F3853_CONFIG *config);
 void f3853_reset(void);
 
-// ports 0x0c - 0x0f
+/* ports 0x0c - 0x0f */
  READ8_HANDLER(f3853_r);
 WRITE8_HANDLER(f3853_w);
 

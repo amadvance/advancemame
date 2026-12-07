@@ -1,62 +1,60 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria,Stephane Humbert
-/***************************************************************************
-
-Fire Trap memory map
-
-driver by Nicola Salmoria
-
-Z80:
-0000-7fff ROM
-8000-bfff Banked ROM (4 banks)
-c000-cfff RAM
-d000-d7ff bg #1 video/color RAM (alternating pages 0x100 long)
-d000-dfff bg #2 video/color RAM (alternating pages 0x100 long)
-e000-e3ff fg video RAM
-e400-e7ff fg color RAM
-e800-e97f sprites RAM
-
-memory mapped ports:
-read:
-f010      IN0
-f011      IN1
-f012      IN2
-f013      DSW0
-f014      DSW1
-f015      from pin 10 of 8751 controller
-f016      from port #1 of 8751 controller
-
-write:
-f000      IRQ acknowledge
-f001      sound command (also causes NMI on sound CPU)
-f002      ROM bank selection
-f003      flip screen
-f004      NMI disable
-f005      to port #2 of 8751 controller (signal on P3.2)
-f008-f009 bg #1 x scroll
-f00a-f00b bg #1 y scroll
-f00c-f00d bg #2 x scroll
-f00e-f00f bg #2 y scroll
-
-interrupts:
-VBlank triggers NMI.
-the 8751 triggers IRQ
-
-6502:
-0000-07ff RAM
-4000-7fff Banked ROM (2 banks)
-8000-ffff ROM
-
-read:
-3400      command from the main cpu
-
-write:
-1000-1001 YM3526
-2000      ADPCM data for the MSM5205 chip
-2400      bit 0 = to sound chip MSM5205 (1 = play sample); bit 1 = IRQ enable
-2800      ROM bank select
-
-***************************************************************************/
+/*
+ * Fire Trap memory map
+ *
+ * driver by Nicola Salmoria
+ *
+ * Z80:
+ * 0000-7fff ROM
+ * 8000-bfff Banked ROM (4 banks)
+ * c000-cfff RAM
+ * d000-d7ff bg #1 video/color RAM (alternating pages 0x100 long)
+ * d000-dfff bg #2 video/color RAM (alternating pages 0x100 long)
+ * e000-e3ff fg video RAM
+ * e400-e7ff fg color RAM
+ * e800-e97f sprites RAM
+ *
+ * memory mapped ports:
+ * read:
+ * f010      IN0
+ * f011      IN1
+ * f012      IN2
+ * f013      DSW0
+ * f014      DSW1
+ * f015      from pin 10 of 8751 controller
+ * f016      from port #1 of 8751 controller
+ *
+ * write:
+ * f000      IRQ acknowledge
+ * f001      sound command (also causes NMI on sound CPU)
+ * f002      ROM bank selection
+ * f003      flip screen
+ * f004      NMI disable
+ * f005      to port #2 of 8751 controller (signal on P3.2)
+ * f008-f009 bg #1 x scroll
+ * f00a-f00b bg #1 y scroll
+ * f00c-f00d bg #2 x scroll
+ * f00e-f00f bg #2 y scroll
+ *
+ * interrupts:
+ * VBlank triggers NMI.
+ * the 8751 triggers IRQ
+ *
+ * 6502:
+ * 0000-07ff RAM
+ * 4000-7fff Banked ROM (2 banks)
+ * 8000-ffff ROM
+ *
+ * read:
+ * 3400      command from the main cpu
+ *
+ * write:
+ * 1000-1001 YM3526
+ * 2000      ADPCM data for the MSM5205 chip
+ * 2400      bit 0 = to sound chip MSM5205 (1 = play sample); bit 1 = IRQ enable
+ * 2800      ROM bank select
+ */
 
 #include "driver.h"
 #include "cpu/m6502/m6502.h"
@@ -359,9 +357,11 @@ INPUT_PORTS_START( firetrap )
 
 	PORT_START      /* DSW0 */
 	PORT_DIPNAME( 0x07, 0x07, DEF_STR( Coin_A ) )
-//  PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x01, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x02, DEF_STR( 1C_1C ) )
+/*
+ * PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(    0x01, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(    0x02, DEF_STR( 1C_1C ) )
+ */
 	PORT_DIPSETTING(    0x07, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x06, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(    0x05, DEF_STR( 1C_3C ) )
@@ -442,9 +442,11 @@ INPUT_PORTS_START( firetpbl )
 
 	PORT_START      /* DSW0 */
 	PORT_DIPNAME( 0x07, 0x07, DEF_STR( Coin_A ) )
-//  PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x01, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x02, DEF_STR( 1C_1C ) )
+/*
+ * PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(    0x01, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(    0x02, DEF_STR( 1C_1C ) )
+ */
 	PORT_DIPSETTING(    0x07, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x06, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(    0x05, DEF_STR( 1C_3C ) )
@@ -554,8 +556,10 @@ static INTERRUPT_GEN( firetrap )
 		if ((readinputport(5) & 0x7) == 0x7)
 			latch=0;
 
-		/* Make sure coin IRQ's aren't generated when another command is pending, the main cpu
-            definitely doesn't expect them as it locks out the coin routine */
+		/*
+		 * Make sure coin IRQ's aren't generated when another command is pending, the main cpu
+		 *  definitely doesn't expect them as it locks out the coin routine
+		 */
 		if (coin_command_pending && !i8751_current_command) {
 			i8751_return=coin_command_pending;
 			cpunum_set_input_line_and_vector(0,0,HOLD_LINE,0xff);
@@ -649,12 +653,6 @@ static MACHINE_DRIVER_START( firetpbl )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( firetrap )
 	ROM_REGION( 0x20000, REGION_CPU1, 0 )	/* 64k for code + 64k for banked ROMs */

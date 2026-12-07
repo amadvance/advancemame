@@ -1,22 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/**************************************************************************
-
-    Votrax SC-01 Emulator
-
-    Mike@Dissfulfils.co.uk
-
-**************************************************************************
-
-sh_votrax_start  - Start emulation, load samples from Votrax subdirectory
-sh_votrax_stop   - End emulation, free memory used for samples
-votrax_w         - Write data to votrax port
-votrax_status    - Return busy status (-1 = busy)
-
-If you need to alter the base frequency (i.e. Qbert) then just alter
-the variable VotraxBaseFrequency, this is defaulted to 8000
-
-**************************************************************************/
+/*
+ *     Votrax SC-01 Emulator
+ *
+ *     Mike@Dissfulfils.co.uk
+ *
+ * sh_votrax_start  - Start emulation, load samples from Votrax subdirectory
+ * sh_votrax_stop   - End emulation, free memory used for samples
+ * votrax_w         - Write data to votrax port
+ * votrax_status    - Return busy status (-1 = busy)
+ *
+ * If you need to alter the base frequency (i.e. Qbert) then just alter
+ * the variable VotraxBaseFrequency, this is defaulted to 8000
+ */
 
 #include "sndintrf.h"
 #include "streams.h"
@@ -43,9 +39,7 @@ struct votrax_info
 #define FRAC_MASK		(FRAC_ONE - 1)
 
 
-/****************************************************************************
- * 64 Phonemes - currently 1 sample per phoneme, will be combined sometime!
- ****************************************************************************/
+/* 64 Phonemes - currently 1 sample per phoneme, will be combined sometime! */
 
 static const char *VotraxTable[65] =
 {
@@ -156,10 +150,6 @@ int votrax_status_r(void)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void votrax_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -173,15 +163,15 @@ void votrax_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = votrax_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = votrax_start;				break;
 		case SNDINFO_PTR_STOP:							/* Nothing */							break;
 		case SNDINFO_PTR_RESET:							/* Nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "Votrax SC-01";				break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Votrax speech";				break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

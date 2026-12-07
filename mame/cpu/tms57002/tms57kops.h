@@ -1,7 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert
 
-/* Generated TMS57002 instruction decoder and execution handlers. */
+/*
+ * Generated TMS57002 instruction decoder and execution handlers.
+ */
 
 #ifdef CDEC1
 case 0x01:

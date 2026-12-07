@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli
-/***************************************************************************
-
-  Nintendo 8080 video emulation
-
-***************************************************************************/
+/*
+ * Nintendo 8080 video emulation
+ */
 
 #include "driver.h"
 #include <math.h>

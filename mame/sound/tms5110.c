@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Frank Palazzolo, Jarek Burczynski, Aaron Giles, Jonathan Gevaryahu, Couriersud
-/**********************************************************************************************
-
-     TMS5110 simulator (modified from TMS5220 by Jarek Burczynski)
-
-     Written for MAME by Frank Palazzolo
-     With help from Neill Corlett
-     Additional tweaking by Aaron Giles
-
-***********************************************************************************************/
+/*
+ * TMS5110 simulator (modified from TMS5220 by Jarek Burczynski)
+ *
+ * Written for MAME by Frank Palazzolo
+ * With help from Neill Corlett
+ * Additional tweaking by Aaron Giles
+ */
 
 #include "sndintrf.h"
 #include "tms5110.h"
@@ -129,12 +127,9 @@ void tms5110_destroy(void *chip)
 
 
 
-/**********************************************************************************************
-
-     tms5110_reset -- resets the TMS5110
-
-***********************************************************************************************/
-
+/**
+ * tms5110_reset -- resets the TMS5110
+ */
 void tms5110_reset_chip(void *chip)
 {
 	struct tms5110 *tms = chip;
@@ -164,12 +159,9 @@ void tms5110_reset_chip(void *chip)
 
 
 
-/******************************************************************************************
-
-     tms5110_set_M0_callback -- set M0 callback for the TMS5110
-
-******************************************************************************************/
-
+/**
+ * Set M0 callback for the TMS5110
+ */
 void tms5110_set_M0_callback(void *chip, int (*func)(void))
 {
 	struct tms5110 *tms = chip;
@@ -177,11 +169,9 @@ void tms5110_set_M0_callback(void *chip, int (*func)(void))
 }
 
 
-/******************************************************************************************
-
-     FIFO_data_write -- handle bit data write to the TMS5110 (as a result of toggling M0 pin)
-
-******************************************************************************************/
+/**
+ * Handle bit data write to the TMS5110 (as a result of toggling M0 pin)
+ */
 static void FIFO_data_write(struct tms5110 *tms, int data)
 {
 	/* add this bit to the FIFO */
@@ -200,12 +190,9 @@ static void FIFO_data_write(struct tms5110 *tms, int data)
 	}
 }
 
-/******************************************************************************************
-
-     extract_bits -- extract a specific number of bits from the FIFO
-
-******************************************************************************************/
-
+/**
+ * Extract a specific number of bits from the FIFO
+ */
 static int extract_bits(struct tms5110 *tms, int count)
 {
     int val = 0;
@@ -245,20 +232,16 @@ static void perform_dummy_read(struct tms5110 *tms)
 	        if (DEBUG_5110) logerror("-->ERROR: TMS5110 missing M0 callback function\n");
 }
 
-/**********************************************************************************************
-
-     tms5110_status_read -- read status from the TMS5110
-
-        bit 0 = TS - Talk Status is active (high) when the VSP is processing speech data.
-                Talk Status goes active at the initiation of a SPEAK command.
-                It goes inactive (low) when the stop code (Energy=1111) is processed, or
-                immediately(?????? not TMS5110) by a RESET command.
-        TMS5110 datasheets mention this is only available as a result of executing
-                TEST TALK command.
-
-
-***********************************************************************************************/
-
+/**
+ * Read status from the TMS5110
+ *
+ *    bit 0 = TS - Talk Status is active (high) when the VSP is processing speech data.
+ *            Talk Status goes active at the initiation of a SPEAK command.
+ *            It goes inactive (low) when the stop code (Energy=1111) is processed, or
+ *            immediately(?????? not TMS5110) by a RESET command.
+ *    TMS5110 datasheets mention this is only available as a result of executing
+ *            TEST TALK command.
+ */
 int tms5110_status_read(void *chip)
 {
 	struct tms5110 *tms = chip;
@@ -269,12 +252,9 @@ int tms5110_status_read(void *chip)
 
 
 
-/**********************************************************************************************
-
-     tms5110_ready_read -- returns the ready state of the TMS5110
-
-***********************************************************************************************/
-
+/**
+ * Returns the ready state of the TMS5110
+ */
 int tms5110_ready_read(void *chip)
 {
 	struct tms5110 *tms = chip;
@@ -283,12 +263,9 @@ int tms5110_ready_read(void *chip)
 
 
 
-/**********************************************************************************************
-
-     tms5110_process -- fill the buffer with a specific number of samples
-
-***********************************************************************************************/
-
+/**
+ * Fill the buffer with a specific number of samples
+ */
 void tms5110_process(void *chip, INT16 *buffer, unsigned int size)
 {
 	struct tms5110 *tms = chip;
@@ -304,11 +281,12 @@ void tms5110_process(void *chip, INT16 *buffer, unsigned int size)
     {
 
     /* a "dummy read" is mentioned in the tms5200 datasheet */
-    /* The Bagman speech roms data are organized in such a way that
-    ** the bit at address 0 is NOT a speech data. The bit at address 1
-    ** is the speech data. It seems that the tms5110 performs a dummy read
-    ** just before it executes a SPEAK command.
-    */
+    /*
+     * The Bagman speech roms data are organized in such a way that
+     * * the bit at address 0 is NOT a speech data. The bit at address 1
+     * * is the speech data. It seems that the tms5110 performs a dummy read
+     * * just before it executes a SPEAK command.
+     */
 		perform_dummy_read(tms);
 
         /* clear out the new frame parameters (it will become old frame just before the first call to parse_frame() ) */
@@ -368,10 +346,11 @@ void tms5110_process(void *chip, INT16 *buffer, unsigned int size)
             }
             else if ((tms->old_energy == 0) && (tms->new_energy != 0)) /* was the old frame a zero-energy frame? */
             {
-                /* if so, and if the new frame is non-zero energy frame then the new parameters
-                   should become our current and target parameters immediately,
-                   i.e. we should NOT interpolate them slowly in.
-                */
+                /*
+                 * if so, and if the new frame is non-zero energy frame then the new parameters
+                 * should become our current and target parameters immediately,
+                 * i.e. we should NOT interpolate them slowly in.
+                 */
 
                 tms->target_energy = tms->new_energy;
                 tms->target_pitch = tms->current_pitch = tms->new_pitch;
@@ -380,9 +359,10 @@ void tms5110_process(void *chip, INT16 *buffer, unsigned int size)
             }
             else if ((tms->old_pitch == 0) && (tms->new_pitch != 0))    /* is this a change from unvoiced to voiced frame ? */
             {
-                /* if so, then the new parameters should become our current and target parameters immediately,
-                   i.e. we should NOT interpolate them slowly in.
-                */
+                /*
+                 * if so, then the new parameters should become our current and target parameters immediately,
+                 * i.e. we should NOT interpolate them slowly in.
+                 */
                 tms->target_energy = tms->new_energy;
                 tms->target_pitch = tms->current_pitch = tms->new_pitch;
                 for (i = 0; i < 10; i++)
@@ -390,9 +370,10 @@ void tms5110_process(void *chip, INT16 *buffer, unsigned int size)
             }
             else if ((tms->old_pitch != 0) && (tms->new_pitch == 0))    /* is this a change from voiced to unvoiced frame ? */
             {
-                /* if so, then the new parameters should become our current and target parameters immediately,
-                   i.e. we should NOT interpolate them slowly in.
-                */
+                /*
+                 * if so, then the new parameters should become our current and target parameters immediately,
+                 * i.e. we should NOT interpolate them slowly in.
+                 */
                 tms->target_energy = tms->new_energy;
                 tms->target_pitch = tms->current_pitch = tms->new_pitch;
                 for (i = 0; i < 10; i++)
@@ -519,12 +500,9 @@ empty:
 
 
 
-/******************************************************************************************
-
-     CTL_set -- set CTL pins named CTL1, CTL2, CTL4 and CTL8
-
-******************************************************************************************/
-
+/**
+ * CTL_set -- set CTL pins named CTL1, CTL2, CTL4 and CTL8
+ */
 void tms5110_CTL_set(void *chip, int data)
 {
 	struct tms5110 *tms = chip;
@@ -532,12 +510,9 @@ void tms5110_CTL_set(void *chip, int data)
 }
 
 
-/******************************************************************************************
-
-     PDC_set -- set Processor Data Clock. Execute CTL_pins command on hi-lo transition.
-
-******************************************************************************************/
-
+/**
+ * PDC_set -- set Processor Data Clock. Execute CTL_pins command on hi-lo transition.
+ */
 void tms5110_PDC_set(void *chip, int data)
 {
 	struct tms5110 *tms = chip;
@@ -553,7 +528,7 @@ void tms5110_PDC_set(void *chip, int data)
 			case TMS5110_CMD_SPEAK:
 				tms->speaking_now = 1;
 
-				//should FIFO be cleared now ?????
+				/* should FIFO be cleared now ????? */
 
 				break;
 
@@ -571,12 +546,9 @@ void tms5110_PDC_set(void *chip, int data)
 
 
 
-/******************************************************************************************
-
-     parse_frame -- parse a new frame's worth of data; returns 0 if not enough bits in buffer
-
-******************************************************************************************/
-
+/**
+ * Parse a new frame's worth of data; returns 0 if not enough bits in buffer
+ */
 static void parse_frame(struct tms5110 *tms)
 {
     int bits, indx, i, rep_flag;
@@ -643,7 +615,7 @@ static void parse_frame(struct tms5110 *tms)
     /* if this is a repeat frame, just copy the k's */
     if (rep_flag)
     {
-	//actually, we do nothing because the k's were already loaded (on parsing the previous frame)
+	/* actually, we do nothing because the k's were already loaded (on parsing the previous frame) */
 
         if (DEBUG_5110) logerror("  (10-bit energy=%d pitch=%d rep=%d frame)\n", tms->new_energy, tms->new_pitch, rep_flag);
         return;

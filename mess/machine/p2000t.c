@@ -1,13 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Paul Daniels
-/**********************************************************************
-
-  machine.c
-
-  Functions to emulate general aspects of the machine (RAM, ROM, interrups,
-  I/O ports)
-
-**********************************************************************/
+/*
+ * Functions to emulate general aspects of the machine (RAM, ROM, interrups,
+ * I/O ports)
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"

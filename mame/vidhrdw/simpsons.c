@@ -8,24 +8,12 @@ unsigned char *simpsons_xtraram;
 static int layerpri[3];
 
 
-/***************************************************************************
-
-  Callbacks for the K052109
-
-***************************************************************************/
-
 static void tile_callback(int layer,int bank,int *code,int *color)
 {
 	*code |= ((*color & 0x3f) << 8) | (bank << 14);
 	*color = layer_colorbase[layer] + ((*color & 0xc0) >> 6);
 }
 
-
-/***************************************************************************
-
-  Callbacks for the K053247
-
-***************************************************************************/
 
 static void sprite_callback(int *code,int *color,int *priority_mask)
 {
@@ -39,12 +27,9 @@ static void sprite_callback(int *code,int *color,int *priority_mask)
 }
 
 
-/***************************************************************************
-
-    Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( simpsons )
 {
 	K053251_vh_start();
@@ -56,12 +41,6 @@ VIDEO_START( simpsons )
 
 	return 0;
 }
-
-/***************************************************************************
-
-  Extra video banking
-
-***************************************************************************/
 
 static READ8_HANDLER( simpsons_K052109_r )
 {
@@ -132,13 +111,9 @@ void simpsons_video_banking(int bank)
 
 
 
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
-
-/* useful function to sort the three tile layers by priority order */
+/**
+ * Useful function to sort the three tile layers by priority order
+ */
 static void sortlayers(int *layer,int *pri)
 {
 #define SWAP(a,b) \

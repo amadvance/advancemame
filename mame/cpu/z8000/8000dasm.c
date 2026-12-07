@@ -1,16 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller,Ernesto Corvi
-/*****************************************************************************
+/*
+ * Portable Z8000(2) emulator
+ * Z8000 disassembler; requires the z8000_exec table to be initialized
  *
- *   8000dasm.c
- *   Portable Z8000(2) emulator
- *   Z8000 disassembler; requires the z8000_exec table to be initialized
- *
- *   Copyright (C) 1998,1999,2000 Juergen Buchmueller, all rights reserved.
- *   You can contact me at juergen@mame.net or pullmoll@stop1984.com
- *
- *
- *****************************************************************************/
+ * Copyright (C) 1998,1999,2000 Juergen Buchmueller, all rights reserved.
+ * You can contact me at juergen@mame.net or pullmoll@stop1984.com
+ */
 
 #include "z8000.h"
 #include "z8000cpu.h"

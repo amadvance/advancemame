@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/*********************************************************************
-
-	formats/adam_dsk.c
-
-	Coleco Adam disk images
-
-*********************************************************************/
+/*
+ * Coleco Adam disk images
+ */
 
 #include <string.h>
 
@@ -35,8 +31,6 @@ static FLOPPY_CONSTRUCT(adam_dsk_construct)
 }
 
 
-
-/* ----------------------------------------------------------------------- */
 
 FLOPPY_OPTIONS_START( adam )
 	FLOPPY_OPTION( adam_dsk, "dsk\0",		"Adam floppy disk image",	adam_dsk_identify, adam_dsk_construct, NULL)

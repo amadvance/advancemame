@@ -1,218 +1,217 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli
-/********************************************************************
- Hyperstone cpu emulator
- written by Pierpaolo Prazzoli
-
- All the types are compatible, but they have different IRAM size and cycles
-
- Hyperstone models:
-
- 16 bits
- - E1-16T
- - E1-16XT
- - E1-16XS
- - E1-16XSR
-
- 32bits
- - E1-32N   or  E1-32T
- - E1-32XN  or  E1-32XT
- - E1-32XS
- - E1-32XSR
-
- Hynix models:
-
- 16 bits
- - GMS30C2116
- - GMS30C2216
-
- 32bits
- - GMS30C2132
- - GMS30C2232
-
- TODO:
- - some wrong cycle counts
- - support more than 1 cpu when it'll be needed
-
- CHANGELOG:
-
- Pierpaolo Prazzoli
- - Fixed LDxx.N/P/S opcodes not to increment the destination register when
-   it's the same as the source or "next source" one.
-
- Pierpaolo Prazzoli
- - Removed nested delays
- - Added better delay branch support
- - Fixed PC seen by a delay instruction, because a delay instruction
-   should use the delayed PC (thus allowing the execution of software
-   opcodes too)
-
- Tomasz Slanina
- - Fixed delayed branching for delay instructions longer than 2 bytes
-
- Pierpaolo Prazzoli
- - Added and fixed Timer without hack
-
- Tomasz Slanina
- - Fixed MULU/MULS
- - Fixed Carry in ADDC/SUBC
-
- Pierpaolo Prazzoli
- - Fixed software opcodes used as delay instructions
- - Added nested delays
-
- Tomasz Slanina
- - Added "undefined" C flag to shift left instructions
-
- Pierpaolo Prazzoli
- - Added interrupts-block for delay instructions
- - Fixed get_emu_code_addr
- - Added LDW.S and STW.S instructions
- - Fixed floating point opcodes
-
- Tomasz Slanina
- - interrputs after call and before frame are prohibited now
- - emulation of FCR register
- - Floating point opcodes (preliminary)
- - Fixed stack addressing in RET/FRAME opcodes
- - Fixed bug in SET_RS macro
- - Fixed bug in return opcode (S flag)
- - Added C/N flags calculation in add/adc/addi/adds/addsi and some shift opcodes
- - Added writeback to ROL
- - Fixed ROL/SAR/SARD/SHR/SHRD/SHL/SHLD opcode decoding (Local/Global regs)
- - Fixed I and T flag in RET opcode
- - Fixed XX/XM opcodes
- - Fixed MOV opcode, when RD = PC
- - Fixed execute_trap()
- - Fixed ST opcodes, when when RS = SR
- - Added interrupts
- - Fixed I/O addressing
-
- Pierpaolo Prazzoli
- - Fixed fetch
- - Fixed decode of hyperstone_xm opcode
- - Fixed 7 bits difference number in FRAME / RET instructions
- - Some debbugger fixes
- - Added generic registers decode function
- - Some other little fixes.
-
- MooglyGuy 29/03/2004
-    - Changed MOVI to use unsigned values instead of signed, correcting
-      an ugly glitch when loading 32-bit immediates.
- Pierpaolo Prazzoli
-    - Same fix in get_const
-
- MooglyGuy - 02/27/04
-    - Fixed delayed branching
-    - const_val for CALL should always have bit 0 clear
-
- Pierpaolo Prazzoli - 02/25/04
-    - Fixed some wrong addresses to address local registers instead of memory
-    - Fixed FRAME and RET instruction
-    - Added preliminary I/O space
-    - Fixed some load / store instructions
-
- Pierpaolo Prazzoli - 02/20/04
-    - Added execute_exception function
-    - Added FL == 0 always interpreted as 16
-
- Pierpaolo Prazzoli - 02/19/04
-    - Changed the reset to use the execute_trap(reset) which should be right to set
-      the initiale state of the cpu
-    - Added Trace exception
-    - Set of T flag in RET instruction
-    - Set I flag in interrupts entries and resetted by a RET instruction
-    - Added correct set instruction for SR
-
- Pierpaolo Prazzoli - 10/26/03
-    - Changed get_lrconst to get_const and changed it to use the removed GET_CONST_RR
-      macro.
-    - Removed the High flag used in some opcodes, it should be used only in
-      MOV and MOVI instruction.
-    - Fixed MOV and MOVI instruction.
-    - Set to 1 FP is SR register at reset.
-      (From the doc: A Call, Trap or Software instruction increments the FP and sets FL
-      to 6, thus creating a new stack frame with the length of 6 registers).
-
- MooglyGuy - 10/25/03
-    - Fixed CALL enough that it at least jumps to the right address, no word
-      yet as to whether or not it's working enough to return.
-    - Added get_lrconst() to get the const value for the CALL operand, since
-      apparently using immediate_value() was wrong. The code is ugly, but it
-      works properly. Vampire 1/2 now gets far enough to try to test its RAM.
-    - Just from looking at it, CALL apparently doesn't frame properly. I'm not
-      sure about FRAME, but perhaps it doesn't work properly - I'm not entirely
-      positive. The return address when vamphalf's memory check routine is
-      called at FFFFFD7E is stored in register L8, and then the RET instruction
-      at the end of the routine uses L1 as the return address, so that might
-      provide some clues as to how it works.
-    - I'd almost be willing to bet money that there's no framing at all since
-      the values in L0 - L15 as displayed by the debugger would change during a
-      CALL or FRAME operation. I'll look when I'm in the mood.
-    - The mood struck me, and I took a look at SET_L_REG and GET_L_REG.
-      Apparently no matter what the current frame pointer is they'll always use
-      local_regs[0] through local_regs[15].
-
- MooglyGuy - 08/20/03
-    - Added H flag support for MOV and MOVI
-    - Changed init routine to set S flag on boot. Apparently the CPU defaults to
-      supervisor mode as opposed to user mode when it powers on, as shown by the
-      vamphalf power-on routines. Makes sense, too, since if the machine booted
-      in user mode, it would be impossible to get into supervisor mode.
-
- Pierpaolo Prazzoli - 08/19/03
-    - Added check for D_BIT and S_BIT where PC or SR must or must not be denoted.
-      (movd, divu, divs, ldxx1, ldxx2, stxx1, stxx2, mulu, muls, set, mul
-      call, chk)
-
- MooglyGuy - 08/17/03
-    - Working on support for H flag, nothing quite done yet
-    - Added trap Range Error for CHK PC, PC
-    - Fixed relative jumps, they have to be taken from the opcode following the
-      jump minstead of the jump opcode itself.
-
- Pierpaolo Prazzoli - 08/17/03
-    - Fixed get_pcrel() when OP & 0x80 is set.
-    - Decremented PC by 2 also in MOV, ADD, ADDI, SUM, SUB and added the check if
-      D_BIT is not set. (when pc is changed they are implicit branch)
-
- MooglyGuy - 08/17/03
-    - Implemented a crude hack to set FL in the SR to 6, since according to the docs
-      that's supposed to happen each time a trap occurs, apparently including when
-      the processor starts up. The 3rd opcode executed in vamphalf checks to see if
-      the FL flag in SR 6, so it's apparently the "correct" behaviour despite the
-      docs not saying anything on it. If FL is not 6, the branch falls through and
-      encounters a CHK PC, L2, which at that point will always throw a range trap.
-      The range trap vector contains 00000000 (CHK PC, PC), which according to the
-      docs will always throw a range trap (which would effectively lock the system).
-      This revealed a bug: CHK PC, PC apparently does not throw a range trap, which
-      needs to be fixed. Now that the "correct" behaviour is hacked in with the FL
-      flags, it reveals yet another bug in that the branch is interpreted as being
-      +0x8700. This means that the PC then wraps around to 000082B0, give or take
-      a few bytes. While it does indeed branch to valid code, I highly doubt that
-      this is the desired effect. Check for signed/unsigned relative branch, maybe?
-
- MooglyGuy - 08/16/03
-    - Fixed the debugger at least somewhat so that it displays hex instead of decimal,
-      and so that it disassembles opcodes properly.
-    - Fixed hyperstone_execute() to increment PC *after* executing the opcode instead of
-      before. This is probably why vamphalf was booting to fffffff8, but executing at
-      fffffffa instead.
-    - Changed execute_trap to decrement PC by 2 so that the next opcode isn't skipped
-      after a trap
-    - Changed execute_br to decrement PC by 2 so that the next opcode isn't skipped
-      after a branch
-    - Changed hyperstone_movi to decrement PC by 2 when G0 (PC) is modified so that the
-      next opcode isn't skipped after a branch
-    - Changed hyperstone_movi to default to a UINT32 being moved into the register
-      as opposed to a UINT8. This is wrong, the bit width is quite likely to be
-      dependent on the n field in the Rimm instruction type. However, vamphalf uses
-      MOVI G0,[FFFF]FBAC (n=$13) since there's apparently no absolute branch opcode.
-      What kind of CPU is this that it doesn't have an absolute jump in its branch
-      instructions and you have to use an immediate MOV to do an abs. jump!?
-    - Replaced usage of logerror() with smf's verboselog()
-
-*********************************************************************/
+/*
+ * Hyperstone cpu emulator
+ * written by Pierpaolo Prazzoli
+ *
+ * All the types are compatible, but they have different IRAM size and cycles
+ *
+ * Hyperstone models:
+ *
+ * 16 bits
+ * - E1-16T
+ * - E1-16XT
+ * - E1-16XS
+ * - E1-16XSR
+ *
+ * 32bits
+ * - E1-32N   or  E1-32T
+ * - E1-32XN  or  E1-32XT
+ * - E1-32XS
+ * - E1-32XSR
+ *
+ * Hynix models:
+ *
+ * 16 bits
+ * - GMS30C2116
+ * - GMS30C2216
+ *
+ * 32bits
+ * - GMS30C2132
+ * - GMS30C2232
+ *
+ * TODO:
+ * - some wrong cycle counts
+ * - support more than 1 cpu when it'll be needed
+ *
+ * CHANGELOG:
+ *
+ * Pierpaolo Prazzoli
+ * - Fixed LDxx.N/P/S opcodes not to increment the destination register when
+ *   it's the same as the source or "next source" one.
+ *
+ * Pierpaolo Prazzoli
+ * - Removed nested delays
+ * - Added better delay branch support
+ * - Fixed PC seen by a delay instruction, because a delay instruction
+ *   should use the delayed PC (thus allowing the execution of software
+ *   opcodes too)
+ *
+ * Tomasz Slanina
+ * - Fixed delayed branching for delay instructions longer than 2 bytes
+ *
+ * Pierpaolo Prazzoli
+ * - Added and fixed Timer without hack
+ *
+ * Tomasz Slanina
+ * - Fixed MULU/MULS
+ * - Fixed Carry in ADDC/SUBC
+ *
+ * Pierpaolo Prazzoli
+ * - Fixed software opcodes used as delay instructions
+ * - Added nested delays
+ *
+ * Tomasz Slanina
+ * - Added "undefined" C flag to shift left instructions
+ *
+ * Pierpaolo Prazzoli
+ * - Added interrupts-block for delay instructions
+ * - Fixed get_emu_code_addr
+ * - Added LDW.S and STW.S instructions
+ * - Fixed floating point opcodes
+ *
+ * Tomasz Slanina
+ * - interrputs after call and before frame are prohibited now
+ * - emulation of FCR register
+ * - Floating point opcodes (preliminary)
+ * - Fixed stack addressing in RET/FRAME opcodes
+ * - Fixed bug in SET_RS macro
+ * - Fixed bug in return opcode (S flag)
+ * - Added C/N flags calculation in add/adc/addi/adds/addsi and some shift opcodes
+ * - Added writeback to ROL
+ * - Fixed ROL/SAR/SARD/SHR/SHRD/SHL/SHLD opcode decoding (Local/Global regs)
+ * - Fixed I and T flag in RET opcode
+ * - Fixed XX/XM opcodes
+ * - Fixed MOV opcode, when RD = PC
+ * - Fixed execute_trap()
+ * - Fixed ST opcodes, when when RS = SR
+ * - Added interrupts
+ * - Fixed I/O addressing
+ *
+ * Pierpaolo Prazzoli
+ * - Fixed fetch
+ * - Fixed decode of hyperstone_xm opcode
+ * - Fixed 7 bits difference number in FRAME / RET instructions
+ * - Some debbugger fixes
+ * - Added generic registers decode function
+ * - Some other little fixes.
+ *
+ * MooglyGuy 29/03/2004
+ *    - Changed MOVI to use unsigned values instead of signed, correcting
+ *      an ugly glitch when loading 32-bit immediates.
+ * Pierpaolo Prazzoli
+ *    - Same fix in get_const
+ *
+ * MooglyGuy - 02/27/04
+ *    - Fixed delayed branching
+ *    - const_val for CALL should always have bit 0 clear
+ *
+ * Pierpaolo Prazzoli - 02/25/04
+ *    - Fixed some wrong addresses to address local registers instead of memory
+ *    - Fixed FRAME and RET instruction
+ *    - Added preliminary I/O space
+ *    - Fixed some load / store instructions
+ *
+ * Pierpaolo Prazzoli - 02/20/04
+ *    - Added execute_exception function
+ *    - Added FL == 0 always interpreted as 16
+ *
+ * Pierpaolo Prazzoli - 02/19/04
+ *    - Changed the reset to use the execute_trap(reset) which should be right to set
+ *      the initiale state of the cpu
+ *    - Added Trace exception
+ *    - Set of T flag in RET instruction
+ *    - Set I flag in interrupts entries and resetted by a RET instruction
+ *    - Added correct set instruction for SR
+ *
+ * Pierpaolo Prazzoli - 10/26/03
+ *    - Changed get_lrconst to get_const and changed it to use the removed GET_CONST_RR
+ *      macro.
+ *    - Removed the High flag used in some opcodes, it should be used only in
+ *      MOV and MOVI instruction.
+ *    - Fixed MOV and MOVI instruction.
+ *    - Set to 1 FP is SR register at reset.
+ *      (From the doc: A Call, Trap or Software instruction increments the FP and sets FL
+ *      to 6, thus creating a new stack frame with the length of 6 registers).
+ *
+ * MooglyGuy - 10/25/03
+ *    - Fixed CALL enough that it at least jumps to the right address, no word
+ *      yet as to whether or not it's working enough to return.
+ *    - Added get_lrconst() to get the const value for the CALL operand, since
+ *      apparently using immediate_value() was wrong. The code is ugly, but it
+ *      works properly. Vampire 1/2 now gets far enough to try to test its RAM.
+ *    - Just from looking at it, CALL apparently doesn't frame properly. I'm not
+ *      sure about FRAME, but perhaps it doesn't work properly - I'm not entirely
+ *      positive. The return address when vamphalf's memory check routine is
+ *      called at FFFFFD7E is stored in register L8, and then the RET instruction
+ *      at the end of the routine uses L1 as the return address, so that might
+ *      provide some clues as to how it works.
+ *    - I'd almost be willing to bet money that there's no framing at all since
+ *      the values in L0 - L15 as displayed by the debugger would change during a
+ *      CALL or FRAME operation. I'll look when I'm in the mood.
+ *    - The mood struck me, and I took a look at SET_L_REG and GET_L_REG.
+ *      Apparently no matter what the current frame pointer is they'll always use
+ *      local_regs[0] through local_regs[15].
+ *
+ * MooglyGuy - 08/20/03
+ *    - Added H flag support for MOV and MOVI
+ *    - Changed init routine to set S flag on boot. Apparently the CPU defaults to
+ *      supervisor mode as opposed to user mode when it powers on, as shown by the
+ *      vamphalf power-on routines. Makes sense, too, since if the machine booted
+ *      in user mode, it would be impossible to get into supervisor mode.
+ *
+ * Pierpaolo Prazzoli - 08/19/03
+ *    - Added check for D_BIT and S_BIT where PC or SR must or must not be denoted.
+ *      (movd, divu, divs, ldxx1, ldxx2, stxx1, stxx2, mulu, muls, set, mul
+ *      call, chk)
+ *
+ * MooglyGuy - 08/17/03
+ *    - Working on support for H flag, nothing quite done yet
+ *    - Added trap Range Error for CHK PC, PC
+ *    - Fixed relative jumps, they have to be taken from the opcode following the
+ *      jump minstead of the jump opcode itself.
+ *
+ * Pierpaolo Prazzoli - 08/17/03
+ *    - Fixed get_pcrel() when OP & 0x80 is set.
+ *    - Decremented PC by 2 also in MOV, ADD, ADDI, SUM, SUB and added the check if
+ *      D_BIT is not set. (when pc is changed they are implicit branch)
+ *
+ * MooglyGuy - 08/17/03
+ *    - Implemented a crude hack to set FL in the SR to 6, since according to the docs
+ *      that's supposed to happen each time a trap occurs, apparently including when
+ *      the processor starts up. The 3rd opcode executed in vamphalf checks to see if
+ *      the FL flag in SR 6, so it's apparently the "correct" behaviour despite the
+ *      docs not saying anything on it. If FL is not 6, the branch falls through and
+ *      encounters a CHK PC, L2, which at that point will always throw a range trap.
+ *      The range trap vector contains 00000000 (CHK PC, PC), which according to the
+ *      docs will always throw a range trap (which would effectively lock the system).
+ *      This revealed a bug: CHK PC, PC apparently does not throw a range trap, which
+ *      needs to be fixed. Now that the "correct" behaviour is hacked in with the FL
+ *      flags, it reveals yet another bug in that the branch is interpreted as being
+ *      +0x8700. This means that the PC then wraps around to 000082B0, give or take
+ *      a few bytes. While it does indeed branch to valid code, I highly doubt that
+ *      this is the desired effect. Check for signed/unsigned relative branch, maybe?
+ *
+ * MooglyGuy - 08/16/03
+ *    - Fixed the debugger at least somewhat so that it displays hex instead of decimal,
+ *      and so that it disassembles opcodes properly.
+ *    - Fixed hyperstone_execute() to increment PC *after* executing the opcode instead of
+ *      before. This is probably why vamphalf was booting to fffffff8, but executing at
+ *      fffffffa instead.
+ *    - Changed execute_trap to decrement PC by 2 so that the next opcode isn't skipped
+ *      after a trap
+ *    - Changed execute_br to decrement PC by 2 so that the next opcode isn't skipped
+ *      after a branch
+ *    - Changed hyperstone_movi to decrement PC by 2 when G0 (PC) is modified so that the
+ *      next opcode isn't skipped after a branch
+ *    - Changed hyperstone_movi to default to a UINT32 being moved into the register
+ *      as opposed to a UINT8. This is wrong, the bit width is quite likely to be
+ *      dependent on the n field in the Rimm instruction type. However, vamphalf uses
+ *      MOVI G0,[FFFF]FBAC (n=$13) since there's apparently no absolute branch opcode.
+ *      What kind of CPU is this that it doesn't have an absolute jump in its branch
+ *      instructions and you have to use an immediate MOV to do an abs. jump!?
+ *    - Replaced usage of logerror() with smf's verboselog()
+ */
 
 #include "usrintrf.h"
 #include "debugger.h"
@@ -228,7 +227,7 @@ static void (*hyp_cpu_write_word)(offs_t address, UINT32 data);
 static void (*hyp_cpu_write_io_word)(offs_t address, UINT32 data);
 int hyp_type_16bit;
 
-// set C in adds/addsi/subs/sums
+/* set C in adds/addsi/subs/sums */
 #define SETCARRYS 0
 #define MISSIONCRAFT_FLAGS 1
 
@@ -457,9 +456,9 @@ typedef struct
 	UINT32	local_regs[64];
 
 	/* internal stuff */
-	UINT32	ppc;	// previous pc
-	UINT16	op;		// opcode
-	UINT32	trap_entry; // entry point to get trap address
+	UINT32	ppc;	/* previous pc */
+	UINT16	op;		/* opcode */
+	UINT32	trap_entry; /* entry point to get trap address */
 
 	UINT8	n;
 	void	*timer;
@@ -480,19 +479,19 @@ static hyperstone_regs hyperstone;
 
 static struct regs_decode
 {
-	UINT8	src, dst;	    // destination and source register code
-	UINT32	src_value;      // current source register value
-	UINT32	next_src_value; // current next source register value
-	UINT32	dst_value;      // current destination register value
-	UINT32	next_dst_value; // current next destination register value
-	UINT8	sub_type;		// sub type opcode (for DD and X_CODE bits)
+	UINT8	src, dst;	    /* destination and source register code */
+	UINT32	src_value;      /* current source register value */
+	UINT32	next_src_value; /* current next source register value */
+	UINT32	dst_value;      /* current destination register value */
+	UINT32	next_dst_value; /* current next destination register value */
+	UINT8	sub_type;		/* sub type opcode (for DD and X_CODE bits) */
 	union
 	{
 			UINT32 u;
 			INT32  s;
-	} extra;				// extra value such as immediate value, const, pcrel, ...
-	void	(*set_src_register)(UINT8 reg, UINT32 data);  // set local / global source register
-	void	(*set_dst_register)(UINT8 reg, UINT32 data);  // set local / global destination register
+	} extra;				/* extra value such as immediate value, const, pcrel, ... */
+	void	(*set_src_register)(UINT8 reg, UINT32 data);  /* set local / global source register */
+	void	(*set_dst_register)(UINT8 reg, UINT32 data);  /* set local / global destination register */
 	UINT8	src_is_pc;
 	UINT8	dst_is_pc;
 	UINT8	src_is_sr;
@@ -544,7 +543,9 @@ static void io_write_dword_16be(offs_t address, UINT32 data)
 	io_write_word_16be((address & ~1)+2, data & 0xffff);
 }
 
-/* Opcodes table */
+/**
+ * Opcodes table
+ */
 static void (*hyperstone_op[0x100])(void) = {
 	hyperstone_chk,	 hyperstone_chk,  hyperstone_chk,   hyperstone_chk,		/* CHK - CHKZ - NOP */
 	hyperstone_movd, hyperstone_movd, hyperstone_movd,  hyperstone_movd,	/* MOVD - RET */
@@ -612,7 +613,7 @@ static void (*hyperstone_op[0x100])(void) = {
  	hyperstone_br,   hyperstone_trap, hyperstone_trap,  hyperstone_trap		/* BR, TRAPxx - TRAP */
 };
 
-// 4Kb IRAM (On-Chip Memory)
+/* 4Kb IRAM (On-Chip Memory) */
 #if (HAS_E116T || HAS_GMS30C2116)
 
 static ADDRESS_MAP_START( e116_4k_iram_map, ADDRESS_SPACE_PROGRAM, 16 )
@@ -629,7 +630,7 @@ ADDRESS_MAP_END
 
 #endif
 
-// 8Kb IRAM (On-Chip Memory)
+/* 8Kb IRAM (On-Chip Memory) */
 
 #if (HAS_E116XT || HAS_GMS30C2216)
 
@@ -647,7 +648,7 @@ ADDRESS_MAP_END
 
 #endif
 
-// 16Kb IRAM (On-Chip Memory)
+/* 16Kb IRAM (On-Chip Memory) */
 
 #if (HAS_E116XS || HAS_E116XSR)
 
@@ -665,7 +666,9 @@ ADDRESS_MAP_END
 
 #endif
 
-/* Return the entry point for a determinated trap */
+/**
+ * Return the entry point for a determinated trap
+ */
 static UINT32 get_trap_addr(UINT8 trapno)
 {
 	UINT32 addr;
@@ -682,7 +685,9 @@ static UINT32 get_trap_addr(UINT8 trapno)
 	return addr;
 }
 
-/* Return the entry point for a determinated emulated code (the one for "extend" opcode is reserved) */
+/**
+ * Return the entry point for a determinated emulated code (the one for "extend" opcode is reserved)
+ */
 static UINT32 get_emu_code_addr(UINT8 num) /* num is OP */
 {
 	UINT32 addr;
@@ -729,43 +734,45 @@ static void hyperstone_set_trap_entry(int which)
 
 #define OP				hyperstone.op
 
-#define PPC				hyperstone.ppc //previous pc
-#define PC				hyperstone.global_regs[0] //Program Counter
-#define SR				hyperstone.global_regs[1] //Status Register
-#define FER				hyperstone.global_regs[2] //Floating-Point Exception Register
-// 03 - 15  General Purpose Registers
-// 16 - 17  Reserved
-#define SP				hyperstone.global_regs[18] //Stack Pointer
-#define UB				hyperstone.global_regs[19] //Upper Stack Bound
-#define BCR				hyperstone.global_regs[20] //Bus Control Register
-#define TPR				hyperstone.global_regs[21] //Timer Prescaler Register
-#define TCR				hyperstone.global_regs[22] //Timer Compare Register
-#define TR				hyperstone.global_regs[23] //Timer Register
-#define WCR				hyperstone.global_regs[24] //Watchdog Compare Register
-#define ISR				hyperstone.global_regs[25] //Input Status Register
-#define FCR				hyperstone.global_regs[26] //Function Control Register
-#define MCR				hyperstone.global_regs[27] //Memory Control Register
-// 28 - 31  Reserved
+#define PPC				hyperstone.ppc /* previous pc */
+#define PC				hyperstone.global_regs[0] /* Program Counter */
+#define SR				hyperstone.global_regs[1] /* Status Register */
+#define FER				hyperstone.global_regs[2] /* Floating-Point Exception Register */
+/*
+ * 03 - 15  General Purpose Registers
+ * 16 - 17  Reserved
+ */
+#define SP				hyperstone.global_regs[18] /* Stack Pointer */
+#define UB				hyperstone.global_regs[19] /* Upper Stack Bound */
+#define BCR				hyperstone.global_regs[20] /* Bus Control Register */
+#define TPR				hyperstone.global_regs[21] /* Timer Prescaler Register */
+#define TCR				hyperstone.global_regs[22] /* Timer Compare Register */
+#define TR				hyperstone.global_regs[23] /* Timer Register */
+#define WCR				hyperstone.global_regs[24] /* Watchdog Compare Register */
+#define ISR				hyperstone.global_regs[25] /* Input Status Register */
+#define FCR				hyperstone.global_regs[26] /* Function Control Register */
+#define MCR				hyperstone.global_regs[27] /* Memory Control Register */
+/* 28 - 31  Reserved */
 
 /* SR flags */
-#define GET_C					( SR & 0x00000001)      // bit 0 //CARRY
-#define GET_Z					((SR & 0x00000002)>>1)  // bit 1 //ZERO
-#define GET_N					((SR & 0x00000004)>>2)  // bit 2 //NEGATIVE
-#define GET_V					((SR & 0x00000008)>>3)  // bit 3 //OVERFLOW
-#define GET_M					((SR & 0x00000010)>>4)  // bit 4 //CACHE-MODE
-#define GET_H					((SR & 0x00000020)>>5)  // bit 5 //HIGHGLOBAL
-// bit 6 RESERVED (always 0)
-#define GET_I					((SR & 0x00000080)>>7)  // bit 7 //INTERRUPT-MODE
-#define GET_FTE					((SR & 0x00001f00)>>8)  // bits 12 - 8  //Floating-Point Trap Enable
-#define GET_FRM					((SR & 0x00006000)>>13) // bits 14 - 13 //Floating-Point Rounding Mode
-#define GET_L					((SR & 0x00008000)>>15) // bit 15 //INTERRUPT-LOCK
-#define GET_T					((SR & 0x00010000)>>16) // bit 16 //TRACE-MODE
-#define GET_P					((SR & 0x00020000)>>17) // bit 17 //TRACE PENDING
-#define GET_S					((SR & 0x00040000)>>18) // bit 18 //SUPERVISOR STATE
-#define GET_ILC					((SR & 0x00180000)>>19) // bits 20 - 19 //INSTRUCTION-LENGTH
+#define GET_C					( SR & 0x00000001)      /* bit 0 //CARRY */
+#define GET_Z					((SR & 0x00000002)>>1)  /* bit 1 //ZERO */
+#define GET_N					((SR & 0x00000004)>>2)  /* bit 2 //NEGATIVE */
+#define GET_V					((SR & 0x00000008)>>3)  /* bit 3 //OVERFLOW */
+#define GET_M					((SR & 0x00000010)>>4)  /* bit 4 //CACHE-MODE */
+#define GET_H					((SR & 0x00000020)>>5)  /* bit 5 //HIGHGLOBAL */
+/* bit 6 RESERVED (always 0) */
+#define GET_I					((SR & 0x00000080)>>7)  /* bit 7 //INTERRUPT-MODE */
+#define GET_FTE					((SR & 0x00001f00)>>8)  /* bits 12 - 8  //Floating-Point Trap Enable */
+#define GET_FRM					((SR & 0x00006000)>>13) /* bits 14 - 13 //Floating-Point Rounding Mode */
+#define GET_L					((SR & 0x00008000)>>15) /* bit 15 //INTERRUPT-LOCK */
+#define GET_T					((SR & 0x00010000)>>16) /* bit 16 //TRACE-MODE */
+#define GET_P					((SR & 0x00020000)>>17) /* bit 17 //TRACE PENDING */
+#define GET_S					((SR & 0x00040000)>>18) /* bit 18 //SUPERVISOR STATE */
+#define GET_ILC					((SR & 0x00180000)>>19) /* bits 20 - 19 //INSTRUCTION-LENGTH */
 /* if FL is zero it is always interpreted as 16 */
-#define GET_FL					((SR & 0x01e00000) ? ((SR & 0x01e00000)>>21) : 16) // bits 24 - 21 //FRAME LENGTH
-#define GET_FP					((SR & 0xfe000000)>>25) // bits 31 - 25 //FRAME POINTER
+#define GET_FL					((SR & 0x01e00000) ? ((SR & 0x01e00000)>>21) : 16) /* bits 24 - 21 //FRAME LENGTH */
+#define GET_FP					((SR & 0xfe000000)>>25) /* bits 31 - 25 //FRAME POINTER */
 
 #define SET_C(val)				(SR = (SR & ~0x00000001) | (val))
 #define SET_Z(val)				(SR = (SR & ~0x00000002) | ((val) << 1))
@@ -784,11 +791,11 @@ static void hyperstone_set_trap_entry(int which)
 #define SET_FL(val)				(SR = (SR & ~0x01e00000) | ((val) << 21))
 #define SET_FP(val)				(SR = (SR & ~0xfe000000) | ((val) << 25))
 
-#define SET_PC(val)				PC = ((val) & 0xfffffffe) //PC(0) = 0
-#define SET_SP(val)				SP = ((val) & 0xfffffffc) //SP(0) = SP(1) = 0
-#define SET_UB(val)				UB = ((val) & 0xfffffffc) //UB(0) = UB(1) = 0
+#define SET_PC(val)				PC = ((val) & 0xfffffffe) /* PC(0) = 0 */
+#define SET_SP(val)				SP = ((val) & 0xfffffffc) /* SP(0) = SP(1) = 0 */
+#define SET_UB(val)				UB = ((val) & 0xfffffffc) /* UB(0) = UB(1) = 0 */
 
-#define SET_LOW_SR(val)			(SR = (SR & 0xffff0000) | ((val) & 0x0000ffff)) // when SR is addressed, only low 16 bits can be changed
+#define SET_LOW_SR(val)			(SR = (SR & 0xffff0000) | ((val) & 0x0000ffff)) /* when SR is addressed, only low 16 bits can be changed */
 
 
 #define CHECK_C(x) 				(SR = (SR & ~0x00000001) | (((x) & (((UINT64)1) << 32)) ? 1 : 0 ))
@@ -798,15 +805,19 @@ static void hyperstone_set_trap_entry(int which)
 
 
 /* FER flags */
-#define GET_ACCRUED				(FER & 0x0000001f) //bits  4 - 0 //Floating-Point Accrued Exceptions
-#define GET_ACTUAL				(FER & 0x00001f00) //bits 12 - 8 //Floating-Point Actual  Exceptions
-//other bits are reversed, in particular 7 - 5 for the operating system.
-//the user program can only changes the above 2 flags
+#define GET_ACCRUED				(FER & 0x0000001f) /* bits  4 - 0 //Floating-Point Accrued Exceptions */
+#define GET_ACTUAL				(FER & 0x00001f00) /* bits 12 - 8 //Floating-Point Actual  Exceptions */
+/*
+ * other bits are reversed, in particular 7 - 5 for the operating system.
+ * the user program can only changes the above 2 flags
+ */
 
-/* Timer */
+/**
+ * Timer
+ */
 static void hyperstone_timer(int num)
 {
-	TR++; // wrap around to 0 modulo 32 bits
+	TR++; /* wrap around to 0 modulo 32 bits */
 
 	if( hyperstone.delay_timer )
 	{
@@ -822,7 +833,7 @@ static UINT32 get_global_register(UINT8 code)
 
 static void set_global_register(UINT8 code, UINT32 val)
 {
-	//TODO: add correct FER set instruction
+	/* TODO: add correct FER set instruction */
 
 	if( code == PC_REGISTER )
 	{
@@ -831,9 +842,9 @@ static void set_global_register(UINT8 code, UINT32 val)
 	}
 	else if( code == SR_REGISTER )
 	{
-		SET_LOW_SR(val); // only a RET instruction can change the full content of SR
+		SET_LOW_SR(val); /* only a RET instruction can change the full content of SR */
 
-		SR &= ~0x40; //reserved bit 6 always zero
+		SR &= ~0x40; /* reserved bit 6 always zero */
 	}
 	else
 	{
@@ -842,7 +853,7 @@ static void set_global_register(UINT8 code, UINT32 val)
 		else
 			logerror("Written to ISR register. PC = %08X\n", PC);
 
-		//are these set only when privilege bit is set?
+		/* are these set only when privilege bit is set? */
 		if( code >= 16 )
 		{
 			switch( code )
@@ -871,7 +882,7 @@ static void set_global_register(UINT8 code, UINT32 val)
 
 				break;
 			case MCR_REGISTER:
-				// bits 14..12 EntryTableMap
+				/* bits 14..12 EntryTableMap */
 				hyperstone_set_trap_entry((val & 0x7000) >> 12);
 
 				break;
@@ -909,7 +920,7 @@ static void decode_source(int local, int hflag)
 	{
 		UINT8 code = current_regs.src;
 		current_regs.set_src_register = set_local_register;
-		code = (current_regs.src + GET_FP) % 64; // registers offset by frame pointer
+		code = (current_regs.src + GET_FP) % 64; /* registers offset by frame pointer */
 		SREG = hyperstone.local_regs[code];
 		code = (current_regs.src + 1 + GET_FP) % 64;
 		SREGF = hyperstone.local_regs[code];
@@ -934,7 +945,7 @@ static void decode_source(int local, int hflag)
 		else if( current_regs.src == BCR_REGISTER || current_regs.src == TPR_REGISTER ||
 				 current_regs.src == FCR_REGISTER || current_regs.src == MCR_REGISTER )
 		{
-			SREG = 0; // write-only registers
+			SREG = 0; /* write-only registers */
 		}
 		else if( current_regs.src == ISR_REGISTER )
 			printf("read src ISR. PC = %08X\n",PPC);
@@ -947,7 +958,7 @@ static void decode_dest(int local, int hflag)
 	{
 		UINT8 code = current_regs.dst;
 		current_regs.set_dst_register = set_local_register;
-		code = (current_regs.dst + GET_FP) % 64; // registers offset by frame pointer
+		code = (current_regs.dst + GET_FP) % 64; /* registers offset by frame pointer */
 		DREG = hyperstone.local_regs[code];
 		code = (current_regs.dst + 1 + GET_FP) % 64;
 		DREGF = hyperstone.local_regs[code];
@@ -1029,7 +1040,7 @@ INLINE void decode_LR(void)
 
 INLINE void check_delay_PC(void)
 {
-	// if PC is used in a delay instruction, the delayed PC should be used
+	/* if PC is used in a delay instruction, the delayed PC should be used */
 	if( hyperstone.delay.delay_cmd == DELAY_EXECUTE )
 	{
 		PC = hyperstone.delay.delay_pc;
@@ -1065,19 +1076,19 @@ INLINE void decode_immediate(void)
 			break;
 
 		case 20:
-			EXTRA_U = 32;	// bit 5 = 1, others = 0
+			EXTRA_U = 32;	/* bit 5 = 1, others = 0 */
 			break;
 
 		case 21:
-			EXTRA_U = 64;	// bit 6 = 1, others = 0
+			EXTRA_U = 64;	/* bit 6 = 1, others = 0 */
 			break;
 
 		case 22:
-			EXTRA_U = 128; // bit 7 = 1, others = 0
+			EXTRA_U = 128; /* bit 7 = 1, others = 0 */
 			break;
 
 		case 23:
-			EXTRA_U = 0x80000000; // bit 31 = 1, others = 0 (2 at the power of 31)
+			EXTRA_U = 0x80000000; /* bit 31 = 1, others = 0 (2 at the power of 31) */
 			break;
 
 		case 24:
@@ -1232,37 +1243,37 @@ static void decode_registers(void)
 
 	switch((OP & 0xff00) >> 8)
 	{
-		// RR decode
-		case 0x00: case 0x01: case 0x02: case 0x03: // CHK - CHKZ - NOP
-		case 0x04: case 0x05: case 0x06: case 0x07: // MOVD - RET
-		case 0x08: case 0x09: case 0x0a: case 0x0b: // DIVU
-		case 0x0c: case 0x0d: case 0x0e: case 0x0f: // DIVS
-		case 0x20: case 0x21: case 0x22: case 0x23: // CMP
-		case 0x28: case 0x29: case 0x2a: case 0x2b: // ADD
-		case 0x2c: case 0x2d: case 0x2e: case 0x2f: // ADDS
-		case 0x30: case 0x31: case 0x32: case 0x33: // CMPB
-		case 0x34: case 0x35: case 0x36: case 0x37: // ANDN
-		case 0x38: case 0x39: case 0x3a: case 0x3b: // OR
-		case 0x3c: case 0x3d: case 0x3e: case 0x3f: // XOR
-		case 0x40: case 0x41: case 0x42: case 0x43: // SUBC
-		case 0x44: case 0x45: case 0x46: case 0x47: // NOT
-		case 0x48: case 0x49: case 0x4a: case 0x4b: // SUB
-		case 0x4c: case 0x4d: case 0x4e: case 0x4f: // SUBS
-		case 0x50: case 0x51: case 0x52: case 0x53: // ADDC
-		case 0x54: case 0x55: case 0x56: case 0x57: // AND
-		case 0x58: case 0x59: case 0x5a: case 0x5b: // NEG
-		case 0x5c: case 0x5d: case 0x5e: case 0x5f: // NEGS
-		case 0xb0: case 0xb1: case 0xb2: case 0xb3: // MULU
-		case 0xb4: case 0xb5: case 0xb6: case 0xb7: // MULS
-		case 0xbc: case 0xbd: case 0xbe: case 0xbf: // MUL
+		/* RR decode */
+		case 0x00: case 0x01: case 0x02: case 0x03: /* CHK - CHKZ - NOP */
+		case 0x04: case 0x05: case 0x06: case 0x07: /* MOVD - RET */
+		case 0x08: case 0x09: case 0x0a: case 0x0b: /* DIVU */
+		case 0x0c: case 0x0d: case 0x0e: case 0x0f: /* DIVS */
+		case 0x20: case 0x21: case 0x22: case 0x23: /* CMP */
+		case 0x28: case 0x29: case 0x2a: case 0x2b: /* ADD */
+		case 0x2c: case 0x2d: case 0x2e: case 0x2f: /* ADDS */
+		case 0x30: case 0x31: case 0x32: case 0x33: /* CMPB */
+		case 0x34: case 0x35: case 0x36: case 0x37: /* ANDN */
+		case 0x38: case 0x39: case 0x3a: case 0x3b: /* OR */
+		case 0x3c: case 0x3d: case 0x3e: case 0x3f: /* XOR */
+		case 0x40: case 0x41: case 0x42: case 0x43: /* SUBC */
+		case 0x44: case 0x45: case 0x46: case 0x47: /* NOT */
+		case 0x48: case 0x49: case 0x4a: case 0x4b: /* SUB */
+		case 0x4c: case 0x4d: case 0x4e: case 0x4f: /* SUBS */
+		case 0x50: case 0x51: case 0x52: case 0x53: /* ADDC */
+		case 0x54: case 0x55: case 0x56: case 0x57: /* AND */
+		case 0x58: case 0x59: case 0x5a: case 0x5b: /* NEG */
+		case 0x5c: case 0x5d: case 0x5e: case 0x5f: /* NEGS */
+		case 0xb0: case 0xb1: case 0xb2: case 0xb3: /* MULU */
+		case 0xb4: case 0xb5: case 0xb6: case 0xb7: /* MULS */
+		case 0xbc: case 0xbd: case 0xbe: case 0xbf: /* MUL */
 
 			check_delay_PC();
 			decode_RR();
 
 		break;
 
-		// RRlim decode
-		case 0x10: case 0x11: case 0x12: case 0x13: // XMx - XXx
+		/* RRlim decode */
+		case 0x10: case 0x11: case 0x12: case 0x13: /* XMx - XXx */
 
 			decode_lim();
 			check_delay_PC();
@@ -1270,10 +1281,10 @@ static void decode_registers(void)
 
 		break;
 
-		// RRconst decode
-		case 0x14: case 0x15: case 0x16: case 0x17: // MASK
-		case 0x18: case 0x19: case 0x1a: case 0x1b: // SUM
-		case 0x1c: case 0x1d: case 0x1e: case 0x1f: // SUMS
+		/* RRconst decode */
+		case 0x14: case 0x15: case 0x16: case 0x17: /* MASK */
+		case 0x18: case 0x19: case 0x1a: case 0x1b: /* SUM */
+		case 0x1c: case 0x1d: case 0x1e: case 0x1f: /* SUMS */
 
 			decode_const();
 			check_delay_PC();
@@ -1281,11 +1292,11 @@ static void decode_registers(void)
 
 		break;
 
-		// RRdis decode
-		case 0x90: case 0x91: case 0x92: case 0x93: // LDxx.D/A/IOD/IOA
-		case 0x94: case 0x95: case 0x96: case 0x97: // LDxx.N/S
-		case 0x98: case 0x99: case 0x9a: case 0x9b: // STxx.D/A/IOD/IOA
-		case 0x9c: case 0x9d: case 0x9e: case 0x9f: // STxx.N/S
+		/* RRdis decode */
+		case 0x90: case 0x91: case 0x92: case 0x93: /* LDxx.D/A/IOD/IOA */
+		case 0x94: case 0x95: case 0x96: case 0x97: /* LDxx.N/S */
+		case 0x98: case 0x99: case 0x9a: case 0x9b: /* STxx.D/A/IOD/IOA */
+		case 0x9c: case 0x9d: case 0x9e: case 0x9f: /* STxx.N/S */
 
 			decode_dis();
 			check_delay_PC();
@@ -1293,8 +1304,8 @@ static void decode_registers(void)
 
 		break;
 
-		// RR decode with H flag
-		case 0x24: case 0x25: case 0x26: case 0x27: // MOV
+		/* RR decode with H flag */
+		case 0x24: case 0x25: case 0x26: case 0x27: /* MOV */
 
 			check_delay_PC();
 
@@ -1309,14 +1320,14 @@ static void decode_registers(void)
 
 		break;
 
-		// Rimm decode
-		case 0x60: case 0x61: case 0x62: case 0x63: // CMPI
-		case 0x68: case 0x69: case 0x6a: case 0x6b: // ADDI
-		case 0x6c: case 0x6d: case 0x6e: case 0x6f: // ADDSI
-		case 0x70: case 0x71: case 0x72: case 0x73: // CMPBI
-		case 0x74: case 0x75: case 0x76: case 0x77: // ANDNI
-		case 0x78: case 0x79: case 0x7a: case 0x7b: // ORI
-		case 0x7c: case 0x7d: case 0x7e: case 0x7f: // XORI
+		/* Rimm decode */
+		case 0x60: case 0x61: case 0x62: case 0x63: /* CMPI */
+		case 0x68: case 0x69: case 0x6a: case 0x6b: /* ADDI */
+		case 0x6c: case 0x6d: case 0x6e: case 0x6f: /* ADDSI */
+		case 0x70: case 0x71: case 0x72: case 0x73: /* CMPBI */
+		case 0x74: case 0x75: case 0x76: case 0x77: /* ANDNI */
+		case 0x78: case 0x79: case 0x7a: case 0x7b: /* ORI */
+		case 0x7c: case 0x7d: case 0x7e: case 0x7f: /* XORI */
 
 			decode_immediate();
 			check_delay_PC();
@@ -1326,11 +1337,11 @@ static void decode_registers(void)
 
 		break;
 
-		// Rn decode
-		case 0xa0: case 0xa1: case 0xa2: case 0xa3: // SHRI
-		case 0xa4: case 0xa5: case 0xa6: case 0xa7: // SARI
-		case 0xa8: case 0xa9: case 0xaa: case 0xab: // SHLI
-		case 0xb8: case 0xb9: case 0xba: case 0xbb: // SETxx - SETADR - FETCH
+		/* Rn decode */
+		case 0xa0: case 0xa1: case 0xa2: case 0xa3: /* SHRI */
+		case 0xa4: case 0xa5: case 0xa6: case 0xa7: /* SARI */
+		case 0xa8: case 0xa9: case 0xaa: case 0xab: /* SHLI */
+		case 0xb8: case 0xb9: case 0xba: case 0xbb: /* SETxx - SETADR - FETCH */
 
 			check_delay_PC();
 
@@ -1339,8 +1350,8 @@ static void decode_registers(void)
 
 		break;
 
-		// Rimm decode with H flag
-		case 0x64: case 0x65: case 0x66: case 0x67: // MOVI
+		/* Rimm decode with H flag */
+		case 0x64: case 0x65: case 0x66: case 0x67: /* MOVI */
 
 			decode_immediate();
 			check_delay_PC();
@@ -1350,10 +1361,10 @@ static void decode_registers(void)
 
 		break;
 
-		// Ln decode
-		case 0x80: case 0x81: // SHRDI
-		case 0x84: case 0x85: // SARDI
-		case 0x88: case 0x89: // SHLDI
+		/* Ln decode */
+		case 0x80: case 0x81: /* SHRDI */
+		case 0x84: case 0x85: /* SARDI */
+		case 0x88: case 0x89: /* SHLDI */
 
 			check_delay_PC();
 
@@ -1362,39 +1373,39 @@ static void decode_registers(void)
 
 		break;
 
-		// LL decode
-		case 0x82: // SHRD
-		case 0x83: // SHR
-		case 0x86: // SARD
-		case 0x87: // SAR
-		case 0x8a: // SHLD
-		case 0x8b: // SHL
-		case 0x8e: // TESTLZ
-		case 0x8f: // ROL
-		case 0xc0: // FADD
-		case 0xc1: // FADDD
-		case 0xc2: // FSUB
-		case 0xc3: // FSUBD
-		case 0xc4: // FMUL
-		case 0xc5: // FMULD
-		case 0xc6: // FDIV
-		case 0xc7: // FDIVD
-		case 0xc8: // FCMP
-		case 0xc9: // FCMPD
-		case 0xca: // FCMPU
-		case 0xcb: // FCMPUD
-		case 0xcc: // FCVT
-		case 0xcd: // FCVTD
-		case 0xcf: // DO
-		case 0xed: // FRAME
+		/* LL decode */
+		case 0x82: /* SHRD */
+		case 0x83: /* SHR */
+		case 0x86: /* SARD */
+		case 0x87: /* SAR */
+		case 0x8a: /* SHLD */
+		case 0x8b: /* SHL */
+		case 0x8e: /* TESTLZ */
+		case 0x8f: /* ROL */
+		case 0xc0: /* FADD */
+		case 0xc1: /* FADDD */
+		case 0xc2: /* FSUB */
+		case 0xc3: /* FSUBD */
+		case 0xc4: /* FMUL */
+		case 0xc5: /* FMULD */
+		case 0xc6: /* FDIV */
+		case 0xc7: /* FDIVD */
+		case 0xc8: /* FCMP */
+		case 0xc9: /* FCMPD */
+		case 0xca: /* FCMPU */
+		case 0xcb: /* FCMPUD */
+		case 0xcc: /* FCVT */
+		case 0xcd: /* FCVTD */
+		case 0xcf: /* DO */
+		case 0xed: /* FRAME */
 
 			check_delay_PC();
 			decode_LL();
 
 		break;
 
-		// LLext decode
-		case 0xce: // EXTEND
+		/* LLext decode */
+		case 0xce: /* EXTEND */
 
 			hyperstone.instruction_length = 2;
 			EXTRA_U = READ_OP(PC);
@@ -1404,23 +1415,23 @@ static void decode_registers(void)
 
 		break;
 
-		// LR decode
-		case 0xd0: case 0xd1: // LDW.R
-		case 0xd2: case 0xd3: // LDD.R
-		case 0xd4: case 0xd5: // LDW.P
-		case 0xd6: case 0xd7: // LDD.P
-		case 0xd8: case 0xd9: // STW.R
-		case 0xda: case 0xdb: // STD.R
-		case 0xdc: case 0xdd: // STW.P
-		case 0xde: case 0xdf: // STD.P
+		/* LR decode */
+		case 0xd0: case 0xd1: /* LDW.R */
+		case 0xd2: case 0xd3: /* LDD.R */
+		case 0xd4: case 0xd5: /* LDW.P */
+		case 0xd6: case 0xd7: /* LDD.P */
+		case 0xd8: case 0xd9: /* STW.R */
+		case 0xda: case 0xdb: /* STD.R */
+		case 0xdc: case 0xdd: /* STW.P */
+		case 0xde: case 0xdf: /* STD.P */
 
 			check_delay_PC();
 			decode_LR();
 
 		break;
 
-		// LRconst decode
-		case 0xee: case 0xef: // CALL
+		/* LRconst decode */
+		case 0xee: case 0xef: /* CALL */
 
 			decode_const();
 			check_delay_PC();
@@ -1429,41 +1440,41 @@ static void decode_registers(void)
 		break;
 
 
-        // PCrel decode
-        case 0xe0: // DBV
-        case 0xe1: // DBNV
-        case 0xe2: // DBE
-        case 0xe3: // DBNE
-        case 0xe4: // DBC
-        case 0xe5: // DBNC
-        case 0xe6: // DBSE
-        case 0xe7: // DBHT
-        case 0xe8: // DBN
-        case 0xe9: // DBNN
-        case 0xea: // DBLE
-        case 0xeb: // DBGT
-        case 0xec: // DBR
-        case 0xf0: // BV
-        case 0xf1: // BNV
-        case 0xf2: // BE
-        case 0xf3: // BNE
-        case 0xf4: // BC
-        case 0xf5: // BNC
-        case 0xf6: // BSE
-        case 0xf7: // BHT
-        case 0xf8: // BN
-        case 0xf9: // BNN
-        case 0xfa: // BLE
-        case 0xfb: // BGT
-        case 0xfc: // BR
+        /* PCrel decode */
+        case 0xe0: /* DBV */
+        case 0xe1: /* DBNV */
+        case 0xe2: /* DBE */
+        case 0xe3: /* DBNE */
+        case 0xe4: /* DBC */
+        case 0xe5: /* DBNC */
+        case 0xe6: /* DBSE */
+        case 0xe7: /* DBHT */
+        case 0xe8: /* DBN */
+        case 0xe9: /* DBNN */
+        case 0xea: /* DBLE */
+        case 0xeb: /* DBGT */
+        case 0xec: /* DBR */
+        case 0xf0: /* BV */
+        case 0xf1: /* BNV */
+        case 0xf2: /* BE */
+        case 0xf3: /* BNE */
+        case 0xf4: /* BC */
+        case 0xf5: /* BNC */
+        case 0xf6: /* BSE */
+        case 0xf7: /* BHT */
+        case 0xf8: /* BN */
+        case 0xf9: /* BNN */
+        case 0xfa: /* BLE */
+        case 0xfb: /* BGT */
+        case 0xfc: /* BR */
 
 			decode_pcrel();
 			check_delay_PC();
 
         break;
 
-        // PCadr decode
-        case 0xfd: case 0xfe: case 0xff: // TRAPxx - TRAP
+        /* PCadr decode */
+        case 0xfd: case 0xfe: case 0xff: /* TRAPxx - TRAP */
 
 			check_delay_PC();
 
@@ -1550,7 +1561,9 @@ static void execute_int(UINT32 addr)
 	hyperstone_ICount -= 2;
 }
 
-/* TODO: mask Parity Error and Extended Overflow exceptions */
+/**
+ * TODO: mask Parity Error and Extended Overflow exceptions
+ */
 static void execute_exception(UINT32 addr)
 {
 	UINT8 reg;
@@ -1592,10 +1605,12 @@ static void execute_software(void)
 	addr = get_emu_code_addr((OP & 0xff00) >> 8);
 	reg = GET_FP + GET_FL;
 
-	//since it's sure the register is in the register part of the stack,
-	//set the stack address to a value above the highest address
-	//that can be set by a following frame instruction
-	stack_of_dst = (SP & ~0xff) + 64*4 + (((GET_FP + current_regs.dst) % 64) * 4); //converted to 32bits offset
+	/*
+	 * since it's sure the register is in the register part of the stack,
+	 * set the stack address to a value above the highest address
+	 * that can be set by a following frame instruction
+	 */
+	stack_of_dst = (SP & ~0xff) + 64*4 + (((GET_FP + current_regs.dst) % 64) * 4); /* converted to 32bits offset */
 
 	oldSR = SR;
 
@@ -1618,17 +1633,17 @@ static void execute_software(void)
 }
 
 
-/*
-    IRQ lines :
-        0 - IO2     (trap 48)
-        1 - IO1     (trap 49)
-        2 - INT4    (trap 50)
-        3 - INT3    (trap 51)
-        4 - INT2    (trap 52)
-        5 - INT1    (trap 53)
-        6 - IO3     (trap 54)
-        7 - TIMER   (trap 55)
-*/
+/**
+ * IRQ lines :
+ *     0 - IO2     (trap 48)
+ *     1 - IO1     (trap 49)
+ *     2 - INT4    (trap 50)
+ *     3 - INT3    (trap 51)
+ *     4 - INT2    (trap 52)
+ *     5 - INT1    (trap 53)
+ *     6 - IO3     (trap 54)
+ *     7 - TIMER   (trap 55)
+ */
 static void set_irq_line(int irqline, int state)
 {
 	/* Interrupt-Lock flag isn't set */
@@ -1641,21 +1656,21 @@ static void set_irq_line(int irqline, int state)
 		int execint=0;
 		switch(irqline)
 		{
-			case 0:	 if( (FCR&(1<<6)) && (!(FCR&(1<<4))) ) execint=1; // IO2
+			case 0:	 if( (FCR&(1<<6)) && (!(FCR&(1<<4))) ) execint=1; /* IO2 */
 				break;
-			case 1:	 if( (FCR&(1<<2)) && (!(FCR&(1<<0))) ) execint=1; // IO1
+			case 1:	 if( (FCR&(1<<2)) && (!(FCR&(1<<0))) ) execint=1; /* IO1 */
 				break;
-			case 2:	 if( !(FCR&(1<<31)) ) execint=1; //  int 4
+			case 2:	 if( !(FCR&(1<<31)) ) execint=1; /* int 4 */
 				break;
-			case 3:	 if( !(FCR&(1<<30)) ) execint=1; //  int 3
+			case 3:	 if( !(FCR&(1<<30)) ) execint=1; /* int 3 */
 				break;
-			case 4:	 if( !(FCR&(1<<29)) ) execint=1; //  int 2
+			case 4:	 if( !(FCR&(1<<29)) ) execint=1; /* int 2 */
 				break;
-			case 5:	 if( !(FCR&(1<<28)) ) execint=1; //  int 1
+			case 5:	 if( !(FCR&(1<<28)) ) execint=1; /* int 1 */
 				break;
-			case 6:	 if( (FCR&(1<<10)) && (!(FCR&(1<<8))) ) execint=1; // IO3
+			case 6:	 if( (FCR&(1<<10)) && (!(FCR&(1<<8))) ) execint=1; /* IO3 */
 				break;
-			case 7:	 if( !(FCR&(1<<23)) ) execint=1; //  timer
+			case 7:	 if( !(FCR&(1<<23)) ) execint=1; /* timer */
 				break;
 		}
 		if(execint)
@@ -1724,7 +1739,7 @@ static void e132_init(int index, int clock, const void *config, int (*irqcallbac
 
 static void hyperstone_reset(void)
 {
-	//TODO: Add different reset initializations for BCR, MCR, FCR, TPR
+	/* TODO: Add different reset initializations for BCR, MCR, FCR, TPR */
 
 	int (*save_irqcallback)(int);
 	void *hyp_timer;
@@ -1764,7 +1779,7 @@ static void hyperstone_reset(void)
 
 static void hyperstone_exit(void)
 {
-	// nothing to do
+	/* nothing to do */
 }
 
 static int hyperstone_execute(int cycles)
@@ -1853,8 +1868,9 @@ static offs_t hyperstone_dasm(char *buffer, offs_t pc)
 #endif
 }
 
-/* Opcodes */
-
+/**
+ * Opcodes
+ */
 static void hyperstone_chk(void)
 {
 	UINT32 addr = get_trap_addr(RANGE_ERROR);
@@ -1883,12 +1899,12 @@ static void hyperstone_chk(void)
 
 static void hyperstone_movd(void)
 {
-	if( DST_IS_PC ) // Rd denotes PC
+	if( DST_IS_PC ) /* Rd denotes PC */
 	{
-		// RET instruction
+		/* RET instruction */
 
 		UINT8 old_s, old_l;
-		INT8 difference; // really it's 7 bits
+		INT8 difference; /* really it's 7 bits */
 
 		if( SRC_IS_PC || SRC_IS_SR )
 		{
@@ -1904,7 +1920,7 @@ static void hyperstone_movd(void)
 			change_pc(PC);
 			SR = (SREGF & 0xffe00000) | ((SREG & 0x01) << 18 ) | (SREGF & 0x3ffff);
 
-			hyperstone.instruction_length = 0; // undefined
+			hyperstone.instruction_length = 0; /* undefined */
 
 			if( (!old_s && GET_S) || (!GET_S && !old_l && GET_L))
 			{
@@ -1920,7 +1936,7 @@ static void hyperstone_movd(void)
 			else if( difference < -64 )
 				difference = difference & 0x7f;
 
-			if( difference < 0 ) //else it's finished
+			if( difference < 0 ) /* else it's finished */
 			{
 				do
 				{
@@ -1932,10 +1948,10 @@ static void hyperstone_movd(void)
 			}
 		}
 
-		//TODO: no 1!
+		/* TODO: no 1! */
 		hyperstone_ICount -= 1;
 	}
-	else if( SRC_IS_SR ) // Rd doesn't denote PC and Rs denotes SR
+	else if( SRC_IS_SR ) /* Rd doesn't denote PC and Rs denotes SR */
 	{
 		SET_DREG(0);
 		SET_DREGF(0);
@@ -1944,7 +1960,7 @@ static void hyperstone_movd(void)
 
 		hyperstone_ICount -= 2;
 	}
-	else // Rd doesn't denote PC and Rs doesn't denote SR
+	else /* Rd doesn't denote PC and Rs doesn't denote SR */
 	{
 		UINT64 tmp;
 
@@ -1979,9 +1995,11 @@ static void hyperstone_divu(void)
 
 			if( SREG == 0 )
 			{
-				//Rd//Rdf -> undefined
-				//Z -> undefined
-				//N -> undefined
+				/*
+				 * Rd//Rdf -> undefined
+				 * Z -> undefined
+				 * N -> undefined
+				 */
 				UINT32 addr;
 				SET_V(1);
 				addr = get_trap_addr(RANGE_ERROR);
@@ -2028,9 +2046,11 @@ static void hyperstone_divs(void)
 
 			if( SREG == 0 || (DREG & 0x80000000) )
 			{
-				//Rd//Rdf -> undefined
-				//Z -> undefined
-				//N -> undefined
+				/*
+				 * Rd//Rdf -> undefined
+				 * Z -> undefined
+				 * N -> undefined
+				 */
 				UINT32 addr;
 				SET_V(1);
 				addr = get_trap_addr(RANGE_ERROR);
@@ -2065,7 +2085,7 @@ static void hyperstone_xm(void)
 	}
 	else
 	{
-		switch( current_regs.sub_type ) // x_code
+		switch( current_regs.sub_type ) /* x_code */
 		{
 			case 0:
 			case 1:
@@ -2149,9 +2169,11 @@ static void hyperstone_sums(void)
 	tmp = (INT64)((INT32)(SREG)) + (INT64)(EXTRA_S);
 	CHECK_VADD(SREG,EXTRA_S,tmp);
 
-//#if SETCARRYS
-//  CHECK_C(tmp);
-//#endif
+/*
+ * #if SETCARRYS
+ *   CHECK_C(tmp);
+ * #endif
+ */
 
 	res = (INT32)(SREG) + EXTRA_S;
 
@@ -2252,9 +2274,11 @@ static void hyperstone_adds(void)
 
 	CHECK_VADD(SREG,DREG,tmp);
 
-//#if SETCARRYS
-//  CHECK_C(tmp);
-//#endif
+/*
+ * #if SETCARRYS
+ *   CHECK_C(tmp);
+ * #endif
+ */
 
 	res = (INT32)(SREG) + (INT32)(DREG);
 
@@ -2320,7 +2344,7 @@ static void hyperstone_subc(void)
 	else
 	{
 		tmp = (UINT64)(DREG) - ((UINT64)(SREG) + (UINT64)(GET_C));
-		//CHECK!
+		/* CHECK! */
 		CHECK_VSUB(SREG + GET_C,DREG,tmp);
 	}
 
@@ -2385,9 +2409,11 @@ static void hyperstone_subs(void)
 
 	tmp = (INT64)((INT32)(DREG)) - (INT64)((INT32)(SREG));
 
-//#ifdef SETCARRYS
-//  CHECK_C(tmp);
-//#endif
+/*
+ * #ifdef SETCARRYS
+ *   CHECK_C(tmp);
+ * #endif
+ */
 
 	CHECK_VSUB(SREG,DREG,tmp);
 
@@ -2420,9 +2446,11 @@ static void hyperstone_addc(void)
 	{
 		tmp = (UINT64)(SREG) + (UINT64)(DREG) + (UINT64)(GET_C);
 
-		//CHECK!
-		//CHECK_VADD1: V = (DREG == 0x7FFF) && (C == 1);
-		//OVERFLOW = CHECK_VADD1(DREG, C, DREG+C) | CHECK_VADD(SREG, DREG+C, SREG+DREG+C)
+		/*
+		 * CHECK!
+		 * CHECK_VADD1: V = (DREG == 0x7FFF) && (C == 1);
+		 * OVERFLOW = CHECK_VADD1(DREG, C, DREG+C) | CHECK_VADD(SREG, DREG+C, SREG+DREG+C)
+		 */
 		/* check if DREG + GET_C overflows */
 
 		CHECK_VADD3(SREG,DREG,GET_C,tmp);
@@ -2486,9 +2514,11 @@ static void hyperstone_negs(void)
 	tmp = -(INT64)((INT32)(SREG));
 	CHECK_VSUB(SREG,0,tmp);
 
-//#if SETCARRYS
-//  CHECK_C(tmp);
-//#endif
+/*
+ * #if SETCARRYS
+ *   CHECK_C(tmp);
+ * #endif
+ */
 
 	res = -(INT32)(SREG);
 
@@ -2500,7 +2530,7 @@ static void hyperstone_negs(void)
 
 	hyperstone_ICount -= 1;
 
-	if( GET_V && !SRC_IS_SR ) //trap doesn't occur when source is SR
+	if( GET_V && !SRC_IS_SR ) /* trap doesn't occur when source is SR */
 	{
 		UINT32 addr = get_trap_addr(RANGE_ERROR);
 		execute_exception(addr);
@@ -2549,7 +2579,7 @@ static void hyperstone_movi(void)
 	SET_N( SIGN_BIT(EXTRA_U) );
 
 #if MISSIONCRAFT_FLAGS
-	SET_V(0); // or V undefined ?
+	SET_V(0); /* or V undefined ? */
 #endif
 
 	hyperstone_ICount -= 1;
@@ -2595,9 +2625,11 @@ static void hyperstone_addsi(void)
 	tmp = (INT64)(imm) + (INT64)((INT32)(DREG));
 	CHECK_VADD(imm,DREG,tmp);
 
-//#if SETCARRYS
-//  CHECK_C(tmp);
-//#endif
+/*
+ * #if SETCARRYS
+ *   CHECK_C(tmp);
+ * #endif
+ */
 
 	res = imm + (INT32)(DREG);
 
@@ -2623,7 +2655,7 @@ static void hyperstone_cmpbi(void)
 	{
 		if( N_VALUE == 31 )
 		{
-			imm = 0x7fffffff; // bit 31 = 0, others = 1
+			imm = 0x7fffffff; /* bit 31 = 0, others = 1 */
 		}
 		else
 		{
@@ -2649,7 +2681,7 @@ static void hyperstone_andni(void)
 	UINT32 imm;
 
 	if( N_VALUE == 31 )
-		imm = 0x7fffffff; // bit 31 = 0, others = 1
+		imm = 0x7fffffff; /* bit 31 = 0, others = 1 */
 	else
 		imm = EXTRA_U;
 
@@ -2715,7 +2747,7 @@ static void hyperstone_shrd(void)
 	UINT64 val;
 	UINT8 n = SREG & 0x1f;
 
-	// result undefined if Ls denotes the same register as Ld or Ldf
+	/* result undefined if Ls denotes the same register as Ld or Ldf */
 	if( SAME_SRC_DST || SAME_SRC_DSTF )
 	{
 		logerror("Denoted same registers in hyperstone_shrd. PC = %08X\n", PC);
@@ -2817,7 +2849,7 @@ static void hyperstone_sard(void)
 
 	n = SREG & 0x1f;
 
-	// result undefined if Ls denotes the same register as Ld or Ldf
+	/* result undefined if Ls denotes the same register as Ld or Ldf */
 	if( SAME_SRC_DST || SAME_SRC_DSTF )
 	{
 		logerror("Denoted same registers in hyperstone_sard. PC = %08X\n", PC);
@@ -2931,7 +2963,7 @@ static void hyperstone_shld(void)
 
 	n = SREG & 0x1f;
 
-	// result undefined if Ls denotes the same register as Ld or Ldf
+	/* result undefined if Ls denotes the same register as Ld or Ldf */
 	if( SAME_SRC_DST || SAME_SRC_DSTF )
 	{
 		logerror("Denoted same registers in hyperstone_shld. PC = %08X\n", PC);
@@ -3054,7 +3086,9 @@ static void hyperstone_rol(void)
 	hyperstone_ICount -= 1;
 }
 
-//TODO: add trap error
+/**
+ * TODO: add trap error
+ */
 static void hyperstone_ldxx1(void)
 {
 	UINT32 load;
@@ -3063,7 +3097,7 @@ static void hyperstone_ldxx1(void)
 	{
 		switch( current_regs.sub_type )
 		{
-			case 0: // LDBS.A
+			case 0: /* LDBS.A */
 
 				load = READ_B(EXTRA_S);
 				load |= (load & 0x80) ? 0xffffff00 : 0;
@@ -3071,7 +3105,7 @@ static void hyperstone_ldxx1(void)
 
 				break;
 
-			case 1: // LDBU.A
+			case 1: /* LDBU.A */
 
 				load = READ_B(EXTRA_S);
 				SET_SREG(load);
@@ -3082,7 +3116,7 @@ static void hyperstone_ldxx1(void)
 
 				load = READ_HW(EXTRA_S & ~1);
 
-				if( EXTRA_S & 1 ) // LDHS.A
+				if( EXTRA_S & 1 ) /* LDHS.A */
 				{
 					load |= (load & 0x8000) ? 0xffff0000 : 0;
 				}
@@ -3093,7 +3127,7 @@ static void hyperstone_ldxx1(void)
 
 			case 3:
 
-				if( (EXTRA_S & 3) == 3 )      // LDD.IOA
+				if( (EXTRA_S & 3) == 3 )      /* LDD.IOA */
 				{
 					load = IO_READ_W(EXTRA_S & ~3);
 					SET_SREG(load);
@@ -3101,14 +3135,14 @@ static void hyperstone_ldxx1(void)
 					load = IO_READ_W((EXTRA_S & ~3) + 4);
 					SET_SREGF(load);
 
-					hyperstone_ICount -= 1; // extra cycle
+					hyperstone_ICount -= 1; /* extra cycle */
 				}
-				else if( (EXTRA_S & 3) == 2 ) // LDW.IOA
+				else if( (EXTRA_S & 3) == 2 ) /* LDW.IOA */
 				{
 					load = IO_READ_W(EXTRA_S & ~3);
 					SET_SREG(load);
 				}
-				else if( (EXTRA_S & 3) == 1 ) // LDD.A
+				else if( (EXTRA_S & 3) == 1 ) /* LDD.A */
 				{
 					load = READ_W(EXTRA_S & ~1);
 					SET_SREG(load);
@@ -3116,9 +3150,9 @@ static void hyperstone_ldxx1(void)
 					load = READ_W((EXTRA_S & ~1) + 4);
 					SET_SREGF(load);
 
-					hyperstone_ICount -= 1; // extra cycle
+					hyperstone_ICount -= 1; /* extra cycle */
 				}
-				else                      // LDW.A
+				else                      /* LDW.A */
 				{
 					load = READ_W(EXTRA_S & ~1);
 					SET_SREG(load);
@@ -3131,7 +3165,7 @@ static void hyperstone_ldxx1(void)
 	{
 		switch( current_regs.sub_type )
 		{
-			case 0: // LDBS.D
+			case 0: /* LDBS.D */
 
 				load = READ_B(DREG + EXTRA_S);
 				load |= (load & 0x80) ? 0xffffff00 : 0;
@@ -3139,7 +3173,7 @@ static void hyperstone_ldxx1(void)
 
 				break;
 
-			case 1: // LDBU.D
+			case 1: /* LDBU.D */
 
 				load = READ_B(DREG + EXTRA_S);
 				SET_SREG(load);
@@ -3150,7 +3184,7 @@ static void hyperstone_ldxx1(void)
 
 				load = READ_HW(DREG + (EXTRA_S & ~1));
 
-				if( EXTRA_S & 1 ) // LDHS.D
+				if( EXTRA_S & 1 ) /* LDHS.D */
 				{
 					load |= (load & 0x8000) ? 0xffff0000 : 0;
 				}
@@ -3161,7 +3195,7 @@ static void hyperstone_ldxx1(void)
 
 			case 3:
 
-				if( (EXTRA_S & 3) == 3 )      // LDD.IOD
+				if( (EXTRA_S & 3) == 3 )      /* LDD.IOD */
 				{
 					load = IO_READ_W(DREG + (EXTRA_S & ~3));
 					SET_SREG(load);
@@ -3169,14 +3203,14 @@ static void hyperstone_ldxx1(void)
 					load = IO_READ_W(DREG + (EXTRA_S & ~3) + 4);
 					SET_SREGF(load);
 
-					hyperstone_ICount -= 1; // extra cycle
+					hyperstone_ICount -= 1; /* extra cycle */
 				}
-				else if( (EXTRA_S & 3) == 2 ) // LDW.IOD
+				else if( (EXTRA_S & 3) == 2 ) /* LDW.IOD */
 				{
 					load = IO_READ_W(DREG + (EXTRA_S & ~3));
 					SET_SREG(load);
 				}
-				else if( (EXTRA_S & 3) == 1 ) // LDD.D
+				else if( (EXTRA_S & 3) == 1 ) /* LDD.D */
 				{
 					load = READ_W(DREG + (EXTRA_S & ~1));
 					SET_SREG(load);
@@ -3184,9 +3218,9 @@ static void hyperstone_ldxx1(void)
 					load = READ_W(DREG + (EXTRA_S & ~1) + 4);
 					SET_SREGF(load);
 
-					hyperstone_ICount -= 1; // extra cycle
+					hyperstone_ICount -= 1; /* extra cycle */
 				}
-				else                      // LDW.D
+				else                      /* LDW.D */
 				{
 					load = READ_W(DREG + (EXTRA_S & ~1));
 					SET_SREG(load);
@@ -3211,7 +3245,7 @@ static void hyperstone_ldxx2(void)
 	{
 		switch( current_regs.sub_type )
 		{
-			case 0: // LDBS.N
+			case 0: /* LDBS.N */
 
 				if(SAME_SRC_DST)
 					ui_popup("LDBS.N denoted same regs @ %08X",PPC);
@@ -3225,7 +3259,7 @@ static void hyperstone_ldxx2(void)
 
 				break;
 
-			case 1: // LDBU.N
+			case 1: /* LDBU.N */
 
 				if(SAME_SRC_DST)
 					ui_popup("LDBU.N denoted same regs @ %08X",PPC);
@@ -3242,7 +3276,7 @@ static void hyperstone_ldxx2(void)
 
 				load = READ_HW(DREG);
 
-				if( EXTRA_S & 1 ) // LDHS.N
+				if( EXTRA_S & 1 ) /* LDHS.N */
 				{
 					load |= (load & 0x8000) ? 0xffff0000 : 0;
 
@@ -3259,7 +3293,7 @@ static void hyperstone_ldxx2(void)
 
 			case 3:
 
-				if( (EXTRA_S & 3) == 3 )      // LDW.S
+				if( (EXTRA_S & 3) == 3 )      /* LDW.S */
 				{
 					if(SAME_SRC_DST)
 						ui_popup("LDW.S denoted same regs @ %08X",PPC);
@@ -3272,13 +3306,13 @@ static void hyperstone_ldxx2(void)
 					if(!SAME_SRC_DST)
 						SET_DREG(DREG + (EXTRA_S & ~3));
 
-					hyperstone_ICount -= 2; // extra cycles
+					hyperstone_ICount -= 2; /* extra cycles */
 				}
-				else if( (EXTRA_S & 3) == 2 ) // Reserved
+				else if( (EXTRA_S & 3) == 2 ) /* Reserved */
 				{
 					logerror("Executed Reserved instruction in hyperstone_ldxx2. PC = %08X\n", PC);
 				}
-				else if( (EXTRA_S & 3) == 1 ) // LDD.N
+				else if( (EXTRA_S & 3) == 1 ) /* LDD.N */
 				{
 					if(SAME_SRC_DST || SAME_SRCF_DST)
 						ui_popup("LDD.N denoted same regs @ %08X",PPC);
@@ -3292,9 +3326,9 @@ static void hyperstone_ldxx2(void)
 					if(!SAME_SRC_DST && !SAME_SRCF_DST)
 						SET_DREG(DREG + (EXTRA_S & ~1));
 
-					hyperstone_ICount -= 1; // extra cycle
+					hyperstone_ICount -= 1; /* extra cycle */
 				}
-				else                      // LDW.N
+				else                      /* LDW.N */
 				{
 					if(SAME_SRC_DST)
 						ui_popup("LDW.N denoted same regs @ %08X",PPC);
@@ -3313,7 +3347,9 @@ static void hyperstone_ldxx2(void)
 	hyperstone_ICount -= 1;
 }
 
-//TODO: add trap error
+/**
+ * TODO: add trap error
+ */
 static void hyperstone_stxx1(void)
 {
 	if( SRC_IS_SR )
@@ -3323,14 +3359,14 @@ static void hyperstone_stxx1(void)
 	{
 		switch( current_regs.sub_type )
 		{
-			case 0: // STBS.A
+			case 0: /* STBS.A */
 
 				/* TODO: missing trap on range error */
 				WRITE_B(EXTRA_S, SREG & 0xff);
 
 				break;
 
-			case 1: // STBU.A
+			case 1: /* STBU.A */
 
 				WRITE_B(EXTRA_S, SREG & 0xff);
 
@@ -3345,25 +3381,25 @@ static void hyperstone_stxx1(void)
 
 			case 3:
 
-				if( (EXTRA_S & 3) == 3 )      // STD.IOA
+				if( (EXTRA_S & 3) == 3 )      /* STD.IOA */
 				{
 					IO_WRITE_W(EXTRA_S & ~3, SREG);
 					IO_WRITE_W((EXTRA_S & ~3) + 4, SREGF);
 
-					hyperstone_ICount -= 1; // extra cycle
+					hyperstone_ICount -= 1; /* extra cycle */
 				}
-				else if( (EXTRA_S & 3) == 2 ) // STW.IOA
+				else if( (EXTRA_S & 3) == 2 ) /* STW.IOA */
 				{
 					IO_WRITE_W(EXTRA_S & ~3, SREG);
 				}
-				else if( (EXTRA_S & 3) == 1 ) // STD.A
+				else if( (EXTRA_S & 3) == 1 ) /* STD.A */
 				{
 					WRITE_W(EXTRA_S & ~1, SREG);
 					WRITE_W((EXTRA_S & ~1) + 4, SREGF);
 
-					hyperstone_ICount -= 1; // extra cycle
+					hyperstone_ICount -= 1; /* extra cycle */
 				}
-				else                      // STW.A
+				else                      /* STW.A */
 				{
 					WRITE_W(EXTRA_S & ~1, SREG);
 				}
@@ -3375,14 +3411,14 @@ static void hyperstone_stxx1(void)
 	{
 		switch( current_regs.sub_type )
 		{
-			case 0: // STBS.D
+			case 0: /* STBS.D */
 
 				/* TODO: missing trap on range error */
 				WRITE_B(DREG + EXTRA_S, SREG & 0xff);
 
 				break;
 
-			case 1: // STBU.D
+			case 1: /* STBU.D */
 
 				WRITE_B(DREG + EXTRA_S, SREG & 0xff);
 
@@ -3397,25 +3433,25 @@ static void hyperstone_stxx1(void)
 
 			case 3:
 
-				if( (EXTRA_S & 3) == 3 )      // STD.IOD
+				if( (EXTRA_S & 3) == 3 )      /* STD.IOD */
 				{
 					IO_WRITE_W(DREG + (EXTRA_S & ~3), SREG);
 					IO_WRITE_W(DREG + (EXTRA_S & ~3) + 4, SREGF);
 
-					hyperstone_ICount -= 1; // extra cycle
+					hyperstone_ICount -= 1; /* extra cycle */
 				}
-				else if( (EXTRA_S & 3) == 2 ) // STW.IOD
+				else if( (EXTRA_S & 3) == 2 ) /* STW.IOD */
 				{
 					IO_WRITE_W(DREG + (EXTRA_S & ~3), SREG);
 				}
-				else if( (EXTRA_S & 3) == 1 ) // STD.D
+				else if( (EXTRA_S & 3) == 1 ) /* STD.D */
 				{
 					WRITE_W(DREG + (EXTRA_S & ~1), SREG);
 					WRITE_W(DREG + (EXTRA_S & ~1) + 4, SREGF);
 
-					hyperstone_ICount -= 1; // extra cycle
+					hyperstone_ICount -= 1; /* extra cycle */
 				}
-				else                      // STW.D
+				else                      /* STW.D */
 				{
 					WRITE_W(DREG + (EXTRA_S & ~1), SREG);
 				}
@@ -3440,7 +3476,7 @@ static void hyperstone_stxx2(void)
 	{
 		switch( current_regs.sub_type )
 		{
-			case 0: // STBS.N
+			case 0: /* STBS.N */
 
 				/* TODO: missing trap on range error */
 				WRITE_B(DREG, SREG & 0xff);
@@ -3448,7 +3484,7 @@ static void hyperstone_stxx2(void)
 
 				break;
 
-			case 1: // STBU.N
+			case 1: /* STBU.N */
 
 				WRITE_B(DREG, SREG & 0xff);
 				SET_DREG(DREG + EXTRA_S);
@@ -3465,7 +3501,7 @@ static void hyperstone_stxx2(void)
 
 			case 3:
 
-				if( (EXTRA_S & 3) == 3 )      // STW.S
+				if( (EXTRA_S & 3) == 3 )      /* STW.S */
 				{
 					if(DREG < SP)
 						WRITE_W(DREG, SREG);
@@ -3479,26 +3515,26 @@ static void hyperstone_stxx2(void)
 
 					SET_DREG(DREG + (EXTRA_S & ~3));
 
-					hyperstone_ICount -= 2; // extra cycles
+					hyperstone_ICount -= 2; /* extra cycles */
 
 				}
-				else if( (EXTRA_S & 3) == 2 ) // Reserved
+				else if( (EXTRA_S & 3) == 2 ) /* Reserved */
 				{
 					logerror("Executed Reserved instruction in hyperstone_stxx2. PC = %08X\n", PC);
 				}
-				else if( (EXTRA_S & 3) == 1 ) // STD.N
+				else if( (EXTRA_S & 3) == 1 ) /* STD.N */
 				{
 					WRITE_W(DREG, SREG);
 					SET_DREG(DREG + (EXTRA_S & ~1));
 
 					if( SAME_SRCF_DST )
-						WRITE_W(DREG + 4, SREGF + (EXTRA_S & ~1));  // because DREG == SREGF and DREG has been incremented
+						WRITE_W(DREG + 4, SREGF + (EXTRA_S & ~1));  /* because DREG == SREGF and DREG has been incremented */
 					else
 						WRITE_W(DREG + 4, SREGF);
 
-					hyperstone_ICount -= 1; // extra cycle
+					hyperstone_ICount -= 1; /* extra cycle */
 				}
-				else                      // STW.N
+				else                      /* STW.N */
 				{
 					WRITE_W(DREG, SREG);
 					SET_DREG(DREG + (EXTRA_S & ~1));
@@ -3590,7 +3626,7 @@ static void hyperstone_mulu(void)
 	UINT32 low_order, high_order;
 	UINT64 double_word;
 
-	// PC or SR aren't denoted, else result is undefined
+	/* PC or SR aren't denoted, else result is undefined */
 	if( SRC_IS_PC || SRC_IS_SR || DST_IS_PC || DST_IS_SR  )
 	{
 		logerror("Denoted PC or SR in hyperstone_mulu instruction. PC = %08X\n", PC);
@@ -3620,7 +3656,7 @@ static void hyperstone_muls(void)
 	UINT32 low_order, high_order;
 	INT64 double_word;
 
-	// PC or SR aren't denoted, else result is undefined
+	/* PC or SR aren't denoted, else result is undefined */
 	if( SRC_IS_PC || SRC_IS_SR || DST_IS_PC || DST_IS_SR  )
 	{
 		logerror("Denoted PC or SR in hyperstone_muls instruction. PC = %08X\n", PC);
@@ -3654,29 +3690,29 @@ static void hyperstone_set(void)
 	}
 	else if( DST_IS_SR )
 	{
-		//TODO: add fetch opcode when there's the pipeline
+		/* TODO: add fetch opcode when there's the pipeline */
 
-		//TODO: no 1!
+		/* TODO: no 1! */
 		hyperstone_ICount -= 1;
 	}
 	else
 	{
 		switch( n )
 		{
-			// SETADR
+			/* SETADR */
 			case 0:
 			{
 				UINT32 val;
 				val =  (SP & 0xfffffe00) | (GET_FP << 2);
 
-				//plus carry into bit 9
+				/* plus carry into bit 9 */
 				val += (( (SP & 0x100) && (SIGN_BIT(SR) == 0) ) ? 0x200 : 0);
 
 				SET_DREG(val);
 
 				break;
 			}
-			// Reserved
+			/* Reserved */
 			case 1:
 			case 16:
 			case 17:
@@ -3684,7 +3720,7 @@ static void hyperstone_set(void)
 				logerror("Used reserved N value (%d) in hyperstone_set. PC = %08X\n", n, PC);
 				break;
 
-			// SETxx
+			/* SETxx */
 			case 2:
 				SET_DREG(1);
 				break;
@@ -3994,14 +4030,14 @@ static void hyperstone_mul(void)
 {
 	UINT32 single_word;
 
-	// PC or SR aren't denoted, else result is undefined
+	/* PC or SR aren't denoted, else result is undefined */
 	if( SRC_IS_PC || SRC_IS_SR || DST_IS_PC || DST_IS_SR  )
 	{
 		logerror("Denoted PC or SR in hyperstone_mul instruction. PC = %08X\n", PC);
 	}
 	else
 	{
-		single_word = (SREG * DREG);// & 0xffffffff; // only the low-order word is taken
+		single_word = (SREG * DREG); /* & 0xffffffff; // only the low-order word is taken */
 
 		SET_DREG(single_word);
 
@@ -4101,17 +4137,17 @@ static void hyperstone_fcvtd(void)
 
 static void hyperstone_extend(void)
 {
-	//TODO: add locks, overflow error and other things
+	/* TODO: add locks, overflow error and other things */
 	UINT32 vals, vald;
 
 	vals = SREG;
 	vald = DREG;
 
-	switch( EXTRA_U ) // extended opcode
+	switch( EXTRA_U ) /* extended opcode */
 	{
-		// signed or unsigned multiplication, single word product
+		/* signed or unsigned multiplication, single word product */
 		case EMUL:
-		case 0x100: // used in "N" type cpu
+		case 0x100: /* used in "N" type cpu */
 		{
 			UINT32 result;
 
@@ -4120,7 +4156,7 @@ static void hyperstone_extend(void)
 
 			break;
 		}
-		// unsigned multiplication, double word product
+		/* unsigned multiplication, double word product */
 		case EMULU:
 		{
 			UINT64 result;
@@ -4133,7 +4169,7 @@ static void hyperstone_extend(void)
 
 			break;
 		}
-		// signed multiplication, double word product
+		/* signed multiplication, double word product */
 		case EMULS:
 		{
 			INT64 result;
@@ -4146,7 +4182,7 @@ static void hyperstone_extend(void)
 
 			break;
 		}
-		// signed multiply/add, single word product sum
+		/* signed multiply/add, single word product sum */
 		case EMAC:
 		{
 			INT32 result;
@@ -4156,7 +4192,7 @@ static void hyperstone_extend(void)
 
 			break;
 		}
-		// signed multiply/add, double word product sum
+		/* signed multiply/add, double word product sum */
 		case EMACD:
 		{
 			INT64 result;
@@ -4170,7 +4206,7 @@ static void hyperstone_extend(void)
 
 			break;
 		}
-		// signed multiply/substract, single word product difference
+		/* signed multiply/substract, single word product difference */
 		case EMSUB:
 		{
 			INT32 result;
@@ -4180,7 +4216,7 @@ static void hyperstone_extend(void)
 
 			break;
 		}
-		// signed multiply/substract, double word product difference
+		/* signed multiply/substract, double word product difference */
 		case EMSUBD:
 		{
 			INT64 result;
@@ -4194,7 +4230,7 @@ static void hyperstone_extend(void)
 
 			break;
 		}
-		// signed half-word multiply/add, single word product sum
+		/* signed half-word multiply/add, single word product sum */
 		case EHMAC:
 		{
 			INT32 result;
@@ -4204,7 +4240,7 @@ static void hyperstone_extend(void)
 
 			break;
 		}
-		// signed half-word multiply/add, double word product sum
+		/* signed half-word multiply/add, double word product sum */
 		case EHMACD:
 		{
 			INT64 result;
@@ -4218,7 +4254,7 @@ static void hyperstone_extend(void)
 
 			break;
 		}
-		// half-word complex multiply
+		/* half-word complex multiply */
 		case EHCMULD:
 		{
 			UINT32 result;
@@ -4231,7 +4267,7 @@ static void hyperstone_extend(void)
 
 			break;
 		}
-		// half-word complex multiply/add
+		/* half-word complex multiply/add */
 		case EHCMACD:
 		{
 			UINT32 result;
@@ -4244,8 +4280,10 @@ static void hyperstone_extend(void)
 
 			break;
 		}
-		// half-word (complex) add/substract
-		// Ls is not used and should denote the same register as Ld
+		/*
+		 * half-word (complex) add/substract
+		 * Ls is not used and should denote the same register as Ld
+		 */
 		case EHCSUMD:
 		{
 			UINT32 result;
@@ -4260,8 +4298,10 @@ static void hyperstone_extend(void)
 
 			break;
 		}
-		// half-word (complex) add/substract with fixed point adjustment
-		// Ls is not used and should denote the same register as Ld
+		/*
+		 * half-word (complex) add/substract with fixed point adjustment
+		 * Ls is not used and should denote the same register as Ld
+		 */
 		case EHCFFTD:
 		{
 			UINT32 result;
@@ -4276,8 +4316,10 @@ static void hyperstone_extend(void)
 
 			break;
 		}
-		// half-word (complex) add/substract with fixed point adjustment and shift
-		// Ls is not used and should denote the same register as Ld
+		/*
+		 * half-word (complex) add/substract with fixed point adjustment and shift
+		 * Ls is not used and should denote the same register as Ld
+		 */
 		case EHCFFTSD:
 		{
 			UINT32 result;
@@ -4297,7 +4339,7 @@ static void hyperstone_extend(void)
 			break;
 	}
 
-	hyperstone_ICount -= 1; //TODO: with the latency it can change
+	hyperstone_ICount -= 1; /* TODO: with the latency it can change */
 }
 
 static void hyperstone_do(void)
@@ -4324,8 +4366,10 @@ static void hyperstone_ldwp(void)
 {
 	SET_SREG(READ_W(DREG));
 
-	// post increment the destination register if it's different from the source one
-	// (needed by Hidden Catch)
+	/*
+	 * post increment the destination register if it's different from the source one
+	 * (needed by Hidden Catch)
+	 */
 	if(!(current_regs.src == current_regs.dst && S_BIT == LOCAL))
 		SET_DREG(DREG + 4);
 
@@ -4337,8 +4381,10 @@ static void hyperstone_lddp(void)
 	SET_SREG(READ_W(DREG));
 	SET_SREGF(READ_W(DREG + 4));
 
-	// post increment the destination register if it's different from the source one
-	// and from the "next source" one
+	/*
+	 * post increment the destination register if it's different from the source one
+	 * and from the "next source" one
+	 */
 	if(!(current_regs.src == current_regs.dst && S_BIT == LOCAL) &&	!SAME_SRCF_DST )
 	{
 		SET_DREG(DREG + 8);
@@ -4392,7 +4438,7 @@ static void hyperstone_stdp(void)
 	SET_DREG(DREG + 8);
 
 	if( SAME_SRCF_DST )
-		WRITE_W(DREG + 4, SREGF + 8); // because DREG == SREGF and DREG has been incremented
+		WRITE_W(DREG + 4, SREGF + 8); /* because DREG == SREGF and DREG has been incremented */
 	else
 		WRITE_W(DREG + 4, SREGF);
 
@@ -4415,7 +4461,7 @@ static void hyperstone_dbnv(void)
 	hyperstone_ICount -= 1;
 }
 
-static void hyperstone_dbe(void) //or DBZ
+static void hyperstone_dbe(void) /* or DBZ */
 {
 	if( GET_Z )
 		execute_dbr();
@@ -4423,7 +4469,7 @@ static void hyperstone_dbe(void) //or DBZ
 	hyperstone_ICount -= 1;
 }
 
-static void hyperstone_dbne(void) //or DBNZ
+static void hyperstone_dbne(void) /* or DBNZ */
 {
 	if( !GET_Z )
 		execute_dbr();
@@ -4431,7 +4477,7 @@ static void hyperstone_dbne(void) //or DBNZ
 	hyperstone_ICount -= 1;
 }
 
-static void hyperstone_dbc(void) //or DBST
+static void hyperstone_dbc(void) /* or DBST */
 {
 	if( GET_C )
 		execute_dbr();
@@ -4439,7 +4485,7 @@ static void hyperstone_dbc(void) //or DBST
 	hyperstone_ICount -= 1;
 }
 
-static void hyperstone_dbnc(void) //or DBHE
+static void hyperstone_dbnc(void) /* or DBHE */
 {
 	if( !GET_C )
 		execute_dbr();
@@ -4463,7 +4509,7 @@ static void hyperstone_dbht(void)
 	hyperstone_ICount -= 1;
 }
 
-static void hyperstone_dbn(void) //or DBLT
+static void hyperstone_dbn(void) /* or DBLT */
 {
 	if( GET_N )
 		execute_dbr();
@@ -4471,7 +4517,7 @@ static void hyperstone_dbn(void) //or DBLT
 	hyperstone_ICount -= 1;
 }
 
-static void hyperstone_dbnn(void) //or DBGE
+static void hyperstone_dbnn(void) /* or DBGE */
 {
 	if( !GET_N )
 		execute_dbr();
@@ -4502,7 +4548,7 @@ static void hyperstone_dbr(void)
 
 static void hyperstone_frame(void)
 {
-	INT8 difference; // really it's 7 bits
+	INT8 difference; /* really it's 7 bits */
 	UINT8 realfp = GET_FP - SRC_CODE;
 
 	SET_FP(realfp);
@@ -4517,7 +4563,7 @@ static void hyperstone_frame(void)
 	else if( difference < -64 )
 		difference = difference & 0x7f;
 
-	if( difference < 0 ) // else it's finished
+	if( difference < 0 ) /* else it's finished */
 	{
 		UINT8 tmp_flag;
 
@@ -4538,7 +4584,7 @@ static void hyperstone_frame(void)
 		}
 	}
 
-	//TODO: no 1!
+	/* TODO: no 1! */
 	hyperstone_ICount -= 1;
 }
 
@@ -4559,18 +4605,18 @@ static void hyperstone_call(void)
 
 	SET_FP(GET_FP + current_regs.dst);
 
-	SET_FL(6); //default value for call
+	SET_FL(6); /* default value for call */
 	SET_M(0);
 
 	PPC = PC;
-	PC = EXTRA_S; // const value
+	PC = EXTRA_S; /* const value */
 	change_pc(PC);
 
 	hyperstone.intblock = 2;
 
-	//TODO: add interrupt locks, errors, ....
+	/* TODO: add interrupt locks, errors, .... */
 
-	//TODO: no 1!
+	/* TODO: no 1! */
 	hyperstone_ICount -= 1;
 }
 
@@ -4590,7 +4636,7 @@ static void hyperstone_bnv(void)
 		hyperstone_ICount -= 1;
 }
 
-static void hyperstone_be(void) //or BZ
+static void hyperstone_be(void) /* or BZ */
 {
 	if( GET_Z )
 		execute_br();
@@ -4598,7 +4644,7 @@ static void hyperstone_be(void) //or BZ
 		hyperstone_ICount -= 1;
 }
 
-static void hyperstone_bne(void) //or BNZ
+static void hyperstone_bne(void) /* or BNZ */
 {
 	if( !GET_Z )
 		execute_br();
@@ -4606,7 +4652,7 @@ static void hyperstone_bne(void) //or BNZ
 		hyperstone_ICount -= 1;
 }
 
-static void hyperstone_bc(void) //or BST
+static void hyperstone_bc(void) /* or BST */
 {
 	if( GET_C )
 		execute_br();
@@ -4614,7 +4660,7 @@ static void hyperstone_bc(void) //or BST
 		hyperstone_ICount -= 1;
 }
 
-static void hyperstone_bnc(void) //or BHE
+static void hyperstone_bnc(void) /* or BHE */
 {
 	if( !GET_C )
 		execute_br();
@@ -4638,7 +4684,7 @@ static void hyperstone_bht(void)
 		hyperstone_ICount -= 1;
 }
 
-static void hyperstone_bn(void) //or BLT
+static void hyperstone_bn(void) /* or BLT */
 {
 	if( GET_N )
 		execute_br();
@@ -4646,7 +4692,7 @@ static void hyperstone_bn(void) //or BLT
 		hyperstone_ICount -= 1;
 }
 
-static void hyperstone_bnn(void) //or BGE
+static void hyperstone_bnn(void) /* or BGE */
 {
 	if( !GET_N )
 		execute_br();
@@ -4763,15 +4809,11 @@ static void hyperstone_trap(void)
 }
 
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void hyperstone_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 
 		case CPUINFO_INT_PC:
 		case CPUINFO_INT_REGISTER + E132XS_PC:			PC = info->i; change_pc(PC);			break;
@@ -4899,15 +4941,11 @@ static void hyperstone_set_info(UINT32 state, union cpuinfo *info)
 	}
 }
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void hyperstone_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(hyperstone_regs);		break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 8;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -5045,7 +5083,7 @@ void hyperstone_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + E132XS_L62:			info->i =  hyperstone.local_regs[62];		break;
 		case CPUINFO_INT_REGISTER + E132XS_L63:			info->i =  hyperstone.local_regs[63];		break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = hyperstone_set_info;		break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = hyperstone_get_context;	break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = hyperstone_set_context;	break;
@@ -5062,7 +5100,7 @@ void hyperstone_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_DATA:    info->internal_map = 0; break;
 		case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_IO:      info->internal_map = 0; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Hyperstone CPU"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "0.9"); break;
 		case CPUINFO_STR_CORE_FILE:						strcpy(info->s = cpuintrf_temp_str(), __FILE__); break;
@@ -5216,10 +5254,10 @@ void e116t_get_info(UINT32 state, union cpuinfo *info)
 
 		case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_PROGRAM: info->internal_map = &construct_map_e116_4k_iram_map; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_INIT:							info->init = e116_init;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "E1-16T"); break;
 
 		default:
@@ -5239,10 +5277,10 @@ void e116xt_get_info(UINT32 state, union cpuinfo *info)
 
 		case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_PROGRAM: info->internal_map = &construct_map_e116_8k_iram_map; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_INIT:							info->init = e116_init;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "E1-16XT"); break;
 
 		default:
@@ -5262,10 +5300,10 @@ void e116xs_get_info(UINT32 state, union cpuinfo *info)
 
 		case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_PROGRAM: info->internal_map = &construct_map_e116_16k_iram_map; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_INIT:							info->init = e116_init;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "E1-16XS"); break;
 
 		default:
@@ -5285,10 +5323,10 @@ void e116xsr_get_info(UINT32 state, union cpuinfo *info)
 
 		case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_PROGRAM: info->internal_map = &construct_map_e116_16k_iram_map; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_INIT:							info->init = e116_init;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "E1-16XSR"); break;
 
 		default:
@@ -5308,10 +5346,10 @@ void e132n_get_info(UINT32 state, union cpuinfo *info)
 
 		case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_PROGRAM: info->internal_map = &construct_map_e132_4k_iram_map; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_INIT:							info->init = e132_init;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "E1-32N"); break;
 
 		default:
@@ -5331,10 +5369,10 @@ void e132t_get_info(UINT32 state, union cpuinfo *info)
 
 		case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_PROGRAM: info->internal_map = &construct_map_e132_4k_iram_map; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_INIT:							info->init = e132_init;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "E1-32T"); break;
 
 		default:
@@ -5354,10 +5392,10 @@ void e132xn_get_info(UINT32 state, union cpuinfo *info)
 
 		case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_PROGRAM: info->internal_map = &construct_map_e132_8k_iram_map; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_INIT:							info->init = e132_init;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "E1-32XN"); break;
 
 		default:
@@ -5377,10 +5415,10 @@ void e132xt_get_info(UINT32 state, union cpuinfo *info)
 
 		case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_PROGRAM: info->internal_map = &construct_map_e132_8k_iram_map; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_INIT:							info->init = e132_init;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "E1-32XT"); break;
 
 		default:
@@ -5400,10 +5438,10 @@ void e132xs_get_info(UINT32 state, union cpuinfo *info)
 
 		case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_PROGRAM: info->internal_map = &construct_map_e132_16k_iram_map; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_INIT:							info->init = e132_init;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "E1-32XS"); break;
 
 		default:
@@ -5423,10 +5461,10 @@ void e132xsr_get_info(UINT32 state, union cpuinfo *info)
 
 		case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_PROGRAM: info->internal_map = &construct_map_e132_16k_iram_map; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_INIT:							info->init = e132_init;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "E1-32XSR"); break;
 
 		default:
@@ -5446,10 +5484,10 @@ void gms30c2116_get_info(UINT32 state, union cpuinfo *info)
 
 		case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_PROGRAM: info->internal_map = &construct_map_e116_4k_iram_map; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_INIT:							info->init = e116_init;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "GMS30C2116"); break;
 
 		default:
@@ -5469,10 +5507,10 @@ void gms30c2132_get_info(UINT32 state, union cpuinfo *info)
 
 		case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_PROGRAM: info->internal_map = &construct_map_e132_4k_iram_map; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_INIT:							info->init = e132_init;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "GMS30C2132"); break;
 
 		default:
@@ -5492,10 +5530,10 @@ void gms30c2216_get_info(UINT32 state, union cpuinfo *info)
 
 		case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_PROGRAM: info->internal_map = &construct_map_e116_8k_iram_map; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_INIT:							info->init = e116_init;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "GMS30C2216"); break;
 
 		default:
@@ -5515,10 +5553,10 @@ void gms30c2232_get_info(UINT32 state, union cpuinfo *info)
 
 		case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_PROGRAM: info->internal_map = &construct_map_e132_8k_iram_map; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_INIT:							info->init = e132_init;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "GMS30C2232"); break;
 
 		default:

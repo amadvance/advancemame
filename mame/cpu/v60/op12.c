@@ -17,9 +17,7 @@ static UINT32 f12Op1, f12Op2;
 static UINT8 f12Flag1, f12Flag2;
 
 
-/*
- *  Macro to access data in operands decoded with ReadAMAddress()
- */
+/* Macro to access data in operands decoded with ReadAMAddress() */
 
 #define F12LOADOPBYTE(num)			  \
 	if (f12Flag##num)								\
@@ -80,13 +78,15 @@ static UINT8 f12Flag1, f12Flag2;
 
 static UINT8 if12;
 
-// Decode the first operand of the instruction and prepare
-// writing to the second operand.
+/**
+ * Decode the first operand of the instruction and prepare
+ * writing to the second operand.
+ */
 static void F12DecodeFirstOperand(UINT32 (*DecodeOp1)(void), UINT8 dim1)
 {
 	if12 = OpRead8(PC + 1);
 
-	// Check if F1 or F2
+	/* Check if F1 or F2 */
 	if (if12 & 0x80)
 	{
 		modDim = dim1;
@@ -98,7 +98,7 @@ static void F12DecodeFirstOperand(UINT32 (*DecodeOp1)(void), UINT8 dim1)
 	}
 	else
 	{
-		// Check D flag
+		/* Check D flag */
 		if (if12 & 0x20)
 		{
 			modDim = dim1;
@@ -142,7 +142,7 @@ static void F12WriteSecondOperand(UINT8 dim2)
 {
 	modDim = dim2;
 
-	// Check if F1 or F2
+	/* Check if F1 or F2 */
 	if (if12 & 0x80)
 	{
 		modM = if12 & 0x20;
@@ -152,7 +152,7 @@ static void F12WriteSecondOperand(UINT8 dim2)
 	}
 	else
 	{
-		// Check D flag
+		/* Check D flag */
 		if (if12 & 0x20)
 		{
 			switch (dim2)
@@ -182,12 +182,14 @@ static void F12WriteSecondOperand(UINT8 dim2)
 
 
 
-// Decode both format 1/2 operands
+/**
+ * Decode both format 1/2 operands
+ */
 static void F12DecodeOperands(UINT32 (*DecodeOp1)(void), UINT8 dim1, UINT32 (*DecodeOp2)(void), UINT8 dim2)
 {
 	UINT8 _if12 = OpRead8(PC + 1);
 
-	// Check if F1 or F2
+	/* Check if F1 or F2 */
 	if (_if12 & 0x80)
 	{
 		modDim = dim1;
@@ -206,7 +208,7 @@ static void F12DecodeOperands(UINT32 (*DecodeOp1)(void), UINT8 dim1, UINT32 (*De
 	}
 	else
 	{
-		// Check D flag
+		/* Check D flag */
 		if (_if12 & 0x20)
 		{
 			if (DecodeOp2==ReadAMAddress)
@@ -425,7 +427,7 @@ static UINT32 opCHKAR(void)
 {
 	F12DecodeOperands(ReadAM,0,ReadAM,0);
 
-	// No MMU and memory permissions yet @@@
+	/* No MMU and memory permissions yet @@@ */
 	_Z = 1;
 	_CY = 0;
 	_S = 0;
@@ -437,7 +439,7 @@ static UINT32 opCHKAW(void)
 {
 	F12DecodeOperands(ReadAM,0,ReadAM,0);
 
-	// No MMU and memory permissions yet @@@
+	/* No MMU and memory permissions yet @@@ */
 	_Z = 1;
 	_CY = 0;
 	_S = 0;
@@ -449,7 +451,7 @@ static UINT32 opCHKAE(void)
 {
 	F12DecodeOperands(ReadAM,0,ReadAM,0);
 
-	// No MMU and memory permissions yet @@@
+	/* No MMU and memory permissions yet @@@ */
 	_Z = 1;
 	_CY = 0;
 	_S = 0;
@@ -807,14 +809,14 @@ static UINT32 opLDTASK(void)
 
 	v60ReloadStack();
 
-	// 31 registers supported, _not_ 32
+	/* 31 registers supported, _not_ 32 */
 	for(i=0; i<31; i++)
 		if(f12Op1 & (1<<i)) {
 			v60.reg[i] = MemRead32(f12Op2);
 			f12Op2 += 4;
 		}
 
-	// #### Ignore the virtual addressing crap.
+	/* Ignore the virtual addressing crap. */
 
 	F12END();
 }
@@ -927,8 +929,10 @@ static UINT32 opMOVTHB(void)
 	F12DecodeFirstOperand(ReadAM,1);
 	modWriteValB = (UINT8)(f12Op1&0xFF);
 
-	// Check for overflow: the truncated bits must match the sign
-	//  of the result, otherwise overflow
+	/*
+	 * Check for overflow: the truncated bits must match the sign
+	 *  of the result, otherwise overflow
+	 */
 	if (((modWriteValB&0x80)==0x80 && ((f12Op1&0xFF00)==0xFF00)) ||
 		  ((modWriteValB&0x80)==0 && ((f12Op1&0xFF00)==0x0000)))
 		_OV = 0;
@@ -944,8 +948,10 @@ static UINT32 opMOVTWB(void)
 	F12DecodeFirstOperand(ReadAM,2);
 	modWriteValB = (UINT8)(f12Op1&0xFF);
 
-	// Check for overflow: the truncated bits must match the sign
-	//  of the result, otherwise overflow
+	/*
+	 * Check for overflow: the truncated bits must match the sign
+	 *  of the result, otherwise overflow
+	 */
 	if (((modWriteValB&0x80)==0x80 && ((f12Op1&0xFFFFFF00)==0xFFFFFF00)) ||
 		  ((modWriteValB&0x80)==0 && ((f12Op1&0xFFFFFF00)==0x00000000)))
 		_OV = 0;
@@ -961,8 +967,10 @@ static UINT32 opMOVTWH(void)
 	F12DecodeFirstOperand(ReadAM,2);
 	modWriteValH = (UINT16)(f12Op1&0xFFFF);
 
-	// Check for overflow: the truncated bits must match the sign
-	//  of the result, otherwise overflow
+	/*
+	 * Check for overflow: the truncated bits must match the sign
+	 *  of the result, otherwise overflow
+	 */
 	if (((modWriteValH&0x8000)==0x8000 && ((f12Op1&0xFFFF0000)==0xFFFF0000)) ||
 		  ((modWriteValH&0x8000)==0 && ((f12Op1&0xFFFF0000)==0x00000000)))
 		_OV = 0;
@@ -1006,7 +1014,7 @@ static UINT32 opMULB(void)
 
 	F12LOADOP2BYTE();
 
-	// @@@ OV not set!!
+	/* @@@ OV not set!! */
 	tmp=(INT8)appb * (INT32)(INT8)f12Op1;
 	appb = tmp;
 	_Z = (appb == 0);
@@ -1025,7 +1033,7 @@ static UINT32 opMULH(void)
 
 	F12LOADOP2HALF();
 
-	// @@@ OV not set!!
+	/* @@@ OV not set!! */
 	tmp=(INT16)apph * (INT32)(INT16)f12Op1;
 	apph = tmp;
 	_Z = (apph == 0);
@@ -1044,7 +1052,7 @@ static UINT32 opMULW(void)
 
 	F12LOADOP2WORD();
 
-	// @@@ OV not set!!
+	/* @@@ OV not set!! */
 	tmp=(INT32)appw * (INT64)(INT32)f12Op1;
 	appw = tmp;
 	_Z = (appw == 0);
@@ -1063,7 +1071,7 @@ static UINT32 opMULUB(void)
 
 	F12LOADOP2BYTE();
 
-	// @@@ OV not set!!
+	/* @@@ OV not set!! */
 	tmp = appb * (UINT8)f12Op1;
 	appb = tmp;
 	_Z = (appb == 0);
@@ -1082,7 +1090,7 @@ static UINT32 opMULUH(void)
 
 	F12LOADOP2HALF();
 
-	// @@@ OV not set!!
+	/* @@@ OV not set!! */
 	tmp=apph * (UINT16)f12Op1;
 	apph = tmp;
 	_Z = (apph == 0);
@@ -1101,7 +1109,7 @@ static UINT32 opMULUW(void)
 
 	F12LOADOP2WORD();
 
-	// @@@ OV not set!!
+	/* @@@ OV not set!! */
 	tmp=(UINT64)appw * (UINT64)f12Op1;
 	appw = tmp;
 	_Z = (appw == 0);
@@ -1648,7 +1656,7 @@ static UINT32 opSETF(void)
 {
 	F12DecodeFirstOperand(ReadAM,0);
 
-	// Normalize the flags
+	/* Normalize the flags */
 	NORMALIZEFLAGS();
 
 	switch (f12Op1 & 0xF)
@@ -1723,18 +1731,18 @@ static UINT32 opSETF(void)
 }
 
 /*
-#define SHIFTLEFT_OY(val, count, bitsize) \
-{\
-    UINT32 tmp = ((val) >> (bitsize-1)) & 1; \
-    tmp <<= count; \
-    tmp -= 1; \
-    tmp <<= (bitsize - (count)); \
-    _OV = (((val) & tmp) != tmp); \
-    _CY = (((val) & (1 << (count-1))) != 0); \
-}
-*/
+ * #define SHIFTLEFT_OY(val, count, bitsize) \
+ * {\
+ *     UINT32 tmp = ((val) >> (bitsize-1)) & 1; \
+ *     tmp <<= count; \
+ *     tmp -= 1; \
+ *     tmp <<= (bitsize - (count)); \
+ *     _OV = (((val) & tmp) != tmp); \
+ *     _CY = (((val) & (1 << (count-1))) != 0); \
+ * }
+ */
 
-// During the shift, the overflow is set if the sign bit changes at any point during the shift
+/* During the shift, the overflow is set if the sign bit changes at any point during the shift */
 #define SHIFTLEFT_OV(val, count, bitsize) \
 {\
 	UINT32 tmp; \
@@ -1773,7 +1781,7 @@ static UINT32 opSHAB(void)
 
 	count=(INT8)(f12Op1&0xFF);
 
-	// Special case: destination unchanged, flags set
+	/* Special case: destination unchanged, flags set */
 	if (count == 0)
 	{
 		_CY = _OV = 0;
@@ -1783,16 +1791,16 @@ static UINT32 opSHAB(void)
 	{
 		SHIFTLEFT_OV(appb, count, 8);
 
-		// @@@ Undefined what happens to CY when count >= bitsize
+		/* @@@ Undefined what happens to CY when count >= bitsize */
 		SHIFTLEFT_CY(appb, count, 8);
 
-		// do the actual shift...
+		/* do the actual shift... */
 		if (count >= 8)
 			appb = 0;
 		else
 			appb <<= count;
 
-		// and set zero and sign
+		/* and set zero and sign */
 		SetSZPF_Byte(appb);
 	}
 	else
@@ -1826,7 +1834,7 @@ static UINT32 opSHAH(void)
 
 	count=(INT8)(f12Op1&0xFF);
 
-	// Special case: destination unchanged, flags set
+	/* Special case: destination unchanged, flags set */
 	if (count == 0)
 	{
 		_CY = _OV = 0;
@@ -1836,16 +1844,16 @@ static UINT32 opSHAH(void)
 	{
 		SHIFTLEFT_OV(apph, count, 16);
 
-		// @@@ Undefined what happens to CY when count >= bitsize
+		/* @@@ Undefined what happens to CY when count >= bitsize */
 		SHIFTLEFT_CY(apph, count, 16);
 
-		// do the actual shift...
+		/* do the actual shift... */
 		if (count >= 16)
 			apph = 0;
 		else
 			apph <<= count;
 
-		// and set zero and sign
+		/* and set zero and sign */
 		SetSZPF_Word(apph);
 	}
 	else
@@ -1879,7 +1887,7 @@ static UINT32 opSHAW(void)
 
 	count=(INT8)(f12Op1&0xFF);
 
-	// Special case: destination unchanged, flags set
+	/* Special case: destination unchanged, flags set */
 	if (count == 0)
 	{
 		_CY = _OV = 0;
@@ -1889,16 +1897,16 @@ static UINT32 opSHAW(void)
 	{
 		SHIFTLEFT_OV(appw, count, 32);
 
-		// @@@ Undefined what happens to CY when count >= bitsize
+		/* @@@ Undefined what happens to CY when count >= bitsize */
 		SHIFTLEFT_CY(appw, count, 32);
 
-		// do the actual shift...
+		/* do the actual shift... */
 		if (count >= 32)
 			appw = 0;
 		else
 			appw <<= count;
 
-		// and set zero and sign
+		/* and set zero and sign */
 		SetSZPF_Long(appw);
 	}
 	else
@@ -1935,36 +1943,40 @@ static UINT32 opSHLB(void) /* TRUSTED */
 	count=(INT8)(f12Op1&0xFF);
 	if (count>0)
 	{
-		// left shift flags:
-		// carry gets the last bit shifted out,
-		// overflow is always CLEARed
+		/*
+		 * left shift flags:
+		 * carry gets the last bit shifted out,
+		 * overflow is always CLEARed
+		 */
 
-		_OV = 0;	// default to no overflow
+		_OV = 0;	/* default to no overflow */
 
-		// now handle carry
+		/* now handle carry */
 		tmp = appb & 0xff;
 		tmp <<= count;
-		SetCFB(tmp);	// set carry properly
+		SetCFB(tmp);	/* set carry properly */
 
-		// do the actual shift...
+		/* do the actual shift... */
 		appb <<= count;
 
-		// and set zero and sign
+		/* and set zero and sign */
 		SetSZPF_Byte(appb);
 	}
 	else
 	{
 		if (count == 0)
 		{
-			// special case: clear carry and overflow, do nothing else
+			/* special case: clear carry and overflow, do nothing else */
 			_CY = _OV = 0;
-			SetSZPF_Byte(appb);	// doc. is unclear if this is true...
+			SetSZPF_Byte(appb);	/* doc. is unclear if this is true... */
 		}
 		else
 		{
-			// right shift flags:
-			// carry = last bit shifted out
-			// overflow always cleared
+			/*
+			 * right shift flags:
+			 * carry = last bit shifted out
+			 * overflow always cleared
+			 */
 			tmp = appb & 0xff;
 			tmp >>= ((-count)-1);
 			_CY = (UINT8)(tmp & 0x1);
@@ -1993,36 +2005,40 @@ static UINT32 opSHLH(void) /* TRUSTED */
 	count=(INT8)(f12Op1&0xFF);
 	if (count>0)
 	{
-		// left shift flags:
-		// carry gets the last bit shifted out,
-		// overflow is always CLEARed
+		/*
+		 * left shift flags:
+		 * carry gets the last bit shifted out,
+		 * overflow is always CLEARed
+		 */
 
 		_OV = 0;
 
-		// now handle carry
+		/* now handle carry */
 		tmp = apph & 0xffff;
 		tmp <<= count;
-		SetCFW(tmp);	// set carry properly
+		SetCFW(tmp);	/* set carry properly */
 
-		// do the actual shift...
+		/* do the actual shift... */
 		apph <<= count;
 
-		// and set zero and sign
+		/* and set zero and sign */
 		SetSZPF_Word(apph);
 	}
 	else
 	{
 		if (count == 0)
 		{
-			// special case: clear carry and overflow, do nothing else
+			/* special case: clear carry and overflow, do nothing else */
 			_CY = _OV = 0;
-			SetSZPF_Word(apph);	// doc. is unclear if this is true...
+			SetSZPF_Word(apph);	/* doc. is unclear if this is true... */
 		}
 		else
 		{
-			// right shift flags:
-			// carry = last bit shifted out
-			// overflow always cleared
+			/*
+			 * right shift flags:
+			 * carry = last bit shifted out
+			 * overflow always cleared
+			 */
 			tmp = apph & 0xffff;
 			tmp >>= ((-count)-1);
 			_CY = (UINT8)(tmp & 0x1);
@@ -2051,36 +2067,40 @@ static UINT32 opSHLW(void) /* TRUSTED */
 	count=(INT8)(f12Op1&0xFF);
 	if (count>0)
 	{
-		// left shift flags:
-		// carry gets the last bit shifted out,
-		// overflow is always CLEARed
+		/*
+		 * left shift flags:
+		 * carry gets the last bit shifted out,
+		 * overflow is always CLEARed
+		 */
 
 		_OV = 0;
 
-		// now handle carry
+		/* now handle carry */
 		tmp = appw & 0xffffffff;
 		tmp <<= count;
-		SetCFL(tmp);	// set carry properly
+		SetCFL(tmp);	/* set carry properly */
 
-		// do the actual shift...
+		/* do the actual shift... */
 		appw <<= count;
 
-		// and set zero and sign
+		/* and set zero and sign */
 		SetSZPF_Long(appw);
 	}
 	else
 	{
 		if (count == 0)
 		{
-			// special case: clear carry and overflow, do nothing else
+			/* special case: clear carry and overflow, do nothing else */
 			_CY = _OV = 0;
-			SetSZPF_Long(appw);	// doc. is unclear if this is true...
+			SetSZPF_Long(appw);	/* doc. is unclear if this is true... */
 		}
 		else
 		{
-			// right shift flags:
-			// carry = last bit shifted out
-			// overflow always cleared
+			/*
+			 * right shift flags:
+			 * carry = last bit shifted out
+			 * overflow always cleared
+			 */
 			tmp = (UINT64)(appw & 0xffffffff);
 			tmp >>= ((-count)-1);
 			_CY = (UINT8)(tmp & 0x1);

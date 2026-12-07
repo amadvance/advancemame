@@ -1,150 +1,140 @@
 // license:BSD-3-Clause
 // copyright-holders:Alex Pasadyn, Howie Cohen, Frank Palazzolo, Ernesto Corvi, Aaron Giles
-/*************************************************************************
-
-    Sega Z80-3D system
-
-    driver by Alex Pasadyn, Howie Cohen, Frank Palazzolo, Ernesto Corvi,
-    and Aaron Giles
-
-    Games supported:
-        * Turbo
-        * Subroc 3D
-        * Buck Rogers: Planet of Zoom
-
-**************************************************************************
-    TURBO
-**************************************************************************
-
-    Memory Map:  ( * not complete * )
-
-    Address Range:  R/W:     Function:
-    --------------------------------------------------------------------------
-    0000 - 5fff     R        Program ROM
-    a000 - a0ff     W        Sprite RAM
-    a800 - a803     W        Lamps / Coin Meters
-    b000 - b1ff     R/W      Collision RAM
-    e000 - e7ff     R/W      character RAM
-    f000 - f7ff     R/W      RAM
-    f202                     coinage 2
-    f205                     coinage 1
-    f800 - f803     R/W      road drawing
-    f900 - f903     R/W      road drawing
-    fa00 - fa03     R/W      sound
-    fb00 - fb03     R/W      x,DS2,x,x
-    fc00 - fc01     R        DS1,x
-    fc00 - fc01     W        score
-    fd00            R        Coin Inputs, etc.
-    fe00            R        DS3,x
-
-    Switch settings:
-    Notes:
-        1) Facing the CPU board, with the two large IDC connectors at
-           the top of the board, and the large and small IDC
-           connectors at the bottom, DIP switch #1 is upper right DIP
-           switch, DIP switch #2 is the DIP switch to the right of it.
-
-        2) Facing the Sound board, with the IDC connector at the
-           bottom of the board, DIP switch #3 (4 bank) can be seen.
-    ----------------------------------------------------------------------------
-
-    Option     (DIP Swtich #1) | SW1 | SW2 | SW3 | SW4 | SW5 | SW6 | SW7 | SW8 |
-     --------------------------|-----|-----|-----|-----|-----|-----|-----|-----|
-    1 Car On Extended Play     | ON  | ON  |     |     |     |     |     |     |
-    2 Car On Extended Play     | OFF | ON  |     |     |     |     |     |     |
-    3 Car On Extended Play     | ON  | OFF |     |     |     |     |     |     |
-    4 Car On Extended Play     | OFF | OFF |     |     |     |     |     |     |
-     --------------------------|-----|-----|-----|-----|-----|-----|-----|-----|
-    Game Time Adjustable       |     |     | ON  |     |     |     |     |     |
-    Game Time Fixed (55 Sec.)  |     |     | OFF |     |     |     |     |     |
-     --------------------------|-----|-----|-----|-----|-----|-----|-----|-----|
-    Hard Game Difficulty       |     |     |     | ON  |     |     |     |     |
-    Easy Game Difficulty       |     |     |     | OFF |     |     |     |     |
-     --------------------------|-----|-----|-----|-----|-----|-----|-----|-----|
-    Normal Game Mode           |     |     |     |     | ON  |     |     |     |
-    No Collisions (cheat)      |     |     |     |     | OFF |     |     |     |
-     --------------------------|-----|-----|-----|-----|-----|-----|-----|-----|
-    Initial Entry Off (?)      |     |     |     |     |     | ON  |     |     |
-    Initial Entry On  (?)      |     |     |     |     |     | OFF |     |     |
-     --------------------------|-----|-----|-----|-----|-----|-----|-----|-----|
-    Not Used                   |     |     |     |     |     |     |  X  |  X  |
-    ---------------------------------------------------------------------------
-
-    Option     (DIP Swtich #2) | SW1 | SW2 | SW3 | SW4 | SW5 | SW6 | SW7 | SW8 |
-    --------------------------|-----|-----|-----|-----|-----|-----|-----|-----|
-    60 Seconds Game Time       | ON  | ON  |     |     |     |     |     |     |
-    70 Seconds Game Time       | OFF | ON  |     |     |     |     |     |     |
-    80 Seconds Game Time       | ON  | OFF |     |     |     |     |     |     |
-    90 Seconds Game Time       | OFF | OFF |     |     |     |     |     |     |
-     --------------------------|-----|-----|-----|-----|-----|-----|-----|-----|
-    Slot 1   1 Coin  1 Credit  |     |     | ON  | ON  | ON  |     |     |     |
-    Slot 1   1 Coin  2 Credits |     |     | OFF | ON  | ON  |     |     |     |
-    Slot 1   1 Coin  3 Credits |     |     | ON  | OFF | ON  |     |     |     |
-    Slot 1   1 Coin  6 Credits |     |     | OFF | OFF | ON  |     |     |     |
-    Slot 1   2 Coins 1 Credit  |     |     | ON  | ON  | OFF |     |     |     |
-    Slot 1   3 Coins 1 Credit  |     |     | OFF | ON  | OFF |     |     |     |
-    Slot 1   4 Coins 1 Credit  |     |     | ON  | OFF | OFF |     |     |     |
-    Slot 1   1 Coin  1 Credit  |     |     | OFF | OFF | OFF |     |     |     |
-     --------------------------|-----|-----|-----|-----|-----|-----|-----|-----|
-    Slot 2   1 Coin  1 Credit  |     |     |     |     |     | ON  | ON  | ON  |
-    Slot 2   1 Coin  2 Credits |     |     |     |     |     | OFF | ON  | ON  |
-    Slot 2   1 Coin  3 Credits |     |     |     |     |     | ON  | OFF | ON  |
-    Slot 2   1 Coin  6 Credits |     |     |     |     |     | OFF | OFF | ON  |
-    Slot 2   2 Coins 1 Credit  |     |     |     |     |     | ON  | ON  | OFF |
-    Slot 2   3 Coins 1 Credit  |     |     |     |     |     | OFF | ON  | OFF |
-    Slot 2   4 Coins 1 Credit  |     |     |     |     |     | ON  | OFF | OFF |
-    Slot 2   1 Coins 1 Credit  |     |     |     |     |     | OFF | OFF | OFF |
-    ---------------------------------------------------------------------------
-
-    Option     (DIP Swtich #3) | SW1 | SW2 | SW3 | SW4 |
-     --------------------------|-----|-----|-----|-----|
-    Not Used                   |  X  |  X  |     |     |
-     --------------------------|-----|-----|-----|-----|
-    Digital (LED) Tachometer   |     |     | ON  |     |
-    Analog (Meter) Tachometer  |     |     | OFF |     |
-     --------------------------|-----|-----|-----|-----|
-    Cockpit Sound System       |     |     |     | ON  |
-    Upright Sound System       |     |     |     | OFF |
-    ---------------------------------------------------
-
-    Here is a complete list of the ROMs:
-
-    Turbo ROMLIST - Frank Palazzolo
-    Name     Loc             Function
-    -----------------------------------------------------------------------------
-    Images Acquired:
-    EPR1262,3,4  IC76, IC89, IC103
-    EPR1363,4,5
-    EPR15xx             Program ROMS
-    EPR1244             Character Data 1
-    EPR1245             Character Data 2
-    EPR-1125            Road ROMS
-    EPR-1126
-    EPR-1127
-    EPR-1238
-    EPR-1239
-    EPR-1240
-    EPR-1241
-    EPR-1242
-    EPR-1243
-    EPR1246-1258        Sprite ROMS
-    EPR1288-1300
-
-    PR-1114     IC13    Color 1 (road, etc.)
-    PR-1115     IC18    Road gfx
-    PR-1116     IC20    Crash (collision detection?)
-    PR-1117     IC21    Color 2 (road, etc.)
-    PR-1118     IC99    256x4 Character Color PROM
-    PR-1119     IC50    512x8 Vertical Timing PROM
-    PR-1120     IC62    Horizontal Timing PROM
-    PR-1121     IC29    Color PROM
-    PR-1122     IC11    Pattern 1
-    PR-1123     IC21    Pattern 2
-
-    PA-06R      IC22    Mathbox Timing PAL
-    PA-06L      IC90    Address Decode PAL
-
-**************************************************************************/
+/*
+ * Sega Z80-3D system
+ *
+ * driver by Alex Pasadyn, Howie Cohen, Frank Palazzolo, Ernesto Corvi,
+ * and Aaron Giles
+ *
+ * Games supported:
+ *     * Turbo
+ *     * Subroc 3D
+ *     * Buck Rogers: Planet of Zoom
+ *
+ * TURBO
+ *
+ * Memory Map:  ( * not complete * )
+ *
+ * Address Range:  R/W:     Function:
+ * 0000 - 5fff     R        Program ROM
+ * a000 - a0ff     W        Sprite RAM
+ * a800 - a803     W        Lamps / Coin Meters
+ * b000 - b1ff     R/W      Collision RAM
+ * e000 - e7ff     R/W      character RAM
+ * f000 - f7ff     R/W      RAM
+ * f202                     coinage 2
+ * f205                     coinage 1
+ * f800 - f803     R/W      road drawing
+ * f900 - f903     R/W      road drawing
+ * fa00 - fa03     R/W      sound
+ * fb00 - fb03     R/W      x,DS2,x,x
+ * fc00 - fc01     R        DS1,x
+ * fc00 - fc01     W        score
+ * fd00            R        Coin Inputs, etc.
+ * fe00            R        DS3,x
+ *
+ * Switch settings:
+ * Notes:
+ *     1) Facing the CPU board, with the two large IDC connectors at
+ *        the top of the board, and the large and small IDC
+ *        connectors at the bottom, DIP switch #1 is upper right DIP
+ *        switch, DIP switch #2 is the DIP switch to the right of it.
+ *
+ *     2) Facing the Sound board, with the IDC connector at the
+ *        bottom of the board, DIP switch #3 (4 bank) can be seen.
+ *
+ * Option     (DIP Swtich #1) | SW1 | SW2 | SW3 | SW4 | SW5 | SW6 | SW7 | SW8 |
+ *  --------------------------|-----|-----|-----|-----|-----|-----|-----|-----|
+ * 1 Car On Extended Play     | ON  | ON  |     |     |     |     |     |     |
+ * 2 Car On Extended Play     | OFF | ON  |     |     |     |     |     |     |
+ * 3 Car On Extended Play     | ON  | OFF |     |     |     |     |     |     |
+ * 4 Car On Extended Play     | OFF | OFF |     |     |     |     |     |     |
+ *  --------------------------|-----|-----|-----|-----|-----|-----|-----|-----|
+ * Game Time Adjustable       |     |     | ON  |     |     |     |     |     |
+ * Game Time Fixed (55 Sec.)  |     |     | OFF |     |     |     |     |     |
+ *  --------------------------|-----|-----|-----|-----|-----|-----|-----|-----|
+ * Hard Game Difficulty       |     |     |     | ON  |     |     |     |     |
+ * Easy Game Difficulty       |     |     |     | OFF |     |     |     |     |
+ *  --------------------------|-----|-----|-----|-----|-----|-----|-----|-----|
+ * Normal Game Mode           |     |     |     |     | ON  |     |     |     |
+ * No Collisions (cheat)      |     |     |     |     | OFF |     |     |     |
+ *  --------------------------|-----|-----|-----|-----|-----|-----|-----|-----|
+ * Initial Entry Off (?)      |     |     |     |     |     | ON  |     |     |
+ * Initial Entry On  (?)      |     |     |     |     |     | OFF |     |     |
+ *  --------------------------|-----|-----|-----|-----|-----|-----|-----|-----|
+ * Not Used                   |     |     |     |     |     |     |  X  |  X  |
+ *
+ * Option     (DIP Swtich #2) | SW1 | SW2 | SW3 | SW4 | SW5 | SW6 | SW7 | SW8 |
+ * --------------------------|-----|-----|-----|-----|-----|-----|-----|-----|
+ * 60 Seconds Game Time       | ON  | ON  |     |     |     |     |     |     |
+ * 70 Seconds Game Time       | OFF | ON  |     |     |     |     |     |     |
+ * 80 Seconds Game Time       | ON  | OFF |     |     |     |     |     |     |
+ * 90 Seconds Game Time       | OFF | OFF |     |     |     |     |     |     |
+ *  --------------------------|-----|-----|-----|-----|-----|-----|-----|-----|
+ * Slot 1   1 Coin  1 Credit  |     |     | ON  | ON  | ON  |     |     |     |
+ * Slot 1   1 Coin  2 Credits |     |     | OFF | ON  | ON  |     |     |     |
+ * Slot 1   1 Coin  3 Credits |     |     | ON  | OFF | ON  |     |     |     |
+ * Slot 1   1 Coin  6 Credits |     |     | OFF | OFF | ON  |     |     |     |
+ * Slot 1   2 Coins 1 Credit  |     |     | ON  | ON  | OFF |     |     |     |
+ * Slot 1   3 Coins 1 Credit  |     |     | OFF | ON  | OFF |     |     |     |
+ * Slot 1   4 Coins 1 Credit  |     |     | ON  | OFF | OFF |     |     |     |
+ * Slot 1   1 Coin  1 Credit  |     |     | OFF | OFF | OFF |     |     |     |
+ *  --------------------------|-----|-----|-----|-----|-----|-----|-----|-----|
+ * Slot 2   1 Coin  1 Credit  |     |     |     |     |     | ON  | ON  | ON  |
+ * Slot 2   1 Coin  2 Credits |     |     |     |     |     | OFF | ON  | ON  |
+ * Slot 2   1 Coin  3 Credits |     |     |     |     |     | ON  | OFF | ON  |
+ * Slot 2   1 Coin  6 Credits |     |     |     |     |     | OFF | OFF | ON  |
+ * Slot 2   2 Coins 1 Credit  |     |     |     |     |     | ON  | ON  | OFF |
+ * Slot 2   3 Coins 1 Credit  |     |     |     |     |     | OFF | ON  | OFF |
+ * Slot 2   4 Coins 1 Credit  |     |     |     |     |     | ON  | OFF | OFF |
+ * Slot 2   1 Coins 1 Credit  |     |     |     |     |     | OFF | OFF | OFF |
+ *
+ * Option     (DIP Swtich #3) | SW1 | SW2 | SW3 | SW4 |
+ *  --------------------------|-----|-----|-----|-----|
+ * Not Used                   |  X  |  X  |     |     |
+ *  --------------------------|-----|-----|-----|-----|
+ * Digital (LED) Tachometer   |     |     | ON  |     |
+ * Analog (Meter) Tachometer  |     |     | OFF |     |
+ *  --------------------------|-----|-----|-----|-----|
+ * Cockpit Sound System       |     |     |     | ON  |
+ * Upright Sound System       |     |     |     | OFF |
+ *
+ * Here is a complete list of the ROMs:
+ *
+ * Turbo ROMLIST - Frank Palazzolo
+ * Name     Loc             Function
+ * Images Acquired:
+ * EPR1262,3,4  IC76, IC89, IC103
+ * EPR1363,4,5
+ * EPR15xx             Program ROMS
+ * EPR1244             Character Data 1
+ * EPR1245             Character Data 2
+ * EPR-1125            Road ROMS
+ * EPR-1126
+ * EPR-1127
+ * EPR-1238
+ * EPR-1239
+ * EPR-1240
+ * EPR-1241
+ * EPR-1242
+ * EPR-1243
+ * EPR1246-1258        Sprite ROMS
+ * EPR1288-1300
+ *
+ * PR-1114     IC13    Color 1 (road, etc.)
+ * PR-1115     IC18    Road gfx
+ * PR-1116     IC20    Crash (collision detection?)
+ * PR-1117     IC21    Color 2 (road, etc.)
+ * PR-1118     IC99    256x4 Character Color PROM
+ * PR-1119     IC50    512x8 Vertical Timing PROM
+ * PR-1120     IC62    Horizontal Timing PROM
+ * PR-1121     IC29    Color PROM
+ * PR-1122     IC11    Pattern 1
+ * PR-1123     IC21    Pattern 2
+ *
+ * PA-06R      IC22    Mathbox Timing PAL
+ * PA-06L      IC90    Address Decode PAL
+ */
 
 #include "driver.h"
 #include "machine/8255ppi.h"
@@ -152,12 +142,6 @@
 #include "machine/segacrpt.h"
 #include "sound/samples.h"
 
-
-/*************************************
- *
- *  Turbo CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( turbo_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x5fff) AM_READ(MRA8_ROM)
@@ -192,12 +176,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Subroc3D CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( subroc3d_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x5fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0xa000, 0xa7ff) AM_READ(MRA8_RAM)
@@ -224,12 +202,6 @@ static ADDRESS_MAP_START( subroc3d_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Buck Rogers CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( buckrog_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
@@ -276,12 +248,6 @@ ADDRESS_MAP_END
 
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( turbo )
 	PORT_START		/* IN0 */
@@ -506,12 +472,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Sound interfaces
- *
- *************************************/
-
 static const char *turbo_sample_names[]=
 {
 	"*turbo",
@@ -581,12 +541,6 @@ static struct Samplesinterface subroc3d_samples_interface =
 	subroc3d_sample_names
 };
 
-
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
 
 static MACHINE_DRIVER_START( turbo )
 
@@ -684,12 +638,6 @@ static MACHINE_DRIVER_START( buckrog )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( turbo )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
@@ -1270,12 +1218,6 @@ ROM_START( zoom909 )
 
 ROM_END
 
-/*************************************
- *
- *  Driver init
- *
- *************************************/
-
 static DRIVER_INIT( decode_turbo )
 {
 	turbo_rom_decode();
@@ -1288,12 +1230,6 @@ static DRIVER_INIT( decode_buckrog )
 }
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1981, turbo,    0,       turbo,    turbo,    0,              ROT270,             "Sega",    "Turbo (program 1513-1515)", GAME_NO_COCKTAIL | GAME_IMPERFECT_SOUND )
 GAME( 1981, turboa,   turbo,   turbo,    turbo,    decode_turbo,   ROT270,             "Sega",    "Turbo (encrypted, program 1262-1264)", GAME_NO_COCKTAIL | GAME_IMPERFECT_SOUND )

@@ -1,24 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Takahiro Nogi
-/***************************************************************************
-
-Minivader (Space Invaders's mini game)
-(c)1990 Taito Corporation
-
-Driver by Takahiro Nogi (nogi@kt.rim.or.jp) 1999/12/19 -
-
-***************************************************************************/
+/*
+ * Minivader (Space Invaders's mini game)
+ * (c)1990 Taito Corporation
+ *
+ * Driver by Takahiro Nogi (nogi@kt.rim.or.jp) 1999/12/19 -
+ */
 
 #include "driver.h"
 
 
 
-/*******************************************************************
-
-    Palette Setting.
-
-*******************************************************************/
-
+/**
+ * Palette Setting.
+ */
 PALETTE_INIT( minivadr )
 {
 	palette_set_color(0,0x00,0x00,0x00);
@@ -26,11 +21,9 @@ PALETTE_INIT( minivadr )
 }
 
 
-/*******************************************************************
-
-    Draw Pixel.
-
-*******************************************************************/
+/**
+ * Draw Pixel.
+ */
 WRITE8_HANDLER( minivadr_videoram_w )
 {
 	int i;

@@ -1,22 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari System 1 hardware
-
-****************************************************************************/
+/*
+ * Atari System 1 hardware
+ */
 
 #include "driver.h"
 #include "machine/atarigen.h"
 #include "atarisy1.h"
 
 
-
-/*************************************
- *
- *  Constants
- *
- *************************************/
 
 /* the color and remap PROMs are mapped as follows */
 #define PROM1_BANK_4			0x80		/* active low */
@@ -35,21 +27,9 @@
 
 
 
-/*************************************
- *
- *  Globals we own
- *
- *************************************/
-
 UINT16 *atarisy1_bankselect;
 
 
-
-/*************************************
- *
- *  Statics
- *
- *************************************/
 
 /* playfield parameters */
 static UINT16 playfield_lookup[256];
@@ -80,12 +60,6 @@ static gfx_layout objlayout =
 
 
 
-/*************************************
- *
- *  Prototypes
- *
- *************************************/
-
 static void update_timers(int scanline);
 static int decode_gfx(UINT16 *pflookup, UINT16 *molookup);
 static int get_bank(UINT8 prom1, UINT8 prom2, int bpp);
@@ -94,12 +68,6 @@ static void int3off_callback(int param);
 static void reset_yscroll_callback(int param);
 
 
-
-/*************************************
- *
- *  Tilemap callbacks
- *
- *************************************/
 
 static void get_alpha_tile_info(int tile_index)
 {
@@ -122,12 +90,6 @@ static void get_playfield_tile_info(int tile_index)
 }
 
 
-
-/*************************************
- *
- *  Generic video system start
- *
- *************************************/
 
 VIDEO_START( atarisy1 )
 {
@@ -217,12 +179,6 @@ VIDEO_START( atarisy1 )
 
 
 
-/*************************************
- *
- *  Graphics bank selection
- *
- *************************************/
-
 WRITE16_HANDLER( atarisy1_bankselect_w )
 {
 	UINT16 oldselect = *atarisy1_bankselect;
@@ -261,12 +217,6 @@ WRITE16_HANDLER( atarisy1_bankselect_w )
 
 
 
-/*************************************
- *
- *  Playfield priority pens
- *
- *************************************/
-
 WRITE16_HANDLER( atarisy1_priority_w )
 {
 	UINT16 oldpens = playfield_priority_pens;
@@ -280,12 +230,6 @@ WRITE16_HANDLER( atarisy1_priority_w )
 }
 
 
-
-/*************************************
- *
- *  Playfield horizontal scroll
- *
- *************************************/
 
 WRITE16_HANDLER( atarisy1_xscroll_w )
 {
@@ -306,12 +250,6 @@ WRITE16_HANDLER( atarisy1_xscroll_w )
 
 
 
-/*************************************
- *
- *  Playfield vertical scroll
- *
- *************************************/
-
 static void reset_yscroll_callback(int newscroll)
 {
 	tilemap_set_scrolly(atarigen_playfield_tilemap, 0, newscroll);
@@ -329,15 +267,19 @@ WRITE16_HANDLER( atarisy1_yscroll_w )
 	COMBINE_DATA(&newscroll);
 	force_partial_update(scanline);
 
-	/* because this latches a new value into the scroll base,
-       we need to adjust for the scanline */
+	/*
+	 * because this latches a new value into the scroll base,
+	 * we need to adjust for the scanline
+	 */
 	adjusted_scroll = newscroll;
 	if (scanline <= Machine->visible_area.max_y)
 		adjusted_scroll -= (scanline + 1);
 	tilemap_set_scrolly(atarigen_playfield_tilemap, 0, adjusted_scroll);
 
-	/* but since we've adjusted it, we must reset it to the normal value
-       once we hit scanline 0 again */
+	/*
+	 * but since we've adjusted it, we must reset it to the normal value
+	 * once we hit scanline 0 again
+	 */
 	timer_adjust(yscroll_reset_timer, cpu_getscanlinetime(0), newscroll, 0);
 
 	/* update the data */
@@ -345,12 +287,6 @@ WRITE16_HANDLER( atarisy1_yscroll_w )
 }
 
 
-
-/*************************************
- *
- *  Sprite RAM write handler
- *
- *************************************/
 
 WRITE16_HANDLER( atarisy1_spriteram_w )
 {
@@ -385,12 +321,6 @@ WRITE16_HANDLER( atarisy1_spriteram_w )
 
 
 
-/*************************************
- *
- *  MO interrupt handlers
- *
- *************************************/
-
 static void int3off_callback(int param)
 {
 	/* clear the state */
@@ -413,24 +343,12 @@ static void int3_callback(int scanline)
 
 
 
-/*************************************
- *
- *  MO interrupt state read
- *
- *************************************/
-
 READ16_HANDLER( atarisy1_int3state_r )
 {
 	return atarigen_scanline_int_state ? 0x0080 : 0x0000;
 }
 
 
-
-/*************************************
- *
- *  Timer updater
- *
- *************************************/
 
 static void update_timers(int scanline)
 {
@@ -491,12 +409,6 @@ static void update_timers(int scanline)
 
 
 
-/*************************************
- *
- *  Main refresh
- *
- *************************************/
-
 VIDEO_UPDATE( atarisy1 )
 {
 	struct atarimo_rect_list rectlist;
@@ -542,12 +454,6 @@ VIDEO_UPDATE( atarisy1 )
 }
 
 
-
-/*************************************
- *
- *  Graphics decoding
- *
- *************************************/
 
 static int decode_gfx(UINT16 *pflookup, UINT16 *molookup)
 {
@@ -607,12 +513,6 @@ static int decode_gfx(UINT16 *pflookup, UINT16 *molookup)
 }
 
 
-
-/*************************************
- *
- *  Graphics bank mapping
- *
- *************************************/
 
 static int get_bank(UINT8 prom1, UINT8 prom2, int bpp)
 {

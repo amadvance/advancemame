@@ -8,14 +8,15 @@
 #include "includes/tandy1t.h"
 
 
-/* tandy 1000 eeprom
-  hx and later
-  clock, and data out lines at 0x37c
-  data in at 0x62 bit 4 (0x10)
-
-  8x read 16 bit word at x
-  30 cx 30 4x 16bit 00 write 16bit at x
-*/
+/*
+ * tandy 1000 eeprom
+ * hx and later
+ * clock, and data out lines at 0x37c
+ * data in at 0x62 bit 4 (0x10)
+ *
+ * 8x read 16 bit word at x
+ * 30 cx 30 4x 16bit 00 write 16bit at x
+ */
 static struct {
 	int state;
 	int clock;
@@ -29,7 +30,7 @@ static struct {
 NVRAM_HANDLER( tandy1000 )
 {
 	if (file==NULL) {
-		// init only 
+		/* init only */
 	} else if (read_or_write) {
 		mame_fwrite(file, eeprom.ee, sizeof(eeprom.ee));
 	} else {
@@ -164,14 +165,15 @@ WRITE8_HANDLER ( pc_t1t_p37x_w )
     return data;
 }
 
-/* this is for tandy1000hx
-   hopefully this works for all x models
-   must not be a ppi8255 chip
-   (think custom chip)
-   port c:
-   bit 4 input eeprom data in
-   bit 3 output turbo mode
-*/
+/*
+ * this is for tandy1000hx
+ * hopefully this works for all x models
+ * must not be a ppi8255 chip
+ * (think custom chip)
+ * port c:
+ * bit 4 input eeprom data in
+ * bit 3 output turbo mode
+ */
 static struct {
 	UINT8 portb, portc;
 } tandy_ppi= { 0 };
@@ -204,7 +206,7 @@ WRITE8_HANDLER ( tandy1000_pio_w )
 		break;
 	case 2:
 		if (!tandy1000_read_eeprom()) data&=~0x10;
-//	}
+/* } */
 		break;
 	}
 	return data;

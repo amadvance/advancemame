@@ -1,18 +1,17 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller
-/***************************************************************************
- *	Microtan 65
+/*
+ * Microtan 65
  *
- *	video hardware
+ * video hardware
  *
- *	Juergen Buchmueller <pullmoll@t-online.de>, Jul 2000
+ * Juergen Buchmueller <pullmoll@t-online.de>, Jul 2000
  *
- *	Thanks go to Geoff Macdonald <mail@geoff.org.uk>
- *  for his site http:://www.geo255.redhotant.com
- *	and to Fabrice Frances <frances@ensica.fr>
- *	for his site http://www.ifrance.com/oric/microtan.html
- *
- ***************************************************************************/
+ * Thanks go to Geoff Macdonald <mail@geoff.org.uk>
+ * for his site http:://www.geo255.redhotant.com
+ * and to Fabrice Frances <frances@ensica.fr>
+ * for his site http://www.ifrance.com/oric/microtan.html
+ */
 
 #include "includes/microtan.h"
 

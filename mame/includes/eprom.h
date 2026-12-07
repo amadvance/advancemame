@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Atari Escape hardware
-
-*************************************************************************/
-
-/*----------- defined in vidhrdw/eprom.c -----------*/
+/*
+ * Atari Escape hardware
+ */
 
 VIDEO_START( eprom );
 VIDEO_UPDATE( eprom );

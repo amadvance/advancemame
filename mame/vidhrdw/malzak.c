@@ -1,17 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli, Barry Rodewald
 /*
-
-  Malzak
-
-  Video functions
-
-  SAA 5050 -- Character display
-  S2636 (x2) -- Sprites, Sprite->Sprite collisions
-  Playfield graphics generator
-      (TODO: probably best to switch this to tilemaps one day, figure out banking)
-
-*/
+ * Malzak
+ *
+ * Video functions
+ *
+ * SAA 5050 -- Character display
+ * S2636 (x2) -- Sprites, Sprite->Sprite collisions
+ * Playfield graphics generator
+ *     (TODO: probably best to switch this to tilemaps one day, figure out banking)
+ */
 
 
 #include "driver.h"
@@ -71,7 +69,7 @@ VIDEO_UPDATE( malzak )
 
 	fillbitmap(bitmap,0,0);
 
-	// SAA 5050 - Teletext character generator
+	/* SAA 5050 - Teletext character generator */
 	for (sy = 24; sy >= 0; sy--)
 	{
 		/* Set start of line state */
@@ -89,8 +87,8 @@ VIDEO_UPDATE( malzak )
 			{
 				switch (code) {
 				case 0x00:
-					blank = 1;  // code 0x00 should not display anything
-					break;      // unless HOLDGR is set
+					blank = 1;  /* code 0x00 should not display anything */
+					break;      /* unless HOLDGR is set */
 				case 0x01: case 0x02: case 0x03: case 0x04:
 				case 0x05: case 0x06: case 0x07:
 					saa5050_state.saa5050_prvcol = saa5050_state.saa5050_forecol = code;
@@ -196,7 +194,7 @@ VIDEO_UPDATE( malzak )
 	if(frame_count > 50)
 		frame_count = 0;
 
-	// playfield - not sure exactly how this works...
+	/* playfield - not sure exactly how this works... */
 	for(x = 0;x < 16;x++)
 		for(y = 0; y < 16;y++)
 		{
@@ -212,7 +210,7 @@ VIDEO_UPDATE( malzak )
 			sx, sy, &Machine->visible_area, TRANSPARENCY_COLOR, 0);
 		}
 
-	// S2636 - Sprites / Collision detection (x2)
+	/* S2636 - Sprites / Collision detection (x2) */
 
 	s2636_x_offset = -16;
 

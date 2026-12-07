@@ -1,45 +1,41 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde
 /*
-    Konami 'ZR107' Hardware
-    Konami, 1995-1996
-
-    Driver by Ville Linde
-
-    Hardware overview:
-
-    ZR107 CPU board:
-    ----------------
-        IBM PowerPC 403GA at 32MHz (main CPU)
-        Motorola MC68EC000 at 8MHz (sound CPU)
-        Konami K056800 (MIRAC), sound system interface
-        Konami K056230 (LANC), LAN interface
-        Konami K058141 sound chip (same as 2x K054539)
-
-    ZR107 GFX board:
-    ----------------
-        Analog Devices ADSP-21062 SHARC DSP at 36MHz
-        Konami K056832 tilemap chip
-        KS10071 (custom 3D pixel unit)
-        KS10081 (custom 3D texel unit)
-
-    GN678 GFX board (same as in gticlub.c):
-    ----------------
-        Analog Devices ADSP-21062 SHARC DSP at 36MHz
-        Konami K001604 (2D tilemaps + 2x ROZ)
-        2x KS10071 (custom 3D pixel unit)
-        2x KS10081 (custom 3D texel unit)
-
-    Known games on this hardware:
-
-    Game                     | Year | ID    | CPU PCB | CG Board(s)
-    --------------------------------------------------------------------------
-    Midnight Run             | 1995 | GX476 | ZR107   | ZR107
-    Winding Heat             | 1996 | GX677 | ZR107   | ZR107
-    Jet Wave / Wave Shark    | 1996 | GX678 | ZR107   | GN678
-
-    Jet Wave uses the lower board from GTI Club (GN678) and a ZR107 top board.
-*/
+ * Konami 'ZR107' Hardware
+ * Konami, 1995-1996
+ *
+ * Driver by Ville Linde
+ *
+ * Hardware overview:
+ *
+ * ZR107 CPU board:
+ *     IBM PowerPC 403GA at 32MHz (main CPU)
+ *     Motorola MC68EC000 at 8MHz (sound CPU)
+ *     Konami K056800 (MIRAC), sound system interface
+ *     Konami K056230 (LANC), LAN interface
+ *     Konami K058141 sound chip (same as 2x K054539)
+ *
+ * ZR107 GFX board:
+ *     Analog Devices ADSP-21062 SHARC DSP at 36MHz
+ *     Konami K056832 tilemap chip
+ *     KS10071 (custom 3D pixel unit)
+ *     KS10081 (custom 3D texel unit)
+ *
+ * GN678 GFX board (same as in gticlub.c):
+ *     Analog Devices ADSP-21062 SHARC DSP at 36MHz
+ *     Konami K001604 (2D tilemaps + 2x ROZ)
+ *     2x KS10071 (custom 3D pixel unit)
+ *     2x KS10081 (custom 3D texel unit)
+ *
+ * Known games on this hardware:
+ *
+ * Game                     | Year | ID    | CPU PCB | CG Board(s)
+ * Midnight Run             | 1995 | GX476 | ZR107   | ZR107
+ * Winding Heat             | 1996 | GX677 | ZR107   | ZR107
+ * Jet Wave / Wave Shark    | 1996 | GX678 | ZR107   | GN678
+ *
+ * Jet Wave uses the lower board from GTI Club (GN678) and a ZR107 top board.
+ */
 
 /* Network play, force feedback and cabinet sensors are not emulated. */
 
@@ -122,8 +118,6 @@ static WRITE32_HANDLER( paletteram32_single_w )
 	palette_set_color(offset, r, g, b);
 }
 
-/******************************************************************/
-
 static void midnrun_tile_callback(int layer, int *code, int *color)
 {
 	*color += layer * 0x40;
@@ -198,8 +192,6 @@ VIDEO_UPDATE( jetwave )
 	draw_7segment_led(bitmap, 3, 3, led_reg0);
 	draw_7segment_led(bitmap, 9, 3, led_reg1);
 }
-
-/******************************************************************/
 
 static READ32_HANDLER( ccu_r )
 {
@@ -302,8 +294,9 @@ static void sound_update_irq(void)
 		cpunum_set_input_line(SOUND_CPU, 1, CLEAR_LINE);
 }
 
-/* K056800 host side */
-
+/**
+ * K056800 host side
+ */
 static READ32_HANDLER( ppc_sound_r )
 {
 	UINT32 rv = 0;
@@ -349,8 +342,9 @@ static WRITE32_HANDLER( ppc_sound_w )
 	}
 }
 
-/* K056230 (LANC), the network is not emulated */
-
+/**
+ * K056230 (LANC), the network is not emulated
+ */
 static void lanc_update_irq(int state)
 {
 	if (lanc_irq != state)
@@ -393,8 +387,6 @@ static WRITE32_HANDLER( lanc_ram_w )
 	COMBINE_DATA(&lanc_ram[offset & 0x7ff]);
 }
 
-/******************************************************************/
-
 static ADDRESS_MAP_START( midnrun_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x00000000, 0x000fffff) AM_MIRROR(0x80000000) AM_RAM		/* Work RAM */
 	AM_RANGE(0x74000000, 0x74001fff) AM_MIRROR(0x80002000) AM_READWRITE(K056832_ram_long_r, K056832_ram_long_w)
@@ -434,8 +426,6 @@ static ADDRESS_MAP_START( jetwave_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x7fe00000, 0x7fffffff) AM_MIRROR(0x80000000) AM_ROM AM_REGION(REGION_USER1, 0) AM_SHARE(2)	/* Program ROM */
 ADDRESS_MAP_END
 
-/**********************************************************************/
-
 static READ16_HANDLER( dual539_r )
 {
 	UINT16 ret = 0;
@@ -470,8 +460,9 @@ static WRITE16_HANDLER( dual539_w )
 	}
 }
 
-/* K056800 sound side */
-
+/**
+ * K056800 sound side
+ */
 static READ16_HANDLER( sndcomm68k_r )
 {
 	if (ACCESSING_LSB16 && (offset & 7) < 4)
@@ -557,8 +548,6 @@ static struct K054539interface k054539_interface_2 =
 	REGION_SOUND1
 };
 
-/*****************************************************************************/
-
 static READ32_HANDLER( dsp_dataram_r )
 {
 	return sharc_dataram[offset] & 0xffff;
@@ -575,8 +564,6 @@ static ADDRESS_MAP_START( sharc_map, ADDRESS_SPACE_DATA, 32 )
 	AM_RANGE(0x600000, 0x6fffff) AM_READWRITE(k001005_r, k001005_w)
 	AM_RANGE(0x700000, 0x7000ff) AM_READWRITE(cgboard_dsp_comm_r_sharc, cgboard_dsp_comm_w_sharc)
 ADDRESS_MAP_END
-
-/*****************************************************************************/
 
 #define ZR107_IN1_IN2_PORTS \
 	PORT_START_TAG("IN1") \
@@ -667,8 +654,9 @@ INPUT_PORTS_START( jetwave )
 	PORT_BIT( 0xff, 0x00, IPT_UNUSED )
 INPUT_PORTS_END
 
-/* ADC0838 interface */
-
+/**
+ * ADC0838 interface
+ */
 static double adc0838_callback(int input)
 {
 	switch (input)
@@ -695,13 +683,13 @@ static sharc_config sharc_cfg =
 	BOOT_MODE_EPROM
 };
 
-/* PowerPC interrupts
-
-    IRQ0:  Vblank
-    IRQ2:  LANC
-    DMA0
-
-*/
+/**
+ * PowerPC interrupts
+ *
+ *  IRQ0:  Vblank
+ *  IRQ2:  LANC
+ *  DMA0
+ */
 static INTERRUPT_GEN( zr107_vblank )
 {
 	cpunum_set_input_line(PPC_CPU, INPUT_LINE_IRQ0, ASSERT_LINE);
@@ -790,8 +778,6 @@ static MACHINE_DRIVER_START( jetwave )
 	MDRV_VIDEO_UPDATE(jetwave)
 MACHINE_DRIVER_END
 
-/*****************************************************************************/
-
 static DRIVER_INIT(zr107)
 {
 	init_konami_cgboard(0, CGBOARD_TYPE_ZR107);
@@ -811,8 +797,6 @@ static DRIVER_INIT(jetwave)
 	memset(sharc_dataram, 0, 0x100000 * sizeof(UINT32));
 	adc083x_init(0, ADC0838, adc0838_callback);
 }
-
-/*****************************************************************************/
 
 #define ROM_LOAD64_WORD(name,offset,length,hash)      ROMX_LOAD(name, offset, length, hash, ROM_GROUPWORD | ROM_SKIP(6))
 
@@ -893,8 +877,6 @@ ROM_START(jetwave)
 	ROM_LOAD("678a09.3r", 0x200000, 0x200000, CRC(39baef23) SHA1(9f7bda0f9c06eee94703f9ceb06975c8e28338cc))
 	ROM_LOAD("678a10.5n", 0x400000, 0x200000, CRC(0508280e) SHA1(a36c5dc377b0ba597f131bd9dfc6019e7fc2d243))
 ROM_END
-
-/*****************************************************************************/
 
 GAME( 1995, midnrun,	0,		zr107,	midnrun,	zr107,		ROT0,	"Konami",	"Midnight Run: Road Fighter 2 (EAA, Euro v1.11)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1996, windheat,	0,		zr107,	midnrun,	zr107,		ROT0,	"Konami",	"Winding Heat", GAME_NOT_WORKING )

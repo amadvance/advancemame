@@ -4,7 +4,6 @@
  * STmicroelectronics TIMEKEEPER SRAM
  *
  * Supports: MK48T08, M48T02 & M48T58
- *
  */
 
 #include <time.h>
@@ -401,8 +400,9 @@ static void timekeeper_write( UINT32 chip, offs_t offset, UINT8 data )
 	c->data[ offset ] = data;
 }
 
-/* 16bit memory handlers */
-
+/**
+ * 16bit memory handlers
+ */
 static UINT16 timekeeper_msb16_read( UINT32 chip, offs_t offset, UINT16 mem_mask )
 {
 	UINT16 data = 0;
@@ -424,8 +424,9 @@ static void timekeeper_msb16_write( UINT32 chip, offs_t offset, UINT16 data, UIN
 READ16_HANDLER( timekeeper_0_msb16_r ) { return timekeeper_msb16_read( 0, offset, mem_mask ); }
 WRITE16_HANDLER( timekeeper_0_msb16_w ) { timekeeper_msb16_write( 0, offset, data, mem_mask ); }
 
-/* 32bit memory handlers */
-
+/**
+ * 32bit memory handlers
+ */
 static UINT32 timekeeper_32be_read( UINT32 chip, offs_t offset, UINT32 mem_mask )
 {
 	UINT32 data = 0;

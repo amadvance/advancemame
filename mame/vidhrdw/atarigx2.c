@@ -1,24 +1,20 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari GX2 hardware
-
-*****************************************************************************
-
-    MO data has 12 bits total: MVID0-11
-    MVID9-11 form the priority
-    MVID0-9 form the color bits
-
-    PF data has 13 bits total: PF.VID0-12
-    PF.VID10-12 form the priority
-    PF.VID0-9 form the color bits
-
-    Upper bits come from the low 5 bits of the HSCROLL value in alpha RAM
-    Playfield bank comes from low 2 bits of the VSCROLL value in alpha RAM
-    For GX2, there are 4 bits of bank
-
-****************************************************************************/
+/*
+ * Atari GX2 hardware
+ *
+ * MO data has 12 bits total: MVID0-11
+ * MVID9-11 form the priority
+ * MVID0-9 form the color bits
+ *
+ * PF data has 13 bits total: PF.VID0-12
+ * PF.VID10-12 form the priority
+ * PF.VID0-9 form the color bits
+ *
+ * Upper bits come from the low 5 bits of the HSCROLL value in alpha RAM
+ * Playfield bank comes from low 2 bits of the VSCROLL value in alpha RAM
+ * For GX2, there are 4 bits of bank
+ */
 
 
 #include "driver.h"
@@ -27,23 +23,11 @@
 
 
 
-/*************************************
- *
- *  Globals we own
- *
- *************************************/
-
 UINT16 atarigx2_playfield_base;
 UINT16 atarigx2_motion_object_base;
 UINT16 atarigx2_motion_object_mask;
 
 
-
-/*************************************
- *
- *  Statics
- *
- *************************************/
 
 static UINT16 current_control;
 static UINT8 playfield_tile_bank;
@@ -52,12 +36,6 @@ static UINT16 playfield_xscroll;
 static UINT16 playfield_yscroll;
 
 
-
-/*************************************
- *
- *  Tilemap callbacks
- *
- *************************************/
 
 static void get_alpha_tile_info(int tile_index)
 {
@@ -86,12 +64,6 @@ static UINT32 atarigx2_playfield_scan(UINT32 col, UINT32 row, UINT32 num_cols, U
 }
 
 
-
-/*************************************
- *
- *  Video system start
- *
- *************************************/
 
 VIDEO_START( atarigx2 )
 {
@@ -149,12 +121,6 @@ VIDEO_START( atarigx2 )
 }
 
 
-
-/*************************************
- *
- *  Periodic scanline updater
- *
- *************************************/
 
 WRITE16_HANDLER( atarigx2_mo_control_w )
 {
@@ -220,12 +186,6 @@ void atarigx2_scanline_update(int scanline)
 }
 
 
-
-/*************************************
- *
- *  Main refresh
- *
- *************************************/
 
 VIDEO_UPDATE( atarigx2 )
 {

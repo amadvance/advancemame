@@ -1,7 +1,7 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
 /*
- *  Invinco sound routines
+ * Invinco sound routines
  */
 
 #include "driver.h"

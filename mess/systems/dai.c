@@ -1,64 +1,46 @@
 // license:BSD-3-Clause
 // copyright-holders:Krzysztof Strzecha, Nathan Woods
-/*******************************************************************************
-
-DAI driver by Krzysztof Strzecha and Nathan Woods
-
-What's new:
------------
-21.05.2004	TMS5501 fixes. Debug code cleanups.
-06.03.2004	Stack overflow interrupt added.
-05.09.2003      Rundom number generator added. Few video hardware bugs fixed.
-		Fixed few i8080 instructions, making much more BASIC games playable.
-
-Notes on emulation status and to do list:
------------------------------------------
-1. A lot to do. Too much to list.
-
-DAI technical information
-==========================
-
-CPU:
-----
-	8080 2MHz
-
-
-Memory map:
------------
-	0000-bfff RAM
-	c000-dfff ROM (non-switchable)
-	e000-efff ROM (4 switchable banks)
-	f000-f7ff ROM extension (optional)
-	f800-f8ff SRAM (stack)
-	f900-ffff I/O
-		f900-faff spare
-		fb00-fbff AMD9511 math chip (optional)
-		fc00-fcff 8253 programmable interval timer
-		fd00-fdff discrete devices
-		fe00-feff 8255 PIO (DCE bus)
-		ff00-ffff timer + 5501 interrupt controller 
-
-Interrupts:
------------
-
-
-Keyboard:
----------
-
-
-Video:
------
-
-
-Sound:
-------
-
-
-Timings:
---------
-
-
-*******************************************************************************/
+/*
+ * DAI driver by Krzysztof Strzecha and Nathan Woods
+ *
+ * What's new:
+ * 21.05.2004  TMS5501 fixes. Debug code cleanups.
+ * 06.03.2004  Stack overflow interrupt added.
+ * 05.09.2003      Rundom number generator added. Few video hardware bugs fixed.
+ *         Fixed few i8080 instructions, making much more BASIC games playable.
+ *
+ * Notes on emulation status and to do list:
+ * 1. A lot to do. Too much to list.
+ *
+ * DAI technical information
+ *
+ * CPU:
+ *     8080 2MHz
+ *
+ * Memory map:
+ *     0000-bfff RAM
+ *     c000-dfff ROM (non-switchable)
+ *     e000-efff ROM (4 switchable banks)
+ *     f000-f7ff ROM extension (optional)
+ *     f800-f8ff SRAM (stack)
+ *     f900-ffff I/O
+ *         f900-faff spare
+ *         fb00-fbff AMD9511 math chip (optional)
+ *         fc00-fcff 8253 programmable interval timer
+ *         fd00-fdff discrete devices
+ *         fe00-feff 8255 PIO (DCE bus)
+ *         ff00-ffff timer + 5501 interrupt controller
+ *
+ * Interrupts:
+ *
+ * Keyboard:
+ *
+ * Video:
+ *
+ * Sound:
+ *
+ * Timings:
+ */
 
 #include "driver.h"
 #include "inputx.h"
@@ -230,13 +212,13 @@ static void dai_cassette_getinfo(const device_class *devclass, UINT32 state, uni
 	/* cassette */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_CASSETTE_OPTIONS:				info->p = (void *) &dai_cassette_options; break;
 
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_CASSETTE_DEFAULT_STATE:		info->i = CASSETTE_PLAY | CASSETTE_MOTOR_DISABLED | CASSETTE_SPEAKER_ENABLED; break;
 
 		default:										cassette_device_getinfo(devclass, state, info); break;
@@ -249,5 +231,5 @@ SYSTEM_CONFIG_START(dai)
 SYSTEM_CONFIG_END
 
 
-/*    YEAR  NAME PARENT  COMPAT	MACHINE	INPUT	INIT	CONFIG	COMPANY				   FULLNAME */
+/* YEAR  NAME PARENT  COMPAT	MACHINE	INPUT	INIT	CONFIG	COMPANY				   FULLNAME */
 COMP( 1978, dai, 0,      0,	dai,	dai,	0,	dai,	"Data Applications International", "DAI Personal Computer", 0)

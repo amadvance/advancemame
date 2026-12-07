@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/* RCA CDP1869/70/76 Video Interface System */
+/*
+ * RCA CDP1869/70/76 Video Interface System
+ */
 
 #include "driver.h"
 #include "cpu/cdp1802/cdp1802.h"

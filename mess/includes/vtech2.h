@@ -1,7 +1,9 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller
-/* from mame.c */
-//extern int bitmap_dirty;
+/*
+ * from mame.c
+ */
+/* extern int bitmap_dirty; */
 
 /* from machine/laser350.c */
 extern int laser_latch;

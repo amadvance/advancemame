@@ -1,33 +1,30 @@
 // license:BSD-3-Clause
 // copyright-holders:Paul Priest, David Haywood, Luca Elia
-/***************************************************************************
-
-                          -= Fuuki 32 Bit Games (FG-3) =-
-
-                driver by Paul Priest and David Haywood
-                based on fuukifg2 by Luca Elia
-
-
-    [ 4 Scrolling Layers ]
-
-                            [ Layer 0 ]     [ Layer 1 ]     [ Layers 2&3 (double-buffered) ]
-
-    Tile Size:              16 x 16 x 8     16 x 16 x 8     8 x 8 x 4
-    Layer Size (tiles):     64 x 32         64 x 32         64 x 32
-
-    [ 1024? Zooming Sprites ]
-
-    Sprites are made of 16 x 16 x 4 tiles. Size can vary from 1 to 16
-    tiles both horizontally and vertically.
-    There is zooming (from full size to half size) and 4 levels of
-    priority (wrt layers)
-
-    Per-line raster effects used on many stages
-    Sprites buffered by two frames
-    Tilebank buffered by 3 frames? Only 2 in attract
-    Sprite pens needs to be buffered by 3 frames? Or lazy programming? Probably 2
-
-***************************************************************************/
+/*
+ *                       -= Fuuki 32 Bit Games (FG-3) =-
+ *
+ *             driver by Paul Priest and David Haywood
+ *             based on fuukifg2 by Luca Elia
+ *
+ * [ 4 Scrolling Layers ]
+ *
+ *                         [ Layer 0 ]     [ Layer 1 ]     [ Layers 2&3 (double-buffered) ]
+ *
+ * Tile Size:              16 x 16 x 8     16 x 16 x 8     8 x 8 x 4
+ * Layer Size (tiles):     64 x 32         64 x 32         64 x 32
+ *
+ * [ 1024? Zooming Sprites ]
+ *
+ * Sprites are made of 16 x 16 x 4 tiles. Size can vary from 1 to 16
+ * tiles both horizontally and vertically.
+ * There is zooming (from full size to half size) and 4 levels of
+ * priority (wrt layers)
+ *
+ * Per-line raster effects used on many stages
+ * Sprites buffered by two frames
+ * Tilebank buffered by 3 frames? Only 2 in attract
+ * Sprite pens needs to be buffered by 3 frames? Or lazy programming? Probably 2
+ */
 
 #include "driver.h"
 
@@ -40,22 +37,18 @@ UINT32 *fuuki32_vregs,  *fuuki32_priority, *fuuki32_tilebank;
 static UINT32 spr_buffered_tilebank[2];
 
 
-/***************************************************************************
-
-
-                                    Tilemaps
-
-    Offset:     Bits:                   Value:
-
-        0.w                             Code
-
-        2.w     fedc ba98 ---- ----
-                ---- ---- 7--- ----     Flip Y
-                ---- ---- -6-- ----     Flip X
-                ---- ---- --54 3210     Color
-
-
-***************************************************************************/
+/*
+ *                                 Tilemaps
+ *
+ * Offset:     Bits:                   Value:
+ *
+ *     0.w                             Code
+ *
+ *     2.w     fedc ba98 ---- ----
+ *             ---- ---- 7--- ----     Flip Y
+ *             ---- ---- -6-- ----     Flip X
+ *             ---- ---- --54 3210     Color
+ */
 
 #define LAYER_8BPP( _N_ ) \
  \
@@ -103,14 +96,6 @@ LAYER_4BPP( 2 )
 LAYER_4BPP( 3 )
 
 
-/***************************************************************************
-
-
-                            Video Hardware Init
-
-
-***************************************************************************/
-
 VIDEO_START( fuuki32 )
 {
 	buffered_spriteram32   = auto_malloc(spriteram_size);
@@ -131,44 +116,39 @@ VIDEO_START( fuuki32 )
 	if ( !tilemap_0 || !tilemap_1 || !tilemap_2 || !tilemap_3 )
 		return 1;
 
-	tilemap_set_transparent_pen(tilemap_0,0xff);	// 8 bits
-	tilemap_set_transparent_pen(tilemap_1,0xff);	// 8 bits
-	tilemap_set_transparent_pen(tilemap_2,0x0f);	// 4 bits
-	tilemap_set_transparent_pen(tilemap_3,0x0f);	// 4 bits
+	tilemap_set_transparent_pen(tilemap_0,0xff);	/* 8 bits */
+	tilemap_set_transparent_pen(tilemap_1,0xff);	/* 8 bits */
+	tilemap_set_transparent_pen(tilemap_2,0x0f);	/* 4 bits */
+	tilemap_set_transparent_pen(tilemap_3,0x0f);	/* 4 bits */
 
 
 	return 0;
 }
 
 
-/***************************************************************************
-
-
-                                Sprites Drawing
-
-    Offset:     Bits:                   Value:
-
-        0.w     fedc ---- ---- ----     Number Of Tiles Along X - 1
-                ---- b--- ---- ----     Flip X
-                ---- -a-- ---- ----     1 = Don't Draw This Sprite
-                ---- --98 7654 3210     X (Signed)
-
-        2.w     fedc ---- ---- ----     Number Of Tiles Along Y - 1
-                ---- b--- ---- ----     Flip Y
-                ---- -a-- ---- ----
-                ---- --98 7654 3210     Y (Signed)
-
-        4.w     fedc ---- ---- ----     Zoom X ($0 = Full Size, $F = Half Size)
-                ---- ba98 ---- ----     Zoom Y ""
-                ---- ---- 76-- ----     Priority
-                ---- ---- --54 3210     Color
-
-        6.w     fe-- ---- ---- ----     Tile Bank
-                --dc ba98 7654 3210     Tile Code
-
-
-***************************************************************************/
-
+/**
+ *                             Sprites Drawing
+ *
+ * Offset:     Bits:                   Value:
+ *
+ *     0.w     fedc ---- ---- ----     Number Of Tiles Along X - 1
+ *             ---- b--- ---- ----     Flip X
+ *             ---- -a-- ---- ----     1 = Don't Draw This Sprite
+ *             ---- --98 7654 3210     X (Signed)
+ *
+ *     2.w     fedc ---- ---- ----     Number Of Tiles Along Y - 1
+ *             ---- b--- ---- ----     Flip Y
+ *             ---- -a-- ---- ----
+ *             ---- --98 7654 3210     Y (Signed)
+ *
+ *     4.w     fedc ---- ---- ----     Zoom X ($0 = Full Size, $F = Half Size)
+ *             ---- ba98 ---- ----     Zoom Y ""
+ *             ---- ---- 76-- ----     Priority
+ *             ---- ---- --54 3210     Color
+ *
+ *     6.w     fe-- ---- ---- ----     Tile Bank
+ *             --dc ba98 7654 3210     Tile Code
+ */
 static void fuuki32_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	int offs;
@@ -210,11 +190,11 @@ static void fuuki32_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 
 		switch( (attr >> 6) & 3 )
 		{
-			case 3:		pri_mask = 0xf0|0xcc|0xaa;	break;	// behind all layers
-			case 2:		pri_mask = 0xf0|0xcc;		break;	// behind fg + middle layer
-			case 1:		pri_mask = 0xf0;			break;	// behind fg layer
+			case 3:		pri_mask = 0xf0|0xcc|0xaa;	break;	/* behind all layers */
+			case 2:		pri_mask = 0xf0|0xcc;		break;	/* behind fg + middle layer */
+			case 1:		pri_mask = 0xf0;			break;	/* behind fg layer */
 			case 0:
-			default:	pri_mask = 0;						// above all
+			default:	pri_mask = 0;						/* above all */
 		}
 
 		sx = (sx & 0x1ff) - (sx & 0x200);
@@ -250,7 +230,7 @@ static void fuuki32_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 									flipx, flipy,
 									sx + (x * xzoom) / 8, sy + (y * yzoom) / 8,
 									cliprect,TRANSPARENCY_PEN,15,
-									(0x10000/0x10/8) * (xzoom + 8),(0x10000/0x10/8) * (yzoom + 8),	// nearest greater integer value to avoid holes
+									(0x10000/0x10/8) * (xzoom + 8),(0x10000/0x10/8) * (yzoom + 8),	/* nearest greater integer value to avoid holes */
 									pri_mask	);
 			}
 		}
@@ -261,40 +241,38 @@ static void fuuki32_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 }
 
 
-/***************************************************************************
+/*
+ *                             Screen Drawing
+ *
+ * Video Registers (fuuki32_vregs):
+ *
+ *     00.w        Layer 0 Scroll Y
+ *     02.w        Layer 0 Scroll X
+ *     04.w        Layer 1 Scroll Y
+ *     06.w        Layer 1 Scroll X
+ *     08.w        Layer 2 Scroll Y
+ *     0a.w        Layer 2 Scroll X
+ *     0c.w        Layers Y Offset
+ *     0e.w        Layers X Offset
+ *
+ *     10-1a.w     ? 0
+ *     1c.w        Trigger a level 5 irq on this raster line
+ *     1e.w        ? $3390/$3393 (Flip Screen Off/On), $0040 is buffer for tilemap 2 or 3
+ *
+ * Priority Register (fuuki32_priority):
+ *
+ *     fedc ba98 7654 3---
+ *     ---- ---- ---- -210     Layer Order
+ *
+ * Unknown Registers ($de0000.l):
+ *
+ *     00.w        ? $0200/$0201   (Flip Screen Off/On)
+ *     02.w        ? $f300/$0330
+ */
 
-
-                                Screen Drawing
-
-    Video Registers (fuuki32_vregs):
-
-        00.w        Layer 0 Scroll Y
-        02.w        Layer 0 Scroll X
-        04.w        Layer 1 Scroll Y
-        06.w        Layer 1 Scroll X
-        08.w        Layer 2 Scroll Y
-        0a.w        Layer 2 Scroll X
-        0c.w        Layers Y Offset
-        0e.w        Layers X Offset
-
-        10-1a.w     ? 0
-        1c.w        Trigger a level 5 irq on this raster line
-        1e.w        ? $3390/$3393 (Flip Screen Off/On), $0040 is buffer for tilemap 2 or 3
-
-    Priority Register (fuuki32_priority):
-
-        fedc ba98 7654 3---
-        ---- ---- ---- -210     Layer Order
-
-
-    Unknown Registers ($de0000.l):
-
-        00.w        ? $0200/$0201   (Flip Screen Off/On)
-        02.w        ? $f300/$0330
-
-***************************************************************************/
-
-/* Wrapper to handle bg and bg2 ttogether */
+/**
+ * Wrapper to handle bg and bg2 ttogether
+ */
 static void fuuki32_draw_layer(mame_bitmap *bitmap, const rectangle *cliprect, int i, int flag, int pri)
 {
 	int buffer = ((fuuki32_vregs[0x1e/4]&0x0000ffff) & 0x40);
@@ -318,18 +296,16 @@ VIDEO_UPDATE( fuuki32 )
 	UINT16 layer2_scrollx, layer2_scrolly;
 	UINT16 scrollx_offs,   scrolly_offs;
 
-	/*
-    It's not independant bits causing layers to switch, that wouldn't make sense with 3 bits.
-    */
+	/* It's not independant bits causing layers to switch, that wouldn't make sense with 3 bits. */
 
 	int tm_back, tm_middle, tm_front;
 	static const int pri_table[6][3] = {
-		{ 0, 1, 2 }, // Special moves 0>1, 0>2 (0,1,2 or 0,2,1)
-		{ 0, 2, 1 }, // Two Levels - 0>1 (0,1,2 or 0,2,1 or 2,0,1)
-		{ 1, 0, 2 }, // Most Levels - 2>1 1>0 2>0 (1,0,2)
-		{ 1, 2, 0 }, // Not used?
-		{ 2, 0, 1 }, // Title etc. - 0>1 (0,1,2 or 0,2,1 or 2,0,1)
-		{ 2, 1, 0 }}; // Char Select, prison stage 1>0 (leaves 1,2,0 or 2,1,0)
+		{ 0, 1, 2 }, /* Special moves 0>1, 0>2 (0,1,2 or 0,2,1) */
+		{ 0, 2, 1 }, /* Two Levels - 0>1 (0,1,2 or 0,2,1 or 2,0,1) */
+		{ 1, 0, 2 }, /* Most Levels - 2>1 1>0 2>0 (1,0,2) */
+		{ 1, 2, 0 }, /* Not used? */
+		{ 2, 0, 1 }, /* Title etc. - 0>1 (0,1,2 or 0,2,1 or 2,0,1) */
+		{ 2, 1, 0 }}; /* Char Select, prison stage 1>0 (leaves 1,2,0 or 2,1,0) */
 
 	tm_front  = pri_table[ (fuuki32_priority[0]>>16) & 0x0f ][0];
 	tm_middle = pri_table[ (fuuki32_priority[0]>>16) & 0x0f ][1];
@@ -368,7 +344,7 @@ VIDEO_UPDATE( fuuki32 )
 	fuuki32_draw_layer(bitmap,cliprect, tm_middle, 0, 2);
 	fuuki32_draw_layer(bitmap,cliprect, tm_front,  0, 4);
 
-	// don't do the rasters on the sprites . its very slow and the hw might not anyway.
+	/* don't do the rasters on the sprites . its very slow and the hw might not anyway. */
 	if (cliprect->max_y == Machine->visible_area.max_y)
 		fuuki32_draw_sprites(bitmap,&Machine->visible_area);
 }

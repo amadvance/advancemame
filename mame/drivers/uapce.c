@@ -1,45 +1,43 @@
 // license:BSD-3-Clause
 // copyright-holders:Mariusz Wojcieszek
 /*
-
-    United Amusements PC-Engine based hardware
-
-    The system consists of a stock PC-Engine console, JAMMA interface board,
-    and several cables to connect certain pins from the PCE backplane connector
-    and pad connector to the interface board.
-
-    In 1989 United Amusements (a large operator of arcades in the US at that
-    time) developed a JAMMA interface for the PC-Engine with NEC's blessing. NEC
-    pulled funding for the project before mass production began, and it never
-    took off.
-
-    Driver notes:
-    - game time is controlled using software loop - with current clock it takes lots
-      of time until credit expires.
-    - tone played by jamma if board is not emulated
-
-    Blazing Lazers dump notes:
-    An EPROM-based HuCard manufactured by NEC (PCB ID: PWD-703) is used to
-    store the game program. It supports four uPD27C2001 (256Kx8) EPROMs as
-    well as 27C010s for total ROM capacity of 1MB down to 128K in various
-    configurations.
-
-    The board came with three EPROMs in the following configuration:
-
-    IC1 is a 27C010 mapped to 000000-01FFFF
-    IC2 is a 27C010 mapped to 020000-03FFFF
-    IC3 is a 27C010 mapped to 080000-09FFFF
-    IC4 is unpopulated
-
-    The software was a modified version of "Blazing Lazers", identical to the
-    USA retail version with the region check (offsets 0 through $18) patched
-    with NOP to remove it.
-
-    Keith Courage In Alpha Zones: dump was made from PC-Engine game dump of US version,
-     with region check nop'ed out.
-    Alien Crush & Pac_Land: dumps made from PC-Engine dumps of JP versions
-
-*/
+ * United Amusements PC-Engine based hardware
+ *
+ * The system consists of a stock PC-Engine console, JAMMA interface board,
+ * and several cables to connect certain pins from the PCE backplane connector
+ * and pad connector to the interface board.
+ *
+ * In 1989 United Amusements (a large operator of arcades in the US at that
+ * time) developed a JAMMA interface for the PC-Engine with NEC's blessing. NEC
+ * pulled funding for the project before mass production began, and it never
+ * took off.
+ *
+ * Driver notes:
+ * - game time is controlled using software loop - with current clock it takes lots
+ *   of time until credit expires.
+ * - tone played by jamma if board is not emulated
+ *
+ * Blazing Lazers dump notes:
+ * An EPROM-based HuCard manufactured by NEC (PCB ID: PWD-703) is used to
+ * store the game program. It supports four uPD27C2001 (256Kx8) EPROMs as
+ * well as 27C010s for total ROM capacity of 1MB down to 128K in various
+ * configurations.
+ *
+ * The board came with three EPROMs in the following configuration:
+ *
+ * IC1 is a 27C010 mapped to 000000-01FFFF
+ * IC2 is a 27C010 mapped to 020000-03FFFF
+ * IC3 is a 27C010 mapped to 080000-09FFFF
+ * IC4 is unpopulated
+ *
+ * The software was a modified version of "Blazing Lazers", identical to the
+ * USA retail version with the region check (offsets 0 through $18) patched
+ * with NOP to remove it.
+ *
+ * Keith Courage In Alpha Zones: dump was made from PC-Engine game dump of US version,
+ *  with region check nop'ed out.
+ * Alien Crush & Pac_Land: dumps made from PC-Engine dumps of JP versions
+ */
 
 #include "driver.h"
 #include "vidhrdw/huc6270.h"

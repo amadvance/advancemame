@@ -1,15 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/***************************************************************************
-
-Irem Red Alert Driver
-
-Everything in this driver is guesswork and speculation.  If something
-seems wrong, it probably is.
-
-If you have any questions about how this driver works, don't hesitate to
-ask.  - Mike Balfour (mab22@po.cwru.edu)
-***************************************************************************/
+/*
+ * Irem Red Alert Driver
+ *
+ * Everything in this driver is guesswork and speculation.  If something
+ * seems wrong, it probably is.
+ *
+ * If you have any questions about how this driver works, don't hesitate to
+ * ask.  - Mike Balfour (mab22@po.cwru.edu)
+ */
 
 #include "driver.h"
 #include "machine/6821pia.h"
@@ -214,8 +213,8 @@ static ADDRESS_MAP_START( demoneye_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x4c00, 0x4fff) AM_WRITE(redalert_spriteram2_w) AM_BASE(&redalert_spriteram2)
 	AM_RANGE(0x5000, 0x53ff) AM_WRITE(videoram_w) AM_BASE(&videoram) AM_SIZE(&videoram_size)
 	AM_RANGE(0x5400, 0x57ff) AM_WRITE(redalert_spriteram3_w) AM_BASE(&redalert_spriteram3)
-	AM_RANGE(0x5800, 0x5bff) AM_WRITE(MWA8_RAM) //???
-	AM_RANGE(0x5c00, 0x5fff) AM_WRITE(MWA8_RAM) //???
+	AM_RANGE(0x5800, 0x5bff) AM_WRITE(MWA8_RAM) /* ??? */
+	AM_RANGE(0x5c00, 0x5fff) AM_WRITE(MWA8_RAM) /* ??? */
 	AM_RANGE(0x6000, 0xbfff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0xc130, 0xc130) AM_WRITE(MWA8_NOP)
 	AM_RANGE(0xc140, 0xc140) AM_WRITE(demoneye_c040_w)
@@ -574,12 +573,6 @@ static MACHINE_DRIVER_START( demoneye )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 MACHINE_DRIVER_END
 
-/***************************************************************************
-
-  Game ROMs
-
-***************************************************************************/
-
 ROM_START( panther )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
 	ROM_LOAD( "qr-1.bin",      0x8000, 0x0800, BAD_DUMP CRC(406dc606) SHA1(c12b91145aa579813b7b0e8eb7933bf35e4a5b97) )
@@ -630,52 +623,51 @@ ROM_START( redalert )
 ROM_END
 
 
-/********************************************************************
-IREM 'DEMONEYE-X' proto 1981
-
-proto sound board
-
-8910
-6821   8910
-6802  sound6 sound7
-    3.579545MHz
-
- main board M-27M-C
-
-  11.73MHz              6502            x x x xx
-                                         x x x  on
-                  4116            8
-                  4116            -
-                  4116            9
-                  4116            6
-                  4116            A
-                  4116            7
-                  4116            B
-                  4116
-
- sub board 1 M-27Sb
-
-  1a2
-
-  2114
-  2114
-              2114 <- two parts piggy-backed
-              2114 <- two parts piggy-backed
-              2114 2114
-              2114 2114
-
-sub board 2 M-42-S
-
-  1a       clr(missing)
-
-                  2114
-                  2114
-                  2114
-                  2114
-                  2114
-                  2114
-
-*********************************************************************/
+/*
+ * IREM 'DEMONEYE-X' proto 1981
+ *
+ * proto sound board
+ *
+ * 8910
+ * 6821   8910
+ * 6802  sound6 sound7
+ *     3.579545MHz
+ *
+ *  main board M-27M-C
+ *
+ *   11.73MHz              6502            x x x xx
+ *                                          x x x  on
+ *                   4116            8
+ *                   4116            -
+ *                   4116            9
+ *                   4116            6
+ *                   4116            A
+ *                   4116            7
+ *                   4116            B
+ *                   4116
+ *
+ *  sub board 1 M-27Sb
+ *
+ *   1a2
+ *
+ *   2114
+ *   2114
+ *               2114 <- two parts piggy-backed
+ *               2114 <- two parts piggy-backed
+ *               2114 2114
+ *               2114 2114
+ *
+ * sub board 2 M-42-S
+ *
+ *   1a       clr(missing)
+ *
+ *                   2114
+ *                   2114
+ *                   2114
+ *                   2114
+ *                   2114
+ *                   2114
+ */
 
 ROM_START( demoneye )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )

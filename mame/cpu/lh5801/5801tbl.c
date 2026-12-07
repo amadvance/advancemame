@@ -1,11 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner
-/* assumed
-   res=left+right+c
-   sbc is like adc with inverted carry and right side
-   (decrement, compare the same) 
-   (like in the m6502 processors)
-*/
+/*
+ * assumed
+ * res=left+right+c
+ * sbc is like adc with inverted carry and right side
+ * (decrement, compare the same)
+ * (like in the m6502 processors)
+ */
 INLINE UINT8 lh5801_add_generic(int left, int right, int carry)
 {
 	int res=left+right+carry;
@@ -76,7 +77,7 @@ INLINE UINT8 lh5801_decimaladd_generic(int left, int right, int carry)
 		lh5801.t|=C;
 	}
 	if (!(res&0xff)) lh5801.t|=Z;
-	//v???
+	/* v??? */
 	return res;
 }
 
@@ -142,7 +143,7 @@ INLINE void lh5801_lda(UINT8 data)
 
 INLINE void lh5801_lde(PAIR *reg)
 {
-	// or z flag depends on reg
+	/* or z flag depends on reg */
 	lh5801.a=cpu_readmem17(reg->w.l--);
 	lh5801.t&=~Z;
 	if (!lh5801.a) lh5801.t|=Z;
@@ -155,7 +156,7 @@ INLINE void lh5801_sde(PAIR *reg)
 
 INLINE void lh5801_lin(PAIR *reg)
 {
-	// or z flag depends on reg
+	/* or z flag depends on reg */
 	lh5801.a=cpu_readmem17(reg->w.l++);
 	lh5801.t&=~Z;
 	if (!lh5801.a) lh5801.t|=Z;
@@ -187,7 +188,7 @@ INLINE void lh5801_pop_word(PAIR *reg)
 {
 	reg->b.h=cpu_readmem17(++S);
 	reg->b.l=cpu_readmem17(++S);
-	// z flag?
+	/* z flag? */
 }
 
 INLINE void lh5801_rtn(void)
@@ -270,14 +271,14 @@ INLINE void lh5801_vector(int doit, int nr)
 		change_pc17(P);
 		lh5801_icount-=21-8;
 	}
-	lh5801.t&=~Z; // after the jump!?
+	lh5801.t&=~Z; /* after the jump!? */
 }
 
 INLINE void lh5801_aex(void)
 {
 	UINT8 t=lh5801.a;
 	lh5801.a=(t<<4)|(t>>4);
-	// flags?
+	/* flags? */
 }
 
 INLINE void lh5801_drl(int adr)
@@ -298,10 +299,10 @@ INLINE void lh5801_drr(int adr)
 
 INLINE void lh5801_rol(void)
 {
-	// maybe use of the adder
+	/* maybe use of the adder */
 	int n=(lh5801.a<<1)|(lh5801.t&C);
 	lh5801.a=n;
-	// flags cvhz
+	/* flags cvhz */
 	lh5801.t&=~(C&Z);
 	if (n&0x100) lh5801.t|=C;
 	if (!(n&0xff)) lh5801.t|=Z;
@@ -311,7 +312,7 @@ INLINE void lh5801_ror(void)
 {
 	int n=lh5801.a|((lh5801.t&C)<<8);
 	lh5801.a=n>>1;
-	// flags cvhz
+	/* flags cvhz */
 	lh5801.t&=~(C&Z);
 	lh5801.t|=(n&C);
 	if (!(n&0x1fe)) lh5801.t|=Z;
@@ -321,7 +322,7 @@ INLINE void lh5801_shl(void)
 {
 	int nc=lh5801.a&0x80;
 	lh5801.a<<=1;
-	// flags cvhz
+	/* flags cvhz */
 	lh5801.t&=~(C&Z);
 	if (nc) lh5801.t|=C;
 	if (!lh5801.a) lh5801.t|=Z;
@@ -331,7 +332,7 @@ INLINE void lh5801_shr(void)
 {
 	int nc=lh5801.a&1;
 	lh5801.a>>=1;
-	// flags cvhz
+	/* flags cvhz */
 	lh5801.t&=~(C|Z);
 	if (nc) lh5801.t|=C;
 	if (!lh5801.a) lh5801.t|=Z;
@@ -340,7 +341,7 @@ INLINE void lh5801_shr(void)
 INLINE void lh5801_am(int value)
 {
 	lh5801.tm=value;
-	// jfkasöjfklöjkdö
+	/* jfkasöjfklöjkdö */
 }
 
 INLINE void lh5801_ita(void)
@@ -365,7 +366,7 @@ static void lh5801_instruction_fd(void)
 	case 0x03: lh5801_adc(cpu_readmem17(0x10000|X)); lh5801_icount-=11;break;
 	case 0x05: lh5801_lda(cpu_readmem17(0x10000|X)); lh5801_icount-=10;break;
 	case 0x07: lh5801_cpa(lh5801.a, cpu_readmem17(0x10000|X)); lh5801_icount-=11;break;
-	case 0x08: X=X;lh5801_icount-=11;break; //!!!
+	case 0x08: X=X;lh5801_icount-=11;break; /* !!! */
 	case 0x09: lh5801_and(cpu_readmem17(0x10000|X)); lh5801_icount-=11;break;
 	case 0x0a: lh5801_pop_word(&lh5801.x); lh5801_icount-=15;break;
 	case 0x0b: lh5801_ora(cpu_readmem17(0x10000|X)); lh5801_icount-=11;break;
@@ -401,7 +402,7 @@ static void lh5801_instruction_fd(void)
 	case 0x42: lh5801_dec(&XH);lh5801_icount-=9;break;
 	case 0x48: X=S;lh5801_icount-=11;break;
 	case 0x49: lh5801_and_mem(0x10000|X, cpu_readop(P++)); lh5801_icount-=17;break;
-	case 0x4a: X=X;lh5801_icount-=11;break; //!!!
+	case 0x4a: X=X;lh5801_icount-=11;break; /* !!! */
 	case 0x4b: lh5801_ora_mem(0x10000|X, cpu_readop(P++)); lh5801_icount-=17;break;
 	case 0x4c: lh5801.bf=0;/*off !*/ lh5801_icount-=8;break;
 	case 0x4d: lh5801_bit(cpu_readmem17(X|0x10000), cpu_readop(P++));lh5801_icount-=14;break;
@@ -414,7 +415,7 @@ static void lh5801_instruction_fd(void)
 	case 0x5a: Y=X;lh5801_icount-=11;break;
 	case 0x5b: lh5801_ora_mem(0x10000|Y, cpu_readop(P++)); lh5801_icount-=17;break;
 	case 0x5d: lh5801_bit(cpu_readmem17(Y|0x10000), cpu_readop(P++));lh5801_icount-=14;break;
-	case 0x5e: lh5801_jmp(X);lh5801_icount-=11;break; // P=X
+	case 0x5e: lh5801_jmp(X);lh5801_icount-=11;break; /* P=X */
 	case 0x5f: lh5801_add_mem(0x10000|Y, cpu_readop(P++)); lh5801_icount-=17;break;
 	case 0x60: lh5801_inc(&UH);lh5801_icount-=9;break;
 	case 0x62: lh5801_dec(&UH);lh5801_icount-=9;break;
@@ -672,8 +673,8 @@ static void lh5801_instruction(void)
 		lh5801_add_mem(adr, cpu_readop(P++)); lh5801_icount-=19;
 		break;
 	case 0xf1: lh5801_aex(); lh5801_icount-=6; break;
-	case 0xf5: cpu_writemem17(Y++, cpu_readmem17(X++)); lh5801_icount-=7; break; //tin
-	case 0xf7: lh5801_cpa(lh5801.a, cpu_readmem17(X++));lh5801_icount-=7; break; //cin
+	case 0xf5: cpu_writemem17(Y++, cpu_readmem17(X++)); lh5801_icount-=7; break; /* tin */
+	case 0xf7: lh5801_cpa(lh5801.a, cpu_readmem17(X++));lh5801_icount-=7; break; /* cin */
 	case 0xf9: lh5801.t&=~C;lh5801_icount-=4;break;
 	case 0xfb: lh5801.t|=C;lh5801_icount-=4;break;
 	case 0xfd: lh5801_instruction_fd();break;

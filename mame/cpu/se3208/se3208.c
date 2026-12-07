@@ -4,18 +4,17 @@
 #include "se3208.h"
 
 /*
-    SE3208 CPU Emulator by ElSemi
-
-    For information about this CPU:
-    www.adc.co.kr
-
-*/
+ * SE3208 CPU Emulator by ElSemi
+ *
+ * For information about this CPU:
+ * www.adc.co.kr
+ */
 
 typedef struct
 {
-	//GPR
+	/* GPR */
 	UINT32 R[8];
-	//SPR
+	/* SPR */
 	UINT32 PC;
 	UINT32 SR;
 	UINT32 SP;
@@ -68,7 +67,7 @@ static int SE3208_ICount;
 #define ZEX16(val)	((val)&0xFFFF)
 #define SEX(bits,val)	((val)&(1<<(bits-1))?((val)|(~((1<<bits)-1))):(val&((1<<bits)-1)))
 
-//Precompute the instruction decoding in a big table
+/* Precompute the instruction decoding in a big table */
 typedef void (*_OP)(UINT16 Opcode);
 #define INST(a) static void a(UINT16 Opcode)
 static _OP *OpTable=NULL;
@@ -165,7 +164,7 @@ INLINE UINT32 AddWithFlags(UINT32 a,UINT32 b)
 	return r;
 }
 
-INLINE UINT32 SubWithFlags(UINT32 a,UINT32 b)	//a-b
+INLINE UINT32 SubWithFlags(UINT32 a,UINT32 b)	/* a-b */
 {
 	UINT32 r=a-b;
 	CLRFLAG(FLAG_Z|FLAG_C|FLAG_V|FLAG_S);
@@ -554,7 +553,7 @@ INST(POP)
 		Context.SR=PopVal();
 	if(Set&(1<<10))
 	{
-		Context.PC=PopVal()-2;		//PC automatically incresases by 2
+		Context.PC=PopVal()-2;		/* PC automatically incresases by 2 */
 		change_pc(Context.PC+2);
 	}
 }
@@ -1510,7 +1509,7 @@ static _OP DecodeOp(UINT16 Opcode)
 					case 5:
 					case 6:
 					case 7:
-					case 8:	//arith
+					case 8:	/* arith */
 					case 9:
 					case 10:
 					case 11:
@@ -1587,7 +1586,7 @@ static _OP DecodeOp(UINT16 Opcode)
 							break;
 					}
 					break;
-				case 1:		//Jumps
+				case 1:		/* Jumps */
 					switch(EXTRACT(Opcode,8,11))
 					{
 						case 0x0:
@@ -1627,7 +1626,7 @@ static _OP DecodeOp(UINT16 Opcode)
 				case 2:
 					if(Opcode&(1<<11))
 						return LDI;
-					else	//SP Ops
+					else	/* SP Ops */
 					{
 						if(Opcode&(1<<10))
 						{
@@ -1783,7 +1782,7 @@ static int SE3208_Run(int cycles)
 		OpTable[Opcode](Opcode);
 		Context.PPC=Context.PC;
 		Context.PC+=2;
-		//Check interrupts
+		/* Check interrupts */
 		if(Context.NMI==ASSERT_LINE)
 		{
 			SE3208_NMI();
@@ -1827,7 +1826,7 @@ static void SE3208_set_context(void *src)
 
 static void set_irq_line(int line,int state)
 {
-	if(line==INPUT_LINE_NMI)	//NMI
+	if(line==INPUT_LINE_NMI)	/* NMI */
 		Context.NMI=state;
 	else
 		Context.IRQ=state;
@@ -1848,7 +1847,7 @@ static void SE3208_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + SE3208_INT:		set_irq_line(0, info->i);	break;
 		case CPUINFO_INT_INPUT_STATE + INPUT_LINE_NMI:		set_irq_line(INPUT_LINE_NMI, info->i);	break;
 
@@ -1874,7 +1873,7 @@ void SE3208_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(Context);				break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 1;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -1915,7 +1914,7 @@ void SE3208_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + SE3208_R6:				info->i = Context.R[ 6];					break;
 		case CPUINFO_INT_REGISTER + SE3208_R7:				info->i = Context.R[ 7];					break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = SE3208_set_info;			break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = SE3208_get_context;		break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = SE3208_set_context;		break;
@@ -1929,7 +1928,7 @@ void SE3208_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = SE3208_reg_layout;				break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = SE3208_win_layout;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "SE3208"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Advanced Digital Chips Inc."); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.00"); break;

@@ -1,109 +1,95 @@
 // license:BSD-3-Clause
 // copyright-holders:David Graves, Brian Troha
-/***************************************************************************
-
-Asuka & Asuka  (+ Taito/Visco games on similar hardware)
-=============
-
-David Graves, Brian Troha
-
-Made out of:    Rastan driver by Jarek Burczynski
-                MAME Taito F2 driver
-                Raine source - very special thanks to
-                  Richard Bush and the Raine Team.
-                two different drivers for Bonze Adventure that were
-                  written at the same time by Yochizo and Frotz
-
-    Bonze Adventure (c) 1988 Taito Corporation
-    Asuka & Asuka   (c) 1988 Taito Corporation
-    Maze of Flott   (c) 1989 Taito Corporation
-    Galmedes        (c) 1992 Visco Corporation
-    Earth Joker     (c) 1993 Visco Corporation
-    Kokontouzai Eto Monogatari (c) 1994 Visco Corporation
-
-Main CPU: MC68000 uses irq 5 (4 in bonze, 4&5 in cadash).
-Sound   : Z80 & YM2151 + MSM5205 (YM2610 in bonze)
-Chips   : TC0100SCN + TC0002OBJ + TC0110PCR (+ C-Chip in bonze)
-(Bryan McPhail:  My Bonze uses TC0100SCN + PC0900J (OBJ) + TC0110PCR + TC0140SYT (SND))
-
-Memory map for Asuka & Asuka
-----------------------------
-
-The other games seem identical but Eto is slightly different.
-
-0x000000 - 0x0fffff : ROM (not all used for each game)
-0x100000 - 0x103fff : 16k of RAM
-0x200000 - 0x20000f : palette generator
-0x400000 - 0x40000f : input ports and dipswitches
-0x3a0000 - 0x3a0003 : sprite control
-0x3e0000 - 0x3e0003 : communication with sound CPU
-0xc00000 - 0xc2000f : TC0100SCN (see taitoic.c)
-0xd00000 - 0xd007ff : sprite RAM
-
-
-Cadashu Info (Malcor)
----------------------
-
-Main PCB (JAMMA) K1100528A
-Main processor  - 68000 12MHz
-                - HD64180RP8 8MHz (8 bit processor, dual channel DMAC,
-                             memory mapped I/O, used for multigame link)
-Misc custom ICs including three PQFPs, one PGA, and one SIP
-
-
-From "garmedes.txt"
--------------------
-
-The following cord is written, on PCB:  K1100388A   J1100169A   M6100708A
-There are the parts that were written as B68 on this PCB.
-The original title of the game called B68 is unknown.
-This PCB is the same as the one that is used with EARTH-JOKER.
-<B68 is the verified Taito ROM id# for Asuka & Asuka - B.Troha>
-
-
-Use of TC0100SCN
-----------------
-
-Asuka & Asuka: $e6a init code clearing TC0100SCN areas is erroneous.
-It only clears 1/8 of the BG layers; then it clears too much of the
-rowscroll areas [0xc000, 0xc400] causing overrun into next 64K block.
-
-Asuka is one of the early Taito games using the TC0100SCN. (Ninja
-Warriors was probably the first.) They didn't bother using its FG (text)
-layer facility, instead placing text in the BG / sprite layers.
-
-Maze of Flott [(c) one year later] and most other games with the
-TC0100SCN do use the FG layer for text (Driftout is an exception).
-
-
-Notes on Bonze DIPs by Stephane Humbert
----------------------------------------
-
-The 2nd bonus life is awarded at the wrong score because of a bug in
-the game code at $961E; and the unused DIP switch enables the built-in
-map editor if the branch at $7572 is skipped.
-
-
-TODO
-----
-
-DIPs
-
-Mofflot: $14c46 sub inits sound system: in a pause loop during this
-it reads a dummy address.
-
-Earthjkr: Wrong screen size? Left edge of green blueprints in
-attract looks like it's incorrectly off screen.
-
-Cadash: Hooks for twin arcade machine setup: will involve emulating an extra
-microcontroller, the 07 rom might be the program for it.
-
-Galmedes: Test mode has select1/2 stuck at on.
-
-Eto: $76d0 might be a protection check? It reads to and writes from
-the prog rom. Doesn't seem to cause problems though.
-
-***************************************************************************/
+/*
+ * Asuka & Asuka  (+ Taito/Visco games on similar hardware)
+ *
+ * David Graves, Brian Troha
+ *
+ * Made out of:    Rastan driver by Jarek Burczynski
+ *                 MAME Taito F2 driver
+ *                 Raine source - very special thanks to
+ *                   Richard Bush and the Raine Team.
+ *                 two different drivers for Bonze Adventure that were
+ *                   written at the same time by Yochizo and Frotz
+ *
+ *     Bonze Adventure (c) 1988 Taito Corporation
+ *     Asuka & Asuka   (c) 1988 Taito Corporation
+ *     Maze of Flott   (c) 1989 Taito Corporation
+ *     Galmedes        (c) 1992 Visco Corporation
+ *     Earth Joker     (c) 1993 Visco Corporation
+ *     Kokontouzai Eto Monogatari (c) 1994 Visco Corporation
+ *
+ * Main CPU: MC68000 uses irq 5 (4 in bonze, 4&5 in cadash).
+ * Sound   : Z80 & YM2151 + MSM5205 (YM2610 in bonze)
+ * Chips   : TC0100SCN + TC0002OBJ + TC0110PCR (+ C-Chip in bonze)
+ * (Bryan McPhail:  My Bonze uses TC0100SCN + PC0900J (OBJ) + TC0110PCR + TC0140SYT (SND))
+ *
+ * Memory map for Asuka & Asuka
+ *
+ * The other games seem identical but Eto is slightly different.
+ *
+ * 0x000000 - 0x0fffff : ROM (not all used for each game)
+ * 0x100000 - 0x103fff : 16k of RAM
+ * 0x200000 - 0x20000f : palette generator
+ * 0x400000 - 0x40000f : input ports and dipswitches
+ * 0x3a0000 - 0x3a0003 : sprite control
+ * 0x3e0000 - 0x3e0003 : communication with sound CPU
+ * 0xc00000 - 0xc2000f : TC0100SCN (see taitoic.c)
+ * 0xd00000 - 0xd007ff : sprite RAM
+ *
+ * Cadashu Info (Malcor)
+ *
+ * Main PCB (JAMMA) K1100528A
+ * Main processor  - 68000 12MHz
+ *                 - HD64180RP8 8MHz (8 bit processor, dual channel DMAC,
+ *                              memory mapped I/O, used for multigame link)
+ * Misc custom ICs including three PQFPs, one PGA, and one SIP
+ *
+ * From "garmedes.txt"
+ *
+ * The following cord is written, on PCB:  K1100388A   J1100169A   M6100708A
+ * There are the parts that were written as B68 on this PCB.
+ * The original title of the game called B68 is unknown.
+ * This PCB is the same as the one that is used with EARTH-JOKER.
+ * <B68 is the verified Taito ROM id# for Asuka & Asuka - B.Troha>
+ *
+ * Use of TC0100SCN
+ *
+ * Asuka & Asuka: $e6a init code clearing TC0100SCN areas is erroneous.
+ * It only clears 1/8 of the BG layers; then it clears too much of the
+ * rowscroll areas [0xc000, 0xc400] causing overrun into next 64K block.
+ *
+ * Asuka is one of the early Taito games using the TC0100SCN. (Ninja
+ * Warriors was probably the first.) They didn't bother using its FG (text)
+ * layer facility, instead placing text in the BG / sprite layers.
+ *
+ * Maze of Flott [(c) one year later] and most other games with the
+ * TC0100SCN do use the FG layer for text (Driftout is an exception).
+ *
+ * Notes on Bonze DIPs by Stephane Humbert
+ *
+ * The 2nd bonus life is awarded at the wrong score because of a bug in
+ * the game code at $961E; and the unused DIP switch enables the built-in
+ * map editor if the branch at $7572 is skipped.
+ *
+ * TODO
+ *
+ * DIPs
+ *
+ * Mofflot: $14c46 sub inits sound system: in a pause loop during this
+ * it reads a dummy address.
+ *
+ * Earthjkr: Wrong screen size? Left edge of green blueprints in
+ * attract looks like it's incorrectly off screen.
+ *
+ * Cadash: Hooks for twin arcade machine setup: will involve emulating an extra
+ * microcontroller, the 07 rom might be the program for it.
+ *
+ * Galmedes: Test mode has select1/2 stuck at on.
+ *
+ * Eto: $76d0 might be a protection check? It reads to and writes from
+ * the prog rom. Doesn't seem to cause problems though.
+ */
 
 #include "driver.h"
 #include "vidhrdw/taitoic.h"
@@ -126,10 +112,6 @@ WRITE16_HANDLER( bonzeadv_c_chip_w );
 READ16_HANDLER( bonzeadv_c_chip_r );
 
 
-/***********************************************************
-                INTERRUPTS
-***********************************************************/
-
 void cadash_irq_handler(int irq);
 
 static void cadash_interrupt5(int param)
@@ -143,10 +125,6 @@ INTERRUPT_GEN( cadash_interrupt )
 	cpunum_set_input_line(0, 4, HOLD_LINE);  /* interrupt vector 4 */
 }
 
-
-/************************************************
-            SOUND
-************************************************/
 
 static WRITE8_HANDLER( sound_bankswitch_w )
 {
@@ -191,10 +169,6 @@ static WRITE8_HANDLER( asuka_msm5205_stop_w )
 }
 
 
-
-/***********************************************************
-             MEMORY STRUCTURES
-***********************************************************/
 
 static ADDRESS_MAP_START( bonzeadv_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM)
@@ -307,8 +281,6 @@ static ADDRESS_MAP_START( eto_writemem, ADDRESS_SPACE_PROGRAM, 16 )	/* N.B. tc10
 ADDRESS_MAP_END
 
 
-/***************************************************************************/
-
 static ADDRESS_MAP_START( bonzeadv_z80_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x4000, 0x7fff) AM_READ(MRA8_BANK1)
@@ -366,10 +338,6 @@ static ADDRESS_MAP_START( cadash_z80_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xa001, 0xa001) AM_WRITE(taitosound_slave_comm_w)
 ADDRESS_MAP_END
 
-
-/***********************************************************
-             INPUT PORTS, DIPs
-***********************************************************/
 
 
 #define TAITO_COINAGE_JAPAN_8 \
@@ -685,7 +653,7 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( cadash )
 	PORT_START_TAG("DSWA")
-	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )	// Manual says leave it off
+	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )	/* Manual says leave it off */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Flip_Screen ) )
@@ -704,12 +672,12 @@ INPUT_PORTS_START( cadash )
 	PORT_DIPSETTING(    0x04, "6:00" )
 	PORT_DIPSETTING(    0x0c, "7:00" )
 	PORT_DIPSETTING(    0x08, "8:00" )
-	/* Round cleared   Added time   */
-	/*       1            8:00  */
-	/*       2           10:00  */
-	/*       3            8:00  */
-	/*       4            7:00  */
-	/*       5            9:00  */
+	/* Round cleared   Added time */
+	/* 1            8:00 */
+	/* 2           10:00 */
+	/* 3            8:00 */
+	/* 4            7:00 */
+	/* 5            9:00 */
 	PORT_DIPNAME( 0x30, 0x30, "Added Time (after round clear)" )
 	PORT_DIPSETTING(    0x00, "Default - 2:00" )
 	PORT_DIPSETTING(    0x10, "Default - 1:00" )
@@ -719,7 +687,7 @@ INPUT_PORTS_START( cadash )
 	PORT_DIPSETTING(    0xc0, "Stand alone" )
 	PORT_DIPSETTING(    0x80, "Master" )
 	PORT_DIPSETTING(    0x00, "Slave" )
-//  PORT_DIPSETTING(    0x40, "Stand alone" )
+/* PORT_DIPSETTING(    0x40, "Stand alone" ) */
 
 	PORT_START_TAG("IN0")
 	CADASH_PLAYERS_INPUT( 1 )
@@ -733,7 +701,7 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( cadashj )
 	PORT_START_TAG("DSWA")
-	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )	// Manual says leave it off
+	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )	/* Manual says leave it off */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Flip_Screen ) )
@@ -761,7 +729,7 @@ INPUT_PORTS_START( cadashj )
 	PORT_DIPSETTING(    0xc0, "Stand alone" )
 	PORT_DIPSETTING(    0x80, "Master" )
 	PORT_DIPSETTING(    0x00, "Slave" )
-//  PORT_DIPSETTING(    0x40, "Stand alone" )
+/* PORT_DIPSETTING(    0x40, "Stand alone" ) */
 
 	PORT_START_TAG("IN0")
 	CADASH_PLAYERS_INPUT( 1 )
@@ -775,7 +743,7 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( cadashu )
 	PORT_START_TAG("DSWA")
-	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )	// Manual says leave it off
+	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )	/* Manual says leave it off */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Flip_Screen ) )
@@ -803,7 +771,7 @@ INPUT_PORTS_START( cadashu )
 	PORT_DIPSETTING(    0xc0, "Stand alone" )
 	PORT_DIPSETTING(    0x80, "Master" )
 	PORT_DIPSETTING(    0x00, "Slave" )
-//  PORT_DIPSETTING(    0x40, "Stand alone" )
+/* PORT_DIPSETTING(    0x40, "Stand alone" ) */
 
 	PORT_START_TAG("IN0")
 	CADASH_PLAYERS_INPUT( 1 )
@@ -948,10 +916,6 @@ INPUT_PORTS_START( eto )
 INPUT_PORTS_END
 
 
-/**************************************************************
-                GFX DECODING
-**************************************************************/
-
 static const gfx_layout charlayout =
 {
 	8,8,
@@ -985,10 +949,6 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 
-/**************************************************************
-                SOUND
-**************************************************************/
-
 static void irq_handler(int irq)
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -1014,10 +974,6 @@ static struct MSM5205interface msm5205_interface =
 	MSM5205_S48_4B		/* 8 kHz */
 };
 
-
-/***********************************************************
-                 MACHINE DRIVERS
-***********************************************************/
 
 VIDEO_EOF( asuka )
 {
@@ -1239,10 +1195,6 @@ static MACHINE_DRIVER_START( eto )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-                    DRIVERS
-***************************************************************************/
-
 ROM_START( bonzeadv )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )     /* 68000 code */
 	ROM_LOAD16_BYTE( "b41-09-1.17", 0x00000, 0x10000, CRC(af821fbc) SHA1(55bc13742033a31c92d6268d6b8344062ca78633) )
@@ -1409,11 +1361,12 @@ ROM_START( cadash )
 	ROM_REGION( 0x08000, REGION_USER1, 0 )	/* 2 machine interface mcu rom ? */
 	ROM_LOAD( "c21-07.57",   0x00000, 0x08000, CRC(f02292bd) SHA1(0a5c06a048ad67f90e0d766b504582e9eef035f7) )
 
-//  ROM_REGION( 0x01000, REGION_USER2, 0 )  /* pals ? */
-//  ROM_LOAD( "c21-09",   0x00000, 0x00ada, CRC(f02292bd) SHA1(0a5c06a048ad67f90e0d766b504582e9eef035f7) )
-//  ROM_LOAD( "c21-10",   0x00000, 0x00ada, CRC(f02292bd) SHA1(0a5c06a048ad67f90e0d766b504582e9eef035f7) )
-//  ROM_LOAD( "c21-11-1", 0x00000, 0x00ada, CRC(f02292bd) SHA1(0a5c06a048ad67f90e0d766b504582e9eef035f7) )
-//  ROM_LOAD( "c21-12",   0x00000, 0x00cd5, CRC(f02292bd) SHA1(0a5c06a048ad67f90e0d766b504582e9eef035f7) )
+/*
+ * ROM_LOAD( "c21-09",   0x00000, 0x00ada, CRC(f02292bd) SHA1(0a5c06a048ad67f90e0d766b504582e9eef035f7) )
+ * ROM_LOAD( "c21-10",   0x00000, 0x00ada, CRC(f02292bd) SHA1(0a5c06a048ad67f90e0d766b504582e9eef035f7) )
+ * ROM_LOAD( "c21-11-1", 0x00000, 0x00ada, CRC(f02292bd) SHA1(0a5c06a048ad67f90e0d766b504582e9eef035f7) )
+ * ROM_LOAD( "c21-12",   0x00000, 0x00cd5, CRC(f02292bd) SHA1(0a5c06a048ad67f90e0d766b504582e9eef035f7) )
+ */
 ROM_END
 
 ROM_START( cadashj )
@@ -1445,11 +1398,11 @@ ROM_START( cadashu )
 	ROM_LOAD16_BYTE( "c21-15-2.14",  0x40001, 0x20000, CRC(f915d26a) SHA1(cdc7e6a35077ebff937350aee1eee332352e9383) )
 
 	ROM_REGION( 0x80000, REGION_GFX1, ROMREGION_DISPOSE )
-	// bad dump so used checksum from other sets //
+	/* bad dump so used checksum from other sets // */
 	ROM_LOAD( "c21-02.9",  0x00000, 0x80000, CRC(205883b9) SHA1(5aafee8cab3f949a7db91bcc26912f331041b51e) )	/* SCR tiles (8 x 8) */
 
 	ROM_REGION( 0x80000, REGION_GFX2, ROMREGION_DISPOSE )
-	// bad dump so used checksum from other sets //
+	/* bad dump so used checksum from other sets // */
 	ROM_LOAD( "c21-01.1",  0x00000, 0x80000, CRC(1ff6f39c) SHA1(742f296efc8073fafa73da2c8d7d26ca9514b6bf) )	/* Sprites (16 x 16) */
 
 	ROM_REGION( 0x1c000, REGION_CPU2, 0 )	/* sound cpu */

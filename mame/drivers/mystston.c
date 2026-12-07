@@ -1,19 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Brad Oliver
-/***************************************************************************
-
-Mysterious Stones
-
-driver by Nicola Salmoria
-
-Notes:
-- The subtitle of the two sets is slightly different:
-  "dr john s adventure" vs. "dr kick in adventure".
-  The Dr John's is a bug fix. See the routine at 4376/4384 for example. The
-  old set thrashes the Y register, the new one saves in on the stack. The
-  newer set also resets the sound chips more often.
-
-***************************************************************************/
+/*
+ * Mysterious Stones
+ *
+ * driver by Nicola Salmoria
+ *
+ * Notes:
+ * - The subtitle of the two sets is slightly different:
+ *   "dr john s adventure" vs. "dr kick in adventure".
+ *   The Dr John's is a bug fix. See the routine at 4376/4384 for example. The
+ *   old set thrashes the Y register, the new one saves in on the stack. The
+ *   newer set also resets the sound chips more often.
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -44,7 +42,7 @@ static WRITE8_HANDLER( mystston_soundcontrol_w )
 {
 	static int last;
 
-	/* bit 5 goes to 8910 #0 BDIR pin  */
+	/* bit 5 goes to 8910 #0 BDIR pin */
 	if ((last & 0x20) == 0x20 && (data & 0x20) == 0x00)
 	{
 		/* bit 4 goes to the 8910 #0 BC1 pin */
@@ -53,7 +51,7 @@ static WRITE8_HANDLER( mystston_soundcontrol_w )
 		else
 			AY8910_write_port_0_w(0,soundlatch);
 	}
-	/* bit 7 goes to 8910 #1 BDIR pin  */
+	/* bit 7 goes to 8910 #1 BDIR pin */
 	if ((last & 0x80) == 0x80 && (data & 0x80) == 0x00)
 	{
 		/* bit 6 goes to the 8910 #1 BC1 pin */
@@ -175,7 +173,7 @@ INPUT_PORTS_START( mystston )
 	PORT_DIPNAME(0x40, 0x00, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(   0x00, DEF_STR( Upright ) )
 	PORT_DIPSETTING(   0x40, DEF_STR( Cocktail ) )
-	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_SPECIAL )	// VBLANK
+	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* VBLANK */
 INPUT_PORTS_END
 
 
@@ -237,8 +235,10 @@ static INTERRUPT_GEN( mystston_interrupt )
 	if (scanline == 248)
 		VBLK = 0x80;
 
-	/* IMS is triggered every time VLOC line 3 is raised,
-       as VLOC counter starts at 16, effectively every 16 scanlines */
+	/*
+	 * IMS is triggered every time VLOC line 3 is raised,
+	 * as VLOC counter starts at 16, effectively every 16 scanlines
+	 */
 	if ((scanline % 16) == 0)
 		cpunum_set_input_line(0, 0, ASSERT_LINE);
 }
@@ -247,7 +247,7 @@ static INTERRUPT_GEN( mystston_interrupt )
 static MACHINE_DRIVER_START( mystston )
 
 	/* basic machine hardware */
-	MDRV_CPU_ADD(M6502, 12000000/8)	// 1.5 MHz
+	MDRV_CPU_ADD(M6502, 12000000/8)	/* 1.5 MHz */
 	MDRV_CPU_PROGRAM_MAP(readmem, writemem)
 	MDRV_CPU_VBLANK_INT(mystston_interrupt, 272)
 

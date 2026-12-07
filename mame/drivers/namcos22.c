@@ -1,26 +1,23 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino, hap, R. Belmont
-/***************************************************************************
-
-    Namco System 22 / Super System 22
-
-    Backported from current MAME (driver by Phil Stroffolino, hap,
-    R. Belmont and others, BSD-3-Clause)
-
-    Hardware
-    --------
-    - main CPU: 68020 (System 22) / 68EC020 (Super), 24.576 MHz
-    - two Namco C71 DSPs (TMS320C25 with internal ROM), 40 MHz:
-      the master transforms the display list, the slave lights and
-      forwards it to the render device. As in MAME, the slave program
-      runs but its output is not used: the 3D scene is built from the
-      display list in polygon RAM (see the video file).
-    - sound/IO: M37710S4 (Super) / C74 (System 22) MCU with a C352
-    - video: polygons, sprites (Super only) and a text layer
-
-    MAME's notes on the hardware are kept where the code is.
-
-***************************************************************************/
+/*
+ * Namco System 22 / Super System 22
+ *
+ * Backported from current MAME (driver by Phil Stroffolino, hap,
+ * R. Belmont and others, BSD-3-Clause)
+ *
+ * Hardware
+ * - main CPU: 68020 (System 22) / 68EC020 (Super), 24.576 MHz
+ * - two Namco C71 DSPs (TMS320C25 with internal ROM), 40 MHz:
+ *   the master transforms the display list, the slave lights and
+ *   forwards it to the render device. As in MAME, the slave program
+ *   runs but its output is not used: the 3D scene is built from the
+ *   display list in polygon RAM (see the video file).
+ * - sound/IO: M37710S4 (Super) / C74 (System 22) MCU with a C352
+ * - video: polygons, sprites (Super only) and a text layer
+ *
+ * MAME's notes on the hardware are kept where the code is.
+ */
 
 #include <math.h>
 #include <stdlib.h>
@@ -106,11 +103,9 @@ enum { DSP_UPLOAD_READY, DSP_UPLOAD_DEST, DSP_UPLOAD_DATA };
 #define MAX_RENDER_CMD_SEQ 0x1c
 
 
-/***************************************************************************
-    Main CPU
-***************************************************************************/
-
-/* KEYCUS: protection and random numbers */
+/**
+ * KEYCUS: protection and random numbers
+ */
 static UINT16 keycus_word_r(int offset)
 {
 	UINT16 old_rng;
@@ -147,13 +142,17 @@ static READ32_HANDLER( namcos22_keycus_r )
 	return result;
 }
 
-/* C139 SCI: preliminary, as in MAME */
+/**
+ * C139 SCI: preliminary, as in MAME
+ */
 static READ32_HANDLER( namcos22_sci_r )
 {
 	return (offset == 0) ? 0x00040000 : 0;
 }
 
-/* developer pads: not connected (each read clocks a bit, lines active low) */
+/**
+ * Developer pads: not connected (each read clocks a bit, lines active low)
+ */
 static READ32_HANDLER( namcos22_devpad_r )
 {
 	return 0x00010001;
@@ -164,7 +163,9 @@ static READ32_HANDLER( namcos22s_dsw_r )
 	return 0xff00ffff | ((readinputport(PORT_DSW) & 0xff) << 16);
 }
 
-/* 28C64 parallel EEPROM on the odd byte lanes */
+/**
+ * 28C64 parallel EEPROM on the odd byte lanes
+ */
 static READ32_HANDLER( namcos22s_eeprom_r )
 {
 	return (eeprom[offset * 2] << 24) | (eeprom[offset * 2 + 1] << 8);
@@ -189,8 +190,9 @@ static NVRAM_HANDLER( namcos22 )
 }
 
 
-/* System controller (C383): interrupts, DSP and MCU control */
-
+/**
+ * System controller (C383): interrupts, DSP and MCU control
+ */
 static void syscon_irqack(int line_index)
 {
 	int line = 1 << line_index;
@@ -348,8 +350,9 @@ static INTERRUPT_GEN( namcos22s_interrupt )
 }
 
 
-/* COM RAM, shared with the MCU */
-
+/**
+ * COM RAM, shared with the MCU
+ */
 static READ32_HANDLER( namcos22_shared_r )
 {
 	return (namcos22_shareram[offset * 2] << 16) | namcos22_shareram[offset * 2 + 1];
@@ -364,8 +367,9 @@ static WRITE32_HANDLER( namcos22_shared_w )
 }
 
 
-/* polygon RAM ("DSP RAM"): only d0-23 are connected */
-
+/**
+ * Polygon RAM ("DSP RAM"): only d0-23 are connected
+ */
 static READ32_HANDLER( namcos22_dspram_r )
 {
 	return namcos22_polygonram[offset] | 0xff000000;
@@ -381,10 +385,6 @@ static WRITE32_HANDLER( namcos22_dspram_w )
 	COMBINE_DATA(&namcos22_polygonram[offset]);
 }
 
-
-/***************************************************************************
-    DSPs
-***************************************************************************/
 
 static UINT16 namcos22_dspram16_r(offs_t offset)
 {
@@ -416,7 +416,9 @@ static void namcos22_dspram16_w(offs_t offset, UINT16 data)
 	namcos22_polygonram[offset & 0x7fff] = (hi << 16) | lo;
 }
 
-/* master data space above the page table: 0x8000-0xffff (polygon RAM), the rest is open */
+/**
+ * Master data space above the page table: 0x8000-0xffff (polygon RAM), the rest is open
+ */
 static UINT16 master_data_r(offs_t a)
 {
 	if (a >= 0x8000)
@@ -431,8 +433,9 @@ static void master_data_w(offs_t a, UINT16 d)
 }
 
 
-/* point RAM / point ROM (3D model data, 24 bits) */
-
+/**
+ * Point RAM / point ROM (3D model data, 24 bits)
+ */
 static void point_write(offs_t offs, UINT32 data)
 {
 	offs &= 0x00ffffff;
@@ -576,8 +579,9 @@ void namcos22_pdp_handle_commands(UINT16 offs)
 }
 
 
-/* master DSP I/O ports */
-
+/**
+ * Master DSP I/O ports
+ */
 static UINT16 point_loword_ir(offs_t port)
 {
 	point_data = namcos22_point_read(point_address);
@@ -604,9 +608,11 @@ static void point_hiword_w(offs_t port, UINT16 data)
 
 static UINT16 pdp_begin_r(offs_t port)
 {
-	/* kickstarts the PDP (polygon display processor): it parses the display list.
-	   In MAME (and here) the drawing part is done in the slave simulation, the
-	   commands that move data are done here */
+	/*
+	 * kickstarts the PDP (polygon display processor): it parses the display list.
+	 * In MAME (and here) the drawing part is done in the slave simulation, the
+	 * commands that move data are done here
+	 */
 	UINT16 offs;
 
 	namcos22_pdp_frame = cpu_getcurrentframe();
@@ -709,8 +715,9 @@ static UINT16 master_serial_io_r(void)
 	return serial_slave_to_master_current;
 }
 
-/* slave DSP */
-
+/**
+ * Slave DSP
+ */
 static int dsp_slave_bioz_r(void) { return 1; }
 static UINT16 dsp_slave_port3_r(offs_t port) { return 0x0010; }
 static UINT16 dsp_slave_zero_r(offs_t port) { return 0; }
@@ -783,11 +790,9 @@ static void setup_dsps(void)
 }
 
 
-/***************************************************************************
-    MCU (M37710S4 on Super System 22): C352, inputs, outputs
-***************************************************************************/
-
-
+/**
+ * MCU (M37710S4 on Super System 22): C352, inputs, outputs
+ */
 static READ16_HANDLER( mcu_shared_r )
 {
 	return namcos22_shareram[offset];
@@ -814,7 +819,9 @@ static UINT8 mb87078_data;
 static UINT16 mb87078_latch[4];
 static UINT8 mb87078_gain_index[4];
 
-/* channel n sets the gain of C352 output n ^ 3 (MAME): 3, 2 the front, 1, 0 the rear */
+/**
+ * Channel n sets the gain of C352 output n ^ 3 (MAME): 3, 2 the front, 1, 0 the rear
+ */
 static void mb87078_apply(void)
 {
 	int ch;
@@ -904,8 +911,10 @@ static void set_adc_ports(int p0, int p1, int p2, int p3)
 		set_adc(i, 0, -1, -1);
 }
 
-/* Alpine Racer / Alpine Surfer: the steplock motor locks or frees the steps,
-   its state is read back on input bits 7 (free) and 8 (locked) */
+/*
+ * Alpine Racer / Alpine Surfer: the steplock motor locks or frees the steps,
+ * its state is read back on input bits 7 (free) and 8 (locked)
+ */
 static int alpine_motor;
 static UINT8 alpine_motor_status;
 static mame_timer *alpine_motor_timer;
@@ -1006,13 +1015,11 @@ static struct C352interface namcos22_c352_interface =
 };
 
 
-/***************************************************************************
-    Prop Cycle pedal
-***************************************************************************/
-
-/* The pedal has a 1-bit "light interrupted" sensor: the faster you pedal, the
-   faster it pulses. It clocks the MCU timer A3 (event counter), the program
-   counts the pulses in a frame. The timings (usec) are MAME's. */
+/*
+ * The pedal has a 1-bit "light interrupted" sensor: the faster you pedal, the
+ * faster it pulses. It clocks the MCU timer A3 (event counter), the program
+ * counts the pulses in a frame. The timings (usec) are MAME's.
+ */
 #define PORT_PEDAL	(PORT_ADC0 + 2)
 static mame_timer *pedal_update_timer;
 static mame_timer *pedal_pulse_timer;
@@ -1038,12 +1045,10 @@ static void pedal_update(int param)
 }
 
 
-/***************************************************************************
-    Armadillo Racing trackball
-***************************************************************************/
-
-/* The optical trackball clocks the MCU timers A2 (Y) and A3 (X): the speed
-   sets the frequency. The timings (Hz) are MAME's. */
+/*
+ * The optical trackball clocks the MCU timers A2 (Y) and A3 (X): the speed
+ * sets the frequency. The timings (Hz) are MAME's.
+ */
 #define PORT_TRACKX		(PORT_ADC0)
 #define PORT_TRACKY		(PORT_ADC0 + 1)
 #define PORT_ADILLOR_DEV	(PORT_ADC0 + 2)
@@ -1113,10 +1118,6 @@ static void trackball_update(int param)
 }
 
 
-/***************************************************************************
-    Time Crisis light gun
-***************************************************************************/
-
 /* MAME's light gun ranges (tuned for CRT): X 68-694, Y 43-284; the screen edges mean off-screen */
 #define TIMECRIS_GUN_X_MIN 68
 #define TIMECRIS_GUN_X_MAX 694
@@ -1152,12 +1153,10 @@ void namcos22_draw_crosshairs(mame_bitmap *bitmap, const rectangle *cliprect)
 	draw_crosshair(bitmap, x, y, cliprect, 0);
 }
 
-/***************************************************************************
-    Alpine Surfer ROM banking
-***************************************************************************/
-
-/* 0x200000-0x3fffff is a window on the ROM at 0x200000 + bank * 0x200000 (data only).
-   A read handler: the RAM areas of this map take the dynamic memory banks. */
+/*
+ * 0x200000-0x3fffff is a window on the ROM at 0x200000 + bank * 0x200000 (data only).
+ * A read handler: the RAM areas of this map take the dynamic memory banks.
+ */
 static int alpines_bank;
 
 static READ32_HANDLER( alpines_bank_r )
@@ -1171,10 +1170,6 @@ static WRITE32_HANDLER( alpines_bank_w )
 	alpines_bank = (bank > 2) ? 2 : bank;
 }
 
-
-/***************************************************************************
-    Memory maps
-***************************************************************************/
 
 static ADDRESS_MAP_START( namcos22s_readmem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x000000, 0x3fffff) AM_READ(MRA32_ROM)
@@ -1236,10 +1231,6 @@ static ADDRESS_MAP_START( c71_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-    System 22
-***************************************************************************/
-
 /* input ports (System 22 driving games) */
 #define S22_PORT_INPUTS	0
 #define S22_PORT_SW2	1
@@ -1254,7 +1245,9 @@ static READ32_HANDLER( namcos22_dsw_r )
 	return ((readinputport(S22_PORT_SW3) & 0xff) << 24) | ((readinputport(S22_PORT_SW2) & 0xff) << 16) | 0xffff;
 }
 
-/* HN58C65 EEPROM: a byte per address */
+/**
+ * HN58C65 EEPROM: a byte per address
+ */
 static READ32_HANDLER( namcos22_eeprom_r )
 {
 	const UINT8 *e = &eeprom[offset * 4];
@@ -1269,11 +1262,15 @@ static WRITE32_HANDLER( namcos22_eeprom_w )
 			eeprom[offset * 4 + i] = data >> (24 - i * 8);
 }
 
-/* main RAM mirror at 0x18000000 */
+/**
+ * Main RAM mirror at 0x18000000
+ */
 static READ32_HANDLER( workram_mirror_r ) { return workram[offset]; }
 static WRITE32_HANDLER( workram_mirror_w ) { COMBINE_DATA(&workram[offset]); }
 
-/* inputs, coins and the analog controls go through the I/O board MCU, not emulated (as MAME) */
+/**
+ * Inputs, coins and the analog controls go through the I/O board MCU, not emulated (as MAME)
+ */
 static void handle_coinage(UINT16 flags)
 {
 	int coin_state = ((flags & 0x1000) >> 12) | ((flags & 0x0200) >> 8);
@@ -1455,10 +1452,6 @@ static ADDRESS_MAP_START( namcos22_mcu_io, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x00, 0x23) AM_READWRITE(namcos22_mcu_io_r, namcos22_mcu_io_w)
 ADDRESS_MAP_END
 
-/***************************************************************************
-    Machine
-***************************************************************************/
-
 static MACHINE_RESET( namcos22 )
 {
 	master_enable(0);
@@ -1607,10 +1600,6 @@ static MACHINE_DRIVER_START( namcos22 )
 	MDRV_VIDEO_UPDATE(namcos22)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-    Input ports
-***************************************************************************/
 
 /* port 0: MCU inputs (16 bits, read 8 at a time), port 1: DIP switches SW4 (active low) */
 
@@ -2033,10 +2022,6 @@ INPUT_PORTS_START( adillor )
 	PORT_DIPSETTING(    0x02, "Natural" )
 INPUT_PORTS_END
 
-
-/***************************************************************************
-    ROMs
-***************************************************************************/
 
 #define C71_BIOS \
 	ROM_REGION16_BE( 0x2000, REGION_CPU2, 0 )	/* master DSP internal ROM */ \
@@ -3560,14 +3545,12 @@ ROM_START( adillorj )
 ROM_END
 
 
-/***************************************************************************
-    Driver inits
-***************************************************************************/
-
-/* C352 outputs to the stereo stream, as current MAME maps each game's
-   speakers: rear speakers to the near side, speakers in the middle of the
-   cabinet (tank, road, seat) to both sides, subwoofers and bass shakers
-   (LFE) nowhere. 0x100 = 1.0 */
+/*
+ * C352 outputs to the stereo stream, as current MAME maps each game's
+ * speakers: rear speakers to the near side, speakers in the middle of the
+ * cabinet (tank, road, seat) to both sides, subwoofers and bass shakers
+ * (LFE) nowhere. 0x100 = 1.0
+ */
 enum { C352_FRONT, C352_REAR, C352_OUT2_CENTER, C352_OUT3_CENTER_HALF, C352_OUT3_CENTER };
 
 static void c352_routing(int mode)
@@ -3586,7 +3569,9 @@ static void c352_routing(int mode)
 	c352_set_routing((const int (*)[2])route);
 }
 
-/* System 22: the C74 (internal BIOS) plays the sound, the I/O board is simulated */
+/**
+ * System 22: the C74 (internal BIOS) plays the sound, the I/O board is simulated
+ */
 static void s22_init(int gametype)
 {
 	namcos22_common_init(gametype, 0);
@@ -3600,8 +3585,10 @@ static void s22_init(int gametype)
 	state_save_register_memory("namcos22", 0, "old_coin_state", &old_coin_state, sizeof(int), 1);
 }
 
-/* Super System 22: the S22-BIOS ver1.20/1.30 and SS22-BIOS ver1.41 MCU
-   programs wait for their interrupts in "lda $83 / beq" */
+/*
+ * Super System 22: the S22-BIOS ver1.20/1.30 and SS22-BIOS ver1.41 MCU
+ * programs wait for their interrupts in "lda $83 / beq"
+ */
 #define BIOS_130	0xc128
 #define BIOS_141	0xc12b
 
@@ -3727,12 +3714,8 @@ static DRIVER_INIT( adillor )
 }
 
 
-/***************************************************************************
-    Game drivers
-***************************************************************************/
 
-
-/*    YEAR, NAME,      PARENT,   MACHINE,   INPUT,    INIT,      MONITOR, COMPANY, FULLNAME, FLAGS */
+/* YEAR, NAME,      PARENT,   MACHINE,   INPUT,    INIT,      MONITOR, COMPANY, FULLNAME, FLAGS */
 GAME( 1993, ridgerac,   0,        namcos22,  ridgera,  ridgerac,  ROT0, "Namco", "Ridge Racer (World, RR2 Ver.B)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1993, ridgeraca,  ridgerac, namcos22,  ridgera,  ridgerac,  ROT0, "Namco", "Ridge Racer (World, RR2)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1993, ridgeracb,  ridgerac, namcos22,  ridgera,  ridgerac,  ROT0, "Namco", "Ridge Racer (US, RR3 Ver.B)", GAME_IMPERFECT_GRAPHICS )

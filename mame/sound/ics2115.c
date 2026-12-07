@@ -1,11 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Alex Marshall,nimitz,austere
 /*
-   ICS 2115 sound synthesizer.
-
-   By O. Galibert, with a lot of help from the nebula
-   ics emulation by Elsemi.
-*/
+ * ICS 2115 sound synthesizer.
+ *
+ * By O. Galibert, with a lot of help from the nebula
+ * ics emulation by Elsemi.
+ */
 
 #include <math.h>
 #include "sndintrf.h"
@@ -15,30 +15,34 @@
 
 #define ICS2115LOGERROR 0
 
-// a:401ae90.000 l:1c23c.0 e:1e1d8.0  09  tone
-// a:4023c40.000 l:25d60.0 e:266cb.0  08  tone
-// a:4028fc0.000 l:28fc0.0 e:2b6ef.0  01  violon, noisy
-// a:4034020.000 l:34560.0 e:36001.0  19  percussion
-// a:4034218.1e8 l:34560.0 e:36001.0  19  percussion
-// a:4037f10.000 l:37f3e.0 e:39cb7.0  08  tone
-// a:4044f10.000 l:463ea.0 e:46476.0  09  tone
-// a:40490d0.000 l:760e9.0 e:910d8.0  19  percussion moche
-// a:4051bd0.000 l:51bd0.0 e:528df.0  01  percussion
-// a:40621f0.000 l:621f0.0 e:62aef.0  01  percussion faible
-// a:4063430.000 l:63c78.0 e:63d25.0  08  tone
-// a:40668a0.000 l:668a0.0 e:670ec.0  01  percussion
-// a:4067940.000 l:67940.0 e:68140.0  01  percussion
-// a:40aff36.000 l:aff36.0 e:b194d.0  20  Selection menu
-// a:40b5f26.000 l:b5f26.0 e:b63a5.0  20  Move up/down
-// a:4102772.000 l:02772.0 e:03a31.0  20  Voice test (fucked?)
+/*
+ * a:401ae90.000 l:1c23c.0 e:1e1d8.0  09  tone
+ * a:4023c40.000 l:25d60.0 e:266cb.0  08  tone
+ * a:4028fc0.000 l:28fc0.0 e:2b6ef.0  01  violon, noisy
+ * a:4034020.000 l:34560.0 e:36001.0  19  percussion
+ * a:4034218.1e8 l:34560.0 e:36001.0  19  percussion
+ * a:4037f10.000 l:37f3e.0 e:39cb7.0  08  tone
+ * a:4044f10.000 l:463ea.0 e:46476.0  09  tone
+ * a:40490d0.000 l:760e9.0 e:910d8.0  19  percussion moche
+ * a:4051bd0.000 l:51bd0.0 e:528df.0  01  percussion
+ * a:40621f0.000 l:621f0.0 e:62aef.0  01  percussion faible
+ * a:4063430.000 l:63c78.0 e:63d25.0  08  tone
+ * a:40668a0.000 l:668a0.0 e:670ec.0  01  percussion
+ * a:4067940.000 l:67940.0 e:68140.0  01  percussion
+ * a:40aff36.000 l:aff36.0 e:b194d.0  20  Selection menu
+ * a:40b5f26.000 l:b5f26.0 e:b63a5.0  20  Move up/down
+ * a:4102772.000 l:02772.0 e:03a31.0  20  Voice test (fucked?)
+ */
 
-// conf:
-//   10b6: 00
-//   11ee: 20
-//   1867: a0
-//   188b: 00
-//   20ba: 01 08 09
-//   2299: 01 09 19
+/*
+ * conf:
+ *   10b6: 00
+ *   11ee: 20
+ *   1867: a0
+ *   188b: 00
+ *   20ba: 01 08 09
+ *   2299: 01 09 19
+ */
 
 #define FLAG_OSCCONF_DISABLE	(1 << 1)
 #define FLAG_OSCCONF_NOENVELOPE	(FLAG_OSCCONF_DISABLE)
@@ -222,8 +226,9 @@ static void timer_cb_1(void *param)
 	recalc_irq(chip);
 }
 
-/* Arcadez keep original timers rather the adjusted ones from shmupmame otherwise the games take a big hit in performance */
-
+/**
+ * Arcadez keep original timers rather the adjusted ones from shmupmame otherwise the games take a big hit in performance
+ */
 static void recalc_timer(struct ics2115 *chip, int timer)
 {
 	double period = chip->timer[timer].scale*chip->timer[timer].preset / 33868800.0;
@@ -252,7 +257,7 @@ static void ics2115_reg_w(struct ics2115 *chip, UINT8 reg, UINT8 data, int msb)
 {
     chip->voice[chip->osc].tout = 40;
 	switch(reg) {
-	case 0x00: // [osc] Oscillator Configuration
+	case 0x00: /* [osc] Oscillator Configuration */
 		if(msb) {
 			chip->voice[chip->osc].conf = data;
 			if (ICS2115LOGERROR) logerror("ICS2115: %2d: conf = %02x (%04x)\n", chip->osc,
@@ -260,8 +265,8 @@ static void ics2115_reg_w(struct ics2115 *chip, UINT8 reg, UINT8 data, int msb)
 		}
 		break;
 
-	case 0x01: // [osc] Wavesample frequency
-		// freq = fc*33075/1024 in 32 voices mode, fc*44100/1024 in 24 voices mode
+	case 0x01: /* [osc] Wavesample frequency */
+		/* freq = fc*33075/1024 in 32 voices mode, fc*44100/1024 in 24 voices mode */
 		if(msb)
 			chip->voice[chip->osc].fc = (chip->voice[chip->osc].fc & 0xff)|(data << 8);
 		else
@@ -270,7 +275,7 @@ static void ics2115_reg_w(struct ics2115 *chip, UINT8 reg, UINT8 data, int msb)
 				 chip->voice[chip->osc].fc, chip->voice[chip->osc].fc*33075/1024, caller_get_pc());
 		break;
 
-	case 0x02: // [osc] Wavesample loop start address 19-4
+	case 0x02: /* [osc] Wavesample loop start address 19-4 */
 		if(msb)
 			chip->voice[chip->osc].strth = (chip->voice[chip->osc].strth & 0xff)|(data << 8);
 		else
@@ -279,7 +284,7 @@ static void ics2115_reg_w(struct ics2115 *chip, UINT8 reg, UINT8 data, int msb)
 				 chip->voice[chip->osc].strth, caller_get_pc());
 		break;
 
-	case 0x03: // [osc] Wavesample loop start address 3-0.3-0
+	case 0x03: /* [osc] Wavesample loop start address 3-0.3-0 */
 		if(msb) {
 			chip->voice[chip->osc].strtl = data;
 			if (ICS2115LOGERROR) logerror("ICS2115: %2d: strtl = %02x (%04x)\n", chip->osc,
@@ -287,7 +292,7 @@ static void ics2115_reg_w(struct ics2115 *chip, UINT8 reg, UINT8 data, int msb)
 		}
 		break;
 
-	case 0x04: // [osc] Wavesample loop end address 19-4
+	case 0x04: /* [osc] Wavesample loop end address 19-4 */
 		if(msb)
 			chip->voice[chip->osc].endh = (chip->voice[chip->osc].endh & 0xff)|(data << 8);
 		else
@@ -296,7 +301,7 @@ static void ics2115_reg_w(struct ics2115 *chip, UINT8 reg, UINT8 data, int msb)
 				 chip->voice[chip->osc].endh, caller_get_pc());
 		break;
 
-	case 0x05: // [osc] Wavesample loop end address 3-0.3-0
+	case 0x05: /* [osc] Wavesample loop end address 3-0.3-0 */
 		if(msb) {
 			chip->voice[chip->osc].endl = data;
 			if (ICS2115LOGERROR) logerror("ICS2115: %2d: endl = %02x (%04x)\n", chip->osc,
@@ -304,7 +309,7 @@ static void ics2115_reg_w(struct ics2115 *chip, UINT8 reg, UINT8 data, int msb)
 		}
 		break;
 		
-	case 0x06: // [osc] Volume Increment
+	case 0x06: /* [osc] Volume Increment */
 		if(msb)
 				chip->voice[chip->osc].incr = (chip->voice[chip->osc].incr & ~0xFF00) | (data << 8);
 		else /* This is unused? */
@@ -313,7 +318,7 @@ static void ics2115_reg_w(struct ics2115 *chip, UINT8 reg, UINT8 data, int msb)
 		break;	
 		
 
-	case 0x07: // [osc] Volume Start
+	case 0x07: /* [osc] Volume Start */
 		if(msb) {
 			chip->voice[chip->osc].vstart = data;
 			if (ICS2115LOGERROR) logerror("ICS2115: %2d: vstart = %02x (%04x)\n", chip->osc,
@@ -321,7 +326,7 @@ static void ics2115_reg_w(struct ics2115 *chip, UINT8 reg, UINT8 data, int msb)
 		}
 		break;
 
-	case 0x08: // [osc] Volume End
+	case 0x08: /* [osc] Volume End */
 		if(msb) {
 			chip->voice[chip->osc].vend = data;
 			if (ICS2115LOGERROR) logerror("ICS2115: %2d: vend = %02x (%04x)\n", chip->osc,
@@ -329,7 +334,7 @@ static void ics2115_reg_w(struct ics2115 *chip, UINT8 reg, UINT8 data, int msb)
 		}
 		break;
 
-	case 0x09: // [osc] Volume accumulator
+	case 0x09: /* [osc] Volume accumulator */
 		if(msb)
 			chip->voice[chip->osc].volacc = (chip->voice[chip->osc].volacc & 0xff)|(data << 8);
 		else
@@ -338,7 +343,7 @@ static void ics2115_reg_w(struct ics2115 *chip, UINT8 reg, UINT8 data, int msb)
 				 chip->voice[chip->osc].volacc, caller_get_pc());
 		break;
 
-	case 0x0a: // [osc] Wavesample address 19-4
+	case 0x0a: /* [osc] Wavesample address 19-4 */
 		if(msb)
 			chip->voice[chip->osc].addrh = (chip->voice[chip->osc].addrh & 0xff)|(data << 8);
 		else
@@ -347,7 +352,7 @@ static void ics2115_reg_w(struct ics2115 *chip, UINT8 reg, UINT8 data, int msb)
 				 chip->voice[chip->osc].addrh, caller_get_pc());
 		break;
 
-	case 0x0b: // [osc] Wavesample address 3-0.8-0
+	case 0x0b: /* [osc] Wavesample address 3-0.8-0 */
 		if(msb)
 			chip->voice[chip->osc].addrl = (chip->voice[chip->osc].addrl & 0xff)|(data << 8);
 		else
@@ -357,7 +362,7 @@ static void ics2115_reg_w(struct ics2115 *chip, UINT8 reg, UINT8 data, int msb)
 		break;
 
 
-	case 0x0c: // [osc] Pan
+	case 0x0c: /* [osc] Pan */
 		if(msb) {
 			chip->voice[chip->osc].pan = data;
 			if (ICS2115LOGERROR) logerror("ICS2115: %2d: pan = %02x (%04x)\n", chip->osc,
@@ -365,7 +370,7 @@ static void ics2115_reg_w(struct ics2115 *chip, UINT8 reg, UINT8 data, int msb)
 		}
 		break;
 
-	case 0x0d: // [osc] Volume Enveloppe Control
+	case 0x0d: /* [osc] Volume Enveloppe Control */
 		if(msb) {
 			chip->voice[chip->osc].vctl = data;
 			if (ICS2115LOGERROR) logerror("ICS2115: %2d: vctl = %02x (%04x)\n", chip->osc,
@@ -373,7 +378,7 @@ static void ics2115_reg_w(struct ics2115 *chip, UINT8 reg, UINT8 data, int msb)
 		}
 		break;
 
-	case 0x10: // [osc] Oscillator Control
+	case 0x10: /* [osc] Oscillator Control */
 		if(msb) {
 			chip->voice[chip->osc].ctl = data;
 			if (ICS2115LOGERROR) logerror("ICS2115: %2d: ctl = %02x (%04x)\n", chip->osc,
@@ -383,7 +388,7 @@ static void ics2115_reg_w(struct ics2115 *chip, UINT8 reg, UINT8 data, int msb)
 		}
 		break;
 
-	case 0x11: // [osc] Wavesample static address 27-20
+	case 0x11: /* [osc] Wavesample static address 27-20 */
 		if(msb) {
 			chip->voice[chip->osc].saddr = data;
 			if (ICS2115LOGERROR) logerror("ICS2115: %2d: saddr = %02x (%04x)\n", chip->osc,
@@ -391,7 +396,7 @@ static void ics2115_reg_w(struct ics2115 *chip, UINT8 reg, UINT8 data, int msb)
 		}
 		break;
 
-	case 0x40: // Timer 1 Preset
+	case 0x40: /* Timer 1 Preset */
 		if(!msb) {
 			chip->timer[0].preset = data;
 			if (ICS2115LOGERROR) logerror("ICS2115: t1preset = %d (%04x)\n", chip->timer[0].preset, caller_get_pc());
@@ -399,7 +404,7 @@ static void ics2115_reg_w(struct ics2115 *chip, UINT8 reg, UINT8 data, int msb)
 		}
 		break;
 
-	case 0x41: // Timer 2 Preset
+	case 0x41: /* Timer 2 Preset */
 		if(!msb) {
 			chip->timer[1].preset = data;
 			if (ICS2115LOGERROR) logerror("ICS2115: t2preset = %d (%04x)\n", chip->timer[1].preset, caller_get_pc());
@@ -407,7 +412,7 @@ static void ics2115_reg_w(struct ics2115 *chip, UINT8 reg, UINT8 data, int msb)
 		}
 		break;
 
-	case 0x42: // Timer 1 Prescaler
+	case 0x42: /* Timer 1 Prescaler */
 		if(!msb) {
 			chip->timer[0].scale = data;
 			if (ICS2115LOGERROR) logerror("ICS2115: t1scale = %d (%04x)\n", chip->timer[0].scale, caller_get_pc());
@@ -415,7 +420,7 @@ static void ics2115_reg_w(struct ics2115 *chip, UINT8 reg, UINT8 data, int msb)
 		}
 		break;
 
-	case 0x43: // Timer 2 Prescaler
+	case 0x43: /* Timer 2 Prescaler */
 		if(!msb) {
 			chip->timer[1].scale = data;
 			if (ICS2115LOGERROR) logerror("ICS2115: t2scale = %d (%04x)\n", chip->timer[1].scale, caller_get_pc());
@@ -423,7 +428,7 @@ static void ics2115_reg_w(struct ics2115 *chip, UINT8 reg, UINT8 data, int msb)
 		}
 		break;
 
-	case 0x4a: // IRQ Enable
+	case 0x4a: /* IRQ Enable */
 		if(!msb) {
 			chip->irq_en = data;
 			if (ICS2115LOGERROR) logerror("ICS2115: irq_en = %02x (%04x)\n", chip->irq_en, caller_get_pc());
@@ -431,7 +436,7 @@ static void ics2115_reg_w(struct ics2115 *chip, UINT8 reg, UINT8 data, int msb)
 		}
 		break;
 
-	case 0x4f: // Oscillator Address being Programmed
+	case 0x4f: /* Oscillator Address being Programmed */
 		if(!msb) {
 			chip->osc = data & 31;
 			if (ICS2115LOGERROR) logerror("ICS2115: oscnumber = %d (%04x)\n", chip->osc, caller_get_pc());
@@ -446,20 +451,22 @@ static void ics2115_reg_w(struct ics2115 *chip, UINT8 reg, UINT8 data, int msb)
 static UINT16 ics2115_reg_r(struct ics2115 *chip, UINT8 reg)
 {
 	switch(reg) {
-			case 0x06: // [osc] Volume Increment
+			case 0x06: /* [osc] Volume Increment */
 			return chip->voice[chip->osc].incr;
 
 			break;
 	
 	
-	case 0x0d: // [osc] Volume Enveloppe Control
+	case 0x0d: /* [osc] Volume Enveloppe Control */
 		if (ICS2115LOGERROR) logerror("ICS2115: %2d: read vctl (%04x)\n", chip->osc, caller_get_pc());
-		//      res = chip->voice[chip->osc].vctl << 8;
-		// may expect |8 on voice irq with &40 == 0
-		// may expect |8 on reg 0 on voice irq with &80 == 0
+		/*
+		 *      res = chip->voice[chip->osc].vctl << 8;
+		 * may expect |8 on voice irq with &40 == 0
+		 * may expect |8 on reg 0 on voice irq with &80 == 0
+		 */
 		return 0x100;
 
-	case 0x0f:{// [osc] Interrupt source/oscillator
+	case 0x0f:{ /* [osc] Interrupt source/oscillator */
 		int osc;
 		UINT8 res = 0xff;
 		for(osc = 0; osc < 32; osc++)
@@ -467,38 +474,36 @@ static UINT16 ics2115_reg_r(struct ics2115 *chip, UINT8 reg)
 				chip->voice[osc].state &= ~V_DONE;
 				if (ICS2115LOGERROR) logerror("ICS2115: KEYOFF %2d\n", osc);
 				recalc_irq(chip);
-				res = 0x40 | osc; // 0x40 ? 0x80 ?
+				res = 0x40 | osc; /* 0x40 ? 0x80 ? */
 				break;
 			}
 		if (ICS2115LOGERROR) logerror("ICS2115: read irqv %02x (%04x)\n", res, caller_get_pc());
 		return res << 8;
 	}
 
-	case 0x40: // Timer 0 clear irq
-		//      if (ICS2115LOGERROR) logerror("ICS2115: clear timer 0 (%04x)\n", caller_get_pc());
+	case 0x40: /* Timer 0 clear irq */
 		chip->irq_pend &= ~(1<<0);
 		recalc_irq(chip);
 		return chip->timer[0].preset;
 
-	case 0x41: // Timer 1 clear irq
+	case 0x41: /* Timer 1 clear irq */
 		if (ICS2115LOGERROR) logerror("ICS2115: clear timer 1 (%04x)\n", caller_get_pc());
 		chip->irq_pend &= ~(1<<1);
 		recalc_irq(chip);
 		return chip->timer[1].preset;
 
-	case 0x43: // Timer status
-		//      if (ICS2115LOGERROR) logerror("ICS2115: read timer status %02x (%04x)\n", chip->irq_pend & 3, caller_get_pc());
+	case 0x43: /* Timer status */
 		return chip->irq_pend & 3;
 
-	case 0x4a: // IRQ Pending
+	case 0x4a: /* IRQ Pending */
 		if (ICS2115LOGERROR) logerror("ICS2115: read irq_pend %02x (%04x)\n", chip->irq_pend, caller_get_pc());
 		return chip->irq_pend;
 
-	case 0x4b: // Address of Interrupting Oscillator
+	case 0x4b: /* Address of Interrupting Oscillator */
 		if (ICS2115LOGERROR) logerror("ICS2115: %2d: read intoscaddr (%04x)\n", chip->osc, caller_get_pc());
 		return 0x80;
 
-	case 0x4c: // Chip revision
+	case 0x4c: /* Chip revision */
 		if (ICS2115LOGERROR) logerror("ICS2115: read revision (%04x)\n", caller_get_pc());
 		return 0x01;
 
@@ -559,7 +564,7 @@ READ8_HANDLER( ics2115_r )
 			int i;
 			res |= 0x80;
 			if(chip->irq_en & chip->irq_pend & 3)
-				res |= 1; // Timer irq
+				res |= 1; /* Timer irq */
 			for(i=0; i<32; i++)
 				if(chip->voice[i].state & V_DONE) {
 					res |= 2;
@@ -611,10 +616,6 @@ void ics2115_reset(void *_chip)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void ics2115_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -628,15 +629,15 @@ void ics2115_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = ics2115_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = ics2115_start;			break;
 		case SNDINFO_PTR_STOP:							/* nothing */							break;
 		case SNDINFO_PTR_RESET:							info->reset = ics2115_reset;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "ICS2115";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "ICS";						break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

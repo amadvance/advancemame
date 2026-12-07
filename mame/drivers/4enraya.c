@@ -1,54 +1,50 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina, Roberto Fresca
-/***************************************************************************
-
-Driver by Tomasz Slanina  dox@space.pl
-
-***************************************************************************
-
-RAM :
-    1 x GM76c28-10 (6116) RAM
-    3 x 2114  - VRAM (only 10 bits are used )
-
-ROM:
-  27256 + 27128 for code/data
-  3x2764 for gfx
-
-PROM:
- 82S123 32x8
- Used for system control
-    (d0 - connected to ROM5 /CS , d1 - ROM4 /CS, d2 - RAM /CS , d3 - to some logic(gfx control), and Z80 WAIT )
-
-Memory Map :
-  0x0000 - 0xbfff - ROM
-  0xc000 - 0xcfff - RAM
-  0xd000 - 0xdfff - VRAM mirrored write,
-        tilemap offset = address & 0x3ff
-        tile number =  bits 0-7 = data, bits 8,9  = address bits 10,11
-
-Video :
-    No scrolling , no sprites.
-    32x32 Tilemap stored in VRAM (10 bits/tile (tile numebr 0-1023))
-
-    3 gfx ROMS
-    ROM1 - R component (ROM ->(parallel in) shift register 74166 (serial out) -> jamma output
-    ROM2 - B component
-    ROM3 - G component
-
-    Default MAME color palette is used
-
-Sound :
- AY 3 8910
-
- sound_control :
-
-  bit 0 - BC1
-  bit 1 - BC2
-  bit 2 - BDIR
-
-  bits 3-7 - not connected
-
-***************************************************************************/
+/*
+ * Driver by Tomasz Slanina  dox@space.pl
+ *
+ * RAM :
+ *     1 x GM76c28-10 (6116) RAM
+ *     3 x 2114  - VRAM (only 10 bits are used )
+ *
+ * ROM:
+ *   27256 + 27128 for code/data
+ *   3x2764 for gfx
+ *
+ * PROM:
+ *  82S123 32x8
+ *  Used for system control
+ *     (d0 - connected to ROM5 /CS , d1 - ROM4 /CS, d2 - RAM /CS , d3 - to some logic(gfx control), and Z80 WAIT )
+ *
+ * Memory Map :
+ *   0x0000 - 0xbfff - ROM
+ *   0xc000 - 0xcfff - RAM
+ *   0xd000 - 0xdfff - VRAM mirrored write,
+ *         tilemap offset = address & 0x3ff
+ *         tile number =  bits 0-7 = data, bits 8,9  = address bits 10,11
+ *
+ * Video :
+ *     No scrolling , no sprites.
+ *     32x32 Tilemap stored in VRAM (10 bits/tile (tile numebr 0-1023))
+ *
+ *     3 gfx ROMS
+ *     ROM1 - R component (ROM ->(parallel in) shift register 74166 (serial out) -> jamma output
+ *     ROM2 - B component
+ *     ROM3 - G component
+ *
+ *     Default MAME color palette is used
+ *
+ * Sound :
+ *  AY 3 8910
+ *
+ *  sound_control :
+ *
+ *   bit 0 - BC1
+ *   bit 1 - BC2
+ *   bit 2 - BDIR
+ *
+ *   bits 3-7 - not connected
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -133,12 +129,12 @@ INPUT_PORTS_START( 4enraya )
 	PORT_START_TAG("IN1")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_2WAY PORT_PLAYER(2)
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_2WAY PORT_PLAYER(1)
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1) PORT_NAME("P1 Down")				// "drop" ("down")
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1) PORT_NAME("P1 Down")				/* "drop" ("down") */
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_2WAY PORT_PLAYER(2)
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)	PORT_NAME("P2 Down")			// "drop" ("down")
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)	PORT_NAME("P2 Down")			/* "drop" ("down") */
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_2WAY PORT_PLAYER(1)
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1) PORT_NAME("P1 Shot")				// "fire" ("shot")
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)	PORT_NAME("P2 Shot")			// "fire" ("shot")
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1) PORT_NAME("P1 Shot")				/* "fire" ("shot") */
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)	PORT_NAME("P2 Shot")			/* "fire" ("shot") */
 
 	PORT_START_TAG("IN2")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNUSED )
@@ -195,12 +191,6 @@ static MACHINE_DRIVER_START( 4enraya )
 	MDRV_SOUND_ADD(AY8910, 8000000/4 /* guess */)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.30)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( 4enraya )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )

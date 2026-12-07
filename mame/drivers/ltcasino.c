@@ -1,19 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli, David Haywood
 /*
-
-Little Casino
-Mini Vegas 4in1
-
-Non-Payout 'Gambling' style games.
-
-todo:
-
-inputs
-colours
-etc.
-
-*/
+ * Little Casino
+ * Mini Vegas 4in1
+ *
+ * Non-Payout 'Gambling' style games.
+ *
+ * todo:
+ *
+ * inputs
+ * colours
+ * etc.
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -22,8 +20,9 @@ UINT8 *ltcasino_tile_num_ram, *ltcasino_tile_atr_ram;
 
 tilemap *ltcasino_tilemap;
 
-/* Video */
-
+/**
+ * Video
+ */
 static void get_ltcasino_tile_info(int tile_index)
 {
 	int tileno, colour;
@@ -77,8 +76,8 @@ static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xec12, 0xec12) AM_READ(input_port_5_r)
 
 	AM_RANGE(0xec20, 0xec20) AM_READ(AY8910_read_port_0_r)
-	AM_RANGE(0xec21, 0xec21) AM_READ(input_port_6_r) //ltcasino -> pc: F3F3 (A in service) and F3FD (B in service)
-	AM_RANGE(0xec3e, 0xec3e) AM_READ(MRA8_NOP) //not used
+	AM_RANGE(0xec21, 0xec21) AM_READ(input_port_6_r) /* ltcasino -> pc: F3F3 (A in service) and F3FD (B in service) */
+	AM_RANGE(0xec3e, 0xec3e) AM_READ(MRA8_NOP) /* not used */
 
 	AM_RANGE(0xf000, 0xffff) AM_READ(MRA8_ROM)
 ADDRESS_MAP_END
@@ -107,13 +106,13 @@ INPUT_PORTS_START( ltcasino )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_CODE(KEYCODE_C) PORT_NAME("Hold 3")
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_CODE(KEYCODE_V) PORT_NAME("Hold 4")
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_CODE(KEYCODE_B) PORT_NAME("Hold 5")
-	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unknown ) ) //off to enter service
+	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unknown ) ) /* off to enter service */
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Unknown ) ) //off to enter service
+	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Unknown ) ) /* off to enter service */
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Unknown ) ) //off to enter service
+	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Unknown ) ) /* off to enter service */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
@@ -186,7 +185,7 @@ INPUT_PORTS_START( ltcasino )
 	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x40, 0x40, "?" ) //set this LOW after insert a coin
+	PORT_DIPNAME( 0x40, 0x40, "?" ) /* set this LOW after insert a coin */
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_COIN2 )
@@ -207,10 +206,10 @@ INPUT_PORTS_START( ltcasino )
 	PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unknown ) ) //off to enter service
+	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unknown ) ) /* off to enter service */
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_SERVICE( 0x40, IP_ACTIVE_HIGH ) //service?
+	PORT_SERVICE( 0x40, IP_ACTIVE_HIGH ) /* service? */
 	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -241,32 +240,33 @@ INPUT_PORTS_START( ltcasino )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
-/*  PORT_START // A and B in service  //is there a switch?
-    PORT_DIPNAME( 0x01, 0x01, "6" ) // from 1 to 0x40 seem affect the credit
-    PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-    PORT_DIPNAME( 0x02, 0x02, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-    PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-    PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-    PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-    PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-    PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-    PORT_DIPNAME( 0x80, 0x80, DEF_STR( Free_Play ) ) //ok?
-    PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-*/
+/*
+ * PORT_START // A and B in service  //is there a switch?
+ * PORT_DIPNAME( 0x01, 0x01, "6" ) // from 1 to 0x40 seem affect the credit
+ * PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x02, 0x02, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x80, 0x80, DEF_STR( Free_Play ) ) //ok?
+ * PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+ */
 	PORT_START
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON1 )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 )
@@ -281,7 +281,7 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( ltcasin2 )
 	PORT_START /* Q in service */
-	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_START1 ) //start?
+	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_START1 ) /* start? */
 	PORT_DIPNAME( 0x02, 0x00, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -294,13 +294,13 @@ INPUT_PORTS_START( ltcasin2 )
 	PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unknown ) ) //off to enter service
+	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unknown ) ) /* off to enter service */
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Unknown ) ) //off to enter service
+	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Unknown ) ) /* off to enter service */
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Unknown ) ) //off to enter service
+	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Unknown ) ) /* off to enter service */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
@@ -375,7 +375,7 @@ INPUT_PORTS_START( ltcasin2 )
 	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Unknown ) ) //off to get the race start
+	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Unknown ) ) /* off to get the race start */
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Unknown ) )
@@ -398,10 +398,10 @@ INPUT_PORTS_START( ltcasin2 )
 	PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unknown ) ) //off to enter service
+	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unknown ) ) /* off to enter service */
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_SERVICE( 0x40, IP_ACTIVE_HIGH ) //service?
+	PORT_SERVICE( 0x40, IP_ACTIVE_HIGH ) /* service? */
 	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -432,32 +432,33 @@ INPUT_PORTS_START( ltcasin2 )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
-/*  PORT_START // A and B in service  //is there a switch?
-    PORT_DIPNAME( 0x01, 0x01, "6" )
-    PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-    PORT_DIPNAME( 0x02, 0x02, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-    PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-    PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-    PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-    PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-    PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-    PORT_DIPNAME( 0x80, 0x80, DEF_STR( Free_Play ) )
-    PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-*/
+/*
+ * PORT_START // A and B in service  //is there a switch?
+ * PORT_DIPNAME( 0x01, 0x01, "6" )
+ * PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x02, 0x02, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x80, 0x80, DEF_STR( Free_Play ) )
+ * PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+ */
 
 	PORT_START
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON1 )
@@ -559,7 +560,7 @@ INPUT_PORTS_START( mv4in1 )
 	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x40, 0x40, "?" ) //set this LOW after insert a coin
+	PORT_DIPNAME( 0x40, 0x40, "?" ) /* set this LOW after insert a coin */
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_COIN2 )
@@ -580,10 +581,10 @@ INPUT_PORTS_START( mv4in1 )
 	PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unknown ) ) //off to enter service
+	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unknown ) ) /* off to enter service */
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_SERVICE( 0x40, IP_ACTIVE_HIGH ) //service?
+	PORT_SERVICE( 0x40, IP_ACTIVE_HIGH ) /* service? */
 	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )

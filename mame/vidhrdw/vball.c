@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Paul Hampson
-/***************************************************************************
-
-  Video Hardware for Championship V'ball by Paul Hampson
-  Generally copied from China Gate by Paul Hampson
-  "Mainly copied from Vidhrdw of Double Dragon (bootleg) & Double Dragon II"
-
-***************************************************************************/
+/*
+ * Video Hardware for Championship V'ball by Paul Hampson
+ * Generally copied from China Gate by Paul Hampson
+ * "Mainly copied from Vidhrdw of Double Dragon (bootleg) & Double Dragon II"
+ */
 
 #include "driver.h"
 #include "cpu/m6502/m6502.h"
@@ -25,12 +23,6 @@ int vb_spprombank=0xff;
 
 static tilemap *bg_tilemap;
 static int scrollx[32];
-
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
 
 static UINT32 background_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
@@ -129,9 +121,10 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect)
 	unsigned char *src = spriteram;
 	int i;
 
-/*  240-Y    S|X|CLR|WCH WHICH    240-X
-    xxxxxxxx x|x|xxx|xxx xxxxxxxx xxxxxxxx
-*/
+/*
+ * 240-Y    S|X|CLR|WCH WHICH    240-X
+ * xxxxxxxx x|x|xxx|xxx xxxxxxxx xxxxxxxx
+ */
 	for (i = 0;i < spriteram_size;i += 4)
 	{
 		int attr = src[i+1];
@@ -175,7 +168,7 @@ VIDEO_UPDATE( vb )
 
 	tilemap_set_scrolly(bg_tilemap,0,vb_scrolly_hi + *vb_scrolly_lo);
 
-	/*To get linescrolling to work properly, we must ignore the 1st two scroll values, no idea why! -SJE */
+	/* To get linescrolling to work properly, we must ignore the 1st two scroll values, no idea why! -SJE */
 	for (i = 2;i < 32;i++) {
 		tilemap_set_scrollx(bg_tilemap,i,scrollx[i-2]);
 	}
@@ -184,9 +177,10 @@ VIDEO_UPDATE( vb )
 }
 
 
-/*I don't really understand what the proper timing of this should be,
-  but after TONS of testing, the tilemap individual line scrolling works as long as flip screen is not set -SJE
-*/
+/**
+ * I don't really understand what the proper timing of this should be,
+ * but after TONS of testing, the tilemap individual line scrolling works as long as flip screen is not set -SJE
+ */
 INTERRUPT_GEN( vball_interrupt )
 {
 	int line = 31 - cpu_getiloops();
@@ -194,6 +188,6 @@ INTERRUPT_GEN( vball_interrupt )
 		cpunum_set_input_line(0, M6502_IRQ_LINE, HOLD_LINE);
 	else if (line == 13)
 		cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
-	//save the scroll x register value
+	/* save the scroll x register value */
 	if(line<32) scrollx[31-line] = (vb_scrollx_hi + vb_scrollx_lo+4);
 }

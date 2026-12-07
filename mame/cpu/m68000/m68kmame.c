@@ -19,10 +19,6 @@ void m68k_set_encrypted_opcode_range(int cpunum, offs_t start, offs_t end)
 	m68k_encrypted_opcode_end[cpunum] = end;
 }
 
-/****************************************************************************
- * 8-bit data memory interface
- ****************************************************************************/
-
 static UINT16 readword_d8(offs_t address)
 {
 	UINT16 result = program_read_byte_8(address) << 8;
@@ -66,10 +62,6 @@ static const struct m68k_memory_interface interface_d8 =
 
 #ifndef A68K0
 
-/****************************************************************************
- * 16-bit data memory interface
- ****************************************************************************/
-
 static UINT32 readlong_d16(offs_t address)
 {
 	UINT32 result = program_read_word_16be(address) << 16;
@@ -94,15 +86,13 @@ static const struct m68k_memory_interface interface_d16 =
 	writelong_d16
 };
 
-#endif // A68K0
-
-/****************************************************************************
- * 32-bit data memory interface
- ****************************************************************************/
+#endif /* A68K0 */
 
 #ifndef A68K2
 
-/* potentially misaligned 16-bit reads with a 32-bit data bus (and 24-bit address bus) */
+/**
+ * Potentially misaligned 16-bit reads with a 32-bit data bus (and 24-bit address bus)
+ */
 static UINT16 readword_d32(offs_t address)
 {
 	UINT16 result;
@@ -113,7 +103,9 @@ static UINT16 readword_d32(offs_t address)
 	return result | program_read_byte_32be(address + 1);
 }
 
-/* potentially misaligned 16-bit writes with a 32-bit data bus (and 24-bit address bus) */
+/**
+ * Potentially misaligned 16-bit writes with a 32-bit data bus (and 24-bit address bus)
+ */
 static void writeword_d32(offs_t address, UINT16 data)
 {
 	if (!(address & 1))
@@ -125,7 +117,9 @@ static void writeword_d32(offs_t address, UINT16 data)
 	program_write_byte_32be(address + 1, data);
 }
 
-/* potentially misaligned 32-bit reads with a 32-bit data bus (and 24-bit address bus) */
+/**
+ * Potentially misaligned 32-bit reads with a 32-bit data bus (and 24-bit address bus)
+ */
 static UINT32 readlong_d32(offs_t address)
 {
 	UINT32 result;
@@ -142,7 +136,9 @@ static UINT32 readlong_d32(offs_t address)
 	return result | program_read_byte_32be(address + 3);
 }
 
-/* potentially misaligned 32-bit writes with a 32-bit data bus (and 24-bit address bus) */
+/**
+ * Potentially misaligned 32-bit writes with a 32-bit data bus (and 24-bit address bus)
+ */
 static void writelong_d32(offs_t address, UINT32 data)
 {
 	if (!(address & 3))
@@ -177,7 +173,7 @@ static const struct m68k_memory_interface interface_d32 =
 /* global access */
 struct m68k_memory_interface m68k_memory_intf;
 
-#endif // A68K2
+#endif /* A68K2 */
 
 
 static void set_irq_line(int irqline, int state)
@@ -198,10 +194,6 @@ static void set_irq_line(int irqline, int state)
 	}
 }
 
-
-/****************************************************************************
- * 68000 section
- ****************************************************************************/
 
 #ifndef A68K0
 
@@ -273,9 +265,6 @@ static offs_t m68000_dasm(char *buffer, offs_t pc, UINT8 *oprom, UINT8 *opram, i
 #endif
 }
 
-/****************************************************************************
- * M68008 section
- ****************************************************************************/
 #if HAS_M68008
 
 static void m68008_init(int index, int clock, const void *config, int (*irqcallback)(int))
@@ -327,9 +316,6 @@ static offs_t m68008_dasm(char *buffer, offs_t pc, UINT8 *oprom, UINT8 *opram, i
 
 #endif
 
-/****************************************************************************
- * M68010 section
- ****************************************************************************/
 #if HAS_M68010
 
 static UINT8 m68010_reg_layout[] = {
@@ -369,15 +355,11 @@ static offs_t m68010_dasm(char *buffer, offs_t pc, UINT8 *oprom, UINT8 *opram, i
 
 #endif /* HAS_M68010 */
 
-#endif // A68K0
+#endif /* A68K0 */
 
 
 
 #ifndef A68K2
-
-/****************************************************************************
- * M68020 section
- ****************************************************************************/
 
 static UINT8 m68020_reg_layout[] = {
 	M68K_PC,  M68K_MSP, -1,
@@ -451,10 +433,6 @@ static offs_t m68020_dasm(char *buffer, offs_t pc, UINT8 *oprom, UINT8 *opram, i
 }
 
 
-/****************************************************************************
- * M680EC20 section
- ****************************************************************************/
-
 #if HAS_M68EC020
 
 static void m68ec020_init(int index, int clock, const void *config, int (*irqcallback)(int))
@@ -478,13 +456,9 @@ static offs_t m68ec020_dasm(char *buffer, offs_t pc, UINT8 *oprom, UINT8 *opram,
 }
 #endif /* HAS_M68EC020 */
 
-#endif // A68K2
+#endif /* A68K2 */
 
 #if HAS_M68040
-
-/****************************************************************************
- * M68040 section
- ****************************************************************************/
 
 static UINT8 m68040_reg_layout[] = {
 	M68K_PC,  M68K_MSP, -1,
@@ -562,15 +536,11 @@ static offs_t m68040_dasm(char *buffer, offs_t pc, UINT8 *oprom, UINT8 *opram, i
 
 #ifndef A68K0
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void m68000_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + 0:			set_irq_line(0, info->i);					break;
 		case CPUINFO_INT_INPUT_STATE + 1:			set_irq_line(1, info->i);					break;
 		case CPUINFO_INT_INPUT_STATE + 2:			set_irq_line(2, info->i);					break;
@@ -605,7 +575,7 @@ static void m68000_set_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + M68K_A7:  		m68k_set_reg(M68K_REG_A7, info->i);			break;
 		case CPUINFO_INT_REGISTER + M68K_PREF_ADDR:	m68k_set_reg(M68K_REG_PREF_ADDR, info->i);	break;
 
-		/* --- the following bits of info are set as pointers to data or functions --- */
+		/* the following bits of info are set as pointers to data or functions */
 		case CPUINFO_PTR_M68K_RESET_CALLBACK:		m68k_set_reset_instr_callback(info->f);		break;
 		case CPUINFO_PTR_M68K_CMPILD_CALLBACK:		m68k_set_cmpild_instr_callback((void (*)(unsigned int,int))(info->f));		break;
 		case CPUINFO_PTR_M68K_RTE_CALLBACK:			m68k_set_rte_instr_callback(info->f);		break;
@@ -613,17 +583,13 @@ static void m68000_set_info(UINT32 state, union cpuinfo *info)
 }
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void m68000_get_info(UINT32 state, union cpuinfo *info)
 {
 	int sr;
 
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = m68k_get_context(NULL);		break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 8;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = -1;							break;
@@ -681,7 +647,7 @@ void m68000_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + M68K_PREF_ADDR:		info->i = m68k_get_reg(NULL, M68K_REG_PREF_ADDR); break;
 		case CPUINFO_INT_REGISTER + M68K_PREF_DATA:		info->i = m68k_get_reg(NULL, M68K_REG_PREF_DATA); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = m68000_set_info;		break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = m68000_get_context;	break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = m68000_set_context;	break;
@@ -695,7 +661,7 @@ void m68000_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = m68000_reg_layout;			break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = m68000_win_layout;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "68000"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Motorola 68K"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "3.2"); break;
@@ -755,7 +721,7 @@ static void m68008_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + 0:			set_irq_line(0, info->i);					break;
 		case CPUINFO_INT_INPUT_STATE + 1:			set_irq_line(1, info->i);					break;
 		case CPUINFO_INT_INPUT_STATE + 2:			set_irq_line(2, info->i);					break;
@@ -789,7 +755,7 @@ static void m68008_set_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + M68K_A6:  		m68k_set_reg(M68K_REG_A6, info->i);			break;
 		case CPUINFO_INT_REGISTER + M68K_A7:  		m68k_set_reg(M68K_REG_A7, info->i);			break;
 
-		/* --- the following bits of info are set as pointers to data or functions --- */
+		/* the following bits of info are set as pointers to data or functions */
 		case CPUINFO_PTR_M68K_RESET_CALLBACK:		m68k_set_reset_instr_callback(info->f);		break;
 		case CPUINFO_PTR_M68K_CMPILD_CALLBACK:		m68k_set_cmpild_instr_callback((void (*)(unsigned int,int))(info->f));		break;
 		case CPUINFO_PTR_M68K_RTE_CALLBACK:			m68k_set_rte_instr_callback(info->f);		break;
@@ -802,7 +768,7 @@ void m68008_get_info(UINT32 state, union cpuinfo *info)
 
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = m68k_get_context(NULL);		break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 8;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = -1;							break;
@@ -860,7 +826,7 @@ void m68008_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + M68K_PREF_ADDR:		info->i = m68k_get_reg(NULL, M68K_REG_PREF_ADDR); break;
 		case CPUINFO_INT_REGISTER + M68K_PREF_DATA:		info->i = m68k_get_reg(NULL, M68K_REG_PREF_DATA); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = m68008_set_info;		break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = m68008_get_context;	break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = m68008_set_context;	break;
@@ -874,7 +840,7 @@ void m68008_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = m68000_reg_layout;			break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = m68000_win_layout;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "68008"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Motorola 68K"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "3.2"); break;
@@ -932,20 +898,17 @@ void m68008_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_M68010)
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
 
 static void m68010_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_REGISTER + M68K_VBR:  			m68k_set_reg(M68K_REG_VBR, info->i);	break;
 		case CPUINFO_INT_REGISTER + M68K_SFC:  			m68k_set_reg(M68K_REG_SFC, info->i);	break;
 		case CPUINFO_INT_REGISTER + M68K_DFC:  			m68k_set_reg(M68K_REG_DFC, info->i);	break;
 
-		/* --- the following bits of info are set as pointers to data or functions --- */
+		/* the following bits of info are set as pointers to data or functions */
 
 		default:
 			m68000_set_info(state, info);
@@ -957,18 +920,18 @@ void m68010_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_REGISTER + M68K_VBR:  			info->i = m68k_get_reg(NULL, M68K_REG_VBR); break;
 		case CPUINFO_INT_REGISTER + M68K_SFC:  			info->i = m68k_get_reg(NULL, M68K_REG_SFC); break;
 		case CPUINFO_INT_REGISTER + M68K_DFC:  			info->i = m68k_get_reg(NULL, M68K_REG_DFC); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = m68010_set_info;		break;
 		case CPUINFO_PTR_INIT:							info->init = m68010_init;				break;
 		case CPUINFO_PTR_DISASSEMBLE_NEW:				info->disassemble_new = m68010_dasm;	break;
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = m68010_reg_layout;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "68010"); break;
 		case CPUINFO_STR_REGISTER + M68K_SFC:			sprintf(info->s = cpuintrf_temp_str(), "SFC:%X",   m68k_get_reg(NULL, M68K_REG_SFC)); break;
 		case CPUINFO_STR_REGISTER + M68K_DFC:			sprintf(info->s = cpuintrf_temp_str(), "DFC:%X",   m68k_get_reg(NULL, M68K_REG_DFC)); break;
@@ -986,15 +949,11 @@ void m68010_get_info(UINT32 state, union cpuinfo *info)
 
 #ifndef A68K2
 
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
-
 static void m68020_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + 0:			set_irq_line(0, info->i);					break;
 		case CPUINFO_INT_INPUT_STATE + 1:			set_irq_line(1, info->i);					break;
 		case CPUINFO_INT_INPUT_STATE + 2:			set_irq_line(2, info->i);					break;
@@ -1034,7 +993,7 @@ static void m68020_set_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + M68K_SFC:		m68k_set_reg(M68K_REG_SFC, info->i);		break; /* 68010+ */
 		case CPUINFO_INT_REGISTER + M68K_DFC:		m68k_set_reg(M68K_REG_DFC, info->i);		break; /* 68010+ */
 
-		/* --- the following bits of info are set as pointers to data or functions --- */
+		/* the following bits of info are set as pointers to data or functions */
 		case CPUINFO_PTR_M68K_RESET_CALLBACK:		m68k_set_reset_instr_callback(info->f);		break;
 		case CPUINFO_PTR_M68K_CMPILD_CALLBACK:		m68k_set_cmpild_instr_callback((void (*)(unsigned int,int))(info->f));		break;
 		case CPUINFO_PTR_M68K_RTE_CALLBACK:			m68k_set_rte_instr_callback(info->f);		break;
@@ -1047,7 +1006,7 @@ void m68020_get_info(UINT32 state, union cpuinfo *info)
 
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = m68k_get_context(NULL);		break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 8;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = -1;							break;
@@ -1111,7 +1070,7 @@ void m68020_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + M68K_SFC:			info->i = m68k_get_reg(NULL, M68K_REG_SFC); /* 68010" */ break;
 		case CPUINFO_INT_REGISTER + M68K_DFC:			info->i = m68k_get_reg(NULL, M68K_REG_DFC); /* 68010+ */ break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = m68020_set_info;		break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = m68020_get_context;	break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = m68020_set_context;	break;
@@ -1125,7 +1084,7 @@ void m68020_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = m68020_reg_layout;			break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = m68020_win_layout;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "68020"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Motorola 68K"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "3.2"); break;
@@ -1187,18 +1146,15 @@ void m68020_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_M68EC020)
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
 
 static void m68ec020_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_PC:  							m68k_set_reg(M68K_REG_PC, info->i&0x00ffffff); break;
 
-		/* --- the following bits of info are set as pointers to data or functions --- */
+		/* the following bits of info are set as pointers to data or functions */
 
 		default:
 			m68020_set_info(state, info);
@@ -1210,16 +1166,16 @@ void m68ec020_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM: info->i = 24;					break;
 		case CPUINFO_INT_REGISTER + REG_PC:				info->i = m68k_get_reg(NULL, M68K_REG_PC)&0x00ffffff; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = m68ec020_set_info;		break;
 		case CPUINFO_PTR_INIT:							info->init = m68ec020_init;				break;
 		case CPUINFO_PTR_DISASSEMBLE_NEW:				info->disassemble_new = m68ec020_dasm;	break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "68EC020"); break;
 
 		default:
@@ -1229,15 +1185,11 @@ void m68ec020_get_info(UINT32 state, union cpuinfo *info)
 }
 #endif
 
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
-
 static void m68040_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + 0:			set_irq_line(0, info->i);					break;
 		case CPUINFO_INT_INPUT_STATE + 1:			set_irq_line(1, info->i);					break;
 		case CPUINFO_INT_INPUT_STATE + 2:			set_irq_line(2, info->i);					break;
@@ -1277,7 +1229,7 @@ static void m68040_set_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + M68K_SFC:		m68k_set_reg(M68K_REG_SFC, info->i);		break; /* 68010+ */
 		case CPUINFO_INT_REGISTER + M68K_DFC:		m68k_set_reg(M68K_REG_DFC, info->i);		break; /* 68010+ */
 
-		/* --- the following bits of info are set as pointers to data or functions --- */
+		/* the following bits of info are set as pointers to data or functions */
 		case CPUINFO_PTR_M68K_RESET_CALLBACK:		m68k_set_reset_instr_callback(info->f);		break;
 		case CPUINFO_PTR_M68K_CMPILD_CALLBACK:		m68k_set_cmpild_instr_callback((void (*)(unsigned int,int))(info->f));		break;
 		case CPUINFO_PTR_M68K_RTE_CALLBACK:			m68k_set_rte_instr_callback(info->f);		break;
@@ -1293,7 +1245,7 @@ void m68040_get_info(UINT32 state, union cpuinfo *info)
 
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = m68k_get_context(NULL);		break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 8;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = -1;							break;
@@ -1357,7 +1309,7 @@ void m68040_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + M68K_SFC:			info->i = m68k_get_reg(NULL, M68K_REG_SFC); /* 68010" */ break;
 		case CPUINFO_INT_REGISTER + M68K_DFC:			info->i = m68k_get_reg(NULL, M68K_REG_DFC); /* 68010+ */ break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = m68040_set_info;		break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = m68040_get_context;	break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = m68040_set_context;	break;
@@ -1371,7 +1323,7 @@ void m68040_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = m68040_reg_layout;			break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = m68040_win_layout;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "68040"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Motorola 68K"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "3.2"); break;

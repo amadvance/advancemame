@@ -1,7 +1,7 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol
 /*
- * msx_slot.c : definitions of the different slots 
+ * Definitions of the different slots
  *
  * Copyright (C) 2004 Sean Young
  *

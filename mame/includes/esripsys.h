@@ -1,7 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Philip Bennett
 
-/* Entertainment Sciences RIP System hardware */
+/*
+ * Entertainment Sciences RIP System hardware
+ */
 
 #ifndef ESRIPSYS_H
 #define ESRIPSYS_H

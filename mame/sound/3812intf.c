@@ -1,23 +1,22 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi
-/******************************************************************************
-* FILE
-*   Yamaha 3812 emulator interface - MAME VERSION
-*
-* CREATED BY
-*   Ernesto Corvi
-*
-* UPDATE LOG
-*   JB  28-04-2002  Fixed simultaneous usage of all three different chip types.
-*                       Used real sample rate when resample filter is active.
-*       AAT 12-28-2001  Protected Y8950 from accessing unmapped port and keyboard handlers.
-*   CHS 1999-01-09  Fixes new ym3812 emulation interface.
-*   CHS 1998-10-23  Mame streaming sound chip update
-*   EC  1998        Created Interface
-*
-* NOTES
-*
-******************************************************************************/
+/*
+ * FILE
+ *   Yamaha 3812 emulator interface - MAME VERSION
+ *
+ * CREATED BY
+ *   Ernesto Corvi
+ *
+ * UPDATE LOG
+ *   JB  28-04-2002  Fixed simultaneous usage of all three different chip types.
+ *                       Used real sample rate when resample filter is active.
+ *       AAT 12-28-2001  Protected Y8950 from accessing unmapped port and keyboard handlers.
+ *   CHS 1999-01-09  Fixes new ym3812 emulation interface.
+ *   CHS 1998-10-23  Mame streaming sound chip update
+ *   EC  1998        Created Interface
+ *
+ * NOTES
+ */
 #include "sndintrf.h"
 #include "streams.h"
 #include "cpuintrf.h"
@@ -158,10 +157,6 @@ READ8_HANDLER( YM3812_read_port_1_r ) {
 	return YM3812Read(info->chip, 1);
 }
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void ym3812_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -175,15 +170,15 @@ void ym3812_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = ym3812_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = ym3812_start;				break;
 		case SNDINFO_PTR_STOP:							info->stop = ym3812_stop;				break;
 		case SNDINFO_PTR_RESET:							info->reset = ym3812_reset;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "YM3812";						break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Yamaha FM";					break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;
@@ -206,13 +201,17 @@ struct ym3526_info
 };
 
 
-/* IRQ Handler */
+/**
+ * IRQ Handler
+ */
 static void IRQHandler_3526(void *param,int irq)
 {
 	struct ym3526_info *info = param;
 	if (info->intf->handler) (info->intf->handler)(irq ? ASSERT_LINE : CLEAR_LINE);
 }
-/* Timer overflow callback from timer.c */
+/**
+ * Timer overflow callback from timer.c
+ */
 static void timer_callback_3526_0(void *param)
 {
 	struct ym3526_info *info = param;
@@ -223,7 +222,9 @@ static void timer_callback_3526_1(void *param)
 	struct ym3526_info *info = param;
 	YM3526TimerOver(info->chip,1);
 }
-/* TimerHandler from fm.c */
+/**
+ * TimerHandler from fm.c
+ */
 static void TimerHandler_3526(void *param,int c,double period)
 {
 	struct ym3526_info *info = param;
@@ -328,10 +329,6 @@ READ8_HANDLER( YM3526_read_port_1_r ) {
 	return YM3526Read(info->chip, 1);
 }
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void ym3526_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -345,15 +342,15 @@ void ym3526_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = ym3526_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = ym3526_start;				break;
 		case SNDINFO_PTR_STOP:							info->stop = ym3526_stop;				break;
 		case SNDINFO_PTR_RESET:							info->reset = ym3526_reset;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "YM3526";						break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Yamaha FM";					break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;
@@ -536,10 +533,6 @@ READ8_HANDLER( Y8950_read_port_1_r ) {
 	return Y8950Read(info->chip, 1);
 }
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void y8950_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -553,15 +546,15 @@ void y8950_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = y8950_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = y8950_start;				break;
 		case SNDINFO_PTR_STOP:							info->stop = y8950_stop;				break;
 		case SNDINFO_PTR_RESET:							info->reset = y8950_reset;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "Y8950";						break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Yamaha FM";					break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

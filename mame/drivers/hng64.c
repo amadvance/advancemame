@@ -1,7 +1,9 @@
 // license:LGPL-2.1+
 // copyright-holders:David Haywood, Angelo Salese, ElSemi, Andrew Gardner
 
-/* Hyper NeoGeo 64 */
+/*
+ * Hyper NeoGeo 64
+ */
 
 #define MASTER_CLOCK	50000000
 #include "driver.h"

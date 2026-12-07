@@ -1,220 +1,208 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/*** DRIVER INFO **************************************************************
-
-Macross Plus                        (c)1996 Banpresto
-Quiz Bisyoujo Senshi Sailor Moon    (c)1997 Banpresto
-Driver by David Haywood
-
-TODO:
-- macrossp: tilemap zoom is wrong, see title screen (misplaced) and level 2 boss
-  (background scrolls faster than sprites)
-- should use VIDEO_RGB_DIRECT for alpha blending to work, but tilemap_draw_roz()
-  doesn't support it.
-- Sprite Zoom on quizmoon title screen isn't right
-- Tilemap zoom effect on macrossp title screen and probably other places
-- Priorities (Sprites & Backgrounds) - see quizmoon attract mode
-- sprite/tilemap priorities might not be 100% correct
-- Sound
-- palette fade on macrossp Banpresto logo screen (and black on some screen
-  transitions). quizmoon doesn't use that register.
-- All Other Unused Reads / Writes
-- Correct DSWs / Ports
-- Clean Up
-
- Notes:
-
- Whats the BIOS rom? should it be in the 68020 map, its different between
- games.
-
- 68020 interrupts
- lev 1 : 0x64 : 0000 084c - unknown..
- lev 2 : 0x68 : 0000 0882 - unknown..
- lev 3 : 0x6c : 0000 08b0 - vblank?
- lev 4 : 0x70 : 001f 002a - x
- lev 5 : 0x74 : 001f 002a - x
- lev 6 : 0x78 : 001f 002a - x
- lev 7 : 0x7c : 001f 002a - x
-
-******************************************************************************/
+/*
+ * DRIVER INFO
+ *
+ * Macross Plus                        (c)1996 Banpresto
+ * Quiz Bisyoujo Senshi Sailor Moon    (c)1997 Banpresto
+ * Driver by David Haywood
+ *
+ * TODO:
+ * - macrossp: tilemap zoom is wrong, see title screen (misplaced) and level 2 boss
+ *   (background scrolls faster than sprites)
+ * - should use VIDEO_RGB_DIRECT for alpha blending to work, but tilemap_draw_roz()
+ *   doesn't support it.
+ * - Sprite Zoom on quizmoon title screen isn't right
+ * - Tilemap zoom effect on macrossp title screen and probably other places
+ * - Priorities (Sprites & Backgrounds) - see quizmoon attract mode
+ * - sprite/tilemap priorities might not be 100% correct
+ * - Sound
+ * - palette fade on macrossp Banpresto logo screen (and black on some screen
+ *   transitions). quizmoon doesn't use that register.
+ * - All Other Unused Reads / Writes
+ * - Correct DSWs / Ports
+ * - Clean Up
+ *
+ *  Notes:
+ *
+ *  Whats the BIOS rom? should it be in the 68020 map, its different between
+ *  games.
+ *
+ *  68020 interrupts
+ *  lev 1 : 0x64 : 0000 084c - unknown..
+ *  lev 2 : 0x68 : 0000 0882 - unknown..
+ *  lev 3 : 0x6c : 0000 08b0 - vblank?
+ *  lev 4 : 0x70 : 001f 002a - x
+ *  lev 5 : 0x74 : 001f 002a - x
+ *  lev 6 : 0x78 : 001f 002a - x
+ *  lev 7 : 0x7c : 001f 002a - x
+ */
 
 #include "driver.h"
 #include "sound/es5506.h"
 
-/*** README INFO **************************************************************
-
---- ROMSET: macrossp ---
-
-Macross Plus
-Banpresto Co., Ltd., 1996
-
-PCB: BP964
-CPU: MC68EC020FG25
-SND: TMP68HC000N-16, OTTOR2 ES5506000102
-OSC: 50.000MHz, 32.000MHz, 27.000MHz
-RAM: TC55257CFL-85 x 8 (28 PIN TSOP), MCM62068AEJ25 x 12 (28 PIN SSOP), TC55328AJ-15 x 6 (28 PIN SSOP)
-GFX: IKM-AA004   (208 PIN PQFP)
-     IKM-AA0062  (208 PIN PQFP)
-     IKM-AA005   x 2 (208 PIN PQFP)
-DIPS: 2x 8-Position
-
-
-(Typed directly from original sheet supplied with PCB)
-
-SW1:
-
-            1   2   3   4   5   6   7   8
--------------------------------------------------------------------------------------
-COIN A  1COIN 1PLAY OFF OFF OFF OFF
-    1C2P        ON  OFF OFF OFF
-    1C3P        OFF ON  OFF OFF
-    1C4P        ON  ON  OFF OFF
-    1C5P        OFF OFF ON  OFF
-    1C6P        ON  OFF ON  OFF
-    1C7P        OFF ON  ON  OFF
-    2C1P        ON  ON  ON  OFF
-    2C3P        OFF OFF OFF ON
-    2C5P        ON  OFF OFF ON
-    3C1P        OFF ON  OFF ON
-    3C2P        ON  ON  OFF ON
-    3C4P        OFF OFF ON  ON
-    4C1P        ON  OFF ON  ON
-    4C3P        OFF ON  ON  ON
-    FREEPLAY    ON  ON  ON  ON
-
-COIN B  1COIN 1PLAY                 OFF OFF OFF OFF
-    1C2P                        ON  OFF OFF OFF
-    1C3P                        OFF ON  OFF OFF
-    1C4P                        ON  ON  OFF OFF
-    1C5P                        OFF OFF ON  OFF
-    1C6P                        ON  OFF ON  OFF
-    1C7P                        OFF ON  ON  OFF
-    2C1P                        ON  ON  ON  OFF
-    2C3P                        OFF OFF OFF ON
-    2C5P                        ON  OFF OFF ON
-    3C1P                        OFF ON  OFF ON
-    3C2P                        ON  ON  OFF ON
-    3C4P                        OFF OFF ON  ON
-    4C1P                        ON  OFF ON  ON
-    4C3P                        OFF ON  ON  ON
-    5C3P                        ON  ON  ON  ON
-
-FACTORY SETTING = ALL OFF
-
-
-SW2
-
-            1   2   3   4   5   6   7   8
---------------------------------------------------------------------------------------
-DIFFICULTY  NORMAL  OFF OFF
-        EASY    ON  OFF
-        HARD    OFF ON
-        HARDEST ON  ON
-
-PLAYERS     3           OFF OFF
-                4                       ON  OFF
-                5                       OFF ON
-                2                       ON  ON
-
-DEMO SOUND  YES                 OFF
-        NO                  ON
-
-SCREEN F/F  PLAY                        OFF
-        MUTE                        ON
-
-NOT USED                                OFF
-
-MODE        GAME                                OFF
-        TEST                                ON
-
-
-FACTORY SETTING = ALL OFF
-
-
-ROMs:  (Filename = ROM label, extension also on ROM label)
-
-TOP ROM PCB
------------
-BP964A-C.U1 \
-BP964A-C.U2  |
-BP964A-C.U3  |
-BP964A-C.U4  > 27C040
-BP964A.U19   |
-BP964A.U20   |
-BP964A.U21  /
-
-BP964A.U9   \
-BP964A.U10   |
-BP964A.U11   |
-BP964A.U12   |
-BP964A.U13   |
-BP964A.U14   > 32M (44 pin SOP - surface mounted)
-BP964A.U15   |
-BP964A.U16   |
-BP964A.U17   |
-BP964A.U18   |
-BP964A.U24  /
-
-ROMs:  (Filename = ROM Label)
-
-MOTHERBOARD PCB
----------------
-BP964A.U49  27C010
-
---- ROMSET: quizmoon ---
-
-Quiz Bisyoujo Senshi Sailor Moon - Chiryoku Tairyoku Toki no Un -
-(c)1997 Banpresto / Gazelle
-BP965A
-
------------
-Motherboard
------------
-CPU  : MC68EC020FG25
-Sound: TMP68HC000N-16, ENSONIQ OTTO R2 (ES5506)
-OSC  : 50.000MHz (X1), 32.000MHz (X2), 27.000MHz (X3)
-
-ROMs:
-u49.bin - (ST 27c1001)
-
-GALs (16V8B, not dumped):
-u009.bin
-u200.bin
-
-Custom chips:
-IKM-AA004 1633JF8433 JAPAN 9523YAA (U62, 208pin QFP)
-IKM-AA005 1670F1541 JAPAN 9525EAI (U47&48, 208pin QFP)
-IKM-AA006 1633JF8432 JAPAN 9525YAA (U31, 208pin QFP)
-
---------------
-Mask ROM board
---------------
-u5.bin - Main programs (TI 27c040)
-u6.bin |
-u7.bin |
-u8.bin |
-u1.bin | (ST 27c1001)
-u2.bin |
-u3.bin |
-u4.bin /
-
-u09.bin - Graphics (uPD23C32000GX)
-u10.bin |
-u11.bin |
-u12.bin |
-u13.bin |
-u15.bin |
-u17.bin / (uPD23C16000GX)
-
-u20.bin - Sound programs (ST 27c1001)
-u21.bin /
-
-u24.bin - Samples (uPD23C32000GX)
-u25.bin |
-u26.bin |
-u27.bin /
-
-******************************************************************************/
+/*
+ * README INFO
+ *
+ * --- ROMSET: macrossp ---
+ *
+ * Macross Plus
+ * Banpresto Co., Ltd., 1996
+ *
+ * PCB: BP964
+ * CPU: MC68EC020FG25
+ * SND: TMP68HC000N-16, OTTOR2 ES5506000102
+ * OSC: 50.000MHz, 32.000MHz, 27.000MHz
+ * RAM: TC55257CFL-85 x 8 (28 PIN TSOP), MCM62068AEJ25 x 12 (28 PIN SSOP), TC55328AJ-15 x 6 (28 PIN SSOP)
+ * GFX: IKM-AA004   (208 PIN PQFP)
+ *      IKM-AA0062  (208 PIN PQFP)
+ *      IKM-AA005   x 2 (208 PIN PQFP)
+ * DIPS: 2x 8-Position
+ *
+ * (Typed directly from original sheet supplied with PCB)
+ *
+ * SW1:
+ *
+ *             1   2   3   4   5   6   7   8
+ * COIN A  1COIN 1PLAY OFF OFF OFF OFF
+ *     1C2P        ON  OFF OFF OFF
+ *     1C3P        OFF ON  OFF OFF
+ *     1C4P        ON  ON  OFF OFF
+ *     1C5P        OFF OFF ON  OFF
+ *     1C6P        ON  OFF ON  OFF
+ *     1C7P        OFF ON  ON  OFF
+ *     2C1P        ON  ON  ON  OFF
+ *     2C3P        OFF OFF OFF ON
+ *     2C5P        ON  OFF OFF ON
+ *     3C1P        OFF ON  OFF ON
+ *     3C2P        ON  ON  OFF ON
+ *     3C4P        OFF OFF ON  ON
+ *     4C1P        ON  OFF ON  ON
+ *     4C3P        OFF ON  ON  ON
+ *     FREEPLAY    ON  ON  ON  ON
+ *
+ * COIN B  1COIN 1PLAY                 OFF OFF OFF OFF
+ *     1C2P                        ON  OFF OFF OFF
+ *     1C3P                        OFF ON  OFF OFF
+ *     1C4P                        ON  ON  OFF OFF
+ *     1C5P                        OFF OFF ON  OFF
+ *     1C6P                        ON  OFF ON  OFF
+ *     1C7P                        OFF ON  ON  OFF
+ *     2C1P                        ON  ON  ON  OFF
+ *     2C3P                        OFF OFF OFF ON
+ *     2C5P                        ON  OFF OFF ON
+ *     3C1P                        OFF ON  OFF ON
+ *     3C2P                        ON  ON  OFF ON
+ *     3C4P                        OFF OFF ON  ON
+ *     4C1P                        ON  OFF ON  ON
+ *     4C3P                        OFF ON  ON  ON
+ *     5C3P                        ON  ON  ON  ON
+ *
+ * FACTORY SETTING = ALL OFF
+ *
+ * SW2
+ *
+ *             1   2   3   4   5   6   7   8
+ * DIFFICULTY  NORMAL  OFF OFF
+ *         EASY    ON  OFF
+ *         HARD    OFF ON
+ *         HARDEST ON  ON
+ *
+ * PLAYERS     3           OFF OFF
+ *                 4                       ON  OFF
+ *                 5                       OFF ON
+ *                 2                       ON  ON
+ *
+ * DEMO SOUND  YES                 OFF
+ *         NO                  ON
+ *
+ * SCREEN F/F  PLAY                        OFF
+ *         MUTE                        ON
+ *
+ * NOT USED                                OFF
+ *
+ * MODE        GAME                                OFF
+ *         TEST                                ON
+ *
+ * FACTORY SETTING = ALL OFF
+ *
+ * ROMs:  (Filename = ROM label, extension also on ROM label)
+ *
+ * TOP ROM PCB
+ * BP964A-C.U1 \
+ * BP964A-C.U2  |
+ * BP964A-C.U3  |
+ * BP964A-C.U4  > 27C040
+ * BP964A.U19   |
+ * BP964A.U20   |
+ * BP964A.U21  /
+ *
+ * BP964A.U9   \
+ * BP964A.U10   |
+ * BP964A.U11   |
+ * BP964A.U12   |
+ * BP964A.U13   |
+ * BP964A.U14   > 32M (44 pin SOP - surface mounted)
+ * BP964A.U15   |
+ * BP964A.U16   |
+ * BP964A.U17   |
+ * BP964A.U18   |
+ * BP964A.U24  /
+ *
+ * ROMs:  (Filename = ROM Label)
+ *
+ * MOTHERBOARD PCB
+ * BP964A.U49  27C010
+ *
+ * --- ROMSET: quizmoon ---
+ *
+ * Quiz Bisyoujo Senshi Sailor Moon - Chiryoku Tairyoku Toki no Un -
+ * (c)1997 Banpresto / Gazelle
+ * BP965A
+ *
+ * Motherboard
+ * CPU  : MC68EC020FG25
+ * Sound: TMP68HC000N-16, ENSONIQ OTTO R2 (ES5506)
+ * OSC  : 50.000MHz (X1), 32.000MHz (X2), 27.000MHz (X3)
+ *
+ * ROMs:
+ * u49.bin - (ST 27c1001)
+ *
+ * GALs (16V8B, not dumped):
+ * u009.bin
+ * u200.bin
+ *
+ * Custom chips:
+ * IKM-AA004 1633JF8433 JAPAN 9523YAA (U62, 208pin QFP)
+ * IKM-AA005 1670F1541 JAPAN 9525EAI (U47&48, 208pin QFP)
+ * IKM-AA006 1633JF8432 JAPAN 9525YAA (U31, 208pin QFP)
+ *
+ * Mask ROM board
+ * u5.bin - Main programs (TI 27c040)
+ * u6.bin |
+ * u7.bin |
+ * u8.bin |
+ * u1.bin | (ST 27c1001)
+ * u2.bin |
+ * u3.bin |
+ * u4.bin /
+ *
+ * u09.bin - Graphics (uPD23C32000GX)
+ * u10.bin |
+ * u11.bin |
+ * u12.bin |
+ * u13.bin |
+ * u15.bin |
+ * u17.bin / (uPD23C16000GX)
+ *
+ * u20.bin - Sound programs (ST 27c1001)
+ * u21.bin /
+ *
+ * u24.bin - Samples (uPD23C32000GX)
+ * u25.bin |
+ * u26.bin |
+ * u27.bin /
+ */
 
 extern UINT32 *macrossp_scra_videoram, *macrossp_scra_videoregs;
 extern UINT32 *macrossp_scrb_videoram, *macrossp_scrb_videoregs;
@@ -232,8 +220,6 @@ WRITE32_HANDLER( macrossp_text_videoram_w );
 VIDEO_START(macrossp);
 VIDEO_UPDATE(macrossp);
 VIDEO_EOF(macrossp);
-
-/*** VARIOUS READ / WRITE HANDLERS *******************************************/
 
 static READ32_HANDLER ( macrossp_ports1_r )
 {
@@ -292,8 +278,6 @@ static READ16_HANDLER( macrossp_soundcmd_r )
 }
 
 
-/*** MEMORY MAPS *************************************************************/
-
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x000000, 0x3fffff) AM_READ(MRA32_ROM)
 
@@ -312,7 +296,7 @@ static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 32 )
 
 	AM_RANGE(0xf00000, 0xf1ffff) AM_READ(MRA32_RAM)
 
-//  AM_RANGE(0xfe0000, 0xfe0003) AM_READ(MRA32_NOP)
+/* AM_RANGE(0xfe0000, 0xfe0003) AM_READ(MRA32_NOP) */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 32 )
@@ -338,17 +322,17 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 32 )
 
 	AM_RANGE(0xa00000, 0xa03fff) AM_WRITE(paletteram32_macrossp_w) AM_BASE(&paletteram32)
 
-	AM_RANGE(0xb00004, 0xb00007) AM_WRITE(MWA32_NOP)	// ????
-	AM_RANGE(0xb00008, 0xb0000b) AM_WRITE(MWA32_NOP)	// ????
-//  AM_RANGE(0xb0000c, 0xb0000f) AM_WRITE(MWA32_NOP)
-	AM_RANGE(0xb00010, 0xb00013) AM_WRITE(MWA32_RAM)	// macrossp palette fade
-//  AM_RANGE(0xb00020, 0xb00023) AM_WRITE(MWA32_NOP)
+	AM_RANGE(0xb00004, 0xb00007) AM_WRITE(MWA32_NOP)	/* ???? */
+	AM_RANGE(0xb00008, 0xb0000b) AM_WRITE(MWA32_NOP)	/* ???? */
+/* AM_RANGE(0xb0000c, 0xb0000f) AM_WRITE(MWA32_NOP) */
+	AM_RANGE(0xb00010, 0xb00013) AM_WRITE(MWA32_RAM)	/* macrossp palette fade */
+/* AM_RANGE(0xb00020, 0xb00023) AM_WRITE(MWA32_NOP) */
 
 	AM_RANGE(0xc00000, 0xc00003) AM_WRITE(macrossp_soundcmd_w)
 
 	AM_RANGE(0xf00000, 0xf1ffff) AM_WRITE(MWA32_RAM) AM_BASE(&macrossp_mainram) /* Main Ram */
 
-//  AM_RANGE(0xfe0000, 0xfe0003) AM_WRITE(MWA32_NOP)
+/* AM_RANGE(0xfe0000, 0xfe0003) AM_WRITE(MWA32_NOP) */
 ADDRESS_MAP_END
 
 
@@ -364,8 +348,6 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x200000, 0x207fff) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x400000, 0x40007f) AM_WRITE(ES5506_data_0_word_w)
 ADDRESS_MAP_END
-
-/*** INPUT PORTS *************************************************************/
 
 INPUT_PORTS_START( macrossp )
 	PORT_START
@@ -474,10 +456,10 @@ INPUT_PORTS_START( macrossp )
 	PORT_DIPNAME( 0x1000, 0x1000, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x1000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x2000, 0x2000, DEF_STR( Unknown ) )	// See above for manual listing....
+	PORT_DIPNAME( 0x2000, 0x2000, DEF_STR( Unknown ) )	/* See above for manual listing.... */
 	PORT_DIPSETTING(      0x2000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x4000, 0x4000, DEF_STR( Language ) )	// See title page for difference :-)
+	PORT_DIPNAME( 0x4000, 0x4000, DEF_STR( Language ) )	/* See title page for difference :-) */
 	PORT_DIPSETTING(      0x4000, DEF_STR( Japanese ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( English ) )
 	PORT_SERVICE( 0x8000, IP_ACTIVE_LOW )
@@ -642,7 +624,7 @@ INPUT_PORTS_START( quizmoon )
 	PORT_DIPNAME( 0x1000, 0x1000, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x1000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x2000, 0x2000, DEF_STR( Flip_Screen ) )	// See in test mode ok but not working....
+	PORT_DIPNAME( 0x2000, 0x2000, DEF_STR( Flip_Screen ) )	/* See in test mode ok but not working.... */
 	PORT_DIPSETTING(      0x2000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_DIPNAME( 0x4000, 0x4000, DEF_STR( Unused ) )
@@ -702,8 +684,6 @@ INPUT_PORTS_START( quizmoon )
 
 INPUT_PORTS_END
 
-/*** GFX DECODE **************************************************************/
-
 static const gfx_layout macrossp_char16x16x4layout =
 {
 	16,16,
@@ -738,14 +718,14 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/*** MACHINE DRIVER **********************************************************/
-
 static void irqhandler(int irq)
 {
 	logerror("ES5506 irq %d\n",irq);
 
-	/* IRQ lines 1 & 4 on the sound 68000 are definitely triggered by the ES5506,
-    but I haven't noticed the ES5506 ever assert the line - maybe only used when developing the game? */
+	/*
+	 * IRQ lines 1 & 4 on the sound 68000 are definitely triggered by the ES5506,
+	 * but I haven't noticed the ES5506 ever assert the line - maybe only used when developing the game?
+	 */
 }
 
 static struct ES5506interface es5506_interface =
@@ -762,7 +742,7 @@ static MACHINE_DRIVER_START( macrossp )
 	/* basic machine hardware */
 	MDRV_CPU_ADD(M68EC020, 50000000/2)	/* 25 MHz */
 	MDRV_CPU_PROGRAM_MAP(readmem,writemem)
-	MDRV_CPU_VBLANK_INT(irq3_line_hold,1) // there are others ...
+	MDRV_CPU_VBLANK_INT(irq3_line_hold,1) /* there are others ... */
 
 	MDRV_CPU_ADD(M68000, 32000000/2)	/* 16 MHz */
 	/* audio CPU */
@@ -772,7 +752,6 @@ static MACHINE_DRIVER_START( macrossp )
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
 	/* video hardware */
-//  MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_RGB_DIRECT) /* only needs 6 bits because of alpha blending */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN) /* only needs 6 bits because of alpha blending */
 	MDRV_SCREEN_SIZE(32*16, 16*16)
 	MDRV_VISIBLE_AREA(0*16, 24*16-1, 0*16, 15*16-1)
@@ -800,8 +779,6 @@ MACHINE_DRIVER_END
 
 
 
-/*** ROM LOADING *************************************************************/
-
 ROM_START( macrossp )
 	ROM_REGION( 0x400000, REGION_CPU1, 0 )
 	ROM_LOAD32_BYTE( "bp964a-c.u1", 0x000003, 0x080000, CRC(39da35e7) SHA1(022c902b0adf21090c650ce68e4b8b42498e1be6) )
@@ -814,7 +791,7 @@ ROM_START( macrossp )
 	ROM_LOAD16_BYTE( "bp964a.u21", 0x000000, 0x080000, CRC(87bdd2fc) SHA1(c33f087ebca6e98db195404788ca8e0cc6663622) )
 
 	ROM_REGION( 0x20000, REGION_USER1, 0 )
-	ROM_LOAD( "bp964a.u49", 0x000000, 0x020000, CRC(ad203f76) SHA1(3eb86eeeb020349dfd88ebc8b4fc9579d1cc50fb) )  // 'BIOS'
+	ROM_LOAD( "bp964a.u49", 0x000000, 0x020000, CRC(ad203f76) SHA1(3eb86eeeb020349dfd88ebc8b4fc9579d1cc50fb) )  /* 'BIOS' */
 
 	ROM_REGION( 0x1000000, REGION_GFX1, 0 ) /* sprites - 16x16x8 */
 	ROM_LOAD32_BYTE( "bp964a.u9",  0x000003, 0x400000, CRC(bd51a70d) SHA1(3447ae9d368e4e33df2d4e2848b4fd5aa0fc6840) )
@@ -860,7 +837,7 @@ ROM_START( quizmoon )
 	ROM_LOAD16_BYTE( "u21.bin", 0x000000, 0x020000, CRC(6fc625c6) SHA1(542bc025cf0e37686eae5d6c80bc5e047d6389fd) )
 
 	ROM_REGION( 0x20000, REGION_USER1, 0 )
-	ROM_LOAD( "u49.bin", 0x000000, 0x020000, CRC(1590ad81) SHA1(04fb8119d9eafc6d2a921700dfb11e9c8b705c88) )  // 'BIOS'
+	ROM_LOAD( "u49.bin", 0x000000, 0x020000, CRC(1590ad81) SHA1(04fb8119d9eafc6d2a921700dfb11e9c8b705c88) )  /* 'BIOS' */
 
 	ROM_REGION( 0x1000000, REGION_GFX1, 0 )
 	ROM_LOAD32_BYTE( "u9.bin",  0x0000003, 0x0400000, CRC(aaaf2ca9) SHA1(b9e59590daf4cdee4b1deeb6d4ecc80eb12a2e18) )
@@ -900,10 +877,10 @@ ROM_END
 static WRITE32_HANDLER( macrossp_speedup_w )
 {
 /*
-PC :00018104 018104: addq.w  #1, $f1015a.l
-PC :0001810A 01810A: cmp.w   $f10140.l, D0
-PC :00018110 018110: beq     18104
-*/
+ * PC :00018104 018104: addq.w  #1, $f1015a.l
+ * PC :0001810A 01810A: cmp.w   $f10140.l, D0
+ * PC :00018110 018110: beq     18104
+ */
 	COMBINE_DATA(&macrossp_mainram[0x10158/4]);
 	if (activecpu_get_pc()==0x001810A) cpu_spinuntil_int();
 }

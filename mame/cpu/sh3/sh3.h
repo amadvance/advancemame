@@ -1,18 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, David Haywood, Jesus Ramos
-/*****************************************************************************
-
-	sh3.h
-
-	Hitachi SH-3 (SH7709S) CPU core, from current MAME (sh.cpp, sh4.cpp,
-	sh3comn.cpp, sh4comn.cpp, sh4tmu.cpp, sh7709s.cpp: R. Belmont,
-	David Haywood, Jesus Ramos and the other authors of those files).
-
-	Big endian, 32-bit data bus (32bedw). No FPU and no MMU (current MAME
-	doesn't emulate the SH-3 MMU either). The internal registers of the
-	SH7709S are emulated in the core; the I/O ports call the driver.
-
-*****************************************************************************/
+/*
+ * Hitachi SH-3 (SH7709S) CPU core, from current MAME (sh.cpp, sh4.cpp,
+ * sh3comn.cpp, sh4comn.cpp, sh4tmu.cpp, sh7709s.cpp: R. Belmont,
+ * David Haywood, Jesus Ramos and the other authors of those files).
+ *
+ * Big endian, 32-bit data bus (32bedw). No FPU and no MMU (current MAME
+ * doesn't emulate the SH-3 MMU either). The internal registers of the
+ * SH7709S are emulated in the core; the I/O ports call the driver.
+ */
 
 #ifndef _SH3_H
 #define _SH3_H
@@ -46,8 +42,10 @@ typedef UINT32 data32_t;
 
 struct sh3_config
 {
-	/* the SH7709S cache and bus timing of current MAME (sh7709s.cpp, made
-	   for the CV1000): data accesses and cache misses cost cycles */
+	/*
+	 * the SH7709S cache and bus timing of current MAME (sh7709s.cpp, made
+	 * for the CV1000): data accesses and cache misses cost cycles
+	 */
 	int cache_timing;
 	/* the clock of the peripheral modules (TMU), Hz */
 	int pm_clock;
@@ -58,15 +56,19 @@ struct sh3_config
 
 extern int sh3_ICount;
 
-/* the fast memory: plain RAM or ROM at base (an array of UINT32, as the
-   memory system keeps a 32-bit big-endian space), read, written and fetched
-   without the memory handlers; physical addresses (29 bits). Set from
-   DRIVER_INIT, emptied at the CPU init */
+/*
+ * the fast memory: plain RAM or ROM at base (an array of UINT32, as the
+ * memory system keeps a 32-bit big-endian space), read, written and fetched
+ * without the memory handlers; physical addresses (29 bits). Set from
+ * DRIVER_INIT, emptied at the CPU init
+ */
 #define SH3_FASTRAM_MAX		4
 void sh3_set_fastram(UINT32 start, UINT32 end, int readonly, UINT32 *base);
 
-/* the cache and bus timing of an access done by a memory handler (current
-   MAME: sh7709s_device::update_access_cycles) */
+/*
+ * the cache and bus timing of an access done by a memory handler (current
+ * MAME: sh7709s_device::update_access_cycles)
+ */
 void sh3_update_access_cycles(UINT32 address, int write);
 
 /* the recompiler (sh3jit.c): available on this host, and on/off (off by default) */

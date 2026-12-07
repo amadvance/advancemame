@@ -1,11 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/**********************************************************************************************
- *
- *   Data East BSMT2000 driver
- *   by Aaron Giles
- *
- **********************************************************************************************/
+/*
+ * Data East BSMT2000 driver
+ * by Aaron Giles
+ */
 
 
 #include <math.h>
@@ -15,12 +13,6 @@
 #include "bsmt2000.h"
 
 
-
-/**********************************************************************************************
-
-     CONSTANTS
-
-***********************************************************************************************/
 
 #define LOG_COMMANDS			0
 #define MAKE_WAVS				0
@@ -49,12 +41,6 @@
 #define REG_ALT_RIGHTVOL		8
 
 
-
-/**********************************************************************************************
-
-     INTERNAL DATA STRUCTURES
-
-***********************************************************************************************/
 
 /* struct describing a single playing voice */
 typedef struct _bsmt2000_voice bsmt2000_voice;
@@ -89,12 +75,10 @@ struct _bsmt2000_chip
 
 
 
-/**********************************************************************************************
-
-     interpolate
-     backend_interpolate -- interpolate between two samples
-
-***********************************************************************************************/
+/*
+ * interpolate
+ * backend_interpolate -- interpolate between two samples
+ */
 
 #define interpolate(sample1, sample2, accum)										\
 		(sample1 * (INT32)(0x10000 - (accum & 0xffff)) + 							\
@@ -106,12 +90,9 @@ struct _bsmt2000_chip
 
 
 
-/**********************************************************************************************
-
-     generate_samples -- generate samples for all voices at the chip's frequency
-
-***********************************************************************************************/
-
+/**
+ * Generate samples for all voices at the chip's frequency
+ */
 static void generate_samples(bsmt2000_chip *chip, INT32 *left, INT32 *right, int samples)
 {
 	bsmt2000_voice *voice;
@@ -181,7 +162,7 @@ static void generate_samples(bsmt2000_chip *chip, INT32 *left, INT32 *right, int
 		/* loop while we still have samples to generate */
 		while (remaining-- && pos < voice->loop_stop_position)
 		{
-			/* fetch two samples -- note: this is wrong, just a guess!!!*/
+			/* fetch two samples -- note: this is wrong, just a guess!!! */
 			INT32 val1 = (INT8)((base[pos >> 16] << ((pos >> 13) & 4)) & 0xf0);
 			INT32 val2 = (INT8)((base[(pos + 0x8000) >> 16] << (((pos + 0x8000) >> 13) & 4)) & 0xf0);
 			pos += rate;
@@ -201,12 +182,9 @@ static void generate_samples(bsmt2000_chip *chip, INT32 *left, INT32 *right, int
 
 
 
-/**********************************************************************************************
-
-     bsmt2000_update -- update the sound chip so that it is in sync with CPU execution
-
-***********************************************************************************************/
-
+/**
+ * Update the sound chip so that it is in sync with CPU execution
+ */
 static void bsmt2000_update(void *param, stream_sample_t **inputs, stream_sample_t **buffer, int length)
 {
 	bsmt2000_chip *chip = param;
@@ -251,12 +229,9 @@ static void bsmt2000_update(void *param, stream_sample_t **inputs, stream_sample
 
 
 
-/**********************************************************************************************
-
-     bsmt2000_start -- start emulation of the BSMT2000
-
-***********************************************************************************************/
-
+/**
+ * bsmt2000_start -- start emulation of the BSMT2000
+ */
 INLINE void init_voice(bsmt2000_voice *voice)
 {
 	memset(&voice->reg, 0, sizeof(voice->reg));
@@ -329,12 +304,9 @@ static void *bsmt2000_start(int sndindex, int clock, const void *config)
 
 
 
-/**********************************************************************************************
-
-     bsmt2000_reset -- reset emulation of the BSMT2000
-
-***********************************************************************************************/
-
+/**
+ * Reset emulation of the BSMT2000
+ */
 static void bsmt2000_reset(void *_chip)
 {
 	bsmt2000_chip *chip = _chip;
@@ -343,12 +315,9 @@ static void bsmt2000_reset(void *_chip)
 
 
 
-/**********************************************************************************************
-
-     bsmt2000_reg_write -- handle a write to the selected BSMT2000 register
-
-***********************************************************************************************/
-
+/**
+ * Handle a write to the selected BSMT2000 register
+ */
 static void bsmt2000_reg_write(bsmt2000_chip *chip, offs_t offset, UINT16 data, UINT16 mem_mask)
 {
 	bsmt2000_voice *voice = &chip->voice[offset % chip->voices];
@@ -422,12 +391,9 @@ static void bsmt2000_reg_write(bsmt2000_chip *chip, offs_t offset, UINT16 data, 
 
 
 
-/**********************************************************************************************
-
-     BSMT2000_data_0_w -- handle a write to the current register
-
-***********************************************************************************************/
-
+/**
+ * Handle a write to the current register
+ */
 WRITE16_HANDLER( BSMT2000_data_0_w )
 {
 	bsmt2000_reg_write(sndti_token(SOUND_BSMT2000, 0), offset, data, mem_mask);
@@ -436,10 +402,6 @@ WRITE16_HANDLER( BSMT2000_data_0_w )
 
 
 
-
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
 
 static void bsmt2000_set_info(void *token, UINT32 state, sndinfo *info)
 {
@@ -454,15 +416,15 @@ void bsmt2000_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = bsmt2000_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = bsmt2000_start;			break;
 		case SNDINFO_PTR_STOP:							/* nothing */							break;
 		case SNDINFO_PTR_RESET:							info->reset = bsmt2000_reset;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "BSMT2000";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Data East Wavetable";		break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

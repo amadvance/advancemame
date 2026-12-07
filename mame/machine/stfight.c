@@ -1,40 +1,34 @@
 // license:BSD-3-Clause
 // copyright-holders:Mark McDougall
-/***************************************************************************
-
-  machine.c
-
-  Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
-  I/O ports)
-
-***************************************************************************/
+/*
+ * Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
+ * I/O ports)
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
 #include "sound/msm5205.h"
 
-// this prototype will move to the driver
+/* this prototype will move to the driver */
 WRITE8_HANDLER( stfight_bank_w );
 
 
 /*
-
-Encryption PAL 16R4 on CPU board
-
-          +---U---+
-     CP --|       |-- VCC
- ROM D1 --|       |-- ROM D0          M1 = 0                M1 = 1
- ROM D3 --|       |-- (NC)
- ROM D4 --|       |-- D6         D6 = D1 ^^ D3          D6 = / ( D1 ^^ D0 )
- ROM D6 --|       |-- D4         D4 = / ( D6 ^^ A7 )    D4 = D3 ^^ A0
-     A0 --|       |-- D3         D3 = / ( D0 ^^ A1 )    D3 = D4 ^^ A4
-     A1 --|       |-- D0         D0 = D1 ^^ D4          D0 = / ( D6 ^^ A0 )
-     A4 --|       |-- (NC)
-     A7 --|       |-- /M1
-    GND --|       |-- /OE
-          +-------+
-
-*/
+ * Encryption PAL 16R4 on CPU board
+ *
+ *           +---U---+
+ *      CP --|       |-- VCC
+ *  ROM D1 --|       |-- ROM D0          M1 = 0                M1 = 1
+ *  ROM D3 --|       |-- (NC)
+ *  ROM D4 --|       |-- D6         D6 = D1 ^^ D3          D6 = / ( D1 ^^ D0 )
+ *  ROM D6 --|       |-- D4         D4 = / ( D6 ^^ A7 )    D4 = D3 ^^ A0
+ *      A0 --|       |-- D3         D3 = / ( D0 ^^ A1 )    D3 = D4 ^^ A4
+ *      A1 --|       |-- D0         D0 = D1 ^^ D4          D0 = / ( D6 ^^ A0 )
+ *      A4 --|       |-- (NC)
+ *      A7 --|       |-- /M1
+ *     GND --|       |-- /OE
+ *           +-------+
+ */
 
 static UINT8 *decrypt;
 
@@ -50,7 +44,7 @@ DRIVER_INIT( empcity )
 	{
 		UINT8 src = rom[A];
 
-		// decode opcode
+		/* decode opcode */
 		decrypt[A] =
 				( src & 0xA6 ) |
 				( ( ( ( src << 2 ) ^ src ) << 3 ) & 0x40 ) |
@@ -58,7 +52,7 @@ DRIVER_INIT( empcity )
 				( ~( ( ( src << 1 ) ^ A ) << 2 ) & 0x08 ) |
 				( ( ( src ^ ( src >> 3 ) ) >> 1 ) & 0x01 );
 
-		// decode operand
+		/* decode operand */
 		rom[A] =
 				( src & 0xA6 ) |
 				( ~( ( src ^ ( src << 1 ) ) << 5 ) & 0x40 ) |
@@ -83,12 +77,14 @@ DRIVER_INIT( stfight )
 
 MACHINE_RESET( stfight )
 {
-    // initialise rom bank
+    /* initialise rom bank */
     stfight_bank_w( 0, 0 );
 }
 
-// It's entirely possible that this bank is never switched out
-// - in fact I don't even know how/where it's switched in!
+/**
+ * It's entirely possible that this bank is never switched out
+ * - in fact I don't even know how/where it's switched in!
+ */
 WRITE8_HANDLER( stfight_bank_w )
 {
 	UINT8   *ROM2 = memory_region(REGION_CPU1) + 0x10000;
@@ -98,25 +94,24 @@ WRITE8_HANDLER( stfight_bank_w )
 
 INTERRUPT_GEN( stfight_vb_interrupt )
 {
-    // Do a RST10
+    /* Do a RST10 */
     cpunum_set_input_line_and_vector(0,0,HOLD_LINE,0xd7);
 }
 
-/*
- *      CPU 1 timed interrupt - 30Hz???
+/**
+ * CPU 1 timed interrupt - 30Hz???
  */
-
 INTERRUPT_GEN( stfight_interrupt_1 )
 {
-    // Do a RST08
+    /* Do a RST08 */
     cpunum_set_input_line_and_vector(0,0,HOLD_LINE,0xcf);
 }
 
-/*
- *      Hardware handlers
- */
+/* Hardware handlers */
 
-// Perhaps define dipswitches as active low?
+/**
+ * Perhaps define dipswitches as active low?
+ */
 READ8_HANDLER( stfight_dsw_r )
 {
     return( ~readinputport( 3+offset ) );
@@ -132,7 +127,7 @@ READ8_HANDLER( stfight_coin_r )
     int coin_mech_data;
     int i;
 
-    // Was the coin mech queried by software?
+    /* Was the coin mech queried by software? */
     if( stfight_coin_mech_query_active )
     {
         stfight_coin_mech_query_active = 0;
@@ -140,10 +135,10 @@ READ8_HANDLER( stfight_coin_r )
     }
 
     /*
-     *      Is this really necessary?
-     *      - we can control impulse length so that the port is
-     *        never strobed twice within the impulse period
-     *        since it's read by the 30Hz interrupt ISR
+     * Is this really necessary?
+     * - we can control impulse length so that the port is
+     *   never strobed twice within the impulse period
+     *   since it's read by the 30Hz interrupt ISR
      */
 
     coin_mech_data = readinputport( 5 );
@@ -162,23 +157,21 @@ READ8_HANDLER( stfight_coin_r )
 
 WRITE8_HANDLER( stfight_coin_w )
 {
-    // interrogate coin mech
+    /* interrogate coin mech */
     stfight_coin_mech_query_active = 1;
     stfight_coin_mech_query = data;
 }
 
-/*
- *      Machine hardware for MSM5205 ADPCM sound control
- */
+/* Machine hardware for MSM5205 ADPCM sound control */
 
 static int sampleLimits[] =
 {
-    0x0000,     // machine gun fire?
-    0x1000,     // player getting shot
-    0x2C00,     // player shooting
-    0x3C00,     // girl screaming
-    0x5400,     // girl getting shot
-    0x7200      // (end of samples)
+    0x0000,     /* machine gun fire? */
+    0x1000,     /* player getting shot */
+    0x2C00,     /* player shooting */
+    0x3C00,     /* girl screaming */
+    0x5400,     /* girl getting shot */
+    0x7200      /* (end of samples) */
 };
 static int adpcm_data_offs;
 static int adpcm_data_end;
@@ -189,7 +182,7 @@ void stfight_adpcm_int( int data )
 	UINT8 *SAMPLES = memory_region(REGION_SOUND1);
 	int adpcm_data = SAMPLES[adpcm_data_offs & 0x7fff];
 
-    // finished playing sample?
+    /* finished playing sample? */
     if( adpcm_data_offs == adpcm_data_end )
     {
         MSM5205_reset_w( 0, 1 );
@@ -222,15 +215,13 @@ WRITE8_HANDLER( stfight_e800_w )
 {
 }
 
-/*
- *      Machine hardware for YM2303 fm sound control
- */
+/* Machine hardware for YM2303 fm sound control */
 
 static UINT8 fm_data;
 
 WRITE8_HANDLER( stfight_fm_w )
 {
-    // the sound cpu ignores any fm data without bit 7 set
+    /* the sound cpu ignores any fm data without bit 7 set */
     fm_data = 0x80 | data;
 }
 
@@ -238,7 +229,7 @@ READ8_HANDLER( stfight_fm_r )
 {
     int data = fm_data;
 
-    // clear the latch?!?
+    /* clear the latch?!? */
     fm_data &= 0x7f;
 
     return( data );

@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    fileio.h
-
-    Core file I/O interface functions and definitions.
-
-***************************************************************************/
+/*
+ * Core file I/O interface functions and definitions.
+ */
 
 #ifndef __FILEIO_H__
 #define __FILEIO_H__
@@ -44,7 +40,7 @@ enum
 };
 
 
-/* gamename holds the driver name, filename is only used for ROMs and    */
+/* gamename holds the driver name, filename is only used for ROMs and */
 /* samples. If 'write' is not 0, the file is opened for write. Otherwise */
 /* it is opened for read. */
 

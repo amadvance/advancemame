@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/***************************************************************************
-
-    mesvalid.c
-
-    Validity checks on internal MESS data structures.
-
-***************************************************************************/
+/*
+ * Validity checks on internal MESS data structures.
+ */
 
 #include <ctype.h>
 
@@ -46,8 +42,9 @@ static int validate_device(const device_class *devclass)
 		error = 1;
 	}
 
-	/* File Extensions Checks
-	 * 
+	/*
+	 * File Extensions Checks
+	 *
 	 * Checks the following
 	 *
 	 * 1.  Tests the integrity of the string list
@@ -283,8 +280,10 @@ int mess_validitychecks(void)
 	if (device_valididtychecks())
 		error = 1;
 
-	/* now that we are completed, re-expand the actual driver to compensate
-	 * for the tms9928a hack */
+	/*
+	 * now that we are completed, re-expand the actual driver to compensate
+	 * for the tms9928a hack
+	 */
 	if (Machine && Machine->gamedrv)
 	{
 		machine_config drv;

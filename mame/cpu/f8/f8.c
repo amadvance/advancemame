@@ -1,19 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/*****************************************************************************
+/*
+ *  f8.c
+ *  Portable F8 emulator (Fairchild 3850)
  *
- *	 f8.c
- *	 Portable F8 emulator (Fairchild 3850)
+ *  Copyright (c) 2000 Juergen Buchmueller, all rights reserved.
  *
- *	 Copyright (c) 2000 Juergen Buchmueller, all rights reserved.
- *
- *	This work is based on Frank Palazzolo's F8 emulation in a standalone
- *	Fairchild Channel F emulator and the 'Fairchild F3850 CPU' data sheets.
- *
- *****************************************************************************/
+ * This work is based on Frank Palazzolo's F8 emulation in a standalone
+ * Fairchild Channel F emulator and the 'Fairchild F3850 CPU' data sheets.
+ */
 
-/* PeT 25.June 2001
-   added interrupt functionality
+/*
+ * PeT 25.June 2001
+ * added interrupt functionality
  */
 
 #include <stdio.h>
@@ -103,7 +102,7 @@ static UINT8 f8_win_layout[] = {
      0,23,80, 1,    /* command line window (bottom rows) */
 };
 
-/******************************************************************************
+/**
  * ROMC (ROM cycles)
  * This is what the Fairchild F8 CPUs use instead of an address bus
  * There are 5 control lines and each combination of those lines has
@@ -112,7 +111,7 @@ static UINT8 f8_win_layout[] = {
  * data counter (DC0).
  * Currently the emulation does not handle distinct PCs and DCs, but
  * only one instance inside the CPU context.
- ******************************************************************************/
+ */
 static void ROMC_00(int insttim)	/* SKR - added parameter to tell if  */
                                     /* it is long or short based on inst */
 {
@@ -168,9 +167,7 @@ static void ROMC_03(int insttim)	/* SKR - added parameter to tell if  */
 
 static void ROMC_04(void)
 {
-    /*
-     * Copy the contents of PC1 into PC0
-     */
+    /* Copy the contents of PC1 into PC0 */
     f8.pc0 = f8.pc1;
     f8_icount -= cS;
 }
@@ -188,18 +185,14 @@ static void ROMC_05(void)
 
 static void ROMC_06(void)
 {
-    /*
-     * Place the high order byte of DC0 on the data bus.
-     */
+    /* Place the high order byte of DC0 on the data bus. */
     f8.dbus = f8.dc0 >> 8;
     f8_icount -= cL;
 }
 
 static void ROMC_07(void)
 {
-    /*
-     * Place the high order byte of PC1 on the data bus.
-     */
+    /* Place the high order byte of PC1 on the data bus. */
     f8.dbus = f8.pc1 >> 8;
     f8_icount -= cL;
 }
@@ -427,9 +420,7 @@ static void ROMC_1B(void)
 static void ROMC_1C(int insttim)	/* SKR - added parameter to tell if  */
                                     /* it is long or short based on inst */
 {
-    /*
-     * None.
-     */
+    /* None. */
     f8_icount -= insttim;
 }
 
@@ -446,90 +437,87 @@ static void ROMC_1D(void)
 }
 
 
-/***********************************
- *	illegal opcodes
- ***********************************/
 static void illegal(void)
 {
     logerror("f8 illegal opcode at 0x%04x: %02x\n", f8.pc0, f8.dbus);
 }
 
-/***************************************************
- *	O Z C S 0000 0000
- *	- - - - LR	A,KU
- ***************************************************/
+/**
+ * O Z C S 0000 0000
+ * - - - - LR  A,KU
+ */
 static void f8_lr_a_ku(void)
 {
     f8.a = f8.r[12];
 }
 
-/***************************************************
- *	O Z C S 0000 0001
- *	- - - - LR	A,KL
- ***************************************************/
+/**
+ * O Z C S 0000 0001
+ * - - - - LR  A,KL
+ */
 static void f8_lr_a_kl(void)
 {
     f8.a = f8.r[13];
 }
 
-/***************************************************
- *	O Z C S 0000 0010
- *	- - - - LR	A,QU
- ***************************************************/
+/**
+ * O Z C S 0000 0010
+ * - - - - LR  A,QU
+ */
 static void f8_lr_a_qu(void)
 {
     f8.a = f8.r[14];
 }
 
-/***************************************************
- *	O Z C S 0000 0011
- *	- - - - LR	A,QL
- ***************************************************/
+/**
+ * O Z C S 0000 0011
+ * - - - - LR  A,QL
+ */
 static void f8_lr_a_ql(void)
 {
     f8.a = f8.r[15];
 }
 
-/***************************************************
- *	O Z C S 0000 0100
- *	- - - - LR	KU,A
- ***************************************************/
+/**
+ * O Z C S 0000 0100
+ * - - - - LR  KU,A
+ */
 static void f8_lr_ku_a(void)
 {
     f8.r[12] = f8.a;
 }
 
-/***************************************************
- *	O Z C S 0000 0101
- *	- - - - LR	KL,A
- ***************************************************/
+/**
+ * O Z C S 0000 0101
+ * - - - - LR  KL,A
+ */
 static void f8_lr_kl_a(void)
 {
     f8.r[13] = f8.a;
 }
 
-/***************************************************
- *	O Z C S 0000 0110
- *	- - - - LR	QU,A
- ***************************************************/
+/**
+ * O Z C S 0000 0110
+ * - - - - LR  QU,A
+ */
 static void f8_lr_qu_a(void)
 {
     f8.r[14] = f8.a;
 }
 
-/***************************************************
- *	O Z C S 0000 0111
- *	- - - - LR	QL,A
- ***************************************************/
+/**
+ * O Z C S 0000 0111
+ * - - - - LR  QL,A
+ */
 static void f8_lr_ql_a(void)
 {
     f8.r[15] = f8.a;
 }
 
-/***************************************************
- *	O Z C S 0000 1000
- *	- - - - LR	K,P
- ***************************************************/
+/**
+ * O Z C S 0000 1000
+ * - - - - LR  K,P
+ */
 static void f8_lr_k_p(void)
 {
     ROMC_07();
@@ -538,10 +526,10 @@ static void f8_lr_k_p(void)
     f8.r[13] = f8.dbus;
 }
 
-/***************************************************
- *	O Z C S 0000 1001
- *	- - - - LR	P,K
- ***************************************************/
+/**
+ * O Z C S 0000 1001
+ * - - - - LR  P,K
+ */
 static void f8_lr_p_k(void)
 {
     f8.dbus = f8.r[12];
@@ -550,28 +538,28 @@ static void f8_lr_p_k(void)
     ROMC_18();
 }
 
-/***************************************************
- *	O Z C S 0000 1010
- *	- - - - LR	A,IS
- ***************************************************/
+/**
+ * O Z C S 0000 1010
+ * - - - - LR  A,IS
+ */
 static void f8_lr_a_is(void)
 {
     f8.a = f8.is;
 }
 
-/***************************************************
- *	O Z C S 0000 1011
- *	- - - - LR	IS,A
- ***************************************************/
+/**
+ * O Z C S 0000 1011
+ * - - - - LR  IS,A
+ */
 static void f8_lr_is_a(void)
 {
     f8.is = f8.a & 0x3f;
 }
 
-/***************************************************
- *	O Z C S 0000 1100
- *	- - - - PK
- ***************************************************/
+/**
+ * O Z C S 0000 1100
+ * - - - - PK
+ */
 static void f8_pk(void)
 {
     f8.dbus = f8.r[13];
@@ -580,10 +568,10 @@ static void f8_pk(void)
     ROMC_14();
 }
 
-/***************************************************
- *	O Z C S 0000 1101
- *	- - - - LR	P0,Q
- ***************************************************/
+/**
+ * O Z C S 0000 1101
+ * - - - - LR  P0,Q
+ */
 static void f8_lr_p0_q(void)
 {
     f8.dbus = f8.r[15];
@@ -592,10 +580,10 @@ static void f8_lr_p0_q(void)
     ROMC_14();
 }
 
-/***************************************************
- *	O Z C S 0000 1110
- *	- - - - LR	 Q,DC
- ***************************************************/
+/**
+ * O Z C S 0000 1110
+ * - - - - LR   Q,DC
+ */
 static void f8_lr_q_dc(void)
 {
     ROMC_06();
@@ -604,10 +592,10 @@ static void f8_lr_q_dc(void)
     f8.r[15] = f8.dbus;
 }
 
-/***************************************************
- *	O Z C S 0000 1111
- *	- - - - LR	 DC,Q
- ***************************************************/
+/**
+ * O Z C S 0000 1111
+ * - - - - LR   DC,Q
+ */
 static void f8_lr_dc_q(void)
 {
     f8.dbus = f8.r[14];
@@ -616,10 +604,10 @@ static void f8_lr_dc_q(void)
     ROMC_19();
 }
 
-/***************************************************
- *	O Z C S 0001 0000
- *	- - - - LR	 DC,H
- ***************************************************/
+/**
+ * O Z C S 0001 0000
+ * - - - - LR   DC,H
+ */
 static void f8_lr_dc_h(void)
 {
     f8.dbus = f8.r[10];
@@ -628,10 +616,10 @@ static void f8_lr_dc_h(void)
     ROMC_19();
 }
 
-/***************************************************
- *	O Z C S 0001 0001
- *	- - - - LR	 H,DC
- ***************************************************/
+/**
+ * O Z C S 0001 0001
+ * - - - - LR   H,DC
+ */
 static void f8_lr_h_dc(void)
 {
     ROMC_06();
@@ -640,10 +628,10 @@ static void f8_lr_h_dc(void)
     f8.r[11] = f8.dbus;
 }
 
-/***************************************************
- *	O Z C S 0001 0010
- *	0 x 0 1 SR	 1
- ***************************************************/
+/**
+ * O Z C S 0001 0010
+ * 0 x 0 1 SR   1
+ */
 static void f8_sr_1(void)
 {
     f8.a >>= 1;
@@ -651,10 +639,10 @@ static void f8_sr_1(void)
     SET_SZ(f8.a);
 }
 
-/***************************************************
- *	O Z C S 0001 0011
- *	0 x 0 x SL	 1
- ***************************************************/
+/**
+ * O Z C S 0001 0011
+ * 0 x 0 x SL   1
+ */
 static void f8_sl_1(void)
 {
     f8.a <<= 1;
@@ -662,10 +650,10 @@ static void f8_sl_1(void)
     SET_SZ(f8.a);
 }
 
-/***************************************************
- *	O Z C S 0001 0100
- *	0 x 0 1 SR	 4
- ***************************************************/
+/**
+ * O Z C S 0001 0100
+ * 0 x 0 1 SR   4
+ */
 static void f8_sr_4(void)
 {
     f8.a >>= 4;
@@ -673,10 +661,10 @@ static void f8_sr_4(void)
     SET_SZ(f8.a);
 }
 
-/***************************************************
- *	O Z C S 0001 0101
- *	0 x 0 x SL	 4
- ***************************************************/
+/**
+ * O Z C S 0001 0101
+ * 0 x 0 x SL   4
+ */
 static void f8_sl_4(void)
 {
     f8.a <<= 4;
@@ -684,30 +672,30 @@ static void f8_sl_4(void)
     SET_SZ(f8.a);
 }
 
-/***************************************************
- *	O Z C S 0001 0110
- *	- - - - LM
- ***************************************************/
+/**
+ * O Z C S 0001 0110
+ * - - - - LM
+ */
 static void f8_lm(void)
 {
     ROMC_02();
     f8.a = f8.dbus;
 }
 
-/***************************************************
- *	O Z C S 0001 0111
- *	- - - - ST
- ***************************************************/
+/**
+ * O Z C S 0001 0111
+ * - - - - ST
+ */
 static void f8_st(void)
 {
     f8.dbus = f8.a;
     ROMC_05();
 }
 
-/***************************************************
- *	O Z C S 0001 1000
- *	0 x 0 x COM
- ***************************************************/
+/**
+ * O Z C S 0001 1000
+ * 0 x 0 x COM
+ */
 static void f8_com(void)
 {
     f8.a = ~f8.a;
@@ -715,10 +703,10 @@ static void f8_com(void)
     SET_SZ(f8.a);
 }
 
-/***************************************************
- *	O Z C S 0001 1001
- *	x x x x LNK
- ***************************************************/
+/**
+ * O Z C S 0001 1001
+ * x x x x LNK
+ */
 static void f8_lnk(void)
 {
     if (f8.w & C)
@@ -734,58 +722,58 @@ static void f8_lnk(void)
     SET_SZ(f8.a);
 }
 
-/***************************************************
- *	O Z C S 0001 1010
- *			DI
- ***************************************************/
+/**
+ * O Z C S 0001 1010
+ *         DI
+ */
 static void f8_di(void)
 {
     ROMC_1C(cS);
     f8.w &= ~I;
 }
 
-/***************************************************
- *	O Z C S 0001 1011
- *			EI
- ***************************************************/
+/**
+ * O Z C S 0001 1011
+ *         EI
+ */
 static void f8_ei(void)
 {
     ROMC_1C(cS);
     f8.w |= I;
 }
 
-/***************************************************
- *	O Z C S 0001 1100
- *			POP
- ***************************************************/
+/**
+ * O Z C S 0001 1100
+ *         POP
+ */
 static void f8_pop(void)
 {
     ROMC_04();
 }
 
-/***************************************************
- *	O Z C S 0001 1101
- *	x x x x LR	 W,J
- ***************************************************/
+/**
+ * O Z C S 0001 1101
+ * x x x x LR   W,J
+ */
 static void f8_lr_w_j(void)
 {
     ROMC_1C(cS);
     f8.w = f8.r[9];
 }
 
-/***************************************************
- *	O Z C S 0001 1110
- *	- - - - LR	 J,W
- ***************************************************/
+/**
+ * O Z C S 0001 1110
+ * - - - - LR   J,W
+ */
 static void f8_lr_j_w(void)
 {
     f8.r[9] = f8.w;
 }
 
-/***************************************************
- *	O Z C S 0001 1111
- *	x x x x INC
- ***************************************************/
+/**
+ * O Z C S 0001 1111
+ * x x x x INC
+ */
 static void f8_inc(void)
 {
     CLR_OZCS;
@@ -794,20 +782,20 @@ static void f8_inc(void)
     SET_SZ(f8.a);
 }
 
-/***************************************************
- *	O Z C S 0010 0000	aaaa aaaa
- *	- - - - LI	aa
- ***************************************************/
+/**
+ * O Z C S 0010 0000   aaaa aaaa
+ * - - - - LI  aa
+ */
 static void f8_li(void)
 {
     ROMC_03(cL);
     f8.a = f8.dbus;
 }
 
-/***************************************************
- *	O Z C S 0010 0001	aaaa aaaa
- *	0 x 0 x NI	 aa
- ***************************************************/
+/**
+ * O Z C S 0010 0001   aaaa aaaa
+ * 0 x 0 x NI   aa
+ */
 static void f8_ni(void)
 {
     ROMC_03(cL);
@@ -816,10 +804,10 @@ static void f8_ni(void)
     SET_SZ(f8.a);
 }
 
-/***************************************************
- *	O Z C S 0010 0010	aaaa aaaa
- *	0 x 0 x OI	 aa
- ***************************************************/
+/**
+ * O Z C S 0010 0010   aaaa aaaa
+ * 0 x 0 x OI   aa
+ */
 static void f8_oi(void)
 {
     ROMC_03(cL);
@@ -828,10 +816,10 @@ static void f8_oi(void)
     SET_SZ(f8.a);
 }
 
-/***************************************************
- *	O Z C S 0010 0011	aaaa aaaa
- *	0 x 0 x XI	 aa
- ***************************************************/
+/**
+ * O Z C S 0010 0011   aaaa aaaa
+ * 0 x 0 x XI   aa
+ */
 static void f8_xi(void)
 {
     ROMC_03(cL);
@@ -840,10 +828,10 @@ static void f8_xi(void)
     SET_SZ(f8.a);
 }
 
-/***************************************************
- *	O Z C S 0010 0100	aaaa aaaa
- *	x x x x AI	 aa
- ***************************************************/
+/**
+ * O Z C S 0010 0100   aaaa aaaa
+ * x x x x AI   aa
+ */
 static void f8_ai(void)
 {
     ROMC_03(cL);
@@ -853,10 +841,10 @@ static void f8_ai(void)
     SET_SZ(f8.a);
 }
 
-/***************************************************
- *	O Z C S 0010 0101	aaaa aaaa
- *	x x x x CI	 aa
- ***************************************************/
+/**
+ * O Z C S 0010 0101   aaaa aaaa
+ * x x x x CI   aa
+ */
 static void f8_ci(void)
 {
     UINT16 tmp = ((UINT8)~f8.a) + 1;
@@ -867,10 +855,10 @@ static void f8_ci(void)
     SET_SZ((UINT8)tmp);
 }
 
-/***************************************************
- *	O Z C S 0010 0110	aaaa aaaa
- *	0 x 0 x IN	 aa
- ***************************************************/
+/**
+ * O Z C S 0010 0110   aaaa aaaa
+ * 0 x 0 x IN   aa
+ */
 static void f8_in(void)
 {
     ROMC_03(cL);
@@ -880,10 +868,10 @@ static void f8_in(void)
     SET_SZ(f8.a);
 }
 
-/***************************************************
- *	O Z C S 0010 0111	aaaa aaaa
- *	- - - - OUT  aa
- ***************************************************/
+/**
+ * O Z C S 0010 0111   aaaa aaaa
+ * - - - - OUT  aa
+ */
 static void f8_out(void)
 {
     ROMC_03(cL);
@@ -891,10 +879,10 @@ static void f8_out(void)
     ROMC_1A();
 }
 
-/***************************************************
- *	O Z C S 0010 1000	iiii iiii	jjjj jjjj
- *	- - - - PI	 iijj
- ***************************************************/
+/**
+ * O Z C S 0010 1000   iiii iiii   jjjj jjjj
+ * - - - - PI   iijj
+ */
 static void f8_pi(void)
 {
     ROMC_03(cL);
@@ -905,10 +893,10 @@ static void f8_pi(void)
     ROMC_14();
 }
 
-/***************************************************
- *	O Z C S 0010 1001	iiii iiii	jjjj jjjj
- *	- - - - JMP  iijj
- ***************************************************/
+/**
+ * O Z C S 0010 1001   iiii iiii   jjjj jjjj
+ * - - - - JMP  iijj
+ */
 static void f8_jmp(void)
 {
     ROMC_03(cL);
@@ -918,10 +906,10 @@ static void f8_jmp(void)
     ROMC_14();
 }
 
-/***************************************************
- *	O Z C S 0010 1010	iiii iiii	jjjj jjjj
- *	- - - - DCI  iijj
- ***************************************************/
+/**
+ * O Z C S 0010 1010   iiii iiii   jjjj jjjj
+ * - - - - DCI  iijj
+ */
 static void f8_dci(void)
 {
     ROMC_11();
@@ -930,27 +918,27 @@ static void f8_dci(void)
     ROMC_03(cS);
 }
 
-/***************************************************
- *	O Z C S 0010 1011
- *	- - - - NOP
- ***************************************************/
+/**
+ * O Z C S 0010 1011
+ * - - - - NOP
+ */
 static void f8_nop(void)
 {
 }
 
-/***************************************************
- *	O Z C S 0010 1100
- *	- - - - XDC
- ***************************************************/
+/**
+ * O Z C S 0010 1100
+ * - - - - XDC
+ */
 static void f8_xdc(void)
 {
     ROMC_1D();
 }
 
-/***************************************************
- *	O Z C S 0011 rrrr
- *	x x x x DS	 r
- ***************************************************/
+/**
+ * O Z C S 0011 rrrr
+ * x x x x DS   r
+ */
 static void f8_ds_r(int r)
 {
     CLR_OZCS;
@@ -959,10 +947,10 @@ static void f8_ds_r(int r)
     SET_SZ(f8.r[r]);
 }
 
-/***************************************************
- *	O Z C S 0011 1100
- *	x x x x DS	 ISAR
- ***************************************************/
+/**
+ * O Z C S 0011 1100
+ * x x x x DS   ISAR
+ */
 static void f8_ds_isar(void)
 {
     CLR_OZCS;
@@ -971,10 +959,10 @@ static void f8_ds_isar(void)
     SET_SZ(f8.r[f8.is]);
 }
 
-/***************************************************
- *	O Z C S 0011 1101
- *	x x x x DS	 ISAR++
- ***************************************************/
+/**
+ * O Z C S 0011 1101
+ * x x x x DS   ISAR++
+ */
 static void f8_ds_isar_i(void)
 {
     CLR_OZCS;
@@ -984,10 +972,10 @@ static void f8_ds_isar_i(void)
     f8.is = (f8.is & 0x38) | ((f8.is + 1) & 0x07);
 }
 
-/***************************************************
- *	O Z C S 0011 1110
- *	x x x x DS	ISAR--
- ***************************************************/
+/**
+ * O Z C S 0011 1110
+ * x x x x DS  ISAR--
+ */
 static void f8_ds_isar_d(void)
 {
     CLR_OZCS;
@@ -997,113 +985,113 @@ static void f8_ds_isar_d(void)
     f8.is = (f8.is & 0x38) | ((f8.is - 1) & 0x07);
 }
 
-/***************************************************
- *	O Z C S 0100 rrrr
- *	- - - - LR	A,r
- ***************************************************/
+/**
+ * O Z C S 0100 rrrr
+ * - - - - LR  A,r
+ */
 static void f8_lr_a_r(int r)
 {
     f8.a = f8.r[r];
 }
 
-/***************************************************
- *	O Z C S 0100 1100
- *	- - - - LR	A,ISAR
- ***************************************************/
+/**
+ * O Z C S 0100 1100
+ * - - - - LR  A,ISAR
+ */
 static void f8_lr_a_isar(void)
 {
     f8.a = f8.r[f8.is];
 }
 
-/***************************************************
- *	O Z C S 0100 1101
- *	- - - - LR	A,ISAR++
- ***************************************************/
+/**
+ * O Z C S 0100 1101
+ * - - - - LR  A,ISAR++
+ */
 static void f8_lr_a_isar_i(void)
 {
     f8.a = f8.r[f8.is];
     f8.is = (f8.is & 0x38) | ((f8.is + 1) & 0x07);
 }
 
-/***************************************************
- *	O Z C S 0100 1110
- *	- - - - LR	A,ISAR--
- ***************************************************/
+/**
+ * O Z C S 0100 1110
+ * - - - - LR  A,ISAR--
+ */
 static void f8_lr_a_isar_d(void)
 {
     f8.a = f8.r[f8.is];
     f8.is = (f8.is & 0x38) | ((f8.is - 1) & 0x07);
 }
 
-/***************************************************
- *	O Z C S 0101 rrrr
- *	- - - - LR	r,A
- ***************************************************/
+/**
+ * O Z C S 0101 rrrr
+ * - - - - LR  r,A
+ */
 static void f8_lr_r_a(int r)
 {
     f8.r[r] = f8.a;
 }
 
-/***************************************************
- *	O Z C S 0101 1100
- *	- - - - LR	ISAR,A
- ***************************************************/
+/**
+ * O Z C S 0101 1100
+ * - - - - LR  ISAR,A
+ */
 static void f8_lr_isar_a(void)
 {
     f8.r[f8.is] = f8.a;
 }
 
-/***************************************************
- *	O Z C S 0101 1101
- *	- - - - LR	ISAR++,A
- ***************************************************/
+/**
+ * O Z C S 0101 1101
+ * - - - - LR  ISAR++,A
+ */
 static void f8_lr_isar_i_a(void)
 {
     f8.r[f8.is] = f8.a;
     f8.is = (f8.is & 0x38) | ((f8.is + 1) & 0x07);
 }
 
-/***************************************************
- *	O Z C S 0101 1110
- *	- - - - LR	ISAR--,A
- ***************************************************/
+/**
+ * O Z C S 0101 1110
+ * - - - - LR  ISAR--,A
+ */
 static void f8_lr_isar_d_a(void)
 {
     f8.r[f8.is] = f8.a;
     f8.is = (f8.is & 0x38) | ((f8.is - 1) & 0x07);
 }
 
-/***************************************************
- *	O Z C S 0110 0eee
- *	- - - - LISU e
- ***************************************************/
+/**
+ * O Z C S 0110 0eee
+ * - - - - LISU e
+ */
 static void f8_lisu(int e)
 {
     f8.is = (f8.is & 0x07) | e;
 }
 
-/***************************************************
- *	O Z C S 0110 1eee
- *	- - - - LISL e
- ***************************************************/
+/**
+ * O Z C S 0110 1eee
+ * - - - - LISL e
+ */
 static void f8_lisl(int e)
 {
     f8.is = (f8.is & 0x38) | e;
 }
 
-/***************************************************
- *	O Z C S 0111 iiii
- *	- - - - LIS  i
- ***************************************************/
+/**
+ * O Z C S 0111 iiii
+ * - - - - LIS  i
+ */
 static void f8_lis(int i)
 {
     f8.a = i;
 }
 
-/***************************************************
- *	O Z C S 1000 0eee	aaaa aaaa
- *			BT	 e,aa
- ***************************************************/
+/**
+ * O Z C S 1000 0eee   aaaa aaaa
+ *         BT   e,aa
+ */
 static void f8_bt(int e)
 {
     ROMC_1C(cS);
@@ -1113,10 +1101,10 @@ static void f8_bt(int e)
 	ROMC_03(cS);	   /* just read the argument on the data bus */
 }
 
-/***************************************************
- *	O Z C S 1000 1000
- *	x x x x AM
- ***************************************************/
+/**
+ * O Z C S 1000 1000
+ * x x x x AM
+ */
 static void f8_am(void)
 {
     ROMC_02();
@@ -1126,10 +1114,10 @@ static void f8_am(void)
     SET_SZ(f8.a);
 }
 
-/***************************************************
- *	O Z C S 1000 1001
- *	x x x x AMD
- ***************************************************/
+/**
+ * O Z C S 1000 1001
+ * x x x x AMD
+ */
 static void f8_amd(void)
 {
     UINT8 tmp = f8.a - 0x66, adj = 0x00;
@@ -1148,10 +1136,10 @@ static void f8_amd(void)
     SET_SZ(f8.a);
 }
 
-/***************************************************
- *	O Z C S 1000 1010
- *	0 x 0 x NM
- ***************************************************/
+/**
+ * O Z C S 1000 1010
+ * 0 x 0 x NM
+ */
 static void f8_nm(void)
 {
     ROMC_02();
@@ -1160,10 +1148,10 @@ static void f8_nm(void)
     SET_SZ(f8.a);
 }
 
-/***************************************************
- *	O Z C S 1000 1011
- *	0 x 0 x OM
- ***************************************************/
+/**
+ * O Z C S 1000 1011
+ * 0 x 0 x OM
+ */
 static void f8_om(void)
 {
     ROMC_02();
@@ -1172,10 +1160,10 @@ static void f8_om(void)
     SET_SZ(f8.a);
 }
 
-/***************************************************
- *	O Z C S 1000 1100
- *	0 x 0 x XM
- ***************************************************/
+/**
+ * O Z C S 1000 1100
+ * 0 x 0 x XM
+ */
 static void f8_xm(void)
 {
     ROMC_02();
@@ -1184,10 +1172,10 @@ static void f8_xm(void)
     SET_SZ(f8.a);
 }
 
-/***************************************************
- *	O Z C S 1000 1101
- *	0 x 0 x CM
- ***************************************************/
+/**
+ * O Z C S 1000 1101
+ * 0 x 0 x CM
+ */
 static void f8_cm(void)	/* SKR changed to match f8_ci() */
 {
     UINT16 tmp = ((UINT8)~f8.a) + 1;
@@ -1198,20 +1186,20 @@ static void f8_cm(void)	/* SKR changed to match f8_ci() */
 	SET_SZ((UINT8)tmp);
 }
 
-/***************************************************
- *	O Z C S 1000 1110
- *	- - - - ADC
- ***************************************************/
+/**
+ * O Z C S 1000 1110
+ * - - - - ADC
+ */
 static void f8_adc(void)
 {
     f8.dbus = f8.a;
     ROMC_0A();			/* add data bus value to DC0 */
 }
 
-/***************************************************
- *	O Z C S 1000 1111
- *	- - - - BR7
- ***************************************************/
+/**
+ * O Z C S 1000 1111
+ * - - - - BR7
+ */
 static void f8_br7(void)
 {
     if ((f8.is & 7) == 7)
@@ -1220,10 +1208,10 @@ static void f8_br7(void)
 	ROMC_01();		/* take the relative branch */
 }
 
-/***************************************************
- *	O Z C S 1001 tttt	aaaa aaaa
- *	- - - - BF	 t,aa
- ***************************************************/
+/**
+ * O Z C S 1001 tttt   aaaa aaaa
+ * - - - - BF   t,aa
+ */
 static void f8_bf(int t)
 {
     ROMC_1C(cS);
@@ -1233,10 +1221,10 @@ static void f8_bf(int t)
         ROMC_01();      /* take the relative branch */
 }
 
-/***************************************************
- *	O Z C S 1010 000n
- *	0 x 0 x INS  n				(n = 0-1)
- ***************************************************/
+/**
+ * O Z C S 1010 000n
+ * 0 x 0 x INS  n              (n = 0-1)
+ */
 static void f8_ins_0(int n)
 {
     ROMC_1C(cS);
@@ -1245,10 +1233,10 @@ static void f8_ins_0(int n)
     SET_SZ(f8.a);
 }
 
-/***************************************************
- *	O Z C S 1010 nnnn
- *	0 x 0 x INS  n				(n = 4-F)
- ***************************************************/
+/**
+ * O Z C S 1010 nnnn
+ * 0 x 0 x INS  n              (n = 4-F)
+ */
 static void f8_ins_1(int n)
 {
     ROMC_1C(cL);
@@ -1259,20 +1247,20 @@ static void f8_ins_1(int n)
     SET_SZ(f8.a);
 }
 
-/***************************************************
- *	O Z C S 1011 000n
- *	- - - - OUTS n				(n = 0-1)
- ***************************************************/
+/**
+ * O Z C S 1011 000n
+ * - - - - OUTS n              (n = 0-1)
+ */
 static void f8_outs_0(int n)
 {
     ROMC_1C(cS);
     io_write_byte_8(n, f8.a);
 }
 
-/***************************************************
- *	O Z C S 1011 nnnn
- *	- - - - OUTS n				(n = 4-F)
- ***************************************************/
+/**
+ * O Z C S 1011 nnnn
+ * - - - - OUTS n              (n = 4-F)
+ */
 static void f8_outs_1(int n)
 {
     ROMC_1C(cL);
@@ -1281,10 +1269,10 @@ static void f8_outs_1(int n)
     ROMC_1A();
 }
 
-/***************************************************
- *	O Z C S 1100 rrrr
- *	x x x x AS	 r
- ***************************************************/
+/**
+ * O Z C S 1100 rrrr
+ * x x x x AS   r
+ */
 static void f8_as(int r)
 {
 	CLR_OZCS;
@@ -1293,10 +1281,10 @@ static void f8_as(int r)
 	SET_SZ(f8.a);
 }
 
-/***************************************************
- *	O Z C S 1100 1100
- *	x x x x AS	 ISAR
- ***************************************************/
+/**
+ * O Z C S 1100 1100
+ * x x x x AS   ISAR
+ */
 static void f8_as_isar(void)
 {
 	CLR_OZCS;
@@ -1305,10 +1293,10 @@ static void f8_as_isar(void)
 	SET_SZ(f8.a);
 }
 
-/***************************************************
- *	O Z C S 1100 1101
- *	x x x x AS	 ISAR++
- ***************************************************/
+/**
+ * O Z C S 1100 1101
+ * x x x x AS   ISAR++
+ */
 static void f8_as_isar_i(void)
 {
 	CLR_OZCS;
@@ -1318,10 +1306,10 @@ static void f8_as_isar_i(void)
 	f8.is = (f8.is & 0x38) | ((f8.is + 1) & 0x07);
 }
 
-/***************************************************
- *	O Z C S 1100 1110
- *	x x x x AS	 ISAR--
- ***************************************************/
+/**
+ * O Z C S 1100 1110
+ * x x x x AS   ISAR--
+ */
 static void f8_as_isar_d(void)
 {
 	CLR_OZCS;
@@ -1331,10 +1319,10 @@ static void f8_as_isar_d(void)
 	f8.is = (f8.is & 0x38) | ((f8.is - 1) & 0x07);
 }
 
-/***************************************************
- *	O Z C S 1101 rrrr
- *	x x x x ASD  r
- ***************************************************/
+/**
+ * O Z C S 1101 rrrr
+ * x x x x ASD  r
+ */
 static void f8_asd(int r)
 {
 	UINT8 tmp = f8.a - 0x66, adj = 0x00;
@@ -1353,10 +1341,10 @@ static void f8_asd(int r)
 	SET_SZ(f8.a);
 }
 
-/***************************************************
- *	O Z C S 1101 1100
- *	x x x x ASD  ISAR
- ***************************************************/
+/**
+ * O Z C S 1101 1100
+ * x x x x ASD  ISAR
+ */
 static void f8_asd_isar(void)
 {
 	UINT8 tmp = f8.a - 0x66, adj = 0x00;
@@ -1375,10 +1363,10 @@ static void f8_asd_isar(void)
 	SET_SZ(f8.a);
 }
 
-/***************************************************
- *	O Z C S 1101 1101
- *	x x x x ASD  ISAR++
- ***************************************************/
+/**
+ * O Z C S 1101 1101
+ * x x x x ASD  ISAR++
+ */
 static void f8_asd_isar_i(void)
 {
 	UINT8 tmp = f8.a - 0x66, adj = 0x00;
@@ -1398,10 +1386,10 @@ static void f8_asd_isar_i(void)
 	f8.is = (f8.is & 0x38) | ((f8.is + 1) & 0x07);
 }
 
-/***************************************************
- *	O Z C S 1101 1110
- *	x x x x ASD  ISAR--
- ***************************************************/
+/**
+ * O Z C S 1101 1110
+ * x x x x ASD  ISAR--
+ */
 static void f8_asd_isar_d(void)
 {
 	UINT8 tmp = f8.a - 0x66, adj = 0x00;
@@ -1421,10 +1409,10 @@ static void f8_asd_isar_d(void)
 	f8.is = (f8.is & 0x38) | ((f8.is - 1) & 0x07);
 }
 
-/***************************************************
- *	O Z C S 1110 rrrr
- *	0 x 0 x XS	 r
- ***************************************************/
+/**
+ * O Z C S 1110 rrrr
+ * 0 x 0 x XS   r
+ */
 static void f8_xs(int r)
 {
 	CLR_OZCS;
@@ -1432,10 +1420,10 @@ static void f8_xs(int r)
 	SET_SZ(f8.a);
 }
 
-/***************************************************
- *	O Z C S 1110 1100
- *	0 x 0 x XS	 ISAR
- ***************************************************/
+/**
+ * O Z C S 1110 1100
+ * 0 x 0 x XS   ISAR
+ */
 static void f8_xs_isar(void)
 {
 	CLR_OZCS;
@@ -1443,10 +1431,10 @@ static void f8_xs_isar(void)
 	SET_SZ(f8.a);
 }
 
-/***************************************************
- *	O Z C S 1110 1101
- *	0 x 0 x XS	 ISAR++
- ***************************************************/
+/**
+ * O Z C S 1110 1101
+ * 0 x 0 x XS   ISAR++
+ */
 static void f8_xs_isar_i(void)
 {
 	CLR_OZCS;
@@ -1455,10 +1443,10 @@ static void f8_xs_isar_i(void)
 	f8.is = (f8.is & 0x38) | ((f8.is + 1) & 0x07);
 }
 
-/***************************************************
- *	O Z C S 1110 1110
- *	0 x 0 x XS	 ISAR--
- ***************************************************/
+/**
+ * O Z C S 1110 1110
+ * 0 x 0 x XS   ISAR--
+ */
 static void f8_xs_isar_d(void)
 {
 	CLR_OZCS;
@@ -1467,10 +1455,10 @@ static void f8_xs_isar_d(void)
 	f8.is = (f8.is & 0x38) | ((f8.is - 1) & 0x07);
 }
 
-/***************************************************
- *	O Z C S 1111 rrrr
- *	0 x 0 x NS	 r
- ***************************************************/
+/**
+ * O Z C S 1111 rrrr
+ * 0 x 0 x NS   r
+ */
 static void f8_ns(int r)
 {
 	CLR_OZCS;
@@ -1478,10 +1466,10 @@ static void f8_ns(int r)
 	SET_SZ(f8.a);
 }
 
-/***************************************************
- *	O Z C S 1111 1100
- *	0 x 0 x NS	 ISAR
- ***************************************************/
+/**
+ * O Z C S 1111 1100
+ * 0 x 0 x NS   ISAR
+ */
 static void f8_ns_isar(void)
 {
 	CLR_OZCS;
@@ -1489,10 +1477,10 @@ static void f8_ns_isar(void)
 	SET_SZ(f8.a);
 }
 
-/***************************************************
- *	O Z C S 1111 1101
- *	0 x 0 x NS	 ISAR++
- ***************************************************/
+/**
+ * O Z C S 1111 1101
+ * 0 x 0 x NS   ISAR++
+ */
 static void f8_ns_isar_i(void)
 {
 	CLR_OZCS;
@@ -1501,10 +1489,10 @@ static void f8_ns_isar_i(void)
 	f8.is = (f8.is & 0x38) | ((f8.is + 1) & 0x07);
 }
 
-/***************************************************
- *	O Z C S 1111 1110
- *	0 x 0 x NS	 ISAR--
- ***************************************************/
+/**
+ * O Z C S 1111 1110
+ * 0 x 0 x NS   ISAR--
+ */
 static void f8_ns_isar_d(void)
 {
 	CLR_OZCS;
@@ -1526,7 +1514,8 @@ void f8_reset(void)
 	/* fetch the first opcode */
 	ROMC_00(cS);
 
-	/* initialize the timer shift register
+	/*
+	 * initialize the timer shift register
 	 * this is an 8 bit polynome counter which can be loaded parallel
 	 * with 0xff the outputs never change and thus the timer is disabled.
 	 * with 0xfe the shifter starts cycling through 255 states until it
@@ -1534,7 +1523,6 @@ void f8_reset(void)
 	 * the counter output values are not sequential, but go like this:
 	 * 0xfe, 0xfd, 0xfb, 0xf7, 0xee, 0xdc ... etc. :-)
 	 * We have to build a lookup table to tell how many cycles a write
-
 	 */
 	data = 0xfe;	/* initial value */
 	for (i = 0; i < 256; i++)
@@ -1548,7 +1536,9 @@ void f8_reset(void)
 	}
 }
 
-/* Execute cycles - returns number of cycles actually run */
+/**
+ * Execute cycles - returns number of cycles actually run
+ */
 int f8_execute(int cycles)
 {
     f8_icount = cycles;
@@ -1894,7 +1884,7 @@ static void f8_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-	/* --- the following bits of info are returned as 64-bit signed integers --- */
+	/* the following bits of info are returned as 64-bit signed integers */
 	case CPUINFO_INT_SP:			f8.pc1 = info->i;						break;
 	case CPUINFO_INT_PC:
 		f8.pc0 = info->i;
@@ -1992,7 +1982,7 @@ void f8_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-	/* --- the following bits of info are returned as 64-bit signed integers --- */
+	/* the following bits of info are returned as 64-bit signed integers */
 	case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(f8_Regs);	break;
 	case CPUINFO_INT_INPUT_LINES:						info->i = 1;			break;
 	case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;			break;
@@ -2096,7 +2086,7 @@ void f8_get_info(UINT32 state, union cpuinfo *info)
     case CPUINFO_INT_REGISTER + F8_R63:
     	info->i = f8.r[state - (CPUINFO_INT_REGISTER + F8_R16) + 16];	break;
 
-	/* --- the following bits of info are returned as pointers to data or functions --- */
+	/* the following bits of info are returned as pointers to data or functions */
 	case CPUINFO_PTR_SET_INFO:						info->setinfo = f8_set_info;			break;
 	case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = f8_get_context;		break;
 	case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = f8_set_context;		break;
@@ -2110,7 +2100,7 @@ void f8_get_info(UINT32 state, union cpuinfo *info)
 	case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = f8_reg_layout;				break;
 	case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = f8_win_layout;				break;
 
-	/* --- the following bits of info are returned as NULL-terminated strings --- */
+	/* the following bits of info are returned as NULL-terminated strings */
 	case CPUINFO_STR_NAME: 			strcpy(info->s = cpuintrf_temp_str(), "F8");			break;
 	case CPUINFO_STR_CORE_FAMILY:	strcpy(info->s = cpuintrf_temp_str(), "Fairchild F8");	break;
 	case CPUINFO_STR_CORE_VERSION:	strcpy(info->s = cpuintrf_temp_str(), "1.0");			break;

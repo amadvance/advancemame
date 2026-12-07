@@ -1,22 +1,20 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-    Rohga Video emulation - Bryan McPhail, mish@tendril.co.uk
-
-***************************************************************************/
+/*
+ * Rohga Video emulation - Bryan McPhail, mish@tendril.co.uk
+ */
 
 #include "driver.h"
 #include "deco16ic.h"
 
 static UINT16 * rohga_spriteram;
 
-/******************************************************************************/
-
 WRITE16_HANDLER( rohga_buffer_spriteram16_w )
 {
-	// Spriteram seems to be triple buffered (no sprite lag on real pcb, but there
-	// is on driver with only double buffering)
+	/*
+	 * Spriteram seems to be triple buffered (no sprite lag on real pcb, but there
+	 * is on driver with only double buffering)
+	 */
 	memcpy(rohga_spriteram, buffered_spriteram16, 0x800);
 	memcpy(buffered_spriteram16, spriteram16, 0x800);
 }
@@ -78,8 +76,6 @@ VIDEO_START( nitrobal )
 	return 0;
 }
 
-/******************************************************************************/
-
 static void rohga_drawsprites(mame_bitmap *bitmap, const UINT16 *spriteptr, int is_schmeisr)
 {
 	int offs;
@@ -97,14 +93,14 @@ static void rohga_drawsprites(mame_bitmap *bitmap, const UINT16 *spriteptr, int 
 		case 0x0000: pri=0; break;
 		case 0x4000: pri=0xf0; break;
 		case 0x6000: pri=0xf0|0xcc; break;
-		case 0x2000: pri=0;//0xf0|0xcc; break; /* Perhaps 0xf0|0xcc|0xaa (Sprite under bottom layer) */
+		case 0x2000: pri=0; /* Perhaps 0xf0|0xcc|0xaa (Sprite under bottom layer) */
 		}
 
 		y = spriteptr[offs];
 		flash=y&0x1000;
 		if (flash && (cpu_getcurrentframe() & 1)) continue;
 
-		// Sprite colour is different between Rohga (6bpp) and Schmeisr (4bpp plus wire mods on pcb)
+		/* Sprite colour is different between Rohga (6bpp) and Schmeisr (4bpp plus wire mods on pcb) */
 		if (is_schmeisr)
 		{
 			colour = ((x >> 9) &0xf)<<2;
@@ -172,12 +168,12 @@ static void wizdfire_drawsprites(mame_bitmap *bitmap, UINT16 *spriteptr, int mod
 		x = spriteptr[offs+2];
 
 		/*
-        Sprite/playfield priority - we can't use pdrawgfx because we need alpha'd sprites overlaid
-        over non-alpha'd sprites, plus sprites underneath and above an alpha'd background layer.
-
-        Hence, we rely on the hardware sorting everything correctly and not relying on any orthoganality
-        effects (it doesn't seem to), and instead draw seperate passes for each sprite priority.  :(
-        */
+		 * Sprite/playfield priority - we can't use pdrawgfx because we need alpha'd sprites overlaid
+		 * over non-alpha'd sprites, plus sprites underneath and above an alpha'd background layer.
+		 *
+		 * Hence, we rely on the hardware sorting everything correctly and not relying on any orthoganality
+		 * effects (it doesn't seem to), and instead draw seperate passes for each sprite priority.  :(
+		 */
 		switch (mode) {
 		case 4:
 			if ((x&0xc000)!=0xc000)
@@ -259,33 +255,33 @@ static void nitrobal_drawsprites(mame_bitmap *bitmap, const rectangle *cliprect,
 	int offs,end,inc;
 
 	/*
-        Alternate format from most 16 bit games - same as Captain America and Mutant Fighter
-
-        Word 0:
-            0x8000: Y flip
-            0x4000: X flip
-            0x2000: Flash (Sprite toggles on/off every frame)
-            0x1fff: Y value
-        Word 1:
-            0xffff: X value
-        Word 2:
-            0xf000: Block height
-            0x0f00: Block width
-            0x00e0: Unused?
-
-sprites1:
-    bit 0x40 set for under PF2
-    bit 0x20 set on others...
-    bit 0x80 set in game pf3 (split)
-
-Sprites 2:
-    bit 0x10 set on alpha sprites..
-    bit 0x80 set is above pf2 else under pf2
-
-            0x001f: Colour
-        Word 3:
-            0xffff: Sprite value
-    */
+	 *         Alternate format from most 16 bit games - same as Captain America and Mutant Fighter
+	 *
+	 *         Word 0:
+	 *             0x8000: Y flip
+	 *             0x4000: X flip
+	 *             0x2000: Flash (Sprite toggles on/off every frame)
+	 *             0x1fff: Y value
+	 *         Word 1:
+	 *             0xffff: X value
+	 *         Word 2:
+	 *             0xf000: Block height
+	 *             0x0f00: Block width
+	 *             0x00e0: Unused?
+	 *
+	 * sprites1:
+	 *     bit 0x40 set for under PF2
+	 *     bit 0x20 set on others...
+	 *     bit 0x80 set in game pf3 (split)
+	 *
+	 * Sprites 2:
+	 *     bit 0x10 set on alpha sprites..
+	 *     bit 0x80 set is above pf2 else under pf2
+	 *
+	 *             0x001f: Colour
+	 *         Word 3:
+	 *             0xffff: Sprite value
+	 */
 
 	offs=0x3fc;
 	end=-4;
@@ -315,13 +311,13 @@ Sprites 2:
 
 		colour = (spriteptr[offs+2] >>0) & 0x1f;
 
-		// PRIORITIES - TODO
+		/* PRIORITIES - TODO */
 		if (gfxbank==3) {
 			/* Sprite chip 1 */
 			switch (spriteptr[offs+2]&0xe0) {
-//          case 0xc0: colour=mame_rand()%0xff; tilemap_pri=256; break; //todo
-			case 0xc0: tilemap_pri=8; break; //? under other sprites
-			case 0x80: tilemap_pri=32; break; //? under other sprites
+/* case 0xc0: colour=mame_rand()%0xff; tilemap_pri=256; break; //todo */
+			case 0xc0: tilemap_pri=8; break; /* ? under other sprites */
+			case 0x80: tilemap_pri=32; break; /* ? under other sprites */
 			case 0x20: tilemap_pri=32; break; /* Over pf2 and under other sprite chip */
 			case 0x40: tilemap_pri=8; break; /* Under pf2 and under other sprite chip */
 			case 0xa0: tilemap_pri=32; break;
@@ -333,61 +329,53 @@ Sprites 2:
 			}
 
 /*
-Intro:
-    0x40 is under pf2 and other sprites
-    0x20 is under pf2
-
-Level 1
-    0xa0 means under other sprites and pf2?
-
-Level 2 (tank scene)
-
-    Chip 1:
-
-  0x20 set means under pf2 else above??
-  0x80 set means under other sprites else above
-
-Level 3:
-    0xc0 means under other sprites and pf2      check??
-    0x40 means under pf2
-    0xa0 means under pf2..
-
-    always over other sprites..?
-
-
-PRI MODE 2:  (Level 4)
-sprite 1:
-    mode 0xa0 is under pf2 (sprites unknown)
-    mode 0x40 is under pf2 (sprites unknown)
-
-sprite 2:
-
-    mode 0x40 is under pf2
-    mode 0 is under pf2
-
-
-Level 5 (Space, pri mode 1)
-
-sprite 1:
-    mode 0x80 is over pf2 and over other sprites
-
-
-
-sprite 2:
-
-    mode 0 is over pf2
-
-  */
+ * Intro:
+ *     0x40 is under pf2 and other sprites
+ *     0x20 is under pf2
+ *
+ * Level 1
+ *     0xa0 means under other sprites and pf2?
+ *
+ * Level 2 (tank scene)
+ *
+ *     Chip 1:
+ *
+ *   0x20 set means under pf2 else above??
+ *   0x80 set means under other sprites else above
+ *
+ * Level 3:
+ *     0xc0 means under other sprites and pf2      check??
+ *     0x40 means under pf2
+ *     0xa0 means under pf2..
+ *
+ *     always over other sprites..?
+ *
+ * PRI MODE 2:  (Level 4)
+ * sprite 1:
+ *     mode 0xa0 is under pf2 (sprites unknown)
+ *     mode 0x40 is under pf2 (sprites unknown)
+ *
+ * sprite 2:
+ *
+ *     mode 0x40 is under pf2
+ *     mode 0 is under pf2
+ *
+ * Level 5 (Space, pri mode 1)
+ *
+ * sprite 1:
+ *     mode 0x80 is over pf2 and over other sprites
+ *
+ * sprite 2:
+ *
+ *     mode 0 is over pf2
+ */
 
 			sprite_pri=1;
 		} else {
 			/* Sprite chip 2 (with alpha blending) */
 
 			/* Sprite above playfield 2, but still below other sprite chip */
-//          if (spriteptr[offs+2]&0x80)
 				tilemap_pri=64;
-//          else
-//              tilemap_pri=8;
 
 			if (deco16_priority)
 				tilemap_pri=8;
@@ -444,8 +432,6 @@ sprite 2:
 	}
 }
 
-/******************************************************************************/
-
 static void update_rohga(mame_bitmap *bitmap, const rectangle *cliprect, int is_schmeisr)
 {
 	/* Update playfields */
@@ -462,12 +448,12 @@ static void update_rohga(mame_bitmap *bitmap, const rectangle *cliprect, int is_
 	case 0:
 		if (deco16_priority&4)
 		{
-			// Draw as 1 8BPP layer
+			/* Draw as 1 8BPP layer */
 			deco16_tilemap_34_combine_draw(bitmap,cliprect,TILEMAP_IGNORE_TRANSPARENCY,3);
 		}
 		else
 		{
-			// Draw as 2 4BPP layers
+			/* Draw as 2 4BPP layers */
 			deco16_tilemap_4_draw(bitmap,cliprect,TILEMAP_IGNORE_TRANSPARENCY,1);
 			deco16_tilemap_3_draw(bitmap,cliprect,0,2);
 		}
@@ -496,8 +482,10 @@ VIDEO_UPDATE( rohga )
 
 VIDEO_UPDATE( schmeisr )
 {
-	// The Schmeisr pcb has wire mods which seem to remap sprite palette indices.
-	// Otherwise video update is the same as Rohga.
+	/*
+	 * The Schmeisr pcb has wire mods which seem to remap sprite palette indices.
+	 * Otherwise video update is the same as Rohga.
+	 */
 	update_rohga(bitmap, cliprect, 1);
 }
 

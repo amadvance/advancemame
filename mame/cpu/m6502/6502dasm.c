@@ -1,13 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/*****************************************************************************
+/*
+ * 6502/65c02/6510 disassembler
  *
- *  6502dasm.c
- *  6502/65c02/6510 disassembler
- *
- *  Copyright (c) 1998 Juergen Buchmueller, all rights reserved.
- *
- *****************************************************************************/
+ * Copyright (c) 1998 Juergen Buchmueller, all rights reserved.
+ */
 /* 2. February 2000 PeT added support for 65sc02 subtype */
 /* 2. February 2000 PeT added support for 65ce02 variant */
 /* 3. February 2000 PeT bbr bbs displayment */
@@ -485,7 +482,7 @@ static const struct op6502_info op65ce02[256] = {
 #endif
 
 #if (HAS_M4510)
-// only map instead of aug and 20 bit memory management
+/* only map instead of aug and 20 bit memory management */
 static const struct op6502_info op4510[256] = {
 	{m6502_brk,imm,VAL},{ora,idx,MRD},{cle,imp,0	},{see,imp,0  },/* 00 */
 	{tsb,zpg,0	},{ora,zpg,ZRD},{asl,zpg,ZRW},{rmb,zpg,ZRW},
@@ -582,7 +579,7 @@ static const struct op6502_info opdeco16[256] =
    {cli,imp,0  },{eor,aby,MRD},{ill,non,0  },{ill,non,0	},
    {ill,non,0  },{eor,abx,MRD},{lsr,abx,MRW},{ill,non,0	},
    {rts,imp,0  },{adc,idx,MRD},{ill,non,0  },{ill,non,0	},/* 60 */
-   {ill,non,0  },{adc,zpg,ZRD},{ror,zpg,ZRW},{vbl,zpg,0	},  		// MISH
+   {ill,non,0  },{adc,zpg,ZRD},{ror,zpg,ZRW},{vbl,zpg,0	},  		/* MISH */
    {pla,imp,0  },{adc,imm,VAL},{ror,acc,0  },{ill,non,0	},
    {jmp,ind,JMP},{adc,aba,MRD},{ror,aba,MRW},{ill,non,0	},
    {bvs,rel,BRA},{adc,idy,MRD},{ill,non,0  },{ill,non,0	},/* 70 */
@@ -642,9 +639,6 @@ static unsigned m6502_get_reg(const struct op6502_info *opinfo, int reg)
 	return info.i;
 }
 
-/*****************************************************************************
- * Disassemble a single opcode starting at pc
- *****************************************************************************/
 static unsigned internal_m6502_dasm(const struct op6502_info *opinfo, char *buffer, offs_t pc, UINT8 *oprom, UINT8 *opram, int bytes)
 {
 	char *dst = buffer;

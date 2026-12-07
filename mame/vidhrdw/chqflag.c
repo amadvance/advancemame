@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Manuel Abadia
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -18,24 +14,12 @@
 
 static int sprite_colorbase,zoom_colorbase[2];
 
-/***************************************************************************
-
-  Callbacks for the K051960
-
-***************************************************************************/
-
 static void sprite_callback(int *code,int *color,int *priority,int *shadow)
 {
 	*priority = (*color & 0x10) >> 4;
 	*color = sprite_colorbase + (*color & 0x0f);
 }
 
-
-/***************************************************************************
-
-  Callbacks for the K051316
-
-***************************************************************************/
 
 static void zoom_callback_0(int *code,int *color)
 {
@@ -50,12 +34,9 @@ static void zoom_callback_1(int *code,int *color)
 	*color = zoom_colorbase[1] + ((*color & 0x10) >> 4);
 }
 
-/***************************************************************************
-
-    Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( chqflag )
 {
 	sprite_colorbase = 0;
@@ -76,12 +57,6 @@ VIDEO_START( chqflag )
 
 	return 0;
 }
-
-/***************************************************************************
-
-    Display Refresh
-
-***************************************************************************/
 
 VIDEO_UPDATE( chqflag )
 {

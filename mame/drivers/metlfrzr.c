@@ -1,18 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese
 /*
-    Metal Freezer (c) 1989 Seibu
-
-    driver by Angelo Salese, based off initial work by David Haywood
-    thanks to Peter Wilhelmsen for the decryption
-
-    HW seems the natural evolution of Dark Mist type.
-
-    TODO:
-    - A few video register bits still needs sorting out
-    - sprites are ahead of 1/2 frames, needs sprite DMA fixed;
-    - Flip screen support;
-*/
+ * Metal Freezer (c) 1989 Seibu
+ *
+ * driver by Angelo Salese, based off initial work by David Haywood
+ * thanks to Peter Wilhelmsen for the decryption
+ *
+ * HW seems the natural evolution of Dark Mist type.
+ *
+ * TODO:
+ * - A few video register bits still needs sorting out
+ * - sprites are ahead of 1/2 frames, needs sprite DMA fixed;
+ * - Flip screen support;
+ */
 
 #include "driver.h"
 #include "sndhrdw/t5182.h"

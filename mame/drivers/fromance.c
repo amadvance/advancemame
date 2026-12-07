@@ -1,45 +1,42 @@
 // license:BSD-3-Clause
 // copyright-holders:Takahiro Nogi. Bryan McPhail, Nicola Salmoria, Aaron Giles
-/******************************************************************************
-
-    Game Driver for Video System Mahjong series.
-
-    Idol-Mahjong Final Romance (Japan)
-    (c)1991 Video System Co.,Ltd.
-
-    Nekketsu Mahjong Sengen! AFTER 5 (Japan)
-    (c)1991 Video System Co.,Ltd.
-
-    Mahjong Daiyogen (Japan)
-    (c)1990 Video System Co.,Ltd.
-
-    Mahjong Fun Club - Idol Saizensen (Japan)
-    (c)1989 Video System Co.,Ltd.
-
-    Mahjong Natsu Monogatari (Mahjong Summer Story) (Japan)
-    (c)1989 Video System Co.,Ltd.
-
-    Natsuiro Mahjong (Mahjong Summer Story) (Japan)
-    (c)1989 Video System Co.,Ltd.
-
-    Idol-Mahjong Housoukyoku (Japan)
-    (c)1988 System Service Co.,Ltd.
-
-    Rettou Juudan Nekkyoku Janshi - Higashi Nippon Hen (Japan)
-    (c)1988 Video System Co.,Ltd.
-
-    Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 2001/02/04 -
-    and Nicola Salmoria, Aaron Giles
-
-******************************************************************************/
-/******************************************************************************
-Memo:
-
-- 2player's input is not supported.
-
-- Communication between MAIN CPU and SUB CPU can be wrong.
-
-******************************************************************************/
+/*
+ * Game Driver for Video System Mahjong series.
+ *
+ * Idol-Mahjong Final Romance (Japan)
+ * (c)1991 Video System Co.,Ltd.
+ *
+ * Nekketsu Mahjong Sengen! AFTER 5 (Japan)
+ * (c)1991 Video System Co.,Ltd.
+ *
+ * Mahjong Daiyogen (Japan)
+ * (c)1990 Video System Co.,Ltd.
+ *
+ * Mahjong Fun Club - Idol Saizensen (Japan)
+ * (c)1989 Video System Co.,Ltd.
+ *
+ * Mahjong Natsu Monogatari (Mahjong Summer Story) (Japan)
+ * (c)1989 Video System Co.,Ltd.
+ *
+ * Natsuiro Mahjong (Mahjong Summer Story) (Japan)
+ * (c)1989 Video System Co.,Ltd.
+ *
+ * Idol-Mahjong Housoukyoku (Japan)
+ * (c)1988 System Service Co.,Ltd.
+ *
+ * Rettou Juudan Nekkyoku Janshi - Higashi Nippon Hen (Japan)
+ * (c)1988 Video System Co.,Ltd.
+ *
+ * Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 2001/02/04 -
+ * and Nicola Salmoria, Aaron Giles
+ */
+/*
+ * Memo:
+ *
+ * - 2player's input is not supported.
+ *
+ * - Communication between MAIN CPU and SUB CPU can be wrong.
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -60,12 +57,6 @@ static UINT8 fromance_vclk_left;
 
 
 
-/*************************************
- *
- *  Machine init
- *
- *************************************/
-
 static MACHINE_RESET( fromance )
 {
 	fromance_directionflag = 0;
@@ -78,12 +69,6 @@ static MACHINE_RESET( fromance )
 }
 
 
-
-/*************************************
- *
- *  Master/slave communication
- *
- *************************************/
 
 static READ8_HANDLER( fromance_commanddata_r )
 {
@@ -110,15 +95,15 @@ static READ8_HANDLER( fromance_busycheck_main_r )
 	/* set a timer to force synchronization after the read */
 	timer_set(TIME_NOW, 0, NULL);
 
-	if (!fromance_directionflag) return 0x00;		// standby
-	else return 0xff;								// busy
+	if (!fromance_directionflag) return 0x00;		/* standby */
+	else return 0xff;								/* busy */
 }
 
 
 static READ8_HANDLER( fromance_busycheck_sub_r )
 {
-	if (fromance_directionflag) return 0xff;		// standby
-	else return 0x00;								// busy
+	if (fromance_directionflag) return 0xff;		/* standby */
+	else return 0x00;								/* busy */
 }
 
 
@@ -129,12 +114,6 @@ static WRITE8_HANDLER( fromance_busycheck_sub_w )
 
 
 
-/*************************************
- *
- *  Slave CPU ROM banking
- *
- *************************************/
-
 static WRITE8_HANDLER( fromance_rombank_w )
 {
 	unsigned char *ROM = memory_region(REGION_CPU2);
@@ -143,12 +122,6 @@ static WRITE8_HANDLER( fromance_rombank_w )
 }
 
 
-
-/*************************************
- *
- *  ADPCM interface
- *
- *************************************/
 
 static WRITE8_HANDLER( fromance_adpcm_reset_w )
 {
@@ -187,12 +160,6 @@ static void fromance_adpcm_int(int irq)
 
 
 
-/*************************************
- *
- *  Input handlers
- *
- *************************************/
-
 static WRITE8_HANDLER( fromance_portselect_w )
 {
 	fromance_portselect = data;
@@ -219,24 +186,11 @@ static READ8_HANDLER( fromance_keymatrix_r )
 
 
 
-/*************************************
- *
- *  Coin counters
- *
- *************************************/
-
 static WRITE8_HANDLER( fromance_coinctr_w )
 {
-	//
 }
 
 
-
-/*************************************
- *
- *  Master CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( nekkyoku_readmem_main, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xbfff) AM_READ(MRA8_ROM)
@@ -262,7 +216,7 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( fromance_readmem_main, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0xc000, 0xdfff) AM_READ(MRA8_RAM)
-	AM_RANGE(0x9e89, 0x9e89) AM_READ(MRA8_NOP)			// unknown (idolmj)
+	AM_RANGE(0x9e89, 0x9e89) AM_READ(MRA8_NOP)			/* unknown (idolmj) */
 	AM_RANGE(0xe000, 0xe000) AM_READ(input_port_0_r)
 	AM_RANGE(0xe001, 0xe001) AM_READ(fromance_keymatrix_r)
 	AM_RANGE(0xe002, 0xe002) AM_READ(input_port_1_r)
@@ -280,12 +234,6 @@ static ADDRESS_MAP_START( fromance_writemem_main, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Slave CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( nekkyoku_readmem_sub, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
@@ -322,15 +270,9 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Slave CPU port handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( nekkyoku_readport_sub, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x12, 0x12) AM_READ(MRA8_NOP)				// unknown
+	AM_RANGE(0x12, 0x12) AM_READ(MRA8_NOP)				/* unknown */
 	AM_RANGE(0xe1, 0xe1) AM_READ(fromance_busycheck_sub_r)
 	AM_RANGE(0xe6, 0xe6) AM_READ(fromance_commanddata_r)
 ADDRESS_MAP_END
@@ -351,7 +293,7 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( fromance_readport_sub, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x12, 0x12) AM_READ(MRA8_NOP)				// unknown
+	AM_RANGE(0x12, 0x12) AM_READ(MRA8_NOP)				/* unknown */
 	AM_RANGE(0x21, 0x21) AM_READ(fromance_busycheck_sub_r)
 	AM_RANGE(0x26, 0x26) AM_READ(fromance_commanddata_r)
 ADDRESS_MAP_END
@@ -385,12 +327,6 @@ static ADDRESS_MAP_START( fromance_writeport_sub, ADDRESS_SPACE_IO, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 #define FROMANCE_KEYMATRIX1 \
 	PORT_START_TAG("IN4") \
@@ -466,7 +402,7 @@ INPUT_PORTS_START( nekkyoku )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1 )			// COIN1
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1 )			/* COIN1 */
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START_TAG("DSW1")	/* (2) DIPSW-1 */
@@ -532,9 +468,9 @@ INPUT_PORTS_END
 INPUT_PORTS_START( idolmj )
 	PORT_START_TAG("IN0")	/* (0) TEST SW */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SERVICE3 )		// MEMORY RESET
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SERVICE3 )		/* MEMORY RESET */
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_SERVICE_NO_TOGGLE( 0x08, IP_ACTIVE_LOW)	// TEST
+	PORT_SERVICE_NO_TOGGLE( 0x08, IP_ACTIVE_LOW)	/* TEST */
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNUSED )
@@ -547,7 +483,7 @@ INPUT_PORTS_START( idolmj )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1 )			// COIN1
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1 )			/* COIN1 */
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START_TAG("DSW1")	/* (2) DIPSW-1 */
@@ -613,9 +549,9 @@ INPUT_PORTS_END
 INPUT_PORTS_START( fromance )
 	PORT_START_TAG("IN0")	/* (0) TEST SW */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SERVICE3 )		// MEMORY RESET
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SERVICE3 )		/* MEMORY RESET */
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_SERVICE_NO_TOGGLE( 0x08, IP_ACTIVE_LOW)	// TEST
+	PORT_SERVICE_NO_TOGGLE( 0x08, IP_ACTIVE_LOW)	/* TEST */
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNUSED )
@@ -628,7 +564,7 @@ INPUT_PORTS_START( fromance )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1 )			// COIN1
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1 )			/* COIN1 */
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START_TAG("DSW1")	/* (2) DIPSW-1 */
@@ -692,9 +628,9 @@ INPUT_PORTS_END
 INPUT_PORTS_START( nmsengen )
 	PORT_START_TAG("IN0")	/* (0) TEST SW */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SERVICE3 )		// MEMORY RESET
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SERVICE3 )		/* MEMORY RESET */
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_SERVICE_NO_TOGGLE( 0x08, IP_ACTIVE_LOW)	// TEST
+	PORT_SERVICE_NO_TOGGLE( 0x08, IP_ACTIVE_LOW)	/* TEST */
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNUSED )
@@ -707,7 +643,7 @@ INPUT_PORTS_START( nmsengen )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1 )			// COIN1
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1 )			/* COIN1 */
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START_TAG("DSW1")	/* (2) DIPSW-1 */
@@ -771,9 +707,9 @@ INPUT_PORTS_END
 INPUT_PORTS_START( daiyogen )
 	PORT_START_TAG("IN0")	/* (0) TEST SW */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SERVICE3 )		// MEMORY RESET
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SERVICE3 )		/* MEMORY RESET */
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_SERVICE_NO_TOGGLE( 0x08, IP_ACTIVE_LOW)	// TEST
+	PORT_SERVICE_NO_TOGGLE( 0x08, IP_ACTIVE_LOW)	/* TEST */
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNUSED )
@@ -786,7 +722,7 @@ INPUT_PORTS_START( daiyogen )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1 )			// COIN1
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1 )			/* COIN1 */
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START_TAG("DSW1")	/* (2) DIPSW-1 */
@@ -852,9 +788,9 @@ INPUT_PORTS_END
 INPUT_PORTS_START( mfunclub )
 	PORT_START_TAG("IN0")	/* (0) TEST SW */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SERVICE3 )		// MEMORY RESET
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SERVICE3 )		/* MEMORY RESET */
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_SERVICE_NO_TOGGLE( 0x08, IP_ACTIVE_LOW)	// TEST
+	PORT_SERVICE_NO_TOGGLE( 0x08, IP_ACTIVE_LOW)	/* TEST */
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNUSED )
@@ -867,7 +803,7 @@ INPUT_PORTS_START( mfunclub )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1 )			// COIN1
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1 )			/* COIN1 */
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START_TAG("DSW1")	/* (2) DIPSW-1 */
@@ -933,9 +869,9 @@ INPUT_PORTS_END
 INPUT_PORTS_START( mjnatsu )
 	PORT_START_TAG("IN0")	/* (0) TEST SW */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SERVICE3 )		// MEMORY RESET
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SERVICE3 )		/* MEMORY RESET */
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_SERVICE_NO_TOGGLE( 0x08, IP_ACTIVE_LOW)	// TEST
+	PORT_SERVICE_NO_TOGGLE( 0x08, IP_ACTIVE_LOW)	/* TEST */
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNUSED )
@@ -948,7 +884,7 @@ INPUT_PORTS_START( mjnatsu )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1 )			// COIN1
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1 )			/* COIN1 */
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START_TAG("DSW1")	/* (2) DIPSW-1 */
@@ -1012,12 +948,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
-
 static const gfx_layout bglayout =
 {
 	8,4,
@@ -1039,24 +969,12 @@ static const gfx_decode fromance_gfxdecodeinfo[] =
 
 
 
-/*************************************
- *
- *  Sound definitions
- *
- *************************************/
-
 static struct MSM5205interface msm5205_interface =
 {
 	fromance_adpcm_int,	/* IRQ handler */
 	MSM5205_S48_4B		/* 8 KHz */
 };
 
-
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
 
 static MACHINE_DRIVER_START( nekkyoku )
 
@@ -1172,12 +1090,6 @@ static MACHINE_DRIVER_START( fromance )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( nekkyoku )
 	ROM_REGION( 0x010000, REGION_CPU1, 0 )
@@ -1377,12 +1289,6 @@ ROM_START( fromance )
 ROM_END
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1988, nekkyoku,        0, nekkyoku, nekkyoku, 0, ROT0, "Video System Co.", "Rettou Juudan Nekkyoku Janshi - Higashi Nippon Hen (Japan)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1988, idolmj,          0, idolmj,   idolmj,   0, ROT0, "System Service", "Idol-Mahjong Housoukyoku (Japan)", 0 )

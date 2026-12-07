@@ -1,23 +1,21 @@
 // license:BSD-3-Clause
 // copyright-holders:Chris Hardy
-/***************************************************************************
-
-Konami games memory map (preliminary)
-
-Based on drivers from Juno First emulator by Chris Hardy (chrish@kcbbs.gen.nz)
-
-Track'n'Field
-
-MAIN BOARD:
-0000-17ff RAM
-1800-183f Sprite RAM Pt 1
-1C00-1C3f Sprite RAM Pt 2
-3800-3bff Color RAM
-3000-33ff Video RAM
-6000-ffff ROM
-1200-12ff IO
-
-***************************************************************************/
+/*
+ * Konami games memory map (preliminary)
+ *
+ * Based on drivers from Juno First emulator by Chris Hardy (chrish@kcbbs.gen.nz)
+ *
+ * Track'n'Field
+ *
+ * MAIN BOARD:
+ * 0000-17ff RAM
+ * 1800-183f Sprite RAM Pt 1
+ * 1C00-1C3f Sprite RAM Pt 2
+ * 3800-3bff Color RAM
+ * 3000-33ff Video RAM
+ * 6000-ffff ROM
+ * 1200-12ff IO
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -50,9 +48,7 @@ extern WRITE8_HANDLER( trackfld_sound_w );
 extern READ8_HANDLER( hyprolyb_speech_r );
 extern WRITE8_HANDLER( hyprolyb_ADPCM_data_w );
 
-/*
- Track'n'Field has 1k of battery backed RAM which can be erased by setting a dipswitch
-*/
+/* Track'n'Field has 1k of battery backed RAM which can be erased by setting a dipswitch */
 static UINT8 *nvram;
 static size_t nvram_size;
 static int we_flipped_the_switch;
@@ -216,7 +212,6 @@ static ADDRESS_MAP_START( mastkin_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x1200, 0x1200) AM_READ(input_port_4_r) /* DIP 2 */
 	AM_RANGE(0x1280, 0x1280) AM_READ(input_port_0_r) /* IO Coin */
 	AM_RANGE(0x1281, 0x1281) AM_READ(input_port_1_r) /* P1 IO */
-//  AM_RANGE(0x1282, 0x1282) AM_READ(input_port_2_r) /* unused */
 	AM_RANGE(0x1283, 0x1283) AM_READ(input_port_3_r) /* DIP 1 */
 	AM_RANGE(0x1800, 0x1fff) AM_READ(MRA8_RAM)
 	AM_RANGE(0x2800, 0x3fff) AM_READ(MRA8_RAM)
@@ -338,11 +333,12 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xa000, 0xa000) AM_WRITE(SN76496_0_w)	/* Loads the snd command into the snd latch */
 	AM_RANGE(0xc000, 0xc000) AM_WRITE(MWA8_NOP)		/* This address triggers the SN chip to read the data port. */
 	AM_RANGE(0xe000, 0xe000) AM_WRITE(DAC_0_data_w)
-/* There are lots more addresses which are used for setting a two bit volume
-    controls for speech and music
-
-    Currently these are un-supported by Mame
-*/
+/*
+ * There are lots more addresses which are used for setting a two bit volume
+ *  controls for speech and music
+ *
+ *  Currently these are un-supported by Mame
+ */
 	AM_RANGE(0xe001, 0xe001) AM_WRITE(MWA8_NOP) /* watch dog ? */
 	AM_RANGE(0xe004, 0xe004) AM_WRITE(VLM5030_data_w)
 	AM_RANGE(0xe000, 0xefff) AM_WRITE(trackfld_sound_w) /* e003 speech control */
@@ -362,11 +358,12 @@ static ADDRESS_MAP_START( hyprolyb_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xa000, 0xa000) AM_WRITE(SN76496_0_w)	/* Loads the snd command into the snd latch */
 	AM_RANGE(0xc000, 0xc000) AM_WRITE(MWA8_NOP)		/* This address triggers the SN chip to read the data port. */
 	AM_RANGE(0xe000, 0xe000) AM_WRITE(DAC_0_data_w)
-/* There are lots more addresses which are used for setting a two bit volume
-    controls for speech and music
-
-    Currently these are un-supported by Mame
-*/
+/*
+ * There are lots more addresses which are used for setting a two bit volume
+ *  controls for speech and music
+ *
+ *  Currently these are un-supported by Mame
+ */
 	AM_RANGE(0xe001, 0xe001) AM_WRITE(MWA8_NOP) /* watch dog ? */
 	AM_RANGE(0xe004, 0xe004) AM_WRITE(hyprolyb_ADPCM_data_w)
 	AM_RANGE(0xe000, 0xefff) AM_WRITE(MWA8_NOP)
@@ -480,13 +477,13 @@ INPUT_PORTS_START( trackfld )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	PORT_START_TAG("IN2")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON3  ) PORT_PLAYER(3) //PORT_COCKTAIL
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2  ) PORT_PLAYER(3) //PORT_COCKTAIL
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON1  ) PORT_PLAYER(3) //PORT_COCKTAIL
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON3  ) PORT_PLAYER(3) /* PORT_COCKTAIL */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2  ) PORT_PLAYER(3) /* PORT_COCKTAIL */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON1  ) PORT_PLAYER(3) /* PORT_COCKTAIL */
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_START4 )
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON3  ) PORT_PLAYER(4) //PORT_COCKTAIL
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2  ) PORT_PLAYER(4) //PORT_COCKTAIL
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON1  ) PORT_PLAYER(4) //PORT_COCKTAIL
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON3  ) PORT_PLAYER(4) /* PORT_COCKTAIL */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2  ) PORT_PLAYER(4) /* PORT_COCKTAIL */
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON1  ) PORT_PLAYER(4) /* PORT_COCKTAIL */
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	PORT_START_TAG("DSW0")
@@ -524,8 +521,10 @@ INPUT_PORTS_START( trackfld )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) )
 	PORT_DIPSETTING(    0x00, "Disabled" )
-/* 0x00 disables Coin 2. It still accepts coins and makes the sound, but
-   it doesn't give you any credit */
+/*
+ * 0x00 disables Coin 2. It still accepts coins and makes the sound, but
+ * it doesn't give you any credit
+ */
 
 	PORT_START_TAG("DSW1")
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Lives ) )
@@ -575,13 +574,13 @@ INPUT_PORTS_START( atlantol )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	PORT_START_TAG("IN2")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_2WAY PORT_PLAYER(3) //PORT_COCKTAIL
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON1  ) PORT_PLAYER(3) //PORT_COCKTAIL
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_2WAY PORT_PLAYER(3) //PORT_COCKTAIL
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_2WAY PORT_PLAYER(3) /* PORT_COCKTAIL */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON1  ) PORT_PLAYER(3) /* PORT_COCKTAIL */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_2WAY PORT_PLAYER(3) /* PORT_COCKTAIL */
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_START4 )
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_2WAY PORT_PLAYER(4) //PORT_COCKTAIL
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON1  ) PORT_PLAYER(4) //PORT_COCKTAIL
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_2WAY PORT_PLAYER(4) //PORT_COCKTAIL
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_2WAY PORT_PLAYER(4) /* PORT_COCKTAIL */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON1  ) PORT_PLAYER(4) /* PORT_COCKTAIL */
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_2WAY PORT_PLAYER(4) /* PORT_COCKTAIL */
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	PORT_START_TAG("DSW0")
@@ -619,8 +618,10 @@ INPUT_PORTS_START( atlantol )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) )
 	PORT_DIPSETTING(    0x00, "Disabled" )
-/* 0x00 disables Coin 2. It still accepts coins and makes the sound, but
-   it doesn't give you any credit */
+/*
+ * 0x00 disables Coin 2. It still accepts coins and makes the sound, but
+ * it doesn't give you any credit
+ */
 
 	PORT_START_TAG("DSW1")
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Lives ) )
@@ -676,19 +677,19 @@ INPUT_PORTS_START( mastkin )
 	PORT_DIPNAME( 0x02, 0x02, "Timer Speed" )
 	PORT_DIPSETTING(    0x02, DEF_STR( Normal ) )
 	PORT_DIPSETTING(    0x00, "Fast" )
-	PORT_DIPNAME( 0x0c, 0x04, DEF_STR( Difficulty ) )	// "Damage"
-	PORT_DIPSETTING(    0x0c, DEF_STR( Easy ) )				//   0x03
-	PORT_DIPSETTING(    0x04, DEF_STR( Normal ) )			//   0x07
-	PORT_DIPSETTING(    0x08, DEF_STR( Hard ) )				//   0x0b
-	PORT_DIPSETTING(    0x00, DEF_STR( Very_Hard ) )			//   0x0f
+	PORT_DIPNAME( 0x0c, 0x04, DEF_STR( Difficulty ) )	/* "Damage" */
+	PORT_DIPSETTING(    0x0c, DEF_STR( Easy ) )				/* 0x03 */
+	PORT_DIPSETTING(    0x04, DEF_STR( Normal ) )			/* 0x07 */
+	PORT_DIPSETTING(    0x08, DEF_STR( Hard ) )				/* 0x0b */
+	PORT_DIPSETTING(    0x00, DEF_STR( Very_Hard ) )			/* 0x0f */
 	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Lives ) )
 	PORT_DIPSETTING(    0x10, "4" )
 	PORT_DIPSETTING(    0x00, "5" )
-	PORT_DIPNAME( 0x20, 0x00, "Internal speed" )		// Check code at 0x8576
-	PORT_DIPSETTING(    0x20, "Slow" )				//   0x0c00
-	PORT_DIPSETTING(    0x00, "Fast" )				//   0x0a00
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNUSED )		// Stored at 0x284e but not read back
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED )		// Cocktail Mode, not used
+	PORT_DIPNAME( 0x20, 0x00, "Internal speed" )		/* Check code at 0x8576 */
+	PORT_DIPSETTING(    0x20, "Slow" )				/* 0x0c00 */
+	PORT_DIPSETTING(    0x00, "Fast" )				/* 0x0a00 */
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNUSED )		/* Stored at 0x284e but not read back */
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED )		/* Cocktail Mode, not used */
 
 	PORT_START_TAG("DSW1")
 	PORT_DIPNAME( 0x0f, 0x00, DEF_STR( Coin_B ) )
@@ -703,11 +704,13 @@ INPUT_PORTS_START( mastkin )
 	PORT_DIPSETTING(    0x02, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(    0x03, DEF_STR( 1C_4C ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( 1C_5C ) )
-//  PORT_DIPSETTING(    0x0b, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x0c, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x0d, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x0e, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x0f, DEF_STR( 1C_1C ) )
+/*
+ * PORT_DIPSETTING(    0x0b, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(    0x0c, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(    0x0d, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(    0x0e, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(    0x0f, DEF_STR( 1C_1C ) )
+ */
 	PORT_DIPNAME( 0xf0, 0x00, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(    0x90, DEF_STR( 3C_1C ) )
@@ -720,11 +723,13 @@ INPUT_PORTS_START( mastkin )
 	PORT_DIPSETTING(    0x20, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(    0x30, DEF_STR( 1C_4C ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( 1C_5C ) )
-//  PORT_DIPSETTING(    0xb0, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0xc0, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0xd0, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0xe0, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0xf0, DEF_STR( 1C_1C ) )
+/*
+ * PORT_DIPSETTING(    0xb0, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(    0xc0, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(    0xd0, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(    0xe0, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(    0xf0, DEF_STR( 1C_1C ) )
+ */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( wizzquiz )
@@ -775,7 +780,7 @@ INPUT_PORTS_START( wizzquiz )
 	PORT_DIPSETTING(    0x0b, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0x0a, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x09, DEF_STR( 1C_7C ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( Free_Play ) ) // must set both Free Play
+	PORT_DIPSETTING(    0x00, DEF_STR( Free_Play ) ) /* must set both Free Play */
 	PORT_DIPNAME( 0xf0, 0xf0, DEF_STR( Coin_B ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(    0x50, DEF_STR( 3C_1C ) )
@@ -792,7 +797,7 @@ INPUT_PORTS_START( wizzquiz )
 	PORT_DIPSETTING(    0xb0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( Free_Play ) ) // must set both Free Play
+	PORT_DIPSETTING(    0x00, DEF_STR( Free_Play ) ) /* must set both Free Play */
 
 	PORT_START
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Lives ) )
@@ -978,19 +983,13 @@ static MACHINE_DRIVER_START( wizzquiz )
 
 	/* basic machine hardware */
 	MDRV_IMPORT_FROM(trackfld)
-	// right cpu?
+	/* right cpu? */
 	MDRV_CPU_REPLACE("main",M6800,2048000)		/* 1.400 MHz ??? */
 	MDRV_CPU_PROGRAM_MAP(wizzquiz_map,0)
 	MDRV_CPU_VBLANK_INT(nmi_line_pulse,1)
 
 	MDRV_NVRAM_HANDLER(generic_0fill)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( reaktor )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )

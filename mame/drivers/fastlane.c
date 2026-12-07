@@ -1,17 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Manuel Abadia
-/***************************************************************************
-
-Fast Lane(GX752) (c) 1987 Konami
-
-Driver by Manuel Abadia <manu@teleline.es>
-
-TODO:
-- is the game playable? How do you end a level?
-- colors don't seem 100% accurate.
-- verify that sound is correct (volume and bank switching)
-
-***************************************************************************/
+/*
+ * Fast Lane(GX752) (c) 1987 Konami
+ *
+ * Driver by Manuel Abadia <manu@teleline.es>
+ *
+ * TODO:
+ * - is the game playable? How do you end a level?
+ * - colors don't seem 100% accurate.
+ * - verify that sound is correct (volume and bank switching)
+ */
 
 #include "driver.h"
 #include "cpu/hd6309/hd6309.h"
@@ -67,9 +65,10 @@ static WRITE8_HANDLER( fastlane_bankswitch_w )
 	/* other bits seems to be unused */
 }
 
-/* Read and write handlers for one K007232 chip:
-   even and odd register are mapped swapped */
-
+/**
+ * Read and write handlers for one K007232 chip:
+ * even and odd register are mapped swapped
+ */
 static READ8_HANDLER( fastlane_K007232_read_port_0_r )
 {
 	return K007232_read_port_0_r(offset ^ 1);
@@ -121,12 +120,6 @@ static ADDRESS_MAP_START( fastlane_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x4000, 0xffff) AM_WRITE(MWA8_ROM)				/* ROM/banked ROM */
 ADDRESS_MAP_END
 
-/***************************************************************************
-
-    Input Ports
-
-***************************************************************************/
-
 INPUT_PORTS_START( fastlane )
 	PORT_START	/* DSW #1 */
 	PORT_DIPNAME( 0x0f, 0x0f, DEF_STR( Coin_A ) )
@@ -162,7 +155,7 @@ INPUT_PORTS_START( fastlane )
 	PORT_DIPSETTING(	0xb0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(	0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(	0x90, DEF_STR( 1C_7C ) )
-//  PORT_DIPSETTING(    0x00, "Invalid" )
+/* PORT_DIPSETTING(    0x00, "Invalid" ) */
 
 	PORT_START	/* DSW #2 */
 	PORT_DIPNAME( 0x03, 0x02, DEF_STR( Lives ) )
@@ -248,12 +241,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/***************************************************************************
-
-    Machine Driver
-
-***************************************************************************/
-
 static void volume_callback0(int v)
 {
 	K007232_set_volume(0,0,(v >> 4) * 0x11,0);
@@ -314,12 +301,6 @@ static MACHINE_DRIVER_START( fastlane )
 	MDRV_SOUND_ROUTE(1, "mono", 0.50)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game ROMs
-
-***************************************************************************/
 
 ROM_START( fastlane )
 	ROM_REGION( 0x21000, REGION_CPU1, 0 ) /* code + banked roms */

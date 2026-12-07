@@ -1,82 +1,69 @@
 // license:BSD-3-Clause
 // copyright-holders:Karl Stenerud
-/* ======================================================================== */
-/* =============================== COPYRIGHT ============================== */
-/* ======================================================================== */
 /*
-
-G65C816 CPU Emulator V0.93
-
-Copyright (c) 2000 Karl Stenerud
-All rights reserved.
-
-
-*/
-/* ======================================================================== */
-/* ================================= NOTES ================================ */
-/* ======================================================================== */
+ * COPYRIGHT
+ */
 /*
-
-Changes:
-    0.93 (2003-07-05):
-            Angelo Salese <lordkale@libero.it>
-            - Fixed the BCD conversion when using the Decimal Flag in ADC and SBC.
-            - Removed the two conversion tables for ADC and SBC as they aren't
-              needed anymore.
-
-    0.92 (2000-05-28):
-            Lee Hammerton <lee-hammerton@hammerhead.ltd.uk>
-            - Fixed debugger bug that caused D to be misrepresented.
-            - Fixed MVN and MVP (they were reversed)
-
-    0.91 (2000-05-22):
-            Lee Hammerton <lee-hammerton@hammerhead.ltd.uk>
-            - Fixed reset vector fetch to be little endian
-            - Fixed disassembler call bug
-            - Fixed C flag in SBC (should be inverted before operation)
-            - Fixed JSR to stack PC-1 and RTS to pull PC and add 1
-
-            Karl Stenerud <karl@higashiyama-unet.ocn.ne.jp>
-            - Added correct timing for absolute indexed operations
-            - SBC: fixed corruption of interim values
-
-    0.90 (2000-05-17):
-            Karl Stenerud <karl@higashiyama-unet.ocn.ne.jp>
-            - first public release
-
-
-Note on timings:
-    - For instructions that write to memory (ASL, ASR, LSL, ROL, ROR, DEC,
-      INC, STA, STZ), the absolute indexed addressing mode takes 1 extra
-      cycle to complete.
-    - The spec says fc (JMP axi) is 6 cyles, but elsewhere says 8 cycles
-      (which is what it should be)
-
-
-TODO general:
-    - WAI will not stop if RDY is held high.
-
-    - RDY internally held low when WAI executed and returned to hi when RES,
-      ABORT, NMI, or IRQ asserted.
-
-    - ABORT will terminate WAI instruction but wil not restart the processor
-
-    - If interrupt occurs after ABORT of WAI, processor returns to WAI
-      instruction.
-
-    - Add one cycle when indexing across page boundary and E=1 except for STA
-      and STZ instructions.
-
-    - Add 1 cycle if branch is taken. In Emulation (E= 1 ) mode only --add 1
-      cycle if the branch is taken and crosses a page boundary.
-
-    - Add 1 cycle in Emulation mode (E=1) for (dir),y; abs,x; and abs,y
-      addressing modes.
-
-*/
-/* ======================================================================== */
-/* ================================= DATA ================================= */
-/* ======================================================================== */
+ * G65C816 CPU Emulator V0.93
+ *
+ * Copyright (c) 2000 Karl Stenerud
+ * All rights reserved.
+ */
+/*
+ * Changes:
+ *     0.93 (2003-07-05):
+ *             Angelo Salese <lordkale@libero.it>
+ *             - Fixed the BCD conversion when using the Decimal Flag in ADC and SBC.
+ *             - Removed the two conversion tables for ADC and SBC as they aren't
+ *               needed anymore.
+ *
+ *     0.92 (2000-05-28):
+ *             Lee Hammerton <lee-hammerton@hammerhead.ltd.uk>
+ *             - Fixed debugger bug that caused D to be misrepresented.
+ *             - Fixed MVN and MVP (they were reversed)
+ *
+ *     0.91 (2000-05-22):
+ *             Lee Hammerton <lee-hammerton@hammerhead.ltd.uk>
+ *             - Fixed reset vector fetch to be little endian
+ *             - Fixed disassembler call bug
+ *             - Fixed C flag in SBC (should be inverted before operation)
+ *             - Fixed JSR to stack PC-1 and RTS to pull PC and add 1
+ *
+ *             Karl Stenerud <karl@higashiyama-unet.ocn.ne.jp>
+ *             - Added correct timing for absolute indexed operations
+ *             - SBC: fixed corruption of interim values
+ *
+ *     0.90 (2000-05-17):
+ *             Karl Stenerud <karl@higashiyama-unet.ocn.ne.jp>
+ *             - first public release
+ *
+ * Note on timings:
+ *     - For instructions that write to memory (ASL, ASR, LSL, ROL, ROR, DEC,
+ *       INC, STA, STZ), the absolute indexed addressing mode takes 1 extra
+ *       cycle to complete.
+ *     - The spec says fc (JMP axi) is 6 cyles, but elsewhere says 8 cycles
+ *       (which is what it should be)
+ *
+ * TODO general:
+ *     - WAI will not stop if RDY is held high.
+ *
+ *     - RDY internally held low when WAI executed and returned to hi when RES,
+ *       ABORT, NMI, or IRQ asserted.
+ *
+ *     - ABORT will terminate WAI instruction but wil not restart the processor
+ *
+ *     - If interrupt occurs after ABORT of WAI, processor returns to WAI
+ *       instruction.
+ *
+ *     - Add one cycle when indexing across page boundary and E=1 except for STA
+ *       and STZ instructions.
+ *
+ *     - Add 1 cycle if branch is taken. In Emulation (E= 1 ) mode only --add 1
+ *       cycle if the branch is taken and crosses a page boundary.
+ *
+ *     - Add 1 cycle in Emulation mode (E=1) for (dir),y; abs,x; and abs,y
+ *       addressing modes.
+ */
 
 #include "g65816cm.h"
 
@@ -187,10 +174,6 @@ int (*g65816i_execute[5])(int cycles) =
 	g65816i_execute_E
 };
 
-/* ======================================================================== */
-/* ================================= API ================================== */
-/* ======================================================================== */
-
 
 static void g65816_reset(void)
 {
@@ -234,27 +217,35 @@ static void g65816_reset(void)
 		g65816i_jumping(REGISTER_PB | REGISTER_PC);
 }
 
-/* Exit and clean up */
+/**
+ * Exit and clean up
+ */
 static void g65816_exit(void)
 {
 	/* nothing to do yet */
 }
 
-/* Execute some instructions */
+/**
+ * Execute some instructions
+ */
 static int g65816_execute(int cycles)
 {
 	return FTABLE_EXECUTE(cycles);
 }
 
 
-/* Get the current CPU context */
+/**
+ * Get the current CPU context
+ */
 static void g65816_get_context(void *dst_context)
 {
 	if(dst_context)
 		*(g65816i_cpu_struct*)dst_context = g65816i_cpu;
 }
 
-/* Set the current CPU context */
+/**
+ * Set the current CPU context
+ */
 static void g65816_set_context(void *src_context)
 {
 	if(src_context)
@@ -264,13 +255,17 @@ static void g65816_set_context(void *src_context)
 	}
 }
 
-/* Get the current Program Counter */
+/**
+ * Get the current Program Counter
+ */
 static unsigned g65816_get_pc(void)
 {
 	return REGISTER_PB | REGISTER_PC;
 }
 
-/* Set the Program Counter */
+/**
+ * Set the Program Counter
+ */
 static void g65816_set_pc(unsigned val)
 {
 	REGISTER_PC = MAKE_UINT_16(val);
@@ -278,19 +273,25 @@ static void g65816_set_pc(unsigned val)
 	g65816_jumping(REGISTER_PB | REGISTER_PC);
 }
 
-/* Get the current Stack Pointer */
+/**
+ * Get the current Stack Pointer
+ */
 static unsigned g65816_get_sp(void)
 {
 	return REGISTER_S;
 }
 
-/* Set the Stack Pointer */
+/**
+ * Set the Stack Pointer
+ */
 static void g65816_set_sp(unsigned val)
 {
 	REGISTER_S = FLAG_E ? MAKE_UINT_8(val) | 0x100 : MAKE_UINT_16(val);
 }
 
-/* Get a register */
+/**
+ * Get a register
+ */
 static unsigned g65816_get_reg(int regnum)
 {
 	/* Set the function tables to emulation mode if the FTABLE is NULL */
@@ -300,19 +301,25 @@ static unsigned g65816_get_reg(int regnum)
 	return FTABLE_GET_REG(regnum);
 }
 
-/* Set a register */
+/**
+ * Set a register
+ */
 static void g65816_set_reg(int regnum, unsigned value)
 {
 	FTABLE_SET_REG(regnum, value);
 }
 
-/* Set an interrupt line */
+/**
+ * Set an interrupt line
+ */
 static void g65816_set_irq_line(int line, int state)
 {
 	FTABLE_SET_LINE(line, state);
 }
 
-/* Set the callback that is called when servicing an interrupt */
+/**
+ * Set the callback that is called when servicing an interrupt
+ */
 static void g65816_set_irq_callback(int (*callback)(int))
 {
 	INT_ACK = callback;
@@ -340,15 +347,11 @@ static void g65816_init(int index, int clock, const void *config, int (*irqcallb
 }
 
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void g65816_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + G65816_LINE_IRQ:		g65816_set_irq_line(G65816_LINE_IRQ, info->i); break;
 		case CPUINFO_INT_INPUT_STATE + G65816_LINE_NMI:		g65816_set_irq_line(G65816_LINE_NMI, info->i); break;
 		case CPUINFO_INT_INPUT_STATE + G65816_LINE_ABORT:	g65816_set_irq_line(G65816_LINE_ABORT, info->i); break;
@@ -372,22 +375,18 @@ static void g65816_set_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + G65816_NMI_STATE:	g65816_set_reg(G65816_NMI_STATE, info->i); break;
 		case CPUINFO_INT_REGISTER + G65816_IRQ_STATE:	g65816_set_reg(G65816_IRQ_STATE, info->i); break;
 
-		/* --- the following bits of info are set as pointers to data or functions --- */
+		/* the following bits of info are set as pointers to data or functions */
 		case CPUINFO_PTR_G65816_READVECTOR_CALLBACK:	READ_VECTOR = (read8_handler) info->f;		break;
 	}
 }
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void g65816_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(g65816i_cpu);			break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 1;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -433,7 +432,7 @@ void g65816_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + G65816_NMI_STATE:	info->i = g65816_get_reg(G65816_NMI_STATE); break;
 		case CPUINFO_INT_REGISTER + G65816_IRQ_STATE:	info->i = g65816_get_reg(G65816_IRQ_STATE); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = g65816_set_info;		break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = g65816_get_context;	break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = g65816_set_context;	break;
@@ -450,7 +449,7 @@ void g65816_get_info(UINT32 state, union cpuinfo *info)
 
 		case CPUINFO_PTR_READOP:						info->readop = g65816_readop;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "G65C816"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "6500"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "0.90"); break;
@@ -492,6 +491,3 @@ void g65816_get_info(UINT32 state, union cpuinfo *info)
 	}
 }
 
-/* ======================================================================== */
-/* ============================== END OF FILE ============================= */
-/* ======================================================================== */

@@ -1,45 +1,44 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* Mug Smashers (c)199? Electronic Devices (Italy) / 3D Games (England)
-    driver by David Haywood - Dip Switches and Inputs by Stephane Humbert
+/*
+ * Mug Smashers (c)199? Electronic Devices (Italy) / 3D Games (England)
+ *    driver by David Haywood - Dip Switches and Inputs by Stephane Humbert
+ *
+ * a side scrolling beat-em-up, borrows ideas from Combatribes, including
+ * the music (apparently) and sound hardware!
+ *
+ * there is also a Spanish company logo in the graphic roms
+ *
+ * a 1990 copyright can be found in the sound program so its 1990 at the
+ * earliest
+ */
 
- a side scrolling beat-em-up, borrows ideas from Combatribes, including
- the music (apparently) and sound hardware!
-
- there is also a Spanish company logo in the graphic roms
-
- a 1990 copyright can be found in the sound program so its 1990 at the
- earliest
-
-*/
-
-/* working notes:
-
-68k interrupts
-lev 1 : 0x64 : 0000 0100 - just rte
-lev 2 : 0x68 : 0000 0100 - just rte
-lev 3 : 0x6c : 0000 0100 - just rte
-lev 4 : 0x70 : 0000 0100 - just rte
-lev 5 : 0x74 : 0000 0100 - just rte
-lev 6 : 0x78 : 0000 0102 - vblank?
-lev 7 : 0x7c : 0000 0100 - just rte
-
-to fix:
-
-attribute bits on bg tiles - what are they for?
-
-is scrolling / bg placement 100% correct?
-
-
-dsw note:
-
-the DSW ports are a bit odd, from reading the test mode it appears the
-board has 2 physical dipswitches, however these are mapped over multiple
-real addresses, obviously this gives us two ways of dealing with them,
-USE_FAKE_INPUT_PORTS is used at compile time to give an option of which
-behavior we use .
-
-*/
+/*
+ * working notes:
+ *
+ * 68k interrupts
+ * lev 1 : 0x64 : 0000 0100 - just rte
+ * lev 2 : 0x68 : 0000 0100 - just rte
+ * lev 3 : 0x6c : 0000 0100 - just rte
+ * lev 4 : 0x70 : 0000 0100 - just rte
+ * lev 5 : 0x74 : 0000 0100 - just rte
+ * lev 6 : 0x78 : 0000 0102 - vblank?
+ * lev 7 : 0x7c : 0000 0100 - just rte
+ *
+ * to fix:
+ *
+ * attribute bits on bg tiles - what are they for?
+ *
+ * is scrolling / bg placement 100% correct?
+ *
+ * dsw note:
+ *
+ * the DSW ports are a bit odd, from reading the test mode it appears the
+ * board has 2 physical dipswitches, however these are mapped over multiple
+ * real addresses, obviously this gives us two ways of dealing with them,
+ * USE_FAKE_INPUT_PORTS is used at compile time to give an option of which
+ * behavior we use .
+ */
 
 #include "driver.h"
 #include "sound/2151intf.h"
@@ -73,83 +72,83 @@ static WRITE16_HANDLER( mugsmash_reg2_w )
 }
 
 
-/* Ports mapping :
-
-    $180000.w : 0123456789ABCDEF
-                x---------------    right     (player 1)
-                -x--------------    left      (player 1)
-                --x-------------    up        (player 1)
-                ---x------------    down      (player 1)
-                ----x-----------    button 1  (player 1)
-                -----x----------    button 2  (player 1)
-                ------x---------    button 3  (player 1)
-                -------x--------    start     (player 1)
-                --------x-------    coin 1
-                ---------x------    coin 2
-                ----------x-----    unused
-                -----------x----    unused
-                ------------x---    SW1-7     ("Color Test")     *
-                -------------x--    SW1-8     ("Draw SF.")       *
-                --------------x-    unused
-                ---------------x    unused
-
-    $180002.w : 0123456789ABCDEF
-                x---------------    right     (player 2)
-                -x--------------    left      (player 2)
-                --x-------------    up        (player 2)
-                ---x------------    down      (player 2)
-                ----x-----------    button 1  (player 2)
-                -----x----------    button 2  (player 2)
-                ------x---------    button 3  (player 2)
-                -------x--------    start     (player 2)
-                --------x-------    SW1-1     ("Test Mode")
-                ---------x------    SW1-2     ("Coin/Credit")
-                ----------x-----    SW1-3     ("Coin/Credit")
-                -----------x----    SW1-4     ("Coin/Credit")
-                ------------x---    SW1-5     ("Continue")
-                -------------x--    SW1-6     ("Sound Test")     *
-                --------------x-    unused
-                ---------------x    unused
-
-    $180004.w : 0123456789ABCDEF
-                x---------------    unused
-                -x--------------    unused
-                --x-------------    unused
-                ---x------------    unused
-                ----x-----------    unused
-                -----x----------    unused
-                ------x---------    unused
-                -------x--------    unused
-                --------x-------    SW2-1     ("Sound Demo")
-                ---------x------    SW2-2     ("Lives Num")
-                ----------x-----    SW2-3     ("Lives Num")
-                -----------x----    SW2-4     ("Not Used")
-                ------------x---    SW2-5     ("Diff Level")
-                -------------x--    SW2-6     ("Diff Level")
-                --------------x-    unused
-                ---------------x    unused
-
-    $180006.w : 0123456789ABCDEF
-                x---------------    unused
-                -x--------------    unused
-                --x-------------    unused
-                ---x------------    unused
-                ----x-----------    unused
-                -----x----------    unused
-                ------x---------    unused
-                -------x--------    unused
-                --------x-------    SW2-7     ("Draw Obj")       *
-                ---------x------    SW2-8     ("Screen Pause")
-                ----------x-----    unused
-                -----------x----    unused
-                ------------x---    unused
-                -------------x--    unused
-                --------------x-    unused
-                ---------------x    unused
-
-    * only available when you are in "test mode"
-
-*/
+/*
+ * Ports mapping :
+ *
+ *  $180000.w : 0123456789ABCDEF
+ *              x---------------    right     (player 1)
+ *              -x--------------    left      (player 1)
+ *              --x-------------    up        (player 1)
+ *              ---x------------    down      (player 1)
+ *              ----x-----------    button 1  (player 1)
+ *              -----x----------    button 2  (player 1)
+ *              ------x---------    button 3  (player 1)
+ *              -------x--------    start     (player 1)
+ *              --------x-------    coin 1
+ *              ---------x------    coin 2
+ *              ----------x-----    unused
+ *              -----------x----    unused
+ *              ------------x---    SW1-7     ("Color Test")     *
+ *              -------------x--    SW1-8     ("Draw SF.")       *
+ *              --------------x-    unused
+ *              ---------------x    unused
+ *
+ *  $180002.w : 0123456789ABCDEF
+ *              x---------------    right     (player 2)
+ *              -x--------------    left      (player 2)
+ *              --x-------------    up        (player 2)
+ *              ---x------------    down      (player 2)
+ *              ----x-----------    button 1  (player 2)
+ *              -----x----------    button 2  (player 2)
+ *              ------x---------    button 3  (player 2)
+ *              -------x--------    start     (player 2)
+ *              --------x-------    SW1-1     ("Test Mode")
+ *              ---------x------    SW1-2     ("Coin/Credit")
+ *              ----------x-----    SW1-3     ("Coin/Credit")
+ *              -----------x----    SW1-4     ("Coin/Credit")
+ *              ------------x---    SW1-5     ("Continue")
+ *              -------------x--    SW1-6     ("Sound Test")     *
+ *              --------------x-    unused
+ *              ---------------x    unused
+ *
+ *  $180004.w : 0123456789ABCDEF
+ *              x---------------    unused
+ *              -x--------------    unused
+ *              --x-------------    unused
+ *              ---x------------    unused
+ *              ----x-----------    unused
+ *              -----x----------    unused
+ *              ------x---------    unused
+ *              -------x--------    unused
+ *              --------x-------    SW2-1     ("Sound Demo")
+ *              ---------x------    SW2-2     ("Lives Num")
+ *              ----------x-----    SW2-3     ("Lives Num")
+ *              -----------x----    SW2-4     ("Not Used")
+ *              ------------x---    SW2-5     ("Diff Level")
+ *              -------------x--    SW2-6     ("Diff Level")
+ *              --------------x-    unused
+ *              ---------------x    unused
+ *
+ *  $180006.w : 0123456789ABCDEF
+ *              x---------------    unused
+ *              -x--------------    unused
+ *              --x-------------    unused
+ *              ---x------------    unused
+ *              ----x-----------    unused
+ *              -----x----------    unused
+ *              ------x---------    unused
+ *              -------x--------    unused
+ *              --------x-------    SW2-7     ("Draw Obj")       *
+ *              ---------x------    SW2-8     ("Screen Pause")
+ *              ----------x-----    unused
+ *              -----------x----    unused
+ *              ------------x---    unused
+ *              -------------x--    unused
+ *              --------------x-    unused
+ *              ---------------x    unused
+ *
+ *  * only available when you are in "test mode"
+ */
 
 #define USE_FAKE_INPUT_PORTS	0
 
@@ -252,8 +251,8 @@ INPUT_PORTS_START( mugsmash )
 	PORT_BIT( 0xfc, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START	/* Fake IN3 (SW1) */
-	PORT_SERVICE( 0x01, IP_ACTIVE_LOW )					// SW1-1
-	PORT_DIPNAME( 0x0e, 0x00, DEF_STR( Coinage ) )			// SW1-2 to SW1-4
+	PORT_SERVICE( 0x01, IP_ACTIVE_LOW )					/* SW1-1 */
+	PORT_DIPNAME( 0x0e, 0x00, DEF_STR( Coinage ) )			/* SW1-2 to SW1-4 */
 	PORT_DIPSETTING(    0x0c, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(    0x0a, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( 2C_1C ) )
@@ -262,40 +261,40 @@ INPUT_PORTS_START( mugsmash )
 	PORT_DIPSETTING(    0x04, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(    0x06, DEF_STR( 1C_4C ) )
 	PORT_DIPSETTING(    0x0e, DEF_STR( Free_Play ) )
-	PORT_DIPNAME( 0x10, 0x00, DEF_STR( Allow_Continue ) )			// SW1-5
+	PORT_DIPNAME( 0x10, 0x00, DEF_STR( Allow_Continue ) )			/* SW1-5 */
 	PORT_DIPSETTING(    0x10, DEF_STR( No ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Yes ) )
-	PORT_DIPNAME( 0x20, 0x20, "Sound Test" )				// SW1-6 (in "test mode" only)
+	PORT_DIPNAME( 0x20, 0x20, "Sound Test" )				/* SW1-6 (in "test mode" only) */
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x40, 0x40, "Color Test" )				// SW1-7 (in "test mode" only)
+	PORT_DIPNAME( 0x40, 0x40, "Color Test" )				/* SW1-7 (in "test mode" only) */
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x80, "Draw SF." )				// SW1-8 (in "test mode" only)
+	PORT_DIPNAME( 0x80, 0x80, "Draw SF." )				/* SW1-8 (in "test mode" only) */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
 	PORT_START	/* Fake IN4 (SW2) */
-	PORT_DIPNAME( 0x01, 0x00, DEF_STR( Demo_Sounds ) )		// SW2-1
+	PORT_DIPNAME( 0x01, 0x00, DEF_STR( Demo_Sounds ) )		/* SW2-1 */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x06, 0x02, DEF_STR( Lives ) )			// SW2-2 and SW2-3
+	PORT_DIPNAME( 0x06, 0x02, DEF_STR( Lives ) )			/* SW2-2 and SW2-3 */
 	PORT_DIPSETTING(    0x00, "1" )
 	PORT_DIPSETTING(    0x02, "2" )
 	PORT_DIPSETTING(    0x04, "3" )
 	PORT_DIPSETTING(    0x06, "4" )
-	PORT_DIPNAME( 0x08, 0x08, "Unused SW 2-4" )			// SW2-4
+	PORT_DIPNAME( 0x08, 0x08, "Unused SW 2-4" )			/* SW2-4 */
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x30, 0x10, DEF_STR( Difficulty ) )		// SW2-5 and SW2-6
+	PORT_DIPNAME( 0x30, 0x10, DEF_STR( Difficulty ) )		/* SW2-5 and SW2-6 */
 	PORT_DIPSETTING(    0x00, DEF_STR( Very_Easy) )
 	PORT_DIPSETTING(    0x10, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Hard ) )
 	PORT_DIPSETTING(    0x30, DEF_STR( Very_Hard ) )
-	PORT_DIPNAME( 0x40, 0x40, "Draw Objects" )			// SW2-7 (in "test mode" only)
+	PORT_DIPNAME( 0x40, 0x40, "Draw Objects" )			/* SW2-7 (in "test mode" only) */
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x80, "Freeze" )				// SW2-8 (= "Screen Pause" in "test mode")
+	PORT_DIPNAME( 0x80, 0x80, "Freeze" )				/* SW2-8 (= "Screen Pause" in "test mode") */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
@@ -307,10 +306,10 @@ INPUT_PORTS_START( mugsmash )
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_DIPNAME( 0x1000, 0x1000, "Color Test" )			// SW1-7 (in "test mode" only)
+	PORT_DIPNAME( 0x1000, 0x1000, "Color Test" )			/* SW1-7 (in "test mode" only) */
 	PORT_DIPSETTING(      0x1000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x2000, 0x2000, "Draw SF." )			// SW1-8 (in "test mode" only)
+	PORT_DIPNAME( 0x2000, 0x2000, "Draw SF." )			/* SW1-8 (in "test mode" only) */
 	PORT_DIPSETTING(      0x2000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNUSED )
@@ -318,8 +317,8 @@ INPUT_PORTS_START( mugsmash )
 
 	PORT_START	/* IN1 - $180002.w */
 	MUGSMASH_PLAYER_INPUT( 2, IPT_START2 )
-	PORT_SERVICE( 0x0100, IP_ACTIVE_LOW )				// SW1-1
-	PORT_DIPNAME( 0x0e00, 0x0000, DEF_STR( Coinage ) )		// SW1-2 to SW1-4
+	PORT_SERVICE( 0x0100, IP_ACTIVE_LOW )				/* SW1-1 */
+	PORT_DIPNAME( 0x0e00, 0x0000, DEF_STR( Coinage ) )		/* SW1-2 to SW1-4 */
 	PORT_DIPSETTING(      0x0c00, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(      0x0a00, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(      0x0800, DEF_STR( 2C_1C ) )
@@ -328,10 +327,10 @@ INPUT_PORTS_START( mugsmash )
 	PORT_DIPSETTING(      0x0400, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(      0x0600, DEF_STR( 1C_4C ) )
 	PORT_DIPSETTING(      0x0e00, DEF_STR( Free_Play ) )
-	PORT_DIPNAME( 0x1000, 0x0000, DEF_STR( Allow_Continue ) )		// SW1-5
+	PORT_DIPNAME( 0x1000, 0x0000, DEF_STR( Allow_Continue ) )		/* SW1-5 */
 	PORT_DIPSETTING(      0x1000, DEF_STR( No ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Yes ) )
-	PORT_DIPNAME( 0x2000, 0x2000, "Sound Test" )			// SW1-6 (in "test mode" only)
+	PORT_DIPNAME( 0x2000, 0x2000, "Sound Test" )			/* SW1-6 (in "test mode" only) */
 	PORT_DIPSETTING(      0x2000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNUSED )
@@ -346,18 +345,18 @@ INPUT_PORTS_START( mugsmash )
 	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_DIPNAME( 0x0100, 0x0000, DEF_STR( Demo_Sounds ) )	// SW2-1
+	PORT_DIPNAME( 0x0100, 0x0000, DEF_STR( Demo_Sounds ) )	/* SW2-1 */
 	PORT_DIPSETTING(      0x0100, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0600, 0x0200, DEF_STR( Lives ) )		// SW2-2 and SW2-3
+	PORT_DIPNAME( 0x0600, 0x0200, DEF_STR( Lives ) )		/* SW2-2 and SW2-3 */
 	PORT_DIPSETTING(      0x0000, "1" )
 	PORT_DIPSETTING(      0x0200, "2" )
 	PORT_DIPSETTING(      0x0400, "3" )
 	PORT_DIPSETTING(      0x0600, "4" )
-	PORT_DIPNAME( 0x0800, 0x0800, "Unused SW 2-4" )			// SW2-4
+	PORT_DIPNAME( 0x0800, 0x0800, "Unused SW 2-4" )			/* SW2-4 */
 	PORT_DIPSETTING(      0x0800, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x3000, 0x1000, DEF_STR( Difficulty ) )		// SW2-5 and SW2-6
+	PORT_DIPNAME( 0x3000, 0x1000, DEF_STR( Difficulty ) )		/* SW2-5 and SW2-6 */
 	PORT_DIPSETTING(      0x0000, DEF_STR( Very_Easy) )
 	PORT_DIPSETTING(      0x1000, DEF_STR( Easy ) )
 	PORT_DIPSETTING(      0x2000, DEF_STR( Hard ) )
@@ -374,10 +373,10 @@ INPUT_PORTS_START( mugsmash )
 	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_DIPNAME( 0x0100, 0x0100, "Draw Objects" )			// SW2-7 (in "test mode" only)
+	PORT_DIPNAME( 0x0100, 0x0100, "Draw Objects" )			/* SW2-7 (in "test mode" only) */
 	PORT_DIPSETTING(      0x0100, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0200, 0x0200, "Freeze" )				// SW2-8 (= "Screen Pause" in "test mode")
+	PORT_DIPNAME( 0x0200, 0x0200, "Freeze" )				/* SW2-8 (= "Screen Pause" in "test mode") */
 	PORT_DIPSETTING(      0x0200, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_UNUSED )

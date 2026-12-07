@@ -1,122 +1,114 @@
 // license:BSD-3-Clause
 // copyright-holders:Tony La Porta, hap
- /**************************************************************************\
- *                Texas Instruments TMS320x25 DSP Emulator                  *
- *                                                                          *
- *                 Copyright (C) 2001-2002+ Tony La Porta                   *
- *                      Written for the MAME project.                       *
- *                                                                          *
- *                                                                          *
- *  Three versions of the chip are available, and they are:                 *
- *  TMS320C25   Internal ROM one time programmed at TI                      *
- *  TMS320E25   Internal ROM programmable as a normal EPROM                 *
- *  TMS320P25   Internal ROM programmable once as a normal EPROM only       *
- *  These devices can also be used as a MicroController with external ROM   *
- *                                                                          *
- *                                                                          *
- *      Notes : The term 'DMA' within this document, is in reference        *
- *                  to Direct Memory Addressing, and NOT the usual term     *
- *                  of Direct Memory Access.                                *
- *              This is a word based microcontroller, with addressing       *
- *                  architecture based on the Harvard addressing scheme.    *
- *                                                                          *
- *                                                                          *
- *                                                                          *
- *  **** Change Log ****                                                    *
- *                                                                          *
- *  TLP (2x-May-2001)                                                       *
- *   - Work began on this emulator                                          *
- *  TLP (12-Jul-2001)                                                       *
- *   - First private release                                                *
- *  TLP (xx-Dec-2001) Ver 0.11                                              *
- *   - Various undocumented fixes                                           *
- *  TLP (13-Jul-2002) Ver 0.12                                              *
- *   - Corrected IRQ2 vector pointer                                        *
- *   - Fixed the signedness in many equation based instructions             *
- *   - Adjusted the level sensing for the Signal inputs                     *
- *   - Added the ability to view the CPU in the debugger when it's halted   *
- *  TLP (16-Nov-2002)                                                       *
- *   - First public release after nearly 1.5 years!                         *
- *   - Adjusted more signedness instructions (ADDH, SUBC, SUBH, etc)        *
- *  TLP (21-Dec-2002)                                                       *
- *   - Added memory banking for the CNFD, CNFP and CONF instructions        *
- *   - Corrected IRQ masking checks                                         *
- *  TLP (25-Dec-2002) Ver 1.10                                              *
- *   - Added internal timer                                                 *
- *                                                                          *
- \**************************************************************************/
-
-/*****************************************************************************
- To fix, or currently lacking from this emulator are:
-
- Fix the levels for S_IN and S_OUT - use assert/release line
-
- #  Support for the built in Timer/Counter Page 91
-    When idling, Counter must still be activly counting down. When counter
-    reaches 0 it should issue a TINT (if it's not masked), then come out of
-    IDLE mode.
-    If TINT is masked, the Timer still needs to count down.
-
- #  Support for the built in Serial Port
- #  Support for the Global memory register
- #  Support for the switch for RAM block 0 banking between RAM and ROM space
- #  Correct the mulit-cycle instruction cycle counts
- #  Add support to set ROM & RAM as Internal/External in order to correctly
-    compute cycle timings
- #  Possibly add internal memory into here (instead of having it in the driver)
- #  Check (read) Hold signal level during execution loop ?
- #  Fix bugs
- #  Fix more bugs :-)
- #  Add/fix other things I forgot
-*****************************************************************************/
+ /*
+ *               Texas Instruments TMS320x25 DSP Emulator
+ *
+ *                Copyright (C) 2001-2002+ Tony La Porta
+ *                     Written for the MAME project.
+ *
+ * Three versions of the chip are available, and they are:
+ * TMS320C25   Internal ROM one time programmed at TI
+ * TMS320E25   Internal ROM programmable as a normal EPROM
+ * TMS320P25   Internal ROM programmable once as a normal EPROM only
+ * These devices can also be used as a MicroController with external ROM
+ *
+ *     Notes : The term 'DMA' within this document, is in reference
+ *                 to Direct Memory Addressing, and NOT the usual term
+ *                 of Direct Memory Access.
+ *             This is a word based microcontroller, with addressing
+ *                 architecture based on the Harvard addressing scheme.
+ *
+ * Change Log
+ *
+ * TLP (2x-May-2001)
+ *  - Work began on this emulator
+ * TLP (12-Jul-2001)
+ *  - First private release
+ * TLP (xx-Dec-2001) Ver 0.11
+ *  - Various undocumented fixes
+ * TLP (13-Jul-2002) Ver 0.12
+ *  - Corrected IRQ2 vector pointer
+ *  - Fixed the signedness in many equation based instructions
+ *  - Adjusted the level sensing for the Signal inputs
+ *  - Added the ability to view the CPU in the debugger when it's halted
+ * TLP (16-Nov-2002)
+ *  - First public release after nearly 1.5 years!
+ *  - Adjusted more signedness instructions (ADDH, SUBC, SUBH, etc)
+ * TLP (21-Dec-2002)
+ *  - Added memory banking for the CNFD, CNFP and CONF instructions
+ *  - Corrected IRQ masking checks
+ * TLP (25-Dec-2002) Ver 1.10
+ *  - Added internal timer
+ */
 
 /*
-     TMS32025 CONF Mode Decoding Table
-|=======================================|
-| Status bit |           Blocks         |
-|     CNF    |   B0    |   B1    |  B2  |
-|------------+---------+---------+------|
-|     0  0   |  data   |  data   | data |
-|     1  1   | program |  data   | data |
-|=======================================|
+ * To fix, or currently lacking from this emulator are:
+ *
+ * Fix the levels for S_IN and S_OUT - use assert/release line
+ *
+ * #  Support for the built in Timer/Counter Page 91
+ *    When idling, Counter must still be activly counting down. When counter
+ *    reaches 0 it should issue a TINT (if it's not masked), then come out of
+ *    IDLE mode.
+ *    If TINT is masked, the Timer still needs to count down.
+ *
+ * #  Support for the built in Serial Port
+ * #  Support for the Global memory register
+ * #  Support for the switch for RAM block 0 banking between RAM and ROM space
+ * #  Correct the mulit-cycle instruction cycle counts
+ * #  Add support to set ROM & RAM as Internal/External in order to correctly
+ *    compute cycle timings
+ * #  Possibly add internal memory into here (instead of having it in the driver)
+ * #  Check (read) Hold signal level during execution loop ?
+ * #  Fix bugs
+ * #  Fix more bugs :-)
+ * #  Add/fix other things I forgot
+ */
 
-
-     TMS32026 CONF Mode Decoding Table
-|==================================================|
-| Status bits |               Blocks               |
-| CNF1 | CNF0 |   B0    |   B1    |  B2  |   B3    |
-|------+------+---------+---------+------+---------|
-|  0   |  0   |  data   |  data   | data |  data   |
-|  0   |  1   | program |  data   | data |  data   |
-|  1   |  0   | program | program | data |  data   |
-|  1   |  1   | program | program | data | program |
-|==================================================|
-
-
-
-Table 3-2.  TMS32025/26 Memory Blocks
-|=========================================================|
-|             Configured As Data Memory                   |
-|-------+-------TMS320C25--------+-------TMS320C26--------|
-|       |         | Hexadecimal  |         | Hexadecimal  |
-| Block |  Pages  |   Address    |  Pages  |   Address    |
-|-------+---------+--------------+---------+--------------|
-|   B2  |    0    | 0060h-007Fh  |    0    | 0060h-007Fh  |
-|   B0  |   4-5   | 0200h-02FFh  |   4-7   | 0200h-03FFh  |
-|   B1  |   6-7   | 0300h-03FFh  |   8-11  | 0400h-05FFh  |
-|   B3  |   B3 does not exist    |  12-15  | 0600h-07FFh  |
-|=========================================================|
-|             Configured As Program Memory                |
-|-------+-------TMS320C25--------+-------TMS320C26--------|
-|       |         | Hexadecimal  |         | Hexadecimal  |
-| Block |  Pages  |   Address    |  Pages  |   Address    |
-|-------+---------+--------------+---------+--------------|
-|   B2  | B2 is not configurable | B2 is not configurable |
-|   B0  | 510-511 | FF00h-FFFFh  | 500-503 | FA00h-FBFFh  |
-|   B1  | B1 is not configurable | 504-507 | FC00h-FDFFh  |
-|   B3  | B3 does not exist      | 508-511 | FE00h-FFFFh  |
-|=========================================================|
-*/
+/*
+ *      TMS32025 CONF Mode Decoding Table
+ * |=======================================|
+ * | Status bit |           Blocks         |
+ * |     CNF    |   B0    |   B1    |  B2  |
+ * |------------+---------+---------+------|
+ * |     0  0   |  data   |  data   | data |
+ * |     1  1   | program |  data   | data |
+ * |=======================================|
+ *
+ *      TMS32026 CONF Mode Decoding Table
+ * |==================================================|
+ * | Status bits |               Blocks               |
+ * | CNF1 | CNF0 |   B0    |   B1    |  B2  |   B3    |
+ * |------+------+---------+---------+------+---------|
+ * |  0   |  0   |  data   |  data   | data |  data   |
+ * |  0   |  1   | program |  data   | data |  data   |
+ * |  1   |  0   | program | program | data |  data   |
+ * |  1   |  1   | program | program | data | program |
+ * |==================================================|
+ *
+ * Table 3-2.  TMS32025/26 Memory Blocks
+ * |=========================================================|
+ * |             Configured As Data Memory                   |
+ * |-------+-------TMS320C25--------+-------TMS320C26--------|
+ * |       |         | Hexadecimal  |         | Hexadecimal  |
+ * | Block |  Pages  |   Address    |  Pages  |   Address    |
+ * |-------+---------+--------------+---------+--------------|
+ * |   B2  |    0    | 0060h-007Fh  |    0    | 0060h-007Fh  |
+ * |   B0  |   4-5   | 0200h-02FFh  |   4-7   | 0200h-03FFh  |
+ * |   B1  |   6-7   | 0300h-03FFh  |   8-11  | 0400h-05FFh  |
+ * |   B3  |   B3 does not exist    |  12-15  | 0600h-07FFh  |
+ * |=========================================================|
+ * |             Configured As Program Memory                |
+ * |-------+-------TMS320C25--------+-------TMS320C26--------|
+ * |       |         | Hexadecimal  |         | Hexadecimal  |
+ * | Block |  Pages  |   Address    |  Pages  |   Address    |
+ * |-------+---------+--------------+---------+--------------|
+ * |   B2  | B2 is not configurable | B2 is not configurable |
+ * |   B0  | 510-511 | FF00h-FFFFh  | 500-503 | FA00h-FBFFh  |
+ * |   B1  | B1 is not configurable | 504-507 | FC00h-FDFFh  |
+ * |   B3  | B3 does not exist      | 508-511 | FE00h-FFFFh  |
+ * |=========================================================|
+ */
 
 
 
@@ -203,7 +195,7 @@ static UINT8 tms32025_win_layout[] = {
 
 typedef struct			/* Page 3-6 (45) shows all registers */
 {
-	/******************** CPU Internal Registers *******************/
+	/* CPU Internal Registers */
 	UINT16	PREVPC;		/* previous program counter */
 	UINT16	PC;
 	UINT16	PFC;
@@ -218,7 +210,7 @@ typedef struct			/* Page 3-6 (45) shows all registers */
 	PAIR	ALU;
 	UINT16	*intRAM;
 
-	/********************** Status data ****************************/
+	/* Status data */
 	PAIR	opcode;
 	int		idle;
 	int		hold;
@@ -238,7 +230,6 @@ static int tms32025_icount;
 typedef void (*opcode_fn) (void);
 
 
-/************************** Memory mapped registers ****************/
 #define DRR 	R.intRAM[0]
 #define DXR 	R.intRAM[1]
 #define TIM 	R.intRAM[2]
@@ -248,10 +239,11 @@ typedef void (*opcode_fn) (void);
 
 
 
-/****************************************************************************
- *******  The following is the Status (Flag) register 0 definition.  ********
-| 15 | 14 | 13 | 12 |  11 | 10 |   9  | 8 | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
-| <----ARP---> | OV | OVM |  1 | INTM | <--------------DP---------------> | */
+/*
+ *  The following is the Status (Flag) register 0 definition.
+ * | 15 | 14 | 13 | 12 |  11 | 10 |   9  | 8 | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+ * | <----ARP---> | OV | OVM |  1 | INTM | <--------------DP---------------> |
+ */
 
 #define ARP_REG		0xe000	/* ARP  (Auxiliary Register Pointer) */
 #define OV_FLAG		0x1000	/* OV   (Overflow flag) 1 indicates an overflow */
@@ -260,14 +252,17 @@ typedef void (*opcode_fn) (void);
 #define DP_REG		0x01ff	/* DP   (Data bank memory Pointer) */
 
 
-/***********************************************************************************
- *** The following is the Status (Flag) register 1 definition for TMS32025. ********
-| 15 | 14 | 13 |  12  | 11 |  10 | 9 | 8 | 7 |  6 |  5  |  4 |  3 |  2  | 1 | 0  |
-| <----ARB---> | CNF0 | TC | SXM | C | 1 | 1 | HM | FSM | XF | FO | TXM | <-PM-> | */
+/*
+ *  *** The following is the Status (Flag) register 1 definition for TMS32025.
+ * | 15 | 14 | 13 |  12  | 11 |  10 | 9 | 8 | 7 |  6 |  5  |  4 |  3 |  2  | 1 | 0  |
+ * | <----ARB---> | CNF0 | TC | SXM | C | 1 | 1 | HM | FSM | XF | FO | TXM | <-PM-> |
+ */
 
-/*** The following is the Status (Flag) register 1 definition for TMS32026. ***********
-| 15 | 14 | 13 |  12  | 11 |  10 | 9 | 8 |   7  |  6 |  5  |  4 |  3 |  2  | 1 | 0  |
-| <----ARB---> | CNF0 | TC | SXM | C | 1 | CNF1 | HM | FSM | XF | FO | TXM | <-PM-> | */
+/*
+ * The following is the Status (Flag) register 1 definition for TMS32026.
+ * | 15 | 14 | 13 |  12  | 11 |  10 | 9 | 8 |   7  |  6 |  5  |  4 |  3 |  2  | 1 | 0  |
+ * | <----ARB---> | CNF0 | TC | SXM | C | 1 | CNF1 | HM | FSM | XF | FO | TXM | <-PM-> |
+ */
 
 #define ARB_REG		0xe000	/* ARB  (Auxiliary Register pointer Backup) */
 #define CNF0_REG	0x1000	/* CNF0 (Onchip RAM CoNFiguration) 0 means B0=data memory, 1means B0=program memory */
@@ -406,9 +401,11 @@ INLINE void CALCULATE_ADD_OVERFLOW(INT32 addval)
 		SET0(OV_FLAG);
 		if (OVM)
 		{
-		// Stroff:HACK! support for overflow capping as implemented results in bad DSP floating point math in many
-		// System22 games - for example, the score display in Prop Cycle.
-		//  R.ACC.d = ((INT32)oldacc.d < 0) ? 0x80000000 : 0x7fffffff;
+		/*
+		 * Stroff:HACK! support for overflow capping as implemented results in bad DSP floating point math in many
+		 * System22 games - for example, the score display in Prop Cycle.
+		 *  R.ACC.d = ((INT32)oldacc.d < 0) ? 0x80000000 : 0x7fffffff;
+		 */
 		}
 	}
 }
@@ -521,7 +518,9 @@ INLINE void PUTDATA_SST(UINT16 data)
 
 
 /* The following functions are here to fill the void for the */
-/* opcode call functions. These functions are never actually called. */
+/**
+ * Opcode call functions. These functions are never actually called.
+ */
 static void opcodes_CE(void) { }
 static void opcodes_DX(void) { }
 
@@ -542,7 +541,7 @@ static void abst(void)
 		}
 		CLR1(C_FLAG);
 }
-static void add(void)		/* #### add carry support - see page 3-31 (70) #### */
+static void add(void)		/* add carry support - see page 3-31 (70) */
 {							/* page 10-13 (348) spru031d */
 		oldacc.d = R.ACC.d;
 		GETDATA((R.opcode.b.h & 0xf),SXM);
@@ -1165,9 +1164,9 @@ static void neg(void)
 		if (R.ACC.d) CLR0(C_FLAG);
 		else SET0(C_FLAG);
 }
-/*
-static void nop(void) { }   // NOP is a subset of the MAR instruction
-*/
+/**
+ * Static void nop(void) { }   // NOP is a subset of the MAR instruction
+ */
 static void norm(void)
 {
 	UINT32 acc = R.ACC.d;
@@ -1439,16 +1438,16 @@ static void subb(void)
 
 static void subc(void)
 {
-	/**
-     * conditional subtraction, which may be used for division
-     * execute 16 times for 16-bit division
-     *
-     * input:   32 bit numerator in accumulator
-     *          16 bit denominator in data memory
-     *
-     * output:  remainder in upper 16 bits
-     *          quotient in lower 16 bits
-     */
+	/*
+	 * conditional subtraction, which may be used for division
+	 * execute 16 times for 16-bit division
+	 *
+	 * input:   32 bit numerator in accumulator
+	 *          16 bit denominator in data memory
+	 *
+	 * output:  remainder in upper 16 bits
+	 *          quotient in lower 16 bits
+	 */
 	GETDATA(15,SXM);
 	if( R.ACC.d >= R.ALU.d )
 	{
@@ -1458,9 +1457,11 @@ static void subc(void)
 	{
 		R.ACC.d = R.ACC.d*2;
 	}
-// Stroff: HACK! support for overflow capping as implemented results in bad DSP floating point math in many
-// System22 games - for example, the score display in Prop Cycle.
-//  R.ACC.d = ((INT32)oldacc.d < 0) ? 0x80000000 : 0x7fffffff;
+/*
+ * Stroff: HACK! support for overflow capping as implemented results in bad DSP floating point math in many
+ * System22 games - for example, the score display in Prop Cycle.
+ *  R.ACC.d = ((INT32)oldacc.d < 0) ? 0x80000000 : 0x7fffffff;
+ */
 
 }
 
@@ -1571,10 +1572,6 @@ static void zals(void)
 }
 
 
-/***********************************************************************
- *  Cycle Timings
- ***********************************************************************/
-
 static unsigned cycles_main[256]=
 {
 /*00*/		1*CLK, 1*CLK, 1*CLK, 1*CLK, 1*CLK, 1*CLK, 1*CLK, 1*CLK,
@@ -1652,10 +1649,6 @@ static unsigned cycles_CE_subset[256]=
 /*F8*/		0*CLK, 0*CLK, 1*CLK, 0*CLK, 0*CLK, 0*CLK, 0*CLK, 0*CLK
 };
 
-
-/***********************************************************************
- *  Opcode Table
- ***********************************************************************/
 
 static opcode_fn opcode_main[256]=
 {
@@ -1736,9 +1729,6 @@ static opcode_fn opcode_CE_subset[256]=
 
 
 
-/****************************************************************************
- *  Inits CPU emulation
- ****************************************************************************/
 static void tms32025_init (int index, int clock, const void *config, int (*irqcallback)(int))
 {
 	R.intRAM = auto_malloc(0x800*2);
@@ -1778,9 +1768,9 @@ static void tms32025_init (int index, int clock, const void *config, int (*irqca
 	state_save_register_item("tms32025", index, R.PREVPC);
 }
 
-/****************************************************************************
- *  Reset registers to their initial values
- ****************************************************************************/
+/**
+ * Reset registers to their initial values
+ */
 static void tms32025_reset (void)
 {
 	SET_PC(0);			/* Starting address on a reset */
@@ -1838,23 +1828,21 @@ static void tms32026_reset (void)
 }
 
 
-/****************************************************************************
- *  Shut down CPU emulation
- ****************************************************************************/
+/**
+ * Shut down CPU emulation
+ */
 static void tms32025_exit (void)
 {
 }
 
 
-/****************************************************************************
- *  Issue an interrupt if necessary
- ****************************************************************************/
 static int process_IRQs(void)
 {
-	/********** Interrupt Flag Register (IFR) **********
-        |  5  |  4  |  3  |  2  |  1  |  0  |
-        | XINT| RINT| TINT| INT2| INT1| INT0|
-    */
+	/*
+	 * Interrupt Flag Register (IFR)
+	 * |  5  |  4  |  3  |  2  |  1  |  0  |
+	 * | XINT| RINT| TINT| INT2| INT1| INT0|
+	 */
 	R.tms32025_irq_cycles = 0;
 
 	/* Dont service Interrupts if masked, or prev instruction was EINT ! */
@@ -1937,15 +1925,15 @@ INLINE void process_timer(int counts)
 }
 
 
-/****************************************************************************
- *  Execute ICount cycles. Exit when 0 or less
- ****************************************************************************/
+/**
+ * Execute ICount cycles. Exit when 0 or less
+ */
 static int tms32025_execute(int cycles)
 {
 	tms32025_icount = cycles;
 
 
-	/**** Respond to external hold signal */
+	/* Respond to external hold signal */
 	if (S_IN(TMS32025_HOLD) == ASSERT_LINE) {
 		if (R.hold == 0) {
 			S_OUT(TMS32025_HOLDA,ASSERT_LINE);	/* Hold-Ack (active low) */
@@ -1968,7 +1956,7 @@ static int tms32025_execute(int cycles)
 		R.hold = 0;
 	}
 
-	/**** If idling, update timer and/or exit execution */
+	/* If idling, update timer and/or exit execution */
 	if (R.idle) {
 		if ((R.hold == 0) && (IMR & 0x08) && (INTM == 0)){
 			process_timer(TIM + 1);
@@ -2065,7 +2053,7 @@ static int tms32025_execute(int cycles)
 
 		tms32025_icount -= R.tms32025_dec_cycles;
 
-		/**** If device is put into idle mode, exit and wait for an interrupt */
+		/* If device is put into idle mode, exit and wait for an interrupt */
 		if (R.idle) {
 			if ((R.hold == 0) && (IMR & 0x08) && (INTM == 0)) {
 				if (R.tms32025_dec_cycles < (TIM * CLK)) {
@@ -2083,7 +2071,7 @@ static int tms32025_execute(int cycles)
 
 		process_timer((R.tms32025_dec_cycles / CLK));
 
-		/**** If hold pin is active, exit if accessing external memory or if HM is set */
+		/* If hold pin is active, exit if accessing external memory or if HM is set */
 		if (R.hold) {
 			if (R.external_mem_access || (HM)) {
 				if (tms32025_icount > 0) {
@@ -2097,9 +2085,9 @@ static int tms32025_execute(int cycles)
 }
 
 
-/****************************************************************************
- *  Get all registers in given buffer
- ****************************************************************************/
+/**
+ * Get all registers in given buffer
+ */
 static void tms32025_get_context (void *dst)
 {
 	if (dst)
@@ -2111,9 +2099,9 @@ static void tms32025_get_context (void *dst)
 }
 
 
-/****************************************************************************
- *  Set all registers to given values
- ****************************************************************************/
+/**
+ * Set all registers to given values
+ */
 static void tms32025_set_context (void *src)
 {
 	if (src)
@@ -2125,9 +2113,9 @@ static void tms32025_set_context (void *src)
 }
 
 
-/****************************************************************************
- *  Set IRQ line state
- ****************************************************************************/
+/**
+ * Set IRQ line state
+ */
 static void set_irq_line(int irqline, int state)
 {
 	/* Pending IRQs cannot be cleared */
@@ -2135,14 +2123,14 @@ static void set_irq_line(int irqline, int state)
 	if (state != CLEAR_LINE)
 	{
 		R.IFR |= (1 << irqline);
-//      R.IFR &= 0x07;
+/* R.IFR &= 0x07; */
 	}
 }
 
 
-/****************************************************************************
- *  Return a formatted string for a register
- ****************************************************************************/
+/**
+ * Return a formatted string for a register
+ */
 static offs_t tms32025_dasm(char *buffer, offs_t pc)
 {
 #ifdef MAME_DEBUG
@@ -2154,9 +2142,6 @@ static offs_t tms32025_dasm(char *buffer, offs_t pc)
 }
 
 
-/****************************************************************************
- *  Opcode fetcher
- ****************************************************************************/
 static int tms32025_readop(UINT32 offset, int size, UINT64 *value)
 {
 	void *ptr;
@@ -2177,9 +2162,6 @@ static int tms32025_readop(UINT32 offset, int size, UINT64 *value)
 }
 
 
-/****************************************************************************
- *  Memory reader
- ****************************************************************************/
 static int tms32025_read(int space, UINT32 offset, int size, UINT64 *value)
 {
 	void *ptr = NULL;
@@ -2228,9 +2210,6 @@ static int tms32025_read(int space, UINT32 offset, int size, UINT64 *value)
 }
 
 
-/****************************************************************************
- *  Memory writer
- ****************************************************************************/
 static int tms32025_write(int space, UINT32 offset, int size, UINT64 value)
 {
 	void *ptr = NULL;
@@ -2274,15 +2253,11 @@ static int tms32025_write(int space, UINT32 offset, int size, UINT64 value)
 }
 
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void tms32025_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + TMS32025_INT0:		set_irq_line(TMS32025_INT0, info->i);	break;
 		case CPUINFO_INT_INPUT_STATE + TMS32025_INT1:		set_irq_line(TMS32025_INT1, info->i);	break;
 		case CPUINFO_INT_INPUT_STATE + TMS32025_INT2:		set_irq_line(TMS32025_INT2, info->i);	break;
@@ -2328,15 +2303,11 @@ static void tms32025_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void tms32025_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(R);					break;
 		case CPUINFO_INT_INPUT_LINES:						info->i = 6;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -2400,7 +2371,7 @@ void tms32025_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + TMS32025_IMR: 		info->i = M_RDRAM(4);					break;
 		case CPUINFO_INT_REGISTER + TMS32025_GREG:		info->i = M_RDRAM(5);					break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = tms32025_set_info;		break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = tms32025_get_context; break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = tms32025_set_context; break;
@@ -2417,7 +2388,7 @@ void tms32025_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = tms32025_reg_layout;			break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = tms32025_win_layout;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "TMS32025"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Texas Instruments TMS320x25"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.10"); break;
@@ -2483,18 +2454,15 @@ void tms32025_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_TMS32026)
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
 
 void tms32026_get_info(UINT32 _state, union cpuinfo *info)
 {
 	switch (_state)
 	{
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_RESET:							info->reset = tms32026_reset;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "TMS32026"); break;
 
 		default:

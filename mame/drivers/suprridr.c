@@ -1,85 +1,78 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Taito Super Rider driver
-
-    driver by Aaron Giles
-
-    Games supported:
-        * Super Rider
-
-    Known issues:
-        * clocks on sound chips and CPU not verified yet
-        * the board seems to contain a discrete sound portion
-
-    Questions:
-        * there appears to be a second color bank for the tilemaps, where
-          is it used, and how is it activated (if at all)?
-        * what are the writes to $08DB and $08E8 for?
-          (guess: a discrete sound effect)
-
-****************************************************************************
-
-    PCB Layout
-    ----------
-
-    Top board
-
-    REF. SR-8327A-B
-    |----------------------------------------------------------------|
-    |                 SR-11                                          |
-    |                                                                |
-    |          DIPSW  SR-10                                          |
-    |                                                                |
-    |                                                                |
-    |                                                                |
-    |                 NE555                                          |
-    |                                     NEC-D780C                  |
-    |  AY-3-8910                                                     |
-    |                                                                |
-    |  AY-3-8910                                                     |
-    |                 SR-09           HM6116   SR-06    SR-03        |
-    |  NEC-D780C                                                     |
-    |                                 SR-08    SR-05    SR-02        |
-    |                                                                |
-    |                       ?.000MHz  SR-07    SR-04    SR-01        |
-    |----------------------------------------------------------------|
-
-
-    Bottom board
-
-    REF. SR-8327B-B
-    |----------------------------------------------------------------|
-    |                                                                |
-    |    SR-12                                                       |
-    |                                                                |
-    |    SR-13                                                       |
-    |                                                                |
-    |    SR-14                                                       |
-    |                                        SR-15                   |
-    |                                                                |
-    |                                        SR-16                   |
-    |                                                                |
-    |                                        SR-17                   |
-    |                                                                |
-    |                                       M58725P                  |
-    |                                                                |
-    |                                                                |
-    |    18.432MHz                                                   |
-    |----------------------------------------------------------------|
-
-
-    Epoxy module (exact layout unknown)
-
-    REF. ???
-    |-------------------------------|
-    |                               |
-    |      1        2        3      |
-    |                               |
-    |-------------------------------|
-
-***************************************************************************/
+/*
+ * Taito Super Rider driver
+ *
+ * driver by Aaron Giles
+ *
+ * Games supported:
+ *     * Super Rider
+ *
+ * Known issues:
+ *     * clocks on sound chips and CPU not verified yet
+ *     * the board seems to contain a discrete sound portion
+ *
+ * Questions:
+ *     * there appears to be a second color bank for the tilemaps, where
+ *       is it used, and how is it activated (if at all)?
+ *     * what are the writes to $08DB and $08E8 for?
+ *       (guess: a discrete sound effect)
+ *
+ * PCB Layout
+ *
+ * Top board
+ *
+ * REF. SR-8327A-B
+ * |----------------------------------------------------------------|
+ * |                 SR-11                                          |
+ * |                                                                |
+ * |          DIPSW  SR-10                                          |
+ * |                                                                |
+ * |                                                                |
+ * |                                                                |
+ * |                 NE555                                          |
+ * |                                     NEC-D780C                  |
+ * |  AY-3-8910                                                     |
+ * |                                                                |
+ * |  AY-3-8910                                                     |
+ * |                 SR-09           HM6116   SR-06    SR-03        |
+ * |  NEC-D780C                                                     |
+ * |                                 SR-08    SR-05    SR-02        |
+ * |                                                                |
+ * |                       ?.000MHz  SR-07    SR-04    SR-01        |
+ * |----------------------------------------------------------------|
+ *
+ * Bottom board
+ *
+ * REF. SR-8327B-B
+ * |----------------------------------------------------------------|
+ * |                                                                |
+ * |    SR-12                                                       |
+ * |                                                                |
+ * |    SR-13                                                       |
+ * |                                                                |
+ * |    SR-14                                                       |
+ * |                                        SR-15                   |
+ * |                                                                |
+ * |                                        SR-16                   |
+ * |                                                                |
+ * |                                        SR-17                   |
+ * |                                                                |
+ * |                                       M58725P                  |
+ * |                                                                |
+ * |                                                                |
+ * |    18.432MHz                                                   |
+ * |----------------------------------------------------------------|
+ *
+ * Epoxy module (exact layout unknown)
+ *
+ * REF. ???
+ * |-------------------------------|
+ * |                               |
+ * |      1        2        3      |
+ * |                               |
+ * |-------------------------------|
+ */
 
 #include "driver.h"
 #include "suprridr.h"
@@ -89,12 +82,6 @@ static UINT8 nmi_enable;
 static UINT8 sound_data;
 
 
-
-/*************************************
- *
- *  Interrupt generation
- *
- *************************************/
 
 static WRITE8_HANDLER( nmi_enable_w )
 {
@@ -109,12 +96,6 @@ static INTERRUPT_GEN( main_nmi_gen )
 }
 
 
-
-/*************************************
- *
- *  Sound CPU communication
- *
- *************************************/
 
 static void delayed_sound_w(int param)
 {
@@ -142,24 +123,12 @@ static WRITE8_HANDLER( sound_irq_ack_w )
 
 
 
-/*************************************
- *
- *  Misc handlers
- *
- *************************************/
-
 static WRITE8_HANDLER( coin_lock_w )
 {
 	/* cleared when 9 credits are hit, but never reset! */
 }
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_ROM
@@ -190,12 +159,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Sound CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x0fff) AM_ROM
 	AM_RANGE(0x3800, 0x3bff) AM_RAM
@@ -213,12 +176,6 @@ ADDRESS_MAP_END
 
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( suprridr )
 	PORT_START		/* IN0 */
@@ -264,12 +221,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics layouts
- *
- *************************************/
-
 static const gfx_layout charlayout =
 {
 	8,8,
@@ -304,24 +255,12 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 
-/*************************************
- *
- *  Sound interfaces
- *
- *************************************/
-
 static struct AY8910interface ay8910_interface =
 {
 	sound_data_r
 };
 
 
-
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
 
 static MACHINE_DRIVER_START( suprridr )
 
@@ -363,12 +302,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
-
 ROM_START( suprridr )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
 	ROM_LOAD( "sr8",    0x0000, 0x1000, CRC(4a1f0a6c) SHA1(cabdeafa3b9828d7a6e056fb037abb90484bb33a) )
@@ -406,11 +339,5 @@ ROM_START( suprridr )
 ROM_END
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1983, suprridr, 0, suprridr, suprridr, 0, ROT90, "Venture Line (Taito Corporation license)", "Super Rider", GAME_IMPERFECT_SOUND )

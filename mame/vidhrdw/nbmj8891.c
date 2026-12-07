@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Takahiro Nogi
-/******************************************************************************
-
-    Video Hardware for Nichibutsu Mahjong series.
-
-    Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 1999/11/05 -
-
-******************************************************************************/
+/*
+ * Video Hardware for Nichibutsu Mahjong series.
+ *
+ * Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 1999/11/05 -
+ */
 
 #include "driver.h"
 #include "nb1413m3.h"
@@ -35,10 +33,6 @@ static void nbmj8891_vramflip(int vram);
 static void nbmj8891_gfxdraw(void);
 
 
-/******************************************************************************
-
-
-******************************************************************************/
 READ8_HANDLER( nbmj8891_palette_type1_r )
 {
 	return nbmj8891_palette[offset];
@@ -132,10 +126,6 @@ WRITE8_HANDLER( nbmj8891_clut_w )
 	nbmj8891_clut[((nbmj8891_clutsel & 0x7f) * 0x10) + (offset & 0x0f)] = data;
 }
 
-/******************************************************************************
-
-
-******************************************************************************/
 WRITE8_HANDLER( nbmj8891_blitter_w )
 {
 	switch (offset)
@@ -205,7 +195,7 @@ WRITE8_HANDLER( nbmj8891_taiwanmb_mcu_w )
 
 	if (data == 0x04)
 	{
-		// CLUT Transfer?
+		/* CLUT Transfer? */
 	}
 
 	if (data == 0x12)
@@ -250,7 +240,7 @@ WRITE8_HANDLER( nbmj8891_taiwanmb_mcu_w )
 		nbmj8891_gfxdraw();
 	}
 
-	nbmj8891_dispflag = 1;					// for debug
+	nbmj8891_dispflag = 1;					/* for debug */
 
 	param_cnt++;
 }
@@ -281,10 +271,6 @@ WRITE8_HANDLER( nbmj8891_romsel_w )
 	}
 }
 
-/******************************************************************************
-
-
-******************************************************************************/
 void nbmj8891_vramflip(int vram)
 {
 	static int nbmj8891_flipscreen_old = 0;
@@ -385,7 +371,7 @@ static void nbmj8891_gfxdraw(void)
 
 			color = GFX[gfxaddr++];
 
-			// for hanamomo
+			/* for hanamomo */
 			if ((nb1413m3_type == NB1413M3_HANAMOMO) && ((gfxaddr >= 0x20000) && (gfxaddr < 0x28000)))
 			{
 				color |= ((color & 0x0f) << 4);
@@ -396,13 +382,13 @@ static void nbmj8891_gfxdraw(void)
 
 			if (gfxdraw_mode)
 			{
-				// 2 layer type
+				/* 2 layer type */
 				dy1 = y & 0xff;
 				dy2 = (y + nbmj8891_scrolly) & 0xff;
 			}
 			else
 			{
-				// 1 layer type
+				/* 1 layer type */
 				dy1 = (y + nbmj8891_scrolly) & 0xff;
 				dy2 = 0;
 			}
@@ -417,13 +403,13 @@ static void nbmj8891_gfxdraw(void)
 
 			if (blitter_direction_x)
 			{
-				// flip
+				/* flip */
 				color1 = (color & 0x0f) >> 0;
 				color2 = (color & 0xf0) >> 4;
 			}
 			else
 			{
-				// normal
+				/* normal */
 				color1 = (color & 0xf0) >> 4;
 				color2 = (color & 0x0f) >> 0;
 			}
@@ -433,7 +419,7 @@ static void nbmj8891_gfxdraw(void)
 
 			if ((!gfxdraw_mode) || (nbmj8891_vram & 0x01))
 			{
-				// layer 1
+				/* layer 1 */
 				if (color1 != 0xff)
 				{
 					nbmj8891_videoram0[(dy1 * Machine->drv->screen_width) + dx1] = color1;
@@ -447,10 +433,10 @@ static void nbmj8891_gfxdraw(void)
 			}
 			if (gfxdraw_mode && (nbmj8891_vram & 0x02))
 			{
-				// layer 2
+				/* layer 2 */
 				if (nbmj8891_vram & 0x08)
 				{
-					// transparent enable
+					/* transparent enable */
 					if (color1 != 0xff)
 					{
 						nbmj8891_videoram1[(dy2 * Machine->drv->screen_width) + dx1] = color1;
@@ -464,7 +450,7 @@ static void nbmj8891_gfxdraw(void)
 				}
 				else
 				{
-					// transparent disable
+					/* transparent disable */
 					nbmj8891_videoram1[(dy2 * Machine->drv->screen_width) + dx1] = color1;
 					update_pixel1(dx1, dy2);
 					nbmj8891_videoram1[(dy2 * Machine->drv->screen_width) + dx2] = color2;
@@ -480,10 +466,6 @@ static void nbmj8891_gfxdraw(void)
 	timer_set((double)nb1413m3_busyctr * TIME_IN_NSEC(2500), 0, blitter_timer_callback);
 }
 
-/******************************************************************************
-
-
-******************************************************************************/
 VIDEO_START( nbmj8891_1layer )
 {
 	unsigned char *CLUT = memory_region(REGION_USER1);
@@ -517,10 +499,6 @@ VIDEO_START( nbmj8891_2layer )
 	return 0;
 }
 
-/******************************************************************************
-
-
-******************************************************************************/
 VIDEO_UPDATE( nbmj8891 )
 {
 	int x, y;

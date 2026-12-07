@@ -1,38 +1,31 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-                          -= Yun Sung 16 Bit Games =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-
-Main  CPU    :  MC68000
-Sound CPU    :  Z80 [Optional]
-Video Chips  :  Actel A1020B PL84C
-Sound Chips  :  OKI M6295 + YM3812 [Optional]
-
-
----------------------------------------------------------------------------
-Year + Game         Board#
----------------------------------------------------------------------------
-19?? Magic Bubble     YS-1302
-1996 Paparazzi
-1997 Shocking
-1998 Bomb Kick        YS-0211
----------------------------------------------------------------------------
-
-- Screen flipping: not used!?
-
-Original bugs:
-
-- In shocking, service mode just shows the menu, with mangled graphics
-  (sprites, but the charset they used is in the tiles ROMs!).
-  In magicbub they used color 0 for tiles (all blacks, so you can't see
-  most of it!). Again, color 0 for sprites would be ok. Some kind
-  of sprites-tiles swapping, or unfinished leftovers?
-
-***************************************************************************/
+/*
+ *                           -= Yun Sung 16 Bit Games =-
+ *
+ *                     driver by   Luca Elia (l.elia@tin.it)
+ *
+ * Main  CPU    :  MC68000
+ * Sound CPU    :  Z80 [Optional]
+ * Video Chips  :  Actel A1020B PL84C
+ * Sound Chips  :  OKI M6295 + YM3812 [Optional]
+ *
+ * Year + Game         Board#
+ * 19?? Magic Bubble     YS-1302
+ * 1996 Paparazzi
+ * 1997 Shocking
+ * 1998 Bomb Kick        YS-0211
+ *
+ * - Screen flipping: not used!?
+ *
+ * Original bugs:
+ *
+ * - In shocking, service mode just shows the menu, with mangled graphics
+ *   (sprites, but the charset they used is in the tiles ROMs!).
+ *   In magicbub they used color 0 for tiles (all blacks, so you can't see
+ *   most of it!). Again, color 0 for sprites would be ok. Some kind
+ *   of sprites-tiles swapping, or unfinished leftovers?
+ */
 
 #include "driver.h"
 #include "sound/okim6295.h"
@@ -53,14 +46,6 @@ VIDEO_START( yunsun16 );
 VIDEO_UPDATE( yunsun16 );
 
 
-/***************************************************************************
-
-
-                            Memory Maps - Main CPU
-
-
-***************************************************************************/
-
 static WRITE16_HANDLER( yunsun16_sound_bank_w )
 {
 	if (ACCESSING_LSB)
@@ -73,37 +58,37 @@ static WRITE16_HANDLER( yunsun16_sound_bank_w )
 }
 
 static ADDRESS_MAP_START( yunsun16_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM					)	// ROM
-	AM_RANGE(0xff0000, 0xffffff) AM_READ(MRA16_RAM					)	// RAM
-	AM_RANGE(0x800000, 0x800001) AM_READ(input_port_0_word_r		)	// P1 + P2
-	AM_RANGE(0x800018, 0x800019) AM_READ(input_port_1_word_r		)	// Coins
-	AM_RANGE(0x80001a, 0x80001b) AM_READ(input_port_2_word_r		)	// DSW1
-	AM_RANGE(0x80001c, 0x80001d) AM_READ(input_port_3_word_r		)	// DSW2
-	AM_RANGE(0x800188, 0x800189) AM_READ(OKIM6295_status_0_lsb_r	)	// Sound
-	AM_RANGE(0x900000, 0x903fff) AM_READ(MRA16_RAM					)	// Palette
-	AM_RANGE(0x908000, 0x90bfff) AM_READ(MRA16_RAM					)	// Layer 1
-	AM_RANGE(0x90c000, 0x90ffff) AM_READ(MRA16_RAM					)	// Layer 0
-	AM_RANGE(0x910000, 0x910fff) AM_READ(MRA16_RAM					)	// Sprites
+	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM					)	/* ROM */
+	AM_RANGE(0xff0000, 0xffffff) AM_READ(MRA16_RAM					)	/* RAM */
+	AM_RANGE(0x800000, 0x800001) AM_READ(input_port_0_word_r		)	/* P1 + P2 */
+	AM_RANGE(0x800018, 0x800019) AM_READ(input_port_1_word_r		)	/* Coins */
+	AM_RANGE(0x80001a, 0x80001b) AM_READ(input_port_2_word_r		)	/* DSW1 */
+	AM_RANGE(0x80001c, 0x80001d) AM_READ(input_port_3_word_r		)	/* DSW2 */
+	AM_RANGE(0x800188, 0x800189) AM_READ(OKIM6295_status_0_lsb_r	)	/* Sound */
+	AM_RANGE(0x900000, 0x903fff) AM_READ(MRA16_RAM					)	/* Palette */
+	AM_RANGE(0x908000, 0x90bfff) AM_READ(MRA16_RAM					)	/* Layer 1 */
+	AM_RANGE(0x90c000, 0x90ffff) AM_READ(MRA16_RAM					)	/* Layer 0 */
+	AM_RANGE(0x910000, 0x910fff) AM_READ(MRA16_RAM					)	/* Sprites */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( yunsun16_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM					)	// ROM
-	AM_RANGE(0xff0000, 0xffffff) AM_WRITE(MWA16_RAM					)	// RAM
-	AM_RANGE(0x800030, 0x800031) AM_WRITE(MWA16_NOP					)	// ? (value: don't care)
-	AM_RANGE(0x800100, 0x800101) AM_WRITE(MWA16_NOP					)	// ? $9100
-	AM_RANGE(0x800102, 0x800103) AM_WRITE(MWA16_NOP					)	// ? $9080
-	AM_RANGE(0x800104, 0x800105) AM_WRITE(MWA16_NOP					)	// ? $90c0
-	AM_RANGE(0x80010a, 0x80010b) AM_WRITE(MWA16_NOP					)	// ? $9000
-	AM_RANGE(0x80010c, 0x80010f) AM_WRITE(MWA16_RAM) AM_BASE(&yunsun16_scroll_1	)	// Scrolling
-	AM_RANGE(0x800114, 0x800117) AM_WRITE(MWA16_RAM) AM_BASE(&yunsun16_scroll_0	)	//
-	AM_RANGE(0x800154, 0x800155) AM_WRITE(MWA16_RAM) AM_BASE(&yunsun16_priority	)	// Priority
-	AM_RANGE(0x800180, 0x800181) AM_WRITE(yunsun16_sound_bank_w		)	// Sound
-	AM_RANGE(0x800188, 0x800189) AM_WRITE(OKIM6295_data_0_lsb_w		)	//
-	AM_RANGE(0x8001fe, 0x8001ff) AM_WRITE(MWA16_NOP					)	// ? 0 (during int)
-	AM_RANGE(0x900000, 0x903fff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0x908000, 0x90bfff) AM_WRITE(yunsun16_vram_1_w) AM_BASE(&yunsun16_vram_1		)	// Layer 1
-	AM_RANGE(0x90c000, 0x90ffff) AM_WRITE(yunsun16_vram_0_w) AM_BASE(&yunsun16_vram_0		)	// Layer 0
-	AM_RANGE(0x910000, 0x910fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	// Sprites
+	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM					)	/* ROM */
+	AM_RANGE(0xff0000, 0xffffff) AM_WRITE(MWA16_RAM					)	/* RAM */
+	AM_RANGE(0x800030, 0x800031) AM_WRITE(MWA16_NOP					)	/* ? (value: don't care) */
+	AM_RANGE(0x800100, 0x800101) AM_WRITE(MWA16_NOP					)	/* ? $9100 */
+	AM_RANGE(0x800102, 0x800103) AM_WRITE(MWA16_NOP					)	/* ? $9080 */
+	AM_RANGE(0x800104, 0x800105) AM_WRITE(MWA16_NOP					)	/* ? $90c0 */
+	AM_RANGE(0x80010a, 0x80010b) AM_WRITE(MWA16_NOP					)	/* ? $9000 */
+	AM_RANGE(0x80010c, 0x80010f) AM_WRITE(MWA16_RAM) AM_BASE(&yunsun16_scroll_1	)	/* Scrolling */
+	AM_RANGE(0x800114, 0x800117) AM_WRITE(MWA16_RAM) AM_BASE(&yunsun16_scroll_0	)
+	AM_RANGE(0x800154, 0x800155) AM_WRITE(MWA16_RAM) AM_BASE(&yunsun16_priority	)	/* Priority */
+	AM_RANGE(0x800180, 0x800181) AM_WRITE(yunsun16_sound_bank_w		)	/* Sound */
+	AM_RANGE(0x800188, 0x800189) AM_WRITE(OKIM6295_data_0_lsb_w		)
+	AM_RANGE(0x8001fe, 0x8001ff) AM_WRITE(MWA16_NOP					)	/* ? 0 (during int) */
+	AM_RANGE(0x900000, 0x903fff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0x908000, 0x90bfff) AM_WRITE(yunsun16_vram_1_w) AM_BASE(&yunsun16_vram_1		)	/* Layer 1 */
+	AM_RANGE(0x90c000, 0x90ffff) AM_WRITE(yunsun16_vram_0_w) AM_BASE(&yunsun16_vram_0		)	/* Layer 0 */
+	AM_RANGE(0x910000, 0x910fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	/* Sprites */
 ADDRESS_MAP_END
 
 
@@ -112,9 +97,9 @@ static WRITE16_HANDLER( magicbub_sound_command_w )
 	if (ACCESSING_LSB)
 	{
 /*
-HACK: the game continuously sends this. It'll play the oki sample
-number 0 on each voice. That sample is 00000-00000.
-*/
+ * HACK: the game continuously sends this. It'll play the oki sample
+ * number 0 on each voice. That sample is 00000-00000.
+ */
 		if ((data&0xff)!=0x3a)
 		{
 		soundlatch_w(0,data & 0xff);
@@ -128,55 +113,35 @@ DRIVER_INIT( magicbub )
 	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x800188, 0x800189, 0, 0, magicbub_sound_command_w);
 }
 
-/***************************************************************************
-
-
-                            Memory Maps - Sound CPU
-
-
-***************************************************************************/
-
 static ADDRESS_MAP_START( yunsun16_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0xdfff) AM_READ(MRA8_ROM		)	// ROM
-	AM_RANGE(0xe000, 0xe7ff) AM_READ(MRA8_RAM		)	// RAM
+	AM_RANGE(0x0000, 0xdfff) AM_READ(MRA8_ROM		)	/* ROM */
+	AM_RANGE(0xe000, 0xe7ff) AM_READ(MRA8_RAM		)	/* RAM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( yunsun16_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0xdfff) AM_WRITE(MWA8_ROM		)	// ROM
-	AM_RANGE(0xe000, 0xe7ff) AM_WRITE(MWA8_RAM		)	// RAM
+	AM_RANGE(0x0000, 0xdfff) AM_WRITE(MWA8_ROM		)	/* ROM */
+	AM_RANGE(0xe000, 0xe7ff) AM_WRITE(MWA8_RAM		)	/* RAM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( yunsun16_sound_readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x10, 0x10) AM_READ(YM3812_status_port_0_r	)	// YM3812
-	AM_RANGE(0x18, 0x18) AM_READ(soundlatch_r				)	// From Main CPU
-	AM_RANGE(0x1c, 0x1c) AM_READ(OKIM6295_status_0_r		)	// M6295
+	AM_RANGE(0x10, 0x10) AM_READ(YM3812_status_port_0_r	)	/* YM3812 */
+	AM_RANGE(0x18, 0x18) AM_READ(soundlatch_r				)	/* From Main CPU */
+	AM_RANGE(0x1c, 0x1c) AM_READ(OKIM6295_status_0_r		)	/* M6295 */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( yunsun16_sound_writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x10, 0x10) AM_WRITE(YM3812_control_port_0_w	)	// YM3812
+	AM_RANGE(0x10, 0x10) AM_WRITE(YM3812_control_port_0_w	)	/* YM3812 */
 	AM_RANGE(0x11, 0x11) AM_WRITE(YM3812_write_port_0_w		)
-	AM_RANGE(0x1c, 0x1c) AM_WRITE(OKIM6295_data_0_w			)	// M6295
+	AM_RANGE(0x1c, 0x1c) AM_WRITE(OKIM6295_data_0_w			)	/* M6295 */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-
-
-                                Input Ports
-
-
-***************************************************************************/
-
-
-/***************************************************************************
-                                Magic Bubble
-***************************************************************************/
 
 INPUT_PORTS_START( magicbub )
 
-	PORT_START	// IN0 - $800000.w
+	PORT_START	/* IN0 - $800000.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
@@ -195,7 +160,7 @@ INPUT_PORTS_START( magicbub )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN1 - $800019.b
+	PORT_START	/* IN1 - $800019.b */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_COIN1   )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -205,7 +170,7 @@ INPUT_PORTS_START( magicbub )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN2 - $80001b.b
+	PORT_START	/* IN2 - $80001b.b */
 	PORT_DIPNAME( 0x0007, 0x0007, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(      0x0002, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(      0x0004, DEF_STR( 2C_1C ) )
@@ -228,7 +193,7 @@ INPUT_PORTS_START( magicbub )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_SERVICE( 0x0080, IP_ACTIVE_LOW )
 
-	PORT_START	// IN3 - $80001d.b
+	PORT_START	/* IN3 - $80001d.b */
 	PORT_DIPNAME( 0x0001, 0x0001, "Unknown 2-0" )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -255,13 +220,9 @@ INPUT_PORTS_START( magicbub )
 
 INPUT_PORTS_END
 
-/***************************************************************************
-                        Magic Bubble (Adult version)
-***************************************************************************/
-
 INPUT_PORTS_START( magicbua )
 
-	PORT_START	// IN0 - $800000.w
+	PORT_START	/* IN0 - $800000.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
@@ -280,7 +241,7 @@ INPUT_PORTS_START( magicbua )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN1 - $800019.b
+	PORT_START	/* IN1 - $800019.b */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_COIN1   )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -290,7 +251,7 @@ INPUT_PORTS_START( magicbua )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN2 - $80001b.b
+	PORT_START	/* IN2 - $80001b.b */
 	PORT_DIPNAME( 0x0007, 0x0007, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(      0x0002, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(      0x0004, DEF_STR( 2C_1C ) )
@@ -313,7 +274,7 @@ INPUT_PORTS_START( magicbua )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_SERVICE( 0x0080, IP_ACTIVE_LOW )
 
-	PORT_START	// IN3 - $80001d.b
+	PORT_START	/* IN3 - $80001d.b */
 	PORT_DIPNAME( 0x0003, 0x0003, "Nudity" )
 	PORT_DIPSETTING(      0x0003, DEF_STR( Low ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Medium ) )
@@ -338,13 +299,9 @@ INPUT_PORTS_START( magicbua )
 
 INPUT_PORTS_END
 
-/***************************************************************************
-                                Shocking
-***************************************************************************/
-
 INPUT_PORTS_START( shocking )
 
-	PORT_START	// IN0 - $800000.w
+	PORT_START	/* IN0 - $800000.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
@@ -363,7 +320,7 @@ INPUT_PORTS_START( shocking )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN1 - $800019.b
+	PORT_START	/* IN1 - $800019.b */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_COIN1   )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -373,7 +330,7 @@ INPUT_PORTS_START( shocking )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN2 - $80001b.b
+	PORT_START	/* IN2 - $80001b.b */
 	PORT_DIPNAME( 0x0007, 0x0007, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(      0x0002, DEF_STR( 2C_1C ) )
@@ -383,7 +340,7 @@ INPUT_PORTS_START( shocking )
 	PORT_DIPSETTING(      0x0006, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(      0x0005, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Free_Play ) )
-	PORT_DIPNAME( 0x0008, 0x0008, "Unknown 1-3" )		// rest unused
+	PORT_DIPNAME( 0x0008, 0x0008, "Unknown 1-3" )		/* rest unused */
 	PORT_DIPSETTING(      0x0008, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_DIPNAME( 0x0010, 0x0010, "Unknown 1-4" )
@@ -399,7 +356,7 @@ INPUT_PORTS_START( shocking )
 	PORT_DIPSETTING(      0x0080, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START	// IN3 - $80001d.b
+	PORT_START	/* IN3 - $80001d.b */
 	PORT_DIPNAME( 0x0007, 0x0007, "Unknown 2-0&1&2" )
 	PORT_DIPSETTING(      0x0004, "0" )
 	PORT_DIPSETTING(      0x0005, "1" )
@@ -424,13 +381,9 @@ INPUT_PORTS_START( shocking )
 
 INPUT_PORTS_END
 
-/***************************************************************************
-                                bomb Kick
-***************************************************************************/
-
 INPUT_PORTS_START( bombkick )
 
-	PORT_START	// IN0 - $800000.w
+	PORT_START	/* IN0 - $800000.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
@@ -449,7 +402,7 @@ INPUT_PORTS_START( bombkick )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN1 - $800019.b
+	PORT_START	/* IN1 - $800019.b */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -460,7 +413,7 @@ INPUT_PORTS_START( bombkick )
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0xff00, IP_ACTIVE_LOW, IPT_UNUSED )
 
-	PORT_START	// IN2 - $80001b.b
+	PORT_START	/* IN2 - $80001b.b */
 	PORT_DIPNAME( 0x0007, 0x0007, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(      0x0002, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(      0x0004, DEF_STR( 2C_1C ) )
@@ -484,7 +437,7 @@ INPUT_PORTS_START( bombkick )
 	PORT_SERVICE( 0x0080, IP_ACTIVE_LOW )
 	PORT_BIT(  0xff00, IP_ACTIVE_LOW, IPT_UNUSED )
 
-	PORT_START	// IN3 - $80001d.b
+	PORT_START	/* IN3 - $80001d.b */
 	PORT_DIPNAME( 0x0003, 0x0003, DEF_STR( Lives ) )
 	PORT_DIPSETTING(      0x0001, "5" )
 	PORT_DIPSETTING(      0x0002, "4" )
@@ -493,13 +446,13 @@ INPUT_PORTS_START( bombkick )
 	PORT_DIPNAME( 0x0004, 0x0004, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(      0x0004, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_BIT(  0x0008, IP_ACTIVE_LOW,  IPT_UNKNOWN ) // keep it off --> otherwise it hangs when you select some levels
-	PORT_BIT(  0x0010, IP_ACTIVE_HIGH, IPT_UNKNOWN ) // keep it on  /
+	PORT_BIT(  0x0008, IP_ACTIVE_LOW,  IPT_UNKNOWN ) /* keep it off --> otherwise it hangs when you select some levels */
+	PORT_BIT(  0x0010, IP_ACTIVE_HIGH, IPT_UNKNOWN ) /* keep it on  / */
 	PORT_DIPNAME( 0x0020, 0x0020, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(      0x0020, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_BIT(  0x0040, IP_ACTIVE_HIGH, IPT_UNKNOWN ) // keep it on  --> otherwise it doesn't boot
-	PORT_BIT(  0x0080, IP_ACTIVE_LOW,  IPT_UNKNOWN ) // keep it off /
+	PORT_BIT(  0x0040, IP_ACTIVE_HIGH, IPT_UNKNOWN ) /* keep it on  --> otherwise it doesn't boot */
+	PORT_BIT(  0x0080, IP_ACTIVE_LOW,  IPT_UNKNOWN ) /* keep it off / */
 	PORT_BIT(  0xff00, IP_ACTIVE_LOW,  IPT_UNUSED )
 
 INPUT_PORTS_END
@@ -583,14 +536,6 @@ INPUT_PORTS_START( paprazzi )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 INPUT_PORTS_END
 
-/***************************************************************************
-
-
-                            Graphics Layouts
-
-
-***************************************************************************/
-
 
 /* 16x16x4 */
 static const gfx_layout layout_16x16x4 =
@@ -619,23 +564,11 @@ static const gfx_layout layout_16x16x8 =
 
 static const gfx_decode yunsun16_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &layout_16x16x8, 0x1000, 0x10 }, // [0] Layers
-	{ REGION_GFX2, 0, &layout_16x16x4, 0x0000, 0x20 }, // [1] Sprites
+	{ REGION_GFX1, 0, &layout_16x16x8, 0x1000, 0x10 }, /* [0] Layers */
+	{ REGION_GFX2, 0, &layout_16x16x4, 0x0000, 0x20 }, /* [1] Sprites */
 	{ -1 }
 };
 
-
-/***************************************************************************
-
-
-                                Machine Drivers
-
-
-***************************************************************************/
-
-/***************************************************************************
-                                Magic Bubble
-***************************************************************************/
 
 static void soundirq(int state)
 {
@@ -687,10 +620,6 @@ static MACHINE_DRIVER_START( magicbub )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-                                Shocking
-***************************************************************************/
-
 static MACHINE_DRIVER_START( shocking )
 
 	/* basic machine hardware */
@@ -722,43 +651,33 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-
-
-                                ROMs Loading
-
-
-***************************************************************************/
-
-/***************************************************************************
-
-                                Magic Bubble
-
-by Yun Sung YS102
-
-U143 -------------------27c512
-U23, 21, 22, 20, 131 ---27c010
-U67, 68, 69, 70 --------27c040
-U32, 33 ----------------27c020
-
-U143, 131 .......most likely sound
-U32, 33 .........most likely program
-U20-23 ..........most likely sprites
-U67-70 ..........most likely BG
-
-Actel A1020b is close to U67-70
-
-68HC000 p16 is close to  U32,33
-
-16.000000 MHz
-
-Sound section:
- SMD Z80
-  "KS8001" (YM3812)
-  "KS8002" (YM3014)
-  "AD-65"  (OKI M6295 and is SMD)
-
-***************************************************************************/
+/*
+ *                                 Magic Bubble
+ *
+ * by Yun Sung YS102
+ *
+ * U143 -------------------27c512
+ * U23, 21, 22, 20, 131 ---27c010
+ * U67, 68, 69, 70 --------27c040
+ * U32, 33 ----------------27c020
+ *
+ * U143, 131 .......most likely sound
+ * U32, 33 .........most likely program
+ * U20-23 ..........most likely sprites
+ * U67-70 ..........most likely BG
+ *
+ * Actel A1020b is close to U67-70
+ *
+ * 68HC000 p16 is close to  U32,33
+ *
+ * 16.000000 MHz
+ *
+ * Sound section:
+ *  SMD Z80
+ *   "KS8001" (YM3812)
+ *   "KS8002" (YM3014)
+ *   "AD-65"  (OKI M6295 and is SMD)
+ */
 
 ROM_START( magicbub )
 
@@ -817,40 +736,37 @@ ROM_START( magicbua )
 ROM_END
 
 
-/***************************************************************************
-
-                                Shocking
-Yunsung, 1997
-
-PCB Layout
-----------
-
-|-------------------------------------------------|
-|UPC1242  ROM.U131           ROM.U20     6116     |
-|     VOL M6295              ROM.U22     6116     |
-|  PAL 6264                  ROM.U21              |
-|      6264                  ROM.U23     6116     |
-|                                        6116     |
-|                  PAL                      PAL   |
-|J                 PAL                      PAL   |
-|A  DSW1                       PAL                |
-|M                                                |
-|M  DSW2                PAL   ACTEL         PAL   |
-|A        PAL           PAL   A1020B  6116  6116  |
-|         PAL  PAL      PAL           6116  6116  |
-|              PAL                    ROM.U70     |
-|                62256                ROM.U69     |
-|        68000   62256                ROM.U68     |
-|                ROM.U32              ROM.U67     |
-|16MHz           ROM.U33           62256  62256   |
-|-------------------------------------------------|
-Notes:
-      68000 clock - 16MHz
-      M6295 clock - 1.000MHz, sample rate 1000000Hz / 132
-      HSync - 14.84kHz
-      VSync - 60Hz
-
-***************************************************************************/
+/*
+ *                                 Shocking
+ * Yunsung, 1997
+ *
+ * PCB Layout
+ *
+ * |-------------------------------------------------|
+ * |UPC1242  ROM.U131           ROM.U20     6116     |
+ * |     VOL M6295              ROM.U22     6116     |
+ * |  PAL 6264                  ROM.U21              |
+ * |      6264                  ROM.U23     6116     |
+ * |                                        6116     |
+ * |                  PAL                      PAL   |
+ * |J                 PAL                      PAL   |
+ * |A  DSW1                       PAL                |
+ * |M                                                |
+ * |M  DSW2                PAL   ACTEL         PAL   |
+ * |A        PAL           PAL   A1020B  6116  6116  |
+ * |         PAL  PAL      PAL           6116  6116  |
+ * |              PAL                    ROM.U70     |
+ * |                62256                ROM.U69     |
+ * |        68000   62256                ROM.U68     |
+ * |                ROM.U32              ROM.U67     |
+ * |16MHz           ROM.U33           62256  62256   |
+ * |-------------------------------------------------|
+ * Notes:
+ *       68000 clock - 16MHz
+ *       M6295 clock - 1.000MHz, sample rate 1000000Hz / 132
+ *       HSync - 14.84kHz
+ *       VSync - 60Hz
+ */
 
 ROM_START( paprazzi )
 
@@ -905,18 +821,16 @@ ROM_START( shocking )
 ROM_END
 
 
-/***************************************************************************
-
-                                Bomb Kick
-
-YunSung YS-0211
-
-  CPU: 68HC000 P16
-Video: Actel A1020B PL84C
-  OSC: 16.000000 MHz
-Sound: Unmarked OKI M6295
-
-***************************************************************************/
+/*
+ *                                 Bomb Kick
+ *
+ * YunSung YS-0211
+ *
+ *   CPU: 68HC000 P16
+ * Video: Actel A1020B PL84C
+ *   OSC: 16.000000 MHz
+ * Sound: Unmarked OKI M6295
+ */
 
 ROM_START( bombkick )
 
@@ -943,14 +857,6 @@ ROM_START( bombkick )
 ROM_END
 
 
-
-/***************************************************************************
-
-
-                                Game Drivers
-
-
-***************************************************************************/
 
 GAME( 19??, magicbub, 0,        magicbub, magicbub, magicbub, ROT0, "Yun Sung", "Magic Bubble", GAME_NO_COCKTAIL )
 GAME( 19??, magicbua, magicbub, magicbub, magicbua, magicbub, ROT0, "Yun Sung", "Magic Bubble (Adult version)", GAME_NO_COCKTAIL )

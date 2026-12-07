@@ -1,23 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Takahiro Nogi
-/***************************************************************************
-
-Dottori Kun (Head On's mini game)
-(c)1990 SEGA
-
-Driver by Takahiro Nogi (nogi@kt.rim.or.jp) 1999/12/15 -
-
-***************************************************************************/
+/*
+ * Dottori Kun (Head On's mini game)
+ * (c)1990 SEGA
+ *
+ * Driver by Takahiro Nogi (nogi@kt.rim.or.jp) 1999/12/15 -
+ */
 
 #include "driver.h"
 
 
 
-/*******************************************************************
-
-    Palette Setting.
-
-*******************************************************************/
+/**
+ * Palette Setting.
+ */
 WRITE8_HANDLER( dotrikun_color_w )
 {
 	int r, g, b;
@@ -25,20 +21,18 @@ WRITE8_HANDLER( dotrikun_color_w )
 	r = ((data & 0x08) ? 0xff : 0x00);
 	g = ((data & 0x10) ? 0xff : 0x00);
 	b = ((data & 0x20) ? 0xff : 0x00);
-	palette_set_color(0, r, g, b);		// BG color
+	palette_set_color(0, r, g, b);		/* BG color */
 
 	r = ((data & 0x01) ? 0xff : 0x00);
 	g = ((data & 0x02) ? 0xff : 0x00);
 	b = ((data & 0x04) ? 0xff : 0x00);
-	palette_set_color(1, r, g, b);		// DOT color
+	palette_set_color(1, r, g, b);		/* DOT color */
 }
 
 
-/*******************************************************************
-
-    Draw Pixel.
-
-*******************************************************************/
+/**
+ * Draw Pixel.
+ */
 WRITE8_HANDLER( dotrikun_videoram_w )
 {
 	int i;

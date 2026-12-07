@@ -1,21 +1,19 @@
 // license:GPL-2.0+
 // copyright-holders:Raphael Nabet
 /*
-	vidhrdw/pdp1.c
-
-	PDP1 video emulation.
-
-	We emulate three display devices:
-	* CRT screen
-	* control panel
-	* typewriter output
-
-	For the actual emulation of these devices look at the machine/pdp1.c.  This
-	file only includes the display routines.
-
-	Raphael Nabet 2002-2004
-	Based on earlier work by Chris Salomon
-*/
+ * PDP1 video emulation.
+ *
+ * We emulate three display devices:
+ * * CRT screen
+ * * control panel
+ * * typewriter output
+ *
+ * For the actual emulation of these devices look at the machine/pdp1.c.  This
+ * file only includes the display routines.
+ *
+ * Raphael Nabet 2002-2004
+ * Based on earlier work by Chris Salomon
+ */
 
 #include <math.h>
 
@@ -48,9 +46,9 @@ static lightpen_t lightpen_state, previous_lightpen_state;
 static void pdp1_erase_lightpen(mame_bitmap *bitmap);
 static void pdp1_draw_lightpen(mame_bitmap *bitmap);
 
-/*
-	video init
-*/
+/**
+ * Video init
+ */
 VIDEO_START( pdp1 )
 {
 	/* alloc bitmaps for our private fun */
@@ -75,9 +73,9 @@ VIDEO_START( pdp1 )
 }
 
 
-/*
-	schedule a pixel to be plotted
-*/
+/**
+ * Schedule a pixel to be plotted
+ */
 void pdp1_plot(int x, int y)
 {
 	/* compute pixel coordinates and plot */
@@ -87,9 +85,9 @@ void pdp1_plot(int x, int y)
 }
 
 
-/*
-	video_update_pdp1: effectively redraw the screen
-*/
+/**
+ * video_update_pdp1: effectively redraw the screen
+ */
 VIDEO_UPDATE( pdp1 )
 {
 	pdp1_erase_lightpen(bitmap);
@@ -104,9 +102,7 @@ VIDEO_UPDATE( pdp1 )
 
 
 
-/*
-	Operator control panel code
-*/
+/* Operator control panel code */
 
 enum
 {
@@ -152,7 +148,9 @@ enum
 	y_panel_ir_offset = y_panel_pf_offset+2*8
 };
 
-/* draw a small 8*8 LED (or is this a lamp? ) */
+/**
+ * Draw a small 8*8 LED (or is this a lamp? )
+ */
 static void pdp1_draw_led(mame_bitmap *bitmap, int x, int y, int state)
 {
 	int xx, yy;
@@ -162,7 +160,9 @@ static void pdp1_draw_led(mame_bitmap *bitmap, int x, int y, int state)
 			plot_pixel(bitmap, x+xx, y+yy, Machine->pens[state ? pen_lit_lamp : pen_unlit_lamp]);
 }
 
-/* draw nb_bits leds which represent nb_bits bits in value */
+/**
+ * Draw nb_bits leds which represent nb_bits bits in value
+ */
 static void pdp1_draw_multipleled(mame_bitmap *bitmap, int x, int y, int value, int nb_bits)
 {
 	while (nb_bits)
@@ -176,7 +176,9 @@ static void pdp1_draw_multipleled(mame_bitmap *bitmap, int x, int y, int value, 
 }
 
 
-/* draw a small 8*8 switch */
+/**
+ * Draw a small 8*8 switch
+ */
 static void pdp1_draw_switch(mame_bitmap *bitmap, int x, int y, int state)
 {
 	int xx, yy;
@@ -217,7 +219,9 @@ static void pdp1_draw_switch(mame_bitmap *bitmap, int x, int y, int state)
 }
 
 
-/* draw nb_bits switches which represent nb_bits bits in value */
+/**
+ * Draw nb_bits switches which represent nb_bits bits in value
+ */
 static void pdp1_draw_multipleswitch(mame_bitmap *bitmap, int x, int y, int value, int nb_bits)
 {
 	while (nb_bits)
@@ -231,14 +235,18 @@ static void pdp1_draw_multipleswitch(mame_bitmap *bitmap, int x, int y, int valu
 }
 
 
-/* write a single char on screen */
+/**
+ * Write a single char on screen
+ */
 static void pdp1_draw_char(mame_bitmap *bitmap, char character, int x, int y, int color)
 {
 	drawgfx(bitmap, Machine->gfx[0], character-32, color, 0, 0,
 				x+1, y, &Machine->visible_area, TRANSPARENCY_PEN, 0);
 }
 
-/* write a string on screen */
+/**
+ * Write a string on screen
+ */
 static void pdp1_draw_string(mame_bitmap *bitmap, const char *buf, int x, int y, int color)
 {
 	while (* buf)
@@ -251,9 +259,9 @@ static void pdp1_draw_string(mame_bitmap *bitmap, const char *buf, int x, int y,
 }
 
 
-/*
-	draw the operator control panel (fixed backdrop)
-*/
+/**
+ * Draw the operator control panel (fixed backdrop)
+ */
 static void pdp1_draw_panel_backdrop(mame_bitmap *bitmap)
 {
 	/* fill with black */
@@ -302,9 +310,9 @@ static void pdp1_draw_panel_backdrop(mame_bitmap *bitmap)
 	pdp1_draw_string(bitmap, "instruction", x_panel_col3_offset, y_panel_ir_offset, color_panel_caption);
 }
 
-/*
-	draw the operator control panel (dynamic elements)
-*/
+/**
+ * Draw the operator control panel (dynamic elements)
+ */
 static void pdp1_draw_panel(mame_bitmap *bitmap)
 {
 	/* column 1: registers, test word, test address */
@@ -346,9 +354,7 @@ static void pdp1_draw_panel(mame_bitmap *bitmap)
 }
 
 
-/*
-	Typewriter code
-*/
+/* Typewriter code */
 
 
 static int pos;
@@ -497,10 +503,9 @@ void pdp1_typewriter_drawchar(int character)
 
 
 
-/*
-	lightpen code
-*/
-
+/**
+ * Lightpen code
+ */
 void pdp1_update_lightpen_state(const lightpen_t *new_state)
 {
 	lightpen_state = *new_state;

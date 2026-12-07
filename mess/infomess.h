@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/***************************************************************************
-
-    infomess.h
-
-    MESS-specific augmentation to info.c
-
-***************************************************************************/
+/*
+ * MESS-specific augmentation to info.c
+ */
 
 #ifndef INFOMESS_H
 #define INFOMESS_H

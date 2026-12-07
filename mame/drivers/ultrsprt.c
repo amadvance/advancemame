@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde, smf, AJR, Olivier Galibert
-/* Konami Ultra Sports hardware */
+/*
+ * Konami Ultra Sports hardware
+ */
 
 #include "driver.h"
 #include "cpu/powerpc/ppc.h"

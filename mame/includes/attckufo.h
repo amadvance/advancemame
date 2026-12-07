@@ -2,19 +2,13 @@
 // copyright-holders:Tomasz Slanina
 #include "sound/custom.h"
 
-/*----------- defined in drivers/attckufo.c -----------*/
-
 int attckufo_dma_read (int);
 int attckufo_dma_read_color (int);
 
 
-/*----------- defined in sndhrdw/attckufo.c -----------*/
-
 void attckufo_soundport_w (int offset, int data);
 void *attckufo_custom_start(int clock, const struct CustomSound_interface *config);
 
-
-/*----------- defined in vidhrdw/attckufo.c -----------*/
 
 extern unsigned char attckufo_palette[16 * 3];
 extern UINT8 attckufo_regs[16];

@@ -1,10 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller
-/*************************************************************/
-/*                                                           */
-/* Lazer Command video handler                               */
-/*                                                           */
-/*************************************************************/
+/*
+ * Lazer Command video handler
+ */
 
 #include "driver.h"
 #include "artwork.h"
@@ -17,19 +15,23 @@ static int video_inverted = 0;
 
 /* scale a markers vertical position */
 /* the following table shows how the markers */
-/* vertical position worked in hardware  */
-/*  marker_y  lines    marker_y  lines   */
-/*     0      0 + 1       8      10 + 11 */
-/*     1      2 + 3       9      12 + 13 */
-/*     2      4 + 5      10      14 + 15 */
-/*     3      6 + 7      11      16 + 17 */
-/*     4      8 + 9      12      18 + 19 */
+/* vertical position worked in hardware */
+/* marker_y  lines    marker_y  lines */
+/* 0      0 + 1       8      10 + 11 */
+/* 1      2 + 3       9      12 + 13 */
+/* 2      4 + 5      10      14 + 15 */
+/* 3      6 + 7      11      16 + 17 */
+/**
+ * 4      8 + 9      12      18 + 19
+ */
 static int vert_scale(int data)
 {
 	return ((data & 0x07)<<1) + ((data & 0xf8)>>3) * VERT_CHR;
 }
 
-/* mark the character occupied by the marker dirty */
+/**
+ * Mark the character occupied by the marker dirty
+ */
 void lazercmd_marker_dirty(int marker)
 {
 	int x, y;
@@ -53,7 +55,9 @@ void lazercmd_marker_dirty(int marker)
 
 /* plot a bitmap marker */
 /* hardware has 2 marker sizes 2x2 and 4x2 selected by jumper */
-/* meadows lanes normaly use 2x2 pixels and lazer command uses either */
+/**
+ * Meadows lanes normaly use 2x2 pixels and lazer command uses either
+ */
 static void plot_pattern(mame_bitmap *bitmap, int x, int y)
 {
 	int xbit, ybit, size;

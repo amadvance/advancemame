@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders: Hau
 /*
-
-Differences from MAME:
-- The TC0610 rotation polygon is drawn with the legacy triangle rasterizer
-  (poly.c) with integer vertices, instead of the poly manager.
-
-*/
+ * Differences from MAME:
+ * - The TC0610 rotation polygon is drawn with the legacy triangle rasterizer
+ *   (poly.c) with integer vertices, instead of the poly manager.
+ */
 
 #include "driver.h"
 #include <math.h>
@@ -33,8 +31,6 @@ static mame_bitmap *tmpbitmaps;
 static mame_bitmap *polybitmap;
 INT16 galastrm_tc0610_ctrl_reg[2][8];
 
-/******************************************************************/
-
 VIDEO_START( galastrm )
 {
 	spritelist = auto_malloc(0x4000 * sizeof(*spritelist));
@@ -54,10 +50,6 @@ VIDEO_START( galastrm )
 	return 0;
 }
 
-/************************************************************
-            SPRITE DRAW ROUTINES
-********************************************************/
-
 static void draw_sprites_pre(int x_offs, int y_offs)
 {
 	UINT16 *spritemap = (UINT16 *)memory_region(REGION_USER1);
@@ -67,8 +59,10 @@ static void draw_sprites_pre(int x_offs, int y_offs)
 	int sprite_chunk,map_offset,code,j,k,px,py;
 	int dimension,total_chunks;
 
-	/* pdrawgfx() needs us to draw sprites front to back, so we have to build a list
-       while processing sprite ram and then draw them all at the end */
+	/*
+	 * pdrawgfx() needs us to draw sprites front to back, so we have to build a list
+	 * while processing sprite ram and then draw them all at the end
+	 */
 	sprite_ptr_pre = spritelist;
 
 	for (offs = (spriteram_size/4-4);offs >= 0;offs -= 4)
@@ -167,10 +161,6 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect,const int
 		}
 	}
 }
-
-/**************************************************************
-                POLYGON RENDERER
-**************************************************************/
 
 static void tc0610_draw_triangle(mame_bitmap *bitmap, mame_bitmap *srcbitmap, const rectangle *clip, const struct poly_vertex *v0, const struct poly_vertex *v1, const struct poly_vertex *v2)
 {
@@ -384,10 +374,6 @@ static void tc0610_rotate_draw(mame_bitmap *bitmap, mame_bitmap *srcbitmap, cons
 	tc0610_draw_triangle(bitmap, srcbitmap, clip, &vert[0], &vert[1], &vert[2]);
 	tc0610_draw_triangle(bitmap, srcbitmap, clip, &vert[0], &vert[3], &vert[2]);
 }
-
-/**************************************************************
-                SCREEN REFRESH
-**************************************************************/
 
 VIDEO_UPDATE( galastrm )
 {

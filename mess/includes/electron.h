@@ -1,13 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol
-/******************************************************************************
-    Acorn Electron driver
-
-    MESS Driver By:
-
-	Wilbert Pol
-
-******************************************************************************/
+/*
+ * Acorn Electron driver
+ *
+ * MESS Driver By:
+ *
+ * Wilbert Pol
+ */
 
 /* Interrupts */
 #define INT_HIGH_TONE		0x40

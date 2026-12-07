@@ -1,120 +1,98 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Couriersud,Stephane Humbert
-/***************************************************************************
-
- Galaxian/Moon Cresta hardware
-
-
-Main clock: XTAL = 18.432 MHz
-Z80 Clock: XTAL/6 = 3.072 MHz
-Horizontal video frequency: HSYNC = XTAL/3/192/2 = 16 kHz
-Video frequency: VSYNC = HSYNC/132/2 = 60.606060 Hz
-VBlank duration: 1/VSYNC * (20/132) = 2500 us
-
-
-Notes:
------
-
-- The only code difference between 'galaxian' and 'galmidw' is that the
-  'BONUS SHIP' text is printed on a different line.
-
-
-TODO:
-----
-
-- Problems with Galaxian based on the observation of a real machine:
-
-  - Starfield is incorrect.  The speed and flashing frequency is fine, but the
-    stars appear in different positions.
-  - Background humming is incorrect.  It's faster on a real machine
-  - Explosion sound is much softer.  Filter involved?
-
-- $4800-4bff in Streaking/Ghost Muncher
-
-
-
-Moon Cresta versions supported:
-------------------------------
-
-mooncrst    Nichibutsu     - later revision with better demo mode and
-                         text for docking. Encrypted. No ROM/RAM check
-mooncrsu    Nichibutsu USA - later revision with better demo mode and
-                         text for docking. Unencrypted. No ROM/RAM check
-mooncrsa    Nichibutsu     - older revision with better demo mode and
-                         text for docking. Encrypted. No ROM/RAM check
-mooncrs2    Nichibutsu     - probably first revision (no patches) and ROM/RAM check code.
-                             This came from a bootleg board, with the logos erased
-                         from the graphics
-mooncrsg    Gremlin        - same docking text as mooncrst
-mooncrsb    bootleg of mooncrs2. ROM/RAM check erased.
-
-
-Notes about 'azurian' :
------------------------
-
-  bit 6 of IN1 is linked with bit 2 of IN2 (check code at 0x05b3) to set difficulty :
-
-    bit 6  bit 2    contents of
-     IN1     IN2          0x40f4            consequences            difficulty
-
-     OFF     OFF             2          aliens move 2 frames out of 3       easy
-     ON      OFF             4          aliens move 4 frames out of 5       hard
-     OFF     ON              3          aliens move 3 frames out of 4       normal
-     ON      ON              5          aliens move 5 frames out of 6       very hard
-
-  aliens movements is handled by routine at 0x1d59 :
-
-    - alien 1 moves when 0x4044 != 0 else contents of 0x40f4 is stored at 0x4044
-    - alien 2 moves when 0x4054 != 0 else contents of 0x40f4 is stored at 0x4054
-    - alien 3 moves when 0x4064 != 0 else contents of 0x40f4 is stored at 0x4064
-
-
-Notes about 'smooncrs' :
-------------------------
-
-  Due to code at 0x2b1c and 0x3306, the game ALWAYS checks the inputs for player 1
-  (even for player 2 when "Cabinet" Dip Switch is set to "Cocktail")
-
-
-Notes about 'scorpnmc' :
------------------------
-
-  As the START buttons are also the buttons for player 1, how should I map them ?
-  I've coded this the same way as in 'checkman', but I'm not sure this is correct.
-
-  I can't tell if it's a bug, but if you reset the game when the screen is flipped,
-  the screens remains flipped (the "flip screen" routine doesn't seem to be called) !
-
-
-
-Notes about 'frogg' :
----------------------
-
-  If bit 5 of IN0 or bit 5 of IN1 is HIGH, something strange occurs (check code
-  at 0x3580) : each time you press START2 a counter at 0x47da is incremented.
-  When this counter reaches 0x2f, each next time you press START2, it acts as if
-  you had pressed COIN2, so credits are added !
-  Bit 5 of IN0 is tested if "Cabinet" Dip Switch is set to "Upright" and
-  bit 5 of IN1 is tested if "Cabinet" Dip Switch is set to "Cocktail".
-
-
-
-TO DO :
--------
-
-  - smooncrs : fix read/writes at/to unmapped memory (when player 2, "cocktail" mode)
-               fix the ?#! bug with "bullets" (when player 2, "cocktail" mode)
-  - zigzag   : full Dip Switches and Inputs
-  - zigzag2  : full Dip Switches and Inputs
-  - jumpbug  : full Dip Switches and Inputs
-  - jumpbugb : full Dip Switches and Inputs
-  - levers   : full Dip Switches and Inputs
-  - kingball : full Dip Switches and Inputs
-  - kingballj : full Dip Switches and Inputs
-  - frogg    : fix read/writes at/to unmapped/wrong memory
-  - scprpng  : fix read/writes at/to unmapped/wrong memory
-
-***************************************************************************/
+/*
+ *  Galaxian/Moon Cresta hardware
+ *
+ * Main clock: XTAL = 18.432 MHz
+ * Z80 Clock: XTAL/6 = 3.072 MHz
+ * Horizontal video frequency: HSYNC = XTAL/3/192/2 = 16 kHz
+ * Video frequency: VSYNC = HSYNC/132/2 = 60.606060 Hz
+ * VBlank duration: 1/VSYNC * (20/132) = 2500 us
+ *
+ * Notes:
+ *
+ * - The only code difference between 'galaxian' and 'galmidw' is that the
+ *   'BONUS SHIP' text is printed on a different line.
+ *
+ * TODO:
+ *
+ * - Problems with Galaxian based on the observation of a real machine:
+ *
+ *   - Starfield is incorrect.  The speed and flashing frequency is fine, but the
+ *     stars appear in different positions.
+ *   - Background humming is incorrect.  It's faster on a real machine
+ *   - Explosion sound is much softer.  Filter involved?
+ *
+ * - $4800-4bff in Streaking/Ghost Muncher
+ *
+ * Moon Cresta versions supported:
+ *
+ * mooncrst    Nichibutsu     - later revision with better demo mode and
+ *                          text for docking. Encrypted. No ROM/RAM check
+ * mooncrsu    Nichibutsu USA - later revision with better demo mode and
+ *                          text for docking. Unencrypted. No ROM/RAM check
+ * mooncrsa    Nichibutsu     - older revision with better demo mode and
+ *                          text for docking. Encrypted. No ROM/RAM check
+ * mooncrs2    Nichibutsu     - probably first revision (no patches) and ROM/RAM check code.
+ *                              This came from a bootleg board, with the logos erased
+ *                          from the graphics
+ * mooncrsg    Gremlin        - same docking text as mooncrst
+ * mooncrsb    bootleg of mooncrs2. ROM/RAM check erased.
+ *
+ * Notes about 'azurian' :
+ *
+ *   bit 6 of IN1 is linked with bit 2 of IN2 (check code at 0x05b3) to set difficulty :
+ *
+ *     bit 6  bit 2    contents of
+ *      IN1     IN2          0x40f4            consequences            difficulty
+ *
+ *      OFF     OFF             2          aliens move 2 frames out of 3       easy
+ *      ON      OFF             4          aliens move 4 frames out of 5       hard
+ *      OFF     ON              3          aliens move 3 frames out of 4       normal
+ *      ON      ON              5          aliens move 5 frames out of 6       very hard
+ *
+ *   aliens movements is handled by routine at 0x1d59 :
+ *
+ *     - alien 1 moves when 0x4044 != 0 else contents of 0x40f4 is stored at 0x4044
+ *     - alien 2 moves when 0x4054 != 0 else contents of 0x40f4 is stored at 0x4054
+ *     - alien 3 moves when 0x4064 != 0 else contents of 0x40f4 is stored at 0x4064
+ *
+ * Notes about 'smooncrs' :
+ *
+ *   Due to code at 0x2b1c and 0x3306, the game ALWAYS checks the inputs for player 1
+ *   (even for player 2 when "Cabinet" Dip Switch is set to "Cocktail")
+ *
+ * Notes about 'scorpnmc' :
+ *
+ *   As the START buttons are also the buttons for player 1, how should I map them ?
+ *   I've coded this the same way as in 'checkman', but I'm not sure this is correct.
+ *
+ *   I can't tell if it's a bug, but if you reset the game when the screen is flipped,
+ *   the screens remains flipped (the "flip screen" routine doesn't seem to be called) !
+ *
+ * Notes about 'frogg' :
+ *
+ *   If bit 5 of IN0 or bit 5 of IN1 is HIGH, something strange occurs (check code
+ *   at 0x3580) : each time you press START2 a counter at 0x47da is incremented.
+ *   When this counter reaches 0x2f, each next time you press START2, it acts as if
+ *   you had pressed COIN2, so credits are added !
+ *   Bit 5 of IN0 is tested if "Cabinet" Dip Switch is set to "Upright" and
+ *   bit 5 of IN1 is tested if "Cabinet" Dip Switch is set to "Cocktail".
+ *
+ * TO DO :
+ *
+ *   - smooncrs : fix read/writes at/to unmapped memory (when player 2, "cocktail" mode)
+ *                fix the ?#! bug with "bullets" (when player 2, "cocktail" mode)
+ *   - zigzag   : full Dip Switches and Inputs
+ *   - zigzag2  : full Dip Switches and Inputs
+ *   - jumpbug  : full Dip Switches and Inputs
+ *   - jumpbugb : full Dip Switches and Inputs
+ *   - levers   : full Dip Switches and Inputs
+ *   - kingball : full Dip Switches and Inputs
+ *   - kingballj : full Dip Switches and Inputs
+ *   - frogg    : fix read/writes at/to unmapped/wrong memory
+ *   - scprpng  : fix read/writes at/to unmapped/wrong memory
+ */
 
 #include "driver.h"
 #include "cpu/i8039/i8039.h"
@@ -131,7 +109,9 @@ TO DO :
 #include "includes/cclimber.h"
 
 
-/* Send sound data to the sound cpu and cause an nmi */
+/**
+ * Send sound data to the sound cpu and cause an nmi
+ */
 static WRITE8_HANDLER( checkman_sound_command_w )
 {
 	soundlatch_w (0,data);
@@ -605,9 +585,9 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( rockclim_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_WRITE(MWA8_ROM)
-	AM_RANGE(0x4000, 0x47ff) AM_WRITE(rockclim_videoram_w) AM_BASE(&rockclim_videoram)//4800 - 4803 = bg scroll ?
+	AM_RANGE(0x4000, 0x47ff) AM_WRITE(rockclim_videoram_w) AM_BASE(&rockclim_videoram) /* 4800 - 4803 = bg scroll ? */
 	AM_RANGE(0x4800, 0x4803) AM_WRITE(rockclim_scroll_w)
-	AM_RANGE(0x5000, 0x53ff) AM_WRITE(MWA8_RAM)//?
+	AM_RANGE(0x5000, 0x53ff) AM_WRITE(MWA8_RAM) /* ? */
 	AM_RANGE(0x6000, 0x7fff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0x8000, 0x87ff) AM_WRITE(MWA8_RAM)
 	AM_RANGE(0x9000, 0x93ff) AM_WRITE(galaxian_videoram_w) AM_BASE(&galaxian_videoram)
@@ -615,7 +595,7 @@ static ADDRESS_MAP_START( rockclim_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x9840, 0x985f) AM_WRITE(MWA8_RAM) AM_BASE(&galaxian_spriteram) AM_SIZE(&galaxian_spriteram_size)
 	AM_RANGE(0x9860, 0x987f) AM_WRITE(MWA8_RAM) AM_BASE(&galaxian_bulletsram) AM_SIZE(&galaxian_bulletsram_size)
 	AM_RANGE(0x9880, 0x98ff) AM_WRITE(MWA8_RAM)
-	AM_RANGE(0xa000, 0xa002) AM_WRITE(galaxian_gfxbank_w)// a002 - sprite bank
+	AM_RANGE(0xa000, 0xa002) AM_WRITE(galaxian_gfxbank_w) /* a002 - sprite bank */
 	AM_RANGE(0xa003, 0xa003) AM_WRITE(galaxian_coin_counter_w)
 	AM_RANGE(0xa004, 0xa007) AM_WRITE(galaxian_lfo_freq_w)
 	AM_RANGE(0xa800, 0xa802) AM_WRITE(galaxian_background_enable_w)
@@ -843,7 +823,7 @@ static ADDRESS_MAP_START( kingball_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xa800, 0xa802) AM_WRITE(galaxian_background_enable_w)
 	AM_RANGE(0xa803, 0xa803) AM_WRITE(galaxian_noise_enable_w)
 	AM_RANGE(0xa805, 0xa805) AM_WRITE(galaxian_shoot_enable_w)
-	AM_RANGE(0xa806, 0xa807) AM_WRITE(galaxian_vol_w) //
+	AM_RANGE(0xa806, 0xa807) AM_WRITE(galaxian_vol_w)
 	AM_RANGE(0xb000, 0xb000) AM_WRITE(kingball_sound1_w)
 	AM_RANGE(0xb001, 0xb001) AM_WRITE(galaxian_nmi_enable_w)
 	AM_RANGE(0xb002, 0xb002) AM_WRITE(kingball_sound2_w)
@@ -895,11 +875,10 @@ static ADDRESS_MAP_START( _4in1_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x5860, 0x587f) AM_WRITE(MWA8_RAM) AM_BASE(&galaxian_bulletsram) AM_SIZE(&galaxian_bulletsram_size)
 	AM_RANGE(0x5880, 0x58ff) AM_WRITE(MWA8_RAM)
 	AM_RANGE(0x6000, 0x6001) AM_WRITE(galaxian_leds_w)
-//  AM_RANGE(0x6002, 0x6002) AM_WRITE(galaxian_coin_lockout_w)
+/* AM_RANGE(0x6002, 0x6002) AM_WRITE(galaxian_coin_lockout_w) */
 	AM_RANGE(0x6003, 0x6003) AM_WRITE(galaxian_coin_counter_w)
 	AM_RANGE(0x6004, 0x6007) AM_WRITE(galaxian_lfo_freq_w)
 	AM_RANGE(0x6800, 0x6802) AM_WRITE(galaxian_background_enable_w)
-//  AM_RANGE(0x6803, 0x6803) AM_WRITE(galaxian_noise_enable_w) /* not hooked up? */
 	AM_RANGE(0x6805, 0x6805) AM_WRITE(galaxian_shoot_enable_w)
 	AM_RANGE(0x6806, 0x6807) AM_WRITE(galaxian_vol_w)
 	AM_RANGE(0x7001, 0x7001) AM_WRITE(galaxian_nmi_enable_w)
@@ -1045,14 +1024,14 @@ static ADDRESS_MAP_START( dkongjrm_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x9840, 0x987f) AM_WRITE(MWA8_RAM) AM_BASE(&galaxian_spriteram) AM_SIZE(&galaxian_spriteram_size)
 	AM_RANGE(0x98c0, 0x98ff) AM_WRITE(MWA8_RAM) AM_BASE(&galaxian_spriteram2) AM_SIZE(&galaxian_spriteram2_size)
 	AM_RANGE(0xa003, 0xa003) AM_WRITE(galaxian_coin_counter_w)
-  //AM_RANGE(0xa004, 0xa007) AM_WRITE(galaxian_lfo_freq_w)
+  /* AM_RANGE(0xa004, 0xa007) AM_WRITE(galaxian_lfo_freq_w) */
 	AM_RANGE(0xa800, 0xa802) AM_WRITE(galaxian_background_enable_w)
 	AM_RANGE(0xa803, 0xa803) AM_WRITE(galaxian_noise_enable_w)
-  //AM_RANGE(0xa805, 0xa805) AM_WRITE(galaxian_shoot_enable_w)
+  /* AM_RANGE(0xa805, 0xa805) AM_WRITE(galaxian_shoot_enable_w) */
 	AM_RANGE(0xa806, 0xa807) AM_WRITE(galaxian_vol_w)
 	AM_RANGE(0xb000, 0xb000) AM_WRITE(galaxian_gfxbank_w)
 	AM_RANGE(0xb001, 0xb001) AM_WRITE(galaxian_nmi_enable_w)
-  //AM_RANGE(0xb004, 0xb004) AM_WRITE(galaxian_stars_enable_w)
+  /* AM_RANGE(0xb004, 0xb004) AM_WRITE(galaxian_stars_enable_w) */
 	AM_RANGE(0xb006, 0xb006) AM_WRITE(galaxian_flip_screen_x_w)
 	AM_RANGE(0xb007, 0xb007) AM_WRITE(galaxian_flip_screen_y_w)
 	AM_RANGE(0xb800, 0xb800) AM_WRITE(galaxian_pitch_w)
@@ -1079,11 +1058,11 @@ static ADDRESS_MAP_START( ozon1_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x4c00, 0x4fff) AM_WRITE(galaxian_videoram_w)
 	AM_RANGE(0x5000, 0x503f) AM_WRITE(galaxian_attributesram_w) AM_BASE(&galaxian_attributesram)
 	AM_RANGE(0x5040, 0x505f) AM_WRITE(MWA8_RAM) AM_BASE(&galaxian_spriteram) AM_SIZE(&galaxian_spriteram_size)
-	AM_RANGE(0x6801, 0x6801) AM_WRITE(MWA8_NOP) //continuosly 0 and 1
+	AM_RANGE(0x6801, 0x6801) AM_WRITE(MWA8_NOP) /* continuosly 0 and 1 */
 	AM_RANGE(0x6802, 0x6802) AM_WRITE(galaxian_coin_counter_w)
-	AM_RANGE(0x6806, 0x6806) AM_WRITE(MWA8_NOP) //only one 0 at reset
-	AM_RANGE(0x6807, 0x6807) AM_WRITE(MWA8_NOP) //only one 0 at reset
-	AM_RANGE(0x8103, 0x8103) AM_WRITE(MWA8_NOP) //only one 9b at reset
+	AM_RANGE(0x6806, 0x6806) AM_WRITE(MWA8_NOP) /* only one 0 at reset */
+	AM_RANGE(0x6807, 0x6807) AM_WRITE(MWA8_NOP) /* only one 0 at reset */
+	AM_RANGE(0x8103, 0x8103) AM_WRITE(MWA8_NOP) /* only one 9b at reset */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( ozon1_writeport, ADDRESS_SPACE_IO, 8 )
@@ -1122,9 +1101,9 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( bongo, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x5fff) AM_ROM
 	AM_RANGE(0x8000, 0x83ff) AM_RAM
-	AM_RANGE(0x8400, 0x87ff) AM_WRITE(MWA8_NOP) // not used
+	AM_RANGE(0x8400, 0x87ff) AM_WRITE(MWA8_NOP) /* not used */
 	AM_RANGE(0x9000, 0x93ff) AM_READWRITE(MRA8_RAM, galaxian_videoram_w) AM_BASE(&galaxian_videoram)
-	AM_RANGE(0x9400, 0x97ff) AM_WRITE(MWA8_NOP) // not used
+	AM_RANGE(0x9400, 0x97ff) AM_WRITE(MWA8_NOP) /* not used */
 	AM_RANGE(0x9800, 0x983f) AM_READWRITE(MRA8_RAM, galaxian_attributesram_w) AM_BASE(&galaxian_attributesram)
 	AM_RANGE(0x9840, 0x985f) AM_RAM AM_BASE(&galaxian_spriteram) AM_SIZE(&galaxian_spriteram_size)
 	AM_RANGE(0x9860, 0x987f) AM_RAM AM_BASE(&galaxian_bulletsram) AM_SIZE(&galaxian_bulletsram_size)
@@ -1170,7 +1149,7 @@ static ADDRESS_MAP_START( hunchbkg, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( hunchbkg_io, ADDRESS_SPACE_IO, 8 )
-	AM_RANGE(S2650_DATA_PORT,  S2650_DATA_PORT) AM_READ(MRA8_NOP) // not used
+	AM_RANGE(S2650_DATA_PORT,  S2650_DATA_PORT) AM_READ(MRA8_NOP) /* not used */
 	AM_RANGE(S2650_SENSE_PORT, S2650_SENSE_PORT) AM_READ(input_port_3_r)
 ADDRESS_MAP_END
 
@@ -1210,8 +1189,10 @@ static ADDRESS_MAP_START( racknrol, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x1606, 0x1606) AM_MIRROR(0x6000) AM_WRITE(galaxian_flip_screen_x_w)
 	AM_RANGE(0x1607, 0x1607) AM_MIRROR(0x6000) AM_WRITE(galaxian_flip_screen_y_w)
 	AM_RANGE(0x1680, 0x1680) AM_MIRROR(0x6000) AM_READNOP
-//  AM_RANGE(0x1700, 0x1700) AM_MIRROR(0x6000) AM_READ(trvchlng_question_r)
-//  AM_RANGE(0x1701, 0x1703) AM_MIRROR(0x6000) AM_READ(trvchlng_question_w)
+/*
+ * AM_RANGE(0x1700, 0x1700) AM_MIRROR(0x6000) AM_READ(trvchlng_question_r)
+ * AM_RANGE(0x1701, 0x1703) AM_MIRROR(0x6000) AM_READ(trvchlng_question_w)
+ */
 	AM_RANGE(0x1800, 0x1bff) AM_MIRROR(0x6000) AM_WRITE(galaxian_videoram_w) AM_BASE(&galaxian_videoram)
 	AM_RANGE(0x1c00, 0x1fff) AM_MIRROR(0x6000) AM_RAM
 	AM_RANGE(0x2000, 0x2fff) AM_ROM
@@ -1518,7 +1499,7 @@ GTEIKOB_COMMON
 	PORT_DIPNAME( 0x01, 0x00, DEF_STR( Bonus_Life ) )
 	PORT_DIPSETTING(    0x00, "7000" )
 	PORT_DIPSETTING(    0x01, DEF_STR( None ) )
-	PORT_DIPNAME( 0x02, 0x00, DEF_STR( Unused ) )		// Not read due to code at 0x012b
+	PORT_DIPNAME( 0x02, 0x00, DEF_STR( Unused ) )		/* Not read due to code at 0x012b */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( On ) )
 	PORT_DIPNAME( 0x04, 0x00, DEF_STR( Lives ) )
@@ -1537,7 +1518,7 @@ GTEIKOB_COMMON
 	PORT_DIPNAME( 0x01, 0x00, DEF_STR( Bonus_Life ) )
 	PORT_DIPSETTING(    0x00, "7000" )
 	PORT_DIPSETTING(    0x01, DEF_STR( None ) )
-	PORT_DIPNAME( 0x02, 0x00, DEF_STR( Unused ) )		// Not read due to code at 0x012b
+	PORT_DIPNAME( 0x02, 0x00, DEF_STR( Unused ) )		/* Not read due to code at 0x012b */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( On ) )
 	PORT_DIPNAME( 0x04, 0x00, DEF_STR( Lives ) )
@@ -1644,7 +1625,7 @@ INPUT_PORTS_START( warofbug )
 	PORT_DIPNAME( 0xc0, 0x00, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x80, DEF_STR( 2C_1C ) )
+/* PORT_DIPSETTING(    0x80, DEF_STR( 2C_1C ) ) */
 	PORT_DIPSETTING(    0xc0, DEF_STR( Free_Play ) )
 
 	PORT_START_TAG("DSW0")
@@ -1700,7 +1681,7 @@ INPUT_PORTS_START( exodus )
 	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_BUTTON1 )
 	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_UNUSED )
 	PORT_SERVICE( 0x40, IP_ACTIVE_HIGH )
-	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_UNUSED )		// Not tested due to code removed at 0x1901 and 0x191a
+	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_UNUSED )		/* Not tested due to code removed at 0x1901 and 0x191a */
 
 	PORT_START_TAG("IN1")
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_START1 )
@@ -1720,7 +1701,7 @@ INPUT_PORTS_START( exodus )
 	PORT_DIPNAME( 0x01, 0x00, DEF_STR( Bonus_Life ) )
 	PORT_DIPSETTING(    0x00, "7000" )
 	PORT_DIPSETTING(    0x01, DEF_STR( None ) )
-	PORT_DIPNAME( 0x02, 0x00, DEF_STR( Unused ) )		// Not read due to code at 0x012b
+	PORT_DIPNAME( 0x02, 0x00, DEF_STR( Unused ) )		/* Not read due to code at 0x012b */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( On ) )
 	PORT_DIPNAME( 0x04, 0x00, DEF_STR( Lives ) )
@@ -2078,9 +2059,9 @@ INPUT_PORTS_START( orbitron )
 	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_COCKTAIL
 	PORT_DIPNAME( 0x60, 0x40, DEF_STR( Coinage ) )		/* Routine at 0x00e1 */
 	PORT_DIPSETTING(    0x00, "A 2C/1C  B 1C/3C" )
-//  PORT_DIPSETTING(    0x20, "A 2C/1C  B 1C/3C" )
+/* PORT_DIPSETTING(    0x20, "A 2C/1C  B 1C/3C" ) */
 	PORT_DIPSETTING(    0x40, "A 1C/1C  B 1C/6C" )
-//  PORT_DIPSETTING(    0x60, "A 1C/1C  B 1C/6C" )
+/* PORT_DIPSETTING(    0x60, "A 1C/1C  B 1C/6C" ) */
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP ) PORT_8WAY PORT_COCKTAIL
 
 	PORT_START_TAG("DSW0")
@@ -2327,9 +2308,11 @@ INPUT_PORTS_START( mooncrsg )
 	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Bonus_Life ) )
 	PORT_DIPSETTING(    0x00, "30000" )
 	PORT_DIPSETTING(    0x40, "50000" )
-//  PORT_DIPNAME( 0x80, 0x80, DEF_STR( Language ) )         Always 'English' due to code at 0x2f77
-//  PORT_DIPSETTING(    0x80, DEF_STR( English ) )
-//  PORT_DIPSETTING(    0x00, DEF_STR( English ) )
+/*
+ * PORT_DIPNAME( 0x80, 0x80, DEF_STR( Language ) )         Always 'English' due to code at 0x2f77
+ * PORT_DIPSETTING(    0x80, DEF_STR( English ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( English ) )
+ */
 
 	PORT_START_TAG("DSW")
 	PORT_DIPNAME( 0x03, 0x00, DEF_STR( Coin_A ) )
@@ -2354,12 +2337,14 @@ MOON_IN0
 	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_UNUSED )		/* Not read due to code at 0x2b1c and 0x3306 */
 	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_UNUSED )		/* Not read due to code at 0x2b1c and 0x3306 */
 	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_UNUSED )
-//  PORT_DIPNAME( 0x40, 0x00, DEF_STR( Bonus_Life ) )   Always '50000' due to code at 0x2f68
-//  PORT_DIPSETTING(    0x00, "30000" )
-//  PORT_DIPSETTING(    0x40, "50000" )
-//  PORT_DIPNAME( 0x80, 0x80, DEF_STR( Language ) )         Always 'English' due to code at 0x2f53
-//  PORT_DIPSETTING(    0x80, DEF_STR( English ) )
-//  PORT_DIPSETTING(    0x00, DEF_STR( Japanese ) )
+/*
+ * PORT_DIPNAME( 0x40, 0x00, DEF_STR( Bonus_Life ) )   Always '50000' due to code at 0x2f68
+ * PORT_DIPSETTING(    0x00, "30000" )
+ * PORT_DIPSETTING(    0x40, "50000" )
+ * PORT_DIPNAME( 0x80, 0x80, DEF_STR( Language ) )         Always 'English' due to code at 0x2f53
+ * PORT_DIPSETTING(    0x80, DEF_STR( English ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( Japanese ) )
+ */
 
 	PORT_START_TAG("DSW")
 	PORT_DIPNAME( 0x03, 0x00, DEF_STR( Coin_A ) )
@@ -2392,11 +2377,13 @@ MOON_IN0
 	PORT_DIPSETTING(    0x00, DEF_STR( Japanese ) )
 
 	PORT_START_TAG("DSW")
-//  PORT_DIPNAME( 0x03, 0x00, DEF_STR( Coin_A ) )       Not used due to code at 0x01c0
-//  PORT_DIPSETTING(    0x03, DEF_STR( 4C_1C ) )
-//  PORT_DIPSETTING(    0x02, DEF_STR( 3C_1C ) )
-//  PORT_DIPSETTING(    0x01, DEF_STR( 2C_1C ) )
-//  PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
+/*
+ * PORT_DIPNAME( 0x03, 0x00, DEF_STR( Coin_A ) )       Not used due to code at 0x01c0
+ * PORT_DIPSETTING(    0x03, DEF_STR( 4C_1C ) )
+ * PORT_DIPSETTING(    0x02, DEF_STR( 3C_1C ) )
+ * PORT_DIPSETTING(    0x01, DEF_STR( 2C_1C ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
+ */
 	PORT_DIPNAME( 0x0c, 0x00, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( 1C_2C ) )
@@ -2417,9 +2404,11 @@ MOON_IN0
 	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Bonus_Life ) )
 	PORT_DIPSETTING(    0x00, "30000" )
 	PORT_DIPSETTING(    0x40, "50000" )
-//  PORT_DIPNAME( 0x80, 0x80, DEF_STR( Language ) )         Always 'English' due to code at 0x2f53
-//  PORT_DIPSETTING(    0x80, DEF_STR( English ) )
-//  PORT_DIPSETTING(    0x00, DEF_STR( Japanese ) )
+/*
+ * PORT_DIPNAME( 0x80, 0x80, DEF_STR( Language ) )         Always 'English' due to code at 0x2f53
+ * PORT_DIPSETTING(    0x80, DEF_STR( English ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( Japanese ) )
+ */
 
 	PORT_START_TAG("DSW")
 	PORT_DIPNAME( 0x03, 0x00, DEF_STR( Coin_B ) )
@@ -2452,11 +2441,13 @@ MOON_IN0
 	PORT_DIPSETTING(    0x00, DEF_STR( Japanese ) )
 
 	PORT_START_TAG("DSW")
-//  PORT_DIPNAME( 0x03, 0x00, DEF_STR( Coin_A ) )       Not used due to code at 0x01c0
-//  PORT_DIPSETTING(    0x03, DEF_STR( 4C_1C ) )
-//  PORT_DIPSETTING(    0x02, DEF_STR( 3C_1C ) )
-//  PORT_DIPSETTING(    0x01, DEF_STR( 2C_1C ) )
-//  PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
+/*
+ * PORT_DIPNAME( 0x03, 0x00, DEF_STR( Coin_A ) )       Not used due to code at 0x01c0
+ * PORT_DIPSETTING(    0x03, DEF_STR( 4C_1C ) )
+ * PORT_DIPSETTING(    0x02, DEF_STR( 3C_1C ) )
+ * PORT_DIPSETTING(    0x01, DEF_STR( 2C_1C ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
+ */
 	PORT_DIPNAME( 0x0c, 0x00, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( 1C_2C ) )
@@ -2487,15 +2478,19 @@ MOON_IN0
 	PORT_DIPSETTING(    0x02, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
-//  PORT_DIPNAME( 0x0c, 0x00, DEF_STR( Coin_B ) )       Not used due to code at 0x01c0,
-//  PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )        but "Free Play" is checked
-//  PORT_DIPSETTING(    0x04, DEF_STR( 1C_2C ) )
-//  PORT_DIPSETTING(    0x08, DEF_STR( 1C_3C ) )
-//  PORT_DIPSETTING(    0x0c, DEF_STR( Free_Play ) )
+/*
+ * PORT_DIPNAME( 0x0c, 0x00, DEF_STR( Coin_B ) )       Not used due to code at 0x01c0,
+ * PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )        but "Free Play" is checked
+ * PORT_DIPSETTING(    0x04, DEF_STR( 1C_2C ) )
+ * PORT_DIPSETTING(    0x08, DEF_STR( 1C_3C ) )
+ * PORT_DIPSETTING(    0x0c, DEF_STR( Free_Play ) )
+ */
 	PORT_DIPNAME( 0x0c, 0x00, DEF_STR( Free_Play ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-//  PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
-//  PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
+/*
+ * PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
+ */
 	PORT_DIPSETTING(    0x0c, DEF_STR( On ) )
 	PORT_BIT( 0xf0, IP_ACTIVE_HIGH, IPT_UNUSED )
 INPUT_PORTS_END
@@ -2532,9 +2527,11 @@ INPUT_PORTS_START( mooncrgx )
 	PORT_DIPNAME( 0x02, 0x00, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( On ) )
-//  PORT_DIPNAME( 0x04, 0x04, DEF_STR( Language ) )         Always 'English' due to code removed at 0x2f4b
-//  PORT_DIPSETTING(    0x04, DEF_STR( English ) )
-//  PORT_DIPSETTING(    0x00, DEF_STR( Japanese ) )
+/*
+ * PORT_DIPNAME( 0x04, 0x04, DEF_STR( Language ) )         Always 'English' due to code removed at 0x2f4b
+ * PORT_DIPSETTING(    0x04, DEF_STR( English ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( Japanese ) )
+ */
 	PORT_DIPNAME( 0x08, 0x00, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Upright ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( Cocktail ) )
@@ -2729,9 +2726,11 @@ INPUT_PORTS_END
 INPUT_PORTS_START( kingball )
 GAL_IN0
 	/* Relating to above port:Hack? - possibly multiplexed via writes to $b003 */
-	//PORT_DIPNAME( 0x80, 0x80, "Speech" )
-	//PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-	//PORT_DIPSETTING(    0x80, DEF_STR( On ) )
+	/*
+	 * PORT_DIPNAME( 0x80, 0x80, "Speech" )
+	 * PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
+	 * PORT_DIPSETTING(    0x80, DEF_STR( On ) )
+	 */
 
 	PORT_START_TAG("IN1")
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_START1 )
@@ -2768,7 +2767,7 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( scorpnmc )
 	PORT_START_TAG("IN0")      /* 0xa000 */
-	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_SERVICE1 )		// COIN2? (it ALWAYS adds 1 credit)
+	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_SERVICE1 )		/* COIN2? (it ALWAYS adds 1 credit) */
 	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_COIN1 )
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_8WAY
 	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY
@@ -2784,7 +2783,7 @@ INPUT_PORTS_START( scorpnmc )
 	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_COCKTAIL
 	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP ) PORT_8WAY PORT_COCKTAIL
 	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_COCKTAIL
-	PORT_DIPNAME( 0xc0, 0x40, DEF_STR( Difficulty ) )	// Check code at 0x0118
+	PORT_DIPNAME( 0xc0, 0x40, DEF_STR( Difficulty ) )	/* Check code at 0x0118 */
 	PORT_DIPSETTING(	0x00, DEF_STR( Easy ) )
 	PORT_DIPSETTING(	0x40, DEF_STR( Normal ) )
 	PORT_DIPSETTING(	0x80, DEF_STR( Hard ) )
@@ -2793,7 +2792,7 @@ INPUT_PORTS_START( scorpnmc )
 	PORT_START_TAG("DSW0")      /* DSW0? - 0xb001 */
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_UNUSED )
 	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_UNUSED )
-	PORT_DIPNAME( 0x0c, 0x04, DEF_STR( Lives ) )		// Check code at 0x00eb
+	PORT_DIPNAME( 0x0c, 0x04, DEF_STR( Lives ) )		/* Check code at 0x00eb */
 	PORT_DIPSETTING(	0x00, "2" )
 	PORT_DIPSETTING(	0x04, "3" )
 	PORT_DIPSETTING(	0x08, "4" )
@@ -2804,7 +2803,7 @@ INPUT_PORTS_START( scorpnmc )
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_UNUSED )
 
 	PORT_START_TAG("DSW1")      /* DSW1? - 0xb002 */
-	PORT_DIPNAME( 0x01, 0x00, DEF_STR( Cabinet ) )		// Check code at 0x00fe
+	PORT_DIPNAME( 0x01, 0x00, DEF_STR( Cabinet ) )		/* Check code at 0x00fe */
 	PORT_DIPSETTING(	0x00, DEF_STR( Upright ) )
 	PORT_DIPSETTING(	0x01, DEF_STR( Cocktail ) )
 	PORT_DIPNAME( 0x06, 0x02, DEF_STR( Coinage ) )
@@ -2826,7 +2825,7 @@ INPUT_PORTS_START( frogg )
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_4WAY
 	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_4WAY
 	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP ) PORT_4WAY
-	PORT_BIT( 0x20, IP_ACTIVE_LOW,  IPT_SPECIAL )		// See notes
+	PORT_BIT( 0x20, IP_ACTIVE_LOW,  IPT_SPECIAL )		/* See notes */
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN ) PORT_4WAY PORT_COCKTAIL
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN ) PORT_4WAY
 
@@ -2836,7 +2835,7 @@ INPUT_PORTS_START( frogg )
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_4WAY PORT_COCKTAIL
 	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_4WAY PORT_COCKTAIL
 	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP ) PORT_4WAY PORT_COCKTAIL
-	PORT_BIT( 0x20, IP_ACTIVE_LOW,  IPT_SPECIAL )		// See notes
+	PORT_BIT( 0x20, IP_ACTIVE_LOW,  IPT_SPECIAL )		/* See notes */
 	PORT_DIPNAME( 0xc0, 0xc0, DEF_STR( Lives ) )
 	PORT_DIPSETTING(	0xc0, "3" )
 	PORT_DIPSETTING(	0x40, "5" )
@@ -2844,15 +2843,15 @@ INPUT_PORTS_START( frogg )
 	PORT_DIPSETTING(	0x00, "255 (Cheat)")
 
 	PORT_START_TAG("DSW0")
-	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Cabinet ) )		// also affects coinage (see 'res' intruction at 0x3084)
+	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Cabinet ) )		/* also affects coinage (see 'res' intruction at 0x3084) */
 	PORT_DIPSETTING(	0x01, DEF_STR( Upright ) )
 	PORT_DIPSETTING(	0x00, DEF_STR( Cocktail ) )
-	PORT_DIPNAME( 0x02, 0x00, DEF_STR( Unused ) )		// not tested due to code at 0x3084
+	PORT_DIPNAME( 0x02, 0x00, DEF_STR( Unused ) )		/* not tested due to code at 0x3084 */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( On ) )
-	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Coinage ) )		// when "Cabinet" Dip Switch set to "Upright"
-	PORT_DIPSETTING(    0x00, DEF_STR( 2C_1C ) )		// "A 1/1 B 1/6" if "Cabinet" Dip Switch set to "Cocktail"
-	PORT_DIPSETTING(    0x04, DEF_STR( 1C_1C ) )		// "A 2/1 B 1/3" if "Cabinet" Dip Switch set to "Cocktail"
+	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Coinage ) )		/* when "Cabinet" Dip Switch set to "Upright" */
+	PORT_DIPSETTING(    0x00, DEF_STR( 2C_1C ) )		/* "A 1/1 B 1/6" if "Cabinet" Dip Switch set to "Cocktail" */
+	PORT_DIPSETTING(    0x04, DEF_STR( 1C_1C ) )		/* "A 2/1 B 1/3" if "Cabinet" Dip Switch set to "Cocktail" */
 	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_UNUSED )
 	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_UNUSED )
 	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_UNUSED )
@@ -2880,13 +2879,13 @@ INPUT_PORTS_START( 4in1 )
 	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_COCKTAIL
 	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_COCKTAIL
 	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_COCKTAIL
-	PORT_BIT( 0xc0, IP_ACTIVE_HIGH, IPT_SPECIAL )	// See fake ports
+	PORT_BIT( 0xc0, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* See fake ports */
 
 	PORT_START_TAG("DSW0")
-	PORT_BIT( 0x3b, IP_ACTIVE_HIGH, IPT_SPECIAL )	// See fake ports
+	PORT_BIT( 0x3b, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* See fake ports */
 	PORT_DIPNAME( 0x04, 0x00, DEF_STR( Lives ) )
-	PORT_DIPSETTING(    0x00, "3" )			// 2 when continue (Scramble PT2)
-	PORT_DIPSETTING(    0x04, "5" )			// 2 when continue (Scramble PT2)
+	PORT_DIPSETTING(    0x00, "3" )			/* 2 when continue (Scramble PT2) */
+	PORT_DIPSETTING(    0x04, "5" )			/* 2 when continue (Scramble PT2) */
 	PORT_BIT( 0xc0, IP_ACTIVE_HIGH, IPT_UNUSED )
 
 	PORT_START_TAG("FAKE1")      /* The Ghost Muncher PT3 - FAKE DSW0 (bits 0 to 5) and IN1 (bits 6 and 7) */
@@ -2895,16 +2894,18 @@ INPUT_PORTS_START( 4in1 )
 	PORT_DIPSETTING(    0x02, "15000" )
 	PORT_DIPSETTING(    0x03, "20000" )
 	PORT_DIPSETTING(    0x00, DEF_STR( None ) )
-	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_SPECIAL )	// Lives
-//  PORT_DIPNAME( 0x08, 0x00, DEF_STR( Unused ) )
-//  PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-//  PORT_DIPSETTING(    0x08, DEF_STR( On ) )
-//  PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unused ) )
-//  PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-//  PORT_DIPSETTING(    0x10, DEF_STR( On ) )
-//  PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unused ) )
-//  PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-//  PORT_DIPSETTING(    0x20, DEF_STR( On ) )
+	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* Lives */
+/*
+ * PORT_DIPNAME( 0x08, 0x00, DEF_STR( Unused ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x08, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unused ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x10, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unused ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x20, DEF_STR( On ) )
+ */
 	PORT_DIPNAME( 0xc0, 0x00, "Coinage (GM PT3)" )
 	PORT_DIPSETTING(    0x40, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
@@ -2912,20 +2913,22 @@ INPUT_PORTS_START( 4in1 )
 	PORT_DIPSETTING(    0xc0, DEF_STR( Free_Play ) )
 
 	PORT_START_TAG("FAKE2")      /* Scramble PT2 - FAKE DSW0 (bits 0 to 5) and IN1 (bits 6 and 7) */
-//  PORT_DIPNAME( 0x01, 0x00, DEF_STR( Unused ) )
-//  PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-//  PORT_DIPSETTING(    0x01, DEF_STR( On ) )
-//  PORT_DIPNAME( 0x02, 0x00, DEF_STR( Unused ) )
-//  PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-//  PORT_DIPSETTING(    0x02, DEF_STR( On ) )
-	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_SPECIAL )	// Lives
+/*
+ * PORT_DIPNAME( 0x01, 0x00, DEF_STR( Unused ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x01, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x02, 0x00, DEF_STR( Unused ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x02, DEF_STR( On ) )
+ */
+	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* Lives */
 	PORT_DIPNAME( 0x08, 0x00, "Allow Continue (S PT2)" )
 	PORT_DIPSETTING(    0x08, DEF_STR( No ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Yes ) )
-	PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unknown ) )	// Scramble PT2 - Check code at 0x00c2
+	PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unknown ) )	/* Scramble PT2 - Check code at 0x00c2 */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( On ) )
-	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unknown ) )	// Scramble PT2 - Check code at 0x00cc
+	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unknown ) )	/* Scramble PT2 - Check code at 0x00cc */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( On ) )
 	PORT_DIPNAME( 0xc0, 0x00, "Coinage (S PT2)" )
@@ -2940,43 +2943,49 @@ INPUT_PORTS_START( 4in1 )
 	PORT_DIPSETTING(    0x02, "5000" )
 	PORT_DIPSETTING(    0x03, "7000" )
 	PORT_DIPSETTING(    0x00, DEF_STR( None ) )
-	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_SPECIAL )	// Lives
-//  PORT_DIPNAME( 0x08, 0x00, DEF_STR( Unused ) )
-//  PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-//  PORT_DIPSETTING(    0x08, DEF_STR( On ) )
-//  PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unused ) )
-//  PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-//  PORT_DIPSETTING(    0x10, DEF_STR( On ) )
-//  PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unused ) )
-//  PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-//  PORT_DIPSETTING(    0x20, DEF_STR( On ) )
+	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* Lives */
+/*
+ * PORT_DIPNAME( 0x08, 0x00, DEF_STR( Unused ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x08, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unused ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x10, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unused ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x20, DEF_STR( On ) )
+ */
 	PORT_DIPNAME( 0xc0, 0x00, "Coinage (G PT5)" )
 	PORT_DIPSETTING(    0x40, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x80, DEF_STR( 1C_1C ) )
+/* PORT_DIPSETTING(    0x80, DEF_STR( 1C_1C ) ) */
 	PORT_DIPSETTING(    0xc0, DEF_STR( Free_Play ) )
 
 	PORT_START_TAG("FAKE4")      /* Galactic Convoy - FAKE DSW0 (bits 0 to 5) and IN1 (bits 6 and 7) */
 	PORT_DIPNAME( 0x01, 0x00, "Bonus Life (GC)" )
 	PORT_DIPSETTING(    0x00, "50000" )
 	PORT_DIPSETTING(    0x01, "80000" )
-//  PORT_DIPNAME( 0x02, 0x00, DEF_STR( Unused ) )
-//  PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-//  PORT_DIPSETTING(    0x02, DEF_STR( On ) )
-	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_SPECIAL )	// Lives
-//  PORT_DIPNAME( 0x08, 0x00, DEF_STR( Unused ) )
-//  PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-//  PORT_DIPSETTING(    0x08, DEF_STR( On ) )
-//  PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unused ) )
-//  PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-//  PORT_DIPSETTING(    0x10, DEF_STR( On ) )
-//  PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unused ) )
-//  PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-//  PORT_DIPSETTING(    0x20, DEF_STR( On ) )
+/*
+ * PORT_DIPNAME( 0x02, 0x00, DEF_STR( Unused ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x02, DEF_STR( On ) )
+ */
+	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* Lives */
+/*
+ * PORT_DIPNAME( 0x08, 0x00, DEF_STR( Unused ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x08, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unused ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x10, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unused ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x20, DEF_STR( On ) )
+ */
 	PORT_DIPNAME( 0xc0, 0x00, "Coinage (GC)" )
 	PORT_DIPSETTING(    0x40, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x80, DEF_STR( 2C_1C ) )    // 1 credit for 1st coin !
+/* PORT_DIPSETTING(    0x80, DEF_STR( 2C_1C ) )    // 1 credit for 1st coin ! */
 	PORT_DIPSETTING(    0xc0, DEF_STR( Free_Play ) )
 INPUT_PORTS_END
 
@@ -3023,7 +3032,7 @@ INPUT_PORTS_START( bagmanmc )
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Bonus_Life ) )
 	PORT_DIPSETTING(	0x40, "30000" )
 	PORT_DIPSETTING(	0x00, "40000" )
-	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Unknown ) )	// Check code at 0x2d78 and 0x2e6b
+	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Unknown ) )	/* Check code at 0x2d78 and 0x2e6b */
 	PORT_DIPSETTING(	0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(	0x80, DEF_STR( On ) )
 INPUT_PORTS_END
@@ -3116,7 +3125,7 @@ INPUT_PORTS_START( rockclim )
 	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_JOYSTICKRIGHT_RIGHT ) PORT_8WAY
 	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_JOYSTICKRIGHT_UP ) PORT_8WAY
 	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_JOYSTICKRIGHT_DOWN ) PORT_8WAY
-	PORT_DIPNAME( 0x40, 0x40, "Unknown 1" ) //code at $7713
+	PORT_DIPNAME( 0x40, 0x40, "Unknown 1" ) /* code at $7713 */
 	PORT_DIPSETTING(    0x00, "0" )
 	PORT_DIPSETTING(    0x40, "1" )
 
@@ -3127,7 +3136,7 @@ INPUT_PORTS_START( rockclim )
 	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_JOYSTICKLEFT_RIGHT  ) PORT_8WAY
 	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_JOYSTICKLEFT_UP ) PORT_8WAY
 	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_JOYSTICKLEFT_DOWN ) PORT_8WAY
-	PORT_DIPNAME( 0x40, 0x40, "Unknown 2" ) //code at $7720
+	PORT_DIPNAME( 0x40, 0x40, "Unknown 2" ) /* code at $7720 */
 	PORT_DIPSETTING(    0x00, "3" )
 	PORT_DIPSETTING(    0x40, "5" )
 	PORT_DIPNAME( 0x80, 0x80, "Coin Slots" )
@@ -3180,11 +3189,9 @@ INPUT_PORTS_START( rockclim )
 INPUT_PORTS_END
 
 /*
-
-Game bug:
-- you can insert 99 credits 3 times consecutively, then it resets
-
-*/
+ * Game bug:
+ * - you can insert 99 credits 3 times consecutively, then it resets
+ */
 INPUT_PORTS_START( ozon1 )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -3215,7 +3222,7 @@ INPUT_PORTS_START( ozon1 )
 	PORT_DIPSETTING(    0x01, DEF_STR( On ) )
 	PORT_DIPNAME( 0x06, 0x00, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x00, "A 1C/1C  B 2C/1C" )
-	PORT_DIPSETTING(    0x02, "A 1C-2C  B ?C/?C" ) // when you insert a coin with COIN2 it starts an infinite loop
+	PORT_DIPSETTING(    0x02, "A 1C-2C  B ?C/?C" ) /* when you insert a coin with COIN2 it starts an infinite loop */
 	PORT_DIPSETTING(    0x04, "A 1C-3C  B 3C/1C" )
 	PORT_DIPSETTING(    0x06, "A 1C-4C  B 4C/1C" )
 	PORT_DIPNAME( 0x08, 0x00, DEF_STR( Unknown ) )
@@ -3414,7 +3421,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( bongo )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_COIN1 )
-	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_UNKNOWN ) // coin? it jumps to an unmapped area at $C003
+	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_UNKNOWN ) /* coin? it jumps to an unmapped area at $C003 */
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT )
 	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT )
 	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_UNKNOWN )
@@ -3709,7 +3716,7 @@ INPUT_PORTS_START( trvchlng )
 INPUT_PORTS_END
 
 INPUT_PORTS_START( luctoday )
-   PORT_START_TAG("IN0") //These inputs are clearly wrong, they need a full test
+   PORT_START_TAG("IN0") /* These inputs are clearly wrong, they need a full test */
    PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_COIN1 )
    PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_UNKNOWN )
    PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT )PORT_2WAY PORT_NAME("Add Credit to Bet")
@@ -4105,7 +4112,7 @@ static const gfx_layout rockclim_charlayout =
 {
 	8,8,
 	256,
-	4,//?
+	4, /* ? */
 	{ 4, 0,4096*8+4,4096*8 },
 	{ 3, 2, 1, 0,11 ,10, 9, 8 },
 	{ 0*8*2, 1*8*2, 2*8*2, 3*8*2, 4*8*2, 5*8*2, 6*8*2, 7*8*2 },
@@ -4749,12 +4756,6 @@ static MACHINE_DRIVER_START( racknrol )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 static const gfx_layout monsterz_charlayout =
 {
 	8,8,
@@ -4972,10 +4973,10 @@ ROM_END
 
 ROM_START( moonaln )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 ) /* 64k for code */
-	ROM_LOAD( "galx.u",       0x0000, 0x0800, CRC(79e4007d) SHA1(d55050498a670d1c022ba3caad34f8fcaccf4a30) ) // prg1.bin
+	ROM_LOAD( "galx.u",       0x0000, 0x0800, CRC(79e4007d) SHA1(d55050498a670d1c022ba3caad34f8fcaccf4a30) ) /* prg1.bin */
 	ROM_LOAD( "prg2.bin",     0x0800, 0x0800, CRC(59580b30) SHA1(e659426ad8c4e5e10a7cdd07d8b4fea93f875026) )
 	ROM_LOAD( "prg3.bin",     0x1000, 0x0800, CRC(b64e9d12) SHA1(3b07902ea61388f54c03d65082e78dfc0fa8d3d2) )
-	ROM_LOAD( "superg.y",     0x1800, 0x0800, CRC(9463f753) SHA1(d9cb35c19aafec43d08b048bbe2337a790f6ba9d) ) // prg4.bin
+	ROM_LOAD( "superg.y",     0x1800, 0x0800, CRC(9463f753) SHA1(d9cb35c19aafec43d08b048bbe2337a790f6ba9d) ) /* prg4.bin */
 	ROM_LOAD( "prg5.bin",     0x2000, 0x0800, CRC(8bb78987) SHA1(5f24dba0bb31fc8bda5bf570d568472befc4d740) )
 
 	ROM_REGION( 0x1000, REGION_GFX1, ROMREGION_DISPOSE )
@@ -5170,15 +5171,17 @@ ROM_START( pisces )
 	ROM_LOAD( "p6.bin",       0x2800, 0x0800, CRC(5ab2822f) SHA1(bbcac3aab943dd9b173de11ddf02ff75d16b1582) )
 
 	ROM_REGION( 0x2000, REGION_GFX1, ROMREGION_DISPOSE )
-//  ROM_LOAD( "pisces.1j",    0x0000, 0x1000, CRC(2dba9e0e) )
-//  ROM_LOAD( "pisces.1k",    0x1000, 0x1000, CRC(cdc5aa26) )
+/*
+ * ROM_LOAD( "pisces.1j",    0x0000, 0x1000, CRC(2dba9e0e) )
+ * ROM_LOAD( "pisces.1k",    0x1000, 0x1000, CRC(cdc5aa26) )
+ */
 	ROM_LOAD( "g09.bin",      0x0000, 0x0800, CRC(9503a23a) SHA1(23848de56841dd1de9ef74d5a9c981c784098175) )
 	ROM_LOAD( "g11.bin",      0x0800, 0x0800, CRC(0adfc3fe) SHA1(a4da488632d9906066db45ae62747caf5ffbf2d8) )
 	ROM_LOAD( "g10.bin",      0x1000, 0x0800, CRC(3e61f849) SHA1(efa0059bc843af0c3bb94f4bc0a8286ca5069179) )
 	ROM_LOAD( "g12.bin",      0x1800, 0x0800, CRC(7130e9eb) SHA1(e6bb7a9b4f2fc001296e1060d0671b7a88599c8b) )
 
 	ROM_REGION( 0x0020, REGION_PROMS, 0 )
-	ROM_LOAD( "colour.bin",   0x0000, 0x0020, CRC(57a45057) SHA1(d4ec6a54f72640e5b485aa59e206c090e67ff640) )	// same as checkman.clr
+	ROM_LOAD( "colour.bin",   0x0000, 0x0020, CRC(57a45057) SHA1(d4ec6a54f72640e5b485aa59e206c090e67ff640) )	/* same as checkman.clr */
 ROM_END
 
 ROM_START( piscesb )
@@ -5191,16 +5194,17 @@ ROM_START( piscesb )
 	ROM_LOAD( "p6.bin",       0x2800, 0x0800, CRC(5ab2822f) SHA1(bbcac3aab943dd9b173de11ddf02ff75d16b1582) )
 
 	ROM_REGION( 0x2000, REGION_GFX1, ROMREGION_DISPOSE )
-//  ROM_LOAD( "pisces.1j",    0x0000, 0x1000, CRC(2dba9e0e) )
-//  ROM_LOAD( "pisces.1k",    0x1000, 0x1000, CRC(cdc5aa26) )
+/*
+ * ROM_LOAD( "pisces.1j",    0x0000, 0x1000, CRC(2dba9e0e) )
+ * ROM_LOAD( "pisces.1k",    0x1000, 0x1000, CRC(cdc5aa26) )
+ */
 	ROM_LOAD( "g09.bin",      0x0000, 0x0800, CRC(9503a23a) SHA1(23848de56841dd1de9ef74d5a9c981c784098175) )
 	ROM_LOAD( "g11.bin",      0x0800, 0x0800, CRC(0adfc3fe) SHA1(a4da488632d9906066db45ae62747caf5ffbf2d8) )
 	ROM_LOAD( "g10.bin",      0x1000, 0x0800, CRC(3e61f849) SHA1(efa0059bc843af0c3bb94f4bc0a8286ca5069179) )
 	ROM_LOAD( "g12.bin",      0x1800, 0x0800, CRC(7130e9eb) SHA1(e6bb7a9b4f2fc001296e1060d0671b7a88599c8b) )
 
 	ROM_REGION( 0x0020, REGION_PROMS, 0 )
-//  ROM_LOAD( "6331-1j.86",   0x0000, 0x0020, CRC(24652bc4) SHA1(d89575f3749c75dc963317fe451ffeffd9856e4d) ) /* very close to Galaxian */
-	ROM_LOAD( "colour.bin",   0x0000, 0x0020, CRC(57a45057) SHA1(d4ec6a54f72640e5b485aa59e206c090e67ff640) )	// same as checkman.clr
+	ROM_LOAD( "colour.bin",   0x0000, 0x0020, CRC(57a45057) SHA1(d4ec6a54f72640e5b485aa59e206c090e67ff640) )	/* same as checkman.clr */
 ROM_END
 
 ROM_START( omni )
@@ -5619,10 +5623,10 @@ ROM_START( levers )
 
 	ROM_REGION( 0x3000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD( "g95948.n1", 	  0x0000, 0x0800, CRC(d8a0c692) SHA1(dd64623f4072bcb8c528b5b7b95a7bd858b79d6c) )
-							/*0x0800- 0x0fff empty */
+							/* 0x0800- 0x0fff empty */
 	ROM_LOAD( "g95949.s1", 	  0x1000, 0x0800, CRC(3660a552) SHA1(bebfd30f90da55d6d42945717b9b38d5b0c9623a) )
 	ROM_LOAD( "g95946.j1", 	  0x1800, 0x0800, CRC(73b61b2d) SHA1(fdb75eea1778daa6f9c48243361e418044b471f8) )
-							/*0x2000- 0x27ff empty */
+							/* 0x2000- 0x27ff empty */
 	ROM_LOAD( "g95947.m1", 	  0x2800, 0x0800, CRC(72ff67e2) SHA1(dcc12f17a857271c253d06d5ac170b9d6bb6a2bd) )
 
 	ROM_REGION( 0x0020, REGION_PROMS, 0 )
@@ -5733,7 +5737,7 @@ ROM_START( dingoe )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
 	ROM_LOAD( "unk.2b",       0x0000, 0x1000, CRC(0df7ac6d) SHA1(c1d45a7694848e66426c3510d0749c98e51571cb) )
 	ROM_LOAD( "unk.2d",       0x1000, 0x1000, CRC(0881e204) SHA1(4ba59d73e04b5337cfbd68d6a708e7321cb629f1) )
-	ROM_LOAD( "unk.3b",       0x2000, 0x1000, BAD_DUMP CRC(0b6aeab5) SHA1(ebfab3227dd23e3e1802b881a5662f634f86e382) ) // both halves identical (bad?)
+	ROM_LOAD( "unk.3b",       0x2000, 0x1000, BAD_DUMP CRC(0b6aeab5) SHA1(ebfab3227dd23e3e1802b881a5662f634f86e382) ) /* both halves identical (bad?) */
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )	/* 64k for sound code */
 	ROM_LOAD( "unk.1c",       0x0000, 0x0800, CRC(8e354c38) SHA1(87608c1fa55e6fcf482f5d3bcc506a84673719cc) )
@@ -6402,7 +6406,7 @@ ROM_START( bagmanmc )
 
 
 	ROM_REGION( 0x0020, REGION_PROMS, 0 )
-	ROM_LOAD( "bagmanmc.clr", 0x0000, 0x0020, NO_DUMP )	// missing
+	ROM_LOAD( "bagmanmc.clr", 0x0000, 0x0020, NO_DUMP )	/* missing */
 ROM_END
 
 ROM_START( dkongjrm )
@@ -6516,8 +6520,8 @@ ROM_START( vpool )
 	ROM_CONTINUE(             0x3800, 0x0800 )
 
 	ROM_REGION( 0x1000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "hustler.5f", 0x0000, 0x0800, CRC(0bdfad0e) SHA1(8e6f1737604f3801c03fa2e9a5e6a2778b54bae8) ) // vidpoolh.bin
-	ROM_LOAD( "hustler.5h", 0x0800, 0x0800, CRC(8e062177) SHA1(7e52a1669804b6c2f694cfc64b04abc8246bb0c2) ) // vidpoolk.bin
+	ROM_LOAD( "hustler.5f", 0x0000, 0x0800, CRC(0bdfad0e) SHA1(8e6f1737604f3801c03fa2e9a5e6a2778b54bae8) ) /* vidpoolh.bin */
+	ROM_LOAD( "hustler.5h", 0x0800, 0x0800, CRC(8e062177) SHA1(7e52a1669804b6c2f694cfc64b04abc8246bb0c2) ) /* vidpoolk.bin */
 
 	ROM_REGION( 0x0020, REGION_PROMS, 0 )
 	ROM_LOAD( "hustler.clr",  0x0000, 0x0020, CRC(aa1f7f5e) SHA1(311dd17aa11490a1173c76223e4ccccf8ea29850) )
@@ -6701,7 +6705,7 @@ ROM_START( luctoday )
 	ROM_LOAD( "ltchar2.bin", 0x0000, 0x0800, CRC(8cd73bdc) SHA1(6174f7347d2c96f9c5074bc0da5a370c9b07461b))
 	ROM_LOAD( "ltchar1.bin", 0x0800, 0x0800, CRC(b5ba9946) SHA1(7222cbe8c41ca74b214f4dd5439bf69d90f4644e))
 
-	ROM_REGION( 0x0020, REGION_PROMS, 0 )//This may not be the correct prom
+	ROM_REGION( 0x0020, REGION_PROMS, 0 ) /* This may not be the correct prom */
 	ROM_LOAD( "74s288.ch", 0x0000, 0x0020, BAD_DUMP CRC(24652bc4) SHA1(d89575f3749c75dc963317fe451ffeffd9856e4d))
 ROM_END
 
@@ -6859,9 +6863,7 @@ ROM_START( sbhoei )
 	ROM_LOAD( "colrom.bin", 0x0000, 0x0020, CRC(6a0c7d87) SHA1(140335d85c67c75b65689d4e76d29863c209cf32) )
 ROM_END
 
-/*
-    In MAME 0.287.
-*/
+/* In MAME 0.287. */
 
 GAME( 1979, galaxian, 0,        galaxian, galaxian, 0,        ROT90,  "Namco", "Galaxian (Namco set 1)", GAME_SUPPORTS_SAVE )
 GAME( 1979, galaxiaj, galaxian, galaxian, superg,   0,        ROT90,  "Namco", "Galaxian (Namco set 2)", GAME_SUPPORTS_SAVE )
@@ -6960,9 +6962,7 @@ GAME( 1982, monsterz, 0, monsterz, monsterz, monsterz, ORIENTATION_FLIP_X, "Niho
 GAME( 1982, namenayo, 0, namenayo, namenayo, namenayo, ROT0, "Cat's", "Namennayo (Japan)", GAME_SUPPORTS_SAVE )
 GAME( 1980, sbhoei, 0, sbhoei, sbhoei, sbhoei, ROT90, "Hoei", "Space Battle (Hoei, set 1)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE )
 
-/*
-    In HBMAME 0.289.4, not in MAME 0.287.
-*/
+/* In HBMAME 0.289.4, not in MAME 0.287. */
 
 GAME( 2022, pandajump,  0,        galaxian, galaxian, 0,        ROT90,  "Ben Larson", "Panda Jump (set 1)", GAME_SUPPORTS_SAVE )
 GAME( 2022, pandajump2, pandajump,galaxian, galaxian, 0,        ROT90,  "Ben Larson", "Panda Jump (set 2)", GAME_SUPPORTS_SAVE )

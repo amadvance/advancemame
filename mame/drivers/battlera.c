@@ -1,26 +1,24 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/*******************************************************************************
-
-    Battle Rangers                  (c) 1988 Data East Corporation
-    Bloody Wolf                     (c) 1988 Data East USA
-
-    Emulation by Bryan McPhail, mish@tendril.co.uk
-
-    This board is a modified PC-Engine PCB, differences from PC-Engine console:
-
-    Input ports are different (2 dips, 2 joysticks, 1 coin port)
-    _Interface_ to palette chip is different, palette data is the same.
-    Extra sound chips, and extra processor to drive them.
-    Twice as much VRAM.
-
-    Todo:
-    - Priority is wrong for the submarine at the end of level 1.
-    - There seems to be a bug with a stuck note from the YM2203 FM channel
-      at the start of scene 3 and near the ending when your characters are
-      flying over a forest in a helicopter.
-
-**********************************************************************/
+/*
+ * Battle Rangers                  (c) 1988 Data East Corporation
+ * Bloody Wolf                     (c) 1988 Data East USA
+ *
+ * Emulation by Bryan McPhail, mish@tendril.co.uk
+ *
+ * This board is a modified PC-Engine PCB, differences from PC-Engine console:
+ *
+ * Input ports are different (2 dips, 2 joysticks, 1 coin port)
+ * _Interface_ to palette chip is different, palette data is the same.
+ * Extra sound chips, and extra processor to drive them.
+ * Twice as much VRAM.
+ *
+ * Todo:
+ * - Priority is wrong for the submarine at the end of level 1.
+ * - There seems to be a bug with a stuck note from the YM2203 FM channel
+ *   at the start of scene 3 and near the ending when your characters are
+ *   flying over a forest in a helicopter.
+ */
 
 #include "driver.h"
 #include "cpu/h6280/h6280.h"
@@ -43,8 +41,6 @@ WRITE8_HANDLER( HuC6270_debug_w );
 
 static int control_port_select;
 
-/******************************************************************************/
-
 static WRITE8_HANDLER( battlera_sound_w )
 {
 	if (offset==0) {
@@ -52,8 +48,6 @@ static WRITE8_HANDLER( battlera_sound_w )
 		cpunum_set_input_line(1, 0, HOLD_LINE);
 	}
 }
-
-/******************************************************************************/
 
 static WRITE8_HANDLER( control_data_w )
 {
@@ -72,8 +66,6 @@ static READ8_HANDLER( control_data_r )
 
     return 0xff;
 }
-
-/******************************************************************************/
 
 static ADDRESS_MAP_START( battlera_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA8_ROM)
@@ -99,8 +91,6 @@ static ADDRESS_MAP_START( battlera_portwrite, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x00, 0x01) AM_WRITE(HuC6270_register_w)
 	AM_RANGE(0x02, 0x03) AM_WRITE(HuC6270_data_w)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 static WRITE8_HANDLER( YM2203_w )
 {
@@ -149,8 +139,6 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x1ff000, 0x1ff001) AM_WRITE(battlera_adpcm_reset_w)
 	AM_RANGE(0x1ff400, 0x1ff403) AM_WRITE(H6280_irq_status_w)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 INPUT_PORTS_START( battlera )
 	PORT_START_TAG("IN0")  /* Player 1 controls */
@@ -228,8 +216,6 @@ INPUT_PORTS_START( battlera )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
 
-/******************************************************************************/
-
 static const gfx_layout tiles =
 {
 	8,8,
@@ -261,15 +247,11 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/******************************************************************************/
-
 static struct MSM5205interface msm5205_interface =
 {
 	battlera_adpcm_int,/* interrupt function */
 	MSM5205_S48_4B		/* 8KHz            */
 };
-
-/******************************************************************************/
 
 static MACHINE_DRIVER_START( battlera )
 
@@ -313,8 +295,6 @@ static MACHINE_DRIVER_START( battlera )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 0.60)
 MACHINE_DRIVER_END
 
-/******************************************************************************/
-
 ROM_START( bldwolf )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 ) /* Main cpu code */
 	ROM_LOAD( "es00-1.rom", 0x00000, 0x10000, CRC(ff4aa252) SHA1(3c190e49020bb6923abb3f3c2632d3c86443c292) )
@@ -350,8 +330,6 @@ ROM_START( battlera )
 	ROM_REGION( 0x10000, REGION_CPU2, 0 ) /* Sound CPU */
 	ROM_LOAD( "es11.rom",  0x00000, 0x10000, CRC(f5b29c9c) SHA1(44dcdf96f8deb9a29aa9d94a8b9cf91a0ed808d4) )
 ROM_END
-
-/******************************************************************************/
 
 GAME( 1988, battlera, 0,        battlera, battlera,  0,   ROT0, "Data East Corporation", "Battle Rangers (World)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
 GAME( 1988, bldwolf,  battlera, battlera, battlera,  0,   ROT0, "Data East USA", "Bloody Wolf (US)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )

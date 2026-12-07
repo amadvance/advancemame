@@ -350,7 +350,7 @@ static void (*nec_instruction[256])(void) =
     i_pusha,            /* 0x60 */
     i_popa,             /* 0x61 */
     i_chkind,           /* 0x62 */
-    i_brkn,		/* 0x63 */ // brkn - v25+ / 35+ only?
+    i_brkn,		/* 0x63 */ /* brkn - v25+ / 35+ only? */
     i_repnc,		/* 0x64 */
     i_repc,		/* 0x65 */
     i_invalid,		/* 0x66 */

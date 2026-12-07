@@ -1,34 +1,31 @@
 // license:GPL-2.0+
 // copyright-holders:Raphael Nabet
 /*
-	990_tap.c: emulation of a generic ti990 tape controller, for use with
-	TILINE-based TI990 systems (TI990/10, /12, /12LR, /10A, Business system 300
-	and 300A).
-
-	This core will emulate the common feature set found in every tape controller.
-	Most controllers support additional features, but are still compatible with
-	the basic feature set.  I have a little documentation on two specific
-	tape controllers (MT3200 and WD800/WD800A), but I have not tried to emulate
-	controller-specific features.
-
-
-	Long description: see 2234398-9701 and 2306140-9701.
-
-
-	Raphael Nabet 2002
-*/
+ * Emulation of a generic ti990 tape controller, for use with
+ * TILINE-based TI990 systems (TI990/10, /12, /12LR, /10A, Business system 300
+ * and 300A).
+ *
+ * This core will emulate the common feature set found in every tape controller.
+ * Most controllers support additional features, but are still compatible with
+ * the basic feature set.  I have a little documentation on two specific
+ * tape controllers (MT3200 and WD800/WD800A), but I have not tried to emulate
+ * controller-specific features.
+ *
+ * Long description: see 2234398-9701 and 2306140-9701.
+ *
+ * Raphael Nabet 2002
+ */
 /*
-	Image encoding:
-
-
-	2 bytes: record len - little-endian
-	2 bytes: always 0s (length MSBs?)
-	len bytes: data
-	2 bytes: record len - little-endian
-	2 bytes: always 0s (length MSBs?)
-
-	4 0s: EOF mark
-*/
+ * Image encoding:
+ *
+ * 2 bytes: record len - little-endian
+ * 2 bytes: always 0s (length MSBs?)
+ * len bytes: data
+ * 2 bytes: record len - little-endian
+ * 2 bytes: always 0s (length MSBs?)
+ *
+ * 4 0s: EOF mark
+ */
 
 #include "driver.h"
 
@@ -89,14 +86,17 @@ enum
 	w7_tiline_parity_err	= 0x0010,
 	w7_tiline_timing_err	= 0x0008,
 	w7_tiline_timeout_err	= 0x0004,
-	/*w7_format_error		= 0x0002,*/
+	/* w7_format_error		= 0x0002, */
 	w7_tape_error		= 0x0001
 };
 
 static const UINT16 w_mask[8] =
 {
-	0x000f,		/* Controllers should prevent overwriting of w0 status bits, and I know
-				that some controllers do so. */
+	0x000f,
+	/*
+	 * Controllers should prevent overwriting of w0 status bits, and I know
+	 * that some controllers do so.
+	 */
 	0xffff,
 	0xffff,
 	0xffff,
@@ -131,9 +131,9 @@ DEVICE_INIT( ti990_tape )
 }
 
 
-/*
-	Open a tape image
-*/
+/**
+ * Open a tape image
+ */
 DEVICE_LOAD( ti990_tape )
 {
 	tape_unit_t *t;
@@ -156,9 +156,9 @@ DEVICE_LOAD( ti990_tape )
 	return INIT_PASS;
 }
 
-/*
-	Close a tape image
-*/
+/**
+ * Close a tape image
+ */
 DEVICE_UNLOAD( ti990_tape )
 {
 	tape_unit_t *t;
@@ -178,9 +178,9 @@ DEVICE_UNLOAD( ti990_tape )
 	}
 }
 
-/*
-	Init the tape controller core
-*/
+/**
+ * Init the tape controller core
+ */
 void ti990_tpc_init(void (*interrupt_callback)(int state))
 {
 	memset(tpc.w, 0, sizeof(tpc.w));
@@ -193,14 +193,12 @@ void ti990_tpc_init(void (*interrupt_callback)(int state))
 	update_interrupt();
 }
 
-/*
-	Clean-up the tape controller core
-*/
+/* Clean-up the tape controller core */
 
-/*
-	Parse the tape select lines, and return the corresponding tape unit.
-	(-1 if none)
-*/
+/**
+ * Parse the tape select lines, and return the corresponding tape unit.
+ * (-1 if none)
+ */
 static int cur_tape_unit(void)
 {
 	int reply;
@@ -223,9 +221,9 @@ static int cur_tape_unit(void)
 	return reply;
 }
 
-/*
-	Update interrupt state
-*/
+/**
+ * Update interrupt state
+ */
 static void update_interrupt(void)
 {
 	if (tpc.interrupt_callback)
@@ -234,9 +232,9 @@ static void update_interrupt(void)
 										|| ((tpc.w[0] & ~(tpc.w[0] >> 4)) & w0_rewind_mask)));
 }
 
-/*
-	Handle the read binary forward command: read the next record on tape.
-*/
+/**
+ * Handle the read binary forward command: read the next record on tape.
+ */
 static void cmd_read_binary_forward(void)
 {
 	UINT8 buffer[256];
@@ -451,9 +449,9 @@ update_registers:
 	tpc.w[6] = (tpc.w[6] & 0xffe0) | ((dma_address >> 17) & 0xf);
 }
 
-/*
-	Handle the record skip forward command: skip a specified number of records.
-*/
+/**
+ * Handle the record skip forward command: skip a specified number of records.
+ */
 static void cmd_record_skip_forward(void)
 {
 	UINT8 buffer[4];
@@ -578,9 +576,9 @@ update_registers:
 	tpc.w[4] = record_count;
 }
 
-/*
-	Handle the record skip reverse command: skip a specified number of records backwards.
-*/
+/**
+ * Handle the record skip reverse command: skip a specified number of records backwards.
+ */
 static void cmd_record_skip_reverse(void)
 {
 	UINT8 buffer[4];
@@ -727,9 +725,9 @@ update_registers:
 	tpc.w[4] = record_count;
 }
 
-/*
-	Handle the rewind command: rewind to BOT.
-*/
+/**
+ * Handle the rewind command: rewind to BOT.
+ */
 static void cmd_rewind(void)
 {
 	int tap_sel = cur_tape_unit();
@@ -765,9 +763,9 @@ static void cmd_rewind(void)
 	update_interrupt();
 }
 
-/*
-	Handle the rewind and offline command: disable the tape unit.
-*/
+/**
+ * Handle the rewind and offline command: disable the tape unit.
+ */
 static void cmd_rewind_and_offline(void)
 {
 	int tap_sel = cur_tape_unit();
@@ -794,9 +792,9 @@ static void cmd_rewind_and_offline(void)
 	update_interrupt();
 }
 
-/*
-	Handle the read transport status command: return the current tape status.
-*/
+/**
+ * Handle the read transport status command: return the current tape status.
+ */
 static void read_transport_status(void)
 {
 	int tap_sel = cur_tape_unit();
@@ -826,9 +824,9 @@ static void read_transport_status(void)
 	}
 }
 
-/*
-	Parse command code and execute the command.
-*/
+/**
+ * Parse command code and execute the command.
+ */
 static void execute_command(void)
 {
 	/* hack */
@@ -913,9 +911,9 @@ static void execute_command(void)
 }
 
 
-/*
-	Read one register in TPCS space
-*/
+/**
+ * Read one register in TPCS space
+ */
 READ16_HANDLER(ti990_tpc_r)
 {
 	if ((offset >= 0) && (offset < 8))
@@ -924,9 +922,9 @@ READ16_HANDLER(ti990_tpc_r)
 		return 0;
 }
 
-/*
-	Write one register in TPCS space.  Execute command if w7_idle is cleared.
-*/
+/**
+ * Write one register in TPCS space.  Execute command if w7_idle is cleared.
+ */
 WRITE16_HANDLER(ti990_tpc_w)
 {
 	if ((offset >= 0) && (offset < 8))

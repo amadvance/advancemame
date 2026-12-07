@@ -89,9 +89,11 @@ void v60_get_info(UINT32 state, union cpuinfo *info);
 
 #if HAS_V70
 void v70_get_info(UINT32 state, union cpuinfo *info);
-/* idle loop fast-forward: a loop of "instructions" instructions from "start"
-   to the branch back at "branch", that only polls RAM and optionally counts
-   its iterations in a register or in memory (see v60.c) */
+/*
+ * idle loop fast-forward: a loop of "instructions" instructions from "start"
+ * to the branch back at "branch", that only polls RAM and optionally counts
+ * its iterations in a register or in memory (see v60.c)
+ */
 enum
 {
 	V60_IDLE_COUNTER_NONE = 0,

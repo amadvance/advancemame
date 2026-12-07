@@ -1,23 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari GT hardware
-
-    driver by Aaron Giles
-
-    Games supported:
-        * T-Mek (1994) [2 sets]
-        * Primal Rage (1994) [2 sets]
-
-    Known bugs:
-        * protection devices unknown
-
-****************************************************************************
-
-    Memory map (TBA)
-
-***************************************************************************/
+/*
+ * Atari GT hardware
+ *
+ * driver by Aaron Giles
+ *
+ * Games supported:
+ *     * T-Mek (1994) [2 sets]
+ *     * Primal Rage (1994) [2 sets]
+ *
+ * Known bugs:
+ *     * protection devices unknown
+ *
+ * Memory map (TBA)
+ */
 
 
 #include "driver.h"
@@ -33,12 +29,6 @@
 
 
 
-/*************************************
- *
- *  Statics
- *
- *************************************/
-
 UINT8 atarigt_is_primrage;
 
 static UINT32 *	mo_command;
@@ -49,12 +39,6 @@ static void (*protection_r)(offs_t offset, UINT16 *data);
 static void cage_irq_callback(int reason);
 
 
-
-/*************************************
- *
- *  Initialization
- *
- *************************************/
 
 static void update_interrupts(void)
 {
@@ -83,12 +67,6 @@ static MACHINE_RESET( atarigt )
 
 
 
-/*************************************
- *
- *  CAGE sound interrupts
- *
- *************************************/
-
 static void cage_irq_callback(int reason)
 {
 	if (reason)
@@ -98,12 +76,6 @@ static void cage_irq_callback(int reason)
 }
 
 
-
-/*************************************
- *
- *  Input ports
- *
- *************************************/
 
 static READ32_HANDLER( inputs_01_r )
 {
@@ -187,24 +159,18 @@ static READ32_HANDLER( analog_port1_r )
 
 
 
-/*************************************
- *
- *  Output ports
- *
- *************************************/
-
 static WRITE32_HANDLER( latch_w )
 {
 	/*
-        D13 = 68.DISA
-        D12 = ERASE
-        D11 = /MOGO
-        D8  = VCR
-        D5  = /XRESET
-        D4  = /SNDRES
-        D3  = CC.L
-        D0  = CC.R
-    */
+	 * D13 = 68.DISA
+	 * D12 = ERASE
+	 * D11 = /MOGO
+	 * D8  = VCR
+	 * D5  = /XRESET
+	 * D4  = /SNDRES
+	 * D3  = CC.L
+	 * D0  = CC.R
+	 */
 
 	/* upper byte */
 	if (!(mem_mask & 0xff000000))
@@ -235,12 +201,6 @@ static WRITE32_HANDLER( led_w )
 
 
 
-/*************************************
- *
- *  Sound I/O
- *
- *************************************/
-
 static READ32_HANDLER( sound_data_r )
 {
 	UINT32 result = 0;
@@ -262,12 +222,6 @@ static WRITE32_HANDLER( sound_data_w )
 }
 
 
-
-/*************************************
- *
- *  T-Mek protection
- *
- *************************************/
 
 #define ADDRSEQ_COUNT	4
 
@@ -322,21 +276,14 @@ static void tmek_protection_r(offs_t offset, UINT16 *data)
 		/* status register; the code spins on this waiting for the high bit to be set */
 		case 0xdb8700:
 		case 0xdb87c0:
-//          if (protmode != 0)
 			{
-				*data = -1;//0x8000;
+				*data = -1; /* 0x8000; */
 			}
 			break;
 	}
 }
 
 
-
-/*************************************
- *
- *  Primal Rage protection
- *
- *************************************/
 
 static void primage_update_mode(offs_t offset)
 {
@@ -522,7 +469,6 @@ static void primrage_protection_r(offs_t offset, UINT16 *data)
 	{
 		/* status register; the code spins on this waiting for the high bit to be set */
 		case 0xdc4700:
-//          if (protmode != 0)
 			{
 				*data = 0x8000;
 			}
@@ -547,12 +493,6 @@ static void primrage_protection_r(offs_t offset, UINT16 *data)
 }
 
 
-
-/*************************************
- *
- *  Protection/color RAM
- *
- *************************************/
 
 static READ32_HANDLER( colorram_protection_r )
 {
@@ -597,12 +537,6 @@ static WRITE32_HANDLER( colorram_protection_w )
 
 
 
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x000000, 0x1fffff) AM_ROM
 	AM_RANGE(0xc00000, 0xc00003) AM_READWRITE(sound_data_r, sound_data_w)
@@ -620,7 +554,7 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0xe08000, 0xe08003) AM_WRITE(latch_w)
 	AM_RANGE(0xe0a000, 0xe0a003) AM_WRITE(atarigen_scanline_int_ack32_w)
 	AM_RANGE(0xe0c000, 0xe0c003) AM_WRITE(atarigen_video_int_ack32_w)
-	AM_RANGE(0xe0e000, 0xe0e003) AM_WRITE(MWA32_NOP)//watchdog_reset_w },
+	AM_RANGE(0xe0e000, 0xe0e003) AM_WRITE(MWA32_NOP) /* watchdog_reset_w }, */
 	AM_RANGE(0xe80000, 0xe80003) AM_READ(inputs_01_r)
 	AM_RANGE(0xe82000, 0xe82003) AM_READ(special_port2_r)
 	AM_RANGE(0xe82004, 0xe82007) AM_READ(special_port3_r)
@@ -628,12 +562,6 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 32 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 #define COMMON_IN0\
 	PORT_START_TAG("IN0")\
@@ -738,12 +666,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
-
 static const gfx_layout pflayout =
 {
 	8,8,
@@ -790,12 +712,6 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
-
 static MACHINE_DRIVER_START( atarigt )
 
 	/* basic machine hardware */
@@ -826,12 +742,6 @@ static MACHINE_DRIVER_START( atarigt )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
 
 ROM_START( tmek )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 )	/* 8*64k for 68000 code */
@@ -1058,12 +968,6 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
-
 static WRITE32_HANDLER( tmek_pf_w )
 {
 	offs_t pc = activecpu_get_pc();
@@ -1117,12 +1021,6 @@ static DRIVER_INIT( primrage ) { primrage_init_common(0x42f2); }
 static DRIVER_INIT( primraga ) { primrage_init_common(0x48a4); }
 
 
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME( 1994, tmek,     0,        atarigt,  tmek,     tmek,     ROT0, "Atari Games", "T-MEK", GAME_UNEMULATED_PROTECTION )
 GAME( 1994, tmekprot, tmek,     atarigt,  tmek,     tmek,     ROT0, "Atari Games", "T-MEK (prototype)", 0 )

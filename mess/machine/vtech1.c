@@ -1,51 +1,49 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller, Dirk Best
-/******************************************************************************
-
-Video Technology Laser 110-310 computers:
-
-    Video Technology Laser 110
-      Sanyo Laser 110
-    Video Technology Laser 200
-      Salora Fellow
-      Texet TX-8000
-      Video Technology VZ-200
-    Video Technology Laser 210
-      Dick Smith Electronics VZ-200
-      Sanyo Laser 210
-    Video Technology Laser 310
-      Dick Smith Electronics VZ-300
-
-Machine driver:
-
-    Juergen Buchmueller <pullmoll@t-online.de>, Dec 1999
-      - everything
-      
-    Dirk Best <duke@redump.de>, May 2004
-      - clean up
-      - fixed mode 1 display (graphic mode)
-      - fixed loading of the DOS ROM
-      - preliminary printer emulation
-
-    Dirk Best <duke@redump.de>, March 2006
-      - 64K bank switched memory implemented
-      - better printer emulation
-      - cartridge support
-      
-Thanks go to:
-
-    - Guy Thomason
-    - Jason Oakley
-    - Bushy Maunder
-    - and anybody else on the vzemu list :)
-    - Davide Moretti for the detailed description of the colors.
-
-Todo:
-
-	- Lightpen
-	- RS232 serial
-
-****************************************************************************/
+/*
+ * Video Technology Laser 110-310 computers:
+ *
+ *     Video Technology Laser 110
+ *       Sanyo Laser 110
+ *     Video Technology Laser 200
+ *       Salora Fellow
+ *       Texet TX-8000
+ *       Video Technology VZ-200
+ *     Video Technology Laser 210
+ *       Dick Smith Electronics VZ-200
+ *       Sanyo Laser 210
+ *     Video Technology Laser 310
+ *       Dick Smith Electronics VZ-300
+ *
+ * Machine driver:
+ *
+ *     Juergen Buchmueller <pullmoll@t-online.de>, Dec 1999
+ *       - everything
+ *
+ *     Dirk Best <duke@redump.de>, May 2004
+ *       - clean up
+ *       - fixed mode 1 display (graphic mode)
+ *       - fixed loading of the DOS ROM
+ *       - preliminary printer emulation
+ *
+ *     Dirk Best <duke@redump.de>, March 2006
+ *       - 64K bank switched memory implemented
+ *       - better printer emulation
+ *       - cartridge support
+ *
+ * Thanks go to:
+ *
+ *     - Guy Thomason
+ *     - Jason Oakley
+ *     - Bushy Maunder
+ *     - and anybody else on the vzemu list :)
+ *     - Davide Moretti for the detailed description of the colors.
+ *
+ * Todo:
+ *
+ *     - Lightpen
+ *     - RS232 serial
+ */
 
 
 #include "driver.h"
@@ -82,10 +80,6 @@ static int vtech1_fdc_offs = 0;
 static int vtech1_fdc_latch = 0;
 
 static UINT8 *banked_mem;
-
-/******************************************************************************
- Machine Initialisation
-******************************************************************************/
 
 static void common_init_machine(int base)
 {
@@ -143,10 +137,6 @@ MACHINE_START(laser310)
 }
 
 
-/******************************************************************************
- Memory Bank Handling
-******************************************************************************/
-
 WRITE8_HANDLER (vtech1_memory_bank_w)
 {
 	logerror("vtech1_memory_bank_w $%02X\n", data);
@@ -155,19 +145,11 @@ WRITE8_HANDLER (vtech1_memory_bank_w)
 }
 
 
-/******************************************************************************
- Cassette Handling
-******************************************************************************/
-
 static mess_image *cassette_device_image(void)
 {
 	return image_from_devtype_and_index(IO_CASSETTE, 0);
 }
 
-
-/******************************************************************************
- Snapshot Handling
-******************************************************************************/
 
 static void vtech1_snapshot_copy(UINT8 *vtech1_snapshot_data, int vtech1_snapshot_size)
 {
@@ -219,10 +201,6 @@ SNAPSHOT_LOAD(vtech1)
 	return INIT_PASS;
 }
 
-
-/******************************************************************************
- Floppy Handling
-******************************************************************************/
 
 static mame_file *vtech1_file(void)
 {
@@ -426,10 +404,6 @@ WRITE8_HANDLER(vtech1_fdc_w)
 }
 
 
-/******************************************************************************
- Input Handling
-******************************************************************************/
-
 READ8_HANDLER(vtech1_lightpen_r)
 {
 	int data = 0xff;
@@ -531,17 +505,17 @@ READ8_HANDLER(vtech1_keyboard_r)
     return data;
 }
 
-/*************************************************
- * bit  function
- * 7	not assigned
- * 6	not assigned
+/**
+ * Bit  function
+ * 7    not assigned
+ * 6    not assigned
  * 5    speaker B
  * 4    VDC background 0 green, 1 orange
  * 3    VDC display mode 0 text, 1 graphics
  * 2    cassette out (MSB)
  * 1    cassette out (LSB)
  * 0    speaker A
- ************************************************/
+ */
 WRITE8_HANDLER(vtech1_latch_w)
 {
 	if (LOG_VTECH1_LATCH)
@@ -562,16 +536,11 @@ WRITE8_HANDLER(vtech1_latch_w)
 }
 
 
-/******************************************************************************
- Printer Handling
-******************************************************************************/
-
-/*
-The VZ200/300 printer interface uses I/O port address OE Hex for the ASCII 
-character code data and strobe output, and address OOH for the busy/ready-bar
-status input (bit 0).
-*/
-
+/**
+ * The VZ200/300 printer interface uses I/O port address OE Hex for the ASCII
+ * character code data and strobe output, and address OOH for the busy/ready-bar
+ * status input (bit 0).
+ */
 READ8_HANDLER(vtech1_printer_r)
 {
 	int data = 0xff;
@@ -599,10 +568,6 @@ WRITE8_HANDLER(vtech1_printer_w)
 }
 
 
-/******************************************************************************
- Serial RS232 Handling
-******************************************************************************/
-
 READ8_HANDLER(vtech1_serial_r)
 {
 	int data = 0xff;
@@ -615,10 +580,6 @@ WRITE8_HANDLER(vtech1_serial_w)
 	logerror("vtech1_serial_w $%02x, offset %02x\n", data, offset);
 }
 
-
-/******************************************************************************
- Interrupt Handling
-******************************************************************************/
 
 INTERRUPT_GEN(vtech1_interrupt)
 {

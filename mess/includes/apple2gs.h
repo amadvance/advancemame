@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods,R. Belmont
-/*********************************************************************
-
-	apple2gs.h
-
-	Apple IIgs code
-
-*********************************************************************/
+/*
+ * Apple IIgs code
+ */
 
 #ifndef APPLE2GS_H
 #define APPLE2GS_H

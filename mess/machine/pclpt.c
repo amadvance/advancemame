@@ -1,10 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Dirk Best
 /*
-  pc parallel port/centronics interface
-
-  started as some ttl's, is now available on several multi io chips
-*/
+ * pc parallel port/centronics interface
+ *
+ * started as some ttl's, is now available on several multi io chips
+ */
 
 #include "driver.h"
 #include "includes/pclpt.h"
@@ -65,7 +65,7 @@ static void pc_LPT_w(int n, int offset, int data)
 {
 	PC_LPT *This=LPT+n;
 	if ( !(input_port_2_r(0) & (0x08>>n)) ) return;
-//	if (!This->on) return;
+/* if (!This->on) return; */
 	switch( offset )
 	{
 		case 0:
@@ -100,7 +100,7 @@ static int pc_LPT_r(int n, int offset)
 	PC_LPT *This=LPT+n;
     int data = 0xff;
 	if ( !(input_port_2_r(0) & (0x08>>n)) ) return data;
-//	if (!This->on) return data;
+/* if (!This->on) return data; */
 	switch( offset )
 	{
 		case 0:
@@ -123,12 +123,12 @@ static int pc_LPT_r(int n, int offset)
 				data=0x9c;
 
 			}
-			data|=0x4; //?
+			data|=0x4; /* ? */
 
 			LPT_LOG(1,"LPT_status_r",("%d $%02x\n", n, data));
 			break;
 		case 2:
-//			This->control = 0x0c; //?
+/* This->control = 0x0c; //? */
 			data = This->control;
 			LPT_LOG(1,"LPT_control_r",("%d $%02x\n", n, data));
 			break;

@@ -17,14 +17,13 @@ WRITE8_HANDLER(ksayakyu_videoram_w)
 WRITE8_HANDLER(ksayakyu_videoctrl_w)
 {
 	/*
-        bits:
-        76543210
-              xx - ?? layers enable ?
-             x   - screen flip
-           xx    - ??
-        xxx      - scroll offset
-
-     */
+	 * bits:
+	 * 76543210
+	 *       xx - ?? layers enable ?
+	 *      x   - screen flip
+	 *    xx    - ??
+	 * xxx      - scroll offset
+	 */
     video_ctrl=data;
 
 	flipscreen = data & 4;

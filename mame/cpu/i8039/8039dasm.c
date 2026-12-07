@@ -1,7 +1,6 @@
 // license:BSD-3-Clause
 // copyright-holders:Mirko Buffoni
-/****************************************************************************
- *
+/*
  *      mcs48 disassembler
  *
  * This file is Copyright 1996 Michael Cuddy, Fen's Ende Sofware.
@@ -17,8 +16,7 @@
  * 11/25/1996
  *
  * Adapted by Andrea Mazzoleni for use with MAME
- *
- ***************************************************************************/
+ */
 
 #include <ctype.h>
 

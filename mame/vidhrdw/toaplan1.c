@@ -1,96 +1,84 @@
 // license:BSD-3-Clause
 // copyright-holders:Darren Olafson, Quench
-/***************************************************************************
-
-  Functions to emulate the video hardware of some Toaplan games,
-  which use the BCU-2 tile controller, and the FCU-2 Sprite controller -
-  and SCU Sprite controller (Only Rally Bike uses the SCU controller).
-
-
-  There are 4 scrolling layers of graphics, stored in planes of 64x64 tiles.
-  Each tile in each plane is assigned a priority between 1 and 15, higher
-  numbers have greater priority.
-
- BCU controller. Each tile takes up 32 bits - the format is:
-
-  0         1         2         3
-  ---- ---- ---- ---- -ttt tttt tttt tttt = Tile number (0 - $7fff)
-  ---- ---- ---- ---- h--- ---- ---- ---- = Hidden
-  ---- ---- --cc cccc ---- ---- ---- ---- = Color (0 - $3f)
-  pppp ---- ---- ---- ---- ---- ---- ---- = Priority (0-$f)
-  ---- ???? ??-- ---- ---- ---- ---- ---- = Unknown / Unused
-
-  Scroll Reg
-
-  0         1         2         3
-  xxxx xxxx x--- ---- ---- ---- ---- ---- = X position
-  ---- ---- ---- ---- yyyy yyyy y--- ---- = Y position
-  ---- ---- -??? ???? ---- ---- -??? ???? = Unknown / Unused
-
-
-
- FCU controller. Sprite RAM format  (except Rally Bike)
-
-  0         1         2         3
-  -sss ssss ssss ssss ---- ---- ---- ---- = Sprite number (0 - $7fff)
-  h--- ---- ---- ---- ---- ---- ---- ---- = Hidden
-  ---- ---- ---- ---- ---- ---- --cc cccc = Color (0 - $3f)
-  ---- ---- ---- ---- ---- dddd dd-- ---- = Dimension (pointer to Size RAM)
-  ---- ---- ---- ---- pppp ---- ---- ---- = Priority (0-$f)
-
-  4         5         6         7
-  ---- ---- ---- ---- xxxx xxxx x--- ---- = X position
-  yyyy yyyy y--- ---- ---- ---- ---- ---- = Y position
-  ---- ---- -??? ???? ---- ---- -??? ???? = Unknown
-
-
-
- SCU controller. Sprite RAM format  (Rally Bike)
-
-  0         1         2         3
-  ---- -sss ssss ssss ---- ---- ---- ---- = Sprite number (0 - $7FF)
-  ---- ---- ---- ---- ---- ---- --cc cccc = Color (0 - $3F)
-  ---- ---- ---- ---- ---- ---x ---- ---- = Flip X
-  ---- ---- ---- ---- ---- --y- ---- ---- = Flip Y
-  ---- ---- ---- ---- ---- pp-- ---- ---- = Priority (0h,4h,8h,Ch (shifted < 2 places))
-  ???? ?--- ---- ---- ???? ---- ??-- ---- = Unknown / Unused
-
-  4         5         6         7
-  xxxx xxxx x--- ---- ---- ---- ---- ---- = X position
-  ---- ---- ---- ---- yyyy yyyy y--- ---- = Y position
-  ---- ---- -??? ???? ---- ---- -??? ???? = Unknown
-
-
-
-  The tiles use a palette of 1024 colors, the sprites use a different palette
-  of 1024 colors.
-
-
-           BCU Controller writes                Tile Offsets
- Game      reg0  reg1  reg2  reg3         X     Y     flip-X  flip-Y
-RallyBik   41e0  2e1e  148c  0f09        01e6  00fc     <- same --
-Truxton    41e0  2717  0e86  0c06        01b7  00f2     0188  01fd
-HellFire   41e0  2717  0e86  0c06        01b7  0102     0188  000d
-ZeroWing   41e0  2717  0e86  0c06        01b7  0102     0188  000d
-DemonWld   41e0  2e1e  148c  0f09        01a9  00fc     0196  0013
-FireShrk   41e0  2717  0e86  0c06        01b7  00f2     0188  01fd
-Out-Zone   41e0  2e1e  148c  0f09        01a9  00ec     0196  0003
-Vimana     41e0  2717  0e86  0c06        01b7  00f2     0188  01fd
-
-
-Sprites are of varying sizes between 8x8 and 128x128 with any variation
-in between, in multiples of 8 either way.
-Here we draw the first 8x8 part of the sprite, then by using the sprite
-dimensions, we draw the rest of the 8x8 parts to produce the complete
-sprite.
-
-
-Abnormalities:
- How/when do priority 0 Tile layers really get displayed ?
-
- What are the video PROMs for ? Priority maybe ?
-
-***************************************************************************/
+/*
+ *   Functions to emulate the video hardware of some Toaplan games,
+ *   which use the BCU-2 tile controller, and the FCU-2 Sprite controller -
+ *   and SCU Sprite controller (Only Rally Bike uses the SCU controller).
+ *
+ *   There are 4 scrolling layers of graphics, stored in planes of 64x64 tiles.
+ *   Each tile in each plane is assigned a priority between 1 and 15, higher
+ *   numbers have greater priority.
+ *
+ *  BCU controller. Each tile takes up 32 bits - the format is:
+ *
+ *   0         1         2         3
+ *   ---- ---- ---- ---- -ttt tttt tttt tttt = Tile number (0 - $7fff)
+ *   ---- ---- ---- ---- h--- ---- ---- ---- = Hidden
+ *   ---- ---- --cc cccc ---- ---- ---- ---- = Color (0 - $3f)
+ *   pppp ---- ---- ---- ---- ---- ---- ---- = Priority (0-$f)
+ *   ---- ???? ??-- ---- ---- ---- ---- ---- = Unknown / Unused
+ *
+ *   Scroll Reg
+ *
+ *   0         1         2         3
+ *   xxxx xxxx x--- ---- ---- ---- ---- ---- = X position
+ *   ---- ---- ---- ---- yyyy yyyy y--- ---- = Y position
+ *   ---- ---- -??? ???? ---- ---- -??? ???? = Unknown / Unused
+ *
+ *  FCU controller. Sprite RAM format  (except Rally Bike)
+ *
+ *   0         1         2         3
+ *   -sss ssss ssss ssss ---- ---- ---- ---- = Sprite number (0 - $7fff)
+ *   h--- ---- ---- ---- ---- ---- ---- ---- = Hidden
+ *   ---- ---- ---- ---- ---- ---- --cc cccc = Color (0 - $3f)
+ *   ---- ---- ---- ---- ---- dddd dd-- ---- = Dimension (pointer to Size RAM)
+ *   ---- ---- ---- ---- pppp ---- ---- ---- = Priority (0-$f)
+ *
+ *   4         5         6         7
+ *   ---- ---- ---- ---- xxxx xxxx x--- ---- = X position
+ *   yyyy yyyy y--- ---- ---- ---- ---- ---- = Y position
+ *   ---- ---- -??? ???? ---- ---- -??? ???? = Unknown
+ *
+ *  SCU controller. Sprite RAM format  (Rally Bike)
+ *
+ *   0         1         2         3
+ *   ---- -sss ssss ssss ---- ---- ---- ---- = Sprite number (0 - $7FF)
+ *   ---- ---- ---- ---- ---- ---- --cc cccc = Color (0 - $3F)
+ *   ---- ---- ---- ---- ---- ---x ---- ---- = Flip X
+ *   ---- ---- ---- ---- ---- --y- ---- ---- = Flip Y
+ *   ---- ---- ---- ---- ---- pp-- ---- ---- = Priority (0h,4h,8h,Ch (shifted < 2 places))
+ *   ???? ?--- ---- ---- ???? ---- ??-- ---- = Unknown / Unused
+ *
+ *   4         5         6         7
+ *   xxxx xxxx x--- ---- ---- ---- ---- ---- = X position
+ *   ---- ---- ---- ---- yyyy yyyy y--- ---- = Y position
+ *   ---- ---- -??? ???? ---- ---- -??? ???? = Unknown
+ *
+ *   The tiles use a palette of 1024 colors, the sprites use a different palette
+ *   of 1024 colors.
+ *
+ *            BCU Controller writes                Tile Offsets
+ *  Game      reg0  reg1  reg2  reg3         X     Y     flip-X  flip-Y
+ * RallyBik   41e0  2e1e  148c  0f09        01e6  00fc     <- same --
+ * Truxton    41e0  2717  0e86  0c06        01b7  00f2     0188  01fd
+ * HellFire   41e0  2717  0e86  0c06        01b7  0102     0188  000d
+ * ZeroWing   41e0  2717  0e86  0c06        01b7  0102     0188  000d
+ * DemonWld   41e0  2e1e  148c  0f09        01a9  00fc     0196  0013
+ * FireShrk   41e0  2717  0e86  0c06        01b7  00f2     0188  01fd
+ * Out-Zone   41e0  2e1e  148c  0f09        01a9  00ec     0196  0003
+ * Vimana     41e0  2717  0e86  0c06        01b7  00f2     0188  01fd
+ *
+ * Sprites are of varying sizes between 8x8 and 128x128 with any variation
+ * in between, in multiples of 8 either way.
+ * Here we draw the first 8x8 part of the sprite, then by using the sprite
+ * dimensions, we draw the rest of the 8x8 parts to produce the complete
+ * sprite.
+ *
+ * Abnormalities:
+ *  How/when do priority 0 Tile layers really get displayed ?
+ *
+ *  What are the video PROMs for ? Priority maybe ?
+ */
 
 
 #include "driver.h"
@@ -284,12 +272,9 @@ void toaplan1_set_scrolls(void)
 
 }
 
-/***************************************************************************
-
-  Video I/O port hardware.
-
-***************************************************************************/
-
+/**
+ * Video I/O port hardware.
+ */
 READ16_HANDLER( toaplan1_frame_done_r )
 {
 	return cpu_getvblank();
@@ -340,7 +325,6 @@ WRITE16_HANDLER( rallybik_bcu_flipscreen_w )
 
 WRITE16_HANDLER( toaplan1_bcu_flipscreen_w )
 {
-//	if (ACCESSING_LSB && (data != bcu_flipscreen))
 	if (ACCESSING_LSB)
 	{
 		logerror("Setting BCU controller flipscreen port to %04x\n",data);
@@ -352,11 +336,8 @@ WRITE16_HANDLER( toaplan1_bcu_flipscreen_w )
 			scrollx_offs3 = 0x011 - 2;
 			scrollx_offs4 = 0x011 - 0;
 			scrolly_offs  = 0xff;
-			if (1) //if ((Machine->orientation & ORIENTATION_MASK) == ROT0)
-			{
-				scrolly_offs  += 16;
-				flip_y_offs = -16;
-			}
+			scrolly_offs  += 16;
+			flip_y_offs = -16;
 		}
 		else
 		{
@@ -384,9 +365,9 @@ WRITE16_HANDLER( toaplan1_bcu_control_w )
 {
 	logerror("BCU tile controller register:%02x now = %04x\n",offset,data);
 
-	/*** Hack for Zero Wing and OutZone, to reset the sound system on */
-	/*** soft resets. These two games don't have a sound reset port,  */
-	/*** unlike the other games */
+	/* ** Hack for Zero Wing and OutZone, to reset the sound system on */
+	/* ** soft resets. These two games don't have a sound reset port, */
+	/* ** unlike the other games */
 
 	if (toaplan1_unk_reset_port && toaplan1_reset)
 	{
@@ -409,7 +390,9 @@ WRITE16_HANDLER( toaplan1_spriteram_offs_w )
 }
 
 
-/* tile palette */
+/**
+ * Tile palette
+ */
 READ16_HANDLER( toaplan1_colorram1_r )
 {
 	return toaplan1_colorram1[offset];
@@ -421,7 +404,9 @@ WRITE16_HANDLER( toaplan1_colorram1_w )
 	paletteram16_xBBBBBGGGGGRRRRR_word_w(offset, data, 0);
 }
 
-/* sprite palette */
+/**
+ * Sprite palette
+ */
 READ16_HANDLER( toaplan1_colorram2_r )
 {
 	return toaplan1_colorram2[offset];
@@ -470,7 +455,7 @@ WRITE16_HANDLER( toaplan1_spritesizeram16_w )
 	}
 #endif
 
-	spriteram_offs++;	/// really ? shouldn't happen on the sizeram
+	spriteram_offs++;	/* really ? shouldn't happen on the sizeram */
 }
 
 READ16_HANDLER( toaplan1_tileram_offs_r )
@@ -531,13 +516,9 @@ WRITE16_HANDLER( toaplan1_scroll_regs_w )
 	toaplan1_set_scrolls();
 }
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-
-***************************************************************************/
-
-
+/**
+ * Draw the game screen in the given mame_bitmap.
+ */
 static void toaplan1_find_tiles( void )
 {
 	int priority;
@@ -589,7 +570,6 @@ static void toaplan1_find_tiles( void )
 					tinfo = (tile_struct *)&(tile_list[priority][tile_count[priority]]);
 					tinfo->tile_num = t_info[i+1];
 					if ( !((priority) && (tinfo->tile_num & 0x8000)) )
-//					if ( (tinfo->tile_num & 0x8000) == 0 )
 					{
 						tinfo->priority = priority;
 						tinfo->color = tattr & 0x3f;
@@ -711,8 +691,8 @@ static void rallybik_find_sprites (void)
 			if(tile_count[priority]==max_list_size[priority]){
 				logerror(" Tile buffer over flow !! %08x\n",priority);
 	}
-		}  // if tattr
-	}  // for sprite
+		}  /* if tattr */
+	}  /* for sprite */
 }
 
 
@@ -730,48 +710,6 @@ void toaplan1_sprite_mask
 	int transparent_color;
 
 	transparent_color = Machine->pens[0];
-
-	if (0) //if (Machine->orientation & ORIENTATION_SWAP_XY)
-	{
-		int temp;
-
-		/* clip and myclip might be the same, so we need a temporary storage */
-		temp = clip->min_x;
-		myclip.min_x = clip->min_y;
-		myclip.min_y = temp;
-		temp = clip->max_x;
-		myclip.max_x = clip->max_y;
-		myclip.max_y = temp;
-		clip = &myclip;
-	}
-	if (0) //if (Machine->orientation & ORIENTATION_FLIP_X)
-		{
-		int temp;
-
-		sx = -sx;
-
-		/* clip and myclip might be the same, so we need a temporary storage */
-		temp = clip->min_x;
-		myclip.min_x = dest_bmp->width-1 - clip->max_x;
-		myclip.max_x = dest_bmp->width-1 - temp;
-		myclip.min_y = clip->min_y;
-		myclip.max_y = clip->max_y;
-		clip = &myclip;
-	}
-	if (0) //if (Machine->orientation & ORIENTATION_FLIP_Y)
-			{
-		int temp;
-
-		sy = -sy;
-
-		myclip.min_x = clip->min_x;
-		myclip.max_x = clip->max_x;
-		/* clip and myclip might be the same, so we need a temporary storage */
-		temp = clip->min_y;
-		myclip.min_y = dest_bmp->height-1 - clip->max_y;
-		myclip.max_y = dest_bmp->height-1 - temp;
-		clip = &myclip;
-			}
 
 	{
 		int ex = sx+src_bmp->width;
@@ -832,49 +770,7 @@ void toaplan1_sprite_copy
 
 	transparent_color = Machine->pens[0];
 
-	if (0) //if (Machine->orientation & ORIENTATION_SWAP_XY)
 	{
-		int temp;
-
-		/* clip and myclip might be the same, so we need a temporary storage */
-		temp = clip->min_x;
-		myclip.min_x = clip->min_y;
-		myclip.min_y = temp;
-		temp = clip->max_x;
-		myclip.max_x = clip->max_y;
-		myclip.max_y = temp;
-		clip = &myclip;
-	}
-	if (0) //if (Machine->orientation & ORIENTATION_FLIP_X)
-	{
-		int temp;
-
-		sx = -sx;
-
-		/* clip and myclip might be the same, so we need a temporary storage */
-		temp = clip->min_x;
-		myclip.min_x = dest_bmp->width-1 - clip->max_x;
-		myclip.max_x = dest_bmp->width-1 - temp;
-		myclip.min_y = clip->min_y;
-		myclip.max_y = clip->max_y;
-		clip = &myclip;
-	}
-	if (0) //if (Machine->orientation & ORIENTATION_FLIP_Y)
-		{
-		int temp;
-
-		sy = -sy;
-
-		myclip.min_x = clip->min_x;
-		myclip.max_x = clip->max_x;
-		/* clip and myclip might be the same, so we need a temporary storage */
-		temp = clip->min_y;
-		myclip.min_y = dest_bmp->height-1 - clip->max_y;
-		myclip.max_y = dest_bmp->height-1 - temp;
-		clip = &myclip;
-	}
-
-			{
 		int ex = sx+src_bmp->width;
 		int ey = sy+src_bmp->height;
 
@@ -931,48 +827,6 @@ void toaplan1_sprite_0_copy
 	int transparent_color;
 
 	transparent_color = Machine->pens[0];
-
-	if (0) //if (Machine->orientation & ORIENTATION_SWAP_XY)
-	{
-		int temp;
-
-		/* clip and myclip might be the same, so we need a temporary storage */
-		temp = clip->min_x;
-		myclip.min_x = clip->min_y;
-		myclip.min_y = temp;
-		temp = clip->max_x;
-		myclip.max_x = clip->max_y;
-		myclip.max_y = temp;
-		clip = &myclip;
-	}
-	if (0) //if (Machine->orientation & ORIENTATION_FLIP_X)
-	{
-		int temp;
-
-		sx = -sx;
-
-		/* clip and myclip might be the same, so we need a temporary storage */
-		temp = clip->min_x;
-		myclip.min_x = dest_bmp->width-1 - clip->max_x;
-		myclip.max_x = dest_bmp->width-1 - temp;
-		myclip.min_y = clip->min_y;
-		myclip.max_y = clip->max_y;
-		clip = &myclip;
-	}
-	if (0) //if (Machine->orientation & ORIENTATION_FLIP_Y)
-	{
-		int temp;
-
-		sy = -sy;
-
-		myclip.min_x = clip->min_x;
-		myclip.max_x = clip->max_x;
-		/* clip and myclip might be the same, so we need a temporary storage */
-		temp = clip->min_y;
-		myclip.min_y = dest_bmp->height-1 - clip->max_y;
-		myclip.max_y = dest_bmp->height-1 - temp;
-		clip = &myclip;
-	}
 
 	{
 		int ex = sx+look_bmp->width;
@@ -1521,7 +1375,7 @@ static void toaplan1_sprite_render (mame_bitmap *bitmap)
 
 VIDEO_UPDATE( toaplan1 )
 {
-	memcpy(buffered_spriteram16, spriteram16, TOAPLAN1_SPRITERAM_SIZE);	//ghetto fix 4x
+	memcpy(buffered_spriteram16, spriteram16, TOAPLAN1_SPRITERAM_SIZE);	/* ghetto fix 4x */
 	memcpy(toaplan1_buffered_spritesizeram16, toaplan1_spritesizeram16, TOAPLAN1_SPRITESIZERAM_SIZE);
 	/* discover what data will be drawn */
 	toaplan1_find_sprites();
@@ -1568,13 +1422,11 @@ VIDEO_UPDATE( rallybik )
 	rallybik_render(bitmap);
 }
 
-/****************************************************************************
-    Spriteram is always 1 frame ahead, suggesting spriteram buffering.
-    There are no CPU output registers that control this so we
-    assume it happens automatically every frame, at the end of vblank
-****************************************************************************/
-
-
+/**
+ * Spriteram is always 1 frame ahead, suggesting spriteram buffering.
+ * There are no CPU output registers that control this so we
+ * assume it happens automatically every frame, at the end of vblank
+ */
 VIDEO_EOF( toaplan1 )
 {
 	memcpy(buffered_spriteram16, spriteram16, TOAPLAN1_SPRITERAM_SIZE);

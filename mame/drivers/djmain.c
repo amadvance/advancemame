@@ -1,42 +1,41 @@
 // license:BSD-3-Clause
 // copyright-holders:smf
 /*
- *  Beatmania DJ Main Board (GX753)
+ * Beatmania DJ Main Board (GX753)
  *
- *  Product numbers:
- *  GQ753 beatmania (first release in 1997)
- *  Gx853 beatmania 2nd MIX (1998)
- *  Gx825 beatmania 3rd MIX
- *  Gx858 beatmania complete MIX (1999)
- *  Gx847 beatmania 4th MIX
- *  Gx981 beatmania 5th MIX
- *  Gx993 beatmania Club MIX (2000)
- *  Gx988 beatmania complete MIX 2
- *  Gx995 beatmania featuring Dreams Come True
- *  GxA05 beatmania CORE REMIX
- *  GxA21 beatmania 6th MIX (2001)
- *  GxB07 beatmania 7th MIX
- *  GxC01 beatmania THE FINAL (2002)
+ * Product numbers:
+ * GQ753 beatmania (first release in 1997)
+ * Gx853 beatmania 2nd MIX (1998)
+ * Gx825 beatmania 3rd MIX
+ * Gx858 beatmania complete MIX (1999)
+ * Gx847 beatmania 4th MIX
+ * Gx981 beatmania 5th MIX
+ * Gx993 beatmania Club MIX (2000)
+ * Gx988 beatmania complete MIX 2
+ * Gx995 beatmania featuring Dreams Come True
+ * GxA05 beatmania CORE REMIX
+ * GxA21 beatmania 6th MIX (2001)
+ * GxB07 beatmania 7th MIX
+ * GxC01 beatmania THE FINAL (2002)
  *
- *  Gx803 Pop'n Music 1 (1998)
- *  Gx831 Pop'n Music 2
- *  Gx980 Pop'n Music 3 (1999)
+ * Gx803 Pop'n Music 1 (1998)
+ * Gx831 Pop'n Music 2
+ * Gx980 Pop'n Music 3 (1999)
  *
- *  ????? Pop'n Stage
- *  Gx970 Pop'n Stage EX (1999)
+ * ????? Pop'n Stage
+ * Gx970 Pop'n Stage EX (1999)
  *
- *  Chips:
- *  15a:    MC68EC020FG25
- *  25b:    001642
- *  18d:    055555 (priority encoder)
- *   5f:    056766 (sprites)
- *  18f:    056832 (tiles)
- *  22f:    058143 = 054156 (tiles)
- *  12j:    058141 = 054539 (x2) (2 sound chips in one)
+ * Chips:
+ * 15a:    MC68EC020FG25
+ * 25b:    001642
+ * 18d:    055555 (priority encoder)
+ *  5f:    056766 (sprites)
+ * 18f:    056832 (tiles)
+ * 22f:    058143 = 054156 (tiles)
+ * 12j:    058141 = 054539 (x2) (2 sound chips in one)
  *
- *  TODO:
- *  - correct FPS
- *
+ * TODO:
+ * - correct FPS
  */
 
 #include "driver.h"
@@ -68,12 +67,6 @@ static UINT32 obj_regs[0xa0/4];
 
 
 
-/*************************************
- *
- *  68k CPU memory handlers
- *
- *************************************/
-
 static WRITE32_HANDLER( paletteram32_w )
 {
 	int r,g,b;
@@ -88,8 +81,6 @@ static WRITE32_HANDLER( paletteram32_w )
 	palette_set_color(offset, r, g, b);
 }
 
-
-//---------
 
 static void sndram_set_bank(void)
 {
@@ -140,8 +131,6 @@ static WRITE32_HANDLER( sndram_w )
 }
 
 
-//---------
-
 static READ16_HANDLER( dual539_16_r )
 {
 	UINT16 ret = 0;
@@ -183,19 +172,19 @@ static WRITE32_HANDLER( dual539_w )
 }
 
 
-//---------
-
 static READ32_HANDLER( obj_ctrl_r )
 {
-	// read obj_regs[0x0c/4]: unknown
-	// read obj_regs[0x24/4]: unknown
+	/*
+	 * read obj_regs[0x0c/4]: unknown
+	 * read obj_regs[0x24/4]: unknown
+	 */
 
 	return obj_regs[offset];
 }
 
 static WRITE32_HANDLER( obj_ctrl_w )
 {
-	// write obj_regs[0x28/4]: bank for rom readthrough
+	/* write obj_regs[0x28/4]: bank for rom readthrough */
 
 	COMBINE_DATA(&obj_regs[offset]);
 }
@@ -217,8 +206,6 @@ static READ32_HANDLER( obj_rom_r )
 	return mem8[offset] * 0x01010101;
 }
 
-
-//---------
 
 static WRITE32_HANDLER( v_ctrl_w )
 {
@@ -254,8 +241,6 @@ static READ32_HANDLER( v_rom_r )
 	return mem8[offset] * 0x01010000;
 }
 
-
-//---------
 
 static READ32_HANDLER( inp1_r )
 {
@@ -301,8 +286,6 @@ static WRITE32_HANDLER( turntable_select_w )
 }
 
 
-//---------
-
 #define IDE_STD_OFFSET	(0x1f0/2)
 #define IDE_ALT_OFFSET	(0x3f6/2)
 
@@ -338,47 +321,44 @@ static WRITE32_HANDLER( ide_alt_w )
 }
 
 
-//---------
+/* light/coin blocker control */
 
-// light/coin blocker control
-
-/*
- beatmania/hiphopmania
-    0x5d0000 (MSW16):
-    bit 0: 1P button 1 LED
-        1: 1P button 2 LED
-        2: 1P button 3 LED
-        3: 1P button 4 LED
-        4: 1P button 5 LED
-        5: Right blue HIGHLIGHT (active low)
-        6: 2P button 1 LED
-        7: 2P button 2 LED
-        8: 2P button 3 LED
-        9: Left blue HIGHLIGHT  (active low)
-       10: Left red HIGHLIGHT   (active low)
-       11: Right red HIGHLIGHT  (active low)
-    12-15: not used?        (always low)
-
-    0x5d2000 (MSW16):
-        0: 1P START button LED
-        1: 2P START button LED
-        2: EFFECT button LED
-     3-10: not used?        (always low)
-       11: SSR
-       12: 2P button 4 LED
-       13: 2P button 5 LED
-       14: COIN BLOCKER     (active low)
-       15: not used?        (always low)
-*/
-
+/**
+ * beatmania/hiphopmania
+ *    0x5d0000 (MSW16):
+ *    bit 0: 1P button 1 LED
+ *        1: 1P button 2 LED
+ *        2: 1P button 3 LED
+ *        3: 1P button 4 LED
+ *        4: 1P button 5 LED
+ *        5: Right blue HIGHLIGHT (active low)
+ *        6: 2P button 1 LED
+ *        7: 2P button 2 LED
+ *        8: 2P button 3 LED
+ *        9: Left blue HIGHLIGHT  (active low)
+ *       10: Left red HIGHLIGHT   (active low)
+ *       11: Right red HIGHLIGHT  (active low)
+ *    12-15: not used?        (always low)
+ *
+ *    0x5d2000 (MSW16):
+ *        0: 1P START button LED
+ *        1: 2P START button LED
+ *        2: EFFECT button LED
+ *     3-10: not used?        (always low)
+ *       11: SSR
+ *       12: 2P button 4 LED
+ *       13: 2P button 5 LED
+ *       14: COIN BLOCKER     (active low)
+ *       15: not used?        (always low)
+ */
 static WRITE32_HANDLER( light_ctrl_1_w )
 {
 	if (ACCESSING_MSW32)
 	{
-		artwork_show("right-red-hlt",  !(data & 0x08000000));	// Right red HIGHLIGHT
-		artwork_show("left-red-hlt",   !(data & 0x04000000));	// Left red HIGHLIGHT
-		artwork_show("left-blue-hlt",  !(data & 0x02000000));	// Left blue HIGHLIGHT
-		artwork_show("right-blue-hlt", !(data & 0x00200000));	// Right blue HIGHLIGHT
+		artwork_show("right-red-hlt",  !(data & 0x08000000));	/* Right red HIGHLIGHT */
+		artwork_show("left-red-hlt",   !(data & 0x04000000));	/* Left red HIGHLIGHT */
+		artwork_show("left-blue-hlt",  !(data & 0x02000000));	/* Left blue HIGHLIGHT */
+		artwork_show("right-blue-hlt", !(data & 0x00200000));	/* Right blue HIGHLIGHT */
 	}
 }
 
@@ -386,19 +366,18 @@ static WRITE32_HANDLER( light_ctrl_2_w )
 {
 	if (ACCESSING_MSW32)
 	{
-		artwork_show("left-ssr",       data & 0x08000000);	// SSR
-		artwork_show("right-ssr",      data & 0x08000000);	// SSR
-		set_led_status(0, data & 0x00010000);			// 1P START
-		set_led_status(1, data & 0x00020000);			// 2P START
-		set_led_status(2, data & 0x00040000);			// EFFECT
+		artwork_show("left-ssr",       data & 0x08000000);	/* SSR */
+		artwork_show("right-ssr",      data & 0x08000000);	/* SSR */
+		set_led_status(0, data & 0x00010000);			/* 1P START */
+		set_led_status(1, data & 0x00020000);			/* 2P START */
+		set_led_status(2, data & 0x00040000);			/* EFFECT */
 	}
 }
 
 
-//---------
-
-// unknown ports :-(
-
+/**
+ * Unknown ports :-(
+ */
 static WRITE32_HANDLER( unknown590000_w )
 {
 }
@@ -412,12 +391,6 @@ static WRITE32_HANDLER( unknownc02000_w )
 }
 
 
-
-/*************************************
- *
- *  Interrupt handlers
- *
- *************************************/
 
 static INTERRUPT_GEN( vb_interrupt )
 {
@@ -448,50 +421,38 @@ static void ide_interrupt(int state)
 
 
 
-/*************************************
- *
- *  Memory definitions
- *
- *************************************/
-
 static ADDRESS_MAP_START( memory_map, ADDRESS_SPACE_PROGRAM, 32 )
-	AM_RANGE(0x000000, 0x0fffff) AM_ROM							// PRG ROM
-	AM_RANGE(0x400000, 0x40ffff) AM_RAM							// WORK RAM
-	AM_RANGE(0x480000, 0x48443f) AM_READWRITE(paletteram32_r, paletteram32_w)		// COLOR RAM
+	AM_RANGE(0x000000, 0x0fffff) AM_ROM							/* PRG ROM */
+	AM_RANGE(0x400000, 0x40ffff) AM_RAM							/* WORK RAM */
+	AM_RANGE(0x480000, 0x48443f) AM_READWRITE(paletteram32_r, paletteram32_w)		/* COLOR RAM */
 	                             AM_BASE(&paletteram32)
-	AM_RANGE(0x500000, 0x57ffff) AM_READWRITE(sndram_r, sndram_w)				// SOUND RAM
-	AM_RANGE(0x580000, 0x58003f) AM_READWRITE(K056832_long_r, K056832_long_w)		// VIDEO REG (tilemap)
-	AM_RANGE(0x590000, 0x590007) AM_WRITE(unknown590000_w)					// ??
-	AM_RANGE(0x5a0000, 0x5a005f) AM_WRITE(K055555_long_w)					// 055555: priority encoder
-	AM_RANGE(0x5b0000, 0x5b04ff) AM_READWRITE(dual539_r, dual539_w)				// SOUND regs
-	AM_RANGE(0x5c0000, 0x5c0003) AM_READ(inp1_r)						// input port (buttons)
-	AM_RANGE(0x5c8000, 0x5c8003) AM_READ(inp2_r)						// input port (buttons)
-	AM_RANGE(0x5d0000, 0x5d0003) AM_WRITE(light_ctrl_1_w)					// light/coin blocker control
-	AM_RANGE(0x5d2000, 0x5d2003) AM_WRITE(light_ctrl_2_w)					// light/coin blocker control
-	AM_RANGE(0x5d4000, 0x5d4003) AM_WRITE(v_ctrl_w)						// VIDEO control
-	AM_RANGE(0x5d6000, 0x5d6003) AM_WRITE(sndram_bank_w)					// SOUND RAM bank
-	AM_RANGE(0x5e0000, 0x5e0003) AM_READWRITE(turntable_r, turntable_select_w)		// input port control (turn tables)
-	AM_RANGE(0x600000, 0x601fff) AM_READ(v_rom_r)						// VIDEO ROM readthrough (for POST)
-	AM_RANGE(0x801000, 0x8017ff) AM_RAM AM_BASE(&djmain_obj_ram)				// OBJECT RAM
-	AM_RANGE(0x802000, 0x802fff) AM_WRITE(unknown802000_w)					// ??
-	AM_RANGE(0x803000, 0x80309f) AM_READWRITE(obj_ctrl_r, obj_ctrl_w)			// OBJECT REGS
-	AM_RANGE(0x803800, 0x803fff) AM_READ(obj_rom_r)						// OBJECT ROM readthrough (for POST)
-	AM_RANGE(0xc00000, 0xc01fff) AM_READWRITE(K056832_ram_long_r, K056832_ram_long_w)	// VIDEO RAM (tilemap) (beatmania)
-	AM_RANGE(0xc02000, 0xc02047) AM_WRITE(unknownc02000_w)					// ??
-	AM_RANGE(0xd00000, 0xd0000f) AM_READWRITE(ide_std_r, ide_std_w)				// IDE control regs (hiphopmania)
-	AM_RANGE(0xd4000c, 0xd4000f) AM_READWRITE(ide_alt_r, ide_alt_w)				// IDE status control reg (hiphopmania)
-	AM_RANGE(0xe00000, 0xe01fff) AM_READWRITE(K056832_ram_long_r, K056832_ram_long_w)	// VIDEO RAM (tilemap) (hiphopmania)
-	AM_RANGE(0xf00000, 0xf0000f) AM_READWRITE(ide_std_r, ide_std_w)				// IDE control regs (beatmania)
-	AM_RANGE(0xf4000c, 0xf4000f) AM_READWRITE(ide_alt_r, ide_alt_w)				// IDE status control reg (beatmania)
+	AM_RANGE(0x500000, 0x57ffff) AM_READWRITE(sndram_r, sndram_w)				/* SOUND RAM */
+	AM_RANGE(0x580000, 0x58003f) AM_READWRITE(K056832_long_r, K056832_long_w)		/* VIDEO REG (tilemap) */
+	AM_RANGE(0x590000, 0x590007) AM_WRITE(unknown590000_w)					/* ?? */
+	AM_RANGE(0x5a0000, 0x5a005f) AM_WRITE(K055555_long_w)					/* 055555: priority encoder */
+	AM_RANGE(0x5b0000, 0x5b04ff) AM_READWRITE(dual539_r, dual539_w)				/* SOUND regs */
+	AM_RANGE(0x5c0000, 0x5c0003) AM_READ(inp1_r)						/* input port (buttons) */
+	AM_RANGE(0x5c8000, 0x5c8003) AM_READ(inp2_r)						/* input port (buttons) */
+	AM_RANGE(0x5d0000, 0x5d0003) AM_WRITE(light_ctrl_1_w)					/* light/coin blocker control */
+	AM_RANGE(0x5d2000, 0x5d2003) AM_WRITE(light_ctrl_2_w)					/* light/coin blocker control */
+	AM_RANGE(0x5d4000, 0x5d4003) AM_WRITE(v_ctrl_w)						/* VIDEO control */
+	AM_RANGE(0x5d6000, 0x5d6003) AM_WRITE(sndram_bank_w)					/* SOUND RAM bank */
+	AM_RANGE(0x5e0000, 0x5e0003) AM_READWRITE(turntable_r, turntable_select_w)		/* input port control (turn tables) */
+	AM_RANGE(0x600000, 0x601fff) AM_READ(v_rom_r)						/* VIDEO ROM readthrough (for POST) */
+	AM_RANGE(0x801000, 0x8017ff) AM_RAM AM_BASE(&djmain_obj_ram)				/* OBJECT RAM */
+	AM_RANGE(0x802000, 0x802fff) AM_WRITE(unknown802000_w)					/* ?? */
+	AM_RANGE(0x803000, 0x80309f) AM_READWRITE(obj_ctrl_r, obj_ctrl_w)			/* OBJECT REGS */
+	AM_RANGE(0x803800, 0x803fff) AM_READ(obj_rom_r)						/* OBJECT ROM readthrough (for POST) */
+	AM_RANGE(0xc00000, 0xc01fff) AM_READWRITE(K056832_ram_long_r, K056832_ram_long_w)	/* VIDEO RAM (tilemap) (beatmania) */
+	AM_RANGE(0xc02000, 0xc02047) AM_WRITE(unknownc02000_w)					/* ?? */
+	AM_RANGE(0xd00000, 0xd0000f) AM_READWRITE(ide_std_r, ide_std_w)				/* IDE control regs (hiphopmania) */
+	AM_RANGE(0xd4000c, 0xd4000f) AM_READWRITE(ide_alt_r, ide_alt_w)				/* IDE status control reg (hiphopmania) */
+	AM_RANGE(0xe00000, 0xe01fff) AM_READWRITE(K056832_ram_long_r, K056832_ram_long_w)	/* VIDEO RAM (tilemap) (hiphopmania) */
+	AM_RANGE(0xf00000, 0xf0000f) AM_READWRITE(ide_std_r, ide_std_w)				/* IDE control regs (beatmania) */
+	AM_RANGE(0xf4000c, 0xf4000f) AM_READWRITE(ide_alt_r, ide_alt_w)				/* IDE status control reg (beatmania) */
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 #define BEATMANIA_INPUT \
 	PORT_START      /* IN 0 */ \
@@ -837,12 +798,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics layouts
- *
- *************************************/
-
 static const gfx_layout spritelayout =
 {
 	16, 16,	/* 16x16 characters */
@@ -864,12 +819,6 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 
-/*************************************
- *
- *  IDE interfaces
- *
- *************************************/
-
 static struct ide_interface ide_intf =
 {
 	ide_interrupt,
@@ -877,24 +826,12 @@ static struct ide_interface ide_intf =
 
 
 
-/*************************************
- *
- *  Sound interfaces
- *
- *************************************/
-
 static struct K054539interface k054539_interface =
 {
 	REGION_SOUND1
 };
 
 
-
-/*************************************
- *
- *  Machine-specific init
- *
- *************************************/
 
 static MACHINE_START( djmain )
 {
@@ -928,17 +865,10 @@ static MACHINE_RESET( djmain )
 
 
 
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
-
 static MACHINE_DRIVER_START( djmain )
 
 	/* basic machine hardware */
-	// popn3 works 9.6 MHz or slower in some songs */
-	//MDRV_CPU_ADD(M68EC020, 18432000/2)    /*  9.216 MHz!? */
+	/* popn3 works 9.6 MHz or slower in some songs */
 	MDRV_CPU_ADD(M68EC020, 32000000/4)	/*  8.000 MHz!? */
 	MDRV_CPU_PROGRAM_MAP(memory_map, 0)
 	MDRV_CPU_VBLANK_INT(vb_interrupt, 1)
@@ -974,12 +904,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
-
 ROM_START( bm1stmix )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )		/* MC68EC020FG25 MPU */
 	ROM_LOAD16_BYTE( "753jab01.6a", 0x000000, 0x80000, CRC(25BF8629) SHA1(2be73f9dd25cae415c6443f221cc7d38d5555ae5) )
@@ -998,8 +922,7 @@ ROM_START( bm1stmix )
 	ROM_LOAD16_BYTE( "753jaa10.27d", 0x100001, 0x80000, CRC(391F4BFD) SHA1(791c9889ea3ce639bbfb87934a1cad9aa3c9ccde) )
 
 	DISK_REGION( REGION_DISKS )			/* IDE HARD DRIVE */
-	// There is an alternate image
-	//DISK_IMAGE( "753jaa11", 0, MD5(260c9b72f4a03055e3abad61c6225324) SHA1(2cc3e149744516bf2353a2b47d33bc9d2072b6c4) ) /* ver 1.00 JA */
+	/* There is an alternate image */
 	DISK_IMAGE( "753jaa11", 0, MD5(d56ec7b9877d1f26d7fc1cabed404947) SHA1(71d200d1bd3f1f3a01f4daa78dc9abcca8b8a1fb) )	/* ver 1.00 JA */
 ROM_END
 
@@ -1234,12 +1157,6 @@ ROM_START( bm6thmix )
 	DISK_IMAGE( "a21jaa11", 0, MD5(d7a02bd5db4f6fbefaceb1781d35d7a6) SHA1(9e9fb8000cfb53686d94060d7391fb2950265510) )	/* ver 1.00 JA */
 ROM_END
 
-/*************************************
- *
- *  Driver-specific init
- *
- *************************************/
-
 static DRIVER_INIT( beatmania )
 {
 	UINT8 *region;
@@ -1396,12 +1313,6 @@ static DRIVER_INIT( bm6thmix )
 	ide_set_user_password(0, bm6thmix_user_password);
 }
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1997, bm1stmix, 0,        djmain,   bm1stmix,  beatmania, ROT0, "Konami", "beatmania (ver JA-B)", 0 )
 GAME( 1998, bm2ndmix, 0,        djmain,   bm2ndmix,  beatmania, ROT0, "Konami", "beatmania 2nd MIX (ver JA-B)", 0 )

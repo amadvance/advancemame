@@ -354,7 +354,9 @@ static void popbingo_draw_layer(mame_bitmap *bitmap,int gfx,UINT16 *scroll,
 
 }
 
-// it's the same as draw_layer function for now...
+/**
+ * it's the same as draw_layer function for now...
+ */
 static void flytiger_draw_layer2(mame_bitmap *bitmap,int gfx,const unsigned char *scroll,
 		const unsigned char *tilemap,int transparency)
 {

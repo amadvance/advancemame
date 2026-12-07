@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/**********************************************************************
-
-    MOS 6526/8520 CIA interface and emulation
-
-    This function emulates all the functionality of up to 2 MOS6526 or
-    MOS8520 complex interface adapters.
-
-**********************************************************************/
+/*
+ * MOS 6526/8520 CIA interface and emulation
+ *
+ * This function emulates all the functionality of up to 2 MOS6526 or
+ * MOS8520 complex interface adapters.
+ */
 
 #ifndef _6526CIA_H_
 #define _6526CIA_H_

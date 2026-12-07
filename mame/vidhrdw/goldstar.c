@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Roberto Fresca, Vas Crabb
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -22,14 +18,12 @@ static int bgcolor;
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( goldstar )
 {
-//        int i;
+/* int i; */
 
 	if (video_start_generic() != 0)
 		return 1;
@@ -103,19 +97,15 @@ static const rectangle visible1 = { 14*8, (14+48)*8-1,  4*8,  (4+7)*8-1 };
 static const rectangle visible2 = { 14*8, (14+48)*8-1, 12*8, (12+7)*8-1 };
 static const rectangle visible3 = { 14*8, (14+48)*8-1, 20*8, (20+7)*8-1 };
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 VIDEO_UPDATE( goldstar )
 {
 	int offs;
 
-
-//        if (palette_recalc())
 	{
 		memset(dirtybuffer,1,videoram_size);
 		memset(dirtybuffer1,1,goldstar_video_size);

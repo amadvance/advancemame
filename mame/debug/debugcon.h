@@ -1,22 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*********************************************************************
-
-    debugcon.h
-
-    Debugger console engine.
-
-*********************************************************************/
+/*
+ * Debugger console engine.
+ */
 
 #ifndef __DEBUGCON_H__
 #define __DEBUGCON_H__
 
 #include "textbuf.h"
 
-
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
 
 #define MAX_COMMAND_LENGTH					512
 #define MAX_COMMAND_PARAMS					16
@@ -41,10 +33,6 @@
 
 
 
-/***************************************************************************
-    MACROS
-***************************************************************************/
-
 /* command error assembly/disassembly macros */
 #define CMDERR_ERROR_CLASS(x)				((x) >> 16)
 #define CMDERR_ERROR_OFFSET(x)				((x) & 0xffff)
@@ -61,18 +49,10 @@
 
 
 
-/***************************************************************************
-    TYPE DEFINITIONS
-***************************************************************************/
-
 /* CMDERR is an error code for command evaluation */
 typedef UINT32 CMDERR;
 
 
-
-/***************************************************************************
-    FUNCTION PROTOTYPES
-***************************************************************************/
 
 /* initialization */
 void				debug_console_init(void);

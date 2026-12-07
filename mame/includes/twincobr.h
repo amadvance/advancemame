@@ -1,17 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Quench
-/***************************************************************************
-        Twincobr/Flying shark/Wardner  game hardware from 1986-1987
-        -----------------------------------------------------------
-****************************************************************************/
+/*
+ * Twincobr/Flying shark/Wardner  game hardware from 1986-1987
+ */
 
 
-
-/*----------- defined in drivers/wardner.c -----------*/
 
 extern void wardner_restore_bank(void);
-
-/*----------- defined in machine/twincobr.c -----------*/
 
 INTERRUPT_GEN( twincobr_interrupt );
 INTERRUPT_GEN( wardner_interrupt );
@@ -46,8 +41,6 @@ extern int wardner_membank;
 
 extern UINT8 *twincobr_sharedram;
 
-
-/*----------- defined in vidhrdw/twincobr.c -----------*/
 
 extern void twincobr_flipscreen(int flip);
 extern void twincobr_display(int enable);

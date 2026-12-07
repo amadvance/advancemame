@@ -1,22 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Takahiro Nogi
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
 static tilemap *bg_tilemap;
 
-/***************************************************************************
-
-  Convert the color PROMs. (from vidhrdw/penco.c)
-
-***************************************************************************/
+/**
+ * Convert the color PROMs. (from vidhrdw/penco.c)
+ */
 PALETTE_INIT( mrjong )
 {
 	int i;
@@ -57,11 +51,9 @@ PALETTE_INIT( mrjong )
 }
 
 
-/***************************************************************************
-
-  Display control parameter.
-
-***************************************************************************/
+/**
+ * Display control parameter.
+ */
 WRITE8_HANDLER( mrjong_videoram_w )
 {
 	if (videoram[offset] != data)

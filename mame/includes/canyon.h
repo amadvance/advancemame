@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/*************************************************************************
-
-    Atari Canyon Bomber hardware
-
-*************************************************************************/
+/*
+ * Atari Canyon Bomber hardware
+ */
 
 #include "sound/discrete.h"
 
@@ -18,8 +16,6 @@
 #define CANYON_ATTRACT2_EN		NODE_07
 
 
-/*----------- defined in sndhrdw/canyon.c -----------*/
-
 WRITE8_HANDLER( canyon_motor_w );
 WRITE8_HANDLER( canyon_explode_w );
 WRITE8_HANDLER( canyon_attract_w );
@@ -27,8 +23,6 @@ WRITE8_HANDLER( canyon_whistle_w );
 
 extern struct discrete_sound_block canyon_discrete_interface[];
 
-
-/*----------- defined in vidhrdw/canyon.c -----------*/
 
 extern UINT8* canyon_videoram;
 

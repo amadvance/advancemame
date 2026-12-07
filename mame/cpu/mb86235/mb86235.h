@@ -1,18 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese, ElSemi, Ville Linde, Matthew Daniels
-/*****************************************************************************
- *
+/*
  * template for CPU cores
- *
- *****************************************************************************/
+ */
 
 /*
-    Differences from MAME:
-
-    Written in C. Program memory, the external bus and the FIFOs are the
-    callbacks of struct mb86235_config; the internal A and B bus RAMs are part
-    of the CPU.
-*/
+ * Differences from MAME:
+ *
+ * Written in C. Program memory, the external bus and the FIFOs are the
+ * callbacks of struct mb86235_config; the internal A and B bus RAMs are part
+ * of the CPU.
+ */
 
 #ifndef MB86235_H
 #define MB86235_H

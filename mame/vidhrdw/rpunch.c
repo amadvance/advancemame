@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-  vidhrdw/rpunch.c
-
-  Functions to emulate the video hardware of the machine.
-
-****************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -15,12 +11,6 @@
 #define BITMAP_HEIGHT	224
 #define BITMAP_XOFFSET	4
 
-
-/*************************************
- *
- *  Statics
- *
- *************************************/
 
 UINT16 *rpunch_bitmapram;
 size_t rpunch_bitmapram_size;
@@ -34,12 +24,6 @@ static UINT8 crtc_register;
 static void *crtc_timer;
 static UINT8 bins, gins;
 
-
-/*************************************
- *
- *  Tilemap callbacks
- *
- *************************************/
 
 static void get_bg0_tile_info(int tile_index)
 {
@@ -69,12 +53,6 @@ static void get_bg1_tile_info(int tile_index)
 			0);
 }
 
-
-/*************************************
- *
- *  Video system start
- *
- *************************************/
 
 static void crtc_interrupt_gen(int param)
 {
@@ -107,12 +85,9 @@ VIDEO_START( rpunch )
 
 
 
-/*************************************
- *
- *  Write handlers
- *
- *************************************/
-
+/**
+ * Write handlers
+ */
 WRITE16_HANDLER( rpunch_videoram_w )
 {
 	int oldword = videoram16[offset];
@@ -215,12 +190,6 @@ WRITE16_HANDLER( rpunch_ins_w )
 }
 
 
-/*************************************
- *
- *  Sprite routines
- *
- *************************************/
-
 static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int start, int stop)
 {
 	int offs;
@@ -251,12 +220,6 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int sta
 }
 
 
-/*************************************
- *
- *  Bitmap routines
- *
- *************************************/
-
 static void draw_bitmap(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	int colourbase;
@@ -282,12 +245,6 @@ static void draw_bitmap(mame_bitmap *bitmap, const rectangle *cliprect)
 	}
 }
 
-
-/*************************************
- *
- *  Main screen refresh
- *
- *************************************/
 
 VIDEO_UPDATE( rpunch )
 {

@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Manuel Abadia, Mike Coates, Nicola Salmoria, Miguel Angel Horna
-/***************************************************************************
-
-  World Rally Video Hardware
-
-  Functions to emulate the video hardware of the machine
-
-***************************************************************************/
+/*
+ * World Rally Video Hardware
+ *
+ * Functions to emulate the video hardware of the machine
+ */
 
 #include "driver.h"
 
@@ -16,30 +14,22 @@ UINT16 *wrally_videoram;
 
 tilemap *wrally_pant[2];
 
-/***************************************************************************
-
-    Callbacks for the TileMap code
-
-***************************************************************************/
-
-/*
-    Tile format
-    -----------
-
-    Screen 0 & 1: (64*32, 16x16 tiles)
-
-    Word | Bit(s)            | Description
-    -----+-FEDCBA98-76543210-+--------------------------
-      0  | --xxxxxx xxxxxxxx | code
-      0  | xx------ -------- | not used?
-      1  | -------- ---xxxxx | color
-      1  | -------- --x----- | priority
-      1  | -------- -x------ | flip y
-      1  | -------- x------- | flip x
-      1  | ---xxxxx -------- | data used to handle collisions, speed, etc
-      1  | xxx----- -------- | not used?
-*/
-
+/**
+ * Tile format
+ *
+ * Screen 0 & 1: (64*32, 16x16 tiles)
+ *
+ * Word | Bit(s)            | Description
+ * -----+-FEDCBA98-76543210-+--------------------------
+ *   0  | --xxxxxx xxxxxxxx | code
+ *   0  | xx------ -------- | not used?
+ *   1  | -------- ---xxxxx | color
+ *   1  | -------- --x----- | priority
+ *   1  | -------- -x------ | flip y
+ *   1  | -------- x------- | flip x
+ *   1  | ---xxxxx -------- | data used to handle collisions, speed, etc
+ *   1  | xxx----- -------- | not used?
+ */
 static void get_tile_info_wrally_screen0(int tile_index)
 {
 	int data = wrally_videoram[tile_index << 1];
@@ -62,12 +52,9 @@ static void get_tile_info_wrally_screen1(int tile_index)
 	SET_TILE_INFO(0, code, data2 & 0x1f, TILE_FLIPYX((data2 >> 6) & 0x03));
 }
 
-/***************************************************************************
-
-    Start/Stop the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start/Stop the video hardware emulation.
+ */
 VIDEO_START( wrally )
 {
 	wrally_pant[0] = tilemap_create(get_tile_info_wrally_screen0,tilemap_scan_rows,TILEMAP_TRANSPARENT,16,16,64,32);
@@ -82,35 +69,27 @@ VIDEO_START( wrally )
 	return 0;
 }
 
-/***************************************************************************
-
-    Sprites
-
-***************************************************************************/
-
-/*
-    Sprite Format
-    -------------
-
-    Word | Bit(s)            | Description
-    -----+-FEDCBA98-76543210-+--------------------------
-      0  | -------- xxxxxxxx | y position
-      0  | --xxxxxx -------- | not used?
-      0  | -x------ -------- | flipx
-      0  | x------- -------- | flipy
-      1  | xxxxxxxx xxxxxxxx | unknown
-      2  | ------xx xxxxxxxx | x position
-      2  | --xxxx-- -------- | sprite color (low 4 bits)
-      2  | -x------ -------- | shadows/highlights (see below)
-      2  | x------- -------- | not used?
-      3  | --xxxxxx xxxxxxxx | sprite code
-      3  | xx------ -------- | not used?
-
-    For shadows/highlights, the tile color below the sprite will be set using a
-    palette (from the 8 available) based on the gfx pen of the sprite. Only pens
-    in the range 0x8-0xf are used.
-*/
-
+/**
+ * Sprite Format
+ *
+ * Word | Bit(s)            | Description
+ * -----+-FEDCBA98-76543210-+--------------------------
+ *   0  | -------- xxxxxxxx | y position
+ *   0  | --xxxxxx -------- | not used?
+ *   0  | -x------ -------- | flipx
+ *   0  | x------- -------- | flipy
+ *   1  | xxxxxxxx xxxxxxxx | unknown
+ *   2  | ------xx xxxxxxxx | x position
+ *   2  | --xxxx-- -------- | sprite color (low 4 bits)
+ *   2  | -x------ -------- | shadows/highlights (see below)
+ *   2  | x------- -------- | not used?
+ *   3  | --xxxxxx xxxxxxxx | sprite code
+ *   3  | xx------ -------- | not used?
+ *
+ * For shadows/highlights, the tile color below the sprite will be set using a
+ * palette (from the 8 available) based on the gfx pen of the sprite. Only pens
+ * in the range 0x8-0xf are used.
+ */
 static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int priority)
 {
 	int i, px, py;
@@ -180,12 +159,6 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int pri
 		}
 	}
 }
-
-/***************************************************************************
-
-    Display Refresh
-
-***************************************************************************/
 
 VIDEO_UPDATE( wrally )
 {

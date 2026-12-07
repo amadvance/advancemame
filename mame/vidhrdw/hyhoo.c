@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Takahiro Nogi
-/******************************************************************************
-
-    Video Hardware for Nichibutsu Mahjong series.
-
-    Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 2000/01/28 -
-
-******************************************************************************/
+/*
+ * Video Hardware for Nichibutsu Mahjong series.
+ *
+ * Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 2000/01/28 -
+ */
 
 #include "driver.h"
 #include "nb1413m3.h"
@@ -32,10 +30,6 @@ static void hyhoo_vramflip(void);
 static void hyhoo_gfxdraw(void);
 
 
-/******************************************************************************
-
-
-******************************************************************************/
 PALETTE_INIT( hyhoo )
 {
 	int i;
@@ -44,7 +38,7 @@ PALETTE_INIT( hyhoo )
 	/* initialize 655 RGB lookup */
 	for (i = 0; i < 65536; i++)
 	{
-		// bbbbbggg_ggrrrrrr
+		/* bbbbbggg_ggrrrrrr */
 		r = ((i >>  0) & 0x3f);
 		g = ((i >>  6) & 0x1f);
 		b = ((i >> 11) & 0x1f);
@@ -62,10 +56,6 @@ WRITE8_HANDLER( hyhoo_clut_w )
 	hyhoo_clut[offset & 0x0f] = (data ^ 0xff);
 }
 
-/******************************************************************************
-
-
-******************************************************************************/
 WRITE8_HANDLER( hyhoo_blitter_w )
 {
 	switch (offset)
@@ -106,10 +96,6 @@ WRITE8_HANDLER( hyhoo_romsel_w )
 	}
 }
 
-/******************************************************************************
-
-
-******************************************************************************/
 void hyhoo_vramflip(void)
 {
 	static int hyhoo_flipscreen_old = 0;
@@ -222,14 +208,16 @@ void hyhoo_gfxdraw(void)
 
 			if (hyhoo_highcolorflag & 0x04)
 			{
-				// direct mode
+				/* direct mode */
 
 				if (hyhoo_highcolorflag & 0x20)
 				{
 					/* least significant bits */
 
-					// src xxxxxxxx_bbbggrrr
-					// dst xxbbbxxx_ggxxxrrr
+					/*
+					 * src xxxxxxxx_bbbggrrr
+					 * dst xxbbbxxx_ggxxxrrr
+					 */
 
 					r = (((color & 0x07) >> 0) & 0x07);
 					g = (((color & 0x18) >> 3) & 0x03);
@@ -250,8 +238,10 @@ void hyhoo_gfxdraw(void)
 				{
 					/* most significant bits */
 
-					// src xxxxxxxx_bbgggrrr
-					// dst bbxxxggg_xxrrrxxx
+					/*
+					 * src xxxxxxxx_bbgggrrr
+					 * dst bbxxxggg_xxrrrxxx
+					 */
 
 					r = (((color & 0x07) >> 0) & 0x07);
 					g = (((color & 0x38) >> 3) & 0x07);
@@ -269,25 +259,27 @@ void hyhoo_gfxdraw(void)
 			}
 			else
 			{
-				// lookup table mode
+				/* lookup table mode */
 
 				if (blitter_direction_x)
 				{
-					// flip
+					/* flip */
 					color1 = (color & 0x0f) >> 0;
 					color2 = (color & 0xf0) >> 4;
 				}
 				else
 				{
-					// normal
+					/* normal */
 					color1 = (color & 0xf0) >> 4;
 					color2 = (color & 0x0f) >> 0;
 				}
 
 				if (hyhoo_clut[color1] != 0xff)
 				{
-					// src xxxxxxxx_bbgggrrr
-					// dst bbxxxggg_xxrrrxxx
+					/*
+					 * src xxxxxxxx_bbgggrrr
+					 * dst bbxxxggg_xxrrrxxx
+					 */
 
 					r = (hyhoo_clut[color1] & 0x07) >> 0;
 					g = (hyhoo_clut[color1] & 0x38) >> 3;
@@ -300,8 +292,10 @@ void hyhoo_gfxdraw(void)
 
 				if (hyhoo_clut[color2] != 0xff)
 				{
-					// src xxxxxxxx_bbgggrrr
-					// dst bbxxxggg_xxrrrxxx
+					/*
+					 * src xxxxxxxx_bbgggrrr
+					 * dst bbxxxggg_xxrrrxxx
+					 */
 
 					r = (hyhoo_clut[color2] & 0x07) >> 0;
 					g = (hyhoo_clut[color2] & 0x38) >> 3;
@@ -320,10 +314,6 @@ void hyhoo_gfxdraw(void)
 	timer_set((double)nb1413m3_busyctr * TIME_IN_NSEC(2500), 0, blitter_timer_callback);
 }
 
-/******************************************************************************
-
-
-******************************************************************************/
 VIDEO_START( hyhoo )
 {
 	hyhoo_tmpbitmap = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height);
@@ -334,10 +324,6 @@ VIDEO_START( hyhoo )
 	return 0;
 }
 
-/******************************************************************************
-
-
-******************************************************************************/
 VIDEO_UPDATE( hyhoo )
 {
 	int x, y;

@@ -1,103 +1,99 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli
 /*
-
-Jolly Jogger
-Taito, 1982
-
-PCB Layout
-----------
-
-FGO70007
-KDN00004
-KDK00502
-|----------------------------------------------------------|
-|             TMM416  TMM416  TMM416  TMM416               |
-|             TMM416  TMM416  TMM416  TMM416              |-|
-|             TMM416  TMM416  TMM416  TMM416              | |
-|             TMM416  TMM416  TMM416  TMM416              | |
-|                                                         | |
-|                                                         | |
-|                                                         | |
-|                                                         | |
-|2                                                        |-|
-|2                                                         |
-|W   DSW1(8)                                     KD13.1F   |
-|A                                                         |
-|Y                                                         |
-|                                                         |-|
-|                                                         | |
-|                                                         | |
-|                                                         | |
-|                MB14241                                  | |
-|    DSW2(8)                                              | |
-|                                                         | |
-|                                                         |-|
-|    VOL         AY3-8910     3.579545MHz                  |
-|----------------------------------------------------------|
-
-FGO70008
-KDN00007
-|----------------------------------------------------------|
-|                                                          |
-|                                            6116         |-|
-|                                                         | |
-|                                            KD21.8J      | |
-|   D2125          D2125                                  | |
-|                                            KD20.8H      | |
-|   D2125          D2125                                  | |
-|                                            KD19.8F      | |
-|   D2125          D2125                                  |-|
-|                                            KD18.8E       |
-|   D2125          D2125                                   |
-|                                            KD17.8D       |
-|   D2125          D2125        Z80                        |
-|                                            KD16.8C      |-|
-|                                                         | |
-|                                            KD15.8B      | |
-|                                                         | |
-|                                            KD14.8A      | |
-|                                                         | |
-|                                                         | |
-|                                                         |-|
-|                                                          |
-|----------------------------------------------------------|
-
-FGO70009
-KDN00006
-|----------------------------------------------------------|
-|                                                18MHz     |
-|                                                         |-|
-|                                                         | |
-|                                                         | |
-|                                                         | |
-|                                                         | |
-|                                                         | |
-|                         KD11.5H   KD12.7H               | |
-|                                                         |-|
-|1                                                         |
-|8                                                         |
-|W                                                         |
-|A                                                         |
-|Y                                                        |-|
-|                                                         | |
-|                                                         | |
-|                                                         | |
-|   KD09.1C  KD10.2C                                      | |
-|                                                         | |
-|                                                         | |
-|               2114  2114     2114  2114  2114  2114     |-|
-|                                                          |
-|----------------------------------------------------------|
-
-
-  driver by Pierpaolo Prazzoli
-
-Notes:
-  The hardware is very similar to Galaxian but has some differencies, like the 3bpp bitmap addition
-  To advance input tests, press Tilt button
-
-*/
+ * Jolly Jogger
+ * Taito, 1982
+ *
+ * PCB Layout
+ *
+ * FGO70007
+ * KDN00004
+ * KDK00502
+ * |----------------------------------------------------------|
+ * |             TMM416  TMM416  TMM416  TMM416               |
+ * |             TMM416  TMM416  TMM416  TMM416              |-|
+ * |             TMM416  TMM416  TMM416  TMM416              | |
+ * |             TMM416  TMM416  TMM416  TMM416              | |
+ * |                                                         | |
+ * |                                                         | |
+ * |                                                         | |
+ * |                                                         | |
+ * |2                                                        |-|
+ * |2                                                         |
+ * |W   DSW1(8)                                     KD13.1F   |
+ * |A                                                         |
+ * |Y                                                         |
+ * |                                                         |-|
+ * |                                                         | |
+ * |                                                         | |
+ * |                                                         | |
+ * |                MB14241                                  | |
+ * |    DSW2(8)                                              | |
+ * |                                                         | |
+ * |                                                         |-|
+ * |    VOL         AY3-8910     3.579545MHz                  |
+ * |----------------------------------------------------------|
+ *
+ * FGO70008
+ * KDN00007
+ * |----------------------------------------------------------|
+ * |                                                          |
+ * |                                            6116         |-|
+ * |                                                         | |
+ * |                                            KD21.8J      | |
+ * |   D2125          D2125                                  | |
+ * |                                            KD20.8H      | |
+ * |   D2125          D2125                                  | |
+ * |                                            KD19.8F      | |
+ * |   D2125          D2125                                  |-|
+ * |                                            KD18.8E       |
+ * |   D2125          D2125                                   |
+ * |                                            KD17.8D       |
+ * |   D2125          D2125        Z80                        |
+ * |                                            KD16.8C      |-|
+ * |                                                         | |
+ * |                                            KD15.8B      | |
+ * |                                                         | |
+ * |                                            KD14.8A      | |
+ * |                                                         | |
+ * |                                                         | |
+ * |                                                         |-|
+ * |                                                          |
+ * |----------------------------------------------------------|
+ *
+ * FGO70009
+ * KDN00006
+ * |----------------------------------------------------------|
+ * |                                                18MHz     |
+ * |                                                         |-|
+ * |                                                         | |
+ * |                                                         | |
+ * |                                                         | |
+ * |                                                         | |
+ * |                                                         | |
+ * |                         KD11.5H   KD12.7H               | |
+ * |                                                         |-|
+ * |1                                                         |
+ * |8                                                         |
+ * |W                                                         |
+ * |A                                                         |
+ * |Y                                                        |-|
+ * |                                                         | |
+ * |                                                         | |
+ * |                                                         | |
+ * |   KD09.1C  KD10.2C                                      | |
+ * |                                                         | |
+ * |                                                         | |
+ * |               2114  2114     2114  2114  2114  2114     |-|
+ * |                                                          |
+ * |----------------------------------------------------------|
+ *
+ *   driver by Pierpaolo Prazzoli
+ *
+ * Notes:
+ *   The hardware is very similar to Galaxian but has some differencies, like the 3bpp bitmap addition
+ *   To advance input tests, press Tilt button
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -208,7 +204,7 @@ INPUT_PORTS_START( jollyjgr )
 	PORT_DIPSETTING(    0x08, "3 min" )
 	PORT_DIPSETTING(    0x00, "3 min 20 sec" )
 	PORT_SERVICE( 0x20, IP_ACTIVE_HIGH )
-	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Flip_Screen ) ) // it works only when Cabinet is set to Upright
+	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Flip_Screen ) ) /* it works only when Cabinet is set to Upright */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( On ) )
 	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Cabinet ) )
@@ -384,7 +380,9 @@ static PALETTE_INIT( jollyjgr )
 	}
 }
 
-/* Tilemap is the same as in Galaxian */
+/**
+ * Tilemap is the same as in Galaxian
+ */
 static void get_bg_tile_info(int tile_index)
 {
 	int color = colorram[((tile_index & 0x1f) << 1) | 1] & 7;
@@ -555,10 +553,12 @@ VIDEO_UPDATE( fspider )
 
 	}
 
-	/* Draw bullets
-	16 bytes, 2 bytes per bullet (y,x). 2 player bullets, 6 enemy bullets.
-	Assume bullets to look the same as on Galaxian hw,
-	that is, simply 4 pixels. Colours are unknown. */
+	/*
+	 * Draw bullets
+	 * 16 bytes, 2 bytes per bullet (y,x). 2 player bullets, 6 enemy bullets.
+	 * Assume bullets to look the same as on Galaxian hw,
+	 * that is, simply 4 pixels. Colours are unknown.
+	 */
 	for (offs=0;offs<0x10;offs+=2) {
 		UINT8 sy=~bulletram[offs];
 		UINT8 sx=~bulletram[offs|1];
@@ -725,8 +725,8 @@ ROM_START( fspiderb )
 	ROM_REGION( 0x1000, REGION_GFX3, ROMREGION_ERASE00 )
 	ROM_COPY( REGION_USER1, 0x0800, 0x0400, 0x400)
 	ROM_COPY( REGION_USER1, 0x1800, 0x0c00, 0x400)
-/*	ROM_COPY( REGION_USER1, 0x2800, 0x1000, 0x800) */
-/*	ROM_COPY( REGION_USER1, 0x3800, 0x1800, 0x800) */
+/* ROM_COPY( REGION_USER1, 0x2800, 0x1000, 0x800) */
+/* ROM_COPY( REGION_USER1, 0x3800, 0x1800, 0x800) */
 
 	ROM_REGION( 0x1000, REGION_PROMS, 0 )
 	ROM_LOAD( "82s123.1f", 0x0000, 0x0020, CRC(cda6001a) SHA1(e10fe848e8123e53bd2db8a14cfa2d8c6621d6aa) )

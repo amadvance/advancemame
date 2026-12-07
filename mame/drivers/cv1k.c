@@ -1,177 +1,172 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Luca Elia, MetalliC
 /*
-license:BSD-3-Clause
-copyright-holders:David Haywood, Luca Elia, MetalliC
-
-U2 flash rom note
-
-Cave often programmed the u2 roms onto defective flash chips, programming around the bad blocks.
-As a result these are highly susceptible to failure, blocks around the known bad blocks appear to
-decay at an alarming rate in some cases, and in others data has clearly been programmed over
-blocks that were already going bad. - this is why the same game often has different u2 roms
-in the different sets at the moment. - these will be reconstructed at some point.
-
-The flash roms do contain a 'bad block' table, so it should be possible to rebuild a 'clean'
-flash ROM for each game by comparing multiple dumps of each game and ensuring no other data has
-decayed.  Naturally this is not an ideal situation for the less common games!
-
-----
-
-Cave CV1000 hardware
-
-Games by Cave ID number:
-
-CA011  Mushihime-Sama
-CA012  Ibara
-CA012B Ibara Kuro Black Label
-CA013  Espgaluda II
-CA014  Pink Sweets: Ibara Sorekara
-CA015  Mushihime-Sama Futari
-CA015B Mushihime-Sama Futari Black Label
-CA016  Muchi Muchi Pork!
-CA017  Deathsmiles
-CA017B Deathsmiles Black Label
-CA019  Do-Don-Pachi Dai-Fukkatsu
-CA019B Do-Don-Pachi Dai-Fukkatsu Black Label
-CA021  Akai Katana
-
-CMDL01 Medal Mahjong Moukari Bancho
-       Pirates of Gappori http://web.archive.org/web/20090907145501/http://www.cave.co.jp/gameonline/gappori/
-       Oooku http://web.archive.org/web/20141104001322/http://www.cave.co.jp/gameonline/oooku/
-
-Note: CA018 - Deathsmiles II: Makai no Merry Christmas on unknown custom platform
-      CA020 - Do-Don-Pachi Dai-ou-jou Tamashii on PGM2 platform
-
-PCB CV1000-B / CV1000-D
-+--------------------------------------------+
-|                                            |
-|                                            |
-|                                            |
-|                 VOL                        |
-|                                            |
-+-+        +-----+ +-----+       X3          |
-  |        | U24 | | U23 |                   |
-+-+        +-----+ +-----+    +------+       |
-|                             |Yamaha|       |
-|            U25*    U26*     |YMZ770|       |
-|                             |      |       |
-|J  D5                        +------+       |
-|A  D2                                       |
-|M  D3                    +-----+ +-----+    |
-|M  D4         P2*        | U7  | | U6  |    |
-|A  D1                    +-----+ +-----+    |
-|          +-------+                         |
-|C         |P4 JTAG|                         |
-|o         +-------+       +-------+         |
-|n                         |Altera |  +--+   |
-|n          D6             |Cyclone|  |  |   |
-|e     X1      S1          |       |  |U1|   |
-|c    S3 +---------+       +-------+  |  |   |
-|t       |         |                  +--+   |
-|e       | Hitachi |                         |
-|r       |         |     S2                  |
-|        |   SH3   |   +-----------------+   |
-|        |         |   |       P3        |   |
-|        +---------+   +-----------------+   |
-+-+    X2                                    |
-  |       +--+  +--+    +---+  U27           |
-+-+       |  |  |  |    |U13|                |
-|+-+      |U2|  |U4|    +---+                |
-||P|      |  |  |  |                 __      |
-||8| U12* +--+  +--+     U10        /  \     |
-|+-+                               |C126|    |
-|     P5* P7*                       \__/     |
-+--------------------------------------------+
-
-* Denotes not populated
-
-  CPU: Hitachi 6417709S SH3 clocked at 102.4MHz (12.800MHz * 8)
-Sound: Yamaha YMZ770C-F clocked at 16.384MHz
-Other: Altera Cyclone EPIC12 FPGA
-       Altera EPM7032 (MAX 7000 Series) at U13
-
-OSC:
- X1 12.800MHz (SH3 clock derived from this)
- X2 32.768kHz (Used by the RTC)
- X3 16.384MHz (Yamaha YMZ770C-F clock)
-
-Memory:
- U6 (SDRAM)  MT46V16M16 ? 4 MBit x 16 x 4 banks, RAM (256 MBit)
- U7 (SDRAM)  MT46V16M16 ? 4 MBit x 16 x 4 banks, RAM (256 MBit)
- U1 (SDRAM)  MT48LC2M32 ? 512K x 32 x 4 banks, (64 MBit) for CV1000-B
- U1 (SDRAM)  IS42S32400 - 1024K x 32 x 4 banks, (128 MBit) for CV1000-D
-
-Roms:
-      U4 (FLASH)  29LV160BB 16M-Bit CMOS 3.0V, Boot device, FPGA bit file, main program code for CV1000-B
-      U4 (FLASH)  S29JL032H 32M-Bit CMOS 3.0V, Boot device, FPGA bit file, main program code for CV1000-D
-      U2 (FLASH)  K9F1G08U0M 128M x 8 Bit / 64M x 16 Bit NAND. Graphics data.
- U23-U24 (FLASH)  MBM 29DL321, 32M-Bit CMOS 3.0V. Sound data.
- U25-U26 (FLASH)  MBM 29DL321, not populated
-
-Battery:
- C126 CR2450, Powers the RTC (Real Time Clock) U10. Look at the garden clock in Ibara. NOT present on CV1000-D
-
-Dipswitches & Push Buttons:
- S1 (DIL SWITCH) Half Pitch DIL Switch x 1, function unknown
- S2 (DIL SWITCH) Half Pitch DIL Switch x 4, SW1=Setup, other switches unknown
- S3 (MICRO PUSH BUTTON) Test switch, same as on the JAMMA connector
-
-Connectors:
- P2 (IDC CONNECTOR 20 PIN) function unknown, P2 is not always mounted
- P4 (IDC CONNECTOR 14 PIN) JTAG connector
- P8 (IDC CONNECTOR 10 PIN) Advanced User Debugger
- P3 (CONNECTOR) Most likely an expansion port, P3 is not always mounted
- P5 (CONNECTOR) D9 serial connector. Used for the mahjong Touchscreen titles.  Also mounted on early Mushihime-Sama PCB's
- P7 (CONNECTOR) Network port pinout. Never seen mounted on any PCB.
-
-Misc:
-   U27 (SUPERVISOR) MAX 690S 3.0V Microprocessor Supervisory Circuit.
-   U10 (RTC & EEPROM) RTC 9701, Serial RTC Module with EEPROM 4 kbit (256x16 bit), controlled by Altera EPM7032 U13.
-   U12 (RS-232 TRANSCEIVER) MAX 3244E RS-232 Transceiver, only mounted when P5 is mounted.
- D1-D6 (LED) Status LED's. D6 lights up at power on then shuts off, D2 indicates coinage.
-
-Note: * The Altera EPM7032 usually stamped / labeled with the Cave game ID number as listed above.
-      * Actual flash ROMs will vary by manufacturer but will be compatible with flash ROM listed.
-      * The CV1000-D revision PCB has double the RAM at U1, double the ROM at U4 and no battery.
-        The CV1000-D is used for Dodonpachi Daifukkatsu and later games. Commonly referred to as SH3B PCB.
-
-Information by The Sheep, rtw, Ex-Cyber, BrianT & Guru
-
-------------------------------------------------------
-
- To enter service mode in most cases hold down 0 (Service 2) for a few seconds
-  (I believe it's the test button on the PCB)
- Some games also use the test dipswitch as an alternative method.
-
-ToDo:
-
-Improve Blending precision?
- - I'm not sure what precision the original HW mixes with, source data is 555 RGB with 1 bit transparency (16-bits)
-   and the real VRAM is also clearly in this format.  The Alpha values supplied however are 8bpp, and the 'Tint'
-   values use 0x20 for 'normal' (not 0x1f)
-
-Overall screen brightness / contrast (see test mode)
- - Could convert ram back to 16-bit and use a palette lookup at the final blit.. probably easiest / quickest.
-
-Touchscreen
- - Used for mmmbanc, needs SH3 serial support.
-
-Remaining Video issues
- - measure h/v video timing
- - mmpork startup screen flicker - the FOR USE IN JAPAN screen doesn't appear on the real PCB until after the graphics are fully loaded, it still displays 'please wait' until that point.
- - is the use of the 'scroll' registers 100% correct? (related to above?)
- - Sometimes the 'sprites' in mushisam lag by a frame vs the 'backgrounds' is this a timing problem, does the real game do it?
-
-Speedups
- - Blitter is already tightly optimized
- - Need SH3 recompiler?
-
-Blitter Timing
- - Correct slowdown emulation and flags (depends on blit mode, and speed of RAM) - could do with the recompiler or alt idle skips on the busy flag wait loops
- - End of Blit IRQ? (one game has a valid irq routine that looks like it was used for profiling, but nothing depends on it)
-
-*/
+ * license:BSD-3-Clause
+ * copyright-holders:David Haywood, Luca Elia, MetalliC
+ *
+ * U2 flash rom note
+ *
+ * Cave often programmed the u2 roms onto defective flash chips, programming around the bad blocks.
+ * As a result these are highly susceptible to failure, blocks around the known bad blocks appear to
+ * decay at an alarming rate in some cases, and in others data has clearly been programmed over
+ * blocks that were already going bad. - this is why the same game often has different u2 roms
+ * in the different sets at the moment. - these will be reconstructed at some point.
+ *
+ * The flash roms do contain a 'bad block' table, so it should be possible to rebuild a 'clean'
+ * flash ROM for each game by comparing multiple dumps of each game and ensuring no other data has
+ * decayed.  Naturally this is not an ideal situation for the less common games!
+ *
+ * Cave CV1000 hardware
+ *
+ * Games by Cave ID number:
+ *
+ * CA011  Mushihime-Sama
+ * CA012  Ibara
+ * CA012B Ibara Kuro Black Label
+ * CA013  Espgaluda II
+ * CA014  Pink Sweets: Ibara Sorekara
+ * CA015  Mushihime-Sama Futari
+ * CA015B Mushihime-Sama Futari Black Label
+ * CA016  Muchi Muchi Pork!
+ * CA017  Deathsmiles
+ * CA017B Deathsmiles Black Label
+ * CA019  Do-Don-Pachi Dai-Fukkatsu
+ * CA019B Do-Don-Pachi Dai-Fukkatsu Black Label
+ * CA021  Akai Katana
+ *
+ * CMDL01 Medal Mahjong Moukari Bancho
+ *        Pirates of Gappori http://web.archive.org/web/20090907145501/http://www.cave.co.jp/gameonline/gappori/
+ *        Oooku http://web.archive.org/web/20141104001322/http://www.cave.co.jp/gameonline/oooku/
+ *
+ * Note: CA018 - Deathsmiles II: Makai no Merry Christmas on unknown custom platform
+ *       CA020 - Do-Don-Pachi Dai-ou-jou Tamashii on PGM2 platform
+ *
+ * PCB CV1000-B / CV1000-D
+ * +--------------------------------------------+
+ * |                                            |
+ * |                                            |
+ * |                                            |
+ * |                 VOL                        |
+ * |                                            |
+ * +-+        +-----+ +-----+       X3          |
+ *   |        | U24 | | U23 |                   |
+ * +-+        +-----+ +-----+    +------+       |
+ * |                             |Yamaha|       |
+ * |            U25*    U26*     |YMZ770|       |
+ * |                             |      |       |
+ * |J  D5                        +------+       |
+ * |A  D2                                       |
+ * |M  D3                    +-----+ +-----+    |
+ * |M  D4         P2*        | U7  | | U6  |    |
+ * |A  D1                    +-----+ +-----+    |
+ * |          +-------+                         |
+ * |C         |P4 JTAG|                         |
+ * |o         +-------+       +-------+         |
+ * |n                         |Altera |  +--+   |
+ * |n          D6             |Cyclone|  |  |   |
+ * |e     X1      S1          |       |  |U1|   |
+ * |c    S3 +---------+       +-------+  |  |   |
+ * |t       |         |                  +--+   |
+ * |e       | Hitachi |                         |
+ * |r       |         |     S2                  |
+ * |        |   SH3   |   +-----------------+   |
+ * |        |         |   |       P3        |   |
+ * |        +---------+   +-----------------+   |
+ * +-+    X2                                    |
+ *   |       +--+  +--+    +---+  U27           |
+ * +-+       |  |  |  |    |U13|                |
+ * |+-+      |U2|  |U4|    +---+                |
+ * ||P|      |  |  |  |                 __      |
+ * ||8| U12* +--+  +--+     U10        /  \     |
+ * |+-+                               |C126|    |
+ * |     P5* P7*                       \__/     |
+ * +--------------------------------------------+
+ *
+ * * Denotes not populated
+ *
+ *   CPU: Hitachi 6417709S SH3 clocked at 102.4MHz (12.800MHz * 8)
+ * Sound: Yamaha YMZ770C-F clocked at 16.384MHz
+ * Other: Altera Cyclone EPIC12 FPGA
+ *        Altera EPM7032 (MAX 7000 Series) at U13
+ *
+ * OSC:
+ *  X1 12.800MHz (SH3 clock derived from this)
+ *  X2 32.768kHz (Used by the RTC)
+ *  X3 16.384MHz (Yamaha YMZ770C-F clock)
+ *
+ * Memory:
+ *  U6 (SDRAM)  MT46V16M16 ? 4 MBit x 16 x 4 banks, RAM (256 MBit)
+ *  U7 (SDRAM)  MT46V16M16 ? 4 MBit x 16 x 4 banks, RAM (256 MBit)
+ *  U1 (SDRAM)  MT48LC2M32 ? 512K x 32 x 4 banks, (64 MBit) for CV1000-B
+ *  U1 (SDRAM)  IS42S32400 - 1024K x 32 x 4 banks, (128 MBit) for CV1000-D
+ *
+ * Roms:
+ *       U4 (FLASH)  29LV160BB 16M-Bit CMOS 3.0V, Boot device, FPGA bit file, main program code for CV1000-B
+ *       U4 (FLASH)  S29JL032H 32M-Bit CMOS 3.0V, Boot device, FPGA bit file, main program code for CV1000-D
+ *       U2 (FLASH)  K9F1G08U0M 128M x 8 Bit / 64M x 16 Bit NAND. Graphics data.
+ *  U23-U24 (FLASH)  MBM 29DL321, 32M-Bit CMOS 3.0V. Sound data.
+ *  U25-U26 (FLASH)  MBM 29DL321, not populated
+ *
+ * Battery:
+ *  C126 CR2450, Powers the RTC (Real Time Clock) U10. Look at the garden clock in Ibara. NOT present on CV1000-D
+ *
+ * Dipswitches & Push Buttons:
+ *  S1 (DIL SWITCH) Half Pitch DIL Switch x 1, function unknown
+ *  S2 (DIL SWITCH) Half Pitch DIL Switch x 4, SW1=Setup, other switches unknown
+ *  S3 (MICRO PUSH BUTTON) Test switch, same as on the JAMMA connector
+ *
+ * Connectors:
+ *  P2 (IDC CONNECTOR 20 PIN) function unknown, P2 is not always mounted
+ *  P4 (IDC CONNECTOR 14 PIN) JTAG connector
+ *  P8 (IDC CONNECTOR 10 PIN) Advanced User Debugger
+ *  P3 (CONNECTOR) Most likely an expansion port, P3 is not always mounted
+ *  P5 (CONNECTOR) D9 serial connector. Used for the mahjong Touchscreen titles.  Also mounted on early Mushihime-Sama PCB's
+ *  P7 (CONNECTOR) Network port pinout. Never seen mounted on any PCB.
+ *
+ * Misc:
+ *    U27 (SUPERVISOR) MAX 690S 3.0V Microprocessor Supervisory Circuit.
+ *    U10 (RTC & EEPROM) RTC 9701, Serial RTC Module with EEPROM 4 kbit (256x16 bit), controlled by Altera EPM7032 U13.
+ *    U12 (RS-232 TRANSCEIVER) MAX 3244E RS-232 Transceiver, only mounted when P5 is mounted.
+ *  D1-D6 (LED) Status LED's. D6 lights up at power on then shuts off, D2 indicates coinage.
+ *
+ * Note: * The Altera EPM7032 usually stamped / labeled with the Cave game ID number as listed above.
+ *       * Actual flash ROMs will vary by manufacturer but will be compatible with flash ROM listed.
+ *       * The CV1000-D revision PCB has double the RAM at U1, double the ROM at U4 and no battery.
+ *         The CV1000-D is used for Dodonpachi Daifukkatsu and later games. Commonly referred to as SH3B PCB.
+ *
+ * Information by The Sheep, rtw, Ex-Cyber, BrianT & Guru
+ *
+ *  To enter service mode in most cases hold down 0 (Service 2) for a few seconds
+ *   (I believe it's the test button on the PCB)
+ *  Some games also use the test dipswitch as an alternative method.
+ *
+ * ToDo:
+ *
+ * Improve Blending precision?
+ *  - I'm not sure what precision the original HW mixes with, source data is 555 RGB with 1 bit transparency (16-bits)
+ *    and the real VRAM is also clearly in this format.  The Alpha values supplied however are 8bpp, and the 'Tint'
+ *    values use 0x20 for 'normal' (not 0x1f)
+ *
+ * Overall screen brightness / contrast (see test mode)
+ *  - Could convert ram back to 16-bit and use a palette lookup at the final blit.. probably easiest / quickest.
+ *
+ * Touchscreen
+ *  - Used for mmmbanc, needs SH3 serial support.
+ *
+ * Remaining Video issues
+ *  - measure h/v video timing
+ *  - mmpork startup screen flicker - the FOR USE IN JAPAN screen doesn't appear on the real PCB until after the graphics are fully loaded, it still displays 'please wait' until that point.
+ *  - is the use of the 'scroll' registers 100% correct? (related to above?)
+ *  - Sometimes the 'sprites' in mushisam lag by a frame vs the 'backgrounds' is this a timing problem, does the real game do it?
+ *
+ * Speedups
+ *  - Blitter is already tightly optimized
+ *  - Need SH3 recompiler?
+ *
+ * Blitter Timing
+ *  - Correct slowdown emulation and flags (depends on blit mode, and speed of RAM) - could do with the recompiler or alt idle skips on the busy flag wait loops
+ *  - End of Blit IRQ? (one game has a valid irq routine that looks like it was used for profiling, but nothing depends on it)
+ */
 
 #include "driver.h"
 #include "cpu/sh3/sh3.h"
@@ -441,7 +436,8 @@ static void cv1k_init(void)
 }
 static UINT32 cv1k_idle_offset;
 static UINT32 cv1k_idle_pc;
-/* The program is copied/decompressed into work RAM at boot.  Recognize the
+/**
+ * The program is copied/decompressed into work RAM at boot.  Recognize the
  * memory-check function there, rather than keeping addresses for each set.
  * Its caller treats R0 == 0 as completion.  The EEPROM task is separate and
  * must still run to load/initialize the saved settings.
@@ -515,7 +511,8 @@ static READ32_HANDLER(cv1k_speedup_r)
 	offs_t pc = activecpu_get_pc();
 	if (pc == cv1k_idle_pc || pc == cv1k_idle_pc + 2 || pc == cv1k_idle_pc + 8)
 	{
-		/* Patch only at the idle loop, outside the function being replaced.
+		/*
+		 * Patch only at the idle loop, outside the function being replaced.
 		 * Retry during decompression, then stop scanning after boot.
 		 */
 		if (cv1k_boot_patch_frame >= 0)
@@ -950,7 +947,7 @@ ROM_END
 
 ROM_START( akatana )
 	ROM_REGION( 0x400000, REGION_CPU1, ROMREGION_ERASEFF)
-	ROM_LOAD16_WORD_SWAP( "u4", 0x000000, 0x400000, CRC(613fd380) SHA1(6e28480eef3b483d00b42d811a9d2c7fa1097924) ) // (2010/ 8/13 MASTER VER.)
+	ROM_LOAD16_WORD_SWAP( "u4", 0x000000, 0x400000, CRC(613fd380) SHA1(6e28480eef3b483d00b42d811a9d2c7fa1097924) ) /* (2010/ 8/13 MASTER VER.) */
 
 	ROM_REGION( 0x8400000, REGION_USER1, ROMREGION_ERASEFF)
 	ROM_LOAD( "u2", 0x000000, 0x8400000, CRC(89a2e1a5) SHA1(e6f4ec974406283665697fdd52bd606d0337dd11) )
@@ -1131,9 +1128,7 @@ ROM_START( msmatsuri )
 	ROM_LOAD16_WORD_SWAP("u24", 0x400000, 0x400000, CRC(f228b801) SHA1(b9dd2a7462ccad4b20b8cd7eaefcdfd881dd413f) )
 ROM_END
 
-/*
-    In MAME 0.287.
-*/
+/* In MAME 0.287. */
 
 GAME( 2004, mushisam,   0,        cv1k,   cv1k, mushisam, ROT270, "Cave (AMI license)",   "Mushihime-Sama (2004/10/12.MASTER VER.)",                                       0 )
 GAME( 2004, mushisama,  mushisam, cv1k,   cv1k, ibara,    ROT270, "Cave (AMI license)",   "Mushihime-Sama (2004/10/12 MASTER VER.)",                                       0 )
@@ -1165,9 +1160,7 @@ GAME( 2008, ddpdfk10,   ddpdfk,   cv1k_d, cv1k, ddpdfk,   ROT270, "Cave (AMI lic
 GAME( 2010, dfkbl,      0,        cv1k_d, cv1k, ddpdfk,   ROT270, "Cave",                 "DoDonPachi Dai-Fukkatsu Black Label (2010/1/18 BLACK LABEL)",                   0 )
 GAME( 2007, mmmbanc,    0,        cv1k,   cv1k, pinkswts, ROT0,   "Cave (AMI license)",   "Medal Mahjong Moukari Bancho (2007/06/05 MASTER VER.)",                         GAME_NOT_WORKING )
 
-/*
-    In HBMAME 0.289.4, not in MAME 0.287.
-*/
+/* In HBMAME 0.289.4, not in MAME 0.287. */
 
 GAME( 2010, akatana,    0,        cv1k_d, cv1k, ddpdfk,   ROT0,   "Cave",                 "Akai Katana (2010/ 8/13 MASTER VER.)",                                          0 )
 GAME( 2007, deathsml01,  deathsml, cv1k,   cv1k, deathsml, ROT0, "Cave (AMI license)", "Death Smiles (Hidden elements full open + character enhancement)", 0 )
@@ -1183,8 +1176,6 @@ GAME( 2022, futariblc,   futaribl, cv1k,   cv1k, pinkswts, ROT270, "ArcCabView",
 GAME( 2022, futaribljc,  futaribl, cv1k,   cv1k, pinkswts, ROT270, "ArcCabView", "Mushihime-Sama Futari Black Label (2007-12-11 BLACK LABEL VER - ORIG COLOR)", 0 )
 GAME( 2011, msmatsuri,   0,        cv1k,   cv1k, mushisam, ROT270, "Cave (AMI license)",   "Mushihime-Sama Matsuri (Japan, 2011-05-23 CAVEMATSURI VER1.5)", 0 )
 
-/*
-    Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4.
-*/
+/* Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4. */
 
 GAME( 2010, akatanaultd, akatana, cv1k_d, cv1k, ddpdfk,   ROT0,   "Cave",                 "Akai Katana Unlimited",                                                         0 ) /* https://github.com/IAmTheChuckster/Akai_Katana_Unlimited */

@@ -1,16 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Stephane Humbert
-/* Hanaroku */
+/*
+ * Hanaroku
+ */
 
 /*
-TODO:
-- colour decoding might not be perfect
-- Background color should be green, but current handling might be wrong.
-- some unknown sprite attributes, sprite flipping in flip screen needed
-- don't know what to do when the jackpot is displayed (missing controls ?)
-- according to the board pic, there should be one more 4-switches dip
-  switch bank, and probably some NVRAM because there's a battery.
-*/
+ * TODO:
+ * - colour decoding might not be perfect
+ * - Background color should be green, but current handling might be wrong.
+ * - some unknown sprite attributes, sprite flipping in flip screen needed
+ * - don't know what to do when the jackpot is displayed (missing controls ?)
+ * - according to the board pic, there should be one more 4-switches dip
+ *   switch bank, and probably some NVRAM because there's a battery.
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -70,24 +72,24 @@ static void hanaroku_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprec
 
 VIDEO_UPDATE(hanaroku)
 {
-	fillbitmap(bitmap, Machine->pens[0x1f0], cliprect);	// ???
+	fillbitmap(bitmap, Machine->pens[0x1f0], cliprect);	/* ??? */
 	hanaroku_draw_sprites(bitmap, cliprect);
 }
 
 static WRITE8_HANDLER( hanaroku_out_0_w )
 {
 	/*
-        bit     description
-
-         0      meter1 (coin1)
-         1      meter2 (coin2)
-         2      meter3 (1/2 d-up)
-         3      meter4
-         4      call out (meter)
-         5      lockout (key)
-         6      hopper2 (play)
-         7      meter5 (start)
-    */
+	 * bit     description
+	 *
+	 *  0      meter1 (coin1)
+	 *  1      meter2 (coin2)
+	 *  2      meter3 (1/2 d-up)
+	 *  3      meter4
+	 *  4      call out (meter)
+	 *  5      lockout (key)
+	 *  6      hopper2 (play)
+	 *  7      meter5 (start)
+	 */
 
 	coin_counter_w(0, data & 0x01);
 	coin_counter_w(1, data & 0x02);
@@ -99,22 +101,22 @@ static WRITE8_HANDLER( hanaroku_out_0_w )
 static WRITE8_HANDLER( hanaroku_out_1_w )
 {
 	/*
-        bit     description
-
-         0      hopper1 (data clear)
-         1      dis dat
-         2      dis clk
-         3      pay out
-         4      ext in 1
-         5      ext in 2
-         6      ?
-         7      ?
-    */
+	 * bit     description
+	 *
+	 *  0      hopper1 (data clear)
+	 *  1      dis dat
+	 *  2      dis clk
+	 *  3      pay out
+	 *  4      ext in 1
+	 *  5      ext in 2
+	 *  6      ?
+	 *  7      ?
+	 */
 }
 
 static WRITE8_HANDLER( hanaroku_out_2_w )
 {
-	// unused
+	/* unused */
 }
 
 /* main cpu */
@@ -138,11 +140,11 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8000, 0x87ff) AM_WRITE(MWA8_RAM) AM_BASE(&hanaroku_spriteram1)
 	AM_RANGE(0x9000, 0x97ff) AM_WRITE(MWA8_RAM) AM_BASE(&hanaroku_spriteram2)
 	AM_RANGE(0xa000, 0xa1ff) AM_WRITE(MWA8_RAM) AM_BASE(&hanaroku_spriteram3)
-	AM_RANGE(0xa200, 0xa2ff) AM_WRITE(MWA8_NOP)	// ??? written once during P.O.S.T.
-	AM_RANGE(0xa300, 0xa304) AM_WRITE(MWA8_NOP)	// ???
-	AM_RANGE(0xc000, 0xc3ff) AM_WRITE(MWA8_RAM)				// main ram
-	AM_RANGE(0xc400, 0xc4ff) AM_WRITE(MWA8_RAM)	// ???
-	AM_RANGE(0xb000, 0xb000) AM_WRITE(MWA8_NOP)	// ??? always 0x40
+	AM_RANGE(0xa200, 0xa2ff) AM_WRITE(MWA8_NOP)	/* ??? written once during P.O.S.T. */
+	AM_RANGE(0xa300, 0xa304) AM_WRITE(MWA8_NOP)	/* ??? */
+	AM_RANGE(0xc000, 0xc3ff) AM_WRITE(MWA8_RAM)				/* main ram */
+	AM_RANGE(0xc400, 0xc4ff) AM_WRITE(MWA8_RAM)	/* ??? */
+	AM_RANGE(0xb000, 0xb000) AM_WRITE(MWA8_NOP)	/* ??? always 0x40 */
 	AM_RANGE(0xd000, 0xd000) AM_WRITE(AY8910_control_port_0_w)
 	AM_RANGE(0xd001, 0xd001) AM_WRITE(AY8910_write_port_0_w)
 	AM_RANGE(0xe000, 0xe000) AM_WRITE(hanaroku_out_0_w)
@@ -152,9 +154,9 @@ ADDRESS_MAP_END
 
 
 INPUT_PORTS_START( hanaroku )
-	PORT_START_TAG("IN0")	// IN0  (0xe000)
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )		// adds n credits depending on "Coinage" Dip Switch
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )		// adds 5 credits
+	PORT_START_TAG("IN0")	/* IN0  (0xe000) */
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )		/* adds n credits depending on "Coinage" Dip Switch */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )		/* adds 5 credits */
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME("1/2 D-Up") PORT_CODE(KEYCODE_H)
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME("Reset") PORT_CODE(KEYCODE_R)
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME("Meter") PORT_CODE(KEYCODE_M)
@@ -162,7 +164,7 @@ INPUT_PORTS_START( hanaroku )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_START2 ) PORT_NAME("Play")
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_START1 ) PORT_NAME("Start")
 
-	PORT_START_TAG("IN1")	// IN1  (0xe001)
+	PORT_START_TAG("IN1")	/* IN1  (0xe001) */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_NAME("Card 1")
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_NAME("Card 2")
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_NAME("Card 3")
@@ -172,7 +174,7 @@ INPUT_PORTS_START( hanaroku )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON7 ) PORT_NAME(DEF_STR( Yes )) PORT_CODE(KEYCODE_Y)
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON8 ) PORT_NAME(DEF_STR( No  )) PORT_CODE(KEYCODE_N)
 
-	PORT_START_TAG("IN2")	// IN2  (0xe002)
+	PORT_START_TAG("IN2")	/* IN2  (0xe002) */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME("Data Clear") PORT_CODE(KEYCODE_D)
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_TILT )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON9 ) PORT_NAME("Medal In") PORT_CODE(KEYCODE_I)
@@ -181,29 +183,29 @@ INPUT_PORTS_START( hanaroku )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_SERVICE2 ) PORT_NAME("Ext In 2")
 	PORT_BIT( 0xc0, IP_ACTIVE_LOW, IPT_UNUSED )
 
-	PORT_START_TAG("DSW1")	// DSW1 (0xd000 - Port A)
+	PORT_START_TAG("DSW1")	/* DSW1 (0xd000 - Port A) */
 	PORT_BIT(  0xff, IP_ACTIVE_LOW, IPT_UNUSED )
 
-	PORT_START_TAG("DSW2")	// DSW2 (0xd000 - Port B)
+	PORT_START_TAG("DSW2")	/* DSW2 (0xd000 - Port B) */
 	PORT_BIT(  0xff, IP_ACTIVE_LOW, IPT_UNUSED )
 
-	PORT_START_TAG("DSW3")	// DSW3 (0xe004)
-	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Coinage ) )		// Stored at 0xc028
+	PORT_START_TAG("DSW3")	/* DSW3 (0xe004) */
+	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Coinage ) )		/* Stored at 0xc028 */
 	PORT_DIPSETTING(    0x03, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0x00, "1 Coin/10 Credits" )
-	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Flip_Screen ) )	// Stored at 0xc03a
+	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Flip_Screen ) )	/* Stored at 0xc03a */
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unknown ) )		// Stored at 0xc078
+	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unknown ) )		/* Stored at 0xc078 */
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x30, 0x20, "Game Mode" )				// Stored at 0xc02e
-	PORT_DIPSETTING(    0x30, "Mode 0" )				// Collect OFF
-	PORT_DIPSETTING(    0x20, "Mode 1" )				// Collect ON (code at 0x36ea)
-	PORT_DIPSETTING(    0x10, "Mode 2" )				// Collect ON (code at 0x3728)
-	PORT_DIPSETTING(    0x00, "Mode 3" )				// No credit counter
+	PORT_DIPNAME( 0x30, 0x20, "Game Mode" )				/* Stored at 0xc02e */
+	PORT_DIPSETTING(    0x30, "Mode 0" )				/* Collect OFF */
+	PORT_DIPSETTING(    0x20, "Mode 1" )				/* Collect ON (code at 0x36ea) */
+	PORT_DIPSETTING(    0x10, "Mode 2" )				/* Collect ON (code at 0x3728) */
+	PORT_DIPSETTING(    0x00, "Mode 3" )				/* No credit counter */
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_SERVICE( 0x80, IP_ACTIVE_LOW )
 INPUT_PORTS_END

@@ -1,22 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari Xybots hardware
-
-****************************************************************************/
+/*
+ * Atari Xybots hardware
+ */
 
 #include "driver.h"
 #include "machine/atarigen.h"
 #include "includes/xybots.h"
 
 
-
-/*************************************
- *
- *  Tilemap callbacks
- *
- *************************************/
 
 static void get_alpha_tile_info(int tile_index)
 {
@@ -37,12 +29,6 @@ static void get_playfield_tile_info(int tile_index)
 }
 
 
-
-/*************************************
- *
- *  Video system start
- *
- *************************************/
 
 VIDEO_START( xybots )
 {
@@ -103,12 +89,6 @@ VIDEO_START( xybots )
 
 
 
-/*************************************
- *
- *  Main refresh
- *
- *************************************/
-
 VIDEO_UPDATE( xybots )
 {
 	struct atarimo_rect_list rectlist;
@@ -128,20 +108,21 @@ VIDEO_UPDATE( xybots )
 			for (x = rectlist.rect->min_x; x <= rectlist.rect->max_x; x++)
 				if (mo[x])
 				{
-					/* verified via schematics:
-
-                        PRIEN = ~(~MOPIX3 & ~MOPIX2 & ~MOPIX1) = (MOPIX3-0 > 1)
-
-                        if (PRIEN)
-                            PF/MO = (~MOPRI3-0 > PFCOL3-0)
-                        else
-                            PF/MO = (~MOPRI3-0 >= PFCOL3-0)
-
-                        if (PF/MO | ~(PRIEN & MOCOL3))
-                            GPC(P3-0) = PFPIX3-0
-                        else
-                            GPC(P3-0) = ~MOCOL3-0
-                    */
+					/*
+					 * verified via schematics:
+					 *
+					 *  PRIEN = ~(~MOPIX3 & ~MOPIX2 & ~MOPIX1) = (MOPIX3-0 > 1)
+					 *
+					 *  if (PRIEN)
+					 *      PF/MO = (~MOPRI3-0 > PFCOL3-0)
+					 *  else
+					 *      PF/MO = (~MOPRI3-0 >= PFCOL3-0)
+					 *
+					 *  if (PF/MO | ~(PRIEN & MOCOL3))
+					 *      GPC(P3-0) = PFPIX3-0
+					 *  else
+					 *      GPC(P3-0) = ~MOCOL3-0
+					 */
 					int mopriority = (mo[x] >> ATARIMO_PRIORITY_SHIFT) ^ 15;
 					int pfcolor = (pf[x] >> 4) & 0x0f;
 					int prien = ((mo[x] & 0x0f) > 1);

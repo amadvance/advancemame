@@ -1,23 +1,23 @@
 // license:LGPL-2.1+
 // copyright-holders:Michael Zapf
 /*
-	Thierry Nouspikel's IDE card emulation
-
-	This card is just a prototype.  It has been designed by Thierry Nouspikel,
-	and its description was published in 2001.  The card have been revised in
-	2004.
-
-	The specs have been published in <http://www.nouspikel.com/ti99/ide.html>.
-
-	The IDE interface is quite simple, since it only implements PIO transfer.
-	The card includes a clock chip to timestamp files, and an SRAM for the DSR.
-	It should be possible to use a battery backed DSR SRAM, but since the clock
-	chip includes 4kb of battery-backed RAM, a bootstrap loader can be saved in
-	the clock SRAM in order to load the DSR from the HD when the computer
-	starts.
-
-	Raphael Nabet, 2002-2004.
-*/
+ * Thierry Nouspikel's IDE card emulation
+ *
+ * This card is just a prototype.  It has been designed by Thierry Nouspikel,
+ * and its description was published in 2001.  The card have been revised in
+ * 2004.
+ *
+ * The specs have been published in <http://www.nouspikel.com/ti99/ide.html>.
+ *
+ * The IDE interface is quite simple, since it only implements PIO transfer.
+ * The card includes a clock chip to timestamp files, and an SRAM for the DSR.
+ * It should be possible to use a battery backed DSR SRAM, but since the clock
+ * chip includes 4kb of battery-backed RAM, a bootstrap loader can be saved in
+ * the clock SRAM in order to load the DSR from the HD when the computer
+ * starts.
+ *
+ * Raphael Nabet, 2002-2004.
+ */
 
 #include "driver.h"
 #include "machine/idectrl.h"
@@ -73,18 +73,20 @@ struct ide_interface ti99_ide_interface =
 	ide_interrupt_callback
 };
 
-/* The card has a 8-bit->16-bit demultiplexer that can be set-up to assume
-either that the LSByte of a word is accessed first or that the MSByte of a word
-is accessed first.  The former is true with ti-99/4(a), the latter with the
-tms9995 CPU used by Geneve and ti-99/8.  Note that the first revision of IDE
-only supported ti-99/4(a) (LSByte first) mode. */
+/*
+ * The card has a 8-bit->16-bit demultiplexer that can be set-up to assume
+ * either that the LSByte of a word is accessed first or that the MSByte of a word
+ * is accessed first.  The former is true with ti-99/4(a), the latter with the
+ * tms9995 CPU used by Geneve and ti-99/8.  Note that the first revision of IDE
+ * only supported ti-99/4(a) (LSByte first) mode.
+ */
 static int tms9995_mode;
 
-/*
-	ide_interrupt_callback()
-
-	IDE interrupt callback
-*/
+/**
+ * ide_interrupt_callback()
+ *
+ * IDE interrupt callback
+ */
 static void ide_interrupt_callback(int state)
 {
 	ide_irq = state;
@@ -92,20 +94,20 @@ static void ide_interrupt_callback(int state)
 		ti99_peb_set_ila_bit(inta_ide_bit, state);
 }
 
-/*
-	clk_interrupt_callback()
-
-	clock interrupt callback
-*/
+/**
+ * clk_interrupt_callback()
+ *
+ * clock interrupt callback
+ */
 static void clk_interrupt_callback(int state)
 {
 	clk_irq = state;
 	ti99_peb_set_ila_bit(inta_ide_clk_bit, state);
 }
 
-/*
-	Reset ide card, set up handlers
-*/
+/**
+ * Reset ide card, set up handlers
+ */
 void ti99_ide_init(int in_tms9995_mode)
 {
 	rtc65271_init(memory_region(region_dsr) + offset_ide_ram2, clk_interrupt_callback);
@@ -144,7 +146,7 @@ int ti99_ide_save_memcard(void)
 	mame_file *file;
 
 
-	/*if (ti99_ide_get_dirty_flag())*/
+	/* if (ti99_ide_get_dirty_flag()) */
 	{
 		file = mame_fopen(Machine->gamedrv->name, "ide", FILETYPE_MEMCARD, OSD_FOPEN_WRITE);
 		if (! file)
@@ -161,9 +163,9 @@ int ti99_ide_save_memcard(void)
 	return 0;
 }
 
-/*
-	Read ide CRU interface
-*/
+/**
+ * Read ide CRU interface
+ */
 static int ide_cru_r(int offset)
 {
 	int reply;
@@ -185,9 +187,9 @@ static int ide_cru_r(int offset)
 	return reply;
 }
 
-/*
-	Write ide CRU interface
-*/
+/**
+ * Write ide CRU interface
+ */
 static void ide_cru_w(int offset, int data)
 {
 	offset &= 7;
@@ -223,9 +225,9 @@ static void ide_cru_w(int offset, int data)
 	}
 }
 
-/*
-	read a byte in ide DSR space
-*/
+/**
+ * Read a byte in ide DSR space
+ */
 static READ8_HANDLER(ide_mem_r)
 {
 	int reply = 0;
@@ -284,9 +286,9 @@ static READ8_HANDLER(ide_mem_r)
 	return reply;
 }
 
-/*
-	write a byte in ide DSR space
-*/
+/**
+ * Write a byte in ide DSR space
+ */
 static WRITE8_HANDLER(ide_mem_w)
 {
 	if (cru_register & cru_reg_page_switching)
@@ -360,10 +362,10 @@ void ti99_ide_harddisk_getinfo(const device_class *devclass, UINT32 state, union
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:						info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_IDEDRIVE_INTERFACE: info->p = (void *) &ti99_ide_interface; break;
 
 		default: ide_harddisk_device_getinfo(devclass, state, info); break;

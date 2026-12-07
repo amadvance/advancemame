@@ -1,222 +1,215 @@
 // license:GPL-2.0+
 // copyright-holders:Jarek Burczynski
-/****************************************************************************
-
-    Forty-Love (c) Taito 1984
-
-    driver by Jaroslaw Burczynski
-
-****************************************************************************/
+/*
+ * Forty-Love (c) Taito 1984
+ *
+ * driver by Jaroslaw Burczynski
+ */
 
 /*
-    TO DO:
-    - sprites graphics decoding could be changed to only use
-      color codes 8-15 (now it decodes all 64 colors). Perhaps the same
-      applies to character graphics (colors 0-7 only),
-
-    - sprite memory needs to be buffered ?
-
-    - controls may be wrong (BUTTON 3 - not used ?)
-
-    - palette has 1024 colors, but only first 256 are used at the moment
-
-    - pixel layer needs priority ?
-*/
+ * TO DO:
+ * - sprites graphics decoding could be changed to only use
+ *   color codes 8-15 (now it decodes all 64 colors). Perhaps the same
+ *   applies to character graphics (colors 0-7 only),
+ *
+ * - sprite memory needs to be buffered ?
+ *
+ * - controls may be wrong (BUTTON 3 - not used ?)
+ *
+ * - palette has 1024 colors, but only first 256 are used at the moment
+ *
+ * - pixel layer needs priority ?
+ */
 
 /*
-Game                     : 40-0  (Forty-Love Tennis game)
-Manufacturer             : Taito
-Game number              : A30
-Vintage                  : 1984
-Game serial/model number : M4300006B ?
-
-I dont have the wiring harness for this board, so dont know if it works.
-One GFX ROM is bad though.
-See A30-26.u23\A30-26.txt for details about the bad ROM.
-
-This is a four board system - Main, Video, ROM, and Sound boards.
-
-Details:
-  Main board:    J1100004A / K1100010A <--label with K1100026A covers these
-    1 x NEC D780C-1 (Z80) CPU
-    1 x Motorola M68705P5S MCU
-    1 x Mitsubishi M5517P SRAM chip        1 x (8bit x 2048) used
-    1 x Fujitsu MB14241 ??? chip           ( DAC ????? )
-    4 x Fujitsu MB81416-10 DRAM chips      4 x (4bit x 16384) 1/2 used
-    1 x TD62003P (lamps/LEDs driver)
-    1 x 8MHz xtal
-    3 x 8way DSW
-
-  Sound board:   J1100005A / K1100011A
-    1 x NEC D780C-1 (Z80) CPU
-    1 x Mitsubishi M5517P SRAM chip        1 x (8bit x 2048) used
-    1 x Yamaha YM2149
-    1 x OKI M5232
-    1 x Fujitsu MB3731 Audio amp
-    1 x 8MHz xtal
-
-  Video board:   J1100008A / K1100025A
-    4 x AMD AM93422 RAM chips              4 x (4bit x 256)     1/2 used
-    2 x Mitsubishi M5517P SRAM chips       2 x (8bit x 2048)    1/2 used
-    6 x Mitsubishi M53357P (=LS157)
-    1 x 18.432MHz xtal
-
-  ROM board:     J9100005A / K9100008A
-
-
-ROMS:       Programmer   Device           Legend:
-             Checksum                ___
-A30-08.u08     AD5C       2764          \
-A30-09.u09     C1E4       2764           \
-A30-10.u10     C6B1       2764            \ Sound Board ROMs
-A30-11.u37     ACD8       2764            /
-A30-12.u38     B7C4       2764           /
-A30-13.u39     6B43       2764       ___/
-A30-14.u41                M68705P5S  ___> Main board MCU
-A30-15.u03     2F6E       6353          \
-A30-16.u01     2E97       6353           \ Video board BPROMs
-A30-17.u02     2CD3       6353           / All read as 82S137
-A30-18.u13     15E5       7643       ___/
-A30-19.ic1     C88C       2764          \
-A30-20.ic2     7B40       2764           \  ROM board ROMs.
-A30-21.ic3     E2B4       2764            \ These are Program ROMs for
-A30-22.ic4     8937       2764            / the main board
-A30-23.ic5     A6F6       2764           /
-A30-24.ic6     75DC       2764       ___/
-A30-25.u22     1903       2764          \
-A30-26.u23      ??        2764  BAD !    \
-A30-27.u24     005B       2764            \
-A30-28.u25     279F       2764             \ Video board GFX ROMs
-A30-29.u62     BAA4       2764             /
-A30-30.u63     0BB6       2764            /
-A30-31.u64     461C       2764           /
-A30-32.u65     E764       2764       ___/
-
-Notes,
-Programmer used: HiLo All-08A programmer.
-
-Q and P connectors, provide connection between the main and video board,
-via ribbon cables.
-The following are board layouts, and component locations.
-
-     Main-Board    J1100004A / K1100010A <--label with K1100026A covers these
- +--------------------------------------------------+
- |                           DSW1 DSW2 DSW3         |
- |  5517       Z80                                  |
- =                                                  |
- =  ROMskt                                          |
- P                                                  ==
- =  ROMskt     68705P5 (A30-14)                     ==
- =                                                  ==  Wiring harness
- |  ROMskt     MB14241            TD62003           ==  connector
- |                                                  ==
- =                                                  ==
- =                                                  ==
- Q       81416                 Ribbon    =          |
- =       81416                 cable     =          ===  Wiring harness
- =       81416                 to sound  S          ===  connector
- |       81416                 board --> =          ===
- | 8MHz                                  =          |
- +--------------------------------------------------+
-
-     ROM board     J9100005A / K9100008A
-
- +------------------------+
- |                        |
- | ROMskt  A30-23  A30-24 |
- |                        |
- | ROMskt  A30-21  A30-22 |
- |                        |
- | ROMskt  A30-19  A30-20 |
- +------------------------+
-
-
-     Video Board   J1100008A / K1100025A
- +--------------------------------------------------+
- |          A30-32                         A30-15   |
- |                           A30-28 A30-18 A30-17   |
- =          A30-31                         A30-16   |
- =                           A30-27                 |
- Q          A30-30                                  |
- =                           A30-26                 ==
- =18.432MHz A30-29                                  ==
- |     53357      53357      A30-25                 ==  Wiring harness
- |                                                  ==  connector
- =     53357  5517                                  ==
- =     53357                           53357        ==
- P     53357                     93422              |
- =                               93422              |
- =                               93422              |
- |            5517               93422              |
- |                                                  |
- +--------------------------------------------------+
-
-     Sound Board   J1100005A / K1100011A
-     (The following representation is rotated 90 degrees anti-clockwise)
-                               _______  Ribbon cable
- +------------------------+   \|/       to main board
- | A30-13  A30-14  A30-15 +----------+
- |                          |||S|||  |
- |                  Z80              |
- | YM2149                     MB3731 |
- |                  A30-08           |
- |                  A30-09           |
- | M5232            A30-10           |
- |                  5517             |
- |                                   |
- |                                   |
- | 8MHz                              |
- +-----------------------------------+
-
-     Side view
-
-       --Sound board-------------------
-    -----ROM board---
- --------Main board--------------------------------
- --------Video board-------------------------------
-
-Details by Quench
-
-*************************************************************
-
-FieldDay by Taito
-
-Same board as 40-Love
-
-M4300048A
-
-18.432 mhz crystal
-2x m5m5517
-4x am93422 (2101)
-
-A17-15->18 6353 1024x4 prom
-
-M4300049A (relabeled J1100004A/K1100010A)
-
-8 mhz crystal
-4x 4416
-1x m5m5517
-z80c
-
-a17_14 protection processor. 28 Pin Motorolla 15-00011-01 DA68235 (Labeled 8909)
-Next to MB14241
-
-Rom Daughterboard
-
-K9100013A (relabeled J9100005A/K9100008A)
-
-Sound Board
-
-K1100024A (relabeled J1100005A/K1100011A)
-
-8 Mhz crystal
-DZ80C
-YM2149
-Oki M5232 (6532?)
-
-Notes - Has jumper setting for 122HZ or 61HZ)
-
-*/
+ * Game                     : 40-0  (Forty-Love Tennis game)
+ * Manufacturer             : Taito
+ * Game number              : A30
+ * Vintage                  : 1984
+ * Game serial/model number : M4300006B ?
+ *
+ * I dont have the wiring harness for this board, so dont know if it works.
+ * One GFX ROM is bad though.
+ * See A30-26.u23\A30-26.txt for details about the bad ROM.
+ *
+ * This is a four board system - Main, Video, ROM, and Sound boards.
+ *
+ * Details:
+ *   Main board:    J1100004A / K1100010A <--label with K1100026A covers these
+ *     1 x NEC D780C-1 (Z80) CPU
+ *     1 x Motorola M68705P5S MCU
+ *     1 x Mitsubishi M5517P SRAM chip        1 x (8bit x 2048) used
+ *     1 x Fujitsu MB14241 ??? chip           ( DAC ????? )
+ *     4 x Fujitsu MB81416-10 DRAM chips      4 x (4bit x 16384) 1/2 used
+ *     1 x TD62003P (lamps/LEDs driver)
+ *     1 x 8MHz xtal
+ *     3 x 8way DSW
+ *
+ *   Sound board:   J1100005A / K1100011A
+ *     1 x NEC D780C-1 (Z80) CPU
+ *     1 x Mitsubishi M5517P SRAM chip        1 x (8bit x 2048) used
+ *     1 x Yamaha YM2149
+ *     1 x OKI M5232
+ *     1 x Fujitsu MB3731 Audio amp
+ *     1 x 8MHz xtal
+ *
+ *   Video board:   J1100008A / K1100025A
+ *     4 x AMD AM93422 RAM chips              4 x (4bit x 256)     1/2 used
+ *     2 x Mitsubishi M5517P SRAM chips       2 x (8bit x 2048)    1/2 used
+ *     6 x Mitsubishi M53357P (=LS157)
+ *     1 x 18.432MHz xtal
+ *
+ *   ROM board:     J9100005A / K9100008A
+ *
+ * ROMS:       Programmer   Device           Legend:
+ *              Checksum                ___
+ * A30-08.u08     AD5C       2764          \
+ * A30-09.u09     C1E4       2764           \
+ * A30-10.u10     C6B1       2764            \ Sound Board ROMs
+ * A30-11.u37     ACD8       2764            /
+ * A30-12.u38     B7C4       2764           /
+ * A30-13.u39     6B43       2764       ___/
+ * A30-14.u41                M68705P5S  ___> Main board MCU
+ * A30-15.u03     2F6E       6353          \
+ * A30-16.u01     2E97       6353           \ Video board BPROMs
+ * A30-17.u02     2CD3       6353           / All read as 82S137
+ * A30-18.u13     15E5       7643       ___/
+ * A30-19.ic1     C88C       2764          \
+ * A30-20.ic2     7B40       2764           \  ROM board ROMs.
+ * A30-21.ic3     E2B4       2764            \ These are Program ROMs for
+ * A30-22.ic4     8937       2764            / the main board
+ * A30-23.ic5     A6F6       2764           /
+ * A30-24.ic6     75DC       2764       ___/
+ * A30-25.u22     1903       2764          \
+ * A30-26.u23      ??        2764  BAD !    \
+ * A30-27.u24     005B       2764            \
+ * A30-28.u25     279F       2764             \ Video board GFX ROMs
+ * A30-29.u62     BAA4       2764             /
+ * A30-30.u63     0BB6       2764            /
+ * A30-31.u64     461C       2764           /
+ * A30-32.u65     E764       2764       ___/
+ *
+ * Notes,
+ * Programmer used: HiLo All-08A programmer.
+ *
+ * Q and P connectors, provide connection between the main and video board,
+ * via ribbon cables.
+ * The following are board layouts, and component locations.
+ *
+ *      Main-Board    J1100004A / K1100010A <--label with K1100026A covers these
+ *  +--------------------------------------------------+
+ *  |                           DSW1 DSW2 DSW3         |
+ *  |  5517       Z80                                  |
+ *  =                                                  |
+ *  =  ROMskt                                          |
+ *  P                                                  ==
+ *  =  ROMskt     68705P5 (A30-14)                     ==
+ *  =                                                  ==  Wiring harness
+ *  |  ROMskt     MB14241            TD62003           ==  connector
+ *  |                                                  ==
+ *  =                                                  ==
+ *  =                                                  ==
+ *  Q       81416                 Ribbon    =          |
+ *  =       81416                 cable     =          ===  Wiring harness
+ *  =       81416                 to sound  S          ===  connector
+ *  |       81416                 board --> =          ===
+ *  | 8MHz                                  =          |
+ *  +--------------------------------------------------+
+ *
+ *      ROM board     J9100005A / K9100008A
+ *
+ *  +------------------------+
+ *  |                        |
+ *  | ROMskt  A30-23  A30-24 |
+ *  |                        |
+ *  | ROMskt  A30-21  A30-22 |
+ *  |                        |
+ *  | ROMskt  A30-19  A30-20 |
+ *  +------------------------+
+ *
+ *      Video Board   J1100008A / K1100025A
+ *  +--------------------------------------------------+
+ *  |          A30-32                         A30-15   |
+ *  |                           A30-28 A30-18 A30-17   |
+ *  =          A30-31                         A30-16   |
+ *  =                           A30-27                 |
+ *  Q          A30-30                                  |
+ *  =                           A30-26                 ==
+ *  =18.432MHz A30-29                                  ==
+ *  |     53357      53357      A30-25                 ==  Wiring harness
+ *  |                                                  ==  connector
+ *  =     53357  5517                                  ==
+ *  =     53357                           53357        ==
+ *  P     53357                     93422              |
+ *  =                               93422              |
+ *  =                               93422              |
+ *  |            5517               93422              |
+ *  |                                                  |
+ *  +--------------------------------------------------+
+ *
+ *      Sound Board   J1100005A / K1100011A
+ *      (The following representation is rotated 90 degrees anti-clockwise)
+ *                                _______  Ribbon cable
+ *  +------------------------+   \|/       to main board
+ *  | A30-13  A30-14  A30-15 +----------+
+ *  |                          |||S|||  |
+ *  |                  Z80              |
+ *  | YM2149                     MB3731 |
+ *  |                  A30-08           |
+ *  |                  A30-09           |
+ *  | M5232            A30-10           |
+ *  |                  5517             |
+ *  |                                   |
+ *  |                                   |
+ *  | 8MHz                              |
+ *  +-----------------------------------+
+ *
+ *      Side view
+ *
+ *        --Sound board-------------------
+ *     -----ROM board---
+ *  --------Main board--------------------------------
+ *  --------Video board-------------------------------
+ *
+ * Details by Quench
+ *
+ * FieldDay by Taito
+ *
+ * Same board as 40-Love
+ *
+ * M4300048A
+ *
+ * 18.432 mhz crystal
+ * 2x m5m5517
+ * 4x am93422 (2101)
+ *
+ * A17-15->18 6353 1024x4 prom
+ *
+ * M4300049A (relabeled J1100004A/K1100010A)
+ *
+ * 8 mhz crystal
+ * 4x 4416
+ * 1x m5m5517
+ * z80c
+ *
+ * a17_14 protection processor. 28 Pin Motorolla 15-00011-01 DA68235 (Labeled 8909)
+ * Next to MB14241
+ *
+ * Rom Daughterboard
+ *
+ * K9100013A (relabeled J9100005A/K9100008A)
+ *
+ * Sound Board
+ *
+ * K1100024A (relabeled J1100005A/K1100011A)
+ *
+ * 8 Mhz crystal
+ * DZ80C
+ * YM2149
+ * Oki M5232 (6532?)
+ *
+ * Notes - Has jumper setting for 122HZ or 61HZ)
+ */
 
 #include <math.h>
 #include "driver.h"
@@ -320,16 +313,11 @@ static UINT8 pix2[2];
 
 static WRITE8_HANDLER( pix1_w )
 {
-//  if ( data > 7 )
-//      logerror("pix1 = %2x\n",data);
-
 	pix1 = data;
 }
+
 static WRITE8_HANDLER( pix2_w )
 {
-//  if ( (data!=0x00) && (data!=0xff) )
-//      logerror("pix2 = %2x\n",data);
-
 	pix2[0] = pix2[1];
 	pix2[1] = data;
 }
@@ -369,8 +357,6 @@ static DRIVER_INIT( 40love )
 	fortyl_pix_color[3] = 0x1ec;
 }
 
-/***************************************************************************/
-
 static UINT8 snd_data;
 static UINT8 snd_flag;
 
@@ -391,8 +377,6 @@ static WRITE8_HANDLER( to_main_w )
 	snd_flag = 2;
 }
 
-/***************************************************************************/
-
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
@@ -411,8 +395,8 @@ static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8800, 0x8800) AM_READ(fortyl_mcu_r)
 	AM_RANGE(0x8801, 0x8801) AM_READ(fortyl_mcu_status_r)
 
-	//AM_RANGE(0x8802, 0x8802) AM_READ(pix1_r) // this one is here just for debugging
-	AM_RANGE(0x8803, 0x8803) AM_READ(pix2_r) // and this one _is_ used.
+	/* AM_RANGE(0x8802, 0x8802) AM_READ(pix1_r) // this one is here just for debugging */
+	AM_RANGE(0x8803, 0x8803) AM_READ(pix2_r) /* and this one _is_ used. */
 
 	AM_RANGE(0x8804, 0x8804) AM_READ(from_snd_r)
 	AM_RANGE(0x8805, 0x8805) AM_READ(snd_flag_r)
@@ -441,11 +425,10 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 
 
 	AM_RANGE(0x8800, 0x8800) AM_WRITE(fortyl_mcu_w)
-	AM_RANGE(0x8801, 0x8801) AM_WRITE(pix1_w)		//pixel layer related
+	AM_RANGE(0x8801, 0x8801) AM_WRITE(pix1_w)		/* pixel layer related */
 	AM_RANGE(0x8802, 0x8802) AM_WRITE(bank_select_w)
-	AM_RANGE(0x8803, 0x8803) AM_WRITE(pix2_w)		//pixel layer related
+	AM_RANGE(0x8803, 0x8803) AM_WRITE(pix2_w)		/* pixel layer related */
 	AM_RANGE(0x8804, 0x8804) AM_WRITE(sound_command_w)
-//  AM_RANGE(0x8805, 0x8805) AM_WRITE(MWA8_NOP /*sound_reset*/) //????
 	AM_RANGE(0x880c, 0x880c) AM_WRITE(fortyl_pixram_sel_w) /* pixram bank select */
 	AM_RANGE(0x880d, 0x880d) AM_WRITE(MWA8_NOP) /* unknown */
 
@@ -469,8 +452,8 @@ static ADDRESS_MAP_START( undoukai_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xa800, 0xa800) AM_READ(fortyl_mcu_r)
 	AM_RANGE(0xa801, 0xa801) AM_READ(fortyl_mcu_status_r)
 
-	//AM_RANGE(0xa802, 0xa802) AM_READ(pix1_r) // this one is here just for debugging
-	AM_RANGE(0xa803, 0xa803) AM_READ(pix2_r) // and this one _is_ used.
+	/* AM_RANGE(0xa802, 0xa802) AM_READ(pix1_r) // this one is here just for debugging */
+	AM_RANGE(0xa803, 0xa803) AM_READ(pix2_r) /* and this one _is_ used. */
 
 	AM_RANGE(0xa804, 0xa804) AM_READ(from_snd_r)
 	AM_RANGE(0xa805, 0xa805) AM_READ(snd_flag_r)
@@ -490,11 +473,11 @@ static ADDRESS_MAP_START( undoukai_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xa000, 0xa7ff) AM_WRITE(MWA8_RAM)	/* M5517P on main board */
 
 	AM_RANGE(0xa800, 0xa800) AM_WRITE(fortyl_mcu_w)
-	AM_RANGE(0xa801, 0xa801) AM_WRITE(pix1_w)		//pixel layer related
+	AM_RANGE(0xa801, 0xa801) AM_WRITE(pix1_w)		/* pixel layer related */
 	AM_RANGE(0xa802, 0xa802) AM_WRITE(bank_select_w)
-	AM_RANGE(0xa803, 0xa803) AM_WRITE(pix2_w)		//pixel layer related
+	AM_RANGE(0xa803, 0xa803) AM_WRITE(pix2_w)		/* pixel layer related */
 	AM_RANGE(0xa804, 0xa804) AM_WRITE(sound_command_w)
-	AM_RANGE(0xa805, 0xa805) AM_WRITE(MWA8_NOP) /*sound_reset*/	//????
+	AM_RANGE(0xa805, 0xa805) AM_WRITE(MWA8_NOP) /*sound_reset*/	/* ???? */
 	AM_RANGE(0xa807, 0xa807) AM_WRITE(MWA8_NOP) /* unknown */
 	AM_RANGE(0xa80c, 0xa80c) AM_WRITE(fortyl_pixram_sel_w) /* pixram bank select */
 	AM_RANGE(0xa80d, 0xa80d) AM_WRITE(MWA8_NOP) /* unknown */
@@ -536,9 +519,9 @@ static MACHINE_RESET( ta7630 )
 	}
 
 /*
-  channels 0-2 AY#0
-  channels 3,4 MSM5232 group1,group2
-*/
+ * channels 0-2 AY#0
+ * channels 3,4 MSM5232 group1,group2
+ */
 }
 
 static UINT8 snd_ctrl0=0;
@@ -700,14 +683,14 @@ INPUT_PORTS_START( 40love )
 	PORT_DIPSETTING(    0x80, "Double Slot" )
 
 	PORT_START_TAG("IN0")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )	//??
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN )	//??
-	PORT_BIT( 0x04, IP_ACTIVE_HIGH,IPT_COIN1 )	//OK
-	PORT_BIT( 0x08, IP_ACTIVE_HIGH,IPT_COIN2 )	//OK
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_START1 )	//OK
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_START2 )	//OK
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_SERVICE1 )	//OK
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_TILT )	//OK
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* ?? */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* ?? */
+	PORT_BIT( 0x04, IP_ACTIVE_HIGH,IPT_COIN1 )	/* OK */
+	PORT_BIT( 0x08, IP_ACTIVE_HIGH,IPT_COIN2 )	/* OK */
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_START1 )	/* OK */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_START2 )	/* OK */
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_SERVICE1 )	/* OK */
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_TILT )	/* OK */
 
 	PORT_START_TAG("IN1")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_4WAY
@@ -893,8 +876,6 @@ static struct MSM5232interface msm5232_interface =
 	{ 1.0e-6, 1.0e-6, 1.0e-6, 1.0e-6, 1.0e-6, 1.0e-6, 1.0e-6, 1.0e-6 }	/* 1.0 uF capacitors (verified on real PCB) */
 };
 
-/*******************************************************************************/
-
 static MACHINE_DRIVER_START( 40love )
 
 	/* basic machine hardware */
@@ -986,8 +967,6 @@ static MACHINE_DRIVER_START( undoukai )
 	MDRV_SOUND_ADD(DAC, 0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.20)
 MACHINE_DRIVER_END
-
-/*******************************************************************************/
 
 ROM_START( 40love )
 	ROM_REGION( 0x14000, REGION_CPU1, 0 ) /* Z80 main CPU */

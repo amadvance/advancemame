@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:K.Wilkins
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of early Toaplan hardware.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of early Toaplan hardware.
+ */
 
 #include "driver.h"
 
@@ -20,12 +16,6 @@ static tilemap *pf1_tilemap,*fix_tilemap;
 
 
 
-
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
 
 static void get_pf_tile_info(int tile_index)	/* For Performan only */
 {
@@ -69,12 +59,9 @@ static void get_fix_tile_info(int tile_index)
 }
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( perfrman )
 {
 	pf1_tilemap = tilemap_create(get_pf_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,64,32);
@@ -100,12 +87,6 @@ VIDEO_START( slapfight )
 	return 0;
 }
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( slapfight_videoram_w )
 {
@@ -152,11 +133,9 @@ void slapfght_log_vram(void)
 }
 #endif
 
-/***************************************************************************
-
-  Render the Sprites
-
-***************************************************************************/
+/**
+ * Render the Sprites
+ */
 static void perfrman_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, int priority_to_display )
 {
 	int offs;
@@ -182,7 +161,7 @@ static void perfrman_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprec
 				buffered_spriteram[offs],
 				((buffered_spriteram[offs+2] >> 1) & 3)
 					+ ((buffered_spriteram[offs+2] << 2) & 4)
-//                  + ((buffered_spriteram[offs+2] >> 2) & 8)
+/* + ((buffered_spriteram[offs+2] >> 2) & 8) */
 				,
 				flipscreen, flipscreen,
 				sx, sy,
@@ -191,14 +170,11 @@ static void perfrman_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprec
 	}
 }
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
-
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 VIDEO_UPDATE( perfrman )
 {
 	tilemap_set_flip( pf1_tilemap, flipscreen ? (TILEMAP_FLIPY | TILEMAP_FLIPX) : 0);

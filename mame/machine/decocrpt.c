@@ -1,47 +1,43 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/*******************************************************************************
-
-Data East gfx encryption emulation                            by Nicola Salmoria
-
-Most Data East games from 1991 onwards use this encryption scheme for graphics.
-
-It works on blocks of 0x800 16-bit words (256 8x8 tiles, or 64 16x16 tiles), and
-consists of three steps:
-
-1) scramble the offset within the block. Every word can go everywhere, there doesn't
-   seem to be any regularity.
-2) XOR with one of 16 masks. The mask to use depends on the offset within the block,
-   there doesn't seem to be any regularity.
-   The masks are hardcoded (don't change from game to game).
-3) scramble the bits inside the word, using one of 8 patterns. The pattern to use
-   depends on the offset within the block, there doesn't seem to be any regularity.
-   The patterns are hardcoded (don't change from game to game).
-   Note that bits 0-7 and 8-15 are not mixed by the scrambling, suggesting that the
-   chip might actually work on one byte at a time.
-
-Luckily, only two different encryption tables have been found so far.
-
-Table 1 (custom chip 56/141)
-------------------------
-Mutant Fighter          1991
-Rohga Armour Attack     1991
-Captain America         1991
-Tumble Pop              1991
-Diet GoGo               1993
-Double Wing             1993
-Night Slashers          1993
-Joe & Mac Return        1994
-Ganbare! Gonta!! 2      1995
-Chain Reaction          1994
-
-Table 2 (custom chip 74)
-------------------------
-Wizard's Fire           1992
-Funky Jet               1992
-Sotsugyo Shousho        1995
-
-*******************************************************************************/
+/*
+ * Data East gfx encryption emulation                            by Nicola Salmoria
+ *
+ * Most Data East games from 1991 onwards use this encryption scheme for graphics.
+ *
+ * It works on blocks of 0x800 16-bit words (256 8x8 tiles, or 64 16x16 tiles), and
+ * consists of three steps:
+ *
+ * 1) scramble the offset within the block. Every word can go everywhere, there doesn't
+ *    seem to be any regularity.
+ * 2) XOR with one of 16 masks. The mask to use depends on the offset within the block,
+ *    there doesn't seem to be any regularity.
+ *    The masks are hardcoded (don't change from game to game).
+ * 3) scramble the bits inside the word, using one of 8 patterns. The pattern to use
+ *    depends on the offset within the block, there doesn't seem to be any regularity.
+ *    The patterns are hardcoded (don't change from game to game).
+ *    Note that bits 0-7 and 8-15 are not mixed by the scrambling, suggesting that the
+ *    chip might actually work on one byte at a time.
+ *
+ * Luckily, only two different encryption tables have been found so far.
+ *
+ * Table 1 (custom chip 56/141)
+ * Mutant Fighter          1991
+ * Rohga Armour Attack     1991
+ * Captain America         1991
+ * Tumble Pop              1991
+ * Diet GoGo               1993
+ * Double Wing             1993
+ * Night Slashers          1993
+ * Joe & Mac Return        1994
+ * Ganbare! Gonta!! 2      1995
+ * Chain Reaction          1994
+ *
+ * Table 2 (custom chip 74)
+ * Wizard's Fire           1992
+ * Funky Jet               1992
+ * Sotsugyo Shousho        1995
+ */
 
 #include "driver.h"
 #include "decocrpt.h"
@@ -670,6 +666,6 @@ void deco74_decrypt(int region)
 
 void deco56_remap(int region)
 {
-	// Apply address remap, but not XOR/shift
+	/* Apply address remap, but not XOR/shift */
 	deco_decrypt(region,deco56_xor_table,deco56_address_table,deco56_swap_table, 1);
 }

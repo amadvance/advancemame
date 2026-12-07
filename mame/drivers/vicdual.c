@@ -1,75 +1,72 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-VIC Dual Game board
-
-Seems like there are 2 types of boards. One uses an 8080A and 2 control PROMs
-and the other is a Z80 with 1 control PROM.
-
-
-0000-3fff ROM
-4000-7fff ROM mirror image (used in most games)
-
-the following have mirror images throughout the address space
-e000-e3ff Video RAM + work RAM
-e400-e7ff RAM
-e800-efff Character generator RAM
-
-I/O ports:
-
-The memory map is the same for many games, but the I/O ports change. The
-following ones are for Carnival, and apply to many other games as well.
-
-read:
-00        IN0
-          bit 0 = connector
-          bit 1 = connector
-          bit 2 = dsw
-          bit 3 = dsw
-          bit 4 = connector
-          bit 5 = connector
-          bit 6 = seems unused
-          bit 7 = seems unused
-
-01        IN1
-          bit 0 = connector
-          bit 1 = connector
-          bit 2 = dsw
-          bit 3 = vblank
-          bit 4 = connector
-          bit 5 = connector
-          bit 6 = seems unused
-          bit 7 = seems unused
-
-02        IN2
-          bit 0 = connector
-          bit 1 = connector
-          bit 2 = dsw
-          bit 3 = timer? is this used?
-          bit 4 = connector
-          bit 5 = connector
-          bit 6 = seems unused
-          bit 7 = seems unused
-
-03        IN3
-          bit 0 = connector
-          bit 1 = connector
-          bit 2 = dsw
-          bit 3 = COIN (must reset the CPU to make the game acknowledge it)
-          bit 4 = connector
-          bit 5 = connector
-          bit 6 = seems unused
-          bit 7 = seems unused
-
-write:
-    (ports 1 and 2: see definitions in sound driver)
-
-08        ?
-
-40        palette bank
-
-***************************************************************************/
+/*
+ * VIC Dual Game board
+ *
+ * Seems like there are 2 types of boards. One uses an 8080A and 2 control PROMs
+ * and the other is a Z80 with 1 control PROM.
+ *
+ * 0000-3fff ROM
+ * 4000-7fff ROM mirror image (used in most games)
+ *
+ * the following have mirror images throughout the address space
+ * e000-e3ff Video RAM + work RAM
+ * e400-e7ff RAM
+ * e800-efff Character generator RAM
+ *
+ * I/O ports:
+ *
+ * The memory map is the same for many games, but the I/O ports change. The
+ * following ones are for Carnival, and apply to many other games as well.
+ *
+ * read:
+ * 00        IN0
+ *           bit 0 = connector
+ *           bit 1 = connector
+ *           bit 2 = dsw
+ *           bit 3 = dsw
+ *           bit 4 = connector
+ *           bit 5 = connector
+ *           bit 6 = seems unused
+ *           bit 7 = seems unused
+ *
+ * 01        IN1
+ *           bit 0 = connector
+ *           bit 1 = connector
+ *           bit 2 = dsw
+ *           bit 3 = vblank
+ *           bit 4 = connector
+ *           bit 5 = connector
+ *           bit 6 = seems unused
+ *           bit 7 = seems unused
+ *
+ * 02        IN2
+ *           bit 0 = connector
+ *           bit 1 = connector
+ *           bit 2 = dsw
+ *           bit 3 = timer? is this used?
+ *           bit 4 = connector
+ *           bit 5 = connector
+ *           bit 6 = seems unused
+ *           bit 7 = seems unused
+ *
+ * 03        IN3
+ *           bit 0 = connector
+ *           bit 1 = connector
+ *           bit 2 = dsw
+ *           bit 3 = COIN (must reset the CPU to make the game acknowledge it)
+ *           bit 4 = connector
+ *           bit 5 = connector
+ *           bit 6 = seems unused
+ *           bit 7 = seems unused
+ *
+ * write:
+ *     (ports 1 and 2: see definitions in sound driver)
+ *
+ * 08        ?
+ *
+ * 40        palette bank
+ */
 
 #include "driver.h"
 #include "cpu/i8039/i8039.h"
@@ -372,20 +369,30 @@ INPUT_PORTS_START( frogs )
 	PORT_BIT( 0x7e, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* probably unused */
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(30) /* PORT_RESETCPU */
 
-//  PORT_START_TAG("IN2")
-//  PORT_ADJUSTER( 25, "Boing Volume" )
+/*
+ * PORT_START_TAG("IN2")
+ * PORT_ADJUSTER( 25, "Boing Volume" )
+ */
 
-//  PORT_START_TAG("IN3")
-//  PORT_ADJUSTER( 25, "Buzzz Volume" )
+/*
+ * PORT_START_TAG("IN3")
+ * PORT_ADJUSTER( 25, "Buzzz Volume" )
+ */
 
-//  PORT_START_TAG("IN4")
-//  PORT_ADJUSTER( 25, "Croak Volume" )
+/*
+ * PORT_START_TAG("IN4")
+ * PORT_ADJUSTER( 25, "Croak Volume" )
+ */
 
-//  PORT_START_TAG("IN5")
-//  PORT_ADJUSTER( 25, "Hop Volume" )
+/*
+ * PORT_START_TAG("IN5")
+ * PORT_ADJUSTER( 25, "Hop Volume" )
+ */
 
-//  PORT_START_TAG("IN6")
-//  PORT_ADJUSTER( 50, "Splash Volume" )
+/*
+ * PORT_START_TAG("IN6")
+ * PORT_ADJUSTER( 50, "Splash Volume" )
+ */
 
 	PORT_START_TAG("IN2")
 	PORT_ADJUSTER( 50, "Zip Volume" )
@@ -460,11 +467,13 @@ INPUT_PORTS_START( sspaceat )
 	PORT_DIPSETTING(    0x0c, "4" )
 	PORT_DIPSETTING(    0x0a, "5" )
 	PORT_DIPSETTING(    0x06, "6" )
-/* the following are duplicates
-    PORT_DIPSETTING(    0x00, "4" )
-    PORT_DIPSETTING(    0x04, "4" )
-    PORT_DIPSETTING(    0x08, "4" )
-    PORT_DIPSETTING(    0x02, "5" ) */
+/*
+ * the following are duplicates
+ *  PORT_DIPSETTING(    0x00, "4" )
+ *  PORT_DIPSETTING(    0x04, "4" )
+ *  PORT_DIPSETTING(    0x08, "4" )
+ *  PORT_DIPSETTING(    0x02, "5" )
+ */
 	PORT_DIPNAME( 0x10, 0x00, DEF_STR( Bonus_Life ) )
 	PORT_DIPSETTING(    0x00, "10000" )
 	PORT_DIPSETTING(    0x10, "15000" )
@@ -636,7 +645,6 @@ INPUT_PORTS_START( samurai )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_VBLANK ) /* either vblank, or a timer. In the */
                                             /* Carnival schematics, it's a timer. */
-//  PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* timer */
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON1 )
 	PORT_BIT( 0xc0, IP_ACTIVE_LOW, IPT_UNUSED )
@@ -1206,7 +1214,7 @@ INPUT_PORTS_START( alphaho )
 	PORT_START	/* IN3 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_4WAY PORT_COCKTAIL
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* probably unused */
-	PORT_DIPNAME( 0x04, 0x00, "Alpha Fighter Unknown" )	// related to soccer frequency (code at 0x4950)
+	PORT_DIPNAME( 0x04, 0x00, "Alpha Fighter Unknown" )	/* related to soccer frequency (code at 0x4950) */
 	PORT_DIPSETTING(    0x00, DEF_STR ( Off ) )
 	PORT_DIPSETTING(    0x04, DEF_STR ( On ) )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(30) /* PORT_RESETCPU */
@@ -1460,7 +1468,9 @@ MACHINE_DRIVER_END
 
 
 /* don't know if any of the other games use the 8048 music board */
-/* so, we won't burden those drivers with the extra music handling */
+/**
+ * So, we won't burden those drivers with the extra music handling
+ */
 static MACHINE_START( carnival )
 {
 	carnival_sh_start();
@@ -1510,12 +1520,6 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( depthch )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
 	ROM_LOAD( "50a",          0x0000, 0x0400, CRC(56c5ffed) SHA1(f1e6cc322da93615d59850b3225a50f06fe58259) )
@@ -1555,9 +1559,9 @@ ROM_START( subhunt )
 	ROM_LOAD_NIB_LOW ( "dp04",       0x0000, 0x0400, CRC(0ace1aef) SHA1(071256dd63e2e449093a65a4c9b006be5e17b786) )
 	ROM_LOAD_NIB_HIGH( "dp01",       0x0000, 0x0400, CRC(da9e835b) SHA1(505c969b479aeab11bb6a21ef06837280846d90a) )
 	ROM_LOAD_NIB_LOW ( "dp10",       0x0400, 0x0400, CRC(de752f20) SHA1(513a92554d14a09d6b80ba8017d161c7cda9ed8c) )
-	ROM_LOAD_NIB_HIGH( "316028.u77", 0x0400, 0x0400, CRC(597ae441) SHA1(8d3af5e64e838a57057d46f97a7b1c1037c1a0cf) ) // dp07
+	ROM_LOAD_NIB_HIGH( "316028.u77", 0x0400, 0x0400, CRC(597ae441) SHA1(8d3af5e64e838a57057d46f97a7b1c1037c1a0cf) ) /* dp07 */
 	ROM_LOAD_NIB_LOW ( "dp05",       0x0800, 0x0400, CRC(1c0530cf) SHA1(b1f2b1038ee063533669341f1a71755eecc2e1a9) )
-	ROM_LOAD_NIB_HIGH( "316023.u52", 0x0800, 0x0400, CRC(9244b613) SHA1(6587035ec22d90194cdc3efaed3571a1ab975e1c) ) // dp02
+	ROM_LOAD_NIB_HIGH( "316023.u52", 0x0800, 0x0400, CRC(9244b613) SHA1(6587035ec22d90194cdc3efaed3571a1ab975e1c) ) /* dp02 */
 	ROM_LOAD_NIB_LOW ( "dp11",       0x0c00, 0x0400, CRC(0007044a) SHA1(c8d7c693e3059ff020563336fe712c234e94b8f9) )
 	ROM_LOAD_NIB_HIGH( "dp08",       0x0c00, 0x0400, CRC(4d4e3ec8) SHA1(a0d5392fe5795cc6bf7373f194186506283c947c) )
 	ROM_LOAD_NIB_LOW ( "dp06",       0x1000, 0x0400, CRC(63e1184b) SHA1(91934cb041365dabdc58a831312577fdb0dc923b) )
@@ -1602,35 +1606,33 @@ ROM_START( frogs )
 ROM_END
 
 /*
-
-N-Sub by SEGA 1979
-
-97399-P-16 N-SUB UPRIGHT
-
-Label says : U41(U20) ~ U48(U27)
-        EPR   EPR
-        268   275
-
-and also : PR69
-
-Despite what the label says, here is correct name and position from a real pcb !
-
-Epr-268.u48
-Epr-269.u47
-Epr-270.u46
-Epr-271.u45
-Epr-272.u44
-Epr-273.u43
-Epr-274.u42
-Epr-275.u41
-Pr-69.u11
-
-Two other proms (PR33.u82, PR34.u83 probably common to other games) are on this PCB, but can't be read because aluminium cooler on it
-
-This game use a separate "daughter" board for input ??? ref: 97269-P-B
-with a prom on it : PR-02 type MMI 6336-1j which is soldered.
-
-*/
+ * N-Sub by SEGA 1979
+ *
+ * 97399-P-16 N-SUB UPRIGHT
+ *
+ * Label says : U41(U20) ~ U48(U27)
+ *         EPR   EPR
+ *         268   275
+ *
+ * and also : PR69
+ *
+ * Despite what the label says, here is correct name and position from a real pcb !
+ *
+ * Epr-268.u48
+ * Epr-269.u47
+ * Epr-270.u46
+ * Epr-271.u45
+ * Epr-272.u44
+ * Epr-273.u43
+ * Epr-274.u42
+ * Epr-275.u41
+ * Pr-69.u11
+ *
+ * Two other proms (PR33.u82, PR34.u83 probably common to other games) are on this PCB, but can't be read because aluminium cooler on it
+ *
+ * This game use a separate "daughter" board for input ??? ref: 97269-P-B
+ * with a prom on it : PR-02 type MMI 6336-1j which is soldered.
+ */
 
 ROM_START( nsub )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
@@ -1647,9 +1649,7 @@ ROM_START( nsub )
 	ROM_REGION( 0x0020, REGION_PROMS, ROMREGION_INVERT )
 	ROM_LOAD( "pr69.11", 0x0000, 0x0020, CRC(c94dd091) SHA1(f88cfb033ff83adb7375652be1fa32ba489d8418) )
 
-/*
-Two other proms (PR33.u82, PR34.u83 probably common to other games) are on this PCB, but can't be read because aluminium cooler on it
-*/
+/* Two other proms (PR33.u82, PR34.u83 probably common to other games) are on this PCB, but can't be read because aluminium cooler on it */
 
 ROM_END
 
@@ -2034,7 +2034,7 @@ ROM_END
 
 ROM_START( brdrlinb )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
-	ROM_LOAD( "border1.33",   0x0000, 0x0800, CRC(48387706) SHA1(b4db2f05e722812370b0b24cd15061d6fc578560) ) // karateco
+	ROM_LOAD( "border1.33",   0x0000, 0x0800, CRC(48387706) SHA1(b4db2f05e722812370b0b24cd15061d6fc578560) ) /* karateco */
 	ROM_LOAD( "border2.30",   0x0800, 0x0800, CRC(1d669b60) SHA1(47ef5141591e177419fa352968be26ecc6fafd89) )
 	ROM_LOAD( "border3.29",   0x1000, 0x0800, CRC(6e4d6fb3) SHA1(4747359c4f09e93c563b93ee1189743894332b47) )
 	ROM_LOAD( "border4.27",   0x1800, 0x0800, CRC(718446d8) SHA1(cc15cb37ebb51970fcdebf74ab4308a25b40af2a) )

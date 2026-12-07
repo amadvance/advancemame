@@ -1,76 +1,74 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi
 /*
-World Cup 90 bootleg driver
----------------------------
-
-Ernesto Corvi
-(ernesto@imagina.com)
-
-CPU #1 : Handles background & foreground tiles, controllers, dipswitches.
-CPU #2 : Handles sprites and palette
-CPU #3 : Audio. The audio chip is a YM2203. I need help with this!.
-
-Memory Layout:
-
-CPU #1
-0000-8000 ROM
-8000-9000 RAM
-a000-a800 Color Ram for background #1 tiles
-a800-b000 Video Ram for background #1 tiles
-c000-c800 Color Ram for background #2 tiles
-c800-c000 Video Ram for background #2 tiles
-e000-e800 Color Ram for foreground tiles
-e800-f000 Video Ram for foreground tiles
-f800-fc00 Common Ram with CPU #2
-fd00-fd00 Stick 1, Coin 1 & Start 1 input port
-fd02-fd02 Stick 2, Coin 2 & Start 2 input port
-fd06-fc06 Dip Switch A
-fd08-fc08 Dip Switch B
-
-CPU #2
-0000-c000 ROM
-c000-d000 RAM
-d000-d800 RAM Sprite Ram
-e000-e800 RAM Palette Ram
-f800-fc00 Common Ram with CPU #1
-
-CPU #3
-0000-0xc000 ROM
-???????????
-
-Notes:
------
-The bootleg video hardware is quite different from the original machine.
-I could not figure out the encoding of the scrolling for the new
-video hardware. The memory positions, in case anyone wants to try, are
-the following ( CPU #1 memory addresses ):
-fd06: scroll bg #1 X coordinate
-fd04: scroll bg #1 Y coordinate
-fd08: scroll bg #2 X coordinate
-fd0a: scroll bg #2 Y coordinate
-fd0e: ????
-
-What i used instead, was the local copy kept in RAM. These values
-are the ones the original machine uses. This will differ when trying
-to use some of this code to write a driver for a similar tecmo bootleg.
-
-Sprites are also very different. Theres a code snippet in the ROM
-that converts the original sprites to the new format, which only allows
-16x16 sprites. That snippet also does some ( nasty ) clipping.
-
-Colors are accurate. The graphics ROMs have been modified severely
-and encoded in a different way from the original machine. Even if
-sometimes it seems colors are not entirely correct, this is only due
-to the crappy artwork of the person that did the bootleg.
-
-Dip switches are not complete and they dont seem to differ from
-the original machine.
-
-Last but not least, the set of ROMs i have for Euro League seem to have
-the sprites corrupted. The game seems to be exactly the same as the
-World Cup 90 bootleg.
-*/
+ * World Cup 90 bootleg driver
+ *
+ * Ernesto Corvi
+ * (ernesto@imagina.com)
+ *
+ * CPU #1 : Handles background & foreground tiles, controllers, dipswitches.
+ * CPU #2 : Handles sprites and palette
+ * CPU #3 : Audio. The audio chip is a YM2203. I need help with this!.
+ *
+ * Memory Layout:
+ *
+ * CPU #1
+ * 0000-8000 ROM
+ * 8000-9000 RAM
+ * a000-a800 Color Ram for background #1 tiles
+ * a800-b000 Video Ram for background #1 tiles
+ * c000-c800 Color Ram for background #2 tiles
+ * c800-c000 Video Ram for background #2 tiles
+ * e000-e800 Color Ram for foreground tiles
+ * e800-f000 Video Ram for foreground tiles
+ * f800-fc00 Common Ram with CPU #2
+ * fd00-fd00 Stick 1, Coin 1 & Start 1 input port
+ * fd02-fd02 Stick 2, Coin 2 & Start 2 input port
+ * fd06-fc06 Dip Switch A
+ * fd08-fc08 Dip Switch B
+ *
+ * CPU #2
+ * 0000-c000 ROM
+ * c000-d000 RAM
+ * d000-d800 RAM Sprite Ram
+ * e000-e800 RAM Palette Ram
+ * f800-fc00 Common Ram with CPU #1
+ *
+ * CPU #3
+ * 0000-0xc000 ROM
+ * ???????????
+ *
+ * Notes:
+ * The bootleg video hardware is quite different from the original machine.
+ * I could not figure out the encoding of the scrolling for the new
+ * video hardware. The memory positions, in case anyone wants to try, are
+ * the following ( CPU #1 memory addresses ):
+ * fd06: scroll bg #1 X coordinate
+ * fd04: scroll bg #1 Y coordinate
+ * fd08: scroll bg #2 X coordinate
+ * fd0a: scroll bg #2 Y coordinate
+ * fd0e: ????
+ *
+ * What i used instead, was the local copy kept in RAM. These values
+ * are the ones the original machine uses. This will differ when trying
+ * to use some of this code to write a driver for a similar tecmo bootleg.
+ *
+ * Sprites are also very different. Theres a code snippet in the ROM
+ * that converts the original sprites to the new format, which only allows
+ * 16x16 sprites. That snippet also does some ( nasty ) clipping.
+ *
+ * Colors are accurate. The graphics ROMs have been modified severely
+ * and encoded in a different way from the original machine. Even if
+ * sometimes it seems colors are not entirely correct, this is only due
+ * to the crappy artwork of the person that did the bootleg.
+ *
+ * Dip switches are not complete and they dont seem to differ from
+ * the original machine.
+ *
+ * Last but not least, the set of ROMs i have for Euro League seem to have
+ * the sprites corrupted. The game seems to be exactly the same as the
+ * World Cup 90 bootleg.
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -265,8 +263,8 @@ INPUT_PORTS_START( wc90b )
 	PORT_DIPSETTING(    0x20, DEF_STR( Hard ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )
 	PORT_DIPNAME( 0x40, 0x40, "Countdown Speed" )
-	PORT_DIPSETTING(    0x40, DEF_STR( Normal ) )					// 60/60
-	PORT_DIPSETTING(    0x00, "Fast" )						// 56/60
+	PORT_DIPSETTING(    0x40, DEF_STR( Normal ) )					/* 60/60 */
+	PORT_DIPSETTING(    0x00, "Fast" )						/* 56/60 */
 	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( On ) )
@@ -355,13 +353,15 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ REGION_GFX2, 0x1a000, &tilelayout,			3*16*16, 16*16 },
 	{ REGION_GFX2, 0x1c000, &tilelayout,			3*16*16, 16*16 },
 	{ REGION_GFX2, 0x1e000, &tilelayout,			3*16*16, 16*16 },
-	{ REGION_GFX3, 0x00000, &spritelayout,		0*16*16, 16*16 }, // sprites
+	{ REGION_GFX3, 0x00000, &spritelayout,		0*16*16, 16*16 }, /* sprites */
 	{ -1 } /* end of array */
 };
 
 
 
-/* handler called by the 2203 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the 2203 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int irq)
 {
 	cpunum_set_input_line(2, INPUT_LINE_NMI, irq ? ASSERT_LINE : CLEAR_LINE);
@@ -402,7 +402,7 @@ static MACHINE_DRIVER_START( wc90b )
 	MDRV_CPU_PROGRAM_MAP(wc90b_readmem2,wc90b_writemem2)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold,1)
 
-	MDRV_CPU_ADD(Z80, 2510000) // based on goal92 speed measured by guru (although maybe it should be 10mhz / 4 which is close)
+	MDRV_CPU_ADD(Z80, 2510000) /* based on goal92 speed measured by guru (although maybe it should be 10mhz / 4 which is close) */
 	/* audio CPU */	/* 2.51 MHz */
 	MDRV_CPU_PROGRAM_MAP(sound_cpu,0)
 								/* IRQs are triggered by the main CPU */

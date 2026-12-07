@@ -1,24 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*********************************************************************
-
-    artwork.h
-
-    Second generation artwork implementation.
-
-*********************************************************************/
+/*
+ * Second generation artwork implementation.
+ */
 
 #ifndef __ARTWORK_H__
 #define __ARTWORK_H__
 
 #include "mamecore.h"
 
-
-/***************************************************************************
-
-    Constants
-
-***************************************************************************/
 
 /* the various types of built-in overlay primitives */
 #define OVERLAY_TYPE_END			0
@@ -33,12 +23,6 @@
 #define OVERLAY_TAG					"overlay"
 
 
-
-/***************************************************************************
-
-    Macros
-
-***************************************************************************/
 
 #define OVERLAY_START(name)	\
 	static const artwork_overlay_piece name[] = {
@@ -56,12 +40,6 @@
 	{ OVERLAY_TYPE_DISK | OVERLAY_FLAG_NOBLEND, (c), (x), (y), (r), 0 },
 
 
-
-/***************************************************************************
-
-    Type definitions
-
-***************************************************************************/
 
 struct _artwork_callbacks
 {
@@ -84,12 +62,6 @@ typedef struct _artwork_overlay_piece artwork_overlay_piece;
 
 
 
-/***************************************************************************
-
-    Prototypes
-
-***************************************************************************/
-
 int artwork_create_display(osd_create_params *params, UINT32 *rgb_components, const artwork_callbacks *callbacks);
 void artwork_update_video_and_audio(mame_display *display);
 void artwork_override_screenshot_params(mame_bitmap **bitmap, rectangle *rect, UINT32 *rgb_components);
@@ -104,9 +76,7 @@ void artwork_show(const char *tag, int show);
 
 mame_file *artwork_load_artwork_file(const game_driver **driver);
 
-/*
- * Export some variables needed by OSD vector code in xmame.
- */
+/* Export some variables needed by OSD vector code in xmame. */
 const rectangle *artwork_get_game_rect(void);
 int artwork_overlay_active(void);
 

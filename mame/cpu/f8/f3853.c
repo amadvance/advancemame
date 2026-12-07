@@ -1,35 +1,35 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol
 /*
-  fairchild f3853 smi static ram interface
-  with integrated interrupt controller and timer
-
-  databook found at www.freetradezone.com
-*/
+ * fairchild f3853 smi static ram interface
+ * with integrated interrupt controller and timer
+ *
+ * databook found at www.freetradezone.com
+ */
 
 #include "f3853.h"
 #include "driver.h"
 #include "timer.h"
 
 /*
-  the smi does not have DC0 and DC1, only DC0
-  it is not reacting to the cpus DC0/DC1 swap instruction
-  --> might lead to 2 devices having reacting to the same DC0 address
-  and placing their bytes to the databus!
-*/
+ * the smi does not have DC0 and DC1, only DC0
+ * it is not reacting to the cpus DC0/DC1 swap instruction
+ * --> might lead to 2 devices having reacting to the same DC0 address
+ * and placing their bytes to the databus!
+ */
 
 /*
-   8 bit shift register
-   feedback in0 = not ( (out3 xor out4) xor (out5 xor out7) )
-   interrupt at 0xfe
-   0xff stops register (0xfe never reached!)
-*/
+ * 8 bit shift register
+ * feedback in0 = not ( (out3 xor out4) xor (out5 xor out7) )
+ * interrupt at 0xfe
+ * 0xff stops register (0xfe never reached!)
+ */
 static UINT8 f3853_value_to_cycle[0x100];
 
 static struct {
     F3853_CONFIG config;
 
-    UINT8 high,low; // bit 7 set to 0 for timer interrupt, to 1 for external interrupt
+    UINT8 high,low; /* bit 7 set to 0 for timer interrupt, to 1 for external interrupt */
     bool external_enable;
     bool timer_enable;
 
@@ -100,7 +100,7 @@ void f3853_init(F3853_CONFIG *config)
 
 void f3853_reset(void)
 {
-    // registers indeterminate
+    /* registers indeterminate */
 }
 
 void f3853_set_external_interrupt_in_line(bool level)
@@ -127,8 +127,8 @@ void f3853_set_priority_in_line(bool level)
     case 1:
 		data=f3853.low;
 		break;
-    case 2: // interrupt control; not readable
-    case 3: // timer; not readable
+    case 2: /* interrupt control; not readable */
+    case 3: /* timer; not readable */
 		break;
     }
     return data;
@@ -143,12 +143,12 @@ WRITE8_HANDLER(f3853_w)
 	case 1:
 		f3853.low=data;
 		break;
-	case 2: //interrupt control
+	case 2: /* interrupt control */
 		f3853.external_enable = ((data&3)==1);
 		f3853.timer_enable = ((data&3)==3);
 		f3853_set_interrupt_request_line();
 		break;
-	case 3: //timer
+	case 3: /* timer */
 		f3853.request_flipflop=FALSE;
 		f3853_set_interrupt_request_line();
 		f3853_timer_start(data);

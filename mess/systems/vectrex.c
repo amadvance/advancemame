@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Mathis Rosenhauer
-/*****************************************************************
-
-GCE Vectrex
-
-Mathis Rosenhauer
-Christopher Salomon (technical advice)
-Bruce Tomlin (hardware info)
-
-*****************************************************************/
+/*
+ * GCE Vectrex
+ *
+ * Mathis Rosenhauer
+ * Christopher Salomon (technical advice)
+ * Bruce Tomlin (hardware info)
+ */
 
 #include "driver.h"
 #include "inputx.h"
@@ -49,22 +47,22 @@ INPUT_PORTS_START( vectrex )
 	PORT_BIT( 0xff, 0x80, IPT_AD_STICK_Y ) PORT_MINMAX(0,255) PORT_SENSITIVITY(50) PORT_KEYDELTA(30) PORT_REVERSE PORT_PLAYER(2)
 
 	PORT_START /* IN5 */
-	//PORT_DIPNAME( 0x01, 0x00, "3D Imager", CODE_NONE )
+	/* PORT_DIPNAME( 0x01, 0x00, "3D Imager", CODE_NONE ) */
 	PORT_DIPNAME( 0x01, 0x00, "3D Imager")
 	PORT_DIPSETTING(0x00, DEF_STR ( Off ))
 	PORT_DIPSETTING(0x01, DEF_STR ( On ))
-	//PORT_DIPNAME( 0x02, 0x00, "Separate images", CODE_NONE )
+	/* PORT_DIPNAME( 0x02, 0x00, "Separate images", CODE_NONE ) */
 	PORT_DIPNAME( 0x02, 0x00, "Separate images")
 	PORT_DIPSETTING(0x00, DEF_STR ( No ))
 	PORT_DIPSETTING(0x02, DEF_STR ( Yes ))
-	//PORT_DIPNAME( 0x1c, 0x10, "Left eye", CODE_NONE )
+	/* PORT_DIPNAME( 0x1c, 0x10, "Left eye", CODE_NONE ) */
 	PORT_DIPNAME( 0x1c, 0x10, "Left eye")
 	PORT_DIPSETTING(0x00, "Black")
 	PORT_DIPSETTING(0x04, "Red")
 	PORT_DIPSETTING(0x08, "Green")
 	PORT_DIPSETTING(0x0c, "Blue")
 	PORT_DIPSETTING(0x10, "Color")
-	//PORT_DIPNAME( 0xe0, 0x80, "Right eye", CODE_NONE )
+	/* PORT_DIPNAME( 0xe0, 0x80, "Right eye", CODE_NONE ) */
 	PORT_DIPNAME( 0xe0, 0x80, "Right eye")
 	PORT_DIPSETTING(0x00, "Black")
 	PORT_DIPSETTING(0x20, "Red")
@@ -130,13 +128,13 @@ static void vectrex_cartslot_getinfo(const device_class *devclass, UINT32 state,
 	/* cartslot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_vectrex_cart; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "bin,gam,vec"); break;
 
 		default:										cartslot_device_getinfo(devclass, state, info); break;
@@ -153,40 +151,38 @@ ROM_START(vectrex)
 ROM_END
 
 
-/*****************************************************************
-
-  RA+A Spectrum I+
-
-  The Spectrum I+ was a modified Vectrex. It had a 32K ROM cart
-  and 2K additional battery backed RAM (0x8000 - 0x87ff). PB6
-  was used to signal inserted coins to the VIA. The unit was
-  controlled by 8 buttons (2x4 buttons of controller 1 and 2).
-  Each button had a LED which were mapped to 0xa000.
-  The srvice mode can be accessed by pressing button
-  8 during startup. As soon as all LEDs light up,
-  press 2 and 3 without releasing 8. Then release 8 and
-  after that 2 and 3. You can leave the screen where you enter
-  ads by pressing 8 several times.
-
-  Character matrix is: 
-
-  btn| 1  2  3  4  5  6  7  8
-  ---+------------------------
-  1  | 0  1  2  3  4  5  6  7  
-  2  | 8  9  A  B  C  D  E  F
-  3  | G  H  I  J  K  L  M  N
-  4  | O  P  Q  R  S  T  U  V
-  5  | W  X  Y  Z  sp !  "  #
-  6  | $  %  &  '  (  )  *  +
-  7  | ,  -  _  /  :  ;  ?  =
-  8  |bs ret up dn l  r hom esc
-
-  The first page of ads is shown with the "result" of the
-  test. Remaining pages are shown in attract mode. If no extra
-  ram is present, the word COLOR is scrolled in big vector!
-  letters in attract mode.
-
-*****************************************************************/
+/*
+ * RA+A Spectrum I+
+ *
+ * The Spectrum I+ was a modified Vectrex. It had a 32K ROM cart
+ * and 2K additional battery backed RAM (0x8000 - 0x87ff). PB6
+ * was used to signal inserted coins to the VIA. The unit was
+ * controlled by 8 buttons (2x4 buttons of controller 1 and 2).
+ * Each button had a LED which were mapped to 0xa000.
+ * The srvice mode can be accessed by pressing button
+ * 8 during startup. As soon as all LEDs light up,
+ * press 2 and 3 without releasing 8. Then release 8 and
+ * after that 2 and 3. You can leave the screen where you enter
+ * ads by pressing 8 several times.
+ *
+ * Character matrix is:
+ *
+ * btn| 1  2  3  4  5  6  7  8
+ * ---+------------------------
+ * 1  | 0  1  2  3  4  5  6  7
+ * 2  | 8  9  A  B  C  D  E  F
+ * 3  | G  H  I  J  K  L  M  N
+ * 4  | O  P  Q  R  S  T  U  V
+ * 5  | W  X  Y  Z  sp !  "  #
+ * 6  | $  %  &  '  (  )  *  +
+ * 7  | ,  -  _  /  :  ;  ?  =
+ * 8  |bs ret up dn l  r hom esc
+ *
+ * The first page of ads is shown with the "result" of the
+ * test. Remaining pages are shown in attract mode. If no extra
+ * ram is present, the word COLOR is scrolled in big vector!
+ * letters in attract mode.
+ */
 
 ADDRESS_MAP_START( raaspec_map , ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE( 0x0000, 0x7fff) AM_ROM
@@ -231,12 +227,6 @@ ROM_START(raaspec)
 	ROM_LOAD("system.img", 0xe000, 0x2000, CRC(ba13fb57) SHA1(65d07426b520ddd3115d40f255511e0fd2e20ae7))
 ROM_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
-/*	  YEAR	NAME	  PARENT	COMPAT	MACHINE   INPUT 	INIT		CONFIG		COMPANY	FULLNAME */
+/* YEAR	NAME	  PARENT	COMPAT	MACHINE   INPUT 	INIT		CONFIG		COMPANY	FULLNAME */
 CONS( 1982, vectrex,  0, 		0,		vectrex,  vectrex,	vectrex,	vectrex,	"General Consumer Electronics",   "Vectrex" , 0)
 CONS( 1984, raaspec,  vectrex,	0,		raaspec,  raaspec,	0,			NULL,		"Roy Abel & Associates",   "Spectrum I+" , 0)

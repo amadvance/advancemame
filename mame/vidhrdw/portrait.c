@@ -1,11 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Steve Ellenoff, Pierpaolo Prazzoli
-/***************************************************************************
-
-  Portraits
-  video hardware emulation
-
-***************************************************************************/
+/*
+ * Portraits
+ * video hardware emulation
+ */
 
 #include "driver.h"
 
@@ -81,7 +79,9 @@ VIDEO_START( portrait )
 	return 1;
 }
 
-/* probably not right */
+/**
+ * Probably not right
+ */
 PALETTE_INIT( portrait )
 {
 	int i,bit1,bit2,r,g,b;
@@ -112,11 +112,12 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 		int sy      = source[0];
 		int sx      = source[1];
 		int attr    = source[2];
-			/* xx-x---- ?
-             * --x----- flipy
-             * ----x--- msb source[0]
-             * -----x-- msb source[1]
-             */
+			/*
+			 * xx-x---- ?
+			 * --x----- flipy
+			 * ----x--- msb source[0]
+			 * -----x-- msb source[1]
+			 */
 		int tilenum = source[3];
 		int color = 0;
 		int fy = attr & 0x20;

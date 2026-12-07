@@ -1,21 +1,21 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol
 /*
-  Implementation for Sharp sm8500 cpu. There is hardly any information available
-  on this cpu. Currently we've only found documentation on the microcontroller
-  parts of the cpu, but nothing on the cpu itself.
-  
-  Through looking at binary data we have attempted to figure out the opcodes for
-  this cpu, and made educated guesses on the number of cycles for each instruction.
-
-  Code by Wilbert Pol
-*/
+ * Implementation for Sharp sm8500 cpu. There is hardly any information available
+ * on this cpu. Currently we've only found documentation on the microcontroller
+ * parts of the cpu, but nothing on the cpu itself.
+ *
+ * Through looking at binary data we have attempted to figure out the opcodes for
+ * this cpu, and made educated guesses on the number of cycles for each instruction.
+ *
+ * Code by Wilbert Pol
+ */
 
 #include <stdio.h>
 #include <string.h>
 #include "sm8500.h"
 #include "debugger.h"
-//#include "state.h"
+/* #include "state.h" */
 
 #define FLAG_C	0x80
 #define FLAG_Z	0x40

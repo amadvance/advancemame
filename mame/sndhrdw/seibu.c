@@ -1,38 +1,36 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail, R. Belmont
-/***************************************************************************
-
-    Seibu Sound System v1.02, designed 1986 by Seibu Kaihatsu
-
-    The Seibu sound system comprises of a Z80A, a YM3812, a YM3931*, and
-    an Oki MSM6205.  As well as sound the Z80 can controls coins and pass
-    data to the main cpu.  There are a few little quirks that make it
-    worthwhile emulating in a seperate file:
-
-    * The YM3812 generates interrupt RST10, by asserting the interrupt line,
-    and placing 0xd7 on the data bus.
-
-    * The main cpu generates interrupt RST18, by asserting the interrupt line,
-    and placing 0xdf on the data bus.
-
-    A problem can occur if both the YM3812 and the main cpu try to assert
-    the interrupt line at the same time.  The effect in the old Mame
-    emulation would be for sound to stop playing - this is because a RST18
-    cancelled out a RST10, and if a single RST10 is dropped sound stops
-    as the YM3812 timer is not reset.  The problem occurs because even
-    if both interrupts happen at the same time, there can only be one value
-    on the data bus.  Obviously the real hardware must have some circuit
-    to prevent this.  It is emulated by user timers to control the z80
-    interrupt vector.
-
-    * The YM3931 is the main/sub cpu interface, similar to Konami's K054986A
-      or Taito's TC0140SYT.  It also provides the Z80 memory map and
-      interrupt control.  It's not a Yamaha chip :-)
-
-    Emulation by Bryan McPhail, mish@tendril.co.uk
-    ADPCM by R. Belmont and Jarek Burczynski
-
-***************************************************************************/
+/*
+ * Seibu Sound System v1.02, designed 1986 by Seibu Kaihatsu
+ *
+ * The Seibu sound system comprises of a Z80A, a YM3812, a YM3931*, and
+ * an Oki MSM6205.  As well as sound the Z80 can controls coins and pass
+ * data to the main cpu.  There are a few little quirks that make it
+ * worthwhile emulating in a seperate file:
+ *
+ * * The YM3812 generates interrupt RST10, by asserting the interrupt line,
+ * and placing 0xd7 on the data bus.
+ *
+ * * The main cpu generates interrupt RST18, by asserting the interrupt line,
+ * and placing 0xdf on the data bus.
+ *
+ * A problem can occur if both the YM3812 and the main cpu try to assert
+ * the interrupt line at the same time.  The effect in the old Mame
+ * emulation would be for sound to stop playing - this is because a RST18
+ * cancelled out a RST10, and if a single RST10 is dropped sound stops
+ * as the YM3812 timer is not reset.  The problem occurs because even
+ * if both interrupts happen at the same time, there can only be one value
+ * on the data bus.  Obviously the real hardware must have some circuit
+ * to prevent this.  It is emulated by user timers to control the z80
+ * interrupt vector.
+ *
+ * * The YM3931 is the main/sub cpu interface, similar to Konami's K054986A
+ *   or Taito's TC0140SYT.  It also provides the Z80 memory map and
+ *   interrupt control.  It's not a Yamaha chip :-)
+ *
+ * Emulation by Bryan McPhail, mish@tendril.co.uk
+ * ADPCM by R. Belmont and Jarek Burczynski
+ */
 
 #include "driver.h"
 #include "streams.h"
@@ -43,34 +41,32 @@
 #include "sound/okim6295.h"
 
 
-/*
-    Games using encrypted sound cpu:
-
-    Air Raid         1987   "START UP PROGRAM V1.02 (C)1986 SEIBU KAIHATSU INC."
-    Cabal            1988   "Michel/Seibu    sound 11/04/88"
-    Dead Angle       1988?  "START UP PROGRAM V1.02 (C)1986 SEIBU KAIHATSU INC."
-    Dynamite Duke    1989   "START UP PROGRAM V1.02 (C)1986 SEIBU KAIHATSU INC."
-    Toki             1989   "START UP PROGRAM V1.02 (C)1986 SEIBU KAIHATSU INC."
-    Raiden (alt)     1990   "START UP PROGRAM V1.02 (C)1986 SEIBU KAIHATSU INC."
-
-    raiden and the decrypted raidena are not identical, there are vast sections of different data.
-    However, there are a few different bytes in the middle of identical data, suggesting a possible
-    error in the decryption scheme: they all require an additional XOR with 0x20 and are located at
-    similar addresses.
-    00002422: 03 23
-    000024A1: 00 20
-    000024A2: 09 29
-    00002822: 48 68
-    000028A1: 06 26
-    00002A21: 17 37
-    00002A22: 00 20
-    00002AA1: 12 32
-    00002C21: 02 22
-    00002CA1: 02 22
-    00002CA2: 17 37
-*/
-
-
+/**
+ * Games using encrypted sound cpu:
+ *
+ * Air Raid         1987   "START UP PROGRAM V1.02 (C)1986 SEIBU KAIHATSU INC."
+ * Cabal            1988   "Michel/Seibu    sound 11/04/88"
+ * Dead Angle       1988?  "START UP PROGRAM V1.02 (C)1986 SEIBU KAIHATSU INC."
+ * Dynamite Duke    1989   "START UP PROGRAM V1.02 (C)1986 SEIBU KAIHATSU INC."
+ * Toki             1989   "START UP PROGRAM V1.02 (C)1986 SEIBU KAIHATSU INC."
+ * Raiden (alt)     1990   "START UP PROGRAM V1.02 (C)1986 SEIBU KAIHATSU INC."
+ *
+ * raiden and the decrypted raidena are not identical, there are vast sections of different data.
+ * However, there are a few different bytes in the middle of identical data, suggesting a possible
+ * error in the decryption scheme: they all require an additional XOR with 0x20 and are located at
+ * similar addresses.
+ * 00002422: 03 23
+ * 000024A1: 00 20
+ * 000024A2: 09 29
+ * 00002822: 48 68
+ * 000028A1: 06 26
+ * 00002A21: 17 37
+ * 00002A22: 00 20
+ * 00002AA1: 12 32
+ * 00002C21: 02 22
+ * 00002CA1: 02 22
+ * 00002CA2: 17 37
+ */
 static UINT8 decrypt_data(int a,int src)
 {
 	if ( BIT(a,9)  &  BIT(a,8))             src ^= 0x80;
@@ -125,11 +121,7 @@ void seibu_sound_decrypt(int cpu_region,int length)
 }
 
 
-/***************************************************************************/
-
-/*
-    Handlers for early Seibu/Tad games with dual channel ADPCM
-*/
+/* Handlers for early Seibu/Tad games with dual channel ADPCM */
 
 static struct seibu_adpcm_state
 {
@@ -193,10 +185,11 @@ void seibu_adpcm_stop(void *token)
 	state->allocated = 0;
 }
 
-// "decrypt" is a bit flowery here, as it's probably just line-swapping to
-// simplify PCB layout/routing rather than intentional protection, but it
-// still fits, especially since the Z80s for all these games are truly encrypted.
-
+/**
+ * "decrypt" is a bit flowery here, as it's probably just line-swapping to
+ * simplify PCB layout/routing rather than intentional protection, but it
+ * still fits, especially since the Z80s for all these games are truly encrypted.
+ */
 void seibu_adpcm_decrypt(int region)
 {
 	UINT8 *ROM = memory_region(region);
@@ -225,7 +218,7 @@ WRITE8_HANDLER( seibu_adpcm_adr_1_w )
 
 WRITE8_HANDLER( seibu_adpcm_ctl_1_w )
 {
-	// sequence is 00 02 01 each time.
+	/* sequence is 00 02 01 each time. */
 	if (seibu_adpcm[0].stream)
 		stream_update(seibu_adpcm[0].stream, 0);
 	switch (data)
@@ -259,7 +252,7 @@ WRITE8_HANDLER( seibu_adpcm_adr_2_w )
 
 WRITE8_HANDLER( seibu_adpcm_ctl_2_w )
 {
-	// sequence is 00 02 01 each time.
+	/* sequence is 00 02 01 each time. */
 	if (seibu_adpcm[1].stream)
 		stream_update(seibu_adpcm[1].stream, 0);
 	switch (data)
@@ -275,8 +268,6 @@ WRITE8_HANDLER( seibu_adpcm_ctl_2_w )
 
 	}
 }
-
-/***************************************************************************/
 
 static int sound_cpu;
 
@@ -352,9 +343,9 @@ void seibu_ym2203_irqhandler(int linestate)
 	update_irq_lines(linestate ? RST10_ASSERT : RST10_CLEAR);
 }
 
-/***************************************************************************/
-
-/* Use this if the sound cpu is cpu 1 */
+/**
+ * Use this if the sound cpu is cpu 1
+ */
 MACHINE_RESET( seibu_sound_1 )
 {
 	int romlength = memory_region_length(REGION_CPU2);
@@ -372,7 +363,9 @@ MACHINE_RESET( seibu_sound_1 )
 	}
 }
 
-/* Use this if the sound cpu is cpu 2 */
+/**
+ * Use this if the sound cpu is cpu 2
+ */
 MACHINE_RESET( seibu_sound_2 )
 {
 	int romlength = memory_region_length(REGION_CPU3);
@@ -383,8 +376,6 @@ MACHINE_RESET( seibu_sound_2 )
 	if (romlength > 0x10000)
 		memory_configure_bank(1, 0, (romlength - 0x10000) / 0x8000, rom + 0x10000, 0x8000);
 }
-
-/***************************************************************************/
 
 static UINT8 main2sub[2],sub2main[2];
 static int main2sub_pending,sub2main_pending;
@@ -478,8 +469,6 @@ WRITE16_HANDLER( seibu_main_mustb_w )
 
 	update_irq_lines(RST18_ASSERT);
 }
-
-/***************************************************************************/
 
 ADDRESS_MAP_START( seibu_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_READ(MRA8_ROM)

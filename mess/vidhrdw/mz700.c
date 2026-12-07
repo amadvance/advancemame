@@ -1,15 +1,14 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller, Dirk Best
-/***************************************************************************
- *	Sharp MZ700
+/*
+ * Sharp MZ700
  *
- *	video hardware
+ * video hardware
  *
- *	Juergen Buchmueller <pullmoll@t-online.de>, Jul 2000
+ * Juergen Buchmueller <pullmoll@t-online.de>, Jul 2000
  *
- *	Reference: http://sharpmz.computingmuseum.com
- *
- ***************************************************************************/
+ * Reference: http://sharpmz.computingmuseum.com
+ */
 
 #include "includes/mz700.h"
 
@@ -26,7 +25,9 @@
 
 int mz700_frame_time = 0;
 
-//void mz700_init_colors (unsigned char *palette, unsigned short *colortable, const unsigned char *color_prom)
+/**
+ * Void mz700_init_colors (unsigned char *palette, unsigned short *colortable, const unsigned char *color_prom)
+ */
 PALETTE_INIT(mz700)
 {
 	int i;
@@ -50,7 +51,9 @@ VIDEO_START(mz700)
     return 0;
 }
 
-//void mz700_vh_screenrefresh(mame_bitmap *bitmap, int full_refresh)
+/**
+ * Void mz700_vh_screenrefresh(mame_bitmap *bitmap, int full_refresh)
+ */
 VIDEO_UPDATE(mz700)
 {
     int offs;

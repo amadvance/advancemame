@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles,Paul Priest
-/***************************************************************************
-
-    info.c
-
-    Dumps the MAME internal data as an XML file.
-
-***************************************************************************/
+/*
+ * Dumps the MAME internal data as an XML file.
+ */
 
 #include <ctype.h>
 
@@ -28,7 +24,9 @@ void print_game_device(FILE* out, const game_driver* game);
 void print_game_ramoptions(FILE* out, const game_driver* game);
 #endif /* MESS */
 
-/* Print a free format string */
+/**
+ * Print a free format string
+ */
 static const char *normalize_string(const char* s)
 {
 	static char buffer[1024];
@@ -825,7 +823,9 @@ static void print_game_archive_refs(FILE *out, const game_driver *game)
 		}
 }
 
-/* Print the MAME info record for a game */
+/**
+ * Print the MAME info record for a game
+ */
 static void print_game_info(FILE* out, int bare, const game_driver* game)
 {
 	const char *start;
@@ -894,7 +894,9 @@ static void print_game_info(FILE* out, int bare, const game_driver* game)
 	fprintf(out, "\t</" XML_TOP ">\n");
 }
 
-/* Print the resource info */
+/**
+ * Print the resource info
+ */
 static void print_resource_info(FILE* out, int bare, const game_driver* game)
 {
 	const char *start;
@@ -981,7 +983,9 @@ static void print_mame_data(FILE* out, int bare, const game_driver* const games[
 	}
 }
 
-/* Print the MAME database in XML format */
+/**
+ * Print the MAME database in XML format
+ */
 void print_mame_xml(FILE* out, int bare, const game_driver* const games[])
 {
 	fprintf(out,

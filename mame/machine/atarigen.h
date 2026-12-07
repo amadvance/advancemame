@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*##########################################################################
-
-    atarigen.h
-
-    General functions for Atari raster games.
-
-##########################################################################*/
+/*
+ * General functions for Atari raster games.
+ */
 
 #include "driver.h"
 #include "vidhrdw/atarimo.h"
@@ -16,20 +12,12 @@
 #define __MACHINE_ATARIGEN__
 
 
-/*##########################################################################
-    CONSTANTS
-##########################################################################*/
-
 #define ATARI_CLOCK_14MHz	14318180
 #define ATARI_CLOCK_20MHz	20000000
 #define ATARI_CLOCK_32MHz	32000000
 #define ATARI_CLOCK_50MHz	50000000
 
 
-
-/*##########################################################################
-    TYPES & STRUCTURES
-##########################################################################*/
 
 typedef void (*atarigen_int_callback)(void);
 
@@ -52,10 +40,6 @@ struct atarivc_state_desc
 };
 
 
-
-/*##########################################################################
-    GLOBALS
-##########################################################################*/
 
 extern UINT8			atarigen_scanline_int_state;
 extern UINT8			atarigen_sound_int_state;
@@ -90,14 +74,6 @@ extern struct atarivc_state_desc atarivc_state;
 
 
 
-/*##########################################################################
-    FUNCTION PROTOTYPES
-##########################################################################*/
-
-/*---------------------------------------------------------------
-    INTERRUPT HANDLING
----------------------------------------------------------------*/
-
 void atarigen_interrupt_reset(atarigen_int_callback update_int);
 void atarigen_update_interrupts(void);
 
@@ -115,10 +91,6 @@ WRITE16_HANDLER( atarigen_video_int_ack_w );
 WRITE32_HANDLER( atarigen_video_int_ack32_w );
 
 
-/*---------------------------------------------------------------
-    EEPROM HANDLING
----------------------------------------------------------------*/
-
 void atarigen_eeprom_reset(void);
 
 WRITE16_HANDLER( atarigen_eeprom_enable_w );
@@ -133,20 +105,12 @@ READ32_HANDLER( atarigen_eeprom_upper32_r );
 NVRAM_HANDLER( atarigen );
 
 
-/*---------------------------------------------------------------
-    SLAPSTIC HANDLING
----------------------------------------------------------------*/
-
 void atarigen_slapstic_init(int cpunum, int base, int chipnum);
 void atarigen_slapstic_reset(void);
 
 WRITE16_HANDLER( atarigen_slapstic_w );
 READ16_HANDLER( atarigen_slapstic_r );
 
-
-/*---------------------------------------------------------------
-    SOUND I/O
----------------------------------------------------------------*/
 
 void atarigen_sound_io_reset(int cpu_num);
 
@@ -170,20 +134,12 @@ WRITE8_HANDLER( atarigen_6502_sound_w );
 READ8_HANDLER( atarigen_6502_sound_r );
 
 
-/*---------------------------------------------------------------
-    SOUND HELPERS
----------------------------------------------------------------*/
-
 void atarigen_set_ym2151_vol(int volume);
 void atarigen_set_ym2413_vol(int volume);
 void atarigen_set_pokey_vol(int volume);
 void atarigen_set_tms5220_vol(int volume);
 void atarigen_set_oki6295_vol(int volume);
 
-
-/*---------------------------------------------------------------
-    VIDEO CONTROLLER
----------------------------------------------------------------*/
 
 void atarivc_reset(UINT16 *eof_data, int playfields);
 void atarivc_update(const UINT16 *data);
@@ -197,10 +153,6 @@ INLINE void atarivc_update_pf_xscrolls(void)
 	atarivc_state.pf1_xscroll = atarivc_state.pf1_xscroll_raw + 4;
 }
 
-
-/*---------------------------------------------------------------
-    PLAYFIELD/ALPHA MAP HELPERS
----------------------------------------------------------------*/
 
 WRITE16_HANDLER( atarigen_alpha_w );
 WRITE32_HANDLER( atarigen_alpha32_w );
@@ -218,10 +170,6 @@ WRITE16_HANDLER( atarigen_playfield2_w );
 WRITE16_HANDLER( atarigen_playfield2_latched_msb_w );
 
 
-/*---------------------------------------------------------------
-    VIDEO HELPERS
----------------------------------------------------------------*/
-
 void atarigen_scanline_timer_reset(atarigen_scanline_callback update_graphics, int frequency);
 int atarigen_get_hblank(void);
 WRITE16_HANDLER( atarigen_halt_until_hblank_0_w );
@@ -230,59 +178,53 @@ WRITE16_HANDLER( atarigen_expanded_666_paletteram_w );
 WRITE32_HANDLER( atarigen_666_paletteram32_w );
 
 
-/*---------------------------------------------------------------
-    MISC HELPERS
----------------------------------------------------------------*/
-
 void atarigen_swap_mem(void *ptr1, void *ptr2, int bytes);
 void atarigen_blend_gfx(int gfx0, int gfx1, int mask0, int mask1);
 
 
 
-/*##########################################################################
-    GENERAL ATARI NOTES
-############################################################################
-
-    Atari 68000 list:
-
-    Driver      Pr? Up? VC? PF? P2? MO? AL? BM? PH?
-    ----------  --- --- --- --- --- --- --- --- ---
-    arcadecl.c       *               *       *
-    atarig1.c        *       *      rle  *
-    atarig42.c       *       *      rle  *
-    atarigt.c                *      rle  *
-    atarigx2.c               *      rle  *
-    atarisy1.c   *   *       *       *   *              270->260
-    atarisy2.c   *   *       *       *   *              150->120
-    badlands.c       *       *       *                  250->260
-    batman.c     *   *   *   *   *   *   *       *      200->160 ?
-    blstroid.c       *       *       *                  240->230
-    cyberbal.c       *       *       *   *              125->105 ?
-    eprom.c          *       *       *   *              170->170
-    gauntlet.c   *   *       *       *   *       *      220->250
-    klax.c       *   *       *       *                  480->440 ?
-    offtwall.c       *   *   *       *                  260->260
-    rampart.c        *               *       *          280->280
-    relief.c     *   *   *   *   *   *                  240->240
-    shuuz.c          *   *   *       *                  410->290 fix!
-    skullxbo.c       *       *       *   *              150->145
-    thunderj.c       *   *   *   *   *   *       *      180->180
-    toobin.c         *       *       *   *              140->115 fix!
-    vindictr.c   *   *       *       *   *       *      200->210
-    xybots.c     *   *       *       *   *              235->238
-    ----------  --- --- --- --- --- --- --- --- ---
-
-    Pr? - do we have verifiable proof on priorities?
-    Up? - have we updated to use new MO's & tilemaps?
-    VC? - does it use the video controller?
-    PF? - does it have a playfield?
-    P2? - does it have a dual playfield?
-    MO? - does it have MO's?
-    AL? - does it have an alpha layer?
-    BM? - does it have a bitmap layer?
-    PH? - does it use the palette hack?
-
-##########################################################################*/
+/*
+ * GENERAL ATARI NOTES
+ *
+ * Atari 68000 list:
+ *
+ * Driver      Pr? Up? VC? PF? P2? MO? AL? BM? PH?
+ * ----------  --- --- --- --- --- --- --- --- ---
+ * arcadecl.c       *               *       *
+ * atarig1.c        *       *      rle  *
+ * atarig42.c       *       *      rle  *
+ * atarigt.c                *      rle  *
+ * atarigx2.c               *      rle  *
+ * atarisy1.c   *   *       *       *   *              270->260
+ * atarisy2.c   *   *       *       *   *              150->120
+ * badlands.c       *       *       *                  250->260
+ * batman.c     *   *   *   *   *   *   *       *      200->160 ?
+ * blstroid.c       *       *       *                  240->230
+ * cyberbal.c       *       *       *   *              125->105 ?
+ * eprom.c          *       *       *   *              170->170
+ * gauntlet.c   *   *       *       *   *       *      220->250
+ * klax.c       *   *       *       *                  480->440 ?
+ * offtwall.c       *   *   *       *                  260->260
+ * rampart.c        *               *       *          280->280
+ * relief.c     *   *   *   *   *   *                  240->240
+ * shuuz.c          *   *   *       *                  410->290 fix!
+ * skullxbo.c       *       *       *   *              150->145
+ * thunderj.c       *   *   *   *   *   *       *      180->180
+ * toobin.c         *       *       *   *              140->115 fix!
+ * vindictr.c   *   *       *       *   *       *      200->210
+ * xybots.c     *   *       *       *   *              235->238
+ * ----------  --- --- --- --- --- --- --- --- ---
+ *
+ * Pr? - do we have verifiable proof on priorities?
+ * Up? - have we updated to use new MO's & tilemaps?
+ * VC? - does it use the video controller?
+ * PF? - does it have a playfield?
+ * P2? - does it have a dual playfield?
+ * MO? - does it have MO's?
+ * AL? - does it have an alpha layer?
+ * BM? - does it have a bitmap layer?
+ * PH? - does it use the palette hack?
+ */
 
 
 #endif

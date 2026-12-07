@@ -1,16 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, Raphael Nabet, R. Belmont
-/***************************************************************************
-
-	vidhrdw/mac.c
-	
-	Macintosh video hardware
-
-	Emulates the video hardware for compact Macintosh series (original
-	Macintosh (128k, 512k, 512ke), Macintosh Plus, Macintosh SE, Macintosh
-	Classic)
-
-***************************************************************************/
+/*
+ * Macintosh video hardware
+ *
+ * Emulates the video hardware for compact Macintosh series (original
+ * Macintosh (128k, 512k, 512ke), Macintosh Plus, Macintosh SE, Macintosh
+ * Classic)
+ */
 
 #include "driver.h"
 #include "includes/mac.h"

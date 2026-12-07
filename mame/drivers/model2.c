@@ -1,83 +1,76 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, Olivier Galibert, ElSemi, Angelo Salese, Matthew Daniels
 /*
-    Sega Model 2: i960KB + (5x TGP) or (2x SHARC) or (2x TGPx4)
-    System 24 tilemaps
-    Custom Sega/Lockheed-Martin rasterization hardware
-    (68000 + YM3438 + 2x MultiPCM) or (68000 + SCSP)
-
-    Hardware and protection reverse-engineering and general assistance by ElSemi.
-    MAME driver by R. Belmont, Olivier Galibert, ElSemi, Angelo Salese and Matthew Daniels.
-
-    TODO:
-    - outputs and artwork (for gearbox indicators);
-    - clean-ups;
-
-    TODO (per-game issues)
-    - doa, doaa: corrupted sound, eventually becomes silent;
-    - lastbrnx: uses external DMA port 0 for uploading SHARC program, hook-up might not be 100% right;
-    - manxtt: no escape from "active motion slider" tutorial (needs analog inputs),
-              bypass it by entering then exiting service mode;
-    - sgt24h: has input analog issues, steering doesn't center when neutral,
-      gas and brake pedals pulses instead of being fixed;
-    - vcop2: stage select has tilemap priority issue, tilemap B (city model) has priority bit set,
-             yet it should appear underneath tilemap A ("shoot to select") which does not;
-    - srallyc: initial enemy car placement seems to be slightly incorrect for a few cars,
-               seems to be affected by i960 clock speed, may need wait state emulation to fix
-
-    Notes:
-    - some analog games can be calibrated in service mode via volume control item ...
-    - ... while in manxtt (maybe others) you calibrate by entering input test, press service
-      (a blinking > will appear near the item to be calibrated) then keep pressed shift down while
-      calibrating the analog input (a blinking "setting" will appear).
-
-======================================================================================================================================
-
-    Sega Model 2 Feedback Driver Board
-    ----------------------------------
-
-
-    PCB Layout
-    ----------
-
-    SJ25-0207-01
-    838-10646 (Daytona)
-    838-11661 (Sega Rally)
-    |---------------------------------------------|
-    |             7-SEG-LED 7-SEG-LED             |
-    |                                             |
-    |   315-5296      315-5296                    |
-    |                 DSW(8)                      |
-    |    M6253                      MB3759        |
-    |                                             |
-    |           GAL.IC23  ROM.IC12                |
-    |                                             |
-    |     Z80                                     |
-    |8MHz   MB3771 MB3771  8464                   |
-    |---------------------------------------------|
-    Notes:
-          Z80      - clock 4.000MHz [8/2]
-          8464     - 8k x8 SRAM
-          ROM.IC12 - EPR-16488A for Daytona
-                     EPR-17891  for Sega Rally
-          GAL      - Lattice GAL16V8B stamped 315-5625 common to both Daytona and Sega Rally
-          DSW(8)   - 8-Position dip switch, all OFF
-          M6253    - Oki M6253
-          315-5296 - Sega Custom QFP100
-          plus several transistors, resistors, a couple of relays and 8 connectors.
-
-
-*/
+ * Sega Model 2: i960KB + (5x TGP) or (2x SHARC) or (2x TGPx4)
+ * System 24 tilemaps
+ * Custom Sega/Lockheed-Martin rasterization hardware
+ * (68000 + YM3438 + 2x MultiPCM) or (68000 + SCSP)
+ *
+ * Hardware and protection reverse-engineering and general assistance by ElSemi.
+ * MAME driver by R. Belmont, Olivier Galibert, ElSemi, Angelo Salese and Matthew Daniels.
+ *
+ * TODO:
+ * - outputs and artwork (for gearbox indicators);
+ * - clean-ups;
+ *
+ * TODO (per-game issues)
+ * - doa, doaa: corrupted sound, eventually becomes silent;
+ * - lastbrnx: uses external DMA port 0 for uploading SHARC program, hook-up might not be 100% right;
+ * - manxtt: no escape from "active motion slider" tutorial (needs analog inputs),
+ *           bypass it by entering then exiting service mode;
+ * - sgt24h: has input analog issues, steering doesn't center when neutral,
+ *   gas and brake pedals pulses instead of being fixed;
+ * - vcop2: stage select has tilemap priority issue, tilemap B (city model) has priority bit set,
+ *          yet it should appear underneath tilemap A ("shoot to select") which does not;
+ * - srallyc: initial enemy car placement seems to be slightly incorrect for a few cars,
+ *            seems to be affected by i960 clock speed, may need wait state emulation to fix
+ *
+ * Notes:
+ * - some analog games can be calibrated in service mode via volume control item ...
+ * - ... while in manxtt (maybe others) you calibrate by entering input test, press service
+ *   (a blinking > will appear near the item to be calibrated) then keep pressed shift down while
+ *   calibrating the analog input (a blinking "setting" will appear).
+ *
+ * Sega Model 2 Feedback Driver Board
+ *
+ * PCB Layout
+ *
+ * SJ25-0207-01
+ * 838-10646 (Daytona)
+ * 838-11661 (Sega Rally)
+ * |---------------------------------------------|
+ * |             7-SEG-LED 7-SEG-LED             |
+ * |                                             |
+ * |   315-5296      315-5296                    |
+ * |                 DSW(8)                      |
+ * |    M6253                      MB3759        |
+ * |                                             |
+ * |           GAL.IC23  ROM.IC12                |
+ * |                                             |
+ * |     Z80                                     |
+ * |8MHz   MB3771 MB3771  8464                   |
+ * |---------------------------------------------|
+ * Notes:
+ *       Z80      - clock 4.000MHz [8/2]
+ *       8464     - 8k x8 SRAM
+ *       ROM.IC12 - EPR-16488A for Daytona
+ *                  EPR-17891  for Sega Rally
+ *       GAL      - Lattice GAL16V8B stamped 315-5625 common to both Daytona and Sega Rally
+ *       DSW(8)   - 8-Position dip switch, all OFF
+ *       M6253    - Oki M6253
+ *       315-5296 - Sega Custom QFP100
+ *       plus several transistors, resistors, a couple of relays and 8 connectors.
+ */
 
 /*
-    Differences from MAME:
-
-    Written in C from model2.cpp, model2_v.cpp and model2rd.ipp: the
-    i960KB main CPU, the TGP (MB86234), the SHARC (Model 2B) or the TGPx4
-    (Model 2C) as the geometry coprocessor, the System 24 tilemaps and the
-    68000 + SCSP sound board. The original Model 2 has the Model 1 sound board
-    and the Model 1 I/O board instead.
-*/
+ * Differences from MAME:
+ *
+ * Written in C from model2.cpp, model2_v.cpp and model2rd.ipp: the
+ * i960KB main CPU, the TGP (MB86234), the SHARC (Model 2B) or the TGPx4
+ * (Model 2C) as the geometry coprocessor, the System 24 tilemaps and the
+ * 68000 + SCSP sound board. The original Model 2 has the Model 1 sound board
+ * and the Model 1 I/O board instead.
+ */
 
 #include "driver.h"
 #include "state.h"
@@ -97,10 +90,6 @@
 #include "machine/sega315_5838.h"
 
 
-/*************************************
- *  RAM
- *************************************/
-
 static UINT32 *model2_workram;
 static UINT32 *model2_ram2;
 UINT32 *model2_bufferram;
@@ -110,15 +99,15 @@ UINT32 *model2_textureram1;
 UINT8 *model2_texdec0;
 UINT8 *model2_texdec1;
 
-/*
-	The texture sheets taken apart, one byte per texel, for the renderer
-	(fetch_bilinear_texel): a 32-bit word of texture RAM holds two 2x2
-	blocks of 4-bit texels. Its texels are at x = xbase + 0..3 and
-	y = ybase + 0..1 of the 2048x1024 sheet, the rows of the columns past
-	1024 being folded into the upper half of the RAM; within the word, bit 1
-	of x picks the block and the parity of x and y the texel. The byte array
-	is indexed y * 2048 + x and is rebuilt with every write.
-*/
+/**
+ * The texture sheets taken apart, one byte per texel, for the renderer
+ * (fetch_bilinear_texel): a 32-bit word of texture RAM holds two 2x2
+ * blocks of 4-bit texels. Its texels are at x = xbase + 0..3 and
+ * y = ybase + 0..1 of the 2048x1024 sheet, the rows of the columns past
+ * 1024 being folded into the upper half of the RAM; within the word, bit 1
+ * of x picks the block and the parity of x and y the texel. The byte array
+ * is indexed y * 2048 + x and is rebuilt with every write.
+ */
 static void model2_tex_decode( UINT8 *dec, UINT32 index, UINT32 word )
 {
 	UINT32 r = ( index >> 8 ) & 0x3ff, xa = index & 0xff;
@@ -148,10 +137,6 @@ UINT16 *model2_colorxlat;
 UINT8 *model2_lumaram;
 UINT8 model2_gamma_table[ 256 ];
 
-
-/*************************************
- *  Interrupts
- *************************************/
 
 static UINT32 m_intreq, m_intena;
 
@@ -193,9 +178,7 @@ UINT32 model2_irq_enabled( UINT32 line )
 }
 
 
-/*************************************
- *  Timers: count down at 25 MHz, IRQ2 at 0
- *************************************/
+/* Timers: count down at 25 MHz, IRQ2 at 0 */
 
 static void *m_timers[ 4 ];
 static UINT32 m_timervals[ 4 ], m_timerorig[ 4 ];
@@ -233,9 +216,7 @@ static void model2_timer_cb( int num )
 }
 
 
-/*************************************
- *  315-5649 I/O (8-bit registers on bytes 0 and 2 of each dword)
- *************************************/
+/* 315-5649 I/O (8-bit registers on bytes 0 and 2 of each dword) */
 
 static UINT8 io_port_value[ 8 ], io_port_config, io_mode, io_analog_channel;
 static int m_ctrlmode;
@@ -254,8 +235,10 @@ static const UINT16 hotd_gun_min[ 4 ] = {  87, 173,  87, 163 };
 static const UINT16 hotd_gun_max[ 4 ] = { 380, 596, 380, 596 };
 static const UINT16 *lightgun_min = vcop2_gun_min, *lightgun_max = vcop2_gun_max;
 
-/* the light gun ports are 8 bit (the MAME input system scales
-   wider analog ports badly), stretched here to the game's 10-bit range */
+/**
+ * The light gun ports are 8 bit (the MAME input system scales
+ * wider analog ports badly), stretched here to the game's 10-bit range
+ */
 static int lightgun_value( int i )
 {
 	return lightgun_min[ i ] + ( ( readinputport( 4 + i ) & 0xff ) * ( lightgun_max[ i ] - lightgun_min[ i ] ) + 127 ) / 255;
@@ -292,10 +275,12 @@ static UINT8 daytona_in1( void );
 static void model2_gears_init( void );
 
 static int m2_motion_board;	/* Manx TT DX (1), Motor Raid DX (2): motion drive board, simulated */
-/* Sega Ski Super G: the drive board answers on port D to the commands on
-   port E. At boot the game clears port E and waits for 0xce (ready), then
-   sends the inclining center and waits for 0xff (taken); in game 0xb0-0xb7
-   are board errors. Simulated: ready while port E is 0, 0xff otherwise. */
+/*
+ * Sega Ski Super G: the drive board answers on port D to the commands on
+ * port E. At boot the game clears port E and waits for 0xce (ready), then
+ * sends the inclining center and waits for 0xff (taken); in game 0xb0-0xb7
+ * are board errors. Simulated: ready while port E is 0, 0xff otherwise.
+ */
 static int m2_ski_board;
 static int m2_airwlkrs;		/* Air Walkers: 4 players, pair selected by port F bit 7 */
 static UINT8 m2_key_matrix;
@@ -418,20 +403,22 @@ static WRITE32_HANDLER( io_w )
 }
 
 
-/*************************************
- *  Communication board (no link: as the current MAME device without
- *  its network simulation, shared RAM plus the CN and FG flags)
- *************************************/
+/*
+ * Communication board (no link: as the current MAME device without
+ * its network simulation, shared RAM plus the CN and FG flags)
+ */
 
 static UINT8 m2comm_shared[ 0x4000 ];
 static UINT8 m2comm_cn, m2comm_fg, m2comm_zfg;
 static int m2comm_present = 0;	/* no board: games that look for one run stand-alone */
-/* Virtual-On (see docs/sega-model2.md): the game checks for the board before
-   it reads its link ID, and without a board it never starts a game, even when
-   the link ID is set to stand-alone. For these sets the board reads as
-   present and reports ready (ZFG=1) once enabled (CN=1), and the link ID in
-   the backup RAM always reads as stand-alone, so the game never uses the
-   link. There is no network: master and slave are not available. */
+/*
+ * Virtual-On (see docs/sega-model2.md): the game checks for the board before
+ * it reads its link ID, and without a board it never starts a game, even when
+ * the link ID is set to stand-alone. For these sets the board reads as
+ * present and reports ready (ZFG=1) once enabled (CN=1), and the link ID in
+ * the backup RAM always reads as stand-alone, so the game never uses the
+ * link. There is no network: master and slave are not available.
+ */
 #define VON_LINK_ID_OFFSET	0x28	/* backup RAM byte: 0 slave, 1 master, 2 stand-alone (factory setting) */
 #define VON_LINK_ID_STANDALONE	2
 
@@ -471,12 +458,12 @@ static WRITE32_HANDLER( m2comm_ctrl_w )
 }
 
 
-/*************************************
- *  Protection at 0x1d80000
-    315-5881: decryption / decompression of data the game copies into
-    the 64 KB RAM at 0x1d80000, chip registers at 0x1d90000.
-    317-0229 (Dead or Alive): 32 KB source RAM, registers overlaying its end.
- *************************************/
+/*
+ * *  Protection at 0x1d80000
+ *    315-5881: decryption / decompression of data the game copies into
+ *    the 64 KB RAM at 0x1d80000, chip registers at 0x1d90000.
+ *    317-0229 (Dead or Alive): 32 KB source RAM, registers overlaying its end.
+ */
 
 enum { M2PROT_NONE, M2PROT_5881, M2PROT_0229 };
 static int m2_prot_type;
@@ -523,7 +510,9 @@ static void prot_ram_w( offs_t offset, UINT32 data, UINT32 mem_mask )
 	if( !( mem_mask & 0xff000000 ) ) r[ 3 ] = data >> 24;
 }
 
-/* offset in dwords from 0x1d80000 */
+/**
+ * Offset in dwords from 0x1d80000
+ */
 static READ32_HANDLER( model2_prot_r )
 {
 	UINT32 data = 0;
@@ -607,10 +596,6 @@ static WRITE32_HANDLER( model2_prot_w )
 }
 
 
-/*************************************
- *  Video registers
- *************************************/
-
 static UINT32 m_videocontrol;
 int model2_render_mode, model2_render_test_mode, model2_render_unk;
 UINT32 model2_framenum;
@@ -658,10 +643,6 @@ static READ32_HANDLER( tgpid_r )
 	return data;
 }
 
-
-/*************************************
- *  Palette, colour table, luma, textures
- *************************************/
 
 static int m_palette_dirty;
 
@@ -735,7 +716,9 @@ static WRITE32_HANDLER( lumaram_w )
 		model2_lumaram[ offset ] = data & 0xff;
 }
 
-/* the 32-bit bus sees each 16-bit texture word in its own dword */
+/**
+ * The 32-bit bus sees each 16-bit texture word in its own dword
+ */
 static WRITE32_HANDLER( tex0_w )
 {
 	offset &= 0x7ffff;
@@ -769,7 +752,9 @@ static READ32_HANDLER( tex1_r )
 }
 
 
-/* Model 2B/2C: texture RAM as plain 32-bit RAM, luma RAM on 16-bit lanes */
+/**
+ * Model 2B/2C: texture RAM as plain 32-bit RAM, luma RAM on 16-bit lanes
+ */
 static READ32_HANDLER( tex2b_r )
 {
 	UINT32 *ram = ( offset & 0x80000 ) ? model2_textureram1 : model2_textureram0;
@@ -794,7 +779,9 @@ static WRITE32_HANDLER( luma2b_w )
 	if( !( mem_mask & 0x00ff0000 ) ) model2_lumaram[ ( offset * 2 + 1 ) & 0x7fff ] = ( data >> 16 ) & 0xff;
 }
 
-/* Model 2B: the sound UART also at 0x9c0000, data and status in byte 0 of two dwords */
+/**
+ * Model 2B: the sound UART also at 0x9c0000, data and status in byte 0 of two dwords
+ */
 static READ32_HANDLER( uart2b_r )
 {
 	if( offset & 1 )
@@ -813,17 +800,15 @@ static WRITE32_HANDLER( uart2b_w )
 }
 
 
-/*************************************
- *  System 24 tilemaps on the 32-bit bus
- *************************************/
-
 static READ32_HANDLER( tile32_r )
 {
 	offset &= 0x3fff;
 	return sys24_tile_r( offset * 2, mem_mask & 0xffff ) | ( sys24_tile_r( offset * 2 + 1, mem_mask >> 16 ) << 16 );
 }
 
-/* byte writes too: the Psikyo games upload their characters with stob */
+/**
+ * Byte writes too: the Psikyo games upload their characters with stob
+ */
 static WRITE32_HANDLER( tile32_w )
 {
 	offset &= 0x3fff;
@@ -857,15 +842,13 @@ static WRITE32_HANDLER( xvout_w )
 }
 
 
-/*************************************
- *  Memory map (Model 2A-CRX)
- *************************************/
-
 static READ32_HANDLER( unmapped_r )	{ return 0; }
 
-/* what an i960 idle loop may read: ROM, RAM, and the video control
-   register (frame number, changed by the vblank interrupt). Reading them
-   has no side effect, and nothing changes them during the i960 timeslice */
+/**
+ * What an i960 idle loop may read: ROM, RAM, and the video control
+ * register (frame number, changed by the vblank interrupt). Reading them
+ * has no side effect, and nothing changes them during the i960 timeslice
+ */
 static int model2_idle_read_ok( UINT32 a )
 {
 	if( a < 0x00240000 ) return 1;							/* program ROM, RAM */
@@ -875,7 +858,9 @@ static int model2_idle_read_ok( UINT32 a )
 	return 0;
 }
 
-/* where ldl/ldt/ldq and stl/stt/stq step through the addresses (MAME's BURST) */
+/**
+ * Where ldl/ldt/ldq and stl/stt/stq step through the addresses (MAME's BURST)
+ */
 static int model2_is_burst( UINT32 a )
 {
 	if( a >= 0x00800000 && a < 0x00804000 ) return 0;	/* geometrizer registers */
@@ -999,10 +984,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *  Sound board: 68000 + SCSP
- *************************************/
-
 static WRITE16_HANDLER( model2snd_ctrl_w )
 {
 	/* sample banking: never used, no game has more than 8 MB of samples */
@@ -1023,8 +1004,10 @@ static ADDRESS_MAP_START( model2_snd_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-/* the SCSP gives the level of the interrupt to raise (0: none): the last
-   level raised is dropped when another one is raised or none is left */
+/*
+ * the SCSP gives the level of the interrupt to raise (0: none): the last
+ * level raised is dropped when another one is raised or none is left
+ */
 static int scsp_last_line;
 
 static void scsp_irq( int irq )
@@ -1046,10 +1029,6 @@ static struct SCSPinterface scsp_interface =
 	0
 };
 
-
-/*************************************
- *  Inputs
- *************************************/
 
 INPUT_PORTS_START( vf2 )
 	PORT_START	/* IN0 */
@@ -1094,10 +1073,6 @@ INPUT_PORTS_END
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) ) \
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) ) \
 	PORT_BIT(0xfe, IP_ACTIVE_LOW, IPT_UNUSED)
-
-/*************************************
- *  Model 2C input ports
- *************************************/
 
 #define MODEL2_COIN_SERVICE \
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_COIN1) \
@@ -1198,12 +1173,14 @@ INPUT_PORTS_START( segawski )
 	PORT_BIT(0xff, 0x80, IPT_AD_STICK_X) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(50) PORT_KEYDELTA(15)
 INPUT_PORTS_END
 
-/* Top Skater: curving on analog 0, slide on analog 1 (both left/right
-   on the board; the slide is on the Y axis here so a pad can reach it).
-   The two foot sensors of the board are on while a foot stands on it:
-   at rest the skater rides; holding a button lifts that foot (MAME has
-   them active low, so its skater always jumps, floating with the camera
-   close and its shadow far below) */
+/*
+ * Top Skater: curving on analog 0, slide on analog 1 (both left/right
+ * on the board; the slide is on the Y axis here so a pad can reach it).
+ * The two foot sensors of the board are on while a foot stands on it:
+ * at rest the skater rides; holding a button lifts that foot (MAME has
+ * them active low, so its skater always jumps, floating with the camera
+ * close and its shadow far below)
+ */
 INPUT_PORTS_START( topskatr )
 	PORT_START	/* IN0 */
 	MODEL2_COIN_SERVICE
@@ -1227,8 +1204,10 @@ INPUT_PORTS_START( topskatr )
 	PORT_BIT(0xff, 0x80, IPT_AD_STICK_Y) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(50) PORT_KEYDELTA(15)
 INPUT_PORTS_END
 
-/* Sega Ski Super G: swing on analog 0, inclining on analog 1; port D is
-   the drive board (MAME has foot sensors there, the game reads the board) */
+/*
+ * Sega Ski Super G: swing on analog 0, inclining on analog 1; port D is
+ * the drive board (MAME has foot sensors there, the game reads the board)
+ */
 INPUT_PORTS_START( skisuprg )
 	PORT_START	/* IN0 */
 	MODEL2_COIN_SERVICE
@@ -1572,8 +1551,10 @@ INPUT_PORTS_START( rchase2 )
 	PORT_BIT(0xff, 0x73, IPT_AD_STICK_Y) PORT_MINMAX(0x1c,0xcb) PORT_SENSITIVITY(50) PORT_KEYDELTA(5) PORT_CENTERDELTA(0) PORT_PLAYER(1) PORT_REVERSE
 INPUT_PORTS_END
 
-/* Rail Chase 2 (rchase2a): this program reads the guns the other way round,
-   centred and over the full range (MAME's rchase2a ports) */
+/*
+ * Rail Chase 2 (rchase2a): this program reads the guns the other way round,
+ * centred and over the full range (MAME's rchase2a ports)
+ */
 INPUT_PORTS_START( rchase2a )
 	PORT_START	/* IN0 */
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_COIN1)
@@ -1668,9 +1649,11 @@ INPUT_PORTS_START( skytargt )
 	PORT_BIT(0xff, 0x80, IPT_AD_STICK_X) PORT_MINMAX(0x00,0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(20) PORT_REVERSE
 INPUT_PORTS_END
 
-/* Air Walkers: four players, two at a time on ports C and D; port F bit 7
-   selects players 1-2 or 3-4, and the matching start buttons on IN0 bits 4-5
-   (as in MAME). Ports: 0 IN0, 1 P1, 2 P2, 3 SW, 4 P3, 5 P4, 6 starts */
+/*
+ * Air Walkers: four players, two at a time on ports C and D; port F bit 7
+ * selects players 1-2 or 3-4, and the matching start buttons on IN0 bits 4-5
+ * (as in MAME). Ports: 0 IN0, 1 P1, 2 P2, 3 SW, 4 P3, 5 P4, 6 starts
+ */
 #define AIRWLKRS_PLAYER( n ) \
 	PORT_START	/* player n */ \
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(n) \
@@ -1767,16 +1750,14 @@ INPUT_PORTS_START( motoraid )
 INPUT_PORTS_END
 
 
-/*************************************
- *  Machine
- *************************************/
-
 
 static NVRAM_HANDLER( model2 )
 {
 	nvram_handler_93C46( file, read_or_write );
-	/* a new NVRAM takes the EEPROM image of the set, if it has one (Manx TT:
-	   the cabinet type); it is 16-bit little-endian, our EEPROM big-endian */
+	/*
+	 * a new NVRAM takes the EEPROM image of the set, if it has one (Manx TT:
+	 * the cabinet type); it is 16-bit little-endian, our EEPROM big-endian
+	 */
 	if( !read_or_write && !file && memory_region( REGION_PROMS ) && memory_region_length( REGION_PROMS ) == 0x80 )
 	{
 		UINT8 data[ 0x80 ];
@@ -2031,16 +2012,20 @@ static DRIVER_INIT( motoraid )
 	init_model2a();
 }
 
-/* Motor Raid DX: the bike's drive board, simulated (see docs/sega-model2.md) */
+/**
+ * Motor Raid DX: the bike's drive board, simulated (see docs/sega-model2.md)
+ */
 static DRIVER_INIT( motoraiddx )
 {
 	init_motoraid();
 	m2_motion_board = 2;
 }
 
-/* Sega Rally: wheel and pedals on the 315-5649 analog channels 0-2, the
-   gear lever on port C bits 4-6 (built from shift up / shift down, as Daytona
-   USA); the drive board on port E is only written to */
+/**
+ * Sega Rally: wheel and pedals on the 315-5649 analog channels 0-2, the
+ * gear lever on port C bits 4-6 (built from shift up / shift down, as Daytona
+ * USA); the drive board on port E is only written to
+ */
 static DRIVER_INIT( srallyc )
 {
 	model2_sound_board = MODEL2_SND_SCSP;
@@ -2054,7 +2039,9 @@ static DRIVER_INIT( srallyc )
 	model2_gears_init();
 }
 
-/* Sky Target: stick Y on analog channel 0, stick X on channel 2 */
+/**
+ * Sky Target: stick Y on analog channel 0, stick X on channel 2
+ */
 static DRIVER_INIT( skytargt )
 {
 	model2_sound_board = MODEL2_SND_SCSP;
@@ -2078,7 +2065,9 @@ static DRIVER_INIT( airwlkrs )
 	m2_airwlkrs = 1;
 }
 
-/* Manx TT: throttle, brake and bank on analog channels 0-2, as Motor Raid */
+/**
+ * Manx TT: throttle, brake and bank on analog channels 0-2, as Motor Raid
+ */
 static DRIVER_INIT( manxtt )
 {
 	model2_sound_board = MODEL2_SND_SCSP;
@@ -2121,8 +2110,10 @@ static DRIVER_INIT( doaa )
 
 static void model2a_5881_init( UINT32 key, offs_t int_fix )
 {
-	/* Psikyo games: fix a bug in the program, it destroys the interrupt
-	   table and never fixes it (as current MAME) */
+	/*
+	 * Psikyo games: fix a bug in the program, it destroys the interrupt
+	 * table and never fixes it (as current MAME)
+	 */
 	if( int_fix )
 		( (UINT32 *)memory_region( REGION_CPU1 ) )[ int_fix / 4 ] = 0x08000004;
 
@@ -2140,7 +2131,9 @@ static DRIVER_INIT( zeroguna )	{ model2a_5881_init( 0x042c0d13, 0x700 ); }
 static DRIVER_INIT( pltkidsa )	{ model2a_5881_init( 0x042e2dc1, 0x730 ); }
 static DRIVER_INIT( dynamcopa )	{ model2a_5881_init( 0x2c2a4a93, 0 ); }	/* 317-0236-COM */
 
-/* Model 2B: ADSP-21062 SHARC instead of the TGP */
+/**
+ * Model 2B: ADSP-21062 SHARC instead of the TGP
+ */
 static void model2b_init( int prot, UINT32 key, offs_t int_fix, int io_type, int analog_count, int rchase2 )
 {
 	if( int_fix )
@@ -2155,7 +2148,9 @@ static void model2b_init( int prot, UINT32 key, offs_t int_fix, int io_type, int
 	init_model2a();
 }
 
-/* Model 2C: MB86235 TGPx4 instead of the TGP */
+/**
+ * Model 2C: MB86235 TGPx4 instead of the TGP
+ */
 static void model2c_init( int prot, UINT32 key, int io_type, int analog_count )
 {
 	model2_sound_board = MODEL2_SND_SCSP;
@@ -2185,8 +2180,10 @@ static DRIVER_INIT( hotd )
 
 static DRIVER_INIT( vstriker )	{ model2b_init( M2PROT_NONE, 0, 0, M2IO_NONE, 0, 0 ); }
 static DRIVER_INIT( model2b )	{ model2b_init( M2PROT_NONE, 0, 0, M2IO_NONE, 0, 0 ); }
-/* the link ID reads as stand-alone; the game also reads it this way for the
-   backup RAM checksum, so the stored settings stay valid */
+/**
+ * The link ID reads as stand-alone; the game also reads it this way for the
+ * backup RAM checksum, so the stored settings stay valid
+ */
 static READ32_HANDLER( von_linkid_r )
 {
 	return ( model2_backup1[ VON_LINK_ID_OFFSET / 4 ] & ~0xff ) | VON_LINK_ID_STANDALONE;
@@ -2199,10 +2196,14 @@ static DRIVER_INIT( von )
 	memory_install_read32_handler( 0, ADDRESS_SPACE_PROGRAM, 0x01d00000 + VON_LINK_ID_OFFSET, 0x01d00000 + VON_LINK_ID_OFFSET + 3, 0, 0, von_linkid_r );
 }
 static DRIVER_INIT( dynabb )	{ model2b_init( M2PROT_NONE, 0, 0, M2IO_ANALOG, 2, 0 ); }	/* bat swing on analog 0 and 1 */
-/* wheel and pedals on the 315-5649 analog channels 0-2; the drive board
-   (force feedback) is only written to, through port E, and is not emulated */
+/**
+ * Wheel and pedals on the 315-5649 analog channels 0-2; the drive board
+ * (force feedback) is only written to, through port E, and is not emulated
+ */
 static DRIVER_INIT( indy500 )	{ model2b_init( M2PROT_NONE, 0, 0, M2IO_ANALOG, 3, 0 ); }
-/* Over Rev reads its pedals inverted (as in MAME) */
+/**
+ * Over Rev reads its pedals inverted (as in MAME)
+ */
 static DRIVER_INIT( overrev )	{ model2b_init( M2PROT_NONE, 0, 0, M2IO_ANALOG, 3, 0 ); m2_analog_invert = 0x06; }
 static DRIVER_INIT( gunblade )	{ model2b_init( M2PROT_NONE, 0, 0, M2IO_ANALOG, 4, 0 ); }
 static DRIVER_INIT( rchase2 )	{ model2b_init( M2PROT_NONE, 0, 0, M2IO_ANALOG, 4, 1 ); }
@@ -2211,10 +2212,6 @@ static DRIVER_INIT( zerogun )	{ model2b_init( M2PROT_5881, 0x042c0d13, 0x700, M2
 static DRIVER_INIT( pltkids )	{ model2b_init( M2PROT_5881, 0x042e2dc1, 0x730, M2IO_NONE, 0, 0 ); }
 static DRIVER_INIT( dynamcopb )	{ model2b_init( M2PROT_5881, 0x2c2a4a93, 0, M2IO_NONE, 0, 0 ); }	/* 317-0236-COM */
 
-
-/*************************************
- *  Machine driver
- *************************************/
 
 static MACHINE_DRIVER_START( model2a )
 	MDRV_CPU_ADD_TAG( "main", I960, 25000000 )	/* 50 MHz XTAL / 2 */
@@ -2323,27 +2320,27 @@ static MACHINE_DRIVER_START( model2c_dsb2 )
 MACHINE_DRIVER_END
 
 
-/*************************************
- *  Original Model 2
-
-    Main board as Model 2A, but with the Model 1 sound board and the
-    Model 1 I/O board (a Z80 with its own BIOS) behind a 2 KB dual port RAM
-    at 0x1c00000 (bytes 0 and 2 of each dword). The I/O board firmware is
-    simulated: inputs, analog channels and light guns are written where
-    the game reads them, and the backup commands work on a 256 byte NVRAM.
-
-    dual port RAM, as the games use it:
-    00-03  analog channels (steering, accelerator, brake)
-    08-0a  switch inputs IN0 - IN2 (active low)
-    0e     board switches (active low)
-    0f     outputs (lamps, coin counters), written by the game
-    20     command to the board, cleared by the board when taken:
-           1 = refresh inputs, 2 = store 0x100-0x183 into the backup,
-           3 = load the backup into 0x100-0x183
-    21     board status, 0x40 = ready
-    80-88  light guns (Virtua Cop): P1 Y, P1 X, P2 Y, P2 X (16 bit each),
-           off-screen flags
- *************************************/
+/*
+ * *  Original Model 2
+ *
+ *    Main board as Model 2A, but with the Model 1 sound board and the
+ *    Model 1 I/O board (a Z80 with its own BIOS) behind a 2 KB dual port RAM
+ *    at 0x1c00000 (bytes 0 and 2 of each dword). The I/O board firmware is
+ *    simulated: inputs, analog channels and light guns are written where
+ *    the game reads them, and the backup commands work on a 256 byte NVRAM.
+ *
+ *    dual port RAM, as the games use it:
+ *    00-03  analog channels (steering, accelerator, brake)
+ *    08-0a  switch inputs IN0 - IN2 (active low)
+ *    0e     board switches (active low)
+ *    0f     outputs (lamps, coin counters), written by the game
+ *    20     command to the board, cleared by the board when taken:
+ *           1 = refresh inputs, 2 = store 0x100-0x183 into the backup,
+ *           3 = load the backup into 0x100-0x183
+ *    21     board status, 0x40 = ready
+ *    80-88  light guns (Virtua Cop): P1 Y, P1 X, P2 Y, P2 X (16 bit each),
+ *           off-screen flags
+ */
 
 enum { M2O_IOB_HLE, M2O_IOB_MODEL1IO, M2O_IOB_MODEL1IO2 };
 static UINT8 m2o_dpram[ 0x800 ];
@@ -2366,7 +2363,9 @@ static UINT8 daytona_in1( void )
 	return ( raw & 0x81 ) | 0x0e | ( gearvalue[ m2o_gear ] << 4 );
 }
 
-/* gear lever of the Model 2A/2B games read through the 315-5649 */
+/**
+ * Gear lever of the Model 2A/2B games read through the 315-5649
+ */
 static void model2_gears_init( void )
 {
 	m2o_gear = 1;
@@ -2532,8 +2531,9 @@ ADDRESS_MAP_END
 
 
 
-/* Model 1 sound board: 68000, 2 MultiPCM, YM3438 */
-
+/**
+ * Model 1 sound board: 68000, 2 MultiPCM, YM3438
+ */
 static READ16_HANDLER( m1snd_mpcm0_r )	{ return MultiPCM_reg_0_r( 0 ); }
 static READ16_HANDLER( m1snd_mpcm1_r )	{ return MultiPCM_reg_1_r( 0 ); }
 static WRITE16_HANDLER( m1snd_mpcm0_w )	{ MultiPCM_reg_0_w( offset, data ); }
@@ -2573,8 +2573,10 @@ static ADDRESS_MAP_START( m1snd_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-/* Manx TT DX: the same board next to the SCSP; its program is the fourth
-   CPU (REGION_CPU4), its samples in REGION_SOUND2 and REGION_SOUND3 */
+/*
+ * Manx TT DX: the same board next to the SCSP; its program is the fourth
+ * CPU (REGION_CPU4), its samples in REGION_SOUND2 and REGION_SOUND3
+ */
 static ADDRESS_MAP_START( m1dx_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x080000, 0x09ffff) AM_READ(MRA16_BANK15)
@@ -2727,13 +2729,13 @@ INPUT_PORTS_START( daytona )
 INPUT_PORTS_END
 
 
-/*************************************
- *  Model 1 I/O boards, emulated when their BIOS is present
-    (model1io.zip: Z80, 315-5338A, MSM6253, 93C45 for Daytona USA;
-     model1io2.zip: TMPZ84C015, 315-5338A, light gun FPGA for Virtua Cop),
-    from current MAME (sega/model1io.cpp, model1io2.cpp, 315_5338a.cpp).
-    Without the BIOS the board is simulated (see above).
- *************************************/
+/*
+ * *  Model 1 I/O boards, emulated when their BIOS is present
+ *    (model1io.zip: Z80, 315-5338A, MSM6253, 93C45 for Daytona USA;
+ *     model1io2.zip: TMPZ84C015, 315-5338A, light gun FPGA for Virtua Cop),
+ *    from current MAME (sega/model1io.cpp, model1io2.cpp, 315_5338a.cpp).
+ *    Without the BIOS the board is simulated (see above).
+ */
 
 static UINT8 iob_port_value[ 7 ], iob_port_config, iob_cmd, iob_serial_out, iob_adc_shift;
 static UINT16 iob_address;
@@ -2784,7 +2786,9 @@ static void iob_out_port( int port, UINT8 data )
 		iob_secondary = ( data >> 6 ) & 1;
 }
 
-/* 315-5338A */
+/**
+ * 315-5338A
+ */
 static READ8_HANDLER( iob_5338a_r )
 {
 	switch( offset )
@@ -2835,7 +2839,9 @@ static WRITE8_HANDLER( iob_5338a_w )
 	}
 }
 
-/* MSM6253: an address write latches a channel, reads shift it out MSB first on D0 */
+/**
+ * MSM6253: an address write latches a channel, reads shift it out MSB first on D0
+ */
 static WRITE8_HANDLER( iob_adc_w )
 {
 	int ch = offset & 3;
@@ -2852,7 +2858,9 @@ static READ8_HANDLER( iob_adc_r )
 	return 0xfe | bit;
 }
 
-/* model1io2 extras */
+/**
+ * model1io2 extras
+ */
 static READ8_HANDLER( iob2_board_r )
 {
 	/* board buttons off, ROM_EMU and MODE jumpers off, eeprom do */
@@ -2905,10 +2913,12 @@ static ADDRESS_MAP_START( iob2_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-/* TMPZ84C015 internal peripherals: the PIO ports carry DSW2/DSW3 (all off).
-   The BIOS runs its main work from the CTC channel 1 interrupt (timer,
-   prescaler 256, time constant 38: about 1 kHz), IM 2; a minimal CTC
-   keeps the vector base and the channel 1 state. */
+/*
+ * TMPZ84C015 internal peripherals: the PIO ports carry DSW2/DSW3 (all off).
+ * The BIOS runs its main work from the CTC channel 1 interrupt (timer,
+ * prescaler 256, time constant 38: about 1 kHz), IM 2; a minimal CTC
+ * keeps the vector base and the channel 1 state.
+ */
 static UINT8 iob2_ctc_vector, iob2_ctc_ctrl1, iob2_ctc_wait_tc;
 static int iob2_ctc_running;
 
@@ -2968,7 +2978,9 @@ static void iob_reset( void )
 		cpunum_suspend( 3, SUSPEND_REASON_DISABLE, 1 );
 }
 
-/* the BIOS is optional: the board runs only if the right ROM was loaded */
+/**
+ * The BIOS is optional: the board runs only if the right ROM was loaded
+ */
 static void iob_detect( UINT32 crc )
 {
 	UINT8 *rom = memory_region( REGION_CPU4 );
@@ -3057,8 +3069,10 @@ static DRIVER_INIT( daytona )
 {
 	UINT8 *rom = memory_region( REGION_CPU1 );
 
-	/* factory settings: link ID single instead of master, there is no
-	   communication board to link to (the game otherwise keeps looking for one) */
+	/*
+	 * factory settings: link ID single instead of master, there is no
+	 * communication board to link to (the game otherwise keeps looking for one)
+	 */
 	{
 		int a;
 		for( a = 0; a < 0x80000 - 16; a += 4 )
@@ -3074,9 +3088,11 @@ static DRIVER_INIT( daytona )
 	model2o_init( 3, 0, 1 );
 }
 
-/* Daytona USA To The MAXX: the PIC 16F84 of the kit answers at 0x240000,
-   where the third program ROM (maxx.14) is seen. As MAME: 16-bit reads of
-   the first 32 bytes step a 4-bit counter and return the PIC's answer */
+/*
+ * Daytona USA To The MAXX: the PIC 16F84 of the kit answers at 0x240000,
+ * where the third program ROM (maxx.14) is seen. As MAME: 16-bit reads of
+ * the first 32 bytes step a 4-bit counter and return the PIC's answer
+ */
 static UINT8 maxx_state;
 
 static READ32_HANDLER( maxx_r )
@@ -3098,8 +3114,10 @@ static DRIVER_INIT( daytonam )
 	memory_install_read32_handler( 0, ADDRESS_SPACE_PROGRAM, 0x00240000, 0x0024ffff, 0, 0, maxx_r );
 }
 
-/* Daytona USA GTX 2004 Edition: a banked ROM over the data ROMs at 0x2c00000.
-   Reads of some bytes select the bank, as in MAME (bank 2 is empty) */
+/*
+ * Daytona USA GTX 2004 Edition: a banked ROM over the data ROMs at 0x2c00000.
+ * Reads of some bytes select the bank, as in MAME (bank 2 is empty)
+ */
 static UINT8 gtx_state;
 
 static UINT8 gtx_byte_r( UINT32 a )
@@ -3200,10 +3218,6 @@ static MACHINE_DRIVER_START( model2a_m1 )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *  ROMs
- *************************************/
 
 #define MODEL2_CPU_BOARD \
 	ROM_REGION32_LE( 0x40000, REGION_USER5, 0 ) /* TGP tables */ \
@@ -3621,9 +3635,11 @@ ROM_START( desert ) /* Desert Tank, original Model 2, Sega Game ID# 833-11002, R
 	ROM_LOAD_OPTIONAL( "epr-14869c.25", 0x000000, 0x010000, CRC(24b68e64) SHA1(c19d044d4c2fe551474492aa51922587394dd371) )
 ROM_END
 
-/* Sega Rally Championship: the drive board (force feedback, epr-17891) and
-   the communication board program (epr-16726) of the MAME sets are not
-   listed: neither board is emulated */
+/*
+ * Sega Rally Championship: the drive board (force feedback, epr-17891) and
+ * the communication board program (epr-16726) of the MAME sets are not
+ * listed: neither board is emulated
+ */
 ROM_START( srallyc ) /* Sega Rally Championship Revision C, Model 2A, Sega game ID# 833-11649 RALLY TWIN, Sega ROM board ID# 834-11618 RALLY TWIN */
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* i960 program */
 	ROM_LOAD32_WORD( "epr-17888c.12",  0x000000, 0x080000, CRC(3d6808aa) SHA1(33abf9cdcee9583dc600c94e1e29ce260e8c5d32) )
@@ -3932,9 +3948,11 @@ ROM_START( airwlkrs ) /* Air Walkers, Model 2A, Data East */
 ROM_END
 
 
-/* Manx TT Superbike: the communication board program (epr-18643a) of the
-   MAME sets is not listed, the board is not emulated. The EEPROM image of
-   the MAME sets sets the cabinet type (DX or Twin) on a new NVRAM. */
+/*
+ * Manx TT Superbike: the communication board program (epr-18643a) of the
+ * MAME sets is not listed, the board is not emulated. The EEPROM image of
+ * the MAME sets sets the cabinet type (DX or Twin) on a new NVRAM.
+ */
 ROM_START( manxtt ) /* Manx TT Superbike DX/Twin Revision D, Model 2A - defaults to DX mode */
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* i960 program */
 	ROM_LOAD32_WORD( "epr-18822d.12", 0x000000, 0x020000, CRC(4f435990) SHA1(0fcf64598384012caea27394280de89a9348a47d) )
@@ -4151,12 +4169,14 @@ ROM_START( hpyagu98 ) /* Hanguk Pro Yagu 98, Model 2A, ROM board# 834-11342 REV.
 	ROM_LOAD16_WORD_SWAP( "bb-sn-3.36", 0x400000, 0x200000, CRC(e4c938b2) SHA1(3a96433f58a52dea026ab47bf93dc6a9c620e1dd) )
 	ROM_LOAD16_WORD_SWAP( "bb-sn-4.37", 0x600000, 0x200000, CRC(8692fbf3) SHA1(d8e854bba7b54fba85e182d761a9fd02fd13646f) )
 
-	/* The game stops with "Error #1" unless the NVRAM holds what its boot code
-	   checks: words 4-5 of the EEPROM, "98KOREA PRO B.B." at the start of the
-	   backup RAM, a magic dword at 0x398 (v * 3 + 0x3e82 == 0xf0c891a2) and
-	   the settings block at 0x10 with its CRC (copy at 0x1d4). These two
-	   images are hand-made in MAME, with the settings of dynabb97; a new
-	   NVRAM starts from them. */
+	/*
+	 * The game stops with "Error #1" unless the NVRAM holds what its boot code
+	 * checks: words 4-5 of the EEPROM, "98KOREA PRO B.B." at the start of the
+	 * backup RAM, a magic dword at 0x398 (v * 3 + 0x3e82 == 0xf0c891a2) and
+	 * the settings block at 0x10 with its CRC (copy at 0x1d4). These two
+	 * images are hand-made in MAME, with the settings of dynabb97; a new
+	 * NVRAM starts from them.
+	 */
 	ROM_REGION( 0x80, REGION_PROMS, 0 ) /* EEPROM */
 	ROM_LOAD( "hpyagu98_nvram", 0x00, 0x80, CRC(3634c60f) SHA1(1ab7b74fd05b2d21496af9b2a477c0d197847c55) )
 
@@ -4562,9 +4582,7 @@ ROM_START( pltkidsa ) /* Pilot Kids, Model 2A, 317-5044-COM */
 	MODEL2A_VID_BOARD
 ROM_END
 
-/*
-    In MAME 0.287.
-*/
+/* In MAME 0.287. */
 
 GAME( 1994, vf2,  0,   model2a, vf2, vf2, ROT0, "Sega", "Virtua Fighter 2 (Version 2.1)", 0 )
 GAME( 1994, vf2b, vf2, model2a, vf2, vf2, ROT0, "Sega", "Virtua Fighter 2 (Revision B)", 0 )
@@ -7242,8 +7260,6 @@ GAME( 1997, topskatruo, topskatr, model2c_dsb2, topskatr, topskatr,  ROT0, "Sega
 GAME( 1997, topskatrj,  topskatr, model2c_dsb2, topskatr, topskatr,  ROT0, "Sega",   "Top Skater (Japan)", 0 )
 GAME( 1998, dynamcopc,  dynamcop, model2c, vf2,      dynamcopc, ROT0, "Sega",   "Dynamite Cop (USA, Model 2C)", 0 )
 
-/*
-    Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4.
-*/
+/* Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4. */
 
 GAME( 1995, fvipersa,  fvipers,  model2b,      vf2,      model2b,  ROT0, "Sega",   "Fighting Vipers (Revision A)", 0 )

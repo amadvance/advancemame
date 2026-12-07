@@ -1,89 +1,84 @@
 // license:BSD-3-Clause
 // copyright-holders:Alex Pasadyn, Zsolt Vasvari, Ernesto Corvi, Aaron Giles
-/*************************************************************************
-
-    Midway Wolf-unit system
-
-    driver by Ernesto Corvi, Aaron Giles
-    based on Y/Z-unit driver by Alex Pasadyn, Zsolt Vasvari, Kurt Mahan
-
-    Games supported:
-        * Mortal Kombat 3
-        * Ultimate Mortal Kombat 3
-        * NBA Hangtime
-        * NBA Maximum Hangtime
-        * 2 On 2 Open Ice Challenge
-        * WWF Wrestlemania
-        * Rampage World Tour
-
-    Known bugs:
-        * WWF has an unimplemented and not Y2K compatible real-time clock
-
-***************************************************************************
-
-MK3/ Ultimate Mortal Kombat 3 / Williams-Midway Wolf hardware
-Midway, 1995
-
-PCB Layout
-----------
-
-5770-14086-05
-|---------------------------------------------------------------------------------------------------|
-| 42C8128 42C8128 42C8128 42C8128                       *U102       *U103       *U104       *U105   |
-| 42C8128 42C8128 42C8128 42C8128                                                                   |
-|                                                       *U106       *U107       *U108       *U109   |
-|                                                                                                   |
-|                |---------|                             U110        U111        U112        U113   |
-| |-------|      |5410-    |                                                                        |
-| |5410-  |      |12862-   |                            *U114       *U115       *U116       *U117   |
-| |14120-0|      |00       |          |------|                                                      |
-| |-------|      |WILLIAMS |          |ALTERA|           U118        U119        U120        U121   |
-| 84256  84256   |---------|          |FPGA3 |                                                      |
-|                                     |------|           U122        U123        U124        U125   |
-|                                        RESET_SW                                                   |
-|                                                        U126        U127        U128        U129   |
-| 8MHz      |------|                                                                                |
-|           |ALTERA|              BATTERY                U130        U131        U132        U133   |
-||------|   |FPGA2 |                                                                                |
-||ALTERA|   |      |      42S4260                                                                   |
-||FPGA1 |   |------|                            10MHz                                               |
-||      |50MHz                               GAL       |-----|               ROM.U5         *U9     |
-||------|                  ROM.U54                     |ADSP-|                                      |
-|              LH5268                                  |2105 |               ROM.U4         *U8     |
-|   |------|                                           |-----|                                      |
-|   |TMS   |               ROM.U63      PIC16C57.U64                         ROM.U3         *U7     |
-|   |34010 |                                             65764                                      |
-|   |      | LED LED                                     65764               ROM.U2         *U6     |
-|   |------|                                 P6          65764                                      |
-|                                                                                                   |
-|                                                                                                   |
-|    TL084                                                    MAX693               DSW2    DSW1     |
-|                AD1851                                       ULN2064                               |
-|TDA7240                                                         LED                                |
-|            |----|         JAMMA           |----|             P9    P10     P11      P12           |
-|------------|    |-------------------------|    |--------------------------------------------------|
-Notes:
-      *            - Empty DIP32 socket (for UMK3)
-      P9/10/11/12  - connector for extra controls
-      P6           - connector possibly tied to the PIC via some logic?
-      GAL          - labelled 'MKIII-U57 A-20093 (C)1995 MIDWAY MFG. CO.'
-      PIC.U64      - labelled 'MK3 ULTIMATE U64'
-      ALTERA FPGA1 - labelled 'MKIII-U45 A-20096 (C)1995 MIDWAY MFG. CO.'
-      ALTERA FPGA2 - labelled 'MKIII-U47 A-20249 (C)1995 MIDWAY MFG. CO.'
-      ALTERA FPGA3 - labelled 'MKIII-U35 A-20095 (C)1995 MIDWAY MFG. CO.'
-      TMS34010     - input clock (pin5) 50.000MHz
-      ADSP-2105    - clock input 10.000MHz
-      PIC16C57     - clock input 4.000MHz [8/2]
-      TDA7240      - Sound Amplifier IC
-      RAM          - 42C8128 (x8), 42S4260 (x1), 84256 (x2), LH5268 (x1), 65764 (x3)
-      VSync        - 54.5Hz (measured on pin 31 of TMS34010)
-      HSync        - 15.81kHz (measured on pin 30 of TMS34010)
-
-      All ROMs from U102 to U133 are labelled 'MORTAL KOMBAT III ULTIMATE (C) MIDWAY MFG U' + U# as 3 digits + 'VIDEO IMAGE'
-      U3 labelled 'MORTAL KOMBAT 3 U3 MUSIC/SPCH'
-      U2 labelled 'MORTAL KOMBAT 3 U2 ULTIMATE'
-
-**************************************************************************/
+/*
+ *     Midway Wolf-unit system
+ *
+ *     driver by Ernesto Corvi, Aaron Giles
+ *     based on Y/Z-unit driver by Alex Pasadyn, Zsolt Vasvari, Kurt Mahan
+ *
+ *     Games supported:
+ *         * Mortal Kombat 3
+ *         * Ultimate Mortal Kombat 3
+ *         * NBA Hangtime
+ *         * NBA Maximum Hangtime
+ *         * 2 On 2 Open Ice Challenge
+ *         * WWF Wrestlemania
+ *         * Rampage World Tour
+ *
+ *     Known bugs:
+ *         * WWF has an unimplemented and not Y2K compatible real-time clock
+ *
+ * MK3/ Ultimate Mortal Kombat 3 / Williams-Midway Wolf hardware
+ * Midway, 1995
+ *
+ * PCB Layout
+ *
+ * 5770-14086-05
+ * |---------------------------------------------------------------------------------------------------|
+ * | 42C8128 42C8128 42C8128 42C8128                       *U102       *U103       *U104       *U105   |
+ * | 42C8128 42C8128 42C8128 42C8128                                                                   |
+ * |                                                       *U106       *U107       *U108       *U109   |
+ * |                                                                                                   |
+ * |                |---------|                             U110        U111        U112        U113   |
+ * | |-------|      |5410-    |                                                                        |
+ * | |5410-  |      |12862-   |                            *U114       *U115       *U116       *U117   |
+ * | |14120-0|      |00       |          |------|                                                      |
+ * | |-------|      |WILLIAMS |          |ALTERA|           U118        U119        U120        U121   |
+ * | 84256  84256   |---------|          |FPGA3 |                                                      |
+ * |                                     |------|           U122        U123        U124        U125   |
+ * |                                        RESET_SW                                                   |
+ * |                                                        U126        U127        U128        U129   |
+ * | 8MHz      |------|                                                                                |
+ * |           |ALTERA|              BATTERY                U130        U131        U132        U133   |
+ * ||------|   |FPGA2 |                                                                                |
+ * ||ALTERA|   |      |      42S4260                                                                   |
+ * ||FPGA1 |   |------|                            10MHz                                               |
+ * ||      |50MHz                               GAL       |-----|               ROM.U5         *U9     |
+ * ||------|                  ROM.U54                     |ADSP-|                                      |
+ * |              LH5268                                  |2105 |               ROM.U4         *U8     |
+ * |   |------|                                           |-----|                                      |
+ * |   |TMS   |               ROM.U63      PIC16C57.U64                         ROM.U3         *U7     |
+ * |   |34010 |                                             65764                                      |
+ * |   |      | LED LED                                     65764               ROM.U2         *U6     |
+ * |   |------|                                 P6          65764                                      |
+ * |                                                                                                   |
+ * |                                                                                                   |
+ * |    TL084                                                    MAX693               DSW2    DSW1     |
+ * |                AD1851                                       ULN2064                               |
+ * |TDA7240                                                         LED                                |
+ * |            |----|         JAMMA           |----|             P9    P10     P11      P12           |
+ * |------------|    |-------------------------|    |--------------------------------------------------|
+ * Notes:
+ *       *            - Empty DIP32 socket (for UMK3)
+ *       P9/10/11/12  - connector for extra controls
+ *       P6           - connector possibly tied to the PIC via some logic?
+ *       GAL          - labelled 'MKIII-U57 A-20093 (C)1995 MIDWAY MFG. CO.'
+ *       PIC.U64      - labelled 'MK3 ULTIMATE U64'
+ *       ALTERA FPGA1 - labelled 'MKIII-U45 A-20096 (C)1995 MIDWAY MFG. CO.'
+ *       ALTERA FPGA2 - labelled 'MKIII-U47 A-20249 (C)1995 MIDWAY MFG. CO.'
+ *       ALTERA FPGA3 - labelled 'MKIII-U35 A-20095 (C)1995 MIDWAY MFG. CO.'
+ *       TMS34010     - input clock (pin5) 50.000MHz
+ *       ADSP-2105    - clock input 10.000MHz
+ *       PIC16C57     - clock input 4.000MHz [8/2]
+ *       TDA7240      - Sound Amplifier IC
+ *       RAM          - 42C8128 (x8), 42S4260 (x1), 84256 (x2), LH5268 (x1), 65764 (x3)
+ *       VSync        - 54.5Hz (measured on pin 31 of TMS34010)
+ *       HSync        - 15.81kHz (measured on pin 30 of TMS34010)
+ *
+ *       All ROMs from U102 to U133 are labelled 'MORTAL KOMBAT III ULTIMATE (C) MIDWAY MFG U' + U# as 3 digits + 'VIDEO IMAGE'
+ *       U3 labelled 'MORTAL KOMBAT 3 U3 MUSIC/SPCH'
+ *       U2 labelled 'MORTAL KOMBAT 3 U2 ULTIMATE'
+ */
 
 
 #include "driver.h"
@@ -93,12 +88,6 @@ Notes:
 #include "midwunit.h"
 
 
-
-/*************************************
- *
- *  Memory maps
- *
- *************************************/
 
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x00000000, 0x003fffff) AM_READWRITE(midtunit_vram_r, midtunit_vram_w)
@@ -117,12 +106,6 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Input ports
- *
- *************************************/
 
 INPUT_PORTS_START( mk3 )
 	PORT_START
@@ -391,15 +374,17 @@ INPUT_PORTS_START( nbahangt )
 	PORT_DIPSETTING(      0x0c00, DEF_STR( USA ) )
 	PORT_DIPSETTING(      0x0800, DEF_STR( French ) )
 	PORT_DIPSETTING(      0x0400, DEF_STR( German ) )
-//  PORT_DIPSETTING(      0x0000, DEF_STR( Unused ))
+/* PORT_DIPSETTING(      0x0000, DEF_STR( Unused )) */
 	PORT_DIPNAME( 0x7000, 0x7000, DEF_STR( Coinage ))
 	PORT_DIPSETTING(      0x7000, "1" )
 	PORT_DIPSETTING(      0x3000, "2" )
 	PORT_DIPSETTING(      0x5000, "3" )
 	PORT_DIPSETTING(      0x1000, "4" )
 	PORT_DIPSETTING(      0x6000, "ECA" )
-//  PORT_DIPSETTING(      0x4000, DEF_STR( Unused ))
-//  PORT_DIPSETTING(      0x2000, DEF_STR( Unused ))
+/*
+ * PORT_DIPSETTING(      0x4000, DEF_STR( Unused ))
+ * PORT_DIPSETTING(      0x2000, DEF_STR( Unused ))
+ */
 	PORT_DIPSETTING(      0x0000, DEF_STR( Free_Play ))
 	PORT_DIPNAME( 0x8000, 0x0000, "Coinage Source" )
 	PORT_DIPSETTING(      0x8000, "Dipswitch" )
@@ -570,15 +555,17 @@ INPUT_PORTS_START( wwfmania )
 	PORT_DIPSETTING(      0x0c00, DEF_STR( USA ) )
 	PORT_DIPSETTING(      0x0800, DEF_STR( French ) )
 	PORT_DIPSETTING(      0x0400, DEF_STR( German ) )
-//  PORT_DIPSETTING(      0x0000, DEF_STR( Unused ))
+/* PORT_DIPSETTING(      0x0000, DEF_STR( Unused )) */
 	PORT_DIPNAME( 0x7000, 0x7000, DEF_STR( Coinage ))
 	PORT_DIPSETTING(      0x7000, "1" )
 	PORT_DIPSETTING(      0x3000, "2" )
 	PORT_DIPSETTING(      0x5000, "3" )
 	PORT_DIPSETTING(      0x1000, "4" )
 	PORT_DIPSETTING(      0x6000, "ECA" )
-//  PORT_DIPSETTING(      0x4000, DEF_STR( Unused ))
-//  PORT_DIPSETTING(      0x2000, DEF_STR( Unused ))
+/*
+ * PORT_DIPSETTING(      0x4000, DEF_STR( Unused ))
+ * PORT_DIPSETTING(      0x2000, DEF_STR( Unused ))
+ */
 	PORT_DIPSETTING(      0x0000, DEF_STR( Free_Play ))
 	PORT_DIPNAME( 0x8000, 0x0000, "Coinage Source" )
 	PORT_DIPSETTING(      0x8000, "Dipswitch" )
@@ -605,12 +592,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  34010 configuration
- *
- *************************************/
-
 static struct tms34010_config tms_config =
 {
 	0,								/* halt on reset */
@@ -623,24 +604,18 @@ static struct tms34010_config tms_config =
 
 
 
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
-
 /*
-    all games use identical visible areas and VBLANK timing
-    based on these video params:
-
-              VERTICAL                   HORIZONTAL
-    mk3:      0014-0112 / 0120 (254)     0065-001F5 / 01F9 (400)
-    umk3:     0014-0112 / 0120 (254)     0065-001F5 / 01F9 (400)
-    wwfmania: 0014-0112 / 0120 (254)     0065-001F5 / 01F9 (400)
-    openice:  0014-0112 / 0120 (254)     0065-001F5 / 01F9 (400)
-    nbahangt: 0014-0112 / 0120 (254)     0065-001F5 / 01F9 (400)
-    nbamht:   0014-0112 / 0120 (254)     0065-001F5 / 01F9 (400)
-*/
+ * all games use identical visible areas and VBLANK timing
+ * based on these video params:
+ *
+ *           VERTICAL                   HORIZONTAL
+ * mk3:      0014-0112 / 0120 (254)     0065-001F5 / 01F9 (400)
+ * umk3:     0014-0112 / 0120 (254)     0065-001F5 / 01F9 (400)
+ * wwfmania: 0014-0112 / 0120 (254)     0065-001F5 / 01F9 (400)
+ * openice:  0014-0112 / 0120 (254)     0065-001F5 / 01F9 (400)
+ * nbahangt: 0014-0112 / 0120 (254)     0065-001F5 / 01F9 (400)
+ * nbamht:   0014-0112 / 0120 (254)     0065-001F5 / 01F9 (400)
+ */
 
 static MACHINE_DRIVER_START( wunit )
 
@@ -667,12 +642,6 @@ static MACHINE_DRIVER_START( wunit )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( mk3 )
 	ROM_REGION16_LE( 0x800000, REGION_SOUND1, ROMREGION_ERASEFF )	/* sound data */
@@ -1204,15 +1173,7 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
-
-/*
-    In MAME 0.287.
-*/
+/* In MAME 0.287. */
 
 GAME( 1994, mk3,     0,         wunit, mk3,     mk3,     ROT0, "Midway", "Mortal Kombat 3 (rev 2.1)", 0 )
 GAME( 1994, mk3r20,  mk3,       wunit, mk3,     mk3r20,  ROT0, "Midway", "Mortal Kombat 3 (rev 2.0)", 0 )
@@ -1229,8 +1190,6 @@ GAME( 1996, nbamht1, nbahangt,  wunit, nbahangt,nbahangt,ROT0, "Midway", "NBA Ma
 GAME( 1997, rmpgwt,  0,         wunit, rmpgwt,  rmpgwt,  ROT0, "Midway", "Rampage: World Tour (rev 1.3)", 0 )
 GAME( 1997, rmpgwt11,rmpgwt,    wunit, rmpgwt,  rmpgwt,  ROT0, "Midway", "Rampage: World Tour (rev 1.1)", 0 )
 
-/*
-    In HBMAME 0.289.4, not in MAME 0.287.
-*/
+/* In HBMAME 0.289.4, not in MAME 0.287. */
 
 GAME( 2022, umk3plus20220307, umk3, wunit, mk3, umk3, ROT0, "Mortalkombatplus", "Ultimate Mortal Kombat 3 (Plus Beta 2, 2022-03-07)", GAME_SUPPORTS_SAVE | GAME_STANDALONE )

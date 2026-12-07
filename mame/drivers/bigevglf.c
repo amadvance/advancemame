@@ -1,61 +1,53 @@
 // license:GPL-2.0+
 // copyright-holders:Jarek Burczynski, Tomasz Slanina
-/***************************************************************************
-Big Event Golf (c) Taito 1986
-
-driver by Jaroslaw Burczynski
-          Tomasz Slanina
-
-
-****************************************************************************
-
-
-Taito 1986  M4300056B
-
-K1100156A Sound
-J1100068A
-                                YM2149     2016
-                                MSM5232    A67-16
-                                Z80        A67-17
-                                           A67-18
-                                8MHz
------------------------------------------------------
-K1100215A CPU
-J1100066A
-
-2064
-A67-21
-A67-20      A67-03
-Z80         A67-04
-            A67-05
-            A67-06                          2016
-            A67-07
-            A67-08
-            A67-09
-            A67-10-2          2016
-                              A67-11
-            10MHz             Z80
-                                   A67-19-1 (68705P5)
-----------------------------------------------------
-K1100215A VIDEO
-J1100072A
-
-                                 41464            2148
-  93422                          41464            2148
-  93422                          41464            2148
-  93422                          41464
-  93422                          41464
-                                 41464
-                                 41464
-                                 41464
-
-
-       A67-12-1                2016
-       A67-13-1
-       A67-14-1     2016
-       A67-15-1                      18.432MHz
-
-***************************************************************************/
+/*
+ * Big Event Golf (c) Taito 1986
+ *
+ * driver by Jaroslaw Burczynski
+ *           Tomasz Slanina
+ *
+ * Taito 1986  M4300056B
+ *
+ * K1100156A Sound
+ * J1100068A
+ *                                 YM2149     2016
+ *                                 MSM5232    A67-16
+ *                                 Z80        A67-17
+ *                                            A67-18
+ *                                 8MHz
+ * K1100215A CPU
+ * J1100066A
+ *
+ * 2064
+ * A67-21
+ * A67-20      A67-03
+ * Z80         A67-04
+ *             A67-05
+ *             A67-06                          2016
+ *             A67-07
+ *             A67-08
+ *             A67-09
+ *             A67-10-2          2016
+ *                               A67-11
+ *             10MHz             Z80
+ *                                    A67-19-1 (68705P5)
+ * K1100215A VIDEO
+ * J1100072A
+ *
+ *                                  41464            2148
+ *   93422                          41464            2148
+ *   93422                          41464            2148
+ *   93422                          41464
+ *   93422                          41464
+ *                                  41464
+ *                                  41464
+ *                                  41464
+ *
+ *        A67-12-1                2016
+ *        A67-13-1
+ *        A67-14-1     2016
+ *        A67-15-1                      18.432MHz
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -101,9 +93,10 @@ static WRITE8_HANDLER( beg_banking_w )
 {
 	beg_bank = data;
 
-/* d0-d3 connect to A11-A14 of the ROMs (via ls273 latch)
-   d4-d7 select one of ROMs (via ls273(above) and then ls154)
-*/
+/*
+ * d0-d3 connect to A11-A14 of the ROMs (via ls273 latch)
+ * d4-d7 select one of ROMs (via ls273(above) and then ls154)
+ */
 	memory_set_bankptr(1, memory_region(REGION_CPU1) + 0x10000 + 0x800*(beg_bank&0xff)); /* empty sockets for IC37-IC44 ROMS */
 }
 
@@ -182,7 +175,9 @@ static void deferred_ls74_w( int param )
 	beg13_ls74[offs] = data;
 }
 
-/* do this on a timer to let the CPUs synchronize */
+/**
+ * Do this on a timer to let the CPUs synchronize
+ */
 static WRITE8_HANDLER (beg13A_clr_w)
 {
 	timer_set(TIME_NOW, (0<<8) | 0, deferred_ls74_w);
@@ -202,15 +197,15 @@ static WRITE8_HANDLER (beg13B_set_w)
 
 static READ8_HANDLER( beg_status_r )
 {
-/* d0 = Q of 74ls74 IC13(partA)
-   d1 = Q of 74ls74 IC13(partB)
-   d2 =
-   d3 =
-   d4 =
-   d5 =
-   d6 = d7 = 10MHz/2
-
-*/
+/*
+ * d0 = Q of 74ls74 IC13(partA)
+ * d1 = Q of 74ls74 IC13(partB)
+ * d2 =
+ * d3 =
+ * d4 =
+ * d5 =
+ * d6 = d7 = 10MHz/2
+ */
 	/* set a timer to force synchronization after the read */
 	timer_set(TIME_NOW, 0, NULL);
 	return (beg13_ls74[0]<<0) | (beg13_ls74[1]<<1);
@@ -291,8 +286,6 @@ INPUT_PORTS_START( bigevglf )
 INPUT_PORTS_END
 
 
-/*****************************************************************************/
-/* Main CPU */
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xbfff) AM_READ(MRA8_ROM)
 	AM_RANGE(0xc000, 0xcfff) AM_READ(MRA8_RAM)
@@ -329,9 +322,6 @@ static ADDRESS_MAP_START( bigevglf_readport, ADDRESS_SPACE_IO, 8 )
 ADDRESS_MAP_END
 
 
-/*********************************************************************************/
-/* Sub CPU */
-
 static ADDRESS_MAP_START( readmem_sub, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x4000, 0x47ff) AM_READ(MRA8_RAM)
@@ -361,11 +351,10 @@ static READ8_HANDLER( sub_cpu_mcu_coin_port_r )
 {
 	static int bit5=0;
 	/*
-            bit 0 and bit 1 = coin inputs
-            bit 3 and bit 4 = MCU status
-            bit 5           = must toggle, vblank ?
-
-    */
+	 * bit 0 and bit 1 = coin inputs
+	 * bit 3 and bit 4 = MCU status
+	 * bit 5           = must toggle, vblank ?
+	 */
 	bit5 ^= 0x20;
 	return bigevglf_mcu_status_r(0) | (readinputport(1) & 3) | bit5; /* bit 0 and bit 1 - coin inputs */
 }
@@ -385,9 +374,6 @@ static ADDRESS_MAP_START( bigevglf_sub_readport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x21, 0x21) AM_READ(beg_soundstate_r)
 ADDRESS_MAP_END
 
-
-/*********************************************************************************/
-/* Sound CPU */
 
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xbfff) AM_READ(MRA8_ROM)
@@ -411,9 +397,6 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xde00, 0xde00) AM_WRITE(MWA8_NOP)
 ADDRESS_MAP_END
 
-
-/*********************************************************************************/
-/* MCU */
 
 static ADDRESS_MAP_START( m68705_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(11) )
@@ -481,9 +464,12 @@ static MACHINE_DRIVER_START( bigevglf )
 	MDRV_CPU_ADD(Z80,8000000/2)
 	/* audio CPU */		/* 4 MHz ? */
 	MDRV_CPU_PROGRAM_MAP(sound_readmem,sound_writemem)
-	MDRV_CPU_VBLANK_INT(irq0_line_hold,2)	/* IRQ generated by ???;
-        2 irqs/frame give good music tempo but also SOUND ERROR in test mode,
-        4 irqs/frame give SOUND OK in test mode but music seems to be running too fast */
+	MDRV_CPU_VBLANK_INT(irq0_line_hold,2)
+	/*
+	 * IRQ generated by ???;
+	 * 2 irqs/frame give good music tempo but also SOUND ERROR in test mode,
+	 * 4 irqs/frame give SOUND OK in test mode but music seems to be running too fast
+	 */
 
 	MDRV_CPU_ADD(M68705,2000000)	/* ??? */
 	MDRV_CPU_PROGRAM_MAP(m68705_readmem,m68705_writemem)
@@ -512,12 +498,6 @@ static MACHINE_DRIVER_START( bigevglf )
 	MDRV_SOUND_CONFIG(msm5232_interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( bigevglf )
 	ROM_REGION( 0x90000, REGION_CPU1, 0 )

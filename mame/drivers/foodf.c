@@ -1,78 +1,67 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari Food Fight hardware
-
-    driver by Aaron Giles
-
-    Games supported:
-        * Food Fight
-
-    Known bugs:
-        * none at this time
-
-****************************************************************************
-
-    Memory map
-
-****************************************************************************
-
-    ========================================================================
-    MAIN CPU
-    ========================================================================
-    000000-00FFFF   R     xxxxxxxx xxxxxxxx   Program ROM
-    014000-01BFFF   R/W   xxxxxxxx xxxxxxxx   Program RAM
-    01C000-01CFFF   R/W   xxxxxxxx xxxxxxxx   Motion object RAM (1024 entries x 2 words)
-                    R/W   x------- --------      (0: Horizontal flip)
-                    R/W   -x------ --------      (0: Vertical flip)
-                    R/W   ---xxxxx --------      (0: Palette select)
-                    R/W   -------- xxxxxxxx      (0: Tile index)
-                    R/W   xxxxxxxx --------      (1: X position)
-                    R/W   -------- xxxxxxxx      (1: Y position)
-    800000-8007FF   R/W   xxxxxxxx xxxxxxxx   Playfield RAM (32x32 tiles)
-                    R/W   x------- --------      (Tile index MSB)
-                    R/W   --xxxxxx --------      (Palette select)
-                    R/W   -------- xxxxxxxx      (Tile index LSBs)
-    900000-9001FF   R/W   -------- ----xxxx   NVRAM
-    940000-940007   R     -------- xxxxxxxx   Analog input read
-    944000-944007     W   -------- --------   Analog input select
-    948000          R     -------- xxxxxxxx   Digital inputs
-                    R     -------- x-------      (Self test)
-                    R     -------- -x------      (Player 2 throw)
-                    R     -------- --x-----      (Player 1 throw)
-                    R     -------- ---x----      (Aux coin)
-                    R     -------- ----x---      (2 player start)
-                    R     -------- -----x--      (1 player start)
-                    R     -------- ------x-      (Right coin)
-                    R     -------- -------x      (Left coin)
-    948000            W   -------- xxxxxxxx   Digital outputs
-                      W   -------- x-------      (Right coin counter)
-                      W   -------- -x------      (Left coin counter)
-                      W   -------- --x-----      (LED 2)
-                      W   -------- ---x----      (LED 1)
-                      W   -------- ----x---      (INT2 reset)
-                      W   -------- -----x--      (INT1 reset)
-                      W   -------- ------x-      (Update)
-                      W   -------- -------x      (Playfield flip)
-    94C000            W   -------- --------   Unknown
-    950000-9501FF     W   -------- xxxxxxxx   Palette RAM (256 entries)
-                      W   -------- xx------      (Blue)
-                      W   -------- --xxx---      (Green)
-                      W   -------- -----xxx      (Red)
-    954000            W   -------- --------   NVRAM recall
-    958000            W   -------- --------   Watchdog
-    A40000-A4001F   R/W   -------- xxxxxxxx   POKEY 2
-    A80000-A8001F   R/W   -------- xxxxxxxx   POKEY 1
-    AC0000-AC001F   R/W   -------- xxxxxxxx   POKEY 3
-    ========================================================================
-    Interrupts:
-        IRQ1 = 32V
-        IRQ2 = VBLANK
-    ========================================================================
-
-
-***************************************************************************/
+/*
+ * Atari Food Fight hardware
+ *
+ * driver by Aaron Giles
+ *
+ * Games supported:
+ *     * Food Fight
+ *
+ * Known bugs:
+ *     * none at this time
+ *
+ * Memory map
+ *
+ * MAIN CPU
+ * 000000-00FFFF   R     xxxxxxxx xxxxxxxx   Program ROM
+ * 014000-01BFFF   R/W   xxxxxxxx xxxxxxxx   Program RAM
+ * 01C000-01CFFF   R/W   xxxxxxxx xxxxxxxx   Motion object RAM (1024 entries x 2 words)
+ *                 R/W   x------- --------      (0: Horizontal flip)
+ *                 R/W   -x------ --------      (0: Vertical flip)
+ *                 R/W   ---xxxxx --------      (0: Palette select)
+ *                 R/W   -------- xxxxxxxx      (0: Tile index)
+ *                 R/W   xxxxxxxx --------      (1: X position)
+ *                 R/W   -------- xxxxxxxx      (1: Y position)
+ * 800000-8007FF   R/W   xxxxxxxx xxxxxxxx   Playfield RAM (32x32 tiles)
+ *                 R/W   x------- --------      (Tile index MSB)
+ *                 R/W   --xxxxxx --------      (Palette select)
+ *                 R/W   -------- xxxxxxxx      (Tile index LSBs)
+ * 900000-9001FF   R/W   -------- ----xxxx   NVRAM
+ * 940000-940007   R     -------- xxxxxxxx   Analog input read
+ * 944000-944007     W   -------- --------   Analog input select
+ * 948000          R     -------- xxxxxxxx   Digital inputs
+ *                 R     -------- x-------      (Self test)
+ *                 R     -------- -x------      (Player 2 throw)
+ *                 R     -------- --x-----      (Player 1 throw)
+ *                 R     -------- ---x----      (Aux coin)
+ *                 R     -------- ----x---      (2 player start)
+ *                 R     -------- -----x--      (1 player start)
+ *                 R     -------- ------x-      (Right coin)
+ *                 R     -------- -------x      (Left coin)
+ * 948000            W   -------- xxxxxxxx   Digital outputs
+ *                   W   -------- x-------      (Right coin counter)
+ *                   W   -------- -x------      (Left coin counter)
+ *                   W   -------- --x-----      (LED 2)
+ *                   W   -------- ---x----      (LED 1)
+ *                   W   -------- ----x---      (INT2 reset)
+ *                   W   -------- -----x--      (INT1 reset)
+ *                   W   -------- ------x-      (Update)
+ *                   W   -------- -------x      (Playfield flip)
+ * 94C000            W   -------- --------   Unknown
+ * 950000-9501FF     W   -------- xxxxxxxx   Palette RAM (256 entries)
+ *                   W   -------- xx------      (Blue)
+ *                   W   -------- --xxx---      (Green)
+ *                   W   -------- -----xxx      (Red)
+ * 954000            W   -------- --------   NVRAM recall
+ * 958000            W   -------- --------   Watchdog
+ * A40000-A4001F   R/W   -------- xxxxxxxx   POKEY 2
+ * A80000-A8001F   R/W   -------- xxxxxxxx   POKEY 1
+ * AC0000-AC001F   R/W   -------- xxxxxxxx   POKEY 3
+ * Interrupts:
+ *     IRQ1 = 32V
+ *     IRQ2 = VBLANK
+ */
 
 
 #include "driver.h"
@@ -82,21 +71,9 @@
 
 
 
-/*************************************
- *
- *  Statics
- *
- *************************************/
-
 static UINT8 whichport = 0;
 
 
-
-/*************************************
- *
- *  NVRAM
- *
- *************************************/
 
 static READ16_HANDLER( nvram_r )
 {
@@ -104,12 +81,6 @@ static READ16_HANDLER( nvram_r )
 }
 
 
-
-/*************************************
- *
- *  Interrupts
- *
- *************************************/
 
 static void update_interrupts(void)
 {
@@ -143,12 +114,6 @@ static MACHINE_RESET( foodf )
 
 
 
-/*************************************
- *
- *  Digital outputs
- *
- *************************************/
-
 static WRITE16_HANDLER( digital_w )
 {
 	if (ACCESSING_LSB)
@@ -167,12 +132,6 @@ static WRITE16_HANDLER( digital_w )
 
 
 
-/*************************************
- *
- *  Analog inputs
- *
- *************************************/
-
 static READ16_HANDLER( analog_r )
 {
 	return readinputport(whichport);
@@ -186,12 +145,6 @@ static WRITE16_HANDLER( analog_w )
 
 
 
-/*************************************
- *
- *  POKEY I/O
- *
- *************************************/
-
 static READ16_HANDLER( pokey1_word_r ) { return pokey1_r(offset); }
 static READ16_HANDLER( pokey2_word_r ) { return pokey2_r(offset); }
 static READ16_HANDLER( pokey3_word_r ) { return pokey3_r(offset); }
@@ -201,12 +154,6 @@ static WRITE16_HANDLER( pokey2_word_w ) { if (ACCESSING_LSB) pokey2_w(offset, da
 static WRITE16_HANDLER( pokey3_word_w ) { if (ACCESSING_LSB) pokey3_w(offset, data & 0xff); }
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x00ffff) AM_ROM
@@ -227,12 +174,6 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( foodf )
 	PORT_START	/* IN0 */
@@ -281,12 +222,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
-
 static const gfx_layout charlayout =
 {
 	8,8,
@@ -320,12 +255,6 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 
-/*************************************
- *
- *  Sound definitions
- *
- *************************************/
-
 static READ8_HANDLER( pot_r )
 {
 	return (readinputport(5) >> offset) << 7;
@@ -337,12 +266,6 @@ static struct POKEYinterface pokey_interface =
 };
 
 
-
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
 
 static MACHINE_DRIVER_START( foodf )
 
@@ -382,12 +305,6 @@ static MACHINE_DRIVER_START( foodf )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
 
 ROM_START( foodf )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for 68000 code */
@@ -449,12 +366,6 @@ ROM_START( foodfc )
 ROM_END
 
 
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME( 1982, foodf,  0,     foodf, foodf, 0, ROT0, "Atari", "Food Fight (rev 3)", 0 )
 GAME( 1982, foodf2, foodf, foodf, foodf, 0, ROT0, "Atari", "Food Fight (rev 2)", 0 )

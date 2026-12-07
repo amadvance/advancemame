@@ -1,29 +1,29 @@
 // license:BSD-3-Clause
 // copyright-holders:Mariusz Wojcieszek, hap
 /*
-    Penguin Adventure bootleg (tagged 'Screen', 1988)
-    Original release was on MSX, by Konami in 1986. There is no official arcade release of this game.
-
-    This seems to be the MSX version hacked to run on cheap Korean(?) bootleg hardware.
-    Bosses are at wrong stages when compared to the original, probably to make the game more
-    difficult early on. This is also the cause of some gfx glitches when reaching a boss.
-
-    Basic components include.....
-    Z80 @ 3.579533MHz [10.7386/3]
-    TMS9128 @ 10.7386MHz
-    AY-3-8910 @ 1.789766MHz [10.7386/6]
-    8255
-    4416 RAM x2
-    4164 RAM x8
-    10.7386 XTAL
-    10 position DIPSW
-    NOTE! switches 1, 3 & 5 must be ON or the game will not boot.
-
-    TODO:
-    - pengadvb: add dipswitch
-    - pengadvb: A timer apparently expires when beating stage 4 (signalled by a long beeping sound).
-      Player needs to insert another credit and press start button (?) in order to continue.
-*/
+ * Penguin Adventure bootleg (tagged 'Screen', 1988)
+ * Original release was on MSX, by Konami in 1986. There is no official arcade release of this game.
+ *
+ * This seems to be the MSX version hacked to run on cheap Korean(?) bootleg hardware.
+ * Bosses are at wrong stages when compared to the original, probably to make the game more
+ * difficult early on. This is also the cause of some gfx glitches when reaching a boss.
+ *
+ * Basic components include.....
+ * Z80 @ 3.579533MHz [10.7386/3]
+ * TMS9128 @ 10.7386MHz
+ * AY-3-8910 @ 1.789766MHz [10.7386/6]
+ * 8255
+ * 4416 RAM x2
+ * 4164 RAM x8
+ * 10.7386 XTAL
+ * 10 position DIPSW
+ * NOTE! switches 1, 3 & 5 must be ON or the game will not boot.
+ *
+ * TODO:
+ * - pengadvb: add dipswitch
+ * - pengadvb: A timer apparently expires when beating stage 4 (signalled by a long beeping sound).
+ *   Player needs to insert another credit and press start button (?) in order to continue.
+ */
 
 #include "driver.h"
 #include "vidhrdw/tms9928a.h"

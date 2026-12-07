@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi
-/***************************************************************************
-
-    Kyugo hardware games
-
-***************************************************************************/
+/*
+ * Kyugo hardware games
+ */
 
 #include "driver.h"
 #include "kyugo.h"
@@ -27,12 +25,6 @@ static int flipscreen;
 static const UINT8 *color_codes;
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_fg_tile_info(int tile_index)
 {
 	int code = kyugo_fgvideoram[tile_index];
@@ -54,12 +46,6 @@ static void get_bg_tile_info(int tile_index)
 }
 
 
-/*************************************
- *
- *  Video system start
- *
- *************************************/
-
 VIDEO_START( kyugo )
 {
 	color_codes = memory_region(REGION_PROMS) + 0x300;
@@ -79,12 +65,6 @@ VIDEO_START( kyugo )
 	return 0;
 }
 
-
-/*************************************
- *
- *  Memory handlers
- *
- *************************************/
 
 WRITE8_HANDLER( kyugo_fgvideoram_w )
 {
@@ -118,7 +98,7 @@ WRITE8_HANDLER( kyugo_bgattribram_w )
 
 READ8_HANDLER( kyugo_spriteram_2_r )
 {
-	// only the lower nibble is connected
+	/* only the lower nibble is connected */
 	return kyugo_spriteram_2[offset] | 0xf0;
 }
 
@@ -171,12 +151,6 @@ WRITE8_HANDLER( kyugo_flipscreen_w )
 	}
 }
 
-
-/*************************************
- *
- *  Video update
- *
- *************************************/
 
 static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 {

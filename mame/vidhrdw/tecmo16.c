@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Hau, Nicola Salmoria
-/******************************************************************************
-
-  Ganbare Ginkun  (Japan)  (c)1995 TECMO
-  Final StarForce (US)     (c)1992 TECMO
-  Riot            (Japan)  (c)1992 NMK
-
-  Based on sprite drivers from vidhrdw/wc90.c by Ernesto Corvi (ernesto@imagina.com)
-
-******************************************************************************/
+/*
+ * Ganbare Ginkun  (Japan)  (c)1995 TECMO
+ * Final StarForce (US)     (c)1992 TECMO
+ * Riot            (Japan)  (c)1992 NMK
+ *
+ * Based on sprite drivers from vidhrdw/wc90.c by Ernesto Corvi (ernesto@imagina.com)
+ */
 
 #include "driver.h"
 
@@ -22,8 +20,6 @@ static tilemap *fg_tilemap,*bg_tilemap,*tx_tilemap;
 static mame_bitmap *sprite_bitmap, *tile_bitmap_bg, *tile_bitmap_fg;
 
 static int flipscreen, game_is_riot;
-
-/******************************************************************************/
 
 static void fg_get_tile_info(int tile_index)
 {
@@ -61,8 +57,6 @@ static void tx_get_tile_info(int tile_index)
 			tile >> 12,
 			0);
 }
-
-/******************************************************************************/
 
 VIDEO_START( fstarfrc )
 {
@@ -160,8 +154,6 @@ VIDEO_START( riot )
 	return 0;
 }
 
-/******************************************************************************/
-
 WRITE16_HANDLER( tecmo16_videoram_w )
 {
 	int oldword = tecmo16_videoram[offset];
@@ -209,8 +201,6 @@ WRITE16_HANDLER( tecmo16_flipscreen_w )
 	flip_screen_set(flipscreen);
 }
 
-/******************************************************************************/
-
 WRITE16_HANDLER( tecmo16_scroll_x_w )
 {
 	static UINT16 scroll;
@@ -253,9 +243,9 @@ WRITE16_HANDLER( tecmo16_scroll_char_y_w )
 	tilemap_set_scrolly(tx_tilemap,0,scroll-16);
 }
 
-/******************************************************************************/
-
-/* mix & blend the paletted 16-bit tile and sprite bitmaps into an RGB 32-bit bitmap */
+/**
+ * Mix & blend the paletted 16-bit tile and sprite bitmaps into an RGB 32-bit bitmap
+ */
 static void blendbitmaps(
 		mame_bitmap *dest,mame_bitmap *src1,mame_bitmap *src2,mame_bitmap *src3,
 		int sx,int sy,const rectangle *clip)
@@ -525,8 +515,6 @@ static void draw_sprites(mame_bitmap *bitmap_bg, mame_bitmap *bitmap_fg, mame_bi
 	}
 }
 
-/******************************************************************************/
-
 VIDEO_UPDATE( tecmo16 )
 {
 	fillbitmap(priority_bitmap,0,cliprect);
@@ -538,8 +526,10 @@ VIDEO_UPDATE( tecmo16 )
 	/* draw tilemaps into a 16-bit bitmap */
 	tilemap_draw(tile_bitmap_bg, cliprect,bg_tilemap, 0, 1);
 	tilemap_draw(tile_bitmap_fg, cliprect,fg_tilemap, 0, 2);
-	/* draw the blended tiles at a lower priority
-       so sprites covered by them will still be drawn */
+	/*
+	 * draw the blended tiles at a lower priority
+	 * so sprites covered by them will still be drawn
+	 */
 	tilemap_draw(tile_bitmap_fg, cliprect,fg_tilemap, 1, 0);
 	tilemap_draw(tile_bitmap_fg, cliprect,tx_tilemap, 0, 4);
 

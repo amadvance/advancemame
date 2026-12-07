@@ -1,36 +1,31 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese, Pierpaolo Prazzoli
-/*****************************************************************************************
-
- Speed Attack video hardware emulation
-
-*****************************************************************************************/
+/*
+ * Speed Attack video hardware emulation
+ */
 #include "driver.h"
 
 static tilemap *bg_tilemap;
 
-/*
-
-Color prom dump(only 0x00-0x10 range has valid data)
-0:---- ---- 0x00 Black
-1:---- -x-- 0x04
-2:---- -xxx 0x07
-3:x-x- -xxx 0xa7
-4:--x- x--- 0x28
-5:xxxx x--- 0xf8
-6:--xx xxxx 0x3f
-7:xxxx xxxx 0xff White
-8:x--- -x-- 0x84
-9:x-x- xx-x 0xad
-a:--x- -x-x 0x25
-b:-xxx xxx- 0x7e
-c:--x- xxxx 0x2f
-d:xx-- ---- 0xc0
-e:--xx -xx- 0x36
-f:xxx- x--- 0xe8
-
-*/
-
+/**
+ * Color prom dump(only 0x00-0x10 range has valid data)
+ * 0:---- ---- 0x00 Black
+ * 1:---- -x-- 0x04
+ * 2:---- -xxx 0x07
+ * 3:x-x- -xxx 0xa7
+ * 4:--x- x--- 0x28
+ * 5:xxxx x--- 0xf8
+ * 6:--xx xxxx 0x3f
+ * 7:xxxx xxxx 0xff White
+ * 8:x--- -x-- 0x84
+ * 9:x-x- xx-x 0xad
+ * a:--x- -x-x 0x25
+ * b:-xxx xxx- 0x7e
+ * c:--x- xxxx 0x2f
+ * d:xx-- ---- 0xc0
+ * e:--xx -xx- 0x36
+ * f:xxx- x--- 0xe8
+ */
 PALETTE_INIT( speedatk )
 {
 	int i;

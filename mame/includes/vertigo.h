@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mathis Rosenhauer
-/*************************************************************************
-
-    Exidy Vertigo hardware
-
-*************************************************************************/
-
-/*----------- defined in machine/vertigo.c -----------*/
+/*
+ * Exidy Vertigo hardware
+ */
 
 READ16_HANDLER( vertigo_io_convert );
 READ16_HANDLER( vertigo_io_adc );
@@ -18,8 +14,6 @@ WRITE16_HANDLER( vertigo_wsot_w );
 
 INTERRUPT_GEN( vertigo_interrupt );
 MACHINE_RESET( vertigo );
-
-/*----------- defined in vidhrdw/vertigo.c -----------*/
 
 extern UINT16 *vertigo_vectorram;
 

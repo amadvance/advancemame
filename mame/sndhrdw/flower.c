@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese
-/***************************************************************************
-
-    Flower custom sound chip
-
-***************************************************************************/
+/*
+ * Flower custom sound chip
+ */
 
 #include "driver.h"
 #include "streams.h"
@@ -181,7 +179,7 @@ WRITE8_HANDLER( flower_sound1_w )
 			break;
 
 		case 5:
-			// unk_w
+			/* unk_w */
 			break;
 
 		case 7:

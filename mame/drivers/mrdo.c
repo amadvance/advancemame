@@ -1,18 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Mr Do!
-
-driver by Nicola Salmoria
-
-
-Video clock: XTAL = 19.6 MHz
-Horizontal video frequency: HSYNC = XTAL/4/312 = 15.7051282051 kHz
-Video frequency: VSYNC = HSYNC/262 = 59.94323742 Hz
-VBlank duration: 1/VSYNC * (70/262) = 4457 us
-
-***************************************************************************/
+/*
+ * Mr Do!
+ *
+ * driver by Nicola Salmoria
+ *
+ * Video clock: XTAL = 19.6 MHz
+ * Horizontal video frequency: HSYNC = XTAL/4/312 = 15.7051282051 kHz
+ * Video frequency: VSYNC = HSYNC/262 = 59.94323742 Hz
+ * VBlank duration: 1/VSYNC * (70/262) = 4457 us
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -34,7 +31,9 @@ VIDEO_UPDATE( mrdo );
 
 
 /* this looks like some kind of protection. The game doesn't clear the screen */
-/* if a read from this address doesn't return the value it expects. */
+/**
+ * If a read from this address doesn't return the value it expects.
+ */
 READ8_HANDLER( mrdo_SECRE_r )
 {
 	unsigned char *RAM = memory_region(REGION_CPU1);
@@ -212,12 +211,6 @@ static MACHINE_DRIVER_START( mrdo )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( mrdo )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */

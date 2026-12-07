@@ -1,31 +1,29 @@
 // license:BSD-3-Clause
 // copyright-holders:Alex Pasadyn, Zsolt Vasvari, Ernesto Corvi, Aaron Giles
-/*************************************************************************
-
-    Williams/Midway Y/Z-unit system
-
-    driver by Alex Pasadyn, Zsolt Vasvari, Kurt Mahan, Ernesto Corvi,
-    and Aaron Giles
-
-    Games supported:
-        * Narc
-        * Trog (prototype and release versions)
-        * Strike Force
-        * Smash TV
-        * Hi Impact Football
-        * Super Hi Impact
-        * Terminator 2
-        * Mortal Kombat (Y-unit versions)
-        * Total Carnage
-
-    Known bugs:
-        * when the Porsche spins in Narc, the wheels are missing for
-            a single frame (may be an original bug)
-        * Terminator 2 freezes while playing the movies after destroying
-            skynet. Currently we have a hack in which prevents the freeze,
-            but we really should eventually figure it out for real
-
-**************************************************************************/
+/*
+ * Williams/Midway Y/Z-unit system
+ *
+ * driver by Alex Pasadyn, Zsolt Vasvari, Kurt Mahan, Ernesto Corvi,
+ * and Aaron Giles
+ *
+ * Games supported:
+ *     * Narc
+ *     * Trog (prototype and release versions)
+ *     * Strike Force
+ *     * Smash TV
+ *     * Hi Impact Football
+ *     * Super Hi Impact
+ *     * Terminator 2
+ *     * Mortal Kombat (Y-unit versions)
+ *     * Total Carnage
+ *
+ * Known bugs:
+ *     * when the Porsche spins in Narc, the wheels are missing for
+ *         a single frame (may be an original bug)
+ *     * Terminator 2 freezes while playing the movies after destroying
+ *         skynet. Currently we have a hack in which prevents the freeze,
+ *         but we really should eventually figure it out for real
+ */
 
 #include "driver.h"
 #include "cpu/tms34010/tms34010.h"
@@ -35,12 +33,6 @@
 
 
 
-/*************************************
- *
- *  Yawdim sound banking
- *
- *************************************/
-
 static WRITE8_HANDLER( yawdim_oki_bank_w )
 {
 	if (data & 4)
@@ -48,12 +40,6 @@ static WRITE8_HANDLER( yawdim_oki_bank_w )
 }
 
 
-
-/*************************************
- *
- *  CMOS read/write
- *
- *************************************/
 
 static NVRAM_HANDLER( midyunit )
 {
@@ -66,12 +52,6 @@ static NVRAM_HANDLER( midyunit )
 }
 
 
-
-/*************************************
- *
- *  Memory maps
- *
- *************************************/
 
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x00000000, 0x001fffff) AM_READWRITE(midyunit_vram_r, midyunit_vram_w)
@@ -98,12 +78,6 @@ static ADDRESS_MAP_START( yawdim_sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Input ports
- *
- *************************************/
 
 INPUT_PORTS_START( narc )
 	PORT_START
@@ -142,7 +116,7 @@ INPUT_PORTS_START( narc )
 	PORT_DIPSETTING(      0xc000, DEF_STR( English ) )
 	PORT_DIPSETTING(      0x8000, DEF_STR( French ) )
 	PORT_DIPSETTING(      0x4000, DEF_STR( German ) )
-//  PORT_DIPSETTING(      0x0000, DEF_STR( Unknown ) )
+/* PORT_DIPSETTING(      0x0000, DEF_STR( Unknown ) ) */
 
 	PORT_START
 	PORT_BIT( 0xffff, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -241,7 +215,7 @@ INPUT_PORTS_START( trog )
 	PORT_DIPSETTING(      0xc000, DEF_STR( USA ) )
 	PORT_DIPSETTING(      0x8000, DEF_STR( French ) )
 	PORT_DIPSETTING(      0x4000, DEF_STR( German ) )
-//  PORT_DIPSETTING(      0x0000, DEF_STR( Unused ))
+/* PORT_DIPSETTING(      0x0000, DEF_STR( Unused )) */
 
 	PORT_START
 	PORT_BIT( 0xffff, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -544,8 +518,10 @@ INPUT_PORTS_START( smashtv )
 	PORT_DIPNAME( 0x8000, 0x8000, DEF_STR( Service_Mode ))
 	PORT_DIPSETTING(      0x8000, DEF_STR( Off ))
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ))
-/*  I cannot figure out how to enable dip coinage
-Does the Rotary Joystick Dip do anything?  */
+/*
+ * I cannot figure out how to enable dip coinage
+ * Does the Rotary Joystick Dip do anything?
+ */
 
 	PORT_START
 	PORT_BIT( 0xffff, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -787,7 +763,7 @@ INPUT_PORTS_START( mkla2 )
 	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_PLAYER(1)
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_BUTTON6 ) PORT_PLAYER(1)
-	//There should be an additional block button for player 2, but I coudn't find it.
+	/* There should be an additional block button for player 2, but I coudn't find it. */
 
 	PORT_START
 	PORT_BIT( 0xffff, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -879,7 +855,7 @@ INPUT_PORTS_START( mkla4 )
 	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_PLAYER(1)
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_BUTTON6 ) PORT_PLAYER(1)
-	//There should be an additional block button for player 2, but I coudn't find it.
+	/* There should be an additional block button for player 2, but I coudn't find it. */
 
 	PORT_START
 	PORT_BIT( 0xffff, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -1013,7 +989,7 @@ INPUT_PORTS_START( term2 )
 	PORT_DIPSETTING(      0xc000, DEF_STR( USA ) )
 	PORT_DIPSETTING(      0x8000, DEF_STR( French ) )
 	PORT_DIPSETTING(      0x4000, DEF_STR( German ) )
-//  PORT_DIPSETTING(      0x0000, DEF_STR( Unused ))
+/* PORT_DIPSETTING(      0x0000, DEF_STR( Unused )) */
 
 	PORT_START
 	PORT_BIT( 0xffff, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -1098,11 +1074,13 @@ INPUT_PORTS_START( totcarn )
 	PORT_DIPSETTING(      0x0007, "Finland" )
 	PORT_DIPSETTING(      0x0006, "Norway" )
 	PORT_DIPSETTING(      0x0005, "Denmark" )
-//  PORT_DIPSETTING(      0x0004, DEF_STR( Unused ))
-//  PORT_DIPSETTING(      0x0003, DEF_STR( Unused ))
-//  PORT_DIPSETTING(      0x0002, DEF_STR( Unused ))
-//  PORT_DIPSETTING(      0x0001, DEF_STR( Unused ))
-//  PORT_DIPSETTING(      0x0000, DEF_STR( Unused ))
+/*
+ * PORT_DIPSETTING(      0x0004, DEF_STR( Unused ))
+ * PORT_DIPSETTING(      0x0003, DEF_STR( Unused ))
+ * PORT_DIPSETTING(      0x0002, DEF_STR( Unused ))
+ * PORT_DIPSETTING(      0x0001, DEF_STR( Unused ))
+ * PORT_DIPSETTING(      0x0000, DEF_STR( Unused ))
+ */
 	PORT_DIPNAME( 0x0020, 0x0020, DEF_STR( Unknown ))
 	PORT_DIPSETTING(      0x0020, DEF_STR( Off ))
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ))
@@ -1146,12 +1124,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  34010 configuration
- *
- *************************************/
-
 static struct tms34010_config tms_config =
 {
 	0,								/* halt on reset */
@@ -1163,12 +1135,6 @@ static struct tms34010_config tms_config =
 };
 
 
-
-/*************************************
- *
- *  Z-unit machine driver
- *
- *************************************/
 
 #define COMPUTED_VBLANK(yvis, ytotal, fps) ((1000000 * (ytotal - yvis)) / (fps * ytotal))
 
@@ -1199,12 +1165,6 @@ static MACHINE_DRIVER_START( zunit )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  Y-unit machine drivers
- *
- *************************************/
 
 static MACHINE_DRIVER_START( yunit_core )
 
@@ -1287,20 +1247,20 @@ MACHINE_DRIVER_END
 
 
 /*
-    individual machine drivers with tweaked areas and VBLANK timing
-    based on these video params:
-
-              VERTICAL                   HORIZONTAL
-    Narc:     001B-01AB / 01B0 (400)     003D-013D / 0150 (512)
-    Trog:     0014-0114 / 0120 (256)     002D-00F3 / 00FC (396)
-    Strkforc: 0014-0113 / 0120 (255)     002D-00F5 / 00FC (400)
-    Smashtv:  0014-0114 / 0120 (256)     002D-00FA / 00FC (410)
-    Hiimpact: 0014-0114 / 0120 (256)     002D-00F3 / 00FC (396)
-    Shimpact: 0014-0114 / 0120 (256)     002D-00F3 / 00FC (396)
-    Term2:    0014-0113 / 0120 (255)     002D-00F7 / 00FC (404)
-    MK:       0014-0112 / 0120 (254)     002D-00F5 / 00FC (400)
-    Totcarn:  0014-0114 / 0120 (256)     0032-00FA / 00FC (400)
-*/
+ * individual machine drivers with tweaked areas and VBLANK timing
+ * based on these video params:
+ *
+ *           VERTICAL                   HORIZONTAL
+ * Narc:     001B-01AB / 01B0 (400)     003D-013D / 0150 (512)
+ * Trog:     0014-0114 / 0120 (256)     002D-00F3 / 00FC (396)
+ * Strkforc: 0014-0113 / 0120 (255)     002D-00F5 / 00FC (400)
+ * Smashtv:  0014-0114 / 0120 (256)     002D-00FA / 00FC (410)
+ * Hiimpact: 0014-0114 / 0120 (256)     002D-00F3 / 00FC (396)
+ * Shimpact: 0014-0114 / 0120 (256)     002D-00F3 / 00FC (396)
+ * Term2:    0014-0113 / 0120 (255)     002D-00F7 / 00FC (404)
+ * MK:       0014-0112 / 0120 (254)     002D-00F5 / 00FC (400)
+ * Totcarn:  0014-0114 / 0120 (256)     0032-00FA / 00FC (400)
+ */
 
 
 static MACHINE_DRIVER_START( trog )
@@ -1335,7 +1295,7 @@ static MACHINE_DRIVER_START( term2 )
 	MDRV_IMPORT_FROM(yunit_adpcm)
 	MDRV_VBLANK_DURATION(COMPUTED_VBLANK(255, 288, MKLA5_FPS))
 	MDRV_VISIBLE_AREA(0, 399, 0, 255)
-//  MDRV_VISIBLE_AREA(0, 403, 0, 254)
+/* MDRV_VISIBLE_AREA(0, 403, 0, 254) */
 MACHINE_DRIVER_END
 
 
@@ -1353,12 +1313,6 @@ static MACHINE_DRIVER_START( totcarn )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( narc )
 	ROM_REGION( 0x90000, REGION_CPU2, 0 )	/* sound CPU */
@@ -2347,12 +2301,6 @@ ROM_START( totcarnp )
 ROM_END
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1988, narc,     0,       zunit,    narc,    narc,     ROT0, "Williams", "Narc (rev 7.00)", 0 )
 GAME( 1988, narc3,    narc,    zunit,    narc,    narc,     ROT0, "Williams", "Narc (rev 3.20)", 0 )

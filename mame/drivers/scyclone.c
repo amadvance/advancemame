@@ -1,43 +1,41 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
 /*
-    Space Cyclone
-
-    3 board stack? - the PCB pictures make it very difficult to figure much out
-
-    seems a bit like 8080bw hardware but with extra sprites and a Z80 cpu?
-    maybe an evolution of Polaris etc.?
-
-
-    there's an MB14241 near the Sprite ROM
-
-    1x 8DSW, 1x 4DSW
-
-    there are 11 HM4716AP RAM chips near the main CPU (1 is unmarked, could be different?)
-    HM4716AP is 16384 * 1-bit (2048 [0x800] bytes)
-
-    1bpp of video needs 0x3800 bytes
-
-    1bpp video would need 4 of these (with 0x400 bytes leftover)
-    2bpp video would need 7 of these
-    3bpp video would need 11 of these (with 0x400 bytes leftover)
-    mainram is 0x400 bytes (so the leftover in above calc?)
-
-
-    Notes:
-
-    (to check on hardware)
-    The stars scroll backwards when in cocktail mode, the direction changes when the screen
-    is flipped but is still reversed compared to upright.  We would have no way of knowing
-    if we're in cocktail mode without checking the dipswitch, so I think this is a game bug.
-
-    Furthermore, the game seems to set what I believe to be the 'flipscreen' bit for player 2
-    even when in 'upright' mode, so it's possible this romset was only really made for a
-    cocktail table?
-
-    The speech chip is unknown, it seems like it's some sort of 1-bit delta modulation.
-    Probably HC55516 or something similar.
-*/
+ * Space Cyclone
+ *
+ * 3 board stack? - the PCB pictures make it very difficult to figure much out
+ *
+ * seems a bit like 8080bw hardware but with extra sprites and a Z80 cpu?
+ * maybe an evolution of Polaris etc.?
+ *
+ * there's an MB14241 near the Sprite ROM
+ *
+ * 1x 8DSW, 1x 4DSW
+ *
+ * there are 11 HM4716AP RAM chips near the main CPU (1 is unmarked, could be different?)
+ * HM4716AP is 16384 * 1-bit (2048 [0x800] bytes)
+ *
+ * 1bpp of video needs 0x3800 bytes
+ *
+ * 1bpp video would need 4 of these (with 0x400 bytes leftover)
+ * 2bpp video would need 7 of these
+ * 3bpp video would need 11 of these (with 0x400 bytes leftover)
+ * mainram is 0x400 bytes (so the leftover in above calc?)
+ *
+ * Notes:
+ *
+ * (to check on hardware)
+ * The stars scroll backwards when in cocktail mode, the direction changes when the screen
+ * is flipped but is still reversed compared to upright.  We would have no way of knowing
+ * if we're in cocktail mode without checking the dipswitch, so I think this is a game bug.
+ *
+ * Furthermore, the game seems to set what I believe to be the 'flipscreen' bit for player 2
+ * even when in 'upright' mode, so it's possible this romset was only really made for a
+ * cocktail table?
+ *
+ * The speech chip is unknown, it seems like it's some sort of 1-bit delta modulation.
+ * Probably HC55516 or something similar.
+ */
 
 #include "driver.h"
 #include "sound/dac.h"
@@ -61,12 +59,6 @@ static UINT8 speech_data;
 static UINT16 shift_data;
 static UINT8 shift_count;
 
-
-/***************************************************************************
-
-  Video hardware
-
-***************************************************************************/
 
 static PALETTE_INIT( scyclone )
 {
@@ -178,12 +170,6 @@ static VIDEO_UPDATE( scyclone )
 }
 
 
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
-
 static READ8_HANDLER( vram_r )
 {
 	return vram[0][offset] | vram[1][offset] | vram[2][offset];
@@ -272,12 +258,6 @@ static INTERRUPT_GEN( main_irq )
 }
 
 
-/***************************************************************************
-
-  Sound hardware
-
-***************************************************************************/
-
 static WRITE8_HANDLER( snd_3001_w )
 {
 	soundlatch_clear_w(0, 0);
@@ -310,12 +290,6 @@ static INTERRUPT_GEN( sub_irq )
 	cpunum_set_input_line(1, 0, HOLD_LINE);
 }
 
-
-/***************************************************************************
-
-  Address maps
-
-***************************************************************************/
 
 static ADDRESS_MAP_START( scyclone_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x2fff) AM_ROM
@@ -357,12 +331,6 @@ static ADDRESS_MAP_START( scyclone_sub_iomap, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-
-  Input ports
-
-***************************************************************************/
 
 INPUT_PORTS_START( scyclone )
 	PORT_START	/* IN0 */
@@ -412,12 +380,6 @@ INPUT_PORTS_START( scyclone )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-
-  GFX Layouts
-
-***************************************************************************/
-
 static const gfx_layout tiles32x32_layout =
 {
 	32,32,
@@ -445,12 +407,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
-
-/***************************************************************************
-
-  Machine configs
-
-***************************************************************************/
 
 static MACHINE_DRIVER_START( scyclone )
 
@@ -489,12 +445,6 @@ static MACHINE_DRIVER_START( scyclone )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.40)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  ROM definitions
-
-***************************************************************************/
 
 ROM_START( scyclone )
 	ROM_REGION( 0x3000, REGION_CPU1, 0 )

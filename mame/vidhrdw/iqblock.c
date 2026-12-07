@@ -13,12 +13,6 @@ int iqblock_vidhrdw_type;
 static tilemap *bg_tilemap,*fg_tilemap;
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_bg_tile_info(int tile_index)
 {
 	int code = iqblock_bgvideoram[tile_index] + (iqblock_bgvideoram[tile_index + 0x800] << 8);
@@ -41,12 +35,9 @@ static void get_fg_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( iqblock )
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,     8, 8,64,32);
@@ -62,12 +53,6 @@ VIDEO_START( iqblock )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( iqblock_fgvideoram_w )
 {
@@ -92,12 +77,6 @@ WRITE8_HANDLER( iqblock_fgscroll_w )
 }
 
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 VIDEO_UPDATE( iqblock )
 {

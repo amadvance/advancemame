@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/* IBM/Motorola PowerPC 4xx/6xx Emulator */
+/*
+ * IBM/Motorola PowerPC 4xx/6xx Emulator
+ */
 
 #include <setjmp.h>
 #include <stddef.h>
@@ -61,7 +63,7 @@ void ppc403_spu_w(UINT32 a, UINT8 d);
 #define DEC				(ppc.dec)
 
 
-// Stuff added for the 6xx
+/* Stuff added for the 6xx */
 #define FPR(x)			(ppc.fpr[x])
 #define FM				((op >> 17) & 0xFF)
 #define SPRF			(((op >> 6) & 0x3E0) | ((op >> 16) & 0x1F))
@@ -242,7 +244,7 @@ typedef struct {
 	int (*irq_callback)(int irqline);
 
 
-	// STUFF added for the 6xx series
+	/* STUFF added for the 6xx series */
 	UINT32 dec, dec_frac;
 	UINT32 fpscr;
 
@@ -310,8 +312,6 @@ static UINT32 ppc_rotate_mask[32][32];
 #define ROPCODE(pc)			cpu_readop32(pc)
 #define ROPCODE64(pc)		cpu_readop64(DWORD_XOR_BE(pc))
 
-/*********************************************************************/
-
 INLINE int IS_PPC602(void)
 {
 #if HAS_PPC602
@@ -338,8 +338,6 @@ INLINE int IS_PPC403(void)
 	return 0;
 #endif
 }
-
-/*********************************************************************/
 
 
 INLINE void SET_CR0(INT32 rd)
@@ -419,12 +417,12 @@ INLINE UINT64 ppc_read_timebase(void)
 		return ppc.tb + (cycles + ppc.tb_frac602) / (bus_freq_multiplier * 2);
 	if (IS_PPC603())
 	{
-		// timebase is incremented once every four core clock cycles, so adjust the cycles accordingly
+		/* timebase is incremented once every four core clock cycles, so adjust the cycles accordingly */
 		return ppc.tb + (cycles / 4);
 	}
 	else
 	{
-		// timebase is incremented once every core cycle on PPC403
+		/* timebase is incremented once every core cycle on PPC403 */
 		return ppc.tb + cycles;
 	}
 }
@@ -461,7 +459,7 @@ INLINE UINT32 read_decrementer(void)
 {
 	int cycles = ppc_dec_base_icount - ppc_icount;
 
-	// decrementer is decremented once every four bus clock cycles, so adjust the cycles accordingly
+	/* decrementer is decremented once every four bus clock cycles, so adjust the cycles accordingly */
 	return DEC - (cycles / (bus_freq_multiplier * 2));
 }
 
@@ -491,7 +489,7 @@ INLINE void write_decrementer(UINT32 value)
 
 	DEC = value;
 
-	// check if decrementer exception occurs during execution
+	/* check if decrementer exception occurs during execution */
 	if ((UINT32)(DEC - ppc_icount) > (UINT32)(DEC))
 	{
 		ppc_dec_trigger_cycle = ppc_icount - DEC;
@@ -501,8 +499,6 @@ INLINE void write_decrementer(UINT32 value)
 		ppc_dec_trigger_cycle = 0x7fffffff;
 	}
 }
-
-/*********************************************************************/
 
 #define SPR602_ESASRR 0x3db
 #define SPR602_SEBR 0x3de
@@ -541,12 +537,12 @@ INLINE void ppc_set_spr(int spr, UINT32 value)
 				return;
 
 			case SPR603E_TBL_W:
-			case SPR603E_TBL_R: // special 603e case
+			case SPR603E_TBL_R: /* special 603e case */
 				ppc_write_timebase_l(value);
 				return;
 
 			case SPR603E_TBU_R:
-			case SPR603E_TBU_W: // special 603e case
+			case SPR603E_TBU_W: /* special 603e case */
 				ppc_write_timebase_h(value);
 				return;
 
@@ -614,7 +610,7 @@ INLINE void ppc_set_spr(int spr, UINT32 value)
 			case SPR403_TBLO:		ppc_write_timebase_l(value); return;
 
 			case SPR403_TSR:
-				ppc.tsr &= ~value; // 1 clears, 0 does nothing
+				ppc.tsr &= ~value; /* 1 clears, 0 does nothing */
 				return;
 
 			case SPR403_TCR:
@@ -853,8 +849,6 @@ INLINE void ppc_exception(int exception_type)
 	longjmp(ppc.exception_jmpbuf, exception_type);
 }
 
-/***********************************************************************/
-
 static void (* optable19[1024])(UINT32);
 static void (* optable31[1024])(UINT32);
 static void (* optable59[1024])(UINT32);
@@ -878,13 +872,12 @@ static void (* optable[64])(UINT32);
 #include "ppc603.c"
 #endif
 
-/********************************************************************/
-
 #include "ppc_ops.c"
 #include "ppc_ops.h"
 
-/* Initialization and shutdown */
-
+/**
+ * Initialization and shutdown
+ */
 static void ppc_init_rotate_masks(void)
 {
 	int i,j;
@@ -946,7 +939,7 @@ void ppc_init(void)
 }
 
 
-// !!! probably should move this stuff elsewhere !!!
+/* !!! probably should move this stuff elsewhere !!! */
 #if HAS_PPC403
 static void ppc403_init(int index, int clock, const void *_config, int (*irqcallback)(int))
 {
@@ -965,7 +958,7 @@ static void ppc403_init(int index, int clock, const void *_config, int (*irqcall
 	optable31[131] = ppc_wrtee;
 	optable31[163] = ppc_wrteei;
 
-	// !!! why is rfci here !!!
+	/* !!! why is rfci here !!! */
 	optable19[51] = ppc_rfci;
 
 	ppc.spu.rx_timer = timer_alloc(ppc403_spu_rx_callback);
@@ -1291,8 +1284,6 @@ static void ppc_set_context(void *src)
 	change_pc(ppc.pc);
 }
 
-/*******************************************************************/
-
 /* Debugger definitions */
 
 static UINT8 ppc_reg_layout[] =
@@ -1352,10 +1343,6 @@ static UINT8 ppc603_reg_layout[] =
 	PPC_R14,		PPC_R30,		-1,
 	PPC_R15,		PPC_R31,		0
 };
-
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
 
 static void ppc_set_info(UINT32 state, union cpuinfo *info)
 {
@@ -1442,7 +1429,7 @@ void ppc_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(ppc);					break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 1;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -1512,7 +1499,7 @@ void ppc_get_info(UINT32 state, union cpuinfo *info)
 
 
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = ppc_get_context;		break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = ppc_set_context;		break;
 		case CPUINFO_PTR_BURN:							info->burn = NULL;						break;
@@ -1521,7 +1508,7 @@ void ppc_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = ppc_reg_layout;				break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = ppc_win_layout;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "PPC403"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "PowerPC"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;
@@ -1579,18 +1566,18 @@ void ppc403_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_LINES:					info->i = 8;							break;
 		case CPUINFO_INT_ENDIANNESS:					info->i = CPU_IS_BE;					break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = ppc403_set_info;		break;
 		case CPUINFO_PTR_INIT:							info->init = ppc403_init;				break;
 		case CPUINFO_PTR_RESET:							info->reset = ppc403_reset;				break;
 		case CPUINFO_PTR_EXIT:							info->exit = ppc403_exit;				break;
 		case CPUINFO_PTR_EXECUTE:						info->execute = ppc403_execute;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "PPC403"); break;
 
 		default:	ppc_get_info(state, info);		break;
@@ -1603,7 +1590,7 @@ void ppc603_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_LINES:					info->i = 5;				break;
 		case CPUINFO_INT_ENDIANNESS:					info->i = CPU_IS_BE;			break;
 
@@ -1613,7 +1600,7 @@ void ppc603_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_PAGE_SHIFT + ADDRESS_SPACE_PROGRAM: 	info->i = 17;					break;
 		case CPUINFO_INT_REGISTER + PPC_DEC:			info->i = read_decrementer(); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:					info->setinfo = ppc603_set_info;		break;
 		case CPUINFO_PTR_INIT:						info->init = ppc603_init;				break;
 		case CPUINFO_PTR_RESET:						info->reset = ppc603_reset;				break;
@@ -1625,7 +1612,7 @@ void ppc603_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = ppc603_reg_layout;				break;
 		case CPUINFO_PTR_TRANSLATE:						info->translate = ppc_translate_address_cb;	break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "PPC603"); break;
 		case CPUINFO_STR_REGISTER + PPC_DEC:			sprintf(info->s = cpuintrf_temp_str(), "DEC: %08X", read_decrementer()); break;
 
@@ -1654,14 +1641,14 @@ void ppc602_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_LINES:					info->i = 5;				break;
 		case CPUINFO_INT_ENDIANNESS:					info->i = CPU_IS_BE;			break;
 
 		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM:	info->i = 64;					break;
 		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM: info->i = 32;					break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:					info->setinfo = ppc602_set_info;		break;
 		case CPUINFO_PTR_INIT:						info->init = ppc602_init;				break;
 		case CPUINFO_PTR_RESET:						info->reset = ppc602_reset;				break;
@@ -1671,7 +1658,7 @@ void ppc602_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_WRITE:							info->write = ppc_write;				break;
 		case CPUINFO_PTR_READOP:						info->readop = ppc_readop;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "PPC602"); break;
 
 		default:	ppc_get_info(state, info);		break;

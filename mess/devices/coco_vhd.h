@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/***************************************************************************
-
-	coco_vhd.h
-
-	Color Computer Virtual Hard Drives
-
-***************************************************************************/
+/*
+ * Color Computer Virtual Hard Drives
+ */
 
 #ifndef COCOVHD_H
 #define COCOVHD_H

@@ -1,12 +1,8 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 #include "driver.h"
 static int tilebank=0;
 static int sprite_tilebase, sprite_ybase;

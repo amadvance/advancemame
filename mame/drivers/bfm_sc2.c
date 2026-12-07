@@ -1,140 +1,137 @@
 // license:BSD-3-Clause
 // copyright-holders:James Wallace
-/***************************************************************************
-
-  Bellfruit scorpion2/3 driver, (under heavy construction !!!)
-
-  07-03-2006: El Condor: Recoded to more accurately represent the hardware setup.
-  18-01-2006: Cleaned up for MAME inclusion
-  19-08-2005: Re-Animator
-
-Standard scorpion2 memorymap
-
-
-   hex     |r/w| D D D D D D D D |
- location  |   | 7 6 5 4 3 2 1 0 | function
------------+---+-----------------+-----------------------------------------
-0000-1FFF  |R/W| D D D D D D D D | RAM (8k) battery backed up
------------+---+-----------------+-----------------------------------------
-2000-20FF  | W | D D D D D D D D | Reel 1 + 2 stepper latch
------------+---+-----------------+-----------------------------------------
-2000       | R | D D D D D D D D | vfd status
------------+---+-----------------+-----------------------------------------
-2100-21FF  | W | D D D D D D D D | Reel 3 + 4 stepper latch
------------+---+-----------------+-----------------------------------------
-2200-22FF  | W | D D D D D D D D | Reel 5 + 6 stepper latch
------------+---+-----------------+-----------------------------------------
-2300-231F  | W | D D D D D D D D | output mux
------------+---+-----------------+-----------------------------------------
-2300-230B  | R | D D D D D D D D | input mux
------------+---+-----------------+-----------------------------------------
-2320       |R/W| D D D D D D D D | dimas0 ?
------------+---+-----------------+-----------------------------------------
-2321       |R/W| D D D D D D D D | dimas1 ?
------------+---+-----------------+-----------------------------------------
-2322       |R/W| D D D D D D D D | dimas2 ?
------------+---+-----------------+-----------------------------------------
-2323       |R/W| D D D D D D D D | dimas3 ?
------------+---+-----------------+-----------------------------------------
-2324       |R/W| D D D D D D D D | expansion latch
------------+---+-----------------+-----------------------------------------
-2325       | ? | D D D D D D D D | ???
------------+---+-----------------+-----------------------------------------
-2326       | ? | D D D D D D D D | ???
------------+---+-----------------+-----------------------------------------
-2327       | ? | D D D D D D D D | ???
------------+---+-----------------+-----------------------------------------
-2328       |R/W| D D D D D D D D | muxena
------------+---+-----------------+-----------------------------------------
-2329       | W | D D D D D D D D | Timer IRQ enable
------------+---+-----------------+-----------------------------------------
-232A       |R/W| D D D D D D D D | blkdiv ?
------------+---+-----------------+-----------------------------------------
-232B       | ? | D D D D D D D D | ???
------------+---+-----------------+-----------------------------------------
-232C       |R/W| D D D D D D D D | dimena ?
------------+---+-----------------+-----------------------------------------
-232D       | ? | D D D D D D D D | ???
------------+---+-----------------+-----------------------------------------
-232E       | R | D D D D D D D D | chip status b0 = IRQ status
------------+---+-----------------+-----------------------------------------
-232F       | W | D D D D D D D D | coin inhibits
------------+---+-----------------+-----------------------------------------
-2330       | W | D D D D D D D D | payout slide latch
------------+---+-----------------+-----------------------------------------
-2331       | W | D D D D D D D D | payout triac latch
------------+---+-----------------+-----------------------------------------
-2332       |R/W| D D D D D D D D | Watchdog timer
------------+---+-----------------+-----------------------------------------
-2333       | W | D D D D D D D D | electro mechanical meters
------------+---+-----------------+-----------------------------------------
-2334       | ? | D D D D D D D D | ???
------------+---+-----------------+-----------------------------------------
-2335       | ? | D D D D D D D D | ???
------------+---+-----------------+-----------------------------------------
-2336       |?/W| D D D D D D D D | dimcnt ?
------------+---+-----------------+-----------------------------------------
-2337       | W | D D D D D D D D | volume overide
------------+---+-----------------+-----------------------------------------
-2338       | W | D D D D D D D D | payout chip select
------------+---+-----------------+-----------------------------------------
-2339       | W | D D D D D D D D | clkden ?
------------+---+-----------------+-----------------------------------------
-2400       |R/W| D D D D D D D D | uart1 (MC6850 compatible) control/status register
------------+---+-----------------+-----------------------------------------
-2500       |R/W| D D D D D D D D | uart1 (MC6850 compatible) data register
------------+---+-----------------+-----------------------------------------
-2600       |R/W| D D D D D D D D | uart2 (MC6850 compatible) control/status register
------------+---+-----------------+-----------------------------------------
-2700       |R/W| D D D D D D D D | uart2 (MC6850 compatible) data register
------------+---+-----------------+-----------------------------------------
-2800       |R/W| D D D D D D D D | vfd1
------------+---+-----------------+-----------------------------------------
-2900       |R/W| D D D D D D D D | reset vfd1 + vfd2
------------+---+-----------------+-----------------------------------------
-2D00       |R/W| D D D D D D D D | ym2413 control
------------+---+-----------------+-----------------------------------------
-2D01       |R/W| D D D D D D D D | ym2413 data
------------+---+-----------------+-----------------------------------------
-2E00       |R/W| D D D D D D D D | ROM page latch
------------+---+-----------------+-----------------------------------------
-2F00       |R/W| D D D D D D D D | vfd2
------------+---+-----------------+-----------------------------------------
-3FFE       | R | D D D D D D D D | direct input1
------------+---+-----------------+-----------------------------------------
-3FFF       | R | D D D D D D D D | direct input2
------------+---+-----------------+-----------------------------------------
-2A00       | W | D D D D D D D D | NEC uPD7759 data
------------+---+-----------------+-----------------------------------------
-2B00       | W | D D D D D D D D | NEC uPD7759 reset
------------+---+-----------------+-----------------------------------------
-4000-5FFF  | R | D D D D D D D D | ROM (8k)
------------+---+-----------------+-----------------------------------------
-6000-7FFF  | R | D D D D D D D D | Paged ROM (8k)
-           |   |                 |   page 0 : rom area 0x0000 - 0x1FFF
-           |   |                 |   page 1 : rom area 0x2000 - 0x3FFF
-           |   |                 |   page 2 : rom area 0x4000 - 0x5FFF
-           |   |                 |   page 3 : rom area 0x6000 - 0x7FFF
------------+---+-----------------+-----------------------------------------
-8000-FFFF  | R | D D D D D D D D | ROM (32k)
------------+---+-----------------+-----------------------------------------
-
-Adder hardware:
-    Games supported:
-        * Quintoon (2 sets Dutch, 1 set UK)
-        * Quintoon (UK) (1 set)
-        * Pokio (1 set)
-        * Paradice (1 set)
-        * Pyramid (1 set)
-        * Slots (1 set Dutch, 2 sets Belgian)
-        * Golden Crown (1 Set)
-
-    Known issues:
-        * Need to find the 'missing' game numbers
-        * To determine whether or not the VFD and door status are drawn on screen, change the
-          comment status of the FAKE_VIDEO definition in bfm_adr2.c
-
-***************************************************************************/
+/*
+ *   Bellfruit scorpion2/3 driver, (under heavy construction !!!)
+ *
+ *   07-03-2006: El Condor: Recoded to more accurately represent the hardware setup.
+ *   18-01-2006: Cleaned up for MAME inclusion
+ *   19-08-2005: Re-Animator
+ *
+ * Standard scorpion2 memorymap
+ *
+ *    hex     |r/w| D D D D D D D D |
+ *  location  |   | 7 6 5 4 3 2 1 0 | function
+ * -----------+---+-----------------+-----------------------------------------
+ * 0000-1FFF  |R/W| D D D D D D D D | RAM (8k) battery backed up
+ * -----------+---+-----------------+-----------------------------------------
+ * 2000-20FF  | W | D D D D D D D D | Reel 1 + 2 stepper latch
+ * -----------+---+-----------------+-----------------------------------------
+ * 2000       | R | D D D D D D D D | vfd status
+ * -----------+---+-----------------+-----------------------------------------
+ * 2100-21FF  | W | D D D D D D D D | Reel 3 + 4 stepper latch
+ * -----------+---+-----------------+-----------------------------------------
+ * 2200-22FF  | W | D D D D D D D D | Reel 5 + 6 stepper latch
+ * -----------+---+-----------------+-----------------------------------------
+ * 2300-231F  | W | D D D D D D D D | output mux
+ * -----------+---+-----------------+-----------------------------------------
+ * 2300-230B  | R | D D D D D D D D | input mux
+ * -----------+---+-----------------+-----------------------------------------
+ * 2320       |R/W| D D D D D D D D | dimas0 ?
+ * -----------+---+-----------------+-----------------------------------------
+ * 2321       |R/W| D D D D D D D D | dimas1 ?
+ * -----------+---+-----------------+-----------------------------------------
+ * 2322       |R/W| D D D D D D D D | dimas2 ?
+ * -----------+---+-----------------+-----------------------------------------
+ * 2323       |R/W| D D D D D D D D | dimas3 ?
+ * -----------+---+-----------------+-----------------------------------------
+ * 2324       |R/W| D D D D D D D D | expansion latch
+ * -----------+---+-----------------+-----------------------------------------
+ * 2325       | ? | D D D D D D D D | ???
+ * -----------+---+-----------------+-----------------------------------------
+ * 2326       | ? | D D D D D D D D | ???
+ * -----------+---+-----------------+-----------------------------------------
+ * 2327       | ? | D D D D D D D D | ???
+ * -----------+---+-----------------+-----------------------------------------
+ * 2328       |R/W| D D D D D D D D | muxena
+ * -----------+---+-----------------+-----------------------------------------
+ * 2329       | W | D D D D D D D D | Timer IRQ enable
+ * -----------+---+-----------------+-----------------------------------------
+ * 232A       |R/W| D D D D D D D D | blkdiv ?
+ * -----------+---+-----------------+-----------------------------------------
+ * 232B       | ? | D D D D D D D D | ???
+ * -----------+---+-----------------+-----------------------------------------
+ * 232C       |R/W| D D D D D D D D | dimena ?
+ * -----------+---+-----------------+-----------------------------------------
+ * 232D       | ? | D D D D D D D D | ???
+ * -----------+---+-----------------+-----------------------------------------
+ * 232E       | R | D D D D D D D D | chip status b0 = IRQ status
+ * -----------+---+-----------------+-----------------------------------------
+ * 232F       | W | D D D D D D D D | coin inhibits
+ * -----------+---+-----------------+-----------------------------------------
+ * 2330       | W | D D D D D D D D | payout slide latch
+ * -----------+---+-----------------+-----------------------------------------
+ * 2331       | W | D D D D D D D D | payout triac latch
+ * -----------+---+-----------------+-----------------------------------------
+ * 2332       |R/W| D D D D D D D D | Watchdog timer
+ * -----------+---+-----------------+-----------------------------------------
+ * 2333       | W | D D D D D D D D | electro mechanical meters
+ * -----------+---+-----------------+-----------------------------------------
+ * 2334       | ? | D D D D D D D D | ???
+ * -----------+---+-----------------+-----------------------------------------
+ * 2335       | ? | D D D D D D D D | ???
+ * -----------+---+-----------------+-----------------------------------------
+ * 2336       |?/W| D D D D D D D D | dimcnt ?
+ * -----------+---+-----------------+-----------------------------------------
+ * 2337       | W | D D D D D D D D | volume overide
+ * -----------+---+-----------------+-----------------------------------------
+ * 2338       | W | D D D D D D D D | payout chip select
+ * -----------+---+-----------------+-----------------------------------------
+ * 2339       | W | D D D D D D D D | clkden ?
+ * -----------+---+-----------------+-----------------------------------------
+ * 2400       |R/W| D D D D D D D D | uart1 (MC6850 compatible) control/status register
+ * -----------+---+-----------------+-----------------------------------------
+ * 2500       |R/W| D D D D D D D D | uart1 (MC6850 compatible) data register
+ * -----------+---+-----------------+-----------------------------------------
+ * 2600       |R/W| D D D D D D D D | uart2 (MC6850 compatible) control/status register
+ * -----------+---+-----------------+-----------------------------------------
+ * 2700       |R/W| D D D D D D D D | uart2 (MC6850 compatible) data register
+ * -----------+---+-----------------+-----------------------------------------
+ * 2800       |R/W| D D D D D D D D | vfd1
+ * -----------+---+-----------------+-----------------------------------------
+ * 2900       |R/W| D D D D D D D D | reset vfd1 + vfd2
+ * -----------+---+-----------------+-----------------------------------------
+ * 2D00       |R/W| D D D D D D D D | ym2413 control
+ * -----------+---+-----------------+-----------------------------------------
+ * 2D01       |R/W| D D D D D D D D | ym2413 data
+ * -----------+---+-----------------+-----------------------------------------
+ * 2E00       |R/W| D D D D D D D D | ROM page latch
+ * -----------+---+-----------------+-----------------------------------------
+ * 2F00       |R/W| D D D D D D D D | vfd2
+ * -----------+---+-----------------+-----------------------------------------
+ * 3FFE       | R | D D D D D D D D | direct input1
+ * -----------+---+-----------------+-----------------------------------------
+ * 3FFF       | R | D D D D D D D D | direct input2
+ * -----------+---+-----------------+-----------------------------------------
+ * 2A00       | W | D D D D D D D D | NEC uPD7759 data
+ * -----------+---+-----------------+-----------------------------------------
+ * 2B00       | W | D D D D D D D D | NEC uPD7759 reset
+ * -----------+---+-----------------+-----------------------------------------
+ * 4000-5FFF  | R | D D D D D D D D | ROM (8k)
+ * -----------+---+-----------------+-----------------------------------------
+ * 6000-7FFF  | R | D D D D D D D D | Paged ROM (8k)
+ *            |   |                 |   page 0 : rom area 0x0000 - 0x1FFF
+ *            |   |                 |   page 1 : rom area 0x2000 - 0x3FFF
+ *            |   |                 |   page 2 : rom area 0x4000 - 0x5FFF
+ *            |   |                 |   page 3 : rom area 0x6000 - 0x7FFF
+ * -----------+---+-----------------+-----------------------------------------
+ * 8000-FFFF  | R | D D D D D D D D | ROM (32k)
+ * -----------+---+-----------------+-----------------------------------------
+ *
+ * Adder hardware:
+ *     Games supported:
+ *         * Quintoon (2 sets Dutch, 1 set UK)
+ *         * Quintoon (UK) (1 set)
+ *         * Pokio (1 set)
+ *         * Paradice (1 set)
+ *         * Pyramid (1 set)
+ *         * Slots (1 set Dutch, 2 sets Belgian)
+ *         * Golden Crown (1 Set)
+ *
+ *     Known issues:
+ *         * Need to find the 'missing' game numbers
+ *         * To determine whether or not the VFD and door status are drawn on screen, change the
+ *           comment status of the FAKE_VIDEO definition in bfm_adr2.c
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -145,63 +142,65 @@ Adder hardware:
 #include "sound/upd7759.h"
 
 /* fruit machines only */
-//#include "vidhrdw/bfm_dm01.h"
-//#include "vidhrdw/genfmvid.h"
-//#include "vidhrdw/dxfmvid.h"
+/*
+ * #include "vidhrdw/bfm_dm01.h"
+ * #include "vidhrdw/genfmvid.h"
+ * #include "vidhrdw/dxfmvid.h"
+ */
 
 #include "machine/lamps.h"
-#include "machine/steppers.h" // stepper motor
-#include "machine/vacfdisp.h"  // vfd
+#include "machine/steppers.h" /* stepper motor */
+#include "machine/vacfdisp.h"  /* vfd */
 #include "machine/mmtr.h"
 #include "bfm_sc2.h"
 
-//#define LOG_SERIAL      // log serial communication between mainboard (scorpion2) and videoboard (adder2)
-#define  BFM_DEBUG //enable debug options on certain games
-//#define  UART_LOG //enable UART data logging
+/* #define LOG_SERIAL      // log serial communication between mainboard (scorpion2) and videoboard (adder2) */
+#define  BFM_DEBUG /* enable debug options on certain games */
+/* #define  UART_LOG //enable UART data logging */
 
-// local prototypes ///////////////////////////////////////////////////////
+/* local prototypes /////////////////////////////////////////////////////// */
 
-static int  get_scorpion2_uart_status(void);	// retrieve status of uart on scorpion2 board
+static int  get_scorpion2_uart_status(void);	/* retrieve status of uart on scorpion2 board */
 
 static int  read_e2ram(void);
 static void e2ram_reset(void);
 
-// global vars ////////////////////////////////////////////////////////////
+/* global vars //////////////////////////////////////////////////////////// */
 
-static int sc2gui_update_mmtr;	// bit pattern which mechanical meter needs updating
+static int sc2gui_update_mmtr;	/* bit pattern which mechanical meter needs updating */
 
-// local vars /////////////////////////////////////////////////////////////
+/* local vars ///////////////////////////////////////////////////////////// */
 
-static UINT8 *nvram;	  // pointer to NV ram
-static size_t		  nvram_size; // size of NV ram
-static UINT8 key[16];	// security device on gamecard (video games only)
+static UINT8 *nvram;	  /* pointer to NV ram */
+static size_t		  nvram_size; /* size of NV ram */
+static UINT8 key[16];	/* security device on gamecard (video games only) */
 
-static UINT8 e2ram[1024]; // x24C08 e2ram
+static UINT8 e2ram[1024]; /* x24C08 e2ram */
 
-static int mmtr_latch;		  // mechanical meter latch
-static int triac_latch;		  // payslide triac latch
-static int vfd1_latch;		  // vfd1 latch
-static int vfd2_latch;		  // vfd2 latch
-static int irq_status;		  // custom chip IRQ status
-static int optic_pattern;     // reel optics
-static int uart1_status;	  // MC6850 status
-static int uart2_status;	  // MC6850 status
-static int locked;			  // hardware lock/unlock status (0=unlocked)
+static int mmtr_latch;		  /* mechanical meter latch */
+static int triac_latch;		  /* payslide triac latch */
+static int vfd1_latch;		  /* vfd1 latch */
+static int vfd2_latch;		  /* vfd2 latch */
+static int irq_status;		  /* custom chip IRQ status */
+static int optic_pattern;     /* reel optics */
+static int uart1_status;	  /* MC6850 status */
+static int uart2_status;	  /* MC6850 status */
+static int locked;			  /* hardware lock/unlock status (0=unlocked) */
 static int timer_enabled;
 static int reel_changed;
 static int coin_inhibits;
 static int irq_timer_stat;
 static int expansion_latch;
-static int global_volume;	  // 0-31
-static int volume_override;	  // 0 / 1
+static int global_volume;	  /* 0-31 */
+static int volume_override;	  /* 0 / 1 */
 
-int adder2_data_from_sc2;	// data available for adder from sc2
-int adder2_sc2data;			// data
-int sc2_data_from_adder;	// data available for sc2 from adder
-int sc2_adderdata;			// data
+int adder2_data_from_sc2;	/* data available for adder from sc2 */
+int adder2_sc2data;			/* data */
+int sc2_data_from_adder;	/* data available for sc2 from adder */
+int sc2_adderdata;			/* data */
 
-int sc2_show_door;			// flag <>0, show door state
-int sc2_door_state;			// door switch strobe/data
+int sc2_show_door;			/* flag <>0, show door state */
+int sc2_door_state;			/* door switch strobe/data */
 
 static int reel12_latch;
 static int reel34_latch;
@@ -211,64 +210,61 @@ static int pay_latch;
 static int slide_states[6];
 static int slide_pay_sensor[6];
 
-static int has_hopper;		  // flag <>0, scorpion2 board has hopper connected
+static int has_hopper;		  /* flag <>0, scorpion2 board has hopper connected */
 
 static int triac_select;
 
-static int hopper_running;		// flag <>0, hopper is running used in some scorpion2 videogames
-static int hopper_coin_sense;	// hopper coin sense state
-static int timercnt;			// timer counts up every IRQ (=1000 times a second)
+static int hopper_running;		/* flag <>0, hopper is running used in some scorpion2 videogames */
+static int hopper_coin_sense;	/* hopper coin sense state */
+static int timercnt;			/* timer counts up every IRQ (=1000 times a second) */
 
 static int watchdog_cnt;
 static int watchdog_kicked;
 
-// user interface stuff ///////////////////////////////////////////////////
+/* user interface stuff /////////////////////////////////////////////////// */
 
-static UINT8 Lamps[256];		  // 256 multiplexed lamps
-static UINT8 sc2_Inputs[64];			  // ??  multiplexed inputs,
-								  // need to be hooked to buttons
+static UINT8 Lamps[256];		  /* 256 multiplexed lamps */
+static UINT8 sc2_Inputs[64];			  /* ??  multiplexed inputs, */
+								  /* need to be hooked to buttons */
 
-static UINT8 input_override[64];  // bit pattern, bit set means this input is overriden and cannot be changed with switches
+static UINT8 input_override[64];  /* bit pattern, bit set means this input is overriden and cannot be changed with switches */
 
-/*      INPUTS layout
-
-     b7 b6 b5 b4 b3 b2 b1 b0
-
-     82 81 80 04 03 02 01 00  0
-     92 91 90 14 13 12 11 10  1
-     A2 A1 A0 24 23 22 21 20  2
-     B2 B1 B0 34 33 32 31 30  3
-     -- 84 83 44 43 42 41 40  4
-     -- 94 93 54 53 52 51 50  5
-     -- A4 A3 64 63 62 61 60  6
-     -- B4 B3 74 73 72 71 70  7
-
-     B7 B6 B5 B4 B3 B2 B1 B0
-      0  1  1  0  0  0
-
-*/
-///////////////////////////////////////////////////////////////////////////
-
+/**
+ * INPUTS layout
+ *
+ * b7 b6 b5 b4 b3 b2 b1 b0
+ *
+ * 82 81 80 04 03 02 01 00  0
+ * 92 91 90 14 13 12 11 10  1
+ * A2 A1 A0 24 23 22 21 20  2
+ * B2 B1 B0 34 33 32 31 30  3
+ * -- 84 83 44 43 42 41 40  4
+ * -- 94 93 54 53 52 51 50  5
+ * -- A4 A3 64 63 62 61 60  6
+ * -- B4 B3 74 73 72 71 70  7
+ *
+ * B7 B6 B5 B4 B3 B2 B1 B0
+ *  0  1  1  0  0  0
+ */
 void send_to_adder(int data)
 {
-	adder2_data_from_sc2 = 1;		// set flag, data from scorpion2 board available
-	adder2_sc2data       = data;	// store data
+	adder2_data_from_sc2 = 1;		/* set flag, data from scorpion2 board available */
+	adder2_sc2data       = data;	/* store data */
 
-	adder_acia_triggered = 1;		// set flag, acia IRQ triggered
-	cpunum_set_input_line(1, M6809_IRQ_LINE, HOLD_LINE );	// trigger IRQ
+	adder_acia_triggered = 1;		/* set flag, acia IRQ triggered */
+	cpunum_set_input_line(1, M6809_IRQ_LINE, HOLD_LINE );	/* trigger IRQ */
 
 	#ifdef LOG_SERIAL
 	logerror("  %02X  (%c)\n",data, data );
 	#endif
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 int read_from_sc2(void)
 {
 	int data = adder2_sc2data;
 
-	adder2_data_from_sc2 = 0;	  // clr flag, data from scorpion2 board available
+	adder2_data_from_sc2 = 0;	  /* clr flag, data from scorpion2 board available */
 
 	#ifdef LOG_SERIAL
 	logerror("r:%02X  (%c)\n",data, data );
@@ -277,13 +273,12 @@ int read_from_sc2(void)
 	return data;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 int receive_from_adder(void)
 {
 	int data = sc2_adderdata;
 
-	sc2_data_from_adder = 0;	  // clr flag, data from adder available
+	sc2_data_from_adder = 0;	  /* clr flag, data from adder available */
 
 	#ifdef LOG_SERIAL
 	logerror("r:  %02X(%c)\n",data, data );
@@ -292,46 +287,42 @@ int receive_from_adder(void)
 	return data;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 void send_to_sc2(int data)
 {
-	sc2_data_from_adder = 1;		// set flag, data from adder available
-	sc2_adderdata       = data;	// store data
+	sc2_data_from_adder = 1;		/* set flag, data from adder available */
+	sc2_adderdata       = data;	/* store data */
 
 	#ifdef LOG_SERIAL
 	logerror("    %02X(%c)\n",data, data );
 	#endif
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 int get_adder2_uart_status(void)
 {
 	int status = 0;
 
-	if ( adder2_data_from_sc2 ) status |= 0x01; // receive  buffer full
-	if ( !sc2_data_from_adder ) status |= 0x02; // transmit buffer empty
+	if ( adder2_data_from_sc2 ) status |= 0x01; /* receive  buffer full */
+	if ( !sc2_data_from_adder ) status |= 0x02; /* transmit buffer empty */
 
 	return status;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static int get_scorpion2_uart_status(void)
 {
 	int status = 0;
 
-	if ( sc2_data_from_adder  ) status |= 0x01; // receive  buffer full
-	if ( !adder2_data_from_sc2) status |= 0x02; // transmit buffer empty
+	if ( sc2_data_from_adder  ) status |= 0x01; /* receive  buffer full */
+	if ( !adder2_data_from_sc2) status |= 0x02; /* transmit buffer empty */
 
 	return status;
 }
 
-///////////////////////////////////////////////////////////////////////////
-// called if board is reset ///////////////////////////////////////////////
-///////////////////////////////////////////////////////////////////////////
-
+/**
+ * Called if board is reset ///////////////////////////////////////////////
+ */
 void on_scorpion2_reset(void)
 {
 	vfd1_latch        = 0;
@@ -352,7 +343,7 @@ void on_scorpion2_reset(void)
 	reel34_latch      = 0;
 	reel56_latch      = 0;
 
-	hopper_running	= 0;  // for video games
+	hopper_running	= 0;  /* for video games */
 	hopper_coin_sense = 0;
 	sc2gui_update_mmtr= 0xFF;
 
@@ -367,14 +358,14 @@ void on_scorpion2_reset(void)
 	watchdog_kicked  = 0;
 
 
-	vfd_reset(0);	// reset display1
-	vfd_reset(1);	// reset display2
+	vfd_reset(0);	/* reset display1 */
+	vfd_reset(1);	/* reset display2 */
 
 	e2ram_reset();
 
 	sndti_reset(SOUND_YM2413, 0);
 
-  // reset stepper motors /////////////////////////////////////////////////
+  /* reset stepper motors ///////////////////////////////////////////////// */
 	{
 		int pattern =0, i;
 
@@ -388,14 +379,14 @@ void on_scorpion2_reset(void)
 
 	}
 
-	uart1_status  = 0x02; // MC6850 transmit buffer empty !!!
-	uart2_status  = 0x02; // MC6850 transmit buffer empty !!!
-	locked		= 0;	// hardware is NOT locked
+	uart1_status  = 0x02; /* MC6850 transmit buffer empty !!! */
+	uart2_status  = 0x02; /* MC6850 transmit buffer empty !!! */
+	locked		= 0;	/* hardware is NOT locked */
 
-	// make sure no inputs are overidden ////////////////////////////////////
+	/* make sure no inputs are overidden //////////////////////////////////// */
 	memset(input_override, 0, sizeof(input_override));
 
-	// init rom bank ////////////////////////////////////////////////////////
+	/* init rom bank //////////////////////////////////////////////////////// */
 
 	{
 		UINT8 *rom = memory_region(REGION_CPU1);
@@ -407,7 +398,6 @@ void on_scorpion2_reset(void)
 	}
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 extern void Scorpion2_SetSwitchState(int strobe, int data, int state)
 {
@@ -443,7 +433,6 @@ extern void Scorpion2_SetSwitchState(int strobe, int data, int state)
 	}
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 int Scorpion2_GetSwitchState(int strobe, int data)
 {
@@ -470,17 +459,16 @@ int Scorpion2_GetSwitchState(int strobe, int data)
 	return state;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static NVRAM_HANDLER( nvram )
 {
 	if ( read_or_write )
-	{	// writing
+	{	/* writing */
 		mame_fwrite(file,nvram,nvram_size);
 		mame_fwrite(file,e2ram,sizeof(e2ram));
 	}
 	else
-	{ // reading
+	{ /* reading */
 		if ( file )
 		{
 			mame_fread(file,nvram,nvram_size);
@@ -505,42 +493,37 @@ static NVRAM_HANDLER( nvram )
 	}
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static READ8_HANDLER( ram_r )
 {
-	return nvram[offset];	// read from RAM
+	return nvram[offset];	/* read from RAM */
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static WRITE8_HANDLER( ram_w )
 {
-	nvram[offset] = data;	  // write to RAM
+	nvram[offset] = data;	  /* write to RAM */
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static WRITE8_HANDLER( watchdog_w )
 {
 	watchdog_kicked = 1;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static WRITE8_HANDLER( bankswitch_w )
 {
 	memory_set_bank(1,data & 0x03);
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static INTERRUPT_GEN( timer_irq )
 {
 	timercnt++;
 
 
-	if ( (timercnt & 0x03) == 0 ) adder2_show_alpha_display = readinputportbytag_safe("DEBUGPORT",13) & 0x01;  // debug port
+	if ( (timercnt & 0x03) == 0 ) adder2_show_alpha_display = readinputportbytag_safe("DEBUGPORT",13) & 0x01;  /* debug port */
 
 	if ( watchdog_kicked )
 	{
@@ -550,9 +533,9 @@ static INTERRUPT_GEN( timer_irq )
 	else
 	{
 		watchdog_cnt++;
-		if ( watchdog_cnt > 2 )	// this is a hack, i don't know what the watchdog timeout is, 3 IRQ's works fine
-		{  // reset board
-			mame_schedule_soft_reset();		// reset entire machine. CPU 0 should be enough, but that doesn't seem to work !!
+		if ( watchdog_cnt > 2 )	/* this is a hack, i don't know what the watchdog timeout is, 3 IRQ's works fine */
+		{  /* reset board */
+			mame_schedule_soft_reset();		/* reset entire machine. CPU 0 should be enough, but that doesn't seem to work !! */
 			on_scorpion2_reset();
 			return;
 		}
@@ -567,7 +550,6 @@ static INTERRUPT_GEN( timer_irq )
 	}
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static WRITE8_HANDLER( reel12_w )
 {
@@ -582,9 +564,8 @@ static WRITE8_HANDLER( reel12_w )
 	else                          optic_pattern &= ~0x02;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
-static WRITE8_HANDLER( reel12_vid_w )  // in a video cabinet this is used to drive a hopper
+static WRITE8_HANDLER( reel12_vid_w )  /* in a video cabinet this is used to drive a hopper */
 {
 	reel12_latch = data;
 
@@ -593,7 +574,7 @@ static WRITE8_HANDLER( reel12_vid_w )  // in a video cabinet this is used to dri
 		int oldhop = hopper_running;
 
 		if ( data & 0x01 )
-		{ // hopper power
+		{ /* hopper power */
 			if ( data & 0x02 )
 			{
 				hopper_running    = 1;
@@ -616,7 +597,6 @@ static WRITE8_HANDLER( reel12_vid_w )  // in a video cabinet this is used to dri
 	}
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static WRITE8_HANDLER( reel34_w )
 {
@@ -631,7 +611,6 @@ static WRITE8_HANDLER( reel34_w )
 	else                          optic_pattern &= ~0x08;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static WRITE8_HANDLER( reel56_w )
 {
@@ -645,10 +624,6 @@ static WRITE8_HANDLER( reel56_w )
 	if ( Stepper_optic_state(5) ) optic_pattern |=  0x20;
 	else                          optic_pattern &= ~0x20;
 }
-
-///////////////////////////////////////////////////////////////////////////
-// mechanical meters //////////////////////////////////////////////////////
-///////////////////////////////////////////////////////////////////////////
 
 static WRITE8_HANDLER( mmtr_w )
 {
@@ -733,7 +708,6 @@ static WRITE8_HANDLER( mmtr_w )
 	if ( data & 0x1F ) cpunum_set_input_line(0, M6809_FIRQ_LINE, PULSE_LINE );
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static WRITE8_HANDLER( mux_output_w )
 {
@@ -748,10 +722,9 @@ static WRITE8_HANDLER( mux_output_w )
 	Lamps[ off+6 ] = (data & 0x40) != 0;
 	Lamps[ off+7 ] = (data & 0x80) != 0;
 
-	if ( offset == 0 ) Lamps_SetBrightness(0, 255, Lamps); // update all lamps afer strobe 0 has been updated
+	if ( offset == 0 ) Lamps_SetBrightness(0, 255, Lamps); /* update all lamps afer strobe 0 has been updated */
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static READ8_HANDLER( mux_input_r )
 {
@@ -763,8 +736,8 @@ static READ8_HANDLER( mux_input_r )
 		case 1:
 		case 2:
 		case 3:
-			t1 = input_override[offset];	  // strobe 0-3 data 0-4
-			t2 = input_override[offset+8];  // strobe 8-B data 0-2
+			t1 = input_override[offset];	  /* strobe 0-3 data 0-4 */
+			t2 = input_override[offset+8];  /* strobe 8-B data 0-2 */
 
 			t1 = (sc2_Inputs[offset]   & t1) | ( ( readinputport(offset+1)   & ~t1) & 0x1F);
 			t2 = (sc2_Inputs[offset+8] & t2) | ( ( readinputport(offset+1+8) & ~t2) << 5);
@@ -778,8 +751,8 @@ static READ8_HANDLER( mux_input_r )
 		case 5:
 		case 6:
 		case 7:
-			t1 = input_override[offset];	// strobe 4-7 data 0-4
-			t2 = input_override[offset+4];// strobe 8-B data 3-4
+			t1 = input_override[offset];	/* strobe 4-7 data 0-4 */
+			t2 = input_override[offset+4]; /* strobe 8-B data 3-4 */
 
 			t1 =  (sc2_Inputs[offset]   & t1) | ( ( readinputport(offset+1)     & ~t1) & 0x1F);
 			t2 =  (sc2_Inputs[offset+4] & t2) | ( ( ( readinputport(offset+1+4) & ~t2) << 2) & 0x60);
@@ -796,31 +769,26 @@ static READ8_HANDLER( mux_input_r )
 	return result;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static WRITE8_HANDLER( unlock_w )
 {
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static WRITE8_HANDLER( dimas_w )
 {
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static WRITE8_HANDLER( dimcnt_w )
 {
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static WRITE8_HANDLER( unknown_w )
 {
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static WRITE8_HANDLER( volume_override_w )
 {
@@ -838,7 +806,6 @@ static WRITE8_HANDLER( volume_override_w )
 	}
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static WRITE8_HANDLER( nec_reset_w )
 {
@@ -846,7 +813,6 @@ static WRITE8_HANDLER( nec_reset_w )
 	upd7759_reset_w(0, data);
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static WRITE8_HANDLER( nec_latch_w )
 {
@@ -857,18 +823,19 @@ static WRITE8_HANDLER( nec_latch_w )
 
 	upd7759_set_bank_base(0, bank*0x20000);
 
-	upd7759_port_w(0, data&0x3F);	// setup sample
+	upd7759_port_w(0, data&0x3F);	/* setup sample */
 	upd7759_start_w(0, 0);
-	upd7759_start_w(0, 1);			// start
+	upd7759_start_w(0, 1);			/* start */
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static READ8_HANDLER( vfd_status_r )
 {
-	// b7 = NEC busy
-	// b6 = alpha busy (also matrix board)
-	// b5 - b0 = reel optics
+	/*
+	 * b7 = NEC busy
+	 * b6 = alpha busy (also matrix board)
+	 * b5 - b0 = reel optics
+	 */
 
 	int result = optic_pattern;
 
@@ -877,39 +844,39 @@ static READ8_HANDLER( vfd_status_r )
 	return result;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
-static READ8_HANDLER( vfd_status_hop_r )	// on video games, hopper inputs are connected to this
+static READ8_HANDLER( vfd_status_hop_r )	/* on video games, hopper inputs are connected to this */
 {
-	// b7 = NEC busy
-	// b6 = alpha busy (also matrix board)
-	// b5 - b0 = reel optics
+	/*
+	 * b7 = NEC busy
+	 * b6 = alpha busy (also matrix board)
+	 * b5 - b0 = reel optics
+	 */
 
 	int result = 0;
 
 	if ( has_hopper )
 	{
-		result |= 0x04; // hopper high level
-		result |= 0x08; // hopper low  level
+		result |= 0x04; /* hopper high level */
+		result |= 0x08; /* hopper low  level */
 
 		result |= 0x01|0x02;
 
 		if ( hopper_running )
 		{
-			result &= ~0x01;								  // set motor running input
+			result &= ~0x01;								  /* set motor running input */
 
-			if ( timercnt & 0x04 ) hopper_coin_sense ^= 1;	  // toggle coin seen
+			if ( timercnt & 0x04 ) hopper_coin_sense ^= 1;	  /* toggle coin seen */
 
-			if ( hopper_coin_sense ) result &= ~0x02;		  // update coin seen input
+			if ( hopper_coin_sense ) result &= ~0x02;		  /* update coin seen input */
 		}
 	}
 
-	if ( !upd7759_busy_r(0) ) result |= 0x80;			  // update sound busy input
+	if ( !upd7759_busy_r(0) ) result |= 0x80;			  /* update sound busy input */
 
 	return result;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static WRITE8_HANDLER( expansion_latch_w )
 {
@@ -917,22 +884,24 @@ static WRITE8_HANDLER( expansion_latch_w )
 
 	expansion_latch = data;
 
-	// bit0,  1 = lamp mux disabled, 0 = lamp mux enabled
-	// bit1,  ? used in Del's millions
-	// bit2,  digital volume pot meter, clock line
-	// bit3,  digital volume pot meter, direction line
-	// bit4,  ?
-	// bit5,  ?
-	// bit6,  ? used in Del's millions
-	// bit7   ?
+	/*
+	 * bit0,  1 = lamp mux disabled, 0 = lamp mux enabled
+	 * bit1,  ? used in Del's millions
+	 * bit2,  digital volume pot meter, clock line
+	 * bit3,  digital volume pot meter, direction line
+	 * bit4,  ?
+	 * bit5,  ?
+	 * bit6,  ? used in Del's millions
+	 * bit7   ?
+	 */
 
 	if ( changed & 0x04)
-	{ // digital volume clock line changed
+	{ /* digital volume clock line changed */
 		if ( !(data & 0x04) )
-		{ // changed from high to low,
+		{ /* changed from high to low, */
 			if ( !(data & 0x08) )
 			{
-				if ( global_volume < 31 ) global_volume++; //0-31 expressed as 1-32
+				if ( global_volume < 31 ) global_volume++; /* 0-31 expressed as 1-32 */
 			}
 			else
 			{
@@ -950,27 +919,23 @@ static WRITE8_HANDLER( expansion_latch_w )
 	}
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static READ8_HANDLER( expansion_latch_r )
 {
 	return 0;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static WRITE8_HANDLER( muxena_w )
 {
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static WRITE8_HANDLER( timerirq_w )
 {
 	timer_enabled = data & 1;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static READ8_HANDLER( timerirqclr_r )
 {
@@ -980,18 +945,16 @@ static READ8_HANDLER( timerirqclr_r )
 	return 0;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static READ8_HANDLER( irqstatus_r )
 {
-	int result = irq_status | irq_timer_stat | 0x80;	// 0x80 = ~MUXERROR
+	int result = irq_status | irq_timer_stat | 0x80;	/* 0x80 = ~MUXERROR */
 
 	irq_timer_stat = 0;
 
 	return result;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static WRITE8_HANDLER( coininhib_w )
 {
@@ -1005,8 +968,8 @@ static WRITE8_HANDLER( coininhib_w )
 	while ( i < 8 && changed )
 	{
 		if ( changed & p )
-		{ // this inhibit line has changed
-			coin_lockout_w(i, (~data & p) ); // update lockouts
+		{ /* this inhibit line has changed */
+			coin_lockout_w(i, (~data & p) ); /* update lockouts */
 
 
 			changed &= ~p;
@@ -1017,7 +980,6 @@ static WRITE8_HANDLER( coininhib_w )
 	}
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static READ8_HANDLER( direct_input_r )
 {
@@ -1025,21 +987,18 @@ static READ8_HANDLER( direct_input_r )
 }
 
 
-///////////////////////////////////////////////////////////////////////////
 
 static READ8_HANDLER( coin_input_r )
 {
 	return input_port_0_r(0);
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static WRITE8_HANDLER( payout_latch_w )
 {
 	pay_latch = data;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static WRITE8_HANDLER( payout_triac_w )
 {
@@ -1100,14 +1059,12 @@ static WRITE8_HANDLER( payout_triac_w )
 	}
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static WRITE8_HANDLER( payout_select_w )
 {
 	triac_select = data;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static WRITE8_HANDLER( vfd1_data_w )
 {
@@ -1115,7 +1072,6 @@ static WRITE8_HANDLER( vfd1_data_w )
 	vfd_newdata(0, data);
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static WRITE8_HANDLER( vfd2_data_w )
 {
@@ -1123,37 +1079,29 @@ static WRITE8_HANDLER( vfd2_data_w )
 	vfd_newdata(1, data);
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static WRITE8_HANDLER( vfd_reset_w )
 {
-	vfd_reset(0);	  // reset both VFD's
+	vfd_reset(0);	  /* reset both VFD's */
 	vfd_reset(1);
 }
-
-///////////////////////////////////////////////////////////////////////////
-// serial port ////////////////////////////////////////////////////////////
-///////////////////////////////////////////////////////////////////////////
 
 static READ8_HANDLER( uart1stat_r )
 {
 	return uart1_status;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static READ8_HANDLER( uart1data_r )
 {
-	return 0x06; //for now
+	return 0x06; /* for now */
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static WRITE8_HANDLER( uart1ctrl_w )
 {
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static WRITE8_HANDLER( uart1data_w )
 {
@@ -1162,27 +1110,23 @@ static WRITE8_HANDLER( uart1data_w )
 	#endif
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static READ8_HANDLER( uart2stat_r )
 {
 	return uart2_status;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static READ8_HANDLER( uart2data_r )
 {
 	return 0x06;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static WRITE8_HANDLER( uart2ctrl_w )
 {
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static WRITE8_HANDLER( uart2data_w )
 {
@@ -1191,20 +1135,17 @@ static WRITE8_HANDLER( uart2data_w )
 	#endif
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static WRITE8_HANDLER( vid_uart_tx_w )
 {
 	send_to_adder(data);
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static WRITE8_HANDLER( vid_uart_ctrl_w )
 {
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static READ8_HANDLER( vid_uart_rx_r )
 {
@@ -1213,14 +1154,12 @@ static READ8_HANDLER( vid_uart_rx_r )
 	return data;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static READ8_HANDLER( vid_uart_ctrl_r )
 {
 	return get_scorpion2_uart_status();
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static READ8_HANDLER( key_r )
 {
@@ -1234,15 +1173,12 @@ static READ8_HANDLER( key_r )
 	return result;
 }
 
-///////////////////////////////////////////////////////////////////////////
 /*
-
-The X24C08 is a CMOS 8,192 bit serial EEPROM,
-internally organized 1024 x 8. The X24C08 features a
-serial interface and software protocol allowing operation
-on a simple two wire bus.
-
-*/
+ * The X24C08 is a CMOS 8,192 bit serial EEPROM,
+ * internally organized 1024 x 8. The X24C08 features a
+ * serial interface and software protocol allowing operation
+ * on a simple two wire bus.
+ */
 
 
 static int e2reg;
@@ -1256,8 +1192,8 @@ static int e2dummywrite;
 
 static int e2data_to_read;
 
-#define SCL 0x01	//SCL pin (clock)
-#define SDA	0x02	//SDA pin (data)
+#define SCL 0x01	/* SCL pin (clock) */
+#define SDA	0x02	/* SDA pin (data) */
 
 
 static void e2ram_reset(void)
@@ -1281,7 +1217,7 @@ static int recdata(int changed, int data)
 		res = 0;
 
 		if ( (changed & SCL) && (data & SCL) )
-		{ // clocked in new data
+		{ /* clocked in new data */
 			int pattern = 1 << (7-e2cnt);
 
 			if ( data & SDA ) e2data |=  pattern;
@@ -1322,13 +1258,12 @@ static int recAck(int changed, int data)
 	return result;
 }
 
-//
 static WRITE8_HANDLER( e2ram_w )
-{ // b0 = clock b1 = data
+{ /* b0 = clock b1 = data */
 
 	int changed, ack;
 
-	data ^= (SDA|SCL);  // invert signals
+	data ^= (SDA|SCL);  /* invert signals */
 
 	changed  = (e2reg^data) & 0x03;
 
@@ -1339,24 +1274,24 @@ static WRITE8_HANDLER( e2ram_w )
 	{
 		while ( 1 )
 		{
-			if ( (  (changed & SDA) && !(data & SDA))	&&  // 1->0 on SDA  AND
-				( !(changed & SCL) && (data & SCL) )    // SCL=1 and not changed
+			if ( (  (changed & SDA) && !(data & SDA))	&&  /* 1->0 on SDA  AND */
+				( !(changed & SCL) && (data & SCL) )    /* SCL=1 and not changed */
 				)
-			{	// X24C08 Start condition (1->0 on SDA while SCL=1)
+			{	/* X24C08 Start condition (1->0 on SDA while SCL=1) */
 				e2dummywrite = ( e2state == 5 );
 
 				logerror("e2ram:   c:%d d:%d Start condition dummywrite=%d\n", (data & SCL)?1:0, (data&SDA)?1:0, e2dummywrite );
 
-				e2state = 1; // ready for commands
+				e2state = 1; /* ready for commands */
 				e2cnt   = 0;
 				e2data  = 0;
 				break;
 			}
 
-			if ( (  (changed & SDA) && (data & SDA))	&&  // 0->1 on SDA  AND
-				( !(changed & SCL) && (data & SCL) )     // SCL=1 and not changed
+			if ( (  (changed & SDA) && (data & SDA))	&&  /* 0->1 on SDA  AND */
+				( !(changed & SCL) && (data & SCL) )     /* SCL=1 and not changed */
 				)
-			{	// X24C08 Stop condition (0->1 on SDA while SCL=1)
+			{	/* X24C08 Stop condition (0->1 on SDA while SCL=1) */
 				logerror("e2ram:   c:%d d:%d Stop condition\n", (data & SCL)?1:0, (data&SDA)?1:0 );
 				e2state = 0;
 				e2data  = 0;
@@ -1365,7 +1300,7 @@ static WRITE8_HANDLER( e2ram_w )
 
 			switch ( e2state )
 			{
-				case 1: // Receiving address + R/W bit
+				case 1: /* Receiving address + R/W bit */
 
 					if ( recdata(changed, data) )
 					{
@@ -1380,7 +1315,7 @@ static WRITE8_HANDLER( e2ram_w )
 					}
 					break;
 
-				case 2: // Receive Acknowledge
+				case 2: /* Receive Acknowledge */
 
 					ack = recAck(changed,data);
 					if ( ack )
@@ -1401,13 +1336,13 @@ static WRITE8_HANDLER( e2ram_w )
 
 								e2data_to_read = e2ram[e2address];
 
-								if ( e2rw & 1 ) e2state = 7; // read data
-								else  		  e2state = 0; //?not sure
+								if ( e2rw & 1 ) e2state = 7; /* read data */
+								else  		  e2state = 0; /* ?not sure */
 							}
 							else
 							{
-								if ( e2rw & 1 ) e2state = 7; // reading
-								else            e2state = 3; // writing
+								if ( e2rw & 1 ) e2state = 7; /* reading */
+								else            e2state = 3; /* writing */
 							}
 							switch ( e2state )
 							{
@@ -1427,7 +1362,7 @@ static WRITE8_HANDLER( e2ram_w )
 					}
 					break;
 
-				case 3: // writing data, receiving address
+				case 3: /* writing data, receiving address */
 
 					if ( recdata(changed, data) )
 					{
@@ -1441,12 +1376,12 @@ static WRITE8_HANDLER( e2ram_w )
 					}
 					break;
 
-				case 4: // wait ack, for write address
+				case 4: /* wait ack, for write address */
 
 					ack = recAck(changed,data);
 					if ( ack )
 					{
-						e2data_pin = 0;	// pin=0, no error !!
+						e2data_pin = 0;	/* pin=0, no error !! */
 
 						if ( ack < 0 )
 						{
@@ -1461,16 +1396,16 @@ static WRITE8_HANDLER( e2ram_w )
 					}
 					break;
 
-				case 5: // receive data to write
+				case 5: /* receive data to write */
 					if ( recdata(changed, data) )
 					{
 						logerror("  write data = %02X received, awaiting ACK\n", e2data);
 						e2cnt   = 0;
-						e2state = 6;  // wait ack
+						e2state = 6;  /* wait ack */
 					}
 					break;
 
-				case 6: // Receive Acknowlede after writing
+				case 6: /* Receive Acknowlede after writing */
 
 					ack = recAck(changed,data);
 					if ( ack )
@@ -1488,12 +1423,12 @@ static WRITE8_HANDLER( e2ram_w )
 
 							e2address = (e2address & ~0x000F) | ((e2address+1)&0x0F);
 
-							e2state = 5; // write next address
+							e2state = 5; /* write next address */
 						}
 					}
 					break;
 
-				case 7: // receive address from read
+				case 7: /* receive address from read */
 
 					if ( recdata(changed, data) )
 					{
@@ -1510,7 +1445,7 @@ static WRITE8_HANDLER( e2ram_w )
 					{
 						e2state = 7;
 
-						e2address = (e2address & ~0x0F) | ((e2address+1)&0x0F); // lower 4 bits wrap around
+						e2address = (e2address & ~0x0F) | ((e2address+1)&0x0F); /* lower 4 bits wrap around */
 
 						e2data_to_read = e2ram[e2address];
 
@@ -1556,7 +1491,6 @@ static const UINT8 DataDecode[]=
 
 static UINT8 codec_data[256];
 
-///////////////////////////////////////////////////////////////////////////
 static void decode_mainrom(int rom_region)
 {
 	UINT8 *tmp, *rom;
@@ -1610,81 +1544,82 @@ static void decode_mainrom(int rom_region)
 	}
 }
 
-// machine init (called only once) ////////////////////////////////////////
-
+/**
+ * Machine init (called only once) ////////////////////////////////////////
+ */
 static MACHINE_RESET( init )
 {
-	// reset the board //////////////////////////////////////////////////////
+	/* reset the board ////////////////////////////////////////////////////// */
 
 	on_scorpion2_reset();
-	//BFM_dm01_reset(); No known video based game has a Matrix board
+	/* BFM_dm01_reset(); No known video based game has a Matrix board */
 }
 
-// memory map for scorpion2 board video addon /////////////////////////////
+/* memory map for scorpion2 board video addon ///////////////////////////// */
 
 static ADDRESS_MAP_START( memmap_vid, ADDRESS_SPACE_PROGRAM, 8 )
 
-	AM_RANGE(0x0000, 0x1fff) AM_READ(ram_r)			  // 8k RAM
+	AM_RANGE(0x0000, 0x1fff) AM_READ(ram_r)			  /* 8k RAM */
 	AM_RANGE(0x0000, 0x1fff) AM_WRITE(ram_w) AM_BASE(&nvram) AM_SIZE(&nvram_size)
-	AM_RANGE(0x2000, 0x2000) AM_READ(vfd_status_hop_r)  //vfd_status_r) // vfd status register
-	AM_RANGE(0x2000, 0x20FF) AM_WRITE(reel12_vid_w)	  //reel12_w)
+	AM_RANGE(0x2000, 0x2000) AM_READ(vfd_status_hop_r)  /* vfd_status_r) // vfd status register */
+	AM_RANGE(0x2000, 0x20FF) AM_WRITE(reel12_vid_w)	  /* reel12_w) */
 	AM_RANGE(0x2100, 0x21FF) AM_WRITE(reel34_w)
 	AM_RANGE(0x2200, 0x22FF) AM_WRITE(reel56_w)
-	AM_RANGE(0x2300, 0x230B) AM_READ(mux_input_r)			// mux inputs
-	AM_RANGE(0x2300, 0x231F) AM_WRITE(mux_output_w)		// mux outputs
-	AM_RANGE(0x2320, 0x2323) AM_WRITE(dimas_w)			// ?unknown dim related
-	AM_RANGE(0x2324, 0x2324) AM_READ(expansion_latch_r)	//
-	AM_RANGE(0x2324, 0x2324) AM_WRITE(expansion_latch_w)	//
-	AM_RANGE(0x2325, 0x2327) AM_WRITE(unknown_w)			// ?unknown
-	AM_RANGE(0x2328, 0x2328) AM_WRITE(muxena_w)			// mux enable
+	AM_RANGE(0x2300, 0x230B) AM_READ(mux_input_r)			/* mux inputs */
+	AM_RANGE(0x2300, 0x231F) AM_WRITE(mux_output_w)		/* mux outputs */
+	AM_RANGE(0x2320, 0x2323) AM_WRITE(dimas_w)			/* ?unknown dim related */
+	AM_RANGE(0x2324, 0x2324) AM_READ(expansion_latch_r)
+	AM_RANGE(0x2324, 0x2324) AM_WRITE(expansion_latch_w)
+	AM_RANGE(0x2325, 0x2327) AM_WRITE(unknown_w)			/* ?unknown */
+	AM_RANGE(0x2328, 0x2328) AM_WRITE(muxena_w)			/* mux enable */
 	AM_RANGE(0x2329, 0x2329) AM_READ(timerirqclr_r)
 	AM_RANGE(0x2329, 0x2329) AM_WRITE(timerirq_w)
-	AM_RANGE(0x232A, 0x232D) AM_WRITE(unknown_w)			// ?unknown
+	AM_RANGE(0x232A, 0x232D) AM_WRITE(unknown_w)			/* ?unknown */
 	AM_RANGE(0x232E, 0x232E) AM_READ(irqstatus_r)
-	AM_RANGE(0x232F, 0x232F) AM_WRITE(coininhib_w)		// coin inhibits
+	AM_RANGE(0x232F, 0x232F) AM_WRITE(coininhib_w)		/* coin inhibits */
 	AM_RANGE(0x2330, 0x2330) AM_WRITE(payout_latch_w)
 	AM_RANGE(0x2331, 0x2331) AM_WRITE(payout_triac_w)
-	AM_RANGE(0x2332, 0x2332) AM_WRITE(watchdog_w)		  // kick watchdog
-	AM_RANGE(0x2333, 0x2333) AM_WRITE(mmtr_w)			  // mechanical meters
+	AM_RANGE(0x2332, 0x2332) AM_WRITE(watchdog_w)		  /* kick watchdog */
+	AM_RANGE(0x2333, 0x2333) AM_WRITE(mmtr_w)			  /* mechanical meters */
 	AM_RANGE(0x2334, 0x2335) AM_WRITE(unknown_w)
-	AM_RANGE(0x2336, 0x2336) AM_WRITE(dimcnt_w)		  // ?unknown dim related
+	AM_RANGE(0x2336, 0x2336) AM_WRITE(dimcnt_w)		  /* ?unknown dim related */
 	AM_RANGE(0x2337, 0x2337) AM_WRITE(volume_override_w)
 	AM_RANGE(0x2338, 0x2338) AM_WRITE(payout_select_w)
-	AM_RANGE(0x2339, 0x2339) AM_WRITE(unknown_w)		  // ?unknown
-	AM_RANGE(0x2400, 0x2400) AM_READ(uart1stat_r)		  // mc6850 compatible uart
+	AM_RANGE(0x2339, 0x2339) AM_WRITE(unknown_w)		  /* ?unknown */
+	AM_RANGE(0x2400, 0x2400) AM_READ(uart1stat_r)		  /* mc6850 compatible uart */
 	AM_RANGE(0x2400, 0x2400) AM_WRITE(uart1ctrl_w)
 	AM_RANGE(0x2500, 0x2500) AM_READ(uart1data_r)
 	AM_RANGE(0x2500, 0x2500) AM_WRITE(uart1data_w)
-	AM_RANGE(0x2600, 0x2600) AM_READ(uart2stat_r)		  // mc6850 compatible uart
+	AM_RANGE(0x2600, 0x2600) AM_READ(uart2stat_r)		  /* mc6850 compatible uart */
 	AM_RANGE(0x2600, 0x2600) AM_WRITE(uart2ctrl_w)
 	AM_RANGE(0x2700, 0x2700) AM_READ(uart2data_r)
 	AM_RANGE(0x2700, 0x2700) AM_WRITE(uart2data_w)
-	AM_RANGE(0x2800, 0x2800) AM_WRITE(vfd1_data_w)	  // vfd1 data
-	AM_RANGE(0x2900, 0x2900) AM_WRITE(vfd_reset_w)	  // vfd1+vfd2 reset line
+	AM_RANGE(0x2800, 0x2800) AM_WRITE(vfd1_data_w)	  /* vfd1 data */
+	AM_RANGE(0x2900, 0x2900) AM_WRITE(vfd_reset_w)	  /* vfd1+vfd2 reset line */
 
-	AM_RANGE(0x2A00, 0x2AFF) AM_WRITE(nec_latch_w)	  // this is where it reads?
-	AM_RANGE(0x2B00, 0x2BFF) AM_WRITE(nec_reset_w)	  // upd7759 reset line
-	AM_RANGE(0x2C00, 0x2C00) AM_WRITE(unlock_w)		  // custom chip unlock
+	AM_RANGE(0x2A00, 0x2AFF) AM_WRITE(nec_latch_w)	  /* this is where it reads? */
+	AM_RANGE(0x2B00, 0x2BFF) AM_WRITE(nec_reset_w)	  /* upd7759 reset line */
+	AM_RANGE(0x2C00, 0x2C00) AM_WRITE(unlock_w)		  /* custom chip unlock */
 	AM_RANGE(0x2D00, 0x2D00) AM_WRITE(YM2413_register_port_0_w)
 	AM_RANGE(0x2D01, 0x2D01) AM_WRITE(YM2413_data_port_0_w)
-	AM_RANGE(0x2F00, 0x2F00) AM_WRITE(vfd2_data_w)	  // vfd2 data
-	AM_RANGE(0x2E00, 0x2E00) AM_WRITE(bankswitch_w)	  // write bank (rom page select for 0x6000 - 0x7fff )
+	AM_RANGE(0x2F00, 0x2F00) AM_WRITE(vfd2_data_w)	  /* vfd2 data */
+	AM_RANGE(0x2E00, 0x2E00) AM_WRITE(bankswitch_w)	  /* write bank (rom page select for 0x6000 - 0x7fff ) */
 	AM_RANGE(0x3FFF, 0x3FFF) AM_READ( coin_input_r)
-	AM_RANGE(0x4000, 0x5fff) AM_READ(MRA8_ROM)		  // 8k  fixed ROM
-	AM_RANGE(0x4000, 0xFFFF) AM_WRITE(unknown_w)		  // contains unknown I/O registers
-	AM_RANGE(0x6000, 0x7fff) AM_READ(MRA8_BANK1)		  // 8k  paged ROM (4 pages)
-	AM_RANGE(0x8000, 0xffff) AM_READ(MRA8_ROM)		  // 32k ROM
+	AM_RANGE(0x4000, 0x5fff) AM_READ(MRA8_ROM)		  /* 8k  fixed ROM */
+	AM_RANGE(0x4000, 0xFFFF) AM_WRITE(unknown_w)		  /* contains unknown I/O registers */
+	AM_RANGE(0x6000, 0x7fff) AM_READ(MRA8_BANK1)		  /* 8k  paged ROM (4 pages) */
+	AM_RANGE(0x8000, 0xffff) AM_READ(MRA8_ROM)		  /* 32k ROM */
 
 	AM_RANGE(0x3C00, 0x3C07) AM_READ(  key_r   )
 	AM_RANGE(0x3C80, 0x3C80) AM_WRITE( e2ram_w )
 
-	AM_RANGE(0x3e00, 0x3e00) AM_READ( vid_uart_ctrl_r)	// video uart control reg read
-	AM_RANGE(0x3e00, 0x3e00) AM_WRITE(vid_uart_ctrl_w)	// video uart control reg write
-	AM_RANGE(0x3e01, 0x3e01) AM_READ( vid_uart_rx_r)		// video uart receive  reg
-	AM_RANGE(0x3e01, 0x3e01) AM_WRITE(vid_uart_tx_w)		// video uart transmit reg
+	AM_RANGE(0x3e00, 0x3e00) AM_READ( vid_uart_ctrl_r)	/* video uart control reg read */
+	AM_RANGE(0x3e00, 0x3e00) AM_WRITE(vid_uart_ctrl_w)	/* video uart control reg write */
+	AM_RANGE(0x3e01, 0x3e01) AM_READ( vid_uart_rx_r)		/* video uart receive  reg */
+	AM_RANGE(0x3e01, 0x3e01) AM_WRITE(vid_uart_tx_w)		/* video uart transmit reg */
 ADDRESS_MAP_END
 
-// input ports for pyramid ////////////////////////////////////////
+/* input ports for pyramid //////////////////////////////////////// */
 
 	INPUT_PORTS_START( pyramid )
 
@@ -1787,7 +1722,7 @@ ADDRESS_MAP_END
 #endif
 INPUT_PORTS_END
 
-// input ports for golden crown ///////////////////////////////////
+/* input ports for golden crown /////////////////////////////////// */
 
 INPUT_PORTS_START( gldncrwn )
 	PORT_START_TAG("COINS")
@@ -1874,11 +1809,11 @@ INPUT_PORTS_START( gldncrwn )
 	PORT_DIPSETTING(    0x01, "4 credits per round")PORT_CONDITION("STROBE10",0x10,PORTCOND_EQUALS,0x10)
 
 /*
-          Type1 Type2
-              0     0   4 credits per game
-              0     1   2 credits per game
-              1     0   1 credit  per round
-              1     1   4 credits per round
+ * Type1 Type2
+ *     0     0   4 credits per game
+ *     0     1   2 credits per game
+ *     1     0   1 credit  per round
+ *     1     1   4 credits per round
  */
 
 	PORT_DIPNAME( 0x02, 0x00, "Attract Mode" )PORT_DIPLOCATION("DIL:13")
@@ -1899,7 +1834,7 @@ INPUT_PORTS_START( gldncrwn )
 #endif
 	INPUT_PORTS_END
 
-// input ports for dutch quintoon /////////////////////////////////
+/* input ports for dutch quintoon ///////////////////////////////// */
 
 	INPUT_PORTS_START( qntoond )
 	PORT_START_TAG("COINS")
@@ -1950,8 +1885,8 @@ INPUT_PORTS_START( gldncrwn )
 	PORT_START_TAG("STROBE9")
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_SERVICE) PORT_NAME("Test Switch") PORT_CODE(KEYCODE_Y)
 	PORT_DIPNAME( 0x02, 0x02, "Fl 0.25 Inhibit?" )PORT_DIPLOCATION("DIL:02")
-	PORT_DIPSETTING(    0x02, DEF_STR( No ) )//"Enabled")
-	PORT_DIPSETTING(    0x00, DEF_STR( Yes ) )//"Disabled")
+	PORT_DIPSETTING(    0x02, DEF_STR( No ) ) /* "Enabled") */
+	PORT_DIPSETTING(    0x00, DEF_STR( Yes ) ) /* "Disabled") */
 	PORT_DIPNAME( 0x04, 0x04, "Fl 1.00 Inhibit?" )PORT_DIPLOCATION("DIL:03")
 	PORT_DIPSETTING(    0x04, DEF_STR( No ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Yes ) )
@@ -2002,7 +1937,7 @@ INPUT_PORTS_START( gldncrwn )
 #endif
 INPUT_PORTS_END
 
-// input ports for UK quintoon ////////////////////////////////////////////
+/* input ports for UK quintoon //////////////////////////////////////////// */
 
 	INPUT_PORTS_START( quintoon )
 	PORT_START_TAG("COINS")
@@ -2068,7 +2003,7 @@ INPUT_PORTS_END
 
 	PORT_START_TAG("STROBE10")
 	PORT_DIPNAME( 0x01, 0x00, "Coin Lockout")PORT_DIPLOCATION("DIL:06")
-	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )//Will activate coin lockout when Credit >= 1 Play
+	PORT_DIPSETTING(    0x00, DEF_STR( Off ) ) /* Will activate coin lockout when Credit >= 1 Play */
 	PORT_DIPSETTING(    0x01, DEF_STR( On ) )
 	PORT_DIPNAME( 0x02, 0x00, "DIL07" )PORT_DIPLOCATION("DIL:07")
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
@@ -2106,7 +2041,7 @@ INPUT_PORTS_END
 #endif
 INPUT_PORTS_END
 
-// input ports for slotsnl  ///////////////////////////////////////////////
+/* input ports for slotsnl  /////////////////////////////////////////////// */
 
 	INPUT_PORTS_START( slotsnl )
 	PORT_START_TAG("COINS")
@@ -2217,7 +2152,7 @@ INPUT_PORTS_END
 #endif
 INPUT_PORTS_END
 
-// input ports for sltblgtk  //////////////////////////////////////////////
+/* input ports for sltblgtk  ////////////////////////////////////////////// */
 
 	INPUT_PORTS_START( sltblgtk )
 	PORT_START_TAG("COINS")
@@ -2246,8 +2181,8 @@ INPUT_PORTS_END
 	PORT_BIT(0xE0, IP_ACTIVE_HIGH, IPT_UNKNOWN)
 
 	PORT_START_TAG("STROBE3")
-	PORT_BIT(0x01, IP_ACTIVE_LOW,  IPT_OTHER) PORT_TOGGLE PORT_NAME("Tube 1 level switch") PORT_CODE(KEYCODE_I) //Could do with being hooked up
-	PORT_BIT(0x02, IP_ACTIVE_LOW,  IPT_OTHER) PORT_TOGGLE PORT_NAME("Tube 2 level switch") PORT_CODE(KEYCODE_O) //to real program
+	PORT_BIT(0x01, IP_ACTIVE_LOW,  IPT_OTHER) PORT_TOGGLE PORT_NAME("Tube 1 level switch") PORT_CODE(KEYCODE_I) /* Could do with being hooked up */
+	PORT_BIT(0x02, IP_ACTIVE_LOW,  IPT_OTHER) PORT_TOGGLE PORT_NAME("Tube 2 level switch") PORT_CODE(KEYCODE_O) /* to real program */
 	PORT_BIT(0x0C, IP_ACTIVE_HIGH, IPT_UNKNOWN)
 	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_START1 )
 	PORT_BIT(0xE0, IP_ACTIVE_HIGH, IPT_UNKNOWN)
@@ -2331,7 +2266,7 @@ INPUT_PORTS_END
 #endif
 INPUT_PORTS_END
 
-// input ports for sltblgpo  //////////////////////////////////////////////
+/* input ports for sltblgpo  ////////////////////////////////////////////// */
 
 	INPUT_PORTS_START( sltblgpo )
 	PORT_START_TAG("COINS")
@@ -2442,7 +2377,7 @@ INPUT_PORTS_END
 #endif
 INPUT_PORTS_END
 
-// input ports for paradice ///////////////////////////////////////////////
+/* input ports for paradice /////////////////////////////////////////////// */
 
 INPUT_PORTS_START( paradice )
 	PORT_START_TAG("COINS")
@@ -2543,7 +2478,7 @@ INPUT_PORTS_START( paradice )
 #endif
 INPUT_PORTS_END
 
-// input ports for pokio //////////////////////////////////////////////////
+/* input ports for pokio ////////////////////////////////////////////////// */
 
 	INPUT_PORTS_START( pokio )
 	PORT_START_TAG("COINS")
@@ -2649,21 +2584,19 @@ INPUT_PORTS_END
 	0
  };
 
-///////////////////////////////////////////////////////////////////////////
-// machine driver for scorpion2 board + adder2 expansion //////////////////
-///////////////////////////////////////////////////////////////////////////
+/* machine driver for scorpion2 board + adder2 expansion ////////////////// */
 
 static MACHINE_DRIVER_START( scorpion2_vid )
 
-  MDRV_MACHINE_RESET( adder2_init_vid )					// main scorpion2 board initialisation
+  MDRV_MACHINE_RESET( adder2_init_vid )					/* main scorpion2 board initialisation */
 
-  MDRV_INTERLEAVE(16)									// needed for serial communication !!
+  MDRV_INTERLEAVE(16)									/* needed for serial communication !! */
 
-  MDRV_CPU_ADD_TAG("main", M6809, 2000000 )				// 6809 CPU at 2 Mhz
+  MDRV_CPU_ADD_TAG("main", M6809, 2000000 )				/* 6809 CPU at 2 Mhz */
 
-  MDRV_CPU_PROGRAM_MAP(memmap_vid,0)					// setup scorpion2 board memorymap
+  MDRV_CPU_PROGRAM_MAP(memmap_vid,0)					/* setup scorpion2 board memorymap */
 
-  MDRV_CPU_PERIODIC_INT(timer_irq, TIME_IN_HZ(1000) )	// generate 1000 IRQ's per second
+  MDRV_CPU_PERIODIC_INT(timer_irq, TIME_IN_HZ(1000) )	/* generate 1000 IRQ's per second */
 
   MDRV_NVRAM_HANDLER(nvram)
 
@@ -2680,9 +2613,9 @@ static MACHINE_DRIVER_START( scorpion2_vid )
   MDRV_PALETTE_INIT(adder2)
   MDRV_GFXDECODE(adder2_gfxdecodeinfo)
 
-  MDRV_CPU_ADD_TAG("adder2", M6809, 2000000 )			// adder2 board 6809 CPU at 2 Mhz
-  MDRV_CPU_PROGRAM_MAP(adder2_memmap,0)					// setup adder2 board memorymap
-  MDRV_CPU_VBLANK_INT(adder2_vbl, 1);					// board has a VBL IRQ
+  MDRV_CPU_ADD_TAG("adder2", M6809, 2000000 )			/* adder2 board 6809 CPU at 2 Mhz */
+  MDRV_CPU_PROGRAM_MAP(adder2_memmap,0)					/* setup adder2 board memorymap */
+  MDRV_CPU_VBLANK_INT(adder2_vbl, 1);					/* board has a VBL IRQ */
 
   MDRV_SPEAKER_STANDARD_MONO("mono")
   MDRV_SOUND_ADD(UPD7759, UPD7759_STANDARD_CLOCK)
@@ -2694,13 +2627,14 @@ static MACHINE_DRIVER_START( scorpion2_vid )
 
 MACHINE_DRIVER_END
 
-// UK quintoon initialisation ////////////////////////////////////////////////
-
+/**
+ * UK quintoon initialisation ////////////////////////////////////////////////
+ */
 DRIVER_INIT (quintoon)
 {
 	UINT8 *rom;
 
-	decode_mainrom(REGION_CPU1);		  // decode main rom
+	decode_mainrom(REGION_CPU1);		  /* decode main rom */
 
 	adder2_decode_char_roms();
 
@@ -2712,13 +2646,13 @@ DRIVER_INIT (quintoon)
 
 	has_hopper = 0;
 
-	Mechmtr_init(8);	// setup mech meters
+	Mechmtr_init(8);	/* setup mech meters */
 
-	memset(sc2_Inputs, 0, sizeof(sc2_Inputs));  // clear all inputs
+	memset(sc2_Inputs, 0, sizeof(sc2_Inputs));  /* clear all inputs */
 
-	Scorpion2_SetSwitchState(3,0,1);	  // tube1 level switch
-	Scorpion2_SetSwitchState(3,1,1);	  // tube2 level switch
-	Scorpion2_SetSwitchState(3,2,1);	  // tube3 level switch
+	Scorpion2_SetSwitchState(3,0,1);	  /* tube1 level switch */
+	Scorpion2_SetSwitchState(3,1,1);	  /* tube2 level switch */
+	Scorpion2_SetSwitchState(3,2,1);	  /* tube3 level switch */
 
 	Scorpion2_SetSwitchState(5,2,1);
 	Scorpion2_SetSwitchState(6,4,1);
@@ -2728,8 +2662,9 @@ DRIVER_INIT (quintoon)
 	sc2_door_state  = 0x41;
 }
 
-// dutch pyramid intialisation //////////////////////////////////////////////
-
+/**
+ * Dutch pyramid intialisation //////////////////////////////////////////////
+ */
 DRIVER_INIT (pyramid)
 {
 	UINT8 *pal;
@@ -2741,8 +2676,8 @@ DRIVER_INIT (pyramid)
 		memcpy(key, pal, 8);
 	}
 
-	decode_mainrom(REGION_CPU1);		  // decode main rom
-	adder2_decode_char_roms();		  // decode GFX roms
+	decode_mainrom(REGION_CPU1);		  /* decode main rom */
+	adder2_decode_char_roms();		  /* decode GFX roms */
 
 	rom = memory_region(REGION_CPU1);
 	if ( rom )
@@ -2752,20 +2687,21 @@ DRIVER_INIT (pyramid)
 
 	has_hopper = 1;
 
-	memset(sc2_Inputs, 0, sizeof(sc2_Inputs));  // clear all inputs
+	memset(sc2_Inputs, 0, sizeof(sc2_Inputs));  /* clear all inputs */
 
-	Scorpion2_SetSwitchState(3,0,1);	  // tube1 level switch
-	Scorpion2_SetSwitchState(3,1,1);	  // tube2 level switch
-	Scorpion2_SetSwitchState(3,2,1);	  // tube3 level switch
+	Scorpion2_SetSwitchState(3,0,1);	  /* tube1 level switch */
+	Scorpion2_SetSwitchState(3,1,1);	  /* tube2 level switch */
+	Scorpion2_SetSwitchState(3,2,1);	  /* tube3 level switch */
 
-	//Scorpion2_SetSwitchState(11,2,1);   // DIL 14 ON !!
+	/* Scorpion2_SetSwitchState(11,2,1);   // DIL 14 ON !! */
 
 	sc2_show_door   = 1;
 	sc2_door_state  = 0x41;
 }
 
-// dutch slots initialisation /////////////////////////////////////////////
-
+/**
+ * Dutch slots initialisation /////////////////////////////////////////////
+ */
 DRIVER_INIT (slotsnl)
 {
 	UINT8 *pal;
@@ -2777,8 +2713,8 @@ DRIVER_INIT (slotsnl)
 		memcpy(key, pal, 8);
 	}
 
-	decode_mainrom(REGION_CPU1);		  // decode main rom
-	adder2_decode_char_roms();		  // decode GFX roms
+	decode_mainrom(REGION_CPU1);		  /* decode main rom */
+	adder2_decode_char_roms();		  /* decode GFX roms */
 
 	rom = memory_region(REGION_CPU1);
 	if ( rom )
@@ -2786,15 +2722,16 @@ DRIVER_INIT (slotsnl)
 		memcpy(&rom[0x10000], &rom[0x00000], 0x2000);
 	}
 
-	memset(sc2_Inputs, 0x00, sizeof(sc2_Inputs));  // clear all inputs
+	memset(sc2_Inputs, 0x00, sizeof(sc2_Inputs));  /* clear all inputs */
 
 	has_hopper = 0;
 
 	sc2_show_door   = 1;
 	sc2_door_state  = 0x41;
 }
-// belgian slots initialisation /////////////////////////////////////////////
-
+/**
+ * Belgian slots initialisation /////////////////////////////////////////////
+ */
 DRIVER_INIT (sltsbelg)
 {
 	UINT8 *pal;
@@ -2806,8 +2743,8 @@ DRIVER_INIT (sltsbelg)
 		memcpy(key, pal, 8);
 	}
 
-	decode_mainrom(REGION_CPU1);		  // decode main rom
-	adder2_decode_char_roms();		  // decode GFX roms
+	decode_mainrom(REGION_CPU1);		  /* decode main rom */
+	adder2_decode_char_roms();		  /* decode GFX roms */
 
 	rom = memory_region(REGION_CPU1);
 	if ( rom )
@@ -2815,7 +2752,7 @@ DRIVER_INIT (sltsbelg)
 		memcpy(&rom[0x10000], &rom[0x00000], 0x2000);
 	}
 
-	memset(sc2_Inputs, 0x00, sizeof(sc2_Inputs));  // clear all inputs
+	memset(sc2_Inputs, 0x00, sizeof(sc2_Inputs));  /* clear all inputs */
 
 	has_hopper = 1;
 
@@ -2824,8 +2761,9 @@ DRIVER_INIT (sltsbelg)
 }
 
 
-// dutch quintoon /////////////////////////////////////////////////////////
-
+/**
+ * Dutch quintoon /////////////////////////////////////////////////////////
+ */
 DRIVER_INIT (qntoond)
 {
 	UINT8 *pal;
@@ -2837,8 +2775,8 @@ DRIVER_INIT (qntoond)
 		memcpy(key, pal, 8);
 	}
 
-	decode_mainrom(REGION_CPU1);		  // decode main rom
-	adder2_decode_char_roms();		  // decode GFX roms
+	decode_mainrom(REGION_CPU1);		  /* decode main rom */
+	adder2_decode_char_roms();		  /* decode GFX roms */
 
 	rom = memory_region(REGION_CPU1);
 	if ( rom )
@@ -2848,19 +2786,20 @@ DRIVER_INIT (qntoond)
 
 	has_hopper = 0;
 
-	memset(sc2_Inputs, 0, sizeof(sc2_Inputs));  // clear all inputs
+	memset(sc2_Inputs, 0, sizeof(sc2_Inputs));  /* clear all inputs */
 
-	Scorpion2_SetSwitchState(3,0,1);	  // tube1 level switch
-	Scorpion2_SetSwitchState(3,1,1);	  // tube2 level switch
-	Scorpion2_SetSwitchState(3,2,1);	  // tube3 level switch
+	Scorpion2_SetSwitchState(3,0,1);	  /* tube1 level switch */
+	Scorpion2_SetSwitchState(3,1,1);	  /* tube2 level switch */
+	Scorpion2_SetSwitchState(3,2,1);	  /* tube3 level switch */
 
 
 	sc2_show_door   = 1;
 	sc2_door_state  = 0x41;
 }
 
-// dutch pokio and paradice/////////////////////////////////////////////////
-
+/**
+ * Dutch pokio and paradice/////////////////////////////////////////////////
+ */
 DRIVER_INIT (pokio)
 {
 	UINT8 *pal;
@@ -2872,8 +2811,8 @@ DRIVER_INIT (pokio)
 		memcpy(key, pal, 8);
 	}
 
-	decode_mainrom(REGION_CPU1);		  // decode main rom
-	adder2_decode_char_roms();		  // decode GFX roms
+	decode_mainrom(REGION_CPU1);		  /* decode main rom */
+	adder2_decode_char_roms();		  /* decode GFX roms */
 
 	rom = memory_region(REGION_CPU1);
 	if ( rom )
@@ -2883,21 +2822,22 @@ DRIVER_INIT (pokio)
 
 	has_hopper = 0;
 
-	memset(sc2_Inputs, 0, sizeof(sc2_Inputs));  // clear all inputs
+	memset(sc2_Inputs, 0, sizeof(sc2_Inputs));  /* clear all inputs */
 
-	Scorpion2_SetSwitchState(3,0,1);	  // tube1 level switch
-	Scorpion2_SetSwitchState(3,1,1);	  // tube2 level switch
-	Scorpion2_SetSwitchState(3,2,1);	  // tube3 level switch
+	Scorpion2_SetSwitchState(3,0,1);	  /* tube1 level switch */
+	Scorpion2_SetSwitchState(3,1,1);	  /* tube2 level switch */
+	Scorpion2_SetSwitchState(3,2,1);	  /* tube3 level switch */
 
 
-	//Scorpion2_SetSwitchState(11,2,1);   // DIL 14 ON !!
+	/* Scorpion2_SetSwitchState(11,2,1);   // DIL 14 ON !! */
 
 	sc2_show_door   = 1;
 	sc2_door_state  = 0x41;
 }
 
-// dutch golden Crown /////////////////////////////////////////////////////
-
+/**
+ * Dutch golden Crown /////////////////////////////////////////////////////
+ */
 DRIVER_INIT (gldncrwn)
 {
 	UINT8 *pal;
@@ -2909,8 +2849,8 @@ DRIVER_INIT (gldncrwn)
 		memcpy(key, pal, 8);
 	}
 
-	decode_mainrom(REGION_CPU1);		  // decode main rom
-	adder2_decode_char_roms();		  // decode GFX roms
+	decode_mainrom(REGION_CPU1);		  /* decode main rom */
+	adder2_decode_char_roms();		  /* decode GFX roms */
 
 	rom = memory_region(REGION_CPU1);
 	if ( rom )
@@ -2920,17 +2860,17 @@ DRIVER_INIT (gldncrwn)
 
 	has_hopper = 0;
 
-	memset(sc2_Inputs, 0, sizeof(sc2_Inputs));  // clear all inputs
+	memset(sc2_Inputs, 0, sizeof(sc2_Inputs));  /* clear all inputs */
 
-	Scorpion2_SetSwitchState(3,0,1);	  // tube1 level switch
-	Scorpion2_SetSwitchState(3,1,1);	  // tube2 level switch
-	Scorpion2_SetSwitchState(3,2,1);	  // tube3 level switch
+	Scorpion2_SetSwitchState(3,0,1);	  /* tube1 level switch */
+	Scorpion2_SetSwitchState(3,1,1);	  /* tube2 level switch */
+	Scorpion2_SetSwitchState(3,2,1);	  /* tube3 level switch */
 
 	sc2_show_door   = 0;
 	sc2_door_state  = 0x41;
 }
 
-// ROM definition UK Quintoon /////////////////////////////////////////////
+/* ROM definition UK Quintoon ///////////////////////////////////////////// */
 
 ROM_START( quintoon )
 	ROM_REGION( 0x12000, REGION_CPU1, 0 )	/* 64 + 8k for code */
@@ -2939,7 +2879,7 @@ ROM_START( quintoon )
 	ROM_REGION( 0x20000, REGION_CPU2, 0 )
 	ROM_LOAD( "quinp132", 0x0000, 0x20000,  CRC(63896a7f) SHA1(81aa56874a15faa3aabdfc0fc524b2e25b751f22))
 
-	ROM_REGION( 0x20000, REGION_SOUND1, 0 ) // samples - using Dutch version, need to check a UK Quintoon PCB
+	ROM_REGION( 0x20000, REGION_SOUND1, 0 ) /* samples - using Dutch version, need to check a UK Quintoon PCB */
 	ROM_LOAD( "95001016.snd", 0x00000, 0x20000, BAD_DUMP CRC(cf097d41) SHA1(6712f93896483360256d8baffc05977c8e532ef1))
 
 	ROM_REGION( 0x40000, REGION_GFX1, ROMREGION_DISPOSE | ROMREGION_ERASEFF )
@@ -2947,7 +2887,7 @@ ROM_START( quintoon )
 
 ROM_END
 
-// ROM definition Dutch Quintoon ///////////////////////////////////////////
+/* ROM definition Dutch Quintoon /////////////////////////////////////////// */
 
 ROM_START( qntoond )
 	ROM_REGION( 0x12000, REGION_CPU1, 0 )	/* 64 + 8k for code */
@@ -2956,7 +2896,7 @@ ROM_START( qntoond )
 	ROM_REGION( 0x20000, REGION_CPU2, 0 )
 	ROM_LOAD( "95770024.vid", 0x0000, 0x20000,  CRC(5bc7ac55) SHA1(b54e9684f750b73c357d41b88ca8c527258e2a10))
 
-	ROM_REGION( 0x20000, REGION_SOUND1, 0 ) // samples
+	ROM_REGION( 0x20000, REGION_SOUND1, 0 ) /* samples */
 	ROM_LOAD( "95001016.snd", 0x00000, 0x20000, CRC(cf097d41) SHA1(6712f93896483360256d8baffc05977c8e532ef1))
 
 	ROM_REGION( 0x40000, REGION_GFX1, ROMREGION_DISPOSE | ROMREGION_ERASEFF )
@@ -2964,7 +2904,7 @@ ROM_START( qntoond )
 
 ROM_END
 
-// ROM definition Dutch Quintoon alternate set /////////////////////////////
+/* ROM definition Dutch Quintoon alternate set ///////////////////////////// */
 
 ROM_START( qntoondo )
 	ROM_REGION( 0x12000, REGION_CPU1, 0 )	/* 64 + 8k for code */
@@ -2973,7 +2913,7 @@ ROM_START( qntoondo )
 	ROM_REGION( 0x20000, REGION_CPU2, 0 )
 	ROM_LOAD( "95770024.vid", 0x0000, 0x20000,  CRC(5bc7ac55) SHA1(b54e9684f750b73c357d41b88ca8c527258e2a10))
 
-	ROM_REGION( 0x20000, REGION_SOUND1, 0 ) // samples
+	ROM_REGION( 0x20000, REGION_SOUND1, 0 ) /* samples */
 	ROM_LOAD( "95001016.snd", 0x00000, 0x20000, CRC(cf097d41) SHA1(6712f93896483360256d8baffc05977c8e532ef1))
 
 	ROM_REGION( 0x40000, REGION_GFX1, ROMREGION_DISPOSE | ROMREGION_ERASEFF )
@@ -2981,7 +2921,7 @@ ROM_START( qntoondo )
 
 ROM_END
 
-// ROM definition dutch golden crown //////////////////////////////////////
+/* ROM definition dutch golden crown ////////////////////////////////////// */
 
 ROM_START( gldncrwn )
 	ROM_REGION( 0x12000, REGION_CPU1, 0 )	/* 64 + 8k for code */
@@ -2990,7 +2930,7 @@ ROM_START( gldncrwn )
 	ROM_REGION( 0x20000, REGION_CPU2, 0 )
 	ROM_LOAD( "95770117.vid", 0x0000, 0x20000,   CRC(598ba7cb) SHA1(ab518d7df24b0b453ec3fcddfc4db63e0391fde7))
 
-	ROM_REGION( 0x20000, REGION_SOUND1, 0 ) // samples
+	ROM_REGION( 0x20000, REGION_SOUND1, 0 ) /* samples */
 	ROM_LOAD( "95001039.snd", 0x00000, 0x20000, CRC(6af26157) SHA1(9b3a85f5dd760c4430e38e2844928b74aadc7e75))
 
 	ROM_REGION( 0x40000, REGION_GFX1, ROMREGION_DISPOSE | ROMREGION_ERASEFF )
@@ -3001,7 +2941,7 @@ ROM_START( gldncrwn )
 	ROM_LOAD( "gcrpal.bin", 0, 8 , CRC(4edd5a1d) SHA1(d6fe38377d5f2291d33ee8ed808548871e63c4d7))
 ROM_END
 
-// ROM definition Dutch Paradice //////////////////////////////////////////
+/* ROM definition Dutch Paradice ////////////////////////////////////////// */
 
 ROM_START( paradice )
 	ROM_REGION( 0x12000, REGION_CPU1, 0 )	/* 64 + 8k for code */
@@ -3010,7 +2950,7 @@ ROM_START( paradice )
 	ROM_REGION( 0x20000, REGION_CPU2, 0 )
 	ROM_LOAD( "95770084.vid", 0x0000, 0x20000, CRC(8f27bd34) SHA1(fccf7283b5c952b74258ee6e5138c1ca89384e24))
 
-	ROM_REGION( 0x20000, REGION_SOUND1, 0 ) // samples
+	ROM_REGION( 0x20000, REGION_SOUND1, 0 ) /* samples */
 	ROM_LOAD( "95001037.snd", 0x00000, 0x20000, CRC(82f74276) SHA1(c51c3caeb7bf514ec7a1b452c8effc4c79186062))
 
 	ROM_REGION( 0x40000, REGION_GFX1, ROMREGION_DISPOSE | ROMREGION_ERASEFF )
@@ -3021,7 +2961,7 @@ ROM_START( paradice )
 	ROM_LOAD( "pdcepal.bin", 0, 8 , CRC(64020c97) SHA1(9371841e2df950c1f2e5b5a4b52621beb6f60945))
 ROM_END
 
-// ROM definition Dutch Pokio /////////////////////////////////////////////
+/* ROM definition Dutch Pokio ///////////////////////////////////////////// */
 
 ROM_START( pokio )
 	ROM_REGION( 0x12000, REGION_CPU1, 0 )	/* 64 + 8k for code */
@@ -3030,7 +2970,7 @@ ROM_START( pokio )
 	ROM_REGION( 0x20000, REGION_CPU2, 0 )
 	ROM_LOAD( "95770044.vid", 0x0000, 0x20000,   CRC(46d7a6d8) SHA1(01f58e735621661b57c61491b3769ae99e92476a))
 
-	ROM_REGION( 0x20000, REGION_SOUND1, 0 ) // samples
+	ROM_REGION( 0x20000, REGION_SOUND1, 0 ) /* samples */
 	ROM_LOAD( "95001016.snd", 0x00000, 0x20000, CRC(98aaff76) SHA1(4a59cf83daf018d93f1ff7805e06309d2f3d7252))
 
 	ROM_REGION( 0x40000, REGION_GFX1, ROMREGION_DISPOSE | ROMREGION_ERASEFF )
@@ -3040,7 +2980,7 @@ ROM_START( pokio )
 	ROM_LOAD( "pokiopal.bin", 0, 8 , CRC(53535184) SHA1(c5c98085e39ca3671dca72c21a8466d7d70cd341))
 ROM_END
 
-// ROM definition pyramid prototype  //////////////////////////////////////
+/* ROM definition pyramid prototype  ////////////////////////////////////// */
 
 ROM_START( pyramid )
 	ROM_REGION( 0x12000, REGION_CPU1, 0 )	/* 64 + 8k for code */
@@ -3049,7 +2989,7 @@ ROM_START( pyramid )
 	ROM_REGION( 0x20000, REGION_CPU2, 0 )
 	ROM_LOAD( "95770108.vid", 0x0000, 0x20000,  CRC(216ff683) SHA1(227764771600ce88c5f36bed9878e6bb9988ae8f))
 
-	ROM_REGION( 0x20000, REGION_SOUND1, 0 ) // samples
+	ROM_REGION( 0x20000, REGION_SOUND1, 0 ) /* samples */
 	ROM_LOAD( "95001038.snd", 0x00000, 0x20000, CRC(f885c42e) SHA1(4d79fc5ae4c58247740d78d81302bfbb43331c43))
 
 	ROM_REGION( 0x40000, REGION_GFX1, ROMREGION_DISPOSE | ROMREGION_ERASEFF )
@@ -3060,7 +3000,7 @@ ROM_START( pyramid )
 	ROM_LOAD( "pyrmdpal.bin", 0, 8 , CRC(1c7c37bb) SHA1(fe0276603fee8f58e4318f91645260368212b78b))
 ROM_END
 
-// ROM definition Dutch slots /////////////////////////////////////////////
+/* ROM definition Dutch slots ///////////////////////////////////////////// */
 
 ROM_START( slotsnl )
 	ROM_REGION( 0x12000, REGION_CPU1, 0 )	/* 64 + 8k for code */
@@ -3069,7 +3009,7 @@ ROM_START( slotsnl )
 	ROM_REGION( 0x20000, REGION_CPU2, 0 )
 	ROM_LOAD( "video.vid", 0x0000, 0x20000,  CRC(cc760208) SHA1(cc01b1e31335b26f2d0f3470d8624476b153655f))
 
-	ROM_REGION( 0x20000, REGION_SOUND1, 0 ) // samples
+	ROM_REGION( 0x20000, REGION_SOUND1, 0 ) /* samples */
 	ROM_LOAD( "95001029.snd", 0x00000, 0x20000, CRC(7749c724) SHA1(a87cce0c99e392f501bba44b3936a7059d682c9c))
 
 	ROM_REGION( 0x40000, REGION_GFX1, ROMREGION_DISPOSE | ROMREGION_ERASEFF )
@@ -3079,7 +3019,7 @@ ROM_START( slotsnl )
 	ROM_LOAD( "slotspal.bin", 0, 8 , CRC(ee5421f0) SHA1(21bdcbf11dda8b1a93c49ae1c706954bba53c917))
 ROM_END
 
-// ROM definition Belgian Slots (Token pay per round) Payslide ////////////
+/* ROM definition Belgian Slots (Token pay per round) Payslide //////////// */
 
 ROM_START( sltblgtk )
 	ROM_REGION( 0x12000, REGION_CPU1, 0 )	/* 64 + 8k for code */
@@ -3088,7 +3028,7 @@ ROM_START( sltblgtk )
 	ROM_REGION( 0x20000, REGION_CPU2, 0 )
 	ROM_LOAD( "adder121.bin", 0x0000, 0x20000,  CRC(cedbbf28) SHA1(559ae341b55462feea771127394a54fc65266818))
 
-	ROM_REGION( 0x20000, REGION_SOUND1, 0 ) // samples
+	ROM_REGION( 0x20000, REGION_SOUND1, 0 ) /* samples */
 	ROM_LOAD( "sound029.bin", 0x00000, 0x20000, CRC(7749c724) SHA1(a87cce0c99e392f501bba44b3936a7059d682c9c))
 
 	ROM_REGION( 0x40000, REGION_GFX1, ROMREGION_DISPOSE | ROMREGION_ERASEFF )
@@ -3098,7 +3038,7 @@ ROM_START( sltblgtk )
 	ROM_LOAD( "stsbtpal.bin", 0, 8 , CRC(20e13635) SHA1(5aa7e7cac8c00ebc193d63d0c6795904f42c70fa))
 ROM_END
 
-// ROM definition Belgian Slots (Cash Payout) /////////////////////////////
+/* ROM definition Belgian Slots (Cash Payout) ///////////////////////////// */
 
 ROM_START( sltblgp1 )
 	ROM_REGION( 0x12000, REGION_CPU1, 0 )	/* 64 + 8k for code */
@@ -3107,7 +3047,7 @@ ROM_START( sltblgp1 )
 	ROM_REGION( 0x20000, REGION_CPU2, 0 )
 	ROM_LOAD( "adder142.bin", 0x0000, 0x20000,  CRC(a6f6356b) SHA1(b3d3063155ee3ea888273081f844279b6e33f7d9))
 
-	ROM_REGION( 0x20000, REGION_SOUND1, 0 ) // samples
+	ROM_REGION( 0x20000, REGION_SOUND1, 0 ) /* samples */
 	ROM_LOAD( "sound033.bin", 0x00000, 0x20000, CRC(bb1dfa55) SHA1(442454fccfe03e6f4c3353551cb7459e184a099d))
 
 	ROM_REGION( 0x40000, REGION_GFX1, ROMREGION_DISPOSE | ROMREGION_ERASEFF )
@@ -3117,7 +3057,7 @@ ROM_START( sltblgp1 )
 	ROM_LOAD( "stsbcpal.bin", 0, 8 , CRC(c63bcab6) SHA1(238841165d5b3241b0bcc5c1792e9c0be1fc0177))
 ROM_END
 
-// ROM definition Belgian Slots (Cash Payout) /////////////////////////////
+/* ROM definition Belgian Slots (Cash Payout) ///////////////////////////// */
 
 ROM_START( sltblgpo )
 	ROM_REGION( 0x12000, REGION_CPU1, 0 )	/* 64 + 8k for code */
@@ -3126,7 +3066,7 @@ ROM_START( sltblgpo )
 	ROM_REGION( 0x20000, REGION_CPU2, 0 )
 	ROM_LOAD( "95770120.chr", 0x00000, 0x20000, CRC(ad505138) SHA1(67ccd8dc30e76283247ab5a62b22337ebaff74cd))
 
-	ROM_REGION( 0x20000, REGION_SOUND1, 0 ) // samples
+	ROM_REGION( 0x20000, REGION_SOUND1, 0 ) /* samples */
 	ROM_LOAD( "sound033.bin", 0x00000, 0x20000, CRC(bb1dfa55) SHA1(442454fccfe03e6f4c3353551cb7459e184a099d))
 
 	ROM_REGION( 0x40000, REGION_GFX1, ROMREGION_DISPOSE | ROMREGION_ERASEFF )
@@ -3136,9 +3076,9 @@ ROM_START( sltblgpo )
 	ROM_LOAD( "stsbcpal.bin", 0, 8 , CRC(c63bcab6) SHA1(238841165d5b3241b0bcc5c1792e9c0be1fc0177))
 ROM_END
 
-//     year, name,     parent,    machine,       input,     init,       monitor, company,    fullname
+/* year, name,     parent,    machine,       input,     init,       monitor, company,    fullname */
 GAME ( 1993, qntoondo, qntoond,	  scorpion2_vid, qntoond,   qntoond,    0,       "BFM/ELAM", "Quintoon (Dutch, Game Card 95-750-136)",0)
-GAME(  1993, quintoon, 0,   	  scorpion2_vid, quintoon,  quintoon,   0,       "BFM",      "Quintoon (UK, Game Card 95-750-203)", GAME_IMPERFECT_SOUND  ) //Current samples need verification
+GAME(  1993, quintoon, 0,   	  scorpion2_vid, quintoon,  quintoon,   0,       "BFM",      "Quintoon (UK, Game Card 95-750-203)", GAME_IMPERFECT_SOUND  ) /* Current samples need verification */
 GAME ( 1993, qntoond,  0,		  scorpion2_vid, qntoond,   qntoond,    0,       "BFM/ELAM", "Quintoon (Dutch, Game Card 95-750-243)",0)
 GAME ( 1994, pokio,    0,		  scorpion2_vid, pokio,     pokio,      0,       "BFM/ELAM", "Pokio (Dutch, Game Card 95-750-278)",0)
 GAME ( 1995, slotsnl,  0,		  scorpion2_vid, slotsnl,   slotsnl,    0,       "BFM/ELAM", "Slots (Dutch, Game Card 95-750-368)",0)

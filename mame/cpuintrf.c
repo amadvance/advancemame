@@ -1,22 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    cpuintrf.c
-
-    Core CPU interface functions and definitions.
-
-***************************************************************************/
+/*
+ * Core CPU interface functions and definitions.
+ */
 
 #include "driver.h"
 
 
-
-/*************************************
- *
- *  Include headers from all CPUs
- *
- *************************************/
 
 void cquestrot_get_info(UINT32 state, union cpuinfo *info);
 void cquestlin_get_info(UINT32 state, union cpuinfo *info);
@@ -214,12 +204,6 @@ void v30mz_get_info(UINT32 state, union cpuinfo *info);
 
 
 
-/*************************************
- *
- *  Debug logging
- *
- *************************************/
-
 #define VERBOSE 0
 
 #if VERBOSE
@@ -229,12 +213,6 @@ void v30mz_get_info(UINT32 state, union cpuinfo *info);
 #endif
 
 
-
-/*************************************
- *
- *  Macros to help verify active CPU
- *
- *************************************/
 
 #define VERIFY_ACTIVECPU(name) \
 	assert_always(activecpu >= 0, #name "() called with no active cpu!")
@@ -247,12 +225,6 @@ void v30mz_get_info(UINT32 state, union cpuinfo *info);
 
 
 
-/*************************************
- *
- *  Internal CPU info type
- *
- *************************************/
-
 typedef struct _cpuintrf_data cpuintrf_data;
 struct _cpuintrf_data
 {
@@ -263,12 +235,6 @@ struct _cpuintrf_data
 };
 
 
-
-/*************************************
- *
- *  The core list of CPU interfaces
- *
- *************************************/
 
 cpu_interface cpuintrf[CPU_COUNT];
 
@@ -816,12 +782,6 @@ static const struct
 
 
 
-/*************************************
- *
- *  Default debugger window layout
- *
- *************************************/
-
 UINT8 default_win_layout[] =
 {
 	 0, 0,80, 5,	/* register window (top rows) */
@@ -832,12 +792,6 @@ UINT8 default_win_layout[] =
 };
 
 
-
-/*************************************
- *
- *  Other variables we own
- *
- *************************************/
 
 int activecpu;		/* index of active CPU (or -1) */
 int executingcpu;	/* index of executing CPU (or -1) */
@@ -857,12 +811,9 @@ static int temp_string_pool_index;
 
 
 
-/*************************************
- *
- *  Set a new CPU context
- *
- *************************************/
-
+/**
+ * Set a new CPU context
+ */
 INLINE void set_cpu_context(int cpunum)
 {
 	int newfamily = cpu[cpunum].family;
@@ -885,12 +836,6 @@ INLINE void set_cpu_context(int cpunum)
 }
 
 
-
-/*************************************
- *
- *  Push/pop to a new CPU context
- *
- *************************************/
 
 void cpuintrf_push_context(int cpunum)
 {
@@ -921,12 +866,6 @@ void cpuintrf_pop_context(void)
 
 
 
-/*************************************
- *
- *  Global temp string pool
- *
- *************************************/
-
 char *cpuintrf_temp_str(void)
 {
 	char *string = &temp_string_pool[temp_string_pool_index++ % TEMP_STRING_POOL_ENTRIES][0];
@@ -936,12 +875,9 @@ char *cpuintrf_temp_str(void)
 
 
 
-/*************************************
- *
- *  Initialize the global interface
- *
- *************************************/
-
+/**
+ * Initialize the global interface
+ */
 void cpuintrf_init(void)
 {
 	int mapindex;
@@ -1066,12 +1002,9 @@ void cpuintrf_init(void)
 
 
 
-/*************************************
- *
- *  Set the disassembly override proc
- *
- *************************************/
-
+/**
+ * Set the disassembly override proc
+ */
 void cpuintrf_set_dasm_override(unsigned (*dasm_override)(int cpunum, char *buffer, unsigned pc))
 {
 	cpu_dasm_override = dasm_override;
@@ -1079,12 +1012,9 @@ void cpuintrf_set_dasm_override(unsigned (*dasm_override)(int cpunum, char *buff
 
 
 
-/*************************************
- *
- *  Initialize a single CPU
- *
- *************************************/
-
+/**
+ * Initialize a single CPU
+ */
 int cpuintrf_init_cpu(int cpunum, int cputype, int clock, const void *config, int (*irqcallback)(int))
 {
 	/* allocate a context buffer for the CPU */
@@ -1104,12 +1034,6 @@ int cpuintrf_init_cpu(int cpunum, int cputype, int clock, const void *config, in
 
 
 
-/*************************************
- *
- *  Exit/free a single CPU
- *
- *************************************/
-
 void cpuintrf_exit_cpu(int cpunum)
 {
 	/* if the CPU core defines an exit function, call it now */
@@ -1124,16 +1048,9 @@ void cpuintrf_exit_cpu(int cpunum)
 
 
 
-/*************************************
- *
- *  Interfaces to the active CPU
- *
- *************************************/
-
-/*--------------------------
-    Get info accessors
---------------------------*/
-
+/**
+ * Get info accessors
+ */
 INT64 activecpu_get_info_int(UINT32 state)
 {
 	union cpuinfo info;
@@ -1175,10 +1092,9 @@ const char *activecpu_get_info_string(UINT32 state)
 }
 
 
-/*--------------------------
-    Set info accessors
---------------------------*/
-
+/**
+ * Set info accessors
+ */
 void activecpu_set_info_int(UINT32 state, INT64 data)
 {
 	union cpuinfo info;
@@ -1204,10 +1120,6 @@ void activecpu_set_info_fct(UINT32 state, genf *data)
 }
 
 
-/*--------------------------
-    Adjust/get icount
---------------------------*/
-
 void activecpu_adjust_icount(int delta)
 {
 	VERIFY_ACTIVECPU(activecpu_adjust_icount);
@@ -1222,20 +1134,15 @@ int activecpu_get_icount(void)
 }
 
 
-/*--------------------------
-    Reset banking pointers
---------------------------*/
-
+/**
+ * Reset banking pointers
+ */
 void activecpu_reset_banking(void)
 {
 	VERIFY_ACTIVECPU(activecpu_reset_banking);
 	memory_set_opbase(activecpu_get_physical_pc_byte());
 }
 
-
-/*--------------------------
-    Input line setting
---------------------------*/
 
 void activecpu_set_input_line(int irqline, int state)
 {
@@ -1248,10 +1155,6 @@ void activecpu_set_input_line(int irqline, int state)
 	activecpu_set_info_int(CPUINFO_INT_INPUT_STATE + irqline, state - INTERNAL_CLEAR_LINE);
 }
 
-
-/*--------------------------
-    Get/set PC
---------------------------*/
 
 offs_t activecpu_get_physical_pc_byte(void)
 {
@@ -1277,10 +1180,6 @@ void activecpu_set_opbase(unsigned val)
 	memory_set_opbase(val);
 }
 
-
-/*--------------------------
-    Disassembly
---------------------------*/
 
 offs_t activecpu_dasm(char *buffer, offs_t pc)
 {
@@ -1384,10 +1283,6 @@ unsigned activecpu_dasm_new(char *buffer, offs_t pc, UINT8 *oprom, UINT8 *opram,
 
 
 
-/*--------------------------
-    State dumps
---------------------------*/
-
 const char *activecpu_dump_state(void)
 {
 	static char buffer[1024+1];
@@ -1434,16 +1329,9 @@ const char *activecpu_dump_state(void)
 
 
 
-/*************************************
- *
- *  Interfaces to a specific CPU
- *
- *************************************/
-
-/*--------------------------
-    Get info accessors
---------------------------*/
-
+/**
+ * Get info accessors
+ */
 INT64 cpunum_get_info_int(int cpunum, UINT32 state)
 {
 	union cpuinfo info;
@@ -1493,10 +1381,9 @@ const char *cpunum_get_info_string(int cpunum, UINT32 state)
 }
 
 
-/*--------------------------
-    Set info accessors
---------------------------*/
-
+/**
+ * Set info accessors
+ */
 void cpunum_set_info_int(int cpunum, UINT32 state, INT64 data)
 {
 	union cpuinfo info;
@@ -1528,10 +1415,9 @@ void cpunum_set_info_fct(int cpunum, UINT32 state, genf *data)
 }
 
 
-/*--------------------------
-    Execute
---------------------------*/
-
+/**
+ * Execute
+ */
 int cpunum_execute(int cpunum, int cycles)
 {
 	int ran;
@@ -1546,10 +1432,9 @@ int cpunum_execute(int cpunum, int cycles)
 }
 
 
-/*--------------------------
-    Reset and set IRQ ack
---------------------------*/
-
+/**
+ * Reset and set IRQ ack
+ */
 void cpunum_reset(int cpunum)
 {
 	VERIFY_CPUNUM(cpunum_reset);
@@ -1560,10 +1445,9 @@ void cpunum_reset(int cpunum)
 }
 
 
-/*--------------------------
-    Read a byte
---------------------------*/
-
+/**
+ * Read a byte
+ */
 UINT8 cpunum_read_byte(int cpunum, offs_t address)
 {
 	int result;
@@ -1575,10 +1459,9 @@ UINT8 cpunum_read_byte(int cpunum, offs_t address)
 }
 
 
-/*--------------------------
-    Write a byte
---------------------------*/
-
+/**
+ * Write a byte
+ */
 void cpunum_write_byte(int cpunum, offs_t address, UINT8 data)
 {
 	VERIFY_CPUNUM(cpunum_write_byte);
@@ -1588,20 +1471,15 @@ void cpunum_write_byte(int cpunum, offs_t address, UINT8 data)
 }
 
 
-/*--------------------------
-    Get context pointer
---------------------------*/
-
+/**
+ * Get context pointer
+ */
 void *cpunum_get_context_ptr(int cpunum)
 {
 	VERIFY_CPUNUM(cpunum_get_context_ptr);
 	return (cpu_active_context[cpu[cpunum].family] == cpunum) ? NULL : cpu[cpunum].context;
 }
 
-
-/*--------------------------
-    Get/set PC
---------------------------*/
 
 offs_t cpunum_get_physical_pc_byte(int cpunum)
 {
@@ -1632,10 +1510,6 @@ void cpunum_set_opbase(int cpunum, unsigned val)
 }
 
 
-/*--------------------------
-    Disassembly
---------------------------*/
-
 offs_t cpunum_dasm(int cpunum, char *buffer, unsigned pc)
 {
 	unsigned result;
@@ -1659,10 +1533,6 @@ offs_t cpunum_dasm_new(int cpunum, char *buffer, offs_t pc, UINT8 *oprom, UINT8 
 
 
 
-/*--------------------------
-    State dumps
---------------------------*/
-
 const char *cpunum_dump_state(int cpunum)
 {
 	static char buffer[1024+1];
@@ -1675,16 +1545,9 @@ const char *cpunum_dump_state(int cpunum)
 
 
 
-/*************************************
- *
- *  Interfaces to a specific CPU type
- *
- *************************************/
-
-/*--------------------------
-    Get info accessors
---------------------------*/
-
+/**
+ * Get info accessors
+ */
 INT64 cputype_get_info_int(int cputype, UINT32 state)
 {
 	union cpuinfo info;
@@ -1727,12 +1590,6 @@ const char *cputype_get_info_string(int cputype, UINT32 state)
 
 
 
-/*************************************
- *
- *  Dump states of all CPUs
- *
- *************************************/
-
 void cpu_dump_states(void)
 {
 	int cpunum;
@@ -1743,12 +1600,6 @@ void cpu_dump_states(void)
 }
 
 
-
-/*************************************
- *
- *  Dummy CPU definition
- *
- *************************************/
 
 struct dummy_context
 {
@@ -1779,7 +1630,7 @@ void dummy_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(dummy_state); 			break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 1;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -1806,7 +1657,7 @@ void dummy_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_PC:							info->i = 0;							break;
 		case CPUINFO_INT_SP:							info->i = 0;							break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = dummy_set_info;			break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = dummy_get_context;	break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = dummy_set_context;	break;
@@ -1820,7 +1671,7 @@ void dummy_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = NULL;							break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = default_win_layout;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), ""); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "no CPU"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "0.0"); break;

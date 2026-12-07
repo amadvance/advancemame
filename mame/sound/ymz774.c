@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert, R. Belmont, MetalliC
-/* Yamaha YMZ774, converted from MAME 0.287 to C. */
+/*
+ * Yamaha YMZ774, converted from MAME 0.287 to C.
+ */
 #include "driver.h"
 #include "streams.h"
 #include "sound/custom.h"
@@ -110,7 +112,7 @@ static void ymz774_update(void *param, stream_sample_t **inputs, stream_sample_t
 	{
 		sequencer();
 
-		// process channels
+		/* process channels */
 		int32_t mixl = 0;
 		int32_t mixr = 0;
 
@@ -119,10 +121,10 @@ static void ymz774_update(void *param, stream_sample_t **inputs, stream_sample_t
 			ymz_channel *channel = &m_channels[idx];
 			if (channel->output_remaining > 0)
 			{
-				// force finish current block
-				int32_t smpl = ((int32_t)channel->output_data[channel->output_ptr++] * (channel->volume >> 17)) >> 7;   // volume is linear, 0 - 128 (100%)
+				/* force finish current block */
+				int32_t smpl = ((int32_t)channel->output_data[channel->output_ptr++] * (channel->volume >> 17)) >> 7;   /* volume is linear, 0 - 128 (100%) */
 				smpl = (smpl * channel->volume2) >> 7;
-				mixr += (smpl * channel->pan) >> 7;  // pan seems linear, 0 - 128, where 0 = 100% left, 128 = 100% right, 64 = 50% left 50% right
+				mixr += (smpl * channel->pan) >> 7;  /* pan seems linear, 0 - 128, where 0 = 100% left, 128 = 100% right, 64 = 50% left 50% right */
 				mixl += (smpl * (128 - channel->pan)) >> 7;
 				channel->output_remaining--;
 
@@ -139,7 +141,7 @@ retry:
 					{
 						if (channel->loop != 255)
 							--channel->loop;
-						// loop sample
+						/* loop sample */
 						int phrase = channel->phrase;
 						channel->atbl = m_rom[(4*phrase)+0] >> 4 & 7;
 						channel->pptr = 8 * get_phrase_offs(phrase);
@@ -154,18 +156,20 @@ retry:
 
 				if (channel->is_playing)
 				{
-					// next block
+					/* next block */
 					int sample_rate = m_sclock, channel_count;
 					if (!pgm2_mpeg_decode(&channel->decoder, &channel->pptr, m_rom_size*8, channel->output_data, &channel->output_remaining, &sample_rate, &channel_count, channel->atbl) || channel->output_remaining == 0)
 					{
-						channel->is_playing = !channel->last_block; // detect infinite retry loop
+						channel->is_playing = !channel->last_block; /* detect infinite retry loop */
 						channel->last_block = true;
 						channel->output_remaining = 0;
 						goto retry;
 					}
 
-					// it's not clear how exactly clock divider selection works, so far we simply set sample rate as per AMM header,
-					// in theory may cause problems if samples will have it wrong or use several rates.
+					/*
+					 * it's not clear how exactly clock divider selection works, so far we simply set sample rate as per AMM header,
+					 * in theory may cause problems if samples will have it wrong or use several rates.
+					 */
 					if (sample_rate != m_sclock)
 					{
 						m_sclock = sample_rate;
@@ -184,11 +188,11 @@ retry:
 			}
 		}
 
-		mixr *= m_vlma; // main volume is linear, 0 - 255, where 128 = 100%
+		mixr *= m_vlma; /* main volume is linear, 0 - 255, where 128 = 100% */
 		mixl *= m_vlma;
 		mixr >>= 7 - m_bsl;
 		mixl >>= 7 - m_bsl;
-		// Clip limiter: 0 - off, 1 - 6.02 dB (100%), 2 - 4.86 dB (87.5%), 3 - 3.52 dB (75%)
+		/* Clip limiter: 0 - off, 1 - 6.02 dB (100%), 2 - 4.86 dB (87.5%), 3 - 3.52 dB (75%) */
 		const int32_t ClipMax3 = 32768 * 75 / 100;
 		const int32_t ClipMax2 = 32768 * 875 / 1000;
 		switch (m_cpl)
@@ -243,8 +247,8 @@ UINT8 ymz774_read(offs_t offset)
 
 static void internal_reg_write(uint8_t reg, uint8_t data)
 {
-	// playback registers
-	if (reg < 0x10)  // phrase num H and L
+	/* playback registers */
+	if (reg < 0x10)  /* phrase num H and L */
 	{
 		int ch = ((reg >> 1) & 7) + m_bank * 8;
 		if (reg & 1)
@@ -257,33 +261,33 @@ static void internal_reg_write(uint8_t reg, uint8_t data)
 		int ch = (reg & 7) + m_bank * 8;
 		switch (reg & 0xf8)
 		{
-		case 0x10: // Volume 1
+		case 0x10: /* Volume 1 */
 			m_channels[ch].volume_target = data;
 			break;
-		case 0x18: // Volume 1 delayed transition
+		case 0x18: /* Volume 1 delayed transition */
 			m_channels[ch].volume_delay = data;
 			break;
-		case 0x20: // Volume 2
+		case 0x20: /* Volume 2 */
 			m_channels[ch].volume2 = data;
 			break;
-		case 0x28: // Pan L/R
+		case 0x28: /* Pan L/R */
 			m_channels[ch].pan = data;
 			break;
-		case 0x30: // Pan L/R delayed transition
+		case 0x30: /* Pan L/R delayed transition */
 			if (data) logerror("unimplemented write %02X %02X\n", reg, data);
 			m_channels[ch].pan_delay = data;
 			break;
-		case 0x38: // Pan T/B
+		case 0x38: /* Pan T/B */
 			m_channels[ch].pan1 = data;
 			break;
-		case 0x40: // Pan T/B delayed transition
+		case 0x40: /* Pan T/B delayed transition */
 			if (data) logerror("unimplemented write %02X %02X\n", reg, data);
 			m_channels[ch].pan1_delay = data;
 			break;
-		case 0x48: // Loop
+		case 0x48: /* Loop */
 			m_channels[ch].loop = data;
 			break;
-		case 0x50: // Start / Stop
+		case 0x50: /* Start / Stop */
 			if (data)
 			{
 				int phrase = m_channels[ch].phrase;
@@ -292,12 +296,12 @@ static void internal_reg_write(uint8_t reg, uint8_t data)
 				m_channels[ch].last_block = false;
 
 				m_channels[ch].is_playing = true;
-				m_channels[ch].is_paused = false; // checkme, might be not needed
+				m_channels[ch].is_paused = false; /* checkme, might be not needed */
 			}
 			else
 				m_channels[ch].is_playing = false;
 			break;
-		case 0x58: // Pause / Resume
+		case 0x58: /* Pause / Resume */
 			m_channels[ch].is_paused = data ? true : false;
 			if (data) logerror("CHECKME: CHAN pause/resume %02X %02X\n", reg, data);
 			break;
@@ -310,7 +314,7 @@ static void internal_reg_write(uint8_t reg, uint8_t data)
 			int sq = reg & 7;
 			switch (reg & 0xf8)
 			{
-			case 0x60: // sequence num H and L
+			case 0x60: /* sequence num H and L */
 			case 0x68:
 				sq = (reg >> 1) & 7;
 				if (reg & 1)
@@ -318,13 +322,13 @@ static void internal_reg_write(uint8_t reg, uint8_t data)
 				else
 					m_sequences[sq].sequence = (m_sequences[sq].sequence & 0x00ff) | ((data & 0x07) << 8);
 				break;
-			case 0x70: // Start / Stop
+			case 0x70: /* Start / Stop */
 				if (data)
 				{
 					m_sequences[sq].offset = get_seq_offs(m_sequences[sq].sequence);
 					m_sequences[sq].delay = 0;
 					m_sequences[sq].is_playing = true;
-					m_sequences[sq].is_paused = false; // checkme, might be not needed
+					m_sequences[sq].is_paused = false; /* checkme, might be not needed */
 				}
 				else
 				{
@@ -335,14 +339,14 @@ static void internal_reg_write(uint8_t reg, uint8_t data)
 					m_sequences[sq].is_playing = false;
 				}
 				break;
-			case 0x78: // Pause / Resume
+			case 0x78: /* Pause / Resume */
 				m_sequences[sq].is_paused = data ? true : false;
 				if (data) logerror("CHECKME: SEQ pause/resume %02X %02X\n", reg, data);
 				break;
-			case 0x80: // Loop count, 0 = off, 255 - infinite
+			case 0x80: /* Loop count, 0 = off, 255 - infinite */
 				m_sequences[sq].loop = data;
 				break;
-			case 0x88: // timer H and L
+			case 0x88: /* timer H and L */
 			case 0x90:
 				sq = (reg - 0x88) >> 1;
 				if (reg & 1)
@@ -350,10 +354,10 @@ static void internal_reg_write(uint8_t reg, uint8_t data)
 				else
 					m_sequences[sq].timer = (m_sequences[sq].timer & 0x00ff) | (data << 8);
 				break;
-			case 0x98: // Off trigger, bit4 = on/off, bits0-3 channel (end sequence when channel playback ends)
+			case 0x98: /* Off trigger, bit4 = on/off, bits0-3 channel (end sequence when channel playback ends) */
 				if (data) logerror("SEQ Off trigger unimplemented %02X %02X\n", reg, data);
 				break;
-			case 0xa0: // stop channel mask H and L (when sequence stopped)
+			case 0xa0: /* stop channel mask H and L (when sequence stopped) */
 			case 0xa8:
 				sq = (reg >> 1) & 7;
 				if (reg & 1)
@@ -361,10 +365,10 @@ static void internal_reg_write(uint8_t reg, uint8_t data)
 				else
 					m_sequences[sq].stopchan = (m_sequences[sq].stopchan & 0x00ff) | (data << 8);
 				break;
-			case 0xb0: // SQC number
+			case 0xb0: /* SQC number */
 				m_sqcs[sq].sqc = data;
 				break;
-			case 0xb8: // SQC start / stop
+			case 0xb8: /* SQC start / stop */
 				if (data)
 				{
 					m_sqcs[sq].offset = get_sqc_offs(m_sqcs[sq].sqc);
@@ -374,7 +378,7 @@ static void internal_reg_write(uint8_t reg, uint8_t data)
 				else
 				{
 					m_sqcs[sq].is_playing = false;
-					// stop SEQ too, and stop channels
+					/* stop SEQ too, and stop channels */
 					if (m_sequences[sq].is_playing)
 						for (int ch = 0; ch < 16; ch++)
 							if (m_sequences[sq].stopchan & (1 << ch))
@@ -382,7 +386,7 @@ static void internal_reg_write(uint8_t reg, uint8_t data)
 					m_sequences[sq].is_playing = false;
 				}
 				break;
-			case 0xc0: // SQC loop (255 = infinite)
+			case 0xc0: /* SQC loop (255 = infinite) */
 				m_sqcs[sq].loop = data;
 				break;
 			default:
@@ -390,27 +394,29 @@ static void internal_reg_write(uint8_t reg, uint8_t data)
 				break;
 			}
 		}
-		// else bank1 - Equalizer control
+		/* else bank1 - Equalizer control */
 	}
-	// global registers
+	/* global registers */
 	else
 	{
 		switch (reg) {
-		case 0xd0: // Total Volume L0/R0
+		case 0xd0: /* Total Volume L0/R0 */
 			m_vlma = data;
 			break;
-		case 0xd1: // Total Volume L1/R1
+		case 0xd1: /* Total Volume L1/R1 */
 			m_vlma1 = data;
 			break;
-		case 0xd2: // Clip limit
+		case 0xd2: /* Clip limit */
 			m_cpl = data;
 			break;
-		//case 0xd3: // Digital/PWM output
-		//case 0xd4: // Digital audio IF/IS L0/R0
-		//case 0xd5: // Digital audio IF/IS L1/R1
-		//case 0xd8: // GPIO A
-		//case 0xdd: // GPIO B
-		//case 0xde: // GPIO C
+		/*
+		 * case 0xd3: // Digital/PWM output
+		 * case 0xd4: // Digital audio IF/IS L0/R0
+		 * case 0xd5: // Digital audio IF/IS L1/R1
+		 * case 0xd8: // GPIO A
+		 * case 0xdd: // GPIO B
+		 * case 0xde: // GPIO C
+		 */
 		case 0xf0:
 			m_bank = data & 1;
 			if (data > 1) logerror("Set bank %02X!\n", data);
@@ -448,14 +454,14 @@ static void sequencer(void)
 
 		if (sqc->is_playing && !sqc->is_waiting)
 		{
-			// SQC consists of 4 byte records: SEQ num H, SEQ num L, SEQ Loop count, End flag (0xff)
+			/* SQC consists of 4 byte records: SEQ num H, SEQ num L, SEQ Loop count, End flag (0xff) */
 			sequence->sequence = ((get_rom_byte(sqc->offset) << 8) | get_rom_byte(sqc->offset + 1)) & 0x7ff;
 			sqc->offset += 2;
 			sequence->loop = get_rom_byte(sqc->offset++);
 			sequence->offset = get_seq_offs(sequence->sequence);
 			sequence->delay = 0;
 			sequence->is_playing = true;
-			sequence->is_paused = false; // checkme, might be not needed
+			sequence->is_paused = false; /* checkme, might be not needed */
 			sqc->is_waiting = true;
 			if (get_rom_byte(sqc->offset++) == 0xff)
 			{
@@ -480,8 +486,8 @@ static void sequencer(void)
 				uint8_t data = get_rom_byte(sequence->offset++);
 				switch (reg)
 				{
-				case 0xff: // end
-					for (int ch = 0; ch < 16; ch++) // might be wrong, ie not needed in case of loop
+				case 0xff: /* end */
+					for (int ch = 0; ch < 16; ch++) /* might be wrong, ie not needed in case of loop */
 						if (sequence->stopchan & (1 << ch))
 							m_channels[ch].is_playing = false;
 					if (sequence->loop)
@@ -496,7 +502,7 @@ static void sequencer(void)
 						sqc->is_waiting = false;
 					}
 					break;
-				case 0xfe: // timer delay
+				case 0xfe: /* timer delay */
 					sequence->delay = sequence->timer * 32 + 32 - 1;
 					break;
 				case 0xf0:
@@ -506,7 +512,7 @@ static void sequencer(void)
 				{
 					uint8_t temp = m_bank;
 					m_bank = sequence->bank;
-					if (m_bank == 0 && reg >= 0x60 && reg < 0xb0) // if we hit SEQ registers need to add this sequence offset
+					if (m_bank == 0 && reg >= 0x60 && reg < 0xb0) /* if we hit SEQ registers need to add this sequence offset */
 					{
 						int sqn = i;
 						if (reg < 0x70 || (reg >= 0x88 && reg < 0x98) || reg >= 0xa0)

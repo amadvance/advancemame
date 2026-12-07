@@ -24,7 +24,6 @@
 #define ROMPageValue			0xFE		/* Page with boot ROM */
 #define IOPageValue			0xFF		/* Page with I/O & Boot ROM */
 
-/***** Keyboard stuff *****/
 #define	NoKeyrows			0x0a		/* Number of rows in keyboard */
 
 /* From Dragon Beta OS9 keyboard driver */
@@ -34,8 +33,6 @@
 #define KOutDat				KInClk		/* Also used for data into output shifter */
 #define KInDat				0x20		/* Keyboard data in from keyboard (serial stream) */
 
-/***** WD2797 pins *****/
-
 #define DSMask				0x03		/* PA0 & PA1 are binary encoded drive */
 #define ENPCtrl				0x20		/* PA5 on PIA */
 #define DDenCtrl			0x40		/* PA6 on PIA */
@@ -43,11 +40,11 @@
 	
 MACHINE_START( dgnbeta );
 
-// Page IO at FE00
+/* Page IO at FE00 */
 READ8_HANDLER( dgn_beta_page_r );
 WRITE8_HANDLER( dgn_beta_page_w );
 
-// Ram banking handlers.
+/* Ram banking handlers. */
 void dgnbeta_ram_b0_w(offs_t offset, UINT8 data);
 void dgnbeta_ram_b1_w(offs_t offset, UINT8 data);
 void dgnbeta_ram_b2_w(offs_t offset, UINT8 data);
@@ -71,7 +68,7 @@ void init_video(void);
 extern VIDEO_UPDATE( dgnbeta );
 INTERRUPT_GEN( dgn_beta_frame_interrupt );
 
-/*  WD2797 FDC */
+/* WD2797 FDC */
 READ8_HANDLER(dgnbeta_wd2797_r);
 WRITE8_HANDLER(dgnbeta_wd2797_w);
 

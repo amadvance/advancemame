@@ -1,19 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino
 /*
-
-    Konami Twin16 Hardware - Video
-
-    TODO:
-
-    - convert background to tilemap
-    - clean up sprite drawing
-    - sprite-background priorities
-    - sprite lag in devilw
-    - sprite Y axis lag in vulcan
-    - add shadow sprites (alpha blending) to sprites in at least devilw
-
-*/
+ * Konami Twin16 Hardware - Video
+ *
+ * TODO:
+ *
+ * - convert background to tilemap
+ * - clean up sprite drawing
+ * - sprite-background priorities
+ * - sprite lag in devilw
+ * - sprite Y axis lag in vulcan
+ * - add shadow sprites (alpha blending) to sprites in at least devilw
+ */
 
 #include "driver.h"
 
@@ -52,7 +50,7 @@ WRITE16_HANDLER( twin16_videoram2_w )
 }
 
 WRITE16_HANDLER( twin16_paletteram_word_w )
-{ // identical to tmnt_paletteram_w
+{ /* identical to tmnt_paletteram_w */
 	int r, g, b;
 
 	COMBINE_DATA(paletteram16 + offset);
@@ -190,9 +188,8 @@ void twin16_spriteram_process( void )
 	need_process_spriteram = 0;
 }
 
-/*
+/**
  * Sprite Format
- * ----------------------------------
  *
  * Word | Bit(s)           | Use
  * -----+-fedcba9876543210-+----------------
@@ -209,11 +206,9 @@ void twin16_spriteram_process( void )
  *   3  | --------xx------ | height
  *   3  | ----------xx---- | width
  *   3  | ------------xxxx | color
-
-shadow bit?
-
+ *
+ * shadow bit?
  */
-
 static void draw_sprites( mame_bitmap *bitmap)
 {
 	int count = 0;
@@ -264,19 +259,19 @@ static void draw_sprites( mame_bitmap *bitmap)
 			/* some code masking */
 			if(height == 64 && width == 64)
 			{
-				code &= ~8; // fixes bad sprites in vulcan ending sequence
+				code &= ~8; /* fixes bad sprites in vulcan ending sequence */
 			}
 			else if(height == 32 && width == 32)
 			{
-				code &= ~3; // fixes bad sprites in devilw
+				code &= ~3; /* fixes bad sprites in devilw */
 			}
 			else if(height == 32 && width == 16)
 			{
-				code &= ~1; // fixes bad sprites in devilw
+				code &= ~1; /* fixes bad sprites in devilw */
 			}
 			else if(height == 16 && width == 32)
 			{
-				code &= ~1; // fixes bad sprites in devilw
+				code &= ~1; /* fixes bad sprites in devilw */
 			}
 
 			pen_data += code*0x40;
@@ -292,7 +287,7 @@ static void draw_sprites( mame_bitmap *bitmap)
 				flipx = !flipx;
 			}
 
-			//if( sprite_which==count || !code_pressed( KEYCODE_B ) )
+			/* if( sprite_which==count || !code_pressed( KEYCODE_B ) ) */
 			draw_sprite( bitmap, pen_data, pal_data, xpos, ypos, width, height, flipx, flipy, (attributes&0x4000) );
 		}
 
@@ -307,7 +302,7 @@ static void draw_layer( mame_bitmap *bitmap, int opaque ){
 	int i, y1, y2, yd;
 	int bank_table[4];
 	int dx, dy, palette;
-	int tile_flipx = 0; // video_register&TWIN16_TILE_FLIPX;
+	int tile_flipx = 0; /* video_register&TWIN16_TILE_FLIPX; */
 	int tile_flipy = video_register&TWIN16_TILE_FLIPY;
 
 	if( ((video_register&TWIN16_PLANE_ORDER)?1:0) != opaque ){
@@ -371,10 +366,10 @@ static void draw_layer( mame_bitmap *bitmap, int opaque ){
 		if(  xpos>-8 && ypos>8 && xpos<320 && ypos<256-16 ){
 			int code = source[i];
 			/*
-                xxx-------------    color
-                ---xx-----------    tile bank
-                -----xxxxxxxxxxx    tile number
-            */
+			 * xxx-------------    color
+			 * ---xx-----------    tile bank
+			 * -----xxxxxxxxxxx    tile number
+			 */
 			const UINT16 *gfx_data = gfx_base + (code&0x7ff)*16 + bank_table[(code>>11)&0x3]*0x8000;
 			int color = (code>>13);
 			pen_t *pal_data = Machine->pens + 16*(0x20+color+8*palette);

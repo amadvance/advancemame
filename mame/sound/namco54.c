@@ -1,76 +1,70 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-Namco 54XX
-
-This instance of the Fujitsu MB8852 MCU is programmed to act as a noise
-generator (mostly for explosions).
-
-CMD = command from CPU
-OUTn = sound outputs (3 channels)
-
-The chip will read the command when the /IRQ is pulled down.
-
-      +------+
- EXTAL|1   28|Vcc
-  XTAL|2   27|CMD7
-/RESET|3   26|CMD6
-OUT0.0|4   25|CMD5
-OUT0.1|5   24|CMD4
-OUT0.2|6   23|/IRQ
-OUT0.3|7   22|n.c.
-OUT1.0|8   21|n.c.
-OUT1.1|9   20|OUT2.3
-OUT1.2|10  19|OUT2.2
-OUT1.3|11  18|OUT2.1
-  CMD0|12  17|OUT2.0
-  CMD1|13  16|CMD3
-   GND|14  15|CMD2
-      +------+
-
-The command format is very simple:
-
-00: nop
-10: play sound type A
-20: play sound type B
-30: set parameters (type A) (followed by 4 bytes)
-40: set parameters (type B) (followed by 4 bytes)
-50: play sound type C, mode A
-60: set parameters (type C) (followed by 5 bytes)
-7x: play sound type C, mode B (pole position)
-80-ff: nop
-
-
-Behaviour:
-----------
-If the chip is instructed to play the sound while it is still playing
-- it will immediately restart playing it from the beginning, i.e. retrigger
-when the same play command is send more than once, fast
-(for example 10,10 or 20,20)
-
-If the chip is instructed to set the parameters with any of the commands: 30,
-40 or 60, while it is playing any sounds then the sound reproduction will be
-hold on until the last of the parameters is written. Then the chip continues
-the sound reproduction as if nothing happend.
-
-The parameters changed during sound reproduction don't take immediate effect.
-For example, if the volume of the sustain parameter was changed while the chip
-is playing the sustain part then the sustain volume will not change.
-However, if the volume of the release part is changed while the chip is playing
-the sustain or the pause parts then the chip will play the release part using
-the newly set volume.
-
-The noise generator output used by the type B is delayed by ~209 clock cycles
-if compared to the noise generator used by the type A.
-
-
-TODO:
-- The type C RNG configuration for the noise generator and a frequency
-  modulation formula [todo 2: (both are approximated for now)]
-
-
-***************************************************************************/
+/*
+ * Namco 54XX
+ *
+ * This instance of the Fujitsu MB8852 MCU is programmed to act as a noise
+ * generator (mostly for explosions).
+ *
+ * CMD = command from CPU
+ * OUTn = sound outputs (3 channels)
+ *
+ * The chip will read the command when the /IRQ is pulled down.
+ *
+ *       +------+
+ *  EXTAL|1   28|Vcc
+ *   XTAL|2   27|CMD7
+ * /RESET|3   26|CMD6
+ * OUT0.0|4   25|CMD5
+ * OUT0.1|5   24|CMD4
+ * OUT0.2|6   23|/IRQ
+ * OUT0.3|7   22|n.c.
+ * OUT1.0|8   21|n.c.
+ * OUT1.1|9   20|OUT2.3
+ * OUT1.2|10  19|OUT2.2
+ * OUT1.3|11  18|OUT2.1
+ *   CMD0|12  17|OUT2.0
+ *   CMD1|13  16|CMD3
+ *    GND|14  15|CMD2
+ *       +------+
+ *
+ * The command format is very simple:
+ *
+ * 00: nop
+ * 10: play sound type A
+ * 20: play sound type B
+ * 30: set parameters (type A) (followed by 4 bytes)
+ * 40: set parameters (type B) (followed by 4 bytes)
+ * 50: play sound type C, mode A
+ * 60: set parameters (type C) (followed by 5 bytes)
+ * 7x: play sound type C, mode B (pole position)
+ * 80-ff: nop
+ *
+ * Behaviour:
+ * If the chip is instructed to play the sound while it is still playing
+ * - it will immediately restart playing it from the beginning, i.e. retrigger
+ * when the same play command is send more than once, fast
+ * (for example 10,10 or 20,20)
+ *
+ * If the chip is instructed to set the parameters with any of the commands: 30,
+ * 40 or 60, while it is playing any sounds then the sound reproduction will be
+ * hold on until the last of the parameters is written. Then the chip continues
+ * the sound reproduction as if nothing happend.
+ *
+ * The parameters changed during sound reproduction don't take immediate effect.
+ * For example, if the volume of the sustain parameter was changed while the chip
+ * is playing the sustain part then the sustain volume will not change.
+ * However, if the volume of the release part is changed while the chip is playing
+ * the sustain or the pause parts then the chip will play the release part using
+ * the newly set volume.
+ *
+ * The noise generator output used by the type B is delayed by ~209 clock cycles
+ * if compared to the noise generator used by the type A.
+ *
+ * TODO:
+ * - The type C RNG configuration for the noise generator and a frequency
+ *   modulation formula [todo 2: (both are approximated for now)]
+ */
 
 #include "sndintrf.h"
 #include "streams.h"
@@ -153,65 +147,57 @@ struct namco_54xx
 
 
 /*
-
-TYPE A
-======
-
-The type A sound is based on the output of the RNG implemented as a 15-bits long
-shift register in a following configuration: 1 + x^4 + x^15.
-The binary RNG output is then multiplied by an envelope that is consisted of three 'parts': sustain, pause and release.
-The envelope has its initial volumes and speeds/lengths.
-
-
-The type A parameters description:
-----------------------------------
-0 - length of the 1st part (sustain)
-1 - pause length (a zero-level output part between the sustain and the release parts)
-2 - release part speed
-3 - volumes
-
-
-(general note: nibbles of the parameters need to be swapped for more natural reading.)
-
-
-parameter 0: (values on the right represent the number of samples the sustain part takes at sampfreq=44100, chip clock = 1.8432 MHz)
-08 - 30389
-04 - 15262
-02 - 7541
-01 - 3705
-80 - 1833
-40 - 903
-20 - 430
-10 - 165
-00 - 24 (1003)
-
-parameter 1: (values on the right represent the number of samples that the pause takes at sampfreq=44100, chip clock = 1.8432 MHz)
-08 - 30597
-04 - 15469
-02 - 7940
-01 - 4045
-80 - 2167
-40 - 1176
-20 - 788
-10 - 549
-00 - no pause at all !!!
-
-
-parameter 2: release speed (no of samples per one level) (number of chip clock cycles)
-08 - 30630 (1280209)
-04 - 15443 (645454)
-02 - 7835  (327471)
-01 - 4029  (168395)
-80 - 2139  (89401)
-40 - 1183  (49444)
-20 - 717   (29967)
-10 - 477   (19936)
-00 - no release at all !!!
-
-parameter 3: volumes for the sustain and the release parts
-SR - S is the volume of the sustain part; R is an initial volume of the release part (see: release_table)
-
-*/
+ * TYPE A
+ *
+ * The type A sound is based on the output of the RNG implemented as a 15-bits long
+ * shift register in a following configuration: 1 + x^4 + x^15.
+ * The binary RNG output is then multiplied by an envelope that is consisted of three 'parts': sustain, pause and release.
+ * The envelope has its initial volumes and speeds/lengths.
+ *
+ * The type A parameters description:
+ * 0 - length of the 1st part (sustain)
+ * 1 - pause length (a zero-level output part between the sustain and the release parts)
+ * 2 - release part speed
+ * 3 - volumes
+ *
+ * (general note: nibbles of the parameters need to be swapped for more natural reading.)
+ *
+ * parameter 0: (values on the right represent the number of samples the sustain part takes at sampfreq=44100, chip clock = 1.8432 MHz)
+ * 08 - 30389
+ * 04 - 15262
+ * 02 - 7541
+ * 01 - 3705
+ * 80 - 1833
+ * 40 - 903
+ * 20 - 430
+ * 10 - 165
+ * 00 - 24 (1003)
+ *
+ * parameter 1: (values on the right represent the number of samples that the pause takes at sampfreq=44100, chip clock = 1.8432 MHz)
+ * 08 - 30597
+ * 04 - 15469
+ * 02 - 7940
+ * 01 - 4045
+ * 80 - 2167
+ * 40 - 1176
+ * 20 - 788
+ * 10 - 549
+ * 00 - no pause at all !!!
+ *
+ * parameter 2: release speed (no of samples per one level) (number of chip clock cycles)
+ * 08 - 30630 (1280209)
+ * 04 - 15443 (645454)
+ * 02 - 7835  (327471)
+ * 01 - 4029  (168395)
+ * 80 - 2139  (89401)
+ * 40 - 1183  (49444)
+ * 20 - 717   (29967)
+ * 10 - 477   (19936)
+ * 00 - no release at all !!!
+ *
+ * parameter 3: volumes for the sustain and the release parts
+ * SR - S is the volume of the sustain part; R is an initial volume of the release part (see: release_table)
+ */
 
 static const int cycles_per_bit[8]=
 {
@@ -274,7 +260,7 @@ void namco_54xx_reset(void *_chip)
 	chip->noise_B_will_change = 0;
 	chip->out_prev = 0;
 
-//wonder what are the default params after the reset ?
+/* wonder what are the default params after the reset ? */
 
 }
 
@@ -314,7 +300,9 @@ static void start_B(struct namco_54xx *chip)
 }
 
 
-/* call one time per sample at the _target_ frequency */
+/**
+ * Call one time per sample at the _target_ frequency
+ */
 static void noise_step(struct namco_54xx *chip)
 {
 int b04, b15;
@@ -340,7 +328,7 @@ int i;
 
 		if ( (chip->out_prev != chip->noise_out_A) && (chip->noise_out_A == 0) ) /* OK = 0 for type B */
 		{
-			/* matters if it changes odd number of times, even number of changes is equal to no change at all*/
+			/* matters if it changes odd number of times, even number of changes is equal to no change at all */
 			chip->noise_B_will_change ^= 1;
 		}
 		chip->out_prev = chip->noise_out_A;
@@ -364,9 +352,6 @@ int i;
 
 static INT16 calc_A(struct namco_54xx *chip)
 {
-//if (chip->type_A_active)
-//  logerror("calc a: env_state=%2i vol=%2i noise=%2i\n", chip->type_A_state, chip->type_A_curr_vol, chip->noise_out_A);
-
 	switch (chip->type_A_state)
 	{
 	case ENV_OFF:
@@ -423,13 +408,13 @@ static void advance(struct namco_54xx *chip)
 {
 int i,v;
 
-//type A
+/* type A */
 	chip->type_A_pos += chip->type_A_add;
 	i = (chip->type_A_pos >> PRECISION_SH);
 	chip->type_A_pos &= PRECISION_MASK;
 
 	if (i)
-	{	//switch to the next envelope state
+	{	/* switch to the next envelope state */
 
 
 		switch(chip->type_A_state)
@@ -472,13 +457,13 @@ int i,v;
 	}
 
 
-//type B
+/* type B */
 	chip->type_B_pos += chip->type_B_add;
 	i = (chip->type_B_pos >> PRECISION_SH);
 	chip->type_B_pos &= PRECISION_MASK;
 
 	if (i)
-	{	//switch to the next envelope state
+	{	/* switch to the next envelope state */
 
 
 		switch(chip->type_B_state)
@@ -523,7 +508,7 @@ int i,v;
 
 
 
-//TODO type C
+/* TODO type C */
 
 
 	noise_step(chip);
@@ -545,7 +530,6 @@ void NAMCO54xxUpdateOne(void *param, stream_sample_t **inputs, stream_sample_t *
 
 	for (i = 0; i < length; i++)
 	{
-		//if (chip->fetch) /* no sound is produced while waiting for the parameters */
 
 		out1 = calc_A(chip);	/* pins 4-7 */
 		out2 = calc_B(chip);	/* pins 8-11 */
@@ -559,8 +543,10 @@ void NAMCO54xxUpdateOne(void *param, stream_sample_t **inputs, stream_sample_t *
 		for (loop = 0; loop < 3; loop++)
 		{
 			filter2_step(&chip->filter54[loop]);
-			/* The op-amp powered @ 5V will clip to 0V & 3.5V.
-             * Adjusted to vRef of 2V, we will clip as follows: */
+			/*
+			 * The op-amp powered @ 5V will clip to 0V & 3.5V.
+			 * Adjusted to vRef of 2V, we will clip as follows:
+			 */
 			if (chip->filter54[loop].y0 > 1.5) chip->filter54[loop].y0 = 1.5;
 			if (chip->filter54[loop].y0 < -2) chip->filter54[loop].y0 = -2;
 		}
@@ -627,7 +613,7 @@ logerror("%04x: custom 54XX write %02x\n",activecpu_get_pc(),data);
 
 		case 0x50:	/* type C, mode A, output sound on pins 17-20 only */
 			if (memcmp(chip->type_C_par,"\x08\x04\x21\x00\xf1",5) == 0)
-				// bosco
+				/* bosco */
 				sample_start(0, 0, 0);
 			break;
 
@@ -637,7 +623,7 @@ logerror("%04x: custom 54XX write %02x\n",activecpu_get_pc(),data);
 			break;
 
 		case 0x70:	/* type C, mode B, output sound on pins 17-20 only */
-				// polepos
+				/* polepos */
 				/* 0x7n = Screech sound. n = volume (if 0 then no sound) */
 				/* followed by 0x60 command */
 #if 1
@@ -706,11 +692,11 @@ static void *namco_54xx_start(int sndindex, int clock, const void *config)
 	/* calculate emulation tables */
 	scaler = chip->chip_clock / chip->chip_sampfreq;
 
-/* 1254 chip clock cycles per _two_ shifts of the RNG (when o follows 1 directly);
-exactly speaking: 0-level lasts for 13 samples while 1-level lasts for 17 samples - this gives 30 samples
-altogether which corresponds to 1254 chip clock cycles. 13 samples = 543 cycles, 17 samples= 711 cycles.
-
-*/
+/*
+ * 1254 chip clock cycles per _two_ shifts of the RNG (when o follows 1 directly);
+ * exactly speaking: 0-level lasts for 13 samples while 1-level lasts for 17 samples - this gives 30 samples
+ * altogether which corresponds to 1254 chip clock cycles. 13 samples = 543 cycles, 17 samples= 711 cycles.
+ */
 	c_value = ((double)(1<<PRECISION_SH)) / 543.0;
 	chip->RNG_f_0 = c_value * scaler;	/* scaled to our sample rate */
 	c_value = ((double)(1<<PRECISION_SH)) / 711.0;
@@ -788,10 +774,6 @@ altogether which corresponds to 1254 chip clock cycles. 13 samples = 543 cycles,
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void namco_54xx_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -805,15 +787,15 @@ void namco_54xx_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = namco_54xx_set_info;	break;
 		case SNDINFO_PTR_START:							info->start = namco_54xx_start;			break;
 		case SNDINFO_PTR_STOP:							/* Nothing */							break;
 		case SNDINFO_PTR_RESET:							info->reset = namco_54xx_reset;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "Namco 54XX";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Namco custom";				break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

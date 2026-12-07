@@ -1,192 +1,175 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail, David Graves
-/***************************************************************************
-
-    Underfire                           (c) 1993 Taito
-	Chase Bombers                       (c) 1994 Taito
-
-    Driver by Bryan McPhail & David Graves.
-
-    Board Info (underfire):
-
-        TC0470LIN : ?
-        TC0480SCP : known tilemap chip
-        TC0510NIO : known input chip
-        TC0570SPC : must be the object chip (next to spritemap and OBJ roms)
-        TC0590PIV : Piv tilemaps
-        TC0620SCC : lightgun ??? pivot port ???
-        TC0650FDA : palette ? (Slapshot and F3 games also have one)
-
-    M43E0278A
-    K1100744A Main Board
-
-    2018 2088           43256    43256   68020-25
-    2018 2088           D67-23   D67-17                    93C46
-    2018 2088           43256    43256
-    2018                D67-18   D67-19                TC0510NIO
-    2018
-    2018 TC0570 SPC                      43256
-                                             43256
-     D67-13                              43256  TC0650FDA
-              D67-07                            2018
-              D67-06
-    TC0470LIN D67-05
-              D67-04                      43256
-    TC0590PIV D67-03    43256    D67-10   43256
-                        43256    D67-11
-       D67-09    TC0480SCP       D67-12   TC0620SCC
-       D67-08
-
-      MB8421
-      MB8421   43256             EnsoniqOTIS
-               D67-20    D67-01
-               43256                             EnsoniqESP-R6
-     68000-12  D67-21    D67-02     EnsoniqSuperGlu
-
-               40MHz            16MHz   30.476MHz    68681
-
-
-    Under Fire combines the sprite system used in Taito Z games with
-    the TC0480SCP tilemap chip plus some features from the Taito F3 system.
-    It has an extra tilemap chip which is a dead ringer for the TC0100SCN
-    (check the inits). Why did Taito give it a different name in this
-    incarnation?
-
-
-    Game misbehaviours
-    ------------------
-
-    (i) Sprites on some rounds had sprite/tile priority issues.
-    Solved by upping sprite priority while TC0480SCP row zoom is
-    enabled - kludge.
-
-
-    Todo
-    ----
-
-    This game needs a fake aim target!
-
-    What does the 0xb00000 area do... alpha blending ??
-
-    What is the unknown hardware at 0x600000... an alternative
-    or legacy lightgun hookup?
-
-    Pivot port which may be used for rotation: but not
-    seen changing except in game inits. Perhaps only used
-    in later levels?
-
-
-    Gun calibration
-    ---------------
-
-    The values below work well (set speed down to 4 so you can enter
-    them). They give a little reloading margin all around screen.
-
-    Use X=0x2000  Y=0x100 for top center
-    Use X=0x3740  (same Y) top left
-    Use X=0x8c0   (same Y) top right
-    Then for the points from left to right near bottom (all Y=0x3400):
-    X=0x3f00,0x3740,0x2f80,0x27c0,0x2000,0x1840,0x1080,0x8c0,0x100
-
-
-Code documentation
-------------------
-
-$17b6e2: loop which keeps displaying the trail of aim dots in test mode
-
-$181826: routine which calls subs to derive aim coords for P1 and P2 and
-pokes them in the game's internal sprite table format into RAM - along
-with the nine blue "flag point" sprites on the calibration screen
-which seem to have fixed coordinates. [It also refreshes some green
-text on screen - the calls to $1bfa.]
-
-$18141a sub appears to be doing all the calculations - including an
-indirected subroutine so there may be quite a lot of possible code.
-It is called with parameter of 1 for player 2 (and 0 for player 1).
-
-$1821c8 sub is called just after - this is simpler and seems to be
-copying the calculation results (modified slightly by 3 pixels in each
-direction - to adjust for size of aim sprite?) into the table in ram.
-
-(Subsequently a standard conversion routine turns the table on the fly
-into dwords that are actually poked into spriteram. To locate the code
-do a watchpoint on the first sprite in spriteram - the P1 aim point.)
-
-In-game: $18141a is called 3 times when you hit fire - 3 bullets - and
-once when you hit shotgun. Like Spacegun it is only doing the aim
-calculations when it needs to, so to provide an artificial target we
-need to reproduce the $18141a calculations.
-
-
-Info (Chase Bombers)
-
-Chase Bombers
-Taito, 1994
-
-Runs on hardware similar to Ground Effects
-
-
-PCB Layout
-----------
-
-MAIN PCB-D
-K1100809A
-J1100342A
-|----------------------------------------------------------------------------------------------|
-|           C5                              C6                             SMC_COM20020  LANOUT|
-| 68EC020   61256     68EC000  61256            68EC000      61256      MB8421                 |
-|           61256              61256                         61256                       LANIN |
-|           61256                     61256                  PAL                               |
-|           61256    PAL              61256                  PAL                               |
-|                    PAL                                     PAL        MB8421                 |
-|                    40MHz                                                                     |
-|                                                                  MC68681                     |
-|                                           TC511664-80     MB3771                             |
-|                                                                                            P1|
-|  MACH120   MACH120                                                                           |
-|                                     ENSONIQ         30.4761MHz  16MHz   ADC0809              |
-|                                     ESP-R6                                                   |
-|                                                       ENSONIQ                                |
-|                                     ENSONIQ           5701     DSW1(8)  TC0510NIO            |
-|                                     OTIS-R2                                                 Z|
-|                                                         93C46                                |
-|           C3                              C4                                                 |
-|                                                                                              |
-|  61256                                                                                     |-|
-|  61256                                                                                     |
-|                                                                                            |-|
-|                TC0480SCP        TC0620SCC           TC0360PRI                                |
-|                                                                                              |
-|                                                                                TC0650FDA     |
-|  2018                                                                  61256                 |
-|                                                                        61256                 |
-|  2018     2088             61256                                       61256                G|
-|                            61256                    TC0580PIV                                |
-|  2018     2088                                                                               |
-|                                                                                              |
-|  2018                                                             TL074    TL074   TDA1543   |
-|           TC0570SPC         TC0470LIN               514256  514256                           |
-|  2018                                               514256  514256        TA8221   TD62064 |-|
-|                                                     514256  514256                 TD62064 |
-|  2018                                                               MB87078        TD62064 |-|
-|           C1                              C2                                                 |
-|----------------------------------------------------------------------------------------------|
-Notes:
-      ROM board plugs into C* connectors
-      No clocks for now, PCB has light corrosion and will need extensive cleaning before it can be powered up.
-
-ROM Board
----------
-
-PCB Numbers - ROM.PCB
-              K9100508A
-              J9100367A
-
-Board contains only 29 ROMs and not much else.
-
-
-
-***************************************************************************/
+/*
+ *     Underfire                           (c) 1993 Taito
+ *     Chase Bombers                       (c) 1994 Taito
+ *
+ *     Driver by Bryan McPhail & David Graves.
+ *
+ *     Board Info (underfire):
+ *
+ *         TC0470LIN : ?
+ *         TC0480SCP : known tilemap chip
+ *         TC0510NIO : known input chip
+ *         TC0570SPC : must be the object chip (next to spritemap and OBJ roms)
+ *         TC0590PIV : Piv tilemaps
+ *         TC0620SCC : lightgun ??? pivot port ???
+ *         TC0650FDA : palette ? (Slapshot and F3 games also have one)
+ *
+ *     M43E0278A
+ *     K1100744A Main Board
+ *
+ *     2018 2088           43256    43256   68020-25
+ *     2018 2088           D67-23   D67-17                    93C46
+ *     2018 2088           43256    43256
+ *     2018                D67-18   D67-19                TC0510NIO
+ *     2018
+ *     2018 TC0570 SPC                      43256
+ *                                              43256
+ *      D67-13                              43256  TC0650FDA
+ *               D67-07                            2018
+ *               D67-06
+ *     TC0470LIN D67-05
+ *               D67-04                      43256
+ *     TC0590PIV D67-03    43256    D67-10   43256
+ *                         43256    D67-11
+ *        D67-09    TC0480SCP       D67-12   TC0620SCC
+ *        D67-08
+ *
+ *       MB8421
+ *       MB8421   43256             EnsoniqOTIS
+ *                D67-20    D67-01
+ *                43256                             EnsoniqESP-R6
+ *      68000-12  D67-21    D67-02     EnsoniqSuperGlu
+ *
+ *                40MHz            16MHz   30.476MHz    68681
+ *
+ *     Under Fire combines the sprite system used in Taito Z games with
+ *     the TC0480SCP tilemap chip plus some features from the Taito F3 system.
+ *     It has an extra tilemap chip which is a dead ringer for the TC0100SCN
+ *     (check the inits). Why did Taito give it a different name in this
+ *     incarnation?
+ *
+ *     Game misbehaviours
+ *
+ *     (i) Sprites on some rounds had sprite/tile priority issues.
+ *     Solved by upping sprite priority while TC0480SCP row zoom is
+ *     enabled - kludge.
+ *
+ *     Todo
+ *
+ *     This game needs a fake aim target!
+ *
+ *     What does the 0xb00000 area do... alpha blending ??
+ *
+ *     What is the unknown hardware at 0x600000... an alternative
+ *     or legacy lightgun hookup?
+ *
+ *     Pivot port which may be used for rotation: but not
+ *     seen changing except in game inits. Perhaps only used
+ *     in later levels?
+ *
+ *     Gun calibration
+ *
+ *     The values below work well (set speed down to 4 so you can enter
+ *     them). They give a little reloading margin all around screen.
+ *
+ *     Use X=0x2000  Y=0x100 for top center
+ *     Use X=0x3740  (same Y) top left
+ *     Use X=0x8c0   (same Y) top right
+ *     Then for the points from left to right near bottom (all Y=0x3400):
+ *     X=0x3f00,0x3740,0x2f80,0x27c0,0x2000,0x1840,0x1080,0x8c0,0x100
+ *
+ * Code documentation
+ *
+ * $17b6e2: loop which keeps displaying the trail of aim dots in test mode
+ *
+ * $181826: routine which calls subs to derive aim coords for P1 and P2 and
+ * pokes them in the game's internal sprite table format into RAM - along
+ * with the nine blue "flag point" sprites on the calibration screen
+ * which seem to have fixed coordinates. [It also refreshes some green
+ * text on screen - the calls to $1bfa.]
+ *
+ * $18141a sub appears to be doing all the calculations - including an
+ * indirected subroutine so there may be quite a lot of possible code.
+ * It is called with parameter of 1 for player 2 (and 0 for player 1).
+ *
+ * $1821c8 sub is called just after - this is simpler and seems to be
+ * copying the calculation results (modified slightly by 3 pixels in each
+ * direction - to adjust for size of aim sprite?) into the table in ram.
+ *
+ * (Subsequently a standard conversion routine turns the table on the fly
+ * into dwords that are actually poked into spriteram. To locate the code
+ * do a watchpoint on the first sprite in spriteram - the P1 aim point.)
+ *
+ * In-game: $18141a is called 3 times when you hit fire - 3 bullets - and
+ * once when you hit shotgun. Like Spacegun it is only doing the aim
+ * calculations when it needs to, so to provide an artificial target we
+ * need to reproduce the $18141a calculations.
+ *
+ * Info (Chase Bombers)
+ *
+ * Chase Bombers
+ * Taito, 1994
+ *
+ * Runs on hardware similar to Ground Effects
+ *
+ * PCB Layout
+ *
+ * MAIN PCB-D
+ * K1100809A
+ * J1100342A
+ * |----------------------------------------------------------------------------------------------|
+ * |           C5                              C6                             SMC_COM20020  LANOUT|
+ * | 68EC020   61256     68EC000  61256            68EC000      61256      MB8421                 |
+ * |           61256              61256                         61256                       LANIN |
+ * |           61256                     61256                  PAL                               |
+ * |           61256    PAL              61256                  PAL                               |
+ * |                    PAL                                     PAL        MB8421                 |
+ * |                    40MHz                                                                     |
+ * |                                                                  MC68681                     |
+ * |                                           TC511664-80     MB3771                             |
+ * |                                                                                            P1|
+ * |  MACH120   MACH120                                                                           |
+ * |                                     ENSONIQ         30.4761MHz  16MHz   ADC0809              |
+ * |                                     ESP-R6                                                   |
+ * |                                                       ENSONIQ                                |
+ * |                                     ENSONIQ           5701     DSW1(8)  TC0510NIO            |
+ * |                                     OTIS-R2                                                 Z|
+ * |                                                         93C46                                |
+ * |           C3                              C4                                                 |
+ * |                                                                                              |
+ * |  61256                                                                                     |-|
+ * |  61256                                                                                     |
+ * |                                                                                            |-|
+ * |                TC0480SCP        TC0620SCC           TC0360PRI                                |
+ * |                                                                                              |
+ * |                                                                                TC0650FDA     |
+ * |  2018                                                                  61256                 |
+ * |                                                                        61256                 |
+ * |  2018     2088             61256                                       61256                G|
+ * |                            61256                    TC0580PIV                                |
+ * |  2018     2088                                                                               |
+ * |                                                                                              |
+ * |  2018                                                             TL074    TL074   TDA1543   |
+ * |           TC0570SPC         TC0470LIN               514256  514256                           |
+ * |  2018                                               514256  514256        TA8221   TD62064 |-|
+ * |                                                     514256  514256                 TD62064 |
+ * |  2018                                                               MB87078        TD62064 |-|
+ * |           C1                              C2                                                 |
+ * |----------------------------------------------------------------------------------------------|
+ * Notes:
+ *       ROM board plugs into C* connectors
+ *       No clocks for now, PCB has light corrosion and will need extensive cleaning before it can be powered up.
+ *
+ * ROM Board
+ *
+ * PCB Numbers - ROM.PCB
+ *               K9100508A
+ *               J9100367A
+ *
+ * Board contains only 29 ROMs and not much else.
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -209,13 +192,12 @@ static UINT16 *sound_ram;
 UINT32 *undrfire_ram;	/* will be read in vidhrdw for gun target calcs */
 UINT32 *shared_ram;     /* cbombers */
 
-/***********************************************************
-                COLOR RAM
-
-Extract a standard version of this
-("taito_8bpg_palette_word_w"?) to Taitoic.c ?
-***********************************************************/
-
+/**
+ *                 COLOR RAM
+ *
+ * Extract a standard version of this
+ * ("taito_8bpg_palette_word_w"?) to Taitoic.c ?
+ */
 static WRITE32_HANDLER( color_ram_w )
 {
 	int a,r,g,b;
@@ -232,19 +214,11 @@ static WRITE32_HANDLER( color_ram_w )
 }
 
 
-/***********************************************************
-                INTERRUPTS
-***********************************************************/
-
 void undrfire_interrupt5(int x)
 {
 	cpunum_set_input_line(0,5,HOLD_LINE);
 }
 
-
-/**********************************************************
-                EPROM
-**********************************************************/
 
 static UINT8 default_eeprom[128]=
 {
@@ -282,10 +256,6 @@ static NVRAM_HANDLER( undrfire )
 	}
 }
 
-
-/**********************************************************
-            GAME INPUTS
-**********************************************************/
 
 static READ32_HANDLER( undrfire_input_r )
 {
@@ -366,20 +336,21 @@ static WRITE16_HANDLER( shared_ram_w )
 }
 
 
-/* Some unknown hardware byte mapped at $600002-5 */
-
+/**
+ * Some unknown hardware byte mapped at $600002-5
+ */
 static READ32_HANDLER( unknown_hardware_r )
 {
 	switch (offset)	/* four single bytes are read in sequence at $156e */
 	{
 		case 0x00:	/* $600002-3 */
 		{
-			return 0xffff;	// no idea what they should be
+			return 0xffff;	/* no idea what they should be */
 		}
 
 		case 0x01:	/* $600004-5 */
 		{
-			return 0xffff0000;	// no idea what they should be
+			return 0xffff0000;	/* no idea what they should be */
 		}
 	}
 
@@ -400,10 +371,12 @@ static READ32_HANDLER( undrfire_lightgun_r )
 
 	switch (offset)
 	{
-		/* NB we are raising the raw inputs by an arbitrary amount,
-           but presumably the guns on the original will not have had
-           full 0-0xffff travel. We don't center around 0x8000... but
-           who knows if the real machine does. */
+		/*
+		 * NB we are raising the raw inputs by an arbitrary amount,
+		 * but presumably the guns on the original will not have had
+		 * full 0-0xffff travel. We don't center around 0x8000... but
+		 * who knows if the real machine does.
+		 */
 
 		case 0x00:	/* P1 */
 		{
@@ -448,25 +421,25 @@ static WRITE32_HANDLER( rotate_control_w )	/* only a guess that it's rotation */
 static WRITE32_HANDLER( motor_control_w )
 {
 /*
-    Standard value poked is 0x00910200 (we ignore lsb and msb
-    which seem to be always zero)
-
-    0x0, 0x8000 and 0x9100 are written at startup
-
-    Two bits are written in test mode to this middle word
-    to test gun vibration:
-
-    ........ .x......   P1 gun vibration
-    ........ x.......   P2 gun vibration
-*/
+ * Standard value poked is 0x00910200 (we ignore lsb and msb
+ * which seem to be always zero)
+ *
+ * 0x0, 0x8000 and 0x9100 are written at startup
+ *
+ * Two bits are written in test mode to this middle word
+ * to test gun vibration:
+ *
+ * ........ .x......   P1 gun vibration
+ * ........ x.......   P2 gun vibration
+ */
 }
 
 static WRITE32_HANDLER( cbombers_cpua_ctrl_w )
 {
 /*
-    ........ ..xxxxxx   Lamp 1-6 enables
-    ........ .x......   Vibration
-*/
+ * ........ ..xxxxxx   Lamp 1-6 enables
+ * ........ .x......   Vibration
+ */
 
 	cpunum_set_input_line(2, INPUT_LINE_RESET, (data & 0x1000) ? CLEAR_LINE : ASSERT_LINE);
 }
@@ -478,30 +451,30 @@ static READ32_HANDLER( cbombers_adc_r )
 
 static WRITE32_HANDLER( cbombers_adc_w )
 {
-	/* One interrupt per input port (4 per frame, though only 2 used).
-        1000 cycle delay is arbitrary */
+	/*
+	 * One interrupt per input port (4 per frame, though only 2 used).
+	 *  1000 cycle delay is arbitrary
+	 */
 	timer_set(TIME_IN_CYCLES(10000,0),0, undrfire_interrupt5);
 }
-
-/***********************************************************
-             MEMORY STRUCTURES
-***********************************************************/
 
 static ADDRESS_MAP_START( undrfire_readmem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA32_ROM)
 	AM_RANGE(0x200000, 0x21ffff) AM_READ(MRA32_RAM)	/* main CPUA ram */
 	AM_RANGE(0x300000, 0x303fff) AM_READ(MRA32_RAM)	/* sprite ram */
-//  AM_RANGE(0x304000, 0x304003) AM_READ(MRA32_RAM) // debugging
-//  AM_RANGE(0x304400, 0x304403) AM_READ(MRA32_RAM) // debugging
+/*
+ * AM_RANGE(0x304000, 0x304003) AM_READ(MRA32_RAM) // debugging
+ * AM_RANGE(0x304400, 0x304403) AM_READ(MRA32_RAM) // debugging
+ */
 	AM_RANGE(0x500000, 0x500007) AM_READ(undrfire_input_r)
 	AM_RANGE(0x600000, 0x600007) AM_READ(unknown_hardware_r)	/* unknown byte reads at $156e */
 	AM_RANGE(0x700000, 0x7007ff) AM_READ(MRA32_RAM)
 	AM_RANGE(0x800000, 0x80ffff) AM_READ(TC0480SCP_long_r)	  /* tilemaps */
-	AM_RANGE(0x830000, 0x83002f) AM_READ(TC0480SCP_ctrl_long_r)	// debugging
+	AM_RANGE(0x830000, 0x83002f) AM_READ(TC0480SCP_ctrl_long_r)	/* debugging */
 	AM_RANGE(0x900000, 0x90ffff) AM_READ(TC0100SCN_long_r)	/* piv tilemaps */
 	AM_RANGE(0x920000, 0x92000f) AM_READ(TC0100SCN_ctrl_long_r)
 	AM_RANGE(0xa00000, 0xa0ffff) AM_READ(MRA32_RAM)	/* palette ram */
-	AM_RANGE(0xb00000, 0xb003ff) AM_READ(MRA32_RAM)	// ?? single bytes
+	AM_RANGE(0xb00000, 0xb003ff) AM_READ(MRA32_RAM)	/* ?? single bytes */
 	AM_RANGE(0xf00000, 0xf00007) AM_READ(undrfire_lightgun_r)	/* stick coords read at $11b2-bc */
 ADDRESS_MAP_END
 
@@ -509,8 +482,10 @@ static ADDRESS_MAP_START( undrfire_writemem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x000000, 0x1fffff) AM_WRITE(MWA32_ROM)
 	AM_RANGE(0x200000, 0x21ffff) AM_WRITE(MWA32_RAM) AM_BASE(&undrfire_ram)
 	AM_RANGE(0x300000, 0x303fff) AM_WRITE(MWA32_RAM) AM_BASE(&spriteram32) AM_SIZE(&spriteram_size)
-//  AM_RANGE(0x304000, 0x304003) AM_WRITE(MWA32_RAM)    // ??? doesn't change
-//  AM_RANGE(0x304400, 0x304403) AM_WRITE(MWA32_RAM)    // ??? doesn't change
+/*
+ * AM_RANGE(0x304000, 0x304003) AM_WRITE(MWA32_RAM)    // ??? doesn't change
+ * AM_RANGE(0x304400, 0x304403) AM_WRITE(MWA32_RAM)    // ??? doesn't change
+ */
 	AM_RANGE(0x400000, 0x400003) AM_WRITE(motor_control_w)	/* gun vibration */
 	AM_RANGE(0x500000, 0x500007) AM_WRITE(undrfire_input_w)	/* eerom etc. */
 	AM_RANGE(0x600000, 0x600007) AM_WRITE(unknown_int_req_w)	/* int request for unknown hardware */
@@ -520,7 +495,7 @@ static ADDRESS_MAP_START( undrfire_writemem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x900000, 0x90ffff) AM_WRITE(TC0100SCN_long_w)	/* piv tilemaps */
 	AM_RANGE(0x920000, 0x92000f) AM_WRITE(TC0100SCN_ctrl_long_w)
 	AM_RANGE(0xa00000, 0xa0ffff) AM_WRITE(color_ram_w) AM_BASE(&paletteram32)
-	AM_RANGE(0xb00000, 0xb003ff) AM_WRITE(MWA32_RAM)	// single bytes, blending ??
+	AM_RANGE(0xb00000, 0xb003ff) AM_WRITE(MWA32_RAM)	/* single bytes, blending ?? */
 	AM_RANGE(0xd00000, 0xd00003) AM_WRITE(rotate_control_w)	/* perhaps port based rotate control? */
 ADDRESS_MAP_END
 
@@ -546,12 +521,8 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( cbombers_cpub_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_ROM
 	AM_RANGE(0x400000, 0x40ffff) AM_RAM	/* local ram */
-//  AM_RANGE(0x600000, 0x60ffff) AM_WRITE(TC0480SCP_word_w) /* Only written upon errors */
 	AM_RANGE(0x800000, 0x80ffff) AM_READWRITE(shared_ram_r, shared_ram_w)
-//  AM_RANGE(0xa00000, 0xa001ff) AM_RAM /* Extra road control?? */
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_RAM)
@@ -575,10 +546,6 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xff8000, 0xffffff) AM_WRITE(MWA16_RAM)
 ADDRESS_MAP_END
 
-
-/***********************************************************
-             INPUT PORTS (dips in eprom)
-***********************************************************/
 
 INPUT_PORTS_START( undrfire )
 	PORT_START_TAG("IN0")
@@ -695,10 +662,6 @@ INPUT_PORTS_START( cbombers )
 INPUT_PORTS_END
 
 
-/**********************************************************
-                GFX DECODING
-**********************************************************/
-
 static const gfx_layout tile16x16_layout =
 {
 	16,16,	/* 16*16 sprites */
@@ -749,10 +712,6 @@ static const gfx_decode cbombers_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-
-/***********************************************************
-                 MACHINE DRIVERS
-***********************************************************/
 
 static MACHINE_RESET( undrfire )
 {
@@ -857,10 +816,6 @@ static MACHINE_DRIVER_START( cbombers )
 	MDRV_SOUND_ROUTE(0, "left", 1.0)
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-                    DRIVERS
-***************************************************************************/
 
 ROM_START( undrfire )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 )	/* 2048K for 68020 code (CPU A) */

@@ -1,50 +1,47 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-                              -= Cave Hardware =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-
-Note:   if MAME_DEBUG is defined, pressing:
-
-        X/C/V/B/Z  with  Q   shows layer 0 (tiles with priority 0/1/2/3/All)
-        X/C/V/B/Z  with  W   shows layer 1 (tiles with priority 0/1/2/3/All)
-        X/C/V/B/Z  with  E   shows layer 2 (tiles with priority 0/1/2/3/All)
-        X/C/V/B/Z  with  R   shows layer 3 (tiles with priority 0/1/2/3/All)
-        X/C/V/B/Z  with  A   shows sprites (tiles with priority 0/1/2/3/All)
-
-        Keys can be used together!
-
-    [ 1 Layer per chip (games use as many as 4 chips) ]
-
-        Layer Size:             512 x 512
-        Tiles:                  8 x 8 & 16 x 16.
-
-        There are 2 tilemaps in memory, one per tiles dimension.
-        A bit decides which one gets displayed.
-        The tiles depth varies with games, from 16 to 256 colors.
-
-        A per layer row-scroll / row-select effect can be enabled:
-
-        a different scroll value is fetched (from tile RAM) for each
-        scan line, and a different tilemap line for each scan line
-
-    [ 1024 Zooming Sprites ]
-
-        There are 2 sprite RAMs. A hardware register's bit selects
-        the one to display (sprites double buffering).
-
-        The sprites are NOT tile based: the "tile" size and start address
-        is selectable for each sprite with a 16 pixel granularity.
-
-        Also note that the zoom is of a peculiar type: pixels are never
-        drawn more than once. So shrinking works as usual (some pixels are
-        just not drawn) while enlarging adds some transparent pixels to
-        the image, uniformly, to reach the final size.
-
-**************************************************************************/
+/*
+ *                               -= Cave Hardware =-
+ *
+ *                     driver by   Luca Elia (l.elia@tin.it)
+ *
+ * Note:   if MAME_DEBUG is defined, pressing:
+ *
+ *         X/C/V/B/Z  with  Q   shows layer 0 (tiles with priority 0/1/2/3/All)
+ *         X/C/V/B/Z  with  W   shows layer 1 (tiles with priority 0/1/2/3/All)
+ *         X/C/V/B/Z  with  E   shows layer 2 (tiles with priority 0/1/2/3/All)
+ *         X/C/V/B/Z  with  R   shows layer 3 (tiles with priority 0/1/2/3/All)
+ *         X/C/V/B/Z  with  A   shows sprites (tiles with priority 0/1/2/3/All)
+ *
+ *         Keys can be used together!
+ *
+ *     [ 1 Layer per chip (games use as many as 4 chips) ]
+ *
+ *         Layer Size:             512 x 512
+ *         Tiles:                  8 x 8 & 16 x 16.
+ *
+ *         There are 2 tilemaps in memory, one per tiles dimension.
+ *         A bit decides which one gets displayed.
+ *         The tiles depth varies with games, from 16 to 256 colors.
+ *
+ *         A per layer row-scroll / row-select effect can be enabled:
+ *
+ *         a different scroll value is fetched (from tile RAM) for each
+ *         scan line, and a different tilemap line for each scan line
+ *
+ *     [ 1024 Zooming Sprites ]
+ *
+ *         There are 2 sprite RAMs. A hardware register's bit selects
+ *         the one to display (sprites double buffering).
+ *
+ *         The sprites are NOT tile based: the "tile" size and start address
+ *         is selectable for each sprite with a 16 pixel granularity.
+ *
+ *         Also note that the zoom is of a peculiar type: pixels are never
+ *         drawn more than once. So shrinking works as usual (some pixels are
+ *         just not drawn) while enlarging adds some transparent pixels to
+ *         the image, uniformly, to reach the final size.
+ */
 
 #include "driver.h"
 #include "cave.h"
@@ -135,23 +132,22 @@ static void sprite_draw_donpachi_zbuf( int priority );
 static int spriteram_bank;
 static int spriteram_bank_delay;
 
-/***************************************************************************
-
-                            Palette Init Routines
-
-    Function needed for games with 4 bit sprites, rather than 8 bit,
-    or games with an odd colors mapping for the layers.
-
-***************************************************************************/
-
+/**
+ *                         Palette Init Routines
+ *
+ * Function needed for games with 4 bit sprites, rather than 8 bit,
+ * or games with an odd colors mapping for the layers.
+ */
 PALETTE_INIT( dfeveron )
 {
 	int color, pen;
 
-	/* Fill the 0-3fff range, used by sprites ($40 color codes * $100 pens)
-       Here sprites have 16 pens, but the sprite drawing routine always
-       multiplies the color code by $100 (for consistency).
-       That's why we need this function.    */
+	/*
+	 * Fill the 0-3fff range, used by sprites ($40 color codes * $100 pens)
+	 * Here sprites have 16 pens, but the sprite drawing routine always
+	 * multiplies the color code by $100 (for consistency).
+	 * That's why we need this function.
+	 */
 
 	for( color = 0; color < 0x40; color++ )
 		for( pen = 0; pen < 16; pen++ )
@@ -162,10 +158,12 @@ PALETTE_INIT( ddonpach )
 {
 	int color, pen;
 
-	/* Fill the 8000-83ff range ($40 color codes * $10 pens) for
-       layers 0 & 1 which are 4 bits deep rather than 8 bits deep
-       like layer 2, but use the first 16 color of every 256 for
-       any given color code. */
+	/*
+	 * Fill the 8000-83ff range ($40 color codes * $10 pens) for
+	 * layers 0 & 1 which are 4 bits deep rather than 8 bits deep
+	 * like layer 2, but use the first 16 color of every 256 for
+	 * any given color code.
+	 */
 
 	for( color = 0; color < 0x40; color++ )
 		for( pen = 0; pen < 16; pen++ )
@@ -181,8 +179,10 @@ PALETTE_INIT( mazinger )
 		for( pen = 0; pen < 256; pen++ )
 			colortable[color * 256 + pen] = color * 16 + pen;
 
-	/* Layer 0 is 6 bit deep, there are 64 color codes but only $400
-       colors are actually addressable */
+	/*
+	 * Layer 0 is 6 bit deep, there are 64 color codes but only $400
+	 * colors are actually addressable
+	 */
 	for( color = 0; color < 0x40; color++ )
 		for( pen = 0; pen < 64; pen++ )
 			colortable[color * 64 + pen + 0x4400] = 0x400 + (color % (64/4)) * 64 + pen;
@@ -197,8 +197,10 @@ PALETTE_INIT( sailormn )
 		for( pen = 0; pen < 256; pen++ )
 			colortable[color * 256 + pen] = color * 16 + pen;
 
-	/* Layer 2 is 6 bit deep, there are 64 color codes but only $400
-       colors are actually addressable */
+	/*
+	 * Layer 2 is 6 bit deep, there are 64 color codes but only $400
+	 * colors are actually addressable
+	 */
 	for( color = 0; color < 0x40; color++ )
 		for( pen = 0; pen < 64; pen++ )
 			colortable[color * 64 + pen + 0x4c00] = 0xc00 + (color % (64/4)) * 64 + pen;
@@ -225,29 +227,25 @@ PALETTE_INIT( korokoro )
 			colortable[color * 256 + pen] = 0x3c00 + color * 16 + pen;
 }
 
-/***************************************************************************
-
-                                  Tiles Format
-
-    Offset:     Bits:                   Value:
-
-    0.w         fe-- ---- ---- ---      Priority
-                --dc ba98 ---- ----     Color
-                ---- ---- 7654 3210
-
-    2.w                                 Code
-
-
-    When a row-scroll / row-select effect is enabled, the scroll values are
-    fetched starting from tile RAM + $1000, 4 bytes per scan line:
-
-    Offset:     Value:
-
-    0.w         Tilemap line to display
-    2.w         X Scroll value
-
-***************************************************************************/
-
+/**
+ *                               Tiles Format
+ *
+ * Offset:     Bits:                   Value:
+ *
+ * 0.w         fe-- ---- ---- ---      Priority
+ *             --dc ba98 ---- ----     Color
+ *             ---- ---- 7654 3210
+ *
+ * 2.w                                 Code
+ *
+ * When a row-scroll / row-select effect is enabled, the scroll values are
+ * fetched starting from tile RAM + $1000, 4 bytes per scan line:
+ *
+ * Offset:     Value:
+ *
+ * 0.w         Tilemap line to display
+ * 2.w         X Scroll value
+ */
 INLINE void get_tile_info(int GFX, UINT16 *VRAM, int TDIM, int tile_index)
 {
 	UINT32 code, color, pri, tile;
@@ -340,7 +338,7 @@ INLINE void vram_w(UINT16 *VRAM, tilemap *TILEMAP, ATTR_UNUSED offs_t offset, AT
 	if ((VRAM[offset] & ~mem_mask)==(data & ~mem_mask)) return;
 	COMBINE_DATA(&VRAM[offset]);
 	offset /= 2;
-	if			 ( offset < 0x1000/4 )	// 16x16 tilemap
+	if			 ( offset < 0x1000/4 )	/* 16x16 tilemap */
 	{
 		offset = (offset % (512/16))*2 + (offset / (512/16))*(512/8)*2;
 		tilemap_mark_tile_dirty(TILEMAP, offset + 0);
@@ -348,15 +346,17 @@ INLINE void vram_w(UINT16 *VRAM, tilemap *TILEMAP, ATTR_UNUSED offs_t offset, AT
 		tilemap_mark_tile_dirty(TILEMAP, offset + 0 + 512/8);
 		tilemap_mark_tile_dirty(TILEMAP, offset + 1 + 512/8);
 	}
-	else if		( offset >= 0x4000/4 )		// 8x8 tilemap
+	else if		( offset >= 0x4000/4 )		/* 8x8 tilemap */
 		tilemap_mark_tile_dirty(TILEMAP,offset - 0x4000/4);
 }
 
-/*  Some games, that only ever use the 8x8 tiles and no line scroll,
-    use mirror ram. For example in donpachi, writes to 400000-403fff
-    and 408000-407fff both go to the 8x8 tilemap ram. Use this function
-    in this cases. Note that the get_tile_info function looks in the
-    4000-7fff range for tiles, so we have to write the data there. */
+/**
+ * Some games, that only ever use the 8x8 tiles and no line scroll,
+ * use mirror ram. For example in donpachi, writes to 400000-403fff
+ * and 408000-407fff both go to the 8x8 tilemap ram. Use this function
+ * in this cases. Note that the get_tile_info function looks in the
+ * 4000-7fff range for tiles, so we have to write the data there.
+ */
 INLINE void vram_8x8_w(UINT16 *VRAM, tilemap *TILEMAP,ATTR_UNUSED offs_t offset, ATTR_UNUSED UINT16 data, ATTR_UNUSED UINT16 mem_mask)
 {
 	offset %= 0x4000/2;
@@ -384,14 +384,12 @@ WRITE16_HANDLER( cave_vram_3_w )		{ vram_w    (cave_vram_3, tilemap_3, offset, d
 WRITE16_HANDLER( cave_vram_3_8x8_w )	{ vram_8x8_w(cave_vram_3, tilemap_3, offset, data, mem_mask); }
 
 
-/***************************************************************************
-
-                            Video Init Routines
-
-    Depending on the game, there can be from 1 to 4 layers and the
-    tile sizes can be 8x8 or 16x16.
-
-***************************************************************************/
+/*
+ *                         Video Init Routines
+ *
+ * Depending on the game, there can be from 1 to 4 layers and the
+ * tile sizes can be 8x8 or 16x16.
+ */
 
 static int cave_layers_offs_x, cave_layers_offs_y;
 static int cave_row_effect_offs_n;
@@ -508,38 +506,34 @@ VIDEO_START( sailormn_3_layers )
 	return 0;
 }
 
-/***************************************************************************
-
-                                Sprites Drawing
-
-    Offset:     Bits:                   Value:
-
-    00.w        fedc ba98 76-- ----     X Position
-                ---- ---- --54 3210
-
-    02.w        fedc ba98 76-- ----     Y Position
-                ---- ---- --54 3210
-
-    04.w        fe-- ---- ---- ----
-                --dc ba98 ---- ----     Color
-                ---- ---- 76-- ----
-                ---- ---- --54 ----     Priority
-                ---- ---- ---- 3---     Flip X
-                ---- ---- ---- -2--     Flip Y
-                ---- ---- ---- --10     Code High Bit(s?)
-
-    06.w                                Code Low Bits
-
-    08/0A.w                             Zoom X / Y
-
-    0C.w        fedc ba98 ---- ----     Tile Size X
-                ---- ---- 7654 3210     Tile Size Y
-
-    0E.w                                Unused
-
-
-***************************************************************************/
-
+/**
+ *                             Sprites Drawing
+ *
+ * Offset:     Bits:                   Value:
+ *
+ * 00.w        fedc ba98 76-- ----     X Position
+ *             ---- ---- --54 3210
+ *
+ * 02.w        fedc ba98 76-- ----     Y Position
+ *             ---- ---- --54 3210
+ *
+ * 04.w        fe-- ---- ---- ----
+ *             --dc ba98 ---- ----     Color
+ *             ---- ---- 76-- ----
+ *             ---- ---- --54 ----     Priority
+ *             ---- ---- ---- 3---     Flip X
+ *             ---- ---- ---- -2--     Flip Y
+ *             ---- ---- ---- --10     Code High Bit(s?)
+ *
+ * 06.w                                Code Low Bits
+ *
+ * 08/0A.w                             Zoom X / Y
+ *
+ * 0C.w        fedc ba98 ---- ----     Tile Size X
+ *             ---- ---- 7654 3210     Tile Size Y
+ *
+ * 0E.w                                Unused
+ */
 static void get_sprite_info_cave(void)
 {
 	const int region				=	ppsatan_active ? (ppsatan_chip == 0 ? REGION_GFX1 : ppsatan_chip == 1 ? REGION_GFX5 : REGION_GFX6) : REGION_GFX1;
@@ -645,7 +639,7 @@ static void get_sprite_info_cave(void)
 		sprite->priority		=	(attr & 0x0030) >> 4;
 		sprite->flags			=	SPRITE_VISIBLE_CAVE;
 		sprite->line_offset		=	sprite->tile_width;
-		sprite->pal_data		=	base_pal + (attr & 0x3f00);	// first 0x4000 colors
+		sprite->pal_data		=	base_pal + (attr & 0x3f00);	/* first 0x4000 colors */
 
 		if (glob_flipx)	{ x = max_x - x - sprite->total_width;	flipx = !flipx; }
 		if (glob_flipy)	{ y = max_y - y - sprite->total_height;	flipy = !flipy; }
@@ -720,7 +714,7 @@ static void get_sprite_info_donpachi(void)
 		else
 		{
 			sprite->priority		=	(attr & 0x0030) >> 4;
-			sprite->pal_data		=	base_pal + (attr & 0x3f00);	// first 0x4000 colors
+			sprite->pal_data		=	base_pal + (attr & 0x3f00);	/* first 0x4000 colors */
 		}
 
 		sprite->flags			=	SPRITE_VISIBLE_CAVE;
@@ -746,12 +740,12 @@ static int sprite_init_cave(void)
 	screen_width = Machine->drv->screen_width;
 	screen_height = Machine->drv->screen_height;
 
-	if (cave_spritetype == 0 || cave_spritetype == 2)	// most of the games
+	if (cave_spritetype == 0 || cave_spritetype == 2)	/* most of the games */
 	{
 		get_sprite_info = get_sprite_info_cave;
 		cave_spritetype2 = CAVE_SPRITETYPE_ZOOM;
 	}
-	else						// donpachi ddonpach
+	else						/* donpachi ddonpach */
 	{
 		get_sprite_info = get_sprite_info_donpachi;
 		cave_spritetype2 = 0;
@@ -847,7 +841,7 @@ static void cave_sprite_check( const rectangle *clip )
 }
 
 static void do_blit_zoom16_cave( const struct sprite_cave *sprite ){
-	/*  assumes SPRITE_LIST_RAW_DATA flag is set */
+	/* assumes SPRITE_LIST_RAW_DATA flag is set */
 
 	int x1,x2, y1,y2, dx,dy;
 	int xcount0 = 0x10000 + sprite->xcount0, ycount0 = 0x10000 + sprite->ycount0;
@@ -939,7 +933,7 @@ static void do_blit_zoom16_cave( const struct sprite_cave *sprite ){
 
 
 static void do_blit_zoom16_cave_zb( const struct sprite_cave *sprite ){
-	/*  assumes SPRITE_LIST_RAW_DATA flag is set */
+	/* assumes SPRITE_LIST_RAW_DATA flag is set */
 
 	int x1,x2, y1,y2, dx,dy;
 	int xcount0 = 0x10000 + sprite->xcount0, ycount0 = 0x10000 + sprite->ycount0;
@@ -1037,7 +1031,7 @@ static void do_blit_zoom16_cave_zb( const struct sprite_cave *sprite ){
 }
 
 static void do_blit_16_cave( const struct sprite_cave *sprite ){
-	/*  assumes SPRITE_LIST_RAW_DATA flag is set */
+	/* assumes SPRITE_LIST_RAW_DATA flag is set */
 
 	int x1,x2, y1,y2, dx,dy;
 	int xcount0 = 0, ycount0 = 0;
@@ -1114,7 +1108,7 @@ static void do_blit_16_cave( const struct sprite_cave *sprite ){
 
 
 static void do_blit_16_cave_zb( const struct sprite_cave *sprite ){
-	/*  assumes SPRITE_LIST_RAW_DATA flag is set */
+	/* assumes SPRITE_LIST_RAW_DATA flag is set */
 
 	int x1,x2, y1,y2, dx,dy;
 	int xcount0 = 0, ycount0 = 0;
@@ -1239,62 +1233,54 @@ static void sprite_draw_donpachi_zbuf( int priority )
 }
 
 
-/***************************************************************************
-
-                                Screen Drawing
-
-
-                Layers Control Registers (cave_vctrl_0..2)
-
-
-        Offset:     Bits:                   Value:
-
-        0.w         f--- ---- ---- ----     0 = Layer Flip X
-                    -e-- ---- ---- ----     Activate Row-scroll
-                    --d- ---- ---- ----
-                    ---c ba9- ---- ----
-                    ---- ---8 7654 3210     Scroll X
-
-        2.w         f--- ---- ---- ----     0 = Layer Flip Y
-                    -e-- ---- ---- ----     Activate Row-select
-                    --d- ---- ---- ----     0 = 8x8 tiles, 1 = 16x16 tiles
-                    ---c ba9- ---- ----
-                    ---- ---8 7654 3210     Scroll Y
-
-        4.w         fedc ba98 765- ----
-                    ---- ---- ---4 ----     Layer Disable
-                    ---- ---- ---- 32--
-                    ---- ---- ---- --10     Layer Priority (decides the order
-                                            of the layers for tiles with the
-                                            same tile priority)
-
-
-        Row-scroll / row-select data is fetched from tile RAM + $1000.
-
-        Row-select:     a tilemap line is specified for each scan line.
-        Row-scroll:     a different scroll value is specified for each scan line.
-
-
-                    Sprites Registers (cave_videoregs)
-
-
-    Offset:     Bits:                   Value:
-
-        0.w     f--- ---- ---- ----     Sprites Flip X
-                -edc ba98 7654 3210     Sprites Offset X
-
-        2.w     f--- ---- ---- ----     Sprites Flip Y
-                -edc ba98 7654 3210     Sprites Offset Y
-
-        ..
-
-        8.w     fedc ba98 7654 321-
-                ---- ---- ---- ---0     Sprite RAM Bank
-
-        There are more!
-
-***************************************************************************/
-
+/**
+ *                             Screen Drawing
+ *
+ *             Layers Control Registers (cave_vctrl_0..2)
+ *
+ *     Offset:     Bits:                   Value:
+ *
+ *     0.w         f--- ---- ---- ----     0 = Layer Flip X
+ *                 -e-- ---- ---- ----     Activate Row-scroll
+ *                 --d- ---- ---- ----
+ *                 ---c ba9- ---- ----
+ *                 ---- ---8 7654 3210     Scroll X
+ *
+ *     2.w         f--- ---- ---- ----     0 = Layer Flip Y
+ *                 -e-- ---- ---- ----     Activate Row-select
+ *                 --d- ---- ---- ----     0 = 8x8 tiles, 1 = 16x16 tiles
+ *                 ---c ba9- ---- ----
+ *                 ---- ---8 7654 3210     Scroll Y
+ *
+ *     4.w         fedc ba98 765- ----
+ *                 ---- ---- ---4 ----     Layer Disable
+ *                 ---- ---- ---- 32--
+ *                 ---- ---- ---- --10     Layer Priority (decides the order
+ *                                         of the layers for tiles with the
+ *                                         same tile priority)
+ *
+ *     Row-scroll / row-select data is fetched from tile RAM + $1000.
+ *
+ *     Row-select:     a tilemap line is specified for each scan line.
+ *     Row-scroll:     a different scroll value is specified for each scan line.
+ *
+ *                 Sprites Registers (cave_videoregs)
+ *
+ * Offset:     Bits:                   Value:
+ *
+ *     0.w     f--- ---- ---- ----     Sprites Flip X
+ *             -edc ba98 7654 3210     Sprites Offset X
+ *
+ *     2.w     f--- ---- ---- ----     Sprites Flip Y
+ *             -edc ba98 7654 3210     Sprites Offset Y
+ *
+ *     ..
+ *
+ *     8.w     fedc ba98 7654 321-
+ *             ---- ---- ---- ---0     Sprite RAM Bank
+ *
+ *     There are more!
+ */
 INLINE void cave_tilemap_draw(
 	mame_bitmap *bitmap, const rectangle *cliprect,
 	tilemap *TILEMAP, UINT16 *VRAM, UINT16 *VCTRL,
@@ -1318,9 +1304,11 @@ INLINE void cave_tilemap_draw(
 
 	offs_row =  flipy ? cave_row_effect_offs_f : cave_row_effect_offs_n;
 
-	/* An additional 8 pixel offset for layers with 8x8 tiles. Plus
-       Layer 0 is displaced by 1 pixel wrt Layer 1, so is Layer 2 wrt
-       Layer 1 */
+	/*
+	 * An additional 8 pixel offset for layers with 8x8 tiles. Plus
+	 * Layer 0 is displaced by 1 pixel wrt Layer 1, so is Layer 2 wrt
+	 * Layer 1
+	 */
 	if		(TILEMAP == tilemap_0)	offs_x -= (tiledim_0 ? 1 : (1+8));
 	else if	(TILEMAP == tilemap_1)	offs_x -= (tiledim_1 ? 2 : (2+8));
 	else if	(TILEMAP == tilemap_2)	offs_x -= (tiledim_2 ? 3 : (3+8));
@@ -1329,23 +1317,23 @@ INLINE void cave_tilemap_draw(
 	sx = VCTRL[0] - cave_videoregs[0] + (flipx ? (offs_x +2) : -offs_x);
 	sy = VCTRL[1] - cave_videoregs[1] + (flipy ? (offs_y +2) : -offs_y);
 
-	if (VCTRL[1] & 0x4000)	// row-select
+	if (VCTRL[1] & 0x4000)	/* row-select */
 	{
 		rectangle clip;
 		int startline, endline, vramdata0, vramdata1;
 
 		/*
-            Row-select:
-
-            A tilemap line is specified for each scan line. This is handled
-            using many horizontal clipping regions (slices) and calling
-            tilemap_draw multiple times.
-
-            Note:   tilemap.c has a limitation on the size of a clipping
-                    region, which can only be a multiple of 8 pixels.
-                    Thus in vertical games (where our horizontal slices
-                    become vertical) there may be graphical glitches.
-        */
+		 * Row-select:
+		 *
+		 * A tilemap line is specified for each scan line. This is handled
+		 * using many horizontal clipping regions (slices) and calling
+		 * tilemap_draw multiple times.
+		 *
+		 * Note:   tilemap.c has a limitation on the size of a clipping
+		 *         region, which can only be a multiple of 8 pixels.
+		 *         Thus in vertical games (where our horizontal slices
+		 *         become vertical) there may be graphical glitches.
+		 */
 
 		clip.min_x = cliprect->min_x;
 		clip.max_x = cliprect->max_x;
@@ -1359,17 +1347,17 @@ INLINE void cave_tilemap_draw(
 
 			tilemap_set_scrolly(TILEMAP, 0, vramdata0 - startline);
 
-			if (VCTRL[0] & 0x4000)	// row-scroll, row-select
+			if (VCTRL[0] & 0x4000)	/* row-scroll, row-select */
 			{
 				int line;
 
 				/*
-                    Row-scroll:
-
-                    A different scroll value is specified for each scan line.
-                    This is handled using tilemap_set_scroll_rows and calling
-                    tilemap_draw just once.
-                */
+				 * Row-scroll:
+				 *
+				 * A different scroll value is specified for each scan line.
+				 * This is handled using tilemap_set_scroll_rows and calling
+				 * tilemap_draw just once.
+				 */
 
 				tilemap_set_scroll_rows(TILEMAP,512);
 				for(line = startline; line < endline; line++)
@@ -1377,7 +1365,7 @@ INLINE void cave_tilemap_draw(
 											(vramdata0-startline+line) & 511,
 											sx + VRAM[(0x1000+(((sy+offs_row+line)*4)&0x7ff))/2] );
 			}
-			else					// no row-scroll, row-select
+			else					/* no row-scroll, row-select */
 			{
 				tilemap_set_scroll_rows(TILEMAP, 1);
 				tilemap_set_scrollx(TILEMAP, 0, sx );
@@ -1399,7 +1387,7 @@ INLINE void cave_tilemap_draw(
 			startline = endline;
 		}
 	}
-	else if (VCTRL[0] & 0x4000)	// row-scroll, no row-select
+	else if (VCTRL[0] & 0x4000)	/* row-scroll, no row-select */
 	{
 		int line;
 		tilemap_set_scroll_rows(TILEMAP,512);
@@ -1469,18 +1457,18 @@ VIDEO_UPDATE( cave )
 	{
 		int msk = 0, val = 0;
 
-		if (code_pressed(KEYCODE_X))	val = 1;	// priority 0 only
-		if (code_pressed(KEYCODE_C))	val = 2;	// ""       1
-		if (code_pressed(KEYCODE_V))	val = 4;	// ""       2
-		if (code_pressed(KEYCODE_B))	val = 8;	// ""       3
+		if (code_pressed(KEYCODE_X))	val = 1;	/* priority 0 only */
+		if (code_pressed(KEYCODE_C))	val = 2;	/* ""       1 */
+		if (code_pressed(KEYCODE_V))	val = 4;	/* ""       2 */
+		if (code_pressed(KEYCODE_B))	val = 8;	/* ""       3 */
 
-		if (code_pressed(KEYCODE_Z))	val = 1|2|4|8;	// All of the above priorities
+		if (code_pressed(KEYCODE_Z))	val = 1|2|4|8;	/* All of the above priorities */
 
-		if (code_pressed(KEYCODE_Q))	msk |= val <<  0;	// for layer 0
-		if (code_pressed(KEYCODE_W))	msk |= val <<  4;	// for layer 1
-		if (code_pressed(KEYCODE_E))	msk |= val <<  8;	// for layer 2
-		if (code_pressed(KEYCODE_R))	msk |= val << 12;	// for layer 3
-		if (code_pressed(KEYCODE_A))	msk |= val << 16;	// for sprites
+		if (code_pressed(KEYCODE_Q))	msk |= val <<  0;	/* for layer 0 */
+		if (code_pressed(KEYCODE_W))	msk |= val <<  4;	/* for layer 1 */
+		if (code_pressed(KEYCODE_E))	msk |= val <<  8;	/* for layer 2 */
+		if (code_pressed(KEYCODE_R))	msk |= val << 12;	/* for layer 3 */
+		if (code_pressed(KEYCODE_A))	msk |= val << 16;	/* for sprites */
 		if (msk != 0) layers_ctrl &= msk;
 
 #if 1
@@ -1523,22 +1511,22 @@ VIDEO_UPDATE( cave )
 	fillbitmap(bitmap,Machine->remapped_colortable[background_color],cliprect);
 
 	/*
-        Tiles and sprites are ordered by priority (0 back, 3 front) with
-        sprites going below tiles of their same priority.
-
-        Sprites with the same priority are ordered by their place in
-        sprite RAM (last sprite is the frontmost).
-
-        Tiles with the same priority are ordered by the priority of their layer.
-
-        Tiles with the same priority *and* the same priority of their layer
-        are ordered by layer (0 back, 2 front)
-    */
-	for (pri=0;pri<=3;pri++)	// tile / sprite priority
+	 * Tiles and sprites are ordered by priority (0 back, 3 front) with
+	 * sprites going below tiles of their same priority.
+	 *
+	 * Sprites with the same priority are ordered by their place in
+	 * sprite RAM (last sprite is the frontmost).
+	 *
+	 * Tiles with the same priority are ordered by the priority of their layer.
+	 *
+	 * Tiles with the same priority *and* the same priority of their layer
+	 * are ordered by layer (0 back, 2 front)
+	 */
+	for (pri=0;pri<=3;pri++)	/* tile / sprite priority */
 	{
 			if (layers_ctrl&(1<<(pri+16)))	(*cave_sprite_draw)( pri );
 
-		for (pri2=0;pri2<=3;pri2++)	// priority of the whole layer
+		for (pri2=0;pri2<=3;pri2++)	/* priority of the whole layer */
 		{
 			if (layers_ctrl&(1<<(pri+ 0)))	cave_tilemap_0_draw(bitmap, cliprect, pri, 0, pri2);
 			if (layers_ctrl&(1<<(pri+ 4)))	cave_tilemap_1_draw(bitmap, cliprect, pri, 0, pri2);
@@ -1550,7 +1538,6 @@ VIDEO_UPDATE( cave )
 
 
 
-/**************************************************************/
 void cave_get_sprite_info(void)
 {
 	if (ppsatan_active)

@@ -1,11 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese, Pierpaolo Prazzoli
 /*
-    Puzzle Time (Prototype)
-    Elettronica Video-Games S.R.L, 199?
-
-    dump and info provided by Yoshi
-*/
+ * Puzzle Time (Prototype)
+ * Elettronica Video-Games S.R.L, 199?
+ *
+ * dump and info provided by Yoshi
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"

@@ -1,54 +1,52 @@
 // license:GPL-2.0+
 // copyright-holders:Peter Trauner, Ernesto Corvi, Mariusz Wojcieszek, David Haywood
-/***************************************************************************
-
-    Arcadia System - (c) 1988 Arcadia Systems
-
-    Driver by Ernesto Corvi and Mariusz Wojcieszek
-
-    Games supported:
-
-        SportTime Bowling
-        Leader Board
-        Ninja Mission
-        Road Wars
-        Sidewinder
-        Space Ranger
-        SportTime Table Hockey
-        Spot
-        Magic Johnson's Fast Break
-        World Darts
-        Xenon
-        World Trophy Soccer
-        Aaargh
-        Blastaball
-        Delta Command
-        Pharaohs Match
-
-    Other Arcadia games (not dumped):
-
-        Pool
-        Rockford
-
-    Hardware description (from targets.mame.net):
-
-        In the late 80s, Arcadia collaborated with Mastertronic to create their own
-        ten-interchangeable-game arcade platform called the Arcadia Multi Select system,
-        using the same hardware as the beloved Commodore Amiga computer.
-
-        (In fact, the Multi Select's main PCB is an A500 motherboard, to which the ROM
-        cage is attached through the external expansion port).
-
-        Reportedly the system was also (or was originally) supposed to have been released
-        in two five-game Super Select versions--"Arcade Action" and "Sports Simulation"
-        -- but no specimens of these have ever been seen.
-
-    NOTES and TODO:
-        - To get into service mode, hold down F2 before pressing a button after
-        the 'INITIALIZATION OK' message. Pressing F2 during game brings service
-        mode also.
-
-***************************************************************************/
+/*
+ * Arcadia System - (c) 1988 Arcadia Systems
+ *
+ * Driver by Ernesto Corvi and Mariusz Wojcieszek
+ *
+ * Games supported:
+ *
+ *     SportTime Bowling
+ *     Leader Board
+ *     Ninja Mission
+ *     Road Wars
+ *     Sidewinder
+ *     Space Ranger
+ *     SportTime Table Hockey
+ *     Spot
+ *     Magic Johnson's Fast Break
+ *     World Darts
+ *     Xenon
+ *     World Trophy Soccer
+ *     Aaargh
+ *     Blastaball
+ *     Delta Command
+ *     Pharaohs Match
+ *
+ * Other Arcadia games (not dumped):
+ *
+ *     Pool
+ *     Rockford
+ *
+ * Hardware description (from targets.mame.net):
+ *
+ *     In the late 80s, Arcadia collaborated with Mastertronic to create their own
+ *     ten-interchangeable-game arcade platform called the Arcadia Multi Select system,
+ *     using the same hardware as the beloved Commodore Amiga computer.
+ *
+ *     (In fact, the Multi Select's main PCB is an A500 motherboard, to which the ROM
+ *     cage is attached through the external expansion port).
+ *
+ *     Reportedly the system was also (or was originally) supposed to have been released
+ *     in two five-game Super Select versions--"Arcade Action" and "Sports Simulation"
+ *     -- but no specimens of these have ever been seen.
+ *
+ * NOTES and TODO:
+ *     - To get into service mode, hold down F2 before pressing a button after
+ *     the 'INITIALIZATION OK' message. Pressing F2 during game brings service
+ *     mode also.
+ */
 
 #include "driver.h"
 #include "sound/custom.h"
@@ -56,21 +54,9 @@
 
 
 
-/*************************************
- *
- *  Globals
- *
- *************************************/
-
 static UINT8 coin_counter[2];
 
 
-
-/*************************************
- *
- *  Dynamic installation of ROM board
- *
- *************************************/
 
 WRITE16_HANDLER( arcadia_multibios_change_game )
 {
@@ -78,12 +64,6 @@ WRITE16_HANDLER( arcadia_multibios_change_game )
 }
 
 
-
-/*************************************
- *
- *  Special port handlers
- *
- *************************************/
 
 static UINT32 arcadia_coin_counter_r(void *param)
 {
@@ -93,21 +73,18 @@ static UINT32 arcadia_coin_counter_r(void *param)
 
 
 
-/*************************************
+/**
+ * CIA-A port A access:
  *
- *  CIA-A port A access:
- *
- *  PA7 = game port 1, pin 6 (fire)
- *  PA6 = game port 0, pin 6 (fire)
- *  PA5 = /RDY (disk ready)
- *  PA4 = /TK0 (disk track 00)
- *  PA3 = /WPRO (disk write protect)
- *  PA2 = /CHNG (disk change)
- *  PA1 = /LED (LED, 0=bright / audio filter control)
- *  PA0 = OVL (ROM/RAM overlay bit)
- *
- *************************************/
-
+ * PA7 = game port 1, pin 6 (fire)
+ * PA6 = game port 0, pin 6 (fire)
+ * PA5 = /RDY (disk ready)
+ * PA4 = /TK0 (disk track 00)
+ * PA3 = /WPRO (disk write protect)
+ * PA2 = /CHNG (disk change)
+ * PA1 = /LED (LED, 0=bright / audio filter control)
+ * PA0 = OVL (ROM/RAM overlay bit)
+ */
 static UINT8 arcadia_cia_0_porta_r(void)
 {
 	return readinputportbytag("CIA0PORTA");
@@ -133,21 +110,18 @@ static void arcadia_cia_0_porta_w(UINT8 data)
 
 
 
-/*************************************
+/**
+ * CIA-A port B access:
  *
- *  CIA-A port B access:
- *
- *  PB7 = parallel data 7
- *  PB6 = parallel data 6
- *  PB5 = parallel data 5
- *  PB4 = parallel data 4
- *  PB3 = parallel data 3
- *  PB2 = parallel data 2
- *  PB1 = parallel data 1
- *  PB0 = parallel data 0
- *
- *************************************/
-
+ * PB7 = parallel data 7
+ * PB6 = parallel data 6
+ * PB5 = parallel data 5
+ * PB4 = parallel data 4
+ * PB3 = parallel data 3
+ * PB2 = parallel data 2
+ * PB1 = parallel data 1
+ * PB0 = parallel data 0
+ */
 static UINT8 arcadia_cia_0_portb_r(void)
 {
 	return readinputportbytag("CIA0PORTB");
@@ -167,12 +141,6 @@ static void arcadia_cia_0_portb_w(UINT8 data)
 
 
 
-/*************************************
- *
- *  Coin counters
- *
- *************************************/
-
 static void coin_changed_callback(void *param, UINT32 oldval, UINT32 newval)
 {
 	UINT8 *counter = param;
@@ -190,12 +158,6 @@ static void arcadia_reset_coins(void)
 }
 
 
-
-/*************************************
- *
- *  Memory map
- *
- *************************************/
 
 static ADDRESS_MAP_START( amiga_map, ADDRESS_SPACE_PROGRAM, 16 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
@@ -226,12 +188,6 @@ static ADDRESS_MAP_START( argh_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Input ports
- *
- *************************************/
 
 INPUT_PORTS_START( arcadia )
 	PORT_START_TAG("CIA0PORTA")
@@ -283,24 +239,12 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Sound definitions
- *
- *************************************/
-
 static struct CustomSound_interface amiga_custom_interface =
 {
 	amiga_sh_start
 };
 
 
-
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
 
 static MACHINE_DRIVER_START( arcadia )
 
@@ -345,12 +289,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  BIOS definition
- *
- *************************************/
-
 #define ROM_LOAD16_BYTE_BIOS(bios,name,offset,length,hash)     ROMX_LOAD(name, offset, length, hash, ROM_SKIP(1) | ROM_BIOS(bios+1))
 
 #define ARCADIA_BIOS \
@@ -383,12 +321,6 @@ SYSTEM_BIOS_START( ar_bios )
 SYSTEM_BIOS_END
 
 
-
-/*************************************
- *
- *  Specific games
- *
- *************************************/
 
 /* AIRH */
 ROM_START( ar_airh )
@@ -435,19 +367,19 @@ ROM_END
 
 
 /*
-    Magic Johnson's Fast Break
-
-    Piggyback 1.5mb rom board
-
-             3h       7h       x
-             2h       6h       x
-             1h       5h       x
-             scpa1h   4h       8h
-             3l       7l       x
-             2l       6l       x
-     DS1220Y   1l       5l       x
-     sec-scpa  scpa1l   4l       8l
-*/
+ * Magic Johnson's Fast Break
+ *
+ * Piggyback 1.5mb rom board
+ *
+ *          3h       7h       x
+ *          2h       6h       x
+ *          1h       5h       x
+ *          scpa1h   4h       8h
+ *          3l       7l       x
+ *          2l       6l       x
+ *  DS1220Y   1l       5l       x
+ *  sec-scpa  scpa1l   4l       8l
+ */
 ROM_START( ar_fast )
 	ARCADIA_BIOS
 
@@ -652,12 +584,6 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Low byte ROM decoding
- *
- *************************************/
-
 ROM_START( ar_blast )
 	ARCADIA_BIOS
 
@@ -748,12 +674,6 @@ INLINE void generic_decode(int region, int bit7, int bit6, int bit5, int bit4, i
 
 
 
-/*************************************
- *
- *  Generic driver init
- *
- *************************************/
-
 DRIVER_INIT( arcadia )
 {
 	static const amiga_machine_interface arcadia_intf =
@@ -789,12 +709,6 @@ DRIVER_INIT( arcadia )
 
 
 
-/*************************************
- *
- *  Per-game decryption
- *
- *************************************/
-
 DRIVER_INIT( none )  {                                                       init_arcadia(); }
 DRIVER_INIT( airh )  { generic_decode(REGION_USER3, 5, 0, 2, 4, 7, 6, 1, 3); init_arcadia(); }
 DRIVER_INIT( bowl )  { generic_decode(REGION_USER3, 7, 6, 0, 1, 2, 3, 4, 5); init_arcadia(); }
@@ -813,12 +727,6 @@ DRIVER_INIT( argh )  { generic_decode(REGION_USER3, 5, 0, 2, 4, 7, 6, 1, 3); ini
 
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAMEB( 1988, ar_bios,	0,		 ar_bios, arcadia, arcadia, 0,	   ROT0, "Arcadia Systems", "Arcadia System BIOS", NOT_A_DRIVER )
 GAMEB( 1988, ar_blast, ar_bios, ar_bios, arcadia, arcadia, blast, ROT0, "Arcadia Systems", "Blastaball (Arcadia, V 2.1)", 0 )

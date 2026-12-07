@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-    Allied Leisure Clay Shoot hardware
-
-    driver by Zsolt Vasvari
-
-****************************************************************************/
+/*
+ * Allied Leisure Clay Shoot hardware
+ *
+ * driver by Zsolt Vasvari
+ */
 
 #include "driver.h"
 #include "machine/8255ppi.h"
@@ -21,12 +19,6 @@ static mame_timer *analog_timer[2];
 
 static void reset_analog_bit(int bit);
 
-
-/*************************************
- *
- *  Digital control handling functions
- *
- *************************************/
 
 static WRITE8_HANDLER( input_port_select_w )
 {
@@ -89,12 +81,6 @@ MACHINE_RESET( clayshoo )
 }
 
 
-/*************************************
- *
- *  Analog control handling functions
- *
- *************************************/
-
 static void reset_analog_bit(int bit)
 {
 	analog_port_val &= ~bit;
@@ -103,17 +89,21 @@ static void reset_analog_bit(int bit)
 
 static double compute_duration(int analog_pos)
 {
-	/* the 58 comes from the length of the loop used to
-       read the analog position */
+	/*
+	 * the 58 comes from the length of the loop used to
+	 * read the analog position
+	 */
 	return TIME_IN_CYCLES(58*analog_pos, 0);
 }
 
 
 WRITE8_HANDLER( clayshoo_analog_reset_w )
 {
-	/* reset the analog value, and start two times that will fire
-       off in a short period proportional to the position of the
-       analog control and set the appropriate bit. */
+	/*
+	 * reset the analog value, and start two times that will fire
+	 * off in a short period proportional to the position of the
+	 * analog control and set the appropriate bit.
+	 */
 
 	analog_port_val = 0xff;
 

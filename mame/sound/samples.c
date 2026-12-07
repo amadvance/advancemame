@@ -32,9 +32,7 @@ struct samples_info
 #define FRAC_MASK		(FRAC_ONE - 1)
 
 
-/*-------------------------------------------------
-    read_wav_sample - read a WAV file as a sample
--------------------------------------------------*/
+/* read_wav_sample - read a WAV file as a sample */
 
 #ifdef LSB_FIRST
 #define intelLong(x) (x)
@@ -188,10 +186,9 @@ static int read_wav_sample(mame_file *f, struct loaded_sample *sample)
 }
 
 
-/*-------------------------------------------------
-    readsamples - load all samples
--------------------------------------------------*/
-
+/**
+ * Load all samples
+ */
 struct loaded_samples *readsamples(const char **samplenames, const char *basename)
 {
 	struct loaded_samples *samples;
@@ -244,7 +241,9 @@ struct loaded_samples *readsamples(const char **samplenames, const char *basenam
 
 /* Start one of the samples loaded from disk. Note: channel must be in the range */
 /* 0 .. Samplesinterface->channels-1. It is NOT the discrete channel to pass to */
-/* mixer_play_sample() */
+/**
+ * mixer_play_sample()
+ */
 void sample_start(int channel,int samplenum,int loop)
 {
 	struct samples_info *info = sndti_token(SOUND_SAMPLES, 0);
@@ -534,10 +533,6 @@ static void *samples_start(int sndindex, int clock, const void *config)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void samples_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -551,15 +546,15 @@ void samples_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = samples_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = samples_start;			break;
 		case SNDINFO_PTR_STOP:							/* Nothing */							break;
 		case SNDINFO_PTR_RESET:							/* Nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "Samples";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Big Hack";					break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

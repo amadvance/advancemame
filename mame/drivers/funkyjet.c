@@ -1,93 +1,88 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-  Funky Jet                               (c) 1992 Data East / Mitchell Corporation
-  Sotsugyo Shousho                        (c) 1995 Mitchell Corporation
-
-  But actually a Data East pcb...  Hardware is pretty close to Super Burger
-  Time but with a different graphics chip.
-
-  Emulation by Bryan McPhail, mish@tendril.co.uk
-
-
-Stephh's notes :
-
-0) 'sotsugyo'
-
-  - COIN2 doesn't work due to code at 0x0001f0 :
-
-        0001F0: 1228 004A                move.b  ($4a,A0), D1
-
-    It should be (as code in 0x00019e) :
-
-        0001F0: 3228 004A                move.w  ($4a,A0), D1
-
-  - SERVICE1 is very strange : instead of adding 1 credit, EACH time it is
-    pressed, n credits are added depending on the "Coinage A" Dip Switch :
-
-        Coin_A    n
-
-         3C_1C    1
-         2C_1C    1
-         1C_1C    1
-         1C_2C    2
-         1C_3C    3
-         1C_4C    4
-         1C_5C    5
-         1C_6C    6
-
-  - When the "Unused" Dip Switch is ON, the palette is modified.
-
-
-Funky Jet
-Data East, 1992
-
-PCB Layout
-----------
-
-DE-0372-0
-|-------------------------------------------------------------|
-|                                               32.200MHz     |
-|   3014   2151     JH02.15F            |-----|               |
-|                                       | 45  |  PAL          |
-|VOL                6264                |-----|               |
-|          JH03.14J             |-----|                       |
-|                               | 59  |                       |
-| M6295    6264     JH01-2.13F  |-----|    PAL                |
-|                                          PAL   63           |
-|          6264     JH00-2.11F             PAL                |
-|                                     6264               PAL  |
-|                                                             |
-|    6116                             6264                    |
-|    6116                                     28MHz |-------| |
-|                     |-------|                     |       | |
-|J                    |       |               6116  |  52   | |
-|A       DSW2(8)      |  74   |               6116  |       | |
-|M                    |       |         6116        |-------| |
-|M       DSW1(8)      |-------|         6116                  |
-|A      |-----|                                     MAT-01.4A |
-|       | 146 |                                               |
-|       |-----|     MAT-02.2F                       MAT-00.2A |
-|        PAL                                                  |
-|-------------------------------------------------------------|
-Notes:
-      68000 clock     - 14.000MHz [28/2]
-      YM2151 clock    - 3.58MHz [32.220/9]
-      HuC6280 clock   - 8.050MHz [32.200/4]
-      Oki M6295 clock - 1.000MHz [28/28], Sample Rate = 1000000/132
-      VSync           - 58Hz
-      HSync           - 15.68kHz
-
-      Custom ICs -
-                   74 (QFP160)
-                   52 (QFP128)
-                   45 (QFP80) - HuC6280
-                   59 (QFP64) - 68000
-                   146(QFP100)
-                   63 (SOP28)
-
-***************************************************************************/
+/*
+ *   Funky Jet                               (c) 1992 Data East / Mitchell Corporation
+ *   Sotsugyo Shousho                        (c) 1995 Mitchell Corporation
+ *
+ *   But actually a Data East pcb...  Hardware is pretty close to Super Burger
+ *   Time but with a different graphics chip.
+ *
+ *   Emulation by Bryan McPhail, mish@tendril.co.uk
+ *
+ * Stephh's notes :
+ *
+ * 0) 'sotsugyo'
+ *
+ *   - COIN2 doesn't work due to code at 0x0001f0 :
+ *
+ *         0001F0: 1228 004A                move.b  ($4a,A0), D1
+ *
+ *     It should be (as code in 0x00019e) :
+ *
+ *         0001F0: 3228 004A                move.w  ($4a,A0), D1
+ *
+ *   - SERVICE1 is very strange : instead of adding 1 credit, EACH time it is
+ *     pressed, n credits are added depending on the "Coinage A" Dip Switch :
+ *
+ *         Coin_A    n
+ *
+ *          3C_1C    1
+ *          2C_1C    1
+ *          1C_1C    1
+ *          1C_2C    2
+ *          1C_3C    3
+ *          1C_4C    4
+ *          1C_5C    5
+ *          1C_6C    6
+ *
+ *   - When the "Unused" Dip Switch is ON, the palette is modified.
+ *
+ * Funky Jet
+ * Data East, 1992
+ *
+ * PCB Layout
+ *
+ * DE-0372-0
+ * |-------------------------------------------------------------|
+ * |                                               32.200MHz     |
+ * |   3014   2151     JH02.15F            |-----|               |
+ * |                                       | 45  |  PAL          |
+ * |VOL                6264                |-----|               |
+ * |          JH03.14J             |-----|                       |
+ * |                               | 59  |                       |
+ * | M6295    6264     JH01-2.13F  |-----|    PAL                |
+ * |                                          PAL   63           |
+ * |          6264     JH00-2.11F             PAL                |
+ * |                                     6264               PAL  |
+ * |                                                             |
+ * |    6116                             6264                    |
+ * |    6116                                     28MHz |-------| |
+ * |                     |-------|                     |       | |
+ * |J                    |       |               6116  |  52   | |
+ * |A       DSW2(8)      |  74   |               6116  |       | |
+ * |M                    |       |         6116        |-------| |
+ * |M       DSW1(8)      |-------|         6116                  |
+ * |A      |-----|                                     MAT-01.4A |
+ * |       | 146 |                                               |
+ * |       |-----|     MAT-02.2F                       MAT-00.2A |
+ * |        PAL                                                  |
+ * |-------------------------------------------------------------|
+ * Notes:
+ *       68000 clock     - 14.000MHz [28/2]
+ *       YM2151 clock    - 3.58MHz [32.220/9]
+ *       HuC6280 clock   - 8.050MHz [32.200/4]
+ *       Oki M6295 clock - 1.000MHz [28/28], Sample Rate = 1000000/132
+ *       VSync           - 58Hz
+ *       HSync           - 15.68kHz
+ *
+ *       Custom ICs -
+ *                    74 (QFP160)
+ *                    52 (QFP128)
+ *                    45 (QFP80) - HuC6280
+ *                    59 (QFP64) - 68000
+ *                    146(QFP100)
+ *                    63 (SOP28)
+ */
 
 #include "driver.h"
 #include "cpu/h6280/h6280.h"
@@ -100,8 +95,6 @@ Notes:
 
 VIDEO_START( funkyjet );
 VIDEO_UPDATE( funkyjet );
-
-/******************************************************************************/
 
 static ADDRESS_MAP_START( funkyjet_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM)
@@ -130,8 +123,6 @@ static ADDRESS_MAP_START( funkyjet_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x342000, 0x342bff) AM_WRITE(MWA16_RAM) AM_BASE(&deco16_pf2_rowscroll)
 ADDRESS_MAP_END
 
-/******************************************************************************/
-
 /* Physical memory map (21 bits) */
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x000000, 0x00ffff) AM_READ(MRA8_ROM)
@@ -153,8 +144,6 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x1fec00, 0x1fec01) AM_WRITE(H6280_timer_w)
 	AM_RANGE(0x1ff400, 0x1ff403) AM_WRITE(H6280_irq_status_w)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 INPUT_PORTS_START( funkyjet )
 	PORT_START	/* Player 1 controls */
@@ -267,8 +256,8 @@ INPUT_PORTS_START( sotsugyo )
 
 	PORT_START	/* System Inputs */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )		// Not working - see notes
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE1 )		// See notes
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )		/* Not working - see notes */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE1 )		/* See notes */
 	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_VBLANK )
 
 	/* Dips seem inverted with respect to other Deco games */
@@ -317,12 +306,10 @@ INPUT_PORTS_START( sotsugyo )
 	PORT_DIPNAME( 0x02, 0x00, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )		// See notes
+	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )		/* See notes */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
-
-/******************************************************************************/
 
 static const gfx_layout charlayout =
 {
@@ -355,8 +342,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ REGION_GFX2, 0, &tile_layout,   0, 16 },	/* Sprites 16x16 */
 	{ -1 } /* end of array */
 };
-
-/******************************************************************************/
 
 static void sound_irq(int state)
 {
@@ -405,8 +390,6 @@ static MACHINE_DRIVER_START( funkyjet )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "left", 0.50)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 0.50)
 MACHINE_DRIVER_END
-
-/******************************************************************************/
 
 ROM_START( funkyjet )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 code */
@@ -469,8 +452,6 @@ static DRIVER_INIT( funkyjet )
 {
 	deco74_decrypt(REGION_GFX1);
 }
-
-/******************************************************************************/
 
 GAME( 1992, funkyjet, 0,        funkyjet, funkyjet, funkyjet, ROT0, "[Data East] (Mitchell license)", "Funky Jet (World)", 0 )
 GAME( 1992, funkyjej, funkyjet, funkyjet, funkyjej, funkyjet, ROT0, "Data East Corporation", "Funky Jet (Japan)", 0 )

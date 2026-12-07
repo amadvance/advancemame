@@ -1,12 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/**********************************************************************
-
-    speaker.h
-    Sound driver to emulate a simple speaker,
-    driven by one or more output bits
-
-**********************************************************************/
+/*
+ * Sound driver to emulate a simple speaker,
+ * driven by one or more output bits
+ */
 #ifndef SPEAKER_H
 #define SPEAKER_H
 

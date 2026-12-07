@@ -11,8 +11,9 @@ extern UINT16 *sderby_md_videoram;
 static tilemap *sderby_fg_tilemap;
 extern UINT16 *sderby_fg_videoram;
 
-/* BG Layer */
-
+/**
+ * BG Layer
+ */
 static void get_sderby_tile_info(int tile_index)
 {
 	int tileno,colour;
@@ -31,8 +32,9 @@ WRITE16_HANDLER( sderby_videoram_w )
 		tilemap_mark_tile_dirty(sderby_tilemap,offset/2);
 }
 
-/* MD Layer */
-
+/**
+ * MD Layer
+ */
 static void get_sderby_md_tile_info(int tile_index)
 {
 	int tileno,colour;
@@ -51,8 +53,9 @@ WRITE16_HANDLER( sderby_md_videoram_w )
 		tilemap_mark_tile_dirty(sderby_md_tilemap,offset/2);
 }
 
-/* FG Layer */
-
+/**
+ * FG Layer
+ */
 static void get_sderby_fg_tile_info(int tile_index)
 {
 	int tileno,colour;

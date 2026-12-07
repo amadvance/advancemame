@@ -4,12 +4,12 @@
 #define FLT_RC_H
 
 /*
-signal >--R1--+--R2--+
-              |      |
-              C      R3---> amp
-              |      |
-             GND    GND
-*/
+ * signal >--R1--+--R2--+
+ *               |      |
+ *               C      R3---> amp
+ *               |      |
+ *              GND    GND
+ */
 
 /* R1, R2, R3 in Ohm; C in pF */
 /* set C = 0 to disable the filter */

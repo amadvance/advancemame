@@ -1,46 +1,44 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli, Quench
-/* Super Slam (c)1993 Playmark */
+/*
+ * Super Slam (c)1993 Playmark
+ */
 
 /*
-
-Still some unknown reads / writes (it writes all over the place ...)
-Inputs / DSW's need finishing / verifying.
-
-The 87C751 MCU for sound has not had its internal program ROM dumped.
-So the sound MCU is simulated here - and therefore not 100% correct.
-
-Update 12/03/2005 - Pierpaolo Prazzoli
-- Fixed sprites
-- Fixed text tilemap colors
-- Fixed text tilemap scrolls
-- Fixed VSync
-- Fixed middle tilemap removing wraparound in the title screen (24/03/2005)
-
-*/
+ * Still some unknown reads / writes (it writes all over the place ...)
+ * Inputs / DSW's need finishing / verifying.
+ *
+ * The 87C751 MCU for sound has not had its internal program ROM dumped.
+ * So the sound MCU is simulated here - and therefore not 100% correct.
+ *
+ * Update 12/03/2005 - Pierpaolo Prazzoli
+ * - Fixed sprites
+ * - Fixed text tilemap colors
+ * - Fixed text tilemap scrolls
+ * - Fixed VSync
+ * - Fixed middle tilemap removing wraparound in the title screen (24/03/2005)
+ */
 
 /*
-
-Here's the info about this dump:
-
-Name:            Super Slam
-Manufacturer:    PlayMark
-Year:            1993
-Date Dumped:     18-07-2002
-
-CPU:             ST TS68000CP12, Signetics 87C751
-SOUND:           OKIM6295
-GFX:             TI TPC1020AFN-084C
-CRYSTALS:        12MHz, 26MHz
-DIPSW:           Two 8-Way
-Country:         Italy
-
-About the game:
-
-This is a Tennis game :) You can play with some boys and girls, an old man,
-a small kid and even with a dog! And remember, Winners don't use Drugs ;)
-
-*/
+ * Here's the info about this dump:
+ *
+ * Name:            Super Slam
+ * Manufacturer:    PlayMark
+ * Year:            1993
+ * Date Dumped:     18-07-2002
+ *
+ * CPU:             ST TS68000CP12, Signetics 87C751
+ * SOUND:           OKIM6295
+ * GFX:             TI TPC1020AFN-084C
+ * CRYSTALS:        12MHz, 26MHz
+ * DIPSW:           Two 8-Way
+ * Country:         Italy
+ *
+ * About the game:
+ *
+ * This is a Tennis game :) You can play with some boys and girls, an old man,
+ * a small kid and even with a dog! And remember, Winners don't use Drugs ;)
+ */
 
 #include "driver.h"
 #include "cpu/i8051/i8051.h"
@@ -60,22 +58,22 @@ static UINT8 playmark_oki_control = 0, playmark_oki_command = 0;
 
 
 
-/**************************************************************************
-   This table converts commands sent from the main CPU, into sample numbers
-   played back by the sound processor.
-   All commentry and most sound effects are correct, however the music
-   tracks may be playing at the wrong times.
-   Accordingly, the commands for playing the below samples is just a guess:
-   1A, 1B, 1C, 1D, 1E, 60, 61, 62, 65, 66, 67, 68, 69, 6B, 6C.
-   Samples 63, 64 and 6A are currently not fitted anywhere :-(
-   Note: that samples 60, 61 and 62 combine to form a music track.
-   Ditto for samples 65, 66, 67 and 68.
-   Command 29 is fired when the game is completed successfully. It requires
-   a melody from bank one to be playing, but we're already using the bank
-   one melody during game play.
-   The sound CPU simulation can only be perfected once it can be compared
-   against a real game board.
-*/
+/*
+ * This table converts commands sent from the main CPU, into sample numbers
+ * played back by the sound processor.
+ * All commentry and most sound effects are correct, however the music
+ * tracks may be playing at the wrong times.
+ * Accordingly, the commands for playing the below samples is just a guess:
+ * 1A, 1B, 1C, 1D, 1E, 60, 61, 62, 65, 66, 67, 68, 69, 6B, 6C.
+ * Samples 63, 64 and 6A are currently not fitted anywhere :-(
+ * Note: that samples 60, 61 and 62 combine to form a music track.
+ * Ditto for samples 65, 66, 67 and 68.
+ * Command 29 is fired when the game is completed successfully. It requires
+ * a melody from bank one to be playing, but we're already using the bank
+ * one melody during game play.
+ * The sound CPU simulation can only be perfected once it can be compared
+ * against a real game board.
+ */
 
 static const UINT8 sslam_cmd_snd[128] =
 {
@@ -89,115 +87,110 @@ static const UINT8 sslam_cmd_snd[128] =
 /*38*/	0x29, 0x2a, 0x2b, 0x00, 0x6b, 0x00, 0x00, 0x00
 };
 
-/* Sound numbers in the sample ROM
-01 "Out"
-02 "Fault"
-03 "Deuce"
-04 "Let"
-05 "Net"
-06 "Let's Play"
-07 "Play"
-08 "Love"
-09 "All"
-0a "15"
-0b "30"
-0c "40"
-0d "Change Court"
-0e "Game"
-0f "0"
-10 "1"
-11 "2"
-12 "3"
-13 "4"
-14 "5"
-15 "6"
-16 "7"
-17 "8"
-18 "9"
-19 "10"
-1a Ball Hit
-1b Ball Hit
-1c Ball Bounce
-1d Swing
-1e Crowd Cheer
-1f Crowd Clap
-20 Horns
-21 Ball Smash
-22 Ball Hit
-23 "Oww!"
-24 "Ooh"
-25 "Set Point"
-26 "Match Point"
-27 Boy "Ouch"
-28 Girl "Ouch"
-29 Synth
-2a Three step rising synth
-2b Ball Hit
-
-60 Melody A1 -------------
-61 Melody A2
-62 Melody A3        Bank 0
-63 Melody B
-64 Melody C  -------------
-
-65 Melody D1 -------------
-66 Melody D2        Bank 1
-67 Melody D3
-68 Melody D4 -------------
-
-69 Melody E --------------
-6a Melody F         Bank 2
-6b Melody G
-6c Melody H --------------
-
-70 "Tie Break"          -------------
-71 "Advantage Server"
-72 "Advantage Receiver"
-73 "Game and First Set"        Bank 1
-74 "Game and Second Set"
-75 "Game and Third Set"
-76 "Game Set and Match" -------------
-
-
-Super Slam
-Playmark, 1993
-
-PCB Layout
-----------
-
-----------------------------------------------------
-|      6295   3              62256             4   |
-|          87C751            62256                 |
-|      1MHz                                    5   |
-|       6116                                       |
-|       6116                                   6   |
-|     DSW1(8)                                      |
-|J                                             7   |
-|A                                 TPC1020         |
-|M    DSW2(8)                                  8   |
-|M                                                 |
-|A                                             9   |
-|                                                  |
-|                                              10  |
-|                                                  |
-|                                              11  |
-|12MHz                          2018  2018         |
-|       68000P12 62256                             |
-|                 2             2018  2018         |
-|                62256                             |
-|                 1     26MHz                      |
-----------------------------------------------------
-
-Notes:
-      68k clock: 12MHz
-          VSync: 58Hz
-          HSync: 14.62kHz
-   87c751 clock: 12MHz (87c751 is 8051 based DIP24 MCU with)
-                       (2Kx8 OTP EPROM and 64Kx8 SRAM)
-                       (unfortunately, it's protected)
-
-
-*/
+/*
+ * Sound numbers in the sample ROM
+ * 01 "Out"
+ * 02 "Fault"
+ * 03 "Deuce"
+ * 04 "Let"
+ * 05 "Net"
+ * 06 "Let's Play"
+ * 07 "Play"
+ * 08 "Love"
+ * 09 "All"
+ * 0a "15"
+ * 0b "30"
+ * 0c "40"
+ * 0d "Change Court"
+ * 0e "Game"
+ * 0f "0"
+ * 10 "1"
+ * 11 "2"
+ * 12 "3"
+ * 13 "4"
+ * 14 "5"
+ * 15 "6"
+ * 16 "7"
+ * 17 "8"
+ * 18 "9"
+ * 19 "10"
+ * 1a Ball Hit
+ * 1b Ball Hit
+ * 1c Ball Bounce
+ * 1d Swing
+ * 1e Crowd Cheer
+ * 1f Crowd Clap
+ * 20 Horns
+ * 21 Ball Smash
+ * 22 Ball Hit
+ * 23 "Oww!"
+ * 24 "Ooh"
+ * 25 "Set Point"
+ * 26 "Match Point"
+ * 27 Boy "Ouch"
+ * 28 Girl "Ouch"
+ * 29 Synth
+ * 2a Three step rising synth
+ * 2b Ball Hit
+ *
+ * 60 Melody A1 -------------
+ * 61 Melody A2
+ * 62 Melody A3        Bank 0
+ * 63 Melody B
+ * 64 Melody C  -------------
+ *
+ * 65 Melody D1 -------------
+ * 66 Melody D2        Bank 1
+ * 67 Melody D3
+ * 68 Melody D4 -------------
+ *
+ * 69 Melody E --------------
+ * 6a Melody F         Bank 2
+ * 6b Melody G
+ * 6c Melody H --------------
+ *
+ * 70 "Tie Break"          -------------
+ * 71 "Advantage Server"
+ * 72 "Advantage Receiver"
+ * 73 "Game and First Set"        Bank 1
+ * 74 "Game and Second Set"
+ * 75 "Game and Third Set"
+ * 76 "Game Set and Match" -------------
+ *
+ * Super Slam
+ * Playmark, 1993
+ *
+ * PCB Layout
+ *
+ * |      6295   3              62256             4   |
+ * |          87C751            62256                 |
+ * |      1MHz                                    5   |
+ * |       6116                                       |
+ * |       6116                                   6   |
+ * |     DSW1(8)                                      |
+ * |J                                             7   |
+ * |A                                 TPC1020         |
+ * |M    DSW2(8)                                  8   |
+ * |M                                                 |
+ * |A                                             9   |
+ * |                                                  |
+ * |                                              10  |
+ * |                                                  |
+ * |                                              11  |
+ * |12MHz                          2018  2018         |
+ * |       68000P12 62256                             |
+ * |                 2             2018  2018         |
+ * |                62256                             |
+ * |                 1     26MHz                      |
+ *
+ * Notes:
+ *       68k clock: 12MHz
+ *           VSync: 58Hz
+ *           HSync: 14.62kHz
+ *    87c751 clock: 12MHz (87c751 is 8051 based DIP24 MCU with)
+ *                        (2Kx8 OTP EPROM and 64Kx8 SRAM)
+ *                        (unfortunately, it's protected)
+ */
 
 
 /* vidhrdw/playmark.c */
@@ -372,7 +365,7 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( powerbls_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_ROM
 	AM_RANGE(0x100000, 0x103fff) AM_READWRITE(MRA16_RAM, powerbls_bg_tileram_w) AM_BASE(&sslam_bg_tileram)
-	AM_RANGE(0x104000, 0x107fff) AM_RAM // not used
+	AM_RANGE(0x104000, 0x107fff) AM_RAM /* not used */
 	AM_RANGE(0x110000, 0x11000d) AM_RAM AM_BASE(&sslam_regs)
 	AM_RANGE(0x200000, 0x200001) AM_WRITENOP
 	AM_RANGE(0x201000, 0x201fff) AM_RAM AM_BASE(&sslam_spriteram)
@@ -388,10 +381,9 @@ static ADDRESS_MAP_START( powerbls_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-/*
-    Sound MCU mapping
-*/
-
+/**
+ * Sound MCU mapping
+ */
 static READ8_HANDLER( playmark_snd_command_r )
 {
 	UINT8 data = 0;
@@ -431,8 +423,10 @@ static WRITE8_HANDLER( playmark_snd_control_w )
 		OKIM6295_data_0_w(0, playmark_oki_command);
 	}
 
-//  !(data & 0x80) -> sound enable
-//  data & 0x40 -> always set
+/*
+ * !(data & 0x80) -> sound enable
+ * data & 0x40 -> always set
+ */
 }
 
 static ADDRESS_MAP_START( sound_map, ADDRESS_SPACE_PROGRAM, 8 )
@@ -498,7 +492,7 @@ INPUT_PORTS_START( sslam )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_START4 )
 
 	PORT_START_TAG("DSW1")
-	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Unknown ) )		// 0x000522 = 0x00400e
+	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Unknown ) )		/* 0x000522 = 0x00400e */
 	PORT_DIPSETTING(    0x03, "0" )
 	PORT_DIPSETTING(    0x02, "1" )
 	PORT_DIPSETTING(    0x01, "2" )
@@ -858,7 +852,7 @@ ROM_START( sslama )
 	ROM_COPY( REGION_SOUND1, 0x00000, 0x80000, 0x20000)
 ROM_END
 
-// it's a conversion for a sslam pcb
+/* it's a conversion for a sslam pcb */
 ROM_START( powerbls )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 Code */
 	ROM_LOAD16_BYTE( "21.u67", 0x00000, 0x40000, CRC(4e302381) SHA1(5685d15fd3137866093ff13b95a7df2265a8bc64) )

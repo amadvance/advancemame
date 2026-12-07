@@ -1,45 +1,36 @@
 // license:GPL-2.0+
 // copyright-holders:Jarek Burczynski
 /*
-**
-** File: ymf262.c - software implementation of YMF262
-**                  FM sound generator type OPL3
-**
-** Copyright (C) 2003 Jarek Burczynski
-**
-** Version 0.2
-**
-
-Revision History:
-
-03-03-2003: initial release
- - thanks to Olivier Galibert and Chris Hardy for YMF262 and YAC512 chips
- - thanks to Stiletto for the datasheets
-
-
-
-differences between OPL2 and OPL3 not documented in Yamaha datahasheets:
-- sinus table is a little different: the negative part is off by one...
-
-- in order to enable selection of four different waveforms on OPL2
-  one must set bit 5 in register 0x01(test).
-  on OPL3 this bit is ignored and 4-waveform select works *always*.
-  (Don't confuse this with OPL3's 8-waveform select.)
-
-- Envelope Generator: all 15 x rates take zero time on OPL3
-  (on OPL2 15 0 and 15 1 rates take some time while 15 2 and 15 3 rates
-  take zero time)
-
-- channel calculations: output of operator 1 is in perfect sync with
-  output of operator 2 on OPL3; on OPL and OPL2 output of operator 1
-  is always delayed by one sample compared to output of operator 2
-
-
-differences between OPL2 and OPL3 shown in datasheets:
-- YMF262 does not support CSM mode
-
-
-*/
+ * ** File: ymf262.c - software implementation of YMF262
+ * **                  FM sound generator type OPL3
+ * ** Copyright (C) 2003 Jarek Burczynski
+ * ** Version 0.2
+ *
+ * Revision History:
+ *
+ * 03-03-2003: initial release
+ *  - thanks to Olivier Galibert and Chris Hardy for YMF262 and YAC512 chips
+ *  - thanks to Stiletto for the datasheets
+ *
+ * differences between OPL2 and OPL3 not documented in Yamaha datahasheets:
+ * - sinus table is a little different: the negative part is off by one...
+ *
+ * - in order to enable selection of four different waveforms on OPL2
+ *   one must set bit 5 in register 0x01(test).
+ *   on OPL3 this bit is ignored and 4-waveform select works *always*.
+ *   (Don't confuse this with OPL3's 8-waveform select.)
+ *
+ * - Envelope Generator: all 15 x rates take zero time on OPL3
+ *   (on OPL2 15 0 and 15 1 rates take some time while 15 2 and 15 3 rates
+ *   take zero time)
+ *
+ * - channel calculations: output of operator 1 is in perfect sync with
+ *   output of operator 2 on OPL3; on OPL and OPL2 output of operator 1
+ *   is always delayed by one sample compared to output of operator 2
+ *
+ * differences between OPL2 and OPL3 shown in datasheets:
+ * - YMF262 does not support CSM mode
+ */
 
 #include <math.h>
 
@@ -99,7 +90,7 @@ differences between OPL2 and OPL3 shown in datasheets:
 
 /* save output as raw 16-bit sample */
 
-/*#define SAVE_SAMPLE*/
+/* #define SAVE_SAMPLE */
 
 #ifdef SAVE_SAMPLE
 static FILE *sample[1];
@@ -121,7 +112,7 @@ static FILE *sample[1];
 	#endif
 #endif
 
-/*#define LOG_CYM_FILE*/
+/* #define LOG_CYM_FILE */
 #ifdef LOG_CYM_FILE
 	FILE * cymfile = NULL;
 #endif
@@ -178,8 +169,8 @@ typedef struct{
 	UINT8	waveform_number;
 	unsigned int wavetable;
 
-//unsigned char reserved[128-84];//speedup: pump up the struct size to power of 2
-unsigned char reserved[128-100];//speedup: pump up the struct size to power of 2
+/* unsigned char reserved[128-84];//speedup: pump up the struct size to power of 2 */
+unsigned char reserved[128-100]; /* speedup: pump up the struct size to power of 2 */
 
 } OPL3_SLOT;
 
@@ -192,18 +183,18 @@ typedef struct{
 	UINT8	kcode;		/* key code (for key scaling)   */
 
 	/*
-       there are 12 2-operator channels which can be combined in pairs
-       to form six 4-operator channel, they are:
-        0 and 3,
-        1 and 4,
-        2 and 5,
-        9 and 12,
-        10 and 13,
-        11 and 14
-    */
+	 * there are 12 2-operator channels which can be combined in pairs
+	 * to form six 4-operator channel, they are:
+	 *  0 and 3,
+	 *  1 and 4,
+	 *  2 and 5,
+	 *  9 and 12,
+	 *  10 and 13,
+	 *  11 and 14
+	 */
 	UINT8	extended;	/* set to 1 if this channel forms up a 4op channel with another channel(only used by first of pair of channels, ie 0,1,2 and 9,10,11) */
 
-unsigned char reserved[512-272];//speedup:pump up the struct size to power of 2
+unsigned char reserved[512-272]; /* speedup:pump up the struct size to power of 2 */
 
 } OPL3_CH;
 
@@ -322,7 +313,7 @@ static const UINT32 ksl_tab[8*16]=
 #undef DV
 
 /* sustain level table (3dB per step) */
-/* 0 - 15: 0, 3, 6, 9,12,15,18,21,24,27,30,33,36,39,42,93 (dB)*/
+/* 0 - 15: 0, 3, 6, 9,12,15,18,21,24,27,30,33,36,39,42,93 (dB) */
 #define SC(db) (UINT32) ( db * (2.0/ENV_STEP) )
 static const UINT32 sl_tab[16]={
  SC( 0),SC( 1),SC( 2),SC(3 ),SC(4 ),SC(5 ),SC(6 ),SC( 7),
@@ -334,7 +325,7 @@ static const UINT32 sl_tab[16]={
 #define RATE_STEPS (8)
 static const unsigned char eg_inc[15*RATE_STEPS]={
 
-/*cycle:0 1  2 3  4 5  6 7*/
+/* cycle:0 1  2 3  4 5  6 7 */
 
 /* 0 */ 0,1, 0,1, 0,1, 0,1, /* rates 00..12 0 (increment by 0 or 1) */
 /* 1 */ 0,1, 0,1, 1,1, 0,1, /* rates 00..12 1 */
@@ -396,9 +387,9 @@ O(12),O(12),O(12),O(12),O(12),O(12),O(12),O(12),
 };
 #undef O
 
-/*rate  0,    1,    2,    3,   4,   5,   6,  7,  8,  9,  10, 11, 12, 13, 14, 15 */
-/*shift 12,   11,   10,   9,   8,   7,   6,  5,  4,  3,  2,  1,  0,  0,  0,  0  */
-/*mask  4095, 2047, 1023, 511, 255, 127, 63, 31, 15, 7,  3,  1,  0,  0,  0,  0  */
+/* rate  0,    1,    2,    3,   4,   5,   6,  7,  8,  9,  10, 11, 12, 13, 14, 15 */
+/* shift 12,   11,   10,   9,   8,   7,   6,  5,  4,  3,  2,  1,  0,  0,  0,  0 */
+/* mask  4095, 2047, 1023, 511, 255, 127, 63, 31, 15, 7,  3,  1,  0,  0,  0,  0 */
 
 #define O(a) (a*1)
 static const unsigned char eg_rate_shift[16+64+16]={	/* Envelope Generator counter shifts (16 + 64 rates + 16 RKS) */
@@ -447,15 +438,16 @@ static const UINT8 mul_tab[16]= {
 };
 #undef ML
 
-/*  TL_TAB_LEN is calculated as:
-
-*   (12+1)=13 - sinus amplitude bits     (Y axis)
-*   additional 1: to compensate for calculations of negative part of waveform
-*   (if we don't add it then the greatest possible _negative_ value would be -2
-*   and we really need -1 for waveform #7)
-*   2  - sinus sign bit           (Y axis)
-*   TL_RES_LEN - sinus resolution (X axis)
-*/
+/*
+ * TL_TAB_LEN is calculated as:
+ *
+ * (12+1)=13 - sinus amplitude bits     (Y axis)
+ * additional 1: to compensate for calculations of negative part of waveform
+ * (if we don't add it then the greatest possible _negative_ value would be -2
+ * and we really need -1 for waveform #7)
+ * 2  - sinus sign bit           (Y axis)
+ * TL_RES_LEN - sinus resolution (X axis)
+ */
 #define TL_TAB_LEN (13*2*TL_RES_LEN)
 static signed int tl_tab[TL_TAB_LEN];
 
@@ -466,18 +458,19 @@ static signed int tl_tab[TL_TAB_LEN];
 static unsigned int sin_tab[SIN_LEN * 8];
 
 
-/* LFO Amplitude Modulation table (verified on real YM3812)
-   27 output levels (triangle waveform); 1 level takes one of: 192, 256 or 448 samples
-
-   Length: 210 elements.
-
-    Each of the elements has to be repeated
-    exactly 64 times (on 64 consecutive samples).
-    The whole table takes: 64 * 210 = 13440 samples.
-
-    When AM = 1 data is used directly
-    When AM = 0 data is divided by 4 before being used (loosing precision is important)
-*/
+/*
+ * LFO Amplitude Modulation table (verified on real YM3812)
+ * 27 output levels (triangle waveform); 1 level takes one of: 192, 256 or 448 samples
+ *
+ * Length: 210 elements.
+ *
+ *  Each of the elements has to be repeated
+ *  exactly 64 times (on 64 consecutive samples).
+ *  The whole table takes: 64 * 210 = 13440 samples.
+ *
+ *  When AM = 1 data is used directly
+ *  When AM = 0 data is divided by 4 before being used (loosing precision is important)
+ */
 
 #define LFO_AM_TAB_ELEMENTS 210
 
@@ -600,7 +593,9 @@ INLINE int limit( int val, int max, int min ) {
 }
 
 
-/* status set and IRQ handling */
+/**
+ * Status set and IRQ handling
+ */
 INLINE void OPL3_STATUS_SET(OPL3 *chip,int flag)
 {
 	/* set status flag masking out disabled IRQs */
@@ -616,7 +611,9 @@ INLINE void OPL3_STATUS_SET(OPL3 *chip,int flag)
 	}
 }
 
-/* status reset and IRQ handling */
+/**
+ * Status reset and IRQ handling
+ */
 INLINE void OPL3_STATUS_RESET(OPL3 *chip,int flag)
 {
 	/* reset status flag */
@@ -632,7 +629,9 @@ INLINE void OPL3_STATUS_RESET(OPL3 *chip,int flag)
 	}
 }
 
-/* IRQ mask set */
+/**
+ * IRQ mask set
+ */
 INLINE void OPL3_STATUSMASK_SET(OPL3 *chip,int flag)
 {
 	chip->statusmask = flag;
@@ -642,7 +641,9 @@ INLINE void OPL3_STATUSMASK_SET(OPL3 *chip,int flag)
 }
 
 
-/* advance LFO to next sample */
+/**
+ * Advance LFO to next sample
+ */
 INLINE void advance_lfo(OPL3 *chip)
 {
 	UINT8 tmp;
@@ -663,7 +664,9 @@ INLINE void advance_lfo(OPL3 *chip)
 	LFO_PM = ((chip->lfo_pm_cnt>>LFO_SH) & 7) | chip->lfo_pm_depth_range;
 }
 
-/* advance to next sample */
+/**
+ * Advance to next sample
+ */
 INLINE void advance(OPL3 *chip)
 {
 	OPL3_CH *CH;
@@ -687,7 +690,6 @@ INLINE void advance(OPL3 *chip)
 			switch(op->state)
 			{
 			case EG_ATT:	/* attack phase */
-//              if ( !(chip->eg_cnt & ((1<<op->eg_sh_ar)-1) ) )
 				if ( !(chip->eg_cnt & op->eg_m_ar) )
 				{
 					op->volume += (~op->volume *
@@ -704,7 +706,6 @@ INLINE void advance(OPL3 *chip)
 			break;
 
 			case EG_DEC:	/* decay phase */
-//              if ( !(chip->eg_cnt & ((1<<op->eg_sh_dr)-1) ) )
 				if ( !(chip->eg_cnt & op->eg_m_dr) )
 				{
 					op->volume += eg_inc[op->eg_sel_dr + ((chip->eg_cnt>>op->eg_sh_dr)&7)];
@@ -717,9 +718,11 @@ INLINE void advance(OPL3 *chip)
 
 			case EG_SUS:	/* sustain phase */
 
-				/* this is important behaviour:
-                one can change percusive/non-percussive modes on the fly and
-                the chip will remain in sustain phase - verified on real YM3812 */
+				/*
+				 * this is important behaviour:
+				 * one can change percusive/non-percussive modes on the fly and
+				 * the chip will remain in sustain phase - verified on real YM3812
+				 */
 
 				if(op->eg_type)		/* non-percussive mode */
 				{
@@ -728,7 +731,6 @@ INLINE void advance(OPL3 *chip)
 				else				/* percussive mode */
 				{
 					/* during sustain phase chip adds Release Rate (in percussive mode) */
-//                  if ( !(chip->eg_cnt & ((1<<op->eg_sh_rr)-1) ) )
 					if ( !(chip->eg_cnt & op->eg_m_rr) )
 					{
 						op->volume += eg_inc[op->eg_sel_rr + ((chip->eg_cnt>>op->eg_sh_rr)&7)];
@@ -741,7 +743,6 @@ INLINE void advance(OPL3 *chip)
 			break;
 
 			case EG_REL:	/* release phase */
-//              if ( !(chip->eg_cnt & ((1<<op->eg_sh_rr)-1) ) )
 				if ( !(chip->eg_cnt & op->eg_m_rr) )
 				{
 					op->volume += eg_inc[op->eg_sel_rr + ((chip->eg_cnt>>op->eg_sh_rr)&7)];
@@ -794,16 +795,17 @@ INLINE void advance(OPL3 *chip)
 		}
 	}
 
-	/*  The Noise Generator of the YM3812 is 23-bit shift register.
-    *   Period is equal to 2^23-2 samples.
-    *   Register works at sampling frequency of the chip, so output
-    *   can change on every sample.
-    *
-    *   Output of the register and input to the bit 22 is:
-    *   bit0 XOR bit14 XOR bit15 XOR bit22
-    *
-    *   Simply use bit 22 as the noise output.
-    */
+	/*
+	 * The Noise Generator of the YM3812 is 23-bit shift register.
+	 * Period is equal to 2^23-2 samples.
+	 * Register works at sampling frequency of the chip, so output
+	 * can change on every sample.
+	 *
+	 * Output of the register and input to the bit 22 is:
+	 * bit0 XOR bit14 XOR bit15 XOR bit22
+	 *
+	 * Simply use bit 22 as the noise output.
+	 */
 
 	chip->noise_p += chip->noise_f;
 	i = chip->noise_p >> FREQ_SH;		/* number of events (shifts of the shift register) */
@@ -812,12 +814,12 @@ INLINE void advance(OPL3 *chip)
 	{
 
 		/*
-            Instead of doing all the logic operations above, we
-            use a trick here (and use bit 0 as the noise output).
-            The difference is only that the noise bit changes one
-            step ahead. This doesn't matter since we don't know
-            what is real state of the noise_rng after the reset.
-        */
+		 * Instead of doing all the logic operations above, we
+		 * use a trick here (and use bit 0 as the noise output).
+		 * The difference is only that the noise bit changes one
+		 * step ahead. This doesn't matter since we don't know
+		 * what is real state of the noise_rng after the reset.
+		 */
 
 		if (chip->noise_rng & 1) chip->noise_rng ^= 0x800302;
 		chip->noise_rng >>= 1;
@@ -852,8 +854,10 @@ INLINE signed int op_calc1(UINT32 phase, unsigned int env, signed int pm, unsign
 
 #define volume_calc(OP) ((OP)->TLL + ((UINT32)(OP)->volume) + (LFO_AM & (OP)->AMmask))
 
-/* calculate output of a standard 2 operator channel
- (or 1st part of a 4-op channel) */
+/**
+ * Calculate output of a standard 2 operator channel
+ * (or 1st part of a 4-op channel)
+ */
 INLINE void chan_calc( OPL3_CH *CH )
 {
 	OPL3_SLOT *SLOT;
@@ -886,7 +890,9 @@ INLINE void chan_calc( OPL3_CH *CH )
 
 }
 
-/* calculate output of a 2nd part of 4-op channel */
+/**
+ * Calculate output of a 2nd part of 4-op channel
+ */
 INLINE void chan_calc_ext( OPL3_CH *CH )
 {
 	OPL3_SLOT *SLOT;
@@ -909,42 +915,42 @@ INLINE void chan_calc_ext( OPL3_CH *CH )
 }
 
 /*
-    operators used in the rhythm sounds generation process:
+ *     operators used in the rhythm sounds generation process:
+ *
+ *     Envelope Generator:
+ *
+ * channel  operator  register number   Bass  High  Snare Tom  Top
+ * / slot   number    TL ARDR SLRR Wave Drum  Hat   Drum  Tom  Cymbal
+ *  6 / 0   12        50  70   90   f0  +
+ *  6 / 1   15        53  73   93   f3  +
+ *  7 / 0   13        51  71   91   f1        +
+ *  7 / 1   16        54  74   94   f4              +
+ *  8 / 0   14        52  72   92   f2                    +
+ *  8 / 1   17        55  75   95   f5                          +
+ *
+ *     Phase Generator:
+ *
+ * channel  operator  register number   Bass  High  Snare Tom  Top
+ * / slot   number    MULTIPLE          Drum  Hat   Drum  Tom  Cymbal
+ *  6 / 0   12        30                +
+ *  6 / 1   15        33                +
+ *  7 / 0   13        31                      +     +           +
+ *  7 / 1   16        34                -----  n o t  u s e d -----
+ *  8 / 0   14        32                                  +
+ *  8 / 1   17        35                      +                 +
+ *
+ * channel  operator  register number   Bass  High  Snare Tom  Top
+ * number   number    BLK/FNUM2 FNUM    Drum  Hat   Drum  Tom  Cymbal
+ *    6     12,15     B6        A6      +
+ *
+ *    7     13,16     B7        A7            +     +           +
+ *
+ *    8     14,17     B8        A8            +           +     +
+ */
 
-    Envelope Generator:
-
-channel  operator  register number   Bass  High  Snare Tom  Top
-/ slot   number    TL ARDR SLRR Wave Drum  Hat   Drum  Tom  Cymbal
- 6 / 0   12        50  70   90   f0  +
- 6 / 1   15        53  73   93   f3  +
- 7 / 0   13        51  71   91   f1        +
- 7 / 1   16        54  74   94   f4              +
- 8 / 0   14        52  72   92   f2                    +
- 8 / 1   17        55  75   95   f5                          +
-
-    Phase Generator:
-
-channel  operator  register number   Bass  High  Snare Tom  Top
-/ slot   number    MULTIPLE          Drum  Hat   Drum  Tom  Cymbal
- 6 / 0   12        30                +
- 6 / 1   15        33                +
- 7 / 0   13        31                      +     +           +
- 7 / 1   16        34                -----  n o t  u s e d -----
- 8 / 0   14        32                                  +
- 8 / 1   17        35                      +                 +
-
-channel  operator  register number   Bass  High  Snare Tom  Top
-number   number    BLK/FNUM2 FNUM    Drum  Hat   Drum  Tom  Cymbal
-   6     12,15     B6        A6      +
-
-   7     13,16     B7        A7            +     +           +
-
-   8     14,17     B8        A8            +           +     +
-
-*/
-
-/* calculate rhythm */
-
+/**
+ * Calculate rhythm
+ */
 INLINE void chan_calc_rhythm( OPL3_CH *CH, unsigned int noise )
 {
 	OPL3_SLOT *SLOT;
@@ -952,12 +958,13 @@ INLINE void chan_calc_rhythm( OPL3_CH *CH, unsigned int noise )
 	unsigned int env;
 
 
-	/* Bass Drum (verified on real YM3812):
-      - depends on the channel 6 'connect' register:
-          when connect = 0 it works the same as in normal (non-rhythm) mode (op1->op2->out)
-          when connect = 1 _only_ operator 2 is present on output (op2->out), operator 1 is ignored
-      - output sample always is multiplied by 2
-    */
+	/*
+	 * Bass Drum (verified on real YM3812):
+	 * - depends on the channel 6 'connect' register:
+	 *     when connect = 0 it works the same as in normal (non-rhythm) mode (op1->op2->out)
+	 *     when connect = 1 _only_ operator 2 is present on output (op2->out), operator 1 is ignored
+	 * - output sample always is multiplied by 2
+	 */
 
 	phase_modulation = 0;
 
@@ -970,7 +977,7 @@ INLINE void chan_calc_rhythm( OPL3_CH *CH, unsigned int noise )
 
 	if (!SLOT->CON)
 		phase_modulation = SLOT->op1_out[0];
-	//else ignore output of operator 1
+	/* else ignore output of operator 1 */
 
 	SLOT->op1_out[1] = 0;
 	if( env < ENV_QUIET )
@@ -988,31 +995,37 @@ INLINE void chan_calc_rhythm( OPL3_CH *CH, unsigned int noise )
 
 
 	/* Phase generation is based on: */
-	// HH  (13) channel 7->slot 1 combined with channel 8->slot 2 (same combination as TOP CYMBAL but different output phases)
-	// SD  (16) channel 7->slot 1
-	// TOM (14) channel 8->slot 1
-	// TOP (17) channel 7->slot 1 combined with channel 8->slot 2 (same combination as HIGH HAT but different output phases)
+	/*
+	 * HH  (13) channel 7->slot 1 combined with channel 8->slot 2 (same combination as TOP CYMBAL but different output phases)
+	 * SD  (16) channel 7->slot 1
+	 * TOM (14) channel 8->slot 1
+	 * TOP (17) channel 7->slot 1 combined with channel 8->slot 2 (same combination as HIGH HAT but different output phases)
+	 */
 
 	/* Envelope generation based on: */
-	// HH  channel 7->slot1
-	// SD  channel 7->slot2
-	// TOM channel 8->slot1
-	// TOP channel 8->slot2
+	/*
+	 * HH  channel 7->slot1
+	 * SD  channel 7->slot2
+	 * TOM channel 8->slot1
+	 * TOP channel 8->slot2
+	 */
 
 
-	/* The following formulas can be well optimized.
-       I leave them in direct form for now (in case I've missed something).
-    */
+	/*
+	 * The following formulas can be well optimized.
+	 * I leave them in direct form for now (in case I've missed something).
+	 */
 
 	/* High Hat (verified on real YM3812) */
 	env = volume_calc(SLOT7_1);
 	if( env < ENV_QUIET )
 	{
 
-		/* high hat phase generation:
-            phase = d0 or 234 (based on frequency only)
-            phase = 34 or 2d0 (based on noise)
-        */
+		/*
+		 * high hat phase generation:
+		 *  phase = d0 or 234 (based on frequency only)
+		 *  phase = 34 or 2d0 (based on noise)
+		 */
 
 		/* base frequency derived from operator 1 in channel 7 */
 		unsigned char bit7 = ((SLOT7_1->Cnt>>FREQ_SH)>>7)&1;
@@ -1101,7 +1114,9 @@ INLINE void chan_calc_rhythm( OPL3_CH *CH, unsigned int noise )
 }
 
 
-/* generic table initialize */
+/**
+ * Generic table initialize
+ */
 static int init_tables(void)
 {
 	signed int i,x;
@@ -1162,8 +1177,8 @@ static int init_tables(void)
 	for (i=0; i<SIN_LEN; i++)
 	{
 		/* these 'pictures' represent _two_ cycles */
-		/* waveform 1:  __      __     */
-		/*             /  \____/  \____*/
+		/* waveform 1:  __      __ */
+		/* /  \____/  \____ */
 		/* output only first half of the sinus waveform (positive one) */
 
 		if (i & (1<<(SIN_BITS-1)) )
@@ -1172,13 +1187,13 @@ static int init_tables(void)
 			sin_tab[1*SIN_LEN+i] = sin_tab[i];
 
 		/* waveform 2:  __  __  __  __ */
-		/*             /  \/  \/  \/  \*/
+		/* /  \/  \/  \/  \ */
 		/* abs(sin) */
 
 		sin_tab[2*SIN_LEN+i] = sin_tab[i & (SIN_MASK>>1) ];
 
-		/* waveform 3:  _   _   _   _  */
-		/*             / |_/ |_/ |_/ |_*/
+		/* waveform 3:  _   _   _   _ */
+		/* / |_/ |_/ |_/ |_ */
 		/* abs(output only first quarter of the sinus waveform) */
 
 		if (i & (1<<(SIN_BITS-2)) )
@@ -1186,9 +1201,9 @@ static int init_tables(void)
 		else
 			sin_tab[3*SIN_LEN+i] = sin_tab[i & (SIN_MASK>>2)];
 
-		/* waveform 4:                 */
-		/*             /\  ____/\  ____*/
-		/*               \/      \/    */
+		/* waveform 4: */
+		/* /\  ____/\  ____ */
+		/* \/      \/ */
 		/* output whole sinus waveform in half the cycle(step=2) and output 0 on the other half of cycle */
 
 		if (i & (1<<(SIN_BITS-1)) )
@@ -1196,8 +1211,8 @@ static int init_tables(void)
 		else
 			sin_tab[4*SIN_LEN+i] = sin_tab[i*2];
 
-		/* waveform 5:                 */
-		/*             /\/\____/\/\____*/
+		/* waveform 5: */
+		/* /\/\____/\/\____ */
 		/*                             */
 		/* output abs(whole sinus) waveform in half the cycle(step=2) and output 0 on the other half of cycle */
 
@@ -1206,9 +1221,9 @@ static int init_tables(void)
 		else
 			sin_tab[5*SIN_LEN+i] = sin_tab[(i*2) & (SIN_MASK>>1) ];
 
-		/* waveform 6: ____    ____    */
+		/* waveform 6: ____    ____ */
 		/*                             */
-		/*                 ____    ____*/
+		/* ____    ____ */
 		/* output maximum in half the cycle and output minimum on the other half of cycle */
 
 		if (i & (1<<(SIN_BITS-1)) )
@@ -1216,10 +1231,10 @@ static int init_tables(void)
 		else
 			sin_tab[6*SIN_LEN+i] = 0;	/* positive */
 
-		/* waveform 7:                 */
-		/*             |\____  |\____  */
-		/*                   \|      \|*/
-		/* output sawtooth waveform    */
+		/* waveform 7: */
+		/* |\____  |\____ */
+		/* \|      \| */
+		/* output sawtooth waveform */
 
 		if (i & (1<<(SIN_BITS-1)) )
 			x = ((SIN_LEN-1)-i)*16 + 1;	/* negative: from 8177 to 1 */
@@ -1312,7 +1327,9 @@ INLINE void FM_KEYOFF(OPL3_SLOT *SLOT, UINT32 key_clr)
 	}
 }
 
-/* update phase increment counter of operator (also update the EG rates if necessary) */
+/**
+ * Update phase increment counter of operator (also update the EG rates if necessary)
+ */
 INLINE void CALC_FCSLOT(OPL3_CH *CH,OPL3_SLOT *SLOT)
 {
 	int ksr;
@@ -1347,7 +1364,9 @@ INLINE void CALC_FCSLOT(OPL3_CH *CH,OPL3_SLOT *SLOT)
 	}
 }
 
-/* set multi,am,vib,EG-TYP,KSR,mul */
+/**
+ * Set multi,am,vib,EG-TYP,KSR,mul
+ */
 INLINE void set_mul(OPL3 *chip,int slot,int v)
 {
 	OPL3_CH   *CH   = &chip->P_CH[slot/2];
@@ -1364,14 +1383,16 @@ INLINE void set_mul(OPL3 *chip,int slot,int v)
 		int chan_no = slot/2;
 
 		/* in OPL3 mode */
-		//DO THIS:
-		//if this is one of the slots of 1st channel forming up a 4-op channel
-		//do normal operation
-		//else normal 2 operator function
-		//OR THIS:
-		//if this is one of the slots of 2nd channel forming up a 4-op channel
-		//update it using channel data of 1st channel of a pair
-		//else normal 2 operator function
+		/*
+		 * DO THIS:
+		 * if this is one of the slots of 1st channel forming up a 4-op channel
+		 * do normal operation
+		 * else normal 2 operator function
+		 * OR THIS:
+		 * if this is one of the slots of 2nd channel forming up a 4-op channel
+		 * update it using channel data of 1st channel of a pair
+		 * else normal 2 operator function
+		 */
 		switch(chan_no)
 		{
 		case 0: case 1: case 2:
@@ -1413,7 +1434,9 @@ INLINE void set_mul(OPL3 *chip,int slot,int v)
 	}
 }
 
-/* set ksl & tl */
+/**
+ * Set ksl & tl
+ */
 INLINE void set_ksl_tl(OPL3 *chip,int slot,int v)
 {
 	OPL3_CH   *CH   = &chip->P_CH[slot/2];
@@ -1429,14 +1452,16 @@ INLINE void set_ksl_tl(OPL3 *chip,int slot,int v)
 		int chan_no = slot/2;
 
 		/* in OPL3 mode */
-		//DO THIS:
-		//if this is one of the slots of 1st channel forming up a 4-op channel
-		//do normal operation
-		//else normal 2 operator function
-		//OR THIS:
-		//if this is one of the slots of 2nd channel forming up a 4-op channel
-		//update it using channel data of 1st channel of a pair
-		//else normal 2 operator function
+		/*
+		 * DO THIS:
+		 * if this is one of the slots of 1st channel forming up a 4-op channel
+		 * do normal operation
+		 * else normal 2 operator function
+		 * OR THIS:
+		 * if this is one of the slots of 2nd channel forming up a 4-op channel
+		 * update it using channel data of 1st channel of a pair
+		 * else normal 2 operator function
+		 */
 		switch(chan_no)
 		{
 		case 0: case 1: case 2:
@@ -1479,7 +1504,9 @@ INLINE void set_ksl_tl(OPL3 *chip,int slot,int v)
 
 }
 
-/* set attack rate & decay rate  */
+/**
+ * Set attack rate & decay rate
+ */
 INLINE void set_ar_dr(OPL3 *chip,int slot,int v)
 {
 	OPL3_CH   *CH   = &chip->P_CH[slot/2];
@@ -1506,7 +1533,9 @@ INLINE void set_ar_dr(OPL3 *chip,int slot,int v)
 	SLOT->eg_sel_dr = eg_rate_select[SLOT->dr + SLOT->ksr ];
 }
 
-/* set sustain level & release rate */
+/**
+ * Set sustain level & release rate
+ */
 INLINE void set_sl_rr(OPL3 *chip,int slot,int v)
 {
 	OPL3_CH   *CH   = &chip->P_CH[slot/2];
@@ -1535,7 +1564,9 @@ static void update_channels(OPL3 *chip, OPL3_CH *CH)
 
 }
 
-/* write a value v to register r on OPL chip */
+/**
+ * Write a value v to register r on OPL chip
+ */
 static void OPL3WriteReg(OPL3 *chip, int r, int v)
 {
 	OPL3_CH *CH;
@@ -1607,13 +1638,14 @@ static void OPL3WriteReg(OPL3 *chip, int r, int v)
 
 			chip->OPL3_mode = v&0x01;	/* OPL3 mode when bit0=1 otherwise it is OPL2 mode */
 
-			/* following behaviour was tested on real YMF262,
-            switching OPL3/OPL2 modes on the fly:
-             - does not change the waveform previously selected (unless when ....)
-             - does not update CH.A, CH.B, CH.C and CH.D output selectors (registers c0-c8) (unless when ....)
-             - does not disable channels 9-17 on OPL3->OPL2 switch
-             - does not switch 4 operator channels back to 2 operator channels
-            */
+			/*
+			 * following behaviour was tested on real YMF262,
+			 * switching OPL3/OPL2 modes on the fly:
+			 *  - does not change the waveform previously selected (unless when ....)
+			 *  - does not update CH.A, CH.B, CH.C and CH.D output selectors (registers c0-c8) (unless when ....)
+			 *  - does not disable channels 9-17 on OPL3->OPL2 switch
+			 *  - does not switch 4 operator channels back to 2 operator channels
+			 */
 
 			return;
 		break;
@@ -1775,21 +1807,25 @@ static void OPL3WriteReg(OPL3 *chip, int r, int v)
 				int chan_no = (r&0x0f) + ch_offset;
 
 				/* in OPL3 mode */
-				//DO THIS:
-				//if this is 1st channel forming up a 4-op channel
-				//ALSO keyon/off slots of 2nd channel forming up 4-op channel
-				//else normal 2 operator function keyon/off
-				//OR THIS:
-				//if this is 2nd channel forming up 4-op channel just do nothing
-				//else normal 2 operator function keyon/off
+				/*
+				 * DO THIS:
+				 * if this is 1st channel forming up a 4-op channel
+				 * ALSO keyon/off slots of 2nd channel forming up 4-op channel
+				 * else normal 2 operator function keyon/off
+				 * OR THIS:
+				 * if this is 2nd channel forming up 4-op channel just do nothing
+				 * else normal 2 operator function keyon/off
+				 */
 				switch(chan_no)
 				{
 				case 0: case 1: case 2:
 				case 9: case 10: case 11:
 					if (CH->extended)
 					{
-						//if this is 1st channel forming up a 4-op channel
-						//ALSO keyon/off slots of 2nd channel forming up 4-op channel
+						/*
+						 * if this is 1st channel forming up a 4-op channel
+						 * ALSO keyon/off slots of 2nd channel forming up 4-op channel
+						 */
 						if(v&0x20)
 						{
 							FM_KEYON (&CH->SLOT[SLOT1], 1);
@@ -1807,7 +1843,7 @@ static void OPL3WriteReg(OPL3 *chip, int r, int v)
 					}
 					else
 					{
-						//else normal 2 operator function keyon/off
+						/* else normal 2 operator function keyon/off */
 						if(v&0x20)
 						{
 							FM_KEYON (&CH->SLOT[SLOT1], 1);
@@ -1825,11 +1861,11 @@ static void OPL3WriteReg(OPL3 *chip, int r, int v)
 				case 12: case 13: case 14:
 					if ((CH-3)->extended)
 					{
-						//if this is 2nd channel forming up 4-op channel just do nothing
+						/* if this is 2nd channel forming up 4-op channel just do nothing */
 					}
 					else
 					{
-						//else normal 2 operator function keyon/off
+						/* else normal 2 operator function keyon/off */
 						if(v&0x20)
 						{
 							FM_KEYON (&CH->SLOT[SLOT1], 1);
@@ -1885,7 +1921,7 @@ static void OPL3WriteReg(OPL3 *chip, int r, int v)
 			CH->kcode    = (CH->block_fnum&0x1c00)>>9;
 
 			/* the info below is actually opposite to what is stated in the Manuals (verifed on real YMF262) */
-			/* if notesel == 0 -> lsb of kcode is bit 10 (MSB) of fnum  */
+			/* if notesel == 0 -> lsb of kcode is bit 10 (MSB) of fnum */
 			/* if notesel == 1 -> lsb of kcode is bit 9 (MSB-1) of fnum */
 			if (chip->nts&0x40)
 				CH->kcode |= (CH->block_fnum&0x100)>>8;	/* notesel == 1 */
@@ -1896,21 +1932,25 @@ static void OPL3WriteReg(OPL3 *chip, int r, int v)
 			{
 				int chan_no = (r&0x0f) + ch_offset;
 				/* in OPL3 mode */
-				//DO THIS:
-				//if this is 1st channel forming up a 4-op channel
-				//ALSO update slots of 2nd channel forming up 4-op channel
-				//else normal 2 operator function keyon/off
-				//OR THIS:
-				//if this is 2nd channel forming up 4-op channel just do nothing
-				//else normal 2 operator function keyon/off
+				/*
+				 * DO THIS:
+				 * if this is 1st channel forming up a 4-op channel
+				 * ALSO update slots of 2nd channel forming up 4-op channel
+				 * else normal 2 operator function keyon/off
+				 * OR THIS:
+				 * if this is 2nd channel forming up 4-op channel just do nothing
+				 * else normal 2 operator function keyon/off
+				 */
 				switch(chan_no)
 				{
 				case 0: case 1: case 2:
 				case 9: case 10: case 11:
 					if (CH->extended)
 					{
-						//if this is 1st channel forming up a 4-op channel
-						//ALSO update slots of 2nd channel forming up 4-op channel
+						/*
+						 * if this is 1st channel forming up a 4-op channel
+						 * ALSO update slots of 2nd channel forming up 4-op channel
+						 */
 
 						/* refresh Total Level in FOUR SLOTs of this channel and channel+3 using data from THIS channel */
 						CH->SLOT[SLOT1].TLL = CH->SLOT[SLOT1].TL + (CH->ksl_base>>CH->SLOT[SLOT1].ksl);
@@ -1926,7 +1966,7 @@ static void OPL3WriteReg(OPL3 *chip, int r, int v)
 					}
 					else
 					{
-						//else normal 2 operator function
+						/* else normal 2 operator function */
 						/* refresh Total Level in both SLOTs of this channel */
 						CH->SLOT[SLOT1].TLL = CH->SLOT[SLOT1].TL + (CH->ksl_base>>CH->SLOT[SLOT1].ksl);
 						CH->SLOT[SLOT2].TLL = CH->SLOT[SLOT2].TL + (CH->ksl_base>>CH->SLOT[SLOT2].ksl);
@@ -1941,11 +1981,11 @@ static void OPL3WriteReg(OPL3 *chip, int r, int v)
 				case 12: case 13: case 14:
 					if ((CH-3)->extended)
 					{
-						//if this is 2nd channel forming up 4-op channel just do nothing
+						/* if this is 2nd channel forming up 4-op channel just do nothing */
 					}
 					else
 					{
-						//else normal 2 operator function
+						/* else normal 2 operator function */
 						/* refresh Total Level in both SLOTs of this channel */
 						CH->SLOT[SLOT1].TLL = CH->SLOT[SLOT1].TL + (CH->ksl_base>>CH->SLOT[SLOT1].ksl);
 						CH->SLOT[SLOT2].TLL = CH->SLOT[SLOT2].TL + (CH->ksl_base>>CH->SLOT[SLOT2].ksl);
@@ -2036,8 +2076,10 @@ static void OPL3WriteReg(OPL3 *chip, int r, int v)
 						(CH+3)->SLOT[SLOT2].connect = &chanout[ chan_no + 3 ];
 					break;
 					case 1:
-						/* 1 -> 2 -\
-                           3 -> 4 -+- out */
+						/*
+						 * 1 -> 2 -\
+						 * 3 -> 4 -+- out
+						 */
 
 						CH->SLOT[SLOT1].connect = &phase_modulation;
 						CH->SLOT[SLOT2].connect = &chanout[ chan_no ];
@@ -2045,8 +2087,10 @@ static void OPL3WriteReg(OPL3 *chip, int r, int v)
 						(CH+3)->SLOT[SLOT2].connect = &chanout[ chan_no + 3 ];
 					break;
 					case 2:
-						/* 1 -----------\
-                           2 -> 3 -> 4 -+- out */
+						/*
+						 * 1 -----------\
+						 * 2 -> 3 -> 4 -+- out
+						 */
 
 						CH->SLOT[SLOT1].connect = &chanout[ chan_no ];
 						CH->SLOT[SLOT2].connect = &phase_modulation2;
@@ -2054,9 +2098,11 @@ static void OPL3WriteReg(OPL3 *chip, int r, int v)
 						(CH+3)->SLOT[SLOT2].connect = &chanout[ chan_no + 3 ];
 					break;
 					case 3:
-						/* 1 ------\
-                           2 -> 3 -+- out
-                           4 ------/     */
+						/*
+						 * 1 ------\
+						 * 2 -> 3 -+- out
+						 * 4 ------/
+						 */
 						CH->SLOT[SLOT1].connect = &chanout[ chan_no ];
 						CH->SLOT[SLOT2].connect = &phase_modulation2;
 						(CH+3)->SLOT[SLOT1].connect = &chanout[ chan_no + 3 ];
@@ -2088,8 +2134,10 @@ static void OPL3WriteReg(OPL3 *chip, int r, int v)
 						CH->SLOT[SLOT2].connect = &chanout[ chan_no ];
 					break;
 					case 1:
-						/* 1 -> 2 -\
-                           3 -> 4 -+- out */
+						/*
+						 * 1 -> 2 -\
+						 * 3 -> 4 -+- out
+						 */
 
 						(CH-3)->SLOT[SLOT1].connect = &phase_modulation;
 						(CH-3)->SLOT[SLOT2].connect = &chanout[ chan_no - 3 ];
@@ -2097,8 +2145,10 @@ static void OPL3WriteReg(OPL3 *chip, int r, int v)
 						CH->SLOT[SLOT2].connect = &chanout[ chan_no ];
 					break;
 					case 2:
-						/* 1 -----------\
-                           2 -> 3 -> 4 -+- out */
+						/*
+						 * 1 -----------\
+						 * 2 -> 3 -> 4 -+- out
+						 */
 
 						(CH-3)->SLOT[SLOT1].connect = &chanout[ chan_no - 3 ];
 						(CH-3)->SLOT[SLOT2].connect = &phase_modulation2;
@@ -2106,9 +2156,11 @@ static void OPL3WriteReg(OPL3 *chip, int r, int v)
 						CH->SLOT[SLOT2].connect = &chanout[ chan_no ];
 					break;
 					case 3:
-						/* 1 ------\
-                           2 -> 3 -+- out
-                           4 ------/     */
+						/*
+						 * 1 ------\
+						 * 2 -> 3 -+- out
+						 * 4 ------/
+						 */
 						(CH-3)->SLOT[SLOT1].connect = &chanout[ chan_no - 3 ];
 						(CH-3)->SLOT[SLOT2].connect = &phase_modulation2;
 						CH->SLOT[SLOT1].connect = &chanout[ chan_no ];
@@ -2172,7 +2224,9 @@ static void cymfile_callback (int n)
 }
 #endif
 
-/* lock/unlock for common table */
+/**
+ * lock/unlock for common table
+ */
 static int OPL3_LockTable(void)
 {
 	num_lock++;
@@ -2234,13 +2288,13 @@ static void OPL3ResetChip(OPL3 *chip)
 	OPL3WriteReg(chip,0x04,0); /* IRQ mask clear */
 
 
-//FIX IT  registers 101, 104 and 105
+/* FIX IT  registers 101, 104 and 105 */
 
 
-//FIX IT (dont change CH.D, CH.C, CH.B and CH.A in C0-C8 registers)
+/* FIX IT (dont change CH.D, CH.C, CH.B and CH.A in C0-C8 registers) */
 	for(c = 0xff ; c >= 0x20 ; c-- )
 		OPL3WriteReg(chip,c,0);
-//FIX IT (dont change CH.D, CH.C, CH.B and CH.A in C0-C8 registers)
+/* FIX IT (dont change CH.D, CH.C, CH.B and CH.A in C0-C8 registers) */
 	for(c = 0x1ff ; c >= 0x120 ; c-- )
 		OPL3WriteReg(chip,c,0);
 
@@ -2259,8 +2313,10 @@ static void OPL3ResetChip(OPL3 *chip)
 }
 
 /* Create one of virtual YMF262 */
-/* 'clock' is chip clock in Hz  */
-/* 'rate'  is sampling rate  */
+/* 'clock' is chip clock in Hz */
+/**
+ * 'rate'  is sampling rate
+ */
 static OPL3 *OPL3Create(int type, int clock, int rate)
 {
 	OPL3 *chip;
@@ -2288,7 +2344,9 @@ static OPL3 *OPL3Create(int type, int clock, int rate)
 	return chip;
 }
 
-/* Destroy one of virtual YMF262 */
+/**
+ * Destroy one of virtual YMF262
+ */
 static void OPL3Destroy(OPL3 *chip)
 {
 	OPL3_UnLockTable();
@@ -2296,8 +2354,9 @@ static void OPL3Destroy(OPL3 *chip)
 }
 
 
-/* Optional handlers */
-
+/**
+ * Optional handlers
+ */
 static void OPL3SetTimerHandler(OPL3 *chip,OPL3_TIMERHANDLER TimerHandler,void *param)
 {
 	chip->TimerHandler   = TimerHandler;
@@ -2314,7 +2373,9 @@ static void OPL3SetUpdateHandler(OPL3 *chip,OPL3_UPDATEHANDLER UpdateHandler,voi
 	chip->UpdateParam = param;
 }
 
-/* YMF262 I/O interface */
+/**
+ * YMF262 I/O interface
+ */
 static int OPL3Write(OPL3 *chip, int a, int v)
 {
 	/* data bus is 8 bits */
@@ -2334,15 +2395,16 @@ static int OPL3Write(OPL3 *chip, int a, int v)
 
 	case 2:	/* address port 1 (register set #2) */
 
-		/* verified on real YMF262:
-         in OPL3 mode:
-           address line A1 is stored during *address* write and ignored during *data* write.
-
-         in OPL2 mode:
-           register set#2 writes go to register set#1 (ignoring A1)
-           verified on registers from set#2: 0x01, 0x04, 0x20-0xef
-           The only exception is register 0x05.
-        */
+		/*
+		 * verified on real YMF262:
+		 * in OPL3 mode:
+		 *   address line A1 is stored during *address* write and ignored during *data* write.
+		 *
+		 * in OPL2 mode:
+		 *   register set#2 writes go to register set#1 (ignoring A1)
+		 *   verified on registers from set#2: 0x01, 0x04, 0x20-0xef
+		 *   The only exception is register 0x05.
+		 */
 		if( chip->OPL3_mode & 1 )
 		{
 			/* OPL3 mode */
@@ -2446,13 +2508,13 @@ void YMF262SetUpdateHandler(void *chip,OPL3_UPDATEHANDLER UpdateHandler,void *pa
 }
 
 
-/*
-** Generate samples for one of the YMF262's
-**
-** 'which' is the virtual YMF262 number
-** '**buffers' is table of 4 pointers to the buffers: CH.A, CH.B, CH.C and CH.D
-** 'length' is the number of samples that should be generated
-*/
+/**
+ * * Generate samples for one of the YMF262's
+ *
+ * * 'which' is the virtual YMF262 number
+ * * '**buffers' is table of 4 pointers to the buffers: CH.A, CH.B, CH.C and CH.D
+ * * 'length' is the number of samples that should be generated
+ */
 void YMF262UpdateOne(void *_chip, OPL3SAMPLE **buffers, int length)
 {
 	OPL3		*chip  = _chip;

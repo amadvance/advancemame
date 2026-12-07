@@ -1,36 +1,35 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner
-/*========================================================================= */
-/* This source implements the ADSR volume envelope of the SID-chip. */
-/* Two different envelope shapes are implemented, an exponential */
-/* approximation and the linear shape, which can easily be determined */
-/* by reading the registers of the third SID operator. */
-/* */
-/* Accurate volume envelope times as of November 1994 are used */
-/* courtesy of George W. Taylor <aa601@cfn.cs.dal.ca>, <yurik@io.org> */
-/* They are slightly modified. */
-/* */
-/* To use the rounded envelope times from the C64 Programmers Reference */
-/* Book define SID_REFTIMES at the Makefile level. */
-/* */
-/* To perform realtime calculations with floating point precision define */
-/* SID_FPUENVE at the Makefile level. On high-end FPUs (not Pentium !), */
-/* this can result in speed improvement. Default is integer fixpoint. */
-/* */
-/* Global Makefile definables: */
-/* */
-/*   DIRECT_FIXPOINT - use a union to access integer fixpoint operands */
-/*                     in memory. This makes an assumption about the */
-/*                     hardware and software architecture and therefore */
-/*                     is considered a hack ! */
-/* */
-/* Local (or Makefile) definables: */
-/* */
-/*   SID_REFTIMES - use rounded envelope times */
-/*   SID_FPUENVE  - use floating point precision for calculations */
-/*                  (will override the global DIRECT_FIXPOINT setting !) */
-/* */
-/*========================================================================= */
+/*
+ * This source implements the ADSR volume envelope of the SID-chip.
+ * Two different envelope shapes are implemented, an exponential
+ * approximation and the linear shape, which can easily be determined
+ * by reading the registers of the third SID operator.
+ *
+ * Accurate volume envelope times as of November 1994 are used
+ * courtesy of George W. Taylor <aa601@cfn.cs.dal.ca>, <yurik@io.org>
+ * They are slightly modified.
+ *
+ * To use the rounded envelope times from the C64 Programmers Reference
+ * Book define SID_REFTIMES at the Makefile level.
+ *
+ * To perform realtime calculations with floating point precision define
+ * SID_FPUENVE at the Makefile level. On high-end FPUs (not Pentium !),
+ * this can result in speed improvement. Default is integer fixpoint.
+ *
+ * Global Makefile definables:
+ *
+ *   DIRECT_FIXPOINT - use a union to access integer fixpoint operands
+ *                     in memory. This makes an assumption about the
+ *                     hardware and software architecture and therefore
+ *                     is considered a hack !
+ *
+ * Local (or Makefile) definables:
+ *
+ *   SID_REFTIMES - use rounded envelope times
+ *   SID_FPUENVE  - use floating point precision for calculations
+ *                  (will override the global DIRECT_FIXPOINT setting !)
+ */
 
 #include <math.h>
 
@@ -177,8 +176,9 @@ void enveEmuInit( UINT32 updateFreq, bool measuredValues )
   }
 }
 
-/* Reset op. */
-
+/**
+ * Reset op.
+ */
 void enveEmuResetOperator(sidOperator* pVoice)
 {
 	/* mute, end of R-phase */
@@ -228,11 +228,11 @@ ptr2sidUwordFunc enveModeTable[] =
 	&enveEmuStartShortAttack,
 	&enveEmuMute, &enveEmuMute, &enveEmuMute,
 	&enveEmuMute, &enveEmuMute, &enveEmuMute, &enveEmuMute,
-    /* 32		 */
+    /* 32 */
 	&enveEmuStartAttack, &enveEmuStartRelease,
 	&enveEmuAlterAttack, &enveEmuAlterDecay, &enveEmuAlterSustain, &enveEmuAlterRelease,
 	&enveEmuAlterSustainDecay, &enveEmuMute,
-    /* 48		 */
+    /* 48 */
 	&enveEmuStartShortAttack,
 	&enveEmuMute, &enveEmuMute, &enveEmuMute,
 	&enveEmuMute, &enveEmuMute, &enveEmuMute, &enveEmuMute
@@ -241,8 +241,9 @@ ptr2sidUwordFunc enveModeTable[] =
 /* Real-time functions. */
 /* Order is important because of inline optimizations. */
 /* */
-/* ADSRctrl is (index*2) to enveModeTable[], because of KEY-bit. */
-
+/**
+ * ADSRctrl is (index*2) to enveModeTable[], because of KEY-bit.
+ */
 INLINE void enveEmuEnveAdvance(sidOperator* pVoice)
 {
 #ifdef SID_FPUENVE
@@ -260,7 +261,9 @@ INLINE void enveEmuEnveAdvance(sidOperator* pVoice)
 /* Mute/Idle. */
 /* */
 
-/* Only used in the beginning. */
+/**
+ * Only used in the beginning.
+ */
 INLINE UINT16 enveEmuMute(sidOperator* pVoice)
 {
 	return 0;
@@ -370,7 +373,9 @@ INLINE UINT16 enveEmuSustainDecay(sidOperator* pVoice)
 	}
 }
 
-/* This is the same as enveEmuStartSustainDecay(). */
+/**
+ * This is the same as enveEmuStartSustainDecay().
+ */
 INLINE UINT16 enveEmuAlterSustainDecay(sidOperator* pVoice)
 {
 	UINT8 decay = pVoice->SIDAD & 0x0F ;
@@ -386,7 +391,9 @@ INLINE UINT16 enveEmuAlterSustainDecay(sidOperator* pVoice)
 	return enveEmuSustainDecay(pVoice);
 }
 
-/* This is the same as enveEmuStartSustain(). */
+/**
+ * This is the same as enveEmuStartSustain().
+ */
 INLINE UINT16 enveEmuAlterSustain(sidOperator* pVoice)
 {
 	if ( pVoice->enveVol > pVoice->enveSusVol )
@@ -531,9 +538,10 @@ INLINE UINT16 enveEmuStartAttack(sidOperator* pVoice)
 /* Experimental. */
 /* */
 
-/*#include <iostream.h> */
-/*#include <iomanip.h> */
-
+/* #include <iostream.h> */
+/**
+ * #include <iomanip.h>
+ */
 INLINE UINT16 enveEmuShortAttack(sidOperator* pVoice)
 {
 #ifdef SID_FPUENVE
@@ -555,7 +563,7 @@ INLINE UINT16 enveEmuShortAttack(sidOperator* pVoice)
 		pVoice->enveVol = pVoice->enveStep;
 #endif
 	    pVoice->enveShortAttackCount--;
-/*		cout << hex << pVoice->enveShortAttackCount << " / " << pVoice->enveVol << endl; */
+/* cout << hex << pVoice->enveShortAttackCount << " / " << pVoice->enveVol << endl; */
 		enveEmuEnveAdvance(pVoice);
 		return masterAmplModTable[ pVoice->sid->masterVolumeAmplIndex + pVoice->enveVol ];
 	}

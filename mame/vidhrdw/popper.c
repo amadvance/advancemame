@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* Popper video hardware. */
+/*
+ * Popper video hardware.
+ */
 
 #include "driver.h"
 
@@ -8,9 +10,11 @@ UINT8 *popper_videoram, *popper_attribram, *popper_spriteram;
 int popper_back_color, popper_vram_page;
 static tilemap *popper_layer0, *popper_layer1;
 
-/* The PROM drives 1k/470/220 ohm RGB ladders, with no 1k blue input.
+/**
+ * The PROM drives 1k/470/220 ohm RGB ladders, with no 1k blue input.
  * TTL outputs have a 0.05V low level, a 4V high level and about 50 ohms
- * additional output resistance when high. */
+ * additional output resistance when high.
+ */
 static int popper_resnet(int bits,int blue)
 {
 	static const double resistance[3] = { 1000.0, 470.0, 220.0 };

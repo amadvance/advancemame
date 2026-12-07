@@ -1,12 +1,12 @@
 // license:GPL-2.0+
 // copyright-holders:Raphael Nabet, Robbbert
 /*
-	systems/apexc.c : APEXC driver
-
-	By Raphael Nabet
-
-	see cpu/apexc.c for background and tech info
-*/
+ * APEXC driver
+ *
+ * By Raphael Nabet
+ *
+ * see cpu/apexc.c for background and tech info
+ */
 
 #include "driver.h"
 #include "cpu/apexc/apexc.h"
@@ -24,15 +24,15 @@ static MACHINE_START(apexc)
 
 
 /*
-	APEXC RAM loading/saving from cylinder image
-
-	Note that, in an actual APEXC, the RAM contents are not read from the cylinder :
-	the cylinder IS the RAM.
-
-	This feature is important : of course, the tape reader allows to enter programs, but you
-	still need an object code loader in memory.  (Of course, the control panel enables
-	the user to enter such a loader manually, but it would take hours...)
-*/
+ * APEXC RAM loading/saving from cylinder image
+ *
+ * Note that, in an actual APEXC, the RAM contents are not read from the cylinder :
+ * the cylinder IS the RAM.
+ *
+ * This feature is important : of course, the tape reader allows to enter programs, but you
+ * still need an object code loader in memory.  (Of course, the control panel enables
+ * the user to enter such a loader manually, but it would take hours...)
+ */
 
 typedef struct cylinder
 {
@@ -42,9 +42,9 @@ typedef struct cylinder
 
 cylinder apexc_cylinder;
 
-/*
-	Open cylinder image and read RAM
-*/
+/**
+ * Open cylinder image and read RAM
+ */
 static int device_load_apexc_cylinder(mess_image *image, mame_file *file)
 {
 	/* open file */
@@ -72,9 +72,9 @@ static int device_load_apexc_cylinder(mess_image *image, mame_file *file)
 	return INIT_PASS;
 }
 
-/*
-	Save RAM to cylinder image and close it
-*/
+/**
+ * Save RAM to cylinder image and close it
+ */
 static void device_unload_apexc_cylinder(mess_image *image)
 {
 	if (apexc_cylinder.fd && apexc_cylinder.writable)
@@ -99,49 +99,49 @@ static void device_unload_apexc_cylinder(mess_image *image)
 
 
 /*
-	APEXC tape support
-
-	APEXC does all I/O on paper tape.  There are 5 punch rows on tape.
-
-	Both a reader (read-only), and a puncher (write-only) are provided.
-
-	Tape output can be fed into a teletyper, in order to have text output :
-
-	code					Symbol
-	(binary)		Letters			Figures
-	00000							0
-	00001			T				1
-	00010			B				2
-	00011			O				3
-	00100			E				4
-	00101			H				5
-	00110			N				6
-	00111			M				7
-	01000			A				8
-	01001			L				9
-	01010			R				+
-	01011			G				-
-	01100			I				z
-	01101			P				.
-	01110			C				d
-	01111			V				=
-	10000					Space
-	10001			Z				y
-	10010			D				theta (greek letter)
-	10011					Line Space (i.e. LF)
-	10100			S				,
-	10101			Y				Sigma (greek letter)
-	10110			F				x
-	10111			X				/
-	11000					Carriage Return
-	11001			W				phi (greek letter)
-	11010			J				- (dash ?)
-	11011					Figures
-	11100			U				pi (greek letter)
-	11101			Q				)
-	11110			K				(
-	11111					Letters
-*/
+ * APEXC tape support
+ *
+ * APEXC does all I/O on paper tape.  There are 5 punch rows on tape.
+ *
+ * Both a reader (read-only), and a puncher (write-only) are provided.
+ *
+ * Tape output can be fed into a teletyper, in order to have text output :
+ *
+ * code                    Symbol
+ * (binary)        Letters         Figures
+ * 00000                           0
+ * 00001           T               1
+ * 00010           B               2
+ * 00011           O               3
+ * 00100           E               4
+ * 00101           H               5
+ * 00110           N               6
+ * 00111           M               7
+ * 01000           A               8
+ * 01001           L               9
+ * 01010           R               +
+ * 01011           G               -
+ * 01100           I               z
+ * 01101           P               .
+ * 01110           C               d
+ * 01111           V               =
+ * 10000                   Space
+ * 10001           Z               y
+ * 10010           D               theta (greek letter)
+ * 10011                   Line Space (i.e. LF)
+ * 10100           S               ,
+ * 10101           Y               Sigma (greek letter)
+ * 10110           F               x
+ * 10111           X               /
+ * 11000                   Carriage Return
+ * 11001           W               phi (greek letter)
+ * 11010           J               - (dash ?)
+ * 11011                   Figures
+ * 11100           U               pi (greek letter)
+ * 11101           Q               )
+ * 11110           K               (
+ * 11111                   Letters
+ */
 
 typedef struct tape
 {
@@ -179,9 +179,9 @@ static int device_init_apexc_tape(mess_image *image)
 
 
 
-/*
-	Open a tape image
-*/
+/**
+ * Open a tape image
+ */
 static int device_load_apexc_tape(mess_image *image, mame_file *file)
 {
 	int id = image_index_in_device(image);
@@ -214,25 +214,25 @@ static WRITE8_HANDLER(tape_write)
 }
 
 /*
-	APEXC control panel
-
-	I know really little about the details, although the big picture is obvious.
-
-	Things I know :
-	* "As well as starting and stopping the machine, [it] enables information to be inserted
-	manually and provides for the inspection of the contents of the memory via various
-	storage registers." (Booth, p. 2)
-	* "Data can be inserted manually from the control panel [into the control register]".
-	(Booth, p. 3)
-	* The contents of the R register can be edited, too.  A button allows to clear
-	a complete X (or Y ???) field.  (forgot the reference, but must be somewhere in Booth)
-	* There is no trace mode (Booth, p. 213)
-
-	Since the control panel is necessary for the operation of the APEXC, I tried to
-	implement a commonplace control panel.  I cannot tell how close the feature set and
-	operation of this control panel is to the original APEXC control panel, but it
-	cannot be too different in the basic principles.
-*/
+ * APEXC control panel
+ *
+ * I know really little about the details, although the big picture is obvious.
+ *
+ * Things I know :
+ * * "As well as starting and stopping the machine, [it] enables information to be inserted
+ * manually and provides for the inspection of the contents of the memory via various
+ * storage registers." (Booth, p. 2)
+ * * "Data can be inserted manually from the control panel [into the control register]".
+ * (Booth, p. 3)
+ * * The contents of the R register can be edited, too.  A button allows to clear
+ * a complete X (or Y ???) field.  (forgot the reference, but must be somewhere in Booth)
+ * * There is no trace mode (Booth, p. 213)
+ *
+ * Since the control panel is necessary for the operation of the APEXC, I tried to
+ * implement a commonplace control panel.  I cannot tell how close the feature set and
+ * operation of this control panel is to the original APEXC control panel, but it
+ * cannot be too different in the basic principles.
+ */
 
 
 /* defines for input port numbers */
@@ -319,13 +319,16 @@ INPUT_PORTS_START(apexc)
 INPUT_PORTS_END
 
 
-static UINT32 panel_data_reg;	/* value of a data register on the control panel which can
-								be edited - the existence of this register is a personnal
-								guess */
-
+static UINT32 panel_data_reg;
 /*
-	Not a real interrupt - just handle keyboard input
-*/
+ * value of a data register on the control panel which can
+ * be edited - the existence of this register is a personnal
+ * guess
+ */
+
+/**
+ * Not a real interrupt - just handle keyboard input
+ */
 static void apexc_interrupt(void)
 {
 	UINT32 edit_keys;
@@ -362,9 +365,11 @@ static void apexc_interrupt(void)
 
 	while (control_transitions & (panel_CR | panel_A | panel_R | panel_ML | panel_HB))
 	{	/* read/write a register */
-		/* note that we must take into account the possibility of simulteanous keypresses
-		(which would be a goofy thing to do when reading, but a normal one when writing,
-		if the user wants to clear several registers at once) */
+		/*
+		 * note that we must take into account the possibility of simulteanous keypresses
+		 * (which would be a goofy thing to do when reading, but a normal one when writing,
+		 * if the user wants to clear several registers at once)
+		 */
 		int reg_id = -1;
 
 		/* determinate value of reg_id */
@@ -422,12 +427,12 @@ static void apexc_interrupt(void)
 }
 
 /*
-	apexc video emulation.
-
-	Since the APEXC has no video display, we display the control panel.
-
-	Additionnally, We display one page of teletyper output.
-*/
+ * apexc video emulation.
+ *
+ * Since the APEXC has no video display, we display the control panel.
+ *
+ * Additionnally, We display one page of teletyper output.
+ */
 
 static unsigned char apexc_palette[] =
 {
@@ -498,7 +503,9 @@ static VIDEO_START( apexc )
 	return 0;
 }
 
-/* draw a small 8*8 LED (well, there were no LEDs at the time, so let's call this a lamp ;-) ) */
+/**
+ * Draw a small 8*8 LED (well, there were no LEDs at the time, so let's call this a lamp ;-) )
+ */
 static void apexc_draw_led(mame_bitmap *bitmap, int x, int y, int state)
 {
 	int xx, yy;
@@ -508,14 +515,18 @@ static void apexc_draw_led(mame_bitmap *bitmap, int x, int y, int state)
 			plot_pixel(bitmap, x+xx, y+yy, Machine->pens[state ? 2 : 3]);
 }
 
-/* write a single char on screen */
+/**
+ * Write a single char on screen
+ */
 static void apexc_draw_char(mame_bitmap *bitmap, char character, int x, int y, int color)
 {
 	drawgfx(bitmap, Machine->gfx[0], character-32, color, 0, 0,
 				x+1, y, &Machine->visible_area, TRANSPARENCY_PEN, 0);
 }
 
-/* write a string on screen */
+/**
+ * Write a string on screen
+ */
 static void apexc_draw_string(mame_bitmap *bitmap, const char *buf, int x, int y, int color)
 {
 	while (* buf)
@@ -534,7 +545,7 @@ static VIDEO_UPDATE( apexc )
 	char the_char;
 
 
-	/*if (full_refresh)*/
+	/* if (full_refresh) */
 	{
 		fillbitmap(bitmap, Machine->pens[0], &/*Machine->visible_area*/panel_window);
 		apexc_draw_string(bitmap, "power", 8, 0, 0);
@@ -664,7 +675,9 @@ enum
 	apexcfontdata_size = 8 * apexc_charnum
 };
 
-/* apexc driver init : builds a font for use by the teletyper */
+/**
+ * Apexc driver init : builds a font for use by the teletyper
+ */
 static void init_apexc(void)
 {
 	UINT8 *dst;
@@ -799,23 +812,23 @@ static MACHINE_DRIVER_START(apexc)
 	/* basic machine hardware */
 	/* APEXC CPU @ 2.0 kHz (memory word clock frequency) */
 	MDRV_CPU_ADD(APEXC, 2000)
-	/*MDRV_CPU_CONFIG(NULL)*/
+	/* MDRV_CPU_CONFIG(NULL) */
 	MDRV_CPU_PROGRAM_MAP(apexc_mem_map, 0)
 	MDRV_CPU_IO_MAP(apexc_io_map, 0)
 	/* dummy interrupt: handles the control panel */
 	MDRV_CPU_VBLANK_INT(apexc_interrupt, 1)
-	/*MDRV_CPU_PERIODIC_INT(func, rate)*/
+	/* MDRV_CPU_PERIODIC_INT(func, rate) */
 
 	/* video hardware does not exist, but we display a control panel and the typewriter output */
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
-	/*MDRV_INTERLEAVE(interleave)*/
+	/* MDRV_INTERLEAVE(interleave) */
 
 	MDRV_MACHINE_START( apexc )
-	/*MDRV_NVRAM_HANDLER( NULL )*/
+	/* MDRV_NVRAM_HANDLER( NULL ) */
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
-	/*MDRV_ASPECT_RATIO(num, den)*/
+	/* MDRV_ASPECT_RATIO(num, den) */
 	MDRV_SCREEN_SIZE(256, 192)
 	MDRV_VISIBLE_AREA(0, 256-1, 0, 192-1)
 
@@ -825,13 +838,13 @@ static MACHINE_DRIVER_START(apexc)
 
 	MDRV_PALETTE_INIT(apexc)
 	MDRV_VIDEO_START(apexc)
-	/*MDRV_VIDEO_EOF(name)*/
+	/* MDRV_VIDEO_EOF(name) */
 	MDRV_VIDEO_UPDATE(apexc)
 
 MACHINE_DRIVER_END
 
 ROM_START(apexc)
-	/*CPU memory space*/
+	/* CPU memory space */
 	ROM_REGION32_BE(0x10000, REGION_CPU1, 0)
 		/* Note this computer has no ROM... */
 
@@ -844,7 +857,7 @@ static void apexc_cylinder_getinfo(const device_class *devclass, UINT32 state, u
 	/* cylinder */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_CYLINDER; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 1; break;
@@ -852,11 +865,11 @@ static void apexc_cylinder_getinfo(const device_class *devclass, UINT32 state, u
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 		case DEVINFO_INT_RESET_ON_LOAD:					info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_apexc_cylinder; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_apexc_cylinder; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "apc"); break;
 	}
 }
@@ -866,16 +879,16 @@ static void apexc_punchtape_getinfo(const device_class *devclass, UINT32 state, 
 	/* punchtape */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_PUNCHTAPE; break;
 		case DEVINFO_INT_COUNT:							info->i = 2; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:							info->init = device_init_apexc_tape; break;
 		case DEVINFO_PTR_LOAD:							info->load = device_load_apexc_tape; break;
 		case DEVINFO_PTR_GET_DISPOSITIONS:				info->getdispositions = apexc_get_open_mode; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "tap"); break;
 	}
 }
@@ -885,6 +898,6 @@ SYSTEM_CONFIG_START(apexc)
 	CONFIG_DEVICE(apexc_punchtape_getinfo)
 SYSTEM_CONFIG_END
 
-/*		   YEAR		NAME		PARENT			COMPAT	MACHINE		INPUT	INIT	CONFIG	COMPANY		FULLNAME */
-/*COMP( c. 1951,	apexc53,	0,				0,		apexc53,	apexc,	apexc,	apexc,	"Booth",	"APEXC (as described in 1953)" , 0)*/
+/* YEAR		NAME		PARENT			COMPAT	MACHINE		INPUT	INIT	CONFIG	COMPANY		FULLNAME */
+/* COMP( c. 1951,	apexc53,	0,				0,		apexc53,	apexc,	apexc,	apexc,	"Booth",	"APEXC (as described in 1953)" , 0) */
 COMP(      1955,	apexc,		/*apexc53*/0,	0,		apexc,		apexc,	apexc,	apexc,	"Booth",	"APEXC (as described in 1957)" , 0)

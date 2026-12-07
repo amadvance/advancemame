@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Joseba Epalza
- /****************************************************************************
- *                                                                           *
- * vidhrdw.c                                                                 *
- *                                                                           *
- * Functions to emulate the video hardware of the machine.                   *
- *                                                                           *
- ****************************************************************************/
+ /*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -31,12 +27,6 @@ static void get_tile_info_fg(int tile_index)
 	SET_TILE_INFO(0, code, color, TILE_SPLIT(color == 9 ? 1 : 0));
 }
 
-/*************************************
- *                                   *
- *      Start-Stop                   *
- *                                   *
- *************************************/
-
 VIDEO_START( speedbal )
 {
 	bg_tilemap = tilemap_create(get_tile_info_bg, tilemap_scan_cols_flip_x, TILEMAP_SPLIT, 16, 16, 16, 16);
@@ -57,12 +47,6 @@ VIDEO_START( speedbal )
 
 
 
-/*************************************
- *                                   *
- *  Foreground characters RAM        *
- *                                   *
- *************************************/
-
 WRITE8_HANDLER( speedbal_foreground_videoram_w )
 {
 	if (speedbal_foreground_videoram[offset] != data)
@@ -71,12 +55,6 @@ WRITE8_HANDLER( speedbal_foreground_videoram_w )
 		tilemap_mark_tile_dirty(fg_tilemap, offset>>1);
 	}
 }
-
-/*************************************
- *                                   *
- *  Background tiles RAM             *
- *                                   *
- *************************************/
 
 WRITE8_HANDLER( speedbal_background_videoram_w )
 {
@@ -87,12 +65,6 @@ WRITE8_HANDLER( speedbal_background_videoram_w )
 	}
 }
 
-
-/*************************************
- *                                   *
- *   Sprite drawing                  *
- *                                   *
- *************************************/
 
 void speedbal_draw_sprites (mame_bitmap *bitmap, const rectangle *cliprect)
 {
@@ -129,12 +101,6 @@ void speedbal_draw_sprites (mame_bitmap *bitmap, const rectangle *cliprect)
 				cliprect,TRANSPARENCY_PEN,0);
 	}
 }
-
-/*************************************
- *                                   *
- *   Refresh screen                  *
- *                                   *
- *************************************/
 
 VIDEO_UPDATE( speedbal )
 {

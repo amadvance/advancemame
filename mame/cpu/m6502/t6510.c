@@ -1,42 +1,37 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/*****************************************************************************
- *
- *   tbl6510.c
- *   6510 opcode functions and function pointer table
- *
- *   Copyright (c) 1998,1999,2000 Juergen Buchmueller, all rights reserved.
- *
- *   - Opcode information based on an Intel 386 '6510.asm' core
- *     written by R.F. van Ee (1993)
- *   - Cycle counts are guesswork :-)
- *
- *****************************************************************************/
 /*
-   PeT 11.August 2000
-       added NMOS rw opcodes address access behaviour
-       emulation of this currently NOT in NMOS 6502, N2A03, M6509
-       only done in the official opcodes
-       (inofficial are too hard to guess and test)
-   NMOS does rw opcodes
-   (inc 00) as read 00 into alu, write alu into 00, inc alu, write alu into 00
-   CMOS
-   (inc 00) as read 00 into alu, read alu into 00, inc alu, write alu into 00
-   needed in many C64,c16 games
-   c16 lone07 does asl ff09, 1st write cycles quits interrupt
-*/
+ * 6510 opcode functions and function pointer table
+ *
+ * Copyright (c) 1998,1999,2000 Juergen Buchmueller, all rights reserved.
+ *
+ * - Opcode information based on an Intel 386 '6510.asm' core
+ *   written by R.F. van Ee (1993)
+ * - Cycle counts are guesswork :-)
+ */
+/*
+ * PeT 11.August 2000
+ *     added NMOS rw opcodes address access behaviour
+ *     emulation of this currently NOT in NMOS 6502, N2A03, M6509
+ *     only done in the official opcodes
+ *     (inofficial are too hard to guess and test)
+ * NMOS does rw opcodes
+ * (inc 00) as read 00 into alu, write alu into 00, inc alu, write alu into 00
+ * CMOS
+ * (inc 00) as read 00 into alu, read alu into 00, inc alu, write alu into 00
+ * needed in many C64,c16 games
+ * c16 lone07 does asl ff09, 1st write cycles quits interrupt
+ */
 
 
 #undef	OP
 #define OP(nn) INLINE void m6510_##nn(void)
 
-/*****************************************************************************
- *****************************************************************************
+/*
+ *    overrides for 6510 opcodes
  *
- *   overrides for 6510 opcodes
- *
- *****************************************************************************
- ********** insn   temp     cycles             rdmem   opc  wrmem   **********/
+ * insn   temp     cycles             rdmem   opc  wrmem
+ */
 #define m6510_00 m6502_00									/* 7 BRK */
 #define m6510_20 m6502_20									/* 6 JSR */
 #define m6510_40 m6502_40									/* 6 RTI */

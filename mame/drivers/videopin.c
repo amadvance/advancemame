@@ -1,16 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Sebastien Monassa
-/*************************************************************************
-
-    Atari Video Pinball driver
-
-    by Sebastien Monassa (smonassa@mail.dotcom.fr) / overhaul by SJ
-
-    Known issues:
-
-        - plunger doesn't work in test mode - bug in the game code?
-
-*************************************************************************/
+/*
+ * Atari Video Pinball driver
+ *
+ * by Sebastien Monassa (smonassa@mail.dotcom.fr) / overhaul by SJ
+ *
+ * Known issues:
+ *
+ *     - plunger doesn't work in test mode - bug in the game code?
+ */
 
 #include "driver.h"
 #include "artwork.h"
@@ -90,14 +88,16 @@ static READ8_HANDLER( videopin_misc_r )
 {
 	double plunger = calc_plunger_pos();
 
-	// The plunger of the ball shooter has a black piece of
-	// plastic (flag) attached to it. When the plunger flag passes
-	// between the first section of the optical coupler, the MPU
-	// receives a non-maskable interrupt. When the flag passes
-	// between the second section of the optical coupler, the MPU
-	// calculates the time between the PLUNGER1 and PLUNGER2
-	// signals received. This results in the MPU displaying the
-	// ball being shot onto the playfield at a certain speed.
+	/*
+	 * The plunger of the ball shooter has a black piece of
+	 * plastic (flag) attached to it. When the plunger flag passes
+	 * between the first section of the optical coupler, the MPU
+	 * receives a non-maskable interrupt. When the flag passes
+	 * between the second section of the optical coupler, the MPU
+	 * calculates the time between the PLUNGER1 and PLUNGER2
+	 * signals received. This results in the MPU displaying the
+	 * ball being shot onto the playfield at a certain speed.
+	 */
 
 	UINT8 val = readinputport(2);
 
@@ -146,11 +146,11 @@ static WRITE8_HANDLER( videopin_led_w )
 
 static WRITE8_HANDLER( videopin_out1_w )
 {
-	/* D0 => OCTAVE0  */
-	/* D1 => OCTACE1  */
-	/* D2 => OCTAVE2  */
-	/* D3 => LOCKOUT  */
-	/* D4 => NMIMASK  */
+	/* D0 => OCTAVE0 */
+	/* D1 => OCTACE1 */
+	/* D2 => OCTAVE2 */
+	/* D3 => LOCKOUT */
+	/* D4 => NMIMASK */
 	/* D5 => NOT USED */
 	/* D6 => NOT USED */
 	/* D7 => NOT USED */
@@ -171,21 +171,21 @@ static WRITE8_HANDLER( videopin_out1_w )
 
 static WRITE8_HANDLER( videopin_out2_w )
 {
-	/* D0 => VOL0      */
-	/* D1 => VOL1      */
-	/* D2 => VOL2      */
-	/* D3 => NOT USED  */
+	/* D0 => VOL0 */
+	/* D1 => VOL1 */
+	/* D2 => VOL2 */
+	/* D3 => NOT USED */
 	/* D4 => COIN CNTR */
-	/* D5 => BONG      */
-	/* D6 => BELL      */
-	/* D7 => ATTRACT   */
+	/* D5 => BONG */
+	/* D6 => BELL */
+	/* D7 => ATTRACT */
 
 	coin_counter_w(0, data & 0x10);
 
-	discrete_sound_w(VIDEOPIN_BELL_EN, data & 0x40);	// Bell
-	discrete_sound_w(VIDEOPIN_BONG_EN, data & 0x20);	// Bong
-	discrete_sound_w(VIDEOPIN_ATTRACT_EN, data & 0x80);	// Attract
-	discrete_sound_w(VIDEOPIN_VOL_DATA, data & 0x07);		// Vol0,1,2
+	discrete_sound_w(VIDEOPIN_BELL_EN, data & 0x40);	/* Bell */
+	discrete_sound_w(VIDEOPIN_BONG_EN, data & 0x20);	/* Bong */
+	discrete_sound_w(VIDEOPIN_ATTRACT_EN, data & 0x80);	/* Attract */
+	discrete_sound_w(VIDEOPIN_VOL_DATA, data & 0x07);		/* Vol0,1,2 */
 }
 
 
@@ -195,12 +195,6 @@ static WRITE8_HANDLER( videopin_note_dvsr_w )
 	discrete_sound_w(VIDEOPIN_NOTE_DATA, ~data &0xff);
 }
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( videopin_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x07ff) AM_READ(MRA8_RAM)
@@ -225,12 +219,6 @@ static ADDRESS_MAP_START( videopin_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( videopin )
 	PORT_START		/* IN0 */
@@ -283,12 +271,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
-
 static const gfx_layout tile_layout =
 {
 	8, 8,
@@ -333,12 +315,6 @@ static const gfx_decode videopin_gfxdecodeinfo[] =
 
 
 
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
-
 static MACHINE_DRIVER_START( videopin )
 
 	/* basic machine hardware */
@@ -369,12 +345,6 @@ static MACHINE_DRIVER_START( videopin )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( videopin )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
@@ -409,11 +379,5 @@ ROM_START( videopin )
 ROM_END
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1979, videopin, 0, videopin, videopin, 0, ROT270, "Atari", "Video Pinball", 0 )

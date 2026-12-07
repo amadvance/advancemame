@@ -1,39 +1,36 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Bank Panic / Combat Hawk memory map
-Similar to Appoooh
-
-driver by Nicola Salmoria
-
-
-0000-dfff ROM
-e000-e7ff RAM
-f000-f3ff Video RAM #1
-f400-f7ff Color RAM #1
-f800-fbff Video RAM #2
-fc00-ffff Color RAM #2
-
-I/O
-read:
-00  IN0
-01  IN1
-02  IN2
-04  DSW
-
-write:
-00  SN76496 #1
-01  SN76496 #2
-02  SN76496 #3
-05  horizontal scroll
-07  bit 0-1 = at least one of these two controls the playfield priority
-    bit 2-3 = ?
-    bit 4 = NMI enable
-    bit 5 = flip screen
-    bit 6-7 = ?
-
-***************************************************************************/
+/*
+ * Bank Panic / Combat Hawk memory map
+ * Similar to Appoooh
+ *
+ * driver by Nicola Salmoria
+ *
+ * 0000-dfff ROM
+ * e000-e7ff RAM
+ * f000-f3ff Video RAM #1
+ * f400-f7ff Color RAM #1
+ * f800-fbff Video RAM #2
+ * fc00-ffff Color RAM #2
+ *
+ * I/O
+ * read:
+ * 00  IN0
+ * 01  IN1
+ * 02  IN2
+ * 04  DSW
+ *
+ * write:
+ * 00  SN76496 #1
+ * 01  SN76496 #2
+ * 02  SN76496 #3
+ * 05  horizontal scroll
+ * 07  bit 0-1 = at least one of these two controls the playfield priority
+ *     bit 2-3 = ?
+ *     bit 4 = NMI enable
+ *     bit 5 = flip screen
+ *     bit 6-7 = ?
+ */
 
 #include "driver.h"
 #include "sound/sn76496.h"
@@ -251,12 +248,6 @@ static MACHINE_DRIVER_START( bankp )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( bankp )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */

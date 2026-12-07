@@ -1,24 +1,22 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Driver for Midway V-Unit games
-
-    driver by Aaron Giles
-
-    Games supported:
-        * Cruis'n USA (1994) [3 sets]
-        * Cruis'n World (1996) [3 sets]
-        * War Gods (1996)
-        * Off Road Challenge (1997)
-
-    Known bugs:
-        * textures for automatic/manual selection get overwritten in Cruis'n World
-        * rendering needs to be looked at a little more closely to fix some holes
-        * in Cruis'n World attract mode, right side of sky looks like it has wrapped
-        * Off Road Challenge has polygon sorting issues, among other problems
-
-**************************************************************************/
+/*
+ * Driver for Midway V-Unit games
+ *
+ * driver by Aaron Giles
+ *
+ * Games supported:
+ *     * Cruis'n USA (1994) [3 sets]
+ *     * Cruis'n World (1996) [3 sets]
+ *     * War Gods (1996)
+ *     * Off Road Challenge (1997)
+ *
+ * Known bugs:
+ *     * textures for automatic/manual selection get overwritten in Cruis'n World
+ *     * rendering needs to be looked at a little more closely to fix some holes
+ *     * in Cruis'n World attract mode, right side of sky looks like it has wrapped
+ *     * Off Road Challenge has polygon sorting issues, among other problems
+ */
 
 #include "driver.h"
 #include "cpu/tms32031/tms32031.h"
@@ -50,12 +48,6 @@ static UINT32 *midvplus_misc;
 
 
 
-/*************************************
- *
- *  Machine init
- *
- *************************************/
-
 static MACHINE_RESET( midvunit )
 {
 	dcs_reset_w(1);
@@ -82,12 +74,6 @@ static MACHINE_RESET( midvplus )
 }
 
 
-
-/*************************************
- *
- *  Input ports
- *
- *************************************/
 
 static READ32_HANDLER( port0_r )
 {
@@ -123,12 +109,6 @@ static READ32_HANDLER( port2_r )
 }
 
 
-
-/*************************************
- *
- *  ADC input ports
- *
- *************************************/
 
 READ32_HANDLER( midvunit_adc_r )
 {
@@ -166,12 +146,6 @@ WRITE32_HANDLER( midvunit_adc_w )
 
 
 
-/*************************************
- *
- *  CMOS access
- *
- *************************************/
-
 static WRITE32_HANDLER( midvunit_cmos_protect_w )
 {
 	cmos_protected = ((data & 0xc00) != 0xc00);
@@ -191,12 +165,6 @@ static READ32_HANDLER( midvunit_cmos_r )
 }
 
 
-
-/*************************************
- *
- *  System controls
- *
- *************************************/
 
 WRITE32_HANDLER( midvunit_control_w )
 {
@@ -246,12 +214,6 @@ static WRITE32_HANDLER( midvunit_sound_w )
 
 
 
-/*************************************
- *
- *  TMS32031 I/O accesses
- *
- *************************************/
-
 READ32_HANDLER( tms32031_control_r )
 {
 	/* watch for accesses to the timers */
@@ -298,20 +260,12 @@ WRITE32_HANDLER( tms32031_control_w )
 
 
 
-/*************************************
- *
- *  Serial number access
- *
- *************************************/
 
 
-
-/*************************************
- *
- *  Some kind of protection-like
- *  device
- *
- *************************************/
+/*
+ * Some kind of protection-like
+ * device
+ */
 
 /* values from offset 3, 6, and 10 must add up to 0x904752a2 */
 static UINT16 bit_index;
@@ -339,12 +293,6 @@ static WRITE32_HANDLER( bit_reset_w )
 
 
 
-/*************************************
- *
- *  Off Road Challenge PIC access
- *
- *************************************/
-
 static READ32_HANDLER( offroadc_serial_status_r )
 {
 	int status = midway_serial_pic2_status_r();
@@ -364,12 +312,6 @@ static WRITE32_HANDLER( offroadc_serial_data_w )
 }
 
 
-
-/*************************************
- *
- *  War Gods I/O ASICs
- *
- *************************************/
 
 static READ32_HANDLER( midvplus_misc_r )
 {
@@ -425,12 +367,6 @@ static WRITE32_HANDLER( midvplus_misc_w )
 
 
 
-/*************************************
- *
- *  War Gods RAM grossness
- *
- *************************************/
-
 static void midvplus_xf1_w(UINT8 val)
 {
 	static int lastval;
@@ -442,12 +378,6 @@ static void midvplus_xf1_w(UINT8 val)
 }
 
 
-
-/*************************************
- *
- *  Memory maps
- *
- *************************************/
 
 static ADDRESS_MAP_START( midvunit_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x000000, 0x01ffff) AM_RAM AM_BASE(&ram_base)
@@ -462,16 +392,16 @@ static ADDRESS_MAP_START( midvunit_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x980040, 0x980040) AM_READWRITE(midvunit_page_control_r, midvunit_page_control_w)
 	AM_RANGE(0x980080, 0x980080) AM_NOP
 	AM_RANGE(0x980082, 0x980083) AM_READ(midvunit_dma_trigger_r)
-	AM_RANGE(0x990000, 0x990000) AM_READ(MRA32_NOP)	// link PAL (low 4 bits must == 4)
+	AM_RANGE(0x990000, 0x990000) AM_READ(MRA32_NOP)	/* link PAL (low 4 bits must == 4) */
 	AM_RANGE(0x991030, 0x991030) AM_READ(port1_r)
-//  AM_RANGE(0x991050, 0x991050) AM_READ(MRA32_RAM) // seems to be another port
+/* AM_RANGE(0x991050, 0x991050) AM_READ(MRA32_RAM) // seems to be another port */
 	AM_RANGE(0x991060, 0x991060) AM_READ(port0_r)
 	AM_RANGE(0x992000, 0x992000) AM_READ(port2_r)
 	AM_RANGE(0x993000, 0x993000) AM_READWRITE(midvunit_adc_r, midvunit_adc_w)
 	AM_RANGE(0x994000, 0x994000) AM_WRITE(midvunit_control_w)
-	AM_RANGE(0x995000, 0x995000) AM_WRITE(MWA32_NOP)	// force feedback?
+	AM_RANGE(0x995000, 0x995000) AM_WRITE(MWA32_NOP)	/* force feedback? */
 	AM_RANGE(0x995020, 0x995020) AM_WRITE(midvunit_cmos_protect_w)
-	AM_RANGE(0x997000, 0x997000) AM_NOP	// communications
+	AM_RANGE(0x997000, 0x997000) AM_NOP	/* communications */
 	AM_RANGE(0x9a0000, 0x9a0000) AM_WRITE(midvunit_sound_w)
 	AM_RANGE(0x9c0000, 0x9c1fff) AM_READWRITE(midvunit_cmos_r, midvunit_cmos_w) AM_BASE(&generic_nvram32) AM_SIZE(&generic_nvram_size)
 	AM_RANGE(0x9e0000, 0x9e7fff) AM_READWRITE(MRA32_RAM, midvunit_paletteram_w) AM_BASE(&paletteram32)
@@ -506,12 +436,6 @@ static ADDRESS_MAP_START( midvplus_map, ADDRESS_SPACE_PROGRAM, 32 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Input ports
- *
- *************************************/
 
 INPUT_PORTS_START( crusnusa )
 	PORT_START
@@ -959,12 +883,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
-
 MACHINE_DRIVER_START( midvcommon )
 
 	/* basic machine hardware */
@@ -1012,12 +930,6 @@ MACHINE_DRIVER_START( midvplus )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( crusnusa )
 	ROM_REGION16_LE( 0x1000000, REGION_SOUND1, ROMREGION_ERASEFF )	/* sound data */
@@ -1261,12 +1173,6 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Driver init
- *
- *************************************/
-
 static UINT32 *generic_speedup;
 static READ32_HANDLER( generic_speedup_r )
 {
@@ -1362,12 +1268,6 @@ static DRIVER_INIT( wargods )
 }
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1994, crusnusa, 0,        midvunit, crusnusa, crusnusa, ROT0, "Midway", "Cruis'n USA (rev L4.1)", 0 )
 GAME( 1994, crusnu40, crusnusa, midvunit, crusnusa, crusnu40, ROT0, "Midway", "Cruis'n USA (rev L4.0)", 0 )

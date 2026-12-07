@@ -90,7 +90,6 @@ void *channelf_sh_custom_start(int clock, const struct CustomSound_interface *co
 	 *      it is the 2V vertical pixel counter
 	 *      1 pixel = 4 scanlines high
 	 *
-     *
 	 * This is a convenient way to generate the relevant frequencies,
 	 * using a DDS (Direct Digital Synthesizer)
 	 *

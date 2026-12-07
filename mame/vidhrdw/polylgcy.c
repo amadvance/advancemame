@@ -1,38 +1,34 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde, Aaron Giles, Andrea Mazzoleni
-/***************************************************************************
-
-    polylgcy.c
-
-    Legacy helper routines for polygon rendering.
-
-***************************************************************************/
+/*
+ * Legacy helper routines for polygon rendering.
+ */
 
 /*
-    Differences from MAME:
-
-    Backported from the MAME C version of poly.c (2011), later renamed
-    polylgcy.c, and adapted to the 0.106 core: no running_machine, memory
-    from auto_malloc().
-
-    The MAME OSD work queue (osd_work_queue) is not available. The work
-    units are accumulated and rendered in poly_wait(), while the emulation
-    thread waits. With OpenMP the scanline buckets are rendered in parallel,
-    each bucket by a single thread in the queue order, so the scanline
-    conflict resolution with atomic compare/exchange of MAME is not needed
-    and the result is the same of the serial rendering.
-
-    The POLYFLAG_NO_WORK_QUEUE flag is removed, as it is always implied.
-    The pre-save callback that waits for the rendering is not registered.
-
-    With the POLYFLAG_ASYNC flag the work units are accumulated in a ring
-    of batches. When a batch is full, or large enough, it's rendered in the
-    OSD async thread (osd_async_run), while the emulation fills the next
-    one. With several batches the emulation waits only when it gets a whole
-    ring ahead of the rendering, so a burst of polygons, like a display
-    list executed at once, is handed off without waiting for its first
-    batches. poly_wait() waits for all.
-*/
+ * Differences from MAME:
+ *
+ * Backported from the MAME C version of poly.c (2011), later renamed
+ * polylgcy.c, and adapted to the 0.106 core: no running_machine, memory
+ * from auto_malloc().
+ *
+ * The MAME OSD work queue (osd_work_queue) is not available. The work
+ * units are accumulated and rendered in poly_wait(), while the emulation
+ * thread waits. With OpenMP the scanline buckets are rendered in parallel,
+ * each bucket by a single thread in the queue order, so the scanline
+ * conflict resolution with atomic compare/exchange of MAME is not needed
+ * and the result is the same of the serial rendering.
+ *
+ * The POLYFLAG_NO_WORK_QUEUE flag is removed, as it is always implied.
+ * The pre-save callback that waits for the rendering is not registered.
+ *
+ * With the POLYFLAG_ASYNC flag the work units are accumulated in a ring
+ * of batches. When a batch is full, or large enough, it's rendered in the
+ * OSD async thread (osd_async_run), while the emulation fills the next
+ * one. With several batches the emulation waits only when it gets a whole
+ * ring ahead of the rendering, so a burst of polygons, like a display
+ * list executed at once, is handed off without waiting for its first
+ * batches. poly_wait() waits for all.
+ */
 
 #include <math.h>
 #include "polylgcy.h"
@@ -42,18 +38,10 @@
 #endif
 
 
-/***************************************************************************
-    DEBUGGING
-***************************************************************************/
-
 /* keep statistics */
 #define KEEP_STATISTICS					0
 
 
-
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
 
 #define SCANLINES_PER_BUCKET			8
 #define CACHE_LINE_SIZE					64			/* this is a general guess */
@@ -74,10 +62,6 @@
 #define ASYNC_BATCH_UNITS				(ASYNC_FLUSH_UNITS + TOTAL_BUCKETS + 2)
 
 
-
-/***************************************************************************
-    TYPE DEFINITIONS
-***************************************************************************/
 
 /* forward definitions */
 typedef struct _polygon_info polygon_info;
@@ -250,26 +234,15 @@ struct _poly_manager
 
 
 
-/***************************************************************************
-    FUNCTION PROTOTYPES
-***************************************************************************/
-
 static void **allocate_array(size_t *itemsize, UINT32 itemcount);
 static void poly_item_callback(work_unit *unit, int threadid);
 static void poly_flush(poly_manager *poly);
 
 
 
-/***************************************************************************
-    INLINE FUNCTIONS
-***************************************************************************/
-
-/*-------------------------------------------------
-    round_coordinate - round a coordinate to
-    an integer, following rules that 0.5 rounds
-    down
--------------------------------------------------*/
-
+/**
+ * Round a coordinate to an integer, following rules that 0.5 rounds down
+ */
 INLINE INT32 round_coordinate(float value)
 {
 	INT32 result = floor(value);
@@ -277,11 +250,9 @@ INLINE INT32 round_coordinate(float value)
 }
 
 
-/*-------------------------------------------------
-    convert_tri_extent_to_poly_extent - convert
-    a simple tri_extent to a full poly_extent
--------------------------------------------------*/
-
+/**
+ * Convert a simple tri_extent to a full poly_extent
+ */
 INLINE void convert_tri_extent_to_poly_extent(poly_extent *dstextent, const tri_extent *srcextent, const polygon_info *polygon, INT32 y)
 {
 	int paramnum;
@@ -299,11 +270,9 @@ INLINE void convert_tri_extent_to_poly_extent(poly_extent *dstextent, const tri_
 }
 
 
-/*-------------------------------------------------
-    interpolate_vertex - interpolate values in
-    a vertex based on p[0] crossing the clipval
--------------------------------------------------*/
-
+/**
+ * Interpolate values in a vertex based on p[0] crossing the clipval
+ */
 INLINE void interpolate_vertex(poly_vertex *outv, const poly_vertex *v1, const poly_vertex *v2, int paramcount, float clipval)
 {
 	float frac = (clipval - v1->p[0]) / (v2->p[0] - v1->p[0]);
@@ -317,11 +286,9 @@ INLINE void interpolate_vertex(poly_vertex *outv, const poly_vertex *v1, const p
 }
 
 
-/*-------------------------------------------------
-    copy_vertex - copy vertex data from one to
-    another
--------------------------------------------------*/
-
+/**
+ * Copy vertex data from one to another
+ */
 INLINE void copy_vertex(poly_vertex *outv, const poly_vertex *v, int paramcount)
 {
 	int paramnum;
@@ -333,12 +300,10 @@ INLINE void copy_vertex(poly_vertex *outv, const poly_vertex *v, int paramcount)
 }
 
 
-/*-------------------------------------------------
-    poly_release - free the queue arrays when they
-    are full: the async batches only start the
-    rendering of the full batch
--------------------------------------------------*/
-
+/**
+ * Free the queue arrays when they are full: the async batches only start the
+ * rendering of the full batch
+ */
 INLINE void poly_release(poly_manager *poly, const char *debug_reason)
 {
 	if (poly->flags & POLYFLAG_ASYNC)
@@ -348,11 +313,9 @@ INLINE void poly_release(poly_manager *poly, const char *debug_reason)
 }
 
 
-/*-------------------------------------------------
-    allocate_polygon - allocate a new polygon
-    object, blocking if we run out
--------------------------------------------------*/
-
+/**
+ * Allocate a new polygon object, blocking if we run out
+ */
 INLINE polygon_info *allocate_polygon(poly_manager *poly, int miny, int maxy)
 {
 	/* wait for a work item if we have to */
@@ -378,15 +341,9 @@ INLINE polygon_info *allocate_polygon(poly_manager *poly, int miny, int maxy)
 
 
 
-/***************************************************************************
-    INITIALIZATION/TEARDOWN
-***************************************************************************/
-
-/*-------------------------------------------------
-    poly_alloc - initialize a new polygon
-    manager
--------------------------------------------------*/
-
+/**
+ * Initialize a new polygon manager
+ */
 poly_manager *poly_alloc(int max_polys, size_t extra_data_size, UINT8 flags)
 {
 	poly_manager *poly;
@@ -443,10 +400,9 @@ poly_manager *poly_alloc(int max_polys, size_t extra_data_size, UINT8 flags)
 }
 
 
-/*-------------------------------------------------
-    poly_free - free a polygon manager
--------------------------------------------------*/
-
+/**
+ * Free a polygon manager
+ */
 void poly_free(poly_manager *poly)
 {
 	/* the async rendering uses the memory of the manager */
@@ -470,15 +426,9 @@ void poly_free(poly_manager *poly)
 
 
 
-/***************************************************************************
-    COMMON FUNCTIONS
-***************************************************************************/
+/* render_units - render the work units */
 
-/*-------------------------------------------------
-    render_units - render the work units
--------------------------------------------------*/
-
-/*
+/**
  * Units of different polygons can cover the same scanlines, so the queue
  * order must be preserved for each scanline to keep the depth and blending
  * results of the drawing order. Every unit covers scanlines of a single
@@ -531,12 +481,10 @@ static void render_batch(void *param)
 }
 
 
-/*-------------------------------------------------
-    poly_reset - start a new queue in the current
-    arrays, copying the last extra data from the
-    previous ones
--------------------------------------------------*/
-
+/**
+ * Start a new queue in the current arrays, copying the last extra data from
+ * the previous ones
+ */
 static void poly_reset(poly_manager *poly, void **prevextra)
 {
 	/* we need to preserve the last extra data that was supplied */
@@ -549,11 +497,9 @@ static void poly_reset(poly_manager *poly, void **prevextra)
 }
 
 
-/*-------------------------------------------------
-    poly_flush - start the async rendering of the
-    current batch and continue in the next
--------------------------------------------------*/
-
+/**
+ * Start the async rendering of the current batch and continue in the next
+ */
 static void poly_flush(poly_manager *poly)
 {
 	poly_batch *cur = &poly->batch[poly->batch_cur];
@@ -582,11 +528,9 @@ static void poly_flush(poly_manager *poly)
 }
 
 
-/*-------------------------------------------------
-    poly_wait - wait for all pending rendering
-    to complete
--------------------------------------------------*/
-
+/**
+ * Wait for all pending rendering to complete
+ */
 void poly_wait(poly_manager *poly, const char *debug_reason)
 {
 	int i;
@@ -611,12 +555,10 @@ void poly_wait(poly_manager *poly, const char *debug_reason)
 }
 
 
-/*-------------------------------------------------
-    poly_fence - start the rendering of the
-    queued polygons, and return a fence to wait
-    for them later
--------------------------------------------------*/
-
+/**
+ * Start the rendering of the queued polygons, and return a fence to wait for
+ * them later
+ */
 UINT32 poly_fence(poly_manager *poly)
 {
 	if (!(poly->flags & POLYFLAG_ASYNC))
@@ -633,12 +575,10 @@ UINT32 poly_fence(poly_manager *poly)
 }
 
 
-/*-------------------------------------------------
-    poly_wait_fence - wait for the rendering of
-    the polygons queued before the fence, the
-    next ones can be still rendering
--------------------------------------------------*/
-
+/**
+ * Wait for the rendering of the polygons queued before the fence, the next
+ * ones can be still rendering
+ */
 void poly_wait_fence(poly_manager *poly, UINT32 fence)
 {
 	if (poly->flags & POLYFLAG_ASYNC)
@@ -646,11 +586,9 @@ void poly_wait_fence(poly_manager *poly, UINT32 fence)
 }
 
 
-/*-------------------------------------------------
-    poly_get_extra_data - get a pointer to the
-    extra data for the next polygon
--------------------------------------------------*/
-
+/**
+ * Get a pointer to the extra data for the next polygon
+ */
 void *poly_get_extra_data(poly_manager *poly)
 {
 	/* wait for a work item if we have to */
@@ -671,15 +609,9 @@ void *poly_get_extra_data(poly_manager *poly)
 
 
 
-/***************************************************************************
-    CORE TRIANGLE RENDERING
-***************************************************************************/
-
-/*-------------------------------------------------
-    poly_render_triangle - render a single
-    triangle given 3 vertexes
--------------------------------------------------*/
-
+/**
+ * Render a single triangle given 3 vertexes
+ */
 UINT32 poly_render_triangle(poly_manager *poly, void *dest, const rectangle *cliprect, poly_draw_scanline_func callback, int paramcount, const poly_vertex *v1, const poly_vertex *v2, const poly_vertex *v3)
 {
 	float dxdy_v1v2, dxdy_v1v3, dxdy_v2v3;
@@ -861,11 +793,9 @@ UINT32 poly_render_triangle(poly_manager *poly, void *dest, const rectangle *cli
 }
 
 
-/*-------------------------------------------------
-    poly_render_triangle_fan - render a set of
-    triangles in a fan
--------------------------------------------------*/
-
+/**
+ * Render a set of triangles in a fan
+ */
 UINT32 poly_render_triangle_fan(poly_manager *poly, void *dest, const rectangle *cliprect, poly_draw_scanline_func callback, int paramcount, int numverts, const poly_vertex *v)
 {
 	UINT32 pixels = 0;
@@ -878,11 +808,9 @@ UINT32 poly_render_triangle_fan(poly_manager *poly, void *dest, const rectangle 
 }
 
 
-/*-------------------------------------------------
-    poly_render_triangle_custom - perform a custom
-    render of an object, given specific extents
--------------------------------------------------*/
-
+/**
+ * Perform a custom render of an object, given specific extents
+ */
 UINT32 poly_render_triangle_custom(poly_manager *poly, void *dest, const rectangle *cliprect, poly_draw_scanline_func callback, int startscanline, int numscanlines, const poly_extent *extents)
 {
 	INT32 curscan, scaninc;
@@ -981,15 +909,9 @@ UINT32 poly_render_triangle_custom(poly_manager *poly, void *dest, const rectang
 
 
 
-/***************************************************************************
-    CORE QUAD RENDERING
-***************************************************************************/
-
-/*-------------------------------------------------
-    poly_render_quad - render a single quad
-    given 4 vertexes
--------------------------------------------------*/
-
+/**
+ * Render a single quad given 4 vertexes
+ */
 UINT32 poly_render_quad(poly_manager *poly, void *dest, const rectangle *cliprect, poly_draw_scanline_func callback, int paramcount, const poly_vertex *v1, const poly_vertex *v2, const poly_vertex *v3, const poly_vertex *v4)
 {
 	poly_edge fedgelist[3], bedgelist[3];
@@ -1164,7 +1086,7 @@ UINT32 poly_render_quad(poly_manager *poly, void *dest, const rectangle *cliprec
 					float rparam = redge->v1->p[paramnum] + rdy * redge->dpdy[paramnum];
 					float dpdx = (rparam - lparam) * oox;
 
-					unit->extent[extnum].param[paramnum].start = lparam;// - ((float)istartx + 0.5f) * dpdx;
+					unit->extent[extnum].param[paramnum].start = lparam; /* - ((float)istartx + 0.5f) * dpdx; */
 					unit->extent[extnum].param[paramnum].dpdx = dpdx;
 				}
 			}
@@ -1206,11 +1128,9 @@ UINT32 poly_render_quad(poly_manager *poly, void *dest, const rectangle *cliprec
 }
 
 
-/*-------------------------------------------------
-    poly_render_quad_fan - render a set of
-    quads in a fan
--------------------------------------------------*/
-
+/**
+ * Render a set of quads in a fan
+ */
 UINT32 poly_render_quad_fan(poly_manager *poly, void *dest, const rectangle *cliprect, poly_draw_scanline_func callback, int paramcount, int numverts, const poly_vertex *v)
 {
 	UINT32 pixels = 0;
@@ -1224,15 +1144,9 @@ UINT32 poly_render_quad_fan(poly_manager *poly, void *dest, const rectangle *cli
 
 
 
-/***************************************************************************
-    CORE POLYGON RENDERING
-***************************************************************************/
-
-/*-------------------------------------------------
-    poly_render_polygon - render a single polygon up
-    to 32 vertices
--------------------------------------------------*/
-
+/**
+ * Render a single polygon up to 32 vertices
+ */
 UINT32 poly_render_polygon(poly_manager *poly, void *dest, const rectangle *cliprect, poly_draw_scanline_func callback, int paramcount, int numverts, const poly_vertex *v)
 {
 	poly_edge fedgelist[MAX_POLYGON_VERTS - 1], bedgelist[MAX_POLYGON_VERTS - 1];
@@ -1397,7 +1311,7 @@ UINT32 poly_render_polygon(poly_manager *poly, void *dest, const rectangle *clip
 					float rparam = redge->v1->p[paramnum] + rdy * redge->dpdy[paramnum];
 					float dpdx = (rparam - lparam) * oox;
 
-					unit->extent[extnum].param[paramnum].start = lparam;// - ((float)istartx + 0.5f) * dpdx;
+					unit->extent[extnum].param[paramnum].start = lparam; /* - ((float)istartx + 0.5f) * dpdx; */
 					unit->extent[extnum].param[paramnum].dpdx = dpdx;
 				}
 			}
@@ -1440,16 +1354,10 @@ UINT32 poly_render_polygon(poly_manager *poly, void *dest, const rectangle *clip
 
 
 
-/***************************************************************************
-    CLIPPING
-***************************************************************************/
-
-/*-------------------------------------------------
-    poly_zclip_if_less - z clip a polygon against
-    the given value, returning a set of clipped
-    vertices
--------------------------------------------------*/
-
+/**
+ * Z clip a polygon against the given value, returning a set of clipped
+ * vertices
+ */
 int poly_zclip_if_less(int numverts, const poly_vertex *v, poly_vertex *outv, int paramcount, float clipval)
 {
 	int prevclipped = (v[numverts - 1].p[0] < clipval);
@@ -1477,14 +1385,9 @@ int poly_zclip_if_less(int numverts, const poly_vertex *v, poly_vertex *outv, in
 
 
 
-/***************************************************************************
-    INTERNAL FUNCTIONS
-***************************************************************************/
-
-/*-------------------------------------------------
-    allocate_array - allocate an array of pointers
--------------------------------------------------*/
-
+/**
+ * Allocate an array of pointers
+ */
 static void **allocate_array(size_t *itemsize, UINT32 itemcount)
 {
 	void **ptrarray;
@@ -1511,11 +1414,9 @@ static void **allocate_array(size_t *itemsize, UINT32 itemcount)
 }
 
 
-/*-------------------------------------------------
-    poly_item_callback - render the scanlines of
-    a work unit
--------------------------------------------------*/
-
+/**
+ * Render the scanlines of a work unit
+ */
 static void poly_item_callback(work_unit *unit, int threadid)
 {
 	polygon_info *polygon = unit->shared.polygon;

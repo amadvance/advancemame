@@ -1,92 +1,84 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi
-/***************************************************************************
-
-Vendetta (GX081) (c) 1991 Konami
-
-Preliminary driver by:
-Ernesto Corvi
-someone@secureshell.com
-
-Notes:
-- collision detection is handled by a protection chip. Its emulation might
-  not be 100% accurate.
-
-// ********************************************************************************
-//   Game driver for "ESCAPE KIDS (TM)"  (KONAMI, 1991)
-// --------------------------------------------------------------------------------
-//
-//            This driver was made on the basis of 'mame/drivers/vendetta.c' file.
-//                                         Driver by OHSAKI Masayuki (2002/08/13)
-//
-// ********************************************************************************
-
-
-// ***** NOTES *****
-//      -------
-//  1) ESCAPE KIDS uses 053246's unknown function. (see vidhrdw/konamiic.c)
-//                   (053246 register #5  UnKnown Bit #5, #3, #2 always set "1")
-
-
-// ***** On the "error.log" *****
-//      --------------------
-//  1) "YM2151 Write 00 to undocumented register #xx" (xx=00-1f)
-//                Why???
-
-//  2) "xxxx: read from unknown 052109 address yyyy"
-//  3) "xxxx: write zz to unknown 052109 address yyyy"
-//                These are vidhrdw/konamiic.c's message.
-//                "vidhrdw/konamiic.c" checks 052109 RAM area access.
-//                If accessed over 0x1800 (0x3800), logged 2) or 3) messages.
-//                Escape Kids use 0x1800-0x19ff and 0x3800-0x39ff area.
-
-
-// ***** UnEmulated *****
-//      ------------
-//  1) 0x3fc0-0x3fcf (052109 RAM area) access (053252 ???)
-//  2) 0x7c00 (Banked ROM area) access to data WRITE (???)
-//  3) 0x3fda (053248 RAM area) access to data WRITE (Watchdog ???)
-
-
-// ***** ESCAPE KIDS PCB layout/ Need to dump *****
-//      --------------------------------------
-//   (Parts side view)
-//   +-------------------------------------------------------+
-//   |   R          ROM9                               [CN1] |  CN1:Player4 Input?
-//   |   O                                             [CN2] |           (Labeled '4P')
-//   |   M          ROM8                       ROM1    [SW1] |  CN2:Player3 Input?
-//   |   7                              [CUS1]             +-+           (Labeled '3P')
-//   |        [CUS7]   [CUS8]                              +-+  CN3:Stereo sound out
-//   | R                                       [CUS2]        |
-//   | O                                                   J |  SW1:Test Switch
-//   | M                                                   A |
-//   | 6    [CUS6]                                         M | ***  Custom Chips  ***
-//   |                                                     M |      CUS1: 053248
-//   | R                                                   A |      CUS2: 053252
-//   | O    [CUS5]                                        56P|      CUS3: 053260
-//   | M                                                     |      CUS4: 053246
-//   | 5                           ROM2  [ Z80 ]           +-+      CUS5: 053247
-//   |                                                     +-+      CUS6: 053251
-//   | R    [CUS4]                     [CUS3] [YM2151] [CN3] |      CUS7: 051962
-//   | O                                                     |      CUS8: 052109
-//   | M                                 ROM3                |
-//   | 4                                         [Sound AMP] |
-//   +-------------------------------------------------------+
-//
-//  ***  Dump ROMs  ***
-//     1) ROM1 (17C)  32Pin 1Mbit UV-EPROM          -> save "975r01" file
-//     2) ROM2 ( 5F)  28Pin 512Kbit One-Time PROM   -> save "975f02" file
-//     3) ROM3 ( 1D)  40Pin 4Mbit MASK ROM          -> save "975c03" file
-//     4) ROM4 ( 3K)  42Pin 8Mbit MASK ROM          -> save "975c04" file
-//     5) ROM5 ( 8L)  42Pin 8Mbit MASK ROM          -> save "975c05" file
-//     6) ROM6 (12M)  42Pin 8Mbit MASK ROM          -> save "975c06" file
-//     7) ROM7 (16K)  42Pin 8Mbit MASK ROM          -> save "975c07" file
-//     8) ROM8 (16I)  40Pin 4Mbit MASK ROM          -> save "975c08" file
-//     9) ROM9 (18I)  40Pin 4Mbit MASK ROM          -> save "975c09" file
-//                                                        vvvvvvvvvvvv
-//                                                        esckidsj.zip
-
-***************************************************************************/
+/*
+ * Vendetta (GX081) (c) 1991 Konami
+ *
+ * Preliminary driver by:
+ * Ernesto Corvi
+ * someone@secureshell.com
+ *
+ * Notes:
+ * - collision detection is handled by a protection chip. Its emulation might
+ *   not be 100% accurate.
+ *
+ * //   Game driver for "ESCAPE KIDS (TM)"  (KONAMI, 1991)
+ * // --------------------------------------------------------------------------------
+ * //
+ * //            This driver was made on the basis of 'mame/drivers/vendetta.c' file.
+ * //                                         Driver by OHSAKI Masayuki (2002/08/13)
+ * //
+ *
+ * // ***** NOTES
+ * //      -------
+ * //  1) ESCAPE KIDS uses 053246's unknown function. (see vidhrdw/konamiic.c)
+ * //                   (053246 register #5  UnKnown Bit #5, #3, #2 always set "1")
+ *
+ * // ***** On the "error.log"
+ * //      --------------------
+ * //  1) "YM2151 Write 00 to undocumented register #xx" (xx=00-1f)
+ * //                Why???
+ *
+ * //  2) "xxxx: read from unknown 052109 address yyyy"
+ * //  3) "xxxx: write zz to unknown 052109 address yyyy"
+ * //                These are vidhrdw/konamiic.c's message.
+ * //                "vidhrdw/konamiic.c" checks 052109 RAM area access.
+ * //                If accessed over 0x1800 (0x3800), logged 2) or 3) messages.
+ * //                Escape Kids use 0x1800-0x19ff and 0x3800-0x39ff area.
+ *
+ * // ***** UnEmulated
+ * //      ------------
+ * //  1) 0x3fc0-0x3fcf (052109 RAM area) access (053252 ???)
+ * //  2) 0x7c00 (Banked ROM area) access to data WRITE (???)
+ * //  3) 0x3fda (053248 RAM area) access to data WRITE (Watchdog ???)
+ *
+ * // ***** ESCAPE KIDS PCB layout/ Need to dump
+ * //      --------------------------------------
+ * //   (Parts side view)
+ * //   +-------------------------------------------------------+
+ * //   |   R          ROM9                               [CN1] |  CN1:Player4 Input?
+ * //   |   O                                             [CN2] |           (Labeled '4P')
+ * //   |   M          ROM8                       ROM1    [SW1] |  CN2:Player3 Input?
+ * //   |   7                              [CUS1]             +-+           (Labeled '3P')
+ * //   |        [CUS7]   [CUS8]                              +-+  CN3:Stereo sound out
+ * //   | R                                       [CUS2]        |
+ * //   | O                                                   J |  SW1:Test Switch
+ * //   | M                                                   A |
+ * //   | 6    [CUS6]                                         M | ***  Custom Chips  ***
+ * //   |                                                     M |      CUS1: 053248
+ * //   | R                                                   A |      CUS2: 053252
+ * //   | O    [CUS5]                                        56P|      CUS3: 053260
+ * //   | M                                                     |      CUS4: 053246
+ * //   | 5                           ROM2  [ Z80 ]           +-+      CUS5: 053247
+ * //   |                                                     +-+      CUS6: 053251
+ * //   | R    [CUS4]                     [CUS3] [YM2151] [CN3] |      CUS7: 051962
+ * //   | O                                                     |      CUS8: 052109
+ * //   | M                                 ROM3                |
+ * //   | 4                                         [Sound AMP] |
+ * //   +-------------------------------------------------------+
+ * //
+ * //  ***  Dump ROMs  ***
+ * //     1) ROM1 (17C)  32Pin 1Mbit UV-EPROM          -> save "975r01" file
+ * //     2) ROM2 ( 5F)  28Pin 512Kbit One-Time PROM   -> save "975f02" file
+ * //     3) ROM3 ( 1D)  40Pin 4Mbit MASK ROM          -> save "975c03" file
+ * //     4) ROM4 ( 3K)  42Pin 8Mbit MASK ROM          -> save "975c04" file
+ * //     5) ROM5 ( 8L)  42Pin 8Mbit MASK ROM          -> save "975c05" file
+ * //     6) ROM6 (12M)  42Pin 8Mbit MASK ROM          -> save "975c06" file
+ * //     7) ROM7 (16K)  42Pin 8Mbit MASK ROM          -> save "975c07" file
+ * //     8) ROM8 (16I)  40Pin 4Mbit MASK ROM          -> save "975c08" file
+ * //     9) ROM9 (18I)  40Pin 4Mbit MASK ROM          -> save "975c09" file
+ * //                                                        vvvvvvvvvvvv
+ * //                                                        esckidsj.zip
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -104,12 +96,6 @@ VIDEO_START( vendetta );
 VIDEO_START( esckids );
 VIDEO_UPDATE( vendetta );
 
-
-/***************************************************************************
-
-  EEPROM
-
-***************************************************************************/
 
 static int init_eeprom_count;
 
@@ -149,7 +135,7 @@ static READ8_HANDLER( vendetta_eeprom_r )
 
 	res = EEPROM_read_bit();
 
-	res |= 0x02;//konami_eeprom_ack() << 5; /* add the ack */
+	res |= 0x02; /* add the ack */
 
 	res |= readinputport( 3 ) & 0x0c; /* test switch */
 
@@ -187,15 +173,15 @@ static WRITE8_HANDLER( vendetta_eeprom_w )
 	vendetta_video_banking( data & 1 );
 }
 
-/********************************************/
-
 static READ8_HANDLER( vendetta_K052109_r ) { return K052109_r( offset + 0x2000 ); }
-//static WRITE8_HANDLER( vendetta_K052109_w ) { K052109_w( offset + 0x2000, data ); }
+/**
+ * Static WRITE8_HANDLER( vendetta_K052109_w ) { K052109_w( offset + 0x2000, data ); }
+ */
 static WRITE8_HANDLER( vendetta_K052109_w ) {
-	// *************************************************************************************
-	// *  Escape Kids uses 052109's mirrored Tilemap ROM bank selector, but only during    *
-	// *  Tilemap MASK-ROM Test       (0x1d80<->0x3d80, 0x1e00<->0x3e00, 0x1f00<->0x3f00)  *
-	// *************************************************************************************
+	/*
+	 * Escape Kids uses 052109's mirrored Tilemap ROM bank selector, but only during
+	 * Tilemap MASK-ROM Test       (0x1d80<->0x3d80, 0x1e00<->0x3e00, 0x1f00<->0x3f00)
+	 */
 	if ( ( offset == 0x1d80 ) || ( offset == 0x1e00 ) || ( offset == 0x1f00 ) )		K052109_w( offset, data );
 	K052109_w( offset + 0x2000, data );
 }
@@ -265,8 +251,6 @@ READ8_HANDLER( vendetta_sound_r )
 	return K053260_0_r(2 + offset);
 }
 
-/********************************************/
-
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_READ(MRA8_BANK1	)
 	AM_RANGE(0x2000, 0x3fff) AM_READ(MRA8_RAM)
@@ -306,40 +290,40 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( esckids_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x1fff) AM_READ(MRA8_RAM)			// 053248 64K SRAM
-	AM_RANGE(0x3f80, 0x3f80) AM_READ(input_port_0_r)		// Player 1 Control
-	AM_RANGE(0x3f81, 0x3f81) AM_READ(input_port_1_r)		// Player 2 Control
-	AM_RANGE(0x3f82, 0x3f82) AM_READ(input_port_4_r) 	// Player 3 Control ???  (But not used)
-	AM_RANGE(0x3f83, 0x3f83) AM_READ(input_port_5_r)		// Player 4 Control ???  (But not used)
-	AM_RANGE(0x3f92, 0x3f92) AM_READ(vendetta_eeprom_r)	// vblank, TEST SW on PCB
-	AM_RANGE(0x3f93, 0x3f93) AM_READ(input_port_2_r)		// Start, Service
-	AM_RANGE(0x3fd4, 0x3fd4) AM_READ(vendetta_sound_interrupt_r)		// Sound
-	AM_RANGE(0x3fd6, 0x3fd7) AM_READ(vendetta_sound_r)				// Sound
-	AM_RANGE(0x3fd8, 0x3fd9) AM_READ(K053246_r)			// 053246 (Sprite)
+	AM_RANGE(0x0000, 0x1fff) AM_READ(MRA8_RAM)			/* 053248 64K SRAM */
+	AM_RANGE(0x3f80, 0x3f80) AM_READ(input_port_0_r)		/* Player 1 Control */
+	AM_RANGE(0x3f81, 0x3f81) AM_READ(input_port_1_r)		/* Player 2 Control */
+	AM_RANGE(0x3f82, 0x3f82) AM_READ(input_port_4_r) 	/* Player 3 Control ???  (But not used) */
+	AM_RANGE(0x3f83, 0x3f83) AM_READ(input_port_5_r)		/* Player 4 Control ???  (But not used) */
+	AM_RANGE(0x3f92, 0x3f92) AM_READ(vendetta_eeprom_r)	/* vblank, TEST SW on PCB */
+	AM_RANGE(0x3f93, 0x3f93) AM_READ(input_port_2_r)		/* Start, Service */
+	AM_RANGE(0x3fd4, 0x3fd4) AM_READ(vendetta_sound_interrupt_r)		/* Sound */
+	AM_RANGE(0x3fd6, 0x3fd7) AM_READ(vendetta_sound_r)				/* Sound */
+	AM_RANGE(0x3fd8, 0x3fd9) AM_READ(K053246_r)			/* 053246 (Sprite) */
 	/* what is the desired effect of overlapping these memory regions anyway? */
-	AM_RANGE(0x2000, 0x2fff) AM_READ(MRA8_BANK3)			// 052109 (Tilemap) 0x0000-0x0fff
-	AM_RANGE(0x4000, 0x4fff) AM_READ(MRA8_BANK2)			// 052109 (Tilemap) 0x2000-0x3fff, Tilemap MASK-ROM bank selector (MASK-ROM Test)
-	AM_RANGE(0x2000, 0x5fff) AM_READ(K052109_r)			// 052109 (Tilemap)
-	AM_RANGE(0x6000, 0x7fff) AM_READ(MRA8_BANK1)			// 053248 '975r01' 1M ROM (Banked)
-	AM_RANGE(0x8000, 0xffff) AM_READ(MRA8_ROM)			// 053248 '975r01' 1M ROM (0x18000-0x1ffff)
+	AM_RANGE(0x2000, 0x2fff) AM_READ(MRA8_BANK3)			/* 052109 (Tilemap) 0x0000-0x0fff */
+	AM_RANGE(0x4000, 0x4fff) AM_READ(MRA8_BANK2)			/* 052109 (Tilemap) 0x2000-0x3fff, Tilemap MASK-ROM bank selector (MASK-ROM Test) */
+	AM_RANGE(0x2000, 0x5fff) AM_READ(K052109_r)			/* 052109 (Tilemap) */
+	AM_RANGE(0x6000, 0x7fff) AM_READ(MRA8_BANK1)			/* 053248 '975r01' 1M ROM (Banked) */
+	AM_RANGE(0x8000, 0xffff) AM_READ(MRA8_ROM)			/* 053248 '975r01' 1M ROM (0x18000-0x1ffff) */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( esckids_writemem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x1fff) AM_WRITE(MWA8_RAM)			// 053248 64K SRAM
-	AM_RANGE(0x3fa0, 0x3fa7) AM_WRITE(K053246_w)			// 053246 (Sprite)
-	AM_RANGE(0x3fb0, 0x3fbf) AM_WRITE(K053251_w)			// 053251 (Priority Encoder)
-	AM_RANGE(0x3fc0, 0x3fcf) AM_WRITE(MWA8_NOP)			// Not Emulated (053252 ???)
-	AM_RANGE(0x3fd0, 0x3fd0) AM_WRITE(vendetta_5fe0_w)	// Coin Counter, 052109 RMRD, 053246 OBJCHA
-	AM_RANGE(0x3fd2, 0x3fd2) AM_WRITE(vendetta_eeprom_w)	// EEPROM, Video banking
-	AM_RANGE(0x3fd4, 0x3fd4) AM_WRITE(z80_irq_w)			// Sound
-	AM_RANGE(0x3fd6, 0x3fd7) AM_WRITE(K053260_0_w)		// Sound
-	AM_RANGE(0x3fda, 0x3fda) AM_WRITE(MWA8_NOP)			// Not Emulated (Watchdog ???)
+	AM_RANGE(0x0000, 0x1fff) AM_WRITE(MWA8_RAM)			/* 053248 64K SRAM */
+	AM_RANGE(0x3fa0, 0x3fa7) AM_WRITE(K053246_w)			/* 053246 (Sprite) */
+	AM_RANGE(0x3fb0, 0x3fbf) AM_WRITE(K053251_w)			/* 053251 (Priority Encoder) */
+	AM_RANGE(0x3fc0, 0x3fcf) AM_WRITE(MWA8_NOP)			/* Not Emulated (053252 ???) */
+	AM_RANGE(0x3fd0, 0x3fd0) AM_WRITE(vendetta_5fe0_w)	/* Coin Counter, 052109 RMRD, 053246 OBJCHA */
+	AM_RANGE(0x3fd2, 0x3fd2) AM_WRITE(vendetta_eeprom_w)	/* EEPROM, Video banking */
+	AM_RANGE(0x3fd4, 0x3fd4) AM_WRITE(z80_irq_w)			/* Sound */
+	AM_RANGE(0x3fd6, 0x3fd7) AM_WRITE(K053260_0_w)		/* Sound */
+	AM_RANGE(0x3fda, 0x3fda) AM_WRITE(MWA8_NOP)			/* Not Emulated (Watchdog ???) */
 	/* what is the desired effect of overlapping these memory regions anyway? */
-	AM_RANGE(0x2000, 0x2fff) AM_WRITE(MWA8_BANK3)			// 052109 (Tilemap) 0x0000-0x0fff
-	AM_RANGE(0x4000, 0x4fff) AM_WRITE(MWA8_BANK2)			// 052109 (Tilemap) 0x2000-0x3fff, Tilemap MASK-ROM bank selector (MASK-ROM Test)
-	AM_RANGE(0x2000, 0x5fff) AM_WRITE(K052109_w)			// 052109 (Tilemap)
-	AM_RANGE(0x6000, 0x7fff) AM_WRITE(MWA8_ROM)			// 053248 '975r01' 1M ROM (Banked)
-	AM_RANGE(0x8000, 0xffff) AM_WRITE(MWA8_ROM)			// 053248 '975r01' 1M ROM (0x18000-0x1ffff)
+	AM_RANGE(0x2000, 0x2fff) AM_WRITE(MWA8_BANK3)			/* 052109 (Tilemap) 0x0000-0x0fff */
+	AM_RANGE(0x4000, 0x4fff) AM_WRITE(MWA8_BANK2)			/* 052109 (Tilemap) 0x2000-0x3fff, Tilemap MASK-ROM bank selector (MASK-ROM Test) */
+	AM_RANGE(0x2000, 0x5fff) AM_WRITE(K052109_w)			/* 052109 (Tilemap) */
+	AM_RANGE(0x6000, 0x7fff) AM_WRITE(MWA8_ROM)			/* 053248 '975r01' 1M ROM (Banked) */
+	AM_RANGE(0x8000, 0xffff) AM_WRITE(MWA8_ROM)			/* 053248 '975r01' 1M ROM (0x18000-0x1ffff) */
 ADDRESS_MAP_END
 
 
@@ -359,12 +343,6 @@ static ADDRESS_MAP_START( writemem_sound, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xfc00, 0xfc2f) AM_WRITE(K053260_0_w)
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-
-    Input Ports
-
-***************************************************************************/
 
 INPUT_PORTS_START( vendet4p )
 	PORT_START_TAG("IN0")
@@ -465,7 +443,7 @@ INPUT_PORTS_START( vendetta )
 INPUT_PORTS_END
 
 INPUT_PORTS_START( esckids )
-	PORT_START_TAG("IN0")		// Player 1 Control
+	PORT_START_TAG("IN0")		/* Player 1 Control */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(1)
@@ -475,7 +453,7 @@ INPUT_PORTS_START( esckids )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_COIN1 )
 
-	PORT_START_TAG("IN1")		// Player 2 Control
+	PORT_START_TAG("IN1")		/* Player 2 Control */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(2)
@@ -485,7 +463,7 @@ INPUT_PORTS_START( esckids )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_COIN2 )
 
-	PORT_START_TAG("IN2")		// Start, Service
+	PORT_START_TAG("IN2")		/* Start, Service */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -502,7 +480,7 @@ INPUT_PORTS_START( esckids )
 	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_VBLANK ) /* not really vblank, object related. Its timed, otherwise sprites flicker */
 	PORT_BIT( 0xf0, IP_ACTIVE_LOW, IPT_UNUSED )
 
-	PORT_START_TAG("IN4")		// Player 3 Control ???  (Not used)
+	PORT_START_TAG("IN4")		/* Player 3 Control ???  (Not used) */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(3)
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(3)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(3)
@@ -512,7 +490,7 @@ INPUT_PORTS_START( esckids )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_COIN3 )
 
-	PORT_START_TAG("IN5")		// Player 4 Control ???  (Not used)
+	PORT_START_TAG("IN5")		/* Player 4 Control ???  (Not used) */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(4)
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(4)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(4)
@@ -524,7 +502,7 @@ INPUT_PORTS_START( esckids )
 INPUT_PORTS_END
 
 INPUT_PORTS_START( esckidsj )
-	PORT_START_TAG("IN0")		// Player 1 Control
+	PORT_START_TAG("IN0")		/* Player 1 Control */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(1)
@@ -534,7 +512,7 @@ INPUT_PORTS_START( esckidsj )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_COIN1 )
 
-	PORT_START_TAG("IN1")		// Player 2 Control
+	PORT_START_TAG("IN1")		/* Player 2 Control */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(2)
@@ -544,7 +522,7 @@ INPUT_PORTS_START( esckidsj )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_COIN2 )
 
-	PORT_START_TAG("IN2")		// Start, Service
+	PORT_START_TAG("IN2")		/* Start, Service */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -561,12 +539,6 @@ INPUT_PORTS_START( esckidsj )
 	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_VBLANK ) /* not really vblank, object related. Its timed, otherwise sprites flicker */
 	PORT_BIT( 0xf0, IP_ACTIVE_LOW, IPT_UNUSED )
 INPUT_PORTS_END
-
-/***************************************************************************
-
-    Machine Driver
-
-***************************************************************************/
 
 static struct K053260_interface k053260_interface =
 {
@@ -583,7 +555,6 @@ static MACHINE_DRIVER_START( vendetta )
 
 	/* basic machine hardware */
 	MDRV_CPU_ADD_TAG("main", KONAMI, 6000000)	/* this is strange, seems an overclock but */
-//  MDRV_CPU_ADD_TAG("main", KONAMI, 3000000)   /* is needed to have correct music speed */
 	MDRV_CPU_PROGRAM_MAP(readmem,writemem)
 	MDRV_CPU_VBLANK_INT(vendetta_irq,1)
 
@@ -627,7 +598,6 @@ static MACHINE_DRIVER_START( esckids )
 	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_PROGRAM_MAP(esckids_readmem,esckids_writemem)
 
-//MDRV_VISIBLE_AREA(13*8, (64-13)*8-1, 2*8, 30*8-1 )    /* black areas on the edges */
 	MDRV_VISIBLE_AREA(14*8, (64-14)*8-1, 2*8, 30*8-1 )
 
 	MDRV_VIDEO_START(esckids)
@@ -635,12 +605,6 @@ static MACHINE_DRIVER_START( esckids )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game ROMs
-
-***************************************************************************/
 
 ROM_START( vendetta )
 	ROM_REGION( 0x49000, REGION_CPU1, 0 ) /* code + banked roms + banked ram */
@@ -775,56 +739,50 @@ ROM_START( vendettj )
 ROM_END
 
 ROM_START( esckids )
-	ROM_REGION( 0x049000, REGION_CPU1, 0 )		// Main CPU (053248) Code & Banked (1M x 1)
+	ROM_REGION( 0x049000, REGION_CPU1, 0 )		/* Main CPU (053248) Code & Banked (1M x 1) */
 	ROM_LOAD( "17c.bin", 0x010000, 0x018000, CRC(9dfba99c) SHA1(dbcb89aad5a9addaf7200b2524be999877313a6e) )
 	ROM_CONTINUE(		0x008000, 0x008000 )
 
-	ROM_REGION( 0x010000, REGION_CPU2, 0 )		// Sound CPU (Z80) Code (512K x 1)
+	ROM_REGION( 0x010000, REGION_CPU2, 0 )		/* Sound CPU (Z80) Code (512K x 1) */
 	ROM_LOAD( "975f02", 0x000000, 0x010000, CRC(994fb229) SHA1(bf194ae91240225b8edb647b1a62cd83abfa215e) )
 
-	ROM_REGION( 0x100000, REGION_GFX1, 0 )		// Tilemap MASK-ROM (4M x 2)
+	ROM_REGION( 0x100000, REGION_GFX1, 0 )		/* Tilemap MASK-ROM (4M x 2) */
 	ROM_LOAD( "975c09", 0x000000, 0x080000, CRC(bc52210e) SHA1(301a3892d250495c2e849d67fea5f01fb0196bed) )
 	ROM_LOAD( "975c08", 0x080000, 0x080000, CRC(fcff9256) SHA1(b60d29f4d04f074120d4bb7f2a71b9e9bf252d33) )
 
-	ROM_REGION( 0x400000, REGION_GFX2, 0 )		// Sprite MASK-ROM (8M x 4)
+	ROM_REGION( 0x400000, REGION_GFX2, 0 )		/* Sprite MASK-ROM (8M x 4) */
 	ROM_LOAD( "975c04", 0x000000, 0x100000, CRC(15688a6f) SHA1(a445237a11e5f98f0f9b2573a7ef0583366a137e) )
 	ROM_LOAD( "975c05", 0x100000, 0x100000, CRC(1ff33bb7) SHA1(eb17da33ba2769ea02f91fece27de2e61705e75a) )
 	ROM_LOAD( "975c06", 0x200000, 0x100000, CRC(36d410f9) SHA1(2b1fd93c11839480aa05a8bf27feef7591704f3d) )
 	ROM_LOAD( "975c07", 0x300000, 0x100000, CRC(97ec541e) SHA1(d1aa186b17cfe6e505f5b305703319299fa54518) )
 
-	ROM_REGION( 0x100000, REGION_SOUND1, 0 )	// Samples MASK-ROM (4M x 1)
+	ROM_REGION( 0x100000, REGION_SOUND1, 0 )	/* Samples MASK-ROM (4M x 1) */
 	ROM_LOAD( "975c03", 0x000000, 0x080000, CRC(dc4a1707) SHA1(f252d08483fd664f8fc03bf8f174efd452b4cdc5) )
 ROM_END
 
 
 ROM_START( esckidsj )
-	ROM_REGION( 0x049000, REGION_CPU1, 0 )		// Main CPU (053248) Code & Banked (1M x 1)
+	ROM_REGION( 0x049000, REGION_CPU1, 0 )		/* Main CPU (053248) Code & Banked (1M x 1) */
 	ROM_LOAD( "975r01", 0x010000, 0x018000, CRC(7b5c5572) SHA1(b94b58c010539926d112c2dfd80bcbad76acc986) )
 	ROM_CONTINUE(		0x008000, 0x008000 )
 
-	ROM_REGION( 0x010000, REGION_CPU2, 0 )		// Sound CPU (Z80) Code (512K x 1)
+	ROM_REGION( 0x010000, REGION_CPU2, 0 )		/* Sound CPU (Z80) Code (512K x 1) */
 	ROM_LOAD( "975f02", 0x000000, 0x010000, CRC(994fb229) SHA1(bf194ae91240225b8edb647b1a62cd83abfa215e) )
 
-	ROM_REGION( 0x100000, REGION_GFX1, 0 )		// Tilemap MASK-ROM (4M x 2)
+	ROM_REGION( 0x100000, REGION_GFX1, 0 )		/* Tilemap MASK-ROM (4M x 2) */
 	ROM_LOAD( "975c09", 0x000000, 0x080000, CRC(bc52210e) SHA1(301a3892d250495c2e849d67fea5f01fb0196bed) )
 	ROM_LOAD( "975c08", 0x080000, 0x080000, CRC(fcff9256) SHA1(b60d29f4d04f074120d4bb7f2a71b9e9bf252d33) )
 
-	ROM_REGION( 0x400000, REGION_GFX2, 0 )		// Sprite MASK-ROM (8M x 4)
+	ROM_REGION( 0x400000, REGION_GFX2, 0 )		/* Sprite MASK-ROM (8M x 4) */
 	ROM_LOAD( "975c04", 0x000000, 0x100000, CRC(15688a6f) SHA1(a445237a11e5f98f0f9b2573a7ef0583366a137e) )
 	ROM_LOAD( "975c05", 0x100000, 0x100000, CRC(1ff33bb7) SHA1(eb17da33ba2769ea02f91fece27de2e61705e75a) )
 	ROM_LOAD( "975c06", 0x200000, 0x100000, CRC(36d410f9) SHA1(2b1fd93c11839480aa05a8bf27feef7591704f3d) )
 	ROM_LOAD( "975c07", 0x300000, 0x100000, CRC(97ec541e) SHA1(d1aa186b17cfe6e505f5b305703319299fa54518) )
 
-	ROM_REGION( 0x100000, REGION_SOUND1, 0 )	// Samples MASK-ROM (4M x 1)
+	ROM_REGION( 0x100000, REGION_SOUND1, 0 )	/* Samples MASK-ROM (4M x 1) */
 	ROM_LOAD( "975c03", 0x000000, 0x080000, CRC(dc4a1707) SHA1(f252d08483fd664f8fc03bf8f174efd452b4cdc5) )
 ROM_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 static void vendetta_banking( int lines )
 {

@@ -22,5 +22,5 @@ extern unsigned short mda_colortable[256*2+1*2];
 
 PALETTE_INIT( pc_mda );
 
-//internal use
+/* internal use */
 void pc_mda_cursor(struct crtc6845_cursor *cursor);

@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Derrick Renaud, Couriersud, Ariane Fugmann, Jim Hernandez
-/*************************************************************************
-
-    sndhrdw\vicdual.c
-
-*************************************************************************/
+/*
+ * sndhrdw\vicdual.c
+ */
 
 #include "driver.h"
 #include <math.h>
@@ -14,10 +12,10 @@
 #include "sound/samples.h"
 
 
-/************************************************************************
+/*
  * frogs Sound System Analog emulation
  * Oct 2004, Derrick Renaud
- ************************************************************************/
+ */
 
 /* Discrete Sound Input Nodes */
 #define FROGS_FLY_EN		NODE_01
@@ -40,17 +38,17 @@
 const struct discrete_555_desc frogsZip555m =
 {
 	DISC_555_TRIGGER_IS_LOGIC | DISC_555_OUT_DC | DISC_555_OUT_CAP,
-	12,		// B+ voltage of 555
+	12,		/* B+ voltage of 555 */
 	DEFAULT_555_VALUES
 };
 
 const struct discrete_555_cc_desc frogsZip555cc =
 {
 	DISC_555_OUT_CAP | DISC_555_OUT_DC,
-	12,		// B+ voltage of 555
+	12,		/* B+ voltage of 555 */
 	DEFAULT_555_VALUES,
-	12,		// B+ voltage of the Constant Current source
-	0.6		// Q13 Vbe
+	12,		/* B+ voltage of the Constant Current source */
+	0.6		/* Q13 Vbe */
 };
 
 const struct discrete_mixer_desc frogsMixer =
@@ -63,11 +61,11 @@ const struct discrete_mixer_desc frogsMixer =
 };
 
 DISCRETE_SOUND_START(frogs_discrete_interface)
-	/************************************************
-     * Input register mapping for frogs
-     *
-     * All inputs are inverted by initial transistor.
-     ************************************************/
+	/*
+	 * Input register mapping for frogs
+	 *
+	 * All inputs are inverted by initial transistor.
+	 */
 	DISCRETE_INPUT_LOGIC(FROGS_FLY_EN)
 	DISCRETE_INPUT_NOT(FROGS_JUMP_EN)
 	DISCRETE_INPUT_NOT(FROGS_HOP_EN)
@@ -79,19 +77,20 @@ DISCRETE_SOUND_START(frogs_discrete_interface)
 
 	DISCRETE_555_MSTABLE(NODE_30, 1, FROGS_TONGUE_EN, RES_K(100), CAP_U(1), &frogsZip555m)
 
-	/* Q11 & Q12 transform the voltage from the oneshot U4, to what is
-     * needed by the 555CC circuit.  Vin to R29 must be > 1V for things
-     * to change.  <=1 then The Vout of this circuit is 12V.
-     * The Current thru R28 equals current thru R51. iR28 = iR51
-     * So when Vin>.5, iR51 = (Vin-.5)/39k.  =0 when Vin<=.5
-     * So the voltage drop across R28 is vR28 = iR51 * 22k.
-     * Finally the Vout = 12 - vR28.
-     * Note this formula only works when Vin < 39/(22+39)*12V+1.
-     * Which it always is, due to the 555 clamping to 12V*2/3.
-     * The Zip effect is hard to emulate 100% due to loading effects
-     * of the output stage on the charge stage.  So I added some values
-     * to get a similar waveshape to the breadboarded circuit.
-     */
+	/*
+	 * Q11 & Q12 transform the voltage from the oneshot U4, to what is
+	 * needed by the 555CC circuit.  Vin to R29 must be > 1V for things
+	 * to change.  <=1 then The Vout of this circuit is 12V.
+	 * The Current thru R28 equals current thru R51. iR28 = iR51
+	 * So when Vin>.5, iR51 = (Vin-.5)/39k.  =0 when Vin<=.5
+	 * So the voltage drop across R28 is vR28 = iR51 * 22k.
+	 * Finally the Vout = 12 - vR28.
+	 * Note this formula only works when Vin < 39/(22+39)*12V+1.
+	 * Which it always is, due to the 555 clamping to 12V*2/3.
+	 * The Zip effect is hard to emulate 100% due to loading effects
+	 * of the output stage on the charge stage.  So I added some values
+	 * to get a similar waveshape to the breadboarded circuit.
+	 */
 	DISCRETE_TRANSFORM5(NODE_31, 1, 12, NODE_30, .5, RES_K(22)/RES_K(39), 0, "012-P4>*3*-")
 
 	DISCRETE_555_CC(NODE_32, 1, NODE_31, RES_K(1.1), CAP_U(0.14), 0, RES_K(100), 500, &frogsZip555cc)
@@ -135,11 +134,11 @@ WRITE8_HANDLER( frogs_sh_port2_w )
 	discrete_sound_w(FROGS_TONGUE_EN, data & 0x04);
 
 	if (data & 0x01)
-		sample_start (3, 3, 0);	// Hop
+		sample_start (3, 3, 0);	/* Hop */
 	if (data & 0x02)
-		sample_start (0, 0, 0);	// Boing
+		sample_start (0, 0, 0);	/* Boing */
 	if (new_croak)
-		sample_start (2, 2, 0);	// Croak
+		sample_start (2, 2, 0);	/* Croak */
 	else
 	{
 		if (last_croak)
@@ -150,24 +149,25 @@ WRITE8_HANDLER( frogs_sh_port2_w )
 	}
 	if (new_buzzz)
 	{
-		/* The Buzzz sound starts off a little louder in volume then
-         * settles down to a steady buzzz.  Whenever the trigger goes
-         * low, the sound is disabled.  If it then goes high, the buzzz
-         * then starts off louder again.  The games does this every time
-         * the fly moves.
-         * So I made the sample start with the louder effect and then play
-         * for 12 seconds.  A fly should move before this.  If not the
-         * sample loops, adding the loud part as if the fly moved.
-         * This is obviously incorrect, but a fly never stands still for
-         * 12 seconds.
-         */
+		/*
+		 * The Buzzz sound starts off a little louder in volume then
+		 * settles down to a steady buzzz.  Whenever the trigger goes
+		 * low, the sound is disabled.  If it then goes high, the buzzz
+		 * then starts off louder again.  The games does this every time
+		 * the fly moves.
+		 * So I made the sample start with the louder effect and then play
+		 * for 12 seconds.  A fly should move before this.  If not the
+		 * sample loops, adding the loud part as if the fly moved.
+		 * This is obviously incorrect, but a fly never stands still for
+		 * 12 seconds.
+		 */
 		if (!last_buzzz)
-			sample_start (1, 1, 1);	// Buzzz
+			sample_start (1, 1, 1);	/* Buzzz */
 	}
 	else
 		sample_stop(1);
 	if (data & 0x80)
-		sample_start (4, 4, 0);	// Splash
+		sample_start (4, 4, 0);	/* Splash */
 
 	last_croak = new_croak;
 	last_buzzz = new_buzzz;

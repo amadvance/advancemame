@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Stefan Jokisch
-/***************************************************************************
-
-Atari Sky Raider driver
-
-***************************************************************************/
+/*
+ * Atari Sky Raider driver
+ */
 
 #include "driver.h"
 #include "skyraid.h"
@@ -75,11 +73,11 @@ static WRITE8_HANDLER( skyraid_alpha_num_w )
 static WRITE8_HANDLER( skyraid_sound_w )
 {
 	/* BIT0 => PLANE SWEEP */
-	/* BIT1 => MISSILE     */
-	/* BIT2 => EXPLOSION   */
-	/* BIT3 => START LAMP  */
-	/* BIT4 => PLANE ON    */
-	/* BIT5 => ATTRACT     */
+	/* BIT1 => MISSILE */
+	/* BIT2 => EXPLOSION */
+	/* BIT3 => START LAMP */
+	/* BIT4 => PLANE ON */
+	/* BIT5 => ATTRACT */
 
 	set_led_status(0, !(data & 0x08));
 	discrete_sound_w(SKYRAID_PLANE_SWEEP_EN, data & 1);

@@ -2,10 +2,7 @@
 // copyright-holders:R. Belmont, Acho A. Tang, Phil Stroffolino, Olivier Galibert
 #define VERBOSE 0
 
-/*
- * vidhrdw/konamigx.c - Konami GX video hardware (here there be dragons)
- *
- */
+/* vidhrdw/konamigx.c - Konami GX video hardware (here there be dragons) */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -21,7 +18,9 @@ extern UINT32 *gx_psacram, *gx_subpaletteram32;
 
 static void (*game_tile_callback)(int, int *, int *);
 
-/* Run and Gun 2 / Rushing Heroes */
+/**
+ * Run and Gun 2 / Rushing Heroes
+ */
 static void get_gx_psac_tile_info(int tile_index)
 {
 	int data = gx_psacram[tile_index / 2];
@@ -35,7 +34,9 @@ static void get_gx_psac_tile_info(int tile_index)
 	SET_TILE_INFO(0, tileno, colour, TILE_FLIPYX(flip));
 }
 
-/* Soccer Superstars (tile and flip bits now TRUSTED) */
+/**
+ * Soccer Superstars (tile and flip bits now TRUSTED)
+ */
 static void get_gx_psac3_tile_info(int tile_index)
 {
 	int tileno, colour, flip;
@@ -52,8 +53,10 @@ static void get_gx_psac3_tile_info(int tile_index)
 }
 
 /* PSAC4 */
-/* these tilemaps are weird in both format and content, one of them
-   doesn't really look like it should be displayed? */
+/**
+ * These tilemaps are weird in both format and content, one of them
+ * doesn't really look like it should be displayed?
+ */
 static void get_gx_psac1a_tile_info(int tile_index)
 {
 	int tileno, colour, flipx,flipy;
@@ -116,36 +119,34 @@ static void konamigx_alpha_tile_callback(int layer, int *code, int *color)
 	}
 }
 
-/*
-> bits 8-13 are the low priority bits
-> i.e. pri 0-5
-> pri 6-7 can be either 1, bits 14,15 or bits 16,17
-> contro.bit 2 being 0 forces the 1
-> when control.bit 2 is 1, control.bit 3 selects between the two
-> 0 selects 16,17
-> that gives you the entire 8 bits of the sprite priority
-> ok, lemme see if I've got this.  bit2 = 0 means the top bits are 11, bit2=1 means the top bits are bits 14/15 (of the whatever word?) else
-+16+17?
-> bit3=1 for the second
-
- *   6  | ---------xxxxxxx | "color", but depends on external connections
-
-
-> there are 8 color lines entering the 5x5
-> that means the palette is 4 bits, not 5 as you currently have
-> the bits 4-9 are the low priority bits
-> bits 10/11 or 12/13 are the two high priority bits, depending on the control word
-> and bits 14/15 are the shadow bits
-> mix0/1 and brit0/1 come from elsewhere
-> they come from the '673 all right, but not from word 6
-> and in fact the top address bits are highly suspect
-> only 18 of the address bits go to the roms
-> the next 2 go to cai0/1 and the next 4 to bk0-3
-> (the '246 indexes the roms, the '673 reads the result)
-> the roms are 64 bits wide
-> so, well, the top bits of the code are suspicious
-*/
-
+/**
+ * > bits 8-13 are the low priority bits
+ * > i.e. pri 0-5
+ * > pri 6-7 can be either 1, bits 14,15 or bits 16,17
+ * > contro.bit 2 being 0 forces the 1
+ * > when control.bit 2 is 1, control.bit 3 selects between the two
+ * > 0 selects 16,17
+ * > that gives you the entire 8 bits of the sprite priority
+ * > ok, lemme see if I've got this.  bit2 = 0 means the top bits are 11, bit2=1 means the top bits are bits 14/15 (of the whatever word?) else
+ * +16+17?
+ * > bit3=1 for the second
+ *
+ *  *   6  | ---------xxxxxxx | "color", but depends on external connections
+ *
+ * > there are 8 color lines entering the 5x5
+ * > that means the palette is 4 bits, not 5 as you currently have
+ * > the bits 4-9 are the low priority bits
+ * > bits 10/11 or 12/13 are the two high priority bits, depending on the control word
+ * > and bits 14/15 are the shadow bits
+ * > mix0/1 and brit0/1 come from elsewhere
+ * > they come from the '673 all right, but not from word 6
+ * > and in fact the top address bits are highly suspect
+ * > only 18 of the address bits go to the roms
+ * > the next 2 go to cai0/1 and the next 4 to bk0-3
+ * > (the '246 indexes the roms, the '673 reads the result)
+ * > the roms are 64 bits wide
+ * > so, well, the top bits of the code are suspicious
+ */
 static int _gxcommoninitnosprites(void)
 {
 	int i;
@@ -165,11 +166,13 @@ static int _gxcommoninitnosprites(void)
 	gx_invertlayersBC = 0;
 	gx_tilemode = 0;
 
-	// Documented relative offsets of non-flipped games are (-2, 0, 2, 3),(0, 0, 0, 0).
-	// (+ve values move layers to the right and -ve values move layers to the left)
-	// In most cases only a constant is needed to add to the X offsets to yield correct
-	// displacement. This should be done by the CCU but the CRT timings have not been
-	// figured out.
+	/*
+	 * Documented relative offsets of non-flipped games are (-2, 0, 2, 3),(0, 0, 0, 0).
+	 * (+ve values move layers to the right and -ve values move layers to the left)
+	 * In most cases only a constant is needed to add to the X offsets to yield correct
+	 * displacement. This should be done by the CCU but the CRT timings have not been
+	 * figured out.
+	 */
 	K056832_set_LayerOffset(0, -2, 0);
 	K056832_set_LayerOffset(1,  0, 0);
 	K056832_set_LayerOffset(2,  2, 0);
@@ -180,7 +183,7 @@ static int _gxcommoninitnosprites(void)
 
 static int _gxcommoninit(void)
 {
-	// (+ve values move objects to the right and -ve values move objects to the left)
+	/* (+ve values move objects to the right and -ve values move objects to the left) */
 	if (K055673_vh_start(REGION_GFX2, K055673_LAYOUT_GX, -26, -23, konamigx_type2_sprite_callback))
 	{
 		return 1;
@@ -206,8 +209,10 @@ VIDEO_START(konamigx_5bpp)
 
 	if (_gxcommoninit()) return 1;
 
-	/* here are some hand tuned per game scroll offsets to go with the per game visible areas,
-       i see no better way of doing this for now... */
+	/*
+	 * here are some hand tuned per game scroll offsets to go with the per game visible areas,
+	 * i see no better way of doing this for now...
+	 */
 
 	if (!strcmp(Machine->gamedrv->name,"tbyahhoo"))
 	{
@@ -293,7 +298,7 @@ VIDEO_START(le2)
 	if (_gxcommoninitnosprites()) return 1;
 
 	gx_invertlayersBC = 1;
-	konamigx_mixer_primode(-1); // swapped layer B and C priorities?
+	konamigx_mixer_primode(-1); /* swapped layer B and C priorities? */
 
 	return 0;
 }
@@ -470,7 +475,7 @@ VIDEO_UPDATE(konamigx)
 
 	if (gx_tilemode == 0)
 	{
-		// driver approximates tile update in mode 0 for speed
+		/* driver approximates tile update in mode 0 for speed */
 		unchained = K056832_get_LayerAssociation();
 		for (i=0; i<4; i++)
 		{
@@ -488,10 +493,10 @@ VIDEO_UPDATE(konamigx)
 	}
 	else
 	{
-		// K056832 does all the tracking in mode 1 for accuracy (Twinbee needs this)
+		/* K056832 does all the tracking in mode 1 for accuracy (Twinbee needs this) */
 	}
 
-	// sub2 is PSAC colorbase on GX
+	/* sub2 is PSAC colorbase on GX */
 	if (gx_rozenable)
 	{
 		last_psac_colorbase = psac_colorbase;
@@ -554,7 +559,9 @@ WRITE32_HANDLER( konamigx_palette2_w )
 	palette_set_color(offset,r,g,b);
 }
 
-// main monitor for type 3
+/**
+ * Main monitor for type 3
+ */
 WRITE32_HANDLER( konamigx_555_palette_w )
 {
 	COMBINE_DATA(&paletteram32[offset]);
@@ -566,7 +573,9 @@ WRITE32_HANDLER( konamigx_555_palette_w )
 		paletteram16_xRRRRRGGGGGBBBBB_word_w(offset*2+1, data, mem_mask);
 }
 
-// sub monitor for type 3
+/**
+ * Sub monitor for type 3
+ */
 WRITE32_HANDLER( konamigx_555_palette2_w )
 {
 	COMBINE_DATA(&gx_subpaletteram32[offset]);
@@ -594,7 +603,9 @@ WRITE32_HANDLER( konamigx_tilebank_w )
 		gx_tilebanks[offset*4+3] = data&0xff;
 }
 
-// type 1 RAM-based PSAC tilemap
+/**
+ * Type 1 RAM-based PSAC tilemap
+ */
 WRITE32_HANDLER(konamigx_t1_psacmap_w)
 {
 	COMBINE_DATA(&gx_psacram[offset]);
@@ -602,7 +613,9 @@ WRITE32_HANDLER(konamigx_t1_psacmap_w)
 	tilemap_mark_tile_dirty(gx_psac_tilemap2, offset/2);
 }
 
-// type 4 RAM-based PSAC tilemap
+/**
+ * Type 4 RAM-based PSAC tilemap
+ */
 WRITE32_HANDLER( konamigx_t4_psacmap_w )
 {
 	COMBINE_DATA(&gx_psacram[offset]);

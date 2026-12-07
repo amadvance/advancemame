@@ -1,229 +1,203 @@
 // license:BSD-3-Clause
 // copyright-holders:Howie Cohen, Yochizo
-/***************************************************************************
-
-
-Taito X-system
-
-driver by Richard Bush, Howie Cohen and Yochizo
-
-25th Nov 2003
-vidhrdw merged with vidhrdw/seta.c
-
-
-Supported games:
-----------------------------------------------------
- Name                    Company               Year
-  Superman                Taito Corp.           1988
-  Twin Hawk (World)       Taito Corp. Japan     1988
-  Twin Hawk (US)          Taito America Corp.   1988
-  Daisenpu (Japan)        Taito Corp.           1988
-  Balloon Brothers        East Technology Corp. 1990
-  Gigandes                East Technology Corp. 1989
-  Last Striker            East Technology Corp. 1989
-
-Please tell me the games worked on this board.
-
-
-Memory map:
-----------------------------------------------------
-  0x000000 - 0x07ffff : ROM
-  0x300000   ??
-  0x400000   ??
-  0x500000 - 0x50000f : Dipswitches a & b, 4 bits to each word
-  0x600000   ?? 0, 10, 0x4001, 0x4006
-  0x700000   ??
-  0x800000 - 0x800003 : sound chip
-  0x900000 - 0x900fff : c-chip shared RAM space
-  0xb00000 - 0xb00fff : palette RAM, words in the format xRRRRRGGGGGBBBBB
-  0xc00000   ??
-  0xd00000 - 0xd007ff : video attribute RAM
-      0000 - 03ff : sprite y coordinate
-      0400 - 07ff : tile x & y scroll
-  0xe00000 - 0xe00fff : object RAM bank 1
-      0000 - 03ff : sprite number (bit mask 0x3fff)
-                    sprite y flip (bit mask 0x4000)
-                    sprite x flip (bit mask 0x8000)
-      0400 - 07ff : sprite x coordinate (bit mask 0x1ff)
-                    sprite color (bit mask 0xf800)
-      0800 - 0bff : tile number (bit mask 0x3fff)
-                    tile y flip (bit mask 0x4000)
-                    tile x flip (bit mask 0x8000)
-      0c00 - 0fff : tile color (bit mask 0xf800)
-  0xe01000 - 0xe01fff : unused(?) portion of object RAM
-  0xe02000 - 0xe02fff : object RAM bank 2
-  0xe03000 - 0xe03fff : unused(?) portion of object RAM
-
-Interrupt:
-----------------------------------------------------
-  IRQ level 6 : Superman
-  IRQ level 2 : Daisenpu, Balloon Brothers, Gigandes
-
-Screen resolution:
-----------------------------------------------------
-  384 x 240   : Superman, Balloon Brothers, Gigandes
-  384 x 224   : Daisenpu
-
-Sound chip:
-----------------------------------------------------
-  YM2610 x 1   : Superman, Balloon Brothers, Gigandes
-  YM2151 x 1   : Daisenpu
-
-
-Gigandes
---------
-
-  - Gigandes has background tile glitches on the demo of cave
-    stage (the last one before it does demo of level 1 again).
-    It seems to be rapidly switching between two different
-    background layers. This may be because the game has put
-    different tiles in bank 0 and bank 1 (which alternate each
-    frame). The other strangeness is that the background is not
-    scrolling. So chances are the graphics chip emulation is
-    flawed.
-
-    When this cuts to hiscore screen there is flickering white
-    tilemap garbage beneath. These leftover tiles have not been
-    cleared from $e00800-bff (but they have been from $e02800).
-    So alternate 2 frames display the bank with garbage tiles and
-    the one without.
-
-    Probably some control register should be keeping the graphics
-    chip in the cleared bank, so the garbage is never visible.
-    Separate bank control for sprite / tile layers ?
-    Maybe this effect is also desired during the cave stage.
-
-
-TODO
-----
-
-  - Fix known problems
-  - Any other games that worked on this board?
-  - What is correct date for Ballbros? Two different ones
-    appear in this driver!
-
-
-Dumpers Notes
--------------
-
-Details of custom chip numbers on Superman would be welcome.
-
-Daisenpu
---------
-
-(c)1989 Toaplan/Taito
-Taito X System
-
-K1100443A MAIN PCB
-J1100188A X SYSTEM
-P0-051A
-
-CPU  : 68000 (Toshiba TMP68000N-8)
-Sound: Z80 (Sharp LH0080A)
-       YM2151+YM3012
-OSC  : 16.000MHz
-
-B87-01 (Mask ROMs, read as 27C4200)
-B87-02
-B87-03
-B87-04
-(These 4 images could be wrong)
-
-B87-05 (M5M27C101K) - Main PRG
-B87-06 (M5M27C101K) - Main PRG
-B87-07 (27C256) - Sound PRG
-
-This board uses SETA's custom chips.
-X1-001A, X1-002A, X1-004, X1-006, X1-007.
-Arkanoid II uses X1-001, X1-002, X1-003, X1-004.
-
-Control: 8-way Joystick + 2-buttons
-
-
-Gigandes
---------
-
-East Technology 1989
-
-P0-057A
-
-           68000-8    1  2  51832  3  4  51832
-
-6264                        16MHz
-5
-10                                       8
-11       TC0140SYT     X1-001A X1-002A   7
-                                         9
-YM2610                                   6
-        Z80A
-                     X1-004          X1-006
-                                     X1-007
-
-
-Balloon Brothers
-----------------
-
-East Technology 1992
-
-    68000-8    10A   51832           5A 51832
-
- 6264                  2063
- 8D                    2063                 SWB  SWA
- EAST-10                    16MHz
- EAST-11    Taito TC0140SYT
- YM2610                                             3
-          Z80A         SETA X1-001A SETA X1-002A
-
-                 SETA X1-004                        2
-                                                    1
-                                                    0
-
-
-Kyuukyoku no Striker
-East Technology/Taito, 1989
-
-This game runs on Seta hardware and also using one Taito custom chip.
-
-
-PCB Layout
-----------
-
-PO-057A
-|------------------------------- |
-|  YM2610    IC.18D  6264        |
-|YM3016                          |
-|    Z80  TCO140SYT        68000 |
-| X1-004  X1-001A          PE.9A |
-|J         X1-002A  6264   62256 |
-|A                  6264         |
-|M           16MHz         PO.4A |
-|M X1-007           DSW1   62256 |
-|A X1-006           DSW2         |
-|              M-8-3             |
-|M-8-5  M-8-4  M-8-2             |
-|              M-8-1             |
-|              M-8-0             |
-|--------------------------------|
-
-Notes:
-        All M-8-x ROMs are held on a plug-in sub-board.
-        The sub-board has printed on it "East Technology" and has PCB Number PO-046A
-
-         68000 clock: 8.000MHz
-           Z80 clock: 4.000MHz
-        YM2610 clock: 8.000MHz
-               Vsync: 58Hz
-               HSync: 15.22kHz
-
-
-C-Chip notes
-------------
-
-Superman seems to be the only game of the four with a c-chip. Daisenpu
-appears to use a simple input device with coin counter and lockout in
-its place. The East Technology games on this hardware follow Daisenpu.
-
-***************************************************************************/
+/*
+ * Taito X-system
+ *
+ * driver by Richard Bush, Howie Cohen and Yochizo
+ *
+ * 25th Nov 2003
+ * vidhrdw merged with vidhrdw/seta.c
+ *
+ * Supported games:
+ *  Name                    Company               Year
+ *   Superman                Taito Corp.           1988
+ *   Twin Hawk (World)       Taito Corp. Japan     1988
+ *   Twin Hawk (US)          Taito America Corp.   1988
+ *   Daisenpu (Japan)        Taito Corp.           1988
+ *   Balloon Brothers        East Technology Corp. 1990
+ *   Gigandes                East Technology Corp. 1989
+ *   Last Striker            East Technology Corp. 1989
+ *
+ * Please tell me the games worked on this board.
+ *
+ * Memory map:
+ *   0x000000 - 0x07ffff : ROM
+ *   0x300000   ??
+ *   0x400000   ??
+ *   0x500000 - 0x50000f : Dipswitches a & b, 4 bits to each word
+ *   0x600000   ?? 0, 10, 0x4001, 0x4006
+ *   0x700000   ??
+ *   0x800000 - 0x800003 : sound chip
+ *   0x900000 - 0x900fff : c-chip shared RAM space
+ *   0xb00000 - 0xb00fff : palette RAM, words in the format xRRRRRGGGGGBBBBB
+ *   0xc00000   ??
+ *   0xd00000 - 0xd007ff : video attribute RAM
+ *       0000 - 03ff : sprite y coordinate
+ *       0400 - 07ff : tile x & y scroll
+ *   0xe00000 - 0xe00fff : object RAM bank 1
+ *       0000 - 03ff : sprite number (bit mask 0x3fff)
+ *                     sprite y flip (bit mask 0x4000)
+ *                     sprite x flip (bit mask 0x8000)
+ *       0400 - 07ff : sprite x coordinate (bit mask 0x1ff)
+ *                     sprite color (bit mask 0xf800)
+ *       0800 - 0bff : tile number (bit mask 0x3fff)
+ *                     tile y flip (bit mask 0x4000)
+ *                     tile x flip (bit mask 0x8000)
+ *       0c00 - 0fff : tile color (bit mask 0xf800)
+ *   0xe01000 - 0xe01fff : unused(?) portion of object RAM
+ *   0xe02000 - 0xe02fff : object RAM bank 2
+ *   0xe03000 - 0xe03fff : unused(?) portion of object RAM
+ *
+ * Interrupt:
+ *   IRQ level 6 : Superman
+ *   IRQ level 2 : Daisenpu, Balloon Brothers, Gigandes
+ *
+ * Screen resolution:
+ *   384 x 240   : Superman, Balloon Brothers, Gigandes
+ *   384 x 224   : Daisenpu
+ *
+ * Sound chip:
+ *   YM2610 x 1   : Superman, Balloon Brothers, Gigandes
+ *   YM2151 x 1   : Daisenpu
+ *
+ * Gigandes
+ *
+ *   - Gigandes has background tile glitches on the demo of cave
+ *     stage (the last one before it does demo of level 1 again).
+ *     It seems to be rapidly switching between two different
+ *     background layers. This may be because the game has put
+ *     different tiles in bank 0 and bank 1 (which alternate each
+ *     frame). The other strangeness is that the background is not
+ *     scrolling. So chances are the graphics chip emulation is
+ *     flawed.
+ *
+ *     When this cuts to hiscore screen there is flickering white
+ *     tilemap garbage beneath. These leftover tiles have not been
+ *     cleared from $e00800-bff (but they have been from $e02800).
+ *     So alternate 2 frames display the bank with garbage tiles and
+ *     the one without.
+ *
+ *     Probably some control register should be keeping the graphics
+ *     chip in the cleared bank, so the garbage is never visible.
+ *     Separate bank control for sprite / tile layers ?
+ *     Maybe this effect is also desired during the cave stage.
+ *
+ * TODO
+ *
+ *   - Fix known problems
+ *   - Any other games that worked on this board?
+ *   - What is correct date for Ballbros? Two different ones
+ *     appear in this driver!
+ *
+ * Dumpers Notes
+ *
+ * Details of custom chip numbers on Superman would be welcome.
+ *
+ * Daisenpu
+ *
+ * (c)1989 Toaplan/Taito
+ * Taito X System
+ *
+ * K1100443A MAIN PCB
+ * J1100188A X SYSTEM
+ * P0-051A
+ *
+ * CPU  : 68000 (Toshiba TMP68000N-8)
+ * Sound: Z80 (Sharp LH0080A)
+ *        YM2151+YM3012
+ * OSC  : 16.000MHz
+ *
+ * B87-01 (Mask ROMs, read as 27C4200)
+ * B87-02
+ * B87-03
+ * B87-04
+ * (These 4 images could be wrong)
+ *
+ * B87-05 (M5M27C101K) - Main PRG
+ * B87-06 (M5M27C101K) - Main PRG
+ * B87-07 (27C256) - Sound PRG
+ *
+ * This board uses SETA's custom chips.
+ * X1-001A, X1-002A, X1-004, X1-006, X1-007.
+ * Arkanoid II uses X1-001, X1-002, X1-003, X1-004.
+ *
+ * Control: 8-way Joystick + 2-buttons
+ *
+ * Gigandes
+ *
+ * East Technology 1989
+ *
+ * P0-057A
+ *
+ *            68000-8    1  2  51832  3  4  51832
+ *
+ * 6264                        16MHz
+ * 5
+ * 10                                       8
+ * 11       TC0140SYT     X1-001A X1-002A   7
+ *                                          9
+ * YM2610                                   6
+ *         Z80A
+ *                      X1-004          X1-006
+ *                                      X1-007
+ *
+ * Balloon Brothers
+ *
+ * East Technology 1992
+ *
+ *     68000-8    10A   51832           5A 51832
+ *
+ *  6264                  2063
+ *  8D                    2063                 SWB  SWA
+ *  EAST-10                    16MHz
+ *  EAST-11    Taito TC0140SYT
+ *  YM2610                                             3
+ *           Z80A         SETA X1-001A SETA X1-002A
+ *
+ *                  SETA X1-004                        2
+ *                                                     1
+ *                                                     0
+ *
+ * Kyuukyoku no Striker
+ * East Technology/Taito, 1989
+ *
+ * This game runs on Seta hardware and also using one Taito custom chip.
+ *
+ * PCB Layout
+ *
+ * PO-057A
+ * |------------------------------- |
+ * |  YM2610    IC.18D  6264        |
+ * |YM3016                          |
+ * |    Z80  TCO140SYT        68000 |
+ * | X1-004  X1-001A          PE.9A |
+ * |J         X1-002A  6264   62256 |
+ * |A                  6264         |
+ * |M           16MHz         PO.4A |
+ * |M X1-007           DSW1   62256 |
+ * |A X1-006           DSW2         |
+ * |              M-8-3             |
+ * |M-8-5  M-8-4  M-8-2             |
+ * |              M-8-1             |
+ * |              M-8-0             |
+ * |--------------------------------|
+ *
+ * Notes:
+ *         All M-8-x ROMs are held on a plug-in sub-board.
+ *         The sub-board has printed on it "East Technology" and has PCB Number PO-046A
+ *
+ *          68000 clock: 8.000MHz
+ *            Z80 clock: 4.000MHz
+ *         YM2610 clock: 8.000MHz
+ *                Vsync: 58Hz
+ *                HSync: 15.22kHz
+ *
+ * C-Chip notes
+ *
+ * Superman seems to be the only game of the four with a c-chip. Daisenpu
+ * appears to use a simple input device with coin counter and lockout in
+ * its place. The East Technology games on this hardware follow Daisenpu.
+ */
 
 #include "driver.h"
 #include "sndhrdw/taitosnd.h"
@@ -306,8 +280,6 @@ static WRITE16_HANDLER( kyustrkr_input_w )
 }
 
 
-/**************************************************************************/
-
 static INT32 banknum = -1;
 
 static void reset_sound_region(void)
@@ -321,8 +293,6 @@ static WRITE8_HANDLER( sound_bankswitch_w )
 	reset_sound_region();
 }
 
-
-/**************************************************************************/
 
 static ADDRESS_MAP_START( superman_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM)
@@ -345,8 +315,8 @@ static ADDRESS_MAP_START( superman_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x800002, 0x800003) AM_WRITE(taitosound_comm16_lsb_w)
 	AM_RANGE(0x900000, 0x900fff) AM_WRITE(cchip1_word_w)
 	AM_RANGE(0xb00000, 0xb00fff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16)
-	AM_RANGE(0xd00000, 0xd007ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16	)	// Sprites Y
-	AM_RANGE(0xe00000, 0xe03fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16_2	)	// Sprites Code + X + Attr
+	AM_RANGE(0xd00000, 0xd007ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16	)	/* Sprites Y */
+	AM_RANGE(0xe00000, 0xe03fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16_2	)	/* Sprites Code + X + Attr */
 	AM_RANGE(0xf00000, 0xf03fff) AM_WRITE(MWA16_RAM)			/* Main RAM */
 ADDRESS_MAP_END
 
@@ -364,14 +334,12 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( daisenpu_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM)
-//  AM_RANGE(0x400000, 0x400001) AM_WRITE(MWA16_NOP)    /* written each frame at $2ac, values change */
-//  AM_RANGE(0x600000, 0x600001) AM_WRITE(MWA16_NOP)    /* written each frame at $2a2, values change */
 	AM_RANGE(0x800000, 0x800001) AM_WRITE(taitosound_port16_lsb_w)
 	AM_RANGE(0x800002, 0x800003) AM_WRITE(taitosound_comm16_lsb_w)
 	AM_RANGE(0x900000, 0x90000f) AM_WRITE(daisenpu_input_w)
 	AM_RANGE(0xb00000, 0xb00fff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16)
-	AM_RANGE(0xd00000, 0xd007ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16	)	// Sprites Y
-	AM_RANGE(0xe00000, 0xe03fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16_2	)	// Sprites Code + X + Attr
+	AM_RANGE(0xd00000, 0xd007ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16	)	/* Sprites Y */
+	AM_RANGE(0xe00000, 0xe03fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16_2	)	/* Sprites Code + X + Attr */
 	AM_RANGE(0xf00000, 0xf03fff) AM_WRITE(MWA16_RAM)			/* Main RAM */
 ADDRESS_MAP_END
 
@@ -395,8 +363,8 @@ static ADDRESS_MAP_START( gigandes_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x800002, 0x800003) AM_WRITE(taitosound_comm16_lsb_w)
 	AM_RANGE(0x900000, 0x90000f) AM_WRITE(daisenpu_input_w)
 	AM_RANGE(0xb00000, 0xb00fff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16)
-	AM_RANGE(0xd00000, 0xd007ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16	)	// Sprites Y
-	AM_RANGE(0xe00000, 0xe03fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16_2	)	// Sprites Code + X + Attr
+	AM_RANGE(0xd00000, 0xd007ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16	)	/* Sprites Y */
+	AM_RANGE(0xe00000, 0xe03fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16_2	)	/* Sprites Code + X + Attr */
 	AM_RANGE(0xf00000, 0xf03fff) AM_WRITE(MWA16_RAM)			/* Main RAM */
 ADDRESS_MAP_END
 
@@ -420,13 +388,11 @@ static ADDRESS_MAP_START( ballbros_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x800002, 0x800003) AM_WRITE(taitosound_comm16_lsb_w)
 	AM_RANGE(0x900000, 0x90000f) AM_WRITE(daisenpu_input_w)
 	AM_RANGE(0xb00000, 0xb00fff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16)
-	AM_RANGE(0xd00000, 0xd007ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16	)	// Sprites Y
-	AM_RANGE(0xe00000, 0xe03fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16_2	)	// Sprites Code + X + Attr
+	AM_RANGE(0xd00000, 0xd007ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16	)	/* Sprites Y */
+	AM_RANGE(0xe00000, 0xe03fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16_2	)	/* Sprites Code + X + Attr */
 	AM_RANGE(0xf00000, 0xf03fff) AM_WRITE(MWA16_RAM)			/* Main RAM */
 ADDRESS_MAP_END
 
-
-/**************************************************************************/
 
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_READ(MRA8_ROM)
@@ -508,8 +474,6 @@ static ADDRESS_MAP_START( ballbros_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-/**************************************************************************/
-
 #define TAITO_COINAGE_JAPAN_8 \
 	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Coin_A ) ) \
 	PORT_DIPSETTING(    0x10, DEF_STR( 2C_1C ) ) \
@@ -558,7 +522,7 @@ INPUT_PORTS_START( taitox )
 	PORT_DIPNAME( 0x08, 0x00, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	// Coinage depends on territory, so leave it blank here
+	/* Coinage depends on territory, so leave it blank here */
 	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -578,8 +542,10 @@ INPUT_PORTS_START( taitox )
 	PORT_DIPSETTING(    0x03, DEF_STR( Normal ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( Hard ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )
-	// Bonus_Life and Lives dips vary between games and
-	// even territories (twinhawk), so leave them blank here
+	/*
+	 * Bonus_Life and Lives dips vary between games and
+	 * even territories (twinhawk), so leave them blank here
+	 */
 	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -633,9 +599,11 @@ INPUT_PORTS_START( superman )
 	TAITO_COINAGE_WORLD_8
 
 	PORT_MODIFY("DSWB")
-	// It seems that there are no Bonus_Life dips
-	// You get always bonus at 50k, 150k, 300k,
-	// 450k and 600k, no matter the values of bit 2 and 3
+	/*
+	 * It seems that there are no Bonus_Life dips
+	 * You get always bonus at 50k, 150k, 300k,
+	 * 450k and 600k, no matter the values of bit 2 and 3
+	 */
 	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Lives ) )
 	PORT_DIPSETTING(    0x20, "2" )
 	PORT_DIPSETTING(    0x30, "3" )
@@ -643,10 +611,10 @@ INPUT_PORTS_START( superman )
 	PORT_DIPSETTING(    0x00, "5" )
 
 	PORT_MODIFY("IN0")
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNUSED )	// only two buttons
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNUSED )	/* only two buttons */
 
 	PORT_MODIFY("IN1")
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNUSED )	// only two buttons
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNUSED )	/* only two buttons */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( suprmanj )
@@ -713,7 +681,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( easttech )
 	PORT_INCLUDE( taitox )
 
-	// dips are totally different from the Taito games
+	/* dips are totally different from the Taito games */
 	PORT_MODIFY("DSWA")
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( 2C_1C ))
@@ -787,7 +755,7 @@ INPUT_PORTS_START( kyustrkr )
 	PORT_INCLUDE( easttech )
 
 	PORT_MODIFY("DSWA")
-	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unknown ) )	// Free play in test mode, does not work
+	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unknown ) )	/* Free play in test mode, does not work */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
@@ -797,8 +765,6 @@ INPUT_PORTS_START( kyustrkr )
 	PORT_DIPSETTING(    0x40, DEF_STR( Japanese ) )
 INPUT_PORTS_END
 
-
-/**************************************************************************/
 
 #define NUM_TILES 16384
 static const gfx_layout tilelayout =
@@ -843,9 +809,9 @@ static const gfx_decode ballbros_gfxdecodeinfo[] =
 };
 
 
-/**************************************************************************/
-
-/* handler called by the YM2610 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the YM2610 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int irq)
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -877,8 +843,6 @@ MACHINE_START( taitox )
 	state_save_register_func_postload(reset_sound_region);
 	return 0;
 }
-
-/**************************************************************************/
 
 static MACHINE_DRIVER_START( superman )
 
@@ -1024,12 +988,6 @@ static MACHINE_DRIVER_START( ballbros )
 	MDRV_SOUND_ROUTE(2, "right", 1.0)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( superman )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )     /* 512k for 68000 code */

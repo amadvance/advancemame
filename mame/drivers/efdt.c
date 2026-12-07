@@ -1,9 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:ElSemi, Roberto Fresca
 /*
-  El Fin Del Tiempo, Niemer S.A., 1981.
-  Z80A, F6802P, two AY-3-8910s, 18.432 MHz and 14.318 MHz crystals.
-*/
+ * El Fin Del Tiempo, Niemer S.A., 1981.
+ * Z80A, F6802P, two AY-3-8910s, 18.432 MHz and 14.318 MHz crystals.
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"

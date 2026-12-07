@@ -1,12 +1,12 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller
-/******************************************************************************
-    Atari 400/800
-
-    MESS Driver
-
-	Juergen Buchmueller, June 1998
-******************************************************************************/
+/*
+ * Atari 400/800
+ *
+ * MESS Driver
+ *
+ * Juergen Buchmueller, June 1998
+ */
 
 #include "driver.h"
 #include "cpu/m6502/m6502.h"
@@ -15,194 +15,194 @@
 #include "sound/pokey.h"
 #include "inputx.h"
 
-/******************************************************************************
-    Atari 800 memory map (preliminary)
-
-    ***************** read access *******************
-    range     short   description
-	0000-9FFF RAM	  main memory
-	A000-BFFF RAM/ROM RAM or (banked) ROM cartridges
-    C000-CFFF ROM     unused or monitor ROM
-
-    ********* GTIA    ********************************
-    
-	D000      m0pf    missile 0 playfield collisions
-    D001      m1pf    missile 1 playfield collisions
-    D002      m2pf    missile 2 playfield collisions
-    D003      m3pf    missile 3 playfield collisions
-    D004      p0pf    player 0 playfield collisions
-    D005      p1pf    player 1 playfield collisions
-    D006      p2pf    player 2 playfield collisions
-    D007      p3pf    player 3 playfield collisions
-    D008      m0pl    missile 0 player collisions
-    D009      m1pl    missile 1 player collisions
-    D00A      m2pl    missile 2 player collisions
-    D00B      m3pl    missile 3 player collisions
-    D00C      p0pl    player 0 player collisions
-    D00D      p1pl    player 1 player collisions
-    D00E      p2pl    player 2 player collisions
-    D00F      p3pl    player 3 player collisions
-    D010      but0    button stick 0
-    D011      but1    button stick 1
-    D012      but2    button stick 2
-    D013      but3    button stick 3
-	D014	  xff	  unused
-	D015	  xff	  unused
-	D016	  xff	  unused
-	D017	  xff	  unused
-	D018	  xff	  unused
-	D019	  xff	  unused
-	D01A	  xff	  unused
-	D01B	  xff	  unused
-	D01C	  xff	  unused
-	D01D	  xff	  unused
-	D01E	  xff	  unused
-    D01F      cons    console keys
-    D020-D0FF repeated 7 times
-
-    D100-D1FF xff
-
-	********* POKEY   ********************************
-    D200      pot0    paddle 0
-    D201      pot1    paddle 1
-    D202      pot2    paddle 2
-    D203      pot3    paddle 3
-    D204      pot4    paddle 4
-    D205      pot5    paddle 5
-    D206      pot6    paddle 6
-    D207      pot7    paddle 7
-    D208      potb    all paddles
-    D209      kbcode  keyboard scan code
-    D20A      random  random number generator
-	D20B	  xff	  unused
-	D20C	  xff	  unused
-    D20D      serin   serial input
-    D20E      irqst   IRQ status
-    D20F      skstat  sk status
-    D210-D2FF repeated 15 times
-
-	********* PIO	  ********************************
-    D300      porta   read pio port A
-    D301      portb   read pio port B
-    D302      pactl   read pio port A control
-    D303      pbctl   read pio port B control
-    D304-D3FF repeated 63 times
-
-	********* ANTIC   ********************************
-	D400	  xff	  unused
-	D401	  xff	  unused
-	D402	  xff	  unused
-	D403	  xff	  unused
-	D404	  xff	  unused
-	D405	  xff	  unused
-	D406	  xff	  unused
-	D407	  xff	  unused
-	D408	  xff	  unused
-	D409	  xff	  unused
-	D40A	  xff	  unused
-    D40B      vcount  vertical (scanline) counter
-    D40C      penh    light pen horizontal pos
-    D40D      penv    light pen vertical pos
-	D40E	  xff	  unused
-    D40F      nmist   NMI status
-
-    D500-D7FF xff     unused memory
-
-    D800-DFFF ROM     floating point ROM
-    E000-FFFF ROM     bios ROM
-
-    ***************** write access *******************
-    range     short   description
-	0000-9FFF RAM	  main memory
-	A000-BFFF RAM/ROM RAM or (banked) ROM
-	C000-CFFF ROM	  unused or monitor ROM
-
-    ********* GTIA    ********************************
-    D000      hposp0  player 0 horz position
-    D001      hposp1  player 1 horz position
-    D002      hposp2  player 2 horz position
-    D003      hposp3  player 3 horz position
-    D004      hposm0  missile 0 horz position
-    D005      hposm1  missile 0 horz position
-    D006      hposm2  missile 0 horz position
-    D007      hposm3  missile 0 horz position
-    D008      sizep0  size player 0
-    D009      sizep1  size player 0
-    D00A      sizep2  size player 0
-    D00B      sizep3  size player 0
-    D00C      sizem   size missiles
-    D00D      grafp0  graphics data for player 0
-    D00E      grafp1  graphics data for player 1
-    D00F      grafp2  graphics data for player 2
-    D010      grafp3  graphics data for player 3
-    D011      grafm   graphics data for missiles
-    D012      colpm0  color for player/missile 0
-    D013      colpm1  color for player/missile 1
-    D014      colpm2  color for player/missile 2
-    D015      colpm3  color for player/missile 3
-    D016      colpf0  color 0 playfield
-    D017      colpf1  color 1 playfield
-    D018      colpf2  color 2 playfield
-    D019      colpf3  color 3 playfield
-    D01A      colbk   background playfield
-    D01B      prior   priority select
-    D01C      vdelay  delay until vertical retrace
-    D01D      gractl  graphics control
-    D01E      hitclr  clear collisions
-    D01F      wcons   write console (speaker)
-    D020-D0FF repeated 7 times
-
-	D100-D1FF xff	  unused
-
-	********* POKEY   ********************************
-    D200      audf1   frequency audio chan #1
-	D201	  audc1   control audio chan #1
-	D202	  audf2   frequency audio chan #2
-	D203	  audc2   control audio chan #2
-	D204	  audf3   frequency audio chan #3
-	D205	  audc3   control audio chan #3
-	D206	  audf4   frequency audio chan #4
-	D207	  audc4   control audio chan #4
-    D208      audctl  audio control
-    D209      stimer  start timer
-    D20A      skres   sk reset
-    D20B      potgo   start pot AD conversion
-	D20C	  xff	  unused
-    D20D      serout  serial output
-    D20E      irqen   IRQ enable
-    D20F      skctl   sk control
-    D210-D2FF repeated 15 times
-
-	********* PIO	  ********************************
-    D300      porta   write pio port A (output or mask)
-	D301	  portb   write pio port B (output or mask)
-    D302      pactl   write pio port A control
-    D303      pbctl   write pio port B control
-	D304-D3FF		  repeated
-
-	********* ANTIC   ********************************
-    D400      dmactl  write DMA control
-    D401      chactl  write character control
-    D402      dlistl  write display list lo
-    D403      dlisth  write display list hi
-    D404      hscrol  write horz scroll
-    D405      vscrol  write vert scroll
-	D406	  xff	  unused
-    D407      pmbash  player/missile base addr hi
-	D408	  xff	  unused
-    D409      chbash  character generator base addr hi
-    D40A      wsync   wait for hsync
-	D40B	  xff	  unused
-	D40C	  xff	  unused
-	D40D	  xff	  unused
-	D40E	  nmien   NMI enable
-    D40F      nmires  NMI reset
-
-    D500-D7FF xff     unused memory
-
-	D800-DFFF ROM	  floating point ROM
-	E000-FFFF ROM	  BIOS ROM
-******************************************************************************/
+/*
+ * Atari 800 memory map (preliminary)
+ *
+ * read access
+ * range     short   description
+ * 0000-9FFF RAM     main memory
+ * A000-BFFF RAM/ROM RAM or (banked) ROM cartridges
+ * C000-CFFF ROM     unused or monitor ROM
+ *
+ * GTIA
+ *
+ * D000      m0pf    missile 0 playfield collisions
+ * D001      m1pf    missile 1 playfield collisions
+ * D002      m2pf    missile 2 playfield collisions
+ * D003      m3pf    missile 3 playfield collisions
+ * D004      p0pf    player 0 playfield collisions
+ * D005      p1pf    player 1 playfield collisions
+ * D006      p2pf    player 2 playfield collisions
+ * D007      p3pf    player 3 playfield collisions
+ * D008      m0pl    missile 0 player collisions
+ * D009      m1pl    missile 1 player collisions
+ * D00A      m2pl    missile 2 player collisions
+ * D00B      m3pl    missile 3 player collisions
+ * D00C      p0pl    player 0 player collisions
+ * D00D      p1pl    player 1 player collisions
+ * D00E      p2pl    player 2 player collisions
+ * D00F      p3pl    player 3 player collisions
+ * D010      but0    button stick 0
+ * D011      but1    button stick 1
+ * D012      but2    button stick 2
+ * D013      but3    button stick 3
+ * D014      xff     unused
+ * D015      xff     unused
+ * D016      xff     unused
+ * D017      xff     unused
+ * D018      xff     unused
+ * D019      xff     unused
+ * D01A      xff     unused
+ * D01B      xff     unused
+ * D01C      xff     unused
+ * D01D      xff     unused
+ * D01E      xff     unused
+ * D01F      cons    console keys
+ * D020-D0FF repeated 7 times
+ *
+ * D100-D1FF xff
+ *
+ * POKEY
+ * D200      pot0    paddle 0
+ * D201      pot1    paddle 1
+ * D202      pot2    paddle 2
+ * D203      pot3    paddle 3
+ * D204      pot4    paddle 4
+ * D205      pot5    paddle 5
+ * D206      pot6    paddle 6
+ * D207      pot7    paddle 7
+ * D208      potb    all paddles
+ * D209      kbcode  keyboard scan code
+ * D20A      random  random number generator
+ * D20B      xff     unused
+ * D20C      xff     unused
+ * D20D      serin   serial input
+ * D20E      irqst   IRQ status
+ * D20F      skstat  sk status
+ * D210-D2FF repeated 15 times
+ *
+ * PIO
+ * D300      porta   read pio port A
+ * D301      portb   read pio port B
+ * D302      pactl   read pio port A control
+ * D303      pbctl   read pio port B control
+ * D304-D3FF repeated 63 times
+ *
+ * ANTIC
+ * D400      xff     unused
+ * D401      xff     unused
+ * D402      xff     unused
+ * D403      xff     unused
+ * D404      xff     unused
+ * D405      xff     unused
+ * D406      xff     unused
+ * D407      xff     unused
+ * D408      xff     unused
+ * D409      xff     unused
+ * D40A      xff     unused
+ * D40B      vcount  vertical (scanline) counter
+ * D40C      penh    light pen horizontal pos
+ * D40D      penv    light pen vertical pos
+ * D40E      xff     unused
+ * D40F      nmist   NMI status
+ *
+ * D500-D7FF xff     unused memory
+ *
+ * D800-DFFF ROM     floating point ROM
+ * E000-FFFF ROM     bios ROM
+ *
+ * write access
+ * range     short   description
+ * 0000-9FFF RAM     main memory
+ * A000-BFFF RAM/ROM RAM or (banked) ROM
+ * C000-CFFF ROM     unused or monitor ROM
+ *
+ * GTIA
+ * D000      hposp0  player 0 horz position
+ * D001      hposp1  player 1 horz position
+ * D002      hposp2  player 2 horz position
+ * D003      hposp3  player 3 horz position
+ * D004      hposm0  missile 0 horz position
+ * D005      hposm1  missile 0 horz position
+ * D006      hposm2  missile 0 horz position
+ * D007      hposm3  missile 0 horz position
+ * D008      sizep0  size player 0
+ * D009      sizep1  size player 0
+ * D00A      sizep2  size player 0
+ * D00B      sizep3  size player 0
+ * D00C      sizem   size missiles
+ * D00D      grafp0  graphics data for player 0
+ * D00E      grafp1  graphics data for player 1
+ * D00F      grafp2  graphics data for player 2
+ * D010      grafp3  graphics data for player 3
+ * D011      grafm   graphics data for missiles
+ * D012      colpm0  color for player/missile 0
+ * D013      colpm1  color for player/missile 1
+ * D014      colpm2  color for player/missile 2
+ * D015      colpm3  color for player/missile 3
+ * D016      colpf0  color 0 playfield
+ * D017      colpf1  color 1 playfield
+ * D018      colpf2  color 2 playfield
+ * D019      colpf3  color 3 playfield
+ * D01A      colbk   background playfield
+ * D01B      prior   priority select
+ * D01C      vdelay  delay until vertical retrace
+ * D01D      gractl  graphics control
+ * D01E      hitclr  clear collisions
+ * D01F      wcons   write console (speaker)
+ * D020-D0FF repeated 7 times
+ *
+ * D100-D1FF xff     unused
+ *
+ * POKEY
+ * D200      audf1   frequency audio chan #1
+ * D201      audc1   control audio chan #1
+ * D202      audf2   frequency audio chan #2
+ * D203      audc2   control audio chan #2
+ * D204      audf3   frequency audio chan #3
+ * D205      audc3   control audio chan #3
+ * D206      audf4   frequency audio chan #4
+ * D207      audc4   control audio chan #4
+ * D208      audctl  audio control
+ * D209      stimer  start timer
+ * D20A      skres   sk reset
+ * D20B      potgo   start pot AD conversion
+ * D20C      xff     unused
+ * D20D      serout  serial output
+ * D20E      irqen   IRQ enable
+ * D20F      skctl   sk control
+ * D210-D2FF repeated 15 times
+ *
+ * PIO
+ * D300      porta   write pio port A (output or mask)
+ * D301      portb   write pio port B (output or mask)
+ * D302      pactl   write pio port A control
+ * D303      pbctl   write pio port B control
+ * D304-D3FF         repeated
+ *
+ * ANTIC
+ * D400      dmactl  write DMA control
+ * D401      chactl  write character control
+ * D402      dlistl  write display list lo
+ * D403      dlisth  write display list hi
+ * D404      hscrol  write horz scroll
+ * D405      vscrol  write vert scroll
+ * D406      xff     unused
+ * D407      pmbash  player/missile base addr hi
+ * D408      xff     unused
+ * D409      chbash  character generator base addr hi
+ * D40A      wsync   wait for hsync
+ * D40B      xff     unused
+ * D40C      xff     unused
+ * D40D      xff     unused
+ * D40E      nmien   NMI enable
+ * D40F      nmires  NMI reset
+ *
+ * D500-D7FF xff     unused memory
+ *
+ * D800-DFFF ROM     floating point ROM
+ * E000-FFFF ROM     BIOS ROM
+ */
 
 static ADDRESS_MAP_START(a400_mem, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x9fff) AM_NOP	/* RAM installed at runtime */
@@ -569,25 +569,24 @@ INPUT_PORTS_START( a5200 )
 	PORT_BIT(0x40, 0x40, IPT_BUTTON2) PORT_PLAYER(3)
     PORT_BIT(0x80, 0x80, IPT_BUTTON2) PORT_PLAYER(4)
 
-	/* KBCODE						   */
-	/* Key	   bits    Keypad code	   */
-	/* -------------------			   */
-	/* none    0000    $FF			   */
-	/* #	   0001    $0B			   */
-	/* 0	   0010    $00			   */
-	/* *	   0011    $0A			   */
-	/* Reset   0100    $0E			   */
-	/* 9	   0101    $09			   */
-	/* 8	   0110    $08			   */
-	/* 7	   0111    $07			   */
-	/* Pause   1000    $0D			   */
-	/* 6	   1001    $06			   */
-	/* 5	   1010    $05			   */
-	/* 4	   1011    $04			   */
-	/* Start   1100    $0C			   */
-	/* 3	   1101    $03			   */
-	/* 2	   1110    $02			   */
-	/* 1	   1111    $01			   */
+	/* KBCODE */
+	/* Key	   bits    Keypad code */
+	/* none    0000    $FF */
+	/* #	   0001    $0B */
+	/* 0	   0010    $00 */
+	/* *	   0011    $0A */
+	/* Reset   0100    $0E */
+	/* 9	   0101    $09 */
+	/* 8	   0110    $08 */
+	/* 7	   0111    $07 */
+	/* Pause   1000    $0D */
+	/* 6	   1001    $06 */
+	/* 5	   1010    $05 */
+	/* 4	   1011    $04 */
+	/* Start   1100    $0C */
+	/* 3	   1101    $03 */
+	/* 2	   1110    $02 */
+	/* 1	   1111    $01 */
 
     PORT_START  /* IN4 keypad */
 	PORT_BIT(0x0001, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME("(Break)") PORT_CODE(KEYCODE_PAUSE)
@@ -747,7 +746,9 @@ static unsigned short atari_colortable[] =
 	0xf0,0xf1,0xf2,0xf3,0xf4,0xf5,0xf6,0xf7,0xf8,0xf9,0xfa,0xfb,0xfc,0xfd,0xfe,0xff
 };
 
-/* Initialise the palette */
+/**
+ * Initialise the palette
+ */
 static PALETTE_INIT( atari )
 {
 	palette_set_colors(0, atari_palette, sizeof(atari_palette) / 3);
@@ -928,17 +929,17 @@ static void atari_floppy_getinfo(const device_class *devclass, UINT32 state, uni
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_FLOPPY; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 1; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 1; break;
 		case DEVINFO_INT_COUNT:							info->i = 4; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_a800_floppy; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "atr,dsk,xfd"); break;
 	}
 }
@@ -952,14 +953,14 @@ static void a400_cartslot_getinfo(const device_class *devclass, UINT32 state, un
 	/* cartslot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_a800_cart; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_a800_cart; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "rom,bin"); break;
 
 		default:										cartslot_device_getinfo(devclass, state, info); break;
@@ -977,14 +978,14 @@ static void a800_cartslot_getinfo(const device_class *devclass, UINT32 state, un
 	/* cartslot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 2; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_a800_cart; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_a800_cart; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "rom,bin"); break;
 
 		default:										cartslot_device_getinfo(devclass, state, info); break;
@@ -1002,14 +1003,14 @@ static void a5200_cartslot_getinfo(const device_class *devclass, UINT32 state, u
 	/* cartslot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_a5200_cart; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_a5200_cart; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "rom,bin,a52"); break;
 
 		default:										cartslot_device_getinfo(devclass, state, info); break;
@@ -1021,13 +1022,7 @@ SYSTEM_CONFIG_START(a5200)
 	CONFIG_DEVICE(a5200_cartslot_getinfo)
 SYSTEM_CONFIG_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
-/*     YEAR  NAME      PARENT    COMPAT	MACHINE		INPUT    INIT	CONFIG	COMPANY   FULLNAME */
+/* YEAR  NAME      PARENT    COMPAT	MACHINE		INPUT    INIT	CONFIG	COMPANY   FULLNAME */
 COMP ( 1979, a400,	   0,		 0,		a400,		a800,	 atari, a400,	"Atari",  "Atari 400 (NTSC)" , 0)
 COMP ( 1979, a400pal,  a400,	 0,		a400pal,	a800,	 atari, a400,	"Atari",  "Atari 400 (PAL)" , 0)
 COMP ( 1979, a800,	   0,		 0,		a800,		a800,	 atari, a800,	"Atari",  "Atari 800 (NTSC)" , 0)

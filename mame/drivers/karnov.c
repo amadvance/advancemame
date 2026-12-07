@@ -1,43 +1,39 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-    Karnov (USA version)                   (c) 1987 Data East USA
-    Karnov (Japanese version)              (c) 1987 Data East Corporation
-    Wonder Planet (Japanese version)       (c) 1987 Data East Corporation
-    Chelnov (World version)                (c) 1987 Data East Corporation
-    Chelnov (USA version)                  (c) 1988 Data East USA
-    Chelnov (Japanese version)             (c) 1987 Data East Corporation
-
-
-    Emulation by Bryan McPhail, mish@tendril.co.uk
-
-
-    NOTE!  Karnov USA & Karnov Japan sets have different gameplay!
-      and Chelnov USA & Chelnov Japan sets have different gameplay!
-
-    These games use a 68000 main processor with a 6502, YM2203C and YM3526 for
-    sound.  Karnov was a major pain to get going because of the
-    'protection' on the main player sprite, probably connected to the Intel
-    microcontroller on the board.  The game is very sensitive to the wrong values
-    at the input ports...
-
-    There is another Karnov rom set - a bootleg version of the Japanese roms with
-    the Data East copyright removed - not supported because the original Japanese
-    roms work fine.
-
-    One of the two color PROMs for chelnov and chelnoj is different; one is most
-    likely a bad read, but I don't know which one.
-
-    Thanks to Oliver Stabel <stabel@rhein-neckar.netsurf.de> for confirming some
-    of the sprite & control information :)
-
-    Cheats:
-
-    Karnov - put 0x30 at 0x60201 to skip a level
-    Chelnov - level number at 0x60189 - enter a value at cartoon intro
-
-*******************************************************************************/
+/*
+ * Karnov (USA version)                   (c) 1987 Data East USA
+ * Karnov (Japanese version)              (c) 1987 Data East Corporation
+ * Wonder Planet (Japanese version)       (c) 1987 Data East Corporation
+ * Chelnov (World version)                (c) 1987 Data East Corporation
+ * Chelnov (USA version)                  (c) 1988 Data East USA
+ * Chelnov (Japanese version)             (c) 1987 Data East Corporation
+ *
+ * Emulation by Bryan McPhail, mish@tendril.co.uk
+ *
+ * NOTE!  Karnov USA & Karnov Japan sets have different gameplay!
+ *   and Chelnov USA & Chelnov Japan sets have different gameplay!
+ *
+ * These games use a 68000 main processor with a 6502, YM2203C and YM3526 for
+ * sound.  Karnov was a major pain to get going because of the
+ * 'protection' on the main player sprite, probably connected to the Intel
+ * microcontroller on the board.  The game is very sensitive to the wrong values
+ * at the input ports...
+ *
+ * There is another Karnov rom set - a bootleg version of the Japanese roms with
+ * the Data East copyright removed - not supported because the original Japanese
+ * roms work fine.
+ *
+ * One of the two color PROMs for chelnov and chelnoj is different; one is most
+ * likely a bad read, but I don't know which one.
+ *
+ * Thanks to Oliver Stabel <stabel@rhein-neckar.netsurf.de> for confirming some
+ * of the sprite & control information :)
+ *
+ * Cheats:
+ *
+ * Karnov - put 0x30 at 0x60201 to skip a level
+ * Chelnov - level number at 0x60189 - enter a value at cartoon intro
+ */
 
 #include "driver.h"
 #include "sound/2203intf.h"
@@ -59,9 +55,9 @@ static UINT16 *karnov_ram;
 extern UINT16 karnov_scroll[2], *karnov_pf_data;
 static int microcontroller_id,coin_mask;
 
-/******************************************************************************/
-
-/* Emulation of the protected microcontroller - for coins & general protection */
+/**
+ * Emulation of the protected microcontroller - for coins & general protection
+ */
 static void karnov_i8751_w(int data)
 {
 	/* Pending coin operations may cause protection commands to be queued */
@@ -103,10 +99,11 @@ static void wndrplnt_i8751_w(int data)
 	if (data==0x100) i8751_return=0x67a;
 	if (data==0x200) i8751_return=0x214;
 	if (data==0x300) i8751_return=0x17; /* Copyright text on title screen */
-//  if (data==0x300) i8751_return=0x1; /* (USA) Copyright text on title screen */
 
-	/* The game writes many values in the 0x600 range, but only a specific mask
-    matters for the return value */
+	/*
+	 * The game writes many values in the 0x600 range, but only a specific mask
+	 * matters for the return value
+	 */
 	if ((data&0x600)==0x600) {
 		switch (data&0x18) {
 			case 0x00: 	i8751_return=0x4d53; break;
@@ -253,8 +250,6 @@ static void chelnov_i8751_w(int data)
 	i8751_needs_ack=1;
 }
 
-/******************************************************************************/
-
 static WRITE16_HANDLER( karnov_control_w )
 {
 	/* Mnemonics filled in from the schematics, brackets are my comments */
@@ -263,8 +258,10 @@ static WRITE16_HANDLER( karnov_control_w )
 			cpunum_set_input_line(0,6,CLEAR_LINE);
 
 			if (i8751_needs_ack) {
-				/* If a command and coin insert happen at once, then the i8751 will queue the
-                    coin command until the previous command is ACK'd */
+				/*
+				 * If a command and coin insert happen at once, then the i8751 will queue the
+				 *  coin command until the previous command is ACK'd
+				 */
 				if (i8751_coin_pending) {
 					i8751_return=i8751_coin_pending;
 					cpunum_set_input_line(0,6,HOLD_LINE);
@@ -318,8 +315,6 @@ static WRITE16_HANDLER( karnov_control_w )
 	}
 }
 
-/******************************************************************************/
-
 static READ16_HANDLER( karnov_control_r )
 {
 	switch (offset<<1) {
@@ -335,8 +330,6 @@ static READ16_HANDLER( karnov_control_r )
 
 	return ~0;
 }
-
-/******************************************************************************/
 
 static ADDRESS_MAP_START( karnov_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x05ffff) AM_READ(MRA16_ROM)
@@ -356,8 +349,6 @@ static ADDRESS_MAP_START( karnov_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x0c0000, 0x0c000f) AM_WRITE(karnov_control_w)
 ADDRESS_MAP_END
 
-/******************************************************************************/
-
 static ADDRESS_MAP_START( karnov_s_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x05ff) AM_READ(MRA8_RAM)
 	AM_RANGE(0x0800, 0x0800) AM_READ(soundlatch_r)
@@ -373,7 +364,6 @@ static ADDRESS_MAP_START( karnov_s_writemem, ADDRESS_SPACE_PROGRAM, 8 )
  	AM_RANGE(0x8000, 0xffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
 
-/******************************************************************************/
 #define INPUTS\
 	PORT_START_TAG("IN0")	/* Player 1 controls */\
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY\
@@ -433,8 +423,10 @@ INPUTS
 	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-/* 0x80 called No Die Mode according to the manual, but it doesn't seem
-to have any effect */
+/*
+ * 0x80 called No Die Mode according to the manual, but it doesn't seem
+ * to have any effect
+ */
 
 	PORT_START_TAG("DSW2")
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Lives ) )
@@ -597,8 +589,6 @@ INPUT_PORTS_START( chelnov )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
 
-/******************************************************************************/
-
 static const gfx_layout chars =
 {
 	8,8,
@@ -644,8 +634,6 @@ static const gfx_decode karnov_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/******************************************************************************/
-
 static INTERRUPT_GEN( karnov_interrupt )
 {
 	static int latch;
@@ -676,8 +664,6 @@ static struct YM3526interface ym3526_interface =
 {
 	sound_irq
 };
-
-/******************************************************************************/
 
 static MACHINE_RESET( karnov )
 {
@@ -760,8 +746,6 @@ static MACHINE_DRIVER_START( wndrplnt )
 	MDRV_SOUND_CONFIG(ym3526_interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
-
-/******************************************************************************/
 
 ROM_START( karnov )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 )	/* 6*64k for 68000 code */
@@ -967,8 +951,6 @@ ROM_START( chelnovj )
 	ROM_LOAD( "ee-16.l6",      0x0400, 0x0400, CRC(41816132) SHA1(89a1194bd8bf39f13419df685e489440bdb05676) )
 ROM_END
 
-/******************************************************************************/
-
 static DRIVER_INIT( karnov )
 {
 	microcontroller_id=KARNOV;
@@ -1016,8 +998,6 @@ static DRIVER_INIT( chelnovj )
 	RAM[0x0a2e/2]=0x4E71;  /* removes a protection lookup table */
 	RAM[0x062a/2]=0x4E71;  /* hangs waiting on i8751 int */
 }
-
-/******************************************************************************/
 
 GAME( 1987, karnov,   0,       karnov,   karnov,  karnov,   ROT0,   "Data East USA",         "Karnov (US)", 0 )
 GAME( 1987, karnovj,  karnov,  karnov,   karnov,  karnovj,  ROT0,   "Data East Corporation", "Karnov (Japan)", 0 )

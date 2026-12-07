@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*********************************************************************
-
-	pool.c
-
-	Utility code for maintaining memory pools and tagged memory pools
-
-*********************************************************************/
+/*
+ * Utility code for maintaining memory pools and tagged memory pools
+ */
 
 #include <assert.h>
 #include <string.h>
@@ -14,12 +10,6 @@
 #include "osdepend.h"
 #include "pool.h"
 #include "utils.h"
-
-/***************************************************************************
-
-	Pool code
-
-***************************************************************************/
 
 #ifdef DEBUG
 #define GUARD_BYTES
@@ -135,12 +125,6 @@ void pool_freeptr(memory_pool *pool, void *ptr)
 	free(block);
 }
 
-
-/***************************************************************************
-
-	Tagpool code
-
-***************************************************************************/
 
 struct tag_pool_header
 {

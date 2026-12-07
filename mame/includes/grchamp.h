@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi, Phil Stroffolino
-/*************************************************************************
-
-    Taito Grand Champ hardware
-
-*************************************************************************/
+/*
+ * Taito Grand Champ hardware
+ */
 
 #include "sound/discrete.h"
 
@@ -19,11 +17,7 @@
 #define GRCHAMP_A_DATA						NODE_08
 #define GRCHAMP_B_DATA						NODE_09
 
-/*----------- defined in sndhrdw/grchamp.c -----------*/
-
 extern struct discrete_sound_block grchamp_discrete_interface[];
-
-/*----------- defined in vidhrdw/grchamp.c -----------*/
 
 extern UINT8 grchamp_videoreg0;
 extern UINT8 grchamp_player_ypos;
@@ -42,8 +36,6 @@ WRITE8_HANDLER( grchamp_player_ypos_w );
 WRITE8_HANDLER( grchamp_tile_select_w );
 WRITE8_HANDLER( grchamp_rain_xpos_w );
 WRITE8_HANDLER( grchamp_rain_ypos_w );
-
-/*----------- defined in machine/grchamp.c -----------*/
 
 extern int grchamp_cpu_irq_enable[2];
 

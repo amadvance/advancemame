@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder, Nigel Barnes
-/***************************************************************************
-
-  saa5050.c
-
-  Functions to emulate the video hardware of the saa5050.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the saa5050.
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -123,8 +119,9 @@ static void saa5050_vh_callback (void)
 
 /* || */
 
-/* BOX and dirtybuffer not implemented */
-
+/**
+ * BOX and dirtybuffer not implemented
+ */
 static VIDEO_UPDATE( saa5050 )
 {
 	int code, colour;

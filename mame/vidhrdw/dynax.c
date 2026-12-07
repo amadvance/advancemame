@@ -1,32 +1,32 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia, Nicola Salmoria
-/***************************************************************************
-
-    The CPU controls a video blitter that can read data from the ROMs
-    (instructions to draw pixel by pixel, in a compressed form) and write to
-    up to 8 frame buffers.
-
-    hanamai:
-    There are four scrolling layers. Each layer consists of 2 frame buffers.
-    The 2 images are interleaved to form the final picture sent to the screen.
-
-    drgpunch:
-    There are three scrolling layers. Each layer consists of 2 frame buffers.
-    The 2 images are interleaved to form the final picture sent to the screen.
-
-    mjdialq2:
-    Two scrolling layers.
-
-***************************************************************************/
+/*
+ * The CPU controls a video blitter that can read data from the ROMs
+ * (instructions to draw pixel by pixel, in a compressed form) and write to
+ * up to 8 frame buffers.
+ *
+ * hanamai:
+ * There are four scrolling layers. Each layer consists of 2 frame buffers.
+ * The 2 images are interleaved to form the final picture sent to the screen.
+ *
+ * drgpunch:
+ * There are three scrolling layers. Each layer consists of 2 frame buffers.
+ * The 2 images are interleaved to form the final picture sent to the screen.
+ *
+ * mjdialq2:
+ * Two scrolling layers.
+ */
 
 #include "driver.h"
 #include "includes/dynax.h"
 
-// Log Blitter
+/* Log Blitter */
 #define VERBOSE 0
 
 
-/* 0 B01234 G01234 R01234 */
+/**
+ * 0 B01234 G01234 R01234
+ */
 PALETTE_INIT( sprtmtch )
 {
 	int i;
@@ -44,14 +44,6 @@ PALETTE_INIT( sprtmtch )
 		palette_set_color(i,r,g,b);
 	}
 }
-
-/***************************************************************************
-
-
-                                Video Blitter(s)
-
-
-***************************************************************************/
 
 
 static int dynax_blit_scroll_x,		dynax_blit2_scroll_x;
@@ -72,18 +64,18 @@ static int hnoridur_layer_half2;
 static int extra_scroll_x,extra_scroll_y;
 static int flipscreen;
 
-#define LAYOUT_HANAMAI	0	// 4 layers, interleaved
-#define LAYOUT_HNORIDUR	1	// same as hanamai but some bits are inverted and layer order is reversed
-#define LAYOUT_DRGPUNCH	2	// 3 couples of layers, interleaved
-#define LAYOUT_MJDIALQ2	3	// 2 layers
+#define LAYOUT_HANAMAI	0	/* 4 layers, interleaved */
+#define LAYOUT_HNORIDUR	1	/* same as hanamai but some bits are inverted and layer order is reversed */
+#define LAYOUT_DRGPUNCH	2	/* 3 couples of layers, interleaved */
+#define LAYOUT_MJDIALQ2	3	/* 2 layers */
 #define LAYOUT_CDRACULA 5
-#define LAYOUT_JANTOUKI	4	// 2 x (4 couples of layers, interleaved)
+#define LAYOUT_JANTOUKI	4	/* 2 x (4 couples of layers, interleaved) */
 
 static int layer_layout;
 
-static void (*update_irq_func)(void);	// some games trigger IRQ at blitter end, some don't
+static void (*update_irq_func)(void);	/* some games trigger IRQ at blitter end, some don't */
 
-// up to 8 layers, 2 images per layer (interleaved on screen)
+/* up to 8 layers, 2 images per layer (interleaved on screen) */
 static UINT8 *dynax_pixmap[8][2];
 
 
@@ -99,7 +91,9 @@ WRITE8_HANDLER( dynax_extra_scrolly_w )
 }
 
 
-/* Destination Pen */
+/**
+ * Destination Pen
+ */
 WRITE8_HANDLER( dynax_blit_pen_w )
 {
 	dynax_blit_pen = data;
@@ -115,7 +109,9 @@ WRITE8_HANDLER( dynax_blit2_pen_w )
 #endif
 }
 
-/* Destination Layers */
+/**
+ * Destination Layers
+ */
 WRITE8_HANDLER( dynax_blit_dest_w )
 {
 	dynax_blit_dest = data;
@@ -134,7 +130,9 @@ WRITE8_HANDLER( dynax_blit2_dest_w )
 #endif
 }
 
-/* Background Color */
+/**
+ * Background Color
+ */
 WRITE8_HANDLER( dynax_blit_backpen_w )
 {
 	dynax_blit_backpen = data;
@@ -143,7 +141,9 @@ WRITE8_HANDLER( dynax_blit_backpen_w )
 #endif
 }
 
-/* Layers 0&1 Palettes (Low Bits) */
+/**
+ * Layers 0&1 Palettes (Low Bits)
+ */
 WRITE8_HANDLER( dynax_blit_palette01_w )
 {
 	if (layer_layout == LAYOUT_HNORIDUR)
@@ -154,7 +154,9 @@ WRITE8_HANDLER( dynax_blit_palette01_w )
 	logerror("P01=%02X ",data);
 #endif
 }
-/* Layers 4&5 Palettes (Low Bits) */
+/**
+ * Layers 4&5 Palettes (Low Bits)
+ */
 WRITE8_HANDLER( dynax_blit_palette45_w )
 {
 	if (layer_layout == LAYOUT_HNORIDUR)
@@ -166,7 +168,9 @@ WRITE8_HANDLER( dynax_blit_palette45_w )
 #endif
 }
 
-/* Layer 2&3 Palettes (Low Bits) */
+/**
+ * Layer 2&3 Palettes (Low Bits)
+ */
 WRITE8_HANDLER( dynax_blit_palette23_w )
 {
 	if (layer_layout == LAYOUT_HNORIDUR)
@@ -177,7 +181,9 @@ WRITE8_HANDLER( dynax_blit_palette23_w )
 	logerror("P23=%02X ",data);
 #endif
 }
-/* Layer 6&7 Palettes (Low Bits) */
+/**
+ * Layer 6&7 Palettes (Low Bits)
+ */
 WRITE8_HANDLER( dynax_blit_palette67_w )
 {
 	if (layer_layout == LAYOUT_HNORIDUR)
@@ -191,7 +197,9 @@ WRITE8_HANDLER( dynax_blit_palette67_w )
 
 
 
-/* Layers Palettes (High Bits) */
+/**
+ * Layers Palettes (High Bits)
+ */
 WRITE8_HANDLER( dynax_blit_palbank_w )
 {
 	dynax_blit_palbank = data;
@@ -207,7 +215,9 @@ WRITE8_HANDLER( dynax_blit2_palbank_w )
 #endif
 }
 
-/* Which half of the layers to write two (interleaved games only) */
+/**
+ * Which half of the layers to write two (interleaved games only)
+ */
 WRITE8_HANDLER( hanamai_layer_half_w )
 {
 	hanamai_layer_half = data & 1;
@@ -216,7 +226,9 @@ WRITE8_HANDLER( hanamai_layer_half_w )
 #endif
 }
 
-/* Write to both halves of the layers (interleaved games only) */
+/**
+ * Write to both halves of the layers (interleaved games only)
+ */
 WRITE8_HANDLER( hnoridur_layer_half2_w )
 {
 	hnoridur_layer_half2 = (~data) & 1;
@@ -233,7 +245,9 @@ WRITE8_HANDLER( mjdialq2_blit_dest_w )
 	if (~data & 1) dynax_blit_dest |= mask;
 }
 
-/* Layers Enable */
+/**
+ * Layers Enable
+ */
 WRITE8_HANDLER( dynax_layer_enable_w )
 {
 	dynax_layer_enable = data;
@@ -269,47 +283,49 @@ WRITE8_HANDLER( dynax_flipscreen_w )
 }
 
 
-/***************************************************************************
-
-                            Blitter Data Format
-
-    The blitter reads its commands from the gfx ROMs. They are
-    instructions to draw an image pixel by pixel (in a compressed
-    form) in a frame buffer.
-
-    Fetch 1 Byte from the ROM:
-
-    7654 ----   Pen to draw with
-    ---- 3210   Command
-
-    Other bytes may follow, depending on the command
-
-    Commands:
-
-    0       Stop.
-    1-b     Draw 1-b pixels along X.
-    c       Followed by 1 byte (N): draw N pixels along X.
-    d       Followed by 2 bytes (X,N): skip X pixels, draw N pixels along X.
-    e       ? unused
-    f       Increment Y
-
-***************************************************************************/
+/*
+ *                         Blitter Data Format
+ *
+ * The blitter reads its commands from the gfx ROMs. They are
+ * instructions to draw an image pixel by pixel (in a compressed
+ * form) in a frame buffer.
+ *
+ * Fetch 1 Byte from the ROM:
+ *
+ * 7654 ----   Pen to draw with
+ * ---- 3210   Command
+ *
+ * Other bytes may follow, depending on the command
+ *
+ * Commands:
+ *
+ * 0       Stop.
+ * 1-b     Draw 1-b pixels along X.
+ * c       Followed by 1 byte (N): draw N pixels along X.
+ * d       Followed by 2 bytes (X,N): skip X pixels, draw N pixels along X.
+ * e       ? unused
+ * f       Increment Y
+ */
 
 
-/* Plot a pixel (in the pixmaps specified by dynax_blit_dest) */
+/**
+ * Plot a pixel (in the pixmaps specified by dynax_blit_dest)
+ */
 INLINE void blitter_plot_pixel(int layer,int mask, int x, int y, int pen, int wrap, int flags)
 {
 	int addr;
 
-	if ( (y > 0xff) && (!(wrap & 2)) ) return;	// fixes mjdialq2 & mjangels title screens
+	if ( (y > 0xff) && (!(wrap & 2)) ) return;	/* fixes mjdialq2 & mjangels title screens */
 	if ( (x > 0xff) && (!(wrap & 1)) ) return;
 
-	x &= 0xff;	// confirmed by some mjdialq2 gfx and especially by mjfriday, which
-				// uses the front layer to mask out the right side of the screen as
-				// it draws stuff on the left, when it shows the girls scrolling
-				// horizontally after you win.
-	y &= 0xff;	// seems confirmed by mjdialq2 last picture of gal 6, but it breaks
-				// mjdialq2 title screen so there's something we are missing. <fixed, see above>
+	x &= 0xff;	/* confirmed by some mjdialq2 gfx and especially by mjfriday, which */
+				/*
+				 * uses the front layer to mask out the right side of the screen as
+				 * it draws stuff on the left, when it shows the girls scrolling
+				 * horizontally after you win.
+				 */
+	y &= 0xff;	/* seems confirmed by mjdialq2 last picture of gal 6, but it breaks */
+				/* mjdialq2 title screen so there's something we are missing. <fixed, see above> */
 
 	/* "Flip Screen" just means complement the coordinates to 255 */
 	if (flipscreen)	{	x ^= 0xff;	y ^= 0xff;	}
@@ -380,7 +396,7 @@ static int blitter_drawgfx( int layer, int mask, int gfx, int src, int pen, int 
 
 	int sx;
 
-	if (layer_layout == LAYOUT_HNORIDUR)	// e.g. yarunara
+	if (layer_layout == LAYOUT_HNORIDUR)	/* e.g. yarunara */
 		pen = ((pen >> 4) & 0xf) | ( (mask & 0x10) ? ((pen & 0x08) << 1) : 0 );
 	else
 		pen = (pen >> 4) & 0xf;
@@ -468,13 +484,13 @@ ui_popup("GFXROM OVER %08x",src);
 			return src;
 		}
 		cmd = ROM[src++];
-		if (!(flags & 0x02))	// Ignore the pens specified in ROM, draw everything with the pen supplied as parameter
+		if (!(flags & 0x02))	/* Ignore the pens specified in ROM, draw everything with the pen supplied as parameter */
 			pen = (pen & 0xf0) | ((cmd & 0xf0)>>4);
 		cmd = (cmd & 0x0f);
 
 		switch (cmd)
 		{
-		case 0xf:	// Increment Y
+		case 0xf:	/* Increment Y */
 			/* Rotate: rotation = SWAPXY + FLIPY */
 			if (flags & 0x08)
 				y--;
@@ -483,10 +499,10 @@ ui_popup("GFXROM OVER %08x",src);
 			x = sx;
 			break;
 
-		case 0xe:	// unused ? was "change dest mask" in the "rev1" blitter
+		case 0xe:	/* unused ? was "change dest mask" in the "rev1" blitter */
 			ui_popup("Blitter unknown command %06X: %02X\n", src-1, cmd);
 
-		case 0xd:	// Skip X pixels
+		case 0xd:	/* Skip X pixels */
 			if (src >= ROM_size)
 			{
 ui_popup("GFXROM OVER %08x",src);
@@ -495,7 +511,7 @@ ui_popup("GFXROM OVER %08x",src);
 			x = sx + ROM[src++];
 			/* fall through into next case */
 
-		case 0xc:	// Draw N pixels
+		case 0xc:	/* Draw N pixels */
 			if (src >= ROM_size)
 			{
 ui_popup("GFXROM OVER %08x",src);
@@ -514,12 +530,12 @@ ui_popup("GFXROM OVER %08x",src);
 		case 0x4:
 		case 0x3:
 		case 0x2:
-		case 0x1:	// Draw N pixels
+		case 0x1:	/* Draw N pixels */
 			while (cmd--)
 				blitter_plot_pixel(layer, mask, x++, y, pen, wrap, flags);
 			break;
 
-		case 0x0:	// Stop
+		case 0x0:	/* Stop */
 			return src;
 		}
 	}
@@ -535,14 +551,14 @@ static void dynax_blitter_start(int flags)
 
 	int blit_newsrc =
 		blitter_drawgfx(
-			0,						// layer
-			dynax_blit_dest,		// layer mask
-			REGION_GFX1,			// rom region
-			blit_src & 0x3fffff,	// rom address
-			dynax_blit_pen,			// pen
-			blit_x, blit_y,			// x,y
-			dynax_blit_wrap_enable,	// wrap around
-			flags					// flags
+			0,						/* layer */
+			dynax_blit_dest,		/* layer mask */
+			REGION_GFX1,			/* rom region */
+			blit_src & 0x3fffff,	/* rom address */
+			dynax_blit_pen,			/* pen */
+			blit_x, blit_y,			/* x,y */
+			dynax_blit_wrap_enable,	/* wrap around */
+			flags					/* flags */
 		);
 
 	blit_src	=	(blit_src		&	~0x3fffff) |
@@ -564,14 +580,14 @@ static void jantouki_blitter_start(int flags)
 
 	int blit_newsrc =
 		blitter_drawgfx(
-			0,						// layer
-			dynax_blit_dest,		// layer mask
-			REGION_GFX1,			// rom region
-			blit_src & 0x3fffff,	// rom address
-			dynax_blit_pen,			// pen
-			blit_x, blit_y,			// x,y
-			dynax_blit_wrap_enable,	// wrap around
-			flags					// flags
+			0,						/* layer */
+			dynax_blit_dest,		/* layer mask */
+			REGION_GFX1,			/* rom region */
+			blit_src & 0x3fffff,	/* rom address */
+			dynax_blit_pen,			/* pen */
+			blit_x, blit_y,			/* x,y */
+			dynax_blit_wrap_enable,	/* wrap around */
+			flags					/* flags */
 		);
 
 	blit_src	=	(blit_src		&	~0x3fffff) |
@@ -593,14 +609,14 @@ static void jantouki_blitter2_start(int flags)
 
 	int blit2_newsrc =
 		blitter_drawgfx(
-			4,							// layer
-			dynax_blit2_dest,			// layer mask
-			REGION_GFX2,				// rom region
-			blit2_src & 0x3fffff,		// rom address
-			dynax_blit2_pen,			// pen
-			blit2_x, blit2_y,			// x,y
-			dynax_blit2_wrap_enable,	// wrap around
-			flags						// flags
+			4,							/* layer */
+			dynax_blit2_dest,			/* layer mask */
+			REGION_GFX2,				/* rom region */
+			blit2_src & 0x3fffff,		/* rom address */
+			dynax_blit2_pen,			/* pen */
+			blit2_x, blit2_y,			/* x,y */
+			dynax_blit2_wrap_enable,	/* wrap around */
+			flags						/* flags */
 		);
 
 	blit2_src	=	(blit2_src		&	~0x3fffff) |
@@ -708,19 +724,11 @@ WRITE8_HANDLER( jantouki_blitter2_rev2_w )
 }
 
 
-/***************************************************************************
-
-
-                                Video Init
-
-
-***************************************************************************/
-
 static const int *priority_table;
-//                           0       1       2       3       4       5       6       7
+/* 0       1       2       3       4       5       6       7 */
 static const int priority_hnoridur[8] = { 0x0231, 0x2103, 0x3102, 0x2031, 0x3021, 0x1302, 0x2310, 0x1023 };
 static const int priority_mcnpshnt[8] = { 0x3210, 0x2103, 0x3102, 0x2031, 0x3021, 0x1302, 0x2310, 0x1023 };
-static const int priority_mjelctrn[8] = { 0x0231, 0x0321, 0x2031, 0x2301, 0x3021, 0x3201 ,0x0000, 0x0000 };	// this game doesn't use (hasn't?) layer 1
+static const int priority_mjelctrn[8] = { 0x0231, 0x0321, 0x2031, 0x2301, 0x3021, 0x3201 ,0x0000, 0x0000 };	/* this game doesn't use (hasn't?) layer 1 */
 
 static void Video_Reset(void)
 {
@@ -848,14 +856,6 @@ VIDEO_START( neruton )
 
 	return 0;
 }
-
-/***************************************************************************
-
-
-                                Screen Drawing
-
-
-***************************************************************************/
 
 void hanamai_copylayer(mame_bitmap *bitmap,const rectangle *cliprect,int i)
 {
@@ -1057,26 +1057,28 @@ static int debug_mask(void)
 	int msk = 0;
 	if (code_pressed(KEYCODE_Z))
 	{
-		if (code_pressed(KEYCODE_Q))	msk |= 0x01;	// layer 0
-		if (code_pressed(KEYCODE_W))	msk |= 0x02;	// layer 1
-		if (code_pressed(KEYCODE_E))	msk |= 0x04;	// layer 2
-		if (code_pressed(KEYCODE_R))	msk |= 0x08;	// layer 3
-		if (code_pressed(KEYCODE_A))	msk |= 0x10;	// layer 4
-		if (code_pressed(KEYCODE_S))	msk |= 0x20;	// layer 5
-		if (code_pressed(KEYCODE_D))	msk |= 0x40;	// layer 6
-		if (code_pressed(KEYCODE_F))	msk |= 0x80;	// layer 7
+		if (code_pressed(KEYCODE_Q))	msk |= 0x01;	/* layer 0 */
+		if (code_pressed(KEYCODE_W))	msk |= 0x02;	/* layer 1 */
+		if (code_pressed(KEYCODE_E))	msk |= 0x04;	/* layer 2 */
+		if (code_pressed(KEYCODE_R))	msk |= 0x08;	/* layer 3 */
+		if (code_pressed(KEYCODE_A))	msk |= 0x10;	/* layer 4 */
+		if (code_pressed(KEYCODE_S))	msk |= 0x20;	/* layer 5 */
+		if (code_pressed(KEYCODE_D))	msk |= 0x40;	/* layer 6 */
+		if (code_pressed(KEYCODE_F))	msk |= 0x80;	/* layer 7 */
 		if (msk != 0)	return msk;
 	}
 #endif
 	return -1;
 }
 
-/*  A primitive gfx viewer:
-
-    T          -  Toggle viewer
-    I,O        -  Change palette (-,+)
-    J,K & N,M  -  Change "tile"  (-,+, slow & fast)
-    R          -  move "tile" to the next 1/8th of the gfx  */
+/**
+ * A primitive gfx viewer:
+ *
+ * T          -  Toggle viewer
+ * I,O        -  Change palette (-,+)
+ * J,K & N,M  -  Change "tile"  (-,+, slow & fast)
+ * R          -  move "tile" to the next 1/8th of the gfx
+ */
 static int debug_viewer(mame_bitmap *bitmap,const rectangle *cliprect)
 {
 #ifdef MAME_DEBUG

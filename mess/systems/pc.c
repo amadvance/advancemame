@@ -1,23 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol, Miodrag Milanovic
-/***************************************************************************
-
-	systems/pc.c
-
-	PC-XT memory map
-
-	00000-9FFFF   RAM
-	A0000-AFFFF   NOP		or videoram EGA/VGA
-	B0000-B7FFF   videoram	MDA, page #0
-	B8000-BFFFF   videoram	CGA and/or MDA page #1, T1T mapped RAM
-	C0000-C7FFF   NOP		or ROM EGA/VGA
-	C8000-C9FFF   ROM		XT HDC #1
-	CA000-CBFFF   ROM		XT HDC #2
-	D0000-EFFFF   NOP		or 'adapter RAM'
-	F0000-FDFFF   NOP		or ROM Basic + other Extensions
-	FE000-FFFFF   ROM
-
-***************************************************************************/
+/*
+ * PC-XT memory map
+ *
+ * 00000-9FFFF   RAM
+ * A0000-AFFFF   NOP       or videoram EGA/VGA
+ * B0000-B7FFF   videoram  MDA, page #0
+ * B8000-BFFFF   videoram  CGA and/or MDA page #1, T1T mapped RAM
+ * C0000-C7FFF   NOP       or ROM EGA/VGA
+ * C8000-C9FFF   ROM       XT HDC #1
+ * CA000-CBFFF   ROM       XT HDC #2
+ * D0000-EFFFF   NOP       or 'adapter RAM'
+ * F0000-FDFFF   NOP       or ROM Basic + other Extensions
+ * FE000-FFFFF   ROM
+ */
 
 #include "driver.h"
 #include "machine/8255ppi.h"
@@ -65,31 +61,33 @@
 #define ym3812_StdClock 3579545
 
 /*
-  adlib (YM3812/OPL2 chip), part of many many soundcards (soundblaster)
-  soundblaster: YM3812 also accessible at 0x228/9 (address jumperable)
-  soundblaster pro version 1: 2 YM3812 chips
-   at 0x388 both accessed,
-   at 0x220/1 left?, 0x222/3 right? (jumperable)
-  soundblaster pro version 2: 1 OPL3 chip
-
-  pro audio spectrum +: 2 OPL2
-  pro audio spectrum 16: 1 OPL3
+ * adlib (YM3812/OPL2 chip), part of many many soundcards (soundblaster)
+ * soundblaster: YM3812 also accessible at 0x228/9 (address jumperable)
+ * soundblaster pro version 1: 2 YM3812 chips
+ *  at 0x388 both accessed,
+ *  at 0x220/1 left?, 0x222/3 right? (jumperable)
+ * soundblaster pro version 2: 1 OPL3 chip
+ *
+ * pro audio spectrum +: 2 OPL2
+ * pro audio spectrum 16: 1 OPL3
  */
 #define ADLIB	/* YM3812/OPL2 Chip */
 /*
-  creative labs game blaster (CMS creative music system)
-  2 x saa1099 chips
-  also on sound blaster 1.0
-  option on sound blaster 1.5
-
-  jumperable? normally 0x220
-*/
+ * creative labs game blaster (CMS creative music system)
+ * 2 x saa1099 chips
+ * also on sound blaster 1.0
+ * option on sound blaster 1.5
+ *
+ * jumperable? normally 0x220
+ */
 #define GAMEBLASTER
 
 
 
-// IO Expansion, only a little bit for ibm bios self tests
-//#define EXP_ON
+/*
+ *  IO Expansion, only a little bit for ibm bios self tests
+ * #define EXP_ON
+ */
 
 static ADDRESS_MAP_START( pc_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x00000, 0x9ffff) AM_READWRITE(MRA8_BANK10, MWA8_BANK10)
@@ -163,7 +161,7 @@ static ADDRESS_MAP_START(europc_io, ADDRESS_SPACE_IO, 8)
 	AM_RANGE(0x0388, 0x0388) AM_READWRITE(YM3812_status_port_0_r,	YM3812_control_port_0_w)
 	AM_RANGE(0x0389, 0x0389) AM_WRITE(								YM3812_write_port_0_w)
 #endif
-//	AM_RANGE(0x03bc, 0x03be) AM_READWRITE(pc_parallelport0_r,		pc_parallelport0_w)
+/* AM_RANGE(0x03bc, 0x03be) AM_READWRITE(pc_parallelport0_r,		pc_parallelport0_w) */
 	AM_RANGE(0x03e8, 0x03ef) AM_READWRITE(uart8250_2_r,				uart8250_2_w)
 	AM_RANGE(0x03f0, 0x03f7) AM_READWRITE(pc_fdc_r,					pc_fdc_w)
 	AM_RANGE(0x03f8, 0x03ff) AM_READWRITE(uart8250_0_r,				uart8250_0_w)
@@ -711,13 +709,13 @@ INPUT_PORTS_START( pc200 )
     PORT_START /* IN1 */
 	PORT_DIPNAME( 0x07, 0x07, "Name/Language")
 	PORT_DIPSETTING(	0x00, "English/less checks" )
-	PORT_DIPSETTING(	0x01, DEF_STR( Italian ) ) //prego attendere
+	PORT_DIPSETTING(	0x01, DEF_STR( Italian ) ) /* prego attendere */
 	PORT_DIPSETTING(	0x02, "V.g. vänta" )
-	PORT_DIPSETTING(	0x03, "Vent et cjeblik" ) // seldom c
-	PORT_DIPSETTING(	0x04, DEF_STR( Spanish ) ) //Por favor
-	PORT_DIPSETTING(	0x05, DEF_STR( French ) ) //patientez
-	PORT_DIPSETTING(	0x06, DEF_STR( German ) ) // bitte warten
-	PORT_DIPSETTING(	0x07, DEF_STR( English ) ) // please wait
+	PORT_DIPSETTING(	0x03, "Vent et cjeblik" ) /* seldom c */
+	PORT_DIPSETTING(	0x04, DEF_STR( Spanish ) ) /* Por favor */
+	PORT_DIPSETTING(	0x05, DEF_STR( French ) ) /* patientez */
+	PORT_DIPSETTING(	0x06, DEF_STR( German ) ) /* bitte warten */
+	PORT_DIPSETTING(	0x07, DEF_STR( English ) ) /* please wait */
 	PORT_DIPNAME( 0x08, 0x00, "37a 0x40")
 	PORT_DIPSETTING(	0x00, "0x00" )
 	PORT_DIPSETTING(	0x08, "0x08" )
@@ -735,7 +733,7 @@ INPUT_PORTS_START( pc200 )
 	PORT_DIPSETTING(	0x80, "Color 80 Columns" )
 	PORT_DIPSETTING(	0xc0, DEF_STR( Mono ) )
 	PORT_START /* IN2 */
-PORT_BIT ( 0x80, 0x80,	 IPT_UNUSED ) // com 1 on motherboard
+PORT_BIT ( 0x80, 0x80,	 IPT_UNUSED ) /* com 1 on motherboard */
 	PORT_DIPNAME( 0x40, 0x40, "COM2: enable")
 	PORT_DIPSETTING(	0x00, DEF_STR( No ) )
 	PORT_DIPSETTING(	0x40, DEF_STR( Yes ) )
@@ -748,7 +746,7 @@ PORT_BIT ( 0x80, 0x80,	 IPT_UNUSED ) // com 1 on motherboard
 	PORT_DIPNAME( 0x08, 0x08, "LPT1: enable")
 	PORT_DIPSETTING(	0x00, DEF_STR( No ) )
 	PORT_DIPSETTING(	0x08, DEF_STR( Yes ) )
-PORT_BIT ( 0x04, 0x04,	 IPT_UNUSED ) // lpt 1 on motherboard
+PORT_BIT ( 0x04, 0x04,	 IPT_UNUSED ) /* lpt 1 on motherboard */
 	PORT_DIPNAME( 0x02, 0x00, "LPT3: enable")
 	PORT_DIPSETTING(	0x00, DEF_STR( No ) )
 	PORT_DIPSETTING(	0x02, DEF_STR( Yes ) )
@@ -799,19 +797,19 @@ INPUT_PORTS_START( pc1512 )
     PORT_START /* IN1 */
 	PORT_DIPNAME( 0x07, 0x07, "Name/Language")
 	PORT_DIPSETTING(	0x00, "English/less checks" )
-	PORT_DIPSETTING(	0x01, DEF_STR( Italian ) ) //prego attendere
+	PORT_DIPSETTING(	0x01, DEF_STR( Italian ) ) /* prego attendere */
 	PORT_DIPSETTING(	0x02, "V.g. vänta" )
-	PORT_DIPSETTING(	0x03, "Vent et cjeblik" ) // seldom c
-	PORT_DIPSETTING(	0x04, DEF_STR( Spanish ) ) //Por favor
-	PORT_DIPSETTING(	0x05, DEF_STR( French ) ) //patientez
-	PORT_DIPSETTING(	0x06, DEF_STR( German ) ) // bitte warten
-	PORT_DIPSETTING(	0x07, DEF_STR( English ) ) // please wait
-	PORT_BIT( 0x20, 0x20,	IPT_UNUSED ) // pc1512 integrated special cga
-	PORT_BIT( 0xc0, 0x00,	IPT_UNUSED ) // not used in pc1512
-	PORT_BIT( 0xe00, 0x00,	IPT_UNUSED ) // not used in pc1512
-	PORT_BIT( 0xe000, 0x00,	IPT_UNUSED ) // not used in pc1512
+	PORT_DIPSETTING(	0x03, "Vent et cjeblik" ) /* seldom c */
+	PORT_DIPSETTING(	0x04, DEF_STR( Spanish ) ) /* Por favor */
+	PORT_DIPSETTING(	0x05, DEF_STR( French ) ) /* patientez */
+	PORT_DIPSETTING(	0x06, DEF_STR( German ) ) /* bitte warten */
+	PORT_DIPSETTING(	0x07, DEF_STR( English ) ) /* please wait */
+	PORT_BIT( 0x20, 0x20,	IPT_UNUSED ) /* pc1512 integrated special cga */
+	PORT_BIT( 0xc0, 0x00,	IPT_UNUSED ) /* not used in pc1512 */
+	PORT_BIT( 0xe00, 0x00,	IPT_UNUSED ) /* not used in pc1512 */
+	PORT_BIT( 0xe000, 0x00,	IPT_UNUSED ) /* not used in pc1512 */
 	PORT_START /* IN2 */
-PORT_BIT ( 0x80, 0x80,	 IPT_UNUSED ) // com 1 on motherboard
+PORT_BIT ( 0x80, 0x80,	 IPT_UNUSED ) /* com 1 on motherboard */
 	PORT_DIPNAME( 0x40, 0x40, "COM2: enable")
 	PORT_DIPSETTING(	0x00, DEF_STR( No ) )
 	PORT_DIPSETTING(	0x40, DEF_STR( Yes ) )
@@ -824,7 +822,7 @@ PORT_BIT ( 0x80, 0x80,	 IPT_UNUSED ) // com 1 on motherboard
 	PORT_DIPNAME( 0x08, 0x08, "LPT1: enable")
 	PORT_DIPSETTING(	0x00, DEF_STR( No ) )
 	PORT_DIPSETTING(	0x08, DEF_STR( Yes ) )
-PORT_BIT ( 0x04, 0x04,	 IPT_UNUSED ) // lpt 1 on motherboard
+PORT_BIT ( 0x04, 0x04,	 IPT_UNUSED ) /* lpt 1 on motherboard */
 	PORT_DIPNAME( 0x02, 0x00, "LPT3: enable")
 	PORT_DIPSETTING(	0x00, DEF_STR( No ) )
 	PORT_DIPSETTING(	0x02, DEF_STR( Yes ) )
@@ -894,15 +892,15 @@ INPUT_PORTS_START( pc1640 )
     PORT_START /* IN1 */
 	PORT_DIPNAME( 0x07, 0x07, "Name/Language")
 	PORT_DIPNAME( 0x07, 0x07, "Name/Language")
-//	PORT_DIPSETTING(	0x00, "PC 512k" ) // machine crashes with ega bios at 0xc0000
-	PORT_DIPSETTING(	0x01, DEF_STR( Italian ) ) //prego attendere
+/* PORT_DIPSETTING(	0x00, "PC 512k" ) // machine crashes with ega bios at 0xc0000 */
+	PORT_DIPSETTING(	0x01, DEF_STR( Italian ) ) /* prego attendere */
 	PORT_DIPSETTING(	0x02, "V.g. vänta" )
-	PORT_DIPSETTING(	0x03, "Vent et cjeblik" ) // seldom c
-	PORT_DIPSETTING(	0x04, DEF_STR( Spanish ) ) //Por favor
-	PORT_DIPSETTING(	0x05, DEF_STR( French ) ) //patientez
-	PORT_DIPSETTING(	0x06, DEF_STR( German ) ) // bitte warten
-	PORT_DIPSETTING(	0x07, DEF_STR( English ) ) // please wait
-	PORT_BIT( 0x20, 0x00,	IPT_UNUSED ) // not pc1512 integrated special cga
+	PORT_DIPSETTING(	0x03, "Vent et cjeblik" ) /* seldom c */
+	PORT_DIPSETTING(	0x04, DEF_STR( Spanish ) ) /* Por favor */
+	PORT_DIPSETTING(	0x05, DEF_STR( French ) ) /* patientez */
+	PORT_DIPSETTING(	0x06, DEF_STR( German ) ) /* bitte warten */
+	PORT_DIPSETTING(	0x07, DEF_STR( English ) ) /* please wait */
+	PORT_BIT( 0x20, 0x00,	IPT_UNUSED ) /* not pc1512 integrated special cga */
 	PORT_DIPNAME( 0x40, 0x00, "37a 0x40")
 	PORT_DIPSETTING(	0x00, "0x00" )
 	PORT_DIPSETTING(	0x40, "0x40" )
@@ -910,11 +908,11 @@ INPUT_PORTS_START( pc1640 )
 	PORT_DIPSETTING(	0x00, "0x00" )
 	PORT_DIPSETTING(	0x80, "0x80" )
 	PORT_DIPNAME( 0xe00, 0x600, "37a after 427a read")
-	PORT_DIPSETTING(	0x000, "?0standard" ) // diaresis a, seldom c, acut u, circumflex e, grave a, acute e
-	PORT_DIPSETTING(	0x200, "?scandinavian" ) //diaresis a, o slashed, acute u, circumflex e, grave a, acute e
-	PORT_DIPSETTING(	0x600, "?spain" ) // tilde a, seldom c, acute u, circumflex e, grave a, acute e
-	PORT_DIPSETTING(	0xa00, "?greeck" ) // E, circumflex ???,micro, I, Z, big kappa?
-	PORT_DIPSETTING(	0xe00, "?standard" ) // diaresis a, seldom e, acute u, circumflex e, grave a, acute e
+	PORT_DIPSETTING(	0x000, "?0standard" ) /* diaresis a, seldom c, acut u, circumflex e, grave a, acute e */
+	PORT_DIPSETTING(	0x200, "?scandinavian" ) /* diaresis a, o slashed, acute u, circumflex e, grave a, acute e */
+	PORT_DIPSETTING(	0x600, "?spain" ) /* tilde a, seldom c, acute u, circumflex e, grave a, acute e */
+	PORT_DIPSETTING(	0xa00, "?greeck" ) /* E, circumflex ???,micro, I, Z, big kappa? */
+	PORT_DIPSETTING(	0xe00, "?standard" ) /* diaresis a, seldom e, acute u, circumflex e, grave a, acute e */
 	PORT_DIPNAME( 0xe000, 0x00, "37a after 427a read")
 	PORT_DIPSETTING(	0x0000, "?Integrated Graphic Adapter IGA (EGA)" )
 	PORT_DIPSETTING(	0x2000, "?External EGA/VGA" )
@@ -922,7 +920,7 @@ INPUT_PORTS_START( pc1640 )
 	PORT_DIPSETTING(	0xa000, "CGA 80 Columns" )
 	PORT_DIPSETTING(	0xe000, "MDA/Hercules/Multiple Graphic Adapters" )
 	PORT_START /* IN2 */
-PORT_BIT ( 0x80, 0x80,	 IPT_UNUSED ) // com 1 on motherboard
+PORT_BIT ( 0x80, 0x80,	 IPT_UNUSED ) /* com 1 on motherboard */
 	PORT_DIPNAME( 0x40, 0x40, "COM2: enable")
 	PORT_DIPSETTING(	0x00, DEF_STR( No ) )
 	PORT_DIPSETTING(	0x40, DEF_STR( Yes ) )
@@ -935,7 +933,7 @@ PORT_BIT ( 0x80, 0x80,	 IPT_UNUSED ) // com 1 on motherboard
 	PORT_DIPNAME( 0x08, 0x08, "LPT1: enable")
 	PORT_DIPSETTING(	0x00, DEF_STR( No ) )
 	PORT_DIPSETTING(	0x08, DEF_STR( Yes ) )
-PORT_BIT ( 0x04, 0x04,	 IPT_UNUSED ) // lpt 1 on motherboard
+PORT_BIT ( 0x04, 0x04,	 IPT_UNUSED ) /* lpt 1 on motherboard */
 	PORT_DIPNAME( 0x02, 0x00, "LPT3: enable")
 	PORT_DIPSETTING(	0x00, DEF_STR( No ) )
 	PORT_DIPSETTING(	0x02, DEF_STR( Yes ) )
@@ -961,7 +959,6 @@ PORT_BIT ( 0x04, 0x04,	 IPT_UNUSED ) // lpt 1 on motherboard
 
 	PORT_INCLUDE( amstrad_keyboard )	/* IN4 - IN14 */
 
-//	PORT_INCLUDE( pc_mouse_microsoft )	/* IN12 - IN14 */
 
 INPUT_PORTS_END
 
@@ -1054,7 +1051,9 @@ INPUT_PORTS_END
 static unsigned i86_address_mask = 0x000fffff;
 
 #if defined(ADLIB)
-/* irq line not connected to pc on adlib cards (and compatibles) */
+/**
+ * Irq line not connected to pc on adlib cards (and compatibles)
+ */
 static void pc_irqhandler(int linestate) {}
 
 static struct YM3812interface ym3812_interface =
@@ -1359,10 +1358,10 @@ ROM_END
 
 ROM_START( bondwell )
 	ROM_REGION(0x100000,REGION_CPU1, 0)
-    ROM_LOAD("wdbios.rom",  0xc8000, 0x02000, CRC(8e9e2bd4) SHA1(601d7ceab282394ebab50763c267e915a6a2166a)) // taken from other machine
+    ROM_LOAD("wdbios.rom",  0xc8000, 0x02000, CRC(8e9e2bd4) SHA1(601d7ceab282394ebab50763c267e915a6a2166a)) /* taken from other machine */
 	ROM_LOAD("bondwell.bin", 0xfe000, 0x2000, CRC(d435a405))
 	ROM_REGION(0x08100,REGION_GFX1, 0)
-    ROM_LOAD("cga.chr",     0x00000, 0x01000, CRC(42009069) SHA1(ed08559ce2d7f97f68b9f540bddad5b6295294dd)) // taken from cga
+    ROM_LOAD("cga.chr",     0x00000, 0x01000, CRC(42009069) SHA1(ed08559ce2d7f97f68b9f540bddad5b6295294dd)) /* taken from cga */
 ROM_END
 
 ROM_START( pcmda )
@@ -1370,13 +1369,13 @@ ROM_START( pcmda )
     ROM_LOAD("wdbios.rom",  0xc8000, 0x02000, CRC(8e9e2bd4) SHA1(601d7ceab282394ebab50763c267e915a6a2166a))
     ROM_LOAD("pcxt.rom",    0xfe000, 0x02000, CRC(031aafad) SHA1(a641b505bbac97b8775f91fe9b83d9afdf4d038f))
 	ROM_REGION(0x08100,REGION_GFX1, 0)
-    ROM_LOAD("mda.rom",     0x00000, 0x02000, CRC(0bf56d70) SHA1(c2a8b10808bf51a3c123ba3eb1e9dd608231916f)) // taken from original IBM MDA
+    ROM_LOAD("mda.rom",     0x00000, 0x02000, CRC(0bf56d70) SHA1(c2a8b10808bf51a3c123ba3eb1e9dd608231916f)) /* taken from original IBM MDA */
 ROM_END
 
 ROM_START( pc )
     ROM_REGION(0x100000,REGION_CPU1, 0)
     ROM_LOAD("wdbios.rom",  0xc8000, 0x02000, CRC(8e9e2bd4) SHA1(601d7ceab282394ebab50763c267e915a6a2166a))
-//    ROM_LOAD("xthdd.rom",  0xc8000, 0x02000, CRC(a96317da))
+/* ROM_LOAD("xthdd.rom",  0xc8000, 0x02000, CRC(a96317da)) */
     ROM_LOAD("pcxt.rom",    0xfe000, 0x02000, CRC(031aafad) SHA1(a641b505bbac97b8775f91fe9b83d9afdf4d038f))
 	ROM_REGION(0x08100,REGION_GFX1, 0)
     ROM_LOAD("cga.chr",     0x00000, 0x01000, CRC(42009069) SHA1(ed08559ce2d7f97f68b9f540bddad5b6295294dd))
@@ -1384,10 +1383,10 @@ ROM_END
 
 ROM_START( europc )
     ROM_REGION(0x100000,REGION_CPU1, 0)
-	// hdd bios integrated!
-    ROM_LOAD("50145", 0xf8000, 0x8000, CRC(1775a11d) SHA1(54430d4d0462860860397487c9c109e6f70db8e3)) // V2.07
+	/* hdd bios integrated! */
+    ROM_LOAD("50145", 0xf8000, 0x8000, CRC(1775a11d) SHA1(54430d4d0462860860397487c9c109e6f70db8e3)) /* V2.07 */
 	ROM_REGION(0x08100,REGION_GFX1, 0)
-    ROM_LOAD("50146", 0x00000, 0x02000, CRC(1305dcf5) SHA1(aca488a16ae4ff05a1f4d14574379ff49cd48343)) //D1.0
+    ROM_LOAD("50146", 0x00000, 0x02000, CRC(1305dcf5) SHA1(aca488a16ae4ff05a1f4d14574379ff49cd48343)) /* D1.0 */
 ROM_END
 
 
@@ -1406,23 +1405,23 @@ ROM_END
 ROM_START( t1000hx )
 	ROM_REGION(0x100000,REGION_CPU1, 0)
 	ROM_LOAD("wdbios.rom",  0xc8000, 0x02000, CRC(8e9e2bd4) SHA1(601d7ceab282394ebab50763c267e915a6a2166a))
-	// partlist says it has 1 128kbyte rom
+	/* partlist says it has 1 128kbyte rom */
 	ROM_LOAD("t1000hx.e0", 0xe0000, 0x10000, CRC(61dbf242) SHA1(555b58d8aa8e0b0839259621c44b832d993beaef))
 	ROM_LOAD("tandy1t.rom", 0xf0000, 0x10000, CRC(d37a1d5f) SHA1(5ec031c31a7967cc3fd53a535d81833e4a1c385e))
 	ROM_REGION(0x08000,REGION_GFX1, 0)
-	// expects 8x9 charset!
-	ROM_LOAD("50146", 0x00000, 0x02000, BAD_DUMP CRC(1305dcf5) SHA1(aca488a16ae4ff05a1f4d14574379ff49cd48343)) //taken from europc, 9th blank
+	/* expects 8x9 charset! */
+	ROM_LOAD("50146", 0x00000, 0x02000, BAD_DUMP CRC(1305dcf5) SHA1(aca488a16ae4ff05a1f4d14574379ff49cd48343)) /* taken from europc, 9th blank */
 ROM_END
 
 ROM_START( t1000sx )
 	ROM_REGION(0x100000,REGION_CPU1, 0)
 	ROM_LOAD("wdbios.rom",  0xc8000, 0x02000, CRC(8e9e2bd4) SHA1(601d7ceab282394ebab50763c267e915a6a2166a))
-	// partlist says it has 1 128kbyte rom
+	/* partlist says it has 1 128kbyte rom */
 	ROM_LOAD("t1000hx.e0", 0xe0000, 0x10000, CRC(61dbf242) SHA1(555b58d8aa8e0b0839259621c44b832d993beaef))
 	ROM_LOAD("t1000sx.f0", 0xf0000, 0x10000, CRC(0e016ecf))
 	ROM_REGION(0x08000,REGION_GFX1, 0)
-	// expects 8x9 charset!
-	ROM_LOAD("50146", 0x00000, 0x02000, BAD_DUMP CRC(1305dcf5) SHA1(aca488a16ae4ff05a1f4d14574379ff49cd48343)) //taken from europc, 9th blank
+	/* expects 8x9 charset! */
+	ROM_LOAD("50146", 0x00000, 0x02000, BAD_DUMP CRC(1305dcf5) SHA1(aca488a16ae4ff05a1f4d14574379ff49cd48343)) /* taken from europc, 9th blank */
 ROM_END
 
 ROM_START( ibmxt )
@@ -1442,83 +1441,85 @@ ROM_START( xtvga )
 ROM_END
 
 ROM_START( pc200 )
-//    ROM_REGION(0x100000,REGION_CPU1, 0)
+/* ROM_REGION(0x100000,REGION_CPU1, 0) */
     ROM_REGION16_LE(0x100000,REGION_CPU1, 0)
     ROM_LOAD("wdbios.rom",  0xc8000, 0x02000, CRC(8e9e2bd4) SHA1(601d7ceab282394ebab50763c267e915a6a2166a))
-	// special bios at 0xe0000 !?
-    ROM_LOAD16_BYTE("pc20v2.0", 0xfc001, 0x2000, CRC(41302eb8) SHA1(8b4b2afea543b96b45d6a30365281decc15f2932)) // v2
-    ROM_LOAD16_BYTE("pc20v2.1", 0xfc000, 0x2000, CRC(71b84616) SHA1(4135102a491b25fc659d70b957e07649f3eacf24)) // v2
-	// also mapped to f0000, f4000, f8000
+	/* special bios at 0xe0000 !? */
+    ROM_LOAD16_BYTE("pc20v2.0", 0xfc001, 0x2000, CRC(41302eb8) SHA1(8b4b2afea543b96b45d6a30365281decc15f2932)) /* v2 */
+    ROM_LOAD16_BYTE("pc20v2.1", 0xfc000, 0x2000, CRC(71b84616) SHA1(4135102a491b25fc659d70b957e07649f3eacf24)) /* v2 */
+	/* also mapped to f0000, f4000, f8000 */
 	ROM_REGION(0x08100,REGION_GFX1, 0)
     ROM_LOAD("40109.bin",     0x00000, 0x08000, CRC(a8b67639) SHA1(99663bfb61798526e092205575370c2ad34249a1))
 ROM_END
 
 ROM_START( pc20 )
-//    ROM_REGION(0x100000,REGION_CPU1, 0)
+/* ROM_REGION(0x100000,REGION_CPU1, 0) */
     ROM_REGION16_LE(0x100000,REGION_CPU1, 0)
     ROM_LOAD("wdbios.rom",  0xc8000, 0x02000, CRC(8e9e2bd4) SHA1(601d7ceab282394ebab50763c267e915a6a2166a))
 
-	// special bios at 0xe0000 !?
-	// This is probably referring to a check for the Amstrad RP5-2 diagnostic
-	// card, which can be plugged into an Amstrad XT for troubleshooting purposes.
-	// - John Elliott
-    ROM_LOAD16_BYTE("pc20v2.0", 0xfc001, 0x2000, CRC(41302eb8) SHA1(8b4b2afea543b96b45d6a30365281decc15f2932)) // v2
-    ROM_LOAD16_BYTE("pc20v2.1", 0xfc000, 0x2000, CRC(71b84616) SHA1(4135102a491b25fc659d70b957e07649f3eacf24)) // v2
-	// also mapped to f0000, f4000, f8000
+	/*
+	 * special bios at 0xe0000 !?
+	 * This is probably referring to a check for the Amstrad RP5-2 diagnostic
+	 * card, which can be plugged into an Amstrad XT for troubleshooting purposes.
+	 * - John Elliott
+	 */
+    ROM_LOAD16_BYTE("pc20v2.0", 0xfc001, 0x2000, CRC(41302eb8) SHA1(8b4b2afea543b96b45d6a30365281decc15f2932)) /* v2 */
+    ROM_LOAD16_BYTE("pc20v2.1", 0xfc000, 0x2000, CRC(71b84616) SHA1(4135102a491b25fc659d70b957e07649f3eacf24)) /* v2 */
+	/* also mapped to f0000, f4000, f8000 */
 	ROM_REGION(0x08100,REGION_GFX1, 0)
     ROM_LOAD("40109.bin",     0x00000, 0x08000, CRC(a8b67639) SHA1(99663bfb61798526e092205575370c2ad34249a1))
 ROM_END
 
 ROM_START( ppc512 )
-//    ROM_REGION(0x100000,REGION_CPU1, 0)
+/* ROM_REGION(0x100000,REGION_CPU1, 0) */
     ROM_REGION16_LE(0x100000,REGION_CPU1, 0)
     ROM_LOAD("wdbios.rom",  0xc8000, 0x02000, CRC(8e9e2bd4) SHA1(601d7ceab282394ebab50763c267e915a6a2166a))
-	// special bios at 0xe0000 !?
-    ROM_LOAD16_BYTE("40107.v1", 0xfc001, 0x2000, CRC(4e37e769)) // v1.9
-    ROM_LOAD16_BYTE("40108.v1", 0xfc000, 0x2000, CRC(4f0302d9)) // v1.9
-	// also mapped to f0000, f4000, f8000
+	/* special bios at 0xe0000 !? */
+    ROM_LOAD16_BYTE("40107.v1", 0xfc001, 0x2000, CRC(4e37e769)) /* v1.9 */
+    ROM_LOAD16_BYTE("40108.v1", 0xfc000, 0x2000, CRC(4f0302d9)) /* v1.9 */
+	/* also mapped to f0000, f4000, f8000 */
 	ROM_REGION(0x08100,REGION_GFX1, 0)
     ROM_LOAD("40109.bin",     0x00000, 0x08000, CRC(a8b67639) SHA1(99663bfb61798526e092205575370c2ad34249a1))
 ROM_END
 
 ROM_START( ppc640 )
-//    ROM_REGION(0x100000,REGION_CPU1, 0)
+/* ROM_REGION(0x100000,REGION_CPU1, 0) */
     ROM_REGION16_LE(0x100000,REGION_CPU1, 0)
     ROM_LOAD("wdbios.rom",  0xc8000, 0x02000, CRC(8e9e2bd4) SHA1(601d7ceab282394ebab50763c267e915a6a2166a))
-	// special bios at 0xe0000 !?
-    ROM_LOAD16_BYTE("40107.v2", 0xfc001, 0x2000, CRC(0785b63e)) // v2.1
-    ROM_LOAD16_BYTE("40108.v2", 0xfc000, 0x2000, CRC(5351cf8c)) // v2.1
-	// also mapped to f0000, f4000, f8000
+	/* special bios at 0xe0000 !? */
+    ROM_LOAD16_BYTE("40107.v2", 0xfc001, 0x2000, CRC(0785b63e)) /* v2.1 */
+    ROM_LOAD16_BYTE("40108.v2", 0xfc000, 0x2000, CRC(5351cf8c)) /* v2.1 */
+	/* also mapped to f0000, f4000, f8000 */
 	ROM_REGION(0x08100,REGION_GFX1, 0)
     ROM_LOAD("40109.bin",     0x00000, 0x08000, CRC(a8b67639) SHA1(99663bfb61798526e092205575370c2ad34249a1))
 ROM_END
 
 ROM_START( pc1512 )
-//    ROM_REGION(0x100000,REGION_CPU1, 0)
+/* ROM_REGION(0x100000,REGION_CPU1, 0) */
     ROM_REGION16_LE(0x100000,REGION_CPU1, 0)
     ROM_LOAD("wdbios.rom",  0xc8000, 0x02000, CRC(8e9e2bd4) SHA1(601d7ceab282394ebab50763c267e915a6a2166a))
-    ROM_LOAD16_BYTE("40044.v1", 0xfc001, 0x2000, CRC(668fcc94) SHA1(74002f5cc542df442eec9e2e7a18db3598d8c482)) // v1
-    ROM_LOAD16_BYTE("40043.v1", 0xfc000, 0x2000, CRC(f72f1582) SHA1(7781d4717917262805d514b331ba113b1e05a247)) // v1
+    ROM_LOAD16_BYTE("40044.v1", 0xfc001, 0x2000, CRC(668fcc94) SHA1(74002f5cc542df442eec9e2e7a18db3598d8c482)) /* v1 */
+    ROM_LOAD16_BYTE("40043.v1", 0xfc000, 0x2000, CRC(f72f1582) SHA1(7781d4717917262805d514b331ba113b1e05a247)) /* v1 */
 	ROM_REGION(0x08100,REGION_GFX1, 0)
     ROM_LOAD("40045.bin",     0x00000, 0x02000, CRC(dd5e030f) SHA1(7d858bbb2e8d6143aa67ab712edf5f753c2788a7))
 ROM_END
 
 ROM_START( pc1512v2 )
-//    ROM_REGION(0x100000,REGION_CPU1, 0)
+/* ROM_REGION(0x100000,REGION_CPU1, 0) */
     ROM_REGION16_LE(0x100000,REGION_CPU1, 0)
     ROM_LOAD("wdbios.rom",  0xc8000, 0x02000, CRC(8e9e2bd4) SHA1(601d7ceab282394ebab50763c267e915a6a2166a))
-    ROM_LOAD16_BYTE("40044.v2", 0xfc001, 0x2000, CRC(d2d4d2de) SHA1(c376fd1ad23025081ae16c7949e88eea7f56e1bb)) // v2
-    ROM_LOAD16_BYTE("40043.v2", 0xfc000, 0x2000, CRC(1aec54fa) SHA1(b12fd73cfc35a240ed6da4dcc4b6c9910be611e0)) // v2
+    ROM_LOAD16_BYTE("40044.v2", 0xfc001, 0x2000, CRC(d2d4d2de) SHA1(c376fd1ad23025081ae16c7949e88eea7f56e1bb)) /* v2 */
+    ROM_LOAD16_BYTE("40043.v2", 0xfc000, 0x2000, CRC(1aec54fa) SHA1(b12fd73cfc35a240ed6da4dcc4b6c9910be611e0)) /* v2 */
 	ROM_REGION(0x08100,REGION_GFX1, 0)
     ROM_LOAD("40078.bin",     0x00000, 0x02000, CRC(ae9c0d04) SHA1(bc8dc4dcedeea5bc1c04986b1f105ad93cb2ebcd))
 ROM_END
 
 ROM_START( pc1640 )
-//    ROM_REGION(0x100000,REGION_CPU1, 0)
+/* ROM_REGION(0x100000,REGION_CPU1, 0) */
     ROM_REGION16_LE(0x100000,REGION_CPU1, 0)
-    ROM_LOAD("40100", 0xc0000, 0x8000, CRC(d2d1f1ae) SHA1(98302006ee38a17c09bd75504cc18c0649174e33)) // this bios seams to be made for the amstrad pc
+    ROM_LOAD("40100", 0xc0000, 0x8000, CRC(d2d1f1ae) SHA1(98302006ee38a17c09bd75504cc18c0649174e33)) /* this bios seams to be made for the amstrad pc */
     ROM_LOAD("wdbios.rom",  0xc8000, 0x02000, CRC(8e9e2bd4) SHA1(601d7ceab282394ebab50763c267e915a6a2166a))
-    ROM_LOAD16_BYTE("40043.v3", 0xfc001, 0x2000, CRC(e40a1513) SHA1(447eff2057e682e51b1c7593cb6fad0e53879fa8)) // v3
+    ROM_LOAD16_BYTE("40043.v3", 0xfc001, 0x2000, CRC(e40a1513) SHA1(447eff2057e682e51b1c7593cb6fad0e53879fa8)) /* v3 */
     ROM_LOAD16_BYTE("40044.v3", 0xfc000, 0x2000, CRC(f1c074f3) SHA1(a055ea7e933d137623c22fe24004e870653c7952))
 	ROM_REGION(0x08100,REGION_GFX1, 0)
     ROM_LOAD("40045.bin",     0x00000, 0x02000, CRC(dd5e030f) SHA1(7d858bbb2e8d6143aa67ab712edf5f753c2788a7))
@@ -1529,10 +1530,10 @@ static void ibmpc_floppy_getinfo(const device_class *devclass, UINT32 state, uni
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 2; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_FLOPPY_OPTIONS:				info->p = (void *) floppyoptions_pc; break;
 
 		default:										floppy_device_getinfo(devclass, state, info); break;
@@ -1544,7 +1545,7 @@ static void ibmpc_printer_getinfo(const device_class *devclass, UINT32 state, un
 	/* printer */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 3; break;
 
 		default:										printer_device_getinfo(devclass, state, info); break;
@@ -1556,7 +1557,7 @@ static void ibmpc_harddisk_getinfo(const device_class *devclass, UINT32 state, u
 	/* harddisk */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 4; break;
 
 		default:										harddisk_device_getinfo(devclass, state, info); break;
@@ -1570,25 +1571,19 @@ SYSTEM_CONFIG_START(ibmpc)
 	CONFIG_DEVICE(ibmpc_harddisk_getinfo)
 SYSTEM_CONFIG_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
-/*	   YEAR		NAME		PARENT	COMPAT	MACHINE     INPUT	    INIT	    CONFIG   COMPANY	 FULLNAME */
+/* YEAR		NAME		PARENT	COMPAT	MACHINE     INPUT	    INIT	    CONFIG   COMPANY	 FULLNAME */
 COMP(  1982,	ibmpc,		0,		0,		pccga,      pccga,	    pccga,	    ibmpc,   "International Business Machines",  "IBM PC 10/27/82" , 0)
 COMP(  1982,	ibmpca,		ibmpc,	0,		pccga,      pccga,	    pccga,	    ibmpc,   "International Business Machines",  "IBM PC 08/16/82" , 0)
 COMP(  1987,	pc,			ibmpc,	0,		pccga,      pccga,		pccga,	    ibmpc,   "",  "PC (CGA)" , 0)
 COMP( 1985,	bondwell,	ibmpc,	0,		pccga,		bondwell,   bondwell,	ibmpc,   "Bondwell Holding",  "BW230 (PRO28 Series)", GAME_NOT_WORKING )
 COMP(  1988,	europc,		ibmpc,	0,		europc,     europc,		europc,     ibmpc,   "Schneider Rdf. AG",  "EURO PC", 0)
 
-// pcjr (better graphics, better sound)
+/* pcjr (better graphics, better sound) */
 COMP( 1983,	ibmpcjr,	ibmpc,	0,		t1000hx,    tandy1t,	t1000hx,    ibmpc,   "International Business Machines",  "IBM PC Jr", GAME_NOT_WORKING|GAME_IMPERFECT_COLORS )
 COMP(  1987,	t1000hx,	ibmpc,	0,		t1000hx,    tandy1t,	t1000hx,	ibmpc,   "Tandy Radio Shack",  "Tandy 1000HX", 0)
 COMP(  1987,	t1000sx,	ibmpc,	0,		t1000sx,    tandy1t,	t1000hx,	ibmpc,   "Tandy Radio Shack",  "Tandy 1000SX", 0)
 
-// xt class (pc but 8086)
+/* xt class (pc but 8086) */
 COMP(  1986,	ibmxt,		ibmpc,	0,		xtcga,      xtcga,		pccga,		ibmpc,   "International Business Machines",  "IBM PC/XT (CGA)" , 0)
 COMP(  1988,	pc200,		ibmpc,	0,		pc200,		pc200,		pc200,		ibmpc,   "Sinclair Research",  "PC200 Professional Series", 0)
 COMP(  1988,	pc20,		ibmpc,	0,		pc200,		pc200,		pc200,		ibmpc,   "Amstrad plc",  "Amstrad PC20" , 0)
@@ -1597,7 +1592,7 @@ COMP(  1987,	ppc640,		ibmpc,	0,		pc200,		pc200,		pc200,		ibmpc,   "Amstrad plc",
 COMP(  1986,	pc1512,		ibmpc,	0,		pc1512,     pc1512,		pc1512,		ibmpc,   "Amstrad plc",  "Amstrad PC1512 (version 1)", 0)
 COMP(  198?,	pc1512v2,	ibmpc,	0,		pc1512,     pc1512,		pc1512,		ibmpc,   "Amstrad plc",  "Amstrad PC1512 (version 2)", 0)
 COMP( 1987,	pc1640,		ibmpc,	0,		pc1640,     pc1640,		pc1640,		ibmpc,   "Amstrad plc",  "Amstrad PC1640 / PC6400 (US)", GAME_NOT_WORKING )
-// pc2086 pc1512 with vga??
+/* pc2086 pc1512 with vga?? */
 COMP ( 1987,	pcmda,		ibmpc,	0,		pcmda,      pcmda,		pcmda,	    ibmpc,   "",  "PC (MDA)" , 0)
 COMP ( 1987,	xtvga,		ibmpc,	0,		xtvga,      xtvga,		pc_vga,     ibmpc,   "",  "PC/XT (VGA, MF2 Keyboard)" , 0)
 

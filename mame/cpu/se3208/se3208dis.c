@@ -4,7 +4,7 @@
 #include "se3208.h"
 
 
-//Decode the ER value thorugh the last opcodes, set to 0 to disable
+/* Decode the ER value thorugh the last opcodes, set to 0 to disable */
 #define ER_TRACEBACK	4
 
 static struct _DisSE3208
@@ -287,7 +287,7 @@ INST(POP)
 	if(Set&(1<<10))
 	{
 		strcat(str,"%PC-");
-		CLRFLAG(FLAG_E);	//Clear the flag, this is a ret so disassemble will start a new E block
+		CLRFLAG(FLAG_E);	/* Clear the flag, this is a ret so disassemble will start a new E block */
 		Ret=1;
 	}
 	str[strlen(str)-1]=0;
@@ -1118,7 +1118,7 @@ static _OP DecodeOp(UINT16 Opcode)
 					case 5:
 					case 6:
 					case 7:
-					case 8:	//arith
+					case 8:	/* arith */
 					case 9:
 					case 10:
 					case 11:
@@ -1195,7 +1195,7 @@ static _OP DecodeOp(UINT16 Opcode)
 							break;
 					}
 					break;
-				case 1:		//Jumps
+				case 1:		/* Jumps */
 					switch(EXTRACT(Opcode,8,11))
 					{
 						case 0x0:
@@ -1235,7 +1235,7 @@ static _OP DecodeOp(UINT16 Opcode)
 				case 2:
 					if(Opcode&(1<<11))
 						return LDI;
-					else	//SP Ops
+					else	/* SP Ops */
 					{
 						if(Opcode&(1<<10))
 						{
@@ -1340,7 +1340,7 @@ int SE3208Dasm(UINT32 PC,char *Buffer)
 	PC-=ER_TRACEBACK*2;
 	for(i=0;i<ER_TRACEBACK+1;++i)
 	{
-		if(PC>InitialPC)	//OVerflow on traceback
+		if(PC>InitialPC)	/* OVerflow on traceback */
 		{
 			PC+=2;
 			continue;

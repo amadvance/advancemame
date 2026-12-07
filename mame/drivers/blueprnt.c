@@ -1,57 +1,52 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Blue Print memory map (preliminary)
-
-driver by Nicola Salmoria
-
-
-CPU #1
-0000-4fff ROM
-8000-87ff RAM
-9000-93ff Video RAM
-b000-b0ff Sprite RAM
-f000-f3ff Color RAM
-
-read:
-c000      IN0
-c001      IN1
-c003      read dip switches from the second CPU
-
-e000      Watchdog reset
-
-write:
-c000      bit 0,1 = coin counters
-d000      command for the second CPU
-e000      bit 1 = flip screen
-
-CPU #2
-0000-0fff ROM
-2000-2fff ROM
-4000-43ff RAM
-
-read:
-6002      8910 #0 read
-8002      8910 #1 read
-
-write:
-6000      8910 #0 control
-6001      8910 #0 write
-8000      8910 #1 control
-8001      8910 #1 write
-
-***************************************************************************/
+/*
+ * Blue Print memory map (preliminary)
+ *
+ * driver by Nicola Salmoria
+ *
+ * CPU #1
+ * 0000-4fff ROM
+ * 8000-87ff RAM
+ * 9000-93ff Video RAM
+ * b000-b0ff Sprite RAM
+ * f000-f3ff Color RAM
+ *
+ * read:
+ * c000      IN0
+ * c001      IN1
+ * c003      read dip switches from the second CPU
+ *
+ * e000      Watchdog reset
+ *
+ * write:
+ * c000      bit 0,1 = coin counters
+ * d000      command for the second CPU
+ * e000      bit 1 = flip screen
+ *
+ * CPU #2
+ * 0000-0fff ROM
+ * 2000-2fff ROM
+ * 4000-43ff RAM
+ *
+ * read:
+ * 6002      8910 #0 read
+ * 8002      8910 #1 read
+ *
+ * write:
+ * 6000      8910 #0 control
+ * 6001      8910 #0 write
+ * 8000      8910 #1 control
+ * 8001      8910 #1 write
+ */
 
 /*
-
-    TODO:
-
-    - the cross hatch pattern test in service mode is too fast, each phase
-      should take 15 seconds according to the service manual
-    - the two AY-3-8910's should be clocked independently at 2H and 4H
-
-*/
+ * TODO:
+ *
+ * - the cross hatch pattern test in service mode is too fast, each phase
+ *   should take 15 seconds according to the service manual
+ * - the two AY-3-8910's should be clocked independently at 2H and 4H
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -101,7 +96,7 @@ static WRITE8_HANDLER( blueprnt_coin_counter_w )
 /* Memory Maps */
 
 static ADDRESS_MAP_START( blueprnt_map, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x7fff) AM_ROM // service mode checks for 8 chips = 64K
+	AM_RANGE(0x0000, 0x7fff) AM_ROM /* service mode checks for 8 chips = 64K */
 	AM_RANGE(0x8000, 0x87ff) AM_RAM
 	AM_RANGE(0x9000, 0x93ff) AM_RAM AM_MIRROR(0x400) AM_WRITE(blueprnt_videoram_w) AM_BASE(&videoram)
 	AM_RANGE(0xa000, 0xa0ff) AM_RAM AM_BASE(&blueprnt_scrollram)
@@ -395,19 +390,19 @@ static struct AY8910interface ay8910_interface_2 =
 /* Machine Driver */
 
 static MACHINE_DRIVER_START( blueprnt )
-	// basic machine hardware
-	MDRV_CPU_ADD(Z80, 7000000/2)	// 3.5 MHz
+	/* basic machine hardware */
+	MDRV_CPU_ADD(Z80, 7000000/2)	/* 3.5 MHz */
 	MDRV_CPU_PROGRAM_MAP(blueprnt_map, 0)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
 
-	MDRV_CPU_ADD(Z80, 10000000/2/2/2)	// 1.25 MHz (2H)
+	MDRV_CPU_ADD(Z80, 10000000/2/2/2)	/* 1.25 MHz (2H) */
 	MDRV_CPU_PROGRAM_MAP(sound_map, 0)
-	MDRV_CPU_VBLANK_INT(irq0_line_hold, 4)	// IRQs connected to 32V
-											// NMIs are caused by the main CPU
+	MDRV_CPU_VBLANK_INT(irq0_line_hold, 4)	/* IRQs connected to 32V */
+											/* NMIs are caused by the main CPU */
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
-	// video hardware
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32*8, 32*8)
 	MDRV_VISIBLE_AREA(0*8, 32*8-1, 2*8, 30*8-1)
@@ -419,7 +414,7 @@ static MACHINE_DRIVER_START( blueprnt )
 	MDRV_VIDEO_START(blueprnt)
 	MDRV_VIDEO_UPDATE(blueprnt)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
 	MDRV_SOUND_ADD(AY8910, 10000000/2/2/2)

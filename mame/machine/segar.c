@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Sega G-80 raster hardware
-
-***************************************************************************/
+/*
+ * Sega G-80 raster hardware
+ */
 
 #include "driver.h"
 #include "segar.h"
@@ -90,9 +88,9 @@ WRITE8_HANDLER( segar_w )
 }
 
 
-/****************************************************************************/
-/* MB 971025 - Emulate Sega G80 security chip 315-0062                      */
-/****************************************************************************/
+/**
+ * MB 971025 - Emulate Sega G80 security chip 315-0062
+ */
 static UINT8 sega_decrypt62(offs_t pc, UINT8 lo)
 {
 	unsigned int i = 0;
@@ -139,9 +137,9 @@ static UINT8 sega_decrypt62(offs_t pc, UINT8 lo)
 	return i;
 }
 
-/****************************************************************************/
-/* MB 971025 - Emulate Sega G80 security chip 315-0063                      */
-/****************************************************************************/
+/**
+ * MB 971025 - Emulate Sega G80 security chip 315-0063
+ */
 static UINT8 sega_decrypt63(offs_t pc, UINT8 lo)
 {
 	unsigned int i = 0;
@@ -188,9 +186,9 @@ static UINT8 sega_decrypt63(offs_t pc, UINT8 lo)
 	return i;
 }
 
-/****************************************************************************/
-/* MB 971025 - Emulate Sega G80 security chip 315-0064                      */
-/****************************************************************************/
+/**
+ * MB 971025 - Emulate Sega G80 security chip 315-0064
+ */
 static UINT8 sega_decrypt64(offs_t pc, UINT8 lo)
 {
 	unsigned int i = 0;
@@ -238,9 +236,9 @@ static UINT8 sega_decrypt64(offs_t pc, UINT8 lo)
 }
 
 
-/****************************************************************************/
-/* MB 971025 - Emulate Sega G80 security chip 315-0070                      */
-/****************************************************************************/
+/**
+ * MB 971025 - Emulate Sega G80 security chip 315-0070
+ */
 static UINT8 sega_decrypt70(offs_t pc, UINT8 lo)
 {
 	unsigned int i = 0;
@@ -287,9 +285,9 @@ static UINT8 sega_decrypt70(offs_t pc, UINT8 lo)
 	return i;
 }
 
-/****************************************************************************/
-/* MB 971025 - Emulate Sega G80 security chip 315-0076                      */
-/****************************************************************************/
+/**
+ * MB 971025 - Emulate Sega G80 security chip 315-0076
+ */
 static UINT8 sega_decrypt76(offs_t pc, UINT8 lo)
 {
 	unsigned int i = 0;
@@ -336,9 +334,9 @@ static UINT8 sega_decrypt76(offs_t pc, UINT8 lo)
 	return i;
 }
 
-/****************************************************************************/
-/* MB 971025 - Emulate Sega G80 security chip 315-0082                      */
-/****************************************************************************/
+/**
+ * MB 971025 - Emulate Sega G80 security chip 315-0082
+ */
 static UINT8 sega_decrypt82(offs_t pc, UINT8 lo)
 {
 	unsigned int i = 0;
@@ -385,17 +383,17 @@ static UINT8 sega_decrypt82(offs_t pc, UINT8 lo)
 	return i;
 }
 
-/****************************************************************************/
-/* MB 971031 - Emulate no Sega G80 security chip                            */
-/****************************************************************************/
+/**
+ * MB 971031 - Emulate no Sega G80 security chip
+ */
 static UINT8 sega_decrypt0(offs_t pc, UINT8 lo)
 {
         return lo;
 }
 
-/****************************************************************************/
-/* MB 971025 - Set the security chip to be used                             */
-/****************************************************************************/
+/**
+ * MB 971025 - Set the security chip to be used
+ */
 void sega_security(int chip)
 {
 	switch (chip)

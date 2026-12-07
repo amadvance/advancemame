@@ -1,16 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Sega Y-board hardware
-
-****************************************************************************
-
-    Known bugs:
-        * pdriftl cabinet networking is not emulated
-        * still seems to be some glitchiness in the games in general
-
-***************************************************************************/
+/*
+ * Sega Y-board hardware
+ *
+ * Known bugs:
+ *     * pdriftl cabinet networking is not emulated
+ *     * still seems to be some glitchiness in the games in general
+ */
 
 #include "driver.h"
 #include "system16.h"
@@ -28,12 +24,6 @@
 
 
 
-/*************************************
- *
- *  Statics
- *
- *************************************/
-
 static UINT8 misc_io_data[0x10];
 static UINT8 analog_data[4];
 
@@ -44,12 +34,6 @@ static UINT16 *backupram;
 
 static mame_timer *interrupt_timer;
 
-/*************************************
- *
- *  Configuration
- *
- *************************************/
-
 static void yboard_generic_init(void)
 {
 	/* reset globals */
@@ -58,12 +42,6 @@ static void yboard_generic_init(void)
 }
 
 
-
-/*************************************
- *
- *  Initialization & interrupts
- *
- *************************************/
 
 static void update_main_irqs(void)
 {
@@ -93,38 +71,38 @@ static void update_main_irqs(void)
 
 
 /*
-    IRQ2 timing: the timing of this interrupt is VERY sensitive! If it is at the
-    wrong time, many games will screw up their rendering. Also, since there is
-    no ack on the interrupt, it only fires for a single scanline, so if it fires
-    too early, it's possible it could be missed.
-
-    As far as I can tell, the interrupt is not programmable. It comes from the
-    pair of rotation/video sync chips. There is no obvious location in the
-    rotation RAM where it is specified, so I am assuming it is a hard-coded
-    interrupt.
-
-    Through trial and error, here is what I have found. Scanline 170 seems to
-    be the earliest we can fire it and have it work reliably. Firing it later
-    seems to introduce some glitches. Firing it too early means it will get
-    missed and even worse things happen.
-
-    Enable the TWEAK_IRQ2_SCANLINE define at the top of this file to fiddle with
-    the timing.
-
-    pdrift:
-        100-110 = glitchy logo
-        120     = glitchy logo + flickering 16B during logo
-        150-170 = ok, very little logo glitching
-        180-200 = ok, slightly glitchy logo
-        210-220 = ok, but no palette fade
-
-    gforce2:
-        140     = no palette fade up
-        150-200 = ok
-
-    strkfgtr:
-        150-200 = ok
-*/
+ * IRQ2 timing: the timing of this interrupt is VERY sensitive! If it is at the
+ * wrong time, many games will screw up their rendering. Also, since there is
+ * no ack on the interrupt, it only fires for a single scanline, so if it fires
+ * too early, it's possible it could be missed.
+ *
+ * As far as I can tell, the interrupt is not programmable. It comes from the
+ * pair of rotation/video sync chips. There is no obvious location in the
+ * rotation RAM where it is specified, so I am assuming it is a hard-coded
+ * interrupt.
+ *
+ * Through trial and error, here is what I have found. Scanline 170 seems to
+ * be the earliest we can fire it and have it work reliably. Firing it later
+ * seems to introduce some glitches. Firing it too early means it will get
+ * missed and even worse things happen.
+ *
+ * Enable the TWEAK_IRQ2_SCANLINE define at the top of this file to fiddle with
+ * the timing.
+ *
+ * pdrift:
+ *     100-110 = glitchy logo
+ *     120     = glitchy logo + flickering 16B during logo
+ *     150-170 = ok, very little logo glitching
+ *     180-200 = ok, slightly glitchy logo
+ *     210-220 = ok, but no palette fade
+ *
+ * gforce2:
+ *     140     = no palette fade up
+ *     150-200 = ok
+ *
+ * strkfgtr:
+ *     150-200 = ok
+ */
 
 static int irq2_scanline = 170;
 
@@ -193,12 +171,6 @@ MACHINE_RESET( yboard )
 
 
 
-/*************************************
- *
- *  Sound comm and interrupts
- *
- *************************************/
-
 static void sound_cpu_irq(int state)
 {
 	cpunum_set_input_line(3, 0, state);
@@ -215,12 +187,6 @@ static WRITE16_HANDLER( sound_latch_w )
 }
 
 
-
-/*************************************
- *
- *  I/O space
- *
- *************************************/
 
 static READ16_HANDLER( io_chip_r )
 {
@@ -291,14 +257,14 @@ static WRITE16_HANDLER( io_chip_w )
 		/* miscellaneous output */
 		case 0x08/2:
 			/*
-                D7 = /KILL
-                D6 = CONT
-                D5 = /WDCL
-                D4 = /SRES
-                D3 = XRES
-                D2 = YRES
-                D1-D0 = ADC0-1
-            */
+			 * D7 = /KILL
+			 * D6 = CONT
+			 * D5 = /WDCL
+			 * D4 = /SRES
+			 * D3 = XRES
+			 * D2 = YRES
+			 * D1-D0 = ADC0-1
+			 */
 			segaic16_set_display_enable(data & 0x80);
 			if (((old ^ data) & 0x20) && !(data & 0x20)) watchdog_reset_w(0,0);
 			cpunum_set_input_line(3, INPUT_LINE_RESET, (data & 0x10) ? CLEAR_LINE : ASSERT_LINE);
@@ -320,12 +286,6 @@ static WRITE16_HANDLER( io_chip_w )
 }
 
 
-
-/*************************************
- *
- *  Analog ports
- *
- *************************************/
 
 static READ16_HANDLER( analog_r )
 {
@@ -349,12 +309,6 @@ static WRITE16_HANDLER( analog_w )
 
 
 
-/*************************************
- *
- *  Rail Chase Custom video
- *
- *************************************/
-
 static VIDEO_UPDATE( rchase )
 {
 	int x1 = readinputportbytag("ADC0");
@@ -368,12 +322,6 @@ static VIDEO_UPDATE( rchase )
 
 
 
-/*************************************
- *
- *  Capacitor-backed RAM
- *
- *************************************/
-
 static NVRAM_HANDLER( yboard )
 {
 	if (read_or_write)
@@ -383,12 +331,6 @@ static NVRAM_HANDLER( yboard )
 }
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static UINT8 pdriftl_link_ram[0x800];
 
@@ -466,7 +408,7 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x080000, 0x080007) AM_MIRROR(0x001ff8) AM_READWRITE(segaic16_multiply_0_r, segaic16_multiply_0_w)
 	AM_RANGE(0x082000, 0x083fff) AM_WRITE(sound_latch_w)
 	AM_RANGE(0x084000, 0x08401f) AM_MIRROR(0x001fe0) AM_READWRITE(segaic16_divide_0_r, segaic16_divide_0_w)
-//  AM_RANGE(0x086000, 0x087fff) /DEA0
+/* AM_RANGE(0x086000, 0x087fff) /DEA0 */
 	AM_RANGE(0x0c0000, 0x0cffff) AM_RAM AM_SHARE(1)
 	AM_RANGE(0x100000, 0x10001f) AM_READWRITE(io_chip_r, io_chip_w)
 	AM_RANGE(0x100040, 0x100047) AM_READWRITE(analog_r, analog_w)
@@ -474,12 +416,6 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Sub CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( subx_map, ADDRESS_SPACE_PROGRAM, 16 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) | AMEF_ABITS(21) )
@@ -508,12 +444,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Sound CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
 	AM_RANGE(0x0000, 0xefff) AM_ROM
@@ -529,12 +459,6 @@ static ADDRESS_MAP_START( sound_portmap, ADDRESS_SPACE_IO, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Generic port definitions
- *
- *************************************/
 
 static INPUT_PORTS_START( yboard_generic )
 	PORT_START_TAG("P1")
@@ -626,12 +550,6 @@ static INPUT_PORTS_START( yboard_generic )
 INPUT_PORTS_END
 
 
-
-/*************************************
- *
- *  Game-specific port definitions
- *
- *************************************/
 
 static INPUT_PORTS_START( gforce2 )
 	PORT_INCLUDE( yboard_generic )
@@ -735,23 +653,27 @@ static INPUT_PORTS_START( glocr360 )
 	PORT_DIPSETTING(    0x90, "8" )
 	PORT_DIPSETTING(    0x80, "10" )
 	PORT_DIPSETTING(    0x70, "12" )
-//  PORT_DIPSETTING(    0x00, "1" )
-//  PORT_DIPSETTING(    0x10, "1" )
-//  PORT_DIPSETTING(    0x20, "1" )
-//  PORT_DIPSETTING(    0x30, "1" )
-//  PORT_DIPSETTING(    0x40, "1" )
-//  PORT_DIPSETTING(    0x50, "1" )
-//  PORT_DIPSETTING(    0x60, "1" )
+/*
+ * PORT_DIPSETTING(    0x00, "1" )
+ * PORT_DIPSETTING(    0x10, "1" )
+ * PORT_DIPSETTING(    0x20, "1" )
+ * PORT_DIPSETTING(    0x30, "1" )
+ * PORT_DIPSETTING(    0x40, "1" )
+ * PORT_DIPSETTING(    0x50, "1" )
+ * PORT_DIPSETTING(    0x60, "1" )
+ */
 
 	PORT_MODIFY("COINAGE")
 	PORT_DIPNAME( 0x0f, 0x0f, DEF_STR( Coin_A ) )
-//  PORT_DIPSETTING(    0x07, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x05, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x04, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x01, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x02, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x03, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x06, DEF_STR( 1C_1C ) )
+/*
+ * PORT_DIPSETTING(    0x07, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(    0x05, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(    0x04, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(    0x01, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(    0x02, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(    0x03, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(    0x06, DEF_STR( 1C_1C ) )
+ */
 	PORT_DIPSETTING(    0x0f, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x0e, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(    0x0d, DEF_STR( 1C_3C ) )
@@ -762,13 +684,15 @@ static INPUT_PORTS_START( glocr360 )
 	PORT_DIPSETTING(    0x08, DEF_STR( 1C_8C ) )
 	PORT_DIPSETTING(    0x00, "Free Play (if Coin B too) or 1/1" )
 	PORT_DIPNAME( 0xf0, 0xf0, DEF_STR( Coin_B ) )
-//  PORT_DIPSETTING(    0x70, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x50, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x40, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x10, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x20, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x30, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x60, DEF_STR( 1C_1C ) )
+/*
+ * PORT_DIPSETTING(    0x70, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(    0x50, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(    0x40, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(    0x10, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(    0x20, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(    0x30, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(    0x60, DEF_STR( 1C_1C ) )
+ */
 	PORT_DIPSETTING(    0xf0, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0xe0, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(    0xd0, DEF_STR( 1C_3C ) )
@@ -1112,12 +1036,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Sound definitions
- *
- *************************************/
-
 static struct YM2151interface ym2151_interface =
 {
 	sound_cpu_irq
@@ -1131,12 +1049,6 @@ static struct SEGAPCMinterface segapcm_interface =
 };
 
 
-
-/*************************************
- *
- *  Generic machine drivers
- *
- *************************************/
 
 static MACHINE_DRIVER_START( yboard )
 
@@ -1202,20 +1114,12 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
-
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Galaxy Force 2 (World), Sega Y-board
-    CPU: 68000 (317-????)
-    GAME BD:  834-6614-02 GALAXY FORCE 2
-    DRIVE BD: 839-0161
-*/
+/*
+ * Galaxy Force 2 (World), Sega Y-board
+ * CPU: 68000 (317-????)
+ * GAME BD:  834-6614-02 GALAXY FORCE 2
+ * DRIVE BD: 839-0161
+ */
 ROM_START( gforce2 )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* M */
 	ROM_LOAD16_BYTE( "epr-11688.25",   0x000000, 0x20000, CRC(c845f2df) SHA1(17586a5f83170e99f28cd35b28e85e503e7bbe75) )
@@ -1270,7 +1174,7 @@ ROM_START( gforce2 )
 	ROMX_LOAD( "epr-11535.107",  0x300007, 0x20000, CRC(95da7a46) SHA1(ffe6cd80eecc7c53a1155396ede0720d975d2c3b) , ROM_SKIP(7) )
 
 	ROM_REGION( 0x10000, REGION_CPU4, 0 )        /* Z80 sound CPU */
-	ROM_LOAD( "epr-11693.102",   0x000000, 0x10000, CRC(0497785c) SHA1(f077e71efdc96d6eb3f1a1f989650466554fb13a) ) // 11516A
+	ROM_LOAD( "epr-11693.102",   0x000000, 0x10000, CRC(0497785c) SHA1(f077e71efdc96d6eb3f1a1f989650466554fb13a) ) /* 11516A */
 
 	ROM_REGION( 0x200000, REGION_SOUND1, 0 )    /* SegaPCM samples */
 	ROM_LOAD( "mpr-11465.107",   0x000000, 0x80000, CRC(e1436dab) SHA1(363f4c111de38cb1d82b245e4fcc65308f506e6a) )
@@ -1278,18 +1182,16 @@ ROM_START( gforce2 )
 	ROM_RELOAD(                  0x0a0000, 0x20000 )
 	ROM_RELOAD(                  0x0c0000, 0x20000 )
 	ROM_RELOAD(                  0x0e0000, 0x20000 )
-	ROM_LOAD( "epr-11814.105",   0x100000, 0x20000, CRC(0b05d376) SHA1(8d0c0be2fd9dbc714c82c7cd1c439d5ff65e1317) ) // 11517
+	ROM_LOAD( "epr-11814.105",   0x100000, 0x20000, CRC(0b05d376) SHA1(8d0c0be2fd9dbc714c82c7cd1c439d5ff65e1317) ) /* 11517 */
 	ROM_RELOAD(                  0x120000, 0x20000 )
 	ROM_RELOAD(                  0x140000, 0x20000 )
 	ROM_RELOAD(                  0x160000, 0x20000 )
 ROM_END
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Galaxy Force 2 (World, Super Deluxe unit), Sega Y-board
-    CPU: 68000 (317-????)
-*/
+/*
+ * Galaxy Force 2 (World, Super Deluxe unit), Sega Y-board
+ * CPU: 68000 (317-????)
+ */
 ROM_START( gforce2sd )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* M */
 	ROM_LOAD16_BYTE( "epr-11688.25",   0x000000, 0x20000, CRC(c845f2df) SHA1(17586a5f83170e99f28cd35b28e85e503e7bbe75) )
@@ -1344,7 +1246,7 @@ ROM_START( gforce2sd )
 	ROMX_LOAD( "epr-11535.107",  0x300007, 0x20000, CRC(95da7a46) SHA1(ffe6cd80eecc7c53a1155396ede0720d975d2c3b) , ROM_SKIP(7) )
 
 	ROM_REGION( 0x10000, REGION_CPU4, 0 )        /* Z80 sound CPU */
-	ROM_LOAD( "epr-11693.102",   0x000000, 0x10000, CRC(0497785c) SHA1(f077e71efdc96d6eb3f1a1f989650466554fb13a) ) // 11516A
+	ROM_LOAD( "epr-11693.102",   0x000000, 0x10000, CRC(0497785c) SHA1(f077e71efdc96d6eb3f1a1f989650466554fb13a) ) /* 11516A */
 
 	ROM_REGION( 0x200000, REGION_SOUND1, 0 )    /* SegaPCM samples */
 	ROM_LOAD( "mpr-11465.107",   0x000000, 0x80000, CRC(e1436dab) SHA1(363f4c111de38cb1d82b245e4fcc65308f506e6a) )
@@ -1352,21 +1254,19 @@ ROM_START( gforce2sd )
 	ROM_RELOAD(                  0x0a0000, 0x20000 )
 	ROM_RELOAD(                  0x0c0000, 0x20000 )
 	ROM_RELOAD(                  0x0e0000, 0x20000 )
-	ROM_LOAD( "epr-11814.105",   0x100000, 0x20000, CRC(0b05d376) SHA1(8d0c0be2fd9dbc714c82c7cd1c439d5ff65e1317) ) // 11517
+	ROM_LOAD( "epr-11814.105",   0x100000, 0x20000, CRC(0b05d376) SHA1(8d0c0be2fd9dbc714c82c7cd1c439d5ff65e1317) ) /* 11517 */
 	ROM_RELOAD(                  0x120000, 0x20000 )
 	ROM_RELOAD(                  0x140000, 0x20000 )
 	ROM_RELOAD(                  0x160000, 0x20000 )
 
 	ROM_REGION( 0x10000, REGION_USER3, 0 )        /* Z80 motor CPU */
-	ROM_LOAD( "motorpcb.prg",   0x000000, 0x08000, CRC(fecee31e) SHA1(b50a26896a71d4741bbdc4ae51c3702585531b7e) ) // sega epr label??
+	ROM_LOAD( "motorpcb.prg",   0x000000, 0x08000, CRC(fecee31e) SHA1(b50a26896a71d4741bbdc4ae51c3702585531b7e) ) /* sega epr label?? */
 ROM_END
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Galaxy Force 2 (Japan, Rev A), Sega Y-board
-    CPU: 68000 (317-????)
-*/
+/*
+ * Galaxy Force 2 (Japan, Rev A), Sega Y-board
+ * CPU: 68000 (317-????)
+ */
 ROM_START( gforce2ja )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* M */
 	ROM_LOAD16_BYTE( "epr-11688.25",   0x000000, 0x20000, CRC(c845f2df) SHA1(17586a5f83170e99f28cd35b28e85e503e7bbe75) )
@@ -1421,7 +1321,7 @@ ROM_START( gforce2ja )
 	ROMX_LOAD( "epr-11535.107",  0x300007, 0x20000, CRC(95da7a46) SHA1(ffe6cd80eecc7c53a1155396ede0720d975d2c3b) , ROM_SKIP(7) )
 
 	ROM_REGION( 0x10000, REGION_CPU4, 0 )        /* Z80 sound CPU */
-	ROM_LOAD( "epr-11693.102",   0x000000, 0x10000, CRC(0497785c) SHA1(f077e71efdc96d6eb3f1a1f989650466554fb13a) ) // 11516A
+	ROM_LOAD( "epr-11693.102",   0x000000, 0x10000, CRC(0497785c) SHA1(f077e71efdc96d6eb3f1a1f989650466554fb13a) ) /* 11516A */
 
 	ROM_REGION( 0x200000, REGION_SOUND1, 0 )    /* SegaPCM samples */
 	ROM_LOAD( "mpr-11465.107",   0x000000, 0x80000, CRC(e1436dab) SHA1(363f4c111de38cb1d82b245e4fcc65308f506e6a) )
@@ -1429,18 +1329,16 @@ ROM_START( gforce2ja )
 	ROM_RELOAD(                  0x0a0000, 0x20000 )
 	ROM_RELOAD(                  0x0c0000, 0x20000 )
 	ROM_RELOAD(                  0x0e0000, 0x20000 )
-	ROM_LOAD( "epr-11814.105",   0x100000, 0x20000, CRC(0b05d376) SHA1(8d0c0be2fd9dbc714c82c7cd1c439d5ff65e1317) ) // 11517
+	ROM_LOAD( "epr-11814.105",   0x100000, 0x20000, CRC(0b05d376) SHA1(8d0c0be2fd9dbc714c82c7cd1c439d5ff65e1317) ) /* 11517 */
 	ROM_RELOAD(                  0x120000, 0x20000 )
 	ROM_RELOAD(                  0x140000, 0x20000 )
 	ROM_RELOAD(                  0x160000, 0x20000 )
 ROM_END
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Galaxy Force 2 (Japan), Sega Y-board
-    CPU: 68000 (317-????)
-*/
+/*
+ * Galaxy Force 2 (Japan), Sega Y-board
+ * CPU: 68000 (317-????)
+ */
 ROM_START( gforce2j )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* M */
 	ROM_LOAD16_BYTE( "epr-11511.25",   0x000000, 0x20000, CRC(d80a86d6) SHA1(e1beecb2af2d9960514639f30dbf923c9d5d5a89) )
@@ -1495,7 +1393,7 @@ ROM_START( gforce2j )
 	ROMX_LOAD( "epr-11535.107",  0x300007, 0x20000, CRC(95da7a46) SHA1(ffe6cd80eecc7c53a1155396ede0720d975d2c3b) , ROM_SKIP(7) )
 
 	ROM_REGION( 0x10000, REGION_CPU4, 0 )        /* Z80 sound CPU */
-	ROM_LOAD( "epr-11693.102",   0x000000, 0x10000, CRC(0497785c) SHA1(f077e71efdc96d6eb3f1a1f989650466554fb13a) ) // 11516A
+	ROM_LOAD( "epr-11693.102",   0x000000, 0x10000, CRC(0497785c) SHA1(f077e71efdc96d6eb3f1a1f989650466554fb13a) ) /* 11516A */
 
 	ROM_REGION( 0x200000, REGION_SOUND1, 0 )    /* SegaPCM samples */
 	ROM_LOAD( "mpr-11465.107",   0x000000, 0x80000, CRC(e1436dab) SHA1(363f4c111de38cb1d82b245e4fcc65308f506e6a) )
@@ -1503,22 +1401,20 @@ ROM_START( gforce2j )
 	ROM_RELOAD(                  0x0a0000, 0x20000 )
 	ROM_RELOAD(                  0x0c0000, 0x20000 )
 	ROM_RELOAD(                  0x0e0000, 0x20000 )
-	ROM_LOAD( "epr-11814.105",   0x100000, 0x20000, CRC(0b05d376) SHA1(8d0c0be2fd9dbc714c82c7cd1c439d5ff65e1317) ) // 11517
+	ROM_LOAD( "epr-11814.105",   0x100000, 0x20000, CRC(0b05d376) SHA1(8d0c0be2fd9dbc714c82c7cd1c439d5ff65e1317) ) /* 11517 */
 	ROM_RELOAD(                  0x120000, 0x20000 )
 	ROM_RELOAD(                  0x140000, 0x20000 )
 	ROM_RELOAD(                  0x160000, 0x20000 )
 ROM_END
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    G-Loc (World), Sega Y-board
-    CPU: 68000 (317-????)
-    CPU BD      837-7403
-    VIDEO BD    837-7301-02
-    GAME BD     834-7300-07 G-LOC
-    DRIVE BD:   839-0341
-*/
+/*
+ * G-Loc (World), Sega Y-board
+ * CPU: 68000 (317-????)
+ * CPU BD      837-7403
+ * VIDEO BD    837-7301-02
+ * GAME BD     834-7300-07 G-LOC
+ * DRIVE BD:   839-0341
+ */
 ROM_START( gloc )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* M */
 	ROM_LOAD16_BYTE( "epr-13172.25",  0x000000, 0x20000, CRC(75e7174c) SHA1(ef052a6973cf49267463a0c14e8c392a083c62fb) )
@@ -1586,14 +1482,12 @@ ROM_START( gloc )
 	ROM_LOAD( "epr-13034.105", 0x100000, 0x80000, CRC(cd22d95d) SHA1(857aa320df0b3fb44fc8a5526ba5ee82cc74fe63) )
 ROM_END
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    G-Loc (Japan), Sega Y-board
-    CPU: 68000 (317-????)
-    VIDEO BD    837-7301-01
-    GAME BD     834-7300-04 G-LOC
-*/
+/*
+ * G-Loc (Japan), Sega Y-board
+ * CPU: 68000 (317-????)
+ * VIDEO BD    837-7301-01
+ * GAME BD     834-7300-04 G-LOC
+ */
 ROM_START( glocj )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* M */
 	ROM_LOAD16_BYTE( "epr-13026.25",  0x000000, 0x20000, CRC(e39d1335) SHA1(3b88e06ff6cb5da908ca7a5bcbad79b576e36ffe) )
@@ -1661,16 +1555,14 @@ ROM_START( glocj )
 	ROM_LOAD( "epr-13034.105", 0x100000, 0x80000, CRC(cd22d95d) SHA1(857aa320df0b3fb44fc8a5526ba5ee82cc74fe63) )
 ROM_END
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    G-Loc (US), Sega Y-board
-    CPU: 68000 (317-????)
-    VIDEO BD    837-7301-01
-    GAME BD     834-7300-04 G-LOC
-
-    No "For use in..." region notice, but displays the FBI "Winners Don't Use Drugs" splash screen during attract sequence
-*/
+/*
+ * G-Loc (US), Sega Y-board
+ * CPU: 68000 (317-????)
+ * VIDEO BD    837-7301-01
+ * GAME BD     834-7300-04 G-LOC
+ *
+ * No "For use in..." region notice, but displays the FBI "Winners Don't Use Drugs" splash screen during attract sequence
+ */
 ROM_START( glocu )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* M */
 	ROM_LOAD16_BYTE( "epr-13170.25",  0x000000, 0x20000, CRC(45189229) SHA1(01d18f6e4887633475baf610f455fad4ed7981e4) )
@@ -1738,10 +1630,6 @@ ROM_START( glocu )
 	ROM_LOAD( "epr-13034.105", 0x100000, 0x80000, CRC(cd22d95d) SHA1(857aa320df0b3fb44fc8a5526ba5ee82cc74fe63) )
 ROM_END
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-*/
 ROM_START( glocr360 )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* M */
 	ROM_LOAD16_BYTE( "epr-13623.25",   0x000000, 0x20000, CRC(58ad10e7) SHA1(3760ede1d1c089f6c8b2ec88b2f25bce67add467) )
@@ -1806,17 +1694,15 @@ ROM_START( glocr360 )
 	ROM_LOAD( "epr-13625.105",  0x100000, 0x80000, CRC(fae71fd2) SHA1(c8468486b1ac74d3a6254d538f05034b1533e40b) )
 ROM_END
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    G-Loc R-360 (Japan), Sega Y-board
-    CPU: 68000 (317-????)
-
-    CPU BD   837-6565
-    VIDEO BD   837-7403 + 837-7343 Daughter ROM board
-    GAME BD   834-7660  R-360
-    DRIVER BD   837-7337
-*/
+/*
+ * G-Loc R-360 (Japan), Sega Y-board
+ * CPU: 68000 (317-????)
+ *
+ * CPU BD   837-6565
+ * VIDEO BD   837-7403 + 837-7343 Daughter ROM board
+ * GAME BD   834-7660  R-360
+ * DRIVER BD   837-7337
+ */
 ROM_START( glocr360j )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* M */
 	ROM_LOAD16_BYTE( "epr-13321a.25",  0x000000, 0x20000, CRC(7c80f03f) SHA1(1c6958c4d08174e499a88af5fab00279b5ddd011) )
@@ -1881,19 +1767,17 @@ ROM_START( glocr360j )
 	ROM_LOAD( "epr-13329.105",  0x100000, 0x80000, CRC(87a14f6b) SHA1(c2ec0b8916a0b5b1465905e2b2aeff0de3acf056) )
 
 	ROM_REGION( 0x030000, REGION_USER4, 0 ) /* Driver board - 8MHz Z80 x 2, 8255AC x 2, Yamaha V9958, 32MHz OSC & 21.??727 MHz */
-	ROM_LOAD( "epr-13317.ic22",  0x000000, 0x20000, CRC(b9f14f35) SHA1(a58d293640235d10eb315f74d107e7a1c973f562) ) // Z80 CPU code
-	ROM_LOAD( "epr-13316.ic27",  0x020000, 0x08000, CRC(83d6c6a3) SHA1(f72307c8c216ec918cf8bacf2a95243e114687ce) ) // Z80 CPU code
+	ROM_LOAD( "epr-13317.ic22",  0x000000, 0x20000, CRC(b9f14f35) SHA1(a58d293640235d10eb315f74d107e7a1c973f562) ) /* Z80 CPU code */
+	ROM_LOAD( "epr-13316.ic27",  0x020000, 0x08000, CRC(83d6c6a3) SHA1(f72307c8c216ec918cf8bacf2a95243e114687ce) ) /* Z80 CPU code */
 ROM_END
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Power Drift (World, Rev A), Sega Y-board
-    CPU: 68000 (317-????)
-    CPU BD POWER DRIFT   837-6695-08 (or 837-6695-09)
-    VIDEO BD POWER DRIFT 837-6696-01 (or 837-6696-02)
-    DRIVE BD:            839-0213
-*/
+/*
+ * Power Drift (World, Rev A), Sega Y-board
+ * CPU: 68000 (317-????)
+ * CPU BD POWER DRIFT   837-6695-08 (or 837-6695-09)
+ * VIDEO BD POWER DRIFT 837-6696-01 (or 837-6696-02)
+ * DRIVE BD:            839-0213
+ */
 ROM_START( pdrift )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* M */
 	ROM_LOAD16_BYTE( "epr-12017.25",  0x000000, 0x20000, CRC(31190322) SHA1(18df4bd6078b1c76c7061c05a476a7cbf7d0b37b) )
@@ -1910,7 +1794,7 @@ ROM_START( pdrift )
 	ROM_LOAD16_BYTE( "epr-12018a.53", 0x000001, 0x20000, CRC(1c582e1f) SHA1(c32d2f921554bddd7dedcb81e231aa91f50fa27b) )
 
 	ROM_REGION( 0x08000, REGION_USER2, 0 )
-	ROM_LOAD( "epr-11485.ic27",  0x00000, 0x08000, CRC(069b4201) SHA1(7a9a87aef17cb65bc5b03ca9dea4d2d5cdda228a) ) // handwritten label, not confirmed it is actually epr-11485 but the real board works correctly
+	ROM_LOAD( "epr-11485.ic27",  0x00000, 0x08000, CRC(069b4201) SHA1(7a9a87aef17cb65bc5b03ca9dea4d2d5cdda228a) ) /* handwritten label, not confirmed it is actually epr-11485 but the real board works correctly */
 
 	ROM_REGION16_BE( 0x080000, REGION_GFX2, 0 )
 	ROM_LOAD16_BYTE( "epr-11789.16",  0x000000, 0x20000, CRC(b86f8d2b) SHA1(a053f2021841fd0ef89fd3f28050a698b36c435e) )
@@ -1967,18 +1851,13 @@ ROM_START( pdrift )
 	ROM_RELOAD(                 0x160000, 0x20000 )
 
 	ROM_REGION( 0x100000, REGION_USER1, 0 )
-	// These are mpr-11754.107 split into 4 ROMs. They would be located on a Sega 839-0221 daughter card.
+	/* These are mpr-11754.107 split into 4 ROMs. They would be located on a Sega 839-0221 daughter card. */
 	ROM_LOAD( "epr-11895.ic1", 0x000000, 0x20000, CRC(ee99a6fd) SHA1(4444826e751d9186e6d46b081e47cd99ee3cf853) )
 	ROM_LOAD( "epr-11896.ic2", 0x000000, 0x20000, CRC(4bebc015) SHA1(307022ea1c1ee87c9ef3782526888c48c3c69fd2) )
 	ROM_LOAD( "epr-11897.ic3", 0x000000, 0x20000, CRC(4463cb95) SHA1(e86fd4611cf83fe72d59950a60fc8c3a7381a1c7) )
 	ROM_LOAD( "epr-11898.ic4", 0x000000, 0x20000, CRC(5d19d767) SHA1(d335cd3ef57c75e388df04b04fc3e2881a3902cf) )
 ROM_END
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Power Drift (World)
-*/
 ROM_START( pdrifta )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* M */
 	ROM_LOAD16_BYTE( "epr-12017.25",  0x000000, 0x20000, CRC(31190322) SHA1(18df4bd6078b1c76c7061c05a476a7cbf7d0b37b) )
@@ -1995,7 +1874,7 @@ ROM_START( pdrifta )
 	ROM_LOAD16_BYTE( "epr-12018.53", 0x000001, 0x20000, CRC(0a3f7faf) SHA1(fe20a164a7a2c9e9bf0e7aade75b0488bdc93d79) )
 
 	ROM_REGION( 0x08000, REGION_USER2, 0 )
-	ROM_LOAD( "epr-11485.ic27",  0x00000, 0x08000, CRC(069b4201) SHA1(7a9a87aef17cb65bc5b03ca9dea4d2d5cdda228a) ) // handwritten label, not confirmed it is actually epr-11485 but the real board works correctly
+	ROM_LOAD( "epr-11485.ic27",  0x00000, 0x08000, CRC(069b4201) SHA1(7a9a87aef17cb65bc5b03ca9dea4d2d5cdda228a) ) /* handwritten label, not confirmed it is actually epr-11485 but the real board works correctly */
 
 	ROM_REGION16_BE( 0x080000, REGION_GFX2, 0 )
 	ROM_LOAD16_BYTE( "epr-11789.16",  0x000000, 0x20000, CRC(b86f8d2b) SHA1(a053f2021841fd0ef89fd3f28050a698b36c435e) )
@@ -2052,19 +1931,17 @@ ROM_START( pdrifta )
 	ROM_RELOAD(                 0x160000, 0x20000 )
 
 	ROM_REGION( 0x100000, REGION_USER1, 0 )
-	// These are mpr-11754.107 split into 4 ROMs. They would be located on a Sega 839-0221 daughter card.
+	/* These are mpr-11754.107 split into 4 ROMs. They would be located on a Sega 839-0221 daughter card. */
 	ROM_LOAD( "epr-11895.ic1", 0x000000, 0x20000, CRC(ee99a6fd) SHA1(4444826e751d9186e6d46b081e47cd99ee3cf853) )
 	ROM_LOAD( "epr-11896.ic2", 0x000000, 0x20000, CRC(4bebc015) SHA1(307022ea1c1ee87c9ef3782526888c48c3c69fd2) )
 	ROM_LOAD( "epr-11897.ic3", 0x000000, 0x20000, CRC(4463cb95) SHA1(e86fd4611cf83fe72d59950a60fc8c3a7381a1c7) )
 	ROM_LOAD( "epr-11898.ic4", 0x000000, 0x20000, CRC(5d19d767) SHA1(d335cd3ef57c75e388df04b04fc3e2881a3902cf) )
 ROM_END
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Power Drift (World)
-    Earlier set based on EPROM numbers & Sega EPROM/Mask ROM Locations sheet 421-7708
-*/
+/*
+ * Power Drift (World)
+ * Earlier set based on EPROM numbers & Sega EPROM/Mask ROM Locations sheet 421-7708
+ */
 ROM_START( pdrifte )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* M */
 	ROM_LOAD16_BYTE( "epr-11901.25",  0x000000, 0x20000, CRC(16744be8) SHA1(51d06f1b590621d37b2eb8f6cc88f17b248402ad) )
@@ -2081,7 +1958,7 @@ ROM_START( pdrifte )
 	ROM_LOAD16_BYTE( "epr-11902.53",  0x000001, 0x20000, CRC(e8028e08) SHA1(de4ee5011e9552e624b6223e0e1ef00bc271a811) )
 
 	ROM_REGION( 0x08000, REGION_USER2, 0 )
-	ROM_LOAD( "epr-11485.ic27",  0x00000, 0x08000, CRC(069b4201) SHA1(7a9a87aef17cb65bc5b03ca9dea4d2d5cdda228a) ) // handwritten label, not confirmed it is actually epr-11485 but the real board works correctly
+	ROM_LOAD( "epr-11485.ic27",  0x00000, 0x08000, CRC(069b4201) SHA1(7a9a87aef17cb65bc5b03ca9dea4d2d5cdda228a) ) /* handwritten label, not confirmed it is actually epr-11485 but the real board works correctly */
 
 	ROM_REGION16_BE( 0x080000, REGION_GFX2, 0 )
 	ROM_LOAD16_BYTE( "epr-11789.16",  0x000000, 0x20000, CRC(b86f8d2b) SHA1(a053f2021841fd0ef89fd3f28050a698b36c435e) )
@@ -2138,22 +2015,20 @@ ROM_START( pdrifte )
 	ROM_RELOAD(                 0x160000, 0x20000 )
 
 	ROM_REGION( 0x100000, REGION_USER1, 0 )
-	// These are mpr-11754.107 split into 4 ROMs. They would be located on a Sega 839-0221 daughter card.
+	/* These are mpr-11754.107 split into 4 ROMs. They would be located on a Sega 839-0221 daughter card. */
 	ROM_LOAD( "epr-11895.ic1", 0x000000, 0x20000, CRC(ee99a6fd) SHA1(4444826e751d9186e6d46b081e47cd99ee3cf853) )
 	ROM_LOAD( "epr-11896.ic2", 0x000000, 0x20000, CRC(4bebc015) SHA1(307022ea1c1ee87c9ef3782526888c48c3c69fd2) )
 	ROM_LOAD( "epr-11897.ic3", 0x000000, 0x20000, CRC(4463cb95) SHA1(e86fd4611cf83fe72d59950a60fc8c3a7381a1c7) )
 	ROM_LOAD( "epr-11898.ic4", 0x000000, 0x20000, CRC(5d19d767) SHA1(d335cd3ef57c75e388df04b04fc3e2881a3902cf) )
 ROM_END
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Power Drift (Japan, Rev C), Sega Y-board
-    CPU: 68000 (317-????)
-    CPU BD POWER DRIFT   837-6695-08 (or 837-6695-09)
-    VIDEO BD POWER DRIFT 837-6696-01 (or 837-6696-02)
-    GAME BD 834-6697-02 POWER DRIFT
-*/
+/*
+ * Power Drift (Japan, Rev C), Sega Y-board
+ * CPU: 68000 (317-????)
+ * CPU BD POWER DRIFT   837-6695-08 (or 837-6695-09)
+ * VIDEO BD POWER DRIFT 837-6696-01 (or 837-6696-02)
+ * GAME BD 834-6697-02 POWER DRIFT
+ */
 ROM_START( pdriftj )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* M */
 	ROM_LOAD16_BYTE( "epr-11746a.25", 0x000000, 0x20000, CRC(b0f1caf4) SHA1(1d7e70e740ef513728a72ff6e7b1c4b78e3cb0d5) )
@@ -2170,7 +2045,7 @@ ROM_START( pdriftj )
 	ROM_LOAD16_BYTE( "epr-11749c.53", 0x000001, 0x20000, CRC(603921f7) SHA1(5100fd96e2cfa1e2699b6a1ffc2839ef5c8e9282) )
 
 	ROM_REGION( 0x08000, REGION_USER2, 0 )
-	ROM_LOAD( "epr-11485.ic27",  0x00000, 0x08000, CRC(069b4201) SHA1(7a9a87aef17cb65bc5b03ca9dea4d2d5cdda228a) ) // handwritten label, not confirmed it is actually epr-11485 but the real board works correctly
+	ROM_LOAD( "epr-11485.ic27",  0x00000, 0x08000, CRC(069b4201) SHA1(7a9a87aef17cb65bc5b03ca9dea4d2d5cdda228a) ) /* handwritten label, not confirmed it is actually epr-11485 but the real board works correctly */
 
 	ROM_REGION16_BE( 0x080000, REGION_GFX2, 0 )
 	ROM_LOAD16_BYTE( "epr-11789.16",  0x000000, 0x20000, CRC(b86f8d2b) SHA1(a053f2021841fd0ef89fd3f28050a698b36c435e) )
@@ -2224,22 +2099,20 @@ ROM_START( pdriftj )
 	ROM_RELOAD(                 0x140000, 0x40000 )
 
 	ROM_REGION( 0x100000, REGION_USER1, 0 )
-	// These are mpr-11754.107 split into 4 ROMs. They would be located on a Sega 839-0221 daughter card.
+	/* These are mpr-11754.107 split into 4 ROMs. They would be located on a Sega 839-0221 daughter card. */
 	ROM_LOAD( "epr-11895.ic1", 0x000000, 0x20000, CRC(ee99a6fd) SHA1(4444826e751d9186e6d46b081e47cd99ee3cf853) )
 	ROM_LOAD( "epr-11896.ic2", 0x000000, 0x20000, CRC(4bebc015) SHA1(307022ea1c1ee87c9ef3782526888c48c3c69fd2) )
 	ROM_LOAD( "epr-11897.ic3", 0x000000, 0x20000, CRC(4463cb95) SHA1(e86fd4611cf83fe72d59950a60fc8c3a7381a1c7) )
 	ROM_LOAD( "epr-11898.ic4", 0x000000, 0x20000, CRC(5d19d767) SHA1(d335cd3ef57c75e388df04b04fc3e2881a3902cf) )
 ROM_END
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Power Drift (Japan, Rev B), Sega Y-board
-    CPU: 68000 (317-????)
-    CPU BD POWER DRIFT   837-6695-08 (or 837-6695-09)
-    VIDEO BD POWER DRIFT 837-6696-01 (or 837-6696-02)
-    GAME BD 834-6697-02 POWER DRIFT
-*/
+/*
+ * Power Drift (Japan, Rev B), Sega Y-board
+ * CPU: 68000 (317-????)
+ * CPU BD POWER DRIFT   837-6695-08 (or 837-6695-09)
+ * VIDEO BD POWER DRIFT 837-6696-01 (or 837-6696-02)
+ * GAME BD 834-6697-02 POWER DRIFT
+ */
 ROM_START( pdriftjb )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* M */
 	ROM_LOAD16_BYTE( "epr-11746a.25", 0x000000, 0x20000, CRC(b0f1caf4) SHA1(1d7e70e740ef513728a72ff6e7b1c4b78e3cb0d5) )
@@ -2256,7 +2129,7 @@ ROM_START( pdriftjb )
 	ROM_LOAD16_BYTE( "epr-11749b.53", 0x000001, 0x20000, CRC(9e385568) SHA1(74e22eaed645cc80b1eb0c52912186066e58b9d2) )
 
 	ROM_REGION( 0x08000, REGION_USER2, 0 )
-	ROM_LOAD( "epr-11485.ic27",  0x00000, 0x08000, CRC(069b4201) SHA1(7a9a87aef17cb65bc5b03ca9dea4d2d5cdda228a) ) // handwritten label, not confirmed it is actually epr-11485 but the real board works correctly
+	ROM_LOAD( "epr-11485.ic27",  0x00000, 0x08000, CRC(069b4201) SHA1(7a9a87aef17cb65bc5b03ca9dea4d2d5cdda228a) ) /* handwritten label, not confirmed it is actually epr-11485 but the real board works correctly */
 
 	ROM_REGION16_BE( 0x080000, REGION_GFX2, 0 )
 	ROM_LOAD16_BYTE( "epr-11789.16",  0x000000, 0x20000, CRC(b86f8d2b) SHA1(a053f2021841fd0ef89fd3f28050a698b36c435e) )
@@ -2310,22 +2183,20 @@ ROM_START( pdriftjb )
 	ROM_RELOAD(                 0x140000, 0x40000 )
 
 	ROM_REGION( 0x100000, REGION_USER1, 0 )
-	// These are mpr-11754.107 split into 4 ROMs. They would be located on a Sega 839-0221 daughter card.
+	/* These are mpr-11754.107 split into 4 ROMs. They would be located on a Sega 839-0221 daughter card. */
 	ROM_LOAD( "epr-11895.ic1", 0x000000, 0x20000, CRC(ee99a6fd) SHA1(4444826e751d9186e6d46b081e47cd99ee3cf853) )
 	ROM_LOAD( "epr-11896.ic2", 0x000000, 0x20000, CRC(4bebc015) SHA1(307022ea1c1ee87c9ef3782526888c48c3c69fd2) )
 	ROM_LOAD( "epr-11897.ic3", 0x000000, 0x20000, CRC(4463cb95) SHA1(e86fd4611cf83fe72d59950a60fc8c3a7381a1c7) )
 	ROM_LOAD( "epr-11898.ic4", 0x000000, 0x20000, CRC(5d19d767) SHA1(d335cd3ef57c75e388df04b04fc3e2881a3902cf) )
 ROM_END
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Power Drift (Japan, Rev A), Sega Y-board
-    CPU: 68000 (317-????)
-    CPU BD POWER DRIFT   837-6695-08 (or 837-6695-09)
-    VIDEO BD POWER DRIFT 837-6696-01 (or 837-6696-02)
-    GAME BD 834-6697-02 POWER DRIFT
-*/
+/*
+ * Power Drift (Japan, Rev A), Sega Y-board
+ * CPU: 68000 (317-????)
+ * CPU BD POWER DRIFT   837-6695-08 (or 837-6695-09)
+ * VIDEO BD POWER DRIFT 837-6696-01 (or 837-6696-02)
+ * GAME BD 834-6697-02 POWER DRIFT
+ */
 ROM_START( pdriftja )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* M */
 	ROM_LOAD16_BYTE( "epr-11746.25",  0x000000, 0x20000, CRC(d8c4b0ef) SHA1(d994a9a8dc49e3f27d722ce741f7c8d852f9c3f6) )
@@ -2342,7 +2213,7 @@ ROM_START( pdriftja )
 	ROM_LOAD16_BYTE( "epr-11749a.53", 0x000001, 0x20000, CRC(d3882b03) SHA1(e857cdbde1ca0c5b8c798044115fc6ff88997e93) )
 
 	ROM_REGION( 0x08000, REGION_USER2, 0 )
-	ROM_LOAD( "epr-11485.ic27",  0x00000, 0x08000, CRC(069b4201) SHA1(7a9a87aef17cb65bc5b03ca9dea4d2d5cdda228a) ) // handwritten label, not confirmed it is actually epr-11485 but the real board works correctly
+	ROM_LOAD( "epr-11485.ic27",  0x00000, 0x08000, CRC(069b4201) SHA1(7a9a87aef17cb65bc5b03ca9dea4d2d5cdda228a) ) /* handwritten label, not confirmed it is actually epr-11485 but the real board works correctly */
 
 	ROM_REGION16_BE( 0x080000, REGION_GFX2, 0 )
 	ROM_LOAD16_BYTE( "epr-11789.16",  0x000000, 0x20000, CRC(b86f8d2b) SHA1(a053f2021841fd0ef89fd3f28050a698b36c435e) )
@@ -2396,19 +2267,17 @@ ROM_START( pdriftja )
 	ROM_RELOAD(                 0x140000, 0x40000 )
 
 	ROM_REGION( 0x100000, REGION_USER1, 0 )
-	// These are mpr-11754.107 split into 4 ROMs. They would be located on a Sega 839-0221 daughter card.
+	/* These are mpr-11754.107 split into 4 ROMs. They would be located on a Sega 839-0221 daughter card. */
 	ROM_LOAD( "epr-11895.ic1", 0x000000, 0x20000, CRC(ee99a6fd) SHA1(4444826e751d9186e6d46b081e47cd99ee3cf853) )
 	ROM_LOAD( "epr-11896.ic2", 0x000000, 0x20000, CRC(4bebc015) SHA1(307022ea1c1ee87c9ef3782526888c48c3c69fd2) )
 	ROM_LOAD( "epr-11897.ic3", 0x000000, 0x20000, CRC(4463cb95) SHA1(e86fd4611cf83fe72d59950a60fc8c3a7381a1c7) )
 	ROM_LOAD( "epr-11898.ic4", 0x000000, 0x20000, CRC(5d19d767) SHA1(d335cd3ef57c75e388df04b04fc3e2881a3902cf) )
 ROM_END
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Power Drift - Link Version, Sega Y-board
-    CPU: 68000 (317-????)
-*/
+/*
+ * Power Drift - Link Version, Sega Y-board
+ * CPU: 68000 (317-????)
+ */
 ROM_START(pdriftl)
 	ROM_REGION(0x080000, REGION_CPU1, 0)
 	ROM_LOAD16_BYTE("epr-12107a.25", 0x000000, 0x20000, CRC(0acaed3c) SHA1(0a3d86346b7a75a53b07311c095a879a22048590) )
@@ -2492,15 +2361,13 @@ ROM_START(pdriftl)
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Rail Chase (World), Sega Y-board
-    CPU: 68000 (317-????)
-    CPU BD      837-8073-05
-    VIDEO BD    837-8074-01
-    GAME BD     834-8072-05
-*/
+/*
+ * Rail Chase (World), Sega Y-board
+ * CPU: 68000 (317-????)
+ * CPU BD      837-8073-05
+ * VIDEO BD    837-8074-01
+ * GAME BD     834-8072-05
+ */
 ROM_START( rchase )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* M */
 	ROM_LOAD16_BYTE( "epr-13986.25",  0x000000, 0x20000, CRC(388b2365) SHA1(0f006f9120b96b8d8be968878ce1d6dd853cd977) )
@@ -2513,8 +2380,8 @@ ROM_START( rchase )
 	ROM_LOAD16_BYTE( "epr-13991a.80",  0x000001, 0x20000, CRC(299e3c7c) SHA1(e4903816ec364e9352abd1180e8a609fed75e1a7) )
 
 	ROM_REGION( 0x040000, REGION_CPU3, 0 ) /* Y */
-	ROM_LOAD16_BYTE( "epr-14092.54",  0x000000, 0x20000, CRC(18eb23c5) SHA1(53e5681c7450a3879ed80c1680168d6295caa887) ) // same as epr-13990.54 below
-	ROM_LOAD16_BYTE( "epr-14091.53",  0x000001, 0x20000, CRC(72a56f71) SHA1(d45d3072ea92b5dde5c70138e56e7f0ca248880e) ) // 1 byte difference between regions
+	ROM_LOAD16_BYTE( "epr-14092.54",  0x000000, 0x20000, CRC(18eb23c5) SHA1(53e5681c7450a3879ed80c1680168d6295caa887) ) /* same as epr-13990.54 below */
+	ROM_LOAD16_BYTE( "epr-14091.53",  0x000001, 0x20000, CRC(72a56f71) SHA1(d45d3072ea92b5dde5c70138e56e7f0ca248880e) ) /* 1 byte difference between regions */
 
 	ROM_REGION16_BE( 0x080000, REGION_GFX2, 0 )
 	ROM_LOAD16_BYTE( "mpr-13999.16", 0x000000, 0x40000, CRC(9a1dd53c) SHA1(cb01f2c64554914ea693879dfcb498181a1e7a9a) )
@@ -2555,13 +2422,11 @@ ROM_START( rchase )
 	ROM_LOAD( "mpr-13994.105", 0x100000, 0x80000, CRC(76095538) SHA1(aab830e3675116c475fe69e0e991118c045b131b) )
 ROM_END
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Rail Chase (Japan), Sega Y-board
-    CPU: 68000 (317-????)
-    GAME BD     834-8072-03 RAIL CHASE
-*/
+/*
+ * Rail Chase (Japan), Sega Y-board
+ * CPU: 68000 (317-????)
+ * GAME BD     834-8072-03 RAIL CHASE
+ */
 ROM_START( rchasej )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* M */
 	ROM_LOAD16_BYTE( "epr-13986.25",  0x000000, 0x20000, CRC(388b2365) SHA1(0f006f9120b96b8d8be968878ce1d6dd853cd977) )
@@ -2616,10 +2481,6 @@ ROM_START( rchasej )
 	ROM_LOAD( "mpr-13994.105", 0x100000, 0x80000, CRC(76095538) SHA1(aab830e3675116c475fe69e0e991118c045b131b) )
 ROM_END
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-*/
 ROM_START( rchasejb )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* M */
 	ROM_LOAD16_BYTE( "epr-13986.25",  0x000000, 0x20000, CRC(388b2365) SHA1(0f006f9120b96b8d8be968878ce1d6dd853cd977) )
@@ -2674,14 +2535,12 @@ ROM_START( rchasejb )
 	ROM_LOAD( "mpr-13994.105", 0x100000, 0x80000, CRC(76095538) SHA1(aab830e3675116c475fe69e0e991118c045b131b) )
 ROM_END
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Strike Fighter (World), Sega Y-board
-    CPU: 68000 (317-????)
-    CPU BD      837-7989T1
-    GAME BD     834-7987T1
-*/
+/*
+ * Strike Fighter (World), Sega Y-board
+ * CPU: 68000 (317-????)
+ * CPU BD      837-7989T1
+ * GAME BD     834-7987T1
+ */
 ROM_START( strkfgtr )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* M */
 	ROM_LOAD16_BYTE( "epr-13889.25",  0x000000, 0x20000, CRC(f4173114) SHA1(abbdbb9a86a00ba2e7f5fc1a66e049a733a8bbe4) )
@@ -2746,12 +2605,10 @@ ROM_START( strkfgtr )
 	ROM_LOAD( "mpr-13034.105", 0x100000, 0x80000, CRC(cd22d95d) SHA1(857aa320df0b3fb44fc8a5526ba5ee82cc74fe63) )
 ROM_END
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Strike Fighter (Japan), Sega Y-board
-    CPU: 68000 (317-????)
-*/
+/*
+ * Strike Fighter (Japan), Sega Y-board
+ * CPU: 68000 (317-????)
+ */
 ROM_START( strkfgtrj )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* M */
 	ROM_LOAD16_BYTE( "epr-13824.25",  0x000000, 0x20000, CRC(2cf2610c) SHA1(451511842ef61a0404094ecab4f9dc548790d06f) )
@@ -2817,12 +2674,6 @@ ROM_START( strkfgtrj )
 ROM_END
 
 
-/*************************************
- *
- *  Generic driver initialization
- *
- *************************************/
-
 static DRIVER_INIT( generic_yboard )
 {
 	yboard_generic_init();
@@ -2842,12 +2693,6 @@ static DRIVER_INIT( pdriftl )
 	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x192000, 0x192001, 0, 0, MWA16_NOP);
 }
 
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME( 1988, gforce2,   0,        yboard,  gforce2,  generic_yboard, ROT0, "Sega", "Galaxy Force 2", GAME_SUPPORTS_SAVE )
 GAME( 1988, gforce2sd, gforce2,  yboard,  gforce2,  generic_yboard, ROT0, "Sega", "Galaxy Force 2 (Super Deluxe unit)", GAME_SUPPORTS_SAVE )

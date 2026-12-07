@@ -1,44 +1,42 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde, hap, Nicola Salmoria
-/***************************************************************************
-
-  Seibu SPI hardware: the video
-
-  Backported from current MAME src/mame/seibu/seibuspi_v.cpp,
-  sei25x_rise1x_spr.cpp and seibu_crtc.cpp (Ville Linde, hap, Nicola
-  Salmoria, Angelo Salese).
-
-  The main CPU builds the tilemaps, the palette and the sprite list in its
-  RAM, and copies them to the video chip by DMA. Four layers: back, middle
-  and fore (16x16 tiles, 6bpp, 512x512) and text (8x8, 5bpp, 512x256),
-  the back, middle and fore ones with an optional scroll per line; the
-  sprites (16x16, 6bpp, up to 8x8 tiles) have four priorities between the
-  layers. Some pens are blended half and half with what is under them.
-
-  As in MAME the screen is built by hand in 32 bits: the sprites are drawn
-  in a 16-bit buffer first (pen and priority), then the layers and the
-  sprites of each priority go to the screen in order, through the alpha
-  table. The graphics are decoded here to one byte per pixel, from the
-  regions the driver decrypted; the regions are dropped afterwards.
-
-***************************************************************************/
+/*
+ * Seibu SPI hardware: the video
+ *
+ * Backported from current MAME src/mame/seibu/seibuspi_v.cpp,
+ * sei25x_rise1x_spr.cpp and seibu_crtc.cpp (Ville Linde, hap, Nicola
+ * Salmoria, Angelo Salese).
+ *
+ * The main CPU builds the tilemaps, the palette and the sprite list in its
+ * RAM, and copies them to the video chip by DMA. Four layers: back, middle
+ * and fore (16x16 tiles, 6bpp, 512x512) and text (8x8, 5bpp, 512x256),
+ * the back, middle and fore ones with an optional scroll per line; the
+ * sprites (16x16, 6bpp, up to 8x8 tiles) have four priorities between the
+ * layers. Some pens are blended half and half with what is under them.
+ *
+ * As in MAME the screen is built by hand in 32 bits: the sprites are drawn
+ * in a 16-bit buffer first (pen and priority), then the layers and the
+ * sprites of each priority go to the screen in order, through the alpha
+ * table. The graphics are decoded here to one byte per pixel, from the
+ * regions the driver decrypted; the regions are dropped afterwards.
+ */
 
 /*
-    Differences from MAME:
-
-    The C renderer of the mame2003-plus backport (14e3abc89f): the
-    graphics are decoded at start to one byte per pixel with a flag for
-    the tiles all transparent or all opaque, and the layers are drawn by
-    spans of a tile straight into the 32-bit screen through the alpha
-    table, instead of the tilemaps of MAME; the sprites go first to a
-    16-bit buffer of pen and priority, drawn only over the span of x each
-    line has. Same output as MAME.
-
-    Added for AdvanceMAME: E Jong High School without alpha blending, as
-    MAME (VIDEO_START ejanhs), and the SYS386F board of E-Jan Sakurasou:
-    8bpp sprites only, 8192 pens, a 0x4000 byte palette and a 0x2000 byte
-    sprite list (VIDEO_START / VIDEO_UPDATE sys386f).
-*/
+ * Differences from MAME:
+ *
+ * The C renderer of the mame2003-plus backport (14e3abc89f): the
+ * graphics are decoded at start to one byte per pixel with a flag for
+ * the tiles all transparent or all opaque, and the layers are drawn by
+ * spans of a tile straight into the 32-bit screen through the alpha
+ * table, instead of the tilemaps of MAME; the sprites go first to a
+ * 16-bit buffer of pen and priority, drawn only over the span of x each
+ * line has. Same output as MAME.
+ *
+ * Added for AdvanceMAME: E Jong High School without alpha blending, as
+ * MAME (VIDEO_START ejanhs), and the SYS386F board of E-Jan Sakurasou:
+ * 8bpp sprites only, 8192 pens, a 0x4000 byte palette and a 0x2000 byte
+ * sprite list (VIDEO_START / VIDEO_UPDATE sys386f).
+ */
 
 #include <string.h>
 #include "driver.h"
@@ -93,8 +91,6 @@ static UINT8 sprite_row_pri[SPI_SCREEN_H];
 static INT16 sprite_row_minx[SPI_SCREEN_H], sprite_row_maxx[SPI_SCREEN_H];
 
 
-/*****************************************************************************/
-
 static void set_layer_offsets(void)
 {
 	if (rowscroll_enable)
@@ -137,14 +133,11 @@ void spi_rf2_layer_bank_w(UINT8 data)
 }
 
 
-/*****************************************************************************
-
-  The CRTC (0x400-0x43f): 16-bit registers, two per dword. The registers
-  with a callback in MAME read back 0 (their RAM is never written), but
-  0x1a (the layer bank, the game reads it).
-
-*****************************************************************************/
-
+/**
+ * The CRTC (0x400-0x43f): 16-bit registers, two per dword. The registers
+ * with a callback in MAME read back 0 (their RAM is never written), but
+ * 0x1a (the layer bank, the game reads it).
+ */
 static void crtc_reg_w(int reg, UINT16 data)
 {
 	switch (reg)
@@ -213,12 +206,6 @@ WRITE32_HANDLER( spi_crtc_w )
 	}
 }
 
-
-/*****************************************************************************
-
-  The DMAs from the main RAM
-
-*****************************************************************************/
 
 WRITE32_HANDLER( spi_video_dma_length_w )
 {
@@ -299,15 +286,13 @@ void spi_sprite_dma_start(void)
 }
 
 
-/*****************************************************************************
-
-  The graphics decoding, to one byte per pixel (the layouts of MAME)
-
-*****************************************************************************/
+/* The graphics decoding, to one byte per pixel (the layouts of MAME) */
 
 /* 16x16 tiles, 6 planes { 0, 4, 8, 12, 16, 20 }, x STEP4(3,-1) STEP4(27,-1) */
 /* STEP4(51,-1) STEP4(75,-1), y STEP16(0,96): four groups of 24 bits a row, */
-/* each four pixels; 8x8 chars, 5 planes { 4, 8, 12, 16, 20 }, two groups */
+/**
+ * Each four pixels; 8x8 chars, 5 planes { 4, 8, 12, 16, 20 }, two groups
+ */
 static void decode_group24(const UINT8 *src, UINT8 *dest, int planes)
 {
 	UINT32 w = (src[0] << 16) | (src[1] << 8) | src[2];
@@ -352,7 +337,9 @@ static void decode_tiles(const UINT8 *src, int count, int size, int planes, UINT
 }
 
 /* 16x16 sprites, the region in parts (3 for 6bpp, 4 for 8bpp), two planes */
-/* the flags as the tiles, transpen the last pen */
+/**
+ * The flags as the tiles, transpen the last pen
+ */
 static void decode_sprites(const UINT8 *src, int part, int parts, int count, UINT8 *gfx, UINT8 *flags)
 {
 	int n, y, x, p;
@@ -390,8 +377,6 @@ static void decode_sprites(const UINT8 *src, int part, int parts, int count, UIN
 }
 
 
-/*****************************************************************************/
-
 static void spi_postload(void)
 {
 	int i;
@@ -404,7 +389,9 @@ static void spi_postload(void)
 	set_layer_offsets();
 }
 
-/* the state of every board; the sizes of the palette and of the sprite list */
+/**
+ * The state of every board; the sizes of the palette and of the sprite list
+ */
 static void spi_video_common_start(int pal_size, int spr_size)
 {
 	palette_size = pal_size;
@@ -474,11 +461,11 @@ VIDEO_START( spi )
 	/* alpha blending (preliminary) */
 
 	/* sprites(0000-0fff): */
-	/*memset(alpha_table + 0x700, 1, 0x10);   breaks rdft */
+	/* memset(alpha_table + 0x700, 1, 0x10);   breaks rdft */
 	memset(alpha_table + 0x730, 1, 0x10);
 	memset(alpha_table + 0x780, 1, 0x20);
-	/*memset(alpha_table + 0x7c0, 1, 0x40);   breaks batlball */
-	/*memset(alpha_table + 0xf00, 1, 0x40);   breaks rdft */
+	/* memset(alpha_table + 0x7c0, 1, 0x40);   breaks batlball */
+	/* memset(alpha_table + 0xf00, 1, 0x40);   breaks rdft */
 	memset(alpha_table + 0xfc0, 1, 0x40);
 
 	/* back layer(1000-11ff): nope */
@@ -500,7 +487,9 @@ VIDEO_START( spi )
 	return 0;
 }
 
-/* E Jong High School: no alpha blending, as MAME */
+/**
+ * E Jong High School: no alpha blending, as MAME
+ */
 VIDEO_START( ejanhs )
 {
 	video_start_spi();
@@ -509,7 +498,9 @@ VIDEO_START( ejanhs )
 	return 0;
 }
 
-/* SYS386F: only the sprites, 8bpp in four parts, no alpha blending */
+/**
+ * SYS386F: only the sprites, 8bpp in four parts, no alpha blending
+ */
 VIDEO_START( sys386f )
 {
 	int length = memory_region_length(REGION_GFX3);
@@ -524,12 +515,6 @@ VIDEO_START( sys386f )
 	return 0;
 }
 
-
-/*****************************************************************************
-
-  The screen
-
-*****************************************************************************/
 
 INLINE UINT32 spi_alpha_blend(UINT32 d, UINT32 s)
 {
@@ -547,7 +532,9 @@ INLINE void blend_pixel(UINT32 *dest, int pen)
 		*dest = spi_pens[pen];
 }
 
-/* the sprites in the raw buffer, the last one first (the first one on top) */
+/**
+ * The sprites in the raw buffer, the last one first (the first one on top)
+ */
 static void draw_sprites(void)
 {
 	int i, ax, ay, x, y;
@@ -671,7 +658,9 @@ enum { LAYER_BACK = 0, LAYER_MIDL, LAYER_FORE };
 
 /* a 16x16 layer, 32x32 tiles in columns */
 /* sprites_only: only where the priority 0 sprites are (the back layer */
-/* drawn again over them; elsewhere it would draw the same pixels again) */
+/**
+ * Drawn again over them; elsewhere it would draw the same pixels again)
+ */
 static void combine_layer(mame_bitmap *bitmap, const rectangle *cliprect, int layer, int sx, int sy, int opaque, const UINT32 *rowscroll, int sprites_only)
 {
 	int x, y, maxx;
@@ -777,7 +766,9 @@ static void combine_layer(mame_bitmap *bitmap, const rectangle *cliprect, int la
 	}
 }
 
-/* the text layer, 8x8, 64x32 tiles in rows, no scroll */
+/**
+ * The text layer, 8x8, 64x32 tiles in rows, no scroll
+ */
 static void combine_text(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	int x, y;
@@ -890,7 +881,9 @@ VIDEO_UPDATE( spi )
 }
 
 /* SYS386F: the sprites over black, the first one on top, as MAME: 8bpp, */
-/* 256 pens a color (32 colors), pen 255 transparent; no priority */
+/**
+ * 256 pens a color (32 colors), pen 255 transparent; no priority
+ */
 VIDEO_UPDATE( sys386f )
 {
 	int i, ax, ay, x, y;

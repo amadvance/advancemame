@@ -11,7 +11,7 @@ extern VIDEO_UPDATE( intvkbd );
 
 /* in machine/intv.c */
 
-/*  for the console alone... */
+/* for the console alone... */
 extern UINT8 intv_gramdirty;
 extern UINT8 intv_gram[];
 extern UINT8 intv_gramdirtybytes[];

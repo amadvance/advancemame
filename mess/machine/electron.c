@@ -1,13 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol
-/******************************************************************************
-	Acorn Electron driver
-
-	MESS Driver By:
-
-	Wilbert Pol
-
-******************************************************************************/
+/*
+ * Acorn Electron driver
+ *
+ * MESS Driver By:
+ *
+ * Wilbert Pol
+ */
 
 #include "driver.h"
 #include "includes/electron.h"
@@ -158,7 +157,8 @@ WRITE8_HANDLER( electron_ula_w ) {
 	case 0x04:	/* Cassette data shift register */
 		break;
 	case 0x05:	/* Interrupt clear and paging */
-		/* rom page requests are honoured when currently bank 0-7 or 12-15 is switched in,
+		/*
+		 * rom page requests are honoured when currently bank 0-7 or 12-15 is switched in,
 		 * or when 8-11 is currently switched in only switching to bank 8-15 is allowed.
 		 *
 		 * Rompages 10 and 11 both select the Basic ROM.
@@ -221,14 +221,14 @@ WRITE8_HANDLER( electron_ula_w ) {
 		ula.capslock_mode = ( data >> 7 ) & 0x01;
 		break;
 	case 0x08: case 0x0A: case 0x0C: case 0x0E:
-		// video_update
+		/* video_update */
 		ula.current_pal[i+10] = (ula.current_pal[i+10] & 0x01) | (((data & 0x80) >> 5) | ((data & 0x08) >> 1));
 		ula.current_pal[i+8] = (ula.current_pal[i+8] & 0x01) | (((data & 0x40) >> 4) | ((data & 0x04) >> 1));
 		ula.current_pal[i+2] = (ula.current_pal[i+2] & 0x03) | ((data & 0x20) >> 3);
 		ula.current_pal[i] = (ula.current_pal[i] & 0x03) | ((data & 0x10) >> 2);
 		break;
 	case 0x09: case 0x0B: case 0x0D: case 0x0F:
-		// video_update
+		/* video_update */
 		ula.current_pal[i+10] = (ula.current_pal[i+10] & 0x06) | ((data & 0x08) >> 3);
 		ula.current_pal[i+8] = (ula.current_pal[i+8] & 0x06) | ((data & 0x04) >> 2);
 		ula.current_pal[i+2] = (ula.current_pal[i+2] & 0x04) | (((data & 0x20) >> 4) | ((data & 0x02) >> 1));  
@@ -251,10 +251,6 @@ void electron_interrupt_handler(int mode, int interrupt) {
 		cpunum_set_input_line( 0, 0, CLEAR_LINE );
 	}
 }
-
-/**************************************
-   Machine Initialisation functions
-***************************************/
 
 static void setup_beep(int dummy) {
 	beep_set_state( 0, 0 );

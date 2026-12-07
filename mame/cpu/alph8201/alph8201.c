@@ -1,138 +1,127 @@
 // license:BSD-3-Clause
 // copyright-holders:Tatsuyuki Satoh
-/****************************************************************************
-                         Alpha8201 Emulator
+/*
+ *                          Alpha8201 Emulator
+ *
+ *                       Copyright (C) 2006 Tatsuyuki Satoh
+ *                    Originally written for the MAME project.
+ *
+ *     Notes :
+ *
+ *       tested with champbas.c , talbot.c , shougi.c
+ *
+ *       This MCU looks too slow speed,
+ *       but fast execution don't work to champbb2, champbbj, talbot.
+ *
+ *       some unknown instruction are not emulation (used by shougi).
+ *
+ *       Because there was no information, opcode-syntax was created.
+ *
+ *     TODO:
+ *         verify with real chip or analyze more.
+ *             -call/ret stack point (8301).
+ *             -A lot of 8301 opcode.
+ *             -memory address 000 specification
+ *             -memory address 001 bit 7-5 specification
+ *             -write value after HALT operation to ODD of vector memory.
+ *             -operation cycle(execution speed).
+ *     History:
+ *
+ * 060327:
+ *     IXR changes to Breg.
+ *     The addition of Memory Access of Breg and IX0
+ *
+ * 060326:
+ *     Added ALPHA 8301 I/F and emulation
+ *
+ * 060324:
+ *     Archtectore Created by compare code no-MCU Z80 code and MCU version code.
+ *     and check  talbot and shougi.c.
+ */
 
-                      Copyright (C) 2006 Tatsuyuki Satoh
-                   Originally written for the MAME project.
-
-    Notes :
-
-      tested with champbas.c , talbot.c , shougi.c
-
-      This MCU looks too slow speed,
-      but fast execution don't work to champbb2, champbbj, talbot.
-
-      some unknown instruction are not emulation (used by shougi).
-
-      Because there was no information, opcode-syntax was created.
-
-    TODO:
-        verify with real chip or analyze more.
-            -call/ret stack point (8301).
-            -A lot of 8301 opcode.
-            -memory address 000 specification
-            -memory address 001 bit 7-5 specification
-            -write value after HALT operation to ODD of vector memory.
-            -operation cycle(execution speed).
-    History:
-
-060327:
-    IXR changes to Breg.
-    The addition of Memory Access of Breg and IX0
-
-060326:
-    Added ALPHA 8301 I/F and emulation
-
-060324:
-    Archtectore Created by compare code no-MCU Z80 code and MCU version code.
-    and check  talbot and shougi.c.
-
-****************************************************************************/
-
-/****************************************************************************
-
------------------------
-package / pin assign
------------------------
-ALPHA 8201 DIP 42
-
-    1     -WR (or -RD)
-    2-4 : ? NC
-    5-7 : ? GND to shougi , NC to champbas
-    8-14: ? NC
-    15  : RESET
-    16  : GND
-    17  : CLK (champbas=768KHz)
-    18  : ? NC
-    19-21: to VCC
-    22-25: DB4-DB7
-    26-29: DB0-DB3
-    30   : HALT (input)
-    31   : ? NC
-    32-35: A4-A7
-    36-39: A0-A3
-    40-41: A8-A9
-    42   : -RD (or -WR)
-
-ALPHA 8301 seems to be 8201 upper compatibility IC.
-The package of ALPHA8301 is unknown.
-
------------------------
-Register Set
------------------------
-
-PC      : 10bit Program Pointer
-          A lower 8bits are loaded from the immidate.
-          A higher 2bits are loaded from the MB register.
-
-MB      : 2bit memory bank register, load PC[9:8] after branch
-          load high to higher 2bit of PC after branch.
-
-RB      : 3bit register bank select register
-
-R0-R7   : internal? RAM register 8bitx8 (x8 bank)
-
-A       : 8bit
-
-IX0/1   : memory indirect 'read' access pointer
-
-IX2     : memory indirect 'write' access pointer
-
-RXB     : unknown , looks index register
-
-LP0/1/2 : loop count register used by DJNZ operation
-
-CF      : carry flag
-ZF      : zero flag
-
------------------------
-Memoy Space
------------------------
-
-000     : unknown ...
-001     : bit4..0 = pointer of current entry , bit7..6 = unknown
-002-003 : entrypoint1  vector
-004-005 : entrypoint2  vector
-006-007 : entrypoint3  vector
-008-009 : entrypoint4  vector
-00A-00B : entrypoint5  vector
-00C-00D : entrypoint6  vector
-00E-00F : entrypoint7  vector
-010-011 : entrypoint8  vector
-012-013 : entrypoint9  vector
-014-015 : entrypoint10 vector
-016-017 : entrypoint11 vector
-018-019 : entrypoint12 vector
-01A-01B : entrypoint13 vector
-01C-01D : entrypoint14 vector
-01E-01F : entrypoint15 vector
-020-0FF : bank 0, program / data memory
-100-1FF : bank 1, program / data memory
-200-2FF : bank 2, program / data memory
-300-3FF : bank 3, program / data memory
-
-The even address is the lower byte of the entry address.
-The odd-address of entry point is a MB and status.
-  Bit 0 and 1 are a memory bank.
-  Bit 2 is HALT.At the time of set, it doesn't execute entry address.
-  After EXIT operation, Bit2 is set.
-
------------------------
-Timming
------------------------
-
-****************************************************************************/
+/*
+ * package / pin assign
+ * ALPHA 8201 DIP 42
+ *
+ *     1     -WR (or -RD)
+ *     2-4 : ? NC
+ *     5-7 : ? GND to shougi , NC to champbas
+ *     8-14: ? NC
+ *     15  : RESET
+ *     16  : GND
+ *     17  : CLK (champbas=768KHz)
+ *     18  : ? NC
+ *     19-21: to VCC
+ *     22-25: DB4-DB7
+ *     26-29: DB0-DB3
+ *     30   : HALT (input)
+ *     31   : ? NC
+ *     32-35: A4-A7
+ *     36-39: A0-A3
+ *     40-41: A8-A9
+ *     42   : -RD (or -WR)
+ *
+ * ALPHA 8301 seems to be 8201 upper compatibility IC.
+ * The package of ALPHA8301 is unknown.
+ *
+ * Register Set
+ *
+ * PC      : 10bit Program Pointer
+ *           A lower 8bits are loaded from the immidate.
+ *           A higher 2bits are loaded from the MB register.
+ *
+ * MB      : 2bit memory bank register, load PC[9:8] after branch
+ *           load high to higher 2bit of PC after branch.
+ *
+ * RB      : 3bit register bank select register
+ *
+ * R0-R7   : internal? RAM register 8bitx8 (x8 bank)
+ *
+ * A       : 8bit
+ *
+ * IX0/1   : memory indirect 'read' access pointer
+ *
+ * IX2     : memory indirect 'write' access pointer
+ *
+ * RXB     : unknown , looks index register
+ *
+ * LP0/1/2 : loop count register used by DJNZ operation
+ *
+ * CF      : carry flag
+ * ZF      : zero flag
+ *
+ * Memoy Space
+ *
+ * 000     : unknown ...
+ * 001     : bit4..0 = pointer of current entry , bit7..6 = unknown
+ * 002-003 : entrypoint1  vector
+ * 004-005 : entrypoint2  vector
+ * 006-007 : entrypoint3  vector
+ * 008-009 : entrypoint4  vector
+ * 00A-00B : entrypoint5  vector
+ * 00C-00D : entrypoint6  vector
+ * 00E-00F : entrypoint7  vector
+ * 010-011 : entrypoint8  vector
+ * 012-013 : entrypoint9  vector
+ * 014-015 : entrypoint10 vector
+ * 016-017 : entrypoint11 vector
+ * 018-019 : entrypoint12 vector
+ * 01A-01B : entrypoint13 vector
+ * 01C-01D : entrypoint14 vector
+ * 01E-01F : entrypoint15 vector
+ * 020-0FF : bank 0, program / data memory
+ * 100-1FF : bank 1, program / data memory
+ * 200-2FF : bank 2, program / data memory
+ * 300-3FF : bank 3, program / data memory
+ *
+ * The even address is the lower byte of the entry address.
+ * The odd-address of entry point is a MB and status.
+ *   Bit 0 and 1 are a memory bank.
+ *   Bit 2 is HALT.At the time of set, it doesn't execute entry address.
+ *   After EXIT operation, Bit2 is set.
+ *
+ * Timming
+ */
 
 #include "debugger.h"
 #include "alph8201.h"
@@ -164,10 +153,8 @@ static UINT8 ALPHA8201_reg_layout[] =
 	ALPHA8201_LP2,
 	ALPHA8201_A,
 	ALPHA8201_B,
-//
 	ALPHA8201_R0,ALPHA8201_R1,ALPHA8201_R2,ALPHA8201_R3,
 	ALPHA8201_R4,ALPHA8201_R5,ALPHA8201_R6,ALPHA8201_R7,
-//
 	0
 };
 
@@ -195,7 +182,6 @@ typedef struct
 	UINT8 mb;       /* MB memory bank reg. latch after Branch */
 	UINT8 cf;       /* C flag                                 */
 	UINT8 zf;       /* Z flag                                 */
-//
 	PAIR ix0;		/* 8bit memory read index reg. */
 	PAIR ix1;		/* 8bitmemory read index reg.  */
 	PAIR ix2;		/* 8bitmemory write index reg. */
@@ -204,7 +190,6 @@ typedef struct
 	UINT8 lp2;       /* 8bit loop reg.             */
 	UINT8 A;         /* 8bit accumerator           */
 	UINT8 B;         /* 8bit regiser               */
-//
 #if HANDLE_HALT_LINE
 	UINT8 halt;     /* halt input line                        */
 #endif
@@ -699,9 +684,9 @@ static void ALPHA8201_init (int index, int clock, const void *config, int (*irqc
 	state_save_register_item("ALPHA8201", index, R.A);
 	state_save_register_item("ALPHA8201", index, R.B);
 }
-/****************************************************************************
+/**
  * Reset registers to their initial values
- ****************************************************************************/
+ */
 static void ALPHA8201_reset (void)
 {
 	PC     = 0;
@@ -722,18 +707,17 @@ static void ALPHA8201_reset (void)
 #endif
 }
 
-/****************************************************************************
+/**
  * Shut down CPU emulation
- ****************************************************************************/
+ */
 static void ALPHA8201_exit (void)
 {
 	/* nothing to do ? */
 }
 
-/****************************************************************************
+/**
  * Execute cycles CPU cycles. Return number of cycles really executed
- ****************************************************************************/
-
+ */
 static int alpha8xxx_execute(const s_opcode *op_map,int cycles)
 {
 	unsigned opcode;
@@ -821,18 +805,18 @@ static int ALPHA8201_execute(int cycles) { return alpha8xxx_execute(opcode_8201,
 static int ALPHA8301_execute(int cycles) { return alpha8xxx_execute(opcode_8301,cycles); }
 #endif
 
-/****************************************************************************
+/**
  * Get all registers in given buffer
- ****************************************************************************/
+ */
 static void ALPHA8201_get_context (void *dst)
 {
 	if( dst )
 		*(ALPHA8201_Regs*)dst = R;
 }
 
-/****************************************************************************
+/**
  * Set all registers to given values
- ****************************************************************************/
+ */
 static void ALPHA8201_set_context (void *src)
 {
 	if( src )
@@ -849,9 +833,9 @@ static offs_t ALPHA8201_dasm(char *buffer, offs_t pc)
 #endif
 }
 
-/****************************************************************************
+/**
  * Set IRQ line state
- ****************************************************************************/
+ */
 static void set_irq_line(int irqline, int state)
 {
 #if HANDLE_HALT_LINE
@@ -862,10 +846,6 @@ static void set_irq_line(int irqline, int state)
 	}
 #endif
 }
-
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
 
 static void ALPHA8201_set_info(UINT32 state, union cpuinfo *info)
 {
@@ -901,16 +881,14 @@ static void ALPHA8201_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
-/* 8201 and 8301 */
+/**
+ * 8201 and 8301
+ */
 static void alpha8xxx_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(R);					break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 0;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -959,7 +937,7 @@ static void alpha8xxx_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + ALPHA8201_R6:			info->i = R6;							break;
 		case CPUINFO_INT_REGISTER + ALPHA8201_R7:			info->i = R7;							break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = ALPHA8201_set_info;		break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = ALPHA8201_get_context;	break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = ALPHA8201_set_context;	break;
@@ -973,7 +951,7 @@ static void alpha8xxx_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = ALPHA8201_reg_layout;				break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = ALPHA8201_win_layout;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "AlphaDenshi MCU"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "0.1"); break;
 		case CPUINFO_STR_CORE_FILE:						strcpy(info->s = cpuintrf_temp_str(), __FILE__); break;

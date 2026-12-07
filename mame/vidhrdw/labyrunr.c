@@ -31,12 +31,6 @@ PALETTE_INIT( labyrunr )
 }
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_tile_info0(int tile_index)
 {
 	int attr = labyrunr_videoram1[tile_index];
@@ -88,12 +82,9 @@ static void get_tile_info1(int tile_index)
 }
 
 
-/***************************************************************************
-
-    Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( labyrunr )
 {
 	layer0 = tilemap_create(get_tile_info0,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,32,32);
@@ -119,12 +110,6 @@ VIDEO_START( labyrunr )
 
 
 
-/***************************************************************************
-
-  Memory Handlers
-
-***************************************************************************/
-
 WRITE8_HANDLER( labyrunr_vram1_w )
 {
 	if (labyrunr_videoram1[offset] != data)
@@ -144,12 +129,6 @@ WRITE8_HANDLER( labyrunr_vram2_w )
 }
 
 
-
-/***************************************************************************
-
-  Screen Refresh
-
-***************************************************************************/
 
 VIDEO_UPDATE( labyrunr )
 {
@@ -174,7 +153,7 @@ VIDEO_UPDATE( labyrunr )
 		for(i = 0; i < 32; i++)
 		{
 			/* enable colscroll */
-			if((K007121_ctrlram[0][1] & 6) == 6) // it's probably just one bit, but it's only used once in the game so I don't know which it's
+			if((K007121_ctrlram[0][1] & 6) == 6) /* it's probably just one bit, but it's only used once in the game so I don't know which it's */
 				tilemap_set_scrolly(layer0,(i+2) & 0x1f,K007121_ctrlram[0][0x02] + labyrunr_scrollram[i]);
 			else
 				tilemap_set_scrolly(layer0,(i+2) & 0x1f,K007121_ctrlram[0][0x02]);

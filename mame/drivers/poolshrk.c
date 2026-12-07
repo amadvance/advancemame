@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Stefan Jokisch
-/***************************************************************************
-
-Atari Poolshark Driver
-
-***************************************************************************/
+/*
+ * Atari Poolshark Driver
+ */
 
 #include "driver.h"
 #include "poolshrk.h"

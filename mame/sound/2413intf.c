@@ -1,17 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi
-/****************************************************************
-
-    MAME / MESS functions
-
-****************************************************************/
+/*
+ * MAME / MESS functions
+ */
 
 #include "sndintrf.h"
 #include "streams.h"
 #include "ym2413.h"
 #include "2413intf.h"
 
-//#define YM2413ISA
+/* #define YM2413ISA */
 #ifdef YM2413ISA
 	#include <pc.h>
 #endif
@@ -81,8 +79,8 @@ static void ym2413_reset (void *chip)
 #ifdef YM2413ISA
 WRITE8_HANDLER( YM2413_register_port_0_w ) {
 int i,a;
-	outportb(0x308,data); // ym2413_write (0, 0, data);
-	//add delay
+	outportb(0x308,data); /* ym2413_write (0, 0, data); */
+	/* add delay */
 	for (i=0; i<0x20; i++)
 		a = inportb(0x80);
 
@@ -97,8 +95,8 @@ WRITE8_HANDLER( YM2413_register_port_3_w ) { struct ym2413_info *info = sndti_to
 #ifdef YM2413ISA
 WRITE8_HANDLER( YM2413_data_port_0_w ) {
 int i,a;
-	outportb(0x309,data);// YM2413Write (sndti_token(SOUND_YM2413, 0), 1, data);
-	//add delay
+	outportb(0x309,data); /* YM2413Write (sndti_token(SOUND_YM2413, 0), 1, data); */
+	/* add delay */
 	for (i=0; i<0x40; i++)
 		a = inportb(0x80);
  } /* 1st chip */
@@ -121,10 +119,6 @@ WRITE16_HANDLER( YM2413_data_port_2_lsb_w ) { if (ACCESSING_LSB) YM2413_data_por
 WRITE16_HANDLER( YM2413_data_port_3_lsb_w ) { if (ACCESSING_LSB) YM2413_data_port_3_w(offset,data & 0xff); }
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void ym2413_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -138,15 +132,15 @@ void ym2413_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = ym2413_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = ym2413_start;				break;
 		case SNDINFO_PTR_STOP:							info->stop = ym2413_stop;				break;
 		case SNDINFO_PTR_RESET:							info->reset = ym2413_reset;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "YM2413";						break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Yamaha FM";					break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

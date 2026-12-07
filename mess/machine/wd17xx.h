@@ -1,13 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Kevin Thacker, Nathan Woods
-/*********************************************************************
-
-	wd17xx.h
-
-	Implementations of the Western Digital 17xx and 19xx families of
-	floppy disk controllers
-
-*********************************************************************/
+/*
+ * Implementations of the Western Digital 17xx and 19xx families of
+ * floppy disk controllers
+ */
 
 #ifndef WD179X_H
 #define WD179X_H
@@ -15,12 +11,6 @@
 #include "devices/flopdrv.h"
 
 
-
-/***************************************************************************
-
-	Constants and enumerations
-
-***************************************************************************/
 
 #define WD179X_IRQ_CLR	0
 #define WD179X_IRQ_SET	1
@@ -44,17 +34,13 @@ typedef enum
 
 
 
-/***************************************************************************
-
-	Prototypes
-
-***************************************************************************/
-
 void wd179x_init(wd179x_type_t type, void (*callback)(int));
 void wd179x_reset(void);
 
-/* the following are not strictly part of the wd179x hardware/emulation
-but will be put here for now until the flopdrv code has been finalised more */
+/*
+ * the following are not strictly part of the wd179x hardware/emulation
+ * but will be put here for now until the flopdrv code has been finalised more
+ */
 void wd179x_set_drive(UINT8);		/* set drive wd179x is accessing */
 void wd179x_set_side(UINT8);		/* set side wd179x is accessing */
 void wd179x_set_density(DENSITY);	/* set density */

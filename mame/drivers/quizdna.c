@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Uki
-/*****************************************************************************
-
-Quiz DNA no Hanran (c) 1992 Face
-Quiz Gakuen Paradise (c) 1991 NMK
-Quiz Gekiretsu Scramble (Gakuen Paradise 2) (c) 1993 Face
-
-    Driver by Uki
-
-*****************************************************************************/
+/*
+ * Quiz DNA no Hanran (c) 1992 Face
+ * Quiz Gakuen Paradise (c) 1991 NMK
+ * Quiz Gekiretsu Scramble (Gakuen Paradise 2) (c) 1993 Face
+ *
+ *     Driver by Uki
+ */
 
 #include "driver.h"
 #include "sound/2203intf.h"
@@ -39,8 +37,6 @@ static WRITE8_HANDLER( gekiretu_rombank_w )
 	UINT8 *ROM = memory_region(REGION_CPU1);
 	memory_set_bankptr(1,&ROM[0x10000+0x4000*((data & 0x3f) ^ 0x0a)]);
 }
-
-/****************************************************************************/
 
 static ADDRESS_MAP_START( quizdna_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
@@ -115,8 +111,6 @@ static ADDRESS_MAP_START( gekiretu_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0xe1, 0xe1) AM_WRITE(YM2203_write_port_0_w)
 	AM_RANGE(0xf0, 0xf0) AM_WRITE(OKIM6295_data_0_w)
 ADDRESS_MAP_END
-
-/****************************************************************************/
 
 INPUT_PORTS_START( quizdna )
 	PORT_START  /* sw2 */
@@ -403,8 +397,6 @@ INPUT_PORTS_START( gekiretu )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
 
-/****************************************************************************/
-
 static const gfx_layout fglayout =
 {
 	16,8,     /* 16*8 characters */
@@ -511,8 +503,6 @@ static MACHINE_DRIVER_START( gekiretu )
 
 MACHINE_DRIVER_END
 
-
-/****************************************************************************/
 
 ROM_START( quizdna )
 	ROM_REGION( 0xd0000, REGION_CPU1, 0 ) /* CPU */

@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/***************************************************************************
-
-	vidhrdw/cirrus.h
-
-	Cirrus SVGA card emulation (preliminary)
-
-***************************************************************************/
+/*
+ * Cirrus SVGA card emulation (preliminary)
+ */
 
 #ifndef CIRRUS_H
 #define CIRRUS_H

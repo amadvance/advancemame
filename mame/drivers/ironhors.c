@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Mirko Buffoni, Couriersud
-/***************************************************************************
-
-IronHorse
-
-driver by Mirko Buffoni
-
-***************************************************************************/
+/*
+ * IronHorse
+ *
+ * driver by Mirko Buffoni
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -73,9 +71,9 @@ static ADDRESS_MAP_START( master_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0b01, 0x0b01) AM_READ(input_port_2_r)
 	AM_RANGE(0x0b02, 0x0b02) AM_READ(input_port_1_r)
 	AM_RANGE(0x0b03, 0x0b03) AM_READ(input_port_0_r)
-	AM_RANGE(0x1800, 0x1800) AM_WRITENOP // ???
-	AM_RANGE(0x1a00, 0x1a01) AM_WRITENOP // ???
-	AM_RANGE(0x1c00, 0x1dff) AM_WRITENOP // ???
+	AM_RANGE(0x1800, 0x1800) AM_WRITENOP /* ??? */
+	AM_RANGE(0x1a00, 0x1a01) AM_WRITENOP /* ??? */
+	AM_RANGE(0x1c00, 0x1dff) AM_WRITENOP /* ??? */
 	AM_RANGE(0x2000, 0x23ff) AM_RAM AM_WRITE(ironhors_colorram_w) AM_BASE(&colorram)
 	AM_RANGE(0x2400, 0x27ff) AM_RAM AM_WRITE(ironhors_videoram_w) AM_BASE(&videoram)
 	AM_RANGE(0x2800, 0x2fff) AM_RAM
@@ -454,12 +452,6 @@ static MACHINE_DRIVER_START( farwest )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( ironhors )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */

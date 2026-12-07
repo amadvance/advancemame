@@ -139,9 +139,6 @@ if( _HL > 1 && _PCD < 0xfffc ) {									\
 
 #endif
 
-/**********************************************************
- * main opcodes
- **********************************************************/
 OP(op,00) { 														} /* NOP              */
 OP(op,01) { _BC = ARG16();											} /* LD   BC,w        */
 OP(op,02) { WM( _BC, _A );											} /* LD   (BC),A      */
@@ -213,7 +210,6 @@ OP(op,3c) { _A = INC(_A);											} /* INC  A           */
 OP(op,3d) { _A = DEC(_A);											} /* DEC  A           */
 OP(op,3e) { _A = ARG(); 											} /* LD   A,n         */
 OP(op,3f) { _F = ((_F&(SF|ZF|PF|CF))|((_F&CF)<<4)|(_A&(YF|XF)))^CF; } /* CCF              */
-//OP(op,3f) { _F = ((_F & ~(HF|NF)) | ((_F & CF)<<4)) ^ CF;           } /* CCF              */
 
 OP(op,40) { 														} /* LD   B,B         */
 OP(op,41) { _B = _C;												} /* LD   B,C         */
@@ -371,7 +367,7 @@ OP(op,c7) { RST(0x00);												} /* RST  0           */
 OP(op,c8) { RET_COND( _F & ZF, 0xc8 );								} /* RET  Z           */
 OP(op,c9) { POP(PC); z180_change_pc(_PCD);							} /* RET              */
 OP(op,ca) { JP_COND( _F & ZF ); 									} /* JP   Z,a         */
-OP(op,cb) { _R++; EXEC(cb,ROP());									} /* **** CB xx       */
+OP(op,cb) { _R++; EXEC(cb,ROP());									} /* CB xx */
 OP(op,cc) { CALL_COND( _F & ZF, 0xcc ); 							} /* CALL Z,a         */
 OP(op,cd) { CALL(); 												} /* CALL a           */
 OP(op,ce) { ADC(ARG()); 											} /* ADC  A,n         */
@@ -391,7 +387,7 @@ OP(op,d9) { EXX;													} /* EXX              */
 OP(op,da) { JP_COND( _F & CF ); 									} /* JP   C,a         */
 OP(op,db) { unsigned n = ARG() | (_A << 8); _A = IN( n );			} /* IN   A,(n)       */
 OP(op,dc) { CALL_COND( _F & CF, 0xdc ); 							} /* CALL C,a         */
-OP(op,dd) { _R++; EXEC(dd,ROP());									} /* **** DD xx       */
+OP(op,dd) { _R++; EXEC(dd,ROP());									} /* DD xx */
 OP(op,de) { SBC(ARG()); 											} /* SBC  A,n         */
 OP(op,df) { RST(0x18);												} /* RST  3           */
 
@@ -409,7 +405,7 @@ OP(op,e9) { _PC = _HL; z180_change_pc(_PCD);						} /* JP   (HL)        */
 OP(op,ea) { JP_COND( _F & PF ); 									} /* JP   PE,a        */
 OP(op,eb) { EX_DE_HL;												} /* EX   DE,HL       */
 OP(op,ec) { CALL_COND( _F & PF, 0xec ); 							} /* CALL PE,a        */
-OP(op,ed) { _R++; EXEC(ed,ROP());									} /* **** ED xx       */
+OP(op,ed) { _R++; EXEC(ed,ROP());									} /* ED xx */
 OP(op,ee) { XOR(ARG()); 											} /* XOR  n           */
 OP(op,ef) { RST(0x28);												} /* RST  5           */
 
@@ -427,7 +423,7 @@ OP(op,f9) { _SP = _HL;												} /* LD   SP,HL       */
 OP(op,fa) { JP_COND(_F & SF);										} /* JP   M,a         */
 OP(op,fb) { EI; 													} /* EI               */
 OP(op,fc) { CALL_COND( _F & SF, 0xfc ); 							} /* CALL M,a         */
-OP(op,fd) { _R++; EXEC(fd,ROP());									} /* **** FD xx       */
+OP(op,fd) { _R++; EXEC(fd,ROP());									} /* FD xx */
 OP(op,fe) { CP(ARG());												} /* CP   n           */
 OP(op,ff) { RST(0x38);												} /* RST  7           */
 
@@ -483,7 +479,7 @@ static void take_interrupt(int irq)
 			{
 				/* Interrupt mode 0. We check for CALL and JP instructions, */
 				/* if neither of these were found we assume a 1 byte opcode */
-				/* was placed on the databus                                */
+				/* was placed on the databus */
 				LOG(("Z180 #%d IM0 $%04x\n",cpu_getactivecpu() , irq_vector));
 				switch (irq_vector & 0xff0000)
 				{

@@ -1,17 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    SMC91C9X ethernet controller implementation
-
-    by Aaron Giles
-
-***************************************************************************
-
-    Notes:
-        * only loopback mode really works
-
-**************************************************************************/
+/*
+ * SMC91C9X ethernet controller implementation
+ *
+ * by Aaron Giles
+ *
+ * Notes:
+ *     * only loopback mode really works
+ */
 
 #include "driver.h"
 #include "smc91c9x.h"
@@ -19,22 +15,10 @@
 
 
 
-/*************************************
- *
- *  Debugging constants
- *
- *************************************/
-
 #define LOG_ETHERNET		(0)
 #define DISPLAY_STATS		(0)
 
 
-
-/*************************************
- *
- *  Ethernet constants
- *
- *************************************/
 
 #define ETHER_BUFFER_SIZE	(2048)
 #define ETHER_BUFFERS		(18)
@@ -110,12 +94,6 @@ static const char *ethernet_regname[64] =
 
 
 
-/*************************************
- *
- *  Structures
- *
- *************************************/
-
 struct smc91c94_data
 {
 	void (*irq_handler)(int state);
@@ -145,31 +123,13 @@ struct smc91c94_data
 
 
 
-/*************************************
- *
- *  Local variables
- *
- *************************************/
-
 static struct smc91c94_data ethernet;
 
 
 
-/*************************************
- *
- *  Prototypes
- *
- *************************************/
-
 static void update_ethernet_irq(void);
 
 
-
-/*************************************
- *
- *  Initialization
- *
- *************************************/
 
 void smc91c94_init(struct smc91c9x_interface *config)
 {
@@ -178,12 +138,9 @@ void smc91c94_init(struct smc91c9x_interface *config)
 
 
 
-/*************************************
- *
- *  Reset
- *
- *************************************/
-
+/**
+ * Reset
+ */
 void smc91c94_reset(void)
 {
 	void (*saved_handler)(int) = ethernet.irq_handler;
@@ -227,12 +184,6 @@ void smc91c94_reset(void)
 
 
 
-/*************************************
- *
- *  Internal IRQ handling
- *
- *************************************/
-
 static void update_ethernet_irq(void)
 {
 	UINT8 mask;
@@ -259,12 +210,9 @@ static void update_ethernet_irq(void)
 
 
 
-/*************************************
- *
- *  Draw the stats
- *
- *************************************/
-
+/**
+ * Draw the stats
+ */
 static void update_stats(void)
 {
 	if (DISPLAY_STATS)
@@ -273,12 +221,6 @@ static void update_stats(void)
 
 
 
-
-/*************************************
- *
- *  Complete an enqueued packet
- *
- *************************************/
 
 static int address_filter(const UINT8 *buf, UINT16 *status)
 {
@@ -437,9 +379,11 @@ static void transmit_packet(int packet_num)
 		frame[length++] = crc >> 24;
 	}
 
-	/* there are no other machines on the cable, so the controller receives only its own
-	   frames, in loopback and in full duplex: Rush uses them to detect that it's alone,
-	   otherwise it waits forever for the other linked cabinets */
+	/*
+	 * there are no other machines on the cable, so the controller receives only its own
+	 * frames, in loopback and in full duplex: Rush uses them to detect that it's alone,
+	 * otherwise it waits forever for the other linked cabinets
+	 */
 	if (ethernet.reg[EREG_TCR] & 0x2802)
 		receive_packet(frame, length);
 
@@ -469,12 +413,6 @@ static void transmit_packet(int packet_num)
 }
 
 
-
-/*************************************
- *
- *  MMU command processing
- *
- *************************************/
 
 static void process_command(UINT16 data)
 {
@@ -553,7 +491,9 @@ static void process_command(UINT16 data)
 
 
 
-/* the data register accesses the first received packet or the selected packet */
+/**
+ * The data register accesses the first received packet or the selected packet
+ */
 static UINT8 *packet_buffer(void)
 {
 	int packet_num = (ethernet.reg[EREG_POINTER] & 0x8000) ? ethernet.comp_rx[0] : (ethernet.reg[EREG_PNR_ARR] & 0x1f);
@@ -561,12 +501,6 @@ static UINT8 *packet_buffer(void)
 }
 
 
-
-/*************************************
- *
- *  Core read handler
- *
- *************************************/
 
 READ16_HANDLER( smc91c94_r )
 {
@@ -617,12 +551,6 @@ READ16_HANDLER( smc91c94_r )
 }
 
 
-
-/*************************************
- *
- *  Core write handler
- *
- *************************************/
 
 WRITE16_HANDLER( smc91c94_w )
 {

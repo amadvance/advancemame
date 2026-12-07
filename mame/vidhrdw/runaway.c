@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/***************************************************************************
-
-    Atari Runaway video emulation
-
-****************************************************************************/
+/*
+ * Atari Runaway video emulation
+ */
 
 #include "driver.h"
 

@@ -2,1164 +2,1101 @@
 // copyright-holders:Nicola Salmoria, Bryan McPhail
 #define VERBOSE 0
 
-/***************************************************************************
-
-TODO:
-- It seems shadows can both affect underlying sprites and not. This is currently
-  hardcoded in the drivers; there might be a control bit somewhere.
-  Games requiring shadows to affect sprites behind them:
-  - Surprise Attack (dark glass walls in level 3)
-  - 88 Games (angle indicator in the long jump event).
-  - Sunset Riders (bull's eye in the saloon cutscene)
-  Games requiring shadows to NOT affect sprites behind them:
-  - Asterix (Asterix's shadow would be over his feet otherwise)
-  - X-Men is dubious, see enemies halfway through level 1 coming from above with
-    boulders over their heads.
-
-- scrollcontrol = 30 in Golfing Greats (leader board)
-
-- detatwin: sprites are left on screen during attract mode
-
-
-                      Emulated
-                         |
-                  board #|year    CPU      tiles        sprites  priority palette    other
-                    -----|---- ------- ------------- ------------- ------ ------ ----------------
-Hyper Crash         GX401 1985                   GX400
-Twinbee             GX412*1985   68000           GX400
-Yie Ar Kung Fu      GX407*1985    6809
-Gradius / Nemesis   GX456*1985   68000           GX400
-Shao-lins Road      GX477*1985    6809
-Jail Break          GX507*1986 KONAMI-1          005849                   PROMs
-Finalizer           GX523*1985 KONAMI-1          005885                   PROMs
-Konami's Ping Pong  GX555*1985     Z80
-Iron Horse          GX560*1986    6809           005885                   PROMs
-Konami GT           GX561*1985   68000           GX400
-Green Beret         GX577*1985     Z80           005849                   PROMs
-Galactic Warriors   GX578*1985   68000           GX400
-Salamander          GX587*1986   68000           GX400
-WEC Le Mans 24      GX602*1986 2x68000
-BAW / Black Panther GX604*1987   68000           GX400                    007593
-Combat School /     GX611*1987    6309           007121(x2)               007327
-  Boot Camp
-Rock 'n Rage /      GX620*1986    6309 007342        007420               007327
-  Koi no Hotrock
-Mr Kabuki/Mr Goemon GX621*1986     Z80           005849
-Jackal              GX631*1986    6809?          005885(x2)
-Contra / Gryzor     GX633*1987    6809?          007121(x2)               007593
-Flak Attack         GX669*1987    6309           007121                   007327 007452
-Devil World / Dark  GX687*1987 2x68000           TWIN16
-  Adventure / Majuu no Oukoku
-Double Dribble      GX690*1986  3x6809           005885(x2)               007327 007452
-Kitten Kaboodle /   GX712*1988                   GX400                    007593 051550
-  Nyan Nyan Panic
-Chequered Flag      GX717*1988  052001               051960 051937(x2)           051316(x2) (roz) 051733 (protection)
-Fast Lane           GX752*1987    6309           007121                          051733 (protection) 007801
-Hot Chase           GX763*1988 2x68000                                           051316(x3) (roz) 007634 007635 007558 007557
-Rack 'Em Up /       GX765*1987    6309 007342        007420               007327 007324
-  The Hustler
-Haunted Castle      GX768*1988  052001           007121(x2)               007327
-Ajax / Typhoon      GX770*1987   6309+ 052109 051962 051960 051937  PROM  007327 051316 (roz)
-                                052001
-Labyrinth Runner /  GX771*1987    6309           007121                   007593 051733 (protection) 051550
-  Trick Trap
-Super Contra        GX775*1988  052001 052109 051962 051960 051937  PROM  007327
-Battlantis          GX777*1987    6309 007342        007420               007327 007324
-Vulcan Venture /    GX785*1988 2x68000           TWIN16
-  Gradius 2
-City Bomber         GX787*1987   68000           GX400                    007593 051550
-Over Drive          GX789*1990 2x68000               053247 053246 053251 051316(x2) (roz) 053249 053250(x2) (road) 053252(*)
-Hyper Crash         GX790 1987
-Blades of Steel     GX797*1987    6309 007342        007420               007327 051733 (protection)
-The Main Event      GX799*1988    6309 052109 051962 051960 051937  PROM
-Missing in Action   GX808*1989   68000 052109 051962 051960 051937  PROM
-Missing in Action J GX808*1989 2x68000           TWIN16
-Crime Fighters      GX821*1989  052526 052109 051962 051960 051937  PROM
-Special Project Y   GX857*1989    6309 052109 051962 051960 051937  PROM         052591 (protection)
-'88 Games           GX861*1988  052001 052109 051962 051960 051937  PROM         051316 (roz)
-Final Round /       GX870*1988 1x68000           TWIN16?
-  Hard Puncher
-Thunder Cross       GX873*1988  052001 052109 051962 051960 051937  PROM  007327 052591 (protection)
-Aliens              GX875*1990  052526 052109 051962 051960 051937  PROM
-Gang Busters        GX878*1988  052526 052109 051962 051960 051937  PROM
-Devastators         GX890*1988    6309 052109 051962 051960 051937  PROM         007324 051733 (protection)
-Bottom of the Ninth GX891*1989    6809 052109 051962 051960 051937  PROM         051316 (roz)
-Cue Brick           GX903*1989   68000 052109 051962 051960 051937  PROM
-Cue Brick           GX903*1989 2x68000           TWIN16
-Punk Shot           GX907*1990   68000 052109 051962 051960 051937 053251
-Ultraman            GX910*1991   68000 ------ ------ 051960 051937  PROM         051316(x3) (roz) 051550
-Surprise Attack     GX911*1990  053248 052109 051962 053245 053244 053251
-Lightning Fighters /GX939*1990   68000 052109 051962 053245 053244 053251
-  Trigon
-Gradius 3           GX945*1989 2x68000 052109 051962 051960 051937  PROM
-Parodius            GX955*1990  053248 052109 051962 053245 053244 053251
-TMNT                GX963*1989   68000 052109 051962 051960 051937  PROM
-Block Hole          GX973*1989  052526 052109 051962 051960 051937  PROM
-Escape Kids         GX975*1991  053248 052109 051962 053247 053246 053251        053252(*)
-Rollergames         GX999*1991  053248 ------ ------ 053245 053244               051316 (roz) 053252(*)
-Bells & Whistles /  GX060*1991   68000 052109 051962 053245 053244 053251        054000 (collision)
-  Detana!! Twin Bee
-Golfing Greats      GX061*1991   68000 052109 051962 053245 053244 053251        053936 (roz+)
-TMNT 2              GX063*1991   68000 052109 051962 053245 053244 053251        053990 (protection) 051550
-Sunset Riders       GX064*1991   68000 052109 051962 053245 053244 053251        054358
-X-Men               GX065*1992   68000 052109 051962 053247 053246 053251        054539 (sound)
-XEXEX               GX067*1991   68000 054157 054156 053247 053246 053251        053250?("road") 054338 (alpha blending) 054539 (sound)
-Asterix             GX068*1992   68000 054157 054156 053245 053244 053251        054358
-G.I. Joe            GX069*1992   68000 054157 054156 053247 053246 053251        054539 (sound)
-The Simpsons        GX072*1991  053248 052109 051962 053247 053246 053251
-Thunder Cross 2     GX073*1991   68000 052109 051962 051960 051937 053251        054000 (collision)
-Vendetta /          GX081*1991  053248 052109 051962 053247 053246 053251        054000 (collision)
-  Crime Fighters 2
-Premier Soccer      GX101*1993   68000 052109 051962 053245 053244 053251        053936 (roz+) 054986
-Hexion              GX122*1992     Z80                                           052591 (protection) 053252(*)
-Entapous /          GX123*1993   68000 054157 054156 055673 053246 055555        053252(*) 054000 053936 (roz+)
-  Gaiapolis
-Mystic Warrior      GX128*1993   68000 054157 054156 055673 053246 055555        054338 (alpha blending) 053252(*) 054539(x2) (sound)
-Cowboys of Moo Mesa GX151*1992   68000 054157 054156 053247 053246 053251        053252(*) 054338 (alpha blending) 053990 (protection)
-Violent Storm       GX168*1993   68000 054157 054156 055673 053246 055555        054338 (alpha blending) 055550 054539(x2) (sound)
-Monster Maulers /   GX170*1993   68000 054157 054156 055673 053246 055555        053252(*) 055550 054338 (alpha blending) 054539 (sound) 053936 (roz+)
-  Ultimate Battler Dadandarn
-Bucky 'O Hare       GX173*1992   68000 054157 054156 053247 053246 053251        054338 (alpha blending) 054539 (sound)
-Potrio              GX174 1992
-Lethal Enforcers    GX191*1992    6309 054157(x2) 054156 053245 053244(x2)       054000 054539 (sound)
-Metamorphic Force   GX224*1993   68000 054157 054157 055673 053246 055555
-Martial Champion    GX234*1993   68000 054157 054156 055673 053246 055555        053252(*) 054338 (alpha blending) 053990 054539 (sound)
-Run and Gun         GX247*1993   68000 (TTL tilemap) 055673 053246               053253(x2) 053252(*) 053936 (roz+) 054539(x2) (sound)
-Quiz Gakumon no     GX248*1993   68000 052109 051962 053245 053244 053251        053990 (protection) 051550 - same board as TMNT2
-  Susume
-Polygonet Commander GX305+1993   68020 (TTL tilemap)                             XC56156-40(3D DSP) 054009(x2) 054010(x2) 054539 (sound)
-System GX (ver 1)   GX300*1993   68020 056832 054156 055673 053246 055555        054338 (alpha blending) 054539(x2) (sound) 053252(*) 053936 (optional on ROM board, roz+)
-System GX (ver 2)   GX300*1995   68020 056832 058143 055673 058142 055555        058144 (alpha blending) 058141 (sound) 053252(*) 053936 (optional on ROM board, roz+)
-Beatmania DJ Main   GX858+1996   68020 056832 058143 056766        055555        058144 (alpha blending) 058141 (sound) 053252(*)
-Tail to Nose             *1989   68000          V-System                         051316 (roz)
-F-1 Grand Prix           *1991 2x68000          V-System                         053936 (roz+)
-F-1 Grand Prix Part II   *1992 2x68000          V-System                         053936 (roz+)
-Lethal Crash Race        *1993   68000          V-System                         053936 (roz+)
-Super Slams              *1995   68000          V-System                         053936 (roz+)
-Blazing Tornado          *1991   68000            Metro                          053936 (roz+)
-Dragonball Z 2           *1994   68000 054157 054156 053247 053246 053251(x2)    053936(x2) (roz+) 053252(*)
-
-
-Notes:
-* 053252 seems to be just a timing/interrupt controller (see Vendetta schematics).
-
-- Old games use 051961 instead of 052109, it is an earlier version functionally
-  equivalent (maybe 052109 had bugs fixed). The list always shows 052109 because
-  the two are exchangeable and 052109's are found also on original boards whose
-  schematics show a 051961.
-
-- Starting with the version 2 System GX mainboard, the following chip substitutions took place.
-  All "new" chips are equivalent to their older counterparts, but are in a smaller package (and
-  presumably are made on a smaller process).  The exception is the 058141, which is equivalent
-  to 2 54539s (and yet takes less board space than even 1).
-
-  058141 = 054539 (x2) (2 sound chips in one)
-  058142 = 053246 (sprites)
-  058143 = 054156 (tiles)
-  058144 = 054338 (alpha blending)
-
-
-
-Status of the ROM tests in the emulated games:
-
-Chequered Flag      pass
-Ajax / Typhoon      pass
-Super Contra        pass
-Over Drive          fails 16..20 (053250)
-The Main Event      pass
-Missing in Action   pass
-Crime Fighters      pass
-Special Project Y   pass
-Konami 88           pass
-Thunder Cross       pass
-Aliens              pass
-Gang Busters        pass
-Devastators         pass
-Bottom of the Ninth pass
-Punk Shot           pass
-Surprise Attack     fails D05-6 (052109) because it uses mirror addresses to
-                    select banks, and supporting those addresses breaks the
-                    normal game ;-(
-Lightning Fighters  pass
-Gradius 3           pass
-Parodius            pass
-TMNT                pass
-Block Hole          pass
-Escape Kids         pass
-Rollergames         pass
-Bells & Whistles    pass
-Golfing Greats      pass
-TMNT 2              pass
-Sunset Riders       pass
-X-Men               pass
-The Simpsons        pass
-Thunder Cross 2     pass
-Xexex               pass
-Asterix             pass
-GiJoe               pass
-Vendetta            pass
-Premier Soccer      fails 16D 18D 18F (053936)
-Hexion              pass
-Run and Gun         fails 36M (053936) 2U 2Y 5U 5Y (sprites)
-Quiz Gakumon no Susume  pass
-Dragonball Z 2      fails
-
-
-THE FOLLOWING INFORMATION IS PRELIMINARY AND INACCURATE. DON'T RELY ON IT.
-
-
-005885
-------
-Some games use two of these in pair. Jackal even puts together the two 4bpp
-tilemaps to form a single 8bpp one.
-It manages sprites and 32x32 or 64x32 tilemap (only Double Dribble uses the
-64x32 one).
-The chip also generates clock and interrupt signals suitable for a 6809.
-It uses 0x2000 bytes of RAM for the tilemaps and sprites, and an additional
-0x100 bytes, maybe for scroll RAM and line buffers. The maximum addressable
-ROM is 0x20000 bytes (addressed 16 bits at a time). Tile and sprite data both
-come from the same ROM space. Double Dribble and Jackal have external circuitry
-to extend the limits and use separated addressing spaces for sprites and tiles.
-All games use external circuitry to reuse one or both the tile flip attributes
-as an additional address bit.
-Two 256x4 lookup PROMs are also used to increase the color combinations.
-All tilemap / sprite priority handling is done internally and the chip exports
-5 bits of color code, composed of 1 bit indicating tile or sprite, and 4 bits
-of ROM data remapped through the PROM.
-
-inputs:
-- address lines (A0-A13)
-- data lines (DB0-DB7)
-- misc interface stuff
-- data from the gfx ROMs (RDL0-RDL7, RDU0-RDU7)
-- data from the tile lookup PROMs (VCD0-VCD3)
-- data from the sprite lookup PROMs (OCD0-OCD3)
-
-outputs:
-- address lines for tilemap RAM (AX0-AX12)
-- data lines for tilemap RAM (VO0-VO7)
-- address lines for the small RAM (FA0-FA7)
-- data lines for the small RAM (FD0-FD7)
-- address lines for the gfx ROMs (R0-R15)
-- address lines for the tile lookup PROMs (VCF0-VCF3, VCB0-VCB3)
-- address lines for the sprite lookup PROMs (OCB0-OCB3, OCF0-OCF3)
-- NNMI, NIRQ, NFIR, NCPE, NCPQ, NEQ for the main CPU
-- misc interface stuff
-- color code to be output on screen (COL0-COL4)
-
-
-control registers
-000:          scroll y
-001:          scroll x (low 8 bits)
-002: -------x scroll x (high bit)
-     ----xxx- row/colscroll control
-              000 = solid scroll (finalizr, ddribble bg)
-              100 = solid scroll (jackal)
-              001 = ? (ddribble fg)
-              011 = colscroll (jackal high scores)
-              101 = rowscroll (ironhors, jackal map)
-003: ------xx high bits of the tile code
-     -----x-- unknown (finalizr)
-     ----x--- selects sprite buffer (and makes a copy to a private buffer?)
-     --x----- unknown (ironhors)
-     -x------ unknown (ironhors)
-     x------- unknown (ironhors, jackal)
-004: -------x nmi enable
-     ------x- irq enable
-     -----x-- firq enable
-     ----x--- flip screen
-
-
-
-007121
-------
-This is an interesting beast. It is an evolution of the 005885, with more
-features. Many games use two of these in pair.
-It manages sprites and two 32x32 tilemaps. The tilemaps can be joined to form
-a single 64x32 one, or one of them can be moved to the side of screen, giving
-a high score display suitable for vertical games.
-The chip also generates clock and interrupt signals suitable for a 6809.
-It uses 0x2000 bytes of RAM for the tilemaps and sprites, and an additional
-0x100 bytes, maybe for scroll RAM and line buffers. The maximum addressable
-ROM is 0x80000 bytes (addressed 16 bits at a time). Tile and sprite data both
-come from the same ROM space.
-Two 256x4 lookup PROMs are also used to increase the color combinations.
-All tilemap / sprite priority handling is done internally and the chip exports
-7 bits of color code, composed of 2 bits of palette bank, 1 bit indicating tile
-or sprite, and 4 bits of ROM data remapped through the PROM.
-
-inputs:
-- address lines (A0-A13)
-- data lines (DB0-DB7)
-- misc interface stuff
-- data from the gfx ROMs (RDL0-RDL7, RDU0-RDU7)
-- data from the tile lookup PROMs (VCD0-VCD3)
-- data from the sprite lookup PROMs (OCD0-OCD3)
-
-outputs:
-- address lines for tilemap RAM (AX0-AX12)
-- data lines for tilemap RAM (VO0-VO7)
-- address lines for the small RAM (FA0-FA7)
-- data lines for the small RAM (FD0-FD7)
-- address lines for the gfx ROMs (R0-R17)
-- address lines for the tile lookup PROMs (VCF0-VCF3, VCB0-VCB3)
-- address lines for the sprite lookup PROMs (OCB0-OCB3, OCF0-OCF3)
-- NNMI, NIRQ, NFIR, NE, NQ for the main CPU
-- misc interface stuff
-- color code to be output on screen (COA0-COA6)
-
-
-control registers
-000:          scroll x (low 8 bits)
-001: -------x scroll x (high bit)
-     ------x- enable rowscroll? (combasc)
-     ----x--- this probably selects an alternate screen layout used in combat
-              school where tilemap #2 is overlayed on front and doesn't scroll.
-              The 32 lines of the front layer can be individually turned on or
-              off using the second 32 bytes of scroll RAM.
-002:          scroll y
-003: -------x bit 13 of the tile code
-     ------x- unknown (contra)
-     -----x-- might be sprite / tilemap priority (0 = sprites have priority)
-              (combat school, contra, haunted castle(0/1), labyrunr)
-     ----x--- selects sprite buffer (and makes a copy to a private buffer?)
-     ---x---- screen layout selector:
-              when this is set, 5 columns are added on the left of the screen
-              (that means 5 rows at the top for vertical games), and the
-              rightmost 2 columns are chopped away.
-              Tilemap #2 is used to display the 5 additional columns on the
-              left. The rest of tilemap #2 is not used and can be used as work
-              RAM by the program.
-              The visible area becomes 280x224.
-              Note that labyrunr changes this at runtime, setting it during
-              gameplay and resetting it on the title screen and crosshatch.
-     --x----- might be sprite / tilemap priority (0 = sprites have priority)
-              (combat school, contra, haunted castle(0/1), labyrunr)
-     -x------ Chops away the leftmost and rightmost columns, switching the
-              visible area from 256 to 240 pixels. This is used by combasc on
-              the scrolling stages, and by labyrunr on the title screen.
-              At first I thought that this enabled an extra bank of 0x40
-              sprites, needed by combasc, but labyrunr proves that this is not
-              the case
-     x------- unknown (contra)
-004: ----xxxx bits 9-12 of the tile code. Only the bits enabled by the following
-              mask are actually used, and replace the ones selected by register
-              005.
-     xxxx---- mask enabling the above bits
-005: selects where in the attribute byte to pick bits 9-12 of the tile code,
-     output to pins R12-R15. The bit of the attribute byte to use is the
-     specified bit (0-3) + 3, that is one of bits 3-6. Bit 7 is hardcoded as
-     bit 8 of the code. Bits 0-2 are used for the color, however note that
-     some games use bit 3 as well (see below).
-     ------xx attribute bit to use for tile code bit  9
-     ----xx-- attribute bit to use for tile code bit 10
-     --xx---- attribute bit to use for tile code bit 11
-     xx------ attribute bit to use for tile code bit 12
-006: ----xxxx select additional effect for bits 3-6 of the tile attribute (the
-              same ones indexed by register 005). Note that an attribute bit
-              can therefore be used at the same time to be BOTH a tile code bit
-              and an additional effect.
-     -------x bit 3 of attribute is bit 3 of color (combasc, fastlane, flkatck)
-     ------x- bit 4 of attribute is tile flip X (assumption - no game uses this)
-     -----x-- bit 5 of attribute is tile flip Y (flkatck)
-     ----x--- bit 6 of attribute is tile priority over sprites (combasc, hcastle,
-              labyrunr)
-              Note that hcastle sets this bit for layer 0, and bit 6 of the
-              attribute is also used as bit 12 of the tile code, however that
-              bit is ALWAYS set throughout the game.
-              combasc uses the bit in the "graduation" scene during attract mode,
-              to place soldiers behind the stand.
-              Use in labyrunr has not been investigated yet.
-     --xx---- palette bank (both tiles and sprites, see contra)
-007: -------x nmi enable
-     ------x- irq enable
-     -----x-- firq enable
-     ----x--- flip screen
-     ---x---- unknown (contra, labyrunr)
-
-
-
-007342
-------
-The 007342 manages 2 64x32 scrolling tilemaps with 8x8 characters, and
-optionally generates timing clocks and interrupt signals. It uses 0x2000
-bytes of RAM, plus 0x0200 bytes for scrolling, and a variable amount of ROM.
-It cannot read the ROMs.
-
-control registers
-000: ------x- INT control
-     ---x---- flip screen (TODO: doesn't work with thehustl)
-001: Used for banking in Rock'n'Rage
-002: -------x MSB of x scroll 1
-     ------x- MSB of x scroll 2
-     ---xxx-- layer 1 row/column scroll control
-              000 = disabled
-              010 = unknown (bladestl shootout between periods)
-              011 = 32 columns (Blades of Steel)
-              101 = 256 rows (Battlantis, Rock 'n Rage)
-     x------- enable sprite wraparound from bottom to top (see Blades of Steel
-              high score table)
-003: x scroll 1
-004: y scroll 1
-005: x scroll 2
-006: y scroll 2
-007: not used
-
-
-007420
-------
-Sprite generator. 8 bytes per sprite with zoom. It uses 0x200 bytes of RAM,
-and a variable amount of ROM. Nothing is known about its external interface.
-
-
-
-052109/051962
--------------
-These work in pair.
-The 052109 manages 3 64x32 scrolling tilemaps with 8x8 characters, and
-optionally generates timing clocks and interrupt signals. It uses 0x4000
-bytes of RAM, and a variable amount of ROM. It cannot read the ROMs:
-instead, it exports 21 bits (16 from the tilemap RAM + 3 for the character
-raster line + 2 additional ones for ROM banking) and these are externally
-used to generate the address of the required data on the ROM; the output of
-the ROMs is sent to the 051962, along with a color code. In theory you could
-have any combination of bits in the tilemap RAM, as long as they add to 16.
-In practice, all the games supported so far standardize on the same format
-which uses 3 bits for the color code and 13 bits for the character code.
-The 051962 multiplexes the data of the three layers and converts it into
-palette indexes and transparency bits which will be mixed later in the video
-chain.
-Priority is handled externally: these chips only generate the tilemaps, they
-don't mix them.
-Both chips are interfaced with the main CPU. When the RMRD pin is asserted,
-the CPU can read the gfx ROM data. This is done by telling the 052109 which
-dword to read (this is a combination of some banking registers, and the CPU
-address lines), and then reading it from the 051962.
-
-052109 inputs:
-- address lines (AB0-AB15, AB13-AB15 seem to have a different function)
-- data lines (DB0-DB7)
-- misc interface stuff
-
-052109 outputs:
-- address lines for the private RAM (RA0-RA12)
-- data lines for the private RAM (VD0-VD15)
-- NMI, IRQ, FIRQ for the main CPU
-- misc interface stuff
-- ROM bank selector (CAB1-CAB2)
-- character "code" (VC0-VC10)
-- character "color" (COL0-COL7); used foc color but also bank switching and tile
-  flipping. Exact meaning depends on externl connections. All evidence indicates
-  that COL2 and COL3 select the tile bank, and are replaced with the low 2 bits
-  from the bank register. The top 2 bits of the register go to CAB1-CAB2.
-  However, this DOES NOT WORK with Gradius III. "color" seems to pass through
-  unaltered.
-- layer A horizontal scroll (ZA1H-ZA4H)
-- layer B horizontal scroll (ZB1H-ZB4H)
-- ????? (BEN)
-
-051962 inputs:
-- gfx data from the ROMs (VC0-VC31)
-- color code (COL0-COL7); only COL4-COL7 seem to really be used for color; COL0
-  is tile flip X.
-- layer A horizontal scroll (ZA1H-ZA4H)
-- layer B horizontal scroll (ZB1H-ZB4H)
-- let main CPU read the gfx ROMs (RMRD)
-- address lines to be used with RMRD (AB0-AB1)
-- data lines to be used with RMRD (DB0-DB7)
-- ????? (BEN)
-- misc interface stuff
-
-051962 outputs:
-- FIX layer palette index (DFI0-DFI7)
-- FIX layer transparency (NFIC)
-- A layer palette index (DSA0-DSAD); DSAA-DSAD seem to be unused
-- A layer transparency (NSAC)
-- B layer palette index (DSB0-DSBD); DSBA-DSBD seem to be unused
-- B layer transparency (NSBC)
-- misc interface stuff
-
-
-052109 memory layout:
-0000-07ff: layer FIX tilemap (attributes)
-0800-0fff: layer A tilemap (attributes)
-1000-1fff: layer B tilemap (attributes)
-180c-1833: A y scroll
-1a00-1bff: A x scroll
-1c00     : ?
-1c80     : row/column scroll control
-           ------xx layer A row scroll
-                    00 = disabled
-                    01 = disabled? (gradius3, vendetta)
-                    10 = 32 lines
-                    11 = 256 lines
-           -----x-- layer A column scroll
-                    0 = disabled
-                    1 = 64 (actually 40) columns
-           ---xx--- layer B row scroll
-           --x----- layer B column scroll
-           surpratk sets this register to 70 during the second boss. There is
-           nothing obviously wrong so it's not clear what should happen.
-           glfgreat sets it to 30 when showing the leader board
-1d00     : bits 0 & 1 might enable NMI and FIRQ, not sure
-         : bit 2 = IRQ enable
-1d80     : ROM bank selector bits 0-3 = bank 0 bits 4-7 = bank 1
-1e00     : ROM subbank selector for ROM testing
-1e80     : bit 0 = flip screen (applies to tilemaps only, not sprites)
-         : bit 1 = set by crimfght, mainevt, surpratk, xmen, mia, punkshot, thndrx2, spy
-         :         it seems to enable tile flip X, however flip X is handled by the
-         :         051962 and it is not hardwired to a specific tile attribute.
-         :         Note that xmen, punkshot and thndrx2 set the bit but the current
-         :         drivers don't use flip X and seem to work fine.
-         : bit 2 = enables tile flip Y when bit 1 of the tile attribute is set
-1f00     : ROM bank selector bits 0-3 = bank 2 bits 4-7 = bank 3
-2000-27ff: layer FIX tilemap (code)
-2800-2fff: layer A tilemap (code)
-3000-37ff: layer B tilemap (code)
-3800-3807: nothing here, so the chip can share address space with a 051937
-380c-3833: B y scroll
-3a00-3bff: B x scroll
-3c00-3fff: nothing here, so the chip can share address space with a 051960
-3d80     : mirror of 1d80, but ONLY during ROM test (surpratk)
-3e00     : mirror of 1e00, but ONLY during ROM test (surpratk)
-3f00     : mirror of 1f00, but ONLY during ROM test (surpratk)
-EXTRA ADDRESSING SPACE USED BY X-MEN:
-4000-47ff: layer FIX tilemap (code high bits)
-4800-4fff: layer A tilemap (code high bits)
-5000-57ff: layer B tilemap (code high bits)
-
-The main CPU doesn't have direct acces to the RAM used by the 052109, it has
-to through the chip.
-
-
-
-054156/054157
-054156/056832
--------------
-
-[Except for tilemap sizes, all numbers are in hex]
-
-These work in pairs.  Similar in principle to the 052109/051962, they
-manage 4 64x32 or 64x64 tilemaps.  They also handle linescroll on each
-layer, and optional tile banking.  They use 4000 to 10000 bytes of
-RAM, organized in 1000 or 2000 bytes banks.
-
-The 56832 is a complete superset of the 54157 and supports higher color
-depths (the 156/157 combo only goes to 5 bpp, the 156/832 combo goes to 8bpp).
-
-These chips work in a fairly unusual way.  There are 4, 8, or 16 pages of VRAM, arranged
-conceptually in a 4x4 2 dimensional grid.  Each page is a complete 64x32 tile tilemap.
-
-The 4 physical tilemaps A, B, C, and, D are made up of these pages "glued together".
-Each physical tilemap has an X and Y position in the 4x4 page grid indicating where
-the page making up it's upper left corner is, as well as a width and height in pages.
-If two tilemaps try to use the same page, the higher-letter one wins and the lower-letter
-one is disabled completely.  E.g. A > B > C > D, so if A and B both try to use the
-same page only A will be displayed.  Some games rely on this behavior to implicitly
-disable tilemaps which otherwise should be displayed.
-
-Tile encoding 2 bytes/tile (banks of 1000 bytes):
-        pppx bbcc cccc cccc
-  p = color palette
-  x = flip x
-  b = tile bank (0..3)
-  c = tile code (0..3ff)
-
-
-Tile encoding 4 bytes/tile (banks of 2000 bytes):
-        ---- ---- pppp --yx  cccc cccc cccc cccc
-  p = color palette
-  x = flip x
-  y = flip y
-  b = tile bank (0..3)
-  c = tile code (0..3ff)
-
-
-Communication with these ics go through 4 memory zones:
-  1000/2000 bytes: access to the currently selected ram bank
-       2000 bytes: readonly access the the currently select tile
-                   rom bank for rom checksumming
-         40 bytes: writeonly access to the first register bank
-          8 bytes: writeonly access to the second register bank
-
-One of the register banks is probably on the 054156, and the other on
-the 054157.
-
-First register bank map (offsets in bytes, '-' means unused):
-00    ---- ---- ??yx ????
-  flip control
-
-02    ---- ---- ???? ????
-  unknown
-
-04    ---- ---- ???? ????
-  unknown (bit 1 may be bank count selection, 0 in xexex, 1 everywhere
-  else)
-
-06    ---- ---- ???? ???e
-  enable irq
-
-08    ---- ---- ???? ????
-  unknown
-
-0a    ---- ---- 3322 1100
-  linescroll control, each pair of bits indicates the mode for the
-  corresponding layer:
-    0: per-line linescroll
-    1: unused/unknown
-    2: per-8 lines linescroll
-    3: no linescroll
-
-0c    ---- ---- ???? ????
-  unknown (bit 1 may be bank size selection, 1 in asterix, 0 everywhere
-  else)
-
-0e    ---- ---- ---- ----
-
-10-13 ---- ---- ---y y-hh
-   layer Y position in the VRAM grid and height in pages
-
-14-17 ---- ---- ---x x-ww
-   layer X position in the VRAM grid and width in pages
-18-1f ---- ---- ???? ????
-
-20-27 yyyy yyyy yyyy yyyy
-  scroll y position for each layer
-
-28-2f xxxx xxxx xxxx xxxx
-  scroll x position for each layer
-
-30    ---- ---- ---b b--b
-  linescroll ram bank selection
-
-32    ---- ---- ---b b--b
-  cpu-accessible ram bank selection
-
-34    bbbb bbbb bbbb bbbb
-  rom bank selection for checksumming (each bank is 0x2000 bytes)
-
-36    ---- ---- ---- bbbb
-  secondary rom bank selection for checksumming when tile banking is
-  used
-
-38    3333 2222 1111 0000
-  tile banking look up table.  4 bits are looked up here for the two
-  bits in the tile data.
-
-3a    ???? ???? ???? ????
-  unknown
-
-3c    ???? ???? ???? ????
-  unknown
-
-3e    ---- ---- ---- ----
-
-
-Second register bank map:
-00    ---- ---- ???? ????
-  unknown
-
-02-07 are copies of the 02-07 registers from the first bank.
-
-
-  Linescroll:
-
-The linescroll is controlled by the register 0b, and uses the data in
-the ram bank pointed by register 31.  The data for tilemap <n> starts
-at offset 400*n in the bank for 1000 bytes ram banks, and 800*n+2 for
-2000 bytes ram banks.  The scrolling information is a vector of half
-words separated by 1 word padding for 2000 bytes banks.
-
-This is a source-oriented linescroll, i.e. the first word is
-associated to the first one of the tilemap, not matter what the
-current scrolly position is.
-
-In per-line mode, each word indicates the horizontal scroll of the
-associated line.  Global scrollx is ignored.
-
-In per-8 lines mode, each word associated to a line multiple of 8
-indicates the horizontal scroll for that line and the 7 following
-ones.  The other 7 words are ignored.  Global scrollx is ignored.
-
-
-
-051960/051937
--------------
-Sprite generators. Designed to work in pair. The 051960 manages the sprite
-list and produces and address that is fed to the gfx ROMs. The data from the
-ROMs is sent to the 051937, along with color code and other stuff from the
-051960. The 051937 outputs up to 12 bits of palette index, plus "shadow" and
-transparency information.
-Both chips are interfaced to the main CPU, through 8-bit data buses and 11
-bits of address space. The 051937 sits in the range 000-007, while the 051960
-in the range 400-7ff (all RAM). The main CPU can read the gfx ROM data though
-the 051937 data bus, while the 051960 provides the address lines.
-The 051960 is designed to directly address 1MB of ROM space, since it produces
-18 address lines that go to two 16-bit wide ROMs (the 051937 has a 32-bit data
-bus to the ROMs). However, the addressing space can be increased by using one
-or more of the "color attribute" bits of the sprites as bank selectors.
-Moreover a few games store the gfx data in the ROMs in a format different from
-the one expected by the 051960, and use external logic to reorder the address
-lines.
-The 051960 can also genenrate IRQ, FIRQ and NMI signals.
-
-memory map:
-000-007 is for the 051937, but also seen by the 051960
-400-7ff is 051960 only
-000     R  bit 0 = unknown, looks like a status flag or something
-                   aliens waits for it to be 0 before starting to copy sprite data
-                   thndrx2 needs it to pulse for the startup checks to succeed
-000     W  bit 0 = irq enable/acknowledge?
-           bit 2 = nmi enable?
-           bit 3 = flip screen (applies to sprites only, not tilemaps)
-           bit 4 = unknown, used by Devastators, TMNT, Aliens, Chequered Flag, maybe others
-                   aliens sets it just after checking bit 0, and before copying
-                   the sprite data
-           bit 5 = enable gfx ROM reading
-001     W  Devastators sets bit 1, function unknown.
-           Ultraman sets the register to 0x0f.
-           None of the other games I tested seem to set this register to other than 0.
-002-003 W  selects the portion of the gfx ROMs to be read.
-004     W  Aliens uses this to select the ROM bank to be read, but Punk Shot
-           and TMNT don't, they use another bit of the registers above. Many
-           other games write to this register before testing.
-           It is possible that bits 2-7 of 003 go to OC0-OC5, and bits 0-1 of
-           004 go to OC6-OC7.
-004-007 R  reads data from the gfx ROMs (32 bits in total). The address of the
-           data is determined by the register above and by the last address
-           accessed on the 051960; plus bank switch bits for larger ROMs.
-           It seems that the data can also be read directly from the 051960
-           address space: 88 Games does this. First it reads 004 and discards
-           the result, then it reads from the 051960 the data at the address
-           it wants. The normal order is the opposite, read from the 051960 at
-           the address you want, discard the result, and fetch the data from
-           004-007.
-400-7ff RW sprite RAM, 8 bytes per sprite
-
-
-
-053245/053244
--------------
-Sprite generators. The 053245 has a 16-bit data bus to the main CPU.
-The sprites are buffered, a write to 006 activates to copy between the
-main ram and the buffer.
-
-053244 memory map (but the 053245 sees and processes them too):
-000-001  W global X offset
-002-003  W global Y offset
-004      W unknown
-005      W bit 0 = flip screen X
-           bit 1 = flip screen Y
-           bit 2 = unknown, used by Parodius
-           bit 4 = enable gfx ROM reading
-           bit 5 = unknown, used by Rollergames
-006     RW accessing this register copies the sprite ram to the internal buffer
-007      W unknown
-008-009  W low 16 bits of the ROM address to read
-00a-00b  W high bits of the ROM address to read.  3 bits for most games, 1 for asterix
-00c-00f R  reads data from the gfx ROMs (32 bits in total). The address of the
-           data is determined by the registers above; plus bank switch bits for
-           larger ROMs.
-
-
-
-053247/053246
--------------
-Sprite generators. Nothing is known about their external interface.
-The sprite RAM format is very similar to the 053245.
-
-053246 memory map (but the 053247 sees and processes them too):
-000-001 W  global X offset
-002-003 W  global Y offset
-004     W  low 8 bits of the ROM address to read
-005     W  bit 0 = flip screen X
-           bit 1 = flip screen Y
-           bit 2 = unknown
-           bit 4 = interrupt enable
-           bit 5 = unknown
-006-007 W  high 16 bits of the ROM address to read
-
-???-??? R  reads data from the gfx ROMs (16 bits in total). The address of the
-           data is determined by the registers above
-
-
-
-051316
-------
-Manages a 32x32 tilemap (16x16 tiles, 512x512 pixels) which can be zoomed,
-distorted and rotated.
-It uses two internal 24 bit counters which are incremented while scanning the
-picture. The coordinates of the pixel in the tilemap that has to be drawn to
-the current beam position are the counters / (2^11).
-The chip doesn't directly generate the color information for the pixel, it
-just generates a 24 bit address (whose top 16 bits are the contents of the
-tilemap RAM), and a "visible" signal. It's up to external circuitry to convert
-the address into a pixel color. Most games seem to use 4bpp graphics, but Ajax
-uses 7bpp.
-If the value in the internal counters is out of the visible range (0..511), it
-is truncated and the corresponding address is still generated, but the "visible"
-signal is not asserted. The external circuitry might ignore that signal and
-still generate the pixel, therefore making the tilemap a continuous playfield
-that wraps around instead of a large sprite.
-
-control registers
-000-001 X counter starting value / 256
-002-003 amount to add to the X counter after each horizontal pixel
-004-005 amount to add to the X counter after each line (0 = no rotation)
-006-007 Y counter starting value / 256
-008-009 amount to add to the Y counter after each horizontal pixel (0 = no rotation)
-00a-00b amount to add to the Y counter after each line
-00c-00d ROM bank to read, used during ROM testing
-00e     bit 0 = enable ROM reading (active low). This only makes the chip output the
-                requested address: the ROM is actually read externally, not through
-                the chip's data bus.
-        bit 1 = unknown
-        bit 2 = unknown
-00f     unused
-
-
-
-053936
-------
-Evolution of the 051316. The data bus is 16-bit instead of 8-bit.
-When used in "simple" mode it can generate the same effects of the 051316, but it
-doesn't have internal tilemap RAM, so it just generates a couple of X/Y coordinates
-indicating the pixel to display at each moment. Therefore, the tilemap and tile
-sizes are not fixed.
-The important addition over the 051316 is 512x4 words of internal RAM used to control
-rotation and zoom scanline by scanline instead that on the whole screen, allowing for
-effects like linescroll (Super Slams) or 3D rotation of the tilemap (Golfing Greats,
-Premier Soccer).
-
-control registers
-000 X counter starting value / 256
-001 Y counter starting value / 256
-002 ["simple" mode only] amount to add to the X counter after each line (0 = no rotation)
-003 ["simple" mode only] amount to add to the Y counter after each line
-004 ["simple" mode only] amount to add to the X counter after each horizontal pixel
-005 ["simple" mode only] amount to add to the Y counter after each horizontal pixel (0 = no rotation)
-006 x------- -------- when set, register (line*4)+2 must be multiplied by 256
-    -x------ -------- when set, registers 002 and 003 must be multiplied by 256
-    --xxxxxx -------- clipping for the generated address? usually 3F, Premier Soccer
-                      sets it to 07 before penalty kicks
-    -------- x------- when set, register (line*4)+3 must be multiplied by 256
-    -------- -x------ when set, registers 004 and 005 must be multiplied by 256
-    -------- --xxxxxx clipping for the generated address? usually 3F, Premier Soccer
-                      sets it to 0F before penalty kicks
-007 -------- -x------ enable "super" mode
-    -------- --x----- unknown (enable address clipping from register 006?)
-    -------- ---x---- unknown
-    -------- ------x- (not sure) enable clipping with registers 008-00b
-008 min x screen coordinate to draw to (only when enabled by register 7)
-009 max x screen coordinate to draw to (only when enabled by register 7)
-00a min y screen coordinate to draw to (only when enabled by register 7)
-00b max y screen coordinate to draw to (only when enabled by register 7)
-00c unknown
-00d unknown
-00e unknown
-00f unknown
-
-additional control from extra RAM:
-(line*4)+0 X counter starting value / 256 (add to register 000)
-(line*4)+1 Y counter starting value / 256 (add to register 001)
-(line*4)+2 amount to add to the X counter after each horizontal pixel
-(line*4)+3 amount to add to the Y counter after each horizontal pixel
-
-
-
-053251
-------
-Priority encoder.
-
-The chip has inputs for 5 layers (CI0-CI4); only 4 are used (CI1-CI4)
-CI0-CI2 are 9(=5+4) bits inputs, CI3-CI4 8(=4+4) bits
-
-The input connctions change from game to game. E.g. in Simpsons,
-CI0 = grounded (background color)
-CI1 = sprites
-CI2 = FIX
-CI3 = A
-CI4 = B
-
-in lgtnfght:
-CI0 = grounded
-CI1 = sprites
-CI2 = FIX
-CI3 = B
-CI4 = A
-
-there are three 6 bit priority inputs, PR0-PR2
-
-simpsons:
-PR0 = 111111
-PR1 = xxxxx0 x bits coming from the sprite attributes
-PR2 = 111111
-
-lgtnfght:
-PR0 = 111111
-PR1 = 1xx000 x bits coming from the sprite attributes
-PR2 = 111111
-
-also two shadow inputs, SDI0 and SDI1 (from the sprite attributes)
-
-the chip outputs the 11 bit palette index, CO0-CO10, and two shadow bits.
-
-16 internal registers; registers are 6 bits wide (input is D0-D5)
-For the most part, their meaning is unknown
-All registers are write only.
-There must be a way to enable/disable the three external PR inputs.
-Some games initialize the priorities of the sprite & background layers,
-others don't. It isn't clear whether the data written to those registers is
-actually used, since the priority is taken from the external ports.
-
- 0  priority of CI0 (higher = lower priority)
-    punkshot: unused?
-    lgtnfght: unused?
-    simpsons: 3f = 111111
-    xmen:     05 = 000101  default value
-    xmen:     09 = 001001  used to swap CI0 and CI2
- 1  priority of CI1 (higher = lower priority)
-    punkshot: 28 = 101000
-    lgtnfght: unused?
-    simpsons: unused?
-    xmen:     02 = 000010
- 2  priority of CI2 (higher = lower priority)
-    punkshot: 24 = 100100
-    lgtnfght: 24 = 100100
-    simpsons: 04 = 000100
-    xmen:     09 = 001001  default value
-    xmen:     05 = 000101  used to swap CI0 and CI2
- 3  priority of CI3 (higher = lower priority)
-    punkshot: 34 = 110100
-    lgtnfght: 34 = 110100
-    simpsons: 28 = 101000
-    xmen:     00 = 000000
- 4  priority of CI4 (higher = lower priority)
-    punkshot: 2c = 101100  default value
-    punkshot: 3c = 111100  used to swap CI3 and CI4
-    punkshot: 26 = 100110  used to swap CI1 and CI4
-    lgtnfght: 2c = 101100
-    simpsons: 18 = 011000
-    xmen:     fe = 111110
- 5  unknown
-    punkshot: unused?
-    lgtnfght: 2a = 101010
-    simpsons: unused?
-    xmen: unused?
- 6  unknown
-    punkshot: 26 = 100110
-    lgtnfght: 30 = 110000
-    simpsons: 17 = 010111
-    xmen:     03 = 000011 (written after initial tests)
- 7  unknown
-    punkshot: unused?
-    lgtnfght: unused?
-    simpsons: 27 = 100111
-    xmen:     07 = 000111 (written after initial tests)
- 8  unknown
-    punkshot: unused?
-    lgtnfght: unused?
-    simpsons: 37 = 110111
-    xmen:     ff = 111111 (written after initial tests)
- 9  ----xx CI0 palette index base (CO9-CO10)
-    --xx-- CI1 palette index base (CO9-CO10)
-    xx---- CI2 palette index base (CO9-CO10)
-10  ---xxx CI3 palette index base (CO8-CO10)
-    xxx--- CI4 palette index base (CO8-CO10)
-11  unknown
-    punkshot: 00 = 000000
-    lgtnfght: 00 = 000000
-    simpsons: 00 = 000000
-    xmen:     00 = 000000 (written after initial tests)
-12  unknown
-    punkshot: 04 = 000100
-    lgtnfght: 04 = 000100
-    simpsons: 05 = 000101
-    xmen:     05 = 000101
-13  unused
-14  unused
-15  unused
-
-
-054000
-------
-Sort of a protection device, used for collision detection.
-It is passed a few parameters, and returns a boolean telling if collision
-happened. It has no access to gfx data, it only does arithmetical operations
-on the parameters.
-
-Memory map:
-00      unused
-01-03 W A center X
-04    W unknown, needed by thndrx2 to pass the startup check, we use a hack
-05      unused
-06    W A semiaxis X
-07    W A semiaxis Y
-08      unused
-09-0b W A center Y
-0c    W unknown, needed by thndrx2 to pass the startup check, we use a hack
-0d      unused
-0e    W B semiaxis X
-0f    W B semiaxis Y
-10      unused
-11-13 W B center Y
-14      unused
-15-17 W B center X
-18    R 0 = collision, 1 = no collision
-
-
-051733
-------
-Sort of a protection device, used for collision detection, and for
-arithmetical operations.
-It is passed a few parameters, and returns the result.
-
-Memory map(preliminary):
-------------------------
-00-01 W operand 1
-02-03 W operand 2
-04-05 W operand 3
-
-00-01 R operand 1 / operand 2
-02-03 R operand 1 % operand 2?
-04-05 R sqrt(operand 3<<16)
-
-06-07 W distance for collision check
-08-09 W Y pos of obj1
-0a-0b W X pos of obj1
-0c-0d W Y pos of obj2
-0e-0f W X pos of obj2
-13    W unknown
-
-07    R collision (0x80 = no, 0x00 = yes)
-0a-0b R unknown (chequered flag), might just read back X pos
-0e-0f R unknown (chequered flag), might just read back X pos
-
-Other addresses are unknown or unused.
-
-Fast Lane:
-----------
-$9def:
-This routine is called only after a collision.
-(R) 0x0006: unknown. Only bits 0-3 are used.
-
-Blades of Steel:
-----------------
-$ac2f:
-(R) 0x2f86: unknown. Only uses bit 0.
-
-$a5de:
-writes to 0x2f84-0x2f85, waits a little, and then reads from 0x2f84.
-
-$7af3:
-(R) 0x2f86: unknown. Only uses bit 0.
-
-
-Devastators:
-------------
-$6ce8:
-reads from 0x0006, and only uses bit 1.
-
-
-K055550
--------
-
-Protection chip which performs a memset() operation.
-
-Used in Violent Storm and Ultimate Battler to clear VRAM between scenes, among
-other things.  May also perform other functions since Violent Storm still isn't
-happy...
-
-Has word-wide registers as follows:
-
-0: Count of units to transfer.  The write here triggers the transfer.
-1-6: Unknown
-7: Destination address, MSW
-8: Destination address, LSW
-9: Unknown
-10: Size of transfer units, MSW
-11: Size of transfer units, LSW
-12: Unknown
-13: Value to fill destination region with
-14-15: Unknown
-
-
-K055555
--------
-
-Priority encoder.  Always found in conjunction with K054338, but the reverse
-isn't true.  The 55555 has 8 inputs: "A", "B", "C", and "D" intended for a 156/157
-type tilemap chip, "OBJ" intended for a '246 type sprite chip, and "SUB1-SUB3"
-which can be used for 3 additional layers.
-
-When used in combintion with a K054338, each input can be chosen to participate
-in shadow/highlight operations, R/G/B alpha blending, and R/G/B brightness control.
-Per-tile priority is supported for tilemap planes A and B.
-
-There are also 3 shadow priority registers.  When these are enabled, layers and
-sprites with a priority greater than or equal to them become a shadow, and either
-then gets drawn as a shadow/highlight or not at all (I'm not sure what selects
-this yet.  Dadandarn relies on this mechanism to hide the 53936 plane when
-it doesn't want it visible).
-
-It also appears that brightness control and alpha blend can be decided per-tile
-and per-sprite, although this is not certain.
-
-Additionally the 55555 can provide a gradient background with one palette entry
-per scanline.  This is fairly rarely used, but does turn up in Gokujou Parodius as
-well as the Sexy Parodius title screen.
-
-Lots of byte-wise registers.  A partial map:
-
-0: Palette index(?) for the gradient background
-1: related to tilemap brightness control
-2-5: COLSEL for various inputs (?)
-6: COLCHG ON
-7-18: priority levels (VA1/VA2/VAC/VB1/VB2/VBC/VC/VD/OBJ/S1/S2/S3)
-19-22: INPRI for OBJ/S1/S2/S3
-23-32: palette bases (VA/VB/VC/VD/OBJ/S1/S2/S3)
-37: shadow 1 priority
-38: shadow 2 priority
-39: shadow 3 priority
-40: shadow/highlight master enable
-41: master shadow/highlight priority
-42: VBRI: enables brightness control for each VRAM layer (bits: x x x x D B C A)
-43: OSBRI: enables brightness control for OBJ and SUB layers, depending for OBJ on attr bits
-44: OSBRI_ON: not quite sure
-45: input enables.  bits as follows: (MSB) S3 S2 S1 OB VD VC VB VA (LSB)
-
-
-K054338
--------
-Color combiner engine.  Designed for use with the 55555, but also found in games
-without one.
-
-Registers (word-wise):
-
-0: first 8 bits unknown, second 8 bits are the R component of the background color
-1: G and B components (8 bits each) of the background color
-2-4: shadow 1 R/G/B (16 bits per component.  In shadow mode, determines a blend
-     value between total blackness and the original color.  In highlight mode,
-     determines a blend value between total whiteness and the original color.
-     The hardware clamps at black or white as necessary: see the Graphics Test
-     in many System GX games).
-5-7: shadow 2 R/G/B
-8-10: shadow 3 R/G/B
-11-12: brightness R/G/B (external circuit such as the 55555 decides which layers
-       this applies to)
-13-14: alpha blend R/G/B (external circuit such as the 55555 decides which layers
-       this applies to)
-
-***************************************************************************/
+/*
+ * TODO:
+ * - It seems shadows can both affect underlying sprites and not. This is currently
+ *   hardcoded in the drivers; there might be a control bit somewhere.
+ *   Games requiring shadows to affect sprites behind them:
+ *   - Surprise Attack (dark glass walls in level 3)
+ *   - 88 Games (angle indicator in the long jump event).
+ *   - Sunset Riders (bull's eye in the saloon cutscene)
+ *   Games requiring shadows to NOT affect sprites behind them:
+ *   - Asterix (Asterix's shadow would be over his feet otherwise)
+ *   - X-Men is dubious, see enemies halfway through level 1 coming from above with
+ *     boulders over their heads.
+ *
+ * - scrollcontrol = 30 in Golfing Greats (leader board)
+ *
+ * - detatwin: sprites are left on screen during attract mode
+ *
+ *                       Emulated
+ *                          |
+ *                   board #|year    CPU      tiles        sprites  priority palette    other
+ *                     -----|---- ------- ------------- ------------- ------ ------ ----------------
+ * Hyper Crash         GX401 1985                   GX400
+ * Twinbee             GX412*1985   68000           GX400
+ * Yie Ar Kung Fu      GX407*1985    6809
+ * Gradius / Nemesis   GX456*1985   68000           GX400
+ * Shao-lins Road      GX477*1985    6809
+ * Jail Break          GX507*1986 KONAMI-1          005849                   PROMs
+ * Finalizer           GX523*1985 KONAMI-1          005885                   PROMs
+ * Konami's Ping Pong  GX555*1985     Z80
+ * Iron Horse          GX560*1986    6809           005885                   PROMs
+ * Konami GT           GX561*1985   68000           GX400
+ * Green Beret         GX577*1985     Z80           005849                   PROMs
+ * Galactic Warriors   GX578*1985   68000           GX400
+ * Salamander          GX587*1986   68000           GX400
+ * WEC Le Mans 24      GX602*1986 2x68000
+ * BAW / Black Panther GX604*1987   68000           GX400                    007593
+ * Combat School /     GX611*1987    6309           007121(x2)               007327
+ *   Boot Camp
+ * Rock 'n Rage /      GX620*1986    6309 007342        007420               007327
+ *   Koi no Hotrock
+ * Mr Kabuki/Mr Goemon GX621*1986     Z80           005849
+ * Jackal              GX631*1986    6809?          005885(x2)
+ * Contra / Gryzor     GX633*1987    6809?          007121(x2)               007593
+ * Flak Attack         GX669*1987    6309           007121                   007327 007452
+ * Devil World / Dark  GX687*1987 2x68000           TWIN16
+ *   Adventure / Majuu no Oukoku
+ * Double Dribble      GX690*1986  3x6809           005885(x2)               007327 007452
+ * Kitten Kaboodle /   GX712*1988                   GX400                    007593 051550
+ *   Nyan Nyan Panic
+ * Chequered Flag      GX717*1988  052001               051960 051937(x2)           051316(x2) (roz) 051733 (protection)
+ * Fast Lane           GX752*1987    6309           007121                          051733 (protection) 007801
+ * Hot Chase           GX763*1988 2x68000                                           051316(x3) (roz) 007634 007635 007558 007557
+ * Rack 'Em Up /       GX765*1987    6309 007342        007420               007327 007324
+ *   The Hustler
+ * Haunted Castle      GX768*1988  052001           007121(x2)               007327
+ * Ajax / Typhoon      GX770*1987   6309+ 052109 051962 051960 051937  PROM  007327 051316 (roz)
+ *                                 052001
+ * Labyrinth Runner /  GX771*1987    6309           007121                   007593 051733 (protection) 051550
+ *   Trick Trap
+ * Super Contra        GX775*1988  052001 052109 051962 051960 051937  PROM  007327
+ * Battlantis          GX777*1987    6309 007342        007420               007327 007324
+ * Vulcan Venture /    GX785*1988 2x68000           TWIN16
+ *   Gradius 2
+ * City Bomber         GX787*1987   68000           GX400                    007593 051550
+ * Over Drive          GX789*1990 2x68000               053247 053246 053251 051316(x2) (roz) 053249 053250(x2) (road) 053252(*)
+ * Hyper Crash         GX790 1987
+ * Blades of Steel     GX797*1987    6309 007342        007420               007327 051733 (protection)
+ * The Main Event      GX799*1988    6309 052109 051962 051960 051937  PROM
+ * Missing in Action   GX808*1989   68000 052109 051962 051960 051937  PROM
+ * Missing in Action J GX808*1989 2x68000           TWIN16
+ * Crime Fighters      GX821*1989  052526 052109 051962 051960 051937  PROM
+ * Special Project Y   GX857*1989    6309 052109 051962 051960 051937  PROM         052591 (protection)
+ * '88 Games           GX861*1988  052001 052109 051962 051960 051937  PROM         051316 (roz)
+ * Final Round /       GX870*1988 1x68000           TWIN16?
+ *   Hard Puncher
+ * Thunder Cross       GX873*1988  052001 052109 051962 051960 051937  PROM  007327 052591 (protection)
+ * Aliens              GX875*1990  052526 052109 051962 051960 051937  PROM
+ * Gang Busters        GX878*1988  052526 052109 051962 051960 051937  PROM
+ * Devastators         GX890*1988    6309 052109 051962 051960 051937  PROM         007324 051733 (protection)
+ * Bottom of the Ninth GX891*1989    6809 052109 051962 051960 051937  PROM         051316 (roz)
+ * Cue Brick           GX903*1989   68000 052109 051962 051960 051937  PROM
+ * Cue Brick           GX903*1989 2x68000           TWIN16
+ * Punk Shot           GX907*1990   68000 052109 051962 051960 051937 053251
+ * Ultraman            GX910*1991   68000 ------ ------ 051960 051937  PROM         051316(x3) (roz) 051550
+ * Surprise Attack     GX911*1990  053248 052109 051962 053245 053244 053251
+ * Lightning Fighters /GX939*1990   68000 052109 051962 053245 053244 053251
+ *   Trigon
+ * Gradius 3           GX945*1989 2x68000 052109 051962 051960 051937  PROM
+ * Parodius            GX955*1990  053248 052109 051962 053245 053244 053251
+ * TMNT                GX963*1989   68000 052109 051962 051960 051937  PROM
+ * Block Hole          GX973*1989  052526 052109 051962 051960 051937  PROM
+ * Escape Kids         GX975*1991  053248 052109 051962 053247 053246 053251        053252(*)
+ * Rollergames         GX999*1991  053248 ------ ------ 053245 053244               051316 (roz) 053252(*)
+ * Bells & Whistles /  GX060*1991   68000 052109 051962 053245 053244 053251        054000 (collision)
+ *   Detana!! Twin Bee
+ * Golfing Greats      GX061*1991   68000 052109 051962 053245 053244 053251        053936 (roz+)
+ * TMNT 2              GX063*1991   68000 052109 051962 053245 053244 053251        053990 (protection) 051550
+ * Sunset Riders       GX064*1991   68000 052109 051962 053245 053244 053251        054358
+ * X-Men               GX065*1992   68000 052109 051962 053247 053246 053251        054539 (sound)
+ * XEXEX               GX067*1991   68000 054157 054156 053247 053246 053251        053250?("road") 054338 (alpha blending) 054539 (sound)
+ * Asterix             GX068*1992   68000 054157 054156 053245 053244 053251        054358
+ * G.I. Joe            GX069*1992   68000 054157 054156 053247 053246 053251        054539 (sound)
+ * The Simpsons        GX072*1991  053248 052109 051962 053247 053246 053251
+ * Thunder Cross 2     GX073*1991   68000 052109 051962 051960 051937 053251        054000 (collision)
+ * Vendetta /          GX081*1991  053248 052109 051962 053247 053246 053251        054000 (collision)
+ *   Crime Fighters 2
+ * Premier Soccer      GX101*1993   68000 052109 051962 053245 053244 053251        053936 (roz+) 054986
+ * Hexion              GX122*1992     Z80                                           052591 (protection) 053252(*)
+ * Entapous /          GX123*1993   68000 054157 054156 055673 053246 055555        053252(*) 054000 053936 (roz+)
+ *   Gaiapolis
+ * Mystic Warrior      GX128*1993   68000 054157 054156 055673 053246 055555        054338 (alpha blending) 053252(*) 054539(x2) (sound)
+ * Cowboys of Moo Mesa GX151*1992   68000 054157 054156 053247 053246 053251        053252(*) 054338 (alpha blending) 053990 (protection)
+ * Violent Storm       GX168*1993   68000 054157 054156 055673 053246 055555        054338 (alpha blending) 055550 054539(x2) (sound)
+ * Monster Maulers /   GX170*1993   68000 054157 054156 055673 053246 055555        053252(*) 055550 054338 (alpha blending) 054539 (sound) 053936 (roz+)
+ *   Ultimate Battler Dadandarn
+ * Bucky 'O Hare       GX173*1992   68000 054157 054156 053247 053246 053251        054338 (alpha blending) 054539 (sound)
+ * Potrio              GX174 1992
+ * Lethal Enforcers    GX191*1992    6309 054157(x2) 054156 053245 053244(x2)       054000 054539 (sound)
+ * Metamorphic Force   GX224*1993   68000 054157 054157 055673 053246 055555
+ * Martial Champion    GX234*1993   68000 054157 054156 055673 053246 055555        053252(*) 054338 (alpha blending) 053990 054539 (sound)
+ * Run and Gun         GX247*1993   68000 (TTL tilemap) 055673 053246               053253(x2) 053252(*) 053936 (roz+) 054539(x2) (sound)
+ * Quiz Gakumon no     GX248*1993   68000 052109 051962 053245 053244 053251        053990 (protection) 051550 - same board as TMNT2
+ *   Susume
+ * Polygonet Commander GX305+1993   68020 (TTL tilemap)                             XC56156-40(3D DSP) 054009(x2) 054010(x2) 054539 (sound)
+ * System GX (ver 1)   GX300*1993   68020 056832 054156 055673 053246 055555        054338 (alpha blending) 054539(x2) (sound) 053252(*) 053936 (optional on ROM board, roz+)
+ * System GX (ver 2)   GX300*1995   68020 056832 058143 055673 058142 055555        058144 (alpha blending) 058141 (sound) 053252(*) 053936 (optional on ROM board, roz+)
+ * Beatmania DJ Main   GX858+1996   68020 056832 058143 056766        055555        058144 (alpha blending) 058141 (sound) 053252(*)
+ * Tail to Nose             *1989   68000          V-System                         051316 (roz)
+ * F-1 Grand Prix           *1991 2x68000          V-System                         053936 (roz+)
+ * F-1 Grand Prix Part II   *1992 2x68000          V-System                         053936 (roz+)
+ * Lethal Crash Race        *1993   68000          V-System                         053936 (roz+)
+ * Super Slams              *1995   68000          V-System                         053936 (roz+)
+ * Blazing Tornado          *1991   68000            Metro                          053936 (roz+)
+ * Dragonball Z 2           *1994   68000 054157 054156 053247 053246 053251(x2)    053936(x2) (roz+) 053252(*)
+ *
+ * Notes:
+ * * 053252 seems to be just a timing/interrupt controller (see Vendetta schematics).
+ *
+ * - Old games use 051961 instead of 052109, it is an earlier version functionally
+ *   equivalent (maybe 052109 had bugs fixed). The list always shows 052109 because
+ *   the two are exchangeable and 052109's are found also on original boards whose
+ *   schematics show a 051961.
+ *
+ * - Starting with the version 2 System GX mainboard, the following chip substitutions took place.
+ *   All "new" chips are equivalent to their older counterparts, but are in a smaller package (and
+ *   presumably are made on a smaller process).  The exception is the 058141, which is equivalent
+ *   to 2 54539s (and yet takes less board space than even 1).
+ *
+ *   058141 = 054539 (x2) (2 sound chips in one)
+ *   058142 = 053246 (sprites)
+ *   058143 = 054156 (tiles)
+ *   058144 = 054338 (alpha blending)
+ *
+ * Status of the ROM tests in the emulated games:
+ *
+ * Chequered Flag      pass
+ * Ajax / Typhoon      pass
+ * Super Contra        pass
+ * Over Drive          fails 16..20 (053250)
+ * The Main Event      pass
+ * Missing in Action   pass
+ * Crime Fighters      pass
+ * Special Project Y   pass
+ * Konami 88           pass
+ * Thunder Cross       pass
+ * Aliens              pass
+ * Gang Busters        pass
+ * Devastators         pass
+ * Bottom of the Ninth pass
+ * Punk Shot           pass
+ * Surprise Attack     fails D05-6 (052109) because it uses mirror addresses to
+ *                     select banks, and supporting those addresses breaks the
+ *                     normal game ;-(
+ * Lightning Fighters  pass
+ * Gradius 3           pass
+ * Parodius            pass
+ * TMNT                pass
+ * Block Hole          pass
+ * Escape Kids         pass
+ * Rollergames         pass
+ * Bells & Whistles    pass
+ * Golfing Greats      pass
+ * TMNT 2              pass
+ * Sunset Riders       pass
+ * X-Men               pass
+ * The Simpsons        pass
+ * Thunder Cross 2     pass
+ * Xexex               pass
+ * Asterix             pass
+ * GiJoe               pass
+ * Vendetta            pass
+ * Premier Soccer      fails 16D 18D 18F (053936)
+ * Hexion              pass
+ * Run and Gun         fails 36M (053936) 2U 2Y 5U 5Y (sprites)
+ * Quiz Gakumon no Susume  pass
+ * Dragonball Z 2      fails
+ *
+ * THE FOLLOWING INFORMATION IS PRELIMINARY AND INACCURATE. DON'T RELY ON IT.
+ *
+ * 005885
+ * Some games use two of these in pair. Jackal even puts together the two 4bpp
+ * tilemaps to form a single 8bpp one.
+ * It manages sprites and 32x32 or 64x32 tilemap (only Double Dribble uses the
+ * 64x32 one).
+ * The chip also generates clock and interrupt signals suitable for a 6809.
+ * It uses 0x2000 bytes of RAM for the tilemaps and sprites, and an additional
+ * 0x100 bytes, maybe for scroll RAM and line buffers. The maximum addressable
+ * ROM is 0x20000 bytes (addressed 16 bits at a time). Tile and sprite data both
+ * come from the same ROM space. Double Dribble and Jackal have external circuitry
+ * to extend the limits and use separated addressing spaces for sprites and tiles.
+ * All games use external circuitry to reuse one or both the tile flip attributes
+ * as an additional address bit.
+ * Two 256x4 lookup PROMs are also used to increase the color combinations.
+ * All tilemap / sprite priority handling is done internally and the chip exports
+ * 5 bits of color code, composed of 1 bit indicating tile or sprite, and 4 bits
+ * of ROM data remapped through the PROM.
+ *
+ * inputs:
+ * - address lines (A0-A13)
+ * - data lines (DB0-DB7)
+ * - misc interface stuff
+ * - data from the gfx ROMs (RDL0-RDL7, RDU0-RDU7)
+ * - data from the tile lookup PROMs (VCD0-VCD3)
+ * - data from the sprite lookup PROMs (OCD0-OCD3)
+ *
+ * outputs:
+ * - address lines for tilemap RAM (AX0-AX12)
+ * - data lines for tilemap RAM (VO0-VO7)
+ * - address lines for the small RAM (FA0-FA7)
+ * - data lines for the small RAM (FD0-FD7)
+ * - address lines for the gfx ROMs (R0-R15)
+ * - address lines for the tile lookup PROMs (VCF0-VCF3, VCB0-VCB3)
+ * - address lines for the sprite lookup PROMs (OCB0-OCB3, OCF0-OCF3)
+ * - NNMI, NIRQ, NFIR, NCPE, NCPQ, NEQ for the main CPU
+ * - misc interface stuff
+ * - color code to be output on screen (COL0-COL4)
+ *
+ * control registers
+ * 000:          scroll y
+ * 001:          scroll x (low 8 bits)
+ * 002: -------x scroll x (high bit)
+ *      ----xxx- row/colscroll control
+ *               000 = solid scroll (finalizr, ddribble bg)
+ *               100 = solid scroll (jackal)
+ *               001 = ? (ddribble fg)
+ *               011 = colscroll (jackal high scores)
+ *               101 = rowscroll (ironhors, jackal map)
+ * 003: ------xx high bits of the tile code
+ *      -----x-- unknown (finalizr)
+ *      ----x--- selects sprite buffer (and makes a copy to a private buffer?)
+ *      --x----- unknown (ironhors)
+ *      -x------ unknown (ironhors)
+ *      x------- unknown (ironhors, jackal)
+ * 004: -------x nmi enable
+ *      ------x- irq enable
+ *      -----x-- firq enable
+ *      ----x--- flip screen
+ *
+ * 007121
+ * This is an interesting beast. It is an evolution of the 005885, with more
+ * features. Many games use two of these in pair.
+ * It manages sprites and two 32x32 tilemaps. The tilemaps can be joined to form
+ * a single 64x32 one, or one of them can be moved to the side of screen, giving
+ * a high score display suitable for vertical games.
+ * The chip also generates clock and interrupt signals suitable for a 6809.
+ * It uses 0x2000 bytes of RAM for the tilemaps and sprites, and an additional
+ * 0x100 bytes, maybe for scroll RAM and line buffers. The maximum addressable
+ * ROM is 0x80000 bytes (addressed 16 bits at a time). Tile and sprite data both
+ * come from the same ROM space.
+ * Two 256x4 lookup PROMs are also used to increase the color combinations.
+ * All tilemap / sprite priority handling is done internally and the chip exports
+ * 7 bits of color code, composed of 2 bits of palette bank, 1 bit indicating tile
+ * or sprite, and 4 bits of ROM data remapped through the PROM.
+ *
+ * inputs:
+ * - address lines (A0-A13)
+ * - data lines (DB0-DB7)
+ * - misc interface stuff
+ * - data from the gfx ROMs (RDL0-RDL7, RDU0-RDU7)
+ * - data from the tile lookup PROMs (VCD0-VCD3)
+ * - data from the sprite lookup PROMs (OCD0-OCD3)
+ *
+ * outputs:
+ * - address lines for tilemap RAM (AX0-AX12)
+ * - data lines for tilemap RAM (VO0-VO7)
+ * - address lines for the small RAM (FA0-FA7)
+ * - data lines for the small RAM (FD0-FD7)
+ * - address lines for the gfx ROMs (R0-R17)
+ * - address lines for the tile lookup PROMs (VCF0-VCF3, VCB0-VCB3)
+ * - address lines for the sprite lookup PROMs (OCB0-OCB3, OCF0-OCF3)
+ * - NNMI, NIRQ, NFIR, NE, NQ for the main CPU
+ * - misc interface stuff
+ * - color code to be output on screen (COA0-COA6)
+ *
+ * control registers
+ * 000:          scroll x (low 8 bits)
+ * 001: -------x scroll x (high bit)
+ *      ------x- enable rowscroll? (combasc)
+ *      ----x--- this probably selects an alternate screen layout used in combat
+ *               school where tilemap #2 is overlayed on front and doesn't scroll.
+ *               The 32 lines of the front layer can be individually turned on or
+ *               off using the second 32 bytes of scroll RAM.
+ * 002:          scroll y
+ * 003: -------x bit 13 of the tile code
+ *      ------x- unknown (contra)
+ *      -----x-- might be sprite / tilemap priority (0 = sprites have priority)
+ *               (combat school, contra, haunted castle(0/1), labyrunr)
+ *      ----x--- selects sprite buffer (and makes a copy to a private buffer?)
+ *      ---x---- screen layout selector:
+ *               when this is set, 5 columns are added on the left of the screen
+ *               (that means 5 rows at the top for vertical games), and the
+ *               rightmost 2 columns are chopped away.
+ *               Tilemap #2 is used to display the 5 additional columns on the
+ *               left. The rest of tilemap #2 is not used and can be used as work
+ *               RAM by the program.
+ *               The visible area becomes 280x224.
+ *               Note that labyrunr changes this at runtime, setting it during
+ *               gameplay and resetting it on the title screen and crosshatch.
+ *      --x----- might be sprite / tilemap priority (0 = sprites have priority)
+ *               (combat school, contra, haunted castle(0/1), labyrunr)
+ *      -x------ Chops away the leftmost and rightmost columns, switching the
+ *               visible area from 256 to 240 pixels. This is used by combasc on
+ *               the scrolling stages, and by labyrunr on the title screen.
+ *               At first I thought that this enabled an extra bank of 0x40
+ *               sprites, needed by combasc, but labyrunr proves that this is not
+ *               the case
+ *      x------- unknown (contra)
+ * 004: ----xxxx bits 9-12 of the tile code. Only the bits enabled by the following
+ *               mask are actually used, and replace the ones selected by register
+ *               005.
+ *      xxxx---- mask enabling the above bits
+ * 005: selects where in the attribute byte to pick bits 9-12 of the tile code,
+ *      output to pins R12-R15. The bit of the attribute byte to use is the
+ *      specified bit (0-3) + 3, that is one of bits 3-6. Bit 7 is hardcoded as
+ *      bit 8 of the code. Bits 0-2 are used for the color, however note that
+ *      some games use bit 3 as well (see below).
+ *      ------xx attribute bit to use for tile code bit  9
+ *      ----xx-- attribute bit to use for tile code bit 10
+ *      --xx---- attribute bit to use for tile code bit 11
+ *      xx------ attribute bit to use for tile code bit 12
+ * 006: ----xxxx select additional effect for bits 3-6 of the tile attribute (the
+ *               same ones indexed by register 005). Note that an attribute bit
+ *               can therefore be used at the same time to be BOTH a tile code bit
+ *               and an additional effect.
+ *      -------x bit 3 of attribute is bit 3 of color (combasc, fastlane, flkatck)
+ *      ------x- bit 4 of attribute is tile flip X (assumption - no game uses this)
+ *      -----x-- bit 5 of attribute is tile flip Y (flkatck)
+ *      ----x--- bit 6 of attribute is tile priority over sprites (combasc, hcastle,
+ *               labyrunr)
+ *               Note that hcastle sets this bit for layer 0, and bit 6 of the
+ *               attribute is also used as bit 12 of the tile code, however that
+ *               bit is ALWAYS set throughout the game.
+ *               combasc uses the bit in the "graduation" scene during attract mode,
+ *               to place soldiers behind the stand.
+ *               Use in labyrunr has not been investigated yet.
+ *      --xx---- palette bank (both tiles and sprites, see contra)
+ * 007: -------x nmi enable
+ *      ------x- irq enable
+ *      -----x-- firq enable
+ *      ----x--- flip screen
+ *      ---x---- unknown (contra, labyrunr)
+ *
+ * 007342
+ * The 007342 manages 2 64x32 scrolling tilemaps with 8x8 characters, and
+ * optionally generates timing clocks and interrupt signals. It uses 0x2000
+ * bytes of RAM, plus 0x0200 bytes for scrolling, and a variable amount of ROM.
+ * It cannot read the ROMs.
+ *
+ * control registers
+ * 000: ------x- INT control
+ *      ---x---- flip screen (TODO: doesn't work with thehustl)
+ * 001: Used for banking in Rock'n'Rage
+ * 002: -------x MSB of x scroll 1
+ *      ------x- MSB of x scroll 2
+ *      ---xxx-- layer 1 row/column scroll control
+ *               000 = disabled
+ *               010 = unknown (bladestl shootout between periods)
+ *               011 = 32 columns (Blades of Steel)
+ *               101 = 256 rows (Battlantis, Rock 'n Rage)
+ *      x------- enable sprite wraparound from bottom to top (see Blades of Steel
+ *               high score table)
+ * 003: x scroll 1
+ * 004: y scroll 1
+ * 005: x scroll 2
+ * 006: y scroll 2
+ * 007: not used
+ *
+ * 007420
+ * Sprite generator. 8 bytes per sprite with zoom. It uses 0x200 bytes of RAM,
+ * and a variable amount of ROM. Nothing is known about its external interface.
+ *
+ * 052109/051962
+ * These work in pair.
+ * The 052109 manages 3 64x32 scrolling tilemaps with 8x8 characters, and
+ * optionally generates timing clocks and interrupt signals. It uses 0x4000
+ * bytes of RAM, and a variable amount of ROM. It cannot read the ROMs:
+ * instead, it exports 21 bits (16 from the tilemap RAM + 3 for the character
+ * raster line + 2 additional ones for ROM banking) and these are externally
+ * used to generate the address of the required data on the ROM; the output of
+ * the ROMs is sent to the 051962, along with a color code. In theory you could
+ * have any combination of bits in the tilemap RAM, as long as they add to 16.
+ * In practice, all the games supported so far standardize on the same format
+ * which uses 3 bits for the color code and 13 bits for the character code.
+ * The 051962 multiplexes the data of the three layers and converts it into
+ * palette indexes and transparency bits which will be mixed later in the video
+ * chain.
+ * Priority is handled externally: these chips only generate the tilemaps, they
+ * don't mix them.
+ * Both chips are interfaced with the main CPU. When the RMRD pin is asserted,
+ * the CPU can read the gfx ROM data. This is done by telling the 052109 which
+ * dword to read (this is a combination of some banking registers, and the CPU
+ * address lines), and then reading it from the 051962.
+ *
+ * 052109 inputs:
+ * - address lines (AB0-AB15, AB13-AB15 seem to have a different function)
+ * - data lines (DB0-DB7)
+ * - misc interface stuff
+ *
+ * 052109 outputs:
+ * - address lines for the private RAM (RA0-RA12)
+ * - data lines for the private RAM (VD0-VD15)
+ * - NMI, IRQ, FIRQ for the main CPU
+ * - misc interface stuff
+ * - ROM bank selector (CAB1-CAB2)
+ * - character "code" (VC0-VC10)
+ * - character "color" (COL0-COL7); used foc color but also bank switching and tile
+ *   flipping. Exact meaning depends on externl connections. All evidence indicates
+ *   that COL2 and COL3 select the tile bank, and are replaced with the low 2 bits
+ *   from the bank register. The top 2 bits of the register go to CAB1-CAB2.
+ *   However, this DOES NOT WORK with Gradius III. "color" seems to pass through
+ *   unaltered.
+ * - layer A horizontal scroll (ZA1H-ZA4H)
+ * - layer B horizontal scroll (ZB1H-ZB4H)
+ * - ????? (BEN)
+ *
+ * 051962 inputs:
+ * - gfx data from the ROMs (VC0-VC31)
+ * - color code (COL0-COL7); only COL4-COL7 seem to really be used for color; COL0
+ *   is tile flip X.
+ * - layer A horizontal scroll (ZA1H-ZA4H)
+ * - layer B horizontal scroll (ZB1H-ZB4H)
+ * - let main CPU read the gfx ROMs (RMRD)
+ * - address lines to be used with RMRD (AB0-AB1)
+ * - data lines to be used with RMRD (DB0-DB7)
+ * - ????? (BEN)
+ * - misc interface stuff
+ *
+ * 051962 outputs:
+ * - FIX layer palette index (DFI0-DFI7)
+ * - FIX layer transparency (NFIC)
+ * - A layer palette index (DSA0-DSAD); DSAA-DSAD seem to be unused
+ * - A layer transparency (NSAC)
+ * - B layer palette index (DSB0-DSBD); DSBA-DSBD seem to be unused
+ * - B layer transparency (NSBC)
+ * - misc interface stuff
+ *
+ * 052109 memory layout:
+ * 0000-07ff: layer FIX tilemap (attributes)
+ * 0800-0fff: layer A tilemap (attributes)
+ * 1000-1fff: layer B tilemap (attributes)
+ * 180c-1833: A y scroll
+ * 1a00-1bff: A x scroll
+ * 1c00     : ?
+ * 1c80     : row/column scroll control
+ *            ------xx layer A row scroll
+ *                     00 = disabled
+ *                     01 = disabled? (gradius3, vendetta)
+ *                     10 = 32 lines
+ *                     11 = 256 lines
+ *            -----x-- layer A column scroll
+ *                     0 = disabled
+ *                     1 = 64 (actually 40) columns
+ *            ---xx--- layer B row scroll
+ *            --x----- layer B column scroll
+ *            surpratk sets this register to 70 during the second boss. There is
+ *            nothing obviously wrong so it's not clear what should happen.
+ *            glfgreat sets it to 30 when showing the leader board
+ * 1d00     : bits 0 & 1 might enable NMI and FIRQ, not sure
+ *          : bit 2 = IRQ enable
+ * 1d80     : ROM bank selector bits 0-3 = bank 0 bits 4-7 = bank 1
+ * 1e00     : ROM subbank selector for ROM testing
+ * 1e80     : bit 0 = flip screen (applies to tilemaps only, not sprites)
+ *          : bit 1 = set by crimfght, mainevt, surpratk, xmen, mia, punkshot, thndrx2, spy
+ *          :         it seems to enable tile flip X, however flip X is handled by the
+ *          :         051962 and it is not hardwired to a specific tile attribute.
+ *          :         Note that xmen, punkshot and thndrx2 set the bit but the current
+ *          :         drivers don't use flip X and seem to work fine.
+ *          : bit 2 = enables tile flip Y when bit 1 of the tile attribute is set
+ * 1f00     : ROM bank selector bits 0-3 = bank 2 bits 4-7 = bank 3
+ * 2000-27ff: layer FIX tilemap (code)
+ * 2800-2fff: layer A tilemap (code)
+ * 3000-37ff: layer B tilemap (code)
+ * 3800-3807: nothing here, so the chip can share address space with a 051937
+ * 380c-3833: B y scroll
+ * 3a00-3bff: B x scroll
+ * 3c00-3fff: nothing here, so the chip can share address space with a 051960
+ * 3d80     : mirror of 1d80, but ONLY during ROM test (surpratk)
+ * 3e00     : mirror of 1e00, but ONLY during ROM test (surpratk)
+ * 3f00     : mirror of 1f00, but ONLY during ROM test (surpratk)
+ * EXTRA ADDRESSING SPACE USED BY X-MEN:
+ * 4000-47ff: layer FIX tilemap (code high bits)
+ * 4800-4fff: layer A tilemap (code high bits)
+ * 5000-57ff: layer B tilemap (code high bits)
+ *
+ * The main CPU doesn't have direct acces to the RAM used by the 052109, it has
+ * to through the chip.
+ *
+ * 054156/054157
+ * 054156/056832
+ *
+ * [Except for tilemap sizes, all numbers are in hex]
+ *
+ * These work in pairs.  Similar in principle to the 052109/051962, they
+ * manage 4 64x32 or 64x64 tilemaps.  They also handle linescroll on each
+ * layer, and optional tile banking.  They use 4000 to 10000 bytes of
+ * RAM, organized in 1000 or 2000 bytes banks.
+ *
+ * The 56832 is a complete superset of the 54157 and supports higher color
+ * depths (the 156/157 combo only goes to 5 bpp, the 156/832 combo goes to 8bpp).
+ *
+ * These chips work in a fairly unusual way.  There are 4, 8, or 16 pages of VRAM, arranged
+ * conceptually in a 4x4 2 dimensional grid.  Each page is a complete 64x32 tile tilemap.
+ *
+ * The 4 physical tilemaps A, B, C, and, D are made up of these pages "glued together".
+ * Each physical tilemap has an X and Y position in the 4x4 page grid indicating where
+ * the page making up it's upper left corner is, as well as a width and height in pages.
+ * If two tilemaps try to use the same page, the higher-letter one wins and the lower-letter
+ * one is disabled completely.  E.g. A > B > C > D, so if A and B both try to use the
+ * same page only A will be displayed.  Some games rely on this behavior to implicitly
+ * disable tilemaps which otherwise should be displayed.
+ *
+ * Tile encoding 2 bytes/tile (banks of 1000 bytes):
+ *         pppx bbcc cccc cccc
+ *   p = color palette
+ *   x = flip x
+ *   b = tile bank (0..3)
+ *   c = tile code (0..3ff)
+ *
+ * Tile encoding 4 bytes/tile (banks of 2000 bytes):
+ *         ---- ---- pppp --yx  cccc cccc cccc cccc
+ *   p = color palette
+ *   x = flip x
+ *   y = flip y
+ *   b = tile bank (0..3)
+ *   c = tile code (0..3ff)
+ *
+ * Communication with these ics go through 4 memory zones:
+ *   1000/2000 bytes: access to the currently selected ram bank
+ *        2000 bytes: readonly access the the currently select tile
+ *                    rom bank for rom checksumming
+ *          40 bytes: writeonly access to the first register bank
+ *           8 bytes: writeonly access to the second register bank
+ *
+ * One of the register banks is probably on the 054156, and the other on
+ * the 054157.
+ *
+ * First register bank map (offsets in bytes, '-' means unused):
+ * 00    ---- ---- ??yx ????
+ *   flip control
+ *
+ * 02    ---- ---- ???? ????
+ *   unknown
+ *
+ * 04    ---- ---- ???? ????
+ *   unknown (bit 1 may be bank count selection, 0 in xexex, 1 everywhere
+ *   else)
+ *
+ * 06    ---- ---- ???? ???e
+ *   enable irq
+ *
+ * 08    ---- ---- ???? ????
+ *   unknown
+ *
+ * 0a    ---- ---- 3322 1100
+ *   linescroll control, each pair of bits indicates the mode for the
+ *   corresponding layer:
+ *     0: per-line linescroll
+ *     1: unused/unknown
+ *     2: per-8 lines linescroll
+ *     3: no linescroll
+ *
+ * 0c    ---- ---- ???? ????
+ *   unknown (bit 1 may be bank size selection, 1 in asterix, 0 everywhere
+ *   else)
+ *
+ * 0e    ---- ---- ---- ----
+ *
+ * 10-13 ---- ---- ---y y-hh
+ *    layer Y position in the VRAM grid and height in pages
+ *
+ * 14-17 ---- ---- ---x x-ww
+ *    layer X position in the VRAM grid and width in pages
+ * 18-1f ---- ---- ???? ????
+ *
+ * 20-27 yyyy yyyy yyyy yyyy
+ *   scroll y position for each layer
+ *
+ * 28-2f xxxx xxxx xxxx xxxx
+ *   scroll x position for each layer
+ *
+ * 30    ---- ---- ---b b--b
+ *   linescroll ram bank selection
+ *
+ * 32    ---- ---- ---b b--b
+ *   cpu-accessible ram bank selection
+ *
+ * 34    bbbb bbbb bbbb bbbb
+ *   rom bank selection for checksumming (each bank is 0x2000 bytes)
+ *
+ * 36    ---- ---- ---- bbbb
+ *   secondary rom bank selection for checksumming when tile banking is
+ *   used
+ *
+ * 38    3333 2222 1111 0000
+ *   tile banking look up table.  4 bits are looked up here for the two
+ *   bits in the tile data.
+ *
+ * 3a    ???? ???? ???? ????
+ *   unknown
+ *
+ * 3c    ???? ???? ???? ????
+ *   unknown
+ *
+ * 3e    ---- ---- ---- ----
+ *
+ * Second register bank map:
+ * 00    ---- ---- ???? ????
+ *   unknown
+ *
+ * 02-07 are copies of the 02-07 registers from the first bank.
+ *
+ *   Linescroll:
+ *
+ * The linescroll is controlled by the register 0b, and uses the data in
+ * the ram bank pointed by register 31.  The data for tilemap <n> starts
+ * at offset 400*n in the bank for 1000 bytes ram banks, and 800*n+2 for
+ * 2000 bytes ram banks.  The scrolling information is a vector of half
+ * words separated by 1 word padding for 2000 bytes banks.
+ *
+ * This is a source-oriented linescroll, i.e. the first word is
+ * associated to the first one of the tilemap, not matter what the
+ * current scrolly position is.
+ *
+ * In per-line mode, each word indicates the horizontal scroll of the
+ * associated line.  Global scrollx is ignored.
+ *
+ * In per-8 lines mode, each word associated to a line multiple of 8
+ * indicates the horizontal scroll for that line and the 7 following
+ * ones.  The other 7 words are ignored.  Global scrollx is ignored.
+ *
+ * 051960/051937
+ * Sprite generators. Designed to work in pair. The 051960 manages the sprite
+ * list and produces and address that is fed to the gfx ROMs. The data from the
+ * ROMs is sent to the 051937, along with color code and other stuff from the
+ * 051960. The 051937 outputs up to 12 bits of palette index, plus "shadow" and
+ * transparency information.
+ * Both chips are interfaced to the main CPU, through 8-bit data buses and 11
+ * bits of address space. The 051937 sits in the range 000-007, while the 051960
+ * in the range 400-7ff (all RAM). The main CPU can read the gfx ROM data though
+ * the 051937 data bus, while the 051960 provides the address lines.
+ * The 051960 is designed to directly address 1MB of ROM space, since it produces
+ * 18 address lines that go to two 16-bit wide ROMs (the 051937 has a 32-bit data
+ * bus to the ROMs). However, the addressing space can be increased by using one
+ * or more of the "color attribute" bits of the sprites as bank selectors.
+ * Moreover a few games store the gfx data in the ROMs in a format different from
+ * the one expected by the 051960, and use external logic to reorder the address
+ * lines.
+ * The 051960 can also genenrate IRQ, FIRQ and NMI signals.
+ *
+ * memory map:
+ * 000-007 is for the 051937, but also seen by the 051960
+ * 400-7ff is 051960 only
+ * 000     R  bit 0 = unknown, looks like a status flag or something
+ *                    aliens waits for it to be 0 before starting to copy sprite data
+ *                    thndrx2 needs it to pulse for the startup checks to succeed
+ * 000     W  bit 0 = irq enable/acknowledge?
+ *            bit 2 = nmi enable?
+ *            bit 3 = flip screen (applies to sprites only, not tilemaps)
+ *            bit 4 = unknown, used by Devastators, TMNT, Aliens, Chequered Flag, maybe others
+ *                    aliens sets it just after checking bit 0, and before copying
+ *                    the sprite data
+ *            bit 5 = enable gfx ROM reading
+ * 001     W  Devastators sets bit 1, function unknown.
+ *            Ultraman sets the register to 0x0f.
+ *            None of the other games I tested seem to set this register to other than 0.
+ * 002-003 W  selects the portion of the gfx ROMs to be read.
+ * 004     W  Aliens uses this to select the ROM bank to be read, but Punk Shot
+ *            and TMNT don't, they use another bit of the registers above. Many
+ *            other games write to this register before testing.
+ *            It is possible that bits 2-7 of 003 go to OC0-OC5, and bits 0-1 of
+ *            004 go to OC6-OC7.
+ * 004-007 R  reads data from the gfx ROMs (32 bits in total). The address of the
+ *            data is determined by the register above and by the last address
+ *            accessed on the 051960; plus bank switch bits for larger ROMs.
+ *            It seems that the data can also be read directly from the 051960
+ *            address space: 88 Games does this. First it reads 004 and discards
+ *            the result, then it reads from the 051960 the data at the address
+ *            it wants. The normal order is the opposite, read from the 051960 at
+ *            the address you want, discard the result, and fetch the data from
+ *            004-007.
+ * 400-7ff RW sprite RAM, 8 bytes per sprite
+ *
+ * 053245/053244
+ * Sprite generators. The 053245 has a 16-bit data bus to the main CPU.
+ * The sprites are buffered, a write to 006 activates to copy between the
+ * main ram and the buffer.
+ *
+ * 053244 memory map (but the 053245 sees and processes them too):
+ * 000-001  W global X offset
+ * 002-003  W global Y offset
+ * 004      W unknown
+ * 005      W bit 0 = flip screen X
+ *            bit 1 = flip screen Y
+ *            bit 2 = unknown, used by Parodius
+ *            bit 4 = enable gfx ROM reading
+ *            bit 5 = unknown, used by Rollergames
+ * 006     RW accessing this register copies the sprite ram to the internal buffer
+ * 007      W unknown
+ * 008-009  W low 16 bits of the ROM address to read
+ * 00a-00b  W high bits of the ROM address to read.  3 bits for most games, 1 for asterix
+ * 00c-00f R  reads data from the gfx ROMs (32 bits in total). The address of the
+ *            data is determined by the registers above; plus bank switch bits for
+ *            larger ROMs.
+ *
+ * 053247/053246
+ * Sprite generators. Nothing is known about their external interface.
+ * The sprite RAM format is very similar to the 053245.
+ *
+ * 053246 memory map (but the 053247 sees and processes them too):
+ * 000-001 W  global X offset
+ * 002-003 W  global Y offset
+ * 004     W  low 8 bits of the ROM address to read
+ * 005     W  bit 0 = flip screen X
+ *            bit 1 = flip screen Y
+ *            bit 2 = unknown
+ *            bit 4 = interrupt enable
+ *            bit 5 = unknown
+ * 006-007 W  high 16 bits of the ROM address to read
+ *
+ * ???-??? R  reads data from the gfx ROMs (16 bits in total). The address of the
+ *            data is determined by the registers above
+ *
+ * 051316
+ * Manages a 32x32 tilemap (16x16 tiles, 512x512 pixels) which can be zoomed,
+ * distorted and rotated.
+ * It uses two internal 24 bit counters which are incremented while scanning the
+ * picture. The coordinates of the pixel in the tilemap that has to be drawn to
+ * the current beam position are the counters / (2^11).
+ * The chip doesn't directly generate the color information for the pixel, it
+ * just generates a 24 bit address (whose top 16 bits are the contents of the
+ * tilemap RAM), and a "visible" signal. It's up to external circuitry to convert
+ * the address into a pixel color. Most games seem to use 4bpp graphics, but Ajax
+ * uses 7bpp.
+ * If the value in the internal counters is out of the visible range (0..511), it
+ * is truncated and the corresponding address is still generated, but the "visible"
+ * signal is not asserted. The external circuitry might ignore that signal and
+ * still generate the pixel, therefore making the tilemap a continuous playfield
+ * that wraps around instead of a large sprite.
+ *
+ * control registers
+ * 000-001 X counter starting value / 256
+ * 002-003 amount to add to the X counter after each horizontal pixel
+ * 004-005 amount to add to the X counter after each line (0 = no rotation)
+ * 006-007 Y counter starting value / 256
+ * 008-009 amount to add to the Y counter after each horizontal pixel (0 = no rotation)
+ * 00a-00b amount to add to the Y counter after each line
+ * 00c-00d ROM bank to read, used during ROM testing
+ * 00e     bit 0 = enable ROM reading (active low). This only makes the chip output the
+ *                 requested address: the ROM is actually read externally, not through
+ *                 the chip's data bus.
+ *         bit 1 = unknown
+ *         bit 2 = unknown
+ * 00f     unused
+ *
+ * 053936
+ * Evolution of the 051316. The data bus is 16-bit instead of 8-bit.
+ * When used in "simple" mode it can generate the same effects of the 051316, but it
+ * doesn't have internal tilemap RAM, so it just generates a couple of X/Y coordinates
+ * indicating the pixel to display at each moment. Therefore, the tilemap and tile
+ * sizes are not fixed.
+ * The important addition over the 051316 is 512x4 words of internal RAM used to control
+ * rotation and zoom scanline by scanline instead that on the whole screen, allowing for
+ * effects like linescroll (Super Slams) or 3D rotation of the tilemap (Golfing Greats,
+ * Premier Soccer).
+ *
+ * control registers
+ * 000 X counter starting value / 256
+ * 001 Y counter starting value / 256
+ * 002 ["simple" mode only] amount to add to the X counter after each line (0 = no rotation)
+ * 003 ["simple" mode only] amount to add to the Y counter after each line
+ * 004 ["simple" mode only] amount to add to the X counter after each horizontal pixel
+ * 005 ["simple" mode only] amount to add to the Y counter after each horizontal pixel (0 = no rotation)
+ * 006 x------- -------- when set, register (line*4)+2 must be multiplied by 256
+ *     -x------ -------- when set, registers 002 and 003 must be multiplied by 256
+ *     --xxxxxx -------- clipping for the generated address? usually 3F, Premier Soccer
+ *                       sets it to 07 before penalty kicks
+ *     -------- x------- when set, register (line*4)+3 must be multiplied by 256
+ *     -------- -x------ when set, registers 004 and 005 must be multiplied by 256
+ *     -------- --xxxxxx clipping for the generated address? usually 3F, Premier Soccer
+ *                       sets it to 0F before penalty kicks
+ * 007 -------- -x------ enable "super" mode
+ *     -------- --x----- unknown (enable address clipping from register 006?)
+ *     -------- ---x---- unknown
+ *     -------- ------x- (not sure) enable clipping with registers 008-00b
+ * 008 min x screen coordinate to draw to (only when enabled by register 7)
+ * 009 max x screen coordinate to draw to (only when enabled by register 7)
+ * 00a min y screen coordinate to draw to (only when enabled by register 7)
+ * 00b max y screen coordinate to draw to (only when enabled by register 7)
+ * 00c unknown
+ * 00d unknown
+ * 00e unknown
+ * 00f unknown
+ *
+ * additional control from extra RAM:
+ * (line*4)+0 X counter starting value / 256 (add to register 000)
+ * (line*4)+1 Y counter starting value / 256 (add to register 001)
+ * (line*4)+2 amount to add to the X counter after each horizontal pixel
+ * (line*4)+3 amount to add to the Y counter after each horizontal pixel
+ *
+ * 053251
+ * Priority encoder.
+ *
+ * The chip has inputs for 5 layers (CI0-CI4); only 4 are used (CI1-CI4)
+ * CI0-CI2 are 9(=5+4) bits inputs, CI3-CI4 8(=4+4) bits
+ *
+ * The input connctions change from game to game. E.g. in Simpsons,
+ * CI0 = grounded (background color)
+ * CI1 = sprites
+ * CI2 = FIX
+ * CI3 = A
+ * CI4 = B
+ *
+ * in lgtnfght:
+ * CI0 = grounded
+ * CI1 = sprites
+ * CI2 = FIX
+ * CI3 = B
+ * CI4 = A
+ *
+ * there are three 6 bit priority inputs, PR0-PR2
+ *
+ * simpsons:
+ * PR0 = 111111
+ * PR1 = xxxxx0 x bits coming from the sprite attributes
+ * PR2 = 111111
+ *
+ * lgtnfght:
+ * PR0 = 111111
+ * PR1 = 1xx000 x bits coming from the sprite attributes
+ * PR2 = 111111
+ *
+ * also two shadow inputs, SDI0 and SDI1 (from the sprite attributes)
+ *
+ * the chip outputs the 11 bit palette index, CO0-CO10, and two shadow bits.
+ *
+ * 16 internal registers; registers are 6 bits wide (input is D0-D5)
+ * For the most part, their meaning is unknown
+ * All registers are write only.
+ * There must be a way to enable/disable the three external PR inputs.
+ * Some games initialize the priorities of the sprite & background layers,
+ * others don't. It isn't clear whether the data written to those registers is
+ * actually used, since the priority is taken from the external ports.
+ *
+ *  0  priority of CI0 (higher = lower priority)
+ *     punkshot: unused?
+ *     lgtnfght: unused?
+ *     simpsons: 3f = 111111
+ *     xmen:     05 = 000101  default value
+ *     xmen:     09 = 001001  used to swap CI0 and CI2
+ *  1  priority of CI1 (higher = lower priority)
+ *     punkshot: 28 = 101000
+ *     lgtnfght: unused?
+ *     simpsons: unused?
+ *     xmen:     02 = 000010
+ *  2  priority of CI2 (higher = lower priority)
+ *     punkshot: 24 = 100100
+ *     lgtnfght: 24 = 100100
+ *     simpsons: 04 = 000100
+ *     xmen:     09 = 001001  default value
+ *     xmen:     05 = 000101  used to swap CI0 and CI2
+ *  3  priority of CI3 (higher = lower priority)
+ *     punkshot: 34 = 110100
+ *     lgtnfght: 34 = 110100
+ *     simpsons: 28 = 101000
+ *     xmen:     00 = 000000
+ *  4  priority of CI4 (higher = lower priority)
+ *     punkshot: 2c = 101100  default value
+ *     punkshot: 3c = 111100  used to swap CI3 and CI4
+ *     punkshot: 26 = 100110  used to swap CI1 and CI4
+ *     lgtnfght: 2c = 101100
+ *     simpsons: 18 = 011000
+ *     xmen:     fe = 111110
+ *  5  unknown
+ *     punkshot: unused?
+ *     lgtnfght: 2a = 101010
+ *     simpsons: unused?
+ *     xmen: unused?
+ *  6  unknown
+ *     punkshot: 26 = 100110
+ *     lgtnfght: 30 = 110000
+ *     simpsons: 17 = 010111
+ *     xmen:     03 = 000011 (written after initial tests)
+ *  7  unknown
+ *     punkshot: unused?
+ *     lgtnfght: unused?
+ *     simpsons: 27 = 100111
+ *     xmen:     07 = 000111 (written after initial tests)
+ *  8  unknown
+ *     punkshot: unused?
+ *     lgtnfght: unused?
+ *     simpsons: 37 = 110111
+ *     xmen:     ff = 111111 (written after initial tests)
+ *  9  ----xx CI0 palette index base (CO9-CO10)
+ *     --xx-- CI1 palette index base (CO9-CO10)
+ *     xx---- CI2 palette index base (CO9-CO10)
+ * 10  ---xxx CI3 palette index base (CO8-CO10)
+ *     xxx--- CI4 palette index base (CO8-CO10)
+ * 11  unknown
+ *     punkshot: 00 = 000000
+ *     lgtnfght: 00 = 000000
+ *     simpsons: 00 = 000000
+ *     xmen:     00 = 000000 (written after initial tests)
+ * 12  unknown
+ *     punkshot: 04 = 000100
+ *     lgtnfght: 04 = 000100
+ *     simpsons: 05 = 000101
+ *     xmen:     05 = 000101
+ * 13  unused
+ * 14  unused
+ * 15  unused
+ *
+ * 054000
+ * Sort of a protection device, used for collision detection.
+ * It is passed a few parameters, and returns a boolean telling if collision
+ * happened. It has no access to gfx data, it only does arithmetical operations
+ * on the parameters.
+ *
+ * Memory map:
+ * 00      unused
+ * 01-03 W A center X
+ * 04    W unknown, needed by thndrx2 to pass the startup check, we use a hack
+ * 05      unused
+ * 06    W A semiaxis X
+ * 07    W A semiaxis Y
+ * 08      unused
+ * 09-0b W A center Y
+ * 0c    W unknown, needed by thndrx2 to pass the startup check, we use a hack
+ * 0d      unused
+ * 0e    W B semiaxis X
+ * 0f    W B semiaxis Y
+ * 10      unused
+ * 11-13 W B center Y
+ * 14      unused
+ * 15-17 W B center X
+ * 18    R 0 = collision, 1 = no collision
+ *
+ * 051733
+ * Sort of a protection device, used for collision detection, and for
+ * arithmetical operations.
+ * It is passed a few parameters, and returns the result.
+ *
+ * Memory map(preliminary):
+ * 00-01 W operand 1
+ * 02-03 W operand 2
+ * 04-05 W operand 3
+ *
+ * 00-01 R operand 1 / operand 2
+ * 02-03 R operand 1 % operand 2?
+ * 04-05 R sqrt(operand 3<<16)
+ *
+ * 06-07 W distance for collision check
+ * 08-09 W Y pos of obj1
+ * 0a-0b W X pos of obj1
+ * 0c-0d W Y pos of obj2
+ * 0e-0f W X pos of obj2
+ * 13    W unknown
+ *
+ * 07    R collision (0x80 = no, 0x00 = yes)
+ * 0a-0b R unknown (chequered flag), might just read back X pos
+ * 0e-0f R unknown (chequered flag), might just read back X pos
+ *
+ * Other addresses are unknown or unused.
+ *
+ * Fast Lane:
+ * $9def:
+ * This routine is called only after a collision.
+ * (R) 0x0006: unknown. Only bits 0-3 are used.
+ *
+ * Blades of Steel:
+ * $ac2f:
+ * (R) 0x2f86: unknown. Only uses bit 0.
+ *
+ * $a5de:
+ * writes to 0x2f84-0x2f85, waits a little, and then reads from 0x2f84.
+ *
+ * $7af3:
+ * (R) 0x2f86: unknown. Only uses bit 0.
+ *
+ * Devastators:
+ * $6ce8:
+ * reads from 0x0006, and only uses bit 1.
+ *
+ * K055550
+ *
+ * Protection chip which performs a memset() operation.
+ *
+ * Used in Violent Storm and Ultimate Battler to clear VRAM between scenes, among
+ * other things.  May also perform other functions since Violent Storm still isn't
+ * happy...
+ *
+ * Has word-wide registers as follows:
+ *
+ * 0: Count of units to transfer.  The write here triggers the transfer.
+ * 1-6: Unknown
+ * 7: Destination address, MSW
+ * 8: Destination address, LSW
+ * 9: Unknown
+ * 10: Size of transfer units, MSW
+ * 11: Size of transfer units, LSW
+ * 12: Unknown
+ * 13: Value to fill destination region with
+ * 14-15: Unknown
+ *
+ * K055555
+ *
+ * Priority encoder.  Always found in conjunction with K054338, but the reverse
+ * isn't true.  The 55555 has 8 inputs: "A", "B", "C", and "D" intended for a 156/157
+ * type tilemap chip, "OBJ" intended for a '246 type sprite chip, and "SUB1-SUB3"
+ * which can be used for 3 additional layers.
+ *
+ * When used in combintion with a K054338, each input can be chosen to participate
+ * in shadow/highlight operations, R/G/B alpha blending, and R/G/B brightness control.
+ * Per-tile priority is supported for tilemap planes A and B.
+ *
+ * There are also 3 shadow priority registers.  When these are enabled, layers and
+ * sprites with a priority greater than or equal to them become a shadow, and either
+ * then gets drawn as a shadow/highlight or not at all (I'm not sure what selects
+ * this yet.  Dadandarn relies on this mechanism to hide the 53936 plane when
+ * it doesn't want it visible).
+ *
+ * It also appears that brightness control and alpha blend can be decided per-tile
+ * and per-sprite, although this is not certain.
+ *
+ * Additionally the 55555 can provide a gradient background with one palette entry
+ * per scanline.  This is fairly rarely used, but does turn up in Gokujou Parodius as
+ * well as the Sexy Parodius title screen.
+ *
+ * Lots of byte-wise registers.  A partial map:
+ *
+ * 0: Palette index(?) for the gradient background
+ * 1: related to tilemap brightness control
+ * 2-5: COLSEL for various inputs (?)
+ * 6: COLCHG ON
+ * 7-18: priority levels (VA1/VA2/VAC/VB1/VB2/VBC/VC/VD/OBJ/S1/S2/S3)
+ * 19-22: INPRI for OBJ/S1/S2/S3
+ * 23-32: palette bases (VA/VB/VC/VD/OBJ/S1/S2/S3)
+ * 37: shadow 1 priority
+ * 38: shadow 2 priority
+ * 39: shadow 3 priority
+ * 40: shadow/highlight master enable
+ * 41: master shadow/highlight priority
+ * 42: VBRI: enables brightness control for each VRAM layer (bits: x x x x D B C A)
+ * 43: OSBRI: enables brightness control for OBJ and SUB layers, depending for OBJ on attr bits
+ * 44: OSBRI_ON: not quite sure
+ * 45: input enables.  bits as follows: (MSB) S3 S2 S1 OB VD VC VB VA (LSB)
+ *
+ * K054338
+ * Color combiner engine.  Designed for use with the 55555, but also found in games
+ * without one.
+ *
+ * Registers (word-wise):
+ *
+ * 0: first 8 bits unknown, second 8 bits are the R component of the background color
+ * 1: G and B components (8 bits each) of the background color
+ * 2-4: shadow 1 R/G/B (16 bits per component.  In shadow mode, determines a blend
+ *      value between total blackness and the original color.  In highlight mode,
+ *      determines a blend value between total whiteness and the original color.
+ *      The hardware clamps at black or white as necessary: see the Graphics Test
+ *      in many System GX games).
+ * 5-7: shadow 2 R/G/B
+ * 8-10: shadow 3 R/G/B
+ * 11-12: brightness R/G/B (external circuit such as the 55555 decides which layers
+ *        this applies to)
+ * 13-14: alpha blend R/G/B (external circuit such as the 55555 decides which layers
+ *        this applies to)
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
 
-/*
-    This recursive function doesn't use additional memory
-    (it could be easily converted into an iterative one).
-    It's called shuffle because it mimics the shuffling of a deck of cards.
-*/
+/**
+ * This recursive function doesn't use additional memory
+ * (it could be easily converted into an iterative one).
+ * It's called shuffle because it mimics the shuffling of a deck of cards.
+ */
 static void shuffle(UINT16 *buf,int len)
 {
 	int i;
@@ -1183,13 +1120,17 @@ static void shuffle(UINT16 *buf,int len)
 }
 
 
-/* helper function to join two 16-bit ROMs and form a 32-bit data stream */
+/**
+ * Helper function to join two 16-bit ROMs and form a 32-bit data stream
+ */
 void konami_rom_deinterleave_2(int mem_region)
 {
 	shuffle((UINT16 *)memory_region(mem_region),memory_region_length(mem_region)/2);
 }
 
-/* hacked version of rom_deinterleave_2_half for Lethal Enforcers */
+/**
+ * Hacked version of rom_deinterleave_2_half for Lethal Enforcers
+ */
 void konami_rom_deinterleave_2_half(int mem_region)
 {
 	UINT8 *rgn = memory_region(mem_region);
@@ -1198,7 +1139,9 @@ void konami_rom_deinterleave_2_half(int mem_region)
 	shuffle((UINT16 *)(rgn+memory_region_length(mem_region)/2),memory_region_length(mem_region)/4);
 }
 
-/* helper function to join four 16-bit ROMs and form a 64-bit data stream */
+/**
+ * Helper function to join four 16-bit ROMs and form a 64-bit data stream
+ */
 void konami_rom_deinterleave_4(int mem_region)
 {
 	konami_rom_deinterleave_2(mem_region);
@@ -1209,12 +1152,6 @@ void konami_rom_deinterleave_4(int mem_region)
 
 
 
-
-/***************************************************************************/
-/*                                                                         */
-/*                                 007121                                  */
-/*                                                                         */
-/***************************************************************************/
 
 /*static*/ unsigned char K007121_ctrlram[MAX_K007121][8];
 /*static*/ int K007121_flipscreen[MAX_K007121];
@@ -1248,9 +1185,8 @@ WRITE8_HANDLER( K007121_ctrl_1_w )
 }
 
 
-/*
+/**
  * Sprite Format
- * ------------------
  *
  * There are 0x40 sprites, each one using 5 bytes. However the number of
  * sprites can be increased to 0x80 with a control register (Combat School
@@ -1280,9 +1216,7 @@ WRITE8_HANDLER( K007121_ctrl_1_w )
  * 2 -> 6
  * 3 -> 4
  * 4 -> 8
- *
  */
-
 void K007121_sprites_draw(int chip,mame_bitmap *bitmap,const rectangle *cliprect,
 		const unsigned char *source,int base_color,int global_x_offset,int bank_base,
 		UINT32 pri_mask)
@@ -1309,8 +1243,7 @@ void K007121_sprites_draw(int chip,mame_bitmap *bitmap,const rectangle *cliprect
 	}
 	else	/* all others */
 	{
-		//num = (K007121_ctrlram[chip][0x03] & 0x40) ? 0x80 : 0x40; /* WRONG!!! (needed by combasc)  */
-		num = 0x40; // Combasc writes 70 sprites to VRAM at peak but the chip only processes the first 64.
+		num = 0x40; /* Combasc writes 70 sprites to VRAM at peak but the chip only processes the first 64. */
 
 		inc = 5;
 		offs[0] = 0x00;
@@ -1416,12 +1349,6 @@ void K007121_sprites_draw(int chip,mame_bitmap *bitmap,const rectangle *cliprect
 
 
 
-/***************************************************************************/
-/*                                                                         */
-/*                                 007342                                  */
-/*                                                                         */
-/***************************************************************************/
-
 static unsigned char *K007342_ram,*K007342_scroll_ram;
 static int K007342_gfxnum;
 static int K007342_int_enabled;
@@ -1434,22 +1361,15 @@ static int K007342_regs[8];
 static void (*K007342_callback)(int tmap, int bank, int *code, int *color);
 static tilemap *K007342_tilemap[2];
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
-/*
-  data format:
-  video RAM     xxxxxxxx    tile number (bits 0-7)
-  color RAM     x-------    tiles with priority over the sprites
-  color RAM     -x------    depends on external conections
-  color RAM     --x-----    flip Y
-  color RAM     ---x----    flip X
-  color RAM     ----xxxx    depends on external connections (usually color and banking)
-*/
-
+/**
+ * Data format:
+ * video RAM     xxxxxxxx    tile number (bits 0-7)
+ * color RAM     x-------    tiles with priority over the sprites
+ * color RAM     -x------    depends on external conections
+ * color RAM     --x-----    flip Y
+ * color RAM     ---x----    flip X
+ * color RAM     ----xxxx    depends on external connections (usually color and banking)
+ */
 static UINT32 K007342_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
 	/* logical (col,row) -> memory offset */
@@ -1637,12 +1557,6 @@ int K007342_is_INT_enabled(void)
 
 
 
-/***************************************************************************/
-/*                                                                         */
-/*                                 007420                                  */
-/*                                                                         */
-/***************************************************************************/
-
 static gfx_element *K007420_gfx;
 static void (*K007420_callback)(int *code,int *color);
 static unsigned char *K007420_ram;
@@ -1671,9 +1585,8 @@ WRITE8_HANDLER( K007420_w )
 	K007420_ram[offset] = data;
 }
 
-/*
+/**
  * Sprite Format
- * ------------------
  *
  * Byte | Bit(s)   | Use
  * -----+-76543210-+----------------
@@ -1690,7 +1603,6 @@ WRITE8_HANDLER( K007420_w )
  *   6  | xxxxxxxx | unused
  *   7  | xxxxxxxx | unused
  */
-
 void K007420_sprites_draw(mame_bitmap *bitmap,const rectangle *cliprect)
 {
 #define K007420_SPRITERAM_SIZE 0x200
@@ -1826,12 +1738,6 @@ void K007420_set_banklimit(int limit)
 
 
 
-/***************************************************************************/
-/*                                                                         */
-/*                                 052109                                  */
-/*                                                                         */
-/***************************************************************************/
-
 static int K052109_memory_region;
 static int K052109_gfxnum;
 static void (*K052109_callback)(int tmap,int bank,int *code,int *color);
@@ -1850,23 +1756,16 @@ tilemap *K052109_tilemap[3];
 
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
-/*
-  data format:
-  video RAM    xxxxxxxx  tile number (low 8 bits)
-  color RAM    xxxx----  depends on external connections (usually color and banking)
-  color RAM    ----xx--  bank select (0-3): these bits are replaced with the 2
-                         bottom bits of the bank register before being placed on
-                         the output pins. The other two bits of the bank register are
-                         placed on the CAB1 and CAB2 output pins.
-  color RAM    ------xx  depends on external connections (usually banking, flip)
-*/
-
+/**
+ * Data format:
+ * video RAM    xxxxxxxx  tile number (low 8 bits)
+ * color RAM    xxxx----  depends on external connections (usually color and banking)
+ * color RAM    ----xx--  bank select (0-3): these bits are replaced with the 2
+ *                        bottom bits of the bank register before being placed on
+ *                        the output pins. The other two bits of the bank register are
+ *                        placed on the CAB1 and CAB2 output pins.
+ * color RAM    ------xx  depends on external connections (usually banking, flip)
+ */
 INLINE void K052109_get_tile_info(int tile_index,int layer,UINT8 *cram,UINT8 *vram1,UINT8 *vram2)
 {
 	int flipy = 0;
@@ -2029,8 +1928,6 @@ READ8_HANDLER( K052109_r )
 			{	/* B y scroll */	}
 			else if (offset >= 0x3a00 && offset < 0x3c00)
 			{	/* B x scroll */	}
-//          else
-//logerror("%04x: read from unknown 052109 address %04x\n",activecpu_get_pc(),offset);
 		}
 
 		return K052109_ram[offset];
@@ -2153,8 +2050,6 @@ WRITE8_HANDLER( K052109_w )
 		{	/* B y scroll */	}
 		else if (offset >= 0x3a00 && offset < 0x3c00)
 		{	/* B x scroll */	}
-//      else
-//logerror("%04x: write %02x to unknown 052109 address %04x\n",activecpu_get_pc(),data,offset);
 	}
 }
 
@@ -2335,12 +2230,6 @@ void K052109_set_layer_offsets(int layer, int dx, int dy)
 	K052109_dy[layer] = dy;
 }
 
-
-/***************************************************************************/
-/*                                                                         */
-/*                                 051960                                  */
-/*                                                                         */
-/***************************************************************************/
 
 static int K051960_memory_region;
 static gfx_element *K051960_gfx;
@@ -2541,9 +2430,8 @@ WRITE16_HANDLER( K051937_word_w )
 }
 
 
-/*
+/**
  * Sprite Format
- * ------------------
  *
  * Byte | Bit(s)   | Use
  * -----+-76543210-+----------------
@@ -2572,7 +2460,6 @@ WRITE16_HANDLER( K051937_word_w )
  * The rest of the sprite remains normal.
  * Note that Aliens also uses the shadow bit to select the second sprite bank.
  */
-
 void K051960_sprites_draw(mame_bitmap *bitmap,const rectangle *cliprect,int min_priority,int max_priority)
 {
 #define NUM_SPRITES 128
@@ -2597,16 +2484,17 @@ void K051960_sprites_draw(mame_bitmap *bitmap,const rectangle *cliprect,int min_
 	for (pri_code = 0;pri_code < NUM_SPRITES;pri_code++)
 	{
 		int ox,oy,code,color,pri,shadow,size,w,h,x,y,flipx,flipy,zoomx,zoomy;
-		/* sprites can be grouped up to 8x8. The draw order is
-             0  1  4  5 16 17 20 21
-             2  3  6  7 18 19 22 23
-             8  9 12 13 24 25 28 29
-            10 11 14 15 26 27 30 31
-            32 33 36 37 48 49 52 53
-            34 35 38 39 50 51 54 55
-            40 41 44 45 56 57 60 61
-            42 43 46 47 58 59 62 63
-        */
+		/*
+		 * sprites can be grouped up to 8x8. The draw order is
+		 *   0  1  4  5 16 17 20 21
+		 *   2  3  6  7 18 19 22 23
+		 *   8  9 12 13 24 25 28 29
+		 *  10 11 14 15 26 27 30 31
+		 *  32 33 36 37 48 49 52 53
+		 *  34 35 38 39 50 51 54 55
+		 *  40 41 44 45 56 57 60 61
+		 *  42 43 46 47 58 59 62 63
+		 */
 		static int xoffset[8] = { 0, 1, 4, 5, 16, 17, 20, 21 };
 		static int yoffset[8] = { 0, 2, 8, 10, 32, 34, 40, 42 };
 		static int width[8] =  { 1, 2, 1, 2, 4, 2, 4, 8 };
@@ -2770,42 +2658,30 @@ WRITE8_HANDLER( K052109_051960_w )
 
 
 
-/***************************************************************************/
-/*                                                                         */
-/*                      05324x Family Sprite Generators                    */
-/*                                                                         */
-/***************************************************************************/
-
 static int K05324x_z_rejection = -1;
 
-/*
-    In a K053247+K055555 setup objects with Z-code 0x00 should be ignored
-    when PRFLIP is cleared, while objects with Z-code 0xff should be
-    ignored when PRFLIP is set.
-
-    These behaviors can also be seen in older K053245(6)+K053251 setups.
-    Bucky'O Hare, The Simpsons and Sunset Riders rely on their implications
-    to prepare and retire sprites. They probably apply to many other Konami
-    games but it's hard to tell because most artifacts have been filtered
-    by exclusion sort.
-
-    A driver may call K05324x_set_z_rejection() to set which zcode to ignore.
-    Parameter:
-               -1 = accept all(default)
-        0x00-0xff = zcode to ignore
-*/
+/**
+ * In a K053247+K055555 setup objects with Z-code 0x00 should be ignored
+ * when PRFLIP is cleared, while objects with Z-code 0xff should be
+ * ignored when PRFLIP is set.
+ *
+ * These behaviors can also be seen in older K053245(6)+K053251 setups.
+ * Bucky'O Hare, The Simpsons and Sunset Riders rely on their implications
+ * to prepare and retire sprites. They probably apply to many other Konami
+ * games but it's hard to tell because most artifacts have been filtered
+ * by exclusion sort.
+ *
+ * A driver may call K05324x_set_z_rejection() to set which zcode to ignore.
+ * Parameter:
+ *            -1 = accept all(default)
+ *     0x00-0xff = zcode to ignore
+ */
 void K05324x_set_z_rejection(int zcode)
 {
 	K05324x_z_rejection = zcode;
 }
 
 
-
-/***************************************************************************/
-/*                                                                         */
-/*                                 053245                                  */
-/*                                                                         */
-/***************************************************************************/
 
 #define MAX_K053245_CHIPS 2
 
@@ -2942,7 +2818,9 @@ WRITE8_HANDLER( K053245_w )
 	K053245_chip_w(0,offset,data);
 }
 
-/* 2nd chip */
+/**
+ * 2nd chip
+ */
 WRITE8_HANDLER( K053245_1_w )
 {
 	K053245_chip_w(1,offset,data);
@@ -2995,8 +2873,6 @@ void K053244_chip_w(int chip, int offset, int data)
 
 	switch(offset) {
 	case 0x05: {
-//      if (data & 0xc8)
-//          ui_popup("053244 reg 05 = %02x",data);
 		/* bit 2 = unknown, Parodius uses it */
 		/* bit 5 = unknown, Rollergames uses it */
 		break;
@@ -3012,7 +2888,9 @@ WRITE8_HANDLER( K053244_w )
 	K053244_chip_w(0,offset,data);
 }
 
-/* 2nd chip */
+/**
+ * 2nd chip
+ */
 WRITE8_HANDLER( K053244_1_w )
 {
 	K053244_chip_w(1,offset,data);
@@ -3048,9 +2926,8 @@ void K053244_bankselect(int chip, int bank)
 	K053244_rombank[chip] = bank;
 }
 
-/*
+/**
  * Sprite Format
- * ------------------
  *
  * Word | Bit(s)           | Use
  * -----+-fedcba9876543210-+----------------
@@ -3075,8 +2952,7 @@ void K053244_bankselect(int chip, int bank)
  * shadow enables transparent shadows. Note that it applies to pen 0x0f ONLY.
  * The rest of the sprite remains normal.
  */
-
-void K053245_sprites_draw(int chip, mame_bitmap *bitmap,const rectangle *cliprect) //*
+void K053245_sprites_draw(int chip, mame_bitmap *bitmap,const rectangle *cliprect)
 {
 #define NUM_SPRITES 128
 	int offs,pri_code,i;
@@ -3112,27 +2988,28 @@ void K053245_sprites_draw(int chip, mame_bitmap *bitmap,const rectangle *cliprec
 		offs = sortedlist[pri_code];
 		if (offs == -1) continue;
 
-		/* the following changes the sprite draw order from
-             0  1  4  5 16 17 20 21
-             2  3  6  7 18 19 22 23
-             8  9 12 13 24 25 28 29
-            10 11 14 15 26 27 30 31
-            32 33 36 37 48 49 52 53
-            34 35 38 39 50 51 54 55
-            40 41 44 45 56 57 60 61
-            42 43 46 47 58 59 62 63
-
-            to
-
-             0  1  2  3  4  5  6  7
-             8  9 10 11 12 13 14 15
-            16 17 18 19 20 21 22 23
-            24 25 26 27 28 29 30 31
-            32 33 34 35 36 37 38 39
-            40 41 42 43 44 45 46 47
-            48 49 50 51 52 53 54 55
-            56 57 58 59 60 61 62 63
-        */
+		/*
+		 * the following changes the sprite draw order from
+		 *   0  1  4  5 16 17 20 21
+		 *   2  3  6  7 18 19 22 23
+		 *   8  9 12 13 24 25 28 29
+		 *  10 11 14 15 26 27 30 31
+		 *  32 33 36 37 48 49 52 53
+		 *  34 35 38 39 50 51 54 55
+		 *  40 41 44 45 56 57 60 61
+		 *  42 43 46 47 58 59 62 63
+		 *
+		 *  to
+		 *
+		 *   0  1  2  3  4  5  6  7
+		 *   8  9 10 11 12 13 14 15
+		 *  16 17 18 19 20 21 22 23
+		 *  24 25 26 27 28 29 30 31
+		 *  32 33 34 35 36 37 38 39
+		 *  40 41 42 43 44 45 46 47
+		 *  48 49 50 51 52 53 54 55
+		 *  56 57 58 59 60 61 62 63
+		 */
 
 		/* NOTE: from the schematics, it looks like the top 2 bits should be ignored */
 		/* (there are not output pins for them), and probably taken from the "color" */
@@ -3152,11 +3029,12 @@ void K053245_sprites_draw(int chip, mame_bitmap *bitmap,const rectangle *cliprec
 		w = 1 << (size & 0x03);
 		h = 1 << ((size >> 2) & 0x03);
 
-		/* zoom control:
-           0x40 = normal scale
-          <0x40 enlarge (0x20 = double size)
-          >0x40 reduce (0x80 = half size)
-        */
+		/*
+		 * zoom control:
+		 *  0x40 = normal scale
+		 * <0x40 enlarge (0x20 = double size)
+		 * >0x40 reduce (0x80 = half size)
+		 */
 		zoomy = K053245_buffer[chip][offs+4];
 		if (zoomy > 0x2000) continue;
 		if (zoomy) zoomy = (0x400000+zoomy/2) / zoomy;
@@ -3167,7 +3045,6 @@ void K053245_sprites_draw(int chip, mame_bitmap *bitmap,const rectangle *cliprec
 			if (zoomx > 0x2000) continue;
 			if (zoomx) zoomx = (0x400000+zoomx/2) / zoomx;
 			else zoomx = 2 * 0x400000;
-//          else zoomx = zoomy; /* workaround for TMNT2 */
 		}
 		else zoomx = zoomy;
 
@@ -3180,7 +3057,7 @@ void K053245_sprites_draw(int chip, mame_bitmap *bitmap,const rectangle *cliprec
 		flipx = K053245_buffer[chip][offs] & 0x1000;
 		flipy = K053245_buffer[chip][offs] & 0x2000;
 		mirrorx = K053245_buffer[chip][offs+6] & 0x0100;
-		if (mirrorx) flipx = 0; // documented and confirmed
+		if (mirrorx) flipx = 0; /* documented and confirmed */
 		mirrory = K053245_buffer[chip][offs+6] & 0x0200;
 		shadow = K053245_buffer[chip][offs+6] & 0x0080;
 
@@ -3290,9 +3167,11 @@ void K053245_sprites_draw(int chip, mame_bitmap *bitmap,const rectangle *cliprec
 #undef NUM_SPRITES
 }
 
-/* Lethal Enforcers has 2 of these chips hooked up in parallel to give 6bpp gfx.. lets cheat a
-  bit and make emulating it a little less messy by using a custom function instead */
-void K053245_sprites_draw_lethal(int chip, mame_bitmap *bitmap,const rectangle *cliprect) //*
+/**
+ * Lethal Enforcers has 2 of these chips hooked up in parallel to give 6bpp gfx.. lets cheat a
+ * bit and make emulating it a little less messy by using a custom function instead
+ */
+void K053245_sprites_draw_lethal(int chip, mame_bitmap *bitmap,const rectangle *cliprect)
 {
 #define NUM_SPRITES 128
 	int offs,pri_code,i;
@@ -3328,27 +3207,28 @@ void K053245_sprites_draw_lethal(int chip, mame_bitmap *bitmap,const rectangle *
 		offs = sortedlist[pri_code];
 		if (offs == -1) continue;
 
-		/* the following changes the sprite draw order from
-             0  1  4  5 16 17 20 21
-             2  3  6  7 18 19 22 23
-             8  9 12 13 24 25 28 29
-            10 11 14 15 26 27 30 31
-            32 33 36 37 48 49 52 53
-            34 35 38 39 50 51 54 55
-            40 41 44 45 56 57 60 61
-            42 43 46 47 58 59 62 63
-
-            to
-
-             0  1  2  3  4  5  6  7
-             8  9 10 11 12 13 14 15
-            16 17 18 19 20 21 22 23
-            24 25 26 27 28 29 30 31
-            32 33 34 35 36 37 38 39
-            40 41 42 43 44 45 46 47
-            48 49 50 51 52 53 54 55
-            56 57 58 59 60 61 62 63
-        */
+		/*
+		 * the following changes the sprite draw order from
+		 *   0  1  4  5 16 17 20 21
+		 *   2  3  6  7 18 19 22 23
+		 *   8  9 12 13 24 25 28 29
+		 *  10 11 14 15 26 27 30 31
+		 *  32 33 36 37 48 49 52 53
+		 *  34 35 38 39 50 51 54 55
+		 *  40 41 44 45 56 57 60 61
+		 *  42 43 46 47 58 59 62 63
+		 *
+		 *  to
+		 *
+		 *   0  1  2  3  4  5  6  7
+		 *   8  9 10 11 12 13 14 15
+		 *  16 17 18 19 20 21 22 23
+		 *  24 25 26 27 28 29 30 31
+		 *  32 33 34 35 36 37 38 39
+		 *  40 41 42 43 44 45 46 47
+		 *  48 49 50 51 52 53 54 55
+		 *  56 57 58 59 60 61 62 63
+		 */
 
 		/* NOTE: from the schematics, it looks like the top 2 bits should be ignored */
 		/* (there are not output pins for them), and probably taken from the "color" */
@@ -3368,11 +3248,12 @@ void K053245_sprites_draw_lethal(int chip, mame_bitmap *bitmap,const rectangle *
 		w = 1 << (size & 0x03);
 		h = 1 << ((size >> 2) & 0x03);
 
-		/* zoom control:
-           0x40 = normal scale
-          <0x40 enlarge (0x20 = double size)
-          >0x40 reduce (0x80 = half size)
-        */
+		/*
+		 * zoom control:
+		 *  0x40 = normal scale
+		 * <0x40 enlarge (0x20 = double size)
+		 * >0x40 reduce (0x80 = half size)
+		 */
 		zoomy = K053245_buffer[chip][offs+4];
 		if (zoomy > 0x2000) continue;
 		if (zoomy) zoomy = (0x400000+zoomy/2) / zoomy;
@@ -3383,7 +3264,6 @@ void K053245_sprites_draw_lethal(int chip, mame_bitmap *bitmap,const rectangle *
 			if (zoomx > 0x2000) continue;
 			if (zoomx) zoomx = (0x400000+zoomx/2) / zoomx;
 			else zoomx = 2 * 0x400000;
-//          else zoomx = zoomy; /* workaround for TMNT2 */
 		}
 		else zoomx = zoomy;
 
@@ -3396,7 +3276,7 @@ void K053245_sprites_draw_lethal(int chip, mame_bitmap *bitmap,const rectangle *
 		flipx = K053245_buffer[chip][offs] & 0x1000;
 		flipy = K053245_buffer[chip][offs] & 0x2000;
 		mirrorx = K053245_buffer[chip][offs+6] & 0x0100;
-		if (mirrorx) flipx = 0; // documented and confirmed
+		if (mirrorx) flipx = 0; /* documented and confirmed */
 		mirrory = K053245_buffer[chip][offs+6] & 0x0200;
 		shadow = K053245_buffer[chip][offs+6] & 0x0080;
 
@@ -3506,12 +3386,6 @@ void K053245_sprites_draw_lethal(int chip, mame_bitmap *bitmap,const rectangle *
 #undef NUM_SPRITES
 }
 
-
-/***************************************************************************/
-/*                                                                         */
-/*                                 053246/053247                           */
-/*                                                                         */
-/***************************************************************************/
 
 static int K053247_memory_region, K053247_dx, K053247_dy, K053247_wraparound;
 static UINT8  K053246_regs[8];
@@ -3640,7 +3514,9 @@ int K053247_vh_start(int gfx_memory_region, int dx, int dy, int plane0,int plane
 	return 0;
 }
 
-/* K055673 used with the 54246 in PreGX/Run and Gun/System GX games */
+/**
+ * K055673 used with the 54246 in PreGX/Run and Gun/System GX games
+ */
 int K055673_vh_start(int gfx_memory_region, int layout, int dx, int dy, void (*callback)(int *code,int *color,int *priority))
 {
 	int gfx_index;
@@ -3708,9 +3584,9 @@ int K055673_vh_start(int gfx_memory_region, int layout, int dx, int dy, void (*c
 		spritelayout.total = size4 / 128;
 		K055673_rom = auto_malloc(size4 * 5);
 		d = (UINT8 *)K055673_rom;
-		// now combine the graphics together to form 5bpp
-		s1 = memory_region(gfx_memory_region); // 4bpp area
-		s2 = s1 + (size4);	 // 1bpp area
+		/* now combine the graphics together to form 5bpp */
+		s1 = memory_region(gfx_memory_region); /* 4bpp area */
+		s2 = s1 + (size4);	 /* 1bpp area */
 		for (i = 0; i < size4; i+= 4)
 		{
 			*d++ = *s1++;
@@ -3799,7 +3675,7 @@ int K055673_vh_start(int gfx_memory_region, int layout, int dx, int dy, void (*c
 	return 0;
 }
 
-WRITE16_HANDLER( K053247_reg_word_w ) // write-only OBJSET2 registers (see p.43 table 6.1)
+WRITE16_HANDLER( K053247_reg_word_w ) /* write-only OBJSET2 registers (see p.43 table 6.1) */
 {
 	COMBINE_DATA(K053247_regs + offset);
 }
@@ -3857,42 +3733,44 @@ WRITE8_HANDLER( K053247_w )
 		K053247_ram[offs] = (K053247_ram[offs] & 0x00ff) | (data<<8);
 }
 
-// Mystic Warriors hardware games support a non-OBJCHA based ROM readback
-// write the address to the 246 as usual, but there's a completely separate ROM
-// window that works without needing an OBJCHA line.
-// in this window, +0 = 32 bits from one set of ROMs, and +8 = 32 bits from another set
-READ16_HANDLER( K055673_rom_word_r )	// 5bpp
+/**
+ * Mystic Warriors hardware games support a non-OBJCHA based ROM readback
+ * write the address to the 246 as usual, but there's a completely separate ROM
+ * window that works without needing an OBJCHA line.
+ * in this window, +0 = 32 bits from one set of ROMs, and +8 = 32 bits from another set
+ */
+READ16_HANDLER( K055673_rom_word_r )	/* 5bpp */
 {
 	UINT8 *ROM8 = (UINT8 *)memory_region(K053247_memory_region);
 	UINT16 *ROM = (UINT16 *)memory_region(K053247_memory_region);
 	int size4 = (memory_region_length(K053247_memory_region)/(1024*1024))/5;
 	int romofs;
 
-	size4 *= 4*1024*1024;	// get offset to 5th bit
+	size4 *= 4*1024*1024;	/* get offset to 5th bit */
 	ROM8 += size4;
 
 	romofs = K053246_regs[6]<<16 | K053246_regs[7]<<8 | K053246_regs[4];
 
 	switch (offset)
 	{
-		case 0:	// 20k / 36u
+		case 0:	/* 20k / 36u */
 			return ROM[romofs+2];
 			break;
-		case 1:	// 17k / 36y
+		case 1:	/* 17k / 36y */
 			return ROM[romofs+3];
 			break;
-		case 2: // 10k / 32y
+		case 2: /* 10k / 32y */
 		case 3:
 			romofs /= 2;
 		       	return ROM8[romofs+1];
 			break;
-		case 4:	// 22k / 34u
+		case 4:	/* 22k / 34u */
 			return ROM[romofs];
 			break;
-		case 5:	// 19k / 34y
+		case 5:	/* 19k / 34y */
 			return ROM[romofs+1];
 			break;
-		case 6:	// 12k / 29y
+		case 6:	/* 12k / 29y */
 		case 7:
 			romofs /= 2;
 		       	return ROM8[romofs];
@@ -3914,8 +3792,8 @@ READ16_HANDLER( K055673_GX6bpp_rom_word_r )
 
 	romofs = K053246_regs[6]<<16 | K053246_regs[7]<<8 | K053246_regs[4];
 
-	romofs /= 4;	// romofs increments 4 at a time
-	romofs *= 12/2;	// each increment of romofs = 12 new bytes (6 new words)
+	romofs /= 4;	/* romofs increments 4 at a time */
+	romofs *= 12/2;	/* each increment of romofs = 12 new bytes (6 new words) */
 
 	switch (offset)
 	{
@@ -4010,13 +3888,12 @@ void K053246_set_OBJCHA_line(int state)
 
 int K053246_is_IRQ_enabled(void)
 {
-	// This bit enables obj DMA rather than obj IRQ even though the two functions usually coincide.
+	/* This bit enables obj DMA rather than obj IRQ even though the two functions usually coincide. */
 	return K053246_regs[5] & 0x10;
 }
 
-/*
+/**
  * Sprite Format
- * ------------------
  *
  * Word | Bit(s)           | Use
  * -----+-fedcba9876543210-+----------------
@@ -4042,21 +3919,21 @@ int K053246_is_IRQ_enabled(void)
  * shadow enables transparent shadows. Note that it applies to the last sprite pen ONLY.
  * The rest of the sprite remains normal.
  */
-
-void K053247_sprites_draw(mame_bitmap *bitmap,const rectangle *cliprect) //*
+void K053247_sprites_draw(mame_bitmap *bitmap,const rectangle *cliprect)
 {
 #define NUM_SPRITES 256
 
-	/* sprites can be grouped up to 8x8. The draw order is
-         0  1  4  5 16 17 20 21
-         2  3  6  7 18 19 22 23
-         8  9 12 13 24 25 28 29
-        10 11 14 15 26 27 30 31
-        32 33 36 37 48 49 52 53
-        34 35 38 39 50 51 54 55
-        40 41 44 45 56 57 60 61
-        42 43 46 47 58 59 62 63
-    */
+	/*
+	 * sprites can be grouped up to 8x8. The draw order is
+	 *   0  1  4  5 16 17 20 21
+	 *   2  3  6  7 18 19 22 23
+	 *   8  9 12 13 24 25 28 29
+	 *  10 11 14 15 26 27 30 31
+	 *  32 33 36 37 48 49 52 53
+	 *  34 35 38 39 50 51 54 55
+	 *  40 41 44 45 56 57 60 61
+	 *  42 43 46 47 58 59 62 63
+	 */
 	static int xoffset[8] = { 0, 1, 4, 5, 16, 17, 20, 21 };
 	static int yoffset[8] = { 0, 2, 8, 10, 32, 34, 40, 42 };
 
@@ -4074,46 +3951,46 @@ void K053247_sprites_draw(mame_bitmap *bitmap,const rectangle *cliprect) //*
 	int screen_width = Machine->drv->screen_width;
 
 	/*
-        safeguard older drivers missing any of the following video attributes:
-
-        VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_RGB_DIRECT | VIDEO_HAS_SHADOWS | VIDEO_HAS_HIGHLIGHTS
-    */
+	 * safeguard older drivers missing any of the following video attributes:
+	 *
+	 * VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_RGB_DIRECT | VIDEO_HAS_SHADOWS | VIDEO_HAS_HIGHLIGHTS
+	 */
 	if (Machine->drv->video_attributes & VIDEO_HAS_SHADOWS)
 	{
 		if (Machine->color_depth == 32 && (Machine->drv->video_attributes & VIDEO_HAS_HIGHLIGHTS))
-			shdmask = 3; // enable all shadows and highlights
+			shdmask = 3; /* enable all shadows and highlights */
 		else
-			shdmask = 0; // enable default shadows
+			shdmask = 0; /* enable default shadows */
 	}
 	else
-		shdmask = -1; // disable everything
+		shdmask = -1; /* disable everything */
 
 	/*
-        The K053247 does not draw pixels on top of those with equal or smaller Z-values
-        regardless of priority. Embedded shadows inherit Z-values from their host sprites
-        but do not assume host priorities unless explicitly told. In other words shadows
-        can have priorities different from that of normal pens in the same sprite,
-        in addition to the ability of masking themselves from specific layers or pixels
-        on the other sprites.
+	 * The K053247 does not draw pixels on top of those with equal or smaller Z-values
+	 * regardless of priority. Embedded shadows inherit Z-values from their host sprites
+	 * but do not assume host priorities unless explicitly told. In other words shadows
+	 * can have priorities different from that of normal pens in the same sprite,
+	 * in addition to the ability of masking themselves from specific layers or pixels
+	 * on the other sprites.
+	 *
+	 * In front-to-back rendering, sprites cannot sandwich between alpha blended layers
+	 * or the draw code will have to figure out the percentage opacities of what is on
+	 * top and beneath each sprite pixel and blend the target accordingly. The process
+	 * is overly demanding for realtime software and is thus another shortcoming of
+	 * pdrawgfx and pixel based mixers. Even mahjong games with straight forward video
+	 * subsystems are feeling the impact by which the girls cannot appear under
+	 * translucent dialogue boxes.
+	 *
+	 * These are a small part of the K053247's feature set but many games expect them
+	 * to be the minimum compliances. The specification will undoubtedly require
+	 * redesigning the priority system from the ground up. Drawgfx.c and tilemap.c must
+	 * also undergo heavy facelifts but in the end the changes could hurt simpler games
+	 * more than they help complex systems; therefore the new engine should remain
+	 * completely stand alone and self-contained. Implementation details are being
+	 * hammered down but too early to make propositions.
+	 */
 
-        In front-to-back rendering, sprites cannot sandwich between alpha blended layers
-        or the draw code will have to figure out the percentage opacities of what is on
-        top and beneath each sprite pixel and blend the target accordingly. The process
-        is overly demanding for realtime software and is thus another shortcoming of
-        pdrawgfx and pixel based mixers. Even mahjong games with straight forward video
-        subsystems are feeling the impact by which the girls cannot appear under
-        translucent dialogue boxes.
-
-        These are a small part of the K053247's feature set but many games expect them
-        to be the minimum compliances. The specification will undoubtedly require
-        redesigning the priority system from the ground up. Drawgfx.c and tilemap.c must
-        also undergo heavy facelifts but in the end the changes could hurt simpler games
-        more than they help complex systems; therefore the new engine should remain
-        completely stand alone and self-contained. Implementation details are being
-        hammered down but too early to make propositions.
-    */
-
-	// Prebuild a sorted table by descending Z-order.
+	/* Prebuild a sorted table by descending Z-order. */
 	zcode = K05324x_z_rejection;
 	offs = count = 0;
 
@@ -4134,7 +4011,7 @@ void K053247_sprites_draw(mame_bitmap *bitmap,const rectangle *cliprect) //*
 
 	if (!(K053247_regs[0xc/2] & 0x10))
 	{
-		// sort objects in decending order(smaller z closer) when OPSET PRI is clear
+		/* sort objects in decending order(smaller z closer) when OPSET PRI is clear */
 		for (y=0; y<h; y++)
 		{
 			offs = sortedlist[y];
@@ -4149,7 +4026,7 @@ void K053247_sprites_draw(mame_bitmap *bitmap,const rectangle *cliprect) //*
 	}
 	else
 	{
-		// sort objects in ascending order(bigger z closer) when OPSET PRI is set
+		/* sort objects in ascending order(bigger z closer) when OPSET PRI is set */
 		for (y=0; y<h; y++)
 		{
 			offs = sortedlist[y];
@@ -4202,11 +4079,12 @@ void K053247_sprites_draw(mame_bitmap *bitmap,const rectangle *cliprect) //*
 			ox &= 0x3ff;
 		}
 
-		/* zoom control:
-           0x40 = normal scale
-          <0x40 enlarge (0x20 = double size)
-          >0x40 reduce (0x80 = half size)
-        */
+		/*
+		 * zoom control:
+		 *  0x40 = normal scale
+		 * <0x40 enlarge (0x20 = double size)
+		 * >0x40 reduce (0x80 = half size)
+		 */
 		y = zoomy = K053247_ram[offs+4] & 0x3ff;
 		if (zoomy) zoomy = (0x400000+(zoomy>>1)) / zoomy; else zoomy = 0x800000;
 		if (!(temp & 0x4000))
@@ -4217,19 +4095,18 @@ void K053247_sprites_draw(mame_bitmap *bitmap,const rectangle *cliprect) //*
 		}
 		else { zoomx = zoomy; x = y; }
 
-// ************************************************************************************
-//  for Escape Kids (GX975)
-// ************************************************************************************
-//    Escape Kids use 053246 #5 register's UNKNOWN Bit #5, #3 and #2.
-//    Bit #5, #3, #2 always set "1".
-//    Maybe, Bit #5 or #3 or #2 or combination means "FIX SPRITE WIDTH TO HALF" ?????
-//    Below 7 lines supports this 053246's(???) function.
-//    Don't rely on it, Please.  But, Escape Kids works correctly!
-// ************************************************************************************
-		if ( K053246_regs[5] & 0x08 ) // Check only "Bit #3 is '1'?" (NOTE: good guess)
+/*
+ * for Escape Kids (GX975)
+ *   Escape Kids use 053246 #5 register's UNKNOWN Bit #5, #3 and #2.
+ *   Bit #5, #3, #2 always set "1".
+ *   Maybe, Bit #5 or #3 or #2 or combination means "FIX SPRITE WIDTH TO HALF" ?????
+ *   Below 7 lines supports this 053246's(???) function.
+ *   Don't rely on it, Please.  But, Escape Kids works correctly!
+ */
+		if ( K053246_regs[5] & 0x08 ) /* Check only "Bit #3 is '1'?" (NOTE: good guess) */
 		{
-			zoomx >>= 1;		// Fix sprite width to HALF size
-			ox = (ox >> 1) + 1;	// Fix sprite draw position
+			zoomx >>= 1;		/* Fix sprite width to HALF size */
+			ox = (ox >> 1) + 1;	/* Fix sprite draw position */
 			if (flipscreenx) ox += screen_width;
 			nozoom = 0;
 		}
@@ -4239,12 +4116,12 @@ void K053247_sprites_draw(mame_bitmap *bitmap,const rectangle *cliprect) //*
 		flipx = temp & 0x1000;
 		flipy = temp & 0x2000;
 		mirrorx = shadow & 0x4000;
-		if (mirrorx) flipx = 0; // documented and confirmed
+		if (mirrorx) flipx = 0; /* documented and confirmed */
 		mirrory = shadow & 0x8000;
 
 		if (color == -1)
 		{
-			// drop the entire sprite to shadow unconditionally
+			/* drop the entire sprite to shadow unconditionally */
 			if (shdmask < 0) continue;
 			color = 0;
 			shadow = -1;
@@ -4262,7 +4139,7 @@ void K053247_sprites_draw(mame_bitmap *bitmap,const rectangle *cliprect) //*
 				shadow = 0;
 		}
 
-		color &= 0xffff; // strip attribute flags
+		color &= 0xffff; /* strip attribute flags */
 
 		if (flipscreenx)
 		{
@@ -4275,7 +4152,7 @@ void K053247_sprites_draw(mame_bitmap *bitmap,const rectangle *cliprect) //*
 			if (!mirrory) flipy = !flipy;
 		}
 
-		// apply wrapping and global offsets
+		/* apply wrapping and global offsets */
 		if (K053247_wraparound)
 		{
 			ox = ( ox - offx) & 0x3ff;
@@ -4291,7 +4168,7 @@ void K053247_sprites_draw(mame_bitmap *bitmap,const rectangle *cliprect) //*
 		ox += K053247_dx;
 		oy -= K053247_dy;
 
-		// apply global and display window offsets
+		/* apply global and display window offsets */
 
 		/* the coordinates given are for the *center* of the sprite */
 		ox -= (zoomx * w) >> 13;
@@ -4394,23 +4271,17 @@ void K053247_sprites_draw(mame_bitmap *bitmap,const rectangle *cliprect) //*
 								(zw << 16) >> 4,(zh << 16) >> 4,primask);
 					}
 				}
-			} // end of X loop
-		} // end of Y loop
+			} /* end of X loop */
+		} /* end of Y loop */
 
-		// reset drawmode_table
+		/* reset drawmode_table */
 		if (shadow == -1) for (temp=1; temp<solidpens; temp++) gfx_drawmode_table[temp] = DRAWMODE_SOURCE;
 
-	} // end of sprite-list loop
+	} /* end of sprite-list loop */
 #undef NUM_SPRITES
 }
 
 
-
-/***************************************************************************/
-/*                                                                         */
-/*                                 051316                                  */
-/*                                                                         */
-/***************************************************************************/
 
 #define MAX_K051316 3
 
@@ -4423,12 +4294,6 @@ static void (*K051316_callback[MAX_K051316])(int *code,int *color);
 static unsigned char *K051316_ram[MAX_K051316];
 static unsigned char K051316_ctrlram[MAX_K051316][16];
 static tilemap *K051316_tilemap[MAX_K051316];
-
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
 
 INLINE void K051316_get_tile_info(int tile_index,int chip)
 {
@@ -4733,12 +4598,6 @@ void K051316_zoom_draw_2(mame_bitmap *bitmap,const rectangle *cliprect,int flags
 
 
 
-/***************************************************************************/
-/*                                                                         */
-/*                                 053936                                  */
-/*                                                                         */
-/***************************************************************************/
-
 #define K053936_MAX_CHIPS 2
 
 UINT16 *K053936_0_ctrl,*K053936_0_linectrl;
@@ -4860,12 +4719,6 @@ void K053936_set_offset(int chip, int xoffs, int yoffs)
 
 
 
-/***************************************************************************/
-/*                                                                         */
-/*                                 053251                                  */
-/*                                                                         */
-/***************************************************************************/
-
 static unsigned char K053251_ram[16];
 static int K053251_palette_index[5];
 static tilemap *K053251_tilemaps[5];
@@ -4973,12 +4826,6 @@ int K053251_get_palette_index(int ci)
 
 
 
-/***************************************************************************/
-/*                                                                         */
-/*                                 054000                                  */
-/*                                                                         */
-/***************************************************************************/
-
 static unsigned char K054000_ram[0x20];
 
 WRITE8_HANDLER( K054000_w )
@@ -5035,12 +4882,6 @@ WRITE16_HANDLER( K054000_lsb_w )
 }
 
 
-
-/***************************************************************************/
-/*                                                                         */
-/*                                 051733                                  */
-/*                                                                         */
-/***************************************************************************/
 
 static unsigned char K051733_ram[0x20];
 
@@ -5129,12 +4970,6 @@ READ8_HANDLER( K051733_r )
 	}
 }
 
-/***************************************************************************/
-/*                                                                         */
-/*                                 054157 / 056832                         */
-/*                                                                         */
-/***************************************************************************/
-
 #define K056832_PAGE_COLS 64
 #define K056832_PAGE_ROWS 32
 #define K056832_PAGE_HEIGHT (K056832_PAGE_ROWS*8)
@@ -5144,32 +4979,34 @@ READ8_HANDLER( K051733_r )
 static tilemap *K056832_tilemap[K056832_PAGE_COUNT];
 static mame_bitmap *K056832_pixmap[K056832_PAGE_COUNT];
 
-static UINT16 K056832_regs[0x20];	// 157/832 regs group 1
-static UINT16 K056832_regsb[4];	// 157/832 regs group 2, board dependent
+static UINT16 K056832_regs[0x20];	/* 157/832 regs group 1 */
+static UINT16 K056832_regsb[4];	/* 157/832 regs group 2, board dependent */
 
-static UINT8 *K056832_rombase;	// pointer to tile gfx data
+static UINT8 *K056832_rombase;	/* pointer to tile gfx data */
 UINT16 *K056832_videoram;
-static int K056832_NumGfxBanks;		// depends on size of graphics ROMs
-static int K056832_CurGfxBank;		// cached info for K056832_regs[0x1a]
-static int K056832_gfxnum;			// graphics element index for unpacked tiles
-static int K056832_memory_region;	// memory region for tile gfx data
+static int K056832_NumGfxBanks;		/* depends on size of graphics ROMs */
+static int K056832_CurGfxBank;		/* cached info for K056832_regs[0x1a] */
+static int K056832_gfxnum;			/* graphics element index for unpacked tiles */
+static int K056832_memory_region;	/* memory region for tile gfx data */
 static int K056832_bpp;
 
-// ROM readback involves reading 2 halves of a word
-// from the same location in a row.  Reading the
-// RAM window resets this state so you get the first half.
+/*
+ * ROM readback involves reading 2 halves of a word
+ * from the same location in a row.  Reading the
+ * RAM window resets this state so you get the first half.
+ */
 static int K056832_rom_half;
 
-// locally cached values
+/* locally cached values */
 static int K056832_LayerAssociatedWithPage[K056832_PAGE_COUNT];
 static int K056832_LayerOffset[4][2];
 static int K056832_LSRAMPage[4][2];
-static INT32 K056832_X[4];	// 0..3 left
-static INT32 K056832_Y[4];	// 0..3 top
-static INT32 K056832_W[4];	// 0..3 width  -> 1..4 pages
-static INT32 K056832_H[4];	// 0..3 height -> 1..4 pages
-static INT32 K056832_dx[4];	// scroll
-static INT32 K056832_dy[4];	// scroll
+static INT32 K056832_X[4];	/* 0..3 left */
+static INT32 K056832_Y[4];	/* 0..3 top */
+static INT32 K056832_W[4];	/* 0..3 width  -> 1..4 pages */
+static INT32 K056832_H[4];	/* 0..3 height -> 1..4 pages */
+static INT32 K056832_dx[4];	/* scroll */
+static INT32 K056832_dy[4];	/* scroll */
 static UINT32 K056832_LineDirty[K056832_PAGE_COUNT][8];
 static UINT8 K056832_AllLinesDirty[K056832_PAGE_COUNT];
 static UINT8 K056832_PageTileMode[K056832_PAGE_COUNT];
@@ -5231,10 +5068,10 @@ static void K056832_UpdatePageLayout(void)
 {
 	int layer, rowstart, rowspan, colstart, colspan, r, c, pageIndex, setlayer;
 
-	// enable layer association by default
+	/* enable layer association by default */
 	K056832_LayerAssociation = K056832_DefaultLayerAssociation;
 
-	// disable association if a layer grabs the entire 4x4 map (happens in Twinbee and Dadandarn)
+	/* disable association if a layer grabs the entire 4x4 map (happens in Twinbee and Dadandarn) */
 	for (layer=0; layer<4; layer++)
 	{
 		if (!K056832_Y[layer] && !K056832_X[layer] && K056832_H[layer]==3 && K056832_W[layer]==3)
@@ -5244,13 +5081,13 @@ static void K056832_UpdatePageLayout(void)
 		}
 	}
 
-	// disable all tilemaps
+	/* disable all tilemaps */
 	for (pageIndex=0; pageIndex<K056832_PAGE_COUNT; pageIndex++)
 	{
 		K056832_LayerAssociatedWithPage[pageIndex] = -1;
 	}
 
-	// enable associated tilemaps
+	/* enable associated tilemaps */
 	for (layer=0; layer<4; layer++)
 	{
 		rowstart = K056832_Y[layer];
@@ -5265,13 +5102,13 @@ static void K056832_UpdatePageLayout(void)
 			for (c=0; c<colspan; c++)
 			{
 				pageIndex = (((rowstart + r) & 3) << 2) + ((colstart + c) & 3);
-if (!K056832_djmain_hack || K056832_LayerAssociatedWithPage[pageIndex] == -1) //*
+if (!K056832_djmain_hack || K056832_LayerAssociatedWithPage[pageIndex] == -1)
 					K056832_LayerAssociatedWithPage[pageIndex] = setlayer;
 			}
 		}
 	}
 
-	// refresh associated tilemaps
+	/* refresh associated tilemaps */
 	K056832_MarkAllTilemapsDirty();
 }
 
@@ -5311,20 +5148,22 @@ INLINE void K056832_get_tile_info( int tile_index, int pageIndex )
 	if (K056832_LayerAssociation)
 	{
 		layer = K056832_LayerAssociatedWithPage[pageIndex];
-		if (layer == -1) layer = 0;	// use layer 0's palette info for unmapped pages
+		if (layer == -1) layer = 0;	/* use layer 0's palette info for unmapped pages */
 	}
 	else
 		layer = K056832_ActiveLayer;
 
 	fbits = K056832_regs[3]>>6 & 3;
-	flip  = K056832_regs[1]>>(layer<<1) & 0x3; // tile-flip override (see p.20 3.2.2 "REG2")
+	flip  = K056832_regs[1]>>(layer<<1) & 0x3; /* tile-flip override (see p.20 3.2.2 "REG2") */
 	smptr = &K056832_shiftmasks[fbits];
 	attr  = pMem[0];
 	code  = pMem[1];
 
-	// normalize the flip/palette flags
-	// see the tables on pages 4 and 10 of the Pt. 2-3 "VRAM" manual
-	// for a description of these bits "FBIT0" and "FBIT1"
+	/*
+	 * normalize the flip/palette flags
+	 * see the tables on pages 4 and 10 of the Pt. 2-3 "VRAM" manual
+	 * for a description of these bits "FBIT0" and "FBIT1"
+	 */
 	flip &= attr>>smptr->flips & 3;
 	attr  = (attr & smptr->palm1) | (attr>>smptr->pals2 & smptr->palm2);
 	tile_info.flags = TILE_FLIPYX(flip);
@@ -5356,12 +5195,13 @@ static void K056832_get_tile_infof(int tile_index) { K056832_get_tile_info(tile_
 
 static void K056832_change_rambank(void)
 {
-	/* ------xx page col
-     * ---xx--- page row
-     */
+	/*
+	 * ------xx page col
+	 * ---xx--- page row
+	 */
 	int bank = K056832_regs[0x19];
 
-	if (K056832_regs[0] & 0x02)	// external linescroll enable
+	if (K056832_regs[0] & 0x02)	/* external linescroll enable */
 	{
 		K056832_SelectedPage = K056832_PAGE_COUNT;
 	}
@@ -5371,7 +5211,7 @@ static void K056832_change_rambank(void)
 	}
 	K056832_SelectedPagex4096 = K056832_SelectedPage << 12;
 
-	// refresh associated tilemaps
+	/* refresh associated tilemaps */
 	K056832_MarkAllTilemapsDirty();
 }
 
@@ -5435,7 +5275,7 @@ int K056832_vh_start(int gfx_memory_region, int bpp, int big, int (*scrolld)[4][
 		8, 8,
 		0,
 		8,
-//      { 0, 1, 2, 3, 0+(0x200000*8), 1+(0x200000*8), 2+(0x200000*8), 3+(0x200000*8) },
+/* { 0, 1, 2, 3, 0+(0x200000*8), 1+(0x200000*8), 2+(0x200000*8), 3+(0x200000*8) }, */
 		{ 0+(0x200000*8), 1+(0x200000*8), 2+(0x200000*8), 3+(0x200000*8), 0, 1, 2, 3 },
 		{ 2*4, 3*4, 0*4, 1*4, 6*4, 7*4, 4*4, 5*4 },
 		{ 0*8*4, 1*8*4, 2*8*4, 3*8*4, 4*8*4, 5*8*4, 6*8*4, 7*8*4 },
@@ -5660,13 +5500,17 @@ int K056832_vh_start(int gfx_memory_region, int bpp, int big, int (*scrolld)[4][
 	return 0;
 }
 
-/* call if a game uses external linescroll */
+/**
+ * Call if a game uses external linescroll
+ */
 void K056832_SetExtLinescroll(void)
 {
 	K056832_use_ext_linescroll = 1;
 }
 
-/* generic helper routine for ROM checksumming */
+/**
+ * Generic helper routine for ROM checksumming
+ */
 static int K056832_rom_read_b(int offset, int blksize, int blksize2, int zerosec)
 {
 	UINT8 *rombase;
@@ -5679,13 +5523,13 @@ static int K056832_rom_read_b(int offset, int blksize, int blksize2, int zerosec
 		return 0;
 	}
 
-	// add in the bank offset
+	/* add in the bank offset */
 	offset += (K056832_CurGfxBank * 0x2000);
 
-	// figure out the base of the ROM block
+	/* figure out the base of the ROM block */
 	base = (offset / blksize) * blksize2;
 
-	// get the starting offset of the proper word inside the block
+	/* get the starting offset of the proper word inside the block */
 	base += (offset % blksize) * 2;
 
 	if (K056832_rom_half)
@@ -5805,8 +5649,10 @@ READ16_HANDLER( K056832_rom_word_r )
 	return ret;
 }
 
-// data is arranged like this:
-// 0000 1111 22 0000 1111 22
+/**
+ * Data is arranged like this:
+ * 0000 1111 22 0000 1111 22
+ */
 READ16_HANDLER( K056832_mw_rom_word_r )
 {
 	int bank = 10240*K056832_CurGfxBank;
@@ -5819,7 +5665,7 @@ READ16_HANDLER( K056832_mw_rom_word_r )
 
 	if (K056832_regsb[2] & 0x8)
 	{
-		// we want only the 2s
+		/* we want only the 2s */
 		int bit;
 		int res, temp;
 
@@ -5856,7 +5702,7 @@ READ16_HANDLER( K056832_mw_rom_word_r )
 	}
 	else
 	{
-		// we want only the 0s and 1s.
+		/* we want only the 0s and 1s. */
 
 		addr = (offset>>1) * 5;
 
@@ -5915,10 +5761,12 @@ READ32_HANDLER( K056832_rom_long_r )
 	return (K056832_rom_word_r(offset+1, 0xffff) | (K056832_rom_word_r(offset, 0xffff)<<16));
 }
 
-/* only one page is mapped to videoram at a time through a window */
+/**
+ * Only one page is mapped to videoram at a time through a window
+ */
 READ16_HANDLER( K056832_ram_word_r )
 {
-	// reading from tile RAM resets the ROM readback "half" offset
+	/* reading from tile RAM resets the ROM readback "half" offset */
 	K056832_rom_half = 0;
 
 	return K056832_videoram[K056832_SelectedPagex4096+offset];
@@ -5933,13 +5781,15 @@ READ32_HANDLER( K056832_ram_long_r )
 {
 	UINT16 *pMem = &K056832_videoram[K056832_SelectedPagex4096+offset*2];
 
-	// reading from tile RAM resets the ROM readback "half" offset
+	/* reading from tile RAM resets the ROM readback "half" offset */
 	K056832_rom_half = 0;
 
 	return(pMem[0]<<16 | pMem[1]);
 }
 
-/* special 8-bit handlers for Lethal Enforcers */
+/**
+ * Special 8-bit handlers for Lethal Enforcers
+ */
 READ8_HANDLER( K056832_ram_code_lo_r )
 {
 	UINT16 *adr = &K056832_videoram[K056832_SelectedPagex4096+(offset*2)+1];
@@ -5975,7 +5825,7 @@ WRITE8_HANDLER( K056832_ram_code_lo_w )
 	*adr &= 0xff00;
 	*adr |= data;
 
-	if (!(K056832_regs[0] & 0x02))	// external linescroll enable
+	if (!(K056832_regs[0] & 0x02))	/* external linescroll enable */
 	{
 		if (K056832_PageTileMode[K056832_SelectedPage])
 			tilemap_mark_tile_dirty(K056832_tilemap[K056832_SelectedPage], offset);
@@ -5991,7 +5841,7 @@ WRITE8_HANDLER( K056832_ram_code_hi_w )
 	*adr &= 0x00ff;
 	*adr |= data<<8;
 
-	if (!(K056832_regs[0] & 0x02))	// external linescroll enable
+	if (!(K056832_regs[0] & 0x02))	/* external linescroll enable */
 	{
 		if (K056832_PageTileMode[K056832_SelectedPage])
 			tilemap_mark_tile_dirty(K056832_tilemap[K056832_SelectedPage], offset);
@@ -6007,7 +5857,7 @@ WRITE8_HANDLER( K056832_ram_attr_lo_w )
 	*adr &= 0xff00;
 	*adr |= data;
 
-	if (!(K056832_regs[0] & 0x02))	// external linescroll enable
+	if (!(K056832_regs[0] & 0x02))	/* external linescroll enable */
 	{
 		if (K056832_PageTileMode[K056832_SelectedPage])
 			tilemap_mark_tile_dirty(K056832_tilemap[K056832_SelectedPage], offset);
@@ -6023,7 +5873,7 @@ WRITE8_HANDLER( K056832_ram_attr_hi_w )
 	*adr &= 0x00ff;
 	*adr |= data<<8;
 
-	if (!(K056832_regs[0] & 0x02))	// external linescroll enable
+	if (!(K056832_regs[0] & 0x02))	/* external linescroll enable */
 	{
 		if (K056832_PageTileMode[K056832_SelectedPage])
 			tilemap_mark_tile_dirty(K056832_tilemap[K056832_SelectedPage], offset);
@@ -6110,11 +5960,12 @@ WRITE16_HANDLER( K056832_word_w )
 	{
 		switch(offset)
 		{
-			/* -x-- ---- dotclock select: 0=8Mhz, 1=6Mhz (not used by GX)
-             * --x- ---- screen flip y
-             * ---x ---- screen flip x
-             * ---- --x- external linescroll RAM page enable
-             */
+			/*
+			 * -x-- ---- dotclock select: 0=8Mhz, 1=6Mhz (not used by GX)
+			 * --x- ---- screen flip y
+			 * ---x ---- screen flip x
+			 * ---- --x- external linescroll RAM page enable
+			 */
 			case 0x00/2:
 				if ((new_data & 0x30) != (old_data & 0x30))
 				{
@@ -6133,13 +5984,16 @@ WRITE16_HANDLER( K056832_word_w )
 				}
 			break;
 
-			/* -------- -----xxx external irqlines enable (not used by GX)
-             * -------- xx------ tilemap attribute config (FBIT0 and FBIT1)
-             */
-			//case 0x06/2: break;
+			/*
+			 * -------- -----xxx external irqlines enable (not used by GX)
+			 * -------- xx------ tilemap attribute config (FBIT0 and FBIT1)
+			 */
+			/* case 0x06/2: break; */
 
-			// -------- ----DCBA tile mode: 0=512x1, 1=8x8
-			// -------- DCBA---- synchronous scroll: 0=off, 1=on
+			/*
+			 * -------- ----DCBA tile mode: 0=512x1, 1=8x8
+			 * -------- DCBA---- synchronous scroll: 0=off, 1=on
+			 */
 			case 0x08/2:
 				for (layer=0; layer<4; layer++)
 				{
@@ -6153,16 +6007,17 @@ WRITE16_HANDLER( K056832_word_w )
 				}
 			break;
 
-			/* -------- ------xx layer A linescroll config
-             * -------- ----xx-- layer B linescroll config
-             * -------- --xx---- layer C linescroll config
-             * -------- xx------ layer D linescroll config
-             *
-             * 0: linescroll
-             * 2: rowscroll
-             * 3: xy scroll
-             */
-			//case 0x0a/2: break;
+			/*
+			 * -------- ------xx layer A linescroll config
+			 * -------- ----xx-- layer B linescroll config
+			 * -------- --xx---- layer C linescroll config
+			 * -------- xx------ layer D linescroll config
+			 *
+			 * 0: linescroll
+			 * 2: rowscroll
+			 * 3: xy scroll
+			 */
+			/* case 0x0a/2: break; */
 
 			case 0x32/2:
 				K056832_change_rambank();
@@ -6173,14 +6028,20 @@ WRITE16_HANDLER( K056832_word_w )
 				K056832_change_rombank();
 			break;
 
-			// extended tile address
-			//case 0x38/2: break;
+			/*
+			 *  extended tile address
+			 * case 0x38/2: break;
+			 */
 
-			// 12 bit (signed) horizontal offset if global HFLIP enabled
-			//case 0x3a/2: break;
+			/*
+			 *  12 bit (signed) horizontal offset if global HFLIP enabled
+			 * case 0x3a/2: break;
+			 */
 
-			// 11 bit (signed) vertical offset if global VFLIP enabled
-			//case 0x3c/2: break;
+			/*
+			 *  11 bit (signed) vertical offset if global VFLIP enabled
+			 * case 0x3c/2: break;
+			 */
 
 			default:
 				layer = offset & 3;
@@ -6217,9 +6078,11 @@ WRITE16_HANDLER( K056832_word_w )
 
 WRITE32_HANDLER( K056832_long_w )
 {
-	// GX does access of all 3 widths (8/16/32) so we can't do the
-	// if (ACCESSING_xxx) trick.  in particular, 8-bit writes
-	// are used to the tilemap bank register.
+	/*
+	 * GX does access of all 3 widths (8/16/32) so we can't do the
+	 * if (ACCESSING_xxx) trick.  in particular, 8-bit writes
+	 * are used to the tilemap bank register.
+	 */
 	offset <<= 1;
 	K056832_word_w(offset, data>>16, mem_mask >> 16);
 	K056832_word_w(offset+1, data, mem_mask);
@@ -6311,12 +6174,14 @@ static int K056832_update_linemap(mame_bitmap *bitmap, int page, int flags)
 		dirty[7]=dirty[6]=dirty[5]=dirty[4]=dirty[3]=dirty[2]=dirty[1]=dirty[0] = 0;
 		K056832_AllLinesDirty[page] = 0;
 
-		// force tilemap into a clean, static state
-		// *really ugly but it minimizes alteration to tilemap.c
-		memset (&zerorect, 0, sizeof(rectangle));	// zero dimension
-		tilemap_draw(bitmap, &zerorect, tmap, 0, 0);	// dummy call to reset tile_dirty_map
-		fillbitmap(xprmap, 0, 0);						// reset pixel transparency_bitmap;
-		memset(xprdata, TILE_FLAG_FG_OPAQUE, 0x800);	// reset tile transparency_data;
+		/*
+		 * force tilemap into a clean, static state
+		 * really ugly but it minimizes alteration to tilemap.c
+		 */
+		memset (&zerorect, 0, sizeof(rectangle));	/* zero dimension */
+		tilemap_draw(bitmap, &zerorect, tmap, 0, 0);	/* dummy call to reset tile_dirty_map */
+		fillbitmap(xprmap, 0, 0);						/* reset pixel transparency_bitmap; */
+		memset(xprdata, TILE_FLAG_FG_OPAQUE, 0x800);	/* reset tile transparency_data; */
 	}
 	else
 	{
@@ -6410,7 +6275,7 @@ void K056832_tilemap_draw(mame_bitmap *bitmap, const rectangle *cliprect, int la
 	cminy = cliprect->min_y;
 	cmaxy = cliprect->max_y;
 
-	// flip correction registers
+	/* flip correction registers */
 	if ((flipy = K056832_regs[0] & 0x20))
 	{
 		corr = K056832_regs[0x3c/2];
@@ -6436,20 +6301,20 @@ void K056832_tilemap_draw(mame_bitmap *bitmap, const rectangle *cliprect, int la
 
 	switch( scrollmode )
 	{
-		case 0: // linescroll
+		case 0: /* linescroll */
 			pScrollData = &K056832_videoram[scrollbank<<12] + (K056832_LSRAMPage[layer][1]>>1);
 			line_height = 1;
 			sdat_wrapmask = 0x3ff;
 			sdat_adv = 2;
 		break;
-		case 2: // rowscroll
+		case 2: /* rowscroll */
 
 			pScrollData = &K056832_videoram[scrollbank<<12] + (K056832_LSRAMPage[layer][1]>>1);
 			line_height = 8;
 			sdat_wrapmask = 0x3ff;
 			sdat_adv = 16;
 		break;
-		default: // xyscroll
+		default: /* xyscroll */
 			pScrollData = ram16;
 			line_height = K056832_PAGE_HEIGHT;
 			sdat_wrapmask = 0;
@@ -6471,11 +6336,11 @@ void K056832_tilemap_draw(mame_bitmap *bitmap, const rectangle *cliprect, int la
 
 		if (!flipy)
 		{
-			// handle bottom-edge wraparoundness and cull off-screen tilemaps
+			/* handle bottom-edge wraparoundness and cull off-screen tilemaps */
 			if ((r == 0) && (sy > height - K056832_PAGE_HEIGHT)) sy -= height;
 			if ((sy + K056832_PAGE_HEIGHT <= ty) || (sy - K056832_PAGE_HEIGHT >= ty)) continue;
 
-			// switch frame of reference and clip y
+			/* switch frame of reference and clip y */
 			if ((ty -= sy) >= 0)
 			{
 				cliph = K056832_PAGE_HEIGHT - ty;
@@ -6497,11 +6362,11 @@ void K056832_tilemap_draw(mame_bitmap *bitmap, const rectangle *cliprect, int la
 		{
 			ty += K056832_PAGE_HEIGHT;
 
-			// handle top-edge wraparoundness and cull off-screen tilemaps
+			/* handle top-edge wraparoundness and cull off-screen tilemaps */
 			if ((r == rowspan-1) && (sy < K056832_PAGE_HEIGHT)) sy += height;
 			if ((sy + K056832_PAGE_HEIGHT <= ty) || (sy - K056832_PAGE_HEIGHT >= ty)) continue;
 
-			// switch frame of reference and clip y
+			/* switch frame of reference and clip y */
 			if ((ty -= sy) <= 0)
 			{
 				cliph = K056832_PAGE_HEIGHT + ty;
@@ -6529,11 +6394,11 @@ void K056832_tilemap_draw(mame_bitmap *bitmap, const rectangle *cliprect, int la
 			sdat_start = dy;
 		else
 			/*
-                doesn't work with Metamorphic Force and Martial Champion (software Y-flipped) but
-                LE2U (naturally Y-flipped) seems to expect this condition as an override.
-
-                sdat_start = K056832_PAGE_HEIGHT-1 -dy;
-            */
+			 * doesn't work with Metamorphic Force and Martial Champion (software Y-flipped) but
+			 * LE2U (naturally Y-flipped) seems to expect this condition as an override.
+			 *
+			 * sdat_start = K056832_PAGE_HEIGHT-1 -dy;
+			 */
 			sdat_start = K056832_PAGE_HEIGHT-1;
 
 		if (scrollmode == 2) { sdat_start &= ~7; line_starty -= dy & 7; }
@@ -6609,12 +6474,12 @@ void K056832_tilemap_draw(mame_bitmap *bitmap, const rectangle *cliprect, int la
 
 				if (!flipx)
 				{
-					// handle right-edge wraparoundness and cull off-screen tilemaps
+					/* handle right-edge wraparoundness and cull off-screen tilemaps */
 					if ((c == 0) && (sx > width - K056832_PAGE_WIDTH)) sx -= width;
 					if ((sx + K056832_PAGE_WIDTH <= tx) || (sx - K056832_PAGE_WIDTH >= tx))
 						{ last_visible = 0; continue; }
 
-					// switch frame of reference and clip x
+					/* switch frame of reference and clip x */
 					if ((tx -= sx) <= 0) { clipw = K056832_PAGE_WIDTH + tx; clipx = 0; }
 					else { clipw = K056832_PAGE_WIDTH - tx; clipx = tx; }
 				}
@@ -6622,12 +6487,12 @@ void K056832_tilemap_draw(mame_bitmap *bitmap, const rectangle *cliprect, int la
 				{
 					tx += K056832_PAGE_WIDTH;
 
-					// handle left-edge wraparoundness and cull off-screen tilemaps
+					/* handle left-edge wraparoundness and cull off-screen tilemaps */
 					if ((c == colspan-1) && (sx < K056832_PAGE_WIDTH)) sx += width;
 					if ((sx + K056832_PAGE_WIDTH <= tx) || (sx - K056832_PAGE_WIDTH >= tx))
 						{ last_visible = 0; continue; }
 
-					// switch frame of reference and clip y
+					/* switch frame of reference and clip y */
 					if ((tx -= sx) >= 0) { clipw = K056832_PAGE_WIDTH - tx; clipx = 0; }
 					else { clipw = K056832_PAGE_WIDTH + tx; clipx = -tx; }
 				}
@@ -6647,15 +6512,15 @@ void K056832_tilemap_draw(mame_bitmap *bitmap, const rectangle *cliprect, int la
 			LINE_SHORTCIRCUIT:
 			tilemap_draw(bitmap, &drawrect, tmap, flags, priority);
 
-		} // end of line loop
-	} // end of column loop
-  } // end of row loop
+		} /* end of line loop */
+	} /* end of column loop */
+  } /* end of row loop */
 
 	K056832_ActiveLayer = last_active;
 
-} // end of function
+} /* end of function */
 
-void K056832_tilemap_draw_dj(mame_bitmap *bitmap, const rectangle *cliprect, int layer, int flags, UINT32 priority) //*
+void K056832_tilemap_draw_dj(mame_bitmap *bitmap, const rectangle *cliprect, int layer, int flags, UINT32 priority)
 {
 	static int last_colorbase[K056832_PAGE_COUNT];
 
@@ -6690,7 +6555,7 @@ void K056832_tilemap_draw_dj(mame_bitmap *bitmap, const rectangle *cliprect, int
 	cminy = cliprect->min_y;
 	cmaxy = cliprect->max_y;
 
-	// flip correction registers
+	/* flip correction registers */
 	if ((flipy = K056832_regs[0] & 0x20))
 	{
 		corr = K056832_regs[0x3c/2];
@@ -6716,19 +6581,19 @@ void K056832_tilemap_draw_dj(mame_bitmap *bitmap, const rectangle *cliprect, int
 
 	switch( scrollmode )
 	{
-		case 0: // linescroll
+		case 0: /* linescroll */
 			pScrollData = &K056832_videoram[scrollbank<<12] + (K056832_LSRAMPage[layer][1]>>1);
 			line_height = 1;
 			sdat_wrapmask = 0x3ff;
 			sdat_adv = 2;
 		break;
-		case 2: // rowscroll
+		case 2: /* rowscroll */
 			pScrollData = &K056832_videoram[scrollbank<<12] + (K056832_LSRAMPage[layer][1]>>1);
 			line_height = 8;
 			sdat_wrapmask = 0x3ff;
 			sdat_adv = 16;
 		break;
-		default: // xyscroll
+		default: /* xyscroll */
 			pScrollData = ram16;
 			line_height = K056832_PAGE_HEIGHT;
 			sdat_wrapmask = 0;
@@ -6756,13 +6621,13 @@ void K056832_tilemap_draw_dj(mame_bitmap *bitmap, const rectangle *cliprect, int
 			ty = r * K056832_PAGE_HEIGHT;
 		}
 
-		// cull off-screen tilemaps
+		/* cull off-screen tilemaps */
 		if ((sy + height <= ty) || (sy - height >= ty)) continue;
 
-		// switch frame of reference
+		/* switch frame of reference */
 		ty -= sy;
 
-			// handle top-edge wraparoundness
+			/* handle top-edge wraparoundness */
 			if (r == rowspan)
 			{
 				cliph = K056832_PAGE_HEIGHT + ty;
@@ -6773,7 +6638,7 @@ void K056832_tilemap_draw_dj(mame_bitmap *bitmap, const rectangle *cliprect, int
 				if (scrollmode == 2) { sdat_start &= ~7; line_starty -= ty & 7; }
 			}
 
-			// clip y
+			/* clip y */
 			else
 			{
 				if (ty < 0)
@@ -6864,12 +6729,12 @@ void K056832_tilemap_draw_dj(mame_bitmap *bitmap, const rectangle *cliprect, int
 
 				if (!flipx)
 				{
-					// handle right-edge wraparoundness and cull off-screen tilemaps
+					/* handle right-edge wraparoundness and cull off-screen tilemaps */
 					if ((c == 0) && (sx > width - K056832_PAGE_WIDTH)) sx -= width;
 					if ((sx + K056832_PAGE_WIDTH <= tx) || (sx - K056832_PAGE_WIDTH >= tx))
 						{ last_visible = 0; continue; }
 
-					// switch frame of reference and clip x
+					/* switch frame of reference and clip x */
 					if ((tx -= sx) <= 0) { clipw = K056832_PAGE_WIDTH + tx; clipx = 0; }
 					else { clipw = K056832_PAGE_WIDTH - tx; clipx = tx; }
 				}
@@ -6877,12 +6742,12 @@ void K056832_tilemap_draw_dj(mame_bitmap *bitmap, const rectangle *cliprect, int
 				{
 					tx += K056832_PAGE_WIDTH;
 
-					// handle left-edge wraparoundness and cull off-screen tilemaps
+					/* handle left-edge wraparoundness and cull off-screen tilemaps */
 					if ((c == colspan-1) && (sx < K056832_PAGE_WIDTH)) sx += width;
 					if ((sx + K056832_PAGE_WIDTH <= tx) || (sx - K056832_PAGE_WIDTH >= tx))
 						{ last_visible = 0; continue; }
 
-					// switch frame of reference and clip y
+					/* switch frame of reference and clip y */
 					if ((tx -= sx) >= 0) { clipw = K056832_PAGE_WIDTH - tx; clipx = 0; }
 					else { clipw = K056832_PAGE_WIDTH + tx; clipx = -tx; }
 				}
@@ -6902,13 +6767,13 @@ void K056832_tilemap_draw_dj(mame_bitmap *bitmap, const rectangle *cliprect, int
 			LINE_SHORTCIRCUIT:
 			tilemap_draw(bitmap, &drawrect, tmap, flags, priority);
 
-		} // end of line loop
-	} // end of column loop
-  } // end of row loop
+		} /* end of line loop */
+	} /* end of column loop */
+  } /* end of row loop */
 
 	K056832_ActiveLayer = last_active;
 
-} // end of function
+} /* end of function */
 
 void K056832_set_LayerAssociation(int status)
 {
@@ -6959,12 +6824,6 @@ int K056832_read_register(int regnum)
 }
 
 
-
-/***************************************************************************/
-/*                                                                         */
-/*                                 055555                                  */
-/*                                                                         */
-/***************************************************************************/
 
 /* K055555 5-bit-per-pixel priority encoder */
 /* This device has 48 8-bit-wide registers */
@@ -7049,20 +6908,16 @@ int K055555_get_palette_index(int idx)
 
 
 
-/***************************************************************************/
-/*                                                                         */
-/*                                 054338                                  */
-/*                                                                         */
-/***************************************************************************/
-
 static UINT16 k54338_regs[32];
 static int K054338_shdRGB[9];
 static int K054338_alphainverted;
 
 
-// K054338 alpha blend / final mixer (normally used with the 55555)
-// because the implementation is vidhrdw dependant, this is just a
-// register-handling shell.
+/**
+ * K054338 alpha blend / final mixer (normally used with the 55555)
+ * because the implementation is vidhrdw dependant, this is just a
+ * register-handling shell.
+ */
 int K054338_vh_start(void)
 {
 	memset(k54338_regs, 0, sizeof(UINT16)*32);
@@ -7086,7 +6941,9 @@ WRITE32_HANDLER( K054338_long_w )
 	K054338_word_w(offset+1, data, mem_mask);
 }
 
-// returns a 16-bit '338 register
+/**
+ * Returns a 16-bit '338 register
+ */
 int K054338_read_register(int reg)
 {
 	return k54338_regs[reg];
@@ -7109,7 +6966,9 @@ void K054338_update_all_shadows(void)
 	palette_set_shadow_dRGB32(2, K054338_shdRGB[6], K054338_shdRGB[7], K054338_shdRGB[8], noclip);
 }
 
-// K054338 BG color fill
+/**
+ * K054338 BG color fill
+ */
 void K054338_fill_solid_bg(mame_bitmap *bitmap)
 {
 	UINT32 bgcolor;
@@ -7129,8 +6988,10 @@ void K054338_fill_solid_bg(mame_bitmap *bitmap)
 	}
 }
 
-// Unified K054338/K055555 BG color fill
-void K054338_fill_backcolor(mame_bitmap *bitmap, int mode) // (see p.67)
+/**
+ * Unified K054338/K055555 BG color fill
+ */
+void K054338_fill_backcolor(mame_bitmap *bitmap, int mode) /* (see p.67) */
 {
 	int clipx, clipy, clipw, cliph, i, dst_pitch;
 	int BGC_CBLK, BGC_SET;
@@ -7151,7 +7012,7 @@ void K054338_fill_backcolor(mame_bitmap *bitmap, int mode) // (see p.67)
 
 	if (!mode)
 	{
-		// single color output from CLTC
+		/* single color output from CLTC */
 		bgcolor = (int)(k54338_regs[K338_REG_BGC_R]&0xff)<<16 | (int)k54338_regs[K338_REG_BGC_GB];
 	}
 	else
@@ -7160,13 +7021,13 @@ void K054338_fill_backcolor(mame_bitmap *bitmap, int mode) // (see p.67)
 		BGC_SET  = K055555_read_register(1);
 		pal_ptr += BGC_CBLK << 9;
 
-		// single color output from PCU2
+		/* single color output from PCU2 */
 		if (!(BGC_SET & 2)) { bgcolor = *pal_ptr; mode = 0; } else bgcolor = 0;
 	}
 
 	if (!mode)
 	{
-		// single color fill
+		/* single color fill */
 		dst_ptr += clipw;
 		i = clipw = -clipw;
 		do
@@ -7181,7 +7042,7 @@ void K054338_fill_backcolor(mame_bitmap *bitmap, int mode) // (see p.67)
 	{
 		if (!(BGC_SET & 1))
 		{
-			// vertical gradient fill
+			/* vertical gradient fill */
 			pal_ptr += clipy;
 			dst_ptr += clipw;
 			bgcolor = *pal_ptr++;
@@ -7197,7 +7058,7 @@ void K054338_fill_backcolor(mame_bitmap *bitmap, int mode) // (see p.67)
 		}
 		else
 		{
-			// horizontal gradient fill
+			/* horizontal gradient fill */
 			pal_ptr += clipx;
 			clipw <<= 2;
 			do
@@ -7210,7 +7071,9 @@ void K054338_fill_backcolor(mame_bitmap *bitmap, int mode) // (see p.67)
 	}
 }
 
-// addition blending unimplemented (requires major changes to drawgfx and tilemap.c)
+/**
+ * Addition blending unimplemented (requires major changes to drawgfx and tilemap.c)
+ */
 int K054338_set_alpha_level(int pblend)
 {
 	UINT16 *regs;
@@ -7233,20 +7096,20 @@ int K054338_set_alpha_level(int pblend)
 	if (!(mixset & 0x20))
 	{
 		mixlv = mixlv<<3 | mixlv>>2;
-		alpha_set_level(mixlv); // source x alpha/255  +  target x (255-alpha)/255
+		alpha_set_level(mixlv); /* source x alpha/255  +  target x (255-alpha)/255 */
     }
 	else
 	{
 		if (!mixpri)
 		{
-			// source x alpha  +  target (clipped at 255)
+			/* source x alpha  +  target (clipped at 255) */
 		}
 		else
 		{
-			// source  +  target x alpha (clipped at 255)
+			/* source  +  target x alpha (clipped at 255) */
 		}
 
-		// DUMMY
+		/* DUMMY */
 		if (mixlv && mixlv<0x1f) mixlv = 0x10;
 		mixlv = mixlv<<3 | mixlv>>2;
 		alpha_set_level(mixlv);
@@ -7271,12 +7134,6 @@ void K054338_export_config(int **shdRGB)
 
 
 
-/***************************************************************************/
-/*                                                                         */
-/*                                 053250                                  */
-/*                                                                         */
-/***************************************************************************/
-
 static struct
 {
 	int chips;
@@ -7298,8 +7155,10 @@ void K053250_set_LayerOffset(int chip, int offsx, int offsy)
 	K053250_info.chip[chip].offsy = offsy;
 }
 
-// The DMA process should be instantaneous but since rendering in MAME is performed at VIDEO_UPDATE()
-// the K053250 memory must be buffered to maintain visual integrity.
+/**
+ * The DMA process should be instantaneous but since rendering in MAME is performed at VIDEO_UPDATE()
+ * the K053250 memory must be buffered to maintain visual integrity.
+ */
 void K053250_dma(int chip, int limiter)
 {
 	struct K053250_CHIPTAG *chip_ptr;
@@ -7310,14 +7169,16 @@ void K053250_dma(int chip, int limiter)
 	current_frame = cpu_getcurrentframe();
 	last_frame = chip_ptr->frame;
 
-	if (limiter && current_frame == last_frame) return; // make sure we only do DMA transfer once per frame
+	if (limiter && current_frame == last_frame) return; /* make sure we only do DMA transfer once per frame */
 
 	chip_ptr->frame = current_frame;
 	memcpy(chip_ptr->buffer[chip_ptr->page[chip]], chip_ptr->ram, 0x1000);
 	chip_ptr->page[chip] ^= 1;
 }
 
-// Pixel data of the K053250 is nibble packed. It's preferable to be unpacked into byte format.
+/**
+ * Pixel data of the K053250 is nibble packed. It's preferable to be unpacked into byte format.
+ */
 void K053250_unpack_pixels(int region)
 {
 	UINT8 *src_ptr, *dst_ptr;
@@ -7369,7 +7230,7 @@ WRITE16_HANDLER( K053250_0_w )
 {
 	if (ACCESSING_LSB)
 	{
-		// start LVC DMA transfer at the falling edge of control register's bit1
+		/* start LVC DMA transfer at the falling edge of control register's bit1 */
 		if (offset == 4 && !(data & 2) && (K053250_info.chip[0].regs[4] & 2)) K053250_dma(0, 1);
 
 		K053250_info.chip[0].regs[offset] = data;
@@ -7401,7 +7262,7 @@ WRITE16_HANDLER( K053250_1_w )
 {
 	if (ACCESSING_LSB)
 	{
-		// start LVC DMA transfer at the falling edge of control register's bit1
+		/* start LVC DMA transfer at the falling edge of control register's bit1 */
 		if (offset == 4 && !(data & 2) && (K053250_info.chip[1].regs[4] & 2)) K053250_dma(1, 1);
 
 		K053250_info.chip[1].regs[offset] = data;
@@ -7430,12 +7291,14 @@ READ16_HANDLER( K053250_1_rom_r )
 }
 
 
-// utility function to render a clipped scanline vertically or horizontally
+/**
+ * Utility function to render a clipped scanline vertically or horizontally
+ */
 INLINE void K053250_pdraw_scanline32(mame_bitmap *bitmap, pen_t *palette, UINT8 *source,
 		const rectangle *cliprect, int linepos, int scroll, int zoom,
 		UINT32 clipmask, UINT32 wrapmask, UINT32 orientation, int priority)
 {
-// a sixteen-bit fixed point resolution should be adequate to our application
+/* a sixteen-bit fixed point resolution should be adequate to our application */
 #define FIXPOINT_PRECISION		16
 #define FIXPOINT_PRECISION_HALF	(1<<(FIXPOINT_PRECISION-1))
 
@@ -7452,7 +7315,7 @@ INLINE void K053250_pdraw_scanline32(mame_bitmap *bitmap, pen_t *palette, UINT8 
 	int dst_adv;
 	UINT8 pri;
 
-	// flip X and flip Y also switch role when the X Y coordinates are swapped
+	/* flip X and flip Y also switch role when the X Y coordinates are swapped */
 	if (!(orientation & ORIENTATION_SWAP_XY))
 	{
 		flip = orientation & ORIENTATION_FLIP_X;
@@ -7468,61 +7331,61 @@ INLINE void K053250_pdraw_scanline32(mame_bitmap *bitmap, pen_t *palette, UINT8 
 
 	if (clipmask)
 	{
-		// reject scanlines that are outside of the target bitmap's right(bottom) clip boundary
+		/* reject scanlines that are outside of the target bitmap's right(bottom) clip boundary */
 		dst_start = -scroll;
 		if (dst_start > dst_max) return;
 
-		// calculate target length
+		/* calculate target length */
 		dst_length = clipmask + 1;
 		if (zoom) dst_length = (dst_length << 6) / zoom;
 
-		// reject scanlines that are outside of the target bitmap's left(top) clip boundary
+		/* reject scanlines that are outside of the target bitmap's left(top) clip boundary */
 		end_pixel = dst_start + dst_length - 1;
 		if (end_pixel < dst_min) return;
 
-		// clip scanline tail
+		/* clip scanline tail */
 		if ((end_pixel -= dst_max) > 0) dst_length -= end_pixel;
 
-		// reject zero-length scanlines
+		/* reject zero-length scanlines */
 		if (dst_length <= 0) return;
 
-		// calculate zoom factor
+		/* calculate zoom factor */
 		src_fdx = zoom << (FIXPOINT_PRECISION-6);
 
-		// clip scanline head
+		/* clip scanline head */
 		end_pixel = dst_min;
 		if ((end_pixel -= dst_start) > 0)
 		{
-			// chop scanline to the correct length and move target start location to the left(top) clip boundary
+			/* chop scanline to the correct length and move target start location to the left(top) clip boundary */
 			dst_length -= end_pixel;
 			dst_start = dst_min;
 
-			// and skip the source for the left(top) clip region
+			/* and skip the source for the left(top) clip region */
 			src_fx = end_pixel * src_fdx + FIXPOINT_PRECISION_HALF;
 		}
 		else
-			// the point five bias is to ensure even distribution of stretched or shrinked pixels
+			/* the point five bias is to ensure even distribution of stretched or shrinked pixels */
 			src_fx = FIXPOINT_PRECISION_HALF;
 
-		// adjust flipped source
+		/* adjust flipped source */
 		if (flip)
 		{
-			// start from the target's clipped end if the scanline is flipped
+			/* start from the target's clipped end if the scanline is flipped */
 			dst_start = dst_max + dst_min - dst_start - (dst_length-1);
 
-			// and move source start location to the opposite end
+			/* and move source start location to the opposite end */
 			src_fx += (dst_length-1) * src_fdx - 1;
 			src_fdx = -src_fdx;
 		}
 	}
 	else
 	{
-		// draw wrapped scanline at virtual bitmap boundary when source clipping is off
+		/* draw wrapped scanline at virtual bitmap boundary when source clipping is off */
 		dst_start = dst_min;
-		dst_length = dst_max - dst_min + 1;	// target scanline spans the entire visible area
+		dst_length = dst_max - dst_min + 1;	/* target scanline spans the entire visible area */
 		src_fdx = zoom << (FIXPOINT_PRECISION-6);
 
-		// pre-advance source for the clipped region
+		/* pre-advance source for the clipped region */
 		if (!flip)
 			src_fx = (scroll + dst_min) * src_fdx + FIXPOINT_PRECISION_HALF;
 		else
@@ -7534,7 +7397,7 @@ INLINE void K053250_pdraw_scanline32(mame_bitmap *bitmap, pen_t *palette, UINT8 
 
 	if (!(orientation & ORIENTATION_SWAP_XY))
 	{
-		// calculate target increment for horizontal scanlines which is exactly one
+		/* calculate target increment for horizontal scanlines which is exactly one */
 		dst_adv = 1;
 		dst_offset = dst_length;
 		pri_base = (UINT8 *)priority_bitmap->line[linepos] + dst_start + dst_offset;
@@ -7542,25 +7405,25 @@ INLINE void K053250_pdraw_scanline32(mame_bitmap *bitmap, pen_t *palette, UINT8 
 	}
 	else
 	{
-		// calculate target increment for vertical scanlines which is the bitmap's pitch value
+		/* calculate target increment for vertical scanlines which is the bitmap's pitch value */
 		dst_adv = bitmap->rowpixels;
 		dst_offset= dst_length * dst_adv;
 		pri_base = (UINT8 *)priority_bitmap->line[dst_start] + linepos + dst_offset;
 		dst_base = (UINT32 *)bitmap->line[dst_start] + linepos + dst_offset;
 	}
 
-	// register efficient
+	/* register efficient */
 	pal_base = palette;
 	pri = (UINT8)priority;
-	dst_offset = -dst_offset; // negate target offset in order to terminated draw loop at zero condition
+	dst_offset = -dst_offset; /* negate target offset in order to terminated draw loop at zero condition */
 
-// advance and convert source offset from fixed point to integer
+/* advance and convert source offset from fixed point to integer */
 #define ADVANCE_SOURCE_OFFSET { src_x = src_fx; src_fx += src_fdx; src_x >>= FIXPOINT_PRECISION; }
 
-// draw non-zero pens and update priority bitmap
+/* draw non-zero pens and update priority bitmap */
 #define DRAWPIXEL_PRIORITY { if (pix_data) { pix_data = pal_base[pix_data]; pri_base[dst_offset] = pri; dst_base[dst_offset] = pix_data; } }
 
-// draw non-zero pens but do not update priority bitmap
+/* draw non-zero pens but do not update priority bitmap */
 #define DRAWPIXEL_NOPRIORITY { if (pix_data) dst_base[dst_offset] = pal_base[pix_data]; }
 
 	if (clipmask)
@@ -7623,203 +7486,223 @@ void K053250_draw(mame_bitmap *bitmap, const rectangle *cliprect, int chip, int 
 	int linedata_offs, linedata_adv, line_pos, line_start, line_end, scroll_corr;
 	int color, offset, zoom, scroll, passes, i, dst_height;
 
-	chip_ptr = &K053250_info.chip[chip];				// pointer to chip parameters
-	line_ram = chip_ptr->buffer[chip_ptr->page[chip]];	// pointer to physical line RAM
-	pix_base = chip_ptr->base;							// pointer to source pixel ROM
-	rommask  = chip_ptr->rommask;						// source ROM limit
-	regs     = chip_ptr->regs;							// pointer to registers group
+	chip_ptr = &K053250_info.chip[chip];				/* pointer to chip parameters */
+	line_ram = chip_ptr->buffer[chip_ptr->page[chip]];	/* pointer to physical line RAM */
+	pix_base = chip_ptr->base;							/* pointer to source pixel ROM */
+	rommask  = chip_ptr->rommask;						/* source ROM limit */
+	regs     = chip_ptr->regs;							/* pointer to registers group */
 
-	map_scrollx = (short)(regs[0]<<8 | regs[1]);		// signed horizontal scroll value
-	map_scrolly = (short)(regs[2]<<8 | regs[3]);		// signed vertical scroll value
-	map_scrollx -= chip_ptr->offsx;						// add user X offset to horizontal scroll
-	map_scrolly -= chip_ptr->offsy;						// add user Y offset to vertical scroll
-	ctrl = regs[4];										// register four is the main control register
+	map_scrollx = (short)(regs[0]<<8 | regs[1]);		/* signed horizontal scroll value */
+	map_scrolly = (short)(regs[2]<<8 | regs[3]);		/* signed vertical scroll value */
+	map_scrollx -= chip_ptr->offsx;						/* add user X offset to horizontal scroll */
+	map_scrolly -= chip_ptr->offsy;						/* add user Y offset to vertical scroll */
+	ctrl = regs[4];										/* register four is the main control register */
 
-	// copy visible boundary values to more accessible locations
+	/* copy visible boundary values to more accessible locations */
 	dst_minx  = cliprect->min_x;
 	dst_maxx  = cliprect->max_x;
 	dst_miny  = cliprect->min_y;
 	dst_maxy  = cliprect->max_y;
 
-	orientation  = 0;	// orientation defaults to no swapping and no flipping
-	dst_height   = 512;	// virtual bitmap height defaults to five hundred and twelve pixels
-	linedata_adv = 4;	// line info packets are four words(eight bytes) apart
+	orientation  = 0;	/* orientation defaults to no swapping and no flipping */
+	dst_height   = 512;	/* virtual bitmap height defaults to five hundred and twelve pixels */
+	linedata_adv = 4;	/* line info packets are four words(eight bytes) apart */
 
 	{
-		// switch X and Y parameters when the first bit of the control register is cleared
+		/* switch X and Y parameters when the first bit of the control register is cleared */
 		if (!(ctrl & 0x01)) orientation |= ORIENTATION_SWAP_XY;
 
-		// invert X parameters when the forth bit of the control register is set
+		/* invert X parameters when the forth bit of the control register is set */
 		if   (ctrl & 0x08)  orientation |= ORIENTATION_FLIP_X;
 
-		// invert Y parameters when the fifth bit of the control register is set
+		/* invert Y parameters when the fifth bit of the control register is set */
 		if   (ctrl & 0x10)  orientation |= ORIENTATION_FLIP_Y;
 
-		switch (ctrl>>5) // the upper four bits of the control register select source and target dimensions
+		switch (ctrl>>5) /* the upper four bits of the control register select source and target dimensions */
 		{
 			case 0 :
-				// Xexex: L6 galaxies
-				// Metam: L4 forest, L5 arena, L6 tower interior, final boss
+				/*
+				 * Xexex: L6 galaxies
+				 * Metam: L4 forest, L5 arena, L6 tower interior, final boss
+				 */
 
-				// crop source offset between zero and two hundred and fifty-five inclusive,
-				// and set virtual bitmap height to two hundred and fifty-six pixels
+				/*
+				 * crop source offset between zero and two hundred and fifty-five inclusive,
+				 * and set virtual bitmap height to two hundred and fifty-six pixels
+				 */
 				src_wrapmask = src_clipmask = 0xff;
 				dst_height = 0x100;
 			break;
 			case 1 :
-				// Xexex: prologue, L7 nebulae
+				/* Xexex: prologue, L7 nebulae */
 
-				// the source offset is cropped to zero and five hundred and eleven inclusive
+				/* the source offset is cropped to zero and five hundred and eleven inclusive */
 				src_wrapmask = src_clipmask = 0x1ff;
 			break;
 			case 4 :
-				// Xexex: L1 sky and boss, L3 planet, L5 poly-face, L7 battle ship patches
-				// Metam: L1 summoning circle, L3 caves, L6 gargoyle towers
+				/*
+				 * Xexex: L1 sky and boss, L3 planet, L5 poly-face, L7 battle ship patches
+				 * Metam: L1 summoning circle, L3 caves, L6 gargoyle towers
+				 */
 
-				// crop source offset between zero and two hundred and fifty-five inclusive,
-				// and allow source offset to wrap back at 500 hexadecimal to minus 300 hexadecimal
+				/*
+				 * crop source offset between zero and two hundred and fifty-five inclusive,
+				 * and allow source offset to wrap back at 500 hexadecimal to minus 300 hexadecimal
+				 */
 				src_wrapmask = src_clipmask = 0xff;
 				flags |= K053250_WRAP500;
 			break;
-//          case 2 : // Xexex: title
-//          case 7 : // Xexex: L4 organic stage
+/*
+ * case 2 : // Xexex: title
+ * case 7 : // Xexex: L4 organic stage
+ */
 			default:
 
-				// crop source offset between zero and one thousand and eleven inclusive,
-				// keep other dimensions to their defaults
+				/*
+				 * crop source offset between zero and one thousand and eleven inclusive,
+				 * keep other dimensions to their defaults
+				 */
 				src_wrapmask = src_clipmask = 0x3ff;
 			break;
 		}
 
-		// disable source clipping when the third bit of the control register is set
+		/* disable source clipping when the third bit of the control register is set */
 		if (ctrl & 0x04) src_clipmask = 0;
 
-		if (!(orientation & ORIENTATION_SWAP_XY))	// normal orientaion with no X Y switching
+		if (!(orientation & ORIENTATION_SWAP_XY))	/* normal orientaion with no X Y switching */
 		{
-			line_start = dst_miny;			// the first scanline starts at the minimum Y clip location
-			line_end   = dst_maxy;			// the last scanline ends at the maximum Y clip location
-			scroll_corr = map_scrollx;		// concentrate global X scroll
-			linedata_offs = map_scrolly;	// determine where to get info for the first line
+			line_start = dst_miny;			/* the first scanline starts at the minimum Y clip location */
+			line_end   = dst_maxy;			/* the last scanline ends at the maximum Y clip location */
+			scroll_corr = map_scrollx;		/* concentrate global X scroll */
+			linedata_offs = map_scrolly;	/* determine where to get info for the first line */
 
 			if (orientation & ORIENTATION_FLIP_X)
 			{
-				scroll_corr = -scroll_corr;	// X scroll adjustment should be negated in X flipped scenarioes
+				scroll_corr = -scroll_corr;	/* X scroll adjustment should be negated in X flipped scenarioes */
 			}
 
 			if (orientation & ORIENTATION_FLIP_Y)
 			{
-				linedata_adv = -linedata_adv;			// traverse line RAM backward in Y flipped scenarioes
-				linedata_offs += bitmap->height - 1;	// and get info for the first line from the bottom
+				linedata_adv = -linedata_adv;			/* traverse line RAM backward in Y flipped scenarioes */
+				linedata_offs += bitmap->height - 1;	/* and get info for the first line from the bottom */
 			}
 
-			dst_wrapmask = ~0;	// scanlines don't seem to wrap horizontally in normal orientation
-			passes = 1;			// draw scanline in a single pass
+			dst_wrapmask = ~0;	/* scanlines don't seem to wrap horizontally in normal orientation */
+			passes = 1;			/* draw scanline in a single pass */
 		}
-		else  // orientaion with X and Y parameters switched
+		else  /* orientaion with X and Y parameters switched */
 		{
-			line_start = dst_minx;			// the first scanline starts at the minimum X clip location
-			line_end   = dst_maxx;			// the last scanline ends at the maximum X clip location
-			scroll_corr = map_scrolly;		// concentrate global Y scroll
-			linedata_offs = map_scrollx;	// determine where to get info for the first line
+			line_start = dst_minx;			/* the first scanline starts at the minimum X clip location */
+			line_end   = dst_maxx;			/* the last scanline ends at the maximum X clip location */
+			scroll_corr = map_scrolly;		/* concentrate global Y scroll */
+			linedata_offs = map_scrollx;	/* determine where to get info for the first line */
 
 			if (orientation & ORIENTATION_FLIP_Y)
 			{
-				scroll_corr = 0x100 - scroll_corr;	// apply common vertical correction
+				scroll_corr = 0x100 - scroll_corr;	/* apply common vertical correction */
 
-				// Y correction (ref: 1st and 5th boss)
-				scroll_corr -= 2;	// apply unique vertical correction
+				/* Y correction (ref: 1st and 5th boss) */
+				scroll_corr -= 2;	/* apply unique vertical correction */
 
-				// X correction (ref: 1st boss, seems to undo non-rotated global X offset)
-				linedata_offs -= 5;	// apply unique horizontal correction
+				/* X correction (ref: 1st boss, seems to undo non-rotated global X offset) */
+				linedata_offs -= 5;	/* apply unique horizontal correction */
 			}
 
 			if (orientation & ORIENTATION_FLIP_X)
 			{
-				linedata_adv = -linedata_adv;		// traverse line RAM backward in X flipped scenarioes
-				linedata_offs += bitmap->width - 1;	// and get info for the first line from the bottom
+				linedata_adv = -linedata_adv;		/* traverse line RAM backward in X flipped scenarioes */
+				linedata_offs += bitmap->width - 1;	/* and get info for the first line from the bottom */
 			}
 
 			if (src_clipmask)
 			{
-				// determine target wrap boundary and draw scanline in two passes if the source is clipped
+				/* determine target wrap boundary and draw scanline in two passes if the source is clipped */
 				dst_wrapmask = dst_height - 1;
 				passes = 2;
 			}
 			else
 			{
-				// otherwise disable target wraparound and draw scanline in a single pass
+				/* otherwise disable target wraparound and draw scanline in a single pass */
 				dst_wrapmask = ~0;
 				passes = 1;
 			}
 		}
 	}
 
-	linedata_offs *= 4;								// each line info packet has four words(eight bytes)
-	linedata_offs &= 0x7ff;							// and it should wrap at the four-kilobyte boundary
-	linedata_offs += line_start * linedata_adv;		// pre-advance line info offset for the clipped region
+	linedata_offs *= 4;								/* each line info packet has four words(eight bytes) */
+	linedata_offs &= 0x7ff;							/* and it should wrap at the four-kilobyte boundary */
+	linedata_offs += line_start * linedata_adv;		/* pre-advance line info offset for the clipped region */
 
-	// load physical palette base
+	/* load physical palette base */
 	pal_base = Machine->remapped_colortable + (colorbase << 4) % Machine->drv->total_colors;
 
-	// walk the target bitmap within the visible area vertically or horizontally, one line at a time
+	/* walk the target bitmap within the visible area vertically or horizontally, one line at a time */
 	for (line_pos=line_start; line_pos<=line_end; linedata_offs+=linedata_adv, line_pos++)
 	{
-		linedata_offs &= 0x7ff;						// line info data wraps at the four-kilobyte boundary
+		linedata_offs &= 0x7ff;						/* line info data wraps at the four-kilobyte boundary */
 
-		color  = line_ram[linedata_offs];			// get scanline color code
-		if (color == 0xffff) continue;				// reject scanline if color code equals minus one
+		color  = line_ram[linedata_offs];			/* get scanline color code */
+		if (color == 0xffff) continue;				/* reject scanline if color code equals minus one */
 
-		offset   = line_ram[linedata_offs+1];		// get first pixel offset in ROM
-		if (!(color & 0xff) && !offset) continue;	// reject scanline if both color and pixel offset are zero
+		offset   = line_ram[linedata_offs+1];		/* get first pixel offset in ROM */
+		if (!(color & 0xff) && !offset) continue;	/* reject scanline if both color and pixel offset are zero */
 
-		// calculate physical palette location
-		// there can be thirty-two color codes and each code represents sixteen pens
+		/*
+		 * calculate physical palette location
+		 * there can be thirty-two color codes and each code represents sixteen pens
+		 */
 		pal_ptr = pal_base + ((color & 0x1f)<<4);
 
-		// calculate physical pixel location
-		// each offset unit represents two hundred and fifty six pixels and should wrap at ROM boundary for safty
+		/*
+		 * calculate physical pixel location
+		 * each offset unit represents two hundred and fifty six pixels and should wrap at ROM boundary for safty
+		 */
 		pix_ptr	= pix_base + (offset<<8) % rommask;
 
-		// get scanline zoom factor
-		// For example, 0x20 doubles the length, 0x40 maintains a one-to-one length,
-		// and 0x80 halves the length. The zoom center is at the beginning of the
-		// scanline therefore it is not necessary to adjust render start position
+		/*
+		 * get scanline zoom factor
+		 * For example, 0x20 doubles the length, 0x40 maintains a one-to-one length,
+		 * and 0x80 halves the length. The zoom center is at the beginning of the
+		 * scanline therefore it is not necessary to adjust render start position
+		 */
 		zoom    = line_ram[linedata_offs+2];
 
-		scroll  = (short)line_ram[linedata_offs+3];	// get signed local scroll value for the current scanline
+		scroll  = (short)line_ram[linedata_offs+3];	/* get signed local scroll value for the current scanline */
 
-		// scavenged from old code; improves Xexex' first level sky
+		/* scavenged from old code; improves Xexex' first level sky */
 		if (flags & K053250_WRAP500 && scroll >= 0x500) scroll -= 0x800;
 
-		scroll += scroll_corr;	// apply final scroll correction
-		scroll &= dst_wrapmask;	// wraparound scroll value if necessary
+		scroll += scroll_corr;	/* apply final scroll correction */
+		scroll &= dst_wrapmask;	/* wraparound scroll value if necessary */
 
-		// draw scanlines wrapped at virtual bitmap boundary in two passes
-		// this should not impose too much overhead due to clipping performed by the render code
+		/*
+		 * draw scanlines wrapped at virtual bitmap boundary in two passes
+		 * this should not impose too much overhead due to clipping performed by the render code
+		 */
 		i = passes;
 		do
 		{
 			/*
-                Parameter descriptions:
-
-                bitmap       : pointer to a MAME bitmap as the render target
-                pal_ptr      : pointer to the palette's physical location relative to the scanline
-                pix_ptr      : pointer to the physical start location of source pixels in ROM
-                cliprect     : pointer to a rectangle structue which describes the visible area of the target bitmap
-                line_pos     : scanline render position relative to the target bitmap
-                               should be a Y offset to the target bitmap in normal orientaion,
-                               or an X offset to the target bitmap if X,Y are swapped
-                scroll       : source scroll value of the scanline
-                zoom         : source zoom factor of the scanline
-                src_clipmask : source offset clip mask; source pixels with offsets beyond the scope of this mask will not be drawn
-                src_wrapmask : source offset wrap mask; wraps source offset around, no effect when src_clipmask is set
-                orientation  : flags indicating whether scanlines should be drawn horizontally, vertically, forward or backward
-                priority     : value to be written to the priority bitmap, no effect when equals zero
-            */
+			 * Parameter descriptions:
+			 *
+			 * bitmap       : pointer to a MAME bitmap as the render target
+			 * pal_ptr      : pointer to the palette's physical location relative to the scanline
+			 * pix_ptr      : pointer to the physical start location of source pixels in ROM
+			 * cliprect     : pointer to a rectangle structue which describes the visible area of the target bitmap
+			 * line_pos     : scanline render position relative to the target bitmap
+			 *                should be a Y offset to the target bitmap in normal orientaion,
+			 *                or an X offset to the target bitmap if X,Y are swapped
+			 * scroll       : source scroll value of the scanline
+			 * zoom         : source zoom factor of the scanline
+			 * src_clipmask : source offset clip mask; source pixels with offsets beyond the scope of this mask will not be drawn
+			 * src_wrapmask : source offset wrap mask; wraps source offset around, no effect when src_clipmask is set
+			 * orientation  : flags indicating whether scanlines should be drawn horizontally, vertically, forward or backward
+			 * priority     : value to be written to the priority bitmap, no effect when equals zero
+			 */
 			K053250_pdraw_scanline32(bitmap, pal_ptr, pix_ptr, cliprect,
 				line_pos, scroll, zoom, src_clipmask, src_wrapmask, orientation, priority);
 
-			// shift scanline position one virtual screen upward to render the wrapped end if necessary
+			/* shift scanline position one virtual screen upward to render the wrapped end if necessary */
 			scroll -= dst_height;
 		}
 		while (--i);
@@ -7829,13 +7712,7 @@ void K053250_draw(mame_bitmap *bitmap, const rectangle *cliprect, int chip, int 
 
 
 
-/***************************************************************************/
-/*                                                                         */
-/*                                 053252                                  */
-/*                                                                         */
-/***************************************************************************/
-
-// K053252 CRT and interrupt control unit
+/* K053252 CRT and interrupt control unit */
 static UINT16 K053252_regs[16];
 
 READ16_HANDLER( K053252_word_r )
@@ -7857,15 +7734,17 @@ WRITE32_HANDLER( K053252_long_w )
 
 
 
-// debug handlers
-READ16_HANDLER( K056832_word_r ) { return(K056832_regs[offset]); }		// VACSET
-READ16_HANDLER( K056832_b_word_r ) { return(K056832_regsb[offset]); }	// VSCCS (board dependent)
-READ16_HANDLER( K053246_reg_word_r ) { return(K053246_regs[offset*2]<<8|K053246_regs[offset*2+1]); }	// OBJSET1
-READ16_HANDLER( K053247_reg_word_r ) { return(K053247_regs[offset]); }	// OBJSET2
-READ16_HANDLER( K054338_word_r ) { return(k54338_regs[offset]); }		// CLTC
-READ16_HANDLER( K053251_lsb_r ) { return(K053251_ram[offset]); }		// PCU1
-READ16_HANDLER( K053251_msb_r ) { return(K053251_ram[offset]<<8); }		// PCU1
-READ16_HANDLER( K055555_word_r ) { return(k55555_regs[offset]<<8); }	// PCU2
+/**
+ * Debug handlers
+ */
+READ16_HANDLER( K056832_word_r ) { return(K056832_regs[offset]); }		/* VACSET */
+READ16_HANDLER( K056832_b_word_r ) { return(K056832_regsb[offset]); }	/* VSCCS (board dependent) */
+READ16_HANDLER( K053246_reg_word_r ) { return(K053246_regs[offset*2]<<8|K053246_regs[offset*2+1]); }	/* OBJSET1 */
+READ16_HANDLER( K053247_reg_word_r ) { return(K053247_regs[offset]); }	/* OBJSET2 */
+READ16_HANDLER( K054338_word_r ) { return(k54338_regs[offset]); }		/* CLTC */
+READ16_HANDLER( K053251_lsb_r ) { return(K053251_ram[offset]); }		/* PCU1 */
+READ16_HANDLER( K053251_msb_r ) { return(K053251_ram[offset]<<8); }		/* PCU1 */
+READ16_HANDLER( K055555_word_r ) { return(k55555_regs[offset]<<8); }	/* PCU2 */
 
 READ32_HANDLER( K056832_long_r )
 {

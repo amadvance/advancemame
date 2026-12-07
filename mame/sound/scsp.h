@@ -1,9 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:ElSemi, R. Belmont
 /*
-
-    SCSP (YMF292-F) header
-*/
+ * SCSP (YMF292-F) header
+ */
 
 #ifndef _SCSP_H_
 #define _SCSP_H_
@@ -18,13 +17,13 @@ struct SCSPinterface
 
 void SCSP_set_ram_base(int which, void *base);
 
-// SCSP register access
+/* SCSP register access */
 READ16_HANDLER( SCSP_0_r );
 WRITE16_HANDLER( SCSP_0_w );
 READ16_HANDLER( SCSP_1_r );
 WRITE16_HANDLER( SCSP_1_w );
 
-// MIDI I/O access (used for comms on Model 2/3)
+/* MIDI I/O access (used for comms on Model 2/3) */
 WRITE16_HANDLER( SCSP_MidiIn );
 READ16_HANDLER( SCSP_MidiOutR );
 int SCSP_MidiInFree(void);

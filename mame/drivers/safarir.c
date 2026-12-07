@@ -1,43 +1,35 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/****************************************************************************
-
-Safari Rally by SNK/Taito
-
-Driver by Zsolt Vasvari
-
-
-This hardware is a precursor to Phoenix.
-
-----------------------------------
-
-CPU board
-
-76477        18MHz
-
-              8080
-
-Video board
-
-
- RL07  2114
-       2114
-       2114
-       2114
-       2114           RL01 RL02
-       2114           RL03 RL04
-       2114           RL05 RL06
- RL08  2114
-
-11MHz
-
-----------------------------------
-
-TODO:
-
-- SN76477 sound
-
-****************************************************************************/
+/*
+ * Safari Rally by SNK/Taito
+ *
+ * Driver by Zsolt Vasvari
+ *
+ * This hardware is a precursor to Phoenix.
+ *
+ * CPU board
+ *
+ * 76477        18MHz
+ *
+ *               8080
+ *
+ * Video board
+ *
+ *  RL07  2114
+ *        2114
+ *        2114
+ *        2114
+ *        2114           RL01 RL02
+ *        2114           RL03 RL04
+ *        2114           RL05 RL06
+ *  RL08  2114
+ *
+ * 11MHz
+ *
+ * TODO:
+ *
+ * - SN76477 sound
+ */
 
 #include "driver.h"
 #include "sound/sn76477.h"
@@ -138,12 +130,6 @@ VIDEO_UPDATE( safarir )
 	tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
 }
 
-
-/*************************************
- *
- *  Audio system
- *
- *************************************/
 
 #define SAMPLE_SOUND1_1		0
 #define SAMPLE_SOUND1_2		1
@@ -249,11 +235,11 @@ static ADDRESS_MAP_START( safarir_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x2800, 0x28ff) AM_WRITE(safarir_ram_bank_w)
 	AM_RANGE(0x2c00, 0x2cff) AM_WRITE(safarir_scroll_w)
 	AM_RANGE(0x3000, 0x30ff) AM_WRITE(safarir_audio_w)	/* goes to SN76477 */
-	AM_RANGE(0x3400, 0x3400) AM_WRITENOP // ???
+	AM_RANGE(0x3400, 0x3400) AM_WRITENOP /* ??? */
 	AM_RANGE(0x3800, 0x38ff) AM_READ(input_port_0_r)
 	AM_RANGE(0x3c00, 0x3cff) AM_READ(input_port_1_r)
 	AM_RANGE(0x8000, 0x87ff) AM_WRITENOP AM_BASE(&safarir_ram2)	/* only here to initialize pointer */
-	AM_RANGE(0xffe0, 0xffe6) AM_WRITENOP // ???
+	AM_RANGE(0xffe0, 0xffe6) AM_WRITENOP /* ??? */
 ADDRESS_MAP_END
 
 
@@ -355,21 +341,15 @@ static MACHINE_DRIVER_START( safarir )
 
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
-/*	
-	MDRV_SOUND_ADD(SN76477, 0)
-	MDRV_SOUND_CONFIG(sn76477_interface)
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)
-*/	
+/*
+ * MDRV_SOUND_ADD(SN76477, 0)
+ * MDRV_SOUND_CONFIG(sn76477_interface)
+ * MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)
+ */
 	MDRV_SOUND_ADD(SAMPLES, 0)
 	MDRV_SOUND_CONFIG(safarir_samples_interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( safarir )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for main CPU */

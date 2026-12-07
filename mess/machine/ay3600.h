@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont
-/***************************************************************************
-
-	ay3600.h
-
-	Include file for AY3600 keyboard; used by Apple IIs
-
-***************************************************************************/
+/*
+ * Include file for AY3600 keyboard; used by Apple IIs
+ */
 
 #ifndef AY3600_H
 #define AY3600_H

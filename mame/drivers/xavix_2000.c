@@ -1,35 +1,27 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/***************************************************************************
-
-XaviX 2000 type CPU hardware titles (2nd XaviX generation?)
-
-These use the SSD 2000 NEC 85605-621 type CPU.
-
-This CPU type adds extra opcodes that don't appear to be present in the 97/98 types.
-It does not appear to support the bitmap modes or 16-bit ROMs found in the 2002 type.
-
-It is possible some games in the regular XaviX drivers use this type, there
-does not appear to be a way to tell unless the extra opcodes are used or the CPU
-has been decapped.
-
-Differences from MAME:
-- The cartridge slot of Duel Masters is not emulated, the game runs from the internal ROM.
-- The Super XaviX bitmap layer and extended registers are not emulated.
-- The sound is generated at the sound sample rate instead of the one of the
-  sound sequencer.
-
-***************************************************************************/
+/*
+ * XaviX 2000 type CPU hardware titles (2nd XaviX generation?)
+ *
+ * These use the SSD 2000 NEC 85605-621 type CPU.
+ *
+ * This CPU type adds extra opcodes that don't appear to be present in the 97/98 types.
+ * It does not appear to support the bitmap modes or 16-bit ROMs found in the 2002 type.
+ *
+ * It is possible some games in the regular XaviX drivers use this type, there
+ * does not appear to be a way to tell unless the extra opcodes are used or the CPU
+ * has been decapped.
+ *
+ * Differences from MAME:
+ * - The cartridge slot of Duel Masters is not emulated, the game runs from the internal ROM.
+ * - The Super XaviX bitmap layer and extended registers are not emulated.
+ * - The sound is generated at the sound sample rate instead of the one of the
+ *   sound sequencer.
+ */
 
 #include "driver.h"
 #include "includes/xavix.h"
 
-
-/*************************************
- *
- *  Memory maps
- *
- *************************************/
 
 static READ8_HANDLER( lightgun_r )
 {
@@ -187,12 +179,6 @@ static ADDRESS_MAP_START( lowbus_writemem, ADDRESS_SPACE_DATA, 8 )
 	AM_RANGE(0x7fff, 0x7fff) AM_WRITE(xavix_irq_vector_hi_w)
 ADDRESS_MAP_END
 
-
-/*************************************
- *
- *  Input ports
- *
- *************************************/
 
 static UINT32 unknown_random_r(void *param)
 {
@@ -389,12 +375,6 @@ INPUT_PORTS_START( ttv_mx )
 INPUT_PORTS_END
 
 
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
-
 static MACHINE_DRIVER_START( xavix2000 )
 	MDRV_CPU_ADD_TAG("main", XAVIX2000, XAVIX_MAIN_CLOCK)
 	MDRV_CPU_CONFIG(xavix_cpu_config)
@@ -459,12 +439,6 @@ static MACHINE_DRIVER_START( xavix2000_duelmast )
 	MDRV_CPU_PROGRAM_MAP(extbus_duelmast_readmem, extbus_duelmast_writemem)
 MACHINE_DRIVER_END
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 
 ROM_START( epo_sdb )
@@ -560,12 +534,6 @@ ROM_START( epo_es2j )
 	ROM_LOAD( "es2j.u3", 0x000000, 0x400000, CRC(840aecb1) SHA1(ad52449ffc13af5f4c67b2c3cf438e7ecd80b9fb) )
 ROM_END
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 #define NOT_WORKING_SOUND (GAME_NOT_WORKING | GAME_IMPERFECT_SOUND)
 

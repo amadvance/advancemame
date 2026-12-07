@@ -1,6 +1,6 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino
-/**
+/*
  * @file vidhrdw/djboy.c
  *
  * video hardware for DJ Boy
@@ -135,13 +135,13 @@ WRITE8_HANDLER( djboy_paletteram_w )
 
 VIDEO_UPDATE( djboy )
 {
-	/**
+	/*
 	 * xx------ msb x
 	 * --x----- msb y
 	 * ---x---- flipscreen
 	 * ----xxxx ROM bank
 	 */
-	flipscreen = 0; //djboy_vidreg & 0x10;
+	flipscreen = 0; /* djboy_vidreg & 0x10; */
     
 	scroll = djboy_scrollx | ((djboy_videoreg&0xc0)<<2);
 	tilemap_set_scrollx( background, 0, scroll-0x391 );

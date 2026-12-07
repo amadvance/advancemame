@@ -1,11 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/**********************************************************************************************
- *
- *   Yamaha YMZ280B driver
- *   by Aaron Giles
- *
- **********************************************************************************************/
+/*
+ * Yamaha YMZ280B driver
+ * by Aaron Giles
+ */
 
 
 #include <math.h>
@@ -219,12 +217,9 @@ static void update_irq_state_timer_6(void *param) { update_irq_state_timer_commo
 static void update_irq_state_timer_7(void *param) { update_irq_state_timer_common(param, 7); }
 
 
-/**********************************************************************************************
-
-     compute_tables -- compute the difference tables
-
-***********************************************************************************************/
-
+/**
+ * Compute the difference tables
+ */
 static void compute_tables(void)
 {
 	int nib;
@@ -239,12 +234,9 @@ static void compute_tables(void)
 
 
 
-/**********************************************************************************************
-
-     generate_adpcm -- general ADPCM decoding routine
-
-***********************************************************************************************/
-
+/**
+ * General ADPCM decoding routine
+ */
 static int generate_adpcm(struct YMZ280BVoice *voice, UINT8 *base, UINT32 mask, INT16 *buffer, int samples)
 {
 	int position = voice->position;
@@ -345,12 +337,9 @@ static int generate_adpcm(struct YMZ280BVoice *voice, UINT8 *base, UINT32 mask, 
 
 
 
-/**********************************************************************************************
-
-     generate_pcm8 -- general 8-bit PCM decoding routine
-
-***********************************************************************************************/
-
+/**
+ * General 8-bit PCM decoding routine
+ */
 static int generate_pcm8(struct YMZ280BVoice *voice, UINT8 *base, UINT32 mask, INT16 *buffer, int samples)
 {
 	int position = voice->position;
@@ -409,12 +398,9 @@ static int generate_pcm8(struct YMZ280BVoice *voice, UINT8 *base, UINT32 mask, I
 
 
 
-/**********************************************************************************************
-
-     generate_pcm16 -- general 16-bit PCM decoding routine
-
-***********************************************************************************************/
-
+/**
+ * General 16-bit PCM decoding routine
+ */
 static int generate_pcm16(struct YMZ280BVoice *voice, UINT8 *base, UINT32 mask, INT16 *buffer, int samples)
 {
 	int position = voice->position;
@@ -473,12 +459,9 @@ static int generate_pcm16(struct YMZ280BVoice *voice, UINT8 *base, UINT32 mask, 
 
 
 
-/**********************************************************************************************
-
-     ymz280b_update -- update the sound chip so that it is in sync with CPU execution
-
-***********************************************************************************************/
-
+/**
+ * Update the sound chip so that it is in sync with CPU execution
+ */
 static void ymz280b_update(void *param, stream_sample_t **inputs, stream_sample_t **buffer, int length)
 {
 	struct YMZ280BChip *chip = param;
@@ -510,7 +493,6 @@ static void ymz280b_update(void *param, stream_sample_t **inputs, stream_sample_
 			continue;
 
 		/* finish off the current sample */
-//      if (voice->output_pos > 0)
 		{
 			/* interpolate */
 			while (remaining > 0 && voice->output_pos < FRAC_ONE)
@@ -612,12 +594,9 @@ static void ymz280b_update(void *param, stream_sample_t **inputs, stream_sample_
 
 
 
-/**********************************************************************************************
-
-     YMZ280B_sh_start -- start emulation of the YMZ280B
-
-***********************************************************************************************/
-
+/**
+ * YMZ280B_sh_start -- start emulation of the YMZ280B
+ */
 static void *ymz280b_start(int sndindex, int clock, const void *config)
 {
 	const struct YMZ280Binterface *intf = config;
@@ -705,12 +684,9 @@ void ymz280b_enable_sample_ram(int chipnum, UINT32 size)
 }
 
 
-/**********************************************************************************************
-
-     YMZ280B_sh_stop -- stop emulation of the YMZ280B
-
-***********************************************************************************************/
-
+/**
+ * Stop emulation of the YMZ280B
+ */
 void YMZ280B_sh_stop(void)
 {
 #if MAKE_WAVS
@@ -728,12 +704,9 @@ void YMZ280B_sh_stop(void)
 
 
 
-/**********************************************************************************************
-
-     write_to_register -- handle a write to the current register
-
-***********************************************************************************************/
-
+/**
+ * Handle a write to the current register
+ */
 static void write_to_register(struct YMZ280BChip *chip, int data)
 {
 	struct YMZ280BVoice *voice;
@@ -929,12 +902,9 @@ static void write_to_register(struct YMZ280BChip *chip, int data)
 
 
 
-/**********************************************************************************************
-
-     compute_status -- determine the status bits
-
-***********************************************************************************************/
-
+/**
+ * Determine the status bits
+ */
 static int compute_status(struct YMZ280BChip *chip)
 {
 	UINT8 result;
@@ -959,12 +929,9 @@ static int compute_status(struct YMZ280BChip *chip)
 
 
 
-/**********************************************************************************************
-
-     YMZ280B_status_0_r/YMZ280B_status_1_r -- handle a read from the status register
-
-***********************************************************************************************/
-
+/**
+ * YMZ280B_status_0_r/YMZ280B_status_1_r -- handle a read from the status register
+ */
 READ8_HANDLER( YMZ280B_status_0_r )
 {
 	struct YMZ280BChip *chip = sndti_token(SOUND_YMZ280B, 0);
@@ -1001,12 +968,9 @@ READ16_HANDLER( YMZ280B_status_1_msb_r )
 	return compute_status(chip) << 8;
 }
 
-/**********************************************************************************************
-
-     YMZ280B_register_0_w/YMZ280B_register_1_w -- handle a write to the register select
-
-***********************************************************************************************/
-
+/**
+ * YMZ280B_register_0_w/YMZ280B_register_1_w -- handle a write to the register select
+ */
 WRITE8_HANDLER( YMZ280B_register_0_w )
 {
 	struct YMZ280BChip *chip = sndti_token(SOUND_YMZ280B, 0);
@@ -1043,12 +1007,9 @@ WRITE16_HANDLER( YMZ280B_register_1_msb_w )
 	if (ACCESSING_MSB)	chip->current_register = (data >> 8) & 0xff;
 }
 
-/**********************************************************************************************
-
-     YMZ280B_data_0_w/YMZ280B_data_1_w -- handle a write to the current register
-
-***********************************************************************************************/
-
+/**
+ * YMZ280B_data_0_w/YMZ280B_data_1_w -- handle a write to the current register
+ */
 WRITE8_HANDLER( YMZ280B_data_0_w )
 {
 	struct YMZ280BChip *chip = sndti_token(SOUND_YMZ280B, 0);
@@ -1085,12 +1046,6 @@ WRITE16_HANDLER( YMZ280B_data_1_msb_w )
 	if (ACCESSING_MSB)	write_to_register(chip, (data >> 8) & 0xff);
 }
 
-/**********************************************************************************************
-
-     YMZ280B_data_0_r/YMZ280B_data_1_r -- handle an external RAM read
-
-***********************************************************************************************/
-
 static UINT8 read_external_memory(struct YMZ280BChip *chip)
 {
 	UINT8 data;
@@ -1123,10 +1078,6 @@ READ8_HANDLER( YMZ280B_data_1_r )
 }
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void ymz280b_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -1140,15 +1091,15 @@ void ymz280b_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = ymz280b_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = ymz280b_start;			break;
 		case SNDINFO_PTR_STOP:							/* Nothing */							break;
 		case SNDINFO_PTR_RESET:							/* Nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "YMZ280B";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Yamaha Wavetable";			break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

@@ -1,36 +1,32 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-Atari Audio Board II
---------------------
-
-6502 MEMORY MAP
-
-Function                                  Address     R/W  Data
----------------------------------------------------------------
-Program RAM                               0000-1FFF   R/W  D0-D7
-
-Music (YM-2151)                           2000-2001   R/W  D0-D7
-
-Read 68010 Port (Input Buffer)            280A        R    D0-D7
-
-Self-test                                 280C        R    D7
-Output Buffer Full (@2A02) (Active High)              R    D5
-Left Coin Switch                                      R    D1
-Right Coin Switch                                     R    D0
-
-Interrupt acknowledge                     2A00        W    xx
-Write 68010 Port (Outbut Buffer)          2A02        W    D0-D7
-Banked ROM select (at 3000-3FFF)          2A04        W    D6-D7
-???                                       2A06        W
-
-Effects                                   2C00-2C0F   R/W  D0-D7
-
-Banked Program ROM (4 pages)              3000-3FFF   R    D0-D7
-Static Program ROM (48K bytes)            4000-FFFF   R    D0-D7
-
-****************************************************************************/
+/*
+ * Atari Audio Board II
+ *
+ * 6502 MEMORY MAP
+ *
+ * Function                                  Address     R/W  Data
+ * Program RAM                               0000-1FFF   R/W  D0-D7
+ *
+ * Music (YM-2151)                           2000-2001   R/W  D0-D7
+ *
+ * Read 68010 Port (Input Buffer)            280A        R    D0-D7
+ *
+ * Self-test                                 280C        R    D7
+ * Output Buffer Full (@2A02) (Active High)              R    D5
+ * Left Coin Switch                                      R    D1
+ * Right Coin Switch                                     R    D0
+ *
+ * Interrupt acknowledge                     2A00        W    xx
+ * Write 68010 Port (Outbut Buffer)          2A02        W    D0-D7
+ * Banked ROM select (at 3000-3FFF)          2A04        W    D6-D7
+ * ???                                       2A06        W
+ *
+ * Effects                                   2C00-2C0F   R/W  D0-D7
+ *
+ * Banked Program ROM (4 pages)              3000-3FFF   R    D0-D7
+ * Static Program ROM (48K bytes)            4000-FFFF   R    D0-D7
+ */
 
 #include "machine/atarigen.h"
 #include "sndhrdw/atarijsa.h"
@@ -73,12 +69,6 @@ static WRITE8_HANDLER( jsa2_io_w );
 static READ8_HANDLER( jsa3_io_r );
 static WRITE8_HANDLER( jsa3_io_w );
 
-
-/*************************************
- *
- *  External interfaces
- *
- *************************************/
 
 void atarijsa_init(int cpunum, int inputport, int testport, int testmask)
 {
@@ -163,12 +153,6 @@ void atarijsa_reset(void)
 
 
 
-/*************************************
- *
- *  JSA I I/O handlers
- *
- *************************************/
-
 static READ8_HANDLER( jsa1_io_r )
 {
 	int result = 0xff;
@@ -185,15 +169,15 @@ static READ8_HANDLER( jsa1_io_r )
 
 		case 0x004:		/* /RDIO */
 			/*
-                0x80 = self test
-                0x40 = NMI line state (active low)
-                0x20 = sound output full
-                0x10 = TMS5220 ready (active low)
-                0x08 = +5V
-                0x04 = +5V
-                0x02 = coin 2
-                0x01 = coin 1
-            */
+			 * 0x80 = self test
+			 * 0x40 = NMI line state (active low)
+			 * 0x20 = sound output full
+			 * 0x10 = TMS5220 ready (active low)
+			 * 0x08 = +5V
+			 * 0x04 = +5V
+			 * 0x02 = coin 2
+			 * 0x01 = coin 1
+			 */
 			result = readinputport(input_port);
 			if (!(readinputport(test_port) & test_mask)) result ^= 0x80;
 			if (atarigen_cpu_to_sound_ready) result ^= 0x40;
@@ -241,14 +225,14 @@ static WRITE8_HANDLER( jsa1_io_w )
 
 		case 0x204:		/* WRIO */
 			/*
-                0xc0 = bank address
-                0x20 = coin counter 2
-                0x10 = coin counter 1
-                0x08 = squeak (tweaks the 5220 frequency)
-                0x04 = TMS5220 reset (active low)
-                0x02 = TMS5220 write strobe (active low)
-                0x01 = YM2151 reset (active low)
-            */
+			 * 0xc0 = bank address
+			 * 0x20 = coin counter 2
+			 * 0x10 = coin counter 1
+			 * 0x08 = squeak (tweaks the 5220 frequency)
+			 * 0x04 = TMS5220 reset (active low)
+			 * 0x02 = TMS5220 write strobe (active low)
+			 * 0x01 = YM2151 reset (active low)
+			 */
 
 			/* handle TMS5220 I/O */
 			if (has_tms5220)
@@ -272,11 +256,11 @@ static WRITE8_HANDLER( jsa1_io_w )
 
 		case 0x206:		/* MIX */
 			/*
-                0xc0 = TMS5220 volume (0-3)
-                0x30 = POKEY volume (0-3)
-                0x0e = YM2151 volume (0-7)
-                0x01 = low-pass filter enable
-            */
+			 * 0xc0 = TMS5220 volume (0-3)
+			 * 0x30 = POKEY volume (0-3)
+			 * 0x0e = YM2151 volume (0-7)
+			 * 0x01 = low-pass filter enable
+			 */
 			tms5220_volume = ((data >> 6) & 3) * 100 / 3;
 			pokey_volume = ((data >> 4) & 3) * 100 / 3;
 			ym2151_volume = ((data >> 1) & 7) * 100 / 7;
@@ -286,12 +270,6 @@ static WRITE8_HANDLER( jsa1_io_w )
 }
 
 
-
-/*************************************
- *
- *  JSA II I/O handlers
- *
- *************************************/
 
 static READ8_HANDLER( jsa2_io_r )
 {
@@ -312,15 +290,15 @@ static READ8_HANDLER( jsa2_io_r )
 
 		case 0x004:		/* /RDIO */
 			/*
-                0x80 = self test
-                0x40 = NMI line state (active low)
-                0x20 = sound output full
-                0x10 = +5V
-                0x08 = +5V
-                0x04 = +5V
-                0x02 = coin 2
-                0x01 = coin 1
-            */
+			 * 0x80 = self test
+			 * 0x40 = NMI line state (active low)
+			 * 0x20 = sound output full
+			 * 0x10 = +5V
+			 * 0x08 = +5V
+			 * 0x04 = +5V
+			 * 0x02 = coin 2
+			 * 0x01 = coin 1
+			 */
 			result = readinputport(input_port);
 			if (!(readinputport(test_port) & test_mask)) result ^= 0x80;
 			if (atarigen_cpu_to_sound_ready) result ^= 0x40;
@@ -370,14 +348,14 @@ static WRITE8_HANDLER( jsa2_io_w )
 
 		case 0x204:		/* /WRIO */
 			/*
-                0xc0 = bank address
-                0x20 = coin counter 2
-                0x10 = coin counter 1
-                0x08 = voice frequency (tweaks the OKI6295 frequency)
-                0x04 = OKI6295 reset (active low)
-                0x02 = n/c
-                0x01 = YM2151 reset (active low)
-            */
+			 * 0xc0 = bank address
+			 * 0x20 = coin counter 2
+			 * 0x10 = coin counter 1
+			 * 0x08 = voice frequency (tweaks the OKI6295 frequency)
+			 * 0x04 = OKI6295 reset (active low)
+			 * 0x02 = n/c
+			 * 0x01 = YM2151 reset (active low)
+			 */
 
 			/* update the bank */
 			memcpy(bank_base, &bank_source_data[0x1000 * ((data >> 6) & 3)], 0x1000);
@@ -393,12 +371,12 @@ static WRITE8_HANDLER( jsa2_io_w )
 
 		case 0x206:		/* /MIX */
 			/*
-                0xc0 = n/c
-                0x20 = low-pass filter enable
-                0x10 = n/c
-                0x0e = YM2151 volume (0-7)
-                0x01 = OKI6295 volume (0-1)
-            */
+			 * 0xc0 = n/c
+			 * 0x20 = low-pass filter enable
+			 * 0x10 = n/c
+			 * 0x0e = YM2151 volume (0-7)
+			 * 0x01 = OKI6295 volume (0-1)
+			 */
 			ym2151_volume = ((data >> 1) & 7) * 100 / 7;
 			oki6295_volume = 50 + (data & 1) * 50;
 			update_all_volumes();
@@ -407,12 +385,6 @@ static WRITE8_HANDLER( jsa2_io_w )
 }
 
 
-
-/*************************************
- *
- *  JSA III I/O handlers
- *
- *************************************/
 
 static READ8_HANDLER( jsa3_io_r )
 {
@@ -431,15 +403,15 @@ static READ8_HANDLER( jsa3_io_r )
 
 		case 0x004:		/* /RDIO */
 			/*
-                0x80 = self test (active high)
-                0x40 = NMI line state (active high)
-                0x20 = sound output full (active high)
-                0x10 = self test (active high)
-                0x08 = service (active high)
-                0x04 = tilt (active high)
-                0x02 = coin L (active high)
-                0x01 = coin R (active high)
-            */
+			 * 0x80 = self test (active high)
+			 * 0x40 = NMI line state (active high)
+			 * 0x20 = sound output full (active high)
+			 * 0x10 = self test (active high)
+			 * 0x08 = service (active high)
+			 * 0x04 = tilt (active high)
+			 * 0x02 = coin L (active high)
+			 * 0x01 = coin R (active high)
+			 */
 			result = readinputport(input_port);
 			if (!(readinputport(test_port) & test_mask)) result ^= 0x90;
 			if (atarigen_cpu_to_sound_ready) result ^= 0x40;
@@ -491,14 +463,14 @@ static WRITE8_HANDLER( jsa3_io_w )
 
 		case 0x204:		/* /WRIO */
 			/*
-                0xc0 = bank address
-                0x20 = coin counter 2
-                0x10 = coin counter 1
-                0x08 = voice frequency (tweaks the OKI6295 frequency)
-                0x04 = OKI6295 reset (active low)
-                0x02 = OKI6295 bank bit 0
-                0x01 = YM2151 reset (active low)
-            */
+			 * 0xc0 = bank address
+			 * 0x20 = coin counter 2
+			 * 0x10 = coin counter 1
+			 * 0x08 = voice frequency (tweaks the OKI6295 frequency)
+			 * 0x04 = OKI6295 reset (active low)
+			 * 0x02 = OKI6295 bank bit 0
+			 * 0x01 = YM2151 reset (active low)
+			 */
 
 			/* update the OKI bank */
 
@@ -519,12 +491,12 @@ static WRITE8_HANDLER( jsa3_io_w )
 
 		case 0x206:		/* /MIX */
 			/*
-                0xc0 = n/c
-                0x20 = low-pass filter enable
-                0x10 = OKI6295 bank bit 1
-                0x0e = YM2151 volume (0-7)
-                0x01 = OKI6295 volume (0-1)
-            */
+			 * 0xc0 = n/c
+			 * 0x20 = low-pass filter enable
+			 * 0x10 = OKI6295 bank bit 1
+			 * 0x0e = YM2151 volume (0-7)
+			 * 0x01 = OKI6295 volume (0-1)
+			 */
 
 			/* update the OKI bank */
 			oki6295_bank_base = (0x80000 * ((data >> 4) & 1)) | (oki6295_bank_base & 0x40000);
@@ -539,12 +511,6 @@ static WRITE8_HANDLER( jsa3_io_w )
 }
 
 
-
-/*************************************
- *
- *  JSA IIIS I/O handlers
- *
- *************************************/
 
 static READ8_HANDLER( jsa3s_io_r )
 {
@@ -568,15 +534,15 @@ static READ8_HANDLER( jsa3s_io_r )
 
 		case 0x004:		/* /RDIO */
 			/*
-                0x80 = self test (active high)
-                0x40 = NMI line state (active high)
-                0x20 = sound output full (active high)
-                0x10 = self test (active high)
-                0x08 = service (active high)
-                0x04 = tilt (active high)
-                0x02 = coin L (active high)
-                0x01 = coin R (active high)
-            */
+			 * 0x80 = self test (active high)
+			 * 0x40 = NMI line state (active high)
+			 * 0x20 = sound output full (active high)
+			 * 0x10 = self test (active high)
+			 * 0x08 = service (active high)
+			 * 0x04 = tilt (active high)
+			 * 0x02 = coin L (active high)
+			 * 0x01 = coin R (active high)
+			 */
 			result = readinputport(input_port);
 			if (!(readinputport(test_port) & test_mask)) result ^= 0x90;
 			if (atarigen_cpu_to_sound_ready) result ^= 0x40;
@@ -633,14 +599,14 @@ static WRITE8_HANDLER( jsa3s_io_w )
 
 		case 0x204:		/* /WRIO */
 			/*
-                0xc0 = bank address
-                0x20 = coin counter 2
-                0x10 = coin counter 1
-                0x08 = voice frequency (tweaks the OKI6295 frequency)
-                0x04 = OKI6295 reset (active low)
-                0x02 = left OKI6295 bank bit 0
-                0x01 = YM2151 reset (active low)
-            */
+			 * 0xc0 = bank address
+			 * 0x20 = coin counter 2
+			 * 0x10 = coin counter 1
+			 * 0x08 = voice frequency (tweaks the OKI6295 frequency)
+			 * 0x04 = OKI6295 reset (active low)
+			 * 0x02 = left OKI6295 bank bit 0
+			 * 0x01 = YM2151 reset (active low)
+			 */
 
 			/* update the OKI bank */
 			oki6295_bank_base = (0x40000 * ((data >> 1) & 1)) | (oki6295_bank_base & 0x80000);
@@ -661,12 +627,12 @@ static WRITE8_HANDLER( jsa3s_io_w )
 
 		case 0x206:		/* /MIX */
 			/*
-                0xc0 = right OKI6295 bank bits 0-1
-                0x20 = low-pass filter enable
-                0x10 = left OKI6295 bank bit 1
-                0x0e = YM2151 volume (0-7)
-                0x01 = OKI6295 volume (0-1)
-            */
+			 * 0xc0 = right OKI6295 bank bits 0-1
+			 * 0x20 = low-pass filter enable
+			 * 0x10 = left OKI6295 bank bit 1
+			 * 0x0e = YM2151 volume (0-7)
+			 * 0x01 = OKI6295 volume (0-1)
+			 */
 
 			/* update the OKI bank */
 			oki6295_bank_base = (0x80000 * ((data >> 4) & 1)) | (oki6295_bank_base & 0x40000);
@@ -683,12 +649,6 @@ static WRITE8_HANDLER( jsa3s_io_w )
 
 
 
-/*************************************
- *
- *  Volume helpers
- *
- *************************************/
-
 static void update_all_volumes(void)
 {
 	if (has_pokey) atarigen_set_pokey_vol(overall_volume * pokey_volume / 100);
@@ -698,12 +658,6 @@ static void update_all_volumes(void)
 }
 
 
-
-/*************************************
- *
- *  Sound CPU memory handlers
- *
- *************************************/
 
 ADDRESS_MAP_START( atarijsa1_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_READ(MRA8_RAM)
@@ -761,24 +715,12 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Sound definitions
- *
- *************************************/
-
 static struct YM2151interface ym2151_interface =
 {
 	atarigen_ym2151_irq_gen
 };
 
 
-
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
 
 /* Used by Blasteroids */
 MACHINE_DRIVER_START( jsa_i_stereo )

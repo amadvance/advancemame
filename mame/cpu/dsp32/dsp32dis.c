@@ -1,28 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    dsp32dis.c
-    Disassembler for the portable AT&T/Lucent DSP32C emulator.
-    Written by Aaron Giles
-
-***************************************************************************/
+/*
+ * Disassembler for the portable AT&T/Lucent DSP32C emulator.
+ * Written by Aaron Giles
+ */
 
 #include "dsp32.h"
 
-
-/***************************************************************************
-    MEMORY ACCESSORS
-***************************************************************************/
 
 #define ROPCODE(pc)		cpu_readop32(pc)
 
 #define ABS(x) (((x) >= 0) ? (x) : -(x))
 
-
-/***************************************************************************
-    CODE CODE
-***************************************************************************/
 
 static const char *sizesuffix[] = { "", "e" };
 static const char *unarysign[] = { "", "-" };
@@ -312,15 +301,15 @@ unsigned dasm_dsp32(char *buffer, unsigned pc)
 		case 0x3c:	case 0x3d:	case 0x3e:	case 0x3f:
 			if ((op & 0x7f) == 7)
 				sprintf(buffer, "a%d = %s(%s)",
-						(op >> 21) & 3, 							// aN
-						functable[(op >> 23) & 15],					// G
-						dasm_XYZ((op >> 7) & 0x7f, tempbuf[0]));	// Y
+						(op >> 21) & 3, 							/* aN */
+						functable[(op >> 23) & 15],					/* G */
+						dasm_XYZ((op >> 7) & 0x7f, tempbuf[0]));	/* Y */
 			else
 				sprintf(buffer, "%s = a%d = %s(%s)",
-						dasm_XYZ((op >> 0) & 0x7f, tempbuf[2]),		// Z
-						(op >> 21) & 3, 							// aN
-						functable[(op >> 23) & 15],					// G
-						dasm_XYZ((op >> 7) & 0x7f, tempbuf[0]));	// Y
+						dasm_XYZ((op >> 0) & 0x7f, tempbuf[2]),		/* Z */
+						(op >> 21) & 3, 							/* aN */
+						functable[(op >> 23) & 15],					/* G */
+						dasm_XYZ((op >> 7) & 0x7f, tempbuf[0]));	/* Y */
 			break;
 
 		/* CA formats 0/1 */
@@ -494,9 +483,11 @@ unsigned dasm_dsp32(char *buffer, unsigned pc)
 					break;
 
 				case 7:
-//                  if (threeop)
-//                      sprintf(buffer, "%s%s%s - %s%s", condbuf, rS2, s, rS1, s);
-//                  else
+/*
+ * if (threeop)
+ *     sprintf(buffer, "%s%s%s - %s%s", condbuf, rS2, s, rS1, s);
+ * else
+ */
 						sprintf(buffer, "%s%s%s - %s%s", condbuf, rD, s, rS1, s);
 					break;
 
@@ -538,9 +529,11 @@ unsigned dasm_dsp32(char *buffer, unsigned pc)
 					break;
 
 				case 15:
-//                  if (threeop)
-//                      sprintf(buffer, "%s%s%s & %s%s", condbuf, rS1, s, rS2, s);
-//                  else
+/*
+ * if (threeop)
+ *     sprintf(buffer, "%s%s%s & %s%s", condbuf, rS1, s, rS2, s);
+ * else
+ */
 						sprintf(buffer, "%s%s%s & %s%s", condbuf, rD, s, rS1, s);
 					break;
 			}

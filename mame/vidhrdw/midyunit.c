@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Alex Pasadyn, Zsolt Vasvari, Ernesto Corvi, Aaron Giles
-/*************************************************************************
-
-    Williams/Midway Y/Z-unit system
-
-**************************************************************************/
+/*
+ * Williams/Midway Y/Z-unit system
+ */
 
 #include "driver.h"
 #include "profiler.h"
@@ -73,12 +71,6 @@ static void update_partial(int scanline, int render);
 static void scanline0_callback(int param);
 
 
-
-/*************************************
- *
- *  Video startup
- *
- *************************************/
 
 static VIDEO_START( common )
 {
@@ -169,12 +161,6 @@ VIDEO_START( midzunit )
 
 
 
-/*************************************
- *
- *  Banked graphics ROM access
- *
- *************************************/
-
 READ16_HANDLER( midyunit_gfxrom_r )
 {
 	offset *= 2;
@@ -186,12 +172,6 @@ READ16_HANDLER( midyunit_gfxrom_r )
 }
 
 
-
-/*************************************
- *
- *  Video/color RAM read/write
- *
- *************************************/
 
 WRITE16_HANDLER( midyunit_vram_w )
 {
@@ -224,12 +204,6 @@ READ16_HANDLER( midyunit_vram_r )
 
 
 
-/*************************************
- *
- *  Shift register read/write
- *
- *************************************/
-
 void midyunit_to_shiftreg(UINT32 address, UINT16 *shiftreg)
 {
 	memcpy(shiftreg, &local_videoram[address >> 3], 2 * 512 * sizeof(UINT16));
@@ -243,27 +217,19 @@ void midyunit_from_shiftreg(UINT32 address, UINT16 *shiftreg)
 
 
 
-/*************************************
- *
- *  Y/Z-unit control register
- *
- *************************************/
-
 WRITE16_HANDLER( midyunit_control_w )
 {
 	/*
-     * Narc system register
-     * ------------------
-     *
-     *   | Bit              | Use
-     * --+-FEDCBA9876543210-+------------
-     *   | xxxxxxxx-------- |   7 segment led on CPU board
-     *   | --------xx------ |   CMOS page
-     *   | ----------x----- | - OBJ PAL RAM select
-     *   | -----------x---- | - autoerase enable
-     *   | ---------------- | - watchdog
-     *
-     */
+	 * Narc system register
+	 *
+	 *   | Bit              | Use
+	 * --+-FEDCBA9876543210-+------------
+	 *   | xxxxxxxx-------- |   7 segment led on CPU board
+	 *   | --------xx------ |   CMOS page
+	 *   | ----------x----- | - OBJ PAL RAM select
+	 *   | -----------x---- | - autoerase enable
+	 *   | ---------------- | - watchdog
+	 */
 
 	if (ACCESSING_LSB)
 	{
@@ -284,7 +250,7 @@ WRITE16_HANDLER( midyunit_control_w )
 			autoerase_enable = 0;
 		}
 
-		/* handle autoerase enable (bit 4)  */
+		/* handle autoerase enable (bit 4) */
 		else
 		{
 			if (!autoerase_enable)
@@ -298,12 +264,6 @@ WRITE16_HANDLER( midyunit_control_w )
 }
 
 
-
-/*************************************
- *
- *  Palette handlers
- *
- *************************************/
 
 WRITE16_HANDLER( midyunit_paletteram_w )
 {
@@ -325,13 +285,6 @@ WRITE16_HANDLER( midyunit_paletteram_w )
 
 
 
-/*************************************
- *
- *  DMA drawing routines
- *
- *************************************/
-
-/*** constant definitions ***/
 #define	PIXEL_SKIP		0
 #define PIXEL_COLOR		1
 #define PIXEL_COPY		2
@@ -343,7 +296,6 @@ WRITE16_HANDLER( midyunit_paletteram_w )
 typedef void (*dma_draw_func)(void);
 
 
-/*** core blitter routine macro ***/
 #define DMA_DRAW_FUNC_BODY(name, xflip, zero, nonzero)				 			\
 {																				\
 	int height = dma_state.height;												\
@@ -416,19 +368,16 @@ typedef void (*dma_draw_func)(void);
 	}																			\
 }
 
-/*** slightly simplified one for most blitters ***/
 #define DMA_DRAW_FUNC(name, xflip, zero, nonzero)						\
 static void name(void)													\
 {																		\
 	DMA_DRAW_FUNC_BODY(name, xflip, zero, nonzero)						\
 }
 
-/*** empty blitter ***/
 static void dma_draw_none(void)
 {
 }
 
-/*** super macro for declaring an entire blitter family ***/
 #define DECLARE_BLITTER_SET(prefix)										\
 DMA_DRAW_FUNC(prefix##_p0,      XFLIP_NO,  PIXEL_COPY,  PIXEL_SKIP)		\
 DMA_DRAW_FUNC(prefix##_p1,      XFLIP_NO,  PIXEL_SKIP,  PIXEL_COPY)		\
@@ -467,16 +416,9 @@ static dma_draw_func prefix[32] =																				\
 #include "midyblit.c"
 #endif
 
-/*** blitter family declarations ***/
 DECLARE_BLITTER_SET(dma_draw)
 
 
-
-/*************************************
- *
- *  DMA finished callback
- *
- *************************************/
 
 static int temp_irq_callback(int irqline)
 {
@@ -498,12 +440,6 @@ static void dma_callback(int is_in_34010_context)
 }
 
 
-
-/*************************************
- *
- *  DMA reader
- *
- *************************************/
 
 READ16_HANDLER( midyunit_dma_r )
 {
@@ -540,15 +476,8 @@ READ16_HANDLER( midyunit_dma_r )
 
 
 
-/*************************************
- *
- *  DMA write handler
- *
- *************************************/
-
-/*
+/**
  * DMA registers
- * ------------------
  *
  *  Register | Bit              | Use
  * ----------+-FEDCBA9876543210-+------------
@@ -570,7 +499,6 @@ READ16_HANDLER( midyunit_dma_r )
  *     8     | xxxxxxxxxxxxxxxx | palette
  *     9     | xxxxxxxxxxxxxxxx | color
  */
-
 WRITE16_HANDLER( midyunit_dma_w )
 {
 	UINT32 gfxoffset;
@@ -692,12 +620,6 @@ WRITE16_HANDLER( midyunit_dma_w )
 
 
 
-/*************************************
- *
- *  Partial screen updater
- *
- *************************************/
-
 static void update_partial(int scanline, int render)
 {
 	/* force a partial refresh */
@@ -738,23 +660,11 @@ static void update_partial(int scanline, int render)
 
 
 
-/*************************************
- *
- *  34010 display address callback
- *
- *************************************/
-
 void midyunit_display_addr_changed(UINT32 offs, int rowbytes, int scanline)
 {
 }
 
 
-
-/*************************************
- *
- *  34010 interrupt callback
- *
- *************************************/
 
 void midyunit_display_interrupt(int scanline)
 {
@@ -762,12 +672,6 @@ void midyunit_display_interrupt(int scanline)
 }
 
 
-
-/*************************************
- *
- *  34010 I/O register kludge
- *
- *************************************/
 
 WRITE16_HANDLER( midyunit_io_register_w )
 {
@@ -785,12 +689,6 @@ WRITE16_HANDLER( midyunit_io_register_w )
 
 
 
-/*************************************
- *
- *  End-of-frame update
- *
- *************************************/
-
 VIDEO_EOF( midyunit )
 {
 	/* finish updating/autoerasing, even if we skipped a frame */
@@ -805,12 +703,6 @@ static void scanline0_callback(int param)
 }
 
 
-
-/*************************************
- *
- *  Core refresh routine
- *
- *************************************/
 
 VIDEO_UPDATE( midyunit )
 {

@@ -6,10 +6,6 @@
 #include "sound/custom.h"
 #include "streams.h"
 
-/******************************
-DAVE SOUND CHIP
-*******************************/
-
 #define DAVE_INT_SELECTABLE     0
 #define DAVE_INT_1KHZ_50HZ_TG	1
 #define DAVE_INT_1HZ 2
@@ -66,12 +62,16 @@ typedef struct DAVE
 	int	level[4];
 
 	/* these are used to force channels on/off */
-	/* if one of the or values is 0x0ff, this means
-	the volume will be forced on,else it is dependant on
-	the state of the wave */
+	/*
+	 * if one of the or values is 0x0ff, this means
+	 * the volume will be forced on,else it is dependant on
+	 * the state of the wave
+	 */
 	int level_or[8];
-	/* if one of the values is 0x00, this means the 
-	volume is forced off, else it is dependant on the wave */
+	/*
+	 * if one of the values is 0x00, this means the
+	 * volume is forced off, else it is dependant on the wave
+	 */
 	int level_and[8];
 
 	/* these are the current channel volumes in MAME form */

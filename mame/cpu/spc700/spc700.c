@@ -1,74 +1,59 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, Karl Stenerud
-/* ======================================================================== */
-/* =============================== COPYRIGHT ============================== */
-/* ======================================================================== */
 /*
-
-  Sony/Nintendo SPC700 CPU Emulator
-
-  The SPC700 is 6502-based at heart but contains a lot of the extended
-  opcodes of the Mitsubishi 770 and 7700 series 65xxx-based MCUs,  plus
-  a few special twists borrowed from the 68000.
-
-  It was designed by Sony's Ken Kutaragi, later the "father of the PlayStation".
-
-  Original emulation by Anthony Kruize and Lee Hammerton.
-  Substantially revised by R. Belmont.
-
-  Thanks to Anonymous, TRAC, Brad Martin, anomie, Blargg, and everyone
-  else on ZSNES Technical for probing the darker corners of the SNES
-  with test programs so we have a chance at getting things accurate.
-
-  MESS Bugzilla bugs:
-  - 804 ADC sets carry too late (FIXED)
-  - 805 ADDW/SUBW set V wrongly (FIXED)
-  - 806 BRK should modify PSW (FIXED)
-  - 807 DAA/DAS problem (FIXED)
-
-
-*/
-/* ======================================================================== */
-/* ================================= NOTES ================================ */
-/* ======================================================================== */
+ * COPYRIGHT
+ */
 /*
-
-snes mapped ports: f0-ff
-Address  Function Register  R/W  When Reset          Remarks
-
-00F0H     (test)            ---  ------             Installed in sound-CPU
-00F1H     Control            W   Control = "00-000"
-00F2H    Register Add.      R/W  Indeterminate      Installed in DSP
-00F3H    Register Data      R/W  Indeterminate      Installed in DSP
-00F4H    Port-0             R/W  Port0r = "00"      Installed in sound-CPU
-                                 Port0w = "00"
-00F5H    Port-1             R/W  Port1r = "00"      Installed in sound-CPU
-                                 Port1w = "00"
-00F6H    Port-2             R/W  Port2r = "00"      Installed in sound-CPU
-                                 Port2w = "00"
-00F7H    Port-3             R/W  Port3r = "00"      Installed in sound-CPU
-                                 Port3w = "00"
-00F8H    ------             ---  ----------         -------------------
-00F9H    ------             ---  ----------         -------------------
-00FAH    Timer-0             W   Indeterminate      Installed in sound-CPU
-00FBH    Timer-1             W   Indeterminate      Installed in sound-CPU
-00FCH    Timer-2             W   Indeterminate      Installed in sound-CPU
-00FDH    Counter-0           W   Indeterminate      Installed in sound-CPU
-00FEH    Counter-1           W   Indeterminate      Installed in sound-CPU
-00FFH    Counter-2           W   Indeterminate      Installed in sound-CPU
-
-*/
-/* ======================================================================== */
-/* ================================ INCLUDES ============================== */
-/* ======================================================================== */
+ * Sony/Nintendo SPC700 CPU Emulator
+ *
+ * The SPC700 is 6502-based at heart but contains a lot of the extended
+ * opcodes of the Mitsubishi 770 and 7700 series 65xxx-based MCUs,  plus
+ * a few special twists borrowed from the 68000.
+ *
+ * It was designed by Sony's Ken Kutaragi, later the "father of the PlayStation".
+ *
+ * Original emulation by Anthony Kruize and Lee Hammerton.
+ * Substantially revised by R. Belmont.
+ *
+ * Thanks to Anonymous, TRAC, Brad Martin, anomie, Blargg, and everyone
+ * else on ZSNES Technical for probing the darker corners of the SNES
+ * with test programs so we have a chance at getting things accurate.
+ *
+ * MESS Bugzilla bugs:
+ * - 804 ADC sets carry too late (FIXED)
+ * - 805 ADDW/SUBW set V wrongly (FIXED)
+ * - 806 BRK should modify PSW (FIXED)
+ * - 807 DAA/DAS problem (FIXED)
+ */
+/*
+ * snes mapped ports: f0-ff
+ * Address  Function Register  R/W  When Reset          Remarks
+ *
+ * 00F0H     (test)            ---  ------             Installed in sound-CPU
+ * 00F1H     Control            W   Control = "00-000"
+ * 00F2H    Register Add.      R/W  Indeterminate      Installed in DSP
+ * 00F3H    Register Data      R/W  Indeterminate      Installed in DSP
+ * 00F4H    Port-0             R/W  Port0r = "00"      Installed in sound-CPU
+ *                                  Port0w = "00"
+ * 00F5H    Port-1             R/W  Port1r = "00"      Installed in sound-CPU
+ *                                  Port1w = "00"
+ * 00F6H    Port-2             R/W  Port2r = "00"      Installed in sound-CPU
+ *                                  Port2w = "00"
+ * 00F7H    Port-3             R/W  Port3r = "00"      Installed in sound-CPU
+ *                                  Port3w = "00"
+ * 00F8H    ------             ---  ----------         -------------------
+ * 00F9H    ------             ---  ----------         -------------------
+ * 00FAH    Timer-0             W   Indeterminate      Installed in sound-CPU
+ * 00FBH    Timer-1             W   Indeterminate      Installed in sound-CPU
+ * 00FCH    Timer-2             W   Indeterminate      Installed in sound-CPU
+ * 00FDH    Counter-0           W   Indeterminate      Installed in sound-CPU
+ * 00FEH    Counter-1           W   Indeterminate      Installed in sound-CPU
+ * 00FFH    Counter-2           W   Indeterminate      Installed in sound-CPU
+ */
 
 #include <limits.h>
 #include "spc700.h"
 #include "debugger.h"
-
-/* ======================================================================== */
-/* ==================== ARCHITECTURE-DEPENDANT DEFINES ==================== */
-/* ======================================================================== */
 
 /* Fallback on static if we don't have inline */
 #ifndef INLINE
@@ -98,10 +83,6 @@ INLINE int MAKE_INT_8(int A) {return (A & 0x80) ? A | ~0xff : A & 0xff;}
 
 
 
-/* ======================================================================== */
-/* =============================== PROTOTYPES ============================= */
-/* ======================================================================== */
-
 /* CPU Structure */
 typedef struct
 {
@@ -129,10 +110,6 @@ typedef struct
 
 
 
-/* ======================================================================== */
-/* ================================= DATA ================================= */
-/* ======================================================================== */
-
 /* Our CPU structure */
 static spc700i_cpu_struct spc700i_cpu = {0};
 
@@ -159,10 +136,6 @@ static unsigned char spc700_window_layout[] = {
 	25,13,55, 9, /* memory #2 window (right, lower middle) */
 	 0,23,80, 1, /* command line window (bottom rows) */
 };
-
-/* ======================================================================== */
-/* ============================ GENERAL DEFINES =========================== */
-/* ======================================================================== */
 
 /* Bits */
 #define BIT_0		0x01
@@ -246,10 +219,6 @@ static unsigned char spc700_window_layout[] = {
 #define STOP_LEVEL_SLEEP	2
 
 
-/* ======================================================================== */
-/* ============================ GENERAL MACROS ============================ */
-/* ======================================================================== */
-
 /* Codition code tests */
 #define COND_CC()	(!(FLAG_C&0x100))	/* Carry Clear */
 #define COND_CS()	(FLAG_C&0x100)		/* Carry Set */
@@ -271,10 +240,6 @@ static unsigned char spc700_window_layout[] = {
 
 #define NZFLAG_16(A) (((A)&0x7f) | (((A)>>1)&0x40) | (((A)>>8)&0xff))
 #define CFLAG_16(A)  ((A)>>8)
-
-/* ======================================================================== */
-/* ============================ UTILITY MACROS ============================ */
-/* ======================================================================== */
 
 /* Use up clock cycles */
 #define CLK(A) CLOCKS -= (A)
@@ -438,7 +403,9 @@ INLINE void write_16_direct(uint address, uint value)
 #define OPER_16_XII()	read_16_XI(EA_XII())
 #define OPER_16_YI()	read_16_YI(EA_YI())
 
-/* Effective Address Caluclations */
+/**
+ * Effective Address Caluclations
+ */
 INLINE uint EA_IMM(void)   {return REG_PC++;}
 INLINE uint EA_IMM16(void) {REG_PC += 2; return REG_PC-2;}
 INLINE uint EA_ABS(void)   {return OPER_16_IMM();}
@@ -457,7 +424,9 @@ INLINE uint EA_YI(void)    {return REG_Y;}
 
 
 
-/* Change the Program Counter */
+/**
+ * Change the Program Counter
+ */
 INLINE void JUMP(uint address)
 {
 	REG_PC = address;
@@ -513,7 +482,9 @@ INLINE void SET_REG_YA(uint value)
 
 INLINE void SET_FLAG_I(uint value);
 
-/* Set the Process Status Register */
+/**
+ * Set the Process Status Register
+ */
 INLINE void SET_REG_P(uint value)
 {
 	FLAG_N = (value & 0x80);
@@ -526,7 +497,9 @@ INLINE void SET_REG_P(uint value)
 	SET_FLAG_I(value);
 }
 
-/* Push/Pull data to/from the stack */
+/**
+ * Push/Pull data to/from the stack
+ */
 INLINE void PUSH_8(uint value)
 {
 	write_8_STK(REG_S+STACK_PAGE, value);
@@ -577,10 +550,6 @@ INLINE void SET_FLAG_I(uint value)
 	FLAG_I = value & IFLAG_SET;
 	CHECK_IRQ();
 }
-
-/* ======================================================================== */
-/* =========================== OPERATION MACROS =========================== */
-/* ======================================================================== */
 
 #define SUBOP_ADC(A, B)						\
 	spc_int16 = (A) + (B) + CFLAG_AS_1();			\
@@ -1262,10 +1231,6 @@ INLINE void SET_FLAG_I(uint value)
 			CLK(BCLK)
 
 
-/* ======================================================================== */
-/* ================================= API ================================== */
-/* ======================================================================== */
-
 void spc700_init(int index, int clock, const void *config, int (*irqcallback)(int))
 {
 	INT_ACK = irqcallback;
@@ -1290,14 +1255,18 @@ void spc700_reset(void)
 	JUMP(read_16_VEC(VECTOR_RST));
 }
 
-/* Exit and clean up */
+/**
+ * Exit and clean up
+ */
 void spc700_exit(void)
 {
 	/* nothing to do yet */
 }
 
 
-/* Get the current CPU context */
+/**
+ * Get the current CPU context
+ */
 unsigned spc700_get_context(void *dst_context)
 {
 	if(dst_context)
@@ -1310,7 +1279,9 @@ static void spc700_get_context_mame(void *dst_context)
 	spc700_get_context(dst_context);
 }
 
-/* Set the current CPU context */
+/**
+ * Set the current CPU context
+ */
 void spc700_set_context(void *src_context)
 {
 	if(src_context)
@@ -1320,31 +1291,41 @@ void spc700_set_context(void *src_context)
 	}
 }
 
-/* Get the current Program Counter */
+/**
+ * Get the current Program Counter
+ */
 unsigned spc700_get_pc(void)
 {
 	return REG_PC;
 }
 
-/* Set the Program Counter */
+/**
+ * Set the Program Counter
+ */
 void spc700_set_pc(unsigned val)
 {
 	JUMP(val);
 }
 
-/* Get the current Stack Pointer */
+/**
+ * Get the current Stack Pointer
+ */
 unsigned spc700_get_sp(void)
 {
 	return REG_S + STACK_PAGE;
 }
 
-/* Set the Stack Pointer */
+/**
+ * Set the Stack Pointer
+ */
 void spc700_set_sp(unsigned val)
 {
 	REG_S = MAKE_UINT_8(val);
 }
 
-/* Assert or clear the NMI line of the CPU */
+/**
+ * Assert or clear the NMI line of the CPU
+ */
 void spc700_set_nmi_line(int state)
 {
 #if !SPC700_OPTIMIZE_SNES
@@ -1361,7 +1342,9 @@ void spc700_set_nmi_line(int state)
 #endif /* SPC700_OPTIMIZE_SNES */
 }
 
-/* Assert or clear the IRQ line of the CPU */
+/**
+ * Assert or clear the IRQ line of the CPU
+ */
 void spc700_set_irq_line(int line, int state)
 {
 #if !SPC700_OPTIMIZE_SNES
@@ -1370,18 +1353,24 @@ void spc700_set_irq_line(int line, int state)
 #endif /* SPC700_OPTIMIZE_SNES */
 }
 
-/* Set the callback that is called when servicing an interrupt */
+/**
+ * Set the callback that is called when servicing an interrupt
+ */
 void spc700_set_irq_callback(int (*callback)(int))
 {
 	INT_ACK = callback;
 }
 
-/* Save the current CPU state to disk */
+/**
+ * Save the current CPU state to disk
+ */
 void spc700_state_save(void *file)
 {
 }
 
-/* Load a CPU state from disk */
+/**
+ * Load a CPU state from disk
+ */
 void spc700_state_load(void *file)
 {
 }
@@ -1390,7 +1379,9 @@ void spc700_state_load(void *file)
 #ifdef MAME_DEBUG
 #include "spc700ds.h"
 #endif
-/* Disassemble an instruction */
+/**
+ * Disassemble an instruction
+ */
 unsigned spc700_dasm(char *buffer, unsigned pc)
 {
 #ifdef MAME_DEBUG
@@ -1401,7 +1392,9 @@ unsigned spc700_dasm(char *buffer, unsigned pc)
 }
 
 
-/* Disassemble an instruction */
+/**
+ * Disassemble an instruction
+ */
 static offs_t mame_spc700_dasm(char *buffer, offs_t pc)
 {
 #ifdef MAME_DEBUG
@@ -1412,7 +1405,9 @@ static offs_t mame_spc700_dasm(char *buffer, offs_t pc)
 }
 
 
-/* Execute instructions for <clocks> cycles */
+/**
+ * Execute instructions for <clocks> cycles
+ */
 int spc700_execute(int clocks)
 {
 	CLOCKS = CPU_STOPPED ? 0 : clocks;
@@ -1686,15 +1681,11 @@ int spc700_execute(int clocks)
 }
 
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void spc700_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + 0:				spc700_set_irq_line(0, info->i);		break;
 		case CPUINFO_INT_INPUT_STATE + INPUT_LINE_NMI:	spc700_set_nmi_line(info->i);			break;
 
@@ -1711,10 +1702,6 @@ static void spc700_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void spc700_get_info(UINT32 state, union cpuinfo *info)
 {
 	uint p = ((spc700i_cpu.flag_n & 0x80)			|
@@ -1728,7 +1715,7 @@ void spc700_get_info(UINT32 state, union cpuinfo *info)
 
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(spc700i_cpu);			break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 1;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -1762,7 +1749,7 @@ void spc700_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + SPC700_X:			info->i = REG_X;						break;
 		case CPUINFO_INT_REGISTER + SPC700_Y:			info->i = REG_Y;						break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = spc700_set_info;		break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = spc700_get_context_mame;	break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = spc700_set_context;	break;
@@ -1776,7 +1763,7 @@ void spc700_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = spc700_register_layout;		break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = spc700_window_layout;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "SPC700"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Sony SPC700"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;
@@ -1805,6 +1792,3 @@ void spc700_get_info(UINT32 state, union cpuinfo *info)
 }
 
 
-/* ======================================================================== */
-/* ============================== END OF FILE ============================= */
-/* ======================================================================== */

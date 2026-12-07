@@ -1,39 +1,37 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail, David Graves
-/****************************************************************************
-
-    Super Chase                         (c) 1992 Taito
-
-    Driver by Bryan McPhail & David Graves.
-
-    Board Info:
-
-        CPU board:
-        68000
-        68020
-        TC0570SPC (Taito custom)
-        TC0470LIN (Taito custom)
-        TC0510NIO (Taito custom)
-        TC0480SCP (Taito custom)
-        TC0650FDA (Taito custom)
-        ADC0809CCN
-
-        X2=26.686MHz
-        X1=40MHz
-        X3=32MHz
-
-        Sound board:
-        68000
-        68681
-        MB8421 (x2)
-        MB87078
-        Ensoniq 5510
-        Ensoniq 5505
-
-    (Acknowledgments and thanks to Richard Bush and the Raine team
-    for their preliminary Super Chase driver.)
-
-***************************************************************************/
+/*
+ * Super Chase                         (c) 1992 Taito
+ *
+ * Driver by Bryan McPhail & David Graves.
+ *
+ * Board Info:
+ *
+ *     CPU board:
+ *     68000
+ *     68020
+ *     TC0570SPC (Taito custom)
+ *     TC0470LIN (Taito custom)
+ *     TC0510NIO (Taito custom)
+ *     TC0480SCP (Taito custom)
+ *     TC0650FDA (Taito custom)
+ *     ADC0809CCN
+ *
+ *     X2=26.686MHz
+ *     X1=40MHz
+ *     X3=32MHz
+ *
+ *     Sound board:
+ *     68000
+ *     68681
+ *     MB8421 (x2)
+ *     MB87078
+ *     Ensoniq 5510
+ *     Ensoniq 5505
+ *
+ * (Acknowledgments and thanks to Richard Bush and the Raine team
+ * for their preliminary Super Chase driver.)
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -52,8 +50,6 @@ static UINT32 *shared_ram;
 static UINT16 *sound_ram;
 
 static int steer=0;
-
-/*********************************************************************/
 
 static READ16_HANDLER( shared_ram_r )
 {
@@ -79,13 +75,13 @@ static WRITE16_HANDLER( shared_ram_w )
 static WRITE32_HANDLER( cpua_ctrl_w )
 {
 	/*
-    CPUA writes 0x00, 22, 72, f2 in that order.
-    f2 seems to be the standard in-game value.
-    ..x...x.
-    .xxx..x.
-    xxxx..x.
-    is there an irq enable in the top nibble?
-    */
+	 * CPUA writes 0x00, 22, 72, f2 in that order.
+	 * f2 seems to be the standard in-game value.
+	 * ..x...x.
+	 * .xxx..x.
+	 * xxxx..x.
+	 * is there an irq enable in the top nibble?
+	 */
 
 	if (ACCESSING_MSB)
 	{
@@ -210,16 +206,14 @@ static READ32_HANDLER( superchs_stick_r )
 
 static WRITE32_HANDLER( superchs_stick_w )
 {
-	/* This is guess work - the interrupts are in groups of 4, with each writing to a
-        different byte in this long word before the RTE.  I assume all but the last
-        (top) byte cause an IRQ with the final one being an ACK.  (Total guess but it works). */
+	/*
+	 * This is guess work - the interrupts are in groups of 4, with each writing to a
+	 *  different byte in this long word before the RTE.  I assume all but the last
+	 *  (top) byte cause an IRQ with the final one being an ACK.  (Total guess but it works).
+	 */
 	if (mem_mask!=0x00ffffff)
 		cpunum_set_input_line(0,3,HOLD_LINE);
 }
-
-/***********************************************************
-             MEMORY STRUCTURES
-***********************************************************/
 
 static ADDRESS_MAP_START( superchs_readmem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA32_ROM)
@@ -263,8 +257,6 @@ static ADDRESS_MAP_START( superchs_cpub_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xa00000, 0xa001ff) AM_WRITE(MWA16_RAM)	/* Extra road control?? */
 ADDRESS_MAP_END
 
-/******************************************************************************/
-
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x140000, 0x140fff) AM_READ(f3_68000_share_r)
@@ -286,8 +278,6 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xc00000, 0xcfffff) AM_WRITE(MWA16_ROM)
 	AM_RANGE(0xff8000, 0xffffff) AM_WRITE(MWA16_RAM)
 ADDRESS_MAP_END
-
-/***********************************************************/
 
 INPUT_PORTS_START( superchs )
 	PORT_START      /* IN0 */
@@ -347,10 +337,6 @@ INPUT_PORTS_START( superchs )
 	PORT_DIPSETTING(    0x00, "Analogue" )
 INPUT_PORTS_END
 
-/***********************************************************
-                GFX DECODING
-**********************************************************/
-
 static const gfx_layout tile16x16_layout =
 {
 	16,16,	/* 16*16 sprites */
@@ -381,10 +367,6 @@ static const gfx_decode superchs_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-
-/***********************************************************
-                 MACHINE DRIVERS
-***********************************************************/
 
 static MACHINE_RESET( superchs )
 {
@@ -484,8 +466,6 @@ static MACHINE_DRIVER_START( superchs )
 	MDRV_SOUND_ROUTE(0, "left", 1.0)
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
 MACHINE_DRIVER_END
-
-/***************************************************************************/
 
 ROM_START( superchs )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )	/* 1024K for 68020 code (CPU A) */

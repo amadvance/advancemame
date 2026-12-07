@@ -1,127 +1,119 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina
-/************************************************************************
- See See Find Out [Icarus 1999]
- Pang Pang Car [Icarus 1999]
-
- driver by
-  Tomasz Slanina  analog[at]op.pl
-
-TODO:
- - move PS7500 stuff to machine/ps7500.c
- - 24c01 eeprom (IOLINES)
- - timing
- - unknown reads/writes
- - sound envelopes and filters
- - Pang Pang Car music requires the undumped QS1000 internal program ROM
-
-*************************************************************************************************************
-
-See See Find Out
-Icarus, 1999
-
-PCB Layout
-----------
-
-ARIAMEDIA M/B Rev 1.0
-|--------------------------------------|
-|          B.U29          C.U12        |
-|      A.U28     *     *     D.U13     |
-|                               1008S-1|
-|                    |------|          |
-|    KM416C1204      |QS1000|   E.U14  |
-|J       KM416C1204  |------| |--------|
-|A                     24MHz  |DU2  DU3|
-|M     |---------|            |        |
-|M     |CL-PS7500|  |------|  |DU5  DU6|
-|A     |         |  |QL2003|  |--------|
-|      |         |  |      | 24C01A.U36|
-|      |         |  |------|           |
-|      |---------|          14.31818MHz|
-|            54MHz  |------|           |
-|                   |PRIME |           |
-|                   |------|   DIPSW(8)|
-|--------------------------------------|
-
-Notes:
-
-      Chips:
-         QS1000: QDSP QS1000 AdMOS 9638R, Wavetable Audio chip, clock input of 24.000MHz (QFP100)
-                 see http://www.hwass.co.kr/product.htm for more info on QS100x chips.
-          PRIME: LGS Prime 3C 9930R, clock input of 14.31818MHz (QFP100)
-         QL2003: QuickLogic QL2003-XPL84C 0003BA FPGA (PLCC84)
-      CL-PS7500: Cirrus Logic CL-PS7500FE-56QC-A 84903-951BD ARM 9843J
-                 clock input of 54.000MHz, ARM710C; ARM7-core CPU (QFP240)
-     KM416C1204: Samsung KM416C1204CJ-5 2M x8 DRAM (SOJ42)
-              *: Unpopulated DIP32 socket
-
-      ROMs:
-           24C010A: Amtel 24C01A (128bytes x8Bit Serial EEPROM, DIP8)
-        A, B, C, D: TMS27C040 512K x8 EPROM (DIP32)
-                 E: ST M27C512 64K x8 EPROM (DIP28)
-           1008S-1: HWASS 1008S-1 Wavetable Audio Samples chip, 1M x8 MaskROM (SOP32)
-         DU2, DU3,: Samsung KM29W32000AT 32MBit NAND Flash 3.3V Serial EEPROM (TSOP44)
-         DU5, DU6   These ROMs are mounted on a small plug-in daughterboard. There are additional
-                    mounting pads for 4 more of these ROMs but they're not populated.
-
-
-**************************************************************************************************************
-
-Pong Pong Car
-Icarus, 1999
-
-This game runs on hardware that is similar to that used on 'See See Find Out'
-The game is a rip-off of RallyX
-
-PCB Layout
-----------
-
-|--------------------------------------|
-|    KM416C1204                        |
-|    KM416C1204    U24  U25  U26*  U27*|
-|  DA1311A                             |
-|  DA1311A        |---------|54MHz     |
-|  4558           |CL-PS7500| LED      |
-|J                |         | |--------|
-|A                |         | |DU2  DU3|
-|M                |         | |        |
-|M EL2386       @ |---------| |DU5  DU6|
-|A       &                    |--------|
-|                                      |
-|  7660             |------|           |
-|                   |PRIME |14.31818MHz|
-|                   |------|           |
-| NASN9289  XILINX                     |
-| QS1000    XCS10    MAX232    DIPSW(8)|
-|  24MHz     #   7705                  |
-|--------------------|DB9|-------------|
-                     |---|
-Notes:
-      Chips:
-         QS1000: QDSP QS1000 AdMOS 9638R, Wavetable Audio chip, clock input of 24.000MHz (QFP100)
-                 see http://www.hwass.co.kr/product.htm for more info on QS100x chips.
-          PRIME: LGS Prime 3C 9849R, clock input of 14.31818MHz (QFP100)
-   XILINX XCS10: Xilinx Spartan XCS10 FPGA (QFP144)
-      CL-PS7500: Cirrus Logic CL-PS7500FE-56QC-A 84877-951BD ARM 9843J
-                 clock input of 54.000MHz, ARM710C; ARM7-core CPU (QFP240)
-     KM416C1204: Samsung KM416C1204CJ-5 2M x8 DRAM (SOJ42)
-           7705: Reset/Watchdog IC (SOIC8)
-           7660: DC-DC Voltage Convertor (SOIC8)
-         EL2386: Elantec Semiconductor 250MHz Triple Current Feedback Op Amp with Disable (SOIC16)
-              *: Unpopulated DIP32 sockets
-              &: Unpopulated location for QFP100 IC
-              #: Unpopulated location for SOJ42 RAM
-              @: Unpopulated location for OSC1
-
-      ROMs:
-          U24, U25: AMD 29F040B 512k x8 FlashROM (DIP32)
-          NASN9289: Re-badged SOP32 ROM. Should be compatible with existing QS100x Wavetable Audio Sample ROMs,
-                    Dumped as 1M x8 SOP32 MaskROM
-         DU2, DU3,: Samsung KM29N32000TS 32MBit NAND Flash 3.3V Serial EEPROM (TSOP44)
-         DU5, DU6   These ROMs are mounted on a small plug-in daughterboard. There are additional
-                    mounting pads for 4 more of these ROMs but they're not populated.
-
-*/
+/*
+ *  See See Find Out [Icarus 1999]
+ *  Pang Pang Car [Icarus 1999]
+ *
+ *  driver by
+ *   Tomasz Slanina  analog[at]op.pl
+ *
+ * TODO:
+ *  - move PS7500 stuff to machine/ps7500.c
+ *  - 24c01 eeprom (IOLINES)
+ *  - timing
+ *  - unknown reads/writes
+ *  - sound envelopes and filters
+ *  - Pang Pang Car music requires the undumped QS1000 internal program ROM
+ *
+ * See See Find Out
+ * Icarus, 1999
+ *
+ * PCB Layout
+ *
+ * ARIAMEDIA M/B Rev 1.0
+ * |--------------------------------------|
+ * |          B.U29          C.U12        |
+ * |      A.U28     *     *     D.U13     |
+ * |                               1008S-1|
+ * |                    |------|          |
+ * |    KM416C1204      |QS1000|   E.U14  |
+ * |J       KM416C1204  |------| |--------|
+ * |A                     24MHz  |DU2  DU3|
+ * |M     |---------|            |        |
+ * |M     |CL-PS7500|  |------|  |DU5  DU6|
+ * |A     |         |  |QL2003|  |--------|
+ * |      |         |  |      | 24C01A.U36|
+ * |      |         |  |------|           |
+ * |      |---------|          14.31818MHz|
+ * |            54MHz  |------|           |
+ * |                   |PRIME |           |
+ * |                   |------|   DIPSW(8)|
+ * |--------------------------------------|
+ *
+ * Notes:
+ *
+ *       Chips:
+ *          QS1000: QDSP QS1000 AdMOS 9638R, Wavetable Audio chip, clock input of 24.000MHz (QFP100)
+ *                  see http://www.hwass.co.kr/product.htm for more info on QS100x chips.
+ *           PRIME: LGS Prime 3C 9930R, clock input of 14.31818MHz (QFP100)
+ *          QL2003: QuickLogic QL2003-XPL84C 0003BA FPGA (PLCC84)
+ *       CL-PS7500: Cirrus Logic CL-PS7500FE-56QC-A 84903-951BD ARM 9843J
+ *                  clock input of 54.000MHz, ARM710C; ARM7-core CPU (QFP240)
+ *      KM416C1204: Samsung KM416C1204CJ-5 2M x8 DRAM (SOJ42)
+ *               *: Unpopulated DIP32 socket
+ *
+ *       ROMs:
+ *            24C010A: Amtel 24C01A (128bytes x8Bit Serial EEPROM, DIP8)
+ *         A, B, C, D: TMS27C040 512K x8 EPROM (DIP32)
+ *                  E: ST M27C512 64K x8 EPROM (DIP28)
+ *            1008S-1: HWASS 1008S-1 Wavetable Audio Samples chip, 1M x8 MaskROM (SOP32)
+ *          DU2, DU3,: Samsung KM29W32000AT 32MBit NAND Flash 3.3V Serial EEPROM (TSOP44)
+ *          DU5, DU6   These ROMs are mounted on a small plug-in daughterboard. There are additional
+ *                     mounting pads for 4 more of these ROMs but they're not populated.
+ *
+ * Pong Pong Car
+ * Icarus, 1999
+ *
+ * This game runs on hardware that is similar to that used on 'See See Find Out'
+ * The game is a rip-off of RallyX
+ *
+ * PCB Layout
+ *
+ * |--------------------------------------|
+ * |    KM416C1204                        |
+ * |    KM416C1204    U24  U25  U26*  U27*|
+ * |  DA1311A                             |
+ * |  DA1311A        |---------|54MHz     |
+ * |  4558           |CL-PS7500| LED      |
+ * |J                |         | |--------|
+ * |A                |         | |DU2  DU3|
+ * |M                |         | |        |
+ * |M EL2386       @ |---------| |DU5  DU6|
+ * |A       &                    |--------|
+ * |                                      |
+ * |  7660             |------|           |
+ * |                   |PRIME |14.31818MHz|
+ * |                   |------|           |
+ * | NASN9289  XILINX                     |
+ * | QS1000    XCS10    MAX232    DIPSW(8)|
+ * |  24MHz     #   7705                  |
+ * |--------------------|DB9|-------------|
+ *                      |---|
+ * Notes:
+ *       Chips:
+ *          QS1000: QDSP QS1000 AdMOS 9638R, Wavetable Audio chip, clock input of 24.000MHz (QFP100)
+ *                  see http://www.hwass.co.kr/product.htm for more info on QS100x chips.
+ *           PRIME: LGS Prime 3C 9849R, clock input of 14.31818MHz (QFP100)
+ *    XILINX XCS10: Xilinx Spartan XCS10 FPGA (QFP144)
+ *       CL-PS7500: Cirrus Logic CL-PS7500FE-56QC-A 84877-951BD ARM 9843J
+ *                  clock input of 54.000MHz, ARM710C; ARM7-core CPU (QFP240)
+ *      KM416C1204: Samsung KM416C1204CJ-5 2M x8 DRAM (SOJ42)
+ *            7705: Reset/Watchdog IC (SOIC8)
+ *            7660: DC-DC Voltage Convertor (SOIC8)
+ *          EL2386: Elantec Semiconductor 250MHz Triple Current Feedback Op Amp with Disable (SOIC16)
+ *               *: Unpopulated DIP32 sockets
+ *               &: Unpopulated location for QFP100 IC
+ *               #: Unpopulated location for SOJ42 RAM
+ *               @: Unpopulated location for OSC1
+ *
+ *       ROMs:
+ *           U24, U25: AMD 29F040B 512k x8 FlashROM (DIP32)
+ *           NASN9289: Re-badged SOP32 ROM. Should be compatible with existing QS100x Wavetable Audio Sample ROMs,
+ *                     Dumped as 1M x8 SOP32 MaskROM
+ *          DU2, DU3,: Samsung KM29N32000TS 32MBit NAND Flash 3.3V Serial EEPROM (TSOP44)
+ *          DU5, DU6   These ROMs are mounted on a small plug-in daughterboard. There are additional
+ *                     mounting pads for 4 more of these ROMs but they're not populated.
+ */
 
 #include "driver.h"
 #include "cpu/arm7/arm7core.h"
@@ -420,7 +412,7 @@ VIDEO_UPDATE(ssfindo)
 {
 	int s,x,y;
 
-	if( PS7500_IO[VIDCR]&0x20) //video DMA enabled
+	if( PS7500_IO[VIDCR]&0x20) /* video DMA enabled */
 	{
 		s=( (PS7500_IO[VIDINITA]&0x1fffffff)-0x10000000)/4;
 		if(s>=0 && s + 320 * 256 / 4 <= (flashType ? 0x1000000 : 0x2000000) / 4)
@@ -452,7 +444,7 @@ static WRITE32_HANDLER(FIFO_w)
 	if(!(data>>28))
 	{
 		palette_set_color(PS7500_FIFO[1]&0xff, data&0xff,(data>>8)&0xff,(data>>16)&0xff);
-		PS7500_FIFO[1]++; //autoinc
+		PS7500_FIFO[1]++; /* autoinc */
 	}
 }
 static void PS7500_Timer0_callback(int val)
@@ -539,7 +531,7 @@ static READ32_HANDLER(PS7500_IO_r)
 			return mame_rand();
 		break;
 
-		case IOLINES: //TODO: eeprom  24c01
+		case IOLINES: /* TODO: eeprom  24c01 */
 
 		if(flashType==1)
 			return 0;
@@ -552,7 +544,7 @@ static READ32_HANDLER(PS7500_IO_r)
 		case IRQRQA:
 			return (PS7500_IO[IRQSTA]&PS7500_IO[IRQMSKA])|0x80;
 
-		case IOCR: //TODO: nINT1, OD[n] p.81
+		case IOCR: /* TODO: nINT1, OD[n] p.81 */
 			return (input_port_0_r(0)&0x80)|0x34|3;
 
 		case VIDCR:
@@ -565,14 +557,14 @@ static READ32_HANDLER(PS7500_IO_r)
 		case IRQMSKA:
 		case VIDEND:
 		case VIDSTART:
-		case VIDINITA: //TODO: bits 29 ("equal") and 30 (last bit)  p.105
+		case VIDINITA: /* TODO: bits 29 ("equal") and 30 (last bit)  p.105 */
 
 			return PS7500_IO[offset];
 
-		//default:
-			//printf("ior %i @%x\n",offset,activecpu_get_pc());
+		/* default: */
+			/* printf("ior %i @%x\n",offset,activecpu_get_pc()); */
 	}
-	return mame_rand();//PS7500_IO[offset];
+	return mame_rand(); /* PS7500_IO[offset]; */
 }
 
 static WRITE32_HANDLER(PS7500_IO_w)
@@ -601,7 +593,7 @@ static WRITE32_HANDLER(PS7500_IO_w)
 			}
 			sound_rate();
 			break;
-		case IOLINES: //TODO: eeprom  24c01
+		case IOLINES: /* TODO: eeprom  24c01 */
 			PS7500_IO[offset]=data;
 				if(data&0xc0)
 					adrLatch=0;
@@ -632,7 +624,7 @@ static WRITE32_HANDLER(PS7500_IO_w)
 		case VIDEND:
 		case VIDSTART:
 			COMBINE_DATA(&PS7500_IO[offset]);
-			PS7500_IO[offset]&=0xfffffff0; // qword align
+			PS7500_IO[offset]&=0xfffffff0; /* qword align */
 		break;
 
 		case IOCR:
@@ -646,7 +638,7 @@ static WRITE32_HANDLER(PS7500_IO_w)
 		case T1high:
 		case T0high:
 		case VIDCR:
-		case VIDINITA: //TODO: bit 30 (last bit) p.105
+		case VIDINITA: /* TODO: bit 30 (last bit) p.105 */
 					COMBINE_DATA(&PS7500_IO[offset]);
 		break;
 
@@ -655,7 +647,7 @@ static WRITE32_HANDLER(PS7500_IO_w)
 
 static READ32_HANDLER(io_r)
 {
-	UINT16 *FLASH = (UINT16 *)memory_region(REGION_USER2); //16 bit - WORD access
+	UINT16 *FLASH = (UINT16 *)memory_region(REGION_USER2); /* 16 bit - WORD access */
 
 	int adr=flashAdr*0x200+(flashOffset);
 
@@ -663,7 +655,7 @@ static READ32_HANDLER(io_r)
 	switch(flashType)
 	{
 		case 0:
-			if(PS7500_IO[IOLINES]&1) //bit 0 of IOLINES  = flash select ( 5/6 or 3/2 )
+			if(PS7500_IO[IOLINES]&1) /* bit 0 of IOLINES  = flash select ( 5/6 or 3/2 ) */
 				adr+=0x400000;
 		break;
 
@@ -721,7 +713,7 @@ static ADDRESS_MAP_START( ssfindo_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x03012e60, 0x03012e67) AM_NOP
 	AM_RANGE(0x03012fe0, 0x03012fe3) AM_WRITE(debug_w)
 	AM_RANGE(0x03012ff0, 0x03012ff3) AM_NOP
-	AM_RANGE(0x03012ff4, 0x03012ff7) AM_WRITENOP AM_READ(ff4_r) //status flag ?
+	AM_RANGE(0x03012ff4, 0x03012ff7) AM_WRITENOP AM_READ(ff4_r) /* status flag ? */
 	AM_RANGE(0x03012ff8, 0x03012fff) AM_NOP
 	AM_RANGE(0x03240000, 0x03240003) AM_WRITENOP AM_READ(input_port_1_dword_r)
 	AM_RANGE(0x03241000, 0x03241003) AM_WRITENOP AM_READ(input_port_2_dword_r)
@@ -861,7 +853,7 @@ INPUT_PORTS_END
 static MACHINE_DRIVER_START( ssfindo )
 
 	/* basic machine hardware */
-	MDRV_CPU_ADD(ARM7, 54000000) // guess...
+	MDRV_CPU_ADD(ARM7, 54000000) /* guess... */
 	MDRV_CPU_PROGRAM_MAP(ssfindo_map,0)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
@@ -897,7 +889,7 @@ MACHINE_DRIVER_END
 static MACHINE_DRIVER_START( ppcar )
 
 	/* basic machine hardware */
-	MDRV_CPU_ADD(ARM7, 54000000) // guess...
+	MDRV_CPU_ADD(ARM7, 54000000) /* guess... */
 	MDRV_CPU_PROGRAM_MAP(ppcar_map,0)
 
 	MDRV_FRAMES_PER_SECOND(60)

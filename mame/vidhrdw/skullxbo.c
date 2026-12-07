@@ -1,22 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari Skull & Crossbones hardware
-
-****************************************************************************/
+/*
+ * Atari Skull & Crossbones hardware
+ */
 
 #include "driver.h"
 #include "machine/atarigen.h"
 #include "includes/skullxbo.h"
 
 
-
-/*************************************
- *
- *  Tilemap callbacks
- *
- *************************************/
 
 static void get_alpha_tile_info(int tile_index)
 {
@@ -38,12 +30,6 @@ static void get_playfield_tile_info(int tile_index)
 }
 
 
-
-/*************************************
- *
- *  Video system start
- *
- *************************************/
 
 VIDEO_START( skullxbo )
 {
@@ -104,12 +90,6 @@ VIDEO_START( skullxbo )
 
 
 
-/*************************************
- *
- *  Video data latch
- *
- *************************************/
-
 WRITE16_HANDLER( skullxbo_xscroll_w )
 {
 	/* combine data */
@@ -158,12 +138,6 @@ WRITE16_HANDLER( skullxbo_yscroll_w )
 
 
 
-/*************************************
- *
- *  Motion object bank handler
- *
- *************************************/
-
 WRITE16_HANDLER( skullxbo_mobmsb_w )
 {
 	force_partial_update(cpu_getscanline());
@@ -172,24 +146,12 @@ WRITE16_HANDLER( skullxbo_mobmsb_w )
 
 
 
-/*************************************
- *
- *  Playfield latch write handler
- *
- *************************************/
-
 WRITE16_HANDLER( skullxbo_playfieldlatch_w )
 {
 	atarigen_set_playfield_latch(data);
 }
 
 
-
-/*************************************
- *
- *  Periodic playfield updater
- *
- *************************************/
 
 void skullxbo_scanline_update(int scanline)
 {
@@ -236,12 +198,6 @@ void skullxbo_scanline_update(int scanline)
 
 
 
-/*************************************
- *
- *  Main refresh
- *
- *************************************/
-
 VIDEO_UPDATE( skullxbo )
 {
 	struct atarimo_rect_list rectlist;
@@ -261,33 +217,33 @@ VIDEO_UPDATE( skullxbo )
 			for (x = rectlist.rect->min_x; x <= rectlist.rect->max_x; x++)
 				if (mo[x])
 				{
-					/* verified from the GALs on the real PCB; equations follow
-
-                        --- O17 is an intermediate value
-                        O17=PFPIX3*PFPAL2S*PFPAL3S
-
-                        --- CRAM.A10 controls the high bit of the palette select; used for shadows
-                        CRAM.A10=BA11*CRAMD
-                            +!CRAMD*!LBPRI0*!LBPRI1*!O17*(LBPIX==1)*(ANPIX==0)
-                            +!CRAMD*LBPRI0*!LBPRI1*(LBPIX==1)*(ANPIX==0)*!PFPAL3S
-                            +!CRAMD*LBPRI1*(LBPIX==1)*(ANPIX==0)*!PFPAL2S*!PFPAL3S
-                            +!CRAMD*!PFPIX3*(LBPIX==1)*(ANPIX==0)
-
-                        --- SA and SB are the mux select lines:
-                        ---     0 = motion objects
-                        ---     1 = playfield
-                        ---     2 = alpha
-                        ---     3 = color RAM access from CPU
-                        !SA=!CRAMD*(ANPIX!=0)
-                            +!CRAMD*!LBPRI0*!LBPRI1*!O17*(LBPIX!=1)*(LBPIX!=0)
-                            +!CRAMD*LBPRI0*!LBPRI1*(LBPIX!=1)*(LBPIX!=0)*!PFPAL3S
-                            +!CRAMD*LBPRI1*(LBPIX!=1)*(LBPIX!=0)*!PFPAL2S*!PFPAL3S
-                            +!CRAMD*!PFPIX3*(LBPIX!=1)*(LBPIX!=0)
-
-                        !SB=!CRAMD*(ANPIX==0)
-                            +!CRAMD*LBMISC*(LBPIX!=0)
-
-                    */
+					/*
+					 * verified from the GALs on the real PCB; equations follow
+					 *
+					 *  --- O17 is an intermediate value
+					 *  O17=PFPIX3*PFPAL2S*PFPAL3S
+					 *
+					 *  --- CRAM.A10 controls the high bit of the palette select; used for shadows
+					 *  CRAM.A10=BA11*CRAMD
+					 *      +!CRAMD*!LBPRI0*!LBPRI1*!O17*(LBPIX==1)*(ANPIX==0)
+					 *      +!CRAMD*LBPRI0*!LBPRI1*(LBPIX==1)*(ANPIX==0)*!PFPAL3S
+					 *      +!CRAMD*LBPRI1*(LBPIX==1)*(ANPIX==0)*!PFPAL2S*!PFPAL3S
+					 *      +!CRAMD*!PFPIX3*(LBPIX==1)*(ANPIX==0)
+					 *
+					 *  --- SA and SB are the mux select lines:
+					 *  ---     0 = motion objects
+					 *  ---     1 = playfield
+					 *  ---     2 = alpha
+					 *  ---     3 = color RAM access from CPU
+					 *  !SA=!CRAMD*(ANPIX!=0)
+					 *      +!CRAMD*!LBPRI0*!LBPRI1*!O17*(LBPIX!=1)*(LBPIX!=0)
+					 *      +!CRAMD*LBPRI0*!LBPRI1*(LBPIX!=1)*(LBPIX!=0)*!PFPAL3S
+					 *      +!CRAMD*LBPRI1*(LBPIX!=1)*(LBPIX!=0)*!PFPAL2S*!PFPAL3S
+					 *      +!CRAMD*!PFPIX3*(LBPIX!=1)*(LBPIX!=0)
+					 *
+					 *  !SB=!CRAMD*(ANPIX==0)
+					 *      +!CRAMD*LBMISC*(LBPIX!=0)
+					 */
 					int mopriority = mo[x] >> ATARIMO_PRIORITY_SHIFT;
 					int mopix = mo[x] & 0x1f;
 					int pfcolor = (pf[x] >> 4) & 0x0f;

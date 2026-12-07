@@ -1,8 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Karl Stenerud
-/* ======================================================================== */
-/* ========================= LICENSING & COPYRIGHT ======================== */
-/* ======================================================================== */
+/*
+ * LICENSING & COPYRIGHT
+ */
 /*
  *                                  MUSASHI
  *                                Version 3.3
@@ -16,10 +16,6 @@
 
 
 
-/* ======================================================================== */
-/* ================================ INCLUDES ============================== */
-/* ======================================================================== */
-
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -28,10 +24,6 @@
 #ifndef DECL_SPEC
 #define DECL_SPEC
 #endif
-
-/* ======================================================================== */
-/* ============================ GENERAL DEFINES =========================== */
-/* ======================================================================== */
 
 /* unsigned int and int must be at least 32 bits wide */
 #undef uint
@@ -127,10 +119,6 @@
 #endif
 
 
-/* ======================================================================== */
-/* =============================== PROTOTYPES ============================= */
-/* ======================================================================== */
-
 /* Read data at the PC and increment PC */
 uint  read_imm_8(void);
 uint  read_imm_16(void);
@@ -181,10 +169,6 @@ typedef struct
 
 
 
-/* ======================================================================== */
-/* ================================= DATA ================================= */
-/* ======================================================================== */
-
 /* Opcode handler jump table */
 static void (*g_instruction_table[0x10000])(void);
 /* Flag if disassembler initialized */
@@ -227,10 +211,6 @@ static const char* g_cpcc[64] =
 	  "?",   "?",   "?",   "?",   "?",   "?",   "?",   "?"  /* 111 */
 };
 
-
-/* ======================================================================== */
-/* =========================== UTILITY FUNCTIONS ========================== */
-/* ======================================================================== */
 
 #define LIMIT_CPU_TYPES(ALLOWED_CPU_TYPES)	\
 	if(!(g_cpu_type & ALLOWED_CPU_TYPES))	\
@@ -300,7 +280,9 @@ static uint dasm_read_imm_32(uint advance)
 #define get_imm_str_u32() get_imm_str_u(2)
 
 
-/* 100% portable signed int generators */
+/**
+ * 100% portable signed int generators
+ */
 static int make_int_8(int value)
 {
 	return (value & 0x80) ? value | ~0xff : value & 0xff;
@@ -312,7 +294,9 @@ static int make_int_16(int value)
 }
 
 
-/* Get string representation of hex values */
+/**
+ * Get string representation of hex values
+ */
 static char* make_signed_hex_str_8(uint val)
 {
 	static char str[12];
@@ -362,7 +346,9 @@ static char* make_signed_hex_str_32(uint val)
 }
 
 
-/* make string of immediate value */
+/**
+ * Make string of immediate value
+ */
 static char* get_imm_str_s(uint size)
 {
 	static char str[15];
@@ -387,7 +373,9 @@ static char* get_imm_str_u(uint size)
 	return str;
 }
 
-/* Make string of effective address mode */
+/**
+ * Make string of effective address mode
+ */
 static char* get_ea_mode_str(uint instruction, uint size)
 {
 	static char b1[64];
@@ -430,7 +418,7 @@ static char* get_ea_mode_str(uint instruction, uint size)
 			sprintf(mode, "-(A%d)", instruction&7);
 			break;
 		case 0x28: case 0x29: case 0x2a: case 0x2b: case 0x2c: case 0x2d: case 0x2e: case 0x2f:
-		/* address register indirect with displacement*/
+		/* address register indirect with displacement */
 			sprintf(mode, "(%s,A%d)", make_signed_hex_str_16(read_imm_16()), instruction&7);
 			break;
 		case 0x30: case 0x31: case 0x32: case 0x33: case 0x34: case 0x35: case 0x36: case 0x37:
@@ -644,10 +632,8 @@ static char* get_ea_mode_str(uint instruction, uint size)
 
 
 
-/* ======================================================================== */
-/* ========================= INSTRUCTION HANDLERS ========================= */
-/* ======================================================================== */
-/* Instruction handler function names follow this convention:
+/**
+ * Instruction handler function names follow this convention:
  *
  * d68000_NAME_EXTENSIONS(void)
  * where NAME is the name of the opcode it handles and EXTENSIONS are any
@@ -658,7 +644,6 @@ static char* get_ea_mode_str(uint instruction, uint size)
  *                      size = byte
  *
  *   d68000_asr_s_8(): arithmetic shift right, static count, size = byte
- *
  *
  * Common extensions:
  * 8   : size = byte
@@ -681,7 +666,6 @@ static char* get_ea_mode_str(uint instruction, uint size)
  * aw  : absolute word
  * al  : absolute long
  */
-
 static void d68000_illegal(void)
 {
 	sprintf(g_dasm_str, "dc.w    $%04x; ILLEGAL", g_cpu_ir);
@@ -1255,11 +1239,12 @@ static void d68020_cas_32(void)
 
 static void d68020_cas2_16(void)
 {
-/* CAS2 Dc1:Dc2,Du1:Dc2:(Rn1):(Rn2)
-f e d c b a 9 8 7 6 5 4 3 2 1 0
- DARn1  0 0 0  Du1  0 0 0  Dc1
- DARn2  0 0 0  Du2  0 0 0  Dc2
-*/
+/*
+ * CAS2 Dc1:Dc2,Du1:Dc2:(Rn1):(Rn2)
+ * f e d c b a 9 8 7 6 5 4 3 2 1 0
+ *  DARn1  0 0 0  Du1  0 0 0  Dc1
+ *  DARn2  0 0 0  Du2  0 0 0  Dc2
+ */
 
 	uint extension;
 	LIMIT_CPU_TYPES(M68020_PLUS);
@@ -3027,28 +3012,25 @@ static void d68020_unpk_mm(void)
 
 
 
-/* ======================================================================== */
-/* ======================= INSTRUCTION TABLE BUILDER ====================== */
-/* ======================================================================== */
-
-/* EA Masks:
-800 = data register direct
-400 = address register direct
-200 = address register indirect
-100 = ARI postincrement
- 80 = ARI pre-decrement
- 40 = ARI displacement
- 20 = ARI index
- 10 = absolute short
-  8 = absolute long
-  4 = immediate / sr
-  2 = pc displacement
-  1 = pc idx
-*/
+/*
+ * EA Masks:
+ * 800 = data register direct
+ * 400 = address register direct
+ * 200 = address register indirect
+ * 100 = ARI postincrement
+ *  80 = ARI pre-decrement
+ *  40 = ARI displacement
+ *  20 = ARI index
+ *  10 = absolute short
+ *   8 = absolute long
+ *   4 = immediate / sr
+ *   2 = pc displacement
+ *   1 = pc idx
+ */
 
 static opcode_struct g_opcode_info[] =
 {
-/*  opcode handler    mask    match   ea mask */
+/* opcode handler    mask    match   ea mask */
 	{d68000_1010         , 0xf000, 0xa000, 0x000},
 	{d68000_1111         , 0xf000, 0xf000, 0x000},
 	{d68000_abcd_rr      , 0xf1f8, 0xc100, 0x000},
@@ -3352,7 +3334,9 @@ static opcode_struct g_opcode_info[] =
 	{0, 0, 0, 0}
 };
 
-/* Check if opcode is using a valid ea mode */
+/**
+ * Check if opcode is using a valid ea mode
+ */
 static int valid_ea(uint opcode, uint mask)
 {
 	if(mask == 0)
@@ -3396,7 +3380,9 @@ static int valid_ea(uint opcode, uint mask)
 
 }
 
-/* Used by qsort */
+/**
+ * Used by qsort
+ */
 static int DECL_SPEC compare_nof_true_bits(const void *aptr, const void *bptr)
 {
 	uint a = ((const opcode_struct*)aptr)->mask;
@@ -3415,7 +3401,9 @@ static int DECL_SPEC compare_nof_true_bits(const void *aptr, const void *bptr)
 	return b - a; /* reversed to get greatest to least sorting */
 }
 
-/* build the opcode handler jump table */
+/**
+ * Build the opcode handler jump table
+ */
 static void build_opcode_table(void)
 {
 	uint i;
@@ -3456,11 +3444,9 @@ static void build_opcode_table(void)
 
 
 
-/* ======================================================================== */
-/* ================================= API ================================== */
-/* ======================================================================== */
-
-/* Disasemble one instruction at pc and store in str_buff */
+/**
+ * Disasemble one instruction at pc and store in str_buff
+ */
 unsigned int m68k_disassemble(char* str_buff, unsigned int pc, unsigned int cpu_type)
 {
 	if(!g_initialized)
@@ -3531,7 +3517,9 @@ unsigned int m68k_disassemble_raw(char* str_buff, unsigned int pc, unsigned char
 	return result;
 }
 
-/* Check if the instruction is a valid one */
+/**
+ * Check if the instruction is a valid one
+ */
 unsigned int m68k_is_valid_instruction(unsigned int instruction, unsigned int cpu_type)
 {
 	if(!g_initialized)
@@ -3734,6 +3722,3 @@ unsigned int m68k_is_valid_instruction(unsigned int instruction, unsigned int cp
 
 
 
-/* ======================================================================== */
-/* ============================== END OF FILE ============================= */
-/* ======================================================================== */

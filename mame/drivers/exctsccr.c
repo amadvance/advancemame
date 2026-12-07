@@ -1,38 +1,35 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi, Jarek Parchanski, Nicola Salmoria, hap
-/***************************************************************************
-
-Exciting Soccer    - (c) 1983 Alpha Denshi Co.
-Exciting Soccer II - (c) 1984 Alpha Denshi Co.
-
-Supported sets:
-Exciting Soccer - Alpha Denshi
-Exciting Soccer (bootleg) - Kazutomi
-Exciting Soccer II - Alpha Denshi
-
-
-Preliminary driver by:
-Ernesto Corvi
-ernesto@imagina.com
-
-Jarek Parchanski
-jpdev@friko6.onet.pl
-ALPHA 8301 MCU handling by Tatsuyuki satoh
-
-NOTES:
-The game supports Coin 2, but the dip switches used for it are the same
-as Coin 1. Basically, this allowed to select an alternative coin table
-based on wich Coin input was connected.
-
-***************************************************************************/
+/*
+ * Exciting Soccer    - (c) 1983 Alpha Denshi Co.
+ * Exciting Soccer II - (c) 1984 Alpha Denshi Co.
+ *
+ * Supported sets:
+ * Exciting Soccer - Alpha Denshi
+ * Exciting Soccer (bootleg) - Kazutomi
+ * Exciting Soccer II - Alpha Denshi
+ *
+ * Preliminary driver by:
+ * Ernesto Corvi
+ * ernesto@imagina.com
+ *
+ * Jarek Parchanski
+ * jpdev@friko6.onet.pl
+ * ALPHA 8301 MCU handling by Tatsuyuki satoh
+ *
+ * NOTES:
+ * The game supports Coin 2, but the dip switches used for it are the same
+ * as Coin 1. Basically, this allowed to select an alternative coin table
+ * based on wich Coin input was connected.
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
 #include "sound/dac.h"
 
 /* MCU hacking switch */
-/*  when set 1, old raw patch */
-/*  when set 0, uses MCU core emulation and some MCU patch */
+/* when set 1, old raw patch */
+/* when set 0, uses MCU core emulation and some MCU patch */
 #define MCU_HACK 0
 
 /* from vidhrdw */
@@ -57,52 +54,47 @@ WRITE8_HANDLER( exctsccr_DAC_data_w )
 	DAC_signed_data_w(offset,data << 2);
 }
 
-/*
-exctsccr MCU program patch data
-*/
+/* exctsccr MCU program patch data */
 static const int exctsccr_mcu_patch_data[] =
 {
 /*
-bypass ROM sum error because some opcodes are unknown yet
-3B7: F6      db   f6
-3BA: F6      db   f6
-3BC: F9      db   f9
-3BD: F6      db   f6
-3C1: F6      db   f6
-3C7: F8      db   f8 ; check SUM to ZF
-*/
-  (0x3c8<<16) | (0xd1<<8) | 0xd2, // JZ -> JMP
+ * bypass ROM sum error because some opcodes are unknown yet
+ * 3B7: F6      db   f6
+ * 3BA: F6      db   f6
+ * 3BC: F9      db   f9
+ * 3BD: F6      db   f6
+ * 3C1: F6      db   f6
+ * 3C7: F8      db   f8 ; check SUM to ZF
+ */
+  (0x3c8<<16) | (0xd1<<8) | 0xd2, /* JZ -> JMP */
   -1
 };
 
-/*
-exctscc2 MCU program patch data
-*/
+/* exctscc2 MCU program patch data */
 static const int exctscc2_mcu_patch_data[] =
 {
 /*
-bypass initislize check
-
-307: D5 01 unknown
-309: D4 00 unknown
-A reg 2 to 5
-
-30F: D4 01 unknown
-A reg 5 to 2
-
-*/
-  (0x30d<<16) | (0xcf<<8) | 0xda, // JNZ -> CMP
-  (0x313<<16) | (0xcf<<8) | 0xda, // JNZ -> CMP
+ * bypass initislize check
+ *
+ * 307: D5 01 unknown
+ * 309: D4 00 unknown
+ * A reg 2 to 5
+ *
+ * 30F: D4 01 unknown
+ * A reg 5 to 2
+ */
+  (0x30d<<16) | (0xcf<<8) | 0xda, /* JNZ -> CMP */
+  (0x313<<16) | (0xcf<<8) | 0xda, /* JNZ -> CMP */
 /*
-bypass ROM check sum
-3B7: F6      db   f6
-3BA: F6      db   f6
-3BC: F9      db   f9
-3BD: F6      db   f6
-3C1: F6      db   f6
-3C7: F8      db   f8
-*/
-  (0x3C8<<16) | (0xd1<<8) | 0xd2, // JZ -> JMP
+ * bypass ROM check sum
+ * 3B7: F6      db   f6
+ * 3BA: F6      db   f6
+ * 3BC: F9      db   f9
+ * 3BD: F6      db   f6
+ * 3C1: F6      db   f6
+ * 3C7: F8      db   f8
+ */
+  (0x3C8<<16) | (0xd1<<8) | 0xd2, /* JZ -> JMP */
   -1
 };
 
@@ -133,12 +125,6 @@ extern UINT8 *exctsccr_mcu_ram;
 	}
 #endif
 }
-
-/***************************************************************************
-
-    Memory definition(s)
-
-***************************************************************************/
 
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x5fff) AM_ROM
@@ -236,12 +222,6 @@ static ADDRESS_MAP_START( mcu_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x03ff) AM_RAM AM_SHARE(1) /* main CPU shared RAM */
 ADDRESS_MAP_END
 
-/***************************************************************************
-
-    Input port(s)
-
-***************************************************************************/
-
 INPUT_PORTS_START( exctsccr )
 	PORT_START      /* IN0 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON1 )
@@ -295,12 +275,6 @@ INPUT_PORTS_START( exctsccr )
 	PORT_DIPSETTING(    0x40, "4 Min." )
 	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_UNKNOWN ) /* Has to be 0 */
 INPUT_PORTS_END
-
-/***************************************************************************
-
-    Graphic(s) decoding
-
-***************************************************************************/
 
 static const gfx_layout charlayout1 =
 {
@@ -373,12 +347,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-
-/***************************************************************************
-
-    Machine driver(s)
-
-***************************************************************************/
 
 static MACHINE_DRIVER_START( exctsccr )
 
@@ -471,12 +439,6 @@ static MACHINE_DRIVER_START( exctsccb )
 	MDRV_SOUND_ADD(DAC, 0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( exctsccr )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for code */
@@ -590,8 +552,9 @@ ROM_START( exctscc2 )
 	ROM_LOAD( "prom3.k5",     0x0120, 0x0100, CRC(b5db1c2c) SHA1(900aaaac6b674a9c5c7b7804a4b0c3d5cce761aa) ) /* lookup table */
 ROM_END
 
-/* The games need a different MCU control */
-
+/**
+ * The games need a different MCU control
+ */
 DRIVER_INIT( exctsccr )
 {
 #if MCU_HACK
@@ -610,17 +573,15 @@ DRIVER_INIT( exctscc2 )
 #endif
 }
 
-/*
-    In MAME 0.287.
-*/
+/* In MAME 0.287. */
 
 GAME( 1983, exctsccr, 0,        exctsccr, exctsccr, exctsccr, ROT90, "Alpha Denshi Co.", "Exciting Soccer", 0 )
 GAME( 1983, exctscca, exctsccr, exctsccr, exctsccr, exctsccr, ROT90, "Alpha Denshi Co.", "Exciting Soccer (alternate music)", 0 )
 GAME( 1984, exctscc2, 0       , exctsccr, exctsccr, exctscc2, ROT90, "Alpha Denshi Co.", "Exciting Soccer II", GAME_IMPERFECT_GRAPHICS )
 
 /*
-    In MAME 0.287, but with a different set: other dumps, other CHDs, or
-    the MAME ROMs combined differently. Same game and version as in MAME.
-*/
+ * In MAME 0.287, but with a different set: other dumps, other CHDs, or
+ * the MAME ROMs combined differently. Same game and version as in MAME.
+ */
 
 GAME( 1983, exctsccb, exctsccr, exctsccb, exctsccr, 0,        ROT90, "bootleg",          "Exciting Soccer (bootleg)", 0 )

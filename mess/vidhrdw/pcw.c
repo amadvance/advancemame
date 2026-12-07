@@ -1,21 +1,16 @@
 // license:GPL-2.0+
 // copyright-holders:Kevin Thacker
-/***************************************************************************
-
-  pcw.c
-
-  Functions to emulate the video hardware of the Amstrad PCW.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the Amstrad PCW.
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
 #include "includes/pcw.h"
 
-/***************************************************************************
-  Start the video hardware emulation.
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( pcw )
 {
 	return 0;
@@ -39,18 +34,20 @@ static unsigned char pcw_palette[PCW_NUM_COLOURS * 3] =
 };
 
 
-/* Initialise the palette */
+/**
+ * Initialise the palette
+ */
 PALETTE_INIT( pcw )
 {
 	palette_set_colors(0, pcw_palette, sizeof(pcw_palette) / 3);
 	memcpy(colortable, pcw_colour_table, sizeof (pcw_colour_table));
 }
 
-/***************************************************************************
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function,
-  it will be called by the main emulation engine.
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function,
+ * it will be called by the main emulation engine.
+ */
 VIDEO_UPDATE( pcw )
 {
 	int x,y,b;

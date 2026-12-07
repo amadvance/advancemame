@@ -1,12 +1,11 @@
 // license:GPL-2.0+
 // copyright-holders:Peter Trauner
-/******************************************************************************
- PeT mess@utanet.at 2000,2001
-
- info found in bastian schick's bll
- and in cc65 for lynx
-
-******************************************************************************/
+/*
+ * PeT mess@utanet.at 2000,2001
+ *
+ * info found in bastian schick's bll
+ * and in cc65 for lynx
+ */
 
 #include <zlib.h>
 
@@ -46,7 +45,7 @@ INPUT_PORTS_START( lynx )
     PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP   )
 	PORT_START
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME(DEF_STR(Pause)) PORT_CODE(KEYCODE_3)
-	// power on and power off buttons
+	/* power on and power off buttons */
 	PORT_START
 	PORT_DIPNAME ( 0x03, 3, "90 Degree Rotation")
 	PORT_DIPSETTING(	2, "Counterclockwise" )
@@ -78,21 +77,21 @@ static UINT8 lynx_read_vram(UINT16 address)
 	return result;
 }
 
-/*
-DISPCTL EQU $FD92       ; set to $D by INITMIKEY
-
-; B7..B4        0
-; B3    1 EQU color
-; B2    1 EQU 4 bit mode
-; B1    1 EQU flip screen
-; B0    1 EQU video DMA enabled
-*/
+/**
+ * DISPCTL EQU $FD92       ; set to $D by INITMIKEY
+ *
+ * ; B7..B4        0
+ * ; B3    1 EQU color
+ * ; B2    1 EQU 4 bit mode
+ * ; B1    1 EQU flip screen
+ * ; B0    1 EQU video DMA enabled
+ */
 void lynx_draw_lines(int newline)
 {
 	static int height=-1, width=-1;
 	int h,w;
 	int x, yend;
-	UINT16 j; // clipping needed!
+	UINT16 j; /* clipping needed! */
 	UINT8 byte;
 	UINT16 *line;
 
@@ -228,7 +227,7 @@ static MACHINE_DRIVER_START( lynx )
 
     /* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
-	/*MDRV_SCREEN_SIZE(160, 102)*/
+	/* MDRV_SCREEN_SIZE(160, 102) */
 	MDRV_SCREEN_SIZE(160, 160)
 	MDRV_VISIBLE_AREA(0, 160-1, 0, 102-1)
 	MDRV_PALETTE_LENGTH(0x1000)
@@ -258,11 +257,12 @@ static MACHINE_DRIVER_START( lynx2 )
 MACHINE_DRIVER_END
 
 
-/* these 2 dumps are saved from an running machine,
-   and therefor the rom byte at 0xff09 is not readable!
-   (memory configuration)
-   these 2 dumps differ only in this byte!
-*/
+/*
+ * these 2 dumps are saved from an running machine,
+ * and therefor the rom byte at 0xff09 is not readable!
+ * (memory configuration)
+ * these 2 dumps differ only in this byte!
+ */
 ROM_START(lynx)
 	ROM_REGION(0x200,REGION_CPU1, 0)
 	ROM_LOAD("lynx.bin", 0, 0x200, CRC(e1ffecb6) SHA1(de60f2263851bbe10e5801ef8f6c357a4bc077e6))
@@ -330,13 +330,14 @@ static int device_load_lynx_cart(mess_image *image, mame_file *file)
 	UINT8 *rom = memory_region(REGION_USER1);
 	int size;
 	UINT8 header[0x40];
-/* 64 byte header
-   LYNX
-   intelword lower counter size
-   0 0 1 0
-   32 chars name
-   22 chars manufacturer
-*/
+/*
+ * 64 byte header
+ * LYNX
+ * intelword lower counter size
+ * 0 0 1 0
+ * 32 chars name
+ * 22 chars manufacturer
+ */
 
 	size = mame_fsize(file);
 	if (mame_fread(file, header, 0x40)!=0x40)
@@ -371,15 +372,15 @@ static int device_load_lynx_cart(mess_image *image, mame_file *file)
 static QUICKLOAD_LOAD( lynx )
 {
 	UINT8 *rom = memory_region(REGION_CPU1);
-	UINT8 header[10]; // 80 08 dw Start dw Len B S 9 3
-	// maybe the first 2 bytes must be used to identify the endianess of the file
+	UINT8 header[10]; /* 80 08 dw Start dw Len B S 9 3 */
+	/* maybe the first 2 bytes must be used to identify the endianess of the file */
 	UINT16 start;
 
 	if (mame_fread(fp, header, sizeof(header)) != sizeof(header))
 		return INIT_FAIL;
 
 	quickload_size -= sizeof(header);
-	start = header[3] | (header[2]<<8); //! big endian format in file format for little endian cpu
+	start = header[3] | (header[2]<<8); /* ! big endian format in file format for little endian cpu */
 
 	if (mame_fread(fp, rom+start, quickload_size) != quickload_size)
 		return INIT_FAIL;
@@ -396,14 +397,14 @@ static void lynx_cartslot_getinfo(const device_class *devclass, UINT32 state, un
 	/* cartslot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_lynx_cart; break;
 		case DEVINFO_PTR_PARTIAL_HASH:					info->partialhash = lynx_partialhash; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "lnx"); break;
 
 		default:										cartslot_device_getinfo(devclass, state, info); break;
@@ -415,10 +416,10 @@ static void lynx_quickload_getinfo(const device_class *devclass, UINT32 state, u
 	/* quickload */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "o"); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_QUICKLOAD_LOAD:				info->f = (genf *) quickload_load_lynx; break;
 
 		default:										quickload_device_getinfo(devclass, state, info); break;
@@ -430,13 +431,7 @@ SYSTEM_CONFIG_START(lynx)
 	CONFIG_DEVICE(lynx_quickload_getinfo)
 SYSTEM_CONFIG_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
-/*    YEAR  NAME      PARENT    COMPAT	MACHINE	INPUT	INIT	CONFIG	MONITOR	COMPANY   FULLNAME */
+/* YEAR  NAME      PARENT    COMPAT	MACHINE	INPUT	INIT	CONFIG	MONITOR	COMPANY   FULLNAME */
 CONS( 1989, lynx,	  0, 		0,		lynx,	lynx,	0,		lynx,	"Atari",  "Lynx", GAME_NOT_WORKING|GAME_IMPERFECT_SOUND)
 CONS( 1989, lynxa,	  lynx, 	0,		lynx,	lynx,	0,		lynx,	"Atari",  "Lynx (alternate rom save!)", GAME_NOT_WORKING|GAME_IMPERFECT_SOUND)
 CONS( 1991, lynx2,	  lynx, 	0,		lynx2,	lynx,	0,		lynx,	"Atari",  "Lynx II", GAME_NOT_WORKING|GAME_IMPERFECT_SOUND)

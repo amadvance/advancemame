@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 #include "includes/cclimber.h"
@@ -20,23 +16,21 @@ static int palettebank;
 static int sidepanel_enabled;
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Crazy Climber has three 32x8 palette PROMs.
-  The palette PROMs are connected to the RGB output this way:
-
-  bit 7 -- 220 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-        -- 220 ohm resistor  -- GREEN
-        -- 470 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 220 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-  bit 0 -- 1  kohm resistor  -- RED
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Crazy Climber has three 32x8 palette PROMs.
+ * The palette PROMs are connected to the RGB output this way:
+ *
+ * bit 7 -- 220 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ *       -- 220 ohm resistor  -- GREEN
+ *       -- 470 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 220 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ * bit 0 -- 1  kohm resistor  -- RED
+ */
 PALETTE_INIT( cclimber )
 {
 	int i;
@@ -89,41 +83,39 @@ PALETTE_INIT( cclimber )
 }
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Swimmer has two 256x4 char/sprite palette PROMs and one 32x8 big sprite
-  palette PROM.
-  The palette PROMs are connected to the RGB output this way:
-  (the 500 and 250 ohm resistors are made of 1 kohm resistors in parallel)
-
-  bit 3 -- 250 ohm resistor  -- BLUE
-        -- 500 ohm resistor  -- BLUE
-        -- 250 ohm resistor  -- GREEN
-  bit 0 -- 500 ohm resistor  -- GREEN
-  bit 3 -- 1  kohm resistor  -- GREEN
-        -- 250 ohm resistor  -- RED
-        -- 500 ohm resistor  -- RED
-  bit 0 -- 1  kohm resistor  -- RED
-
-  bit 7 -- 250 ohm resistor  -- BLUE
-        -- 500 ohm resistor  -- BLUE
-        -- 250 ohm resistor  -- GREEN
-        -- 500 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 250 ohm resistor  -- RED
-        -- 500 ohm resistor  -- RED
-  bit 0 -- 1  kohm resistor  -- RED
-
-  Additionally, the background color of the score panel is determined by
-  these resistors:
-
-                  /--- tri-state --  470 -- BLUE
-  +5V -- 1kohm ------- tri-state --  390 -- GREEN
-                  \--- tri-state -- 1000 -- RED
-
-***************************************************************************/
+/*
+ * Convert the color PROMs into a more useable format.
+ *
+ * Swimmer has two 256x4 char/sprite palette PROMs and one 32x8 big sprite
+ * palette PROM.
+ * The palette PROMs are connected to the RGB output this way:
+ * (the 500 and 250 ohm resistors are made of 1 kohm resistors in parallel)
+ *
+ * bit 3 -- 250 ohm resistor  -- BLUE
+ *       -- 500 ohm resistor  -- BLUE
+ *       -- 250 ohm resistor  -- GREEN
+ * bit 0 -- 500 ohm resistor  -- GREEN
+ * bit 3 -- 1  kohm resistor  -- GREEN
+ *       -- 250 ohm resistor  -- RED
+ *       -- 500 ohm resistor  -- RED
+ * bit 0 -- 1  kohm resistor  -- RED
+ *
+ * bit 7 -- 250 ohm resistor  -- BLUE
+ *       -- 500 ohm resistor  -- BLUE
+ *       -- 250 ohm resistor  -- GREEN
+ *       -- 500 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 250 ohm resistor  -- RED
+ *       -- 500 ohm resistor  -- RED
+ * bit 0 -- 1  kohm resistor  -- RED
+ *
+ * Additionally, the background color of the score panel is determined by
+ * these resistors:
+ *
+ *                 /--- tri-state --  470 -- BLUE
+ * +5V -- 1kohm ------- tri-state --  390 -- GREEN
+ *                 \--- tri-state -- 1000 -- RED
+ */
 
 #define BGPEN (256+32)
 #define SIDEPEN (256+32+1)
@@ -210,22 +202,20 @@ PALETTE_INIT( swimmer )
 
 
 
-/***************************************************************************
-
-  Swimmer can directly set the background color.
-  The latch is connected to the RGB output this way:
-  (the 500 and 250 ohm resistors are made of 1 kohm resistors in parallel)
-
-  bit 7 -- 250 ohm resistor  -- RED
-        -- 500 ohm resistor  -- RED
-        -- 250 ohm resistor  -- GREEN
-        -- 500 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 250 ohm resistor  -- BLUE
-        -- 500 ohm resistor  -- BLUE
-  bit 0 -- 1  kohm resistor  -- BLUE
-
-***************************************************************************/
+/**
+ * Swimmer can directly set the background color.
+ * The latch is connected to the RGB output this way:
+ * (the 500 and 250 ohm resistors are made of 1 kohm resistors in parallel)
+ *
+ * bit 7 -- 250 ohm resistor  -- RED
+ *       -- 500 ohm resistor  -- RED
+ *       -- 250 ohm resistor  -- GREEN
+ *       -- 500 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 250 ohm resistor  -- BLUE
+ *       -- 500 ohm resistor  -- BLUE
+ * bit 0 -- 1  kohm resistor  -- BLUE
+ */
 WRITE8_HANDLER( swimmer_bgcolor_w )
 {
 	int bit0,bit1,bit2;
@@ -295,13 +285,11 @@ WRITE8_HANDLER( swimmer_sidepanel_enable_w )
 
 
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 static void drawbigsprite(mame_bitmap *bitmap)
 {
 	int offs;
@@ -319,7 +307,6 @@ static void drawbigsprite(mame_bitmap *bitmap)
 		flipy = !flipy;
 	}
 	color = cclimber_bigspriteram[1] & 0x07;	/* cclimber */
-//  color = cclimber_bigspriteram[1] & 0x03;    /* swimmer */
 
 	for (offs = cclimber_bsvideoram_size - 1;offs >= 0;offs--)
 	{
@@ -329,7 +316,7 @@ static void drawbigsprite(mame_bitmap *bitmap)
 		if (flipy) sy = 15 - sy;
 
 		drawgfx(bitmap,Machine->gfx[2],
-//              cclimber_bsvideoram[offs],  /* cclimber */
+/* cclimber_bsvideoram[offs], cclimber */
 				cclimber_bsvideoram[offs] + ((cclimber_bigspriteram[1] & 0x08) << 5),	/* swimmer */
 				color,
 				flipx,flipy,
@@ -338,7 +325,7 @@ static void drawbigsprite(mame_bitmap *bitmap)
 
 		/* wraparound */
 		drawgfx(bitmap,Machine->gfx[2],
-//              cclimber_bsvideoram[offs],  /* cclimber */
+/* cclimber_bsvideoram[offs], cclimber */
 				cclimber_bsvideoram[offs] + ((cclimber_bigspriteram[1] & 0x08) << 5),	/* swimmer */
 				color,
 				flipx,flipy,

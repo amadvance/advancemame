@@ -1,9 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:BUT
 /*
- *	Chack'n Pop (C) 1983 TAITO Corp.
- *	68705 MCU
-*/
+ * Chack'n Pop (C) 1983 TAITO Corp.
+ * 68705 MCU
+ */
 
 #include "driver.h"
 
@@ -12,15 +12,13 @@ static unsigned char from_main,from_mcu;
 static int mcu_sent = 0,main_sent = 0;
 
 
-/***************************************************************************
-
- Chack'n Pop 68705 protection interface
-
- The following is ENTIRELY GUESSWORK!!!
-
- It seems, however, to be identical to Buggy Challenge.
-
-***************************************************************************/
+/*
+ * Chack'n Pop 68705 protection interface
+ *
+ * The following is ENTIRELY GUESSWORK!!!
+ *
+ * It seems, however, to be identical to Buggy Challenge.
+ */
 
 static unsigned char portA_in,portA_out,ddrA;
 
@@ -42,12 +40,12 @@ WRITE8_HANDLER( chaknpop_68705_ddrA_w )
 
 
 /*
- *  Port B connections:
+ * Port B connections:
  *
- *  all bits are logical 1 when read (+5V pullup)
+ * all bits are logical 1 when read (+5V pullup)
  *
- *  1   W  when 1->0, enables latch which brings the command from main CPU (read from port A)
- *  2   W  when 0->1, copies port A to the latch for the main CPU
+ * 1   W  when 1->0, enables latch which brings the command from main CPU (read from port A)
+ * 2   W  when 0->1, copies port A to the latch for the main CPU
  */
 
 static unsigned char portB_in,portB_out,ddrB;

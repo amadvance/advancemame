@@ -1,69 +1,66 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde
-/*  Atari MediaGX
-
-    Driver by Ville Linde
-
-*/
+/*
+ * Atari MediaGX
+ *
+ * Driver by Ville Linde
+ */
 
 /*
-    Main Board number: P5GX-LG REV:1.1
-
-    Components list on mainboard, clockwise from top left.
-    ----------------------------
-    SST29EE020 (2 Megabyte EEPROM, PLCC32, surface mounted, labelled 'PhoenixBIOS PENTIUM(tm) CPU (c)PHOENIX 1992-1993')
-    Y1: XTAL KDS7M (To pin 122 of FDC37C932)
-    SMC FDC37C932 (QFP160)
-    Cyrix CX5510Rev2 (QFP208)
-    40 PIN IDE CONNECTOR
-    2.5 GIGABYTE IDE HARD DRIVE (Quantum EL2.5AT, CHS: 5300,15,63)
-    74F245 (x3, SOIC20)
-    78AT3TK HC14 (SOIC14)
-    ICS9159M 9743-14 (SOIC28)
-    Y2: XTAL 14.3N98F
-    Y3: XTAL KDS7M
-    MT4C1M16E5DJ-6 (x8, located on 2x 72 PIN SIMM Memory modules)
-    CPU (?, located centrally on board, large QFP)
-    ICS GENDAC ICS5342-3 (PLCC68, surface mounted)
-    74HCT14 (SOIC14)
-    ANALOG DEVICES AD1847JP 'SOUNDPORT' (PLCC44, surface mounted)
-    AD 706 (SOIC8)
-    15 PIN VGA CONNECTOR (DSUB15, plugged into custom Atari board)
-    25 PIN PARALLEL CONNECTOR (DSUB25, plugged into custom Atari board)
-    ICS9120 (SOIC8)
-    AD706 (SOIC8)
-    NE558 (SOIC16)
-    74F245 (SOIC20)
-    LGS GD75232 (x2, SOIC20)
-    9 PIN SERIAL (x2, DSUB9, both not connected)
-    PS-2 Keyboard & Mouse connectors (not connected)
-    AT Power Supply Power Connectors (connected to custom Atari board)
-    3 Volt Coin Battery
-    74HCT32 (SOIC14)
-
-
-    Custom Atari board number: ATARI GAMES INC. 5772-15642-02 JAMMIT
-
-    Components list on custom Atari board, clockwise from top left.
-    -------------------------------------
-    DS1232 (SOIC8)
-    74F244 (x4, SOIC20)
-    3 PIN JUMPER for sound OUT (Set to MONO, alternative setting is STEREO)
-    4 PIN POWER CONNECTOR for IDE Hard Drive
-    15 PIN VGA CONNECTOR (DSUB15, plugged into MAIN board)
-    25 PIN PARALLEL CONNECTOR (DSUB25, plugged into MAIN board)
-    AD 813AR (x2, SOIC14)
-    ST 084C P1S735 (x2, SOIC14)
-    74F244 (SOIC20)
-    7AAY2JK LS86A (SOIC14)
-    74F07 (SOIC14)
-    3 PIN JUMPER for SYNC (Set to -, alternative setting is +)
-    OSC 14.31818MHz
-    ACTEL A42MX09 (PLCC84, labelled 'JAMMINT U6 A-22505 (C)1996 ATARI')
-    LS14 (SOIC14)
-    74F244 (x2, SOIC20)
-    ST ULN2064B (DIP16)
-*/
+ * Main Board number: P5GX-LG REV:1.1
+ *
+ * Components list on mainboard, clockwise from top left.
+ * SST29EE020 (2 Megabyte EEPROM, PLCC32, surface mounted, labelled 'PhoenixBIOS PENTIUM(tm) CPU (c)PHOENIX 1992-1993')
+ * Y1: XTAL KDS7M (To pin 122 of FDC37C932)
+ * SMC FDC37C932 (QFP160)
+ * Cyrix CX5510Rev2 (QFP208)
+ * 40 PIN IDE CONNECTOR
+ * 2.5 GIGABYTE IDE HARD DRIVE (Quantum EL2.5AT, CHS: 5300,15,63)
+ * 74F245 (x3, SOIC20)
+ * 78AT3TK HC14 (SOIC14)
+ * ICS9159M 9743-14 (SOIC28)
+ * Y2: XTAL 14.3N98F
+ * Y3: XTAL KDS7M
+ * MT4C1M16E5DJ-6 (x8, located on 2x 72 PIN SIMM Memory modules)
+ * CPU (?, located centrally on board, large QFP)
+ * ICS GENDAC ICS5342-3 (PLCC68, surface mounted)
+ * 74HCT14 (SOIC14)
+ * ANALOG DEVICES AD1847JP 'SOUNDPORT' (PLCC44, surface mounted)
+ * AD 706 (SOIC8)
+ * 15 PIN VGA CONNECTOR (DSUB15, plugged into custom Atari board)
+ * 25 PIN PARALLEL CONNECTOR (DSUB25, plugged into custom Atari board)
+ * ICS9120 (SOIC8)
+ * AD706 (SOIC8)
+ * NE558 (SOIC16)
+ * 74F245 (SOIC20)
+ * LGS GD75232 (x2, SOIC20)
+ * 9 PIN SERIAL (x2, DSUB9, both not connected)
+ * PS-2 Keyboard & Mouse connectors (not connected)
+ * AT Power Supply Power Connectors (connected to custom Atari board)
+ * 3 Volt Coin Battery
+ * 74HCT32 (SOIC14)
+ *
+ * Custom Atari board number: ATARI GAMES INC. 5772-15642-02 JAMMIT
+ *
+ * Components list on custom Atari board, clockwise from top left.
+ * DS1232 (SOIC8)
+ * 74F244 (x4, SOIC20)
+ * 3 PIN JUMPER for sound OUT (Set to MONO, alternative setting is STEREO)
+ * 4 PIN POWER CONNECTOR for IDE Hard Drive
+ * 15 PIN VGA CONNECTOR (DSUB15, plugged into MAIN board)
+ * 25 PIN PARALLEL CONNECTOR (DSUB25, plugged into MAIN board)
+ * AD 813AR (x2, SOIC14)
+ * ST 084C P1S735 (x2, SOIC14)
+ * 74F244 (SOIC20)
+ * 7AAY2JK LS86A (SOIC14)
+ * 74F07 (SOIC14)
+ * 3 PIN JUMPER for SYNC (Set to -, alternative setting is +)
+ * OSC 14.31818MHz
+ * ACTEL A42MX09 (PLCC84, labelled 'JAMMINT U6 A-22505 (C)1996 ATARI')
+ * LS14 (SOIC14)
+ * 74F244 (x2, SOIC20)
+ * ST ULN2064B (DIP16)
+ */
 
 #include "driver.h"
 #include "memconv.h"
@@ -90,7 +87,7 @@ static UINT32 *main_ram;
 
 static UINT32 disp_ctrl_reg[256/4];
 
-// Display controller registers
+/* Display controller registers */
 #define DC_UNLOCK				0x00/4
 #define DC_GENERAL_CFG			0x04/4
 #define DC_TIMING_CFG			0x08/4
@@ -177,7 +174,7 @@ static void draw_framebuffer(mame_bitmap *bitmap, const rectangle *cliprect)
 	int line_delta = (disp_ctrl_reg[DC_LINE_DELTA] & 0x3ff) * 4;
 
 	width = (disp_ctrl_reg[DC_H_TIMING_1] & 0x7ff) + 1;
-	if (disp_ctrl_reg[DC_TIMING_CFG] & 0x8000)		// pixel double
+	if (disp_ctrl_reg[DC_TIMING_CFG] & 0x8000)		/* pixel double */
 	{
 		width >>= 1;
 	}
@@ -193,7 +190,7 @@ static void draw_framebuffer(mame_bitmap *bitmap, const rectangle *cliprect)
 		set_visible_area(0, frame_width-1, 0, frame_height-1);
 	}
 
-	if (disp_ctrl_reg[DC_OUTPUT_CFG] & 0x1)		// 8-bit mode
+	if (disp_ctrl_reg[DC_OUTPUT_CFG] & 0x1)		/* 8-bit mode */
 	{
 		UINT8 *framebuf = (UINT8*)&vram[disp_ctrl_reg[DC_FB_ST_OFFSET]/4];
 
@@ -212,11 +209,11 @@ static void draw_framebuffer(mame_bitmap *bitmap, const rectangle *cliprect)
 			}
 		}
 	}
-	else			// 16-bit
+	else			/* 16-bit */
 	{
 		UINT16 *framebuf = (UINT16*)&vram[disp_ctrl_reg[DC_FB_ST_OFFSET]/4];
 
-		// RGB 5-6-5 mode
+		/* RGB 5-6-5 mode */
 		if ((disp_ctrl_reg[DC_OUTPUT_CFG] & 0x2) == 0)
 		{
 			for (j=0; j < frame_height; j++)
@@ -234,7 +231,7 @@ static void draw_framebuffer(mame_bitmap *bitmap, const rectangle *cliprect)
 				}
 			}
 		}
-		// RGB 5-5-5 mode
+		/* RGB 5-5-5 mode */
 		else
 		{
 			for (j=0; j < frame_height; j++)
@@ -284,7 +281,7 @@ static VIDEO_UPDATE(mediagx)
 
 	draw_framebuffer(bitmap, cliprect);
 
-	if (disp_ctrl_reg[DC_OUTPUT_CFG] & 0x1)	// don't show MDA text screen on 16-bit mode. this is basically a hack
+	if (disp_ctrl_reg[DC_OUTPUT_CFG] & 0x1)	/* don't show MDA text screen on 16-bit mode. this is basically a hack */
 	{
 		draw_cga(bitmap, cliprect);
 	}
@@ -298,13 +295,13 @@ static READ32_HANDLER( disp_ctrl_r )
 	{
 		case DC_TIMING_CFG:
 			r &= ~0x40000000;
-			if (cpu_getscanline() > frame_height)	// set vblank bit
+			if (cpu_getscanline() > frame_height)	/* set vblank bit */
 			{
 				r |= 0x40000000;
 			}
 
 #if SPEEDUP_HACKS
-			// wait for vblank speedup
+			/* wait for vblank speedup */
 			cpu_spinuntil_int();
 #endif
 			break;
@@ -408,7 +405,7 @@ static WRITE32_HANDLER( biu_ctrl_w )
 {
 	COMBINE_DATA(biu_ctrl_reg + offset);
 
-	if (offset == 3)		// BC_XMAP_3 register
+	if (offset == 3)		/* BC_XMAP_3 register */
 	{
 	}
 }
@@ -434,13 +431,13 @@ static void mediagx_config_reg_w(UINT8 data)
 static READ32_HANDLER( io20_r )
 {
 	UINT32 r = 0;
-	// 0x20 - 0x21, PIC
+	/* 0x20 - 0x21, PIC */
 	if ((mem_mask & 0x0000ffff) != 0xffff)
 	{
 		r |= pic8259_32le_0_r(offset, mem_mask);
 	}
 
-	// 0x22, 0x23, Cyrix configuration registers
+	/* 0x22, 0x23, Cyrix configuration registers */
 	if (!(mem_mask & 0x00ff0000))
 	{
 
@@ -454,13 +451,13 @@ static READ32_HANDLER( io20_r )
 
 static WRITE32_HANDLER( io20_w )
 {
-	// 0x20 - 0x21, PIC
+	/* 0x20 - 0x21, PIC */
 	if ((mem_mask & 0x0000ffff) != 0xffff)
 	{
 		pic8259_32le_0_w(offset, data, mem_mask);
 	}
 
-	// 0x22, 0x23, Cyrix configuration registers
+	/* 0x22, 0x23, Cyrix configuration registers */
 	if (!(mem_mask & 0x00ff0000))
 	{
 		mediagx_config_reg_sel = (data >> 16) & 0xff;
@@ -545,7 +542,7 @@ static void ad1847_reg_write(int reg, UINT8 data)
 {
 	switch (reg)
 	{
-		case 8:		// Data format register
+		case 8:		/* Data format register */
 		{
 			if (data & 0x1)
 			{
@@ -608,8 +605,6 @@ static WRITE32_HANDLER( ad1847_w )
 	}
 }
 
-/*****************************************************************************/
-
 static ADDRESS_MAP_START( mediagx_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x00000000, 0x0009ffff) AM_RAM AM_BASE(&main_ram)
 	AM_RANGE(0x000a0000, 0x000affff) AM_RAM
@@ -632,15 +627,13 @@ static ADDRESS_MAP_START(mediagx_io, ADDRESS_SPACE_IO, 32)
 	AM_RANGE(0x0080, 0x009f) AM_READWRITE(at_page32_r,				at_page32_w)
 	AM_RANGE(0x00a0, 0x00af) AM_READWRITE(pic8259_32le_1_r,			pic8259_32le_1_w)
 	AM_RANGE(0x00c0, 0x00cf) AM_READWRITE(at32_dma8237_1_r,			at32_dma8237_1_w)
-	AM_RANGE(0x00e8, 0x00eb) AM_NOP		// I/O delay port
+	AM_RANGE(0x00e8, 0x00eb) AM_NOP		/* I/O delay port */
 	AM_RANGE(0x01f0, 0x01f7) AM_READWRITE(ide0_r, ide0_w)
 	AM_RANGE(0x0378, 0x037b) AM_READWRITE(parallel_port_r, parallel_port_w)
 	AM_RANGE(0x03f0, 0x03ff) AM_READWRITE(fdc_r, fdc_w)
 	AM_RANGE(0x0400, 0x04ff) AM_READWRITE(ad1847_r, ad1847_w)
 	AM_RANGE(0x0cf8, 0x0cff) AM_READWRITE(pci_32le_r,				pci_32le_w)
 ADDRESS_MAP_END
-
-/*****************************************************************************/
 
 static const gfx_layout CGA_charlayout =
 {
@@ -785,31 +778,31 @@ static DRIVER_INIT( mediagx )
 #if SPEEDUP_HACKS
 static READ32_HANDLER ( a51site4_speedup1_r )
 {
-	if (activecpu_get_pc() == 0x363e) cpu_spinuntil_int(); // idle
+	if (activecpu_get_pc() == 0x363e) cpu_spinuntil_int(); /* idle */
 	return main_ram[0x5504c/4];
 }
 
 static READ32_HANDLER ( a51site4_speedup2_r )
 {
-	if (activecpu_get_pc() == 0x363e) cpu_spinuntil_int(); // idle
+	if (activecpu_get_pc() == 0x363e) cpu_spinuntil_int(); /* idle */
 	return main_ram[0x5f11c/4];
 }
 
 static READ32_HANDLER ( a51site4_speedup3_r )
 {
-	if (activecpu_get_pc() == 0x363e) cpu_spinuntil_int(); // idle
+	if (activecpu_get_pc() == 0x363e) cpu_spinuntil_int(); /* idle */
 	return main_ram[0x5cac8/4];
 }
 
 static READ32_HANDLER ( a51site4_speedup4_r )
 {
-	if (activecpu_get_pc() == 0x363e) cpu_spinuntil_int(); // idle
+	if (activecpu_get_pc() == 0x363e) cpu_spinuntil_int(); /* idle */
 	return main_ram[0x560fc/4];
 }
 
 static READ32_HANDLER ( a51site4_speedup5_r )
 {
-	if (activecpu_get_pc() == 0x363e) cpu_spinuntil_int(); // idle
+	if (activecpu_get_pc() == 0x363e) cpu_spinuntil_int(); /* idle */
 	return main_ram[0x55298/4];
 }
 #endif
@@ -819,24 +812,22 @@ static DRIVER_INIT( a51site4 )
 	init_mediagx();
 
 #if SPEEDUP_HACKS
-	// 55038+14
+	/* 55038+14 */
 	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x005504c, 0x005504f, 0, 0, a51site4_speedup1_r );
 
-	// 5f108+14
+	/* 5f108+14 */
 	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x005f11c, 0x005f11f, 0, 0, a51site4_speedup2_r );
 
-	// 5cab4+14
+	/* 5cab4+14 */
 	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x005cac8, 0x005cacb, 0, 0, a51site4_speedup3_r );
 
-	// 560e8+14
+	/* 560e8+14 */
 	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x00560fc, 0x00560ff, 0, 0, a51site4_speedup4_r );
 
-	// 55284+14
+	/* 55284+14 */
 	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x0055298, 0x005529b, 0, 0, a51site4_speedup5_r );
 #endif
 }
-
-/*****************************************************************************/
 
 ROM_START(a51site4)
 	ROM_REGION32_LE(0x40000, REGION_USER1, 0)
@@ -848,7 +839,5 @@ ROM_START(a51site4)
 	DISK_REGION( REGION_DISKS )
 	DISK_IMAGE( "a51site4", 0, MD5(be0dd1a6f0bba175c25da3d056fa426d) SHA1(49dee1b903a37b99266cc3e19227942c3cf75821) )
 ROM_END
-
-/*****************************************************************************/
 
 GAME(1998, a51site4, 0,	mediagx, mediagx, a51site4,	ROT0,   "Atari Games",  "Area 51: Site 4", GAME_NOT_WORKING)

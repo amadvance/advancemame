@@ -15,12 +15,12 @@ UINT8 pc1403_portc;
 static int power=1; /* simulates pressed cce when mess is started */
 
 
-/* 
-   port 2:
-     bits 0,1: external rom a14,a15 lines
-   port 3: 
-     bits 0..6 keyboard output select matrix line
-*/
+/*
+ * port 2:
+ *   bits 0,1: external rom a14,a15 lines
+ * port 3:
+ *   bits 0..6 keyboard output select matrix line
+ */
 static UINT8 asic[4];
 
 WRITE8_HANDLER(pc1403_asic_write)
@@ -28,7 +28,7 @@ WRITE8_HANDLER(pc1403_asic_write)
     asic[offset>>9]=data;
     switch( (offset>>9) ){
     case 0/*0x3800*/:
-	// output
+	/* output */
 	logerror ("asic write %.4x %.2x\n",offset, data);
 	break;
     case 1/*0x3a00*/:
@@ -68,9 +68,11 @@ int pc1403_ina(void)
 	if (KEY_9) data|=4;
 	if (KEY_DIV) data|=8;
 	if (KEY_XM) data|=0x10;
-	// 0x20
-	// 0x40
-	// 0x80
+	/*
+	 * 0x20
+	 * 0x40
+	 * 0x80
+	 */
     }
     if (asic[3]&2) {
 	if (KEY_4) data|=1;
@@ -107,7 +109,7 @@ int pc1403_ina(void)
 	if (KEY_SIN) data|=2;
 	if (KEY_COS) data|=4;
 	if (KEY_TAN) data|=8;
-	//0x10 toggles indicator 3c bit 0 japan?
+	/* 0x10 toggles indicator 3c bit 0 japan? */
 	if (KEY_E) data|=0x20;
 	if (KEY_D) data|=0x40;
 	if (KEY_C) data|=0x80;
@@ -117,7 +119,7 @@ int pc1403_ina(void)
 	if (KEY_DEG) data|=2;
 	if (KEY_LN) data|=4;
 	if (KEY_LOG) data|=8;
-	//0x10 tilde
+	/* 0x10 tilde */
 	if (KEY_R) data|=0x20;
 	if (KEY_F) data|=0x40;
 	if (KEY_V) data|=0x80;
@@ -127,7 +129,7 @@ int pc1403_ina(void)
 	if (KEY_POT) data|=2;
 	if (KEY_ROOT) data|=4;
 	if (KEY_SQUARE) data|=8;
-	//0x10 - yen
+	/* 0x10 - yen */
 	if (KEY_T) data|=0x20;
 	if (KEY_G) data|=0x40;
 	if (KEY_B) data|=0x80;
@@ -168,7 +170,7 @@ int pc1403_ina(void)
 	if (KEY_BASIC) data|=0x80;
     }
     if (outa&0x20) {
-	//0x40 shift lock
+	/* 0x40 shift lock */
 	if (KEY_CAL) data|=0x80;
     }
     if (outa&0x40) {
@@ -195,7 +197,9 @@ bool pc1403_reset(void)
 	return KEY_RESET;
 }
 
-/* currently enough to save the external ram */
+/**
+ * Currently enough to save the external ram
+ */
 NVRAM_HANDLER( pc1403 )
 {
 	UINT8 *ram=memory_region(REGION_CPU1)+0x8000,

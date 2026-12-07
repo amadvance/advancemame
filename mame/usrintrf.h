@@ -1,24 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Aaron Giles, Nathan Woods
-/***************************************************************************
-
-    usrintrf.h
-
-    Functions used to handle MAME's crude user interface.
-
-***************************************************************************/
+/*
+ * Functions used to handle MAME's crude user interface.
+ */
 
 #ifndef __USRINTRF_H__
 #define __USRINTRF_H__
 
 #include "mamecore.h"
 
-
-/*************************************
- *
- *  Constants
- *
- *************************************/
 
 /* justification options for ui_draw_text_full */
 enum
@@ -59,20 +49,8 @@ enum
 
 
 
-/*************************************
- *
- *  Type definitions
- *
- *************************************/
-
 typedef UINT32 (*ui_menu_handler)(UINT32 state);
 
-
-/*************************************
- *
- *  Global variables
- *
- *************************************/
 
 /* main init/exit routines */
 int ui_init(int show_disclaimer, int show_warnings, int show_gameinfo);

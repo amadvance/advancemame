@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/*********************************************************************
-
-    8255ppi.h
-
-    Intel 8255 PPI I/O chip
-
-*********************************************************************/
+/*
+ * Intel 8255 PPI I/O chip
+ */
 
 #ifndef _8255PPI_H_
 #define _8255PPI_H_

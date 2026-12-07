@@ -1,15 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/******************************************************************************
+/*
+ * CP/M bios emulation (used for Kaypro 2x)
  *
- *	cpm_bios.c
- *
- *	CP/M bios emulation (used for Kaypro 2x)
- *
- *	Juergen Buchmueller, July 1998
- *	Benjamin C. W. Sittler, July 1998 (minor modifications)
- *
- ******************************************************************************/
+ * Juergen Buchmueller, July 1998
+ * Benjamin C. W. Sittler, July 1998 (minor modifications)
+ */
 
 #include "driver.h"
 #include "memory.h"
@@ -71,12 +67,12 @@ static void cpm_exit(void);
 #define CP(n) ((n)<32?'.':(n))
 
 
-/*****************************************************************************
- *	cpm_jumptable
- *	initialize a jump table with 18 entries for bios functions
- *	initialize bios functions at addresses BIOS_00 .. BIOS_11
- *	and the central bios execute function at BIOS_EXEC
- *****************************************************************************/
+/**
+ * cpm_jumptable
+ * initialize a jump table with 18 entries for bios functions
+ * initialize bios functions at addresses BIOS_00 .. BIOS_11
+ * and the central bios execute function at BIOS_EXEC
+ */
 static void cpm_jumptable(void)
 {
 	UINT8 * RAM = memory_get_write_ptr(0, ADDRESS_SPACE_PROGRAM, 0x0000);
@@ -124,12 +120,12 @@ DEVICE_LOAD( cpm_floppy )
 	return INIT_PASS;
 }
 
-/*TODO: implement DEVICE_UNLOAD that clears ff[id]*/
+/* TODO: implement DEVICE_UNLOAD that clears ff[id] */
 
-/*****************************************************************************
- *	cpm_init
- *	Initialize the BIOS simulation for 'n' drives of types stored in 'ids'
- *****************************************************************************/
+/**
+ * cpm_init
+ * Initialize the BIOS simulation for 'n' drives of types stored in 'ids'
+ */
 int cpm_init(int n, const char *ids[])
 {
 	UINT8 * RAM = memory_get_write_ptr(0, ADDRESS_SPACE_PROGRAM, 0x0000);
@@ -195,8 +191,10 @@ int cpm_init(int n, const char *ids[])
 			if (VERBOSE)
 				logerror("CPM DPB%d    %04X\n", d, DPB0 + d * DPBL);
 
-			/* TODO: generate sector translation table and
-			   allocate space for it; for now it is always 0 */
+			/*
+			 * TODO: generate sector translation table and
+			 * allocate space for it; for now it is always 0
+			 */
 			dph[d].xlat = 0;
 			if (VERBOSE)
 				logerror("CPM XLAT%d   %04X\n", d, dph[d].xlat);
@@ -264,10 +262,10 @@ int cpm_init(int n, const char *ids[])
 	return 0;
 }
 
-/*****************************************************************************
- *	cpm_exit
- *	Shut down the BIOS simulation; close image files; exit osd_fdc
- *****************************************************************************/
+/**
+ * cpm_exit
+ * Shut down the BIOS simulation; close image files; exit osd_fdc
+ */
 static void cpm_exit(void)
 {
 	int d;
@@ -289,29 +287,29 @@ static void cpm_exit(void)
 	}
 }
 
-/*****************************************************************************
+/**
  * cpm_conout_chr
  * send a character to the console
- *****************************************************************************/
+ */
 static void cpm_conout_chr(int data)
 {
 	io_write_byte_8(BIOS_CONOUT, data);
 }
 
-/*****************************************************************************
+/**
  * cpm_conout_str
  * send a zero terminated string to the console
- *****************************************************************************/
+ */
 static void cpm_conout_str(const char *src)
 {
 	while (*src)
 		cpm_conout_chr(*src++);
 }
 
-/*****************************************************************************
+/**
  * cpm_conout_str
  * select a disk format for drive 'd' by searching formats for 'id'
- *****************************************************************************/
+ */
 int cpm_disk_select_format(int d, const char *id)
 {
 	int i, j;
@@ -371,12 +369,12 @@ int cpm_disk_select_format(int d, const char *id)
 }
 
 
-/*****************************************************************************
+/**
  * cpm_disk_image_seek
  * seek to an image offset for the currently selected disk 'curdisk'
  * the track 'bdos_trk[curdisk]' and sector 'bdos_sec[curdisk]' are used
  * to calculate the offset.
- *****************************************************************************/
+ */
 static void cpm_disk_image_seek(void)
 {
 	dsk_fmt *f = &formats[fmt[curdisk]];
@@ -403,7 +401,7 @@ static void cpm_disk_image_seek(void)
 			logerror("CPM image #%d ord_cylinders C:%2d H:%d S:%2d REC:%d -> 0x%08X\n", curdisk, bdos_trk[curdisk], h, s, r, offs * RECL);
 		break;
 
-	/* TRACK  0   1   2 	   n/2-1 n/2  n/2+1  n/2+3	   n-1		*/
+	/* TRACK  0   1   2 	   n/2-1 n/2  n/2+1  n/2+3	   n-1 */
 	/* F/B	 f0, f1, f2 ... f(n/2)-1, b0,	 b1,	b2 ... b(n/2)-1 */
 	case ORD_EAGLE:
 		offs = (bdos_trk[curdisk] % f->cylinders) * 2;
@@ -445,11 +443,11 @@ static void cpm_disk_image_seek(void)
 }
 
 
-/*****************************************************************************
+/**
  * cpm_disk_select
  * select a disk drive and return it's DPH (disk parameter header)
  * offset in Z80s memory range.
- *****************************************************************************/
+ */
 static int cpm_disk_select(int d)
 {
 	int return_dph = 0;
@@ -779,11 +777,11 @@ WRITE8_HANDLER ( cpm_bios_command_w )
 		bc = bc & 0x00ff;	/* mvi b,0 */
 		if( de )			/* translation table ? */
 		{
-			/* XCHG    */
+			/* XCHG */
 			tmp = hl;
 			hl = de;
 			de = tmp;
-			/* DAD B   */
+			/* DAD B */
 			hl += bc;
 			/* MOV A,M */
 			af = (af & 0xff) | ( program_read_byte(hl) << 8);

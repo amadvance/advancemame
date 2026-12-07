@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Chris Hardy
-/***************************************************************************
-
-Based on drivers from Juno First emulator by Chris Hardy (chrish@kcbbs.gen.nz)
-
-***************************************************************************/
+/*
+ * Based on drivers from Juno First emulator by Chris Hardy (chrish@kcbbs.gen.nz)
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -22,7 +20,9 @@ extern VIDEO_START( rocnrope );
 extern VIDEO_UPDATE( rocnrope );
 
 
-/* Roc'n'Rope has the IRQ vectors in RAM. The rom contains $FFFF at this address! */
+/**
+ * Roc'n'Rope has the IRQ vectors in RAM. The rom contains $FFFF at this address!
+ */
 WRITE8_HANDLER( rocnrope_interrupt_vector_w )
 {
 	UINT8 *RAM = memory_region(REGION_CPU1);
@@ -129,8 +129,10 @@ INPUT_PORTS_START( rocnrope )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) )
 	PORT_DIPSETTING(    0x00, "Disabled" )
-/* 0x00 disables Coin 2. It still accepts coins and makes the sound, but
-   it doesn't give you any credit */
+/*
+ * 0x00 disables Coin 2. It still accepts coins and makes the sound, but
+ * it doesn't give you any credit
+ */
 
 	PORT_START_TAG("DSW1")
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Lives ) )
@@ -276,12 +278,6 @@ static MACHINE_DRIVER_START( rocnrope )
 	MDRV_SOUND_ADD_TAG("filter.1.2", FILTER_RC, 0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( rocnrope )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for code */

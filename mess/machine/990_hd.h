@@ -1,8 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Raphael Nabet
 /*
-	990_hd.h: include file for 990_hd.c
-*/
+ * Include file for 990_hd.c
+ */
 
 DEVICE_INIT( ti990_hd );
 DEVICE_LOAD( ti990_hd );

@@ -1,17 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Acho A. Tang, Nicola Salmoria
-/*******************************************************************************
-
-Equites           (c) 1984 Alpha Denshi Co./Sega
-Bull Fighter      (c) 1984 Alpha Denshi Co./Sega
-The Koukouyakyuh  (c) 1985 Alpha Denshi Co.
-Splendor Blast    (c) 1985 Alpha Denshi Co.
-High Voltage      (c) 1985 Alpha Denshi Co.
-
-drivers by Acho A. Tang
-
-*******************************************************************************/
-// Directives
+/*
+ * Equites           (c) 1984 Alpha Denshi Co./Sega
+ * Bull Fighter      (c) 1984 Alpha Denshi Co./Sega
+ * The Koukouyakyuh  (c) 1985 Alpha Denshi Co.
+ * Splendor Blast    (c) 1985 Alpha Denshi Co.
+ * High Voltage      (c) 1985 Alpha Denshi Co.
+ *
+ * drivers by Acho A. Tang
+ */
+/* Directives */
 
 #include "driver.h"
 
@@ -20,13 +18,7 @@ drivers by Acho A. Tang
 #define FP_PRECISION 20
 #define FP_HALF ((1<<(FP_PRECISION-1))-1)
 
-/******************************************************************************/
-// Imports
-
 extern int equites_id, equites_flip;
-
-/******************************************************************************/
-// Locals
 
 static tilemap *charmap0, *charmap1, *activecharmap, *inactivecharmap;
 static UINT16 *defcharram, *charram0, *charram1, *activecharram, *inactivecharram;
@@ -37,13 +29,7 @@ static int bgcolor[4];
 static rectangle halfclip;
 static struct PRESTEP_TYPE { unsigned sy, fdx; } *prestep;
 
-/******************************************************************************/
-// Exports
-
 UINT16 *splndrbt_scrollx, *splndrbt_scrolly;
-
-/******************************************************************************/
-// Initializations
 
 static void video_init_common(void)
 {
@@ -52,14 +38,14 @@ static void video_init_common(void)
 
 	colortable = Machine->remapped_colortable;
 
-	// set defaults
+	/* set defaults */
 	maskwidth = 8;
 	maskheight = Machine->visible_area.max_y - Machine->visible_area.min_y + 1;
 	maskcolor = get_black_pen();
 	scrollx = scrolly = 0;
 	for (i=0; i<4; i++) bgcolor[i] = 0;
 
-	// set uniques
+	/* set uniques */
 	switch (equites_id)
 	{
 		case 0x8401:
@@ -76,7 +62,9 @@ static void video_init_common(void)
 	}
 }
 
-// Equites Hardware
+/**
+ * Equites Hardware
+ */
 PALETTE_INIT( equites )
 {
 	UINT8 *clut_ptr;
@@ -125,7 +113,9 @@ VIDEO_START( equites )
 	return (0);
 }
 
-// Splendor Blast Hardware
+/**
+ * Splendor Blast Hardware
+ */
 PALETTE_INIT( splndrbt )
 {
 	UINT8 *prom_ptr;
@@ -274,10 +264,9 @@ MACHINE_RESET( splndrbt )
 	splndrbt_video_reset();
 }
 
-/******************************************************************************/
-// Realtime Functions
-
-// Equites Hardware
+/**
+ * Equites Hardware
+ */
 static void equites_update_clut(void)
 {
 	pen_t *colortable;
@@ -389,8 +378,10 @@ static void equites_draw_sprites_block(mame_bitmap *bitmap, int start, int end)
 
 static void equites_draw_sprites(mame_bitmap *bitmap)
 {
-	/* Only these three RAM blocks feed the sprite hardware. Within each block,
-	   lower addresses have priority, including the car and helicopter shadows. */
+	/*
+	 * Only these three RAM blocks feed the sprite hardware. Within each block,
+	 * lower addresses have priority, including the car and helicopter shadows.
+	 */
 	equites_draw_sprites_block(bitmap, 0x000/2, 0x060/2);
 	equites_draw_sprites_block(bitmap, 0x0e0/2, 0x100/2);
 	equites_draw_sprites_block(bitmap, 0x1a4/2, 0x200/2);
@@ -406,7 +397,9 @@ VIDEO_UPDATE( equites )
 	tilemap_draw(bitmap, cliprect, charmap0, 0, 0);
 }
 
-// Splendor Blast Hardware
+/**
+ * Splendor Blast Hardware
+ */
 static void splndrbt_update_clut(void)
 {
 	pen_t *colortable;
@@ -592,10 +585,9 @@ VIDEO_UPDATE( splndrbt )
 	tilemap_draw(bitmap, cliprect, charmap0, 0, 0);
 }
 
-/******************************************************************************/
-// Memory Handlers
-
-// Equites Hardware
+/**
+ * Equites Hardware
+ */
 READ16_HANDLER(equites_spriteram_r)
 {
 	if (*spriteram16 == 0x5555) return (0);
@@ -637,7 +629,9 @@ WRITE16_HANDLER(equites_scrollreg_w)
 	if (ACCESSING_MSB) scrollx = data >> 8;
 }
 
-// Splendor Blast Hardware
+/**
+ * Splendor Blast Hardware
+ */
 WRITE16_HANDLER(splndrbt_selchar0_w)
 {
 	activecharram = charram0;
@@ -714,4 +708,3 @@ WRITE16_HANDLER(splndrbt_bgcolor_w)
 	}
 }
 
-/******************************************************************************/

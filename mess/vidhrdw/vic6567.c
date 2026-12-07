@@ -1,59 +1,58 @@
 // license:GPL-2.0+
 // copyright-holders:Peter Trauner, Christian Bauer, Curt Coder
-/***************************************************************************
-
-	Video Interface Chip 6567 (6566 6569 and some other)
-	PeT mess@utanet.at
-
-***************************************************************************/
-/* mos videochips
-  vic (6560 NTSC, 6561 PAL)
-  used in commodore vic20
-
-  vic II
-   6566 NTSC
-    no dram refresh?
-   6567 NTSC
-   6569 PAL-B
-   6572 PAL-N
-   6573 PAL-M
-   8562 NTSC
-   8565 PAL
-  used in commodore c64
-  complete different to vic
-
-  ted
-   7360/8360 (NTSC-M, PAL-B by same chip ?)
-   8365 PAL-N
-   8366 PAL-M
-  used in c16 c116 c232 c264 plus4 c364
-  based on the vic II
-  but no sprites and not register compatible
-  includes timers, input port, sound generators
-  memory interface, dram refresh, clock generation
-
-  vic IIe
-   8564 NTSC-M
-   8566 PAL-B
-   8569 PAL-N
-  used in commodore c128
-  vic II with some additional features
-   3 programmable output pins k0 k1 k2
-
-  vic III
-   4567
-  used in commodore c65 prototype
-  vic II compatible (mode only?)
-  several additional features
-   different resolutions, more colors, ...
-   (maybe like in the amiga graphic chip docu)
-
-  vdc
-   8563
-   8568 (composite video and composite sync)
-  second graphic chip in c128
-  complete different to above chips
-*/
+/*
+ * Video Interface Chip 6567 (6566 6569 and some other)
+ * PeT mess@utanet.at
+ */
+/*
+ * mos videochips
+ * vic (6560 NTSC, 6561 PAL)
+ * used in commodore vic20
+ *
+ * vic II
+ *  6566 NTSC
+ *   no dram refresh?
+ *  6567 NTSC
+ *  6569 PAL-B
+ *  6572 PAL-N
+ *  6573 PAL-M
+ *  8562 NTSC
+ *  8565 PAL
+ * used in commodore c64
+ * complete different to vic
+ *
+ * ted
+ *  7360/8360 (NTSC-M, PAL-B by same chip ?)
+ *  8365 PAL-N
+ *  8366 PAL-M
+ * used in c16 c116 c232 c264 plus4 c364
+ * based on the vic II
+ * but no sprites and not register compatible
+ * includes timers, input port, sound generators
+ * memory interface, dram refresh, clock generation
+ *
+ * vic IIe
+ *  8564 NTSC-M
+ *  8566 PAL-B
+ *  8569 PAL-N
+ * used in commodore c128
+ * vic II with some additional features
+ *  3 programmable output pins k0 k1 k2
+ *
+ * vic III
+ *  4567
+ * used in commodore c65 prototype
+ * vic II compatible (mode only?)
+ * several additional features
+ *  different resolutions, more colors, ...
+ *  (maybe like in the amiga graphic chip docu)
+ *
+ * vdc
+ *  8563
+ *  8568 (composite video and composite sync)
+ * second graphic chip in c128
+ * complete different to above chips
+ */
 
 #include <math.h>
 #include <stdio.h>
@@ -74,7 +73,7 @@
 #include "includes/vic4567.h"
 #include "includes/vic6567.h"
 
-/*#define GFX */
+/* #define GFX */
 
 #define VREFRESHINLINES 28
 
@@ -84,8 +83,10 @@
 #define XPOS 8
 #define YPOS 8
 
-/* lightpen delivers values from internal counters
- * they do not start with the visual area or frame area */
+/*
+ * lightpen delivers values from internal counters
+ * they do not start with the visual area or frame area
+ */
 #define VIC2_MAME_XPOS 0
 #define VIC2_MAME_YPOS 0
 #define VIC6567_X_BEGIN 38
@@ -103,13 +104,13 @@
 #define VIC2E_K1_LEVEL (vic2.reg[0x2f]&2)
 #define VIC2E_K2_LEVEL (vic2.reg[0x2f]&4)
 
-/*#define VIC3_P5_LEVEL (vic2.reg[0x30]&0x20) */
+/* #define VIC3_P5_LEVEL (vic2.reg[0x30]&0x20) */
 #define VIC3_BITPLANES (vic2.reg[0x31]&0x10)
 #define VIC3_80COLUMNS (vic2.reg[0x31]&0x80)
 #define VIC3_LINES	   ((vic2.reg[0x31]&0x19)==0x19?400:200)
 #define VIC3_BITPLANES_WIDTH (vic2.reg[0x31]&0x80?640:320)
 
-	 /*#define VIC2E_TEST (vic2[0x30]&2) */
+	 /* #define VIC2E_TEST (vic2[0x30]&2) */
 #define DOUBLE_CLOCK (vic2.reg[0x30]&1)
 
 /* sprites 0 .. 7 */
@@ -418,7 +419,7 @@ WRITE8_HANDLER ( vic2_port_w )
 		break;
 	case 0x1a:						   /* irq mask */
 		vic2.reg[offset] = data;
-		vic2_set_interrupt(0); //beamrider needs this
+		vic2_set_interrupt(0); /* beamrider needs this */
 		break;
 	case 0x11:
 		if (vic2.reg[offset] != data)
@@ -930,7 +931,7 @@ static void vic2_draw_sprite_multi (int nr, int yoff, int ybegin, int yend)
 					vic2_draw_sprite_code_multi (yoff + y, xbegin + i * 16 + 8, value & 0xff, 0xff);
 				}
 			}
-			vic2.sprites[nr].bitmap[y][i*2]=0; //easier sprite collision detection
+			vic2.sprites[nr].bitmap[y][i*2]=0; /* easier sprite collision detection */
 			if (SPRITE_Y_EXPAND (nr))
 			{
 				if (vic2.sprites[nr].repeat)
@@ -977,7 +978,7 @@ static void vic2_draw_sprite_multi (int nr, int yoff, int ybegin, int yend)
 					vic2_draw_sprite_code_multi (yoff + y, xbegin + i * 8, value, 0xff);
 				}
 			}
-			vic2.sprites[nr].bitmap[y][i]=0; //easier sprite collision detection
+			vic2.sprites[nr].bitmap[y][i]=0; /* easier sprite collision detection */
 			if (SPRITE_Y_EXPAND (nr))
 			{
 				if (vic2.sprites[nr].repeat)
@@ -1032,7 +1033,7 @@ static void vic2_draw_sprite (int nr, int yoff, int ybegin, int yend)
 				vic2_draw_sprite_code (yoff + y, xbegin + i * 16, value >> 8, color);
 				vic2_draw_sprite_code (yoff + y, xbegin + i * 16 + 8, value & 0xff, color);
 			}
-			vic2.sprites[nr].bitmap[y][i*2]=0; //easier sprite collision detection
+			vic2.sprites[nr].bitmap[y][i*2]=0; /* easier sprite collision detection */
 			if (SPRITE_Y_EXPAND (nr))
 			{
 				if (vic2.sprites[nr].repeat)
@@ -1071,7 +1072,7 @@ static void vic2_draw_sprite (int nr, int yoff, int ybegin, int yend)
 					value &= ~value3;
 				vic2_draw_sprite_code (yoff + y, xbegin + i * 8, value, color);
 			}
-			vic2.sprites[nr].bitmap[y][i]=0; //easier sprite collision detection
+			vic2.sprites[nr].bitmap[y][i]=0; /* easier sprite collision detection */
 			if (SPRITE_Y_EXPAND (nr))
 			{
 				if (vic2.sprites[nr].repeat)

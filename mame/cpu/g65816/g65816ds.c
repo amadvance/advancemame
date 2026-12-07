@@ -1,17 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Karl Stenerud
-/* ======================================================================== */
-/* =============================== COPYRIGHT ============================== */
-/* ======================================================================== */
 /*
-
-G65C816 CPU Emulator V0.90
-
-Copyright (c) 2000 Karl Stenerud
-All rights reserved.
-
-
-*/
+ * COPYRIGHT
+ */
+/*
+ * G65C816 CPU Emulator V0.90
+ *
+ * Copyright (c) 2000 Karl Stenerud
+ * All rights reserved.
+ */
 
 
 #include "cpuintrf.h"

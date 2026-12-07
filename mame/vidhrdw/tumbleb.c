@@ -1,20 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood,Bryan McPhail
-/***************************************************************************
-
-   Tumblepop (bootlegs) and similar hardware
-   Video emulation - Bryan McPhail, mish@tendril.co.uk
-
-*********************************************************************
-
-The original uses Data East custom chip 55 for backgrounds,
-custom chip 52 for sprites.  The bootlegs use generic chips to perform similar
-functions
-
-Tumblepop is one of few games to take advantage of the playfields ability
-to switch between 8*8 tiles and 16*16 tiles.
-
-***************************************************************************/
+/*
+ *    Tumblepop (bootlegs) and similar hardware
+ *    Video emulation - Bryan McPhail, mish@tendril.co.uk
+ *
+ * The original uses Data East custom chip 55 for backgrounds,
+ * custom chip 52 for sprites.  The bootlegs use generic chips to perform similar
+ * functions
+ *
+ * Tumblepop is one of few games to take advantage of the playfields ability
+ * to switch between 8*8 tiles and 16*16 tiles.
+ */
 
 #include "driver.h"
 
@@ -25,8 +21,6 @@ static int flipscreen;
 extern UINT16* jumppop_control;
 static UINT16 bcstory_tilebank;
 extern UINT16* suprtrio_control;
-
-/******************************************************************************/
 
 static void tumblepb_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {
@@ -119,7 +113,6 @@ static void jumpkids_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect)
 		y = 240 - y;
         x = 304 - x;
 
-	//  sprite &= ~multi; /* Todo:  I bet TumblePop bootleg doesn't do this either */
 		if (fy)
 			inc = -1;
 		else
@@ -144,7 +137,7 @@ static void jumpkids_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect)
 					sprite - multi * inc,
 					colour,
 					fx,fy,
-					x-1,y + mult * multi, // x-1 for bcstory .. realign other layers?
+					x-1,y + mult * multi, /* x-1 for bcstory .. realign other layers? */
 					cliprect,TRANSPARENCY_PEN,0);
 
 			multi--;
@@ -181,7 +174,6 @@ static void fncywld_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect)
 		y = 240 - y;
         x = 304 - x;
 
-	//  sprite &= ~multi; /* Todo:  I bet TumblePop bootleg doesn't do this either */
 		if (fy)
 			inc = -1;
 		else
@@ -214,8 +206,6 @@ static void fncywld_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect)
 	}
 }
 
-/******************************************************************************/
-
 WRITE16_HANDLER( bcstory_tilebank_w )
 {
 	bcstory_tilebank = data;
@@ -243,7 +233,7 @@ WRITE16_HANDLER( wlstar_tilebank_w )
 
 WRITE16_HANDLER( suprtrio_tilebank_w )
 {
-	bcstory_tilebank = data<<14; // shift it here, makes using bcstory_tilebank easier
+	bcstory_tilebank = data<<14; /* shift it here, makes using bcstory_tilebank easier */
 	tilemap_mark_all_tiles_dirty(pf1_tilemap);
 	tilemap_mark_all_tiles_dirty(pf1_alt_tilemap);
 	tilemap_mark_all_tiles_dirty(pf2_tilemap);
@@ -304,8 +294,6 @@ WRITE16_HANDLER( tumblepb_control_0_w )
 	COMBINE_DATA(&tumblepb_control_0[offset]);
 }
 
-/******************************************************************************/
-
 static UINT32 tumblep_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
 	/* logical (col,row) -> memory offset */
@@ -365,7 +353,9 @@ static void get_fncywld_fg_tile_info(int tile_index)
 }
 
 
-/* jump pop */
+/**
+ * Jump pop
+ */
 static void get_jumppop_bg1_tile_info(int tile_index)
 {
 	int data = tumblepb_pf1_data[tile_index];
@@ -539,8 +529,6 @@ VIDEO_START( jumppop )
 	return 0;
 }
 
-
-/******************************************************************************/
 
 
 VIDEO_UPDATE( tumblepb )
@@ -805,12 +793,12 @@ VIDEO_UPDATE( sdfight )
 	flipscreen=tumblepb_control_0[0]&0x80;
 	tilemap_set_flip(ALL_TILEMAPS,flipscreen ? (TILEMAP_FLIPY | TILEMAP_FLIPX) : 0);
 	offs=-1;
-	offs2=-5; // foreground scroll..
+	offs2=-5; /* foreground scroll.. */
 
 	/* sprites need an offset too */
 
 	tilemap_set_scrollx( pf1_tilemap,0, tumblepb_control_0[1]+offs2 );
-	tilemap_set_scrolly( pf1_tilemap,0, tumblepb_control_0[2]-16 ); // needed for the ground ...
+	tilemap_set_scrolly( pf1_tilemap,0, tumblepb_control_0[2]-16 ); /* needed for the ground ... */
 	tilemap_set_scrollx( pf1_alt_tilemap,0, tumblepb_control_0[1]+offs2 );
 	tilemap_set_scrolly( pf1_alt_tilemap,0, tumblepb_control_0[2]-16 );
 	tilemap_set_scrollx( pf2_tilemap,0, tumblepb_control_0[3]+offs );

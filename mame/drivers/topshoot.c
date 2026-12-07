@@ -1,121 +1,113 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
 /*
-
-Sun Mixing board, looks like a hacked up Genesis clone.
-
- Driver by David Haywood
- Inputs by Mariusz Wojcieszek
-
-Top Shooter - (c)1995  - older board, look more like an actual hacked cart system, has an MCU
-
-*/
+ * Sun Mixing board, looks like a hacked up Genesis clone.
+ *
+ *  Driver by David Haywood
+ *  Inputs by Mariusz Wojcieszek
+ *
+ * Top Shooter - (c)1995  - older board, look more like an actual hacked cart system, has an MCU
+ */
 
 #define MASTER_CLOCK		53693100
 
 /*
-
-TOP SHOOTER - Sun Mixing Co. Ltd. 1995
-
-To me it seems like an original cartridge-based arcade board
-hacked to use an external ROM board and a standard JAMMA
-connector, but of course, I can be wrong.
-
-
-   UPPER BOARD
-
-   _________________________________________________________
-   |            ___________  ___________  _____      __    |
-   | 74LS245P  |U14 Empty | |U12 ROM1  |  |IC1|      |B|   |
-   | 74LS245P  |__________| |__________|  |___|            |
-   | 74LS245P   ___________  ___________    _____________  |
- __|           |U13 Empty | |U11 ROM2  |   | AT89C51    |  |
- |_ J          |__________| |__________|   |____________|  |_
- |_ A           ______________________              _____  |_ J
- |_ M          | U10 MC68000P10       |             |OSC|  |_ P
- |_ M          | Motorola             |                    |_ 2
- |_ A          |______________________|            74HC00P |_
- |_  74LS245P   ______________________           ________  |
- |_            | U9 Empty             |          |HM6116L  |
- |_            |                      |          |_______| |_ J
- |_            |______________________|                    |_ P
- |_  74LS245P                           TD62oo3AP 74LS373P |_ 3
- |_                                            __________  |
- |_  74LS245P                                  |GALv20V8B| |
- |_                                    ______              |
- |_               _____                |DIPS|              |_ P
-   |             |U24  |                                   |_ 1
-   | 74LS245P                                              |
-   | TD62oo3AP                                             |
-   |                                                       |
-   |_            97              ____________         _____|
-     |_|_|_|_|_|_|_|_|_|_|_|_|_|_|           |_|_|_|_|
-
-
-  IC1 = Surface scracthed out, don't know what is it
-  U24 = Surface scratched out, seems like a PROM
- DIPS = Fixed as: 00001000
- ROMS = Toshiba TC574000AD
-
-  JP2, JP3 and P1 connects both boards, also another
-  on-board connector is used, see notes for the 68K socket
-  for the lower board.
-
-
-   LOWER BOARD
-
-   _________________________________________________________
-   |                                     ____ ____         |
-   |  ___                                | I| | I|         |
-   |  |I|                                | C| | C|         |
-   |  |C|                                | 3| | 2|         |
-   |  |1|                                |__| |__|         |
-   |  |3|                                                  |__
-   |   _                _________________________           __|
-   |  |_|               |||||||||||||||||||||||||           __|
-   |  IC14              ---------- SLOT ---------           __|
-   |               ______________________                   __|
-   |              |                      |                  __|
-   |  ___         | 68K (to upper board) |   _______        __|
-   |  |I|         |______________________|   |SE-94|        __|
-   |  |C|                                    |JDDB |      _|
-   |  |1|           _______                  |_____|      |
-   |  |2|           |SE-93|                    IC4        |
-   |                |JDDA |                               |
-   |                |_____|                ___________    |_
-   |                  IC8                  |Z8400A PS|     |
-   |                                       |_________|     |
-   |                  ______         _________  _________  |
-   |                  | OSC|         | IC11  |  | IC7   |  |
-   |            _____________        |_______|  |_______|  |
-   |    RST    |            |           CN5        CN6     |
-   |___________|            |______________________________|
-
-
-   IC3 = IC2 = Winbond W24257V
-   IC7  = 6264LD 9440
-   IC11 = SE-95 JDDC
-   IC12 = Sony CXA1634P
-   IC13 = Sony CXA1145P
-   IC14 = GL358 N16
-
-   RST is a reset button.
-
-   OSC = 53.693175 MHz
-
-   CN5 and CN6 are 9-pin connectors... serial ports?
-
-   There are two wires soldered directly to two connectors
-   of the slot, going to the upper board (via P1).
-
-   The whole upper board is plugged using the 68000 socket,
-   there is no 68K on the lower board.
-
-   There is an edge connector, but it isn't JAMMA.
-
-   "HK-986 (KINYO)" is written on the PCB, near the slot.
-
-*/
+ * TOP SHOOTER - Sun Mixing Co. Ltd. 1995
+ *
+ * To me it seems like an original cartridge-based arcade board
+ * hacked to use an external ROM board and a standard JAMMA
+ * connector, but of course, I can be wrong.
+ *
+ *    UPPER BOARD
+ *
+ *    _________________________________________________________
+ *    |            ___________  ___________  _____      __    |
+ *    | 74LS245P  |U14 Empty | |U12 ROM1  |  |IC1|      |B|   |
+ *    | 74LS245P  |__________| |__________|  |___|            |
+ *    | 74LS245P   ___________  ___________    _____________  |
+ *  __|           |U13 Empty | |U11 ROM2  |   | AT89C51    |  |
+ *  |_ J          |__________| |__________|   |____________|  |_
+ *  |_ A           ______________________              _____  |_ J
+ *  |_ M          | U10 MC68000P10       |             |OSC|  |_ P
+ *  |_ M          | Motorola             |                    |_ 2
+ *  |_ A          |______________________|            74HC00P |_
+ *  |_  74LS245P   ______________________           ________  |
+ *  |_            | U9 Empty             |          |HM6116L  |
+ *  |_            |                      |          |_______| |_ J
+ *  |_            |______________________|                    |_ P
+ *  |_  74LS245P                           TD62oo3AP 74LS373P |_ 3
+ *  |_                                            __________  |
+ *  |_  74LS245P                                  |GALv20V8B| |
+ *  |_                                    ______              |
+ *  |_               _____                |DIPS|              |_ P
+ *    |             |U24  |                                   |_ 1
+ *    | 74LS245P                                              |
+ *    | TD62oo3AP                                             |
+ *    |                                                       |
+ *    |_            97              ____________         _____|
+ *      |_|_|_|_|_|_|_|_|_|_|_|_|_|_|           |_|_|_|_|
+ *
+ *   IC1 = Surface scracthed out, don't know what is it
+ *   U24 = Surface scratched out, seems like a PROM
+ *  DIPS = Fixed as: 00001000
+ *  ROMS = Toshiba TC574000AD
+ *
+ *   JP2, JP3 and P1 connects both boards, also another
+ *   on-board connector is used, see notes for the 68K socket
+ *   for the lower board.
+ *
+ *    LOWER BOARD
+ *
+ *    _________________________________________________________
+ *    |                                     ____ ____         |
+ *    |  ___                                | I| | I|         |
+ *    |  |I|                                | C| | C|         |
+ *    |  |C|                                | 3| | 2|         |
+ *    |  |1|                                |__| |__|         |
+ *    |  |3|                                                  |__
+ *    |   _                _________________________           __|
+ *    |  |_|               |||||||||||||||||||||||||           __|
+ *    |  IC14              ---------- SLOT ---------           __|
+ *    |               ______________________                   __|
+ *    |              |                      |                  __|
+ *    |  ___         | 68K (to upper board) |   _______        __|
+ *    |  |I|         |______________________|   |SE-94|        __|
+ *    |  |C|                                    |JDDB |      _|
+ *    |  |1|           _______                  |_____|      |
+ *    |  |2|           |SE-93|                    IC4        |
+ *    |                |JDDA |                               |
+ *    |                |_____|                ___________    |_
+ *    |                  IC8                  |Z8400A PS|     |
+ *    |                                       |_________|     |
+ *    |                  ______         _________  _________  |
+ *    |                  | OSC|         | IC11  |  | IC7   |  |
+ *    |            _____________        |_______|  |_______|  |
+ *    |    RST    |            |           CN5        CN6     |
+ *    |___________|            |______________________________|
+ *
+ *    IC3 = IC2 = Winbond W24257V
+ *    IC7  = 6264LD 9440
+ *    IC11 = SE-95 JDDC
+ *    IC12 = Sony CXA1634P
+ *    IC13 = Sony CXA1145P
+ *    IC14 = GL358 N16
+ *
+ *    RST is a reset button.
+ *
+ *    OSC = 53.693175 MHz
+ *
+ *    CN5 and CN6 are 9-pin connectors... serial ports?
+ *
+ *    There are two wires soldered directly to two connectors
+ *    of the slot, going to the upper board (via P1).
+ *
+ *    The whole upper board is plugged using the 68000 socket,
+ *    there is no 68K on the lower board.
+ *
+ *    There is an edge connector, but it isn't JAMMA.
+ *
+ *    "HK-986 (KINYO)" is written on the PCB, near the slot.
+ */
 
 #include "driver.h"
 #include "genesis.h"
@@ -144,7 +136,7 @@ INPUT_PORTS_END
 
 
 INPUT_PORTS_START( sbubsm )
-	// the bit ordering in the ports is strange here because this is being read through shared RAM, the MCU presumably reads the real inputs then scrambles them in RAM for the 68k to sort out
+	/* the bit ordering in the ports is strange here because this is being read through shared RAM, the MCU presumably reads the real inputs then scrambles them in RAM for the 68k to sort out */
 	PORT_START
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY
@@ -194,18 +186,20 @@ INPUT_PORTS_START( sbubsm )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED )
-	// no service mode here?
+	/* no service mode here? */
 INPUT_PORTS_END
 
 static ADDRESS_MAP_START( topshoot_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM)					/* Cartridge Program Rom */
-//  AM_RANGE(0x200000, 0x20007f) AM_READ(MRA16_RAM)
-//  AM_RANGE(0x200040, 0x200041) AM_READ(input_port_0_word_r)       // ??
-//  AM_RANGE(0x200050, 0x200051) AM_READ(input_port_0_word_r)       // ??
+/*
+ * AM_RANGE(0x200000, 0x20007f) AM_READ(MRA16_RAM)
+ * AM_RANGE(0x200040, 0x200041) AM_READ(input_port_0_word_r)       // ??
+ * AM_RANGE(0x200050, 0x200051) AM_READ(input_port_0_word_r)       // ??
+ */
 	AM_RANGE(0x202000, 0x2023ff) AM_READ(MRA16_RAM)
-	AM_RANGE(0x400004, 0x400005) AM_READ(input_port_0_word_r)       // ??
+	AM_RANGE(0x400004, 0x400005) AM_READ(input_port_0_word_r)       /* ?? */
 	AM_RANGE(0xa10000, 0xa1001f) AM_READ(input_port_0_word_r)
-	AM_RANGE(0xa11100, 0xa11101) AM_READ(input_port_0_word_r)		// ??
+	AM_RANGE(0xa11100, 0xa11101) AM_READ(input_port_0_word_r)		/* ?? */
 	AM_RANGE(0xa00000, 0xa0ffff) AM_READ(genesis_68k_to_z80_r)
 	AM_RANGE(0xc00000, 0xc0001f) AM_READ(genesis_vdp_r)				/* VDP Access */
 	AM_RANGE(0xe00000, 0xe1ffff) AM_READ(MRA16_BANK3)
@@ -216,8 +210,8 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( topshoot_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM)					/* Cartridge Program Rom */
-//  AM_RANGE(0x200000, 0x20007f) AM_WRITE(MWA16_RAM)
-	AM_RANGE(0x200000, 0x2023ff) AM_WRITE(MWA16_RAM) // tested
+/* AM_RANGE(0x200000, 0x20007f) AM_WRITE(MWA16_RAM) */
+	AM_RANGE(0x200000, 0x2023ff) AM_WRITE(MWA16_RAM) /* tested */
 	AM_RANGE(0xa10000, 0xa1001f) AM_WRITE(genesis_io_w) AM_BASE(&genesis_io_ram)				/* Genesis Input */
 	AM_RANGE(0xa11000, 0xa11203) AM_WRITE(genesis_ctrl_w)
 	AM_RANGE(0xa00000, 0xa0ffff) AM_WRITE(megaplay_68k_to_z80_w)
@@ -238,13 +232,12 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sbubsm_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM)					/* Cartridge Program Rom */
-//  AM_RANGE(0x200000, 0x20007f) AM_WRITE(MWA16_RAM)
-	AM_RANGE(0x200000, 0x2023ff) AM_WRITE(MWA16_RAM) // tested
+/* AM_RANGE(0x200000, 0x20007f) AM_WRITE(MWA16_RAM) */
+	AM_RANGE(0x200000, 0x2023ff) AM_WRITE(MWA16_RAM) /* tested */
 	AM_RANGE(0xa10000, 0xa1001f) AM_WRITE(genesis_io_w) AM_BASE(&genesis_io_ram)				/* Genesis Input */
 	AM_RANGE(0xa11000, 0xa11203) AM_WRITE(genesis_ctrl_w)
 	AM_RANGE(0xa00000, 0xa0ffff) AM_WRITE(megaplay_68k_to_z80_w)
 	AM_RANGE(0xc00000, 0xc0001f) AM_WRITE(genesis_vdp_w)				/* VDP Access */
-//	AM_RANGE(0xc00010, 0xc00017) AM_WRITE(sn76489_w) // this is handled elsewhere circa 106					/* SN76489 Access */
     AM_RANGE(0xfe0000, 0xfeffff) AM_WRITE(MWA16_BANK4)
 	AM_RANGE(0xff0000, 0xffffff) AM_WRITE(MWA16_RAM) AM_BASE(&genesis_68k_ram)/* Main Ram */
 ADDRESS_MAP_END
@@ -260,12 +253,12 @@ static ADDRESS_MAP_START( genesis_z80_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_WRITE(MWA8_BANK1) AM_BASE(&genesis_z80_ram)
  	AM_RANGE(0x2000, 0x3fff) AM_WRITE(MWA8_BANK2) /* mirror */
 	AM_RANGE(0x4000, 0x7fff) AM_WRITE(genesis_z80_w)
- // AM_RANGE(0x8000, 0xffff) AM_WRITE(genesis_z80_bank_w)
+ /* AM_RANGE(0x8000, 0xffff) AM_WRITE(genesis_z80_bank_w) */
 ADDRESS_MAP_END
 
 
 static MACHINE_DRIVER_START( genesis_base )
-	/*basic machine hardware */
+	/* basic machine hardware */
 	MDRV_CPU_ADD_TAG("main", M68000, MASTER_CLOCK / 7)
 	MDRV_CPU_VBLANK_INT(genesis_vblank_interrupt,1)
 
@@ -341,7 +334,7 @@ ROM_START( sbubsm )  /* Super Bubble Bobble (c)1996 Sun Mixing */
 	ROM_LOAD16_BYTE( "u12.bin", 0x000001, 0x080000, CRC(f5374835) SHA1(3a97910f5f7327ec7ad6425dfdfa72c86196ed33) )
 	
 	ROM_REGION( 0x1000, REGION_CPU2, 0 ) /* could be the same as topshoot (same PCB) */
-//	ROM_LOAD( "89c51.bin", 0x0000, 0x1000, NO_DUMP )
+/* ROM_LOAD( "89c51.bin", 0x0000, 0x1000, NO_DUMP ) */
 ROM_END
 
 static READ16_HANDLER( vdp_fake_r )
@@ -370,7 +363,7 @@ static READ16_HANDLER(sbubsm_400002_r)
 
 DRIVER_INIT(sbubsm)
 {
-	// needed to boot, somme kind of hardware ident?
+	/* needed to boot, somme kind of hardware ident? */
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x400000, 0x400001, 0, 0, sbubsm_400000_r);
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x400002, 0x400003, 0, 0, sbubsm_400002_r );
 	
@@ -382,7 +375,7 @@ DRIVER_INIT(sbubsm)
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x20007e, 0x20007f, 0, 0, input_port_4_word_r);
 
 	memory_set_bankptr(3, memory_region(REGION_CPU1) );
-	memory_set_bankptr(4, genesis_68k_ram ); //correct for 106.??
+	memory_set_bankptr(4, genesis_68k_ram ); /* correct for 106.?? */
 }
 
 DRIVER_INIT(topshoot)

@@ -1,20 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/***********************************************************************
-
-	atom.c
-
-	Functions to emulate general aspects of the machine (RAM, ROM,
-	interrupts, I/O ports)
-
-	Many thanks to Kees van Oss for:
-	1.	Tape input/output curcuit diagram. It describes in great detail how the 2.4khz
-		tone, 2.4khz tone enable, tape output and tape input are connected.
-	2.	The DOS rom for the Atom so I could complete the floppy disc emulation.
-	3.	Details of the eprom expansion board for the Atom.
-	4.	His demo programs which I used to test the driver.
-
-***********************************************************************/
+/*
+ * Functions to emulate general aspects of the machine (RAM, ROM,
+ * interrupts, I/O ports)
+ *
+ * Many thanks to Kees van Oss for:
+ * 1.  Tape input/output curcuit diagram. It describes in great detail how the 2.4khz
+ *     tone, 2.4khz tone enable, tape output and tape input are connected.
+ * 2.  The DOS rom for the Atom so I could complete the floppy disc emulation.
+ * 3.  Details of the eprom expansion board for the Atom.
+ * 4.  His demo programs which I used to test the driver.
+ */
 
 #include "driver.h"
 #include "machine/8255ppi.h"
@@ -62,7 +58,9 @@ static mess_image *printer_image(void)
 	return image_from_devtype_and_index(IO_PRINTER, 0);
 }
 
-/* printer status */
+/**
+ * Printer status
+ */
 static  READ8_HANDLER(atom_via_in_a_func)
 {
 	unsigned char data;
@@ -78,18 +76,24 @@ static  READ8_HANDLER(atom_via_in_a_func)
 	return data;
 }
 
-/* printer data */
+/**
+ * Printer data
+ */
 static WRITE8_HANDLER(atom_via_out_a_func)
 {
-	/* data is written to port, this causes a pulse on ca2 (printer /strobe input),
-	and data is written */
+	/*
+	 * data is written to port, this causes a pulse on ca2 (printer /strobe input),
+	 * and data is written
+	 */
 	/* atom has a 7-bit printer port */
 	atom_printer_data = data & 0x07f;
 }
 
 static unsigned char previous_ca2_data = 0;
 
-/* one of these is pulsed! */
+/**
+ * One of these is pulsed!
+ */
 static WRITE8_HANDLER(atom_via_out_ca2_func)
 {
 	/* change in state of ca2 output? */
@@ -141,17 +145,21 @@ static int previous_i8271_int_state = 0;
 static void atom_8271_interrupt_callback(int state)
 {
 	/* I'm assuming that the nmi is edge triggered */
-	/* a interrupt from the fdc will cause a change in line state, and
-	the nmi will be triggered, but when the state changes because the int
-	is cleared this will not cause another nmi */
+	/*
+	 * a interrupt from the fdc will cause a change in line state, and
+	 * the nmi will be triggered, but when the state changes because the int
+	 * is cleared this will not cause another nmi
+	 */
 	/* I'll emulate it like this to be sure */
 
 	if (state!=previous_i8271_int_state)
 	{
 		if (state)
 		{
-			/* I'll pulse it because if I used hold-line I'm not sure
-			it would clear - to be checked */
+			/*
+			 * I'll pulse it because if I used hold-line I'm not sure
+			 * it would clear - to be checked
+			 */
 			cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 		}
 	}
@@ -165,42 +173,42 @@ static struct i8271_interface atom_8271_interface=
 	NULL
 };
 
-/*
-                                                                  +--------+
-PC0,  Tape Output ------------------------------------------------|
-                                                                  |
-                                                  +---------|     | NAND   |------CAS OUT
-PC1, Enable 2400 Hz ------------------------------|         |     |        |
-                                  +------+        | NAND    |--B--|        |
-PC4, 2400 Hz ---------------+-----|  INV | ---A---|         |     +--------+
-                            |     +------+        +---------+
-                            |
-                            2400 Hz
-
-
-PC4      PC1 PC0     :   A     B  CAS OUT
-  0      0      0    :    1     1        1
-  0      0      1    :    1     1        0
-  0      1      0    :    1     0        1
-  0      1      1    :    1     0        1
-  1      0      0    :    0     1        1
-  1      0      1    :    0     1        0
-  1      1      0    :    0     1        1
-  1      1      1    :    0     1        0
-
-
-Here is a detail from the Atom circuit diagram about Tape Input:
-
-PC5, Cassette
-Input ----------------------------------------------------------------CAS IN
-*/
+/**
+ *                                                                   +--------+
+ * PC0,  Tape Output ------------------------------------------------|
+ *                                                                   |
+ *                                                   +---------|     | NAND   |------CAS OUT
+ * PC1, Enable 2400 Hz ------------------------------|         |     |        |
+ *                                   +------+        | NAND    |--B--|        |
+ * PC4, 2400 Hz ---------------+-----|  INV | ---A---|         |     +--------+
+ *                             |     +------+        +---------+
+ *                             |
+ *                             2400 Hz
+ *
+ * PC4      PC1 PC0     :   A     B  CAS OUT
+ *   0      0      0    :    1     1        1
+ *   0      0      1    :    1     1        0
+ *   0      1      0    :    1     0        1
+ *   0      1      1    :    1     0        1
+ *   1      0      0    :    0     1        1
+ *   1      0      1    :    0     1        0
+ *   1      1      0    :    0     1        1
+ *   1      1      1    :    0     1        0
+ *
+ * Here is a detail from the Atom circuit diagram about Tape Input:
+ *
+ * PC5, Cassette
+ * Input ----------------------------------------------------------------CAS IN
+ */
 static void atom_timer_callback(int dummy)
 {
 	/* change timer state */
 	timer_state^=1;
 
-	/* the 2.4khz signal is notted (A), and nand'ed with the 2.4kz enable, resulting
-	in B. The final cassette output is the result of tape output nand'ed with B */
+	/*
+	 * the 2.4khz signal is notted (A), and nand'ed with the 2.4kz enable, resulting
+	 * in B. The final cassette output is the result of tape output nand'ed with B
+	 */
 
 
 	{
@@ -227,10 +235,12 @@ static OPBASE_HANDLER(atom_opbase_handler)
 	memory_set_opbase_handler(0,0);
 
 	/* this is temporary */
-	/* Kees van Oss mentions that address 8-b are used for the random number
-	generator. I don't know if this is hardware, or random data because the
-	ram chips are not cleared at start-up. So at this time, these numbers
-	are poked into the memory to simulate it. When I have more details I will fix it */
+	/*
+	 * Kees van Oss mentions that address 8-b are used for the random number
+	 * generator. I don't know if this is hardware, or random data because the
+	 * ram chips are not cleared at start-up. So at this time, these numbers
+	 * are poked into the memory to simulate it. When I have more details I will fix it
+	 */
 	memory_region(REGION_CPU1)[0x08] = rand() & 0x0ff;
 	memory_region(REGION_CPU1)[0x09] = rand() & 0x0ff;
 	memory_region(REGION_CPU1)[0x0a] = rand() & 0x0ff;
@@ -269,9 +279,11 @@ struct atm
 	UINT8	atm_size_low;
 };
 
-/* this only works if loaded using file-manager. This should work
-for binary files, but will not work with basic files. This also does not support
-.tap files which contain multiple .atm files joined together! */
+/**
+ * This only works if loaded using file-manager. This should work
+ * for binary files, but will not work with basic files. This also does not support
+ * .tap files which contain multiple .atm files joined together!
+ */
 QUICKLOAD_LOAD(atom)
 {
 	unsigned char *quickload_data;
@@ -333,7 +345,9 @@ QUICKLOAD_LOAD(atom)
 }
 
 
-/* load floppy */
+/**
+ * Load floppy
+ */
 DEVICE_LOAD( atom_floppy )
 {
 	if (device_load_basicdsk_floppy(image, file)==INIT_PASS)
@@ -356,9 +370,11 @@ DEVICE_LOAD( atom_floppy )
 
  READ8_HANDLER ( atom_8255_portb_r )
 {
-	/* ilogerror("8255: Read port b: %02X %02X\n",
-			readinputport ((atom_8255.atom_8255_porta & 0x0f) + 1),
-			readinputport (11) & 0xc0); */
+	/*
+	 * ilogerror("8255: Read port b: %02X %02X\n",
+	 *      readinputport ((atom_8255.atom_8255_porta & 0x0f) + 1),
+	 *      readinputport (11) & 0xc0);
+	 */
 	return ((readinputport ((atom_8255_porta & 0x0f) + 1) & 0x3f) |
 											(readinputport (11) & 0xc0));
 }
@@ -386,20 +402,19 @@ DEVICE_LOAD( atom_floppy )
 	return (atom_8255_portc);
 }
 
-/* Atom 6847 modes:
-
-0000xxxx	Text
-0001xxxx	64x64	4
-0011xxxx	128x64	2
-0101xxxx	128x64	4
-0111xxxx	128x96	2
-1001xxxx	128x96	4
-1011xxxx	128x192	2
-1101xxxx	128x192	4
-1111xxxx	256x192	2
-
-*/
-
+/**
+ * Atom 6847 modes:
+ *
+ * 0000xxxx    Text
+ * 0001xxxx    64x64   4
+ * 0011xxxx    128x64  2
+ * 0101xxxx    128x64  4
+ * 0111xxxx    128x96  2
+ * 1001xxxx    128x96  4
+ * 1011xxxx    128x192 2
+ * 1101xxxx    128x192 4
+ * 1111xxxx    256x192 2
+ */
 WRITE8_HANDLER ( atom_8255_porta_w )
 {
 	atom_8255_porta = data;
@@ -457,8 +472,6 @@ WRITE8_HANDLER(atom_8271_w)
 }
 
 
-/*********************************************/
-/* emulates a 16-slot eprom box for the Atom */
 static unsigned char selected_eprom = 0;
 
 static void atom_eprom_box_refresh(void)
@@ -480,7 +493,9 @@ void atom_eprom_box_init(void)
 	atom_eprom_box_refresh();
 }
 
-/* write to eprom box, changes eprom selected */
+/**
+ * Write to eprom box, changes eprom selected
+ */
 WRITE8_HANDLER(atom_eprom_box_w)
 {
 	selected_eprom = data & 0x0f;
@@ -488,7 +503,9 @@ WRITE8_HANDLER(atom_eprom_box_w)
 	atom_eprom_box_refresh();
 }
 
-/* read from eprom box register, can this be done in the real hardware */
+/**
+ * Read from eprom box register, can this be done in the real hardware
+ */
 READ8_HANDLER(atom_eprom_box_r)
 {
 	return selected_eprom;

@@ -1,6 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller, David Haywood
-/* Set this to 1 to display current tape position */
+/*
+ * Set this to 1 to display current tape position
+ */
 #define TAPE_UI_DISPLAY 0
 
 #ifdef MAME_DEBUG
@@ -77,7 +79,6 @@ extern READ8_HANDLER( i8041_p2_r );
 
 void decocass_machine_state_save_init(void);
 
-/*----------- defined in vidhrdw/decocass.c -----------*/
 extern WRITE8_HANDLER( decocass_paletteram_w );
 extern WRITE8_HANDLER( decocass_charram_w );
 extern WRITE8_HANDLER( decocass_fgvideoram_w );

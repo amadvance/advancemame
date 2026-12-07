@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Stefan Jokisch
-/***************************************************************************
-
-Atari Triple Hunt video emulation
-
-***************************************************************************/
+/*
+ * Atari Triple Hunt video emulation
+ */
 
 #include "driver.h"
 #include "triplhnt.h"

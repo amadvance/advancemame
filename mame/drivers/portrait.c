@@ -1,89 +1,85 @@
 // license:BSD-3-Clause
 // copyright-holders:Steve Ellenoff, Pierpaolo Prazzoli
-/**************************************************************************
- Portraits
- (c) 1983 Olympia
-
-Preliminary Driver by Steve Ellenoff & Peo
-
-Changes:
-
-Pierpaolo Prazzoli, xx-07-2004
-  - fixed scrolling
-  - fixed screen resolution
-  - added NVRAM
-  - added fake photo when you get the best score
-  - fixed service switches and coins
-  - added missing roms and the 2nd set
-
-  SW = service switch
-
-  SW1 - SW2
-   ON   OFF -> grid test
-   ON    ON -> camera test
-
-TODO:
- - add sound
- - add colors
- - fix sprites positions
-
-RAM Location 9240: Controls what level you are on: 0-3 (for each scene)
-
--------------------------------------------------------------------------
-
-Board layout
-
-
-Top board
-
-8039                                   rom p3f
-
-              74s288                   rom p2f
-
-rom SA                                 rom p1f
-
-rom M/A                                rom p0f
-
-rom W         18318 18318      rom 15  rom 14
-
-8253          18318 18318      rom 05  rom 04
-              18318 18318
-8253          18318 18318      rom 13  rom 12
-              18318 18318
-TMS5200       18318 18318      rom 03  rom 02
-              18318 18318
-                               rom 11  rom 10
-              18318 18318
-                               rom 01  rom 00
-
-Bottom board
-
-93Z511DC      93425
-DM81LS95      93425
-              93425            18318
-              2148
-              2148             18318
-
-                               18318
-
-                               18318
-
-                               18318
-
-              74s288           18318
-                     2114
-                     2114 4016
-                     2114
-                     2114 4016
-
-        Z80
-DIP1
-DIP2    XD2210
-
-
-XD2210 or 8202
-DM81LS95 = TriState buffer
-**************************************************************************/
+/*
+ *  Portraits
+ *  (c) 1983 Olympia
+ *
+ * Preliminary Driver by Steve Ellenoff & Peo
+ *
+ * Changes:
+ *
+ * Pierpaolo Prazzoli, xx-07-2004
+ *   - fixed scrolling
+ *   - fixed screen resolution
+ *   - added NVRAM
+ *   - added fake photo when you get the best score
+ *   - fixed service switches and coins
+ *   - added missing roms and the 2nd set
+ *
+ *   SW = service switch
+ *
+ *   SW1 - SW2
+ *    ON   OFF -> grid test
+ *    ON    ON -> camera test
+ *
+ * TODO:
+ *  - add sound
+ *  - add colors
+ *  - fix sprites positions
+ *
+ * RAM Location 9240: Controls what level you are on: 0-3 (for each scene)
+ *
+ * Board layout
+ *
+ * Top board
+ *
+ * 8039                                   rom p3f
+ *
+ *               74s288                   rom p2f
+ *
+ * rom SA                                 rom p1f
+ *
+ * rom M/A                                rom p0f
+ *
+ * rom W         18318 18318      rom 15  rom 14
+ *
+ * 8253          18318 18318      rom 05  rom 04
+ *               18318 18318
+ * 8253          18318 18318      rom 13  rom 12
+ *               18318 18318
+ * TMS5200       18318 18318      rom 03  rom 02
+ *               18318 18318
+ *                                rom 11  rom 10
+ *               18318 18318
+ *                                rom 01  rom 00
+ *
+ * Bottom board
+ *
+ * 93Z511DC      93425
+ * DM81LS95      93425
+ *               93425            18318
+ *               2148
+ *               2148             18318
+ *
+ *                                18318
+ *
+ *                                18318
+ *
+ *                                18318
+ *
+ *               74s288           18318
+ *                      2114
+ *                      2114 4016
+ *                      2114
+ *                      2114 4016
+ *
+ *         Z80
+ * DIP1
+ * DIP2    XD2210
+ *
+ * XD2210 or 8202
+ * DM81LS95 = TriState buffer
+ */
 
 #include "driver.h"
 #include "artwork.h"
@@ -133,7 +129,7 @@ static ADDRESS_MAP_START( portrait_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x9000, 0x91ff) AM_RAM AM_BASE(&spriteram) AM_SIZE(&spriteram_size)
 	AM_RANGE(0x9200, 0x97ff) AM_RAM
 	AM_RANGE(0xa000, 0xa000) AM_WRITE(soundlatch_w)
-	AM_RANGE(0xa010, 0xa010) AM_WRITENOP // ?
+	AM_RANGE(0xa010, 0xa010) AM_WRITENOP /* ? */
 	AM_RANGE(0xa000, 0xa000) AM_READ(input_port_0_r)
 	AM_RANGE(0xa004, 0xa004) AM_READ(input_port_1_r)
 	AM_RANGE(0xa008, 0xa008) AM_READWRITE(input_port_2_r, portrait_ctrl_w)
@@ -224,7 +220,7 @@ INPUT_PORTS_START( portrait )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW,  IPT_JOYSTICK_RIGHT ) PORT_4WAY
 	PORT_BIT( 0x08, IP_ACTIVE_LOW,  IPT_JOYSTICK_LEFT  ) PORT_4WAY
 	PORT_BIT( 0x10, IP_ACTIVE_LOW,  IPT_BUTTON1 )
-	PORT_BIT( 0x20, IP_ACTIVE_LOW,  IPT_SERVICE2 ) // hold during boot to clear the NVRAM
+	PORT_BIT( 0x20, IP_ACTIVE_LOW,  IPT_SERVICE2 ) /* hold during boot to clear the NVRAM */
 	PORT_DIPNAME( 0x40, 0x40, "Service Switch 2" )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -272,7 +268,7 @@ static MACHINE_DRIVER_START( portrait )
 
 	MDRV_GFXDECODE(gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(0x800)
-//  MDRV_PALETTE_INIT(portrait)
+/* MDRV_PALETTE_INIT(portrait) */
 
 	MDRV_VIDEO_START(portrait)
 	MDRV_VIDEO_UPDATE(portrait)
@@ -280,7 +276,7 @@ static MACHINE_DRIVER_START( portrait )
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
-	MDRV_SOUND_ADD(TMS5220, 640000) // actually it uses a tms5200 chip
+	MDRV_SOUND_ADD(TMS5220, 640000) /* actually it uses a tms5200 chip */
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
@@ -311,7 +307,7 @@ ROM_START( portrait )
 	ROM_LOAD( "port_05.g2", 0x18000, 0x2000, CRC(43ea7951) SHA1(df0ae7fa802365979514063e1d67cdd45ecada90) )	/*bit plane 3*/
 	ROM_LOAD( "port_15.h2", 0x1a000, 0x2000, CRC(ab20b438) SHA1(ea5d60f6a9f06397bd0c6ee028b463c684090c01) )	/*bit plane 3*/
 
-	ROM_REGION( 0x0800, REGION_USER1, 0 ) // sound related?
+	ROM_REGION( 0x0800, REGION_USER1, 0 ) /* sound related? */
 	ROM_LOAD( "port_sa.bin", 0x0000, 0x0800, CRC(50510897) SHA1(8af0f42699602a5b33500968c958e3784e03377f) )
 
 	ROM_REGION( 0x840, REGION_PROMS, 0 )
@@ -347,7 +343,7 @@ ROM_START( portrata )
 	ROM_LOAD( "port_05.g2", 0x18000, 0x2000, CRC(43ea7951) SHA1(df0ae7fa802365979514063e1d67cdd45ecada90) )	/*bit plane 3*/
 	ROM_LOAD( "port_15.h2", 0x1a000, 0x2000, CRC(ab20b438) SHA1(ea5d60f6a9f06397bd0c6ee028b463c684090c01) )	/*bit plane 3*/
 
-	ROM_REGION( 0x0800, REGION_USER1, 0 ) // sound related?
+	ROM_REGION( 0x0800, REGION_USER1, 0 ) /* sound related? */
 	ROM_LOAD( "port_sa.bin", 0x0000, 0x0800, CRC(50510897) SHA1(8af0f42699602a5b33500968c958e3784e03377f) )
 
 	ROM_REGION( 0x840, REGION_PROMS, 0 )

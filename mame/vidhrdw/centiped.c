@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/*************************************************************************
-
-    Atari Centipede hardware
-
-*************************************************************************/
+/*
+ * Atari Centipede hardware
+ */
 
 #include "driver.h"
 #include "centiped.h"
@@ -16,12 +14,6 @@ static UINT8 bullsdrt_sprites_bank;
 static UINT8 penmask[64];
 
 
-
-/*************************************
- *
- *  Tilemap callback
- *
- *************************************/
 
 static void centiped_get_tile_info(int tile_index)
 {
@@ -55,12 +47,6 @@ static void bullsdrt_get_tile_info(int tile_index)
 }
 
 
-
-/*************************************
- *
- *  Video system start
- *
- *************************************/
 
 VIDEO_START( centiped )
 {
@@ -109,12 +95,6 @@ VIDEO_START( bullsdrt )
 
 
 
-/*************************************
- *
- *  Video RAM writes
- *
- *************************************/
-
 WRITE8_HANDLER( centiped_videoram_w )
 {
 	videoram[offset] = data;
@@ -123,24 +103,12 @@ WRITE8_HANDLER( centiped_videoram_w )
 
 
 
-/*************************************
- *
- *  Screen flip
- *
- *************************************/
-
 WRITE8_HANDLER( centiped_flip_screen_w )
 {
 	centiped_flipscreen = data >> 7;
 }
 
 
-
-/*************************************
- *
- *  Tiles bank
- *
- *************************************/
 
 WRITE8_HANDLER( bullsdrt_tilesbank_w )
 {
@@ -150,24 +118,12 @@ WRITE8_HANDLER( bullsdrt_tilesbank_w )
 
 
 
-/*************************************
- *
- *  Sprites bank
- *
- *************************************/
-
 WRITE8_HANDLER( bullsdrt_sprites_bank_w )
 {
 	bullsdrt_sprites_bank = data;
 }
 
 
-
-/*************************************
- *
- *  Palette init
- *
- *************************************/
 
 static void init_penmask(void)
 {
@@ -185,21 +141,19 @@ static void init_penmask(void)
 
 
 
-/***************************************************************************
-
-    Centipede doesn't have a color PROM. Eight RAM locations control
-    the color of characters and sprites. The meanings of the four bits are
-    (all bits are inverted):
-
-    bit 3 alternate
-          blue
-          green
-    bit 0 red
-
-    The alternate bit affects blue and green, not red. The way I weighted its
-    effect might not be perfectly accurate, but is reasonably close.
-
-***************************************************************************/
+/*
+ * Centipede doesn't have a color PROM. Eight RAM locations control
+ * the color of characters and sprites. The meanings of the four bits are
+ * (all bits are inverted):
+ *
+ * bit 3 alternate
+ *       blue
+ *       green
+ * bit 0 red
+ *
+ * The alternate bit affects blue and green, not red. The way I weighted its
+ * effect might not be perfectly accurate, but is reasonably close.
+ */
 
 #define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
 #define COLOR(gfxn,offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
@@ -258,18 +212,15 @@ WRITE8_HANDLER( centiped_paletteram_w )
 
 
 
-/***************************************************************************
-
-    Convert the color PROM into a more useable format.
-
-    The palette PROM are connected to the RGB output this way:
-
-    bit 2 -- RED
-          -- GREEN
-    bit 0 -- BLUE
-
-***************************************************************************/
-
+/**
+ * Convert the color PROM into a more useable format.
+ *
+ * The palette PROM are connected to the RGB output this way:
+ *
+ * bit 2 -- RED
+ *       -- GREEN
+ * bit 0 -- BLUE
+ */
 PALETTE_INIT( warlords )
 {
 	int i, j;
@@ -280,8 +231,10 @@ PALETTE_INIT( warlords )
 		int g = ((*color_prom >> 1) & 0x01) * 0xff;
 		int b = ((*color_prom >> 0) & 0x01) * 0xff;
 
-		/* Colors 0x40-0x7f are converted to grey scale as it's used on the
-           upright version that had an overlay */
+		/*
+		 * Colors 0x40-0x7f are converted to grey scale as it's used on the
+		 * upright version that had an overlay
+		 */
 		if (i >= Machine->drv->total_colors / 2)
 		{
 			/* Use the standard ratios: r = 30%, g = 59%, b = 11% */
@@ -302,22 +255,19 @@ PALETTE_INIT( warlords )
 
 
 
-/***************************************************************************
-
-    Millipede doesn't have a color PROM, it uses RAM.
-    The RAM seems to be conncted to the video output this way:
-
-    bit 7 red
-          red
-          red
-          green
-          green
-          blue
-          blue
-    bit 0 blue
-
-***************************************************************************/
-
+/**
+ * Millipede doesn't have a color PROM, it uses RAM.
+ * The RAM seems to be conncted to the video output this way:
+ *
+ * bit 7 red
+ *       red
+ *       red
+ *       green
+ *       green
+ *       blue
+ *       blue
+ * bit 0 blue
+ */
 PALETTE_INIT( milliped )
 {
 	int i;
@@ -404,12 +354,6 @@ WRITE8_HANDLER( mazeinv_paletteram_w )
 	palette_set_color(offset, r,g,b);
 }
 
-/*************************************
- *
- *  Video update
- *
- *************************************/
-
 VIDEO_UPDATE( centiped )
 {
 	rectangle spriteclip = *cliprect;
@@ -465,10 +409,12 @@ VIDEO_UPDATE( warlords )
 		int x = spriteram[offs + 0x20];
 		int y = 248 - spriteram[offs + 0x10];
 
-		/* The four quadrants have different colors. This is not 100% accurate,
-           because right on the middle the sprite could actually have two or more
-           different color, but this is not noticable, as the color that
-           changes between the quadrants is mostly used on the paddle sprites */
+		/*
+		 * The four quadrants have different colors. This is not 100% accurate,
+		 * because right on the middle the sprite could actually have two or more
+		 * different color, but this is not noticable, as the color that
+		 * changes between the quadrants is mostly used on the paddle sprites
+		 */
 		int color = ((y & 0x80) >> 6) | ((x & 0x80) >> 7) | (upright_mode >> 5);
 
 		/* in upright mode, sprites are flipped */

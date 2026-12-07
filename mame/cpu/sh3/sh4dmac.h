@@ -1,8 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont
 /*
-SH3/4 DMA Controller
-*/
+ * SH3/4 DMA Controller
+ */
 
 #define CHCR_SSA    0xe0000000
 #define CHCR_STC    0x10000000

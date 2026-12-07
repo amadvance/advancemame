@@ -1,46 +1,51 @@
 // license:BSD-3-Clause
 // copyright-holders:Kevin Thacker, Curt Coder
-/* NICK GRAPHICS CHIP */
+/*
+ * NICK GRAPHICS CHIP
+ */
 /* (found in Enterprise) */
-/* this is a display list graphics chip, with bitmap,
-character and attribute graphics modes. Each entry in the
-display list defines a char line, with variable number of
-scanlines. Colour modes are 2,4, 16 and 256 colour.
-Nick has 256 colours, 3 bits for R and G, with 2 bits for Blue.
-It's a nice and flexible graphics processor..........
+/*
+ * this is a display list graphics chip, with bitmap,
+ * character and attribute graphics modes. Each entry in the
+ * display list defines a char line, with variable number of
+ * scanlines. Colour modes are 2,4, 16 and 256 colour.
+ * Nick has 256 colours, 3 bits for R and G, with 2 bits for Blue.
+ * It's a nice and flexible graphics processor..........
  */
 
 #include "nick.h"
 #include "epnick.h"
 
-/*************************************************************/
-/* MESS stuff */
 static NICK_STATE Nick;
 
-// MESS specific
-/* fetch a byte from "video ram" at Addr specified */
+/* MESS specific */
+/**
+ * Fetch a byte from "video ram" at Addr specified
+ */
 static char Nick_FetchByte(unsigned long Addr)
 {
    return mess_ram[Addr & 0x0ffff];
 }
 
-// MESS specific
+/* MESS specific */
 /* 8-bit pixel write! */
 #define NICK_WRITE_PIXEL(ci, dest)	\
 	*dest = Machine->pens[ci];	\
 	dest++
 
-/*****************************************************/
 
-
-/* Enterprise has 256 colours, all may be on the screen at once!
-the NICK_GET_RED8, NICK_GET_GREEN8, NICK_GET_BLUE8 macros
-return a 8-bit colour value for the index specified.  */
+/*
+ * Enterprise has 256 colours, all may be on the screen at once!
+ * the NICK_GET_RED8, NICK_GET_GREEN8, NICK_GET_BLUE8 macros
+ * return a 8-bit colour value for the index specified.
+ */
 static unsigned char nick_colour_palette[256*3];
 
-/* the mapping doesn't change - EP uses 0..256 index's for
-colour specification - don't know if I require this for the
-driver or not. */
+/*
+ * the mapping doesn't change - EP uses 0..256 index's for
+ * colour specification - don't know if I require this for the
+ * driver or not.
+ */
 static unsigned short nick_colour_table[256]=
 {
 	0,1,2,3,4,5,6,7,8,
@@ -81,7 +86,9 @@ static unsigned short nick_colour_table[256]=
 };
 
 
-/* initial the palette */
+/**
+ * Initial the palette
+ */
 PALETTE_INIT( nick )
 {
 	int i;
@@ -108,7 +115,9 @@ static unsigned char Nick_LastVisibleClock;
 /* "clocks" per line */
 #define NICK_TOTAL_CLOCKS_PER_LINE	64
 
-/* we align based on the clocks */
+/**
+ * We align based on the clocks
+ */
 static void Nick_CalcVisibleClocks(int Width)
 {
 	/* number of clocks we can see */
@@ -157,7 +166,9 @@ static void	Nick_Init(void)
 
 }
 
-/* write border colour */
+/**
+ * Write border colour
+ */
 static void	Nick_WriteBorder(int Clocks)
 {
 	int i;
@@ -690,8 +701,8 @@ static void Nick_DoDisplay(LPT_ENTRY *pLPT)
 		/* get display mode */
 		DisplayMode = NICK_GET_DISPLAY_MODE(pLPT->MB);
 
-		if ((Nick.ScanLineCount == 0))	// ||
-			//((pLPT->MB & NICK_MB_VRES)==0))
+		if ((Nick.ScanLineCount == 0))	/* || */
+			/* ((pLPT->MB & NICK_MB_VRES)==0)) */
 		{
 			/* doing first line */
 			/* reload LD1, and LD2 (if necessary) regardless of display mode */
@@ -816,7 +827,9 @@ static void	Nick_ReloadLPT(void)
 		Nick.LPT.COL[7] = Nick_FetchByte(LPT_Addr+15);
 }
 
-/* call here to render a line of graphics */
+/**
+ * Call here to render a line of graphics
+ */
 static void	Nick_DoLine(void)
 {
 	unsigned char ScanLineCount;
@@ -840,7 +853,7 @@ static void	Nick_DoLine(void)
 		/* right border */
 		Nick_DoRightMargin(&Nick.LPT);
 
-	// 0x0f7 is first!
+	/* 0x0f7 is first! */
 	/* scan line count for this LPT */
 	ScanLineCount = ((~Nick.LPT.SC)+1) & 0x0ff;
 
@@ -863,7 +876,9 @@ static void	Nick_DoLine(void)
 	}
 }
 
-/* MESS specific */
+/**
+ * MESS specific
+ */
 int	Nick_vh_start(void)
 {
   Nick_Init();
@@ -882,7 +897,7 @@ void	Nick_reg_w(int RegIndex, int Data)
     /* write LPH */
 
     /* reload LPT base? */
-//    if (NICK_RELOAD_LPT(Data))
+/* if (NICK_RELOAD_LPT(Data)) */
     {
       /* reload LPT base pointer */
       Nick.LPL = Nick.Reg[2];

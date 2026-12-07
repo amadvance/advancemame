@@ -1,43 +1,35 @@
 // license:GPL-2.0+
 // copyright-holders:Ron Fries,Dan Boris
-/*****************************************************************************/
-/*                                                                           */
-/* Module:  TIA Chip Sound Simulator                                         */
-/* Purpose: To emulate the sound generation hardware of the Atari TIA chip.  */
-/* Author:  Ron Fries                                                        */
-/*                                                                           */
-/* Revision History:                                                         */
-/*    10-Sep-96 - V1.0 - Initial Release                                     */
-/*    14-Jan-97 - V1.1 - Cleaned up sound output by eliminating counter      */
-/*                       reset.                                              */
-/*    30-Oct-98 - Modified for use in MESS by Dan Boris                      */
-/*    28-Jul-01 - Added support for sample rates > TIA clock rate,           */
-/*                through oversampling                                       */
-/*                                                                           */
-/*                                                                           */
-/*                                                                           */
-/*****************************************************************************/
-/*                                                                           */
-/*                 License Information and Copyright Notice                  */
-/*                 ========================================                  */
-/*                                                                           */
-/* TiaSound is Copyright(c) 1996 by Ron Fries                                */
-/*                                                                           */
-/* This library is free software; you can redistribute it and/or modify it   */
-/* under the terms of version 2 of the GNU Library General Public License    */
-/* as published by the Free Software Foundation.                             */
-/*                                                                           */
-/* This library is distributed in the hope that it will be useful, but       */
-/* WITHOUT ANY WARRANTY; without even the implied warranty of                */
-/* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Library */
-/* General Public License for more details.                                  */
-/* To obtain a copy of the GNU Library General Public License, write to the  */
-/* Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.   */
-/*                                                                           */
-/* Any permitted reproduction of these routines, in whole or in part, must   */
-/* bear this legend.                                                         */
-/*                                                                           */
-/*****************************************************************************/
+/*
+ * Module:  TIA Chip Sound Simulator
+ * Purpose: To emulate the sound generation hardware of the Atari TIA chip.
+ * Author:  Ron Fries
+ *
+ * Revision History:
+ *    10-Sep-96 - V1.0 - Initial Release
+ *    14-Jan-97 - V1.1 - Cleaned up sound output by eliminating counter
+ *                       reset.
+ *    30-Oct-98 - Modified for use in MESS by Dan Boris
+ *    28-Jul-01 - Added support for sample rates > TIA clock rate,
+ *                through oversampling
+ */
+/*
+ * TiaSound is Copyright(c) 1996 by Ron Fries
+ *
+ * This library is free software; you can redistribute it and/or modify it
+ * under the terms of version 2 of the GNU Library General Public License
+ * as published by the Free Software Foundation.
+ *
+ * This library is distributed in the hope that it will be useful, but
+ * WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Library
+ * General Public License for more details.
+ * To obtain a copy of the GNU Library General Public License, write to the
+ * Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+ *
+ * Any permitted reproduction of these routines, in whole or in part, must
+ * bear this legend.
+ */
 
 #include "sndintrf.h"
 #include "streams.h"
@@ -151,23 +143,21 @@ static const UINT8 Div31[POLY5_SIZE] =
     {0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
 
-/*****************************************************************************/
-/* Module:  tia_sound_w()                                                    */
-/* Purpose: To process the latest control values stored in the AUDF, AUDC,   */
-/*          and AUDV registers.  It pre-calculates as much information as    */
-/*          possible for better performance.  This routine has not been      */
-/*          optimized.                                                       */
-/*                                                                           */
-/* Author:  Ron Fries                                                        */
-/* Date:    January 14, 1997                                                 */
-/*                                                                           */
-/* Inputs:  addr - the address of the parameter to be changed                */
-/*          val - the new value to be placed in the specified address        */
-/*                                                                           */
-/* Outputs: Adjusts local globals - no return value                          */
-/*                                                                           */
-/*****************************************************************************/
-
+/**
+ * Module:  tia_sound_w()
+ * Purpose: To process the latest control values stored in the AUDF, AUDC,
+ *          and AUDV registers.  It pre-calculates as much information as
+ *          possible for better performance.  This routine has not been
+ *          optimized.
+ *
+ * Author:  Ron Fries
+ * Date:    January 14, 1997
+ *
+ * Inputs:  addr - the address of the parameter to be changed
+ *          val - the new value to be placed in the specified address
+ *
+ * Outputs: Adjusts local globals - no return value
+ */
 void tia_write(void *_chip, offs_t offset, UINT8 data)
 {
 	struct tia *chip = _chip;
@@ -253,22 +243,20 @@ void tia_write(void *_chip, offs_t offset, UINT8 data)
 }
 
 
-/*****************************************************************************/
-/* Module:  tia_process()                                                    */
-/* Purpose: To fill the output buffer with the sound output based on the     */
-/*          tia chip parameters.  This routine has been optimized.           */
-/*                                                                           */
-/* Author:  Ron Fries                                                        */
-/* Date:    September 10, 1996                                               */
-/*                                                                           */
-/* Inputs:  *buffer - pointer to the buffer where the audio output will      */
-/*                    be placed                                              */
-/*          n - size of the playback buffer                                  */
-/*                                                                           */
-/* Outputs: the buffer will be filled with n bytes of audio - no return val  */
-/*                                                                           */
-/*****************************************************************************/
-
+/**
+ * Module:  tia_process()
+ * Purpose: To fill the output buffer with the sound output based on the
+ *          tia chip parameters.  This routine has been optimized.
+ *
+ * Author:  Ron Fries
+ * Date:    September 10, 1996
+ *
+ * Inputs:  *buffer - pointer to the buffer where the audio output will
+ *                    be placed
+ *          n - size of the playback buffer
+ *
+ * Outputs: the buffer will be filled with n bytes of audio - no return val
+ */
 void tia_process(void *_chip, stream_sample_t *buffer, int length)
 {
 	struct tia *chip = _chip;
@@ -426,8 +414,10 @@ void tia_process(void *_chip, stream_sample_t *buffer, int length)
 
 		if (!chip->oversampling)
 		{
-			/* decrement the sample counter - value is 256 since the lower
-             * byte contains the fractional part */
+			/*
+			 * decrement the sample counter - value is 256 since the lower
+			 * byte contains the fractional part
+			 */
 			chip->Samp_n_cnt -= 256;
 
 			/* if the count down has reached zero */
@@ -447,8 +437,10 @@ void tia_process(void *_chip, stream_sample_t *buffer, int length)
 		{
 			do
 			{
-				/* decrement the sample counter - value is 256 since the lower
-                 * byte contains the fractional part */
+				/*
+				 * decrement the sample counter - value is 256 since the lower
+				 * byte contains the fractional part
+				 */
 				chip->Samp_n_cnt -= 256;
 				/* calculate the latest output value and place in buffer */
 				*buffer++ = outvol_0 + outvol_1;
@@ -485,21 +477,19 @@ static void poly_init(UINT8 *poly, int size, int left, int right, int add)
     }
 }
 
-/*****************************************************************************/
-/* Module:  tia_sh_start()                                                   */
-/* Purpose: to handle the power-up initialization functions                  */
-/*          these functions should only be executed on a cold-restart        */
-/*                                                                           */
-/* Author:  Ron Fries                                                        */
-/* Date:    September 10, 1996                                               */
-/*                                                                           */
-/* Inputs:  sound_config *msound                                      */
-/*          is a pointer to the struct TIAInterface parameters               */
-/*                                                                           */
-/* Outputs: returns zero on success                                          */
-/*                                                                           */
-/*****************************************************************************/
-
+/**
+ * Module:  tia_sh_start()
+ * Purpose: to handle the power-up initialization functions
+ *          these functions should only be executed on a cold-restart
+ *
+ * Author:  Ron Fries
+ * Date:    September 10, 1996
+ *
+ * Inputs:  sound_config *msound
+ *          is a pointer to the struct TIAInterface parameters
+ *
+ * Outputs: returns zero on success
+ */
 void *tia_sound_init(int clock, int sample_rate, int gain)
 {
 	struct tia *chip;

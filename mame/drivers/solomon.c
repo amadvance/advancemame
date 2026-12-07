@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Mirko Buffoni
-/***************************************************************************
-
-Solomon's Key
-
-driver by Mirko Buffoni
-
-***************************************************************************/
+/*
+ * Solomon's Key
+ *
+ * driver by Mirko Buffoni
+ */
 #include "driver.h"
 #include "cpu/z80/z80.h"
 #include "sound/ay8910.h"
@@ -29,17 +27,18 @@ static WRITE8_HANDLER( solomon_sh_command_w )
 	cpunum_set_input_line(1,INPUT_LINE_NMI,PULSE_LINE);
 }
 
-/* this is checked on the title screen and when you reach certain scores in the game
-   it could be a form of protection.  the real board needs to be analysed to find out
-   what really lives here */
-
+/**
+ * This is checked on the title screen and when you reach certain scores in the game
+ * it could be a form of protection.  the real board needs to be analysed to find out
+ * what really lives here
+ */
 static READ8_HANDLER( solomon_0xe603_r )
 {
-	if (activecpu_get_pc()==0x161) // all the time .. return 0 to act as before  for coin / startup etc.
+	if (activecpu_get_pc()==0x161) /* all the time .. return 0 to act as before  for coin / startup etc. */
 	{
 		return 0;
 	}
-	else if (activecpu_get_pc()==0x4cf0) // stop it clearing the screen at certain scores
+	else if (activecpu_get_pc()==0x4cf0) /* stop it clearing the screen at certain scores */
 	{
 		return (activecpu_get_reg(Z80_BC) & 0x08);
 	}
@@ -256,12 +255,6 @@ static MACHINE_DRIVER_START( solomon )
 	MDRV_SOUND_ADD(AY8910, 1500000)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.12)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( solomon )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */

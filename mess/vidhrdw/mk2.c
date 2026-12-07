@@ -1,8 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Peter Trauner
-/******************************************************************************
- PeT mess@utanet.at
-******************************************************************************/
+/*
+ * PeT mess@utanet.at
+ */
 #include "driver.h"
 #include "artwork.h"
 #include "vidhrdw/generic.h"
@@ -30,7 +30,7 @@ PALETTE_INIT( mk2 )
 
 VIDEO_START( mk2 )
 {
-	// artwork seams to need this
+	/* artwork seams to need this */
     videoram_size = 6 * 2 + 24;
     videoram = (UINT8*)auto_malloc (videoram_size);
 	return video_start_generic();
@@ -99,7 +99,7 @@ VIDEO_UPDATE( mk2 )
 	mk2_draw_led(bitmap, Machine->pens[mk2_led[4]&8?1:0], 
 				 mk2_led_pos[4].x, mk2_led_pos[4].y);
 	mk2_draw_led(bitmap, Machine->pens[mk2_led[4]&0x20?1:0], 
-				 mk2_led_pos[5].x, mk2_led_pos[5].y); //?
+				 mk2_led_pos[5].x, mk2_led_pos[5].y); /* ? */
 	mk2_draw_led(bitmap, Machine->pens[mk2_led[4]&0x10?1:0], 
 				 mk2_led_pos[6].x, mk2_led_pos[6].y);
 	mk2_draw_led(bitmap, Machine->pens[mk2_led[4]&0x10?0:1], 

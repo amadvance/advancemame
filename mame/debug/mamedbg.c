@@ -1,22 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/****************************************************************************
-
-    mamedbg.c
-
-    MAME debugger V0.54
-    Juergen Buchmueller <pullmoll@t-online.de>
-
-    Based on code found in the preivous version of the MAME debugger
-    written by: Martin Scragg, John Butler, Mirko Buffoni
-    Chris Moore, Aaron Giles, Ernesto Corvi
-
-    Online help is available by pressing F1 (context sensitive!)
-
-    TODO:
-    - Add more display modes for the memory windows (binary? octal? decimal?)
-
-****************************************************************************/
+/*
+ * MAME debugger V0.54
+ * Juergen Buchmueller <pullmoll@t-online.de>
+ *
+ * Based on code found in the preivous version of the MAME debugger
+ * written by: Martin Scragg, John Butler, Mirko Buffoni
+ * Chris Moore, Aaron Giles, Ernesto Corvi
+ *
+ * Online help is available by pressing F1 (context sensitive!)
+ *
+ * TODO:
+ * - Add more display modes for the memory windows (binary? octal? decimal?)
+ */
 
 #include <stdarg.h>
 #include <ctype.h>
@@ -32,9 +28,6 @@
 #define INVALID -1
 #endif
 
-/****************************************************************************
- * Externals (define in the header files)
- ****************************************************************************/
 /* Long(er) function names, short macro names... */
 #define ABITS	(activecpu_addrbus_width(ADDRESS_SPACE_PROGRAM))
 #define AMASK	(active_address_space[ADDRESS_SPACE_PROGRAM].addrmask | 3)
@@ -66,9 +59,6 @@ INLINE UINT8 RDSPC(int space, offs_t addr)
 #define RDINT(a)	(program_read_byte(a))
 #define WRINT(a,v)	(program_write_byte(a,v))
 
-/****************************************************************************
- * Globals
- ****************************************************************************/
 int debug_key_pressed = 0;	/* set to non zero to break into the debugger */
 int debug_key_delay = 0;	/* set to 0x7ffe to force keyboard check on next update */
 int debug_trace_delay = 0;	/* set to 0 to force a screen update */
@@ -86,9 +76,6 @@ const char* code_name_up(int k)
 	return buf;
 }
 
-/****************************************************************************
- * Limits
- ****************************************************************************/
 #define MAX_DATA	512 		/* Maximum memory size in bytes of a dump window */
 #define MAX_MEM 	2			/* You can't redefine this... too easy */
 
@@ -138,9 +125,6 @@ enum {
 #define UINT64_XOR_BE(o) (o)
 #define HOST_XOR_BE  0
 
-/****************************************************************************
- * Statics
- ****************************************************************************/
 static int first_time = 1;
 
 static int active_cpu = INVALID;
@@ -169,9 +153,6 @@ static const char *dbg_info_once = NULL;
 
 static int dbg_show_scanline = 1;
 
-/****************************************************************************
- * Color settings
- ****************************************************************************/
 #define COLOR_NAMES \
 	"BLACK\0" \
 	"BLUE\0" \
@@ -266,9 +247,7 @@ static UINT8 def_col[E_COUNT] = {
 	COLOR_CURSOR,
 };
 
-/****************************************************************************
- * Code to ASCII translation table; may be redefined (later)
- ****************************************************************************/
+/* Code to ASCII translation table; may be redefined (later) */
 static char trans_table[256] = {
 	'.','.','.','.','.','.','.','.','.','.','.','.','.','.','.','.',
 	'.','.','.','.','.','.','.','.','.','.','.','.','.','.','.','.',
@@ -288,9 +267,6 @@ static char trans_table[256] = {
 	'.','.','.','.','.','.','.','.','.','.','.','.','.','.','.','.',
 };
 
-/****************************************************************************
- * Function prototypes
- ****************************************************************************/
 static unsigned get_register_id( char **parg, int *size );
 static const char *get_register_name( int id );
 static unsigned get_register_or_value( char **parg, int *size );
@@ -380,9 +356,7 @@ static void cmd_step_over( void );
 static void cmd_go( void );
 static void cmd_search_memory( void );
 
-/****************************************************************************
- * Generic structure for saving points in the 'follow history'
- ****************************************************************************/
+/* Generic structure for saving points in the 'follow history' */
 typedef struct {
 	UINT32	dasm_top;				/* previous top of window PC */
 	UINT32	dasm_cur;				/* previous cursor PC */
@@ -391,9 +365,6 @@ typedef struct {
 	UINT32	mem1_nibble;			/* previous memory 1 nibble */
 }	s_hist;
 
-/****************************************************************************
- * Symbol table entry
- ****************************************************************************/
 typedef struct {
 	UINT32	value;					/* value of the symbol */
 	INT32	access; 				/* access mode (EA_... enum) */
@@ -402,19 +373,16 @@ typedef struct {
 	char	name[47+1]; 			/* name of the symbol */
 }	s_symbol;
 
-/****************************************************************************
+/*
  * Generic structure for editing values
  * x,y are the coordinates inside a window
  * w is the width in hex digits (aka nibbles)
  * n is the distance of the hex part from the start of the output (register)
- ****************************************************************************/
+ */
 typedef struct {
 	UINT8	x,y,w,n;
 }	s_edit;
 
-/****************************************************************************
- * Register display and editing structure
- ****************************************************************************/
 typedef struct {
 	UINT32	backup[MAX_REGS];		/* backup register values */
 	UINT32	newval[MAX_REGS];		/* new register values */
@@ -430,9 +398,6 @@ typedef struct {
 	INT32	base;
 }	s_regs;
 
-/****************************************************************************
- * Memory display and editing structure
- ****************************************************************************/
 typedef struct {
 	UINT8	backup[MAX_DATA];	/* backup data */
 	UINT8	newval[MAX_DATA];	/* newly read data */
@@ -450,9 +415,6 @@ typedef struct {
 	UINT8	changed;
 }	s_mem;
 
-/****************************************************************************
- * Disassembly structure
- ****************************************************************************/
 typedef struct {
 	UINT32	pc_cpu; 			/* The CPUs PC */
 	UINT32	pc_top; 			/* Top of the disassembly window PC */
@@ -466,9 +428,6 @@ typedef struct {
 	INT32	src_ea_size;		/* source access size */
 }	s_dasm;
 
-/****************************************************************************
- * Tracing structure
- ****************************************************************************/
 typedef struct {
 	UINT32	last_pc[MAX_LOOPS];
 	UINT8	regs[MAX_REGS];
@@ -477,9 +436,6 @@ typedef struct {
 	INT32	loops;
 }	s_trace;
 
-/****************************************************************************
- * Debugger structure. There is one instance per CPU
- ****************************************************************************/
 typedef struct {
 	UINT32	ignore; 			/* ignore this CPU while debugging? */
 	UINT32	next_pc;
@@ -520,10 +476,6 @@ static	s_dbg	dbg[MAX_CPU];
 #define TRACE	dbg[tracecpu].trace
 
 #define CMD 	dbg[active_cpu].cmdline
-
-/****************************************************************************
- * Graphics output using debug_bitmap
- ****************************************************************************/
 
 static int cursor_x, cursor_y, cursor_on;
 
@@ -742,15 +694,9 @@ static int readkey(void)
 
 
 
-/****************************************************************************
- * Tracing
- ****************************************************************************/
 static int tracecpu = 0;
 static int trace_on = 0;
 
-/****************************************************************************
- * Commands structure
- ****************************************************************************/
 typedef struct {
 	int valid;				/* command is valid for which windows (bit mask) */
 	const char *name;		/* command name (NULL none) */
@@ -1085,7 +1031,9 @@ INLINE unsigned order( unsigned offset, unsigned size )
 	return offset;
 }
 
-/* adjust an offset by shifting it left activecpu_address_shift() times */
+/**
+ * Adjust an offset by shifting it left activecpu_address_shift() times
+ */
 INLINE unsigned lshift( unsigned offset )
 {
 	int shift = ASHIFT;
@@ -1096,7 +1044,9 @@ INLINE unsigned lshift( unsigned offset )
 	return offset;
 }
 
-/* adjust an offset by shifting it right activecpu_address_shift() times */
+/**
+ * Adjust an offset by shifting it right activecpu_address_shift() times
+ */
 INLINE unsigned rshift( unsigned offset )
 {
 	int shift = ASHIFT;
@@ -1108,13 +1058,13 @@ INLINE unsigned rshift( unsigned offset )
 }
 
 
-/**************************************************************************
- * dtou
+/**
+ * Dtou
  * Decimal to unsigned.
  * The pointer to the char* is placed after all consecutive digits
  * and trailing space. The pointer to int size (if given) contains the
  * number of digits found.
- **************************************************************************/
+ */
 INLINE unsigned dtou( char **parg, int *size)
 {
 	unsigned val = 0, digit;
@@ -1131,13 +1081,13 @@ INLINE unsigned dtou( char **parg, int *size)
 	return val;
 }
 
-/**************************************************************************
- * xtou
+/**
+ * Xtou
  * Hex to unsigned.
  * The pointer to the char* is placed after all consecutive hex digits
  * and trailing space. The pointer to int size (if given) contains the
  * number of digits found.
- **************************************************************************/
+ */
 INLINE unsigned xtou( char **parg, int *size)
 {
 	unsigned val = 0, digit;
@@ -1155,10 +1105,10 @@ INLINE unsigned xtou( char **parg, int *size)
 	return val;
 }
 
-/**************************************************************************
- * lower
+/**
+ * Lower
  * Convert string into all lower case.
- **************************************************************************/
+ */
 INLINE char *lower( const char *src)
 {
 	static char buffer[127+1];
@@ -1169,10 +1119,10 @@ INLINE char *lower( const char *src)
 	return buffer;
 }
 
-/**************************************************************************
- * upper
+/**
+ * Upper
  * Convert string into all upper case.
- **************************************************************************/
+ */
 INLINE char *upper( const char *src)
 {
 	static char buffer[127+1];
@@ -1183,10 +1133,10 @@ INLINE char *upper( const char *src)
 	return buffer;
 }
 
-/**************************************************************************
- * kilobyte
+/**
+ * Kilobyte
  * Format a byte count or size to a kilo or mega bytes string
- **************************************************************************/
+ */
 INLINE char *kilobyte( unsigned bytes )
 {
 	static char buffer[2][31+1];
@@ -1203,10 +1153,10 @@ INLINE char *kilobyte( unsigned bytes )
 	return dst;
 }
 
-/**************************************************************************
+/**
  * get_boolean
  * Get a boolean argument (on/off, yes/no, y/n, 1/0)
- **************************************************************************/
+ */
 static unsigned get_boolean( char **parg, int *size )
 {
 	char *p = *parg;
@@ -1279,11 +1229,11 @@ static unsigned get_boolean( char **parg, int *size )
 	return result;
 }
 
-/**************************************************************************
+/**
  * get_option_or_value
  * Get a option argument (from opt_list) or a number in the
  * range of 0 .. number of options - 1
- **************************************************************************/
+ */
 static unsigned get_option_or_value( char **parg, int *size, const char *opt_list )
 {
 	char *p = *parg;
@@ -1400,11 +1350,11 @@ const char *get_ea_info( unsigned pc )
 	return buffer;
 }
 
-/**************************************************************************
+/**
  * get_register_id
  * Return the ID for a register if the string at *parg matches one
  * of the register names for the active cpu.
- **************************************************************************/
+ */
 static unsigned get_register_id( char **parg, int *size )
 {
 	int i, l;
@@ -1426,10 +1376,10 @@ static unsigned get_register_id( char **parg, int *size )
 	return 0;
 }
 
-/**************************************************************************
+/**
  * get_register_name
  * Get the name of a register with ID
- **************************************************************************/
+ */
 static const char *get_register_name( int id )
 {
 	int i;
@@ -1441,13 +1391,13 @@ static const char *get_register_name( int id )
 	return "??";
 }
 
-/**************************************************************************
+/**
  * get_register_or_value
  * Return the value for a register if the string at *parg matches one
  * of the register names for the active cpu. Otherwise get a hex
  * value from *parg. In both cases set the pointer int size to the
  * length of the name or digits found (if size is not NULL)
- **************************************************************************/
+ */
 static unsigned get_register_or_value( char **parg, int *size )
 {
 	int regnum, l;
@@ -1462,11 +1412,11 @@ static unsigned get_register_or_value( char **parg, int *size )
 	return xtou( parg, size );
 }
 
-/**************************************************************************
+/**
  * trace_init
  * Creates trace output files for all CPUs
  * Resets the loop and iteration counters and the last PC array
- **************************************************************************/
+ */
 static void trace_init( const char *filename, UINT8 *regs )
 {
 	char name[144];
@@ -1497,10 +1447,10 @@ static void trace_init( const char *filename, UINT8 *regs )
 	trace_on = 1;
 }
 
-/**************************************************************************
+/**
  * trace_done
  * Closes the trace output files
- **************************************************************************/
+ */
 void trace_done(void)
 {
 	if( !trace_on )
@@ -1516,10 +1466,10 @@ void trace_done(void)
 	trace_on = 0;
 }
 
-/**************************************************************************
+/**
  * trace_select
  * Switches tracing to the active CPU
- **************************************************************************/
+ */
 static void trace_select( void )
 {
 	if( tracecpu == active_cpu )
@@ -1540,12 +1490,12 @@ static void trace_select( void )
 		tracecpu = active_cpu;
 }
 
-/**************************************************************************
+/**
  * trace_output
  * Outputs the next disassembled instruction to the trace file
  * Loops are detected and a loop count is output after the
  * first repetition instead of disassembling the loop over and over
- **************************************************************************/
+ */
 static void trace_output( void )
 {
 	static char buffer[127+1];
@@ -1598,11 +1548,11 @@ static void trace_output( void )
 	}
 }
 
-/**************************************************************************
+/**
  * hit_brk_exec
  * Return non zero if execution breakpoint for the active_cpu,
  * the temporary breakpoint or the break on 'active_cpu' was hit
- **************************************************************************/
+ */
 static int hit_brk_exec(void)
 {
 	static char dbg_info[63+1];
@@ -1634,11 +1584,11 @@ static int hit_brk_exec(void)
 	return 0;
 }
 
-/**************************************************************************
+/**
  * hit_brk_data
  * Return non zero if the data watchpoint for the active_cpu
  * was hit (ie. monitored data changed)
- **************************************************************************/
+ */
 static int hit_brk_data(void)
 {
 	static char dbg_info[63+1];
@@ -1669,11 +1619,11 @@ static int hit_brk_data(void)
 }
 
 
-/**************************************************************************
+/**
  * hit_brk_regs
  * Return non zero if the register breakpoint for the active CPU
  * was hit (ie. monitored register changed)
- **************************************************************************/
+ */
 static int hit_brk_regs(void)
 {
 	static char dbg_info[63+1];
@@ -1707,10 +1657,10 @@ static int hit_brk_regs(void)
 }
 
 
-/**************************************************************************
+/**
  * name_rom
  * Find the name for a rom from the drivers list
- **************************************************************************/
+ */
 static const char *name_rom( const char *type, int regnum, unsigned *base, unsigned start )
 {
 	const rom_entry *region, *rom, *chunk;
@@ -1745,10 +1695,10 @@ static const char *name_rom( const char *type, int regnum, unsigned *base, unsig
 	return type;
 }
 
-/**************************************************************************
+/**
  * name_rdmem
  * Find a descriptive name for the given memory read region of active_cpu
- **************************************************************************/
+ */
 static const char *name_rdmem( unsigned base )
 {
 	static char buffer[16][79+1];
@@ -1859,10 +1809,10 @@ static const char *name_rdmem( unsigned base )
 	return dst;
 }
 
-/**************************************************************************
+/**
  * name_wrmem
  * Find a descriptive name for the given memory write region of active_cpu
- **************************************************************************/
+ */
 static const char *name_wrmem( unsigned base )
 {
 	static char buffer[16][79+1];
@@ -1924,10 +1874,10 @@ static const char *name_wrmem( unsigned base )
 	return dst;
 }
 
-/**************************************************************************
+/**
  * name_memory
  * Find a descriptive name for the given memory region of active_cpu
- **************************************************************************/
+ */
 static const char *name_memory( unsigned base )
 {
 	static char buffer[8][79+1];
@@ -1959,10 +1909,10 @@ static const char *name_memory( unsigned base )
 	return buffer[which];
 }
 
-/**************************************************************************
+/**
  * win_create
  * Wrapper function to fill a struct sWindow and call win_open()
- **************************************************************************/
+ */
 static int win_create(int n, UINT8 prio, int x, int y, int w, int h,
 	UINT8 co_text, UINT8 co_frame, UINT8 chr, UINT32 attributes)
 {
@@ -2006,10 +1956,10 @@ static int DECL_SPEC win_msgbox( UINT8 color, const char *title, const char *fmt
 	return i;
 }
 
-/**************************************************************************
+/**
  * dbg_set_rect
  * set a rectangle from x,y,w and h
- **************************************************************************/
+ */
 INLINE void dbg_set_rect( rectangle *r, int x, int y, int w, int h )
 {
 	r->min_x = x;
@@ -2018,11 +1968,11 @@ INLINE void dbg_set_rect( rectangle *r, int x, int y, int w, int h )
 	r->max_y = y + h - 1;
 }
 
-/**************************************************************************
+/**
  * dbg_open_windows
  * Depending on the CPU type, create a window layout specified
  * by the CPU core - returned by function cputype_window_layout()
- **************************************************************************/
+ */
 static void dbg_open_windows( void )
 {
 	UINT32 flags;
@@ -2068,15 +2018,12 @@ static void dbg_open_windows( void )
 		{
 			if( DASM_H + 1 == CMDS_Y )
 			{
-				/********************
-                 * dasm   * regs    *
-                 *        ***********
-                 *        * mem1    *
-                 *        ***********
-                 *        * mem2    *
-                 ********************
-                 * cmds             *
-                 ********************/
+				/*
+				 * dasm   * regs
+				 *        * mem1
+				 *        * mem2
+				 * cmds
+				 */
 				 dbg_set_rect(&regs, REGS_X+aw,REGS_Y,REGS_W,REGS_H);
 				 dbg_set_rect(&dasm, DASM_X,DASM_Y,DASM_W+aw,DASM_H+ah);
 				 dbg_set_rect(&mem1, MEM1_X+aw,MEM1_Y,MEM1_W,MEM1_H+(ah+1)/2);
@@ -2085,15 +2032,12 @@ static void dbg_open_windows( void )
 			else
 			if( MEM1_X == MEM2_X )
 			{
-				/********************
-                 * dasm   * regs    *
-                 **********         *
-                 * mem1   *         *
-                 **********         *
-                 * mem2   *         *
-                 ********************
-                 * cmds             *
-                 ********************/
+				/*
+				 * dasm   * regs
+				 * mem1   *
+				 * mem2   *
+				 * cmds
+				 */
 				 dbg_set_rect(&regs, REGS_X+aw,REGS_Y,REGS_W,REGS_H);
 				 dbg_set_rect(&dasm, DASM_X,DASM_Y,DASM_W+aw,DASM_H);
 				 dbg_set_rect(&mem1, MEM1_X,MEM1_Y,MEM1_W+aw,MEM1_H+(ah+1)/2);
@@ -2102,15 +2046,12 @@ static void dbg_open_windows( void )
 			else
 			if( DASM_X < REGS_X )
 			{
-				/********************
-                 * dasm   * regs    *
-                 *        *         *
-                 *        *         *
-                 ********************
-                 * mem1   * mem2    *
-                 ********************
-                 * cmds             *
-                 ********************/
+				/*
+				 * dasm   * regs
+				 *
+				 * mem1   * mem2
+				 * cmds
+				 */
 				 dbg_set_rect(&regs, REGS_X+aw,REGS_Y,REGS_W,REGS_H);
 				 dbg_set_rect(&dasm, DASM_X,DASM_Y,DASM_W+aw,DASM_H+(ah+1)/2);
 				 dbg_set_rect(&mem1, MEM1_X,MEM1_Y+(ah+1)/2,MEM1_W+aw,MEM1_H+ah/2);
@@ -2118,15 +2059,12 @@ static void dbg_open_windows( void )
 			}
 			else
 			{
-				/********************
-                 * regs   * dasm    *
-                 *        *         *
-                 *        *         *
-                 ********************
-                 * mem1   * mem2    *
-                 ********************
-                 * cmds             *
-                 ********************/
+				/*
+				 * regs   * dasm
+				 *
+				 * mem1   * mem2
+				 * cmds
+				 */
 				 dbg_set_rect(&dasm, DASM_X+aw,DASM_Y,DASM_W,DASM_H);
 				 dbg_set_rect(&regs, REGS_X,REGS_Y,REGS_W+aw,REGS_H+(ah+1)/2);
 				 dbg_set_rect(&mem1, MEM1_X,MEM1_Y+(ah+1)/2,MEM1_W+aw,MEM1_H+ah/2);
@@ -2135,15 +2073,12 @@ static void dbg_open_windows( void )
 		}
 		else
 		{
-			/********************
-             * regs             *
-             ********************
-             * dasm   * mem1    *
-             *        ***********
-             *        * mem2    *
-             ********************
-             * cmds             *
-             ********************/
+			/*
+			 * regs
+			 * dasm   * mem1
+			 *        * mem2
+			 * cmds
+			 */
 			 dbg_set_rect(&regs, REGS_X,REGS_Y,REGS_W+aw,REGS_H);
 			 dbg_set_rect(&dasm, DASM_X,DASM_Y,DASM_W+(aw+1)/2,DASM_H+ah);
 			 dbg_set_rect(&mem1, MEM1_X+(aw+1)/2,MEM1_Y,MEM1_W+aw/2,MEM1_H+(ah+1)/2);
@@ -2187,10 +2122,10 @@ static void dbg_open_windows( void )
 	}
 }
 
-/**************************************************************************
+/**
  * dbg_close_windows
  * Close all windows and shut down the window engine
- **************************************************************************/
+ */
 static void dbg_close_windows( void )
 {
 	int i;
@@ -2206,10 +2141,10 @@ static void dbg_close_windows( void )
 	win_exit_engine();
 }
 
-/**************************************************************************
+/**
  * dasm_line
  * disassemble <times> instructions from pc and return the final pc
- **************************************************************************/
+ */
 static unsigned dasm_line( unsigned pc, int times )
 {
 	static char buffer[127+1];
@@ -2222,13 +2157,13 @@ static unsigned dasm_line( unsigned pc, int times )
 }
 
 
-/**************************************************************************
+/**
  * dump_regs
  * Update the register display
  * Compare register values against the ones stored in reg->backup[]
  * Store new values in reg->newval[] which is copied to reg->backup[]
  * before the next instruction is executed (at the end of MAME_Debug).
- **************************************************************************/
+ */
 static void dump_regs( void )
 {
 	char title[80+1];
@@ -2461,10 +2396,10 @@ static void dump_regs( void )
 	regs->count = j;
 }
 
-/**************************************************************************
+/**
  * dump_dasm
  * Update the disassembly display
- **************************************************************************/
+ */
 static unsigned dump_dasm( unsigned pc )
 {
 	UINT32 win = WIN_DASM(active_cpu);
@@ -2540,12 +2475,12 @@ static unsigned dump_dasm( unsigned pc )
 		if( line_pc_cpu == INVALID )
 		{
 			/*
-             * We didn't find the exact instruction of the CPU PC.
-             * This has to be caused by a jump into the midst of
-             * another instruction down from the top. If the CPU PC
-             * is between pc_first and pc (end), try again on next
-             * instruction size boundary, else bail out...
-             */
+			 * We didn't find the exact instruction of the CPU PC.
+			 * This has to be caused by a jump into the midst of
+			 * another instruction down from the top. If the CPU PC
+			 * is between pc_first and pc (end), try again on next
+			 * instruction size boundary, else bail out...
+			 */
 			if( DBGDASM.pc_cpu > pc_first && DBGDASM.pc_cpu < pc )
 				pc_first += IALIGN;
 			else
@@ -2558,12 +2493,12 @@ static unsigned dump_dasm( unsigned pc )
 	return pc;
 }
 
-/**************************************************************************
+/**
  * dump_mem_hex
  * Update a memory window using the cpu_readmemXXX function
  * Changed values are displayed using foreground color cur_col[E_CHANGES]
  * The new values are stored into mem->newval[] of the active_cpu
- **************************************************************************/
+ */
 static void dump_mem_hex( int which, unsigned len_addr, unsigned len_data )
 {
 	UINT32 win = WIN_MEM(active_cpu,which);
@@ -2699,20 +2634,22 @@ static void dump_mem_hex( int which, unsigned len_addr, unsigned len_data )
 	}
 }
 
-/**************************************************************************
+/**
  * dump_mem
  * Update a memory window
  * Dispatch to one of the memory handler specific output functions
- **************************************************************************/
+ */
 static void dump_mem( int which, int set_title )
 {
 	unsigned len_addr = (ABITS + ASHIFT + 3) / 4;
 
 	if( set_title )
 	{
-//      if( DBGMEM[which].internal )
-//          win_set_title( WIN_MEM(active_cpu,which), "CPU internal" );
-//      else
+/*
+ * if( DBGMEM[which].internal )
+ *     win_set_title( WIN_MEM(active_cpu,which), "CPU internal" );
+ * else
+ */
 			win_set_title( WIN_MEM(active_cpu,which), name_memory(DBGMEM[which].base) );
 	}
 
@@ -2725,10 +2662,10 @@ static void dump_mem( int which, int set_title )
 	}
 }
 
-/**************************************************************************
+/**
  * edit_regs
  * Edit the registers
- **************************************************************************/
+ */
 static void edit_regs( void )
 {
 	UINT32 win = WIN_REGS(active_cpu);
@@ -2862,10 +2799,10 @@ static void edit_regs( void )
 }
 
 
-/**************************************************************************
+/**
  * edit_dasm
  * Edit the disassembly output
- **************************************************************************/
+ */
 static void edit_dasm(void)
 {
 	UINT32 win = WIN_DASM(active_cpu);
@@ -2921,10 +2858,10 @@ static void edit_dasm(void)
 }
 
 
-/**************************************************************************
+/**
  * edit_mem
  * Edit the memory dumps output
- **************************************************************************/
+ */
 static void edit_mem( int which )
 {
 	UINT32 win = WIN_MEM(active_cpu,which);
@@ -3093,11 +3030,11 @@ static void edit_mem( int which )
 	}
 }
 
-/**************************************************************************
+/**
  * edit_cmds_info
  * Search the cmdline for the beginning of a known command and
  * display some information in the caption of the command line input
- **************************************************************************/
+ */
 static int edit_cmds_info( void )
 {
 	char *cmd = CMD;
@@ -3147,11 +3084,11 @@ static int edit_cmds_info( void )
 	return INVALID;
 }
 
-/**************************************************************************
+/**
  * edit_cmds_parse
  * Search the cmdline for a known command and if found,
  * strip it from cmdline and return it's index
- **************************************************************************/
+ */
 static int edit_cmds_parse( char *cmdline )
 {
 	int i, l;
@@ -3182,10 +3119,10 @@ static int edit_cmds_parse( char *cmdline )
 }
 
 
-/**************************************************************************
+/**
  * edit_cmds_append
  * Append a character (string) to the command line
- **************************************************************************/
+ */
 static void edit_cmds_append( const char *src )
 {
 	char *cmdline = DBG.cmdline;
@@ -3207,10 +3144,10 @@ void edit_cmds_reset( void )
 	win_erase_eol( win, ' ' );
 }
 
-/**************************************************************************
+/**
  * edit_cmds
  * Edit the command line input
- **************************************************************************/
+ */
 static void edit_cmds(void)
 {
 	char *cmdline = DBG.cmdline;
@@ -3234,9 +3171,9 @@ static void edit_cmds(void)
 	{
 	case KEYCODE_SPACE:
 		/*
-         * Command completion for convenience:
-         * found a valid command and no space in the command line yet?
-         */
+		 * Command completion for convenience:
+		 * found a valid command and no space in the command line yet?
+		 */
 		if( cmd != INVALID && strchr(CMD, ' ') == NULL )
 		{
 			strcpy( CMD, commands[cmd].name );
@@ -3273,19 +3210,11 @@ static void edit_cmds(void)
 	}
 }
 
-/**************************************************************************
- **************************************************************************
- *
- *      Command functions
- *
- **************************************************************************
- **************************************************************************/
-
-/**************************************************************************
+/**
  * cmd_help
  * Display a help window containing a list of the (currently)
  * available commands and keystrokes.
- **************************************************************************/
+ */
 static void cmd_help( void )
 {
 	UINT32 win = WIN_HELP;
@@ -3469,10 +3398,10 @@ static void cmd_help( void )
 	win_close( win );
 }
 
-/**************************************************************************
+/**
  * cmd_default
  * Handle a key stroke with no special meaning inside the active window
- **************************************************************************/
+ */
 static void cmd_default( int code )
 {
 	int i;
@@ -3488,10 +3417,10 @@ static void cmd_default( int code )
 }
 
 
-/**************************************************************************
+/**
  * cmd_set_element_color
  * Set a specific color foreground and background
- **************************************************************************/
+ */
 static void cmd_set_element_color( void )
 {
 	char *cmd = CMD;
@@ -3538,10 +3467,10 @@ static void cmd_set_element_color( void )
 	dbg_update = 1;
 }
 
-/**************************************************************************
+/**
  * cmd_brk_regs_set
  * Set the register breakpoint for the current CPU
- **************************************************************************/
+ */
 static void cmd_brk_regs_set( void )
 {
 	char *cmd = CMD;
@@ -3578,10 +3507,10 @@ static void cmd_brk_regs_set( void )
 	edit_cmds_reset();
 }
 
-/**************************************************************************
+/**
  * cmd_brk_regs_clear
  * Reset the watchpoint for the current CPU to INVALID
- **************************************************************************/
+ */
 static void cmd_brk_regs_clear( void )
 {
 	if( DBG.brk_regs != INVALID )
@@ -3595,11 +3524,11 @@ static void cmd_brk_regs_clear( void )
 	edit_cmds_reset();
 }
 
-/**************************************************************************
+/**
  * cmd_brk_data_set
  * Set the watchpoint for the current CPU to the specified address
  * The monitored data is one byte at the given address
- **************************************************************************/
+ */
 static void cmd_brk_data_set( void )
 {
 	char *cmd = CMD;
@@ -3631,10 +3560,10 @@ static void cmd_brk_data_set( void )
 	edit_cmds_reset();
 }
 
-/**************************************************************************
+/**
  * cmd_brk_data_clear
  * Reset the watchpoint for the current CPU to INVALID
- **************************************************************************/
+ */
 static void cmd_brk_data_clear( void )
 {
 	if( DBG.brk_data != INVALID )
@@ -3647,10 +3576,10 @@ static void cmd_brk_data_clear( void )
 	edit_cmds_reset();
 }
 
-/**************************************************************************
+/**
  * cmd_brk_exec_set
  * Set the execution breakpoint for the current CPU to the specified address
- **************************************************************************/
+ */
 static void cmd_brk_exec_set( void )
 {
 	char *cmd = CMD;
@@ -3682,10 +3611,10 @@ static void cmd_brk_exec_set( void )
 	edit_cmds_reset();
 }
 
-/**************************************************************************
+/**
  * cmd_brk_exec_clear
  * Reset the execution breakpoint for the current CPU to INVALID
- **************************************************************************/
+ */
 static void cmd_brk_exec_clear( void )
 {
 	if( DBG.brk_exec != INVALID )
@@ -3698,10 +3627,10 @@ static void cmd_brk_exec_clear( void )
 	edit_cmds_reset();
 }
 
-/**************************************************************************
+/**
  * cmd_display_memory
  * Set one of the memory display window's start address
- **************************************************************************/
+ */
 static void cmd_display_memory( void )
 {
 	char *cmd = CMD;
@@ -3728,10 +3657,10 @@ static void cmd_display_memory( void )
 	edit_cmds_reset();
 }
 
-/**************************************************************************
+/**
  * cmd_dasm_to_file
  * Disassemble a range of code and output it to a file
- **************************************************************************/
+ */
 static void cmd_dasm_to_file( void )
 {
 	char buffer[127+1], *cmd = CMD;
@@ -3817,10 +3746,10 @@ static void cmd_dasm_to_file( void )
 	edit_cmds_reset();
 }
 
-/**************************************************************************
+/**
  * cmd_dump_to_file
  * (Hex-)Dump a range of code and output it to a file
- **************************************************************************/
+ */
 static void cmd_dump_to_file( void )
 {
 	UINT8 buffer[16];
@@ -3960,10 +3889,10 @@ static void cmd_dump_to_file( void )
 	edit_cmds_reset();
 }
 
-/**************************************************************************
+/**
  * cmd_save_to_file
  * Save binary image of a range of opcode_base or opcode_arg_base
- **************************************************************************/
+ */
 static void cmd_save_to_file( void )
 {
 	char *cmd = CMD;
@@ -4024,11 +3953,11 @@ static void cmd_save_to_file( void )
 	edit_cmds_reset();
 }
 
-/**************************************************************************
+/**
  * cmd_edit_memory
  * Set one of the memory display window's start address and
  * switch to that window
- **************************************************************************/
+ */
 static void cmd_edit_memory( void )
 {
 	char *cmd = CMD;
@@ -4057,10 +3986,10 @@ static void cmd_edit_memory( void )
 	edit_cmds_reset();
 }
 
-/**************************************************************************
+/**
  * cmd_search_memory
  * Search the memory for a sequence of bytes
- **************************************************************************/
+ */
 static void cmd_search_memory(void)
 {
 	static UINT8 search_data[16];
@@ -4240,20 +4169,20 @@ static void cmd_search_memory(void)
 	win_close(win);
 }
 
-/**************************************************************************
+/**
  * cmd_fast
  * Hmm.. no idea ;)
- **************************************************************************/
+ */
 static void cmd_fast( void )
 {
 	dbg_fast = 1;
 	cmd_go_break();
 }
 
-/**************************************************************************
+/**
  * cmd_go_break
  * Let the emulation run and optionally set a breakpoint
- **************************************************************************/
+ */
 static void cmd_go_break( void )
 {
 	char *cmd = CMD;
@@ -4271,10 +4200,10 @@ static void cmd_go_break( void )
 	debugger_focus = 0;
 }
 
-/**************************************************************************
+/**
  * cmd_here
  * Set a temporary breakpoint at the cursor PC and let the emulation run
- **************************************************************************/
+ */
 static void cmd_here( void )
 {
 	DBG.brk_temp = DBGDASM.pc_cur;
@@ -4288,10 +4217,10 @@ static void cmd_here( void )
 	edit_cmds_reset();
 }
 
-/**************************************************************************
+/**
  * cmd_set_ignore
  * Ignore a CPU while debugging and tracing
- **************************************************************************/
+ */
 static void cmd_set_ignore( void )
 {
 	char *cmd = CMD;
@@ -4326,10 +4255,10 @@ static void cmd_set_ignore( void )
 	edit_cmds_reset();
 }
 
-/**************************************************************************
+/**
  * cmd_set_observe
  * Observe a CPU while debugging and tracing
- **************************************************************************/
+ */
 static void cmd_set_observe( void )
 {
 	char *cmd = CMD;
@@ -4350,10 +4279,10 @@ static void cmd_set_observe( void )
 	edit_cmds_reset();
 }
 
-/**************************************************************************
+/**
  * cmd_jump
  * Jump to the specified address in the disassembly window
- **************************************************************************/
+ */
 static void cmd_jump( void )
 {
 	char *cmd = CMD;
@@ -4370,12 +4299,12 @@ static void cmd_jump( void )
 	edit_cmds_reset();
 }
 
-/**************************************************************************
+/**
  * cmd_replace_register
  * Either change a register to a specified value, change to the
  * registers window to edit a specified or (if none given) the
  * first register
- **************************************************************************/
+ */
 static void cmd_replace_register( void )
 {
 	char *cmd = CMD;
@@ -4412,10 +4341,10 @@ static void cmd_replace_register( void )
 	edit_cmds_reset();
 }
 
-/**************************************************************************
+/**
  * cmd_set_memory_mode
  * Set display mode of a memory window
- **************************************************************************/
+ */
 static void cmd_set_memory_mode( void )
 {
 	char *cmd = CMD;
@@ -4439,10 +4368,10 @@ static void cmd_set_memory_mode( void )
 	dbg_update = 1;
 }
 
-/**************************************************************************
+/**
  * cmd_set_dasm_relative_jumps
  * Turn display of relative jumps as $+/-offset on or off
- **************************************************************************/
+ */
 static void cmd_set_dasm_relative_jumps( void )
 {
 	char *cmd = CMD;
@@ -4453,12 +4382,12 @@ static void cmd_set_dasm_relative_jumps( void )
 	dbg_update = 1;
 }
 
-/**************************************************************************
+/**
  * cmd_trace_to_file
  * Turn tracing to file on or off
  * If it is to be turned on, expect filename and optionally
  * a list of register names to dump
- **************************************************************************/
+ */
 static void cmd_trace_to_file( void )
 {
 	char *cmd = CMD;
@@ -4507,10 +4436,10 @@ static void cmd_trace_to_file( void )
 	edit_cmds_reset();
 }
 
-/**************************************************************************
+/**
  * cmd_dasm_up
  * Move cursor line to previous instruction
- **************************************************************************/
+ */
 static void cmd_dasm_up( void )
 {
 	if ( (DBGDASM.pc_cur >= dasm_line( DBGDASM.pc_top, 1 ) ) &&
@@ -4537,11 +4466,11 @@ static void cmd_dasm_up( void )
 	if( DBGDASM.pc_top > 0 )
 	{
 		/*
-         * Try to find the previous instruction by searching from the
-         * longest instruction length towards the current address.
-         * If we can't find one then just go back one byte,
-         * which means that a previous guess was wrong.
-         */
+		 * Try to find the previous instruction by searching from the
+		 * longest instruction length towards the current address.
+		 * If we can't find one then just go back one byte,
+		 * which means that a previous guess was wrong.
+		 */
 		unsigned dasm_pc_tmp = rshift(DBGDASM.pc_top - lshift(INSTL)) & AMASK;
 		int i;
 		for( i = 0; i < INSTL; i += IALIGN )
@@ -4561,10 +4490,10 @@ static void cmd_dasm_up( void )
 	edit_cmds_reset();
 }
 
-/**************************************************************************
+/**
  * cmd_dasm_down
  * Move cursor line to next instruction
- **************************************************************************/
+ */
 static void cmd_dasm_down( void )
 {
 	DBGDASM.pc_cur = dasm_line( DBGDASM.pc_cur, 1 );
@@ -4574,18 +4503,18 @@ static void cmd_dasm_down( void )
 	edit_cmds_reset();
 }
 
-/**************************************************************************
+/**
  * cmd_dasm_page_up
  * Disassemble previous page
- **************************************************************************/
+ */
 static void cmd_dasm_page_up( void )
 {
 	UINT32 i;
 	/*
-     * This uses a 'rolling window' of start addresses to work out
-     * the best address to use to generate the previous pagefull of
-     * disassembly - CM 980428
-     */
+	 * This uses a 'rolling window' of start addresses to work out
+	 * the best address to use to generate the previous pagefull of
+	 * disassembly - CM 980428
+	 */
 	if( DBGDASM.pc_top > 0 )
 	{
 		unsigned dasm_pc_row[50];	/* needs to be > max windows height */
@@ -4605,9 +4534,9 @@ static void cmd_dasm_page_up( void )
 			}
 
 			/*
-             * If this ever happens, it's because our
-             * max_inst_len member is too small for the CPU
-             */
+			 * If this ever happens, it's because our
+			 * max_inst_len member is too small for the CPU
+			 */
 			if( i < h )
 			{
 				dasm_pc_tmp = dasm_pc_row[0];
@@ -4625,10 +4554,10 @@ static void cmd_dasm_page_up( void )
 	edit_cmds_reset();
 }
 
-/**************************************************************************
+/**
  * cmd_dasm_page_down
  * Disassemble next page
- **************************************************************************/
+ */
 static void cmd_dasm_page_down( void )
 {
 	unsigned h = win_get_h(WIN_DASM(active_cpu));
@@ -4639,10 +4568,10 @@ static void cmd_dasm_page_down( void )
 	edit_cmds_reset();
 }
 
-/**************************************************************************
+/**
  * cmd_dasm_home
  * Disassemble first page
- **************************************************************************/
+ */
 static void cmd_dasm_home( void )
 {
 	DBGDASM.pc_cur = DBGDASM.pc_top = 0;
@@ -4650,10 +4579,10 @@ static void cmd_dasm_home( void )
 	edit_cmds_reset();
 }
 
-/**************************************************************************
+/**
  * cmd_dasm_end
  * Disassemble last page
- **************************************************************************/
+ */
 static void cmd_dasm_end( void )
 {
 	unsigned h = win_get_h(WIN_DASM(active_cpu));
@@ -4672,10 +4601,10 @@ static void cmd_dasm_end( void )
 	edit_cmds_reset();
 }
 
-/**************************************************************************
+/**
  * cmd_brk_exec_toggle
  * Toggle execution break point at cursor line
- **************************************************************************/
+ */
 static void cmd_brk_exec_toggle( void )
 {
 	if( DBG.brk_exec == INVALID )
@@ -4701,10 +4630,10 @@ static void cmd_brk_exec_toggle( void )
 	}
 }
 
-/**************************************************************************
+/**
  * cmd_dasm_hist_follow
  * Follow the current code or data reference
- **************************************************************************/
+ */
 static void cmd_dasm_hist_follow( void )
 {
 	unsigned i, address, access = EA_NONE;
@@ -4757,10 +4686,10 @@ static void cmd_dasm_hist_follow( void )
 	}
 }
 
-/**************************************************************************
+/**
  * cmd_dasm_hist_back
  * Back to the previous point in the 'follow history'
- **************************************************************************/
+ */
 static void cmd_dasm_hist_back( void )
 {
 	unsigned i;
@@ -4777,10 +4706,10 @@ static void cmd_dasm_hist_back( void )
 	}
 }
 
-/**************************************************************************
+/**
  * cmd_brk_exec_toggle
  * Toggle data break point at memory location
- **************************************************************************/
+ */
 static void cmd_brk_data_toggle( void )
 {
 	int which = DBG.window == EDIT_MEM1 ? 0 : 1;
@@ -4810,19 +4739,19 @@ static void cmd_brk_data_toggle( void )
 	edit_cmds_reset();
 }
 
-/**************************************************************************
+/**
  * cmd_toggle_scanlines
  * Toggles the display of scanlines in the display
- **************************************************************************/
+ */
 static void cmd_toggle_scanlines( void )
 {
 	dbg_show_scanline = !dbg_show_scanline;
 }
 
-/**************************************************************************
+/**
  * cmd_run_to_cursor
  * Set temporary break point at cursor line and go
- **************************************************************************/
+ */
 static void cmd_run_to_cursor( void )
 {
 	DBG.brk_temp = DBGDASM.pc_cur;
@@ -4832,10 +4761,10 @@ static void cmd_run_to_cursor( void )
 	cmd_go();
 }
 
-/**************************************************************************
+/**
  * cmd_focus_next_cpu
  * Switch focus to the next CPU
- **************************************************************************/
+ */
 static void cmd_focus_next_cpu( void )
 {
 	if( total_cpu > 1 )
@@ -4849,20 +4778,20 @@ static void cmd_focus_next_cpu( void )
 	edit_cmds_reset();
 }
 
-/**************************************************************************
+/**
  * cmd_step
  * Step one instruction
- **************************************************************************/
+ */
 static void cmd_step( void )
 {
 	dbg_step = 1;
 	edit_cmds_reset();
 }
 
-/**************************************************************************
+/**
  * cmd_animate
  * Run CPU in animated mode
- **************************************************************************/
+ */
 static void cmd_animate( void )
 {
 	char *cmd = CMD;
@@ -4881,12 +4810,12 @@ static void cmd_animate( void )
 	edit_cmds_reset();
 }
 
-/**************************************************************************
+/**
  * cmd_step_over
  * Step over the instruction at the cursor line
  * Sets next PC and previous PS to detect a call/bsr type opcode
  * on the next entry into MAME_Debug
- **************************************************************************/
+ */
 static void cmd_step_over( void )
 {
 	/* Set next PC to the instruction after the cursor line */
@@ -4896,11 +4825,11 @@ static void cmd_step_over( void )
 	edit_cmds_reset();
 }
 
-/**************************************************************************
+/**
  * cmd_switch_window
  * Switch back or forth to the next window:
  * commands, registers, disassembly, memory 1, memory 2
- **************************************************************************/
+ */
 static void cmd_switch_window( void )
 {
 	if( code_pressed(KEYCODE_LSHIFT) || code_pressed(KEYCODE_RSHIFT) )
@@ -4909,10 +4838,10 @@ static void cmd_switch_window( void )
 		DBG.window = (DBG.window + 1) % DBG_WINDOWS;
 }
 
-/**************************************************************************
+/**
  * cmd_go
  * Let the game run
- **************************************************************************/
+ */
 static void cmd_go( void )
 {
 	debug_key_pressed = 0;
@@ -4926,10 +4855,10 @@ static void cmd_go( void )
 	debugger_focus = 0;
 }
 
-/**************************************************************************
+/**
  * cmd_set_key_repeat
  * Set the keyboard repeat rate (will decrease to 1/frame)
- **************************************************************************/
+ */
 static void cmd_set_key_repeat( void )
 {
 	char *cmd = CMD;
@@ -4942,11 +4871,11 @@ static void cmd_set_key_repeat( void )
 	dbg_update = 1;
 }
 
-/**************************************************************************
+/**
  * cmd_set_dasm_case
  * Set the case style for the disassembly window
  * "DEFAULT", "LOWER" or "UPPER" are recognized comparing the first letter
- **************************************************************************/
+ */
 static void cmd_set_dasm_case( void )
 {
 	char *cmd = CMD;
@@ -4966,10 +4895,10 @@ static void cmd_set_dasm_case( void )
 	dbg_update = 1;
 }
 
-/**************************************************************************
+/**
  * cmd_set_mem_squeezed
  * Set allow squeezed memory display
- **************************************************************************/
+ */
 static void cmd_set_mem_squeezed( void )
 {
 	char *cmd = CMD;
@@ -4980,10 +4909,10 @@ static void cmd_set_mem_squeezed( void )
 	dbg_update = 1;
 }
 
-/**************************************************************************
+/**
  * cmd_set_dasm_opcodes
  * Set allow squeezed memory display
- **************************************************************************/
+ */
 static void cmd_set_dasm_opcodes( void )
 {
 	char *cmd = CMD;
@@ -5038,10 +4967,10 @@ static void mame_debug_reset_statics( void )
 }
 
 
-/**************************************************************************
- *  mame_debug_trace_write
- *  Writes trace info to the active trace file, if appropriate
- **************************************************************************/
+/**
+ * mame_debug_trace_write
+ * Writes trace info to the active trace file, if appropriate
+ */
 void CLIB_DECL mame_debug_trace_write (int cpunum, const char *fmt, ...)
 {
 	va_list va;
@@ -5055,10 +4984,10 @@ void CLIB_DECL mame_debug_trace_write (int cpunum, const char *fmt, ...)
 }
 
 
-/**************************************************************************
- *  mame_debug_init
- *  This function is called from cpu_run to startup the debugger
- **************************************************************************/
+/*
+ * mame_debug_init
+ * This function is called from cpu_run to startup the debugger
+ */
 #ifndef NEW_DEBUGGER
 void mame_debug_exit(void);
 
@@ -5166,10 +5095,10 @@ void mame_debug_init(void)
 	add_exit_callback(mame_debug_exit);
 }
 
-/**************************************************************************
- *  mame_debug_exit
- *  This function is called from cpu_run to shutdown the debugger
- **************************************************************************/
+/**
+ * mame_debug_exit
+ * This function is called from cpu_run to shutdown the debugger
+ */
 void mame_debug_exit(void)
 {
 	dbg_close_windows();
@@ -5181,13 +5110,11 @@ void mame_debug_break(void)
 	debug_key_pressed = 1;
 }
 
-/**************************************************************************
- **************************************************************************
- *      MAME_Debug
- *      This function is called from within an execution loop of a
- *      CPU core whenever Machine->debug_mode is non zero
- **************************************************************************
- **************************************************************************/
+/**
+ * MAME_Debug
+ * This function is called from within an execution loop of a
+ * CPU core whenever Machine->debug_mode is non zero
+ */
 void mame_debug_hook(void)
 {
 	if( ++debug_key_delay == 0x7fff )
@@ -5220,9 +5147,11 @@ void mame_debug_hook(void)
 	{
 		/* assume we're in debug */
 		dbg_active = 1;
-		/* See if we went into a function.
-           A 'return' will cause the CPU's stack pointer to be
-           greater than the previous stack pointer */
+		/*
+		 * See if we went into a function.
+		 * A 'return' will cause the CPU's stack pointer to be
+		 * greater than the previous stack pointer
+		 */
 		if( activecpu_get_pc() != DBG.next_pc && activecpu_get_sp() < DBG.prev_sp )
 		{
 			/* if so, set the temporary breakpoint on the return PC */

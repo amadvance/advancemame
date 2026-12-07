@@ -1,17 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Quench
-/**********************************************************************************************
+/*
+ * Streaming singe channel ADPCM core for the ES8712 chip
+ * Chip is branded by Excellent Systems, probably OEM'd.
  *
- *  Streaming singe channel ADPCM core for the ES8712 chip
- *  Chip is branded by Excellent Systems, probably OEM'd.
+ * Samples are currently looped, but whether they should and how, is unknown.
+ * Interface to the chip is also not 100% clear.
+ * Should there be any status signals signifying busy, end of sample - etc?
  *
- *  Samples are currently looped, but whether they should and how, is unknown.
- *  Interface to the chip is also not 100% clear.
- *  Should there be any status signals signifying busy, end of sample - etc?
- *
- *  Heavily borrowed from the OKI M6295 source
- *
- **********************************************************************************************/
+ * Heavily borrowed from the OKI M6295 source
+ */
 
 
 #include <math.h>
@@ -66,12 +64,9 @@ const struct ES8712interface es8712_interface_region_3 = { REGION_SOUND3 };
 const struct ES8712interface es8712_interface_region_4 = { REGION_SOUND4 };
 
 
-/**********************************************************************************************
-
-     compute_tables -- compute the difference tables
-
-***********************************************************************************************/
-
+/**
+ * Compute the difference tables
+ */
 static void compute_tables(void)
 {
 	/* nibble to bit map */
@@ -105,12 +100,9 @@ static void compute_tables(void)
 
 
 
-/**********************************************************************************************
-
-    generate_adpcm -- general ADPCM decoding routine
-
-***********************************************************************************************/
-
+/**
+ * General ADPCM decoding routine
+ */
 static void generate_adpcm(struct es8712 *chip, INT16 *buffer, int samples)
 {
 	/* if this chip is active */
@@ -176,12 +168,9 @@ static void generate_adpcm(struct es8712 *chip, INT16 *buffer, int samples)
 }
 
 
-/**********************************************************************************************
-
-    es8712_update -- update the sound chip so that it is in sync with CPU execution
-
-***********************************************************************************************/
-
+/**
+ * Update the sound chip so that it is in sync with CPU execution
+ */
 static void es8712_update(void *param, stream_sample_t **inputs, stream_sample_t **outputs, int samples)
 {
 	struct es8712 *chip = param;
@@ -252,12 +241,6 @@ static void es8712_update(void *param, stream_sample_t **inputs, stream_sample_t
 
 
 
-/**********************************************************************************************
-
-     state save support for MAME
-
-***********************************************************************************************/
-
 static void es8712_state_save_register(struct es8712 *chip, int sndindex)
 {
 	char buf[20];
@@ -285,12 +268,9 @@ static void es8712_state_save_register(struct es8712 *chip, int sndindex)
 
 
 
-/**********************************************************************************************
-
-    ES8712_start -- start emulation of an ES8712 chip
-
-***********************************************************************************************/
-
+/**
+ * ES8712_start -- start emulation of an ES8712 chip
+ */
 static void *es8712_start(int sndindex, int clock, const void *config)
 {
 	const struct ES8712interface *intf = config;
@@ -323,12 +303,9 @@ static void *es8712_start(int sndindex, int clock, const void *config)
 
 
 
-/*************************************************************************************
-
-     ES8712_reset -- stop emulation of an ES8712-compatible chip
-
-**************************************************************************************/
-
+/**
+ * ES8712_reset -- stop emulation of an ES8712-compatible chip
+ */
 static void es8712_reset(void *chip_src)
 {
 	struct es8712 *chip = chip_src;
@@ -343,12 +320,9 @@ static void es8712_reset(void *chip_src)
 }
 
 
-/****************************************************************************
-
-    ES8712_set_bank_base -- set the base of the bank on a given chip
-
-*****************************************************************************/
-
+/**
+ * Set the base of the bank on a given chip
+ */
 void ES8712_set_bank_base(int which, int base)
 {
 	struct es8712 *chip = sndti_token(SOUND_ES8712, which);
@@ -357,12 +331,9 @@ void ES8712_set_bank_base(int which, int base)
 }
 
 
-/****************************************************************************
-
-    ES8712_set_frequency -- dynamically adjusts the frequency of a given ADPCM chip
-
-*****************************************************************************/
-
+/**
+ * Dynamically adjusts the frequency of a given ADPCM chip
+ */
 void ES8712_set_frequency(int which, int frequency)
 {
 	struct es8712 *chip = sndti_token(SOUND_ES8712, which);
@@ -375,12 +346,9 @@ void ES8712_set_frequency(int which, int frequency)
 
 
 
-/**********************************************************************************************
-
-    ES8712_play -- Begin playing the addressed sample
-
-***********************************************************************************************/
-
+/**
+ * Begin playing the addressed sample
+ */
 void ES8712_play(int which)
 {
 	struct es8712 *chip = sndti_token(SOUND_ES8712, which);
@@ -394,7 +362,7 @@ void ES8712_play(int which)
 			chip->base_offset = chip->start;
 			chip->sample = 0;
 			chip->count = 2 * (chip->end - chip->start + 1);
-			chip->repeat = 0;//1;
+			chip->repeat = 0; /* 1; */
 
 			/* also reset the ADPCM parameters */
 			chip->signal = -2;
@@ -417,15 +385,12 @@ void ES8712_play(int which)
 
 
 
-/**********************************************************************************************
+/*
+ * ES8712_data_0_w -- generic data write functions
+ * ES8712_data_1_w
+ */
 
-     ES8712_data_0_w -- generic data write functions
-     ES8712_data_1_w
-
-***********************************************************************************************/
-
-/**********************************************************************************************
- *
+/**
  *  offset  Start       End
  *          0hmmll  -  0HMMLL
  *    00    ----ll
@@ -438,9 +403,7 @@ void ES8712_play(int which)
  *
  * Offsets are written in the order -> 00, 02, 01, 03, 05, 04, 06
  * Offset 06 is written with the same value as offset 04.
- *
-***********************************************************************************************/
-
+ */
 static void ES8712_data_w(int which, int offset, UINT32 data)
 {
 	struct es8712 *chip = sndti_token(SOUND_ES8712, which);
@@ -519,10 +482,6 @@ WRITE16_HANDLER( ES8712_data_2_msb_w )
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void es8712_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -536,15 +495,15 @@ void es8712_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = es8712_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = es8712_start;				break;
 		case SNDINFO_PTR_STOP:							/* nothing */							break;
 		case SNDINFO_PTR_RESET:							info->reset = es8712_reset;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "ES8712";						break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Excellent Systems ADPCM";			break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

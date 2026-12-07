@@ -1,16 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Takahiro Nogi
-/******************************************************************************
-
-    Machine Hardware for Nichibutsu Mahjong series.
-
-    Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 1999/11/05 -
-
-******************************************************************************/
+/*
+ * Machine Hardware for Nichibutsu Mahjong series.
+ *
+ * Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 1999/11/05 -
+ */
 
 enum {
 	NB1413M3_NONE = 0,
-	// unknown
+	/* unknown */
 	NB1413M3_JOKERMJN,
 	NB1413M3_JANGOU,
 	NB1413M3_JNGOLADY,
@@ -22,10 +20,10 @@ enum {
 	NB1413M3_RYLQUEEN,
 	NB1413M3_SWEETGAL,
 	NB1413M3_SEXYGAL,
-	// NB1411M1
+	/* NB1411M1 */
 	NB1413M3_PASTELG,
 	NB1413M3_THREEDS,
-	// NB1413M3
+	/* NB1413M3 */
 	NB1413M3_CRYSTALG,
 	NB1413M3_CRYSTAL2,
 	NB1413M3_NIGHTLOV,
@@ -228,8 +226,6 @@ enum {
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_MAHJONG_LAST_CHANCE ) PORT_PLAYER(2)\
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN ) \
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
-
-/*----------- defined in machine/nb1413m3.c -----------*/
 
 DRIVER_INIT( nb1413m3 );
 MACHINE_RESET( nb1413m3 );

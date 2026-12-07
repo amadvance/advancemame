@@ -1,13 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Brad Oliver,Stephane Humbert
-/***************************************************************************
-
-  machine.c
-
-  Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
-  I/O ports)
-
-***************************************************************************/
+/*
+ * Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
+ * I/O ports)
+ */
 
 #include "driver.h"
 #include "cpu/m6805/m6805.h"
@@ -69,7 +65,9 @@ static void update_irq(void)
 	cpunum_set_input_line(MCU_CPU, M68705_IRQ_LINE, host_flag ? ASSERT_LINE : CLEAR_LINE);
 }
 
-/* bit 7 of the Z80 register at d008 resets the MCU and the semaphore flip-flops */
+/**
+ * Bit 7 of the Z80 register at d008 resets the MCU and the semaphore flip-flops
+ */
 void arkanoid_mcu_reset_w(int run)
 {
 	reset_input = !run;
@@ -210,22 +208,20 @@ READ8_HANDLER( arkanoid_input_2_r )
 }
 
 /*
-
-    Paddle 2 MCU simulation
-
-    TODO:
-    \-Fix crashes and level finishing.
-    \-Finish the level pointer table & check the real thing for true level pattern...
-    \-(track_kludge_r)Find a better way to handle the paddle inputs.
-    \-Code optimizations + add this into machine/arkanoid.c
-
-    Notes:
-    \-This game is an Arkanoid 1 bootleg but with level edited to match the Arkanoid 2 ones.
-    \-Returning the right values for commands 0x38,0xff and 0x8a gives the level that has to
-    be played,but I don't have any clue about the true level pattern used.Checking Arkanoid 2
-    doesn't help much BTW...
-
-*/
+ * Paddle 2 MCU simulation
+ *
+ * TODO:
+ * \-Fix crashes and level finishing.
+ * \-Finish the level pointer table & check the real thing for true level pattern...
+ * \-(track_kludge_r)Find a better way to handle the paddle inputs.
+ * \-Code optimizations + add this into machine/arkanoid.c
+ *
+ * Notes:
+ * \-This game is an Arkanoid 1 bootleg but with level edited to match the Arkanoid 2 ones.
+ * \-Returning the right values for commands 0x38,0xff and 0x8a gives the level that has to
+ * be played,but I don't have any clue about the true level pattern used.Checking Arkanoid 2
+ * doesn't help much BTW...
+ */
 
 static int paddle2_prot;
 
@@ -258,8 +254,8 @@ READ8_HANDLER( paddle2_prot_r )
 		case 0xff:
 		if(RAM[0xed83] == 0)	return level_table_b[RAM[0xed72]];
 		else 					return RAM[0xed83];
-		/* Guess this is used for building level       */
-		/* pointers too,but I haven't tested yet...    */
+		/* Guess this is used for building level */
+		/* pointers too,but I haven't tested yet... */
 		case 0x8a: return 0x0a;
 		/* Goes into sub-routine $2050,controls level finishing(WRONG!!!) */
 		case 0xe3:

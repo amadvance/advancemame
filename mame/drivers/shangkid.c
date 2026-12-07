@@ -1,54 +1,48 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino
 /*
-Dynamic Ski
-(c)1984 Taiyo
-
-Dynamic Ski runs on a single Z80.  It has the same graphics format as the
-newer Taiyo games.
-
-The game has some minor priority glitches.
-
----------------------------------------------------------------------------
-
-Chinese Hero (developed by Taiyo)
-(c)1984 Taiyo
-
-Chinese Hero hardware differs only slightly from Shanghai Kid:
-- sprites have 3 bitplanes instead of 2
-- videoram attributes for the tilemap don't include xflip
-- no protection
-
----------------------------------------------------------------------------
-
-Shanghai Kid / (Hokuha Syourin) Hiryu no Ken
-(c)1985 Nihon Game (distributed by Taito)
-
-    3 Z-80A CPU
-    1 AY-3-8910
-    1 XTAL 18.432MHz
-
-Also distributed with Data East and Memetron license.
-
-Two board set CPU/sound & video.
-
-There is a 1.5" by 2" by 4" black epoxy block that has an external battery.
-The block is connected to the PCB by a 40 pin DIP socket labeled IC30.
-There is a small smt IC on the video board with the numbers ground off.
-
----------------------------------------------------------------------------
-
-Some company history:
-
-Nihon Game changed their name to Culture Brain.
-
-Games by Nihon Game/Culture Brain:
-    1982 Monster Zero
-    1983 Space Hunter
-    1984 Chinese Hero
-    1985 Hokuha Syourin Hiryuu no Ken / Shanghai Kid
-    1986 Super Chinese (Nintendo Vs. System)
-*/
+ * Dynamic Ski
+ * (c)1984 Taiyo
+ *
+ * Dynamic Ski runs on a single Z80.  It has the same graphics format as the
+ * newer Taiyo games.
+ *
+ * The game has some minor priority glitches.
+ *
+ * Chinese Hero (developed by Taiyo)
+ * (c)1984 Taiyo
+ *
+ * Chinese Hero hardware differs only slightly from Shanghai Kid:
+ * - sprites have 3 bitplanes instead of 2
+ * - videoram attributes for the tilemap don't include xflip
+ * - no protection
+ *
+ * Shanghai Kid / (Hokuha Syourin) Hiryu no Ken
+ * (c)1985 Nihon Game (distributed by Taito)
+ *
+ *     3 Z-80A CPU
+ *     1 AY-3-8910
+ *     1 XTAL 18.432MHz
+ *
+ * Also distributed with Data East and Memetron license.
+ *
+ * Two board set CPU/sound & video.
+ *
+ * There is a 1.5" by 2" by 4" black epoxy block that has an external battery.
+ * The block is connected to the PCB by a 40 pin DIP socket labeled IC30.
+ * There is a small smt IC on the video board with the numbers ground off.
+ *
+ * Some company history:
+ *
+ * Nihon Game changed their name to Culture Brain.
+ *
+ * Games by Nihon Game/Culture Brain:
+ *     1982 Monster Zero
+ *     1983 Space Hunter
+ *     1984 Chinese Hero
+ *     1985 Hokuha Syourin Hiryuu no Ken / Shanghai Kid
+ *     1986 Super Chinese (Nintendo Vs. System)
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -66,13 +60,9 @@ WRITE8_HANDLER( shangkid_videoram_w );
 PALETTE_INIT( dynamski );
 VIDEO_UPDATE( dynamski );
 
-/***************************************************************************************/
-
 static UINT8 bbx_sound_enable;
 static UINT8 bbx_AY8910_control;
 static UINT8 sound_latch;
-
-/***************************************************************************************/
 
 static DRIVER_INIT( chinhero )
 {
@@ -83,8 +73,6 @@ static DRIVER_INIT( shangkid )
 {
 	shangkid_gfx_type = 1;
 }
-
-/***************************************************************************************/
 
 static WRITE8_HANDLER( shangkid_maincpu_bank_w )
 {
@@ -148,14 +136,10 @@ WRITE8_HANDLER( shangkid_bbx_AY8910_write_w )
 	}
 }
 
-/***************************************************************************************/
-
 READ8_HANDLER( shangkid_soundlatch_r )
 {
 	return sound_latch;
 }
-
-/***************************************************************************************/
 
 static MACHINE_RESET( chinhero )
 {
@@ -165,8 +149,6 @@ static MACHINE_RESET( chinhero )
 	memory_configure_bank(2, 0, 2, memory_region(REGION_CPU3) + 0x0000, 0x10000);
 	memory_set_bank(2, 0);
 }
-
-/***************************************************************************************/
 
 static const gfx_layout shangkid_char_layout = {
 	8,8,
@@ -247,8 +229,6 @@ static const gfx_decode dynamski_gfxdecodeinfo[] = {
 	{ -1 }
 };
 
-/***************************************************************************************/
-
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_ROM
 	AM_RANGE(0x8000, 0x9fff) AM_ROMBANK(1)
@@ -269,8 +249,6 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xe000, 0xfdff) AM_RAM AM_SHARE(2)
 	AM_RANGE(0xfe00, 0xffff) AM_RAM AM_BASE(&spriteram) AM_SHARE(3)
 ADDRESS_MAP_END
-
-/***************************************************************************************/
 
 static ADDRESS_MAP_START( bbx_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x9fff) AM_ROM
@@ -297,8 +275,6 @@ static ADDRESS_MAP_START( bbx_portmap, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x01, 0x01) AM_WRITE(shangkid_bbx_AY8910_write_w)
 ADDRESS_MAP_END
 
-/***************************************************************************************/
-
 static ADDRESS_MAP_START( sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xdfff) AM_ROMBANK(2) /* sample player writes to ROM area */
 	AM_RANGE(0xe000, 0xefff) AM_RAM
@@ -308,8 +284,6 @@ static ADDRESS_MAP_START( sound_portmap, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
 	AM_RANGE(0x00, 0x00) AM_READWRITE(shangkid_soundlatch_r, DAC_0_data_w)
 ADDRESS_MAP_END
-
-/***************************************************************************************/
 
 static MACHINE_DRIVER_START( chinhero )
 
@@ -417,8 +391,6 @@ static MACHINE_DRIVER_START( dynamski )
 	MDRV_SOUND_ADD(AY8910, 2000000)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.10)
 MACHINE_DRIVER_END
-
-/***************************************************************************************/
 
 INPUT_PORTS_START( dynamski )
 	PORT_START_TAG("IN0")
@@ -533,10 +505,11 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( shangkid )
 	PORT_START_TAG("DSW")
-	/*  There are also two potentiometers on the PCB for volume:
-    **  RV1 - Music
-    **  RV2 - Sound Effects
-    */
+	/*
+	 * There are also two potentiometers on the PCB for volume:
+	 * *  RV1 - Music
+	 * *  RV2 - Sound Effects
+	 */
 	PORT_DIPNAME( 0x01, 0x00, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(	0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(	0x00, DEF_STR( On ) )
@@ -591,8 +564,6 @@ INPUT_PORTS_START( shangkid )
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP )
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN )
 INPUT_PORTS_END
-
-/***************************************************************************************/
 
 ROM_START( chinhero )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 ) /* Z80 code (main) */
@@ -696,23 +667,24 @@ ROM_START( shangkid )
 	ROM_LOAD( "cr02ic04.bin", 0x08000, 0x2000, CRC(85b6e455) SHA1(3b2cd1e55355d24c014c5afe0212c6c9f0899a28) )	/* banked at 0x8000 */
 	ROM_LOAD( "cr03ic05.bin", 0x10000, 0x2000, CRC(3b383863) SHA1(3fb10a7f89cf2387d70b0337916063fd4ec5f754) )	/* banked at 0x8000 */
 
-	/* The BBX coprocessor is burried in an epoxy block.  It contains:
-    **  -   a surface-mounted Z80 (TMPZ84C00P)
-    **  -   LS245 logic IC
-    **  -   battery backed ram chip Fujitsu MB8464
-    **
-    **  The BBX coprocessor receives graphics and sound-related commands from
-    **  the main CPU via shared RAM.  It directly manages an AY8910, is
-    **  responsible for populating spriteram, and forwards appropriate sound
-    **  commands to the sample-playing CPU.
-    */
+	/*
+	 * The BBX coprocessor is burried in an epoxy block.  It contains:
+	 * *  -   a surface-mounted Z80 (TMPZ84C00P)
+	 * *  -   LS245 logic IC
+	 * *  -   battery backed ram chip Fujitsu MB8464
+	 *
+	 * *  The BBX coprocessor receives graphics and sound-related commands from
+	 * *  the main CPU via shared RAM.  It directly manages an AY8910, is
+	 * *  responsible for populating spriteram, and forwards appropriate sound
+	 * *  commands to the sample-playing CPU.
+	 */
 	ROM_REGION( 0x10000, REGION_CPU2, 0 ) /* Z80: bbx module */
 	ROM_LOAD( "bbx.bin",	  0x0000, 0x2000, CRC(560c0abd) SHA1(165beadd55bc29195cc680825f71f3f7f60fa0f6) ) /* battery-backed RAM */
 	ROM_LOAD( "cr04ic31.bin", 0x2000, 0x2000, CRC(cb207885) SHA1(b73458c959a4ebceb4c88931f8e3d1aff01dbaff) )
 	ROM_LOAD( "cr05ic32.bin", 0x4000, 0x4000, CRC(cf3b8d55) SHA1(c2e196e2762dd7884f461fc2be37698b9ed1deef) )
 	ROM_LOAD( "cr06ic33.bin", 0x8000, 0x2000, CRC(0f3bdbd8) SHA1(2e0e81425e4e5592d3e2c8395075720c2ad3f79a) )
 
-	/*  The Sound CPU is a dedicated Sample Player */
+	/* The Sound CPU is a dedicated Sample Player */
 	ROM_REGION( 0x1e000, REGION_CPU3, 0 ) /* Z80 (NEC D780C-1) */
 	ROM_LOAD( "cr11ic51.bin", 0x00000, 0x4000, CRC(2e2d6afe) SHA1(1414a06b6cf14dfd69ca6cf35e4eb7d75af3f219) )
 	ROM_LOAD( "cr12ic43.bin", 0x04000, 0x4000, CRC(dd29a0c8) SHA1(8411c31fefdce8c9233fe531b5bf3b6c43c03cba) )
@@ -760,16 +732,17 @@ ROM_START( hiryuken )
 	ROM_LOAD( "3.4", 0x08000, 0x2000, CRC(ad210482) SHA1(9a32bbaf601d3b00f0a79ce90bb9a32e8e608977) ) /* banked at 0x8000 */
 	ROM_LOAD( "4.5", 0x10000, 0x2000, CRC(6518943a) SHA1(b5e78267d5a58c466c9ae20ba4f9c5e14e252287) ) /* banked at 0x8000 */
 
-	/* The BBX coprocessor is burried in an epoxy block.  It contains:
-    ** - a surface-mounted Z80 (TMPZ84C00P)
-    ** - LS245 logic IC
-    ** - battery backed ram chip Fujitsu MB8464
-    **
-    ** The BBX coprocessor receives graphics and sound-related commands from
-    ** the main CPU via shared RAM.  It directly manages an AY8910, is
-    ** responsible for populating spriteram, and forwards appropriate sound
-    ** commands to the sample-playing CPU.
-    */
+	/*
+	 * The BBX coprocessor is burried in an epoxy block.  It contains:
+	 * * - a surface-mounted Z80 (TMPZ84C00P)
+	 * * - LS245 logic IC
+	 * * - battery backed ram chip Fujitsu MB8464
+	 *
+	 * * The BBX coprocessor receives graphics and sound-related commands from
+	 * * the main CPU via shared RAM.  It directly manages an AY8910, is
+	 * * responsible for populating spriteram, and forwards appropriate sound
+	 * * commands to the sample-playing CPU.
+	 */
 	ROM_REGION( 0x10000, REGION_CPU2, 0 ) /* Z80: bbx module */
 	ROM_LOAD( "bbxj.bin",     0x0000, 0x2000, CRC(8def4aaf) SHA1(bfb9b2874294499c1026f2a4cd20f9cd0efd30f9) ) /* battery-backed RAM */
 	ROM_LOAD( "5.31",         0x2000, 0x2000, CRC(8ae37ce7) SHA1(6299b0cd4e7348d4599126d61192924f19ae5401) )
@@ -778,13 +751,15 @@ ROM_START( hiryuken )
 
 	/* The Sound CPU is a dedicated Sample Player */
 	ROM_REGION( 0x1e000, REGION_CPU3, 0 ) /* Z80 (NEC D780C-1) */
-	ROM_LOAD( "cr11ic51.bin", 0x00000, 0x4000, CRC(2e2d6afe) SHA1(1414a06b6cf14dfd69ca6cf35e4eb7d75af3f219) )	// 12.51
-//  ROM_LOAD( "cr12ic43.bin", 0x04000, 0x4000, CRC(dd29a0c8) SHA1(8411c31fefdce8c9233fe531b5bf3b6c43c03cba) )   // not present in this set
-//  ROM_LOAD( "cr13ic44.bin", 0x08000, 0x4000, CRC(879d0de0) SHA1(b1422cf239381ac949867c42ca8101fa8dcac9d6) )   // not present in this set
-	ROM_LOAD( "cr07ic47.bin", 0x10000, 0x4000, CRC(20540f7c) SHA1(85c0b913948a67a34b25f0974fdd22e1dbb63166) )	// 8.47
+	ROM_LOAD( "cr11ic51.bin", 0x00000, 0x4000, CRC(2e2d6afe) SHA1(1414a06b6cf14dfd69ca6cf35e4eb7d75af3f219) )	/* 12.51 */
+/*
+ * ROM_LOAD( "cr12ic43.bin", 0x04000, 0x4000, CRC(dd29a0c8) SHA1(8411c31fefdce8c9233fe531b5bf3b6c43c03cba) )   // not present in this set
+ * ROM_LOAD( "cr13ic44.bin", 0x08000, 0x4000, CRC(879d0de0) SHA1(b1422cf239381ac949867c42ca8101fa8dcac9d6) )   // not present in this set
+ */
+	ROM_LOAD( "cr07ic47.bin", 0x10000, 0x4000, CRC(20540f7c) SHA1(85c0b913948a67a34b25f0974fdd22e1dbb63166) )	/* 8.47 */
 	ROM_LOAD( "9.48",         0x14000, 0x4000, CRC(8da23cad) SHA1(051459d7b5395336d698b03f1cc8566f33b62c8b) )
 	ROM_LOAD( "10.49",        0x18000, 0x4000, CRC(52b82fee) SHA1(99a2952af6493586745463c33b11ab69251af063) )
-	ROM_LOAD( "cr10ic50.bin", 0x1c000, 0x2000, CRC(873a5f2d) SHA1(32f806da319807bef68b5e810815ef2aba6ea0a7) )	// 11.50
+	ROM_LOAD( "cr10ic50.bin", 0x1c000, 0x2000, CRC(873a5f2d) SHA1(32f806da319807bef68b5e810815ef2aba6ea0a7) )	/* 11.50 */
 
 	ROM_REGION( 0x4000, REGION_GFX1, ROMREGION_DISPOSE|ROMREGION_INVERT ) /* 8x8 tiles */
 	ROM_LOAD( "21.21",        0x0000, 0x2000, CRC(ce20a1d4) SHA1(4d5708a1b8b3ac81afeebd82eb6a3d9763ef3d39) )
@@ -793,9 +768,9 @@ ROM_START( hiryuken )
 	ROM_REGION( 0x18000, REGION_GFX2, ROMREGION_DISPOSE|ROMREGION_INVERT ) /* 16x16 sprites */
 	ROM_LOAD( "15.114",       0x00000, 0x4000, CRC(ed07854e) SHA1(caebd227c458717a5fc58daa6e774b1a09e68d34) )
 	ROM_LOAD( "16.113",       0x04000, 0x4000, CRC(85cf1939) SHA1(8bf410a91aba40b0336e3c6c5b2c2b353aeea420) )
-	ROM_LOAD( "cr16i112.bin", 0x08000, 0x4000, CRC(cbed446c) SHA1(cc36ab32b42f6ec8ce574f040f7fb034b1351467) )	// 17.112
-	ROM_LOAD( "cr17i111.bin", 0x0c000, 0x4000, CRC(b0a44330) SHA1(9d52856243e21ab906ee1701b6485411f2933707) )	// 18.111
-	ROM_LOAD( "cr18ic99.bin", 0x10000, 0x4000, CRC(ff7efd7c) SHA1(95f83a9aa2f0845efe2c9c72d29e7a08c78d9b1f) )	// 19.99
+	ROM_LOAD( "cr16i112.bin", 0x08000, 0x4000, CRC(cbed446c) SHA1(cc36ab32b42f6ec8ce574f040f7fb034b1351467) )	/* 17.112 */
+	ROM_LOAD( "cr17i111.bin", 0x0c000, 0x4000, CRC(b0a44330) SHA1(9d52856243e21ab906ee1701b6485411f2933707) )	/* 18.111 */
+	ROM_LOAD( "cr18ic99.bin", 0x10000, 0x4000, CRC(ff7efd7c) SHA1(95f83a9aa2f0845efe2c9c72d29e7a08c78d9b1f) )	/* 19.99 */
 	ROM_LOAD( "20.100",       0x14000, 0x4000, CRC(4bc77ca0) SHA1(22a057c3c29ff9feb0afab0cb76b37c4a1363cb1) )
 
 	ROM_REGION( 0xa80, REGION_PROMS, 0 )
@@ -803,17 +778,17 @@ ROM_START( hiryuken )
 	ROM_LOAD( "g.35",         0x100, 0x100, CRC(e79de8cf) SHA1(65cc626c91830eafbf5a7e4ce7571cbb0ada91c1) ) /* 82S129 - green */
 	ROM_LOAD( "b.27",         0x200, 0x100, CRC(d6ab3448) SHA1(efb879e7c5dd50ea70fb5ed5e4d3b87ab2c1b8b9) ) /* 82S129 - blue */
 
-	ROM_LOAD( "cr29ic28.bin", 0x300, 0x100, CRC(7ca273c1) SHA1(20d85547d96bea8b310c943c45e4978a7e5b5585) ) /* 82S129 - unknown */					// m.28
-	ROM_LOAD( "cr32ic69.bin", 0x400, 0x200, CRC(410d6f86) SHA1(3cfaef3702dbda3e7c7eb84a93561e36778aec3e) ) /* 82S147 - sprite-related (zoom?) */	// ic69
-	ROM_LOAD( "cr33-108.bin", 0x600, 0x200, CRC(d33c02ae) SHA1(1a2146ae404a5e8a701e1d547a8409a376d4bee4) ) /* 82S147 - sprite-related (zoom?) */	// ic108
+	ROM_LOAD( "cr29ic28.bin", 0x300, 0x100, CRC(7ca273c1) SHA1(20d85547d96bea8b310c943c45e4978a7e5b5585) ) /* 82S129 - unknown */					/* m.28 */
+	ROM_LOAD( "cr32ic69.bin", 0x400, 0x200, CRC(410d6f86) SHA1(3cfaef3702dbda3e7c7eb84a93561e36778aec3e) ) /* 82S147 - sprite-related (zoom?) */	/* ic69 */
+	ROM_LOAD( "cr33-108.bin", 0x600, 0x200, CRC(d33c02ae) SHA1(1a2146ae404a5e8a701e1d547a8409a376d4bee4) ) /* 82S147 - sprite-related (zoom?) */	/* ic108 */
 
-	ROM_LOAD( "cr26ic12.bin", 0x800, 0x100, CRC(85b5e958) SHA1(f211b5122fccf84e4aa1556c0290b5cb83935386) ) /* 82S129 - tile pen priority? */		// sc.12
-	ROM_LOAD( "cr27ic15.bin", 0x900, 0x100, CRC(f7a19fe2) SHA1(d88e0743aa858b132f636fcd5d493ccb1af82224) ) /* 82S129 - sprite pen transparency */	// sp.15
+	ROM_LOAD( "cr26ic12.bin", 0x800, 0x100, CRC(85b5e958) SHA1(f211b5122fccf84e4aa1556c0290b5cb83935386) ) /* 82S129 - tile pen priority? */		/* sc.12 */
+	ROM_LOAD( "cr27ic15.bin", 0x900, 0x100, CRC(f7a19fe2) SHA1(d88e0743aa858b132f636fcd5d493ccb1af82224) ) /* 82S129 - sprite pen transparency */	/* sp.15 */
 
-	ROM_LOAD( "cr25ic8.bin",  0xa00, 0x020, CRC(c85e09ad) SHA1(f42e3840ec0e4720067eda7c536b6dcc540e63ff) ) /* 82S123 */							// a.8
-	ROM_LOAD( "cr22ic8.bin",  0xa20, 0x020, CRC(1a7e0b06) SHA1(648d58a4ad14f4b242e492cf302d6678d899cf4f) ) /* 82S123 - main CPU banking */		// 1.8
-	ROM_LOAD( "cr23ic22.bin", 0xa40, 0x020, CRC(efb5f265) SHA1(3de15e03cb12956d34074abb48236537f2b47dba) ) /* 82S123 - coprocessor banking */		// 2.22
-	ROM_LOAD( "cr24ic42.bin", 0xa60, 0x020, CRC(823878aa) SHA1(eb5026270890e5af9193e354b7e814f32238a9bf) ) /* 82S123 - sample player banking */	// 3.42
+	ROM_LOAD( "cr25ic8.bin",  0xa00, 0x020, CRC(c85e09ad) SHA1(f42e3840ec0e4720067eda7c536b6dcc540e63ff) ) /* 82S123 */							/* a.8 */
+	ROM_LOAD( "cr22ic8.bin",  0xa20, 0x020, CRC(1a7e0b06) SHA1(648d58a4ad14f4b242e492cf302d6678d899cf4f) ) /* 82S123 - main CPU banking */		/* 1.8 */
+	ROM_LOAD( "cr23ic22.bin", 0xa40, 0x020, CRC(efb5f265) SHA1(3de15e03cb12956d34074abb48236537f2b47dba) ) /* 82S123 - coprocessor banking */		/* 2.22 */
+	ROM_LOAD( "cr24ic42.bin", 0xa60, 0x020, CRC(823878aa) SHA1(eb5026270890e5af9193e354b7e814f32238a9bf) ) /* 82S123 - sample player banking */	/* 3.42 */
 ROM_END
 
 ROM_START( dynamski )

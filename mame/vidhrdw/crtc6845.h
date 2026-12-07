@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, Judge
-/**********************************************************************
-
-        Motorola 6845 CRT Controller interface and emulation
-
-        This function emulates the functionality of a single
-        crtc6845.
-
-**********************************************************************/
+/*
+ * Motorola 6845 CRT Controller interface and emulation
+ *
+ * This function emulates the functionality of a single
+ * crtc6845.
+ */
 
 
 #ifdef CRTC6845_C

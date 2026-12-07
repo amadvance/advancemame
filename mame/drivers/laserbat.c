@@ -1,21 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Vas Crabb
 /*
-
-    Laser Battle / Lazarian (c) 1981 Zaccaria
-    Cat and Mouse           (c) 1982 Zaccaria
-
-    driver by Pierpaolo Prazzoli
-
-    The 2 games have a similar video hardware, but sound hardware is very different
-    and they don't use the collision detection provided by the s2636 chips.
-
-TODO:
-- analog filtering/distortion in laserbat (with schematics)
-- verify analog filtering in catnmous
-- confirm layer alignment against hardware
-
-*/
+ *     Laser Battle / Lazarian (c) 1981 Zaccaria
+ *     Cat and Mouse           (c) 1982 Zaccaria
+ *
+ *     driver by Pierpaolo Prazzoli
+ *
+ *     The 2 games have a similar video hardware, but sound hardware is very different
+ *     and they don't use the collision detection provided by the s2636 chips.
+ *
+ * TODO:
+ * - analog filtering/distortion in laserbat (with schematics)
+ * - verify analog filtering in catnmous
+ * - confirm layer alignment against hardware
+ */
 
 #include "driver.h"
 #include "cpu/s2650/s2650.h"
@@ -104,7 +102,9 @@ static PALETTE_INIT( laserbat )
 	}
 }
 
-/* Scanline object counters follow MAME's S2636 implementation. */
+/**
+ * Scanline object counters follow MAME's S2636 implementation.
+ */
 static void pvi_line(UINT8 *row, const UINT8 *ram, int chip, int y)
 {
 	static const int offsets[] = { 0, 0x10, 0x20, 0x40 };
@@ -255,7 +255,7 @@ static ADDRESS_MAP_START( laserbat_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x6000, 0x73ff) AM_ROM
 	AM_RANGE(0x7800, 0x7bff) AM_ROM
 
-	AM_RANGE(0x1400, 0x14ff) AM_MIRROR(0x6000) AM_WRITENOP // always 0 (bullet ram in Quasar)
+	AM_RANGE(0x1400, 0x14ff) AM_MIRROR(0x6000) AM_WRITENOP /* always 0 (bullet ram in Quasar) */
 	AM_RANGE(0x1500, 0x15ff) AM_MIRROR(0x6000) AM_RAM AM_WRITE(laserbat_s2636_1_w) AM_BASE(&pvi_ram[0])
 	AM_RANGE(0x1600, 0x16ff) AM_MIRROR(0x6000) AM_RAM AM_WRITE(laserbat_s2636_2_w) AM_BASE(&pvi_ram[1])
 	AM_RANGE(0x1700, 0x17ff) AM_MIRROR(0x6000) AM_RAM AM_WRITE(laserbat_s2636_3_w) AM_BASE(&pvi_ram[2])
@@ -298,7 +298,7 @@ INPUT_PORTS_START( laserbat_base )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(2)
-	PORT_DIPNAME( 0x10, 0x10, DEF_STR(Cabinet) ) // sense line on wiring harness
+	PORT_DIPNAME( 0x10, 0x10, DEF_STR(Cabinet) ) /* sense line on wiring harness */
 	PORT_DIPSETTING(    0x10, DEF_STR(Upright) )
 	PORT_DIPSETTING(    0x00, DEF_STR(Cocktail) )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_SERVICE1 )
@@ -408,7 +408,7 @@ INPUT_PORTS_START( lazarian )
 	PORT_DIPSETTING(    0x40, DEF_STR( On ) )
 
 	PORT_MODIFY("SW2")
-	PORT_DIPNAME( 0x01, 0x01, DEF_STR(Unused) )         PORT_DIPLOCATION("SW-2:1") // manual says not used
+	PORT_DIPNAME( 0x01, 0x01, DEF_STR(Unused) )         PORT_DIPLOCATION("SW-2:1") /* manual says not used */
 	PORT_DIPSETTING(    0x01, DEF_STR(Off) )
 	PORT_DIPSETTING(    0x00, DEF_STR(On) )
 	PORT_DIPNAME( 0x02, 0x02, "Firing" )                PORT_DIPLOCATION("SW-2:2")
@@ -445,13 +445,13 @@ INPUT_PORTS_START( catnmous )
 	PORT_DIPSETTING(    0x80, DEF_STR(On) )
 
 	PORT_MODIFY("SW2")
-	PORT_DIPNAME( 0x01, 0x01, "Free Play" )             PORT_DIPLOCATION("SW-2:1") // taken from manual, assuming poor translation
+	PORT_DIPNAME( 0x01, 0x01, "Free Play" )             PORT_DIPLOCATION("SW-2:1") /* taken from manual, assuming poor translation */
 	PORT_DIPSETTING(    0x01, "Win Play" )
 	PORT_DIPSETTING(    0x00, "No Win Play" )
-	PORT_DIPNAME( 0x02, 0x02, DEF_STR(Unused) )         PORT_DIPLOCATION("SW-2:2") // manual says not used
+	PORT_DIPNAME( 0x02, 0x02, DEF_STR(Unused) )         PORT_DIPLOCATION("SW-2:2") /* manual says not used */
 	PORT_DIPSETTING(    0x02, DEF_STR(Off) )
 	PORT_DIPSETTING(    0x00, DEF_STR(On) )
-	PORT_DIPNAME( 0x04, 0x04, DEF_STR(Unused) )         PORT_DIPLOCATION("SW-2:3") // manual says not used
+	PORT_DIPNAME( 0x04, 0x04, DEF_STR(Unused) )         PORT_DIPLOCATION("SW-2:3") /* manual says not used */
 	PORT_DIPSETTING(    0x04, DEF_STR(Off) )
 	PORT_DIPSETTING(    0x00, DEF_STR(On) )
 	PORT_DIPNAME( 0x60, 0x40, DEF_STR(Bonus_Life) )     PORT_DIPLOCATION("SW-2:6,7")
@@ -462,7 +462,8 @@ INPUT_PORTS_START( catnmous )
 INPUT_PORTS_END
 
 
-/* Laser Battle sound.
+/*
+ * Laser Battle sound.
  * Only the 8-foot tone outputs are connected, as in MAME.  The CSG
  * modulates the analog filter network; its audio output is not connected.
  * Analog distortion/filter switching is still imperfect, as in MAME.
@@ -789,23 +790,21 @@ MACHINE_DRIVER_END
 
 
 /*
-
-Main cpu : 2650 signetics
-quartz   : can't read it
-Sub      : 2636 signetics (3 pieces)
-ram      : 2114 (6 pieces in total)
-special  : 82s100
-special  : 2621N
-
-Sound board info :
-
-TMS SN76477N
-TMS 3615NS-28 (x2)
-Xtal : 4.000 Mhz
-
-+ a few usual 74 chips
-
-*/
+ * Main cpu : 2650 signetics
+ * quartz   : can't read it
+ * Sub      : 2636 signetics (3 pieces)
+ * ram      : 2114 (6 pieces in total)
+ * special  : 82s100
+ * special  : 2621N
+ *
+ * Sound board info :
+ *
+ * TMS SN76477N
+ * TMS 3615NS-28 (x2)
+ * Xtal : 4.000 Mhz
+ *
+ * + a few usual 74 chips
+ */
 
 ROM_START( laserbat )
 	ROM_REGION( 0x8000, REGION_CPU1, 0 )
@@ -955,8 +954,8 @@ ROM_START( catmousa )
 	ROM_REGION( 0x1000, REGION_GFX2, 0 )
 	ROM_LOAD( "cat_n_mouse_type_01_mem_n_14l.14l", 0x0000, 0x1000, CRC(83502383) SHA1(9561f87e1a6425bb9544e71340336db8d43c1fd9) )
 
-	ROM_REGION( 0x0100, REGION_PLDS, 0 ) // copied from parent set to give working graphics, need dump to confirm
-	ROM_LOAD( "cnm_82s100.10m", 0x0000, 0x00f5, CRC(6b724cdb) SHA1(8a0ca3b171b103661a3b2fffbca3d7162089e243) BAD_DUMP ) // labeled C.N.M - 82S100
+	ROM_REGION( 0x0100, REGION_PLDS, 0 ) /* copied from parent set to give working graphics, need dump to confirm */
+	ROM_LOAD( "cnm_82s100.10m", 0x0000, 0x00f5, CRC(6b724cdb) SHA1(8a0ca3b171b103661a3b2fffbca3d7162089e243) BAD_DUMP ) /* labeled C.N.M - 82S100 */
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )
 	ROM_LOAD( "cat_n_mouse_sound_01_mem_n_1f.1f", 0xc000, 0x1000, CRC(473c44de) SHA1(ff08b02d45a2c23cabb5db716aa203225a931424) )

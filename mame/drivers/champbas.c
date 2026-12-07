@@ -1,60 +1,58 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi, Jarek Parchanski, Nicola Salmoria, hap
-/***************************************************************************
-
-Championship Baseball
-
-driver by Nicola Salmoria
-ALPHA 8201 MCU handling by Tatsuyuki satoh
-
-TODO:
-  champbb2 , sometime mcu err and ACCESS VIOLATION trap.
-
-champbbj and champbb2 has Alpha8201 mcu for protection.
-champbja is a patched version of champbbj with different protection.
-
-main CPU
-
-0000-5fff ROM
-6000-63ff MCU shared RAM
-7800-7fff ROM (Champion Baseball 2 only)
-8000-83ff Video RAM
-8400-87ff Color RAM
-8800-8fff RAM
-
-read:
-a000      IN0
-a040      IN1
-a080      DSW
-a0a0      ?(same as DSW)
-a0c0      COIN
-
-write:
-7000      8910 write
-7001      8910 control
-8ff0-8fff sprites
-a000      ?
-a006      MCU HALT controll
-a007      NOP (MCU shared RAM switch)
-a060-a06f sprites
-a080      command for the sound CPU
-a0c0      watchdog reset (watchdog time = 16xvblank)
-
-sub CPU (speech DAC)
-
-read:
-0000-5fff   ROM
-6000(-7fff) sound latch
-e000-e3ff   RAM
-
-write:
-
-8000(-9fff) 4bit status for main CPU
-a000(-bfff) clear sound latch
-c000(-dfff) DAC
-e000-e3ff   RAM
-
-***************************************************************************/
+/*
+ * Championship Baseball
+ *
+ * driver by Nicola Salmoria
+ * ALPHA 8201 MCU handling by Tatsuyuki satoh
+ *
+ * TODO:
+ *   champbb2 , sometime mcu err and ACCESS VIOLATION trap.
+ *
+ * champbbj and champbb2 has Alpha8201 mcu for protection.
+ * champbja is a patched version of champbbj with different protection.
+ *
+ * main CPU
+ *
+ * 0000-5fff ROM
+ * 6000-63ff MCU shared RAM
+ * 7800-7fff ROM (Champion Baseball 2 only)
+ * 8000-83ff Video RAM
+ * 8400-87ff Color RAM
+ * 8800-8fff RAM
+ *
+ * read:
+ * a000      IN0
+ * a040      IN1
+ * a080      DSW
+ * a0a0      ?(same as DSW)
+ * a0c0      COIN
+ *
+ * write:
+ * 7000      8910 write
+ * 7001      8910 control
+ * 8ff0-8fff sprites
+ * a000      ?
+ * a006      MCU HALT controll
+ * a007      NOP (MCU shared RAM switch)
+ * a060-a06f sprites
+ * a080      command for the sound CPU
+ * a0c0      watchdog reset (watchdog time = 16xvblank)
+ *
+ * sub CPU (speech DAC)
+ *
+ * read:
+ * 0000-5fff   ROM
+ * 6000(-7fff) sound latch
+ * e000-e3ff   RAM
+ *
+ * write:
+ *
+ * 8000(-9fff) 4bit status for main CPU
+ * a000(-bfff) clear sound latch
+ * c000(-dfff) DAC
+ * e000-e3ff   RAM
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -75,38 +73,36 @@ WRITE8_HANDLER( champbas_dac_w )
 	DAC_signed_data_w(0,data<<2);
 }
 
-///////////////////////////////////////////////////////////////////////////
-// protection handling
-///////////////////////////////////////////////////////////////////////////
-
 static WRITE8_HANDLER( champbas_mcu_halt_w )
 {
 	data &= 1;
 	cpunum_set_input_line(2, INPUT_LINE_HALT, data ? ASSERT_LINE : CLEAR_LINE);
 }
 
-/* champbja another protection */
+/**
+ * Champbja another protection
+ */
 READ8_HANDLER( champbja_alt_protection_r )
 {
 	UINT8 data = 0;
 /*
-(68BA) & 0x99 == 0x00
-(6867) & 0x99 == 0x99
-(68AB) & 0x80 == 0x80
-(6854) & 0x99 == 0x19
-
-BA 1011_1010
-00 0--0_0--0
-
-54 0101_0100
-19 0--1_1--1
-
-67 0110_0111
-99 1--1_1--1
-
-AB 1010_1011
-80 1--0_0--0
-*/
+ * (68BA) & 0x99 == 0x00
+ * (6867) & 0x99 == 0x99
+ * (68AB) & 0x80 == 0x80
+ * (6854) & 0x99 == 0x19
+ *
+ * BA 1011_1010
+ * 00 0--0_0--0
+ *
+ * 54 0101_0100
+ * 19 0--1_1--1
+ *
+ * 67 0110_0111
+ * 99 1--1_1--1
+ *
+ * AB 1010_1011
+ * 80 1--0_0--0
+ */
 	/* bit7 =  bit0 */
 	if(  (offset&0x01) ) data |= 0x80;
 	/* bit4,3,0 =  bit6 */
@@ -133,12 +129,12 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xa040, 0xa040)                            AM_READ(input_port_1_r)
 	AM_RANGE(0xa060, 0xa06f) AM_WRITE(MWA8_RAM)                                   AM_BASE(&spriteram_2)
 	AM_RANGE(0xa080, 0xa080) AM_WRITE(soundlatch_w)     AM_READ(input_port_2_r)
-/*  AM_RANGE(0xa0a0, 0xa0a0)    ???? */
+/* AM_RANGE(0xa0a0, 0xa0a0)    ???? */
 	AM_RANGE(0xa0c0, 0xa0c0) AM_WRITE(watchdog_reset_w) AM_READ(input_port_3_r)
 
 	/* has MCU pcb only */
 	AM_RANGE(0x6000, 0x63ff) AM_RAM AM_SHARE(1)
-/*  AM_RANGE(0xa006, 0xa006) AM_WRITE(champbas_mcu_halt_w) */
+/* AM_RANGE(0xa006, 0xa006) AM_WRITE(champbas_mcu_halt_w) */
 	AM_RANGE(0xa007, 0xa007) AM_NOP /* MCU shared RAM switch , but no-hawdrare */
 
 	/* champbja only */
@@ -150,7 +146,7 @@ static ADDRESS_MAP_START( sub_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x5fff) AM_ROM
 	AM_RANGE(0x6000, 0x6000) AM_READ(soundlatch_r)
 	AM_RANGE(0xe000, 0xe3ff) AM_READ(MRA8_RAM)
-/*  AM_RANGE(0x8000, 0x8000) AM_WRITE(MWA8_NOP) return low 4bit to main CPU */
+/* AM_RANGE(0x8000, 0x8000) AM_WRITE(MWA8_NOP) return low 4bit to main CPU */
 	AM_RANGE(0xa000, 0xa000) AM_WRITE(soundlatch_clear_w)
 	AM_RANGE(0xc000, 0xc000) AM_WRITE(champbas_dac_w)
 	AM_RANGE(0xe000, 0xe3ff) AM_WRITE(MWA8_RAM)
@@ -317,20 +313,16 @@ static MACHINE_DRIVER_START( champbb2 )
 	/* to MCU timeout champbbj */
 	MDRV_INTERLEAVE(50)
 
-//  MDRV_MACHINE_RESET(champbb2)
+/* MDRV_MACHINE_RESET(champbb2) */
 MACHINE_DRIVER_END
 
-/* MCU handling */
+/**
+ * MCU handling
+ */
 static DRIVER_INIT(champbb2)
 {
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xa006, 0xa006, 0, 0, champbas_mcu_halt_w);
 }
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( champbas )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */

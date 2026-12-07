@@ -3,9 +3,9 @@
 #ifndef intf5110_h
 #define intf5110_h
 
-/* clock rate = 80 * output sample rate,     */
+/* clock rate = 80 * output sample rate, */
 /* usually 640000 for 8000 Hz sample rate or */
-/* usually 800000 for 10000 Hz sample rate.  */
+/* usually 800000 for 10000 Hz sample rate. */
 
 struct TMS5110interface
 {

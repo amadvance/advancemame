@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Darren Olafson, Zsolt Vasvari
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -17,7 +13,9 @@ static mame_bitmap *tmpbitmap1;
 static mame_bitmap *tmpbitmap2;
 
 
-/* used by nyny and spiders */
+/**
+ * Used by nyny and spiders
+ */
 PALETTE_INIT( nyny )
 {
 	int i;
@@ -29,12 +27,9 @@ PALETTE_INIT( nyny )
 }
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( nyny )
 {
 	if ((tmpbitmap1 = auto_bitmap_alloc(Machine->drv->screen_width,Machine->drv->screen_height)) == 0)
@@ -49,10 +44,9 @@ VIDEO_START( nyny )
 	return 0;
 }
 
-/***************************************************************************
-  Stop the video hardware emulation.
-***************************************************************************/
-
+/**
+ * Stop the video hardware emulation.
+ */
 WRITE8_HANDLER( nyny_flipscreen_w )
 {
 	flip_screen_set(data);

@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, R. Belmont
-/***************************************************************************
-
-	includes/bebox.h
-
-	BeBox
-
-***************************************************************************/
+/*
+ * BeBox
+ */
 
 #ifndef BEBOX_H
 #define BEBOX_H

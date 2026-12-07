@@ -1,6 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller,Al Kossow
-/* Ramtek M-79 Ambush */
+/*
+ * Ramtek M-79 Ambush
+ */
 
 #include "driver.h"
 #include "m79amb.h"

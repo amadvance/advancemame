@@ -1,46 +1,42 @@
 // license:BSD-3-Clause
 // copyright-holders:Hans Andersson
-/*************************************************************************
-
-    sndhrdw\grchamp.c
-
-*************************************************************************/
+/*
+ * sndhrdw\grchamp.c
+ */
 #include "driver.h"
 #include "grchamp.h"
 
 
-/************************************************************************/
-/* Grand Champion Analog emulation                                      */
-/* Written by Hans Andersson,  dec 2005                                 */
-/************************************************************************/
+/*
+ * Grand Champion Analog emulation
+ * Written by Hans Andersson,  dec 2005
+ */
 
 const struct discrete_dac_r1_ladder grchamp_sound_dac1 =
 {
-	8,			// size of ladder
+	8,			/* size of ladder */
 	{RES_K(680), RES_K(330), RES_K(150), RES_K(82), RES_K(39), RES_K(20), RES_K(10), RES_K(4.7)},
 	0,
-	0,			// no rBias
-	0,			// no rGnd
-	0			// no cap
+	0,			/* no rBias */
+	0,			/* no rGnd */
+	0			/* no cap */
 };
 
 const struct discrete_dac_r1_ladder grchamp_sound_dac2 =
 {
-	8,			// size of ladder
+	8,			/* size of ladder */
 	{RES_K(680), RES_K(330), RES_K(150), RES_K(82), RES_K(39), RES_K(20), RES_K(10), RES_K(4.7)},
 	0,
-	0,			// no rBias
-	0,			// no rGnd
-	0			// no cap
+	0,			/* no rBias */
+	0,			/* no rGnd */
+	0			/* no cap */
 };
 
 /* Nodes - Sounds */
 
 DISCRETE_SOUND_START(grchamp_discrete_interface)
 
-	/************************************************/
-	/* Input register mapping for grand champion    */
-	/************************************************/
+	/* Input register mapping for grand champion */
 
 	DISCRETE_INPUT_LOGIC(GRCHAMP_ENGINE_CS_EN)
 	DISCRETE_INPUT_DATA (GRCHAMP_SIFT_DATA)

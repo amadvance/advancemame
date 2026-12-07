@@ -1,18 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, MAME Team
-/******************************************************************************
-
-    mamedriv.c
-
-    The list of all available drivers. Drivers have to be included here to be
-    recognized by the executable.
-
-    To save some typing, we use a hack here. This file is recursively #included
-    twice, with different definitions of the DRIVER() macro. The first one
-    declares external references to the drivers; the second one builds an array
-    storing all the drivers.
-
-******************************************************************************/
+/*
+ * The list of all available drivers. Drivers have to be included here to be
+ * recognized by the executable.
+ *
+ * To save some typing, we use a hack here. This file is recursively #included
+ * twice, with different definitions of the DRIVER() macro. The first one
+ * declares external references to the drivers; the second one builds an array
+ * storing all the drivers.
+ */
 
 #include "driver.h"
 
@@ -2316,48 +2312,47 @@ const game_driver * const drivers[] =
 	DRIVER( bkraidj )   /* (c) 1999 8ing */
 
 /*
-Toa Plan's board list
-(translated from http://www.aianet.ne.jp/~eisetu/rom/rom_toha.html)
-
-Title              ROMno.   Remark(1)   Remark(2)
---------------------------------------------------
-Tiger Heli           A47      GX-551
-Hishouzame           B02      TP-007
-Kyukyoku Tiger       B30      TP-011
-Dash Yarou           B45      TP-012
-Tatsujin             B65      TP-013B   M6100649A
-Zero Wing            O15      TP-015
-Horror Story         O16      TP-016
-Same!Same!Same!      O17      TP-017
-Out Zone                      TP-018
-Vimana                        TP-019
-Teki Paki            O20      TP-020
-Ghox               TP-21      TP-021
-Dogyuun                       TP-022
-Tatsujin Oh                   TP-024    *1
-Fixeight                      TP-026
-V-V                           TP-027
-
-*1 There is a doubt this game uses TP-024 board and TP-025 romsets.
-
-   86 Mahjong Sisters                                 Kit 2P 8W+2B     HC    Mahjong TP-
-   88 Dash                                            Kit 2P 8W+2B                   TP-
-   89 Fire Shark                                      Kit 2P 8W+2B     VC    Shooter TP-017
-   89 Twin Hawk                                       Kit 2P 8W+2B     VC    Shooter TP-
-   91 Whoopie                                         Kit 2P 8W+2B     HC    Action
-   92 Teki Paki                                       Kit 2P                         TP-020
-   92 Ghox                                            Kit 2P Paddle+1B VC    Action  TP-021
-10/92 Dogyuun                                         Kit 2P 8W+2B     VC    Shooter TP-022
-92/93 Knuckle Bash                 Atari Games        Kit 2P 8W+2B     HC    Action  TP-023
-10/92 Tatsujin II/Truxton II       Taito              Kit 2P 8W+2B     VC    Shooter TP-024
-10/92 Truxton II/Tatsujin II       Taito              Kit 2P 8W+2B     VC    Shooter TP-024
-      Pipi & Bipi                                                                    TP-025
-   92 Fix Eight                                       Kit 2P 8W+2B     VC    Action  TP-026
-12/92 V  -  V (5)/Grind Stormer                       Kit 2P 8W+2B     VC    Shooter TP-027
- 1/93 Grind Stormer/V - V (Five)                      Kit 2P 8W+2B     VC    Shooter TP-027
- 2/94 Batsugun                                        Kit 2P 8W+2B     VC            TP-
- 4/94 Snow Bros. 2                                    Kit 2P 8W+2B     HC    Action  TP-
-*/
+ * Toa Plan's board list
+ * (translated from http://www.aianet.ne.jp/~eisetu/rom/rom_toha.html)
+ *
+ * Title              ROMno.   Remark(1)   Remark(2)
+ * Tiger Heli           A47      GX-551
+ * Hishouzame           B02      TP-007
+ * Kyukyoku Tiger       B30      TP-011
+ * Dash Yarou           B45      TP-012
+ * Tatsujin             B65      TP-013B   M6100649A
+ * Zero Wing            O15      TP-015
+ * Horror Story         O16      TP-016
+ * Same!Same!Same!      O17      TP-017
+ * Out Zone                      TP-018
+ * Vimana                        TP-019
+ * Teki Paki            O20      TP-020
+ * Ghox               TP-21      TP-021
+ * Dogyuun                       TP-022
+ * Tatsujin Oh                   TP-024    *1
+ * Fixeight                      TP-026
+ * V-V                           TP-027
+ *
+ * *1 There is a doubt this game uses TP-024 board and TP-025 romsets.
+ *
+ *    86 Mahjong Sisters                                 Kit 2P 8W+2B     HC    Mahjong TP-
+ *    88 Dash                                            Kit 2P 8W+2B                   TP-
+ *    89 Fire Shark                                      Kit 2P 8W+2B     VC    Shooter TP-017
+ *    89 Twin Hawk                                       Kit 2P 8W+2B     VC    Shooter TP-
+ *    91 Whoopie                                         Kit 2P 8W+2B     HC    Action
+ *    92 Teki Paki                                       Kit 2P                         TP-020
+ *    92 Ghox                                            Kit 2P Paddle+1B VC    Action  TP-021
+ * 10/92 Dogyuun                                         Kit 2P 8W+2B     VC    Shooter TP-022
+ * 92/93 Knuckle Bash                 Atari Games        Kit 2P 8W+2B     HC    Action  TP-023
+ * 10/92 Tatsujin II/Truxton II       Taito              Kit 2P 8W+2B     VC    Shooter TP-024
+ * 10/92 Truxton II/Tatsujin II       Taito              Kit 2P 8W+2B     VC    Shooter TP-024
+ *       Pipi & Bipi                                                                    TP-025
+ *    92 Fix Eight                                       Kit 2P 8W+2B     VC    Action  TP-026
+ * 12/92 V  -  V (5)/Grind Stormer                       Kit 2P 8W+2B     VC    Shooter TP-027
+ *  1/93 Grind Stormer/V - V (Five)                      Kit 2P 8W+2B     VC    Shooter TP-027
+ *  2/94 Batsugun                                        Kit 2P 8W+2B     VC            TP-
+ *  4/94 Snow Bros. 2                                    Kit 2P 8W+2B     HC    Action  TP-
+ */
 
 	/* Cave games */
 	/* Cave was formed in 1994 from the ruins of Toaplan, like Raizing was. */
@@ -2458,9 +2453,9 @@ V-V                           TP-027
 
 	/* Capcom games */
 	/* The following is a COMPLETE list of the Capcom games up to 1997, as shown on */
-	/* their web site. The list is sorted by production date.                       */
-	/* A comprehensive list of Capcom games with board info can be found here:      */
-	/* http://www.arcadeflyers.com/strider/capcom_list.html                         */
+	/* their web site. The list is sorted by production date. */
+	/* A comprehensive list of Capcom games with board info can be found here: */
+	/* http://www.arcadeflyers.com/strider/capcom_list.html */
 	DRIVER( vulgus )	/*  5/1984 (c) 1984 */
 	DRIVER( vulgus2 )	/*  5/1984 (c) 1984 */
 	DRIVER( vulgusj )	/*  5/1984 (c) 1984 */
@@ -2593,17 +2588,17 @@ V-V                           TP-027
 	DRIVER( madgearj )	/*  2/1989 (c) 1989 (Japan) */
 	DRIVER( ledstorm )	/*  2/1989 (c) 1989 (US) */
 	DRIVER( leds2011 )     /*  2/1988 (c) 1988 (World) */
-	/*  3/1989 Dokaben (baseball) - see below among "Mitchell" games */
-	/*  8/1989 Dokaben 2 (baseball) - see below among "Mitchell" games */
+	/* 3/1989 Dokaben (baseball) - see below among "Mitchell" games */
+	/* 8/1989 Dokaben 2 (baseball) - see below among "Mitchell" games */
 	/* 10/1989 Capcom Baseball - see below among "Mitchell" games */
 	/* 11/1989 Capcom World - see below among "Mitchell" games */
-	/*  3/1990 Adventure Quiz 2 Hatena no Dai-Bouken - see below among "Mitchell" games */
-	/*  1/1991 Quiz Tonosama no Yabou - see below among "Mitchell" games */
-	/*  4/1991 Ashita Tenki ni Naare (golf) - see below among "Mitchell" games */
-	/*  5/1991 Ataxx - see below among "Leland" games */
-	/*  6/1991 Quiz Sangokushi - see below among "Mitchell" games */
+	/* 3/1990 Adventure Quiz 2 Hatena no Dai-Bouken - see below among "Mitchell" games */
+	/* 1/1991 Quiz Tonosama no Yabou - see below among "Mitchell" games */
+	/* 4/1991 Ashita Tenki ni Naare (golf) - see below among "Mitchell" games */
+	/* 5/1991 Ataxx - see below among "Leland" games */
+	/* 6/1991 Quiz Sangokushi - see below among "Mitchell" games */
 	/* 10/1991 Block Block - see below among "Mitchell" games */
-	/*  6/1995 Street Fighter - the Movie - see below among "Incredible Technologies" games */
+	/* 6/1995 Street Fighter - the Movie - see below among "Incredible Technologies" games */
 
 
 	/* Capcom CPS1 games */
@@ -3345,7 +3340,7 @@ V-V                           TP-027
 	DRIVER( pkladila )	/* (c) 1989 Leprechaun */
 	DRIVER( dokaben )	/*  3/1989 (c) 1989 Capcom (Japan) */
 	DRIVER( dokaben2 )
-				/*  8/1989 Dokaben 2 (baseball) */
+				/* 8/1989 Dokaben 2 (baseball) */
 	DRIVER( pang )		/* (c) 1989 Mitchell (World) */
 	DRIVER( pangb )		/* bootleg */
 	DRIVER( bbros )		/* (c) 1989 Capcom (US) not listed on Capcom's site */
@@ -3358,7 +3353,7 @@ V-V                           TP-027
 	DRIVER( sbbros )	/* 01/10/1990 (c) 1990 Mitchell + Capcom (US) not listed on Capcom's site */
 	DRIVER( marukin )	/* 17/10/1990 (c) 1990 Yuga (Japan) */
 	DRIVER( qtono1 )	/* 25/12/1990 (QUIZ 3) (c) 1991 Capcom (Japan) */
-				/*  4/1991 Ashita Tenki ni Naare (golf) */
+				/* 4/1991 Ashita Tenki ni Naare (golf) */
 	DRIVER( qsangoku )	/* 07/06/1991 (QUIZ 4) (c) 1991 Capcom (Japan) */
 	DRIVER( block )		/* 10/09/1991 (c) 1991 Capcom (World) */
 	DRIVER( blockj )	/* 10/09/1991 (c) 1991 Capcom (Japan) */
@@ -3678,12 +3673,12 @@ V-V                           TP-027
 	DRIVER( ufosensi )	/* 834-6659 (S2) */
 	DRIVER( ufosensib )	/* bootleg */
 /*
-other System 1 / System 2 games:
-
-WarBall
-Sanrin Sanchan
-DokiDoki Penguin Land *not confirmed
-*/
+ * other System 1 / System 2 games:
+ *
+ * WarBall
+ * Sanrin Sanchan
+ * DokiDoki Penguin Land *not confirmed
+ */
 
 	/* Sega System E games (Master System hardware) */
 	DRIVER( hangonjr )	/* (c) 1985 */
@@ -3962,22 +3957,22 @@ DokiDoki Penguin Land *not confirmed
 	DRIVER( rchasejb )	/* (c) 1991 */
 
 /*
-Sega System 24 game list
-Apr.1988 Hot Rod
-Oct.1988 Scramble Spirits
-Nov.1988 Gain Ground
-Apr.1989 Crack Down
-Aug.1989 Jumbo Ozaki Super Masters
-Jun.1990 Bonanza Bros.
-Dec.1990 Rough Racer
-Feb.1991 Quiz Syukudai wo Wasuremashita
-Jul.1991 Dynamic C.C.
-Dec.1991 Quiz Rouka ni Tattenasai
-Dec.1992 Tokorosan no MahMahjan
-May.1993 Quiz Mekurumeku Story
-May.1994 Tokorosan no MahMahjan 2
-Sep.1994 Quiz Ghost Hunter
-*/
+ * Sega System 24 game list
+ * Apr.1988 Hot Rod
+ * Oct.1988 Scramble Spirits
+ * Nov.1988 Gain Ground
+ * Apr.1989 Crack Down
+ * Aug.1989 Jumbo Ozaki Super Masters
+ * Jun.1990 Bonanza Bros.
+ * Dec.1990 Rough Racer
+ * Feb.1991 Quiz Syukudai wo Wasuremashita
+ * Jul.1991 Dynamic C.C.
+ * Dec.1991 Quiz Rouka ni Tattenasai
+ * Dec.1992 Tokorosan no MahMahjan
+ * May.1993 Quiz Mekurumeku Story
+ * May.1994 Tokorosan no MahMahjan 2
+ * Sep.1994 Quiz Ghost Hunter
+ */
 	/* disk based */
 	DRIVER( hotrod )	/* (c) 1988 */
 	DRIVER( hotroda )	/* (c) 1988 */
@@ -4285,19 +4280,19 @@ Sep.1994 Quiz Ghost Hunter
 
 
 /*
-Deniam is a Korean company (http://deniam.co.kr).
-
-Game list:
-Title            System     Date
----------------- ---------- ----------
-GO!GO!           deniam-16b 1995/10/11
-Logic Pro        deniam-16b 1996/10/20
-Karian Cross     deniam-16b 1997/04/17
-LOTTERY GAME     deniam-16c 1997/05/21
-Logic Pro 2      deniam-16c 1997/06/20
-Propose          deniam-16c 1997/06/21
-BOMULEUL CHAJARA SEGA ST-V  1997/04/11
-*/
+ * Deniam is a Korean company (http://deniam.co.kr).
+ *
+ * Game list:
+ * Title            System     Date
+ * ---------------- ---------- ----------
+ * GO!GO!           deniam-16b 1995/10/11
+ * Logic Pro        deniam-16b 1996/10/20
+ * Karian Cross     deniam-16b 1997/04/17
+ * LOTTERY GAME     deniam-16c 1997/05/21
+ * Logic Pro 2      deniam-16c 1997/06/20
+ * Propose          deniam-16c 1997/06/21
+ * BOMULEUL CHAJARA SEGA ST-V  1997/04/11
+ */
 
 	/* System C games */
 	DRIVER( bloxeedc )	/* (c) 1989 Sega / Elorg */
@@ -5767,9 +5762,11 @@ BOMULEUL CHAJARA SEGA ST-V  1997/04/11
 	DRIVER( nibblerb )	/* (c) 1982 Rock-ola */
 	DRIVER( nibblero )	/* (c) 1982 Olympia */
 
-	/* later SNK games, each game can be identified by PCB code and ROM
-    code, the ROM code is the same between versions, and usually based
-    upon the Japanese title. */
+	/*
+	 * later SNK games, each game can be identified by PCB code and ROM
+	 * code, the ROM code is the same between versions, and usually based
+	 * upon the Japanese title.
+	 */
 	DRIVER( lasso )		/*       'WM' (c) 1982 */
 	DRIVER( chameleo )	/* (c) 1983 Jaleco */
 	DRIVER( wwjgtin )	/* (c) 1984 Jaleco / Casio */
@@ -6979,13 +6976,13 @@ BOMULEUL CHAJARA SEGA ST-V  1997/04/11
 	DRIVER( vastar2 )	/* (c) 1983 Sesame Japan */
         DRIVER( pprobe )        /* (c) 1985 Crux / Kyugo */
 /*
-   other Orca games:
-   82 Battle Cross                         Kit 2P
-   82 River Patrol Empire Mfg/Kerstens Ind Ded 2P        HC Action
-   82 Slalom                               Kit 2P        HC Action
-   83 Net Wars                                 2P
-   83 Super Crush                          Kit 2P           Action
-*/
+ * other Orca games:
+ * 82 Battle Cross                         Kit 2P
+ * 82 River Patrol Empire Mfg/Kerstens Ind Ded 2P        HC Action
+ * 82 Slalom                               Kit 2P        HC Action
+ * 83 Net Wars                                 2P
+ * 83 Super Crush                          Kit 2P           Action
+ */
 
 	/* Gaelco 2D games */
 	DRIVER( mastboy )	/* (c) 1987 - No Ref on the PCB */
@@ -7040,13 +7037,12 @@ BOMULEUL CHAJARA SEGA ST-V  1997/04/11
 	DRIVER( footbpow )
 
 	/*
-    Remaining Gaelco Games:
-    =======================
-    1999: Rolling Extreme
-    2000: Football Power
-    2001: Smashing Drive
-    2002: ATV Track
-    */
+	 * Remaining Gaelco Games:
+	 * 1999: Rolling Extreme
+	 * 2000: Football Power
+	 * 2001: Smashing Drive
+	 * 2002: ATV Track
+	 */
 
 	/* Kaneko games */
         DRIVER( jumpkun )       /* (c) 1984 Kaneko */
@@ -7306,18 +7302,18 @@ BOMULEUL CHAJARA SEGA ST-V  1997/04/11
 	DRIVER( heberpop )	/* (c) 1994 Sunsoft / Atlus */
 	DRIVER( blocken )	/* (c) 1994 KID / Visco */
 /*
-Other Sun games
-1978 (GT)Block Perfect
-1978 (GT)Block Challenger
-1979 Galaxy Force
-1980 Cosmo Police (Cosmopolis?)
-1985 Ikki
-1993 Saikyou Battler Retsuden
-1995 Shanghai Banri no Choujou (ST-V)
-1996 Karaoke Quiz Intro DonDon (ST-V)
-1998 Astra Super Stars (ST-V)
-1998 Shanghai Mateki Buyuu (TPS)
-*/
+ * Other Sun games
+ * 1978 (GT)Block Perfect
+ * 1978 (GT)Block Challenger
+ * 1979 Galaxy Force
+ * 1980 Cosmo Police (Cosmopolis?)
+ * 1985 Ikki
+ * 1993 Saikyou Battler Retsuden
+ * 1995 Shanghai Banri no Choujou (ST-V)
+ * 1996 Karaoke Quiz Intro DonDon (ST-V)
+ * 1998 Astra Super Stars (ST-V)
+ * 1998 Shanghai Mateki Buyuu (TPS)
+ */
 
 	/* SunA games */
 	DRIVER( goindol )	/* (c) 1987 Sun a Electronics */

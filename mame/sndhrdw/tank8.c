@@ -1,19 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Hans Andersson
-/*************************************************************************
-
-    sndhrdw\tank8.c
-
-*************************************************************************/
+/*
+ * sndhrdw\tank8.c
+ */
 #include "driver.h"
 #include "tank8.h"
 #include "sound/discrete.h"
 
 
-/************************************************************************/
-/* tank8 Sound System Analog emulation                                  */
-/* Written by Hans Andersson. Feb 2005                                  */
-/************************************************************************/
+/*
+ * tank8 Sound System Analog emulation
+ * Written by Hans Andersson. Feb 2005
+ */
 
 const struct discrete_lfsr_desc tank8_lfsr={
 	DISC_CLK_IS_FREQ,
@@ -36,7 +34,7 @@ const struct discrete_integrate_info tank8_op1_integrate_info = {
 	RES_K(47),		/* R96 */
 	CAP_U(0.22),	/* C60 */
 	5,
-	12,				// B+ is 12V, not 15V shown in the schematic.
+	12,				/* B+ is 12V, not 15V shown in the schematic. */
 	0,
 	0,
 	0,
@@ -49,7 +47,7 @@ const struct discrete_integrate_info tank8_op2_integrate_info = {
 	RES_K(47),		/* R96 */
 	CAP_U(0.1),		/* C59 */
 	5,
-	12,				// B+ is 12V, not 15V shown in the schematic.
+	12,				/* B+ is 12V, not 15V shown in the schematic. */
 	0,
 	0,
 	0,
@@ -58,27 +56,27 @@ const struct discrete_integrate_info tank8_op2_integrate_info = {
 const struct discrete_555_desc tank8_555_a =
 {
 	DISC_555_OUT_SQW | DISC_555_OUT_DC,
-	5,		// B+ voltage of 555
+	5,		/* B+ voltage of 555 */
 	DEFAULT_555_VALUES
 };
 
 const struct discrete_555_desc tank8_555_m =
 {
 	DISC_555_TRIGGER_IS_VOLTAGE | DISC_555_OUT_SQW | DISC_555_OUT_DC,
-	5,		// B+ voltage of 555
+	5,		/* B+ voltage of 555 */
 	DEFAULT_555_VALUES
 };
 
 
 const struct discrete_op_amp_filt_info tank8_filt =
 {
-	RES_K(18),		// R56
+	RES_K(18),		/* R56 */
 	0,
-	RES_K(0.820),	//R57
+	RES_K(0.820),	/* R57 */
 	0,
-	RES_K(330),		//R58
-	CAP_U(.047),	//C42
-	CAP_U(.047),	//C43
+	RES_K(330),		/* R58 */
+	CAP_U(.047),	/* C42 */
+	CAP_U(.047),	/* C43 */
 	0,
 	2.5,
 	5, /* VCC */
@@ -88,11 +86,11 @@ const struct discrete_op_amp_filt_info tank8_filt =
 struct discrete_dac_r1_ladder tank8_dac =
 {
 	1,
-	{RES_K(4.7)},	// R89
-	5,				// 555 Vcc
-	RES_K(5),		// 555 internal
-	RES_K(10),		// 555 internal
-	CAP_U(100)		// C26
+	{RES_K(4.7)},	/* R89 */
+	5,				/* 555 Vcc */
+	RES_K(5),		/* 555 internal */
+	RES_K(10),		/* 555 internal */
+	CAP_U(100)		/* C26 */
 };
 
 /* Nodes - Sounds */
@@ -111,18 +109,14 @@ struct discrete_dac_r1_ladder tank8_dac =
 
 
 DISCRETE_SOUND_START(tank8_discrete_interface)
-	/************************************************/
-	/* Tank8 sound system: 10 Sound Sources         */
-	/*    Motor 1-8                                 */
-	/*    Crash                                     */
-	/*    Explosion                                 */
-	/*    Bugle                                     */
-	/************************************************/
+	/* Tank8 sound system: 10 Sound Sources */
+	/* Motor 1-8 */
+	/* Crash */
+	/* Explosion */
+	/* Bugle */
 
-	/************************************************/
-	/* Input register mapping for tank8           */
-	/************************************************/
-	/*                   NODE        */
+	/* Input register mapping for tank8 */
+	/* NODE */
 	DISCRETE_INPUT_LOGIC(TANK8_CRASH_EN)
 	DISCRETE_INPUT_LOGIC(TANK8_EXPLOSION_EN)
 	DISCRETE_INPUT_LOGIC(TANK8_MOTOR1_EN)
@@ -138,13 +132,11 @@ DISCRETE_SOUND_START(tank8_discrete_interface)
 	DISCRETE_INPUT_DATA(TANK8_BUGLE_DATA1)
 	DISCRETE_INPUT_DATA(TANK8_BUGLE_DATA2)
 
-	/************************************************/
-	/* Motor sound circuit is based on a 556 VCO    */
-	/* with the input frequency set by a charging   */
-	/* Capacitor. The DAC emulates the 555's        */
-	/* internal CV resistance.                      */
-	/* A 9334 has typical 3.6V output.              */
-	/************************************************/
+	/* Motor sound circuit is based on a 556 VCO */
+	/* with the input frequency set by a charging */
+	/* Capacitor. The DAC emulates the 555's */
+	/* internal CV resistance. */
+	/* A 9334 has typical 3.6V output. */
 
 	DISCRETE_LOGIC_INVERT(NODE_30, 1, TANK8_MOTOR1_EN)
 	DISCRETE_DAC_R1(NODE_32, 1, TANK8_MOTOR1_EN, 3.6, &tank8_dac)
@@ -202,60 +194,50 @@ DISCRETE_SOUND_START(tank8_discrete_interface)
 	DISCRETE_555_MSTABLE(NODE_105, 1, NODE_104, RES_K(56), CAP_U(0.1), &tank8_555_m)
 	DISCRETE_OP_AMP_FILTER(TANK8_MOTOR8, 1, NODE_105, 0, DISC_OP_AMP_FILTER_IS_BAND_PASS_1M, &tank8_filt)
 
-	/************************************************/
-	/* Bugle call is built from 9316 counter        */
-	/* counter is  clocked by the 1V signal.        */
-	/* 1V = HSYNC/2                                 */
-	/*    = 15750/2                                 */
-	/************************************************/
+	/* Bugle call is built from 9316 counter */
+	/* counter is  clocked by the 1V signal. */
+	/* 1V = HSYNC/2 */
+	/* = 15750/2 */
 	DISCRETE_DIVIDE(NODE_110,1,TANK8_BUGLE_DATA1,7875.0)
 	DISCRETE_DIVIDE(NODE_111,1,TANK8_BUGLE_DATA2,7875.0)
 	DISCRETE_SQUAREWAVE2(NODE_112,TANK8_BUGLE_EN,3.4, NODE_110, NODE_111,1.7,0)
 	DISCRETE_RCDISC3(NODE_113,1, NODE_112, RES_K(10),RES_K(1),CAP_U(0.1))
 	DISCRETE_CRFILTER(TANK8_BUGLE, 1, NODE_113, RES_K(47), CAP_U(.01))
 
-	/************************************************/
-	/* Noise generator is built from 2 shift        */
+	/* Noise generator is built from 2 shift */
 	/* registers that are clocked by the 2V signal. */
-	/* 2V = HSYNC/4                                 */
-	/*    = 15750/4                                 */
-	/************************************************/
-	/* The A2 address line is also mixed in to the noise generator,
-     * but that is currently not implemented. */
+	/* 2V = HSYNC/4 */
+	/* = 15750/4 */
+	/*
+	 * The A2 address line is also mixed in to the noise generator,
+	 * but that is currently not implemented.
+	 */
 	DISCRETE_CONSTANT(TANK8_A2_LINE,1)
 	DISCRETE_LFSR_NOISE(NODE_120, TANK8_ATTRACT_EN, TANK8_ATTRACT_EN, 15750.0/4, 1, TANK8_A2_LINE, 0, &tank8_lfsr)
 
-	/************************************************/
 	/* Explosion envelope is created by integrating */
-	/* a constant voltage                           */
-	/************************************************/
+	/* a constant voltage */
 	DISCRETE_INTEGRATE(NODE_121, TANK8_EXPLOSION_EN, 0, &tank8_op1_integrate_info)
 	DISCRETE_GAIN(NODE_122, NODE_121, RES_K(2.2)/(RES_K(1.0)+RES_K(2.2)))
 
-	/************************************************/
-	/* Crash envelope is created by integrating     */
-	/* a constant voltage                           */
-	/************************************************/
+	/* Crash envelope is created by integrating */
+	/* a constant voltage */
 	DISCRETE_INTEGRATE(NODE_123, TANK8_CRASH_EN, 0, &tank8_op2_integrate_info)
 	DISCRETE_GAIN(NODE_124, NODE_123, RES_K(1)/(RES_K(1.0)+RES_K(2.2)))
 
-	/************************************************/
-	/* Add the envelopes and apply it to the noise  */
-	/* generator                                    */
-	/************************************************/
+	/* Add the envelopes and apply it to the noise */
+	/* generator */
 	DISCRETE_ADDER2(NODE_125, 1 , NODE_122, NODE_124 )
 	DISCRETE_MULTIPLY(NODE_126, 1, NODE_120, NODE_125 )
 	DISCRETE_RCFILTER(NODE_127, 1, NODE_126, RES_K(47), CAP_U(0.1))
 	DISCRETE_ADJUSTMENT(NODE_128, 1,
-				1.0,				// min gain of E5
-				1.0 + 100.0/22,		// max gain of E5 = 1 + r132/r101
+				1.0,				/* min gain of E5 */
+				1.0 + 100.0/22,		/* max gain of E5 = 1 + r132/r101 */
 				DISC_LINADJ, 12)
 	DISCRETE_MULTIPLY(NODE_129, 1, NODE_127, NODE_128 )
 	DISCRETE_CLAMP(TANK8_CRASHEXPL, 1, NODE_129, -(12.0 - OP_AMP_VP_RAIL_OFFSET)/2, (12.0 - OP_AMP_VP_RAIL_OFFSET)/2, 0)
 
-	/************************************************/
-	/* Combine all 10 sound sources.                */
-	/************************************************/
+	/* Combine all 10 sound sources. */
 	DISCRETE_ADDER4(NODE_130, 1, TANK8_MOTOR1, TANK8_MOTOR2, TANK8_MOTOR3, TANK8_MOTOR4)
 	DISCRETE_MULTADD(NODE_131, 1, NODE_130, 1.0, -10)
 	DISCRETE_ADDER4(NODE_132, 1, TANK8_MOTOR5, TANK8_MOTOR6, TANK8_MOTOR7, TANK8_MOTOR8)

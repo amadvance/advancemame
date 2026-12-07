@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-    konami.h
-
-    Portable Konami CPU emulator
-
-*********************************************************************/
+/*
+ * Portable Konami CPU emulator
+ */
 
 #ifndef _KONAMI_H
 #define _KONAMI_H

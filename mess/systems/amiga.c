@@ -1,14 +1,13 @@
 // license:GPL-2.0+
 // copyright-holders:Dirk Best
-/***************************************************************************
-Commodore Amiga - (c) 1985, Commodore Bussines Machines Co.
-
-Preliminary driver by:
-
-Ernesto Corvi
-ernesto@imagina.com
-
-***************************************************************************/
+/*
+ * Commodore Amiga - (c) 1985, Commodore Bussines Machines Co.
+ *
+ * Preliminary driver by:
+ *
+ * Ernesto Corvi
+ * ernesto@imagina.com
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -18,14 +17,9 @@ ernesto@imagina.com
 #include "devices/chd_cd.h"
 #include "inputx.h"
 
-/***************************************************************************
-  Address maps
-***************************************************************************/
-
 static ADDRESS_MAP_START(amiga_mem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x000000, 0x07ffff) AM_RAMBANK(1) AM_BASE(&amiga_chip_ram) AM_SIZE(&amiga_chip_ram_size)
 	AM_RANGE(0xbfd000, 0xbfefff) AM_READWRITE(amiga_cia_r, amiga_cia_w)
-//  { 0xc00000, 0xd7ffff, MRA8_BANK1 },          /* Internal Expansion Ram - 1.5 Mb */
 	AM_RANGE(0xdbf000, 0xdfffff) AM_READWRITE(amiga_custom_r, amiga_custom_w) AM_BASE(&amiga_custom_regs)	/* Custom Chips */
 	AM_RANGE(0xe80000, 0xe8ffff) AM_READWRITE(amiga_autoconfig_r, amiga_autoconfig_w)
 	AM_RANGE(0xf00000, 0xf7ffff) AM_NOP	/* reserved */
@@ -34,7 +28,7 @@ ADDRESS_MAP_END
 
 /*
  * CDTV memory map (source: http://www.l8r.net/technical/cdtv-technical.html)
- * 
+ *
  * 000000-0FFFFF Chip memory
  * 100000-1FFFFF Space for extra chip memory (Megachip)
  * 200000-9FFFFF Space for AutoConfig memory
@@ -54,7 +48,6 @@ ADDRESS_MAP_END
  * F40000-F7FFFF Space in CDTV ROM decoded area
  * F80000-FBFFFF Space in Kickstart ROM decoded area (used by Kickstart 2)
  * FC0000-FFFFFF Kickstart ROM
- * 
  */
 
 static ADDRESS_MAP_START(cdtv_mem, ADDRESS_SPACE_PROGRAM, 16)
@@ -66,10 +59,6 @@ static ADDRESS_MAP_START(cdtv_mem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0xe80000, 0xe8ffff) AM_READWRITE(amiga_autoconfig_r, amiga_autoconfig_w)
 	AM_RANGE(0xf00000, 0xffffff) AM_ROM AM_REGION(REGION_USER1, 0)	/* CDTV & System ROM */
 ADDRESS_MAP_END
-
-/***************************************************************************
-  Inputs
-***************************************************************************/
 
 INPUT_PORTS_START( amiga )
 	PORT_START_TAG("config")
@@ -125,10 +114,6 @@ INPUT_PORTS_START( amiga )
 	PORT_BIT( 0xff, 0x00, IPT_MOUSE_Y) PORT_SENSITIVITY(100) PORT_KEYDELTA(5) PORT_MINMAX(0, 255) PORT_PLAYER(2)	
 INPUT_PORTS_END
 
-/***************************************************************************
-  Machine drivers
-***************************************************************************/
-
 static struct CustomSound_interface amiga_custom_interface =
 {
 	amiga_sh_start
@@ -170,12 +155,6 @@ static MACHINE_DRIVER_START( cdtv )
 	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_PROGRAM_MAP(cdtv_mem, 0)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Amiga specific stuff
-
-***************************************************************************/
 
 static UINT8 amiga_cia_0_portA_r( void )
 {
@@ -283,10 +262,6 @@ static DRIVER_INIT( cdtv )
 	memory_configure_bank(1, 1, 1, memory_region(REGION_USER1), 0);
 }
 
-/***************************************************************************
-  ROM loading
-***************************************************************************/
-
 SYSTEM_BIOS_START(amiga)
 	SYSTEM_BIOS_ADD(0, "kick13",  "Kickstart 1.3 (34.5)")
 	SYSTEM_BIOS_ADD(1, "kick12",  "Kickstart 1.2 (33.180)")
@@ -312,10 +287,6 @@ ROM_START(cdtv)
 	ROM_COPY(REGION_USER1, 0x080000, 0x0c0000, 0x040000)
 ROM_END
 
-/***************************************************************************
-  System config
-***************************************************************************/
-
 SYSTEM_CONFIG_START(amiga)
 	CONFIG_DEVICE(amiga_floppy_getinfo)
 SYSTEM_CONFIG_END
@@ -325,7 +296,7 @@ static void cdtv_cd_getinfo(const device_class *devclass, UINT32 state, union de
 	/* CHD CD-ROM */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
 		default: cdrom_device_getinfo(devclass, state, info); break;
@@ -336,10 +307,6 @@ SYSTEM_CONFIG_START(cdtv)
 	CONFIG_DEVICE(cdtv_cd_getinfo)
 SYSTEM_CONFIG_END
 
-/***************************************************************************
-  Game drivers
-***************************************************************************/
-
-/*     YEAR  NAME      PARENT   BIOS     COMPAT   MACHINE  INPUT    INIT     CONFIG   COMPANY                             FULLNAME             FLAGS */
+/* YEAR  NAME      PARENT   BIOS     COMPAT   MACHINE  INPUT    INIT     CONFIG   COMPANY                             FULLNAME             FLAGS */
 COMPB( 1987, amiga,    0,       amiga,   0,       ntsc,    amiga,   amiga,   amiga,   "Commodore Business Machines Co.",  "Amiga 500 (NTSC)",  GAME_NOT_WORKING )
 COMP(  1991, cdtv,     0,                0,       cdtv,    amiga,   cdtv,    cdtv,    "Commodore Business Machines Co.",  "Amiga CDTV (NTSC)", GAME_NOT_WORKING )

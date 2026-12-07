@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Sega Z80-3D system
-
-*************************************************************************/
+/*
+ * Sega Z80-3D system
+ */
 
 #include "driver.h"
 #include "turbo.h"
@@ -47,15 +45,13 @@ static UINT8 subroc3d_select;
 const struct discrete_555_desc turbo_alarm_555 =
 {
 	DISC_555_OUT_SQW | DISC_555_OUT_DC,
-	5,				// B+ voltage of 555
+	5,				/* B+ voltage of 555 */
 	DEFAULT_555_VALUES,
 };
 
 DISCRETE_SOUND_START(turbo_sound_interface)
-	/************************************************/
-	/* Input register mapping for turbo             */
-	/************************************************/
-	/*                  NODE             ADDR  MASK    GAIN    OFFSET  INIT */
+	/* Input register mapping for turbo */
+	/* NODE             ADDR  MASK    GAIN    OFFSET  INIT */
 	DISCRETE_INPUT(TURBO_CRASH_EN		,0x00,0x001f,                  0.0)
 	DISCRETE_INPUT(TURBO_TRIG1_INV    	,0x01,0x001f,                  1.0)
 	DISCRETE_INPUT(TURBO_TRIG2_INV 		,0x02,0x001f,                  1.0)
@@ -69,81 +65,74 @@ DISCRETE_SOUND_START(turbo_sound_interface)
 	DISCRETE_INPUT(TURBO_OSEL_VAL 		,0x0a,0x001f,                  0.0)
 	DISCRETE_INPUT(TURBO_BSEL_VAL 		,0x0b,0x001f,                  0.0)
 
-	/************************************************/
-	/* Alarm sounds                                 */
-	/************************************************/
+	/* Alarm sounds */
 
-	// 5-5-5 counter provides the input clock
+	/* 5-5-5 counter provides the input clock */
 	DISCRETE_555_ASTABLE(NODE_50,1,470,120,0.1e-6,&turbo_alarm_555)
-	// which clocks a 74393 dual 4-bit counter, clocked on the falling edge
+	/* which clocks a 74393 dual 4-bit counter, clocked on the falling edge */
 	DISCRETE_COUNTER(NODE_51,1,0,NODE_50,15,1,0,DISC_CLK_ON_F_EDGE)
-	// the high bit of this counter
+	/* the high bit of this counter */
 	DISCRETE_TRANSFORM2(NODE_52,1,NODE_51,8,"01/")
-	// clocks the other half of the 74393
+	/* clocks the other half of the 74393 */
 	DISCRETE_COUNTER(NODE_53,1,0,NODE_52,15,1,0,DISC_CLK_ON_F_EDGE)
 
-	// trig1 triggers a LS123 retriggerable multivibrator
+	/* trig1 triggers a LS123 retriggerable multivibrator */
 	DISCRETE_ONESHOT(NODE_60,TURBO_TRIG1_INV,5.0,(0.33e-9)*47*1e6, DISC_ONESHOT_FEDGE|DISC_ONESHOT_RETRIG|DISC_OUT_ACTIVE_HIGH)
-	// which interacts with bit 0 of the second counter
+	/* which interacts with bit 0 of the second counter */
 	DISCRETE_TRANSFORM2(NODE_61,1,NODE_53,1,"01&")
-	// via a NAND
+	/* via a NAND */
 	DISCRETE_LOGIC_NAND(NODE_62,1,NODE_60,NODE_61)
 
-	// trig2 triggers a LS123 retriggerable multivibrator
+	/* trig2 triggers a LS123 retriggerable multivibrator */
 	DISCRETE_ONESHOT(NODE_65,TURBO_TRIG2_INV,5.0,(0.33e-9)*47*10e6,DISC_ONESHOT_FEDGE|DISC_ONESHOT_RETRIG|DISC_OUT_ACTIVE_HIGH)
-	// which interacts with bit 3 of the first counter via a NAND
+	/* which interacts with bit 3 of the first counter via a NAND */
 	DISCRETE_LOGIC_NAND(NODE_66,1,NODE_65,NODE_52)
 
-	// trig3 triggers a LS123 retriggerable multivibrator
+	/* trig3 triggers a LS123 retriggerable multivibrator */
 	DISCRETE_ONESHOT(NODE_70,TURBO_TRIG3_INV,5.0,(0.33e-9)*47*33e6,DISC_ONESHOT_FEDGE|DISC_ONESHOT_RETRIG|DISC_OUT_ACTIVE_HIGH)
-	// which interacts with bit 2 of the first counter
+	/* which interacts with bit 2 of the first counter */
 	DISCRETE_TRANSFORM3(NODE_71,1,NODE_51,4,1,"01/2&")
-	// via a NAND
+	/* via a NAND */
 	DISCRETE_LOGIC_NAND(NODE_72,1,NODE_70,NODE_71)
 
-	// trig4 triggers a LS123 retriggerable multivibrator
+	/* trig4 triggers a LS123 retriggerable multivibrator */
 	DISCRETE_ONESHOT(NODE_75,TURBO_TRIG4_INV,5.0,(0.33e-9)*47*10e6,DISC_ONESHOT_FEDGE|DISC_ONESHOT_RETRIG|DISC_OUT_ACTIVE_HIGH)
-	// which interacts with bit 1 of the first counter
+	/* which interacts with bit 1 of the first counter */
 	DISCRETE_TRANSFORM3(NODE_76,1,NODE_51,2,1,"01/2&")
-	// via a NAND
+	/* via a NAND */
 	DISCRETE_LOGIC_NAND(NODE_77,1,NODE_75,NODE_76)
 
-	// everything is effectively NANDed together
+	/* everything is effectively NANDed together */
 	DISCRETE_LOGIC_NAND4(NODE_80,1,NODE_62,NODE_66,NODE_72,NODE_77)
 
 /*
+ * the rest of the circuit looks like this:
+ *
+ *                   +5V            +12V                                +---+
+ *                    ^              ^   +--------+               1K    v   |
+ *                    |              |   | |\     |           +---NNN--NNN--+
+ *                    Z 1K       10K Z   | | \    |           | |\     20K  |   +--|(----> ALARM_M
+ *                    Z              Z   +-|- \   |           | | \         |   |  4.7u
+ *                    |              |     |   >--+---NNNN----+-|- \        |   +--|(----> ALARM_F
+ *                    +--NNNN--|(----+-----|+ /        22K      |   >-------+---+  4.7u
+ * +-\                |  5.1K  4.7u  |     | /             +6V--|+ /            +--|(----> ALARM_R
+ * |  >o---(NODE_62)--+              Z     |/                   | /             |  4.7u
+ * +-/                |          10K Z                          |/              +--|(----> ALARM_L
+ *                    |              |                                             4.7u
+ * +-\                |              v
+ * |  >o---(NODE_66)--+             GND
+ * +-/                |
+ *                    |
+ * +-\                |
+ * |  >o---(NODE_72)--+
+ * +-/                |
+ *                    |
+ * +-\                |
+ * |  >o---(NODE_77)--+
+ * +-/
+ */
 
-    the rest of the circuit looks like this:
-
-                      +5V            +12V                                +---+
-                       ^              ^   +--------+               1K    v   |
-                       |              |   | |\     |           +---NNN--NNN--+
-                       Z 1K       10K Z   | | \    |           | |\     20K  |   +--|(----> ALARM_M
-                       Z              Z   +-|- \   |           | | \         |   |  4.7u
-                       |              |     |   >--+---NNNN----+-|- \        |   +--|(----> ALARM_F
-                       +--NNNN--|(----+-----|+ /        22K      |   >-------+---+  4.7u
-    +-\                |  5.1K  4.7u  |     | /             +6V--|+ /            +--|(----> ALARM_R
-    |  >o---(NODE_62)--+              Z     |/                   | /             |  4.7u
-    +-/                |          10K Z                          |/              +--|(----> ALARM_L
-                       |              |                                             4.7u
-    +-\                |              v
-    |  >o---(NODE_66)--+             GND
-    +-/                |
-                       |
-    +-\                |
-    |  >o---(NODE_72)--+
-    +-/                |
-                       |
-    +-\                |
-    |  >o---(NODE_77)--+
-    +-/
-
-
-*/
-
-	/************************************************/
-	/* Combine all 7 sound sources.                 */
-	/************************************************/
+	/* Combine all 7 sound sources. */
 
 	DISCRETE_OUTPUT(NODE_80, 16000)
 DISCRETE_SOUND_END
@@ -151,12 +140,6 @@ DISCRETE_SOUND_END
 #endif
 
 
-
-/*******************************************
-
-    Sample handling
-
-*******************************************/
 
 static void turbo_update_samples(void)
 {
@@ -186,12 +169,6 @@ static void buckrog_update_samples(void)
 
 
 
-/*******************************************
-
-    Turbo sound handling
-
-*******************************************/
-
 #if (DISCRETE_TEST)
 static int last_sound_A;
 
@@ -218,15 +195,15 @@ if (!((data >> 4) & 1)) printf("/TRIG4\n");
 WRITE8_HANDLER( turbo_sound_A_w )
 {
 	/*
-        2PA0 = /CRASH
-        2PA1 = /TRIG1
-        2PA2 = /TRIG2
-        2PA3 = /TRIG3
-        2PA4 = /TRIG4
-        2PA5 = OSEL0
-        2PA6 = /SLIP
-        2PA7 = /CRASHL
-    */
+	 * 2PA0 = /CRASH
+	 * 2PA1 = /TRIG1
+	 * 2PA2 = /TRIG2
+	 * 2PA3 = /TRIG3
+	 * 2PA4 = /TRIG4
+	 * 2PA5 = OSEL0
+	 * 2PA6 = /SLIP
+	 * 2PA7 = /CRASHL
+	 */
 #if (DISCRETE_TEST)
 	if (((data ^ last_sound_A) & 0x1e) && (last_sound_A & 0x1e) != 0x1e)
 		timer_set(TIME_IN_HZ(20000), data, update_sound_A);
@@ -251,15 +228,15 @@ WRITE8_HANDLER( turbo_sound_A_w )
 WRITE8_HANDLER( turbo_sound_B_w )
 {
 	/*
-        2PB0 = ACC0
-        2PB1 = ACC1
-        2PB2 = ACC2
-        2PB3 = ACC3
-        2PB4 = ACC4
-        2PB5 = ACC5
-        2PB6 = /AMBU
-        2PB7 = /SPIN
-    */
+	 * 2PB0 = ACC0
+	 * 2PB1 = ACC1
+	 * 2PB2 = ACC2
+	 * 2PB3 = ACC3
+	 * 2PB4 = ACC4
+	 * 2PB5 = ACC5
+	 * 2PB6 = /AMBU
+	 * 2PB7 = /SPIN
+	 */
 	turbo_accel = data & 0x3f;
 	turbo_update_samples();
 	if (!(data & 0x40))
@@ -278,15 +255,15 @@ WRITE8_HANDLER( turbo_sound_B_w )
 WRITE8_HANDLER( turbo_sound_C_w )
 {
 	/*
-        2PC0 = OSEL1
-        2PC1 = OSEL2
-        2PC2 = BSEL0
-        2PC3 = BSEL1
-        2PC4 = SPEED0
-        2PC5 = SPEED1
-        2PC6 = SPEED2
-        2PC7 = SPEED3
-    */
+	 * 2PC0 = OSEL1
+	 * 2PC1 = OSEL2
+	 * 2PC2 = BSEL0
+	 * 2PC3 = BSEL1
+	 * 2PC4 = SPEED0
+	 * 2PC5 = SPEED1
+	 * 2PC6 = SPEED2
+	 * 2PC7 = SPEED3
+	 */
 	turbo_speed = (data >> 4) & 0x0f;
 	bsel = (data >> 2) & 3;
 	osel = (osel & 1) | ((data & 3) << 1);
@@ -295,12 +272,6 @@ WRITE8_HANDLER( turbo_sound_C_w )
 }
 
 
-
-/*******************************************
-
-    Subroc3D 8255 PPI handling
-
-*******************************************/
 
 WRITE8_HANDLER( subroc3d_sound_A_w )
 {
@@ -351,12 +322,6 @@ WRITE8_HANDLER( subroc3d_sound_C_w )
 }
 
 
-
-/*******************************************
-
-    Buck Rogers 8255 PPI handling
-
-*******************************************/
 
 WRITE8_HANDLER( buckrog_sound_A_w )
 {

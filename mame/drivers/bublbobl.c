@@ -1,274 +1,254 @@
 // license:BSD-3-Clause
 // copyright-holders:Chris Moore, Nicola Salmoria
-/***************************************************************************
-
-Tokio          (c) 1986 Taito
-Bubble Bobble  (c) 1986 Taito
-
-driver by Chris Moore, Nicola Salmoria
-also based on Tokio driver by Marcelo de G. Malheiros <malheiro@dca.fee.unicamp.br>
-
-
-Main clock: XTAL = 24 MHz
-Horizontal video frequency: HSYNC = XTAL/4/384 = 15.625 kHz
-Video frequency: VSYNC = HSYNC/264 = 59.185606 Hz
-VBlank duration: 1/VSYNC * (40/264) = 2560 us
-
-****************************************************************************
-
-Bubble Bobble ROM info
-
-CPU Board
----------
-           | Taito  |Romstar | ?????  |Romstar |
-           |        |        |missing |mode sel|
-17  CU1    | A78-01 |   ->   |   ->   |   ->   |   protection mcu (JPH1011P)
-49  PAL1   | A78-02 |   ->   |   ->   |   ->   |   address decoder
-43  PAL2   | A78-03 |   ->   |   ->   |   ->   |   address decoder
-12  PAL3   | A78-04 |   ->   |   ->   |   ->   |   address decoder
-53  empty  |        |        |        |        |   main prg
-52  ROM1   | A78-05 | A78-21 | A78-22 | A78-24 |   main prg
-51  ROM2   | A78-06 |   ->   | A78-23 | A78-25 |   main prg
-46  ROM4   | A78-07 |   ->   |   ->   |   ->   |   sound prg
-37  ROM3   | A78-08 |   ->   |   ->   |   ->   |   sub prg
-
-Video Board
------------
-12  ROM1   | A78-09 |   ->   |   ->   |   ->   |   gfx
-13  ROM2   | A78-10 |   ->   |   ->   |   ->   |   gfx
-14  ROM3   | A78-11 |   ->   |   ->   |   ->   |   gfx
-15  ROM4   | A78-12 |   ->   |   ->   |   ->   |   gfx
-16  ROM5   | A78-13 |   ->   |   ->   |   ->   |   gfx
-17  ROM6   | A78-14 |   ->   |   ->   |   ->   |   gfx
-18  empty  |        |        |        |        |   gfx
-19  empty  |        |        |        |        |   gfx
-30  ROM7   | A78-15 |   ->   |   ->   |   ->   |   gfx
-31  ROM8   | A78-16 |   ->   |   ->   |   ->   |   gfx
-32  ROM9   | A78-17 |   ->   |   ->   |   ->   |   gfx
-33  ROM10  | A78-18 |   ->   |   ->   |   ->   |   gfx
-34  ROM11  | A78-19 |   ->   |   ->   |   ->   |   gfx
-35  ROM12  | A78-20 |   ->   |   ->   |   ->   |   gfx
-36  empty  |        |        |        |        |   gfx
-37  empty  |        |        |        |        |   gfx
-41  ROM13  | A71-25 |   ->   |   ->   |   ->   |   video timing
-
-
-Bobble Bobble memory map
-
-most of the address decoding is done by various PALs which haven't been read, so
-the memory map is inferred by program behaviour
-
-CPU #1
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-0xxxxxxxxxxxxxxx R   xxxxxxxx ROM 51    program ROM
-10xxxxxxxxxxxxxx R   xxxxxxxx ROM 52/53 program ROM (banked)
-110xxxxxxxxxxxxx R/W xxxxxxxx VRAM      video RAM
-11100xxxxxxxxxxx R/W xxxxxxxx WORK      RAM shared with CPU #2
-11101xxxxxxxxxxx R/W xxxxxxxx WORK      RAM shared with CPU #2
-11110xxxxxxxxxxx R/W xxxxxxxx WORK      RAM shared with CPU #2
-1111100xxxxxxxxx R/W xxxxxxxx COLOR     palette RAM
-111110100-----00   W xxxxxxxx SOUND     command for sound CPU
-111110100-----01   W --------           n.c.
-111110100-----10   W --------           n.c.
-111110100-----11   W -------x SRESET    reset sound CPU and sound chips
-111110100-----00 R   xxxxxxxx           answer from sound CPU (not used)
-111110100-----01 R   -------x           message pending from sound CPU to CPU #1 (not used)
-111110100-----01 R   ------x-           message pending from CPU #1 to sound CPU (not used)
-111110100-----10 R                      n.c.
-111110100-----11 R                      n.c.
-111110101-------   W -------- TRES?     watchdog reset
-1111101100------   W -------- NMIRQ     trigger NMI on CPU #2 (not used)
-1111101101------   W -----xxx           ROM bank
-1111101101------   W ----x---           n.c.
-1111101101------   W ---x---- SBRES     reset CPU #2
-1111101101------   W --x----- SEQRES    reset MCU
-1111101101------   W -x------ BLACK     blank screen
-1111101101------   W x------- VHINV     flip screen
-1111101110------   W --------           n.c.
-1111101111------   W --------           n.c.
-111110111-------   W --------           n.c.
-111111xxxxxxxxxx R/W xxxxxxxx MCRAM     RAM shared with MCU
-
-
-CPU #2
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-0xxxxxxxxxxxxxxx R   xxxxxxxx ROM 37    program ROM
-111xxxxxxxxxxxxx R/W xxxxxxxx WORK      RAM shared with CPU #1 [1]
-
-[1] The last 2kB could be used exclusively by this CPU, but they are not used at all.
-
-
-Sound CPU
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-0xxxxxxxxxxxxxxx R   xxxxxxxx ROM 46    program ROM
-1000xxxxxxxxxxxx R/W xxxxxxxx RAM 47    work RAM
-1001-----------x R/W xxxxxxxx FMA       YM2203
-1010-----------x R/W xxxxxxxx FMB       YM3526
-1011----------00 R   xxxxxxxx           command from CPU #1
-1011----------01 R   -------x           message pending from sound CPU to CPU #1
-1011----------01 R   ------x-           message pending from CPU #1 to sound CPU
-1011----------10 R                      n.c.
-1011----------11 R                      n.c.
-1011----------00   W xxxxxxxx           answer to CPU #1
-1011----------01   W --------           sound NMI enable
-1011----------10   W --------           sound NMI disable
-1011----------11   W                    n.c.
-111------------- R   xxxxxxxx           space for diagnostic ROM?
-
-
-****************************************************************************
-
-
-Tokio
-1986, Taito (Romstar License)
-
-PCB Layout                                                                   G Pinout
-----------                                                                   --------
-                                                                   Component Side  Solder Side
-Top Board                                                         ----------------|----------------
-                                                                       Ground   1 | A  Ground
-J1100069A CPU BOARD                                                 Video Red   2 | B  Video Ground
-K1100157A                                                         Video Green   3 | C  Video Blue
-M4300053A (sticker)                                                Video Sync   4 | D
-  |------------------------------------------------------|          Speaker +   5 | E  Speaker -
-  |   VOL      TL074          YM2203              Z80A   |                Key   6 | F  Key
-|-|                                                      |                      7 | H
-|     MB3731  PC010SA                      A71_07.IC10   |            Coin Sw   8 | J
-|H                                                       |         Coin Meter   9 | K
-|     TL7700                                      2016   |                     10 | L
-|-|                                                      |            Service  11 | M  Slam Switch
-  |   MC68705P5                           A71_06-1.IC8  |-|          1P Start  12 | N  2P Start
-|-| (A71_24.IC57)                                       | |                    13 | P
-|                                           A71_05.IC7  | |                    14 | R
-|                                                       | |          1P Right  15 | S  2P Right
-|                                           A71_04.IC6  | |          1P Left   16 | T  2P Left
-|   PC030CM                   PAL                       | |                    17 | U
-|                                         A71_28-1.IC5  | |                    18 | V
-|G                                                      | |                    19 | W
-|                                         A71_27-1.IC4  | |                    20 | X
-|                                                       | |           1P Fire  21 | Y  2P Fire
-|                                                       | |                    22 | Z
-|                                                 Z80B  | |
-|-|                                                     |-|
-  |                                                      |                   H Pinout
-  |                    2016                       Z80B   |                   --------
-  |                                                      |                   1   Ground
-  |                    2016                              |                   2   Ground
-  |                                         A71_01.IC1   |                   3   Ground
-  |   DSWB(8) DSWA(8)  2016                              |                   4   Ground
-  |------------------------------------------------------|                   5   +5VDC
-Notes:                                                                       6   +5VDC
-        H - 12-pin Connector for Power Input                                 7   +5VDC
-        G - 22-Way Edge Connector                                            8   -5VDC
-      PAL - MMI PAL16L8B stamped 'A71-26' (DIP20)                            9   +12VDC
-  PC030CM - Taito Custom Ceramic IC, possibly contains a smt logic IC,       10  Key
-            smt resistors and smt capacitors (SIP20)                         11  +12VDC
-  PC010SA - Taito Custom Ceramic IC, possibly contains                       12  +12VDC
-            smt resistors and smt capacitors, sound DAC (SIP14)
-   MB3731 - Fujitsu MB3731 18W Power Amplifier (SIP12)
-   TL7700 - Texas Instruments TL7700 Supply-Voltage Supervisor/Power-On Reset IC (DIP8)
-MC68705P5 - Motorola MC68705P5 Microcontroller with 2K Internal EPROM,
-            clock input 3.000MHz [24/8] (DIP28)
-     2016 - Toshiba TMM2016BP-10 2K x8 SRAM (DIP24)
-     Z80A - Zilog Z8400APS Z80A CPU, clock input 3.000MHz [24/8] (DIP40)
-     Z80B - Zilog Z8400BPS Z80B CPU, clock input 6.000MHz [24/4] (DIP40)
-   YM2203 - Yamaha YM2203 Sound Chip, clock input 3.000MHz [24/8] (DIP40)
-    VSync - 60Hz
-
-     ROMs - (All EPROMs are 27C256)
-            A71_07.IC10    Sound CPU Program
-
-            A71_06-1.IC8 \
-            A71_05.IC7   |
-            A71_04.IC6   | Main CPU Program
-            A71_28-1.IC5 |
-            A71_27-1.IC4 /
-
-            A71_01.IC1     Sub CPU Program
-
-            A71_24.IC57    68705 Microcontroller Program (Protected, Not Dumped)
-
-
-
-Bottom Board
-
-J1100070A VIDEO BOARD
-K1100158A
-K1100172A (sticker)
-  |------------------------------------------------------|                   T Pinout
-  |                                     24MHz            |                   --------
-  |                                                      |         Component Side  Solder Side
-  |                                     2018             |        ----------------|-----------
-  |                                     2018             |             Ground   1 | A  Ground
-  |                     A71_25.IC41                      |             Ground   2 | B  Ground
-  |                                     2018             |             Ground   3 | C  Ground
-  |                                     2018            |-|            Ground   4 | D  Ground
-  |                                                     | |                     5 | E
-|-|                                                     | |                     6 | F
-|                                                       | |                     7 | H
-|    A71_08.IC12  A71_16.IC30                           | |                     8 | J
-|                                                       | |                     9 | K
-|T   A71_09.IC13  A71_17.IC31                           | |                    10 | L
-|                                                       | |                    11 | M
-|    A71_10.IC14  A71_18.IC32                           | |                    12 | N
-|                                                       | |                    13 | P
-|    A71_11.IC15  A71_19.IC33                           | |                    14 | R
-|-|                                     2018            | |               +5V  15 | S  +5V
-  |  A71_12.IC16  A71_20.IC34           2018            |-|               +5V  16 | T  +5V
-  |                                                      |                +5V  17 | U  +5V
-  |  A71_13.IC17  A71_21.IC35           2018             |                +5V  18 | V  +5V
-  |                                     2018             |
-  |  A71_14.IC18  A71_22.IC36           PC040DA          |
-  |                                     PC040DA          |
-  |  A71_15.IC19  A71_23.IC37           PC040DA          |
-  |------------------------------------------------------|
-Notes:
-        T - 36-Way Edge Connector
-  PC040DA - Taito Custom Ceramic IC, Video DAC (SIP19)
-     2018 - Toshiba TMM2018D-45 2K x8 SRAM (DIP24)
-
-     ROMs -
-            A71_25.IC41    MMI 63S141 Bipolar PROM (DIP16)
-            All EPROMs are 27C256
-
-
-****************************************************************************
-
-
-Notes:
-- The coin inputs are handled by a custom called PC030. It would be responsible of
-  handling the coin counters.
-- There is a weird dip switch in Bubble Bobble (SWB #7). When it is on, the game
-  takes the player score and the level number (increased by 1) and writes them,
-  byte by byte, to $F7FE and $F7FF ($F7FF receives the same data but with the
-  bit order reversed). After doing that, it sometimes hangs because it expects
-  the value at $F7FF to change.
-  This is done by routines $0F26 (player 1) and $0F74 (player 2).
-  Frankly I don't know what this could be. The schematics don't show anything
-  special there. A debug feature seems unlikely - why care about the score?
-  Could it be provision for some kind of externally controlled redemption scheme?
-- "Attract Sound" in Tokio is a very relative term - it just plays a very short
-  sound every four rounds of demo play.
-
-TODO:
-- the MCU is actually a 6801U4, which has additional features like internal timers
-  (similar to the HD63701). I've just mapped the I/O ports since that's the only
-    thing required for normal operation, but the program does use some of the
-    additional features in its special "test" mode.
-- emulate the CPU #1 <-> sound CPU communication status flags (which are not used)
-- why does emulating the sound CPU reset port (fa03) cause sound to stop working?
-- tokio: doesn't work due to missing MCU protection emulation.
-- tokio: sound support is probably incomplete. There are a couple of unknown
-  accesses done by the CPU, including to the YM2203 I/O ports. At the
-  very least, there should be some filters.
-
-***************************************************************************/
+/*
+ * Tokio          (c) 1986 Taito
+ * Bubble Bobble  (c) 1986 Taito
+ *
+ * driver by Chris Moore, Nicola Salmoria
+ * also based on Tokio driver by Marcelo de G. Malheiros <malheiro@dca.fee.unicamp.br>
+ *
+ * Main clock: XTAL = 24 MHz
+ * Horizontal video frequency: HSYNC = XTAL/4/384 = 15.625 kHz
+ * Video frequency: VSYNC = HSYNC/264 = 59.185606 Hz
+ * VBlank duration: 1/VSYNC * (40/264) = 2560 us
+ *
+ * Bubble Bobble ROM info
+ *
+ * CPU Board
+ *            | Taito  |Romstar | ?????  |Romstar |
+ *            |        |        |missing |mode sel|
+ * 17  CU1    | A78-01 |   ->   |   ->   |   ->   |   protection mcu (JPH1011P)
+ * 49  PAL1   | A78-02 |   ->   |   ->   |   ->   |   address decoder
+ * 43  PAL2   | A78-03 |   ->   |   ->   |   ->   |   address decoder
+ * 12  PAL3   | A78-04 |   ->   |   ->   |   ->   |   address decoder
+ * 53  empty  |        |        |        |        |   main prg
+ * 52  ROM1   | A78-05 | A78-21 | A78-22 | A78-24 |   main prg
+ * 51  ROM2   | A78-06 |   ->   | A78-23 | A78-25 |   main prg
+ * 46  ROM4   | A78-07 |   ->   |   ->   |   ->   |   sound prg
+ * 37  ROM3   | A78-08 |   ->   |   ->   |   ->   |   sub prg
+ *
+ * Video Board
+ * 12  ROM1   | A78-09 |   ->   |   ->   |   ->   |   gfx
+ * 13  ROM2   | A78-10 |   ->   |   ->   |   ->   |   gfx
+ * 14  ROM3   | A78-11 |   ->   |   ->   |   ->   |   gfx
+ * 15  ROM4   | A78-12 |   ->   |   ->   |   ->   |   gfx
+ * 16  ROM5   | A78-13 |   ->   |   ->   |   ->   |   gfx
+ * 17  ROM6   | A78-14 |   ->   |   ->   |   ->   |   gfx
+ * 18  empty  |        |        |        |        |   gfx
+ * 19  empty  |        |        |        |        |   gfx
+ * 30  ROM7   | A78-15 |   ->   |   ->   |   ->   |   gfx
+ * 31  ROM8   | A78-16 |   ->   |   ->   |   ->   |   gfx
+ * 32  ROM9   | A78-17 |   ->   |   ->   |   ->   |   gfx
+ * 33  ROM10  | A78-18 |   ->   |   ->   |   ->   |   gfx
+ * 34  ROM11  | A78-19 |   ->   |   ->   |   ->   |   gfx
+ * 35  ROM12  | A78-20 |   ->   |   ->   |   ->   |   gfx
+ * 36  empty  |        |        |        |        |   gfx
+ * 37  empty  |        |        |        |        |   gfx
+ * 41  ROM13  | A71-25 |   ->   |   ->   |   ->   |   video timing
+ *
+ * Bobble Bobble memory map
+ *
+ * most of the address decoding is done by various PALs which haven't been read, so
+ * the memory map is inferred by program behaviour
+ *
+ * CPU #1
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 0xxxxxxxxxxxxxxx R   xxxxxxxx ROM 51    program ROM
+ * 10xxxxxxxxxxxxxx R   xxxxxxxx ROM 52/53 program ROM (banked)
+ * 110xxxxxxxxxxxxx R/W xxxxxxxx VRAM      video RAM
+ * 11100xxxxxxxxxxx R/W xxxxxxxx WORK      RAM shared with CPU #2
+ * 11101xxxxxxxxxxx R/W xxxxxxxx WORK      RAM shared with CPU #2
+ * 11110xxxxxxxxxxx R/W xxxxxxxx WORK      RAM shared with CPU #2
+ * 1111100xxxxxxxxx R/W xxxxxxxx COLOR     palette RAM
+ * 111110100-----00   W xxxxxxxx SOUND     command for sound CPU
+ * 111110100-----01   W --------           n.c.
+ * 111110100-----10   W --------           n.c.
+ * 111110100-----11   W -------x SRESET    reset sound CPU and sound chips
+ * 111110100-----00 R   xxxxxxxx           answer from sound CPU (not used)
+ * 111110100-----01 R   -------x           message pending from sound CPU to CPU #1 (not used)
+ * 111110100-----01 R   ------x-           message pending from CPU #1 to sound CPU (not used)
+ * 111110100-----10 R                      n.c.
+ * 111110100-----11 R                      n.c.
+ * 111110101-------   W -------- TRES?     watchdog reset
+ * 1111101100------   W -------- NMIRQ     trigger NMI on CPU #2 (not used)
+ * 1111101101------   W -----xxx           ROM bank
+ * 1111101101------   W ----x---           n.c.
+ * 1111101101------   W ---x---- SBRES     reset CPU #2
+ * 1111101101------   W --x----- SEQRES    reset MCU
+ * 1111101101------   W -x------ BLACK     blank screen
+ * 1111101101------   W x------- VHINV     flip screen
+ * 1111101110------   W --------           n.c.
+ * 1111101111------   W --------           n.c.
+ * 111110111-------   W --------           n.c.
+ * 111111xxxxxxxxxx R/W xxxxxxxx MCRAM     RAM shared with MCU
+ *
+ * CPU #2
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 0xxxxxxxxxxxxxxx R   xxxxxxxx ROM 37    program ROM
+ * 111xxxxxxxxxxxxx R/W xxxxxxxx WORK      RAM shared with CPU #1 [1]
+ *
+ * [1] The last 2kB could be used exclusively by this CPU, but they are not used at all.
+ *
+ * Sound CPU
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 0xxxxxxxxxxxxxxx R   xxxxxxxx ROM 46    program ROM
+ * 1000xxxxxxxxxxxx R/W xxxxxxxx RAM 47    work RAM
+ * 1001-----------x R/W xxxxxxxx FMA       YM2203
+ * 1010-----------x R/W xxxxxxxx FMB       YM3526
+ * 1011----------00 R   xxxxxxxx           command from CPU #1
+ * 1011----------01 R   -------x           message pending from sound CPU to CPU #1
+ * 1011----------01 R   ------x-           message pending from CPU #1 to sound CPU
+ * 1011----------10 R                      n.c.
+ * 1011----------11 R                      n.c.
+ * 1011----------00   W xxxxxxxx           answer to CPU #1
+ * 1011----------01   W --------           sound NMI enable
+ * 1011----------10   W --------           sound NMI disable
+ * 1011----------11   W                    n.c.
+ * 111------------- R   xxxxxxxx           space for diagnostic ROM?
+ *
+ * Tokio
+ * 1986, Taito (Romstar License)
+ *
+ * PCB Layout                                                                   G Pinout
+ * ----------                                                                   --------
+ *                                                                    Component Side  Solder Side
+ * Top Board                                                         ----------------|----------------
+ *                                                                        Ground   1 | A  Ground
+ * J1100069A CPU BOARD                                                 Video Red   2 | B  Video Ground
+ * K1100157A                                                         Video Green   3 | C  Video Blue
+ * M4300053A (sticker)                                                Video Sync   4 | D
+ *   |------------------------------------------------------|          Speaker +   5 | E  Speaker -
+ *   |   VOL      TL074          YM2203              Z80A   |                Key   6 | F  Key
+ * |-|                                                      |                      7 | H
+ * |     MB3731  PC010SA                      A71_07.IC10   |            Coin Sw   8 | J
+ * |H                                                       |         Coin Meter   9 | K
+ * |     TL7700                                      2016   |                     10 | L
+ * |-|                                                      |            Service  11 | M  Slam Switch
+ *   |   MC68705P5                           A71_06-1.IC8  |-|          1P Start  12 | N  2P Start
+ * |-| (A71_24.IC57)                                       | |                    13 | P
+ * |                                           A71_05.IC7  | |                    14 | R
+ * |                                                       | |          1P Right  15 | S  2P Right
+ * |                                           A71_04.IC6  | |          1P Left   16 | T  2P Left
+ * |   PC030CM                   PAL                       | |                    17 | U
+ * |                                         A71_28-1.IC5  | |                    18 | V
+ * |G                                                      | |                    19 | W
+ * |                                         A71_27-1.IC4  | |                    20 | X
+ * |                                                       | |           1P Fire  21 | Y  2P Fire
+ * |                                                       | |                    22 | Z
+ * |                                                 Z80B  | |
+ * |-|                                                     |-|
+ *   |                                                      |                   H Pinout
+ *   |                    2016                       Z80B   |                   --------
+ *   |                                                      |                   1   Ground
+ *   |                    2016                              |                   2   Ground
+ *   |                                         A71_01.IC1   |                   3   Ground
+ *   |   DSWB(8) DSWA(8)  2016                              |                   4   Ground
+ *   |------------------------------------------------------|                   5   +5VDC
+ * Notes:                                                                       6   +5VDC
+ *         H - 12-pin Connector for Power Input                                 7   +5VDC
+ *         G - 22-Way Edge Connector                                            8   -5VDC
+ *       PAL - MMI PAL16L8B stamped 'A71-26' (DIP20)                            9   +12VDC
+ *   PC030CM - Taito Custom Ceramic IC, possibly contains a smt logic IC,       10  Key
+ *             smt resistors and smt capacitors (SIP20)                         11  +12VDC
+ *   PC010SA - Taito Custom Ceramic IC, possibly contains                       12  +12VDC
+ *             smt resistors and smt capacitors, sound DAC (SIP14)
+ *    MB3731 - Fujitsu MB3731 18W Power Amplifier (SIP12)
+ *    TL7700 - Texas Instruments TL7700 Supply-Voltage Supervisor/Power-On Reset IC (DIP8)
+ * MC68705P5 - Motorola MC68705P5 Microcontroller with 2K Internal EPROM,
+ *             clock input 3.000MHz [24/8] (DIP28)
+ *      2016 - Toshiba TMM2016BP-10 2K x8 SRAM (DIP24)
+ *      Z80A - Zilog Z8400APS Z80A CPU, clock input 3.000MHz [24/8] (DIP40)
+ *      Z80B - Zilog Z8400BPS Z80B CPU, clock input 6.000MHz [24/4] (DIP40)
+ *    YM2203 - Yamaha YM2203 Sound Chip, clock input 3.000MHz [24/8] (DIP40)
+ *     VSync - 60Hz
+ *
+ *      ROMs - (All EPROMs are 27C256)
+ *             A71_07.IC10    Sound CPU Program
+ *
+ *             A71_06-1.IC8 \
+ *             A71_05.IC7   |
+ *             A71_04.IC6   | Main CPU Program
+ *             A71_28-1.IC5 |
+ *             A71_27-1.IC4 /
+ *
+ *             A71_01.IC1     Sub CPU Program
+ *
+ *             A71_24.IC57    68705 Microcontroller Program (Protected, Not Dumped)
+ *
+ * Bottom Board
+ *
+ * J1100070A VIDEO BOARD
+ * K1100158A
+ * K1100172A (sticker)
+ *   |------------------------------------------------------|                   T Pinout
+ *   |                                     24MHz            |                   --------
+ *   |                                                      |         Component Side  Solder Side
+ *   |                                     2018             |        ----------------|-----------
+ *   |                                     2018             |             Ground   1 | A  Ground
+ *   |                     A71_25.IC41                      |             Ground   2 | B  Ground
+ *   |                                     2018             |             Ground   3 | C  Ground
+ *   |                                     2018            |-|            Ground   4 | D  Ground
+ *   |                                                     | |                     5 | E
+ * |-|                                                     | |                     6 | F
+ * |                                                       | |                     7 | H
+ * |    A71_08.IC12  A71_16.IC30                           | |                     8 | J
+ * |                                                       | |                     9 | K
+ * |T   A71_09.IC13  A71_17.IC31                           | |                    10 | L
+ * |                                                       | |                    11 | M
+ * |    A71_10.IC14  A71_18.IC32                           | |                    12 | N
+ * |                                                       | |                    13 | P
+ * |    A71_11.IC15  A71_19.IC33                           | |                    14 | R
+ * |-|                                     2018            | |               +5V  15 | S  +5V
+ *   |  A71_12.IC16  A71_20.IC34           2018            |-|               +5V  16 | T  +5V
+ *   |                                                      |                +5V  17 | U  +5V
+ *   |  A71_13.IC17  A71_21.IC35           2018             |                +5V  18 | V  +5V
+ *   |                                     2018             |
+ *   |  A71_14.IC18  A71_22.IC36           PC040DA          |
+ *   |                                     PC040DA          |
+ *   |  A71_15.IC19  A71_23.IC37           PC040DA          |
+ *   |------------------------------------------------------|
+ * Notes:
+ *         T - 36-Way Edge Connector
+ *   PC040DA - Taito Custom Ceramic IC, Video DAC (SIP19)
+ *      2018 - Toshiba TMM2018D-45 2K x8 SRAM (DIP24)
+ *
+ *      ROMs -
+ *             A71_25.IC41    MMI 63S141 Bipolar PROM (DIP16)
+ *             All EPROMs are 27C256
+ *
+ * Notes:
+ * - The coin inputs are handled by a custom called PC030. It would be responsible of
+ *   handling the coin counters.
+ * - There is a weird dip switch in Bubble Bobble (SWB #7). When it is on, the game
+ *   takes the player score and the level number (increased by 1) and writes them,
+ *   byte by byte, to $F7FE and $F7FF ($F7FF receives the same data but with the
+ *   bit order reversed). After doing that, it sometimes hangs because it expects
+ *   the value at $F7FF to change.
+ *   This is done by routines $0F26 (player 1) and $0F74 (player 2).
+ *   Frankly I don't know what this could be. The schematics don't show anything
+ *   special there. A debug feature seems unlikely - why care about the score?
+ *   Could it be provision for some kind of externally controlled redemption scheme?
+ * - "Attract Sound" in Tokio is a very relative term - it just plays a very short
+ *   sound every four rounds of demo play.
+ *
+ * TODO:
+ * - the MCU is actually a 6801U4, which has additional features like internal timers
+ *   (similar to the HD63701). I've just mapped the I/O ports since that's the only
+ *     thing required for normal operation, but the program does use some of the
+ *     additional features in its special "test" mode.
+ * - emulate the CPU #1 <-> sound CPU communication status flags (which are not used)
+ * - why does emulating the sound CPU reset port (fa03) cause sound to stop working?
+ * - tokio: doesn't work due to missing MCU protection emulation.
+ * - tokio: sound support is probably incomplete. There are a couple of unknown
+ *   accesses done by the CPU, including to the YM2203 I/O ports. At the
+ *   very least, there should be some filters.
+ */
 
 #include "driver.h"
 #include "sound/2203intf.h"
@@ -442,7 +422,7 @@ static ADDRESS_MAP_START( master_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xe000, 0xf7ff) AM_RAM AM_SHARE(1)
 	AM_RANGE(0xf800, 0xf9ff) AM_RAM AM_WRITE(paletteram_RRRRGGGGBBBBxxxx_be_w) AM_BASE(&paletteram)
 	AM_RANGE(0xfa00, 0xfa00) AM_WRITE(bublbobl_sound_command_w)
-//  AM_RANGE(0xfa03, 0xfa03) AM_WRITE(soundcpu_reset_w) // doesn't work for some reason
+/* AM_RANGE(0xfa03, 0xfa03) AM_WRITE(soundcpu_reset_w) // doesn't work for some reason */
 	AM_RANGE(0xfa80, 0xfa80) AM_WRITE(watchdog_reset_w)
 	AM_RANGE(0xfb40, 0xfb40) AM_WRITE(bublbobl_bankswitch_w)
 	AM_RANGE(0xfc00, 0xffff) AM_RAM AM_BASE(&bublbobl_mcu_sharedram)
@@ -463,7 +443,7 @@ static ADDRESS_MAP_START( sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xb000, 0xb000) AM_READ(soundlatch_r) AM_WRITENOP
 	AM_RANGE(0xb001, 0xb001) AM_WRITE(bublbobl_sh_nmi_enable_w) AM_READNOP
 	AM_RANGE(0xb002, 0xb002) AM_WRITE(bublbobl_sh_nmi_disable_w)
-	AM_RANGE(0xe000, 0xffff) AM_ROM	// space for diagnostic ROM?
+	AM_RANGE(0xe000, 0xffff) AM_ROM	/* space for diagnostic ROM? */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( mcu_map, ADDRESS_SPACE_PROGRAM, 8 )
@@ -488,8 +468,8 @@ static ADDRESS_MAP_START( bootleg_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xe000, 0xf7ff) AM_RAM AM_SHARE(1)
 	AM_RANGE(0xf800, 0xf9ff) AM_RAM AM_WRITE(paletteram_RRRRGGGGBBBBxxxx_be_w) AM_BASE(&paletteram)
 	AM_RANGE(0xfa00, 0xfa00) AM_WRITE(bublbobl_sound_command_w)
-	AM_RANGE(0xfa03, 0xfa03) AM_WRITENOP // sound cpu reset
-	AM_RANGE(0xfa80, 0xfa80) AM_WRITENOP // ???
+	AM_RANGE(0xfa03, 0xfa03) AM_WRITENOP /* sound cpu reset */
+	AM_RANGE(0xfa80, 0xfa80) AM_WRITENOP /* ??? */
 	AM_RANGE(0xfb40, 0xfb40) AM_WRITE(bublbobl_bankswitch_w)
 	AM_RANGE(0xfc00, 0xfcff) AM_RAM
 	AM_RANGE(0xfd00, 0xfdff) AM_RAM
@@ -499,8 +479,8 @@ static ADDRESS_MAP_START( bootleg_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xff01, 0xff01) AM_READ(input_port_1_r)
 	AM_RANGE(0xff02, 0xff02) AM_READ(input_port_2_r)
 	AM_RANGE(0xff03, 0xff03) AM_READ(input_port_3_r)
-	AM_RANGE(0xff94, 0xff94) AM_WRITENOP // ???
-	AM_RANGE(0xff98, 0xff98) AM_WRITENOP // ???
+	AM_RANGE(0xff94, 0xff94) AM_WRITENOP /* ??? */
+	AM_RANGE(0xff98, 0xff98) AM_WRITENOP /* ??? */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( tokio_map, ADDRESS_SPACE_PROGRAM, 8 )
@@ -519,7 +499,7 @@ static ADDRESS_MAP_START( tokio_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xfa80, 0xfa80) AM_WRITE(tokio_bankswitch_w)
 	AM_RANGE(0xfb00, 0xfb00) AM_WRITE(tokio_videoctrl_w)
 	AM_RANGE(0xfb80, 0xfb80) AM_WRITE(bublbobl_nmitrigger_w)
-	AM_RANGE(0xfc00, 0xfc00) AM_READNOP AM_WRITE(bublbobl_sound_command_w) // ???
+	AM_RANGE(0xfc00, 0xfc00) AM_READNOP AM_WRITE(bublbobl_sound_command_w) /* ??? */
     AM_RANGE(0xfe00, 0xfe00) AM_READWRITE(tokio_mcu_r, tokio_mcu_w)
 ADDRESS_MAP_END
 
@@ -540,8 +520,8 @@ static ADDRESS_MAP_START( tokiob_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xfa80, 0xfa80) AM_WRITE(tokio_bankswitch_w)
 	AM_RANGE(0xfb00, 0xfb00) AM_WRITE(tokio_videoctrl_w)
 	AM_RANGE(0xfb80, 0xfb80) AM_WRITE(bublbobl_nmitrigger_w)
-	AM_RANGE(0xfc00, 0xfc00) AM_READNOP AM_WRITE(bublbobl_sound_command_w) // ???
-	AM_RANGE(0xfe00, 0xfe00) AM_READ(tokio_fake_r) AM_WRITENOP // ???
+	AM_RANGE(0xfc00, 0xfc00) AM_READNOP AM_WRITE(bublbobl_sound_command_w) /* ??? */
+	AM_RANGE(0xfe00, 0xfe00) AM_READ(tokio_fake_r) AM_WRITENOP /* ??? */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( tokio_slave_map, ADDRESS_SPACE_PROGRAM, 8 )
@@ -552,13 +532,13 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( tokio_sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_ROM
 	AM_RANGE(0x8000, 0x8fff) AM_RAM
-	AM_RANGE(0x9000, 0x9000) AM_READ(soundlatch_r) AM_WRITENOP	// ???
-	AM_RANGE(0x9800, 0x9800) AM_READNOP	// ???
+	AM_RANGE(0x9000, 0x9000) AM_READ(soundlatch_r) AM_WRITENOP	/* ??? */
+	AM_RANGE(0x9800, 0x9800) AM_READNOP	/* ??? */
 	AM_RANGE(0xa000, 0xa000) AM_WRITE(bublbobl_sh_nmi_disable_w)
 	AM_RANGE(0xa800, 0xa800) AM_WRITE(bublbobl_sh_nmi_enable_w)
 	AM_RANGE(0xb000, 0xb000) AM_READWRITE(YM2203_status_port_0_r, YM2203_control_port_0_w)
 	AM_RANGE(0xb001, 0xb001) AM_READWRITE(YM2203_read_port_0_r, YM2203_write_port_0_w)
-	AM_RANGE(0xe000, 0xffff) AM_ROM	// space for diagnostic ROM?
+	AM_RANGE(0xe000, 0xffff) AM_ROM	/* space for diagnostic ROM? */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( tokio_m68705_readmem, ADDRESS_SPACE_PROGRAM, 8 )
@@ -589,10 +569,10 @@ INPUT_PORTS_START( bublbobl )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SERVICE1 )
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_COIN1 )
 	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_COIN2 )
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SPECIAL )	// output: coin lockout
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_SPECIAL )	// output: select 1-way or 2-way coin counter
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_SPECIAL )	// output: trigger IRQ on main CPU (jumper switchable to vblank)
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_SPECIAL )	// output: select read or write shared RAM
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SPECIAL )	/* output: coin lockout */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_SPECIAL )	/* output: select 1-way or 2-way coin counter */
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_SPECIAL )	/* output: trigger IRQ on main CPU (jumper switchable to vblank) */
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_SPECIAL )	/* output: select read or write shared RAM */
 
 	PORT_START_TAG("DSW0")
 	PORT_DIPNAME( 0x05, 0x04, "Mode" )
@@ -628,16 +608,16 @@ INPUT_PORTS_START( bublbobl )
 	PORT_DIPSETTING(    0x0c, "30K 100K 400K" )
 	PORT_DIPSETTING(    0x04, "40K 200K 500K" )
 	PORT_DIPSETTING(    0x00, "50K 250K 500K" )
-	// then more bonus lives at 1M 2M 3M 4M 5M - for all dip switch settings
+	/* then more bonus lives at 1M 2M 3M 4M 5M - for all dip switch settings */
 	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Lives ) )
 	PORT_DIPSETTING(    0x10, "1" )
 	PORT_DIPSETTING(    0x00, "2" )
 	PORT_DIPSETTING(    0x30, "3" )
 	PORT_DIPSETTING(    0x20, "5" )
-	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) )	// must be off (see notes)
+	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) )	/* must be off (see notes) */
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x80, "ROM Type" )	// will hang on startup if set to wrong type
+	PORT_DIPNAME( 0x80, 0x80, "ROM Type" )	/* will hang on startup if set to wrong type */
 	PORT_DIPSETTING(    0x80, "IC52=512kb, IC53=none" )
 	PORT_DIPSETTING(    0x00, "IC52=256kb, IC53=256kb" )
 
@@ -697,7 +677,7 @@ INPUT_PORTS_START( boblbobl )
 	PORT_DIPSETTING(    0x0c, "30K 100K 400K" )
 	PORT_DIPSETTING(    0x04, "40K 200K 500K" )
 	PORT_DIPSETTING(    0x00, "50K 250K 500K" )
-	// then more bonus lives at 1M 2M 3M 4M 5M - for all dip switch settings
+	/* then more bonus lives at 1M 2M 3M 4M 5M - for all dip switch settings */
 	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Lives ) )
 	PORT_DIPSETTING(    0x10, "1" )
 	PORT_DIPSETTING(    0x00, "2" )
@@ -722,7 +702,7 @@ INPUT_PORTS_START( boblbobl )
 	PORT_START_TAG("IN1")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT  ) PORT_2WAY PORT_PLAYER(2)
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_2WAY PORT_PLAYER(2)
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_TILT ) // ???
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_TILT ) /* ??? */
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE1 )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
@@ -786,7 +766,7 @@ INPUT_PORTS_START( tokio )
 	PORT_DIPSETTING(    0x30, "3" )
 	PORT_DIPSETTING(    0x20, "4" )
 	PORT_DIPSETTING(    0x10, "5" )
-	PORT_DIPSETTING(    0x00, "99 (Cheat)")	// 6 in original version
+	PORT_DIPSETTING(    0x00, "99 (Cheat)")	/* 6 in original version */
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -865,7 +845,7 @@ INPUT_PORTS_START( tokiob )
 	PORT_DIPSETTING(    0x30, "3" )
 	PORT_DIPSETTING(    0x20, "4" )
 	PORT_DIPSETTING(    0x10, "5" )
-	PORT_DIPSETTING(    0x00, "99 (Cheat)")	// 6 in original version
+	PORT_DIPSETTING(    0x00, "99 (Cheat)")	/* 6 in original version */
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -928,7 +908,9 @@ static const gfx_decode gfxdecodeinfo[] =
 #define VSYNC		HSYNC / 264
 #define VBLANK		1 / VSYNC * (40 / 264)
 
-// handler called by the 2203 emulator when the internal timers cause an IRQ
+/**
+ * Handler called by the 2203 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int irq)
 {
 	cpunum_set_input_line(2, 0, irq ? ASSERT_LINE : CLEAR_LINE);
@@ -944,27 +926,27 @@ static struct YM2203interface ym2203_interface =
 };
 
 static MACHINE_DRIVER_START( tokio )
-	// basic machine hardware
-	MDRV_CPU_ADD_TAG("main", Z80, MAIN_XTAL/4)	// 6 MHz
+	/* basic machine hardware */
+	MDRV_CPU_ADD_TAG("main", Z80, MAIN_XTAL/4)	/* 6 MHz */
 	MDRV_CPU_PROGRAM_MAP(tokio_map, 0)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
 
-	MDRV_CPU_ADD(Z80, MAIN_XTAL/4)	// 6 MHz
+	MDRV_CPU_ADD(Z80, MAIN_XTAL/4)	/* 6 MHz */
 	MDRV_CPU_PROGRAM_MAP(tokio_slave_map, 0)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
 
 	MDRV_CPU_ADD(Z80, MAIN_XTAL/8)
-	/* audio CPU */	// 3 MHz
-	MDRV_CPU_PROGRAM_MAP(tokio_sound_map, 0) // NMIs are triggered by the main CPU, IRQs are triggered by the YM2203
+	/* audio CPU */	/* 3 MHz */
+	MDRV_CPU_PROGRAM_MAP(tokio_sound_map, 0) /* NMIs are triggered by the main CPU, IRQs are triggered by the YM2203 */
 	
 	MDRV_CPU_ADD_TAG("mcu", M68705, MAIN_XTAL/8)  /* 3 MHz */
 	MDRV_CPU_PROGRAM_MAP(tokio_m68705_readmem,tokio_m68705_writemem)
 	
-	MDRV_FRAMES_PER_SECOND(VSYNC)	// 59.185606 Hz
-	MDRV_VBLANK_DURATION(VBLANK) 	// 2560 us
-	MDRV_INTERLEAVE(100) // 100 CPU slices per frame - a high value to ensure proper synchronization of the CPUs
+	MDRV_FRAMES_PER_SECOND(VSYNC)	/* 59.185606 Hz */
+	MDRV_VBLANK_DURATION(VBLANK) 	/* 2560 us */
+	MDRV_INTERLEAVE(100) /* 100 CPU slices per frame - a high value to ensure proper synchronization of the CPUs */
 
-	// video hardware
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32*8, 32*8)
 	MDRV_VISIBLE_AREA(0, 32*8-1, 2*8, 30*8-1)
@@ -973,7 +955,7 @@ static MACHINE_DRIVER_START( tokio )
 
 	MDRV_VIDEO_UPDATE(bublbobl)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
 	MDRV_SOUND_ADD(YM2203, MAIN_XTAL/8)
@@ -987,7 +969,7 @@ MACHINE_DRIVER_END
 static MACHINE_DRIVER_START( tokiob )
 	MDRV_IMPORT_FROM(tokio)
 
-	// basic machine hardware
+	/* basic machine hardware */
 	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_PROGRAM_MAP(tokiob_map, 0)
 
@@ -995,29 +977,29 @@ static MACHINE_DRIVER_START( tokiob )
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START( bublbobl )
-	// basic machine hardware
-	MDRV_CPU_ADD_TAG("main", Z80, MAIN_XTAL/4)	// 6 MHz
+	/* basic machine hardware */
+	MDRV_CPU_ADD_TAG("main", Z80, MAIN_XTAL/4)	/* 6 MHz */
 	MDRV_CPU_PROGRAM_MAP(master_map, 0)
-	// IRQs are triggered by the MCU
+	/* IRQs are triggered by the MCU */
 
-	MDRV_CPU_ADD(Z80, MAIN_XTAL/4)	// 6 MHz
+	MDRV_CPU_ADD(Z80, MAIN_XTAL/4)	/* 6 MHz */
 	MDRV_CPU_PROGRAM_MAP(slave_map, 0)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
 
 	MDRV_CPU_ADD(Z80, MAIN_XTAL/8)
-	/* audio CPU */	// 3 MHz
-	MDRV_CPU_PROGRAM_MAP(sound_map, 0) // IRQs are triggered by the YM2203
+	/* audio CPU */	/* 3 MHz */
+	MDRV_CPU_PROGRAM_MAP(sound_map, 0) /* IRQs are triggered by the YM2203 */
 
-	MDRV_CPU_ADD_TAG("mcu", M6801, 4000000/4)	// actually 6801U4  // xtal is 4MHz, divided by 4 internally
+	MDRV_CPU_ADD_TAG("mcu", M6801, 4000000/4)	/* actually 6801U4  // xtal is 4MHz, divided by 4 internally */
 	MDRV_CPU_PROGRAM_MAP(mcu_map, 0)
-	MDRV_CPU_VBLANK_INT(irq0_line_pulse, 1) // comes from the same clock that latches the INT pin on the second Z80
+	MDRV_CPU_VBLANK_INT(irq0_line_pulse, 1) /* comes from the same clock that latches the INT pin on the second Z80 */
 
 
-	MDRV_FRAMES_PER_SECOND(VSYNC)	// 59.185606 Hz
-	MDRV_VBLANK_DURATION(VBLANK) 	// 2560 us
-	MDRV_INTERLEAVE(100) // 100 CPU slices per frame - a high value to ensure proper synchronization of the CPUs
+	MDRV_FRAMES_PER_SECOND(VSYNC)	/* 59.185606 Hz */
+	MDRV_VBLANK_DURATION(VBLANK) 	/* 2560 us */
+	MDRV_INTERLEAVE(100) /* 100 CPU slices per frame - a high value to ensure proper synchronization of the CPUs */
 
-	// video hardware
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32*8, 32*8)
 	MDRV_VISIBLE_AREA(0, 32*8-1, 2*8, 30*8-1)
@@ -1026,7 +1008,7 @@ static MACHINE_DRIVER_START( bublbobl )
 
 	MDRV_VIDEO_UPDATE(bublbobl)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
 	MDRV_SOUND_ADD(YM2203, MAIN_XTAL/8)
@@ -1040,10 +1022,10 @@ MACHINE_DRIVER_END
 static MACHINE_DRIVER_START( boblbobl )
 	MDRV_IMPORT_FROM(bublbobl)
 
-	// basic machine hardware
+	/* basic machine hardware */
 	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_PROGRAM_MAP(bootleg_map, 0)
-	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)	// interrupt mode 1, unlike Bubble Bobble
+	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)	/* interrupt mode 1, unlike Bubble Bobble */
 
 	MDRV_CPU_REMOVE("mcu")
 MACHINE_DRIVER_END
@@ -1199,23 +1181,19 @@ ROM_START( tokiob )
 	ROM_LOAD( "a71-25.41",    0x0000, 0x0100, CRC(2d0f8545) SHA1(089c31e2f614145ef2743164f7b52ae35bc06808) )	/* video timing */
 ROM_END
 
-// left for reference. The 68705 was from a bootleg, the original MCU is a 6801U4
-//  ROM_LOAD( "68705.bin",    0x0000, 0x0800, CRC(78caa635) SHA1(a756e45b25b007843ba4f2204cad6081cf7260e9) )    /* from a pirate board */
+/* left for reference. The 68705 was from a bootleg, the original MCU is a 6801U4 */
 
 
 /*
-
-bublbobl.zip - a78-05-1.52
-TAITO CORPORATION 1986
-ALL RIGHTS RESERVED
-VER 0.1 4.SEP,1986 SUMMER
-
-Name          Size    CRC32       Chip Type
--------------------------------------------
-a78-05-1.52    65536  0x9f8ee242  Fujitsu MBM27C512
-a78-06-1.51    32768  0x567934b6  Intel D27256
-
-*/
+ * bublbobl.zip - a78-05-1.52
+ * TAITO CORPORATION 1986
+ * ALL RIGHTS RESERVED
+ * VER 0.1 4.SEP,1986 SUMMER
+ *
+ * Name          Size    CRC32       Chip Type
+ * a78-05-1.52    65536  0x9f8ee242  Fujitsu MBM27C512
+ * a78-06-1.51    32768  0x567934b6  Intel D27256
+ */
 
 ROM_START( bublbobl )
 	ROM_REGION( 0x30000, REGION_CPU1, 0 )
@@ -1254,11 +1232,11 @@ ROM_START( bublbobl )
 ROM_END
 
 /*
-bublbob1.zip - a78-05.52
-TAITO CORPORATION 1986
-ALL RIGHTS RESERVED
-VER 0.018.AUG,1986 SUMMER
-*/
+ * bublbob1.zip - a78-05.52
+ * TAITO CORPORATION 1986
+ * ALL RIGHTS RESERVED
+ * VER 0.018.AUG,1986 SUMMER
+ */
 
 ROM_START( bublbob1 )
 	ROM_REGION( 0x30000, REGION_CPU1, 0 )
@@ -1297,11 +1275,11 @@ ROM_START( bublbob1 )
 ROM_END
 
 /*
-bublbobr.zip - a78-24.52
-1986 TAITO AMERICA CORP.
-LICENSED TO ROMSTAR FOR U.S.A.
-VER 5.1 8.NOV,1986 SUMMER
-*/
+ * bublbobr.zip - a78-24.52
+ * 1986 TAITO AMERICA CORP.
+ * LICENSED TO ROMSTAR FOR U.S.A.
+ * VER 5.1 8.NOV,1986 SUMMER
+ */
 
 ROM_START( bublbobr )
 	ROM_REGION( 0x30000, REGION_CPU1, 0 )
@@ -1340,11 +1318,11 @@ ROM_START( bublbobr )
 ROM_END
 
 /*
-bubbobr1.zip - a78-21.52
-1986 TAITO AMERICA CORP.
-LICENSED TO ROMSTAR FOR U.S.A.
-VER 1.0 26.AUG,1986 SUMMER
-*/
+ * bubbobr1.zip - a78-21.52
+ * 1986 TAITO AMERICA CORP.
+ * LICENSED TO ROMSTAR FOR U.S.A.
+ * VER 1.0 26.AUG,1986 SUMMER
+ */
 
 ROM_START( bubbobr1 )
 	ROM_REGION( 0x30000, REGION_CPU1, 0 )
@@ -1535,9 +1513,7 @@ static DRIVER_INIT( tokio )
 
 
 
-/*
-    In MAME 0.287.
-*/
+/* In MAME 0.287. */
 
 GAME( 1986, tokio,    0,        tokio,    tokio,    tokio,    ROT90, "Taito Corporation", "Tokio / Scramble Formation", 0 )
 GAME( 1986, tokiou,   tokio,    tokio,    tokio,    tokio,    ROT90, "Taito America Corporation (Romstar license)", "Tokio / Scramble Formation (US)", 0 )
@@ -1554,9 +1530,7 @@ GAME( 1986, sboblbob, bublbobl, boblbobl, sboblbob, bublbobl, ROT0,  "bootleg", 
 /* hacks */
 GAME( 2013, bublcave, bublbobl, bublbobl, bublbobl, bublbobl, ROT0,  "bootleg", "Bubble Bobble : Lost Cave V1.2", 0 )
 
-/*
-    In HBMAME 0.289.4, not in MAME 0.287.
-*/
+/* In HBMAME 0.289.4, not in MAME 0.287. */
 
 GAME( 2012, bublboblu,bublbobl, bublbobl, bublbobl, bublbobl, ROT0,  "bootleg", "Bubble Bobble (Ultra Version)(USA)", 0 )
 GAME( 2011, bublboblu2, bublbobl, bublbobl, bublbobl, bublbobl, ROT0, "Penta Penguin", "Bubble Bobble (Ultra)", 0 )

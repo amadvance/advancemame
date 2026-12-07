@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Maurizio Petrarota
-/***********************************************************
-
-  utils.h
-
-  Nifty utility code
-
-***********************************************************/
+/*
+ * Nifty utility code
+ */
 
 #ifndef UTILS_H
 #define UTILS_H
@@ -14,47 +10,47 @@
 #include <string.h>
 #include "mamecore.h"
 
-/* -----------------------------------------------------------------------
+/*
  * osdutils.h is a header file that gives overrides for functions we
  * define below, so if a native implementation is available, we can use
  * it
- * ----------------------------------------------------------------------- */
+ */
 
 #include "osdutils.h"
 
-/* -----------------------------------------------------------------------
+/*
  * strncpyz
  * strncatz
  *
  * strncpy done right :-)
- * ----------------------------------------------------------------------- */
+ */
 char *strncpyz(char *dest, const char *source, size_t len);
 char *strncatz(char *dest, const char *source, size_t len);
 
-/* -----------------------------------------------------------------------
+/*
  * rtrim
  *
  * Removes all trailing spaces from a string
- * ----------------------------------------------------------------------- */
+ */
 void rtrim(char *buf);
 
-/* -----------------------------------------------------------------------
+/*
  * strncmpi
  *
  * Case insensitive compares.  If your platform has this function then
  * #define it in "osdutils.h"
- * ----------------------------------------------------------------------- */
+ */
 
 #ifndef strncmpi
 int strncmpi(const char *dst, const char *src, size_t n);
 #endif /* strncmpi */
 
-/* -----------------------------------------------------------------------
+/*
  * osd_basename
  *
  * Given a pathname, returns the partially qualified path.  If your
  * platform has this function then #define it in "osdutils.h"
- * ----------------------------------------------------------------------- */
+ */
 
 #ifndef osd_basename
 char *osd_basename (char *name);
@@ -62,7 +58,7 @@ char *osd_basename (char *name);
 
 
 
-/* -----------------------------------------------------------------------
+/*
  * osd_mkdir
  * osd_rmdir
  * osd_rmfile
@@ -71,7 +67,7 @@ char *osd_basename (char *name);
  * osd_setcurdir
  *
  * Misc platform independent dir/file functions.
- * ----------------------------------------------------------------------- */
+ */
 
 #ifndef osd_mkdir
 void osd_mkdir(const char *dir);
@@ -99,25 +95,18 @@ void osd_setcurdir(const char *dir);
 
 
 
-/* -----------------------------------------------------------------------
+/*
  * memset16
  *
  * 16 bit memset
- * ----------------------------------------------------------------------- */
+ */
 #ifndef memset16
 void *memset16 (void *dest, int value, size_t size);
 #endif /* memset16 */
 
 
-/* -----------------------------------------------------------------------
- * CRC stuff
- * ----------------------------------------------------------------------- */
 unsigned short ccitt_crc16(unsigned short crc, const unsigned char *buffer, size_t buffer_len);
 unsigned short ccitt_crc16_one( unsigned short crc, const unsigned char data );
-
-/* -----------------------------------------------------------------------
- * Alignment-friendly integer placement
- * ----------------------------------------------------------------------- */
 
 INLINE void place_integer_be(void *ptr, size_t offset, size_t size, UINT64 value)
 {
@@ -254,10 +243,6 @@ INLINE UINT64 pick_integer_le(const void *ptr, size_t offset, size_t size)
 	}
 	return result;
 }
-
-/* -----------------------------------------------------------------------
- * Miscellaneous
- * ----------------------------------------------------------------------- */
 
 #ifndef PATH_SEPARATOR
 #define PATH_SEPARATOR	'/'

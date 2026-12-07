@@ -1,131 +1,121 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles,Nathan Woods,Angelo Salese, Robbbert
-/***************************************************************************
-
-    Atari CoJag hardware
-
-    driver by Aaron Giles
-
-    Games supported:
-        * Area 51 (3 Sets)
-        * Maximum Force (2 Sets)
-        * Area 51/Maximum Force Duo (2 Sets)
-        * Vicious Circle
-        * Fishin' Frenzy
-        * Freeze
-
-    To do:
-        * map out unused RAM per-game via MRA8_NOP/MWA8_NOP
-
-    Note: There is believed to be a 68020 version of Maximum Force
-            (not confirmed or dumped)
-
-****************************************************************************
-
-    Area51/Maximum Force (c)1997 Atari Games
-    Maximum Force
-    A055451
-
-    Components:
-    sdt79r3041-20j
-    Atari Jaguar CPU V1.0 6sc880hf106
-    Atari Jaguar DSP V1.0 sc414201ft (has Motorolla logo)
-    Altera epm7128elc84-15 marked A-21652
-    VIA vt83c461 IDE controller
-    Actel a1010b marked A-22096 near IDE and gun inputs
-    Dallas ds1232s watchdog
-    52MHz osc near Altera PLCC
-    40MHz osc near 79R3041
-    14.318180MHz osc near Jag DSP
-    12x hm514260cj7 RAM (near Jaguar CPU/DSP)
-    4x  sdt71256 RAM (near Boot ROMs's)
-    Atmel atf16v8b marked a-21647 (near Jag CPU)
-    Altera ep22lc-10 marked A-21648 (near Jag DSP)
-    ICT 22cv10aj marked A-21649 (near Jag CPU)
-    ICT 22cv10aj marked A-21650 (near Jag CPU)
-    ICT 22cv10aj marked A-21651 (near Jag CPU)
-    tea6320t
-    AKM ak4310vm
-    tda1554q amplifier
-    Microchip 28c16a-15 BRAM
-
-    ROM's:
-    27c4001
-    R3K MAX/A51 KIT
-    LL
-    (c)1997 Atari
-    V 1.0
-
-    27c4001
-    R3K MAX/A51 KIT
-    LH
-    (c)1997 Atari
-    V 1.0
-
-    27c4001
-    R3K MAX/A51 KIT
-    HL
-    (c)1997 Atari
-    V 1.0
-
-    27c4001
-    R3K MAX/A51 KIT
-    HH
-    (c)1997 Atari
-    V 1.0
-
-    Jumpers:
-    jsp1 (1/2 connected= w/sub 2/3 connected= normal speaker)
-    jsp2 (1/2 connected= w/sub 2/3 connected= normal speaker)
-    jamaud (1/2 connected=stereo 2/3 connected=mono)
-    jimpr (1/2 connected=hi video R impedance 2/3 connected=lo)
-    jimpg (1/2 connected=hi video G impedance 2/3 connected=lo)
-    jimpb (1/2 connected=hi video B impedance 2/3 connected=lo)
-
-    Connectors:
-    idea  standard IDE connector
-    ideb laptop size IDE connector
-    jgun1 8 pin gun input
-    jgun2 8 pin gun input
-    xtracoin 1 6 pin (coin3/4 bills?)
-    jvupdn 3 pin (?)
-    jsync 3 pin (?)
-    JAMMA
-    jspkr left/right/subwoofer output
-    hdpower 4 pin PC power connector for HD
-
-****************************************************************************
-
-    Memory map (TBA)
-
-    ========================================================================
-    MAIN CPU
-    ========================================================================
-
-    ------------------------------------------------------------
-    000000-3FFFFF   R/W   xxxxxxxx xxxxxxxx   DRAM 0
-    400000-7FFFFF   R/W   xxxxxxxx xxxxxxxx   DRAM 1
-    F00000-F000FF   R/W   xxxxxxxx xxxxxxxx   Tom Internal Registers
-    F00400-F005FF   R/W   xxxxxxxx xxxxxxxx   CLUT - color lookup table A
-    F00600-F007FF   R/W   xxxxxxxx xxxxxxxx   CLUT - color lookup table B
-    F00800-F00D9F   R/W   xxxxxxxx xxxxxxxx   LBUF - line buffer A
-    F01000-F0159F   R/W   xxxxxxxx xxxxxxxx   LBUF - line buffer B
-    F01800-F01D9F   R/W   xxxxxxxx xxxxxxxx   LBUF - line buffer currently selected
-    F02000-F021FF   R/W   xxxxxxxx xxxxxxxx   GPU control registers
-    F02200-F022FF   R/W   xxxxxxxx xxxxxxxx   Blitter registers
-    F03000-F03FFF   R/W   xxxxxxxx xxxxxxxx   Local GPU RAM
-    F08800-F08D9F   R/W   xxxxxxxx xxxxxxxx   LBUF - 32-bit access to line buffer A
-    F09000-F0959F   R/W   xxxxxxxx xxxxxxxx   LBUF - 32-bit access to line buffer B
-    F09800-F09D9F   R/W   xxxxxxxx xxxxxxxx   LBUF - 32-bit access to line buffer currently selected
-    F0B000-F0BFFF   R/W   xxxxxxxx xxxxxxxx   32-bit access to local GPU RAM
-    F10000-F13FFF   R/W   xxxxxxxx xxxxxxxx   Jerry
-    F14000-F17FFF   R/W   xxxxxxxx xxxxxxxx   Joysticks and GPIO0-5
-    F18000-F1AFFF   R/W   xxxxxxxx xxxxxxxx   Jerry DSP
-    F1B000-F1CFFF   R/W   xxxxxxxx xxxxxxxx   Local DSP RAM
-    F1D000-F1DFFF   R     xxxxxxxx xxxxxxxx   Wavetable ROM
-    ------------------------------------------------------------
-
-***************************************************************************/
+/*
+ * Atari CoJag hardware
+ *
+ * driver by Aaron Giles
+ *
+ * Games supported:
+ *     * Area 51 (3 Sets)
+ *     * Maximum Force (2 Sets)
+ *     * Area 51/Maximum Force Duo (2 Sets)
+ *     * Vicious Circle
+ *     * Fishin' Frenzy
+ *     * Freeze
+ *
+ * To do:
+ *     * map out unused RAM per-game via MRA8_NOP/MWA8_NOP
+ *
+ * Note: There is believed to be a 68020 version of Maximum Force
+ *         (not confirmed or dumped)
+ *
+ * Area51/Maximum Force (c)1997 Atari Games
+ * Maximum Force
+ * A055451
+ *
+ * Components:
+ * sdt79r3041-20j
+ * Atari Jaguar CPU V1.0 6sc880hf106
+ * Atari Jaguar DSP V1.0 sc414201ft (has Motorolla logo)
+ * Altera epm7128elc84-15 marked A-21652
+ * VIA vt83c461 IDE controller
+ * Actel a1010b marked A-22096 near IDE and gun inputs
+ * Dallas ds1232s watchdog
+ * 52MHz osc near Altera PLCC
+ * 40MHz osc near 79R3041
+ * 14.318180MHz osc near Jag DSP
+ * 12x hm514260cj7 RAM (near Jaguar CPU/DSP)
+ * 4x  sdt71256 RAM (near Boot ROMs's)
+ * Atmel atf16v8b marked a-21647 (near Jag CPU)
+ * Altera ep22lc-10 marked A-21648 (near Jag DSP)
+ * ICT 22cv10aj marked A-21649 (near Jag CPU)
+ * ICT 22cv10aj marked A-21650 (near Jag CPU)
+ * ICT 22cv10aj marked A-21651 (near Jag CPU)
+ * tea6320t
+ * AKM ak4310vm
+ * tda1554q amplifier
+ * Microchip 28c16a-15 BRAM
+ *
+ * ROM's:
+ * 27c4001
+ * R3K MAX/A51 KIT
+ * LL
+ * (c)1997 Atari
+ * V 1.0
+ *
+ * 27c4001
+ * R3K MAX/A51 KIT
+ * LH
+ * (c)1997 Atari
+ * V 1.0
+ *
+ * 27c4001
+ * R3K MAX/A51 KIT
+ * HL
+ * (c)1997 Atari
+ * V 1.0
+ *
+ * 27c4001
+ * R3K MAX/A51 KIT
+ * HH
+ * (c)1997 Atari
+ * V 1.0
+ *
+ * Jumpers:
+ * jsp1 (1/2 connected= w/sub 2/3 connected= normal speaker)
+ * jsp2 (1/2 connected= w/sub 2/3 connected= normal speaker)
+ * jamaud (1/2 connected=stereo 2/3 connected=mono)
+ * jimpr (1/2 connected=hi video R impedance 2/3 connected=lo)
+ * jimpg (1/2 connected=hi video G impedance 2/3 connected=lo)
+ * jimpb (1/2 connected=hi video B impedance 2/3 connected=lo)
+ *
+ * Connectors:
+ * idea  standard IDE connector
+ * ideb laptop size IDE connector
+ * jgun1 8 pin gun input
+ * jgun2 8 pin gun input
+ * xtracoin 1 6 pin (coin3/4 bills?)
+ * jvupdn 3 pin (?)
+ * jsync 3 pin (?)
+ * JAMMA
+ * jspkr left/right/subwoofer output
+ * hdpower 4 pin PC power connector for HD
+ *
+ * Memory map (TBA)
+ *
+ * MAIN CPU
+ *
+ * 000000-3FFFFF   R/W   xxxxxxxx xxxxxxxx   DRAM 0
+ * 400000-7FFFFF   R/W   xxxxxxxx xxxxxxxx   DRAM 1
+ * F00000-F000FF   R/W   xxxxxxxx xxxxxxxx   Tom Internal Registers
+ * F00400-F005FF   R/W   xxxxxxxx xxxxxxxx   CLUT - color lookup table A
+ * F00600-F007FF   R/W   xxxxxxxx xxxxxxxx   CLUT - color lookup table B
+ * F00800-F00D9F   R/W   xxxxxxxx xxxxxxxx   LBUF - line buffer A
+ * F01000-F0159F   R/W   xxxxxxxx xxxxxxxx   LBUF - line buffer B
+ * F01800-F01D9F   R/W   xxxxxxxx xxxxxxxx   LBUF - line buffer currently selected
+ * F02000-F021FF   R/W   xxxxxxxx xxxxxxxx   GPU control registers
+ * F02200-F022FF   R/W   xxxxxxxx xxxxxxxx   Blitter registers
+ * F03000-F03FFF   R/W   xxxxxxxx xxxxxxxx   Local GPU RAM
+ * F08800-F08D9F   R/W   xxxxxxxx xxxxxxxx   LBUF - 32-bit access to line buffer A
+ * F09000-F0959F   R/W   xxxxxxxx xxxxxxxx   LBUF - 32-bit access to line buffer B
+ * F09800-F09D9F   R/W   xxxxxxxx xxxxxxxx   LBUF - 32-bit access to line buffer currently selected
+ * F0B000-F0BFFF   R/W   xxxxxxxx xxxxxxxx   32-bit access to local GPU RAM
+ * F10000-F13FFF   R/W   xxxxxxxx xxxxxxxx   Jerry
+ * F14000-F17FFF   R/W   xxxxxxxx xxxxxxxx   Joysticks and GPIO0-5
+ * F18000-F1AFFF   R/W   xxxxxxxx xxxxxxxx   Jerry DSP
+ * F1B000-F1CFFF   R/W   xxxxxxxx xxxxxxxx   Local DSP RAM
+ * F1D000-F1DFFF   R     xxxxxxxx xxxxxxxx   Wavetable ROM
+ */
 
 
 #include "driver.h"
@@ -137,12 +127,6 @@
 
 
 
-/*************************************
- *
- *  Global variables
- *
- *************************************/
-
 UINT32 *jaguar_shared_ram;
 UINT32 *jaguar_gpu_ram;
 UINT32 *jaguar_gpu_clut;
@@ -151,12 +135,6 @@ UINT32 *jaguar_wave_rom;
 UINT8 cojag_is_r3000;
 
 
-
-/*************************************
- *
- *  Local variables
- *
- *************************************/
 
 static UINT32 misc_control_data;
 static UINT8 eeprom_enable;
@@ -170,12 +148,6 @@ static struct ide_interface ide_intf =
 };
 
 
-
-/*************************************
- *
- *  Machine init
- *
- *************************************/
 
 static MACHINE_RESET( cojag )
 {
@@ -206,19 +178,15 @@ static MACHINE_RESET( cojag )
 
 
 
-/*************************************
- *
- *  Misc. control bits
- *
- *************************************/
-
 static READ32_HANDLER( misc_control_r )
 {
-	/*  D7    = board reset (low)
-        D6    = audio must & reset (high)
-        D5    = volume control data (invert on write)
-        D4    = volume control clock
-        D0    = shared memory select (0=XBUS) */
+	/*
+	 * D7    = board reset (low)
+	 * D6    = audio must & reset (high)
+	 * D5    = volume control data (invert on write)
+	 * D4    = volume control clock
+	 * D0    = shared memory select (0=XBUS)
+	 */
 
 	return misc_control_data ^ 0x20;
 }
@@ -228,11 +196,13 @@ static WRITE32_HANDLER( misc_control_w )
 {
 	logerror("%08X:misc_control_w(%02X)\n", activecpu_get_previouspc(), data);
 
-	/*  D7    = board reset (low)
-        D6    = audio must & reset (high)
-        D5    = volume control data (invert on write)
-        D4    = volume control clock
-        D0    = shared memory select (0=XBUS) */
+	/*
+	 * D7    = board reset (low)
+	 * D6    = audio must & reset (high)
+	 * D5    = volume control data (invert on write)
+	 * D4    = volume control clock
+	 * D0    = shared memory select (0=XBUS)
+	 */
 
 	/* handle resetting the DSPs */
 	if (!(data & 0x80))
@@ -253,12 +223,6 @@ static WRITE32_HANDLER( misc_control_w )
 
 
 
-/*************************************
- *
- *  32-bit access to the GPU
- *
- *************************************/
-
 static READ32_HANDLER( gpuctrl_r )
 {
 	return jaguargpu_ctrl_r(1, offset);
@@ -271,12 +235,6 @@ static WRITE32_HANDLER( gpuctrl_w )
 }
 
 
-
-/*************************************
- *
- *  32-bit access to the DSP
- *
- *************************************/
 
 static READ32_HANDLER( dspctrl_r )
 {
@@ -291,12 +249,6 @@ static WRITE32_HANDLER( dspctrl_w )
 
 
 
-/*************************************
- *
- *  Input ports
- *
- *************************************/
-
 static READ32_HANDLER( jamma_r )
 {
 	return readinputport(0) | (readinputport(1) << 16);
@@ -305,23 +257,19 @@ static READ32_HANDLER( jamma_r )
 
 static READ32_HANDLER( status_r )
 {
-	// D23-20 = /SER-4-1
-	// D19-16 = COINR4-1
-	// D7     = /VSYNCNEQ
-	// D6     = /S-TEST
-	// D5     = /VOLUMEUP
-	// D4     = /VOLUMEDOWN
-	// D3-D0  = ACTC4-1
+	/*
+	 * D23-20 = /SER-4-1
+	 * D19-16 = COINR4-1
+	 * D7     = /VSYNCNEQ
+	 * D6     = /S-TEST
+	 * D5     = /VOLUMEUP
+	 * D4     = /VOLUMEDOWN
+	 * D3-D0  = ACTC4-1
+	 */
 	return readinputport(2) | (readinputport(romboard ? 3 : 2) << 16);
 }
 
 
-
-/*************************************
- *
- *  Output ports
- *
- *************************************/
 
 static WRITE32_HANDLER( latch_w )
 {
@@ -331,12 +279,6 @@ static WRITE32_HANDLER( latch_w )
 }
 
 
-
-/*************************************
- *
- *  EEPROM access
- *
- *************************************/
 
 static READ32_HANDLER( eeprom_data_r )
 {
@@ -355,46 +297,38 @@ static WRITE32_HANDLER( eeprom_enable_w )
 
 static WRITE32_HANDLER( eeprom_data_w )
 {
-//  if (eeprom_enable)
 	{
 		if (cojag_is_r3000)
 			generic_nvram32[offset] = data & 0x000000ff;
 		else
 			generic_nvram32[offset] = data & 0xff000000;
 	}
-//  else
-//      logerror("%08X:error writing to disabled EEPROM\n", activecpu_get_previouspc());
+
 	eeprom_enable = 0;
 }
 
 
 
-/*************************************
- *
- *  GPU synchronization & speedup
- *
- *************************************/
-
 /*
-    Explanation:
-
-    The GPU generally sits in a tight loop waiting for the main CPU to store
-    a jump address into a specific memory location. This speedup is designed
-    to catch that loop, which looks like this:
-
-        load    (r28),r21
-        jump    (r21)
-        nop
-
-    When nothing is pending, the GPU keeps the address of the load instruction
-    at (r28) so that it loops back on itself. When the main CPU wants to execute
-    a command, it stores an alternate address to (r28).
-
-    Even if we don't optimize this case, we do need to detect when a command
-    is written to the GPU in order to improve synchronization until the GPU
-    has finished. To do this, we start a temporary high frequency timer and
-    run it until we get back to the spin loop.
-*/
+ * Explanation:
+ *
+ * The GPU generally sits in a tight loop waiting for the main CPU to store
+ * a jump address into a specific memory location. This speedup is designed
+ * to catch that loop, which looks like this:
+ *
+ *     load    (r28),r21
+ *     jump    (r21)
+ *     nop
+ *
+ * When nothing is pending, the GPU keeps the address of the load instruction
+ * at (r28) so that it loops back on itself. When the main CPU wants to execute
+ * a command, it stores an alternate address to (r28).
+ *
+ * Even if we don't optimize this case, we do need to detect when a command
+ * is written to the GPU in order to improve synchronization until the GPU
+ * has finished. To do this, we start a temporary high frequency timer and
+ * run it until we get back to the spin loop.
+ */
 
 static UINT32 *gpu_jump_address;
 static UINT8 gpu_command_pending;
@@ -444,22 +378,16 @@ static READ32_HANDLER( gpu_jump_r )
 
 
 
-/*************************************
- *
- *  Main CPU speedup (R3000 games)
- *
- *************************************/
-
 /*
-    Explanation:
-
-    Instead of sitting in a tight loop, the CPU will run the random number
-    generator over and over while waiting for an interrupt. In order to catch
-    that, we snoop the memory location it is polling, and see if it is read
-    at least 5 times in a row, each time less than 200 cycles apart. If so,
-    we assume it is spinning. Also, by waiting for 5 iterations, we let it
-    crank through some random numbers, just not several thousand every frame.
-*/
+ * Explanation:
+ *
+ * Instead of sitting in a tight loop, the CPU will run the random number
+ * generator over and over while waiting for an interrupt. In order to catch
+ * that, we snoop the memory location it is polling, and see if it is read
+ * at least 5 times in a row, each time less than 200 cycles apart. If so,
+ * we assume it is spinning. Also, by waiting for 5 iterations, we let it
+ * crank through some random numbers, just not several thousand every frame.
+ */
 
 #if ENABLE_SPEEDUP_HACKS
 
@@ -498,18 +426,12 @@ static READ32_HANDLER( cojagr3k_main_speedup_r )
 
 
 
-/*************************************
- *
- *  Main CPU speedup (Area 51)
- *
- *************************************/
-
 /*
-    Explanation:
-
-    Very similar to the R3000 code, except we need to verify that the value in
-    *main_speedup is actually 0.
-*/
+ * Explanation:
+ *
+ * Very similar to the R3000 code, except we need to verify that the value in
+ * *main_speedup is actually 0.
+ */
 
 #if ENABLE_SPEEDUP_HACKS
 
@@ -540,13 +462,12 @@ static WRITE32_HANDLER( area51_main_speedup_w )
 }
 
 
-/*
-    Explanation:
-
-    The Area 51/Maximum Force duo writes to a non-aligned address, so our check
-    against 0 must handle that explicitly.
-*/
-
+/**
+ * Explanation:
+ *
+ * The Area 51/Maximum Force duo writes to a non-aligned address, so our check
+ * against 0 must handle that explicitly.
+ */
 static WRITE32_HANDLER( area51mx_main_speedup_w )
 {
 	UINT32 curcycles = activecpu_gettotalcycles();
@@ -577,12 +498,6 @@ static WRITE32_HANDLER( area51mx_main_speedup_w )
 
 
 
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( r3000_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x04000000, 0x047fffff) AM_RAM AM_BASE(&jaguar_shared_ram) AM_SHARE(1)
 	AM_RANGE(0x04e00000, 0x04e003ff) AM_READWRITE(ide_controller32_0_r, ide_controller32_0_w)
@@ -592,17 +507,17 @@ static ADDRESS_MAP_START( r3000_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x04f02200, 0x04f022ff) AM_READWRITE(jaguar_blitter_r, jaguar_blitter_w)
 	AM_RANGE(0x04f03000, 0x04f03fff) AM_MIRROR(0x00008000) AM_RAM AM_BASE(&jaguar_gpu_ram) AM_SHARE(3)
 	AM_RANGE(0x04f10000, 0x04f103ff) AM_READWRITE(jaguar_jerry_regs32_r, jaguar_jerry_regs32_w)
-	AM_RANGE(0x04f16000, 0x04f1600b) AM_READ(cojag_gun_input_r)	// GPI02
-	AM_RANGE(0x04f17000, 0x04f17003) AM_READ(status_r)			// GPI03
-	AM_RANGE(0x04f17800, 0x04f17803) AM_WRITE(latch_w)	// GPI04
-	AM_RANGE(0x04f17c00, 0x04f17c03) AM_READ(jamma_r)			// GPI05
+	AM_RANGE(0x04f16000, 0x04f1600b) AM_READ(cojag_gun_input_r)	/* GPI02 */
+	AM_RANGE(0x04f17000, 0x04f17003) AM_READ(status_r)			/* GPI03 */
+	AM_RANGE(0x04f17800, 0x04f17803) AM_WRITE(latch_w)	/* GPI04 */
+	AM_RANGE(0x04f17c00, 0x04f17c03) AM_READ(jamma_r)			/* GPI05 */
 	AM_RANGE(0x04f1a100, 0x04f1a13f) AM_READWRITE(dspctrl_r, dspctrl_w)
 	AM_RANGE(0x04f1a140, 0x04f1a17f) AM_READWRITE(jaguar_serial_r, jaguar_serial_w)
 	AM_RANGE(0x04f1b000, 0x04f1cfff) AM_RAM AM_BASE(&jaguar_dsp_ram) AM_SHARE(4)
 
 	AM_RANGE(0x06000000, 0x06000003) AM_READWRITE(misc_control_r, misc_control_w)
 	AM_RANGE(0x10000000, 0x1007ffff) AM_RAM
-	AM_RANGE(0x12000000, 0x120fffff) AM_RAM		// tested in self-test only?
+	AM_RANGE(0x12000000, 0x120fffff) AM_RAM		/* tested in self-test only? */
 	AM_RANGE(0x14000004, 0x14000007) AM_WRITE(watchdog_reset32_w)
 	AM_RANGE(0x16000000, 0x16000003) AM_WRITE(eeprom_enable_w)
 	AM_RANGE(0x18000000, 0x18001fff) AM_READWRITE(eeprom_data_r, eeprom_data_w) AM_BASE(&generic_nvram32) AM_SIZE(&generic_nvram_size)
@@ -626,22 +541,16 @@ static ADDRESS_MAP_START( m68020_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0xf02200, 0xf022ff) AM_READWRITE(jaguar_blitter_r, jaguar_blitter_w)
 	AM_RANGE(0xf03000, 0xf03fff) AM_MIRROR(0x008000) AM_RAM AM_BASE(&jaguar_gpu_ram) AM_SHARE(3)
 	AM_RANGE(0xf10000, 0xf103ff) AM_READWRITE(jaguar_jerry_regs32_r, jaguar_jerry_regs32_w)
-	AM_RANGE(0xf16000, 0xf1600b) AM_READ(cojag_gun_input_r)	// GPI02
-	AM_RANGE(0xf17000, 0xf17003) AM_READ(status_r)			// GPI03
-//  AM_RANGE(0xf17800, 0xf17803) AM_WRITE(latch_w)  // GPI04
-	AM_RANGE(0xf17c00, 0xf17c03) AM_READ(jamma_r)			// GPI05
+	AM_RANGE(0xf16000, 0xf1600b) AM_READ(cojag_gun_input_r)	/* GPI02 */
+	AM_RANGE(0xf17000, 0xf17003) AM_READ(status_r)			/* GPI03 */
+/* AM_RANGE(0xf17800, 0xf17803) AM_WRITE(latch_w)  // GPI04 */
+	AM_RANGE(0xf17c00, 0xf17c03) AM_READ(jamma_r)			/* GPI05 */
 	AM_RANGE(0xf1a100, 0xf1a13f) AM_READWRITE(dspctrl_r, dspctrl_w)
 	AM_RANGE(0xf1a140, 0xf1a17f) AM_READWRITE(jaguar_serial_r, jaguar_serial_w)
 	AM_RANGE(0xf1b000, 0xf1cfff) AM_RAM AM_BASE(&jaguar_dsp_ram) AM_SHARE(4)
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  GPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( gpu_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x000000, 0x7fffff) AM_RAM AM_SHARE(1)
@@ -656,12 +565,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  DSP memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( dsp_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x000000, 0x7fffff) AM_RAM AM_SHARE(1)
 	AM_RANGE(0xf10000, 0xf103ff) AM_READWRITE(jaguar_jerry_regs32_r, jaguar_jerry_regs32_w)
@@ -672,12 +575,6 @@ static ADDRESS_MAP_START( dsp_map, ADDRESS_SPACE_PROGRAM, 32 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( area51 )
 	PORT_START
@@ -697,8 +594,8 @@ INPUT_PORTS_START( area51 )
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_COIN4 )
 	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_VOLUME_DOWN )
 	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_VOLUME_UP )
-	PORT_SERVICE( 0x0040, IP_ACTIVE_LOW )			// s-test
-	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_SPECIAL )	// vsyncneq
+	PORT_SERVICE( 0x0040, IP_ACTIVE_LOW )			/* s-test */
+	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_SPECIAL )	/* vsyncneq */
 	PORT_BIT( 0xff00, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START				/* fake analog X */
@@ -714,8 +611,8 @@ INPUT_PORTS_START( area51 )
 	PORT_BIT( 0xff, 0x80, IPT_LIGHTGUN_Y ) PORT_MINMAX(0,255) PORT_SENSITIVITY(70) PORT_KEYDELTA(10) PORT_PLAYER(2)
 
 	PORT_START				/* gun triggers */
-	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_SPECIAL )	// gun data valid
-	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_SPECIAL )	// gun data valid
+	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_SPECIAL )	/* gun data valid */
+	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_SPECIAL )	/* gun data valid */
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
 	PORT_BIT( 0xfff0, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -758,12 +655,12 @@ INPUT_PORTS_START( vcircle )
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_COIN4 )
 	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_VOLUME_DOWN )
 	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_VOLUME_UP )
-	PORT_SERVICE( 0x0040, IP_ACTIVE_LOW )			// s-test
-	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_SPECIAL )	// vsyncneq
+	PORT_SERVICE( 0x0040, IP_ACTIVE_LOW )			/* s-test */
+	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_SPECIAL )	/* vsyncneq */
 	PORT_BIT( 0xff00, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START
-	PORT_BIT( 0x000f, IP_ACTIVE_HIGH, IPT_SPECIAL )	// coin returns
+	PORT_BIT( 0x000f, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* coin returns */
 	PORT_BIT( 0x00f0, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0xff00, IP_ACTIVE_LOW, IPT_UNUSED )
 INPUT_PORTS_END
@@ -818,12 +715,6 @@ static INPUT_PORTS_START( fishfren )
 	PORT_START
 INPUT_PORTS_END
 
-
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
 
 static struct r3000_config config =
 {
@@ -940,15 +831,13 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
+/*
+ * ROM definition(s)
  *
- *  ROM definition(s)
- *
- *  Date Information comes from either
- *   ROM labels or from the Self-Test
- *   as "Main"
- *
- *************************************/
+ * Date Information comes from either
+ *  ROM labels or from the Self-Test
+ *  as "Main"
+ */
 
 ROM_START( area51t ) /* 68020 based, Area51 Time Warner License  Date: Nov 15, 1995 */
 	ROM_REGION32_BE( 0x200000, REGION_USER1, 0 )	/* 2MB for 68020 code */
@@ -1103,12 +992,6 @@ ROM_START( freezeat )
 	ROM_LOAD64_BYTE( "fish_eng.07-00", 0x800007, 0x100000, CRC(13fa20ad) SHA1(0a04fdea025109c0e604ef2a6d58cfb3adce9bd1) )
 ROM_END
 
-
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
 
 static READ32_HANDLER( romboard_ide_r )
 {
@@ -1268,12 +1151,6 @@ static DRIVER_INIT( vcircle )
 }
 
 
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME( 1996, area51,   0,        r3knarrow, area51,   area51,   ROT0, "Atari Games", "Area 51 (R3000)", 0 )
 GAME( 1995, area51t,  area51,   cojag68k,  area51,   area51a,  ROT0, "Time Warner", "Area 51 (Time Warner License)", 0 )

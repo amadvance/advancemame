@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert
-/***************************************************************************
-
-    machine/pci.h
-
-    PCI bus
-
-***************************************************************************/
+/*
+ * PCI bus
+ */
 
 #ifndef PCI_H
 #define PCI_H

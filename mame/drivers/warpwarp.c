@@ -1,133 +1,127 @@
 // license:BSD-3-Clause
 // copyright-holders:Chris Hardy
-/***************************************************************************
-
-Namco early 8080-based games
-
-All these games run on the same hardware design, with minor differences.
-
-Gee Bee was the very first videogame released by Namco, and runs on a b&w board.
-The year after, the design was upgraded to add color and a second sound channel;
-however, the b&w board was not abandoned, and more games were written for it with
-the only difference of a larger gfx ROM (losing the ability to choose full or half
-brightness for each character).
-
-
-
-Gee Bee memory map
-Navarone, Kaitei, SOS are the same but CGROM is twice as large
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
--000xxxxxxxxxxxx R   xxxxxxxx ROM2/ROM0 program ROM
--001xxxxxxxxxxxx R   xxxxxxxx ROM1      program ROM
--010--xxxxxxxxxx R/W xxxxxxxx VRAM      tile code
--011--xxxxxxxxxx R   xxxxxxxx CGROM     Character Generator ROM
--100----xxxxxxxx R/W xxxxxxxx RAM       work RAM
--101----------00*R   --xxxxxx SW READ 0 switch inputs bank #1 (coins, buttons)
--101----------01*R   --xxxxxx SW READ 1 switch inputs bank #2 (optional, only kaitei uses it)
--101----------10*R   --xxxxxx SW READ 2 dip switches
--101----------11*R   xxxxxxxx VOL READ  paddle input (digital joystick is hacked in for the other games)
--110----------00*  W xxxxxxxx BHD       ball horizontal position
--110----------01*  W xxxxxxxx BVD       ball vertical position
--110----------10*  W -------- n.c.
--110----------11*  W ----xxxx SOUND     select frequency and wave shape for sound
--111---------000*  W -------x LAMP 1    player 1 start lamp
--111---------001*  W -------x LAMP 2    player 2 start lamp
--111---------010*  W -------x LAMP 3    serve lamp
--111---------011*  W -------x COUNTER   coin counter
--111---------100*  W -------x LOCK OUT COIL  coin lock out
--111---------101*  W -------x BGW       invert CGROM data
--111---------110*  W -------x BALL ON   ball enable
--111---------111*  W -------x INV       screen flip
-
-* = usually accessed using the in/out instructions
-
-Bomb Bee / Cutie Q memory map
-Warp Warp is the same but A13 and A15 are swapped to make space for more program ROM.
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
--00xxxxxxxxxxxxx R   xxxxxxxx ROM       program ROM
--01---xxxxxxxxxx R/W xxxxxxxx RAM       work RAM
--10-00xxxxxxxxxx R/W xxxxxxxx V-RAM 1   tile code
--10-01xxxxxxxxxx R/W xxxxxxxx V-RAM 2   tile color
--10-1xxxxxxxxxxx R   xxxxxxxx CGROM     Character Generator ROM
--11-------00-xxx R   -------x SW READ   switch inputs (coins, buttons)
--11-------01---- R   xxxxxxxx VOL READ  paddle input (digital joystick is hacked in for warpwarp)
--11-------10-xxx R   -------x DIP SW 1  dip switches bank #1
--11-------11-xxx R   -------x DIP SW 2  dip switches bank #2 (optional, not used by any game)
--11-------00--00   W xxxxxxxx BHD       ball horizontal position
--11-------00--01   W xxxxxxxx BVD       ball vertical position
--11-------00--10   W ----xxxx SOUND     select frequency and wave shape for sound channel #1
--11-------00--11   W --------    WATCH DOG RESET
--11-------01----   W --xxxxxx MUSIC 1   sound channel #2 frequency
--11-------10----   W --xxxxxx MUSIC 2   sound channel #2 shape
--11-------11-000   W -------x LAMP 1    player 1 start lamp
--11-------11-001   W -------x LAMP 2    player 2 start lamp
--11-------11-010   W -------x LAMP 3    serve lamp (not used by warp warp)
--11-------11-011   W -------x n.c.
--11-------11-100   W -------x LOCK OUT  coin lock out
--11-------11-101   W -------x COUNTER   coin counter
--11-------11-110   W -------x BALL ON   ball enable + irq enable
--11-------11-111   W -------x INV       screen flip
-
-
-Notes:
-- Warp Warp Easter egg:
-  - enter service mode
-  - keep B1 pressed and enter the following sequence:
-    2xR 6xD L 4xU
-  (c) 1981 NAMCO LTD. will be added at the bottom of the screen.
-
-- In the pinball games, there isn't a player 2 "serve" button - both players use
-  the same input. I think this is correct behaviour, because there is nothing in
-  the schematics suggesting otherwise (while there is a provision to switch from
-  one paddle to the other). The Bomb Bee flyer shows that the cocktail cabinet
-  did have one serve button per player, but I guess they were just wired together
-  on the same input.
-
-- The ball size changes from game to game. I have determined what I believe are
-  the correct sizes by checking how the games handle the ball position in
-  cocktail mode (the ball isn't automatically flipped by the hardware).
-
-- kaitein and kaitei are intriguing. The game is more or less the same, but the
-  code is radically different, and the gfx ROMs are arranged differently.
-  kaitein is by Namco and kaitei is by "K'K-TOKKI". kaitein does a ROM/RAM
-  test on startup, while kaitei jumps straight into the game. kaitein is
-  locked in cocktail mode, while kaitei has support for a cabinet dip
-  switch. The title screen in kaitein is nice and polished, while in kaitei
-  it's confused, with fishes going over the text. There are several other
-  differences.
-  The code in kaitei is longer (0x1800 bytes vs. just 0x1000 in kaitein) and
-  less efficient, while kaitein has some clever space optimizations.
-
-  Kaitei (and SOS) is developed by Kazuharu Yoshioka of K.K.Tokki (Universal Tokki).
-  Namco acquired license for these games.
-
-- The coin counter doesn't work in kaitei. This might be the expected behaviour.
-
-- sos does a "coffee break" every 2000 points, showing a girl. The first times,
-  she wears a bikini. If the "nudity" switch is on, after 6000 points she's
-  topless and every 10000 points she's nude.
-
-- The only difference between 'warpwarpr' and 'warpwarpr2' is the copyright
-  string on the first screen (when the scores are displayed) :
-  * 'warpwarpr' : "(c) 1981 ROCK-OLA MFG.CORP."  (text stored at 0x33ff to 0x3417)
-  * 'warpwarp2' : "(c) 1981 ROCK-OLA MFG.CO."    (text stored at 0x33ff to 0x3415)
-  Note that the checksum at 0x37ff (used for checking ROM at 0x3000 to 0x37ff)
-  is different of course.
-
-- warpwarpr doesn't have an explicit Namco copyright notice, but in the default
-  high score table the names are NNN AAA MMM CCC OOO. warpwarp doesn't have an
-  high score table at all.
-
-
-TODO:
-- I arbitrarily assigned a uniform blue overlay to sos. I don't know how it's
-  supposed to be. navarone, kaitein and kaitei are missing the overlay too.
-
-***************************************************************************/
+/*
+ * Namco early 8080-based games
+ *
+ * All these games run on the same hardware design, with minor differences.
+ *
+ * Gee Bee was the very first videogame released by Namco, and runs on a b&w board.
+ * The year after, the design was upgraded to add color and a second sound channel;
+ * however, the b&w board was not abandoned, and more games were written for it with
+ * the only difference of a larger gfx ROM (losing the ability to choose full or half
+ * brightness for each character).
+ *
+ * Gee Bee memory map
+ * Navarone, Kaitei, SOS are the same but CGROM is twice as large
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * -000xxxxxxxxxxxx R   xxxxxxxx ROM2/ROM0 program ROM
+ * -001xxxxxxxxxxxx R   xxxxxxxx ROM1      program ROM
+ * -010--xxxxxxxxxx R/W xxxxxxxx VRAM      tile code
+ * -011--xxxxxxxxxx R   xxxxxxxx CGROM     Character Generator ROM
+ * -100----xxxxxxxx R/W xxxxxxxx RAM       work RAM
+ * -101----------00*R   --xxxxxx SW READ 0 switch inputs bank #1 (coins, buttons)
+ * -101----------01*R   --xxxxxx SW READ 1 switch inputs bank #2 (optional, only kaitei uses it)
+ * -101----------10*R   --xxxxxx SW READ 2 dip switches
+ * -101----------11*R   xxxxxxxx VOL READ  paddle input (digital joystick is hacked in for the other games)
+ * -110----------00*  W xxxxxxxx BHD       ball horizontal position
+ * -110----------01*  W xxxxxxxx BVD       ball vertical position
+ * -110----------10*  W -------- n.c.
+ * -110----------11*  W ----xxxx SOUND     select frequency and wave shape for sound
+ * -111---------000*  W -------x LAMP 1    player 1 start lamp
+ * -111---------001*  W -------x LAMP 2    player 2 start lamp
+ * -111---------010*  W -------x LAMP 3    serve lamp
+ * -111---------011*  W -------x COUNTER   coin counter
+ * -111---------100*  W -------x LOCK OUT COIL  coin lock out
+ * -111---------101*  W -------x BGW       invert CGROM data
+ * -111---------110*  W -------x BALL ON   ball enable
+ * -111---------111*  W -------x INV       screen flip
+ *
+ * * = usually accessed using the in/out instructions
+ *
+ * Bomb Bee / Cutie Q memory map
+ * Warp Warp is the same but A13 and A15 are swapped to make space for more program ROM.
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * -00xxxxxxxxxxxxx R   xxxxxxxx ROM       program ROM
+ * -01---xxxxxxxxxx R/W xxxxxxxx RAM       work RAM
+ * -10-00xxxxxxxxxx R/W xxxxxxxx V-RAM 1   tile code
+ * -10-01xxxxxxxxxx R/W xxxxxxxx V-RAM 2   tile color
+ * -10-1xxxxxxxxxxx R   xxxxxxxx CGROM     Character Generator ROM
+ * -11-------00-xxx R   -------x SW READ   switch inputs (coins, buttons)
+ * -11-------01---- R   xxxxxxxx VOL READ  paddle input (digital joystick is hacked in for warpwarp)
+ * -11-------10-xxx R   -------x DIP SW 1  dip switches bank #1
+ * -11-------11-xxx R   -------x DIP SW 2  dip switches bank #2 (optional, not used by any game)
+ * -11-------00--00   W xxxxxxxx BHD       ball horizontal position
+ * -11-------00--01   W xxxxxxxx BVD       ball vertical position
+ * -11-------00--10   W ----xxxx SOUND     select frequency and wave shape for sound channel #1
+ * -11-------00--11   W --------    WATCH DOG RESET
+ * -11-------01----   W --xxxxxx MUSIC 1   sound channel #2 frequency
+ * -11-------10----   W --xxxxxx MUSIC 2   sound channel #2 shape
+ * -11-------11-000   W -------x LAMP 1    player 1 start lamp
+ * -11-------11-001   W -------x LAMP 2    player 2 start lamp
+ * -11-------11-010   W -------x LAMP 3    serve lamp (not used by warp warp)
+ * -11-------11-011   W -------x n.c.
+ * -11-------11-100   W -------x LOCK OUT  coin lock out
+ * -11-------11-101   W -------x COUNTER   coin counter
+ * -11-------11-110   W -------x BALL ON   ball enable + irq enable
+ * -11-------11-111   W -------x INV       screen flip
+ *
+ * Notes:
+ * - Warp Warp Easter egg:
+ *   - enter service mode
+ *   - keep B1 pressed and enter the following sequence:
+ *     2xR 6xD L 4xU
+ *   (c) 1981 NAMCO LTD. will be added at the bottom of the screen.
+ *
+ * - In the pinball games, there isn't a player 2 "serve" button - both players use
+ *   the same input. I think this is correct behaviour, because there is nothing in
+ *   the schematics suggesting otherwise (while there is a provision to switch from
+ *   one paddle to the other). The Bomb Bee flyer shows that the cocktail cabinet
+ *   did have one serve button per player, but I guess they were just wired together
+ *   on the same input.
+ *
+ * - The ball size changes from game to game. I have determined what I believe are
+ *   the correct sizes by checking how the games handle the ball position in
+ *   cocktail mode (the ball isn't automatically flipped by the hardware).
+ *
+ * - kaitein and kaitei are intriguing. The game is more or less the same, but the
+ *   code is radically different, and the gfx ROMs are arranged differently.
+ *   kaitein is by Namco and kaitei is by "K'K-TOKKI". kaitein does a ROM/RAM
+ *   test on startup, while kaitei jumps straight into the game. kaitein is
+ *   locked in cocktail mode, while kaitei has support for a cabinet dip
+ *   switch. The title screen in kaitein is nice and polished, while in kaitei
+ *   it's confused, with fishes going over the text. There are several other
+ *   differences.
+ *   The code in kaitei is longer (0x1800 bytes vs. just 0x1000 in kaitein) and
+ *   less efficient, while kaitein has some clever space optimizations.
+ *
+ *   Kaitei (and SOS) is developed by Kazuharu Yoshioka of K.K.Tokki (Universal Tokki).
+ *   Namco acquired license for these games.
+ *
+ * - The coin counter doesn't work in kaitei. This might be the expected behaviour.
+ *
+ * - sos does a "coffee break" every 2000 points, showing a girl. The first times,
+ *   she wears a bikini. If the "nudity" switch is on, after 6000 points she's
+ *   topless and every 10000 points she's nude.
+ *
+ * - The only difference between 'warpwarpr' and 'warpwarpr2' is the copyright
+ *   string on the first screen (when the scores are displayed) :
+ *   * 'warpwarpr' : "(c) 1981 ROCK-OLA MFG.CORP."  (text stored at 0x33ff to 0x3417)
+ *   * 'warpwarp2' : "(c) 1981 ROCK-OLA MFG.CO."    (text stored at 0x33ff to 0x3415)
+ *   Note that the checksum at 0x37ff (used for checking ROM at 0x3000 to 0x37ff)
+ *   is different of course.
+ *
+ * - warpwarpr doesn't have an explicit Namco copyright notice, but in the default
+ *   high score table the names are NNN AAA MMM CCC OOO. warpwarp doesn't have an
+ *   high score table at all.
+ *
+ * TODO:
+ * - I arbitrarily assigned a uniform blue overlay to sos. I don't know how it's
+ *   supposed to be. navarone, kaitein and kaitei are missing the overlay too.
+ */
 
 #include "driver.h"
 #include "artwork.h"
@@ -162,12 +156,6 @@ WRITE8_HANDLER( warpwarp_music1_w );
 WRITE8_HANDLER( warpwarp_music2_w );
 void *warpwarp_sh_start(int clock, const struct CustomSound_interface *config);
 
-
-/*******************************************************
- *
- * Gee Bee overlay
- *
- *******************************************************/
 
 #define PINK1	MAKE_ARGB(0x04,0xa0,0x00,0xe0)
 #define PINK2 	MAKE_ARGB(0x04,0xe0,0x00,0xf0)
@@ -208,7 +196,7 @@ READ8_HANDLER( geebee_in_r )
 	res = readinputport(offset);
 	if (offset == 3)
 	{
-		res = readinputport(3 + (flip_screen & 1));	// read player 2 input in cocktail mode
+		res = readinputport(3 + (flip_screen & 1));	/* read player 2 input in cocktail mode */
 		if (handle_joystick)
 		{
 			/* map digital two-way joystick to two fixed VOLIN values */
@@ -275,19 +263,25 @@ WRITE8_HANDLER( geebee_out7_w )
 }
 
 
-/* Read Switch Inputs */
+/**
+ * Read Switch Inputs
+ */
 static READ8_HANDLER( warpwarp_sw_r )
 {
 	return (readinputport(0) >> (offset & 7)) & 1;
 }
 
-/* Read Dipswitches */
+/**
+ * Read Dipswitches
+ */
 static READ8_HANDLER( warpwarp_dsw1_r )
 {
 	return (readinputport(1) >> (offset & 7)) & 1;
 }
 
-/* Read mux Controller Inputs */
+/**
+ * Read mux Controller Inputs
+ */
 static READ8_HANDLER( warpwarp_vol_r )
 {
 	int res;
@@ -467,7 +461,7 @@ INPUT_PORTS_START( geebee )
 	PORT_START_TAG("VOLIN")
 	PORT_BIT( 0xff, 0x58, IPT_PADDLE ) PORT_MINMAX(0x10,0xa0) PORT_SENSITIVITY(30) PORT_KEYDELTA(15) PORT_CENTERDELTA(0) PORT_REVERSE
 
-	PORT_START_TAG("VOLINC") //Cocktail
+	PORT_START_TAG("VOLINC") /* Cocktail */
 	PORT_BIT( 0xff, 0x58, IPT_PADDLE ) PORT_MINMAX(0x10,0xa0) PORT_SENSITIVITY(30) PORT_KEYDELTA(15) PORT_CENTERDELTA(0) PORT_REVERSE PORT_COCKTAIL
 INPUT_PORTS_END
 
@@ -507,7 +501,7 @@ INPUT_PORTS_START( geebeeb )
 	PORT_START_TAG("VOLIN")
 	PORT_BIT( 0xff, 0x58, IPT_PADDLE ) PORT_MINMAX(0x10,0xa0) PORT_SENSITIVITY(30) PORT_KEYDELTA(15) PORT_CENTERDELTA(0) PORT_REVERSE
 
-	PORT_START_TAG("VOLINC") //Cocktail
+	PORT_START_TAG("VOLINC") /* Cocktail */
 	PORT_BIT( 0xff, 0x58, IPT_PADDLE ) PORT_MINMAX(0x10,0xa0) PORT_SENSITIVITY(30) PORT_KEYDELTA(15) PORT_CENTERDELTA(0) PORT_REVERSE PORT_COCKTAIL
 INPUT_PORTS_END
 
@@ -598,7 +592,7 @@ INPUT_PORTS_START( kaitei )
 	PORT_BIT( 0x01, IP_ACTIVE_LOW,	IPT_COIN1 )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW,	IPT_START1 )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW,	IPT_START2 )
-	PORT_BIT( 0xf2, 0xa0, IPT_UNKNOWN )	// game verifies these bits and freezes if they don't match
+	PORT_BIT( 0xf2, 0xa0, IPT_UNKNOWN )	/* game verifies these bits and freezes if they don't match */
 
 	PORT_START_TAG("SW1")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW,	IPT_JOYSTICK_RIGHT )
@@ -607,7 +601,7 @@ INPUT_PORTS_START( kaitei )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW,	IPT_JOYSTICK_RIGHT ) PORT_COCKTAIL
 	PORT_BIT( 0x10, IP_ACTIVE_LOW,	IPT_JOYSTICK_LEFT ) PORT_COCKTAIL
 	PORT_BIT( 0x20, IP_ACTIVE_LOW,	IPT_BUTTON1 ) PORT_COCKTAIL
-	PORT_BIT( 0xc0, 0x80, IPT_UNKNOWN )	// game verifies these two bits and freezes if they don't match
+	PORT_BIT( 0xc0, 0x80, IPT_UNKNOWN )	/* game verifies these two bits and freezes if they don't match */
 
 	PORT_START_TAG("DSW2")
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Cabinet ) )
@@ -626,15 +620,15 @@ INPUT_PORTS_START( kaitei )
 	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(	0x20, DEF_STR( On ) )
-	PORT_BIT( 0xc0, 0x80, IPT_UNKNOWN )	// game verifies these two bits and freezes if they don't match
+	PORT_BIT( 0xc0, 0x80, IPT_UNKNOWN )	/* game verifies these two bits and freezes if they don't match */
 
 	PORT_START_TAG("VOLIN1")
 	PORT_BIT( 0x3f, 0x00, IPT_UNKNOWN )
-	PORT_BIT( 0xc0, 0x80, IPT_UNKNOWN )	// game verifies these two bits and freezes if they don't match
+	PORT_BIT( 0xc0, 0x80, IPT_UNKNOWN )	/* game verifies these two bits and freezes if they don't match */
 
 	PORT_START_TAG("VOLIN2")
 	PORT_BIT( 0x3f, 0x00, IPT_UNKNOWN )
-	PORT_BIT( 0xc0, 0x80, IPT_UNKNOWN )	// game verifies these two bits and freezes if they don't match
+	PORT_BIT( 0xc0, 0x80, IPT_UNKNOWN )	/* game verifies these two bits and freezes if they don't match */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( sos )
@@ -700,12 +694,12 @@ INPUT_PORTS_START( bombbee )
 	PORT_DIPNAME( 0x0c, 0x00, DEF_STR( Lives ) )
 	PORT_DIPSETTING(	0x00, "3" )
 	PORT_DIPSETTING(	0x04, "4" )
-//  PORT_DIPSETTING(    0x08, "4" )             // duplicated setting
+/* PORT_DIPSETTING(    0x08, "4" )             // duplicated setting */
 	PORT_DIPSETTING(	0x0c, "5" )
 	PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unused ) )
 	PORT_DIPSETTING(	0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(	0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0xe0, 0x00, "Replay" )		// awards 1 credit
+	PORT_DIPNAME( 0xe0, 0x00, "Replay" )		/* awards 1 credit */
 	PORT_DIPSETTING(	0x00, "50000" )
 	PORT_DIPSETTING(	0x20, "60000" )
 	PORT_DIPSETTING(	0x40, "70000" )
@@ -744,7 +738,7 @@ INPUT_PORTS_START( cutieq )
 	PORT_DIPNAME( 0x0c, 0x00, DEF_STR( Lives ) )
 	PORT_DIPSETTING(	0x00, "3" )
 	PORT_DIPSETTING(	0x04, "4" )
-//  PORT_DIPSETTING(    0x08, "4" )             // duplicated setting
+/* PORT_DIPSETTING(    0x08, "4" )             // duplicated setting */
 	PORT_DIPSETTING(	0x0c, "5" )
 	PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unused ) )
 	PORT_DIPSETTING(	0x10, DEF_STR( Off ) )
@@ -796,13 +790,14 @@ INPUT_PORTS_START( warpwarp )
 	PORT_DIPSETTING(	0x10, "10000 40000" )
 	PORT_DIPSETTING(	0x20, "15000 60000" )
 	PORT_DIPSETTING(	0x30, DEF_STR( None ) )
-	/* Bonus Lives when "Lives" Dip Switch is set to "5"
-    PORT_DIPNAME( 0x30, 0x00, DEF_STR( Bonus_Life ) )
-    PORT_DIPSETTING(    0x00, "30000" )
-    PORT_DIPSETTING(    0x10, "40000" )
-    PORT_DIPSETTING(    0x20, "60000" )
-    PORT_DIPSETTING(    0x30, DEF_STR( None ) )
-    */
+	/*
+	 * Bonus Lives when "Lives" Dip Switch is set to "5"
+	 * PORT_DIPNAME( 0x30, 0x00, DEF_STR( Bonus_Life ) )
+	 * PORT_DIPSETTING(    0x00, "30000" )
+	 * PORT_DIPSETTING(    0x10, "40000" )
+	 * PORT_DIPSETTING(    0x20, "60000" )
+	 * PORT_DIPSETTING(    0x30, DEF_STR( None ) )
+	 */
 	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(	0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(	0x00, DEF_STR( On ) )
@@ -855,13 +850,14 @@ INPUT_PORTS_START( warpwarpr )
 	PORT_DIPSETTING(	0x10, "10000 40000" )
 	PORT_DIPSETTING(	0x20, "15000 60000" )
 	PORT_DIPSETTING(	0x30, DEF_STR( None ) )
-	/* Bonus Lives when "Lives" Dip Switch is set to "5"
-    PORT_DIPNAME( 0x30, 0x00, DEF_STR( Bonus_Life ) )
-    PORT_DIPSETTING(    0x00, "30000" )
-    PORT_DIPSETTING(    0x10, "40000" )
-    PORT_DIPSETTING(    0x20, "60000" )
-    PORT_DIPSETTING(    0x30, DEF_STR( None ) )
-    */
+	/*
+	 * Bonus Lives when "Lives" Dip Switch is set to "5"
+	 * PORT_DIPNAME( 0x30, 0x00, DEF_STR( Bonus_Life ) )
+	 * PORT_DIPSETTING(    0x00, "30000" )
+	 * PORT_DIPSETTING(    0x10, "40000" )
+	 * PORT_DIPSETTING(    0x20, "60000" )
+	 * PORT_DIPSETTING(    0x30, DEF_STR( None ) )
+	 */
 	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(	0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(	0x00, DEF_STR( On ) )
@@ -1019,12 +1015,6 @@ static MACHINE_DRIVER_START( warpwarp )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( geebee )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
 	ROM_LOAD( "geebee.1k",    0x0000, 0x1000, CRC(8a5577e0) SHA1(356d33e19c6b4f519816ee4b65ff9b59d6c1b565) )
@@ -1135,8 +1125,10 @@ static DRIVER_INIT( geebee )
 	geebee_lockout = 1;
 
 	artwork_set_overlay(geebee_overlay);
-	// turn off overlay in cocktail mode; this assumes that the cabinet dip switch
-	// is bit 0 of input port 2
+	/*
+	 * turn off overlay in cocktail mode; this assumes that the cabinet dip switch
+	 * is bit 0 of input port 2
+	 */
 	geebee_handleoverlay = 1;
 
 	warpwarp_ball_sizex = 4;

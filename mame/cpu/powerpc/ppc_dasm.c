@@ -1,8 +1,6 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
 /*
- * disasm.c
- *
  * PowerPC 603e disassembler.
  *
  * When possible, invalid forms of instructions are checked for. To the best
@@ -10,7 +8,8 @@
  * not sure whether any other kinds of instructions need checking.
  */
 
-/* Originally written by Bart Trzynadlowski for Supermodel project
+/*
+ * Originally written by Bart Trzynadlowski for Supermodel project
  *
  * PowerPC 403 opcodes and MAME conversion by Ville Linde
  */
@@ -119,72 +118,70 @@
 
 enum
 {
-    F_NONE,         // <no operands>
-    F_LI,           // LI*4+PC if AA=0 else LI*4
-    F_BCx,          // BO, BI, target_addr  used only by BCx
-    F_RT_RA_0_SIMM, // rT, rA|0, SIMM       rA|0 means if rA == 0, print 0
-    F_ADDIS,        // rT, rA, SIMM (printed as unsigned)   only used by ADDIS
-    F_RT_RA_SIMM,   // rT, rA, SIMM
-    F_RA_RT_UIMM,   // rA, rT, UIMM
-    F_CMP_SIMM,     // crfD, L, A, SIMM
-    F_CMP_UIMM,     // crfD, L, A, UIMM
-    F_RT_RA_0_RB,   // rT, rA|0, rB
-    F_RT_RA_RB,     // rT, rA, rB
-    F_RT_D_RA_0,    // rT, d(rA|0)
-    F_RT_D_RA,      // rT, d(rA)
-    F_RA_RT_RB,     // rA, rT, rB
-    F_FRT_D_RA_0,   // frT, d(RA|0)
-    F_FRT_D_RA,     // frT, d(RA)
-    F_FRT_RA_0_RB,  // frT, rA|0, rB
-    F_FRT_RA_RB,    // frT, rA, rB
-    F_TWI,          // TO, rA, SIMM         only used by TWI instruction
-    F_CMP,          // crfD, L, rA, rB
-    F_RA_RT,        // rA, rT
-    F_RA_0_RB,      // rA|0, rB
-    F_FRT_FRB,      // frT, frB
-    F_FCMP,         // crfD, frA, frB
-    F_CRFD_CRFS,    // crfD, crfS
-    F_MCRXR,        // crfD                 only used by MCRXR
-    F_RT,           // rT
-    F_MFSR,         // rT, SR               only used by MFSR
-    F_MTSR,         // SR, rT               only used by MTSR
-    F_MFFSx,        // frT                  only used by MFFSx
-    F_FCRBD,        // crbD                 FPSCR[crbD]
-    F_MTFSFIx,      // crfD, IMM            only used by MTFSFIx
-    F_RB,           // rB
-    F_TW,           // TO, rA, rB           only used by TW
-    F_RT_RA_0_NB,   // rT, rA|0, NB         print 32 if NB == 0
-    F_SRAWIx,       // rA, rT, SH           only used by SRAWIx
-    F_BO_BI,        // BO, BI
-    F_CRBD_CRBA_CRBB,   // crbD, crbA, crbB
-    F_RT_SPR,       // rT, SPR              and TBR
-    F_MTSPR,        // SPR, rT              only used by MTSPR
-    F_MTCRF,        // CRM, rT              only used by MTCRF
-    F_MTFSFx,       // FM, frB              only used by MTFSFx
-	F_RT_DCR,		// rT, DCR
-	F_MTDCR,		// DCR, rT
-    F_RT_RA,        // rT, rA
-    F_FRT_FRA_FRC_FRB,  // frT, frA, frC, frB
-    F_FRT_FRA_FRB,  // frT, frA, frB
-    F_FRT_FRA_FRC,  // frT, frA, frC
-    F_RA_RT_SH_MB_ME,   // rA, rT, SH, MB, ME
-    F_RLWNMx,       // rT, rA, rB, MB, ME   only used by RLWNMx
-    F_RT_RB,        // rT, rB
+    F_NONE,         /* <no operands> */
+    F_LI,           /* LI*4+PC if AA=0 else LI*4 */
+    F_BCx,          /* BO, BI, target_addr  used only by BCx */
+    F_RT_RA_0_SIMM, /* rT, rA|0, SIMM       rA|0 means if rA == 0, print 0 */
+    F_ADDIS,        /* rT, rA, SIMM (printed as unsigned)   only used by ADDIS */
+    F_RT_RA_SIMM,   /* rT, rA, SIMM */
+    F_RA_RT_UIMM,   /* rA, rT, UIMM */
+    F_CMP_SIMM,     /* crfD, L, A, SIMM */
+    F_CMP_UIMM,     /* crfD, L, A, UIMM */
+    F_RT_RA_0_RB,   /* rT, rA|0, rB */
+    F_RT_RA_RB,     /* rT, rA, rB */
+    F_RT_D_RA_0,    /* rT, d(rA|0) */
+    F_RT_D_RA,      /* rT, d(rA) */
+    F_RA_RT_RB,     /* rA, rT, rB */
+    F_FRT_D_RA_0,   /* frT, d(RA|0) */
+    F_FRT_D_RA,     /* frT, d(RA) */
+    F_FRT_RA_0_RB,  /* frT, rA|0, rB */
+    F_FRT_RA_RB,    /* frT, rA, rB */
+    F_TWI,          /* TO, rA, SIMM         only used by TWI instruction */
+    F_CMP,          /* crfD, L, rA, rB */
+    F_RA_RT,        /* rA, rT */
+    F_RA_0_RB,      /* rA|0, rB */
+    F_FRT_FRB,      /* frT, frB */
+    F_FCMP,         /* crfD, frA, frB */
+    F_CRFD_CRFS,    /* crfD, crfS */
+    F_MCRXR,        /* crfD                 only used by MCRXR */
+    F_RT,           /* rT */
+    F_MFSR,         /* rT, SR               only used by MFSR */
+    F_MTSR,         /* SR, rT               only used by MTSR */
+    F_MFFSx,        /* frT                  only used by MFFSx */
+    F_FCRBD,        /* crbD                 FPSCR[crbD] */
+    F_MTFSFIx,      /* crfD, IMM            only used by MTFSFIx */
+    F_RB,           /* rB */
+    F_TW,           /* TO, rA, rB           only used by TW */
+    F_RT_RA_0_NB,   /* rT, rA|0, NB         print 32 if NB == 0 */
+    F_SRAWIx,       /* rA, rT, SH           only used by SRAWIx */
+    F_BO_BI,        /* BO, BI */
+    F_CRBD_CRBA_CRBB,   /* crbD, crbA, crbB */
+    F_RT_SPR,       /* rT, SPR              and TBR */
+    F_MTSPR,        /* SPR, rT              only used by MTSPR */
+    F_MTCRF,        /* CRM, rT              only used by MTCRF */
+    F_MTFSFx,       /* FM, frB              only used by MTFSFx */
+	F_RT_DCR,		/* rT, DCR */
+	F_MTDCR,		/* DCR, rT */
+    F_RT_RA,        /* rT, rA */
+    F_FRT_FRA_FRC_FRB,  /* frT, frA, frC, frB */
+    F_FRT_FRA_FRB,  /* frT, frA, frB */
+    F_FRT_FRA_FRC,  /* frT, frA, frC */
+    F_RA_RT_SH_MB_ME,   /* rA, rT, SH, MB, ME */
+    F_RLWNMx,       /* rT, rA, rB, MB, ME   only used by RLWNMx */
+    F_RT_RB,        /* rT, rB */
 };
 
-/*
- * Flags
- */
+/* Flags */
 
-#define FL_OE           (1 << 0)    // if there is an OE field
-#define FL_RC           (1 << 1)    // if there is an RC field
-#define FL_LK           (1 << 2)    // if there is an LK field
-#define FL_AA           (1 << 3)    // if there is an AA field
-#define FL_CHECK_RA_RT  (1 << 4)    // assert rA!=0 and rA!=rT
-#define FL_CHECK_RA     (1 << 5)    // assert rA!=0
-#define FL_CHECK_LSWI   (1 << 6)    // specific check for LSWI validity
-#define FL_CHECK_LSWX   (1 << 7)    // specific check for LSWX validity
-#define FL_SO			(1 << 8)	// use DASMFLAG_STEP_OUT
+#define FL_OE           (1 << 0)    /* if there is an OE field */
+#define FL_RC           (1 << 1)    /* if there is an RC field */
+#define FL_LK           (1 << 2)    /* if there is an LK field */
+#define FL_AA           (1 << 3)    /* if there is an AA field */
+#define FL_CHECK_RA_RT  (1 << 4)    /* assert rA!=0 and rA!=rT */
+#define FL_CHECK_RA     (1 << 5)    /* assert rA!=0 */
+#define FL_CHECK_LSWI   (1 << 6)    /* specific check for LSWI validity */
+#define FL_CHECK_LSWX   (1 << 7)    /* specific check for LSWX validity */
+#define FL_SO			(1 << 8)	/* use DASMFLAG_STEP_OUT */
 
 
 /*
@@ -195,12 +192,12 @@ enum
 
 typedef struct
 {
-	char	mnem[32];	// mnemonic
-	UINT32	match;		// bit pattern of instruction after it has been masked
-	UINT32	mask;		// mask of variable fields (AND with ~mask to compare w/
-						// bit pattern to determine a match)
-	int	format;			// operand format
-	int	flags;			// flags
+	char	mnem[32];	/* mnemonic */
+	UINT32	match;		/* bit pattern of instruction after it has been masked */
+	UINT32	mask;		/* mask of variable fields (AND with ~mask to compare w/ */
+						/* bit pattern to determine a match) */
+	int	format;			/* operand format */
+	int	flags;			/* flags */
 } IDESCR;
 
 /*
@@ -411,9 +408,7 @@ static IDESCR itab[] =
     { "xori",   D_OP(26),           M_RT|M_RA|M_UIMM,           F_RA_RT_UIMM,   0           },
     { "xoris",  D_OP(27),           M_RT|M_RA|M_UIMM,           F_RA_RT_UIMM,   0           },
 
-    /*
-     * PowerPC 603e/EC603e-specific instructions
-     */
+    /* PowerPC 603e/EC603e-specific instructions */
 
     { "tlbld",  D_OP(31)|D_XO(978), M_RB,                       F_RB,           0           },
     { "tlbli",  D_OP(31)|D_XO(1010),M_RB,                       F_RB,           0           }
@@ -428,27 +423,20 @@ static IDESCR itab[] =
 static char crbit[][4] = { "lt", "gt", "eq", "so" };
 
 
-/*
- * SPR():
- *
+/**
  * Decode the SPR (or TBR) field and append the register name to dest. If
  * no name is associated with the field value, the value itself is printed.
  */
-
 static void SPR(char *dest, int spr_field)
 {
     int spr;
 
-    /*
-     * Construct the SPR number -- SPR field is 2 5-bit fields
-     */
+    /* Construct the SPR number -- SPR field is 2 5-bit fields */
 
     spr = (spr_field >> 5) & 0x1f;
     spr |= (spr_field & 0x1f) << 5;
 
-    /*
-     * Append the SPR name to the destination string using strcat()
-     */
+    /* Append the SPR name to the destination string using strcat() */
 
 	switch (spr)
 	{
@@ -483,19 +471,17 @@ static void SPR(char *dest, int spr_field)
 		case 541:	strcat(dest, "dbat2l");	break;
 		case 542:	strcat(dest, "dbat3u");	break;
 		case 543:	strcat(dest, "dbat3l");	break;
-		case 1013:	strcat(dest, "dabr");	break;  // unsupported on 603e/EC603e
+		case 1013:	strcat(dest, "dabr");	break;  /* unsupported on 603e/EC603e */
 
 		/*
-         * Some PowerPC implementations may implement MFTB and MFSPR identically,
-         * therefore TBR registers are also decoded here
-         */
+		 * Some PowerPC implementations may implement MFTB and MFSPR identically,
+		 * therefore TBR registers are also decoded here
+		 */
 
 		case 268:	strcat(dest, "tbl");	break;
 		case 269:	strcat(dest, "tbu");	break;
 
-		/*
-         * PowerPC 603e/EC603e-specific registers
-         */
+		/* PowerPC 603e/EC603e-specific registers */
 
 		case 1008:	strcat(dest, "hid0");	break;
 		case 1009:	strcat(dest, "hid1");	break;
@@ -516,16 +502,12 @@ static void DCR(char *dest, int dcr_field)
 {
     int dcr;
 
-    /*
-     * Construct the DCR number -- DCR field is 2 5-bit fields
-     */
+    /* Construct the DCR number -- DCR field is 2 5-bit fields */
 
     dcr = (dcr_field >> 5) & 0x1f;
     dcr |= (dcr_field & 0x1f) << 5;
 
-    /*
-     * Append the DCR name to the destination string using strcat()
-     */
+    /* Append the DCR name to the destination string using strcat() */
 
 	switch (dcr)
 	{
@@ -577,21 +559,18 @@ static void DCR(char *dest, int dcr_field)
 }
 
 
-/*
- * DecodeSigned16():
- *
+/**
  * Predecodes the SIMM field for us. If do_unsigned, it is printed as an
  * unsigned 16-bit integer.
  */
-
 static void DecodeSigned16(char *outbuf, UINT32 op, int do_unsigned)
 {
 	INT16 s;
 
 	s = G_SIMM(op);
-	if (do_unsigned)    // sign extend to unsigned 32-bits
+	if (do_unsigned)    /* sign extend to unsigned 32-bits */
 		sprintf(outbuf, "0x%04X", (UINT32) s);
-	else                // print as signed 16 bits
+	else                /* print as signed 16 bits */
 	{
 		if (s < 0)
 		{
@@ -603,12 +582,9 @@ static void DecodeSigned16(char *outbuf, UINT32 op, int do_unsigned)
 	}
 }
 
-/*
- * Mask():
- *
+/**
  * Generate a mask from bit MB through ME (PPC-style backwards bit numbering.)
  */
-
 static UINT32 Mask(int mb, int me)
 {
 	UINT32	i, mask;
@@ -636,28 +612,25 @@ static UINT32 Mask(int mb, int me)
  * the instruction failed.
  */
 
-/*
- * Simplified():
- *
+/**
  * Handles all simplified instruction forms. Returns 1 if one was decoded,
  * otherwise 0 to indicate disassembly should carry on as normal.
  */
-
 static int Simplified(UINT32 op, UINT32 vpc, char *signed16, char *mnem, char *oprs)
 {
 	UINT32  value, disp;
 
-	value = G_SIMM(op); // value is fully sign-extended SIMM field
+	value = G_SIMM(op); /* value is fully sign-extended SIMM field */
 	if (value & 0x8000)
 		value |= 0xffff0000;
 
 	if (op == (D_OP(24)|D_RT(0)|D_RA(0)|D_UIMM(0)))
-		strcat(mnem, "nop");        // ori r0,r0,0 -> nop
+		strcat(mnem, "nop");        /* ori r0,r0,0 -> nop */
 	else if ((op & ~(M_RT|M_RA|M_RB|M_RC)) == (D_OP(31)|D_XO(444)))
 	{
 		if (G_RT(op) == G_RB(op))
 		{
-			strcat(mnem, "mr");     // orx rA,rT,rT -> mrx rA,rT
+			strcat(mnem, "mr");     /* orx rA,rT,rT -> mrx rA,rT */
 			if (op & M_RC)  strcat(mnem, ".");
 			sprintf(oprs, "r%d,r%d", G_RA(op), G_RT(op));
 		}
@@ -668,7 +641,7 @@ static int Simplified(UINT32 op, UINT32 vpc, char *signed16, char *mnem, char *o
 	{
 		if (G_RT(op) == G_RB(op))
 		{
-			strcat(mnem, "not");    // nor rA,rT,rT -> not rA,rT
+			strcat(mnem, "not");    /* nor rA,rT,rT -> not rA,rT */
 			if (op & M_RC)  strcat(mnem, ".");
 			sprintf(oprs, "r%d,r%d", G_RA(op), G_RT(op));
 		}
@@ -679,7 +652,7 @@ static int Simplified(UINT32 op, UINT32 vpc, char *signed16, char *mnem, char *o
 	{
 		if (G_RA(op) == 0)
 		{
-			strcat(mnem, "li");     // addi rT,0,value -> li rT,value
+			strcat(mnem, "li");     /* addi rT,0,value -> li rT,value */
 			sprintf(oprs, "r%d,0x%08X", G_RT(op), value);
 		}
 		else
@@ -689,47 +662,47 @@ static int Simplified(UINT32 op, UINT32 vpc, char *signed16, char *mnem, char *o
 	{
 		if (G_RA(op) == 0)
 		{
-			strcat(mnem, "li"); // addis rT,0,value -> li rT,(value<<16)
+			strcat(mnem, "li"); /* addis rT,0,value -> li rT,(value<<16) */
 			sprintf(oprs, "r%d,0x%08X", G_RT(op), value << 16);
 		}
 		else
 		{
-			strcat(mnem, "addi");   // addis rT,rA,SIMM -> addi rT,rA,SIMM<<16
+			strcat(mnem, "addi");   /* addis rT,rA,SIMM -> addi rT,rA,SIMM<<16 */
 			sprintf(oprs, "r%d,r%d,0x%08X", G_RT(op), G_RA(op), value << 16);
 		}
 	}
 	else if ((op & ~(M_RT|M_RA|M_UIMM)) == D_OP(29))
 	{
-		strcat(mnem, "andi.");  // andis. rA,rT,UIMM -> andi. rA,rT,UIMM<<16
+		strcat(mnem, "andi.");  /* andis. rA,rT,UIMM -> andi. rA,rT,UIMM<<16 */
 		sprintf(oprs, "r%d,r%d,0x%08X", G_RA(op), G_RT(op), G_UIMM(op) << 16);
 	}
 	else if ((op & ~(M_RT|M_RA|M_UIMM)) == D_OP(25))
 	{
-		strcat(mnem, "ori");    // oris rA,rT,UIMM -> ori rA,rT,UIMM<<16
+		strcat(mnem, "ori");    /* oris rA,rT,UIMM -> ori rA,rT,UIMM<<16 */
 		sprintf(oprs, "r%d,r%d,0x%08X", G_RA(op), G_RT(op), G_UIMM(op) << 16);
 	}
 	else if ((op & ~(M_RT|M_RA|M_UIMM)) == D_OP(27))
 	{
-		strcat(mnem, "xori");   // xoris rA,rT,UIMM -> xori rA,rT,UIMM<<16
+		strcat(mnem, "xori");   /* xoris rA,rT,UIMM -> xori rA,rT,UIMM<<16 */
 		sprintf(oprs, "r%d,r%d,0x%08X", G_RA(op), G_RT(op), G_UIMM(op) << 16);
 	}
 	else if ((op & ~(M_RT|M_RA|M_SH|M_MB|M_ME|M_RC)) == D_OP(20))
 	{
 		value = Mask(G_MB(op), G_ME(op));
-		strcat(mnem, "rlwimi"); // rlwimi[.] rA,rT,SH,MB,ME -> rlwimi[.] rA,rT,SH,MASK
+		strcat(mnem, "rlwimi"); /* rlwimi[.] rA,rT,SH,MB,ME -> rlwimi[.] rA,rT,SH,MASK */
 		if (op & M_RC) strcat(mnem, ".");
 		sprintf(oprs, "r%d,r%d,%d,0x%08X", G_RA(op), G_RT(op), G_SH(op), value);
 	}
 	else if ((op & ~(M_RT|M_RA|M_SH|M_MB|M_ME|M_RC)) == D_OP(21))
 	{
 		value = Mask(G_MB(op), G_ME(op));
-		if (G_SH(op) == 0)      // rlwinm[.] rA,rT,0,MB,ME -> and[.] rA,rT,MASK
+		if (G_SH(op) == 0)      /* rlwinm[.] rA,rT,0,MB,ME -> and[.] rA,rT,MASK */
 		{
 			strcat(mnem, "and");
 			if (op & M_RC) strcat(mnem, ".");
 			sprintf(oprs, "r%d,r%d,0x%08X", G_RA(op), G_RT(op), value);
 		}
-		else                    // rlwinm[.] rA,rT,SH,MASK
+		else                    /* rlwinm[.] rA,rT,SH,MASK */
 		{
 			strcat(mnem, "rlwinm");
 			if (op & M_RC) strcat(mnem, ".");
@@ -739,7 +712,7 @@ static int Simplified(UINT32 op, UINT32 vpc, char *signed16, char *mnem, char *o
 	else if ((op & ~(M_RT|M_RA|M_RB|M_MB|M_ME|M_RC)) == D_OP(23))
 	{
 		value = Mask(G_MB(op), G_ME(op));
-		strcat(mnem, "rlwnm");  // rlwnm[.] rA,rT,SH,MB,ME -> rlwnm[.] rA,rT,SH,MASK
+		strcat(mnem, "rlwnm");  /* rlwnm[.] rA,rT,SH,MB,ME -> rlwnm[.] rA,rT,SH,MASK */
 		if (op & M_RC) strcat(mnem, ".");
 		sprintf(oprs, "r%d,r%d,r%d,0x%08X", G_RA(op), G_RT(op), G_RB(op), value);
 	}
@@ -751,7 +724,7 @@ static int Simplified(UINT32 op, UINT32 vpc, char *signed16, char *mnem, char *o
 
 		switch (G_BO(op))
 		{
-			case 0x04:  // branch if condition is false
+			case 0x04:  /* branch if condition is false */
 			case 0x05:
 			case 0x06:
 			case 0x07:
@@ -787,7 +760,7 @@ static int Simplified(UINT32 op, UINT32 vpc, char *signed16, char *mnem, char *o
 		sprintf(oprs, "r%d,r%d,r%d", G_RT(op), G_RB(op), G_RA(op));
 	}
 	else
-		return 0;   // no match
+		return 0;   /* no match */
 
 	return 1;
 }
@@ -801,18 +774,14 @@ offs_t ppc_dasm_one(char *buffer, UINT32 pc, UINT32 op)
 	char oprs[200];
 	offs_t flags = DASMFLAG_SUPPORTED;
 
-	mnem[0] = '\0'; // so we can use strcat()
+	mnem[0] = '\0'; /* so we can use strcat() */
 	oprs[0] = '\0';
 
-	/*
-     * Decode signed 16-bit fields (SIMM and d) to spare us the work later
-     */
+	/* Decode signed 16-bit fields (SIMM and d) to spare us the work later */
 
 	DecodeSigned16(signed16, op, 0);
 
-	/*
-     * Try simplified forms first, then real instructions
-     */
+	/* Try simplified forms first, then real instructions */
 
 	if( Simplified(op, pc, signed16, mnem, oprs) ) {
 		buffer += sprintf(buffer, "%s", mnem);
@@ -823,17 +792,13 @@ offs_t ppc_dasm_one(char *buffer, UINT32 pc, UINT32 op)
 		return 4 | flags;
 	}
 
-	/*
-     * Search for the instruction in the list and print it if there's a match
-     */
+	/* Search for the instruction in the list and print it if there's a match */
 
 	for (i = 0; i < sizeof(itab) / sizeof(IDESCR); i++)
 	{
-		if ((op & ~itab[i].mask) == itab[i].match)  // check for match
+		if ((op & ~itab[i].mask) == itab[i].match)  /* check for match */
 		{
-			/*
-             * Base mnemonic followed be O, ., L, A
-             */
+			/* Base mnemonic followed be O, ., L, A */
 
 			strcat(mnem, itab[i].mnem);
 			if (itab[i].flags & FL_OE)  if (op & M_OE) strcat(mnem, "o");
@@ -841,9 +806,7 @@ offs_t ppc_dasm_one(char *buffer, UINT32 pc, UINT32 op)
 			if (itab[i].flags & FL_LK)  if (op & M_LK) strcat(mnem, "l");
 			if (itab[i].flags & FL_AA)  if (op & M_AA) strcat(mnem, "a");
 
-			/*
-             * Print operands
-             */
+			/* Print operands */
 
 			switch (itab[i].format)
 			{
@@ -883,7 +846,7 @@ offs_t ppc_dasm_one(char *buffer, UINT32 pc, UINT32 op)
 
 			case F_LI:
 				disp = G_LI(op) * 4;
-				if (disp & 0x02000000)	// sign extend
+				if (disp & 0x02000000)	/* sign extend */
 					disp |= 0xfc000000;
 				sprintf(oprs, "0x%08X", disp + ((op & M_AA) ? 0 : pc));
 				break;
@@ -893,14 +856,14 @@ offs_t ppc_dasm_one(char *buffer, UINT32 pc, UINT32 op)
 				if (disp & 0x00008000)
 					disp |= 0xffff0000;
 
-				if (G_BO(op) & 0x10)	// BI is ignored (don't print CR bit)
+				if (G_BO(op) & 0x10)	/* BI is ignored (don't print CR bit) */
 					sprintf(oprs, "0x%02X,%d,0x%08X", G_BO(op), G_BI(op), disp + ((op & M_AA) ? 0 : pc));
-				else					// BI gives us the condition bit
+				else					/* BI gives us the condition bit */
 					sprintf(oprs, "0x%02X,cr%d[%s],0x%08X", G_BO(op), G_BI(op) / 4, crbit[G_BI(op) & 3], disp + ((op & M_AA) ? 0 : pc));
 				break;
 
 			case F_BO_BI:
-				if (G_BO(op) & 0x10)	// BI is ignored (don't print CR bit)
+				if (G_BO(op) & 0x10)	/* BI is ignored (don't print CR bit) */
 					sprintf(oprs, "0x%02X,%d", G_BO(op), G_BI(op));
 				else
 					sprintf(oprs, "0x%02X,cr%d[%s]", G_BO(op), G_BI(op) / 4, crbit[G_BI(op) & 3]);

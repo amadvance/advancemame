@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari, Couriersud
-/***************************************************************************
-
-    vidhrdw.c
-
-    Functions to emulate the video hardware of the machine.
-
-This file is also used by scregg.c
-
-***************************************************************************/
+/*
+ *     vidhrdw.c
+ *
+ *     Functions to emulate the video hardware of the machine.
+ *
+ * This file is also used by scregg.c
+ */
 
 #include "driver.h"
 
@@ -29,22 +27,20 @@ static unsigned char *dirtybuffer2 = 0;
 static mame_bitmap *background_bitmap;
 static int lnc_sound_interrupt_enabled = 0;
 
-/***************************************************************************
-
-    Burger Time doesn't have a color PROM. It uses RAM to dynamically
-    create the palette.
-    The palette RAM is connected to the RGB output this way:
-
-    bit 7 -- 15 kohm resistor  -- BLUE (inverted)
-          -- 33 kohm resistor  -- BLUE (inverted)
-          -- 15 kohm resistor  -- GREEN (inverted)
-          -- 33 kohm resistor  -- GREEN (inverted)
-          -- 47 kohm resistor  -- GREEN (inverted)
-          -- 15 kohm resistor  -- RED (inverted)
-          -- 33 kohm resistor  -- RED (inverted)
-    bit 0 -- 47 kohm resistor  -- RED (inverted)
-
-***************************************************************************/
+/**
+ * Burger Time doesn't have a color PROM. It uses RAM to dynamically
+ * create the palette.
+ * The palette RAM is connected to the RGB output this way:
+ *
+ * bit 7 -- 15 kohm resistor  -- BLUE (inverted)
+ *       -- 33 kohm resistor  -- BLUE (inverted)
+ *       -- 15 kohm resistor  -- GREEN (inverted)
+ *       -- 33 kohm resistor  -- GREEN (inverted)
+ *       -- 47 kohm resistor  -- GREEN (inverted)
+ *       -- 15 kohm resistor  -- RED (inverted)
+ *       -- 33 kohm resistor  -- RED (inverted)
+ * bit 0 -- 47 kohm resistor  -- RED (inverted)
+ */
 PALETTE_INIT( btime )
 {
 	int i;
@@ -78,22 +74,20 @@ PALETTE_INIT( btime )
 	}
 }
 
-/***************************************************************************
-
-    Convert the color PROMs into a more useable format.
-
-    The PROM is connected to the RGB output this way:
-
-    bit 7 -- 47 kohm resistor  -- RED
-          -- 33 kohm resistor  -- RED
-          -- 15 kohm resistor  -- RED
-          -- 47 kohm resistor  -- GREEN
-          -- 33 kohm resistor  -- GREEN
-          -- 15 kohm resistor  -- GREEN
-          -- 33 kohm resistor  -- BLUE
-    bit 0 -- 15 kohm resistor  -- BLUE
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * The PROM is connected to the RGB output this way:
+ *
+ * bit 7 -- 47 kohm resistor  -- RED
+ *       -- 33 kohm resistor  -- RED
+ *       -- 15 kohm resistor  -- RED
+ *       -- 47 kohm resistor  -- GREEN
+ *       -- 33 kohm resistor  -- GREEN
+ *       -- 15 kohm resistor  -- GREEN
+ *       -- 33 kohm resistor  -- BLUE
+ * bit 0 -- 15 kohm resistor  -- BLUE
+ */
 PALETTE_INIT( lnc )
 {
 	int i;
@@ -130,11 +124,9 @@ MACHINE_RESET( lnc )
 }
 
 
-/***************************************************************************
-
-Start the video hardware emulation.
-
-***************************************************************************/
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( bnj )
 {
     if (video_start_generic() != 0)
@@ -267,7 +259,7 @@ WRITE8_HANDLER( bnj_background_w )
 
 WRITE8_HANDLER( bnj_scroll1_w )
 {
-    // Dirty screen if background is being turned off
+    /* Dirty screen if background is being turned off */
     if (bnj_scroll1 && !data)
     {
 		set_vh_global_attribute(NULL,0);
@@ -283,11 +275,13 @@ WRITE8_HANDLER( bnj_scroll2_w )
 
 WRITE8_HANDLER( zoar_video_control_w )
 {
-    // Zoar video control
-    //
-    // Bit 0-2 = Unknown (always 0). Marked as MCOL on schematics
-    // Bit 3-4 = Palette
-    // Bit 7   = Flip Screen
+    /*
+     * Zoar video control
+     *
+     * Bit 0-2 = Unknown (always 0). Marked as MCOL on schematics
+     * Bit 3-4 = Palette
+     * Bit 7   = Flip Screen
+     */
 
 	set_vh_global_attribute(&btime_palette, (data & 0x30) >> 3);
 	flip_screen_set(data & 0x80);
@@ -295,10 +289,12 @@ WRITE8_HANDLER( zoar_video_control_w )
 
 WRITE8_HANDLER( btime_video_control_w )
 {
-    // Btime video control
-    //
-    // Bit 0   = Flip screen
-    // Bit 1-7 = Unknown
+    /*
+     * Btime video control
+     *
+     * Bit 0   = Flip screen
+     * Bit 1-7 = Unknown
+     */
 
 	flip_screen_set(data & 0x01);
 }
@@ -321,8 +317,10 @@ WRITE8_HANDLER( bnj_video_control_w )
 
 WRITE8_HANDLER( lnc_video_control_w )
 {
-    // I have a feeling that this only works by coincidence. I couldn't
-    // figure out how NMI's are disabled by the sound processor
+    /*
+     * I have a feeling that this only works by coincidence. I couldn't
+     * figure out how NMI's are disabled by the sound processor
+     */
     lnc_sound_interrupt_enabled = data & 0x08;
 
     bnj_video_control_w(offset, data & 0x01);
@@ -346,13 +344,11 @@ INTERRUPT_GEN( lnc_sound_interrupt )
 }
 
 
-/***************************************************************************
-
-Draw the game screen in the given mame_bitmap.
-Do NOT call osd_update_display() from this function, it will be called by
-the main emulation engine.
-
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 static void drawchars(mame_bitmap *bitmap, int transparency, int color, int priority)
 {
     int offs;
@@ -431,7 +427,7 @@ static void drawsprites(mame_bitmap *bitmap, int color,
 
         sy += (flip_screen ? -256 : 256);
 
-        // Wrap around
+        /* Wrap around */
         drawgfx(bitmap,Machine->gfx[1],
                 sprite_ram[offs + interleave],
                 color,
@@ -448,12 +444,12 @@ static void drawbackground(mame_bitmap *bitmap, unsigned char* tilemap)
 
     int scroll = -(bnj_scroll2 | ((bnj_scroll1 & 0x03) << 8));
 
-    // One extra iteration for wrap around
+    /* One extra iteration for wrap around */
     for (i = 0; i < 5; i++, scroll += 256)
     {
         int tileoffset = tilemap[i & 3] * 0x100;
 
-        // Skip if this title is completely off the screen
+        /* Skip if this title is completely off the screen */
         if (scroll > 256)  break;
         if (scroll < -256) continue;
 
@@ -537,7 +533,7 @@ VIDEO_UPDATE( btime )
     {
         int i, start;
 
-        // Generate tile map
+        /* Generate tile map */
         static unsigned char btime_tilemap[4];
 
         if (flip_screen)
@@ -629,8 +625,8 @@ VIDEO_UPDATE( bnj )
     }
 
     /*
-     *  For each character in the background RAM, check if it has been
-     *  modified since last time and update it accordingly.
+     * For each character in the background RAM, check if it has been
+     * modified since last time and update it accordingly.
      */
     if (bnj_scroll1)
     {
@@ -668,8 +664,10 @@ VIDEO_UPDATE( bnj )
             scroll = 767-scroll;
         copyscrollbitmap (bitmap, background_bitmap, 1, &scroll, 0, 0, &Machine->visible_area,TRANSPARENCY_NONE, 0);
 
-        /* copy the low priority characters followed by the sprites
-           then the high priority characters */
+        /*
+         * copy the low priority characters followed by the sprites
+         * then the high priority characters
+         */
         drawchars(bitmap, TRANSPARENCY_PEN, 0, 1);
         drawsprites(bitmap, 0, 0, 0, videoram, 0x20);
         drawchars(bitmap, TRANSPARENCY_PEN, 0, 0);
@@ -695,8 +693,8 @@ VIDEO_UPDATE( cookrace )
         memset(dirtybuffer,1,videoram_size);
 
     /*
-     *  For each character in the background RAM, check if it has been
-     *  modified since last time and update it accordingly.
+     * For each character in the background RAM, check if it has been
+     * modified since last time and update it accordingly.
      */
     for (offs = bnj_backgroundram_size-1; offs >=0; offs--)
     {

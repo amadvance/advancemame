@@ -58,7 +58,7 @@ static mame_timer *gamecom_clock_timer = NULL;
 GAMECOM_DMA gamecom_dma;
 GAMECOM_TIMER gamecom_timer[2];
 
-//int gamecom_timer_limit[8] = { 2/2, 1024/2, 2048/2, 4096/2, 8192/2, 16384/2, 32768/2, 65536/2 };
+/* int gamecom_timer_limit[8] = { 2/2, 1024/2, 2048/2, 4096/2, 8192/2, 16384/2, 32768/2, 65536/2 }; */
 int gamecom_timer_limit[8] = { 2, 1024, 2048, 4096, 8192, 16384, 32768, 65536 };
 
 void gamecom_dma_init(void);
@@ -284,8 +284,7 @@ READ8_HANDLER( gamecom_internal_r )
 	case SM8521_P3C:	return cpunum_get_reg( 0, SM8500_P3C );
 	case SM8521_TM0D:	return gamecom_timer[0].counter;
 	case SM8521_TM1D:	return gamecom_timer[1].counter;
-//	case SM8521_CLKT:	/* bit 0-5 read only, 6-7 read/write */
-//			return ( internal_registers[offset] & 0xC0 ) | ( clock_timer_val & 0x3F );
+/* return ( internal_registers[offset] & 0xC0 ) | ( clock_timer_val & 0x3F ); */
 
 	/* Reserved addresses */
 	case SM8521_18: case SM8521_1B:
@@ -302,8 +301,10 @@ READ8_HANDLER( gamecom_internal_r )
 	return internal_registers[offset];
 }
 
-/* The manual is not conclusive as to which bit of the DMVP register (offset 0x3D) determines
-   which page for source or destination is used */
+/**
+ * The manual is not conclusive as to which bit of the DMVP register (offset 0x3D) determines
+ * which page for source or destination is used
+ */
 void gamecom_dma_init(void) {
 	if ( gamecom_dma.decrement_x || gamecom_dma.decrement_y ) {
 		logerror( "TODO: Decrement-x and decrement-y are not supported yet\n" );
@@ -369,9 +370,10 @@ void gamecom_dma_init(void) {
 	gamecom_dma.state_count = 0;
 }
 
-/* For now the increment/decrement-x and increment/decrement-y parts are NOT supported.
-   Their usage is also not explained properly in the manuals. Guess we'll have to wait
-   for them to show up in some rom images...
+/**
+ * For now the increment/decrement-x and increment/decrement-y parts are NOT supported.
+ * Their usage is also not explained properly in the manuals. Guess we'll have to wait
+ * for them to show up in some rom images...
  */
 void gamecom_handle_dma( int cycles ) {
 	unsigned y_count, x_count;

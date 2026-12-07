@@ -1,17 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-   Crude Buster Video emulation - Bryan McPhail, mish@tendril.co.uk
-
-***************************************************************************/
+/*
+ * Crude Buster Video emulation - Bryan McPhail, mish@tendril.co.uk
+ */
 
 #include "driver.h"
 #include "deco16ic.h"
 
 static int twocrude_pri;
-
-/******************************************************************************/
 
 static int bank_callback(const int bank)
 {
@@ -37,8 +33,6 @@ VIDEO_START( twocrude )
 	return 0;
 }
 
-/******************************************************************************/
-
 static void update_24bitcol(int offset)
 {
 	UINT8 r,g,b; /* The highest palette value seems to be 0x8e */
@@ -62,14 +56,10 @@ WRITE16_HANDLER( twocrude_palette_24bit_b_w )
 	update_24bitcol(offset);
 }
 
-/******************************************************************************/
-
 void twocrude_pri_w(int pri)
 {
 	twocrude_pri=pri;
 }
-
-/******************************************************************************/
 
 static void twocrude_drawsprites(mame_bitmap *bitmap, const rectangle *cliprect, int pri)
 {
@@ -138,8 +128,6 @@ static void twocrude_drawsprites(mame_bitmap *bitmap, const rectangle *cliprect,
 		}
 	}
 }
-
-/******************************************************************************/
 
 VIDEO_UPDATE( twocrude )
 {

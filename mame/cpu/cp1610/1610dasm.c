@@ -12,7 +12,7 @@ unsigned DasmCP1610(char *buffer, unsigned pc)
 	UINT16 subop;
 	UINT16 ea, ea1, ea2;
 	unsigned size = 1;
-//	const char *sym, *sym2;
+/* const char *sym, *sym2; */
 
     switch( op )
 	{
@@ -144,7 +144,7 @@ unsigned DasmCP1610(char *buffer, unsigned pc)
 		ea = ((ea1<<8)&0xfc00) + (ea2&0x3ff);
 		if ((ea1&0x300) == 0x300)
 		{
-			//?? set direct address
+			/* ?? set direct address */
 			switch(ea1 & 0x03)
 			{
 				case 0:
@@ -163,7 +163,7 @@ unsigned DasmCP1610(char *buffer, unsigned pc)
 		}
 		else
 		{
-			//?? set R?, return address
+			/* ?? set R?, return address */
 			switch(ea1 & 0x03)
 			{
 				case 0:
@@ -248,7 +248,7 @@ unsigned DasmCP1610(char *buffer, unsigned pc)
 		break;
 	case 0x034: /* 0 000 110 100 */
 	case 0x035: /* 0 000 110 101 */
-        sprintf(buffer, "NOP (%01d)",op&0x1); //???
+        sprintf(buffer, "NOP (%01d)",op&0x1); /* ??? */
         break;
 	case 0x036: /* 0 000 110 110 */
 	case 0x037: /* 0 000 110 111 */

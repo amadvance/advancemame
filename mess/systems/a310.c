@@ -1,13 +1,12 @@
 // license:LGPL-2.1+
 // copyright-holders:Angelo Salese, R. Belmont, Juergen Buchmueller
-/******************************************************************************
- *	Archimedes 310
+/*
+ * Archimedes 310
  *
- *	system driver
+ * system driver
  *
- *	Juergen Buchmueller <pullmoll@t-online.de>, Jul 2000
- *
- *****************************************************************************/
+ * Juergen Buchmueller <pullmoll@t-online.de>, Jul 2000
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -63,7 +62,9 @@ static VIDEO_UPDATE( a310 )
 
 
 /* R Nabet : no idea what this is supposed to do */
-/* NPW 4-Feb-2004 - This appears to be a 32 bit dirtybuffer update */
+/**
+ * NPW 4-Feb-2004 - This appears to be a 32 bit dirtybuffer update
+ */
 static WRITE32_HANDLER( a310_videoram_w )
 {
 	if (((UINT32 *)videoram)[offset] != data)
@@ -235,7 +236,7 @@ ROM_START(a310)
 	ROM_REGION(0x00800,REGION_GFX1,0)
 ROM_END
 
-/*	  YEAR	NAME	  PARENT	COMPAT	MACHINE   INPUT 	INIT	  CONFIG  COMPANY    FULLNAME */
+/* YEAR	NAME	  PARENT	COMPAT	MACHINE   INPUT 	INIT	  CONFIG  COMPANY    FULLNAME */
 COMP( 1988, a310,	  0,		0,		a310,	  a310, 	NULL,	  NULL,	  "Acorn",   "Archimedes 310" , 0)
 
 

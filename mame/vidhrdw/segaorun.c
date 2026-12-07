@@ -1,22 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Sega Outrun hardware
-
-***************************************************************************/
+/*
+ * Sega Outrun hardware
+ */
 
 #include "driver.h"
 #include "segaic16.h"
 #include "includes/system16.h"
 
 
-
-/*************************************
- *
- *  Video startup
- *
- *************************************/
 
 VIDEO_START( shangon )
 {
@@ -59,12 +51,6 @@ VIDEO_START( outrun )
 }
 
 
-
-/*************************************
- *
- *  Video update
- *
- *************************************/
 
 VIDEO_UPDATE( shangon )
 {

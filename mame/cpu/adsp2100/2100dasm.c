@@ -231,7 +231,9 @@ static int aluconst(char *buffer, int dest, int op)
 }
 
 
-/* execute instructions on this CPU until icount expires */
+/**
+ * Execute instructions on this CPU until icount expires
+ */
 unsigned dasm2100(char *buffer, unsigned pc)
 {
 	unsigned int op = cpu_readop32(pc << 2);

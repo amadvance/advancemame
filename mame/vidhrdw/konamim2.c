@@ -1,32 +1,34 @@
 // license:BSD-3-Clause
 // copyright-holders:Philip Bennett, Andrea Mazzoleni
-/* 3DO M2 BDA Triangle Engine */
+/*
+ * 3DO M2 BDA Triangle Engine
+ */
 
 /*
-    Differences from MAME:
-
-    Written in C from the MAME 3DO M2 Triangle Engine (3dom2_te.cpp) and
-    adapted to the 0.106 core.
-
-    The triangles are queued in the polylgcy.c manager and their scanlines
-    are rendered in parallel with OpenMP, when the destination, depth and
-    source buffers don't overlap the vertices still to be read and every
-    pixel can be drawn on its own. Otherwise they are drawn serially, as in
-    MAME. The queue is drained before a command reads the memory written by
-    the queued triangles and before the register writes that change
-    textures, buffers or status. In the light gun games (Evil Night) the
-    triangles of the whole frame are rendered at its end. The status bits
-    and the blender state of the last pixel are merged back after the
-    queue.
-
-    The texture sampling and the framebuffer blending states are precomputed
-    when the registers change instead of at each pixel. The texture
-    coordinates are normalized with leading-zero counts. The pixel read of
-    the framebuffer is skipped when all the output channels are written.
-
-    With the fast rendering (misc_render fast, or auto when the emulation
-    doesn't run at full speed) the filtered textures are point sampled.
-*/
+ * Differences from MAME:
+ *
+ * Written in C from the MAME 3DO M2 Triangle Engine (3dom2_te.cpp) and
+ * adapted to the 0.106 core.
+ *
+ * The triangles are queued in the polylgcy.c manager and their scanlines
+ * are rendered in parallel with OpenMP, when the destination, depth and
+ * source buffers don't overlap the vertices still to be read and every
+ * pixel can be drawn on its own. Otherwise they are drawn serially, as in
+ * MAME. The queue is drained before a command reads the memory written by
+ * the queued triangles and before the register writes that change
+ * textures, buffers or status. In the light gun games (Evil Night) the
+ * triangles of the whole frame are rendered at its end. The status bits
+ * and the blender state of the last pixel are merged back after the
+ * queue.
+ *
+ * The texture sampling and the framebuffer blending states are precomputed
+ * when the registers change instead of at each pixel. The texture
+ * coordinates are normalized with leading-zero counts. The pixel read of
+ * the framebuffer is skipped when all the output channels are written.
+ *
+ * With the fast rendering (misc_render fast, or auto when the emulation
+ * doesn't run at full speed) the filtered textures are point sampled.
+ */
 
 #include "driver.h"
 #include "includes/konamim2.h"

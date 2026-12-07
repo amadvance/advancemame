@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    xmlfile.h
-
-    XML file parsing code.
-
-***************************************************************************/
+/*
+ * XML file parsing code.
+ */
 
 #ifndef __XMLFILE_H__
 #define __XMLFILE_H__
@@ -22,12 +18,6 @@ enum
 };
 
 
-
-/*************************************
- *
- *  Type definitions
- *
- *************************************/
 
 struct XML_ParserStruct;
 
@@ -71,12 +61,6 @@ struct _xml_parse_options
 };
 
 
-
-/*************************************
- *
- *  Function prototypes
- *
- *************************************/
 
 xml_data_node *xml_file_create(void);
 xml_data_node *xml_file_read(mame_file *file, xml_parse_options *opts);

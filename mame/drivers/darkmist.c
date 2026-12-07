@@ -1,30 +1,28 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Nicola Salmoria, Tomasz Slanina
 /*
-***********************************************************************************
-Dark Mist (c)1986  Taito / Seibu
-
-driver by
-
-  David Haywood
-  Nicola Salmoria
-  Tomasz Slanina
-
-Main CPU : z80 (with encryption, external to z80)
-Sound CPU: custom T5182 cpu (like seibu sound system but with internal code)
-
-$e000 - coins (two bytes)
-$e2b7 - player 1 energy
-
-TODO:
-
- - sprite/bg and sprite/sprite priorities (name entry screen, player on raft)
- - sound
- - cocktail mode
- - unknown bit in sprite attr (there's code used for OR-ing sprite attrib with some
-   value (taken from ram) when one of coords is greater than 256-16 )
-***********************************************************************************
-*/
+ * Dark Mist (c)1986  Taito / Seibu
+ *
+ * driver by
+ *
+ *   David Haywood
+ *   Nicola Salmoria
+ *   Tomasz Slanina
+ *
+ * Main CPU : z80 (with encryption, external to z80)
+ * Sound CPU: custom T5182 cpu (like seibu sound system but with internal code)
+ *
+ * $e000 - coins (two bytes)
+ * $e2b7 - player 1 energy
+ *
+ * TODO:
+ *
+ *  - sprite/bg and sprite/sprite priorities (name entry screen, player on raft)
+ *  - sound
+ *  - cocktail mode
+ *  - unknown bit in sprite attr (there's code used for OR-ing sprite attrib with some
+ *    value (taken from ram) when one of coords is greater than 256-16 )
+ */
 
 #include "driver.h"
 #include "sndhrdw/t5182.h"
@@ -347,7 +345,7 @@ ROM_START( darkmist )
 	ROM_LOAD( "dm_12.rom", 0x30000, 0x08000, CRC(cc4b9839) SHA1(b7e95513d2e06929fed5005caf3bf8c3fba0b597) )
 
 	ROM_REGION( 0x8000, REGION_USER1, 0 )
-	/* BG layer map ( 512x64 )*/
+	/* BG layer map ( 512x64 ) */
 	ROM_LOAD( "dm_03.rom", 0x00000, 0x08000, CRC(60b40c2a) SHA1(c046273b15dab95ea4851c26ce941e580fa1b6ec)  )
 
 	ROM_REGION( 0x8000, REGION_USER2, 0 )

@@ -13,20 +13,18 @@ static int chon, objon, sc1on, sc2on;
 
 static tilemap *bg2_tilemap, *bg_tilemap, *fg_tilemap;
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  1943 has three 256x4 palette PROMs (one per gun) and a lot ;-) of 256x4
-  lookup table PROMs.
-  The palette PROMs are connected to the RGB output this way:
-
-  bit 3 -- 220 ohm resistor  -- RED/GREEN/BLUE
-        -- 470 ohm resistor  -- RED/GREEN/BLUE
-        -- 1  kohm resistor  -- RED/GREEN/BLUE
-  bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * 1943 has three 256x4 palette PROMs (one per gun) and a lot ;-) of 256x4
+ * lookup table PROMs.
+ * The palette PROMs are connected to the RGB output this way:
+ *
+ * bit 3 -- 220 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 470 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 1  kohm resistor  -- RED/GREEN/BLUE
+ * bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
+ */
 PALETTE_INIT( 1943 )
 {
 	int i;
@@ -229,7 +227,7 @@ static void c1943_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, 
 			sy = 240 - sy;
 		}
 
-		// the priority is actually selected by bit 3 of BMPROM.07
+		/* the priority is actually selected by bit 3 of BMPROM.07 */
 		if (priority)
 		{
 			if (color != 0x0a && color != 0x0b)

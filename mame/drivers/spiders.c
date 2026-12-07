@@ -1,168 +1,151 @@
 // license:BSD-3-Clause
 // copyright-holders:K.Wilkins,Zsolt Vasvari
-/***************************************************************************
-
-Spiders driver by K.Wilkins May 1998
-
-
-Memory map information
-----------------------
-
-Main CPU - Read Range
-
-$0000-$1bff Video Memory (bit0)
-$4000-$5bff Video Memory (bit1)
-$8000-$9bff Video Memory (bit2)
-$c000-$c001 6845 CRT Controller (crtc6845)
-$c020-$c027 NVRAM
-$c044-$c047 MC6821 PIA 1 (Control input port - all input)
-$c048-$c04b MC6821 PIA 2 (Sprite data port - see machine/spiders.c)
-$c050-$c053 MC6821 PIA 3 (Sound control - all output)
-$c060       Dip Switch 1
-$c080       Dip Switch 2
-$c0a0       Dip Switch 3
-$c100-ffff  ROM SPACE
-
-Main CPU - Write Range
-
-$0000-$1bff Video Memory (bit0)
-$4000-$5bff Video Memory (bit1)
-$8000-$9bff Video Memory (bit2)
-$c000-$c001 6845 CRT Controller (crtc6845)
-$c044-$c047 MC6821 PIA 1
-$c048-$c04b MC6821 PIA 2 (Video port)
-$c050-$c053 MC6821 PIA 3
-
-
-DIP SWITCH 1
-------------
-
-   1   2   3   4   5   6   7   8    COIN/CREDIT
-   ON  ON  ON                       FREE PLAY
-   ON  ON  OFF                      1/2
-   ON  OFF ON                       1/3
-   OFF ON  ON                       2/1
-   ON  OFF OFF                      4/5
-   OFF OFF OFF                      1/1
-
-DIP SWITCH 2
-------------
-
-   1   2   3   4   5   6   7   8
-   ON  ON                           MODE A    A'
-   ON  OFF                               A    B'
-   OFF ON                                B    A'
-   OFF OFF                               B    B'
-           ON  ON                   14 # OF SPIDERS WHICH LAND TO
-           ON  OFF                  20    COMPLETE SPIDER BELT
-           OFF ON                   26
-           OFF OFF                  16
-                   ON               4  # 0F SPARE GUNS
-                   OFF              3
-                       ON   ON      NONE  SCORE FOR BONUS GUN
-                       ON   OFF     20K
-                       OFF  ON      25K
-                       OFF  OFF     15K
-                               ON   GIANT SPIDER AFTER FIRST SCREEN
-                               OFF  GIANT SPIDER AFTER EVERY SCREEN
-
-   PATTERN   1   2   3   4   5   6   7   8   9   10  11  12  13  14
-   MODE A    27  36  45  54  63  72  81  98  45  54  63  72  81  98    PCS
-   MODE B    20  27  34  41  48  55  62  69  34  41  48  55  62  69    PCS
-   MODE A'   1   1   1   3.5 3.5 4   4.5 5   1   3.5 3.5 4   4.5 5     SECONDS
-   MODE B'   .7  .7  .7  2   3   3.2 3.4 4   .7  2   3   2.3 3.4 4     SECONDS
-
-   MODE A & B FOR THE NUMBER OF GROWABLE COCOONS
-   MODE A' & B' FOR THE FREQUENCY OF SPIDERS APPEARANCE
-
-
-DIP SWITCH 3
-------------
-
-   1   2   3   4   5   6   7   8
-   X                                VIDEO FLIP
-       ON                           UPRIGHT
-       OFF                          TABLE
-
-   SWITCHES 3,4,5 FOR ADJUSTING PICTURE VERTICALLY
-   SWITCHES 6,7,8 FOR ADJUSTING PICTURE HORIZONTALLY
-
-
-Unpopulated Switches
---------------------
-
-  PS1 (Display Crosshatch)         - Connected to PIA1 CB1 via pull-up
-  PS2 (Coin input, bypass counter) - Connected to PIA1 PA1 via pull-up and invertor
-  PS3 (Display coin counter)       - Connected to PIA1 PA2 via pull-up and invertor
-
-
-Graphic notes
--------------
-Following roms appear to have graphic data
-
-* Mapped in main CPU space
-
-* SP1.BIN   - Appears to have some sprites in it.
-* SP2.BIN   - Appears to have some 16x16 sprites. (Includes the word SIGMA)
-* SP3.BIN   - Appears to have 2-4 sprites 16x16 - spiders
-* SP4.BIN   - CPU Code 6809 - Main
-  SP5.BIN   - Some 8x8 and 16x16 tiles/sprites
-  SP6.BIN   - Some 8x8 tiles
-  SP7.BIN   - Tiles/Sprites 8x8
-  SP8.BIN   - Tiles/Sprites 8x8
-  SP9A.BIN  - Tiles/Sprites 8x8
-  SP9B.BIN  - Tiles/Sprites 8x8
-  SP10A.BIN - Tiles/Sprites 8x8
-  SP10B.BIN - CPU Code 6802 - Sound
-
-Spiders has a fully bitmapped display and all sprite drawing is handled by the CPU
-hence no gfxdecode is done on the sprite ROMS, the CPU accesses them via PIA2.
-
-Screen is arranged in three memory areas with three bits being combined from each
-area to produce a 3bit colour send directly to the screen.
-
-$0000-$1bff, $4000-$5bff, $8000-$9bff   Bank 0
-$2000-$3bff, %6000-$7bff, $a000-$bbff   Bank 1
-
-The game normally runs from bank 0 only, but when lots of screen changes are required
-e.g spider or explosion then it implements a double buffered scheme with bank 1.
-
-The ram bank for screens is continuous from $0000-$bfff but is physically arranged
-as 3 banks of 16k (8x16k DRAM!). The CPU stack/variables etc are stored in the unused
-spaces between screens.
-
-
-CODE NOTES
-----------
-
-6809 Data page = $1c00 (DP=1c)
-
-Known data page contents
-$05 - Dip switch 1 copy
-$06 - Dip switch 2 copy (inverted)
-$07 - Dip switch 3 copy
-$18 - Bonus Gun Score
-$1d - Spiders to complete belt after dipsw decode
-
-
-$c496 - Wait for vblank ($c04a bit 7 goes high)
-$f9cf - Clear screen (Bank0&1)
-$c8c6 - RAM test of sorts, called from IRQ handler?
-$de2f - Delay loop.
-$f9bb - Memory clearance routine
-$c761 - Partial DipSW decode
-$F987 - Addresses table at $f98d containing four structs:
-            3c 0C 04 0D 80 (Inverted screen bank 0)
-            34 0C 00 0D 00 (Normal screen   bank 0)
-            3C 0C 40 0D 80 (Inverted screen bank 1)
-            34 0C 44 0D 00 (Inverted screen bank 1)
-            XX             Written to PIA2 Reg 3 - B control
-               XX XX       Written to CRTC addr/data
-                     XX XX Written to CRTC addr/data
-            These tables are used for frame flipping
-
-
-***************************************************************************/
+/*
+ * Spiders driver by K.Wilkins May 1998
+ *
+ * Memory map information
+ *
+ * Main CPU - Read Range
+ *
+ * $0000-$1bff Video Memory (bit0)
+ * $4000-$5bff Video Memory (bit1)
+ * $8000-$9bff Video Memory (bit2)
+ * $c000-$c001 6845 CRT Controller (crtc6845)
+ * $c020-$c027 NVRAM
+ * $c044-$c047 MC6821 PIA 1 (Control input port - all input)
+ * $c048-$c04b MC6821 PIA 2 (Sprite data port - see machine/spiders.c)
+ * $c050-$c053 MC6821 PIA 3 (Sound control - all output)
+ * $c060       Dip Switch 1
+ * $c080       Dip Switch 2
+ * $c0a0       Dip Switch 3
+ * $c100-ffff  ROM SPACE
+ *
+ * Main CPU - Write Range
+ *
+ * $0000-$1bff Video Memory (bit0)
+ * $4000-$5bff Video Memory (bit1)
+ * $8000-$9bff Video Memory (bit2)
+ * $c000-$c001 6845 CRT Controller (crtc6845)
+ * $c044-$c047 MC6821 PIA 1
+ * $c048-$c04b MC6821 PIA 2 (Video port)
+ * $c050-$c053 MC6821 PIA 3
+ *
+ * DIP SWITCH 1
+ *
+ *    1   2   3   4   5   6   7   8    COIN/CREDIT
+ *    ON  ON  ON                       FREE PLAY
+ *    ON  ON  OFF                      1/2
+ *    ON  OFF ON                       1/3
+ *    OFF ON  ON                       2/1
+ *    ON  OFF OFF                      4/5
+ *    OFF OFF OFF                      1/1
+ *
+ * DIP SWITCH 2
+ *
+ *    1   2   3   4   5   6   7   8
+ *    ON  ON                           MODE A    A'
+ *    ON  OFF                               A    B'
+ *    OFF ON                                B    A'
+ *    OFF OFF                               B    B'
+ *            ON  ON                   14 # OF SPIDERS WHICH LAND TO
+ *            ON  OFF                  20    COMPLETE SPIDER BELT
+ *            OFF ON                   26
+ *            OFF OFF                  16
+ *                    ON               4  # 0F SPARE GUNS
+ *                    OFF              3
+ *                        ON   ON      NONE  SCORE FOR BONUS GUN
+ *                        ON   OFF     20K
+ *                        OFF  ON      25K
+ *                        OFF  OFF     15K
+ *                                ON   GIANT SPIDER AFTER FIRST SCREEN
+ *                                OFF  GIANT SPIDER AFTER EVERY SCREEN
+ *
+ *    PATTERN   1   2   3   4   5   6   7   8   9   10  11  12  13  14
+ *    MODE A    27  36  45  54  63  72  81  98  45  54  63  72  81  98    PCS
+ *    MODE B    20  27  34  41  48  55  62  69  34  41  48  55  62  69    PCS
+ *    MODE A'   1   1   1   3.5 3.5 4   4.5 5   1   3.5 3.5 4   4.5 5     SECONDS
+ *    MODE B'   .7  .7  .7  2   3   3.2 3.4 4   .7  2   3   2.3 3.4 4     SECONDS
+ *
+ *    MODE A & B FOR THE NUMBER OF GROWABLE COCOONS
+ *    MODE A' & B' FOR THE FREQUENCY OF SPIDERS APPEARANCE
+ *
+ * DIP SWITCH 3
+ *
+ *    1   2   3   4   5   6   7   8
+ *    X                                VIDEO FLIP
+ *        ON                           UPRIGHT
+ *        OFF                          TABLE
+ *
+ *    SWITCHES 3,4,5 FOR ADJUSTING PICTURE VERTICALLY
+ *    SWITCHES 6,7,8 FOR ADJUSTING PICTURE HORIZONTALLY
+ *
+ * Unpopulated Switches
+ *
+ *   PS1 (Display Crosshatch)         - Connected to PIA1 CB1 via pull-up
+ *   PS2 (Coin input, bypass counter) - Connected to PIA1 PA1 via pull-up and invertor
+ *   PS3 (Display coin counter)       - Connected to PIA1 PA2 via pull-up and invertor
+ *
+ * Graphic notes
+ * Following roms appear to have graphic data
+ *
+ * * Mapped in main CPU space
+ *
+ * * SP1.BIN   - Appears to have some sprites in it.
+ * * SP2.BIN   - Appears to have some 16x16 sprites. (Includes the word SIGMA)
+ * * SP3.BIN   - Appears to have 2-4 sprites 16x16 - spiders
+ * * SP4.BIN   - CPU Code 6809 - Main
+ *   SP5.BIN   - Some 8x8 and 16x16 tiles/sprites
+ *   SP6.BIN   - Some 8x8 tiles
+ *   SP7.BIN   - Tiles/Sprites 8x8
+ *   SP8.BIN   - Tiles/Sprites 8x8
+ *   SP9A.BIN  - Tiles/Sprites 8x8
+ *   SP9B.BIN  - Tiles/Sprites 8x8
+ *   SP10A.BIN - Tiles/Sprites 8x8
+ *   SP10B.BIN - CPU Code 6802 - Sound
+ *
+ * Spiders has a fully bitmapped display and all sprite drawing is handled by the CPU
+ * hence no gfxdecode is done on the sprite ROMS, the CPU accesses them via PIA2.
+ *
+ * Screen is arranged in three memory areas with three bits being combined from each
+ * area to produce a 3bit colour send directly to the screen.
+ *
+ * $0000-$1bff, $4000-$5bff, $8000-$9bff   Bank 0
+ * $2000-$3bff, %6000-$7bff, $a000-$bbff   Bank 1
+ *
+ * The game normally runs from bank 0 only, but when lots of screen changes are required
+ * e.g spider or explosion then it implements a double buffered scheme with bank 1.
+ *
+ * The ram bank for screens is continuous from $0000-$bfff but is physically arranged
+ * as 3 banks of 16k (8x16k DRAM!). The CPU stack/variables etc are stored in the unused
+ * spaces between screens.
+ *
+ * CODE NOTES
+ *
+ * 6809 Data page = $1c00 (DP=1c)
+ *
+ * Known data page contents
+ * $05 - Dip switch 1 copy
+ * $06 - Dip switch 2 copy (inverted)
+ * $07 - Dip switch 3 copy
+ * $18 - Bonus Gun Score
+ * $1d - Spiders to complete belt after dipsw decode
+ *
+ * $c496 - Wait for vblank ($c04a bit 7 goes high)
+ * $f9cf - Clear screen (Bank0&1)
+ * $c8c6 - RAM test of sorts, called from IRQ handler?
+ * $de2f - Delay loop.
+ * $f9bb - Memory clearance routine
+ * $c761 - Partial DipSW decode
+ * $F987 - Addresses table at $f98d containing four structs:
+ *             3c 0C 04 0D 80 (Inverted screen bank 0)
+ *             34 0C 00 0D 00 (Normal screen   bank 0)
+ *             3C 0C 40 0D 80 (Inverted screen bank 1)
+ *             34 0C 44 0D 00 (Inverted screen bank 1)
+ *             XX             Written to PIA2 Reg 3 - B control
+ *                XX XX       Written to CRTC addr/data
+ *                      XX XX Written to CRTC addr/data
+ *             These tables are used for frame flipping
+ */
 
 #include "driver.h"
 #include "vidhrdw/crtc6845.h"

@@ -1,22 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-  sn76496.c
-
-  Routines to emulate the Texas Instruments SN76489 / SN76496 programmable
-  tone /noise generator. Also known as (or at least compatible with) TMS9919.
-
-  Noise emulation is not accurate due to lack of documentation. The noise
-  generator uses a shift register with a XOR-feedback network, but the exact
-  layout is unknown. It can be set for either period or white noise; again,
-  the details are unknown.
-
-  28/03/2005 : Sebastien Chevalier
-  Update th SN76496Write func, according to SN76489 doc found on SMSPower.
-   - On write with 0x80 set to 0, when LastRegister is other then TONE,
-   the function is similar than update with 0x80 set to 1
-***************************************************************************/
+/*
+ * Routines to emulate the Texas Instruments SN76489 / SN76496 programmable
+ * tone /noise generator. Also known as (or at least compatible with) TMS9919.
+ *
+ * Noise emulation is not accurate due to lack of documentation. The noise
+ * generator uses a shift register with a XOR-feedback network, but the exact
+ * layout is unknown. It can be set for either period or white noise; again,
+ * the details are unknown.
+ *
+ * 28/03/2005 : Sebastien Chevalier
+ * Update th SN76496Write func, according to SN76489 doc found on SMSPower.
+ *  - On write with 0x80 set to 0, when LastRegister is other then TONE,
+ *  the function is similar than update with 0x80 set to 1
+ */
 
 #include "sndintrf.h"
 #include "streams.h"
@@ -35,16 +32,16 @@
 #define FB_WNOISE 0x14002	/* (16bits) bit16 = bit0(out) ^ bit2 ^ bit15 */
 
 /* noise feedback for periodic noise mode */
-//#define FB_PNOISE 0x10000 /* 16bit rorate */
+/* #define FB_PNOISE 0x10000 16bit rorate */
 #define FB_PNOISE 0x08000   /* JH 981127 - fixes Do Run Run */
 
 /*
-0x08000 is definitely wrong. The Master System conversion of Marble Madness
-uses periodic noise as a baseline. With a 15-bit rotate, the bassline is
-out of tune.
-The 16-bit rotate has been confirmed against a real PAL Sega Master System 2.
-Hope that helps the System E stuff, more news on the PSG as and when!
-*/
+ * 0x08000 is definitely wrong. The Master System conversion of Marble Madness
+ * uses periodic noise as a baseline. With a 15-bit rotate, the bassline is
+ * out of tune.
+ * The 16-bit rotate has been confirmed against a real PAL Sega Master System 2.
+ * Hope that helps the System E stuff, more news on the PSG as and when!
+ */
 
 /* noise generator start preset (for periodic noise) */
 #define NG_PRESET 0x0f35
@@ -368,10 +365,6 @@ static void *sn76496_start(int sndindex, int clock, const void *config)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void sn76496_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -385,15 +378,15 @@ void sn76496_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = sn76496_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = sn76496_start;			break;
 		case SNDINFO_PTR_STOP:							/* Nothing */							break;
 		case SNDINFO_PTR_RESET:							/* Nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "SN76496";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "TI PSG";						break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

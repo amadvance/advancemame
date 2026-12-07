@@ -5,7 +5,7 @@
 
 #define LOG_REG
 #define LOG_PAGING
-//#define LOG_CURLINE
+/* #define LOG_CURLINE */
 #define LOG_COLOR
 
 #define NVRAM_SIZE								(0x8000)

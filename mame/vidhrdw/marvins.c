@@ -9,24 +9,21 @@ static tilemap *fg_tilemap, *bg_tilemap, *tx_tilemap;
 static UINT8 bg_color, fg_color, old_bg_color, old_fg_color;
 static rectangle tilemap_clip;
 
-/***************************************************************************
-**
-**  Palette Handling:
-**
-**  Each color entry is encoded by 12 bits in color proms
-**
-**  There are sixteen 8-color sprite palettes
-**  sprite palette is selected by a nibble of spriteram
-**
-**  There are eight 16-color text layer character palettes
-**  character palette is determined by character_number
-**
-**  Background and Foreground tilemap layers each have eight 16-color
-**  palettes.  A palette bank select register is associated with the whole
-**  layer.
-**
-***************************************************************************/
-
+/**
+ * *  Palette Handling:
+ *
+ * *  Each color entry is encoded by 12 bits in color proms
+ *
+ * *  There are sixteen 8-color sprite palettes
+ * *  sprite palette is selected by a nibble of spriteram
+ *
+ * *  There are eight 16-color text layer character palettes
+ * *  character palette is determined by character_number
+ *
+ * *  Background and Foreground tilemap layers each have eight 16-color
+ * *  palettes.  A palette bank select register is associated with the whole
+ * *  layer.
+ */
 WRITE8_HANDLER( marvins_palette_bank_w )
 {
 	bg_color = data>>4;
@@ -42,20 +39,20 @@ static void stuff_palette( int source_index, int dest_index, int num_colors )
 		int bit0=0,bit1,bit2,bit3;
 		int red, green, blue;
 
-		bit0 = (color_prom[0x800] >> 2) & 0x01; // ?
+		bit0 = (color_prom[0x800] >> 2) & 0x01; /* ? */
 		bit1 = (color_prom[0x000] >> 1) & 0x01;
 		bit2 = (color_prom[0x000] >> 2) & 0x01;
 		bit3 = (color_prom[0x000] >> 3) & 0x01;
 		red = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
 
-		bit0 = (color_prom[0x800] >> 1) & 0x01; // ?
+		bit0 = (color_prom[0x800] >> 1) & 0x01; /* ? */
 		bit1 = (color_prom[0x400] >> 2) & 0x01;
 		bit2 = (color_prom[0x400] >> 3) & 0x01;
 		bit3 = (color_prom[0x000] >> 0) & 0x01;
 		green = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
 
-		bit0 = (color_prom[0x800] >> 0) & 0x01; // ?
-		bit1 = (color_prom[0x800] >> 3) & 0x01; // ?
+		bit0 = (color_prom[0x800] >> 0) & 0x01; /* ? */
+		bit1 = (color_prom[0x800] >> 3) & 0x01; /* ? */
 		bit2 = (color_prom[0x400] >> 0) & 0x01;
 		bit3 = (color_prom[0x400] >> 1) & 0x01;
 		blue = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
@@ -85,12 +82,6 @@ static void update_palette( int type )
 	}
 }
 
-/***************************************************************************
-**
-**  Memory Handlers
-**
-***************************************************************************/
-
 WRITE8_HANDLER( marvins_spriteram_w )
 {
 	spriteram[offset] = data;
@@ -116,12 +107,6 @@ WRITE8_HANDLER( marvins_text_ram_w )
 
 	videoram[offset] = data;
 }
-
-/***************************************************************************
-**
-**  Callbacks for Tilemap Manager
-**
-***************************************************************************/
 
 static void get_bg_tilemap_info(int tile_index)
 {
@@ -151,12 +136,6 @@ static void get_tx_tilemap_info(int tile_index)
 			0);
 }
 
-/***************************************************************************
-**
-**  Video Initialization
-**
-***************************************************************************/
-
 VIDEO_START( marvins )
 {
 	flipscreen = -1; old_bg_color = old_fg_color = -1;
@@ -173,7 +152,7 @@ VIDEO_START( marvins )
 
 	{
 		tilemap_clip = Machine->visible_area;
-		if (snk_gamegroup != 1) // not Mad Crasher
+		if (snk_gamegroup != 1) /* not Mad Crasher */
 		{
 			tilemap_clip.max_x-=16;
 			tilemap_clip.min_x+=16;
@@ -185,7 +164,7 @@ VIDEO_START( marvins )
 
 		switch (snk_gamegroup)
 		{
-			case 0:	// Marvin's Maze
+			case 0:	/* Marvin's Maze */
 				tilemap_set_scrolldx( bg_tilemap, 271, 287 );
 				tilemap_set_scrolldy( bg_tilemap, 0, -40 );
 
@@ -195,7 +174,7 @@ VIDEO_START( marvins )
 				sprite_flip_adjust = 256+182+1;
 			break;
 
-			case 1:	// Mad Crasher
+			case 1:	/* Mad Crasher */
 				tilemap_set_scrolldx( bg_tilemap,256,  0 );
 				tilemap_set_scrolldy( bg_tilemap, 12,  0 );
 
@@ -203,7 +182,7 @@ VIDEO_START( marvins )
 				tilemap_set_scrolldy( fg_tilemap,  6,  0 );
 			break;
 
-			case 2:	// VanguardII
+			case 2:	/* VanguardII */
 				tilemap_set_scrolldx( bg_tilemap,  7,  0 );
 				tilemap_set_scrolldy( bg_tilemap,-20,  0 );
 
@@ -220,12 +199,6 @@ VIDEO_START( marvins )
 		return 0;
 	}
 }
-
-/***************************************************************************
-**
-**  Screen Refresh
-**
-***************************************************************************/
 
 static void draw_status( mame_bitmap *bitmap, const rectangle *cliprect )
 {
@@ -368,21 +341,19 @@ VIDEO_UPDATE( marvins )
 
 VIDEO_UPDATE( madcrash )
 {
-/***************************************************************************
-**
-**  Game Specific Initialization
-**
-**  madcrash_vreg defines an offset for the video registers which is
-**  different in Mad Crasher and Vanguard II.
-**
-**  init_sound defines the location of the polled sound CPU busy bit,
-**  which also varies across games.
-**
-***************************************************************************/
+/*
+ * *  Game Specific Initialization
+ *
+ * *  madcrash_vreg defines an offset for the video registers which is
+ * *  different in Mad Crasher and Vanguard II.
+ *
+ * *  init_sound defines the location of the polled sound CPU busy bit,
+ * *  which also varies across games.
+ */
 
 	cpuintrf_push_context(0);
 	{
-		int madcrash_vreg = (snk_gamegroup == 1) ? 0x00 : 0xf1; // Mad Crasher=0x00, VanguardII=0xf1
+		int madcrash_vreg = (snk_gamegroup == 1) ? 0x00 : 0xf1; /* Mad Crasher=0x00, VanguardII=0xf1 */
 
 		UINT8 sprite_partition = program_read_byte(0xfa00);
 

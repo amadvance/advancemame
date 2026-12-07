@@ -1,28 +1,26 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi
-/***************************************************************************
-
-Knuckle Joe - (c) 1985 Seibu Kaihatsu ( Taito License )
-
-driver by Ernesto Corvi
-
-Notes:
-This board seems to be an Irem design.
-The sound hardware is definitely the 6803-based one used by the classic Irem
-games, and the video hardware is pretty much like Irem games too. The only
-strange thing is that the screen is flipped vertically.
-
-TODO:
-- sprite vs. sprite priority especially on ground level
-
-Updates:
-- you can't play anymore after you die(clock speed too low, check XTAL)
-- scrolling in bike levels(scroll register overflow)
-- sprites disappearing at left screen edge(bad clipping)
-- artifacts in stage 3 and others(clear sprite mem at bank switch?)
-(081503AT)
-
-***************************************************************************/
+/*
+ * Knuckle Joe - (c) 1985 Seibu Kaihatsu ( Taito License )
+ *
+ * driver by Ernesto Corvi
+ *
+ * Notes:
+ * This board seems to be an Irem design.
+ * The sound hardware is definitely the 6803-based one used by the classic Irem
+ * games, and the video hardware is pretty much like Irem games too. The only
+ * strange thing is that the screen is flipped vertically.
+ *
+ * TODO:
+ * - sprite vs. sprite priority especially on ground level
+ *
+ * Updates:
+ * - you can't play anymore after you die(clock speed too low, check XTAL)
+ * - scrolling in bike levels(scroll register overflow)
+ * - sprites disappearing at left screen edge(bad clipping)
+ * - artifacts in stage 3 and others(clear sprite mem at bank switch?)
+ * (081503AT)
+ */
 
 #include "driver.h"
 #include "sndhrdw/irem.h"
@@ -62,8 +60,6 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xe800, 0xefff) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram) AM_SIZE(&spriteram_size)
 	AM_RANGE(0xf000, 0xffff) AM_WRITE(MWA8_RAM)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 INPUT_PORTS_START( kncljoe )
 	PORT_START_TAG("IN0")
@@ -114,7 +110,7 @@ INPUT_PORTS_START( kncljoe )
 	PORT_DIPNAME( 0x20, 0x20, "Infinite Energy (Cheat)")
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x40, 0x40, "Free Play (Not Working)")	// Not working due to code at 0x296f
+	PORT_DIPNAME( 0x40, 0x40, "Free Play (Not Working)")	/* Not working due to code at 0x296f */
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_SERVICE( 0x80, IP_ACTIVE_LOW )
@@ -134,7 +130,7 @@ INPUT_PORTS_START( kncljoe )
 	PORT_DIPSETTING(    0x10, "20k and every 40k" )
 	PORT_DIPSETTING(    0x08, "30k and every 60k" )
 	PORT_DIPSETTING(    0x00, "40k and every 80k" )
-	PORT_DIPNAME( 0x60, 0x60, "Difficulty?" )			// Stored at 0xf018
+	PORT_DIPNAME( 0x60, 0x60, "Difficulty?" )			/* Stored at 0xf018 */
 	PORT_DIPSETTING(    0x60, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Medium ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Hard ) )
@@ -183,7 +179,6 @@ static const gfx_decode gfxdecodeinfo[] =
 static MACHINE_DRIVER_START( kncljoe )
 
 	/* basic machine hardware */
-//  MDRV_CPU_ADD(Z80, 4000000) /* 4 MHz */
 	MDRV_CPU_ADD(Z80, 5500000) /* 4 MHz is too low. The game loop never finishes a frame in time. */
 	MDRV_CPU_PROGRAM_MAP(readmem,writemem)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold,1)

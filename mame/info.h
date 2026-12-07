@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    info.h
-
-    Dumps the MAME internal data as an XML file.
-
-***************************************************************************/
+/*
+ * Dumps the MAME internal data as an XML file.
+ */
 
 #ifndef __INFO_H__
 #define __INFO_H__

@@ -1,13 +1,11 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina, Pierpaolo Prazzoli
-/***************************************************************************
-
-    Pit&Run
-
-    Based on TaitsoSJ driver
-    68705 has access to Z80 memory space
-
-***************************************************************************/
+/*
+ * Pit&Run
+ *
+ * Based on TaitsoSJ driver
+ * 68705 has access to Z80 memory space
+ */
 
 #include "driver.h"
 #include "cpu/m6805/m6805.h"
@@ -69,24 +67,23 @@ WRITE8_HANDLER( pitnrun_68705_portA_w )
 
 
 
-/*
- *  Port B connections:
+/**
+ * Port B connections:
  *
- *  all bits are logical 1 when read (+5V pullup)
+ * all bits are logical 1 when read (+5V pullup)
  *
- *  0   W  !68INTRQ
- *  1   W  !68LRD (enables latch which holds command from the Z80)
- *  2   W  !68LWR (loads the latch which holds data for the Z80, and sets a
- *                 status bit so the Z80 knows there's data waiting)
- *  3   W  to Z80 !BUSRQ (aka !WAIT) pin
- *  4   W  !68WRITE (triggers write to main Z80 memory area )
- *  5   W  !68READ (triggers read from main Z80 memory area )
- *  6   W  !LAL (loads the latch which holds the low 8 bits of the address of
- *               the main Z80 memory location to access)
- *  7   W  !UAL (loads the latch which holds the high 8 bits of the address of
- *               the main Z80 memory location to access)
+ * 0   W  !68INTRQ
+ * 1   W  !68LRD (enables latch which holds command from the Z80)
+ * 2   W  !68LWR (loads the latch which holds data for the Z80, and sets a
+ *                status bit so the Z80 knows there's data waiting)
+ * 3   W  to Z80 !BUSRQ (aka !WAIT) pin
+ * 4   W  !68WRITE (triggers write to main Z80 memory area )
+ * 5   W  !68READ (triggers read from main Z80 memory area )
+ * 6   W  !LAL (loads the latch which holds the low 8 bits of the address of
+ *              the main Z80 memory location to access)
+ * 7   W  !UAL (loads the latch which holds the high 8 bits of the address of
+ *              the main Z80 memory location to access)
  */
-
 READ8_HANDLER( pitnrun_68705_portB_r )
 {
 	return 0xff;
@@ -141,16 +138,15 @@ WRITE8_HANDLER( pitnrun_68705_portB_w )
 	}
 }
 
-/*
- *  Port C connections:
+/**
+ * Port C connections:
  *
- *  0   R  ZREADY (1 when the Z80 has written a command in the latch)
- *  1   R  ZACCEPT (1 when the Z80 has read data from the latch)
- *  2   R  from Z80 !BUSAK pin
- *  3   R  68INTAK (goes 0 when the interrupt request done with 68INTRQ
- *                  passes through)
+ * 0   R  ZREADY (1 when the Z80 has written a command in the latch)
+ * 1   R  ZACCEPT (1 when the Z80 has read data from the latch)
+ * 2   R  from Z80 !BUSAK pin
+ * 3   R  68INTAK (goes 0 when the interrupt request done with 68INTRQ
+ *                 passes through)
  */
-
 READ8_HANDLER( pitnrun_68705_portC_r )
 {
 	return (zready << 0) | (zaccept << 1);

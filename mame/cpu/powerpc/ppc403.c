@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Phil Bennett
-/* PowerPC 403 specific functions */
+/*
+ * PowerPC 403 specific functions
+ */
 
 static void ppc403_dma_exec(int ch);
 static void ppc403_dma_update_irq(void);
@@ -190,7 +192,7 @@ static int ppc403_execute(int cycles)
 				if (ppc.pit_int_enable) {
 					ppc.interrupt_pending |= 0x2;
 				}
-				if (ppc.tcr & 0x00400000)	// Automatic reload
+				if (ppc.tcr & 0x00400000)	/* Automatic reload */
 				{
 					ppc.pit_counter = ppc.pit;
 				}
@@ -201,7 +203,7 @@ static int ppc403_execute(int cycles)
 		ppc403_check_interrupts();
 	}
 
-	// update timebase
+	/* update timebase */
 	ppc.tb += (ppc_tb_base_icount - ppc_icount);
 
 	return cycles - ppc_icount;
@@ -219,7 +221,7 @@ void ppc403_exception(int exception)
 				SRR0 = ppc.npc;
 				SRR1 = msr;
 
-				msr &= ~(MSR_WE | MSR_PR | MSR_EE | MSR_PE);	// Clear WE, PR, EE, PR
+				msr &= ~(MSR_WE | MSR_PR | MSR_EE | MSR_PE);	/* Clear WE, PR, EE, PR */
 				if( msr & MSR_LE )
 					msr |= MSR_ILE;
 				else
@@ -242,7 +244,7 @@ void ppc403_exception(int exception)
 				SRR0 = ppc.pc;
 				SRR1 = msr;
 
-				msr &= ~(MSR_WE | MSR_PR | MSR_EE | MSR_PE);	// Clear WE, PR, EE, PR
+				msr &= ~(MSR_WE | MSR_PR | MSR_EE | MSR_PE);	/* Clear WE, PR, EE, PR */
 				if( msr & MSR_ILE )
 					msr |= MSR_LE;
 				else
@@ -264,7 +266,7 @@ void ppc403_exception(int exception)
 				SRR0 = ppc.npc;
 				SRR1 = msr;
 
-				msr &= ~(MSR_WE | MSR_PR | MSR_EE | MSR_PE);	// Clear WE, PR, EE, PR
+				msr &= ~(MSR_WE | MSR_PR | MSR_EE | MSR_PE);	/* Clear WE, PR, EE, PR */
 				if( msr & MSR_ILE )
 					msr |= MSR_LE;
 				else
@@ -287,7 +289,7 @@ void ppc403_exception(int exception)
 				SRR0 = ppc.npc;
 				SRR1 = msr;
 
-				msr &= ~(MSR_WE | MSR_PR | MSR_EE | MSR_PE);	// Clear WE, PR, EE, PR
+				msr &= ~(MSR_WE | MSR_PR | MSR_EE | MSR_PE);	/* Clear WE, PR, EE, PR */
 				if( msr & MSR_LE )
 					msr |= MSR_ILE;
 				else
@@ -297,7 +299,7 @@ void ppc403_exception(int exception)
 				ppc.npc = EVPR | 0x1000;
 				change_pc(ppc.npc);
 
-				ppc.tsr |= 0x08000000;		// PIT interrupt
+				ppc.tsr |= 0x08000000;		/* PIT interrupt */
 			}
 			break;
 		}
@@ -310,7 +312,7 @@ void ppc403_exception(int exception)
 				SRR0 = ppc.npc;
 				SRR1 = msr;
 
-				msr &= ~(MSR_WE | MSR_PR | MSR_EE | MSR_PE);	// Clear WE, PR, EE, PR
+				msr &= ~(MSR_WE | MSR_PR | MSR_EE | MSR_PE);	/* Clear WE, PR, EE, PR */
 				if( msr & MSR_LE )
 					msr |= MSR_ILE;
 				else
@@ -384,7 +386,7 @@ static void ppc403_set_irq_line(int irqline, int state)
 				}
 			}
 		}
-		// clear line is used to clear the interrupt when the interrupts are level-sensitive
+		/* clear line is used to clear the interrupt when the interrupts are level-sensitive */
 		else if (state == CLEAR_LINE)
 		{
 			ppc.exisr &= ~mask;
@@ -503,9 +505,6 @@ static void ppc_wrteei(UINT32 op)
 }
 
 
-
-/**************************************************************************/
-/* PPC403 Serial Port */
 
 UINT8 ppc403_spu_r(UINT32 a)
 {
@@ -648,7 +647,7 @@ void ppc403_set_tb_read_hook(PPC403_TB_READ_HOOK hook)
 	ppc403_tb_read_hook = hook;
 }
 
-/*
+/**
  * Consume cycles without executing instructions. The time base follows the
  * cycle count, and the PIT, decremented at every instruction, is advanced by
  * the same amount, so the timers keep the elapsed time.
@@ -713,8 +712,6 @@ void ppc403_install_spu_tx_dma_handler(PPC_DMA_HANDLER tx_dma_handler, UINT8 *bu
 	spu_tx_dma_ptr = buffer;
 }
 
-/*********************************************************************************/
-
 /* PPC 403 DMA */
 
 static const int dma_transfer_width[4] = { 1, 2, 4, 16 };
@@ -761,7 +758,7 @@ static void ppc403_dma_exec(int ch)
 			case 0:		/* buffered DMA */
 				if( ppc.dma[ch].cr & DMA_TD )	/* peripheral to mem */
 				{
-					// nothing to do for now */
+					/* nothing to do for now */
 					}
 				else							/* mem to peripheral */
 				{
@@ -862,8 +859,6 @@ static void ppc403_dma_exec(int ch)
 	}
 	ppc403_dma_update_irq();
 }
-
-/*********************************************************************************/
 
 static UINT8 ppc403_read8(UINT32 a)
 {

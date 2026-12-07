@@ -4,7 +4,6 @@
  * ADC0831/ADC0832/ADC0834/ADC0838
  *
  * 8-Bit Serial I/O A/D Converters with Muliplexer Options
- *
  */
 
 #include <stdarg.h>

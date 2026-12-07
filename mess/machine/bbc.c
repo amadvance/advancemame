@@ -1,14 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Gordon Jefferyes, Nigel Barnes
-/******************************************************************************
-    BBC Model B
-
-    MESS Driver By:
-
-	Gordon Jefferyes
-	mess_bbc@gjeffery.dircon.co.uk
-
-******************************************************************************/
+/*
+ * BBC Model B
+ *
+ * MESS Driver By:
+ *
+ * Gordon Jefferyes
+ * mess_bbc@gjeffery.dircon.co.uk
+ */
 
 #include "ctype.h"
 #include "driver.h"
@@ -35,14 +34,12 @@ static int bbc_DFSType=0;
 /* this stores the DIP switch setting for the SWRAM type being used */
 static int bbc_SWRAMtype=0;
 
-/* if 0 then we are emulating a BBC B style machine
-   if 1 then we are emulating a BBC Master style machine */
+/*
+ * if 0 then we are emulating a BBC B style machine
+ * if 1 then we are emulating a BBC Master style machine
+ */
 static int bbc_Master=0;
 
-
-/****************************
- IRQ inputs
-*****************************/
 
 static int via_system_irq=0;
 static int via_user_irq=0;
@@ -54,25 +51,21 @@ static void bbc_setirq(void)
   cpunum_set_input_line(0, M6502_IRQ_LINE, via_system_irq|via_user_irq|MC6850_irq|ACCCON_IRR);
 }
 
-/************************
-Sideways RAM/ROM code
-*************************/
-
-//This is the latch that holds the sideways ROM bank to read
+/* This is the latch that holds the sideways ROM bank to read */
 static int bbc_rombank=0;
 
-//This stores the sideways RAM latch type.
-//Acorn and others use the bbc_rombank latch to select the write bank to be used.(type 0)
-//Solidisc use the BBC's userport to select the write bank to be used (type 1)
+/*
+ * This stores the sideways RAM latch type.
+ * Acorn and others use the bbc_rombank latch to select the write bank to be used.(type 0)
+ * Solidisc use the BBC's userport to select the write bank to be used (type 1)
+ */
 
 static int bbc_userport=0;
 
 
-/*************************
-Model A memory handling functions
-*************************/
-
-/* for the model A just address the 4 on board ROM sockets */
+/**
+ * For the model A just address the 4 on board ROM sockets
+ */
 WRITE8_HANDLER ( page_selecta_w )
 {
 	memory_set_bankptr(4,memory_region(REGION_USER1)+((data&0x03)<<14));
@@ -83,16 +76,14 @@ WRITE8_HANDLER ( memorya1_w )
 {
 	memory_region(REGION_CPU1)[offset]=data;
 
-	// this array is set so that the video emulator know which addresses to redraw
+	/* this array is set so that the video emulator know which addresses to redraw */
 	vidmem[offset]=1;
 }
 
-/*************************
-Model B memory handling functions
-*************************/
-
 /* the model B address all 16 of the ROM sockets */
-/* I have set bank 1 as a special case to load different DFS roms selectable from MESS's DIP settings var:bbc_DFSTypes */
+/**
+ * I have set bank 1 as a special case to load different DFS roms selectable from MESS's DIP settings var:bbc_DFSTypes
+ */
 WRITE8_HANDLER ( page_selectb_w )
 {
 	bbc_rombank=data&0x0f;
@@ -109,7 +100,7 @@ WRITE8_HANDLER ( memoryb3_w )
 {
 	if (bbc_RAMSize) {
 		memory_region(REGION_CPU1)[offset+0x4000]=data;
-		// this array is set so that the video emulator know which addresses to redraw
+		/* this array is set so that the video emulator know which addresses to redraw */
 		vidmem[offset+0x4000]=1;
 	} else {
 		memory_region(REGION_CPU1)[offset]=data;
@@ -118,12 +109,13 @@ WRITE8_HANDLER ( memoryb3_w )
 
 }
 
-/* I have setup 3 types of sideways ram:
-0: none
-1: 128K (bank 8 to 15) Solidisc sidewaysram userport bank latch
-2: 64K (banks 4 to 7) for Acorn sideways ram FE30 bank latch
-3: 128K (banks 8 to 15) for Acown sideways ram FE30 bank latch
-*/
+/*
+ * I have setup 3 types of sideways ram:
+ * 0: none
+ * 1: 128K (bank 8 to 15) Solidisc sidewaysram userport bank latch
+ * 2: 64K (banks 4 to 7) for Acorn sideways ram FE30 bank latch
+ * 3: 128K (banks 8 to 15) for Acown sideways ram FE30 bank latch
+ */
 static unsigned short bbc_SWRAMtype1[16]={0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1};
 static unsigned short bbc_SWRAMtype2[16]={0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0};
 static unsigned short bbc_SWRAMtype3[16]={0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1};
@@ -132,7 +124,7 @@ WRITE8_HANDLER ( memoryb4_w )
 {
 	if (bbc_rombank==1)
 	{
-		// special DFS case for Acorn DFS E00 Hack that can write to the DFS RAM Bank;
+		/* special DFS case for Acorn DFS E00 Hack that can write to the DFS RAM Bank; */
 		if (bbc_DFSType==3) memory_region(REGION_USER2)[((bbc_DFSType)<<14)+offset]=data;
 	} else
 	{
@@ -144,29 +136,28 @@ WRITE8_HANDLER ( memoryb4_w )
 	}
 }
 
-/****************************************/
-/* BBC B Plus memory handling function */
-/****************************************/
-
 static int pagedRAM=0;
 static int vdusel=0;
 
-/*  this function should return true if
-	the instruction is in the VDU driver address ranged
-	these are set when:
-	PC is in the range c000 to dfff
-	or if pagedRAM set and PC is in the range a000 to afff
-*/
+/**
+ * This function should return true if
+ * the instruction is in the VDU driver address ranged
+ * these are set when:
+ * PC is in the range c000 to dfff
+ * or if pagedRAM set and PC is in the range a000 to afff
+ */
 static int vdudriverset(void)
 {
 	int PC;
-	PC=activecpu_get_pc(); // this needs to be set to the 6502 program counter
+	PC=activecpu_get_pc(); /* this needs to be set to the 6502 program counter */
 	return (((PC>=0xc000) && (PC<=0xdfff)) || ((pagedRAM) && ((PC>=0xa000) && (PC<=0xafff))));
 }
 
 
-/* the model B Plus addresses all 16 of the ROM sockets plus the extra 12K of ram at 0x8000
-   and 20K of shadow ram at 0x3000 */
+/**
+ * The model B Plus addresses all 16 of the ROM sockets plus the extra 12K of ram at 0x8000
+ * and 20K of shadow ram at 0x3000
+ */
 WRITE8_HANDLER ( page_selectbp_w )
 {
 	if ((offset&0x04)==0)
@@ -188,24 +179,25 @@ WRITE8_HANDLER ( page_selectbp_w )
 	}
 	else
 	{
-		//the video display should now use this flag to display the shadow ram memory
+		/* the video display should now use this flag to display the shadow ram memory */
 		vdusel=(data>>7)&0x01;
 		bbcbp_setvideoshadow(vdusel);
-		//need to make the video display do a full screen refresh for the new memory area
+		/* need to make the video display do a full screen refresh for the new memory area */
 		memory_set_bankptr(2, memory_region(REGION_CPU1)+0x3000);
 	}
 }
 
 
-/* write to the normal memory from 0x0000 to 0x2fff
-   the writes to this memory are just done the normal
-   way */
-
+/**
+ * Write to the normal memory from 0x0000 to 0x2fff
+ * the writes to this memory are just done the normal
+ * way
+ */
 WRITE8_HANDLER ( memorybp1_w )
 {
 	memory_region(REGION_CPU1)[offset]=data;
 
-	// this array is set so that the video emulator know which addresses to redraw
+	/* this array is set so that the video emulator know which addresses to redraw */
 	vidmem[offset]=1;
 }
 
@@ -213,29 +205,28 @@ WRITE8_HANDLER ( memorybp1_w )
 
 
 
-/* the next two function handle reads and write to the shadow video ram area
-   between 0x3000 and 0x7fff
-
-   when vdusel is set high the video display uses the shadow ram memory
-   the processor only reads and write to the shadow ram when vdusel is set
-   and when the instruction being executed is stored in a set range of memory
-   addresses known as the VDU driver instructions.
-*/
-
-
+/**
+ * The next two function handle reads and write to the shadow video ram area
+ * between 0x3000 and 0x7fff
+ *
+ * when vdusel is set high the video display uses the shadow ram memory
+ * the processor only reads and write to the shadow ram when vdusel is set
+ * and when the instruction being executed is stored in a set range of memory
+ * addresses known as the VDU driver instructions.
+ */
 static OPBASE_HANDLER( bbcbp_opbase_handler )
 {
 	if (vdusel==0)
 	{
-		// not in shadow ram mode so just read normal ram
+		/* not in shadow ram mode so just read normal ram */
 		memory_set_bankptr(2, memory_region(REGION_CPU1)+0x3000);
 	} else {
 		if (vdudriverset())
 		{
-			// if VDUDriver set then read from shadow ram
+			/* if VDUDriver set then read from shadow ram */
 			memory_set_bankptr(2, memory_region(REGION_CPU1)+0xb000);
 		} else {
-			// else read from normal ram
+			/* else read from normal ram */
 			memory_set_bankptr(2, memory_region(REGION_CPU1)+0x3000);
 		}
 	}
@@ -247,17 +238,17 @@ WRITE8_HANDLER ( memorybp2_w )
 {
 	if (vdusel==0)
 	{
-		// not in shadow ram mode so just write to normal ram
+		/* not in shadow ram mode so just write to normal ram */
 		memory_region(REGION_CPU1)[offset+0x3000]=data;
 		vidmem[offset+0x3000]=1;
 	} else {
 		if (vdudriverset())
 		{
-			// if VDUDriver set then write to shadow ram
+			/* if VDUDriver set then write to shadow ram */
 			memory_region(REGION_CPU1)[offset+0xb000]=data;
 			vidmem[offset+0xb000]=1;
 		} else {
-			// else write to normal ram
+			/* else write to normal ram */
 			memory_region(REGION_CPU1)[offset+0x3000]=data;
 			vidmem[offset+0x3000]=1;
 		}
@@ -265,8 +256,10 @@ WRITE8_HANDLER ( memorybp2_w )
 }
 
 
-/* if the pagedRAM is set write to RAM between 0x8000 to 0xafff
-otherwise this area contains ROM so no write is required */
+/**
+ * If the pagedRAM is set write to RAM between 0x8000 to 0xafff
+ * otherwise this area contains ROM so no write is required
+ */
 WRITE8_HANDLER ( memorybp4_w )
 {
 	if (pagedRAM)
@@ -276,12 +269,14 @@ WRITE8_HANDLER ( memorybp4_w )
 }
 
 
-/* the BBC B plus 128K had extra ram mapped in replacing the
-rom bank 0,1,c and d.
-The function memorybp3_128_w handles memory writes from 0x8000 to 0xafff
-which could either be sideways ROM, paged RAM, or sideways RAM.
-The function memorybp4_128_w handles memory writes from 0xb000 to 0xbfff
-which could either be sideways ROM or sideways RAM */
+/*
+ * the BBC B plus 128K had extra ram mapped in replacing the
+ * rom bank 0,1,c and d.
+ * The function memorybp3_128_w handles memory writes from 0x8000 to 0xafff
+ * which could either be sideways ROM, paged RAM, or sideways RAM.
+ * The function memorybp4_128_w handles memory writes from 0xb000 to 0xbfff
+ * which could either be sideways ROM or sideways RAM
+ */
 
 
 static unsigned short bbc_b_plus_sideways_ram_banks[16]={ 1,1,0,0,0,0,0,0,0,0,0,0,1,1,0,0 };
@@ -312,59 +307,54 @@ WRITE8_HANDLER ( memorybp6_128_w )
 
 
 
-/****************************************/
-/* BBC Master functions                 */
-/****************************************/
-
 /*
-ROMSEL - &FE30 write Only
-B7 RAM 1=Page in ANDY &8000-&8FFF
-	   0=Page in ROM  &8000-&8FFF
-B6 Not Used
-B5 Not Used
-B4 Not Used
-B3-B0  Rom/Ram Bank Select
-
-ACCCON
-
-b7 IRR	1=Causes an IRQ to the processor
-b6 TST  1=Selects &FC00-&FEFF read from OS-ROM
-b5 IFJ  1=Internal 1Mhz bus
-		0=External 1Mhz bus
-b4 ITU  1=Internal Tube
-		0=External Tube
-b3 Y	1=Read/Write HAZEL &C000-&DFFF RAM
-		0=Read/Write ROM &C000-&DFFF OS-ROM
-b2 X	1=Read/Write LYNNE
-		0=Read/WRITE main memory &3000-&8000
-b1 E    1=Causes shadow if VDU code
-		0=Main all the time
-b0 D	1=Display LYNNE as screen
-		0=Display main RAM screen
-
-ACCCON is a read/write register
-
-HAZEL is the 8K of RAM used by the MOS,filling system, and other Roms at &C000-&DFFF
-
-ANDY is the name of the 4K of RAM used by the MOS at &8000-&8FFF
-
-b7:This causes an IRQ to occur. If you set this bit, you must write a routine on IRQ2V to clear it.
-
-b6:If set, this switches in the ROM at &FD00-&FEFF for reading, writes to these addresses are still directed to the I/O
-The MOS will not work properly with this but set. the Masters OS uses this feature to place some of the reset code in this area,
-which is run at powerup.
-
-b3:If set, access to &C000-&DFFF are directed to HAZEL, an 8K bank of RAM. IF clear, then operating system ROM is read.
-
-b2:If set, read/write access to &3000-&7FFF are directed to the LYNNE, the shadow screen RAM. If clear access is made to the main RAM.
-
-b1:If set, when the program counter is between &C000 and &DFFF, read/write access is directed to the LYNNE shadow RAM.
-if the program counter is anywhere else main ram is accessed.
-
-*/
+ * ROMSEL - &FE30 write Only
+ * B7 RAM 1=Page in ANDY &8000-&8FFF
+ *        0=Page in ROM  &8000-&8FFF
+ * B6 Not Used
+ * B5 Not Used
+ * B4 Not Used
+ * B3-B0  Rom/Ram Bank Select
+ *
+ * ACCCON
+ *
+ * b7 IRR  1=Causes an IRQ to the processor
+ * b6 TST  1=Selects &FC00-&FEFF read from OS-ROM
+ * b5 IFJ  1=Internal 1Mhz bus
+ *         0=External 1Mhz bus
+ * b4 ITU  1=Internal Tube
+ *         0=External Tube
+ * b3 Y    1=Read/Write HAZEL &C000-&DFFF RAM
+ *         0=Read/Write ROM &C000-&DFFF OS-ROM
+ * b2 X    1=Read/Write LYNNE
+ *         0=Read/WRITE main memory &3000-&8000
+ * b1 E    1=Causes shadow if VDU code
+ *         0=Main all the time
+ * b0 D    1=Display LYNNE as screen
+ *         0=Display main RAM screen
+ *
+ * ACCCON is a read/write register
+ *
+ * HAZEL is the 8K of RAM used by the MOS,filling system, and other Roms at &C000-&DFFF
+ *
+ * ANDY is the name of the 4K of RAM used by the MOS at &8000-&8FFF
+ *
+ * b7:This causes an IRQ to occur. If you set this bit, you must write a routine on IRQ2V to clear it.
+ *
+ * b6:If set, this switches in the ROM at &FD00-&FEFF for reading, writes to these addresses are still directed to the I/O
+ * The MOS will not work properly with this but set. the Masters OS uses this feature to place some of the reset code in this area,
+ * which is run at powerup.
+ *
+ * b3:If set, access to &C000-&DFFF are directed to HAZEL, an 8K bank of RAM. IF clear, then operating system ROM is read.
+ *
+ * b2:If set, read/write access to &3000-&7FFF are directed to the LYNNE, the shadow screen RAM. If clear access is made to the main RAM.
+ *
+ * b1:If set, when the program counter is between &C000 and &DFFF, read/write access is directed to the LYNNE shadow RAM.
+ * if the program counter is anywhere else main ram is accessed.
+ */
 
 static int ACCCON=0;
-//static int ACCCON_IRR=0; This is defined at the top in the IRQ code
+/* static int ACCCON_IRR=0; This is defined at the top in the IRQ code */
 static int ACCCON_TST=0;
 static int ACCCON_IFJ=0;
 static int ACCCON_ITU=0;
@@ -532,28 +522,27 @@ WRITE8_HANDLER ( memorybm7_w )
 
 
 
-/******************************************************************************
-&FC00-&FCFF FRED
-&FD00-&FDFF JIM
-&FE00-&FEFF SHEILA		Read					Write
-&00-&07 6845 CRTC		Video controller		Video Controller		 8 ( 2 bytes x	4 )
-&08-&0F 6850 ACIA		Serial controller		Serial Controller		 8 ( 2 bytes x	4 )
-&10-&17 Serial ULA		-						Serial system chip		 8 ( 1 byte  x  8 )
-&18-&1F uPD7002 		A to D converter	 	A to D converter		 8 ( 4 bytes x	2 )
-&20-&23 Video ULA		-						Video system chip		 4 ( 2 bytes x	2 )
-&24-&27 FDC Latch		1770 Control latch		1770 Control latch		 4 ( 1 byte  x  4 )
-&28-&2F 1770 registers  1770 Disc Controller	1170 Disc Controller	 8 ( 4 bytes x  2 )
-&30-&33 ROMSEL			-						ROM Select				 4 ( 1 byte  x  4 )
-&34-&37 ACCCON			ACCCON select reg.		ACCCON select reg		 4 ( 1 byte  x  4 )
-&38-&3F NC				-						-
-&40-&5F 6522 VIA		SYSTEM VIA				SYSTEM VIA				32 (16 bytes x	2 ) 1Mhz
-&60-&7F 6522 VIA		USER VIA				USER VIA				32 (16 bytes x	2 ) 1Mhz
-&80-&9F Int. Modem		Int. Modem				Int Modem
-&A0-&BF 68B54 ADLC		ECONET controller		ECONET controller		32 ( 4 bytes x	8 ) 2Mhz
-&C0-&DF NC				-						-
-&E0-&FF Tube ULA		Tube system interface	Tube system interface	32 (32 bytes x  1 ) 2Mhz
-******************************************************************************/
-
+/**
+ * &FC00-&FCFF FRED
+ * &FD00-&FDFF JIM
+ * &FE00-&FEFF SHEILA      Read                    Write
+ * &00-&07 6845 CRTC       Video controller        Video Controller         8 ( 2 bytes x  4 )
+ * &08-&0F 6850 ACIA       Serial controller       Serial Controller        8 ( 2 bytes x  4 )
+ * &10-&17 Serial ULA      -                       Serial system chip       8 ( 1 byte  x  8 )
+ * &18-&1F uPD7002         A to D converter        A to D converter         8 ( 4 bytes x  2 )
+ * &20-&23 Video ULA       -                       Video system chip        4 ( 2 bytes x  2 )
+ * &24-&27 FDC Latch       1770 Control latch      1770 Control latch       4 ( 1 byte  x  4 )
+ * &28-&2F 1770 registers  1770 Disc Controller    1170 Disc Controller     8 ( 4 bytes x  2 )
+ * &30-&33 ROMSEL          -                       ROM Select               4 ( 1 byte  x  4 )
+ * &34-&37 ACCCON          ACCCON select reg.      ACCCON select reg        4 ( 1 byte  x  4 )
+ * &38-&3F NC              -                       -
+ * &40-&5F 6522 VIA        SYSTEM VIA              SYSTEM VIA              32 (16 bytes x  2 ) 1Mhz
+ * &60-&7F 6522 VIA        USER VIA                USER VIA                32 (16 bytes x  2 ) 1Mhz
+ * &80-&9F Int. Modem      Int. Modem              Int Modem
+ * &A0-&BF 68B54 ADLC      ECONET controller       ECONET controller       32 ( 4 bytes x  8 ) 2Mhz
+ * &C0-&DF NC              -                       -
+ * &E0-&FF Tube ULA        Tube system interface   Tube system interface   32 (32 bytes x  1 ) 2Mhz
+ */
 READ8_HANDLER ( bbcm_r )
 {
 long myo;
@@ -614,119 +603,104 @@ long myo;
 		if ((myo>=0x28) && (myo<=0x2f)) bbcm_wd1770_write(myo-0x28,data);  	/* disc control latch */
 		if ((myo>=0x30) && (myo<=0x33)) page_selectbm_w(myo-0x30,data);		/* page select */
 		if ((myo>=0x34) && (myo<=0x37)) bbcm_ACCCON_write(myo-0x34,data);	/* ACCCON */
-		//if ((myo>=0x38) && (myo<=0x3f)) 									/* NC ?? */
 		if ((myo>=0x40) && (myo<=0x5f)) via_0_w(myo-0x40,data);
 		if ((myo>=0x60) && (myo<=0x7f)) via_1_w(myo-0x60,data);
-		//if ((myo>=0x80) && (myo<=0x9f))
-		//if ((myo>=0xa0) && (myo<=0xbf))
-		//if ((myo>=0xc0) && (myo<=0xdf))
-		//if ((myo>=0xe0) && (myo<=0xff))
+		/*
+		 * if ((myo>=0x80) && (myo<=0x9f))
+		 * if ((myo>=0xa0) && (myo<=0xbf))
+		 * if ((myo>=0xc0) && (myo<=0xdf))
+		 * if ((myo>=0xe0) && (myo<=0xff))
+		 */
 	}
 
 }
 
 
-/******************************************************************************
-
-System VIA 6522
-
-PA0-PA7
-Port A forms a slow data bus to the keyboard sound and speech processors
-PortA	Keyboard
-D0	Pin 8
-D1	Pin 9
-D2	Pin 10
-D3	Pin 11
-D4	Pin 5
-D5	Pin 6
-D6	Pin 7
-D7	Pin 12
-
-PB0-PB2 outputs
----------------
-These 3 outputs form the address to an 8 bit addressable latch.
-(IC32 74LS259)
-
-
-PB3 output
-----------
-This output holds the data to be written to the selected
-addressable latch bit.
-
-
-PB4 and PB5 inputs
-These are the inputs from the joystick FIRE buttons. They are
-normally at logic 1 with no button pressed and change to 0
-when a button is pressed.
-
-
-PB6 and PB7 inputs from the speech processor
-PB6 is the speech processor 'ready' output and PB7 is from the
-speech processor 'interrupt' output.
-
-
-CA1 input
-This is the vertical sync input from the 6845. CA1 is set up to
-interrupt the 6502 every 20ms (50Hz) as a vertical sync from
-the video circuity is detected. The operation system changes
-the flash colours on the display in this interrupt time so that
-they maintain synchronisation with the rest of the picture.
-----------------------------------------------------------------
-This is required for a lot of time function within the machine
-and must be triggered every 20ms. (Should check at some point
-how this 20ms signal is made, and see if none standard shapped
-screen modes change this time period.)
-
-
-CB1 input
-The CB1 input is the end of conversion (EOC) signal from the
-7002 analogue to digital converter. It can be used to interrupt
-the 6502 whenever a conversion is complete.
-
-
-CA2 input
-This input comes from the keyboard circuit, and is used to
-generate an interrupt whenever a key is pressed. See the
-keyboard circuit section for more details.
-
-
-
-CB2 input
-This is the light pen strobe signal (LPSTB) from the light pen.
-If also connects to the 6845 video processor,
-CB2 can be programmed to interrupt the processor whenever
-a light pen strobe occurs.
-----------------------------------------------------------------
-CB2 is not needed in the initial emulation
-and should be set to logic low, should be mapped through to
-a light pen emulator later.
-
-IRQ output
-This connects to the IRQ line of the 6502
-
-
-The addressable latch
-This 8 bit addressable latch is operated from port B lines 0-3.
-PB0-PB2 are set to the required address of the output bit to be set.
-PB3 is set to the value which should be programmed at that bit.
-The function of the 8 output bits from this latch are:-
-
-B0 - Write Enable to the sound generator IC
-B1 - READ select on the speech processor
-B2 - WRITE select on the speech processor
-B3 - Keyboard write enable
-B4,B5 - these two outputs define the number to be added to the
-start of screen address in hardware to control hardware scrolling:-
-Mode	Size	Start of screen	 Number to add	B5   	B4
-0,1,2	20K	&3000		 12K		1    	1
-3		16K	&4000		 16K		0	0
-4,5		10K	&5800 (or &1800) 22K		1	0
-6		8K	&6000 (or &2000) 24K		0	1
-B6 - Operates the CAPS lock LED  (Pin 17 keyboard connector)
-B7 - Operates the SHIFT lock LED (Pin 16 keyboard connector)
-
-
-******************************************************************************/
+/*
+ * System VIA 6522
+ *
+ * PA0-PA7
+ * Port A forms a slow data bus to the keyboard sound and speech processors
+ * PortA   Keyboard
+ * D0  Pin 8
+ * D1  Pin 9
+ * D2  Pin 10
+ * D3  Pin 11
+ * D4  Pin 5
+ * D5  Pin 6
+ * D6  Pin 7
+ * D7  Pin 12
+ *
+ * PB0-PB2 outputs
+ * These 3 outputs form the address to an 8 bit addressable latch.
+ * (IC32 74LS259)
+ *
+ * PB3 output
+ * This output holds the data to be written to the selected
+ * addressable latch bit.
+ *
+ * PB4 and PB5 inputs
+ * These are the inputs from the joystick FIRE buttons. They are
+ * normally at logic 1 with no button pressed and change to 0
+ * when a button is pressed.
+ *
+ * PB6 and PB7 inputs from the speech processor
+ * PB6 is the speech processor 'ready' output and PB7 is from the
+ * speech processor 'interrupt' output.
+ *
+ * CA1 input
+ * This is the vertical sync input from the 6845. CA1 is set up to
+ * interrupt the 6502 every 20ms (50Hz) as a vertical sync from
+ * the video circuity is detected. The operation system changes
+ * the flash colours on the display in this interrupt time so that
+ * they maintain synchronisation with the rest of the picture.
+ * This is required for a lot of time function within the machine
+ * and must be triggered every 20ms. (Should check at some point
+ * how this 20ms signal is made, and see if none standard shapped
+ * screen modes change this time period.)
+ *
+ * CB1 input
+ * The CB1 input is the end of conversion (EOC) signal from the
+ * 7002 analogue to digital converter. It can be used to interrupt
+ * the 6502 whenever a conversion is complete.
+ *
+ * CA2 input
+ * This input comes from the keyboard circuit, and is used to
+ * generate an interrupt whenever a key is pressed. See the
+ * keyboard circuit section for more details.
+ *
+ * CB2 input
+ * This is the light pen strobe signal (LPSTB) from the light pen.
+ * If also connects to the 6845 video processor,
+ * CB2 can be programmed to interrupt the processor whenever
+ * a light pen strobe occurs.
+ * CB2 is not needed in the initial emulation
+ * and should be set to logic low, should be mapped through to
+ * a light pen emulator later.
+ *
+ * IRQ output
+ * This connects to the IRQ line of the 6502
+ *
+ * The addressable latch
+ * This 8 bit addressable latch is operated from port B lines 0-3.
+ * PB0-PB2 are set to the required address of the output bit to be set.
+ * PB3 is set to the value which should be programmed at that bit.
+ * The function of the 8 output bits from this latch are:-
+ *
+ * B0 - Write Enable to the sound generator IC
+ * B1 - READ select on the speech processor
+ * B2 - WRITE select on the speech processor
+ * B3 - Keyboard write enable
+ * B4,B5 - these two outputs define the number to be added to the
+ * start of screen address in hardware to control hardware scrolling:-
+ * Mode    Size    Start of screen  Number to add  B5      B4
+ * 0,1,2   20K &3000        12K        1       1
+ * 3       16K &4000        16K        0   0
+ * 4,5     10K &5800 (or &1800) 22K        1   0
+ * 6       8K  &6000 (or &2000) 24K        0   1
+ * B6 - Operates the CAPS lock LED  (Pin 17 keyboard connector)
+ * B7 - Operates the SHIFT lock LED (Pin 16 keyboard connector)
+ */
 
 static int b0_sound;
 static int b1_speech_read;
@@ -739,15 +713,15 @@ static int b7_shift_lock_led;
 
 
 
-static int MC146818_WR=0;	// FE30 bit 1 replaces  b1_speech_read
-static int MC146818_DS=0;	// FE30 bit 2 replaces  b2_speech_write
-static int MC146818_AS=0;	// 6522 port b bit 7
-static int MC146818_CE=0;	// 6522 port b bit 6
+static int MC146818_WR=0;	/* FE30 bit 1 replaces  b1_speech_read */
+static int MC146818_DS=0;	/* FE30 bit 2 replaces  b2_speech_write */
+static int MC146818_AS=0;	/* 6522 port b bit 7 */
+static int MC146818_CE=0;	/* 6522 port b bit 6 */
 
 static int via_system_porta;
 
 
-// this is a counter on the keyboard
+/* this is a counter on the keyboard */
 static int column=0;
 
 
@@ -765,8 +739,10 @@ INTERRUPT_GEN( bbcb_keyscan )
 		{
 
   			/* KBD IC4 8 input NAND gate */
-  			/* set the value of via_system ca2, by checking for any keys
-    			 being pressed on the selected column */
+  			/*
+  			 * set the value of via_system ca2, by checking for any keys
+  			 *   being pressed on the selected column
+  			 */
 
 			if ((readinputport(column)|0x01)!=0xff)
 			{
@@ -797,8 +773,10 @@ INTERRUPT_GEN( bbcm_keyscan )
 		if (column<10)
 			{
 			/* KBD IC4 8 input NAND gate */
-			/* set the value of via_system ca2, by checking for any keys
-				 being pressed on the selected column */
+			/*
+			 * set the value of via_system ca2, by checking for any keys
+			 *   being pressed on the selected column
+			 */
 
 			if ((readinputport(column)|0x01)!=0xff)
 			{
@@ -848,10 +826,10 @@ static int bbc_keyboard(int data)
 
 static void bbcb_IC32_initialise(void)
 {
-	b0_sound=0x01;				// Sound is negative edge trigered
-	b1_speech_read=0x01;		// ????
-	b2_speech_write=0x01;		// ????
-	b3_keyboard=0x01;			// Keyboard is negative edge trigered
+	b0_sound=0x01;				/* Sound is negative edge trigered */
+	b1_speech_read=0x01;		/* ???? */
+	b2_speech_write=0x01;		/* ???? */
+	b3_keyboard=0x01;			/* Keyboard is negative edge trigered */
 	b4_video0=0x01;
 	b5_video1=0x01;
 	b6_caps_lock_led=0x01;
@@ -860,15 +838,17 @@ static void bbcb_IC32_initialise(void)
 }
 
 
-/* This the BBC Masters Real Time Clock and NVRam IC */
+/**
+ * This the BBC Masters Real Time Clock and NVRam IC
+ */
 void MC146818_set(void)
 {
 	logerror ("146181 WR=%d DS=%d AS=%d CE=%d \n",MC146818_WR,MC146818_DS,MC146818_AS,MC146818_CE);
 
-	// if chip enabled
+	/* if chip enabled */
 	if (MC146818_CE)
 	{
-		// if data select is set then access the data in the 146818
+		/* if data select is set then access the data in the 146818 */
 		if (MC146818_DS)
 		{
 			if (MC146818_WR)
@@ -879,7 +859,7 @@ void MC146818_set(void)
 			}
 		}
 
-		// if address select is set then set the address in the 146818
+		/* if address select is set then set the address in the 146818 */
 		if (MC146818_AS)
 		{
 			mc146818_port_w(0,via_system_porta);
@@ -1026,7 +1006,7 @@ static WRITE8_HANDLER( bbcb_via_system_write_portb )
 		case 3:
 			if (b3_keyboard==1) {
 				b3_keyboard=0;
-				/* *** call keyboard enabled *** */
+				/* call keyboard enabled */
 				via_system_porta=bbc_keyboard(via_system_porta);
 			}
 			break;
@@ -1061,14 +1041,14 @@ static WRITE8_HANDLER( bbcb_via_system_write_portb )
 
 	if (bbc_Master)
 	{
-		//set the Address Select
+		/* set the Address Select */
 		if (MC146818_AS != ((data>>7)&1))
 		{
 			MC146818_AS=(data>>7)&1;
 			MC146818_set();
 		}
 
-		//if CE changes
+		/* if CE changes */
 		if (MC146818_CE != ((data>>6)&1))
 		{
 			MC146818_CE=(data>>6)&1;
@@ -1083,10 +1063,12 @@ static  READ8_HANDLER( bbcb_via_system_read_porta )
 	return via_system_porta;
 }
 
-// D4 of portb is joystick fire button 1
-// D5 of portb is joystick fire button 2
-// D6 VSPINT
-// D7 VSPRDY
+/*
+ * D4 of portb is joystick fire button 1
+ * D5 of portb is joystick fire button 2
+ * D6 VSPINT
+ * D7 VSPRDY
+ */
 
 /* this is the interupt and ready signal from the BBC B Speech processor */
 static int TMSint=1;
@@ -1105,42 +1087,52 @@ static READ8_HANDLER( bbcb_via_system_read_portb )
 }
 
 
-/* vertical sync pulse from video circuit */
+/**
+ * Vertical sync pulse from video circuit
+ */
 static  READ8_HANDLER( bbcb_via_system_read_ca1 )
 {
   return 0x01;
 }
 
 
-/* joystick EOC */
+/**
+ * Joystick EOC
+ */
 static  READ8_HANDLER( bbcb_via_system_read_cb1 )
 {
   return uPD7002_EOC_r(0);
 }
 
 
-/* keyboard pressed detect */
+/**
+ * Keyboard pressed detect
+ */
 static  READ8_HANDLER( bbcb_via_system_read_ca2 )
 {
   return 0x01;
 }
 
 
-/* light pen strobe detect (not emulated) */
+/**
+ * Light pen strobe detect (not emulated)
+ */
 static  READ8_HANDLER( bbcb_via_system_read_cb2 )
 {
   return 0x01;
 }
 
 
-/* this is wired as in input port so writing to this port would be bad */
-
+/**
+ * This is wired as in input port so writing to this port would be bad
+ */
 static WRITE8_HANDLER( bbcb_via_system_write_ca2 )
 {
 }
 
-/* this is wired as in input port so writing to this port would be bad */
-
+/**
+ * This is wired as in input port so writing to this port would be bad
+ */
 static WRITE8_HANDLER( bbcb_via_system_write_cb2 )
 {
 }
@@ -1171,31 +1163,37 @@ bbcb_system_via= {
 };
 
 
-/**********************************************************************
-USER VIA
-Port A output is buffered before being connected to the printer connector.
-This means that they can only be operated as output lines.
-CA1 is pulled high by a 4K7 resistor. CA1 normally acts as an acknowledge
-line when a printer is used. CA2 is buffered so that it has become an open
-collector output only. It usially acts as the printer strobe line.
-***********************************************************************/
+/*
+ * USER VIA
+ * Port A output is buffered before being connected to the printer connector.
+ * This means that they can only be operated as output lines.
+ * CA1 is pulled high by a 4K7 resistor. CA1 normally acts as an acknowledge
+ * line when a printer is used. CA2 is buffered so that it has become an open
+ * collector output only. It usially acts as the printer strobe line.
+ */
 
-/* this code just sends the output of the printer port to the errorlog
-file. I now need to look at the new printer code and see how I should
-connect this code up to that */
+/*
+ * this code just sends the output of the printer port to the errorlog
+ * file. I now need to look at the new printer code and see how I should
+ * connect this code up to that
+ */
 
 int bbc_printer_porta;
 int bbc_printer_ca1;
 int bbc_printer_ca2;
 
-/* USER VIA 6522 port A is buffered as an output through IC70 so
-reading from this port will always return 0xff */
+/**
+ * USER VIA 6522 port A is buffered as an output through IC70 so
+ * reading from this port will always return 0xff
+ */
 static  READ8_HANDLER( bbcb_via_user_read_porta )
 {
 	return 0xff;
 }
 
-/* USER VIA 6522 port B is connected to the BBC user port */
+/**
+ * USER VIA 6522 port B is connected to the BBC user port
+ */
 static  READ8_HANDLER( bbcb_via_user_read_portb )
 {
 	return 0xff;
@@ -1230,8 +1228,10 @@ static WRITE8_HANDLER( bbcb_via_user_write_ca2 )
 	}
 	bbc_printer_ca2=data;
 
-	/* this is a very bad way of returning an acknowledge
-	by just linking the strobe output into the acknowledge input */
+	/*
+	 * this is a very bad way of returning an acknowledge
+	 * by just linking the strobe output into the acknowledge input
+	 */
 	bbc_printer_ca1=data;
 	via_1_ca1_w(0,data);
 }
@@ -1245,25 +1245,21 @@ static void bbc_via_user_irq(int level)
 
 static struct via6522_interface bbcb_user_via =
 {
-	bbcb_via_user_read_porta,//via_user_read_porta,
-	bbcb_via_user_read_portb,//via_user_read_portb,
-	bbcb_via_user_read_ca1,//via_user_read_ca1,
-	0,//via_user_read_cb1,
-	bbcb_via_user_read_ca2,//via_user_read_ca2,
-	0,//via_user_read_cb2,
-	bbcb_via_user_write_porta,//via_user_write_porta,
-	bbcb_via_user_write_portb,//via_user_write_portb,
-	0, //via_user_write_ca1
-	0, //via_user_write_cb1
-	bbcb_via_user_write_ca2,//via_user_write_ca2,
-	0,//via_user_write_cb2,
-	bbc_via_user_irq //via_user_irq
+	bbcb_via_user_read_porta, /* via_user_read_porta, */
+	bbcb_via_user_read_portb, /* via_user_read_portb, */
+	bbcb_via_user_read_ca1, /* via_user_read_ca1, */
+	0, /* via_user_read_cb1, */
+	bbcb_via_user_read_ca2, /* via_user_read_ca2, */
+	0, /* via_user_read_cb2, */
+	bbcb_via_user_write_porta, /* via_user_write_porta, */
+	bbcb_via_user_write_portb, /* via_user_write_portb, */
+	0, /* via_user_write_ca1 */
+	0, /* via_user_write_cb1 */
+	bbcb_via_user_write_ca2, /* via_user_write_ca2, */
+	0, /* via_user_write_cb2, */
+	bbc_via_user_irq /* via_user_irq */
 };
 
-
-/**************************************
-BBC Joystick Support
-**************************************/
 
 static int BBC_get_analogue_input(int channel_number)
 {
@@ -1299,10 +1295,6 @@ BBC_uPD7002= {
 
 
 
-
-/***************************************
-  BBC 6850 Serial Controller
-****************************************/
 
 WRITE8_HANDLER ( BBC_6850_w )
 {
@@ -1345,15 +1337,11 @@ void Serial_interrupt(int level)
 
 static struct MC6850_interface
 BBC_MC6850_calls= {
-	0,// Transmit data ouput
-	0,// Request to Send output
-	Serial_interrupt,// Interupt Request output
+	0, /* Transmit data ouput */
+	0, /* Request to Send output */
+	Serial_interrupt, /* Interupt Request output */
 };
 
-
-/***************************************
-  BBC 2C199 Serial Interface Cassette
-****************************************/
 
 static double last_dev_val = 0;
 static int wav_len = 0;
@@ -1367,7 +1355,7 @@ static void bbc_tape_timer_cb(int param)
 	double dev_val;
 	dev_val=cassette_input(image_from_devtype_and_index(IO_CASSETTE, 0));
 
-	// look for rising edges on the cassette wave
+	/* look for rising edges on the cassette wave */
 	if ((dev_val>=0.0) && (last_dev_val<0.0))
 	{
 
@@ -1423,10 +1411,9 @@ WRITE8_HANDLER ( BBC_SerialULA_w )
 
 
 
-/**************************************
-   load floppy disc
-***************************************/
-
+/**
+ * Load floppy disc
+ */
 DEVICE_LOAD( bbc_floppy )
 {
 	if (device_load_basicdsk_floppy(image, file)==INIT_PASS)
@@ -1442,26 +1429,26 @@ DEVICE_LOAD( bbc_floppy )
 }
 
 
-/**************************************
-   i8271 disc control function
-***************************************/
-
 static int previous_i8271_int_state;
 
 static void	bbc_i8271_interrupt(int state)
 {
 	/* I'm assuming that the nmi is edge triggered */
-	/* a interrupt from the fdc will cause a change in line state, and
-	the nmi will be triggered, but when the state changes because the int
-	is cleared this will not cause another nmi */
+	/*
+	 * a interrupt from the fdc will cause a change in line state, and
+	 * the nmi will be triggered, but when the state changes because the int
+	 * is cleared this will not cause another nmi
+	 */
 	/* I'll emulate it like this to be sure */
 
 	if (state!=previous_i8271_int_state)
 	{
 		if (state)
 		{
-			/* I'll pulse it because if I used hold-line I'm not sure
-			it would clear - to be checked */
+			/*
+			 * I'll pulse it because if I used hold-line I'm not sure
+			 * it would clear - to be checked
+			 */
 			cpunum_set_input_line(0, INPUT_LINE_NMI,PULSE_LINE);
 		}
 	}
@@ -1517,10 +1504,6 @@ WRITE8_HANDLER( bbc_i8271_write )
 
 
 
-/**************************************
-   WD1770 disc control function
-***************************************/
-
 static int  drive_control;
 /* bit 0: 1 = drq set, bit 1: 1 = irq set */
 static int	bbc_wd177x_drq_irq_state;
@@ -1528,44 +1511,44 @@ static int	bbc_wd177x_drq_irq_state;
 static int previous_wd177x_int_state;
 
 /*
-   B/ B+ drive control:
-
-        Bit       Meaning
-        -----------------
-        7,6       Not used.
-         5        Reset drive controller chip. (0 = reset controller, 1 = no reset)
-         4        Interrupt Enable (0 = enable int, 1 = disable int)
-         3        Double density select (0 = double, 1 = single).
-         2        Side select (0 = side 0, 1 = side 1).
-         1        Drive select 1.
-         0        Drive select 0.
-*/
+ * B/ B+ drive control:
+ *
+ *      Bit       Meaning
+ *      7,6       Not used.
+ *       5        Reset drive controller chip. (0 = reset controller, 1 = no reset)
+ *       4        Interrupt Enable (0 = enable int, 1 = disable int)
+ *       3        Double density select (0 = double, 1 = single).
+ *       2        Side select (0 = side 0, 1 = side 1).
+ *       1        Drive select 1.
+ *       0        Drive select 0.
+ */
 
 /*
-density select
-single density is as the 8271 disc format
-double density is as the 8271 disc format but with 16 sectors per track
-
-At some point we need to check the size of the disc image to work out if it is a single or double
-density disc image
-*/
+ * density select
+ * single density is as the 8271 disc format
+ * double density is as the 8271 disc format but with 16 sectors per track
+ *
+ * At some point we need to check the size of the disc image to work out if it is a single or double
+ * density disc image
+ */
 
 static int bbc_1770_IntEnabled;
 
 static void bbc_wd177x_callback(int event)
 {
 	int state;
-	/* wd177x_IRQ_SET and latch bit 4 (nmi_enable) are NAND'ED together
-	   wd177x_DRQ_SET and latch bit 4 (nmi_enable) are NAND'ED together
-	   the output of the above two NAND gates are then OR'ED together and sent to the 6502 NMI line.
-		DRQ and IRQ are active low outputs from wd177x. We use wd177x_DRQ_SET for DRQ = 0,
-		and wd177x_DRQ_CLR for DRQ = 1. Similarly wd177x_IRQ_SET for IRQ = 0 and wd177x_IRQ_CLR
-		for IRQ = 1.
-
-	  The above means that if IRQ or DRQ are set, a interrupt should be generated.
-	  The nmi_enable decides if interrupts are actually triggered.
-	  The nmi is edge triggered, and triggers on a +ve edge.
-	*/
+	/*
+	 * wd177x_IRQ_SET and latch bit 4 (nmi_enable) are NAND'ED together
+	 *  wd177x_DRQ_SET and latch bit 4 (nmi_enable) are NAND'ED together
+	 *  the output of the above two NAND gates are then OR'ED together and sent to the 6502 NMI line.
+	 *   DRQ and IRQ are active low outputs from wd177x. We use wd177x_DRQ_SET for DRQ = 0,
+	 *   and wd177x_DRQ_CLR for DRQ = 1. Similarly wd177x_IRQ_SET for IRQ = 0 and wd177x_IRQ_CLR
+	 *   for IRQ = 1.
+	 *
+	 * The above means that if IRQ or DRQ are set, a interrupt should be generated.
+	 * The nmi_enable decides if interrupts are actually triggered.
+	 * The nmi is edge triggered, and triggers on a +ve edge.
+	 */
 
 	logerror("callback $%02X\n", event);
 
@@ -1610,14 +1593,18 @@ static void bbc_wd177x_callback(int event)
 		state = 0;
 	}
 
-	/* nmi is edge triggered, and triggers when the state goes from clear->set.
-	Here we are checking this transition before triggering the nmi */
+	/*
+	 * nmi is edge triggered, and triggers when the state goes from clear->set.
+	 * Here we are checking this transition before triggering the nmi
+	 */
 	if (state!=previous_wd177x_int_state)
 	{
 		if (state)
 		{
-			/* I'll pulse it because if I used hold-line I'm not sure
-			it would clear - to be checked */
+			/*
+			 * I'll pulse it because if I used hold-line I'm not sure
+			 * it would clear - to be checked
+			 */
 			cpunum_set_input_line(0, INPUT_LINE_NMI,PULSE_LINE);
 		}
 	}
@@ -1706,40 +1693,37 @@ WRITE8_HANDLER ( bbc_wd1770_write )
 }
 
 
-/*********************************************
-OPUS CHALLENGER MEMORY MAP
-		Read						Write
-
-&FCF8	1770 Status register		1770 command register
-&FCF9				1770 track register
-&FCFA				1770 sector register
-&FCFB				1770 data register
-&FCFC								1770 drive control
-
-
-drive control register bits
-0	select side 0= side 0   1= side 1
-1   select drive 0
-2   select drive 1
-3   ?unused?
-4   ?Always Set
-5   Density Select 0=double, 1=single
-6   ?unused?
-7   ?unused?
-
-The RAM is accessible through JIM (page &FD). One page is visible in JIM at a time.
-The selected page is controlled by the two paging registers:
-
-&FCFE		Paging register MSB
-&FCFF       Paging register LSB
-
-256K model has 1024 pages &000 to &3ff
-512K model has 2048 pages &000 to &7ff
-
-AM_RANGE(0xfc00, 0xfdff) AM_READWRITE(bbc_opus_read     , bbc_opus_write	)
-
-
-**********************************************/
+/*
+ * OPUS CHALLENGER MEMORY MAP
+ *         Read                        Write
+ *
+ * &FCF8   1770 Status register        1770 command register
+ * &FCF9               1770 track register
+ * &FCFA               1770 sector register
+ * &FCFB               1770 data register
+ * &FCFC                               1770 drive control
+ *
+ * drive control register bits
+ * 0   select side 0= side 0   1= side 1
+ * 1   select drive 0
+ * 2   select drive 1
+ * 3   ?unused?
+ * 4   ?Always Set
+ * 5   Density Select 0=double, 1=single
+ * 6   ?unused?
+ * 7   ?unused?
+ *
+ * The RAM is accessible through JIM (page &FD). One page is visible in JIM at a time.
+ * The selected page is controlled by the two paging registers:
+ *
+ * &FCFE       Paging register MSB
+ * &FCFF       Paging register LSB
+ *
+ * 256K model has 1024 pages &000 to &3ff
+ * 512K model has 2048 pages &000 to &7ff
+ *
+ * AM_RANGE(0xfc00, 0xfdff) AM_READWRITE(bbc_opus_read     , bbc_opus_write    )
+ */
 static int opusbank;
 
 
@@ -1840,10 +1824,6 @@ WRITE8_HANDLER (bbc_opus_write)
 }
 
 
-/***************************************
-BBC MASTER DISC SUPPORT
-***************************************/
-
 
 READ8_HANDLER ( bbcm_wd1770_read )
 {
@@ -1924,10 +1904,6 @@ WRITE8_HANDLER ( bbcm_wd1770l_write )
 }
 
 
-/**************************************
-DFS Hardware mapping for different Disc Controller types
-***************************************/
-
 READ8_HANDLER( bbc_disc_r )
 {
 	switch (bbc_DFSType){
@@ -1981,9 +1957,6 @@ WRITE8_HANDLER ( bbc_disc_w )
 
 
 
-/**************************************
-   BBC B Rom loading functions
-***************************************/
 DEVICE_LOAD( bbcb_cart )
 {
 	UINT8 *mem = memory_region (REGION_USER1);
@@ -2019,10 +1992,6 @@ DEVICE_LOAD( bbcb_cart )
 
 
 
-
-/**************************************
-   Machine Initialisation functions
-***************************************/
 
 DRIVER_INIT( bbc )
 {
@@ -2073,7 +2042,7 @@ MACHINE_START( bbcb )
 	via_config(1, &bbcb_user_via);
 	via_set_clock(1,1000000);
 
-	/*set up the required disc controller*/
+	/* set up the required disc controller */
 	switch (bbc_DFSType) {
 	case 0:	case 1: case 2: case 3:
 		previous_i8271_int_state=0;
@@ -2096,7 +2065,7 @@ MACHINE_RESET( bbcb )
 		memory_set_bankptr(3,memory_region(REGION_CPU1)+0x4000);
 		set_video_memory_lookups(32);
 	} else {
-		/* 16K just repeat the lower 16K*/
+		/* 16K just repeat the lower 16K */
 		memory_set_bankptr(3,memory_region(REGION_CPU1));
 		set_video_memory_lookups(16);
 	}
@@ -2112,7 +2081,7 @@ MACHINE_RESET( bbcb )
 	MC6850_config(&BBC_MC6850_calls);
 
 	opusbank=0;
-	/*set up the required disc controller*/
+	/* set up the required disc controller */
 	switch (bbc_DFSType) {
 	case 0:	case 1: case 2: case 3:
 		i8271_reset();

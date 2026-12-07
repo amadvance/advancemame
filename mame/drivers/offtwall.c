@@ -1,22 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari "Round" hardware
-
-    driver by Aaron Giles
-
-    Games supported:
-        * Off the Wall (1991) [2 sets]
-
-    Known bugs:
-        * none at this time
-
-****************************************************************************
-
-    Memory map (TBA)
-
-***************************************************************************/
+/*
+ * Atari "Round" hardware
+ *
+ * driver by Aaron Giles
+ *
+ * Games supported:
+ *     * Off the Wall (1991) [2 sets]
+ *
+ * Known bugs:
+ *     * none at this time
+ *
+ * Memory map (TBA)
+ */
 
 
 #include "driver.h"
@@ -25,12 +21,6 @@
 #include "offtwall.h"
 
 
-
-/*************************************
- *
- *  Interrupt handling
- *
- *************************************/
 
 static void update_interrupts(void)
 {
@@ -49,12 +39,6 @@ static void update_interrupts(void)
 
 
 
-/*************************************
- *
- *  Initialization
- *
- *************************************/
-
 static MACHINE_RESET( offtwall )
 {
 	atarigen_eeprom_reset();
@@ -64,12 +48,6 @@ static MACHINE_RESET( offtwall )
 }
 
 
-
-/*************************************
- *
- *  I/O handling
- *
- *************************************/
 
 static READ16_HANDLER( special_port3_r )
 {
@@ -94,39 +72,31 @@ static WRITE16_HANDLER( io_latch_w )
 
 
 
-/*************************************
+
+/*
+ * Bankswitching
  *
- *  SLOOP workarounds
+ * Like the slapstic, the SoS bankswitches memory using A13 and A14.
+ * Unlike the slapstic, the exact addresses to trigger the bankswitch
+ * are unknown.
  *
- *************************************/
-
-
-/*-------------------------------------------------------------------------
-
-    Bankswitching
-
-    Like the slapstic, the SoS bankswitches memory using A13 and A14.
-    Unlike the slapstic, the exact addresses to trigger the bankswitch
-    are unknown.
-
-    Fortunately, Off the Wall uses a common routine for the important
-    bankswitching. The playfield data is stored in the banked area of
-    ROM, and by comparing the playfields to a real system, a mechanism
-    to bankswitch at the appropriate time was discovered. Fortunately,
-    it's really basic.
-
-    OtW looks up the address to read playfield data from a table which
-    is 58 words long. Word 0 assumes the bank is 0, word 1 assumes the
-    bank is 1, etc. So we just trigger off of the table read and cause
-    the bank to switch then.
-
-    In addition, there is code which checksums longs from $40000 down to
-    $3e000. The code wants that checksum to be $aaaa5555, but there is
-    no obvious way for this to happen. To work around this, we watch for
-    the final read from $3e000 and tweak the value such that the checksum
-    will come out the $aaaa5555 magically.
-
--------------------------------------------------------------------------*/
+ * Fortunately, Off the Wall uses a common routine for the important
+ * bankswitching. The playfield data is stored in the banked area of
+ * ROM, and by comparing the playfields to a real system, a mechanism
+ * to bankswitch at the appropriate time was discovered. Fortunately,
+ * it's really basic.
+ *
+ * OtW looks up the address to read playfield data from a table which
+ * is 58 words long. Word 0 assumes the bank is 0, word 1 assumes the
+ * bank is 1, etc. So we just trigger off of the table read and cause
+ * the bank to switch then.
+ *
+ * In addition, there is code which checksums longs from $40000 down to
+ * $3e000. The code wants that checksum to be $aaaa5555, but there is
+ * no obvious way for this to happen. To work around this, we watch for
+ * the final read from $3e000 and tweak the value such that the checksum
+ * will come out the $aaaa5555 magically.
+ */
 
 static UINT16 *bankswitch_base;
 static UINT16 *bankrom_base;
@@ -148,8 +118,10 @@ static READ16_HANDLER( bankrom_r )
 	/* this is the banked ROM read */
 	logerror("%06X: %04X\n", activecpu_get_previouspc(), offset);
 
-	/* if the values are $3e000 or $3e002 are being read by code just below the
-        ROM bank area, we need to return the correct value to give the proper checksum */
+	/*
+	 * if the values are $3e000 or $3e002 are being read by code just below the
+	 *  ROM bank area, we need to return the correct value to give the proper checksum
+	 */
 	if ((offset == 0x3000 || offset == 0x3001) && activecpu_get_previouspc() > 0x37000)
 	{
 		unsigned int checksum = (program_read_word(0x3fd210) << 16) | program_read_word(0x3fd212);
@@ -165,22 +137,20 @@ static READ16_HANDLER( bankrom_r )
 
 
 
-/*-------------------------------------------------------------------------
-
-    Sprite Cache
-
-    Somewhere in the code, if all the hardware tests are met properly,
-    some additional dummy sprites are added to the sprite cache before
-    they are copied to sprite RAM. The sprite RAM copy routine computes
-    the total width of all sprites as they are copied and if the total
-    width is less than or equal to 38, it adds a "HARDWARE ERROR" sprite
-    to the end.
-
-    Here we detect the read of the sprite count from within the copy
-    routine, and add some dummy sprites to the cache ourself if there
-    isn't enough total width.
-
--------------------------------------------------------------------------*/
+/*
+ * Sprite Cache
+ *
+ * Somewhere in the code, if all the hardware tests are met properly,
+ * some additional dummy sprites are added to the sprite cache before
+ * they are copied to sprite RAM. The sprite RAM copy routine computes
+ * the total width of all sprites as they are copied and if the total
+ * width is less than or equal to 38, it adds a "HARDWARE ERROR" sprite
+ * to the end.
+ *
+ * Here we detect the read of the sprite count from within the copy
+ * routine, and add some dummy sprites to the cache ourself if there
+ * isn't enough total width.
+ */
 
 static UINT16 *spritecache_count;
 
@@ -224,18 +194,16 @@ static READ16_HANDLER( spritecache_count_r )
 
 
 
-/*-------------------------------------------------------------------------
-
-    Unknown Verify
-
-    In several places, the value 1 is stored to the byte at $3fdf1e. A
-    fairly complex subroutine is called, and then $3fdf1e is checked to
-    see if it was set to zero. If it was, "HARDWARE ERROR" is displayed.
-
-    To avoid this, we just return 1 when this value is read within the
-    range of PCs where it is tested.
-
--------------------------------------------------------------------------*/
+/*
+ * Unknown Verify
+ *
+ * In several places, the value 1 is stored to the byte at $3fdf1e. A
+ * fairly complex subroutine is called, and then $3fdf1e is checked to
+ * see if it was set to zero. If it was, "HARDWARE ERROR" is displayed.
+ *
+ * To avoid this, we just return 1 when this value is read within the
+ * range of PCs where it is tested.
+ */
 
 static UINT16 *unknown_verify_base;
 
@@ -250,12 +218,6 @@ static READ16_HANDLER( unknown_verify_r )
 }
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x037fff) AM_ROM
@@ -285,12 +247,6 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( offtwall )
 	PORT_START	/* 260000 */
@@ -358,12 +314,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
-
 static const gfx_layout pfmolayout =
 {
 	8,8,
@@ -383,12 +333,6 @@ static const gfx_decode gfxdecodeinfo[] =
 };
 
 
-
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
 
 static MACHINE_DRIVER_START( offtwall )
 
@@ -417,12 +361,6 @@ static MACHINE_DRIVER_START( offtwall )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
 
 ROM_START( offtwall )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )	/* 4*64k for 68000 code */
@@ -463,12 +401,6 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
-
 static const UINT16 default_eeprom[] =
 {
 	0x0001,0x011A,0x012A,0x0146,0x0100,0x0168,0x0300,0x011E,
@@ -508,12 +440,6 @@ static DRIVER_INIT( offtwalc )
 }
 
 
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME( 1991, offtwall, 0,        offtwall, offtwall, offtwall, ROT0, "Atari Games", "Off the Wall (2/3-player upright)", 0 )
 GAME( 1991, offtwalc, offtwall, offtwall, offtwall, offtwalc, ROT0, "Atari Games", "Off the Wall (2-player cocktail)", 0 )

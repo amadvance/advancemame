@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 #include "includes/vicdual.h"
@@ -20,25 +16,23 @@ static int palette_bank;
 
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  The VIC dual game board has one 32x8 palette PROM. The color code is taken
-  from the three most significant bits of the character code, plus two
-  additional palette bank bits.
-  The palette PROM is connected to the RGB output this way:
-
-  bit 7 -- 22 ohm resistor  -- RED   \
-        -- 22 ohm resistor  -- BLUE  |  foreground
-        -- 22 ohm resistor  -- GREEN /
-        -- Unused
-        -- 22 ohm resistor  -- RED   \
-        -- 22 ohm resistor  -- BLUE  |  background
-        -- 22 ohm resistor  -- GREEN /
-  bit 0 -- Unused
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * The VIC dual game board has one 32x8 palette PROM. The color code is taken
+ * from the three most significant bits of the character code, plus two
+ * additional palette bank bits.
+ * The palette PROM is connected to the RGB output this way:
+ *
+ * bit 7 -- 22 ohm resistor  -- RED   \
+ *       -- 22 ohm resistor  -- BLUE  |  foreground
+ *       -- 22 ohm resistor  -- GREEN /
+ *       -- Unused
+ *       -- 22 ohm resistor  -- RED   \
+ *       -- 22 ohm resistor  -- BLUE  |  background
+ *       -- 22 ohm resistor  -- GREEN /
+ * bit 0 -- Unused
+ */
 PALETTE_INIT( vicdual )
 {
 	int i;
@@ -127,13 +121,11 @@ WRITE8_HANDLER( vicdual_palette_bank_w )
 
 
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 VIDEO_UPDATE( vicdual )
 {
 	int offs;

@@ -1,26 +1,24 @@
 // license:BSD-3-Clause
 // copyright-holders:smf
-/***************************************************************************
-
-I2C Memory
-
-ram/rom/eeprom/flash on an i2c bus.
-
-inputs:
- sda       serial data
- scl       serial clock
-
-outputs:
- sda       serial data
-
-The memory address is only 8 bits for devices up to 2048 bytes,
-devices from 512 to 2048 bytes occupy multiple slave addresses.
-
-Differences from MAME:
-- Only the devices up to 2048 bytes, without the address pins and the
-  write protect pin, are emulated.
-
-***************************************************************************/
+/*
+ * I2C Memory
+ *
+ * ram/rom/eeprom/flash on an i2c bus.
+ *
+ * inputs:
+ *  sda       serial data
+ *  scl       serial clock
+ *
+ * outputs:
+ *  sda       serial data
+ *
+ * The memory address is only 8 bits for devices up to 2048 bytes,
+ * devices from 512 to 2048 bytes occupy multiple slave addresses.
+ *
+ * Differences from MAME:
+ * - Only the devices up to 2048 bytes, without the address pins and the
+ *   write protect pin, are emulated.
+ */
 
 #include "i2cmem.h"
 

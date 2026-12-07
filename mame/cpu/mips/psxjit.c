@@ -1,48 +1,44 @@
 // license:BSD-3-Clause
 // copyright-holders:smf, Aaron Giles, Andrea Mazzoleni
-/***************************************************************************
-
-    psxjit.c
-
-    Optional recompiler for the PSX CPU (R3000A), built on the bundled
-    sljit (advance/sljit/sljit_mame.h; included by psx.c).
-
-    Straight-line runs of supported instructions, ending at a jump (with
-    its delay slot) or at the first unsupported instruction, become
-    native code. A block only runs when the timeslice has enough cycles
-    left for all of it, so the instruction timing is exactly the
-    interpreter's; everything else stays with the interpreter.
-
-    - ALU, shifts, immediates, HI/LO moves, MULT/MULTU and branches are
-      native code. ADD/ADDI/SUB leave the block on overflow and the
-      interpreter raises the exception.
-    - Loads and stores go straight to fast RAM. Any other address, a
-      misaligned access, or a store over translated code leaves the block
-      just before that instruction ("side exit") and the interpreter runs
-      it, with its memory handlers, PC and timing.
-    - DIV/DIVU, the GTE (MFC2/CFC2/MTC2/CTC2, commands, LWC2/SWC2),
-      LWL/LWR/SWL/SWR and MFC0 call the interpreter for that instruction,
-      once the block has checked it cannot raise an exception or touch
-      anything but fast RAM.
-    - As in the interpreter, a load writes its register at once, except a
-      load in the delay slot of a taken branch, which stays pending
-      (delayr/delayv) until the first instruction at the branch target.
-    - A loop that only re-reads memory and recomputes the same registers
-      (a polling loop: every pass leaves the same state) skips the whole
-      passes that still fit in the timeslice once one pass has run.
-
-    Blocks only run in kernel mode with the cache not isolated and no
-    load or branch pending. Only code in fast RAM is translated; writes
-    that touch translated code (CPU stores, DMA, driver patches) flush
-    the translation cache, and so does a state load.
-
-***************************************************************************/
+/*
+ * Optional recompiler for the PSX CPU (R3000A), built on the bundled
+ * sljit (advance/sljit/sljit_mame.h; included by psx.c).
+ *
+ * Straight-line runs of supported instructions, ending at a jump (with
+ * its delay slot) or at the first unsupported instruction, become
+ * native code. A block only runs when the timeslice has enough cycles
+ * left for all of it, so the instruction timing is exactly the
+ * interpreter's; everything else stays with the interpreter.
+ *
+ * - ALU, shifts, immediates, HI/LO moves, MULT/MULTU and branches are
+ *   native code. ADD/ADDI/SUB leave the block on overflow and the
+ *   interpreter raises the exception.
+ * - Loads and stores go straight to fast RAM. Any other address, a
+ *   misaligned access, or a store over translated code leaves the block
+ *   just before that instruction ("side exit") and the interpreter runs
+ *   it, with its memory handlers, PC and timing.
+ * - DIV/DIVU, the GTE (MFC2/CFC2/MTC2/CTC2, commands, LWC2/SWC2),
+ *   LWL/LWR/SWL/SWR and MFC0 call the interpreter for that instruction,
+ *   once the block has checked it cannot raise an exception or touch
+ *   anything but fast RAM.
+ * - As in the interpreter, a load writes its register at once, except a
+ *   load in the delay slot of a taken branch, which stays pending
+ *   (delayr/delayv) until the first instruction at the branch target.
+ * - A loop that only re-reads memory and recomputes the same registers
+ *   (a polling loop: every pass leaves the same state) skips the whole
+ *   passes that still fit in the timeslice once one pass has run.
+ *
+ * Blocks only run in kernel mode with the cache not isolated and no
+ * load or branch pending. Only code in fast RAM is translated; writes
+ * that touch translated code (CPU stores, DMA, driver patches) flush
+ * the translation cache, and so does a state load.
+ */
 
 /*
-    Differences from MAME:
-
-    Not in MAME, which runs the PSX CPU only with the interpreter.
-*/
+ * Differences from MAME:
+ *
+ * Not in MAME, which runs the PSX CPU only with the interpreter.
+ */
 
 /* the sljit build shared by the recompilers decides where this one runs */
 #include <stddef.h>
@@ -126,18 +122,17 @@ static void jit_flush( void )
 	jit_code_bytes = 0;
 }
 
-/*
-	A CPU store over translated code (self-modifying code: some games
-	patch an instruction of a routine every frame). Only the blocks that
-	can contain the word are dropped: the ones starting at most
-	JIT_MAX_BLOCK - 1 words before it, at each address the word is seen
-	at (the RAM mirrors). The chains to a block go through the table, so
-	they see it gone; the store itself is done by the interpreter (the
-	recompiled stores leave the block when they hit translated code).
-	The word stays marked in the codemap: the next store there comes
-	back here.
-*/
-
+/**
+ * A CPU store over translated code (self-modifying code: some games
+ * patch an instruction of a routine every frame). Only the blocks that
+ * can contain the word are dropped: the ones starting at most
+ * JIT_MAX_BLOCK - 1 words before it, at each address the word is seen
+ * at (the RAM mirrors). The chains to a block go through the table, so
+ * they see it gone; the store itself is done by the interpreter (the
+ * recompiled stores leave the block when they hit translated code).
+ * The word stays marked in the codemap: the next store there comes
+ * back here.
+ */
 static void jit_invalidate_host( const void *host )
 {
 	int i;
@@ -158,7 +153,9 @@ static void jit_invalidate_host( const void *host )
 	}
 }
 
-/* called by the fast RAM write handlers */
+/**
+ * Called by the fast RAM write handlers
+ */
 INLINE void psx_jit_check_write( const void *host )
 {
 	if( jit_code_present && jit_codemap[ jit_codemap_index( host ) ] )
@@ -218,10 +215,6 @@ static void jit_init( void )
 	jit_code_present = 0;
 }
 
-
-/*************************************
- *  Instruction decoding
- *************************************/
 
 enum
 {
@@ -391,10 +384,6 @@ static void jit_decode( UINT32 op, struct jit_op *o )
 }
 
 
-/*************************************
- *  Code generation helpers
- *************************************/
-
 #define JMEM( off )		SLJIT_MEM1( SLJIT_S0 ), (sljit_sw)( off )
 #define JREG( n )		JMEM( offsetof( mips_cpu_context, r ) + ( n ) * sizeof( UINT32 ) )
 #define JHI				JMEM( offsetof( mips_cpu_context, hi ) )
@@ -432,7 +421,9 @@ struct jit_ctx
 	} exits[ JIT_MAX_EXITS ];
 };
 
-/* leave before instruction 'index' and let the interpreter run it */
+/**
+ * Leave before instruction 'index' and let the interpreter run it
+ */
 static void jit_add_exit( struct jit_ctx *ctx, struct sljit_jump *jump, UINT32 index )
 {
 	if( ctx->nexits < JIT_MAX_EXITS )
@@ -448,7 +439,9 @@ static void jit_add_exit( struct jit_ctx *ctx, struct sljit_jump *jump, UINT32 i
 	}
 }
 
-/* take the cycles of the instructions up to 'index' from the timeslice */
+/**
+ * Take the cycles of the instructions up to 'index' from the timeslice
+ */
 static void jit_emit_cycles_to( struct jit_ctx *ctx, UINT32 index )
 {
 	UINT32 cycles = index - ctx->acct;
@@ -458,7 +451,9 @@ static void jit_emit_cycles_to( struct jit_ctx *ctx, UINT32 index )
 	}
 }
 
-/* 0/1 from a comparison into a register */
+/**
+ * 0/1 from a comparison into a register
+ */
 static void jit_setcc( struct sljit_compiler *C, int reg, sljit_s32 cond,
 	sljit_s32 src1, sljit_sw src1w, sljit_s32 src2, sljit_sw src2w )
 {
@@ -467,7 +462,9 @@ static void jit_setcc( struct sljit_compiler *C, int reg, sljit_s32 cond,
 	sljit_emit_op1( C, SLJIT_MOV32, JREG( reg ), SLJIT_R0, 0 );
 }
 
-/* R0 = rs op src2, into rd (r0 discarded) */
+/**
+ * R0 = rs op src2, into rd (r0 discarded)
+ */
 static void jit_alu( struct sljit_compiler *C, sljit_s32 op, int rd, int rs, sljit_s32 src2, sljit_sw src2w )
 {
 	if( rd )
@@ -477,11 +474,11 @@ static void jit_alu( struct sljit_compiler *C, sljit_s32 op, int rd, int rs, slj
 	}
 }
 
-/*
-	ADD/ADDI/SUB: leave before the instruction on overflow (the
-	interpreter raises the exception), otherwise as ADDU/ADDIU/SUBU,
-	r0 discarded.
-*/
+/**
+ * ADD/ADDI/SUB: leave before the instruction on overflow (the
+ * interpreter raises the exception), otherwise as ADDU/ADDIU/SUBU,
+ * r0 discarded.
+ */
 static void jit_alu_trap( struct jit_ctx *ctx, sljit_s32 op, int rd, int rs, sljit_s32 src2, sljit_sw src2w, UINT32 index )
 {
 	struct sljit_compiler *C = ctx->C;
@@ -493,7 +490,9 @@ static void jit_alu_trap( struct jit_ctx *ctx, sljit_s32 op, int rd, int rs, slj
 	}
 }
 
-/* COP2 instructions raise an exception when COP2 is disabled: leave first */
+/**
+ * COP2 instructions raise an exception when COP2 is disabled: leave first
+ */
 static void jit_check_cop2( struct jit_ctx *ctx, UINT32 index )
 {
 	struct sljit_compiler *C = ctx->C;
@@ -502,7 +501,9 @@ static void jit_check_cop2( struct jit_ctx *ctx, UINT32 index )
 	jit_add_exit( ctx, sljit_emit_jump( C, SLJIT_ZERO ), index );
 }
 
-/* the interpreter runs one instruction (no exception possible, fast RAM only) */
+/**
+ * The interpreter runs one instruction (no exception possible, fast RAM only)
+ */
 static void SLJIT_FUNC jit_helper_step( sljit_u32 op )
 {
 	mipscpu.op = op;
@@ -516,12 +517,12 @@ static void jit_emit_helper( struct sljit_compiler *C, UINT32 op )
 }
 
 /*
-	The GTE instructions without the trip through mips_step. Inside a
-	block no load or branch is pending (delayr is 0) and COP2 is known to
-	be usable (jit_check_cop2), so the interpreter's cases reduce to these.
-	Moves of the data registers that getcp2dr/setcp2dr only store are
-	native code; the others, and the commands, call those functions.
-*/
+ * The GTE instructions without the trip through mips_step. Inside a
+ * block no load or branch is pending (delayr is 0) and COP2 is known to
+ * be usable (jit_check_cop2), so the interpreter's cases reduce to these.
+ * Moves of the data registers that getcp2dr/setcp2dr only store are
+ * native code; the others, and the commands, call those functions.
+ */
 #define JCP2DR( n )		JMEM( offsetof( mips_cpu_context, cp2dr ) + ( n ) * sizeof( PAIR ) )
 #define JCP2CR( n )		JMEM( offsetof( mips_cpu_context, cp2cr ) + ( n ) * sizeof( PAIR ) )
 
@@ -559,7 +560,9 @@ static void SLJIT_FUNC jit_gte_swc2( sljit_u32 op, sljit_up host )
 	*(UINT32 *)host = getcp2dr( INS_RT( op ) );
 }
 
-/* getcp2dr / setcp2dr do more than read / store this data register */
+/**
+ * getcp2dr / setcp2dr do more than read / store this data register
+ */
 static int jit_gte_dr_special_get( int n )
 {
 	return n == 1 || n == 3 || n == 5 || n == 7 || ( n >= 8 && n <= 11 ) || ( n >= 15 && n <= 19 ) || n == 28 || n == 29;
@@ -568,7 +571,9 @@ static int jit_gte_dr_special_set( int n )
 {
 	return n == 15 || n == 28 || n == 30 || n == 31;
 }
-/* setcp2cr sign extends or masks this control register */
+/**
+ * setcp2cr sign extends or masks this control register
+ */
 static int jit_gte_cr_special_set( int n )
 {
 	return n == 4 || n == 12 || n == 20 || n == 26 || n == 27 || n == 29 || n == 30 || n == 31;
@@ -580,10 +585,10 @@ static void jit_emit_call1( struct sljit_compiler *C, UINT32 op, void *fn )
 	sljit_emit_icall( C, SLJIT_CALL, SLJIT_ARGS1V( 32 ), SLJIT_IMM, SLJIT_FUNC_ADDR( fn ) );
 }
 
-/*
-	A GTE instruction, or one of the other helpers (jit_emit_helper).
-	'host' holds the checked fast RAM address of LWC2/SWC2.
-*/
+/**
+ * A GTE instruction, or one of the other helpers (jit_emit_helper).
+ * 'host' holds the checked fast RAM address of LWC2/SWC2.
+ */
 static void jit_emit_helper_op( struct sljit_compiler *C, UINT32 op, sljit_s32 host )
 {
 	int rt = INS_RT( op ), rd = INS_RD( op );
@@ -658,12 +663,11 @@ static void jit_emit_helper_op( struct sljit_compiler *C, UINT32 op, sljit_s32 h
 }
 
 
-/*************************************
- *  Instruction translation
+/**
+ * Instruction translation
  *
- *  Each case mirrors the interpreter in psx_cpu.c exactly.
- *************************************/
-
+ * Each case mirrors the interpreter in psx_cpu.c exactly.
+ */
 static void jit_emit_simple( struct jit_ctx *ctx, UINT32 op, UINT32 index )
 {
 	struct sljit_compiler *C = ctx->C;
@@ -749,17 +753,13 @@ static void jit_emit_simple( struct jit_ctx *ctx, UINT32 op, UINT32 index )
 }
 
 
-/*************************************
- *  Loads and stores
- *************************************/
-
-/*
-	Host address of the access of 'op' into R1, or a side exit with
-	'index' instructions completed: the whole access must be in one fast
-	RAM region (writable for a store) and aligned as the interpreter
-	requires; a store must not touch translated code. LWL & co check their
-	aligned word.
-*/
+/**
+ * Host address of the access of 'op' into R1, or a side exit with
+ * 'index' instructions completed: the whole access must be in one fast
+ * RAM region (writable for a store) and aligned as the interpreter
+ * requires; a store must not touch translated code. LWL & co check their
+ * aligned word.
+ */
 static void jit_emit_mem_address( struct jit_ctx *ctx, UINT32 op, const struct jit_op *o, UINT32 index )
 {
 	struct sljit_compiler *C = ctx->C;
@@ -832,7 +832,9 @@ static void SLJIT_FUNC jit_verify_log_store( sljit_up host, sljit_u32 size )
 	}
 }
 
-/* debug: log the store about to go through 'host'; the pointer moves to S3 */
+/**
+ * Debug: log the store about to go through 'host'; the pointer moves to S3
+ */
 static void jit_emit_verify_log( struct sljit_compiler *C, sljit_s32 host, int size )
 {
 	sljit_emit_op1( C, SLJIT_MOV_P, SLJIT_S3, 0, host, 0 );
@@ -842,11 +844,11 @@ static void jit_emit_verify_log( struct sljit_compiler *C, sljit_s32 host, int s
 }
 #endif
 
-/*
-	The access through the host pointer in 'host'. A load writes its
-	register (r0 discarded), or, with 'pending', only leaves the value
-	in R0 (for a branch to decide).
-*/
+/**
+ * The access through the host pointer in 'host'. A load writes its
+ * register (r0 discarded), or, with 'pending', only leaves the value
+ * in R0 (for a branch to decide).
+ */
 static void jit_emit_mem_access( struct sljit_compiler *C, UINT32 op, sljit_s32 host, int pending )
 {
 	int rt = INS_RT( op );
@@ -891,10 +893,6 @@ static void jit_emit_mem_access( struct sljit_compiler *C, UINT32 op, sljit_s32 
 }
 
 
-/*************************************
- *  Branches
- *************************************/
-
 static UINT32 jit_branch_target( UINT32 op, UINT32 pc )
 {
 	if( INS_OP( op ) == OP_J || INS_OP( op ) == OP_JAL )
@@ -914,7 +912,9 @@ static int jit_branch_is_conditional( UINT32 op )
 	return 0;
 }
 
-/* can 'slot' be translated as the delay slot of 'op'? */
+/**
+ * Can 'slot' be translated as the delay slot of 'op'?
+ */
 static int jit_slot_ok( UINT32 op, UINT32 slot )
 {
 	struct jit_op b, s;
@@ -937,7 +937,9 @@ static int jit_slot_ok( UINT32 op, UINT32 slot )
 	return 0;
 }
 
-/* target address -> instruction index inside the block, or -1 */
+/**
+ * Target address -> instruction index inside the block, or -1
+ */
 static int jit_target_index( struct jit_ctx *ctx, UINT32 target )
 {
 	if( target >= ctx->pc && target < ctx->pc + ctx->count * 4 && !( target & 3 ) )
@@ -947,18 +949,18 @@ static int jit_target_index( struct jit_ctx *ctx, UINT32 target )
 	return -1;
 }
 
-/*
-	Block chaining. Leaving for an address whose block is translated and
-	fits in what is left of the timeslice, jump straight into it instead
-	of returning to the dispatcher (jit_run), which would do the same:
-	no load is pending and the mode is unchanged on the way out of a
-	block, so it would look the block up, check that its cycles fit and
-	run it. All blocks share one stack frame (same sljit_emit_enter), so
-	the jump lands after the prologue and the block's own return goes
-	back to the dispatcher. The check reads the block table when it runs:
-	blocks compiled, replaced or flushed later are seen, and a block that
-	is not there or does not fit is simply a return to the dispatcher.
-*/
+/**
+ * Block chaining. Leaving for an address whose block is translated and
+ * fits in what is left of the timeslice, jump straight into it instead
+ * of returning to the dispatcher (jit_run), which would do the same:
+ * no load is pending and the mode is unchanged on the way out of a
+ * block, so it would look the block up, check that its cycles fit and
+ * run it. All blocks share one stack frame (same sljit_emit_enter), so
+ * the jump lands after the prologue and the block's own return goes
+ * back to the dispatcher. The check reads the block table when it runs:
+ * blocks compiled, replaced or flushed later are seen, and a block that
+ * is not there or does not fit is simply a return to the dispatcher.
+ */
 static void jit_emit_chain( struct sljit_compiler *C, sljit_s32 src, sljit_sw srcw )
 {
 #ifndef PSXJIT_VERIFY
@@ -967,15 +969,15 @@ static void jit_emit_chain( struct sljit_compiler *C, sljit_s32 src, sljit_sw sr
 }
 
 /*
-	Leave for 'target' after the instructions up to 'index'. A target
-	inside the block is reached in native code while the timeslice has
-	room for the rest of the block from there, exactly as the dispatcher
-	would enter a block there; otherwise we return to the dispatcher.
-	At the end of a polling loop the passes that still fit are skipped
-	first (they would leave the same state). 'branch' is the branch
-	instruction, or JIT_LEAVE_PLAIN, or JIT_LEAVE_OUT to always return
-	(a load left pending for the interpreter).
-*/
+ * Leave for 'target' after the instructions up to 'index'. A target
+ * inside the block is reached in native code while the timeslice has
+ * room for the rest of the block from there, exactly as the dispatcher
+ * would enter a block there; otherwise we return to the dispatcher.
+ * At the end of a polling loop the passes that still fit are skipped
+ * first (they would leave the same state). 'branch' is the branch
+ * instruction, or JIT_LEAVE_PLAIN, or JIT_LEAVE_OUT to always return
+ * (a load left pending for the interpreter).
+ */
 #define JIT_LEAVE_PLAIN		-1
 #define JIT_LEAVE_OUT		-2
 
@@ -1025,7 +1027,9 @@ static void jit_emit_leave( struct jit_ctx *ctx, UINT32 index, sljit_s32 src, sl
 	sljit_emit_return( C, SLJIT_MOV32, src, srcw );
 }
 
-/* condition of a conditional branch into 'dst' (0/1) */
+/**
+ * Condition of a conditional branch into 'dst' (0/1)
+ */
 static void jit_emit_condition( struct sljit_compiler *C, UINT32 op, sljit_s32 dst )
 {
 	int rs = INS_RS( op ), rt = INS_RT( op );
@@ -1055,7 +1059,9 @@ static void jit_emit_condition( struct sljit_compiler *C, UINT32 op, sljit_s32 d
 	}
 }
 
-/* checks of the delay slot done before the branch: side exits leave before the branch */
+/**
+ * Checks of the delay slot done before the branch: side exits leave before the branch
+ */
 static void jit_emit_slot_checks( struct jit_ctx *ctx, UINT32 slot, const struct jit_op *s, UINT32 index )
 {
 	struct sljit_compiler *C = ctx->C;
@@ -1086,7 +1092,9 @@ static void jit_emit_slot_checks( struct jit_ctx *ctx, UINT32 slot, const struct
 	}
 }
 
-/* the delay slot itself, after its checks ('pending': a load only leaves its value in R0) */
+/**
+ * The delay slot itself, after its checks ('pending': a load only leaves its value in R0)
+ */
 static void jit_emit_slot( struct jit_ctx *ctx, UINT32 slot, const struct jit_op *s, int pending )
 {
 	struct sljit_compiler *C = ctx->C;
@@ -1121,13 +1129,13 @@ static void jit_emit_slot( struct jit_ctx *ctx, UINT32 slot, const struct jit_op
 	}
 }
 
-/*
-	Branch at instruction 'index' with its delay slot. The slot is checked
-	first, then the condition (or jump target) goes into S1 and the link
-	is written, as in the interpreter, then the slot runs. A load in the
-	slot of a taken branch stays pending (delayr/delayv) for the
-	interpreter, which runs the first instruction at the target.
-*/
+/**
+ * Branch at instruction 'index' with its delay slot. The slot is checked
+ * first, then the condition (or jump target) goes into S1 and the link
+ * is written, as in the interpreter, then the slot runs. A load in the
+ * slot of a taken branch stays pending (delayr/delayv) for the
+ * interpreter, which runs the first instruction at the target.
+ */
 static void jit_emit_branch( struct jit_ctx *ctx, UINT32 op, UINT32 slot, UINT32 index )
 {
 	struct sljit_compiler *C = ctx->C;
@@ -1217,7 +1225,9 @@ static void jit_emit_branch( struct jit_ctx *ctx, UINT32 op, UINT32 slot, UINT32
 	}
 }
 
-/* a plain instruction at 'index' */
+/**
+ * A plain instruction at 'index'
+ */
 static void jit_emit_one( struct jit_ctx *ctx, UINT32 op, UINT32 index )
 {
 	struct jit_op o;
@@ -1249,12 +1259,12 @@ static void jit_emit_one( struct jit_ctx *ctx, UINT32 op, UINT32 index )
 	}
 }
 
-/*
-	Is the loop from instruction t to the branch at 'index' (with its
-	slot) a polling loop, where every pass leaves the same state? Only
-	register ALU work and loads, no other branch, and no register read
-	before the pass writes it if the pass writes it at all.
-*/
+/**
+ * Is the loop from instruction t to the branch at 'index' (with its
+ * slot) a polling loop, where every pass leaves the same state? Only
+ * register ALU work and loads, no other branch, and no register read
+ * before the pass writes it if the pass writes it at all.
+ */
 static int jit_is_idle_loop( const UINT32 *ops, UINT32 t, UINT32 index )
 {
 	UINT32 written = 0, all = 0, i;
@@ -1289,10 +1299,6 @@ static int jit_is_idle_loop( const UINT32 *ops, UINT32 t, UINT32 index )
 	return 1;
 }
 
-
-/*************************************
- *  Block translation
- *************************************/
 
 static void jit_compile( struct jit_block *block, UINT32 pc )
 {
@@ -1554,15 +1560,15 @@ static void jit_compile( struct jit_block *block, UINT32 pc )
 }
 
 /*
-	The block at pc, or NULL if it cannot be translated. Near the end of
-	a timeslice the interpreter steps through the last instructions one
-	by one: a block is only translated when a whole one could run, so
-	those steps do not leave blocks starting at every instruction.
-*/
-/*
-	A block that could not be translated is retried once the code at its
-	pc changes (code loaded there later, without a flush).
-*/
+ * The block at pc, or NULL if it cannot be translated. Near the end of
+ * a timeslice the interpreter steps through the last instructions one
+ * by one: a block is only translated when a whole one could run, so
+ * those steps do not leave blocks starting at every instruction.
+ */
+/**
+ * A block that could not be translated is retried once the code at its
+ * pc changes (code loaded there later, without a flush).
+ */
 INLINE int jit_untranslatable_changed( const struct jit_block *block )
 {
 	struct psx_fastram *region;
@@ -1593,11 +1599,11 @@ INLINE struct jit_block *jit_lookup( UINT32 pc )
 }
 
 #ifdef PSXJIT_VERIFY
-/*
-	Debug: every block also runs through the interpreter from the same
-	state and the results are compared (registers, GTE, and every word
-	either of them stored).
-*/
+/**
+ * Debug: every block also runs through the interpreter from the same
+ * state and the results are compared (registers, GTE, and every word
+ * either of them stored).
+ */
 static void jit_verify_block( struct jit_block *block, int before )
 {
 	static mips_cpu_context ctx_save, ctx_jit;
@@ -1701,11 +1707,11 @@ static void jit_verify_block( struct jit_block *block, int before )
 }
 #endif
 
-/*
-	Runs the block at pc if there is one and it fits in the timeslice:
-	returns 1 when it ran at least one instruction (mipscpu.pc and
-	mips_ICount updated).
-*/
+/**
+ * Runs the block at pc if there is one and it fits in the timeslice:
+ * returns 1 when it ran at least one instruction (mipscpu.pc and
+ * mips_ICount updated).
+ */
 INLINE int jit_run( void )
 {
 	struct jit_block *block;

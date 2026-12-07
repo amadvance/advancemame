@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert
-/* from machine/oric.c */
+/*
+ * from machine/oric.c
+ */
 MACHINE_START( oric );
 INTERRUPT_GEN( oric_interrupt );
 READ8_HANDLER( oric_IO_r );

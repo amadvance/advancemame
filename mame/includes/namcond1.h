@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mark McDougall, R. Belmont
-/***************************************************************************
-
-  namcond1.h
-
-  Common functions & declarations for the Namco ND-1 driver
-
-***************************************************************************/
+/*
+ * Common functions & declarations for the Namco ND-1 driver
+ */
 
 #define GFX_8X8_4BIT    0
 #define GFX_16X16_4BIT  1
@@ -14,8 +10,6 @@
 #define GFX_64X64_4BIT  3
 #define GFX_8X8_8BIT    4
 #define GFX_16X16_8BIT  5
-
-/*----------- defined in machine/namcond1.c -----------*/
 
 extern UINT8 namcond1_gfxbank;
 

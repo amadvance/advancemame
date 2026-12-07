@@ -76,7 +76,7 @@ static UINT32 opCVTSW(void)
 
 	F2DecodeFirstOperand(ReadAM,2);
 
-	// Apply RDI rounding control
+	/* Apply RDI rounding control */
 	val = u2f(f2Op1);
 	switch (TKCW & 7)
 	{
@@ -86,7 +86,7 @@ static UINT32 opCVTSW(void)
 	default: val = truncf(val); break;
 	}
 
-	// Convert to uint32_t
+	/* Convert to uint32_t */
 	modWriteValW = (UINT32)(INT64)val;
 
 	_S = ((modWriteValW & 0x80000000) != 0);

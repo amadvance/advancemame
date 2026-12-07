@@ -1,22 +1,22 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-  Fast Freddie/Jump Coaster hardware
-  driver by Zsolt Vasvari
-
-***************************************************************************/
+/*
+ * Fast Freddie/Jump Coaster hardware
+ * driver by Zsolt Vasvari
+ */
 
 #include "driver.h"
 #include "fastfred.h"
 #include "sound/ay8910.h"
 
 
-// This routine is a big hack, but the only way I can get the game working
-// without knowing anything about the way the protection chip works.
-// These values were derived based on disassembly of the code. Usually, it
-// was pretty obvious what the values should be. Of course, this will have
-// to change if a different ROM set ever surfaces.
+/**
+ * This routine is a big hack, but the only way I can get the game working
+ * without knowing anything about the way the protection chip works.
+ * These values were derived based on disassembly of the code. Usually, it
+ * was pretty obvious what the values should be. Of course, this will have
+ * to change if a different ROM set ever surfaces.
+ */
 static READ8_HANDLER( fastfred_custom_io_r )
 {
     switch (activecpu_get_pc())
@@ -117,7 +117,7 @@ static ADDRESS_MAP_START( fastfred_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xd000, 0xd3ff) AM_MIRROR(0x400) AM_READWRITE(MRA8_RAM, fastfred_videoram_w) AM_BASE(&fastfred_videoram)
 	AM_RANGE(0xd800, 0xd83f) AM_READWRITE(MRA8_RAM, fastfred_attributes_w) AM_BASE(&fastfred_attributesram)
 	AM_RANGE(0xd840, 0xd85f) AM_RAM AM_BASE(&fastfred_spriteram) AM_SIZE(&fastfred_spriteram_size)
-	AM_RANGE(0xd860, 0xdbff) AM_RAM // Unused, but initialized
+	AM_RANGE(0xd860, 0xdbff) AM_RAM /* Unused, but initialized */
 	AM_RANGE(0xe000, 0xe000) AM_READWRITE(input_port_0_r, fastfred_background_color_w)
 	AM_RANGE(0xe800, 0xe800) AM_READ(input_port_1_r)
 	AM_RANGE(0xf000, 0xf000) AM_READWRITE(input_port_2_r, MWA8_NOP)
@@ -146,7 +146,7 @@ static ADDRESS_MAP_START( jumpcoas_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xe801, 0xe801) AM_READ(input_port_1_r)
 	AM_RANGE(0xe802, 0xe802) AM_READ(input_port_2_r)
 	AM_RANGE(0xe803, 0xe803) AM_READ(input_port_3_r)
-	AM_RANGE(0xf000, 0xf000) AM_WRITE(MWA8_NOP) // Unused, but initialized
+	AM_RANGE(0xf000, 0xf000) AM_WRITE(MWA8_NOP) /* Unused, but initialized */
 	AM_RANGE(0xf001, 0xf001) AM_WRITE(interrupt_enable_w)
 	AM_RANGE(0xf002, 0xf002) AM_WRITE(fastfred_colorbank1_w)
 	AM_RANGE(0xf003, 0xf003) AM_WRITE(fastfred_colorbank2_w)
@@ -156,7 +156,7 @@ static ADDRESS_MAP_START( jumpcoas_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf007, 0xf007) AM_WRITE(fastfred_flip_screen_y_w)
 	AM_RANGE(0xf116, 0xf116) AM_WRITE(fastfred_flip_screen_x_w)
 	AM_RANGE(0xf117, 0xf117) AM_WRITE(fastfred_flip_screen_y_w)
-	//AM_RANGE(0xf800, 0xf800) AM_READ(watchdog_reset_r)  // Why doesn't this work???
+	/* AM_RANGE(0xf800, 0xf800) AM_READ(watchdog_reset_r)  // Why doesn't this work??? */
 	AM_RANGE(0xf800, 0xf800) AM_READWRITE(MRA8_NOP, AY8910_control_port_0_w)
 	AM_RANGE(0xf801, 0xf801) AM_WRITE(AY8910_write_port_0_w)
 ADDRESS_MAP_END
@@ -171,17 +171,17 @@ static ADDRESS_MAP_START( imago_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xd000, 0xd3ff) AM_READWRITE(MRA8_RAM, fastfred_videoram_w) AM_BASE(&fastfred_videoram)
 	AM_RANGE(0xd800, 0xd83f) AM_READWRITE(MRA8_RAM, fastfred_attributes_w) AM_BASE(&fastfred_attributesram)
 	AM_RANGE(0xd840, 0xd85f) AM_RAM AM_BASE(&fastfred_spriteram) AM_SIZE(&fastfred_spriteram_size)
-	AM_RANGE(0xd860, 0xd8ff) AM_RAM // Unused, but initialized
+	AM_RANGE(0xd860, 0xd8ff) AM_RAM /* Unused, but initialized */
 	AM_RANGE(0xe000, 0xe000) AM_READ(input_port_0_r)
 	AM_RANGE(0xe800, 0xe800) AM_READ(input_port_1_r)
-	AM_RANGE(0xf000, 0xf000) AM_READWRITE(input_port_2_r, MWA8_NOP) // writes 1 when level starts, 0 when game over
+	AM_RANGE(0xf000, 0xf000) AM_READWRITE(input_port_2_r, MWA8_NOP) /* writes 1 when level starts, 0 when game over */
 	AM_RANGE(0xf001, 0xf001) AM_WRITE(interrupt_enable_w)
 	AM_RANGE(0xf002, 0xf002) AM_WRITE(fastfred_colorbank1_w)
 	AM_RANGE(0xf003, 0xf003) AM_WRITE(fastfred_colorbank2_w)
-	AM_RANGE(0xf004, 0xf004) AM_WRITE(MWA8_NOP) // initialized with 0 then when written always 1
+	AM_RANGE(0xf004, 0xf004) AM_WRITE(MWA8_NOP) /* initialized with 0 then when written always 1 */
 	AM_RANGE(0xf005, 0xf005) AM_WRITE(imago_charbank_w)
-	AM_RANGE(0xf006, 0xf006) AM_WRITE(fastfred_flip_screen_x_w) // always 0
-	AM_RANGE(0xf007, 0xf007) AM_WRITE(fastfred_flip_screen_y_w) // always 0
+	AM_RANGE(0xf006, 0xf006) AM_WRITE(fastfred_flip_screen_x_w) /* always 0 */
+	AM_RANGE(0xf007, 0xf007) AM_WRITE(fastfred_flip_screen_y_w) /* always 0 */
 	AM_RANGE(0xf800, 0xf800) AM_READWRITE(MRA8_NOP, soundlatch_w)
 ADDRESS_MAP_END
 
@@ -189,12 +189,12 @@ static ADDRESS_MAP_START( sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_ROM
 	AM_RANGE(0x2000, 0x23ff) AM_RAM
 	AM_RANGE(0x3000, 0x3000) AM_READWRITE(soundlatch_r, interrupt_enable_w)
-	AM_RANGE(0x4000, 0x4000) AM_WRITE(MWA8_RAM)  // Reset PSG's
+	AM_RANGE(0x4000, 0x4000) AM_WRITE(MWA8_RAM)  /* Reset PSG's */
 	AM_RANGE(0x5000, 0x5000) AM_WRITE(AY8910_control_port_0_w)
 	AM_RANGE(0x5001, 0x5001) AM_WRITE(AY8910_write_port_0_w)
 	AM_RANGE(0x6000, 0x6000) AM_WRITE(AY8910_control_port_1_w)
 	AM_RANGE(0x6001, 0x6001) AM_WRITE(AY8910_write_port_1_w)
-	AM_RANGE(0x7000, 0x7000) AM_READ(MRA8_NOP) // only for Imago, read but not used
+	AM_RANGE(0x7000, 0x7000) AM_READ(MRA8_NOP) /* only for Imago, read but not used */
 ADDRESS_MAP_END
 
 
@@ -574,7 +574,7 @@ static MACHINE_DRIVER_START( fastfred )
 	MDRV_CPU_VBLANK_INT(nmi_line_pulse,4)
 
 	MDRV_FRAMES_PER_SECOND(60)
-	MDRV_VBLANK_DURATION(0)//CLOCK/16/60,
+	MDRV_VBLANK_DURATION(0) /* CLOCK/16/60, */
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -631,12 +631,6 @@ static MACHINE_DRIVER_START( imago )
 MACHINE_DRIVER_END
 
 #undef CLOCK
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( fastfred )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for main CPU */

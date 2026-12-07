@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari vector hardware
-
-***************************************************************************/
+/*
+ * Atari vector hardware
+ */
 
 READ8_HANDLER( atari_vg_earom_r );
 WRITE8_HANDLER( atari_vg_earom_w );

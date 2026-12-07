@@ -1,47 +1,38 @@
 // license:BSD-3-Clause
 // copyright-holders:Couriersud
-/* res_net.c */
 
-/*****************************************************************************
-
- Compute weights for resistors networks.
-
- Function can evaluate from one to three networks at a time.
-
- The output weights can either be scaled with automatically calculated scaler
- or scaled with a 'scaler' provided on entry.
-
- On entry
- --------
-
- 'minval','maxval' specify the range of output signals (sum of weights).
- 'scaler'          if negative, function will calculate proper scaler,
-                   otherwise it will use the one provided here.
- 'count_x'         is the number of resistors in this network
- 'resistances_x'   is the pointer to a table containing the resistances
- 'weights_x'       is the pointer to a table to be filled with the weights
-                   (it can contain negative values if 'minval' is below zero).
- 'pulldown_x'      is the resistance of a pulldown resistor (0 means there's no pulldown resistor)
- 'pullup_x'        is the resistance of a pullup resistor (0 means there's no pullup resistor)
-
-
- Return value
- ------------
-
- The value of the scaler that was used for fitting the output within the expected range.
- Note that if you provide your own scaler on entry it will be returned here.
-
-
- All resistances are expected in Ohms.
-
-
- Hint
- ----
-
- If there is no need to calculate all three networks at a time, just specify '0'
- for the 'count_x' for unused network(s).
-
-*****************************************************************************/
+/*
+ * Compute weights for resistors networks.
+ *
+ * Function can evaluate from one to three networks at a time.
+ *
+ * The output weights can either be scaled with automatically calculated scaler
+ * or scaled with a 'scaler' provided on entry.
+ *
+ * On entry
+ *
+ * 'minval','maxval' specify the range of output signals (sum of weights).
+ * 'scaler'          if negative, function will calculate proper scaler,
+ *                   otherwise it will use the one provided here.
+ * 'count_x'         is the number of resistors in this network
+ * 'resistances_x'   is the pointer to a table containing the resistances
+ * 'weights_x'       is the pointer to a table to be filled with the weights
+ *                   (it can contain negative values if 'minval' is below zero).
+ * 'pulldown_x'      is the resistance of a pulldown resistor (0 means there's no pulldown resistor)
+ * 'pullup_x'        is the resistance of a pullup resistor (0 means there's no pullup resistor)
+ *
+ * Return value
+ *
+ * The value of the scaler that was used for fitting the output within the expected range.
+ * Note that if you provide your own scaler on entry it will be returned here.
+ *
+ * All resistances are expected in Ohms.
+ *
+ * Hint
+ *
+ * If there is no need to calculate all three networks at a time, just specify '0'
+ * for the 'count_x' for unused network(s).
+ */
 
 
 #include "res_net.h"
@@ -194,7 +185,7 @@ double compute_resistor_weights(
 	else				/* use scaler provided on entry */
 		scale = scaler;
 
-	/* calculate scaled output and fill the output table(s)*/
+	/* calculate scaled output and fill the output table(s) */
 	for(i = 0; i < networks_no;i++)
 	{
 		for (n = 0; n < rescount[i]; n++)

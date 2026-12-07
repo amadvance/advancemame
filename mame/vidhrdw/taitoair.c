@@ -1,51 +1,42 @@
 // license:LGPL-2.1+
 // copyright-holders:Angelo Salese, Olivier Galibert
-/***************************************************************************
-
-Functions to emulate the video hardware of the machine.
-
-TODO
-====
-
-Harmonise draw_sprites code and offload it into taitoic.c, leaving this
-as short as possible (TC0080VCO has sprites as well as tilemaps in its
-address space).
-
-Maybe wait until the Taito Air system is done - also uses TC0080VCO.
-
-Why does syvalion draw_sprites ignore the zoomy value
-(using zoomx instead) ???
-
-
-Sprite ram notes
-----------------
-
-BG / chain RAM
------------------------------------------
-[0]  +0         +1
-     -xxx xxxx  xxxx xxxx = tile number
-
-[1]  +0         +1
-     ---- ----  x--- ---- = flip Y
-     ---- ----  -x-- ---- = flip X
-     ---- ----  --xx xxxx = color
-
-
-sprite RAM
---------------------------------------------------------------
- +0         +1         +2         +3
- ---x ----  ---- ----  ---- ----  ---- ---- = unknown
- ---- xx--  ---- ----  ---- ----  ---- ---- = chain y size
- ---- --xx  xxxx xxxx  ---- ----  ---- ---- = sprite x coords
- ---- ----  ---- ----  ---- --xx  xxxx xxxx = sprite y coords
-
- +4         +5         +6         +7
- --xx xxxx  ---- ----  ---- ----  ---- ---- = zoom x
- ---- ----  --xx xxxx  ---- ----  ---- ---- = zoom y
- ---- ----  ---- ----  ---x xxxx  xxxx xxxx = tile information offset
-
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ *
+ * TODO
+ *
+ * Harmonise draw_sprites code and offload it into taitoic.c, leaving this
+ * as short as possible (TC0080VCO has sprites as well as tilemaps in its
+ * address space).
+ *
+ * Maybe wait until the Taito Air system is done - also uses TC0080VCO.
+ *
+ * Why does syvalion draw_sprites ignore the zoomy value
+ * (using zoomx instead) ???
+ *
+ * Sprite ram notes
+ *
+ * BG / chain RAM
+ * [0]  +0         +1
+ *      -xxx xxxx  xxxx xxxx = tile number
+ *
+ * [1]  +0         +1
+ *      ---- ----  x--- ---- = flip Y
+ *      ---- ----  -x-- ---- = flip X
+ *      ---- ----  --xx xxxx = color
+ *
+ * sprite RAM
+ *  +0         +1         +2         +3
+ *  ---x ----  ---- ----  ---- ----  ---- ---- = unknown
+ *  ---- xx--  ---- ----  ---- ----  ---- ---- = chain y size
+ *  ---- --xx  xxxx xxxx  ---- ----  ---- ---- = sprite x coords
+ *  ---- ----  ---- ----  ---- --xx  xxxx xxxx = sprite y coords
+ *
+ *  +4         +5         +6         +7
+ *  --xx xxxx  ---- ----  ---- ----  ---- ---- = zoom x
+ *  ---- ----  --xx xxxx  ---- ----  ---- ---- = zoom y
+ *  ---- ----  ---- ----  ---x xxxx  xxxx xxxx = tile information offset
+ */
 
 #include "driver.h"
 #include "taitoic.h"
@@ -63,7 +54,7 @@ extern int TC0080VCO_has_tx;
 /* These are hand-tuned values */
 static int zoomy_conv_table[] =
 {
-/*    +0   +1   +2   +3   +4   +5   +6   +7    +8   +9   +a   +b   +c   +d   +e   +f */
+/* +0   +1   +2   +3   +4   +5   +6   +7    +8   +9   +a   +b   +c   +d   +e   +f */
 	0x00,0x01,0x01,0x02,0x02,0x03,0x04,0x05, 0x06,0x06,0x07,0x08,0x09,0x0a,0x0a,0x0b,	/* 0x00 */
 	0x0b,0x0c,0x0c,0x0d,0x0e,0x0e,0x0f,0x10, 0x10,0x11,0x12,0x13,0x14,0x15,0x16,0x16,
 	0x17,0x18,0x19,0x1a,0x1b,0x1c,0x1d,0x1e, 0x1f,0x20,0x21,0x22,0x24,0x25,0x26,0x27,
@@ -77,9 +68,7 @@ static int zoomy_conv_table[] =
 
 
 
-/***************************************************************************
-  Initialize and destroy video hardware emulation
-***************************************************************************/
+/* Initialize and destroy video hardware emulation */
 
 static mame_bitmap *framebuffer[2];
 
@@ -98,14 +87,12 @@ VIDEO_START( taitoair )
 }
 
 
-/***************************************************************************
-  Screen refresh
-***************************************************************************/
-
 static int taitoair_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int start_offset)
 {
-	/* Y chain size is 16/32?/64/64? pixels. X chain size
-       is always 64 pixels. */
+	/*
+	 * Y chain size is 16/32?/64/64? pixels. X chain size
+	 * is always 64 pixels.
+	 */
 
 	static const int size[] = { 1, 2, 4, 4 };
 	int x0, y0, x, y, dx, dy, ex, ey, zx, zy;

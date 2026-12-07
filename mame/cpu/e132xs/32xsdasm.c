@@ -1,11 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli
 /*
-
- Hyperstone disassembler
- written by Pierpaolo Prazzoli
-
-*/
+ * Hyperstone disassembler
+ * written by Pierpaolo Prazzoli
+ */
 
 #include <math.h>
 #include "debugger.h"
@@ -244,16 +242,16 @@ static INT32 Rimm_format(char *dest, UINT16 op, unsigned *pc, unsigned h_flag)
 			return ret;
 
 		case 20:
-			return 32;	//bit 5 = 1, others = 0
+			return 32;	/* bit 5 = 1, others = 0 */
 
 		case 21:
-			return 64;	//bit 6 = 1, others = 0
+			return 64;	/* bit 6 = 1, others = 0 */
 
 		case 22:
-			return 128; //bit 7 = 1, others = 0
+			return 128; /* bit 7 = 1, others = 0 */
 
 		case 23:
-			return 0x80000000; //bit 31 = 1, others = 0 (2 at the power of 31)
+			return 0x80000000; /* bit 31 = 1, others = 0 (2 at the power of 31) */
 
 		case 24:
 			return -8;
@@ -280,7 +278,7 @@ static INT32 Rimm_format(char *dest, UINT16 op, unsigned *pc, unsigned h_flag)
 			return -1;
 
 		default:
-			return 0; //should never goes here
+			return 0; /* should never goes here */
 	}
 }
 
@@ -309,7 +307,7 @@ static INT32 PCrel_format(UINT16 op, unsigned pc)
 {
 	INT32 ret;
 
-	if( op & 0x80 ) //bit 7 = 1
+	if( op & 0x80 ) /* bit 7 = 1 */
 	{
 		UINT16 next;
 
@@ -324,14 +322,14 @@ static INT32 PCrel_format(UINT16 op, unsigned pc)
 		ret |= (next & 0xfffe);
 
 		if( next & 1 )
-			ret |= 0xff800000; //ok?
+			ret |= 0xff800000; /* ok? */
 	}
 	else
 	{
 		ret = op & 0x7e;
 
 		if( op & 1 )
-			ret |= 0xffffff80; //ok?
+			ret |= 0xffffff80; /* ok? */
 	}
 
 	return (pc + ret);
@@ -411,7 +409,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 	switch( op_num )
 	{
-		// CHK - CHKZ - NOP
+		/* CHK - CHKZ - NOP */
 		case 0x00: case 0x01: case 0x02: case 0x03:
 
 			if( source_bit && dest_bit && source_code == 0 && dest_code == 0 )
@@ -434,7 +432,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// MOVD - RET
+		/* MOVD - RET */
 		case 0x04: case 0x05: case 0x06: case 0x07:
 
 			RR_format(source, dest, op, 0);
@@ -456,7 +454,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// DIVU
+		/* DIVU */
 		case 0x08: case 0x09: case 0x0a: case 0x0b:
 
 			RR_format(source, dest, op, 0);
@@ -464,7 +462,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// DIVS
+		/* DIVS */
 		case 0x0c: case 0x0d: case 0x0e: case 0x0f:
 
 			RR_format(source, dest, op, 0);
@@ -472,7 +470,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// XMx - XXx
+		/* XMx - XXx */
 		case 0x10: case 0x11: case 0x12: case 0x13:
 		{
 			int xcode;
@@ -517,7 +515,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// MASK
+		/* MASK */
 		case 0x14: case 0x15: case 0x16: case 0x17:
 		{
 			UINT32 const_val = RRconst_format(source, dest, op, &pc);
@@ -527,7 +525,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// SUM
+		/* SUM */
 		case 0x18: case 0x19: case 0x1a: case 0x1b:
 		{
 			UINT32 const_val = RRconst_format(source, dest, op, &pc);
@@ -544,7 +542,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// SUMS
+		/* SUMS */
 		case 0x1c: case 0x1d: case 0x1e: case 0x1f:
 		{
 			UINT32 const_val = RRconst_format(source, dest, op, &pc);
@@ -561,7 +559,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// CMP
+		/* CMP */
 		case 0x20: case 0x21: case 0x22: case 0x23:
 
 			RR_format(source, dest, op, 0);
@@ -577,7 +575,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// MOV
+		/* MOV */
 		case 0x24: case 0x25: case 0x26: case 0x27:
 
 			RR_format(source, dest, op, h_flag);
@@ -585,7 +583,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// ADD
+		/* ADD */
 		case 0x28: case 0x29: case 0x2a: case 0x2b:
 
 			RR_format(source, dest, op, 0);
@@ -601,7 +599,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// ADDS
+		/* ADDS */
 		case 0x2c: case 0x2d: case 0x2e: case 0x2f:
 
 			RR_format(source, dest, op, 0);
@@ -617,7 +615,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// CMPB
+		/* CMPB */
 		case 0x30: case 0x31: case 0x32: case 0x33:
 
 			RR_format(source, dest, op, 0);
@@ -625,7 +623,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// ANDN
+		/* ANDN */
 		case 0x34: case 0x35: case 0x36: case 0x37:
 
 			RR_format(source, dest, op, 0);
@@ -633,7 +631,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// OR
+		/* OR */
 		case 0x38: case 0x39: case 0x3a: case 0x3b:
 
 			RR_format(source, dest, op, 0);
@@ -641,7 +639,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// XOR
+		/* XOR */
 		case 0x3c: case 0x3d: case 0x3e: case 0x3f:
 
 			RR_format(source, dest, op, 0);
@@ -649,7 +647,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// SUBC
+		/* SUBC */
 		case 0x40: case 0x41: case 0x42: case 0x43:
 
 			RR_format(source, dest, op, 0);
@@ -665,7 +663,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// NOT
+		/* NOT */
 		case 0x44: case 0x45: case 0x46: case 0x47:
 
 			RR_format(source, dest, op, 0);
@@ -674,7 +672,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// SUB
+		/* SUB */
 		case 0x48: case 0x49: case 0x4a: case 0x4b:
 
 			RR_format(source, dest, op, 0);
@@ -690,7 +688,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// SUBS
+		/* SUBS */
 		case 0x4c: case 0x4d: case 0x4e: case 0x4f:
 
 			RR_format(source, dest, op, 0);
@@ -706,7 +704,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// ADDC
+		/* ADDC */
 		case 0x50: case 0x51: case 0x52: case 0x53:
 
 			RR_format(source, dest, op, 0);
@@ -722,7 +720,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// AND
+		/* AND */
 		case 0x54: case 0x55: case 0x56: case 0x57:
 
 			RR_format(source, dest, op, 0);
@@ -730,7 +728,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// NEG
+		/* NEG */
 		case 0x58: case 0x59: case 0x5a: case 0x5b:
 
 			RR_format(source, dest, op, 0);
@@ -746,7 +744,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// NEGS
+		/* NEGS */
 		case 0x5c: case 0x5d: case 0x5e: case 0x5f:
 
 			RR_format(source, dest, op, 0);
@@ -762,7 +760,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// CMPI
+		/* CMPI */
 		case 0x60: case 0x61: case 0x62: case 0x63:
 		{
 			UINT32 imm = Rimm_format(dest, op, &pc, 0);
@@ -772,7 +770,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// MOVI
+		/* MOVI */
 		case 0x64: case 0x65: case 0x66: case 0x67:
 		{
 			UINT32 imm = Rimm_format(dest, op, &pc, h_flag);
@@ -782,7 +780,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// ADDI
+		/* ADDI */
 		case 0x68: case 0x69: case 0x6a: case 0x6b:
 		{
 			UINT32 imm = Rimm_format(dest, op, &pc, 0);
@@ -799,7 +797,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// ADDSI
+		/* ADDSI */
 		case 0x6c: case 0x6d: case 0x6e: case 0x6f:
 		{
 			UINT32 imm = Rimm_format(dest, op, &pc, 0);
@@ -816,7 +814,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// CMPBI
+		/* CMPBI */
 		case 0x70: case 0x71: case 0x72: case 0x73:
 		{
 			UINT32 imm = Rimm_format(dest, op, &pc, 0);
@@ -828,7 +826,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			else
 			{
 				if( N_VALUE(op) == 31 )
-					imm = 0x7fffffff; //bit 31 = 0, others = 1
+					imm = 0x7fffffff; /* bit 31 = 0, others = 1 */
 
 				sprintf(buffer, "CMPBI %s, $%x", dest, imm);
 			}
@@ -836,20 +834,20 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// ANDNI
+		/* ANDNI */
 		case 0x74: case 0x75: case 0x76: case 0x77:
 		{
 			UINT32 imm = Rimm_format(dest, op, &pc, 0);
 
 			if( N_VALUE(op) == 31 )
-				imm = 0x7fffffff; //bit 31 = 0, others = 1
+				imm = 0x7fffffff; /* bit 31 = 0, others = 1 */
 
 			sprintf(buffer, "ANDNI %s, $%x", dest, imm);
 
 			break;
 		}
 
-		// ORI
+		/* ORI */
 		case 0x78: case 0x79: case 0x7a: case 0x7b:
 		{
 			UINT32 imm = Rimm_format(dest, op, &pc, 0);
@@ -859,7 +857,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// XORI
+		/* XORI */
 		case 0x7c: case 0x7d: case 0x7e: case 0x7f:
 		{
 			UINT32 imm = Rimm_format(dest, op, &pc, 0);
@@ -869,7 +867,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// SHRDI
+		/* SHRDI */
 		case 0x80: case 0x81:
 		{
 			UINT8 n = Ln_format(dest, op);
@@ -879,7 +877,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// SHRD
+		/* SHRD */
 		case 0x82:
 
 			LL_format(source, dest, op);
@@ -888,7 +886,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// SHR
+		/* SHR */
 		case 0x83:
 
 			LL_format(source, dest, op);
@@ -897,7 +895,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// SARDI
+		/* SARDI */
 		case 0x84: case 0x85:
 		{
 			UINT8 n = Ln_format(dest, op);
@@ -907,7 +905,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// SARD
+		/* SARD */
 		case 0x86:
 
 			LL_format(source, dest, op);
@@ -916,7 +914,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// SAR
+		/* SAR */
 		case 0x87:
 
 			LL_format(source, dest, op);
@@ -925,7 +923,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// SHLDI
+		/* SHLDI */
 		case 0x88: case 0x89:
 		{
 			UINT8 n = Ln_format(dest, op);
@@ -935,7 +933,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// SHLD
+		/* SHLD */
 		case 0x8a:
 
 			LL_format(source, dest, op);
@@ -944,7 +942,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// SHL
+		/* SHL */
 		case 0x8b:
 
 			LL_format(source, dest, op);
@@ -953,7 +951,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// RESERVED
+		/* RESERVED */
 		case 0x8c: case 0x8d:
 		case 0xac: case 0xad: case 0xae: case 0xaf:
 
@@ -961,7 +959,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// TESTLZ
+		/* TESTLZ */
 		case 0x8e:
 
 			LL_format(source, dest, op);
@@ -970,7 +968,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// ROL
+		/* ROL */
 		case 0x8f:
 
 			LL_format(source, dest, op);
@@ -979,7 +977,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// LDxx.D/A/IOD/IOA
+		/* LDxx.D/A/IOD/IOA */
 		case 0x90: case 0x91: case 0x92: case 0x93:
 		{
 			UINT16 next_op = READ_OP(pc + 2);
@@ -993,22 +991,22 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 				switch( DD( next_op ) )
 				{
 					case 0:
-						// LDBS.A
+						/* LDBS.A */
 						sprintf(buffer, "LDBS.A 0, %s, $%x", source, dis);
 						break;
 
 					case 1:
-						// LDBU.A
+						/* LDBU.A */
 						sprintf(buffer, "LDBU.A 0, %s, $%x", source, dis);
 						break;
 
 					case 2:
-						// LDHS.A
+						/* LDHS.A */
 						if( dis & 1 )
 						{
 							sprintf(buffer, "LDHS.A 0, %s, $%x", source, dis & ~1);
 						}
-						// LDHU.A
+						/* LDHU.A */
 						else
 						{
 							sprintf(buffer, "LDHU.A 0, %s, $%x", source, dis & ~1);
@@ -1017,22 +1015,22 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 						break;
 
 					case 3:
-						// LDD.IOA
+						/* LDD.IOA */
 						if( (dis & 3) == 3 )
 						{
 							sprintf(buffer, "LDD.IOA 0, %s, $%x", source, dis & ~3);
 						}
-						// LDW.IOA
+						/* LDW.IOA */
 						else if( (dis & 3) == 2 )
 						{
 							sprintf(buffer, "LDW.IOA 0, %s, $%x", source, dis & ~3);
 						}
-						// LDD.A
+						/* LDD.A */
 						else if( (dis & 3) == 1 )
 						{
 							sprintf(buffer, "LDD.A 0, %s, $%x", source, dis & ~1);
 						}
-						// LDW.A
+						/* LDW.A */
 						else
 						{
 							sprintf(buffer, "LDW.A 0, %s, $%x", source, dis & ~1);
@@ -1046,22 +1044,22 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 				switch( DD( next_op ) )
 				{
 					case 0:
-						// LDBS.D
+						/* LDBS.D */
 						sprintf(buffer, "LDBS.D %s, %s, $%x", dest, source, dis);
 						break;
 
 					case 1:
-						// LDBU.D
+						/* LDBU.D */
 						sprintf(buffer, "LDBU.D %s, %s, $%x", dest, source, dis);
 						break;
 
 					case 2:
-						// LDHS.D
+						/* LDHS.D */
 						if( dis & 1 )
 						{
 							sprintf(buffer, "LDHS.D %s, %s, $%x", dest, source, dis & ~1);
 						}
-						// LDHU.D
+						/* LDHU.D */
 						else
 						{
 							sprintf(buffer, "LDHU.D %s, %s, $%x", dest, source, dis & ~1);
@@ -1069,22 +1067,22 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 						break;
 
 					case 3:
-						// LDD.IOD
+						/* LDD.IOD */
 						if( (dis & 3) == 3 )
 						{
 							sprintf(buffer, "LDD.IOD %s, %s, $%x", dest, source, dis & ~3);
 						}
-						// LDW.IOD
+						/* LDW.IOD */
 						else if( (dis & 3) == 2 )
 						{
 							sprintf(buffer, "LDW.IOD %s, %s, $%x", dest, source, dis & ~3);
 						}
-						// LDD.D
+						/* LDD.D */
 						else if( (dis & 3) == 1 )
 						{
 							sprintf(buffer, "LDD.D %s, %s, $%x", dest, source, dis & ~1);
 						}
-						// LDW.D
+						/* LDW.D */
 						else
 						{
 							sprintf(buffer, "LDW.D %s, %s, $%x", dest, source, dis & ~1);
@@ -1097,7 +1095,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 			}
 
-		// LDxx.N/S
+		/* LDxx.N/S */
 		case 0x94: case 0x95: case 0x96: case 0x97:
 		{
 			UINT16 next_op = READ_OP(pc + 2);
@@ -1115,22 +1113,22 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			switch( DD( next_op ) )
 			{
 				case 0:
-					// LDBS.N
+					/* LDBS.N */
 					sprintf(buffer, "LDBS.N %s, %s, $%x", dest, source, dis);
 					break;
 
 				case 1:
-					// LDBU.N
+					/* LDBU.N */
 					sprintf(buffer, "LDBU.N %s, %s, $%x", dest, source, dis);
 					break;
 
 				case 2:
-					// LDHS.N
+					/* LDHS.N */
 					if( dis & 1 )
 					{
 						sprintf(buffer, "LDHS.N %s, %s, $%x", dest, source, dis & ~1);
 					}
-					// LDHU.N
+					/* LDHU.N */
 					else
 					{
 						sprintf(buffer, "LDHU.N %s, %s, $%x", dest, source, dis & ~1);
@@ -1139,22 +1137,22 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 					break;
 
 				case 3:
-					// LDW.S
+					/* LDW.S */
 					if( (dis & 3) == 3 )
 					{
 						sprintf(buffer, "LDW.S %s, %s, $%x", dest, source, dis & ~3);
 					}
-					// Reserved
+					/* Reserved */
 					else if( (dis & 3) == 2 )
 					{
 						sprintf(buffer, "Reserved");
 					}
-					// LDD.N
+					/* LDD.N */
 					else if( (dis & 3) == 1 )
 					{
 						sprintf(buffer, "LDD.N %s, %s, $%x", dest, source, dis & ~1);
 					}
-					// LDW.N
+					/* LDW.N */
 					else
 					{
 						sprintf(buffer, "LDW.N %s, %s, $%x", dest, source, dis & ~1);
@@ -1166,7 +1164,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// STxx.D/A/IOD/IOA
+		/* STxx.D/A/IOD/IOA */
 		case 0x98: case 0x99: case 0x9a: case 0x9b:
 		{
 			UINT16 next_op = READ_OP(pc + 2);
@@ -1183,22 +1181,22 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 				switch( DD( next_op ) )
 				{
 					case 0:
-						// STBS.A
+						/* STBS.A */
 						sprintf(buffer, "STBS.A 0, %s, $%x", source, dis);
 						break;
 
 					case 1:
-						// STBU.A
+						/* STBU.A */
 						sprintf(buffer, "STBU.A 0, %s, $%x", source, dis);
 						break;
 
 					case 2:
-						// STHS.A
+						/* STHS.A */
 						if( dis & 1 )
 						{
 							sprintf(buffer, "STHS.A 0, %s, $%x", source, dis & ~1);
 						}
-						// STHU.A
+						/* STHU.A */
 						else
 						{
 							sprintf(buffer, "STHU.A 0, %s, $%x", source, dis & ~1);
@@ -1207,22 +1205,22 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 						break;
 
 					case 3:
-						// STD.IOA
+						/* STD.IOA */
 						if( (dis & 3) == 3 )
 						{
 							sprintf(buffer, "STD.IOA 0, %s, $%x", source, dis & ~3);
 						}
-						// STW.IOA
+						/* STW.IOA */
 						else if( (dis & 3) == 2 )
 						{
 							sprintf(buffer, "STW.IOA 0, %s, $%x", source, dis & ~3);
 						}
-						// STD.A
+						/* STD.A */
 						else if( (dis & 3) == 1 )
 						{
 							sprintf(buffer, "STD.A 0, %s, $%x", source, dis & ~1);
 						}
-						// STW.A
+						/* STW.A */
 						else
 						{
 							sprintf(buffer, "STW.A 0, %s, $%x", source, dis & ~1);
@@ -1236,22 +1234,22 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 				switch( DD( next_op ) )
 				{
 					case 0:
-						// STBS.D
+						/* STBS.D */
 						sprintf(buffer, "STBS.D %s, %s, $%x", dest, source, dis);
 						break;
 
 					case 1:
-						// STBU.D
+						/* STBU.D */
 						sprintf(buffer, "STBU.D %s, %s, $%x", dest, source, dis);
 						break;
 
 					case 2:
-						// STHS.D
+						/* STHS.D */
 						if( dis & 1 )
 						{
 							sprintf(buffer, "STHS.D %s, %s, $%x", dest, source, dis & ~1);
 						}
-						// STHU.D
+						/* STHU.D */
 						else
 						{
 							sprintf(buffer, "STHU.D %s, %s, $%x", dest, source, dis & ~1);
@@ -1259,22 +1257,22 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 						break;
 
 					case 3:
-						// STD.IOD
+						/* STD.IOD */
 						if( (dis & 3) == 3 )
 						{
 							sprintf(buffer, "STD.IOD %s, %s, $%x", dest, source, dis & ~3);
 						}
-						// STW.IOD
+						/* STW.IOD */
 						else if( (dis & 3) == 2 )
 						{
 							sprintf(buffer, "STW.IOD %s, %s, $%x", dest, source, dis & ~3);
 						}
-						// STD.D
+						/* STD.D */
 						else if( (dis & 3) == 1 )
 						{
 							sprintf(buffer, "STD.D %s, %s, $%x", dest, source, dis & ~1);
 						}
-						// STW.D
+						/* STW.D */
 						else
 						{
 							sprintf(buffer, "STW.D %s, %s, $%x", dest, source, dis & ~1);
@@ -1287,7 +1285,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 			}
 
-		// STxx.N/S
+		/* STxx.N/S */
 		case 0x9c: case 0x9d: case 0x9e: case 0x9f:
 		{
 			UINT16 next_op = READ_OP(pc + 2);
@@ -1308,22 +1306,22 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			switch( DD( next_op ) )
 			{
 				case 0:
-					// STBS.N
+					/* STBS.N */
 					sprintf(buffer, "STBS.N %s, %s, $%x", dest, source, dis);
 					break;
 
 				case 1:
-					// STBU.N
+					/* STBU.N */
 					sprintf(buffer, "STBU.N %s, %s, $%x", dest, source, dis);
 					break;
 
 				case 2:
-					// STHS.N
+					/* STHS.N */
 					if( dis & 1 )
 					{
 						sprintf(buffer, "STHS.N %s, %s, $%x", dest, source, dis & ~1);
 					}
-					// STHU.N
+					/* STHU.N */
 					else
 					{
 						sprintf(buffer, "STHU.N %s, %s, $%x", dest, source, dis & ~1);
@@ -1332,22 +1330,22 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 					break;
 
 				case 3:
-					// STW.S
+					/* STW.S */
 					if( (dis & 3) == 3 )
 					{
 						sprintf(buffer, "STW.S %s, %s, $%x", dest, source, dis & ~3);
 					}
-					// Reserved
+					/* Reserved */
 					else if( (dis & 3) == 2 )
 					{
 						sprintf(buffer, "Reserved");
 					}
-					// STD.N
+					/* STD.N */
 					else if( (dis & 3) == 1 )
 					{
 						sprintf(buffer, "STD.N %s, %s, $%x", dest, source, dis & ~1);
 					}
-					// STW.N
+					/* STW.N */
 					else
 					{
 						sprintf(buffer, "STW.N %s, %s, $%x", dest, source, dis & ~1);
@@ -1359,7 +1357,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// SHRI
+		/* SHRI */
 		case 0xa0: case 0xa1: case 0xa2: case 0xa3:
 		{
 			UINT8 n = Rn_format(dest, op);
@@ -1369,7 +1367,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// SARI
+		/* SARI */
 		case 0xa4: case 0xa5: case 0xa6: case 0xa7:
 		{
 			UINT8 n = Rn_format(dest, op);
@@ -1379,7 +1377,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// SHLI
+		/* SHLI */
 		case 0xa8: case 0xa9: case 0xaa: case 0xab:
 		{
 			UINT8 n = Rn_format(dest, op);
@@ -1389,7 +1387,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// MULU
+		/* MULU */
 		case 0xb0: case 0xb1: case 0xb2: case 0xb3:
 
 			RR_format(source, dest, op, 0);
@@ -1398,7 +1396,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// MULS
+		/* MULS */
 		case 0xb4: case 0xb5: case 0xb6: case 0xb7:
 
 			RR_format(source, dest, op, 0);
@@ -1407,7 +1405,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// SETxx - SETADR - FETCH
+		/* SETxx - SETADR - FETCH */
 		case 0xb8: case 0xb9: case 0xba: case 0xbb:
 		{
 			UINT8 n = Rn_format(dest, op);
@@ -1428,7 +1426,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// MUL
+		/* MUL */
 		case 0xbc: case 0xbd: case 0xbe: case 0xbf:
 
 			RR_format(source, dest, op, 0);
@@ -1437,7 +1435,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// FADD
+		/* FADD */
 		case 0xc0:
 
 			LL_format(source, dest, op);
@@ -1446,7 +1444,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// FADDD
+		/* FADDD */
 		case 0xc1:
 
 			LL_format(source, dest, op);
@@ -1455,7 +1453,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// FSUB
+		/* FSUB */
 		case 0xc2:
 
 			LL_format(source, dest, op);
@@ -1464,7 +1462,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// FSUBD
+		/* FSUBD */
 		case 0xc3:
 
 			LL_format(source, dest, op);
@@ -1473,7 +1471,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// FMUL
+		/* FMUL */
 		case 0xc4:
 
 			LL_format(source, dest, op);
@@ -1482,7 +1480,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// FMULD
+		/* FMULD */
 		case 0xc5:
 
 			LL_format(source, dest, op);
@@ -1491,7 +1489,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// FDIV
+		/* FDIV */
 		case 0xc6:
 
 			LL_format(source, dest, op);
@@ -1500,7 +1498,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// FDIVD
+		/* FDIVD */
 		case 0xc7:
 
 			LL_format(source, dest, op);
@@ -1509,7 +1507,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// FCMP
+		/* FCMP */
 		case 0xc8:
 
 			LL_format(source, dest, op);
@@ -1518,7 +1516,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// FCMPD
+		/* FCMPD */
 		case 0xc9:
 
 			LL_format(source, dest, op);
@@ -1527,7 +1525,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// FCMPU
+		/* FCMPU */
 		case 0xca:
 
 			LL_format(source, dest, op);
@@ -1536,7 +1534,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// FCMPUD
+		/* FCMPUD */
 		case 0xcb:
 
 			LL_format(source, dest, op);
@@ -1545,7 +1543,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// FCVT
+		/* FCVT */
 		case 0xcc:
 
 			LL_format(source, dest, op);
@@ -1554,7 +1552,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// FCVTD
+		/* FCVTD */
 		case 0xcd:
 
 			LL_format(source, dest, op);
@@ -1563,7 +1561,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// EXTEND
+		/* EXTEND */
 		case 0xce:
 		{
 			UINT16 extended_op;
@@ -1643,7 +1641,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// DO
+		/* DO */
 		case 0xcf:
 
 			LL_format(source, dest, op);
@@ -1652,7 +1650,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// LDW.R
+		/* LDW.R */
 		case 0xd0: case 0xd1:
 
 			LR_format(source, dest, op);
@@ -1661,7 +1659,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// LDD.R
+		/* LDD.R */
 		case 0xd2: case 0xd3:
 
 			LR_format(source, dest, op);
@@ -1670,7 +1668,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// LDW.P
+		/* LDW.P */
 		case 0xd4: case 0xd5:
 
 			LR_format(source, dest, op);
@@ -1679,7 +1677,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// LDD.P
+		/* LDD.P */
 		case 0xd6: case 0xd7:
 
 			LR_format(source, dest, op);
@@ -1688,7 +1686,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// STW.R
+		/* STW.R */
 		case 0xd8: case 0xd9:
 
 			LR_format(source, dest, op);
@@ -1700,7 +1698,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// STD.R
+		/* STD.R */
 		case 0xda: case 0xdb:
 
 			LR_format(source, dest, op);
@@ -1712,7 +1710,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// STW.P
+		/* STW.P */
 		case 0xdc: case 0xdd:
 
 			LR_format(source, dest, op);
@@ -1724,7 +1722,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// STD.P
+		/* STD.P */
 		case 0xde: case 0xdf:
 
 			LR_format(source, dest, op);
@@ -1736,7 +1734,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// DBV
+		/* DBV */
 		case 0xe0:
 		{
 			INT32 rel = PCrel_format(op, pc) + 2;
@@ -1746,7 +1744,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// DBNV
+		/* DBNV */
 		case 0xe1:
 		{
 			INT32 rel = PCrel_format(op, pc) + 2;
@@ -1756,7 +1754,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// DBE
+		/* DBE */
 		case 0xe2:
 		{
 			INT32 rel = PCrel_format(op, pc) + 2;
@@ -1766,7 +1764,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// DBNE
+		/* DBNE */
 		case 0xe3:
 		{
 			INT32 rel = PCrel_format(op, pc) + 2;
@@ -1776,7 +1774,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// DBC
+		/* DBC */
 		case 0xe4:
 		{
 			INT32 rel = PCrel_format(op, pc) + 2;
@@ -1786,7 +1784,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// DBNC
+		/* DBNC */
 		case 0xe5:
 		{
 			INT32 rel = PCrel_format(op, pc) + 2;
@@ -1796,7 +1794,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// DBSE
+		/* DBSE */
 		case 0xe6:
 		{
 			INT32 rel = PCrel_format(op, pc) + 2;
@@ -1806,7 +1804,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// DBHT
+		/* DBHT */
 		case 0xe7:
 		{
 			INT32 rel = PCrel_format(op, pc) + 2;
@@ -1816,7 +1814,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// DBN
+		/* DBN */
 		case 0xe8:
 		{
 			INT32 rel = PCrel_format(op, pc) + 2;
@@ -1826,7 +1824,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// DBNN
+		/* DBNN */
 		case 0xe9:
 		{
 			INT32 rel = PCrel_format(op, pc) + 2;
@@ -1836,7 +1834,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// DBLE
+		/* DBLE */
 		case 0xea:
 		{
 			INT32 rel = PCrel_format(op, pc) + 2;
@@ -1846,7 +1844,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// DBGT
+		/* DBGT */
 		case 0xeb:
 		{
 			INT32 rel = PCrel_format(op, pc) + 2;
@@ -1856,7 +1854,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// DBR
+		/* DBR */
 		case 0xec:
 		{
 			INT32 rel = PCrel_format(op, pc) + 2;
@@ -1866,7 +1864,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// FRAME
+		/* FRAME */
 		case 0xed:
 
 			global_fp = 0;
@@ -1876,7 +1874,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 
 			break;
 
-		// CALL
+		/* CALL */
 		case 0xee: case 0xef:
 		{
 			UINT32 const_val = LRconst_format(source, dest, op, &pc);
@@ -1893,7 +1891,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// BV
+		/* BV */
 		case 0xf0:
 		{
 			INT32 rel = PCrel_format(op, pc) + 2;
@@ -1903,7 +1901,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// BNV
+		/* BNV */
 		case 0xf1:
 		{
 			INT32 rel = PCrel_format(op, pc) + 2;
@@ -1913,7 +1911,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// BE
+		/* BE */
 		case 0xf2:
 		{
 			INT32 rel = PCrel_format(op, pc) + 2;
@@ -1923,7 +1921,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// BNE
+		/* BNE */
 		case 0xf3:
 		{
 			INT32 rel = PCrel_format(op, pc) + 2;
@@ -1933,7 +1931,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// BC
+		/* BC */
 		case 0xf4:
 		{
 			INT32 rel = PCrel_format(op, pc) + 2;
@@ -1943,7 +1941,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// BNC
+		/* BNC */
 		case 0xf5:
 		{
 			INT32 rel = PCrel_format(op, pc) + 2;
@@ -1953,7 +1951,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// BSE
+		/* BSE */
 		case 0xf6:
 		{
 			INT32 rel = PCrel_format(op, pc) + 2;
@@ -1963,7 +1961,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// BHT
+		/* BHT */
 		case 0xf7:
 		{
 			INT32 rel = PCrel_format(op, pc) + 2;
@@ -1973,7 +1971,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// BN
+		/* BN */
 		case 0xf8:
 		{
 			INT32 rel = PCrel_format(op, pc) + 2;
@@ -1983,7 +1981,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// BNN
+		/* BNN */
 		case 0xf9:
 		{
 			INT32 rel = PCrel_format(op, pc) + 2;
@@ -1993,7 +1991,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// BLE
+		/* BLE */
 		case 0xfa:
 		{
 			INT32 rel = PCrel_format(op, pc) + 2;
@@ -2003,7 +2001,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// BGT
+		/* BGT */
 		case 0xfb:
 		{
 			INT32 rel = PCrel_format(op, pc) + 2;
@@ -2013,7 +2011,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// BR
+		/* BR */
 		case 0xfc:
 		{
 			INT32 rel = PCrel_format(op, pc) + 2;
@@ -2023,7 +2021,7 @@ unsigned dasm_hyperstone(char *buffer, unsigned pc, unsigned h_flag, int private
 			break;
 		}
 
-		// TRAPxx - TRAP
+		/* TRAPxx - TRAP */
 		case 0xfd: case 0xfe: case 0xff:
 		{
 			UINT8 code = ((op & 0x300) >> 6) | (op & 0x03);

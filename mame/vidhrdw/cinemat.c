@@ -1,22 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Cinematronics vector hardware
-
-***************************************************************************/
+/*
+ * Cinematronics vector hardware
+ */
 
 #include "driver.h"
 #include "vector.h"
 #include "cpu/ccpu/ccpu.h"
 #include "cinemat.h"
 
-
-/*************************************
- *
- *  Constants
- *
- *************************************/
 
 enum
 {
@@ -29,24 +21,12 @@ enum
 
 
 
-/*************************************
- *
- *  Local variables
- *
- *************************************/
-
 static int color_mode;
 static rgb_t vector_color;
 static INT16 lastx, lasty;
 static UINT8 last_control;
 
 
-
-/*************************************
- *
- *  Vector rendering
- *
- *************************************/
 
 void cinemat_vector_callback(INT16 sx, INT16 sy, INT16 ex, INT16 ey, UINT8 shift)
 {
@@ -75,12 +55,6 @@ void cinemat_vector_callback(INT16 sx, INT16 sy, INT16 ex, INT16 ey, UINT8 shift
 }
 
 
-
-/*************************************
- *
- *  Vector color handling
- *
- *************************************/
 
 WRITE8_HANDLER(cinemat_vector_control_w)
 {
@@ -173,12 +147,6 @@ WRITE8_HANDLER(cinemat_vector_control_w)
 
 
 
-/*************************************
- *
- *  Video startup
- *
- *************************************/
-
 VIDEO_START( cinemat_bilevel )
 {
 	color_mode = COLOR_BILEVEL;
@@ -215,24 +183,12 @@ VIDEO_START( cinemat_qb3color )
 
 
 
-/*************************************
- *
- *  End-of-frame
- *
- *************************************/
-
 VIDEO_EOF( cinemat )
 {
 	vector_clear_list();
 }
 
 
-
-/*************************************
- *
- *  Space War update
- *
- *************************************/
 
 VIDEO_UPDATE( spacewar )
 {

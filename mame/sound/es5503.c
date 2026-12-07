@@ -1,27 +1,25 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont
 /*
-
-  ES5503 - Ensoniq ES5503 "DOC" emulator v0.1
-  By R. Belmont.
-
-  Copyright (c) 2005 R. Belmont.
-
-  History: the ES5503 was the next design after the famous C64 "SID" by Bob Yannes.
-  It powered the legendary Mirage sampler (the first affordable pro sampler) as well
-  as the ESQ-1 synth/sequencer.  The ES5505 (used in Taito's F3 System) and 5506
-  (used in the "Soundscape" series of ISA PC sound cards) followed on a fundamentally
-  similar architecture.
-
-  Bugs: On the real silicon, oscillators 30 and 31 have random volume fluctuations and are
-  unusable for playback.  We don't attempt to emulate that :-)
-
-  Additionally, in "swap" mode, there's one cycle when the switch takes place where the
-  oscillator's output is 0x80 (centerline) regardless of the sample data.  This can
-  cause audible clicks and a general degradation of audio quality if the correct sample
-  data at that point isn't 0x80 or very near it.
-
-*/
+ * ES5503 - Ensoniq ES5503 "DOC" emulator v0.1
+ * By R. Belmont.
+ *
+ * Copyright (c) 2005 R. Belmont.
+ *
+ * History: the ES5503 was the next design after the famous C64 "SID" by Bob Yannes.
+ * It powered the legendary Mirage sampler (the first affordable pro sampler) as well
+ * as the ESQ-1 synth/sequencer.  The ES5505 (used in Taito's F3 System) and 5506
+ * (used in the "Soundscape" series of ISA PC sound cards) followed on a fundamentally
+ * similar architecture.
+ *
+ * Bugs: On the real silicon, oscillators 30 and 31 have random volume fluctuations and are
+ * unusable for playback.  We don't attempt to emulate that :-)
+ *
+ * Additionally, in "swap" mode, there's one cycle when the switch takes place where the
+ * oscillator's output is 0x80 (centerline) regardless of the sample data.  This can
+ * cause audible clicks and a general degradation of audio quality if the correct sample
+ * data at that point isn't 0x80 or very near it.
+ */
 
 #include <math.h>
 #include "driver.h"
@@ -31,9 +29,9 @@
 
 #define VERBOSE	(1)
 
-#define GS_28M (28636360)	// IIGS master clock
-#define GS_7M  (GS_28M/4)	// DOC clock (7.159 MHz)
-#define GS_O8  (GS_7M/8)	// final value to determine the DOC's fundamental sample rate (see page 47-10 of the Apple IIgs Toolbox Reference, Volume 3)
+#define GS_28M (28636360)	/* IIGS master clock */
+#define GS_7M  (GS_28M/4)	/* DOC clock (7.159 MHz) */
+#define GS_O8  (GS_7M/8)	/* final value to determine the DOC's fundamental sample rate (see page 47-10 of the Apple IIgs Toolbox Reference, Volume 3) */
 
 typedef struct
 {
@@ -54,18 +52,18 @@ typedef struct
 {
 	ES5503Osc oscillators[32];
 
-	UINT8 docram[(128*1024) + 16];	// total size available to a DOC plus 16 bytes for "stop" zeros
+	UINT8 docram[(128*1024) + 16];	/* total size available to a DOC plus 16 bytes for "stop" zeros */
 
 	int index;
 	sound_stream * stream;
 
-	void (*irq_callback)(int);	// IRQ callback
+	void (*irq_callback)(int);	/* IRQ callback */
 
-	read8_handler adc_read;		// callback for the 5503's built-in analog to digital converter
+	read8_handler adc_read;		/* callback for the 5503's built-in analog to digital converter */
 
-	UINT8 irqpending;		// irq pending register
-	UINT8 lastirqosc;		// last oscillator that caused an IRQ
-	INT8  oscsenabled;		// # of oscillators enabled
+	UINT8 irqpending;		/* irq pending register */
+	UINT8 lastirqosc;		/* last oscillator that caused an IRQ */
+	INT8  oscsenabled;		/* # of oscillators enabled */
 } ES5503Chip;
 
 static UINT16 wavesizes[8] = { 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 };
@@ -73,10 +71,10 @@ static UINT32 wavemasks[8] = { 0x1ff00, 0x1fe00, 0x1fc00, 0x1f800, 0x1f000, 0x1e
 static UINT32 accmasks[8]  = { 0xff, 0x1ff, 0x3ff, 0x7ff, 0xfff, 0x1fff, 0x3fff, 0x7fff };
 static int    resshifts[8] = { 9, 10, 11, 12, 13, 14, 15, 16 };
 
-// halt_osc: handle halting an oscillator
-// chip = chip #
-// onum = oscillator #
-// type = 1 for 0 found in sample data, 0 for hit end of table size
+/**
+ * Handle halting an oscillator chip = chip # onum = oscillator # type = 1 for
+ * 0 found in sample data, 0 for hit end of table size
+ */
 static void halt_osc(ES5503Chip *chip, int onum, int type)
 {
 	ES5503Osc *pOsc = &chip->oscillators[onum];
@@ -84,20 +82,20 @@ static void halt_osc(ES5503Chip *chip, int onum, int type)
 	int mode = (pOsc->control>>1) & 3;
 
 
-	// if 0 found in sample data or mode is not free-run, halt this oscillator
+	/* if 0 found in sample data or mode is not free-run, halt this oscillator */
 	if ((type) || (mode > 0))
 	{
 		pOsc->control |= 1;
 	}
 
-	// if swap mode, start the partner
+	/* if swap mode, start the partner */
 	if (mode == 3)
 	{
-		pPartner->control &= ~1;	// clear the halt bit
-		pPartner->accumulator = 0;	// make sure it's at the beginning
+		pPartner->control &= ~1;	/* clear the halt bit */
+		pPartner->accumulator = 0;	/* make sure it's at the beginning */
 	}
 
-	// IRQ enabled for this voice?
+	/* IRQ enabled for this voice? */
 	if (pOsc->control & 0x08)
 	{
 		pOsc->irqpend = 1;
@@ -174,7 +172,7 @@ static void es5503_pcm_update(void *param, stream_sample_t **inputs, stream_samp
 					}
 				}
 
-				// if oscillator halted, we've got no more samples to generate
+				/* if oscillator halted, we've got no more samples to generate */
 				if (pOsc->control & 1)
 				{
 					ctrl |= 1;
@@ -240,31 +238,31 @@ READ8_HANDLER(ES5503_reg_0_r)
 
 		switch(offset & 0xe0)
 		{
-			case 0:		// freq lo
+			case 0:		/* freq lo */
 				return (chip->oscillators[osc].freq & 0xff);
 				break;
 
-			case 0x20:     	// freq hi
+			case 0x20:     	/* freq hi */
 				return (chip->oscillators[osc].freq >> 8);
 				break;
 
-			case 0x40:	// volume
+			case 0x40:	/* volume */
 				return chip->oscillators[osc].vol;
 				break;
 
-			case 0x60:	// data
+			case 0x60:	/* data */
 				return chip->oscillators[osc].data;
 				break;
 
-			case 0x80:	// wavetable pointer
+			case 0x80:	/* wavetable pointer */
 				return (chip->oscillators[osc].wavetblpointer>>8) & 0xff;
 				break;
 
-			case 0xa0:	// oscillator control
+			case 0xa0:	/* oscillator control */
 				return chip->oscillators[osc].control;
 				break;
 
-			case 0xc0:	// bank select / wavetable size / resolution
+			case 0xc0:	/* bank select / wavetable size / resolution */
 				retval = 0;
 				if (chip->oscillators[osc].wavetblpointer & 0x10000)
 				{
@@ -277,24 +275,24 @@ READ8_HANDLER(ES5503_reg_0_r)
 				break;
 		}
 	}
-	else	 // global registers
+	else	 /* global registers */
 	{
 		switch (offset)
 		{
-			case 0xe0:	// interrupt status
+			case 0xe0:	/* interrupt status */
 				retval = 0x80 | chip->lastirqosc;
 
-				// scan all oscillators
+				/* scan all oscillators */
 				for (i = 0; i < chip->oscsenabled+1; i++)
 				{
 					if (chip->oscillators[i].irqpend)
 					{
-						// signal this oscillator has an interrupt
+						/* signal this oscillator has an interrupt */
 						retval = i<<1;
 						chip->lastirqosc = retval;
 						retval |= 1;
 
-						// and clear its flag
+						/* and clear its flag */
 						chip->oscillators[i].irqpend = 0;
 
 						if (chip->irq_callback)
@@ -309,11 +307,11 @@ READ8_HANDLER(ES5503_reg_0_r)
 				return retval;
 				break;
 
-			case 0xe1:	// oscillator enable
+			case 0xe1:	/* oscillator enable */
 				return chip->oscsenabled<<1;
 				break;
 
-			case 0xe2:	// A/D converter
+			case 0xe2:	/* A/D converter */
 				if (chip->adc_read)
 				{
 					return chip->adc_read(0);
@@ -335,30 +333,30 @@ WRITE8_HANDLER(ES5503_reg_0_w)
 
 		switch(offset & 0xe0)
 		{
-			case 0:		// freq lo
+			case 0:		/* freq lo */
 				chip->oscillators[osc].freq &= 0xff00;
 				chip->oscillators[osc].freq |= data;
 				break;
 
-			case 0x20:     	// freq hi
+			case 0x20:     	/* freq hi */
 				chip->oscillators[osc].freq &= 0x00ff;
 				chip->oscillators[osc].freq |= (data<<8);
 				break;
 
-			case 0x40:	// volume
+			case 0x40:	/* volume */
 				chip->oscillators[osc].vol = data;
 				break;
 
-			case 0x60:	// data - ignore writes
+			case 0x60:	/* data - ignore writes */
 				break;
 
-			case 0x80:	// wavetable pointer
+			case 0x80:	/* wavetable pointer */
 				chip->oscillators[osc].wavetblpointer = (data<<8);
 				break;
 
-			case 0xa0:	// oscillator control
-//              printf("5503: %02x to control for voice %02d\n", data, osc);
-				// if a fresh key-on, reset the accumulator
+			case 0xa0:	/* oscillator control */
+/* printf("5503: %02x to control for voice %02d\n", data, osc); */
+				/* if a fresh key-on, reset the accumulator */
 				if ((chip->oscillators[osc].control & 1) && (!(data&1)))
 				{
 					chip->oscillators[osc].accumulator = 0;
@@ -366,8 +364,8 @@ WRITE8_HANDLER(ES5503_reg_0_w)
 				chip->oscillators[osc].control = data;
 				break;
 
-			case 0xc0:	// bank select / wavetable size / resolution
-				if (data & 0x40)	// bank select - not used on the Apple IIgs
+			case 0xc0:	/* bank select / wavetable size / resolution */
+				if (data & 0x40)	/* bank select - not used on the Apple IIgs */
 				{
 					chip->oscillators[osc].wavetblpointer |= 0x10000;
 				}
@@ -382,18 +380,18 @@ WRITE8_HANDLER(ES5503_reg_0_w)
 				break;
 		}
 	}
-	else	 // global registers
+	else	 /* global registers */
 	{
 		switch (offset)
 		{
-			case 0xe0:	// interrupt status
+			case 0xe0:	/* interrupt status */
 				break;
 
-			case 0xe1:	// oscillator enable
+			case 0xe1:	/* oscillator enable */
 				chip->oscsenabled = (data>>1);
 				break;
 
-			case 0xe2:	// A/D converter
+			case 0xe2:	/* A/D converter */
 				break;
 		}
 	}
@@ -413,10 +411,6 @@ WRITE8_HANDLER(ES5503_ram_0_w)
 	chip->docram[offset] = data;
 }
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void es5503_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -430,15 +424,15 @@ void es5503_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = es5503_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = es5503_start;				break;
 		case SNDINFO_PTR_STOP:							/* Nothing */							break;
 		case SNDINFO_PTR_RESET:							/* Nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "ES5503";						break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Ensoniq ES550x";					break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "0.1";						break;

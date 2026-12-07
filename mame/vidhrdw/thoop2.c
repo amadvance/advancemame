@@ -1,15 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Manuel Abadia, Peter Ferrie
-/***************************************************************************
-
-  Gaelco Type 1 Video Hardware Rev B
-
-  The video hardware it's nearly identical to the previous
-  revision but it can handle more tiles and more sprites
-
-  Functions to emulate the video hardware of the machine
-
-***************************************************************************/
+/*
+ * Gaelco Type 1 Video Hardware Rev B
+ *
+ * The video hardware it's nearly identical to the previous
+ * revision but it can handle more tiles and more sprites
+ *
+ * Functions to emulate the video hardware of the machine
+ */
 
 #include "driver.h"
 
@@ -22,29 +20,21 @@ static int *sprite_table[5];
 static tilemap *pant[2];
 
 
-/***************************************************************************
-
-    Callbacks for the TileMap code
-
-***************************************************************************/
-
-/*
-    Tile format
-    -----------
-
-    Screen 0 & 1: (32*32, 16x16 tiles)
-
-    Word | Bit(s)            | Description
-    -----+-FEDCBA98-76543210-+--------------------------
-      0  | -------- ------xx | code (high bits)
-      0  | xxxxxxxx xxxxxx-- | code (low bits)
-      1  | -------- --xxxxxx | color
-      1  | -------- xx------ | priority
-      1  | --xxxxxx -------- | not used
-      1  | -x------ -------- | flip x
-      1  | x------- -------- | flip y
-*/
-
+/**
+ * Tile format
+ *
+ * Screen 0 & 1: (32*32, 16x16 tiles)
+ *
+ * Word | Bit(s)            | Description
+ * -----+-FEDCBA98-76543210-+--------------------------
+ *   0  | -------- ------xx | code (high bits)
+ *   0  | xxxxxxxx xxxxxx-- | code (low bits)
+ *   1  | -------- --xxxxxx | color
+ *   1  | -------- xx------ | priority
+ *   1  | --xxxxxx -------- | not used
+ *   1  | -x------ -------- | flip x
+ *   1  | x------- -------- | flip y
+ */
 static void get_tile_info_thoop2_screen0(int tile_index)
 {
 	int data = thoop2_videoram[tile_index << 1];
@@ -68,12 +58,6 @@ static void get_tile_info_thoop2_screen1(int tile_index)
 	SET_TILE_INFO(1, code, data2 & 0x3f, TILE_FLIPYX((data2 >> 14) & 0x03));
 }
 
-/***************************************************************************
-
-    Memory Handlers
-
-***************************************************************************/
-
 WRITE16_HANDLER( thoop2_vram_w )
 {
 	int oldword = thoop2_videoram[offset];
@@ -83,12 +67,9 @@ WRITE16_HANDLER( thoop2_vram_w )
 		tilemap_mark_tile_dirty(pant[offset >> 11],((offset << 1) & 0x0fff) >> 2);
 }
 
-/***************************************************************************
-
-    Start/Stop the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start/Stop the video hardware emulation.
+ */
 VIDEO_START( thoop2 )
 {
 	int i;
@@ -108,12 +89,6 @@ VIDEO_START( thoop2 )
 
 	return 0;
 }
-
-/***************************************************************************
-
-    Sprites
-
-***************************************************************************/
 
 static void thoop2_sort_sprites(void)
 {
@@ -141,25 +116,23 @@ static void thoop2_sort_sprites(void)
 	}
 }
 
-/*
-    Sprite Format
-    -------------
-
-    Word | Bit(s)            | Description
-    -----+-FEDCBA98-76543210-+--------------------------
-      0  | -------- xxxxxxxx | y position
-      0  | -----xxx -------- | not used
-      0  | ----x--- -------- | sprite size
-      0  | --xx---- -------- | sprite priority
-      0  | -x------ -------- | flipx
-      0  | x------- -------- | flipy
-      1  | xxxxxxxx xxxxxxxx | not used
-      2  | -------x xxxxxxxx | x position
-      2  | -xxxxxx- -------- | sprite color
-      3  | -------- ------xx | sprite code (high bits)
-      3  | xxxxxxxx xxxxxx-- | sprite code (low bits)
-*/
-
+/**
+ * Sprite Format
+ *
+ * Word | Bit(s)            | Description
+ * -----+-FEDCBA98-76543210-+--------------------------
+ *   0  | -------- xxxxxxxx | y position
+ *   0  | -----xxx -------- | not used
+ *   0  | ----x--- -------- | sprite size
+ *   0  | --xx---- -------- | sprite priority
+ *   0  | -x------ -------- | flipx
+ *   0  | x------- -------- | flipy
+ *   1  | xxxxxxxx xxxxxxxx | not used
+ *   2  | -------x xxxxxxxx | x position
+ *   2  | -xxxxxx- -------- | sprite color
+ *   3  | -------- ------xx | sprite code (high bits)
+ *   3  | xxxxxxxx xxxxxx-- | sprite code (low bits)
+ */
 static void gaelco_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int pri)
 {
 	int j, x, y, ex, ey;
@@ -204,12 +177,6 @@ static void gaelco_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, 
 		}
 	}
 }
-
-/***************************************************************************
-
-    Display Refresh
-
-***************************************************************************/
 
 VIDEO_UPDATE( thoop2 )
 {

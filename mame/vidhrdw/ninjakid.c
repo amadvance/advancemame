@@ -8,11 +8,7 @@ static UINT8 flipscreen;
 static UINT8 ninjakun_xscroll,ninjakun_yscroll;
 
 UINT8 ninjakun_io_8000_ctrl[4];
-// static UINT8 old_scroll;
-
-/*******************************************************************************
- Tilemap Callbacks
-*******************************************************************************/
+/* static UINT8 old_scroll; */
 
 static void get_fg_tile_info(int tile_index){
 	unsigned int tile_number = videoram[tile_index] & 0xFF;
@@ -60,8 +56,6 @@ READ8_HANDLER( ninjakid_bg_videoram_r )
 	return videoram[0x800+offs];
 }
 
-/******************************************************************************/
-
 WRITE8_HANDLER( ninjakun_flipscreen_w ){
 	flipscreen = data?(TILEMAP_FLIPX|TILEMAP_FLIPY):0;
 	tilemap_set_flip( ALL_TILEMAPS,flipscreen );
@@ -95,17 +89,15 @@ READ8_HANDLER( ninjakun_io_8000_r ){
 
 /* static void handle_scrolly( UINT8 new_scroll ){ */
 
-/*  HACK!!!
-**
-**  New rows are always written at fixed locations above and below the background
-**  tilemaps, rather than at the logical screen boundaries with respect to scrolling.
-**
-**  I don't know how this is handled by the actual NinjaKun hardware, but the
-**  following is a crude approximation, yielding a playable game.
-*/
-
-
-
+/**
+ * HACK!!!
+ *
+ * *  New rows are always written at fixed locations above and below the background
+ * *  tilemaps, rather than at the logical screen boundaries with respect to scrolling.
+ *
+ * *  I don't know how this is handled by the actual NinjaKun hardware, but the
+ * *  following is a crude approximation, yielding a playable game.
+ */
 WRITE8_HANDLER( ninjakun_io_8000_w ){
 	switch( offset ){
 	case 0x0: /* control#1 */
@@ -167,12 +159,10 @@ WRITE8_HANDLER( ninjakun_paletteram_w )
 	paletteram_BBGGRRII_w(0x200+offset*16+1,data);
 }
 
-/*******************************************************************************
- Video Hardware Functions
-********************************************************************************
- vh_start / vh_refresh
-*******************************************************************************/
-
+/**
+ * Video Hardware Functions
+ * vh_start / vh_refresh
+ */
 VIDEO_START( ninjakid ){
     fg_tilemap = tilemap_create( get_fg_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,32,32 );
 	bg_tilemap = tilemap_create( get_bg_tile_info,tilemap_scan_rows,TILEMAP_OPAQUE,8,8,32,32 );

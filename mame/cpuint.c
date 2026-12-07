@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    cpuint.c
-
-    Core multi-CPU interrupt engine.
-
-***************************************************************************/
+/*
+ * Core multi-CPU interrupt engine.
+ */
 
 #include <signal.h>
 #include "driver.h"
@@ -15,12 +11,6 @@
 #include "debug/debugcpu.h"
 #endif
 
-
-/*************************************
- *
- *  Debug logging
- *
- *************************************/
 
 #define VERBOSE 0
 
@@ -32,12 +22,6 @@
 
 
 
-/*************************************
- *
- *  Macros to help verify active CPU
- *
- *************************************/
-
 #define VERIFY_ACTIVECPU(retval, name)						\
 	int activecpu = cpu_getactivecpu();						\
 	assert_always(activecpu >= 0, #name "() called with no active cpu!")
@@ -47,12 +31,6 @@
 	assert_always(activecpu >= 0, #name "() called with no active cpu!")
 
 
-
-/*************************************
- *
- *  CPU interrupt variables
- *
- *************************************/
 
 /* current states for each CPU */
 static INT32 interrupt_vector[MAX_CPU][MAX_INPUT_LINES];
@@ -67,12 +45,6 @@ static INT32 input_event_queue[MAX_CPU][MAX_INPUT_LINES][MAX_INPUT_EVENTS];
 static int input_event_index[MAX_CPU][MAX_INPUT_LINES];
 
 
-
-/*************************************
- *
- *  IRQ acknowledge callbacks
- *
- *************************************/
 
 static int cpu_0_irq_callback(int line);
 static int cpu_1_irq_callback(int line);
@@ -100,12 +72,9 @@ static int (*drv_irq_callbacks[MAX_CPU])(int);
 
 
 
-/*************************************
- *
- *  Initialize a CPU's interrupt states
- *
- *************************************/
-
+/**
+ * Initialize a CPU's interrupt states
+ */
 int cpuint_init(void)
 {
 	int cpunum;
@@ -139,12 +108,9 @@ int cpuint_init(void)
 
 
 
-/*************************************
- *
- *  Reset a CPU's interrupt states
- *
- *************************************/
-
+/**
+ * Reset a CPU's interrupt states
+ */
 void cpuint_reset(void)
 {
 	int cpunum, line;
@@ -162,13 +128,10 @@ void cpuint_reset(void)
 
 
 
-/*************************************
- *
- *  Empty a CPU's event queue for
- *  a specific input line
- *
- *************************************/
-
+/**
+ * Empty a CPU's event queue for
+ * a specific input line
+ */
 static void cpunum_empty_event_queue(int cpu_and_inputline)
 {
 	int cpunum = cpu_and_inputline & 0xff;
@@ -260,13 +223,10 @@ static void cpunum_empty_event_queue(int cpu_and_inputline)
 
 
 
-/*************************************
- *
- *  Set the state of a CPU's input
- *  line
- *
- *************************************/
-
+/**
+ * Set the state of a CPU's input
+ * line
+ */
 void cpunum_set_input_line(int cpunum, int line, int state)
 {
 	int vector = (line >= 0 && line < MAX_INPUT_LINES) ? interrupt_vector[cpunum][line] : 0xff;
@@ -320,24 +280,15 @@ void cpunum_set_input_line_and_vector(int cpunum, int line, int state, int vecto
 
 
 
-/*************************************
- *
- *  Set IRQ callback for drivers
- *
- *************************************/
-
+/**
+ * Set IRQ callback for drivers
+ */
 void cpunum_set_irq_callback(int cpunum, int (*callback)(int))
 {
 	drv_irq_callbacks[cpunum] = callback;
 }
 
 
-
-/*************************************
- *
- *  Internal IRQ callbacks
- *
- *************************************/
 
 INLINE int cpu_irq_callback(int cpunum, int line)
 {

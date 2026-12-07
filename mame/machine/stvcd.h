@@ -1,12 +1,10 @@
 // license:LGPL-2.1+
 // copyright-holders:Angelo Salese, R. Belmont
-/***************************************************************************
-
-  machine/stvcd.h - Sega Saturn and ST-V CD-ROM handling
-
-  By R. Belmont
-
-***************************************************************************/
+/*
+ * Sega Saturn and ST-V CD-ROM handling
+ *
+ * By R. Belmont
+ */
 
 #ifndef __STVCD_H__
 #define __STVCD_H__

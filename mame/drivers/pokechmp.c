@@ -1,9 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
 /*
-    Poke Champ (D.G.R.M., 1995)
-    Pocket Gal-derived hardware with 8bpp tiles, RAM palette and OKIM6295 samples.
-*/
+ * Poke Champ (D.G.R.M., 1995)
+ * Pocket Gal-derived hardware with 8bpp tiles, RAM palette and OKIM6295 samples.
+ */
 
 #include "driver.h"
 #include "sound/2203intf.h"

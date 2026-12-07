@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:smf
-/***************************************************************************
-
-    PSX SPU
-
-    preliminary version by smf.
-
-***************************************************************************/
+/*
+ * PSX SPU
+ *
+ * preliminary version by smf.
+ */
 
 #if !defined( PSX_SPU_H )
 

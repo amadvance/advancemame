@@ -1,30 +1,27 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari, Couriersud
-/***************************************************************************
-
-Tag Team Wrestling hardware description:
-
-This hardware is very similar to the BurgerTime/Lock N Chase family of games
-but there are just enough differences to make it a pain to share the
-codebase. It looks like this hardware is a bridge between the BurgerTime
-family and the later Technos games, like Mat Mania and Mysterious Stones.
-
-The video hardware supports 3 sprite banks instead of 1
-The sound hardware appears nearly identical to Mat Mania
-
-
-Stephh's notes :
-
-  - When the "Cabinet" Dip Switch is set to "Cocktail", the screen status
-    depends on which player is the main wrestler on the ring :
-
-      * player 1 : normal screen
-      * player 2 : inverted screen
-
-TODO:
-        * fix hi-score (reset) bug
-
-***************************************************************************/
+/*
+ * Tag Team Wrestling hardware description:
+ *
+ * This hardware is very similar to the BurgerTime/Lock N Chase family of games
+ * but there are just enough differences to make it a pain to share the
+ * codebase. It looks like this hardware is a bridge between the BurgerTime
+ * family and the later Technos games, like Mat Mania and Mysterious Stones.
+ *
+ * The video hardware supports 3 sprite banks instead of 1
+ * The sound hardware appears nearly identical to Mat Mania
+ *
+ * Stephh's notes :
+ *
+ *   - When the "Cabinet" Dip Switch is set to "Cocktail", the screen status
+ *     depends on which player is the main wrestler on the ring :
+ *
+ *       * player 1 : normal screen
+ *       * player 2 : inverted screen
+ *
+ * TODO:
+ *         * fix hi-score (reset) bug
+ */
 
 #include "driver.h"
 #include "cpu/m6502/m6502.h"
@@ -69,7 +66,6 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x2000, 0x2000) AM_WRITE(tagteam_flipscreen_w)
 	AM_RANGE(0x2001, 0x2001) AM_WRITE(tagteam_control_w)
 	AM_RANGE(0x2002, 0x2002) AM_WRITE(sound_command_w)
-//  AM_RANGE(0x2003, 0x2003) AM_WRITE(MWA8_NOP) /* Appears to increment when you're out of the ring */
 	AM_RANGE(0x4000, 0x43ff) AM_WRITE(tagteam_mirrorvideoram_w)
 	AM_RANGE(0x4400, 0x47ff) AM_WRITE(tagteam_mirrorcolorram_w)
 	AM_RANGE(0x4800, 0x4bff) AM_WRITE(tagteam_videoram_w) AM_BASE(&videoram)
@@ -152,10 +148,10 @@ INPUT_PORTS_START( bigprowr )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( On ) )
 	PORT_DIPNAME( 0x60, 0x00, DEF_STR( Cabinet ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( Upright ) )			// "Upright, Single Controls"
+	PORT_DIPSETTING(    0x00, DEF_STR( Upright ) )			/* "Upright, Single Controls" */
 	PORT_DIPSETTING(    0x40, "Upright, Dual Controls" )
-//  PORT_DIPSETTING(    0x20, "Cocktail, Single Controls" ) // IMPOSSIBLE !
-	PORT_DIPSETTING(    0x60, DEF_STR( Cocktail ) )			// "Cocktail, Dual Controls"
+/* PORT_DIPSETTING(    0x20, "Cocktail, Single Controls" ) // IMPOSSIBLE ! */
+	PORT_DIPSETTING(    0x60, DEF_STR( Cocktail ) )			/* "Cocktail, Dual Controls" */
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_VBLANK  )
 
 	PORT_START_TAG("DSW2")
@@ -193,22 +189,22 @@ INPUT_PORTS_START( tagteam )
 	PORT_DIPSETTING(    0x00, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x03, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( 1C_2C ) )
-	PORT_DIPSETTING(    0x01, DEF_STR( 1C_3C ) )PORT_CONDITION("DSW2",0xe0,PORTCOND_NOTEQUALS,0x80) //Mode 1
-	PORT_DIPSETTING(    0x01, DEF_STR( 1C_6C ) )PORT_CONDITION("DSW2",0xe0,PORTCOND_EQUALS,0x80) //Mode 2
+	PORT_DIPSETTING(    0x01, DEF_STR( 1C_3C ) )PORT_CONDITION("DSW2",0xe0,PORTCOND_NOTEQUALS,0x80) /* Mode 1 */
+	PORT_DIPSETTING(    0x01, DEF_STR( 1C_6C ) )PORT_CONDITION("DSW2",0xe0,PORTCOND_EQUALS,0x80) /* Mode 2 */
 	PORT_DIPNAME( 0x0c, 0x0c, DEF_STR( Coin_B ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x0c, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( 1C_2C ) )
-	PORT_DIPSETTING(    0x04, DEF_STR( 1C_3C ) )PORT_CONDITION("DSW2",0xe0,PORTCOND_NOTEQUALS,0x80) //Mode 1
-	PORT_DIPSETTING(    0x04, DEF_STR( 1C_6C ) )PORT_CONDITION("DSW2",0xe0,PORTCOND_EQUALS,0x80) //Mode 2
+	PORT_DIPSETTING(    0x04, DEF_STR( 1C_3C ) )PORT_CONDITION("DSW2",0xe0,PORTCOND_NOTEQUALS,0x80) /* Mode 1 */
+	PORT_DIPSETTING(    0x04, DEF_STR( 1C_6C ) )PORT_CONDITION("DSW2",0xe0,PORTCOND_EQUALS,0x80) /* Mode 2 */
 	PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( On ) )
 	PORT_DIPNAME( 0x60, 0x00, DEF_STR( Cabinet ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( Upright ) )			// "Upright, Single Controls"
+	PORT_DIPSETTING(    0x00, DEF_STR( Upright ) )			/* "Upright, Single Controls" */
 	PORT_DIPSETTING(    0x40, "Upright, Dual Controls" )
-//  PORT_DIPSETTING(    0x20, "Cocktail, Single Controls" ) // IMPOSSIBLE !
-	PORT_DIPSETTING(    0x60, DEF_STR( Cocktail ) )			// "Cocktail, Dual Controls"
+/* PORT_DIPSETTING(    0x20, "Cocktail, Single Controls" ) // IMPOSSIBLE ! */
+	PORT_DIPSETTING(    0x60, DEF_STR( Cocktail ) )			/* "Cocktail, Dual Controls" */
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_VBLANK  )
 
 	PORT_START_TAG("DSW2")
@@ -227,11 +223,11 @@ INPUT_PORTS_START( tagteam )
 	PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( On ) )
-	PORT_DIPNAME( 0xe0, 0x00, "Coin Mode" )				// Check code at 0xff5c
+	PORT_DIPNAME( 0xe0, 0x00, "Coin Mode" )				/* Check code at 0xff5c */
 	PORT_DIPSETTING(    0x00, "Mode 1" )
 	PORT_DIPSETTING(    0x80, "Mode 2" )
 	/* Other values (0x20, 0x40, 0x60, 0xa0, 0xc0, 0xe0) : "Mode 1" */
-	/* Therefore the logic for DIPCONDITION is '=0x80' not '<>0x00'*/
+	/* Therefore the logic for DIPCONDITION is '=0x80' not '<>0x00' */
 INPUT_PORTS_END
 
 

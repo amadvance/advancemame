@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mathis Rosenhauer
-/***************************************************************************
-
-    Cinematronics Cosmic Chasm hardware
-
-***************************************************************************/
+/*
+ * Cinematronics Cosmic Chasm hardware
+ */
 
 #include "driver.h"
 #include "streams.h"

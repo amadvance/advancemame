@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi,Tim Lindquist,Carlos A. Lozano,Bryan McPhail,Jarek Parchanski,Nicola Salmoria,Tomasz Slanina,Phil Stroffolino,Acho A. Tang,Victor Trucco
-/*************************************************************************
-
-    various SNK triple Z80 games
-
-*************************************************************************/
-
-/*----------- defined in drivers/snk.c -----------*/
+/*
+ * various SNK triple Z80 games
+ */
 
 extern UINT8 *snk_rambase;
 
@@ -24,8 +20,6 @@ extern int snk_sound_busy_bit;
 extern int snk_irq_delay;
 
 
-/*----------- defined in vidhrdw/snk.c -----------*/
-
 extern PALETTE_INIT( snk_3bpp_shadow );
 extern PALETTE_INIT( snk_4bpp_shadow );
 
@@ -41,10 +35,8 @@ extern VIDEO_UPDATE( sgladiat );
 extern void tnk3_draw_text( mame_bitmap *bitmap, int bank, unsigned char *source );
 extern void tnk3_draw_status( mame_bitmap *bitmap, int bank, unsigned char *source );
 
-// note: compare tdfever which does blinking in software with tdfeverj which does it in hardware
+/* note: compare tdfever which does blinking in software with tdfeverj which does it in hardware */
 extern int snk_blink_parity;
 
-
-/*----------- defined in drivers/hal21.c -----------*/
 
 extern PALETTE_INIT( aso );

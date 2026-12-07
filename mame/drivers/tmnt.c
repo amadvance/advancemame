@@ -1,69 +1,67 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-This driver contains several Konami 68000 based games. For the most part they
-run on incompatible boards, but since 90% of the work is done by the custom
-ICs emulated in vidhrdw/konamiic.c, we can just as well keep them all
-together.
-
-driver by Nicola Salmoria
-
-Notes:
-- Golfing Greats has a peculiar way to know where the ball is laying: the
-  hardware latches the color of roz pixel at the center (more or less) of the
-  screen, and uses that to determine if it's water, fairway etc.
-
-TODO:
-
-- glfgretj is in worse shape than glfgreat, the latter is at least playable,
-  the former hangs.
-- glfgretj uses a special controller.
-  1 "shot controller (with stance selection button on the top of it)" and 3
-  buttons for shot direction (right/left) and club selection.
-  Twist the "shot controller" to adjust shot power, then release it.
-  The controller returns to its default position by internal spring.
-- prmrsocr: when the field rotates before the penalty kicks, parts of the
-  053936 tilemap that shouldn't be seen are visible. Maybe the tilemap ROM is
-  banked, or there are controls to clip the visible region (registers 0x06 and
-  0x07 of the 053936) or both.
-- is IPT_VBLANK really vblank or something else? Investigate.
-- some slowdowns in lgtnfght when there are many sprites on screen - vblank issue?
-
-Updates:
-
-- detatwin: sprites are left on screen during attract mode(fixed)
-  Sprite buffer should be cleared at vblank start. On the GX OBJDMA
-  automatically occurs 32.0-42.7us after clearing but on older boards
-  using the K053245, DMA must be triggered manually. The game uses a
-  trick to disable sprites by simply not triggering OBJDMA.
-- a garbage sprite is STILL sticking on screen in ssriders.(fixed)
-- sprite colors / zoomed placement in tmnt2(improved MCU sim)
-- I don't think I'm handling the palette dim control in tmnt2/ssriders
-  correctly. TMNT2 stays dimmed most of the time.(fixed)
-- sprite lag, quite evident in lgtnfght and mia but also in the others.
-  Also see the left corner of the wall in punkshot DownTown level(should be better)
-- ssriders: Billy no longer goes berserk at stage 4's boss.
-
-* uncertain bugs:
-- Detana!! Twin Bee's remaining sprite lag does not appear to be
-  emulation related. While these common one-pixel lags are very obvious
-  on VGA-class displays they're virtually invisible on TV and older
-  15kHz arcade monitors.
-- TMNT2: "BIG APPLE, 3 AM" is not played in the first loop. I believe
-  it's a design decision because it'll cut into the last intro dialogue.
-  The game looks up sound codes of these prologue lines from two different
-  tables. One for the first loop and the other for any loop thereafter.
-  The SNES port plays it everytime probably because it has no intro speech.
-  If the real board turns out otherwise I have no idea how to fix it except
-  patching the first table.
-- TMNT: In the sewer level when purple foot soldiers jump out of the water
-  they turn white for a short moment. The color index is copied straight
-  form ROM and nothing unusual is found in that part the code. There is no
-  known protection in this game so this bug may need reconfirmation.
-(081003AT)
-
-***************************************************************************/
+/*
+ * This driver contains several Konami 68000 based games. For the most part they
+ * run on incompatible boards, but since 90% of the work is done by the custom
+ * ICs emulated in vidhrdw/konamiic.c, we can just as well keep them all
+ * together.
+ *
+ * driver by Nicola Salmoria
+ *
+ * Notes:
+ * - Golfing Greats has a peculiar way to know where the ball is laying: the
+ *   hardware latches the color of roz pixel at the center (more or less) of the
+ *   screen, and uses that to determine if it's water, fairway etc.
+ *
+ * TODO:
+ *
+ * - glfgretj is in worse shape than glfgreat, the latter is at least playable,
+ *   the former hangs.
+ * - glfgretj uses a special controller.
+ *   1 "shot controller (with stance selection button on the top of it)" and 3
+ *   buttons for shot direction (right/left) and club selection.
+ *   Twist the "shot controller" to adjust shot power, then release it.
+ *   The controller returns to its default position by internal spring.
+ * - prmrsocr: when the field rotates before the penalty kicks, parts of the
+ *   053936 tilemap that shouldn't be seen are visible. Maybe the tilemap ROM is
+ *   banked, or there are controls to clip the visible region (registers 0x06 and
+ *   0x07 of the 053936) or both.
+ * - is IPT_VBLANK really vblank or something else? Investigate.
+ * - some slowdowns in lgtnfght when there are many sprites on screen - vblank issue?
+ *
+ * Updates:
+ *
+ * - detatwin: sprites are left on screen during attract mode(fixed)
+ *   Sprite buffer should be cleared at vblank start. On the GX OBJDMA
+ *   automatically occurs 32.0-42.7us after clearing but on older boards
+ *   using the K053245, DMA must be triggered manually. The game uses a
+ *   trick to disable sprites by simply not triggering OBJDMA.
+ * - a garbage sprite is STILL sticking on screen in ssriders.(fixed)
+ * - sprite colors / zoomed placement in tmnt2(improved MCU sim)
+ * - I don't think I'm handling the palette dim control in tmnt2/ssriders
+ *   correctly. TMNT2 stays dimmed most of the time.(fixed)
+ * - sprite lag, quite evident in lgtnfght and mia but also in the others.
+ *   Also see the left corner of the wall in punkshot DownTown level(should be better)
+ * - ssriders: Billy no longer goes berserk at stage 4's boss.
+ *
+ * * uncertain bugs:
+ * - Detana!! Twin Bee's remaining sprite lag does not appear to be
+ *   emulation related. While these common one-pixel lags are very obvious
+ *   on VGA-class displays they're virtually invisible on TV and older
+ *   15kHz arcade monitors.
+ * - TMNT2: "BIG APPLE, 3 AM" is not played in the first loop. I believe
+ *   it's a design decision because it'll cut into the last intro dialogue.
+ *   The game looks up sound codes of these prologue lines from two different
+ *   tables. One for the first loop and the other for any loop thereafter.
+ *   The SNES port plays it everytime probably because it has no intro speech.
+ *   If the real board turns out otherwise I have no idea how to fix it except
+ *   patching the first table.
+ * - TMNT: In the sewer level when purple foot soldiers jump out of the water
+ *   they turn white for a short moment. The color index is copied straight
+ *   form ROM and nothing unusual is found in that part the code. There is no
+ *   known protection in this game so this bug may need reconfirmation.
+ * (081003AT)
+ */
 
 #include <math.h>
 #include "driver.h"
@@ -111,7 +109,7 @@ VIDEO_EOF( detatwin );
 
 static int tmnt_soundlatch;
 static int cbj_snd_irqlatch, cbj_nvram_bank;
-static UINT16 cbj_nvram[0x400*0x20];	// 32k paged in a 1k window
+static UINT16 cbj_nvram[0x400*0x20];	/* 32k paged in a 1k window */
 static INT16 *sampledata;
 
 static READ16_HANDLER( K052109_word_noA12_r )
@@ -151,7 +149,9 @@ static WRITE16_HANDLER( punkshot_K052109_word_noA12_w )
 
 /* the interface with the 053245 is weird. The chip can address only 0x800 bytes */
 /* of RAM, but they put 0x4000 there. The CPU can access them all. Address lines */
-/* A1, A5 and A6 don't go to the 053245. */
+/**
+ * A1, A5 and A6 don't go to the 053245.
+ */
 static READ16_HANDLER( K053245_scattered_word_r )
 {
 	if (offset & 0x0031)
@@ -163,7 +163,7 @@ static READ16_HANDLER( K053245_scattered_word_r )
 	}
 }
 
-static WRITE16_HANDLER( K053245_scattered_word_w ) //*
+static WRITE16_HANDLER( K053245_scattered_word_w )
 {
 	COMBINE_DATA(spriteram16 + offset);
 
@@ -193,7 +193,7 @@ static WRITE16_HANDLER( K053244_word_noA1_w )
 
 static INTERRUPT_GEN(cbj_interrupt)
 {
-	// cheap IRQ multiplexing to avoid losing sound IRQs
+	/* cheap IRQ multiplexing to avoid losing sound IRQs */
 	switch (cpu_getiloops())
 	{
 		case 0:
@@ -229,22 +229,28 @@ static WRITE16_HANDLER( tmnt_sound_command_w )
 
 static READ16_HANDLER( punkshot_sound_r )
 {
-	/* If the sound CPU is running, read the status, otherwise
-       just make it pass the test */
+	/*
+	 * If the sound CPU is running, read the status, otherwise
+	 * just make it pass the test
+	 */
 	return K053260_0_r(2 + offset);
 }
 
 static READ16_HANDLER( detatwin_sound_r )
 {
-	/* If the sound CPU is running, read the status, otherwise
-       just make it pass the test */
+	/*
+	 * If the sound CPU is running, read the status, otherwise
+	 * just make it pass the test
+	 */
 	return K053260_0_r(2 + offset);
 }
 
 static READ16_HANDLER( glfgreat_sound_r )
 {
-	/* If the sound CPU is running, read the status, otherwise
-       just make it pass the test */
+	/*
+	 * If the sound CPU is running, read the status, otherwise
+	 * just make it pass the test
+	 */
 	return K053260_0_r(2 + offset) << 8;
 }
 
@@ -317,13 +323,14 @@ static void tmnt_decode_sample(void)
 
 	sampledata = auto_malloc(0x40000*sizeof(sampledata[0]));
 
-	/*  Sound sample for TMNT.D05 is stored in the following mode (ym3012 format):
-     *
-     *  Bit 15-13:  Exponent (2 ^ x)
-     *  Bit 12-3 :  Sound data (10 bit)
-     *
-     *  (Sound info courtesy of Dave <dave@finalburn.com>)
-     */
+	/*
+	 * Sound sample for TMNT.D05 is stored in the following mode (ym3012 format):
+	 *
+	 * Bit 15-13:  Exponent (2 ^ x)
+	 * Bit 12-3 :  Sound data (10 bit)
+	 *
+	 * (Sound info courtesy of Dave <dave@finalburn.com>)
+	 */
 
 	for (i = 0;i < 0x40000;i++)
 	{
@@ -365,7 +372,9 @@ static READ16_HANDLER( punkshot_kludge_r )
 }
 
 
-/* protection simulation derived from a bootleg */
+/**
+ * Protection simulation derived from a bootleg
+ */
 static READ16_HANDLER( ssriders_protection_r )
 {
     int data = program_read_word(0x105a0a);
@@ -434,12 +443,6 @@ static WRITE16_HANDLER( ssriders_protection_w )
 }
 
 
-
-/***************************************************************************
-
-  EEPROM
-
-***************************************************************************/
 
 static int init_eeprom_count;
 
@@ -767,7 +770,7 @@ static ADDRESS_MAP_START( mia_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x100000, 0x107fff) AM_WRITE(K052109_word_noA12_w)
 	AM_RANGE(0x140000, 0x140007) AM_WRITE(K051937_word_w)
 	AM_RANGE(0x140400, 0x1407ff) AM_WRITE(K051960_word_w)
-//  AM_RANGE(0x10e800, 0x10e801) AM_WRITE(MWA16_NOP) ???
+/* AM_RANGE(0x10e800, 0x10e801) AM_WRITE(MWA16_NOP) ??? */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( tmnt_readmem, ADDRESS_SPACE_PROGRAM, 16 )
@@ -796,7 +799,7 @@ static ADDRESS_MAP_START( tmnt_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x0a0010, 0x0a0011) AM_WRITE(watchdog_reset16_w)
 	AM_RANGE(0x0c0000, 0x0c0001) AM_WRITE(tmnt_priority_w)
 	AM_RANGE(0x100000, 0x107fff) AM_WRITE(K052109_word_noA12_w)
-//  AM_RANGE(0x10e800, 0x10e801) AM_WRITE(MWA16_NOP) ???
+/* AM_RANGE(0x10e800, 0x10e801) AM_WRITE(MWA16_NOP) ??? */
 	AM_RANGE(0x140000, 0x140007) AM_WRITE(K051937_word_w)
 	AM_RANGE(0x140400, 0x1407ff) AM_WRITE(K051960_word_w)
 ADDRESS_MAP_END
@@ -961,11 +964,11 @@ static ADDRESS_MAP_START( prmrsocr_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-static ADDRESS_MAP_START( tmnt2_readmem, ADDRESS_SPACE_PROGRAM, 16 ) //*
+static ADDRESS_MAP_START( tmnt2_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x104000, 0x107fff) AM_READ(MRA16_RAM)	/* main RAM */
 	AM_RANGE(0x140000, 0x140fff) AM_READ(MRA16_RAM)
-	AM_RANGE(0x180000, 0x183fff) AM_READ(MRA16_RAM)	// K053245_scattered_word_r
+	AM_RANGE(0x180000, 0x183fff) AM_READ(MRA16_RAM)	/* K053245_scattered_word_r */
 	AM_RANGE(0x1c0000, 0x1c0001) AM_READ(input_port_0_word_r)
 	AM_RANGE(0x1c0002, 0x1c0003) AM_READ(input_port_1_word_r)
 	AM_RANGE(0x1c0004, 0x1c0005) AM_READ(input_port_4_word_r)
@@ -974,7 +977,6 @@ static ADDRESS_MAP_START( tmnt2_readmem, ADDRESS_SPACE_PROGRAM, 16 ) //*
 	AM_RANGE(0x1c0102, 0x1c0103) AM_READ(ssriders_eeprom_r)
 	AM_RANGE(0x1c0400, 0x1c0401) AM_READ(watchdog_reset16_r)
 	AM_RANGE(0x1c0500, 0x1c057f) AM_READ(MRA16_RAM)	/* TMNT2 only (1J) unknown, mostly MCU blit offsets */
-//  AM_RANGE(0x1c0800, 0x1c0801) AM_READ(ssriders_protection_r) /* protection device */
 	AM_RANGE(0x5a0000, 0x5a001f) AM_READ(K053244_word_noA1_r)
 	AM_RANGE(0x5c0600, 0x5c0603) AM_READ(tmnt2_sound_r)	/* K053260 */
 	AM_RANGE(0x600000, 0x603fff) AM_READ(K052109_word_r)
@@ -983,7 +985,7 @@ ADDRESS_MAP_END
 static UINT16 *tmnt2_1c0800,*sunset_104000;
 static UINT16 *tmnt2_rom;
 
-#if 1 //*
+#if 1
 INLINE UINT32 tmnt2_get_word(UINT32 addr)
 {
 	if (addr <= 0x07ffff/2) return(tmnt2_rom[addr]); else
@@ -1031,59 +1033,58 @@ WRITE16_HANDLER( tmnt2_1c0800_w )
 	for (i=0; i< 4; i++) src[i] = tmnt2_get_word(src_addr + i);
 	for (i=0; i<24; i++) mod[i] = tmnt2_get_word(mod_addr + i);
 
-	code = src[0];			// code
+	code = src[0];			/* code */
 
 	i= src[1];
-	attr1 = i>>2 & 0x3f00;	// flip y, flip x and sprite size
-	attr2 = i & 0x380;		// mirror y, mirror x, shadow
-	cbase = i & 0x01f;		// base color
+	attr1 = i>>2 & 0x3f00;	/* flip y, flip x and sprite size */
+	attr2 = i & 0x380;		/* mirror y, mirror x, shadow */
+	cbase = i & 0x01f;		/* base color */
 	cmod  = mod[0x2a/2]>>8;
 	color = (cbase != 0x0f && cmod <= 0x1f && !zlock) ? cmod : cbase;
 
-	xoffs = (INT16)src[2];	// local x
-	yoffs = (INT16)src[3];	// local y
+	xoffs = (INT16)src[2];	/* local x */
+	yoffs = (INT16)src[3];	/* local y */
 
 	i = mod[0];
-	attr2 |= i & 0x0060;	// priority
+	attr2 |= i & 0x0060;	/* priority */
 	keepaspect = (i & 0x0014) == 0x0014;
-	if (i & 0x8000) { attr1 |= 0x8000; }	// active
-	if (keepaspect)	{ attr1 |= 0x4000; }	// keep aspect
-//  if (i & 0x????) { attr1 ^= 0x2000; yoffs = -yoffs; }    // flip y (not used?)
-	if (i & 0x4000) { attr1 ^= 0x1000; xoffs = -xoffs; }	// flip x
+	if (i & 0x8000) { attr1 |= 0x8000; }	/* active */
+	if (keepaspect)	{ attr1 |= 0x4000; }	/* keep aspect */
+	if (i & 0x4000) { attr1 ^= 0x1000; xoffs = -xoffs; }	/* flip x */
 
-	xmod = (INT16)mod[6];	// global x
-	ymod = (INT16)mod[7];	// global y
-	zmod = (INT16)mod[8];	// global z
+	xmod = (INT16)mod[6];	/* global x */
+	ymod = (INT16)mod[7];	/* global y */
+	zmod = (INT16)mod[8];	/* global z */
 	xzoom = mod[0x1c/2];
 	yzoom = (keepaspect) ? xzoom : mod[0x1e/2];
 
 	ylock = xlock = (i & 0x0020 && (!xzoom || xzoom == 0x100));
 
 	/*
-        Scale factor is non-linear. The zoom vales are looked-up from
-        two to three nested tables and passed through a series of math
-        operations. The MCU is suspected to have its own tables for
-        translating zoom values to final scale factors or it knows where
-        to fetch them in ROM. There is no access to its internal code so
-        the scale curve is only approximated.
-
-        The most accurate method is to trace how MCU zoom is transformed
-        from ROM data, reverse the maths, plug the result into the sprite
-        zoom code and derive the scale factor from there; but zooming
-        would still suffer from precision loss in K053245_sprites_draw()
-        and drawgfx() producing gaps in logical sprite groups.
-
-        A few sample points on the real curve:
-
-         Zoom | Scale factor
-        ------+--------------
-         0    | 0.0
-         0x2c | 0x40/0x8d
-         0x2f | 0x40/0x80
-         0x4f | 1.0
-         0x60 | 0x40/0x2f
-         0x7b | 0x40/0x14
-    */
+	 * Scale factor is non-linear. The zoom vales are looked-up from
+	 * two to three nested tables and passed through a series of math
+	 * operations. The MCU is suspected to have its own tables for
+	 * translating zoom values to final scale factors or it knows where
+	 * to fetch them in ROM. There is no access to its internal code so
+	 * the scale curve is only approximated.
+	 *
+	 * The most accurate method is to trace how MCU zoom is transformed
+	 * from ROM data, reverse the maths, plug the result into the sprite
+	 * zoom code and derive the scale factor from there; but zooming
+	 * would still suffer from precision loss in K053245_sprites_draw()
+	 * and drawgfx() producing gaps in logical sprite groups.
+	 *
+	 * A few sample points on the real curve:
+	 *
+	 *  Zoom | Scale factor
+	 * ------+--------------
+	 *  0    | 0.0
+	 *  0x2c | 0x40/0x8d
+	 *  0x2f | 0x40/0x80
+	 *  0x4f | 1.0
+	 *  0x60 | 0x40/0x2f
+	 *  0x7b | 0x40/0x14
+	 */
 	if (!xlock)
 	{
 		i = xzoom - 0x4f00;
@@ -1123,7 +1124,7 @@ WRITE16_HANDLER( tmnt2_1c0800_w )
 	tmnt2_put_word(dst_addr +  6, (UINT32)xoffs);
 	tmnt2_put_word(dst_addr + 12, attr2 | color);
 }
-#else // for reference; do not remove
+#else /* for reference; do not remove */
 WRITE16_HANDLER( tmnt2_1c0800_w )
 {
     COMBINE_DATA( tmnt2_1c0800 + offset);
@@ -1138,8 +1139,7 @@ WRITE16_HANDLER( tmnt2_1c0800_w )
 		CellVar = tmnt2_1c0800[0x04] | (tmnt2_1c0800[0x05] << 16 );
 		dst = tmnt2_1c0800[0x02] | (tmnt2_1c0800[0x03] << 16 );
 		CellSrc = tmnt2_1c0800[0x00] | (tmnt2_1c0800[0x01] << 16 );
-//        if ( CellDest >= 0x180000 && CellDest < 0x183fe0 ) {
-        CellVar -= 0x104000;
+		CellVar -= 0x104000;
 		src = (UINT16 *)(memory_region(REGION_CPU1) + CellSrc);
 
 		CellVar >>= 1;
@@ -1148,16 +1148,6 @@ WRITE16_HANDLER( tmnt2_1c0800_w )
         cpu_writemem24bew_word(dst+0x04, src[0]);	/* code */
         cpu_writemem24bew_word(dst+0x18, (src[1] & 0x3ff) ^		/* color, mirror, priority */
 				(sunset_104000[CellVar + 0x00] & 0x0060));
-
-		/* base color modifier */
-		/* TODO: this is wrong, e.g. it breaks the explosions when you kill an */
-		/* enemy, or surfs in the sewer level (must be blue for all enemies). */
-		/* It fixes the enemies, though, they are not all purple when you throw them around. */
-		/* Also, the bosses don't blink when they are about to die - don't know */
-		/* if this is correct or not. */
-//      if (sunset_104000[CellVar + 0x15] & 0x001f)
-//          cpu_writemem24bew_word(dst+0x18,(program_read_word(dst+0x18) & 0xffe0) |
-//                  (sunset_104000[CellVar + 0x15] & 0x001f));
 
 		x = src[2];
 		if (sunset_104000[CellVar + 0x00] & 0x4000)
@@ -1174,12 +1164,12 @@ WRITE16_HANDLER( tmnt2_1c0800_w )
 		if ((tmnt2_1c0800[0x08] & 0x00ff) != 0x01)
 			y += sunset_104000[CellVar + 0x08];
 		cpu_writemem24bew_word(dst+0x08,y);
-//        }
+/* } */
     }
 }
 #endif
 
-static ADDRESS_MAP_START( tmnt2_writemem, ADDRESS_SPACE_PROGRAM, 16 ) //*
+static ADDRESS_MAP_START( tmnt2_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM) AM_BASE(&tmnt2_rom)
 	AM_RANGE(0x104000, 0x107fff) AM_WRITE(MWA16_RAM) AM_BASE(&sunset_104000)	/* main RAM */
 	AM_RANGE(0x140000, 0x140fff) AM_WRITE(paletteram16_xBBBBBGGGGGRRRRR_word_w) AM_BASE(&paletteram16)
@@ -1248,7 +1238,7 @@ static ADDRESS_MAP_START( ssridersbl_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xc00404, 0xc00405) AM_READ(input_port_2_word_r)
 	AM_RANGE(0xc00406, 0xc00407) AM_READ(ssridersbl_eeprom_r)
 	AM_RANGE(0xc00600, 0xc00601) AM_READ(OKIM6295_status_0_lsb_r)
-	AM_RANGE(0x75d288, 0x75d289) AM_READ(MRA16_NOP)	// read repeatedly in some test menus (PC=181f2)
+	AM_RANGE(0x75d288, 0x75d289) AM_READ(MRA16_NOP)	/* read repeatedly in some test menus (PC=181f2) */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( ssridersbl_writemem, ADDRESS_SPACE_PROGRAM, 16 )
@@ -1514,7 +1504,7 @@ INPUT_PORTS_START( mia )
 	PORT_DIPSETTING(    0xb0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) )
-//  PORT_DIPSETTING(    0x00, "Invalid" )
+/* PORT_DIPSETTING(    0x00, "Invalid" ) */
 
 	PORT_START	/* DSW2 */
 	PORT_DIPNAME( 0x03, 0x02, DEF_STR( Lives ) )
@@ -1646,7 +1636,7 @@ INPUT_PORTS_START( tmnt2p )
 	KONAMI_PLAYERS_INPUT_LSB( 2, IPT_UNKNOWN, IPT_START2 )
 
 	PORT_START      /* PLAYER 3 */
-//  KONAMI_PLAYERS_INPUT_LSB( 3, IPT_UNKNOWN, IPT_START3 )
+/* KONAMI_PLAYERS_INPUT_LSB( 3, IPT_UNKNOWN, IPT_START3 ) */
 
 	PORT_START	/* DSW1 */
 	PORT_DIPNAME( 0x0f, 0x0f, DEF_STR( Coin_A ) )
@@ -1682,7 +1672,7 @@ INPUT_PORTS_START( tmnt2p )
 	PORT_DIPSETTING(    0xb0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) )
-//  PORT_DIPSETTING(    0x00, "Invalid" )
+/* PORT_DIPSETTING(    0x00, "Invalid" ) */
 
 	PORT_START	/* DSW2 */
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Lives ) )
@@ -1709,7 +1699,7 @@ INPUT_PORTS_START( tmnt2p )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
 	PORT_START      /* PLAYER 4 */
-//  KONAMI_PLAYERS_INPUT_LSB( 4, IPT_UNKNOWN, IPT_START4 )
+/* KONAMI_PLAYERS_INPUT_LSB( 4, IPT_UNKNOWN, IPT_START4 ) */
 
 	PORT_START	/* DSW3 */
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Flip_Screen ) )
@@ -1967,7 +1957,7 @@ INPUT_PORTS_START( lgtnfght )
 	PORT_DIPSETTING(    0xb0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) )
-//  PORT_DIPSETTING(    0x00, "Invalid" )
+/* PORT_DIPSETTING(    0x00, "Invalid" ) */
 
 	PORT_START	/* DSW3 */
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Flip_Screen ) )
@@ -2049,7 +2039,7 @@ INPUT_PORTS_START( glfgreat )
 	PORT_DIPSETTING(      0x00b0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(      0x00a0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(      0x0090, DEF_STR( 1C_7C ) )
-//  PORT_DIPSETTING(      0x0000, "Invalid" )
+/* PORT_DIPSETTING(      0x0000, "Invalid" ) */
 	PORT_DIPNAME( 0x0300, 0x0100, "Players/Controllers" )
 	PORT_DIPSETTING(      0x0300, "4/1" )
 	PORT_DIPSETTING(      0x0200, "4/2" )
@@ -2093,7 +2083,7 @@ INPUT_PORTS_START( glfgreat )
 	PORT_DIPNAME( 0x2000, 0x2000, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(      0x2000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-//  PORT_SERVICE( 0x4000, IP_ACTIVE_LOW )
+/* PORT_SERVICE( 0x4000, IP_ACTIVE_LOW ) */
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_SERVICE )
 	PORT_DIPNAME( 0x8000, 0x8000, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(      0x8000, DEF_STR( Off ) )
@@ -2160,8 +2150,10 @@ INPUT_PORTS_START( ssridr4p )
 	KONAMI_PLAYERS_INPUT_LSB( 4, IPT_UNKNOWN, IPT_UNKNOWN )
 INPUT_PORTS_END
 
-/* Same as 'ssridr4p', but additional Start button for each player.
-   COIN3, COIN4, SERVICE3 and SERVICE4 only have an effect in the "test mode". */
+/*
+ * Same as 'ssridr4p', but additional Start button for each player.
+ * COIN3, COIN4, SERVICE3 and SERVICE4 only have an effect in the "test mode".
+ */
 INPUT_PORTS_START( ssrid4ps )
 	PORT_START	/* IN0 */
 	KONAMI_PLAYERS_INPUT_LSB( 1, IPT_UNKNOWN, IPT_START1 )
@@ -2231,21 +2223,21 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( qgakumon )
 	PORT_START	/* IN0 */
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)	// Joystick control : Left
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(1)	// Joystick control : Right
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)	// Joystick control : Up
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)	// Joystick control : Down
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_PLAYER(1)	// Joystick control : Button
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)	/* Joystick control : Left */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(1)	/* Joystick control : Right */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)	/* Joystick control : Up */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)	/* Joystick control : Down */
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_PLAYER(1)	/* Joystick control : Button */
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_START1 )
 
 	PORT_START	/* IN1 */
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)	// Joystick control : Left
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(2)	// Joystick control : Right
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)	// Joystick control : Up
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)	// Joystick control : Down
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_PLAYER(2)	// Joystick control : Button
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)	/* Joystick control : Left */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(2)	/* Joystick control : Right */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)	/* Joystick control : Up */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)	/* Joystick control : Down */
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_PLAYER(2)	/* Joystick control : Button */
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_START2 )
@@ -2575,7 +2567,7 @@ static MACHINE_DRIVER_START( detatwin )
 
 	MDRV_VIDEO_START(detatwin)
 	MDRV_VIDEO_UPDATE(lgtnfght)
-	MDRV_VIDEO_EOF( detatwin ) //*
+	MDRV_VIDEO_EOF( detatwin )
 
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_STEREO("left", "right")
@@ -2692,7 +2684,7 @@ static MACHINE_DRIVER_START( prmrsocr )
 MACHINE_DRIVER_END
 
 
-static MACHINE_DRIVER_START( tmnt2 ) //*
+static MACHINE_DRIVER_START( tmnt2 )
 
 	/* basic machine hardware */
 	MDRV_CPU_ADD(M68000, 16000000)	/* 16 MHz */
@@ -2702,8 +2694,8 @@ static MACHINE_DRIVER_START( tmnt2 ) //*
 	MDRV_CPU_ADD(Z80, 8000000)
 	/* audio CPU */	/* 8 MHz; clock is correct, but there's 1 cycle wait for ROM/RAM */
 						/* access. Access speed of ROM/RAM used on the machine is 150ns, */
-						/* without the wait, they cannot run on 8MHz.                    */
-						/* We are not emulating the wait state, so the ROM test ends at  */
+						/* without the wait, they cannot run on 8MHz. */
+						/* We are not emulating the wait state, so the ROM test ends at */
 						/* 02 instead of 00. */
 	MDRV_CPU_PROGRAM_MAP(ssriders_s_readmem,ssriders_s_writemem)
 								/* NMIs are generated by the 053260 */
@@ -2843,12 +2835,6 @@ static MACHINE_DRIVER_START( thndrx2 )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( cuebrick )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )	/* 2*64k for 68000 code */
@@ -3740,7 +3726,7 @@ ROM_START( sunsetbl )
 	ROM_LOAD16_WORD_SWAP( "sunsetb.04",   0x080000, 0x080000, CRC(8ff647b7) SHA1(75144ce928fc4e7d24d9dd50a93e11ea41903bc4) )
 
 	ROM_REGION( 0x100000, REGION_GFX1, 0 )	/* graphics (addressable by the main CPU) */
-	// should be sunsetb.09 and .10 from the bootleg, but .09 is a bad dump and .10 matches the parent's sr_12k, so we just use the parent's roms
+	/* should be sunsetb.09 and .10 from the bootleg, but .09 is a bad dump and .10 matches the parent's sr_12k, so we just use the parent's roms */
 	ROM_LOAD( "sr_16k.rom",   0x000000, 0x080000, CRC(e2bdc619) SHA1(04449deb267b0beacfa33640b593eb16194aa0d9) )	/* tiles */
 	ROM_LOAD( "sr_12k.rom",   0x080000, 0x080000, CRC(2d8ca8b0) SHA1(7c882f79c2402cf75979c681071007d76e4db9ae) )
 
@@ -3798,11 +3784,11 @@ ROM_END
 
 ROM_START( prmrsocr )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 2*256k for 68000 code */
-	ROM_LOAD16_BYTE( "101eab08.1h", 0x000000, 0x40000, CRC(47208de6) SHA1(fe4ef56688d4a50f67a604357e7beea785106cd1) ) // 3.bin
-	ROM_LOAD16_BYTE( "101eab07.4h", 0x000001, 0x40000, CRC(5f408eca) SHA1(f2f6e126bfdcf884b477f49cb95f5e673357e9e0) ) // 3.bin
+	ROM_LOAD16_BYTE( "101eab08.1h", 0x000000, 0x40000, CRC(47208de6) SHA1(fe4ef56688d4a50f67a604357e7beea785106cd1) ) /* 3.bin */
+	ROM_LOAD16_BYTE( "101eab07.4h", 0x000001, 0x40000, CRC(5f408eca) SHA1(f2f6e126bfdcf884b477f49cb95f5e673357e9e0) ) /* 3.bin */
 
 	ROM_REGION( 0x30000, REGION_CPU2, 0 ) /* 128k for the audio CPU */
-	ROM_LOAD( "101_c05.5e",   0x00000, 0x20000, CRC(02c3679f) SHA1(e6d878185e73baca24ac98891c647856be9353c4) ) // 1.bin
+	ROM_LOAD( "101_c05.5e",   0x00000, 0x20000, CRC(02c3679f) SHA1(e6d878185e73baca24ac98891c647856be9353c4) ) /* 1.bin */
 	ROM_RELOAD(               0x10000, 0x20000 )
 
     ROM_REGION( 0x080000, REGION_GFX1, 0 )	/* graphics (addressable by the main CPU) */
@@ -3870,10 +3856,10 @@ static DRIVER_INIT( mia )
 	init_gfx();
 
 	/*
-        along with the normal byte reordering, TMNT also needs the bits to
-        be shuffled around because the ROMs are connected differently to the
-        051962 custom IC.
-    */
+	 * along with the normal byte reordering, TMNT also needs the bits to
+	 * be shuffled around because the ROMs are connected differently to the
+	 * 051962 custom IC.
+	 */
 	gfxdata = memory_region(REGION_GFX1);
 	len = memory_region_length(REGION_GFX1);
 	for (i = 0;i < len;i += 4)
@@ -3891,10 +3877,10 @@ static DRIVER_INIT( mia )
 	}
 
 	/*
-        along with the normal byte reordering, MIA also needs the bits to
-        be shuffled around because the ROMs are connected differently to the
-        051937 custom IC.
-    */
+	 * along with the normal byte reordering, MIA also needs the bits to
+	 * be shuffled around because the ROMs are connected differently to the
+	 * 051937 custom IC.
+	 */
 	gfxdata = memory_region(REGION_GFX2);
 	len = memory_region_length(REGION_GFX2);
 	for (i = 0;i < len;i += 4)
@@ -3966,10 +3952,10 @@ static DRIVER_INIT( tmnt )
 	init_gfx();
 
 	/*
-        along with the normal byte reordering, TMNT also needs the bits to
-        be shuffled around because the ROMs are connected differently to the
-        051962 custom IC.
-    */
+	 * along with the normal byte reordering, TMNT also needs the bits to
+	 * be shuffled around because the ROMs are connected differently to the
+	 * 051962 custom IC.
+	 */
 	gfxdata = memory_region(REGION_GFX1);
 	len = memory_region_length(REGION_GFX1);
 	for (i = 0;i < len;i += 4)
@@ -3987,10 +3973,10 @@ static DRIVER_INIT( tmnt )
 	}
 
 	/*
-        along with the normal byte reordering, TMNT also needs the bits to
-        be shuffled around because the ROMs are connected differently to the
-        051937 custom IC.
-    */
+	 * along with the normal byte reordering, TMNT also needs the bits to
+	 * be shuffled around because the ROMs are connected differently to the
+	 * 051937 custom IC.
+	 */
 	gfxdata = memory_region(REGION_GFX2);
 	len = memory_region_length(REGION_GFX2);
 	for (i = 0;i < len;i += 4)
@@ -4030,7 +4016,7 @@ static DRIVER_INIT( tmnt )
 		/* bit OA1 comes from CA5, OA2 from CA0, and so on. */
 		static unsigned char bit_pick_table[10][8] =
 		{
-			/*0(1x1) 1(2x1) 2(1x2) 3(2x2) 4(4x2) 5(2x4) 6(4x4) 7(8x8) */
+			/* 0(1x1) 1(2x1) 2(1x2) 3(2x2) 4(4x2) 5(2x4) 6(4x4) 7(8x8) */
 			{ CA3,   CA3,   CA3,   CA3,   CA3,   CA3,   CA3,   CA3 },	/* CA3 */
 			{ CA0,   CA0,   CA5,   CA5,   CA5,   CA5,   CA5,   CA5 },	/* OA1 */
 			{ CA1,   CA1,   CA0,   CA0,   CA0,   CA7,   CA7,   CA7 },	/* OA2 */
@@ -4130,9 +4116,9 @@ GAME( 1991, detatwin, blswhstl, detatwin, detatwin, gfx,      ROT90, "Konami", "
 GAME( 1991, glfgreat, 0,        glfgreat, glfgreat, glfgreat, ROT0,  "Konami", "Golfing Greats", GAME_UNEMULATED_PROTECTION | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAME( 1991, glfgretj, glfgreat, glfgreat, glfgreat, glfgreat, ROT0,  "Konami", "Golfing Greats (Japan)", GAME_UNEMULATED_PROTECTION | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 
-GAME( 1991, tmnt2,    0,        tmnt2,    ssridr4p, gfx,      ROT0,  "Konami", "Teenage Mutant Ninja Turtles - Turtles in Time (4 Players ver UAA)", GAME_UNEMULATED_PROTECTION ) // ver. UAA
-GAME( 1991, tmnt22p,  tmnt2,    tmnt2,    ssriders, gfx,      ROT0,  "Konami", "Teenage Mutant Ninja Turtles - Turtles in Time (2 Players ver UDA)", GAME_UNEMULATED_PROTECTION ) // ver. UDA
-GAME( 1991, tmnt2a,   tmnt2,    tmnt2,    ssrid4ps, gfx,      ROT0,  "Konami", "Teenage Mutant Ninja Turtles - Turtles in Time (4 Players ver ADA)", GAME_UNEMULATED_PROTECTION ) // ver. ADA
+GAME( 1991, tmnt2,    0,        tmnt2,    ssridr4p, gfx,      ROT0,  "Konami", "Teenage Mutant Ninja Turtles - Turtles in Time (4 Players ver UAA)", GAME_UNEMULATED_PROTECTION ) /* ver. UAA */
+GAME( 1991, tmnt22p,  tmnt2,    tmnt2,    ssriders, gfx,      ROT0,  "Konami", "Teenage Mutant Ninja Turtles - Turtles in Time (2 Players ver UDA)", GAME_UNEMULATED_PROTECTION ) /* ver. UDA */
+GAME( 1991, tmnt2a,   tmnt2,    tmnt2,    ssrid4ps, gfx,      ROT0,  "Konami", "Teenage Mutant Ninja Turtles - Turtles in Time (4 Players ver ADA)", GAME_UNEMULATED_PROTECTION ) /* ver. ADA */
 
 GAME( 1993, qgakumon, 0,        tmnt2,    qgakumon, gfx,      ROT0,  "Konami", "Quiz Gakumon no Susume (Japan ver. JA2 Type L)", 0 )
 

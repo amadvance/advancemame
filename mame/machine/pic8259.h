@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol
-/**********************************************************************
-
-    8259 PIC interface and emulation
-
-**********************************************************************/
+/*
+ * 8259 PIC interface and emulation
+ */
 
 #ifndef PIC8259_H
 #define PIC8259_H

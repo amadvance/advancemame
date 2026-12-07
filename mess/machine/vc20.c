@@ -1,16 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner, Curt Coder
-/***************************************************************************
-
-	commodore vic20 home computer
-	Peter Trauner
-	(peter.trauner@jk.uni-linz.ac.at)
-
-    documentation
-     Marko.Makela@HUT.FI (vic6560)
-     www.funet.fi
-
-***************************************************************************/
+/*
+ * commodore vic20 home computer
+ * Peter Trauner
+ * (peter.trauner@jk.uni-linz.ac.at)
+ *
+ * documentation
+ *  Marko.Makela@HUT.FI (vic6560)
+ *  www.funet.fi
+ */
 
 #include <ctype.h>
 #include <stdio.h>
@@ -43,20 +41,21 @@ static int ieee=0; /* ieee cartridge (interface and rom)*/
 UINT8 *vc20_memory;
 UINT8 *vc20_memory_9400;
 
-/** via 0 addr 0x9110
- ca1 restore key (low)
- ca2 cassette motor on
- pa0 serial clock in
- pa1 serial data in
- pa2 also joy 0 in
- pa3 also joy 1 in
- pa4 also joy 2 in
- pa5 also joybutton/lightpen in
- pa6 cassette switch in
- pa7 inverted serial atn out
- pa2 till pa6, port b, cb1, cb2 userport
- irq connected to m6502 nmi
-*/
+/**
+ * Via 0 addr 0x9110
+ * ca1 restore key (low)
+ * ca2 cassette motor on
+ * pa0 serial clock in
+ * pa1 serial data in
+ * pa2 also joy 0 in
+ * pa3 also joy 1 in
+ * pa4 also joy 2 in
+ * pa5 also joybutton/lightpen in
+ * pa6 cassette switch in
+ * pa7 inverted serial atn out
+ * pa2 till pa6, port b, cb1, cb2 userport
+ * irq connected to m6502 nmi
+ */
 static void vc20_via0_irq (int level)
 {
 	cpunum_set_input_line(0, INPUT_LINE_NMI, level);
@@ -94,7 +93,7 @@ static  READ8_HANDLER( vc20_via0_read_porta )
 	}
 	/* to short to be recognized normally */
 	/* should be reduced to about 1 or 2 microseconds */
-	/*  if(LIGHTPEN_BUTTON) value&=~0x20; */
+	/* if(LIGHTPEN_BUTTON) value&=~0x20; */
 	if (!serial_clock || !cbm_serial_clock_read ())
 		value &= ~1;
 	if (!serial_data || !cbm_serial_data_read ())
@@ -110,7 +109,8 @@ static WRITE8_HANDLER( vc20_via0_write_porta )
 	DBG_LOG (1, "serial out", ("atn %s\n", serial_atn ? "high" : "low"));
 }
 
-/* via 1 addr 0x9120
+/**
+ * Via 1 addr 0x9120
  * port a input from keyboard (low key pressed in line of matrix
  * port b select lines of keyboard matrix (low)
  * pb7 also joystick right in! (low)
@@ -301,16 +301,17 @@ static WRITE8_HANDLER( vc20_via1_write_cb2 )
 	cbm_serial_data_write (serial_data = !data);
 }
 
-/* ieee 6522 number 1 (via4)
- port b
-  0 dav out
-  1 nrfd out
-  2 ndac out (or port a pin 2!?)
-  3 eoi in
-  4 dav in
-  5 nrfd in
-  6 ndac in
-  7 atn in
+/**
+ * Ieee 6522 number 1 (via4)
+ * port b
+ *  0 dav out
+ *  1 nrfd out
+ *  2 ndac out (or port a pin 2!?)
+ *  3 eoi in
+ *  4 dav in
+ *  5 nrfd in
+ *  6 ndac in
+ *  7 atn in
  */
 static  READ8_HANDLER( vc20_via4_read_portb )
 {
@@ -330,13 +331,14 @@ static WRITE8_HANDLER( vc20_via4_write_portb )
 	cbm_ieee_ndac_w(0,data&4);
 }
 
-/* ieee 6522 number 2 (via5)
-   port a data read
-   port b data write
-   cb1 srq in ?
-   cb2 eoi out
-   ca2 atn out
-*/
+/**
+ * Ieee 6522 number 2 (via5)
+ * port a data read
+ * port b data write
+ * cb1 srq in ?
+ * cb2 eoi out
+ * ca2 atn out
+ */
 static WRITE8_HANDLER( vc20_via5_write_porta )
 {
 	cbm_ieee_data_w(0,data);
@@ -449,22 +451,26 @@ static void vc20_memory_init(void)
 	UINT8 *memory = memory_region (REGION_CPU1);
 
 	if (inited) return;
-	/* power up values are random (more likely bit set)
-	   measured in cost reduced german vc20
-	   6116? 2kbx8 ram in main area
-	   2114 1kbx4 ram at non used color ram area 0x9400 */
+	/*
+	 * power up values are random (more likely bit set)
+	 * measured in cost reduced german vc20
+	 * 6116? 2kbx8 ram in main area
+	 * 2114 1kbx4 ram at non used color ram area 0x9400
+	 */
 
 	memset(memory, 0, 0x400);
 	memset(memory+0x1000, 0, 0x1000);
 
-	memory[0x288]=0xff;// makes ae's graphics look correctly
-	memory[0xd]=0xff; // for moneywars
-	memory[0x1046]=0xff; // for jelly monsters, cosmic cruncher;
+	memory[0x288]=0xff; /* makes ae's graphics look correctly */
+	memory[0xd]=0xff; /* for moneywars */
+	memory[0x1046]=0xff; /* for jelly monsters, cosmic cruncher; */
 
 
 	/* i think roms look like 0xff */
-	// german cost reduced vc20 reads back highbyte of address
-	// when empty!
+	/*
+	 * german cost reduced vc20 reads back highbyte of address
+	 * when empty!
+	 */
 	memset (memory + 0x400, 0xff, 0x1000 - 0x400);
 	memset (memory + 0x2000, 0xff, 0x6000);
 	memset (memory + 0xa000, 0xff, 0x1000);
@@ -490,7 +496,9 @@ static void vc20_common_driver_init (void)
 	via_config (1, &via1);
 }
 
-/* currently not used, but when time comes */
+/**
+ * Currently not used, but when time comes
+ */
 void vc20_driver_shutdown (void)
 {
 	vc20_tape_close ();

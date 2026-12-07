@@ -1,49 +1,44 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    The Game Room Lethal Justice hardware
-
-    driver by Aaron Giles
-
-    Games supported:
-        * Lethal Justice
-        * Egg Venture
-
-    Known bugs:
-        * some DIP switches not understood
-
-    Note:
-    Even though Egg Venture looks like it has a few extra scanlines at
-    the bottom, the video hardware is explicitly programmed to only
-    display 236 lines. Altering this will lead to bad flickering.
-
-****************************************************************************
-
-         EU21     EU18     EU20   32.000MHz
-         M6295    M6295    M6295       Xilinx
-   Dip-8 2.000Mhz 2.000Mhz 2.000Mhz
-J        VC9                 GUNCN
-A  Dip-4 VC8                 Xilinx     EGR4
-M               Mach210                 EGR6.3
-M   M5M442256x4 Mach210 Mach210 Mach210 EGR3
-A          11.2896MHz                   EGR2
-     TMS34010           W241024x4       EGR1
- 2803A                                  EGR5.3
-    40.000MHz   Bt121 Mach210 Mach210 Mach210
-
-
-Chips:
- TMS34010FNL-40     Main CPU
- Xilinx XC3042-70   Field Programmable Gate Array
- Bt121KPJ80         Triple 8-bit 80MHz VideoDAC
- AMD Mach210A-10JC  Programmable Logic Device (CPLD)
- ST ULN2803A        8 Darlington Transistor Array with common emitter
-
-Note 1: Lethal Justice uses a 11.0592MHz OSC instead of the 11.2896MHz
-Note 2: Lethal Justice uses a TMS34010FNL-50 instead of the TMS34010FNL-40
-
-***************************************************************************/
+/*
+ *     The Game Room Lethal Justice hardware
+ *
+ *     driver by Aaron Giles
+ *
+ *     Games supported:
+ *         * Lethal Justice
+ *         * Egg Venture
+ *
+ *     Known bugs:
+ *         * some DIP switches not understood
+ *
+ *     Note:
+ *     Even though Egg Venture looks like it has a few extra scanlines at
+ *     the bottom, the video hardware is explicitly programmed to only
+ *     display 236 lines. Altering this will lead to bad flickering.
+ *
+ *          EU21     EU18     EU20   32.000MHz
+ *          M6295    M6295    M6295       Xilinx
+ *    Dip-8 2.000Mhz 2.000Mhz 2.000Mhz
+ * J        VC9                 GUNCN
+ * A  Dip-4 VC8                 Xilinx     EGR4
+ * M               Mach210                 EGR6.3
+ * M   M5M442256x4 Mach210 Mach210 Mach210 EGR3
+ * A          11.2896MHz                   EGR2
+ *      TMS34010           W241024x4       EGR1
+ *  2803A                                  EGR5.3
+ *     40.000MHz   Bt121 Mach210 Mach210 Mach210
+ *
+ * Chips:
+ *  TMS34010FNL-40     Main CPU
+ *  Xilinx XC3042-70   Field Programmable Gate Array
+ *  Bt121KPJ80         Triple 8-bit 80MHz VideoDAC
+ *  AMD Mach210A-10JC  Programmable Logic Device (CPLD)
+ *  ST ULN2803A        8 Darlington Transistor Array with common emitter
+ *
+ * Note 1: Lethal Justice uses a 11.0592MHz OSC instead of the 11.2896MHz
+ * Note 2: Lethal Justice uses a TMS34010FNL-50 instead of the TMS34010FNL-40
+ */
 
 #include "driver.h"
 #include "cpu/tms34010/tms34010.h"
@@ -90,12 +85,6 @@ static WRITE16_HANDLER( cclownz_control_w )
 
 
 
-/*************************************
- *
- *  Memory maps
- *
- *************************************/
-
 static ADDRESS_MAP_START( lethalj_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x00000000, 0x003fffff) AM_RAM
 	AM_RANGE(0x04000000, 0x0400000f) AM_READWRITE(OKIM6295_status_0_lsb_r, OKIM6295_data_0_lsb_w)
@@ -114,12 +103,6 @@ static ADDRESS_MAP_START( lethalj_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Input ports
- *
- *************************************/
 
 INPUT_PORTS_START( lethalj )
 	PORT_START
@@ -199,19 +182,19 @@ INPUT_PORTS_START( eggventr )
 	PORT_DIPSETTING(      0x0060, DEF_STR( 1C_4C ))
 	PORT_DIPSETTING(      0x0070, DEF_STR( Free_Play ))
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_DIPNAME( 0x0300, 0x0300, DEF_STR( Lives ) ) // Verified Correct
+	PORT_DIPNAME( 0x0300, 0x0300, DEF_STR( Lives ) ) /* Verified Correct */
 	PORT_DIPSETTING(      0x0000, "3" )
 	PORT_DIPSETTING(      0x0100, "4" )
 	PORT_DIPSETTING(      0x0200, "5" )
 	PORT_DIPSETTING(      0x0300, "6" )
-	PORT_DIPNAME( 0x0c00, 0x0800, DEF_STR( Difficulty ) ) // According to info from The Gameroom
+	PORT_DIPNAME( 0x0c00, 0x0800, DEF_STR( Difficulty ) ) /* According to info from The Gameroom */
 	PORT_DIPSETTING(      0x0c00, DEF_STR( Very_Easy) )
 	PORT_DIPSETTING(      0x0400, DEF_STR( Easy ) )
 	PORT_DIPSETTING(      0x0800, DEF_STR( Medium ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Hard ) )
-	PORT_DIPNAME( 0x1000, 0x1000, "Slot Machine" ) // Verified Correct - Unused for the Deluxe version?? Yes, the slot machine
-	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) ) // is present in the code as a 'bonus stage' (when the egg reaches Vegas?),
-	PORT_DIPSETTING(      0x1000, DEF_STR( On ) ) // but not actually called (EC).
+	PORT_DIPNAME( 0x1000, 0x1000, "Slot Machine" ) /* Verified Correct - Unused for the Deluxe version?? Yes, the slot machine */
+	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) ) /* is present in the code as a 'bonus stage' (when the egg reaches Vegas?), */
+	PORT_DIPSETTING(      0x1000, DEF_STR( On ) ) /* but not actually called (EC). */
 	PORT_BIT( 0xe000, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START
@@ -253,12 +236,12 @@ INPUT_PORTS_START( eggvntdx )
 	PORT_DIPSETTING(      0x0060, DEF_STR( 1C_4C ))
 	PORT_DIPSETTING(      0x0070, DEF_STR( Free_Play ))
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_DIPNAME( 0x0300, 0x0300, DEF_STR( Lives ) ) // Verified Correct
+	PORT_DIPNAME( 0x0300, 0x0300, DEF_STR( Lives ) ) /* Verified Correct */
 	PORT_DIPSETTING(      0x0000, "3" )
 	PORT_DIPSETTING(      0x0100, "4" )
 	PORT_DIPSETTING(      0x0200, "5" )
 	PORT_DIPSETTING(      0x0300, "6" )
-	PORT_DIPNAME( 0x0c00, 0x0800, DEF_STR( Difficulty ) ) // According to info from The Gameroom
+	PORT_DIPNAME( 0x0c00, 0x0800, DEF_STR( Difficulty ) ) /* According to info from The Gameroom */
 	PORT_DIPSETTING(      0x0c00, DEF_STR( Very_Easy) )
 	PORT_DIPSETTING(      0x0400, DEF_STR( Easy ) )
 	PORT_DIPSETTING(      0x0800, DEF_STR( Medium ) )
@@ -445,12 +428,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  34010 configuration
- *
- *************************************/
-
 static struct tms34010_config tms_config =
 {
 	0,								/* halt on reset */
@@ -462,12 +439,6 @@ static struct tms34010_config tms_config =
 };
 
 
-
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
 
 MACHINE_DRIVER_START( lethalj )
 
@@ -506,12 +477,6 @@ MACHINE_DRIVER_START( lethalj )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( lethalj )
 	ROM_REGION16_LE( 0x100000, REGION_USER1, 0 )		/* 34010 code */
@@ -725,15 +690,7 @@ static DRIVER_INIT( cclownz )
 
 
 
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
-
-/*
-    In MAME 0.287.
-*/
+/* In MAME 0.287. */
 
 GAME( 1996, lethalj,  0,        lethalj, lethalj,  0,        ROT0,  "The Game Room", "Lethal Justice", 0 )
 GAME( 1997, eggventr, 0,        lethalj, eggventr, 0,        ROT0,  "The Game Room", "Egg Venture (Release 10)", 0 )
@@ -742,8 +699,6 @@ GAME( 1997, ripribit, 0,        lethalj, ripribit, ripribit, ROT0,  "LAI Games",
 GAME( 1999, cfarm,    0,        lethalj, cfarm,    cfarm,    ROT90, "LAI Games",     "Chicken Farm (Version 2.0)", 0 )
 GAME( 1999, cclownz,  0,        lethalj, cclownz,  cclownz,  ROT0,  "LAI Games",     "Crazzy Clownz (Version 1.0)", 0 )
 
-/*
-    Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4.
-*/
+/* Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4. */
 
 GAME( 1997, eggvntdx, eggventr, lethalj, eggvntdx, 0,        ROT0,  "The Game Room", "Egg Venture Deluxe", 0 )

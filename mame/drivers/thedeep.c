@@ -1,40 +1,32 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-                            -= Run Deep / The Deep =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-Main CPU    :   Z80 (LH0080B @ 6MHz) + i8751 (Intel C8751H-88, protection)
-
-Sound CPU   :   65C02 (R65C02P2 @ 2MHz)
-
-Sound Chips :   YM2203C
-
-Video Chips :   L7B0073 DATA EAST MXC 06 8746
-                L7A0072 DATA EAST BAC 06 VAE8713
-
-Board       :   DE-0298-1
-
-Notes:
-
-- The MCU handles coins and the bank switching of the roms for the main cpu.
-  It additionally provides some z80 code that is copied to ram.
-
-- One ROM (FI-1) is not used.
-
-***************************************************************************/
+/*
+ *                             -= Run Deep / The Deep =-
+ *
+ *                     driver by   Luca Elia (l.elia@tin.it)
+ *
+ * Main CPU    :   Z80 (LH0080B @ 6MHz) + i8751 (Intel C8751H-88, protection)
+ *
+ * Sound CPU   :   65C02 (R65C02P2 @ 2MHz)
+ *
+ * Sound Chips :   YM2203C
+ *
+ * Video Chips :   L7B0073 DATA EAST MXC 06 8746
+ *                 L7A0072 DATA EAST BAC 06 VAE8713
+ *
+ * Board       :   DE-0298-1
+ *
+ * Notes:
+ *
+ * - The MCU handles coins and the bank switching of the roms for the main cpu.
+ *   It additionally provides some z80 code that is copied to ram.
+ *
+ * - One ROM (FI-1) is not used.
+ */
 
 #include "driver.h"
 #include "thedeep.h"
 #include "sound/2203intf.h"
-
-/***************************************************************************
-
-                            Main CPU + MCU simulation
-
-***************************************************************************/
 
 static int nmi_enable;
 
@@ -100,22 +92,24 @@ static WRITE8_HANDLER( thedeep_protection_w )
 				protection_index = 0;
 
 			if ( protection_index < 0x19b )
-// d000-d00c:   hl += a * b
-// d00d-d029:   input a (e.g. $39) output hl (e.g. h=$03 l=$09).
-//              Replace trainling 0's with space ($10). 00 -> '  '
-// d02a-d039:   input a (e.g. $39) output hl (e.g. h=$03 l=$09).
-//              Replace trainling 0's with space ($10). 00 -> ' 0'
-// d03a-d046:   input a (e.g. $39) output hl (e.g. h=$03 l=$09). 00 -> '00'
-// d047-d086:   a /= e (e can be 0!)
-// d087-d0a4:   print ASCII string from HL to IX (sub $30 to every char)
-// d0a4-d0be:   print any string from HL to IX
-// d0bf-d109:   print ASCII string from HL to IX. Color is in c. (e.g. "game over")
-// d10a-d11f:   print 2 digit decimal number in hl to ix, color c. change ix
-// d120-d157:   update score: add 3 BCD bytes at ix to those at iy, then clear those at ix
-// d158-d165:   print digit: (IX+0) <- H; (IX+1) <-L. ix+=40
-// d166-d174:   hl = (hl + 2*a)
-// d175-d181:   hl *= e (e must be non zero)
-// d182-d19a:   hl /= de
+/*
+ * d000-d00c:   hl += a * b
+ * d00d-d029:   input a (e.g. $39) output hl (e.g. h=$03 l=$09).
+ *              Replace trainling 0's with space ($10). 00 -> '  '
+ * d02a-d039:   input a (e.g. $39) output hl (e.g. h=$03 l=$09).
+ *              Replace trainling 0's with space ($10). 00 -> ' 0'
+ * d03a-d046:   input a (e.g. $39) output hl (e.g. h=$03 l=$09). 00 -> '00'
+ * d047-d086:   a /= e (e can be 0!)
+ * d087-d0a4:   print ASCII string from HL to IX (sub $30 to every char)
+ * d0a4-d0be:   print any string from HL to IX
+ * d0bf-d109:   print ASCII string from HL to IX. Color is in c. (e.g. "game over")
+ * d10a-d11f:   print 2 digit decimal number in hl to ix, color c. change ix
+ * d120-d157:   update score: add 3 BCD bytes at ix to those at iy, then clear those at ix
+ * d158-d165:   print digit: (IX+0) <- H; (IX+1) <-L. ix+=40
+ * d166-d174:   hl = (hl + 2*a)
+ * d175-d181:   hl *= e (e must be non zero)
+ * d182-d19a:   hl /= de
+ */
 				protection_data = memory_region(REGION_CPU3)[0x185+protection_index++];
 			else
 				protection_data = 0xc9;
@@ -147,69 +141,57 @@ static WRITE8_HANDLER( thedeep_e100_w )
 }
 
 static ADDRESS_MAP_START( thedeep_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM				)	// ROM
-	AM_RANGE(0x8000, 0xbfff) AM_READ(MRA8_BANK1				)	// ROM (banked)
-	AM_RANGE(0xc000, 0xcfff) AM_READ(MRA8_RAM				)	// RAM
-	AM_RANGE(0xd000, 0xdfff) AM_READ(MRA8_RAM				)	// RAM (MCU data copied here)
-	AM_RANGE(0xe000, 0xe000) AM_READ(thedeep_protection_r	)	// From MCU
-	AM_RANGE(0xe004, 0xe004) AM_READ(thedeep_e004_r		)	// ?
-	AM_RANGE(0xe008, 0xe008) AM_READ(input_port_0_r		)	// P1 (Inputs)
-	AM_RANGE(0xe009, 0xe009) AM_READ(input_port_1_r		)	// P2
-	AM_RANGE(0xe00a, 0xe00a) AM_READ(input_port_2_r		)	// DSW1
-	AM_RANGE(0xe00b, 0xe00b) AM_READ(input_port_3_r		)	// DSW2
-	AM_RANGE(0xe400, 0xe7ff) AM_READ(MRA8_RAM				)	// Sprites
-	AM_RANGE(0xe800, 0xefff) AM_READ(MRA8_RAM				)	// Text Layer
-	AM_RANGE(0xf000, 0xf7ff) AM_READ(MRA8_RAM				)	// Background Layer
-	AM_RANGE(0xf800, 0xf83f) AM_READ(MRA8_RAM				)	// Column Scroll
-	AM_RANGE(0xf840, 0xffff) AM_READ(MRA8_RAM				)	//
+	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM				)	/* ROM */
+	AM_RANGE(0x8000, 0xbfff) AM_READ(MRA8_BANK1				)	/* ROM (banked) */
+	AM_RANGE(0xc000, 0xcfff) AM_READ(MRA8_RAM				)	/* RAM */
+	AM_RANGE(0xd000, 0xdfff) AM_READ(MRA8_RAM				)	/* RAM (MCU data copied here) */
+	AM_RANGE(0xe000, 0xe000) AM_READ(thedeep_protection_r	)	/* From MCU */
+	AM_RANGE(0xe004, 0xe004) AM_READ(thedeep_e004_r		)	/* ? */
+	AM_RANGE(0xe008, 0xe008) AM_READ(input_port_0_r		)	/* P1 (Inputs) */
+	AM_RANGE(0xe009, 0xe009) AM_READ(input_port_1_r		)	/* P2 */
+	AM_RANGE(0xe00a, 0xe00a) AM_READ(input_port_2_r		)	/* DSW1 */
+	AM_RANGE(0xe00b, 0xe00b) AM_READ(input_port_3_r		)	/* DSW2 */
+	AM_RANGE(0xe400, 0xe7ff) AM_READ(MRA8_RAM				)	/* Sprites */
+	AM_RANGE(0xe800, 0xefff) AM_READ(MRA8_RAM				)	/* Text Layer */
+	AM_RANGE(0xf000, 0xf7ff) AM_READ(MRA8_RAM				)	/* Background Layer */
+	AM_RANGE(0xf800, 0xf83f) AM_READ(MRA8_RAM				)	/* Column Scroll */
+	AM_RANGE(0xf840, 0xffff) AM_READ(MRA8_RAM				)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( thedeep_writemem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM				)	// ROM
-	AM_RANGE(0x8000, 0xbfff) AM_WRITE(MWA8_ROM				)	// ROM (banked)
-	AM_RANGE(0xc000, 0xcfff) AM_WRITE(MWA8_RAM				)	// RAM
-	AM_RANGE(0xd000, 0xdfff) AM_WRITE(MWA8_RAM				)	// RAM (MCU data copied here)
-	AM_RANGE(0xe000, 0xe000) AM_WRITE(thedeep_protection_w	)	// To MCU
-	AM_RANGE(0xe004, 0xe004) AM_WRITE(thedeep_nmi_w			)	//
-	AM_RANGE(0xe00c, 0xe00c) AM_WRITE(thedeep_sound_w		)	// To Sound CPU
-	AM_RANGE(0xe100, 0xe100) AM_WRITE(thedeep_e100_w		)	// ?
-	AM_RANGE(0xe210, 0xe213) AM_WRITE(MWA8_RAM) AM_BASE(&thedeep_scroll				)	// Scroll
-	AM_RANGE(0xe400, 0xe7ff) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram) AM_SIZE(&spriteram_size	)	// Sprites
-	AM_RANGE(0xe800, 0xefff) AM_WRITE(thedeep_vram_1_w) AM_BASE(&thedeep_vram_1		)	// Text Layer
-	AM_RANGE(0xf000, 0xf7ff) AM_WRITE(thedeep_vram_0_w) AM_BASE(&thedeep_vram_0		)	// Background Layer
-	AM_RANGE(0xf800, 0xf83f) AM_WRITE(MWA8_RAM) AM_BASE(&thedeep_scroll2				)	// Column Scroll
-	AM_RANGE(0xf840, 0xffff) AM_WRITE(MWA8_RAM								)	//
+	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM				)	/* ROM */
+	AM_RANGE(0x8000, 0xbfff) AM_WRITE(MWA8_ROM				)	/* ROM (banked) */
+	AM_RANGE(0xc000, 0xcfff) AM_WRITE(MWA8_RAM				)	/* RAM */
+	AM_RANGE(0xd000, 0xdfff) AM_WRITE(MWA8_RAM				)	/* RAM (MCU data copied here) */
+	AM_RANGE(0xe000, 0xe000) AM_WRITE(thedeep_protection_w	)	/* To MCU */
+	AM_RANGE(0xe004, 0xe004) AM_WRITE(thedeep_nmi_w			)
+	AM_RANGE(0xe00c, 0xe00c) AM_WRITE(thedeep_sound_w		)	/* To Sound CPU */
+	AM_RANGE(0xe100, 0xe100) AM_WRITE(thedeep_e100_w		)	/* ? */
+	AM_RANGE(0xe210, 0xe213) AM_WRITE(MWA8_RAM) AM_BASE(&thedeep_scroll				)	/* Scroll */
+	AM_RANGE(0xe400, 0xe7ff) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram) AM_SIZE(&spriteram_size	)	/* Sprites */
+	AM_RANGE(0xe800, 0xefff) AM_WRITE(thedeep_vram_1_w) AM_BASE(&thedeep_vram_1		)	/* Text Layer */
+	AM_RANGE(0xf000, 0xf7ff) AM_WRITE(thedeep_vram_0_w) AM_BASE(&thedeep_vram_0		)	/* Background Layer */
+	AM_RANGE(0xf800, 0xf83f) AM_WRITE(MWA8_RAM) AM_BASE(&thedeep_scroll2				)	/* Column Scroll */
+	AM_RANGE(0xf840, 0xffff) AM_WRITE(MWA8_RAM								)
 ADDRESS_MAP_END
 
-/***************************************************************************
-
-                                    Sound CPU
-
-***************************************************************************/
-
 static ADDRESS_MAP_START( thedeep_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x07ff) AM_READ(MRA8_RAM					)	// RAM
-	AM_RANGE(0x3000, 0x3000) AM_READ(soundlatch_r				)	// From Main CPU
-	AM_RANGE(0x8000, 0xffff) AM_READ(MRA8_ROM					)	// ROM
+	AM_RANGE(0x0000, 0x07ff) AM_READ(MRA8_RAM					)	/* RAM */
+	AM_RANGE(0x3000, 0x3000) AM_READ(soundlatch_r				)	/* From Main CPU */
+	AM_RANGE(0x8000, 0xffff) AM_READ(MRA8_ROM					)	/* ROM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( thedeep_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x07ff) AM_WRITE(MWA8_RAM					)	// RAM
-	AM_RANGE(0x0800, 0x0800) AM_WRITE(YM2203_control_port_0_w	)	// YM2203
-	AM_RANGE(0x0801, 0x0801) AM_WRITE(YM2203_write_port_0_w		)	//
-	AM_RANGE(0x8000, 0xffff) AM_WRITE(MWA8_ROM					)	// ROM
+	AM_RANGE(0x0000, 0x07ff) AM_WRITE(MWA8_RAM					)	/* RAM */
+	AM_RANGE(0x0800, 0x0800) AM_WRITE(YM2203_control_port_0_w	)	/* YM2203 */
+	AM_RANGE(0x0801, 0x0801) AM_WRITE(YM2203_write_port_0_w		)
+	AM_RANGE(0x8000, 0xffff) AM_WRITE(MWA8_ROM					)	/* ROM */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-
-                                Input Ports
-
-***************************************************************************/
-
 INPUT_PORTS_START( thedeep )
-	PORT_START_TAG("IN0")	//  e008
-	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP    )	// Up / down shown in service mode
+	PORT_START_TAG("IN0")	/* e008 */
+	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP    )	/* Up / down shown in service mode */
 	PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN  )
 	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT  )
 	PORT_BIT(  0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT )
@@ -218,7 +200,7 @@ INPUT_PORTS_START( thedeep )
 	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_START1  )
 
-	PORT_START_TAG("IN1")	// e009
+	PORT_START_TAG("IN1")	/* e009 */
 	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
 	PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
 	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(2)
@@ -228,7 +210,7 @@ INPUT_PORTS_START( thedeep )
 	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_START2  )
 
-	PORT_START_TAG("IN2")	// e00a
+	PORT_START_TAG("IN2")	/* e00a */
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(    0x03, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( 1C_2C ) )
@@ -252,7 +234,7 @@ INPUT_PORTS_START( thedeep )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
-	PORT_START_TAG("IN3")	// e00b
+	PORT_START_TAG("IN3")	/* e00b */
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x03, DEF_STR( Normal ) )
@@ -273,18 +255,12 @@ INPUT_PORTS_START( thedeep )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_SERVICE( 0x80, IP_ACTIVE_LOW )
 
-	PORT_START_TAG("IN4")	// Read by the mcu
+	PORT_START_TAG("IN4")	/* Read by the mcu */
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_COIN1 ) PORT_IMPULSE(1)
 	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_COIN2 ) PORT_IMPULSE(1)
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_SERVICE1 ) PORT_IMPULSE(1)
 INPUT_PORTS_END
 
-
-/***************************************************************************
-
-                                Graphics Layouts
-
-***************************************************************************/
 
 static const gfx_layout layout_8x8x2 =
 {
@@ -310,19 +286,13 @@ static const gfx_layout layout_16x16x4 =
 
 static const gfx_decode thedeep_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &layout_16x16x4,	0x080,  8 }, // [0] Sprites
-	{ REGION_GFX2, 0, &layout_16x16x4,	0x100, 16 }, // [1] Background Layer
-	{ REGION_GFX3, 0, &layout_8x8x2,	0x000, 16 }, // [2] Text Layer
+	{ REGION_GFX1, 0, &layout_16x16x4,	0x080,  8 }, /* [0] Sprites */
+	{ REGION_GFX2, 0, &layout_16x16x4,	0x100, 16 }, /* [1] Background Layer */
+	{ REGION_GFX3, 0, &layout_8x8x2,	0x000, 16 }, /* [2] Text Layer */
 	{ -1 }
 };
 
 
-
-/***************************************************************************
-
-                                Machine Drivers
-
-***************************************************************************/
 
 static void irqhandler(int irq)
 {
@@ -402,34 +372,24 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-
-                                ROMs Loading
-
-***************************************************************************/
-
-/***************************************************************************
-
-Here are the proms for The Deep!
-NOTE: This game is Vertical.
-I couldn't test this board so I don't know the manufakturer, sorry.
-1 Z80
-1 R6502
-1 YM 2203
-1 OSC 12 Mhz
-1 OSC 8 Mhz
-1 MPU 8751 (which is read-protected)
-
-
-
-If you need more info or if this package doesn't
-Work, mail me.
-
-Visit The ROMLiST Homepage: Http://hem.passagen.se/ogg/
-
-..............CaBBe!...................................
-
-***************************************************************************/
+/*
+ * Here are the proms for The Deep!
+ * NOTE: This game is Vertical.
+ * I couldn't test this board so I don't know the manufakturer, sorry.
+ * 1 Z80
+ * 1 R6502
+ * 1 YM 2203
+ * 1 OSC 12 Mhz
+ * 1 OSC 8 Mhz
+ * 1 MPU 8751 (which is read-protected)
+ *
+ * If you need more info or if this package doesn't
+ * Work, mail me.
+ *
+ * Visit The ROMLiST Homepage: Http://hem.passagen.se/ogg/
+ *
+ * ..............CaBBe!...................................
+ */
 
 ROM_START( thedeep )
 	ROM_REGION( 0x20000, REGION_CPU1, 0 )		/* Z80 Code */
@@ -440,7 +400,7 @@ ROM_START( thedeep )
 	ROM_LOAD( "dp-12.rom", 0x8000, 0x8000, CRC(c4e848c4) SHA1(d2dec5c8d7d59703f5485cab9124bf4f835fe728) )
 
 	ROM_REGION( 0x1000, REGION_CPU3, 0 )		/* i8751 Code */
-	ROM_LOAD( "dp-14", 0x0000, 0x1000, CRC(0b886dad) SHA1(487192764342f8b0a320d20a378bf94f84592da9) )	// 1xxxxxxxxxxx = 0xFF
+	ROM_LOAD( "dp-14", 0x0000, 0x1000, CRC(0b886dad) SHA1(487192764342f8b0a320d20a378bf94f84592da9) )	/* 1xxxxxxxxxxx = 0xFF */
 
 	ROM_REGION( 0x40000, REGION_GFX1, ROMREGION_DISPOSE )	/* Sprites */
 	ROM_LOAD( "dp-08.rom", 0x00000, 0x10000, CRC(c5624f6b) SHA1(a3c0b13cddae760f30c7344d718cd69cad990054) )
@@ -458,8 +418,8 @@ ROM_START( thedeep )
 	ROM_LOAD( "dp-11.rom", 0x0000, 0x4000, CRC(196e23d1) SHA1(ed14e63fccb3e5dce462d9b8155e78749eaf9b3b) )
 
 	ROM_REGION( 0x600, REGION_PROMS, ROMREGION_DISPOSE )	/* Colors */
-	ROM_LOAD( "fi-1", 0x000, 0x200, CRC(f31efe09) SHA1(808c90fe02ed7b4000967c331b8773c4168b8a97) )	// FIXED BITS (xxxxxx0xxxxxx0x0)
-	ROM_LOAD( "fi-2", 0x200, 0x200, CRC(f305c8d5) SHA1(f82c709dc75a3c681d6f0ebf2702cb90110b1f0c) )	// FIXED BITS (0000xxxx)
+	ROM_LOAD( "fi-1", 0x000, 0x200, CRC(f31efe09) SHA1(808c90fe02ed7b4000967c331b8773c4168b8a97) )	/* FIXED BITS (xxxxxx0xxxxxx0x0) */
+	ROM_LOAD( "fi-2", 0x200, 0x200, CRC(f305c8d5) SHA1(f82c709dc75a3c681d6f0ebf2702cb90110b1f0c) )	/* FIXED BITS (0000xxxx) */
 	ROM_LOAD( "fi-3", 0x400, 0x200, CRC(f61a9686) SHA1(24082f60b72268d240ceca6999bdf18872625cd2) )
 ROM_END
 
@@ -472,7 +432,7 @@ ROM_START( rundeep )
 	ROM_LOAD( "dp-12.rom", 0x8000, 0x8000, CRC(c4e848c4) SHA1(d2dec5c8d7d59703f5485cab9124bf4f835fe728) )
 
 	ROM_REGION( 0x1000, REGION_CPU3, 0 )		/* i8751 Code */
-	ROM_LOAD( "dp-14", 0x0000, 0x1000, CRC(0b886dad) SHA1(487192764342f8b0a320d20a378bf94f84592da9) )	// 1xxxxxxxxxxx = 0xFF
+	ROM_LOAD( "dp-14", 0x0000, 0x1000, CRC(0b886dad) SHA1(487192764342f8b0a320d20a378bf94f84592da9) )	/* 1xxxxxxxxxxx = 0xFF */
 
 	ROM_REGION( 0x40000, REGION_GFX1, ROMREGION_DISPOSE )	/* Sprites */
 	ROM_LOAD( "dp-08.rom", 0x00000, 0x10000, CRC(c5624f6b) SHA1(a3c0b13cddae760f30c7344d718cd69cad990054) )
@@ -490,8 +450,8 @@ ROM_START( rundeep )
 	ROM_LOAD( "11", 0x0000, 0x4000, CRC(5d29e4b9) SHA1(608345291062e9ce329ebe9a8c1e65d52e358785) )
 
 	ROM_REGION( 0x600, REGION_PROMS, ROMREGION_DISPOSE )	/* Colors */
-	ROM_LOAD( "fi-1", 0x000, 0x200, CRC(f31efe09) SHA1(808c90fe02ed7b4000967c331b8773c4168b8a97) )	// FIXED BITS (xxxxxx0xxxxxx0x0)
-	ROM_LOAD( "fi-2", 0x200, 0x200, CRC(f305c8d5) SHA1(f82c709dc75a3c681d6f0ebf2702cb90110b1f0c) )	// FIXED BITS (0000xxxx)
+	ROM_LOAD( "fi-1", 0x000, 0x200, CRC(f31efe09) SHA1(808c90fe02ed7b4000967c331b8773c4168b8a97) )	/* FIXED BITS (xxxxxx0xxxxxx0x0) */
+	ROM_LOAD( "fi-2", 0x200, 0x200, CRC(f305c8d5) SHA1(f82c709dc75a3c681d6f0ebf2702cb90110b1f0c) )	/* FIXED BITS (0000xxxx) */
 	ROM_LOAD( "fi-3", 0x400, 0x200, CRC(f61a9686) SHA1(24082f60b72268d240ceca6999bdf18872625cd2) )
 ROM_END
 

@@ -1,35 +1,35 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina
-/* Field Combat (c)1985 Jaleco
+/*
+ * Field Combat (c)1985 Jaleco
+ *
+ *   TS 2004.10.22. analog[at]op.pl
+ *   - fixed sprite issues
+ * - added backgrounds and terrain info (external roms)
+ *
+ *   (press buttons 1+2 at the same time, to release 'army' ;)
+ *
+ *   todo:
+ *       - fix colours (sprites , bg)
+ */
 
-    TS 2004.10.22. analog[at]op.pl
-    - fixed sprite issues
-  - added backgrounds and terrain info (external roms)
-
-    (press buttons 1+2 at the same time, to release 'army' ;)
-
-    todo:
-        - fix colours (sprites , bg)
-*/
-
-/* dump info
-
-Field Combat (c)1985 Jaleco
-
-From a working board.
-
-CPU: Z80 (running at 3.332 MHz measured at pin 6)
-Sound: Z80 (running at 3.332 MHz measured at pin 6), YM2149 (x3)
-Other: Unmarked 24 pin near ROMs 2 & 3
-
-RAM: 6116 (x3)
-
-X-TAL: 20 MHz
-
-
-inputs + notes by stephh
-
-*/
+/*
+ * dump info
+ *
+ * Field Combat (c)1985 Jaleco
+ *
+ * From a working board.
+ *
+ * CPU: Z80 (running at 3.332 MHz measured at pin 6)
+ * Sound: Z80 (running at 3.332 MHz measured at pin 6), YM2149 (x3)
+ * Other: Unmarked 24 pin near ROMs 2 & 3
+ *
+ * RAM: 6116 (x3)
+ *
+ * X-TAL: 20 MHz
+ *
+ * inputs + notes by stephh
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -89,7 +89,7 @@ INPUT_PORTS_START( fcombat )
 
 	PORT_START_TAG("DSW1")      /* dip switches/VBLANK (0xe200) */
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_UNUSED )		/* VBLANK */
-	PORT_DIPNAME( 0x02, 0x00, DEF_STR( Unknown ) )		// related to vblank
+	PORT_DIPNAME( 0x02, 0x00, DEF_STR( Unknown ) )		/* related to vblank */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( On ) )
 	PORT_DIPNAME( 0x0c, 0x00, DEF_STR( Coinage ) )
@@ -110,22 +110,25 @@ INPUT_PORTS_END
 
 
 
-/* is it protection? */
-
+/**
+ * Is it protection?
+ */
 static READ8_HANDLER( fcombat_protection_r )
 {
-	/* Must match ONE of these values after a "and  $3E" intruction :
-
-        76F0: 1E 04 2E 26 34 32 3A 16 3E 36
-
-       Check code at 0x76c8 for more infos.
-    */
-	return 0xff;	// seems enough
+	/*
+	 * Must match ONE of these values after a "and  $3E" intruction :
+	 *
+	 *  76F0: 1E 04 2E 26 34 32 3A 16 3E 36
+	 *
+	 * Check code at 0x76c8 for more infos.
+	 */
+	return 0xff;	/* seems enough */
 }
 
 
-/* same as exerion again */
-
+/**
+ * Same as exerion again
+ */
 static READ8_HANDLER( fcombat_port01_r )
 {
 	/* the cocktail flip bit muxes between ports 0 and 1 */
@@ -144,8 +147,9 @@ static READ8_HANDLER( fcombat_port3_r )
 }
 
 
-//bg scrolls
-
+/**
+ * Bg scrolls
+ */
 static WRITE8_HANDLER(e900_w)
 {
 	fcombat_sh=data;
@@ -162,7 +166,7 @@ static WRITE8_HANDLER(eb00_w)
 }
 
 
-// terrain info (ec00=x, ed00=y, return val in e300
+/* terrain info (ec00=x, ed00=y, return val in e300 */
 
 static int tx=0,ty=0;
 
@@ -195,7 +199,7 @@ static ADDRESS_MAP_START( fcombat_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xe100, 0xe100) AM_READ(input_port_2_r)
 	AM_RANGE(0xe200, 0xe200) AM_READ(fcombat_port3_r)
 	AM_RANGE(0xe300, 0xe300) AM_READ(e300_r)
-	AM_RANGE(0xe400, 0xe400) AM_READ(fcombat_protection_r) // protection?
+	AM_RANGE(0xe400, 0xe400) AM_READ(fcombat_protection_r) /* protection? */
 	AM_RANGE(0xc000, 0xc7ff) AM_READ(MRA8_RAM)
 	AM_RANGE(0xd000, 0xd7ff) AM_READ(MRA8_RAM)
 	AM_RANGE(0xd800, 0xd8ff) AM_READ(MRA8_RAM)
@@ -207,7 +211,7 @@ static ADDRESS_MAP_START( fcombat_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xd000, 0xd7ff) AM_WRITE(videoram_w) AM_BASE(&videoram) AM_SIZE(&videoram_size)
 	AM_RANGE(0xd800, 0xd8ff) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram) AM_SIZE(&spriteram_size)
 
-	AM_RANGE(0xe800, 0xe800) AM_WRITE(fcombat_videoreg_w)	// at least bit 0 for flip screen and joystick input multiplexor
+	AM_RANGE(0xe800, 0xe800) AM_WRITE(fcombat_videoreg_w)	/* at least bit 0 for flip screen and joystick input multiplexor */
 
 	AM_RANGE(0xe900, 0xe900) AM_WRITE(e900_w)
 	AM_RANGE(0xea00, 0xea00) AM_WRITE(ea00_w)
@@ -216,7 +220,7 @@ static ADDRESS_MAP_START( fcombat_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xec00, 0xec00) AM_WRITE(ec00_w)
 	AM_RANGE(0xed00, 0xed00) AM_WRITE(ed00_w)
 
-	AM_RANGE(0xee00, 0xee00) AM_WRITE(ee00_w)	// related to protection ? - doesn't seem to have any effect
+	AM_RANGE(0xee00, 0xee00) AM_WRITE(ee00_w)	/* related to protection ? - doesn't seem to have any effect */
 
 	/* erk ... */
 	AM_RANGE(0xef00, 0xef00) AM_WRITE(soundlatch_w)
@@ -243,12 +247,6 @@ static ADDRESS_MAP_START( fcombat_writemem2, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xc002, 0xc002) AM_WRITE(AY8910_write_port_2_w)
 	AM_RANGE(0xc003, 0xc003) AM_WRITE(AY8910_control_port_2_w)
 ADDRESS_MAP_END
-
-/*************************************
- *
- *  Graphics layouts
- *
- *************************************/
 
 static const gfx_layout charlayout =
 {
@@ -285,27 +283,15 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
-/*************************************
- *
- *  Sound interfaces
- *
- *************************************/
-
-/* interrupt */
-
-
+/**
+ * Interrupt
+ */
 static INTERRUPT_GEN( fcombat_interrupt )
 {
 	/* Exerion triggers NMIs on coin insertion */
 	if (readinputport(4) & 1)
 		cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 }
-
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
 
 static MACHINE_DRIVER_START( fcombat )
 
@@ -342,12 +328,6 @@ static MACHINE_DRIVER_START( fcombat )
 	MDRV_SOUND_ADD(AY8910, 1500000)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.12)
 MACHINE_DRIVER_END
-
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
 
 static DRIVER_INIT( fcombat )
 {

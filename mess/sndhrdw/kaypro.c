@@ -1,11 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Robbbert
-/******************************************************************************
- *	kaypro.c
- *
- *	KAYPRO terminal beeper emulation
- *
- ******************************************************************************/
+/*
+ * KAYPRO terminal beeper emulation
+ */
 
 #include "driver.h"
 #include "includes/kaypro.h"
@@ -51,20 +48,12 @@ static int kaypro_sh_start(int clock, const struct CustomSound_interface *config
 
 
 
-/******************************************************
- *	Ring my bell ;)
- ******************************************************/
-
 void kaypro_bell(void)
 {
 	bell_signal = 0x3000;
 }
 
 
-
-/******************************************************
- *	Clicking keys (for the Kaypro 2x)
- ******************************************************/
 
 void kaypro_click(void)
 {

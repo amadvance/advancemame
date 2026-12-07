@@ -1,13 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Philip Bennett
-/***************************************************************************
-
-    tlc34076.h
-
-    Basic implementation of the TLC34076 palette chip and similar
-    compatible chips.
-
-***************************************************************************/
+/*
+ * Basic implementation of the TLC34076 palette chip and similar
+ * compatible chips.
+ */
 
 void tlc34076_reset(int dacwidth);
 

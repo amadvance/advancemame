@@ -1,12 +1,12 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller
-/******************************************************************************
-    Atari 400/800
-
-    Machine driver
-
-    Juergen Buchmueller, June 1998
-******************************************************************************/
+/*
+ * Atari 400/800
+ *
+ * Machine driver
+ *
+ * Juergen Buchmueller, June 1998
+ */
 
 #include <ctype.h>
 #include "driver.h"
@@ -21,8 +21,6 @@
 #define VERBOSE_SERIAL	0
 #define VERBOSE_TIMERS	0
 #define VERBOSE_CHKSUM	0
-
-//#define LOG(x) if (errorlog) fprintf x
 
 ATARI_PIA atari_pia;
 ATARI_FDC atari_fdc;
@@ -170,22 +168,11 @@ DEVICE_UNLOAD( a800_cart )
 }
 #endif
 
-/**************************************************************
- *
- * Atari 600XL (for MAME only)
- *
- **************************************************************/
 MACHINE_RESET(a600xl)
 {
 	machine_reset_atari_generic(ATARI_600XL, FALSE, TRUE);
 	a600xl_mmu(atari_pia.w.pbout, atari_pia.w.pbout);
 }
-
-/**************************************************************
- *
- * Atari 800-XL
- *
- **************************************************************/
 
 MACHINE_RESET( a800xl)
 {
@@ -229,11 +216,6 @@ DEVICE_LOAD( a800xl_cart )
 	return INIT_PASS;
 }
 #endif
-/**************************************************************
- *
- * Atari 5200 console
- *
- **************************************************************/
 
 MACHINE_RESET( a5200 )
 {
@@ -249,7 +231,7 @@ DEVICE_LOAD( a5200_cart )
 	/* load an optional (dual) cartidge */
 	size = mame_fread(file, &mem[0x4000], 0x8000);
 	if (size<0x8000) memmove(mem+0x4000+0x8000-size, mem+0x4000, size);
-	// mirroring of smaller cartridges
+	/* mirroring of smaller cartridges */
 	if (size <= 0x1000) memcpy(mem+0xa000, mem+0xb000, 0x1000);
 	if (size <= 0x2000) memcpy(mem+0x8000, mem+0xa000, 0x2000);
 	if (size <= 0x4000)
@@ -287,7 +269,7 @@ static void pokey_reset(void)
 #define FORMAT_ATR	1
 #define FORMAT_DSK	2
 
-/*****************************************************************************
+/*
  * This is the structure I used in my own Atari 800 emulator some years ago
  * Though it's a bit overloaded, I used it as it is the maximum of all
  * supported formats:
@@ -295,7 +277,7 @@ static void pokey_reset(void)
  * ATR 16 bytes header
  * DSK this struct
  * It is used to determine the format of a XFD image by it's size only
- *****************************************************************************/
+ */
 
 typedef struct {
 	UINT8 density;
@@ -345,13 +327,11 @@ static	xfd_format xfd_formats[] = {
 };
 #endif
 
-/*****************************************************************************
- *
+/*
  * Open a floppy image for drive 'drive' if it is not yet openend
  * and a name was given. Determine the image geometry depending on the
  * type of image and store the results into the global drv[] structure
- *
- *****************************************************************************/
+ */
 #define MAXSIZE 5760 * 256 + 80
 #ifdef MESS
 DEVICE_LOAD( a800_floppy )
@@ -577,8 +557,7 @@ static	void add_serin(UINT8 data, int with_checksum)
 		make_chksum(&atari_fdc.serin_chksum, data);
 }
 
-/*****************************************************************************
- *
+/**
  * This is a description of the data flow between Atari (A) and the
  * Floppy (F) for the supported commands.
  *
@@ -623,16 +602,13 @@ static	void add_serin(UINT8 data, int with_checksum)
  * F->A               CPL                     complete: format
  * F->A                    128/256 byte CKS   bad sector table
  *
- *
  * A->F     DEV  CMD  AUX1 AUX2 CKS
  *          '1'  '"'  xx   xx                 double density format
  * F->A     ACK                               command acknowledge
  *          execute formatting
  * F->A               CPL                     complete: format
  * F->A                    128/256 byte CKS   bad sector table
- *
- *****************************************************************************/
-
+ */
 void a800_serial_command(void)
 {
 	int  i, drive, sector, offset;
@@ -973,12 +949,9 @@ void atari_interrupt_cb(int mask)
 	cpunum_set_input_line(0, 0, HOLD_LINE);
 }
 
-/**************************************************************
- *
+/**
  * Read PIA hardware registers
- *
- **************************************************************/
-
+ */
 READ8_HANDLER ( atari_pia_r )
 {
 	UINT8 result;
@@ -1009,12 +982,9 @@ READ8_HANDLER ( atari_pia_r )
 	return result;
 }
 
-/**************************************************************
- *
+/**
  * Write PIA hardware registers
- *
- **************************************************************/
-
+ */
 WRITE8_HANDLER ( atari_pia_w )
 {
 	switch (offset & 3)
@@ -1064,11 +1034,9 @@ WRITE8_HANDLER ( atari_pia_w )
 	}
 }
 
-/**************************************************************
- *
+/**
  * Reset hardware
- *
- **************************************************************/
+ */
 static void	atari_pia_reset(void)
 {
 	/* reset the PIA */
@@ -1197,12 +1165,6 @@ void a800xl_mmu(UINT8 old_mmu, UINT8 new_mmu)
 	}
 }
 
-
-/**************************************************************
- *
- * Keyboard
- *
- **************************************************************/
 
 #define AKEY_L			0x00
 #define AKEY_J			0x01
@@ -1547,7 +1509,9 @@ void a800_handle_keyboard(void)
 
 #define VKEY_BREAK		0x10
 
-/* absolutely no clue what to do here :((( */
+/**
+ * Absolutely no clue what to do here :(((
+ */
 void a5200_handle_keypads(void)
 {
 	int i, modifiers;

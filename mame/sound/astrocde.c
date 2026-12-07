@@ -1,20 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles,Frank Palazzolo
-/***********************************************************
-
-     Astrocade custom 'IO' chip sound chip driver
-     Frank Palazzolo
-
-     Portions copied from the Pokey emulator by Ron Fries
-
-     First Release:
-        09/20/98
-     Updated 11/2004
-        Fixed noise generator bug
-        Changed to stream system
-        Fixed out of bounds memory access bug
-
-***********************************************************/
+/*
+ * Astrocade custom 'IO' chip sound chip driver
+ * Frank Palazzolo
+ *
+ * Portions copied from the Pokey emulator by Ron Fries
+ *
+ * First Release:
+ *    09/20/98
+ * Updated 11/2004
+ *    Fixed noise generator bug
+ *    Changed to stream system
+ *    Fixed out of bounds memory access bug
+ */
 
 #include <math.h>
 
@@ -346,10 +344,6 @@ WRITE8_HANDLER( astrocade_sound2_w )
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void astrocade_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -363,15 +357,15 @@ void astrocade_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = astrocade_set_info;	break;
 		case SNDINFO_PTR_START:							info->start = astrocade_start;			break;
 		case SNDINFO_PTR_STOP:							/* nothing */							break;
 		case SNDINFO_PTR_RESET:							info->reset = astrocade_reset;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "Astrocade";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Bally";						break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

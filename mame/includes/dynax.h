@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia, Nicola Salmoria
-/***************************************************************************
-
-      Dynax hardware
-
-***************************************************************************/
-
-/*----------- defined in drivers/dynax.c -----------*/
+/*
+ * Dynax hardware
+ */
 
 extern UINT8 dynax_blitter_irq,	dynax_blitter2_irq;
 
@@ -14,8 +10,6 @@ void sprtmtch_update_irq(void);
 void jantouki_update_irq(void);
 void mjelctrn_update_irq(void);
 void neruton_update_irq(void);
-
-/*----------- defined in vidhrdw/dynax.c -----------*/
 
 WRITE8_HANDLER( dynax_blitter_rev2_w );
 WRITE8_HANDLER( jantouki_blitter_rev2_w );

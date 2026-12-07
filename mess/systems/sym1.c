@@ -1,10 +1,10 @@
 // license:GPL-2.0+
 // copyright-holders:Dirk Best
-/******************************************************************************
- Synertek SYM1
- (kim1 variant)
- PeT mess@utanet.at May 2000
-******************************************************************************/
+/*
+ * Synertek SYM1
+ * (kim1 variant)
+ * PeT mess@utanet.at May 2000
+ */
 
 #include "driver.h"
 
@@ -21,8 +21,10 @@ static ADDRESS_MAP_START( sym1_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE( 0xa000, 0xa00f) AM_READWRITE( via_0_r, via_0_w )
 	AM_RANGE( 0xa400, 0xa40f) AM_READWRITE( riot_0_r, riot_0_w )
 	AM_RANGE( 0xa600, 0xa67f) AM_RAM
-//	AM_RANGE( 0xab00, 0xab0f) AM_READWRITE( via_1_r, via_1_w ),
-//	AM_RANGE( 0xac00, 0xac0f) AM_READWRITE( via_2_r, via_2_w ),
+/*
+ * AM_RANGE( 0xab00, 0xab0f) AM_READWRITE( via_1_r, via_1_w ),
+ * AM_RANGE( 0xac00, 0xac0f) AM_READWRITE( via_2_r, via_2_w ),
+ */
 	AM_RANGE( 0xf000, 0xffff) AM_ROM
 ADDRESS_MAP_END
 
@@ -92,8 +94,10 @@ static MACHINE_DRIVER_START( sym1 )
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(800, 600)
 	MDRV_VISIBLE_AREA(0, 800-1, 0, 600-1)
-/*	MDRV_SCREEN_SIZE(640, 480)
-	MDRV_VISIBLE_AREA(0, 640-1, 0, 480-1) */
+/*
+ * MDRV_SCREEN_SIZE(640, 480)
+ * MDRV_VISIBLE_AREA(0, 640-1, 0, 480-1)
+ */
 	MDRV_PALETTE_LENGTH( 242*3 + 32768 )
 	MDRV_PALETTE_INIT( sym1 )
 
@@ -110,7 +114,7 @@ MACHINE_DRIVER_END
 
 ROM_START(sym1)
 	ROM_REGION(0x10000,REGION_CPU1, 0)
-//	ROM_LOAD("basicv11", 0xc000, 0x2000, CRC(075b0bbd))
+/* ROM_LOAD("basicv11", 0xc000, 0x2000, CRC(075b0bbd)) */
 	ROM_LOAD("sym1", 0x8000, 0x1000, CRC(7a4b1e12))
 	ROM_RELOAD(0xf000, 0x1000)
 ROM_END
@@ -119,7 +123,7 @@ static void sym1_cbmcartslot_getinfo(const device_class *devclass, UINT32 state,
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "60,0080,c0"); break;
 
 		default:										cbmcartslot_device_getinfo(devclass, state, info); break;
@@ -130,5 +134,5 @@ SYSTEM_CONFIG_START(sym1)
 	CONFIG_DEVICE(sym1_cbmcartslot_getinfo)
 SYSTEM_CONFIG_END
 
-/*    YEAR  NAME      PARENT	COMPAT	MACHINE   INPUT     INIT	CONFIG	COMPANY   FULLNAME */
+/* YEAR  NAME      PARENT	COMPAT	MACHINE   INPUT     INIT	CONFIG	COMPANY   FULLNAME */
 COMP( 1978, sym1,	  0, 		0,		sym1,	  sym1, 	sym1,	sym1,	"Synertek Systems Corp",  "SYM-1/SY-VIM-1", GAME_NOT_WORKING)

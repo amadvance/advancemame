@@ -1,10 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:smf
 /*
-  defines centronics/parallel port printer interface  
-
-  provides a centronics printer simulation (sends output to IO_PRINTER)
-*/
+ * defines centronics/parallel port printer interface
+ *
+ * provides a centronics printer simulation (sends output to IO_PRINTER)
+ */
 
 #ifndef __CENTRONICS_H_
 #define __CENTRONICS_H_
@@ -13,7 +13,7 @@
 
 typedef enum { 
 	PRINTER_CENTRONICS, 
-	PRINTER_IBM // select line not important
+	PRINTER_IBM /* select line not important */
 } PRINTER_TYPE;
 
 typedef struct {
@@ -24,14 +24,14 @@ typedef struct {
 } CENTRONICS_DEVICE;
 
 
-// from printer
+/* from printer */
 #define CENTRONICS_NOT_BUSY 0x80
 #define CENTRONICS_ACKNOWLEDGE 0x40
 #define CENTRONICS_NO_PAPER 0x20
 #define CENTRONICS_ONLINE 0x10
 #define CENTRONICS_NO_ERROR 8
 
-// to printer
+/* to printer */
 #define CENTRONICS_SELECT 8
 #define CENTRONICS_NO_RESET 4
 #define CENTRONICS_AUTOLINEFEED 2

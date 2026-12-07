@@ -1,15 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert
-/***************************************************************************
-
-  Street Fighter
-
-  driver by Olivier Galibert
-
-TODO:
-- is there a third coin input?
-
-***************************************************************************/
+/*
+ *   Street Fighter
+ *
+ *   driver by Olivier Galibert
+ *
+ * TODO:
+ * - is there a third coin input?
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -61,8 +59,9 @@ static WRITE16_HANDLER( soundcmd_w )
 
 
 /* The protection of the japanese version */
-/* I'd love to see someone dump the 68705 rom */
-
+/**
+ * I'd love to see someone dump the 68705 rom
+ */
 static void write_dword(offs_t offset,UINT32 data)
 {
 	program_write_word(offset,data >> 16);
@@ -160,8 +159,10 @@ static WRITE16_HANDLER( protection_w )
 
 
 /* The world version has analog buttons */
-/* We simulate them with 3 buttons the same way the other versions
-   internally do */
+/*
+ * We simulate them with 3 buttons the same way the other versions
+ * internally do
+ */
 
 static int scale[8] = { 0x00, 0x40, 0xe0, 0xfe, 0xfe, 0xfe, 0xfe, 0xfe };
 
@@ -274,7 +275,7 @@ ADDRESS_MAP_END
 
 /* Yes, _no_ ram */
 static ADDRESS_MAP_START( sound2_writemem, ADDRESS_SPACE_PROGRAM, 8 )
-/*  AM_RANGE(0x0000, 0xffff) AM_WRITE(MWA8_ROM) avoid cluttering up error.log */
+/* AM_RANGE(0x0000, 0xffff) AM_WRITE(MWA8_ROM) avoid cluttering up error.log */
 	AM_RANGE(0x0000, 0xffff) AM_WRITE(MWA8_NOP)
 ADDRESS_MAP_END
 

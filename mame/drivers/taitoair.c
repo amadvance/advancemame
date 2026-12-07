@@ -1,183 +1,164 @@
 // license:LGPL-2.1+
 // copyright-holders:Angelo Salese, Olivier Galibert
-/***************************************************************************
-
-Taito Air System
-----------------
-
-Midnight Landing        *** not dumped, 1987? ***
-Top Landing             (c) 1988 Taito
-Air Inferno             (c) 1990 Taito
-
-
-(Thanks to Raine team for their preliminary drivers)
-
-Controls:
-
-    P2 y analogue = throttle
-    P1 analogue = pitch/yaw control
-
-Can someone with flight sim stick confirm this is sensible.
-I think we need OSD display for P1 l/r.
-
-
-System specs    (from TaitoH: incorrect!)
-------------
-
- CPU   : MC68000 (12 MHz) x 1, Z80 (4 MHz?, sound CPU) x 1
- Sound : YM2610, YM3016?
- OSC   : 20.000 MHz, 8.000 MHz, 24.000 MHz
- Chips : TC0070RGB (Palette?)
-         TC0220IOC (Input)
-         TC0140SYT (Sound communication)
-         TC0130LNB (???)
-         TC0160ROM (???)
-         TC0080VCO (Video?)
-
-From Ainferno readme
---------------------
-
-Location     Type       File ID
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CPU IC5       9016*     C45-01
-CPU IC4       9016*     C45-02
-CPU IC3       9016*     C45-03
-CPU IC2       9016*     C45-04
-CPU IC1       9016*     C45-05
-CPU IC31      9016*     C45-06
-VID IC28     27C010     C45-11
-VID IC29     27C010     C45-12
-VID IC30     27C010     C45-13
-VID IC31     27C010     C45-14
-VID IC40     27C010     C45-15
-VID IC41     27C010     C45-16
-VID IC42     27C010     C45-17
-VID IC43     27C010     C45-18
-CPU IC14     27C010     C45-20
-CPU IC42     27C010     C45-21
-CPU IC43     27C010     C45-22
-CPU IC43     27C010     C45-23
-CPU IC6      LH5763     C45-24
-CPU IC35     LH5763     C45-25
-CPU IC13     27C010     C45-28
-
-VID IC6    PAL16L8B     C45-07
-VID IC62   PAL16L8B     C45-08
-VID IC63   PAL16L8B     C45-09
-VID IC2    PAL20L8B     C45-10
-CPU IC76   PAL16L8B     C45-26
-CPU IC114  PAL16L8B     C45-27
-CPU IC60   PAL20L8B     B62-02
-CPU IC62   PAL20L8B     B62-03
-CPU IC63   PAL20L8B     B62-04
-CPU IC82   PAL16L8B     B62-07
-VID IC23   PAL16L8B     B62-08
-VID IC26   PAL16L8B     B62-11
-VID IC27   PAL16L8B     B62-12
-
-
-Notes:  CPU - CPU PCB      K1100586A  M4300186A
-        VID - Video PCB    K1100576A  M4300186A
-
-
-Known TC0080VCO issues  (from TaitoH driver)
-----------------------
-
- - Y coordinate of sprite zooming is non-linear, so currently implemented
-   hand-tuned value and this is used for only Record Breaker.
- - Sprite and BG1 priority bit is not understood. It is defined by sprite
-   priority in Record Breaker and by zoom value and some scroll value in
-   Dynamite League. So, some priority problems still remain.
- - Background zoom effect is not working in flip screen mode.
- - Sprite zoom is a bit wrong.
-
-
-TODO    (TC0080VCO issues shared with TaitoH driver)
-----
-
- - Need to implement BG1 : sprite priority. Currently not clear how this works.
- - Fix sprite coordinates.
- - Improve zoom y coordinate.
-
-
-TODO
-----
-
-Video section hung off TaitoH driver, it should be separate.
-
-3d graphics h/w: do the gradiation ram and line ram map to
-hardware which creates the 3d background scenes? It seems
-the TMS320C25 is being used as a co-processor to relieve the
-68000 of 3d calculations... it has direct access to line ram
-along with the 68000. Seems gradiation ram is responsibility
-of 68000. Unless - unlikely IMO - there is banking
-allowing the 32025 to select this area in its address map.
-
-"Power common ram" is presumably for communication with an MCU
-controlling the sit-in-cabinet (deluxe mechanized version only).
-
-[Offer dip-selectable kludge of the analogue stick inputs so that
-keyboard play is possible?]
-
-Unknown control bits remain in the 0x140000 write.
-
-DIPs
-
-
-Topland
--------
-
-Sprite/tile priority bad.
-
-After demo game in attract, palette seems too dark for a while.
-Palette corruption has occured with areas not restored after a fade.
-Don't know why. (Perhaps 68000 relies on feedback from co-processor
-in determining what parts of palette ram to write... but this would
-then be fixed by hookup of 32025 core, which it isn't.)
-
-Mechanized cabinet has a problem with test mode: there is
-code at $d72 calling a sub which tests a silly amount of "power
-common ram"; $80000 words (only one byte per word used).
-Probably the address map wraps, and only $400 separate words
-are actually accessed ?
-
-TMS320C25 emulation: one unmapped read which appears to be
-discarded. But the cpu waits for a bit to be zero... some
-sort of frame flag or some "ready" message from the 3d h/w
-perhaps? The two writes seem to take only two values.
-
-
-Ainferno
---------
-
-Sprite/tile priority bad.
-
-More unmapped 320C25 reads and writes. This could be some sort of
-I/O device?? The MCU program is longer than the Topland one.
-
-cpu #2 (PC=000000C3): unmapped memory word write to 00006808 = 00FD & FFFF
-cpu #2 (PC=000000C8): unmapped memory word write to 00006810 = FF38 & FFFF
-cpu #2 (PC=000005A0): unmapped memory word write to 00006836 = 804E & FFFF
-cpu #2 (PC=000005B2): unmapped memory word write to 00006830 = FFFF & FFFF
-cpu #2 (PC=000005B5): unmapped memory word write to 00006832 = FFFE & FFFF
-cpu #2 (PC=000005B8): unmapped memory word write to 00006834 = FBCA & FFFF
-cpu #2 (PC=000005B9): unmapped memory word read from 00006836 & FFFF
-cpu #2 (PC=000005CC): unmapped memory word write to 00006830 = FFFF & FFFF
-cpu #2 (PC=000005CF): unmapped memory word write to 00006832 = FFFE & FFFF
-cpu #2 (PC=000005D2): unmapped memory word write to 00006834 = FBCA & FFFF
-cpu #2 (PC=000005D3): unmapped memory word read from 00006836 & FFFF
-cpu #2 (PC=000005E6): unmapped memory word write to 00006830 = FFFF & FFFF
-cpu #2 (PC=000005E9): unmapped memory word write to 00006832 = FFFE & FFFF
-cpu #2 (PC=000005EC): unmapped memory word write to 00006834 = FC8F & FFFF
-cpu #2 (PC=000005ED): unmapped memory word read from 00006836 & FFFF
-cpu #2 (PC=00000600): unmapped memory word write to 00006830 = FFFF & FFFF
-cpu #2 (PC=00000603): unmapped memory word write to 00006832 = FFFE & FFFF
-cpu #2 (PC=00000606): unmapped memory word write to 00006834 = FC8F & FFFF
-cpu #2 (PC=00000607): unmapped memory word read from 00006836 & FFFF
-cpu #2 (PC=00000609): unmapped memory word read from 00006838 & FFFF
-cpu #2 (PC=0000060E): unmapped memory word read from 0000683A & FFFF
-
-****************************************************************************/
+/*
+ * Taito Air System
+ *
+ * Midnight Landing        *** not dumped, 1987? ***
+ * Top Landing             (c) 1988 Taito
+ * Air Inferno             (c) 1990 Taito
+ *
+ * (Thanks to Raine team for their preliminary drivers)
+ *
+ * Controls:
+ *
+ *     P2 y analogue = throttle
+ *     P1 analogue = pitch/yaw control
+ *
+ * Can someone with flight sim stick confirm this is sensible.
+ * I think we need OSD display for P1 l/r.
+ *
+ * System specs    (from TaitoH: incorrect!)
+ *
+ *  CPU   : MC68000 (12 MHz) x 1, Z80 (4 MHz?, sound CPU) x 1
+ *  Sound : YM2610, YM3016?
+ *  OSC   : 20.000 MHz, 8.000 MHz, 24.000 MHz
+ *  Chips : TC0070RGB (Palette?)
+ *          TC0220IOC (Input)
+ *          TC0140SYT (Sound communication)
+ *          TC0130LNB (???)
+ *          TC0160ROM (???)
+ *          TC0080VCO (Video?)
+ *
+ * From Ainferno readme
+ *
+ * Location     Type       File ID
+ * CPU IC5       9016*     C45-01
+ * CPU IC4       9016*     C45-02
+ * CPU IC3       9016*     C45-03
+ * CPU IC2       9016*     C45-04
+ * CPU IC1       9016*     C45-05
+ * CPU IC31      9016*     C45-06
+ * VID IC28     27C010     C45-11
+ * VID IC29     27C010     C45-12
+ * VID IC30     27C010     C45-13
+ * VID IC31     27C010     C45-14
+ * VID IC40     27C010     C45-15
+ * VID IC41     27C010     C45-16
+ * VID IC42     27C010     C45-17
+ * VID IC43     27C010     C45-18
+ * CPU IC14     27C010     C45-20
+ * CPU IC42     27C010     C45-21
+ * CPU IC43     27C010     C45-22
+ * CPU IC43     27C010     C45-23
+ * CPU IC6      LH5763     C45-24
+ * CPU IC35     LH5763     C45-25
+ * CPU IC13     27C010     C45-28
+ *
+ * VID IC6    PAL16L8B     C45-07
+ * VID IC62   PAL16L8B     C45-08
+ * VID IC63   PAL16L8B     C45-09
+ * VID IC2    PAL20L8B     C45-10
+ * CPU IC76   PAL16L8B     C45-26
+ * CPU IC114  PAL16L8B     C45-27
+ * CPU IC60   PAL20L8B     B62-02
+ * CPU IC62   PAL20L8B     B62-03
+ * CPU IC63   PAL20L8B     B62-04
+ * CPU IC82   PAL16L8B     B62-07
+ * VID IC23   PAL16L8B     B62-08
+ * VID IC26   PAL16L8B     B62-11
+ * VID IC27   PAL16L8B     B62-12
+ *
+ * Notes:  CPU - CPU PCB      K1100586A  M4300186A
+ *         VID - Video PCB    K1100576A  M4300186A
+ *
+ * Known TC0080VCO issues  (from TaitoH driver)
+ *
+ *  - Y coordinate of sprite zooming is non-linear, so currently implemented
+ *    hand-tuned value and this is used for only Record Breaker.
+ *  - Sprite and BG1 priority bit is not understood. It is defined by sprite
+ *    priority in Record Breaker and by zoom value and some scroll value in
+ *    Dynamite League. So, some priority problems still remain.
+ *  - Background zoom effect is not working in flip screen mode.
+ *  - Sprite zoom is a bit wrong.
+ *
+ * TODO    (TC0080VCO issues shared with TaitoH driver)
+ *
+ *  - Need to implement BG1 : sprite priority. Currently not clear how this works.
+ *  - Fix sprite coordinates.
+ *  - Improve zoom y coordinate.
+ *
+ * TODO
+ *
+ * Video section hung off TaitoH driver, it should be separate.
+ *
+ * 3d graphics h/w: do the gradiation ram and line ram map to
+ * hardware which creates the 3d background scenes? It seems
+ * the TMS320C25 is being used as a co-processor to relieve the
+ * 68000 of 3d calculations... it has direct access to line ram
+ * along with the 68000. Seems gradiation ram is responsibility
+ * of 68000. Unless - unlikely IMO - there is banking
+ * allowing the 32025 to select this area in its address map.
+ *
+ * "Power common ram" is presumably for communication with an MCU
+ * controlling the sit-in-cabinet (deluxe mechanized version only).
+ *
+ * [Offer dip-selectable kludge of the analogue stick inputs so that
+ * keyboard play is possible?]
+ *
+ * Unknown control bits remain in the 0x140000 write.
+ *
+ * DIPs
+ *
+ * Topland
+ *
+ * Sprite/tile priority bad.
+ *
+ * After demo game in attract, palette seems too dark for a while.
+ * Palette corruption has occured with areas not restored after a fade.
+ * Don't know why. (Perhaps 68000 relies on feedback from co-processor
+ * in determining what parts of palette ram to write... but this would
+ * then be fixed by hookup of 32025 core, which it isn't.)
+ *
+ * Mechanized cabinet has a problem with test mode: there is
+ * code at $d72 calling a sub which tests a silly amount of "power
+ * common ram"; $80000 words (only one byte per word used).
+ * Probably the address map wraps, and only $400 separate words
+ * are actually accessed ?
+ *
+ * TMS320C25 emulation: one unmapped read which appears to be
+ * discarded. But the cpu waits for a bit to be zero... some
+ * sort of frame flag or some "ready" message from the 3d h/w
+ * perhaps? The two writes seem to take only two values.
+ *
+ * Ainferno
+ *
+ * Sprite/tile priority bad.
+ *
+ * More unmapped 320C25 reads and writes. This could be some sort of
+ * I/O device?? The MCU program is longer than the Topland one.
+ *
+ * cpu #2 (PC=000000C3): unmapped memory word write to 00006808 = 00FD & FFFF
+ * cpu #2 (PC=000000C8): unmapped memory word write to 00006810 = FF38 & FFFF
+ * cpu #2 (PC=000005A0): unmapped memory word write to 00006836 = 804E & FFFF
+ * cpu #2 (PC=000005B2): unmapped memory word write to 00006830 = FFFF & FFFF
+ * cpu #2 (PC=000005B5): unmapped memory word write to 00006832 = FFFE & FFFF
+ * cpu #2 (PC=000005B8): unmapped memory word write to 00006834 = FBCA & FFFF
+ * cpu #2 (PC=000005B9): unmapped memory word read from 00006836 & FFFF
+ * cpu #2 (PC=000005CC): unmapped memory word write to 00006830 = FFFF & FFFF
+ * cpu #2 (PC=000005CF): unmapped memory word write to 00006832 = FFFE & FFFF
+ * cpu #2 (PC=000005D2): unmapped memory word write to 00006834 = FBCA & FFFF
+ * cpu #2 (PC=000005D3): unmapped memory word read from 00006836 & FFFF
+ * cpu #2 (PC=000005E6): unmapped memory word write to 00006830 = FFFF & FFFF
+ * cpu #2 (PC=000005E9): unmapped memory word write to 00006832 = FFFE & FFFF
+ * cpu #2 (PC=000005EC): unmapped memory word write to 00006834 = FC8F & FFFF
+ * cpu #2 (PC=000005ED): unmapped memory word read from 00006836 & FFFF
+ * cpu #2 (PC=00000600): unmapped memory word write to 00006830 = FFFF & FFFF
+ * cpu #2 (PC=00000603): unmapped memory word write to 00006832 = FFFE & FFFF
+ * cpu #2 (PC=00000606): unmapped memory word write to 00006834 = FC8F & FFFF
+ * cpu #2 (PC=00000607): unmapped memory word read from 00006836 & FFFF
+ * cpu #2 (PC=00000609): unmapped memory word read from 00006838 & FFFF
+ * cpu #2 (PC=0000060E): unmapped memory word read from 0000683A & FFFF
+ */
 
 #include "driver.h"
 #include "sndhrdw/taitosnd.h"
@@ -206,10 +187,6 @@ VIDEO_START( taitoair );
 VIDEO_UPDATE( taitoair );
 
 
-
-/***********************************************************
-                MEMORY handlers
-***********************************************************/
 
 static WRITE16_HANDLER( system_control_w )
 {
@@ -284,10 +261,6 @@ static WRITE16_HANDLER( airsys_paletteram16_w )	/* xxBBBBxRRRRxGGGG */
 	palette_set_color(offset,r,g,b);
 }
 
-
-/***********************************************************
-                INPUTS
-***********************************************************/
 
 static WRITE16_HANDLER( gradram_w )
 {
@@ -421,10 +394,6 @@ static MACHINE_START( taitoair )
 }
 
 
-/***********************************************************
-             MEMORY STRUCTURES
-***********************************************************/
-
 static ADDRESS_MAP_START( airsys_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0bffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x0c0000, 0x0cffff) AM_READ(MRA16_RAM)			/* 68000 RAM */
@@ -449,7 +418,7 @@ static ADDRESS_MAP_START( airsys_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x140000, 0x140001) AM_WRITE(system_control_w)	/* Pause the TMS32025 */
 	AM_RANGE(0x180000, 0x187fff) AM_WRITE(gradram_w) AM_BASE(&taitoair_gradram)
 	AM_RANGE(0x188000, 0x18bfff) AM_WRITE(airsys_paletteram16_w) AM_BASE(&paletteram16)
-//  AM_RANGE(0x188000, 0x18bfff) AM_WRITE(paletteram16_xBBBBBGGGGGRRRRR_word_w) AM_BASE(&paletteram16)
+/* AM_RANGE(0x188000, 0x18bfff) AM_WRITE(paletteram16_xBBBBBGGGGGRRRRR_word_w) AM_BASE(&paletteram16) */
 	AM_RANGE(0x800000, 0x820fff) AM_WRITE(TC0080VCO_word_w)		/* tilemaps, sprites */
 	AM_RANGE(0x906000, 0x906007) AM_WRITE(dma_regs_w)
 	AM_RANGE(0x908000, 0x90ffff) AM_WRITE(MWA16_RAM) AM_BASE(&taitoair_line_ram)	/* "line ram" */
@@ -460,8 +429,6 @@ static ADDRESS_MAP_START( airsys_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xa80002, 0xa80003) AM_WRITE(taitosound_comm16_lsb_w)
 	AM_RANGE(0xb00000, 0xb007ff) AM_WRITE(MWA16_RAM)			/* "power common ram" (mecha drive) */
 ADDRESS_MAP_END
-
-/************************** Z80 ****************************/
 
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_READ(MRA8_ROM)
@@ -490,7 +457,6 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf200, 0xf200) AM_WRITE(sound_bankswitch_w)
 ADDRESS_MAP_END
 
-/********************************** TMS32025 ********************************/
 static WRITE16_HANDLER( dsp_test_start_w )
 {
 	dsp_test_or_clip = 0;
@@ -632,10 +598,6 @@ ADDRESS_MAP_END
 
 
 
-/************************************************************
-               INPUT PORTS & DIPS
-************************************************************/
-
 #define TAITO_COINAGE_WORLD_8 \
 	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Coin_A ) ) \
 	PORT_DIPSETTING(    0x00, DEF_STR( 4C_1C ) ) \
@@ -713,8 +675,10 @@ INPUT_PORTS_START( topland )
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_SPECIAL )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 
-	/* The input scaler needs a representable positive magnitude for the negative
-	   endpoint; -2048 overflows its signed 12-bit intermediate, so use -2047. */
+	/*
+	 * The input scaler needs a representable positive magnitude for the negative
+	 * endpoint; -2048 overflows its signed 12-bit intermediate, so use -2047.
+	 */
 
 	PORT_START  /* Stick 1 (4) */
 	PORT_BIT( 0x0fff, 0x0000, IPT_AD_STICK_Z ) PORT_MINMAX(0x0801,0x7ff) PORT_SENSITIVITY(30) PORT_KEYDELTA(40) PORT_CENTERDELTA(0) PORT_PLAYER(1)
@@ -730,7 +694,7 @@ INPUT_PORTS_START( ainferno )
 	PORT_START  /* DSWA */
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0x00, "Mechanized (alt)?" )
-	PORT_DIPSETTING(    0x01, "Special Sensors" )	// on its test mode screen
+	PORT_DIPSETTING(    0x01, "Special Sensors" )	/* on its test mode screen */
 	PORT_DIPSETTING(    0x02, "Mechanized" )
 	PORT_DIPSETTING(    0x03, DEF_STR( Standard ) )
 	PORT_SERVICE( 0x04, IP_ACTIVE_LOW )
@@ -778,10 +742,12 @@ INPUT_PORTS_START( ainferno )
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_BUTTON7 ) PORT_PLAYER(1)	/* freeze (code at $7d6 hangs) */
 	PORT_BIT( 0x80, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 
-	/* The range of these sticks reflects the range test mode displays.
-       Eventually we want standard 0-0xff input range and a scale-up later
-       in the stick_r routines. And fake DSW with self-centering option
-       to make keyboard control feasible! */
+	/*
+	 * The range of these sticks reflects the range test mode displays.
+	 * Eventually we want standard 0-0xff input range and a scale-up later
+	 * in the stick_r routines. And fake DSW with self-centering option
+	 * to make keyboard control feasible!
+	 */
 
 	PORT_START  /* Stick 1 (4) */
 	PORT_BIT( 0xffff, 0x0000, IPT_AD_STICK_X ) PORT_MINMAX(0xf800,0x7ff) PORT_SENSITIVITY(30) PORT_KEYDELTA(40) PORT_PLAYER(1)
@@ -793,10 +759,6 @@ INPUT_PORTS_START( ainferno )
 	PORT_BIT( 0xffff, 0x0000, IPT_AD_STICK_Y ) PORT_MINMAX(0xf800,0x7ff) PORT_SENSITIVITY(30) PORT_KEYDELTA(40) PORT_PLAYER(2)
 INPUT_PORTS_END
 
-
-/************************************************************
-                GFX DECODING
-************************************************************/
 
 static const gfx_layout tilelayout =
 {
@@ -820,11 +782,9 @@ static const gfx_decode airsys_gfxdecodeinfo[] =
 };
 
 
-/************************************************************
-                YM2610 (SOUND)
-************************************************************/
-
-/* Handler called by the YM2610 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the YM2610 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int irq)
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -837,10 +797,6 @@ static struct YM2610interface airsys_ym2610_interface =
 	REGION_SOUND1
 };
 
-
-/************************************************************
-                MACHINE DRIVERS
-************************************************************/
 
 static MACHINE_DRIVER_START( airsys )
 
@@ -885,12 +841,12 @@ static MACHINE_DRIVER_START( airsys )
 MACHINE_DRIVER_END
 
 
-/*************************************************************
-                   DRIVERS
-
-Ainferno may be missing an 0x2000 byte rom from the video
-board - possibly?
-*************************************************************/
+/*
+ *                    DRIVERS
+ *
+ * Ainferno may be missing an 0x2000 byte rom from the video
+ * board - possibly?
+ */
 
 ROM_START( topland )
 	ROM_REGION( 0xc0000, REGION_CPU1, 0 )	/* 68000 */
@@ -906,8 +862,8 @@ ROM_START( topland )
 	ROM_CONTINUE(          0x10000, 0x0c000 )
 
 	ROM_REGION( 0x20000, REGION_CPU3, 0 )	/* TMS320C25 */
-	ROM_LOAD16_BYTE( "b62-21.35", 0x00000, 0x02000, CRC(5f38460d) SHA1(0593718d15b30b10f7686959932e2c934de2a529) )	// cpu board
-	ROM_LOAD16_BYTE( "b62-20.6",  0x00001, 0x02000, CRC(a4afe958) SHA1(7593a327f4ea0cc9e28fd3269278871f62fb0598) )	// cpu board
+	ROM_LOAD16_BYTE( "b62-21.35", 0x00000, 0x02000, CRC(5f38460d) SHA1(0593718d15b30b10f7686959932e2c934de2a529) )	/* cpu board */
+	ROM_LOAD16_BYTE( "b62-20.6",  0x00001, 0x02000, CRC(a4afe958) SHA1(7593a327f4ea0cc9e28fd3269278871f62fb0598) )	/* cpu board */
 
 	ROM_REGION( 0x100000, REGION_GFX1, ROMREGION_DISPOSE )	/* 16x16 tiles */
 	ROM_LOAD16_BYTE( "b62-33.39",  0x000000, 0x20000, CRC(38786867) SHA1(7292e3fa69cad6494f2e8e7efa9c3f989bdf958d) )
@@ -930,7 +886,7 @@ ROM_START( topland )
 	ROM_LOAD( "b62-18.31", 0x00000, 0x20000, CRC(3a4e687a) SHA1(43f07fe19dec351e851defdf9c7810fb9df04736) )
 
 	ROM_REGION( 0x02000, REGION_USER1, 0 )	/* unknown */
-	ROM_LOAD( "b62-28.22", 0x00000, 0x02000, CRC(c4be68a6) SHA1(2c07a0e71d11bca67427331217c507d849500ec1) )	// video board
+	ROM_LOAD( "b62-28.22", 0x00000, 0x02000, CRC(c4be68a6) SHA1(2c07a0e71d11bca67427331217c507d849500ec1) )	/* video board */
 ROM_END
 
 ROM_START( ainferno )
@@ -971,12 +927,12 @@ ROM_START( ainferno )
 	ROM_LOAD( "c45-06.31", 0x00000, 0x20000, CRC(6a7976d4) SHA1(a465f9bb874b1eff08742b33cc3c364703b281ca) )
 
 	ROM_REGION( 0x02000, REGION_USER1, 0 )
-	ROM_LOAD( "c45-xx.22", 0x00000, 0x02000, NO_DUMP )	// video board
+	ROM_LOAD( "c45-xx.22", 0x00000, 0x02000, NO_DUMP )	/* video board */
 	/* Readme says 7 pals on video board and 6 on cpu board */
 ROM_END
 
 
 
-/*   ( YEAR  NAME      PARENT    MACHINE   INPUT     INIT      MONITOR  COMPANY  FULLNAME */
+/* ( YEAR  NAME      PARENT    MACHINE   INPUT     INIT      MONITOR  COMPANY  FULLNAME */
 GAME( 1988, topland,  0,        airsys,   topland,  0,        ROT0,    "Taito Corporation Japan", "Top Landing (World)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1990, ainferno, 0,        airsys,   ainferno, 0,        ROT0,    "Taito America Corporation", "Air Inferno (US)", GAME_NOT_WORKING )

@@ -1,15 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Driver for Midway V-Unit games
-
-**************************************************************************/
+/*
+ * Driver for Midway V-Unit games
+ */
 
 #include "midwunit.h"
 
-
-/*----------- defined in vidhrdw/midvunit.c -----------*/
 
 extern UINT16 *midvunit_videoram;
 extern UINT32 *midvunit_textureram;

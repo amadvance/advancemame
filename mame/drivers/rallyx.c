@@ -1,185 +1,177 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Rally X      (c) 1980 Namco
-New Rally X  (c) 1981 Namco
-
-and also
-
-Jungler      (c) 1981 Konami
-Tactician    (c) 1981 Konami
-Loco-Motion  (c) 1982 Konami
-Commando     (c) 1983 Sega
-
-driver by Nicola Salmoria
-
-There doesn't seem to be much doubt that Konami copied the video hardware of
-Rally X.
-The boards are surely very different; Rally X has video and sound split on the
-two boards, while the Konami version has all video in one board and all sound
-in the other.
-Rally X uses a single Z80 and Namco sound hardware, while the others use the
-standard Konami sound hardware of that era (slave Z80 + 2xAY-3-8910).
-Also, the Konami design includes an optional starfield generator, only used
-by Tactician.
-
-
-Rally X Memory map:
-------------------
-Note: the memory map for the RAM 6x chips derived from the schematics doesn't
-seem to be entirely correct. Here it's modified to match program behaviour.
-The names might be assigned incorrectly.
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-0-000xxxxxxxxxxx R   xxxxxxxx ROM 1B    program ROM \[1]
-0-001xxxxxxxxxxx R   xxxxxxxx ROM 1C    program ROM /
-0-010xxxxxxxxxxx R   xxxxxxxx ROM 1D    program ROM \[1]
-0-011xxxxxxxxxxx R   xxxxxxxx ROM 1E    program ROM /
-0-100xxxxxxxxxxx R   xxxxxxxx ROM 1H    program ROM \[1]
-0-101xxxxxxxxxxx R   xxxxxxxx ROM 1J    program ROM /
-0-110xxxxxxxxxxx R   xxxxxxxx ROM 1K    program ROM \[1]
-0-111xxxxxxxxxxx R   xxxxxxxx ROM 1L    program ROM /
-1-0000xxxxxxxxxx R/W xxxxxxxx RAM 6A/6C radar tilemap RAM + sprites
-1-0001xxxxxxxxxx R/W xxxxxxxx RAM 6B/6D playfield tilemap RAM
-1-0010xxxxxxxxxx R/W xxxxxxxx RAM 6J/6K radar tilemap RAM + sprites
-1-0011xxxxxxxxxx R/W xxxxxxxx RAM 6H/6L playfield tilemap RAM
-1-0110xxxxxxxxxx R/W xxxxxxxx RAM 6F/6M work RAM
-1-0111xxxxxxxxxx R/W xxxxxxxx RAM 6E/6N work RAM
-1-1----00---xxxx   W ----xxxx SODWR     bullets shape and X pos msb [2]
-1-1----01-------   W --------           watchdog reset
-1-1----10000xxxx   W ----xxxx RAM 2N    \ sound control registers
-1-1----10001xxxx   W ----xxxx RAM 2P    /
-1-1----10010----   W          n.c.
-1-1----10011----   W xxxxxxxx POSIX     playfield X scroll
-1-1----10100----   W xxxxxxxx POSIY     playfield Y scroll
-1-1----10101----   W          n.c.
-1-1----10110       W          WR2       ?
-1-1----10111       W          WR3       ? this is written to A LOT of times every frame
-1-1----11----000   W -------x BANG      explosion sound trigger
-1-1----11----001   W -------x INT ON    interrupt enable
-1-1----11----010   W -------x SOUND ON  sound enable [3]
-1-1----11----011   W -------x FLIP      flip screen
-1-1----11----100   W -------x           1 player start lamp
-1-1----11----101   W -------x           2 players start lamp
-1-1----11----110   W -------x           coin lockout
-1-1----11----111   W -------x           coin counter
-1-1----00------- R   xxxxxxxx           switch inputs
-1-1----01------- R   xxxxxxxx           switch inputs
-1-1----10------- R   xxxxxxxx           dip switches
-1-1----11        R            RDSTB     ?
-
-[1] either 2x2716 or 1x2732
-[2] SO = Small Objects? Only locations 4-F are used.
-[3] doesn't seem to work in New Rally X.
-
-I/O ports:
-OUT on port $0 sets the interrupt vector/instruction (the game uses both
-IM 2 and IM 0)
-
-
-Loco-Motion Memory map:
-----------------------
-Main CPU:
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-0000xxxxxxxxxxxx R   xxxxxxxx ROM 3D    program ROM
-0001xxxxxxxxxxxx R   xxxxxxxx ROM 3E    program ROM
-0010xxxxxxxxxxxx R   xxxxxxxx ROM 3F    program ROM
-0011xxxxxxxxxxxx R   xxxxxxxx ROM 3G    program ROM
-0100xxxxxxxxxxxx R   xxxxxxxx ROM 3J    program ROM
-0101xxxxxxxxxxxx R   xxxxxxxx ROM 3K    program ROM
-0110xxxxxxxxxxxx R   xxxxxxxx ROM 3L    program ROM
-0111xxxxxxxxxxxx R   xxxxxxxx ROM 3M    program ROM
-1-000xxxxxxxxxxx R/W xxxxxxxx RAM 3C    tilemap RAM (tile code) [1]
-1-001xxxxxxxxxxx R/W xxxxxxxx RAM 3B    tilemap RAM (tile attr) [1]
-1-011xxxxxxxxxxx R/W xxxxxxxx RAM 3A    work RAM
-1-1----00------- R   xxxxxxxx IN1       switch inputs
-1-1----01------- R   xxxxxxxx IN2       switch inputs
-1-1----10------- R   xxxxxxxx IN3       switch inputs / dip switches
-1-1----11------- R   xxxxxxxx IN4       dip switches
-1-1----00---xxxx   W ----xxxx SCARW     bullets shape and X pos msb
-1-1----01-------   W --------           watchdog reset
-1-1----10-------   W xxxxxxxx SOUNDDATA command for sound CPU
-1-1----11----000   W -------x SOUNDON   trigger irq on sound CPU
-1-1----11----001   W -------x INTST     irq enable/acknowledge
-1-1----11----010   W -------x MUT       sound disable
-1-1----11----011   W -------x FLIP      flip screen
-1-1----11----100   W -------x OUT1      coin counter #1
-1-1----11----101   W -------x OUT2      ?
-1-1----11----110   W -------x OUT3      coin counter #2
-1-1----11----111   W -------x STARSON   stars enable (optional)
-
-[1] 1st half is "radar" + sprite registers, 2nd half is scrolling playfield
-
-
-Sound CPU (standard Konami sound board):
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-0000xxxxxxxxxxxx R   xxxxxxxx ROM 1B    program ROM
-0001xxxxxxxxxxxx R   xxxxxxxx ROM 1C    program ROM
-0010--xxxxxxxxxx R/W xxxxxxxx RAM 2B/2C work RAM
-0011xxxxxx------   W -------- CKB       RC filters enable for 8910 #1 (data is in A6-A11)
-0011------xxxxxx   W -------- CKB       RC filters enable for 8910 #2 (data is in A0-A5)
-0100------------ R/W xxxxxxxx SEN1      AY-3-8910 #1 r/w [1]
-0101------------   W xxxxxxxx SEN2      AY-3-8910 #1 ctrl
-0110------------ R/W xxxxxxxx SEN3      AY-3-8910 #2 r/w
-0111------------   W xxxxxxxx SEN4      AY-3-8910 #2 ctrl
-
-[1] port A: command from main CPU; port B: timer
-
-
-Notes:
-- Easter egg (both Rally X and New Rally X):
-  - enter service mode
-  - keep B1 pressed and enter the following sequence:
-    2xU 7xD 1xR 6xL
-  (c) NAMCO LTD. 1980 will be added at the bottom of the screen.
-
-- The Test Mode "dip switch" actually comes from the edge connector, but is mapped
-  in memory in place of dip switch #8. Dip switch #8 is supposed to freeze the
-  game and is entirely handled by hardware.
-
-- PROM 7a controls the video shape. This is used to hide the rightmost 4 char
-  columns in Locomotion and Commando, while showing them in Jungler and
-  Tactician.
-
-- The playfield scroll registers used in Rally X are present, but not useful
-  (always 0) in Jungler and Tactician. They were removed in Locomotn and Commando.
-
-- commsega has more sprites and more "bullets" than the other games.
-
-- it seems that Jungler doesn't support high priority tiles. Maybe they
-  disabled that feature because they needed more color combinations.
-
-- there are also 1-pixel sprite and bullet placement differences from game to game.
-
-- cottong is a bootleg of a very different version of locomotn, possibly a
-  prototype.
-
-- commsega:
-  Due to a bug at 0x1259, bit 3 of DSW1 also affects the "Bonus Life" value:
-     - when bit 3 is OFF, you get an extra life at 30000 points
-     - when bit 3 is ON , you get an extra life at 50000 points
-   At 0x0050 there is code to give infinite lives for player 1 when bit 3 of DSW0
-   is ON. I can't tell however when it is supposed to be called.
-
-TODO:
-- commsega: the first time you kill a soldier, the music stops. When you die,
-  the music restarts and won't stop a second time.
-
-- rallyx: Three things in the schematics that I haven't been able to trace:
-  WR2, WR3 and RDSTB. Only WR3 is actually used by the game.
-
-- rallyx: emulate the explosion with discrete sound components. The schematics
-  are available so it should be possible eventually.
-
-- tactician: the bouncing bomb seems to show incorrect graphics when it's hit.
-
-***************************************************************************/
+/*
+ * Rally X      (c) 1980 Namco
+ * New Rally X  (c) 1981 Namco
+ *
+ * and also
+ *
+ * Jungler      (c) 1981 Konami
+ * Tactician    (c) 1981 Konami
+ * Loco-Motion  (c) 1982 Konami
+ * Commando     (c) 1983 Sega
+ *
+ * driver by Nicola Salmoria
+ *
+ * There doesn't seem to be much doubt that Konami copied the video hardware of
+ * Rally X.
+ * The boards are surely very different; Rally X has video and sound split on the
+ * two boards, while the Konami version has all video in one board and all sound
+ * in the other.
+ * Rally X uses a single Z80 and Namco sound hardware, while the others use the
+ * standard Konami sound hardware of that era (slave Z80 + 2xAY-3-8910).
+ * Also, the Konami design includes an optional starfield generator, only used
+ * by Tactician.
+ *
+ * Rally X Memory map:
+ * Note: the memory map for the RAM 6x chips derived from the schematics doesn't
+ * seem to be entirely correct. Here it's modified to match program behaviour.
+ * The names might be assigned incorrectly.
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 0-000xxxxxxxxxxx R   xxxxxxxx ROM 1B    program ROM \[1]
+ * 0-001xxxxxxxxxxx R   xxxxxxxx ROM 1C    program ROM /
+ * 0-010xxxxxxxxxxx R   xxxxxxxx ROM 1D    program ROM \[1]
+ * 0-011xxxxxxxxxxx R   xxxxxxxx ROM 1E    program ROM /
+ * 0-100xxxxxxxxxxx R   xxxxxxxx ROM 1H    program ROM \[1]
+ * 0-101xxxxxxxxxxx R   xxxxxxxx ROM 1J    program ROM /
+ * 0-110xxxxxxxxxxx R   xxxxxxxx ROM 1K    program ROM \[1]
+ * 0-111xxxxxxxxxxx R   xxxxxxxx ROM 1L    program ROM /
+ * 1-0000xxxxxxxxxx R/W xxxxxxxx RAM 6A/6C radar tilemap RAM + sprites
+ * 1-0001xxxxxxxxxx R/W xxxxxxxx RAM 6B/6D playfield tilemap RAM
+ * 1-0010xxxxxxxxxx R/W xxxxxxxx RAM 6J/6K radar tilemap RAM + sprites
+ * 1-0011xxxxxxxxxx R/W xxxxxxxx RAM 6H/6L playfield tilemap RAM
+ * 1-0110xxxxxxxxxx R/W xxxxxxxx RAM 6F/6M work RAM
+ * 1-0111xxxxxxxxxx R/W xxxxxxxx RAM 6E/6N work RAM
+ * 1-1----00---xxxx   W ----xxxx SODWR     bullets shape and X pos msb [2]
+ * 1-1----01-------   W --------           watchdog reset
+ * 1-1----10000xxxx   W ----xxxx RAM 2N    \ sound control registers
+ * 1-1----10001xxxx   W ----xxxx RAM 2P    /
+ * 1-1----10010----   W          n.c.
+ * 1-1----10011----   W xxxxxxxx POSIX     playfield X scroll
+ * 1-1----10100----   W xxxxxxxx POSIY     playfield Y scroll
+ * 1-1----10101----   W          n.c.
+ * 1-1----10110       W          WR2       ?
+ * 1-1----10111       W          WR3       ? this is written to A LOT of times every frame
+ * 1-1----11----000   W -------x BANG      explosion sound trigger
+ * 1-1----11----001   W -------x INT ON    interrupt enable
+ * 1-1----11----010   W -------x SOUND ON  sound enable [3]
+ * 1-1----11----011   W -------x FLIP      flip screen
+ * 1-1----11----100   W -------x           1 player start lamp
+ * 1-1----11----101   W -------x           2 players start lamp
+ * 1-1----11----110   W -------x           coin lockout
+ * 1-1----11----111   W -------x           coin counter
+ * 1-1----00------- R   xxxxxxxx           switch inputs
+ * 1-1----01------- R   xxxxxxxx           switch inputs
+ * 1-1----10------- R   xxxxxxxx           dip switches
+ * 1-1----11        R            RDSTB     ?
+ *
+ * [1] either 2x2716 or 1x2732
+ * [2] SO = Small Objects? Only locations 4-F are used.
+ * [3] doesn't seem to work in New Rally X.
+ *
+ * I/O ports:
+ * OUT on port $0 sets the interrupt vector/instruction (the game uses both
+ * IM 2 and IM 0)
+ *
+ * Loco-Motion Memory map:
+ * Main CPU:
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 0000xxxxxxxxxxxx R   xxxxxxxx ROM 3D    program ROM
+ * 0001xxxxxxxxxxxx R   xxxxxxxx ROM 3E    program ROM
+ * 0010xxxxxxxxxxxx R   xxxxxxxx ROM 3F    program ROM
+ * 0011xxxxxxxxxxxx R   xxxxxxxx ROM 3G    program ROM
+ * 0100xxxxxxxxxxxx R   xxxxxxxx ROM 3J    program ROM
+ * 0101xxxxxxxxxxxx R   xxxxxxxx ROM 3K    program ROM
+ * 0110xxxxxxxxxxxx R   xxxxxxxx ROM 3L    program ROM
+ * 0111xxxxxxxxxxxx R   xxxxxxxx ROM 3M    program ROM
+ * 1-000xxxxxxxxxxx R/W xxxxxxxx RAM 3C    tilemap RAM (tile code) [1]
+ * 1-001xxxxxxxxxxx R/W xxxxxxxx RAM 3B    tilemap RAM (tile attr) [1]
+ * 1-011xxxxxxxxxxx R/W xxxxxxxx RAM 3A    work RAM
+ * 1-1----00------- R   xxxxxxxx IN1       switch inputs
+ * 1-1----01------- R   xxxxxxxx IN2       switch inputs
+ * 1-1----10------- R   xxxxxxxx IN3       switch inputs / dip switches
+ * 1-1----11------- R   xxxxxxxx IN4       dip switches
+ * 1-1----00---xxxx   W ----xxxx SCARW     bullets shape and X pos msb
+ * 1-1----01-------   W --------           watchdog reset
+ * 1-1----10-------   W xxxxxxxx SOUNDDATA command for sound CPU
+ * 1-1----11----000   W -------x SOUNDON   trigger irq on sound CPU
+ * 1-1----11----001   W -------x INTST     irq enable/acknowledge
+ * 1-1----11----010   W -------x MUT       sound disable
+ * 1-1----11----011   W -------x FLIP      flip screen
+ * 1-1----11----100   W -------x OUT1      coin counter #1
+ * 1-1----11----101   W -------x OUT2      ?
+ * 1-1----11----110   W -------x OUT3      coin counter #2
+ * 1-1----11----111   W -------x STARSON   stars enable (optional)
+ *
+ * [1] 1st half is "radar" + sprite registers, 2nd half is scrolling playfield
+ *
+ * Sound CPU (standard Konami sound board):
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 0000xxxxxxxxxxxx R   xxxxxxxx ROM 1B    program ROM
+ * 0001xxxxxxxxxxxx R   xxxxxxxx ROM 1C    program ROM
+ * 0010--xxxxxxxxxx R/W xxxxxxxx RAM 2B/2C work RAM
+ * 0011xxxxxx------   W -------- CKB       RC filters enable for 8910 #1 (data is in A6-A11)
+ * 0011------xxxxxx   W -------- CKB       RC filters enable for 8910 #2 (data is in A0-A5)
+ * 0100------------ R/W xxxxxxxx SEN1      AY-3-8910 #1 r/w [1]
+ * 0101------------   W xxxxxxxx SEN2      AY-3-8910 #1 ctrl
+ * 0110------------ R/W xxxxxxxx SEN3      AY-3-8910 #2 r/w
+ * 0111------------   W xxxxxxxx SEN4      AY-3-8910 #2 ctrl
+ *
+ * [1] port A: command from main CPU; port B: timer
+ *
+ * Notes:
+ * - Easter egg (both Rally X and New Rally X):
+ *   - enter service mode
+ *   - keep B1 pressed and enter the following sequence:
+ *     2xU 7xD 1xR 6xL
+ *   (c) NAMCO LTD. 1980 will be added at the bottom of the screen.
+ *
+ * - The Test Mode "dip switch" actually comes from the edge connector, but is mapped
+ *   in memory in place of dip switch #8. Dip switch #8 is supposed to freeze the
+ *   game and is entirely handled by hardware.
+ *
+ * - PROM 7a controls the video shape. This is used to hide the rightmost 4 char
+ *   columns in Locomotion and Commando, while showing them in Jungler and
+ *   Tactician.
+ *
+ * - The playfield scroll registers used in Rally X are present, but not useful
+ *   (always 0) in Jungler and Tactician. They were removed in Locomotn and Commando.
+ *
+ * - commsega has more sprites and more "bullets" than the other games.
+ *
+ * - it seems that Jungler doesn't support high priority tiles. Maybe they
+ *   disabled that feature because they needed more color combinations.
+ *
+ * - there are also 1-pixel sprite and bullet placement differences from game to game.
+ *
+ * - cottong is a bootleg of a very different version of locomotn, possibly a
+ *   prototype.
+ *
+ * - commsega:
+ *   Due to a bug at 0x1259, bit 3 of DSW1 also affects the "Bonus Life" value:
+ *      - when bit 3 is OFF, you get an extra life at 30000 points
+ *      - when bit 3 is ON , you get an extra life at 50000 points
+ *    At 0x0050 there is code to give infinite lives for player 1 when bit 3 of DSW0
+ *    is ON. I can't tell however when it is supposed to be called.
+ *
+ * TODO:
+ * - commsega: the first time you kill a soldier, the music stops. When you die,
+ *   the music restarts and won't stop a second time.
+ *
+ * - rallyx: Three things in the schematics that I haven't been able to trace:
+ *   WR2, WR3 and RDSTB. Only WR3 is actually used by the game.
+ *
+ * - rallyx: emulate the explosion with discrete sound components. The schematics
+ *   are available so it should be possible eventually.
+ *
+ * - tactician: the bouncing bomb seems to show incorrect graphics when it's hit.
+ */
 
 #include "driver.h"
 #include "sndhrdw/timeplt.h"
@@ -279,7 +271,7 @@ static WRITE8_HANDLER( locomotn_latch_w )
 			break;
 
 		case 0x02:	/* MUT */
-//          sound disable
+/* sound disable */
 			break;
 
 		case 0x03:	/* FLIP */
@@ -335,7 +327,7 @@ static ADDRESS_MAP_START( locomotn_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xa080, 0xa080) AM_READ(input_port_1_r)
 	AM_RANGE(0xa100, 0xa100) AM_READ(input_port_2_r)
 	AM_RANGE(0xa180, 0xa180) AM_READ(input_port_3_r)
-	AM_RANGE(0xa000, 0xa00f) AM_MIRROR(0x00f0) AM_WRITE(MWA8_RAM) AM_BASE(&rallyx_radarattr)	// jungler writes to a03x
+	AM_RANGE(0xa000, 0xa00f) AM_MIRROR(0x00f0) AM_WRITE(MWA8_RAM) AM_BASE(&rallyx_radarattr)	/* jungler writes to a03x */
 	AM_RANGE(0xa080, 0xa080) AM_WRITE(watchdog_reset_w)
 	AM_RANGE(0xa100, 0xa100) AM_WRITE(soundlatch_w)
 	AM_RANGE(0xa130, 0xa130) AM_WRITE(rallyx_scrollx_w)	/* only jungler and tactcian */
@@ -625,18 +617,18 @@ INPUT_PORTS_START( tactcian )
 	PORT_DIPNAME( 0x08, 0x00, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Upright ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( Cocktail ) )
-	PORT_DIPNAME( 0x06, 0x00, DEF_STR( Coinage ) )			// Mode 1
+	PORT_DIPNAME( 0x06, 0x00, DEF_STR( Coinage ) )			/* Mode 1 */
 	PORT_DIPSETTING(    0x06, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( 1C_2C ) )
 	/*
-    PORT_DIPNAME( 0x06, 0x00, DEF_STR( Coinage ) )          // Mode 2
-    PORT_DIPSETTING(    0x02, DEF_STR( 2C_1C ) )
-    PORT_DIPSETTING(    0x04, "A 2C/1C  B 1C/3C" )
-    PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
-    PORT_DIPSETTING(    0x06, "A 1C/1C  B 1C/6C" )
-    */
+	 * PORT_DIPNAME( 0x06, 0x00, DEF_STR( Coinage ) )          // Mode 2
+	 * PORT_DIPSETTING(    0x02, DEF_STR( 2C_1C ) )
+	 * PORT_DIPSETTING(    0x04, "A 2C/1C  B 1C/3C" )
+	 * PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
+	 * PORT_DIPSETTING(    0x06, "A 1C/1C  B 1C/6C" )
+	 */
 	PORT_DIPNAME( 0x01, 0x00, DEF_STR( Bonus_Life ) )
 	PORT_DIPSETTING(    0x00, "10k, 80k then every 100k" )
 	PORT_DIPSETTING(    0x01, "20k, 80k then every 100k" )
@@ -699,7 +691,7 @@ INPUT_PORTS_START( commsega )
 	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unknown ) )			// "Infinite Lives" - See notes
+	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unknown ) )			/* "Infinite Lives" - See notes */
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x07, 0x07, DEF_STR( Coin_B ) )
@@ -719,20 +711,20 @@ INPUT_PORTS_START( commsega )
 	PORT_DIPSETTING(    0x01, "5" )
 	PORT_DIPSETTING(    0x00, "6" )
 	PORT_DIPNAME( 0x1c, 0x1c, DEF_STR( Coin_A ) )
-	PORT_DIPSETTING(    0x10, DEF_STR( 4C_1C ) )			// Bonus Life : 50000 points
-	PORT_DIPSETTING(    0x14, DEF_STR( 3C_1C ) )			// Bonus Life : 50000 points
-	PORT_DIPSETTING(    0x18, DEF_STR( 2C_1C ) )			// Bonus Life : 30000 points
-	PORT_DIPSETTING(    0x1c, DEF_STR( 1C_1C ) )			// Bonus Life : 30000 points
-	PORT_DIPSETTING(    0x04, DEF_STR( 2C_3C ) )			// Bonus Life : 50000 points
-	PORT_DIPSETTING(    0x0c, DEF_STR( 1C_2C ) )			// Bonus Life : 30000 points
-	PORT_DIPSETTING(    0x08, DEF_STR( 1C_3C ) )			// Bonus Life : 30000 points
-	PORT_DIPSETTING(    0x00, DEF_STR( Free_Play ) )		// Bonus Life : 50000 points
+	PORT_DIPSETTING(    0x10, DEF_STR( 4C_1C ) )			/* Bonus Life : 50000 points */
+	PORT_DIPSETTING(    0x14, DEF_STR( 3C_1C ) )			/* Bonus Life : 50000 points */
+	PORT_DIPSETTING(    0x18, DEF_STR( 2C_1C ) )			/* Bonus Life : 30000 points */
+	PORT_DIPSETTING(    0x1c, DEF_STR( 1C_1C ) )			/* Bonus Life : 30000 points */
+	PORT_DIPSETTING(    0x04, DEF_STR( 2C_3C ) )			/* Bonus Life : 50000 points */
+	PORT_DIPSETTING(    0x0c, DEF_STR( 1C_2C ) )			/* Bonus Life : 30000 points */
+	PORT_DIPSETTING(    0x08, DEF_STR( 1C_3C ) )			/* Bonus Life : 30000 points */
+	PORT_DIPSETTING(    0x00, DEF_STR( Free_Play ) )		/* Bonus Life : 50000 points */
 	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Difficulty ) )		// Check code at 0x1fc5
-	PORT_DIPSETTING(    0x40, DEF_STR( Easy ) )				// 16 flying enemies to kill
-	PORT_DIPSETTING(    0x00, DEF_STR( Hard ) )				// 24 flying enemies to kill
+	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Difficulty ) )		/* Check code at 0x1fc5 */
+	PORT_DIPSETTING(    0x40, DEF_STR( Easy ) )				/* 16 flying enemies to kill */
+	PORT_DIPSETTING(    0x00, DEF_STR( Hard ) )				/* 24 flying enemies to kill */
 	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Upright ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( Cocktail ) )
@@ -940,12 +932,6 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( rallyx )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
 	ROM_LOAD( "1b",           0x0000, 0x1000, CRC(5882700d) SHA1(b6029e9730f1694894fe8b729ac0ba8d6712dea9) )
@@ -1114,13 +1100,12 @@ ROM_START( tactcian )
 	ROM_LOAD( "tacticia.c2",  0x1000, 0x1000, CRC(e8c59c4f) SHA1(e4881f2e2e08bb8af37cc679c4e2367528ac4804) )
 
 	ROM_REGION( 0x0100, REGION_GFX2, ROMREGION_DISPOSE )
-	ROM_LOAD( "tact6301.004", 0x0000, 0x0100, CRC(88b0b511) SHA1(785eded1ba761cdb59db579eb8a786516ff58152) ) /* dots */	// tac.a7
+	ROM_LOAD( "tact6301.004", 0x0000, 0x0100, CRC(88b0b511) SHA1(785eded1ba761cdb59db579eb8a786516ff58152) ) /* dots */	/* tac.a7 */
 
 	ROM_REGION( 0x0160, REGION_PROMS, 0 )
 	ROM_LOAD( "tact6331.002", 0x0000, 0x0020, CRC(b7ef83b7) SHA1(5ffab25c2dc5be0856a43a93711d39c4aec6660b) ) /* palette */
-	ROM_LOAD( "tact6301.003", 0x0020, 0x0100, CRC(a92796f2) SHA1(0faab2dc0f868f4023a34ecfcf972d1c86a224a0) ) /* loookup table */	// tac.b4
+	ROM_LOAD( "tact6301.003", 0x0020, 0x0100, CRC(a92796f2) SHA1(0faab2dc0f868f4023a34ecfcf972d1c86a224a0) ) /* loookup table */	/* tac.b4 */
 	ROM_LOAD( "tact6331.001", 0x0120, 0x0020, CRC(8f574815) SHA1(4f84162db9d58b64742c67dc689eb665b9862fb3) ) /* video layout (not used) */
-//  ROM_LOAD( "10a.bpr",      0x0140, 0x0020, CRC(b8861096) SHA1(26fad384ed7a1a1e0ba719b5578e2dbb09334a25) ) /* video timing (not used) */
 ROM_END
 
 ROM_START( tactcian2 )
@@ -1142,13 +1127,12 @@ ROM_START( tactcian2 )
 	ROM_LOAD( "c2",           0x1000, 0x1000, CRC(8e8861e8) SHA1(38728418b09df06356c1e45a26cf438b93517ce5) )
 
 	ROM_REGION( 0x0100, REGION_GFX2, ROMREGION_DISPOSE )
-	ROM_LOAD( "tact6301.004", 0x0000, 0x0100, CRC(88b0b511) SHA1(785eded1ba761cdb59db579eb8a786516ff58152) ) /* dots */	// tac.a7
+	ROM_LOAD( "tact6301.004", 0x0000, 0x0100, CRC(88b0b511) SHA1(785eded1ba761cdb59db579eb8a786516ff58152) ) /* dots */	/* tac.a7 */
 
 	ROM_REGION( 0x0160, REGION_PROMS, 0 )
 	ROM_LOAD( "tact6331.002", 0x0000, 0x0020, CRC(b7ef83b7) SHA1(5ffab25c2dc5be0856a43a93711d39c4aec6660b) ) /* palette */
-	ROM_LOAD( "tact6301.003", 0x0020, 0x0100, CRC(a92796f2) SHA1(0faab2dc0f868f4023a34ecfcf972d1c86a224a0) ) /* loookup table */	// tac.b4
+	ROM_LOAD( "tact6301.003", 0x0020, 0x0100, CRC(a92796f2) SHA1(0faab2dc0f868f4023a34ecfcf972d1c86a224a0) ) /* loookup table */	/* tac.b4 */
 	ROM_LOAD( "tact6331.001", 0x0120, 0x0020, CRC(8f574815) SHA1(4f84162db9d58b64742c67dc689eb665b9862fb3) ) /* video layout (not used) */
-//  ROM_LOAD( "10a.bpr",      0x0140, 0x0020, CRC(b8861096) SHA1(26fad384ed7a1a1e0ba719b5578e2dbb09334a25) ) /* video timing (not used) */
 ROM_END
 
 ROM_START( locomotn )

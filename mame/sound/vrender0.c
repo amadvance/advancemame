@@ -5,16 +5,16 @@
 #include "cpuintrf.h"
 #include "vrender0.h"
 
-/***********************************
-        VRENDER ZERO
-        AUDIO EMULATION
-************************************/
-/************
-MISSING:
-envelopes
-reverb
-interrupts
-*************/
+/*
+ * VRENDER ZERO
+ * AUDIO EMULATION
+ */
+/*
+ * MISSING:
+ * envelopes
+ * reverb
+ * interrupts
+ */
 
 struct _VR0Chip
 {
@@ -33,8 +33,10 @@ static void VR0_Update(void *param, stream_sample_t **inputs, stream_sample_t **
 	VR0_RenderAudio(VR0, samples,buf[0],buf[1]);
 }
 
-//Correct table thanks to Evoga
-//they left a ulaw<->linear conversion tool inside the roms
+/*
+ * Correct table thanks to Evoga
+ * they left a ulaw<->linear conversion tool inside the roms
+ */
 static const unsigned short ULawTo16[]=
 {
 	0x8000,0x8400,0x8800,0x8C00,0x9000,0x9400,0x9800,0x9C00,
@@ -79,16 +81,16 @@ static const unsigned short ULawTo16[]=
 #define LOOPEND(chan)	(VR0->SOUNDREGS[(0x20/4)*chan+0x10/4]&0x3fffff)
 #define ENVVOL(chan)	(VR0->SOUNDREGS[(0x20/4)*chan+0x04/4]&0xffffff)
 
-/*
-#define GETSOUNDREG16(Chan,Offs) program_read_word_32le(VR0->Intf.RegBase+0x20*Chan+Offs)
-#define GETSOUNDREG32(Chan,Offs) program_read_dword_32le(VR0->Intf.RegBase+0x20*Chan+Offs)
-
-#define CURSADDR(chan)  GETSOUNDREG32(chan,0x00)
-#define DSADDR(chan)    GETSOUNDREG16(chan,0x08)
-#define LOOPBEGIN(chan) (GETSOUNDREG32(chan,0x0c)&0x3fffff)
-#define LOOPEND(chan)   (GETSOUNDREG32(chan,0x10)&0x3fffff)
-#define ENVVOL(chan)    (GETSOUNDREG32(chan,0x04)&0xffffff)
-*/
+/**
+ * #define GETSOUNDREG16(Chan,Offs) program_read_word_32le(VR0->Intf.RegBase+0x20*Chan+Offs)
+ * #define GETSOUNDREG32(Chan,Offs) program_read_dword_32le(VR0->Intf.RegBase+0x20*Chan+Offs)
+ *
+ * #define CURSADDR(chan)  GETSOUNDREG32(chan,0x00)
+ * #define DSADDR(chan)    GETSOUNDREG16(chan,0x08)
+ * #define LOOPBEGIN(chan) (GETSOUNDREG32(chan,0x0c)&0x3fffff)
+ * #define LOOPEND(chan)   (GETSOUNDREG32(chan,0x10)&0x3fffff)
+ * #define ENVVOL(chan)    (GETSOUNDREG32(chan,0x04)&0xffffff)
+ */
 void VR0_Snd_Set_Areas(UINT32 *Texture,UINT32 *Frame)
 {
 	struct _VR0Chip *VR0 = sndti_token(SOUND_VRENDER0, 0);
@@ -186,7 +188,7 @@ static void VR0_RenderAudio(struct _VR0Chip *VR0, int nsamples,stream_sample_t *
 			if(!(st&(1<<i)) || !(CT2&0x80))
 				continue;
 
-			if(Mode&0x10)		//u-law
+			if(Mode&0x10)		/* u-law */
 			{
 				UINT16 s=SAMPLES[a];
 				if((cur&0x200))
@@ -195,14 +197,14 @@ static void VR0_RenderAudio(struct _VR0Chip *VR0, int nsamples,stream_sample_t *
 			}
 			else
 			{
-				if(Mode&0x20)	//8bit
+				if(Mode&0x20)	/* 8bit */
 				{
 					UINT16 s=SAMPLES[a];
 					if((cur&0x200))
 						s>>=8;
 					sample=(signed short) (((signed char) (s&0xff))<<8);
 				}
-				else				//16bit
+				else				/* 16bit */
 				{
 					sample=SAMPLES[a];
 				}
@@ -211,8 +213,8 @@ static void VR0_RenderAudio(struct _VR0Chip *VR0, int nsamples,stream_sample_t *
 			CURSADDR(i)+=DSADD;
 			if(a>=LOOPEND(i))
 			{
-				if(Mode&1)	//Loop
-					CURSADDR(i)=0;//LOOPBEGIN(i)<<10;
+				if(Mode&1)	/* Loop */
+					CURSADDR(i)=0; /* LOOPBEGIN(i)<<10; */
 				else
 				{
 					STATUS&=~(1<<(i&0x1f));
@@ -238,10 +240,6 @@ static void VR0_RenderAudio(struct _VR0Chip *VR0, int nsamples,stream_sample_t *
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void vrender0_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -255,15 +253,15 @@ void vrender0_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = vrender0_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = vrender0_start;			break;
 		case SNDINFO_PTR_STOP:							/* Nothing */							break;
 		case SNDINFO_PTR_RESET:							/* Nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "VRender0";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "???";						break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

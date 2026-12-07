@@ -1,35 +1,33 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller, Krzysztof Strzecha, Robbbert
-/*****************************************************************************
-
-Taken from nocash ZX81 docs by Martin Korth.
-
-ZX81 Cassette File Structure
-  5 seconds    pilot
-  1-127 bytes  name (bit7 set in last char)
-  LEN bytes    data, loaded to address 4009h, LEN=(4014h)-4009h.
-  1 pulse      video retrace signal (only if display was enabled)
-The data field contains the system area, the basic program, the video memory,
-and VARS area.
-
-ZX80 Cassette File Structure
-  5 seconds    pilot
-  LEN bytes    data, loaded to address 4000h, LEN=(400Ah)-4000h.
-ZX80 files do not have filenames, and video memory is not included in the file.
-
-Bits and Bytes
-Each byte consists of 8 bits (MSB first) without any start and stop bits,
-directly followed by the next byte. A "0" bit consists of four high pulses,
-a "1" bit of nine pulses, either one followed by a silence period.
-  0:  /\/\/\/\________
-  1:  /\/\/\/\/\/\/\/\/\________
-Each pulse is split into a 150us High period, and 150us Low period. The
-duration of the silence between each bit is 1300us. The baud rate is thus 400
-bps (for a "0" filled area) downto 250 bps (for a "1" filled area). Average
-medium transfer rate is approx. 307 bps (38 bytes/sec) for files that contain
-50% of "0" and "1" bits each.
-
-*****************************************************************************/
+/*
+ * Taken from nocash ZX81 docs by Martin Korth.
+ *
+ * ZX81 Cassette File Structure
+ *   5 seconds    pilot
+ *   1-127 bytes  name (bit7 set in last char)
+ *   LEN bytes    data, loaded to address 4009h, LEN=(4014h)-4009h.
+ *   1 pulse      video retrace signal (only if display was enabled)
+ * The data field contains the system area, the basic program, the video memory,
+ * and VARS area.
+ *
+ * ZX80 Cassette File Structure
+ *   5 seconds    pilot
+ *   LEN bytes    data, loaded to address 4000h, LEN=(400Ah)-4000h.
+ * ZX80 files do not have filenames, and video memory is not included in the file.
+ *
+ * Bits and Bytes
+ * Each byte consists of 8 bits (MSB first) without any start and stop bits,
+ * directly followed by the next byte. A "0" bit consists of four high pulses,
+ * a "1" bit of nine pulses, either one followed by a silence period.
+ *   0:  /\/\/\/\________
+ *   1:  /\/\/\/\/\/\/\/\/\________
+ * Each pulse is split into a 150us High period, and 150us Low period. The
+ * duration of the silence between each bit is 1300us. The baud rate is thus 400
+ * bps (for a "0" filled area) downto 250 bps (for a "1" filled area). Average
+ * medium transfer rate is approx. 307 bps (38 bytes/sec) for files that contain
+ * 50% of "0" and "1" bits each.
+ */
 
 #include "zx81_p.h"
 #include "osdepend.h"
@@ -57,8 +55,9 @@ static UINT8 zx_file_name[128];
 static UINT16 real_data_length = 0;
 static UINT8 zx_file_name_length = 0;
 
-/* common functions */
-
+/**
+ * Common functions
+ */
 static INT16 *zx81_emit_level(INT16 *p, int count, int level)
 {	
 	int i;
@@ -225,8 +224,9 @@ CASSETTE_FORMATLIST_START(zx81_p_format)
 	CASSETTE_FORMAT(zx81_p_image_format)
 CASSETTE_FORMATLIST_END
 
-/* ZX-80 functions */
-
+/**
+ * ZX-80 functions
+ */
 static int zx80_cassette_calculate_size_in_samples(const UINT8 *bytes, int length)
 {
 	unsigned int number_of_0_data = 0;

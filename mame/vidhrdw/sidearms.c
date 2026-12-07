@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Paul Leaman, Curt Coder
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -96,7 +92,7 @@ WRITE8_HANDLER( sidearms_star_scrollx_w )
 	hcount_191++;
 	hcount_191 &= 0x1ff;
 
-	// invert 74LS74A(flipflop) output on 74LS191(hscan counter) carry's rising edge
+	/* invert 74LS74A(flipflop) output on 74LS191(hscan counter) carry's rising edge */
 	if (hcount_191 & ~last_state & 0x100)
 		hflop_74a_n ^= 1;
 }
@@ -228,16 +224,16 @@ static void sidearms_draw_starfield( mame_bitmap *bitmap )
 	UINT16 *lineptr;
 	int pixadv, lineadv;
 
-	// clear starfield background
+	/* clear starfield background */
 	lineptr = (UINT16 *)bitmap->line[16] + 64;
 	lineadv = bitmap->rowpixels;
 
 	for (i=224; i; i--) { memset(lineptr, 0, 768); lineptr += lineadv; }
 
-	// bail if not Side Arms or the starfield has been disabled
+	/* bail if not Side Arms or the starfield has been disabled */
 	if (sidearms_gameid || !staron) return;
 
-	// init and cache some global vars in stack frame
+	/* init and cache some global vars in stack frame */
 	hadd_283 = 0;
 
 	_hflop_74a_n = hflop_74a_n;
@@ -259,40 +255,40 @@ static void sidearms_draw_starfield( mame_bitmap *bitmap )
 		lineadv = -lineadv + 384;
 	}
 
-	for (y=16; y<240; y++) // 8-bit V-clock input (clipped against vertical visible area)
+	for (y=16; y<240; y++) /* 8-bit V-clock input (clipped against vertical visible area) */
 	{
-		// inner loop pre-entry conditioning
+		/* inner loop pre-entry conditioning */
 		hadd_283 = (_hcount_191 + 64) & ~0x1f;
 		vadd_283 = _vcount_191 + y;
 
-		i = vadd_283<<4 & 0xff0;				// to starfield EPROM A04-A11 (8 bits)
-		i |= (_hflop_74a_n^(hadd_283>>8)) << 3;	// to starfield EPROM A03     (1 bit)
-		i |= hadd_283>>5 & 7;					// to starfield EPROM A00-A02 (3 bits)
-		latch_374 = sf_rom[i + 0x3000];			// lines A12-A13 are always high
+		i = vadd_283<<4 & 0xff0;				/* to starfield EPROM A04-A11 (8 bits) */
+		i |= (_hflop_74a_n^(hadd_283>>8)) << 3;	/* to starfield EPROM A03     (1 bit) */
+		i |= hadd_283>>5 & 7;					/* to starfield EPROM A00-A02 (3 bits) */
+		latch_374 = sf_rom[i + 0x3000];			/* lines A12-A13 are always high */
 
 		hadd_283 = _hcount_191 + 63;
 
-		for (x=64; x<448; lineptr+=pixadv,x++) // 9-bit H-clock input (clipped against horizontal visible area)
+		for (x=64; x<448; lineptr+=pixadv,x++) /* 9-bit H-clock input (clipped against horizontal visible area) */
 		{
-			i = hadd_283;							// store horizontal adder's previous state in i
-			hadd_283 = _hcount_191 + (x & 0xff);	// add lower 8 bits and preserve carry
-			vadd_283 = _vcount_191 + y;				// add lower 8 bits and discard carry (later)
+			i = hadd_283;							/* store horizontal adder's previous state in i */
+			hadd_283 = _hcount_191 + (x & 0xff);	/* add lower 8 bits and preserve carry */
+			vadd_283 = _vcount_191 + y;				/* add lower 8 bits and discard carry (later) */
 
-			if (!((vadd_283 ^ (x>>3)) & 4)) continue;		// logic rejection 1
-			if ((vadd_283 | (hadd_283>>1)) & 2) continue;	// logic rejection 2
+			if (!((vadd_283 ^ (x>>3)) & 4)) continue;		/* logic rejection 1 */
+			if ((vadd_283 | (hadd_283>>1)) & 2) continue;	/* logic rejection 2 */
 
-			// latch data from starfield EPROM on rising edge of 74LS374's clock input
+			/* latch data from starfield EPROM on rising edge of 74LS374's clock input */
 			if (!(~i & 0x1f))
 			{
-				i = vadd_283<<4 & 0xff0;				// to starfield EPROM A04-A11 (8 bits)
-				i |= (_hflop_74a_n^(hadd_283>>8)) << 3;	// to starfield EPROM A03     (1 bit)
-				i |= hadd_283>>5 & 7;					// to starfield EPROM A00-A02 (3 bits)
-				latch_374 = sf_rom[i + 0x3000];			// lines A12-A13 are always high
+				i = vadd_283<<4 & 0xff0;				/* to starfield EPROM A04-A11 (8 bits) */
+				i |= (_hflop_74a_n^(hadd_283>>8)) << 3;	/* to starfield EPROM A03     (1 bit) */
+				i |= hadd_283>>5 & 7;					/* to starfield EPROM A00-A02 (3 bits) */
+				latch_374 = sf_rom[i + 0x3000];			/* lines A12-A13 are always high */
 			}
 
-			if ((~((latch_374^hadd_283)^1) & 0x1f)) continue; // logic rejection 3
+			if ((~((latch_374^hadd_283)^1) & 0x1f)) continue; /* logic rejection 3 */
 
-			*lineptr = (UINT16)(latch_374>>5 | 0x378); // to color mixer
+			*lineptr = (UINT16)(latch_374>>5 | 0x378); /* to color mixer */
 		}
 		lineptr += lineadv;
 	}
@@ -300,7 +296,7 @@ static void sidearms_draw_starfield( mame_bitmap *bitmap )
 
 static void sidearms_draw_sprites( mame_bitmap *bitmap )
 {
-	if (sidearms_gameid == 2 || sidearms_gameid == 3) // Dyger and Whizz have simple front-to-back sprite priority
+	if (sidearms_gameid == 2 || sidearms_gameid == 3) /* Dyger and Whizz have simple front-to-back sprite priority */
 		sidearms_draw_sprites_region(bitmap, 0x0000, 0x1000);
 	else
 	{

@@ -1,93 +1,89 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/*****************************************************************************
+/*
+ * Portable 4510 emulator V1.0beta1
  *
- *   m4510.c
- *   Portable 4510 emulator V1.0beta1
- *
- *   Copyright (c) 2000 Peter Trauner, all rights reserved
- *   documentation preliminary databook
- *   documentation by michael steil mist@c64.org
- *   available at ftp://ftp.funet.fi/pub/cbm/c65
- *
- *****************************************************************************/
+ * Copyright (c) 2000 Peter Trauner, all rights reserved
+ * documentation preliminary databook
+ * documentation by michael steil mist@c64.org
+ * available at ftp://ftp.funet.fi/pub/cbm/c65
+ */
 
 /*
-   c65 memory management
-   (reset)
-   c64 ff
-   c65 20 (interface)
-
-a   (c65 mode)
-   a:00 x:e3 y:00 z:b3
-   c65 64 (interface)
-   c64 ff
-
-b   (c65 dosmode?)
-   c65 65 (interface, full colorram)
-   a:00 x:11 y:80 z:31
-   c64 ff
-
-c   (?)
-   c64 07
-   a:00 x:00 y:00 z:00
-
-   a c65 mode
-
-   diskcontroller accesses
-
-
-   monitor
-   c64 ff
-   a:a0 x:82 y:00 z:83
-
-   c64 mode
-   c65 0
-   c65 2f:0 !
-   c64 ff
-   a:00 x:00 y:00 z:00
-
-internal 8 mb to 64k switching (jmp routine in rom)
-( seams to be incomplete, in chapter 1 1megabyte memory mapper )
-         a  x  y  z
-g      0 00 e0 00 f0
-g  10000 00 e1 00 f1
-g  20000 00 e2 00 f2
-g  30000 00 e3 00 f3
-g  40000 00 e4 00 f4
-g  50000 00 e5 00 f5
-g  60000 00 e6 00 f6
-.
-.
-g  f0000 00 ef 00 ff
-the same for 100000 .. 700000
-g 800000 00 e3 00 b3
-
-thesis:
-a: ?0?0 0000
-   ? ?       only in monitor mode set
-x:      xxxx address bits a19 .. a16 for memory accesses with a15 0 ?
-   0000      c64 mode
-   0001      dosmode
-   1110      c65 mode, plain ram access
-             (0000-1fff contains the switching code, so not switchable!?)
-   1000      monitor
-   1         map 6000-7fff
-    1        map 4000-5fff
-     1       map 2000-3fff
-      1      map 0000-1fff
-y: ?000 0000
-   ?         only in dos mode set
-z:      xxxx address bits a19 .. a16 for memory accesses with a15 1 ?
-   0000      c64 mode
-   0011      dosmode
-   1000      monitor
-   1011      c65 mode
-   1111      plain ram access
-   1         map e000-ffff
-    1        map c000-dfff
-     1       map a000-bfff
-      1      map 8000-9fff
+ *    c65 memory management
+ *    (reset)
+ *    c64 ff
+ *    c65 20 (interface)
+ *
+ * a   (c65 mode)
+ *    a:00 x:e3 y:00 z:b3
+ *    c65 64 (interface)
+ *    c64 ff
+ *
+ * b   (c65 dosmode?)
+ *    c65 65 (interface, full colorram)
+ *    a:00 x:11 y:80 z:31
+ *    c64 ff
+ *
+ * c   (?)
+ *    c64 07
+ *    a:00 x:00 y:00 z:00
+ *
+ *    a c65 mode
+ *
+ *    diskcontroller accesses
+ *
+ *    monitor
+ *    c64 ff
+ *    a:a0 x:82 y:00 z:83
+ *
+ *    c64 mode
+ *    c65 0
+ *    c65 2f:0 !
+ *    c64 ff
+ *    a:00 x:00 y:00 z:00
+ *
+ * internal 8 mb to 64k switching (jmp routine in rom)
+ * ( seams to be incomplete, in chapter 1 1megabyte memory mapper )
+ *          a  x  y  z
+ * g      0 00 e0 00 f0
+ * g  10000 00 e1 00 f1
+ * g  20000 00 e2 00 f2
+ * g  30000 00 e3 00 f3
+ * g  40000 00 e4 00 f4
+ * g  50000 00 e5 00 f5
+ * g  60000 00 e6 00 f6
+ * .
+ * .
+ * g  f0000 00 ef 00 ff
+ * the same for 100000 .. 700000
+ * g 800000 00 e3 00 b3
+ *
+ * thesis:
+ * a: ?0?0 0000
+ *    ? ?       only in monitor mode set
+ * x:      xxxx address bits a19 .. a16 for memory accesses with a15 0 ?
+ *    0000      c64 mode
+ *    0001      dosmode
+ *    1110      c65 mode, plain ram access
+ *              (0000-1fff contains the switching code, so not switchable!?)
+ *    1000      monitor
+ *    1         map 6000-7fff
+ *     1        map 4000-5fff
+ *      1       map 2000-3fff
+ *       1      map 0000-1fff
+ * y: ?000 0000
+ *    ?         only in dos mode set
+ * z:      xxxx address bits a19 .. a16 for memory accesses with a15 1 ?
+ *    0000      c64 mode
+ *    0011      dosmode
+ *    1000      monitor
+ *    1011      c65 mode
+ *    1111      plain ram access
+ *    1         map e000-ffff
+ *     1        map c000-dfff
+ *      1       map a000-bfff
+ *       1      map 8000-9fff
  */
 
 #include "debugger.h"
@@ -167,10 +163,6 @@ typedef struct {
 static int m4510_ICount = 0;
 
 static m4510_Regs m4510;
-
-/***************************************************************
- * include the opcode macros, functions and tables
- ***************************************************************/
 
 INLINE int m4510_cpu_readop(void)
 {
@@ -390,15 +382,11 @@ static int m4510_translate(int space, offs_t *addr)
 	return 1;
 }
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void m4510_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + M4510_IRQ_LINE:	m4510_set_irq_line(M4510_IRQ_LINE, info->i); break;
 		case CPUINFO_INT_INPUT_STATE + INPUT_LINE_NMI:	m4510_set_irq_line(INPUT_LINE_NMI, info->i); break;
 
@@ -425,7 +413,7 @@ static void m4510_set_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + M4510_MEM6:			m4510.mem[6] = info->i;					break;
 		case CPUINFO_INT_REGISTER + M4510_MEM7:			m4510.mem[7] = info->i;					break;
 
-		/* --- the following bits of info are set as pointers to data or functions --- */
+		/* the following bits of info are set as pointers to data or functions */
 		case CPUINFO_PTR_M6502_READINDEXED_CALLBACK:	m4510.rdmem_id = (read8_handler) info->f;	break;
 		case CPUINFO_PTR_M6502_WRITEINDEXED_CALLBACK:	m4510.wrmem_id = (write8_handler) info->f;	break;
 		case CPUINFO_PTR_M6510_PORTREAD:	m4510.port_read = (UINT8 (*)(void)) info->f;	break;
@@ -435,15 +423,11 @@ static void m4510_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void m4510_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(m4510);				break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 2;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -495,7 +479,7 @@ void m4510_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + M4510_MEM7:			info->i = m4510.mem[7];					break;
 		case CPUINFO_INT_M6510_PORT:					info->i = m4510_get_port();	break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = m4510_set_info;			break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = m4510_get_context;	break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = m4510_set_context;	break;
@@ -517,7 +501,7 @@ void m4510_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_M6510_PORTREAD:				info->f = (genf *) m4510.port_read;		break;
 		case CPUINFO_PTR_M6510_PORTWRITE:				info->f = (genf *) m4510.port_write;		break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "M4510"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "CBM Semiconductor Group CSG 65CE02"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.0beta"); break;

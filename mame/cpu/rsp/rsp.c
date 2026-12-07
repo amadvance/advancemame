@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde, Ryan Holtz
-/* Nintendo/SGI Reality Signal Processor emulator, written by Ville Linde. */
+/*
+ * Nintendo/SGI Reality Signal Processor emulator, written by Ville Linde.
+ */
 
 
 #include "cpuintrf.h"

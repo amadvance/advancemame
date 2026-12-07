@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* vidhrdw/mugsmash.c - see drivers/mugsmash.c for more info */
+/*
+ * See drivers/mugsmash.c for more info
+ */
 
 #include "driver.h"
 
@@ -14,22 +16,22 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 
 	/* Each Sprite takes 16 bytes, 5 used? */
 
-	/* ---- ----  xxxx xxxx  ---- ----  aaaa aaaa  ---- ----  NNNN NNNN  ---- ----  nnnn nnnn  ---- ----  yyyy yyyy (rest unused?) */
+	/* xxxx xxxx  ---- ----  aaaa aaaa  ---- ----  NNNN NNNN  ---- ----  nnnn nnnn  ---- ----  yyyy yyyy (rest unused?) */
 
-	/* x = xpos LSB
-       y = ypos LSB
-       N = tile number MSB
-       n = tile number LSB
-       a = attribute / extra
-            f?XY cccc
-
-        f = x-flip
-        ? = unknown, probably y-flip
-        X = xpos MSB
-        y = ypos MSB
-        c = colour
-
-    */
+	/*
+	 * x = xpos LSB
+	 * y = ypos LSB
+	 * N = tile number MSB
+	 * n = tile number LSB
+	 * a = attribute / extra
+	 *      f?XY cccc
+	 *
+	 *  f = x-flip
+	 *  ? = unknown, probably y-flip
+	 *  X = xpos MSB
+	 *  y = ypos MSB
+	 *  c = colour
+	 */
 
 	const UINT16 *source = mugs_spriteram;
 	const UINT16 *finish = source+0x2000;
@@ -70,11 +72,12 @@ static void get_mugsmash_tile_info1(int tile_index)
 
 	/* fF-- cccc  nnnn nnnn */
 
-	/* c = colour?
-       n = number?
-       F = flip-X
-       f = flip-Y
-    */
+	/*
+	 * c = colour?
+	 * n = number?
+	 * F = flip-X
+	 * f = flip-Y
+	 */
 
 	int tileno,colour,fx;
 
@@ -99,11 +102,12 @@ static void get_mugsmash_tile_info2(int tile_index)
 
 	/* fF-- cccc  nnnn nnnn */
 
-	/* c = colour?
-       n = number?
-       F = flip-X
-       f = flip-Y
-    */
+	/*
+	 * c = colour?
+	 * n = number?
+	 * F = flip-X
+	 * f = flip-Y
+	 */
 
 	int tileno,colour,fx;
 

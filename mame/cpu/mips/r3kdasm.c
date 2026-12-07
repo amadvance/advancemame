@@ -1,12 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    r3kdasm.c
-    Disassembler for the portable R3000 emulator.
-    Written by Aaron Giles
-
-***************************************************************************/
+/*
+ * Disassembler for the portable R3000 emulator.
+ * Written by Aaron Giles
+ */
 
 #include "cpuintrf.h"
 
@@ -78,16 +75,8 @@ static const char *ccreg[4][32] =
 };
 
 
-/***************************************************************************
-    MEMORY ACCESSORS
-***************************************************************************/
-
 #define ROPCODE(pc)		cpu_readop32(pc)
 
-
-/***************************************************************************
-    CODE CODE
-***************************************************************************/
 
 INLINE char *signed_16bit(INT16 val)
 {

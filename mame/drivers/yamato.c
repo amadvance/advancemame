@@ -1,58 +1,50 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
 /*
-
-    T.S. 17.12.2005:
-
-    Yamato:
-    -------
-     The bg gradient colors are read from two ROMs, in tables of 128
-     entries, 2 pixels wide each. A table is selected by three bits of
-     the output latch and by the screen flip.
-
-
- Top Roller:
- ----------
-     It's made by the same developers as Yamato and use
-     probably the same encrypted SEGA cpu as Yamato.
-
-     lives - $6155
-
-     TODO:
-
-       - few issues in cocktail mode
-
--------------------------------------------------------------------
-
-
- Top Roller
- Jaleco
-
- Hardware : Original Jaleco board no 8307-B/8307-A(redump)
-
- Main CPU : Encrypted Z80 (probably 315-5018)
- Sound : AY-3-8910
-
- ROMS CRC32 + positions :
-
- [9894374d]  d5
- [ef789f00]  f5
- [d45494ba]  h5
- [1cb48ea0]  k5
- [84139f46]  l5
- [e30c1dd8]  m5
- [904fffb6]  d3
- [94371cfb]  f3
- [8a8032a7]  h3
- [1e8914a6]  k3
- [b20a9fa2]  l3
- [7f989dc9]  p3
- [89327329]  a4 bottom board 89327329
- [7a945733]  c4 bottom board
- [b6fe97f2]  h4 bottom board  (previously dumped as bad [5f2c2a78] / [1d9e3325])
- [ce3afe26]  j4 bottom board
-
-*/
+ *    T.S. 17.12.2005:
+ *
+ *    Yamato:
+ *     The bg gradient colors are read from two ROMs, in tables of 128
+ *     entries, 2 pixels wide each. A table is selected by three bits of
+ *     the output latch and by the screen flip.
+ *
+ * Top Roller:
+ *     It's made by the same developers as Yamato and use
+ *     probably the same encrypted SEGA cpu as Yamato.
+ *
+ *     lives - $6155
+ *
+ *     TODO:
+ *
+ *       - few issues in cocktail mode
+ *
+ * Top Roller
+ * Jaleco
+ *
+ * Hardware : Original Jaleco board no 8307-B/8307-A(redump)
+ *
+ * Main CPU : Encrypted Z80 (probably 315-5018)
+ * Sound : AY-3-8910
+ *
+ * ROMS CRC32 + positions :
+ *
+ * [9894374d]  d5
+ * [ef789f00]  f5
+ * [d45494ba]  h5
+ * [1cb48ea0]  k5
+ * [84139f46]  l5
+ * [e30c1dd8]  m5
+ * [904fffb6]  d3
+ * [94371cfb]  f3
+ * [8a8032a7]  h3
+ * [1e8914a6]  k3
+ * [b20a9fa2]  l3
+ * [7f989dc9]  p3
+ * [89327329]  a4 bottom board 89327329
+ * [7a945733]  c4 bottom board
+ * [b6fe97f2]  h4 bottom board  (previously dumped as bad [5f2c2a78] / [1d9e3325])
+ * [ce3afe26]  j4 bottom board
+ */
 
 
 #include "driver.h"
@@ -200,10 +192,10 @@ static READ8_HANDLER( p1_r )
 	return p1;
 }
 
-/*
-    The coin B dip switches are not read from a port of their own: they are
-    wired to the two low bits of the player 1 and player 2 inputs.
-*/
+/**
+ * The coin B dip switches are not read from a port of their own: they are
+ * wired to the two low bits of the player 1 and player 2 inputs.
+ */
 static READ8_HANDLER( yamato_p1_r )
 {
 	return (readinputport(0) & 0xfc) | (readinputport(4) & 0x03);
@@ -214,10 +206,10 @@ static READ8_HANDLER( yamato_p2_r )
 	return (readinputport(1) & 0xfc) | ((readinputport(4) >> 2) & 0x03);
 }
 
-/*
-    Only the bits 3, 5 and 6 of the output latch are of interest, they select
-    the gradient bank. They are stored as a 3 bit value, bit 3 being the MSB.
-*/
+/**
+ * Only the bits 3, 5 and 6 of the output latch are of interest, they select
+ * the gradient bank. They are stored as a 3 bit value, bit 3 being the MSB.
+ */
 static WRITE8_HANDLER( yamato_gradient_w )
 {
 	static int latch;
@@ -260,7 +252,6 @@ static ADDRESS_MAP_START( yamato_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8800, 0x88ff) AM_WRITE(cclimber_bigsprite_videoram_w) AM_BASE(&cclimber_bsvideoram) AM_SIZE(&cclimber_bsvideoram_size)
 	AM_RANGE(0x8900, 0x8bff) AM_WRITE(MWA8_RAM)  /* not used, but initialized */
 	AM_RANGE(0x9000, 0x93ff) AM_WRITE(videoram_w) AM_BASE(&videoram) AM_SIZE(&videoram_size)
-//AM_RANGE(0x9400, 0x97ff) AM_WRITE(videoram_w) /* mirror address, used by Crazy Climber to draw windows */
 	/* 9800-9bff and 9c00-9fff share the same RAM, interleaved */
 	/* (9800-981f for scroll, 9c20-9c3f for color RAM, and so on) */
 	AM_RANGE(0x9800, 0x981f) AM_WRITE(MWA8_RAM) AM_BASE(&cclimber_column_scroll)
@@ -272,9 +263,11 @@ static ADDRESS_MAP_START( yamato_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xa001, 0xa001) AM_WRITE(flip_screen_x_w)
 	AM_RANGE(0xa002, 0xa002) AM_WRITE(flip_screen_y_w)
 	AM_RANGE(0xa003, 0xa007) AM_WRITE(yamato_gradient_w)
-//AM_RANGE(0xa004, 0xa004) AM_WRITE(cclimber_sample_trigger_w)
-//AM_RANGE(0xa800, 0xa800) AM_WRITE(cclimber_sample_rate_w)
-//AM_RANGE(0xb000, 0xb000) AM_WRITE(cclimber_sample_volume_w)
+/*
+ * AM_RANGE(0xa004, 0xa004) AM_WRITE(cclimber_sample_trigger_w)
+ * AM_RANGE(0xa800, 0xa800) AM_WRITE(cclimber_sample_rate_w)
+ * AM_RANGE(0xb000, 0xb000) AM_WRITE(cclimber_sample_volume_w)
+ */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( yamato_writeport, ADDRESS_SPACE_IO, 8 )
@@ -321,10 +314,10 @@ static WRITE8_HANDLER(rombank_w)
 	}
 }
 
-/*
-    The color RAM has no connection to address bit 5, so every two consecutive
-    rows share the same memory: a write to either row changes both of them.
-*/
+/**
+ * The color RAM has no connection to address bit 5, so every two consecutive
+ * rows share the same memory: a write to either row changes both of them.
+ */
 static WRITE8_HANDLER( toprollr_colorram_w )
 {
 	offset &= 0xffdf;
@@ -514,7 +507,7 @@ static gfx_layout charlayout =
 static gfx_layout bscharlayout =
 {
 	8,8,    /* 8*8 characters */
-	512,//256,    /* 256 characters */
+	512, /* 256, 256 characters */
 
 
 	2,      /* 2 bits per pixel */
@@ -786,12 +779,12 @@ ROM_START( toprollr )
 	ROM_LOAD( "12.p3",  0x0000, 0x2000, CRC(7f989dc9) SHA1(3b4d18cbb992872b3cf8f5eaf5381ed3a9468cc1) )
 
 	ROM_REGION( 0x01a0, REGION_PROMS, 0 )
-	ROM_LOAD( "prom.a1",  0x0000, 0x0020, CRC(7d626d6c) SHA1(7c7202d0ec5bf0381e7104eef53afa5fa4596a29) ) //00-07 big sprites
-	ROM_LOAD( "prom.p2",  0x0020, 0x0020, CRC(42e828fa) SHA1(81250b1f7c3956b3902324adbbaf3b5989e854ee) ) //08-0f sprites + fg (wrong?)
-	ROM_LOAD( "prom.r2",  0x0040, 0x0020, CRC(99b87eed) SHA1(06c3164d681fe4aff0338c0dad1a921f7fe7369d) ) //10-17 sprites
-	ROM_LOAD( "prom.p9",  0x0060, 0x0020, CRC(eb399c02) SHA1(bf3d6c6dd982cb54446cf8a010b7adb949514bdb) ) //18-1f bg
-	ROM_LOAD( "prom.n9",  0x0080, 0x0020, CRC(fb03ea99) SHA1(4dcef86106cef713dfcbd965072bfa8fe4b68e15) ) //20-27 bg
-	ROM_LOAD( "prom.s9",  0x00a0, 0x0100, CRC(abf4c5fb) SHA1(a953f14642d4b72328293b36bc3c65b13491ffff) ) //unknown prom (filled with 2 bit vals)
+	ROM_LOAD( "prom.a1",  0x0000, 0x0020, CRC(7d626d6c) SHA1(7c7202d0ec5bf0381e7104eef53afa5fa4596a29) ) /* 00-07 big sprites */
+	ROM_LOAD( "prom.p2",  0x0020, 0x0020, CRC(42e828fa) SHA1(81250b1f7c3956b3902324adbbaf3b5989e854ee) ) /* 08-0f sprites + fg (wrong?) */
+	ROM_LOAD( "prom.r2",  0x0040, 0x0020, CRC(99b87eed) SHA1(06c3164d681fe4aff0338c0dad1a921f7fe7369d) ) /* 10-17 sprites */
+	ROM_LOAD( "prom.p9",  0x0060, 0x0020, CRC(eb399c02) SHA1(bf3d6c6dd982cb54446cf8a010b7adb949514bdb) ) /* 18-1f bg */
+	ROM_LOAD( "prom.n9",  0x0080, 0x0020, CRC(fb03ea99) SHA1(4dcef86106cef713dfcbd965072bfa8fe4b68e15) ) /* 20-27 bg */
+	ROM_LOAD( "prom.s9",  0x00a0, 0x0100, CRC(abf4c5fb) SHA1(a953f14642d4b72328293b36bc3c65b13491ffff) ) /* unknown prom (filled with 2 bit vals) */
 
 ROM_END
 

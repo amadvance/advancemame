@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Graves, Angelo Salese, David Haywood, Tomasz Slanina
-/***************************************************************************
-
-    Denjin Makai video hardware (derived from D-Con)
-
-***************************************************************************/
+/*
+ * Denjin Makai video hardware (derived from D-Con)
+ */
 
 #include "driver.h"
 #include "includes/denjinmk.h"
@@ -16,12 +14,13 @@ UINT16 denjinmk_layer_disable;
 int denjinmk_sprite_xoffs,denjinmk_sprite_yoffs;
 static int denjinmk_has_extended_banking;
 static int denjinmk_has_extended_priority;
-/******************************************************************************/
 static UINT16 back_gfx_bank = 0,fore_gfx_bank = 0,mid_gfx_bank = 0;
 UINT8 grainbow_pri_n;
 
 
-/*xxx- --- ---- ---- banking*/
+/**
+ * xxx- --- ---- ---- banking
+ */
 void denjinmk_setgfxbank(UINT16 data)
 {
 	fore_gfx_bank = (data &0x2000) >> 1;/*???*/
@@ -109,7 +108,7 @@ static void get_fore_tile_info(int tile_index)	/* this is giving bad tiles... */
 	int tile=denjinmk_fore_data[tile_index];
 	int color=(tile>>12)&0xf;
 
-	/* denjinmk tile numbers / gfx set wrong, see screen after coin insertion*/
+	/* denjinmk tile numbers / gfx set wrong, see screen after coin insertion */
 	tile &= 0xfff;
 
 	SET_TILE_INFO(4,tile,color,0);
@@ -169,32 +168,28 @@ VIDEO_START( denjinmk )
 }
 
 
-/*************************************************************************
-
-    denjinmk Spriteram (similar to Dcon)
-    ---------------------
-
-    It has "big sprites" created by setting width or height >0. Tile
-    numbers are read consecutively.
-
-    +0   x....... ........  Sprite enable
-    +0   .x...... ........  Flip x
-    +0   ..x..... ........  Flip y ???
-    +0   ...xxx.. ........  Width: do this many tiles horizontally
-    +0   ......xx x.......  Height: do this many tiles vertically
-    +0   ........ .x......  Tile bank,used in Denjin Makai
-    +0   ........ ..xxxxxx  Color bank
-
-    +1   xx...... ........  Priority? (1=high?)
-    +1   ..xxxxxx xxxxxxxx  Tile number
-
-    +2   ----xxxx xxxxxxxx  X coordinate (signed)
-
-    +3   b------- --------  more tile banking used by Denjin Makai
-    +3   ----xxxx xxxxxxxx  Y coordinate (signed)
-
-*************************************************************************/
-
+/**
+ * Denjinmk Spriteram (similar to Dcon)
+ *
+ * It has "big sprites" created by setting width or height >0. Tile
+ * numbers are read consecutively.
+ *
+ * +0   x....... ........  Sprite enable
+ * +0   .x...... ........  Flip x
+ * +0   ..x..... ........  Flip y ???
+ * +0   ...xxx.. ........  Width: do this many tiles horizontally
+ * +0   ......xx x.......  Height: do this many tiles vertically
+ * +0   ........ .x......  Tile bank,used in Denjin Makai
+ * +0   ........ ..xxxxxx  Color bank
+ *
+ * +1   xx...... ........  Priority? (1=high?)
+ * +1   ..xxxxxx xxxxxxxx  Tile number
+ *
+ * +2   ----xxxx xxxxxxxx  X coordinate (signed)
+ *
+ * +3   b------- --------  more tile banking used by Denjin Makai
+ * +3   ----xxxx xxxxxxxx  Y coordinate (signed)
+ */
 static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {
 	int offs,fx,fy,x,y,color,sprite,cur_pri;
@@ -219,12 +214,12 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 			}
 
 			/**/
-			/* -4 behind bg? (mask sprites)*/
-			/* -32 behind mid*/
-			/* -256 behind tx*/
-			/* 0    above all*/
+			/* -4 behind bg? (mask sprites) */
+			/* -32 behind mid */
+			/* -256 behind tx */
+			/* 0    above all */
 
-			/* is the low bit REALLY priority?*/
+			/* is the low bit REALLY priority? */
 
 			switch (cur_pri)
 			{
@@ -273,8 +268,10 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 		y = spriteram16[offs+3];
 		x = spriteram16[offs+2];
 
-		/* heated barrel hardware seems to need 0x1ff with 0x100 sign bit for sprite warp,
-           this doesn't work on denjin makai as the visible area is larger */
+		/*
+		 * heated barrel hardware seems to need 0x1ff with 0x100 sign bit for sprite warp,
+		 * this doesn't work on denjin makai as the visible area is larger
+		 */
 		if (cliprect->max_x<(320-1))
 		{
 			x&=0x1ff;
@@ -376,7 +373,7 @@ VIDEO_UPDATE( denjinmk )
 	tilemap_set_scrolly( text_layer, 0,  0/*denjinmk_scrollram16[7]*/ );
 
 	fillbitmap(priority_bitmap,0,cliprect);
-	/* matches PCB recording for Denjin Makai, settable thru CRTC?*/
+	/* matches PCB recording for Denjin Makai, settable thru CRTC? */
 	fillbitmap(bitmap,0xff,cliprect);
 
 	if (!(denjinmk_layer_disable&0x0001)) tilemap_draw(bitmap,cliprect,background_layer,0,0);
@@ -385,5 +382,5 @@ VIDEO_UPDATE( denjinmk )
 	if (!(denjinmk_layer_disable&0x0008)) tilemap_draw(bitmap,cliprect,text_layer,0,2);
 
 	draw_sprites(bitmap,cliprect);
-/*	return 0;*/
+/* return 0; */
 }

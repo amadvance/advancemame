@@ -1,17 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    P&P Marketing Police Trainer hardware
-
-**************************************************************************/
-
-/*----------- defined in drivers/policetr.c -----------*/
+/*
+ * P&P Marketing Police Trainer hardware
+ */
 
 extern UINT32 *	policetr_rambase;
 
-
-/*----------- defined in vidhrdw/policetr.c -----------*/
 
 WRITE32_HANDLER( policetr_video_w );
 READ32_HANDLER( policetr_video_r );

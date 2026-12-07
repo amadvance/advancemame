@@ -1,18 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Mathis Rosenhauer
-/***************************************************************************
-
-    Cinematronics Cosmic Chasm hardware
-
-    driver by Mathis Rosenhauer
-
-    Games supported:
-        * Cosmic Chasm
-
-    Known bugs:
-        * none at this time
-
-***************************************************************************/
+/*
+ * Cinematronics Cosmic Chasm hardware
+ *
+ * driver by Mathis Rosenhauer
+ *
+ * Games supported:
+ *     * Cosmic Chasm
+ *
+ * Known bugs:
+ *     * none at this time
+ */
 
 #include "driver.h"
 #include "vidhrdw/vector.h"
@@ -22,12 +20,6 @@
 #include "sound/ay8910.h"
 #include "cpu/z80/z80daisy.h"
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x00ffff) AM_READ(MRA16_ROM)
@@ -49,12 +41,6 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Sound CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x0fff) AM_READ(MRA8_ROM)
@@ -84,12 +70,6 @@ static ADDRESS_MAP_START( sound_writeport, ADDRESS_SPACE_IO, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( cchasm )
 	PORT_START /* DSW */
@@ -139,24 +119,12 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Sound interfaces
- *
- *************************************/
-
 static struct CustomSound_interface custom_interface =
 {
 	cchasm_sh_start
 };
 
 
-
-/*************************************
- *
- *  CPU config
- *
- *************************************/
 
 static struct z80_irq_daisy_chain daisy_chain[] =
 {
@@ -165,12 +133,6 @@ static struct z80_irq_daisy_chain daisy_chain[] =
 };
 
 
-
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
 
 static MACHINE_DRIVER_START( cchasm )
 
@@ -209,12 +171,6 @@ static MACHINE_DRIVER_START( cchasm )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( cchasm )
 	ROM_REGION( 0x010000, REGION_CPU1, 0 )
@@ -264,12 +220,6 @@ ROM_END
 
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1983, cchasm,  0,      cchasm, cchasm, 0, ROT270, "Cinematronics / GCE", "Cosmic Chasm (set 1)", 0 )
 GAME( 1983, cchasm1, cchasm, cchasm, cchasm, 0, ROT270, "Cinematronics / GCE", "Cosmic Chasm (set 2)", 0 )

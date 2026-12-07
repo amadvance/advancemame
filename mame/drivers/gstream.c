@@ -1,12 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
 /*
-    G-Stream (c)2002 Oriental Soft Japan
-    X2222 (prototype) (c)2000 Oriental Soft
-
-    CPU:  E1-32XT
-    Sound: 2x AD-65 (OKIM6295 clone)
-*/
+ * G-Stream (c)2002 Oriental Soft Japan
+ * X2222 (prototype) (c)2000 Oriental Soft
+ *
+ * CPU:  E1-32XT
+ * Sound: 2x AD-65 (OKIM6295 clone)
+ */
 
 #include "driver.h"
 #include "sound/okim6295.h"

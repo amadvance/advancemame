@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -15,12 +11,6 @@
 static int layer_colorbase[3],sprite_colorbase;
 
 
-
-/***************************************************************************
-
-  Callbacks for the K052109
-
-***************************************************************************/
 
 static void mainevt_tile_callback(int layer,int bank,int *code,int *color)
 {
@@ -42,12 +32,6 @@ static void dv_tile_callback(int layer,int bank,int *code,int *color)
 }
 
 
-/***************************************************************************
-
-  Callbacks for the K051960
-
-***************************************************************************/
-
 static void mainevt_sprite_callback(int *code,int *color,int *priority_mask,int *shadow)
 {
 	/* bit 5 = priority over layer B (has precedence) */
@@ -66,8 +50,6 @@ static void dv_sprite_callback(int *code,int *color,int *priority,int *shadow)
 	*color = sprite_colorbase + (*color & 0x07);
 }
 
-
-/*****************************************************************************/
 
 VIDEO_START( mainevt )
 {
@@ -98,8 +80,6 @@ VIDEO_START( dv )
 
 	return 0;
 }
-
-/*****************************************************************************/
 
 VIDEO_UPDATE( mainevt )
 {

@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari Jaguar object processor
-
-****************************************************************************/
+/*
+ * Atari Jaguar object processor
+ */
 
 #ifndef INCLUDE_OBJECT_PROCESSOR
 #error jagobj.c is not directly compilable!
@@ -19,12 +17,6 @@ static UINT16 *clutbase;
 static UINT8 *blend_y, *blend_cc;
 
 
-
-/*************************************
- *
- *  Object processor init
- *
- *************************************/
 
 int jagobj_init(void)
 {
@@ -63,22 +55,10 @@ int jagobj_init(void)
 
 
 
-/*************************************
- *
- *  Blending function
- *
- *************************************/
-
 #define BLEND(dst, src)		\
 	(dst) = (blend_cc[((dst) & 0xff00) | (((src) >> 8) & 0xff)] << 8) | blend_y[(((dst) & 0xff) << 8) | ((src) & 0xff)];
 
 
-
-/*************************************
- *
- *  4bpp bitmap renderers
- *
- *************************************/
 
 INLINE void bitmap_4_draw(INT32 firstpix, INT32 iwidth, UINT32 *src, INT32 xpos, UINT8 flags, INT32 dxpos)
 {
@@ -240,12 +220,6 @@ static void (*bitmap4[8])(INT32, INT32, UINT32 *, INT32) =
 
 
 
-/*************************************
- *
- *  8bpp bitmap renderers
- *
- *************************************/
-
 INLINE void bitmap_8_draw(INT32 firstpix, INT32 iwidth, UINT32 *src, INT32 xpos, UINT8 flags, INT32 dxpos)
 {
 	if (firstpix & 3)
@@ -370,12 +344,6 @@ static void (*bitmap8[8])(INT32, INT32, UINT32 *, INT32) =
 
 
 
-/*************************************
- *
- *  16bpp bitmap renderers
- *
- *************************************/
-
 INLINE void bitmap_16_draw(INT32 firstpix, INT32 iwidth, UINT32 *src, INT32 xpos, UINT8 flags, INT32 dxpos)
 {
 	if (firstpix & 1)
@@ -486,12 +454,6 @@ INLINE UINT8 lookup_pixel(const UINT32 *src, int i, int pitch, int depth)
 }
 
 
-
-/*************************************
- *
- *  Standard bitmap processor
- *
- *************************************/
 
 static UINT32 *process_bitmap(UINT32 *objdata, int vc, int logit)
 {
@@ -660,12 +622,6 @@ static UINT32 *process_bitmap(UINT32 *objdata, int vc, int logit)
 
 
 
-/*************************************
- *
- *  Scaled bitmap object processor
- *
- *************************************/
-
 static UINT32 *process_scaled_bitmap(UINT32 *objdata, int vc, int logit)
 {
 	/* extract data */
@@ -833,12 +789,6 @@ static UINT32 *process_scaled_bitmap(UINT32 *objdata, int vc, int logit)
 
 
 
-/*************************************
- *
- *  Brach object processor
- *
- *************************************/
-
 static UINT32 *process_branch(UINT32 *objdata, int vc, int logit)
 {
 	UINT32 upper = objdata[0];
@@ -898,12 +848,9 @@ static UINT32 *process_branch(UINT32 *objdata, int vc, int logit)
 
 
 
-/*************************************
- *
- *  Process object list
- *
- *************************************/
-
+/**
+ * Process object list
+ */
 static void process_object_list(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	UINT32 *objdata;

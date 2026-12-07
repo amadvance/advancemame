@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/*************************************************************************
-
-    Atari Subs hardware
-
-*************************************************************************/
+/*
+ * Atari Subs hardware
+ */
 
 #include "sound/discrete.h"
 
@@ -18,8 +16,6 @@
 #define SUBS_NOISE_RESET		NODE_07
 
 
-/*----------- defined in machine/subs.c -----------*/
-
 MACHINE_RESET( subs );
 INTERRUPT_GEN( subs_interrupt );
 WRITE8_HANDLER( subs_steer_reset_w );
@@ -30,8 +26,6 @@ WRITE8_HANDLER( subs_lamp1_w );
 WRITE8_HANDLER( subs_lamp2_w );
 
 
-/*----------- defined in sndhrdw/subs.c -----------*/
-
 WRITE8_HANDLER( subs_noise_reset_w );
 WRITE8_HANDLER( subs_sonar2_w );
 WRITE8_HANDLER( subs_sonar1_w );
@@ -40,8 +34,6 @@ WRITE8_HANDLER( subs_explode_w );
 
 extern struct discrete_sound_block subs_discrete_interface[];
 
-
-/*----------- defined in vidhrdw/subs.c -----------*/
 
 VIDEO_UPDATE( subs );
 

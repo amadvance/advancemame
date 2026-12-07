@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-	wavfile.c
-
-	Format code for wave (*.wav) files
-
-*********************************************************************/
+/*
+ * Format code for wave (*.wav) files
+ */
 
 #include <stdio.h>
 #include <assert.h>
@@ -237,16 +233,15 @@ struct CassetteFormat wavfile_format =
 
 
 
-/*********************************************************************
-	wavfile_testload()
-
-	This is a hokey function used to test the cassette wave loading
-	system, specifically to test that when one loads a WAV file image
-	that the resulting info queried will be the same data in the WAV.
-
-	This code has already identified some rounding errors
-*********************************************************************/
-
+/**
+ * wavfile_testload()
+ *
+ * This is a hokey function used to test the cassette wave loading
+ * system, specifically to test that when one loads a WAV file image
+ * that the resulting info queried will be the same data in the WAV.
+ *
+ * This code has already identified some rounding errors
+ */
 void wavfile_testload(const char *fname)
 {
 	cassette_image *cassette;

@@ -1,9 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol
 /*
-** msx.h : part of MSX emulation.
-**
-*/
+ * * msx.h : part of MSX emulation.
+ */
 
 #define MSX_MAX_CARTS	(2)
 

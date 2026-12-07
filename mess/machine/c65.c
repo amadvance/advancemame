@@ -1,11 +1,11 @@
 // license:LGPL-2.1+
 // copyright-holders:Angelo Salese
-/***************************************************************************
-	commodore c65 home computer
-	peter.trauner@jk.uni-linz.ac.at
-    documention
-     www.funet.fi
- ***************************************************************************/
+/*
+ * commodore c65 home computer
+ * peter.trauner@jk.uni-linz.ac.at
+ * documention
+ *  www.funet.fi
+ */
 
 #include <ctype.h>
 #include "driver.h"
@@ -26,17 +26,19 @@ static int c65_charset_select=0;
 
 static int c64mode=0;
 
-/*UINT8 *c65_basic; */
-/*UINT8 *c65_kernal; */
+/* UINT8 *c65_basic; */
+/* UINT8 *c65_kernal; */
 UINT8 *c65_chargen;
-/*UINT8 *c65_dos; */
-/*UINT8 *c65_monitor; */
+/* UINT8 *c65_dos; */
+/* UINT8 *c65_monitor; */
 UINT8 *c65_interface;
-/*UINT8 *c65_graphics; */
+/* UINT8 *c65_graphics; */
 
 /* processor has only 1 mega address space !? */
 /* and system 8 megabyte */
-/* dma controller and bankswitch hardware ?*/
+/**
+ * Dma controller and bankswitch hardware ?
+ */
 static READ8_HANDLER(c65_read_mem)
 {
 	UINT8 result;
@@ -59,31 +61,32 @@ static struct {
 	int version;
 	UINT8 data[4];
 } dma;
-/* dma chip at 0xd700
-  used:
-   writing banknumber to offset 2
-   writing hibyte to offset 1
-   writing lobyte to offset 0
-    cpu holded, dma transfer (data at address) executed, cpu activated
-
-  command data:
-   0 command (0 copy, 3 fill)
-   1,2 length
-   3,4,5 source
-   6,7,8 dest
-   9 subcommand
-   10 mod
-
-   version 1:
-   seldom copy (overlapping) from 0x402002 to 0x402008
-   (making place for new line in basic area)
-   for whats this bit 0x400000, or is this really the address?
-   maybe means add counter to address for access,
-   so allowing up or down copies, and reordering copies
-
-   version 2:
-   cmd 0x30 used for this
-*/
+/**
+ * Dma chip at 0xd700
+ * used:
+ *  writing banknumber to offset 2
+ *  writing hibyte to offset 1
+ *  writing lobyte to offset 0
+ *   cpu holded, dma transfer (data at address) executed, cpu activated
+ *
+ * command data:
+ *  0 command (0 copy, 3 fill)
+ *  1,2 length
+ *  3,4,5 source
+ *  6,7,8 dest
+ *  9 subcommand
+ *  10 mod
+ *
+ *  version 1:
+ *  seldom copy (overlapping) from 0x402002 to 0x402008
+ *  (making place for new line in basic area)
+ *  for whats this bit 0x400000, or is this really the address?
+ *  maybe means add counter to address for access,
+ *  so allowing up or down copies, and reordering copies
+ *
+ *  version 2:
+ *  cmd 0x30 used for this
+ */
 static void c65_dma_port_w(int offset, int value)
 {
 	static int dump=0;
@@ -198,93 +201,90 @@ static int c65_6511_port_r(int offset)
 	return data;
 }
 
-/* one docu states custom 4191 disk controller
- (for 2 1MB MFM disk drives, 1 internal, the other extern (optional) 1565
- with integrated 512 byte buffer
-
- 0->0 reset ?
-
- 0->1, 0->0, wait until 2 positiv, 1->0 ???
-
- 0->0, 0 not 0 means no drive ???, other system entries
-
-
- reg 0 write/read
-  0,1 written
-  bit 1 set
-  bit 2 set
-  bit 3 set
-  bit 4 set
-
-
- reg 0 read
-  bit 0
-  bit 1
-  bit 2
-  0..2 ->$1d4
-
- reg 1 write
-  $01 written
-  $18 written
-  $46 written
-  $80 written
-  $a1 written
-  $01 written, dec
-  $10 written
-
- reg 2 read/write?(lsr)
-  bit 2
-  bit 4
-  bit 5 busy waiting until zero, then reading reg 7
-  bit 6 operation not activ flag!? or set overflow pin used
-  bit 7 busy flag?
-
- reg 3 read/write?(rcr)
-  bit 1
-  bit 3
-  bit 7 busy flag?
-
- reg 4
-  track??
-  0 written
-  read -> $1d2
-  cmp #$50
-  bcs
-
-
- reg 5
-  sector ??
-  1 written
-  read -> $1d3
-  cmp #$b bcc
-
-
- reg 6
-  head ??
-  0 written
-  read -> $1d1
-  cmp #2 bcc
-
- reg 7 read
-  #4e written
-  12 times 0, a1 a1 a1 fe  written
-
- reg 8 read
-  #ff written
-  16 times #ff written
-
- reg 9
-  #60 written
-
-might use the set overflow input
-
-$21a6c 9a6c format
-$21c97 9c97 write operation
-$21ca0 9ca0 get byte?
-$21cab 9cab read reg 7
-$21caf 9caf write reg 7
-$21cb3
-*/
+/*
+ * one docu states custom 4191 disk controller
+ *  (for 2 1MB MFM disk drives, 1 internal, the other extern (optional) 1565
+ *  with integrated 512 byte buffer
+ *
+ *  0->0 reset ?
+ *
+ *  0->1, 0->0, wait until 2 positiv, 1->0 ???
+ *
+ *  0->0, 0 not 0 means no drive ???, other system entries
+ *
+ *  reg 0 write/read
+ *   0,1 written
+ *   bit 1 set
+ *   bit 2 set
+ *   bit 3 set
+ *   bit 4 set
+ *
+ *  reg 0 read
+ *   bit 0
+ *   bit 1
+ *   bit 2
+ *   0..2 ->$1d4
+ *
+ *  reg 1 write
+ *   $01 written
+ *   $18 written
+ *   $46 written
+ *   $80 written
+ *   $a1 written
+ *   $01 written, dec
+ *   $10 written
+ *
+ *  reg 2 read/write?(lsr)
+ *   bit 2
+ *   bit 4
+ *   bit 5 busy waiting until zero, then reading reg 7
+ *   bit 6 operation not activ flag!? or set overflow pin used
+ *   bit 7 busy flag?
+ *
+ *  reg 3 read/write?(rcr)
+ *   bit 1
+ *   bit 3
+ *   bit 7 busy flag?
+ *
+ *  reg 4
+ *   track??
+ *   0 written
+ *   read -> $1d2
+ *   cmp #$50
+ *   bcs
+ *
+ *  reg 5
+ *   sector ??
+ *   1 written
+ *   read -> $1d3
+ *   cmp #$b bcc
+ *
+ *  reg 6
+ *   head ??
+ *   0 written
+ *   read -> $1d1
+ *   cmp #2 bcc
+ *
+ *  reg 7 read
+ *   #4e written
+ *   12 times 0, a1 a1 a1 fe  written
+ *
+ *  reg 8 read
+ *   #ff written
+ *   16 times #ff written
+ *
+ *  reg 9
+ *   #60 written
+ *
+ * might use the set overflow input
+ *
+ * $21a6c 9a6c format
+ * $21c97 9c97 write operation
+ * $21ca0 9ca0 get byte?
+ * $21cab 9cab read reg 7
+ * $21caf 9caf write reg 7
+ * $21cb3
+ */
 static struct {
 	int state;
 
@@ -319,25 +319,25 @@ static void c65_fdc_w(int offset, int data)
 	case 1:
 		c65_fdc.reg[1]=data;
 		switch (data&0xf9) {
-		case 0x20: // wait for motor spin up
+		case 0x20: /* wait for motor spin up */
 			c65_fdc.status&=~(FDC_IRQ|FDC_LOST|FDC_CRC|FDC_RNF);
 			c65_fdc.status|=FDC_BUSY;
 			c65_fdc.time=timer_get_time();
 			c65_fdc.state=FDC_CMD_MOTOR_SPIN_UP;
 			break;
-		case 0: // cancel
+		case 0: /* cancel */
 			c65_fdc.status&=~(FDC_BUSY);
 			c65_fdc.state=0;
 			break;
-		case 0x80: // buffered write
-		case 0x40: // buffered read
-		case 0x81: // unbuffered write
-		case 0x41: // unbuffered read
-		case 0x30:case 0x31: // step
+		case 0x80: /* buffered write */
+		case 0x40: /* buffered read */
+		case 0x81: /* unbuffered write */
+		case 0x41: /* unbuffered read */
+		case 0x30:case 0x31: /* step */
 			break;
 		}
 		break;
-	case 2: case 3: // read only
+	case 2: case 3: /* read only */
 		break;
 	case 4:
 		c65_fdc.reg[offset&0xf]=data;
@@ -396,21 +396,22 @@ static int c65_fdc_r(int offset)
 	return data;
 }
 
-/* version 1 ramcheck
-   write 0:0
-   read write read write 80000,90000,f0000
-   write 0:8
-   read write read write 80000,90000,f0000
-
-   version 2 ramcheck???
-   read 0:
-   write 0:0
-   read 0:
-   first read and second read bit 0x80 set --> nothing
-   write 0:0
-   read 0
-   write 0:ff
-*/
+/*
+ * version 1 ramcheck
+ * write 0:0
+ * read write read write 80000,90000,f0000
+ * write 0:8
+ * read write read write 80000,90000,f0000
+ *
+ * version 2 ramcheck???
+ * read 0:
+ * write 0:0
+ * read 0:
+ * first read and second read bit 0x80 set --> nothing
+ * write 0:0
+ * read 0
+ * write 0:ff
+ */
 static struct {
 	UINT8 reg;
 } expansion_ram = {0};
@@ -455,7 +456,7 @@ static WRITE8_HANDLER ( c65_write_io )
 			c65_fdc_w(offset&0x1f,data);
 		} else {
 			c65_ram_expansion_w(offset&0x1f, data);
-			/*ram expansion crtl optional */
+			/* ram expansion crtl optional */
 		}
 		break;
 	case 0x100:case 0x200: case 0x300:
@@ -507,7 +508,7 @@ static READ8_HANDLER ( c65_read_io )
 			return c65_fdc_r(offset&0x1f);
 		} else {
 			return c65_ram_expansion_r(offset&0x1f);
-			/*return; ram expansion crtl optional */
+			/* return; ram expansion crtl optional */
 		}
 		break;
 	case 0x100:case 0x200: case 0x300:
@@ -549,15 +550,17 @@ static READ8_HANDLER ( c65_read_io_dc00 )
 
 
 /*
-d02f:
- init a5 96 written (seems to be switch to c65 or vic3 mode)
- go64 0 written
-*/
+ * d02f:
+ *  init a5 96 written (seems to be switch to c65 or vic3 mode)
+ *  go64 0 written
+ */
 static int c65_io_on=0, c65_io_dc00_on=0;
 
-/* bit 1 external sync enable (genlock)
-   bit 2 palette enable
-   bit 6 vic3 c65 character set */
+/**
+ * Bit 1 external sync enable (genlock)
+ * bit 2 palette enable
+ * bit 6 vic3 c65 character set
+ */
 static void c65_bankswitch_interface(int value)
 {
 	static int old=0;
@@ -704,8 +707,8 @@ void c65_colorram_write (int offset, int value)
 	c64_colorram[offset & 0x7ff] = value | 0xf0;
 }
 
-/*
- * only 14 address lines
+/**
+ * Only 14 address lines
  * a15 and a14 portlines
  * 0x1000-0x1fff, 0x9000-0x9fff char rom
  */

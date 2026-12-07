@@ -1,23 +1,21 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese, David Haywood
-/*******************************************************************************************
-
-Best League (c) 1993
-
-A Big Striker Italian bootleg (made by Playmark?) running on a different hardware, and with
-Italian Serie A teams instead of the national teams.
-
-driver by David Haywood & Angelo Salese
-
-Changes 29/03/2005 - Pierpaolo Prazzoli
-- Fixed tilemaps and sprites offset
-- Fixed visible area
-- Fixed dip-switches
-- Added oki banking
-- Added sprites wraparound
-- Added sprites color masking
-
-*******************************************************************************************/
+/*
+ * Best League (c) 1993
+ *
+ * A Big Striker Italian bootleg (made by Playmark?) running on a different hardware, and with
+ * Italian Serie A teams instead of the national teams.
+ *
+ * driver by David Haywood & Angelo Salese
+ *
+ * Changes 29/03/2005 - Pierpaolo Prazzoli
+ * - Fixed tilemaps and sprites offset
+ * - Fixed visible area
+ * - Fixed dip-switches
+ * - Added oki banking
+ * - Added sprites wraparound
+ * - Added sprites color masking
+ */
 
 #include "driver.h"
 #include "sound/okim6295.h"
@@ -86,19 +84,15 @@ VIDEO_START(bestleag)
 	return 0;
 }
 
-/*
-Note: sprite chip is different than the other Big Striker sets and they
-      include several similiarities with other Playmark games (including
-      the sprite end code and the data being offset (i.e. spriteram starting from 0x16/2))
-*/
+/**
+ * Note: sprite chip is different than the other Big Striker sets and they
+ *       include several similiarities with other Playmark games (including
+ *       the sprite end code and the data being offset (i.e. spriteram starting from 0x16/2))
+ */
 static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 
-	/*
-
-    Sprites are the same to sslam, but using 16x16 sprites instead of 8x8
-
-    */
+	/* Sprites are the same to sslam, but using 16x16 sprites instead of 8x8 */
 
 	int offs;
 
@@ -192,7 +186,7 @@ static WRITE16_HANDLER( oki_bank_w )
 
 static ADDRESS_MAP_START( bestleag_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_ROM
-	AM_RANGE(0x0d2000, 0x0d3fff) AM_NOP // left over from the original game (only read / written in memory test)
+	AM_RANGE(0x0d2000, 0x0d3fff) AM_NOP /* left over from the original game (only read / written in memory test) */
 	AM_RANGE(0x0e0000, 0x0e3fff) AM_RAM AM_WRITE(bestleag_bgram_w) AM_BASE(&bestleag_bgram)
 	AM_RANGE(0x0e8000, 0x0ebfff) AM_RAM AM_WRITE(bestleag_fgram_w) AM_BASE(&bestleag_fgram)
 	AM_RANGE(0x0f0000, 0x0f3fff) AM_RAM AM_WRITE(bestleag_txram_w) AM_BASE(&bestleag_txram)
@@ -249,7 +243,7 @@ INPUT_PORTS_START( bestleag )
 	PORT_DIPSETTING(    0x0c, DEF_STR( 1C_4C ) )
 	PORT_DIPSETTING(    0x0b, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0x0a, DEF_STR( 1C_6C ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( Free_Play ) )	// also set "Coin B" to "Free Play"
+	PORT_DIPSETTING(    0x00, DEF_STR( Free_Play ) )	/* also set "Coin B" to "Free Play" */
 	/* 0x01 to 0x05 gives 2C_3C */
 	PORT_DIPNAME( 0xf0, 0xf0, DEF_STR( Coin_B ) )
 	PORT_DIPSETTING(    0x70, DEF_STR( 4C_1C ) )
@@ -262,11 +256,11 @@ INPUT_PORTS_START( bestleag )
 	PORT_DIPSETTING(    0xc0, DEF_STR( 1C_4C ) )
 	PORT_DIPSETTING(    0xb0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( Free_Play ) )	// also set "Coin A" to "Free Play"
+	PORT_DIPSETTING(    0x00, DEF_STR( Free_Play ) )	/* also set "Coin A" to "Free Play" */
 	/* 0x10 to 0x50 gives 2C_3C */
 
 	PORT_START	/* DSW1 */
-	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Flip_Screen ) ) // Doesn't work ?
+	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Flip_Screen ) ) /* Doesn't work ? */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x06, 0x06, DEF_STR( Difficulty ) )
@@ -275,10 +269,10 @@ INPUT_PORTS_START( bestleag )
 	PORT_DIPSETTING(    0x04, DEF_STR( Hard ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )
 	PORT_DIPNAME( 0x18, 0x18, "Timer Speed" )
-	PORT_DIPSETTING(    0x08, "Slow" )				// 65
-	PORT_DIPSETTING(    0x18, DEF_STR( Normal ) )	// 50
-	PORT_DIPSETTING(    0x10, "Fast" )				// 35
-	PORT_DIPSETTING(    0x00, "Fastest" )			// 25
+	PORT_DIPSETTING(    0x08, "Slow" )				/* 65 */
+	PORT_DIPSETTING(    0x18, DEF_STR( Normal ) )	/* 50 */
+	PORT_DIPSETTING(    0x10, "Fast" )				/* 35 */
+	PORT_DIPSETTING(    0x00, "Fastest" )			/* 25 */
 	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( On ) )

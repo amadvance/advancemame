@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari Audio Board II Interface
-
-****************************************************************************/
+/*
+ * Atari Audio Board II Interface
+ */
 
 #include "driver.h"
 #include "machine/atarigen.h"

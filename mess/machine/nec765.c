@@ -1,26 +1,22 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert
-/***************************************************************************
-
-	machine/nec765.c
-
-	Functions to emulate a NEC765/Intel 8272 compatible floppy disk controller
-
-	Code by Kevin Thacker.
-
-	TODO:
-
-    - overrun condition
-	- Scan Commands
-	- crc error in id field and crc error in data field errors
-	- disc not present, and no sectors on track for data, deleted data, write, write deleted,
-		read a track etc
-        - end of cylinder condition - almost working, needs fixing  with
-                PCW and PC drivers
-	- resolve "ready" state stuff (ready state when reset for PC, ready state change while processing command AND
-	while idle)
-
-***************************************************************************/
+/*
+ * Functions to emulate a NEC765/Intel 8272 compatible floppy disk controller
+ *
+ * Code by Kevin Thacker.
+ *
+ * TODO:
+ *
+ * - overrun condition
+ * - Scan Commands
+ * - crc error in id field and crc error in data field errors
+ * - disc not present, and no sectors on track for data, deleted data, write, write deleted,
+ *     read a track etc
+ *     - end of cylinder condition - almost working, needs fixing  with
+ *             PCW and PC drivers
+ * - resolve "ready" state stuff (ready state when reset for PC, ready state change while processing command AND
+ * while idle)
+ */
 
 #include "driver.h"
 #include "machine/nec765.h"
@@ -49,7 +45,7 @@ typedef enum
 #define NEC765_INT	0x02
 /* data rate for floppy discs (MFM data) */
 #define NEC765_DATA_RATE	32
-/* state of nec765 terminal count input*/
+/* state of nec765 terminal count input */
 #define NEC765_TC	0x04
 
 #define NEC765_DMA_MODE 0x08
@@ -102,7 +98,7 @@ typedef struct nec765
 
 	unsigned int	ncn;
 
-//	unsigned int    nec765_id_index;
+/* unsigned int    nec765_id_index; */
 	char *execution_phase_data;
 	unsigned int	nec765_flags;
 
@@ -164,7 +160,9 @@ static void nec765_setup_drive_and_side(void)
 }
 
 
-/* setup status register 0 based on data in status register 1 and 2 */
+/**
+ * Setup status register 0 based on data in status register 1 and 2
+ */
 static void nec765_setup_st0(void)
 {
 	/* clear completition status bits, drive bits and side bits */
@@ -205,39 +203,49 @@ static void nec765_seek_complete(void)
 	/* tested on Amstrad CPC */
 
 	/* if a seek is done without drive connected: */
-	/*  abnormal termination of command,
-		seek complete, 
-		not ready
-	*/
+	/*
+	 * abnormal termination of command,
+	 * seek complete,
+	 * not ready
+	 */
 
 	/* if a seek is done with drive connected, but disc missing: */
-	/* abnormal termination of command,
-		seek complete,
-		not ready */
+	/*
+	 * abnormal termination of command,
+	 *  seek complete,
+	 *  not ready
+	 */
 
 	/* if a seek is done with drive connected and disc in drive */
 	/* seek complete */
 
 
-	/* On the PC however, it appears that recalibrates and seeks can be performed without
-	a disc in the drive. */
+	/*
+	 * On the PC however, it appears that recalibrates and seeks can be performed without
+	 * a disc in the drive.
+	 */
 
 	/* Therefore, the above output is dependant on the state of the drive */
 
-	/* In the Amstrad CPC, the drive select is provided by the NEC765. A single port is also
-	assigned for setting the drive motor state. The motor state controls the motor of the selected
-	drive */
+	/*
+	 * In the Amstrad CPC, the drive select is provided by the NEC765. A single port is also
+	 * assigned for setting the drive motor state. The motor state controls the motor of the selected
+	 * drive
+	 */
 
-	/* On the PC the drive can be selected with the DIGITAL OUTPUT REGISTER, and the motor of each
-	of the 4 possible drives is also settable using the same register */
+	/*
+	 * On the PC the drive can be selected with the DIGITAL OUTPUT REGISTER, and the motor of each
+	 * of the 4 possible drives is also settable using the same register
+	 */
 
 	/* Assumption for PC: (NOT TESTED - NEEDS VERIFICATION) */
 
 	/* If a seek is done without drive connected: */
-	/* abnormal termination of command,
-		seek complete,
-		fault
-		*/
+	/*
+	 * abnormal termination of command,
+	 *  seek complete,
+	 *  fault
+	 */
 
 	/* if a seek is done with drive connected, but disc missing: */
 	/* seek complete */
@@ -245,15 +253,16 @@ static void nec765_seek_complete(void)
 	/* if a seek is done with drive connected and disc in drive: */
 	/* seek complete */
 
-	/* On Amstrad CPC:
-		If drive not connected, or drive connected but disc not in drive, not ready! 
-		If drive connected and drive motor on, ready!
-	   On PC:
-	    Drive is always ready!
-
-		In 37c78 docs, the ready bits of the nec765 are marked as unused.
-		This indicates it is always ready!!!!!
-	*/
+	/*
+	 * On Amstrad CPC:
+	 *  If drive not connected, or drive connected but disc not in drive, not ready!
+	 *  If drive connected and drive motor on, ready!
+	 * On PC:
+	 *  Drive is always ready!
+	 *
+	 *  In 37c78 docs, the ready bits of the nec765 are marked as unused.
+	 *  This indicates it is always ready!!!!!
+	 */
 
 	mess_image *img = current_image();
 
@@ -364,8 +373,10 @@ static void nec765_timer_callback(int param)
 	}
 	else if (fdc.timer_type == 4)
 	{
-		/* if in dma mode, a int is not generated per byte. If not in  DMA mode
-		a int is generated per byte */
+		/*
+		 * if in dma mode, a int is not generated per byte. If not in  DMA mode
+		 * a int is generated per byte
+		 */
 		if (fdc.nec765_flags & NEC765_DMA_MODE)
 		{
 			nec765_set_dma_drq(1);
@@ -383,12 +394,12 @@ static void nec765_timer_callback(int param)
 	}
 }
 
-/* after (32-27) the DRQ is set, then 27 us later, the int is set.
-I don't know if this is correct, but it is required for the PCW driver.
-In this driver, the first NMI calls the handler function, furthur NMI's are
-effectively disabled by reading the data before the NMI int can be set.
-*/
-
+/**
+ * After (32-27) the DRQ is set, then 27 us later, the int is set.
+ * I don't know if this is correct, but it is required for the PCW driver.
+ * In this driver, the first NMI calls the handler function, furthur NMI's are
+ * effectively disabled by reading the data before the NMI int can be set.
+ */
 static void nec765_setup_timed_generic(int timer_type, double duration)
 {
 	fdc.timer_type = timer_type;
@@ -404,21 +415,27 @@ static void nec765_setup_timed_generic(int timer_type, double duration)
 	}
 }
 
-/* setup data request */
+/**
+ * Setup data request
+ */
 static void nec765_setup_timed_data_request(int bytes)
 {
 	/* setup timer to trigger in NEC765_DATA_RATE us */
 	nec765_setup_timed_generic(0, TIME_IN_USEC(32-27)	/*NEC765_DATA_RATE)*bytes*/);		
 }
 
-/* setup result data request */
+/**
+ * Setup result data request
+ */
 static void nec765_setup_timed_result_data_request(void)
 {
 	nec765_setup_timed_generic(2, TIME_IN_USEC(NEC765_DATA_RATE)*2);
 }
 
 
-/* sets up a timer to issue a seek complete in signed_tracks time */
+/**
+ * Sets up a timer to issue a seek complete in signed_tracks time
+ */
 static void nec765_setup_timed_int(int signed_tracks)
 {
 	/* setup timer to signal after seek time is complete */
@@ -576,7 +593,9 @@ void nec765_idle(void)
 
 
 
-/* change flags */
+/**
+ * Change flags
+ */
 static void nec765_change_flags(unsigned int flags, unsigned int mask)
 {
 	unsigned int new_flags;
@@ -601,7 +620,9 @@ static void nec765_change_flags(unsigned int flags, unsigned int mask)
 
 
 
-/* set int output */
+/**
+ * Set int output
+ */
 static void nec765_set_int(int state)
 {
 	if (LOG_INTERRUPT)
@@ -611,7 +632,9 @@ static void nec765_set_int(int state)
 
 
 
-/* set dma request output */
+/**
+ * Set dma request output
+ */
 static void nec765_set_dma_drq(int state)
 {
 	nec765_change_flags(state ? NEC765_DMA_DRQ : 0, NEC765_DMA_DRQ);
@@ -621,32 +644,29 @@ static void nec765_set_dma_drq(int state)
 
 /* Drive ready */
 
-/* 
-
-A drive will report ready if:
-- drive is selected
-- disc is in the drive
-- disk is rotating at a constant speed (normally 300rpm)
-
-On more modern PCs, a ready signal is not provided by the drive.
-This signal is not used in the PC design and was eliminated to save costs 
-If you look at the datasheets for the modern NEC765 variants, you will see the Ready
-signal is not mentioned.
-
-On the original NEC765A, ready signal is required, and some commands will fail if the drive
-is not ready.
-
-
-
-
-*/
+/*
+ * A drive will report ready if:
+ * - drive is selected
+ * - disc is in the drive
+ * - disk is rotating at a constant speed (normally 300rpm)
+ *
+ * On more modern PCs, a ready signal is not provided by the drive.
+ * This signal is not used in the PC design and was eliminated to save costs
+ * If you look at the datasheets for the modern NEC765 variants, you will see the Ready
+ * signal is not mentioned.
+ *
+ * On the original NEC765A, ready signal is required, and some commands will fail if the drive
+ * is not ready.
+ */
 
 
 
 
 /* done when ready state of drive changes */
-/* this ignores if command is active, in which case command should terminate immediatly
-with error */
+/**
+ * This ignores if command is active, in which case command should terminate immediatly
+ * with error
+ */
 static void nec765_set_ready_change_callback(mess_image *img, int state)
 {
 	int drive = image_index_in_device(img);
@@ -691,7 +711,9 @@ void nec765_init(const nec765_interface *iface, NEC765_VERSION version)
 }
 
 
-/* terminal count input */
+/**
+ * Terminal count input
+ */
 void nec765_set_tc_state(int state)
 {
 	int old_state;
@@ -743,11 +765,12 @@ READ8_HANDLER(nec765_status_r)
 
 /* control mark handling code */
 
-/* if SK==1, and we are executing a read data command, and a deleted data mark is found,
-skip it.
-if SK==1, and we are executing a read deleted data command, and a data mark is found,
-skip it. */
-
+/**
+ * If SK==1, and we are executing a read data command, and a deleted data mark is found,
+ * skip it.
+ * if SK==1, and we are executing a read deleted data command, and a data mark is found,
+ * skip it.
+ */
 static int nec765_read_skip_sector(void)
 {
 	/* skip set? */
@@ -782,15 +805,15 @@ static int nec765_read_skip_sector(void)
 
 /* this is much closer to how the nec765 actually gets sectors */
 /* used by read data, read deleted data, write data, write deleted data */
-/* What the nec765 does:
-
-  - get next sector id from disc
-  - if sector id matches id specified in command, it will
-	search for next data block and read data from it.
-
-  - if the index is seen twice while it is searching for a sector, then the sector cannot be found
-*/
-
+/**
+ * What the nec765 does:
+ *
+ * - get next sector id from disc
+ * - if sector id matches id specified in command, it will
+ *   search for next data block and read data from it.
+ *
+ * - if the index is seen twice while it is searching for a sector, then the sector cannot be found
+ */
 static void nec765_get_next_id(chrn_id *id)
 {
 	mess_image *img = current_image();
@@ -821,8 +844,10 @@ static int nec765_get_matching_sector(void)
     {
 		nec765_get_next_id(&id);
 
-		/* tested on Amstrad CPC - All bytes must match, otherwise
-		a NO DATA error is reported */
+		/*
+		 * tested on Amstrad CPC - All bytes must match, otherwise
+		 * a NO DATA error is reported
+		 */
 		if (id.R == fdc.nec765_command_bytes[4])
 		{
 			if (id.C == fdc.nec765_command_bytes[2])
@@ -831,11 +856,13 @@ static int nec765_get_matching_sector(void)
 				{
 					if (id.N == fdc.nec765_command_bytes[5])
 					{
-						/* end of cylinder is set if:
-						1. sector data is read completely (i.e. no other errors occur like
-						no data.
-						2. sector being read is same specified by EOT
-						3. terminal count is not received */
+						/*
+						 * end of cylinder is set if:
+						 * 1. sector data is read completely (i.e. no other errors occur like
+						 * no data.
+						 * 2. sector being read is same specified by EOT
+						 * 3. terminal count is not received
+						 */
 						if (fdc.nec765_command_bytes[4]==fdc.nec765_command_bytes[6])
 						{
 							/* set end of cylinder */
@@ -848,8 +875,10 @@ static int nec765_get_matching_sector(void)
 			}
 			else
 			{
-				/* the specified sector ID was found, however, the C value specified
-				in the read/write command did not match the C value read from the disc */
+				/*
+				 * the specified sector ID was found, however, the C value specified
+				 * in the read/write command did not match the C value read from the disc
+				 */
 
 				/* no data - checked on Amstrad CPC */
 				fdc.nec765_status[1] |= NEC765_ST1_NO_DATA;
@@ -858,8 +887,10 @@ static int nec765_get_matching_sector(void)
 
 				if (id.C == 0x0ff)
 				{
-					/* the C value is 0x0ff which indicates a bad track in the IBM soft-sectored
-					format */
+					/*
+					 * the C value is 0x0ff which indicates a bad track in the IBM soft-sectored
+					 * format
+					 */
 					fdc.nec765_status[2] |= NEC765_ST2_BAD_CYLINDER;
 				}
 
@@ -892,11 +923,12 @@ static void nec765_read_complete(void)
 #else
 	/* completed read command */
 
-	/* end of cylinder is set when:
-		- a whole sector has been read
-		- terminal count input is not set
-		- AND the the sector specified by EOT was read
-		*/
+	/*
+	 * end of cylinder is set when:
+	 *  - a whole sector has been read
+	 *  - terminal count input is not set
+	 *  - AND the the sector specified by EOT was read
+	 */
 
 	/* if end of cylinder is set, and we did receive a terminal count, then clear it */
 	if ((fdc.nec765_flags & NEC765_TC)!=0)
@@ -1081,10 +1113,11 @@ static void nec765_write_complete(void)
 #else
 	/* completed read command */
 
-	/* end of cylinder is set when:
-	 - a whole sector has been read
-	 - terminal count input is not set
-	 - AND the the sector specified by EOT was read
+	/*
+	 * end of cylinder is set when:
+	 * - a whole sector has been read
+	 * - terminal count input is not set
+	 * - AND the the sector specified by EOT was read
 	 */
 	
 	/* if end of cylinder is set, and we did receive a terminal count, then clear it */
@@ -1152,7 +1185,9 @@ static void nec765_write_data(void)
 }
 
 
-/* return true if we have read all sectors, false if not */
+/**
+ * Return true if we have read all sectors, false if not
+ */
 static int nec765_sector_count_complete(void)
 {
 /* this is not correct?? */
@@ -1169,17 +1204,18 @@ static int nec765_sector_count_complete(void)
 	/* multi-track? */
 	if (fdc.nec765_command_bytes[0] & 0x080)
 	{
-		/* it appears that in multi-track mode,
-		the EOT parameter of the command is ignored!? -
-		or is it ignored the first time and not the next, so that
-		if it is started on side 0, it will end at EOT on side 1,
-		but if started on side 1 it will end at end of track????
-		
-		PC driver requires this to end at last sector on side 1, and
-		ignore EOT parameter.
-		
-		To be checked!!!!
-		*/
+		/*
+		 * it appears that in multi-track mode,
+		 * the EOT parameter of the command is ignored!? -
+		 * or is it ignored the first time and not the next, so that
+		 * if it is started on side 0, it will end at EOT on side 1,
+		 * but if started on side 1 it will end at end of track????
+		 *
+		 * PC driver requires this to end at last sector on side 1, and
+		 * ignore EOT parameter.
+		 *
+		 * To be checked!!!!
+		 */
 
 		/* if just read last sector and on side 1 - finish */
 		if ((nec765_just_read_last_sector_on_track()) &&
@@ -1214,57 +1250,56 @@ static int nec765_sector_count_complete(void)
 		return 1;
 	}
 	
-	/* Multi-Track operation:
-
-	Verified on Amstrad CPC.
-
-		disc format used:
-			9 sectors per track
-			2 sides
-			Sector IDs: &01, &02, &03, &04, &05, &06, &07, &08, &09
-
-		Command specified: 
-			SIDE = 0,
-			C = 0,H = 0,R = 1, N = 2, EOT = 1
-		Sectors read:
-			Sector 1 side 0
-			Sector 1 side 1
-
-		Command specified: 
-			SIDE = 0,
-			C = 0,H = 0,R = 1, N = 2, EOT = 3
-		Sectors read:
-			Sector 1 side 0
-			Sector 2 side 0
-			Sector 3 side 0
-			Sector 1 side 1
-			Sector 2 side 1
-			Sector 3 side 1
-
-			
-		Command specified:
-			SIDE = 0,
-			C = 0, H = 0, R = 7, N = 2, EOT = 3
-		Sectors read:
-			Sector 7 side 0
-			Sector 8 side 0
-			Sector 9 side 0
-			Sector 10 not found. Error "No Data"
-
-		Command specified:
-			SIDE = 1,
-			C = 0, H = 1, R = 1, N = 2, EOT = 1
-		Sectors read:
-			Sector 1 side 1
-
-		Command specified:
-			SIDE = 1,
-			C = 0, H = 1, R = 1, N = 2, EOT = 2
-		Sectors read:
-			Sector 1 side 1
-			Sector 1 side 2
-
-  */
+	/*
+	 * Multi-Track operation:
+	 *
+	 * Verified on Amstrad CPC.
+	 *
+	 *     disc format used:
+	 *         9 sectors per track
+	 *         2 sides
+	 *         Sector IDs: &01, &02, &03, &04, &05, &06, &07, &08, &09
+	 *
+	 *     Command specified:
+	 *         SIDE = 0,
+	 *         C = 0,H = 0,R = 1, N = 2, EOT = 1
+	 *     Sectors read:
+	 *         Sector 1 side 0
+	 *         Sector 1 side 1
+	 *
+	 *     Command specified:
+	 *         SIDE = 0,
+	 *         C = 0,H = 0,R = 1, N = 2, EOT = 3
+	 *     Sectors read:
+	 *         Sector 1 side 0
+	 *         Sector 2 side 0
+	 *         Sector 3 side 0
+	 *         Sector 1 side 1
+	 *         Sector 2 side 1
+	 *         Sector 3 side 1
+	 *
+	 *     Command specified:
+	 *         SIDE = 0,
+	 *         C = 0, H = 0, R = 7, N = 2, EOT = 3
+	 *     Sectors read:
+	 *         Sector 7 side 0
+	 *         Sector 8 side 0
+	 *         Sector 9 side 0
+	 *         Sector 10 not found. Error "No Data"
+	 *
+	 *     Command specified:
+	 *         SIDE = 1,
+	 *         C = 0, H = 1, R = 1, N = 2, EOT = 1
+	 *     Sectors read:
+	 *         Sector 1 side 1
+	 *
+	 *     Command specified:
+	 *         SIDE = 1,
+	 *         C = 0, H = 1, R = 1, N = 2, EOT = 2
+	 *     Sectors read:
+	 *         Sector 1 side 1
+	 *         Sector 1 side 2
+	 */
 
 	/* sector id == EOT? */
 	if ((fdc.nec765_command_bytes[4]==fdc.nec765_command_bytes[6]))
@@ -1272,8 +1307,10 @@ static int nec765_sector_count_complete(void)
 		/* multi-track? */
 		if (fdc.nec765_command_bytes[0] & 0x080)
 		{
-			/* if we have reached EOT (fdc.nec765_command_bytes[6]) 
-			on side 1, then read is complete */
+			/*
+			 * if we have reached EOT (fdc.nec765_command_bytes[6])
+			 * on side 1, then read is complete
+			 */
 			if (fdc.side==1)
 				return 1;
 
@@ -1295,7 +1332,7 @@ static void	nec765_increment_sector(void)
 	if (fdc.nec765_command_bytes[0] & 0x080)
 	{
 		/* reached EOT? */
-		/* if (fdc.nec765_command_bytes[4]==fdc.nec765_command_bytes[6])*/
+		/* if (fdc.nec765_command_bytes[4]==fdc.nec765_command_bytes[6]) */
 		if (nec765_just_read_last_sector_on_track())
 		{
 			/* yes */
@@ -1323,10 +1360,14 @@ static void	nec765_increment_sector(void)
 
 /* control mark handling code */
 
-/* if SK==0, and we are executing a read data command, and a deleted data sector is found,
-the data is not skipped. The data is read, but the control mark is set and the read is stopped */
-/* if SK==0, and we are executing a read deleted data command, and a data sector is found,
-the data is not skipped. The data is read, but the control mark is set and the read is stopped */
+/*
+ * if SK==0, and we are executing a read data command, and a deleted data sector is found,
+ * the data is not skipped. The data is read, but the control mark is set and the read is stopped
+ */
+/**
+ * If SK==0, and we are executing a read deleted data command, and a data sector is found,
+ * the data is not skipped. The data is read, but the control mark is set and the read is stopped
+ */
 static int nec765_read_data_stop(void)
 {
 	/* skip not set? */
@@ -1616,8 +1657,10 @@ void nec765_update_state(void)
 		/* seek in progress? */
 		if (fdc.nec765_flags & NEC765_SEEK_ACTIVE)
 		{
-			/* any command results in a invalid - I think that seek, recalibrate and
-			sense interrupt status may work*/
+			/*
+			 * any command results in a invalid - I think that seek, recalibrate and
+			 * sense interrupt status may work
+			 */
 			fdc.nec765_data_reg = 0;
 		}
 
@@ -2039,7 +2082,7 @@ static void nec765_setup_command(void)
 					break;
 
 				case SMC37C78:
-					/* TO BE COMPLETED!!! !*/
+					/* TO BE COMPLETED!!! ! */
 					switch (fdc.nec765_command_bytes[0] & 0x1f)
 					{
 						case 0x10:		/* version */
@@ -2075,7 +2118,9 @@ static void nec765_setup_command(void)
 }
 
 
-/* dma acknowledge write */
+/**
+ * Dma acknowledge write
+ */
 WRITE8_HANDLER(nec765_dack_w)
 {
 	/* clear request */
@@ -2116,9 +2161,11 @@ void nec765_reset(int offset)
 
 		fdc.nec765_status[0] = 0x080 | 0x040;
 	
-		/* for the purpose of pc-xt. If any of the drives have a disk inserted,
-		do not set not-ready - need to check with pc_fdc.c whether all drives
-		are checked or only the drive selected with the drive select bits?? */
+		/*
+		 * for the purpose of pc-xt. If any of the drives have a disk inserted,
+		 * do not set not-ready - need to check with pc_fdc.c whether all drives
+		 * are checked or only the drive selected with the drive select bits??
+		 */
 
 		a_drive_is_ready = 0;
 		for (i = 0; i < device_count(IO_FLOPPY); i++)

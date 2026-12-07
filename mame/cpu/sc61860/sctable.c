@@ -84,9 +84,9 @@ static void sc61860_instruction(void)
 		case 81: sc61860_dec_p();sc61860_ICount-=2;break;
 		case 82: sc61860_store_ext(A);sc61860_ICount-=2;break;
 		case 83: sc61860_store_ext(sc61860.p);sc61860_ICount-=2;break;
-		case 84: sc61860_load_imm(sc61860.p, READ_OP());sc61860_ICount-=3/*?*/;break; // undocumented
+		case 84: sc61860_load_imm(sc61860.p, READ_OP());sc61860_ICount-=3/*?*/;break; /* undocumented */
 		case 85: sc61860_load_ext(sc61860.p);sc61860_ICount-=3;break;
-		case 86: sc61860_load_imm(sc61860.p, READ_OP());sc61860_ICount-=3/*?*/;break; // undocumented
+		case 86: sc61860_load_imm(sc61860.p, READ_OP());sc61860_ICount-=3/*?*/;break; /* undocumented */
 		case 87: sc61860_load_ext(A);sc61860_ICount-=3;break;
 		case 88: sc61860_swap();sc61860_ICount-=2;break;
 		case 89: sc61860_load();sc61860_ICount-=2;break;

@@ -1,271 +1,258 @@
 // license:BSD-3-Clause
 // copyright-holders:smf,Ryan Holtz,R. Belmont
-/***************************************************************************
-
-  Namco System 11 - Arcade PSX Hardware
-  =====================================
-  Driver by smf & Ryan Holtz
-  Board notes by The Guru
-  Thanks to R Belmont & The Zinc Team.
-
-  Issues:
-   There is no sound as the Namco C76 (Mitsubishi M37702) & Namco C352 are not emulated.
-   Random draw list corruption in soul edge v2 & dunkmania.
-   soul edge, dunk mania & prime goal ex try to access joypads/memory cards. It is unknown what they would do if they found one.
-
-Known Dumps
------------
-
-Game       Description                             CPU board           Mother board             Daughter board          Keycus   ROM0L
-
-tekken     Tekken (World, TE2/VER.C)               COH 100             SYSTEM11 MOTHER PCB      SYSTEM11 ROM8 PCB       none     5
-tekkenb    Tekken (World, TE2/VER.B)               COH 100             "                        "                       "        "
-tekkenac   Tekken (Asia, TE4/VER.C)                COH 100             "                        "                       "        "
-tekkenjb   Tekken (Japan, TE1/VER.B)               COH 100             "                        "                       "        "
-tekken2    Tekken 2 Ver.B (World, TES2/VER.D)      COH 110             SYSTEM11 MOTHER PCB      SYSTEM11 ROM8 PCB       C406     6
-tekken2b   Tekken 2 Ver.B (World, TES2/VER.B)      COH 100             "                        "                       "        "
-tekken2ub  Tekken 2 Ver.B (US, TES3/VER.B)         COH 100             "                        "                       "        "
-tekken2a   Tekken 2 (World, TES2/VER.A)            COH 100             "                        "                       "        "
-souledge   Soul Edge Ver. II (Asia, SO4/VER.C)     COH 100 / COH 110   SYSTEM11 MOTHER PCB      SYSTEM11 ROM8 PCB       C409     6
-souledgeuc Soul Edge Ver. II (US, SO3/VER.C)       COH 100 / COH 110   "                        "                       "        "
-souledgeua Soul Edge (US, SO3/VER.A)               COH 100 / COH 110   "                        "                       "        "
-souledgeja Soul Edge (Japan, SO1/VER.A)            COH 100 / COH 110   "                        "                       "        "
-dunkmnia   Dunk Mania (World, DM2/VER.C)           COH 100 / COH 110   SYSTEM11 MOTHER PCB      SYSTEM11 ROM8 PCB       C410     5
-dunkmniajc Dunk Mania (Japan, DM1/VER.C)           COH 100 / COH 110   SYSTEM11 MOTHER PCB      SYSTEM11 ROM8 PCB       C410     5
-xevi3dg    Xevious 3D/G (World, XV32/VER.B)        COH 100 / COH 110   SYSTEM11 MOTHER PCB      SYSTEM11 ROM8 PCB       C430     5
-xevi3dgj   Xevious 3D/G (Japan, XV31/VER.A)        COH 100 / COH 110   SYSTEM11 MOTHER PCB      SYSTEM11 ROM8 PCB       C430     5
-primglex   Prime Goal EX (Japan, PG1/VER.A)        COH 100 / COH 110   SYSTEM11 MOTHER PCB      SYSTEM11 ROM8 PCB       C411     6
-danceyes   Dancing Eyes (World, DC2/VER.B)         COH 100 / COH 110   SYSTEM11 MOTHER PCB      SYSTEM11 ROM8 PCB       C431     5
-danceyesj  Dancing Eyes (Japan, DC1/VER.A)         COH 100 / COH 110   SYSTEM11 MOTHER PCB      SYSTEM11 ROM8 PCB       C431     5
-starswep   Star Sweep (World, STP2/VER.A)          COH 100 / COH 110   SYSTEM11 MOTHER(B) PCB                           C442     -
-starswepj  Star Sweep (Japan, STP1/VER.A)          COH 100 / COH 110   SYSTEM11 MOTHER(B) PCB                           C442     -
-myangel3   Kosodate Quiz My Angel 3 (Japan, KQT1/VER.A) COH 110        SYSTEM11 MOTHER(B) PCB   SYSTEM11 ROM8(64) PCB   C443     2
-ptblank2ua Point Blank 2 (US, GNB3/VER.A)          COH 110 / COH 110   SYSTEM11 MOTHER PCB      SYSTEM11 ROM8(64) PCB   C443     2
-
-Not Dumped Yet
---------------
-
-Don Bear Near           (C) Namco, 1996
-Pocket Racer            (C) Namco, 1996
-Point Blank 3           (C) Namco, 2001
-Soul Edge Ver. III      (C) Namco, 1996
-Tekken Ver.C            (C) Namco, 1995
-Tekken II Ver.C         (C) Namco, 1995
-
-
-The Namco System 11 system comprises 3 PCB's....
-MOTHER PCB- This is the main PCB. It holds all sound circuitry, sound ROMs, program ROMs, shared RAM, bank-switching logic,
-            controller/input logic (including sound CPU).
-            There are two known revisions of this PCB. The differences are not known, though they're probably almost identical except
-            for some minor component shuffling. The 2nd revision is used only by Kosodate Quiz My Angel 3 and Star Sweep.
-CPU PCB   - There are two known revisions of this PCB. Any game can use either PCB. Contains main CPU/RAM and GPU/Video RAM
-            The differences are only in the RAM type, one uses 4x 16MBit chips compared to the other that uses 2x 32MBit chips.
-ROM PCB   - There are two known revisions of this PCB. They're mostly identical except one uses all 32MBit SOP44 MASKROMs and the other
-            uses 64MBit SOP44 MASKROMs. The 64MBit ROM board also has space for a PAL and a KEYCUS.
-
-Each game has a multi-letter code assigned to it which is printed on a small sticker and placed on the bottom side of the MOTHER PCB.
-This code is then proceeded by a number (1, 2, 3 & 4 seen so far), then 'Ver.' then A/B/C/D/E which denotes the software
-revision, and in some cases a sub-revision such as 1 or 2 (usually only listed in the test mode).
-The first 1 denotes a Japanese version, other numbers denote a World version.
-For World versions, only the main program changes (and sometimes only some of the program ROMs change), the rest of the (graphics) ROMs
-use the Japanese version ROMs.
-See the Main PCB and ROM Daughterboard PCB texts below for more details.
-
-1st Revision
-SYSTEM11 MOTHER PCB 8645960103 (8645970103)
-  |----------------------------------------|
-  | LA4705        |----|  (CONN1)          |
-|-|               |C384| KEYCUS   S11MOT3A |
-|  VOL      4558  |----| AT28C16           |
-|             LC78815   S11MOT2A           |
-|                                          |
-|J                                  PRG.2L |
-|A     WAVE.8K    |-----| 2061ASC-1 PRG.2K |
-|M                |C352 |           PRG.2J |
-|M                |     |           PRG.2F |
-|A                |-----|                  |
-|                                          |
-|                         |-------|        |
-|-|   |-----|             |       |        |
-  |   | C76 |   SPROG.6D  | C195  | 61C256 |
-|-|   |     |             |       | 61C256 |
-|4    |-----|   S11MOT1A  |-------|        |
-|8                                         |
-|W    DSW(2)                               |
-|A                                         |
-|Y            (CONN2)                      |
-|-|   PQ30RV21                             |
-  |----------------------------------------|
-Notes:
-      C76      - Sound CPU with 16k internal BIOS, a Namco-badged custom, actually a Mitsubishi M37702 MCU (QFP80)
-      C195     - Namco custom (QFP160)
-      C384     - Namco custom (QFP48)
-      C352     - Namco custom C352 PCM sound chip (QFP100)
-      AT28C16  - 2K x8 EEPROM (DIP28)
-      61C256   - 32K x8 SRAM (x2, SOJ28)
-      2061ASC-1- IC Designs 2061ASC-1 programmable clock generator (SOIC16)
-      S11MOT*  - Standard System 11 PALs (DIP20)
-      WAVE.8K  - Sound samples, 42 pin DIP MASKROM, either 16MBit or 32MBit. If 32MBit, it is programmed in Byte Mode.
-      SPROG.6D - Sound program, Intel PA28F200BX 2MBit Flash ROM (SOP44)
-      PRG.2*   - Main program, Intel E28F008SA 8MBit Flash ROM (TSOP40)
-      CONN1    - for connection of the ROM Board
-      CONN2    - for connection of the CPU board
-      KEYCUS   - DIP28 protection chip (see table below, DIP32)
-      PQ3RV21  - Sharp PQ30RV21 5V to 3.3V Voltage Regulator
-      LC78815  - Sanyo LM78815 2-Channel 16-Bit D/A Converter (SOIC20)
-      4558     - Op Amp (SOIC8)
-      LA4705   - Sanyo LA4705 15W 2-Channel Power Amplifier (SIP18)
-      48WAY    - Namco 48 way edge connector used for extra controls and to output the 2nd speaker when set to stereo mode.
-
-      There is a REV B Mother board 'SYSTEM11 MOTHER(B) PCB' with slightly different
-      component placings. It's not known if it has different components also.
-
-                                Game Code
-      Game                      Sticker      KEYCUS
-      ---------------------------------------------
-      Dancing Eyes              DC           C431
-      Don Bear Near
-      Dunk Mania                DM           C410
-      Kosodate Quiz My Angel 3  KQT          C443
-      Prime Goal EX             PG           C411
-      Pocket Racer
-      Point Blank 2             GNB          C443
-      Point Blank 3
-      Soul Edge                 SO           C409
-      Soul Edge Ver. II         SO           C409
-      Soul Edge Ver. III
-      Star Sweep                STP          C442
-      Tekken                    TE           none
-      Tekken Ver.B              TE           none
-      Tekken Ver.C
-      Tekken II                 TES          C406
-      Tekken II Ver.B           TES          C406
-      Tekken II Ver.C
-      Xevious 3D/G              XV3          C430
-
-
-
-ROM Boards
-----------
-
-SYSTEM11 ROM8 PCB 8645960202 (8645970202)
-|----------------------------------------|
-|               (CONN1)                  |
-|ROM3L.9               74F139    ROM3U.1 |
-|                                        |
-|ROM1L.8     ROM0L.6       ROM2U.4       |
-|      ROM2L.7      ROM0U.5       ROM1U.3|
-|                                        |
-|----------------------------------------|
-Notes:
-      This ROM board is wired to accept a maximum of 8x 8Bit 32MBit SOP44 MASK ROMs.
-
-
-SYSTEM11 ROM8(64) PCB 8645960500 (8645970500)
-|----------------------------------------|
-|KEYCUS.7       (CONN1)       PAL16V8H.1 |
-|                                        |
-|            *PRG3U.IC10                 |
-|PRG2U.8     PRG0U.5       PRG1L.3       |
-|      PRG1U.6      PRG2L.4       PRG0L.2|
-|                 *PRG3L.IC9             |
-|----------------------------------------|
-Notes:
-      This ROM board is wired to accept a maximum of 8x 8Bit 64MBit SOP44 MASK ROMs.
-      There is room for a PLCC44 KEYCUS IC (usually a CPLD, but not populated) and a PLCC20
-      IC type PAL16V8H (populated and labelled 'ROM8 DEC0')
-      * - These ROMs are on the other side of the PCB.
-
-CPU Board
----------
-
-Revision 1
-GP-11  COH-100  1-655-543-12
-|-------------------------------------|
-|        |---------|     KM48V514BJ-6 |
-|        |SONY     |     KM48V514BJ-6 |
-|        |CXD8530AQ|     KM48V514BJ-6 |
-|        |         |     KM48V514BJ-6 |
-|        |---------|     KM48V514BJ-6 |
-|             67.737MHz  KM48V514BJ-6 |
-|        |---------|     KM48V514BJ-6 |
-|(CONN2) |SONY     |     KM48V514BJ-6 |
-|        |CXD8538Q |                  |
-|        |         |                  |
-|        |---------| 53.69MHz         |
-|                       D482445LGW-A70|
-|  SONY     D482445LGW-A70            |
-|  CXD2923AR            D482445LGW-A70|
-|           D482445LGW-A70            |
-|-------------------------------------|
-Notes:
-      CXD8530AQ - Sony CXD8530AQ Main CPU (QFP208)
-                  CXD8530BQ may be used instead of CXD8530AQ
-      CXD8538Q  - Sony CXD8538Q GPU (QFP208)
-      CXD2923AR - Sony CXD2923AR SPU (QFP80)
-
-Revision 2
-GP-13  COH-110  S-XMB 1-660-276-11
-|-------------------------------------|
-|        |---------|     KM48V514BJ-6 |
-|        |SONY     |     KM48V514BJ-6 |
-|        |CXD8530CQ|     KM48V514BJ-6 |
-|        |         |     KM48V514BJ-6 |
-|        |---------|     KM48V514BJ-6 |
-|             67.737MHz  KM48V514BJ-6 |
-|        |---------|     KM48V514BJ-6 |
-|(CONN2) |SONY     |     KM48V514BJ-6 |
-|        |CXD8561Q |                  |
-|        |         |                  |
-|        |---------| 53.69MHz         |
-|                                     |
-|    KM4132G271Q-12                   |
-|    KM4132G271Q-12        XC44200FUB |
-|                                     |
-|-------------------------------------|
-Notes:
-      The 2nd revision CPU board (GP-13 COH-110) uses 2x 32MBit RAMs instead of
-      the 4x D482445LGW-A70 RAMs and the 2 main SONY IC's are updated revisions,
-      though the functionality of them is identical. The 2 types of CPU boards can be
-      used with any System 11 motherboard, and any System 11 game.
-
-Gun Board (Used only with Point Blank 2 so far)
----------
-
-System11 GUN I/F PCB 8645960701 (8645970701)
-|-------------------------------------------|
-|    |-------|    |-------|    |-------|    |
-|    |S11GUN3|    |S11GUN2|    |S11GUN1|    |
-|    |       |    |       |    |       |    |
-|    |       |    |       |    |       |    |
-|    |-------|    |-------|    |-------|    |
-|                                           |
-|                                           |
-|                                           |
-|      SLA4060                              |
-|J3                     |---------|         |
-|                       | S11GUN0 |         |
-|                       |         |         |
-|                       |         |         |
-|                       |         |  AV9170 |
-|                       |---------|         |
-|                                           |
-|                   J2                      |
-|                                           |
-|                   J1                      |
-|-------------------------------------------|
-Notes:
-      SLA4060 - Sanken Electric Co. NPN Darlington Transistor Array (SIP12)
-      J1      - 96 pin connector joining to the mother board (connector below the PCB)
-      J2      - 96 pin connector joining to the CPU board (connector above the PCB)
-      J3      - 10 pin connector joining to the gun via a 24V solenoid driver board (for the gun recoil)
-      S11GUN0 - PLCC84 FPGA (not populated)
-      S11GUN1 - Altera Max EPM7128STC100-10 EPLD (QFP100, not populated)
-      S11GUN2 - Altera Max EPM7128STC100-10 EPLD (QFP100, labelled 'S11GUN2)
-      S11GUN3 - Altera Max EPM7128STC100-10 EPLD (QFP100, not populated)
-      AV9170  - Integrated Circuit Systems Inc. AV9170 Clock Synchronizer and Multiplier, Voltage Controlled Oscillator (SOIC8)
-
-***************************************************************************/
+/*
+ *   Namco System 11 - Arcade PSX Hardware
+ *   Driver by smf & Ryan Holtz
+ *   Board notes by The Guru
+ *   Thanks to R Belmont & The Zinc Team.
+ *
+ *   Issues:
+ *    There is no sound as the Namco C76 (Mitsubishi M37702) & Namco C352 are not emulated.
+ *    Random draw list corruption in soul edge v2 & dunkmania.
+ *    soul edge, dunk mania & prime goal ex try to access joypads/memory cards. It is unknown what they would do if they found one.
+ *
+ * Known Dumps
+ *
+ * Game       Description                             CPU board           Mother board             Daughter board          Keycus   ROM0L
+ *
+ * tekken     Tekken (World, TE2/VER.C)               COH 100             SYSTEM11 MOTHER PCB      SYSTEM11 ROM8 PCB       none     5
+ * tekkenb    Tekken (World, TE2/VER.B)               COH 100             "                        "                       "        "
+ * tekkenac   Tekken (Asia, TE4/VER.C)                COH 100             "                        "                       "        "
+ * tekkenjb   Tekken (Japan, TE1/VER.B)               COH 100             "                        "                       "        "
+ * tekken2    Tekken 2 Ver.B (World, TES2/VER.D)      COH 110             SYSTEM11 MOTHER PCB      SYSTEM11 ROM8 PCB       C406     6
+ * tekken2b   Tekken 2 Ver.B (World, TES2/VER.B)      COH 100             "                        "                       "        "
+ * tekken2ub  Tekken 2 Ver.B (US, TES3/VER.B)         COH 100             "                        "                       "        "
+ * tekken2a   Tekken 2 (World, TES2/VER.A)            COH 100             "                        "                       "        "
+ * souledge   Soul Edge Ver. II (Asia, SO4/VER.C)     COH 100 / COH 110   SYSTEM11 MOTHER PCB      SYSTEM11 ROM8 PCB       C409     6
+ * souledgeuc Soul Edge Ver. II (US, SO3/VER.C)       COH 100 / COH 110   "                        "                       "        "
+ * souledgeua Soul Edge (US, SO3/VER.A)               COH 100 / COH 110   "                        "                       "        "
+ * souledgeja Soul Edge (Japan, SO1/VER.A)            COH 100 / COH 110   "                        "                       "        "
+ * dunkmnia   Dunk Mania (World, DM2/VER.C)           COH 100 / COH 110   SYSTEM11 MOTHER PCB      SYSTEM11 ROM8 PCB       C410     5
+ * dunkmniajc Dunk Mania (Japan, DM1/VER.C)           COH 100 / COH 110   SYSTEM11 MOTHER PCB      SYSTEM11 ROM8 PCB       C410     5
+ * xevi3dg    Xevious 3D/G (World, XV32/VER.B)        COH 100 / COH 110   SYSTEM11 MOTHER PCB      SYSTEM11 ROM8 PCB       C430     5
+ * xevi3dgj   Xevious 3D/G (Japan, XV31/VER.A)        COH 100 / COH 110   SYSTEM11 MOTHER PCB      SYSTEM11 ROM8 PCB       C430     5
+ * primglex   Prime Goal EX (Japan, PG1/VER.A)        COH 100 / COH 110   SYSTEM11 MOTHER PCB      SYSTEM11 ROM8 PCB       C411     6
+ * danceyes   Dancing Eyes (World, DC2/VER.B)         COH 100 / COH 110   SYSTEM11 MOTHER PCB      SYSTEM11 ROM8 PCB       C431     5
+ * danceyesj  Dancing Eyes (Japan, DC1/VER.A)         COH 100 / COH 110   SYSTEM11 MOTHER PCB      SYSTEM11 ROM8 PCB       C431     5
+ * starswep   Star Sweep (World, STP2/VER.A)          COH 100 / COH 110   SYSTEM11 MOTHER(B) PCB                           C442     -
+ * starswepj  Star Sweep (Japan, STP1/VER.A)          COH 100 / COH 110   SYSTEM11 MOTHER(B) PCB                           C442     -
+ * myangel3   Kosodate Quiz My Angel 3 (Japan, KQT1/VER.A) COH 110        SYSTEM11 MOTHER(B) PCB   SYSTEM11 ROM8(64) PCB   C443     2
+ * ptblank2ua Point Blank 2 (US, GNB3/VER.A)          COH 110 / COH 110   SYSTEM11 MOTHER PCB      SYSTEM11 ROM8(64) PCB   C443     2
+ *
+ * Not Dumped Yet
+ *
+ * Don Bear Near           (C) Namco, 1996
+ * Pocket Racer            (C) Namco, 1996
+ * Point Blank 3           (C) Namco, 2001
+ * Soul Edge Ver. III      (C) Namco, 1996
+ * Tekken Ver.C            (C) Namco, 1995
+ * Tekken II Ver.C         (C) Namco, 1995
+ *
+ * The Namco System 11 system comprises 3 PCB's....
+ * MOTHER PCB- This is the main PCB. It holds all sound circuitry, sound ROMs, program ROMs, shared RAM, bank-switching logic,
+ *             controller/input logic (including sound CPU).
+ *             There are two known revisions of this PCB. The differences are not known, though they're probably almost identical except
+ *             for some minor component shuffling. The 2nd revision is used only by Kosodate Quiz My Angel 3 and Star Sweep.
+ * CPU PCB   - There are two known revisions of this PCB. Any game can use either PCB. Contains main CPU/RAM and GPU/Video RAM
+ *             The differences are only in the RAM type, one uses 4x 16MBit chips compared to the other that uses 2x 32MBit chips.
+ * ROM PCB   - There are two known revisions of this PCB. They're mostly identical except one uses all 32MBit SOP44 MASKROMs and the other
+ *             uses 64MBit SOP44 MASKROMs. The 64MBit ROM board also has space for a PAL and a KEYCUS.
+ *
+ * Each game has a multi-letter code assigned to it which is printed on a small sticker and placed on the bottom side of the MOTHER PCB.
+ * This code is then proceeded by a number (1, 2, 3 & 4 seen so far), then 'Ver.' then A/B/C/D/E which denotes the software
+ * revision, and in some cases a sub-revision such as 1 or 2 (usually only listed in the test mode).
+ * The first 1 denotes a Japanese version, other numbers denote a World version.
+ * For World versions, only the main program changes (and sometimes only some of the program ROMs change), the rest of the (graphics) ROMs
+ * use the Japanese version ROMs.
+ * See the Main PCB and ROM Daughterboard PCB texts below for more details.
+ *
+ * 1st Revision
+ * SYSTEM11 MOTHER PCB 8645960103 (8645970103)
+ *   |----------------------------------------|
+ *   | LA4705        |----|  (CONN1)          |
+ * |-|               |C384| KEYCUS   S11MOT3A |
+ * |  VOL      4558  |----| AT28C16           |
+ * |             LC78815   S11MOT2A           |
+ * |                                          |
+ * |J                                  PRG.2L |
+ * |A     WAVE.8K    |-----| 2061ASC-1 PRG.2K |
+ * |M                |C352 |           PRG.2J |
+ * |M                |     |           PRG.2F |
+ * |A                |-----|                  |
+ * |                                          |
+ * |                         |-------|        |
+ * |-|   |-----|             |       |        |
+ *   |   | C76 |   SPROG.6D  | C195  | 61C256 |
+ * |-|   |     |             |       | 61C256 |
+ * |4    |-----|   S11MOT1A  |-------|        |
+ * |8                                         |
+ * |W    DSW(2)                               |
+ * |A                                         |
+ * |Y            (CONN2)                      |
+ * |-|   PQ30RV21                             |
+ *   |----------------------------------------|
+ * Notes:
+ *       C76      - Sound CPU with 16k internal BIOS, a Namco-badged custom, actually a Mitsubishi M37702 MCU (QFP80)
+ *       C195     - Namco custom (QFP160)
+ *       C384     - Namco custom (QFP48)
+ *       C352     - Namco custom C352 PCM sound chip (QFP100)
+ *       AT28C16  - 2K x8 EEPROM (DIP28)
+ *       61C256   - 32K x8 SRAM (x2, SOJ28)
+ *       2061ASC-1- IC Designs 2061ASC-1 programmable clock generator (SOIC16)
+ *       S11MOT*  - Standard System 11 PALs (DIP20)
+ *       WAVE.8K  - Sound samples, 42 pin DIP MASKROM, either 16MBit or 32MBit. If 32MBit, it is programmed in Byte Mode.
+ *       SPROG.6D - Sound program, Intel PA28F200BX 2MBit Flash ROM (SOP44)
+ *       PRG.2*   - Main program, Intel E28F008SA 8MBit Flash ROM (TSOP40)
+ *       CONN1    - for connection of the ROM Board
+ *       CONN2    - for connection of the CPU board
+ *       KEYCUS   - DIP28 protection chip (see table below, DIP32)
+ *       PQ3RV21  - Sharp PQ30RV21 5V to 3.3V Voltage Regulator
+ *       LC78815  - Sanyo LM78815 2-Channel 16-Bit D/A Converter (SOIC20)
+ *       4558     - Op Amp (SOIC8)
+ *       LA4705   - Sanyo LA4705 15W 2-Channel Power Amplifier (SIP18)
+ *       48WAY    - Namco 48 way edge connector used for extra controls and to output the 2nd speaker when set to stereo mode.
+ *
+ *       There is a REV B Mother board 'SYSTEM11 MOTHER(B) PCB' with slightly different
+ *       component placings. It's not known if it has different components also.
+ *
+ *                                 Game Code
+ *       Game                      Sticker      KEYCUS
+ *       Dancing Eyes              DC           C431
+ *       Don Bear Near
+ *       Dunk Mania                DM           C410
+ *       Kosodate Quiz My Angel 3  KQT          C443
+ *       Prime Goal EX             PG           C411
+ *       Pocket Racer
+ *       Point Blank 2             GNB          C443
+ *       Point Blank 3
+ *       Soul Edge                 SO           C409
+ *       Soul Edge Ver. II         SO           C409
+ *       Soul Edge Ver. III
+ *       Star Sweep                STP          C442
+ *       Tekken                    TE           none
+ *       Tekken Ver.B              TE           none
+ *       Tekken Ver.C
+ *       Tekken II                 TES          C406
+ *       Tekken II Ver.B           TES          C406
+ *       Tekken II Ver.C
+ *       Xevious 3D/G              XV3          C430
+ *
+ * ROM Boards
+ *
+ * SYSTEM11 ROM8 PCB 8645960202 (8645970202)
+ * |----------------------------------------|
+ * |               (CONN1)                  |
+ * |ROM3L.9               74F139    ROM3U.1 |
+ * |                                        |
+ * |ROM1L.8     ROM0L.6       ROM2U.4       |
+ * |      ROM2L.7      ROM0U.5       ROM1U.3|
+ * |                                        |
+ * |----------------------------------------|
+ * Notes:
+ *       This ROM board is wired to accept a maximum of 8x 8Bit 32MBit SOP44 MASK ROMs.
+ *
+ * SYSTEM11 ROM8(64) PCB 8645960500 (8645970500)
+ * |----------------------------------------|
+ * |KEYCUS.7       (CONN1)       PAL16V8H.1 |
+ * |                                        |
+ * |            *PRG3U.IC10                 |
+ * |PRG2U.8     PRG0U.5       PRG1L.3       |
+ * |      PRG1U.6      PRG2L.4       PRG0L.2|
+ * |                 *PRG3L.IC9             |
+ * |----------------------------------------|
+ * Notes:
+ *       This ROM board is wired to accept a maximum of 8x 8Bit 64MBit SOP44 MASK ROMs.
+ *       There is room for a PLCC44 KEYCUS IC (usually a CPLD, but not populated) and a PLCC20
+ *       IC type PAL16V8H (populated and labelled 'ROM8 DEC0')
+ *       * - These ROMs are on the other side of the PCB.
+ *
+ * CPU Board
+ *
+ * Revision 1
+ * GP-11  COH-100  1-655-543-12
+ * |-------------------------------------|
+ * |        |---------|     KM48V514BJ-6 |
+ * |        |SONY     |     KM48V514BJ-6 |
+ * |        |CXD8530AQ|     KM48V514BJ-6 |
+ * |        |         |     KM48V514BJ-6 |
+ * |        |---------|     KM48V514BJ-6 |
+ * |             67.737MHz  KM48V514BJ-6 |
+ * |        |---------|     KM48V514BJ-6 |
+ * |(CONN2) |SONY     |     KM48V514BJ-6 |
+ * |        |CXD8538Q |                  |
+ * |        |         |                  |
+ * |        |---------| 53.69MHz         |
+ * |                       D482445LGW-A70|
+ * |  SONY     D482445LGW-A70            |
+ * |  CXD2923AR            D482445LGW-A70|
+ * |           D482445LGW-A70            |
+ * |-------------------------------------|
+ * Notes:
+ *       CXD8530AQ - Sony CXD8530AQ Main CPU (QFP208)
+ *                   CXD8530BQ may be used instead of CXD8530AQ
+ *       CXD8538Q  - Sony CXD8538Q GPU (QFP208)
+ *       CXD2923AR - Sony CXD2923AR SPU (QFP80)
+ *
+ * Revision 2
+ * GP-13  COH-110  S-XMB 1-660-276-11
+ * |-------------------------------------|
+ * |        |---------|     KM48V514BJ-6 |
+ * |        |SONY     |     KM48V514BJ-6 |
+ * |        |CXD8530CQ|     KM48V514BJ-6 |
+ * |        |         |     KM48V514BJ-6 |
+ * |        |---------|     KM48V514BJ-6 |
+ * |             67.737MHz  KM48V514BJ-6 |
+ * |        |---------|     KM48V514BJ-6 |
+ * |(CONN2) |SONY     |     KM48V514BJ-6 |
+ * |        |CXD8561Q |                  |
+ * |        |         |                  |
+ * |        |---------| 53.69MHz         |
+ * |                                     |
+ * |    KM4132G271Q-12                   |
+ * |    KM4132G271Q-12        XC44200FUB |
+ * |                                     |
+ * |-------------------------------------|
+ * Notes:
+ *       The 2nd revision CPU board (GP-13 COH-110) uses 2x 32MBit RAMs instead of
+ *       the 4x D482445LGW-A70 RAMs and the 2 main SONY IC's are updated revisions,
+ *       though the functionality of them is identical. The 2 types of CPU boards can be
+ *       used with any System 11 motherboard, and any System 11 game.
+ *
+ * Gun Board (Used only with Point Blank 2 so far)
+ *
+ * System11 GUN I/F PCB 8645960701 (8645970701)
+ * |-------------------------------------------|
+ * |    |-------|    |-------|    |-------|    |
+ * |    |S11GUN3|    |S11GUN2|    |S11GUN1|    |
+ * |    |       |    |       |    |       |    |
+ * |    |       |    |       |    |       |    |
+ * |    |-------|    |-------|    |-------|    |
+ * |                                           |
+ * |                                           |
+ * |                                           |
+ * |      SLA4060                              |
+ * |J3                     |---------|         |
+ * |                       | S11GUN0 |         |
+ * |                       |         |         |
+ * |                       |         |         |
+ * |                       |         |  AV9170 |
+ * |                       |---------|         |
+ * |                                           |
+ * |                   J2                      |
+ * |                                           |
+ * |                   J1                      |
+ * |-------------------------------------------|
+ * Notes:
+ *       SLA4060 - Sanken Electric Co. NPN Darlington Transistor Array (SIP12)
+ *       J1      - 96 pin connector joining to the mother board (connector below the PCB)
+ *       J2      - 96 pin connector joining to the CPU board (connector above the PCB)
+ *       J3      - 10 pin connector joining to the gun via a 24V solenoid driver board (for the gun recoil)
+ *       S11GUN0 - PLCC84 FPGA (not populated)
+ *       S11GUN1 - Altera Max EPM7128STC100-10 EPLD (QFP100, not populated)
+ *       S11GUN2 - Altera Max EPM7128STC100-10 EPLD (QFP100, labelled 'S11GUN2)
+ *       S11GUN3 - Altera Max EPM7128STC100-10 EPLD (QFP100, not populated)
+ *       AV9170  - Integrated Circuit Systems Inc. AV9170 Clock Synchronizer and Multiplier, Voltage Controlled Oscillator (SOIC8)
+ */
 
 #include <stdarg.h>
 #include "driver.h"
@@ -299,7 +286,9 @@ static WRITE32_HANDLER( keycus_w )
 	COMBINE_DATA( &namcos11_keycus[ offset ] );
 }
 
-/* tekken 2 */
+/**
+ * Tekken 2
+ */
 static READ32_HANDLER( keycus_c406_r )
 {
 	/* todo: verify behaviour */
@@ -320,7 +309,9 @@ static READ32_HANDLER( keycus_c406_r )
 	return data;
 }
 
-/* soul edge */
+/**
+ * Soul edge
+ */
 static READ32_HANDLER( keycus_c409_r )
 {
 	/* todo: verify behaviour */
@@ -337,7 +328,9 @@ static READ32_HANDLER( keycus_c409_r )
 	return data;
 }
 
-/* dunk mania */
+/**
+ * Dunk mania
+ */
 static READ32_HANDLER( keycus_c410_r )
 {
 	UINT32 data;
@@ -371,7 +364,9 @@ static READ32_HANDLER( keycus_c410_r )
 	return data;
 }
 
-/* prime goal ex */
+/**
+ * Prime goal ex
+ */
 static READ32_HANDLER( keycus_c411_r )
 {
 	UINT32 data;
@@ -404,7 +399,9 @@ static READ32_HANDLER( keycus_c411_r )
 	return data;
 }
 
-/* xevious 3d/g */
+/**
+ * Xevious 3d/g
+ */
 static READ32_HANDLER( keycus_c430_r )
 {
 	UINT32 data;
@@ -438,7 +435,9 @@ static READ32_HANDLER( keycus_c430_r )
 	return data;
 }
 
-/* dancing eyes */
+/**
+ * Dancing eyes
+ */
 static READ32_HANDLER( keycus_c431_r )
 {
 	UINT32 data;
@@ -502,7 +501,9 @@ static READ32_HANDLER( keycus_c432_r )
 	return data;
 }
 
-/* star sweep */
+/**
+ * Star sweep
+ */
 static READ32_HANDLER( keycus_c442_r )
 {
 	/* todo: verify behaviour */
@@ -523,7 +524,9 @@ static READ32_HANDLER( keycus_c442_r )
 	return data;
 }
 
-/* kosodate quiz my angel 3 / point blank 2 */
+/**
+ * Kosodate quiz my angel 3 / point blank 2
+ */
 static READ32_HANDLER( keycus_c443_r )
 {
 	/* todo: verify behaviour */
@@ -1335,8 +1338,9 @@ INPUT_PORTS_START( ptblank2ua )
 INPUT_PORTS_END
 
 
-/* visible area of the game play, without the black borders */
-
+/**
+ * Visible area of the game play, without the black borders
+ */
 static DRIVER_INIT( tekken2_crop )
 {
 	init_namcos11();
@@ -1370,7 +1374,7 @@ static MACHINE_DRIVER_START( starswep_crop )
 	MDRV_VISIBLE_AREA( 0, 319, 16, 231 )
 MACHINE_DRIVER_END
 
-ROM_START( danceyes ) // Marked as DC1/VER.A but the 1 was crossed out and a handwritten "2" was added
+ROM_START( danceyes ) /* Marked as DC1/VER.A but the 1 was crossed out and a handwritten "2" was added */
 	ROM_REGION32_LE( 0x0400000, REGION_USER1, 0 ) /* main prg */
 	ROM_LOAD16_BYTE( "dc2verb.2l",   0x0000000, 0x100000, CRC(9f605dd9) SHA1(67a13a9195b766e66fe581099ea3d4615b8532b2) )
 	ROM_LOAD16_BYTE( "dc2verb.2j",   0x0000001, 0x100000, CRC(210d7e22) SHA1(1aa76f5a9c2bbddeb7880df7e98287e29e8dea05) )
@@ -1641,7 +1645,7 @@ ROM_START( souledgeja )
 	ROM_RELOAD( 0x800000, 0x400000 )
 ROM_END
 
-ROM_START( starswep ) // reports as: 151500JUL151997 STP1/VER.A but is clearly an English (world) version
+ROM_START( starswep ) /* reports as: 151500JUL151997 STP1/VER.A but is clearly an English (world) version */
 	ROM_REGION32_LE( 0x0400000, REGION_USER1, 0 ) /* main prg */
 	ROM_LOAD16_BYTE( "stp2vera.2l",   0x0000000, 0x100000, CRC(a03f4bac) SHA1(a9b5e5e540105c325a4b8f7f1ae863b6fd6227f9) )
 	ROM_LOAD16_BYTE( "stp2vera.2j",   0x0000001, 0x100000, CRC(590da032) SHA1(be0af7b68ab7cc666424ca07edebc17d813b2d03) )

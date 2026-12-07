@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi
-/***************************************************************************
-
-  262intf.c
-
-  MAME interface for YMF262 (OPL3) emulator
-
-***************************************************************************/
+/*
+ * MAME interface for YMF262 (OPL3) emulator
+ */
 #include "sndintrf.h"
 #include "streams.h"
 #include "262intf.h"
@@ -107,14 +103,18 @@ static void ymf262_stop(void *token)
 	YMF262Shutdown(info->chip);
 }
 
-/* reset */
+/**
+ * Reset
+ */
 static void ymf262_reset(void *token)
 {
 	struct ymf262_info *info = token;
 	YMF262ResetChip(info->chip);
 }
 
-/* chip #0 */
+/**
+ * Chip #0
+ */
 READ8_HANDLER( YMF262_status_0_r ) {
 	struct ymf262_info *info = sndti_token(SOUND_YMF262, 0);
 	return YMF262Read(info->chip, 0);
@@ -136,7 +136,9 @@ WRITE8_HANDLER( YMF262_data_B_0_w ) {
 	YMF262Write(info->chip, 3, data);
 }
 
-/* chip #1 */
+/**
+ * Chip #1
+ */
 READ8_HANDLER( YMF262_status_1_r ) {
 	struct ymf262_info *info = sndti_token(SOUND_YMF262, 1);
 	return YMF262Read(info->chip, 0);
@@ -159,10 +161,6 @@ WRITE8_HANDLER( YMF262_data_B_1_w ) {
 }
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void ymf262_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -176,15 +174,15 @@ void ymf262_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = ymf262_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = ymf262_start;				break;
 		case SNDINFO_PTR_STOP:							info->stop = ymf262_stop;				break;
 		case SNDINFO_PTR_RESET:							info->reset = ymf262_reset;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "YMF262";						break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Yamaha FM";					break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

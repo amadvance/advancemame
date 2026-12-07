@@ -1,8 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Peter Trauner
-/******************************************************************************
- PeT mess@utanet.at September 2000
-******************************************************************************/
+/*
+ * PeT mess@utanet.at September 2000
+ */
 
 #include "driver.h"
 
@@ -13,53 +13,52 @@
 
 #define M6504_MEMORY_LAYOUT
 
-/* usage:
-
-   under the black keys are operations to be added as first sign
-   black and white box are only changing the player
-
-   for the computer to start as white
-    switch to black (h enter)
-	swap players (g enter)
-*/
 /*
-chess champion mk II
-
-MOS MPS 6504 2179
-MOS MPS 6530 024 1879
- layout of 6530 dumped with my adapter
- 0x1300-0x133f io
- 0x1380-0x13bf ram
- 0x1400-0x17ff rom
-
-2x2111 ram (256x4?)
-MOS MPS 6332 005 2179
-74145 bcd to decimal encoder (10 low active select lines)
-(7400)
-
-4x 7 segment led display (each with dot)
-4 single leds
-21 keys
-*/
-
-/*
-  83, 84 contains display variables
+ * usage:
+ *
+ * under the black keys are operations to be added as first sign
+ * black and white box are only changing the player
+ *
+ * for the computer to start as white
+ *  switch to black (h enter)
+ *  swap players (g enter)
  */
-// only lower 12 address bits on bus!
+/*
+ * chess champion mk II
+ *
+ * MOS MPS 6504 2179
+ * MOS MPS 6530 024 1879
+ *  layout of 6530 dumped with my adapter
+ *  0x1300-0x133f io
+ *  0x1380-0x13bf ram
+ *  0x1400-0x17ff rom
+ *
+ * 2x2111 ram (256x4?)
+ * MOS MPS 6332 005 2179
+ * 74145 bcd to decimal encoder (10 low active select lines)
+ * (7400)
+ *
+ * 4x 7 segment led display (each with dot)
+ * 4 single leds
+ * 21 keys
+ */
+
+/* 83, 84 contains display variables */
+/* only lower 12 address bits on bus! */
 static ADDRESS_MAP_START(mk2_mem , ADDRESS_SPACE_PROGRAM, 8)
 #ifdef M6504_MEMORY_LAYOUT
-	ADDRESS_MAP_FLAGS( AMEF_ABITS(13) ) // m6504
-	AM_RANGE( 0x0000, 0x01ff) AM_RAM // 2 2111, should be mirrored
+	ADDRESS_MAP_FLAGS( AMEF_ABITS(13) ) /* m6504 */
+	AM_RANGE( 0x0000, 0x01ff) AM_RAM /* 2 2111, should be mirrored */
 	AM_RANGE( 0x0b00, 0x0b0f) AM_READWRITE( rriot_0_r, rriot_0_w )
-	AM_RANGE( 0x0b80, 0x0bbf) AM_RAM // rriot ram
-	AM_RANGE( 0x0c00, 0x0fff) AM_ROM // rriot rom
+	AM_RANGE( 0x0b80, 0x0bbf) AM_RAM /* rriot ram */
+	AM_RANGE( 0x0c00, 0x0fff) AM_ROM /* rriot rom */
 	AM_RANGE( 0x1000, 0x1fff) AM_ROM
 #else
-	AM_RANGE( 0x0000, 0x01ff) AM_RAM // 2 2111, should be mirrored
-	AM_RANGE( 0x8009, 0x8009) AM_NOP // bit $8009 (ora #$80) causes false accesses
+	AM_RANGE( 0x0000, 0x01ff) AM_RAM /* 2 2111, should be mirrored */
+	AM_RANGE( 0x8009, 0x8009) AM_NOP /* bit $8009 (ora #$80) causes false accesses */
 	AM_RANGE( 0x8b00, 0x8b0f) AM_READWRITE( rriot_0_r, rriot_0_w )
-	AM_RANGE( 0x8b80, 0x8bbf) AM_RAM // rriot ram
-	AM_RANGE( 0x8c00, 0x8fff) AM_ROM // rriot rom
+	AM_RANGE( 0x8b80, 0x8bbf) AM_RAM /* rriot ram */
+	AM_RANGE( 0x8c00, 0x8fff) AM_ROM /* rriot rom */
 	AM_RANGE( 0xf000, 0xffff) AM_ROM
 #endif
 ADDRESS_MAP_END
@@ -69,7 +68,7 @@ ADDRESS_MAP_END
 
 INPUT_PORTS_START( mk2 )
 	PORT_START
-DIPS_HELPER( 0x001, "NEW GAME", KEYCODE_F3, CODE_NONE) // seams to be direct wired to reset
+DIPS_HELPER( 0x001, "NEW GAME", KEYCODE_F3, CODE_NONE) /* seams to be direct wired to reset */
 	DIPS_HELPER( 0x002, "CLEAR", KEYCODE_F1, CODE_NONE)
 	DIPS_HELPER( 0x004, "ENTER", KEYCODE_ENTER, CODE_NONE)
 	PORT_START
@@ -130,54 +129,46 @@ ROM_START(ccmk2)
 	ROM_REGION(0x10000,REGION_CPU1,0)
 #ifdef M6504_MEMORY_LAYOUT
 	ROM_LOAD("024_1879", 0x0c00, 0x0400, CRC(4f28c443) SHA1(e33f8b7f38e54d7a6e0f0763f2328cc12cb0eade))
-	ROM_LOAD("005_2179", 0x1000, 0x1000, CRC(6f10991b) SHA1(90cdc5a15d9ad813ad20410f21081c6e3e481812)) // chess mate 7.5
+	ROM_LOAD("005_2179", 0x1000, 0x1000, CRC(6f10991b) SHA1(90cdc5a15d9ad813ad20410f21081c6e3e481812)) /* chess mate 7.5 */
 #else
 	ROM_LOAD("024_1879", 0x8c00, 0x0400, CRC(4f28c443) SHA1(e33f8b7f38e54d7a6e0f0763f2328cc12cb0eade))
-	ROM_LOAD("005_2179", 0xf000, 0x1000, CRC(6f10991b) SHA1(90cdc5a15d9ad813ad20410f21081c6e3e481812)) // chess mate 7.5
+	ROM_LOAD("005_2179", 0xf000, 0x1000, CRC(6f10991b) SHA1(90cdc5a15d9ad813ad20410f21081c6e3e481812)) /* chess mate 7.5 */
 #endif
 ROM_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
-/*
-   port a
-   0..7 led output
-   0..6 keyboard input
-
-   port b
-    0..5 outputs
-	0 speaker out
-	6 as chipselect used!?
-	7 interrupt out?
-
- 	c4, c5, keyboard polling
-	c0, c1, c2, c3 led output
-
-*/
-
+/**
+ * Port a
+ * 0..7 led output
+ * 0..6 keyboard input
+ *
+ * port b
+ *  0..5 outputs
+ *  0 speaker out
+ *  6 as chipselect used!?
+ *  7 interrupt out?
+ *
+ *  c4, c5, keyboard polling
+ *  c0, c1, c2, c3 led output
+ */
 static int mk2_read_a(int chip)
 {
 	int data=0xff;
-	int help=input_port_1_r(0)|input_port_2_r(0); // looks like white and black keys are the same!
+	int help=input_port_1_r(0)|input_port_2_r(0); /* looks like white and black keys are the same! */
 
 	switch (rriot_0_b_r(0)&0x7) {
 	case 4:
-		if (help&0x20) data&=~0x1; //F
-		if (help&0x10) data&=~0x2; //E
-		if (help&8) data&=~0x4; //D
-		if (help&4) data&=~0x8; // C
-		if (help&2) data&=~0x10; // B
-		if (help&1) data&=~0x20; // A
+		if (help&0x20) data&=~0x1; /* F */
+		if (help&0x10) data&=~0x2; /* E */
+		if (help&8) data&=~0x4; /* D */
+		if (help&4) data&=~0x8; /* C */
+		if (help&2) data&=~0x10; /* B */
+		if (help&1) data&=~0x20; /* A */
 		break;
 	case 5:
-		if (input_port_0_r(0)&4) data&=~0x8; // Enter
-		if (input_port_0_r(0)&2) data&=~0x10; // Clear
-		if (help&0x80) data&=~0x20; // H
-		if (help&0x40) data&=~0x40; // G
+		if (input_port_0_r(0)&4) data&=~0x8; /* Enter */
+		if (input_port_0_r(0)&2) data&=~0x10; /* Clear */
+		if (help&0x80) data&=~0x20; /* H */
+		if (help&0x40) data&=~0x40; /* G */
 		break;
 	}
 	return data;
@@ -196,7 +187,7 @@ static void mk2_write_a(int chip, int value)
 
 static int mk2_read_b(int chip)
 {
-	return 0xff&~0x40; // chip select mapped to pb6
+	return 0xff&~0x40; /* chip select mapped to pb6 */
 }
 
 static void mk2_write_b(int chip, int value)
@@ -223,6 +214,6 @@ static void init_mk2(void)
 	rriot_init(0,&riot);
 }
 
-/*    YEAR  NAME    PARENT	COMPAT	MACHINE INPUT   INIT    CONFIG    COMPANY   FULLNAME */
+/* YEAR  NAME    PARENT	COMPAT	MACHINE INPUT   INIT    CONFIG    COMPANY   FULLNAME */
 CONS( 1979,	ccmk2,	0,		0,		ccmk2,	mk2,	mk2,	NULL,	  "Quelle International",  "Chess Champion MK II", 0)
-// second design sold (same computer/program?)
+/* second design sold (same computer/program?) */

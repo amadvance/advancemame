@@ -1,16 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Gordon Jefferyes, Nigel Barnes
-/******************************************************************************
-	BBC Model A,B
-
-	BBC Model B Plus
-
-	MESS Driver By:
-
-	Gordon Jefferyes
-	mess_bbc@gjeffery.dircon.co.uk
-
-******************************************************************************/
+/*
+ * BBC Model A,B
+ *
+ * BBC Model B Plus
+ *
+ * MESS Driver By:
+ *
+ * Gordon Jefferyes
+ * mess_bbc@gjeffery.dircon.co.uk
+ */
 
 #include "driver.h"
 #include "cpu/m6502/m6502.h"
@@ -25,69 +24,67 @@
 #include "machine/mc6850.h"
 
 
-/******************************************************************************
-A= BBC Model A
-
-					A	B   B+	M
-+	&0000			+	+	+	+
-|					|	|	|	|
-|	&1000			|	|	|	|
-|1					|	|	|1	|1
-|	&2000			|1	|	|	|
-|					|	|	|	|
-+	&3000			|	|	+	+
-|2					|	|	|	|
-+	&4000			+	|1	|	|
-|					|	|	|	|
-|	&5000			|	|	|	|
-|					|	|	|2	|2
-|3	&6000			|3	|	|	|
-|					|	|	|	|
-|	&7000			|	|	|	|
-|					|	|	|	|
-+	&8000			+	+	+	+
-|4					|	|	|	|4
-+   &9000			|	|	|	+
-|					|	|	|4	|
-|5	&A000			|4	|4	|	|5
-|					|	|	|	|
-+	&B000			|	|	+	|
-|6					|	|	|6	|
-+	&C000			+	+	+	+
-|					|	|	|	|7
-|7	&D000			|	|	|	|
-|					|	|	|	|
-+	&E000			|7	|7	|7	+
-|					|	|	|	|
-|8	&F000			|	|	|	|8
-|					|	|	|	|
-+	&FC00 FRED		+	+	+	+
-	&FD00 JIM		+	+	+	+
-	&FE00 SHEILA	+	+	+	+
-+	&FF00			+	+	+	+
-|9					|9	|9	|9	|9
-+	&FFFF			+	+	+	+
-
-
-
-&00-&07 6845 CRTC		Video controller				8  ( 2 bytes x	4 ) 1Mhz
-&08-&0F 6850 ACIA		Serial controller				8  ( 2 bytes x	4 ) 1Mhz
-&10-&17 Serial ULA		Serial system chip				8  ( 1 byte  x  8 ) 1Mhz
-&18-&1f INTOFF/STATID   ECONET Interrupt Off / ID No.   8  ( 1 byte  x  8 ) 1Mhz
-write:
-&20-&2F Video ULA		Video system chip				16 ( 2 bytes x	8 ) 2Mhz
-&30-&3F 74LS161 		Paged ROM selector				16 ( 1 byte  x 16 ) 2Mhz
-read:
-&20-&2F INTON   		ECONET Interrupt On				16 ( 1 bytes x 16 ) 2Mhz
-&30-&3F Not Connected   Not Connected										2Mhz
-
-&40-&5F 6522 VIA		SYSTEM VIA						32 (16 bytes x	2 ) 1Mhz
-&60-&7F 6522 VIA		USER VIA						32 (16 bytes x	2 ) 1Mhz
-&80-&9F 8271 FDC		FDC Floppy disc controller		32 ( 8 bytes x	4 ) 2Mhz
-&A0-&BF 68B54 ADLC		ECONET controller				32 ( 4 bytes x	8 ) 2Mhz
-&C0-&DF uPD7002 		Analogue to digital converter	32 ( 4 bytes x	8 ) 1Mhz
-&E0-&FF Tube ULA		Tube system interface			32 (32 bytes x  1 ) 2Mhz
-******************************************************************************/
+/*
+ * A= BBC Model A
+ *
+ *                     A   B   B+  M
+ * +   &0000           +   +   +   +
+ * |                   |   |   |   |
+ * |   &1000           |   |   |   |
+ * |1                  |   |   |1  |1
+ * |   &2000           |1  |   |   |
+ * |                   |   |   |   |
+ * +   &3000           |   |   +   +
+ * |2                  |   |   |   |
+ * +   &4000           +   |1  |   |
+ * |                   |   |   |   |
+ * |   &5000           |   |   |   |
+ * |                   |   |   |2  |2
+ * |3  &6000           |3  |   |   |
+ * |                   |   |   |   |
+ * |   &7000           |   |   |   |
+ * |                   |   |   |   |
+ * +   &8000           +   +   +   +
+ * |4                  |   |   |   |4
+ * +   &9000           |   |   |   +
+ * |                   |   |   |4  |
+ * |5  &A000           |4  |4  |   |5
+ * |                   |   |   |   |
+ * +   &B000           |   |   +   |
+ * |6                  |   |   |6  |
+ * +   &C000           +   +   +   +
+ * |                   |   |   |   |7
+ * |7  &D000           |   |   |   |
+ * |                   |   |   |   |
+ * +   &E000           |7  |7  |7  +
+ * |                   |   |   |   |
+ * |8  &F000           |   |   |   |8
+ * |                   |   |   |   |
+ * +   &FC00 FRED      +   +   +   +
+ *     &FD00 JIM       +   +   +   +
+ *     &FE00 SHEILA    +   +   +   +
+ * +   &FF00           +   +   +   +
+ * |9                  |9  |9  |9  |9
+ * +   &FFFF           +   +   +   +
+ *
+ * &00-&07 6845 CRTC       Video controller                8  ( 2 bytes x  4 ) 1Mhz
+ * &08-&0F 6850 ACIA       Serial controller               8  ( 2 bytes x  4 ) 1Mhz
+ * &10-&17 Serial ULA      Serial system chip              8  ( 1 byte  x  8 ) 1Mhz
+ * &18-&1f INTOFF/STATID   ECONET Interrupt Off / ID No.   8  ( 1 byte  x  8 ) 1Mhz
+ * write:
+ * &20-&2F Video ULA       Video system chip               16 ( 2 bytes x  8 ) 2Mhz
+ * &30-&3F 74LS161         Paged ROM selector              16 ( 1 byte  x 16 ) 2Mhz
+ * read:
+ * &20-&2F INTON           ECONET Interrupt On             16 ( 1 bytes x 16 ) 2Mhz
+ * &30-&3F Not Connected   Not Connected                                       2Mhz
+ *
+ * &40-&5F 6522 VIA        SYSTEM VIA                      32 (16 bytes x  2 ) 1Mhz
+ * &60-&7F 6522 VIA        USER VIA                        32 (16 bytes x  2 ) 1Mhz
+ * &80-&9F 8271 FDC        FDC Floppy disc controller      32 ( 8 bytes x  4 ) 2Mhz
+ * &A0-&BF 68B54 ADLC      ECONET controller               32 ( 4 bytes x  8 ) 2Mhz
+ * &C0-&DF uPD7002         Analogue to digital converter   32 ( 4 bytes x  8 ) 1Mhz
+ * &E0-&FF Tube ULA        Tube system interface           32 (32 bytes x  1 ) 2Mhz
+ */
 
 static ADDRESS_MAP_START(bbca_mem, ADDRESS_SPACE_PROGRAM, 8)
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(0) )											/* 	Hardware marked with a 1 is not present in a Model A	 	*/
@@ -101,15 +98,15 @@ static ADDRESS_MAP_START(bbca_mem, ADDRESS_SPACE_PROGRAM, 8)
 
 	AM_RANGE(0xfc00, 0xfdff) AM_READ     (return8_FF    	                	)	/*    fc00-fdff					FRED & JIM Pages				*/
 
-																					/*    fe00-feff					Shiela Address Page 			*/
+																					/* fe00-feff					Shiela Address Page */
 	AM_RANGE(0xfe00, 0xfe07) AM_READWRITE(BBC_6845_r    	, BBC_6845_w		)	/*    fe00-fe07  6845 CRTA		Video controller				*/
 	AM_RANGE(0xfe08, 0xfe0f) AM_READWRITE(BBC_6850_r		, BBC_6850_w		)	/*    fe08-fe0f  6850 ACIA	 	Serial Controller				*/
 	AM_RANGE(0xfe10, 0xfe17) AM_READWRITE(return8_FE		, BBC_SerialULA_w   )	/*    fe10-fe17  Serial ULA	 	Serial system chip				*/
 	AM_RANGE(0xfe18, 0xfe1f) AM_NOP													/*    fe18-fe1f  INTOFF/STATID	1 ECONET Interrupt Off / ID No.	*/
 	AM_RANGE(0xfe20, 0xfe2f) AM_WRITE	 (              	  videoULA_w    	)	/* R: fe20-fe2f  INTON       	1 ECONET Interrupt On			*/
-																					/* W: fe20-fe2f  Video ULA	 	Video system chip				*/
+																					/* W: fe20-fe2f  Video ULA	 	Video system chip */
 	AM_RANGE(0xfe30, 0xfe3f) AM_READWRITE(return8_FE    	, page_selecta_w	)	/* R: fe30-fe3f  NC    		 	Not Connected					*/
-																					/* W: fe30-fe3f  84LS161		Paged ROM selector 				*/
+																					/* W: fe30-fe3f  84LS161		Paged ROM selector */
 	AM_RANGE(0xfe40, 0xfe5f) AM_READWRITE(via_0_r       	, via_0_w       	)	/*    fe40-fe5f  6522 VIA 	 	SYSTEM VIA						*/
 	AM_RANGE(0xfe60, 0xfe7f) AM_NOP													/*    fe60-fe7f  6522 VIA 		1 USER VIA						*/
 	AM_RANGE(0xfe80, 0xfe9f) AM_NOP													/*    fe80-fe9f  8271/1770 FDC	1 Floppy disc controller		*/
@@ -134,15 +131,15 @@ static ADDRESS_MAP_START(bbcb_mem, ADDRESS_SPACE_PROGRAM, 8)
 
 	AM_RANGE(0xfc00, 0xfdff) AM_READWRITE(bbc_opus_read     , bbc_opus_write	)	/*    fc00-fdff              	OPUS Disc Controller			*/
 
-																					/*    fe00-feff 			 	Shiela Address Page				*/
+																					/* fe00-feff 			 	Shiela Address Page */
 	AM_RANGE(0xfe00, 0xfe07) AM_READWRITE(BBC_6845_r    	, BBC_6845_w     	)	/*    fe00-fe07  6845 CRTC	 	Video controller				*/
 	AM_RANGE(0xfe08, 0xfe0f) AM_READWRITE(BBC_6850_r		, BBC_6850_w		)	/*    fe08-fe0f  6850 ACIA	 	Serial Controller				*/
 	AM_RANGE(0xfe10, 0xfe17) AM_READWRITE(return8_FE		, BBC_SerialULA_w   )	/*    fe10-fe17  Serial ULA	 	Serial system chip				*/
 	AM_RANGE(0xfe18, 0xfe1f) AM_NOP													/*    fe18-fe1f  INTOFF/STATID	ECONET Interrupt Off / ID No.	*/
 	AM_RANGE(0xfe20, 0xfe2f) AM_WRITE    (              	  videoULA_w     	)	/* R: fe20-fe2f  INTON        	ECONET Interrupt On				*/
-																					/* W: fe20-fe2f  Video ULA	 	Video system chip				*/
+																					/* W: fe20-fe2f  Video ULA	 	Video system chip */
 	AM_RANGE(0xfe30, 0xfe3f) AM_READWRITE(return8_FE    	, page_selectb_w 	)	/* R: fe30-fe3f  NC    		 	Not Connected					*/
-																					/* W: fe30-fe3f  84LS161		Paged ROM selector 				*/
+																					/* W: fe30-fe3f  84LS161		Paged ROM selector */
 	AM_RANGE(0xfe40, 0xfe5f) AM_READWRITE(via_0_r       	, via_0_w        	)	/*    fe40-fe5f  6522 VIA 	 	SYSTEM VIA						*/
 	AM_RANGE(0xfe60, 0xfe7f) AM_READWRITE(via_1_r       	, via_1_w        	)	/*    fe60-fe7f  6522 VIA 	 	USER VIA						*/
 	AM_RANGE(0xfe80, 0xfe9f) AM_READWRITE(bbc_disc_r		, bbc_disc_w		)	/*    fe80-fe9f  8271 FDC     	Floppy disc controller			*/
@@ -168,15 +165,15 @@ static ADDRESS_MAP_START(bbcbp_mem, ADDRESS_SPACE_PROGRAM, 8)
 
 	AM_RANGE(0xfc00, 0xfdff) AM_READ	 (return8_FF							)	/*    fc00-fdff					FRED & JIM Pages				*/
 
-																					/*    fe00-feff					Shiela Address Page				*/
+																					/* fe00-feff					Shiela Address Page */
 	AM_RANGE(0xfe00, 0xfe07) AM_READWRITE(BBC_6845_r		, BBC_6845_w		)	/*    fe00-fe07  6845 CRTC	 	Video controller				*/
 	AM_RANGE(0xfe08, 0xfe0f) AM_READWRITE(BBC_6850_r		, BBC_6850_w		)	/*    fe08-fe0f  6850 ACIA	 	Serial Controller				*/
 	AM_RANGE(0xfe10, 0xfe17) AM_READWRITE(return8_FE		, BBC_SerialULA_w   )	/*    fe10-fe17  Serial ULA	 	Serial system chip				*/
 	AM_RANGE(0xfe18, 0xfe1f) AM_NOP													/*    fe18-fe1f  INTOFF/STATID 	ECONET Interrupt Off / ID No.	*/
 	AM_RANGE(0xfe20, 0xfe2f) AM_WRITE	 (videoULA_w							)	/* R: fe20-fe2f  INTON			ECONET Interrupt On				*/
-																					/* W: fe20-fe2f  Video ULA		Video system chip				*/
+																					/* W: fe20-fe2f  Video ULA		Video system chip */
 	AM_RANGE(0xfe30, 0xfe3f) AM_READWRITE(return8_FE		, page_selectbp_w	)	/* R: fe30-fe3f  NC				Not Connected					*/
-																					/* W: fe30-fe3f  84LS161		Paged ROM selector				*/
+																					/* W: fe30-fe3f  84LS161		Paged ROM selector */
 	AM_RANGE(0xfe40, 0xfe5f) AM_READWRITE(via_0_r			, via_0_w			)	/*    fe40-fe5f  6522 VIA		SYSTEM VIA						*/
 	AM_RANGE(0xfe60, 0xfe7f) AM_READWRITE(via_1_r			, via_1_w			)	/*    fe60-fe7f  6522 VIA		USER VIA						*/
 	AM_RANGE(0xfe80, 0xfe9f) AM_READWRITE(bbc_wd1770_read	, bbc_wd1770_write	)	/*    fe80-fe9f  1770 FDC		Floppy disc controller			*/
@@ -203,16 +200,16 @@ static ADDRESS_MAP_START(bbcbp128_mem, ADDRESS_SPACE_PROGRAM, 8)
 
 	AM_RANGE(0xfc00, 0xfdff) AM_READ	 (return8_FF							)	/*    fc00-fdff					FRED & JIM Pages				*/
 
-																					/*    fe00-feff					Shiela Address Page				*/
+																					/* fe00-feff					Shiela Address Page */
 	AM_RANGE(0xfe00, 0xfe07) AM_READWRITE(BBC_6845_r		, BBC_6845_w		)	/*    fe00-fe07  6845 CRTC	 	Video controller				*/
 	AM_RANGE(0xfe08, 0xfe0f) AM_READWRITE(BBC_6850_r		, BBC_6850_w		)	/*    fe08-fe0f  6850 ACIA	 	Serial Controller				*/
 	AM_RANGE(0xfe10, 0xfe17) AM_READWRITE(return8_FE		, BBC_SerialULA_w   )	/*    fe10-fe17  Serial ULA	 	Serial system chip				*/
 	AM_RANGE(0xfe10, 0xfe17) AM_NOP													/*    fe10-fe17  Serial ULA	 	Serial system chip				*/
 	AM_RANGE(0xfe18, 0xfe1f) AM_NOP													/*    fe18-fe1f  INTOFF/STATID 	ECONET Interrupt Off / ID No.	*/
 	AM_RANGE(0xfe20, 0xfe2f) AM_WRITE	 (videoULA_w							)	/* R: fe20-fe2f  INTON			ECONET Interrupt On				*/
-																					/* W: fe20-fe2f  Video ULA		Video system chip				*/
+																					/* W: fe20-fe2f  Video ULA		Video system chip */
 	AM_RANGE(0xfe30, 0xfe3f) AM_READWRITE(return8_FE		, page_selectbp_w	)	/* R: fe30-fe3f  NC				Not Connected					*/
-																					/* W: fe30-fe3f  84LS161		Paged ROM selector				*/
+																					/* W: fe30-fe3f  84LS161		Paged ROM selector */
 	AM_RANGE(0xfe40, 0xfe5f) AM_READWRITE(via_0_r			, via_0_w			)	/*    fe40-fe5f  6522 VIA		SYSTEM VIA						*/
 	AM_RANGE(0xfe60, 0xfe7f) AM_READWRITE(via_1_r			, via_1_w			)	/*    fe60-fe7f  6522 VIA		USER VIA						*/
 	AM_RANGE(0xfe80, 0xfe9f) AM_READWRITE(bbc_wd1770_read	, bbc_wd1770_write	)	/*    fe80-fe9f  1770 FDC		Floppy disc controller			*/
@@ -225,28 +222,28 @@ ADDRESS_MAP_END
 
 
 
-/******************************************************************************
-&FC00-&FCFF FRED
-&FD00-&FDFF JIM
-&FE00-&FEFF SHEILA		Read					Write
-&00-&07 6845 CRTC		Video controller		Video Controller		 8 ( 2 bytes x	4 )
-&08-&0F 6850 ACIA		Serial controller		Serial Controller		 8 ( 2 bytes x	4 )
-&10-&17 Serial ULA		-						Serial system chip		 8 ( 1 byte  x  8 )
-&18-&1F uPD7002 		A to D converter	 	A to D converter		 8 ( 4 bytes x	2 )
-
-&20-&23 Video ULA		-						Video system chip		 4 ( 2 bytes x	2 )
-&24-&27 FDC Latch		1770 Control latch		1770 Control latch		 4 ( 1 byte  x  4 )
-&28-&2F 1770 registers  1770 Disc Controller	1170 Disc Controller	 8 ( 4 bytes x  2 )
-&30-&33 ROMSEL			-						ROM Select				 4 ( 1 byte  x  4 )
-&34-&37 ACCCON			ACCCON select reg.		ACCCON select reg		 4 ( 1 byte  x  4 )
-&38-&3F NC				-						-
-&40-&5F 6522 VIA		SYSTEM VIA				SYSTEM VIA				32 (16 bytes x	2 ) 1Mhz
-&60-&7F 6522 VIA		USER VIA				USER VIA				32 (16 bytes x	2 ) 1Mhz
-&80-&9F Int. Modem		Int. Modem				Int Modem
-&A0-&BF 68B54 ADLC		ECONET controller		ECONET controller		32 ( 4 bytes x	8 ) 2Mhz
-&C0-&DF NC				-						-
-&E0-&FF Tube ULA		Tube system interface	Tube system interface	32 (32 bytes x  1 ) 2Mhz
-******************************************************************************/
+/*
+ * &FC00-&FCFF FRED
+ * &FD00-&FDFF JIM
+ * &FE00-&FEFF SHEILA      Read                    Write
+ * &00-&07 6845 CRTC       Video controller        Video Controller         8 ( 2 bytes x  4 )
+ * &08-&0F 6850 ACIA       Serial controller       Serial Controller        8 ( 2 bytes x  4 )
+ * &10-&17 Serial ULA      -                       Serial system chip       8 ( 1 byte  x  8 )
+ * &18-&1F uPD7002         A to D converter        A to D converter         8 ( 4 bytes x  2 )
+ *
+ * &20-&23 Video ULA       -                       Video system chip        4 ( 2 bytes x  2 )
+ * &24-&27 FDC Latch       1770 Control latch      1770 Control latch       4 ( 1 byte  x  4 )
+ * &28-&2F 1770 registers  1770 Disc Controller    1170 Disc Controller     8 ( 4 bytes x  2 )
+ * &30-&33 ROMSEL          -                       ROM Select               4 ( 1 byte  x  4 )
+ * &34-&37 ACCCON          ACCCON select reg.      ACCCON select reg        4 ( 1 byte  x  4 )
+ * &38-&3F NC              -                       -
+ * &40-&5F 6522 VIA        SYSTEM VIA              SYSTEM VIA              32 (16 bytes x  2 ) 1Mhz
+ * &60-&7F 6522 VIA        USER VIA                USER VIA                32 (16 bytes x  2 ) 1Mhz
+ * &80-&9F Int. Modem      Int. Modem              Int Modem
+ * &A0-&BF 68B54 ADLC      ECONET controller       ECONET controller       32 ( 4 bytes x  8 ) 2Mhz
+ * &C0-&DF NC              -                       -
+ * &E0-&FF Tube ULA        Tube system interface   Tube system interface   32 (32 bytes x  1 ) 2Mhz
+ */
 
 
 static ADDRESS_MAP_START(bbcm_mem, ADDRESS_SPACE_PROGRAM, 8)
@@ -263,26 +260,26 @@ static ADDRESS_MAP_START(bbcm_mem, ADDRESS_SPACE_PROGRAM, 8)
 
 	AM_RANGE(0xfc00, 0xfeff) AM_READWRITE(bbcm_r			, bbcm_w			)   /*    this is now processed directly because it can be ROM or hardware */
 	/*
-	AM_RANGE(0xfc00, 0xfdff) AM_READWRITE(MRA8_BANK2		, MWA8_ROM			)	    fc00-fdff					FRED & JIM Pages
-
-																					      fe00-feff					Shiela Address Page
-	AM_RANGE(0xfe00, 0xfe07) AM_READWRITE(BBC_6845_r		, BBC_6845_w		)	      fe00-fe07  6845 CRTC	 	Video controller
-	AM_RANGE(0xfe08, 0xfe0f) AM_READWRITE(BBC_6850_r		, BBC_6850_w		)	      fe08-fe0f  6850 ACIA	 	Serial Controller
-	AM_RANGE(0xfe10, 0xfe17) AM_NOP													      fe10-fe17  Serial ULA	 	Serial system chip
-	AM_RANGE(0xfe18, 0xfe1f) AM_READWRITE(uPD7002_r			, uPD7002_w			)	      fec0-fedf  uPD7002		Analogue to digital converter
-	AM_RANGE(0xfe20, 0xfe23) AM_READWRITE(return8_FE		, videoULA_w		)	      fe20-fe23  Video ULA		Video system chip
-	AM_RANGE(0xfe24, 0xfe27) AM_READWRITE(bbcm_wd1770l_read , bbcm_wd1770l_write)         fe24-fe27  1770 Latch     1770 Control Latch
-	AM_RANGE(0xfe28, 0xfe2f) AM_READWRITE(bbcm_wd1770_read	, bbcm_wd1770_write	)	      fe28-fe2f  1770 FDC		Floppy disc controller
-	AM_RANGE(0xfe30, 0xfe33) AM_READWRITE(return8_FE		, page_selectbp_w	)	      fe30-fe33  84LS161		Paged ROM selector
-	AM_RANGE(0xfe34, 0xfe37) AM_READWRITE(bbcm_ACCCON_read  , bbcm_ACCCON_write )         fe34-fe37  ACCCON			ACCCON select Latch
-	AM_RANGE(0xfe38, 0xfe3f) AM_READ	 (return8_FE							)         fe38-fe3f  NC
-	AM_RANGE(0xfe40, 0xfe5f) AM_READWRITE(via_0_r			, via_0_w			)	      fe40-fe5f  6522 VIA		SYSTEM VIA
-	AM_RANGE(0xfe60, 0xfe7f) AM_READWRITE(via_1_r			, via_1_w			)	      fe60-fe7f  6522 VIA		USER VIA
-	AM_RANGE(0xfe80, 0xfe9f) AM_READ	 (return8_FE							)         fe80-fe9f  NC
-	AM_RANGE(0xfea0, 0xfebf) AM_READ     (return8_FE							)	      fea0-febf  68B54 ADLC		ECONET controller
-	AM_RANGE(0xfec0, 0xfedf) AM_READ	 (return8_FE							)         fec0-fedf  NC
-	AM_RANGE(0xfee0, 0xfeff) AM_READ	 (return8_FE							)	      fee0-feff  Tube ULA		Tube system interface
-	*/
+	 * AM_RANGE(0xfc00, 0xfdff) AM_READWRITE(MRA8_BANK2        , MWA8_ROM          )       fc00-fdff                   FRED & JIM Pages
+	 *
+	 *                                                                                       fe00-feff                 Shiela Address Page
+	 * AM_RANGE(0xfe00, 0xfe07) AM_READWRITE(BBC_6845_r        , BBC_6845_w        )         fe00-fe07  6845 CRTC      Video controller
+	 * AM_RANGE(0xfe08, 0xfe0f) AM_READWRITE(BBC_6850_r        , BBC_6850_w        )         fe08-fe0f  6850 ACIA      Serial Controller
+	 * AM_RANGE(0xfe10, 0xfe17) AM_NOP                                                       fe10-fe17  Serial ULA     Serial system chip
+	 * AM_RANGE(0xfe18, 0xfe1f) AM_READWRITE(uPD7002_r         , uPD7002_w         )         fec0-fedf  uPD7002        Analogue to digital converter
+	 * AM_RANGE(0xfe20, 0xfe23) AM_READWRITE(return8_FE        , videoULA_w        )         fe20-fe23  Video ULA      Video system chip
+	 * AM_RANGE(0xfe24, 0xfe27) AM_READWRITE(bbcm_wd1770l_read , bbcm_wd1770l_write)         fe24-fe27  1770 Latch     1770 Control Latch
+	 * AM_RANGE(0xfe28, 0xfe2f) AM_READWRITE(bbcm_wd1770_read  , bbcm_wd1770_write )         fe28-fe2f  1770 FDC       Floppy disc controller
+	 * AM_RANGE(0xfe30, 0xfe33) AM_READWRITE(return8_FE        , page_selectbp_w   )         fe30-fe33  84LS161        Paged ROM selector
+	 * AM_RANGE(0xfe34, 0xfe37) AM_READWRITE(bbcm_ACCCON_read  , bbcm_ACCCON_write )         fe34-fe37  ACCCON         ACCCON select Latch
+	 * AM_RANGE(0xfe38, 0xfe3f) AM_READ     (return8_FE                            )         fe38-fe3f  NC
+	 * AM_RANGE(0xfe40, 0xfe5f) AM_READWRITE(via_0_r           , via_0_w           )         fe40-fe5f  6522 VIA       SYSTEM VIA
+	 * AM_RANGE(0xfe60, 0xfe7f) AM_READWRITE(via_1_r           , via_1_w           )         fe60-fe7f  6522 VIA       USER VIA
+	 * AM_RANGE(0xfe80, 0xfe9f) AM_READ     (return8_FE                            )         fe80-fe9f  NC
+	 * AM_RANGE(0xfea0, 0xfebf) AM_READ     (return8_FE                            )         fea0-febf  68B54 ADLC     ECONET controller
+	 * AM_RANGE(0xfec0, 0xfedf) AM_READ     (return8_FE                            )         fec0-fedf  NC
+	 * AM_RANGE(0xfee0, 0xfeff) AM_READ     (return8_FE                            )         fee0-feff  Tube ULA       Tube system interface
+	 */
 
 	AM_RANGE(0xff00, 0xffff) AM_ROM AM_REGION(REGION_USER1, 0x43f00)				/*    ff00-ffff 			 	OS Rom (continued)				*/
 ADDRESS_MAP_END
@@ -443,12 +440,12 @@ INPUT_PORTS_START(bbca)
 	PORT_BIT(0x80,  IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("CURSOR RIGHT") PORT_CODE(KEYCODE_RIGHT)
 
 
-	PORT_START  // KEYBOARD COLUMN 10 RESERVED FOR BBC MASTER
-	PORT_START  // KEYBOARD COLUMN 11 RESERVED FOR BBC MASTER
-	PORT_START  // KEYBOARD COLUMN 12 RESERVED FOR BBC MASTER
-	PORT_START  // KEYBOARD COLUMN 13 RESERVED FOR BBC MASTER
-	PORT_START  // KEYBOARD COLUMN 14 RESERVED FOR BBC MASTER
-	PORT_START  // KEYBOARD COLUMN 15 RESERVED FOR BBC MASTER
+	PORT_START  /* KEYBOARD COLUMN 10 RESERVED FOR BBC MASTER */
+	PORT_START  /* KEYBOARD COLUMN 11 RESERVED FOR BBC MASTER */
+	PORT_START  /* KEYBOARD COLUMN 12 RESERVED FOR BBC MASTER */
+	PORT_START  /* KEYBOARD COLUMN 13 RESERVED FOR BBC MASTER */
+	PORT_START  /* KEYBOARD COLUMN 14 RESERVED FOR BBC MASTER */
+	PORT_START  /* KEYBOARD COLUMN 15 RESERVED FOR BBC MASTER */
 
 
 	PORT_START
@@ -468,30 +465,29 @@ INPUT_PORTS_START(bbca)
 	PORT_BIT( 0xff, 0x80, IPT_AD_STICK_Y) PORT_SENSITIVITY(100) PORT_KEYDELTA(10) PORT_MINMAX(0x0,0xff ) PORT_PLAYER(2)
 
 /*
-	This does not work anymore. :(
-
-	PORT_START_TAG("BBCCONFIG")
-	PORT_DIPNAME( 0x07, 0x00, "DFS SELECT" )
-	PORT_DIPSETTING(    0x00, "Acorn DFS 0.90 (read only)"  )
-	PORT_DIPSETTING(    0x01, "Acorn DNFS 1.20 (read only)" )
-	PORT_DIPSETTING(    0x02, "Watford DFS 1.44 (read only)" )
-	PORT_DIPSETTING(    0x03, "Acorn DFS E00 (hack / read only)" )
-	PORT_DIPSETTING(    0x04, "Acorn DDFS" )
-	PORT_DIPSETTING(    0x05, "Watford DDFS (not working)" )
-	PORT_DIPSETTING(    0x06, "Opus Challenger 512K (ram drive only)" )
-	PORT_DIPSETTING(    0x07, DEF_STR( None ) )
-
-
-	PORT_DIPNAME( 0x18, 0x00, "Sideways RAM Type" )
-	PORT_DIPSETTING(    0x00, DEF_STR( None ) )
-	PORT_DIPSETTING(    0x08, "Solidisk 128K (fe62)" )
-	PORT_DIPSETTING(    0x10, "Acorn 64K (fe30)" )
-	PORT_DIPSETTING(    0x18, "Acorn 128K (fe30)" )
-
-	PORT_DIPNAME( 0x20, 0x20, "Main Ram Size" )
-	PORT_DIPSETTING(    0x00, "16K" )
-	PORT_DIPSETTING(    0x20, "32K" )
-*/
+ * This does not work anymore. :(
+ *
+ * PORT_START_TAG("BBCCONFIG")
+ * PORT_DIPNAME( 0x07, 0x00, "DFS SELECT" )
+ * PORT_DIPSETTING(    0x00, "Acorn DFS 0.90 (read only)"  )
+ * PORT_DIPSETTING(    0x01, "Acorn DNFS 1.20 (read only)" )
+ * PORT_DIPSETTING(    0x02, "Watford DFS 1.44 (read only)" )
+ * PORT_DIPSETTING(    0x03, "Acorn DFS E00 (hack / read only)" )
+ * PORT_DIPSETTING(    0x04, "Acorn DDFS" )
+ * PORT_DIPSETTING(    0x05, "Watford DDFS (not working)" )
+ * PORT_DIPSETTING(    0x06, "Opus Challenger 512K (ram drive only)" )
+ * PORT_DIPSETTING(    0x07, DEF_STR( None ) )
+ *
+ * PORT_DIPNAME( 0x18, 0x00, "Sideways RAM Type" )
+ * PORT_DIPSETTING(    0x00, DEF_STR( None ) )
+ * PORT_DIPSETTING(    0x08, "Solidisk 128K (fe62)" )
+ * PORT_DIPSETTING(    0x10, "Acorn 64K (fe30)" )
+ * PORT_DIPSETTING(    0x18, "Acorn 128K (fe30)" )
+ *
+ * PORT_DIPNAME( 0x20, 0x20, "Main Ram Size" )
+ * PORT_DIPSETTING(    0x00, "16K" )
+ * PORT_DIPSETTING(    0x20, "32K" )
+ */
 
 INPUT_PORTS_END
 
@@ -513,9 +509,9 @@ ROM_START(bbca)
 ROM_END
 
 
-/*	0000- 7fff	ram */
-/*	8000- bfff	not used, this area is mapped over with one of the roms at 10000 and above */
-/*	c000- ffff	OS rom and memory mapped hardware at fc00-feff */
+/* 0000- 7fff	ram */
+/* 8000- bfff	not used, this area is mapped over with one of the roms at 10000 and above */
+/* c000- ffff	OS rom and memory mapped hardware at fc00-feff */
 /* 10000-4ffff	16 paged rom banks mapped back into 8000-bfff by the page rom select */
 
 
@@ -526,16 +522,19 @@ ROM_START(bbcb)
 
 	ROM_LOAD("os12.rom", 0x40000,0x4000, CRC(3c14fc70) SHA1(0d9bcaf6a393c9ce2359ed700ddb53c232c2c45d))
 
-	// usos12.rom is the USA version of the OS. acorn tried to release the BBC B in the USA calling it the
-	// "Acorn Proton", it failed to sell in the USA and was withdrawn from the market.
-	// the main difference is the screen resolution setting the display to work on American TV's
-	//ROM_LOAD("usos12.rom", 0x40000,0x4000, CRC(c8e946a9) )
+	/*
+	 *  usos12.rom is the USA version of the OS. acorn tried to release the BBC B in the USA calling it the
+	 *  "Acorn Proton", it failed to sell in the USA and was withdrawn from the market.
+	 *  the main difference is the screen resolution setting the display to work on American TV's
+	 * ROM_LOAD("usos12.rom", 0x40000,0x4000, CRC(c8e946a9) )
+	 */
 
 
 	ROM_LOAD("basic2.rom",  0x00000, 0x4000, CRC(79434781) SHA1(4a7393f3a45ea309f744441c16723e2ef447a281)) /* rom page 15 3c000 */
-	//ROM_LOAD("speech-1.0.rom",  0x08000, 0x2000, CRC(e63f7fb7) )
-	//ROM_RELOAD(                 0x0a000, 0x2000                )
-	//ROM_LOAD("dfs144.rom",  0x04000, 0x4000, CRC(9fb8d13f) SHA1(387d2468c6e1360f5b531784ce95d5f71a50c2b5)) /* rom page 14 38000 */
+	/*
+	 * ROM_LOAD("speech-1.0.rom",  0x08000, 0x2000, CRC(e63f7fb7) )
+	 * ROM_RELOAD(                 0x0a000, 0x2000                )
+	 */
 	                                                      /* rom page 0  00000 */
 	                                                      /* rom page 1  04000 */
 	                                                      /* rom page 2  08000 */
@@ -562,7 +561,7 @@ ROM_START(bbcb)
 	ROM_LOAD("ddfs223.rom",  0x10000, 0x4000, CRC(7891f9b7) SHA1(0d7ed0b0b3852cb61970ada1993244f2896896aa))
 	ROM_LOAD("ddfs-1.53.rom",0x14000, 0x4000, CRC(e1be4ee4) SHA1(6719dc958f2631e6dc8f045429797b289bfe649a))
 	ROM_LOAD("ch103.rom",    0x18000, 0x4000, CRC(98367cf4) SHA1(eca3631aa420691f96b72bfdf2e9c2b613e1bf33))
-   /*NONE*/
+   /* NONE */
 
 	ROM_REGION(0x80000,REGION_DISKS,0) /* Opus Ram Disc Space */
 
@@ -663,12 +662,14 @@ static INTERRUPT_GEN( bbcb_vsync )
 }
 
 
-//static struct TMS5220interface tms5220_interface =
-//{
-//	680000L,
-//	50,
-//	bbc_TMSint
-//};
+/*
+ * static struct TMS5220interface tms5220_interface =
+ * {
+ *     680000L,
+ *     50,
+ *     bbc_TMSint
+ * };
+ */
 
 
 static MACHINE_DRIVER_START( bbca )
@@ -699,7 +700,7 @@ static MACHINE_DRIVER_START( bbca )
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 	MDRV_SOUND_ADD(SN76496, 4000000)	/* 4 MHz */
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.00)
-//	MDRV_SOUND_ADD(TMS5220, tms5220_interface)
+/* MDRV_SOUND_ADD(TMS5220, tms5220_interface) */
 MACHINE_DRIVER_END
 
 
@@ -733,7 +734,7 @@ static MACHINE_DRIVER_START( bbcbp128 )
 MACHINE_DRIVER_END
 
 
-/****BBC MASTER */
+/* ***BBC MASTER */
 static MACHINE_DRIVER_START( bbcm )
 	/* basic machine hardware */
 	MDRV_CPU_ADD_TAG("main", M65SC02, 2000000)        /* 2.00Mhz */
@@ -771,13 +772,13 @@ static void bbc_cartslot_getinfo(const device_class *devclass, UINT32 state, uni
 	/* cartslot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 4; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_bbcb_cart; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "rom"); break;
 
 		default:										cartslot_device_getinfo(devclass, state, info); break;
@@ -789,13 +790,13 @@ static void bbc_floppy_getinfo(const device_class *devclass, UINT32 state, union
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 2; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_bbc_floppy; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "ssd,bbc,img"); break;
 
 		default:										legacybasicdsk_device_getinfo(devclass, state, info); break;
@@ -807,13 +808,13 @@ static void bbc_cassette_getinfo(const device_class *devclass, UINT32 state, uni
 	/* cassette */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "wav"); break;
 
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_CASSETTE_DEFAULT_STATE:		info->i = CASSETTE_PLAY | CASSETTE_MOTOR_DISABLED | CASSETTE_SPEAKER_MUTED; break;
 
 		default:										cassette_device_getinfo(devclass, state, info); break;
@@ -825,7 +826,7 @@ static void bbc_printer_getinfo(const device_class *devclass, UINT32 state, unio
 	/* printer */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
 		default:										printer_device_getinfo(devclass, state, info); break;
@@ -846,7 +847,7 @@ SYSTEM_CONFIG_START(bbc)
 SYSTEM_CONFIG_END
 
 
-/*	   YEAR  NAME	   PARENT	 COMPAT	MACHINE   INPUT	 INIT	   CONFIG	COMPANY	 FULLNAME */
+/* YEAR  NAME	   PARENT	 COMPAT	MACHINE   INPUT	 INIT	   CONFIG	COMPANY	 FULLNAME */
 COMP ( 1981, bbca,	   0,		 0,		bbca,     bbca,   bbc,     bbca,	"Acorn","BBC Micro Model A" , 0)
 COMP ( 1981, bbcb,     bbca,	 0,		bbcb,     bbca,   bbc,	   bbc,		"Acorn","BBC Micro Model B" , 0)
 COMP ( 1985, bbcbp,    bbca,	 0,		bbcbp,    bbca,   bbc,     bbc,		"Acorn","BBC Micro Model B+ 64K" , 0)

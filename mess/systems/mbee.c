@@ -1,39 +1,36 @@
 // license:BSD-3-Clause
 // copyright-holders:Robbbert
-/***************************************************************************
-    microbee.c
-
-    system driver
-    Juergen Buchmueller <pullmoll@t-online.de>, Jan 2000
-
-    Brett Selwood, Andrew Davies (technical assistance)
-
-    Microbee memory map (preliminary)
-
-        0000-7FFF RAM
-        8000-BFFF SYSTEM roms (bas522a.rom, bas522b.rom)
-        C000-DFFF Edasm or WBee (edasm.rom or wbeee12.rom, optional)
-        E000-EFFF Telcom (tecl321.rom; optional)
-        F000-F7FF Video RAM
-        F800-FFFF PCG RAM (graphics), Colour RAM (banked)
-
-    Microbee 56KB ROM memory map (preliminary)
-
-        0000-DFFF RAM
-        E000-EFFF ROM 56kb.rom CP/M bootstrap loader
-        F000-F7FF Video RAM
-        F800-FFFF PCG RAM (graphics), Colour RAM (banked)
-
-    Microbee 32 came in three versions:
-    	IE: features a terminal emulator mapped at $E000
-            (maybe there is a keyword to activate it?)
-
-        PC: features an editor/assembler - type EDASM to run
-
-        PC85: features the WordBee wordprocessor - type EDASM to run
-              (maybe the ROM was patched to use another keyword?)
-
-***************************************************************************/
+/*
+ * System driver
+ * Juergen Buchmueller <pullmoll@t-online.de>, Jan 2000
+ *
+ * Brett Selwood, Andrew Davies (technical assistance)
+ *
+ * Microbee memory map (preliminary)
+ *
+ *     0000-7FFF RAM
+ *     8000-BFFF SYSTEM roms (bas522a.rom, bas522b.rom)
+ *     C000-DFFF Edasm or WBee (edasm.rom or wbeee12.rom, optional)
+ *     E000-EFFF Telcom (tecl321.rom; optional)
+ *     F000-F7FF Video RAM
+ *     F800-FFFF PCG RAM (graphics), Colour RAM (banked)
+ *
+ * Microbee 56KB ROM memory map (preliminary)
+ *
+ *     0000-DFFF RAM
+ *     E000-EFFF ROM 56kb.rom CP/M bootstrap loader
+ *     F000-F7FF Video RAM
+ *     F800-FFFF PCG RAM (graphics), Colour RAM (banked)
+ *
+ * Microbee 32 came in three versions:
+ *     IE: features a terminal emulator mapped at $E000
+ *         (maybe there is a keyword to activate it?)
+ *
+ *     PC: features an editor/assembler - type EDASM to run
+ *
+ *     PC85: features the WordBee wordprocessor - type EDASM to run
+ *           (maybe the ROM was patched to use another keyword?)
+ */
 
 #include <math.h>
 #include "driver.h"
@@ -320,18 +317,12 @@ ROM_START( mbee56 )
     ROM_LOAD("charrom.bin",  0xf000, 0x1000, CRC(1f9fcee4) SHA1(e57ac94e03638075dde68a0a8c834a4f84ba47b0))
 ROM_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 static void mbee_cassette_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
 {
 	/* cassette */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
 		default:										cassette_device_getinfo(devclass, state, info); break;
@@ -343,13 +334,13 @@ static void mbee_cartslot_getinfo(const device_class *devclass, UINT32 state, un
 	/* cartslot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_mbee_cart; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "rom"); break;
 
 		default:										cartslot_device_getinfo(devclass, state, info); break;
@@ -361,13 +352,13 @@ static void mbee_floppy_getinfo(const device_class *devclass, UINT32 state, unio
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 4; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_basicdsk_floppy; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "dsk"); break;
 
 		default:										legacybasicdsk_device_getinfo(devclass, state, info); break;
@@ -383,7 +374,7 @@ SYSTEM_CONFIG_START(mbee)
 	CONFIG_DEVICE(z80bin_quickload_getinfo)
 SYSTEM_CONFIG_END
 
-/*    YEAR  NAME      PARENT	COMPAT	MACHINE   INPUT     INIT      CONFIG	COMPANY   FULLNAME */
+/* YEAR  NAME      PARENT	COMPAT	MACHINE   INPUT     INIT      CONFIG	COMPANY   FULLNAME */
 COMP( 1982, mbee,     0,		0,		mbee,     mbee,     0,        mbee,		"Applied Technology",  "Microbee 32 IC" , 0)
 COMP( 1982, mbeepc,   mbee,		0,		mbee,     mbee,     0,        mbee,		"Applied Technology",  "Microbee 32 PC" , 0)
 COMP( 1985?,mbeepc85, mbee,		0,		mbee,     mbee,     0,        mbee,		"Applied Technology",  "Microbee 32 PC85" , 0)

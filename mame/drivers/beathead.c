@@ -1,102 +1,95 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari "Stella on Steroids" hardware
-
-    driver by Aaron Giles
-
-    Games supported:
-        * BeatHead
-
-    Known bugs:
-        * none known
-
-****************************************************************************
-
-    Memory map
-
-    ===================================================================================================
-    MAIN CPU
-    ===================================================================================================
-    00000000-0001FFFFF  R/W   xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx   Main RAM
-    01800000-01BFFFFFF  R     xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx   Main ROM
-    40000000-4000007FF  R/W   -------- -------- -------- xxxxxxxx   EEPROM
-    41000000            R     -------- -------- -------- xxxxxxxx   Data from sound board
-    41000000              W   -------- -------- -------- xxxxxxxx   Data to sound board
-    41000100            R     -------- -------- -------- -----xxx   Interrupt enables
-                              -------- -------- -------- -----x--      (scanline int enable)
-                              -------- -------- -------- ------x-      (unknown int enable)
-                              -------- -------- -------- -------x      (unknown int enable)
-    41000100              W   -------- -------- -------- --------   Interrupt acknowledge
-    41000104              W   -------- -------- -------- --------   Unknown int disable
-    41000108              W   -------- -------- -------- --------   Unknown int disable
-    4100010c              W   -------- -------- -------- --------   Scanline int disable
-    41000114              W   -------- -------- -------- --------   Unknown int enable
-    41000118              W   -------- -------- -------- --------   Unknown int enable
-    4100011c              W   -------- -------- -------- --------   Scanline int enable
-    41000200            R     -------- -------- xxxx--xx xxxx--xx   Player 2/3 inputs
-                        R     -------- -------- xxxx---- --------      (player 3 joystick UDLR)
-                        R     -------- -------- ------x- --------      (player 3 button 1)
-                        R     -------- -------- -------x --------      (player 3 button 2)
-                        R     -------- -------- -------- xxxx----      (player 2 joystick UDLR)
-                        R     -------- -------- -------- ------x-      (player 2 button 1)
-                        R     -------- -------- -------- -------x      (player 2 button 2)
-    41000204            R     -------- -------- xxxx--xx xxxx--xx   Player 1/4 inputs
-                        R     -------- -------- xxxx---- --------      (player 1 joystick UDLR)
-                        R     -------- -------- ------x- --------      (player 1 button 1)
-                        R     -------- -------- -------x --------      (player 1 button 2)
-                        R     -------- -------- -------- xxxx----      (player 4 joystick UDLR)
-                        R     -------- -------- -------- ------x-      (player 4 button 1)
-                        R     -------- -------- -------- -------x      (player 4 button 2)
-    41000208              W   -------- -------- -------- --------   Sound /RESET assert
-    4100020C              W   -------- -------- -------- --------   Sound /RESET deassert
-    41000220              W   -------- -------- -------- --------   Coin counter assert
-    41000224              W   -------- -------- -------- --------   Coin counter deassert
-    41000300            R     -------- -------- xxxxxxxx -xxx----   DIP switches/additional inputs
-                        R     -------- -------- xxxxxxxx --------      (debug DIP switches)
-                        R     -------- -------- -------- -x------      (service switch)
-                        R     -------- -------- -------- --x-----      (sound output buffer full)
-                        R     -------- -------- -------- ---x----      (sound input buffer full)
-    41000304            R     -------- -------- -------- xxxxxxxx   Coin/service inputs
-                        R     -------- -------- -------- xxxx----      (service inputs: R,RC,LC,L)
-                        R     -------- -------- -------- ----xxxx      (coin inputs: R,RC,LC,L)
-    41000400              W   -------- -------- -------- -xxxxxxx   Palette select
-    41000500              W   -------- -------- -------- --------   EEPROM write enable
-    41000600              W   -------- -------- -------- ----xxxx   Finescroll, vertical SYNC flags
-                          W   -------- -------- -------- ----x---      (VBLANK)
-                          W   -------- -------- -------- -----x--      (VSYNC)
-                          W   -------- -------- -------- ------xx      (fine scroll value)
-    41000700              W   -------- -------- -------- --------   Watchdog reset
-    42000000-4201FFFF   R/W   -------- -------- xxxxxxxx xxxxxxxx   Palette RAM
-                        R/W   -------- -------- x------- --------      (LSB of all three components)
-                        R/W   -------- -------- -xxxxx-- --------      (red component)
-                        R/W   -------- -------- ------xx xxx-----      (green component)
-                        R/W   -------- -------- -------- ---xxxxx      (blue component)
-    43000000              W   -------- -------- ----xxxx xxxxxxxx   HSYNC RAM address latch
-                          W   -------- -------- ----x--- --------      (counter enable)
-                          W   -------- -------- -----xxx xxxxxxxx      (RAM address)
-    43000004            R/W   -------- -------- -------- xxxxx---   HSYNC RAM data latch
-                        R/W   -------- -------- -------- x-------      (generate IRQ)
-                        R/W   -------- -------- -------- -x------      (VRAM shift enable)
-                        R/W   -------- -------- -------- --x-----      (HBLANK)
-                        R/W   -------- -------- -------- ---x----      (/HSYNC)
-                        R/W   -------- -------- -------- ----x---      (release wait for sync)
-    43000008              W   -------- -------- -------- ---x-xx-   HSYNC unknown control
-    8DF80000            R     -------- -------- -------- --------   Unknown
-    8F380000-8F3FFFFF     W   -------- -------- -------- --------   VRAM latch address
-    8F900000-8F97FFFF     W   xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx   VRAM transparent write
-    8F980000-8F9FFFFF   R/W   xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx   VRAM standard read/write
-    8FB80000-8FBFFFFF     W   ----xxxx ----xxxx ----xxxx ----xxxx   VRAM "bulk" write
-                          W   ----xxxx -------- -------- --------      (enable byte lanes for word 3?)
-                          W   -------- ----xxxx -------- --------      (enable byte lanes for word 2?)
-                          W   -------- -------- ----xxxx --------      (enable byte lanes for word 1?)
-                          W   -------- -------- -------- ----xxxx      (enable byte lanes for word 0?)
-    8FFF8000              W   xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx   VRAM "bulk" data latch
-    9E280000-9E2FFFFF     W   -------- -------- -------- --------   VRAM copy destination address latch
-    ===================================================================================================
-
-***************************************************************************/
+/*
+ * Atari "Stella on Steroids" hardware
+ *
+ * driver by Aaron Giles
+ *
+ * Games supported:
+ *     * BeatHead
+ *
+ * Known bugs:
+ *     * none known
+ *
+ * Memory map
+ *
+ * MAIN CPU
+ * 00000000-0001FFFFF  R/W   xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx   Main RAM
+ * 01800000-01BFFFFFF  R     xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx   Main ROM
+ * 40000000-4000007FF  R/W   -------- -------- -------- xxxxxxxx   EEPROM
+ * 41000000            R     -------- -------- -------- xxxxxxxx   Data from sound board
+ * 41000000              W   -------- -------- -------- xxxxxxxx   Data to sound board
+ * 41000100            R     -------- -------- -------- -----xxx   Interrupt enables
+ *                           -------- -------- -------- -----x--      (scanline int enable)
+ *                           -------- -------- -------- ------x-      (unknown int enable)
+ *                           -------- -------- -------- -------x      (unknown int enable)
+ * 41000100              W   -------- -------- -------- --------   Interrupt acknowledge
+ * 41000104              W   -------- -------- -------- --------   Unknown int disable
+ * 41000108              W   -------- -------- -------- --------   Unknown int disable
+ * 4100010c              W   -------- -------- -------- --------   Scanline int disable
+ * 41000114              W   -------- -------- -------- --------   Unknown int enable
+ * 41000118              W   -------- -------- -------- --------   Unknown int enable
+ * 4100011c              W   -------- -------- -------- --------   Scanline int enable
+ * 41000200            R     -------- -------- xxxx--xx xxxx--xx   Player 2/3 inputs
+ *                     R     -------- -------- xxxx---- --------      (player 3 joystick UDLR)
+ *                     R     -------- -------- ------x- --------      (player 3 button 1)
+ *                     R     -------- -------- -------x --------      (player 3 button 2)
+ *                     R     -------- -------- -------- xxxx----      (player 2 joystick UDLR)
+ *                     R     -------- -------- -------- ------x-      (player 2 button 1)
+ *                     R     -------- -------- -------- -------x      (player 2 button 2)
+ * 41000204            R     -------- -------- xxxx--xx xxxx--xx   Player 1/4 inputs
+ *                     R     -------- -------- xxxx---- --------      (player 1 joystick UDLR)
+ *                     R     -------- -------- ------x- --------      (player 1 button 1)
+ *                     R     -------- -------- -------x --------      (player 1 button 2)
+ *                     R     -------- -------- -------- xxxx----      (player 4 joystick UDLR)
+ *                     R     -------- -------- -------- ------x-      (player 4 button 1)
+ *                     R     -------- -------- -------- -------x      (player 4 button 2)
+ * 41000208              W   -------- -------- -------- --------   Sound /RESET assert
+ * 4100020C              W   -------- -------- -------- --------   Sound /RESET deassert
+ * 41000220              W   -------- -------- -------- --------   Coin counter assert
+ * 41000224              W   -------- -------- -------- --------   Coin counter deassert
+ * 41000300            R     -------- -------- xxxxxxxx -xxx----   DIP switches/additional inputs
+ *                     R     -------- -------- xxxxxxxx --------      (debug DIP switches)
+ *                     R     -------- -------- -------- -x------      (service switch)
+ *                     R     -------- -------- -------- --x-----      (sound output buffer full)
+ *                     R     -------- -------- -------- ---x----      (sound input buffer full)
+ * 41000304            R     -------- -------- -------- xxxxxxxx   Coin/service inputs
+ *                     R     -------- -------- -------- xxxx----      (service inputs: R,RC,LC,L)
+ *                     R     -------- -------- -------- ----xxxx      (coin inputs: R,RC,LC,L)
+ * 41000400              W   -------- -------- -------- -xxxxxxx   Palette select
+ * 41000500              W   -------- -------- -------- --------   EEPROM write enable
+ * 41000600              W   -------- -------- -------- ----xxxx   Finescroll, vertical SYNC flags
+ *                       W   -------- -------- -------- ----x---      (VBLANK)
+ *                       W   -------- -------- -------- -----x--      (VSYNC)
+ *                       W   -------- -------- -------- ------xx      (fine scroll value)
+ * 41000700              W   -------- -------- -------- --------   Watchdog reset
+ * 42000000-4201FFFF   R/W   -------- -------- xxxxxxxx xxxxxxxx   Palette RAM
+ *                     R/W   -------- -------- x------- --------      (LSB of all three components)
+ *                     R/W   -------- -------- -xxxxx-- --------      (red component)
+ *                     R/W   -------- -------- ------xx xxx-----      (green component)
+ *                     R/W   -------- -------- -------- ---xxxxx      (blue component)
+ * 43000000              W   -------- -------- ----xxxx xxxxxxxx   HSYNC RAM address latch
+ *                       W   -------- -------- ----x--- --------      (counter enable)
+ *                       W   -------- -------- -----xxx xxxxxxxx      (RAM address)
+ * 43000004            R/W   -------- -------- -------- xxxxx---   HSYNC RAM data latch
+ *                     R/W   -------- -------- -------- x-------      (generate IRQ)
+ *                     R/W   -------- -------- -------- -x------      (VRAM shift enable)
+ *                     R/W   -------- -------- -------- --x-----      (HBLANK)
+ *                     R/W   -------- -------- -------- ---x----      (/HSYNC)
+ *                     R/W   -------- -------- -------- ----x---      (release wait for sync)
+ * 43000008              W   -------- -------- -------- ---x-xx-   HSYNC unknown control
+ * 8DF80000            R     -------- -------- -------- --------   Unknown
+ * 8F380000-8F3FFFFF     W   -------- -------- -------- --------   VRAM latch address
+ * 8F900000-8F97FFFF     W   xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx   VRAM transparent write
+ * 8F980000-8F9FFFFF   R/W   xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx   VRAM standard read/write
+ * 8FB80000-8FBFFFFF     W   ----xxxx ----xxxx ----xxxx ----xxxx   VRAM "bulk" write
+ *                       W   ----xxxx -------- -------- --------      (enable byte lanes for word 3?)
+ *                       W   -------- ----xxxx -------- --------      (enable byte lanes for word 2?)
+ *                       W   -------- -------- ----xxxx --------      (enable byte lanes for word 1?)
+ *                       W   -------- -------- -------- ----xxxx      (enable byte lanes for word 0?)
+ * 8FFF8000              W   xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx   VRAM "bulk" data latch
+ * 9E280000-9E2FFFFF     W   -------- -------- -------- --------   VRAM copy destination address latch
+ */
 
 
 #include "driver.h"
@@ -106,12 +99,6 @@
 #include "beathead.h"
 
 
-
-/*************************************
- *
- *  Statics
- *
- *************************************/
 
 static UINT32 *	ram_base;
 static UINT32 *	rom_base;
@@ -128,12 +115,6 @@ static UINT8		eeprom_enabled;
 #define MAX_SCANLINES	262
 
 
-
-/*************************************
- *
- *  Machine init
- *
- *************************************/
 
 static void update_interrupts(void);
 
@@ -183,12 +164,6 @@ static MACHINE_RESET( beathead )
 
 
 
-/*************************************
- *
- *  Interrupt handling
- *
- *************************************/
-
 static void update_interrupts(void)
 {
 	int gen_int;
@@ -203,10 +178,7 @@ static void update_interrupts(void)
 	if (irq_line_state != gen_int)
 	{
 		irq_line_state = gen_int;
-//      if (irq_line_state != CLEAR_LINE)
 			cpunum_set_input_line(0, ASAP_IRQ0, irq_line_state);
-//      else
-//          asap_set_irq_line(ASAP_IRQ0, irq_line_state);
 	}
 }
 
@@ -237,12 +209,6 @@ static READ32_HANDLER( interrupt_control_r )
 
 
 
-/*************************************
- *
- *  EEPROM handling
- *
- *************************************/
-
 static WRITE32_HANDLER( eeprom_data_w )
 {
 	if (eeprom_enabled)
@@ -260,12 +226,6 @@ static WRITE32_HANDLER( eeprom_enable_w )
 }
 
 
-
-/*************************************
- *
- *  Input handling
- *
- *************************************/
 
 static READ32_HANDLER( input_0_r )
 {
@@ -295,12 +255,6 @@ static READ32_HANDLER( input_3_r )
 
 
 
-/*************************************
- *
- *  Sound communication
- *
- *************************************/
-
 static READ32_HANDLER( sound_data_r )
 {
 	return atarigen_sound_r(offset,0);
@@ -322,24 +276,12 @@ static WRITE32_HANDLER( sound_reset_w )
 
 
 
-/*************************************
- *
- *  Misc other I/O
- *
- *************************************/
-
 static WRITE32_HANDLER( coin_count_w )
 {
 	coin_counter_w(0, !offset);
 }
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x00000000, 0x0001ffff) AM_RAM AM_BASE(&ram_base)
@@ -370,12 +312,6 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 32 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( beathead )
 	PORT_START
@@ -420,12 +356,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
-
 static MACHINE_DRIVER_START( beathead )
 
 	/* basic machine hardware */
@@ -453,12 +383,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
-
 ROM_START( beathead )
 	ROM_REGION( 0x14000, REGION_CPU2, 0 )			/* 64k + 16k for 6502 code */
 	ROM_LOAD( "bhsnd.bin",  0x10000, 0x4000, CRC(dfd33f02) SHA1(479a4838c89691d5a4654a4cd84b6433a9e86109) )
@@ -483,15 +407,7 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Driver speedups
- *
- *************************************/
-
-/*
-    In-game hotspot @ 0180F8D8
-*/
+/* In-game hotspot @ 0180F8D8 */
 
 
 static UINT32 *speedup_data;
@@ -520,12 +436,6 @@ static READ32_HANDLER( movie_speedup_r )
 
 
 
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
-
 static DRIVER_INIT( beathead )
 {
 	/* initialize the common systems */
@@ -539,11 +449,5 @@ static DRIVER_INIT( beathead )
 }
 
 
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME( 1993, beathead, 0, beathead, beathead, beathead, ROT0, "Atari Games", "BeatHead (prototype)", 0 )

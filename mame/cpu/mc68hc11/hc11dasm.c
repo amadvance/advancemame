@@ -1,10 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde
 /*
-   Motorola M68HC11 disassembler
-
-   Written by Ville Linde
-*/
+ * Motorola M68HC11 disassembler
+ *
+ * Written by Ville Linde
+ */
 
 #include "cpuintrf.h"
 #include <stdarg.h>
@@ -310,8 +310,6 @@ static M68HC11_OPCODE opcode_table[256] =
 };
 
 
-/*****************************************************************************/
-
 
 static M68HC11_OPCODE opcode_table_page2[256] =
 {
@@ -589,8 +587,6 @@ static M68HC11_OPCODE opcode_table_page2[256] =
 	{ "sty",			EA_EXT,					},
 };
 
-
-/*****************************************************************************/
 
 
 static M68HC11_OPCODE opcode_table_page3[256] =
@@ -870,8 +866,6 @@ static M68HC11_OPCODE opcode_table_page3[256] =
 };
 
 
-/*****************************************************************************/
-
 
 static M68HC11_OPCODE opcode_table_page4[256] =
 {
@@ -1149,8 +1143,6 @@ static M68HC11_OPCODE opcode_table_page4[256] =
 	{ "?",				0,						},
 };
 
-
-/*****************************************************************************/
 
 static char *output;
 static int mem_offset;

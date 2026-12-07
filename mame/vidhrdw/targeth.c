@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Manuel Abadia
-/***************************************************************************
-
-  Target Hits Video Hardware
-
-  Functions to emulate the video hardware of the machine
-
-***************************************************************************/
+/*
+ * Target Hits Video Hardware
+ *
+ * Functions to emulate the video hardware of the machine
+ */
 
 #include "driver.h"
 
@@ -17,28 +15,20 @@ UINT16 *targeth_videoram;
 static tilemap *pant[2];
 
 
-/***************************************************************************
-
-    Callbacks for the TileMap code
-
-***************************************************************************/
-
-/*
-    Tile format
-    -----------
-
-    Screen 0 & 1: (64*32, 16x16 tiles)
-
-    Word | Bit(s)            | Description
-    -----+-FEDCBA98-76543210-+--------------------------
-      0  | --xxxxxx xxxxxxxx | code
-      0  | xx------ -------- | not used?
-      1  | -------- ---xxxxx | color (uses 1st half of the palette)
-      1  | -------- --x----- | flip y
-      1  | -------- -x------ | flip x
-      1  | xxxxxxxx x------- | not used?
-*/
-
+/**
+ * Tile format
+ *
+ * Screen 0 & 1: (64*32, 16x16 tiles)
+ *
+ * Word | Bit(s)            | Description
+ * -----+-FEDCBA98-76543210-+--------------------------
+ *   0  | --xxxxxx xxxxxxxx | code
+ *   0  | xx------ -------- | not used?
+ *   1  | -------- ---xxxxx | color (uses 1st half of the palette)
+ *   1  | -------- --x----- | flip y
+ *   1  | -------- -x------ | flip x
+ *   1  | xxxxxxxx x------- | not used?
+ */
 static void get_tile_info_targeth_screen0(int tile_index)
 {
 	int data = targeth_videoram[tile_index << 1];
@@ -57,12 +47,6 @@ static void get_tile_info_targeth_screen1(int tile_index)
 	SET_TILE_INFO(0, code, data2 & 0x1f, TILE_FLIPXY((data2 >> 5) & 0x03));
 }
 
-/***************************************************************************
-
-    Memory Handlers
-
-***************************************************************************/
-
 WRITE16_HANDLER( targeth_vram_w )
 {
 	targeth_videoram[offset] = data;
@@ -71,12 +55,9 @@ WRITE16_HANDLER( targeth_vram_w )
 }
 
 
-/***************************************************************************
-
-    Start/Stop the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start/Stop the video hardware emulation.
+ */
 VIDEO_START( targeth )
 {
 	pant[0] = tilemap_create(get_tile_info_targeth_screen0,tilemap_scan_rows,TILEMAP_TRANSPARENT,16,16,64,32);
@@ -91,29 +72,21 @@ VIDEO_START( targeth )
 }
 
 
-/***************************************************************************
-
-    Sprites
-
-***************************************************************************/
-
-/*
-    Sprite Format
-    -------------
-
-    Word | Bit(s)            | Description
-    -----+-FEDCBA98-76543210-+--------------------------
-      0  | -------- xxxxxxxx | y position
-      0  | --xxxxxx -------- | not used?
-      0  | -x------ -------- | flipx
-      0  | x------- -------- | flipy
-      1  | xxxxxxxx xxxxxxxx | not used?
-      2  | ------xx xxxxxxxx | x position
-      2  | -xxxxx-- -------- | sprite color (uses 2nd half of the palette)
-      3  | --xxxxxx xxxxxxxx | sprite code
-      3  | xx------ -------- | not used?
-*/
-
+/**
+ * Sprite Format
+ *
+ * Word | Bit(s)            | Description
+ * -----+-FEDCBA98-76543210-+--------------------------
+ *   0  | -------- xxxxxxxx | y position
+ *   0  | --xxxxxx -------- | not used?
+ *   0  | -x------ -------- | flipx
+ *   0  | x------- -------- | flipy
+ *   1  | xxxxxxxx xxxxxxxx | not used?
+ *   2  | ------xx xxxxxxxx | x position
+ *   2  | -xxxxx-- -------- | sprite color (uses 2nd half of the palette)
+ *   3  | --xxxxxx xxxxxxxx | sprite code
+ *   3  | xx------ -------- | not used?
+ */
 static void targeth_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	int i;
@@ -135,12 +108,6 @@ static void targeth_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 				&Machine->visible_area,TRANSPARENCY_PEN,0);
 	}
 }
-
-/***************************************************************************
-
-    Display Refresh
-
-***************************************************************************/
 
 VIDEO_UPDATE( targeth )
 {

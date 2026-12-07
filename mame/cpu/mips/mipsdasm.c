@@ -2,7 +2,6 @@
 // copyright-holders:Aaron Giles
 /*
  * MIPS disassembler for the MAME project written by smf
- *
  */
 
 #include "psx.h"

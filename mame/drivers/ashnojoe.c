@@ -1,70 +1,68 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/***************************************************************************
-
-Ashita no Joe (Success Joe) [Wave]
-
-driver by David Haywood and bits from Pierpaolo Prazzoli
-
-there is an english logo in the roms, needs different program roms?
-
-Tow sub-boards:
-
-Upper:
-
- Program
-  ROMS 1 to 8 (ST M27512)
-  Standard Motorola MC68000P8
-  8.0000 MHz osc.
-  PALs W9011A (AMD PALCE16V8H) + W9011B (MMI PAL 16L88CN)
-
- Sound
-  ROM 9 (ST M27256)
-  Standard Zilog Z80 (Z0840004PSC)
-  Yamaha YM2203C
-
- GFX?
-  Mask ROMs 401, 402 & 403 (Hitachi HN62414 Mask ROMs)
-
-Lower:
-
- GFX?
-  Mask ROMs 404, 405, 406, 407, 408 & 409 (Hitachi HN62414 Mask ROMs)
-  PAL W90120R2 (MMI PAL 16L88CN)
-  EPL (Ricoh EPL16P8BP, not dumped)
-  13.3330 MHz osc.
-
-Dips:
-
- Two banks (* = default)
-  A
-                                    1   2   3   4   5   6   7   8
-   Game Style      * Table          ON                      OFF OFF
-                   Upright          OFF                     OFF OFF
-   Screen Reverse  * Usual              OFF                 OFF OFF
-                   Reverse              ON                  OFF OFF
-   Test Mode       * Game mode              OFF             OFF OFF
-                   Test Mode                ON              OFF OFF
-   Demo Sound      * Yes                        OFF         OFF OFF
-                   No                           ON          OFF OFF
-   Play Fee - Coin * 1 Coin 1 Play                  OFF OFF OFF OFF
-                   1 Coin 2 Play                    ON  OFF OFF OFF
-                   2 Coin 1 Play                    OFF ON  OFF OFF
-                   2 Coin 3 Play                    ON  ON  OFF OFF
-
-  B
-                                    1   2   3   4   5   6   7   8
-   Difficulty      * Rank B         OFF OFF OFF OFF OFF OFF OFF OFF
-                   Rank A           ON  OFF OFF OFF OFF OFF OFF OFF
-                   Rank C           OFF ON  OFF OFF OFF OFF OFF OFF
-                   Rank D           ON  ON  OFF OFF OFF OFF OFF OFF
-
-   Easy (A) -> Difficult (D)
-
-Game is controled with 4-direction lever and two buttons
-Coin B is not used
-
-*************************************************************************/
+/*
+ * Ashita no Joe (Success Joe) [Wave]
+ *
+ * driver by David Haywood and bits from Pierpaolo Prazzoli
+ *
+ * there is an english logo in the roms, needs different program roms?
+ *
+ * Tow sub-boards:
+ *
+ * Upper:
+ *
+ *  Program
+ *   ROMS 1 to 8 (ST M27512)
+ *   Standard Motorola MC68000P8
+ *   8.0000 MHz osc.
+ *   PALs W9011A (AMD PALCE16V8H) + W9011B (MMI PAL 16L88CN)
+ *
+ *  Sound
+ *   ROM 9 (ST M27256)
+ *   Standard Zilog Z80 (Z0840004PSC)
+ *   Yamaha YM2203C
+ *
+ *  GFX?
+ *   Mask ROMs 401, 402 & 403 (Hitachi HN62414 Mask ROMs)
+ *
+ * Lower:
+ *
+ *  GFX?
+ *   Mask ROMs 404, 405, 406, 407, 408 & 409 (Hitachi HN62414 Mask ROMs)
+ *   PAL W90120R2 (MMI PAL 16L88CN)
+ *   EPL (Ricoh EPL16P8BP, not dumped)
+ *   13.3330 MHz osc.
+ *
+ * Dips:
+ *
+ *  Two banks (* = default)
+ *   A
+ *                                     1   2   3   4   5   6   7   8
+ *    Game Style      * Table          ON                      OFF OFF
+ *                    Upright          OFF                     OFF OFF
+ *    Screen Reverse  * Usual              OFF                 OFF OFF
+ *                    Reverse              ON                  OFF OFF
+ *    Test Mode       * Game mode              OFF             OFF OFF
+ *                    Test Mode                ON              OFF OFF
+ *    Demo Sound      * Yes                        OFF         OFF OFF
+ *                    No                           ON          OFF OFF
+ *    Play Fee - Coin * 1 Coin 1 Play                  OFF OFF OFF OFF
+ *                    1 Coin 2 Play                    ON  OFF OFF OFF
+ *                    2 Coin 1 Play                    OFF ON  OFF OFF
+ *                    2 Coin 3 Play                    ON  ON  OFF OFF
+ *
+ *   B
+ *                                     1   2   3   4   5   6   7   8
+ *    Difficulty      * Rank B         OFF OFF OFF OFF OFF OFF OFF OFF
+ *                    Rank A           ON  OFF OFF OFF OFF OFF OFF OFF
+ *                    Rank C           OFF ON  OFF OFF OFF OFF OFF OFF
+ *                    Rank D           ON  ON  OFF OFF OFF OFF OFF OFF
+ *
+ *    Easy (A) -> Difficult (D)
+ *
+ * Game is controled with 4-direction lever and two buttons
+ * Coin B is not used
+ */
 
 #include "driver.h"
 #include "sound/2203intf.h"
@@ -92,8 +90,10 @@ static int msm5205_vclk_toggle;
 
 static READ16_HANDLER(fake_4a00a_r)
 {
-	/* If it returns 1 there's no sound. Is it used to sync the game and sound?
-	or just a debug enable/disable register? */
+	/*
+	 * If it returns 1 there's no sound. Is it used to sync the game and sound?
+	 * or just a debug enable/disable register?
+	 */
 	return 0;
 }
 
@@ -111,10 +111,10 @@ static ADDRESS_MAP_START( ashnojoe_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x040000, 0x043fff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x044000, 0x048fff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x049000, 0x049fff) AM_READ(MRA16_RAM)
-	AM_RANGE(0x04a000, 0x04a001) AM_READ(input_port_0_word_r) // p1 inputs, coins
-	AM_RANGE(0x04a002, 0x04a003) AM_READ(input_port_1_word_r) // p2 inputs
-	AM_RANGE(0x04a004, 0x04a005) AM_READ(input_port_2_word_r) // dipswitches
-	AM_RANGE(0x04a00a, 0x04a00b) AM_READ(fake_4a00a_r) // ??
+	AM_RANGE(0x04a000, 0x04a001) AM_READ(input_port_0_word_r) /* p1 inputs, coins */
+	AM_RANGE(0x04a002, 0x04a003) AM_READ(input_port_1_word_r) /* p2 inputs */
+	AM_RANGE(0x04a004, 0x04a005) AM_READ(input_port_2_word_r) /* dipswitches */
+	AM_RANGE(0x04a00a, 0x04a00b) AM_READ(fake_4a00a_r) /* ?? */
 	AM_RANGE(0x04c000, 0x04ffff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x080000, 0x0bffff) AM_READ(MRA16_ROM)
 ADDRESS_MAP_END
@@ -188,7 +188,7 @@ INPUT_PORTS_START( ashnojoe )
 	PORT_BIT( 0x0008, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_4WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0010, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(1)
 	PORT_BIT( 0x0020, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(1)
-	PORT_BIT( 0x0040, IP_ACTIVE_HIGH, IPT_UNKNOWN )  // anything else and the controls don't work
+	PORT_BIT( 0x0040, IP_ACTIVE_HIGH, IPT_UNKNOWN )  /* anything else and the controls don't work */
 	PORT_BIT( 0x0080, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 
 	PORT_BIT( 0x0100, IP_ACTIVE_HIGH, IPT_SERVICE1 )
@@ -207,7 +207,7 @@ INPUT_PORTS_START( ashnojoe )
 	PORT_BIT( 0x0008, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_4WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0010, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(2)
 	PORT_BIT( 0x0020, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(2)
-	PORT_BIT( 0x0040, IP_ACTIVE_HIGH, IPT_UNKNOWN )  // anything else and the controls don't work
+	PORT_BIT( 0x0040, IP_ACTIVE_HIGH, IPT_UNKNOWN )  /* anything else and the controls don't work */
 	PORT_BIT( 0x0080, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 
 	/* unused ? */

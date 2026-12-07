@@ -1,34 +1,34 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol, Robbbert
-/***************************************************************************
-Jupiter Ace memory map
-
-	CPU: Z80
-		0000-1fff ROM
-		2000-22ff unused
-		2300-23ff RAM (cassette buffer)
-		2400-26ff RAM (screen)
-		2700-27ff RAM (edit buffer)
-		2800-2bff unused
-		2c00-2fff RAM (char set)
-		3000-3bff unused
-		3c00-47ff RAM (standard)
-		4800-87ff RAM (16K expansion)
-		8800-ffff RAM (Expansion)
-
-Interrupts:
-
-	IRQ:
-		50Hz vertical sync
-
-Ports:
-
-	Out 0xfe:
-		Tape and buzzer
-
-	In 0xfe:
-		Keyboard input and buzzer
-***************************************************************************/
+/*
+ * Jupiter Ace memory map
+ *
+ *     CPU: Z80
+ *         0000-1fff ROM
+ *         2000-22ff unused
+ *         2300-23ff RAM (cassette buffer)
+ *         2400-26ff RAM (screen)
+ *         2700-27ff RAM (edit buffer)
+ *         2800-2bff unused
+ *         2c00-2fff RAM (char set)
+ *         3000-3bff unused
+ *         3c00-47ff RAM (standard)
+ *         4800-87ff RAM (16K expansion)
+ *         8800-ffff RAM (Expansion)
+ *
+ * Interrupts:
+ *
+ *     IRQ:
+ *         50Hz vertical sync
+ *
+ * Ports:
+ *
+ *     Out 0xfe:
+ *         Tape and buzzer
+ *
+ *     In 0xfe:
+ *         Keyboard input and buzzer
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -166,8 +166,9 @@ INPUT_PORTS_START (jupiter)
 	PORT_DIPSETTING(2, "49Kb")
 INPUT_PORTS_END
 
-/* Sound output */
-
+/**
+ * Sound output
+ */
 static INTERRUPT_GEN( jupiter_interrupt )
 {
 	cpunum_set_input_line(0, 0, PULSE_LINE);
@@ -215,13 +216,13 @@ static void jupiter_cartslot_getinfo(const device_class *devclass, UINT32 state,
 	/* cartslot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_jupiter_ace; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "ace"); break;
 
 		default:										cartslot_device_getinfo(devclass, state, info); break;
@@ -233,7 +234,7 @@ static void jupiter_cassette_getinfo(const device_class *devclass, UINT32 state,
 	/* cassette */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_CASSETTE; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 0; break;
@@ -241,11 +242,11 @@ static void jupiter_cassette_getinfo(const device_class *devclass, UINT32 state,
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 		case DEVINFO_INT_RESET_ON_LOAD:					info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_jupiter_tap; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_jupiter_tap; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "tap"); break;
 	}
 }
@@ -255,5 +256,5 @@ SYSTEM_CONFIG_START(jupiter)
 	CONFIG_DEVICE(jupiter_cassette_getinfo)
 SYSTEM_CONFIG_END
 
-/*    YEAR  NAME      PARENT    COMPAT	MACHINE   INPUT     INIT      CONFIG	COMPANY   FULLNAME */
+/* YEAR  NAME      PARENT    COMPAT	MACHINE   INPUT     INIT      CONFIG	COMPANY   FULLNAME */
 COMP( 1981, jupiter,  0,		0,		jupiter,  jupiter,	0,		  jupiter,	"Cantab",  "Jupiter Ace" , 0)

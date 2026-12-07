@@ -1,189 +1,174 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde
-/*  Konami Hornet System
-
-    Driver by Ville Linde
-
-
-    Hardware configurations:
-
-    Game            | ID        | CPU PCB      | CG Board(s)   | LAN PCB
-    ---------------------------------------------------------------------------
-    Gradius 4       | GX837     | GN715(A)     | GN715(B)      |
-    Silent Scope    | GQ830     | GN715(A)     | 2x GN715(B)   |
-    Silent Scope 2  | GQ931     | GN715(A)     | 2x GQ871(B)   | GQ931(H)
-
-
-
-
-    Top Board GN715 PWB(A)A
-    |--------------------------------------------------------------|
-    |                                                              |
-    |                                                        PAL   |
-    |               PAL               68EC000          837A08.7S   |
-    |NE5532         PAL                                            |
-    |                         DRM1M4SJ8                            |
-    |NE5532                                                        |
-    |     SM5877              RF5C400                              |
-    |                                                              |
-    |     SM5877     16.9344MHz                                    |
-    |                SRAM256K               837A10.14P  837A05.14T |
-    |                                                              |
-    |                SRAM256K               837A09.16P  837A04.16T |
-    |  ADC12138                                                    |
-    |             056800                                           |
-    |                                                              |
-    |                      MACH111                                 |
-    |                                                              |
-    |                      DRAM16X16                      PPC403GA |
-    |                                   837C01.27P                 |
-    |                                                              |
-    |                      DRAM16X16                               |
-    | 4AK16                                                        |
-    |                                                              |
-    |                                                              |
-    | 0038323  PAL                                        7.3728MHz|
-    | E9825                                                        |
-    |                                                     50.000MHz|
-    |                                                              |
-    |M48T58Y-70PC1                                        64.000MHz|
-    |--------------------------------------------------------------|
-
-    Notes:
-        DRM1M4SJ8 = Fujitsu 81C4256 DRAM (SOJ24)
-        SRAM256K = Cypress CY7C199 SRAM (SOJ28)
-        DRAM16X16 = Fujitsu 8118160A-60 DRAM (SOJ42)
-        0038323 E9825 = SOIC8, I've seen a similar chip in the security cart of System573
-        M48T58Y-70PC1 = ST Timekeeper RAM
-
-
-    Bottom Board GN715 PWB(B)A
-    |--------------------------------------------------------------|
-    |                                                              |
-    |JP1                                          4M EDO   4M EDO  |
-    |                                                              |
-    |  4M EDO 4M EDO      TEXELFX                                  |
-    |                                                       4M EDO |
-    |  4M EDO 4M EDO                  PIXELFX               4M EDO |
-    |                                                              |
-    |  4M EDO 4M EDO                                KONAMI         |
-    |                                   50MHz       0000033906     |
-    |  4M EDO 4M EDO                                               |
-    |                       256KSRAM 256KSRAM                      |
-    |                                                              |
-    |         AV9170                     1MSRAM 1MSRAM             |
-    | MC44200                                                      |
-    |                       256KSRAM 256KSRAM                      |
-    |                                    1MSRAM 1MSRAM             |
-    |                                               837A13.24U     |
-    |  KONAMI    MACH111                                 837A15.24V|
-    |  0000037122                        1MSRAM 1MSRAM             |
-    |                       ADSP-21062                             |
-    |                       SHARC    36.00MHz                      |
-    |1MSRAM                              1MSRAM 1MSRAM             |
-    |                                                              |
-    |1MSRAM                  PAL  PAL                              |
-    |           256KSRAM                            837A14.32U     |
-    |1MSRAM     256KSRAM                                 837A16.32V|
-    |           256KSRAM                                           |
-    |1MSRAM                                                        |
-    |           JP2                                                |
-    |--------------------------------------------------------------|
-
-    Notes:
-        4M EDO = SM81C256K16CJ-35 RAM 66MHz
-        1MSRAM = CY7C109-25VC
-        256KSRAM = W24257AJ-15
-        TEXELFX = 3DFX 500-0004-02 BD0665.1 TMU (QFP208)
-        PIXELFX = 3DFX 500-0003-03 F001701.1 FBI (QFP240)
-        JP1 = Jumper set to SCR. Alt. setting is TWN
-        JP2 = Jumper set for MASTER, Alt. setting SLAVE
-
-
-
-    LAN PCB: GQ931 PWB(H)      (C) 1999 Konami
-    ------------------------------------------
-
-    2 x LAN ports, LANC(1) & LANC(2)
-    1 x 32.0000MHz Oscillator
-
-         HYC2485S  SMC ARCNET Media Transceiver, RS485 5Mbps-2.5Mbps
-    8E   931A19    Konami 32meg masked ROM, ROM0 (compressed GFX data?)
-    6E   931A20    Konami 32meg masked ROM, ROM1 (compressed GFX data?)
-    12F  XC9536    Xilinx  CPLD,  44 pin PLCC, Konami no. Q931H1
-    12C  XCS10XL   Xilinx  FPGA, 100 pin PQFP, Konami no. 4C
-    12B  CY7C199   Cypress 32kx8 SRAM
-    8B   AT93C46   Atmel 1K serial EEPROM, 8 pin SOP
-    16G  DS2401    Dallas Silicon Serial Number IC, 6 pin SOP
-
-
-
-    GFX PCB:  GQ871 PWB(B)A    (C) 1999 Konami
-    ------------------------------------------
-
-    There are no ROMs on the two GFX PCBs, all sockets are empty.
-    Prior to the game starting there is a message saying downloading data.
-
-
-    Jumpers set on GFX PCB to main monitor:
-    4A   set to TWN (twin GFX PCBs)
-    37D  set to Master
-
-
-    Jumpers set on GFX PCB to scope monitor:
-    4A   set to TWN (twin GFX PCBs)
-    37D  set to Slave
-
-
-
-    1 x 64.0000MHz
-    1 x 36.0000MHz  (to 27L, ADSP)
-
-    21E  AV9170           ICS, Clock synchroniser and multiplier
-
-    27L  ADSP-21062       Analog Devices SHARC ADSP, 512k flash, Konami no. 022M16C
-    15T  0000033906       Konami Custom, 160 pin PQFP
-    19R  W241024AI-20     Winbond, 1Meg SRAM
-    22R  W241024AI-20     Winbond, 1Meg SRAM
-    25R  W241024AI-20     Winbond, 1Meg SRAM
-    29R  W241024AI-20     Winbond, 1Meg SRAM
-    19P  W241024AI-20     Winbond, 1Meg SRAM
-    22P  W241024AI-20     Winbond, 1Meg SRAM
-    25P  W241024AI-20     Winbond, 1Meg SRAM
-    29P  W241024AI-20     Winbond, 1Meg SRAM
-    18N  W24257AJ-15      Winbond, 256K SRAM
-    14N  W24257AJ-15      Winbond, 256K SRAM
-    18M  W24257AJ-15      Winbond, 256K SRAM
-    14M  W24257AJ-15      Winbond, 256K SRAM
-
-    28D  000037122        Konami Custom, 208 pin PQFP
-    33E  W24257AJ-15      Winbond, 256K SRAM
-    33D  W24257AJ-15      Winbond, 256K SRAM
-    33C  W24257AJ-15      Winbond, 256K SRAM
-    27A  W241024AI-20     Winbond, 1Meg SRAM
-    30A  W241024AI-20     Winbond, 1Meg SRAM
-    32A  W241024AI-20     Winbond, 1Meg SRAM
-    35A  W241024AI-20     Winbond, 1Meg SRAM
-
-    7K   500-0010-01      3DFX, Texture processor
-    16F  SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
-    13F  SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
-    9F   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
-    5F   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
-    16D  SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
-    13D  SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
-    9D   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
-    5D   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
-
-    9P   500-0009-01      3DFX, Pixel processor
-    10U  SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
-    7U   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
-    3S   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
-    3R   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
-
-    27G  XC9536           Xilinx, CPLD, Konami no. Q830B1
-    21C  MC44200FT        Motorola, 3 Channel video D/A converter
-*/
+/*
+ * Konami Hornet System
+ *
+ * Driver by Ville Linde
+ *
+ * Hardware configurations:
+ *
+ * Game            | ID        | CPU PCB      | CG Board(s)   | LAN PCB
+ * Gradius 4       | GX837     | GN715(A)     | GN715(B)      |
+ * Silent Scope    | GQ830     | GN715(A)     | 2x GN715(B)   |
+ * Silent Scope 2  | GQ931     | GN715(A)     | 2x GQ871(B)   | GQ931(H)
+ *
+ * Top Board GN715 PWB(A)A
+ * |--------------------------------------------------------------|
+ * |                                                              |
+ * |                                                        PAL   |
+ * |               PAL               68EC000          837A08.7S   |
+ * |NE5532         PAL                                            |
+ * |                         DRM1M4SJ8                            |
+ * |NE5532                                                        |
+ * |     SM5877              RF5C400                              |
+ * |                                                              |
+ * |     SM5877     16.9344MHz                                    |
+ * |                SRAM256K               837A10.14P  837A05.14T |
+ * |                                                              |
+ * |                SRAM256K               837A09.16P  837A04.16T |
+ * |  ADC12138                                                    |
+ * |             056800                                           |
+ * |                                                              |
+ * |                      MACH111                                 |
+ * |                                                              |
+ * |                      DRAM16X16                      PPC403GA |
+ * |                                   837C01.27P                 |
+ * |                                                              |
+ * |                      DRAM16X16                               |
+ * | 4AK16                                                        |
+ * |                                                              |
+ * |                                                              |
+ * | 0038323  PAL                                        7.3728MHz|
+ * | E9825                                                        |
+ * |                                                     50.000MHz|
+ * |                                                              |
+ * |M48T58Y-70PC1                                        64.000MHz|
+ * |--------------------------------------------------------------|
+ *
+ * Notes:
+ *     DRM1M4SJ8 = Fujitsu 81C4256 DRAM (SOJ24)
+ *     SRAM256K = Cypress CY7C199 SRAM (SOJ28)
+ *     DRAM16X16 = Fujitsu 8118160A-60 DRAM (SOJ42)
+ *     0038323 E9825 = SOIC8, I've seen a similar chip in the security cart of System573
+ *     M48T58Y-70PC1 = ST Timekeeper RAM
+ *
+ * Bottom Board GN715 PWB(B)A
+ * |--------------------------------------------------------------|
+ * |                                                              |
+ * |JP1                                          4M EDO   4M EDO  |
+ * |                                                              |
+ * |  4M EDO 4M EDO      TEXELFX                                  |
+ * |                                                       4M EDO |
+ * |  4M EDO 4M EDO                  PIXELFX               4M EDO |
+ * |                                                              |
+ * |  4M EDO 4M EDO                                KONAMI         |
+ * |                                   50MHz       0000033906     |
+ * |  4M EDO 4M EDO                                               |
+ * |                       256KSRAM 256KSRAM                      |
+ * |                                                              |
+ * |         AV9170                     1MSRAM 1MSRAM             |
+ * | MC44200                                                      |
+ * |                       256KSRAM 256KSRAM                      |
+ * |                                    1MSRAM 1MSRAM             |
+ * |                                               837A13.24U     |
+ * |  KONAMI    MACH111                                 837A15.24V|
+ * |  0000037122                        1MSRAM 1MSRAM             |
+ * |                       ADSP-21062                             |
+ * |                       SHARC    36.00MHz                      |
+ * |1MSRAM                              1MSRAM 1MSRAM             |
+ * |                                                              |
+ * |1MSRAM                  PAL  PAL                              |
+ * |           256KSRAM                            837A14.32U     |
+ * |1MSRAM     256KSRAM                                 837A16.32V|
+ * |           256KSRAM                                           |
+ * |1MSRAM                                                        |
+ * |           JP2                                                |
+ * |--------------------------------------------------------------|
+ *
+ * Notes:
+ *     4M EDO = SM81C256K16CJ-35 RAM 66MHz
+ *     1MSRAM = CY7C109-25VC
+ *     256KSRAM = W24257AJ-15
+ *     TEXELFX = 3DFX 500-0004-02 BD0665.1 TMU (QFP208)
+ *     PIXELFX = 3DFX 500-0003-03 F001701.1 FBI (QFP240)
+ *     JP1 = Jumper set to SCR. Alt. setting is TWN
+ *     JP2 = Jumper set for MASTER, Alt. setting SLAVE
+ *
+ * LAN PCB: GQ931 PWB(H)      (C) 1999 Konami
+ *
+ * 2 x LAN ports, LANC(1) & LANC(2)
+ * 1 x 32.0000MHz Oscillator
+ *
+ *      HYC2485S  SMC ARCNET Media Transceiver, RS485 5Mbps-2.5Mbps
+ * 8E   931A19    Konami 32meg masked ROM, ROM0 (compressed GFX data?)
+ * 6E   931A20    Konami 32meg masked ROM, ROM1 (compressed GFX data?)
+ * 12F  XC9536    Xilinx  CPLD,  44 pin PLCC, Konami no. Q931H1
+ * 12C  XCS10XL   Xilinx  FPGA, 100 pin PQFP, Konami no. 4C
+ * 12B  CY7C199   Cypress 32kx8 SRAM
+ * 8B   AT93C46   Atmel 1K serial EEPROM, 8 pin SOP
+ * 16G  DS2401    Dallas Silicon Serial Number IC, 6 pin SOP
+ *
+ * GFX PCB:  GQ871 PWB(B)A    (C) 1999 Konami
+ *
+ * There are no ROMs on the two GFX PCBs, all sockets are empty.
+ * Prior to the game starting there is a message saying downloading data.
+ *
+ * Jumpers set on GFX PCB to main monitor:
+ * 4A   set to TWN (twin GFX PCBs)
+ * 37D  set to Master
+ *
+ * Jumpers set on GFX PCB to scope monitor:
+ * 4A   set to TWN (twin GFX PCBs)
+ * 37D  set to Slave
+ *
+ * 1 x 64.0000MHz
+ * 1 x 36.0000MHz  (to 27L, ADSP)
+ *
+ * 21E  AV9170           ICS, Clock synchroniser and multiplier
+ *
+ * 27L  ADSP-21062       Analog Devices SHARC ADSP, 512k flash, Konami no. 022M16C
+ * 15T  0000033906       Konami Custom, 160 pin PQFP
+ * 19R  W241024AI-20     Winbond, 1Meg SRAM
+ * 22R  W241024AI-20     Winbond, 1Meg SRAM
+ * 25R  W241024AI-20     Winbond, 1Meg SRAM
+ * 29R  W241024AI-20     Winbond, 1Meg SRAM
+ * 19P  W241024AI-20     Winbond, 1Meg SRAM
+ * 22P  W241024AI-20     Winbond, 1Meg SRAM
+ * 25P  W241024AI-20     Winbond, 1Meg SRAM
+ * 29P  W241024AI-20     Winbond, 1Meg SRAM
+ * 18N  W24257AJ-15      Winbond, 256K SRAM
+ * 14N  W24257AJ-15      Winbond, 256K SRAM
+ * 18M  W24257AJ-15      Winbond, 256K SRAM
+ * 14M  W24257AJ-15      Winbond, 256K SRAM
+ *
+ * 28D  000037122        Konami Custom, 208 pin PQFP
+ * 33E  W24257AJ-15      Winbond, 256K SRAM
+ * 33D  W24257AJ-15      Winbond, 256K SRAM
+ * 33C  W24257AJ-15      Winbond, 256K SRAM
+ * 27A  W241024AI-20     Winbond, 1Meg SRAM
+ * 30A  W241024AI-20     Winbond, 1Meg SRAM
+ * 32A  W241024AI-20     Winbond, 1Meg SRAM
+ * 35A  W241024AI-20     Winbond, 1Meg SRAM
+ *
+ * 7K   500-0010-01      3DFX, Texture processor
+ * 16F  SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
+ * 13F  SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
+ * 9F   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
+ * 5F   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
+ * 16D  SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
+ * 13D  SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
+ * 9D   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
+ * 5D   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
+ *
+ * 9P   500-0009-01      3DFX, Pixel processor
+ * 10U  SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
+ * 7U   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
+ * 3S   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
+ * 3R   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
+ *
+ * 27G  XC9536           Xilinx, CPLD, Konami no. Q830B1
+ * 21C  MC44200FT        Motorola, 3 Channel video D/A converter
+ */
 
 #include "driver.h"
 #include "cpu/powerpc/ppc.h"
@@ -473,8 +458,6 @@ VIDEO_UPDATE( hornet_2board )
 	K037122_tile_draw(bitmap, cliprect);
 }
 
-/*****************************************************************************/
-
 static READ32_HANDLER( sysreg_r )
 {
 	UINT32 r = 0;
@@ -618,8 +601,6 @@ static READ32_HANDLER( comm0_unk_r )
 	return 0xffffffff;
 }
 
-/*****************************************************************************/
-
 static ADDRESS_MAP_START( hornet_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x00000000, 0x003fffff) AM_MIRROR(0x80000000) AM_RAM		/* Work RAM */
 	AM_RANGE(0x74000000, 0x740000ff) AM_MIRROR(0x80000000) AM_READWRITE(K037122_reg_r, K037122_reg_w)
@@ -640,8 +621,6 @@ static ADDRESS_MAP_START( hornet_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x7f000000, 0x7f1fffff) AM_MIRROR(0x80000000) AM_ROM AM_SHARE(2)
 	AM_RANGE(0x7fe00000, 0x7fffffff) AM_MIRROR(0x80000000) AM_ROM AM_REGION(REGION_USER1, 0) AM_SHARE(2)	/* Program ROM */
 ADDRESS_MAP_END
-
-/*****************************************************************************/
 
 static void *m68k_timer;
 static int m68k_irq1_enable;
@@ -678,8 +657,6 @@ static ADDRESS_MAP_START( sound_memmap, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x300000, 0x30000f) AM_WRITE(sndcomm68k_w)
 ADDRESS_MAP_END
 
-/*****************************************************************************/
-
 static UINT32 *sharc_dataram[2];
 
 static READ32_HANDLER( dsp_dataram0_r )
@@ -710,10 +687,10 @@ READ32_HANDLER(pci_3dfx_r)
 {
 	switch(offset)
 	{
-		case 0x00:		return 0x0001121a;				// PCI Vendor ID (0x121a = 3dfx), Device ID (0x0001 = Voodoo)
-		case 0x02:		return 0x04000000;				// Revision ID
-		case 0x04:		return pci_3dfx_reg[0x04];		// memBaseAddr
-		case 0x0f:		return pci_3dfx_reg[0x0f];		// interrupt_line, interrupt_pin, min_gnt, max_lat
+		case 0x00:		return 0x0001121a;				/* PCI Vendor ID (0x121a = 3dfx), Device ID (0x0001 = Voodoo) */
+		case 0x02:		return 0x04000000;				/* Revision ID */
+		case 0x04:		return pci_3dfx_reg[0x04];		/* memBaseAddr */
+		case 0x0f:		return pci_3dfx_reg[0x0f];		/* interrupt_line, interrupt_pin, min_gnt, max_lat */
 
 		default:
 			fatalerror("pci_3dfx_r: %08X at %08X", offset, activecpu_get_pc());
@@ -728,10 +705,10 @@ WRITE32_HANDLER(pci_3dfx_w)
 		case 0x00:
 			break;
 
-		case 0x01:		// command register
+		case 0x01:		/* command register */
 			break;
 
-		case 0x04:		// memBaseAddr
+		case 0x04:		/* memBaseAddr */
 		{
 			if (data == 0xffffffff)
 			{
@@ -744,23 +721,23 @@ WRITE32_HANDLER(pci_3dfx_w)
 			break;
 		}
 
-		case 0x0f:		// interrupt_line, interrupt_pin, min_gnt, max_lat
+		case 0x0f:		/* interrupt_line, interrupt_pin, min_gnt, max_lat */
 		{
 			pci_3dfx_reg[0x0f] = data;
 			break;
 		}
 
-		case 0x10:		// initEnable
+		case 0x10:		/* initEnable */
 		{
 			voodoo_set_init_enable(0, data);
 			break;
 		}
 
-		case 0x11:		// busSnoop0
-		case 0x12:		// busSnoop1
+		case 0x11:		/* busSnoop0 */
+		case 0x12:		/* busSnoop1 */
 			break;
 
-		case 0x38:		// ???
+		case 0x38:		/* ??? */
 			break;
 
 		default:
@@ -787,8 +764,6 @@ static ADDRESS_MAP_START( sharc1_map, ADDRESS_SPACE_DATA, 32 )
 	AM_RANGE(0x3500000, 0x35000ff) AM_READWRITE(pci_3dfx_r, pci_3dfx_w)
 	AM_RANGE(0x3600000, 0x37fffff) AM_ROMBANK(5)
 ADDRESS_MAP_END
-
-/*****************************************************************************/
 
 INPUT_PORTS_START( hornet )
 	PORT_START
@@ -861,15 +836,14 @@ static sharc_config sharc_cfg =
 	BOOT_MODE_EPROM
 };
 
-/* PowerPC interrupts
-
-    IRQ0:   Vblank
-    IRQ2:   LANC
-    DMA0
-    NMI:    SCI
-
-*/
-
+/**
+ * PowerPC interrupts
+ *
+ *  IRQ0:   Vblank
+ *  IRQ2:   LANC
+ *  DMA0
+ *  NMI:    SCI
+ */
 static INTERRUPT_GEN( hornet_vblank )
 {
 	cpunum_set_input_line(0, INPUT_LINE_IRQ0, ASSERT_LINE);
@@ -1026,22 +1000,22 @@ static DRIVER_INIT( hornet_2board )
 static DRIVER_INIT(gradius4)
 {
 	/* RTC data */
-	backup_ram[0x00] = 0x47;	// 'G'
-	backup_ram[0x01] = 0x58;	// 'X'
-	backup_ram[0x02] = 0x38;	// '8'
-	backup_ram[0x03] = 0x33;	// '3'
-	backup_ram[0x04] = 0x37;	// '7'
-	backup_ram[0x05] = 0x00;	//
-	backup_ram[0x06] = 0x11;	//
-	backup_ram[0x07] = 0x06;	// 06 / 11
-	backup_ram[0x08] = 0x19;	//
-	backup_ram[0x09] = 0x98;	// 1998
-	backup_ram[0x0a] = 0x4a;	// 'J'
-	backup_ram[0x0b] = 0x41;	// 'A'
-	backup_ram[0x0c] = 0x43;	// 'C'
-	backup_ram[0x0d] = 0x00;	//
-	backup_ram[0x0e] = 0x02;	// checksum
-	backup_ram[0x0f] = 0xd7;	// checksum
+	backup_ram[0x00] = 0x47;	/* 'G' */
+	backup_ram[0x01] = 0x58;	/* 'X' */
+	backup_ram[0x02] = 0x38;	/* '8' */
+	backup_ram[0x03] = 0x33;	/* '3' */
+	backup_ram[0x04] = 0x37;	/* '7' */
+	backup_ram[0x05] = 0x00;
+	backup_ram[0x06] = 0x11;
+	backup_ram[0x07] = 0x06;	/* 06 / 11 */
+	backup_ram[0x08] = 0x19;
+	backup_ram[0x09] = 0x98;	/* 1998 */
+	backup_ram[0x0a] = 0x4a;	/* 'J' */
+	backup_ram[0x0b] = 0x41;	/* 'A' */
+	backup_ram[0x0c] = 0x43;	/* 'C' */
+	backup_ram[0x0d] = 0x00;
+	backup_ram[0x0e] = 0x02;	/* checksum */
+	backup_ram[0x0f] = 0xd7;	/* checksum */
 
 	voodoo_version = 0;
 	init_hornet();
@@ -1053,20 +1027,20 @@ static DRIVER_INIT(nbapbp)
 	UINT16 checksum;
 
 	/* RTC data */
-	backup_ram[0x00] = 0x47;	// 'G'
-	backup_ram[0x01] = 0x58;	// 'X'
-	backup_ram[0x02] = 0x37;	// '7'
-	backup_ram[0x03] = 0x37;	// '7'
-	backup_ram[0x04] = 0x38;	// '8'
-	backup_ram[0x05] = 0x00;	//
-	backup_ram[0x06] = 0x00;	//
-	backup_ram[0x07] = 0x00;	//
-	backup_ram[0x08] = 0x19;	//
-	backup_ram[0x09] = 0x98;	// 1998
-	backup_ram[0x0a] = 0x4a;	// 'J'
-	backup_ram[0x0b] = 0x41;	// 'A'
-	backup_ram[0x0c] = 0x41;	// 'A'
-	backup_ram[0x0d] = 0x00;	//
+	backup_ram[0x00] = 0x47;	/* 'G' */
+	backup_ram[0x01] = 0x58;	/* 'X' */
+	backup_ram[0x02] = 0x37;	/* '7' */
+	backup_ram[0x03] = 0x37;	/* '7' */
+	backup_ram[0x04] = 0x38;	/* '8' */
+	backup_ram[0x05] = 0x00;
+	backup_ram[0x06] = 0x00;
+	backup_ram[0x07] = 0x00;
+	backup_ram[0x08] = 0x19;
+	backup_ram[0x09] = 0x98;	/* 1998 */
+	backup_ram[0x0a] = 0x4a;	/* 'J' */
+	backup_ram[0x0b] = 0x41;	/* 'A' */
+	backup_ram[0x0c] = 0x41;	/* 'A' */
+	backup_ram[0x0d] = 0x00;
 
 	checksum = 0;
 	for (i=0; i < 14; i++)
@@ -1074,8 +1048,8 @@ static DRIVER_INIT(nbapbp)
 		checksum += backup_ram[i];
 		checksum &= 0xffff;
 	}
-	backup_ram[0x0e] = (checksum >> 8) & 0xff;	// checksum
-	backup_ram[0x0f] = (checksum >> 0) & 0xff;	// checksum
+	backup_ram[0x0e] = (checksum >> 8) & 0xff;	/* checksum */
+	backup_ram[0x0f] = (checksum >> 0) & 0xff;	/* checksum */
 
 	voodoo_version = 0;
 	init_hornet();
@@ -1087,20 +1061,20 @@ static DRIVER_INIT(sscope)
 	UINT16 checksum;
 
 	/* RTC data */
-	backup_ram[0x00] = 0x47;	// 'G'
-	backup_ram[0x01] = 0x51;	// 'Q'
-	backup_ram[0x02] = 0x38;	// '8'
-	backup_ram[0x03] = 0x33;	// '3'
-	backup_ram[0x04] = 0x30;	// '0'
-	backup_ram[0x05] = 0x00;	//
-	backup_ram[0x06] = 0x00;	//
-	backup_ram[0x07] = 0x00;	//
-	backup_ram[0x08] = 0x20;	//
-	backup_ram[0x09] = 0x00;	// 2000
-	backup_ram[0x0a] = 0x55;	// 'U'
-	backup_ram[0x0b] = 0x41;	// 'A'
-	backup_ram[0x0c] = 0x41;	// 'A'
-	backup_ram[0x0d] = 0x00;	//
+	backup_ram[0x00] = 0x47;	/* 'G' */
+	backup_ram[0x01] = 0x51;	/* 'Q' */
+	backup_ram[0x02] = 0x38;	/* '8' */
+	backup_ram[0x03] = 0x33;	/* '3' */
+	backup_ram[0x04] = 0x30;	/* '0' */
+	backup_ram[0x05] = 0x00;
+	backup_ram[0x06] = 0x00;
+	backup_ram[0x07] = 0x00;
+	backup_ram[0x08] = 0x20;
+	backup_ram[0x09] = 0x00;	/* 2000 */
+	backup_ram[0x0a] = 0x55;	/* 'U' */
+	backup_ram[0x0b] = 0x41;	/* 'A' */
+	backup_ram[0x0c] = 0x41;	/* 'A' */
+	backup_ram[0x0d] = 0x00;
 
 	checksum = 0;
 	for (i=0; i < 14; i+=2)
@@ -1108,8 +1082,8 @@ static DRIVER_INIT(sscope)
 		checksum += (backup_ram[i] << 8) | (backup_ram[i+1]);
 	}
 	checksum = ~checksum - 1;
-	backup_ram[0x0e] = (checksum >> 8) & 0xff;	// checksum
-	backup_ram[0x0f] = (checksum >> 0) & 0xff;	// checksum
+	backup_ram[0x0e] = (checksum >> 8) & 0xff;	/* checksum */
+	backup_ram[0x0f] = (checksum >> 0) & 0xff;	/* checksum */
 
 	voodoo_version = 0;
 	init_hornet_2board();
@@ -1121,20 +1095,20 @@ static DRIVER_INIT(sscope2)
 	int checksum;
 
 	/* RTC data */
-	backup_ram[0x00] = 0x47;	// 'G'
-	backup_ram[0x01] = 0x4b;	// 'K'
-	backup_ram[0x02] = 0x39;	// '9'
-	backup_ram[0x03] = 0x33;	// '3'
-	backup_ram[0x04] = 0x31;	// '1'
-	backup_ram[0x05] = 0x00;	//
-	backup_ram[0x06] = 0x00;	//
-	backup_ram[0x07] = 0x00;	//
-	backup_ram[0x08] = 0x20;	//
-	backup_ram[0x09] = 0x00;	// 2000
-	backup_ram[0x0a] = 0x55;	// 'U'
-	backup_ram[0x0b] = 0x41;	// 'A'
-	backup_ram[0x0c] = 0x41;	// 'A'
-	backup_ram[0x0d] = 0x00;	//
+	backup_ram[0x00] = 0x47;	/* 'G' */
+	backup_ram[0x01] = 0x4b;	/* 'K' */
+	backup_ram[0x02] = 0x39;	/* '9' */
+	backup_ram[0x03] = 0x33;	/* '3' */
+	backup_ram[0x04] = 0x31;	/* '1' */
+	backup_ram[0x05] = 0x00;
+	backup_ram[0x06] = 0x00;
+	backup_ram[0x07] = 0x00;
+	backup_ram[0x08] = 0x20;
+	backup_ram[0x09] = 0x00;	/* 2000 */
+	backup_ram[0x0a] = 0x55;	/* 'U' */
+	backup_ram[0x0b] = 0x41;	/* 'A' */
+	backup_ram[0x0c] = 0x41;	/* 'A' */
+	backup_ram[0x0d] = 0x00;
 
 	checksum = 0;
 	for (i=0; i < 14; i+=2)
@@ -1143,25 +1117,25 @@ static DRIVER_INIT(sscope2)
 		checksum &= 0xffff;
 	}
 	checksum = (-1 - checksum) - 1;
-	backup_ram[0x0e] = (checksum >> 8) & 0xff;	// checksum
-	backup_ram[0x0f] = (checksum >> 0) & 0xff;	// checksum
+	backup_ram[0x0e] = (checksum >> 8) & 0xff;	/* checksum */
+	backup_ram[0x0f] = (checksum >> 0) & 0xff;	/* checksum */
 
 
 	/* Silent Scope data */
-	backup_ram[0x1f40] = 0x47;	// 'G'
-	backup_ram[0x1f41] = 0x4b;	// 'Q'
-	backup_ram[0x1f42] = 0x38;	// '8'
-	backup_ram[0x1f43] = 0x33;	// '3'
-	backup_ram[0x1f44] = 0x30;	// '0'
-	backup_ram[0x1f45] = 0x00;	//
-	backup_ram[0x1f46] = 0x00;	//
-	backup_ram[0x1f47] = 0x00;	//
-	backup_ram[0x1f48] = 0x20;	//
-	backup_ram[0x1f49] = 0x00;	// 2000
-	backup_ram[0x1f4a] = 0x55;	// 'U'
-	backup_ram[0x1f4b] = 0x41;	// 'A'
-	backup_ram[0x1f4c] = 0x41;	// 'A'
-	backup_ram[0x1f4d] = 0x00;	//
+	backup_ram[0x1f40] = 0x47;	/* 'G' */
+	backup_ram[0x1f41] = 0x4b;	/* 'Q' */
+	backup_ram[0x1f42] = 0x38;	/* '8' */
+	backup_ram[0x1f43] = 0x33;	/* '3' */
+	backup_ram[0x1f44] = 0x30;	/* '0' */
+	backup_ram[0x1f45] = 0x00;
+	backup_ram[0x1f46] = 0x00;
+	backup_ram[0x1f47] = 0x00;
+	backup_ram[0x1f48] = 0x20;
+	backup_ram[0x1f49] = 0x00;	/* 2000 */
+	backup_ram[0x1f4a] = 0x55;	/* 'U' */
+	backup_ram[0x1f4b] = 0x41;	/* 'A' */
+	backup_ram[0x1f4c] = 0x41;	/* 'A' */
+	backup_ram[0x1f4d] = 0x00;
 
 	checksum = 0;
 	for (i=0x1f40; i < 0x1f4e; i+=2)
@@ -1170,14 +1144,12 @@ static DRIVER_INIT(sscope2)
 		checksum &= 0xffff;
 	}
 	checksum = (-1 - checksum) - 1;
-	backup_ram[0x1f4e] = (checksum >> 8) & 0xff;	// checksum
-	backup_ram[0x1f4f] = (checksum >> 0) & 0xff;	// checksum
+	backup_ram[0x1f4e] = (checksum >> 8) & 0xff;	/* checksum */
+	backup_ram[0x1f4f] = (checksum >> 0) & 0xff;	/* checksum */
 
 	voodoo_version = 1;
 	init_hornet_2board();
 }
-
-/*****************************************************************************/
 
 ROM_START(sscope)
 	ROM_REGION32_BE(0x200000, REGION_USER1, 0)	/* PowerPC program */
@@ -1280,8 +1252,6 @@ ROM_START(nbapbp)
         ROM_LOAD( "778a11.12p",   0x800000, 0x400000, CRC(40199382) SHA1(bee268adf9b6634a4f6bb39278ecd02f2bdcb1f4) )
         ROM_LOAD( "778a12.9p",    0xc00000, 0x400000, CRC(27d0c724) SHA1(48e48cbaea6db0de8c3471a2eda6faaa16eed46e) )
 ROM_END
-
-/*************************************************************************/
 
 GAME( 1998, gradius4,	0,		hornet,			hornet,	gradius4,	ROT0,	"Konami",	"Gradius 4: Fukkatsu", GAME_IMPERFECT_SOUND )
 GAME( 1998, nbapbp,		0,		hornet,			hornet,	nbapbp,		ROT0,	"Konami",	"NBA Play By Play", GAME_IMPERFECT_SOUND )

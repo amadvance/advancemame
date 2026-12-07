@@ -1,22 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Aaron Giles
-/****************************************************************************
-
-    debugger.h
-
-    General debugging interfaces
-
-****************************************************************************/
+/*
+ * General debugging interfaces
+ */
 
 #ifndef __DEBUGGER_H__
 #define __DEBUGGER_H__
 
 #include "mame.h"
 
-
-/***************************************************************************
-    MACROS
-***************************************************************************/
 
 /* handy macro for hard-coding debugger breaks */
 #ifdef MAME_DEBUG
@@ -39,10 +31,6 @@ void debug_watch_hook(int space, UINT32 address, unsigned size, UINT64 data, int
 #endif
 
 
-
-/***************************************************************************
-    FUNCTION PROTOTYPES
-***************************************************************************/
 
 /* initialize the debugger */
 void mame_debug_init(void);

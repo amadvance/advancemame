@@ -19,9 +19,6 @@
 #define PORTB 0
 #define PORTA 1
 
-/*********************************************************************
-  Global variables
- *********************************************************************/
 unsigned char vectrex_via_out[2];
 UINT32 vectrex_beam_color = VC_WHITE;	   /* the color of the vectrex beam */
 int vectrex_imager_status = 0;	   /* 0 = off, 1 = right eye, 2 = left eye */
@@ -31,15 +28,11 @@ int vectrex_lightpen_port=0;
 UINT8 *vectrex_ram_base;
 size_t vectrex_ram_size;
 
-/*********************************************************************
-  Local variables
- *********************************************************************/
-
 /* Colors for right and left eye */
 static UINT32 imager_colors[6] = {VC_WHITE,VC_WHITE,VC_WHITE,VC_WHITE,VC_WHITE,VC_WHITE};
 
 /* Starting points of the three colors */
-/* Values taken from J. Nelson's drawings*/
+/* Values taken from J. Nelson's drawings */
 
 static const double minestorm_3d_angles[3] = {0,0.1692, 0.2086};
 static const double narrow_escape_angles[3] = {0,0.1631, 0.3305};
@@ -59,9 +52,6 @@ static int vectrex_verify_cart (char *data)
 		return IMAGE_VERIFY_FAIL;
 }
 
-/*********************************************************************
-  ROM load and id functions
- *********************************************************************/
 DEVICE_LOAD( vectrex_cart )
 {
 	if (file)
@@ -99,9 +89,6 @@ DEVICE_LOAD( vectrex_cart )
 	return INIT_PASS;
 }
 
-/*********************************************************************
-  Vectrex configuration (mainly 3D Imager)
- *********************************************************************/
 void vectrex_configuration(void)
 {
 	unsigned char cport = input_port_5_r (0);
@@ -184,9 +171,6 @@ void vectrex_configuration(void)
 	vectrex_lightpen_port = (input_port_6_r (0) & 0x03);
 }
 
-/*********************************************************************
-  VIA interface functions
- *********************************************************************/
 void v_via_irq (int level)
 {
 	cpunum_set_input_line(0, M6809_IRQ_LINE, level);
@@ -222,9 +206,6 @@ void v_via_irq (int level)
 	return (vectrex_via_out[PORTB] & ~0x40) | ((input_port_1_r(0) & 0x1)<<6);
 }
 
-/*********************************************************************
-  3D Imager support
- *********************************************************************/
 static void vectrex_imager_change_color (int i)
 {
 	vectrex_beam_color = i;
@@ -276,11 +257,13 @@ WRITE8_HANDLER ( vectrex_psg_port_w )
 
 		if (wavel < 1)
 		{
-			/* The Vectrex sends a stream of pulses which controls the speed of
-			   the motor using Pulse Width Modulation. Guessed parameters are MMI
-			   (mass moment of inertia) of the color wheel, DAMPC (damping coefficient)
-			   of the whole thing and some constants of the motor's torque/speed curve.
-			   pwl is the negative pulse width and wavel is the whole wavelength. */
+			/*
+			 * The Vectrex sends a stream of pulses which controls the speed of
+			 * the motor using Pulse Width Modulation. Guessed parameters are MMI
+			 * (mass moment of inertia) of the color wheel, DAMPC (damping coefficient)
+			 * of the whole thing and some constants of the motor's torque/speed curve.
+			 * pwl is the negative pulse width and wavel is the whole wavelength.
+			 */
 
 			ang_acc = (50.0 - 1.55 * imager_freq) / MMI;
 			imager_freq += ang_acc * pwl + DAMPC*imager_freq/MMI * wavel;
@@ -300,7 +283,8 @@ DRIVER_INIT( vectrex )
 {
 	int i;
 
-	/* Set the whole cart ROM area to 1. This is needed to work around a bug (?)
+	/*
+	 * Set the whole cart ROM area to 1. This is needed to work around a bug (?)
 	 * in Minestorm where the exec-rom attempts to access a vector list here.
 	 * 1 signals the end of the vector list.
 	 */

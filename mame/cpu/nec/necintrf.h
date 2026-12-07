@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/* ASG 971222 -- rewrote this interface */
+/*
+ * ASG 971222 -- rewrote this interface
+ */
 #ifndef __NEC_H_
 #define __NEC_H_
 

@@ -1,19 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi
-/***************************************************************************
-
-Side Pocket - (c) 1986 Data East
-
-The original board has an 8751 protection mcu
-
-Ernesto Corvi
-ernesto@imagina.com
-
-Thanks must go to Mirko Buffoni for testing the music.
-
-i8751 protection simluation and other fixes by Bryan McPhail, 15/10/00.
-
-***************************************************************************/
+/*
+ * Side Pocket - (c) 1986 Data East
+ *
+ * The original board has an 8751 protection mcu
+ *
+ * Ernesto Corvi
+ * ernesto@imagina.com
+ *
+ * Thanks must go to Mirko Buffoni for testing the music.
+ *
+ * i8751 protection simluation and other fixes by Bryan McPhail, 15/10/00.
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -125,8 +123,6 @@ static WRITE8_HANDLER( sidepctj_i8751_w )
 	}
 }
 
-/******************************************************************************/
-
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x0fff) AM_READ(MRA8_RAM)
 	AM_RANGE(0x1000, 0x17ff) AM_READ(videoram_r)
@@ -176,8 +172,6 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
     AM_RANGE(0x2001, 0x2001) AM_WRITE(YM3526_write_port_0_w)
     AM_RANGE(0x8000, 0xffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 INPUT_PORTS_START( sidepckt )
     PORT_START_TAG("0X3000")
@@ -280,7 +274,9 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 
-/* handler called by the 3526 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the 3526 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int linestate)
 {
 	cpunum_set_input_line(1,0,linestate);
@@ -365,12 +361,6 @@ static MACHINE_DRIVER_START( sidepctj )
 	MDRV_SOUND_CONFIG(ym3526_interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( sidepckt )
     ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for code */

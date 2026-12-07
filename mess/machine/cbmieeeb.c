@@ -1,8 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner
 /*
- commodore ieee 488 (parallel) bus
-*/
+ * commodore ieee 488 (parallel) bus
+ */
 
 #include "driver.h"
 
@@ -15,27 +15,27 @@
 #include "includes/cbmieeeb.h"
 
 /*
- data 8 bit input/output
-
- all handshake lines low active
-
- handshake lines:
- dav data valid (asserted by talker)
- nrfd nor ready for data (asserted by listener)
- ndac not data accepted (asserted by listener)
-
- atn attention
- eoi end of information
-
- ifc
- ren
- srq serial request master input, other output
+ * data 8 bit input/output
+ *
+ * all handshake lines low active
+ *
+ * handshake lines:
+ * dav data valid (asserted by talker)
+ * nrfd nor ready for data (asserted by listener)
+ * ndac not data accepted (asserted by listener)
+ *
+ * atn attention
+ * eoi end of information
+ *
+ * ifc
+ * ren
+ * srq serial request master input, other output
  */
 
 static struct {
 	struct {
 		UINT8 data;
-/*		int fic; */
+/* int fic; */
 		int dav, nrfd, ndac, atn, eoi, ren;
 		int srq;
 	} bus[2];

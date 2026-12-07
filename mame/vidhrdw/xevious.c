@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 #include "includes/galaga.h"
@@ -19,21 +15,19 @@ UINT8 *xevious_sr1,*xevious_sr2,*xevious_sr3;
 static tilemap *fg_tilemap,*bg_tilemap;
 static INT32 xevious_bs[2];
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Xevious has three 256x4 palette PROMs (one per gun) and four 512x4 lookup
-  table PROMs (two for sprites, two for background tiles; foreground
-  characters map directly to a palette color without using a PROM).
-  The palette PROMs are connected to the RGB output this way:
-
-  bit 3 -- 220 ohm resistor  -- RED/GREEN/BLUE
-        -- 470 ohm resistor  -- RED/GREEN/BLUE
-        -- 1  kohm resistor  -- RED/GREEN/BLUE
-  bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Xevious has three 256x4 palette PROMs (one per gun) and four 512x4 lookup
+ * table PROMs (two for sprites, two for background tiles; foreground
+ * characters map directly to a palette color without using a PROM).
+ * The palette PROMs are connected to the RGB output this way:
+ *
+ * bit 3 -- 220 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 470 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 1  kohm resistor  -- RED/GREEN/BLUE
+ * bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
+ */
 PALETTE_INIT( xevious )
 {
 	int i;
@@ -107,21 +101,17 @@ PALETTE_INIT( xevious )
 
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_fg_tile_info(int tile_index)
 {
 	unsigned char attr = xevious_fg_colorram[tile_index];
 
-	/* the hardware has two character sets, one normal and one x-flipped. When
-       screen is flipped, character y flip is done by the hardware inverting the
-       timing signals, while x flip is done by selecting the 2nd character set.
-       We reproduce this here, but since the tilemap system automatically flips
-       characters when screen is flipped, we have to flip them back. */
+	/*
+	 * the hardware has two character sets, one normal and one x-flipped. When
+	 * screen is flipped, character y flip is done by the hardware inverting the
+	 * timing signals, while x flip is done by selecting the 2nd character set.
+	 * We reproduce this here, but since the tilemap system automatically flips
+	 * characters when screen is flipped, we have to flip them back.
+	 */
 	SET_TILE_INFO(
 			0,
 			xevious_fg_videoram[tile_index] | (flip_screen ? 0x100 : 0),
@@ -142,12 +132,9 @@ static void get_bg_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( xevious )
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info,tilemap_scan_rows,TILEMAP_OPAQUE,     8,8,64,32);
@@ -172,12 +159,6 @@ VIDEO_START( xevious )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 READ8_HANDLER( xevious_fg_videoram_r )
 {
@@ -266,7 +247,9 @@ WRITE8_HANDLER( xevious_vh_latch_w )
 }
 
 
-/* emulation for schematic 9B */
+/**
+ * Emulation for schematic 9B
+ */
 WRITE8_HANDLER( xevious_bs_w )
 {
 	xevious_bs[offset & 1] = data;
@@ -318,57 +301,50 @@ READ8_HANDLER( xevious_bb_r )
 
 
 /*
-background pattern data
-
-colorram mapping
-b000-bfff background attribute
-          bit 0-1 COL:palette set select
-          bit 2-5 AN :color select
-          bit 6   AFF:Y flip
-          bit 7   PFF:X flip
-c000-cfff background pattern name
-          bit 0-7 PP0-7
-
-seet 8A
-                                        2     +-------+
-COL0,1 -------------------------------------->|backg. |
-                                        1     |color  |
-PP7------------------------------------------>|replace|
-                                        4     | ROM   |  6
-AN0-3 --------------------------------------->|  4H   |-----> color code 6 bit
-        1  +-----------+      +--------+      |  4F   |
-COL0  ---->|B8   ROM 3C| 16   |custom  |  2   |       |
-        8  |           |----->|shifter |----->|       |
-PP0-7 ---->|B0-7 ROM 3D|      |16->2*8 |      |       |
-           +-----------+      +--------+      +-------+
-
-font rom controller
-       1  +-----+     +--------+
-ANF   --->| ROM |  8  |shift   |  1
-       8  | 3B  |---->|reg     |-----> font data
-PP0-7 --->|     |     |8->1*8  |
-          +-----+     +--------+
-
-font color ( not use color map )
-        2  |
-COL0-1 --->|  color code 6 bit
-        4  |
-AN0-3  --->|
-
-sprite
-
-ROM 3M,3L color replace table for sprite
-
-*/
-
+ * background pattern data
+ *
+ * colorram mapping
+ * b000-bfff background attribute
+ *           bit 0-1 COL:palette set select
+ *           bit 2-5 AN :color select
+ *           bit 6   AFF:Y flip
+ *           bit 7   PFF:X flip
+ * c000-cfff background pattern name
+ *           bit 0-7 PP0-7
+ *
+ * seet 8A
+ *                                         2     +-------+
+ * COL0,1 -------------------------------------->|backg. |
+ *                                         1     |color  |
+ * PP7------------------------------------------>|replace|
+ *                                         4     | ROM   |  6
+ * AN0-3 --------------------------------------->|  4H   |-----> color code 6 bit
+ *         1  +-----------+      +--------+      |  4F   |
+ * COL0  ---->|B8   ROM 3C| 16   |custom  |  2   |       |
+ *         8  |           |----->|shifter |----->|       |
+ * PP0-7 ---->|B0-7 ROM 3D|      |16->2*8 |      |       |
+ *            +-----------+      +--------+      +-------+
+ *
+ * font rom controller
+ *        1  +-----+     +--------+
+ * ANF   --->| ROM |  8  |shift   |  1
+ *        8  | 3B  |---->|reg     |-----> font data
+ * PP0-7 --->|     |     |8->1*8  |
+ *           +-----+     +--------+
+ *
+ * font color ( not use color map )
+ *         2  |
+ * COL0-1 --->|  color code 6 bit
+ *         4  |
+ * AN0-3  --->|
+ *
+ * sprite
+ *
+ * ROM 3M,3L color replace table for sprite
+ */
 
 
 
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {

@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/***************************************************************************
-
-    Atari Sprint 2 video emulation
-
-***************************************************************************/
+/*
+ * Atari Sprint 2 video emulation
+ */
 
 #include "driver.h"
 #include "includes/sprint2.h"
@@ -145,12 +143,11 @@ VIDEO_EOF( sprint2 )
 	int j;
 
 	/*
-     * Collisions are detected for both player cars:
-     *
-     * D7 => collision w/ white playfield
-     * D6 => collision w/ black playfield or another car
-     *
-     */
+	 * Collisions are detected for both player cars:
+	 *
+	 * D7 => collision w/ white playfield
+	 * D6 => collision w/ black playfield or another car
+	 */
 
 	for (i = 0; i < 2; i++)
 	{

@@ -1,36 +1,35 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*** m6805: Portable 6805 emulator ******************************************
-
-    m6805.c (Also supports hd68705 and hd63705 variants)
-
-    References:
-
-        6809 Simulator V09, By L.C. Benschop, Eidnhoven The Netherlands.
-
-        m6809: Portable 6809 emulator, DS (6809 code in MAME, derived from
-            the 6809 Simulator V09)
-
-        6809 Microcomputer Programming & Interfacing with Experiments"
-            by Andrew C. Staugaard, Jr.; Howard W. Sams & Co., Inc.
-
-    System dependencies:    UINT16 must be 16 bit unsigned int
-                            UINT8 must be 8 bit unsigned int
-                            UINT32 must be more than 16 bits
-                            arrays up to 65536 bytes must be supported
-                            machine must be twos complement
-
-  Additional Notes:
-
-  K.Wilkins 18/03/99 - Added 63705 functonality and modified all CPU functions
-                       necessary to support:
-                           Variable width address bus
-                           Different stack pointer
-                           Alternate boot vectors
-                           Alternate interrups vectors
-
-
-*****************************************************************************/
+/*
+ * m6805: Portable 6805 emulator
+ *
+ *   m6805.c (Also supports hd68705 and hd63705 variants)
+ *
+ *   References:
+ *
+ *       6809 Simulator V09, By L.C. Benschop, Eidnhoven The Netherlands.
+ *
+ *       m6809: Portable 6809 emulator, DS (6809 code in MAME, derived from
+ *           the 6809 Simulator V09)
+ *
+ *       6809 Microcomputer Programming & Interfacing with Experiments"
+ *           by Andrew C. Staugaard, Jr.; Howard W. Sams & Co., Inc.
+ *
+ *   System dependencies:    UINT16 must be 16 bit unsigned int
+ *                           UINT8 must be 8 bit unsigned int
+ *                           UINT32 must be more than 16 bits
+ *                           arrays up to 65536 bytes must be supported
+ *                           machine must be twos complement
+ *
+ * Additional Notes:
+ *
+ * K.Wilkins 18/03/99 - Added 63705 functonality and modified all CPU functions
+ *                      necessary to support:
+ *                          Variable width address bus
+ *                          Different stack pointer
+ *                          Alternate boot vectors
+ *                          Alternate interrups vectors
+ */
 
 
 #include "debugger.h"
@@ -115,8 +114,10 @@ int m6805_ICount=50000;
 #define PULLBYTE(b) rd_s_handler_b(&b)
 #define PULLWORD(w) rd_s_handler_w(&w)
 
-/* CC masks      H INZC
-              7654 3210 */
+/*
+ * CC masks      H INZC
+ *            7654 3210
+ */
 #define CFLAG 0x01
 #define ZFLAG 0x02
 #define NFLAG 0x04
@@ -285,7 +286,9 @@ INLINE void WM16( UINT32 Addr, PAIR *p )
 
 #if (HAS_M68705)
 
-/* Generate interrupt - m68705 version */
+/**
+ * Generate interrupt - m68705 version
+ */
 static void m68705_Interrupt(void)
 {
 	if( (m6805.pending_interrupts & ((1<<M6805_IRQ_LINE)|M68705_INT_MASK)) != 0 )
@@ -318,7 +321,9 @@ static void m68705_Interrupt(void)
 }
 #endif
 
-/* Generate interrupts */
+/**
+ * Generate interrupts
+ */
 static void Interrupt(void)
 {
 	/* the 6805 latches interrupt requests internally, so we don't clear */
@@ -352,10 +357,6 @@ static void Interrupt(void)
 #endif
 	{
         /* standard IRQ */
-//#if (HAS_HD63705)
-//      if(SUBTYPE!=SUBTYPE_HD63705)
-//#endif
-//          PC |= ~AMASK;
 		PUSHWORD(m6805.pc);
 		PUSHBYTE(m6805.x);
 		PUSHBYTE(m6805.a);
@@ -370,7 +371,7 @@ static void Interrupt(void)
 		if(SUBTYPE==SUBTYPE_HD63705)
 		{
 			/* Need to add emulation of other interrupt sources here KW-2/4/99 */
-			/* This is just a quick patch for Namco System 2 operation         */
+			/* This is just a quick patch for Namco System 2 operation */
 
 			if((m6805.pending_interrupts&(1<<HD63705_INT_IRQ1))!=0)
 			{
@@ -428,7 +429,7 @@ static void Interrupt(void)
 			change_pc(PC);
 		}
 
-		}	// CC & IFLAG
+		}	/* CC & IFLAG */
 			m6805.pending_interrupts &= ~(1<<M6805_IRQ_LINE);
 		}
 		m6805_ICount -= 11;
@@ -474,9 +475,9 @@ static void m6805_exit(void)
 	/* nothing to do */
 }
 
-/****************************************************************************
+/**
  * Get all registers in given buffer
- ****************************************************************************/
+ */
 static void m6805_get_context(void *dst)
 {
 	if( dst )
@@ -484,9 +485,9 @@ static void m6805_get_context(void *dst)
 }
 
 
-/****************************************************************************
+/**
  * Set all registers to given values
- ****************************************************************************/
+ */
 static void m6805_set_context(void *src)
 {
 	if( src )
@@ -500,7 +501,7 @@ static void m6805_set_context(void *src)
 static void set_irq_line(int irqline, int state)
 {
 	/* Basic 6805 only has one IRQ line */
-	/* See HD63705 specific version     */
+	/* See HD63705 specific version */
 	if (m6805.irq_state[0] == state) return;
 
 	m6805.irq_state[0] = state;
@@ -511,7 +512,9 @@ static void set_irq_line(int irqline, int state)
 #include "6805ops.c"
 
 
-/* execute instructions on this CPU until icount expires */
+/**
+ * Execute instructions on this CPU until icount expires
+ */
 static int m6805_execute(int cycles)
 {
 	UINT8 ireg;
@@ -816,9 +819,6 @@ static offs_t m6805_dasm(char *buffer, offs_t pc)
 #endif
 }
 
-/****************************************************************************
- * M68705 section
- ****************************************************************************/
 #if (HAS_M68705)
 static void m68705_init(int index, int clock, const void *config, int (*irqcallback)(int))
 {
@@ -843,9 +843,6 @@ static void m68705_set_irq_line(int irqline, int state)
 
 #endif
 
-/****************************************************************************
- * HD63705 section
- ****************************************************************************/
 #if (HAS_HD63705)
 static void hd63705_init(int index, int clock, const void *config, int (*irqcallback)(int))
 {
@@ -886,15 +883,11 @@ static void hd63705_set_irq_line(int irqline, int state)
 
 
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void m6805_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + M6805_IRQ_LINE:	set_irq_line(M6805_IRQ_LINE, info->i);	break;
 
 		case CPUINFO_INT_REGISTER + M6805_A:			A = info->i;							break;
@@ -909,15 +902,11 @@ static void m6805_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void m6805_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(m6805);				break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 1;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -950,7 +939,7 @@ void m6805_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + M6805_X:			info->i = X;							break;
 		case CPUINFO_INT_REGISTER + M6805_CC:			info->i = CC;							break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = m6805_set_info;			break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = m6805_get_context;	break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = m6805_set_context;	break;
@@ -964,7 +953,7 @@ void m6805_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = m6805_reg_layout;				break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = m6805_win_layout;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "M6805"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Motorola 6805"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;
@@ -993,14 +982,11 @@ void m6805_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_M68705)
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
 static void m68705_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch(state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + M68705_INT_TIMER:	m68705_set_irq_line(M68705_INT_TIMER, info->i); break;
 
 		default:
@@ -1013,15 +999,15 @@ void m68705_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + M68705_INT_TIMER:	info->i = m6805.irq_state[M68705_INT_TIMER]; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = m68705_set_info;		break;
 		case CPUINFO_PTR_INIT:							info->init = m68705_init;				break;
 		case CPUINFO_PTR_RESET:							info->reset = m68705_reset;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "M68705"); break;
 
 		default:
@@ -1033,15 +1019,12 @@ void m68705_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_HD63705)
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
 
 static void hd63705_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + HD63705_INT_IRQ1:	hd63705_set_irq_line(HD63705_INT_IRQ1, info->i); break;
 		case CPUINFO_INT_INPUT_STATE + HD63705_INT_IRQ2:	hd63705_set_irq_line(HD63705_INT_IRQ2, info->i); break;
 		case CPUINFO_INT_INPUT_STATE + HD63705_INT_TIMER1:	hd63705_set_irq_line(HD63705_INT_TIMER1, info->i); break;
@@ -1052,7 +1035,7 @@ static void hd63705_set_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_INPUT_STATE + HD63705_INT_ADCONV:	hd63705_set_irq_line(HD63705_INT_ADCONV, info->i); break;
 		case CPUINFO_INT_INPUT_STATE + INPUT_LINE_NMI:		hd63705_set_irq_line(INPUT_LINE_NMI, info->i); break;
 
-		/* --- the following bits of info are set as pointers to data or functions --- */
+		/* the following bits of info are set as pointers to data or functions */
 
 		default:
 			m6805_set_info(state, info);
@@ -1064,7 +1047,7 @@ void hd63705_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + HD63705_INT_IRQ1:	info->i = m6805.irq_state[HD63705_INT_IRQ1]; break;
 		case CPUINFO_INT_INPUT_STATE + HD63705_INT_IRQ2:	info->i = m6805.irq_state[HD63705_INT_IRQ2]; break;
 		case CPUINFO_INT_INPUT_STATE + HD63705_INT_TIMER1:	info->i = m6805.irq_state[HD63705_INT_TIMER1]; break;
@@ -1077,12 +1060,12 @@ void hd63705_get_info(UINT32 state, union cpuinfo *info)
 
 		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM: info->i = 16;					break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = hd63705_set_info;		break;
 		case CPUINFO_PTR_INIT:							info->init = hd63705_init;				break;
 		case CPUINFO_PTR_RESET:							info->reset = hd63705_reset;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "HD63705"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;
 		case CPUINFO_STR_CORE_CREDITS:					strcpy(info->s = cpuintrf_temp_str(), "Keith Wilkins, Juergen Buchmueller"); break;

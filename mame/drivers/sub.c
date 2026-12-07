@@ -1,19 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders: Angelo Salese, David Haywood
-/*************************************************************************************
-
-Submarine (c) 1985 Sigma
-
-driver by David Haywood & Angelo Salese
-
-TODO:
-- finish dip-switches;
-- a bunch of unemulated writes at 0xe***
-
-PCB1 - video board: 3 tile ROMs, 3 sprite ROMs, color PROMs.
-PCB2 - CPU board (F-020): main Z80, sound Z80, two AY8910, 18.432 MHz.
-
-*************************************************************************************/
+/*
+ * Submarine (c) 1985 Sigma
+ *
+ * driver by David Haywood & Angelo Salese
+ *
+ * TODO:
+ * - finish dip-switches;
+ * - a bunch of unemulated writes at 0xe***
+ *
+ * PCB1 - video board: 3 tile ROMs, 3 sprite ROMs, color PROMs.
+ * PCB2 - CPU board (F-020): main Z80, sound Z80, two AY8910, 18.432 MHz.
+ */
 
 #include "driver.h"
 #include "sndhrdw/generic.h"
@@ -133,7 +131,9 @@ static INTERRUPT_GEN( sub_sound_irq )
 		cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
 }
 
-/* 74LS259 latch at e800 */
+/**
+ * 74LS259 latch at e800
+ */
 static WRITE8_HANDLER( sub_mainlatch_w )
 {
 	data &= 1;
@@ -280,18 +280,18 @@ INPUT_PORTS_START( sub )
 	PORT_DIPSETTING(    0x40, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( 1C_1C ) )
-	PORT_DIPSETTING(    0xd0, DEF_STR( 1C_1C ) ) // Duplicate
+	PORT_DIPSETTING(    0xd0, DEF_STR( 1C_1C ) ) /* Duplicate */
 	PORT_DIPSETTING(    0x60, DEF_STR( 4C_5C ) )
 	PORT_DIPSETTING(    0x50, DEF_STR( 2C_3C ) )
 	PORT_DIPSETTING(    0x30, DEF_STR( 1C_2C ) )
-	PORT_DIPSETTING(    0xe0, DEF_STR( 1C_2C ) ) // Duplicate
+	PORT_DIPSETTING(    0xe0, DEF_STR( 1C_2C ) ) /* Duplicate */
 	PORT_DIPSETTING(    0x70, DEF_STR( 1C_3C ) )
-	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_3C ) ) // Duplicate
+	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_3C ) ) /* Duplicate */
 	PORT_DIPSETTING(    0xf0, DEF_STR( 1C_4C ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( 1C_5C ) )
-	PORT_DIPSETTING(    0xb0, DEF_STR( 1C_5C ) ) // Duplicate
+	PORT_DIPSETTING(    0xb0, DEF_STR( 1C_5C ) ) /* Duplicate */
 	PORT_DIPSETTING(    0x90, DEF_STR( 1C_6C ) )
-	PORT_DIPSETTING(    0xc0, DEF_STR( 1C_6C ) ) // Duplicate
+	PORT_DIPSETTING(    0xc0, DEF_STR( 1C_6C ) ) /* Duplicate */
 	PORT_DIPSETTING(    0x00, DEF_STR( Free_Play ) )
 
 	PORT_START	/* DSW1 */
@@ -310,8 +310,8 @@ INPUT_PORTS_START( sub )
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Cabinet ) )
-	PORT_DIPSETTING(    0x20, DEF_STR( Upright ) )  // separate controls for each player
-	PORT_DIPSETTING(    0x00, DEF_STR( Cocktail ) ) // Controls via player 1 for both, but need to get x/y screen flip working to fully test
+	PORT_DIPSETTING(    0x20, DEF_STR( Upright ) )  /* separate controls for each player */
+	PORT_DIPSETTING(    0x00, DEF_STR( Cocktail ) ) /* Controls via player 1 for both, but need to get x/y screen flip working to fully test */
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( On ) )

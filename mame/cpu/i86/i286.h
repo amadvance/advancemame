@@ -1,10 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/****************************************************************************/
-/*            real mode i286 emulator by Fabrice Frances                    */
-/*           (initial work based on David Hedley's pcemu)                   */
-/*                                                                          */
-/****************************************************************************/
+/*
+ *  real mode i286 emulator by Fabrice Frances
+ * (initial work based on David Hedley's pcemu)
+ */
 
 #include "i86.h"
 

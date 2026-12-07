@@ -1,29 +1,27 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Sega G-80 raster hardware
-
-    Across these games, there's a mixture of discrete sound circuitry,
-    speech boards, ADPCM samples, and a TMS3617 music chip.
-
-    08-JAN-1999 - MAB:
-     - added NEC 7751 support to Monster Bash
-
-    05-DEC-1998 - MAB:
-     - completely rewrote sound code to use Samples interface.
-       (It's based on the Zaxxon sndhrdw code.)
-
-    TODO:
-     - Astro Blaster needs "Attack Rate" modifiers implemented
-     - Sample support for 005
-     - Melody support for 005
-     - Sound for Pig Newton
-     - Speech for Astro Blaster
-
-    - Mike Balfour (mab22@po.cwru.edu)
-
-***************************************************************************/
+/*
+ * Sega G-80 raster hardware
+ *
+ * Across these games, there's a mixture of discrete sound circuitry,
+ * speech boards, ADPCM samples, and a TMS3617 music chip.
+ *
+ * 08-JAN-1999 - MAB:
+ *  - added NEC 7751 support to Monster Bash
+ *
+ * 05-DEC-1998 - MAB:
+ *  - completely rewrote sound code to use Samples interface.
+ *    (It's based on the Zaxxon sndhrdw code.)
+ *
+ * TODO:
+ *  - Astro Blaster needs "Attack Rate" modifiers implemented
+ *  - Sample support for 005
+ *  - Melody support for 005
+ *  - Sound for Pig Newton
+ *  - Speech for Astro Blaster
+ *
+ * - Mike Balfour (mab22@po.cwru.edu)
+ */
 
 #include "driver.h"
 #include "cpu/i8039/i8039.h"
@@ -44,15 +42,15 @@ struct sa
 	int restartable;
 };
 
-/***************************************************************************
-Astro Blaster
-
-Sound is created through two boards.
-The Astro Blaster Sound Board consists solely of sounds created through
-discrete circuitry.
-The G-80 Speech Synthesis Board consists of an 8035 and a speech synthesizer.
-It is implemented in segasnd.c.
-***************************************************************************/
+/*
+ * Astro Blaster
+ *
+ * Sound is created through two boards.
+ * The Astro Blaster Sound Board consists solely of sounds created through
+ * discrete circuitry.
+ * The G-80 Speech Synthesis Board consists of an 8035 and a speech synthesizer.
+ * It is implemented in segasnd.c.
+ */
 
 const char *astrob_sample_names[] =
 {
@@ -110,8 +108,10 @@ WRITE8_HANDLER( astrob_audio_ports_w )
 	if ((offset == 0) && (data & 0x20))
 	{
 		/* Note that this also stops our speech from playing. */
-		/* (If our speech ever gets synthesized, this will probably
-           need to call some type of speech_mute function) */
+		/*
+		 * (If our speech ever gets synthesized, this will probably
+		 * need to call some type of speech_mute function)
+		 */
 		for (noise = 0; noise < TOTAL_SOUNDS; noise++)
 			sample_stop(astrob_sa[noise].channel);
 		return;
@@ -168,36 +168,36 @@ WRITE8_HANDLER( astrob_audio_ports_w )
 	}
 }
 
-/***************************************************************************
-005
-
-The Sound Board seems to consist of the following:
-An 8255:
-  Port A controls the sounds that use discrete circuitry
-    A0 - Large Expl. Sound Trig
-    A1 - Small Expl. Sound Trig
-    A2 - Drop Sound Bomb Trig
-    A3 - Shoot Sound Pistol Trig
-    A4 - Missile Sound Trig
-    A5 - Helicopter Sound Trig
-    A6 - Whistle Sound Trig
-    A7 - <unused>
-  Port B controls the melody generator (described below)
-    B0-B3 - connected to addr lines A7-A10 of the 2716 sound ROM
-    B4 - connected to 1CL and 2CL on the LS393, and to RD on an LS293 just before output
-    B5-B6 - connected to 1CK on the LS393
-    B7 - <unused>
-  Port C is apparently unused
-
-Melody Generator:
-    There's an LS393 counter hooked to addr lines A0-A6 of a 2716 ROM.
-    Port B from the 8255 hooks to addr lines A7-A10 of the 2716.
-    D0-D4 output from the 2716 into an 6331.
-    D5 outputs from the 2716 to a 555 timer.
-    D0-D7 on the 6331 output to two LS161s.
-    The LS161s output to the LS293 (also connected to 8255 B4).
-    The output of this feeds into a 4391, which produces "MELODY" output.
-***************************************************************************/
+/*
+ * 005
+ *
+ * The Sound Board seems to consist of the following:
+ * An 8255:
+ *   Port A controls the sounds that use discrete circuitry
+ *     A0 - Large Expl. Sound Trig
+ *     A1 - Small Expl. Sound Trig
+ *     A2 - Drop Sound Bomb Trig
+ *     A3 - Shoot Sound Pistol Trig
+ *     A4 - Missile Sound Trig
+ *     A5 - Helicopter Sound Trig
+ *     A6 - Whistle Sound Trig
+ *     A7 - <unused>
+ *   Port B controls the melody generator (described below)
+ *     B0-B3 - connected to addr lines A7-A10 of the 2716 sound ROM
+ *     B4 - connected to 1CL and 2CL on the LS393, and to RD on an LS293 just before output
+ *     B5-B6 - connected to 1CK on the LS393
+ *     B7 - <unused>
+ *   Port C is apparently unused
+ *
+ * Melody Generator:
+ *     There's an LS393 counter hooked to addr lines A0-A6 of a 2716 ROM.
+ *     Port B from the 8255 hooks to addr lines A7-A10 of the 2716.
+ *     D0-D4 output from the 2716 into an 6331.
+ *     D5 outputs from the 2716 to a 555 timer.
+ *     D0-D7 on the 6331 output to two LS161s.
+ *     The LS161s output to the LS293 (also connected to 8255 B4).
+ *     The output of this feeds into a 4391, which produces "MELODY" output.
+ */
 
 static UINT8 sega005_sound_state[2];
 
@@ -272,11 +272,11 @@ SOUND_START( 005 )
 	return 0;
 }
 
-/***************************************************************************
-Space Odyssey
-
-The Sound Board consists solely of sounds created through discrete circuitry.
-***************************************************************************/
+/*
+ * Space Odyssey
+ *
+ * The Sound Board consists solely of sounds created through discrete circuitry.
+ */
 
 const char *spaceod_sample_names[] =
 {
@@ -296,7 +296,6 @@ enum
 static struct sa spaceod_sa[TOTAL_SOUNDS] =
 {
 		/* Port 0x0E: */
-//      {  0, sossound,   1, 1, 1 },    /* Line  0 - background noise */
 		{ -1 },                                                 /* Line  0 - background noise */
 		{ -1 },                                                 /* Line  1 - unused */
 		{  1, soeexplode, 0, 0, 1 },    /* Line  2 - Short Explosion */
@@ -342,15 +341,15 @@ WRITE8_HANDLER( spaceod_audio_ports_w )
 		}
 }
 
-/***************************************************************************
-Monster Bash
-
-The Sound Board is a fairly complex mixture of different components.
-An 8255A-5 controls the interface to/from the sound board.
-Port A connects to a TMS3617 (basic music synthesizer) circuit.
-Port B connects to two sounds generated by discrete circuitry.
-Port C connects to a NEC7751 (8048 CPU derivative) to control four "samples".
-***************************************************************************/
+/*
+ * Monster Bash
+ *
+ * The Sound Board is a fairly complex mixture of different components.
+ * An 8255A-5 controls the interface to/from the sound board.
+ * Port A connects to a TMS3617 (basic music synthesizer) circuit.
+ * Port B connects to two sounds generated by discrete circuitry.
+ * Port C connects to a NEC7751 (8048 CPU derivative) to control four "samples".
+ */
 
 static unsigned int port_8255_c03 = 0;
 static unsigned int port_8255_c47 = 0;
@@ -370,7 +369,9 @@ enum
 };
 
 
-/* Monster Bash uses an 8255 to control the sounds, much like Zaxxon */
+/**
+ * Monster Bash uses an 8255 to control the sounds, much like Zaxxon
+ */
 WRITE8_HANDLER( monsterb_audio_8255_w )
 {
 	/* Port A controls the special TMS3617 music chip */
@@ -399,7 +400,7 @@ WRITE8_HANDLER( monsterb_audio_8255_w )
 	/* Port C controls a NEC7751, which is an 8048 CPU with onboard ROM */
 	else if (offset == 2)
 	{
-		// D0-D2 = P24-P26, D3 = INT
+		/* D0-D2 = P24-P26, D3 = INT */
 		port_8255_c03 = data & 0x0F;
 		if ((data & 0x08) == 0)
 			cpunum_set_input_line(1, 0, ASSERT_LINE);
@@ -417,12 +418,14 @@ WRITE8_HANDLER( monsterb_audio_8255_w )
 
 READ8_HANDLER( monsterb_audio_8255_r )
 {
-	// Only PC4 is hooked up
+	/* Only PC4 is hooked up */
 	/* 0x00 = BUSY, 0x10 = NOT BUSY */
 	return (port_8255_c47 & 0x10);
 }
 
-/* read from BUS */
+/**
+ * Read from BUS
+ */
 READ8_HANDLER( monsterb_sh_rom_r )
 {
 	unsigned char *sound_rom = memory_region(REGION_SOUND1);
@@ -430,55 +433,73 @@ READ8_HANDLER( monsterb_sh_rom_r )
 	return sound_rom[rom_offset];
 }
 
-/* read from T1 */
+/**
+ * Read from T1
+ */
 READ8_HANDLER( monsterb_sh_t1_r )
 {
-	// Labelled as "TEST", connected to ground
+	/* Labelled as "TEST", connected to ground */
 	return 0;
 }
 
-/* read from P2 */
+/**
+ * Read from P2
+ */
 READ8_HANDLER( monsterb_sh_command_r )
 {
-	// 8255's PC0-2 connects to 7751's S0-2 (P24-P26 on an 8048)
+	/* 8255's PC0-2 connects to 7751's S0-2 (P24-P26 on an 8048) */
 	return ((port_8255_c03 & 0x07) << 4) | port_7751_p27;
 }
 
-/* write to P1 */
+/**
+ * Write to P1
+ */
 WRITE8_HANDLER( monsterb_sh_dac_w )
 {
 	DAC_data_w(0,data);
 }
 
-/* write to P2 */
+/**
+ * Write to P2
+ */
 WRITE8_HANDLER( monsterb_sh_busy_w )
 {
-	// 8255's PC0-2 connects to 7751's S0-2 (P24-P26 on an 8048)
-	// 8255's PC4 connects to 7751's BSY OUT (P27 on an 8048)
+	/*
+	 * 8255's PC0-2 connects to 7751's S0-2 (P24-P26 on an 8048)
+	 * 8255's PC4 connects to 7751's BSY OUT (P27 on an 8048)
+	 */
 	port_8255_c03 = (data & 0x70) >> 4;
 	port_8255_c47 = (data & 0x80) >> 3;
 	port_7751_p27 = data & 0x80;
 }
 
-/* write to P4 */
+/**
+ * Write to P4
+ */
 WRITE8_HANDLER( monsterb_sh_offset_a0_a3_w )
 {
 	rom_offset = (rom_offset & 0x1FF0) | (data & 0x0F);
 }
 
-/* write to P5 */
+/**
+ * Write to P5
+ */
 WRITE8_HANDLER( monsterb_sh_offset_a4_a7_w )
 {
 	rom_offset = (rom_offset & 0x1F0F) | ((data & 0x0F) << 4);
 }
 
-/* write to P6 */
+/**
+ * Write to P6
+ */
 WRITE8_HANDLER( monsterb_sh_offset_a8_a11_w )
 {
 	rom_offset = (rom_offset & 0x10FF) | ((data & 0x0F) << 8);
 }
 
-/* write to P7 */
+/**
+ * Write to P7
+ */
 WRITE8_HANDLER( monsterb_sh_rom_select_w )
 {
 	rom_offset = (rom_offset & 0x0FFF);

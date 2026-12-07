@@ -1,49 +1,48 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina
 /*
-Lady Frog (c) 1990 Mondial Games
-(there's  "(c) Alfa Tecnology" in the ROM)
-driver by Tomasz Slanina
-
-'N.Y. Captor' (TAITO) hardware , without sub cpu.
-
-Sound rom is 'borrowed' from NYC.
-1.115 = a80_16.i26 + a80_17.i25
-
-PCB Layout
-|-------------------------------------------------|
-|18MHz                          1       M5232     |
-|                                          LM3900 |
-|                               6116    Z80-2     |
-|                     6116                   8MHz |
-|                         8MHz        N5C090-60   |
-|           2148                      AY-3-8910   |
-|           2148                                  |
-|                                         LM3900  |
-|                                                 |
-|                             Z80-1               |
-|                 2148         2                  |
-|                 2148        6264                |
-|6      3         2148                           J|
-|7      4                                        A|
-|8      5                                        M|
-|                                                M|
-|           2148                   DSWB  DSWA    A|
-|           2148                                  |
-|           2148                                  |
-|-------------------------------------------------|
-
-Notes:
-      Z80-1 clock: 4.000MHz
-      Z80-2 clock: 4.000MHz
-      AY-3-8910 clock: 2.000MHz
-      OKI M5232 clock: 2.000MHz
-      VSync: 60Hz
-      HSync: 15.68kHz
-
-      N5C090-60: iNTEL simple PLD (PLCC44), 100% compatible with Altera EP900
-
-*/
+ * Lady Frog (c) 1990 Mondial Games
+ * (there's  "(c) Alfa Tecnology" in the ROM)
+ * driver by Tomasz Slanina
+ *
+ * 'N.Y. Captor' (TAITO) hardware , without sub cpu.
+ *
+ * Sound rom is 'borrowed' from NYC.
+ * 1.115 = a80_16.i26 + a80_17.i25
+ *
+ * PCB Layout
+ * |-------------------------------------------------|
+ * |18MHz                          1       M5232     |
+ * |                                          LM3900 |
+ * |                               6116    Z80-2     |
+ * |                     6116                   8MHz |
+ * |                         8MHz        N5C090-60   |
+ * |           2148                      AY-3-8910   |
+ * |           2148                                  |
+ * |                                         LM3900  |
+ * |                                                 |
+ * |                             Z80-1               |
+ * |                 2148         2                  |
+ * |                 2148        6264                |
+ * |6      3         2148                           J|
+ * |7      4                                        A|
+ * |8      5                                        M|
+ * |                                                M|
+ * |           2148                   DSWB  DSWA    A|
+ * |           2148                                  |
+ * |           2148                                  |
+ * |-------------------------------------------------|
+ *
+ * Notes:
+ *       Z80-1 clock: 4.000MHz
+ *       Z80-2 clock: 4.000MHz
+ *       AY-3-8910 clock: 2.000MHz
+ *       OKI M5232 clock: 2.000MHz
+ *       VSync: 60Hz
+ *       HSync: 15.68kHz
+ *
+ *       N5C090-60: iNTEL simple PLD (PLCC44), 100% compatible with Altera EP900
+ */
 
 /* set to 1 for real screen size - two more tile columns on right side = black(title)/garbage(game) */
 #define ladyfrog_scr_size 0

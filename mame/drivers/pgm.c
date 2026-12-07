@@ -1,277 +1,257 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, ElSemi
-/* PGM System (c)1997 IGS
-
-Based on Information from ElSemi
-
-A flexible cartridge based platform some would say was designed to compete with
-SNK's NeoGeo and Capcom's CPS Hardware systems, despite its age it only uses a
-68000 for the main processor and a Z80 to drive the sound, just like the two
-previously mentioned systems in that respect..
-
-Resolution is 448x224, 15 bit colour
-
-Sound system is ICS WaveFront 2115 Wavetable midi synthesizer, used in some
-actual sound cards (Turtle Beach)
-
-Later games are encrypted.  Latest games (kov2, ddp2) include an arm7
-coprocessor with an internal rom and an encrypted external rom.
-
-Roms Contain the Following Data
-
-Pxxxx - 68k Program
-Txxxx - TX & BG Graphics (2 formats within the same rom)
-Mxxxx - Music samples (8 bit mono 11025Hz)
-Axxxx - Colour Data (for sprites)
-Bxxxx - Masks & A Rom Colour Indexes (for sprites)
-
-There is no rom for the Z80, the program is uploaded by the 68k
-
-Known Games on this Platform
-----------------------------
-
-
-010x  - 1997  - Oriental Legend
-020x  - 1997  - Dragon World 2
-030x  - 1998  - The Killing Blade
-040x  - 1998  - Dragon World 3
-050x  - 1999? - Oriental Legend Super
-060x  - 1999  - Knights of Valor, Knights of Valor Plus, Knights of Valor Superheroes
-070x  - 1999  - Photo Y2k
-080x  - 1999  - Puzzle Star
-090x  - 2001  - Puzzli II
-100x  - 2001  - Martial Masters
-
-120x  - 2001  - Knights of Valor 2 Plus (9 Dragons?)
-130x  - 2001  - DoDonpachi II
-
-0450x - 2002  - Demon Front
-
----
-
-unknown codes:
-Dragon World 2001
-Photo Y2k2
-The Gladiator
-
----
-
-
-Oriental Legend
-Oriental Legend Super
-Sengoku Senki / Knights of Valour Series
--
-Sangoku Senki (c)1999 IGS
-Sangoku Senki Super Heroes (c)1999 IGS
-Sangoku Senki 2 Knights of Valour (c)2000 IGS
-Sangoku Senki Busyou Souha (c)2001 IGS
--
-DoDonPachi II (Bee Storm)
-Photo Y2K
-Photo Y2K II
-Martial Masters
-The Killing Blade
-Dragon World 2
-Dragon World 3
-Dragon World 2001
-Demon Front
-The Gladiator
-Puzzli II
-
-There is also a single board version of the PGM system used by
-
-Demon Front
-Some Later (2002/2003) Cave shooters (Uses a Custom CAVE BIOS)
-
-To Do / Notes:  (Revised December 2005)
-
-Missing Sprite Features
-  Zooming (table is uploaded to Video Ram)
-  It is possible sprites should be transfered out of RAM with a DMA device.
-  Priority?
-
-Protection in Mnny Games
-  It is possible to read the Internal Rom of the ASIC27A games with external data
-  rom, but not the ones with no External Rom.
-  Some of the other protection devices aren't understood at all yet, for example
-  the ones on Dragon World 3, Oriental Legend Super and The Killing Blade.
-  an ARM core with thumbs support is required to emulate the ASIC27A based games
-  even with the internal rom.  At the current time the MAME core does not support
-  this, Nebula does.
-
-fix sound comms, several games fail prior to their protection checks due to the
-current sound implementation.
-
-Fix IRQs, maybe the protection device generates one of them on DW2 as I believe
-it's the only game that needs IRQ4 and Puzzli2 explicitly doesn't want IRQ4 to be
-active.
-
-Some dumps are suspicious (orlegend super clones are missing roms). In many
-cases the external protection data ROMs change with each revision of the game.
-
-
-General Notes:
---------------
-
-Tit makes more sense to name them kov since the roms are probably the same on the various
-boards.  The current sets were taken from taiwan boards incase somebody finds
-it not to be the case however due to the previous note.
-
-As we can't dump the internal rom of rhte protection devices (which contain the region
-information the only way we can support multiple regions is with a fake dipswitch, this
-isn't idea as it gives the false impression that the board contain a region dipswitch)
-
-Dragon World 2 still has strange protection issues, we have to patch the code for now, what
-should really happen, it jumps to invalid code, should the protection device cause the 68k
-to see valid code there or something?  The English version of Dragon World 2 still appears
-to have some problems which the current patching doesn't cover.
-
-
-
-Protection Devices / Co-processors
-----------------------------------
-
-IGS used a variety of additional ASIC chips on the game boards, these act as protection and
-also give additional power to the board to make up for the limited power of the 68000
-processor.  Some protection devices use external data roms, others have internal code only.
-Most of these are not emulated correctly. In most cases the protection device supplies the
-game region code..
-
-ASIC 3:
-    used by:
-    different per region, supplies region code
-    used by:
-    Oriental Legend
-    function:
-
-ASIC 12 + ASIC 25
-    these seem to be used together
-    ASIC 25 appears to perform some kind of bitswap operations
-    used by:
-    Dragon World 2
-
-ASIC 22 + ASIC 25
-    these seem to be used together, ASIC25 has an external software decrypted? data rom
-    ASIC 22 might be an updated version of ASIC12 ?
-    used by:
-    Dragon World 3
-    The Killing Blade
-
-ASIC 25 + ASIC 28
-    Oriental Legend Super
-
-ASIC 28:
-    performs a variety of calculations, quite complex, different per region, supplies region code
-    used by:
-    Knights of Valour 1 / Plus / Superheroes (plus & superheroes seems to use extra functions, emulation issues reported in places in plus)
-    Photo Y2k / Real and Fake (maybe..)
-    This could be an ARM chip like the 27A below, but without the support for an external ROM (or nothing uses it..)
-
-ASIC 27A:
-    arm9? cpu with (max?) 64kb internal rom (different per game / revision) + optional external data rom
-    probably used to give extra power to the system, lots of calculations are offloaded to it
-    used by:
-    DoDonPachi II
-    Knights of Valor 2 / 2 Plus
-    Martial Masters
-    Demon Front
-    Puzzli II
-    The Gladiator
-
-there are probably more...
-
-PCB Layout
-----------
-
-IGS PCB NO-0133-2 (Main Board)
-|-------------------------------------------------------------------------------------|
-|   |----------------------------|   |----------|   |----------------------------|    |
-|   |----------------------------|   |----------|   |----------------------------|    |
-|                                      PGM_T01S.U29  UM61256    SRM2B61256  SRM2B61256|
-| |---------|  33.8688MHz   |----------|                        SRM2B61256  SRM2B61256|
-| |WAVEFRONT|               |L8A0290   |   UM6164  UM6164                             |
-| |ICS2115V |               |IGS023    |                 PGM_P01S.U20              SW2|
-| |(PLCC84) |               |(QFP256)  |                                              |
-| |         |               |          |                                              |
-| |---------|        50MHz  |----------|                                              |
-|    UPD6379  PGM_M01S.U18                             |----------|                   |
-|VOL                                                   |MC68HC000 |          74HC132  |
-|                                                      |FN20      |   20MHz  74HC132  |
-|  UPC844C    |------|                                 |(PLCC68)  |                   |
-|             |Z80   |                                 |          |          V3021    |
-|             |PLCC44|                  PAL            |----------|                   |
-|             |------|    |--------|                                      32.768kHz   |-|
-|                         |IGS026  |                                                    |
-|                         |(QFP144)|           |--------|                              I|
-|                         |        |           |IGS026  |                              D|
-|                         |--------|           |(QFP144)|                              C|
-|TDA1519A    UM61256 UM61256                   |        |                              3|
-|                              TD62064         |--------|                              4|
-|                                                                          3.6V_BATT    |
-|                                                                                     |-|
-|              |----|                                           |-----|     SW3       |
-|              |    |               J  A  M  M  A               |     | SW1           |
-|--------------|    |-------------------------------------------|     |---------------|
-
-
-IGS PCB NO-0136 (Riser)
-|-------------------------------------------------------------------------------------|
-|      |---------------------------------|  |---------------------------------|       |
-|      |---------------------------------|  |---------------------------------|       |
-|                                                                                     |
-|      |---------------------------------|  |---------------------------------|       |
-|      |---------------------------------|  |---------------------------------|       |
-|                                                                                     |
-|   |----------------------------|   |----------|   |----------------------------|    |
-|---|                            |---|          |---|                            |----|
-    |----------------------------|   |----------|   |----------------------------|
-
-Notes:
-      All IC's are shown.
-
-      CPU's
-      -----
-         68HC000FN20 - Motorola 68000 processor, clocked at 20.000MHz (PLCC68)
-         Z80         - Zilog Z0840008VSC Z80 processor, clocked at 8.468MHz (PLCC44)
-
-      SOUND
-      -----
-         ICS2115     - ICS WaveFront ICS2115V Wavetable Midi Synthesizer, clocked at 33.8688MHz (PLCC84)
-
-      RAM
-      ---
-         SRM2B256 - Epson SRM2B256SLMX55 8K x8 SRAM (x4, SOP28)
-         UM6164   - Unicorn Microelectronics UM6164DS-12 8K x8 SRAM (x2, SOJ28)
-         UM61256  - Unicorn Microelectronics UM61256FS-15 32K x8 SRAM (x3, SOJ28)
-
-      ROMs
-      ----
-         PGM_M01S.U18 - 16MBit MASKROM (TSOP48)
-         PGM_P01S.U20 - 1MBit  MASKROM (DIP40, socketed, equivalent to 27C1024 EPROM)
-         PGM_T01S.U29 - 16MBit MASKROM (SOP44)
-
-      CUSTOM IC's
-      -----------
-         IGS023 (QFP256)
-         IGS026 (x2, QFP144)
-
-      OTHER
-      -----
-         3.6V_BATT - 3.6V NICad battery, connected to the V3021 RTC
-         IDC34     - IDC34 way flat cable plug, doesn't appear to be used for any games. Might be for
-                     re-programming some of the custom IC's or on-board surface mounted ROMs?
-         PAL       - Atmel ATF16V8B PAL (DIP20)
-         SW1       - Push button switch to enter Test Mode
-         SW2       - 8 position DIP Switch (for configuration of PCB/game options)
-         SW3       - SPDT switch (purpose unknown)
-         TD62064   - Toshiba NPN 50V 1.5A Quad Darlinton Switch; for driving coin meters (DIP16)
-         TDA1519A  - Philips 2x 6W Stereo Power AMP (SIL9)
-         uPD6379   - NEC 2-channel 16-bit D/A converter 10mW typ. (SOIC8)
-         uPC844C   - NEC Quad High Speed Wide Band Operational Amplifier (DIP14)
-         V3021     - EM Microelectronic-Marin SA Ultra Low Power 32kHz CMOS Real Time Clock (DIP8)
-         VOL       - Volume potentiometer
-
-*/
+/*
+ * PGM System (c)1997 IGS
+ *
+ * Based on Information from ElSemi
+ *
+ * A flexible cartridge based platform some would say was designed to compete with
+ * SNK's NeoGeo and Capcom's CPS Hardware systems, despite its age it only uses a
+ * 68000 for the main processor and a Z80 to drive the sound, just like the two
+ * previously mentioned systems in that respect..
+ *
+ * Resolution is 448x224, 15 bit colour
+ *
+ * Sound system is ICS WaveFront 2115 Wavetable midi synthesizer, used in some
+ * actual sound cards (Turtle Beach)
+ *
+ * Later games are encrypted.  Latest games (kov2, ddp2) include an arm7
+ * coprocessor with an internal rom and an encrypted external rom.
+ *
+ * Roms Contain the Following Data
+ *
+ * Pxxxx - 68k Program
+ * Txxxx - TX & BG Graphics (2 formats within the same rom)
+ * Mxxxx - Music samples (8 bit mono 11025Hz)
+ * Axxxx - Colour Data (for sprites)
+ * Bxxxx - Masks & A Rom Colour Indexes (for sprites)
+ *
+ * There is no rom for the Z80, the program is uploaded by the 68k
+ *
+ * Known Games on this Platform
+ *
+ * 010x  - 1997  - Oriental Legend
+ * 020x  - 1997  - Dragon World 2
+ * 030x  - 1998  - The Killing Blade
+ * 040x  - 1998  - Dragon World 3
+ * 050x  - 1999? - Oriental Legend Super
+ * 060x  - 1999  - Knights of Valor, Knights of Valor Plus, Knights of Valor Superheroes
+ * 070x  - 1999  - Photo Y2k
+ * 080x  - 1999  - Puzzle Star
+ * 090x  - 2001  - Puzzli II
+ * 100x  - 2001  - Martial Masters
+ *
+ * 120x  - 2001  - Knights of Valor 2 Plus (9 Dragons?)
+ * 130x  - 2001  - DoDonpachi II
+ *
+ * 0450x - 2002  - Demon Front
+ *
+ * unknown codes:
+ * Dragon World 2001
+ * Photo Y2k2
+ * The Gladiator
+ *
+ * Oriental Legend
+ * Oriental Legend Super
+ * Sengoku Senki / Knights of Valour Series
+ * -
+ * Sangoku Senki (c)1999 IGS
+ * Sangoku Senki Super Heroes (c)1999 IGS
+ * Sangoku Senki 2 Knights of Valour (c)2000 IGS
+ * Sangoku Senki Busyou Souha (c)2001 IGS
+ * -
+ * DoDonPachi II (Bee Storm)
+ * Photo Y2K
+ * Photo Y2K II
+ * Martial Masters
+ * The Killing Blade
+ * Dragon World 2
+ * Dragon World 3
+ * Dragon World 2001
+ * Demon Front
+ * The Gladiator
+ * Puzzli II
+ *
+ * There is also a single board version of the PGM system used by
+ *
+ * Demon Front
+ * Some Later (2002/2003) Cave shooters (Uses a Custom CAVE BIOS)
+ *
+ * To Do / Notes:  (Revised December 2005)
+ *
+ * Missing Sprite Features
+ *   Zooming (table is uploaded to Video Ram)
+ *   It is possible sprites should be transfered out of RAM with a DMA device.
+ *   Priority?
+ *
+ * Protection in Mnny Games
+ *   It is possible to read the Internal Rom of the ASIC27A games with external data
+ *   rom, but not the ones with no External Rom.
+ *   Some of the other protection devices aren't understood at all yet, for example
+ *   the ones on Dragon World 3, Oriental Legend Super and The Killing Blade.
+ *   an ARM core with thumbs support is required to emulate the ASIC27A based games
+ *   even with the internal rom.  At the current time the MAME core does not support
+ *   this, Nebula does.
+ *
+ * fix sound comms, several games fail prior to their protection checks due to the
+ * current sound implementation.
+ *
+ * Fix IRQs, maybe the protection device generates one of them on DW2 as I believe
+ * it's the only game that needs IRQ4 and Puzzli2 explicitly doesn't want IRQ4 to be
+ * active.
+ *
+ * Some dumps are suspicious (orlegend super clones are missing roms). In many
+ * cases the external protection data ROMs change with each revision of the game.
+ *
+ * General Notes:
+ *
+ * Tit makes more sense to name them kov since the roms are probably the same on the various
+ * boards.  The current sets were taken from taiwan boards incase somebody finds
+ * it not to be the case however due to the previous note.
+ *
+ * As we can't dump the internal rom of rhte protection devices (which contain the region
+ * information the only way we can support multiple regions is with a fake dipswitch, this
+ * isn't idea as it gives the false impression that the board contain a region dipswitch)
+ *
+ * Dragon World 2 still has strange protection issues, we have to patch the code for now, what
+ * should really happen, it jumps to invalid code, should the protection device cause the 68k
+ * to see valid code there or something?  The English version of Dragon World 2 still appears
+ * to have some problems which the current patching doesn't cover.
+ *
+ * Protection Devices / Co-processors
+ *
+ * IGS used a variety of additional ASIC chips on the game boards, these act as protection and
+ * also give additional power to the board to make up for the limited power of the 68000
+ * processor.  Some protection devices use external data roms, others have internal code only.
+ * Most of these are not emulated correctly. In most cases the protection device supplies the
+ * game region code..
+ *
+ * ASIC 3:
+ *     used by:
+ *     different per region, supplies region code
+ *     used by:
+ *     Oriental Legend
+ *     function:
+ *
+ * ASIC 12 + ASIC 25
+ *     these seem to be used together
+ *     ASIC 25 appears to perform some kind of bitswap operations
+ *     used by:
+ *     Dragon World 2
+ *
+ * ASIC 22 + ASIC 25
+ *     these seem to be used together, ASIC25 has an external software decrypted? data rom
+ *     ASIC 22 might be an updated version of ASIC12 ?
+ *     used by:
+ *     Dragon World 3
+ *     The Killing Blade
+ *
+ * ASIC 25 + ASIC 28
+ *     Oriental Legend Super
+ *
+ * ASIC 28:
+ *     performs a variety of calculations, quite complex, different per region, supplies region code
+ *     used by:
+ *     Knights of Valour 1 / Plus / Superheroes (plus & superheroes seems to use extra functions, emulation issues reported in places in plus)
+ *     Photo Y2k / Real and Fake (maybe..)
+ *     This could be an ARM chip like the 27A below, but without the support for an external ROM (or nothing uses it..)
+ *
+ * ASIC 27A:
+ *     arm9? cpu with (max?) 64kb internal rom (different per game / revision) + optional external data rom
+ *     probably used to give extra power to the system, lots of calculations are offloaded to it
+ *     used by:
+ *     DoDonPachi II
+ *     Knights of Valor 2 / 2 Plus
+ *     Martial Masters
+ *     Demon Front
+ *     Puzzli II
+ *     The Gladiator
+ *
+ * there are probably more...
+ *
+ * PCB Layout
+ *
+ * IGS PCB NO-0133-2 (Main Board)
+ * |-------------------------------------------------------------------------------------|
+ * |   |----------------------------|   |----------|   |----------------------------|    |
+ * |   |----------------------------|   |----------|   |----------------------------|    |
+ * |                                      PGM_T01S.U29  UM61256    SRM2B61256  SRM2B61256|
+ * | |---------|  33.8688MHz   |----------|                        SRM2B61256  SRM2B61256|
+ * | |WAVEFRONT|               |L8A0290   |   UM6164  UM6164                             |
+ * | |ICS2115V |               |IGS023    |                 PGM_P01S.U20              SW2|
+ * | |(PLCC84) |               |(QFP256)  |                                              |
+ * | |         |               |          |                                              |
+ * | |---------|        50MHz  |----------|                                              |
+ * |    UPD6379  PGM_M01S.U18                             |----------|                   |
+ * |VOL                                                   |MC68HC000 |          74HC132  |
+ * |                                                      |FN20      |   20MHz  74HC132  |
+ * |  UPC844C    |------|                                 |(PLCC68)  |                   |
+ * |             |Z80   |                                 |          |          V3021    |
+ * |             |PLCC44|                  PAL            |----------|                   |
+ * |             |------|    |--------|                                      32.768kHz   |-|
+ * |                         |IGS026  |                                                    |
+ * |                         |(QFP144)|           |--------|                              I|
+ * |                         |        |           |IGS026  |                              D|
+ * |                         |--------|           |(QFP144)|                              C|
+ * |TDA1519A    UM61256 UM61256                   |        |                              3|
+ * |                              TD62064         |--------|                              4|
+ * |                                                                          3.6V_BATT    |
+ * |                                                                                     |-|
+ * |              |----|                                           |-----|     SW3       |
+ * |              |    |               J  A  M  M  A               |     | SW1           |
+ * |--------------|    |-------------------------------------------|     |---------------|
+ *
+ * IGS PCB NO-0136 (Riser)
+ * |-------------------------------------------------------------------------------------|
+ * |      |---------------------------------|  |---------------------------------|       |
+ * |      |---------------------------------|  |---------------------------------|       |
+ * |                                                                                     |
+ * |      |---------------------------------|  |---------------------------------|       |
+ * |      |---------------------------------|  |---------------------------------|       |
+ * |                                                                                     |
+ * |   |----------------------------|   |----------|   |----------------------------|    |
+ * |---|                            |---|          |---|                            |----|
+ *     |----------------------------|   |----------|   |----------------------------|
+ *
+ * Notes:
+ *       All IC's are shown.
+ *
+ *       CPU's
+ *          68HC000FN20 - Motorola 68000 processor, clocked at 20.000MHz (PLCC68)
+ *          Z80         - Zilog Z0840008VSC Z80 processor, clocked at 8.468MHz (PLCC44)
+ *
+ *       SOUND
+ *          ICS2115     - ICS WaveFront ICS2115V Wavetable Midi Synthesizer, clocked at 33.8688MHz (PLCC84)
+ *
+ *       RAM
+ *          SRM2B256 - Epson SRM2B256SLMX55 8K x8 SRAM (x4, SOP28)
+ *          UM6164   - Unicorn Microelectronics UM6164DS-12 8K x8 SRAM (x2, SOJ28)
+ *          UM61256  - Unicorn Microelectronics UM61256FS-15 32K x8 SRAM (x3, SOJ28)
+ *
+ *       ROMs
+ *          PGM_M01S.U18 - 16MBit MASKROM (TSOP48)
+ *          PGM_P01S.U20 - 1MBit  MASKROM (DIP40, socketed, equivalent to 27C1024 EPROM)
+ *          PGM_T01S.U29 - 16MBit MASKROM (SOP44)
+ *
+ *       CUSTOM IC's
+ *          IGS023 (QFP256)
+ *          IGS026 (x2, QFP144)
+ *
+ *       OTHER
+ *          3.6V_BATT - 3.6V NICad battery, connected to the V3021 RTC
+ *          IDC34     - IDC34 way flat cable plug, doesn't appear to be used for any games. Might be for
+ *                      re-programming some of the custom IC's or on-board surface mounted ROMs?
+ *          PAL       - Atmel ATF16V8B PAL (DIP20)
+ *          SW1       - Push button switch to enter Test Mode
+ *          SW2       - 8 position DIP Switch (for configuration of PCB/game options)
+ *          SW3       - SPDT switch (purpose unknown)
+ *          TD62064   - Toshiba NPN 50V 1.5A Quad Darlinton Switch; for driving coin meters (DIP16)
+ *          TDA1519A  - Philips 2x 6W Stereo Power AMP (SIL9)
+ *          uPD6379   - NEC 2-channel 16-bit D/A converter 10mW typ. (SOIC8)
+ *          uPC844C   - NEC Quad High Speed Wide Band Operational Amplifier (DIP14)
+ *          V3021     - EM Microelectronic-Marin SA Ultra Low Power 32kHz CMOS Real Time Clock (DIP8)
+ *          VOL       - Volume potentiometer
+ */
 
 #define PGMLOGERROR 0
 #define PGMARM7LOGERROR 1
@@ -290,7 +270,7 @@ UINT16 *pgm_mainram, *pgm_bg_videoram, *pgm_tx_videoram, *pgm_videoregs, *pgm_ro
 static UINT8 *z80_mainram;
 static UINT32 *arm7_shareram;
 static UINT32 arm7_latch;
-static UINT32* arm_ram; // ddp2 speedups
+static UINT32* arm_ram; /* ddp2 speedups */
 static UINT32 kov2_latchdata_68k_w;
 static UINT32 kov2_latchdata_arm_w;
 WRITE16_HANDLER( pgm_tx_videoram_w );
@@ -347,7 +327,9 @@ static void arm_irq(int param)
 }
 #endif
 
-//static mame_timer *   arm_comms_timer;
+/**
+ * Static mame_timer *   arm_comms_timer;
+ */
 static WRITE32_HANDLER( arm7_latch_arm_w )
 {
 	if (PGMARM7LOGERROR) logerror("ARM7: Latch write: %08x (%08x) (%06x)\n", data, mem_mask, activecpu_get_pc() );
@@ -387,12 +369,12 @@ static WRITE16_HANDLER( arm7_latch_68k_w )
 
 #ifdef PGMARM7SPEEDHACK
 	cpu_trigger(1000);
-	timer_set(TIME_IN_USEC(50), 0, arm_irq); // i don't know how long..
+	timer_set(TIME_IN_USEC(50), 0, arm_irq); /* i don't know how long.. */
 	cpu_spinuntil_trigger(1002);
 #else
 	cpunum_set_input_line(2, ARM7_FIRQ_LINE, PULSE_LINE);
 	cpu_boost_interleave(0, TIME_IN_USEC(200));
-	cpu_spinuntil_time(TIME_IN_CYCLES(200, 2)); // give the arm time to respond (just boosting the interleave doesn't help
+	cpu_spinuntil_time(TIME_IN_CYCLES(200, 2)); /* give the arm time to respond (just boosting the interleave doesn't help */
 #endif
 }
 
@@ -411,10 +393,12 @@ static WRITE16_HANDLER( arm7_ram_w )
 	COMBINE_DATA(&share16[BYTE_XOR_LE(offset)]);
 }
 
-//ddp2
+/**
+ * ddp2
+ */
 static READ32_HANDLER( ddp2_arm7_latch_arm_r )
 {
-	cpunum_set_input_line(2, ARM7_FIRQ_LINE, CLEAR_LINE ); // guess
+	cpunum_set_input_line(2, ARM7_FIRQ_LINE, CLEAR_LINE ); /* guess */
 	
 	if (PGMARM7LOGERROR) logerror("ARM7: Latch read: %08x (%08x) (%06x)\n", kov2_latchdata_68k_w, mem_mask, activecpu_get_pc() );
 	return kov2_latchdata_68k_w;
@@ -449,7 +433,7 @@ static WRITE16_HANDLER( ddp2_arm7_latch_68k_w )
 	if (PGMARM7LOGERROR) logerror("M68K: Latch write: %04x (%04x) (%06x)\n", data & 0x0000ffff, mem_mask, activecpu_get_pc() );
 	COMBINE_DATA(&kov2_latchdata_68k_w);
 
-    cpunum_set_input_line(2, ARM7_FIRQ_LINE, ASSERT_LINE ); // guess
+    cpunum_set_input_line(2, ARM7_FIRQ_LINE, ASSERT_LINE ); /* guess */
 }
 
 static READ16_HANDLER( ddp2_arm7_ram_r )
@@ -496,8 +480,10 @@ static WRITE16_HANDLER ( z80_reset_w )
 	}
 	else
 	{
-		/* this might not be 100% correct, but several of the games (ddp2, puzzli2 etc. expect the z80 to be turned
-           off during data uploads, they write here before the upload */
+		/*
+		 * this might not be 100% correct, but several of the games (ddp2, puzzli2 etc. expect the z80 to be turned
+		 * off during data uploads, they write here before the upload
+		 */
 		cpunum_set_input_line(1, INPUT_LINE_HALT, ASSERT_LINE);
 	}
 }
@@ -554,7 +540,7 @@ WRITE16_HANDLER( pgm_calendar_w )
 	static time_t ltime;
 	static struct tm *today;
 
-	// initialize the time, otherwise it crashes
+	/* initialize the time, otherwise it crashes */
 	if( !ltime )
 	{
 		mame_get_time(&ltime);
@@ -576,38 +562,38 @@ WRITE16_HANDLER( pgm_calendar_w )
 				break;
 
 			case 0:
-				CalVal=bcd(today->tm_wday); //??
+				CalVal=bcd(today->tm_wday); /* ?? */
 				break;
 
-			case 2:  //Hours
+			case 2:  /* Hours */
 				CalVal=bcd(today->tm_hour);
 				break;
 
-			case 4:  //Seconds
+			case 4:  /* Seconds */
 				CalVal=bcd(today->tm_sec);
 				break;
 
-			case 6:  //Month
-				CalVal=bcd(today->tm_mon + 1); //?? not bcd in MVS
+			case 6:  /* Month */
+				CalVal=bcd(today->tm_mon + 1); /* ?? not bcd in MVS */
 				break;
 
 			case 8:
-				CalVal=0; //Controls blinking speed, maybe milliseconds
+				CalVal=0; /* Controls blinking speed, maybe milliseconds */
 				break;
 
-			case 0xa: //Day
+			case 0xa: /* Day */
 				CalVal=bcd(today->tm_mday);
 				break;
 
-			case 0xc: //Minute
+			case 0xc: /* Minute */
 				CalVal=bcd(today->tm_min);
 				break;
 
-			case 0xe:  //Year
+			case 0xe:  /* Year */
 				CalVal=bcd(today->tm_year % 100);
 				break;
 
-			case 0xf:  //Load Date
+			case 0xf:  /* Load Date */
 				mame_get_time(&ltime);
 				today = mame_get_localtime(&ltime);
 				break;
@@ -615,13 +601,11 @@ WRITE16_HANDLER( pgm_calendar_w )
 	}
 }
 
-/*** Memory Maps *************************************************************/
-
 static ADDRESS_MAP_START( pgm_mem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x000000, 0x01ffff) AM_ROM   /* BIOS ROM */
 	AM_RANGE(0x100000, 0x5fffff) AM_ROMBANK(1) /* Game ROM */
 
-	AM_RANGE(0x700006, 0x700007) AM_WRITENOP // Watchdog?
+	AM_RANGE(0x700006, 0x700007) AM_WRITENOP /* Watchdog? */
 
 	AM_RANGE(0x800000, 0x81ffff) AM_RAM AM_MIRROR(0x0e0000) AM_BASE(&pgm_mainram) /* Main Ram */
 
@@ -638,10 +622,10 @@ static ADDRESS_MAP_START( pgm_mem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0xc0000a, 0xc0000b) AM_WRITE(z80_ctrl_w)
 	AM_RANGE(0xc0000c, 0xc0000d) AM_READWRITE(soundlatch3_word_r, soundlatch3_word_w)
 
-	AM_RANGE(0xc08000, 0xc08001) AM_READ(input_port_0_word_r) // p1+p2 controls
-	AM_RANGE(0xc08002, 0xc08003) AM_READ(input_port_1_word_r) // p3+p4 controls
-	AM_RANGE(0xc08004, 0xc08005) AM_READ(input_port_2_word_r) // extra controls
-	AM_RANGE(0xc08006, 0xc08007) AM_READ(input_port_3_word_r) // dipswitches
+	AM_RANGE(0xc08000, 0xc08001) AM_READ(input_port_0_word_r) /* p1+p2 controls */
+	AM_RANGE(0xc08002, 0xc08003) AM_READ(input_port_1_word_r) /* p3+p4 controls */
+	AM_RANGE(0xc08004, 0xc08005) AM_READ(input_port_2_word_r) /* extra controls */
+	AM_RANGE(0xc08006, 0xc08007) AM_READ(input_port_3_word_r) /* dipswitches */
 
 	AM_RANGE(0xc10000, 0xc1ffff) AM_READWRITE(z80_ram_r, z80_ram_w) /* Z80 Program */
 ADDRESS_MAP_END
@@ -776,9 +760,9 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( killbld_mem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x000000, 0x01ffff) AM_ROM   /* BIOS ROM */
 	AM_RANGE(0x100000, 0x2fffff) AM_ROMBANK(1) /* Game ROM */
-	AM_RANGE(0x300000, 0x303fff) AM_RAM AM_BASE(&killbld_sharedprotram) // Shared with protection device
+	AM_RANGE(0x300000, 0x303fff) AM_RAM AM_BASE(&killbld_sharedprotram) /* Shared with protection device */
 
-	AM_RANGE(0x700006, 0x700007) AM_WRITENOP // Watchdog?
+	AM_RANGE(0x700006, 0x700007) AM_WRITENOP /* Watchdog? */
 
 	AM_RANGE(0x800000, 0x81ffff) AM_RAM AM_MIRROR(0x0e0000) AM_BASE(&pgm_mainram) /* Main Ram */
 
@@ -795,10 +779,10 @@ static ADDRESS_MAP_START( killbld_mem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0xc0000a, 0xc0000b) AM_WRITE(z80_ctrl_w)
 	AM_RANGE(0xc0000c, 0xc0000d) AM_READWRITE(soundlatch3_word_r, soundlatch3_word_w)
 
-	AM_RANGE(0xc08000, 0xc08001) AM_READ(input_port_0_word_r) // p1+p2 controls
-	AM_RANGE(0xc08002, 0xc08003) AM_READ(input_port_1_word_r) // p3+p4 controls
-	AM_RANGE(0xc08004, 0xc08005) AM_READ(input_port_2_word_r) // extra controls
-	AM_RANGE(0xc08006, 0xc08007) AM_READ(input_port_3_word_r) // dipswitches
+	AM_RANGE(0xc08000, 0xc08001) AM_READ(input_port_0_word_r) /* p1+p2 controls */
+	AM_RANGE(0xc08002, 0xc08003) AM_READ(input_port_1_word_r) /* p3+p4 controls */
+	AM_RANGE(0xc08004, 0xc08005) AM_READ(input_port_2_word_r) /* extra controls */
+	AM_RANGE(0xc08006, 0xc08007) AM_READ(input_port_3_word_r) /* dipswitches */
 
 	AM_RANGE(0xc10000, 0xc1ffff) AM_READWRITE(z80_ram_r, z80_ram_w) /* Z80 Program */
 ADDRESS_MAP_END
@@ -808,9 +792,9 @@ UINT16*olds_sharedprotram;
 static ADDRESS_MAP_START( olds_mem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x000000, 0x01ffff) AM_ROM   /* BIOS ROM */
 	AM_RANGE(0x100000, 0x3fffff) AM_ROMBANK(1) /* Game ROM */
-	AM_RANGE(0x400000, 0x403fff) AM_RAM AM_BASE(&olds_sharedprotram) // Shared with protection device
+	AM_RANGE(0x400000, 0x403fff) AM_RAM AM_BASE(&olds_sharedprotram) /* Shared with protection device */
 
-	AM_RANGE(0x700006, 0x700007) AM_WRITENOP // Watchdog?
+	AM_RANGE(0x700006, 0x700007) AM_WRITENOP /* Watchdog? */
 
 	AM_RANGE(0x800000, 0x81ffff) AM_RAM AM_MIRROR(0x0e0000) AM_BASE(&pgm_mainram) /* Main Ram */
 
@@ -827,10 +811,10 @@ static ADDRESS_MAP_START( olds_mem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0xc0000a, 0xc0000b) AM_WRITE(z80_ctrl_w)
 	AM_RANGE(0xc0000c, 0xc0000d) AM_READWRITE(soundlatch3_word_r, soundlatch3_word_w)
 
-	AM_RANGE(0xc08000, 0xc08001) AM_READ(input_port_0_word_r) // p1+p2 controls
-	AM_RANGE(0xc08002, 0xc08003) AM_READ(input_port_1_word_r) // p3+p4 controls
-	AM_RANGE(0xc08004, 0xc08005) AM_READ(input_port_2_word_r) // extra controls
-	AM_RANGE(0xc08006, 0xc08007) AM_READ(input_port_3_word_r) // dipswitches
+	AM_RANGE(0xc08000, 0xc08001) AM_READ(input_port_0_word_r) /* p1+p2 controls */
+	AM_RANGE(0xc08002, 0xc08003) AM_READ(input_port_1_word_r) /* p3+p4 controls */
+	AM_RANGE(0xc08004, 0xc08005) AM_READ(input_port_2_word_r) /* extra controls */
+	AM_RANGE(0xc08006, 0xc08007) AM_READ(input_port_3_word_r) /* dipswitches */
 
 	AM_RANGE(0xc10000, 0xc1ffff) AM_READWRITE(z80_ram_r, z80_ram_w) /* Z80 Program */
 ADDRESS_MAP_END
@@ -839,7 +823,7 @@ static ADDRESS_MAP_START( kov2_mem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x000000, 0x01ffff) AM_ROM   /* BIOS ROM */
 	AM_RANGE(0x100000, 0x5fffff) AM_ROMBANK(1) /* Game ROM */
 
-	AM_RANGE(0x700006, 0x700007) AM_WRITENOP // Watchdog?
+	AM_RANGE(0x700006, 0x700007) AM_WRITENOP /* Watchdog? */
 
 	AM_RANGE(0x800000, 0x81ffff) AM_RAM AM_MIRROR(0x0e0000) AM_BASE(&pgm_mainram) /* Main Ram */
 
@@ -856,10 +840,10 @@ static ADDRESS_MAP_START( kov2_mem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0xc0000a, 0xc0000b) AM_WRITE(z80_ctrl_w)
 	AM_RANGE(0xc0000c, 0xc0000d) AM_READWRITE(soundlatch3_word_r, soundlatch3_word_w)
 
-	AM_RANGE(0xc08000, 0xc08001) AM_READ(input_port_0_word_r) // p1+p2 controls
-	AM_RANGE(0xc08002, 0xc08003) AM_READ(input_port_1_word_r) // p3+p4 controls
-	AM_RANGE(0xc08004, 0xc08005) AM_READ(input_port_2_word_r) // extra controls
-	AM_RANGE(0xc08006, 0xc08007) AM_READ(input_port_3_word_r) // dipswitches
+	AM_RANGE(0xc08000, 0xc08001) AM_READ(input_port_0_word_r) /* p1+p2 controls */
+	AM_RANGE(0xc08002, 0xc08003) AM_READ(input_port_1_word_r) /* p3+p4 controls */
+	AM_RANGE(0xc08004, 0xc08005) AM_READ(input_port_2_word_r) /* extra controls */
+	AM_RANGE(0xc08006, 0xc08007) AM_READ(input_port_3_word_r) /* dipswitches */
 
 	AM_RANGE(0xc10000, 0xc1ffff) AM_READWRITE(z80_ram_r, z80_ram_w) /* Z80 Program */
 	AM_RANGE(0xd00000, 0xd0ffff) AM_READWRITE(arm7_ram_r, arm7_ram_w) /* ARM7 Shared RAM */
@@ -870,7 +854,7 @@ static ADDRESS_MAP_START( ddp2_mem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x000000, 0x01ffff) AM_ROM   /* BIOS ROM */
 	AM_RANGE(0x100000, 0x5fffff) AM_ROMBANK(1) /* Game ROM */
 
-	AM_RANGE(0x700006, 0x700007) AM_WRITENOP // Watchdog?
+	AM_RANGE(0x700006, 0x700007) AM_WRITENOP /* Watchdog? */
 
 	AM_RANGE(0x800000, 0x81ffff) AM_RAM AM_MIRROR(0x0e0000) AM_BASE(&pgm_mainram) /* Main Ram */
 
@@ -887,10 +871,10 @@ static ADDRESS_MAP_START( ddp2_mem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0xc0000a, 0xc0000b) AM_WRITE(z80_ctrl_w)
 	AM_RANGE(0xc0000c, 0xc0000d) AM_READWRITE(soundlatch3_word_r, soundlatch3_word_w)
 
-	AM_RANGE(0xc08000, 0xc08001) AM_READ(input_port_0_word_r) // p1+p2 controls
-	AM_RANGE(0xc08002, 0xc08003) AM_READ(input_port_1_word_r) // p3+p4 controls
-	AM_RANGE(0xc08004, 0xc08005) AM_READ(input_port_2_word_r) // extra controls
-	AM_RANGE(0xc08006, 0xc08007) AM_READ(input_port_3_word_r) // dipswitches
+	AM_RANGE(0xc08000, 0xc08001) AM_READ(input_port_0_word_r) /* p1+p2 controls */
+	AM_RANGE(0xc08002, 0xc08003) AM_READ(input_port_1_word_r) /* p3+p4 controls */
+	AM_RANGE(0xc08004, 0xc08005) AM_READ(input_port_2_word_r) /* extra controls */
+	AM_RANGE(0xc08006, 0xc08007) AM_READ(input_port_3_word_r) /* dipswitches */
 
 	AM_RANGE(0xc10000, 0xc1ffff) AM_READWRITE(z80_ram_r, z80_ram_w) /* Z80 Program */
 	AM_RANGE(0xd00000, 0xd0ffff) AM_READWRITE(ddp2_arm7_ram_r, ddp2_arm7_ram_w) /* ARM7 Shared RAM */
@@ -900,7 +884,7 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( pgm_cave_mem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x000000, 0x3fffff) AM_ROM
 
-	AM_RANGE(0x700006, 0x700007) AM_WRITENOP // Watchdog?
+	AM_RANGE(0x700006, 0x700007) AM_WRITENOP /* Watchdog? */
 
 	AM_RANGE(0x800000, 0x81ffff) AM_RAM AM_MIRROR(0x0e0000) AM_BASE(&pgm_mainram) /* Main Ram */
 
@@ -917,10 +901,10 @@ static ADDRESS_MAP_START( pgm_cave_mem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0xc0000a, 0xc0000b) AM_WRITE(z80_ctrl_w)
 	AM_RANGE(0xc0000c, 0xc0000d) AM_READWRITE(soundlatch3_word_r, soundlatch3_word_w)
 
-	AM_RANGE(0xc08000, 0xc08001) AM_READ(input_port_0_word_r) // p1+p2 controls
-	AM_RANGE(0xc08002, 0xc08003) AM_READ(input_port_1_word_r) // p3+p4 controls
-	AM_RANGE(0xc08004, 0xc08005) AM_READ(input_port_2_word_r) // extra controls
-	AM_RANGE(0xc08006, 0xc08007) AM_READ(input_port_3_word_r) // dipswitches
+	AM_RANGE(0xc08000, 0xc08001) AM_READ(input_port_0_word_r) /* p1+p2 controls */
+	AM_RANGE(0xc08002, 0xc08003) AM_READ(input_port_1_word_r) /* p3+p4 controls */
+	AM_RANGE(0xc08004, 0xc08005) AM_READ(input_port_2_word_r) /* extra controls */
+	AM_RANGE(0xc08006, 0xc08007) AM_READ(input_port_3_word_r) /* dipswitches */
 
 	AM_RANGE(0xc10000, 0xc1ffff) AM_READWRITE(z80_ram_r, z80_ram_w) /* Z80 Program */
 ADDRESS_MAP_END
@@ -955,8 +939,6 @@ static ADDRESS_MAP_START( ddp2_arm7_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x48000000, 0x4800ffff) AM_READWRITE(ddp2_arm7_shareram_r, ddp2_arm7_shareram_w) AM_BASE(&arm7_shareram)
 	AM_RANGE(0x50000000, 0x500003ff) AM_RAM
 ADDRESS_MAP_END
-
-/*** Input Ports *************************************************************/
 
 /* enough for 4 players, the basic dips mapped are listed in the test mode */
 
@@ -1002,20 +984,20 @@ static INPUT_PORTS_START( pgm )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_COIN3 )
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_COIN4 )
-//  PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON5 ) // test 1p+2p
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_UNKNOWN ) //  what should i use?
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_SERVICE1 ) // service 1p+2p
-//  PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON6 ) // test 3p+4p
-	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN ) // what should i use?
-	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_SERVICE2 ) // service 3p+4p
+/* PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON5 ) // test 1p+2p */
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* what should i use? */
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_SERVICE1 ) /* service 1p+2p */
+/* PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON6 ) // test 3p+4p */
+	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* what should i use? */
+	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_SERVICE2 ) /* service 3p+4p */
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(1)
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(2)
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(3)
 	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(4)
-	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // unused?
-	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // unused?
-	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // unused?
-	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // unused?
+	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* unused? */
+	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* unused? */
+	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* unused? */
+	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* unused? */
 
 	PORT_START_TAG("DSW")	/* DSW */
 	PORT_SERVICE( 0x0001, IP_ACTIVE_LOW )
@@ -1044,7 +1026,7 @@ static INPUT_PORTS_START( pgm )
 	PORT_START_TAG("Region")	/* Region */
 	PORT_DIPNAME( 0x0003, 0x0000, DEF_STR( Region ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( World ) )
-//  PORT_DIPSETTING(      0x0001, DEF_STR( World ) ) // again?
+/* PORT_DIPSETTING(      0x0001, DEF_STR( World ) ) // again? */
 	PORT_DIPSETTING(      0x0002, "Korea" )
 	PORT_DIPSETTING(      0x0003, "China" )
 INPUT_PORTS_END
@@ -1112,9 +1094,9 @@ static INPUT_PORTS_START( orld105k )
 	PORT_INCLUDE ( pgm )
 
 	PORT_MODIFY("Region")
-	PORT_DIPNAME( 0x0003, 0x0002, DEF_STR( Unused ) ) // region switch
-	PORT_DIPSETTING(      0x0002, DEF_STR( Off ) ) // if enabled, game gives
-	PORT_DIPSETTING(      0x0000, DEF_STR( On ) ) // "incorrect version" error
+	PORT_DIPNAME( 0x0003, 0x0002, DEF_STR( Unused ) ) /* region switch */
+	PORT_DIPSETTING(      0x0002, DEF_STR( Off ) ) /* if enabled, game gives */
+	PORT_DIPSETTING(      0x0000, DEF_STR( On ) ) /* "incorrect version" error */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( sango )
@@ -1158,20 +1140,20 @@ INPUT_PORTS_START( sango )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_COIN3 )
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_COIN4 )
-//  PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON5 ) // test 1p+2p
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_UNKNOWN ) //  what should i use?
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_SERVICE1 ) // service 1p+2p
-//  PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON6 ) // test 3p+4p
-	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN ) // what should i use?
-	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_SERVICE2 ) // service 3p+4p
+/* PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON5 ) // test 1p+2p */
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* what should i use? */
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_SERVICE1 ) /* service 1p+2p */
+/* PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON6 ) // test 3p+4p */
+	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* what should i use? */
+	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_SERVICE2 ) /* service 3p+4p */
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(1)
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(2)
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(3)
 	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(4)
-	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // uused?
-	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // uused?
-	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // uused?
-	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // uused?
+	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* uused? */
+	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* uused? */
+	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* uused? */
+	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* uused? */
 
 	PORT_START	/* DSW */
 	PORT_SERVICE( 0x0001, IP_ACTIVE_LOW )
@@ -1248,20 +1230,20 @@ INPUT_PORTS_START( olds )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_COIN3 )
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_COIN4 )
-//  PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON5 ) // test 1p+2p
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_UNKNOWN ) //  what should i use?
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_SERVICE1 ) // service 1p+2p
-//  PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON6 ) // test 3p+4p
-	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN ) // what should i use?
-	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_SERVICE2 ) // service 3p+4p
+/* PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON5 ) // test 1p+2p */
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* what should i use? */
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_SERVICE1 ) /* service 1p+2p */
+/* PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON6 ) // test 3p+4p */
+	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* what should i use? */
+	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_SERVICE2 ) /* service 3p+4p */
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(1)
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(2)
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(3)
 	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(4)
-	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // uused?
-	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // uused?
-	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // uused?
-	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // uused?
+	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* uused? */
+	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* uused? */
+	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* uused? */
+	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* uused? */
 
 	PORT_START	/* DSW */
 	PORT_SERVICE( 0x0001, IP_ACTIVE_LOW )
@@ -1339,20 +1321,20 @@ INPUT_PORTS_START( killbld )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_COIN3 )
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_COIN4 )
-//  PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON5 ) // test 1p+2p
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_UNKNOWN ) //  what should i use?
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_SERVICE1 ) // service 1p+2p
-//  PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON6 ) // test 3p+4p
-	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN ) // what should i use?
-	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_SERVICE2 ) // service 3p+4p
+/* PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON5 ) // test 1p+2p */
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* what should i use? */
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_SERVICE1 ) /* service 1p+2p */
+/* PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON6 ) // test 3p+4p */
+	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* what should i use? */
+	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_SERVICE2 ) /* service 3p+4p */
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(1)
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(2)
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(3)
 	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(4)
-	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // uused?
-	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // uused?
-	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // uused?
-	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // uused?
+	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* uused? */
+	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* uused? */
+	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* uused? */
+	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* uused? */
 
 	PORT_START	/* DSW */
 	PORT_SERVICE( 0x0001, IP_ACTIVE_LOW )
@@ -1384,12 +1366,14 @@ INPUT_PORTS_START( killbld )
 	PORT_DIPSETTING(      0x0017, "China" )
 	PORT_DIPSETTING(      0x0018, "Hong Kong" )
 	PORT_DIPSETTING(      0x0019, DEF_STR( Japan ) )
-//  PORT_DIPSETTING(      0x001a, "1a" ) // invalid
-//  PORT_DIPSETTING(      0x001b, "1b" ) // invalid
-//  PORT_DIPSETTING(      0x001c, "1c" ) // invalid
-//  PORT_DIPSETTING(      0x001d, "1d" ) // invalid
-//  PORT_DIPSETTING(      0x001e, "1e" ) // invalid
-//  PORT_DIPSETTING(      0x001f, "1f" ) // invalid
+/*
+ * PORT_DIPSETTING(      0x001a, "1a" ) // invalid
+ * PORT_DIPSETTING(      0x001b, "1b" ) // invalid
+ * PORT_DIPSETTING(      0x001c, "1c" ) // invalid
+ * PORT_DIPSETTING(      0x001d, "1d" ) // invalid
+ * PORT_DIPSETTING(      0x001e, "1e" ) // invalid
+ * PORT_DIPSETTING(      0x001f, "1f" ) // invalid
+ */
 	PORT_DIPSETTING(      0x0020, "Korea" )
 	PORT_DIPSETTING(      0x0021, DEF_STR( World ) )
 INPUT_PORTS_END
@@ -1435,20 +1419,20 @@ INPUT_PORTS_START( photoy2k )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_COIN3 )
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_COIN4 )
-//  PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON5 ) // test 1p+2p
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_UNKNOWN ) //  what should i use?
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_SERVICE1 ) // service 1p+2p
-//  PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON6 ) // test 3p+4p
-	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN ) // what should i use?
-	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_SERVICE2 ) // service 3p+4p
+/* PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON5 ) // test 1p+2p */
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* what should i use? */
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_SERVICE1 ) /* service 1p+2p */
+/* PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON6 ) // test 3p+4p */
+	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* what should i use? */
+	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_SERVICE2 ) /* service 3p+4p */
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(1)
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(2)
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(3)
 	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(4)
-	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // uused?
-	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // uused?
-	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // uused?
-	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // uused?
+	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* uused? */
+	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* uused? */
+	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* uused? */
+	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* uused? */
 
 	PORT_START	/* DSW */
 	PORT_SERVICE( 0x0001, IP_ACTIVE_LOW )
@@ -1526,20 +1510,20 @@ INPUT_PORTS_START( ddp2 )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_COIN3 )
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_COIN4 )
-//  PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON5 ) // test 1p+2p
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_UNKNOWN ) //  what should i use?
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_SERVICE1 ) // service 1p+2p
-//  PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON6 ) // test 3p+4p
-	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN ) // what should i use?
-	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_SERVICE2 ) // service 3p+4p
+/* PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON5 ) // test 1p+2p */
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* what should i use? */
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_SERVICE1 ) /* service 1p+2p */
+/* PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON6 ) // test 3p+4p */
+	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* what should i use? */
+	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_SERVICE2 ) /* service 3p+4p */
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(1)
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(2)
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(3)
 	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(4)
-	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // uused?
-	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // uused?
-	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // uused?
-	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // uused?
+	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* uused? */
+	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* uused? */
+	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* uused? */
+	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* uused? */
 
 	PORT_START	/* DSW */
 	PORT_SERVICE( 0x0001, IP_ACTIVE_LOW )
@@ -1573,7 +1557,7 @@ INPUT_PORTS_START( ddp2 )
 	PORT_DIPSETTING(      0x0003, "Korea" )
 	PORT_DIPSETTING(      0x0004, "Hong Kong" )
 	PORT_DIPSETTING(      0x0005, DEF_STR( World ) )
-	PORT_DIPSETTING(      0x00ff, "Untouched" ) // don't hack the region
+	PORT_DIPSETTING(      0x00ff, "Untouched" ) /* don't hack the region */
 INPUT_PORTS_END
 
 static INPUT_PORTS_START( oldsplus )
@@ -1630,20 +1614,20 @@ INPUT_PORTS_START( puzzli2 )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_COIN3 )
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_COIN4 )
-//  PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON5 ) // test 1p+2p
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_UNKNOWN ) //  what should i use?
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_SERVICE1 ) // service 1p+2p
-//  PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON6 ) // test 3p+4p
-	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN ) // what should i use?
-	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_SERVICE2 ) // service 3p+4p
+/* PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON5 ) // test 1p+2p */
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* what should i use? */
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_SERVICE1 ) /* service 1p+2p */
+/* PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON6 ) // test 3p+4p */
+	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* what should i use? */
+	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_SERVICE2 ) /* service 3p+4p */
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(1)
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(2)
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(3)
 	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(4)
-	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // unused?
-	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // unused?
-	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // unused?
-	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // unused?
+	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* unused? */
+	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* unused? */
+	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* unused? */
+	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* unused? */
 
 	PORT_START	/* DSW */
 	PORT_SERVICE( 0x0001, IP_ACTIVE_LOW )
@@ -1679,10 +1663,10 @@ INPUT_PORTS_START( puzzli2 )
 	PORT_DIPSETTING(      0x0005, "World" )
 INPUT_PORTS_END
 
-/*** GFX Decodes *************************************************************/
-
-/* we can't decode the sprite data like this because it isn't tile based.  the
-   data decoded by pgm32_charlayout was rearranged at start-up */
+/*
+ * we can't decode the sprite data like this because it isn't tile based.  the
+ * data decoded by pgm32_charlayout was rearranged at start-up
+ */
 
 static const gfx_layout pgm8_charlayout =
 {
@@ -1719,9 +1703,9 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/*** Machine Driver **********************************************************/
-
-/* IRQ4 handles input polling on some boards; Puzzli 2 requires it disabled. */
+/**
+ * IRQ4 handles input polling on some boards; Puzzli 2 requires it disabled.
+ */
 static INTERRUPT_GEN( drgw_interrupt ) {
 	if( cpu_getiloops() == 0 )
 		cpunum_set_input_line(0, 6, HOLD_LINE);
@@ -1785,7 +1769,7 @@ static MACHINE_DRIVER_START( drgw2 )
 	MDRV_IMPORT_FROM(pgm)
 
 	MDRV_CPU_MODIFY("main")
-	MDRV_CPU_VBLANK_INT(drgw_interrupt,2) // needs an extra IRQ, puzzli2 doesn't want this irq!
+	MDRV_CPU_VBLANK_INT(drgw_interrupt,2) /* needs an extra IRQ, puzzli2 doesn't want this irq! */
 	MDRV_MACHINE_RESET(drgw2)
 MACHINE_DRIVER_END
 
@@ -1827,7 +1811,7 @@ static MACHINE_DRIVER_START( kov2 )
 	MDRV_CPU_PROGRAM_MAP(kov2_mem,0)
 
 	/* protection CPU */
-	MDRV_CPU_ADD_TAG("prot", ARM7, 20000000)	// ???
+	MDRV_CPU_ADD_TAG("prot", ARM7, 20000000)	/* ??? */
 	MDRV_CPU_PROGRAM_MAP(arm7_map, 0)
 MACHINE_DRIVER_END
 
@@ -1838,9 +1822,9 @@ static MACHINE_DRIVER_START( ddp2 )
 	MDRV_CPU_PROGRAM_MAP(ddp2_mem,0)
 
 	/* protection CPU */
-	MDRV_CPU_ADD_TAG("prot", ARM7, 20000000)	// ???
+	MDRV_CPU_ADD_TAG("prot", ARM7, 20000000)	/* ??? */
 	MDRV_CPU_PROGRAM_MAP(ddp2_arm7_map, 0)
-	MDRV_INTERLEAVE(100) // 100 CPU slices per frame - a high value to ensure proper synchronization of the CPUs
+	MDRV_INTERLEAVE(100) /* 100 CPU slices per frame - a high value to ensure proper synchronization of the CPUs */
 
 MACHINE_DRIVER_END
 
@@ -1907,11 +1891,12 @@ static MACHINE_DRIVER_START( pgm_arm22 )
 	MDRV_CPU_PROGRAM_MAP(pgm_type3_arm_mem, 0)
 MACHINE_DRIVER_END
 
-/*** Init Stuff **************************************************************/
+/* Init Stuff */
 
-/* This function expands the 32x32 5-bit data into a format which is easier to
-   decode in MAME */
-
+/**
+ * This function expands the 32x32 5-bit data into a format which is easier to
+ * decode in MAME
+ */
 static void expand_32x32x5bpp(void)
 {
 	UINT8 *src    = memory_region       ( REGION_GFX1 );
@@ -1932,8 +1917,10 @@ static void expand_32x32x5bpp(void)
 	}
 }
 
-/* This function expands the sprite colour data (in the A Roms) from 3 pixels
-   in each word to a byte per pixel making it easier to use */
+/*
+ * This function expands the sprite colour data (in the A Roms) from 3 pixels
+ * in each word to a byte per pixel making it easier to use
+ */
 
 UINT8 *pgm_sprite_a_region;
 size_t	pgm_sprite_a_region_allocate;
@@ -1945,8 +1932,10 @@ static void expand_colourdata(void)
 	int cnt;
 	size_t	needed = srcsize / 2 * 3;
 
-	/* work out how much ram we need to allocate to expand the sprites into
-       and be able to mask the offset */
+	/*
+	 * work out how much ram we need to allocate to expand the sprites into
+	 * and be able to mask the offset
+	 */
 	pgm_sprite_a_region_allocate = 1;
 	while (pgm_sprite_a_region_allocate < needed)
 		pgm_sprite_a_region_allocate = pgm_sprite_a_region_allocate <<1;
@@ -1979,8 +1968,9 @@ static DRIVER_INIT( pgm )
 	pgm_basic_init();
 }
 
-/* Oriental Legend INIT */
-
+/**
+ * Oriental Legend INIT
+ */
 static DRIVER_INIT( orlegend )
 {
 	pgm_basic_init();
@@ -1995,11 +1985,11 @@ static void drgwld2_common_init(void)
 	pgm_basic_init();
 	pgm_dw2_decrypt();
 	/*
-    Info from Elsemi
-    Here is how to "bypass" the dw2 hang protection, it fixes the mode
-    select and after failing in the 2nd stage (probably there are other checks
-    out there).
-    */
+	 * Info from Elsemi
+	 * Here is how to "bypass" the dw2 hang protection, it fixes the mode
+	 * select and after failing in the 2nd stage (probably there are other checks
+	 * out there).
+	 */
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0xd80000, 0xd80003, 0, 0, pgm_025_r);
 	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0xd80000, 0xd80003, 0, 0, pgm_025_w);
 	pgm_025_configure(6, 0);
@@ -2009,9 +1999,11 @@ static DRIVER_INIT( drgw2 )
 {	/* incomplete? */
 	UINT16 *mem16 = (UINT16 *)memory_region(REGION_CPU1);
 	drgwld2_common_init();
-	/* These ROM patches are not hacks, the protection device
-       overlays the normal ROM code, this has been confirmed on a real PCB
-       although some addresses may be missing */
+	/*
+	 * These ROM patches are not hacks, the protection device
+	 * overlays the normal ROM code, this has been confirmed on a real PCB
+	 * although some addresses may be missing
+	 */
 	mem16[0x131098/2]=0x4e93;
 	mem16[0x13113e/2]=0x4e93;
 	mem16[0x1311ce/2]=0x4e93;
@@ -2022,9 +2014,11 @@ static DRIVER_INIT( drgw2c )
 	UINT16 *mem16 = (UINT16 *)memory_region(REGION_CPU1);
 	drgwld2_common_init();
 	pgm_025_configure(5, 0);
-	/* These ROM patches are not hacks, the protection device
-       overlays the normal ROM code, this has been confirmed on a real PCB
-       although some addresses may be missing */
+	/*
+	 * These ROM patches are not hacks, the protection device
+	 * overlays the normal ROM code, this has been confirmed on a real PCB
+	 * although some addresses may be missing
+	 */
 	mem16[0x1303bc/2]=0x4e93;
 	mem16[0x130462/2]=0x4e93;
 	mem16[0x1304F2/2]=0x4e93;
@@ -2035,9 +2029,11 @@ static DRIVER_INIT( drgw2j )
 	UINT16 *mem16 = (UINT16 *)memory_region(REGION_CPU1);
 	drgwld2_common_init();
 	pgm_025_configure(1, 0);
-	/* These ROM patches are not hacks, the protection device
-       overlays the normal ROM code, this has been confirmed on a real PCB
-       although some addresses may be missing */
+	/*
+	 * These ROM patches are not hacks, the protection device
+	 * overlays the normal ROM code, this has been confirmed on a real PCB
+	 * although some addresses may be missing
+	 */
 	mem16[0x1302C0/2]=0x4e93;
 	mem16[0x130366/2]=0x4e93;
 	mem16[0x1303F6/2]=0x4e93;
@@ -2050,8 +2046,10 @@ static DRIVER_INIT( kov )
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x500000, 0x500003, 0, 0, ASIC28_r16);
 	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x500000, 0x500003, 0, 0, ASIC28_w16);
 
-	/* 0x4f0000 - ? is actually ram shared with the protection device,
-      the protection device provides the region code */
+	/*
+	 * 0x4f0000 - ? is actually ram shared with the protection device,
+	 * the protection device provides the region code
+	 */
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x4f0000, 0x4fffff, 0, 0, sango_protram_r);
 
  	pgm_kov_decrypt();
@@ -2169,8 +2167,10 @@ static DRIVER_INIT( djlzz )
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x500000, 0x500003, 0, 0, ASIC28_r16);
 	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x500000, 0x500003, 0, 0, ASIC28_w16);
 
-	/* 0x4f0000 - ? is actually ram shared with the protection device,
-      the protection device provides the region code */
+	/*
+	 * 0x4f0000 - ? is actually ram shared with the protection device,
+	 * the protection device provides the region code
+	 */
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x4f0000, 0x4fffff, 0, 0, sango_protram_r);
 
  	pgm_djlzz_decrypt();
@@ -2185,11 +2185,12 @@ static DRIVER_INIT( dw3 )
 }
 
 
-/* Killing Blade uses some kind of DMA protection device which can copy data from a data rom.  The
-   MCU appears to have an internal ROM as if you remove the data ROM then the shared ram is filled
-   with a constant value.
-   The device can perform various decryption operations on the data it copies.
-*/
+/*
+ * Killing Blade uses some kind of DMA protection device which can copy data from a data rom.  The
+ * MCU appears to have an internal ROM as if you remove the data ROM then the shared ram is filled
+ * with a constant value.
+ * The device can perform various decryption operations on the data it copies.
+ */
 
 static int kb_cmd;
 static int kb_reg;
@@ -2214,40 +2215,40 @@ static WRITE16_HANDLER( killbld_prot_w )
 			{
 				UINT16 cmd = killbld_sharedprotram[0x200/2];
 
-				if (cmd == 0x6d)	//Store values to asic ram
+				if (cmd == 0x6d)	/* Store values to asic ram */
 				{
 					UINT32 p1 = (killbld_sharedprotram[0x298/2] << 16) | killbld_sharedprotram[0x29a/2];
 					UINT32 p2 = (killbld_sharedprotram[0x29c/2] << 16) | killbld_sharedprotram[0x29e/2];
 
-					if ((p2 & 0xffff) == 0x9)	//Set value
+					if ((p2 & 0xffff) == 0x9)	/* Set value */
 					{
 						int reg = (p2 >> 16) & 0xffff;
 						if (reg & 0x200)
 							kb_regs[reg & 0xff] = p1;
 					}
-					if ((p2 & 0xffff) == 0x6)	//Add value
+					if ((p2 & 0xffff) == 0x6)	/* Add value */
 					{
 						int src1 = (p1 >> 16) & 0xff;
 						int src2 = (p1 >> 0) & 0xff;
 						int dst = (p2 >> 16) & 0xff;
 						kb_regs[dst] = kb_regs[src2] - kb_regs[src1];
 					}
-					if ((p2 & 0xffff) == 0x1)	//Add Imm?
+					if ((p2 & 0xffff) == 0x1)	/* Add Imm? */
 					{
 						int reg = (p2 >> 16) & 0xff;
 						int imm = (p1 >> 0) & 0xffff;
 						kb_regs[reg] += imm;
 					}
-					if ((p2 & 0xffff) == 0xa)	//Get value
+					if ((p2 & 0xffff) == 0xa)	/* Get value */
 					{
 						int reg = (p1 >> 16) & 0xFF;
 						killbld_sharedprotram[0x29c/2] = (kb_regs[reg] >> 16) & 0xffff;
 						killbld_sharedprotram[0x29e/2] = kb_regs[reg] & 0xffff;
 					}
 				}
-				if(cmd == 0x4f)	//memcpy with encryption / scrambling
+				if(cmd == 0x4f)	/* memcpy with encryption / scrambling */
 				{
-					UINT16 src = killbld_sharedprotram[0x290 / 2] >> 1; // ?
+					UINT16 src = killbld_sharedprotram[0x290 / 2] >> 1; /* ? */
 					UINT32 dst = killbld_sharedprotram[0x292 / 2];
 					UINT16 size = killbld_sharedprotram[0x294 / 2];
 					UINT16 mode = killbld_sharedprotram[0x296 / 2];
@@ -2255,70 +2256,71 @@ static WRITE16_HANDLER( killbld_prot_w )
 					UINT16 param;
 					
 					/*
-                    P_SRC =0x300290 (offset from prot rom base)
-                    P_DST =0x300292 (words from 0x300000)
-                    P_SIZE=0x300294 (words)
-                    P_MODE=0x300296
-
-                    Mode 5 direct
-                    Mode 6 swap nibbles and bytes
-                    1,2,3 table based ops
-                    */
+					 * P_SRC =0x300290 (offset from prot rom base)
+					 * P_DST =0x300292 (words from 0x300000)
+					 * P_SIZE=0x300294 (words)
+					 * P_MODE=0x300296
+					 *
+					 * Mode 5 direct
+					 * Mode 6 swap nibbles and bytes
+					 * 1,2,3 table based ops
+					 */
 	
 					param = mode >> 8;
-					mode &=0xf;  // what are the other bits?
+					mode &=0xf;  /* what are the other bits? */
 
 					if (mode == 0)
 					{
 						logerror("unhandled copy mode %04x!\n", mode);
-						// not used by killing blade
+						/* not used by killing blade */
 						/* plain byteswapped copy */
 					}
 					if ((mode == 1) || (mode == 2) || (mode == 3))
 					{
-						/* mode3 applies a xor from a 0x100 byte table to the data being
-						   transferred
-						   the table is stored at the start of the protection rom.
-						   the param used with the mode gives a start offset into the table
-						   odd offsets seem to change the table slightly (see rawDataOdd)
-					   */
+						/*
+						 * mode3 applies a xor from a 0x100 byte table to the data being
+						 * transferred
+						 * the table is stored at the start of the protection rom.
+						 * the param used with the mode gives a start offset into the table
+						 * odd offsets seem to change the table slightly (see rawDataOdd)
+						 */
 						  					
 						/*
-						unsigned char rawDataOdd[256] = {
-							0xB6, 0xA8, 0xB1, 0x5D, 0x2C, 0x5D, 0x4F, 0xC1,
-							0xCF, 0x39, 0x3A, 0xB7,	0x65, 0x85, 0xD9, 0xEE,
-							0xDB, 0x7B, 0x5F, 0x81, 0x03, 0x6D, 0xEB, 0x07,
-							0x0F, 0xB5, 0x61, 0x59, 0xCD, 0x60, 0x06, 0x21,
-							0xA0, 0x99, 0xDD, 0x27,	0x42, 0xD7, 0xC5, 0x5B,
-							0x3B, 0xC6, 0x4F, 0xA2, 0x20, 0xF6, 0x61, 0x61,
-							0x8C, 0x46, 0x8C, 0xCA, 0xE0, 0x0E, 0x2C, 0xE9,
-							0xBA, 0x0F, 0x45, 0x6D,	0x36, 0x1C, 0x18, 0x37,
-							0xE7, 0x85, 0x89, 0xA4, 0x94, 0x46, 0x30, 0x9B,
-							0xB2, 0xF4, 0x41, 0x55, 0xA5, 0x63, 0x1C, 0xEF,
-							0xB7, 0x18, 0xB3, 0xB1,	0xD4, 0x72, 0xA0, 0x1C,
-							0x0B, 0x97, 0x02, 0xB6, 0xC5, 0x1F, 0x1B, 0x94,
-							0xC3, 0x83, 0xAA, 0xAC, 0xD9, 0x44, 0x09, 0xD7,
-							0x6C, 0xDB, 0x07, 0xA9,	0xAD, 0x64, 0x83, 0xF1,
-							0x92, 0x09, 0xCD, 0x0E, 0x99, 0x2F, 0xBC, 0xF8,
-							0x3C, 0x63, 0x8F, 0x0A, 0x33, 0x03, 0x84, 0x91,
-							0x6C, 0xAC, 0x3A, 0x15,	0xCB, 0x67, 0xC7, 0x69,
-							0xA1, 0x92, 0x99, 0x74, 0xEE, 0x90, 0x0D, 0xBE,
-							0x57, 0x30, 0xD1, 0xBA, 0xE5, 0xDE, 0xFA, 0xD6,
-							0x83, 0x8C, 0xE4, 0x43,	0x36, 0x5E, 0xCD, 0x84,
-							0x1A, 0x18, 0x31, 0xB9, 0x20, 0x48, 0xE3, 0xA8,
-							0x89, 0x32, 0xF0, 0x90, 0x21, 0x80, 0x33, 0xAE,
-							0x3C, 0xA6, 0xB8, 0x8C,	0x72, 0x17, 0xD1, 0x0C,
-							0x1A, 0x29, 0xFA, 0x38, 0x87, 0xC9, 0x6E, 0xC7,
-							0x05, 0xDE, 0x85, 0x6E, 0x92, 0x7E, 0xD4, 0xED,
-							0x5C, 0xD3, 0x03, 0xD4,	0xFE, 0xCB, 0x6C, 0x19,
-							0x7A, 0x83, 0x79, 0x5B, 0xF6, 0x71, 0xBA, 0xF4,
-							0x37, 0x53, 0xC9, 0xC1, 0xDE, 0xDB, 0xDE, 0xB1,
-							0x64, 0x17, 0x31, 0x0E,	0xD7, 0xA2, 0x13, 0x8E,
-							0x52, 0x8D, 0xCB, 0x19, 0x3D, 0x0B, 0x31, 0x58,
-							0x4A, 0xDE, 0x0C, 0x01, 0x2B, 0x85, 0x2D, 0xE5,
-							0x13, 0x22, 0x48, 0xB6,	0xF3, 0x2D, 0x00, 0x9A
-						};
-						*/
+						 * unsigned char rawDataOdd[256] = {
+						 *     0xB6, 0xA8, 0xB1, 0x5D, 0x2C, 0x5D, 0x4F, 0xC1,
+						 *     0xCF, 0x39, 0x3A, 0xB7, 0x65, 0x85, 0xD9, 0xEE,
+						 *     0xDB, 0x7B, 0x5F, 0x81, 0x03, 0x6D, 0xEB, 0x07,
+						 *     0x0F, 0xB5, 0x61, 0x59, 0xCD, 0x60, 0x06, 0x21,
+						 *     0xA0, 0x99, 0xDD, 0x27, 0x42, 0xD7, 0xC5, 0x5B,
+						 *     0x3B, 0xC6, 0x4F, 0xA2, 0x20, 0xF6, 0x61, 0x61,
+						 *     0x8C, 0x46, 0x8C, 0xCA, 0xE0, 0x0E, 0x2C, 0xE9,
+						 *     0xBA, 0x0F, 0x45, 0x6D, 0x36, 0x1C, 0x18, 0x37,
+						 *     0xE7, 0x85, 0x89, 0xA4, 0x94, 0x46, 0x30, 0x9B,
+						 *     0xB2, 0xF4, 0x41, 0x55, 0xA5, 0x63, 0x1C, 0xEF,
+						 *     0xB7, 0x18, 0xB3, 0xB1, 0xD4, 0x72, 0xA0, 0x1C,
+						 *     0x0B, 0x97, 0x02, 0xB6, 0xC5, 0x1F, 0x1B, 0x94,
+						 *     0xC3, 0x83, 0xAA, 0xAC, 0xD9, 0x44, 0x09, 0xD7,
+						 *     0x6C, 0xDB, 0x07, 0xA9, 0xAD, 0x64, 0x83, 0xF1,
+						 *     0x92, 0x09, 0xCD, 0x0E, 0x99, 0x2F, 0xBC, 0xF8,
+						 *     0x3C, 0x63, 0x8F, 0x0A, 0x33, 0x03, 0x84, 0x91,
+						 *     0x6C, 0xAC, 0x3A, 0x15, 0xCB, 0x67, 0xC7, 0x69,
+						 *     0xA1, 0x92, 0x99, 0x74, 0xEE, 0x90, 0x0D, 0xBE,
+						 *     0x57, 0x30, 0xD1, 0xBA, 0xE5, 0xDE, 0xFA, 0xD6,
+						 *     0x83, 0x8C, 0xE4, 0x43, 0x36, 0x5E, 0xCD, 0x84,
+						 *     0x1A, 0x18, 0x31, 0xB9, 0x20, 0x48, 0xE3, 0xA8,
+						 *     0x89, 0x32, 0xF0, 0x90, 0x21, 0x80, 0x33, 0xAE,
+						 *     0x3C, 0xA6, 0xB8, 0x8C, 0x72, 0x17, 0xD1, 0x0C,
+						 *     0x1A, 0x29, 0xFA, 0x38, 0x87, 0xC9, 0x6E, 0xC7,
+						 *     0x05, 0xDE, 0x85, 0x6E, 0x92, 0x7E, 0xD4, 0xED,
+						 *     0x5C, 0xD3, 0x03, 0xD4, 0xFE, 0xCB, 0x6C, 0x19,
+						 *     0x7A, 0x83, 0x79, 0x5B, 0xF6, 0x71, 0xBA, 0xF4,
+						 *     0x37, 0x53, 0xC9, 0xC1, 0xDE, 0xDB, 0xDE, 0xB1,
+						 *     0x64, 0x17, 0x31, 0x0E, 0xD7, 0xA2, 0x13, 0x8E,
+						 *     0x52, 0x8D, 0xCB, 0x19, 0x3D, 0x0B, 0x31, 0x58,
+						 *     0x4A, 0xDE, 0x0C, 0x01, 0x2B, 0x85, 0x2D, 0xE5,
+						 *     0x13, 0x22, 0x48, 0xB6, 0xF3, 0x2D, 0x00, 0x9A
+						 * };
+						 */
 						int x;
 						UINT16 *PROTROM = (UINT16*)memory_region(REGION_USER1);
 
@@ -2327,8 +2329,8 @@ static WRITE16_HANDLER( killbld_prot_w )
 				
 							UINT16 dat2 = PROTROM[src + x];
 
-							UINT8 extraoffset = param&0xfe; // the lowest bit changed the table addressing in tests, see 'rawDataOdd' table instead.. it's still related to the main one, not identical
-							UINT8* dectable = (UINT8*)memory_region(REGION_USER1);//rawDataEven; // the basic decryption table is at the start of the mcu data rom! at least in killbld
+							UINT8 extraoffset = param&0xfe; /* the lowest bit changed the table addressing in tests, see 'rawDataOdd' table instead.. it's still related to the main one, not identical */
+							UINT8* dectable = (UINT8*)memory_region(REGION_USER1); /* rawDataEven; // the basic decryption table is at the start of the mcu data rom! at least in killbld */
 							UINT16 extraxor = ((dectable[((x*2)+0+extraoffset)&0xff]) << 8) | (dectable[((x*2)+1+extraoffset)&0xff] << 0);
 							
 							dat2 = ((dat2 & 0x00ff)<<8) | ((dat2 & 0xff00)>>8);
@@ -2337,16 +2339,14 @@ static WRITE16_HANDLER( killbld_prot_w )
 							if (mode==2) dat2 += extraxor;
 							if (mode==1) dat2 -= extraxor;
 							
-							/*if (dat!=dat2)
-								logerror("Mode %04x Param %04x Mismatch %04x %04x\n", mode, param, dat, dat2);
-							*/
-
 							killbld_sharedprotram[dst + x] = dat2;
 						}
 	
-						/* hack, patches out some additional security checks... we need to emulate them instead!
-						  they occur before it displays the disclaimer, so if you remove the overlay patches it will display
-						  the highscore table before coming up with this error... */
+						/*
+						 * hack, patches out some additional security checks... we need to emulate them instead!
+						 * they occur before it displays the disclaimer, so if you remove the overlay patches it will display
+						 * the highscore table before coming up with this error...
+						 */
 						if ((mode==3) && (param==0x54) && (src*2==0x2120) && (dst*2==0x2600)) killbld_sharedprotram[0x2600 / 2] = 0x4e75;
 						
 					}
@@ -2448,7 +2448,9 @@ static MACHINE_RESET( killbld )
 }
 
 
-/* ASIC025/ASIC022 don't provide rom patches like the DW2 protection does, the previous dump was bad :-) */
+/**
+ * ASIC025/ASIC022 don't provide rom patches like the DW2 protection does, the previous dump was bad :-)
+ */
 static DRIVER_INIT( killbld )
 {
 
@@ -2526,9 +2528,10 @@ static DRIVER_INIT( ddp2 )
 static MACHINE_RESET( olds )
 {
 	machine_reset_pgm();
-	/*	written by protection device
-	there seems to be an auto-dma that writes from $401000-402573?
-	*/
+	/*
+	 * written by protection device
+	 * there seems to be an auto-dma that writes from $401000-402573?
+	 */
 	olds_sharedprotram[0x1000/2] = 0x4749; /* 'IGS.28' */
 	olds_sharedprotram[0x1002/2] = 0x2E53;
 	olds_sharedprotram[0x1004/2] = 0x3832;
@@ -2554,9 +2557,10 @@ void olds_protection_calculate_hilo();
 void olds_protection_calculate_hold(int y, int z);
 READ16_HANDLER( olds_r );
 WRITE16_HANDLER( olds_w );
-/* tables are xored by table at $1998dc
-   tables are the same as drgw3 and drgw2
-*/
+/*
+ * tables are xored by table at $1998dc
+ * tables are the same as drgw3 and drgw2
+ */
 static const UINT8 olds_source_data[8][0xec] = /* table addresses $2951CA */
 {
 	{ /* region 0, unused... */
@@ -2726,11 +2730,12 @@ void IGS028_do_dma(UINT16 src, UINT16 dst, UINT16 size, UINT16 mode)
 	switch (mode)
 	{
 		case 0x00: 
-		/* This mode copies code later on in the game! Encrypted somehow?
-		 src:2fc8, dst: 045a, size: 025e, mode: 0000
-		 jumps from 12beb4 in unprotected set
-		 jumps from 1313e0 in protected set
-		*/
+		/*
+		 * This mode copies code later on in the game! Encrypted somehow?
+		 * src:2fc8, dst: 045a, size: 025e, mode: 0000
+		 * jumps from 12beb4 in unprotected set
+		 * jumps from 1313e0 in protected set
+		 */
 		case 0x01: /* swap bytes and nibbles */
 		case 0x02: /* ^= encryption */
 		case 0x05: /* copy */
@@ -2759,7 +2764,7 @@ void IGS028_do_dma(UINT16 src, UINT16 dst, UINT16 size, UINT16 mode)
 		}
 		break;
 
-	/*	default: */
+	/* default: */
 	}
 }
 
@@ -2874,7 +2879,7 @@ WRITE16_HANDLER(olds_w )
 					}
 					break;
 
-				/*  default: */
+				/* default: */
 				}
 
 				olds_cmd3 = ((data >> 4) + 1) & 0x3;
@@ -2897,7 +2902,7 @@ WRITE16_HANDLER(olds_w )
 				olds_protection_calculate_hold(olds_cmd & 0x0f, data & 0xff);
 			break;
 
-		/*	default: */
+		/* default: */
 		}
 	}
 }
@@ -2967,7 +2972,9 @@ DRIVER_INIT(olds)
 
 }
 
-/* no protection */
+/**
+ * No protection
+ */
 static DRIVER_INIT( olds103t )
 {
 	pgm_basic_init();
@@ -3003,7 +3010,7 @@ static int leveldata;
 static int rows;
 static int realrow;
 static int pc;
-UINT8 coverage[256]; // coverage is how much of the table we've managed to verify using known facts about the table structure
+UINT8 coverage[256]; /* coverage is how much of the table we've managed to verify using known facts about the table structure */
 static int command_31_write_type;
 UINT16 level_structure[8][10];
 static int puzzli2_take_leveldata_value(UINT8 datvalue);
@@ -3039,46 +3046,47 @@ static int get_position_of_bit(UINT16 value, int bit_wanted)
 	return -1;
 }
 
-// should be correct, note each value only appears once
+/* should be correct, note each value only appears once */
 UINT8 puzzli2_level_decode[256] = {
-  // 0  ,  1  ,  2  ,  3  ,  4  ,  5   , 6  ,  7  ,  8  ,  9  ,  a  ,  b  ,  c  ,  d  ,  e  ,  f  ,
-	0x32, 0x3e, 0xb2, 0x37, 0x31, 0x22, 0xd6, 0x0d, 0x35, 0x5c, 0x8d, 0x3c, 0x7a, 0x5f, 0xd7, 0xac, // 0x0
-//   0  ,  0  ,  0  ,  0  ,  0  ,  1  ,  1  ,  0  ,  1  ,  1  ,  0  ,  0  ,  0  ,  0  ,  x  ,  x  , 
-    0x53, 0xff, 0xeb, 0x44, 0xe8, 0x11, 0x69, 0x77, 0xd9, 0x34, 0x36, 0x45, 0xa6, 0xe9, 0x1c, 0xc6, // 0x1
-//   0  ,  0  ,  x  ,  x  ,  x  ,  0  ,  x  ,  0  ,  x  ,  0  ,  0  ,  0  ,  0  ,  x  ,  0  ,  x  , 
-	0x3b, 0xbd, 0xad, 0x2e, 0x18, 0xdf, 0xa1, 0xab, 0xdd, 0x52, 0x57, 0xc2, 0xe5, 0x0a, 0x00, 0x6d, // 0x2
-//   0  ,  0  ,  0  ,  1  ,  1  ,  1  ,  1  ,  x  ,  1  ,  1  ,  0  ,  0  ,  1  ,  1  ,  x  ,  0  , 
-	0x67, 0x64, 0x15, 0x70, 0xb6, 0x39, 0x27, 0x78, 0x82, 0xd2, 0x71, 0xb9, 0x13, 0xf5, 0x93, 0x92, // 0x3
-//   0  ,  x  ,  1  ,  1  ,  x  ,  1  ,  1  ,  1  ,  1  ,  1  ,  1  ,  1  ,  x  ,  0  ,  x  ,  x  , 
-	0xfa, 0xe7, 0x5e, 0xb0, 0xf6, 0xaf, 0x95, 0x8a, 0x7c, 0x73, 0xf9, 0x63, 0x86, 0xcb, 0x1a, 0x56, // 0x4
-//   0  ,  1  ,  1  ,  0  ,  0  ,  0  ,  0  ,  1  ,  1  ,  1  ,  1  ,  0  ,  1  ,  1  ,  1  ,  0  , 
-    0xf1, 0x3a, 0xae, 0x61, 0x01, 0x29, 0x97, 0x23, 0x8e, 0x5d, 0x9a, 0x65, 0x74, 0x21, 0x20, 0x40, // 0x5
-//   0  ,  1  ,  1  ,  1  ,  1  ,  0  ,  x  ,  x  ,  x  ,  0  ,  0  ,  1  ,  1  ,  1  ,  1  ,  1  , 
-    0xd3, 0x05, 0xa2, 0xe1, 0xbc, 0x9e, 0x1e, 0x10, 0x14, 0x0c, 0x88, 0x9c, 0xec, 0x38, 0xb5, 0x9d, // 0x6
-//   1  ,  0  ,  0  ,  x  ,  1  ,  1  ,  0  ,  0  ,  x  ,  0  ,  x  ,  0  ,  0  ,  1  ,  1  ,  1  , 
-    0x2d, 0xf7, 0x17, 0x0e, 0x84, 0xc7, 0x7d, 0xce, 0x94, 0x16, 0x48, 0xa8, 0x81, 0x6e, 0x7b, 0xd8, // 0x7
-//   1  ,  1  ,  1  ,  1  ,  x  ,  0  ,  x  ,  0  ,  1  ,  1  ,  1  ,  x  ,  x  ,  1  ,  1  ,  1  , 
-    0xa7, 0x7f, 0x42, 0xe6, 0xa0, 0x2a, 0xef, 0xee, 0x24, 0xba, 0xb8, 0x7e, 0xc9, 0x2b, 0x90, 0xcc, // 0x8
-//   1  ,  x  ,  1  ,  1  ,  1  ,  1  ,  1  ,  1  ,  0  ,  0  ,  0  ,  0  ,  0  ,  0  ,  0  ,  0  , 
-    0x5b, 0xd1, 0xf3, 0xe2, 0x6f, 0xed, 0x9f, 0xf0, 0x4b, 0x54, 0x8c, 0x08, 0xf8, 0x51, 0x68, 0xc8, // 0x9
-//   x  ,  0  ,  0  ,  0  ,  0  ,  0  ,  0  ,  0  ,  x  ,  0  ,  x  ,  0  ,  0  ,  0  ,  0  ,  1  , 
-    0x03, 0x0b, 0xbb, 0xc1, 0xe3, 0x4d, 0x04, 0xc5, 0x8f, 0x09, 0x0f, 0xbf, 0x62, 0x49, 0x76, 0x59, // 0xa
-//   1  ,  1  ,  1  ,  1  ,  1  ,  x  ,  0  ,  1  ,  1  ,  0  ,  x  ,  1  ,  1  ,  1  ,  1  ,  0  , 
-    0x1d, 0x80, 0xde, 0x60, 0x07, 0xe0, 0x1b, 0x66, 0xa5, 0xbe, 0xcd, 0x87, 0xdc, 0xc3, 0x6b, 0x4e, // 0xb
-//   0  ,  1  ,  1  ,  1  ,  1  ,  x  ,  0  ,  x  ,  0  ,  x  ,  0  ,  1  ,  1  ,  0  ,  1  ,  1  , 
-    0xd0, 0xfd, 0xd4, 0x3f, 0x98, 0x96, 0x2f, 0x4c, 0xb3, 0xea, 0x2c, 0x75, 0xe4, 0xc0, 0x6c, 0x6a, // 0xc
-//   0  ,  x  ,  1  ,  1  ,  0  ,  1  ,  1  ,  1  ,  1  ,  0  ,  1  ,  1  ,  x  ,  1  ,  1  ,  1  , 
-    0x9b, 0xb7, 0x43, 0x8b, 0x41, 0x47, 0x02, 0xdb, 0x99, 0x3d, 0xa3, 0x79, 0x50, 0x4f, 0xb4, 0x55, // 0xd
-//   1  ,  0  ,  0  ,  0  ,  1  ,  0  ,  0  ,  x  ,  x  ,  1  ,  1  ,  1  ,  0  ,  1  ,  1  ,  1  ,
-    0x5a, 0x25, 0xf4, 0xca, 0x58, 0x30, 0xc4, 0x12, 0xa9, 0x46, 0xda, 0x91, 0xa4, 0xaa, 0xfc, 0x85, // 0xe
-//   1  ,  1  ,  0  ,  1  ,  1  ,  1  ,  1  ,  0  ,  0  ,  1  ,  1  ,  1  ,  1  ,  0  ,  0  ,  x  , 
-    0xfb, 0x89, 0x06, 0xcf, 0xfe, 0x33, 0xd5, 0x28, 0x1f, 0x19, 0x4a, 0xb1, 0x83, 0xf2, 0x72, 0x26, // 0xf
-//   x  ,  x  ,  1  ,  1  ,  1  ,  1  ,  1  ,  1  ,  x  ,  0  ,  1  ,  1  ,  1  ,  1  ,  1  ,  1  , 
+  /* 0  ,  1  ,  2  ,  3  ,  4  ,  5   , 6  ,  7  ,  8  ,  9  ,  a  ,  b  ,  c  ,  d  ,  e  ,  f  , */
+	0x32, 0x3e, 0xb2, 0x37, 0x31, 0x22, 0xd6, 0x0d, 0x35, 0x5c, 0x8d, 0x3c, 0x7a, 0x5f, 0xd7, 0xac, /* 0x0 */
+/* 0  ,  0  ,  0  ,  0  ,  0  ,  1  ,  1  ,  0  ,  1  ,  1  ,  0  ,  0  ,  0  ,  0  ,  x  ,  x  , */
+    0x53, 0xff, 0xeb, 0x44, 0xe8, 0x11, 0x69, 0x77, 0xd9, 0x34, 0x36, 0x45, 0xa6, 0xe9, 0x1c, 0xc6, /* 0x1 */
+/* 0  ,  0  ,  x  ,  x  ,  x  ,  0  ,  x  ,  0  ,  x  ,  0  ,  0  ,  0  ,  0  ,  x  ,  0  ,  x  , */
+	0x3b, 0xbd, 0xad, 0x2e, 0x18, 0xdf, 0xa1, 0xab, 0xdd, 0x52, 0x57, 0xc2, 0xe5, 0x0a, 0x00, 0x6d, /* 0x2 */
+/* 0  ,  0  ,  0  ,  1  ,  1  ,  1  ,  1  ,  x  ,  1  ,  1  ,  0  ,  0  ,  1  ,  1  ,  x  ,  0  , */
+	0x67, 0x64, 0x15, 0x70, 0xb6, 0x39, 0x27, 0x78, 0x82, 0xd2, 0x71, 0xb9, 0x13, 0xf5, 0x93, 0x92, /* 0x3 */
+/* 0  ,  x  ,  1  ,  1  ,  x  ,  1  ,  1  ,  1  ,  1  ,  1  ,  1  ,  1  ,  x  ,  0  ,  x  ,  x  , */
+	0xfa, 0xe7, 0x5e, 0xb0, 0xf6, 0xaf, 0x95, 0x8a, 0x7c, 0x73, 0xf9, 0x63, 0x86, 0xcb, 0x1a, 0x56, /* 0x4 */
+/* 0  ,  1  ,  1  ,  0  ,  0  ,  0  ,  0  ,  1  ,  1  ,  1  ,  1  ,  0  ,  1  ,  1  ,  1  ,  0  , */
+    0xf1, 0x3a, 0xae, 0x61, 0x01, 0x29, 0x97, 0x23, 0x8e, 0x5d, 0x9a, 0x65, 0x74, 0x21, 0x20, 0x40, /* 0x5 */
+/* 0  ,  1  ,  1  ,  1  ,  1  ,  0  ,  x  ,  x  ,  x  ,  0  ,  0  ,  1  ,  1  ,  1  ,  1  ,  1  , */
+    0xd3, 0x05, 0xa2, 0xe1, 0xbc, 0x9e, 0x1e, 0x10, 0x14, 0x0c, 0x88, 0x9c, 0xec, 0x38, 0xb5, 0x9d, /* 0x6 */
+/* 1  ,  0  ,  0  ,  x  ,  1  ,  1  ,  0  ,  0  ,  x  ,  0  ,  x  ,  0  ,  0  ,  1  ,  1  ,  1  , */
+    0x2d, 0xf7, 0x17, 0x0e, 0x84, 0xc7, 0x7d, 0xce, 0x94, 0x16, 0x48, 0xa8, 0x81, 0x6e, 0x7b, 0xd8, /* 0x7 */
+/* 1  ,  1  ,  1  ,  1  ,  x  ,  0  ,  x  ,  0  ,  1  ,  1  ,  1  ,  x  ,  x  ,  1  ,  1  ,  1  , */
+    0xa7, 0x7f, 0x42, 0xe6, 0xa0, 0x2a, 0xef, 0xee, 0x24, 0xba, 0xb8, 0x7e, 0xc9, 0x2b, 0x90, 0xcc, /* 0x8 */
+/* 1  ,  x  ,  1  ,  1  ,  1  ,  1  ,  1  ,  1  ,  0  ,  0  ,  0  ,  0  ,  0  ,  0  ,  0  ,  0  , */
+    0x5b, 0xd1, 0xf3, 0xe2, 0x6f, 0xed, 0x9f, 0xf0, 0x4b, 0x54, 0x8c, 0x08, 0xf8, 0x51, 0x68, 0xc8, /* 0x9 */
+/* x  ,  0  ,  0  ,  0  ,  0  ,  0  ,  0  ,  0  ,  x  ,  0  ,  x  ,  0  ,  0  ,  0  ,  0  ,  1  , */
+    0x03, 0x0b, 0xbb, 0xc1, 0xe3, 0x4d, 0x04, 0xc5, 0x8f, 0x09, 0x0f, 0xbf, 0x62, 0x49, 0x76, 0x59, /* 0xa */
+/* 1  ,  1  ,  1  ,  1  ,  1  ,  x  ,  0  ,  1  ,  1  ,  0  ,  x  ,  1  ,  1  ,  1  ,  1  ,  0  , */
+    0x1d, 0x80, 0xde, 0x60, 0x07, 0xe0, 0x1b, 0x66, 0xa5, 0xbe, 0xcd, 0x87, 0xdc, 0xc3, 0x6b, 0x4e, /* 0xb */
+/* 0  ,  1  ,  1  ,  1  ,  1  ,  x  ,  0  ,  x  ,  0  ,  x  ,  0  ,  1  ,  1  ,  0  ,  1  ,  1  , */
+    0xd0, 0xfd, 0xd4, 0x3f, 0x98, 0x96, 0x2f, 0x4c, 0xb3, 0xea, 0x2c, 0x75, 0xe4, 0xc0, 0x6c, 0x6a, /* 0xc */
+/* 0  ,  x  ,  1  ,  1  ,  0  ,  1  ,  1  ,  1  ,  1  ,  0  ,  1  ,  1  ,  x  ,  1  ,  1  ,  1  , */
+    0x9b, 0xb7, 0x43, 0x8b, 0x41, 0x47, 0x02, 0xdb, 0x99, 0x3d, 0xa3, 0x79, 0x50, 0x4f, 0xb4, 0x55, /* 0xd */
+/* 1  ,  0  ,  0  ,  0  ,  1  ,  0  ,  0  ,  x  ,  x  ,  1  ,  1  ,  1  ,  0  ,  1  ,  1  ,  1  , */
+    0x5a, 0x25, 0xf4, 0xca, 0x58, 0x30, 0xc4, 0x12, 0xa9, 0x46, 0xda, 0x91, 0xa4, 0xaa, 0xfc, 0x85, /* 0xe */
+/* 1  ,  1  ,  0  ,  1  ,  1  ,  1  ,  1  ,  0  ,  0  ,  1  ,  1  ,  1  ,  1  ,  0  ,  0  ,  x  , */
+    0xfb, 0x89, 0x06, 0xcf, 0xfe, 0x33, 0xd5, 0x28, 0x1f, 0x19, 0x4a, 0xb1, 0x83, 0xf2, 0x72, 0x26, /* 0xf */
+/* x  ,  x  ,  1  ,  1  ,  1  ,  1  ,  1  ,  1  ,  x  ,  0  ,  1  ,  1  ,  1  ,  1  ,  1  ,  1  , */
 };
 
 
-//#define logerror logerror
-
+/**
+ * #define logerror logerror
+ */
 static int puzzli2_take_leveldata_value(UINT8 datvalue)
 {
 	int num_mask_bits;
@@ -3117,7 +3125,7 @@ static int puzzli2_take_leveldata_value(UINT8 datvalue)
 		{
 			stage = 1;
 
-			// this seems to be the first thing returned back when reading the level structure always seems to be 0x8 or 0x7, makes sense, levels would be too difficult otherwise ;-) (actually puzzli2 seems to have one specifying 5 unless it's a decrypt table error?!)
+			/* this seems to be the first thing returned back when reading the level structure always seems to be 0x8 or 0x7, makes sense, levels would be too difficult otherwise ;-) (actually puzzli2 seems to have one specifying 5 unless it's a decrypt table error?!) */
 			depth = (rawvalue & 0xf0);
 			numbercolumns = (rawvalue & 0x0f);
 			numbercolumns++;
@@ -3128,8 +3136,10 @@ static int puzzli2_take_leveldata_value(UINT8 datvalue)
 			if ((depth != 0x80) && (depth != 0x70) && (depth != 0x50))
 
 
-			// it seems to use this to specify the number of columns, ie how many data structures follow, so that the ARM knows when to send back the 'finished' flag.
-			// it also gets returned at the end with said flag
+			/*
+			 * it seems to use this to specify the number of columns, ie how many data structures follow, so that the ARM knows when to send back the 'finished' flag.
+			 * it also gets returned at the end with said flag
+			 */
 			if ((numbercolumns != 0x6) && (numbercolumns != 0x7) && (numbercolumns != 0x8))
 
 			logerror("\n");
@@ -3149,7 +3159,7 @@ static int puzzli2_take_leveldata_value(UINT8 datvalue)
 
 			if (num_entries == 0x00)
 			{
-				logerror("0 entries for this column?"); // seems a valid condition based on the data
+				logerror("0 entries for this column?"); /* seems a valid condition based on the data */
 			}
 
 
@@ -3169,10 +3179,9 @@ static int puzzli2_take_leveldata_value(UINT8 datvalue)
 			if (num_mask_bits != num_entries)
 				logerror(" error - number of mask bits != number of entries - ");
 
-			// 
 			if (entries_left == 0)
 			{
-				// for 0 entries skip back to state 1 instead of 3, because there is nothing following
+				/* for 0 entries skip back to state 1 instead of 3, because there is nothing following */
 				stage = 1;
 				currentcolumn++;
 				currentrow = 0;
@@ -3182,8 +3191,10 @@ static int puzzli2_take_leveldata_value(UINT8 datvalue)
 				if (rawvalue!=0)
 				{
 					logerror(" invalid mask after 00 length?");
-					// attempt to correct the table
-					//new_puzzli2_level_decode[tableloc] = new_puzzli2_level_decode[tableloc] ^ rawvalue;
+					/*
+					 *  attempt to correct the table
+					 * new_puzzli2_level_decode[tableloc] = new_puzzli2_level_decode[tableloc] ^ rawvalue;
+					 */
 
 				}
 				coverage[prev_tablloc] = 1;
@@ -3207,8 +3218,10 @@ static int puzzli2_take_leveldata_value(UINT8 datvalue)
 				else
 				{
 
-					// this isn't a strict rule
-					// the mask is used so they can specify spaces between elements too without storing the 00 bytes
+					/*
+					 * this isn't a strict rule
+					 * the mask is used so they can specify spaces between elements too without storing the 00 bytes
+					 */
 					coverage[tableloc] = 1;
 
 					desired_mask = 0;
@@ -3242,59 +3255,63 @@ static int puzzli2_take_leveldata_value(UINT8 datvalue)
 		{
 			UINT16 object_value;
 
-			// return values
-			// 0x0100 = normal fish
-			// 0x0120 = fish in bubble
-			// 0x0140 = fish in egg
-			// 0x0160 = buggy fish in egg (displayed as normal fish)
-			// 0x0180 = fish on hook
-			// 0x01a0 = fish on hook (uncatchable)
-			// 0x01c0 - fish on hook (uncatchable)
-			// 0x01e0 - fish on hook (uncatchable)
+			/*
+			 * return values
+			 * 0x0100 = normal fish
+			 * 0x0120 = fish in bubble
+			 * 0x0140 = fish in egg
+			 * 0x0160 = buggy fish in egg (displayed as normal fish)
+			 * 0x0180 = fish on hook
+			 * 0x01a0 = fish on hook (uncatchable)
+			 * 0x01c0 - fish on hook (uncatchable)
+			 * 0x01e0 - fish on hook (uncatchable)
+			 */
 
-			// fish values
-			// 100 101 102 103 104 105 106 107 108 normal
-			// 110 - renders as a flashing fish you can't catch? glitches game?
-			// 111 - repeat of other fish type you can't catch...
+			/*
+			 * fish values
+			 * 100 101 102 103 104 105 106 107 108 normal
+			 * 110 - renders as a flashing fish you can't catch? glitches game?
+			 * 111 - repeat of other fish type you can't catch...
+			 */
 
-			if (rawvalue<=0x10) // regular fish
+			if (rawvalue<=0x10) /* regular fish */
 			{
 				int fishtype = rawvalue;
 				logerror("%02x <- fish type %d", rawvalue, fishtype);
 				object_value = 0x0100 + fishtype; 
-				// 0x110 is a flashy fish? might be glitchy and need a special number..
+				/* 0x110 is a flashy fish? might be glitchy and need a special number.. */
 			}
-			else if (rawvalue<=0x21) // fish in bubbles
+			else if (rawvalue<=0x21) /* fish in bubbles */
 			{
 				int fishtype = rawvalue - 0x11;
 				logerror("%02x <- fish in bubble %d", rawvalue, fishtype);
 				object_value = 0x0120 + fishtype; 
-				// 0x130 is a flashy fish? might be glitchy and need a special number..
+				/* 0x130 is a flashy fish? might be glitchy and need a special number.. */
 			}
-			else if (rawvalue<=0x32) // fish in eggs
+			else if (rawvalue<=0x32) /* fish in eggs */
 			{
 				int fishtype = rawvalue - 0x22;
 				logerror("%02x <- fish in egg %d", rawvalue, fishtype);
 				object_value = 0x0140 + fishtype; 
-				// 0x150 is a flashy fish? might be glitchy and need a special number..
+				/* 0x150 is a flashy fish? might be glitchy and need a special number.. */
 
 			}
-			else if (rawvalue<=0x43) // fish on hook cases, seem to be base 0x180
+			else if (rawvalue<=0x43) /* fish on hook cases, seem to be base 0x180 */
 			{
 				int fishtype = rawvalue - 0x33;
 				logerror("%02x <- fish on hook %d", rawvalue, fishtype);
 				object_value = 0x0180 + fishtype; 
-				// 0x190 is a flashy fish? might be glitchy and need a special number..
+				/* 0x190 is a flashy fish? might be glitchy and need a special number.. */
 
 			}
-			////////////////////// special objects follow
+			/* special objects follow */
 			else if (rawvalue==0xd0) {object_value = 0x0200; logerror("%02x <- generic bubbles", rawvalue);}
 
 			else if (rawvalue==0xe0) {object_value = 0x8000; logerror("%02x <- solid middle", rawvalue);}
-			else if (rawvalue==0xe1) {object_value = 0x8020; logerror("%02x <- solid top slant down", rawvalue);} // solid slant top down
-			else if (rawvalue==0xe2) {object_value = 0x8040; logerror("%02x <- solid top slant up", rawvalue);} // solid slant top up
+			else if (rawvalue==0xe1) {object_value = 0x8020; logerror("%02x <- solid top slant down", rawvalue);} /* solid slant top down */
+			else if (rawvalue==0xe2) {object_value = 0x8040; logerror("%02x <- solid top slant up", rawvalue);} /* solid slant top up */
 			else if (rawvalue==0xe3) {object_value = 0x8060; logerror("%02x <- solid bottom slant up", rawvalue);}
-			else if (rawvalue==0xe4) {object_value = 0x8080; logerror("%02x <- solid bottom slant down", rawvalue);} // sold slant bottom up
+			else if (rawvalue==0xe4) {object_value = 0x8080; logerror("%02x <- solid bottom slant down", rawvalue);} /* sold slant bottom up */
 
 
 			else                     {object_value = 0xffff; logerror("%02x <- unknown object", rawvalue);}
@@ -3397,77 +3414,76 @@ static WRITE16_HANDLER( puzzli2_asic_w )
 
 		case 0x31:
 		{
-			// how is this selected? command 54?
+			/* how is this selected? command 54? */
 
 
-			/* writes the following sequence before how to play 
-			 each level has a different sequence written before it, size of sequence doesn't seem directly connected to level size (unlike the reads)
-			 so it's probably compressed somehow as well as scrambled?  68k doesnt know in advance how big each lot of data is either, it only stops
-			 writing when it gets a difference response from the MCU.
-
-		
-			00138278: 31 00fd | (set xor table offset)
-		UNKNOWN - related to depth / number of columns?
-			00138278: 31 0087 | value 87, after xor is 75 (table address,value fd,f2)
-		COLUMN 1
-			00138278: 31 0032 | value 32, after xor is 40 (table address,value fe,72) << 4 is the number of entries in this column
-			00138278: 31 0029 | value 29, after xor is 0f (table address,value ff,26) << 0x0f is a mask of 4 bits..
-
-			00138278: 31 0031 | value 31, after xor is 03 (table address,value 00,32)  -> 0x0103
-			00138278: 31 003f | value 3f, after xor is 01 (table address,value 01,3e)  -> 0x0101
-			00138278: 31 00b0 | value b0, after xor is 02 (table address,value 02,b2)  -> 0x0102
-			00138278: 31 0035 | value 35, after xor is 02 (table address,value 03,37)  -> 0x0102
-        COLUMN 2
-			00138278: 31 0071 | value 71, after xor is 40 (table address,value 04,31) << 4 is the number of entries in this column
-			00138278: 31 002d | value 2d, after xor is 0f (table address,value 05,22) << 0x0f is a mask of 4 bits..
-
-			00138278: 31 00d5 | value d5, after xor is 03 (table address,value 06,d6)  -> 0x0103
-			00138278: 31 000d | value 0d, after xor is 00 (table address,value 07,0d)  -> 0x0100
-			00138278: 31 0034 | value 34, after xor is 01 (table address,value 08,35)  -> 0x0101
-			00138278: 31 0059 | value 59, after xor is 05 (table address,value 09,5c)  -> 0x0105
-		COLUMN 3
-			00138278: 31 00dd | value dd, after xor is 50 (table address,value 0a,8d) << 5 is the number of entries in this column
-			00138278: 31 0023 | value 23, after xor is 1f (table address,value 0b,3c) << 0x1f is a mask of 5 bits..
-			
-			00138278: 31 007a | value 7a, after xor is 00 (table address,value 0c,7a)  -> 0x0100
-			00138278: 31 00f3 | value f3, after xor is 01 (table address,value fd,f2)  -> 0x0101
-			00138278: 31 0077 | value 77, after xor is 05 (table address,value fe,72)  -> 0x0105
-			00138278: 31 0022 | value 22, after xor is 04 (table address,value ff,26)  -> 0x0104
-			00138278: 31 0036 | value 36, after xor is 04 (table address,value 00,32)  -> 0x0104	  
-		COLUMN 4
-			00138278: 31 002e | value 2e, after xor is 10 (table address,value 01,3e) << 1 is the number of entries in this column
-			00138278: 31 00b3 | value b3, after xor is 01 (table address,value 02,b2) << 0x01 is a mask of 1 bit..
-
-			00138278: 31 0035 | value 35, after xor is 02 (table address,value 03,37)  -> 0x0102
-		COLUMN 5
-			00138278: 31 0041 | value 41, after xor is 70 (table address,value 04,31) << 7 is the number of entries in this column
-			00138278: 31 005d | value 5d, after xor is 7f (table address,value 05,22) << 0x7f is a mask of 7 bits..
-			
-			00138278: 31 00d6 | value d6, after xor is 00 (table address,value 06,d6)  -> 0x0100
-			00138278: 31 000c | value 0c, after xor is 01 (table address,value 07,0d)  -> 0x0101
-			00138278: 31 0036 | value 36, after xor is 03 (table address,value 08,35)  -> 0x0103
-			00138278: 31 005e | value 5e, after xor is 02 (table address,value 09,5c)  -> 0x0102
-			00138278: 31 0089 | value 89, after xor is 04 (table address,value 0a,8d)  -> 0x0104
-			00138278: 31 003c | value 3c, after xor is 00 (table address,value 0b,3c)  -> 0x0100
-			00138278: 31 007a | value 7a, after xor is 00 (table address,value 0c,7a)  -> 0x0100
-		COLUMN 6
-			00138278: 31 00a2 | value a2, after xor is 50 (table address,value fd,f2) << 5 is the number of entries in this column
-			00138278: 31 006d | value 6d, after xor is 1f (table address,value fe,72) << 0x1f is a mask of 5 bits..
-			
-			00138278: 31 0023 | value 23, after xor is 05 (table address,value ff,26)  -> 0x0105
-			00138278: 31 0037 | value 37, after xor is 05 (table address,value 00,32)  -> 0x0105
-			00138278: 31 003f | value 3f, after xor is 01 (table address,value 01,3e)  -> 0x0101
-			00138278: 31 00b3 | value b3, after xor is 01 (table address,value 02,b2)  -> 0x0101
-			00138278: 31 0034 | value 34, after xor is 03 (table address,value 03,37)  -> 0x0103
-			 ^ (end, returning 630006 as playfield width)
-
-			*/
+			/*
+			 * writes the following sequence before how to play
+			 *      each level has a different sequence written before it, size of sequence doesn't seem directly connected to level size (unlike the reads)
+			 *      so it's probably compressed somehow as well as scrambled?  68k doesnt know in advance how big each lot of data is either, it only stops
+			 *      writing when it gets a difference response from the MCU.
+			 *
+			 *     00138278: 31 00fd | (set xor table offset)
+			 * UNKNOWN - related to depth / number of columns?
+			 *     00138278: 31 0087 | value 87, after xor is 75 (table address,value fd,f2)
+			 * COLUMN 1
+			 *     00138278: 31 0032 | value 32, after xor is 40 (table address,value fe,72) << 4 is the number of entries in this column
+			 *     00138278: 31 0029 | value 29, after xor is 0f (table address,value ff,26) << 0x0f is a mask of 4 bits..
+			 *
+			 *     00138278: 31 0031 | value 31, after xor is 03 (table address,value 00,32)  -> 0x0103
+			 *     00138278: 31 003f | value 3f, after xor is 01 (table address,value 01,3e)  -> 0x0101
+			 *     00138278: 31 00b0 | value b0, after xor is 02 (table address,value 02,b2)  -> 0x0102
+			 *     00138278: 31 0035 | value 35, after xor is 02 (table address,value 03,37)  -> 0x0102
+			 * COLUMN 2
+			 *     00138278: 31 0071 | value 71, after xor is 40 (table address,value 04,31) << 4 is the number of entries in this column
+			 *     00138278: 31 002d | value 2d, after xor is 0f (table address,value 05,22) << 0x0f is a mask of 4 bits..
+			 *
+			 *     00138278: 31 00d5 | value d5, after xor is 03 (table address,value 06,d6)  -> 0x0103
+			 *     00138278: 31 000d | value 0d, after xor is 00 (table address,value 07,0d)  -> 0x0100
+			 *     00138278: 31 0034 | value 34, after xor is 01 (table address,value 08,35)  -> 0x0101
+			 *     00138278: 31 0059 | value 59, after xor is 05 (table address,value 09,5c)  -> 0x0105
+			 * COLUMN 3
+			 *     00138278: 31 00dd | value dd, after xor is 50 (table address,value 0a,8d) << 5 is the number of entries in this column
+			 *     00138278: 31 0023 | value 23, after xor is 1f (table address,value 0b,3c) << 0x1f is a mask of 5 bits..
+			 *
+			 *     00138278: 31 007a | value 7a, after xor is 00 (table address,value 0c,7a)  -> 0x0100
+			 *     00138278: 31 00f3 | value f3, after xor is 01 (table address,value fd,f2)  -> 0x0101
+			 *     00138278: 31 0077 | value 77, after xor is 05 (table address,value fe,72)  -> 0x0105
+			 *     00138278: 31 0022 | value 22, after xor is 04 (table address,value ff,26)  -> 0x0104
+			 *     00138278: 31 0036 | value 36, after xor is 04 (table address,value 00,32)  -> 0x0104
+			 * COLUMN 4
+			 *     00138278: 31 002e | value 2e, after xor is 10 (table address,value 01,3e) << 1 is the number of entries in this column
+			 *     00138278: 31 00b3 | value b3, after xor is 01 (table address,value 02,b2) << 0x01 is a mask of 1 bit..
+			 *
+			 *     00138278: 31 0035 | value 35, after xor is 02 (table address,value 03,37)  -> 0x0102
+			 * COLUMN 5
+			 *     00138278: 31 0041 | value 41, after xor is 70 (table address,value 04,31) << 7 is the number of entries in this column
+			 *     00138278: 31 005d | value 5d, after xor is 7f (table address,value 05,22) << 0x7f is a mask of 7 bits..
+			 *
+			 *     00138278: 31 00d6 | value d6, after xor is 00 (table address,value 06,d6)  -> 0x0100
+			 *     00138278: 31 000c | value 0c, after xor is 01 (table address,value 07,0d)  -> 0x0101
+			 *     00138278: 31 0036 | value 36, after xor is 03 (table address,value 08,35)  -> 0x0103
+			 *     00138278: 31 005e | value 5e, after xor is 02 (table address,value 09,5c)  -> 0x0102
+			 *     00138278: 31 0089 | value 89, after xor is 04 (table address,value 0a,8d)  -> 0x0104
+			 *     00138278: 31 003c | value 3c, after xor is 00 (table address,value 0b,3c)  -> 0x0100
+			 *     00138278: 31 007a | value 7a, after xor is 00 (table address,value 0c,7a)  -> 0x0100
+			 * COLUMN 6
+			 *     00138278: 31 00a2 | value a2, after xor is 50 (table address,value fd,f2) << 5 is the number of entries in this column
+			 *     00138278: 31 006d | value 6d, after xor is 1f (table address,value fe,72) << 0x1f is a mask of 5 bits..
+			 *
+			 *     00138278: 31 0023 | value 23, after xor is 05 (table address,value ff,26)  -> 0x0105
+			 *     00138278: 31 0037 | value 37, after xor is 05 (table address,value 00,32)  -> 0x0105
+			 *     00138278: 31 003f | value 3f, after xor is 01 (table address,value 01,3e)  -> 0x0101
+			 *     00138278: 31 00b3 | value b3, after xor is 01 (table address,value 02,b2)  -> 0x0101
+			 *     00138278: 31 0034 | value 34, after xor is 03 (table address,value 03,37)  -> 0x0103
+			 *      ^ (end, returning 630006 as playfield width)
+			 */
 
 			if (command_31_write_type==2)
 			{
 				logerror("%08x: %02x %04x | ",pc, ddp3lastcommand, value0);
 
-				// this shouldn't apply to the stuff written on startup, only the level data..
+				/* this shouldn't apply to the stuff written on startup, only the level data.. */
 
 				if (hackcount2==0)
 				{
@@ -3479,15 +3495,17 @@ static WRITE16_HANDLER( puzzli2_asic_w )
 					valueresponse = 0x00d20000;
 
 				}
-				else  // how do we decide end?
+				else  /* how do we decide end? */
 				{
 					int end = puzzli2_take_leveldata_value(value0&0xff);
 
 					if (!end)
 					{
 
-						// always d2 0000 when writing doing level data
-						// but different for the writes on startup?
+						/*
+						 * always d2 0000 when writing doing level data
+						 * but different for the writes on startup?
+						 */
 						valueresponse = 0x00d20000;
 
 				
@@ -3498,7 +3516,7 @@ static WRITE16_HANDLER( puzzli2_asic_w )
 					{
 						hackcount2=0;
 	
-						// when the ARM detects the end of the stream has been reached it returns a 0x63 status with the number of columns in the data word
+						/* when the ARM detects the end of the stream has been reached it returns a 0x63 status with the number of columns in the data word */
 						valueresponse = 0x00630000 | numbercolumns;
 				
 
@@ -3510,40 +3528,42 @@ static WRITE16_HANDLER( puzzli2_asic_w )
 			}
 			else
 			{
-				// todo, responses when uploading the startup values are different
+				/* todo, responses when uploading the startup values are different */
 				logerror("%08x: %02x %04x (for z80 address?)\n ",pc, ddp3lastcommand, value0);
 
 				valueresponse = 0x00d20000 | p2_31_retcounter;
-				p2_31_retcounter++; // returns 0xc for the first one, 0x19 for the last one
+				p2_31_retcounter++; /* returns 0xc for the first one, 0x19 for the last one */
 			}
 
 		}
 		break;
 	
 
-		// after writing the compressed and scrambled data stream for the level (copied from ROM) with command 0x31
-		// the game expects to read back a fully formed level structure from the ARM
+		/*
+		 * after writing the compressed and scrambled data stream for the level (copied from ROM) with command 0x31
+		 * the game expects to read back a fully formed level structure from the ARM
+		 */
 		case 0x13:
 		{
 
-			// this is the how to play screen, correctly returned with current code
+			/* this is the how to play screen, correctly returned with current code */
 			/*
-			UINT16 retvals[61] = 
-			{ 0x0008, // depth (-2?)
-			  0x0103, 0x0101, 0x0102, 0x0102, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, // first column
-			  0x0103, 0x0100, 0x0101, 0x0105, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
-			  0x0100, 0x0101, 0x0105, 0x0104, 0x0104, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
-			  0x0102, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
-			  0x0100, 0x0101, 0x0103, 0x0102, 0x0104, 0x0100 ,0x0100, 0x0000, 0x0000, 0x0000,
-			  0x0105, 0x0105, 0x0101, 0x0101, 0x0103, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000  // last column
-			};
-			*/
+			 * UINT16 retvals[61] =
+			 * { 0x0008, // depth (-2?)
+			 *   0x0103, 0x0101, 0x0102, 0x0102, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, // first column
+			 *   0x0103, 0x0100, 0x0101, 0x0105, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+			 *   0x0100, 0x0101, 0x0105, 0x0104, 0x0104, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+			 *   0x0102, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+			 *   0x0100, 0x0101, 0x0103, 0x0102, 0x0104, 0x0100 ,0x0100, 0x0000, 0x0000, 0x0000,
+			 *   0x0105, 0x0105, 0x0101, 0x0101, 0x0103, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000  // last column
+			 * };
+			 */
 
 
 			UINT16* leveldata = &level_structure[0][0];
 			if (hackcount==0)
 			{
-				valueresponse = 0x002d0000 | ((depth>>4)+1); // this *seems* to come from upper bits of the first real value written to the device during the level stream (verify, seems wrong for some levels because you get a black bar on the bottom of the screen, but might be bad xors)
+				valueresponse = 0x002d0000 | ((depth>>4)+1); /* this *seems* to come from upper bits of the first real value written to the device during the level stream (verify, seems wrong for some levels because you get a black bar on the bottom of the screen, but might be bad xors) */
 				logerror("level depth returning %08x\n", valueresponse );
 			}
 			else if (hackcount<((10*numbercolumns)+1))
@@ -3554,7 +3574,7 @@ static WRITE16_HANDLER( puzzli2_asic_w )
 			else
 			{
 				hackcount=0;
-				valueresponse = 0x00740054;  // 0x0074 0054 is returned after how to play reads above.. where does 0x54 come from?
+				valueresponse = 0x00740054;  /* 0x0074 0054 is returned after how to play reads above.. where does 0x54 come from? */
 				logerror("END returning %08x\n", valueresponse );
 
 			}
@@ -3562,27 +3582,31 @@ static WRITE16_HANDLER( puzzli2_asic_w )
 			hackcount++;
 
 
-			// 2d seems to be used when there is more data available
-			// 74 seems to be used when there isn't.. (end of buffer reached?)
-			// 2d or 74! (based on?)
+			/*
+			 * 2d seems to be used when there is more data available
+			 * 74 seems to be used when there isn't.. (end of buffer reached?)
+			 * 2d or 74! (based on?)
+			 */
 
 		}
 		break;
 
 
-		case 0x38: // Reset
+		case 0x38: /* Reset */
 			logerror("%08x: %02x %04x (RESET)\n",pc, ddp3lastcommand, value0);
 			simregion = readinputport(4);
-			valueresponse = 0x780000 | simregion<<8; // this must also return the cart region or the game will act in odd ways when inserting a coin on continue, or during the game on later levels
+			valueresponse = 0x780000 | simregion<<8; /* this must also return the cart region or the game will act in odd ways when inserting a coin on continue, or during the game on later levels */
 			valuekey = 0x100;
 			puzzli_54_trigger = 0;
 			
 		break;
 
 
-		// 47 and 52 are used to get the images during the intro sequence, different each loop
-		// also some other gfx?
-		// logic here seems correct, not sure where the 0x19 and 0x5 etc. come from tho!
+		/*
+		 * 47 and 52 are used to get the images during the intro sequence, different each loop
+		 * also some other gfx?
+		 * logic here seems correct, not sure where the 0x19 and 0x5 etc. come from tho!
+		 */
 		case 0x47:
 			logerror("%08x: %02x %04x (GFX OFF PART 1)\n",pc, ddp3lastcommand, value0);
 
@@ -3600,8 +3624,10 @@ static WRITE16_HANDLER( puzzli2_asic_w )
 
 			if (value0 & 0xfff0) logerror("unhandled 0x52 bits %04x\n", value0);
 
-			// it writes a value of 0x0000 then expects to read back like
-			// this for the lower part of the game backgrounds
+			/*
+			 * it writes a value of 0x0000 then expects to read back like
+			 * this for the lower part of the game backgrounds
+			 */
 			if (value0==0x0000)
 			{
 				int val = ((hack_47_value & 0x0f00)>>8) * 0x19;
@@ -3621,29 +3647,29 @@ static WRITE16_HANDLER( puzzli2_asic_w )
 		break;
 
 
-		case 0x61: // ??
+		case 0x61: /* ?? */
 			logerror("%08x: %02x %04x\n",pc, ddp3lastcommand, value0);
 			
-			// this command is written before the values used to decrypt the z80 addresses (assumed) are uploaded with command 31
+			/* this command is written before the values used to decrypt the z80 addresses (assumed) are uploaded with command 31 */
 			command_31_write_type = 1;
 
 			valueresponse = 0x36<<16;
 			p2_31_retcounter = 0xc;
 		break;
 
-		case 0x41: // ASIC status?
+		case 0x41: /* ASIC status? */
 			logerror("%08x: %02x %04x (UNK)\n",pc, ddp3lastcommand, value0);
 
-			// this command is written after the values used to decrypt the z80 addresses (assumed) are uploaded with command 31
+			/* this command is written after the values used to decrypt the z80 addresses (assumed) are uploaded with command 31 */
 			command_31_write_type = 0;
 
 			valueresponse = 0x740061;
 		break;
 
-		case 0x54: // ??
+		case 0x54: /* ?? */
 			logerror("%08x: %02x %04x\n",pc, ddp3lastcommand, value0);
 			
-			// this command is written before uploading the compressed level data stream with command 31
+			/* this command is written before uploading the compressed level data stream with command 31 */
 
 			command_31_write_type = 2;
 			stage = -1;
@@ -3652,48 +3678,47 @@ static WRITE16_HANDLER( puzzli2_asic_w )
 			hackcount = 0;
 			valueresponse = 0x36<<16;
 			
-			//  clear the return structure
+			/* clear the return structure */
 			for (columns=0;columns<8;columns++)
 				for (rows=0;rows<10;rows++)
 					level_structure[columns][rows] = 0x0000;
 
 		break;
 
-	/* 
+	/*
+	 * puzzli2 on startup (00148a84)         puzzli2s on startup (0014cf58)
+	 *
+	 *       (001489f6: 61 0202  0014ceca: 61 0202)
+	 *                                              always
+	 *       : 31 004e a6f7 | : 31 | 0051 14c9       + 26DD2
+	 *       : 31 279e 534f | : 31 | 27a0 c121
+	 *       : 31 ab5c a7cf | : 31 | ab5f 15a1
+	 *       : 31 145f 7054 | : 31 | 1461 de26
+	 *       : 31 85a0 7b7f | : 31 | 85a2 e951
+	 *       : 31 7003 c5ab | : 31 | 7006 337d
+	 *       : 31 456d f3aa | : 31 | 4570 617c
+	 *
+	 *       (00148b34: 41 e2bb  0014d008: 41 706d)
+	 *
+	 *       actual values needed       always
+	 *       0x001694a8 / 0x0019027a  + 26DD2
+	 *       0x0016cfae / 0x00193D80
+	 *       0x0016ebf2 / 0x001959c4
+	 *       0x0016faa8 / 0x0019687a
+	 *       0x00174416 / 0x0019b1e8
+	 *
+	 *       0x00166178 / 0x0018cf4a
+	 *       0x00166e72 / 0x0018dc44
+	 *
+	 *        as you can see the difference between the values written is always 26dd2, as is the difference between offsets expected
+	 *        this makes it impossible to know which value is for which address without further tests!
+	 */
 
-  puzzli2 on startup (00148a84)         puzzli2s on startup (0014cf58)
-	                                             
-		(001489f6: 61 0202  0014ceca: 61 0202)
-		                                       always
-		: 31 004e a6f7 | : 31 | 0051 14c9       + 26DD2
-		: 31 279e 534f | : 31 | 27a0 c121  
-		: 31 ab5c a7cf | : 31 | ab5f 15a1  
-		: 31 145f 7054 | : 31 | 1461 de26  
-		: 31 85a0 7b7f | : 31 | 85a2 e951  
-		: 31 7003 c5ab | : 31 | 7006 337d  
-		: 31 456d f3aa | : 31 | 4570 617c  
-
-		(00148b34: 41 e2bb  0014d008: 41 706d)
-
-		actual values needed       always
-		0x001694a8 / 0x0019027a  + 26DD2
-		0x0016cfae / 0x00193D80
-		0x0016ebf2 / 0x001959c4
-		0x0016faa8 / 0x0019687a
-		0x00174416 / 0x0019b1e8
-
-		0x00166178 / 0x0018cf4a
-		0x00166e72 / 0x0018dc44
-
-		 as you can see the difference between the values written is always 26dd2, as is the difference between offsets expected
-		 this makes it impossible to know which value is for which address without further tests!
-	
-	
-	*/
-
-		// I think the values returned here must be connected to the values written to command 31 on startup
-		// 63/67 are used on startup to get the z80 music at least
-		case 0x63: // used as a read address by the 68k code (related to previous uploaded values like cave?) should point at a table of ~0x80 in size? seems to use values as further pointers?
+		/*
+		 * I think the values returned here must be connected to the values written to command 31 on startup
+		 * 63/67 are used on startup to get the z80 music at least
+		 */
+		case 0x63: /* used as a read address by the 68k code (related to previous uploaded values like cave?) should point at a table of ~0x80 in size? seems to use values as further pointers? */
 			logerror("%08x: %02x %04x (Z80 ADDR PART 1)\n",pc, ddp3lastcommand, value0);
 
 			if (!strcmp(Machine->gamedrv->name,"puzzli2"))
@@ -3708,24 +3733,24 @@ static WRITE16_HANDLER( puzzli2_asic_w )
 				}
 				else if (value0==0x0002)
 				{
-					valueresponse = 0x0016ebf2; // right for puzzli2 , wrong for puzzli2s, probably calculated from the writes then?
+					valueresponse = 0x0016ebf2; /* right for puzzli2 , wrong for puzzli2s, probably calculated from the writes then? */
 				}
-				else if (value0==0x0003) // before 'cast' screen
+				else if (value0==0x0003) /* before 'cast' screen */
 				{
 					valueresponse = 0x0016faa8;
 				}
-				else if (value0==0x0004) // 2 player demo
+				else if (value0==0x0004) /* 2 player demo */
 				{
 					valueresponse = 0x00174416;
 				}
 				else
 				{
 					logerror("unk case x63\n");
-					valueresponse = 0x00600000; // wrong
+					valueresponse = 0x00600000; /* wrong */
 
 				}
 			}
-			else // puzzli2 super
+			else /* puzzli2 super */
 			{
 				if (value0==0x0000)
 				{
@@ -3750,44 +3775,44 @@ static WRITE16_HANDLER( puzzli2_asic_w )
 				else
 				{
 					logerror("unk case x63\n");
-					valueresponse = 0x00600000; // wrong
+					valueresponse = 0x00600000; /* wrong */
 				}
 			}
 		break;
 
-		case 0x67: // used as a read address by the 68k code (related to previous uploaded values like cave?) directly reads ~0xDBE from the address..
+		case 0x67: /* used as a read address by the 68k code (related to previous uploaded values like cave?) directly reads ~0xDBE from the address.. */
 			logerror("%08x: %02x %04x (Z80 ADDR PART 2)\n",pc, ddp3lastcommand, value0);
 
 			if (!strcmp(Machine->gamedrv->name,"puzzli2"))
 			{
 				if ( (value0==0x0000) || (value0==0x0001) || (value0==0x0002) || (value0==0x0003) )
 				{
-					valueresponse = 0x00166178; // right for puzzli2 , wrong for puzzli2s, probably calculated from the writes then?
+					valueresponse = 0x00166178; /* right for puzzli2 , wrong for puzzli2s, probably calculated from the writes then? */
 				}
-				else if ( value0==0x0004 ) // 2 player demo
+				else if ( value0==0x0004 ) /* 2 player demo */
 				{
 					valueresponse = 0x00166e72;
 				}
 				else
 				{
 					logerror("unk case x67\n");
-					valueresponse = 0x00400000; // wrong
+					valueresponse = 0x00400000; /* wrong */
 				}
 			}
-			else // puzzli2 super
+			else /* puzzli2 super */
 			{
 				if ((value0==0x0000) || (value0==0x0001) || (value0==0x0002) ||  (value0==0x0003))
 				{
 					valueresponse = 0x18cf4a;
 				}
-				else if ( value0==0x0004 ) // 2 player demo
+				else if ( value0==0x0004 ) /* 2 player demo */
 				{
 					valueresponse = 0x0018dc44;
 				}
 				else
 				{
 					logerror("unk case x67\n");
-					valueresponse = 0x00600000; // wrong
+					valueresponse = 0x00600000; /* wrong */
 				}
 			}
 		break;
@@ -4311,7 +4336,7 @@ static WRITE16_HANDLER( py2k2_asic_w )
 			valueresponse = py2k2_prev_base;
 			py2k2_prev_base = value0;
 		break;
-		case 0x99: // reset?
+		case 0x99: /* reset? */
 			py2k2_prev_base = value0;
 			simregion = readinputport(4);
 			valuekey = 0x100;
@@ -4333,10 +4358,10 @@ static WRITE16_HANDLER( py2k2_asic_w )
 		case 0xe0:
 			valueresponse = 0xa00000 + ((value0 & 0x1f) * 0x40);
 		break;
-		case 0xcb: // Background layer 'x' select (pgm3in1, same as kov)
+		case 0xcb: /* Background layer 'x' select (pgm3in1, same as kov) */
 			valueresponse = 0x880000;
 		break;
-		case 0xcc: // Background layer offset (pgm3in1, same as kov)
+		case 0xcc: /* Background layer offset (pgm3in1, same as kov) */
 		{
 			int y = value0;
 			if (y & 0x400) y = -(0x400 - (y & 0x3ff));
@@ -4381,10 +4406,10 @@ DRIVER_INIT(py2k2)
 
 }
 
-/*** Rom Loading *************************************************************/
-
-/* take note of REGION_GFX2 needed for expanding the 32x32x5bpp data and
-   REGION_GFX4 needed for expanding the Sprite Colour Data */
+/*
+ * take note of REGION_GFX2 needed for expanding the 32x32x5bpp data and
+ * REGION_GFX4 needed for expanding the Sprite Colour Data
+ */
 
 /* The 68000 BIOS is selectable with -misc_bios, like in MAME. The default is the version 2 */
 SYSTEM_BIOS_START( pgm )
@@ -4421,7 +4446,7 @@ ROM_START( orlegend )
 	/* CPU2 = Z80, romless, code uploaded by 68k */
 
 	ROM_REGION( 0x800000, REGION_GFX1,  ROMREGION_DISPOSE ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) // (BIOS)
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
 	ROM_LOAD( "pgm_t0100.u8",    0x400000, 0x400000, CRC(61425e1e) SHA1(20753b86fc12003cfd763d903f034dbba8010b32) )
 
 	ROM_REGION( 0x800000/5*8, REGION_GFX2, ROMREGION_DISPOSE | ROMREGION_ERASEFF ) /* Region for 32x32 BG Tiles */
@@ -4441,7 +4466,7 @@ ROM_START( orlegend )
 	ROM_LOAD( "pgm_b0102.u15",    0x0800000, 0x400000, CRC(43823c1e) SHA1(e10a1a9a81b51b11044934ff702e35d8d7ab1b08) )
 
 	ROM_REGION( 0x600000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) // (BIOS)
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
 	ROM_LOAD( "pgm_m0100.u1",    0x400000, 0x200000, CRC(e5c36c83) SHA1(50c6f66770e8faa3df349f7d68c407a7ad021716) )
 ROM_END
 
@@ -4453,7 +4478,7 @@ ROM_START( orlegende )
 	/* CPU2 = Z80, romless, code uploaded by 68k */
 
 	ROM_REGION( 0x800000, REGION_GFX1,  ROMREGION_DISPOSE ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) // (BIOS)
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
 	ROM_LOAD( "pgm_t0100.u8",    0x400000, 0x400000, CRC(61425e1e) SHA1(20753b86fc12003cfd763d903f034dbba8010b32) )
 
 	ROM_REGION( 0x800000/5*8, REGION_GFX2, ROMREGION_DISPOSE | ROMREGION_ERASEFF ) /* Region for 32x32 BG Tiles */
@@ -4473,7 +4498,7 @@ ROM_START( orlegende )
 	ROM_LOAD( "pgm_b0102.u15",    0x0800000, 0x400000, CRC(43823c1e) SHA1(e10a1a9a81b51b11044934ff702e35d8d7ab1b08) )
 
 	ROM_REGION( 0x600000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) // (BIOS)
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
 	ROM_LOAD( "pgm_m0100.u1",    0x400000, 0x200000, CRC(e5c36c83) SHA1(50c6f66770e8faa3df349f7d68c407a7ad021716) )
 ROM_END
 
@@ -4485,7 +4510,7 @@ ROM_START( orlegendc )
 	/* CPU2 = Z80, romless, code uploaded by 68k */
 
 	ROM_REGION( 0x800000, REGION_GFX1,  ROMREGION_DISPOSE ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) // (BIOS)
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
 	ROM_LOAD( "pgm_t0100.u8",    0x400000, 0x400000, CRC(61425e1e) SHA1(20753b86fc12003cfd763d903f034dbba8010b32) )
 
 	ROM_REGION( 0x800000/5*8, REGION_GFX2, ROMREGION_DISPOSE | ROMREGION_ERASEFF ) /* Region for 32x32 BG Tiles */
@@ -4505,42 +4530,38 @@ ROM_START( orlegendc )
 	ROM_LOAD( "pgm_b0102.u15",    0x0800000, 0x400000, CRC(43823c1e) SHA1(e10a1a9a81b51b11044934ff702e35d8d7ab1b08) )
 
 	ROM_REGION( 0x600000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) // (BIOS)
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
 	ROM_LOAD( "pgm_m0100.u1",    0x400000, 0x200000, CRC(e5c36c83) SHA1(50c6f66770e8faa3df349f7d68c407a7ad021716) )
 ROM_END
 
 /*
-
-Oriental Legend / Xi Yo Gi Shi Re Zuang (CHINA 111 Ver.)
-(c)1997 IGS
-
-PGM system
-IGS PCB NO-0134-1
-IGS PCB NO-0135
-
-
-OLV111CH.U11 [b80ddd3c]
-OLV111CH.U6  [5fb86373]
-OLV111CH.U7  [6ee79faf]
-OLV111CH.U9  [83cf09c8]
-
-T0100.U8
-
-
-A0100.U5
-A0101.U6
-A0102.U7
-A0103.U8
-A0104.U11
-A0105.U12
-
-B0100.U9
-B0101.U10
-B0102.U15
-
-M0100.U1
-
-*/
+ * Oriental Legend / Xi Yo Gi Shi Re Zuang (CHINA 111 Ver.)
+ * (c)1997 IGS
+ *
+ * PGM system
+ * IGS PCB NO-0134-1
+ * IGS PCB NO-0135
+ *
+ * OLV111CH.U11 [b80ddd3c]
+ * OLV111CH.U6  [5fb86373]
+ * OLV111CH.U7  [6ee79faf]
+ * OLV111CH.U9  [83cf09c8]
+ *
+ * T0100.U8
+ *
+ * A0100.U5
+ * A0101.U6
+ * A0102.U7
+ * A0103.U8
+ * A0104.U11
+ * A0105.U12
+ *
+ * B0100.U9
+ * B0101.U10
+ * B0102.U15
+ *
+ * M0100.U1
+ */
 
 ROM_START( orlegend111c )
 	ROM_REGION( 0x600000, REGION_CPU1, 0 ) /* 68000 Code  */
@@ -4553,7 +4574,7 @@ ROM_START( orlegend111c )
 	/* CPU2 = Z80, romless, code uploaded by 68k */
 
 	ROM_REGION( 0x800000, REGION_GFX1,  ROMREGION_DISPOSE ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) // (BIOS)
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
 	ROM_LOAD( "pgm_t0100.u8",    0x400000, 0x400000, CRC(61425e1e) SHA1(20753b86fc12003cfd763d903f034dbba8010b32) )
 
 	ROM_REGION( 0x800000/5*8, REGION_GFX2, ROMREGION_DISPOSE | ROMREGION_ERASEFF ) /* Region for 32x32 BG Tiles */
@@ -4573,42 +4594,38 @@ ROM_START( orlegend111c )
 	ROM_LOAD( "pgm_b0102.u15",    0x0800000, 0x400000, CRC(43823c1e) SHA1(e10a1a9a81b51b11044934ff702e35d8d7ab1b08) )
 
 	ROM_REGION( 0x600000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) // (BIOS)
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
 	ROM_LOAD( "pgm_m0100.u1",    0x400000, 0x200000, CRC(e5c36c83) SHA1(50c6f66770e8faa3df349f7d68c407a7ad021716) )
 ROM_END
 
 /*
-
-Oriental Legend / Xi Yo Gi Shi Re Zuang (KOREA 105 Ver.)
-(c)1997 IGS
-
-PGM system
-IGS PCB NO-0134-2
-IGS PCB NO-0135
-
-
-OLV105KO.U11 [40ae4d9e]
-OLV105KO.U6  [b86703fe]
-OLV105KO.U7  [5712facc]
-OLV105KO.U9  [5a108e39]
-
-T0100.U8
-
-
-A0100.U5
-A0101.U6
-A0102.U7
-A0103.U8
-A0104.U11
-A0105.U12
-
-B0100.U9
-B0101.U10
-B0102.U15
-
-M0100.U1
-
-*/
+ * Oriental Legend / Xi Yo Gi Shi Re Zuang (KOREA 105 Ver.)
+ * (c)1997 IGS
+ *
+ * PGM system
+ * IGS PCB NO-0134-2
+ * IGS PCB NO-0135
+ *
+ * OLV105KO.U11 [40ae4d9e]
+ * OLV105KO.U6  [b86703fe]
+ * OLV105KO.U7  [5712facc]
+ * OLV105KO.U9  [5a108e39]
+ *
+ * T0100.U8
+ *
+ * A0100.U5
+ * A0101.U6
+ * A0102.U7
+ * A0103.U8
+ * A0104.U11
+ * A0105.U12
+ *
+ * B0100.U9
+ * B0101.U10
+ * B0102.U15
+ *
+ * M0100.U1
+ */
 
 ROM_START( orlegend105k )
 	ROM_REGION( 0x600000, REGION_CPU1, 0 ) /* 68000 Code  */
@@ -4621,7 +4638,7 @@ ROM_START( orlegend105k )
 	/* CPU2 = Z80, romless, code uploaded by 68k */
 
 	ROM_REGION( 0x800000, REGION_GFX1,  ROMREGION_DISPOSE ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) // (BIOS)
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
 	ROM_LOAD( "pgm_t0100.u8",    0x400000, 0x400000, CRC(61425e1e) SHA1(20753b86fc12003cfd763d903f034dbba8010b32) )
 
 	ROM_REGION( 0x800000/5*8, REGION_GFX2, ROMREGION_DISPOSE | ROMREGION_ERASEFF ) /* Region for 32x32 BG Tiles */
@@ -4641,76 +4658,70 @@ ROM_START( orlegend105k )
 	ROM_LOAD( "pgm_b0102.u15",    0x0800000, 0x400000, CRC(43823c1e) SHA1(e10a1a9a81b51b11044934ff702e35d8d7ab1b08) )
 
 	ROM_REGION( 0x600000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) // (BIOS)
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
 	ROM_LOAD( "pgm_m0100.u1",    0x400000, 0x200000, CRC(e5c36c83) SHA1(50c6f66770e8faa3df349f7d68c407a7ad021716) )
 ROM_END
 
 /*
-
-Dragon World 2 (English / World Version)
-IGS, 1997
-
-This is a cart for the IGS PGM system.
-
-
-PCB Layout
-----------
-
-IGS PCB NO-0162
-|-----------------------------------------------|
-| |------|                                      |
-| |IGS012|       *1                    T0200.U7 |
-| |      |                                      |
-| |------|                                      |
-|              |--------|                       |
-|              |        |                       |
-|              | IGS025 |  *2   V-110X.U2       |
-| PAL    PAL   |        |                  PAL  |
-|              |--------|                       |
-|-|                                           |-|
-  |--------------------||---------------------|
-Notes:
-      IGS012       - Custom IGS IC (QFP80)
-
-      -- on english version
-      IGS025       - Custom IGS IC (PLCC68, labelled "DRAGON II 0006")
-      -- on china version
-      IGS025       - Custom IGS IC (PLCC68, labelled "DRAGON II 0005")
-
-
-      T0200.U7     - 32MBit MaskROM (SOP44)
-
-      -- on english version
-      V-110X.U2    - AM27C4096 4MBit EPROM (DIP42, labelled "DRAGON II V-110X")
-      -- on china version
-      V-110X.U2    - AM27C4096 4MBit EPROM (DIP42, labelled "DRAGON II V-100C")
-
-      PALs         - x3, labelled "CZ U3", "CZ U4", "CZ U6"
-      *1           - Unpopulated position for MX23C4100 SOP40 MASKROM
-      *2           - Unpopulated position for MX23C4100 DIP40 EPROM/MASKROM
-
-
-IGS PCB NO-0135
-|-----------------------------------------------|
-| U11    U12     U13      U14       U15      U16|
-|                                               |
-|                                               |
-|A0200.U5                       B0200.U9        |
-|        U6      U7       U8                 U10|
-|                                               |
-|                                               |
-|74LS138         U1       U2             74LS139|
-|                                               |
-|-|                                           |-|
-  |--------------------||---------------------|
-
-Notes:
-      This PCB contains only SOP44 MASKROMS and 2 logic IC's
-      Only U5 and U9 are populated
-
-      glitch on select screen exists on real board.
-
-*/
+ * Dragon World 2 (English / World Version)
+ * IGS, 1997
+ *
+ * This is a cart for the IGS PGM system.
+ *
+ * PCB Layout
+ *
+ * IGS PCB NO-0162
+ * |-----------------------------------------------|
+ * | |------|                                      |
+ * | |IGS012|       *1                    T0200.U7 |
+ * | |      |                                      |
+ * | |------|                                      |
+ * |              |--------|                       |
+ * |              |        |                       |
+ * |              | IGS025 |  *2   V-110X.U2       |
+ * | PAL    PAL   |        |                  PAL  |
+ * |              |--------|                       |
+ * |-|                                           |-|
+ *   |--------------------||---------------------|
+ * Notes:
+ *       IGS012       - Custom IGS IC (QFP80)
+ *
+ *       -- on english version
+ *       IGS025       - Custom IGS IC (PLCC68, labelled "DRAGON II 0006")
+ *       -- on china version
+ *       IGS025       - Custom IGS IC (PLCC68, labelled "DRAGON II 0005")
+ *
+ *       T0200.U7     - 32MBit MaskROM (SOP44)
+ *
+ *       -- on english version
+ *       V-110X.U2    - AM27C4096 4MBit EPROM (DIP42, labelled "DRAGON II V-110X")
+ *       -- on china version
+ *       V-110X.U2    - AM27C4096 4MBit EPROM (DIP42, labelled "DRAGON II V-100C")
+ *
+ *       PALs         - x3, labelled "CZ U3", "CZ U4", "CZ U6"
+ *       *1           - Unpopulated position for MX23C4100 SOP40 MASKROM
+ *       *2           - Unpopulated position for MX23C4100 DIP40 EPROM/MASKROM
+ *
+ * IGS PCB NO-0135
+ * |-----------------------------------------------|
+ * | U11    U12     U13      U14       U15      U16|
+ * |                                               |
+ * |                                               |
+ * |A0200.U5                       B0200.U9        |
+ * |        U6      U7       U8                 U10|
+ * |                                               |
+ * |                                               |
+ * |74LS138         U1       U2             74LS139|
+ * |                                               |
+ * |-|                                           |-|
+ *   |--------------------||---------------------|
+ *
+ * Notes:
+ *       This PCB contains only SOP44 MASKROMS and 2 logic IC's
+ *       Only U5 and U9 are populated
+ *
+ *       glitch on select screen exists on real board.
+ */
 
 ROM_START( drgw2 )
 	ROM_REGION( 0x600000, REGION_CPU1, 0 )
@@ -4774,28 +4785,26 @@ ROM_START( drgw2100j )
 ROM_END
 
 /*
-
-Dragon World 3
-Alta Co./IGS, 1998
-
-Cart for IGS PGM system
-
-Top board of cart contains.....
-8MHz Xtal
-32.768kHz Xtal
-UM6164 (RAM x 2)
-MACH211 CPLD
-IGS022 ASIC
-IGS025 ASIC
-1x PAL
-2x 27C040 EPROMs (main 68k program)
-1x 27C512 EPROM (protection code?)
-1x 32MBit smt MASKROM (T0400)
-
-Bottom board contains.....
-4x 32MBit smt MASKROMs (A0400, A0401, B0400, M0400)
-
-*/
+ * Dragon World 3
+ * Alta Co./IGS, 1998
+ *
+ * Cart for IGS PGM system
+ *
+ * Top board of cart contains.....
+ * 8MHz Xtal
+ * 32.768kHz Xtal
+ * UM6164 (RAM x 2)
+ * MACH211 CPLD
+ * IGS022 ASIC
+ * IGS025 ASIC
+ * 1x PAL
+ * 2x 27C040 EPROMs (main 68k program)
+ * 1x 27C512 EPROM (protection code?)
+ * 1x 32MBit smt MASKROM (T0400)
+ *
+ * Bottom board contains.....
+ * 4x 32MBit smt MASKROMs (A0400, A0401, B0400, M0400)
+ */
 
 ROM_START( drgw3100 )
 	ROM_REGION( 0x600000, REGION_CPU1, 0 )
@@ -4824,20 +4833,16 @@ ROM_START( drgw3100 )
 ROM_END
 
 /*
-
-Dragon World 3 (KOREA 106 Ver.)
-(c)1998 IGS
-
-PGM system
-IGS PCB NO-0189
-IGS PCB NO-0178
-
-
-DW3_V106.U12 [c3f6838b]
-DW3_V106.U13 [28284e22]
-
-
-*/
+ * Dragon World 3 (KOREA 106 Ver.)
+ * (c)1998 IGS
+ *
+ * PGM system
+ * IGS PCB NO-0189
+ * IGS PCB NO-0178
+ *
+ * DW3_V106.U12 [c3f6838b]
+ * DW3_V106.U13 [28284e22]
+ */
 
 ROM_START( drgw3 )
 	ROM_REGION( 0x600000, REGION_CPU1, 0 )
@@ -4873,16 +4878,16 @@ ROM_START( kov )
 	/* CPU2 = Z80, romless, code uploaded by 68k */
 
 	ROM_REGION( 0xc00000, REGION_GFX1, 0 ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) // (BIOS)
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
 	ROM_LOAD( "pgm_t0600.u11",    0x400000, 0x800000, CRC(4acc1ad6) SHA1(0668dbd5e856c2406910c6b7382548b37c631780) )
 
 	ROM_REGION( 0xc00000/5*8, REGION_GFX2, ROMREGION_DISPOSE | ROMREGION_ERASEFF ) /* Region for 32x32 BG Tiles */
 	/* 32x32 Tile Data is put here for easier Decoding */
 
 	ROM_REGION( 0x1c00000, REGION_GFX3, ROMREGION_DISPOSE ) /* Sprite Colour Data */
-	ROM_LOAD( "pgm_a0600.u2",    0x0000000, 0x0800000, CRC(d8167834) SHA1(fa55a99629d03b2ea253392352f70d2c8639a991) ) // FIXED BITS (xxxxxxxx1xxxxxxx)
-	ROM_LOAD( "pgm_a0601.u4",    0x0800000, 0x0800000, CRC(ff7a4373) SHA1(7def9fca7513ad5a117da230bebd2e3c78679041) ) // FIXED BITS (xxxxxxxx1xxxxxxx)
-	ROM_LOAD( "pgm_a0602.u6",    0x1000000, 0x0800000, CRC(e7a32959) SHA1(3d0ed684dc5b269238890836b2ce7ef46aa5265b) ) // FIXED BITS (xxxxxxxx1xxxxxxx)
+	ROM_LOAD( "pgm_a0600.u2",    0x0000000, 0x0800000, CRC(d8167834) SHA1(fa55a99629d03b2ea253392352f70d2c8639a991) ) /* FIXED BITS (xxxxxxxx1xxxxxxx) */
+	ROM_LOAD( "pgm_a0601.u4",    0x0800000, 0x0800000, CRC(ff7a4373) SHA1(7def9fca7513ad5a117da230bebd2e3c78679041) ) /* FIXED BITS (xxxxxxxx1xxxxxxx) */
+	ROM_LOAD( "pgm_a0602.u6",    0x1000000, 0x0800000, CRC(e7a32959) SHA1(3d0ed684dc5b269238890836b2ce7ef46aa5265b) ) /* FIXED BITS (xxxxxxxx1xxxxxxx) */
 	ROM_LOAD( "pgm_a0603.u9",    0x1800000, 0x0400000, CRC(ec31abda) SHA1(ee526655369bae63b0ef0730e9768b765c9950fc) )
 
 	ROM_REGION( 0x1000000, REGION_GFX4, 0 ) /* Sprite Masks + Colour Indexes */
@@ -4890,7 +4895,7 @@ ROM_START( kov )
 	ROM_LOAD( "pgm_b0601.u7",    0x0800000, 0x0400000, CRC(a0bb1c2f) SHA1(0542348c6e27779e0a98de16f04f9c18158f2b28) )
 
 	ROM_REGION( 0x800000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) // (BIOS)
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
 	ROM_LOAD( "pgm_m0600.u3",    0x400000, 0x400000, CRC(3ada4fd6) SHA1(4c87adb25d31cbd41f04fbffe31f7bc37173da76) )
 ROM_END
 
@@ -4902,16 +4907,16 @@ ROM_START( kov115 )
 	/* CPU2 = Z80, romless, code uploaded by 68k */
 
 	ROM_REGION( 0xc00000, REGION_GFX1, 0 ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) // (BIOS)
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
 	ROM_LOAD( "pgm_t0600.u11",    0x400000, 0x800000, CRC(4acc1ad6) SHA1(0668dbd5e856c2406910c6b7382548b37c631780) )
 
 	ROM_REGION( 0xc00000/5*8, REGION_GFX2, ROMREGION_DISPOSE | ROMREGION_ERASEFF ) /* Region for 32x32 BG Tiles */
 	/* 32x32 Tile Data is put here for easier Decoding */
 
 	ROM_REGION( 0x1c00000, REGION_GFX3, ROMREGION_DISPOSE ) /* Sprite Colour Data */
-	ROM_LOAD( "pgm_a0600.u2",    0x0000000, 0x0800000, CRC(d8167834) SHA1(fa55a99629d03b2ea253392352f70d2c8639a991) ) // FIXED BITS (xxxxxxxx1xxxxxxx)
-	ROM_LOAD( "pgm_a0601.u4",    0x0800000, 0x0800000, CRC(ff7a4373) SHA1(7def9fca7513ad5a117da230bebd2e3c78679041) ) // FIXED BITS (xxxxxxxx1xxxxxxx)
-	ROM_LOAD( "pgm_a0602.u6",    0x1000000, 0x0800000, CRC(e7a32959) SHA1(3d0ed684dc5b269238890836b2ce7ef46aa5265b) ) // FIXED BITS (xxxxxxxx1xxxxxxx)
+	ROM_LOAD( "pgm_a0600.u2",    0x0000000, 0x0800000, CRC(d8167834) SHA1(fa55a99629d03b2ea253392352f70d2c8639a991) ) /* FIXED BITS (xxxxxxxx1xxxxxxx) */
+	ROM_LOAD( "pgm_a0601.u4",    0x0800000, 0x0800000, CRC(ff7a4373) SHA1(7def9fca7513ad5a117da230bebd2e3c78679041) ) /* FIXED BITS (xxxxxxxx1xxxxxxx) */
+	ROM_LOAD( "pgm_a0602.u6",    0x1000000, 0x0800000, CRC(e7a32959) SHA1(3d0ed684dc5b269238890836b2ce7ef46aa5265b) ) /* FIXED BITS (xxxxxxxx1xxxxxxx) */
 	ROM_LOAD( "pgm_a0603.u9",    0x1800000, 0x0400000, CRC(ec31abda) SHA1(ee526655369bae63b0ef0730e9768b765c9950fc) )
 
 	ROM_REGION( 0x1000000, REGION_GFX4, 0 ) /* Sprite Masks + Colour Indexes */
@@ -4919,40 +4924,36 @@ ROM_START( kov115 )
 	ROM_LOAD( "pgm_b0601.u7",    0x0800000, 0x0400000, CRC(a0bb1c2f) SHA1(0542348c6e27779e0a98de16f04f9c18158f2b28) )
 
 	ROM_REGION( 0x800000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) // (BIOS)
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
 	ROM_LOAD( "pgm_m0600.u3",    0x400000, 0x400000, CRC(3ada4fd6) SHA1(4c87adb25d31cbd41f04fbffe31f7bc37173da76) )
 ROM_END
 
 /*
-
-Sangoku Senki / Knights of Valour (JPN 100 Ver.)
-(c)1999 ALTA / IGS
-
-PGM system
-IGS PCB NO-0212-1
-IGS PCB NO-0213T
-
-
-SAV111.U10   [d5536107]
-SAV111.U4    [ae2f1b4e]
-SAV111.U5    [5fdd4aa8]
-SAV111.U7    [95eedf0e]
-SAV111.U8    [003cbf49]
-
-T0600.U11
-
-
-A0600.U2
-A0601.U4
-A0602.U6
-A0603.U9
-
-M0600.U3
-
-B0600.U5
-B0601.U7
-
-*/
+ * Sangoku Senki / Knights of Valour (JPN 100 Ver.)
+ * (c)1999 ALTA / IGS
+ *
+ * PGM system
+ * IGS PCB NO-0212-1
+ * IGS PCB NO-0213T
+ *
+ * SAV111.U10   [d5536107]
+ * SAV111.U4    [ae2f1b4e]
+ * SAV111.U5    [5fdd4aa8]
+ * SAV111.U7    [95eedf0e]
+ * SAV111.U8    [003cbf49]
+ *
+ * T0600.U11
+ *
+ * A0600.U2
+ * A0601.U4
+ * A0602.U6
+ * A0603.U9
+ *
+ * M0600.U3
+ *
+ * B0600.U5
+ * B0601.U7
+ */
 
 ROM_START( kov111 )
 	ROM_REGION( 0x600000, REGION_CPU1, 0 ) /* 68000 Code  */
@@ -4966,16 +4967,16 @@ ROM_START( kov111 )
 	/* CPU2 = Z80, romless, code uploaded by 68k */
 
 	ROM_REGION( 0xc00000, REGION_GFX1, 0 ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) // (BIOS)
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
 	ROM_LOAD( "pgm_t0600.u11",    0x400000, 0x800000, CRC(4acc1ad6) SHA1(0668dbd5e856c2406910c6b7382548b37c631780) )
 
 	ROM_REGION( 0xc00000/5*8, REGION_GFX2, ROMREGION_DISPOSE | ROMREGION_ERASEFF ) /* Region for 32x32 BG Tiles */
 	/* 32x32 Tile Data is put here for easier Decoding */
 
 	ROM_REGION( 0x1c00000, REGION_GFX3, ROMREGION_DISPOSE ) /* Sprite Colour Data */
-	ROM_LOAD( "pgm_a0600.u2",    0x0000000, 0x0800000, CRC(d8167834) SHA1(fa55a99629d03b2ea253392352f70d2c8639a991) ) // FIXED BITS (xxxxxxxx1xxxxxxx)
-	ROM_LOAD( "pgm_a0601.u4",    0x0800000, 0x0800000, CRC(ff7a4373) SHA1(7def9fca7513ad5a117da230bebd2e3c78679041) ) // FIXED BITS (xxxxxxxx1xxxxxxx)
-	ROM_LOAD( "pgm_a0602.u6",    0x1000000, 0x0800000, CRC(e7a32959) SHA1(3d0ed684dc5b269238890836b2ce7ef46aa5265b) ) // FIXED BITS (xxxxxxxx1xxxxxxx)
+	ROM_LOAD( "pgm_a0600.u2",    0x0000000, 0x0800000, CRC(d8167834) SHA1(fa55a99629d03b2ea253392352f70d2c8639a991) ) /* FIXED BITS (xxxxxxxx1xxxxxxx) */
+	ROM_LOAD( "pgm_a0601.u4",    0x0800000, 0x0800000, CRC(ff7a4373) SHA1(7def9fca7513ad5a117da230bebd2e3c78679041) ) /* FIXED BITS (xxxxxxxx1xxxxxxx) */
+	ROM_LOAD( "pgm_a0602.u6",    0x1000000, 0x0800000, CRC(e7a32959) SHA1(3d0ed684dc5b269238890836b2ce7ef46aa5265b) ) /* FIXED BITS (xxxxxxxx1xxxxxxx) */
 	ROM_LOAD( "pgm_a0603.u9",    0x1800000, 0x0400000, CRC(ec31abda) SHA1(ee526655369bae63b0ef0730e9768b765c9950fc) )
 
 	ROM_REGION( 0x1000000, REGION_GFX4, 0 ) /* Sprite Masks + Colour Indexes */
@@ -4983,7 +4984,7 @@ ROM_START( kov111 )
 	ROM_LOAD( "pgm_b0601.u7",    0x0800000, 0x0400000, CRC(a0bb1c2f) SHA1(0542348c6e27779e0a98de16f04f9c18158f2b28) )
 
 	ROM_REGION( 0x800000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) // (BIOS)
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
 	ROM_LOAD( "pgm_m0600.u3",    0x400000, 0x400000, CRC(3ada4fd6) SHA1(4c87adb25d31cbd41f04fbffe31f7bc37173da76) )
 ROM_END
 
@@ -4995,16 +4996,16 @@ ROM_START( kovplus )
 	/* CPU2 = Z80, romless, code uploaded by 68k */
 
 	ROM_REGION( 0xc00000, REGION_GFX1, 0 ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) // (BIOS)
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
 	ROM_LOAD( "pgm_t0600.u11",    0x400000, 0x800000, CRC(4acc1ad6) SHA1(0668dbd5e856c2406910c6b7382548b37c631780) )
 
 	ROM_REGION( 0xc00000/5*8, REGION_GFX2, ROMREGION_DISPOSE | ROMREGION_ERASEFF ) /* Region for 32x32 BG Tiles */
 	/* 32x32 Tile Data is put here for easier Decoding */
 
 	ROM_REGION( 0x1c00000, REGION_GFX3, ROMREGION_DISPOSE ) /* Sprite Colour Data */
-	ROM_LOAD( "pgm_a0600.u2",    0x0000000, 0x0800000, CRC(d8167834) SHA1(fa55a99629d03b2ea253392352f70d2c8639a991) ) // FIXED BITS (xxxxxxxx1xxxxxxx)
-	ROM_LOAD( "pgm_a0601.u4",    0x0800000, 0x0800000, CRC(ff7a4373) SHA1(7def9fca7513ad5a117da230bebd2e3c78679041) ) // FIXED BITS (xxxxxxxx1xxxxxxx)
-	ROM_LOAD( "pgm_a0602.u6",    0x1000000, 0x0800000, CRC(e7a32959) SHA1(3d0ed684dc5b269238890836b2ce7ef46aa5265b) ) // FIXED BITS (xxxxxxxx1xxxxxxx)
+	ROM_LOAD( "pgm_a0600.u2",    0x0000000, 0x0800000, CRC(d8167834) SHA1(fa55a99629d03b2ea253392352f70d2c8639a991) ) /* FIXED BITS (xxxxxxxx1xxxxxxx) */
+	ROM_LOAD( "pgm_a0601.u4",    0x0800000, 0x0800000, CRC(ff7a4373) SHA1(7def9fca7513ad5a117da230bebd2e3c78679041) ) /* FIXED BITS (xxxxxxxx1xxxxxxx) */
+	ROM_LOAD( "pgm_a0602.u6",    0x1000000, 0x0800000, CRC(e7a32959) SHA1(3d0ed684dc5b269238890836b2ce7ef46aa5265b) ) /* FIXED BITS (xxxxxxxx1xxxxxxx) */
 	ROM_LOAD( "pgm_a0603.u9",    0x1800000, 0x0400000, CRC(ec31abda) SHA1(ee526655369bae63b0ef0730e9768b765c9950fc) )
 
 	ROM_REGION( 0x1000000, REGION_GFX4, 0 ) /* Sprite Masks + Colour Indexes */
@@ -5012,40 +5013,36 @@ ROM_START( kovplus )
 	ROM_LOAD( "pgm_b0601.u7",    0x0800000, 0x0400000, CRC(a0bb1c2f) SHA1(0542348c6e27779e0a98de16f04f9c18158f2b28) )
 
 	ROM_REGION( 0x800000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) // (BIOS)
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
 	ROM_LOAD( "pgm_m0600.u3",    0x400000, 0x400000, CRC(3ada4fd6) SHA1(4c87adb25d31cbd41f04fbffe31f7bc37173da76) )
 ROM_END
 
 /*
-
-Sangoku Senki Plus / Knights of Valour Plus (Alt 119 Ver.)
-(c)1999 IGS
-
-PGM system
-IGS PCB NO-0222
-IGS PCB NO-0213
-
-
-V119.U2      [29588ef2]
-V119.U3      [6750388f]
-V119.U4      [8200ece6]
-V119.U5      [d4101ffd]
-V119.U6      [71e28f27]
-
-T0600.U11
-
-
-A0600.U2
-A0601.U4
-A0602.U6
-A0603.U9
-
-M0600.U3
-
-B0600.U5
-B0601.U7
-
-*/
+ * Sangoku Senki Plus / Knights of Valour Plus (Alt 119 Ver.)
+ * (c)1999 IGS
+ *
+ * PGM system
+ * IGS PCB NO-0222
+ * IGS PCB NO-0213
+ *
+ * V119.U2      [29588ef2]
+ * V119.U3      [6750388f]
+ * V119.U4      [8200ece6]
+ * V119.U5      [d4101ffd]
+ * V119.U6      [71e28f27]
+ *
+ * T0600.U11
+ *
+ * A0600.U2
+ * A0601.U4
+ * A0602.U6
+ * A0603.U9
+ *
+ * M0600.U3
+ *
+ * B0600.U5
+ * B0601.U7
+ */
 
 ROM_START( kovplusa )
 	ROM_REGION( 0x600000, REGION_CPU1, 0 ) /* 68000 Code */
@@ -5059,16 +5056,16 @@ ROM_START( kovplusa )
 	/* CPU2 = Z80, romless, code uploaded by 68k */
 
 	ROM_REGION( 0xc00000, REGION_GFX1, 0 ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) // (BIOS)
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
 	ROM_LOAD( "pgm_t0600.u11",    0x400000, 0x800000, CRC(4acc1ad6) SHA1(0668dbd5e856c2406910c6b7382548b37c631780) )
 
 	ROM_REGION( 0xc00000/5*8, REGION_GFX2, ROMREGION_DISPOSE | ROMREGION_ERASEFF ) /* Region for 32x32 BG Tiles */
 	/* 32x32 Tile Data is put here for easier Decoding */
 
 	ROM_REGION( 0x1c00000, REGION_GFX3, ROMREGION_DISPOSE ) /* Sprite Colour Data */
-	ROM_LOAD( "pgm_a0600.u2",    0x0000000, 0x0800000, CRC(d8167834) SHA1(fa55a99629d03b2ea253392352f70d2c8639a991) ) // FIXED BITS (xxxxxxxx1xxxxxxx)
-	ROM_LOAD( "pgm_a0601.u4",    0x0800000, 0x0800000, CRC(ff7a4373) SHA1(7def9fca7513ad5a117da230bebd2e3c78679041) ) // FIXED BITS (xxxxxxxx1xxxxxxx)
-	ROM_LOAD( "pgm_a0602.u6",    0x1000000, 0x0800000, CRC(e7a32959) SHA1(3d0ed684dc5b269238890836b2ce7ef46aa5265b) ) // FIXED BITS (xxxxxxxx1xxxxxxx)
+	ROM_LOAD( "pgm_a0600.u2",    0x0000000, 0x0800000, CRC(d8167834) SHA1(fa55a99629d03b2ea253392352f70d2c8639a991) ) /* FIXED BITS (xxxxxxxx1xxxxxxx) */
+	ROM_LOAD( "pgm_a0601.u4",    0x0800000, 0x0800000, CRC(ff7a4373) SHA1(7def9fca7513ad5a117da230bebd2e3c78679041) ) /* FIXED BITS (xxxxxxxx1xxxxxxx) */
+	ROM_LOAD( "pgm_a0602.u6",    0x1000000, 0x0800000, CRC(e7a32959) SHA1(3d0ed684dc5b269238890836b2ce7ef46aa5265b) ) /* FIXED BITS (xxxxxxxx1xxxxxxx) */
 	ROM_LOAD( "pgm_a0603.u9",    0x1800000, 0x0400000, CRC(ec31abda) SHA1(ee526655369bae63b0ef0730e9768b765c9950fc) )
 
 	ROM_REGION( 0x1000000, REGION_GFX4, 0 ) /* Sprite Masks + Colour Indexes */
@@ -5076,7 +5073,7 @@ ROM_START( kovplusa )
 	ROM_LOAD( "pgm_b0601.u7",    0x0800000, 0x0400000, CRC(a0bb1c2f) SHA1(0542348c6e27779e0a98de16f04f9c18158f2b28) )
 
 	ROM_REGION( 0x800000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) // (BIOS)
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
 	ROM_LOAD( "pgm_m0600.u3",    0x400000, 0x400000, CRC(3ada4fd6) SHA1(4c87adb25d31cbd41f04fbffe31f7bc37173da76) )
 ROM_END
 
@@ -5121,7 +5118,7 @@ ROM_START( photoy2k )
 	/* CPU2 = Z80, romless, code uploaded by 68k */
 
 	ROM_REGION( 0x480000, REGION_GFX1, 0 ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) // (BIOS)
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
 	ROM_LOAD( "pgm_t0700.u11",    0x400000, 0x080000, CRC(93943b4d) SHA1(3b439903853727d45d62c781af6073024eb3c5a3) )
 
 	ROM_REGION( 0x480000/5*8, REGION_GFX2, ROMREGION_DISPOSE | ROMREGION_ERASEFF ) /* Region for 32x32 BG Tiles */
@@ -5137,7 +5134,7 @@ ROM_START( photoy2k )
 	ROM_LOAD( "photo_y2k_cg_v101_u6.u6", 0x0800000, 0x0020000, CRC(da02ec3e) SHA1(7ee21d748c9b932f53e790a9040167f904fecefc) )
 
 	ROM_REGION( 0x480000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) // (BIOS)
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
 	ROM_LOAD( "pgm_m0700.u5",    0x400000, 0x080000, CRC(acc7afce) SHA1(ac2d344ebac336f0f363bb045dd8ea4e83d1fb50) )
 ROM_END
 
@@ -5149,7 +5146,7 @@ ROM_START( photoy2k104 )
 	/* CPU2 = Z80, romless, code uploaded by 68k */
 
 	ROM_REGION( 0x480000, REGION_GFX1, 0 ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) // (BIOS)
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
 	ROM_LOAD( "pgm_t0700.u11",    0x400000, 0x080000, CRC(93943b4d) SHA1(3b439903853727d45d62c781af6073024eb3c5a3) )
 
 	ROM_REGION( 0x480000/5*8, REGION_GFX2, ROMREGION_DISPOSE | ROMREGION_ERASEFF ) /* Region for 32x32 BG Tiles */
@@ -5165,39 +5162,35 @@ ROM_START( photoy2k104 )
 	ROM_LOAD( "photo_y2k_cg_v101_u6.u6", 0x0800000, 0x0020000, CRC(da02ec3e) SHA1(7ee21d748c9b932f53e790a9040167f904fecefc) )
 
 	ROM_REGION( 0x480000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) // (BIOS)
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
 	ROM_LOAD( "pgm_m0700.u5",    0x400000, 0x080000, CRC(acc7afce) SHA1(ac2d344ebac336f0f363bb045dd8ea4e83d1fb50) )
 ROM_END
 
 /*
-
-Real and Fake / Photo Y2K (JPN 102 Ver.)
-(c)1999 ALTA / IGS
-
-PGM system
-IGS PCB NO-0220
-IGS PCB NO-0221
-
-
-V102.U4      [a65eda9f]
-V102.U5      [9201621b]
-V102.U6      [b9ca5504]
-V102.U8      [3be22b8f]
-
-T0700.U11
-
-
-A0700.U2
-A0701.U4
-
-SP_V102.U5
-
-B0700.U7
-
-CG_V101.U3
-CG_V101.U6
-
-*/
+ * Real and Fake / Photo Y2K (JPN 102 Ver.)
+ * (c)1999 ALTA / IGS
+ *
+ * PGM system
+ * IGS PCB NO-0220
+ * IGS PCB NO-0221
+ *
+ * V102.U4      [a65eda9f]
+ * V102.U5      [9201621b]
+ * V102.U6      [b9ca5504]
+ * V102.U8      [3be22b8f]
+ *
+ * T0700.U11
+ *
+ * A0700.U2
+ * A0701.U4
+ *
+ * SP_V102.U5
+ *
+ * B0700.U7
+ *
+ * CG_V101.U3
+ * CG_V101.U6
+ */
 
 ROM_START( photoy2k102j )
 	ROM_REGION( 0x600000, REGION_CPU1, 0 ) /* 68000 Code */
@@ -5210,7 +5203,7 @@ ROM_START( photoy2k102j )
 	/* CPU2 = Z80, romless, code uploaded by 68k */
 
 	ROM_REGION( 0x480000, REGION_GFX1, 0 ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) // (BIOS)
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
 	ROM_LOAD( "pgm_t0700.u11",    0x400000, 0x080000, CRC(93943b4d) SHA1(3b439903853727d45d62c781af6073024eb3c5a3) )
 
 	ROM_REGION( 0x480000/5*8, REGION_GFX2, ROMREGION_DISPOSE | ROMREGION_ERASEFF ) /* Region for 32x32 BG Tiles */
@@ -5226,78 +5219,73 @@ ROM_START( photoy2k102j )
 	ROM_LOAD( "photo_y2k_cg_v101_u6.u6", 0x0800000, 0x0020000, CRC(da02ec3e) SHA1(7ee21d748c9b932f53e790a9040167f904fecefc) )
 
 	ROM_REGION( 0x480000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) // (BIOS)
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
 	ROM_LOAD( "photo_y2k_sp_v102_u5.u5",    0x400000, 0x080000, CRC(acc7afce) SHA1(ac2d344ebac336f0f363bb045dd8ea4e83d1fb50) )
 ROM_END
 
 /*
-
-The Killing Blade (English / World Version)
-IGS, 1998
-
-This is a cart for the IGS PGM system.
-
-
-PCB Layout
-----------
-
-IGS PCB NO-0179
-|-----------------------------------------------|
-|                      8MHz  |--------|         |
-|            32.768kHz|----| |        |T0300.U14|
-|6164  6164           |IGS | | IGS025 |         |
-|                     |022 | |        |         |
-|*                    |----| |--------|         |
-|                                               |
-|           U2     U3     U4     U5     U6      |
-| PAL   PAL                                PAL  |
-|                                               |
-|-|                                           |-|
-  |--------------------||---------------------|
-Notes:
-      IGS022       - Custom IGS IC (QFP100)
-      IGS025       - Custom IGS IC (PLCC68, labelled "ENGLISH")
-      T0300.U14    - 32MBit MaskROM (SOP44, labelled "T0300")
-      6164         - x2, 8K x8 SRAM (SOJ28)
-      U2           - 27C512 512KBit EPROM (DIP28, labelled "KB U2 V104")
-      U3           - 27C4000 4MBit EPROM (DIP32, labelled "KB U3 V104")
-      U4           - 27C4000 4MBit EPROM (DIP32, labelled "KB U4 V104")
-      U5           - 27C4000 4MBit EPROM (DIP32, labelled "KB U5 V104")
-      U6           - 27C4000 4MBit EPROM (DIP32, labelled "KB U6 V104")
-      PALs         - x3, labelled "DH U8", "DH U1", "DH U7"
-      *            - Unpopulated position for DIP42 EPROM/MASKROM (labelled "P0300")
-
-
-IGS PCB NO-0178
-|-----------------------------------------------|
-| U9    U10   U11    U12     U13     U14     U15|
-|                                               |
-|                                               |
-|                                               |
-| U1    U2                         74LS138      |
-|                                  74LS139      |
-|             U3     U4      U5              U8 |
-|                                               |
-|                                               |
-|-|                                           |-|
-  |--------------------||---------------------|
-
-Notes:
-      U1           - 32MBit MASKROM (SOP44, labelled "M0300")
-      U2           - 32MBit MASKROM (SOP44, labelled "A0307")
-      U3           - 16MBit MASKROM (DIP42, labelled "A0302")
-      U4           - 16MBit MASKROM (DIP42, labelled "A0304")
-      U5           - 16MBit MASKROM (DIP42, labelled "A0305")
-      U8           - 16MBit MASKROM (DIP42, labelled "B0301")
-      U9           - 32MBit MASKROM (SOP44, labelled "A0300")
-      U10          - 32MBit MASKROM (SOP44, labelled "A0301")
-      U11          - 32MBit MASKROM (SOP44, labelled "A0303")
-      U12          - 32MBit MASKROM (SOP44, labelled "A0306")
-      U13          - 32MBit MASKROM (SOP44, labelled "B0300")
-      U14          - 32MBit MASKROM (SOP44, labelled "B0302")
-      U15          - 32MBit MASKROM (SOP44, labelled "B0303")
-
-*/
+ * The Killing Blade (English / World Version)
+ * IGS, 1998
+ *
+ * This is a cart for the IGS PGM system.
+ *
+ * PCB Layout
+ *
+ * IGS PCB NO-0179
+ * |-----------------------------------------------|
+ * |                      8MHz  |--------|         |
+ * |            32.768kHz|----| |        |T0300.U14|
+ * |6164  6164           |IGS | | IGS025 |         |
+ * |                     |022 | |        |         |
+ * |*                    |----| |--------|         |
+ * |                                               |
+ * |           U2     U3     U4     U5     U6      |
+ * | PAL   PAL                                PAL  |
+ * |                                               |
+ * |-|                                           |-|
+ *   |--------------------||---------------------|
+ * Notes:
+ *       IGS022       - Custom IGS IC (QFP100)
+ *       IGS025       - Custom IGS IC (PLCC68, labelled "ENGLISH")
+ *       T0300.U14    - 32MBit MaskROM (SOP44, labelled "T0300")
+ *       6164         - x2, 8K x8 SRAM (SOJ28)
+ *       U2           - 27C512 512KBit EPROM (DIP28, labelled "KB U2 V104")
+ *       U3           - 27C4000 4MBit EPROM (DIP32, labelled "KB U3 V104")
+ *       U4           - 27C4000 4MBit EPROM (DIP32, labelled "KB U4 V104")
+ *       U5           - 27C4000 4MBit EPROM (DIP32, labelled "KB U5 V104")
+ *       U6           - 27C4000 4MBit EPROM (DIP32, labelled "KB U6 V104")
+ *       PALs         - x3, labelled "DH U8", "DH U1", "DH U7"
+ *       *            - Unpopulated position for DIP42 EPROM/MASKROM (labelled "P0300")
+ *
+ * IGS PCB NO-0178
+ * |-----------------------------------------------|
+ * | U9    U10   U11    U12     U13     U14     U15|
+ * |                                               |
+ * |                                               |
+ * |                                               |
+ * | U1    U2                         74LS138      |
+ * |                                  74LS139      |
+ * |             U3     U4      U5              U8 |
+ * |                                               |
+ * |                                               |
+ * |-|                                           |-|
+ *   |--------------------||---------------------|
+ *
+ * Notes:
+ *       U1           - 32MBit MASKROM (SOP44, labelled "M0300")
+ *       U2           - 32MBit MASKROM (SOP44, labelled "A0307")
+ *       U3           - 16MBit MASKROM (DIP42, labelled "A0302")
+ *       U4           - 16MBit MASKROM (DIP42, labelled "A0304")
+ *       U5           - 16MBit MASKROM (DIP42, labelled "A0305")
+ *       U8           - 16MBit MASKROM (DIP42, labelled "B0301")
+ *       U9           - 32MBit MASKROM (SOP44, labelled "A0300")
+ *       U10          - 32MBit MASKROM (SOP44, labelled "A0301")
+ *       U11          - 32MBit MASKROM (SOP44, labelled "A0303")
+ *       U12          - 32MBit MASKROM (SOP44, labelled "A0306")
+ *       U13          - 32MBit MASKROM (SOP44, labelled "B0300")
+ *       U14          - 32MBit MASKROM (SOP44, labelled "B0302")
+ *       U15          - 32MBit MASKROM (SOP44, labelled "B0303")
+ */
 
 ROM_START( killbld )
 	ROM_REGION( 0x600000, REGION_CPU1, 0 ) /* 68000 Code */
@@ -5310,7 +5298,7 @@ ROM_START( killbld )
 	ROM_LOAD16_WORD_SWAP( "kb_u2_v109.u2", 0x000000, 0x010000,  CRC(de3eae63) SHA1(03af767ef764055bda528b5cc6a24b9e1218cca8) )
 
 	ROM_REGION( 0x800000, REGION_GFX1, 0 ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) // (BIOS)
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
 	ROM_LOAD( "pgm_t0300.u14",    0x400000, 0x400000, CRC(0922f7d9) SHA1(4302b4b7369e13f315fad14f7d6cad1321101d24) )
 
 	ROM_REGION( 0x800000/5*8, REGION_GFX2, ROMREGION_DISPOSE | ROMREGION_ERASEFF ) /* Region for 32x32 BG Tiles */
@@ -5322,18 +5310,20 @@ ROM_START( killbld )
 	ROM_LOAD( "pgm_a0303.u11",  0x0800000, 0x0400000,  CRC(33f5cc69) SHA1(9cacd5058d4bb25b77f71658bbbbd4b38d0a6b6a) )
 	ROM_LOAD( "pgm_a0306.u12",  0x0c00000, 0x0400000,  CRC(cc018a8e) SHA1(37752d46f238fb57c0ab5a4f96b1e013f2077347) )
 	ROM_LOAD( "pgm_a0307.u2",   0x1000000, 0x0400000,  CRC(bc772e39) SHA1(079cc42a190cb916f02b59bca8fa90e524acefe9) )
-//  ROM_LOAD( "a0302.u3",   0x1400000, 0x0200000,  CRC(a4810e38) SHA1(c31fe641feab2c93795fc35bf71d4f37af1056d4) ) // from lord of gun! unused..
-//  ROM_LOAD( "a0304.u4",   0x1600000, 0x0200000,  CRC(3096de1c) SHA1(d010990d21cfda9cb8ab5b4bc0e329c23b7719f5) ) // from lord of gun! unused..
-//  ROM_LOAD( "a0305.u5",   0x1800000, 0x0200000,  CRC(2234531e) SHA1(58a82e31a1c0c1a4dd026576319f4e7ecffd140e) ) // from lord of gun! unused..
+/*
+ * ROM_LOAD( "a0302.u3",   0x1400000, 0x0200000,  CRC(a4810e38) SHA1(c31fe641feab2c93795fc35bf71d4f37af1056d4) ) // from lord of gun! unused..
+ * ROM_LOAD( "a0304.u4",   0x1600000, 0x0200000,  CRC(3096de1c) SHA1(d010990d21cfda9cb8ab5b4bc0e329c23b7719f5) ) // from lord of gun! unused..
+ * ROM_LOAD( "a0305.u5",   0x1800000, 0x0200000,  CRC(2234531e) SHA1(58a82e31a1c0c1a4dd026576319f4e7ecffd140e) ) // from lord of gun! unused..
+ */
 
 	ROM_REGION( 0x1000000, REGION_GFX4, 0 ) /* Sprite Masks + Colour Indexes */
 	ROM_LOAD( "pgm_b0300.u13",    0x0000000, 0x0400000, CRC(7f876981) SHA1(43555a200929ad5ecc42137fc9aeb42dc4f50d20) )
 	ROM_LOAD( "pgm_b0302.u14",    0x0400000, 0x0400000, CRC(eea9c502) SHA1(04b3972c7111ea59a3cceab6ad124080c4ce3520) )
 	ROM_LOAD( "pgm_b0303.u15",    0x0800000, 0x0200000, CRC(77a9652e) SHA1(2342f643d37945fbda224a5034c013796e5134ca) )
-//  ROM_LOAD( "b0301.u8",     0x0a00000, 0x0200000, CRC(400abe33) SHA1(20de1eb626424ea41bd55eb3cecd6b50be744ee0) ) // from lord of gun! unused..
+/* ROM_LOAD( "b0301.u8",     0x0a00000, 0x0200000, CRC(400abe33) SHA1(20de1eb626424ea41bd55eb3cecd6b50be744ee0) ) // from lord of gun! unused.. */
 
 	ROM_REGION( 0x800000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) // (BIOS)
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
 	ROM_LOAD( "pgm_m0300.u1",     0x400000, 0x400000, CRC(93159695) SHA1(50c5976c9b681bd3d1ebefa3bfa9fe6e72dcb96f) )
 ROM_END
 
@@ -5351,7 +5341,7 @@ ROM_START( killbld104 )
 	ROM_LOAD16_WORD_SWAP( "kb_u2_v104.u2", 0x000000, 0x010000,  CRC(c970f6d5) SHA1(399fc6f80262784c566363c847dc3fdc4fb37494) )
 
 	ROM_REGION( 0x800000, REGION_GFX1, 0 ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) // (BIOS)
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
 	ROM_LOAD( "pgm_t0300.u14",    0x400000, 0x400000, CRC(0922f7d9) SHA1(4302b4b7369e13f315fad14f7d6cad1321101d24) )
 
 	ROM_REGION( 0x800000/5*8, REGION_GFX2, ROMREGION_DISPOSE | ROMREGION_ERASEFF ) /* Region for 32x32 BG Tiles */
@@ -5363,18 +5353,20 @@ ROM_START( killbld104 )
 	ROM_LOAD( "pgm_a0303.u11",  0x0800000, 0x0400000,  CRC(33f5cc69) SHA1(9cacd5058d4bb25b77f71658bbbbd4b38d0a6b6a) )
 	ROM_LOAD( "pgm_a0306.u12",  0x0c00000, 0x0400000,  CRC(cc018a8e) SHA1(37752d46f238fb57c0ab5a4f96b1e013f2077347) )
 	ROM_LOAD( "pgm_a0307.u2",   0x1000000, 0x0400000,  CRC(bc772e39) SHA1(079cc42a190cb916f02b59bca8fa90e524acefe9) )
-//  ROM_LOAD( "a0302.u3",   0x1400000, 0x0200000,  CRC(a4810e38) SHA1(c31fe641feab2c93795fc35bf71d4f37af1056d4) ) // from lord of gun! unused..
-//  ROM_LOAD( "a0304.u4",   0x1600000, 0x0200000,  CRC(3096de1c) SHA1(d010990d21cfda9cb8ab5b4bc0e329c23b7719f5) ) // from lord of gun! unused..
-//  ROM_LOAD( "a0305.u5",   0x1800000, 0x0200000,  CRC(2234531e) SHA1(58a82e31a1c0c1a4dd026576319f4e7ecffd140e) ) // from lord of gun! unused..
+/*
+ * ROM_LOAD( "a0302.u3",   0x1400000, 0x0200000,  CRC(a4810e38) SHA1(c31fe641feab2c93795fc35bf71d4f37af1056d4) ) // from lord of gun! unused..
+ * ROM_LOAD( "a0304.u4",   0x1600000, 0x0200000,  CRC(3096de1c) SHA1(d010990d21cfda9cb8ab5b4bc0e329c23b7719f5) ) // from lord of gun! unused..
+ * ROM_LOAD( "a0305.u5",   0x1800000, 0x0200000,  CRC(2234531e) SHA1(58a82e31a1c0c1a4dd026576319f4e7ecffd140e) ) // from lord of gun! unused..
+ */
 
 	ROM_REGION( 0x1000000, REGION_GFX4, 0 ) /* Sprite Masks + Colour Indexes */
 	ROM_LOAD( "pgm_b0300.u13",    0x0000000, 0x0400000, CRC(7f876981) SHA1(43555a200929ad5ecc42137fc9aeb42dc4f50d20) )
 	ROM_LOAD( "pgm_b0302.u14",    0x0400000, 0x0400000, CRC(eea9c502) SHA1(04b3972c7111ea59a3cceab6ad124080c4ce3520) )
 	ROM_LOAD( "pgm_b0303.u15",    0x0800000, 0x0200000, CRC(77a9652e) SHA1(2342f643d37945fbda224a5034c013796e5134ca) )
-//  ROM_LOAD( "b0301.u8",     0x0a00000, 0x0200000, CRC(400abe33) SHA1(20de1eb626424ea41bd55eb3cecd6b50be744ee0) ) // from lord of gun! unused..
+/* ROM_LOAD( "b0301.u8",     0x0a00000, 0x0200000, CRC(400abe33) SHA1(20de1eb626424ea41bd55eb3cecd6b50be744ee0) ) // from lord of gun! unused.. */
 
 	ROM_REGION( 0x800000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) // (BIOS)
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
 	ROM_LOAD( "pgm_m0300.u1",     0x400000, 0x400000, CRC(93159695) SHA1(50c5976c9b681bd3d1ebefa3bfa9fe6e72dcb96f) )
 ROM_END
 
@@ -5388,10 +5380,10 @@ ROM_START( puzlstar )
 
 	ROM_REGION( 0x4000, REGION_CPU3, ROMREGION_ERASEFF ) /* ARM protection ASIC - internal rom */
 	/* this has no external rom so the internal rom probably can't be dumped */
-//  ROM_LOAD( "puzlstar_igs027a.bin", 0x000000, 0x04000, NO_DUMP )
+/* ROM_LOAD( "puzlstar_igs027a.bin", 0x000000, 0x04000, NO_DUMP ) */
 
 	ROM_REGION( 0xc00000, REGION_GFX1, 0 ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) // (BIOS)
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
 	ROM_LOAD( "pgm_t0800.u5",    0x400000, 0x200000, CRC(f9d84e59) SHA1(80ec77025ac5bf355b1a60f2a678dd4c56071f6b) )
 
 	ROM_REGION( 0xc00000/5*8, REGION_GFX2, ROMREGION_DISPOSE | ROMREGION_ERASEFF ) /* Region for 32x32 BG Tiles */
@@ -5404,7 +5396,7 @@ ROM_START( puzlstar )
 	ROM_LOAD( "pgm_b0800.u3",    0x0000000, 0x0200000, CRC(52e7bef5) SHA1(a678251b7e46a1016d0afc1d8d5c9928008ad5b1) )
 
 	ROM_REGION( 0x800000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) // (BIOS)
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
 	ROM_LOAD( "pgm_m0800.u2",    0x400000, 0x400000,  CRC(e1a46541) SHA1(6fe9de5700d8638374734d80551dcedb62975140) )
 ROM_END
 
@@ -5418,10 +5410,10 @@ ROM_START( puzlstara )
 
 	ROM_REGION( 0x4000, REGION_CPU3, ROMREGION_ERASEFF ) /* ARM protection ASIC - internal rom */
 	/* this has no external rom so the internal rom probably can't be dumped */
-//  ROM_LOAD( "puzlstar_igs027a.bin", 0x000000, 0x04000, NO_DUMP )
+/* ROM_LOAD( "puzlstar_igs027a.bin", 0x000000, 0x04000, NO_DUMP ) */
 
 	ROM_REGION( 0xc00000, REGION_GFX1, 0 ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) // (BIOS)
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
 	ROM_LOAD( "pgm_t0800.u5",    0x400000, 0x200000, CRC(f9d84e59) SHA1(80ec77025ac5bf355b1a60f2a678dd4c56071f6b) )
 
 	ROM_REGION( 0xc00000/5*8, REGION_GFX2, ROMREGION_DISPOSE | ROMREGION_ERASEFF ) /* Region for 32x32 BG Tiles */
@@ -5434,65 +5426,61 @@ ROM_START( puzlstara )
 	ROM_LOAD( "pgm_b0800.u3",    0x0000000, 0x0200000, CRC(52e7bef5) SHA1(a678251b7e46a1016d0afc1d8d5c9928008ad5b1) )
 
 	ROM_REGION( 0x800000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) // (BIOS)
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
 	ROM_LOAD( "pgm_m0800.u2",    0x400000, 0x400000,  CRC(e1a46541) SHA1(6fe9de5700d8638374734d80551dcedb62975140) )
 ROM_END
 
 
 /*
-
-Oriental Legend Super
-IGS, 1998
-
-This is a cart for the IGS PGM system.
-
-PCB Layout
-----------
-IGS PCB NO-0191-1
-|-----------------------------------------------|
-|6264                 8MHz|--------|            |
-|6264                     |        |   T0500.U18|
-|                         | IGS025 |            |
-|                 |-----| |        |   T0501.U19|
-|                 | IGS | |--------|            |
-|                 | 028 |                       |
-|        *1       |-----|           V101.U1     |
-|              V101.U2   V101.U4  PAL      PAL  |
-|  V101.U6          V101.U3   V101.U5           |
-|-|                                           |-|
-  |--------------------||---------------------|
-Notes:
-      IGS028       - Custom IGS IC (QFP100)
-      IGS025       - Custom IGS IC (PLCC68, labelled "KOREA")
-      T0500.U18    - 32MBit MaskROM (SOP44)
-      T0501.U19    - 16MBit MaskROM (SOP44)
-      V101.U1      - MX27C4096 4MBit EPROM (DIP40)
-      V101.U2/3/4/5- MX27C4000 4MBit EPROM (DIP32)
-      PALs         - x2, labelled "CW-2 U8", "CW-2 U7"
-      6264         - 8K x8 SRAM
-      *1           - Unpopulated position for SOP44 MASKROM labelled "P0500"
-
-
-IGS PCB NO-0135
-|-----------------------------------------------|
-|A0504.U11        A0506.U13     B0502.U15       |
-|         A0505.U12         U14        B0503.U16|
-|                                               |
-|A0500.U5                       B0500.U9        |
-|         A0501.U6       A0503.U8      B0501.U10|
-|                 A0502.U7                      |
-|                                               |
-|74LS138          M0500.U1               74LS139|
-|                           U2                  |
-|-|                                           |-|
-  |--------------------||---------------------|
-
-Notes:
-      This PCB contains only SOP44 MaskROMS and 2 logic IC's
-      U2 and U14 are not populated.
-      All are 32MBit except M0500 which is 16MBit.
-
-*/
+ * Oriental Legend Super
+ * IGS, 1998
+ *
+ * This is a cart for the IGS PGM system.
+ *
+ * PCB Layout
+ * IGS PCB NO-0191-1
+ * |-----------------------------------------------|
+ * |6264                 8MHz|--------|            |
+ * |6264                     |        |   T0500.U18|
+ * |                         | IGS025 |            |
+ * |                 |-----| |        |   T0501.U19|
+ * |                 | IGS | |--------|            |
+ * |                 | 028 |                       |
+ * |        *1       |-----|           V101.U1     |
+ * |              V101.U2   V101.U4  PAL      PAL  |
+ * |  V101.U6          V101.U3   V101.U5           |
+ * |-|                                           |-|
+ *   |--------------------||---------------------|
+ * Notes:
+ *       IGS028       - Custom IGS IC (QFP100)
+ *       IGS025       - Custom IGS IC (PLCC68, labelled "KOREA")
+ *       T0500.U18    - 32MBit MaskROM (SOP44)
+ *       T0501.U19    - 16MBit MaskROM (SOP44)
+ *       V101.U1      - MX27C4096 4MBit EPROM (DIP40)
+ *       V101.U2/3/4/5- MX27C4000 4MBit EPROM (DIP32)
+ *       PALs         - x2, labelled "CW-2 U8", "CW-2 U7"
+ *       6264         - 8K x8 SRAM
+ *       *1           - Unpopulated position for SOP44 MASKROM labelled "P0500"
+ *
+ * IGS PCB NO-0135
+ * |-----------------------------------------------|
+ * |A0504.U11        A0506.U13     B0502.U15       |
+ * |         A0505.U12         U14        B0503.U16|
+ * |                                               |
+ * |A0500.U5                       B0500.U9        |
+ * |         A0501.U6       A0503.U8      B0501.U10|
+ * |                 A0502.U7                      |
+ * |                                               |
+ * |74LS138          M0500.U1               74LS139|
+ * |                           U2                  |
+ * |-|                                           |-|
+ *   |--------------------||---------------------|
+ *
+ * Notes:
+ *       This PCB contains only SOP44 MaskROMS and 2 logic IC's
+ *       U2 and U14 are not populated.
+ *       All are 32MBit except M0500 which is 16MBit.
+ */
 
 ROM_START( olds )
 	ROM_REGION( 0x600000, REGION_CPU1, 0 ) /* 68000 Code  */
@@ -5513,7 +5501,7 @@ ROM_START( olds )
 
 
 	ROM_REGION( 0xc00000, REGION_GFX1,  ROMREGION_DISPOSE ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) // (BIOS)
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
 	ROM_LOAD( "pgm_t0500.u18",    0x400000, 0x400000, CRC(d881726c) SHA1(a82517e665996f7b7017c940f1fcf016fccb65c2) )
 	ROM_LOAD( "pgm_t0501.u19",    0x800000, 0x200000, CRC(d2106864) SHA1(65d827135b87d82196433aea3279608ee263feca) )
 
@@ -5537,7 +5525,7 @@ ROM_START( olds )
 
 
 	ROM_REGION( 0x600000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) // (BIOS)
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
 	ROM_LOAD( "pgm_m0500.u1",    0x400000, 0x200000, CRC(37928cdd) SHA1(e80498cabc2a6a54d4f3ebcb097d4b3fad96fe55) )
 ROM_END
 
@@ -5560,7 +5548,7 @@ ROM_START( olds100 )
 	ROM_LOAD( "sp_v100_u6.u6", 0x000000, 0x010000,  CRC(e7613dda) SHA1(0d7c043b90e2f9a36a45066f22e3e305dc716676) )
 
 	ROM_REGION( 0xc00000, REGION_GFX1,  ROMREGION_DISPOSE ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) // (BIOS)
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
 	ROM_LOAD( "pgm_t0500.u18",    0x400000, 0x400000, CRC(d881726c) SHA1(a82517e665996f7b7017c940f1fcf016fccb65c2) )
 	ROM_LOAD( "pgm_t0501.u19",    0x800000, 0x200000, CRC(d2106864) SHA1(65d827135b87d82196433aea3279608ee263feca) )
 
@@ -5583,7 +5571,7 @@ ROM_START( olds100 )
 	ROM_LOAD( "pgm_b0503.u16",    0x0c00000, 0x400000, CRC(e41d98e4) SHA1(f80b27fcee81762993e09bf1b3cad6e85274760c) )
 
 	ROM_REGION( 0x600000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) // (BIOS)
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
 	ROM_LOAD( "pgm_m0500.u1",    0x400000, 0x200000, CRC(37928cdd) SHA1(e80498cabc2a6a54d4f3ebcb097d4b3fad96fe55) )
 ROM_END
 
@@ -5602,10 +5590,10 @@ ROM_START( olds100a )
 
 	ROM_REGION( 0x4000, REGION_USER2, ROMREGION_ERASEFF ) /* its a dump of the shared protection rom/ram from pcb. */
 	ROM_LOAD( "ram_dump", 0x000000, 0x04000, CRC(280cfb4e) SHA1(cd2bdcaa21347952c2bf38b105a204d327fde39e) )
-//	ROM_LOAD16_WORD_SWAP( "ram_dump", 0x000000, 0x200000, CRC(e7b26aea) SHA1(17d101f760d790619ce4858984787b494bdbbc8a) )
+/* ROM_LOAD16_WORD_SWAP( "ram_dump", 0x000000, 0x200000, CRC(e7b26aea) SHA1(17d101f760d790619ce4858984787b494bdbbc8a) ) */
 
 	ROM_REGION( 0xc00000, REGION_GFX1,  ROMREGION_DISPOSE ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) // (BIOS)
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
 	ROM_LOAD( "pgm_t0500.u18",    0x400000, 0x400000, CRC(d881726c) SHA1(a82517e665996f7b7017c940f1fcf016fccb65c2) )
 	ROM_LOAD( "pgm_t0501.u19",    0x800000, 0x200000, CRC(d2106864) SHA1(65d827135b87d82196433aea3279608ee263feca) )
 
@@ -5628,7 +5616,7 @@ ROM_START( olds100a )
 	ROM_LOAD( "pgm_b0503.u16",    0x0c00000, 0x400000, CRC(e41d98e4) SHA1(f80b27fcee81762993e09bf1b3cad6e85274760c) )
 
 	ROM_REGION( 0x600000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) // (BIOS)
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
 	ROM_LOAD( "pgm_m0500.u1",    0x400000, 0x200000, CRC(37928cdd) SHA1(e80498cabc2a6a54d4f3ebcb097d4b3fad96fe55) )
 ROM_END
 
@@ -5640,7 +5628,7 @@ ROM_START( olds103t )
 	/* CPU2 = Z80, romless, code uploaded by 68k */
 	
 	ROM_REGION( 0xc00000, REGION_GFX1,  ROMREGION_DISPOSE ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) // (BIOS)
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
 	ROM_LOAD( "pgm_t0500.u18",    0x400000, 0x400000, CRC(d881726c) SHA1(a82517e665996f7b7017c940f1fcf016fccb65c2) )
 	ROM_LOAD( "pgm_t0501.u19",    0x800000, 0x200000, CRC(d2106864) SHA1(65d827135b87d82196433aea3279608ee263feca) )
 	
@@ -5663,7 +5651,7 @@ ROM_START( olds103t )
 	ROM_LOAD( "pgm_b0503.u16",    0x0c00000, 0x400000, CRC(e41d98e4) SHA1(f80b27fcee81762993e09bf1b3cad6e85274760c) )
 
 	ROM_REGION( 0x1000000,  REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) // (BIOS)
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
 	ROM_LOAD( "pgm_m0500.u1",    0x400000, 0x200000, CRC(37928cdd) SHA1(e80498cabc2a6a54d4f3ebcb097d4b3fad96fe55) )
 ROM_END
 
@@ -5681,7 +5669,7 @@ ROM_START( kov2 )
 	ROM_LOAD( "v102_u19.u19", 0x000000, 0x200000,   CRC(462e2980) SHA1(3da7c3d2c65b59f50c78be1c25922b71d40f6080) )
 
 	ROM_REGION( 0xc00000, REGION_GFX1, 0 ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) // (BIOS)
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
 	ROM_LOAD( "pgm_t1200.u27",    0x400000, 0x800000, CRC(d7e26609) SHA1(bdad810f82fcf1d50a8791bdc495374ec5a309c6) )
 
 	ROM_REGION( 0xc00000/5*8, REGION_GFX2, ROMREGION_DISPOSE | ROMREGION_ERASEFF ) /* Region for 32x32 BG Tiles */
@@ -5699,7 +5687,7 @@ ROM_START( kov2 )
 	ROM_LOAD( "pgm_b1201.u7",   0x0800000, 0x0800000,  CRC(f251eb57) SHA1(56a5fc14ab7822f83379cecb26638e5bb266349a) )
 
 	ROM_REGION( 0x1000000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) // (BIOS)
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
 	ROM_LOAD( "pgm_m1200.u3",    0x800000, 0x800000, CRC(b0d88720) SHA1(44ab137e3f8e15b7cb5697ffbd9b1143d8210c4f) )
 ROM_END
 
@@ -5717,7 +5705,7 @@ ROM_START( kov2100 )
 	ROM_LOAD( "v100_u19.u19", 0x000000, 0x200000,   CRC(edd59922) SHA1(09b14f20f685944a93292c83e5830849aade42c9) )
 
 	ROM_REGION( 0xc00000, REGION_GFX1, 0 ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) // (BIOS)
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
 	ROM_LOAD( "pgm_t1200.u27",    0x400000, 0x800000, CRC(d7e26609) SHA1(bdad810f82fcf1d50a8791bdc495374ec5a309c6) )
 
 	ROM_REGION( 0xc00000/5*8, REGION_GFX2, ROMREGION_DISPOSE | ROMREGION_ERASEFF ) /* Region for 32x32 BG Tiles */
@@ -5735,7 +5723,7 @@ ROM_START( kov2100 )
 	ROM_LOAD( "pgm_b1201.u7",   0x0800000, 0x0800000,  CRC(f251eb57) SHA1(56a5fc14ab7822f83379cecb26638e5bb266349a) )
 
 	ROM_REGION( 0x1000000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) // (BIOS)
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
 	ROM_LOAD( "pgm_m1200.u3",    0x800000, 0x800000, CRC(b0d88720) SHA1(44ab137e3f8e15b7cb5697ffbd9b1143d8210c4f) )
 ROM_END
 
@@ -5754,7 +5742,7 @@ ROM_START( kov2106 )
 	ROM_LOAD( "v102_u19.u19", 0x000000, 0x200000,   CRC(462e2980) SHA1(3da7c3d2c65b59f50c78be1c25922b71d40f6080) )
 
 	ROM_REGION( 0xc00000, REGION_GFX1, 0 ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) // (BIOS)
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
 	ROM_LOAD( "pgm_t1200.u27",    0x400000, 0x800000, CRC(d7e26609) SHA1(bdad810f82fcf1d50a8791bdc495374ec5a309c6) )
 
 	ROM_REGION( 0xc00000/5*8, REGION_GFX2, ROMREGION_DISPOSE | ROMREGION_ERASEFF ) /* Region for 32x32 BG Tiles */
@@ -5772,7 +5760,7 @@ ROM_START( kov2106 )
 	ROM_LOAD( "pgm_b1201.u7",   0x0800000, 0x0800000,  CRC(f251eb57) SHA1(56a5fc14ab7822f83379cecb26638e5bb266349a) )
 
 	ROM_REGION( 0x1000000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) // (BIOS)
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
 	ROM_LOAD( "pgm_m1200.u3",    0x800000, 0x800000, CRC(b0d88720) SHA1(44ab137e3f8e15b7cb5697ffbd9b1143d8210c4f) )
 ROM_END
 
@@ -5791,7 +5779,7 @@ ROM_START( kov2p )
 	ROM_LOAD( "v200_16m.u23", 0x000000, 0x200000,  CRC(16a0c11f) SHA1(ce449cef76ebd5657d49b57951e2eb0f132e203e) )
 
 	ROM_REGION( 0xc00000, REGION_GFX1, 0 ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) // (BIOS)
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
 	ROM_LOAD( "pgm_t1200.u21",    0x400000, 0x800000, CRC(d7e26609) SHA1(bdad810f82fcf1d50a8791bdc495374ec5a309c6) )
 
 	ROM_REGION( 0xc00000/5*8, REGION_GFX2, ROMREGION_DISPOSE | ROMREGION_ERASEFF ) /* Region for 32x32 BG Tiles */
@@ -5809,7 +5797,7 @@ ROM_START( kov2p )
 	ROM_LOAD( "pgm_b1201.u7",   0x0800000, 0x0800000,  CRC(f251eb57) SHA1(56a5fc14ab7822f83379cecb26638e5bb266349a) )
 
 	ROM_REGION( 0x1000000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) // (BIOS)
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
 	ROM_LOAD( "pgm_m1200.u3",    0x800000, 0x800000, CRC(b0d88720) SHA1(44ab137e3f8e15b7cb5697ffbd9b1143d8210c4f) )
 ROM_END
 
@@ -5827,7 +5815,7 @@ ROM_START( kov2p204 )
 	ROM_LOAD( "v200_16m.u23", 0x000000, 0x200000,  CRC(16a0c11f) SHA1(ce449cef76ebd5657d49b57951e2eb0f132e203e) )
 
 	ROM_REGION( 0xc00000, REGION_GFX1, 0 ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) // (BIOS)
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
 	ROM_LOAD( "pgm_t1200.u21",    0x400000, 0x800000, CRC(d7e26609) SHA1(bdad810f82fcf1d50a8791bdc495374ec5a309c6) )
 
 	ROM_REGION( 0xc00000/5*8, REGION_GFX2, ROMREGION_DISPOSE | ROMREGION_ERASEFF ) /* Region for 32x32 BG Tiles */
@@ -5845,24 +5833,22 @@ ROM_START( kov2p204 )
 	ROM_LOAD( "pgm_b1201.u7",   0x0800000, 0x0800000,  CRC(f251eb57) SHA1(56a5fc14ab7822f83379cecb26638e5bb266349a) )
 
 	ROM_REGION( 0x1000000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) // (BIOS)
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
 	ROM_LOAD( "pgm_m1200.u3",    0x800000, 0x800000, CRC(b0d88720) SHA1(44ab137e3f8e15b7cb5697ffbd9b1143d8210c4f) )
 ROM_END
 
 /*
-
-Do Donpachi II
-Cave, 2001
-
-This is a PGM cart containing not a lot....
-5x SOP44 mask ROMs (4x 64M, 1x 32M)
-2x EPROMs (1x 4M, 1x 16M)
-2x PALs (labelled FN U14 and FN U15)
-1x custom IGS027A (QFP120)
-3x RAMs WINBOND W24257AJ-8N
-Some logic IC's, resistors, caps etc.
-
-*/
+ * Do Donpachi II
+ * Cave, 2001
+ *
+ * This is a PGM cart containing not a lot....
+ * 5x SOP44 mask ROMs (4x 64M, 1x 32M)
+ * 2x EPROMs (1x 4M, 1x 16M)
+ * 2x PALs (labelled FN U14 and FN U15)
+ * 1x custom IGS027A (QFP120)
+ * 3x RAMs WINBOND W24257AJ-8N
+ * Some logic IC's, resistors, caps etc.
+ */
 
 ROM_START( ddp2 )
 	ROM_REGION( 0x600000, REGION_CPU1, 0 ) /* 68000 Code */
@@ -5872,7 +5858,7 @@ ROM_START( ddp2 )
 	/* CPU2 = Z80, romless, code uploaded by 68k */
 
 	ROM_REGION( 0x4000, REGION_CPU3, 0 ) /* ARM protection ASIC - internal rom */
-        //ROM_LOAD( "ddp2_igs027a_japan.bin", 0x000000, 0x04000, CRC(742d34d2) SHA1(4491c08f3cefef2933ad5a741f4bb05cc2f3e1a0) )
+        /* ROM_LOAD( "ddp2_igs027a_japan.bin", 0x000000, 0x04000, CRC(742d34d2) SHA1(4491c08f3cefef2933ad5a741f4bb05cc2f3e1a0) ) */
         ROM_LOAD( "ddp2_igs027a_world.bin", 0x000000, 0x04000, CRC(3654e20b) SHA1(e00ef1d51efe66354e3eaf4750d9d819c74ddfbf) ) /* 05 */
 
 
@@ -5880,21 +5866,21 @@ ROM_START( ddp2 )
 	ROM_LOAD( "v100_210.u23", 0x000000, 0x20000, CRC(06c3dd29) SHA1(20c9479f158467fc2037dcf162b6c6be18c91d46) )
 
 	ROM_REGION( 0xc00000, REGION_GFX1, 0 ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) // (BIOS)
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
 	ROM_LOAD( "pgm_t1300.u21",    0x400000, 0x800000, CRC(e748f0cb) SHA1(5843bee3a17c33648ce904af2b98c6a90aff7393) )
 
 	ROM_REGION( 0xc00000/5*8, REGION_GFX2, ROMREGION_DISPOSE | ROMREGION_ERASEFF ) /* Region for 32x32 BG Tiles */
 	/* 32x32 Tile Data is put here for easier Decoding */
 
 	ROM_REGION( 0x1000000, REGION_GFX3, 0 ) /* Sprite Colour Data */
-	ROM_LOAD( "pgm_a1300.u1",    0x0000000, 0x0800000, CRC(fc87a405) SHA1(115c21ecc56997652e527c92654076870bc9fa51) ) // FIXED BITS (xxxxxxxx1xxxxxxx)
-	ROM_LOAD( "pgm_a1301.u2",    0x0800000, 0x0800000, CRC(0c8520da) SHA1(390317857ae5baa94a4cc042874b00a811f06a63) ) // FIXED BITS (xxxxxxxx1xxxxxxx)
+	ROM_LOAD( "pgm_a1300.u1",    0x0000000, 0x0800000, CRC(fc87a405) SHA1(115c21ecc56997652e527c92654076870bc9fa51) ) /* FIXED BITS (xxxxxxxx1xxxxxxx) */
+	ROM_LOAD( "pgm_a1301.u2",    0x0800000, 0x0800000, CRC(0c8520da) SHA1(390317857ae5baa94a4cc042874b00a811f06a63) ) /* FIXED BITS (xxxxxxxx1xxxxxxx) */
 
 	ROM_REGION( 0x0800000, REGION_GFX4, 0 ) /* Sprite Masks + Colour Indexes */
 	ROM_LOAD( "pgm_b1300.u7",    0x0000000, 0x0800000,  CRC(ef646604) SHA1(d737ff513792962f18df88c2caa9dd71de449079) )
 
 	ROM_REGION( 0x800000, REGION_SOUND1, ROMREGION_ERASE00 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) // (BIOS)
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
 	ROM_LOAD( "pgm_m1300.u5",    0x400000, 0x400000, CRC(82d4015d) SHA1(d4cdc1aec1c97cf23ff7a20ccaad822962e66ffa) )
 ROM_END
 
@@ -5906,7 +5892,7 @@ ROM_START( ddp2100 )
 	/* CPU2 = Z80, romless, code uploaded by 68k */
 
 	ROM_REGION( 0x4000, REGION_CPU3, 0 ) /* ARM protection ASIC - internal rom */
-        //ROM_LOAD( "ddp2_igs027a_japan.bin", 0x000000, 0x04000, CRC(742d34d2) SHA1(4491c08f3cefef2933ad5a741f4bb05cc2f3e1a0) )
+        /* ROM_LOAD( "ddp2_igs027a_japan.bin", 0x000000, 0x04000, CRC(742d34d2) SHA1(4491c08f3cefef2933ad5a741f4bb05cc2f3e1a0) ) */
         ROM_LOAD( "ddp2_igs027a_world.bin", 0x000000, 0x04000, CRC(3654e20b) SHA1(e00ef1d51efe66354e3eaf4750d9d819c74ddfbf) ) /* 05 */
 
 
@@ -5914,77 +5900,73 @@ ROM_START( ddp2100 )
 	ROM_LOAD( "v100_210.u23", 0x000000, 0x20000, CRC(06c3dd29) SHA1(20c9479f158467fc2037dcf162b6c6be18c91d46) )
 
 	ROM_REGION( 0xc00000, REGION_GFX1, 0 ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) // (BIOS)
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
 	ROM_LOAD( "pgm_t1300.u21",    0x400000, 0x800000, CRC(e748f0cb) SHA1(5843bee3a17c33648ce904af2b98c6a90aff7393) )
 
 	ROM_REGION( 0xc00000/5*8, REGION_GFX2, ROMREGION_DISPOSE | ROMREGION_ERASEFF ) /* Region for 32x32 BG Tiles */
 	/* 32x32 Tile Data is put here for easier Decoding */
 
 	ROM_REGION( 0x1000000, REGION_GFX3, 0 ) /* Sprite Colour Data */
-	ROM_LOAD( "pgm_a1300.u1",    0x0000000, 0x0800000, CRC(fc87a405) SHA1(115c21ecc56997652e527c92654076870bc9fa51) ) // FIXED BITS (xxxxxxxx1xxxxxxx)
-	ROM_LOAD( "pgm_a1301.u2",    0x0800000, 0x0800000, CRC(0c8520da) SHA1(390317857ae5baa94a4cc042874b00a811f06a63) ) // FIXED BITS (xxxxxxxx1xxxxxxx)
+	ROM_LOAD( "pgm_a1300.u1",    0x0000000, 0x0800000, CRC(fc87a405) SHA1(115c21ecc56997652e527c92654076870bc9fa51) ) /* FIXED BITS (xxxxxxxx1xxxxxxx) */
+	ROM_LOAD( "pgm_a1301.u2",    0x0800000, 0x0800000, CRC(0c8520da) SHA1(390317857ae5baa94a4cc042874b00a811f06a63) ) /* FIXED BITS (xxxxxxxx1xxxxxxx) */
 
 	ROM_REGION( 0x0800000, REGION_GFX4, 0 ) /* Sprite Masks + Colour Indexes */
 	ROM_LOAD( "pgm_b1300.u7",    0x0000000, 0x0800000,  CRC(ef646604) SHA1(d737ff513792962f18df88c2caa9dd71de449079) )
 
 	ROM_REGION( 0x800000, REGION_SOUND1, ROMREGION_ERASE00 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) // (BIOS)
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
 	ROM_LOAD( "pgm_m1300.u5",    0x400000, 0x400000, CRC(82d4015d) SHA1(d4cdc1aec1c97cf23ff7a20ccaad822962e66ffa) )
 ROM_END
 
 /*
-
-Puzzli 2
-IGS, 2001
-
-Cart for IGS PGM system. The layout of the PCB is virtually identical to Puzzle Star.
-
-PCB Layout
-----------
-
-IGS PCB NO- 0259
-|-----------------------------------------------|
-|                        U6 U7                  |
-|         |-------|                             |
-|         |IGS027A|                             |
-|         |       |                     T0900.U9|
-|         |       |                             |
-|         |-------|                             |
-|          2SP_V200.U3                          |
-|          2SP_V200.U4    U5   PAL              |
-|                                               |
-|-|                                           |-|
-  |--------------------||---------------------|
-Notes:
-      IGS027A     - Custom IGS IC, ARM7/9? based CPU (QFP120, stamped 'IGS027A')
-      T0900.U9    - 16MBit MaskROM (SOP44)
-      2SP_V200.U3 - MX27C4000 512K x8 EPROM (DIP32, labelled '2SP V200 U3')
-      2SP_V200.U4 - MX27C4000 512K x8 EPROM (DIP32, labelled '2SP V200 U4')
-      PAL         - AMD PALCE22V10 PAL (DIP24, labelled 'EL U8')
-      U5          - Unpopulated position for 16MBit MaskROM (DIP42)
-      U6, U7      - Unpopulated position for 74LS245 logic chip (x2)
-
-
-IGS PCB NO- 0258
-|-----------------------------------------------|
-|                                               |
-|                                               |
-|                                               |
-|                                               |
-|   *    M0900.U2   A0900.U3   B0900.U4         |
-|                                               |
-|                                               |
-|                                               |
-|                                               |
-|-|                                           |-|
-  |--------------------||---------------------|
-Notes:
-      *  - Unpopulated position for Oki MSM27C3202CZ 32MBit MaskROM (TSOP48 Type II)
-      U2 - 32MBit MaskROM (DIP42, Byte mode)
-      U3 - 32MBit MaskROM (SOP44)
-      U4 - 16MBit MaskROM (SOP44)
-
-*/
+ * Puzzli 2
+ * IGS, 2001
+ *
+ * Cart for IGS PGM system. The layout of the PCB is virtually identical to Puzzle Star.
+ *
+ * PCB Layout
+ *
+ * IGS PCB NO- 0259
+ * |-----------------------------------------------|
+ * |                        U6 U7                  |
+ * |         |-------|                             |
+ * |         |IGS027A|                             |
+ * |         |       |                     T0900.U9|
+ * |         |       |                             |
+ * |         |-------|                             |
+ * |          2SP_V200.U3                          |
+ * |          2SP_V200.U4    U5   PAL              |
+ * |                                               |
+ * |-|                                           |-|
+ *   |--------------------||---------------------|
+ * Notes:
+ *       IGS027A     - Custom IGS IC, ARM7/9? based CPU (QFP120, stamped 'IGS027A')
+ *       T0900.U9    - 16MBit MaskROM (SOP44)
+ *       2SP_V200.U3 - MX27C4000 512K x8 EPROM (DIP32, labelled '2SP V200 U3')
+ *       2SP_V200.U4 - MX27C4000 512K x8 EPROM (DIP32, labelled '2SP V200 U4')
+ *       PAL         - AMD PALCE22V10 PAL (DIP24, labelled 'EL U8')
+ *       U5          - Unpopulated position for 16MBit MaskROM (DIP42)
+ *       U6, U7      - Unpopulated position for 74LS245 logic chip (x2)
+ *
+ * IGS PCB NO- 0258
+ * |-----------------------------------------------|
+ * |                                               |
+ * |                                               |
+ * |                                               |
+ * |                                               |
+ * |   *    M0900.U2   A0900.U3   B0900.U4         |
+ * |                                               |
+ * |                                               |
+ * |                                               |
+ * |                                               |
+ * |-|                                           |-|
+ *   |--------------------||---------------------|
+ * Notes:
+ *       *  - Unpopulated position for Oki MSM27C3202CZ 32MBit MaskROM (TSOP48 Type II)
+ *       U2 - 32MBit MaskROM (DIP42, Byte mode)
+ *       U3 - 32MBit MaskROM (SOP44)
+ *       U4 - 16MBit MaskROM (SOP44)
+ */
 
 ROM_START( puzzli2 )
 	ROM_REGION( 0x600000, REGION_CPU1, 0 ) /* 68000 Code */
@@ -5994,20 +5976,20 @@ ROM_START( puzzli2 )
 	/* CPU2 = Z80, romless, code uploaded by 68k */
 
 	ROM_REGION( 0x600000, REGION_GFX1, 0 ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) // (BIOS)
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
 	ROM_LOAD( "pgm_t0900.u9",    0x400000, 0x200000, CRC(70615611) SHA1(a46d4aa71396947b427f9ba4ba0e636876c09d6b) )
 
 	ROM_REGION( 0x600000/5*8, REGION_GFX2, ROMREGION_DISPOSE | ROMREGION_ERASEFF ) /* Region for 32x32 BG Tiles */
 	/* 32x32 Tile Data is put here for easier Decoding */
 
 	ROM_REGION( 0x400000, REGION_GFX3, 0 ) /* Sprite Colour Data */
-	ROM_LOAD( "pgm_a0900.u3",    0x0000000, 0x0400000, CRC(14911251) SHA1(e0d10ef50c408dbcf0907f81d4f0e49aeb651a6c) ) // FIXED BITS (xxxxxxxx1xxxxxxx)
+	ROM_LOAD( "pgm_a0900.u3",    0x0000000, 0x0400000, CRC(14911251) SHA1(e0d10ef50c408dbcf0907f81d4f0e49aeb651a6c) ) /* FIXED BITS (xxxxxxxx1xxxxxxx) */
 
 	ROM_REGION( 0x0200000, REGION_GFX4, 0 ) /* Sprite Masks + Colour Indexes */
 	ROM_LOAD( "pgm_b0900.u4",    0x0000000, 0x0200000,  CRC(6f0638b6) SHA1(14b315fe9e80b3314bb63487e6ea9ce04c9703bd) )
 
 	ROM_REGION( 0x1000000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) // (BIOS)
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
 	ROM_LOAD( "pgm_m0900.u2",     0x400000, 0x400000, CRC(9ea7af2e) SHA1(d2593d391a93c5cf5a554750c32886dea6599b3d) )
 ROM_END
 
@@ -6020,81 +6002,75 @@ ROM_START( puzzli2s )
 	/* CPU2 = Z80, romless, code uploaded by 68k */
 
 	ROM_REGION( 0x600000, REGION_GFX1, 0 ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) // (BIOS)
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
 	ROM_LOAD( "pgm_t0900.u9",    0x400000, 0x200000, CRC(70615611) SHA1(a46d4aa71396947b427f9ba4ba0e636876c09d6b) )
 
 	ROM_REGION( 0x600000/5*8, REGION_GFX2, ROMREGION_DISPOSE | ROMREGION_ERASEFF ) /* Region for 32x32 BG Tiles */
 	/* 32x32 Tile Data is put here for easier Decoding */
 
 	ROM_REGION( 0x400000, REGION_GFX3, 0 ) /* Sprite Colour Data */
-	ROM_LOAD( "pgm_a0900.u3",    0x0000000, 0x0400000, CRC(14911251) SHA1(e0d10ef50c408dbcf0907f81d4f0e49aeb651a6c) ) // FIXED BITS (xxxxxxxx1xxxxxxx)
+	ROM_LOAD( "pgm_a0900.u3",    0x0000000, 0x0400000, CRC(14911251) SHA1(e0d10ef50c408dbcf0907f81d4f0e49aeb651a6c) ) /* FIXED BITS (xxxxxxxx1xxxxxxx) */
 
 	ROM_REGION( 0x0200000, REGION_GFX4, 0 ) /* Sprite Masks + Colour Indexes */
 	ROM_LOAD( "pgm_b0900.u4",    0x0000000, 0x0200000,  CRC(6f0638b6) SHA1(14b315fe9e80b3314bb63487e6ea9ce04c9703bd) )
 
 	ROM_REGION( 0x1000000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) // (BIOS)
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
 	ROM_LOAD( "pgm_m0900.u2",     0x400000, 0x400000, CRC(9ea7af2e) SHA1(d2593d391a93c5cf5a554750c32886dea6599b3d) )
 ROM_END
 
 
 /*
-
-Martial Masters
-IGS, 2001
-
-Cart for IGS PGM system. This game is a straight rip-off of any of the
-late side-by-side fighting games made by SNK or Capcom such as King Of Fighters
-or Super Street Fighter II etc
-
-
-PCB Layout
-----------
-
-IGS PCB-0293-01
-|-----------------------------------------------|
-| 62256              62256         IGS027A      |
-| 62256                                         |
-|                      *                        |
-|                                               |
-| PAL                                           |
-|                                               |
-| PAL             V102_16M.U10  T1000.U3        |
-|                                               |
-|                 V104_32M.U9              22MHz|
-|-|                                           |-|
-  |--------------------||---------------------|
-Notes:
-      62256        - 32K x8 SRAM (SOJ28)
-      IGS027A      - Custom IGS IC, ARM7 based CPU with internal 64K ROM (QFP120)
-      T1000.U3     - 23C6410 64MBit MaskROM (SOP44)
-      V102_16M.U10 - MX29F1610MC 16MBit SOP44 FlashROM mounted onto a tiny DIP42 to SOP44 adapter board
-                     (manufactured by IGS) which is plugged into a standard DIP42 socket. This chip was
-                     read directly on the adapter as a 27C160 EPROM. The socket is wired to accept 32MBit
-                     DIP42 EPROMs.
-      V104_32M.U9  - M27C3202CZ 32MBit TSOP48 Type II OTP MaskROM mounted onto a tiny DIP42 to TSOP48 Type II
-                     adapter board (manufactured by IGS) which is plugged into a standard DIP42 socket. This
-                     chip was read directly on the adapter as a 27C322 EPROM. The socket is wired to accept
-                     32MBit DIP42 EPROMs.
-      *            - Unpopulated position for 62256 SRAM
-
-
-IGS PCB-0292-00
-|-----------------------------------------------|
-| A1000.U3         A1002.U6           A1004.U10 |
-|          A1001.U4         A1003.U8            |
-|                                               |
-|                                               |
-|                                               |
-|                                               |
-|                  M1001.U7           B1001.U11 |
-|          M1000.U5         B1000.U9            |
-|                                               |
-|-|                                           |-|
-  |--------------------||---------------------|
-
-
-*/
+ * Martial Masters
+ * IGS, 2001
+ *
+ * Cart for IGS PGM system. This game is a straight rip-off of any of the
+ * late side-by-side fighting games made by SNK or Capcom such as King Of Fighters
+ * or Super Street Fighter II etc
+ *
+ * PCB Layout
+ *
+ * IGS PCB-0293-01
+ * |-----------------------------------------------|
+ * | 62256              62256         IGS027A      |
+ * | 62256                                         |
+ * |                      *                        |
+ * |                                               |
+ * | PAL                                           |
+ * |                                               |
+ * | PAL             V102_16M.U10  T1000.U3        |
+ * |                                               |
+ * |                 V104_32M.U9              22MHz|
+ * |-|                                           |-|
+ *   |--------------------||---------------------|
+ * Notes:
+ *       62256        - 32K x8 SRAM (SOJ28)
+ *       IGS027A      - Custom IGS IC, ARM7 based CPU with internal 64K ROM (QFP120)
+ *       T1000.U3     - 23C6410 64MBit MaskROM (SOP44)
+ *       V102_16M.U10 - MX29F1610MC 16MBit SOP44 FlashROM mounted onto a tiny DIP42 to SOP44 adapter board
+ *                      (manufactured by IGS) which is plugged into a standard DIP42 socket. This chip was
+ *                      read directly on the adapter as a 27C160 EPROM. The socket is wired to accept 32MBit
+ *                      DIP42 EPROMs.
+ *       V104_32M.U9  - M27C3202CZ 32MBit TSOP48 Type II OTP MaskROM mounted onto a tiny DIP42 to TSOP48 Type II
+ *                      adapter board (manufactured by IGS) which is plugged into a standard DIP42 socket. This
+ *                      chip was read directly on the adapter as a 27C322 EPROM. The socket is wired to accept
+ *                      32MBit DIP42 EPROMs.
+ *       *            - Unpopulated position for 62256 SRAM
+ *
+ * IGS PCB-0292-00
+ * |-----------------------------------------------|
+ * | A1000.U3         A1002.U6           A1004.U10 |
+ * |          A1001.U4         A1003.U8            |
+ * |                                               |
+ * |                                               |
+ * |                                               |
+ * |                                               |
+ * |                  M1001.U7           B1001.U11 |
+ * |          M1000.U5         B1000.U9            |
+ * |                                               |
+ * |-|                                           |-|
+ *   |--------------------||---------------------|
+ */
 
 ROM_START( martmast )
 	ROM_REGION( 0x600000, REGION_CPU1, 0 ) /* 68000 Code */
@@ -6104,13 +6080,13 @@ ROM_START( martmast )
 	/* CPU2 = Z80, romless, code uploaded by 68k */
 
 	ROM_REGION( 0x4000, REGION_CPU3, 0 ) /* ARM protection ASIC - internal rom */
-	ROM_LOAD( "martial_masters_v102_usa.asic", 0x000000, 0x04000, BAD_DUMP CRC(a6c0828c) SHA1(0a5bda56dca264c3c7ff7698b8f699563f203c4d) ) // not verified, could be bad
+	ROM_LOAD( "martial_masters_v102_usa.asic", 0x000000, 0x04000, BAD_DUMP CRC(a6c0828c) SHA1(0a5bda56dca264c3c7ff7698b8f699563f203c4d) ) /* not verified, could be bad */
 
 	ROM_REGION( 0x400000, REGION_USER1, 0 ) /* Protection Data (encrypted external ARM data) */
 	ROM_LOAD( "v102_16m.u10", 0x000000, 0x200000,  CRC(18b745e6) SHA1(7bcb58dd3a2d6072f492cf0dd7181cb061c1f49d) )
 
 	ROM_REGION( 0xc00000, REGION_GFX1, 0 ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) // (BIOS)
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
 	ROM_LOAD( "pgm_t1000.u3",    0x400000, 0x800000, CRC(bbf879b5) SHA1(bd9a6aea34ad4001e89e62ff4b7a2292eb833c00) )
 
 	ROM_REGION( 0xc00000/5*8, REGION_GFX2, ROMREGION_DISPOSE | ROMREGION_ERASEFF ) /* Region for 32x32 BG Tiles */
@@ -6128,7 +6104,7 @@ ROM_START( martmast )
 	ROM_LOAD( "pgm_b1001.u11",   0x0800000, 0x0800000,  CRC(0b7e1c06) SHA1(545e15e0087f8621d593fecd8b4013f7ca311686) )
 
 	ROM_REGION( 0x1000000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) // (BIOS)
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
 	ROM_LOAD( "pgm_m1000.u5",    0x400000, 0x800000, CRC(ed407ae8) SHA1(a6e9c09b39c13e8fb7fbc89fa9f823cbeb66e901) )
 	ROM_LOAD( "pgm_m1001.u7",    0xc00000, 0x400000, CRC(662d2d48) SHA1(2fcc3099d9c04456cae3b13035fb28eaf709e7d8) )
 ROM_END
@@ -6136,12 +6112,12 @@ ROM_END
 ROM_START( py2k2 )
 	ROM_REGION( 0x600000, REGION_CPU1, 0 ) /* 68000 Code */
 	PGM_68K_BIOS
-	ROM_LOAD16_WORD_SWAP( "y2k2_m-101xx.u1", 0x100000, 0x200000, CRC(c47795f1) SHA1(5be4af4275571932d7740c3ea0857a1f58a3f6d9) ) // 68k (encrypted) 2nd half empty...
+	ROM_LOAD16_WORD_SWAP( "y2k2_m-101xx.u1", 0x100000, 0x200000, CRC(c47795f1) SHA1(5be4af4275571932d7740c3ea0857a1f58a3f6d9) ) /* 68k (encrypted) 2nd half empty... */
 
 	/* CPU2 = Z80, romless, code uploaded by 68k */
 
 	ROM_REGION( 0x480000, REGION_GFX1, 0 ) /* 8x8 Text Tiles + 32x32 BG Tiles */
-	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) // (BIOS)
+	ROM_LOAD( "pgm_t01s.rom", 0x000000, 0x200000, CRC(1a7123a0) SHA1(cc567f577bfbf45427b54d6695b11b74f2578af3) ) /* (BIOS) */
 	/* no extra tilemap rom */
 
 	ROM_REGION( 0x480000/5*8, REGION_GFX2, ROMREGION_DISPOSE ) /* Region for 32x32 BG Tiles */
@@ -6158,59 +6134,55 @@ ROM_START( py2k2 )
 	ROM_LOAD( "pgm_b1101.u5",    0x0800000, 0x0800000, CRC(001e4c81) SHA1(21119055f8fd7f831529e73ff9c97bca3987a1dc))
 
 	ROM_REGION( 0x880000, REGION_SOUND1, 0 ) /* Samples - (8 bit mono 11025Hz) - */
-	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) // (BIOS)
+	ROM_LOAD( "pgm_m01s.rom", 0x000000, 0x200000, CRC(45ae7159) SHA1(d3ed3ff3464557fd0df6b069b2e431528b0ebfa8) ) /* (BIOS) */
 	ROM_LOAD( "pgm_m1100.u3",    0x400000, 0x200000, CRC(fb1515f8) SHA1(90e5e5bfdac9a460445bf224952e4a536888dc1b) )
 ROM_END
 
 /*
-
-Demon Front
-IGS, 2002
-
-Cart for IGS PGM system. This game is a straight rip-off of Metal Slug.
-
-PCB Layout
-----------
-
-IGS PCB-0387-02-FV
-|-----------------------------------------------|
-| BS616LV1010                      IGS027A      |
-| BS616LV1010                                   |
-|                                               |
-|                              *     BS616LV1010|
-|            PAL  PAL                           |
-|                                               |
-| V102_16M.U5        V101_32M.U26               |
-|                                        PAL    |
-|                             T04501.U29   22MHz|
-|-|                                           |-|
-  |--------------------||---------------------|
-Notes:
-      BS616LV1010  - 64K x16 SRAM (TSOP44)
-      IGS027A      - Custom IGS IC, ARM7 based CPU (QFP120)
-      T04501.U29   - 23C6410 64MBit MaskROM (SOP44)
-      V102_16M.U5  - 27C160 16MBit EPROM (DIP42)
-      V101_32M.U26 - 27C322 32MBit EPROM (DIP42)
-      *            - Unpopulated position for 29F1610 16MBit SOP44 FlashROM, linked to IGS027A
-
-
-IGS PCB-0390-00-FV-A
-|-----------------------------------------------|
-| A04501.U3  A04502.U4  A04503.U6   U8*     U10*|
-|                                               |
-|                                               |
-|                                               |
-|                                               |
-|     W04501.U5   U7*    B04501.U9   B04502.U11 |
-|                                               |
-|                                               |
-|                                               |
-|-|                                           |-|
-  |--------------------||---------------------|
-Notes:
-      *  - Unpopulated SOP44 ROM position.
-
-*/
+ * Demon Front
+ * IGS, 2002
+ *
+ * Cart for IGS PGM system. This game is a straight rip-off of Metal Slug.
+ *
+ * PCB Layout
+ *
+ * IGS PCB-0387-02-FV
+ * |-----------------------------------------------|
+ * | BS616LV1010                      IGS027A      |
+ * | BS616LV1010                                   |
+ * |                                               |
+ * |                              *     BS616LV1010|
+ * |            PAL  PAL                           |
+ * |                                               |
+ * | V102_16M.U5        V101_32M.U26               |
+ * |                                        PAL    |
+ * |                             T04501.U29   22MHz|
+ * |-|                                           |-|
+ *   |--------------------||---------------------|
+ * Notes:
+ *       BS616LV1010  - 64K x16 SRAM (TSOP44)
+ *       IGS027A      - Custom IGS IC, ARM7 based CPU (QFP120)
+ *       T04501.U29   - 23C6410 64MBit MaskROM (SOP44)
+ *       V102_16M.U5  - 27C160 16MBit EPROM (DIP42)
+ *       V101_32M.U26 - 27C322 32MBit EPROM (DIP42)
+ *       *            - Unpopulated position for 29F1610 16MBit SOP44 FlashROM, linked to IGS027A
+ *
+ * IGS PCB-0390-00-FV-A
+ * |-----------------------------------------------|
+ * | A04501.U3  A04502.U4  A04503.U6   U8*     U10*|
+ * |                                               |
+ * |                                               |
+ * |                                               |
+ * |                                               |
+ * |     W04501.U5   U7*    B04501.U9   B04502.U11 |
+ * |                                               |
+ * |                                               |
+ * |                                               |
+ * |-|                                           |-|
+ *   |--------------------||---------------------|
+ * Notes:
+ *       *  - Unpopulated SOP44 ROM position.
+ */
 
 ROM_START( dmnfrnt102 )
 	ROM_REGION( 0x600000, REGION_CPU1, 0 )
@@ -6303,8 +6275,6 @@ ROM_START( theglad100 )
 	ROM_REGION( 0xc00000/5*8, REGION_GFX2, ROMREGION_DISPOSE | ROMREGION_ERASEFF )
 ROM_END
 
-
-/*** GAME ********************************************************************/
 
 ROM_START( killbldp )
 	ROM_REGION( 0x600000, REGION_CPU1, 0 )
@@ -7093,9 +7063,7 @@ ROM_END
 
 
 BIOSB( 1997, pgm, 0, pgm, pgm, pgm,      0,          ROT0,   "IGS", "PGM (Polygame Master) System BIOS", 0 )
-/*
-    In MAME 0.287.
-*/
+/* In MAME 0.287. */
 
 GAMEB( 1997, orlegend, pgm, pgm, pgm, pgm, orlegend, ROT0, "IGS", "Oriental Legend / Xiyou Shi E Zhuan (ver. 126)", GAME_IMPERFECT_SOUND )
 GAMEB( 1997, orlegende, orlegend, pgm, pgm, pgm, orlegend, ROT0, "IGS", "Oriental Legend / Xiyou Shi E Zhuan (ver. 112)", GAME_IMPERFECT_SOUND )
@@ -7133,7 +7101,7 @@ GAMEB( 2001, py2k2, pgm, pgm, pgm, photoy2k, py2k2, ROT0, "IGS", "Photo Y2K 2 / 
 GAMEB( 1998, olds, pgm, pgm, olds, olds, olds, ROT0, "IGS", "Oriental Legend Super / Xiyou Shi E Zhuan Super (ver. 101, Korean Board)", GAME_IMPERFECT_SOUND )
 GAMEB( 1998, olds100, olds, pgm, olds, olds, olds, ROT0, "IGS", "Oriental Legend Special / Xiyou Shi E Zhuan Super (ver. 100, set 1)", GAME_IMPERFECT_SOUND )
 GAMEB( 1998, olds100a, olds, pgm, olds, olds, olds, ROT0, "IGS", "Oriental Legend Special / Xiyou Shi E Zhuan Super (ver. 100, set 2)", GAME_IMPERFECT_SOUND | GAME_UNEMULATED_PROTECTION | GAME_NOT_WORKING )
-GAMEB( 1998, olds103t, olds, pgm, pgm, pgm, olds103t, ROT0, "bootleg", "Xiyou Shi E Zhuan Super (ver. 103, China, Tencent) (unprotected)", GAME_IMPERFECT_SOUND )  // without overseas region
+GAMEB( 1998, olds103t, olds, pgm, pgm, pgm, olds103t, ROT0, "bootleg", "Xiyou Shi E Zhuan Super (ver. 103, China, Tencent) (unprotected)", GAME_IMPERFECT_SOUND )  /* without overseas region */
 GAMEB( 1999, kov, pgm, pgm, pgm, sango, kov, ROT0, "IGS", "Knights of Valour / Sanguo Zhan Ji / Sangoku Senki (ver. 117, Hong Kong)", GAME_IMPERFECT_SOUND ) /* ver # provided by protection? */
 GAMEB( 1999, kov115, kov, pgm, pgm, sango, kov, ROT0, "IGS", "Knights of Valour / Sanguo Zhan Ji / Sangoku Senki (ver. 115)", GAME_IMPERFECT_SOUND ) /* ver # provided by protection? */
 GAMEB( 1999, kov111, kov, pgm, pgm, sango, kov, ROT0, "IGS", "Knights of Valour / Sanguo Zhan Ji / Sangoku Senki (ver. 111, Japanese Board)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND ) /* ver # provided by protection? */
@@ -7156,8 +7124,6 @@ GAME( 2002, ketb, ket, pgm_cave, ddp3, ket, ROT270, "Cave (AMI license)", "Ketsu
 GAME( 2014, ketarr, ket, pgm_cave, ddp3, ket, ROT270, "trap15", "Ketsui: Kizuna Jigoku Tachi (2014/07/16 ARRANGE 1.7 VER)", GAME_IMPERFECT_SOUND | GAME_STANDALONE )
 GAME( 2003, espgal, 0, pgm_cave, espgal, espgal, ROT270, "Cave (AMI license)", "Espgaluda (2003/10/15 Master Ver)", GAME_IMPERFECT_SOUND )
 
-/*
-    Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4.
-*/
+/* Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4. */
 
 GAME( 2007, ketikd, ket, pgm_cave, ddp3, ket, ROT270, "Cave (AMI license)", "Ketsui: Kizuna Jigoku Tachi (IKD 2007 Special - 2007 Cave Matsuri Version)", GAME_IMPERFECT_SOUND )

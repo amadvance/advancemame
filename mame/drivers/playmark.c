@@ -1,38 +1,35 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-Big Twins
-World Beach Volley
-Excelsior
-Hard Times
-Hot Mind
-
-driver by Nicola Salmoria
-
-The games run on different, but similar, hardware. The sprite system is the
-same (almost - the tile size is different).
-
-Even if the two games are from the same year, World Beach Volley is much more
-advanced - more colourful, and stores setting in an EEPROM.
-
-An interesting thing about this hardware is that the same gfx ROMs are used
-to generate both 8x8 and 16x16 tiles for different tilemaps.
-
-Hot Mind runs on the Hard Times hardware, its pcb is marked as HARD TIMES
-28-06-94.
-
-
-Games needed:
-- Hard Times
-
-Original Bugs:
-- World Beach Volley histogram functions don't work.
-
-TODO:
-- World Beach Volley sound is controlled by a pic16c57 whose ROM is missing for this game.
-
-***************************************************************************/
+/*
+ * Big Twins
+ * World Beach Volley
+ * Excelsior
+ * Hard Times
+ * Hot Mind
+ *
+ * driver by Nicola Salmoria
+ *
+ * The games run on different, but similar, hardware. The sprite system is the
+ * same (almost - the tile size is different).
+ *
+ * Even if the two games are from the same year, World Beach Volley is much more
+ * advanced - more colourful, and stores setting in an EEPROM.
+ *
+ * An interesting thing about this hardware is that the same gfx ROMs are used
+ * to generate both 8x8 and 16x16 tiles for different tilemaps.
+ *
+ * Hot Mind runs on the Hard Times hardware, its pcb is marked as HARD TIMES
+ * 28-06-94.
+ *
+ * Games needed:
+ * - Hard Times
+ *
+ * Original Bugs:
+ * - World Beach Volley histogram functions don't work.
+ *
+ * TODO:
+ * - World Beach Volley sound is controlled by a pic16c57 whose ROM is missing for this game.
+ */
 
 #include "driver.h"
 #include "machine/eeprom.h"
@@ -86,12 +83,6 @@ static WRITE16_HANDLER( coinctrl_w )
 		logerror("Writing %04x to unknown coin control bits\n",data);
 }
 
-
-/***************************************************************************
-
-  EEPROM
-
-***************************************************************************/
 
 static struct EEPROM_interface eeprom_interface =
 {
@@ -232,19 +223,20 @@ static WRITE8_HANDLER( playmark_oki_w )
 
 static WRITE8_HANDLER( playmark_snd_control_w )
 {
-    /*  This port controls communications to and from the 68K, and the OKI
-        device.
-
-        bit legend
-        7w  ???  (No read or writes to Port B)
-        6r  Flag from 68K to notify the PIC that a command is coming
-        5w  Latch write data to OKI? (active low)
-        4w  Activate read signal to OKI? (active low)
-        3w  Set Port 1 to read sound to play command from 68K. (active low)
-        2w  ???  (Read Port B)
-        1   Not used
-        0   Not used
-    */
+    /*
+     * This port controls communications to and from the 68K, and the OKI
+     * device.
+     *
+     * bit legend
+     * 7w  ???  (No read or writes to Port B)
+     * 6r  Flag from 68K to notify the PIC that a command is coming
+     * 5w  Latch write data to OKI? (active low)
+     * 4w  Activate read signal to OKI? (active low)
+     * 3w  Set Port 1 to read sound to play command from 68K. (active low)
+     * 2w  ???  (Read Port B)
+     * 1   Not used
+     * 0   Not used
+     */
 
 	playmark_oki_control = data;
 
@@ -260,8 +252,6 @@ static READ8_HANDLER( PIC16C5X_T0_clk_r )
 	return 0;
 }
 
-
-/***************************** 68000 Memory Maps ****************************/
 
 static ADDRESS_MAP_START( bigtwin_main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_ROM
@@ -282,7 +272,7 @@ static ADDRESS_MAP_START( bigtwin_main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x70001c, 0x70001d) AM_READ(input_port_4_word_r)
 	AM_RANGE(0x70001e, 0x70001f) AM_WRITE(playmark_snd_command_w)
 	AM_RANGE(0x780000, 0x7807ff) AM_WRITE(bigtwin_paletteram_w) AM_BASE(&paletteram16)
-//  AM_RANGE(0xe00000, 0xe00001) ?? written on startup
+/* AM_RANGE(0xe00000, 0xe00001) ?? written on startup */
 	AM_RANGE(0xff0000, 0xffffff) AM_RAM
 ADDRESS_MAP_END
 
@@ -295,15 +285,17 @@ static ADDRESS_MAP_START( wbeachvl_main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x50f000, 0x50ffff) AM_RAM AM_BASE(&wbeachvl_rowscroll)
 	AM_RANGE(0x510000, 0x51000b) AM_WRITE(wbeachvl_scroll_w)
 	AM_RANGE(0x51000c, 0x51000d) AM_WRITENOP	/* 2 and 3 */
-//  AM_RANGE(0x700000, 0x700001) ?? written on startup
+/* AM_RANGE(0x700000, 0x700001) ?? written on startup */
 	AM_RANGE(0x710010, 0x710011) AM_READ(wbeachvl_port0_r)
 	AM_RANGE(0x710012, 0x710013) AM_READ(input_port_1_word_r)
 	AM_RANGE(0x710014, 0x710015) AM_READ(input_port_2_word_r)
 	AM_RANGE(0x710016, 0x710017) AM_WRITE(wbeachvl_coin_eeprom_w)
 	AM_RANGE(0x710018, 0x710019) AM_READ(input_port_3_word_r)
 	AM_RANGE(0x71001a, 0x71001b) AM_READ(input_port_4_word_r)
-//  AM_RANGE(0x71001c, 0x71001d) AM_READ(playmark_snd_status???)
-//  AM_RANGE(0x71001e, 0x71001f) AM_WRITE(MWA16_NOP)//playmark_snd_command_w },
+/*
+ * AM_RANGE(0x71001c, 0x71001d) AM_READ(playmark_snd_status???)
+ * AM_RANGE(0x71001e, 0x71001f) AM_WRITE(MWA16_NOP)//playmark_snd_command_w },
+ */
 	AM_RANGE(0x780000, 0x780fff) AM_WRITE(paletteram16_RRRRRGGGGGBBBBBx_word_w) AM_BASE(&paletteram16)
 	AM_RANGE(0xff0000, 0xffffff) AM_RAM
 ADDRESS_MAP_END
@@ -347,8 +339,6 @@ static ADDRESS_MAP_START( hotmind_main_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-
-/***************************** PIC16C57 Memory Map **************************/
 
 	/* $000 - 7FF  PIC16C57 Internal Program ROM. Note: code is 12bits wide */
 	/* $000 - 07F  PIC16C57 Internal Data RAM */
@@ -740,7 +730,7 @@ INPUT_PORTS_START( excelsr )
 	PORT_DIPSETTING(    0x01, "4" )
 	PORT_DIPNAME( 0x0c, 0x00, "Censor Pictures" )
 	PORT_DIPSETTING(    0x00, DEF_STR( No ) )
-//  PORT_DIPSETTING(    0x04, DEF_STR( No ) )
+/* PORT_DIPSETTING(    0x04, DEF_STR( No ) ) */
 	PORT_DIPSETTING(    0x08, "50%" )
 	PORT_DIPSETTING(    0x0c, "100%" )
 	PORT_DIPNAME( 0x30, 0x20, DEF_STR( Difficulty ) )
@@ -1129,9 +1119,8 @@ static MACHINE_DRIVER_START( wbeachvl )
 	MDRV_CPU_PROGRAM_MAP(wbeachvl_main_map, 0)
 	MDRV_CPU_VBLANK_INT(irq2_line_hold,1)
 
-//  MDRV_CPU_ADD(PIC16C57, (12000000/PIC16C5x_CLOCK_DIVIDER))   /* 3MHz */
 	/* Program and Data Maps are internal to the MCU */
-//  MDRV_CPU_IO_MAP(playmark_sound_io_map, 0)
+/* MDRV_CPU_IO_MAP(playmark_sound_io_map, 0) */
 
 	MDRV_FRAMES_PER_SECOND(58)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
@@ -1256,19 +1245,13 @@ static MACHINE_DRIVER_START( hotmind )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( bigtwin )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )	/* 68000 code */
 	ROM_LOAD16_BYTE( "2.302",        0x000000, 0x80000, CRC(e6767f60) SHA1(ec0ba1c786e6fde04601c2f3f619e3c6545f9239) )
 	ROM_LOAD16_BYTE( "3.301",        0x000001, 0x80000, CRC(5aba6990) SHA1(4f664a91819fdd27821fa607425701d83fcbd8ce) )
 
 	ROM_REGION( 0x1000, REGION_CPU2, ROMREGION_ERASE00 )	/* sound (PIC16C57) */
-//  ROM_LOAD( "16c57hs.bin",  0x0000, 0x1000, CRC(b4c95cc3) SHA1(7fc9b141e7782aa5c17310ee06db99d884537c30) )
+/* ROM_LOAD( "16c57hs.bin",  0x0000, 0x1000, CRC(b4c95cc3) SHA1(7fc9b141e7782aa5c17310ee06db99d884537c30) ) */
 	/* ROM will be copied here by the init code from REGION_USER1 */
 
 	ROM_REGION( 0x3000, REGION_USER1, ROMREGION_DISPOSE )
@@ -1404,45 +1387,43 @@ ROM_START( excelsr )
 ROM_END
 
 /*
-
-Hot Mind
-Playmark, 1995
-
-PCB Layout
-----------
-HARD TIMES 28-06-94
-      |---------------------------------------------------------|
-      |        ROM20                                            |
-      |                                   PAL                   |
-      |        M6295                      PAL      ROM23  ROM27 |
-      |        1MHz               PAL              ROM24  ROM28 |
-|-----|               PIC16C57            62256                 |
-|     |                                   62256                 |
-|93C46|J       6116                                ROM25  ROM29 |
-|     |A       6116                     |--------| ROM26  ROM30 |
-|     |M                                |TPC1020 |              |
-|J    |M                                |AFN-084C|              |
-|A    |A                                |        |              |
-|M    |                       26MHz     |--------|              |
-|M    |                                                         |
-|A    |  DSW1                                                   |
-|     |                                                         |
-|     |  DSW2        PAL                                        |
-|     |                                                         |
-|-----|                  68000                            6116  |
-      |                                   6116            6116  |
-      |  62256    62256                   6116      PAL         |
-      |                  24MHz            6116                  |
-      |  ROM21    ROM22                   6116                  |
-      |---------------------------------------------------------|
-Notes:
-      68000 CPU clock - 12.000MHz [24/2]
-      M6295 clock     - 1.000MHz. Sample rate = 1000000/132
-      PIC16C57 clock  - OCS1/CLKIN 12.000MHz (on pin 27, but internally divided by 4 at 3.000MHz)
-                        Note PIC is secured, contents can not be read out.
-      VSync           - 58Hz
-      HSync           - 14.25kHz
-*/
+ * Hot Mind
+ * Playmark, 1995
+ *
+ * PCB Layout
+ * HARD TIMES 28-06-94
+ *       |---------------------------------------------------------|
+ *       |        ROM20                                            |
+ *       |                                   PAL                   |
+ *       |        M6295                      PAL      ROM23  ROM27 |
+ *       |        1MHz               PAL              ROM24  ROM28 |
+ * |-----|               PIC16C57            62256                 |
+ * |     |                                   62256                 |
+ * |93C46|J       6116                                ROM25  ROM29 |
+ * |     |A       6116                     |--------| ROM26  ROM30 |
+ * |     |M                                |TPC1020 |              |
+ * |J    |M                                |AFN-084C|              |
+ * |A    |A                                |        |              |
+ * |M    |                       26MHz     |--------|              |
+ * |M    |                                                         |
+ * |A    |  DSW1                                                   |
+ * |     |                                                         |
+ * |     |  DSW2        PAL                                        |
+ * |     |                                                         |
+ * |-----|                  68000                            6116  |
+ *       |                                   6116            6116  |
+ *       |  62256    62256                   6116      PAL         |
+ *       |                  24MHz            6116                  |
+ *       |  ROM21    ROM22                   6116                  |
+ *       |---------------------------------------------------------|
+ * Notes:
+ *       68000 CPU clock - 12.000MHz [24/2]
+ *       M6295 clock     - 1.000MHz. Sample rate = 1000000/132
+ *       PIC16C57 clock  - OCS1/CLKIN 12.000MHz (on pin 27, but internally divided by 4 at 3.000MHz)
+ *                         Note PIC is secured, contents can not be read out.
+ *       VSync           - 58Hz
+ *       HSync           - 14.25kHz
+ */
 
 ROM_START( hotmind )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )	/* 68000 code */
@@ -1501,7 +1482,7 @@ static DRIVER_INIT( bigtwin )
 
 	playmark_snd_flag = 0;
 
-	/**** Convert the PIC16C57 ASCII HEX dumps to pure HEX ****/
+	/* Convert the PIC16C57 ASCII HEX dumps to pure HEX */
 	do
 	{
 		if ((playmark_PICROM_HEX[src_pos + 0] == ':') &&

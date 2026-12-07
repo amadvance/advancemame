@@ -1,34 +1,31 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, Peter Trauner, Angelo Salese
-/***************************************************************************
-
-	Video Graphics Adapter (VGA) section
-
-	Nathan Woods	npwoods@mess.org
-	Peter Trauner	PeT mess@utanet.at
-
-	This code takes care of installing the various VGA memory and port
-	handlers
-
-	The VGA standard is compatible with MDA, CGA, Hercules, EGA
-	(mda, cga, hercules not real register compatible)
-	several vga cards drive also mda, cga, ega monitors
-	some vga cards have register compatible mda, cga, hercules modes
-
-	ega/vga
-	64k (early ega 16k) words of 32 bit memory
-
-
-	ROM declarations:
-
-	(oti 037 chip)
-    ROM_LOAD("oakvga.bin", 0xc0000, 0x8000, 0x318c5f43)
-	(tseng labs famous et4000 isa vga card (oem))
-    ROM_LOAD("et4000b.bin", 0xc0000, 0x8000, 0xa903540d)	
-	(tseng labs famous et4000 isa vga card)
-    ROM_LOAD("et4000.bin", 0xc0000, 0x8000, 0xf01e4be0)
-
-***************************************************************************/
+/*
+ * Video Graphics Adapter (VGA) section
+ *
+ * Nathan Woods    npwoods@mess.org
+ * Peter Trauner   PeT mess@utanet.at
+ *
+ * This code takes care of installing the various VGA memory and port
+ * handlers
+ *
+ * The VGA standard is compatible with MDA, CGA, Hercules, EGA
+ * (mda, cga, hercules not real register compatible)
+ * several vga cards drive also mda, cga, ega monitors
+ * some vga cards have register compatible mda, cga, hercules modes
+ *
+ * ega/vga
+ * 64k (early ega 16k) words of 32 bit memory
+ *
+ * ROM declarations:
+ *
+ * (oti 037 chip)
+ * ROM_LOAD("oakvga.bin", 0xc0000, 0x8000, 0x318c5f43)
+ * (tseng labs famous et4000 isa vga card (oem))
+ * ROM_LOAD("et4000b.bin", 0xc0000, 0x8000, 0xa903540d)
+ * (tseng labs famous et4000 isa vga card)
+ * ROM_LOAD("et4000.bin", 0xc0000, 0x8000, 0xf01e4be0)
+ */
 
 #include "driver.h"
 
@@ -38,12 +35,6 @@
 #include "mscommon.h"
 #include "mess.h"
 #include "memconv.h"
-
-/***************************************************************************
-
-	Static declarations
-
-***************************************************************************/
 
 #define LOG_ACCESSES	0
 #define LOG_REGISTERS	1
@@ -57,12 +48,6 @@ static VIDEO_RESET( vga );
 
 static pc_video_update_proc pc_vga_choosevideomode(int *width, int *height, struct crtc6845 *crtc);
 static pc_video_update_proc pc_ega_choosevideomode(int *width, int *height, struct crtc6845 *crtc);
-
-/***************************************************************************
-
-	MachineDriver stuff
-
-***************************************************************************/
 
 /* grabbed from dac inited by et4000 bios */
 static unsigned char ega_palette[] =
@@ -180,8 +165,6 @@ MACHINE_DRIVER_START( pcvideo_pc1640 )
 	MDRV_VIDEO_UPDATE(pc_video)
 MACHINE_DRIVER_END
 
-/***************************************************************************/
-
 static PALETTE_INIT( ega )
 {
 	palette_set_colors(0, ega_palette, sizeof(ega_palette) / 3);
@@ -263,7 +246,7 @@ static struct
 } vga;
 
 
-// to use the crtc6845 macros
+/* to use the crtc6845 macros */
 #define REG(x) vga.crtc.data[x]
 
 #define DOUBLESCAN ((vga.crtc.data[9]&0x80)||((vga.crtc.data[9]&0x1f)!=0) )
@@ -274,7 +257,7 @@ static struct
 #define LINES_HELPER ( (vga.crtc.data[0x12] \
 				|((vga.crtc.data[7]&2)<<7) \
 				|((vga.crtc.data[7]&0x40)<<3))+1 )
-//#define TEXT_LINES (LINES_HELPER)
+/* #define TEXT_LINES (LINES_HELPER) */
 #define LINES (DOUBLESCAN?LINES_HELPER>>1:LINES_HELPER)
 #define TEXT_LINES (LINES_HELPER >> ((vga.crtc.data[9]&0x80) ? 1 : 0))
 
@@ -289,7 +272,7 @@ static struct
 #define VGA_LINE_LENGTH (EGA_LINE_LENGTH<<2)
 
 #define VGA_CHAR_WIDTH ((vga.sequencer.data[1]&1)?8:9)
-//#define CHAR_HEIGHT ((vga.crtc.data[9]&0x1f)+1)
+/* #define CHAR_HEIGHT ((vga.crtc.data[9]&0x1f)+1) */
 
 #define TEXT_COLUMNS (vga.crtc.data[1]+1)
 #define TEXT_START_ADDRESS (EGA_START_ADDRESS)
@@ -297,10 +280,12 @@ static struct
 
 #define TEXT_COPY_9COLUMN(ch) ( (ch>=192)&&(ch<=223)&&(vga.attribute.data[0x10]&4))
 
-//#define CURSOR_ON (!(vga.crtc.data[0xa]&0x20))
-//#define CURSOR_STARTLINE (vga.crtc.data[0xa]&0x1f)
-//#define CURSOR_ENDLINE (vga.crtc.data[0xb]&0x1f)
-//#define CURSOR_POS (vga.crtc.data[0xf]|(vga.crtc.data[0xe]<<8))
+/*
+ * #define CURSOR_ON (!(vga.crtc.data[0xa]&0x20))
+ * #define CURSOR_STARTLINE (vga.crtc.data[0xa]&0x1f)
+ * #define CURSOR_ENDLINE (vga.crtc.data[0xb]&0x1f)
+ * #define CURSOR_POS (vga.crtc.data[0xf]|(vga.crtc.data[0xe]<<8))
+ */
 
 #define FONT1 ( ((vga.sequencer.data[3]&3)|((vga.sequencer.data[3]&0x10)<<2))*0x2000)
 #define FONT2 ( ((vga.sequencer.data[3]&c)>>2)|((vga.sequencer.data[3]&0x20)<<3))*0x2000)
@@ -988,9 +973,11 @@ void pc_vga_reset(void)
 	vga.log = 0;
 
 	vga.gc.data[6] = 0xc; /* prevent xtbios excepting vga ram as system ram */
-/* amstrad pc1640 bios relies on the position of
-   the video memory area,
-   so I introduced the reset to switch to b8000 area */
+/*
+ * amstrad pc1640 bios relies on the position of
+ * the video memory area,
+ * so I introduced the reset to switch to b8000 area
+ */
 	vga.sequencer.data[4] = 0;
 	vga_cpu_interface();
 }

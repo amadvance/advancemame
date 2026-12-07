@@ -1,22 +1,20 @@
 // license:GPL-2.0+
 // copyright-holders:Raphael Nabet
 /*
-	990_hd.c: emulation of a generic ti990 hard disk controller, for use with
-	TILINE-based TI990 systems (TI990/10, /12, /12LR, /10A, Business system 300
-	and 300A).
-
-	This core will emulate the common feature set found in every disk controller.
-	Most controllers support additional features, but are still compatible with
-	the basic feature set.  I have a little documentation on two specific
-	disk controllers (WD900 and WD800/WD800A), but I have not tried to emulate
-	controller-specific features.
-
-
-	Long description: see 2234398-9701 and 2306140-9701.
-
-
-	Raphael Nabet 2002-2003
-*/
+ * Emulation of a generic ti990 hard disk controller, for use with
+ * TILINE-based TI990 systems (TI990/10, /12, /12LR, /10A, Business system 300
+ * and 300A).
+ *
+ * This core will emulate the common feature set found in every disk controller.
+ * Most controllers support additional features, but are still compatible with
+ * the basic feature set.  I have a little documentation on two specific
+ * disk controllers (WD900 and WD800/WD800A), but I have not tried to emulate
+ * controller-specific features.
+ *
+ * Long description: see 2234398-9701 and 2306140-9701.
+ *
+ * Raphael Nabet 2002-2003
+ */
 
 #include "driver.h"
 
@@ -28,15 +26,21 @@
 
 static void update_interrupt(void);
 
-/* max disk units per controller: 4 is the protocol limit, but it may be
-overriden if more than one controller is used */
+/*
+ * max disk units per controller: 4 is the protocol limit, but it may be
+ * overriden if more than one controller is used
+ */
 #define MAX_DISK_UNIT 4
 
-/* Max sector lenght is bytes.  Generally 256, except for a few older disk
-units which use 288-byte-long sectors, and SCSI units which generally use
-standard 512-byte-long sectors. */
-/* I chose a limit of 512.  No need to use more until someone writes CD-ROMs
-for TI990. */
+/*
+ * Max sector lenght is bytes.  Generally 256, except for a few older disk
+ * units which use 288-byte-long sectors, and SCSI units which generally use
+ * standard 512-byte-long sectors.
+ */
+/*
+ * I chose a limit of 512.  No need to use more until someone writes CD-ROMs
+ * for TI990.
+ */
 #define MAX_SECTOR_SIZE 512
 
 /* Description of custom format */
@@ -101,15 +105,17 @@ enum
 	w0_unsafe			= 0x1000,
 	w0_end_of_cylinder	= 0x0800,
 	w0_seek_incomplete	= 0x0400,
-	/*w0_offset_active	= 0x0200,*/
+	/* w0_offset_active	= 0x0200, */
 	w0_pack_change		= 0x0100,
 
 	w0_attn_lines		= 0x00f0,
 	w0_attn_mask		= 0x000f,
 
 	w1_extended_command	= 0xc000,
-	/*w1_strobe_early		= 0x2000,
-	w1_strobe_late		= 0x1000,*/
+	/*
+	 * w1_strobe_early       = 0x2000,
+	 * w1_strobe_late      = 0x1000,
+	 */
 	w1_transfer_inhibit	= 0x0800,
 	w1_command			= 0x0700,
 	w1_offset			= 0x0080,
@@ -125,7 +131,7 @@ enum
 	w7_complete			= 0x4000,
 	w7_error			= 0x2000,
 	w7_int_enable		= 0x1000,
-	/*w7_lock_out			= 0x0800,*/
+	/* w7_lock_out			= 0x0800, */
 	w7_retry			= 0x0400,
 	w7_ecc				= 0x0200,
 	w7_abnormal_completion	= 0x0100,
@@ -139,11 +145,14 @@ enum
 	w7_unit_err				= 0x0001
 };
 
-/* masks for computer-controlled bit in each controller register  */
+/* masks for computer-controlled bit in each controller register */
 static const UINT16 w_mask[8] =
 {
-	0x000f,		/* Controllers should prevent overwriting of w0 status bits, and I know
-				that some controllers do so. */
+	0x000f,
+	/*
+	 * Controllers should prevent overwriting of w0 status bits, and I know
+	 * that some controllers do so.
+	 */
 	0xffff,
 	0xffff,
 	0xffff,
@@ -156,9 +165,9 @@ static const UINT16 w_mask[8] =
 static hdc_t hdc;
 
 
-/*
-	Initialize hard disk unit
-*/
+/**
+ * Initialize hard disk unit
+ */
 DEVICE_INIT( ti990_hd )
 {
 	hd_unit_t *d;
@@ -179,15 +188,15 @@ DEVICE_INIT( ti990_hd )
 	d->unsafe = 1;
 
 	/* clear attention line */
-	/*hdc.w[0] &= ~ (0x80 >> id);*/
+	/* hdc.w[0] &= ~ (0x80 >> id); */
 
 	return device_init_mess_hd(image);
 }
 
 
-/*
-	Initialize hard disk unit and open a hard disk image
-*/
+/**
+ * Initialize hard disk unit and open a hard disk image
+ */
 DEVICE_LOAD( ti990_hd )
 {
 	int id = image_index_in_device(image);
@@ -252,8 +261,10 @@ DEVICE_LOAD( ti990_hd )
 
 	case format_old:
 		/* use custom image header. */
-		/* to convert old header-less images to this format, insert a 16-byte
-		header as follow: 00 00 03 8f  00 00 00 05  00 00 00 21  00 00 01 00 */
+		/*
+		 * to convert old header-less images to this format, insert a 16-byte
+		 * header as follow: 00 00 03 8f  00 00 00 05  00 00 00 21  00 00 01 00
+		 */
 		mame_fseek(d->fd, 0, SEEK_SET);
 		bytes_read = mame_fread(d->fd, &custom_header, sizeof(custom_header));
 		if (bytes_read != sizeof(custom_header))
@@ -278,9 +289,9 @@ DEVICE_LOAD( ti990_hd )
 	return INIT_PASS;
 }
 
-/*
-	close a hard disk image
-*/
+/**
+ * Close a hard disk image
+ */
 DEVICE_UNLOAD( ti990_hd )
 {
 	int id = image_index_in_device(image);
@@ -312,9 +323,9 @@ DEVICE_UNLOAD( ti990_hd )
 	hdc.w[0] &= ~ (0x80 >> id);
 }
 
-/*
-	Return true if a HD image has been loaded
-*/
+/**
+ * Return true if a HD image has been loaded
+ */
 INLINE int is_unit_loaded(int unit)
 {
 	int reply = 0;
@@ -333,9 +344,9 @@ INLINE int is_unit_loaded(int unit)
 	return reply;
 }
 
-/*
-	Init the hdc core
-*/
+/**
+ * Init the hdc core
+ */
 void ti990_hdc_init(void (*interrupt_callback)(int state))
 {
 	int i;
@@ -353,10 +364,10 @@ void ti990_hdc_init(void (*interrupt_callback)(int state))
 	update_interrupt();
 }
 
-/*
-	Parse the disk select lines, and return the corresponding tape unit.
-	(-1 if none)
-*/
+/**
+ * Parse the disk select lines, and return the corresponding tape unit.
+ * (-1 if none)
+ */
 static int cur_disk_unit(void)
 {
 	int reply;
@@ -379,9 +390,9 @@ static int cur_disk_unit(void)
 	return reply;
 }
 
-/*
-	Update interrupt state
-*/
+/**
+ * Update interrupt state
+ */
 static void update_interrupt(void)
 {
 	if (hdc.interrupt_callback)
@@ -390,11 +401,11 @@ static void update_interrupt(void)
 										|| ((hdc.w[0] & (hdc.w[0] >> 4)) & w0_attn_mask)));
 }
 
-/*
-	Check that a sector address is valid.
-
-	Terminate current command and return non-zero if the address is invalid.
-*/
+/**
+ * Check that a sector address is valid.
+ *
+ * Terminate current command and return non-zero if the address is invalid.
+ */
 static int check_sector_address(int unit, unsigned int cylinder, unsigned int head, unsigned int sector)
 {
 	if ((cylinder > hdc.d[unit].cylinders) || (head > hdc.d[unit].heads) || (sector > hdc.d[unit].sectors_per_track))
@@ -418,9 +429,9 @@ static int check_sector_address(int unit, unsigned int cylinder, unsigned int he
 	return 0;
 }
 
-/*
-	Seek to sector whose address is given
-*/
+/**
+ * Seek to sector whose address is given
+ */
 static int sector_to_lba(int unit, unsigned int cylinder, unsigned int head, unsigned int sector, unsigned int *lba)
 {
 	if (check_sector_address(unit, cylinder, head, sector))
@@ -431,9 +442,9 @@ static int sector_to_lba(int unit, unsigned int cylinder, unsigned int head, uns
 	return 0;
 }
 
-/*
-	Read one given sector
-*/
+/**
+ * Read one given sector
+ */
 static int read_sector(int unit, unsigned int lba, void *buffer, unsigned int bytes_to_read)
 {
 	unsigned long byte_position;
@@ -461,9 +472,9 @@ static int read_sector(int unit, unsigned int lba, void *buffer, unsigned int by
 	return bytes_read;
 }
 
-/*
-	Write one given sector
-*/
+/**
+ * Write one given sector
+ */
 static int write_sector(int unit, unsigned int lba, const void *buffer, unsigned int bytes_to_write)
 {
 	unsigned long byte_position;
@@ -491,9 +502,9 @@ static int write_sector(int unit, unsigned int lba, const void *buffer, unsigned
 	return bytes_written;
 }
 
-/*
-	Handle the store registers command: read the drive geometry.
-*/
+/**
+ * Handle the store registers command: read the drive geometry.
+ */
 static void store_registers(void)
 {
 	int dma_address;
@@ -548,11 +559,11 @@ static void store_registers(void)
 	update_interrupt();
 }
 
-/*
-	Handle the write format command: format a complete track on disk.
-
-	The emulation just clears the track data in the disk image.
-*/
+/**
+ * Handle the write format command: format a complete track on disk.
+ *
+ * The emulation just clears the track data in the disk image.
+ */
 static void write_format(void)
 {
 	unsigned int cylinder, head, sector;
@@ -620,9 +631,9 @@ static void write_format(void)
 	update_interrupt();
 }
 
-/*
-	Handle the read data command: read a variable number of sectors from disk.
-*/
+/**
+ * Handle the read data command: read a variable number of sectors from disk.
+ */
 static void read_data(void)
 {
 	int dma_address;
@@ -720,9 +731,9 @@ static void read_data(void)
 	update_interrupt();
 }
 
-/*
-	Handle the write data command: write a variable number of sectors from disk.
-*/
+/**
+ * Handle the write data command: write a variable number of sectors from disk.
+ */
 static void write_data(void)
 {
 	int dma_address;
@@ -832,9 +843,9 @@ static void write_data(void)
 	update_interrupt();
 }
 
-/*
-	Handle the unformatted read command: read drive geometry information.
-*/
+/**
+ * Handle the unformatted read command: read drive geometry information.
+ */
 static void unformatted_read(void)
 {
 	int dma_address;
@@ -906,9 +917,9 @@ static void unformatted_read(void)
 	update_interrupt();
 }
 
-/*
-	Handle the restore command: return to track 0.
-*/
+/**
+ * Handle the restore command: return to track 0.
+ */
 static void restore(void)
 {
 	int dsk_sel = cur_disk_unit();
@@ -931,16 +942,18 @@ static void restore(void)
 
 	hdc.d[dsk_sel].unsafe = 0;		/* I think */
 
-	/*if (seek_to_sector(dsk_sel, 0, 0, 0))
-		return;*/
+	/*
+	 * if (seek_to_sector(dsk_sel, 0, 0, 0))
+	 *   return;
+	 */
 
 	hdc.w[7] |= w7_idle | w7_complete;
 	update_interrupt();
 }
 
-/*
-	Parse command code and execute the command.
-*/
+/**
+ * Parse command code and execute the command.
+ */
 static void execute_command(void)
 {
 	/* hack */
@@ -951,46 +964,46 @@ static void execute_command(void)
 
 	switch (/*((hdc.w[1] & w1_extended_command) >> 11) |*/ ((hdc.w[1] & w1_command) >> 8))
 	{
-	case 0x00: //0b000:
+	case 0x00: /* 0b000: */
 		/* store registers */
 		logerror("store registers\n");
 		store_registers();
 		break;
-	case 0x01: //0b001:
+	case 0x01: /* 0b001: */
 		/* write format */
 		logerror("write format\n");
 		write_format();
 		break;
-	case 0x02: //0b010:
+	case 0x02: /* 0b010: */
 		/* read data */
 		logerror("read data\n");
 		read_data();
 		break;
-	case 0x03: //0b011:
+	case 0x03: /* 0b011: */
 		/* write data */
 		logerror("write data\n");
 		write_data();
 		break;
-	case 0x04: //0b100:
+	case 0x04: /* 0b100: */
 		/* unformatted read */
 		logerror("unformatted read\n");
 		unformatted_read();
 		break;
-	case 0x05: //0b101:
+	case 0x05: /* 0b101: */
 		/* unformatted write */
 		logerror("unformatted write\n");
 		/* ... */
 		hdc.w[7] |= w7_idle | w7_error | w7_abnormal_completion;
 		update_interrupt();
 		break;
-	case 0x06: //0b110:
+	case 0x06: /* 0b110: */
 		/* seek */
 		logerror("seek\n");
 		/* This command can (almost) safely be ignored */
 		hdc.w[7] |= w7_idle | w7_complete;
 		update_interrupt();
 		break;
-	case 0x07: //0b111:
+	case 0x07: /* 0b111: */
 		/* restore */
 		logerror("restore\n");
 		restore();
@@ -998,9 +1011,9 @@ static void execute_command(void)
 	}
 }
 
-/*
-	Read one register in TPCS space
-*/
+/**
+ * Read one register in TPCS space
+ */
 READ16_HANDLER(ti990_hdc_r)
 {
 	if ((offset >= 0) && (offset < 8))
@@ -1009,9 +1022,9 @@ READ16_HANDLER(ti990_hdc_r)
 		return 0;
 }
 
-/*
-	Write one register in TPCS space.  Execute command if w7_idle is cleared.
-*/
+/**
+ * Write one register in TPCS space.  Execute command if w7_idle is cleared.
+ */
 WRITE16_HANDLER(ti990_hdc_w)
 {
 	if ((offset >= 0) && (offset < 8))

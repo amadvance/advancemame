@@ -1,14 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Lee Taylor, Couriersud
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-  (c) 12/2/1998 Lee Taylor
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ *
+ * (c) 12/2/1998 Lee Taylor
+ */
 
 #include "driver.h"
 
@@ -36,13 +32,11 @@ WRITE8_HANDLER( skychut_ctrl_w )
 }
 
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 VIDEO_UPDATE( skychut )
 {
 	int offs;
@@ -129,13 +123,11 @@ static void iremm15_drawgfx(mame_bitmap *bitmap, int ch,
 	}
 }
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 VIDEO_UPDATE( iremm15 )
 {
 	int offs;
@@ -157,7 +149,7 @@ VIDEO_UPDATE( iremm15 )
 			iremm15_drawgfx(tmpbitmap,
 							videoram[offs],
 							Machine->pens[colorram[offs] & 7],
-							Machine->pens[7], // space beam not color 0
+							Machine->pens[7], /* space beam not color 0 */
 							8*sx,8*sy);
 		}
 	}

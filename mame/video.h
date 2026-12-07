@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    video.h
-
-    Core MAME video routines.
-
-***************************************************************************/
+/*
+ * Core MAME video routines.
+ */
 
 #ifndef __VIDEO_H__
 #define __VIDEO_H__
@@ -14,11 +10,7 @@
 #include "mamecore.h"
 
 
-/***************************************************************************
-
-    Display state passed to the OSD layer for rendering
-
-***************************************************************************/
+/* Display state passed to the OSD layer for rendering */
 
 /* these flags are set in the mame_display struct to indicate that */
 /* a particular piece of state has changed since the last call to */
@@ -65,12 +57,6 @@ struct _mame_display
 
 
 
-/***************************************************************************
-
-    Performance data
-
-***************************************************************************/
-
 struct _performance_info
 {
 	double			game_speed_percent;			/* % of full speed */
@@ -81,18 +67,8 @@ struct _performance_info
 /* In mamecore.h: typedef struct _performance_info performance_info; */
 
 
-/* ----- miscellaneous bits & pieces ----- */
-
 /* set the knocker status */
 void set_knocker_status(int value);
-
-/***************************************************************************
-
-    Function prototypes
-
-***************************************************************************/
-
-/* ----- screen rendering and management ----- */
 
 int video_init(void);
 
@@ -133,13 +109,13 @@ void add_full_refresh_callback(void (*callback)(void));
 #endif
 
 /*
-  Save a screen shot of the game display. It is suggested to use the core
-  function save_screen_snapshot() or save_screen_snapshot_as(), so the format
-  of the screen shots will be consistent across ports. This hook is provided
-  only to allow the display of a file requester to let the user choose the
-  file name. This isn't scrictly necessary, so you can just call
-  save_screen_snapshot() to let the core automatically pick a default name.
-*/
+ * Save a screen shot of the game display. It is suggested to use the core
+ * function save_screen_snapshot() or save_screen_snapshot_as(), so the format
+ * of the screen shots will be consistent across ports. This hook is provided
+ * only to allow the display of a file requester to let the user choose the
+ * file name. This isn't scrictly necessary, so you can just call
+ * save_screen_snapshot() to let the core automatically pick a default name.
+ */
 void save_screen_snapshot_as(mame_file *fp, mame_bitmap *bitmap);
 void save_screen_snapshot(mame_bitmap *bitmap);
 
@@ -155,8 +131,6 @@ void record_movie_frame(mame_bitmap *bitmap);
 mame_bitmap *bitmap_alloc_depth(int width, int height, int depth);
 mame_bitmap *auto_bitmap_alloc_depth(int width, int height, int depth);
 void bitmap_free(mame_bitmap *bitmap);
-
-/* ----- miscellaneous bits & pieces ----- */
 
 /* set the status of an LED */
 void set_led_status(int num, int value);

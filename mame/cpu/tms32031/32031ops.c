@@ -1,25 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
+/*
+ * Core implementation for the portable TMS32C031 emulator.
+ * Written by Aaron Giles
+ */
 
-    32031ops.c
-    Core implementation for the portable TMS32C031 emulator.
-    Written by Aaron Giles
-
-***************************************************************************/
-
-
-/***************************************************************************
-    COMPILE-TIME OPTIONS
-***************************************************************************/
 
 #define USE_FP				0
 
 
-
-/***************************************************************************
-    MACROS
-***************************************************************************/
 
 #define IREG(rnum)			(tms32031.r[rnum].i32[0])
 #define FREGEXP(rnum)		(EXPONENT(&tms32031.r[rnum]))
@@ -64,26 +53,14 @@
 
 
 
-/***************************************************************************
-    FORWARD DECLARATIONS
-***************************************************************************/
-
 void (*tms32031ops[])(void);
 
 
-
-/***************************************************************************
-    LOCAL VARIABLES
-***************************************************************************/
 
 static UINT32 *defptr;
 static UINT32 defval;
 
 
-
-/***************************************************************************
-    IMPLEMENTATION
-***************************************************************************/
 
 
 
@@ -150,10 +127,6 @@ static int interlock_wait(void)
 
 
 
-/***************************************************************************
-    CONDITION CODES
-***************************************************************************/
-
 
 #define	CONDITION_LO	(IREG(TMR_ST) & CFLAG)
 #define CONDITION_LS	(IREG(TMR_ST) & (CFLAG | ZFLAG))
@@ -205,10 +178,6 @@ static int condition(int which)
 }
 
 
-
-/***************************************************************************
-    FLOATING POINT HELPERS
-***************************************************************************/
 
 
 #if USE_FP
@@ -732,10 +701,6 @@ static void mpyf(union genreg *dst, union genreg *src1, union genreg *src2)
 
 
 
-/***************************************************************************
-    INDIRECT MEMORY REFS
-***************************************************************************/
-
 /* normalize a floating point value */
 #if USE_FP
 static void norm(union genreg *dst, union genreg *src)
@@ -791,8 +756,9 @@ static void norm(union genreg *dst, union genreg *src)
 
 
 
-/* immediate displacement variants */
-
+/**
+ * Immediate displacement variants
+ */
 static UINT32 mod00_d(UINT8 ar)
 {
 	int reg = TMR_AR0 + (ar & 7);
@@ -858,8 +824,9 @@ static UINT32 mod07_d(UINT8 ar)
 }
 
 
-/* immediate displacement variants (implied 1) */
-
+/**
+ * Immediate displacement variants (implied 1)
+ */
 static UINT32 mod00_1(UINT8 ar)
 {
 	int reg = TMR_AR0 + (ar & 7);
@@ -919,8 +886,9 @@ static UINT32 mod07_1(UINT8 ar)
 }
 
 
-/* IR0 displacement variants */
-
+/**
+ * IR0 displacement variants
+ */
 static UINT32 mod08(UINT8 ar)
 {
 	int reg = TMR_AR0 + (ar & 7);
@@ -986,8 +954,9 @@ static UINT32 mod0f(UINT8 ar)
 }
 
 
-/* IR1 displacement variants */
-
+/**
+ * IR1 displacement variants
+ */
 static UINT32 mod10(UINT8 ar)
 {
 	int reg = TMR_AR0 + (ar & 7);
@@ -1053,8 +1022,9 @@ static UINT32 mod17(UINT8 ar)
 }
 
 
-/* special variants */
-
+/**
+ * Special variants
+ */
 static UINT32 mod18(UINT8 ar)
 {
 	int reg = TMR_AR0 + (ar & 7);
@@ -1074,8 +1044,9 @@ static UINT32 modillegal(UINT8 ar)
 }
 
 
-/* immediate displacement variants (implied 1) */
-
+/**
+ * Immediate displacement variants (implied 1)
+ */
 static UINT32 mod02_1_def(UINT8 ar)
 {
 	int reg = TMR_AR0 + (ar & 7);
@@ -1133,8 +1104,9 @@ static UINT32 mod07_1_def(UINT8 ar)
 }
 
 
-/* IR0 displacement variants */
-
+/**
+ * IR0 displacement variants
+ */
 static UINT32 mod0a_def(UINT8 ar)
 {
 	int reg = TMR_AR0 + (ar & 7);
@@ -1192,8 +1164,9 @@ static UINT32 mod0f_def(UINT8 ar)
 }
 
 
-/* IR1 displacement variants */
-
+/**
+ * IR1 displacement variants
+ */
 static UINT32 mod12_def(UINT8 ar)
 {
 	int reg = TMR_AR0 + (ar & 7);
@@ -1251,8 +1224,9 @@ static UINT32 mod17_def(UINT8 ar)
 }
 
 
-/* tables */
-
+/**
+ * Tables
+ */
 static UINT32 (*indirect_d[0x20])(UINT8) =
 {
 	mod00_d,	mod01_d,	mod02_d,	mod03_d,	mod04_d,	mod05_d,	mod06_d,	mod07_d,
@@ -1281,8 +1255,6 @@ static UINT32 (*indirect_1_def[0x20])(UINT8) =
 
 
 
-
-/*-----------------------------------------------------*/
 
 #define ABSF(dreg, sreg)												\
 {																		\
@@ -1325,8 +1297,6 @@ static void absf_imm(void)
 	SHORT2FP(TMR_TEMP1, OP);
 	ABSF(dreg, TMR_TEMP1);
 }
-
-/*-----------------------------------------------------*/
 
 #define ABSI(dreg, src)												\
 {																	\
@@ -1373,8 +1343,6 @@ static void absi_imm(void)
 	int dreg = (OP >> 16) & 31;
 	ABSI(dreg, src);
 }
-
-/*-----------------------------------------------------*/
 
 #define ADDC(dreg, src1, src2)										\
 {																	\
@@ -1425,8 +1393,6 @@ static void addc_imm(void)
 	ADDC(dreg, dst, src);
 }
 
-/*-----------------------------------------------------*/
-
 static void addf_reg(void)
 {
 	int dreg = (OP >> 16) & 7;
@@ -1455,8 +1421,6 @@ static void addf_imm(void)
 	SHORT2FP(TMR_TEMP1, OP);
 	addf(&tms32031.r[dreg], &tms32031.r[dreg], &tms32031.r[TMR_TEMP1]);
 }
-
-/*-----------------------------------------------------*/
 
 #define ADDI(dreg, src1, src2)										\
 {																	\
@@ -1506,8 +1470,6 @@ static void addi_imm(void)
 	ADDI(dreg, dst, src);
 }
 
-/*-----------------------------------------------------*/
-
 #define AND(dreg, src1, src2)										\
 {																	\
 	UINT32 _res = (src1) & (src2);									\
@@ -1553,8 +1515,6 @@ static void and_imm(void)
 	AND(dreg, dst, src);
 }
 
-/*-----------------------------------------------------*/
-
 #define ANDN(dreg, src1, src2)										\
 {																	\
 	UINT32 _res = (src1) & ~(src2);									\
@@ -1599,8 +1559,6 @@ static void andn_imm(void)
 	UINT32 dst = IREG(dreg);
 	ANDN(dreg, dst, src);
 }
-
-/*-----------------------------------------------------*/
 
 #define ASH(dreg, src, count)										\
 {																	\
@@ -1674,8 +1632,6 @@ static void ash_imm(void)
 	ASH(dreg, src, count);
 }
 
-/*-----------------------------------------------------*/
-
 static void cmpf_reg(void)
 {
 	int dreg = (OP >> 16) & 7;
@@ -1704,8 +1660,6 @@ static void cmpf_imm(void)
 	SHORT2FP(TMR_TEMP1, OP);
 	subf(&tms32031.r[TMR_TEMP2], &tms32031.r[dreg], &tms32031.r[TMR_TEMP1]);
 }
-
-/*-----------------------------------------------------*/
 
 #define CMPI(src1, src2)											\
 {																	\
@@ -1742,8 +1696,6 @@ static void cmpi_imm(void)
 	CMPI(dst, src);
 }
 
-/*-----------------------------------------------------*/
-
 static void fix_reg(void)
 {
 	int dreg = (OP >> 16) & 31;
@@ -1779,8 +1731,6 @@ static void fix_imm(void)
     SET_MANTISSA(&tms32031.r[dreg], MANTISSA(&tms32031.r[TMR_TEMP1]));
 }
 
-/*-----------------------------------------------------*/
-
 #define FLOAT(dreg, src)											\
 {																	\
 	IREG(dreg) = src;												\
@@ -1815,8 +1765,6 @@ static void float_imm(void)
 	FLOAT(dreg, src);
 }
 
-/*-----------------------------------------------------*/
-
 static void idle(void)
 {
 	tms32031.is_idling = 1;
@@ -1825,8 +1773,6 @@ static void idle(void)
 	if (tms32031.is_idling)
 		tms32031_icount = 0;
 }
-
-/*-----------------------------------------------------*/
 
 static void lde_reg(void)
 {
@@ -1865,8 +1811,6 @@ static void lde_imm(void)
 		SET_MANTISSA(&tms32031.r[dreg], 0);
 }
 
-/*-----------------------------------------------------*/
-
 static void ldf_reg(void)
 {
 	int dreg = (OP >> 16) & 7;
@@ -1901,12 +1845,8 @@ static void ldf_imm(void)
 	OR_NZF(&tms32031.r[dreg]);
 }
 
-/*-----------------------------------------------------*/
-
 static void ldfi_dir(void) { unimplemented(); }
 static void ldfi_ind(void) { unimplemented(); }
-
-/*-----------------------------------------------------*/
 
 #define LDI(dreg, src)												\
 {																	\
@@ -1948,12 +1888,8 @@ static void ldi_imm(void)
 	LDI(dreg, src);
 }
 
-/*-----------------------------------------------------*/
-
 static void ldii_dir(void) { unimplemented(); }
 static void ldii_ind(void) { unimplemented(); }
-
-/*-----------------------------------------------------*/
 
 static void ldm_reg(void)
 {
@@ -1981,8 +1917,6 @@ static void ldm_imm(void)
 	SHORT2FP(TMR_TEMP1, OP);
 	SET_MANTISSA(&tms32031.r[dreg], MANTISSA(&tms32031.r[TMR_TEMP1]));
 }
-
-/*-----------------------------------------------------*/
 
 #define LSH(dreg, src, count)										\
 {																	\
@@ -2054,8 +1988,6 @@ static void lsh_imm(void)
 	LSH(dreg, src, count);
 }
 
-/*-----------------------------------------------------*/
-
 static void mpyf_reg(void)
 {
 	int dreg = (OP >> 16) & 31;
@@ -2084,8 +2016,6 @@ static void mpyf_imm(void)
 	SHORT2FP(TMR_TEMP1, OP);
 	mpyf(&tms32031.r[dreg], &tms32031.r[dreg], &tms32031.r[TMR_TEMP1]);
 }
-
-/*-----------------------------------------------------*/
 
 #define MPYI(dreg, src1, src2)										\
 {																	\
@@ -2137,8 +2067,6 @@ static void mpyi_imm(void)
 	MPYI(dreg, dst, src);
 }
 
-/*-----------------------------------------------------*/
-
 #define NEGB(dreg, src)												\
 {																	\
 	UINT32 temps = 0 - (IREG(TMR_ST) & CFLAG);						\
@@ -2184,8 +2112,6 @@ static void negb_imm(void)
 	NEGB(dreg, src);
 }
 
-/*-----------------------------------------------------*/
-
 static void negf_reg(void)
 {
 	int dreg = (OP >> 16) & 7;
@@ -2214,8 +2140,6 @@ static void negf_imm(void)
 	SHORT2FP(TMR_TEMP1, OP);
 	negf(&tms32031.r[dreg], &tms32031.r[TMR_TEMP1]);
 }
-
-/*-----------------------------------------------------*/
 
 #define NEGI(dreg, src)												\
 {																	\
@@ -2261,8 +2185,6 @@ static void negi_imm(void)
 	NEGI(dreg, src);
 }
 
-/*-----------------------------------------------------*/
-
 static void nop_reg(void)
 {
 }
@@ -2271,8 +2193,6 @@ static void nop_ind(void)
 {
 	RMEM(INDIRECT_D(OP >> 8));
 }
-
-/*-----------------------------------------------------*/
 
 static void norm_reg(void)
 {
@@ -2303,8 +2223,6 @@ static void norm_imm(void)
 	norm(&tms32031.r[dreg], &tms32031.r[TMR_TEMP1]);
 }
 
-
-/*-----------------------------------------------------*/
 
 #define NOT(dreg, src)												\
 {																	\
@@ -2347,8 +2265,6 @@ static void not_imm(void)
 	NOT(dreg, src);
 }
 
-/*-----------------------------------------------------*/
-
 static void pop(void)
 {
 	int dreg = (OP >> 16) & 31;
@@ -2382,8 +2298,6 @@ static void pushf(void)
 	int dreg = (OP >> 16) & 7;
 	WMEM(++IREG(TMR_SP), FP2LONG(dreg));
 }
-
-/*-----------------------------------------------------*/
 
 #define OR(dreg, src1, src2)										\
 {																	\
@@ -2430,11 +2344,7 @@ static void or_imm(void)
 	OR(dreg, dst, src);
 }
 
-/*-----------------------------------------------------*/
-
 static void maxspeed(void) { unimplemented(); }
-
-/*-----------------------------------------------------*/
 
 #define RND(dreg)													\
 {																	\
@@ -2488,8 +2398,6 @@ static void rnd_imm(void)
 	SHORT2FP(dreg, OP);
 	RND(dreg);
 }
-
-/*-----------------------------------------------------*/
 
 static void rol(void)
 {
@@ -2559,8 +2467,6 @@ static void rorc(void)
 		update_special(dreg);
 }
 
-/*-----------------------------------------------------*/
-
 static void rtps_reg(void)
 {
 	IREG(TMR_RC) = IREG(OP & 31);
@@ -2601,8 +2507,6 @@ static void rtps_imm(void)
 	tms32031.delayed = 1;
 }
 
-/*-----------------------------------------------------*/
-
 static void stf_dir(void)
 {
 	WMEM(DIRECT(), FP2LONG((OP >> 16) & 7));
@@ -2613,12 +2517,8 @@ static void stf_ind(void)
 	WMEM(INDIRECT_D(OP >> 8), FP2LONG((OP >> 16) & 7));
 }
 
-/*-----------------------------------------------------*/
-
 static void stfi_dir(void) { unimplemented(); }
 static void stfi_ind(void) { unimplemented(); }
-
-/*-----------------------------------------------------*/
 
 static void sti_dir(void)
 {
@@ -2630,12 +2530,8 @@ static void sti_ind(void)
 	WMEM(INDIRECT_D(OP >> 8), IREG((OP >> 16) & 31));
 }
 
-/*-----------------------------------------------------*/
-
 static void stii_dir(void) { unimplemented(); }
 static void stii_ind(void) { unimplemented(); }
-
-/*-----------------------------------------------------*/
 
 static void sigi(void)
 {
@@ -2644,8 +2540,6 @@ static void sigi(void)
 	IREG(TMR_IOF) &= ~0x04;
 	update_special(TMR_IOF);
 }
-
-/*-----------------------------------------------------*/
 
 #define SUBB(dreg, src1, src2)										\
 {																	\
@@ -2696,8 +2590,6 @@ static void subb_imm(void)
 	SUBB(dreg, dst, src);
 }
 
-/*-----------------------------------------------------*/
-
 #define SUBC(dreg, src)												\
 {																	\
 	UINT32 dst = IREG(dreg);										\
@@ -2737,8 +2629,6 @@ static void subc_imm(void)
 	SUBC(dreg, src);
 }
 
-/*-----------------------------------------------------*/
-
 static void subf_reg(void)
 {
 	int dreg = (OP >> 16) & 7;
@@ -2767,8 +2657,6 @@ static void subf_imm(void)
 	SHORT2FP(TMR_TEMP1, OP);
 	subf(&tms32031.r[dreg], &tms32031.r[dreg], &tms32031.r[TMR_TEMP1]);
 }
-
-/*-----------------------------------------------------*/
 
 #define SUBI(dreg, src1, src2)										\
 {																	\
@@ -2818,8 +2706,6 @@ static void subi_imm(void)
 	SUBI(dreg, dst, src);
 }
 
-/*-----------------------------------------------------*/
-
 static void subrb_reg(void)
 {
 	UINT32 src = IREG(OP & 31);
@@ -2852,8 +2738,6 @@ static void subrb_imm(void)
 	SUBB(dreg, src, dst);
 }
 
-/*-----------------------------------------------------*/
-
 static void subrf_reg(void)
 {
 	int dreg = (OP >> 16) & 7;
@@ -2882,8 +2766,6 @@ static void subrf_imm(void)
 	SHORT2FP(TMR_TEMP1, OP);
 	subf(&tms32031.r[dreg], &tms32031.r[TMR_TEMP1], &tms32031.r[dreg]);
 }
-
-/*-----------------------------------------------------*/
 
 static void subri_reg(void)
 {
@@ -2916,8 +2798,6 @@ static void subri_imm(void)
 	UINT32 dst = IREG(dreg);
 	SUBI(dreg, src, dst);
 }
-
-/*-----------------------------------------------------*/
 
 #define TSTB(src1, src2)											\
 {																	\
@@ -2953,8 +2833,6 @@ static void tstb_imm(void)
 	UINT32 dst = IREG((OP >> 16) & 31);
 	TSTB(dst, src);
 }
-
-/*-----------------------------------------------------*/
 
 #define XOR(dreg, src1, src2)										\
 {																	\
@@ -3001,8 +2879,6 @@ static void xor_imm(void)
 	XOR(dreg, dst, src);
 }
 
-/*-----------------------------------------------------*/
-
 static void iack_dir(void)
 {
 	offs_t addr = DIRECT();
@@ -3024,8 +2900,6 @@ static void iack_ind(void)
 }
 
 
-
-/*-----------------------------------------------------*/
 
 static void addc3_regreg(void)
 {
@@ -3059,8 +2933,6 @@ static void addc3_indind(void)
 	UPDATE_DEF();
 	ADDC(dreg, src1, src2);
 }
-
-/*-----------------------------------------------------*/
 
 static void addf3_regreg(void)
 {
@@ -3099,8 +2971,6 @@ static void addf3_indind(void)
 	addf(&tms32031.r[dreg], &tms32031.r[TMR_TEMP1], &tms32031.r[TMR_TEMP2]);
 }
 
-/*-----------------------------------------------------*/
-
 static void addi3_regreg(void)
 {
 	UINT32 src1 = IREG((OP >> 8) & 31);
@@ -3135,8 +3005,6 @@ static void addi3_indind(void)
 	ADDI(dreg, src1, src2);
 }
 
-/*-----------------------------------------------------*/
-
 static void and3_regreg(void)
 {
 	UINT32 src1 = IREG((OP >> 8) & 31);
@@ -3169,8 +3037,6 @@ static void and3_indind(void)
 	UPDATE_DEF();
 	AND(dreg, src1, src2);
 }
-
-/*-----------------------------------------------------*/
 
 static void andn3_regreg(void)
 {
@@ -3205,8 +3071,6 @@ static void andn3_indind(void)
 	ANDN(dreg, src1, src2);
 }
 
-/*-----------------------------------------------------*/
-
 static void ash3_regreg(void)
 {
 	UINT32 src1 = IREG((OP >> 8) & 31);
@@ -3239,8 +3103,6 @@ static void ash3_indind(void)
 	UPDATE_DEF();
 	ASH(dreg, src1, src2);
 }
-
-/*-----------------------------------------------------*/
 
 static void cmpf3_regreg(void)
 {
@@ -3275,8 +3137,6 @@ static void cmpf3_indind(void)
 	subf(&tms32031.r[TMR_TEMP1], &tms32031.r[TMR_TEMP1], &tms32031.r[TMR_TEMP2]);
 }
 
-/*-----------------------------------------------------*/
-
 static void cmpi3_regreg(void)
 {
 	UINT32 src1 = IREG((OP >> 8) & 31);
@@ -3305,8 +3165,6 @@ static void cmpi3_indind(void)
 	UPDATE_DEF();
 	CMPI(src1, src2);
 }
-
-/*-----------------------------------------------------*/
 
 static void lsh3_regreg(void)
 {
@@ -3340,8 +3198,6 @@ static void lsh3_indind(void)
 	UPDATE_DEF();
 	LSH(dreg, src1, src2);
 }
-
-/*-----------------------------------------------------*/
 
 static void mpyf3_regreg(void)
 {
@@ -3380,8 +3236,6 @@ static void mpyf3_indind(void)
 	mpyf(&tms32031.r[dreg], &tms32031.r[TMR_TEMP1], &tms32031.r[TMR_TEMP2]);
 }
 
-/*-----------------------------------------------------*/
-
 static void mpyi3_regreg(void)
 {
 	UINT32 src1 = IREG((OP >> 8) & 31);
@@ -3414,8 +3268,6 @@ static void mpyi3_indind(void)
 	UPDATE_DEF();
 	MPYI(dreg, src1, src2);
 }
-
-/*-----------------------------------------------------*/
 
 static void or3_regreg(void)
 {
@@ -3450,8 +3302,6 @@ static void or3_indind(void)
 	OR(dreg, src1, src2);
 }
 
-/*-----------------------------------------------------*/
-
 static void subb3_regreg(void)
 {
 	UINT32 src1 = IREG((OP >> 8) & 31);
@@ -3484,8 +3334,6 @@ static void subb3_indind(void)
 	UPDATE_DEF();
 	SUBB(dreg, src1, src2);
 }
-
-/*-----------------------------------------------------*/
 
 static void subf3_regreg(void)
 {
@@ -3524,8 +3372,6 @@ static void subf3_indind(void)
 	subf(&tms32031.r[dreg], &tms32031.r[TMR_TEMP1], &tms32031.r[TMR_TEMP2]);
 }
 
-/*-----------------------------------------------------*/
-
 static void subi3_regreg(void)
 {
 	UINT32 src1 = IREG((OP >> 8) & 31);
@@ -3559,8 +3405,6 @@ static void subi3_indind(void)
 	SUBI(dreg, src1, src2);
 }
 
-/*-----------------------------------------------------*/
-
 static void tstb3_regreg(void)
 {
 	UINT32 src1 = IREG((OP >> 8) & 31);
@@ -3589,8 +3433,6 @@ static void tstb3_indind(void)
 	UPDATE_DEF();
 	TSTB(src1, src2);
 }
-
-/*-----------------------------------------------------*/
 
 static void xor3_regreg(void)
 {
@@ -3625,8 +3467,6 @@ static void xor3_indind(void)
 	XOR(dreg, src1, src2);
 }
 
-/*-----------------------------------------------------*/
-
 
 
 static void ldfu_reg(void)
@@ -3653,8 +3493,6 @@ static void ldfu_imm(void)
 	int dreg = (OP >> 16) & 7;
 	SHORT2FP(dreg, OP);
 }
-
-/*-----------------------------------------------------*/
 
 static void ldflo_reg(void)
 {
@@ -3693,8 +3531,6 @@ static void ldflo_imm(void)
 	}
 }
 
-/*-----------------------------------------------------*/
-
 static void ldfls_reg(void)
 {
 	if (CONDITION_LS)
@@ -3731,8 +3567,6 @@ static void ldfls_imm(void)
 		SHORT2FP(dreg, OP);
 	}
 }
-
-/*-----------------------------------------------------*/
 
 static void ldfhi_reg(void)
 {
@@ -3771,8 +3605,6 @@ static void ldfhi_imm(void)
 	}
 }
 
-/*-----------------------------------------------------*/
-
 static void ldfhs_reg(void)
 {
 	if (CONDITION_HS)
@@ -3809,8 +3641,6 @@ static void ldfhs_imm(void)
 		SHORT2FP(dreg, OP);
 	}
 }
-
-/*-----------------------------------------------------*/
 
 static void ldfeq_reg(void)
 {
@@ -3849,8 +3679,6 @@ static void ldfeq_imm(void)
 	}
 }
 
-/*-----------------------------------------------------*/
-
 static void ldfne_reg(void)
 {
 	if (CONDITION_NE)
@@ -3887,8 +3715,6 @@ static void ldfne_imm(void)
 		SHORT2FP(dreg, OP);
 	}
 }
-
-/*-----------------------------------------------------*/
 
 static void ldflt_reg(void)
 {
@@ -3927,8 +3753,6 @@ static void ldflt_imm(void)
 	}
 }
 
-/*-----------------------------------------------------*/
-
 static void ldfle_reg(void)
 {
 	if (CONDITION_LE)
@@ -3965,8 +3789,6 @@ static void ldfle_imm(void)
 		SHORT2FP(dreg, OP);
 	}
 }
-
-/*-----------------------------------------------------*/
 
 static void ldfgt_reg(void)
 {
@@ -4005,8 +3827,6 @@ static void ldfgt_imm(void)
 	}
 }
 
-/*-----------------------------------------------------*/
-
 static void ldfge_reg(void)
 {
 	if (CONDITION_GE)
@@ -4043,8 +3863,6 @@ static void ldfge_imm(void)
 		SHORT2FP(dreg, OP);
 	}
 }
-
-/*-----------------------------------------------------*/
 
 static void ldfnv_reg(void)
 {
@@ -4083,8 +3901,6 @@ static void ldfnv_imm(void)
 	}
 }
 
-/*-----------------------------------------------------*/
-
 static void ldfv_reg(void)
 {
 	if (CONDITION_V)
@@ -4121,8 +3937,6 @@ static void ldfv_imm(void)
 		SHORT2FP(dreg, OP);
 	}
 }
-
-/*-----------------------------------------------------*/
 
 static void ldfnuf_reg(void)
 {
@@ -4161,8 +3975,6 @@ static void ldfnuf_imm(void)
 	}
 }
 
-/*-----------------------------------------------------*/
-
 static void ldfuf_reg(void)
 {
 	if (CONDITION_UF)
@@ -4199,8 +4011,6 @@ static void ldfuf_imm(void)
 		SHORT2FP(dreg, OP);
 	}
 }
-
-/*-----------------------------------------------------*/
 
 static void ldfnlv_reg(void)
 {
@@ -4239,8 +4049,6 @@ static void ldfnlv_imm(void)
 	}
 }
 
-/*-----------------------------------------------------*/
-
 static void ldflv_reg(void)
 {
 	if (CONDITION_LV)
@@ -4277,8 +4085,6 @@ static void ldflv_imm(void)
 		SHORT2FP(dreg, OP);
 	}
 }
-
-/*-----------------------------------------------------*/
 
 static void ldfnluf_reg(void)
 {
@@ -4317,8 +4123,6 @@ static void ldfnluf_imm(void)
 	}
 }
 
-/*-----------------------------------------------------*/
-
 static void ldfluf_reg(void)
 {
 	if (CONDITION_LUF)
@@ -4355,8 +4159,6 @@ static void ldfluf_imm(void)
 		SHORT2FP(dreg, OP);
 	}
 }
-
-/*-----------------------------------------------------*/
 
 static void ldfzuf_reg(void)
 {
@@ -4395,8 +4197,6 @@ static void ldfzuf_imm(void)
 	}
 }
 
-/*-----------------------------------------------------*/
-
 static void ldiu_reg(void)
 {
 	int dreg = (OP >> 16) & 31;
@@ -4428,8 +4228,6 @@ static void ldiu_imm(void)
 	if (dreg >= TMR_BK)
 		update_special(dreg);
 }
-
-/*-----------------------------------------------------*/
 
 static void ldilo_reg(void)
 {
@@ -4477,8 +4275,6 @@ static void ldilo_imm(void)
 	}
 }
 
-/*-----------------------------------------------------*/
-
 static void ldils_reg(void)
 {
 	if (CONDITION_LS)
@@ -4524,8 +4320,6 @@ static void ldils_imm(void)
 			update_special(dreg);
 	}
 }
-
-/*-----------------------------------------------------*/
 
 static void ldihi_reg(void)
 {
@@ -4573,8 +4367,6 @@ static void ldihi_imm(void)
 	}
 }
 
-/*-----------------------------------------------------*/
-
 static void ldihs_reg(void)
 {
 	if (CONDITION_HS)
@@ -4620,8 +4412,6 @@ static void ldihs_imm(void)
 			update_special(dreg);
 	}
 }
-
-/*-----------------------------------------------------*/
 
 static void ldieq_reg(void)
 {
@@ -4669,8 +4459,6 @@ static void ldieq_imm(void)
 	}
 }
 
-/*-----------------------------------------------------*/
-
 static void ldine_reg(void)
 {
 	if (CONDITION_NE)
@@ -4716,8 +4504,6 @@ static void ldine_imm(void)
 			update_special(dreg);
 	}
 }
-
-/*-----------------------------------------------------*/
 
 static void ldilt_reg(void)
 {
@@ -4765,8 +4551,6 @@ static void ldilt_imm(void)
 	}
 }
 
-/*-----------------------------------------------------*/
-
 static void ldile_reg(void)
 {
 	if (CONDITION_LE)
@@ -4812,8 +4596,6 @@ static void ldile_imm(void)
 			update_special(dreg);
 	}
 }
-
-/*-----------------------------------------------------*/
 
 static void ldigt_reg(void)
 {
@@ -4861,8 +4643,6 @@ static void ldigt_imm(void)
 	}
 }
 
-/*-----------------------------------------------------*/
-
 static void ldige_reg(void)
 {
 	if (CONDITION_GE)
@@ -4908,8 +4688,6 @@ static void ldige_imm(void)
 			update_special(dreg);
 	}
 }
-
-/*-----------------------------------------------------*/
 
 static void ldinv_reg(void)
 {
@@ -4957,8 +4735,6 @@ static void ldinv_imm(void)
 	}
 }
 
-/*-----------------------------------------------------*/
-
 static void ldiuf_reg(void)
 {
 	if (CONDITION_UF)
@@ -5004,8 +4780,6 @@ static void ldiuf_imm(void)
 			update_special(dreg);
 	}
 }
-
-/*-----------------------------------------------------*/
 
 static void ldinuf_reg(void)
 {
@@ -5053,8 +4827,6 @@ static void ldinuf_imm(void)
 	}
 }
 
-/*-----------------------------------------------------*/
-
 static void ldiv_reg(void)
 {
 	if (CONDITION_V)
@@ -5100,8 +4872,6 @@ static void ldiv_imm(void)
 			update_special(dreg);
 	}
 }
-
-/*-----------------------------------------------------*/
 
 static void ldinlv_reg(void)
 {
@@ -5149,8 +4919,6 @@ static void ldinlv_imm(void)
 	}
 }
 
-/*-----------------------------------------------------*/
-
 static void ldilv_reg(void)
 {
 	if (CONDITION_LV)
@@ -5196,8 +4964,6 @@ static void ldilv_imm(void)
 			update_special(dreg);
 	}
 }
-
-/*-----------------------------------------------------*/
 
 static void ldinluf_reg(void)
 {
@@ -5245,8 +5011,6 @@ static void ldinluf_imm(void)
 	}
 }
 
-/*-----------------------------------------------------*/
-
 static void ldiluf_reg(void)
 {
 	if (CONDITION_LUF)
@@ -5292,8 +5056,6 @@ static void ldiluf_imm(void)
 			update_special(dreg);
 	}
 }
-
-/*-----------------------------------------------------*/
 
 static void ldizuf_reg(void)
 {
@@ -5341,8 +5103,6 @@ static void ldizuf_imm(void)
 	}
 }
 
-/*-----------------------------------------------------*/
-
 
 
 INLINE void execute_delayed(UINT32 newpc)
@@ -5364,8 +5124,6 @@ INLINE void execute_delayed(UINT32 newpc)
 	}
 }
 
-/*-----------------------------------------------------*/
-
 static void br_imm(void)
 {
 	tms32031.pc = OP & 0xffffff;
@@ -5378,8 +5136,6 @@ static void brd_imm(void)
 	execute_delayed(OP & 0xffffff);
 }
 
-/*-----------------------------------------------------*/
-
 static void call_imm(void)
 {
 	WMEM(++IREG(TMR_SP), tms32031.pc);
@@ -5387,8 +5143,6 @@ static void call_imm(void)
 	UPDATEPC(tms32031.pc);
 	tms32031_icount -= 3*2;
 }
-
-/*-----------------------------------------------------*/
 
 static void rptb_imm(void)
 {
@@ -5398,11 +5152,7 @@ static void rptb_imm(void)
 	tms32031_icount -= 3*2;
 }
 
-/*-----------------------------------------------------*/
-
 static void swi(void) { unimplemented(); }
-
-/*-----------------------------------------------------*/
 
 static void brc_reg(void)
 {
@@ -5435,8 +5185,6 @@ static void brcd_imm(void)
 	if (condition(OP >> 16))
 		execute_delayed(tms32031.pc + 2 + (INT16)OP);
 }
-
-/*-----------------------------------------------------*/
 
 static void dbc_reg(void)
 {
@@ -5482,8 +5230,6 @@ static void dbcd_imm(void)
 		execute_delayed(tms32031.pc + 2 + (INT16)OP);
 }
 
-/*-----------------------------------------------------*/
-
 static void callc_reg(void)
 {
 	if (condition(OP >> 16))
@@ -5506,8 +5252,6 @@ static void callc_imm(void)
 	}
 }
 
-/*-----------------------------------------------------*/
-
 static void trap(int trapnum)
 {
 	WMEM(++IREG(TMR_SP), tms32031.pc);
@@ -5527,8 +5271,6 @@ static void trapc(void)
 	if (condition(OP >> 16))
 		trap(OP & 0x3f);
 }
-
-/*-----------------------------------------------------*/
 
 static void retic_reg(void)
 {
@@ -5551,11 +5293,7 @@ static void retsc_reg(void)
 	}
 }
 
-/*-----------------------------------------------------*/
 
-
-
-/*-----------------------------------------------------*/
 
 static void mpyaddf_0(void)
 {
@@ -5609,8 +5347,6 @@ static void mpyaddf_3(void)
 	UPDATE_DEF();
 }
 
-/*-----------------------------------------------------*/
-
 static void mpysubf_0(void)
 {
 	/* src3 * src4, src1 - src2 */
@@ -5662,8 +5398,6 @@ static void mpysubf_3(void)
 	tms32031.r[(OP >> 23) & 1] = tms32031.r[TMR_TEMP3];
 	UPDATE_DEF();
 }
-
-/*-----------------------------------------------------*/
 
 static void mpyaddi_0(void)
 {
@@ -5757,8 +5491,6 @@ static void mpyaddi_3(void)
 	UPDATE_DEF();
 }
 
-/*-----------------------------------------------------*/
-
 static void mpysubi_0(void)
 {
 	/* src3 * src4, src1 - src2 */
@@ -5851,8 +5583,6 @@ static void mpysubi_3(void)
 	UPDATE_DEF();
 }
 
-/*-----------------------------------------------------*/
-
 static void stfstf(void)
 {
 	WMEM(INDIRECT_1_DEF(OP >> 8), FP2LONG((OP >> 16) & 7));
@@ -5866,8 +5596,6 @@ static void stisti(void)
 	WMEM(INDIRECT_1(OP), IREG((OP >> 22) & 7));
 	UPDATE_DEF();
 }
-
-/*-----------------------------------------------------*/
 
 static void ldfldf(void)
 {
@@ -5890,14 +5618,13 @@ static void ldildi(void)
 	UPDATE_DEF();
 }
 
-/*-----------------------------------------------------*/
-
-//  src2 = ind(OP)
-//  dst2 = ind(OP >> 8)
-//  sreg3 = ((OP >> 16) & 7)
-//  sreg1 = ((OP >> 19) & 7)
-//  dreg1 = ((OP >> 22) & 7)
-
+/**
+ * src2 = ind(OP)
+ * dst2 = ind(OP >> 8)
+ * sreg3 = ((OP >> 16) & 7)
+ * sreg1 = ((OP >> 19) & 7)
+ * dreg1 = ((OP >> 22) & 7)
+ */
 static void absfstf(void)
 {
 	UINT32 src3 = FP2LONG((OP >> 16) & 7);
@@ -6146,10 +5873,6 @@ static void xor3sti(void)
 	UPDATE_DEF();
 }
 
-
-/***************************************************************************
-    FUNCTION TABLE
-***************************************************************************/
 
 
 void (*tms32031ops[])(void) =

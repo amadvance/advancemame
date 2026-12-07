@@ -1,11 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/******************************************************************************
-
-	compis.h
-	machine driver header
-
-******************************************************************************/
+/*
+ * Machine driver header
+ */
 
 #ifndef __COMPIS_H__
 #define __COMPIS_H__

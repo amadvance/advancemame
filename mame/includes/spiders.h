@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/*************************************************************************
-
-    Sigma Spiders hardware
-
-*************************************************************************/
+/*
+ * Sigma Spiders hardware
+ */
 
 #include "sound/discrete.h"
 
@@ -18,23 +16,15 @@
 #define SPIDERS_X_EN                NODE_07
 
 
-/*----------- defined in sndhrdw/spiders.c -----------*/
-
 extern struct discrete_sound_block spiders_discrete_interface[];
 
 
-/*----------- defined in drivers/spiders.c -----------*/
-
 extern UINT8 *spiders_ram;
-
-/*----------- defined in machine/spiders.c -----------*/
 
 extern int spiders_video_flip;
 MACHINE_START( spiders );
 MACHINE_RESET( spiders );
 INTERRUPT_GEN( spiders_timed_irq );
-
-/*----------- defined in vidhrdw/spiders.c -----------*/
 
 VIDEO_START( spiders );
 VIDEO_UPDATE( spiders );

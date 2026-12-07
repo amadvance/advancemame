@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Exidy 440 video system
-
-***************************************************************************/
+/*
+ * Exidy 440 video system
+ */
 
 #include "driver.h"
 #include "exidy440.h"
@@ -39,12 +37,9 @@ void exidy440_update_firq(void);
 
 
 
-/*************************************
- *
- *  Initialize the video system
- *
- *************************************/
-
+/**
+ * Initialize the video system
+ */
 VIDEO_START( exidy440 )
 {
 	/* reset the system */
@@ -81,12 +76,6 @@ VIDEO_START( exidy440 )
 
 
 
-/*************************************
- *
- *  Video RAM read/write
- *
- *************************************/
-
 READ8_HANDLER( exidy440_videoram_r )
 {
 	UINT8 *base = &local_videoram[(*exidy440_scanline * 256 + offset) * 2];
@@ -109,12 +98,6 @@ WRITE8_HANDLER( exidy440_videoram_w )
 }
 
 
-
-/*************************************
- *
- *  Palette RAM read/write
- *
- *************************************/
 
 READ8_HANDLER( exidy440_paletteram_r )
 {
@@ -143,20 +126,16 @@ WRITE8_HANDLER( exidy440_paletteram_w )
 
 
 
-/*************************************
- *
- *  Horizontal/vertical positions
- *
- *************************************/
-
 READ8_HANDLER( exidy440_horizontal_pos_r )
 {
 	/* clear the FIRQ on a read here */
 	exidy440_firq_beam = 0;
 	exidy440_update_firq();
 
-	/* according to the schems, this value is only latched on an FIRQ
-     * caused by collision or beam */
+	/*
+	 * according to the schems, this value is only latched on an FIRQ
+	 * caused by collision or beam
+	 */
 	return exidy440_latched_x;
 }
 
@@ -165,21 +144,17 @@ READ8_HANDLER( exidy440_vertical_pos_r )
 {
 	int result;
 
-	/* according to the schems, this value is latched on any FIRQ
-     * caused by collision or beam, ORed together with CHRCLK,
-     * which probably goes off once per scanline; for now, we just
-     * always return the current scanline */
+	/*
+	 * according to the schems, this value is latched on any FIRQ
+	 * caused by collision or beam, ORed together with CHRCLK,
+	 * which probably goes off once per scanline; for now, we just
+	 * always return the current scanline
+	 */
 	result = cpu_getscanline();
 	return (result < 255) ? result : 255;
 }
 
 
-
-/*************************************
- *
- *  Sprite RAM handler
- *
- *************************************/
 
 WRITE8_HANDLER( exidy440_spriteram_w )
 {
@@ -188,12 +163,6 @@ WRITE8_HANDLER( exidy440_spriteram_w )
 }
 
 
-
-/*************************************
- *
- *  Interrupt and I/O control regs
- *
- *************************************/
 
 WRITE8_HANDLER( exidy440_control_w )
 {
@@ -238,12 +207,6 @@ WRITE8_HANDLER( exidy440_interrupt_clear_w )
 
 
 
-/*************************************
- *
- *  Interrupt generators
- *
- *************************************/
-
 void exidy440_update_firq(void)
 {
 	if (exidy440_firq_vblank || (firq_enable && exidy440_firq_beam))
@@ -261,12 +224,6 @@ INTERRUPT_GEN( exidy440_vblank_interrupt )
 }
 
 
-
-/*************************************
- *
- *  IRQ callback handlers
- *
- *************************************/
 
 void beam_firq_callback(int param)
 {
@@ -303,27 +260,20 @@ void collide_firq_callback(int param)
 
 
 
-/*************************************
- *
- *  Determine the time when the beam
- *  will intersect a given pixel
- *
- *************************************/
-
+/**
+ * Determine the time when the beam
+ * will intersect a given pixel
+ */
 double compute_pixel_time(int x, int y)
 {
-	/* assuming this is called at refresh time, compute how long until we
-     * hit the given x,y position */
+	/*
+	 * assuming this is called at refresh time, compute how long until we
+	 * hit the given x,y position
+	 */
 	return cpu_getscanlinetime(y) + (cpu_getscanlineperiod() * (double)x * (1.0 / 320.0));
 }
 
 
-
-/*************************************
- *
- *  Sprite drawing
- *
- *************************************/
 
 static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int scroll_offset)
 {
@@ -420,12 +370,6 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int scr
 
 
 
-/*************************************
- *
- *  Core refresh routine
- *
- *************************************/
-
 static void update_screen(mame_bitmap *bitmap, const rectangle *cliprect, int scroll_offset)
 {
 	int y, sy;
@@ -463,12 +407,6 @@ static void update_screen(mame_bitmap *bitmap, const rectangle *cliprect, int sc
 
 
 
-/*************************************
- *
- *  Standard screen refresh callback
- *
- *************************************/
-
 VIDEO_UPDATE( exidy440 )
 {
 	/* if we need a full refresh, mark all scanlines dirty */
@@ -498,12 +436,6 @@ VIDEO_UPDATE( exidy440 )
 
 
 
-/*************************************
- *
- *  Standard screen refresh callback
- *
- *************************************/
-
 VIDEO_EOF( exidy440 )
 {
 	/* generate an interrupt once/frame for the beam */
@@ -516,12 +448,14 @@ VIDEO_EOF( exidy440 )
 		beamx = ((input_port_4_r(0) & 0xff) * 320) >> 8;
 		beamy = ((input_port_5_r(0) & 0xff) * 240) >> 8;
 
-		/* The timing of this FIRQ is very important. The games look for an FIRQ
-            and then wait about 650 cycles, clear the old FIRQ, and wait a
-            very short period of time (~130 cycles) for another one to come in.
-            From this, it appears that they are expecting to get beams over
-            a 12 scanline period, and trying to pick roughly the middle one.
-            This is how it is implemented. */
+		/*
+		 * The timing of this FIRQ is very important. The games look for an FIRQ
+		 *  and then wait about 650 cycles, clear the old FIRQ, and wait a
+		 *  very short period of time (~130 cycles) for another one to come in.
+		 *  From this, it appears that they are expecting to get beams over
+		 *  a 12 scanline period, and trying to pick roughly the middle one.
+		 *  This is how it is implemented.
+		 */
 		increment = cpu_getscanlineperiod();
 		time = compute_pixel_time(beamx, beamy) - increment * 6;
 		for (i = 0; i <= 12; i++, time += increment)

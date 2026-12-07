@@ -1,150 +1,129 @@
 // license:BSD-3-Clause
 // copyright-holders:David Graves
-/***************************************************************************
-
-Taito Triple Screen Games
-=========================
-
-Ninja Warriors (c) 1987 Taito
-Darius 2       (c) 1989 Taito
-
-David Graves
-
-(this is based on the F2 driver by Bryan McPhail, Brad Oliver, Andrew Prime,
-Nicola Salmoria. Thanks to Richard Bush and the Raine team, whose open
-source was very helpful in many areas particularly the sprites.)
-
-                *****
-
-The triple screen games operate on hardware with various similarities to
-the Taito F2 system, as they share some custom ics e.g. the TC0100SCN.
-
-According to Sixtoe: "The multi-monitor systems had 2 or 3 13" screens;
-one in the middle facing the player, and the other 1 or 2 on either side
-mounted below and facing directly up reflecting off special semi-reflecting
-mirrors, with about 1" of the graphics being overlapped on each screen.
-This was the only way to get uninterrupted screens and to be able to see
-through both ways. Otherwise you`d have the monitors' edges visible.
-You can tell if your arcade has been cheap (like one near me) when you
-look at the screens and can see black triangles on the left or right, this
-means they bought ordinary mirrors and you can't see through them the
-wrong way, as the semi-reflecting mirrors were extremely expensive."
-
-For each screen the games have 3 separate layers of graphics:- one
-128x64 tiled scrolling background plane of 8x8 tiles, a similar
-foreground plane, and a 128x32 text plane with character definitions
-held in ram.
-
-Writing to the first TC0100SCN "writes through" to the two subsidiary
-chips so that all three have identical contents. The subsidiary ones are
-only addressed individually during initial memory checks, I think. (?)
-
-There is a single sprite plane which covers all 3 screens.
-The sprites are 16x16 and are not zoomable.
-
-Twin 68000 processors are used; both have access to sprite ram and
-the tilemap areas, and they communicate via 64K of shared ram.
-
-Sound is dealt with by a Z80 controlling a YM2610. Sound commands
-are written to the Z80 by the 68000 (the same as in Taito F2 games).
-
-
-Tilemaps
-========
-
-TC0100SCN has tilemaps twice as wide as usual. The two BG tilemaps take
-up twice the usual space, $8000 bytes each. The text tilemap takes up
-the usual space, because its height is halved.
-
-The triple palette generator (one for each screen) is probably just a
-result of the way the hardware works: the colors in each are the same.
-
-
-Dumpers Notes
--------------
-
-Ninja Warriors (JPN Ver.)
-(c)1987 Taito
-
-Sound Board
-K1100313A
-CPU     :Z80
-Sound   :YM2610
-OSC     :16000.00KHz
-Other   :TC0140SYT,TC0060DCA x2
------------------------
-B31-08.19
-B31-09.18
-B31-10.17
-B31-11.16
-B31_37.11
------------------------
-CPU Board
-M4300086A
-K1100311A
-CPU     :TS68000CP8 x2
-Sound   :YM2610
-OSC     :26686.00KHz,16000.00KHz
-Other   :TC0040IOC,TC0070RGB x3,TC0110PCR x3,TC0100SCN x3
------------------------
-B31-01.23
-B31-01.26
-B31-01.28
-B31-02.24
-B31-02.27
-B31-02.29
-B31_27.31
-B31_28.32
-B31_29.34
-B31_30.35
-B31_31.85
-B31_32.86
-B31_33.87
-B31_34.95
-B31_35.96
-B31_36.97
-B31_38.3
-B31_39.2
-B31_40.6
-B31_41.5
------------------------
-OBJECT Board
-K1100312A
-Other   :TC0120SHT
------------------------
-B31-04.173
-B31-05.174
-B31-06.175
-B31-07.176
-B31-25.38
-B31-26.58
-
-
-TODO
-====
-
-Verify 68000 clock rates. Unknown sprite bits.
-
-
-Ninjaw
-------
-
-"Subwoofer" sound filtering isn't perfect.
-
-Some enemies slide relative to the background when they should
-be standing still. High cpu interleaving doesn't help much.
-
-
-Darius 2
---------
-
-"Subwoofer" sound filtering isn't perfect.
-
-(When you lose a life or big enemies appear it's meant to create
-rumbling on a subwoofer in the cabinet.)
-
-
-***************************************************************************/
+/*
+ * Taito Triple Screen Games
+ *
+ * Ninja Warriors (c) 1987 Taito
+ * Darius 2       (c) 1989 Taito
+ *
+ * David Graves
+ *
+ * (this is based on the F2 driver by Bryan McPhail, Brad Oliver, Andrew Prime,
+ * Nicola Salmoria. Thanks to Richard Bush and the Raine team, whose open
+ * source was very helpful in many areas particularly the sprites.)
+ *
+ * The triple screen games operate on hardware with various similarities to
+ * the Taito F2 system, as they share some custom ics e.g. the TC0100SCN.
+ *
+ * According to Sixtoe: "The multi-monitor systems had 2 or 3 13" screens;
+ * one in the middle facing the player, and the other 1 or 2 on either side
+ * mounted below and facing directly up reflecting off special semi-reflecting
+ * mirrors, with about 1" of the graphics being overlapped on each screen.
+ * This was the only way to get uninterrupted screens and to be able to see
+ * through both ways. Otherwise you`d have the monitors' edges visible.
+ * You can tell if your arcade has been cheap (like one near me) when you
+ * look at the screens and can see black triangles on the left or right, this
+ * means they bought ordinary mirrors and you can't see through them the
+ * wrong way, as the semi-reflecting mirrors were extremely expensive."
+ *
+ * For each screen the games have 3 separate layers of graphics:- one
+ * 128x64 tiled scrolling background plane of 8x8 tiles, a similar
+ * foreground plane, and a 128x32 text plane with character definitions
+ * held in ram.
+ *
+ * Writing to the first TC0100SCN "writes through" to the two subsidiary
+ * chips so that all three have identical contents. The subsidiary ones are
+ * only addressed individually during initial memory checks, I think. (?)
+ *
+ * There is a single sprite plane which covers all 3 screens.
+ * The sprites are 16x16 and are not zoomable.
+ *
+ * Twin 68000 processors are used; both have access to sprite ram and
+ * the tilemap areas, and they communicate via 64K of shared ram.
+ *
+ * Sound is dealt with by a Z80 controlling a YM2610. Sound commands
+ * are written to the Z80 by the 68000 (the same as in Taito F2 games).
+ *
+ * Tilemaps
+ *
+ * TC0100SCN has tilemaps twice as wide as usual. The two BG tilemaps take
+ * up twice the usual space, $8000 bytes each. The text tilemap takes up
+ * the usual space, because its height is halved.
+ *
+ * The triple palette generator (one for each screen) is probably just a
+ * result of the way the hardware works: the colors in each are the same.
+ *
+ * Dumpers Notes
+ *
+ * Ninja Warriors (JPN Ver.)
+ * (c)1987 Taito
+ *
+ * Sound Board
+ * K1100313A
+ * CPU     :Z80
+ * Sound   :YM2610
+ * OSC     :16000.00KHz
+ * Other   :TC0140SYT,TC0060DCA x2
+ * B31-08.19
+ * B31-09.18
+ * B31-10.17
+ * B31-11.16
+ * B31_37.11
+ * CPU Board
+ * M4300086A
+ * K1100311A
+ * CPU     :TS68000CP8 x2
+ * Sound   :YM2610
+ * OSC     :26686.00KHz,16000.00KHz
+ * Other   :TC0040IOC,TC0070RGB x3,TC0110PCR x3,TC0100SCN x3
+ * B31-01.23
+ * B31-01.26
+ * B31-01.28
+ * B31-02.24
+ * B31-02.27
+ * B31-02.29
+ * B31_27.31
+ * B31_28.32
+ * B31_29.34
+ * B31_30.35
+ * B31_31.85
+ * B31_32.86
+ * B31_33.87
+ * B31_34.95
+ * B31_35.96
+ * B31_36.97
+ * B31_38.3
+ * B31_39.2
+ * B31_40.6
+ * B31_41.5
+ * OBJECT Board
+ * K1100312A
+ * Other   :TC0120SHT
+ * B31-04.173
+ * B31-05.174
+ * B31-06.175
+ * B31-07.176
+ * B31-25.38
+ * B31-26.58
+ *
+ * TODO
+ *
+ * Verify 68000 clock rates. Unknown sprite bits.
+ *
+ * Ninjaw
+ *
+ * "Subwoofer" sound filtering isn't perfect.
+ *
+ * Some enemies slide relative to the background when they should
+ * be standing still. High cpu interleaving doesn't help much.
+ *
+ * Darius 2
+ *
+ * "Subwoofer" sound filtering isn't perfect.
+ *
+ * (When you lose a life or big enemies appear it's meant to create
+ * rumbling on a subwoofer in the cabinet.)
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -178,8 +157,10 @@ static WRITE16_HANDLER( sharedram_w )
 static void parse_control(void)	/* assumes Z80 sandwiched between 68Ks */
 {
 	/* bit 0 enables cpu B */
-	/* however this fails when recovering from a save state
-       if cpu B is disabled !! */
+	/*
+	 * however this fails when recovering from a save state
+	 * if cpu B is disabled !!
+	 */
 	cpunum_set_input_line(2, INPUT_LINE_RESET, (cpua_ctrl &0x1) ? CLEAR_LINE : ASSERT_LINE);
 
 }
@@ -195,10 +176,6 @@ static WRITE16_HANDLER( cpua_ctrl_w )
 	logerror("CPU #0 PC %06x: write %04x to cpu control\n",activecpu_get_pc(),data);
 }
 
-
-/*****************************************
-            SOUND
-*****************************************/
 
 static INT32 banknum = -1;
 
@@ -234,7 +211,6 @@ static READ16_HANDLER( ninjaw_sound_r )
 }
 
 
-/**** sound pan control ****/
 static int ninjaw_pandata[4];
 WRITE8_HANDLER( ninjaw_pancontrol )
 {
@@ -243,10 +219,6 @@ WRITE8_HANDLER( ninjaw_pancontrol )
   flt_volume_set_volume(offset, ninjaw_pandata[offset] / 100.0);
 }
 
-
-/***********************************************************
-             MEMORY STRUCTURES
-***********************************************************/
 
 static ADDRESS_MAP_START( ninjaw_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0bffff) AM_READ(MRA16_ROM)
@@ -287,8 +259,10 @@ static ADDRESS_MAP_START( ninjaw_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x360000, 0x360007) AM_WRITE(TC0110PCR_step1_word_2_w)	/* palette (3rd screen) */
 ADDRESS_MAP_END
 
-// NB there could be conflicts between which cpu writes what to the
-// palette, as our interleaving won't match the original board.
+/*
+ * NB there could be conflicts between which cpu writes what to the
+ * palette, as our interleaving won't match the original board.
+ */
 
 static ADDRESS_MAP_START( ninjaw_cpub_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x05ffff) AM_READ(MRA16_ROM)
@@ -377,8 +351,6 @@ static ADDRESS_MAP_START( darius2_cpub_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-/***************************************************************************/
-
 static ADDRESS_MAP_START( z80_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x4000, 0x7fff) AM_READ(MRA8_BANK10)
@@ -406,10 +378,6 @@ static ADDRESS_MAP_START( z80_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf200, 0xf200) AM_WRITE(sound_bankswitch_w)
 ADDRESS_MAP_END
 
-
-/***********************************************************
-             INPUT PORTS, DIPs
-***********************************************************/
 
 #define NINJAW_DSWA \
 	PORT_START_TAG("DSWA") \
@@ -578,11 +546,11 @@ INPUT_PORTS_START( darius2 )
 INPUT_PORTS_END
 
 
-/***********************************************************
-                GFX DECODING
-
-    (Thanks to Raine for the obj decoding)
-***********************************************************/
+/*
+ *             GFX DECODING
+ *
+ * (Thanks to Raine for the obj decoding)
+ */
 
 static const gfx_layout tilelayout =
 {
@@ -618,11 +586,9 @@ static const gfx_decode ninjaw_gfxdecodeinfo[] =
 };
 
 
-/**************************************************************
-                 YM2610 (SOUND)
-**************************************************************/
-
-/* handler called by the YM2610 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the YM2610 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int irq)
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -636,21 +602,17 @@ static struct YM2610interface ym2610_interface =
 };
 
 
-/**************************************************************
-                 SUBWOOFER (SOUND)
-**************************************************************/
 
 
-
-/*************************************************************
-                 MACHINE DRIVERS
-
-Ninjaw: high interleaving of 100, but doesn't stop enemies
-"sliding" when they should be standing still relative
-to the scrolling background.
-
-Darius2: arbitrary interleaving of 10 to keep cpus synced.
-*************************************************************/
+/*
+ *                  MACHINE DRIVERS
+ *
+ * Ninjaw: high interleaving of 100, but doesn't stop enemies
+ * "sliding" when they should be standing still relative
+ * to the scrolling background.
+ *
+ * Darius2: arbitrary interleaving of 10 to keep cpus synced.
+ */
 
 static MACHINE_DRIVER_START( ninjaw )
 
@@ -706,7 +668,7 @@ static MACHINE_DRIVER_START( ninjaw )
 	MDRV_SOUND_ADD_TAG("2610.2.r", FILTER_VOLUME, 0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 1.0)
 
-//  MDRV_SOUND_ADD(CUSTOM, subwoofer_interface)
+/* MDRV_SOUND_ADD(CUSTOM, subwoofer_interface) */
 MACHINE_DRIVER_END
 
 
@@ -764,13 +726,9 @@ static MACHINE_DRIVER_START( darius2 )
 	MDRV_SOUND_ADD_TAG("2610.2.r", FILTER_VOLUME, 0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 1.0)
 
-//  MDRV_SOUND_ADD(CUSTOM, subwoofer_interface)
+/* MDRV_SOUND_ADD(CUSTOM, subwoofer_interface) */
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-                    DRIVERS
-***************************************************************************/
 
 ROM_START( ninjaw )
 	ROM_REGION( 0xc0000, REGION_CPU1, 0 )	/* 256K for 68000 CPUA code */
@@ -810,10 +768,10 @@ ROM_START( ninjaw )
 	ROM_COPY( REGION_GFX1, 0x000000, 0x000000, 0x100000 )	/* SCR (screens 2+) */
 
 /* The actual board duplicates the SCR gfx roms for 2nd/3rd TC0100SCN */
-//  ROM_LOAD( "b31-01.26", 0x00000, 0x80000, CRC(8e8237a7) SHA1(3e181a153d9b4b7f6a620614ea9022285583a5b5) ) /* SCR (screen 2) */
-//  ROM_LOAD( "b31-02.27", 0x80000, 0x80000, CRC(4c3b4e33) SHA1(f99b379be1af085bf102d4d7cf35803e002fe80b) )
-//  ROM_LOAD( "b31-01.28", 0x00000, 0x80000, CRC(8e8237a7) SHA1(3e181a153d9b4b7f6a620614ea9022285583a5b5) ) /* SCR (screen 3) */
-//  ROM_LOAD( "b31-02.29", 0x80000, 0x80000, CRC(4c3b4e33) SHA1(f99b379be1af085bf102d4d7cf35803e002fe80b) )
+/*
+ * ROM_LOAD( "b31-02.27", 0x80000, 0x80000, CRC(4c3b4e33) SHA1(f99b379be1af085bf102d4d7cf35803e002fe80b) )
+ * ROM_LOAD( "b31-02.29", 0x80000, 0x80000, CRC(4c3b4e33) SHA1(f99b379be1af085bf102d4d7cf35803e002fe80b) )
+ */
 
 	ROM_REGION( 0x180000, REGION_SOUND1, 0 )	/* ADPCM samples */
 	ROM_LOAD( "b31-09.18", 0x000000, 0x80000, CRC(60a73382) SHA1(0ddeb86fcd4d19a58e62bf8564f996d17e36e5c5) )
@@ -866,10 +824,10 @@ ROM_START( ninjawj )
 	ROM_COPY( REGION_GFX1, 0x000000, 0x000000, 0x100000 )	/* SCR (screens 2+) */
 
 /* The actual board duplicates the SCR gfx roms for 2nd/3rd TC0100SCN */
-//  ROM_LOAD( "b31-01.26", 0x00000, 0x80000, CRC(8e8237a7) SHA1(3e181a153d9b4b7f6a620614ea9022285583a5b5) ) /* SCR (screen 2) */
-//  ROM_LOAD( "b31-02.27", 0x80000, 0x80000, CRC(4c3b4e33) SHA1(f99b379be1af085bf102d4d7cf35803e002fe80b) )
-//  ROM_LOAD( "b31-01.28", 0x00000, 0x80000, CRC(8e8237a7) SHA1(3e181a153d9b4b7f6a620614ea9022285583a5b5) ) /* SCR (screen 3) */
-//  ROM_LOAD( "b31-02.29", 0x80000, 0x80000, CRC(4c3b4e33) SHA1(f99b379be1af085bf102d4d7cf35803e002fe80b) )
+/*
+ * ROM_LOAD( "b31-02.27", 0x80000, 0x80000, CRC(4c3b4e33) SHA1(f99b379be1af085bf102d4d7cf35803e002fe80b) )
+ * ROM_LOAD( "b31-02.29", 0x80000, 0x80000, CRC(4c3b4e33) SHA1(f99b379be1af085bf102d4d7cf35803e002fe80b) )
+ */
 
 	ROM_REGION( 0x180000, REGION_SOUND1, 0 )	/* ADPCM samples */
 	ROM_LOAD( "b31-09.18", 0x000000, 0x80000, CRC(60a73382) SHA1(0ddeb86fcd4d19a58e62bf8564f996d17e36e5c5) )
@@ -941,7 +899,7 @@ MACHINE_START( ninjaw )
 
 MACHINE_RESET( ninjaw )
 {
-  /**** mixer control enable ****/
+  /* mixer control enable */
   sound_global_enable( 1 );	/* mixer enabled */
 }
 

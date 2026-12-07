@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/***************************************************************************
-
-  adam.c
-
-  Machine file to handle emulation of the ColecoAdam.
-
-***************************************************************************/
+/*
+ * Machine file to handle emulation of the ColecoAdam.
+ */
 
 #include "driver.h"
 #include "vidhrdw/tms9928a.h"
@@ -355,7 +351,7 @@ void exploreKeyboard(void)
 
 
 
-    if (shiftKey && !controlKey && !(keyboard[5] & 0x04)) addToKeyboardBuffer(0x22); /* shiftKey + ' *//****** Not sure ******/
+    if (shiftKey && !controlKey && !(keyboard[5] & 0x04)) addToKeyboardBuffer(0x22); /* shiftKey + ' *//* Not sure */
     else {KbRepeatTable[0x22]=0;}
     if (shiftKey && !controlKey && !(keyboard[3] & 0x80)) addToKeyboardBuffer(0x3A); /* shiftKey + ; */    
     else {KbRepeatTable[0x3A]=0;}
@@ -372,7 +368,7 @@ void exploreKeyboard(void)
     else {KbRepeatTable[0x60]=0;}
     if (shiftKey && !controlKey && !(keyboard[5] & 0x80)) addToKeyboardBuffer(0x7B); /* shiftKey + [ */
     else {KbRepeatTable[0x7B]=0;}
-    if (shiftKey && !controlKey && !(keyboard[5] & 0x04)) addToKeyboardBuffer(0x7C); /* shiftKey + \ *//****** Not sure  ******/
+    if (shiftKey && !controlKey && !(keyboard[5] & 0x04)) addToKeyboardBuffer(0x7C); /* shiftKey + \ *//* Not sure */
     else {KbRepeatTable[0x7C]=0;}
     if (shiftKey && !controlKey && !(keyboard[3] & 0x08)) addToKeyboardBuffer(0x7D); /* shiftKey + ] */
     else {KbRepeatTable[0x7D]=0;}
@@ -427,7 +423,7 @@ void exploreKeyboard(void)
 
     if ((controlKey && !shiftKey && !(keyboard[5] & 0x80)) || !(keyboard[0] & 0x01)) addToKeyboardBuffer(0x1B); /* controlKey + [ or WP/ESCAPE */
     else {KbRepeatTable[0x1B]=0;}
-    if (controlKey && !shiftKey && !(keyboard[5] & 0x04)) addToKeyboardBuffer(0x1C); /* controlKey + \ *//****** Not sure ******/
+    if (controlKey && !shiftKey && !(keyboard[5] & 0x04)) addToKeyboardBuffer(0x1C); /* controlKey + \ *//* Not sure */
     else {KbRepeatTable[0x1C]=0;}
     if (controlKey && !shiftKey && !(keyboard[3] & 0x08)) addToKeyboardBuffer(0x1D); /* controlKey + ] */
     else {KbRepeatTable[0x1D]=0;}
@@ -448,7 +444,7 @@ void exploreKeyboard(void)
     else {KbRepeatTable[0x2D]=0;}
     if (!controlKey && !shiftKey && !(keyboard[5] & 0x20)) addToKeyboardBuffer(0x2E); /* . */
     else {KbRepeatTable[0x2E]=0;}
-    if (!controlKey && !shiftKey && !(keyboard[5] & 0x40)) addToKeyboardBuffer(0x2F); /* / */
+    if (!controlKey && !shiftKey && !(keyboard[5] & 0x40)) addToKeyboardBuffer(0x2F);
     else {KbRepeatTable[0x2F]=0;}
     
 
@@ -458,7 +454,7 @@ void exploreKeyboard(void)
 
     if (!controlKey && !shiftKey && !(keyboard[5] & 0x80)) addToKeyboardBuffer(0x5B); /* [ */
     else {KbRepeatTable[0x5B]=0;}
-    if (!controlKey && !shiftKey && !(keyboard[5] & 0x04)) addToKeyboardBuffer(0x5C); /* \ *//****** Not sure ******/
+    if (!controlKey && !shiftKey && !(keyboard[5] & 0x04)) addToKeyboardBuffer(0x5C); /* \ *//* Not sure */
     else {KbRepeatTable[0x5C]=0;}
     if (!controlKey && !shiftKey && !(keyboard[3] & 0x08)) addToKeyboardBuffer(0x5D); /* ] */
     else {KbRepeatTable[0x5D]=0;}
@@ -530,10 +526,10 @@ void exploreKeyboard(void)
 void master6801_behaviour(int offset, int data)
 {
 /*
-The Master MC6801 controls all AdamNet operations, keyboard, tapes, disks...
-We are going to "simulate" the behaviour of the master 6801, because we does not have the 2kbytes ROM DUMP
-If you have the source listing or the Rom dump, please send us.
-*/
+ * The Master MC6801 controls all AdamNet operations, keyboard, tapes, disks...
+ * We are going to "simulate" the behaviour of the master 6801, because we does not have the 2kbytes ROM DUMP
+ * If you have the source listing or the Rom dump, please send us.
+ */
 	int DCB_Num, deviceNum, statusDCB;
 	int i, buffer, byteCount, sectorNmbr, sectorCount, currentSector;
 	UINT8 kbcode;
@@ -552,7 +548,6 @@ If you have the source listing or the Rom dump, please send us.
 				break;
 			case 3: /* Request to relocate adam_pcb */
 				memory_region(REGION_CPU1)[offset] = 0x83; /* Must return 0x83 if success */
-				//memory_region(REGION_CPU1)[offset] = 0x9B; /* Time Out */
 				printf("Request to relocate adam_pcb from %04Xh to %04Xh... not implemented... but returns OK\n", adam_pcb, (memory_region(REGION_CPU1)[adam_pcb+1]&memory_region(REGION_CPU1)[adam_pcb+2]<<8));
 				break;
 		}
@@ -623,16 +618,16 @@ If you have the source listing or the Rom dump, please send us.
 					break;
 				case 4: /* Read Data */
 					/*
-					AdamNet Error codes on low nibble for tape1,disk1,disk2 and on high nibble for tape2 (share DCB with tape1):
-	                
-						0x00  No Error (everything is OK)
-						0x01  CRC Error (block corrupt; data failed cyclic redundancy check)
-						0x02  Missing Block (attempt to access past physical end of medium)
-						0x03  Missing Media (not in drive or drive door open)
-						0x04  Missing Drive (not connected or not turned on)
-						0x05  Write-Protected (write-protect tab covered)
-						0x06  Drive Error (controller or seek failure)
-					*/
+					 * AdamNet Error codes on low nibble for tape1,disk1,disk2 and on high nibble for tape2 (share DCB with tape1):
+					 *
+					 *     0x00  No Error (everything is OK)
+					 *     0x01  CRC Error (block corrupt; data failed cyclic redundancy check)
+					 *     0x02  Missing Block (attempt to access past physical end of medium)
+					 *     0x03  Missing Media (not in drive or drive door open)
+					 *     0x04  Missing Drive (not connected or not turned on)
+					 *     0x05  Write-Protected (write-protect tab covered)
+					 *     0x06  Drive Error (controller or seek failure)
+					 */
 					if (deviceNum==1)
 					{
 						kbcode=getKeyFromBuffer();
@@ -712,9 +707,9 @@ WRITE8_HANDLER( common_writes_w )
 WRITE8_HANDLER( adamnet_w )
 {
 	/*
-	If SmartWriter ROM is selected on lower Z80 memory 
-	if data bit1 is 1 -> Lower 32k = EOS otherwise Lower 32k = SmartWriter
-	*/
+	 * If SmartWriter ROM is selected on lower Z80 memory
+	 * if data bit1 is 1 -> Lower 32k = EOS otherwise Lower 32k = SmartWriter
+	 */
 	UINT8 *BankBase;
 	BankBase = &memory_region(REGION_CPU1)[0x00000];
 
@@ -757,23 +752,22 @@ WRITE8_HANDLER( adamnet_w )
 WRITE8_HANDLER( adam_memory_map_controller_w )
 {
     /*
-    Writes to ports 0x60 to 0x7F set memory map:
-    
-    - D1,D0 -> Lower Memory configuration (0x0000, 0x7FFF)
-       0  0    SmartWriter Rom
-       0  1    Internal RAM (32k)
-       1  0    RAM Expansion (32k)
-       1  1    OS7 ROM (8k) + Internal RAM (24k) (for partial ColecoVision compatibility)
-    
-    - D3,D2 -> Upper Memory configuration (0x8000, 0xFFFF)
-       0  0    Internal RAM (32k)
-       0  1    ROM Expansion (32k). The first expansion ROM byte must be 0x66, and the second 0x99.
-       1  0    RAM Expansion (32k)
-       1  1    Cartridge ROM (32k)
-    
-    - D7,D4 -> Reserved for future expansions, must be 0.
-
-    */
+     * Writes to ports 0x60 to 0x7F set memory map:
+     *
+     * - D1,D0 -> Lower Memory configuration (0x0000, 0x7FFF)
+     *    0  0    SmartWriter Rom
+     *    0  1    Internal RAM (32k)
+     *    1  0    RAM Expansion (32k)
+     *    1  1    OS7 ROM (8k) + Internal RAM (24k) (for partial ColecoVision compatibility)
+     *
+     * - D3,D2 -> Upper Memory configuration (0x8000, 0xFFFF)
+     *    0  0    Internal RAM (32k)
+     *    0  1    ROM Expansion (32k). The first expansion ROM byte must be 0x66, and the second 0x99.
+     *    1  0    RAM Expansion (32k)
+     *    1  1    Cartridge ROM (32k)
+     *
+     * - D7,D4 -> Reserved for future expansions, must be 0.
+     */
     
     adam_lower_memory = (data & 0x03);
     adam_upper_memory = (data & 0x0C)>>2;
@@ -816,9 +810,11 @@ WRITE8_HANDLER( master6801_ram_w )
 			inport1 = input_port_1_r(0);
 			inport6 = input_port_6_r(0);
 			
-			/* Numeric pad buttons are not independent on a real ColecoVision, if you push more 
-			than one, a real ColecoVision think that it is a third button, so we are going to emulate
-			the right behaviour */
+			/*
+			 * Numeric pad buttons are not independent on a real ColecoVision, if you push more
+			 * than one, a real ColecoVision think that it is a third button, so we are going to emulate
+			 * the right behaviour
+			 */
 			
 			data = 0x0F;	/* No key pressed by default */
 			if (!(inport6&0x01)) /* If Driving Controller enabled -> no keypad 1*/
@@ -865,9 +861,11 @@ WRITE8_HANDLER( master6801_ram_w )
 			inport3 = input_port_3_r(0);
 			inport4 = input_port_4_r(0);
 
-			/* Numeric pad buttons are not independent on a real ColecoVision, if you push more 
-			than one, a real ColecoVision think that it is a third button, so we are going to emulate
-			the right behaviour */
+			/*
+			 * Numeric pad buttons are not independent on a real ColecoVision, if you push more
+			 * than one, a real ColecoVision think that it is a third button, so we are going to emulate
+			 * the right behaviour
+			 */
 			
 			data = 0x0F;	/* No key pressed by default */
 			if (!(inport3 & 0x01)) data &= 0x0A; /* 0 */
@@ -885,7 +883,7 @@ WRITE8_HANDLER( master6801_ram_w )
 
 			return (inport4 & 0x70) | (data);
 		}
-		/* Joystick and fire 2*/
+		/* Joystick and fire 2 */
 		else
 		{
 			int data = input_port_5_r(0) & 0xCF;

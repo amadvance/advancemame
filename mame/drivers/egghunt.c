@@ -1,47 +1,41 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
 /*
-
-Egg Hunt
-
-hardware seems close to mitchell.c
---
-palette format is different
-has a sound cpu
-ports shuffled around a bit
-
-
-
-the following string is at the start of the roms
-
-INVI IMAGE COPYWRITE 1995 OCT SEOUL IN KOREA
-TEL 02-569-5830
-PROGRMED BY JANG-K.Y
-GRAPHIC DESIGN  KIM-Y.H & LEE-H.M
-
-(and in the sound program)
-SOUND DIRECTOR  LEE-S.O
-
-the screen says VH-K October 1995, are VH-K another company involved?
-
----------------------
-
-Egghunt by Invi Image
-
-PCB marked "Invi Image Co. 1995 IZ80B-1"
-The pcb has poor quality and resemble a bootleg.
-
-2x Z80
-1x AD65 (oki 6295 probably)
-1x OSc 12mhz
-1x OSC 30mhz
-1x FPGA
-2x Dipswitch
-
-Note: rom 3 has the 16th pin overlapped and soldered to 15th....it seems it's a manufacturer choice since pin 16 on the socket is not connected with any trace on the pcb
-I dumped it with this configuration. In case I'll redump it desoldering pin 16 from 15
-
-*/
+ * Egg Hunt
+ *
+ * hardware seems close to mitchell.c
+ * --
+ * palette format is different
+ * has a sound cpu
+ * ports shuffled around a bit
+ *
+ * the following string is at the start of the roms
+ *
+ * INVI IMAGE COPYWRITE 1995 OCT SEOUL IN KOREA
+ * TEL 02-569-5830
+ * PROGRMED BY JANG-K.Y
+ * GRAPHIC DESIGN  KIM-Y.H & LEE-H.M
+ *
+ * (and in the sound program)
+ * SOUND DIRECTOR  LEE-S.O
+ *
+ * the screen says VH-K October 1995, are VH-K another company involved?
+ *
+ * Egghunt by Invi Image
+ *
+ * PCB marked "Invi Image Co. 1995 IZ80B-1"
+ * The pcb has poor quality and resemble a bootleg.
+ *
+ * 2x Z80
+ * 1x AD65 (oki 6295 probably)
+ * 1x OSc 12mhz
+ * 1x OSC 30mhz
+ * 1x FPGA
+ * 2x Dipswitch
+ *
+ * Note: rom 3 has the 16th pin overlapped and soldered to 15th....it seems it's a manufacturer choice since pin 16 on the socket is not connected with any trace on the pcb
+ * I dumped it with this configuration. In case I'll redump it desoldering pin 16 from 15
+ */
 
 #include "driver.h"
 #include "sound/okim6295.h"
@@ -103,8 +97,10 @@ static void get_bg_tile_info(int tile_index)
 			code += 0x2000;
 		else if((egghunt_gfx_banking & 3) == 3)
 			code += 0x4000;
-//      else if((egghunt_gfx_banking & 3) == 1)
-//          code += 0;
+/*
+ * else if((egghunt_gfx_banking & 3) == 1)
+ *     code += 0;
+ */
 	}
 
 	SET_TILE_INFO(0, code, colour, 0);
@@ -159,8 +155,10 @@ VIDEO_UPDATE(egghunt)
 
 WRITE8_HANDLER( egghunt_gfx_banking_w )
 {
-	// data & 0x03 is used for tile banking
-	// data & 0x30 is used for sprites banking
+	/*
+	 * data & 0x03 is used for tile banking
+	 * data & 0x30 is used for sprites banking
+	 */
 	egghunt_gfx_banking = data & 0x33;
 
 	tilemap_mark_all_tiles_dirty(bg_tilemap);
@@ -240,7 +238,7 @@ ADDRESS_MAP_END
 
 INPUT_PORTS_START( egghunt )
 	PORT_START	/* 8bit */
-	PORT_DIPNAME( 0x01, 0x01, "Debug Mode" ) // Run all the animations
+	PORT_DIPNAME( 0x01, 0x01, "Debug Mode" ) /* Run all the animations */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Unknown ) )
@@ -257,7 +255,6 @@ INPUT_PORTS_START( egghunt )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x60, 0x60, "Credits per Player" )
 	PORT_DIPSETTING(    0x60, "1" )
-//  PORT_DIPSETTING(    0x20, "2" ) /* One of these maybe 2 to start 1 to continue */
 	PORT_DIPSETTING(    0x40, "2" )
 	PORT_DIPSETTING(    0x00, "3" )
 	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Demo_Sounds ) )
@@ -391,7 +388,7 @@ static MACHINE_DRIVER_START( egghunt )
 	MDRV_CPU_ADD(Z80,12000000/2)		 /* 6 MHz ?*/
 	MDRV_CPU_PROGRAM_MAP(readmem,writemem)
 	MDRV_CPU_IO_MAP(readport,writeport)
-	MDRV_CPU_VBLANK_INT(irq0_line_hold,1) // or 2 like mitchell.c?
+	MDRV_CPU_VBLANK_INT(irq0_line_hold,1) /* or 2 like mitchell.c? */
 
 	MDRV_CPU_ADD(Z80,12000000/2)		 /* 6 MHz ?*/
 	MDRV_CPU_PROGRAM_MAP(sound_readmem,sound_writemem)
@@ -414,7 +411,7 @@ static MACHINE_DRIVER_START( egghunt )
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
-	MDRV_SOUND_ADD(OKIM6295, 8000) // ?
+	MDRV_SOUND_ADD(OKIM6295, 8000) /* ? */
 	MDRV_SOUND_CONFIG(okim6295_interface_region_1)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END

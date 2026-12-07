@@ -41,8 +41,10 @@ static UINT8 *fdt_b;
 static int fasel;
 static int fbsel;
 
-/* The sound board supplies the 6809 E clock to the PTM. Its external
-   clocks and timer outputs are disconnected. */
+/*
+ * The sound board supplies the 6809 E clock to the PTM. Its external
+ * clocks and timer outputs are disconnected.
+ */
 #define ESRIPSYS_E_CLOCK (8000000 / 4)
 
 static struct
@@ -345,8 +347,10 @@ static READ8_HANDLER( g_iobus_r )
 
 			if (startup_key_pending)
 			{
-				/* These revisions sample * once before the emulator has polled input.
-				   Present that key for the first read when the power-on tests are disabled. */
+				/*
+				 * These revisions sample * once before the emulator has polled input.
+				 * Present that key for the first read when the power-on tests are disabled.
+				 */
 				if (!readinputportbytag_safe("BOOT", 1))
 					keypad &= ~0x10;
 				startup_key_pending = 0;

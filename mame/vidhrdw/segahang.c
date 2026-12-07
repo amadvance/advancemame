@@ -1,22 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Sega Hang On hardware
-
-***************************************************************************/
+/*
+ * Sega Hang On hardware
+ */
 
 #include "driver.h"
 #include "segaic16.h"
 #include "includes/system16.h"
 
 
-
-/*************************************
- *
- *  Video startup
- *
- *************************************/
 
 VIDEO_START( hangon )
 {
@@ -58,12 +50,6 @@ VIDEO_START( sharrier )
 }
 
 
-
-/*************************************
- *
- *  Video update
- *
- *************************************/
 
 VIDEO_UPDATE( hangon )
 {

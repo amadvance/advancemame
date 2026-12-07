@@ -106,7 +106,9 @@ gfx_decode aga_gfxdecodeinfo[] =
     { -1 } /* end of array */
 };
 
-/* Initialise the cga palette */
+/**
+ * Initialise the cga palette
+ */
 PALETTE_INIT( pc_aga )
 {
 	int i;
@@ -121,12 +123,6 @@ static struct {
 } aga;
 
 
-
-/*************************************
- *
- *	AGA MDA/CGA read/write handlers
- *
- *************************************/
 
 static READ8_HANDLER ( pc_aga_mda_r )
 {
@@ -155,8 +151,6 @@ static WRITE8_HANDLER ( pc_aga_cga_w )
 }
 
 
-
-/*************************************/
 
 void pc_aga_set_mode(AGA_MODE mode)
 {
@@ -250,9 +244,6 @@ VIDEO_START( pc200 )
 	return 0;
 }
 
-/***************************************************************************
-  Choose the appropriate video mode
-***************************************************************************/
 static pc_video_update_proc pc_aga_choosevideomode(int *width, int *height, struct crtc6845 *crtc)
 {
 	pc_video_update_proc proc = NULL;
@@ -328,8 +319,10 @@ static struct {
 	UINT8 port8, portd, porte;
 } pc200= { 0 };
 
-// in reality it is of course only 1 graphics adapter,
-// but now cga and mda are splitted in mess
+/**
+ * In reality it is of course only 1 graphics adapter,
+ * but now cga and mda are splitted in mess
+ */
 WRITE8_HANDLER( pc200_cga_w )
 {
 	switch(offset) {
@@ -347,11 +340,13 @@ WRITE8_HANDLER( pc200_cga_w )
 		if (data & 0x80)
 			pc200.portd |= 0x40;
 
-/* The bottom 3 bits of this port are:
+/*
+ * The bottom 3 bits of this port are:
  * Bit 2: Disable AGA
- * Bit 1: Select MDA 
+ * Bit 1: Select MDA
  * Bit 0: Select external display (monitor) rather than internal display
- *       (TV for PC200; LCD for PPC512) */
+ *       (TV for PC200; LCD for PPC512)
+ */
 		if ((pc200.porte & 7) != (data & 7))
 		{
 			if (data & 4)
@@ -380,14 +375,16 @@ WRITE8_HANDLER( pc200_cga_w )
 		break;
 
 	case 0xd:
-		// after writing 0x80 to 0x3de, bits 7..5 of 0x3dd from the 2nd read must be 0
+		/* after writing 0x80 to 0x3de, bits 7..5 of 0x3dd from the 2nd read must be 0 */
 		result=pc200.portd;
 		pc200.portd&=0x1f;
 		break;
 
 	case 0xe:
-		// 0x20 low cga
-		// 0x10 low special
+		/*
+		 * 0x20 low cga
+		 * 0x10 low special
+		 */
 		result = input_port_1_r(0)&0x38;
 		break;
 

@@ -1,30 +1,30 @@
 // license:BSD-3-Clause
 // copyright-holders:Ryan Holtz
 /*
-	SGI "Newport" graphics board used in the Indy and some Indigo2s
-
-	Newport is modular, consisting of the following custom chips:
-	- REX3: Raster Engine, which is basically a blitter which can also draw antialiased lines.
-	        REX also acts as the interface to the rest of the system - all the other chips on
-		a Newport board are accessed through it.
-	- RB2: Frame buffer input controller
-	- RO1: Frame buffer output controller
-	- XMAP9: Final display generator
-	- CMAP: Palette mapper
-	- VC2: Video timing controller / CRTC
-
-	Taken from the Linux Newport driver, slave addresses for Newport devices are:
-			VC2			0
-			Both CMAPs	1
-			CMAP 0		2
-			CMAP 1		3
-			Both XMAPs	4
-			XMAP 0		5
-			XMAP 1		6
-			RAMDAC		7
-			VIDEO (CC1)	8
-			VIDEO (AB1)	9
-*/
+ * SGI "Newport" graphics board used in the Indy and some Indigo2s
+ *
+ * Newport is modular, consisting of the following custom chips:
+ * - REX3: Raster Engine, which is basically a blitter which can also draw antialiased lines.
+ *         REX also acts as the interface to the rest of the system - all the other chips on
+ *     a Newport board are accessed through it.
+ * - RB2: Frame buffer input controller
+ * - RO1: Frame buffer output controller
+ * - XMAP9: Final display generator
+ * - CMAP: Palette mapper
+ * - VC2: Video timing controller / CRTC
+ *
+ * Taken from the Linux Newport driver, slave addresses for Newport devices are:
+ *         VC2         0
+ *         Both CMAPs  1
+ *         CMAP 0      2
+ *         CMAP 1      3
+ *         Both XMAPs  4
+ *         XMAP 0      5
+ *         XMAP 1      6
+ *         RAMDAC      7
+ *         VIDEO (CC1) 8
+ *         VIDEO (AB1) 9
+ */
 
 #include "driver.h"
 #include "vidhrdw/newport.h"
@@ -107,7 +107,7 @@ static UINT32 nREX3_ZPattern;
 static UINT32 nREX3_ColorBack;
 static UINT32 nREX3_ColorVRAM;
 static UINT32 nREX3_AlphaRef;
-//static UINT32 nREX3_Stall0;
+/* static UINT32 nREX3_Stall0; */
 static UINT32 nREX3_SMask0X;
 static UINT32 nREX3_SMask0Y;
 static UINT32 nREX3_Setup;
@@ -131,7 +131,7 @@ static UINT32 nREX3_YStartF;
 static UINT32 nREX3_XEndF;
 static UINT32 nREX3_YEndF;
 static UINT32 nREX3_XStartI;
-//static UINT32 nREX3_YEndF1;
+/* static UINT32 nREX3_YEndF1; */
 static UINT32 nREX3_XYStartI;
 static UINT32 nREX3_XYEndI;
 static UINT32 nREX3_XStartEndI;
@@ -146,7 +146,7 @@ static UINT32 nREX3_SlopeBlue;
 static UINT32 nREX3_WriteMask;
 static UINT32 nREX3_ZeroFract;
 static UINT32 nREX3_ZeroOverflow;
-//static UINT32 nREX3_ColorIndex;
+/* static UINT32 nREX3_ColorIndex; */
 static UINT32 nREX3_HostDataPortMSW;
 static UINT32 nREX3_HostDataPortLSW;
 static UINT32 nREX3_DCBMode;

@@ -1,18 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-    Allied Leisure Clay Shoot hardware
-
-    driver by Zsolt Vasvari
-
-    Games supported:
-        * Clay Shoot
-
-    Known issues:
-        * incomplete sound effects
-
-****************************************************************************/
+/*
+ * Allied Leisure Clay Shoot hardware
+ *
+ * driver by Zsolt Vasvari
+ *
+ * Games supported:
+ *     * Clay Shoot
+ *
+ * Known issues:
+ *     * incomplete sound effects
+ */
 
 #include "driver.h"
 #include "machine/8255ppi.h"
@@ -21,12 +19,6 @@
 #include "clayshoo.h"
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_ROM
@@ -47,12 +39,6 @@ static ADDRESS_MAP_START( main_io_map, ADDRESS_SPACE_IO, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( clayshoo )
 	PORT_START_TAG("IN0")
@@ -107,12 +93,6 @@ INPUT_PORTS_START( clayshoo )
 INPUT_PORTS_END
 
 
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
-
 static MACHINE_DRIVER_START( clayshoo )
 
 	/* basic machine hardware */
@@ -144,12 +124,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
-
 ROM_START( clayshoo )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for code */
 	ROM_LOAD( "0.d8",      0x0000, 0x0800, CRC(9df9d9e3) SHA1(8ce71a6faf5df9c8c3dbb92a443b62c0f376491c) )
@@ -160,11 +134,5 @@ ROM_START( clayshoo )
 ROM_END
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1979, clayshoo, 0, clayshoo, clayshoo, 0, ROT0, "Allied Leisure", "Clay Shoot", GAME_IMPERFECT_SOUND )

@@ -1,38 +1,33 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/****************************************************************************
-
-Some Dynax games using the first version of their blitter
-
-driver by Nicola Salmoria, blitter support based on work by Luca Elia
-
-CPU:    Z80-A
-Sound:  YM2203C
-        M5205
-OSC:    20.0000MHz
-Video:  HD46505SP
-
----------------------------------------
-Year + Game                 Board
----------------------------------------
-87 Hana Yayoi               D0208298L1
-87 Hana Fubuki              D0602048
-87 Untouchable              D0806298
----------------------------------------
-
-Notes:
-- In service mode, press "analyzer" (0) and "test" (F1) to see a gfx test
-
-- hnfubuki doesn't have a service mode dip, press "analyzer" instead
-
-- untoucha doesn't have it either; press "test" during boot for one kind
-  of service menu, "analyzer" at any other time for another menu (including
-  dip switch settings)
-
-TODO:
-- dips/inputs for all games
-
-****************************************************************************/
+/*
+ * Some Dynax games using the first version of their blitter
+ *
+ * driver by Nicola Salmoria, blitter support based on work by Luca Elia
+ *
+ * CPU:    Z80-A
+ * Sound:  YM2203C
+ *         M5205
+ * OSC:    20.0000MHz
+ * Video:  HD46505SP
+ *
+ * Year + Game                 Board
+ * 87 Hana Yayoi               D0208298L1
+ * 87 Hana Fubuki              D0602048
+ * 87 Untouchable              D0806298
+ *
+ * Notes:
+ * - In service mode, press "analyzer" (0) and "test" (F1) to see a gfx test
+ *
+ * - hnfubuki doesn't have a service mode dip, press "analyzer" instead
+ *
+ * - untoucha doesn't have it either; press "test" during boot for one kind
+ *   of service menu, "analyzer" at any other time for another menu (including
+ *   dip switch settings)
+ *
+ * TODO:
+ * - dips/inputs for all games
+ */
 
 #include "driver.h"
 #include "sound/2203intf.h"
@@ -131,8 +126,10 @@ static ADDRESS_MAP_START( hnayayoi_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x00, 0x00) AM_WRITE(YM2203_control_port_0_w)
 	AM_RANGE(0x01, 0x01) AM_WRITE(YM2203_write_port_0_w)
 	AM_RANGE(0x06, 0x06) AM_WRITE(adpcm_data_w)
-//  AM_RANGE(0x08, 0x08) AM_WRITE(MWA8_NOP) // CRT Controller
-//  AM_RANGE(0x09, 0x09) AM_WRITE(MWA8_NOP) // CRT Controller
+/*
+ * AM_RANGE(0x08, 0x08) AM_WRITE(MWA8_NOP) // CRT Controller
+ * AM_RANGE(0x09, 0x09) AM_WRITE(MWA8_NOP) // CRT Controller
+ */
 	AM_RANGE(0x0a, 0x0a) AM_WRITE(dynax_blitter_rev1_start_w)
 	AM_RANGE(0x0c, 0x0c) AM_WRITE(dynax_blitter_rev1_clear_w)
 	AM_RANGE(0x23, 0x23) AM_WRITE(adpcm_vclk_w)
@@ -162,8 +159,10 @@ static ADDRESS_MAP_START( hnfubuki_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xff00, 0xff00) AM_WRITE(YM2203_control_port_0_w)
 	AM_RANGE(0xff01, 0xff01) AM_WRITE(YM2203_write_port_0_w)
 	AM_RANGE(0xff06, 0xff06) AM_WRITE(adpcm_data_w)
-//  AM_RANGE(0xff08, 0xff08) AM_WRITE(MWA8_NOP) // CRT Controller
-//  AM_RANGE(0xff09, 0xff09) AM_WRITE(MWA8_NOP) // CRT Controller
+/*
+ * AM_RANGE(0xff08, 0xff08) AM_WRITE(MWA8_NOP) // CRT Controller
+ * AM_RANGE(0xff09, 0xff09) AM_WRITE(MWA8_NOP) // CRT Controller
+ */
 	AM_RANGE(0xff0a, 0xff0a) AM_WRITE(dynax_blitter_rev1_start_w)
 	AM_RANGE(0xff0c, 0xff0c) AM_WRITE(dynax_blitter_rev1_clear_w)
 	AM_RANGE(0xff23, 0xff23) AM_WRITE(adpcm_vclk_w)
@@ -200,7 +199,7 @@ static ADDRESS_MAP_START( untoucha_readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
 	AM_RANGE(0x11, 0x11) AM_READ(YM2203_status_port_0_r)
 	AM_RANGE(0x51, 0x51) AM_READ(YM2203_read_port_0_r)
-	AM_RANGE(0x16, 0x16) AM_READ(keyboard_0_r)	// bit 7 = blitter busy flag
+	AM_RANGE(0x16, 0x16) AM_READ(keyboard_0_r)	/* bit 7 = blitter busy flag */
 	AM_RANGE(0x15, 0x15) AM_READ(keyboard_1_r)
 	AM_RANGE(0x14, 0x14) AM_READ(input_port_3_r)
 ADDRESS_MAP_END
@@ -210,8 +209,10 @@ static ADDRESS_MAP_START( untoucha_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x10, 0x10) AM_WRITE(YM2203_control_port_0_w)
 	AM_RANGE(0x50, 0x50) AM_WRITE(YM2203_write_port_0_w)
 	AM_RANGE(0x13, 0x13) AM_WRITE(adpcm_data_w)
-//  AM_RANGE(0x12, 0x12) AM_WRITE(MWA8_NOP) // CRT Controller
-//  AM_RANGE(0x52, 0x52) AM_WRITE(MWA8_NOP) // CRT Controller
+/*
+ * AM_RANGE(0x12, 0x12) AM_WRITE(MWA8_NOP) // CRT Controller
+ * AM_RANGE(0x52, 0x52) AM_WRITE(MWA8_NOP) // CRT Controller
+ */
 	AM_RANGE(0x28, 0x28) AM_WRITE(dynax_blitter_rev1_start_w)
 	AM_RANGE(0x20, 0x20) AM_WRITE(dynax_blitter_rev1_clear_w)
 	AM_RANGE(0x31, 0x31) AM_WRITE(adpcm_vclk_w)
@@ -277,7 +278,7 @@ INPUT_PORTS_START( hnayayoi )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
 	PORT_START	/* DSW3 */
-	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_SPECIAL )	// blitter busy flag
+	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* blitter busy flag */
 	PORT_SERVICE( 0x02, IP_ACTIVE_LOW )
 	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
@@ -406,7 +407,7 @@ INPUT_PORTS_START( hnfubuki )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
 	PORT_START	/* DSW3 */
-	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_SPECIAL )	// blitter busy flag
+	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* blitter busy flag */
 	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -675,12 +676,6 @@ static MACHINE_DRIVER_START( untoucha )
 	MDRV_VIDEO_START(untoucha)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( hnayayoi )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )

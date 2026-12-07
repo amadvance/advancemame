@@ -1,28 +1,20 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-                              -= Unico Games =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-
-CPU         :   M68000 or M68EC020
-Sound Chips :   OKI M6295 (AD-65) + YM3812 (K-666) or YM2151
-Video Chips :   3 x Actel A1020B (Square 84 Pin Socketed) [Or A40MX04-F]
-                MACH211 (Square 44 Pin Socketed) [Or MACH210-15JC]
-
-
----------------------------------------------------------------------------
-Year + Game         PCB             Notes
----------------------------------------------------------------------------
-97  Burglar X       ?
-98  Zero Point      ZPM1001A/B      Has Light Guns.
-99  Zero Point 2    UZP21001A/B     Has Light Guns.
----------------------------------------------------------------------------
-
-
-***************************************************************************/
+/*
+ *                               -= Unico Games =-
+ *
+ *                     driver by   Luca Elia (l.elia@tin.it)
+ *
+ * CPU         :   M68000 or M68EC020
+ * Sound Chips :   OKI M6295 (AD-65) + YM3812 (K-666) or YM2151
+ * Video Chips :   3 x Actel A1020B (Square 84 Pin Socketed) [Or A40MX04-F]
+ *                 MACH211 (Square 44 Pin Socketed) [Or MACH210-15JC]
+ *
+ * Year + Game         PCB             Notes
+ * 97  Burglar X       ?
+ * 98  Zero Point      ZPM1001A/B      Has Light Guns.
+ * 99  Zero Point 2    UZP21001A/B     Has Light Guns.
+ */
 
 #include "driver.h"
 #include "machine/eeprom.h"
@@ -35,28 +27,16 @@ Year + Game         PCB             Notes
 
 int unico_has_lightgun;
 
-/***************************************************************************
-
-
-                                Memory Maps
-
-
-***************************************************************************/
-
 READ16_HANDLER ( YM3812_status_port_0_msb_r )	{	return YM3812_status_port_0_r(0) << 8;	}
 WRITE16_HANDLER( YM3812_register_port_0_msb_w )	{	if (ACCESSING_MSB)	YM3812_control_port_0_w(0,data >> 8);	}
 WRITE16_HANDLER( YM3812_data_port_0_msb_w )		{	if (ACCESSING_MSB)	YM3812_write_port_0_w(0,data >> 8);		}
 
 
 /*
- Lines starting with an empty comment in the following MemoryReadAddress
- arrays are there for debug (e.g. the game does not read from those ranges
- AFAIK)
-*/
-
-/***************************************************************************
-                                Burglar X
-***************************************************************************/
+ * Lines starting with an empty comment in the following MemoryReadAddress
+ * arrays are there for debug (e.g. the game does not read from those ranges
+ * AFAIK)
+ */
 
 static WRITE16_HANDLER( burglarx_sound_bank_w )
 {
@@ -68,57 +48,55 @@ static WRITE16_HANDLER( burglarx_sound_bank_w )
 }
 
 static ADDRESS_MAP_START( readmem_burglarx, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM						)	// ROM
-	AM_RANGE(0xff0000, 0xffffff) AM_READ(MRA16_RAM						)	// RAM
-	AM_RANGE(0x800000, 0x800001) AM_READ(input_port_0_word_r			)	// P1 + P2
-	AM_RANGE(0x800018, 0x800019) AM_READ(input_port_1_word_r			)	// Buttons
-	AM_RANGE(0x80001a, 0x80001b) AM_READ(input_port_2_word_r			)	// DSW
-	AM_RANGE(0x80001c, 0x80001d) AM_READ(input_port_3_word_r			)	// DSW
-	AM_RANGE(0x800188, 0x800189) AM_READ(OKIM6295_status_0_lsb_r		)	// Sound
-	AM_RANGE(0x80018c, 0x80018d) AM_READ(YM3812_status_port_0_msb_r	)	//
-/**/AM_RANGE(0x904000, 0x907fff) AM_READ(MRA16_RAM						)	// Layers
-/**/AM_RANGE(0x908000, 0x90bfff) AM_READ(MRA16_RAM						)	//
-/**/AM_RANGE(0x90c000, 0x90ffff) AM_READ(MRA16_RAM						)	//
-/**/AM_RANGE(0x920000, 0x923fff) AM_READ(MRA16_RAM						)	// ? 0
-/**/AM_RANGE(0x930000, 0x9307ff) AM_READ(MRA16_RAM						)	// Sprites
-/**/AM_RANGE(0x940000, 0x947fff) AM_READ(MRA16_RAM						)	// Palette
+	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM						)	/* ROM */
+	AM_RANGE(0xff0000, 0xffffff) AM_READ(MRA16_RAM						)	/* RAM */
+	AM_RANGE(0x800000, 0x800001) AM_READ(input_port_0_word_r			)	/* P1 + P2 */
+	AM_RANGE(0x800018, 0x800019) AM_READ(input_port_1_word_r			)	/* Buttons */
+	AM_RANGE(0x80001a, 0x80001b) AM_READ(input_port_2_word_r			)	/* DSW */
+	AM_RANGE(0x80001c, 0x80001d) AM_READ(input_port_3_word_r			)	/* DSW */
+	AM_RANGE(0x800188, 0x800189) AM_READ(OKIM6295_status_0_lsb_r		)	/* Sound */
+	AM_RANGE(0x80018c, 0x80018d) AM_READ(YM3812_status_port_0_msb_r	)
+/**/AM_RANGE(0x904000, 0x907fff) AM_READ(MRA16_RAM						)	/* Layers */
+/**/AM_RANGE(0x908000, 0x90bfff) AM_READ(MRA16_RAM						)
+/**/AM_RANGE(0x90c000, 0x90ffff) AM_READ(MRA16_RAM						)
+/**/AM_RANGE(0x920000, 0x923fff) AM_READ(MRA16_RAM						)	/* ? 0 */
+/**/AM_RANGE(0x930000, 0x9307ff) AM_READ(MRA16_RAM						)	/* Sprites */
+/**/AM_RANGE(0x940000, 0x947fff) AM_READ(MRA16_RAM						)	/* Palette */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writemem_burglarx, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM							)	// ROM
-	AM_RANGE(0xff0000, 0xffffff) AM_WRITE(MWA16_RAM							)	// RAM
-	AM_RANGE(0x800030, 0x800031) AM_WRITE(MWA16_NOP							)	// ? 0
-	AM_RANGE(0x80010c, 0x80010d) AM_WRITE(MWA16_RAM) AM_BASE(&unico_scrollx_0		)	// Scroll
-	AM_RANGE(0x80010e, 0x80010f) AM_WRITE(MWA16_RAM) AM_BASE(&unico_scrolly_0		)	//
-	AM_RANGE(0x800110, 0x800111) AM_WRITE(MWA16_RAM) AM_BASE(&unico_scrolly_2		)	//
-	AM_RANGE(0x800114, 0x800115) AM_WRITE(MWA16_RAM) AM_BASE(&unico_scrollx_2		)	//
-	AM_RANGE(0x800116, 0x800117) AM_WRITE(MWA16_RAM) AM_BASE(&unico_scrollx_1		)	//
-	AM_RANGE(0x800120, 0x800121) AM_WRITE(MWA16_RAM) AM_BASE(&unico_scrolly_1		)	//
-	AM_RANGE(0x800188, 0x800189) AM_WRITE(OKIM6295_data_0_lsb_w				)	// Sound
-	AM_RANGE(0x80018a, 0x80018b) AM_WRITE(YM3812_data_port_0_msb_w			)	//
-	AM_RANGE(0x80018c, 0x80018d) AM_WRITE(YM3812_register_port_0_msb_w		)	//
-	AM_RANGE(0x80018e, 0x80018f) AM_WRITE(burglarx_sound_bank_w				)	//
-	AM_RANGE(0x8001e0, 0x8001e1) AM_WRITE(MWA16_RAM							)	// ? IRQ Ack
-	AM_RANGE(0x904000, 0x907fff) AM_WRITE(unico_vram_1_w) AM_BASE(&unico_vram_1	)	// Layers
-	AM_RANGE(0x908000, 0x90bfff) AM_WRITE(unico_vram_2_w) AM_BASE(&unico_vram_2	)	//
-	AM_RANGE(0x90c000, 0x90ffff) AM_WRITE(unico_vram_0_w) AM_BASE(&unico_vram_0	)	//
-	AM_RANGE(0x920000, 0x923fff) AM_WRITE(MWA16_RAM							)	// ? 0
-	AM_RANGE(0x930000, 0x9307ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	// Sprites
-	AM_RANGE(0x940000, 0x947fff) AM_WRITE(unico_palette_w) AM_BASE(&paletteram16	)	// Palette
+	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM							)	/* ROM */
+	AM_RANGE(0xff0000, 0xffffff) AM_WRITE(MWA16_RAM							)	/* RAM */
+	AM_RANGE(0x800030, 0x800031) AM_WRITE(MWA16_NOP							)	/* ? 0 */
+	AM_RANGE(0x80010c, 0x80010d) AM_WRITE(MWA16_RAM) AM_BASE(&unico_scrollx_0		)	/* Scroll */
+	AM_RANGE(0x80010e, 0x80010f) AM_WRITE(MWA16_RAM) AM_BASE(&unico_scrolly_0		)
+	AM_RANGE(0x800110, 0x800111) AM_WRITE(MWA16_RAM) AM_BASE(&unico_scrolly_2		)
+	AM_RANGE(0x800114, 0x800115) AM_WRITE(MWA16_RAM) AM_BASE(&unico_scrollx_2		)
+	AM_RANGE(0x800116, 0x800117) AM_WRITE(MWA16_RAM) AM_BASE(&unico_scrollx_1		)
+	AM_RANGE(0x800120, 0x800121) AM_WRITE(MWA16_RAM) AM_BASE(&unico_scrolly_1		)
+	AM_RANGE(0x800188, 0x800189) AM_WRITE(OKIM6295_data_0_lsb_w				)	/* Sound */
+	AM_RANGE(0x80018a, 0x80018b) AM_WRITE(YM3812_data_port_0_msb_w			)
+	AM_RANGE(0x80018c, 0x80018d) AM_WRITE(YM3812_register_port_0_msb_w		)
+	AM_RANGE(0x80018e, 0x80018f) AM_WRITE(burglarx_sound_bank_w				)
+	AM_RANGE(0x8001e0, 0x8001e1) AM_WRITE(MWA16_RAM							)	/* ? IRQ Ack */
+	AM_RANGE(0x904000, 0x907fff) AM_WRITE(unico_vram_1_w) AM_BASE(&unico_vram_1	)	/* Layers */
+	AM_RANGE(0x908000, 0x90bfff) AM_WRITE(unico_vram_2_w) AM_BASE(&unico_vram_2	)
+	AM_RANGE(0x90c000, 0x90ffff) AM_WRITE(unico_vram_0_w) AM_BASE(&unico_vram_0	)
+	AM_RANGE(0x920000, 0x923fff) AM_WRITE(MWA16_RAM							)	/* ? 0 */
+	AM_RANGE(0x930000, 0x9307ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	/* Sprites */
+	AM_RANGE(0x940000, 0x947fff) AM_WRITE(unico_palette_w) AM_BASE(&paletteram16	)	/* Palette */
 ADDRESS_MAP_END
 
 
-
-/***************************************************************************
-                                Zero Point
-***************************************************************************/
 
 static WRITE16_HANDLER( zeropnt_sound_bank_w )
 {
 	if (ACCESSING_MSB)
 	{
-		/* Banked sound samples. The 3rd quarter of the ROM
-           contains garbage. Indeed, only banks 0&1 are used */
+		/*
+		 * Banked sound samples. The 3rd quarter of the ROM
+		 * contains garbage. Indeed, only banks 0&1 are used
+		 */
 
 		int bank = (data >> 8 ) & 1;
 		unsigned char *dst	= memory_region(REGION_SOUND1);
@@ -126,12 +104,14 @@ static WRITE16_HANDLER( zeropnt_sound_bank_w )
 		memcpy(dst + 0x20000, src, 0x20000);
 
 		coin_counter_w(0,data & 0x1000);
-		set_led_status(0,data & 0x0800);	// Start 1
-		set_led_status(1,data & 0x0400);	// Start 2
+		set_led_status(0,data & 0x0800);	/* Start 1 */
+		set_led_status(1,data & 0x0400);	/* Start 2 */
 	}
 }
 
-/* Light Gun - need to wiggle the input slightly otherwise fire doesn't work */
+/**
+ * Light Gun - need to wiggle the input slightly otherwise fire doesn't work
+ */
 static READ16_HANDLER( unico_gunx_0_msb_r )
 {
 	int x=readinputportbytag("X0");
@@ -173,52 +153,48 @@ static READ16_HANDLER( unico_guny_1_msb_r )
 }
 
 static ADDRESS_MAP_START( readmem_zeropnt, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM						)	// ROM
-	AM_RANGE(0xef0000, 0xefffff) AM_READ(MRA16_RAM						)	// RAM
-	AM_RANGE(0x800018, 0x800019) AM_READ(input_port_0_word_r			)	// Buttons
-	AM_RANGE(0x80001a, 0x80001b) AM_READ(input_port_1_word_r			)	// DSW
-	AM_RANGE(0x80001c, 0x80001d) AM_READ(input_port_2_word_r			)	// DSW
-	AM_RANGE(0x800170, 0x800171) AM_READ(unico_guny_0_msb_r			)	// Light Guns
-	AM_RANGE(0x800174, 0x800175) AM_READ(unico_gunx_0_msb_r			)	//
-	AM_RANGE(0x800178, 0x800179) AM_READ(unico_guny_1_msb_r			)	//
-	AM_RANGE(0x80017c, 0x80017d) AM_READ(unico_gunx_1_msb_r			)	//
-	AM_RANGE(0x800188, 0x800189) AM_READ(OKIM6295_status_0_lsb_r		)	// Sound
-	AM_RANGE(0x80018c, 0x80018d) AM_READ(YM3812_status_port_0_msb_r	)	//
-/**/AM_RANGE(0x904000, 0x907fff) AM_READ(MRA16_RAM						)	// Layers
-/**/AM_RANGE(0x908000, 0x90bfff) AM_READ(MRA16_RAM						)	//
-/**/AM_RANGE(0x90c000, 0x90ffff) AM_READ(MRA16_RAM						)	//
-/**/AM_RANGE(0x920000, 0x923fff) AM_READ(MRA16_RAM						)	// ? 0
-/**/AM_RANGE(0x930000, 0x9307ff) AM_READ(MRA16_RAM						)	// Sprites
-/**/AM_RANGE(0x940000, 0x947fff) AM_READ(MRA16_RAM						)	// Palette
+	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM						)	/* ROM */
+	AM_RANGE(0xef0000, 0xefffff) AM_READ(MRA16_RAM						)	/* RAM */
+	AM_RANGE(0x800018, 0x800019) AM_READ(input_port_0_word_r			)	/* Buttons */
+	AM_RANGE(0x80001a, 0x80001b) AM_READ(input_port_1_word_r			)	/* DSW */
+	AM_RANGE(0x80001c, 0x80001d) AM_READ(input_port_2_word_r			)	/* DSW */
+	AM_RANGE(0x800170, 0x800171) AM_READ(unico_guny_0_msb_r			)	/* Light Guns */
+	AM_RANGE(0x800174, 0x800175) AM_READ(unico_gunx_0_msb_r			)
+	AM_RANGE(0x800178, 0x800179) AM_READ(unico_guny_1_msb_r			)
+	AM_RANGE(0x80017c, 0x80017d) AM_READ(unico_gunx_1_msb_r			)
+	AM_RANGE(0x800188, 0x800189) AM_READ(OKIM6295_status_0_lsb_r		)	/* Sound */
+	AM_RANGE(0x80018c, 0x80018d) AM_READ(YM3812_status_port_0_msb_r	)
+/**/AM_RANGE(0x904000, 0x907fff) AM_READ(MRA16_RAM						)	/* Layers */
+/**/AM_RANGE(0x908000, 0x90bfff) AM_READ(MRA16_RAM						)
+/**/AM_RANGE(0x90c000, 0x90ffff) AM_READ(MRA16_RAM						)
+/**/AM_RANGE(0x920000, 0x923fff) AM_READ(MRA16_RAM						)	/* ? 0 */
+/**/AM_RANGE(0x930000, 0x9307ff) AM_READ(MRA16_RAM						)	/* Sprites */
+/**/AM_RANGE(0x940000, 0x947fff) AM_READ(MRA16_RAM						)	/* Palette */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writemem_zeropnt, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM							)	// ROM
-	AM_RANGE(0xef0000, 0xefffff) AM_WRITE(MWA16_RAM							)	// RAM
-	AM_RANGE(0x800030, 0x800031) AM_WRITE(MWA16_NOP							)	// ? 0
-	AM_RANGE(0x80010c, 0x80010d) AM_WRITE(MWA16_RAM) AM_BASE(&unico_scrollx_0		)	// Scroll
-	AM_RANGE(0x80010e, 0x80010f) AM_WRITE(MWA16_RAM) AM_BASE(&unico_scrolly_0		)	//
-	AM_RANGE(0x800110, 0x800111) AM_WRITE(MWA16_RAM) AM_BASE(&unico_scrolly_2		)	//
-	AM_RANGE(0x800114, 0x800115) AM_WRITE(MWA16_RAM) AM_BASE(&unico_scrollx_2		)	//
-	AM_RANGE(0x800116, 0x800117) AM_WRITE(MWA16_RAM) AM_BASE(&unico_scrollx_1		)	//
-	AM_RANGE(0x800120, 0x800121) AM_WRITE(MWA16_RAM) AM_BASE(&unico_scrolly_1		)	//
-	AM_RANGE(0x800188, 0x800189) AM_WRITE(OKIM6295_data_0_lsb_w				)	// Sound
-	AM_RANGE(0x80018a, 0x80018b) AM_WRITE(YM3812_data_port_0_msb_w			)	//
-	AM_RANGE(0x80018c, 0x80018d) AM_WRITE(YM3812_register_port_0_msb_w		)	//
-	AM_RANGE(0x80018e, 0x80018f) AM_WRITE(zeropnt_sound_bank_w				)	//
-	AM_RANGE(0x8001e0, 0x8001e1) AM_WRITE(MWA16_RAM							)	// ? IRQ Ack
-	AM_RANGE(0x904000, 0x907fff) AM_WRITE(unico_vram_1_w) AM_BASE(&unico_vram_1	)	// Layers
-	AM_RANGE(0x908000, 0x90bfff) AM_WRITE(unico_vram_2_w) AM_BASE(&unico_vram_2	)	//
-	AM_RANGE(0x90c000, 0x90ffff) AM_WRITE(unico_vram_0_w) AM_BASE(&unico_vram_0	)	//
-	AM_RANGE(0x920000, 0x923fff) AM_WRITE(MWA16_RAM							)	// ? 0
-	AM_RANGE(0x930000, 0x9307ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	// Sprites
-	AM_RANGE(0x940000, 0x947fff) AM_WRITE(unico_palette_w) AM_BASE(&paletteram16	)	// Palette
+	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM							)	/* ROM */
+	AM_RANGE(0xef0000, 0xefffff) AM_WRITE(MWA16_RAM							)	/* RAM */
+	AM_RANGE(0x800030, 0x800031) AM_WRITE(MWA16_NOP							)	/* ? 0 */
+	AM_RANGE(0x80010c, 0x80010d) AM_WRITE(MWA16_RAM) AM_BASE(&unico_scrollx_0		)	/* Scroll */
+	AM_RANGE(0x80010e, 0x80010f) AM_WRITE(MWA16_RAM) AM_BASE(&unico_scrolly_0		)
+	AM_RANGE(0x800110, 0x800111) AM_WRITE(MWA16_RAM) AM_BASE(&unico_scrolly_2		)
+	AM_RANGE(0x800114, 0x800115) AM_WRITE(MWA16_RAM) AM_BASE(&unico_scrollx_2		)
+	AM_RANGE(0x800116, 0x800117) AM_WRITE(MWA16_RAM) AM_BASE(&unico_scrollx_1		)
+	AM_RANGE(0x800120, 0x800121) AM_WRITE(MWA16_RAM) AM_BASE(&unico_scrolly_1		)
+	AM_RANGE(0x800188, 0x800189) AM_WRITE(OKIM6295_data_0_lsb_w				)	/* Sound */
+	AM_RANGE(0x80018a, 0x80018b) AM_WRITE(YM3812_data_port_0_msb_w			)
+	AM_RANGE(0x80018c, 0x80018d) AM_WRITE(YM3812_register_port_0_msb_w		)
+	AM_RANGE(0x80018e, 0x80018f) AM_WRITE(zeropnt_sound_bank_w				)
+	AM_RANGE(0x8001e0, 0x8001e1) AM_WRITE(MWA16_RAM							)	/* ? IRQ Ack */
+	AM_RANGE(0x904000, 0x907fff) AM_WRITE(unico_vram_1_w) AM_BASE(&unico_vram_1	)	/* Layers */
+	AM_RANGE(0x908000, 0x90bfff) AM_WRITE(unico_vram_2_w) AM_BASE(&unico_vram_2	)
+	AM_RANGE(0x90c000, 0x90ffff) AM_WRITE(unico_vram_0_w) AM_BASE(&unico_vram_0	)
+	AM_RANGE(0x920000, 0x923fff) AM_WRITE(MWA16_RAM							)	/* ? 0 */
+	AM_RANGE(0x930000, 0x9307ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	/* Sprites */
+	AM_RANGE(0x940000, 0x947fff) AM_WRITE(unico_palette_w) AM_BASE(&paletteram16	)	/* Palette */
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-                                Zero Point 2
-***************************************************************************/
 
 static READ32_HANDLER( zeropnt2_coins_r )			{ return (readinputportbytag("IN0") << 16) | 0xffff; }
 static READ32_HANDLER( zeropnt2_dsw1_r )			{ return (readinputportbytag("DSW1") << 16) | 0xffff; }
@@ -255,8 +231,8 @@ static WRITE32_HANDLER( zeropnt2_leds_w )
 	if ((mem_mask & 0x00ff0000) == 0)
 	{
 		coin_counter_w(0,data & 0x00010000);
-		set_led_status(0,data & 0x00800000);	// Start 1
-		set_led_status(1,data & 0x00400000);	// Start 2
+		set_led_status(0,data & 0x00800000);	/* Start 1 */
+		set_led_status(1,data & 0x00400000);	/* Start 2 */
 	}
 }
 
@@ -267,75 +243,63 @@ static WRITE32_HANDLER( zeropnt2_eeprom_w )
 
 	if ( ACCESSING_MSB32 )
 	{
-		// latch the bit
+		/* latch the bit */
 		EEPROM_write_bit(data & 0x04000000);
 
-		// reset line asserted: reset.
+		/* reset line asserted: reset. */
 		EEPROM_set_cs_line((data & 0x01000000) ? CLEAR_LINE : ASSERT_LINE);
 
-		// clock line asserted: write latch or select next bit to read
+		/* clock line asserted: write latch or select next bit to read */
 		EEPROM_set_clock_line((data & 0x02000000) ? ASSERT_LINE : CLEAR_LINE );
 	}
 }
 
 static ADDRESS_MAP_START( readmem_zeropnt2, ADDRESS_SPACE_PROGRAM, 32 )
-	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA32_ROM						)	// ROM
-	AM_RANGE(0x800018, 0x80001b) AM_READ(zeropnt2_coins_r				)	// Coins
-	AM_RANGE(0x800024, 0x800027) AM_READ(zeropnt2_oki0_r				)	// Sound
-	AM_RANGE(0x80002c, 0x80002f) AM_READ(zeropnt2_ym2151_status_r		)	//
-	AM_RANGE(0x800030, 0x800033) AM_READ(zeropnt2_oki1_r				)	//
-	AM_RANGE(0x800140, 0x800143) AM_READ(zeropnt2_guny_0_msb_r			)	// Light Guns
-	AM_RANGE(0x800144, 0x800147) AM_READ(zeropnt2_gunx_0_msb_r			)	//
-	AM_RANGE(0x800148, 0x80014b) AM_READ(zeropnt2_guny_1_msb_r			)	//
-	AM_RANGE(0x80014c, 0x80014f) AM_READ(zeropnt2_gunx_1_msb_r			)	//
-	AM_RANGE(0x800150, 0x800153) AM_READ(zeropnt2_dsw1_r				)	// DSW
-	AM_RANGE(0x800154, 0x800157) AM_READ(zeropnt2_dsw2_r				)	// DSW
-	AM_RANGE(0x80015c, 0x80015f) AM_READ(zeropnt2_buttons_r			)	// Buttons
-/**/AM_RANGE(0x904000, 0x907fff) AM_READ(MRA32_RAM						)	// Layers
-/**/AM_RANGE(0x908000, 0x90bfff) AM_READ(MRA32_RAM						)	//
-/**/AM_RANGE(0x90c000, 0x90ffff) AM_READ(MRA32_RAM						)	//
-/**/AM_RANGE(0x920000, 0x923fff) AM_READ(MRA32_RAM						)	// ? 0
-/**/AM_RANGE(0x930000, 0x9307ff) AM_READ(MRA32_RAM						)	// Sprites
-/**/AM_RANGE(0x940000, 0x947fff) AM_READ(MRA32_RAM						)	// Palette
-	AM_RANGE(0xfe0000, 0xffffff) AM_READ(MRA32_RAM						)	// RAM
+	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA32_ROM						)	/* ROM */
+	AM_RANGE(0x800018, 0x80001b) AM_READ(zeropnt2_coins_r				)	/* Coins */
+	AM_RANGE(0x800024, 0x800027) AM_READ(zeropnt2_oki0_r				)	/* Sound */
+	AM_RANGE(0x80002c, 0x80002f) AM_READ(zeropnt2_ym2151_status_r		)
+	AM_RANGE(0x800030, 0x800033) AM_READ(zeropnt2_oki1_r				)
+	AM_RANGE(0x800140, 0x800143) AM_READ(zeropnt2_guny_0_msb_r			)	/* Light Guns */
+	AM_RANGE(0x800144, 0x800147) AM_READ(zeropnt2_gunx_0_msb_r			)
+	AM_RANGE(0x800148, 0x80014b) AM_READ(zeropnt2_guny_1_msb_r			)
+	AM_RANGE(0x80014c, 0x80014f) AM_READ(zeropnt2_gunx_1_msb_r			)
+	AM_RANGE(0x800150, 0x800153) AM_READ(zeropnt2_dsw1_r				)	/* DSW */
+	AM_RANGE(0x800154, 0x800157) AM_READ(zeropnt2_dsw2_r				)	/* DSW */
+	AM_RANGE(0x80015c, 0x80015f) AM_READ(zeropnt2_buttons_r			)	/* Buttons */
+/**/AM_RANGE(0x904000, 0x907fff) AM_READ(MRA32_RAM						)	/* Layers */
+/**/AM_RANGE(0x908000, 0x90bfff) AM_READ(MRA32_RAM						)
+/**/AM_RANGE(0x90c000, 0x90ffff) AM_READ(MRA32_RAM						)
+/**/AM_RANGE(0x920000, 0x923fff) AM_READ(MRA32_RAM						)	/* ? 0 */
+/**/AM_RANGE(0x930000, 0x9307ff) AM_READ(MRA32_RAM						)	/* Sprites */
+/**/AM_RANGE(0x940000, 0x947fff) AM_READ(MRA32_RAM						)	/* Palette */
+	AM_RANGE(0xfe0000, 0xffffff) AM_READ(MRA32_RAM						)	/* RAM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writemem_zeropnt2, ADDRESS_SPACE_PROGRAM, 32 )
-	AM_RANGE(0x000000, 0x1fffff) AM_WRITE(MWA32_ROM							)	// ROM
-	AM_RANGE(0x800024, 0x800027) AM_WRITE(zeropnt2_oki0_w					)	// Sound
-	AM_RANGE(0x800028, 0x80002b) AM_WRITE(zeropnt2_ym2151_reg_w				)	//
-	AM_RANGE(0x80002c, 0x80002f) AM_WRITE(zeropnt2_ym2151_data_w			)	//
-	AM_RANGE(0x800030, 0x800033) AM_WRITE(zeropnt2_oki1_w					)	//
-	AM_RANGE(0x800034, 0x800037) AM_WRITE(zeropnt2_sound_bank_w				)	//
-	AM_RANGE(0x800038, 0x80003b) AM_WRITE(zeropnt2_leds_w					)	// ?
-	AM_RANGE(0x80010c, 0x800123) AM_WRITE(MWA32_RAM) AM_BASE(&unico_scroll32		)	// Scroll
-	AM_RANGE(0x8001e0, 0x8001e3) AM_WRITE(MWA32_RAM							)	// ? IRQ Ack
-	AM_RANGE(0x8001f0, 0x8001f3) AM_WRITE(zeropnt2_eeprom_w					)	// EEPROM
-	AM_RANGE(0x904000, 0x907fff) AM_WRITE(unico_vram32_1_w) AM_BASE(&unico_vram32_1	)	// Layers
-	AM_RANGE(0x908000, 0x90bfff) AM_WRITE(unico_vram32_2_w) AM_BASE(&unico_vram32_2	)	//
-	AM_RANGE(0x90c000, 0x90ffff) AM_WRITE(unico_vram32_0_w) AM_BASE(&unico_vram32_0	)	//
-	AM_RANGE(0x920000, 0x923fff) AM_WRITE(MWA32_RAM							)	// ? 0
-	AM_RANGE(0x930000, 0x9307ff) AM_WRITE(MWA32_RAM) AM_BASE(&spriteram32) AM_SIZE(&spriteram_size	)	// Sprites
-	AM_RANGE(0x940000, 0x947fff) AM_WRITE(unico_palette32_w) AM_BASE(&paletteram32	)	// Palette
-	AM_RANGE(0xfe0000, 0xffffff) AM_WRITE(MWA32_RAM							)	// RAM
+	AM_RANGE(0x000000, 0x1fffff) AM_WRITE(MWA32_ROM							)	/* ROM */
+	AM_RANGE(0x800024, 0x800027) AM_WRITE(zeropnt2_oki0_w					)	/* Sound */
+	AM_RANGE(0x800028, 0x80002b) AM_WRITE(zeropnt2_ym2151_reg_w				)
+	AM_RANGE(0x80002c, 0x80002f) AM_WRITE(zeropnt2_ym2151_data_w			)
+	AM_RANGE(0x800030, 0x800033) AM_WRITE(zeropnt2_oki1_w					)
+	AM_RANGE(0x800034, 0x800037) AM_WRITE(zeropnt2_sound_bank_w				)
+	AM_RANGE(0x800038, 0x80003b) AM_WRITE(zeropnt2_leds_w					)	/* ? */
+	AM_RANGE(0x80010c, 0x800123) AM_WRITE(MWA32_RAM) AM_BASE(&unico_scroll32		)	/* Scroll */
+	AM_RANGE(0x8001e0, 0x8001e3) AM_WRITE(MWA32_RAM							)	/* ? IRQ Ack */
+	AM_RANGE(0x8001f0, 0x8001f3) AM_WRITE(zeropnt2_eeprom_w					)	/* EEPROM */
+	AM_RANGE(0x904000, 0x907fff) AM_WRITE(unico_vram32_1_w) AM_BASE(&unico_vram32_1	)	/* Layers */
+	AM_RANGE(0x908000, 0x90bfff) AM_WRITE(unico_vram32_2_w) AM_BASE(&unico_vram32_2	)
+	AM_RANGE(0x90c000, 0x90ffff) AM_WRITE(unico_vram32_0_w) AM_BASE(&unico_vram32_0	)
+	AM_RANGE(0x920000, 0x923fff) AM_WRITE(MWA32_RAM							)	/* ? 0 */
+	AM_RANGE(0x930000, 0x9307ff) AM_WRITE(MWA32_RAM) AM_BASE(&spriteram32) AM_SIZE(&spriteram_size	)	/* Sprites */
+	AM_RANGE(0x940000, 0x947fff) AM_WRITE(unico_palette32_w) AM_BASE(&paletteram32	)	/* Palette */
+	AM_RANGE(0xfe0000, 0xffffff) AM_WRITE(MWA32_RAM							)	/* RAM */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-
-
-                                Input Ports
-
-
-***************************************************************************/
-
-/***************************************************************************
-                                Burglar X
-***************************************************************************/
-
 INPUT_PORTS_START( burglarx )
 
-	PORT_START_TAG("IN0")	//$800000.w
+	PORT_START_TAG("IN0")	/* $800000.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
@@ -354,7 +318,7 @@ INPUT_PORTS_START( burglarx )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN1")	//$800019.b
+	PORT_START_TAG("IN1")	/* $800019.b */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_COIN1    )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_COIN2    )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )
@@ -365,7 +329,7 @@ INPUT_PORTS_START( burglarx )
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	PORT_BIT(  0x00ff, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 
-	PORT_START_TAG("DSW1")	//$80001a.b
+	PORT_START_TAG("DSW1")	/* $80001a.b */
 	PORT_BIT(     0x00ff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_SERVICE( 0x0100, IP_ACTIVE_LOW )
 	PORT_DIPNAME( 0x0200, 0x0200, DEF_STR( Free_Play ) )
@@ -390,7 +354,7 @@ INPUT_PORTS_START( burglarx )
 	PORT_DIPSETTING(      0xa000, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(      0x8000, DEF_STR( 1C_4C ) )
 
-	PORT_START_TAG("DSW2")	//$80001c.b
+	PORT_START_TAG("DSW2")	/* $80001c.b */
 	PORT_BIT(     0x00ff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_DIPNAME( 0x0300, 0x0300, DEF_STR( Bonus_Life ) )
 	PORT_DIPSETTING(      0x0200, DEF_STR( None ) )
@@ -418,13 +382,9 @@ INPUT_PORTS_END
 
 
 
-/***************************************************************************
-                                Zero Point
-***************************************************************************/
-
 INPUT_PORTS_START( zeropnt )
 
-	PORT_START_TAG("IN0")	//$800018.w
+	PORT_START_TAG("IN0")	/* $800018.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_HIGH, IPT_COIN1    )
 	PORT_BIT(  0x0002, IP_ACTIVE_HIGH, IPT_COIN2    )
 	PORT_SERVICE_NO_TOGGLE( 0x0004, IP_ACTIVE_HIGH)
@@ -444,7 +404,7 @@ INPUT_PORTS_START( zeropnt )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 
 
-	PORT_START_TAG("DSW1")	//$80001a.b
+	PORT_START_TAG("DSW1")	/* $80001a.b */
 	PORT_BIT(     0x00ff, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 	PORT_DIPNAME( 0x0100, 0x0000, DEF_STR( Unused ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
@@ -471,7 +431,7 @@ INPUT_PORTS_START( zeropnt )
 	PORT_DIPSETTING(      0x4000, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(      0x6000, DEF_STR( 1C_4C ) )
 
-	PORT_START_TAG("DSW2")	//$80001c.b
+	PORT_START_TAG("DSW2")	/* $80001c.b */
 	PORT_BIT(     0x00ff, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 	PORT_DIPNAME( 0x0100, 0x0000, DEF_STR( Unused ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
@@ -495,28 +455,24 @@ INPUT_PORTS_START( zeropnt )
 	PORT_DIPSETTING(      0x8000, "4" )
 	PORT_DIPSETTING(      0xc000, "5" )
 
-	PORT_START_TAG("Y0")	//$800170.b
+	PORT_START_TAG("Y0")	/* $800170.b */
 	PORT_BIT( 0xff, 0x80, IPT_LIGHTGUN_Y ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(35) PORT_KEYDELTA(15) PORT_PLAYER(2)
 
-	PORT_START_TAG("X0")	//$800174.b
+	PORT_START_TAG("X0")	/* $800174.b */
 	PORT_BIT( 0xff, 0x80, IPT_LIGHTGUN_X ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(35) PORT_KEYDELTA(15) PORT_PLAYER(2)
 
-	PORT_START_TAG("Y1")	//$800178.b
+	PORT_START_TAG("Y1")	/* $800178.b */
 	PORT_BIT( 0xff, 0x80, IPT_LIGHTGUN_Y ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(35) PORT_KEYDELTA(15) PORT_PLAYER(1)
 
-	PORT_START_TAG("X1")	//$80017c.b
+	PORT_START_TAG("X1")	/* $80017c.b */
 	PORT_BIT( 0xff, 0x80, IPT_LIGHTGUN_X ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(35) PORT_KEYDELTA(15) PORT_PLAYER(1)
 
 INPUT_PORTS_END
 
 
 
-/***************************************************************************
-                                Zero Point 2
-***************************************************************************/
-
 INPUT_PORTS_START( zeropnt2 )
-	PORT_START_TAG("IN0")	//$800019.b
+	PORT_START_TAG("IN0")	/* $800019.b */
 	PORT_BIT(  0x0001, IP_ACTIVE_HIGH, IPT_COIN1    )
 	PORT_BIT(  0x0002, IP_ACTIVE_HIGH, IPT_COIN2    )
 	PORT_SERVICE_NO_TOGGLE( 0x0004, IP_ACTIVE_HIGH)
@@ -527,7 +483,7 @@ INPUT_PORTS_START( zeropnt2 )
 	PORT_BIT(  0x0080, IP_ACTIVE_HIGH, IPT_SERVICE1 )
 	PORT_BIT(  0xff00, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 
-	PORT_START_TAG("DSW1")	//$80001a.b
+	PORT_START_TAG("DSW1")	/* $80001a.b */
 	PORT_BIT(     0x00ff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_DIPNAME( 0x0100, 0x0100, DEF_STR( Free_Play ) )
 	PORT_DIPSETTING(      0x0100, DEF_STR( Off ) )
@@ -539,7 +495,7 @@ INPUT_PORTS_START( zeropnt2 )
 	PORT_DIPSETTING(      0x0800, DEF_STR(No) )
 	PORT_DIPSETTING(      0x0400, DEF_STR(Yes) )
 	PORT_DIPSETTING(      0x0c00, "Factory Setting" )
-//  PORT_DIPSETTING(      0x0000, "unused?" )
+/* PORT_DIPSETTING(      0x0000, "unused?" ) */
 	PORT_DIPNAME( 0x1000, 0x1000, DEF_STR( Language ) )
 	PORT_DIPSETTING(      0x1000, DEF_STR( English ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Japanese ) )
@@ -553,7 +509,7 @@ INPUT_PORTS_START( zeropnt2 )
 	PORT_DIPSETTING(      0xa000, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(      0x8000, DEF_STR( 1C_4C ) )
 
-	PORT_START_TAG("DSW2")	//$80001c.b
+	PORT_START_TAG("DSW2")	/* $80001c.b */
 	PORT_BIT(     0x00ff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_DIPNAME( 0x0100, 0x0100, "Korean Language" )
 	PORT_DIPSETTING(      0x0100, DEF_STR( Off ) )
@@ -567,9 +523,11 @@ INPUT_PORTS_START( zeropnt2 )
 	PORT_DIPSETTING(      0x1c00, "4" )
 	PORT_DIPSETTING(      0x1800, "5" )
 	PORT_DIPSETTING(      0x1400, "6" )
-//  PORT_DIPSETTING(      0x0800, "4" )
-//  PORT_DIPSETTING(      0x0400, "4" )
-//  PORT_DIPSETTING(      0x0000, "4" )
+/*
+ * PORT_DIPSETTING(      0x0800, "4" )
+ * PORT_DIPSETTING(      0x0400, "4" )
+ * PORT_DIPSETTING(      0x0000, "4" )
+ */
 	PORT_DIPNAME( 0x2000, 0x2000, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(      0x2000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -579,19 +537,19 @@ INPUT_PORTS_START( zeropnt2 )
 	PORT_DIPSETTING(      0x4000, DEF_STR( Harder ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Hardest ) )
 
-	PORT_START_TAG("Y0")	//$800140.b
+	PORT_START_TAG("Y0")	/* $800140.b */
 	PORT_BIT( 0xff, 0x80, IPT_LIGHTGUN_Y ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(35) PORT_KEYDELTA(15) PORT_PLAYER(2)
 
-	PORT_START_TAG("X0")	//$800144.b
+	PORT_START_TAG("X0")	/* $800144.b */
 	PORT_BIT( 0xff, 0x80, IPT_LIGHTGUN_X ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(35) PORT_KEYDELTA(15) PORT_PLAYER(2)
 
-	PORT_START_TAG("Y1")	//$800148.b
+	PORT_START_TAG("Y1")	/* $800148.b */
 	PORT_BIT( 0xff, 0x80, IPT_LIGHTGUN_Y ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(35) PORT_KEYDELTA(15) PORT_PLAYER(1)
 
-	PORT_START_TAG("X1")	//$80014c.b
+	PORT_START_TAG("X1")	/* $80014c.b */
 	PORT_BIT( 0xff, 0x80, IPT_LIGHTGUN_X ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(35) PORT_KEYDELTA(15) PORT_PLAYER(1)
 
-	PORT_START_TAG("IN7")	//$80015c.b
+	PORT_START_TAG("IN7")	/* $80015c.b */
 	PORT_BIT(  0x00ff, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW,  IPT_BUTTON1 ) PORT_PLAYER(1)
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW,  IPT_BUTTON1 ) PORT_PLAYER(2)
@@ -600,18 +558,10 @@ INPUT_PORTS_START( zeropnt2 )
 	PORT_BIT(  0x1000, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT(  0x2000, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW,  IPT_UNKNOWN )
-	PORT_BIT(  0x8000, IP_ACTIVE_HIGH, IPT_SPECIAL )	// EEPROM
+	PORT_BIT(  0x8000, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* EEPROM */
 INPUT_PORTS_END
 
 
-
-/***************************************************************************
-
-
-                            Graphics Layouts
-
-
-***************************************************************************/
 
 /* 16x16x8 */
 static const gfx_layout layout_16x16x8 =
@@ -630,20 +580,12 @@ static const gfx_layout layout_16x16x8 =
 
 static const gfx_decode unico_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &layout_16x16x8, 0x0, 0x20 }, // [0] Sprites
-	{ REGION_GFX2, 0, &layout_16x16x8, 0x0, 0x20 }, // [1] Layers
+	{ REGION_GFX1, 0, &layout_16x16x8, 0x0, 0x20 }, /* [0] Sprites */
+	{ REGION_GFX2, 0, &layout_16x16x8, 0x0, 0x20 }, /* [1] Layers */
 	{ -1 }
 };
 
 
-
-/***************************************************************************
-
-
-                                Machine Drivers
-
-
-***************************************************************************/
 
 MACHINE_RESET( unico )
 {
@@ -653,15 +595,17 @@ MACHINE_RESET( unico )
 
 struct EEPROM_interface zeropnt2_eeprom_interface =
 {
-	7,				// address bits 7
-	8,				// data bits    8
-	"*110",			// read         1 10 aaaaaaa
-	"*101",			// write        1 01 aaaaaaa dddddddd
-	"*111",			// erase        1 11 aaaaaaa
-	"*10000xxxx",	// lock         1 00 00xxxx
-	"*10011xxxx",	// unlock       1 00 11xxxx
-//  "*10001xxxx"    // write all    1 00 01xxxx dddddddd
-//  "*10010xxxx"    // erase all    1 00 10xxxx
+	7,				/* address bits 7 */
+	8,				/* data bits    8 */
+	"*110",			/* read         1 10 aaaaaaa */
+	"*101",			/* write        1 01 aaaaaaa dddddddd */
+	"*111",			/* erase        1 11 aaaaaaa */
+	"*10000xxxx",	/* lock         1 00 00xxxx */
+	"*10011xxxx",	/* unlock       1 00 11xxxx */
+/*
+ * "*10001xxxx"    // write all    1 00 01xxxx dddddddd
+ * "*10010xxxx"    // erase all    1 00 10xxxx
+ */
 };
 
 void nvram_handler_zeropnt2(mame_file *file,int read_or_write)
@@ -675,10 +619,6 @@ void nvram_handler_zeropnt2(mame_file *file,int read_or_write)
 	}
 }
 
-
-/***************************************************************************
-                                Burglar X
-***************************************************************************/
 
 static MACHINE_DRIVER_START( burglarx )
 
@@ -716,10 +656,6 @@ static MACHINE_DRIVER_START( burglarx )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-                                Zero Point
-***************************************************************************/
 
 MACHINE_RESET( zeropt )
 {
@@ -764,10 +700,6 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-                                Zero Point 2
-***************************************************************************/
-
 static MACHINE_DRIVER_START( zeropnt2 )
 
 	/* basic machine hardware */
@@ -809,26 +741,16 @@ static MACHINE_DRIVER_START( zeropnt2 )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
 
 
-                                ROMs Loading
-
-
-***************************************************************************/
-
-
-
-/***************************************************************************
-
-                                Burglar X
-
-by Unico
-
-68000-16MHz , MACH210-15JC, 3 x A1020B
-14.31818 MHz, 32.000 MHz
-
-***************************************************************************/
+/*
+ *                                 Burglar X
+ *
+ * by Unico
+ *
+ * 68000-16MHz , MACH210-15JC, 3 x A1020B
+ * 14.31818 MHz, 32.000 MHz
+ */
 
 ROM_START( burglarx )
 
@@ -858,44 +780,42 @@ ROM_START( burglarx )
 	ROM_LOAD16_BYTE( "bx-rom16", 0x300001, 0x080000, CRC(55b28ef9) SHA1(48615d53ac955ba6aca86ad4f8b61f4d2675d840) )
 
 	ROM_REGION( 0x80000, REGION_SOUND1, 0 )	/* Samples */
-	ROM_LOAD( "bx-rom1.snd", 0x000000, 0x080000, CRC(8ae67138) SHA1(3ea44f805a1f978e0a1c1bb7f45507379b147bc0) )	// 2 x 40000
+	ROM_LOAD( "bx-rom1.snd", 0x000000, 0x080000, CRC(8ae67138) SHA1(3ea44f805a1f978e0a1c1bb7f45507379b147bc0) )	/* 2 x 40000 */
 
 ROM_END
 
 
-/***************************************************************************
-
-                                Zero Point
-
-(C) 1998 Unico
-
-PCB Number: ZPM1001A
-CPU: 68HC000P16
-SND: AD-65, K-666
-OSC: 14.31818MHz, 32.000MHz
-RAM: 62256 x 5, 6116 x 8, 84256 x 2
-DIPS: 2 x 8 position
-
-Other Chips: 3 x Actel A1020B (square 84 pin socketed, Same video chip as Power Instinct and Blomby Car)
-             MACH211 (square 44 pin socketed)
-
-There is a small gun interface board (Number ZPT1001B) located near the 68000 which contains
-another Actel A1020B chip, a 74HC14 TTL chip and a 4.9152MHz OSC.
-
-ROMS:
-zero2.BIN  \
-zero3.BIN  / Main Program 4M Mask ROMs
-zero1.BIN  -- Sound MX27C4000
-zpobjz01.BIN -\
-zpobjz02.BIN   \
-zpobjz03.BIN    \
-zpobjz04.BIN     \
-zpscrz05.BIN      - GFX,16M Mask ROMs
-zpscrz06.BIN     /
-zpscrz07.BIN    /
-zpscrz08.BIN  -/
-
-***************************************************************************/
+/*
+ *                                 Zero Point
+ *
+ * (C) 1998 Unico
+ *
+ * PCB Number: ZPM1001A
+ * CPU: 68HC000P16
+ * SND: AD-65, K-666
+ * OSC: 14.31818MHz, 32.000MHz
+ * RAM: 62256 x 5, 6116 x 8, 84256 x 2
+ * DIPS: 2 x 8 position
+ *
+ * Other Chips: 3 x Actel A1020B (square 84 pin socketed, Same video chip as Power Instinct and Blomby Car)
+ *              MACH211 (square 44 pin socketed)
+ *
+ * There is a small gun interface board (Number ZPT1001B) located near the 68000 which contains
+ * another Actel A1020B chip, a 74HC14 TTL chip and a 4.9152MHz OSC.
+ *
+ * ROMS:
+ * zero2.BIN  \
+ * zero3.BIN  / Main Program 4M Mask ROMs
+ * zero1.BIN  -- Sound MX27C4000
+ * zpobjz01.BIN -\
+ * zpobjz02.BIN   \
+ * zpobjz03.BIN    \
+ * zpobjz04.BIN     \
+ * zpscrz05.BIN      - GFX,16M Mask ROMs
+ * zpscrz06.BIN     /
+ * zpscrz07.BIN    /
+ * zpscrz08.BIN  -/
+ */
 
 ROM_START( zeropnt )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -942,167 +862,146 @@ ROM_START( zeropnta )
 	ROM_RELOAD(            0x080000, 0x080000             )
 ROM_END
 
-/***************************************************************************
-
-                                    Zero Point 2
-
-(c) 1999 Unico
-
-PCB Number: UZP21001A
-CPU: MC68EC020FG16
-SND: AD-65 x 2
-OSC: 3.579545MHz (near AD-65), 32.000MHz, 40.000MHz (near 68020)
-RAM: 62256B x 9
-
-Other Chips: 3 x Actel A40MX04-F (square 84 pin socketed)
-             MACH211 (square 44 pin socketed)
-
-There is a small gun interface board (Number UZP21001B) located above the 68020 which contains:
-
-   OSC: 4.9152MHz
-  DIPS: 2 x 8 position
-EEPROM: ST 93C46
- OTHER: Actel A40MX04-F chip
-        74HC14 TTL chip
-        4-pin gun header x 2
-
-ROMS:
-D0-D15.3  \ Main Program 8M Mask ROMs
-D16-D31.4 /
-uzp2-1.bin - Sound 27C040
-uzp2-2.bin - Sound 27C020
-
-A0-A1ZP.205  -\
-A2-A3ZP.206    \
-A6-A7ZP.207     \
-A4-A5ZP.208      \
-DB0DB1ZP.209      - GFX,32M Mask ROMs
-DB2DB3ZP.210     /
-DB4DB5ZP.211    /
-DB6DB7ZP.212  -/
-
-                     Zero Point 2 board JAMMA Pinout
-
-                          Main Jamma Connector
-            Solder Side          |             Parts Side
-------------------------------------------------------------------
-             GND             | A | 1 |             GND
-             GND             | B | 2 |             GND
-             +5              | C | 3 |             +5
-             +5              | D | 4 |             +5
-                             | E | 5 |
-             +12             | F | 6 |             +12
------------- KEY ------------| H | 7 |------------ KEY -----------
-                             | J | 8 |      Coin Counter # 1
-       Player 2 Lamp         | K | 9 |       Player 1 Lamp
-        Speaker (L)          | L | 10|        Speaker (R)
-                             | M | 11|
-        Video Green          | N | 12|        Video Red
-        Video Sync           | P | 13|        Video Blue
-       Service Switch        | R | 14|        Video GND
-                             | S | 15|        Test Switch
-        Coin Switch 2        | T | 16|         Coin Switch 1
-       Player 2 Start        | U | 17|        Player 1 Start
-                             | V | 18|
-                             | W | 19|
-                             | X | 20|
-                             | Y | 21|
-                             | Z | 22|
-                             | a | 23|
-                             | b | 24|
-                             | c | 25|
-                             | d | 26|
-             GND             | e | 27|             GND
-             GND             | f | 28|             GND
-
-
-
-SPECIAL NOTICE - Sound wiring change:
-
-For cabinets with one speaker:
-    JAMMA pin 10 goes to speaker (+)
-    Run a ground to the negative side of speaker.
-For cabinets with two speakers:
-    JAMMA pin 10 goes to right speaker (+)
-    JAMMA pin L goes to left speaker (+)
-    Run a ground to the negative side of each speaker.
-
-Using Original Unico Light Guns & connectors:
-
- 1PLAY: Left (Red) Gun Connector Pinout*
-
-   1| Gun OPTO - White Wire
-   2| +5 Volts - Red Wire
-   3| Trigger  - Green Wire
-   4| Ground   - Black Wire
-
- 2PLAY: Right (Blue) Gun Connector Pinout*
-
-   1| Gun OPTO - White Wire
-   2| +5 Volts - Red Wire
-   3| Trigger  - Green Wire
-   4| Ground   - Black Wire
-
-* This is not the same as the HAPP Controls' 4-pin standard
-
-
-DIPSW-A
-------------------------------------------------------------------
-    DipSwitch Title   | Function | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
-------------------------------------------------------------------
-    Free Play         |   Off    |off|                           |*
-                      |   On     |on |                           |
-------------------------------------------------------------------
-  1 Coin to Continue  |   Off    |   |off|                       |*
-                      |   On     |   |on |                       |
-------------------------------------------------------------------
-                      | Factory  |       |off|off|               |*
-   Gun Loading Mode   |Not Reload|       |on |off|               |
-                      | Reload   |       |off|on |               |
-------------------------------------------------------------------
-      Language        | English  |               |off|           |*
-                      | Japanese |               |on |           |
-------------------------------------------------------------------
-                      | 1cn/1pl  |                   |off|off|off|*
-                      | 1cn/2pl  |                   |on |off|off|
-                      | 1cn/3pl  |                   |off|on |off|
-        Coinage       | 1cn/4pl  |                   |on |on |off|
-                      | 2cn/1pl  |                   |off|off|on |
-                      | 3cn/1pl  |                   |on |off|on |
-                      | 4cn/1pl  |                   |off|on |on |
-                      | 5cn/1pl  |                   |on |on |on |
-------------------------------------------------------------------
-
-DIPSW-B
-------------------------------------------------------------------
-    DipSwitch Title   | Function | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
-------------------------------------------------------------------
-   Korean Language    |   Off    |off|                           |*
-                      |   On     |on |                           |
-------------------------------------------------------------------
-     Demo Sounds      |   Off    |   |off|                       |
-                      |   On     |   |on |                       |*
-------------------------------------------------------------------
-                      |    4     |       |off|off|off|           |*
-   Player's Heart     |    5     |       |on |off|off|           |
-       (Lives)        |    6     |       |off|on |off|           |
-                      |    2     |       |on |on |off|           |
-                      |    3     |       |off|off|on |           |
-------------------------------------------------------------------
-  Not Used / Always Off                              |off|       |*
-------------------------------------------------------------------
-                      |  Normal  |                       |off|off|*
-      Difficulty      |   Easy   |                       |on |off|
-        Level         |   Hard   |                       |off|on |
-                      |  V.Hard  |                       |on |on |
-------------------------------------------------------------------
-
-* Denotes Factory Defualts
-
-
-BrianT
-
-***************************************************************************/
+/*
+ *                                     Zero Point 2
+ *
+ * (c) 1999 Unico
+ *
+ * PCB Number: UZP21001A
+ * CPU: MC68EC020FG16
+ * SND: AD-65 x 2
+ * OSC: 3.579545MHz (near AD-65), 32.000MHz, 40.000MHz (near 68020)
+ * RAM: 62256B x 9
+ *
+ * Other Chips: 3 x Actel A40MX04-F (square 84 pin socketed)
+ *              MACH211 (square 44 pin socketed)
+ *
+ * There is a small gun interface board (Number UZP21001B) located above the 68020 which contains:
+ *
+ *    OSC: 4.9152MHz
+ *   DIPS: 2 x 8 position
+ * EEPROM: ST 93C46
+ *  OTHER: Actel A40MX04-F chip
+ *         74HC14 TTL chip
+ *         4-pin gun header x 2
+ *
+ * ROMS:
+ * D0-D15.3  \ Main Program 8M Mask ROMs
+ * D16-D31.4 /
+ * uzp2-1.bin - Sound 27C040
+ * uzp2-2.bin - Sound 27C020
+ *
+ * A0-A1ZP.205  -\
+ * A2-A3ZP.206    \
+ * A6-A7ZP.207     \
+ * A4-A5ZP.208      \
+ * DB0DB1ZP.209      - GFX,32M Mask ROMs
+ * DB2DB3ZP.210     /
+ * DB4DB5ZP.211    /
+ * DB6DB7ZP.212  -/
+ *
+ *                      Zero Point 2 board JAMMA Pinout
+ *
+ *                           Main Jamma Connector
+ *             Solder Side          |             Parts Side
+ *              GND             | A | 1 |             GND
+ *              GND             | B | 2 |             GND
+ *              +5              | C | 3 |             +5
+ *              +5              | D | 4 |             +5
+ *                              | E | 5 |
+ *              +12             | F | 6 |             +12
+ * ------------ KEY ------------| H | 7 |------------ KEY -----------
+ *                              | J | 8 |      Coin Counter # 1
+ *        Player 2 Lamp         | K | 9 |       Player 1 Lamp
+ *         Speaker (L)          | L | 10|        Speaker (R)
+ *                              | M | 11|
+ *         Video Green          | N | 12|        Video Red
+ *         Video Sync           | P | 13|        Video Blue
+ *        Service Switch        | R | 14|        Video GND
+ *                              | S | 15|        Test Switch
+ *         Coin Switch 2        | T | 16|         Coin Switch 1
+ *        Player 2 Start        | U | 17|        Player 1 Start
+ *                              | V | 18|
+ *                              | W | 19|
+ *                              | X | 20|
+ *                              | Y | 21|
+ *                              | Z | 22|
+ *                              | a | 23|
+ *                              | b | 24|
+ *                              | c | 25|
+ *                              | d | 26|
+ *              GND             | e | 27|             GND
+ *              GND             | f | 28|             GND
+ *
+ * SPECIAL NOTICE - Sound wiring change:
+ *
+ * For cabinets with one speaker:
+ *     JAMMA pin 10 goes to speaker (+)
+ *     Run a ground to the negative side of speaker.
+ * For cabinets with two speakers:
+ *     JAMMA pin 10 goes to right speaker (+)
+ *     JAMMA pin L goes to left speaker (+)
+ *     Run a ground to the negative side of each speaker.
+ *
+ * Using Original Unico Light Guns & connectors:
+ *
+ *  1PLAY: Left (Red) Gun Connector Pinout*
+ *
+ *    1| Gun OPTO - White Wire
+ *    2| +5 Volts - Red Wire
+ *    3| Trigger  - Green Wire
+ *    4| Ground   - Black Wire
+ *
+ *  2PLAY: Right (Blue) Gun Connector Pinout*
+ *
+ *    1| Gun OPTO - White Wire
+ *    2| +5 Volts - Red Wire
+ *    3| Trigger  - Green Wire
+ *    4| Ground   - Black Wire
+ *
+ * * This is not the same as the HAPP Controls' 4-pin standard
+ *
+ * DIPSW-A
+ *     DipSwitch Title   | Function | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+ *     Free Play         |   Off    |off|                           |*
+ *                       |   On     |on |                           |
+ *   1 Coin to Continue  |   Off    |   |off|                       |*
+ *                       |   On     |   |on |                       |
+ *                       | Factory  |       |off|off|               |*
+ *    Gun Loading Mode   |Not Reload|       |on |off|               |
+ *                       | Reload   |       |off|on |               |
+ *       Language        | English  |               |off|           |*
+ *                       | Japanese |               |on |           |
+ *                       | 1cn/1pl  |                   |off|off|off|*
+ *                       | 1cn/2pl  |                   |on |off|off|
+ *                       | 1cn/3pl  |                   |off|on |off|
+ *         Coinage       | 1cn/4pl  |                   |on |on |off|
+ *                       | 2cn/1pl  |                   |off|off|on |
+ *                       | 3cn/1pl  |                   |on |off|on |
+ *                       | 4cn/1pl  |                   |off|on |on |
+ *                       | 5cn/1pl  |                   |on |on |on |
+ *
+ * DIPSW-B
+ *     DipSwitch Title   | Function | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+ *    Korean Language    |   Off    |off|                           |*
+ *                       |   On     |on |                           |
+ *      Demo Sounds      |   Off    |   |off|                       |
+ *                       |   On     |   |on |                       |*
+ *                       |    4     |       |off|off|off|           |*
+ *    Player's Heart     |    5     |       |on |off|off|           |
+ *        (Lives)        |    6     |       |off|on |off|           |
+ *                       |    2     |       |on |on |off|           |
+ *                       |    3     |       |off|off|on |           |
+ *   Not Used / Always Off                              |off|       |*
+ *                       |  Normal  |                       |off|off|*
+ *       Difficulty      |   Easy   |                       |on |off|
+ *         Level         |   Hard   |                       |off|on |
+ *                       |  V.Hard  |                       |on |on |
+ *
+ * * Denotes Factory Defualts
+ *
+ * BrianT
+ */
 
 ROM_START( zeropnt2 )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 )		/* 68020 Code */
@@ -1129,14 +1028,6 @@ ROM_START( zeropnt2 )
 	ROM_LOAD( "uzp2-2.bin", 0x000000, 0x040000, CRC(db8cb455) SHA1(6723b4018208d554bd1bf1e0640b72d2f4f47302) )
 ROM_END
 
-
-/***************************************************************************
-
-
-                                Game Drivers
-
-
-***************************************************************************/
 
 GAME( 1997, burglarx, 0,       burglarx, burglarx, 0, ROT0, "Unico", "Burglar X" , 0 )
 GAME( 1998, zeropnt,  0,       zeropnt,  zeropnt,  0, ROT0, "Unico", "Zero Point (set 1)", 0 )

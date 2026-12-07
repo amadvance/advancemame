@@ -2,10 +2,6 @@
 // copyright-holders:Juergen Buchmueller
 #include "formats/vt_cas.h"
 
-/*********************************************************************
-	vtech 1/2 agnostic
-*********************************************************************/
-
 #define SILENCE 8000
 
 static int generic_fill_wave(INT16 *buffer, int length, UINT8 *code, int bitsamples, int bytesamples, int lo, INT16 *(*fill_wave_byte)(INT16 *buffer, int byte))
@@ -53,10 +49,6 @@ static int generic_fill_wave(INT16 *buffer, int length, UINT8 *code, int bitsamp
     return bytesamples;
 }
 
-
-/*********************************************************************
-	vtech 1
-*********************************************************************/
 
 #define V1_LO	-32768
 #define V1_HI	+32767
@@ -127,10 +119,6 @@ struct CassetteFormat vtech1_cas_format =
 CASSETTE_FORMATLIST_START(vtech1_cassette_formats)
 	CASSETTE_FORMAT(vtech1_cas_format)
 CASSETTE_FORMATLIST_END
-
-/*********************************************************************
-	vtech 2
-*********************************************************************/
 
 #define VT2_LO	-20000
 #define VT2_HI	+20000

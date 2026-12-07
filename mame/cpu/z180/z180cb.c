@@ -1,9 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/**********************************************************
+/*
  * opcodes with CB prefix
  * rotate, shift and bit operations
- **********************************************************/
+ */
 OP(cb,00) { _B = RLC(_B);											} /* RLC  B           */
 OP(cb,01) { _C = RLC(_C);											} /* RLC  C           */
 OP(cb,02) { _D = RLC(_D);											} /* RLC  D           */

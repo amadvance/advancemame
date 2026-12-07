@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*********************************************************************
-
-    cheat.h
-
-    Cheat system.
-
-*********************************************************************/
+/*
+ * Cheat system.
+ */
 
 #ifndef __CHEAT_H__
 #define __CHEAT_H__

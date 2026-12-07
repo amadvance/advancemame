@@ -1,17 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi, Roberto Fresca
-/***************************************************************************
-
-Tehkan World Cup - (c) Tehkan 1985
-
-
-Ernesto Corvi
-ernesto@imagina.com
-
-Roberto Juan Fresca
-robbiex@rocketmail.com
-
-***************************************************************************/
+/*
+ * Tehkan World Cup - (c) Tehkan 1985
+ *
+ * Ernesto Corvi
+ * ernesto@imagina.com
+ *
+ * Roberto Juan Fresca
+ * robbiex@rocketmail.com
+ */
 
 #include "driver.h"
 
@@ -119,25 +116,24 @@ VIDEO_START( tehkanwc )
 	return 0;
 }
 
-/*
-   Gridiron Fight has a LED display on the control panel, to let each player
-   choose the formation without letting the other know.
-   We emulate it by showing a character on the corner of the screen; the
-   association between the bits of the port and the led segments is:
-
-    ---0---
-   |       |
-   5       1
-   |       |
-    ---6---
-   |       |
-   4       2
-   |       |
-    ---3---
-
-   bit 7 = enable (0 = display off)
+/**
+ * Gridiron Fight has a LED display on the control panel, to let each player
+ * choose the formation without letting the other know.
+ * We emulate it by showing a character on the corner of the screen; the
+ * association between the bits of the port and the led segments is:
+ *
+ *  ---0---
+ * |       |
+ * 5       1
+ * |       |
+ *  ---6---
+ * |       |
+ * 4       2
+ * |       |
+ *  ---3---
+ *
+ * bit 7 = enable (0 = display off)
  */
-
 static void gridiron_drawled(mame_bitmap *bitmap,UINT8 led,int player)
 {
 	int i;

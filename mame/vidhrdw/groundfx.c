@@ -20,8 +20,6 @@ struct tempsprite
 static struct tempsprite *spritelist;
 static rectangle hack_cliprect;
 
-/******************************************************************/
-
 VIDEO_START( groundfx )
 {
 	spritelist = auto_malloc(0x4000 * sizeof(*spritelist));
@@ -41,53 +39,47 @@ VIDEO_START( groundfx )
 	return 0;
 }
 
-/***************************************************************
-            SPRITE DRAW ROUTINES
-
-We draw a series of small tiles ("chunks") together to
-create each big sprite. The spritemap rom provides the lookup
-table for this. The game hardware looks up 16x16 sprite chunks
-from the spritemap rom, creating a 64x64 sprite like this:
-
-     0  1  2  3
-     4  5  6  7
-     8  9 10 11
-    12 13 14 15
-
-(where the number is the word offset into the spritemap rom).
-It can also create 32x32 sprites.
-
-NB: unused portions of the spritemap rom contain hex FF's.
-It is a useful coding check to warn in the log if these
-are being accessed. [They can be inadvertently while
-spriteram is being tested, take no notice of that.]
-
-Heavy use is made of sprite zooming.
-
-        ***
-
-    Sprite table layout (4 long words per entry)
-
-    ------------------------------------------
-     0 | ........ x....... ........ ........ | Flip X
-     0 | ........ .xxxxxxx ........ ........ | ZoomX
-     0 | ........ ........ .xxxxxxx xxxxxxxx | Sprite Tile
-       |                                     |
-     2 | ........ ....xx.. ........ ........ | Sprite/tile priority [*]
-     2 | ........ ......xx xxxxxx.. ........ | Palette bank
-     2 | ........ ........ ......xx xxxxxxxx | X position
-       |                                     |
-     3 | ........ .....x.. ........ ........ | Sprite size (0=32x32, 1=64x64)
-     3 | ........ ......x. ........ ........ | Flip Y
-     3 | ........ .......x xxxxxx.. ........ | ZoomY
-     3 | ........ ........ ......xx xxxxxxxx | Y position
-    ------------------------------------------
-
-    [*  00=over BG0, 01=BG1, 10=BG2, 11=BG3 ]
-    [or 00=over BG1, 01=BG2, 10=BG3, 11=BG3 ]
-
-***************************************************************/
-
+/**
+ *             SPRITE DRAW ROUTINES
+ *
+ * We draw a series of small tiles ("chunks") together to
+ * create each big sprite. The spritemap rom provides the lookup
+ * table for this. The game hardware looks up 16x16 sprite chunks
+ * from the spritemap rom, creating a 64x64 sprite like this:
+ *
+ *      0  1  2  3
+ *      4  5  6  7
+ *      8  9 10 11
+ *     12 13 14 15
+ *
+ * (where the number is the word offset into the spritemap rom).
+ * It can also create 32x32 sprites.
+ *
+ * NB: unused portions of the spritemap rom contain hex FF's.
+ * It is a useful coding check to warn in the log if these
+ * are being accessed. [They can be inadvertently while
+ * spriteram is being tested, take no notice of that.]
+ *
+ * Heavy use is made of sprite zooming.
+ *
+ *     Sprite table layout (4 long words per entry)
+ *
+ *      0 | ........ x....... ........ ........ | Flip X
+ *      0 | ........ .xxxxxxx ........ ........ | ZoomX
+ *      0 | ........ ........ .xxxxxxx xxxxxxxx | Sprite Tile
+ *        |                                     |
+ *      2 | ........ ....xx.. ........ ........ | Sprite/tile priority [*]
+ *      2 | ........ ......xx xxxxxx.. ........ | Palette bank
+ *      2 | ........ ........ ......xx xxxxxxxx | X position
+ *        |                                     |
+ *      3 | ........ .....x.. ........ ........ | Sprite size (0=32x32, 1=64x64)
+ *      3 | ........ ......x. ........ ........ | Flip Y
+ *      3 | ........ .......x xxxxxx.. ........ | ZoomY
+ *      3 | ........ ........ ......xx xxxxxxxx | Y position
+ *
+ *     [*  00=over BG0, 01=BG1, 10=BG2, 11=BG3 ]
+ *     [or 00=over BG1, 01=BG2, 10=BG3, 11=BG3 ]
+ */
 static void groundfx_draw_sprites_16x16(mame_bitmap *bitmap,const rectangle *cliprect,int do_hack,int x_offs,int y_offs)
 {
 	UINT16 *spritemap = (UINT16 *)memory_region(REGION_USER1);
@@ -99,8 +91,10 @@ static void groundfx_draw_sprites_16x16(mame_bitmap *bitmap,const rectangle *cli
 	int dimension,total_chunks,bad_chunks;
 	static const int primasks[4] = {0xffff, 0xfffc, 0xfff0, 0xff00 };
 
-	/* pdrawgfx() needs us to draw sprites front to back, so we have to build a list
-       while processing sprite ram and then draw them all at the end */
+	/*
+	 * pdrawgfx() needs us to draw sprites front to back, so we have to build a list
+	 * while processing sprite ram and then draw them all at the end
+	 */
 	struct tempsprite *sprite_ptr = spritelist;
 
 	for (offs = (spriteram_size/4-4);offs >= 0;offs -= 4)
@@ -121,7 +115,6 @@ static void groundfx_draw_sprites_16x16(mame_bitmap *bitmap,const rectangle *cli
 		zoomy =    (data & 0x0001fc00) >> 10;
 		y =        (data & 0x000003ff);
 
-//      color |= (0x100 + (priority << 6));     /* priority bits select color bank */
 		color /= 2;		/* as sprites are 5bpp */
 		flipy = !flipy;
 		y = (-y &0x3ff);
@@ -141,8 +134,8 @@ static void groundfx_draw_sprites_16x16(mame_bitmap *bitmap,const rectangle *cli
 		x -= x_offs;
 
 		bad_chunks = 0;
-		dimension = ((dblsize*2) + 2);	// 2 or 4
-		total_chunks = ((dblsize*3) + 1) << 2;	// 4 or 16
+		dimension = ((dblsize*2) + 2);	/* 2 or 4 */
+		total_chunks = ((dblsize*3) + 1) << 2;	/* 4 or 16 */
 		map_offset = tilenum << 2;
 
 		{
@@ -173,9 +166,11 @@ static void groundfx_draw_sprites_16x16(mame_bitmap *bitmap,const rectangle *cli
 
 				if (sprites_flipscreen)
 				{
-					/* -zx/y is there to fix zoomed sprite coords in screenflip.
-                       drawgfxzoom does not know to draw from flip-side of sprites when
-                       screen is flipped; so we must correct the coords ourselves. */
+					/*
+					 * -zx/y is there to fix zoomed sprite coords in screenflip.
+					 * drawgfxzoom does not know to draw from flip-side of sprites when
+					 * screen is flipped; so we must correct the coords ourselves.
+					 */
 
 					curx = 320 - curx - zx;
 					cury = 256 - cury - zy;
@@ -221,10 +216,6 @@ static void groundfx_draw_sprites_16x16(mame_bitmap *bitmap,const rectangle *cli
 	}
 }
 
-/**************************************************************
-                SCREEN REFRESH
-**************************************************************/
-
 VIDEO_UPDATE( groundfx )
 {
 	UINT8 layer[5];
@@ -252,22 +243,22 @@ VIDEO_UPDATE( groundfx )
 	TC0100SCN_tilemap_draw(bitmap,cliprect,0,pivlayer[0],TILEMAP_IGNORE_TRANSPARENCY,0);
 	TC0100SCN_tilemap_draw(bitmap,cliprect,0,pivlayer[1],0,0);
 
-	/*  BIG HACK!
-
-        The rear view mirror is a big priority trick - the text
-        layer of TC0100SCN is used as a stencil to display
-        the bottom layer of TC0480SCP and a particular sprite
-        priority.  These never appear outside of the stencil.
-
-        I'm not sure how the game turns this effect on/off
-        (the 480 layer is used normally in the frontend
-        of the game).
-
-        I haven't implemented it properly yet, instead I'm
-        doing a hacky cliprect around the rearview and drawing
-        it's contents the usual way.
-
-    */
+	/*
+	 * BIG HACK!
+	 *
+	 * The rear view mirror is a big priority trick - the text
+	 * layer of TC0100SCN is used as a stencil to display
+	 * the bottom layer of TC0480SCP and a particular sprite
+	 * priority.  These never appear outside of the stencil.
+	 *
+	 * I'm not sure how the game turns this effect on/off
+	 * (the 480 layer is used normally in the frontend
+	 * of the game).
+	 *
+	 * I haven't implemented it properly yet, instead I'm
+	 * doing a hacky cliprect around the rearview and drawing
+	 * it's contents the usual way.
+	 */
 	if (TC0100SCN_long_r(0x4090/4,0) || TC0480SCP_long_r(0x20/4,0)==0x240866) { /* Anything in text layer - really stupid hack */
 		TC0480SCP_tilemap_draw(bitmap,cliprect,layer[1],0,2);
 		TC0480SCP_tilemap_draw(bitmap,cliprect,layer[2],0,4);

@@ -1,61 +1,59 @@
 // license:BSD-3-Clause
 // copyright-holders:Brad Oliver
-/***************************************************************************
-
-Tank Battalion memory map (preliminary)
-
-driver by Brad Oliver
-
-$0000-$000f : bullet ram, first entry is player's bullet
-$0010-$01ff : zero page & stack
-$0200-$07ff : RAM
-$0800-$0bff : videoram
-$0c00-$0c1f : I/O
-
-Read:
-    $0c00-$0c03 : p1 joystick
-    $0c04
-    $0c07       : stop at grid self-test if bit 7 is low
-    $0c0f       : stop at first self-test if bit 7 is low
-
-    $0c18       : Cabinet, 0 = table, 1 = upright
-    $0c19-$0c1a : Coinage, 00 = free play, 01 = 2 coin 1 credit, 10 = 1 coin 2 credits, 11 = 1 coin 1 credit
-    $0c1b-$0c1c : Bonus, 00 = 10000, 01 = 15000, 10 = 20000, 11 = none
-    $0c1d       : Tanks, 0 = 3, 1 = 2
-    $0c1e-$0c1f : ??
-
-Write:
-    $0c00-$0c01 : p1/p2 start leds
-    $0c02       : ?? written to at end of IRQ, either 0 or 1 - coin counter?
-    $0c03       : ?? written to during IRQ if grid test is on
-    $0c08       : ?? written to during IRQ if grid test is on
-    $0c09       : Sound - coin ding
-    $0c0a       : NMI enable (active low) ?? game only ??
-    $0c0b       : Sound - background noise, 0 - low rumble, 1 - high rumble
-    $0c0c       : Sound - player fire
-    $0c0d       : Sound - explosion
-    $0c0f       : NMI enable (active high) ?? demo only ??
-
-    $0c10       : IRQ ack ??
-    $0c18       : Watchdog ?? Not written to while game screen is up
-
-$2000-$3fff : ROM
-
-TODO:
-    . Resistor values on the color prom need to be verified
-
-Changes:
-    28 Feb 98 LBO
-        . Fixed the coin interrupts
-        . Fixed the color issues, should be 100% if I guessed at the resistor values properly
-        . Fixed the 2nd player cocktail joystick, had the polarity reversed
-        . Hacked the sound sample triggers so they work better
-
-Known issues:
-    . The 'moving' tank rumble noise seems to keep playing a second too long
-    . Sample support is all a crapshoot. I have no idea how it really works
-
-***************************************************************************/
+/*
+ * Tank Battalion memory map (preliminary)
+ *
+ * driver by Brad Oliver
+ *
+ * $0000-$000f : bullet ram, first entry is player's bullet
+ * $0010-$01ff : zero page & stack
+ * $0200-$07ff : RAM
+ * $0800-$0bff : videoram
+ * $0c00-$0c1f : I/O
+ *
+ * Read:
+ *     $0c00-$0c03 : p1 joystick
+ *     $0c04
+ *     $0c07       : stop at grid self-test if bit 7 is low
+ *     $0c0f       : stop at first self-test if bit 7 is low
+ *
+ *     $0c18       : Cabinet, 0 = table, 1 = upright
+ *     $0c19-$0c1a : Coinage, 00 = free play, 01 = 2 coin 1 credit, 10 = 1 coin 2 credits, 11 = 1 coin 1 credit
+ *     $0c1b-$0c1c : Bonus, 00 = 10000, 01 = 15000, 10 = 20000, 11 = none
+ *     $0c1d       : Tanks, 0 = 3, 1 = 2
+ *     $0c1e-$0c1f : ??
+ *
+ * Write:
+ *     $0c00-$0c01 : p1/p2 start leds
+ *     $0c02       : ?? written to at end of IRQ, either 0 or 1 - coin counter?
+ *     $0c03       : ?? written to during IRQ if grid test is on
+ *     $0c08       : ?? written to during IRQ if grid test is on
+ *     $0c09       : Sound - coin ding
+ *     $0c0a       : NMI enable (active low) ?? game only ??
+ *     $0c0b       : Sound - background noise, 0 - low rumble, 1 - high rumble
+ *     $0c0c       : Sound - player fire
+ *     $0c0d       : Sound - explosion
+ *     $0c0f       : NMI enable (active high) ?? demo only ??
+ *
+ *     $0c10       : IRQ ack ??
+ *     $0c18       : Watchdog ?? Not written to while game screen is up
+ *
+ * $2000-$3fff : ROM
+ *
+ * TODO:
+ *     . Resistor values on the color prom need to be verified
+ *
+ * Changes:
+ *     28 Feb 98 LBO
+ *         . Fixed the coin interrupts
+ *         . Fixed the color issues, should be 100% if I guessed at the resistor values properly
+ *         . Fixed the 2nd player cocktail joystick, had the polarity reversed
+ *         . Hacked the sound sample triggers so they work better
+ *
+ * Known issues:
+ *     . The 'moving' tank rumble noise seems to keep playing a second too long
+ *     . Sample support is all a crapshoot. I have no idea how it really works
+ */
 
 #include "driver.h"
 #include "cpu/m6502/m6502.h"
@@ -308,12 +306,6 @@ static MACHINE_DRIVER_START( tankbatt )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( tankbatt )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */

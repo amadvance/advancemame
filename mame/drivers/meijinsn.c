@@ -1,65 +1,57 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina
 /*
- Meijinsen (snk/alpha)
- ---------------------
-
- driver by Tomasz Slanina
-
-It's something between typical alpha 68k hardware
-(alpha mcu, sound hw (same as in jongbou)) and
-old alpha shougi hardware (framebuffer).
-
-There's probably no upright cabinet, only
-cocktail table (controls in 2p mode are inverted).
-
-Buttons:
- 1st = 'decision'
- 2nd = 'promotion'
-
- Service switch  = memory clear
-
---------------------------------------------------
-
-
-
-                        p8      p7
-   16mhz                p6      p5
-                5816    p4      p3
-                5816    p2      p1
-                 ?
-                          68000-8
-
-        4416 4416 4416 4416
-             clr             8910
-     z80 p9 p10 2016
-
-
-
-5816 = Sony CXK5816-10L (Ram for video)
-2016 = Toshiba TMM2016AP-10 (SRAM for sound)
-4416 = TI TMS4416-15NL (DRAM for MC68000)
-clr  = TI TBP18S030N (32*8 Bipolar PROM)
-Z80  = Sharp LH0080A Z80A-CPU-D
-8910 = GI AY-3-8910A (Sound chip)
-?    = Chip with Surface Scratched ....
-
-"0" "1" MC68000 Program ROMs:
-p1  p2
-p3  p4
-p5  p6
-p7  p8
-
-P9  = Z80 Program
-P10 = AY-3-8910A Sounds
-
-Text inside P9:
-
-ALPHA DENSHI CO.,LTD  JUNE / 24 / 1986  FOR
-* SHOUGI * GAME USED  SOUND BOARD CONTROL
-SOFT  PSG & VOICE  BY M.C & S.H
-
-*/
+ *  Meijinsen (snk/alpha)
+ *
+ *  driver by Tomasz Slanina
+ *
+ * It's something between typical alpha 68k hardware
+ * (alpha mcu, sound hw (same as in jongbou)) and
+ * old alpha shougi hardware (framebuffer).
+ *
+ * There's probably no upright cabinet, only
+ * cocktail table (controls in 2p mode are inverted).
+ *
+ * Buttons:
+ *  1st = 'decision'
+ *  2nd = 'promotion'
+ *
+ *  Service switch  = memory clear
+ *
+ *                         p8      p7
+ *    16mhz                p6      p5
+ *                 5816    p4      p3
+ *                 5816    p2      p1
+ *                  ?
+ *                           68000-8
+ *
+ *         4416 4416 4416 4416
+ *              clr             8910
+ *      z80 p9 p10 2016
+ *
+ * 5816 = Sony CXK5816-10L (Ram for video)
+ * 2016 = Toshiba TMM2016AP-10 (SRAM for sound)
+ * 4416 = TI TMS4416-15NL (DRAM for MC68000)
+ * clr  = TI TBP18S030N (32*8 Bipolar PROM)
+ * Z80  = Sharp LH0080A Z80A-CPU-D
+ * 8910 = GI AY-3-8910A (Sound chip)
+ * ?    = Chip with Surface Scratched ....
+ *
+ * "0" "1" MC68000 Program ROMs:
+ * p1  p2
+ * p3  p4
+ * p5  p6
+ * p7  p8
+ *
+ * P9  = Z80 Program
+ * P10 = AY-3-8910A Sounds
+ *
+ * Text inside P9:
+ *
+ * ALPHA DENSHI CO.,LTD  JUNE / 24 / 1986  FOR
+ * * SHOUGI * GAME USED  SOUND BOARD CONTROL
+ * SOFT  PSG & VOICE  BY M.C & S.H
+ */
 #include "driver.h"
 #include "vidhrdw/res_net.h"
 #include "sound/ay8910.h"
@@ -100,7 +92,7 @@ static READ16_HANDLER( alpha_mcu_r )
 
 			if ((readinputportbytag("IN3")&0x1)==0 && !latch)
 			{
-				shared_ram[0x29] = (source&0xff00)|(0x22);	// coinA
+				shared_ram[0x29] = (source&0xff00)|(0x22);	/* coinA */
 				shared_ram[0x22] = (source&0xff00)|0x0;
 				latch=1;
 
@@ -117,7 +109,7 @@ static READ16_HANDLER( alpha_mcu_r )
 			}
 			else if ((readinputportbytag("IN3")&0x2)==0 && !latch)
 			{
-				shared_ram[0x29] = (source&0xff00)|(0x22);	// coinA
+				shared_ram[0x29] = (source&0xff00)|(0x22);	/* coinA */
 				shared_ram[0x22] = (source&0xff00)|0x0;
 				latch=1;
 

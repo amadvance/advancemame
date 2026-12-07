@@ -1,53 +1,49 @@
 // license:BSD-3-Clause
 // copyright-holders:Andrea Mazzoleni
-/***************************************************************************
-
-    ppc602jit.c
-
-    PowerPC 602 recompiler built on SLJIT (included by ppc602.c).
-    Enabled by the global misc_jit option for CPUs with a direct memory map.
-
-    Translates up to 64 supported instructions from directly mapped ROM or
-    RAM. A block stays within one mapped region and one 4 KB page. Direct
-    branches to translated instructions in the same block use native labels.
-    The block can follow a conditional branch's fallthrough and ends at a
-    store, mtmsr, unconditional branch or unsupported opcode. Native exits
-    can jump to a cached ROM or RAM block in the same MSR relocation mode.
-    The cycle budget bounds internal jumps and chains to other blocks.
-
-    Aligned loads and stores within mapped RAM access host memory directly.
-    A memory access that fails a guard exits before that instruction.
-    An mtmsr that changes any MSR bit also exits before the write. The
-    native code commits the completed PC and cycle count at every block
-    boundary so the interpreter can resume after a chain or a side exit.
-
-    Both CPUs share a map of host RAM words containing compiled code.
-    A page summary skips the word check for stores to data-only pages.
-    Stores to marked words leave native code before writing. The CPU bus
-    and device write handlers then invalidate both caches on such writes.
-    JIT_CACHE_STATS enables per-CPU counts of native and interpreted
-    instructions, block lengths, cache lookups and exits.
-
-    Performance experiments on x86-64 used the first 721 frames of Evil
-    Night and Tobe! Polystars, in that order. The following changes were
-    dropped after testing:
-
-    - Keeping frequently used guest GPRs in host registers within each
-      block reduced median throughput by 1.12% and 1.35%.
-    - Calling the bus for slow reads and resuming the native block reduced
-      median throughput by 1.22% and 0.77%.
-    - An earlier trial with 16384 direct-mapped slots reduced cache misses.
-      Throughput changed by -0.20% and +1.33% relative to 8192 slots.
-    - Retrying the recompiler after every interpreted instruction, instead
-      of only after a taken branch, gave no gain in Evil Night gameplay.
-
-    The first 721 frames underrate the working set of the gameplay. In
-    3000 frames of Evil Night gameplay 8192 direct-mapped slots evicted
-    98.9% of the insertions and recompiled 1.9M blocks. 32768 slots with
-    4 ways reduce the evictions to 19.4% and the recompilations to 56K,
-    increasing the throughput by about 10%.
-
-***************************************************************************/
+/*
+ * PowerPC 602 recompiler built on SLJIT (included by ppc602.c).
+ * Enabled by the global misc_jit option for CPUs with a direct memory map.
+ *
+ * Translates up to 64 supported instructions from directly mapped ROM or
+ * RAM. A block stays within one mapped region and one 4 KB page. Direct
+ * branches to translated instructions in the same block use native labels.
+ * The block can follow a conditional branch's fallthrough and ends at a
+ * store, mtmsr, unconditional branch or unsupported opcode. Native exits
+ * can jump to a cached ROM or RAM block in the same MSR relocation mode.
+ * The cycle budget bounds internal jumps and chains to other blocks.
+ *
+ * Aligned loads and stores within mapped RAM access host memory directly.
+ * A memory access that fails a guard exits before that instruction.
+ * An mtmsr that changes any MSR bit also exits before the write. The
+ * native code commits the completed PC and cycle count at every block
+ * boundary so the interpreter can resume after a chain or a side exit.
+ *
+ * Both CPUs share a map of host RAM words containing compiled code.
+ * A page summary skips the word check for stores to data-only pages.
+ * Stores to marked words leave native code before writing. The CPU bus
+ * and device write handlers then invalidate both caches on such writes.
+ * JIT_CACHE_STATS enables per-CPU counts of native and interpreted
+ * instructions, block lengths, cache lookups and exits.
+ *
+ * Performance experiments on x86-64 used the first 721 frames of Evil
+ * Night and Tobe! Polystars, in that order. The following changes were
+ * dropped after testing:
+ *
+ * - Keeping frequently used guest GPRs in host registers within each
+ *   block reduced median throughput by 1.12% and 1.35%.
+ * - Calling the bus for slow reads and resuming the native block reduced
+ *   median throughput by 1.22% and 0.77%.
+ * - An earlier trial with 16384 direct-mapped slots reduced cache misses.
+ *   Throughput changed by -0.20% and +1.33% relative to 8192 slots.
+ * - Retrying the recompiler after every interpreted instruction, instead
+ *   of only after a taken branch, gave no gain in Evil Night gameplay.
+ *
+ * The first 721 frames underrate the working set of the gameplay. In
+ * 3000 frames of Evil Night gameplay 8192 direct-mapped slots evicted
+ * 98.9% of the insertions and recompiled 1.9M blocks. 32768 slots with
+ * 4 ways reduce the evictions to 19.4% and the recompilations to 56K,
+ * increasing the throughput by about 10%.
+ */
 
 #define PPC602_JIT_MAX_BLOCK 64
 #define PPC602_JIT_MODE (MSR_IR | MSR_DR)
@@ -214,7 +210,9 @@ static void ppc602_jit_exit(int cpu)
 		ppc602_jit_clear_code_marks();
 }
 
-/* The left operand is in R1. Preserve XER and copy its SO bit to CR. */
+/**
+ * The left operand is in R1. Preserve XER and copy its SO bit to CR.
+ */
 static void ppc602_jit_emit_compare(struct sljit_compiler *c, sljit_s32 condition, unsigned cr,
 	sljit_s32 rhs, sljit_sw rhsw)
 {
@@ -414,7 +412,9 @@ static int ppc602_jit_is_mtmsr(UINT32 op)
 	return (op >> 26) == 31 && ((op >> 1) & 0x3ff) == 146;
 }
 
-/* R0 holds the byte offset in the direct region and must survive both checks. */
+/**
+ * R0 holds the byte offset in the direct region and must survive both checks.
+ */
 static struct sljit_jump *ppc602_jit_emit_store_guard(struct sljit_compiler *c, const struct ppc602_direct_region *ram)
 {
 	unsigned base = ppc602_codemap_index(ram->base);
@@ -944,8 +944,10 @@ static enum ppc602_jit_result ppc602_jit_run(struct jit_cache *cache, const stru
 		PPC602_JIT_COUNT(slice);
 		return PPC602_JIT_FALLBACK;
 	}
-	/* Native code makes no calls and cannot change MSR or raise an interrupt.
-	 * A chain may retire exactly up to the decrementer boundary before returning. */
+	/*
+	 * Native code makes no calls and cannot change MSR or raise an interrupt.
+	 * A chain may retire exactly up to the decrementer boundary before returning.
+	 */
 	budget = ppc_dec_trigger_cycle < 0 ? ppc_icount : ppc_icount - ppc_dec_trigger_cycle;
 	if (budget < block->len)
 	{

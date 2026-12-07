@@ -1,17 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/*****************************************************************************
+/*
+ * Portable Z8x180 disassembler
  *
- *   z180dasm.c
- *   Portable Z8x180 disassembler
+ * Copyright (C) 2000 Juergen Buchmueller, all rights reserved.
  *
- *   Copyright (C) 2000 Juergen Buchmueller, all rights reserved.
- *
- *   Copyright (C) 1998,1999,2000 Juergen Buchmueller, all rights reserved.
- *   You can contact me at juergen@mame.net or pullmoll@stop1984.com
- *
- *
- *****************************************************************************/
+ * Copyright (C) 1998,1999,2000 Juergen Buchmueller, all rights reserved.
+ * You can contact me at juergen@mame.net or pullmoll@stop1984.com
+ */
 
 #include "debugger.h"
 #include "debug/eainfo.h"
@@ -546,9 +542,9 @@ static int offs(INT8 offset)
 
 static unsigned z180_get_reg(int reg) { union cpuinfo info; z180_get_info(CPUINFO_INT_REGISTER + (reg), &info); return info.i; }
 
-/****************************************************************************
+/**
  * Disassemble opcode at PC and return number of bytes it takes
- ****************************************************************************/
+ */
 unsigned DasmZ180( char *buffer, unsigned pc )
 {
 	z80dasm *d;

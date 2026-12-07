@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Alex Pasadyn,Zsolt Vasvari,Aaron Giles
-/***************************************************************************
-
-    Gottlieb Exterminator hardware
-
-***************************************************************************/
+/*
+ * Gottlieb Exterminator hardware
+ */
 
 #include "driver.h"
 #include "cpu/tms34010/tms34010.h"
@@ -14,12 +12,6 @@
 UINT16 *exterm_master_videoram, *exterm_slave_videoram;
 
 
-
-/*************************************
- *
- *  Palette setup
- *
- *************************************/
 
 PALETTE_INIT( exterm )
 {
@@ -43,12 +35,6 @@ PALETTE_INIT( exterm )
 }
 
 
-
-/*************************************
- *
- *  Master shift register
- *
- *************************************/
 
 void exterm_to_shiftreg_master(unsigned int address, UINT16 *shiftreg)
 {
@@ -74,12 +60,6 @@ void exterm_from_shiftreg_slave(unsigned int address, UINT16 *shiftreg)
 }
 
 
-
-/*************************************
- *
- *  Main video refresh
- *
- *************************************/
 
 VIDEO_UPDATE( exterm )
 {

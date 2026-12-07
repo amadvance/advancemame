@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/*************************************************************************
-
-    Atari Centipede hardware
-
-*************************************************************************/
-
-/*----------- defined in vidhrdw/centiped.c -----------*/
+/*
+ * Atari Centipede hardware
+ */
 
 extern UINT8 centiped_flipscreen, *bullsdrt_tiles_bankram;
 

@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria,Pierpaolo Prazzoli,Tomasz Slanina,Mariusz Wojcieszek
-/***************************************************************************
-
-Find Out    (c) 1987
-Trivia      (c) 1984 / 1986
-Quiz        (c) 1991
-
-driver by Nicola Salmoria
-
-***************************************************************************/
+/*
+ * Find Out    (c) 1987
+ * Trivia      (c) 1984 / 1986
+ * Quiz        (c) 1991
+ *
+ * driver by Nicola Salmoria
+ */
 
 #include "driver.h"
 #include "machine/8255ppi.h"
@@ -301,7 +299,7 @@ INPUT_PORTS_START( quiz )
 	PORT_DIPNAME( 0x03, 0x03, "Questions" )
 	PORT_DIPSETTING(    0x00, "4" )
 	PORT_DIPSETTING(    0x01, "5" )
-//  PORT_DIPSETTING(    0x02, "5" )
+/* PORT_DIPSETTING(    0x02, "5" ) */
 	PORT_DIPSETTING(    0x03, "6" )
 	PORT_DIPNAME( 0x04, 0x00, "Show Answer" )
 	PORT_DIPSETTING(    0x04, DEF_STR( No ) )
@@ -375,12 +373,6 @@ static MACHINE_DRIVER_START( findout )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( findout )
 	ROM_REGION( 0x38000, REGION_CPU1, 0 )
@@ -492,7 +484,7 @@ ROM_END
 ROM_START( quiz211 )
 	ROM_REGION( 0x38000, REGION_CPU1, 0 )
 	ROM_LOAD( "1a.bin",         0x000000, 0x4000, CRC(116de0ea) SHA1(9af97b100aa2c79a58de055abe726d6e2e00aab4) )
-	ROM_CONTINUE(				0x000000, 0x4000 ) // halves identical
+	ROM_CONTINUE(				0x000000, 0x4000 ) /* halves identical */
 	ROM_LOAD( "hobby.bin",      0x10000, 0x8000, CRC(c86d0c2b) SHA1(987ef17c7b9cc119511a16cbd98ec44d24665af5) )
 	ROM_LOAD( "musica.bin",     0x18000, 0x8000, CRC(6b08990f) SHA1(bbc633dc4e0c395269d3d3fbf1f7617ea7adabf1) )
 	ROM_LOAD( "natura.bin",     0x20000, 0x8000, CRC(f17b0d59) SHA1(ebe3d5a0247f3065f0c5d4ee0b846a737700f379) )
@@ -510,18 +502,14 @@ ROM_START( quiz211 )
 ROM_END
 
 /*
+ * When game is first run a RAM error will occur because the nvram needs initialising.
+ *
+ * gt507uk - Press F2 to get into test mode, then press control/fire1 to continue
+ * gt103 - When RAM Error appears press F3 to reset and the game will start
+ * gt103a - When ERROR appears, press F2, then F3 to reset, then F2 again and the game will start
+ */
 
-When game is first run a RAM error will occur because the nvram needs initialising.
-
-gt507uk - Press F2 to get into test mode, then press control/fire1 to continue
-gt103 - When RAM Error appears press F3 to reset and the game will start
-gt103a - When ERROR appears, press F2, then F3 to reset, then F2 again and the game will start
-
-*/
-
-/*
-    In MAME 0.287.
-*/
+/* In MAME 0.287. */
 
 GAME( 1986, gt507uk,  0,      findout, gt507uk,  0, ROT0, "Grayhound Electronics", "Trivia (UK Version 5.07)",               GAME_IMPERFECT_SOUND )
 
@@ -539,9 +527,9 @@ GAME( 1987, findout,  0,      findout, findout, 0, ROT0, "Elettronolo",         
 GAME( 1991, quiz211,  0,      findout, quiz,    0, ROT0, "Elettronolo",           "Quiz (Revision 2.1)",                    GAME_IMPERFECT_SOUND )
 
 /*
-    In MAME 0.287, but with a different set: other dumps, other CHDs, or
-    the MAME ROMs combined differently. Same game and version as in MAME.
-*/
+ * In MAME 0.287, but with a different set: other dumps, other CHDs, or
+ * the MAME ROMs combined differently. Same game and version as in MAME.
+ */
 
 GAME( 1984, gt103a2,  gtsers8, findout, findout, 0, ROT0, "Greyhound Electronics", "Trivia (Version 1.03a) (alt 2)",         GAME_IMPERFECT_SOUND )
 

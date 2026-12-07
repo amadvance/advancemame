@@ -1,23 +1,22 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli, Roberto Fresca
 /*
-    Magic's 10     (c) 1995 AWP Games
-    Magic's 10 2   (c) 1997 ABM Games
-
-    driver by Pierpaolo Prazzoli
-
-    TODO:
-    - ticket / coin dispenser
-    - some unknown writes
-    - finish magic10_2 (association coin - credits handling its inputs
-      and some reads that drive the note displayed?)
-
-Magic's 10 instruction for the 1st boot:
-- Switch "Disable Free Play" to ON
-- Enter a coin
-- Press Collect to get the 1st game over
-
-*/
+ *     Magic's 10     (c) 1995 AWP Games
+ *     Magic's 10 2   (c) 1997 ABM Games
+ *
+ *     driver by Pierpaolo Prazzoli
+ *
+ *     TODO:
+ *     - ticket / coin dispenser
+ *     - some unknown writes
+ *     - finish magic10_2 (association coin - credits handling its inputs
+ *       and some reads that drive the note displayed?)
+ *
+ * Magic's 10 instruction for the 1st boot:
+ * - Switch "Disable Free Play" to ON
+ * - Enter a coin
+ * - Press Collect to get the 1st game over
+ */
 
 #include "driver.h"
 #include "sound/okim6295.h"
@@ -57,20 +56,20 @@ static WRITE16_HANDLER( paletteram_w )
 static WRITE16_HANDLER( magic10_misc_w )
 {
 /*
-    lamps:
-    1 -> data & 0x01
-    2 -> data & 0x02
-    3 -> data & 0x04
-    4 -> data & 0x08
-    5 -> data & 0x10
-    6 -> data & 0x20
-    7 -> data & 0x40
-*/
+ * lamps:
+ * 1 -> data & 0x01
+ * 2 -> data & 0x02
+ * 3 -> data & 0x04
+ * 4 -> data & 0x08
+ * 5 -> data & 0x10
+ * 6 -> data & 0x20
+ * 7 -> data & 0x40
+ */
 
 /*
-    data & 0x0180 toggles
-    data & 0x2000 ? written with 0x400 when coin1 is inserted
-*/
+ * data & 0x0180 toggles
+ * data & 0x2000 ? written with 0x400 when coin1 is inserted
+ */
 
 	coin_counter_w(0, data & 0x400);
 }
@@ -122,8 +121,8 @@ static ADDRESS_MAP_START( magic102_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x200000, 0x2007ff) AM_RAM AM_BASE(&generic_nvram16) AM_SIZE(&generic_nvram_size)
 	AM_RANGE(0x400000, 0x4001ff) AM_RAM AM_WRITE(paletteram_w) AM_BASE(&paletteram16)
 	AM_RANGE(0x500000, 0x500001) AM_READ(magic102_r)
-	AM_RANGE(0x500004, 0x500005) AM_READNOP // gives credits
-	AM_RANGE(0x500006, 0x500007) AM_READNOP // gives credits
+	AM_RANGE(0x500004, 0x500005) AM_READNOP /* gives credits */
+	AM_RANGE(0x500006, 0x500007) AM_READNOP /* gives credits */
 	AM_RANGE(0x50001a, 0x50001b) AM_READ(input_port_0_word_r)
 	AM_RANGE(0x50001c, 0x50001d) AM_READ(input_port_1_word_r)
 	AM_RANGE(0x500002, 0x50001f) AM_READNOP
@@ -158,7 +157,7 @@ INPUT_PORTS_START( magic10 )
 	PORT_DIPNAME( 0x0001, 0x0001, "Display Logo" )
 	PORT_DIPSETTING(      0x0000, DEF_STR( No ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Yes ) )
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_SPECIAL ) // empty dispenser
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_SPECIAL ) /* empty dispenser */
 	PORT_DIPNAME( 0x00ee, 0x00ee, "Disable Free Play" )
 	PORT_DIPSETTING(      0x00ee, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -178,9 +177,11 @@ INPUT_PORTS_START( magic10 )
 	PORT_DIPSETTING(      0x2000, "200 500 2000 3000 5000" ) PORT_CONDITION("DSW",0xc000,PORTCOND_EQUALS,0xc000)
 	PORT_DIPSETTING(      0x3000, "500 1000 2000 4000 8000" ) PORT_CONDITION("DSW",0xc000,PORTCOND_EQUALS,0xc000)
 	PORT_DIPNAME( 0x3000, 0x3000, "1 Ticket Won" ) PORT_CONDITION("DSW",0xc000,PORTCOND_EQUALS,0x8000)
-//  PORT_DIPSETTING(      0x0000, "Every 100 Score" ) PORT_CONDITION("DSW",0xc000,PORTCOND_EQUALS,0x8000)
-//  PORT_DIPSETTING(      0x1000, "Every 100 Score" ) PORT_CONDITION("DSW",0xc000,PORTCOND_EQUALS,0x8000)
-//  PORT_DIPSETTING(      0x2000, "Every 100 Score" ) PORT_CONDITION("DSW",0xc000,PORTCOND_EQUALS,0x8000)
+/*
+ * PORT_DIPSETTING(      0x0000, "Every 100 Score" ) PORT_CONDITION("DSW",0xc000,PORTCOND_EQUALS,0x8000)
+ * PORT_DIPSETTING(      0x1000, "Every 100 Score" ) PORT_CONDITION("DSW",0xc000,PORTCOND_EQUALS,0x8000)
+ * PORT_DIPSETTING(      0x2000, "Every 100 Score" ) PORT_CONDITION("DSW",0xc000,PORTCOND_EQUALS,0x8000)
+ */
 	PORT_DIPSETTING(      0x3000, "Every 100 Score" ) PORT_CONDITION("DSW",0xc000,PORTCOND_EQUALS,0x8000)
 	PORT_DIPNAME( 0x1000, 0x1000, DEF_STR( Unused ) ) PORT_CONDITION("DSW",0xc000,PORTCOND_EQUALS,0x4000)
 	PORT_DIPSETTING(      0x1000, DEF_STR( Off ) ) PORT_CONDITION("DSW",0xc000,PORTCOND_EQUALS,0x4000)
@@ -189,9 +190,11 @@ INPUT_PORTS_START( magic10 )
 	PORT_DIPSETTING(      0x2000, DEF_STR( Off ) ) PORT_CONDITION("DSW",0xc000,PORTCOND_EQUALS,0x4000)
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) ) PORT_CONDITION("DSW",0xc000,PORTCOND_EQUALS,0x4000)
 	PORT_DIPNAME( 0x3000, 0x3000, "1 Play Won" ) PORT_CONDITION("DSW",0xc000,PORTCOND_EQUALS,0x0000)
-//  PORT_DIPSETTING(      0x0000, "Every 10 Score" ) PORT_CONDITION("DSW",0xc000,PORTCOND_EQUALS,0x0000)
-//  PORT_DIPSETTING(      0x1000, "Every 10 Score" ) PORT_CONDITION("DSW",0xc000,PORTCOND_EQUALS,0x0000)
-//  PORT_DIPSETTING(      0x2000, "Every 10 Score" ) PORT_CONDITION("DSW",0xc000,PORTCOND_EQUALS,0x0000)
+/*
+ * PORT_DIPSETTING(      0x0000, "Every 10 Score" ) PORT_CONDITION("DSW",0xc000,PORTCOND_EQUALS,0x0000)
+ * PORT_DIPSETTING(      0x1000, "Every 10 Score" ) PORT_CONDITION("DSW",0xc000,PORTCOND_EQUALS,0x0000)
+ * PORT_DIPSETTING(      0x2000, "Every 10 Score" ) PORT_CONDITION("DSW",0xc000,PORTCOND_EQUALS,0x0000)
+ */
 	PORT_DIPSETTING(      0x3000, "Every 10 Score" ) PORT_CONDITION("DSW",0xc000,PORTCOND_EQUALS,0x0000)
 	PORT_DIPNAME( 0xc000, 0xc000, "Dispenser Type" )
 	PORT_DIPSETTING(      0x0000, "MKII Hopper - Supergame" )
@@ -224,62 +227,62 @@ INPUT_PORTS_START( magic102 )
 	PORT_BIT( 0xff00, IP_ACTIVE_LOW, IPT_UNUSED )
 
 /*
-    credits inputs
-
-    PORT_START
-    PORT_DIPNAME( 0x01, 0x00, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(      0x00, DEF_STR( Off ) )
-    PORT_DIPSETTING(      0x01, DEF_STR( On ) )
-    PORT_DIPNAME( 0x02, 0x00, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(      0x00, DEF_STR( Off ) )
-    PORT_DIPSETTING(      0x02, DEF_STR( On ) )
-    PORT_DIPNAME( 0x04, 0x00, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(      0x00, DEF_STR( Off ) )
-    PORT_DIPSETTING(      0x04, DEF_STR( On ) )
-    PORT_DIPNAME( 0x08, 0x00, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(      0x00, DEF_STR( Off ) )
-    PORT_DIPSETTING(      0x08, DEF_STR( On ) )
-    PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(      0x00, DEF_STR( Off ) )
-    PORT_DIPSETTING(      0x10, DEF_STR( On ) )
-    PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(      0x00, DEF_STR( Off ) )
-    PORT_DIPSETTING(      0x20, DEF_STR( On ) )
-    PORT_DIPNAME( 0x40, 0x00, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(      0x00, DEF_STR( Off ) )
-    PORT_DIPSETTING(      0x40, DEF_STR( On ) )
-    PORT_DIPNAME( 0x80, 0x00, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(      0x00, DEF_STR( Off ) )
-    PORT_DIPSETTING(      0x80, DEF_STR( On ) )
-    PORT_BIT( 0xff00, IP_ACTIVE_HIGH, IPT_UNUSED )
-
-    PORT_START
-    PORT_DIPNAME( 0x01, 0x00, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(      0x00, DEF_STR( Off ) )
-    PORT_DIPSETTING(      0x01, DEF_STR( On ) )
-    PORT_DIPNAME( 0x02, 0x00, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(      0x00, DEF_STR( Off ) )
-    PORT_DIPSETTING(      0x02, DEF_STR( On ) )
-    PORT_DIPNAME( 0x04, 0x00, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(      0x00, DEF_STR( Off ) )
-    PORT_DIPSETTING(      0x04, DEF_STR( On ) )
-    PORT_DIPNAME( 0x08, 0x00, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(      0x00, DEF_STR( Off ) )
-    PORT_DIPSETTING(      0x08, DEF_STR( On ) )
-    PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(      0x00, DEF_STR( Off ) )
-    PORT_DIPSETTING(      0x10, DEF_STR( On ) )
-    PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(      0x00, DEF_STR( Off ) )
-    PORT_DIPSETTING(      0x20, DEF_STR( On ) )
-    PORT_DIPNAME( 0x40, 0x00, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(      0x00, DEF_STR( Off ) )
-    PORT_DIPSETTING(      0x40, DEF_STR( On ) )
-    PORT_DIPNAME( 0x80, 0x00, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(      0x00, DEF_STR( Off ) )
-    PORT_DIPSETTING(      0x80, DEF_STR( On ) )
-    PORT_BIT( 0xff00, IP_ACTIVE_HIGH, IPT_UNUSED )
-*/
+ * credits inputs
+ *
+ * PORT_START
+ * PORT_DIPNAME( 0x01, 0x00, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(      0x00, DEF_STR( Off ) )
+ * PORT_DIPSETTING(      0x01, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x02, 0x00, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(      0x00, DEF_STR( Off ) )
+ * PORT_DIPSETTING(      0x02, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x04, 0x00, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(      0x00, DEF_STR( Off ) )
+ * PORT_DIPSETTING(      0x04, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x08, 0x00, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(      0x00, DEF_STR( Off ) )
+ * PORT_DIPSETTING(      0x08, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(      0x00, DEF_STR( Off ) )
+ * PORT_DIPSETTING(      0x10, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(      0x00, DEF_STR( Off ) )
+ * PORT_DIPSETTING(      0x20, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x40, 0x00, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(      0x00, DEF_STR( Off ) )
+ * PORT_DIPSETTING(      0x40, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x80, 0x00, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(      0x00, DEF_STR( Off ) )
+ * PORT_DIPSETTING(      0x80, DEF_STR( On ) )
+ * PORT_BIT( 0xff00, IP_ACTIVE_HIGH, IPT_UNUSED )
+ *
+ * PORT_START
+ * PORT_DIPNAME( 0x01, 0x00, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(      0x00, DEF_STR( Off ) )
+ * PORT_DIPSETTING(      0x01, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x02, 0x00, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(      0x00, DEF_STR( Off ) )
+ * PORT_DIPSETTING(      0x02, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x04, 0x00, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(      0x00, DEF_STR( Off ) )
+ * PORT_DIPSETTING(      0x04, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x08, 0x00, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(      0x00, DEF_STR( Off ) )
+ * PORT_DIPSETTING(      0x08, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(      0x00, DEF_STR( Off ) )
+ * PORT_DIPSETTING(      0x10, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(      0x00, DEF_STR( Off ) )
+ * PORT_DIPSETTING(      0x20, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x40, 0x00, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(      0x00, DEF_STR( Off ) )
+ * PORT_DIPSETTING(      0x40, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x80, 0x00, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(      0x00, DEF_STR( Off ) )
+ * PORT_DIPSETTING(      0x80, DEF_STR( On ) )
+ * PORT_BIT( 0xff00, IP_ACTIVE_HIGH, IPT_UNUSED )
+ */
 INPUT_PORTS_END
 
 static void get_layer0_tile_info(int tile_index)
@@ -355,7 +358,7 @@ static const gfx_decode gfxdecodeinfo[] =
 };
 
 static MACHINE_DRIVER_START( magic10 )
-	MDRV_CPU_ADD_TAG("cpu", M68000, 10000000) // ?
+	MDRV_CPU_ADD_TAG("cpu", M68000, 10000000) /* ? */
 	MDRV_CPU_PROGRAM_MAP(magic10_map,0)
 	MDRV_CPU_VBLANK_INT(irq1_line_hold,1)
 
@@ -399,18 +402,16 @@ static MACHINE_DRIVER_START( magic102 )
 MACHINE_DRIVER_END
 
 /*
-
-Magic 10 (videopoker)
-
-1x 68k
-1x 20mhz OSC near 68k
-1x Oki M6295
-1x 30mhz OSC near oki chip
-2x fpga
-1x bank of Dipswitch
-1x Dallas Ds1220y-200 Nonvolatile ram
-
-*/
+ * Magic 10 (videopoker)
+ *
+ * 1x 68k
+ * 1x 20mhz OSC near 68k
+ * 1x Oki M6295
+ * 1x 30mhz OSC near oki chip
+ * 2x fpga
+ * 1x bank of Dipswitch
+ * 1x Dallas Ds1220y-200 Nonvolatile ram
+ */
 
 ROM_START( magic10 )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 68000 Code */
@@ -443,19 +444,17 @@ ROM_START( magic10a )
 ROM_END
 
 /*
-
-pcb is marked: Copyright ABM - 9605 Rev.02
-
-1x 68000
-1x osc 30mhz
-1x osc 20mhz (near the 68k)
-1x h8/330 HD6473308cp10
-1x dipswitch
-1x battery
-1x fpga by Actel
-1x oki6295
-
-*/
+ * pcb is marked: Copyright ABM - 9605 Rev.02
+ *
+ * 1x 68000
+ * 1x osc 30mhz
+ * 1x osc 20mhz (near the 68k)
+ * 1x h8/330 HD6473308cp10
+ * 1x dipswitch
+ * 1x battery
+ * 1x fpga by Actel
+ * 1x oki6295
+ */
 
 ROM_START( magic102 )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )		/* 68000 Code */

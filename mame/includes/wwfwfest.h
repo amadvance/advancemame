@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail, David Haywood
-/*----------- defined in vidhrdw/wwfwfest.c -----------*/
+/*
+ * defined in vidhrdw/wwfwfest.c
+ */
 
 extern UINT16 *wwfwfest_fg0_videoram, *wwfwfest_bg0_videoram, *wwfwfest_bg1_videoram;
 extern int wwfwfest_pri;

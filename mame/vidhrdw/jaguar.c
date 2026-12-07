@@ -1,140 +1,132 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari Jaguar hardware
-
-****************************************************************************
-
-    ------------------------------------------------------------
-    TOM REGISTERS
-    ------------------------------------------------------------
-    F00000-F0FFFF   R/W   xxxxxxxx xxxxxxxx   Internal Registers
-    F00000          R/W   -x-xx--- xxxxxxxx   MEMCON1 - memory config reg 1
-                          -x------ --------      (CPU32 - is the CPU 32bits?)
-                          ---xx--- --------      (IOSPEED - external I/O clock cycles)
-                          -------- x-------      (FASTROM - reduces ROM clock cycles)
-                          -------- -xx-----      (DRAMSPEED - sets RAM clock cycles)
-                          -------- ---xx---      (ROMSPEED - sets ROM clock cycles)
-                          -------- -----xx-      (ROMWIDTH - sets width of ROM: 8,16,32,64 bits)
-                          -------- -------x      (ROMHI - controls ROM mapping)
-    F00002          R/W   --xxxxxx xxxxxxxx   MEMCON2 - memory config reg 2
-                          --x----- --------      (HILO - image display bit order)
-                          ---x---- --------      (BIGEND - big endian addressing?)
-                          ----xxxx --------      (REFRATE - DRAM refresh rate)
-                          -------- xx------      (DWIDTH1 - DRAM1 width: 8,16,32,64 bits)
-                          -------- --xx----      (COLS1 - DRAM1 columns: 256,512,1024,2048)
-                          -------- ----xx--      (DWIDTH0 - DRAM0 width: 8,16,32,64 bits)
-                          -------- ------xx      (COLS0 - DRAM0 columns: 256,512,1024,2048)
-    F00004          R/W   -----xxx xxxxxxxx   HC - horizontal count
-                          -----x-- --------      (which half of the display)
-                          ------xx xxxxxxxx      (10-bit counter)
-    F00006          R/W   ----xxxx xxxxxxxx   VC - vertical count
-                          ----x--- --------      (which field is being generated)
-                          -----xxx xxxxxxxx      (11-bit counter)
-    F00008          R     -----xxx xxxxxxxx   LPH - light pen horizontal position
-    F0000A          R     -----xxx xxxxxxxx   LPV - light pen vertical position
-    F00010-F00017   R     xxxxxxxx xxxxxxxx   OB - current object code from the graphics processor
-    F00020-F00023     W   xxxxxxxx xxxxxxxx   OLP - start of the object list
-    F00026            W   -------- -------x   OBF - object processor flag
-    F00028            W   ----xxxx xxxxxxxx   VMODE - video mode
-                      W   ----xxx- --------      (PWIDTH1-8 - width of pixel in video clock cycles)
-                      W   -------x --------      (VARMOD - enable variable color resolution)
-                      W   -------- x-------      (BGEN - clear line buffere to BG color)
-                      W   -------- -x------      (CSYNC - enable composite sync on VSYNC)
-                      W   -------- --x-----      (BINC - local border color if INCEN)
-                      W   -------- ---x----      (INCEN - encrustation enable)
-                      W   -------- ----x---      (GENLOCK - enable genlock)
-                      W   -------- -----xx-      (MODE - CRY16,RGB24,DIRECT16,RGB16)
-                      W   -------- -------x      (VIDEN - enables video)
-    F0002A            W   xxxxxxxx xxxxxxxx   BORD1 - border color (red/green)
-    F0002C            W   -------- xxxxxxxx   BORD2 - border color (blue)
-    F0002E            W   ------xx xxxxxxxx   HP - horizontal period
-    F00030            W   -----xxx xxxxxxxx   HBB - horizontal blanking begin
-    F00032            W   -----xxx xxxxxxxx   HBE - horizontal blanking end
-    F00034            W   -----xxx xxxxxxxx   HSYNC - horizontal sync
-    F00036            W   ------xx xxxxxxxx   HVS - horizontal vertical sync
-    F00038            W   -----xxx xxxxxxxx   HDB1 - horizontal display begin 1
-    F0003A            W   -----xxx xxxxxxxx   HDB2 - horizontal display begin 2
-    F0003C            W   -----xxx xxxxxxxx   HDE - horizontal display end
-    F0003E            W   -----xxx xxxxxxxx   VP - vertical period
-    F00040            W   -----xxx xxxxxxxx   VBB - vertical blanking begin
-    F00042            W   -----xxx xxxxxxxx   VBE - vertical blanking end
-    F00044            W   -----xxx xxxxxxxx   VS - vertical sync
-    F00046            W   -----xxx xxxxxxxx   VDB - vertical display begin
-    F00048            W   -----xxx xxxxxxxx   VDE - vertical display end
-    F0004A            W   -----xxx xxxxxxxx   VEB - vertical equalization begin
-    F0004C            W   -----xxx xxxxxxxx   VEE - vertical equalization end
-    F0004E            W   -----xxx xxxxxxxx   VI - vertical interrupt
-    F00050            W   xxxxxxxx xxxxxxxx   PIT0 - programmable interrupt timer 0
-    F00052            W   xxxxxxxx xxxxxxxx   PIT1 - programmable interrupt timer 1
-    F00054            W   ------xx xxxxxxxx   HEQ - horizontal equalization end
-    F00058            W   xxxxxxxx xxxxxxxx   BG - background color
-    F000E0          R/W   ---xxxxx ---xxxxx   INT1 - CPU interrupt control register
-                          ---x---- --------      (C_JERCLR - clear pending Jerry ints)
-                          ----x--- --------      (C_PITCLR - clear pending PIT ints)
-                          -----x-- --------      (C_OPCLR - clear pending object processor ints)
-                          ------x- --------      (C_GPUCLR - clear pending graphics processor ints)
-                          -------x --------      (C_VIDCLR - clear pending video timebase ints)
-                          -------- ---x----      (C_JERENA - enable Jerry ints)
-                          -------- ----x---      (C_PITENA - enable PIT ints)
-                          -------- -----x--      (C_OPENA - enable object processor ints)
-                          -------- ------x-      (C_GPUENA - enable graphics processor ints)
-                          -------- -------x      (C_VIDENA - enable video timebase ints)
-    F000E2            W   -------- --------   INT2 - CPU interrupt resume register
-    F00400-F005FF   R/W   xxxxxxxx xxxxxxxx   CLUT - color lookup table A
-    F00600-F007FF   R/W   xxxxxxxx xxxxxxxx   CLUT - color lookup table B
-    F00800-F00D9F   R/W   xxxxxxxx xxxxxxxx   LBUF - line buffer A
-    F01000-F0159F   R/W   xxxxxxxx xxxxxxxx   LBUF - line buffer B
-    F01800-F01D9F   R/W   xxxxxxxx xxxxxxxx   LBUF - line buffer currently selected
-    ------------------------------------------------------------
-    F02000-F021FF   R/W   xxxxxxxx xxxxxxxx   GPU control registers
-    F02100          R/W   xxxxxxxx xxxxxxxx   G_FLAGS - GPU flags register
-                    R/W   x------- --------      (DMAEN - DMA enable)
-                    R/W   -x------ --------      (REGPAGE - register page)
-                      W   --x----- --------      (G_BLITCLR - clear blitter interrupt)
-                      W   ---x---- --------      (G_OPCLR - clear object processor int)
-                      W   ----x--- --------      (G_PITCLR - clear PIT interrupt)
-                      W   -----x-- --------      (G_JERCLR - clear Jerry interrupt)
-                      W   ------x- --------      (G_CPUCLR - clear CPU interrupt)
-                    R/W   -------x --------      (G_BLITENA - enable blitter interrupt)
-                    R/W   -------- x-------      (G_OPENA - enable object processor int)
-                    R/W   -------- -x------      (G_PITENA - enable PIT interrupt)
-                    R/W   -------- --x-----      (G_JERENA - enable Jerry interrupt)
-                    R/W   -------- ---x----      (G_CPUENA - enable CPU interrupt)
-                    R/W   -------- ----x---      (IMASK - interrupt mask)
-                    R/W   -------- -----x--      (NEGA_FLAG - ALU negative)
-                    R/W   -------- ------x-      (CARRY_FLAG - ALU carry)
-                    R/W   -------- -------x      (ZERO_FLAG - ALU zero)
-    F02104            W   -------- ----xxxx   G_MTXC - matrix control register
-                      W   -------- ----x---      (MATCOL - column/row major)
-                      W   -------- -----xxx      (MATRIX3-15 - matrix width)
-    F02108            W   ----xxxx xxxxxx--   G_MTXA - matrix address register
-    F0210C            W   -------- -----xxx   G_END - data organization register
-                      W   -------- -----x--      (BIG_INST - big endian instruction fetch)
-                      W   -------- ------x-      (BIG_PIX - big endian pixels)
-                      W   -------- -------x      (BIG_IO - big endian I/O)
-    F02110          R/W   xxxxxxxx xxxxxxxx   G_PC - GPU program counter
-    F02114          R/W   xxxxxxxx xx-xxxxx   G_CTRL - GPU control/status register
-                    R     xxxx---- --------      (VERSION - GPU version code)
-                    R/W   ----x--- --------      (BUS_HOG - hog the bus!)
-                    R/W   -----x-- --------      (G_BLITLAT - blitter interrupt latch)
-                    R/W   ------x- --------      (G_OPLAT - object processor int latch)
-                    R/W   -------x --------      (G_PITLAT - PIT interrupt latch)
-                    R/W   -------- x-------      (G_JERLAT - Jerry interrupt latch)
-                    R/W   -------- -x------      (G_CPULAT - CPU interrupt latch)
-                    R/W   -------- ---x----      (SINGLE_GO - single step one instruction)
-                    R/W   -------- ----x---      (SINGLE_STEP - single step mode)
-                    R/W   -------- -----x--      (FORCEINT0 - cause interrupt 0 on GPU)
-                    R/W   -------- ------x-      (CPUINT - send GPU interrupt to CPU)
-                    R/W   -------- -------x      (GPUGO - enable GPU execution)
-    F02118-F0211B   R/W   xxxxxxxx xxxxxxxx   G_HIDATA - high data register
-    F0211C-F0211F   R     xxxxxxxx xxxxxxxx   G_REMAIN - divide unit remainder
-    F0211C            W   -------- -------x   G_DIVCTRL - divide unit control
-                      W   -------- -------x      (DIV_OFFSET - 1=16.16 divide, 0=32-bit divide)
-    ------------------------------------------------------------
-
-****************************************************************************/
+/*
+ * Atari Jaguar hardware
+ *
+ * TOM REGISTERS
+ * F00000-F0FFFF   R/W   xxxxxxxx xxxxxxxx   Internal Registers
+ * F00000          R/W   -x-xx--- xxxxxxxx   MEMCON1 - memory config reg 1
+ *                       -x------ --------      (CPU32 - is the CPU 32bits?)
+ *                       ---xx--- --------      (IOSPEED - external I/O clock cycles)
+ *                       -------- x-------      (FASTROM - reduces ROM clock cycles)
+ *                       -------- -xx-----      (DRAMSPEED - sets RAM clock cycles)
+ *                       -------- ---xx---      (ROMSPEED - sets ROM clock cycles)
+ *                       -------- -----xx-      (ROMWIDTH - sets width of ROM: 8,16,32,64 bits)
+ *                       -------- -------x      (ROMHI - controls ROM mapping)
+ * F00002          R/W   --xxxxxx xxxxxxxx   MEMCON2 - memory config reg 2
+ *                       --x----- --------      (HILO - image display bit order)
+ *                       ---x---- --------      (BIGEND - big endian addressing?)
+ *                       ----xxxx --------      (REFRATE - DRAM refresh rate)
+ *                       -------- xx------      (DWIDTH1 - DRAM1 width: 8,16,32,64 bits)
+ *                       -------- --xx----      (COLS1 - DRAM1 columns: 256,512,1024,2048)
+ *                       -------- ----xx--      (DWIDTH0 - DRAM0 width: 8,16,32,64 bits)
+ *                       -------- ------xx      (COLS0 - DRAM0 columns: 256,512,1024,2048)
+ * F00004          R/W   -----xxx xxxxxxxx   HC - horizontal count
+ *                       -----x-- --------      (which half of the display)
+ *                       ------xx xxxxxxxx      (10-bit counter)
+ * F00006          R/W   ----xxxx xxxxxxxx   VC - vertical count
+ *                       ----x--- --------      (which field is being generated)
+ *                       -----xxx xxxxxxxx      (11-bit counter)
+ * F00008          R     -----xxx xxxxxxxx   LPH - light pen horizontal position
+ * F0000A          R     -----xxx xxxxxxxx   LPV - light pen vertical position
+ * F00010-F00017   R     xxxxxxxx xxxxxxxx   OB - current object code from the graphics processor
+ * F00020-F00023     W   xxxxxxxx xxxxxxxx   OLP - start of the object list
+ * F00026            W   -------- -------x   OBF - object processor flag
+ * F00028            W   ----xxxx xxxxxxxx   VMODE - video mode
+ *                   W   ----xxx- --------      (PWIDTH1-8 - width of pixel in video clock cycles)
+ *                   W   -------x --------      (VARMOD - enable variable color resolution)
+ *                   W   -------- x-------      (BGEN - clear line buffere to BG color)
+ *                   W   -------- -x------      (CSYNC - enable composite sync on VSYNC)
+ *                   W   -------- --x-----      (BINC - local border color if INCEN)
+ *                   W   -------- ---x----      (INCEN - encrustation enable)
+ *                   W   -------- ----x---      (GENLOCK - enable genlock)
+ *                   W   -------- -----xx-      (MODE - CRY16,RGB24,DIRECT16,RGB16)
+ *                   W   -------- -------x      (VIDEN - enables video)
+ * F0002A            W   xxxxxxxx xxxxxxxx   BORD1 - border color (red/green)
+ * F0002C            W   -------- xxxxxxxx   BORD2 - border color (blue)
+ * F0002E            W   ------xx xxxxxxxx   HP - horizontal period
+ * F00030            W   -----xxx xxxxxxxx   HBB - horizontal blanking begin
+ * F00032            W   -----xxx xxxxxxxx   HBE - horizontal blanking end
+ * F00034            W   -----xxx xxxxxxxx   HSYNC - horizontal sync
+ * F00036            W   ------xx xxxxxxxx   HVS - horizontal vertical sync
+ * F00038            W   -----xxx xxxxxxxx   HDB1 - horizontal display begin 1
+ * F0003A            W   -----xxx xxxxxxxx   HDB2 - horizontal display begin 2
+ * F0003C            W   -----xxx xxxxxxxx   HDE - horizontal display end
+ * F0003E            W   -----xxx xxxxxxxx   VP - vertical period
+ * F00040            W   -----xxx xxxxxxxx   VBB - vertical blanking begin
+ * F00042            W   -----xxx xxxxxxxx   VBE - vertical blanking end
+ * F00044            W   -----xxx xxxxxxxx   VS - vertical sync
+ * F00046            W   -----xxx xxxxxxxx   VDB - vertical display begin
+ * F00048            W   -----xxx xxxxxxxx   VDE - vertical display end
+ * F0004A            W   -----xxx xxxxxxxx   VEB - vertical equalization begin
+ * F0004C            W   -----xxx xxxxxxxx   VEE - vertical equalization end
+ * F0004E            W   -----xxx xxxxxxxx   VI - vertical interrupt
+ * F00050            W   xxxxxxxx xxxxxxxx   PIT0 - programmable interrupt timer 0
+ * F00052            W   xxxxxxxx xxxxxxxx   PIT1 - programmable interrupt timer 1
+ * F00054            W   ------xx xxxxxxxx   HEQ - horizontal equalization end
+ * F00058            W   xxxxxxxx xxxxxxxx   BG - background color
+ * F000E0          R/W   ---xxxxx ---xxxxx   INT1 - CPU interrupt control register
+ *                       ---x---- --------      (C_JERCLR - clear pending Jerry ints)
+ *                       ----x--- --------      (C_PITCLR - clear pending PIT ints)
+ *                       -----x-- --------      (C_OPCLR - clear pending object processor ints)
+ *                       ------x- --------      (C_GPUCLR - clear pending graphics processor ints)
+ *                       -------x --------      (C_VIDCLR - clear pending video timebase ints)
+ *                       -------- ---x----      (C_JERENA - enable Jerry ints)
+ *                       -------- ----x---      (C_PITENA - enable PIT ints)
+ *                       -------- -----x--      (C_OPENA - enable object processor ints)
+ *                       -------- ------x-      (C_GPUENA - enable graphics processor ints)
+ *                       -------- -------x      (C_VIDENA - enable video timebase ints)
+ * F000E2            W   -------- --------   INT2 - CPU interrupt resume register
+ * F00400-F005FF   R/W   xxxxxxxx xxxxxxxx   CLUT - color lookup table A
+ * F00600-F007FF   R/W   xxxxxxxx xxxxxxxx   CLUT - color lookup table B
+ * F00800-F00D9F   R/W   xxxxxxxx xxxxxxxx   LBUF - line buffer A
+ * F01000-F0159F   R/W   xxxxxxxx xxxxxxxx   LBUF - line buffer B
+ * F01800-F01D9F   R/W   xxxxxxxx xxxxxxxx   LBUF - line buffer currently selected
+ * F02000-F021FF   R/W   xxxxxxxx xxxxxxxx   GPU control registers
+ * F02100          R/W   xxxxxxxx xxxxxxxx   G_FLAGS - GPU flags register
+ *                 R/W   x------- --------      (DMAEN - DMA enable)
+ *                 R/W   -x------ --------      (REGPAGE - register page)
+ *                   W   --x----- --------      (G_BLITCLR - clear blitter interrupt)
+ *                   W   ---x---- --------      (G_OPCLR - clear object processor int)
+ *                   W   ----x--- --------      (G_PITCLR - clear PIT interrupt)
+ *                   W   -----x-- --------      (G_JERCLR - clear Jerry interrupt)
+ *                   W   ------x- --------      (G_CPUCLR - clear CPU interrupt)
+ *                 R/W   -------x --------      (G_BLITENA - enable blitter interrupt)
+ *                 R/W   -------- x-------      (G_OPENA - enable object processor int)
+ *                 R/W   -------- -x------      (G_PITENA - enable PIT interrupt)
+ *                 R/W   -------- --x-----      (G_JERENA - enable Jerry interrupt)
+ *                 R/W   -------- ---x----      (G_CPUENA - enable CPU interrupt)
+ *                 R/W   -------- ----x---      (IMASK - interrupt mask)
+ *                 R/W   -------- -----x--      (NEGA_FLAG - ALU negative)
+ *                 R/W   -------- ------x-      (CARRY_FLAG - ALU carry)
+ *                 R/W   -------- -------x      (ZERO_FLAG - ALU zero)
+ * F02104            W   -------- ----xxxx   G_MTXC - matrix control register
+ *                   W   -------- ----x---      (MATCOL - column/row major)
+ *                   W   -------- -----xxx      (MATRIX3-15 - matrix width)
+ * F02108            W   ----xxxx xxxxxx--   G_MTXA - matrix address register
+ * F0210C            W   -------- -----xxx   G_END - data organization register
+ *                   W   -------- -----x--      (BIG_INST - big endian instruction fetch)
+ *                   W   -------- ------x-      (BIG_PIX - big endian pixels)
+ *                   W   -------- -------x      (BIG_IO - big endian I/O)
+ * F02110          R/W   xxxxxxxx xxxxxxxx   G_PC - GPU program counter
+ * F02114          R/W   xxxxxxxx xx-xxxxx   G_CTRL - GPU control/status register
+ *                 R     xxxx---- --------      (VERSION - GPU version code)
+ *                 R/W   ----x--- --------      (BUS_HOG - hog the bus!)
+ *                 R/W   -----x-- --------      (G_BLITLAT - blitter interrupt latch)
+ *                 R/W   ------x- --------      (G_OPLAT - object processor int latch)
+ *                 R/W   -------x --------      (G_PITLAT - PIT interrupt latch)
+ *                 R/W   -------- x-------      (G_JERLAT - Jerry interrupt latch)
+ *                 R/W   -------- -x------      (G_CPULAT - CPU interrupt latch)
+ *                 R/W   -------- ---x----      (SINGLE_GO - single step one instruction)
+ *                 R/W   -------- ----x---      (SINGLE_STEP - single step mode)
+ *                 R/W   -------- -----x--      (FORCEINT0 - cause interrupt 0 on GPU)
+ *                 R/W   -------- ------x-      (CPUINT - send GPU interrupt to CPU)
+ *                 R/W   -------- -------x      (GPUGO - enable GPU execution)
+ * F02118-F0211B   R/W   xxxxxxxx xxxxxxxx   G_HIDATA - high data register
+ * F0211C-F0211F   R     xxxxxxxx xxxxxxxx   G_REMAIN - divide unit remainder
+ * F0211C            W   -------- -------x   G_DIVCTRL - divide unit control
+ *                   W   -------- -------x      (DIV_OFFSET - 1=16.16 divide, 0=32-bit divide)
+ */
 
 #include "driver.h"
 #include "profiler.h"
@@ -152,12 +144,14 @@
 #define LOG_UNHANDLED_BLITS	0
 
 
-// interrupts to main CPU:
-//  0 = video (on the VI scanline)
-//  1 = GPU (write from GPU coprocessor)
-//  2 = object (stop object interrupt in display list)
-//  3 = timer (from the PIT)
-//  4 = jerry
+/*
+ * interrupts to main CPU:
+ *  0 = video (on the VI scanline)
+ *  1 = GPU (write from GPU coprocessor)
+ *  2 = object (stop object interrupt in display list)
+ *  3 = timer (from the PIT)
+ *  4 = jerry
+ */
 
 
 /* GPU registers */
@@ -182,21 +176,9 @@ enum
 
 
 
-/*************************************
- *
- *  Global variables
- *
- *************************************/
-
 UINT8 cojag_draw_crosshair;
 
 
-
-/*************************************
- *
- *  Local variables
- *
- *************************************/
 
 /* blitter variables */
 static UINT32 blitter_regs[BLITTER_REGS];
@@ -208,12 +190,6 @@ static UINT8 cpu_irq_state;
 static pen_t *pen_table;
 
 
-
-/*************************************
- *
- *  Prototypes
- *
- *************************************/
 
 /* from jagobj.c */
 static int jagobj_init(void);
@@ -235,12 +211,9 @@ static void blitter_x1800x01_xxxxxx_xxxxxx(UINT32 command, UINT32 a1flags, UINT3
 
 
 
-/*************************************
- *
- *  Compute X/Y coordinates
- *
- *************************************/
-
+/**
+ * Compute X/Y coordinates
+ */
 INLINE void get_crosshair_xy(int player, int *x, int *y)
 {
 	*x = ((readinputport(3 + player * 2) & 0xff) * Machine->drv->screen_width) >> 8;
@@ -248,12 +221,6 @@ INLINE void get_crosshair_xy(int player, int *x, int *y)
 }
 
 
-
-/*************************************
- *
- *  GPU optimization control
- *
- *************************************/
 
 void jaguar_gpu_suspend(void)
 {
@@ -267,12 +234,6 @@ void jaguar_gpu_resume(void)
 }
 
 
-
-/*************************************
- *
- *  Main CPU interrupts
- *
- *************************************/
 
 static void update_cpu_irq(void)
 {
@@ -305,12 +266,6 @@ void jaguar_dsp_cpu_int(void)
 }
 
 
-
-/*************************************
- *
- *  Palette init
- *
- *************************************/
 
 void jaguar_set_palette(UINT16 vmode)
 {
@@ -479,24 +434,12 @@ void jaguar_set_palette(UINT16 vmode)
 
 
 
-/*************************************
- *
- *  Fast memory accessors
- *
- *************************************/
-
 static UINT8 *get_jaguar_memory(UINT32 offset)
 {
 	return memory_get_read_ptr(1, ADDRESS_SPACE_PROGRAM, offset);
 }
 
 
-
-/*************************************
- *
- *  32-bit access to the blitter
- *
- *************************************/
 
 static void blitter_run(void)
 {
@@ -625,12 +568,6 @@ WRITE32_HANDLER( jaguar_blitter_w )
 
 
 
-/*************************************
- *
- *  16-bit TOM register access
- *
- *************************************/
-
 READ16_HANDLER( jaguar_tom_regs_r )
 {
 	if (offset != INT1 && offset != INT2 && offset != HC && offset != VC)
@@ -684,12 +621,6 @@ WRITE16_HANDLER( jaguar_tom_regs_w )
 
 
 
-/*************************************
- *
- *  32-bit TOM register access
- *
- *************************************/
-
 READ32_HANDLER( jaguar_tom_regs32_r )
 {
 	return (jaguar_tom_regs_r(offset * 2, 0) << 16) | jaguar_tom_regs_r(offset * 2 + 1, 0);
@@ -705,12 +636,6 @@ WRITE32_HANDLER( jaguar_tom_regs32_w )
 }
 
 
-
-/*************************************
- *
- *  Gun input
- *
- *************************************/
 
 READ32_HANDLER( cojag_gun_input_r )
 {
@@ -738,12 +663,6 @@ READ32_HANDLER( cojag_gun_input_r )
 
 
 
-/*************************************
- *
- *  Video system start
- *
- *************************************/
-
 VIDEO_START( cojag )
 {
 	if (jagobj_init())
@@ -762,12 +681,6 @@ VIDEO_START( cojag )
 }
 
 
-
-/*************************************
- *
- *  Main refresh
- *
- *************************************/
 
 VIDEO_UPDATE( cojag )
 {
@@ -798,22 +711,10 @@ VIDEO_UPDATE( cojag )
 
 
 
-/*************************************
- *
- *  Object processor
- *
- *************************************/
-
 #define INCLUDE_OBJECT_PROCESSOR
 #include "jagobj.c"
 
 
-
-/*************************************
- *
- *  Blitter macros
- *
- *************************************/
 
 /* generic blitters */
 #define FUNCNAME	generic_blitter

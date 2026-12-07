@@ -1,20 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino
-/***************************************************************************
-  Munch Mobile
-  (C) 1982 SNK
-
-  2 Z80s
-  2 AY-8910s
-  15 MHz crystal
-
-  Known Issues:
-    - sprite priority problems
-    - it's unclear if mirroring the videoram chunks is correct behavior
-    - several unmapped registers
-    - sustained sounds (when there should be silence)
-
-***************************************************************************/
+/*
+ * Munch Mobile
+ * (C) 1982 SNK
+ *
+ * 2 Z80s
+ * 2 AY-8910s
+ * 15 MHz crystal
+ *
+ * Known Issues:
+ *   - sprite priority problems
+ *   - it's unclear if mirroring the videoram chunks is correct behavior
+ *   - several unmapped registers
+ *   - sustained sounds (when there should be silence)
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -41,8 +40,6 @@ READ8_HANDLER( mnchmobl_videoram_r );
 WRITE8_HANDLER( mnchmobl_videoram_w );
 VIDEO_UPDATE( mnchmobl );
 
-
-/***************************************************************************/
 
 static int mnchmobl_nmi_enable = 0;
 
@@ -163,14 +160,16 @@ INPUT_PORTS_START( mnchmobl )
 	PORT_DIPSETTING(    0x01, DEF_STR( On ) )
 	PORT_DIPNAME( 0x1e, 0x00, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x14, DEF_STR( 3C_1C ) )
-//  PORT_DIPSETTING(    0x12, DEF_STR( 2C_1C ) )
+/* PORT_DIPSETTING(    0x12, DEF_STR( 2C_1C ) ) */
 	PORT_DIPSETTING(    0x10, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x16, DEF_STR( 3C_2C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x1e, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x1c, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x1a, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x18, DEF_STR( 1C_1C ) )
+/*
+ * PORT_DIPSETTING(    0x1e, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(    0x1c, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(    0x1a, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(    0x18, DEF_STR( 1C_1C ) )
+ */
 	PORT_DIPSETTING(    0x02, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(    0x06, DEF_STR( 1C_4C ) )

@@ -1,37 +1,36 @@
 // license:BSD-3-Clause
 // copyright-holders:AGEMAME
-///////////////////////////////////////////////////////////////////////////
-//                                                                       //
-// mmtr.c electro mechanical meters                                      //
-//                                                                       //
-// 23-07-2004: Re-Animator                                               //
-//                                                                       //
-// TODO: - meter ticks if the signal changes from high to low AND the    //
-//         signal was high for at least 'reacttime' cycles               //
-//         It should tick if the signal goes from low to high AND stays  //
-//         high for at least xxx milliseconds                            //
-//                                                                       //
-// Any fixes for this driver should be forwarded to AGEMAME HQ           //
-// (http://www.mameworld.net/agemame/)                                   //
-///////////////////////////////////////////////////////////////////////////
+/*
+ *                                                                       //
+ * mmtr.c electro mechanical meters                                      //
+ *                                                                       //
+ * 23-07-2004: Re-Animator                                               //
+ *                                                                       //
+ * TODO: - meter ticks if the signal changes from high to low AND the    //
+ *         signal was high for at least 'reacttime' cycles               //
+ *         It should tick if the signal goes from low to high AND stays  //
+ *         high for at least xxx milliseconds                            //
+ *                                                                       //
+ * Any fixes for this driver should be forwarded to AGEMAME HQ           //
+ * (http://www.mameworld.net/agemame/)                                   //
+ */
 
 #include "driver.h"
 #include "mmtr.h"
 
-// local vars /////////////////////////////////////////////////////////////
+/* local vars ///////////////////////////////////////////////////////////// */
 
 static struct
 {
-  long timestamp,	// time stamp in cycles after which timer will tick
+  long timestamp,	/* time stamp in cycles after which timer will tick */
 	   reacttime,
-	   count;		// mechmeter value
-  int  state;		// state 0/1
+	   count;		/* mechmeter value */
+  int  state;		/* state 0/1 */
 } meter_info[MAXMECHMETERS];
 
 
 static int number_mtr;
 
-///////////////////////////////////////////////////////////////////////////
 
 void Mechmtr_init(int number)
 {
@@ -49,14 +48,12 @@ void Mechmtr_init(int number)
   number_mtr = number;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 int  MechMtr_GetNumberMeters(void)
 {
   return number_mtr;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 void MechMtr_Setcount(int id, long count)
 {
@@ -65,7 +62,6 @@ void MechMtr_Setcount(int id, long count)
   meter_info[id].count = count;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 long MechMtr_Getcount(int id)
 {
@@ -76,7 +72,6 @@ long MechMtr_Getcount(int id)
   return result;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 void MechMtr_ReactTime(int id, long cycles)
 {
@@ -85,7 +80,6 @@ void MechMtr_ReactTime(int id, long cycles)
   meter_info[id].reacttime = cycles;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 int Mechmtr_update(int id, long cycles, int state)
 {
@@ -96,7 +90,7 @@ int Mechmtr_update(int id, long cycles, int state)
   state = state?1:0;
 
   if ( meter_info[id].state != state )
-  {	// meter state is changing
+  {	/* meter state is changing */
 	meter_info[id].state = state;
 
 	if ( state )
@@ -106,7 +100,7 @@ int Mechmtr_update(int id, long cycles, int state)
 	else
 	{
 	  if ( cycles > meter_info[id].timestamp )
-	  { // meter has been active long enough
+	  { /* meter has been active long enough */
 		res = 1;
 		meter_info[id].count++;
 	  }

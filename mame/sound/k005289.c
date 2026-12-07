@@ -1,31 +1,29 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-    Konami 005289 - SCC sound as used in Bubblesystem
-
-    This file is pieced together by Bryan McPhail from a combination of
-    Namco Sound, Amuse by Cab, Nemesis schematics and whoever first
-    figured out SCC!
-
-    The 005289 is a 2 channel sound generator, each channel gets it's
-    waveform from a prom (4 bits wide).
-
-    (From Nemesis schematics)
-
-    Address lines A0-A4 of the prom run to the 005289, giving 32 bytes
-    per waveform.  Address lines A5-A7 of the prom run to PA5-PA7 of
-    the AY8910 control port A, giving 8 different waveforms. PA0-PA3
-    of the AY8910 control volume.
-
-    The second channel is the same as above except port B is used.
-
-    The 005289 has no data bus, so data values written don't matter.
-
-    There are 4 unknown pins, LD1, LD2, TG1, TG2.  Two of them look to be
-    the selector for changing frequency.  The other two seem unused.
-
-***************************************************************************/
+/*
+ * Konami 005289 - SCC sound as used in Bubblesystem
+ *
+ * This file is pieced together by Bryan McPhail from a combination of
+ * Namco Sound, Amuse by Cab, Nemesis schematics and whoever first
+ * figured out SCC!
+ *
+ * The 005289 is a 2 channel sound generator, each channel gets it's
+ * waveform from a prom (4 bits wide).
+ *
+ * (From Nemesis schematics)
+ *
+ * Address lines A0-A4 of the prom run to the 005289, giving 32 bytes
+ * per waveform.  Address lines A5-A7 of the prom run to PA5-PA7 of
+ * the AY8910 control port A, giving 8 different waveforms. PA0-PA3
+ * of the AY8910 control volume.
+ *
+ * The second channel is the same as above except port B is used.
+ *
+ * The 005289 has no data bus, so data values written don't matter.
+ *
+ * There are 4 unknown pins, LD1, LD2, TG1, TG2.  Two of them look to be
+ * the selector for changing frequency.  The other two seem unused.
+ */
 
 #include "sndintrf.h"
 #include "streams.h"
@@ -62,7 +60,9 @@ struct k005289_info
 	int k005289_A_latch,k005289_B_latch;
 };
 
-/* build a table to divide by the number of voices */
+/**
+ * Build a table to divide by the number of voices
+ */
 static int make_mixer_table(struct k005289_info *info, int voices)
 {
 	int count = voices * 128;
@@ -88,7 +88,9 @@ static int make_mixer_table(struct k005289_info *info, int voices)
 }
 
 
-/* generate sound to the mix buffer */
+/**
+ * Generate sound to the mix buffer
+ */
 static void K005289_update(void *param, stream_sample_t **inputs, stream_sample_t **_buffer, int length)
 {
 	struct k005289_info *info = param;
@@ -190,8 +192,6 @@ static void *k005289_start(int sndindex, int clock, const void *config)
 }
 
 
-/********************************************************************************/
-
 static void k005289_recompute(struct k005289_info *info)
 {
 	k005289_sound_channel *voice = info->channel_list;
@@ -251,10 +251,6 @@ WRITE8_HANDLER( k005289_keylatch_B_w )
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void k005289_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -268,15 +264,15 @@ void k005289_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = k005289_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = k005289_start;			break;
 		case SNDINFO_PTR_STOP:							/* nothing */							break;
 		case SNDINFO_PTR_RESET:							/* nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "K005289";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Konami custom";				break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

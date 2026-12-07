@@ -1,7 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-// special nec instructions missing
-// at the time the same like table186.h
+/*
+ * special nec instructions missing
+ * at the time the same like table186.h
+ */
 
 static void (*PREFIXV30(_instruction)[256])(void) =
 {

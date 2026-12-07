@@ -1,7 +1,6 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller, Roberto Fresca, Grull Osgo
-/*****************************************************************************
- *
+/*
  *   i8085.c
  *   Portable I8085A emulator V1.2
  *
@@ -42,7 +41,6 @@
  *   Copyright (C) 1998,1999,2000 Juergen Buchmueller, all rights reserved.
  *   You can contact me at juergen@mame.net or pullmoll@stop1984.com
  *
- *
  * Revisions:
  *
  * xx-xx-2002 Acho A. Tang
@@ -75,8 +73,7 @@
  *
  * - INR r, DCR r, ADD r, SUB r, CMP r instructions should affect parity flag.
  *   Fixed only for non x86 asm version (#define i8080_EXACT 1).
- *
- *****************************************************************************/
+ */
 
 
 #define VERBOSE 0
@@ -131,7 +128,7 @@ int i8085_ICount = 0;
 static i8085_Regs I;
 static UINT8 ZS[256];
 static UINT8 ZSP[256];
-static UINT8 RIM_IEN = 0; //AT: IEN status latch used by the RIM instruction
+static UINT8 RIM_IEN = 0; /* AT: IEN status latch used by the RIM instruction */
 static UINT8 ROP(void)
 {
 	return cpu_readop(I.PC.w.l++);
@@ -295,8 +292,8 @@ INLINE void execute_one(int opcode)
 			if( I.cputype ) {
 				i8085_ICount -= 7;		/* RIM  */
 				I.AF.b.h = I.IM;
-				I.AF.b.h |= RIM_IEN; RIM_IEN = 0; //AT: read and clear IEN status latch
-/*              survival_prot ^= 0x01; */
+				I.AF.b.h |= RIM_IEN; RIM_IEN = 0; /* AT: read and clear IEN status latch */
+/* survival_prot ^= 0x01; */
 			} else {
 				i8085_ICount -= 4;		/* NOP undocumented */
 			}
@@ -380,10 +377,10 @@ INLINE void execute_one(int opcode)
 				if ((I.IM ^ I.AF.b.h) & 0x80)
 					if (I.sod_callback) (*I.sod_callback)(I.AF.b.h >> 7);
 
-				// overwrite RST5.5-7.5 interrupt masks only when bit 0x08 of the accumulator is set
+				/* overwrite RST5.5-7.5 interrupt masks only when bit 0x08 of the accumulator is set */
 				if (I.AF.b.h & 0x08)
 					I.IM = (I.IM & ~(IM_RST55+IM_RST65+IM_RST75)) | (I.AF.b.h & (IM_RST55+IM_RST65+IM_RST75));
-//ZT
+/* ZT */
 				if (I.AF.b.h & 0x80) I.IM |= IM_SOD;
 			} else {
 				i8085_ICount -= 4;		/* NOP undocumented */
@@ -1110,8 +1107,10 @@ INLINE void execute_one(int opcode)
 					LOG(("i8085 EI sets RST7.5\n"));
 					I.IREQ |= IM_RST75;
 				}
-				/* find highest priority IREQ flag with
-                   IM enabled and schedule for execution */
+				/*
+				 * find highest priority IREQ flag with
+				 * IM enabled and schedule for execution
+				 */
 				if( !(I.IM & IM_RST75) && (I.IREQ & IM_RST75) ) {
 					I.ISRV = IM_RST75;
 					I.IRQ2 = ADDR_RST75;
@@ -1164,10 +1163,10 @@ static void Interrupt(void)
 		I.PC.w.l++; 	/* skip HALT instr */
 		I.HALT = 0;
 	}
-//AT
-	I.IREQ &= ~I.ISRV; // remove serviced IRQ flag
-	RIM_IEN = (I.ISRV==IM_TRAP) ? I.IM & IM_IEN : 0; // latch general interrupt enable bit on TRAP or NMI
-//ZT
+/* AT */
+	I.IREQ &= ~I.ISRV; /* remove serviced IRQ flag */
+	RIM_IEN = (I.ISRV==IM_TRAP) ? I.IM & IM_IEN : 0; /* latch general interrupt enable bit on TRAP or NMI */
+/* ZT */
 	I.IM &= ~IM_IEN;		/* remove general interrupt enable bit */
 
 	if( I.ISRV == IM_INTR )
@@ -1181,19 +1180,19 @@ static void Interrupt(void)
 		if( I.ISRV == IM_RST55 )
 		{
 			LOG(("Interrupt get RST5.5 vector\n"));
-			I.irq_state[I8085_RST55_LINE] = CLEAR_LINE; //AT: processing RST5.5, reset interrupt line
+			I.irq_state[I8085_RST55_LINE] = CLEAR_LINE; /* AT: processing RST5.5, reset interrupt line */
 		}
 
 		if( I.ISRV == IM_RST65	)
 		{
 			LOG(("Interrupt get RST6.5 vector\n"));
-			I.irq_state[I8085_RST65_LINE] = CLEAR_LINE; //AT: processing RST6.5, reset interrupt line
+			I.irq_state[I8085_RST65_LINE] = CLEAR_LINE; /* AT: processing RST6.5, reset interrupt line */
 		}
 
 		if( I.ISRV == IM_RST75 )
 		{
 			LOG(("Interrupt get RST7.5 vector\n"));
-			I.irq_state[I8085_RST75_LINE] = CLEAR_LINE; //AT: processing RST7.5, reset interrupt line
+			I.irq_state[I8085_RST75_LINE] = CLEAR_LINE; /* AT: processing RST7.5, reset interrupt line */
 		}
 	}
 
@@ -1254,9 +1253,9 @@ int i8085_execute(int cycles)
 	return cycles - i8085_ICount;
 }
 
-/****************************************************************************
+/**
  * Initialise the various lookup tables used by the emulation code
- ****************************************************************************/
+ */
 static void init_tables (void)
 {
 	UINT8 zs;
@@ -1280,9 +1279,9 @@ static void init_tables (void)
 	}
 }
 
-/****************************************************************************
+/**
  * Init the 8085 emulation
- ****************************************************************************/
+ */
 static void i8085_init(int index, int clock, const void *config, int (*irqcallback)(int))
 {
 	init_tables();
@@ -1306,9 +1305,9 @@ static void i8085_init(int index, int clock, const void *config, int (*irqcallba
 	state_save_register_item_array("i8085", index, I.irq_state);
 }
 
-/****************************************************************************
+/**
  * Reset the 8085 emulation
- ****************************************************************************/
+ */
 static void i8085_reset(void)
 {
 	int (*save_irqcallback)(int);
@@ -1323,26 +1322,26 @@ static void i8085_reset(void)
 	I.cputype = cputype_bak;
 }
 
-/****************************************************************************
+/**
  * Shut down the CPU emulation
- ****************************************************************************/
+ */
 static void i8085_exit(void)
 {
 	/* nothing to do */
 }
 
-/****************************************************************************
+/**
  * Get the current 8085 context
- ****************************************************************************/
+ */
 static void i8085_get_context(void *dst)
 {
 	if( dst )
 		*(i8085_Regs*)dst = I;
 }
 
-/****************************************************************************
+/**
  * Set the current 8085 context
- ****************************************************************************/
+ */
 static void i8085_set_context(void *src)
 {
 	if( src )
@@ -1352,9 +1351,9 @@ static void i8085_set_context(void *src)
 	}
 }
 
-/****************************************************************************/
-/* Set TRAP signal state                                                    */
-/****************************************************************************/
+/**
+ * Set TRAP signal state
+ */
 static void i8085_set_TRAP(int state)
 {
 	LOG(("i8085: TRAP %d\n", state));
@@ -1371,9 +1370,9 @@ static void i8085_set_TRAP(int state)
 	}
 }
 
-/****************************************************************************/
-/* Set RST7.5 signal state                                                  */
-/****************************************************************************/
+/**
+ * Set RST7.5 signal state
+ */
 static void i8085_set_RST75(int state)
 {
 	LOG(("i8085: RST7.5 %d\n", state));
@@ -1391,9 +1390,9 @@ static void i8085_set_RST75(int state)
 	/* RST7.5 is reset only by SIM or end of service routine ! */
 }
 
-/****************************************************************************/
-/* Set RST6.5 signal state                                                  */
-/****************************************************************************/
+/**
+ * Set RST6.5 signal state
+ */
 static void i8085_set_RST65(int state)
 {
 	LOG(("i8085: RST6.5 %d\n", state));
@@ -1413,9 +1412,9 @@ static void i8085_set_RST65(int state)
 	}
 }
 
-/****************************************************************************/
-/* Set RST5.5 signal state                                                  */
-/****************************************************************************/
+/**
+ * Set RST5.5 signal state
+ */
 static void i8085_set_RST55(int state)
 {
 	LOG(("i8085: RST5.5 %d\n", state));
@@ -1435,16 +1434,16 @@ static void i8085_set_RST55(int state)
 	}
 }
 
-/****************************************************************************/
-/* Set INTR signal                                                          */
-/****************************************************************************/
+/**
+ * Set INTR signal
+ */
 static void i8085_set_INTR(int state)
 {
 	LOG(("i8085: INTR %d\n", state));
 	if( state )
 	{
 		I.IREQ |= IM_INTR;				/* request INTR */
-		I.INTR = I8085_INTR; //AT: I.INTR is supposed to hold IRQ0 vector(0x38) (0xff in this implementation)
+		I.INTR = I8085_INTR; /* AT: I.INTR is supposed to hold IRQ0 vector(0x38) (0xff in this implementation) */
 		if( I.IM & IM_INTR ) return;	/* if masked, ignore it for now */
 		if( !I.ISRV )					/* if no higher priority IREQ is serviced */
 		{
@@ -1510,9 +1509,6 @@ offs_t i8085_dasm(char *buffer, offs_t pc)
 }
 
 
-/**************************************************************************
- * 8080 section
- **************************************************************************/
 #if (HAS_8080)
 /* Layout of the registers in the debugger */
 static UINT8 i8080_reg_layout[] = {
@@ -1575,15 +1571,11 @@ void i8080_set_irq_line(int irqline, int state)
 #endif
 
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void i8085_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + I8085_INTR_LINE:	i8085_set_irq_line(I8085_INTR_LINE, info->i); break;
 		case CPUINFO_INT_INPUT_STATE + I8085_RST55_LINE:i8085_set_irq_line(I8085_RST55_LINE, info->i); break;
 		case CPUINFO_INT_INPUT_STATE + I8085_RST65_LINE:i8085_set_irq_line(I8085_RST65_LINE, info->i); break;
@@ -1606,22 +1598,18 @@ static void i8085_set_info(UINT32 state, union cpuinfo *info)
 
 		case CPUINFO_INT_I8085_SID:						if (info->i) I.IM |= IM_SID; else I.IM &= ~IM_SID; break;
 
-		/* --- the following bits of info are set as pointers to data or functions --- */
+		/* the following bits of info are set as pointers to data or functions */
 		case CPUINFO_PTR_I8085_SOD_CALLBACK:			I.sod_callback = (void (*)(int))info->f;break;
 	}
 }
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void i8085_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(I);					break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 4;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0xff;							break;
@@ -1664,7 +1652,7 @@ void i8085_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + I8085_ISRV:			info->i = I.ISRV;						break;
 		case CPUINFO_INT_REGISTER + I8085_VECTOR:		info->i = I.INTR;						break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = i8085_set_info;			break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = i8085_get_context;	break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = i8085_set_context;	break;
@@ -1678,7 +1666,7 @@ void i8085_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = i8085_reg_layout;				break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = i8085_win_layout;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "8085A"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Intel 8080"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.1"); break;
@@ -1713,19 +1701,16 @@ void i8085_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_8080)
-/**************************************************************************
- * CPU-specific get_info/set_info
- **************************************************************************/
 
 static void i8080_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + I8080_INTR_LINE:	i8080_set_irq_line(I8080_INTR_LINE, info->i); break;
 		case CPUINFO_INT_INPUT_STATE + INPUT_LINE_NMI:	i8080_set_irq_line(INPUT_LINE_NMI, info->i); break;
 
-		/* --- the following bits of info are set as pointers to data or functions --- */
+		/* the following bits of info are set as pointers to data or functions */
 
 		default:
 			i8085_set_info(state, info);
@@ -1737,18 +1722,18 @@ void i8080_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_LINES:					info->i = 1;							break;
 		case CPUINFO_INT_INPUT_STATE + I8085_INTR_LINE:	info->i = (I.IREQ & IM_INTR) ? ASSERT_LINE : CLEAR_LINE; break;
 		case CPUINFO_INT_INPUT_STATE + INPUT_LINE_NMI:	info->i = (I.IREQ & IM_TRAP) ? ASSERT_LINE : CLEAR_LINE; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = i8080_set_info;			break;
 		case CPUINFO_PTR_INIT:							info->init = i8080_init;				break;
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = i8080_reg_layout;				break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = i8080_win_layout;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "8080"); break;
 
 		default:

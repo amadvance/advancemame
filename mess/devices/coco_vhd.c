@@ -1,42 +1,36 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/***************************************************************************
-
-	coco_vhd.c
-
-	Color Computer Virtual Hard Drives
-
-****************************************************************************
-
-	Technical specs on the Virtual Hard Disk interface
-
-	Address       Description
-	-------       -----------
-	FF80          Logical record number (high byte)
-	FF81          Logical record number (middle byte)
-	FF82          Logical record number (low byte)
-	FF83          Command/status register
-	FF84          Buffer address (high byte)
-	FF85          Buffer address (low byte)
-
-	Set the other registers, and then issue a command to FF83 as follows:
-
-	 0 = read 256-byte sector at LRN
-	 1 = write 256-byte sector at LRN
-	 2 = flush write cache (Closes and then opens the image file)
-
-	Error values:
-
-	 0 = no error
-	-1 = power-on state (before the first command is recieved)
-	-2 = invalid command
-	 2 = VHD image does not exist
-	 4 = Unable to open VHD image file
-	 5 = access denied (may not be able to write to VHD image)
-
-	IMPORTANT: The I/O buffer must NOT cross an 8K MMU bank boundary.
-
- ***************************************************************************/
+/*
+ * Color Computer Virtual Hard Drives
+ *
+ * Technical specs on the Virtual Hard Disk interface
+ *
+ * Address       Description
+ * -------       -----------
+ * FF80          Logical record number (high byte)
+ * FF81          Logical record number (middle byte)
+ * FF82          Logical record number (low byte)
+ * FF83          Command/status register
+ * FF84          Buffer address (high byte)
+ * FF85          Buffer address (low byte)
+ *
+ * Set the other registers, and then issue a command to FF83 as follows:
+ *
+ *  0 = read 256-byte sector at LRN
+ *  1 = write 256-byte sector at LRN
+ *  2 = flush write cache (Closes and then opens the image file)
+ *
+ * Error values:
+ *
+ *  0 = no error
+ * -1 = power-on state (before the first command is recieved)
+ * -2 = invalid command
+ *  2 = VHD image does not exist
+ *  4 = Unable to open VHD image file
+ *  5 = access denied (may not be able to write to VHD image)
+ *
+ * IMPORTANT: The I/O buffer must NOT cross an 8K MMU bank boundary.
+ */
 
 #include "devices/coco_vhd.h"
 
@@ -195,18 +189,18 @@ void coco_vhd_device_getinfo(const device_class *devclass, UINT32 state, union d
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_VHD; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 1; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 1; break;
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:							info->init = device_init_coco_vhd; break;
 		case DEVINFO_PTR_LOAD:							info->load = device_load_coco_vhd; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_DEV_FILE:						strcpy(info->s = device_temp_str(), __FILE__); break;
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "vhd"); break;
 		case DEVINFO_STR_DESCRIPTION+0:					strcpy(info->s = device_temp_str(), "Virtual Hard Disk"); break;

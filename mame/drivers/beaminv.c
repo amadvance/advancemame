@@ -1,40 +1,29 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-    Tekunon Kougyou Beam Invader hardware
-
-    driver by Zsolt Vasvari
-
-    Games supported:
-        * Beam Invader
-
-    Known issues:
-        * Port 0 might be a analog port select
-
-***************************************************************************/
+/*
+ * Tekunon Kougyou Beam Invader hardware
+ *
+ * driver by Zsolt Vasvari
+ *
+ * Games supported:
+ *     * Beam Invader
+ *
+ * Known issues:
+ *     * Port 0 might be a analog port select
+ */
 
 #include "driver.h"
 #include "beaminv.h"
 
 
-/****************************************************************
- *
- *  Special port handler - doesn't warrant its own 'machine file
- *
- ****************************************************************/
-
+/**
+ * Special port handler - doesn't warrant its own 'machine file
+ */
 static READ8_HANDLER( beaminv_input_port_3_r )
 {
 	return (input_port_3_r(offset) & 0xfe) | ((cpu_getscanline() >> 7) & 0x01);
 }
 
-
-/*************************************
- *
- *  Memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x17ff) AM_READ(MRA8_ROM)
@@ -53,22 +42,10 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-/*************************************
- *
- *  Port handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
 ADDRESS_MAP_END
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( beaminv )
 	PORT_START      /* IN0 */
@@ -112,12 +89,6 @@ INPUT_PORTS_START( beaminv )
 INPUT_PORTS_END
 
 
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
-
 static MACHINE_DRIVER_START( beaminv )
 
 	/* basic machine hardware */
@@ -140,12 +111,6 @@ static MACHINE_DRIVER_START( beaminv )
 MACHINE_DRIVER_END
 
 
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
-
 ROM_START( beaminv )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
 	ROM_LOAD( "0a", 0x0000, 0x0400, CRC(17503086) SHA1(18c789216e5c4330dba3eeb24919dae636bf803d) )
@@ -156,11 +121,5 @@ ROM_START( beaminv )
 	ROM_LOAD( "5a", 0x1400, 0x0400, CRC(ec08bc1f) SHA1(e1df6704298e470a77158740c275fdca105e8f69) )
 ROM_END
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 19??, beaminv, 0, beaminv, beaminv, 0, ROT0, "Tekunon Kougyou", "Beam Invader", GAME_NO_SOUND)

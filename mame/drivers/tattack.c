@@ -1,23 +1,22 @@
 // license:BSD-3-Clause
 // copyright-holders:Tomasz Slanina, Angelo Salese
-/****************************************************************************
-    Time Attacker
-
-    driver by Tomasz Slanina analog[at]op.pl
-
-    Z80A,
-    xtal 8MHz,
-    dipsw 8-position x2,
-    volume pots x6,
-    2114 ram x5,
-    ne555 + 7910CG
-    no proms
-
-    TODO:
-    - verify video offsets, brick blinking and colors on hardware
-    - emulate the Epson melody IC; sound currently uses samples
-
-****************************************************************************/
+/*
+ * Time Attacker
+ *
+ * driver by Tomasz Slanina analog[at]op.pl
+ *
+ * Z80A,
+ * xtal 8MHz,
+ * dipsw 8-position x2,
+ * volume pots x6,
+ * 2114 ram x5,
+ * ne555 + 7910CG
+ * no proms
+ *
+ * TODO:
+ * - verify video offsets, brick blinking and colors on hardware
+ * - emulate the Epson melody IC; sound currently uses samples
+ */
 
 #include "driver.h"
 #include "sound/samples.h"
@@ -313,12 +312,6 @@ static MACHINE_DRIVER_START( tattack )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.6)
 
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( tattack )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for main CPU */

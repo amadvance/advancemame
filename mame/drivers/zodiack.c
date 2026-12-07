@@ -1,24 +1,20 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-Zodiack/Dogfight Memory Map (preliminary)
-
-driver by Zsolt Vasvari
-
-Memory Mapped:
-
-
-I/O Ports:
-
-00-01       W   AY8910 #0
-
-
-TODO:
-
-- Verify Z80 and AY8910 clock speeds
-
-***************************************************************************/
+/*
+ * Zodiack/Dogfight Memory Map (preliminary)
+ *
+ * driver by Zsolt Vasvari
+ *
+ * Memory Mapped:
+ *
+ * I/O Ports:
+ *
+ * 00-01       W   AY8910 #0
+ *
+ * TODO:
+ *
+ * - Verify Z80 and AY8910 clock speeds
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -536,11 +532,6 @@ static MACHINE_DRIVER_START( percuss )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 ROM_START( zodiack )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )       /* 64k for code */
 	ROM_LOAD( "ovg30c.2",     0x0000, 0x2000, CRC(a2125e99) SHA1(00ae4ed2c7b6895d2dc58aa2fc51c25b6428e4ba) )

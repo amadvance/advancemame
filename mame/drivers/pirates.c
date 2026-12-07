@@ -1,93 +1,85 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina,David Haywood
-/*---
-
-Pirates      (c)1994 NIX  (DEC 14 1994 17:32:29) displayed in cabinet test mode
-Genix Family (c)1994 NIX  (MAY 10 1994 14:21:20) displayed in cabinet test mode
-driver by David Haywood and Nicola Salmoria
-
-TODO:
-- EEPROM doesn't work. I'm not sure what the program is trying to do.
-  The EEPROM handling might actually be related to the protection which
-  makes the game hang.
-  See pirates_in1_r() for code which would work around the protection,
-  but makes the game periodically hang for a couple of seconds; therefore,
-  for now I'm just patching out the protection check.
-
-- Protection is the same in Genix Family
-
------
-
-Here's some info about the dump:
-
-Name:            Pirates
-Manufacturer:    NIX
-Year:            1994
-Date Dumped:     14-07-2002 (DD-MM-YYYY)
-
-CPU:             68000, possibly at 12mhz (prototype board does have a 16mhz one)
-SOUND:           OKIM6295
-GFX:             Unknown
-
-CPU Roms at least are the same on the Prototype board (the rest of the roms probably are too)
-
------
-
-Program Roms are Scrambled (Data + Address Lines)
-P Graphic Roms (Tilemap Tiles) are Scrambled (Data + Address Lines)
-S Graphic Roms (Sprite Tiles) are Scrambled (Data + Address Lines)
-OKI Samples Rom is Scrambled (Data + Address Lines)
-
-68k interrupts (pirates)
-lev 1 : 0x64 : 0000 bf84 - vbl?
-lev 2 : 0x68 : 0000 4bc6 -
-lev 3 : 0x6c : 0000 3bda -
-lev 4 : 0x70 : 0000 3bf0 -
-lev 5 : 0x74 : 0000 3c06 -
-lev 6 : 0x78 : 0000 3c1c -
-lev 7 : 0x7c : 0000 3c32 -
-
-Inputs mapped by Stephh
-
-The game hanging is an interesting issue, the board owner has 2 copies of this game, one a prototype,
-on the final released version.  The roms on both boards are the same, however the prototype locks up
-just as it does in Mame at the moment.  The final board does not.  It would appear the prototype
-board does not have the protection hardware correctly in place
-
-
-PCB Layout (Genix Family) (by Guru)
-----------
-
-|------------------------------------------------|
-|     0.31       6116  6116             3.72     |
-|         M6295  6116  6116             4.71     |
-|                                       5.70     |
-|         6264         6116             6.69     |
-|         6264         6116                      |
-|                                                |
-|                                                |
-| 93C46       Altera  24MHz   Altera             |
-|             EPM7064         EPM7064            |
-|                                                |
-|                                                |
-|             Altera          Altera  7.34  9.35 |
-|             EPM7064         EPM7064 8.48 10.49 |
-|                                                |
-|        PAL                                     |
-|                                                |
-|        68000  1.15  62256  6264                |
-| 32MHz         2.16  62256  6264                |
-|               *                                |
-|------------------------------------------------|
-
-Notes:
-      68000 clock: 16.000MHz
-      M6295 clock: 1.33333MHz, Sample Rate: /165
-      VSync: 60Hz
-      HSync: 15.69kHz
-      *    : unknown IC (18 pin DIP, surface scratched off)
-
----*/
+/*
+ * Pirates      (c)1994 NIX  (DEC 14 1994 17:32:29) displayed in cabinet test mode
+ * Genix Family (c)1994 NIX  (MAY 10 1994 14:21:20) displayed in cabinet test mode
+ * driver by David Haywood and Nicola Salmoria
+ *
+ * TODO:
+ * - EEPROM doesn't work. I'm not sure what the program is trying to do.
+ *   The EEPROM handling might actually be related to the protection which
+ *   makes the game hang.
+ *   See pirates_in1_r() for code which would work around the protection,
+ *   but makes the game periodically hang for a couple of seconds; therefore,
+ *   for now I'm just patching out the protection check.
+ *
+ * - Protection is the same in Genix Family
+ *
+ * Here's some info about the dump:
+ *
+ * Name:            Pirates
+ * Manufacturer:    NIX
+ * Year:            1994
+ * Date Dumped:     14-07-2002 (DD-MM-YYYY)
+ *
+ * CPU:             68000, possibly at 12mhz (prototype board does have a 16mhz one)
+ * SOUND:           OKIM6295
+ * GFX:             Unknown
+ *
+ * CPU Roms at least are the same on the Prototype board (the rest of the roms probably are too)
+ *
+ * Program Roms are Scrambled (Data + Address Lines)
+ * P Graphic Roms (Tilemap Tiles) are Scrambled (Data + Address Lines)
+ * S Graphic Roms (Sprite Tiles) are Scrambled (Data + Address Lines)
+ * OKI Samples Rom is Scrambled (Data + Address Lines)
+ *
+ * 68k interrupts (pirates)
+ * lev 1 : 0x64 : 0000 bf84 - vbl?
+ * lev 2 : 0x68 : 0000 4bc6 -
+ * lev 3 : 0x6c : 0000 3bda -
+ * lev 4 : 0x70 : 0000 3bf0 -
+ * lev 5 : 0x74 : 0000 3c06 -
+ * lev 6 : 0x78 : 0000 3c1c -
+ * lev 7 : 0x7c : 0000 3c32 -
+ *
+ * Inputs mapped by Stephh
+ *
+ * The game hanging is an interesting issue, the board owner has 2 copies of this game, one a prototype,
+ * on the final released version.  The roms on both boards are the same, however the prototype locks up
+ * just as it does in Mame at the moment.  The final board does not.  It would appear the prototype
+ * board does not have the protection hardware correctly in place
+ *
+ * PCB Layout (Genix Family) (by Guru)
+ *
+ * |------------------------------------------------|
+ * |     0.31       6116  6116             3.72     |
+ * |         M6295  6116  6116             4.71     |
+ * |                                       5.70     |
+ * |         6264         6116             6.69     |
+ * |         6264         6116                      |
+ * |                                                |
+ * |                                                |
+ * | 93C46       Altera  24MHz   Altera             |
+ * |             EPM7064         EPM7064            |
+ * |                                                |
+ * |                                                |
+ * |             Altera          Altera  7.34  9.35 |
+ * |             EPM7064         EPM7064 8.48 10.49 |
+ * |                                                |
+ * |        PAL                                     |
+ * |                                                |
+ * |        68000  1.15  62256  6264                |
+ * | 32MHz         2.16  62256  6264                |
+ * |               *                                |
+ * |------------------------------------------------|
+ *
+ * Notes:
+ *       68000 clock: 16.000MHz
+ *       M6295 clock: 1.33333MHz, Sample Rate: /165
+ *       VSync: 60Hz
+ *       HSync: 15.69kHz
+ *       *    : unknown IC (18 pin DIP, surface scratched off)
+ */
 
 #include "driver.h"
 #include "machine/eeprom.h"
@@ -163,26 +155,26 @@ static ADDRESS_MAP_START( pirates_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x300000, 0x300001) AM_READ(input_port_0_word_r)
 	AM_RANGE(0x400000, 0x400001) AM_READ(pirates_in1_r)
-//  AM_RANGE(0x500000, 0x5007ff) AM_READ(MRA16_RAM)
+/* AM_RANGE(0x500000, 0x5007ff) AM_READ(MRA16_RAM) */
 	AM_RANGE(0x800000, 0x803fff) AM_READ(MRA16_RAM)
-//  AM_RANGE(0x900000, 0x903fff) AM_READ(MRA16_RAM)
+/* AM_RANGE(0x900000, 0x903fff) AM_READ(MRA16_RAM) */
 	AM_RANGE(0xa00000, 0xa00001) AM_READ(OKIM6295_status_0_lsb_r)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( pirates_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM)
-	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM) // main ram
+	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM) /* main ram */
 	AM_RANGE(0x500000, 0x5007ff) AM_WRITE(MWA16_RAM) AM_BASE(&pirates_spriteram)
-//  AM_RANGE(0x500800, 0x50080f) AM_WRITE(MWA16_RAM)
+/* AM_RANGE(0x500800, 0x50080f) AM_WRITE(MWA16_RAM) */
 	AM_RANGE(0x600000, 0x600001) AM_WRITE(pirates_out_w)
-	AM_RANGE(0x700000, 0x700001) AM_WRITE(MWA16_RAM) AM_BASE(&pirates_scroll)	// scroll reg
+	AM_RANGE(0x700000, 0x700001) AM_WRITE(MWA16_RAM) AM_BASE(&pirates_scroll)	/* scroll reg */
 	AM_RANGE(0x800000, 0x803fff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16)
-	AM_RANGE(0x900000, 0x90017f) AM_WRITE(MWA16_RAM)  // more of tilemaps ?
+	AM_RANGE(0x900000, 0x90017f) AM_WRITE(MWA16_RAM)  /* more of tilemaps ? */
 	AM_RANGE(0x900180, 0x90137f) AM_WRITE(pirates_tx_tileram_w) AM_BASE(&pirates_tx_tileram)
 	AM_RANGE(0x901380, 0x902a7f) AM_WRITE(pirates_fg_tileram_w) AM_BASE(&pirates_fg_tileram)
-//  AM_RANGE(0x902580, 0x902a7f) AM_WRITE(MWA16_RAM)  // more of tilemaps ?
+/* AM_RANGE(0x902580, 0x902a7f) AM_WRITE(MWA16_RAM)  // more of tilemaps ? */
 	AM_RANGE(0x902a80, 0x904187) AM_WRITE(pirates_bg_tileram_w) AM_BASE(&pirates_bg_tileram)
-//  AM_RANGE(0x903c80, 0x904187) AM_WRITE(MWA16_RAM)  // more of tilemaps ?
+/* AM_RANGE(0x903c80, 0x904187) AM_WRITE(MWA16_RAM)  // more of tilemaps ? */
 	AM_RANGE(0xa00000, 0xa00001) AM_WRITE(OKIM6295_data_0_lsb_w)
 ADDRESS_MAP_END
 
@@ -191,7 +183,7 @@ ADDRESS_MAP_END
 /* Input Ports */
 
 INPUT_PORTS_START( pirates )
-	PORT_START	// IN0 - 0x300000.w
+	PORT_START	/* IN0 - 0x300000.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
@@ -209,15 +201,15 @@ INPUT_PORTS_START( pirates )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_START2 )
 
-	PORT_START	// IN1 - 0x400000.w
+	PORT_START	/* IN1 - 0x400000.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME( DEF_STR( Service_Mode )) PORT_CODE(KEYCODE_F2)
-	PORT_BIT(  0x0010, IP_ACTIVE_HIGH,IPT_SPECIAL )		// EEPROM data
-	PORT_BIT(  0x0020, IP_ACTIVE_HIGH, IPT_UNKNOWN )		// seems checked in "test mode"
-	PORT_BIT(  0x0040, IP_ACTIVE_HIGH, IPT_UNKNOWN )		// seems checked in "test mode"
-	PORT_BIT(  0x0080, IP_ACTIVE_HIGH,IPT_SPECIAL )		// protection (see pirates_in1_r)
+	PORT_BIT(  0x0010, IP_ACTIVE_HIGH,IPT_SPECIAL )		/* EEPROM data */
+	PORT_BIT(  0x0020, IP_ACTIVE_HIGH, IPT_UNKNOWN )		/* seems checked in "test mode" */
+	PORT_BIT(  0x0040, IP_ACTIVE_HIGH, IPT_UNKNOWN )		/* seems checked in "test mode" */
+	PORT_BIT(  0x0080, IP_ACTIVE_HIGH,IPT_SPECIAL )		/* protection (see pirates_in1_r) */
 	/* What do these bits do ? */
 	PORT_BIT(  0x0100, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 	PORT_BIT(  0x0200, IP_ACTIVE_HIGH, IPT_UNKNOWN )
@@ -341,8 +333,9 @@ ROM_START( genix )
 	ROM_LOAD( "0.31", 0x000000, 0x080000, CRC(80d087bc) SHA1(04d1aacc273c7ffa57b48bd043d55b5b3d993f74) )
 ROM_END
 
-/* Init */
-
+/**
+ * Init
+ */
 static void pirates_decrypt_68k(void)
 {
     int rom_size;
@@ -461,7 +454,7 @@ static DRIVER_INIT( pirates )
 	pirates_decrypt_oki();
 
 	/* patch out protection check */
-	rom[0x62c0/2] = 0x6006; // beq -> bra
+	rom[0x62c0/2] = 0x6006; /* beq -> bra */
 }
 
 static READ16_HANDLER( genix_prot_r ) {	if(!offset)	return 0x0004; else	return 0x0000; }

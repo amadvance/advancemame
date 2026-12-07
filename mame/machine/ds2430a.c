@@ -1,25 +1,23 @@
 // license:BSD-3-Clause
 // copyright-holders:AJR
-/**********************************************************************
-
-    Dallas Semiconductor DS2430A 256-Bit 1-Wire EEPROM
-
-    The EEPROM is organized as 32 bytes of storage, backed by a
-    volatile scratchpad of identical size. The EEPROM itself is not
-    addressible, but may be copied to the scratchpad quickly in its
-    entirety by the "read memory" command. Copying the scratchpad to
-    EEPROM is also a bulk operation but of course takes longer.
-
-    Each DS2430A also contains a factory-lasered ROM whose contents
-    are an 8-bit device code (14h for this type), a unique 48-bit
-    serial number and an 8-bit CRC of the preceding 56 bits.
-
-    The memory commands use an 8-bit address for the EEPROM
-    scratchpad and the application register. The addresses wrap
-    continuously from 1Fh or 07h to 00h for both read and write
-    operations.
-
-**********************************************************************/
+/*
+ * Dallas Semiconductor DS2430A 256-Bit 1-Wire EEPROM
+ *
+ * The EEPROM is organized as 32 bytes of storage, backed by a
+ * volatile scratchpad of identical size. The EEPROM itself is not
+ * addressible, but may be copied to the scratchpad quickly in its
+ * entirety by the "read memory" command. Copying the scratchpad to
+ * EEPROM is also a bulk operation but of course takes longer.
+ *
+ * Each DS2430A also contains a factory-lasered ROM whose contents
+ * are an 8-bit device code (14h for this type), a unique 48-bit
+ * serial number and an 8-bit CRC of the preceding 56 bits.
+ *
+ * The memory commands use an 8-bit address for the EEPROM
+ * scratchpad and the application register. The addresses wrap
+ * continuously from 1Fh or 07h to 00h for both read and write
+ * operations.
+ */
 
 #include "driver.h"
 #include "ds2430a.h"

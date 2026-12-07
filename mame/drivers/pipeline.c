@@ -1,53 +1,50 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina
 /*
-PCB Layout
-----------
-
-|----------------------------------------------------------|
-|Z8430   ROM2.U84                          ROM3.U32        |
-|                                                          |
-|                                          ROM4.U31        |
-|YM2203  Z80                                               |
-|                                          ROM5.U30        |
-|        6116                                              |
-|                                          6116            |
-| 8255                                                     |
-|                                          6116   7.3728MHz|
-|       Y3014                                              |
-|                                                82S129.U10|
-|J       82S123.U79                                        |
-|A                                               82S129.U9 |
-|M                                                         |
-|M             6116                                        |
-|A                                               ROM6.U8   |
-|          ROM1.U77                                        |
-| VOL                                            ROM7.U7   |
-|               Z80                                        |
-| UPC1241H                                       ROM8.U6   |
-|              8255                                        |
-|                                  6116          ROM9.U5   |
-|                                                          |
-|           68705R3                6116          ROM10.U4  |
-|                                                          |
-|DSW1                              6116          ROM11.U3  |
-|                                                          |
-|    8255                          6116          ROM12.U2  |
-|                                                          |
-|DSW2                              6116          ROM13.U1  |
-|----------------------------------------------------------|
-Notes:
-      Z80 clocks (both) - 3.6864MHz [7.3728/2]
-      Z8430             - zILOG Z8430 z80 CTC Counter Timer Circuit, clock 3.6864MHz [7.3728/2] (DIP28)
-      68705R3           - Motorola MC68705R3 Microcontroller, clock 3.6864MHz [7.3728/2] (DIP40)
-      YM2203 clock      - 1.8432MHz [7.3728/4]
-      6116              - 2K x8 SRAM (DIP24)
-      8255              - NEC D8255AC-2 Programmable Peripheral Interface (DIP40)
-      VSync             - 60.0Hz
-      HSync             - 15.40kHz
-
-
-*/
+ * PCB Layout
+ *
+ * |----------------------------------------------------------|
+ * |Z8430   ROM2.U84                          ROM3.U32        |
+ * |                                                          |
+ * |                                          ROM4.U31        |
+ * |YM2203  Z80                                               |
+ * |                                          ROM5.U30        |
+ * |        6116                                              |
+ * |                                          6116            |
+ * | 8255                                                     |
+ * |                                          6116   7.3728MHz|
+ * |       Y3014                                              |
+ * |                                                82S129.U10|
+ * |J       82S123.U79                                        |
+ * |A                                               82S129.U9 |
+ * |M                                                         |
+ * |M             6116                                        |
+ * |A                                               ROM6.U8   |
+ * |          ROM1.U77                                        |
+ * | VOL                                            ROM7.U7   |
+ * |               Z80                                        |
+ * | UPC1241H                                       ROM8.U6   |
+ * |              8255                                        |
+ * |                                  6116          ROM9.U5   |
+ * |                                                          |
+ * |           68705R3                6116          ROM10.U4  |
+ * |                                                          |
+ * |DSW1                              6116          ROM11.U3  |
+ * |                                                          |
+ * |    8255                          6116          ROM12.U2  |
+ * |                                                          |
+ * |DSW2                              6116          ROM13.U1  |
+ * |----------------------------------------------------------|
+ * Notes:
+ *       Z80 clocks (both) - 3.6864MHz [7.3728/2]
+ *       Z8430             - zILOG Z8430 z80 CTC Counter Timer Circuit, clock 3.6864MHz [7.3728/2] (DIP28)
+ *       68705R3           - Motorola MC68705R3 Microcontroller, clock 3.6864MHz [7.3728/2] (DIP40)
+ *       YM2203 clock      - 1.8432MHz [7.3728/4]
+ *       6116              - 2K x8 SRAM (DIP24)
+ *       8255              - NEC D8255AC-2 Programmable Peripheral Interface (DIP40)
+ *       VSync             - 60.0Hz
+ *       HSync             - 15.40kHz
+ */
 
 #include "driver.h"
 #include "machine/z80ctc.h"
@@ -304,8 +301,8 @@ static const gfx_layout layout_8x8x3 =
 
 static const gfx_decode gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &layout_8x8x8, 0x000, 1 }, // 8bpp tiles
-	{ REGION_GFX2, 0, &layout_8x8x3, 0x100, 32 }, // 3bpp tiles
+	{ REGION_GFX1, 0, &layout_8x8x8, 0x000, 1 }, /* 8bpp tiles */
+	{ REGION_GFX2, 0, &layout_8x8x3, 0x100, 32 }, /* 3bpp tiles */
 	{ -1 }
 };
 
@@ -316,12 +313,12 @@ static void ctc0_interrupt(int state)
 
 static z80ctc_interface ctc_intf =
 {
-	1,					// clock
-	0,					// timer disables
-	ctc0_interrupt,		// interrupt handler
-	0,					// ZC/TO0 callback
-	0,					// ZC/TO1 callback
-	0,					// ZC/TO2 callback
+	1,					/* clock */
+	0,					/* timer disables */
+	ctc0_interrupt,		/* interrupt handler */
+	0,					/* ZC/TO0 callback */
+	0,					/* ZC/TO1 callback */
+	0,					/* ZC/TO2 callback */
 };
 
 static struct z80_irq_daisy_chain daisy_chain_sound[] =

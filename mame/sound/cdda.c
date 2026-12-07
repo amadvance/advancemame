@@ -1,9 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles,smf
 /*
-    CD-DA "Red Book" audio sound hardware handler
-    Relies on the actual CD logic and reading in cdrom.c.
-*/
+ * CD-DA "Red Book" audio sound hardware handler
+ * Relies on the actual CD logic and reading in cdrom.c.
+ */
 
 #include "sndintrf.h"
 #include "streams.h"
@@ -49,10 +49,6 @@ void CDDA_set_cdrom(int num, void *file)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void cdda_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -66,15 +62,15 @@ void cdda_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = cdda_set_info;			break;
 		case SNDINFO_PTR_START:							info->start = cdda_start;				break;
 		case SNDINFO_PTR_STOP:							/* nothing */							break;
 		case SNDINFO_PTR_RESET:							/* nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "CD/DA";						break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "CD Audio";					break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

@@ -1,22 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    mips3.h
-    Interface file for the portable MIPS III/IV emulator.
-    Written by Aaron Giles
-
-***************************************************************************/
+/*
+ * Interface file for the portable MIPS III/IV emulator.
+ * Written by Aaron Giles
+ */
 
 #ifndef _MIPS3_H
 #define _MIPS3_H
 
 #include "cpuintrf.h"
 
-
-/***************************************************************************
-    REGISTER ENUMERATION
-***************************************************************************/
 
 enum
 {
@@ -77,10 +70,6 @@ enum
 };
 
 
-/***************************************************************************
-    INTERRUPT CONSTANTS
-***************************************************************************/
-
 #define MIPS3_IRQ0		0		/* IRQ0 */
 #define MIPS3_IRQ1		1		/* IRQ1 */
 #define MIPS3_IRQ2		2		/* IRQ2 */
@@ -89,10 +78,6 @@ enum
 #define MIPS3_IRQ5		5		/* IRQ5 */
 
 
-/***************************************************************************
-    STRUCTURES
-***************************************************************************/
-
 struct mips3_config
 {
 	size_t		icache;							/* code cache size */
@@ -100,10 +85,6 @@ struct mips3_config
 	UINT32		system_clock;					/* system clock rate */
 };
 
-
-/***************************************************************************
-    PUBLIC FUNCTIONS
-***************************************************************************/
 
 int mips3_jit_available(void);
 void mips3_set_jit(int enable);

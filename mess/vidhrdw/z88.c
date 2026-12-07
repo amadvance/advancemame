@@ -1,12 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Kevin Thacker,Sandro Ronco
-/***************************************************************************
-
-  z88.c
-
-  Functions to emulate the video hardware of the Acorn Z88
-  
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the Acorn Z88
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -15,9 +11,7 @@
 static int frame_number = 0;
 static int flash_invert = 0;
 
-/***************************************************************************
-  Start the video hardware emulation.
-***************************************************************************/
+/* Start the video hardware emulation. */
 
 /* two colours */
 static unsigned short z88_colour_table[Z88_NUM_COLOURS] =
@@ -34,7 +28,9 @@ static unsigned char z88_palette[Z88_NUM_COLOURS * 3] =
 };
 
 
-/* Initialise the palette */
+/**
+ * Initialise the palette
+ */
 PALETTE_INIT( z88 )
 {
 	palette_set_colors(0, z88_palette, sizeof(z88_palette) / 3);
@@ -43,8 +39,9 @@ PALETTE_INIT( z88 )
 
 extern struct blink_hw blink;
 
-/* temp - change to gfxelement structure */
-
+/**
+ * Temp - change to gfxelement structure
+ */
 static void z88_vh_render_8x8(mame_bitmap *bitmap, int x, int y, int pen0, int pen1, unsigned char *pData)
 {
         int h,b;
@@ -118,10 +115,12 @@ static void z88_vh_render_line(mame_bitmap *bitmap, int x, int y,int pen)
 	plot_pixel(bitmap, x+7, y+7, pen);
 }
 
-/* convert absolute offset into correct address to get data from */
+/**
+ * Convert absolute offset into correct address to get data from
+ */
 static unsigned  char *z88_convert_address(unsigned long offset)
 {
-//        return mess_ram;
+/* return mess_ram; */
 	if (offset>(32*16384))
 	{
 		unsigned long get_offset;
@@ -149,11 +148,11 @@ VIDEO_EOF( z88 )
 
 
 
-/***************************************************************************
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this fuz88tion,
-  it will be called by the main emulation engine.
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this fuz88tion,
+ * it will be called by the main emulation engine.
+ */
 VIDEO_UPDATE( z88 )
 {
     int x,y;
@@ -214,7 +213,7 @@ VIDEO_UPDATE( z88 )
 
 					if (ch & 0x0100)
 					{
-						ch_index =ch & 0x0ff;	//(~0x0100);
+						ch_index =ch & 0x0ff;	/* (~0x0100); */
 						pCharGfx = z88_convert_address(blink.hires1);
 					}
 					else

@@ -1,20 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-    Tekunon Kougyou Beam Invader hardware
-
-***************************************************************************/
+/*
+ * Tekunon Kougyou Beam Invader hardware
+ */
 
 #include "driver.h"
 #include "includes/beaminv.h"
 
-
-/*************************************
- *
- *  Memory handlers
- *
- *************************************/
 
 WRITE8_HANDLER( beaminv_videoram_w )
 {

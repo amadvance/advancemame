@@ -1,29 +1,27 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Andrea Mazzoleni
-/*************************************************************************
-
-    Driver for Gaelco 3D games
-
-    driver by Aaron Giles
-
-**************************************************************************/
+/*
+ * Driver for Gaelco 3D games
+ *
+ * driver by Aaron Giles
+ */
 
 /*
-    Differences from MAME:
-
-    The polygons are queued with the polylgcy.c manager, as in MAME, and
-    their scanlines are rendered with OpenMP in the OSD async thread
-    (POLYFLAG_ASYNC) while the emulation continues. The rendering is waited
-    for at the same points of MAME: at VBLANK, before the polygons of the
-    next frame (gaelco3d_render), at the palette writes, as the queued
-    scanlines read the palette, and at the video update, before copying the
-    frame.
-
-    With the fast rendering (misc_render fast, or auto when the emulation
-    doesn't run at full speed) the textures are point sampled instead of
-    bilinear filtered. The mode changes only at VBLANK, after the rendering
-    of the frame has finished.
-*/
+ * Differences from MAME:
+ *
+ * The polygons are queued with the polylgcy.c manager, as in MAME, and
+ * their scanlines are rendered with OpenMP in the OSD async thread
+ * (POLYFLAG_ASYNC) while the emulation continues. The rendering is waited
+ * for at the same points of MAME: at VBLANK, before the polygons of the
+ * next frame (gaelco3d_render), at the palette writes, as the queued
+ * scanlines read the palette, and at the video update, before copying the
+ * frame.
+ *
+ * With the fast rendering (misc_render fast, or auto when the emulation
+ * doesn't run at full speed) the textures are point sampled instead of
+ * bilinear filtered. The mode changes only at VBLANK, after the rendering
+ * of the frame has finished.
+ */
 
 #include "driver.h"
 #include "gaelco3d.h"
@@ -68,12 +66,6 @@ static int lastscan;
 
 
 
-/*************************************
- *
- *  Video init
- *
- *************************************/
-
 static void gaelco3d_exit(void)
 {
 	poly_free(poly);
@@ -106,12 +98,6 @@ VIDEO_START( gaelco3d )
 
 
 
-/*************************************
- *
- *  TMS32031 floating point conversion
- *
- *************************************/
-
 typedef union int_double
 {
 	double d;
@@ -142,12 +128,6 @@ static float dsp_to_float(UINT32 val)
 	return id.f[0];
 }
 
-
-/*************************************
- *
- *  Polygon rendering
- *
- *************************************/
 
 INLINE int texture_pixel(int u, int v, UINT32 tex, UINT32 color)
 {
@@ -400,12 +380,6 @@ static void wait_for_render(const char *reason)
 
 
 
-/*************************************
- *
- *  Scene rendering
- *
- *************************************/
-
 void gaelco3d_render(void)
 {
 	wait_for_render("Gaelco3D frame");
@@ -425,12 +399,6 @@ void gaelco3d_render(void)
 }
 
 
-
-/*************************************
- *
- *  Renderer access
- *
- *************************************/
 
 WRITE32_HANDLER( gaelco3d_render_w )
 {
@@ -455,12 +423,6 @@ WRITE32_HANDLER( gaelco3d_render_w )
 }
 
 
-
-/*************************************
- *
- *  Palette access
- *
- *************************************/
 
 INLINE void update_palette_entry(offs_t offset, UINT16 data)
 {
@@ -492,12 +454,6 @@ WRITE32_HANDLER( gaelco3d_paletteram_020_w )
 }
 
 
-
-/*************************************
- *
- *  Video update
- *
- *************************************/
 
 VIDEO_UPDATE( gaelco3d )
 {

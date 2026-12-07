@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Kevin Thacker
-/*********************************************************************
-
-	oric_tap.h
-
-	Format code for Oric TAP (*.tap) files
-
-*********************************************************************/
+/*
+ * Format code for Oric TAP (*.tap) files
+ */
 
 #ifndef ORIC_TAP_H
 #define ORIC_TAP_H

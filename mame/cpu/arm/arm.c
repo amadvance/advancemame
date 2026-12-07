@@ -1,21 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/* arm.c
-
-    ARM 2/3/6 Emulation (26 bit address bus)
-
-    Todo:
-      Timing - Currently very approximated, nothing relies on proper timing so far.
-      IRQ timing not yet correct (again, nothing is affected by this so far).
-
-    Recent changes (2005):
-      Fixed software interrupts
-      Fixed various mode change bugs
-      Added preliminary co-processor support.
-
-    By Bryan McPhail (bmcphail@tendril.co.uk) and Phil Stroffolino
-
-*/
+/*
+ *  ARM 2/3/6 Emulation (26 bit address bus)
+ *
+ *  Todo:
+ *    Timing - Currently very approximated, nothing relies on proper timing so far.
+ *    IRQ timing not yet correct (again, nothing is affected by this so far).
+ *
+ *  Recent changes (2005):
+ *    Fixed software interrupts
+ *    Fixed various mode change bugs
+ *    Added preliminary co-processor support.
+ *
+ *  By Bryan McPhail (bmcphail@tendril.co.uk) and Phil Stroffolino
+ */
 
 #include "arm.h"
 #include "debugger.h"
@@ -59,7 +57,8 @@ enum
 	kNumRegisters
 };
 
-/* 16 processor registers are visible at any given time,
+/*
+ * 16 processor registers are visible at any given time,
  * banked depending on processor mode.
  */
 static const int sRegisterTable[kNumModes][16] =
@@ -276,8 +275,6 @@ static void HandleCoPro( UINT32 insn);
 static UINT32 decodeShift( UINT32 insn, UINT32 *pCarry);
 static void arm_check_irq_state(void);
 
-/***************************************************************************/
-
 INLINE void cpu_write32( int addr, UINT32 data )
 {
 	/* Unaligned writes are treated as normal writes */
@@ -324,8 +321,6 @@ INLINE void SetRegister( int rIndex, UINT32 value )
 {
 	arm.sArmRegister[sRegisterTable[MODE][rIndex]] = value;
 }
-
-/***************************************************************************/
 
 static void arm_reset(void)
 {
@@ -477,15 +472,16 @@ static void arm_check_irq_state(void)
 {
 	UINT32 pc = R15+4; /* save old pc (already incremented in pipeline) */;
 
-	/* Exception priorities (from ARM6, not specifically ARM2/3):
-
-        Reset
-        Data abort
-        FIRQ
-        IRQ
-        Prefetch abort
-        Undefined instruction
-    */
+	/*
+	 * Exception priorities (from ARM6, not specifically ARM2/3):
+	 *
+	 *  Reset
+	 *  Data abort
+	 *  FIRQ
+	 *  IRQ
+	 *  Prefetch abort
+	 *  Undefined instruction
+	 */
 
 	if (arm.pendingFiq && (pc&F_MASK)==0) {
 		R15 = eARM_MODE_FIQ;	/* Set FIQ mode so PC is saved to correct R14 bank */
@@ -546,8 +542,6 @@ static void arm_init(int index, int clock, const void *config, int (*irqcallback
 	state_save_register_item("arm", index, arm.pendingIrq);
 	state_save_register_item("arm", index, arm.pendingFiq);
 }
-
-/***************************************************************************/
 
 static void HandleBranch(  UINT32 insn )
 {
@@ -642,13 +636,13 @@ static void HandleMemSingle( UINT32 insn )
 				R15 = (READ32(rnv) & ADDRESS_MASK) | (R15 & PSR_MASK) | (R15 & MODE_MASK);
 
 				/*
-                The docs are explicit in that the bottom bits should be masked off
-                when writing to R15 in this way, however World Cup Volleyball 95 has
-                an example of an unaligned jump (bottom bits = 2) where execution
-                should definitely continue from the rounded up address.
-
-                In other cases, 4 is subracted from R15 here to account for pipelining.
-                */
+				 * The docs are explicit in that the bottom bits should be masked off
+				 * when writing to R15 in this way, however World Cup Volleyball 95 has
+				 * an example of an unaligned jump (bottom bits = 2) where execution
+				 * should definitely continue from the rounded up address.
+				 *
+				 * In other cases, 4 is subracted from R15 here to account for pipelining.
+				 */
 				if ((READ32(rnv)&3)==0)
 					R15 -= 4;
 			}
@@ -682,8 +676,10 @@ static void HandleMemSingle( UINT32 insn )
 	{
 		if (insn & INSN_SDT_U)
 		{
-			/* Writeback is applied in pipeline, before value is read from mem,
-                so writeback is effectively ignored */
+			/*
+			 * Writeback is applied in pipeline, before value is read from mem,
+			 *  so writeback is effectively ignored
+			 */
 			if (rd==rn) {
 				SetRegister(rn,GetRegister(rd));
 			}
@@ -697,8 +693,10 @@ static void HandleMemSingle( UINT32 insn )
 		}
 		else
 		{
-			/* Writeback is applied in pipeline, before value is read from mem,
-                so writeback is effectively ignored */
+			/*
+			 * Writeback is applied in pipeline, before value is read from mem,
+			 *  so writeback is effectively ignored
+			 */
 			if (rd==rn) {
 				SetRegister(rn,GetRegister(rd));
 			}
@@ -790,8 +788,10 @@ static void HandleALU( UINT32 insn )
 			if (ARM_DEBUG_CORE)
 				logerror("%08x:  Pipelined R15 (Shift %d)\n",R15,(insn&INSN_I?8:insn&0x10u?12:12));
 
-			/* Docs strongly suggest the mode bits should be included here, but it breaks Captain
-            America, as it starts doing unaligned reads */
+			/*
+			 * Docs strongly suggest the mode bits should be included here, but it breaks Captain
+			 * America, as it starts doing unaligned reads
+			 */
 			rn=(R15+8)&ADDRESS_MASK;
 		}
 		else
@@ -1037,16 +1037,17 @@ static void HandleMemBlock( UINT32 insn)
 
 			if (insn & INSN_BDT_W)
 			{
-				/* Arm docs notes: The base register can always be loaded without any problems.
-                However, don't specify writeback if the base register is being loaded -
-                you can't end up with both a written-back value and a loaded value in the base register!
-
-                However - Fighter's History does exactly that at 0x121e4 (LDMUW [R13], { R13-R15 })!
-
-                This emulator implementation skips applying writeback in this case, which is confirmed
-                correct for this situation, but that is not necessarily true for all ARM hardware
-                implementations (the results are officially undefined).
-                */
+				/*
+				 * Arm docs notes: The base register can always be loaded without any problems.
+				 * However, don't specify writeback if the base register is being loaded -
+				 * you can't end up with both a written-back value and a loaded value in the base register!
+				 *
+				 * However - Fighter's History does exactly that at 0x121e4 (LDMUW [R13], { R13-R15 })!
+				 *
+				 * This emulator implementation skips applying writeback in this case, which is confirmed
+				 * correct for this situation, but that is not necessarily true for all ARM hardware
+				 * implementations (the results are officially undefined).
+				 */
 
 				if (ARM_DEBUG_CORE && rb==15)
 					logerror("%08x:  Illegal LDRM writeback to r15\n",R15);
@@ -1077,9 +1078,11 @@ static void HandleMemBlock( UINT32 insn)
 				SetRegister(rb,GetRegister(rb)-result*4);
 			}
 
-			// If R15 is pulled from memory we defer setting it until after writeback
-			// is performed, else we may writeback to the wrong context (ie, the new
-			// context if the mode has changed as a result of the R15 read)
+			/*
+			 * If R15 is pulled from memory we defer setting it until after writeback
+			 * is performed, else we may writeback to the wrong context (ie, the new
+			 * context if the mode has changed as a result of the R15 read)
+			 */
 			if (defer)
 				SetRegister(15, deferredR15);
 
@@ -1090,13 +1093,13 @@ static void HandleMemBlock( UINT32 insn)
 	} /* Loading */
 	else
 	{
-		/* Storing
-
-            ARM docs notes: Storing a list of registers including the base register using writeback
-            will write the value of the base register before writeback to memory only if the base
-            register is the first in the list. Otherwise, the value which is used is not defined.
-
-        */
+		/*
+		 * Storing
+		 *
+		 *  ARM docs notes: Storing a list of registers including the base register using writeback
+		 *  will write the value of the base register before writeback to memory only if the base
+		 *  register is the first in the list. Otherwise, the value which is used is not defined.
+		 */
 		if (insn & (1<<eR15))
 		{
 			if (ARM_DEBUG_CORE)
@@ -1138,7 +1141,8 @@ static void HandleMemBlock( UINT32 insn)
 
 
 
-/* Decodes an Op2-style shifted-register form.  If @carry@ is non-zero the
+/**
+ * Decodes an Op2-style shifted-register form.  If @carry@ is non-zero the
  * shifter carry output will manifest itself as @*carry == 0@ for carry clear
  * and @*carry != 0@ for carry set.
  */
@@ -1149,8 +1153,10 @@ static UINT32 decodeShift( UINT32 insn, UINT32 *pCarry)
 	UINT32 t	= (insn & INSN_OP2_SHIFT_TYPE) >> INSN_OP2_SHIFT_TYPE_SHIFT;
 
 	if ((insn & INSN_OP2_RM)==0xf) {
-		/* If hardwired shift, then PC is 8 bytes ahead, else if register shift
-        is used, then 12 bytes - TODO?? */
+		/*
+		 * If hardwired shift, then PC is 8 bytes ahead, else if register shift
+		 * is used, then 12 bytes - TODO??
+		 */
 		rm+=8;
 	}
 
@@ -1160,7 +1166,7 @@ static UINT32 decodeShift( UINT32 insn, UINT32 *pCarry)
 		if (ARM_DEBUG_CORE && (insn&0x80)==0x80)
 			logerror("%08x:  RegShift ERROR (p36)\n",R15);
 
-		//see p35 for check on this
+		/* see p35 for check on this */
 		k = GetRegister(k >> 1)&0x1f;
 		if( k == 0 ) /* Register shift by 0 is a no-op */
 		{
@@ -1362,15 +1368,11 @@ static void HandleCoPro( UINT32 insn)
 	}
 }
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void arm_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + ARM_IRQ_LINE:	set_irq_line(ARM_IRQ_LINE, info->i);		break;
 		case CPUINFO_INT_INPUT_STATE + ARM_FIRQ_LINE:	set_irq_line(ARM_FIRQ_LINE, info->i);		break;
 
@@ -1410,15 +1412,11 @@ static void arm_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void arm_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(arm);					break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 2;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -1476,7 +1474,7 @@ void arm_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + ARM32_SR13:			info->i = arm.sArmRegister[eR13_SVC];	break;
 		case CPUINFO_INT_REGISTER + ARM32_SR14:			info->i = arm.sArmRegister[eR14_SVC];	break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = arm_set_info;			break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = arm_get_context;		break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = arm_set_context;		break;
@@ -1490,7 +1488,7 @@ void arm_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = arm_reg_layout;				break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = arm_win_layout;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "ARM"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Acorn Risc Machine"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.3"); break;

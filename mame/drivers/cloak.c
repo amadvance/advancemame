@@ -1,113 +1,105 @@
 // license:BSD-3-Clause
 // copyright-holders:Dan Boris, Mirko Buffoni
-/***************************************************************************
-
-    Atari Cloak & Dagger hardware
-
-    Games supported:
-        * Cloak & Dagger
-
-****************************************************************************
-
-    Master processor
-
-    IRQ: 4 IRQ's per frame at even intervals, 4th IRQ is at start of VBLANK
-
-    000-3FF    Working RAM
-    400-7FF    Playfield RAM
-    800-FFF    Communication RAM (shared with slave processor)
-
-    1000-100F  Pokey 1
-    1008 (R)   bit 7 = Start 2 players
-           bit 6 = Start 1 player
-
-    1800-180F  Pokey 2
-    1808(R)    Dipswitches
-
-    2000 (R):  Joysticks
-    2200 (R):  Player 2 joysticks (for cocktail version)
-
-    2400 (R)   bit 0: Vertical Blank
-           bit 1: Self test switch
-           bit 2: Left Coin
-           bit 3: Right Coin
-           bit 4: Cocktail mode
-           bit 5: Aux Coin
-           bit 6: Player 2 Igniter button
-           bit 7: Player 1 Igniter button
-
-    2600 (W) Custom Write (this has something to do with positioning of the display out, I ignore it)
-
-    2800-29FF: (R/W) non-volatile RAM
-    3000-30FF: (R/W) Motion RAM
-    3200-327F: (W) Color RAM, Address bit 6 becomes the 9th bit of color RAM
-
-    3800: (W) Right Coin Counter
-    3801: (W) Left Coint Counter
-    3803: (W) Cocktail Output
-    3806: (W) Start 2 LED
-    3807: (W) Start 1 LED
-
-    3A00: (W) Watchdog reset
-    3C00: (W) Reset IRQ
-    3E00: (W) bit 0: Enable NVRAM
-
-    4000 - FFFF ROM
-        4000-5FFF  136023.501
-        6000-7FFF  136023.502
-        8000-BFFF  136023.503
-        C000-FFFF  136023.504
-
-
-    Slave processor
-
-    IRQ: 1 IRQ per frame at start of VBLANK
-
-    0000-0007: Working RAM
-    0008-000A, 000C-000E: (R/W) bit 0,1,2: Store to/Read From Bit Map RAM
-
-    0008: Decrement X/Increment Y
-    0009: Decrement Y
-    000A: Decrement X
-    000B: Set bitmap X coordinate
-    000C: Increment X/Increment Y  <-- Yes this is correct
-    000D: Increment Y
-    000E: Increment X
-    000F: Set bitmap Y coordinate
-
-    0010-07FF: Working RAM
-    0800-0FFF: Communication RAM (shared with master processor)
-
-    1000 (W): Reset IRQ
-    1200 (W):  bit 0: Swap bit maps
-           bit 1: Clear bit map
-    1400 (W): Custom Write (this has something to do with positioning of the display out, I ignore it)
-
-    2000-FFFF: Program ROM
-        2000-3FFF: 136023.509
-        4000-5FFF: 136023.510
-        6000-7FFF: 136023.511
-        8000-9FFF: 136023.512
-        A000-BFFF: 136023.513
-        C000-DFFF: 136023.514
-        E000-EFFF: 136023.515
-
-
-    Motion object ROM: 136023.307,136023.308
-    Playfield ROM: 136023.306,136023.305
-
-****************************************************************************/
+/*
+ * Atari Cloak & Dagger hardware
+ *
+ * Games supported:
+ *     * Cloak & Dagger
+ *
+ * Master processor
+ *
+ * IRQ: 4 IRQ's per frame at even intervals, 4th IRQ is at start of VBLANK
+ *
+ * 000-3FF    Working RAM
+ * 400-7FF    Playfield RAM
+ * 800-FFF    Communication RAM (shared with slave processor)
+ *
+ * 1000-100F  Pokey 1
+ * 1008 (R)   bit 7 = Start 2 players
+ *        bit 6 = Start 1 player
+ *
+ * 1800-180F  Pokey 2
+ * 1808(R)    Dipswitches
+ *
+ * 2000 (R):  Joysticks
+ * 2200 (R):  Player 2 joysticks (for cocktail version)
+ *
+ * 2400 (R)   bit 0: Vertical Blank
+ *        bit 1: Self test switch
+ *        bit 2: Left Coin
+ *        bit 3: Right Coin
+ *        bit 4: Cocktail mode
+ *        bit 5: Aux Coin
+ *        bit 6: Player 2 Igniter button
+ *        bit 7: Player 1 Igniter button
+ *
+ * 2600 (W) Custom Write (this has something to do with positioning of the display out, I ignore it)
+ *
+ * 2800-29FF: (R/W) non-volatile RAM
+ * 3000-30FF: (R/W) Motion RAM
+ * 3200-327F: (W) Color RAM, Address bit 6 becomes the 9th bit of color RAM
+ *
+ * 3800: (W) Right Coin Counter
+ * 3801: (W) Left Coint Counter
+ * 3803: (W) Cocktail Output
+ * 3806: (W) Start 2 LED
+ * 3807: (W) Start 1 LED
+ *
+ * 3A00: (W) Watchdog reset
+ * 3C00: (W) Reset IRQ
+ * 3E00: (W) bit 0: Enable NVRAM
+ *
+ * 4000 - FFFF ROM
+ *     4000-5FFF  136023.501
+ *     6000-7FFF  136023.502
+ *     8000-BFFF  136023.503
+ *     C000-FFFF  136023.504
+ *
+ * Slave processor
+ *
+ * IRQ: 1 IRQ per frame at start of VBLANK
+ *
+ * 0000-0007: Working RAM
+ * 0008-000A, 000C-000E: (R/W) bit 0,1,2: Store to/Read From Bit Map RAM
+ *
+ * 0008: Decrement X/Increment Y
+ * 0009: Decrement Y
+ * 000A: Decrement X
+ * 000B: Set bitmap X coordinate
+ * 000C: Increment X/Increment Y  <-- Yes this is correct
+ * 000D: Increment Y
+ * 000E: Increment X
+ * 000F: Set bitmap Y coordinate
+ *
+ * 0010-07FF: Working RAM
+ * 0800-0FFF: Communication RAM (shared with master processor)
+ *
+ * 1000 (W): Reset IRQ
+ * 1200 (W):  bit 0: Swap bit maps
+ *        bit 1: Clear bit map
+ * 1400 (W): Custom Write (this has something to do with positioning of the display out, I ignore it)
+ *
+ * 2000-FFFF: Program ROM
+ *     2000-3FFF: 136023.509
+ *     4000-5FFF: 136023.510
+ *     6000-7FFF: 136023.511
+ *     8000-9FFF: 136023.512
+ *     A000-BFFF: 136023.513
+ *     C000-DFFF: 136023.514
+ *     E000-EFFF: 136023.515
+ *
+ * Motion object ROM: 136023.307,136023.308
+ * Playfield ROM: 136023.306,136023.305
+ */
 
 /*
-
-    TODO:
-
-    - slave com bad at startup
-    - is bitmap drawing in service mode correct?
-    - real cpu speeds
-    - custom write
-
-*/
+ * TODO:
+ *
+ * - slave com bad at startup
+ * - is bitmap drawing in service mode correct?
+ * - real cpu speeds
+ * - custom write
+ */
 
 #include "driver.h"
 #include "sound/pokey.h"
@@ -124,12 +116,6 @@ extern READ8_HANDLER( graph_processor_r );
 extern VIDEO_START( cloak );
 extern VIDEO_UPDATE( cloak );
 
-
-/*************************************
- *
- *  Output ports
- *
- *************************************/
 
 static WRITE8_HANDLER( cloak_led_w )
 {
@@ -160,18 +146,12 @@ static WRITE8_HANDLER( cloak_nvram_enable_w )
 	cloak_nvram_enabled = data & 0x01;
 }
 
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( master_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x03ff) AM_RAM
 	AM_RANGE(0x0400, 0x07ff) AM_READWRITE(MRA8_RAM, cloak_videoram_w) AM_BASE(&videoram)
 	AM_RANGE(0x0800, 0x0fff) AM_RAM AM_SHARE(1)
 	AM_RANGE(0x1000, 0x100f) AM_READWRITE(pokey1_r, pokey1_w)		/* DSW0 also */
-//  AM_RANGE(0x1008, 0x1008) AM_READ(MRA8_RAM)
+/* AM_RANGE(0x1008, 0x1008) AM_READ(MRA8_RAM) */
 	AM_RANGE(0x1800, 0x180f) AM_READWRITE(pokey2_r, pokey2_w)		/* DSW1 also */
 	AM_RANGE(0x2000, 0x2000) AM_READ(input_port_0_r)	/* IN0 */
 	AM_RANGE(0x2200, 0x2200) AM_READ(input_port_1_r)	/* IN1 */
@@ -182,7 +162,7 @@ static ADDRESS_MAP_START( master_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x3200, 0x327f) AM_WRITE(cloak_paletteram_w)
 	AM_RANGE(0x3800, 0x3801) AM_WRITE(cloak_coin_counter_w)
 	AM_RANGE(0x3803, 0x3803) AM_WRITE(cloak_flipscreen_w)
-	AM_RANGE(0x3805, 0x3805) AM_WRITENOP	// ???
+	AM_RANGE(0x3805, 0x3805) AM_WRITENOP	/* ??? */
 	AM_RANGE(0x3806, 0x3807) AM_WRITE(cloak_led_w)
 	AM_RANGE(0x3a00, 0x3a00) AM_WRITE(watchdog_reset_w)
 	AM_RANGE(0x3c00, 0x3c00) AM_WRITE(cloak_irq_reset_0_w)
@@ -190,12 +170,6 @@ static ADDRESS_MAP_START( master_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x4000, 0xffff) AM_ROM
 ADDRESS_MAP_END
 
-
-/*************************************
- *
- *  Slave CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( slave_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x0007) AM_RAM
@@ -209,12 +183,6 @@ static ADDRESS_MAP_START( slave_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
-
 INPUT_PORTS_START( cloak )
 	PORT_START	/* IN0 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICKRIGHT_DOWN ) PORT_8WAY
@@ -227,21 +195,21 @@ INPUT_PORTS_START( cloak )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_JOYSTICKLEFT_LEFT ) PORT_8WAY
 
 	PORT_START	/* IN1 */
-	PORT_BIT( 0xff, IP_ACTIVE_LOW, IPT_UNUSED )		// player 2 controls, not used
+	PORT_BIT( 0xff, IP_ACTIVE_LOW, IPT_UNUSED )		/* player 2 controls, not used */
 
 	PORT_START	/* IN2 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_VBLANK )
 	PORT_SERVICE( 0x02, IP_ACTIVE_LOW )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNUSED )		// cocktail mode switch, not used
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNUSED )		/* cocktail mode switch, not used */
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_SERVICE1 )
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNUSED )		// player 2 button 1, not used
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNUSED )		/* player 2 button 1, not used */
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON1 )
 
 	PORT_START	/* IN3 */
-	PORT_BIT( 0x2f, IP_ACTIVE_LOW, IPT_UNUSED )		// not connected
-	PORT_BIT( 0x30, IP_ACTIVE_HIGH, IPT_UNUSED )	// pulled high
+	PORT_BIT( 0x2f, IP_ACTIVE_LOW, IPT_UNUSED )		/* not connected */
+	PORT_BIT( 0x30, IP_ACTIVE_HIGH, IPT_UNUSED )	/* pulled high */
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_START2 )
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_START1 )
 
@@ -260,17 +228,11 @@ INPUT_PORTS_START( cloak )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( 1C_2C ) )
 	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_UNUSED )
-	PORT_DIPNAME( 0x40, 0x00, "Demo Freeze Mode" )	// when active, press button 1 to freeze
+	PORT_DIPNAME( 0x40, 0x00, "Demo Freeze Mode" )	/* when active, press button 1 to freeze */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( On ) )
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_UNUSED )
 INPUT_PORTS_END
-
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
 
 static const gfx_layout charlayout =
 {
@@ -302,12 +264,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
-/*************************************
- *
- *  Sound interfaces
- *
- *************************************/
-
 static struct POKEYinterface pokey_interface_1 =
 {
 	{ 0 },
@@ -319,12 +275,6 @@ static struct POKEYinterface pokey_interface_2 =
 	{ 0 },
 	input_port_4_r
 };
-
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
 
 static MACHINE_DRIVER_START( cloak )
 
@@ -365,12 +315,6 @@ static MACHINE_DRIVER_START( cloak )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 MACHINE_DRIVER_END
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( cloak )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
@@ -475,12 +419,6 @@ ROM_START( cloakgr )
 	ROM_LOAD( "136023-108.bin",      0x1000, 0x1000, CRC(4fe13d58) SHA1(b21a32b2ff5363ab35fd1438344a04deb4077dbc) )
 ROM_END
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1983, cloak,   0,     cloak, cloak, 0, ROT0, "Atari", "Cloak & Dagger (rev 5)", GAME_SUPPORTS_SAVE )
 GAME( 1983, cloaksp, cloak, cloak, cloak, 0, ROT0, "Atari", "Cloak & Dagger (Spanish)", GAME_SUPPORTS_SAVE )

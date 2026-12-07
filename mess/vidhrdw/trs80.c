@@ -1,29 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Robbbert and unknown others
-/***************************************************************************
-
-  trs80.c
-
-  Functions to emulate the video hardware of the TRS80.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the TRS80.
+ */
 #include "includes/trs80.h"
 
 #define FW  TRS80_FONT_W
 #define FH  TRS80_FONT_H
 
-/***************************************************************************
-  Statics for this module
-***************************************************************************/
 static tilemap *dblwidth_tilemap;
 static tilemap *normwidth_tilemap;
 static tilemap *current_tilemap;
 static const UINT8 *translate;
 static int color;
-
-/***************************************************************************
-  Tilemap callbacks
-***************************************************************************/
 
 static void dblwidth_gettileinfo(int memory_offset)
 {
@@ -43,9 +32,9 @@ static void normwidth_gettileinfo(int memory_offset)
 		0);									/* flags */
 }
 
-/***************************************************************************
-  Start the video hardware emulation.
-***************************************************************************/
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( trs80 )
 {
 	dblwidth_tilemap = tilemap_create(
@@ -72,16 +61,17 @@ VIDEO_START( trs80 )
 	return 0;
 }
 
-/***************************************************************************
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function,
-  it will be called by the main emulation engine.
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function,
+ * it will be called by the main emulation engine.
+ */
 VIDEO_UPDATE( trs80 )
 {
 	tilemap *new_tilemap;
 
-	/* Special translation if video RAM with only 7 bits is present
+	/*
+	 * Special translation if video RAM with only 7 bits is present
 	 * I don't know if it's entirely correct, but it's close ;-)
 	 */
 	static UINT8 translate_videoram[2][256] = {
@@ -145,10 +135,9 @@ VIDEO_UPDATE( trs80 )
 	tilemap_draw(bitmap, NULL, current_tilemap, 0, 0);
 }
 
-/***************************************************************************
-  Write to video ram
-***************************************************************************/
-
+/**
+ * Write to video ram
+ */
 WRITE8_HANDLER( trs80_videoram_w )
 {
 	if (videoram[offset] != data)

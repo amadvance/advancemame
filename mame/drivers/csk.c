@@ -1,133 +1,124 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/*****************************************************************************
-
-Champion Poker by IGS   (documented by Mirko Buffoni)
-Is this a Konami board?
----
-
-Memory Layout (refers to CSK227IT.  Others may have different addresses)
-
-ROM:        0000-efff
-RAM:        f000-ffff
-
-f950-f951:  DSW1-2
-f952-f953:  DSW3-4
-f954-f955:  DSW5-6   (6 not used, but optionally addable to board)
-
-f9c7-f9c8:  Ports 50a0 and 5081 values are written here
-f9c9-f9ca:  Ports 5082 and 5091 values are written here
-
-             0  1  2  3  4  5  6  7
-f9a7-f9ae:  xx xx xx xx xx xx xx xx     Port 50a0 bit stream
-f9af-f9b6:  xx xx xx xx xx xx xx xx     Port 5081 bit stream
-f9b7-f9be:  xx xx xx xx xx xx xx xx     Port 5082 bit stream
-f9bf-f9c6:  xx xx xx xx xx xx xx xx     Port 5091 bit stream
-            |
-            xYYYYYYY ====>  Bit 7 set = Nth bit for port is set
-                            Bit 6-0   = counts for how may frames Nth bit
-                                        has been in that state, recently.
-
-f065:       Double up type
-                0 = None
-                1 = High/Low
-                2 = Red/Black
-
-f68f:       Errorcode
-                0 = Coin Error
-                1 = Hopper Error
-                2 = Limite Max
-                3 = System Error
-                4 = Punti Error
-                5 = Hopper Vuoto
-                6 = Limite Record
-
-f69a:        Winning combination for current card set
-                 0 = Nothing
-                 1 = Coppia
-                 2 = DoppiaCoppia
-                 3 = Tris
-                 4 = Scala
-                 5 = Flush
-                 6 = FullHouse
-                 7 = Poker
-                 8 = ScalaMinima
-                 9 = Bingo
-                10 = ScalaMassima
-                11 = FiveJokers
-
-f69b:       Vblank flag.  Reset during NMI.
-
-f6a4:       MaxBet
-f6a5:       MinBet to start
-f070:       MinBet to play Fever
-
-f9a3:       CoinErrorFlag
-            0 = no problem
-            1 = coin error
-            2 = hopper error
-
-f98a:       Hopper timeout counter.  Decremented during NMI.
-
-f022:       ???
-f023:       ???
-f024:       ???
-f025:       ???
-f026:       ???
-
----
-
-I/O Ports
-
-Palette:    2000-27ff   (low byte)
-            2800-2fff   (high byte)
-VideoRAM:   7000-77ff
-ColorRAM:   7800-7fff
-DSW1-5:     4000-4004   (see input ports section below)
-InputPorts: 50a0   (unused in this game)
-            5081-5082   (Coins and Keyboard)
-            5091   (Keyboard)
-Expansion:  8000-ffff   (R)     Used to read from an expansion rom
-
-Unknown:    5080        (RW)    (possibly related to ticket/hopper)
-            5090-5091   (RW)    (possibly related to eprom counters)
-            50b0-50b1   (W)     (possibly sound related)
-            5083        (W)     (used only at reset, maybe)
-            1000-10ff   (W) ???
-            6000-67ff   (W) ???
-            6800-6fff   (W)     Expansion video layer (used with ability)
-
----
-
-Timing:
-
-Game is synchronized with VBLANK. It uses IRQ & NMI interrupts.
-During a frame, there must be 3 IRQs and 3 NMIs in order to play
-to the correct speed.
-
----
-
-Notes about palette:
-Charset is 6 bit depth (thus 64 colors of granularity)
-Colortable is made up of 2 entries of 64 bytes for each palette,
-splitted, and colorinfo is stored to form the following word:
-
-xBBBBBGGGGGRRRRR    (Bit 15 is never used)
-
-The game uses 8 palettes, located at the following addresses:
-
-Palette1:   54CD (low), 5509 (high), len = 60   (colorentry: 1-63)
-Palette2:   5545 (low), 5581 (high), len = 60   (colorentry: 1-63)
-Palette3:   55BD (low), 55F9 (high), len = 60   (colorentry: 1-63)
-Palette4:   5635 (low), 5671 (high), len = 60   (colorentry: 1-63)
-Palette5:   56AD (low), 56DD (high), len = 48   (colorentry: 1-47)
-Palette6:   570D (low), 5749 (high), len = 60   (colorentry: 1-63)
-Palette7:   5785 (low), 57C1 (high), len = 60   (colorentry: 1-63)
-Palette8:   57FD (low), 582D (high), len = 48   (colorentry: 1-47)
-
-Palette3*:  585D (low), 5899 (high), len = 60   (used alternatively with pal3)
-
-*****************************************************************************/
+/*
+ * Champion Poker by IGS   (documented by Mirko Buffoni)
+ * Is this a Konami board?
+ *
+ * Memory Layout (refers to CSK227IT.  Others may have different addresses)
+ *
+ * ROM:        0000-efff
+ * RAM:        f000-ffff
+ *
+ * f950-f951:  DSW1-2
+ * f952-f953:  DSW3-4
+ * f954-f955:  DSW5-6   (6 not used, but optionally addable to board)
+ *
+ * f9c7-f9c8:  Ports 50a0 and 5081 values are written here
+ * f9c9-f9ca:  Ports 5082 and 5091 values are written here
+ *
+ *              0  1  2  3  4  5  6  7
+ * f9a7-f9ae:  xx xx xx xx xx xx xx xx     Port 50a0 bit stream
+ * f9af-f9b6:  xx xx xx xx xx xx xx xx     Port 5081 bit stream
+ * f9b7-f9be:  xx xx xx xx xx xx xx xx     Port 5082 bit stream
+ * f9bf-f9c6:  xx xx xx xx xx xx xx xx     Port 5091 bit stream
+ *             |
+ *             xYYYYYYY ====>  Bit 7 set = Nth bit for port is set
+ *                             Bit 6-0   = counts for how may frames Nth bit
+ *                                         has been in that state, recently.
+ *
+ * f065:       Double up type
+ *                 0 = None
+ *                 1 = High/Low
+ *                 2 = Red/Black
+ *
+ * f68f:       Errorcode
+ *                 0 = Coin Error
+ *                 1 = Hopper Error
+ *                 2 = Limite Max
+ *                 3 = System Error
+ *                 4 = Punti Error
+ *                 5 = Hopper Vuoto
+ *                 6 = Limite Record
+ *
+ * f69a:        Winning combination for current card set
+ *                  0 = Nothing
+ *                  1 = Coppia
+ *                  2 = DoppiaCoppia
+ *                  3 = Tris
+ *                  4 = Scala
+ *                  5 = Flush
+ *                  6 = FullHouse
+ *                  7 = Poker
+ *                  8 = ScalaMinima
+ *                  9 = Bingo
+ *                 10 = ScalaMassima
+ *                 11 = FiveJokers
+ *
+ * f69b:       Vblank flag.  Reset during NMI.
+ *
+ * f6a4:       MaxBet
+ * f6a5:       MinBet to start
+ * f070:       MinBet to play Fever
+ *
+ * f9a3:       CoinErrorFlag
+ *             0 = no problem
+ *             1 = coin error
+ *             2 = hopper error
+ *
+ * f98a:       Hopper timeout counter.  Decremented during NMI.
+ *
+ * f022:       ???
+ * f023:       ???
+ * f024:       ???
+ * f025:       ???
+ * f026:       ???
+ *
+ * I/O Ports
+ *
+ * Palette:    2000-27ff   (low byte)
+ *             2800-2fff   (high byte)
+ * VideoRAM:   7000-77ff
+ * ColorRAM:   7800-7fff
+ * DSW1-5:     4000-4004   (see input ports section below)
+ * InputPorts: 50a0   (unused in this game)
+ *             5081-5082   (Coins and Keyboard)
+ *             5091   (Keyboard)
+ * Expansion:  8000-ffff   (R)     Used to read from an expansion rom
+ *
+ * Unknown:    5080        (RW)    (possibly related to ticket/hopper)
+ *             5090-5091   (RW)    (possibly related to eprom counters)
+ *             50b0-50b1   (W)     (possibly sound related)
+ *             5083        (W)     (used only at reset, maybe)
+ *             1000-10ff   (W) ???
+ *             6000-67ff   (W) ???
+ *             6800-6fff   (W)     Expansion video layer (used with ability)
+ *
+ * Timing:
+ *
+ * Game is synchronized with VBLANK. It uses IRQ & NMI interrupts.
+ * During a frame, there must be 3 IRQs and 3 NMIs in order to play
+ * to the correct speed.
+ *
+ * Notes about palette:
+ * Charset is 6 bit depth (thus 64 colors of granularity)
+ * Colortable is made up of 2 entries of 64 bytes for each palette,
+ * splitted, and colorinfo is stored to form the following word:
+ *
+ * xBBBBBGGGGGRRRRR    (Bit 15 is never used)
+ *
+ * The game uses 8 palettes, located at the following addresses:
+ *
+ * Palette1:   54CD (low), 5509 (high), len = 60   (colorentry: 1-63)
+ * Palette2:   5545 (low), 5581 (high), len = 60   (colorentry: 1-63)
+ * Palette3:   55BD (low), 55F9 (high), len = 60   (colorentry: 1-63)
+ * Palette4:   5635 (low), 5671 (high), len = 60   (colorentry: 1-63)
+ * Palette5:   56AD (low), 56DD (high), len = 48   (colorentry: 1-47)
+ * Palette6:   570D (low), 5749 (high), len = 60   (colorentry: 1-63)
+ * Palette7:   5785 (low), 57C1 (high), len = 60   (colorentry: 1-63)
+ * Palette8:   57FD (low), 582D (high), len = 48   (colorentry: 1-47)
+ *
+ * Palette3*:  585D (low), 5899 (high), len = 60   (used alternatively with pal3)
+ */
 
 
 #include "driver.h"
@@ -580,7 +571,7 @@ static const gfx_decode gfxdecodeinfo[] =
 static MACHINE_DRIVER_START( csk227it )
 
 	/* basic machine hardware */
-	MDRV_CPU_ADD_TAG("main",Z80, 3579545)//(4000000?)
+	MDRV_CPU_ADD_TAG("main",Z80, 3579545) /* (4000000?) */
 	MDRV_CPU_PROGRAM_MAP(map,0)
 	MDRV_CPU_IO_MAP(csk227_map,0)
 	MDRV_CPU_VBLANK_INT(cska_interrupt,6)
@@ -611,8 +602,7 @@ static MACHINE_DRIVER_START( csk234it )
 	MDRV_CPU_IO_MAP(csk234_map,0)
 	MACHINE_DRIVER_END
 
-/*  ROM Regions definition
- */
+/* ROM Regions definition */
 
 ROM_START( csk227it )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
@@ -650,9 +640,9 @@ ROM_START( csk234it )
 	ROM_LOAD( "7.234",   0x0000, 0x10000, CRC(ae6dd4ad) SHA1(4772d5c150d64d1ef3b68e16214f594eea0b3c1b) )
 ROM_END
 
-/*  Decode a simple PAL encryption
+/**
+ * Decode a simple PAL encryption
  */
-
 static void init_cska(void)
 {
 	int A;

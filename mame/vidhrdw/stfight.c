@@ -1,16 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Mark McDougall
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
-// Real stuff
+/* Real stuff */
 unsigned char *stfight_text_char_ram;
 unsigned char *stfight_text_attr_ram;
 unsigned char *stfight_vh_latch_ram;
@@ -19,26 +15,23 @@ unsigned char *stfight_sprite_ram;
 static tilemap *fg_tilemap,*bg_tilemap,*tx_tilemap;
 static int stfight_sprite_base = 0;
 
-/*
-        Graphics ROM Format
-        ===================
-
-        Each tile is 8x8 pixels
-        Each composite tile is 2x2 tiles, 16x16 pixels
-        Each screen is 32x32 composite tiles, 64x64 tiles, 256x256 pixels
-        Each layer is a 4-plane bitmap 8x16 screens, 2048x4096 pixels
-
-        There are 4x256=1024 composite tiles defined for each layer
-
-        Each layer is mapped using 2 bytes/composite tile
-        - one byte for the tile
-        - one byte for the tile bank, attribute
-            - b7,b5     tile bank (0-3)
-
-        Each pixel is 4 bits = 16 colours.
-
+/**
+ * Graphics ROM Format
+ *
+ * Each tile is 8x8 pixels
+ * Each composite tile is 2x2 tiles, 16x16 pixels
+ * Each screen is 32x32 composite tiles, 64x64 tiles, 256x256 pixels
+ * Each layer is a 4-plane bitmap 8x16 screens, 2048x4096 pixels
+ *
+ * There are 4x256=1024 composite tiles defined for each layer
+ *
+ * Each layer is mapped using 2 bytes/composite tile
+ * - one byte for the tile
+ * - one byte for the tile bank, attribute
+ *     - b7,b5     tile bank (0-3)
+ *
+ * Each pixel is 4 bits = 16 colours.
  */
-
 PALETTE_INIT( stfight )
 {
 	int i;
@@ -82,12 +75,6 @@ PALETTE_INIT( stfight )
 	}
 	color_prom += 256;
 }
-
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
 
 static UINT32 fg_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
@@ -146,12 +133,9 @@ static void get_tx_tile_info(int tile_index)
 }
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( stfight )
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info,bg_scan,TILEMAP_OPAQUE,     16,16,128,256);
@@ -169,12 +153,6 @@ VIDEO_START( stfight )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( stfight_text_char_w )
 {
@@ -243,12 +221,6 @@ WRITE8_HANDLER( stfight_vh_latch_w )
 	}
 }
 
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
-
 static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	int offs,sx,sy;
@@ -264,11 +236,13 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 		sy = stfight_sprite_ram[offs+2];
 		sx = stfight_sprite_ram[offs+3];
 
-		// non-active sprites have zero y coordinate value
+		/* non-active sprites have zero y coordinate value */
 		if( sy > 0 )
 		{
-			// sprites which wrap onto/off the screen have
-			// a sign extension bit in the sprite attribute
+			/*
+			 * sprites which wrap onto/off the screen have
+			 * a sign extension bit in the sprite attribute
+			 */
 			if( sx >= 0xf0 )
 			{
 				if (attr & 0x80)

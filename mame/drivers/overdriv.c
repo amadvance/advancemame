@@ -1,24 +1,22 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Over Drive (GX789) (c) 1990 Konami
-
-driver by Nicola Salmoria
-
-Notes:
-- Missing road (two unemulated K053250)
-- Visible area and relative placement of sprites and tiles is most likely wrong.
-- Test mode doesn't work well with 3 IRQ5 per frame, the ROM check doens't work
-  and the coin A setting isn't shown. It's OK with 1 IRQ5 per frame.
-- Some flickering sprites, this might be an interrupt/timing issue
-- The screen is cluttered with sprites which aren't supposed to be visible,
-  increasing the coordinate mask in K053247_sprites_draw() from 0x3ff to 0xfff
-  fixes this but breaks other games (e.g. Vendetta).
-- The "Continue?" sprites are not visible until you press start
-- priorities
-
-***************************************************************************/
+/*
+ * Over Drive (GX789) (c) 1990 Konami
+ *
+ * driver by Nicola Salmoria
+ *
+ * Notes:
+ * - Missing road (two unemulated K053250)
+ * - Visible area and relative placement of sprites and tiles is most likely wrong.
+ * - Test mode doesn't work well with 3 IRQ5 per frame, the ROM check doens't work
+ *   and the coin A setting isn't shown. It's OK with 1 IRQ5 per frame.
+ * - Some flickering sprites, this might be an interrupt/timing issue
+ * - The screen is cluttered with sprites which aren't supposed to be visible,
+ *   increasing the coordinate mask in K053247_sprites_draw() from 0x3ff to 0xfff
+ *   fixes this but breaks other games (e.g. Vendetta).
+ * - The "Continue?" sprites are not visible until you press start
+ * - priorities
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -78,12 +76,6 @@ static WRITE16_HANDLER( K051316_ctrl_1_msb_w )
 		K051316_ctrl_1_w(offset,data >> 8);
 }
 
-
-/***************************************************************************
-
-  EEPROM
-
-***************************************************************************/
 
 static UINT8 default_eeprom[128] =
 {
@@ -294,24 +286,24 @@ static ADDRESS_MAP_START( overdriv_readmem2, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x080000, 0x083fff) AM_READ(MRA16_RAM)
 AM_RANGE(0x0c0000, 0x0c1fff) AM_READ(MRA16_RAM)
-AM_RANGE(0x100000, 0x10000f) AM_READ(MRA16_NOP)	// K053250 #0
-AM_RANGE(0x108000, 0x10800f) AM_READ(MRA16_NOP)	// K053250 #1
+AM_RANGE(0x100000, 0x10000f) AM_READ(MRA16_NOP)	/* K053250 #0 */
+AM_RANGE(0x108000, 0x10800f) AM_READ(MRA16_NOP)	/* K053250 #1 */
 	AM_RANGE(0x118000, 0x118fff) AM_READ(K053247_word_r)
 	AM_RANGE(0x120000, 0x120001) AM_READ(K053246_word_r)
 	AM_RANGE(0x128000, 0x128001) AM_READ(cpuB_ctrl_r)
 	AM_RANGE(0x200000, 0x203fff) AM_READ(sharedram_r)
 AM_RANGE(0x208000, 0x20bfff) AM_READ(MRA16_RAM)
 
-AM_RANGE(0x218000, 0x219fff) AM_READ(MRA16_NOP)	// K053250 #0 gfx ROM read (LSB)
-AM_RANGE(0x220000, 0x221fff) AM_READ(MRA16_NOP)	// K053250 #1 gfx ROM read (LSB)
+AM_RANGE(0x218000, 0x219fff) AM_READ(MRA16_NOP)	/* K053250 #0 gfx ROM read (LSB) */
+AM_RANGE(0x220000, 0x221fff) AM_READ(MRA16_NOP)	/* K053250 #1 gfx ROM read (LSB) */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( overdriv_writemem2, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM)
 	AM_RANGE(0x080000, 0x083fff) AM_WRITE(MWA16_RAM)	/* work RAM */
 AM_RANGE(0x0c0000, 0x0c1fff) AM_WRITE(MWA16_RAM)
-AM_RANGE(0x100000, 0x10000f) AM_WRITE(MWA16_NOP)	// K053250 #0
-AM_RANGE(0x108000, 0x10800f) AM_WRITE(MWA16_NOP)	// K053250 #1
+AM_RANGE(0x100000, 0x10000f) AM_WRITE(MWA16_NOP)	/* K053250 #0 */
+AM_RANGE(0x108000, 0x10800f) AM_WRITE(MWA16_NOP)	/* K053250 #1 */
 	AM_RANGE(0x118000, 0x118fff) AM_WRITE(K053247_word_w)
 	AM_RANGE(0x128000, 0x128001) AM_WRITE(cpuB_ctrl_w)	/* enable K053247 ROM reading, plus something else */
 	AM_RANGE(0x130000, 0x130007) AM_WRITE(K053246_word_w)
@@ -358,7 +350,7 @@ INPUT_PORTS_START( overdriv )
 	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME( DEF_STR( Service_Mode )) PORT_CODE(KEYCODE_F2)
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_SPECIAL )	// ?
+	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* ? */
 
 	PORT_START
 	PORT_BIT( 0xff, 0x80, IPT_DIAL ) PORT_SENSITIVITY(100) PORT_KEYDELTA(50) PORT_RESET
@@ -446,12 +438,6 @@ static MACHINE_DRIVER_START( overdriv )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( overdriv )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )

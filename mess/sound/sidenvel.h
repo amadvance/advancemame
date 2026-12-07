@@ -1,8 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner
-//
-// /home/ms/source/sidplay/libsidplay/emu/RCS/envelope.h,v
-//
+/*
+ * /home/ms/source/sidplay/libsidplay/emu/RCS/envelope.h,v
+ */
 
 #ifndef ENVELOPE_H
 #define ENVELOPE_H
@@ -12,8 +12,8 @@ extern void enveEmuInit(UINT32 updateFreq, bool measuredValues);
 void enveEmuResetOperator(sidOperator* pVoice);
 
 
-extern ptr2sidUwordFunc enveModeTable[];   // -> envelope.cpp
-extern const UINT8 masterVolumeLevels[16];  // -> envelope.cpp
+extern ptr2sidUwordFunc enveModeTable[];   /* -> envelope.cpp */
+extern const UINT8 masterVolumeLevels[16];  /* -> envelope.cpp */
 
 static const UINT8 ENVE_STARTATTACK = 0;
 static const UINT8 ENVE_STARTRELEASE = 2;

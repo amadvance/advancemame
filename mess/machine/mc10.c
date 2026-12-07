@@ -1,13 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, Dirk Best
-/******************************************************************************
- MC-10
-
-  TODO
-	RS232
-	Printer
-	Disk
- *****************************************************************************/
+/*
+ * MC-10
+ *
+ *  TODO
+ *    RS232
+ *    Printer
+ *    Disk
+ */
 
 #include "driver.h"
 #include "vidhrdw/m6847.h"
@@ -49,12 +49,13 @@ void mc10_init_machine(void)
 
 READ8_HANDLER ( mc10_bfff_r )
 {
-	/*   BIT 0 KEYBOARD ROW 1
-	 *   BIT 1 KEYBOARD ROW 2
-	 *   BIT 2 KEYBOARD ROW 3
-	 *   BIT 3 KEYBOARD ROW 4
-	 *   BIT 4 KEYBOARD ROW 5
-	 *   BIT 5 KEYBOARD ROW 6
+	/*
+	 * BIT 0 KEYBOARD ROW 1
+	 * BIT 1 KEYBOARD ROW 2
+	 * BIT 2 KEYBOARD ROW 3
+	 * BIT 3 KEYBOARD ROW 4
+	 * BIT 4 KEYBOARD ROW 5
+	 * BIT 5 KEYBOARD ROW 6
 	 */
 
 	int val = 0x40;
@@ -82,21 +83,23 @@ READ8_HANDLER ( mc10_port1_r )
 
 WRITE8_HANDLER ( mc10_port1_w )
 {
-	/*   BIT 0  KEYBOARD COLUMN 1 STROBE
-	 *   BIT 1  KEYBOARD COLUMN 2 STROBE
-	 *   BIT 2  KEYBOARD COLUMN 3 STROBE
-	 *   BIT 3  KEYBOARD COLUMN 4 STROBE
-	 *   BIT 4  KEYBOARD COLUMN 5 STROBE
-	 *   BIT 5  KEYBOARD COLUMN 6 STROBE
-	 *   BIT 6  KEYBOARD COLUMN 7 STROBE
-	 *   BIT 7  KEYBOARD COLUMN 8 STROBE
+	/*
+	 * BIT 0  KEYBOARD COLUMN 1 STROBE
+	 * BIT 1  KEYBOARD COLUMN 2 STROBE
+	 * BIT 2  KEYBOARD COLUMN 3 STROBE
+	 * BIT 3  KEYBOARD COLUMN 4 STROBE
+	 * BIT 4  KEYBOARD COLUMN 5 STROBE
+	 * BIT 5  KEYBOARD COLUMN 6 STROBE
+	 * BIT 6  KEYBOARD COLUMN 7 STROBE
+	 * BIT 7  KEYBOARD COLUMN 8 STROBE
 	 */
 	mc10_keyboard_strobe = data;
 }
 
 READ8_HANDLER ( mc10_port2_r )
 {
-	/*   BIT 1 KEYBOARD SHIFT/CONTROL KEYS INPUT
+	/*
+	 * BIT 1 KEYBOARD SHIFT/CONTROL KEYS INPUT
 	 * ! BIT 2 PRINTER OTS INPUT
 	 * ! BIT 3 RS232 INPUT DATA
 	 *   BIT 4 CASSETTE TAPE INPUT
@@ -118,17 +121,12 @@ WRITE8_HANDLER ( mc10_port2_w )
 {
 	mess_image *img = image_from_devtype_and_index(IO_CASSETTE, 0);
 
-	/*   BIT 0 PRINTER OUTFUT & CASS OUTPUT
-	 */
+	/* BIT 0 PRINTER OUTFUT & CASS OUTPUT */
 
 	cassette_output(img, (data & 0x01) ? +1.0 : -1.0);
 }
 
 
-
-/* --------------------------------------------------
- * Video hardware
- * -------------------------------------------------- */
 
 static ATTR_CONST UINT8 mc10_get_attributes(UINT8 c)
 {
@@ -187,12 +185,13 @@ VIDEO_START( mc10 )
 
 WRITE8_HANDLER ( mc10_bfff_w )
 {
-	/*   BIT 2 GM2 6847 CONTROL & INT/EXT CONTROL
-	 *   BIT 3 GM1 6847 CONTROL
-	 *   BIT 4 GM0 6847 CONTROL
-	 *   BIT 5 A/G 684? CONTROL
-	 *   BIT 6 CSS 6847 CONTROL
-	 *   BIT 7 SOUND OUTPUT BIT
+	/*
+	 * BIT 2 GM2 6847 CONTROL & INT/EXT CONTROL
+	 * BIT 3 GM1 6847 CONTROL
+	 * BIT 4 GM0 6847 CONTROL
+	 * BIT 5 A/G 684? CONTROL
+	 * BIT 6 CSS 6847 CONTROL
+	 * BIT 7 SOUND OUTPUT BIT
 	 */
 	mc10_bfff = data;
 	DAC_data_w(0, data & 0x80);

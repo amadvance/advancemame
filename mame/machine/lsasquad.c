@@ -8,12 +8,6 @@
 int lsasquad_invertcoin;
 
 
-/***************************************************************************
-
- main <-> sound CPU communication
-
-***************************************************************************/
-
 static int sound_nmi_enable,pending_nmi,sound_pending,sound_cmd,sound_result;
 
 static void nmi_callback(int param)
@@ -85,13 +79,11 @@ READ8_HANDLER( daikaiju_sound_status_r )
 }
 
 
-/***************************************************************************
-
- LSA Squad 68705 protection interface
-
- The following is ENTIRELY GUESSWORK!!!
-
-***************************************************************************/
+/*
+ * LSA Squad 68705 protection interface
+ *
+ * The following is ENTIRELY GUESSWORK!!!
+ */
 
 static unsigned char from_main,from_mcu;
 static int mcu_sent = 0,main_sent = 0;
@@ -116,12 +108,12 @@ WRITE8_HANDLER( lsasquad_68705_ddrA_w )
 
 
 /*
- *  Port B connections:
+ * Port B connections:
  *
- *  all bits are logical 1 when read (+5V pullup)
+ * all bits are logical 1 when read (+5V pullup)
  *
- *  1   W  when 1->0, enables latch which brings the command from main CPU (read from port A)
- *  2   W  when 0->1, copies port A to the latch for the main CPU
+ * 1   W  when 1->0, enables latch which brings the command from main CPU (read from port A)
+ * 2   W  when 0->1, copies port A to the latch for the main CPU
  */
 
 static unsigned char portB_in,portB_out,ddrB;
@@ -191,7 +183,7 @@ READ8_HANDLER( daikaiju_mcu_status_r )
 	if (!mcu_sent)
 		res |= 0x02;
 	
-	//res^=mame_rand()&3;
+	/* res^=mame_rand()&3; */
 	res |=((sound_pending & 0x02)^2)<<3; /* inverted flag */
 	sound_pending &= ~0x02;
 	return res;

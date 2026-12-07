@@ -1,17 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:hap, Tim Lindner
-/*****************************************************************************
+/*
+ * tms70tb.c (function table)
+ * Portable TMS7000 emulator (Texas Instruments 7000)
  *
- *	 tms70tb.c (function table)
- *	 Portable TMS7000 emulator (Texas Instruments 7000)
- *
- *	 Copyright (c) 2001 tim lindner, all rights reserved.
- *
- *****************************************************************************/
+ * Copyright (c) 2001 tim lindner, all rights reserved.
+ */
 
 static void (*opfn[0x100])(void) = {
-/*	        0xX0,   0xX1,     0xX2,    0xX3,    0xX4,    0xX5,    0xX6,    0xX7,
-			0xX8,   0xX9,     0xXA,    0xXB,    0xXC,    0xXD,    0xXE,    0xXF   */
+/*
+ * 0xX0,   0xX1,     0xX2,    0xX3,    0xX4,    0xX5,    0xX6,    0xX7,
+ * 0xX8,   0xX9,     0xXA,    0xXB,    0xXC,    0xXD,    0xXE,    0xXF
+ */
 
 /* 0x0X */  nop,     idle,    illegal, illegal, illegal, eint,    dint,    setc,
             pop_st,  stsp,    rets,    reti,    illegal, ldsp,    push_st, illegal,
@@ -63,8 +63,10 @@ static void (*opfn[0x100])(void) = {
 };
 
 static void (*opfn_exl[0x100])(void) = {
-/*	        0xX0,   0xX1,     0xX2,    0xX3,    0xX4,    0xX5,    0xX6,    0xX7,
-			0xX8,   0xX9,     0xXA,    0xXB,    0xXC,    0xXD,    0xXE,    0xXF   */
+/*
+ * 0xX0,   0xX1,     0xX2,    0xX3,    0xX4,    0xX5,    0xX6,    0xX7,
+ * 0xX8,   0xX9,     0xXA,    0xXB,    0xXC,    0xXD,    0xXE,    0xXF
+ */
 
 /* 0x0X */  nop,     idle,    illegal, illegal, illegal, eint,    dint,    setc,
             pop_st,  stsp,    rets,    reti,    illegal, ldsp,    push_st, illegal,

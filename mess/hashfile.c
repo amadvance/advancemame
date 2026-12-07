@@ -1,24 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-	hashfile.c
-
-	Code for parsing hash info (*.hsi) files
-
-*********************************************************************/
+/*
+ * Code for parsing hash info (*.hsi) files
+ */
 
 #include "hashfile.h"
 #include "pool.h"
 #include <inttypes.h>
 #include <xml.h>
 
-
-/***************************************************************************
-
-	Type definitions
-
-***************************************************************************/
 
 struct _hash_file
 {
@@ -60,12 +50,6 @@ struct hash_parse_state
 };
 
 
-
-/***************************************************************************
-
-	Functions
-
-***************************************************************************/
 
 static void parse_error(struct hash_parse_state *state, const char *fmt, ...)
 {
@@ -139,7 +123,7 @@ static void start_handler(void *data, const char *tagname, const char **attribut
 	case POS_MAIN:
 		if (!strcmp(tagname, "hash"))
 		{
-			// we are now examining a hash tag
+			/* we are now examining a hash tag */
 			name = NULL;
 			memset(hash_string, 0, sizeof(hash_string));
 			all_functions = 0;
@@ -337,8 +321,6 @@ done:
 }
 
 
-
-/* ----------------------------------------------------------------------- */
 
 static void preload_use_proc(hash_file *hashfile, void *param, struct hash_info *hi)
 {

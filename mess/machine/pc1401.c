@@ -8,17 +8,19 @@
 
 /* C-CE while reset, program will not be destroyed! */
 
-/* error codes
-1 syntax error
-2 calculation error
-3 illegal function argument
-4 too large a line number
-5 next without for
-  return without gosub
-6 memory overflow
-7 print using error
-8 i/o device error
-9 other errors*/
+/*
+ * error codes
+ * 1 syntax error
+ * 2 calculation error
+ * 3 illegal function argument
+ * 4 too large a line number
+ * 5 next without for
+ *   return without gosub
+ * 6 memory overflow
+ * 7 print using error
+ * 8 i/o device error
+ * 9 other errors
+ */
 
 static UINT8 outa,outb;
 UINT8 pc1401_portc;
@@ -165,7 +167,9 @@ bool pc1401_reset(void)
 	return KEY_RESET;
 }
 
-/* currently enough to save the external ram */
+/**
+ * Currently enough to save the external ram
+ */
 NVRAM_HANDLER( pc1401 )
 {
 	UINT8 *ram=memory_region(REGION_CPU1)+0x2000,

@@ -1,26 +1,24 @@
 // license:BSD-3-Clause
 // copyright-holders:Steve Ellenoff
-/*****************************************************************************
+/*
+ *  arm7dasm.c
+ *  Portable ARM7TDMI Core Emulator - Disassembler
  *
- *   arm7dasm.c
- *   Portable ARM7TDMI Core Emulator - Disassembler
+ *  Copyright (c) 2004 Steve Ellenoff, all rights reserved.
  *
- *   Copyright (c) 2004 Steve Ellenoff, all rights reserved.
+ * This work is based on:
+ * #1) 'Atmel Corporation ARM7TDMI (Thumb) Datasheet - January 1999'
+ * #2) Arm 2/3/6 emulator By Bryan McPhail (bmcphail@tendril.co.uk) and Phil Stroffolino (MAME CORE 0.76)
+ */
+/*
+ * Notes:
  *
- *  This work is based on:
- *  #1) 'Atmel Corporation ARM7TDMI (Thumb) Datasheet - January 1999'
- *  #2) Arm 2/3/6 emulator By Bryan McPhail (bmcphail@tendril.co.uk) and Phil Stroffolino (MAME CORE 0.76)
- *
- *****************************************************************************/
-/******************************************************************************
- *  Notes:
- *
- *  Because Co-Processor functions are highly specialized to the actual co-proc
- *  implementation being used, I've setup callback handlers to allow for custom
- *  dasm display of the co-proc functions so that the implementation specific
- *  commands/interpretation can be used. If not used, the default handlers which
- *  implement the ARM7TDMI guideline format is used
- ******************************************************************************/
+ * Because Co-Processor functions are highly specialized to the actual co-proc
+ * implementation being used, I've setup callback handlers to allow for custom
+ * dasm display of the co-proc functions so that the implementation specific
+ * commands/interpretation can be used. If not used, the default handlers which
+ * implement the ARM7TDMI guideline format is used
+ */
 
 #include "arm7core.h"
 
@@ -38,7 +36,7 @@ static char *DasmCoProc_RT( char *pBuf, UINT32 opcode, char *pConditionCode, cha
 {
 	/* co processor register transfer */
 	/* xxxx 1110 oooL nnnn dddd cccc ppp1 mmmm */
-	if( opcode&0x00100000 )		//Bit 20 = Load or Store
+	if( opcode&0x00100000 )		/* Bit 20 = Load or Store */
 	{
 		pBuf += sprintf( pBuf, "MRC" );
 	}
@@ -58,23 +56,23 @@ static char *DasmCoProc_DT( char *pBuf, UINT32 opcode, char *pConditionCode, cha
 {
 	/* co processor data transfer */
 	/* xxxx 111P UNWL nnnn dddd pppp oooooooo */
-	//todo: test this on valid instructions
+	/* todo: test this on valid instructions */
 
-	pBuf += sprintf(pBuf, "%s%s",(opcode&0x00100000)?"LDC":"STC",pConditionCode);	//Bit 20 = 1 for Load, 0 for Store
-	//Long Operation
+	pBuf += sprintf(pBuf, "%s%s",(opcode&0x00100000)?"LDC":"STC",pConditionCode);	/* Bit 20 = 1 for Load, 0 for Store */
+	/* Long Operation */
 	if(opcode & 0x400000)	pBuf += sprintf(pBuf, "L");
 	pBuf = WritePadding( pBuf, pBuf0 );
 
-	//P# & CD #
+	/* P# & CD # */
 	pBuf += sprintf(pBuf, "p%d, c%d, ",(opcode>>8)&0x0f,(opcode>>12)&0x0f);
 
-	//Base Register (Rn)
-	pBuf += sprintf(pBuf, "[R%d%s",(opcode>>16)&0x0f,(opcode&0x1000000)?"":"]");	//If Bit 24 = 1, Pre-increment, otherwise, Post increment so close brace
+	/* Base Register (Rn) */
+	pBuf += sprintf(pBuf, "[R%d%s",(opcode>>16)&0x0f,(opcode&0x1000000)?"":"]");	/* If Bit 24 = 1, Pre-increment, otherwise, Post increment so close brace */
 
-	//immediate value ( 8 bit value is << 2 according to manual )
+	/* immediate value ( 8 bit value is << 2 according to manual ) */
 	if(opcode & 0xff)	pBuf += sprintf(pBuf, ",%s#$%x",(opcode&0x800000)?"":"-",(opcode & 0xff)<<2);
 
-	//Pre-Inc brace & Write back
+	/* Pre-Inc brace & Write back */
 	pBuf += sprintf(pBuf, "%s%s",(opcode&0x1000000)?"]":"",(opcode&0x200000)?"{!}":"");
 	return pBuf;
 }
@@ -86,7 +84,7 @@ static char *DasmCoProc_DO( char *pBuf, UINT32 opcode, char *pConditionCode, cha
 	pBuf += sprintf( pBuf, "CDP" );
 	pBuf += sprintf( pBuf, "%s", pConditionCode );
 	pBuf = WritePadding( pBuf, pBuf0 );
-	//p#,CPOpc,cd,cn,cm
+	/* p#,CPOpc,cd,cn,cm */
 	pBuf += sprintf( pBuf, "p%d, %d, c%d, c%d, c%d",
 		(opcode>>8)&0xf, (opcode>>20)&0xf, (opcode>>12)&0xf, (opcode>>16)&0xf, opcode&0xf );
 	if((opcode>>5)&7) pBuf += sprintf( pBuf, ", %d",(opcode>>5)&7);
@@ -124,7 +122,7 @@ static char *WriteDataProcessingOperand( char *pBuf, UINT32 opcode, int printOp0
 	if (printOp2)
 		pBuf += sprintf(pBuf,"R%d ", (opcode>>0)&0xf);
 
-	//SJE: ignore if LSL#0 for register shift
+	/* SJE: ignore if LSL#0 for register shift */
 	if( ((opcode&0x2000000) == 0) && (((opcode>>4) & 0xff)==0) )
 		return pBuf;
 
@@ -153,11 +151,11 @@ static char *WriteRegisterOperand1( char *pBuf, UINT32 opcode )
 		", R%d", /* Operand 1 register, Operand 2 register, shift type */
 		(opcode>> 0)&0xf);
 
-	//check for LSL 0
+	/* check for LSL 0 */
 	if( (((opcode>>5)&3)==0) && (((opcode>>7)&0xf)==0) )
 		return pBuf;
 	else
-	//Add rotation type
+	/* Add rotation type */
 		pBuf += sprintf(pBuf," %s ",pRegOp[(opcode>>5)&3]);
 
 	if( opcode&0x10 ) /* Shift amount specified in bottom bits of RS */
@@ -209,62 +207,62 @@ void arm7_disasm( char *pBuf, UINT32 pc, UINT32 opcode )
 	pConditionCode= pConditionCodeTable[opcode>>28];
 	pBuf0 = pBuf;
 
-	if( (opcode&0x0ffffff0)==0x012fff10 ) { //bits 27-4 == 000100101111111111110001
+	if( (opcode&0x0ffffff0)==0x012fff10 ) { /* bits 27-4 == 000100101111111111110001 */
 		/* Branch and Exchange (BX) */
 		pBuf += sprintf( pBuf, "B");
 		pBuf += sprintf( pBuf, "%sX", pConditionCode );
 		pBuf = WritePadding( pBuf, pBuf0 );
 		pBuf += sprintf( pBuf, "R%d",(opcode&0xf));
 	}
-	else if( (opcode&0x0e000000)==0 && (opcode&0x80) && (opcode&0x10) )	//bits 27-25 == 000, bit 7=1, bit 4=1
+	else if( (opcode&0x0e000000)==0 && (opcode&0x80) && (opcode&0x10) )	/* bits 27-25 == 000, bit 7=1, bit 4=1 */
 	{
 		/* multiply or swap or half word data transfer */
 
-		if(opcode&0x60) {	//bits = 6-5 != 00
+		if(opcode&0x60) {	/* bits = 6-5 != 00 */
 		/* half word data transfer */
-			pBuf += sprintf(pBuf, "%s%s",(opcode&0x00100000)?"LDR":"STR",pConditionCode);	//Bit 20 = 1 for Load, 0 for Store
+			pBuf += sprintf(pBuf, "%s%s",(opcode&0x00100000)?"LDR":"STR",pConditionCode);	/* Bit 20 = 1 for Load, 0 for Store */
 
-			//Signed? (if not, always unsigned half word)
+			/* Signed? (if not, always unsigned half word) */
 			if(opcode&0x40)
-				pBuf += sprintf(pBuf, "%s",(opcode&0x20)?"SH":"SB");	//Bit 5 = 1 for Half Word, 0 for Byte
+				pBuf += sprintf(pBuf, "%s",(opcode&0x20)?"SH":"SB");	/* Bit 5 = 1 for Half Word, 0 for Byte */
 			else
 				pBuf += sprintf(pBuf, "H");
 
 			pBuf = WritePadding( pBuf, pBuf0 );
 
-			//Dest Register
+			/* Dest Register */
 			pBuf += sprintf(pBuf, "R%d, ",(opcode>>12)&0x0f);
-			//Base Register
-			pBuf += sprintf(pBuf, "[R%d%s",(opcode>>16)&0x0f,(opcode&0x1000000)?"":"]");	//If Bit 24 = 1, Pre-increment, otherwise, Post increment so close brace
+			/* Base Register */
+			pBuf += sprintf(pBuf, "[R%d%s",(opcode>>16)&0x0f,(opcode&0x1000000)?"":"]");	/* If Bit 24 = 1, Pre-increment, otherwise, Post increment so close brace */
 
-			//Immediate or Register Offset?
-			if(opcode&0x400000) {			//Bit 22 - 1 = immediate, 0 = register
-				//immediate         ( imm. value in high nibble (bits 8-11) and lo nibble (bit 0-3) )
+			/* Immediate or Register Offset? */
+			if(opcode&0x400000) {			/* Bit 22 - 1 = immediate, 0 = register */
+				/* immediate         ( imm. value in high nibble (bits 8-11) and lo nibble (bit 0-3) ) */
 				pBuf += sprintf(pBuf, ",%s#$%x",(opcode&0x800000)?"":"-",( (((opcode>>8)&0x0f)<<4) | (opcode&0x0f)));
 			}
 			else {
-				//register
+				/* register */
 				pBuf += sprintf(pBuf, ",%sR%d",(opcode&0x800000)?"":"-",(opcode & 0x0f));
 			}
 
-			//Pre-Inc brace & Write back
+			/* Pre-Inc brace & Write back */
 			pBuf += sprintf(pBuf, "%s%s",(opcode&0x1000000)?"]":"",(opcode&0x200000)?"{!}":"");
 		}
 		else {
-			if(opcode&0x01000000) {		//bit 24 = 1
+			if(opcode&0x01000000) {		/* bit 24 = 1 */
 			/* swap */
-			//todo: Test on valid instructions
+			/* todo: Test on valid instructions */
 				/* xxxx 0001 0B00 nnnn dddd 0000 1001 mmmm */
 				pBuf += sprintf( pBuf, "SWP" );
-				pBuf += sprintf( pBuf, "%s%s", pConditionCode, (opcode & 0x400000)?"B":"" );	//Bit 22 = Byte/Word selection
-				//Rd, Rm, [Rn]
+				pBuf += sprintf( pBuf, "%s%s", pConditionCode, (opcode & 0x400000)?"B":"" );	/* Bit 22 = Byte/Word selection */
+				/* Rd, Rm, [Rn] */
 				pBuf += sprintf( pBuf, "R%d, R%d, [R%d]",
 								(opcode>>12)&0xf, opcode&0xf, (opcode>>16)&0xf );
 			}
 			else {
 				/* multiply or multiply long */
 
-				if( opcode&0x800000 )	//Bit 23 = 1 for Multiply Long
+				if( opcode&0x800000 )	/* Bit 23 = 1 for Multiply Long */
 				{
 					/* Multiply Long */
 					/* xxxx0001 UAShhhhllllnnnn1001mmmm */
@@ -293,7 +291,7 @@ void arm7_disasm( char *pBuf, UINT32 pc, UINT32 opcode )
 					}
 					pBuf = WritePadding( pBuf, pBuf0 );
 
-					//Format is RLo,RHi,Rm,Rs
+					/* Format is RLo,RHi,Rm,Rs */
 					pBuf += sprintf( pBuf,
 						"R%d, R%d, R%d, R%d",
 						(opcode>>12)&0xf,
@@ -337,26 +335,26 @@ void arm7_disasm( char *pBuf, UINT32 pc, UINT32 opcode )
 			}
 		}
 	}
-	else if( (opcode&0x0c000000)==0 )		//bits 27-26 == 00 - This check can only exist properly after Multiplication check above
+	else if( (opcode&0x0c000000)==0 )		/* bits 27-26 == 00 - This check can only exist properly after Multiplication check above */
 	{
 
 		/* Data Processing OR PSR Transfer */
 
-		//SJE: check for MRS & MSR ( S bit must be clear, and bit 24,23 = 10 )
+		/* SJE: check for MRS & MSR ( S bit must be clear, and bit 24,23 = 10 ) */
 		if( ((opcode&0x00100000)==0) && ((opcode&0x01800000)==0x01000000) ) {
 			char strpsr[6];
 			sprintf(strpsr, "%s",(opcode&0x400000)?"SPSR":"CPSR");
 
-			//MSR ( bit 21 set )
+			/* MSR ( bit 21 set ) */
 			if( (opcode&0x00200000) ) {
 				pBuf += sprintf(pBuf, "MSR%s",pConditionCode );
-				//Flag Bits Only? (Bit 16 Clear)
+				/* Flag Bits Only? (Bit 16 Clear) */
 				if( (opcode&0x10000)==0)	pBuf += sprintf(pBuf, "F");
 				pBuf = WritePadding( pBuf, pBuf0 );
 				pBuf += sprintf(pBuf, "%s,",strpsr);
 				WriteDataProcessingOperand(pBuf, opcode, (opcode&0x02000000)?1:0, 0, 1);
 			}
-			//MRS ( bit 21 clear )
+			/* MRS ( bit 21 clear ) */
 			else {
 				pBuf += sprintf(pBuf, "MRS%s",pConditionCode );
 				pBuf = WritePadding( pBuf, pBuf0 );
@@ -374,8 +372,10 @@ void arm7_disasm( char *pBuf, UINT32 pc, UINT32 opcode )
 				pOperation[op],
 				pConditionCode );
 
-			//SJE: corrected S-Bit bug here
-			//if( (opcode&0x01000000) )
+			/*
+			 * SJE: corrected S-Bit bug here
+			 * if( (opcode&0x01000000) )
+			 */
 			if( (opcode&0x0100000) )
 			{
 				*pBuf++ = 'S';
@@ -409,7 +409,7 @@ void arm7_disasm( char *pBuf, UINT32 pc, UINT32 opcode )
 			}
 		}
 	}
-	else if( (opcode&0x0c000000)==0x04000000 )		//bits 27-26 == 01
+	else if( (opcode&0x0c000000)==0x04000000 )		/* bits 27-26 == 01 */
 	{
 		UINT32 rn = 0;
 		UINT32 rnv = 0;
@@ -452,7 +452,7 @@ void arm7_disasm( char *pBuf, UINT32 pc, UINT32 opcode )
 		pBuf += sprintf( pBuf, "R%d, [R%d",
 			(opcode>>12)&0xf, (opcode>>16)&0xf );
 
-		//grab value of pc if used as base register
+		/* grab value of pc if used as base register */
 		rn = (opcode>>16)&0xf;
 		if(rn==15) rnv = pc+8;
 
@@ -467,7 +467,7 @@ void arm7_disasm( char *pBuf, UINT32 pc, UINT32 opcode )
 		{
 			/* immediate form */
 			pBuf += sprintf( pBuf, "%s",(opcode&0x01000000)?"":"]" );
-			//hide zero offsets
+			/* hide zero offsets */
 			if(opcode&0xfff) {
 				if( opcode&0x00800000 )
 				{
@@ -481,11 +481,11 @@ void arm7_disasm( char *pBuf, UINT32 pc, UINT32 opcode )
 				}
 			}
 			pBuf += sprintf( pBuf, "%s",(opcode&0x01000000)?"]":"" );
-			//show where the read will occur if we found a value
+			/* show where the read will occur if we found a value */
 			if(rnv) pBuf += sprintf( pBuf, " (%x)",rnv);
 		}
 	}
-	else if( (opcode&0x0e000000) == 0x08000000 )		//bits 27-25 == 100
+	else if( (opcode&0x0e000000) == 0x08000000 )		/* bits 27-25 == 100 */
 	{
 		/* xxxx100P USWLnnnn llllllll llllllll */
 		/* Block Data Transfer */
@@ -544,7 +544,7 @@ void arm7_disasm( char *pBuf, UINT32 pc, UINT32 opcode )
 		pBuf--;
 		pBuf += sprintf( pBuf, " }");
 	}
-	else if( (opcode&0x0e000000)==0x0a000000 )		//bits 27-25 == 101
+	else if( (opcode&0x0e000000)==0x0a000000 )		/* bits 27-25 == 101 */
 	{
 		/* branch instruction */
 		/* xxxx101L oooooooo oooooooo oooooooo */
@@ -563,7 +563,7 @@ void arm7_disasm( char *pBuf, UINT32 pc, UINT32 opcode )
 
 		pBuf = WriteBranchAddress( pBuf, pc, opcode );
 	}
-	else if( (opcode&0x0e000000)==0x0c000000 )		//bits 27-25 == 110
+	else if( (opcode&0x0e000000)==0x0c000000 )		/* bits 27-25 == 110 */
 	{
 		/* co processor data transfer */
 		if(arm7_dasm_cop_dt_callback)
@@ -571,11 +571,11 @@ void arm7_disasm( char *pBuf, UINT32 pc, UINT32 opcode )
 		else
 			DasmCoProc_DT(pBuf,opcode,(char*)pConditionCode,(char*)pBuf0);
 	}
-	else if( (opcode&0x0f000000)==0x0e000000 )		//bits 27-24 == 1110
+	else if( (opcode&0x0f000000)==0x0e000000 )		/* bits 27-24 == 1110 */
 	{
 		/* co processor data operation or register transfer */
 
-		//Register Transfer
+		/* Register Transfer */
 		if(opcode&0x10)
 		{
 			if(arm7_dasm_cop_rt_callback)
@@ -583,7 +583,7 @@ void arm7_disasm( char *pBuf, UINT32 pc, UINT32 opcode )
 			else
 				DasmCoProc_RT(pBuf,opcode,(char*)pConditionCode,(char*)pBuf0);
 		}
-		//Data Op
+		/* Data Op */
 		else
 		{
 			if(arm7_dasm_cop_do_callback)
@@ -592,7 +592,7 @@ void arm7_disasm( char *pBuf, UINT32 pc, UINT32 opcode )
 				DasmCoProc_DO(pBuf,opcode,(char*)pConditionCode,(char*)pBuf0);
 		}
 	}
-	else if( (opcode&0x0f000000) == 0x0f000000 )	//bits 27-24 == 1111
+	else if( (opcode&0x0f000000) == 0x0f000000 )	/* bits 27-24 == 1111 */
 	{
 		/* Software Interrupt */
 		pBuf += sprintf( pBuf, "SWI%s $%x",
@@ -609,9 +609,9 @@ void thumb_disasm( char *pBuf, UINT32 pc, UINT16 opcode )
 {
 	const char *pBuf0;
 
-//      UINT32 readword;
+/* UINT32 readword; */
 		UINT32 addr;
-		UINT32 rm, rn, rs, rd, op2, imm;//, rrs;
+		UINT32 rm, rn, rs, rd, op2, imm; /* , rrs; */
 		INT32 offs;
 
 	pBuf0 = pBuf;
@@ -697,7 +697,7 @@ void thumb_disasm( char *pBuf, UINT32 pc, UINT16 opcode )
 				{
 					rn = ( opcode & THUMB_INSN_IMM_RD ) >> THUMB_INSN_IMM_RD_SHIFT;
 					op2 = ( opcode & THUMB_INSN_IMM );
-					pBuf += sprintf( pBuf, "SUB R%d, %02x", rn, op2 ); // fixed, rd -> rn
+					pBuf += sprintf( pBuf, "SUB R%d, %02x", rn, op2 ); /* fixed, rd -> rn */
 				}
 				else /* ADD Rd, #Offset8 */
 				{

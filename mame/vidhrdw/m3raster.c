@@ -44,7 +44,7 @@ static void draw_triangle_tex1555(VERTEX v1, VERTEX v2, VERTEX v3)
 			v = scans->scanline[y - scans->sy].p[2];
 
 			for(x = x1; x <= x2; x++) {
-//              UINT16 pix;
+/* UINT16 pix; */
 				int iu, iv;
 
 				UINT32 iz = z >> 16;
@@ -102,7 +102,7 @@ static void draw_triangle_tex1555(VERTEX v1, VERTEX v2, VERTEX v3)
 						fg = (((ug[0] * v_sub0) >> 16) + ((ug[1] * v_sub1) >> 16));
 						fb = (((ub[0] * v_sub0) >> 16) + ((ub[1] * v_sub1) >> 16));
 
-						// apply intensity
+						/* apply intensity */
 						fr = (fr * polygon_intensity) >> 8;
 						fg = (fg * polygon_intensity) >> 8;
 						fb = (fb * polygon_intensity) >> 8;
@@ -168,7 +168,7 @@ static void draw_triangle_tex1555_trans(VERTEX v1, VERTEX v2, VERTEX v3)
 			v = scans->scanline[y - scans->sy].p[2];
 
 			for(x = x1; x <= x2; x++) {
-//              UINT16 pix;
+/* UINT16 pix; */
 				int iu, iv;
 
 				UINT32 iz = z >> 16;
@@ -228,7 +228,7 @@ static void draw_triangle_tex1555_trans(VERTEX v1, VERTEX v2, VERTEX v3)
 						fg = (((ug[0] * v_sub0) >> 16) + ((ug[1] * v_sub1) >> 16));
 						fb = (((ub[0] * v_sub0) >> 16) + ((ub[1] * v_sub1) >> 16));
 
-						// apply intensity
+						/* apply intensity */
 						fr = (fr * polygon_intensity) >> 8;
 						fg = (fg * polygon_intensity) >> 8;
 						fb = (fb * polygon_intensity) >> 8;
@@ -300,7 +300,7 @@ static void draw_triangle_tex1555_alpha(VERTEX v1, VERTEX v2, VERTEX v3)
 			v = scans->scanline[y - scans->sy].p[2];
 
 			for(x = x1; x <= x2; x++) {
-	//          UINT16 pix;
+	/* UINT16 pix; */
 				int iu, iv;
 
 				UINT32 iz = z >> 16;
@@ -366,7 +366,7 @@ static void draw_triangle_tex1555_alpha(VERTEX v1, VERTEX v2, VERTEX v3)
 						fb = (((ub[0] * v_sub0) >> 16) + ((ub[1] * v_sub1) >> 16));
 						fa = (((ua[0] * v_sub0) >> 16) + ((ua[1] * v_sub1) >> 16));
 
-						// apply intensity
+						/* apply intensity */
 						fr = (fr * polygon_intensity) >> 8;
 						fg = (fg * polygon_intensity) >> 8;
 						fb = (fb * polygon_intensity) >> 8;
@@ -495,7 +495,7 @@ static void draw_triangle_tex4444(VERTEX v1, VERTEX v2, VERTEX v3)
 						fg = (((ug[0] * v_sub0) >> 16) + ((ug[1] * v_sub1) >> 16));
 						fb = (((ub[0] * v_sub0) >> 16) + ((ub[1] * v_sub1) >> 16));
 
-						// apply intensity
+						/* apply intensity */
 						fr = (fr * polygon_intensity) >> 8;
 						fg = (fg * polygon_intensity) >> 8;
 						fb = (fb * polygon_intensity) >> 8;
@@ -585,7 +585,7 @@ static void draw_triangle_tex4444_alpha(VERTEX v1, VERTEX v2, VERTEX v3)
 						int iv2 = texture_v_table[((v2 >> texture_coord_shift) + 1) & texture_height_mask];
 						UINT32 sr[4], sg[4], sb[4], sa[4];
 						UINT32 ur[2], ug[2], ub[2], ua[4];
-						UINT32 pr, pg, pb;//, br, bg, bb;
+						UINT32 pr, pg, pb; /* , br, bg, bb; */
 						UINT32 fr, fg, fb, fa;
 						UINT16 pix0 = texture_ram[texture_page][(texture_y+iv) * 2048 + (texture_x+iu)];
 						UINT16 pix1 = texture_ram[texture_page][(texture_y+iv) * 2048 + (texture_x+iu2)];
@@ -627,7 +627,7 @@ static void draw_triangle_tex4444_alpha(VERTEX v1, VERTEX v2, VERTEX v3)
 						fb = ((ub[0] * v_sub0) + (ub[1] * v_sub1)) >> 16;
 						fa = ((ua[0] * v_sub0) + (ua[1] * v_sub1)) >> 16;
 
-						// apply intensity
+						/* apply intensity */
 						fr = (fr * polygon_intensity) >> 8;
 						fg = (fg * polygon_intensity) >> 8;
 						fb = (fb * polygon_intensity) >> 8;
@@ -703,7 +703,7 @@ static void draw_triangle_color(VERTEX v1, VERTEX v2, VERTEX v3, UINT16 color)
 					fg = color & 0x03e0;
 					fb = color & 0x001f;
 
-					// apply intensity
+					/* apply intensity */
 					fr = (fr * polygon_intensity) >> 8;
 					fg = (fg * polygon_intensity) >> 8;
 					fb = (fb * polygon_intensity) >> 8;
@@ -760,7 +760,7 @@ static void draw_triangle_color_trans(VERTEX v1, VERTEX v2, VERTEX v3, UINT16 co
 					fg = color & 0x03e0;
 					fb = color & 0x001f;
 
-					// apply intensity
+					/* apply intensity */
 					fr = (fr * polygon_intensity) >> 8;
 					fg = (fg * polygon_intensity) >> 8;
 					fb = (fb * polygon_intensity) >> 8;

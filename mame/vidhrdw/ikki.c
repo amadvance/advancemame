@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Uki
-/******************************************************************************
-
-Ikki (c) 1985 Sun Electronics
-
-Video hardware driver by Uki
-
-    20/Jun/2001 -
-
-******************************************************************************/
+/*
+ * Ikki (c) 1985 Sun Electronics
+ *
+ * Video hardware driver by Uki
+ *
+ *     20/Jun/2001 -
+ */
 
 #include "driver.h"
 

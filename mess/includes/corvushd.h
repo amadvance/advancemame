@@ -1,22 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Brett Wyer, Raphael Nabet
 /*
- *
- *	corvus_hd.h
- *
- *  Implementation of the Corvus Systems Flat Cable Hard Disk
- *	controller
- *
+ * Implementation of the Corvus Systems Flat Cable Hard Disk
+ * controller
  */
 
 #ifndef CORVUS_HD_H
 #define CORVUS_HD_H
 
-//
-// Controller Commands
-//
+/* Controller Commands */
 
-// Read/Write Commands
+/* Read/Write Commands */
 
 #define READ_SECTOR_256			0x02
 #define WRITE_SECTOR_256		0x03
@@ -27,7 +21,7 @@
 #define WRITE_CHUNK_256			0x23
 #define WRITE_CHUNK_512			0x33
 
-// Semaphore Commands
+/* Semaphore Commands */
 
 #define SEMAPHORE_LOCK_CODE		0x0b
 #define SEMAPHORE_LOCK_MOD			0x01
@@ -38,7 +32,7 @@
 #define SEMAPHORE_STATUS_CODE	0x1a
 #define SEMAPHORE_STATUS_MOD		0x41
 
-// Pipe Commands
+/* Pipe Commands */
 
 #define PIPE_READ_CODE			0x1a
 #define PIPE_READ_MOD				0x20
@@ -55,7 +49,7 @@
 #define PIPE_OPEN_READ_CODE		0x1b
 #define PIPE_OPEN_READ_MOD			0xc0
 
-// Active User Table Commands
+/* Active User Table Commands */
 
 #define ADDACTIVE_CODE			0x34
 #define ADDACTIVE_MOD				0x03
@@ -70,7 +64,7 @@
 #define READTEMPBLOCK			0xc4
 #define WRITETEMPBLOCK			0xb4
 
-// Miscellaneous Commands
+/* Miscellaneous Commands */
 
 #define BOOT					0x14
 #define READ_BOOT_BLOCK			0x44
@@ -79,11 +73,11 @@
 #define PARK_HEADS_OMNI			0x80
 #define ECHO					0xf4
 
-// Put drive in Prep Mode
+/* Put drive in Prep Mode */
 
 #define PREP_MODE_SELECT		0x11
 
-// Prep Mode Commands
+/* Prep Mode Commands */
 
 #define PREP_RESET_DRIVE		0x00
 #define PREP_FORMAT_DRIVE		0x01
@@ -92,11 +86,9 @@
 #define PREP_READ_FIRMWARE		0x32
 #define PREP_WRITE_FIRMWARE		0x33
 
-//
-// Controller Status Codes
-//
+/* Controller Status Codes */
 
-// Disk status codes
+/* Disk status codes */
 
 #define STAT_SUCCESS			0x00
 
@@ -131,20 +123,20 @@
 #define STAT_PLO_ERROR			0x1c
 #define STAT_RW_UNSAFE			0x1d
 
-// Disk status modifiers (added to status code)
+/* Disk status modifiers (added to status code) */
 
 #define STAT_RECOVERABLE_ERR	0x20
 #define STAT_VERIFY_ERR			0x40
 #define STAT_FATAL_ERR			0x80
 
-// Semaphore status codes
+/* Semaphore status codes */
 
 #define SEM_PRIOR_STATE_NOT_SET	0x00
 #define SEM_PRIOR_STATE_SET		0x80
 #define SEM_TABLE_FULL			0xfd
 #define SEM_DISK_ERROR			0xfe
 
-// Pipe Status codes
+/* Pipe Status codes */
 
 #define PIPE_REQ_SUCCESSFUL		0x00
 #define PIPE_EMPTY_PIPE_READ	0x08
@@ -156,7 +148,7 @@
 #define PIPE_ILLEGAL_COMMAND	0x0e
 #define PIPE_AREA_NOT_INIT		0x0f
 
-// Pipe State codes
+/* Pipe State codes */
 
 #define PIPE_OPEN_WRITE_EMPTY	0x01
 #define PIPE_OPEN_READ_EMPTY	0x02
@@ -164,14 +156,12 @@
 #define PIPE_OPEN_WRITE_FULL	0x81
 #define PIPE_OPEN_READ_FULL		0x82
 
-// Status Register Bits
+/* Status Register Bits */
 
-#define CONTROLLER_BUSY			0x80	// Set = Busy, Clear = Ready
-#define CONTROLLER_DIRECTION	0x40	// Set = Controller->Host, Clear = Host->Controller
+#define CONTROLLER_BUSY			0x80	/* Set = Busy, Clear = Ready */
+#define CONTROLLER_DIRECTION	0x40	/* Set = Controller->Host, Clear = Host->Controller */
 
-//
-// Prototypes
-//
+/* Prototypes */
 UINT8 corvus_hdc_init( void );
 READ8_HANDLER ( corvus_hdc_status_r );
 READ8_HANDLER ( corvus_hdc_data_r );

@@ -1,29 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    sound.h
-
-    Core sound interface functions and definitions.
-
-***************************************************************************/
+/*
+ * Core sound interface functions and definitions.
+ */
 
 #ifndef __SOUND_H__
 #define __SOUND_H__
 
 
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
-
 #define MAX_ROUTES		(16)			/* maximum number of streams of any chip */
 #define ALL_OUTPUTS 	(-1)			/* special value indicating all outputs for the current chip */
 
 
-
-/***************************************************************************
-    TYPE DEFINITIONS
-***************************************************************************/
 
 /* Sound route for the machine driver */
 typedef struct _sound_route sound_route;
@@ -57,10 +45,6 @@ struct _speaker_config
 };
 
 
-
-/***************************************************************************
-    FUNCTION PROTOTYPES
-***************************************************************************/
 
 /* core interfaces */
 int sound_init(void);

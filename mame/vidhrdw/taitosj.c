@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -39,72 +35,67 @@ static UINT8 spriteon[32]; /* 1 if sprite is active */
 static int playfield_enable_mask[3] = { 0x10, 0x20, 0x40 };
 
 
-/***************************************************************************
-
-  I call the three planes with the conventional names "front", "middle" and
-  "back", because that's their default order, but they can be arranged,
-  together with the sprites, in any order. The priority is selected by
-  register 0xd300, which works as follow:
-
-  bits 0-3 go to A4-A7 of a 256x4 PROM
-  bit 4 selects D0/D1 or D2/D3 of the PROM
-  bit 5-7 n.c.
-  A0-A3 of the PROM is fed with a mask of the inactive planes
-  (i.e. all-zero) in the order sprites-front-middle-back
-  the 2-bit code which comes out from the PROM selects the plane
-  to display.
-
-  Here is a dump of one of these PROMs; on the right is the resulting order
-  (s = sprites f = front m = middle b = back). Note that, in theory, the
-  PROM could encode some really funky priority schemes which couldn't be
-  reconducted to the simple layer order given here. Luckily, none of the
-  games seem to do that. Actually, all of them seem to use the same PROM,
-  with the exception of Wild Western.
-
-                                                        d300 pri    d300 pri
-  00: 08 09 08 0A 00 05 00 0F 08 09 08 0A 00 05 00 0F |  00  sfmb    10  msfb
-  10: 08 09 08 0B 00 0D 00 0F 08 09 08 0A 00 05 00 0F |  01  sfbm    11  msbf
-  20: 08 0A 08 0A 04 05 00 0F 08 0A 08 0A 04 05 00 0F |  02  smfb    12  mfsb
-  30: 08 0A 08 0A 04 07 0C 0F 08 0A 08 0A 04 05 00 0F |  03  smbf    13  mfbs
-  40: 08 0B 08 0B 0C 0F 0C 0F 08 09 08 0A 00 05 00 0F |  04  sbfm    14  mbsf
-  50: 08 0B 08 0B 0C 0F 0C 0F 08 0A 08 0A 04 05 00 0F |  05  sbmf    15  mbfs
-  60: 0D 0D 0C 0E 0D 0D 0C 0F 01 05 00 0A 01 05 00 0F |  06  fsmb    16  bsfm
-  70: 0D 0D 0C 0F 0D 0D 0C 0F 01 09 00 0A 01 05 00 0F |  07  fsbm    17  bsmf
-  80: 0D 0D 0E 0E 0D 0D 0C 0F 05 05 02 0A 05 05 00 0F |  08  fmsb    18  bfsm
-  90: 0D 0D 0E 0E 0D 0D 0F 0F 05 05 0A 0A 05 05 00 0F |  09  fmbs    19  bfms
-  A0: 0D 0D 0F 0F 0D 0D 0F 0F 09 09 08 0A 01 05 00 0F |  0A  fbsm    1A  bmsf
-  B0: 0D 0D 0F 0F 0D 0D 0F 0F 09 09 0A 0A 05 05 00 0F |  0B  fbms    1B  bmfs
-  C0: 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F |  0C   -      1C   -
-  D0: 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F |  0D   -      1D   -
-  E0: 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F |  0E   -      1E   -
-  F0: 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F |  0F   -      1F   -
-
-***************************************************************************/
+/*
+ * I call the three planes with the conventional names "front", "middle" and
+ * "back", because that's their default order, but they can be arranged,
+ * together with the sprites, in any order. The priority is selected by
+ * register 0xd300, which works as follow:
+ *
+ * bits 0-3 go to A4-A7 of a 256x4 PROM
+ * bit 4 selects D0/D1 or D2/D3 of the PROM
+ * bit 5-7 n.c.
+ * A0-A3 of the PROM is fed with a mask of the inactive planes
+ * (i.e. all-zero) in the order sprites-front-middle-back
+ * the 2-bit code which comes out from the PROM selects the plane
+ * to display.
+ *
+ * Here is a dump of one of these PROMs; on the right is the resulting order
+ * (s = sprites f = front m = middle b = back). Note that, in theory, the
+ * PROM could encode some really funky priority schemes which couldn't be
+ * reconducted to the simple layer order given here. Luckily, none of the
+ * games seem to do that. Actually, all of them seem to use the same PROM,
+ * with the exception of Wild Western.
+ *
+ *                                                       d300 pri    d300 pri
+ * 00: 08 09 08 0A 00 05 00 0F 08 09 08 0A 00 05 00 0F |  00  sfmb    10  msfb
+ * 10: 08 09 08 0B 00 0D 00 0F 08 09 08 0A 00 05 00 0F |  01  sfbm    11  msbf
+ * 20: 08 0A 08 0A 04 05 00 0F 08 0A 08 0A 04 05 00 0F |  02  smfb    12  mfsb
+ * 30: 08 0A 08 0A 04 07 0C 0F 08 0A 08 0A 04 05 00 0F |  03  smbf    13  mfbs
+ * 40: 08 0B 08 0B 0C 0F 0C 0F 08 09 08 0A 00 05 00 0F |  04  sbfm    14  mbsf
+ * 50: 08 0B 08 0B 0C 0F 0C 0F 08 0A 08 0A 04 05 00 0F |  05  sbmf    15  mbfs
+ * 60: 0D 0D 0C 0E 0D 0D 0C 0F 01 05 00 0A 01 05 00 0F |  06  fsmb    16  bsfm
+ * 70: 0D 0D 0C 0F 0D 0D 0C 0F 01 09 00 0A 01 05 00 0F |  07  fsbm    17  bsmf
+ * 80: 0D 0D 0E 0E 0D 0D 0C 0F 05 05 02 0A 05 05 00 0F |  08  fmsb    18  bfsm
+ * 90: 0D 0D 0E 0E 0D 0D 0F 0F 05 05 0A 0A 05 05 00 0F |  09  fmbs    19  bfms
+ * A0: 0D 0D 0F 0F 0D 0D 0F 0F 09 09 08 0A 01 05 00 0F |  0A  fbsm    1A  bmsf
+ * B0: 0D 0D 0F 0F 0D 0D 0F 0F 09 09 0A 0A 05 05 00 0F |  0B  fbms    1B  bmfs
+ * C0: 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F |  0C   -      1C   -
+ * D0: 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F |  0D   -      1D   -
+ * E0: 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F |  0E   -      1E   -
+ * F0: 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F |  0F   -      1F   -
+ */
 
 static int draworder[32][4];
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  The Taito games don't have a color PROM. They use RAM to dynamically
-  create the palette. The resolution is 9 bit (3 bits per gun).
-
-  The RAM is connected to the RGB output this way:
-
-  bit 0 -- inverter -- 220 ohm resistor  -- RED
-  bit 7 -- inverter -- 470 ohm resistor  -- RED
-        -- inverter -- 1  kohm resistor  -- RED
-        -- inverter -- 220 ohm resistor  -- GREEN
-        -- inverter -- 470 ohm resistor  -- GREEN
-        -- inverter -- 1  kohm resistor  -- GREEN
-        -- inverter -- 220 ohm resistor  -- BLUE
-        -- inverter -- 470 ohm resistor  -- BLUE
-  bit 0 -- inverter -- 1  kohm resistor  -- BLUE
-
-***************************************************************************/
-
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * The Taito games don't have a color PROM. They use RAM to dynamically
+ * create the palette. The resolution is 9 bit (3 bits per gun).
+ *
+ * The RAM is connected to the RGB output this way:
+ *
+ * bit 0 -- inverter -- 220 ohm resistor  -- RED
+ * bit 7 -- inverter -- 470 ohm resistor  -- RED
+ *       -- inverter -- 1  kohm resistor  -- RED
+ *       -- inverter -- 220 ohm resistor  -- GREEN
+ *       -- inverter -- 470 ohm resistor  -- GREEN
+ *       -- inverter -- 1  kohm resistor  -- GREEN
+ *       -- inverter -- 220 ohm resistor  -- BLUE
+ *       -- inverter -- 470 ohm resistor  -- BLUE
+ * bit 0 -- inverter -- 1  kohm resistor  -- BLUE
+ */
 PALETTE_INIT( taitosj )
 {
 	int i;
@@ -192,11 +183,9 @@ static void taitosj_postload(void)
 	memset(dirtysprite2, 1, sizeof(dirtysprite2));
 }
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( taitosj )
 {
 	int i;
@@ -326,7 +315,7 @@ logerror("videoenable = %02x\n",data);
 			memset(dirtybuffer3,1,videoram_size);
 		}
 
-		//OBJEX sprite bank select
+		/* OBJEX sprite bank select */
 		if( data & 4 )
 			taitosj_spritebank = spriteram_2;
 		else
@@ -365,12 +354,10 @@ WRITE8_HANDLER( junglhbr_characterram_w )
 	taitosj_characterram_w(offset, data ^ 0xfc);
 }
 
-/***************************************************************************
-
-  As if the hardware weren't complicated enough, it also has built-in
-  collision detection.
-
-***************************************************************************/
+/**
+ * As if the hardware weren't complicated enough, it also has built-in
+ * collision detection.
+ */
 READ8_HANDLER( taitosj_collision_reg_r )
 {
 	return taitosj_collision_reg[offset];
@@ -465,7 +452,7 @@ static void check_sprite_sprite_collision(void)
 	UINT8 i,j,sx1,sx2,sy1,sy2;
 
 
-	if (taitosj_video_enable & 0x80)	// check OBJOFF
+	if (taitosj_video_enable & 0x80)	/* check OBJOFF */
 	{
 		/* chech each pair of sprites */
 		for (i = 0x00; i < 0x20; i++)
@@ -631,7 +618,7 @@ static void check_sprite_plane_collision(void)
 	UINT8 i;
 
 
-	if (taitosj_video_enable & 0x80)	// check OBJOFF
+	if (taitosj_video_enable & 0x80)	/* check OBJOFF */
 	{
 		/* check each sprite */
 		for (i = 0x00; i < 0x20; i++)
@@ -649,11 +636,12 @@ static void check_sprite_plane_collision(void)
 
 static void drawsprites(mame_bitmap *bitmap)
 {
-	/* sprite visibility area is missing 4 pixels from the sides, surely to reduce
-       wraparound side effects. This was verified on a real Elevator Action.
-       Note that the clipping is asymmetrical. This matches the real thing.
-       I'm not sure of what should happen when the screen is flipped, though.
-     */
+	/*
+	 * sprite visibility area is missing 4 pixels from the sides, surely to reduce
+	 * wraparound side effects. This was verified on a real Elevator Action.
+	 * Note that the clipping is asymmetrical. This matches the real thing.
+	 * I'm not sure of what should happen when the screen is flipped, though.
+	 */
 	static rectangle spritevisiblearea =
 	{
 		0*8+3, 32*8-1-1,
@@ -665,7 +653,7 @@ static void drawsprites(mame_bitmap *bitmap)
 		2*8, 30*8-1
 	};
 
-	if (taitosj_video_enable & 0x80)	// check OBJOFF
+	if (taitosj_video_enable & 0x80)	/* check OBJOFF */
 	{
 		int sprite;
 
@@ -674,7 +662,7 @@ static void drawsprites(mame_bitmap *bitmap)
 		for (sprite = 0x1f;sprite >= 0;sprite--)
 		{
 			UINT8 sx,sy,flipx,flipy;
-			int offs = ((sprite - 1) & 0x1f) * 4;	// move last sprite at the head of the list
+			int offs = ((sprite - 1) & 0x1f) * 4;	/* move last sprite at the head of the list */
 
 
 			if ((offs >= 0x40) && (offs <= 0x5f))  continue;	/* no sprites here */
@@ -760,7 +748,7 @@ static void kikstart_drawplayfield(int n, mame_bitmap *bitmap)
 	{
 		int i,scrolly,scrollx[32*8];
 
-		for (i = 1;i < 32*8;i++)// 1-255 !
+		for (i = 1;i < 32*8;i++) /* 1-255 ! */
 		{
 			if(flipscreen[1])
 			{
@@ -781,7 +769,7 @@ static void kikstart_drawplayfield(int n, mame_bitmap *bitmap)
 				}
 			}
 		}
-		scrolly=taitosj_scroll[2*n+1];//always 0 ?
+		scrolly=taitosj_scroll[2*n+1]; /* always 0 ? */
 		copyscrollbitmap(bitmap,taitosj_tmpbitmap[n],32*8,scrollx,1,&scrolly,&Machine->visible_area,TRANSPARENCY_COLOR,0);
 		/* store parts covered with sprites for sprites/playfields collision detection */
 		for (i=0x00; i<0x20; i++)
@@ -805,9 +793,9 @@ static void drawplane(int n,mame_bitmap *bitmap)
 	case 2:
 	case 3:
 		if(!strcmp(Machine->gamedrv->name,"kikstart"))
-			kikstart_drawplayfield(n-1,bitmap);//line scroll
+			kikstart_drawplayfield(n-1,bitmap); /* line scroll */
 		else
-			drawplayfield(n-1,bitmap);//tile scroll
+			drawplayfield(n-1,bitmap); /* tile scroll */
 		break;
 	}
 }
@@ -925,7 +913,7 @@ VIDEO_UPDATE( taitosj )
 	}
 
 
-	/*called here because drawplayfield() uses its output (spritearea[32]) */
+	/* called here because drawplayfield() uses its output (spritearea[32]) */
 	calculate_sprites_areas();
 
 	/* first of all, fill the screen with the background color */
@@ -938,8 +926,8 @@ VIDEO_UPDATE( taitosj )
 
 	check_sprite_sprite_collision();
 
-	/*check_sprite_plane_collision() uses drawn bitmaps, so it must me called _AFTER_ drawplane() */
+	/* check_sprite_plane_collision() uses drawn bitmaps, so it must me called _AFTER_ drawplane() */
 	check_sprite_plane_collision();
 
-	/*not implemented !!!*/
+	/* not implemented !!! */
 }

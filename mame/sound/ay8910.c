@@ -1,16 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Couriersud
-/***************************************************************************
-
-  ay8910.c
-
-
-  Emulation of the AY-3-8910 / YM2149 sound chip.
-
-  Based on various code snippets by Ville Hallik, Michael Cuddy,
-  Tatsuyuki Satoh, Fabrice Frances, Nicola Salmoria.
-
-***************************************************************************/
+/*
+ * Emulation of the AY-3-8910 / YM2149 sound chip.
+ *
+ * Based on various code snippets by Ville Hallik, Michael Cuddy,
+ * Tatsuyuki Satoh, Fabrice Frances, Nicola Salmoria.
+ */
 
 #include "sndintrf.h"
 #include "streams.h"
@@ -73,13 +68,13 @@ void _AYWriteReg(struct AY8910 *PSG, int r, int v)
 
 	PSG->Regs[r] = v;
 
-	/* A note about the period of tones, noise and envelope: for speed reasons,*/
-	/* we count down from the period to 0, but careful studies of the chip     */
+	/* A note about the period of tones, noise and envelope: for speed reasons, */
+	/* we count down from the period to 0, but careful studies of the chip */
 	/* output prove that it instead counts up from 0 until the counter becomes */
-	/* greater or equal to the period. This is an important difference when the*/
-	/* program is rapidly changing the period to modulate the sound.           */
-	/* To compensate for the difference, when the period is changed we adjust  */
-	/* our internal counter.                                                   */
+	/* greater or equal to the period. This is an important difference when the */
+	/* program is rapidly changing the period to modulate the sound. */
+	/* To compensate for the difference, when the period is changed we adjust */
+	/* our internal counter. */
 	/* Also, note that period = 0 is the same as period = 1. This is mentioned */
 	/* in the YM2203 data sheets. However, this does NOT apply to the Envelope */
 	/* period. In that case, period = 0 is half as period = 1. */
@@ -163,32 +158,33 @@ void _AYWriteReg(struct AY8910 *PSG, int r, int v)
 		if (PSG->CountE <= 0) PSG->CountE = 1;
 		break;
 	case AY_ESHAPE:
-		/* envelope shapes:
-        C AtAlH
-        0 0 x x  \___
-
-        0 1 x x  /___
-
-        1 0 0 0  \\\\
-
-        1 0 0 1  \___
-
-        1 0 1 0  \/\/
-                  ___
-        1 0 1 1  \
-
-        1 1 0 0  ////
-                  ___
-        1 1 0 1  /
-
-        1 1 1 0  /\/\
-
-        1 1 1 1  /___
-
-        The envelope counter on the AY-3-8910 has 16 steps. On the YM2149 it
-        has twice the steps, happening twice as fast. Since the end result is
-        just a smoother curve, we always use the YM2149 behaviour.
-        */
+		/*
+		 * envelope shapes:
+		 * C AtAlH
+		 * 0 0 x x  \___
+		 *
+		 * 0 1 x x  /___
+		 *
+		 * 1 0 0 0  \\\\
+		 *
+		 * 1 0 0 1  \___
+		 *
+		 * 1 0 1 0  \/\/
+		 *           ___
+		 * 1 0 1 1  \
+		 *
+		 * 1 1 0 0  ////
+		 *           ___
+		 * 1 1 0 1  /
+		 *
+		 * 1 1 1 0  /\/\
+		 *
+		 * 1 1 1 1  /___
+		 *
+		 * The envelope counter on the AY-3-8910 has 16 steps. On the YM2149 it
+		 * has twice the steps, happening twice as fast. Since the end result is
+		 * just a smoother curve, we always use the YM2149 behaviour.
+		 */
 		PSG->Regs[AY_ESHAPE] &= 0x0f;
 		PSG->Attack = (PSG->Regs[AY_ESHAPE] & 0x04) ? 0x1f : 0x00;
 		if ((PSG->Regs[AY_ESHAPE] & 0x08) == 0)
@@ -241,7 +237,9 @@ void _AYWriteReg(struct AY8910 *PSG, int r, int v)
 
 
 
-/* AY8910 interface */
+/**
+ * AY8910 interface
+ */
 READ8_HANDLER( AY8910_read_port_0_r ) { return ay8910_read_ym(sndti_token(SOUND_AY8910, 0)); }
 READ8_HANDLER( AY8910_read_port_1_r ) { return ay8910_read_ym(sndti_token(SOUND_AY8910, 1)); }
 READ8_HANDLER( AY8910_read_port_2_r ) { return ay8910_read_ym(sndti_token(SOUND_AY8910, 2)); }
@@ -628,10 +626,10 @@ static void AY8910_init(struct AY8910 *PSG, int streams,
 	PSG->PortAwrite = portAwrite;
 	PSG->PortBwrite = portBwrite;
 
-	/* the step clock for the tone and noise generators is the chip clock    */
+	/* the step clock for the tone and noise generators is the chip clock */
 	/* divided by 8; for the envelope generator of the AY-3-8910, it is half */
-	/* that much (clock/16), but the envelope of the YM2149 goes twice as    */
-	/* fast, therefore again clock/8.                                        */
+	/* that much (clock/16), but the envelope of the YM2149 goes twice as */
+	/* fast, therefore again clock/8. */
 	PSG->Channel = stream_create(0,streams,clock/8,PSG,AY8910Update);
 
 	ay8910_set_clock_ym(PSG,clock);
@@ -769,9 +767,9 @@ int ay8910_read_ym(void *chip)
 		if ((PSG->Regs[AY_ENABLE] & 0x40) != 0)
 			logerror("warning: read from 8910 #%d Port A set as output\n",PSG->index);
 		/*
-           even if the port is set as output, we still need to return the external
-           data. Some games, like kidniki, need this to work.
-         */
+		 * even if the port is set as output, we still need to return the external
+		 * data. Some games, like kidniki, need this to work.
+		 */
 		if (PSG->PortAread) PSG->Regs[AY_PORTA] = (*PSG->PortAread)(0);
 		else logerror("PC %04x: warning - read 8910 #%d Port A\n",activecpu_get_pc(),PSG->index);
 		break;
@@ -801,10 +799,6 @@ static void ay8910_stop(void *chip)
 }
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void ay8910_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -818,15 +812,15 @@ void ay8910_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = ay8910_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = ay8910_start;				break;
 		case SNDINFO_PTR_STOP:							info->stop = ay8910_stop;				break;
 		case SNDINFO_PTR_RESET:							info->reset = ay8910_reset_ym;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "AY8910";						break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "PSG";						break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

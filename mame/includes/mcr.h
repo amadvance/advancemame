@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Driver for Midway MCR games
-
-**************************************************************************/
+/*
+ * Driver for Midway MCR games
+ */
 
 #include "cpu/z80/z80daisy.h"
 
@@ -12,13 +10,9 @@
 #define MAIN_OSC_MCR_I		19968000
 
 
-/*----------- defined in drivers/mcr.c -----------*/
-
 WRITE8_HANDLER( mcr_ipu_sio_transmit );
 
 
-
-/*----------- defined in machine/mcr.c -----------*/
 
 extern double mcr68_timing_factor;
 
@@ -65,8 +59,6 @@ READ8_HANDLER( mcr_ipu_watchdog_r );
 WRITE8_HANDLER( mcr_ipu_watchdog_w );
 
 
-/*----------- defined in vidhrdw/mcr.c -----------*/
-
 extern INT8 mcr12_sprite_xoffs;
 extern INT8 mcr12_sprite_xoffs_flip;
 
@@ -82,8 +74,6 @@ WRITE8_HANDLER( mcr_91490_videoram_w );
 
 VIDEO_UPDATE( mcr );
 
-
-/*----------- defined in vidhrdw/mcr3.c -----------*/
 
 extern UINT8 spyhunt_sprite_color_mask;
 extern INT16 spyhunt_scrollx, spyhunt_scrolly;
@@ -107,8 +97,6 @@ PALETTE_INIT( spyhunt );
 VIDEO_UPDATE( mcr3 );
 VIDEO_UPDATE( spyhunt );
 
-
-/*----------- defined in vidhrdw/mcr68.c -----------*/
 
 extern UINT8 mcr68_sprite_clip;
 extern INT8 mcr68_sprite_xoffset;

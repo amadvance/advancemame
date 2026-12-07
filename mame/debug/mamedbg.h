@@ -1,13 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/****************************************************************************
-
-    mamedbg.h
-
-    MAME debugger V0.54
-    Juergen Buchmueller <pullmoll@t-online.de>
-
-****************************************************************************/
+/*
+ * MAME debugger V0.54
+ * Juergen Buchmueller <pullmoll@t-online.de>
+ */
 
 #ifndef _MAMEDBG_H
 #define _MAMEDBG_H

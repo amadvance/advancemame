@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Derrick Renaud
-/*************************************************************************
-
-    sndhrdw\nitedrvr.c
-
-*************************************************************************/
+/*
+ * sndhrdw\nitedrvr.c
+ */
 #include "driver.h"
 #include "nitedrvr.h"
 #include "sound/discrete.h"
@@ -34,20 +32,16 @@ const struct discrete_lfsr_desc nitedrvr_lfsr = {
 #define NITEDRVR_SCREECH2_SND	NODE_14
 
 DISCRETE_SOUND_START(nitedrvr_discrete_interface)
-	/************************************************/
-	/* nitedrvr  Effects Relataive Gain Table       */
+	/* nitedrvr  Effects Relataive Gain Table */
 	/*                                              */
-	/* Effect    V-ampIn  Gain ratio      Relative  */
-	/* Bang       3.8     5/(5+6.8)        1000.0   */
-	/* Motor      3.8     5/(5+10)          786.7   */
-	/* Screech1   3.8     5/(5+47)          226.9   */
-	/* Screech2   3.8     5/(5+47)          226.9   */
-	/************************************************/
+	/* Effect    V-ampIn  Gain ratio      Relative */
+	/* Bang       3.8     5/(5+6.8)        1000.0 */
+	/* Motor      3.8     5/(5+10)          786.7 */
+	/* Screech1   3.8     5/(5+47)          226.9 */
+	/* Screech2   3.8     5/(5+47)          226.9 */
 
-	/************************************************/
-	/* Input register mapping for nitedrvr          */
-	/************************************************/
-	/*                    NODE                GAIN      OFFSET  INIT */
+	/* Input register mapping for nitedrvr */
+	/* NODE                GAIN      OFFSET  INIT */
 	DISCRETE_INPUTX_DATA (NITEDRVR_BANG_DATA, 1000.0/15, 0.0,   0.0)
 	DISCRETE_INPUT_LOGIC (NITEDRVR_SKID1_EN)
 	DISCRETE_INPUT_LOGIC (NITEDRVR_SKID2_EN)
@@ -55,31 +49,29 @@ DISCRETE_SOUND_START(nitedrvr_discrete_interface)
 	DISCRETE_INPUT_LOGIC (NITEDRVR_CRASH_EN)
 	DISCRETE_INPUT_NOT   (NITEDRVR_ATTRACT_EN)
 
-	/************************************************/
 	/* NOTE: Motor circuit is a rip from Sprint for */
-	/* now. This will have to be converted to 566.  */
+	/* now. This will have to be converted to 566. */
 	/*                                              */
-	/* Motor sound circuit is based on a 556 VCO    */
+	/* Motor sound circuit is based on a 556 VCO */
 	/* with the input frequency set by the MotorSND */
 	/* latch (4 bit). This freqency is then used to */
 	/* driver a modulo 12 counter, with div6, 4 & 3 */
-	/* summed as the output of the circuit.         */
-	/* VCO Output is Sq wave = 27-382Hz             */
-	/*  F1 freq - (Div6)                            */
-	/*  F2 freq = (Div4)                            */
-	/*  F3 freq = (Div3) 33.3% duty, 33.3 deg phase */
-	/* To generate the frequency we take the freq.  */
-	/* diff. and /15 to get all the steps between   */
+	/* summed as the output of the circuit. */
+	/* VCO Output is Sq wave = 27-382Hz */
+	/* F1 freq - (Div6) */
+	/* F2 freq = (Div4) */
+	/* F3 freq = (Div3) 33.3% duty, 33.3 deg phase */
+	/* To generate the frequency we take the freq. */
+	/* diff. and /15 to get all the steps between */
 	/* 0 - 15.  Then add the low frequency and send */
-	/* that value to a squarewave generator.        */
-	/* Also as the frequency changes, it ramps due  */
-	/* to a 2.2uf capacitor on the R-ladder.        */
-	/* Note the VCO freq. is controlled by a 250k   */
+	/* that value to a squarewave generator. */
+	/* Also as the frequency changes, it ramps due */
+	/* to a 2.2uf capacitor on the R-ladder. */
+	/* Note the VCO freq. is controlled by a 250k */
 	/* pot.  The freq. used here is for the pot set */
-	/* to 125k.  The low freq is allways the same.  */
-	/* This adjusts the high end.                   */
-	/* 0k = 214Hz.   250k = 4416Hz                  */
-	/************************************************/
+	/* to 125k.  The low freq is allways the same. */
+	/* This adjusts the high end. */
+	/* 0k = 214Hz.   250k = 4416Hz */
 	DISCRETE_RCFILTER(NODE_20, 1, NITEDRVR_MOTOR_DATA, 123037, 2.2e-6)
 	DISCRETE_ADJUSTMENT(NODE_21, 1, (214.0-27.0)/12/31, (4416.0-27.0)/12/31, DISC_LOGADJ, 6)
 	DISCRETE_MULTIPLY(NODE_22, 1, NODE_20, NODE_21)
@@ -98,35 +90,31 @@ DISCRETE_SOUND_START(nitedrvr_discrete_interface)
 
 	DISCRETE_ADDER3(NITEDRVR_MOTOR_SND, NITEDRVR_ATTRACT_EN, NODE_25, NODE_28, NODE_31)
 
-	/************************************************/
-	/* Bang circuit is built around a noise         */
-	/* generator built from 2 shift registers that  */
-	/* are clocked by the 4V signal.                */
-	/* 4V = HSYNC/2/4                               */
-	/*    = 15750/2/4                               */
-	/* Output is integrated to apply decay.         */
-	/************************************************/
+	/* Bang circuit is built around a noise */
+	/* generator built from 2 shift registers that */
+	/* are clocked by the 4V signal. */
+	/* 4V = HSYNC/2/4 */
+	/* = 15750/2/4 */
+	/* Output is integrated to apply decay. */
 	DISCRETE_LFSR_NOISE(NITEDRVR_NOISE, NITEDRVR_CRASH_EN, NITEDRVR_CRASH_EN, 15750.0/2/4, 1.0, 0, 0, &nitedrvr_lfsr)
 
 	DISCRETE_MULTIPLY(NODE_62, 1, NITEDRVR_NOISE, NITEDRVR_BANG_DATA)
 	DISCRETE_RCFILTER(NITEDRVR_BANG_SND, 1, NODE_62, 545.6, 3.3e-7)
 
-	/************************************************/
-	/* Skid circuits ripped from other drivers      */
-	/* for now.                                     */
+	/* Skid circuits ripped from other drivers */
+	/* for now. */
 	/*                                              */
-	/* Skid circuits takes the noise output from    */
-	/* the crash circuit and applies +ve feedback   */
-	/* to cause oscillation. There is also an RC    */
-	/* filter on the input to the feedback cct.     */
-	/* RC is 1K & 10uF                              */
+	/* Skid circuits takes the noise output from */
+	/* the crash circuit and applies +ve feedback */
+	/* to cause oscillation. There is also an RC */
+	/* filter on the input to the feedback cct. */
+	/* RC is 1K & 10uF */
 	/* Feedback cct is modelled by using the RC out */
-	/* as the frequency input on a VCO,             */
-	/* breadboarded freq range as:                  */
-	/*  0 = 940Hz, 34% duty                         */
-	/*  1 = 630Hz, 29% duty                         */
-	/*  the duty variance is so small we ignore it  */
-	/************************************************/
+	/* as the frequency input on a VCO, */
+	/* breadboarded freq range as: */
+	/* 0 = 940Hz, 34% duty */
+	/* 1 = 630Hz, 29% duty */
+	/* the duty variance is so small we ignore it */
 	DISCRETE_INVERT(NODE_70, NITEDRVR_NOISE)
 	DISCRETE_RCFILTER(NODE_71, 1, NODE_70, 1000, 1e-5)
 	DISCRETE_MULTADD(NODE_72, 1, NODE_71, 940.0-630.0, ((940.0-630.0)/2)+630.0)
@@ -136,11 +124,9 @@ DISCRETE_SOUND_START(nitedrvr_discrete_interface)
 	DISCRETE_MULTADD(NODE_76, 1, NODE_71, 32.0-13.0, 13.0+((32.0-13.0)/2))		/* Duty */
 	DISCRETE_SQUAREWAVE(NITEDRVR_SCREECH2_SND, NITEDRVR_SKID2_EN, NODE_75, 226.9, NODE_76, 0, 0.0)
 
-	/************************************************/
-	/* Combine all sound sources.                   */
-	/* Add some final gain to get to a good sound   */
-	/* level.                                       */
-	/************************************************/
+	/* Combine all sound sources. */
+	/* Add some final gain to get to a good sound */
+	/* level. */
 	DISCRETE_ADDER4(NODE_90, 1, NITEDRVR_MOTOR_SND, NITEDRVR_BANG_SND, NITEDRVR_SCREECH1_SND, NITEDRVR_SCREECH2_SND)
 
 	DISCRETE_OUTPUT(NODE_90, 65534.0/(786.7+1000.0+226.9))

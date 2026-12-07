@@ -1,665 +1,629 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Bosconian  (c) 1981 Namco
-Galaga     (c) 1981 Namco
-Xevious    (c) 1982 Namco
-Dig Dug    (c) 1982 Namco
-
-driver by Nicola Salmoria
-based on previous work by Martin Scragg, Mirko Buffoni, Aaron Giles
-
-
-All these games are based on the same 3xZ80, shared memory, CPU design.
-Bosconian and Galaga use the same CPU board, with minor differences
-(Galaga has one missing RAM and no 50XX custom)
-Xevious is physically different, but logically identical.
-Dig Dug is the only one a bit different, because it reads the dip switches
-through a custom chip instead of having them mapped in memory.
-
-The video board, on the other hand, is completely different for all the games,
-that's why they use separate vidhrdw/ source files.
-
-
-Custom ICs:
-----------
-Bosconian:
----------
-CPU board:
-06XX     interface to custom 5xXX
-07XX     clock divider
-08XX(x3) bus controller
-50XX     player score control (protection)
-51XX     I/O
-54XX     explosion sound generator
-
-Video board:
-03XX(x2) ?
-05XX     starfield generator
-06XX     interface to custom 5xXX
-07XX     clock divider
-50XX     player score control (only used as protection check)
-52XX     sample player
-
-Galaga:
-------
-CPU board:
-06XX     interface to custom 5xXX
-07XX     clock divider
-08XX(x3) bus controller
-51XX     I/O
-54XX     explosion sound generator
-
-Video board:
-00XX     tilemap address generator with scrolling capability (only Super Pacman)
-02XX     gfx data shifter and mixer (16-bit in, 4-bit out)
-04XX     sprite address generator
-05XX     starfield generator
-07XX     clock divider
-
-Xevious:
--------
-CPU board:
-06XX     interface to custom 5xXX
-07XX     clock divider
-08XX(x3) bus controller
-50XX     player score control (only used for a protection check on startup)
-51XX     I/O
-54XX     explosion sound generator
-
-Video board:
-03XX(x2) ?
-04XX     sprite address generator
-07XX     clock divider
-11XX(x2) gfx data shifter and mixer (16-bit in, 4-bit out)
-12XX     sprite generator
-13XX     dual scrolling tilemap address generator
-
-Dig Dug:
--------
-CPU board:
-06XX     interface to custom 5xXX
-07XX     clock divider
-08XX(x3) bus controller
-51XX     I/O
-53XX     I/O
-
-Video board:
-00XX     tilemap address generator
-02XX     gfx data shifter and mixer (16-bit in, 4-bit out)
-04XX     sprite address generator
-07XX     clock divider
-
-
-Memory maps:
------------
-Bosconian:
----------
-MAIN CPU:
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-0000xxxxxxxxxxxx R   xxxxxxxx ROM 3N    program ROM
-0001xxxxxxxxxxxx R   xxxxxxxx ROM 3M    program ROM
-0010xxxxxxxxxxxx R   xxxxxxxx ROM 3L    program ROM
-0011xxxxxxxxxxxx R   xxxxxxxx ROM 3K    program ROM
-the rest of the memory map is common to the other CPUs
-
-SUB CPU:
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-0000xxxxxxxxxxxx R   xxxxxxxx ROM 3J    program ROM
-0001xxxxxxxxxxxx R   xxxxxxxx ROM 3H    program ROM
-0010------------              n.c.
-0011------------              n.c.
-the rest of the memory map is common to the other CPUs
-
-SOUND CPU:
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-0000xxxxxxxxxxxx R   xxxxxxxx ROM 3E    program ROM
-0001------------              n.c.
-0010------------              n.c.
-0011------------              n.c.
-the rest of the memory map is common to the other CPUs
-
-COMMON:
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-01000-----------              n.c.
-01001-----------              n.c.
-01010-----------              n.c.
-01011-----------              n.c.
-01100-----------              n.c.
-01101-----00xxxx   W ----xxxx RAM 2A    \ sound control registers
-01101-----01xxxx   W ----xxxx RAM 2B    /
-01101-----10-000   W -------x IRQ1      main CPU irq enable/acknowledge
-01101-----10-001   W -------x IRQ2      motion CPU irq enable/acknowledge
-01101-----10-010   W -------x NMION     sound CPU nmi enable
-01101-----10-011   W -------x RESET     reset sub and sound CPU, and 5xXX chips on CPU board
-01101-----10-100   W -------x n.c.
-01101-----10-101   W -------x MOD 0     unused?
-01101-----10-110   W -------x MOD 1     unused?
-01101-----10-111   W -------x MOD 2     unused?
-01101-----11----   W -------- WDR       watchdog reset
-01101-----00-xxx R   -------x DIP SW    dip switch B
-01101-----00-xxx R   ------x- DIP SW    dip switch A
-01101-----01---- R            n.c.
-01101-----10---- R            n.c.
-01101-----11---- R            n.c.
-01110--0-------- R/W xxxxxxxx I/O       custom 06XX data
-01110--1-------- R/W xxxxxxxx I/O       custom 06XX control
-01111xxxxxxxxxxx R/W xxxxxxxx RAM 2N    work RAM (not present in Galaga)
-10000xxxxxxxxxxx R/W xxxxxxxx DHRAM     tilemap RAM (tile code) [1]
-10001xxxxxxxxxxx R/W xxxxxxxx VCRAM     tilemap RAM (tile attr) [1]
-10010--0-------- R/W xxxxxxxx EXCS      custom 06XX #2 data
-10010--1-------- R/W xxxxxxxx EXCS      custom 06XX #2 control
-10011----000xxxx   W ----xxxx SOWR      bullets shape and X pos msb [2]
-10011----001----   W xxxxxxxx POSI X    playfield X scroll
-10011----010----   W xxxxxxxx POSI Y    playfield Y scroll
-10011----011----   W -----xxx STAR      to 05XX: starfield X scroll speed
-10011----011----   W --xxx--- STAR      to 05XX: starfield Y scroll speed
-10011----100----   W -------- STARCLR   to 05XX: unknown
-10011----101----   W          n.c.
-10011----110----   W          n.c.
-10011----111-000   W -------x FLIP      flip screen
-10011----111-001   W -------x n.c.
-10011----111-010   W -------x n.c.
-10011----111-011   W -------x n.c.
-10011----111-100   W -------x BLK 0     \ to 05XX: starfield blink
-10011----111-101   W -------x BLK 1     /          (select active subset)
-10011----111-110   W -------x n.c.
-10011----111-111   W -------x RESET     reset 5xXX chips on video board
-10100-----------              n.c.
-10101-----------              n.c.
-10110-----------              n.c.
-10111-----------              n.c.
-
-[1] 1st half is radar + sprite registers, 2nd half is scrolling playfield
-[2] SO = Small Objects? Only locations 4-F are used.
-
-
-Galaga:
-------
-MAIN CPU:
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-0000xxxxxxxxxxxx R   xxxxxxxx ROM 3N    program ROM
-0001xxxxxxxxxxxx R   xxxxxxxx ROM 3M    program ROM
-0010xxxxxxxxxxxx R   xxxxxxxx ROM 3L    program ROM
-0011xxxxxxxxxxxx R   xxxxxxxx ROM 3K    program ROM
-the rest of the memory map is common to the other CPUs
-
-SUB CPU:
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-0000xxxxxxxxxxxx R   xxxxxxxx ROM 3J    program ROM
-0001------------              n.c.
-0010------------              n.c.
-0011------------              n.c.
-the rest of the memory map is common to the other CPUs
-
-SOUND CPU:
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-0000xxxxxxxxxxxx R   xxxxxxxx ROM 3E    program ROM
-0001------------              n.c.
-0010------------              n.c.
-0011------------              n.c.
-the rest of the memory map is common to the other CPUs
-
-COMMON:
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-01000-----------              n.c.
-01001-----------              n.c.
-01010-----------              n.c.
-01011-----------              n.c.
-01100-----------              n.c.
-01101-----00----   W ----xxxx RAM 2A    \ sound control registers
-01101-----01----   W ----xxxx RAM 2B    /
-01101-----10-000   W -------x IRQ1      main CPU irq enable/acknowledge
-01101-----10-001   W -------x IRQ2      motion CPU irq enable/acknowledge
-01101-----10-010   W -------x NMION     sound CPU nmi enable
-01101-----10-011   W -------x RESET     reset sub and sound CPU, and 5xXX chips on CPU board
-01101-----10-100   W -------x n.c.
-01101-----10-101   W -------x MOD 0     unused?
-01101-----10-110   W -------x MOD 1     unused?
-01101-----10-111   W -------x MOD 2     unused?
-01101-----11----   W -------- WDR       watchdog reset
-01101-----00-xxx R   -------x DIP SW    dip switch B
-01101-----00-xxx R   ------x- DIP SW    dip switch A
-01101-----01---- R            n.c.
-01101-----10---- R            n.c.
-01101-----11---- R            n.c.
-01110--0-------- R/W xxxxxxxx I/O       custom 06XX data
-01110--1-------- R/W xxxxxxxx I/O       custom 06XX control
-10000xxxxxxxxxxx R/W xxxxxxxx RAM 1K    tilemap RAM
-10001-xxxxxxxxxx R/W xxxxxxxx RAM 3E/3F work RAM
-10001-111xxxxxxx R/W xxxxxxxx           portion holding sprite registers
-10010-xxxxxxxxxx R/W xxxxxxxx RAM 3K/3L work RAM
-10010-111xxxxxxx R/W xxxxxxxx           portion holding sprite registers
-10011-xxxxxxxxxx R/W xxxxxxxx RAM 3H/3J work RAM
-10011-111xxxxxxx R/W xxxxxxxx           portion holding sprite registers
-10100--------000   W -------x           \
-10100--------001   W -------x            > to 05XX: starfield X scroll speed
-10100--------010   W -------x           /
-10100--------011   W -------x           \ to 05XX: starfield blink
-10100--------100   W -------x           /          (select active subset)
-10100--------101   W -------x           to 05XX: unknown. It is the same as STARCLR in Bosconian
-10100--------110   W -------x n.c.
-10100--------111   W -------x FLIP      flip screen
-10101-----------              n.c.
-10110-----------              n.c.
-10111-----------              n.c.
-
-
-Namco vs Midway ROM names and locations
----------------------------------------
-Location  ID         Location  ID
---------  ----       --------  -----
-CPU 3P    GG1-1      CPU 3N    3200A
-CPU 3M    GG1-2      CPU 3M    3300B
-CPU 2M    GG1-3      CPU 3L    3400C
-CPU 2L    GG1-4      CPU 3K    3500D
-CPU 3F    GG1-5      CPU 3J    3600E
-CPU 2C    GG1-7      CPU 3E    3700G
-CPU 1D    GG1-1[bpr] CPU 1D
-CPU 5C    GG1-2[bpr] CPU 5C
-
-VID 4L    GG1-9      VID 4L    2600J
-VID 4F    GG1-10     VID 4F    2700K
-VID 4D    GG1-11     VID 4D    2800L
-VID 1C    GG1-3[bpr] VID 1C
-VID 2N    GG1-4[bpr] VID 2N
-VID 5N    GG1-5[bpr] VID 5N
-
-
-Xevious:
--------
-MAIN CPU:
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-000xxxxxxxxxxxxx R   xxxxxxxx ROM 1     program ROM
-001xxxxxxxxxxxxx R   xxxxxxxx ROM 2     program ROM
-the rest of the memory map is common to the other CPUs
-
-MOTION CPU:
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-000xxxxxxxxxxxxx R   xxxxxxxx ROM 3     program ROM
-the rest of the memory map is common to the other CPUs
-
-SOUND CPU:
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-00-xxxxxxxxxxxxx R   xxxxxxxx ROM 4     program ROM
-the rest of the memory map is common to the other CPUs
-
-COMMON:
-a small part of the decoding for the video board is done by a PAL so it is inferred by program behaviour
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-01000-----------              n.c.
-01001-----------              n.c.
-01010-----------              n.c.
-01011-----------              n.c.
-01100-----------              n.c.
-01101-----00----   W ----xxxx SRAM 0    \ sound control registers
-01101-----01----   W ----xxxx SRAM 1    /
-01101-----10-000   W -------x IRQ1      main CPU irq enable/acknowledge
-01101-----10-001   W -------x IRQ2      motion CPU irq enable/acknowledge
-01101-----10-010   W -------x NMION     sound CPU nmi enable
-01101-----10-011   W -------x RESET     reset sub and sound CPU, and 5xXX chips on CPU board
-01101-----10-100   W -------x n.c.
-01101-----10-101   W -------x n.c.
-01101-----10-110   W -------x n.c.
-01101-----10-111   W -------x n.c.
-01101-----11----   W -------- WDR       watchdog reset
-01101-----00-xxx R   -------x DIP SW    dip switch B
-01101-----00-xxx R   ------x- DIP SW    dip switch A
-01101-----01---- R            n.c.
-01101-----10---- R            n.c.
-01101-----11---- R            n.c.
-01110--0-------- R/W xxxxxxxx I/O       custom 06XX data
-01110--1-------- R/W xxxxxxxx I/O       custom 06XX control
-01111xxxxxxxxxxx R/W xxxxxxxx           work RAM
-1000-xxxxxxxxxxx R/W xxxxxxxx           work RAM
-1000-1111xxxxxxx R/W xxxxxxxx           portion holding sprite registers (x, y)
-1001-xxxxxxxxxxx R/W xxxxxxxx           work RAM
-1001-1111xxxxxxx R/W xxxxxxxx           portion holding sprite registers (flip, size)
-1010-xxxxxxxxxxx R/W xxxxxxxx           work RAM
-1010-1111xxxxxxx R/W xxxxxxxx           portion holding sprite registers (sprite number & color)
-10110xxxxxxxxxxx R/W xxxxxxxx PF0       fg tilemap RAM (tile attributes)
-10111xxxxxxxxxxx R/W xxxxxxxx PF1       bg tilemap RAM (tile attributes)
-11000xxxxxxxxxxx R/W xxxxxxxx PF2       fg tilemap RAM (tile code)
-11001xxxxxxxxxxx R/W xxxxxxxx PF3       bg tilemap RAM (tile code)
-1101-----000---x   W xxxxxxxx           bg X scroll (9-bit data: A0 is the msb)
-1101-----001---x   W xxxxxxxx           fg X scroll (9-bit data: A0 is the msb)
-1101-----010---x   W xxxxxxxx           bg Y scroll (9-bit data: A0 is the msb)
-1101-----011---x   W xxxxxxxx           fg Y scroll (9-bit data: A0 is the msb)
-1101-----111----   W -------x FLIP      flip screen
-1110------------              n.c.
-1111-----------0   W xxxxxxxx BS0       \ address to read from background data ROMs
-1111-----------1   W xxxxxxxx BS1       / (see xevious_bb_r)
-1111-----------0 R   xxxxxxxx BB0       \ read from background data ROMs
-1111-----------1 R   xxxxxxxx BB1       /
-
-
-Namco vs Atari ROM names and locations
---------------------------------------
-Location  ID          Location  ID
---------  ----        --------  ----------
-CPU 3P    XVI-1       CPU 1M    136018-118
-CPU 3M    XVI-2        "   "      "     "
-CPU 2M    XVI-3       CPU 1L    136018-119
-CPU 2L    XVI-4        "   "      "     "
-CPU 3F    XVI-5       CPU 4C    136018-120
-CPU 3J    XVI-6        "   "      "     "
-CPU 2C    XVI-7       CPU 2C    136018-127
-CPU 5N    XVI-1[bpr]  CPU 6M    136018-028
-CPU 7N    XVI-2[bpr]  CPU 8M    136018-029
-
-VID 2A    XVI-9       VID 2A    136018-101
-VID 2B    XVI-10      VID 2B    136018-102
-VID 2C    XVI-11      VID 2C    136018-103
-VID 3B    XVI-12      VID 3B    136018-104
-VID 3C    XVI-13      VID 3C    136018-105
-VID 3D    XVI-14      VID 3D    136018-106
-VID 4M    XVI-15      VID 4M    136018-107
-VID 4N    XVI-16      VID 4N    136018-108
-VID 4P    XVI-17      VID 4P    136018-109
-VID 4R    XVI-18      VID 4R    136018-110
-VID 3L    XVI-4[bpr]  VID 3L    136018-011
-VID 3M    XVI-5[bpr]  VID 3M    136018-012
-VID 4F    XVI-6[bpr]  VID 4F    136018-013
-VID 4H    XVI-7[bpr]  VID 4H    136018-014
-VID 6A    XVI-8[bpr]  VID 6A    136018-015
-VID 6D    XVI-9[bpr]  VID 6D    136018-016
-VID 6E    XVI-10[bpr] VID 6E    136018-017
-
-
-Dig Dug:
--------
-MAIN CPU:
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-0000xxxxxxxxxxxx R   xxxxxxxx ROM 0     program ROM
-0001xxxxxxxxxxxx R   xxxxxxxx ROM 1     program ROM
-0010xxxxxxxxxxxx R   xxxxxxxx ROM 2     program ROM
-0011xxxxxxxxxxxx R   xxxxxxxx ROM 3     program ROM
-the rest of the memory map is common to the other CPUs
-
-SUB CPU:
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-0000xxxxxxxxxxxx R   xxxxxxxx ROM 4     program ROM
-0001xxxxxxxxxxxx R   xxxxxxxx ROM 5     program ROM
-0010------------              n.c.
-0011------------              n.c.
-the rest of the memory map is common to the other CPUs
-
-SOUND CPU:
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-0000xxxxxxxxxxxx R   xxxxxxxx ROM 6     program ROM
-0001xxxxxxxxxxxx R   xxxxxxxx ROM 7     program ROM (optional, not used)
-0010------------              n.c.
-0011------------              n.c.
-the rest of the memory map is common to the other CPUs
-
-COMMON:
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-01000-----------              n.c.
-01001-----------              n.c.
-01010-----------              n.c.
-01011-----------              n.c.
-01100-----------              n.c.
-01101-----00----   W ----xxxx AUDIO 0   \ sound control registers
-01101-----01----   W ----xxxx AUDIO 1   /
-01101-----10-000   W -------x IRQ1      main CPU irq enable/acknowledge
-01101-----10-001   W -------x IRQ2      sub CPU irq enable/acknowledge
-01101-----10-010   W -------x NMION     sound CPU nmi enable
-01101-----10-011   W -------x RESET     reset sub and sound CPU, and 5xXX chips on CPU board
-01101-----10-100   W -------x n.c.
-01101-----10-101   W -------x MOD 0     \
-01101-----10-110   W -------x MOD 1     | to custom 53XX
-01101-----10-111   W -------x MOD 2     /
-01101-----11----   W -------- WDDIS     watchdog reset
-01110--0-------- R/W xxxxxxxx I/O       custom 06XX data
-01110--1-------- R/W xxxxxxxx I/O       custom 06XX control
-01111-----------              n.c.
-10000xxxxxxxxxxx R/W xxxxxxxx RAM 0     tilemap RAM + work RAM
-10001-xxxxxxxxxx R/W xxxxxxxx OBJRAM    work RAM
-10001-111xxxxxxx R/W xxxxxxxx           portion holding sprite registers (sprite number and color)
-10010-xxxxxxxxxx R/W xxxxxxxx POSRAM    work RAM
-10010-111xxxxxxx R/W xxxxxxxx           portion holding sprite registers (x and y)
-10011-xxxxxxxxxx R/W xxxxxxxx FLPRAM    work RAM
-10011-111xxxxxxx R/W xxxxxxxx           portion holding sprite registers (flip)
-10100--------000   W -------x           \ background ROM (114) bank select
-10100--------001   W -------x           /
-10100--------010   W -------x           tilemap color select (low or high 4 bits of tilemap RAM)
-10100--------011   W -------x           background enable
-10100--------100   W -------x           \ background color lookup PROM (112) bank select
-10100--------101   W -------x           /
-10100--------110   W -------x n.c.
-10100--------111   W -------x FLIP      flip screen
-10101-----------              n.c.
-10110-----------              n.c.
-10111----0xxxxxx   W xxxxxxxx EAROM     non volatile memory address latch and data write
-10111----0------ R   xxxxxxxx EAROM     non volatile memory read
-10111----1------   W ----xxxx EAROM     non volatile memory control
-
-
-
-Namco vs Atari ROM names and locations
---------------------------------------
-The Namco version is composed of two boards, while the Atari version is
-single board. There are two revisions of the Atari version.
-
-Location  ID        Location  Location  ID
-                    (type 1)  (type 2)
---------  ----      --------  --------  ----------
-CPU 3P    DD1-1     6L        2C/D      136007-101
-CPU 3M    DD1-2     6M        2E        136007-102
-CPU 2M    DD1-3     6N/P      2B/C      136007-103
-CPU 2L    DD1-4     6R        2A        136007-104
-CPU 3F    DD1-5     6C        2P        136007-105
-CPU 3J    DD1-6     6D        2N        136007-106
-CPU 2C    DD1-7     5L        2K/L      136007-107
-CPU 5N    [bpr]     2K/L      10A       136007-109
-CPU 7N    [bpr]     2P        11A       136007-110
-
-VID 2C    DD1-9     8R        5K        136007-108
-VID 1C    [bpr]     4G        8F        136007-111
-VID 2N    [bpr]     10K/L     4N        136007-112
-VID 5N    [bpr]     1R        8L        136007-113
-VID 2D    DD1-10    9N        4J        136007-114
-VID 5C    DD1-11    10C/D     4F        136007-115
-VID 5F    DD1-12    7A/B      5B        136007-119
-VID 5H    DD1-13    8A/B      5A        136007-118
-VID 5J    DD1-14    7C        5C        136007-117
-VID 5K    DD1-15    8C        5D        136007-116
-
-
-
-Gatsbee (Galaga mod/bootleg)
-----------------------------
-This game runs on modified bootleg Galaga hardware (blue board with PCB numbers DG-09-02 and DG-07-02)
-
-ROM8: is a 2764. pins 1, 26, 27, 28 tied together.
-      pin2 out of socket, has wire that is tied to pin 4 of a LS259 that sits on top of the main Z80
-      CPU located at 5B/6B
-
-Z80: There are 2 logic chips sitting on top of it which are wired up to the Z80 and to each other.
-     Looks like this....
-     |-------------------|
-     |  LS32   LS259     <
-     |-------------------|
-
-Bend all the legs outwards.
-Line up the LS259 so pin 16 is in line with Z80 pin 11
-Line up the LS32 so pin 7 is in line with Z80 pin 29
-Atach the 2 chips to the top of the Z80 with some glue
-Connect like this....
-
-LS32 pin 1 tied to Z80 pin 22
-LS32 pin 2 tied to Z80 pin 19
-LS32 pin 3,4 tied together
-LS32 pin 5 tied to Z80 pin 4
-LS32 pin 6 tied to pin 10 LS32
-LS32 pin 7 tied to Z80 pin 29 (GND)
-LS32 pin 8 tied to LS259 pin 14
-LS32 pin 9 tied to Z80 pin 5
-LS32 pins 11, 12, 13 have NC
-LS32 pin 14 tied to Z80 pin 11 (+5V)
-
-LS259 pin 1 tied to Z80 pin 30
-LS259 pin 2 tied to Z80 pin 31
-LS259 pin 3 tied to Z80 pin 32
-LS259 pin 4 to ROM 8 (as above)
-LS259 pins 5, 6, 7 have NC
-LS259 pin 8 tied to Z80 pin 29 (GND)
-LS259 pins 9, 10, 11, 12 have NC
-LS259 pin 13 tied to Z80 pin 14
-LS259 pin 15 tied to Z80 pin 26
-LS259 pin 16 tied to Z80 pin 11
-
-
-
-Easter eggs:
------------
-- Bosconian:
-  - enter service mode
-  - keep B1 pressed and enter the following sequence:
-    5xU 6xR 1xD 4xL
-  (c) 1981 NAMCO LTD. will be added at the bottom of the screen.
-
-- Galaga:
-  - enter service mode
-  - keep B1 pressed and enter the following sequence:
-    5xR 6xL 3xR 7xL
-  (c) 1981 NAMCO LTD. will appear on the screen.
-
-- Xevious:
-  - start a game
-  - go to the bottom right of the screen and keep B2 pressed
-  NAMCO ORIGINAL
-  program by EVEZOO
-  will be written at the bottom of the screen
-  In Super Xevious this is changed to
-  special thanks for you
-  by game designer EVEZOO
-
-- Dig Dug:
-  - enter service mode
-  - keep B1 pressed and enter the following sequence:
-    6xU 3xR 4xD 8xL
-  (c) 1982 NAMCO LTD. will appear on the screen.
-
-
-Notes:
------
-- The Cabinet Type "dip switch" actually comes from the edge connector, but is mapped
-  in memory in place of dip switch #8. dip switch #8 selects single/dual coin counters
-  and is entirely handled by hardware.
-
-- galaga: there is a bug in the sound CPU program. During initialization, it enables
-  NMI before clearing RAM, but the NMI handler doesn't save the registers, so it cannot
-  interrupt program execution. If the NMI happens before the LDIR that clears RAM has
-  finished, the program will crash.
-  To prevent this, I had to use a custom interrupt_gen, timing NMI generation
-  appropriately.
-
-- galaga: there were "fast shoot" hacks available, which are not supported.
-  Their effects can be replicated with this line in cheat.dat:
-  galaga:1:070D:0D:100:Fast Shoot
-
-- bosco: we have two dumps of the sound shape ROM, "prom.1d" and "bosco.spr". Music
-  changes a lot from one version to the other.
-  I'm using the former because it is more similar to the other Namco games. The latter,
-  after masking off the unused top 4 bits and inverting bit 3, matches the Galaga one,
-  so it might have come from a (bootleg?) conversion.
-
-- bosco & galaga: the Midway arcade cabinet had an optional rapid fire board, using
-  a 556 to generate autofire while the button was held. That really makes little
-  sense in Galaga! For Bosconian, I guess it was for the boscomdo set I, because the
-  other sets have autofire built-in.
-
-- the bosconian video system is (apart from the starfield) almost identical functionally
-  to Rally X, but the hardware is quite different: Rally X has no custom ICs.
-
-- digdug: if you enter service mode and press press service coin something like
-  the following is written at the bottom of the screen:
-  99.9999.9999.9999.9999.
-  This is explained in the manual: it is the number of games played, of points, etc.
-  The counters start from 999 and count backwards.
-
-- gallag is identical to galagao, apart from the title changed to "GALLAG" and the
-  copyright notice changed from "(c) 1981 NAMCO LTD" to "1 9 8 2" (and the Namco logo
-  removed from the gfx). The only interesting thing about it is the 4th Z80, used to
-  simulate the custom 5xXX chips of the original.
-  It also has different explosion and starfield circuitries, to do without the Namco
-  custom chips.
-
-- differences between versions of digdug:
-  - the background graphics are slightly different in the Atari version, the earth is
-    less regular.
-
-  - "digdugb" and "digduga1" are identical, apart from the gfx and copyright notices
-    changed from "NAMCO LTD." to "ATARI INC.".
-
-  - "digdug" is almost identical to "digdugat" (apart from the above changes), but
-    there are three more instructions in the latter that change the code alignment.
-
-  - "dzigzag" and "digdugb" are identical, apart from the hacked gfx and the copyright
-    notices changed from "NAMCO LTD." to "1 9 8 2". It's a bottleg of "digdugb", and
-    not of "digduga1", because the hidden "NAMCO" string at offset 0x1eea of CPU2 is
-    still present, while it is replaced by "ATARI" in digduga1.
-    The only interesting thing about the bootleg is the 4th Z80, used to simulate
-    the custom 5xXX chips of the original.
-
-
-TODO:
-----
-- bosco & galaga:
-  - the starfield is wrong.
-  - The function of STARCLR is unknown. It is not latched and there are no data bits
-    used...
-
-- bosco: is the scrolling tilemap placement correct? It is currently aligned so that
-  the test grid shown on startup is correct, but this way an unerased grey strip
-  remains on the left of the screen during the title sequence.
-
-- Should Xevios have a 4th Z80 like the other bootlegs? We don't have a dump for
-  that ROM.
-
-- xevious: I haven't found any Easter egg in service mode. The main loop is very
-  simple so there might just not be one, though this would be the only Namco game
-  of that era to not have a service mode Easter egg. On the other hand, the service
-  mode in this game is VERY spartan when compared to the other Namco games.
-
-- dzigzag: emulate the 4th CPU (should be similar to battles)
-
-
-***************************************************************************/
+/*
+ * Bosconian  (c) 1981 Namco
+ * Galaga     (c) 1981 Namco
+ * Xevious    (c) 1982 Namco
+ * Dig Dug    (c) 1982 Namco
+ *
+ * driver by Nicola Salmoria
+ * based on previous work by Martin Scragg, Mirko Buffoni, Aaron Giles
+ *
+ * All these games are based on the same 3xZ80, shared memory, CPU design.
+ * Bosconian and Galaga use the same CPU board, with minor differences
+ * (Galaga has one missing RAM and no 50XX custom)
+ * Xevious is physically different, but logically identical.
+ * Dig Dug is the only one a bit different, because it reads the dip switches
+ * through a custom chip instead of having them mapped in memory.
+ *
+ * The video board, on the other hand, is completely different for all the games,
+ * that's why they use separate vidhrdw/ source files.
+ *
+ * Custom ICs:
+ * Bosconian:
+ * CPU board:
+ * 06XX     interface to custom 5xXX
+ * 07XX     clock divider
+ * 08XX(x3) bus controller
+ * 50XX     player score control (protection)
+ * 51XX     I/O
+ * 54XX     explosion sound generator
+ *
+ * Video board:
+ * 03XX(x2) ?
+ * 05XX     starfield generator
+ * 06XX     interface to custom 5xXX
+ * 07XX     clock divider
+ * 50XX     player score control (only used as protection check)
+ * 52XX     sample player
+ *
+ * Galaga:
+ * CPU board:
+ * 06XX     interface to custom 5xXX
+ * 07XX     clock divider
+ * 08XX(x3) bus controller
+ * 51XX     I/O
+ * 54XX     explosion sound generator
+ *
+ * Video board:
+ * 00XX     tilemap address generator with scrolling capability (only Super Pacman)
+ * 02XX     gfx data shifter and mixer (16-bit in, 4-bit out)
+ * 04XX     sprite address generator
+ * 05XX     starfield generator
+ * 07XX     clock divider
+ *
+ * Xevious:
+ * CPU board:
+ * 06XX     interface to custom 5xXX
+ * 07XX     clock divider
+ * 08XX(x3) bus controller
+ * 50XX     player score control (only used for a protection check on startup)
+ * 51XX     I/O
+ * 54XX     explosion sound generator
+ *
+ * Video board:
+ * 03XX(x2) ?
+ * 04XX     sprite address generator
+ * 07XX     clock divider
+ * 11XX(x2) gfx data shifter and mixer (16-bit in, 4-bit out)
+ * 12XX     sprite generator
+ * 13XX     dual scrolling tilemap address generator
+ *
+ * Dig Dug:
+ * CPU board:
+ * 06XX     interface to custom 5xXX
+ * 07XX     clock divider
+ * 08XX(x3) bus controller
+ * 51XX     I/O
+ * 53XX     I/O
+ *
+ * Video board:
+ * 00XX     tilemap address generator
+ * 02XX     gfx data shifter and mixer (16-bit in, 4-bit out)
+ * 04XX     sprite address generator
+ * 07XX     clock divider
+ *
+ * Memory maps:
+ * Bosconian:
+ * MAIN CPU:
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 0000xxxxxxxxxxxx R   xxxxxxxx ROM 3N    program ROM
+ * 0001xxxxxxxxxxxx R   xxxxxxxx ROM 3M    program ROM
+ * 0010xxxxxxxxxxxx R   xxxxxxxx ROM 3L    program ROM
+ * 0011xxxxxxxxxxxx R   xxxxxxxx ROM 3K    program ROM
+ * the rest of the memory map is common to the other CPUs
+ *
+ * SUB CPU:
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 0000xxxxxxxxxxxx R   xxxxxxxx ROM 3J    program ROM
+ * 0001xxxxxxxxxxxx R   xxxxxxxx ROM 3H    program ROM
+ * 0010------------              n.c.
+ * 0011------------              n.c.
+ * the rest of the memory map is common to the other CPUs
+ *
+ * SOUND CPU:
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 0000xxxxxxxxxxxx R   xxxxxxxx ROM 3E    program ROM
+ * 0001------------              n.c.
+ * 0010------------              n.c.
+ * 0011------------              n.c.
+ * the rest of the memory map is common to the other CPUs
+ *
+ * COMMON:
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 01000-----------              n.c.
+ * 01001-----------              n.c.
+ * 01010-----------              n.c.
+ * 01011-----------              n.c.
+ * 01100-----------              n.c.
+ * 01101-----00xxxx   W ----xxxx RAM 2A    \ sound control registers
+ * 01101-----01xxxx   W ----xxxx RAM 2B    /
+ * 01101-----10-000   W -------x IRQ1      main CPU irq enable/acknowledge
+ * 01101-----10-001   W -------x IRQ2      motion CPU irq enable/acknowledge
+ * 01101-----10-010   W -------x NMION     sound CPU nmi enable
+ * 01101-----10-011   W -------x RESET     reset sub and sound CPU, and 5xXX chips on CPU board
+ * 01101-----10-100   W -------x n.c.
+ * 01101-----10-101   W -------x MOD 0     unused?
+ * 01101-----10-110   W -------x MOD 1     unused?
+ * 01101-----10-111   W -------x MOD 2     unused?
+ * 01101-----11----   W -------- WDR       watchdog reset
+ * 01101-----00-xxx R   -------x DIP SW    dip switch B
+ * 01101-----00-xxx R   ------x- DIP SW    dip switch A
+ * 01101-----01---- R            n.c.
+ * 01101-----10---- R            n.c.
+ * 01101-----11---- R            n.c.
+ * 01110--0-------- R/W xxxxxxxx I/O       custom 06XX data
+ * 01110--1-------- R/W xxxxxxxx I/O       custom 06XX control
+ * 01111xxxxxxxxxxx R/W xxxxxxxx RAM 2N    work RAM (not present in Galaga)
+ * 10000xxxxxxxxxxx R/W xxxxxxxx DHRAM     tilemap RAM (tile code) [1]
+ * 10001xxxxxxxxxxx R/W xxxxxxxx VCRAM     tilemap RAM (tile attr) [1]
+ * 10010--0-------- R/W xxxxxxxx EXCS      custom 06XX #2 data
+ * 10010--1-------- R/W xxxxxxxx EXCS      custom 06XX #2 control
+ * 10011----000xxxx   W ----xxxx SOWR      bullets shape and X pos msb [2]
+ * 10011----001----   W xxxxxxxx POSI X    playfield X scroll
+ * 10011----010----   W xxxxxxxx POSI Y    playfield Y scroll
+ * 10011----011----   W -----xxx STAR      to 05XX: starfield X scroll speed
+ * 10011----011----   W --xxx--- STAR      to 05XX: starfield Y scroll speed
+ * 10011----100----   W -------- STARCLR   to 05XX: unknown
+ * 10011----101----   W          n.c.
+ * 10011----110----   W          n.c.
+ * 10011----111-000   W -------x FLIP      flip screen
+ * 10011----111-001   W -------x n.c.
+ * 10011----111-010   W -------x n.c.
+ * 10011----111-011   W -------x n.c.
+ * 10011----111-100   W -------x BLK 0     \ to 05XX: starfield blink
+ * 10011----111-101   W -------x BLK 1     /          (select active subset)
+ * 10011----111-110   W -------x n.c.
+ * 10011----111-111   W -------x RESET     reset 5xXX chips on video board
+ * 10100-----------              n.c.
+ * 10101-----------              n.c.
+ * 10110-----------              n.c.
+ * 10111-----------              n.c.
+ *
+ * [1] 1st half is radar + sprite registers, 2nd half is scrolling playfield
+ * [2] SO = Small Objects? Only locations 4-F are used.
+ *
+ * Galaga:
+ * MAIN CPU:
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 0000xxxxxxxxxxxx R   xxxxxxxx ROM 3N    program ROM
+ * 0001xxxxxxxxxxxx R   xxxxxxxx ROM 3M    program ROM
+ * 0010xxxxxxxxxxxx R   xxxxxxxx ROM 3L    program ROM
+ * 0011xxxxxxxxxxxx R   xxxxxxxx ROM 3K    program ROM
+ * the rest of the memory map is common to the other CPUs
+ *
+ * SUB CPU:
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 0000xxxxxxxxxxxx R   xxxxxxxx ROM 3J    program ROM
+ * 0001------------              n.c.
+ * 0010------------              n.c.
+ * 0011------------              n.c.
+ * the rest of the memory map is common to the other CPUs
+ *
+ * SOUND CPU:
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 0000xxxxxxxxxxxx R   xxxxxxxx ROM 3E    program ROM
+ * 0001------------              n.c.
+ * 0010------------              n.c.
+ * 0011------------              n.c.
+ * the rest of the memory map is common to the other CPUs
+ *
+ * COMMON:
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 01000-----------              n.c.
+ * 01001-----------              n.c.
+ * 01010-----------              n.c.
+ * 01011-----------              n.c.
+ * 01100-----------              n.c.
+ * 01101-----00----   W ----xxxx RAM 2A    \ sound control registers
+ * 01101-----01----   W ----xxxx RAM 2B    /
+ * 01101-----10-000   W -------x IRQ1      main CPU irq enable/acknowledge
+ * 01101-----10-001   W -------x IRQ2      motion CPU irq enable/acknowledge
+ * 01101-----10-010   W -------x NMION     sound CPU nmi enable
+ * 01101-----10-011   W -------x RESET     reset sub and sound CPU, and 5xXX chips on CPU board
+ * 01101-----10-100   W -------x n.c.
+ * 01101-----10-101   W -------x MOD 0     unused?
+ * 01101-----10-110   W -------x MOD 1     unused?
+ * 01101-----10-111   W -------x MOD 2     unused?
+ * 01101-----11----   W -------- WDR       watchdog reset
+ * 01101-----00-xxx R   -------x DIP SW    dip switch B
+ * 01101-----00-xxx R   ------x- DIP SW    dip switch A
+ * 01101-----01---- R            n.c.
+ * 01101-----10---- R            n.c.
+ * 01101-----11---- R            n.c.
+ * 01110--0-------- R/W xxxxxxxx I/O       custom 06XX data
+ * 01110--1-------- R/W xxxxxxxx I/O       custom 06XX control
+ * 10000xxxxxxxxxxx R/W xxxxxxxx RAM 1K    tilemap RAM
+ * 10001-xxxxxxxxxx R/W xxxxxxxx RAM 3E/3F work RAM
+ * 10001-111xxxxxxx R/W xxxxxxxx           portion holding sprite registers
+ * 10010-xxxxxxxxxx R/W xxxxxxxx RAM 3K/3L work RAM
+ * 10010-111xxxxxxx R/W xxxxxxxx           portion holding sprite registers
+ * 10011-xxxxxxxxxx R/W xxxxxxxx RAM 3H/3J work RAM
+ * 10011-111xxxxxxx R/W xxxxxxxx           portion holding sprite registers
+ * 10100--------000   W -------x           \
+ * 10100--------001   W -------x            > to 05XX: starfield X scroll speed
+ * 10100--------010   W -------x           /
+ * 10100--------011   W -------x           \ to 05XX: starfield blink
+ * 10100--------100   W -------x           /          (select active subset)
+ * 10100--------101   W -------x           to 05XX: unknown. It is the same as STARCLR in Bosconian
+ * 10100--------110   W -------x n.c.
+ * 10100--------111   W -------x FLIP      flip screen
+ * 10101-----------              n.c.
+ * 10110-----------              n.c.
+ * 10111-----------              n.c.
+ *
+ * Namco vs Midway ROM names and locations
+ * Location  ID         Location  ID
+ * --------  ----       --------  -----
+ * CPU 3P    GG1-1      CPU 3N    3200A
+ * CPU 3M    GG1-2      CPU 3M    3300B
+ * CPU 2M    GG1-3      CPU 3L    3400C
+ * CPU 2L    GG1-4      CPU 3K    3500D
+ * CPU 3F    GG1-5      CPU 3J    3600E
+ * CPU 2C    GG1-7      CPU 3E    3700G
+ * CPU 1D    GG1-1[bpr] CPU 1D
+ * CPU 5C    GG1-2[bpr] CPU 5C
+ *
+ * VID 4L    GG1-9      VID 4L    2600J
+ * VID 4F    GG1-10     VID 4F    2700K
+ * VID 4D    GG1-11     VID 4D    2800L
+ * VID 1C    GG1-3[bpr] VID 1C
+ * VID 2N    GG1-4[bpr] VID 2N
+ * VID 5N    GG1-5[bpr] VID 5N
+ *
+ * Xevious:
+ * MAIN CPU:
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 000xxxxxxxxxxxxx R   xxxxxxxx ROM 1     program ROM
+ * 001xxxxxxxxxxxxx R   xxxxxxxx ROM 2     program ROM
+ * the rest of the memory map is common to the other CPUs
+ *
+ * MOTION CPU:
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 000xxxxxxxxxxxxx R   xxxxxxxx ROM 3     program ROM
+ * the rest of the memory map is common to the other CPUs
+ *
+ * SOUND CPU:
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 00-xxxxxxxxxxxxx R   xxxxxxxx ROM 4     program ROM
+ * the rest of the memory map is common to the other CPUs
+ *
+ * COMMON:
+ * a small part of the decoding for the video board is done by a PAL so it is inferred by program behaviour
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 01000-----------              n.c.
+ * 01001-----------              n.c.
+ * 01010-----------              n.c.
+ * 01011-----------              n.c.
+ * 01100-----------              n.c.
+ * 01101-----00----   W ----xxxx SRAM 0    \ sound control registers
+ * 01101-----01----   W ----xxxx SRAM 1    /
+ * 01101-----10-000   W -------x IRQ1      main CPU irq enable/acknowledge
+ * 01101-----10-001   W -------x IRQ2      motion CPU irq enable/acknowledge
+ * 01101-----10-010   W -------x NMION     sound CPU nmi enable
+ * 01101-----10-011   W -------x RESET     reset sub and sound CPU, and 5xXX chips on CPU board
+ * 01101-----10-100   W -------x n.c.
+ * 01101-----10-101   W -------x n.c.
+ * 01101-----10-110   W -------x n.c.
+ * 01101-----10-111   W -------x n.c.
+ * 01101-----11----   W -------- WDR       watchdog reset
+ * 01101-----00-xxx R   -------x DIP SW    dip switch B
+ * 01101-----00-xxx R   ------x- DIP SW    dip switch A
+ * 01101-----01---- R            n.c.
+ * 01101-----10---- R            n.c.
+ * 01101-----11---- R            n.c.
+ * 01110--0-------- R/W xxxxxxxx I/O       custom 06XX data
+ * 01110--1-------- R/W xxxxxxxx I/O       custom 06XX control
+ * 01111xxxxxxxxxxx R/W xxxxxxxx           work RAM
+ * 1000-xxxxxxxxxxx R/W xxxxxxxx           work RAM
+ * 1000-1111xxxxxxx R/W xxxxxxxx           portion holding sprite registers (x, y)
+ * 1001-xxxxxxxxxxx R/W xxxxxxxx           work RAM
+ * 1001-1111xxxxxxx R/W xxxxxxxx           portion holding sprite registers (flip, size)
+ * 1010-xxxxxxxxxxx R/W xxxxxxxx           work RAM
+ * 1010-1111xxxxxxx R/W xxxxxxxx           portion holding sprite registers (sprite number & color)
+ * 10110xxxxxxxxxxx R/W xxxxxxxx PF0       fg tilemap RAM (tile attributes)
+ * 10111xxxxxxxxxxx R/W xxxxxxxx PF1       bg tilemap RAM (tile attributes)
+ * 11000xxxxxxxxxxx R/W xxxxxxxx PF2       fg tilemap RAM (tile code)
+ * 11001xxxxxxxxxxx R/W xxxxxxxx PF3       bg tilemap RAM (tile code)
+ * 1101-----000---x   W xxxxxxxx           bg X scroll (9-bit data: A0 is the msb)
+ * 1101-----001---x   W xxxxxxxx           fg X scroll (9-bit data: A0 is the msb)
+ * 1101-----010---x   W xxxxxxxx           bg Y scroll (9-bit data: A0 is the msb)
+ * 1101-----011---x   W xxxxxxxx           fg Y scroll (9-bit data: A0 is the msb)
+ * 1101-----111----   W -------x FLIP      flip screen
+ * 1110------------              n.c.
+ * 1111-----------0   W xxxxxxxx BS0       \ address to read from background data ROMs
+ * 1111-----------1   W xxxxxxxx BS1       / (see xevious_bb_r)
+ * 1111-----------0 R   xxxxxxxx BB0       \ read from background data ROMs
+ * 1111-----------1 R   xxxxxxxx BB1       /
+ *
+ * Namco vs Atari ROM names and locations
+ * Location  ID          Location  ID
+ * --------  ----        --------  ----------
+ * CPU 3P    XVI-1       CPU 1M    136018-118
+ * CPU 3M    XVI-2        "   "      "     "
+ * CPU 2M    XVI-3       CPU 1L    136018-119
+ * CPU 2L    XVI-4        "   "      "     "
+ * CPU 3F    XVI-5       CPU 4C    136018-120
+ * CPU 3J    XVI-6        "   "      "     "
+ * CPU 2C    XVI-7       CPU 2C    136018-127
+ * CPU 5N    XVI-1[bpr]  CPU 6M    136018-028
+ * CPU 7N    XVI-2[bpr]  CPU 8M    136018-029
+ *
+ * VID 2A    XVI-9       VID 2A    136018-101
+ * VID 2B    XVI-10      VID 2B    136018-102
+ * VID 2C    XVI-11      VID 2C    136018-103
+ * VID 3B    XVI-12      VID 3B    136018-104
+ * VID 3C    XVI-13      VID 3C    136018-105
+ * VID 3D    XVI-14      VID 3D    136018-106
+ * VID 4M    XVI-15      VID 4M    136018-107
+ * VID 4N    XVI-16      VID 4N    136018-108
+ * VID 4P    XVI-17      VID 4P    136018-109
+ * VID 4R    XVI-18      VID 4R    136018-110
+ * VID 3L    XVI-4[bpr]  VID 3L    136018-011
+ * VID 3M    XVI-5[bpr]  VID 3M    136018-012
+ * VID 4F    XVI-6[bpr]  VID 4F    136018-013
+ * VID 4H    XVI-7[bpr]  VID 4H    136018-014
+ * VID 6A    XVI-8[bpr]  VID 6A    136018-015
+ * VID 6D    XVI-9[bpr]  VID 6D    136018-016
+ * VID 6E    XVI-10[bpr] VID 6E    136018-017
+ *
+ * Dig Dug:
+ * MAIN CPU:
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 0000xxxxxxxxxxxx R   xxxxxxxx ROM 0     program ROM
+ * 0001xxxxxxxxxxxx R   xxxxxxxx ROM 1     program ROM
+ * 0010xxxxxxxxxxxx R   xxxxxxxx ROM 2     program ROM
+ * 0011xxxxxxxxxxxx R   xxxxxxxx ROM 3     program ROM
+ * the rest of the memory map is common to the other CPUs
+ *
+ * SUB CPU:
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 0000xxxxxxxxxxxx R   xxxxxxxx ROM 4     program ROM
+ * 0001xxxxxxxxxxxx R   xxxxxxxx ROM 5     program ROM
+ * 0010------------              n.c.
+ * 0011------------              n.c.
+ * the rest of the memory map is common to the other CPUs
+ *
+ * SOUND CPU:
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 0000xxxxxxxxxxxx R   xxxxxxxx ROM 6     program ROM
+ * 0001xxxxxxxxxxxx R   xxxxxxxx ROM 7     program ROM (optional, not used)
+ * 0010------------              n.c.
+ * 0011------------              n.c.
+ * the rest of the memory map is common to the other CPUs
+ *
+ * COMMON:
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 01000-----------              n.c.
+ * 01001-----------              n.c.
+ * 01010-----------              n.c.
+ * 01011-----------              n.c.
+ * 01100-----------              n.c.
+ * 01101-----00----   W ----xxxx AUDIO 0   \ sound control registers
+ * 01101-----01----   W ----xxxx AUDIO 1   /
+ * 01101-----10-000   W -------x IRQ1      main CPU irq enable/acknowledge
+ * 01101-----10-001   W -------x IRQ2      sub CPU irq enable/acknowledge
+ * 01101-----10-010   W -------x NMION     sound CPU nmi enable
+ * 01101-----10-011   W -------x RESET     reset sub and sound CPU, and 5xXX chips on CPU board
+ * 01101-----10-100   W -------x n.c.
+ * 01101-----10-101   W -------x MOD 0     \
+ * 01101-----10-110   W -------x MOD 1     | to custom 53XX
+ * 01101-----10-111   W -------x MOD 2     /
+ * 01101-----11----   W -------- WDDIS     watchdog reset
+ * 01110--0-------- R/W xxxxxxxx I/O       custom 06XX data
+ * 01110--1-------- R/W xxxxxxxx I/O       custom 06XX control
+ * 01111-----------              n.c.
+ * 10000xxxxxxxxxxx R/W xxxxxxxx RAM 0     tilemap RAM + work RAM
+ * 10001-xxxxxxxxxx R/W xxxxxxxx OBJRAM    work RAM
+ * 10001-111xxxxxxx R/W xxxxxxxx           portion holding sprite registers (sprite number and color)
+ * 10010-xxxxxxxxxx R/W xxxxxxxx POSRAM    work RAM
+ * 10010-111xxxxxxx R/W xxxxxxxx           portion holding sprite registers (x and y)
+ * 10011-xxxxxxxxxx R/W xxxxxxxx FLPRAM    work RAM
+ * 10011-111xxxxxxx R/W xxxxxxxx           portion holding sprite registers (flip)
+ * 10100--------000   W -------x           \ background ROM (114) bank select
+ * 10100--------001   W -------x           /
+ * 10100--------010   W -------x           tilemap color select (low or high 4 bits of tilemap RAM)
+ * 10100--------011   W -------x           background enable
+ * 10100--------100   W -------x           \ background color lookup PROM (112) bank select
+ * 10100--------101   W -------x           /
+ * 10100--------110   W -------x n.c.
+ * 10100--------111   W -------x FLIP      flip screen
+ * 10101-----------              n.c.
+ * 10110-----------              n.c.
+ * 10111----0xxxxxx   W xxxxxxxx EAROM     non volatile memory address latch and data write
+ * 10111----0------ R   xxxxxxxx EAROM     non volatile memory read
+ * 10111----1------   W ----xxxx EAROM     non volatile memory control
+ *
+ * Namco vs Atari ROM names and locations
+ * The Namco version is composed of two boards, while the Atari version is
+ * single board. There are two revisions of the Atari version.
+ *
+ * Location  ID        Location  Location  ID
+ *                     (type 1)  (type 2)
+ * --------  ----      --------  --------  ----------
+ * CPU 3P    DD1-1     6L        2C/D      136007-101
+ * CPU 3M    DD1-2     6M        2E        136007-102
+ * CPU 2M    DD1-3     6N/P      2B/C      136007-103
+ * CPU 2L    DD1-4     6R        2A        136007-104
+ * CPU 3F    DD1-5     6C        2P        136007-105
+ * CPU 3J    DD1-6     6D        2N        136007-106
+ * CPU 2C    DD1-7     5L        2K/L      136007-107
+ * CPU 5N    [bpr]     2K/L      10A       136007-109
+ * CPU 7N    [bpr]     2P        11A       136007-110
+ *
+ * VID 2C    DD1-9     8R        5K        136007-108
+ * VID 1C    [bpr]     4G        8F        136007-111
+ * VID 2N    [bpr]     10K/L     4N        136007-112
+ * VID 5N    [bpr]     1R        8L        136007-113
+ * VID 2D    DD1-10    9N        4J        136007-114
+ * VID 5C    DD1-11    10C/D     4F        136007-115
+ * VID 5F    DD1-12    7A/B      5B        136007-119
+ * VID 5H    DD1-13    8A/B      5A        136007-118
+ * VID 5J    DD1-14    7C        5C        136007-117
+ * VID 5K    DD1-15    8C        5D        136007-116
+ *
+ * Gatsbee (Galaga mod/bootleg)
+ * This game runs on modified bootleg Galaga hardware (blue board with PCB numbers DG-09-02 and DG-07-02)
+ *
+ * ROM8: is a 2764. pins 1, 26, 27, 28 tied together.
+ *       pin2 out of socket, has wire that is tied to pin 4 of a LS259 that sits on top of the main Z80
+ *       CPU located at 5B/6B
+ *
+ * Z80: There are 2 logic chips sitting on top of it which are wired up to the Z80 and to each other.
+ *      Looks like this....
+ *      |-------------------|
+ *      |  LS32   LS259     <
+ *      |-------------------|
+ *
+ * Bend all the legs outwards.
+ * Line up the LS259 so pin 16 is in line with Z80 pin 11
+ * Line up the LS32 so pin 7 is in line with Z80 pin 29
+ * Atach the 2 chips to the top of the Z80 with some glue
+ * Connect like this....
+ *
+ * LS32 pin 1 tied to Z80 pin 22
+ * LS32 pin 2 tied to Z80 pin 19
+ * LS32 pin 3,4 tied together
+ * LS32 pin 5 tied to Z80 pin 4
+ * LS32 pin 6 tied to pin 10 LS32
+ * LS32 pin 7 tied to Z80 pin 29 (GND)
+ * LS32 pin 8 tied to LS259 pin 14
+ * LS32 pin 9 tied to Z80 pin 5
+ * LS32 pins 11, 12, 13 have NC
+ * LS32 pin 14 tied to Z80 pin 11 (+5V)
+ *
+ * LS259 pin 1 tied to Z80 pin 30
+ * LS259 pin 2 tied to Z80 pin 31
+ * LS259 pin 3 tied to Z80 pin 32
+ * LS259 pin 4 to ROM 8 (as above)
+ * LS259 pins 5, 6, 7 have NC
+ * LS259 pin 8 tied to Z80 pin 29 (GND)
+ * LS259 pins 9, 10, 11, 12 have NC
+ * LS259 pin 13 tied to Z80 pin 14
+ * LS259 pin 15 tied to Z80 pin 26
+ * LS259 pin 16 tied to Z80 pin 11
+ *
+ * Easter eggs:
+ * - Bosconian:
+ *   - enter service mode
+ *   - keep B1 pressed and enter the following sequence:
+ *     5xU 6xR 1xD 4xL
+ *   (c) 1981 NAMCO LTD. will be added at the bottom of the screen.
+ *
+ * - Galaga:
+ *   - enter service mode
+ *   - keep B1 pressed and enter the following sequence:
+ *     5xR 6xL 3xR 7xL
+ *   (c) 1981 NAMCO LTD. will appear on the screen.
+ *
+ * - Xevious:
+ *   - start a game
+ *   - go to the bottom right of the screen and keep B2 pressed
+ *   NAMCO ORIGINAL
+ *   program by EVEZOO
+ *   will be written at the bottom of the screen
+ *   In Super Xevious this is changed to
+ *   special thanks for you
+ *   by game designer EVEZOO
+ *
+ * - Dig Dug:
+ *   - enter service mode
+ *   - keep B1 pressed and enter the following sequence:
+ *     6xU 3xR 4xD 8xL
+ *   (c) 1982 NAMCO LTD. will appear on the screen.
+ *
+ * Notes:
+ * - The Cabinet Type "dip switch" actually comes from the edge connector, but is mapped
+ *   in memory in place of dip switch #8. dip switch #8 selects single/dual coin counters
+ *   and is entirely handled by hardware.
+ *
+ * - galaga: there is a bug in the sound CPU program. During initialization, it enables
+ *   NMI before clearing RAM, but the NMI handler doesn't save the registers, so it cannot
+ *   interrupt program execution. If the NMI happens before the LDIR that clears RAM has
+ *   finished, the program will crash.
+ *   To prevent this, I had to use a custom interrupt_gen, timing NMI generation
+ *   appropriately.
+ *
+ * - galaga: there were "fast shoot" hacks available, which are not supported.
+ *   Their effects can be replicated with this line in cheat.dat:
+ *   galaga:1:070D:0D:100:Fast Shoot
+ *
+ * - bosco: we have two dumps of the sound shape ROM, "prom.1d" and "bosco.spr". Music
+ *   changes a lot from one version to the other.
+ *   I'm using the former because it is more similar to the other Namco games. The latter,
+ *   after masking off the unused top 4 bits and inverting bit 3, matches the Galaga one,
+ *   so it might have come from a (bootleg?) conversion.
+ *
+ * - bosco & galaga: the Midway arcade cabinet had an optional rapid fire board, using
+ *   a 556 to generate autofire while the button was held. That really makes little
+ *   sense in Galaga! For Bosconian, I guess it was for the boscomdo set I, because the
+ *   other sets have autofire built-in.
+ *
+ * - the bosconian video system is (apart from the starfield) almost identical functionally
+ *   to Rally X, but the hardware is quite different: Rally X has no custom ICs.
+ *
+ * - digdug: if you enter service mode and press press service coin something like
+ *   the following is written at the bottom of the screen:
+ *   99.9999.9999.9999.9999.
+ *   This is explained in the manual: it is the number of games played, of points, etc.
+ *   The counters start from 999 and count backwards.
+ *
+ * - gallag is identical to galagao, apart from the title changed to "GALLAG" and the
+ *   copyright notice changed from "(c) 1981 NAMCO LTD" to "1 9 8 2" (and the Namco logo
+ *   removed from the gfx). The only interesting thing about it is the 4th Z80, used to
+ *   simulate the custom 5xXX chips of the original.
+ *   It also has different explosion and starfield circuitries, to do without the Namco
+ *   custom chips.
+ *
+ * - differences between versions of digdug:
+ *   - the background graphics are slightly different in the Atari version, the earth is
+ *     less regular.
+ *
+ *   - "digdugb" and "digduga1" are identical, apart from the gfx and copyright notices
+ *     changed from "NAMCO LTD." to "ATARI INC.".
+ *
+ *   - "digdug" is almost identical to "digdugat" (apart from the above changes), but
+ *     there are three more instructions in the latter that change the code alignment.
+ *
+ *   - "dzigzag" and "digdugb" are identical, apart from the hacked gfx and the copyright
+ *     notices changed from "NAMCO LTD." to "1 9 8 2". It's a bottleg of "digdugb", and
+ *     not of "digduga1", because the hidden "NAMCO" string at offset 0x1eea of CPU2 is
+ *     still present, while it is replaced by "ATARI" in digduga1.
+ *     The only interesting thing about the bootleg is the 4th Z80, used to simulate
+ *     the custom 5xXX chips of the original.
+ *
+ * TODO:
+ * - bosco & galaga:
+ *   - the starfield is wrong.
+ *   - The function of STARCLR is unknown. It is not latched and there are no data bits
+ *     used...
+ *
+ * - bosco: is the scrolling tilemap placement correct? It is currently aligned so that
+ *   the test grid shown on startup is correct, but this way an unerased grey strip
+ *   remains on the left of the screen during the title sequence.
+ *
+ * - Should Xevios have a 4th Z80 like the other bootlegs? We don't have a dump for
+ *   that ROM.
+ *
+ * - xevious: I haven't found any Easter egg in service mode. The main loop is very
+ *   simple so there might just not be one, though this would be the only Namco game
+ *   of that era to not have a service mode Easter egg. On the other hand, the service
+ *   mode in this game is VERY spartan when compared to the other Namco games.
+ *
+ * - dzigzag: emulate the 4th CPU (should be similar to battles)
+ */
 
 #include "driver.h"
 #include "machine/atari_vg.h"
@@ -738,14 +702,14 @@ static WRITE8_HANDLER( bosco_latch_w )
 }
 
 
-static READ8_HANDLER( in0_l )	{ return readinputport(0); }		// fire and start buttons
-static READ8_HANDLER( in0_h )	{ return readinputport(0) >> 4; }	// coins
-static READ8_HANDLER( in1_l )	{ return readinputport(1); }		// P1 joystick
-static READ8_HANDLER( in1_h )	{ return readinputport(1) >> 4; }	// P2 joystick
-static READ8_HANDLER( dipA_l )	{ return readinputport(2); }		// dips A
-static READ8_HANDLER( dipA_h )	{ return readinputport(2) >> 4; }	// dips A
-static READ8_HANDLER( dipB_l )	{ return readinputport(3); }		// dips B
-static READ8_HANDLER( dipB_h )	{ return readinputport(3) >> 4; }	// dips B
+static READ8_HANDLER( in0_l )	{ return readinputport(0); }		/* fire and start buttons */
+static READ8_HANDLER( in0_h )	{ return readinputport(0) >> 4; }	/* coins */
+static READ8_HANDLER( in1_l )	{ return readinputport(1); }		/* P1 joystick */
+static READ8_HANDLER( in1_h )	{ return readinputport(1) >> 4; }	/* P2 joystick */
+static READ8_HANDLER( dipA_l )	{ return readinputport(2); }		/* dips A */
+static READ8_HANDLER( dipA_h )	{ return readinputport(2) >> 4; }	/* dips A */
+static READ8_HANDLER( dipB_l )	{ return readinputport(3); }		/* dips B */
+static READ8_HANDLER( dipB_h )	{ return readinputport(3) >> 4; }	/* dips B */
 static WRITE8_HANDLER( out_0 )
 {
 	set_led_status(1,data & 1);
@@ -889,7 +853,9 @@ static ADDRESS_MAP_START( galaga_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-/* the explosion commands sent to the 54XX are replaced by a sample (galagost) */
+/**
+ * The explosion commands sent to the 54XX are replaced by a sample (galagost)
+ */
 static WRITE8_HANDLER( galagost_06xx_data_w )
 {
 	namco_06xx_0_data_w(offset, data & 0xcf);
@@ -990,7 +956,7 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( readmem4_dzigzag, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x0fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x1000, 0x107f) AM_READ(MRA8_RAM)
-	AM_RANGE(0x4000, 0x4007) AM_READ(MRA8_RAM)	// dip switches? bits 0 & 1 used
+	AM_RANGE(0x4000, 0x4007) AM_READ(MRA8_RAM)	/* dip switches? bits 0 & 1 used */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writemem4_dzigzag, ADDRESS_SPACE_PROGRAM, 8 )
@@ -1348,17 +1314,18 @@ INPUT_PORTS_START( xevious )
 	PORT_DIPSETTING(    0x08, "20K 80K 80K" )
 	PORT_DIPSETTING(    0x04, "20K 60K" )
 	PORT_DIPSETTING(    0x00, DEF_STR( None ) )
-	/* Bonus scores for 5 lives
-    PORT_DIPNAME( 0x1c, 0x1c, DEF_STR( Bonus_Life ) )
-    PORT_DIPSETTING(    0x18, "10K 50K 50K" )
-    PORT_DIPSETTING(    0x14, "20K 50K 50K" )
-    PORT_DIPSETTING(    0x10, "20K 60K 60K" )
-    PORT_DIPSETTING(    0x1c, "20K 70K 70K" )
-    PORT_DIPSETTING(    0x0c, "20K 80K 80K" )
-    PORT_DIPSETTING(    0x08, "30K 100K 100K" )
-    PORT_DIPSETTING(    0x04, "20K 80K" )
-    PORT_DIPSETTING(    0x00, DEF_STR( None ) )
-    */
+	/*
+	 * Bonus scores for 5 lives
+	 * PORT_DIPNAME( 0x1c, 0x1c, DEF_STR( Bonus_Life ) )
+	 * PORT_DIPSETTING(    0x18, "10K 50K 50K" )
+	 * PORT_DIPSETTING(    0x14, "20K 50K 50K" )
+	 * PORT_DIPSETTING(    0x10, "20K 60K 60K" )
+	 * PORT_DIPSETTING(    0x1c, "20K 70K 70K" )
+	 * PORT_DIPSETTING(    0x0c, "20K 80K 80K" )
+	 * PORT_DIPSETTING(    0x08, "30K 100K 100K" )
+	 * PORT_DIPSETTING(    0x04, "20K 80K" )
+	 * PORT_DIPSETTING(    0x00, DEF_STR( None ) )
+	 */
 	PORT_DIPNAME( 0x60, 0x60, DEF_STR( Lives ) )
 	PORT_DIPSETTING(    0x40, "1" )
 	PORT_DIPSETTING(    0x20, "2" )
@@ -1427,17 +1394,18 @@ INPUT_PORTS_START( xeviousa )
 	PORT_DIPSETTING(    0x08, "20K 80K 80K" )
 	PORT_DIPSETTING(    0x04, "20K 60K" )
 	PORT_DIPSETTING(    0x00, DEF_STR( None ) )
-	/* Bonus scores for 5 lives
-    PORT_DIPNAME( 0x1c, 0x1c, DEF_STR( Bonus_Life ) )
-    PORT_DIPSETTING(    0x18, "10K 50K 50K" )
-    PORT_DIPSETTING(    0x14, "20K 50K 50K" )
-    PORT_DIPSETTING(    0x10, "20K 60K 60K" )
-    PORT_DIPSETTING(    0x1c, "20K 70K 70K" )
-    PORT_DIPSETTING(    0x0c, "20K 80K 80K" )
-    PORT_DIPSETTING(    0x08, "30K 100K 100K" )
-    PORT_DIPSETTING(    0x04, "20K 80K" )
-    PORT_DIPSETTING(    0x00, DEF_STR( None ) )
-    */
+	/*
+	 * Bonus scores for 5 lives
+	 * PORT_DIPNAME( 0x1c, 0x1c, DEF_STR( Bonus_Life ) )
+	 * PORT_DIPSETTING(    0x18, "10K 50K 50K" )
+	 * PORT_DIPSETTING(    0x14, "20K 50K 50K" )
+	 * PORT_DIPSETTING(    0x10, "20K 60K 60K" )
+	 * PORT_DIPSETTING(    0x1c, "20K 70K 70K" )
+	 * PORT_DIPSETTING(    0x0c, "20K 80K 80K" )
+	 * PORT_DIPSETTING(    0x08, "30K 100K 100K" )
+	 * PORT_DIPSETTING(    0x04, "20K 80K" )
+	 * PORT_DIPSETTING(    0x00, DEF_STR( None ) )
+	 */
 	PORT_DIPNAME( 0x60, 0x60, DEF_STR( Lives ) )
 	PORT_DIPSETTING(    0x40, "1" )
 	PORT_DIPSETTING(    0x20, "2" )
@@ -1507,17 +1475,18 @@ INPUT_PORTS_START( xeviousb )
 	PORT_DIPSETTING(    0x08, "20K 80K 80K" )
 	PORT_DIPSETTING(    0x04, "20K 60K" )
 	PORT_DIPSETTING(    0x00, DEF_STR( None ) )
-	/* Bonus scores for 5 lives
-    PORT_DIPNAME( 0x1c, 0x1c, DEF_STR( Bonus_Life ) )
-    PORT_DIPSETTING(    0x18, "10K 50K 50K" )
-    PORT_DIPSETTING(    0x14, "20K 50K 50K" )
-    PORT_DIPSETTING(    0x10, "20K 60K 60K" )
-    PORT_DIPSETTING(    0x1c, "20K 70K 70K" )
-    PORT_DIPSETTING(    0x0c, "20K 80K 80K" )
-    PORT_DIPSETTING(    0x08, "30K 100K 100K" )
-    PORT_DIPSETTING(    0x04, "20K 80K" )
-    PORT_DIPSETTING(    0x00, DEF_STR( None ) )
-    */
+	/*
+	 * Bonus scores for 5 lives
+	 * PORT_DIPNAME( 0x1c, 0x1c, DEF_STR( Bonus_Life ) )
+	 * PORT_DIPSETTING(    0x18, "10K 50K 50K" )
+	 * PORT_DIPSETTING(    0x14, "20K 50K 50K" )
+	 * PORT_DIPSETTING(    0x10, "20K 60K 60K" )
+	 * PORT_DIPSETTING(    0x1c, "20K 70K 70K" )
+	 * PORT_DIPSETTING(    0x0c, "20K 80K 80K" )
+	 * PORT_DIPSETTING(    0x08, "30K 100K 100K" )
+	 * PORT_DIPSETTING(    0x04, "20K 80K" )
+	 * PORT_DIPSETTING(    0x00, DEF_STR( None ) )
+	 */
 	PORT_DIPNAME( 0x60, 0x60, DEF_STR( Lives ) )
 	PORT_DIPSETTING(    0x40, "1" )
 	PORT_DIPSETTING(    0x20, "2" )
@@ -1587,17 +1556,18 @@ INPUT_PORTS_START( sxevious )
 	PORT_DIPSETTING(    0x08, "20K 80K 80K" )
 	PORT_DIPSETTING(    0x04, "20K 60K" )
 	PORT_DIPSETTING(    0x00, DEF_STR( None ) )
-	/* Bonus scores for 5 lives
-    PORT_DIPNAME( 0x1c, 0x1c, DEF_STR( Bonus_Life ) )
-    PORT_DIPSETTING(    0x18, "10K 50K 50K" )
-    PORT_DIPSETTING(    0x14, "20K 50K 50K" )
-    PORT_DIPSETTING(    0x10, "20K 60K 60K" )
-    PORT_DIPSETTING(    0x1c, "20K 70K 70K" )
-    PORT_DIPSETTING(    0x0c, "20K 80K 80K" )
-    PORT_DIPSETTING(    0x08, "30K 100K 100K" )
-    PORT_DIPSETTING(    0x04, "20K 80K" )
-    PORT_DIPSETTING(    0x00, DEF_STR( None ) )
-    */
+	/*
+	 * Bonus scores for 5 lives
+	 * PORT_DIPNAME( 0x1c, 0x1c, DEF_STR( Bonus_Life ) )
+	 * PORT_DIPSETTING(    0x18, "10K 50K 50K" )
+	 * PORT_DIPSETTING(    0x14, "20K 50K 50K" )
+	 * PORT_DIPSETTING(    0x10, "20K 60K 60K" )
+	 * PORT_DIPSETTING(    0x1c, "20K 70K 70K" )
+	 * PORT_DIPSETTING(    0x0c, "20K 80K 80K" )
+	 * PORT_DIPSETTING(    0x08, "30K 100K 100K" )
+	 * PORT_DIPSETTING(    0x04, "20K 80K" )
+	 * PORT_DIPSETTING(    0x00, DEF_STR( None ) )
+	 */
 	PORT_DIPNAME( 0x60, 0x60, DEF_STR( Lives ) )
 	PORT_DIPSETTING(    0x40, "1" )
 	PORT_DIPSETTING(    0x20, "2" )
@@ -1829,7 +1799,8 @@ static const gfx_decode gfxdecodeinfo_digdug[] =
 };
 
 
-/* The resistance path of the namco sound is 16k compared to
+/*
+ * The resistance path of the namco sound is 16k compared to
  * the 10k of the highest gain 54xx filter. Giving a 10/16 gain.
  */
 static struct namco_interface namco_interface =
@@ -1838,7 +1809,8 @@ static struct namco_interface namco_interface =
 	REGION_SOUND1	/* memory region */
 };
 
-/* Only used by bosco.  After filtering the 4V 52xx output,
+/*
+ * Only used by bosco.  After filtering the 4V 52xx output,
  * the signal is 1V, or 25%.  The relative volume between
  * 52xx & 54xx is the same.
  */
@@ -2149,12 +2121,6 @@ static MACHINE_DRIVER_START( dzigzag )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( bosco )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code for the first CPU  */
@@ -2514,10 +2480,10 @@ ROM_START( gatsbee )
 	ROM_LOAD( "4.4e",	      0x3000, 0x1000, CRC(bf9f613b) SHA1(41c852fc77f0f35bf48a5b81a19234ed99871c89) )
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )     /* 64k for the second CPU */
-	ROM_LOAD( "gg1-5",        0x0000, 0x1000, CRC(3102fccd) SHA1(d29b68d6aab3217fa2106b3507b9273ff3f927bf) )	// 5.4j
+	ROM_LOAD( "gg1-5",        0x0000, 0x1000, CRC(3102fccd) SHA1(d29b68d6aab3217fa2106b3507b9273ff3f927bf) )	/* 5.4j */
 
 	ROM_REGION( 0x10000, REGION_CPU3, 0 )     /* 64k for the third CPU  */
-	ROM_LOAD( "gg1-7",        0x0000, 0x1000, CRC(8995088d) SHA1(d6cb439de0718826d1a0363c9d77de8740b18ecf) )	// 7.4k
+	ROM_LOAD( "gg1-7",        0x0000, 0x1000, CRC(8995088d) SHA1(d6cb439de0718826d1a0363c9d77de8740b18ecf) )	/* 7.4k */
 
 	ROM_REGION( 0x10000, REGION_CPU4, 0 )	/* 64k for a Z80 which emulates the custom I/O chip (not used) */
 	ROM_LOAD( "gallag.6",     0x0000, 0x1000, CRC(001b70bc) SHA1(b465eee91e75257b7b049d49c0064ab5fd66c576) )
@@ -2568,7 +2534,7 @@ ROM_START( xevious )
 	ROM_LOAD( "xvi_16.4n",    0x4000, 0x1000, CRC(605ca889) SHA1(3bf380ef76c03822a042ecc73b5edd4543c268ce) )	/* sprite set #3, planes 0/1 */
 	ROM_LOAD( "xvi_18.4r",    0x5000, 0x2000, CRC(02417d19) SHA1(b5f830dd2cf25cf154308d2e640f0ecdcda5d8cd) )	/* sprite set #1, plane 2, set #2, plane 2 */
 	/* 0x7000-0x8fff  will be unpacked from 0x5000-0x6fff */
-	ROM_FILL(                 0x9000, 0x1000, 0x00 )	// empty space to decode sprite set #3 as 3 bits per pixel
+	ROM_FILL(                 0x9000, 0x1000, 0x00 )	/* empty space to decode sprite set #3 as 3 bits per pixel */
 
 	ROM_REGION( 0x4000, REGION_GFX4, 0 )	/* background tilemaps */
 	ROM_LOAD( "xvi_9.2a",     0x0000, 0x1000, CRC(57ed9879) SHA1(3106d1aacff06cf78371bd19967141072b32b7d7) )
@@ -2613,7 +2579,7 @@ ROM_START( xeviousa )
 	ROM_LOAD( "xvi_16.4n",    0x4000, 0x1000, CRC(605ca889) SHA1(3bf380ef76c03822a042ecc73b5edd4543c268ce) )	/* sprite set #3, planes 0/1 */
 	ROM_LOAD( "xvi_18.4r",    0x5000, 0x2000, CRC(02417d19) SHA1(b5f830dd2cf25cf154308d2e640f0ecdcda5d8cd) )	/* sprite set #1, plane 2, set #2, plane 2 */
 	/* 0x7000-0x8fff  will be unpacked from 0x5000-0x6fff */
-	ROM_FILL(                 0x9000, 0x1000, 0x00 )	// empty space to decode sprite set #3 as 3 bits per pixel
+	ROM_FILL(                 0x9000, 0x1000, 0x00 )	/* empty space to decode sprite set #3 as 3 bits per pixel */
 
 	ROM_REGION( 0x4000, REGION_GFX4, 0 )	/* background tilemaps */
 	ROM_LOAD( "xvi_9.2a",     0x0000, 0x1000, CRC(57ed9879) SHA1(3106d1aacff06cf78371bd19967141072b32b7d7) )
@@ -2658,7 +2624,7 @@ ROM_START( xeviousb )
 	ROM_LOAD( "xvi_16.4n",    0x4000, 0x1000, CRC(605ca889) SHA1(3bf380ef76c03822a042ecc73b5edd4543c268ce) )	/* sprite set #3, planes 0/1 */
 	ROM_LOAD( "xvi_18.4r",    0x5000, 0x2000, CRC(02417d19) SHA1(b5f830dd2cf25cf154308d2e640f0ecdcda5d8cd) )	/* sprite set #1, plane 2, set #2, plane 2 */
 	/* 0x7000-0x8fff  will be unpacked from 0x5000-0x6fff */
-	ROM_FILL(                 0x9000, 0x1000, 0x00 )	// empty space to decode sprite set #3 as 3 bits per pixel
+	ROM_FILL(                 0x9000, 0x1000, 0x00 )	/* empty space to decode sprite set #3 as 3 bits per pixel */
 
 	ROM_REGION( 0x4000, REGION_GFX4, 0 )	/* background tilemaps */
 	ROM_LOAD( "xvi_9.2a",     0x0000, 0x1000, CRC(57ed9879) SHA1(3106d1aacff06cf78371bd19967141072b32b7d7) )
@@ -2706,7 +2672,7 @@ ROM_START( xeviousc )
 	ROM_LOAD( "xvi_16.4n",    0x4000, 0x1000, CRC(605ca889) SHA1(3bf380ef76c03822a042ecc73b5edd4543c268ce) )	/* sprite set #3, planes 0/1 */
 	ROM_LOAD( "xvi_18.4r",    0x5000, 0x2000, CRC(02417d19) SHA1(b5f830dd2cf25cf154308d2e640f0ecdcda5d8cd) )	/* sprite set #1, plane 2, set #2, plane 2 */
 	/* 0x7000-0x8fff  will be unpacked from 0x5000-0x6fff */
-	ROM_FILL(                 0x9000, 0x1000, 0x00 )	// empty space to decode sprite set #3 as 3 bits per pixel
+	ROM_FILL(                 0x9000, 0x1000, 0x00 )	/* empty space to decode sprite set #3 as 3 bits per pixel */
 
 	ROM_REGION( 0x4000, REGION_GFX4, 0 )	/* background tilemaps */
 	ROM_LOAD( "xvi_9.2a",     0x0000, 0x1000, CRC(57ed9879) SHA1(3106d1aacff06cf78371bd19967141072b32b7d7) )
@@ -2754,7 +2720,7 @@ ROM_START( xevios )
 	ROM_LOAD( "xvi_16.4n",    0x4000, 0x1000, CRC(605ca889) SHA1(3bf380ef76c03822a042ecc73b5edd4543c268ce) )	/* sprite set #3, planes 0/1 */
 	ROM_LOAD( "16.8d",        0x5000, 0x2000, CRC(44262c04) SHA1(4291f83193d11064c2ba6a9af27951b93bb945c3) )	/* sprite set #1, plane 2, set #2, plane 2 */
 	/* 0x7000-0x8fff  will be unpacked from 0x5000-0x6fff */
-	ROM_FILL(                 0x9000, 0x1000, 0x00 )	// empty space to decode sprite set #3 as 3 bits per pixel
+	ROM_FILL(                 0x9000, 0x1000, 0x00 )	/* empty space to decode sprite set #3 as 3 bits per pixel */
 
 	ROM_REGION( 0x4000, REGION_GFX4, 0 )	/* background tilemaps */
 	ROM_LOAD( "10.1d",        0x0000, 0x1000, CRC(10baeebb) SHA1(c544c9e0bb7a1ef93b3f2c2c1397f659d5334373) )
@@ -2808,7 +2774,7 @@ ROM_START( battles )
 	ROM_LOAD( "bg12.c8",    0x4000, 0x1000, CRC(605ca889) SHA1(3bf380ef76c03822a042ecc73b5edd4543c268ce) )    /* sprite set #3, planes 0/1 */
 	ROM_LOAD( "bg15.c2",    0x5000, 0x2000, CRC(02417d19) SHA1(b5f830dd2cf25cf154308d2e640f0ecdcda5d8cd) )    /* sprite set #1, plane 2, set #2, plane 2 */
 	/* 0x7000-0x8fff  will be unpacked from 0x5000-0x6fff */
-	ROM_FILL(                0x9000, 0x1000, 0x00 )    // empty space to decode sprite set #3 as 3 bits per pixel
+	ROM_FILL(                0x9000, 0x1000, 0x00 )    /* empty space to decode sprite set #3 as 3 bits per pixel */
 
 	ROM_REGION( 0x4000, REGION_GFX4, 0 ) /* background tilemaps (Located on the middle board) */
 	ROM_LOAD( "bg6.b14",     0x0000, 0x1000, CRC(57ed9879) SHA1(3106d1aacff06cf78371bd19967141072b32b7d7) )
@@ -2856,7 +2822,7 @@ ROM_START( sxevious )
 	ROM_LOAD( "xvi_16.4n",    0x4000, 0x1000, CRC(605ca889) SHA1(3bf380ef76c03822a042ecc73b5edd4543c268ce) )	/* sprite set #3, planes 0/1 */
 	ROM_LOAD( "xvi_18.4r",    0x5000, 0x2000, CRC(02417d19) SHA1(b5f830dd2cf25cf154308d2e640f0ecdcda5d8cd) )	/* sprite set #1, plane 2, set #2, plane 2 */
 	/* 0x7000-0x8fff  will be unpacked from 0x5000-0x6fff */
-	ROM_FILL(                 0x9000, 0x1000, 0x00 )	// empty space to decode sprite set #3 as 3 bits per pixel
+	ROM_FILL(                 0x9000, 0x1000, 0x00 )	/* empty space to decode sprite set #3 as 3 bits per pixel */
 
 	ROM_REGION( 0x4000, REGION_GFX4, 0 )	/* background tilemaps */
 	ROM_LOAD( "xvi_9.2a",     0x0000, 0x1000, CRC(57ed9879) SHA1(3106d1aacff06cf78371bd19967141072b32b7d7) )
@@ -3308,9 +3274,7 @@ static DRIVER_INIT( battles )
 
 
 
-/*
-    In MAME 0.287.
-*/
+/* In MAME 0.287. */
 
 GAME( 1981, bosco,    0,       bosco,   bosco,    0,       ROT0,  "Namco", "Bosconian (new version)", GAME_SUPPORTS_SAVE | GAME_IMPERFECT_GRAPHICS )
 GAME( 1981, boscoo,   bosco,   bosco,   bosco,    0,       ROT0,  "Namco", "Bosconian (old version)", GAME_SUPPORTS_SAVE | GAME_IMPERFECT_GRAPHICS )
@@ -3339,17 +3303,13 @@ GAME( 1982, digdugat, digdug,  digdug,  digdug,   0,       ROT90, "[Namco] (Atar
 GAME( 1982, digduga1, digdug,  digdug,  digdug,   0,       ROT90, "[Namco] (Atari license)", "Dig Dug (Atari, rev 1)", GAME_SUPPORTS_SAVE )
 GAME( 1982, dzigzag,  digdug,  dzigzag, digdug,   0,       ROT90, "bootleg", "Zig Zag (Dig Dug hardware)", GAME_SUPPORTS_SAVE )
 
-/*
-    In HBMAME 0.289.4, not in MAME 0.287.
-*/
+/* In HBMAME 0.289.4, not in MAME 0.287. */
 
 GAME( 1984, galaga84,    galaga,    galaga,   galaga,   galaga,   ROT90, "hack", "Galaga '84", GAME_SUPPORTS_SAVE | GAME_IMPERFECT_GRAPHICS )
 GAME( 2002, galagost,    galaga,    galagost, galaga,   galaga,   ROT90, "Twisty", "Galaga Ghost", GAME_SUPPORTS_SAVE | GAME_IMPERFECT_GRAPHICS )
 GAME( 2024, galaga01,    galaga,    galaga,   galaga,   galaga,   ROT90, "Paul Goes", "Galaga Wave Mixer (2024-04-02)", GAME_SUPPORTS_SAVE | GAME_IMPERFECT_GRAPHICS )
 GAME( 2024, galaga02,    galaga,    galaga,   galaga,   galaga,   ROT90, "Paul Goes", "Galaga Challenging Only", GAME_SUPPORTS_SAVE | GAME_IMPERFECT_GRAPHICS )
 
-/*
-    Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4.
-*/
+/* Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4. */
 
 GAME( 2007, galagap,     galaga,    galaga,   galaga,   galaga,   ROT90, "Don Hodges", "Galaga (patched)", GAME_SUPPORTS_SAVE | GAME_IMPERFECT_GRAPHICS )

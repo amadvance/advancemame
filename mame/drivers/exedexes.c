@@ -1,15 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Richard Davies
-/***************************************************************************
-
-Exed Exes
-
-Notes:
-- Flip screen is not supported, but doesn't seem to be used (no flip screen
-  dip switch and no cocktail mode)
-- Some writes to unknown memory locations (always 0?)
-
-***************************************************************************/
+/*
+ * Exed Exes
+ *
+ * Notes:
+ * - Flip screen is not supported, but doesn't seem to be used (no flip screen
+ *   dip switch and no cocktail mode)
+ * - Some writes to unknown memory locations (always 0?)
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"

@@ -1,21 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont
-/***************************************************************************
-
-  AY3600.c
-
-  Machine file to handle emulation of the AY-3600 keyboard controller.
-
-  TODO:
-	-Make the caps lock functional, remove dependency on input_port_1.
-	 Caps lock now functional. Barry Nelson 04/05/2001
-	 Still dependent on input_port_1 though.
-	-Rename variables from a2 to AY3600
-	 Done. Barry Nelson 04/05/2001
-	Find the correct MAGIC_KEY_REPEAT_NUMBER
-	Use the keyboard ROM for building a remapping table?
-
-***************************************************************************/
+/*
+ * Machine file to handle emulation of the AY-3600 keyboard controller.
+ *
+ * TODO:
+ *   -Make the caps lock functional, remove dependency on input_port_1.
+ *    Caps lock now functional. Barry Nelson 04/05/2001
+ *    Still dependent on input_port_1 though.
+ *   -Rename variables from a2 to AY3600
+ *    Done. Barry Nelson 04/05/2001
+ *   Find the correct MAGIC_KEY_REPEAT_NUMBER
+ *   Use the keyboard ROM for building a remapping table?
+ */
 
 #include "driver.h"
 #include "machine/ay3600.h"
@@ -34,7 +30,7 @@ static int AY3600_keyboard_accept_char(unicode_char_t ch);
 
 static const unsigned char ay3600_key_remap_2[7*8][4] =
 {
-/*		  norm ctrl shft both */
+/* norm ctrl shft both */
 		{ 0x7f,0x7f,0x7f,0x7f },	/* UNUSED		*/
 		{ 0x08,0x08,0x08,0x08 },	/* Left 		*/
 		{ 0x09,0x09,0x09,0x09 },	/* UNUSED		*/
@@ -265,10 +261,6 @@ static UINT8 keystilldown;
 
 
 
-/***************************************************************************
-  Helper Functions
-***************************************************************************/
-
 INLINE int a2_has_keypad(void)
 {
 	return port_tag_to_index("keypad_1") != -1;
@@ -297,18 +289,16 @@ INLINE int a2_no_ctrl_reset(void)
 
 
 
-/***************************************************************************
-  AY3600_init
-***************************************************************************/
-
 int AY3600_init()
 {
 	/* Init the key remapping table */
 	ay3600_keys = auto_malloc(AY3600_KEYS_LENGTH * sizeof(*ay3600_keys));
 	memset(ay3600_keys, 0, AY3600_KEYS_LENGTH * sizeof(*ay3600_keys));
 
-	/* We poll the keyboard periodically to scan the keys.  This is
-	actually consistent with how the AY-3600 keyboard controller works. */
+	/*
+	 * We poll the keyboard periodically to scan the keys.  This is
+	 * actually consistent with how the AY-3600 keyboard controller works.
+	 */
 	timer_pulse(TIME_IN_HZ(60), 0, AY3600_poll);
 
 	/* Set Caps Lock light to ON, since that's how we default it. */
@@ -328,10 +318,6 @@ int AY3600_init()
 }
 
 
-
-/***************************************************************************
-  AY3600_poll
-***************************************************************************/
 
 static void AY3600_poll(int dummy)
 {
@@ -459,10 +445,6 @@ static void AY3600_poll(int dummy)
 
 
 
-/***************************************************************************
-  AY3600_keydata_strobe_r ($C00x)
-***************************************************************************/
-
 int AY3600_keydata_strobe_r(void)
 {
 	int rc;
@@ -472,10 +454,6 @@ int AY3600_keydata_strobe_r(void)
 }
 
 
-
-/***************************************************************************
-  AY3600_anykey_clearstrobe_r ($C01x)
-***************************************************************************/
 
 int AY3600_anykey_clearstrobe_r(void)
 {
@@ -487,10 +465,6 @@ int AY3600_anykey_clearstrobe_r(void)
 }
 
 
-
-/***************************************************************************
-  Natural keyboard support
-***************************************************************************/
 
 static UINT8 AY3600_get_keycode(unicode_char_t ch)
 {

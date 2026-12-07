@@ -1,13 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli, Tomasz Slanina
 /*
-  Limenko Power System 2
-
-  driver by Pierpaolo Prazzoli and Tomasz Slanina
-
-  Cartridge based system with Hyperstone E1-32XN CPU
-  and QDSP QS1000 sound hardware.
-*/
+ * Limenko Power System 2
+ *
+ * driver by Pierpaolo Prazzoli and Tomasz Slanina
+ *
+ * Cartridge based system with Hyperstone E1-32XN CPU
+ * and QDSP QS1000 sound hardware.
+ */
 
 #include "driver.h"
 #include "machine/eeprom.h"

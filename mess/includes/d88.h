@@ -1,7 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Kevin Thacker
 
-/* DISK IMAGE FORMAT WHICH USED TO BE PART OF WD179X - NOW SEPERATED */
+/*
+ * DISK IMAGE FORMAT WHICH USED TO BE PART OF WD179X - NOW SEPERATED
+ */
 
 #include "devices/flopdrv.h"
 

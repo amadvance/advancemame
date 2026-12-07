@@ -20,12 +20,6 @@ static tilemap *fg_tilemap,*roz_tilemap;
 static int f1gp2_roz_bank;
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void f1gp_get_roz_tile_info(int tile_index)
 {
 	int code = f1gp_rozvideoram[tile_index];
@@ -48,12 +42,9 @@ static void get_fg_tile_info(int tile_index)
 }
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( f1gp )
 {
 	roz_tilemap = tilemap_create(f1gp_get_roz_tile_info,tilemap_scan_rows,TILEMAP_OPAQUE,     16,16,64,64);
@@ -100,12 +91,6 @@ VIDEO_START( f1gp2 )
 	return 0;
 }
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 READ16_HANDLER( f1gp_zoomdata_r )
 {
@@ -186,12 +171,6 @@ WRITE16_HANDLER( f1gp2_gfxctrl_w )
 }
 
 
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
-
 static void f1gp_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect,int chip,int primask)
 {
 	int attr_start,first;
@@ -217,8 +196,8 @@ static void f1gp_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect,int c
 		zoomy = (spram[attr_start + 0] & 0xf000) >> 12;
 		flipx = spram[attr_start + 2] & 0x0800;
 		flipy = spram[attr_start + 2] & 0x8000;
-		color = (spram[attr_start + 2] & 0x000f);// + 16 * spritepalettebank;
-		pri = 0;//spram[attr_start + 2] & 0x0010;
+		color = (spram[attr_start + 2] & 0x000f); /* + 16 * spritepalettebank; */
+		pri = 0; /* spram[attr_start + 2] & 0x0010; */
 		map_start = spram[attr_start + 3];
 
 		zoomx = 16 - zoomtable[zoomx]/8;
@@ -250,7 +229,7 @@ static void f1gp_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect,int c
 						sx,sy,
 						cliprect,TRANSPARENCY_PEN,15,
 						0x1000 * zoomx,0x1000 * zoomy,
-//                      pri ? 0 : 0x2);
+/* pri ? 0 : 0x2); */
 						primask);
 				map_start++;
 			}

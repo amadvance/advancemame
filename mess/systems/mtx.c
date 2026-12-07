@@ -1,29 +1,29 @@
 // license:BSD-3-Clause
 // copyright-holders:Lee Ward, Dirk Best, Curt Coder
 /*
-** mtx.c : driver for Memotech MTX512
-** 
-** The memory address space of the MTX512 is divided into 8 banks,
-** with a size of 8KB each. These banks are mapped differently based
-** upon the memory model, selected ROM and RAM page, and the amount
-** of available RAM memory. There are two memory models: a ROM-based
-** model and a CPM model. The memory model, ROM, and RAM page are
-** selected at IO port 0 (i.e., with out (0),a)
-**
-** In the ROM-based model, bank 1 en bank 2 map to ROM images. Bank 1
-** maps to the OSROM image; bank2 maps to either the BASICROM image
-** or the ASSEMROM image, depending on the selected ROM page. The
-** available RAM is allocated to the banks from top to bottom. Bank 8
-** and bank 7, always start at offset 0x0 and 0x2000, respectively.
-** Bank 6, 5, 4, and 3 are mapped depending on the selected RAM page
-** and the available memory.
-**
-** In the CPM model, all banks map to RAM memory. The available RAM
-** is (again) allocated from top to bottom. Bank 8 and bank 7, always
-** start at offset 0x0 and 0x2000, respectively. Bank 6, 5, 4, 3, 2,
-** and 1 are mapped depending on the read-only memory register and
-** the avaiable memory.
-*/
+ * * mtx.c : driver for Memotech MTX512
+ *
+ * * The memory address space of the MTX512 is divided into 8 banks,
+ * * with a size of 8KB each. These banks are mapped differently based
+ * * upon the memory model, selected ROM and RAM page, and the amount
+ * * of available RAM memory. There are two memory models: a ROM-based
+ * * model and a CPM model. The memory model, ROM, and RAM page are
+ * * selected at IO port 0 (i.e., with out (0),a)
+ *
+ * * In the ROM-based model, bank 1 en bank 2 map to ROM images. Bank 1
+ * * maps to the OSROM image; bank2 maps to either the BASICROM image
+ * * or the ASSEMROM image, depending on the selected ROM page. The
+ * * available RAM is allocated to the banks from top to bottom. Bank 8
+ * * and bank 7, always start at offset 0x0 and 0x2000, respectively.
+ * * Bank 6, 5, 4, and 3 are mapped depending on the selected RAM page
+ * * and the available memory.
+ *
+ * * In the CPM model, all banks map to RAM memory. The available RAM
+ * * is (again) allocated from top to bottom. Bank 8 and bank 7, always
+ * * start at offset 0x0 and 0x2000, respectively. Bank 6, 5, 4, 3, 2,
+ * * and 1 are mapped depending on the read-only memory register and
+ * * the avaiable memory.
+ */
 
 #include "driver.h"
 #include "cpuintrf.h"
@@ -238,14 +238,14 @@ static void mtx_set_bank_offsets (unsigned int bank1, unsigned int bank2,
 	if (mtx_relcpmh)
 	{
 		memory_set_bankptr (1, mess_ram + bank1);
-		// bank 9 is handled by the mtx_trap_write function
+		/* bank 9 is handled by the mtx_trap_write function */
 		memory_set_bankptr (2, mess_ram + bank2);
 		memory_set_bankptr (10, mess_ram + bank2);
 	}
 	else
 	{
 		memory_set_bankptr (1, romimage + bank1);
-		// bank is 9 handled by the mtx_trap_write function
+		/* bank is 9 handled by the mtx_trap_write function */
 		memory_set_bankptr (2, romimage + bank2);
 		memory_set_bankptr (10, mtx_null_mem);
 	}
@@ -358,9 +358,11 @@ static void mtx_virt_to_phys (const char * what, int vaddress,
 
 	*paddress = pbase + offset;
 
-//	logerror ("%s (%d,%d,%d,%04x) -> (%d,%06x)\n", what,
-//			mtx_relcpmh, mtx_rompage, mtx_rampage, vaddress,
-//			*ramspace, *paddress);
+/*
+ * logerror ("%s (%d,%d,%d,%04x) -> (%d,%06x)\n", what,
+ *         mtx_relcpmh, mtx_rompage, mtx_rampage, vaddress,
+ *         *ramspace, *paddress);
+ */
 }
 
 static unsigned char mtx_peek (int vaddress)
@@ -397,7 +399,7 @@ static void mtx_poke (int vaddress, unsigned char data)
     		mess_ram[paddress] = data;
 }
 
-/*
+/**
  * A filename is at most 14 characters long, always ending with a space.
  * The save file can be at most 65536 long.
  * Note: the empty string is saved as a single space.
@@ -409,8 +411,10 @@ static void mtx_save_hack(int start, int length)
 	mame_file *f;
 	static char filename[16] = "";
 
-//	logerror("mtx_save_hack: start=%#x  length=%#x (%d)  index=%#x (%d)\n",
-//			start, length, length, mtx_saveindex, mtx_saveindex);
+/*
+ * logerror("mtx_save_hack: start=%#x  length=%#x (%d)  index=%#x (%d)\n",
+ *         start, length, length, mtx_saveindex, mtx_saveindex);
+ */
 
 	if ((start > 0xc000) && (length == 20))
 	{
@@ -453,7 +457,7 @@ static void mtx_save_hack(int start, int length)
 	}
 }
 
-/*
+/**
  * A filename is at most 14 characters long, ending with a space.
  * At most 65536 bytes are loaded from the file.
  * Note: the empty string is loaded as a single space (ugly),
@@ -466,8 +470,10 @@ static void mtx_load_hack(int start, int length)
 	mame_file *f;
 	static char filename[16] = "";
 
-//	logerror("mtx_load_hack: start=%#x  length=%#x (%d)  size=%#x (%d)\n",
-//			start, length, length, mtx_loadsize, mtx_loadsize);
+/*
+ * logerror("mtx_load_hack: start=%#x  length=%#x (%d)  size=%#x (%d)\n",
+ *         start, length, length, mtx_loadsize, mtx_loadsize);
+ */
 
 	if ((start > 0xc000) && (length == 18) && (mtx_loadsize <= 0))
 	{
@@ -546,7 +552,7 @@ static void mtx_printer_getinfo(const device_class *devclass, UINT32 state, unio
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
 		default:										printer_device_getinfo(devclass, state, info); break;
@@ -572,14 +578,14 @@ static MACHINE_START( mtx512 )
 
 	z80ctc_init(0, &mtx_ctc_intf);
 
-	// Patch the Rom (Sneaky........ Who needs to trap opcodes?)
+	/* Patch the Rom (Sneaky........ Who needs to trap opcodes?) */
 	romimage = memory_region(REGION_CPU1);
-	romimage[0x0aae] = 0x32;	// ld ($0aae),a
+	romimage[0x0aae] = 0x32;	/* ld ($0aae),a */
 	romimage[0x0aaf] = 0xae;
 	romimage[0x0ab0] = 0x0a;
-	romimage[0x0ab1] = 0xc9;	// ret
+	romimage[0x0ab1] = 0xc9;	/* ret */
 
-	// Set up the starting memory configuration
+	/* Set up the starting memory configuration */
 	mtx_relcpmh = 0;
 	mtx_rampage = 0;
 	mtx_rompage = 0;
@@ -795,5 +801,5 @@ SYSTEM_CONFIG_START(mtx512)
 	CONFIG_DEVICE(mtx_printer_getinfo)
 SYSTEM_CONFIG_END
 
-/*    YEAR  NAME      PARENT	COMPAT	MACHINE   INPUT     INIT     CONFIG,  COMPANY          FULLNAME */
+/* YEAR  NAME      PARENT	COMPAT	MACHINE   INPUT     INIT     CONFIG,  COMPANY          FULLNAME */
 COMP( 1983, mtx512,   0,		0,		mtx512,   mtx512,   0,       mtx512,  "Memotech Ltd.", "MTX 512" , 0)

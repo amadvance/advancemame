@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Philip Bennett
-/***************************************************************************
-
-    Tatsumi TX-1/Buggy Boy hardware
-
-***************************************************************************/
+/*
+ * Tatsumi TX-1/Buggy Boy hardware
+ */
 #include "driver.h"
 #include "machine/8255ppi.h"
 #include "includes/tx1.h"

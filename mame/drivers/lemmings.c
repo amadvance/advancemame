@@ -1,28 +1,24 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-    Lemmings                (c) 1991 Data East USA (DE-0357)
-
-    Prototype!  Licensed from the home computer version this game never
-    made it past the arcade field test stage.  Unlike most Data East games
-    this hardware features a pixel layer and a VRAM layer, probably to
-    make the transition from the pixel addressable computer code to the
-    arcade hardware.
-
-    As prototype software it seems to have a couple of non-critical bugs,
-    the palette ram check and vram check both overrun their actual ramsize.
-
-    Emulation by Bryan McPhail, mish@tendril.co.uk
-
-***************************************************************************/
+/*
+ * Lemmings                (c) 1991 Data East USA (DE-0357)
+ *
+ * Prototype!  Licensed from the home computer version this game never
+ * made it past the arcade field test stage.  Unlike most Data East games
+ * this hardware features a pixel layer and a VRAM layer, probably to
+ * make the transition from the pixel addressable computer code to the
+ * arcade hardware.
+ *
+ * As prototype software it seems to have a couple of non-critical bugs,
+ * the palette ram check and vram check both overrun their actual ramsize.
+ *
+ * Emulation by Bryan McPhail, mish@tendril.co.uk
+ */
 
 #include "driver.h"
 #include "lemmings.h"
 #include "sound/2151intf.h"
 #include "sound/okim6295.h"
-
-/******************************************************************************/
 
 static WRITE16_HANDLER( lemmings_control_w )
 {
@@ -42,7 +38,9 @@ static READ16_HANDLER( lemmings_trackball_r )
 	return 0;
 }
 
-/* Same as Robocop 2 protection chip */
+/**
+ * Same as Robocop 2 protection chip
+ */
 static READ16_HANDLER( lemmings_prot_r )
 {
  	switch (offset<<1) {
@@ -84,8 +82,6 @@ static WRITE8_HANDLER( lemmings_sound_ack_w )
 	cpunum_set_input_line(1,1,CLEAR_LINE);
 }
 
-/******************************************************************************/
-
 static ADDRESS_MAP_START( lemmings_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM)
@@ -114,8 +110,6 @@ static ADDRESS_MAP_START( lemmings_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x380000, 0x39ffff) AM_WRITE(lemmings_pixel_1_w) AM_BASE(&lemmings_pixel_1_data)
 ADDRESS_MAP_END
 
-/******************************************************************************/
-
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x07ff) AM_READ(MRA8_RAM)
 	AM_RANGE(0x0801, 0x0801) AM_READ(YM2151_status_port_0_r)
@@ -132,8 +126,6 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x1800, 0x1800) AM_WRITE(lemmings_sound_ack_w)
 	AM_RANGE(0x8000, 0xffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 INPUT_PORTS_START( lemmings )
 	PORT_START_TAG("IN0")
@@ -227,8 +219,6 @@ INPUT_PORTS_START( lemmings )
 	PORT_BIT( 0xff, 0x00, IPT_TRACKBALL_Y ) PORT_SENSITIVITY(70) PORT_KEYDELTA(10) PORT_PLAYER(2)
 INPUT_PORTS_END
 
-/******************************************************************************/
-
 static const gfx_layout charlayout =
 {
 	8,8,
@@ -260,8 +250,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ 0,           0, &charlayout,         0, 16 }, /* Dynamically modified */
 	{ -1 } /* end of array */
 };
-
-/******************************************************************************/
 
 static void sound_irq(int state)
 {
@@ -312,8 +300,6 @@ static MACHINE_DRIVER_START( lemmings )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 0.50)
 MACHINE_DRIVER_END
 
-/******************************************************************************/
-
 ROM_START( lemmings )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "lemmings.5", 0x00000, 0x20000, CRC(e9a2b439) SHA1(873723a06d71bb41772951f451a75578b30267d5) )
@@ -343,7 +329,5 @@ ROM_START( lemmings )
 	ROM_REGION( 0x20000, REGION_SOUND1, 0 )	/* ADPCM samples */
   	ROM_LOAD( "lemmings.16",    0x00000, 0x20000, CRC(f747847c) SHA1(00880fa6dff979e5d15daea61938bd18c768c92f) )
 ROM_END
-
-/******************************************************************************/
 
 GAME( 1991, lemmings, 0, lemmings, lemmings, 0, ROT0, "Data East USA", "Lemmings (US Prototype)", 0 )

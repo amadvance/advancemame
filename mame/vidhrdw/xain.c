@@ -1,36 +1,32 @@
 // license:BSD-3-Clause
 // copyright-holders:Carlos A. Lozano, Rob Rosenbrock, Phil Stroffolino
-/***************************************************************************
-
-    xain.c
-
-    The priority prom has 7 inputs:
-
-    A0: Text layer (MAP)
-    A1: Sprite layer (OBJ)
-    A2: BG1
-    A3: BG2
-    A4-A6:  From CPU priority register
-
-    The 2 bit data output from the prom selects:
-
-    0 - Text layer
-    1 - Sprite layer
-    2 - BG1
-    3 - BG2
-
-    Decoding the prom manually gives the following rules:
-
-    PRI mode 0 - text (top) -> sprite -> bg1 -> bg2 (bottom)
-    PRI mode 1 - text (top) -> sprite -> bg2 -> bg1 (bottom)
-    PRI mode 2 - bg1 (top) -> sprite -> bg2 -> text (bottom)
-    PRI mode 3 - bg2 (top) -> sprite -> bg1 -> text (bottom)
-    PRI mode 4 - bg1 (top) -> sprite -> text -> bg2 (bottom)
-    PRI mode 5 - bg2 (top) -> sprite -> text -> bg1 (bottom)
-    PRI mode 6 - text (top) -> bg1 -> sprite -> bg2 (bottom)
-    PRI mode 7 - text (top) -> bg2 -> sprite -> bg1 (bottom)
-
-***************************************************************************/
+/*
+ * The priority prom has 7 inputs:
+ *
+ * A0: Text layer (MAP)
+ * A1: Sprite layer (OBJ)
+ * A2: BG1
+ * A3: BG2
+ * A4-A6:  From CPU priority register
+ *
+ * The 2 bit data output from the prom selects:
+ *
+ * 0 - Text layer
+ * 1 - Sprite layer
+ * 2 - BG1
+ * 3 - BG2
+ *
+ * Decoding the prom manually gives the following rules:
+ *
+ * PRI mode 0 - text (top) -> sprite -> bg1 -> bg2 (bottom)
+ * PRI mode 1 - text (top) -> sprite -> bg2 -> bg1 (bottom)
+ * PRI mode 2 - bg1 (top) -> sprite -> bg2 -> text (bottom)
+ * PRI mode 3 - bg2 (top) -> sprite -> bg1 -> text (bottom)
+ * PRI mode 4 - bg1 (top) -> sprite -> text -> bg2 (bottom)
+ * PRI mode 5 - bg2 (top) -> sprite -> text -> bg1 (bottom)
+ * PRI mode 6 - text (top) -> bg1 -> sprite -> bg2 (bottom)
+ * PRI mode 7 - text (top) -> bg2 -> sprite -> bg1 (bottom)
+ */
 
 #include "driver.h"
 
@@ -38,12 +34,6 @@ unsigned char *xain_charram, *xain_bgram0, *xain_bgram1, xain_pri;
 
 static tilemap *char_tilemap, *bgram0_tilemap, *bgram1_tilemap;
 
-
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
 
 static UINT32 back_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
@@ -82,12 +72,9 @@ static void get_char_tile_info(int tile_index)
 }
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( xain )
 {
 	bgram0_tilemap = tilemap_create(get_bgram0_tile_info,back_scan,    TILEMAP_TRANSPARENT,16,16,32,32);
@@ -105,12 +92,6 @@ VIDEO_START( xain )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( xain_bgram0_w )
 {
@@ -177,12 +158,6 @@ WRITE8_HANDLER( xain_flipscreen_w )
 	flip_screen_set(data & 1);
 }
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {

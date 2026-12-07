@@ -35,14 +35,16 @@ struct acia6551
 static struct acia6551 acia;
 
 /*
-A1 A0     Write                    Read
- 0 0  Transmit Data Register  Receiver Data Register
- 0 1  Programmed Reset        Status Register
- 1 0              Command Register
- 1 1              Control Register
-*/
+ * A1 A0     Write                    Read
+ *  0 0  Transmit Data Register  Receiver Data Register
+ *  0 1  Programmed Reset        Status Register
+ *  1 0              Command Register
+ *  1 1              Control Register
+ */
 
-/* called when other side has updated state */
+/**
+ * Called when other side has updated state
+ */
 static void acia_6551_in_callback(int id, unsigned long state)
 {
 	acia.connection.input_state = state;
@@ -97,13 +99,17 @@ void acia_6551_init(void)
 	receive_register_reset(&acia.receive_reg);
 }
 
-/* set callback for interrupt request */
+/**
+ * Set callback for interrupt request
+ */
 void acia_6551_set_irq_callback(void (*callback)(int))
 {
 	acia.irq_callback = callback;
 }
 
-/* update interrupt output */
+/**
+ * Update interrupt output
+ */
 static void acia_6551_refresh_ints(void)
 {
 	int interrupt_state;
@@ -163,7 +169,7 @@ static void acia_6551_receive_char(unsigned char ch)
 	{
 		case 0:
 		{
-			/*  clear parity error, framing error and overrun error */
+			/* clear parity error, framing error and overrun error */
 			/* when read of data reigster is done */
 			acia.status_register &=~((1<<0) | (1<<1) | (1<<2));
 			/* clear receive data register full flag */
@@ -174,16 +180,16 @@ static void acia_6551_receive_char(unsigned char ch)
 		break;
 
 	/*
-	Status			          cleared by
-	b0	Parity error * (1: error)       self clearing **
-	b1	Framing error * (1: error)      self clearing **
-	b2	Overrun * (1: error)            self clearing **
-	b3	Receive Data Register Full (1: full)  Read Receive Data Register
-	b4	Transmit Data Reg Empty (1: empty) Write Transmit Data Register
-	b5	DCD (0: DCD low, 1: DCD high) Not resettable, reflects DCD state
-	b6	DSR (0: DSR low, 1: DCD high) Not resettable, reflects DSR state
-	b7	IRQ (0: no int., 1: interrupt)  Read Status Register
-    */
+	 * Status                    cleared by
+	 * b0  Parity error * (1: error)       self clearing **
+	 * b1  Framing error * (1: error)      self clearing **
+	 * b2  Overrun * (1: error)            self clearing **
+	 * b3  Receive Data Register Full (1: full)  Read Receive Data Register
+	 * b4  Transmit Data Reg Empty (1: empty) Write Transmit Data Register
+	 * b5  DCD (0: DCD low, 1: DCD high) Not resettable, reflects DCD state
+	 * b6  DSR (0: DSR low, 1: DCD high) Not resettable, reflects DSR state
+	 * b7  IRQ (0: no int., 1: interrupt)  Read Status Register
+	 */
 		case 1:
         {
             data = acia.status_register;
@@ -250,33 +256,33 @@ WRITE8_HANDLER(acia_6551_w)
 		break;
 
 
-		/* 
-		Command Register:
-
-		b0	Data Terminal Ready
-			0 : disable receiver and all interrupts (DTR high)
-			1 : enable receiver and all interrupts (DTR low)
-		b1	Receiver Interrupt Enable
-			0 : IRQ interrupt enabled from bit 3 of status register
-			1 : IRQ interrupt disabled
-		b3,b2	Transmitter Control
-				Transmit Interrupt    RTS level    Transmitter
-			00	   disabled		high		off
-			01	   enabled		low		on
-			10	   disabled		low		on
-			11	   disabled		low	   Transmit BRK
-		b4	Normal/Echo Mode for Receiver
-			0 : normal
-			1 : echo (bits 2 and 3 must be 0)
-		b5	Parity Enable
-			0 : parity disabled, no parity bit generated or received
-			1 : parity enabled
-		b7,b6	Parity
-			00 : odd parity receiver and transmitter
-			01 : even parity receiver and transmitter
-			10 : mark parity bit transmitted, parity check disabled
-			11 : space parity bit transmitted, parity check disabled
-		*/
+		/*
+		 * Command Register:
+		 *
+		 * b0  Data Terminal Ready
+		 *     0 : disable receiver and all interrupts (DTR high)
+		 *     1 : enable receiver and all interrupts (DTR low)
+		 * b1  Receiver Interrupt Enable
+		 *     0 : IRQ interrupt enabled from bit 3 of status register
+		 *     1 : IRQ interrupt disabled
+		 * b3,b2   Transmitter Control
+		 *         Transmit Interrupt    RTS level    Transmitter
+		 *     00     disabled     high        off
+		 *     01     enabled      low     on
+		 *     10     disabled     low     on
+		 *     11     disabled     low    Transmit BRK
+		 * b4  Normal/Echo Mode for Receiver
+		 *     0 : normal
+		 *     1 : echo (bits 2 and 3 must be 0)
+		 * b5  Parity Enable
+		 *     0 : parity disabled, no parity bit generated or received
+		 *     1 : parity enabled
+		 * b7,b6   Parity
+		 *     00 : odd parity receiver and transmitter
+		 *     01 : even parity receiver and transmitter
+		 *     10 : mark parity bit transmitted, parity check disabled
+		 *     11 : space parity bit transmitted, parity check disabled
+		 */
 
 		case 2:
 		{
@@ -314,39 +320,39 @@ WRITE8_HANDLER(acia_6551_w)
 		break;
 
 		/*
-		Control register:
-
-		b3-b0	baud rate generator:
-			0000 : 16x external clock
-			0001 : 50 baud
-			0010 : 75 25
-			0011 : 110 35
-			0100 : 134.5
-			0101 : 150
-			0110 : 300 150
-			0111 : 600 300
-			1000 : 1200	600
-			1001 : 1800	600
-			1010 : 2400 600
-			1011 : 3600 1200
-			1100 : 4800 1200
-			1101 : 7200 2400
-			1110 : 9600 2400
-			1111 : 19,200 9600
-		b4	receiver clock source
-			0 : external receiver clock
-			1 : baud rate generator
-		b6,b5	word length
-			00 : 8 bits
-			01 : 7
-			10 : 6
-			11 : 5
-		b7	stop bits
-			0 : 1 stop bit
-			1 : 2 stop bits
-			    (1 stop bit if parity and word length = 8)
-			    (1 1/2 stop bits if word length = 5 and no parity)
-		*/
+		 * Control register:
+		 *
+		 * b3-b0   baud rate generator:
+		 *     0000 : 16x external clock
+		 *     0001 : 50 baud
+		 *     0010 : 75 25
+		 *     0011 : 110 35
+		 *     0100 : 134.5
+		 *     0101 : 150
+		 *     0110 : 300 150
+		 *     0111 : 600 300
+		 *     1000 : 1200 600
+		 *     1001 : 1800 600
+		 *     1010 : 2400 600
+		 *     1011 : 3600 1200
+		 *     1100 : 4800 1200
+		 *     1101 : 7200 2400
+		 *     1110 : 9600 2400
+		 *     1111 : 19,200 9600
+		 * b4  receiver clock source
+		 *     0 : external receiver clock
+		 *     1 : baud rate generator
+		 * b6,b5   word length
+		 *     00 : 8 bits
+		 *     01 : 7
+		 *     10 : 6
+		 *     11 : 5
+		 * b7  stop bits
+		 *     0 : 1 stop bit
+		 *     1 : 2 stop bits
+		 *         (1 stop bit if parity and word length = 8)
+		 *         (1 1/2 stop bits if word length = 5 and no parity)
+		 */
 		case 3:
 		{
 			unsigned char previous_control_register;

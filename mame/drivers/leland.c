@@ -1,44 +1,40 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles,Paul Leaman
-/***************************************************************************
-
-    Cinemat/Leland driver
-
-    driver by Aaron Giles and Paul Leaman
-
-    Games supported:
-        * Cerberus
-        * Mayhem 2002
-        * Power Play
-        * World Series: The Season
-        * Alley Master
-        * Up Your Alley
-        * Danger Zone
-        * Baseball The Season II
-        * Super Baseball Double Play Home Run Derby
-        * Strike Zone Baseball
-        * Redline Racer
-        * Quarterback
-        * Viper
-        * John Elway's Team Quarterback
-        * All American Football
-        * Ironman Stewart's Super Off-Road
-        * Pigout
-
-    Known bugs:
-        * none at this time
-
-****************************************************************************
-
-    To enter service mode in most games, press 1P start and then press
-    the service switch (F2).
-
-    For Redline Racer, hold the service switch down and reset the machine.
-
-    For Super Offroad, press the blue nitro button (3P button 1) and then
-    press the service switch.
-
-***************************************************************************/
+/*
+ * Cinemat/Leland driver
+ *
+ * driver by Aaron Giles and Paul Leaman
+ *
+ * Games supported:
+ *     * Cerberus
+ *     * Mayhem 2002
+ *     * Power Play
+ *     * World Series: The Season
+ *     * Alley Master
+ *     * Up Your Alley
+ *     * Danger Zone
+ *     * Baseball The Season II
+ *     * Super Baseball Double Play Home Run Derby
+ *     * Strike Zone Baseball
+ *     * Redline Racer
+ *     * Quarterback
+ *     * Viper
+ *     * John Elway's Team Quarterback
+ *     * All American Football
+ *     * Ironman Stewart's Super Off-Road
+ *     * Pigout
+ *
+ * Known bugs:
+ *     * none at this time
+ *
+ * To enter service mode in most games, press 1P start and then press
+ * the service switch (F2).
+ *
+ * For Redline Racer, hold the service switch down and reset the machine.
+ *
+ * For Super Offroad, press the blue nitro button (3P button 1) and then
+ * press the service switch.
+ */
 
 
 #include "driver.h"
@@ -48,12 +44,6 @@
 #include "sound/ay8910.h"
 #include "sound/custom.h"
 
-
-/*************************************
- *
- *  Master CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( master_map_program, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_ROM
@@ -75,12 +65,6 @@ static ADDRESS_MAP_START( master_map_io, ADDRESS_SPACE_IO, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Slave CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( slave_small_map_program, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_ROM
@@ -109,12 +93,6 @@ static ADDRESS_MAP_START( slave_map_io, ADDRESS_SPACE_IO, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 /* Helps document the input ports. */
 #define IPT_SLAVEHALT 	IPT_SPECIAL
@@ -661,12 +639,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
-
 static const gfx_layout bklayout =
 {
 	8,8,
@@ -686,19 +658,13 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 
-/*************************************
- *
- *  Sound definitions
- *
- *************************************/
-
 /*
-   2 AY8910 chips - Actually, one of these is an 8912
-   (8910 with only 1 output port)
-
-   Port A of both chips is connected to a banking control
-   register.
-*/
+ * 2 AY8910 chips - Actually, one of these is an 8912
+ * (8910 with only 1 output port)
+ *
+ * Port A of both chips is connected to a banking control
+ * register.
+ */
 
 static struct AY8910interface ay8910_interface =
 {
@@ -727,12 +693,6 @@ static struct CustomSound_interface redline_custom_interface =
 };
 
 
-
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
 
 static MACHINE_DRIVER_START( leland )
 
@@ -820,12 +780,6 @@ static MACHINE_DRIVER_START( lelandi )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( cerberus )
     ROM_REGION( 0x10000, REGION_CPU1, 0 )
@@ -1867,12 +1821,6 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
-
 
 static void init_master_ports(UINT8 mvram_base, UINT8 io_base)
 {
@@ -2473,18 +2421,12 @@ static DRIVER_INIT( pigout )
 
 
 
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
-
 /* small master banks, small slave banks */
 GAME( 1985, cerberus, 0,       leland,  cerberus, cerberus, ROT0,   "Cinematronics", "Cerberus", 0 )
 GAME( 1985, mayhem,   0,       leland,  mayhem,   mayhem,   ROT0,   "Cinematronics", "Mayhem 2002", 0 )
 GAME( 1985, powrplay, 0,       leland,  mayhem,   powrplay, ROT0,   "Cinematronics", "Power Play", 0 )
 GAME( 1985, wseries,  0,       leland,  wseries,  wseries,  ROT0,   "Cinematronics", "World Series: The Season", 0 )
-GAME( 1986, alleymas, 0,        leland,  alleymas, alleymas, ROT270, "Cinematronics", "Alley Master", GAME_NOT_WORKING ) // unable to control
+GAME( 1986, alleymas, 0,        leland,  alleymas, alleymas, ROT270, "Cinematronics", "Alley Master", GAME_NOT_WORKING ) /* unable to control */
 GAME( 1987, upyoural, alleymas, leland,  upyoural, upyoural, ROT270, "Cinematronics", "Up Your Alley", 0 )
 
 /* odd master banks, small slave banks */

@@ -1,22 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-  vidhrdw/balsente.c
-
-  Functions to emulate the video hardware of the machine.
-
-****************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 #include "balsente.h"
 
-
-/*************************************
- *
- *  Statics
- *
- *************************************/
 
 static UINT8 *local_videoram;
 static UINT8 *scanline_dirty;
@@ -30,12 +20,6 @@ static UINT8 screen_refresh_counter;
 static UINT8 palettebank_vis;
 
 
-
-/*************************************
- *
- *  Video system start
- *
- *************************************/
 
 static void balsente_postload(void)
 {
@@ -88,12 +72,6 @@ VIDEO_START( balsente )
 
 
 
-/*************************************
- *
- *  Video RAM write
- *
- *************************************/
-
 WRITE8_HANDLER( balsente_videoram_w )
 {
 	videoram[offset] = data;
@@ -107,12 +85,6 @@ WRITE8_HANDLER( balsente_videoram_w )
 }
 
 
-
-/*************************************
- *
- *  Palette banking
- *
- *************************************/
 
 static void update_palette(void)
 {
@@ -166,12 +138,6 @@ WRITE8_HANDLER( balsente_palette_select_w )
 
 
 
-/*************************************
- *
- *  Palette RAM write
- *
- *************************************/
-
 WRITE8_HANDLER( balsente_paletteram_w )
 {
 	int r, g, b;
@@ -184,12 +150,6 @@ WRITE8_HANDLER( balsente_paletteram_w )
 	palette_set_color(offset / 4, (r << 4) | r, (g << 4) | g, (b << 4) | b);
 }
 
-/*************************************
- *
- *  Sprite banking
- *
- *************************************/
-
 WRITE8_HANDLER( shrike_sprite_select_w )
 {
   if( sprite_data != sprite_bank[ (data & 0x80 >> 7) ^ 1 ] )
@@ -200,12 +160,6 @@ WRITE8_HANDLER( shrike_sprite_select_w )
 
   shrike_shared_6809_w( 1, data );
 }
-
-/*************************************
- *
- *  Sprite drawing
- *
- *************************************/
 
 static void draw_one_sprite(mame_bitmap *bitmap, const rectangle *cliprect, UINT8 *sprite)
 {
@@ -289,12 +243,6 @@ static void draw_one_sprite(mame_bitmap *bitmap, const rectangle *cliprect, UINT
 }
 
 
-
-/*************************************
- *
- *  Main screen refresh
- *
- *************************************/
 
 VIDEO_UPDATE( balsente )
 {

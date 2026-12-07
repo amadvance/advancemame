@@ -1,22 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert, R. Belmont
-/****************************************************************************
-
-    window.c
-
-    Text mode window engine
-
-    Written by Neil Bradley (neil@synthcom.com)
-    Heavily modified by Juergen Buchmueller (pullmoll@t-online.de)
-
-    Designed to fit the needs of the new MAME debugger (a bit more ;)
-
-    Warning: This code is still buggy!
-    Some of the changes I made were contrary to the original design,
-    so expect 'assertions' for every non common case (ie. window too
-    big, hanging out of the screen etc.)
-
-****************************************************************************/
+/*
+ * Text mode window engine
+ *
+ * Written by Neil Bradley (neil@synthcom.com)
+ * Heavily modified by Juergen Buchmueller (pullmoll@t-online.de)
+ *
+ * Designed to fit the needs of the new MAME debugger (a bit more ;)
+ *
+ * Warning: This code is still buggy!
+ * Some of the changes I made were contrary to the original design,
+ * so expect 'assertions' for every non common case (ie. window too
+ * big, hanging out of the screen etc.)
+ */
 
 #ifdef MAME_DEBUG
 
@@ -69,8 +65,7 @@ static UINT8 *p_shadow_map = NULL;
 static UINT8 *p_text = NULL;
 static UINT8 *p_attr = NULL;
 
-/************************************************************************
- *
+/**
  * Name : win_out
  *
  * Entry: Character, attribute and X/Y position of char to place
@@ -80,9 +75,7 @@ static UINT8 *p_attr = NULL;
  * Description:
  *
  * This routine will place a character at a given video position.
- *
- ************************************************************************/
-
+ */
 INLINE void win_out(UINT8 bChar, UINT8 bAttr, UINT32 x, UINT32 y, UINT32 idx)
 {
 	UINT32 offs = (y * screen_w) + x;
@@ -110,8 +103,7 @@ INLINE void win_out(UINT8 bChar, UINT8 bAttr, UINT32 x, UINT32 y, UINT32 idx)
 	}
 }
 
-/************************************************************************
- *
+/**
  * Name : win_update_map
  *
  * Entry: Nothing
@@ -122,9 +114,7 @@ INLINE void win_out(UINT8 bChar, UINT8 bAttr, UINT32 x, UINT32 y, UINT32 idx)
  *
  * This routine will update the window priority map and
  * will recompute all windows.
- *
- ************************************************************************/
-
+ */
 static void win_update_map(void)
 {
 	INT32 prio, i;
@@ -207,8 +197,7 @@ static void win_update_map(void)
 	}
 }
 
-/************************************************************************
- *
+/**
  * Name : win_update_shadow
  *
  * Entry: Window #, pointer to an array of bytes for affected windows
@@ -219,9 +208,7 @@ static void win_update_map(void)
  *
  * This routine will find all windows that are affected by a
  * shadow of a given window. Not actual updates are done.
- *
- ************************************************************************/
-
+ */
 static void win_update_shadow(UINT32 idx, UINT8 *affected)
 {
 	struct sWindow *pwin = &p_windows[idx];
@@ -272,8 +259,7 @@ static void win_update_shadow(UINT32 idx, UINT8 *affected)
 	}
 }
 
-/************************************************************************
- *
+/**
  * Name : win_update
  *
  * Entry: Window # to update
@@ -283,9 +269,7 @@ static void win_update_shadow(UINT32 idx, UINT8 *affected)
  * Description:
  *
  * This routine will update a given window on the screen.
- *
- ************************************************************************/
-
+ */
 void win_update(UINT32 idx)
 {
 	struct sWindow *pwin = &p_windows[idx];
@@ -501,8 +485,7 @@ void win_update(UINT32 idx)
 	}
 }
 
-/************************************************************************
- *
+/**
  * Name : win_erase
  *
  * Entry: Window index # to erase
@@ -513,9 +496,7 @@ void win_update(UINT32 idx)
  *
  * This routine will erase a window from the physical display (including
  * borders if applicable)
- *
- ************************************************************************/
-
+ */
 void win_erase(UINT32 idx)
 {
 	struct sWindow *pwin = &p_windows[idx];
@@ -584,8 +565,7 @@ void win_erase(UINT32 idx)
 	pwin->flags = flags_old;
 }
 
-/************************************************************************
- *
+/**
  * Name : win_set_cursor_char
  *
  * Entry: Window # to set cursor state, and state of cursor
@@ -595,9 +575,7 @@ void win_erase(UINT32 idx)
  * Description:
  *
  * This routine will either turn on/off the cursor in a given window.
- *
- ************************************************************************/
-
+ */
 void win_set_cursor_char(UINT32 idx, UINT32 state, UINT32 state_old)
 {
 	struct sWindow *pwin = &p_windows[idx];
@@ -648,8 +626,7 @@ void win_set_cursor_char(UINT32 idx, UINT32 state, UINT32 state_old)
 	}
 }
 
-/************************************************************************
- *
+/**
  * Name : win_is_initalized()
  *
  * Entry: Nothing
@@ -659,9 +636,7 @@ void win_set_cursor_char(UINT32 idx, UINT32 state, UINT32 state_old)
  * Description:
  *
  * This routine returns the initialization status of a window
- *
- ************************************************************************/
-
+ */
 UINT32 win_is_initalized(UINT32 idx)
 {
 	struct sWindow *pwin = &p_windows[idx];
@@ -679,8 +654,7 @@ UINT32 win_is_initalized(UINT32 idx)
     return TRUE;
 }
 
-/************************************************************************
- *
+/**
  * Name : win_init_engine()
  *
  * Entry: Nothing
@@ -691,9 +665,7 @@ UINT32 win_is_initalized(UINT32 idx)
  *
  * This routine will initialize all variables needed for the windowing
  * engine to start.
- *
- ************************************************************************/
-
+ */
 UINT32 win_init_engine(UINT32 w, UINT32 h)
 {
 	UINT32 x, y;
@@ -722,8 +694,7 @@ UINT32 win_init_engine(UINT32 w, UINT32 h)
 	return(TRUE);
 }
 
-/************************************************************************
- *
+/**
  * Name : win_exit_engine
  *
  * Entry: Nothing
@@ -733,9 +704,7 @@ UINT32 win_init_engine(UINT32 w, UINT32 h)
  * Description:
  *
  * This routine will shut down the windowing engine
- *
- ************************************************************************/
-
+ */
 void win_exit_engine(void)
 {
 	UINT32 x, y, i;
@@ -772,8 +741,7 @@ void win_exit_engine(void)
 		MyFree((void **) &p_attr, "InitWindowEngine()");
 }
 
-/************************************************************************
- *
+/**
  * Name : win_open
  *
  * Entry: Window structure, and priority desired
@@ -783,9 +751,7 @@ void win_exit_engine(void)
  * Description:
  *
  * This routine will allow one to open a window.
- *
- ************************************************************************/
-
+ */
 UINT32 win_open(UINT32 idx, struct sWindow *psWin)
 {
 	struct sWindow *pwin = &p_windows[idx];
@@ -867,8 +833,7 @@ UINT32 win_open(UINT32 idx, struct sWindow *psWin)
 	return(TRUE);
 }
 
-/************************************************************************
- *
+/**
  * Name : win_close
  *
  * Entry: Window #
@@ -879,9 +844,7 @@ UINT32 win_open(UINT32 idx, struct sWindow *psWin)
  *
  * This routine will close down a currently opened window and erase it from
  * the visual screen.
- *
- ************************************************************************/
-
+ */
 void win_close(UINT32 idx)
 {
 	struct sWindow *pwin = &p_windows[idx];
@@ -911,8 +874,7 @@ void win_close(UINT32 idx)
 	MyFree((void **) &pwin->title, "win_close()"); /* Free our video data */
 }
 
-/************************************************************************
- *
+/**
  * Name : win_scroll
  *
  * Entry: Window # to scroll
@@ -922,9 +884,7 @@ void win_close(UINT32 idx)
  * Description:
  *
  * This routine will scroll a window
- *
- ************************************************************************/
-
+ */
 UINT32 win_scroll(UINT32 idx)
 {
 	struct sWindow *pwin = &p_windows[idx];
@@ -968,8 +928,7 @@ UINT32 win_scroll(UINT32 idx)
 	return(TRUE);
 }
 
-/************************************************************************
- *
+/**
  * Name : win_internal_putchar
  *
  * Entry: Character to display
@@ -981,9 +940,7 @@ UINT32 win_scroll(UINT32 idx)
  * This routine will put a character to the currently active window. This
  * routine does not take into account the cursor! Use win_putc or win_printf
  * instead!
- *
- ************************************************************************/
-
+ */
 INT32 win_internal_putchar(UINT32 idx, UINT8 ch)
 {
 	struct sWindow *pwin = &p_windows[idx];
@@ -1072,8 +1029,7 @@ INT32 win_internal_putchar(UINT32 idx, UINT8 ch)
 	return rel;
 }
 
-/************************************************************************
- *
+/**
  * Name : win_putc
  *
  * Entry: Character to print
@@ -1083,9 +1039,7 @@ INT32 win_internal_putchar(UINT32 idx, UINT8 ch)
  * Description:
  *
  * This routine will put a character to the currently defined window.
- *
- ************************************************************************/
-
+ */
 INT32 win_putc(UINT32 idx, UINT8 bChar)
 {
 	struct sWindow *pwin = &p_windows[idx];
@@ -1108,8 +1062,7 @@ INT32 win_putc(UINT32 idx, UINT8 bChar)
 	return rel;
 }
 
-/************************************************************************
- *
+/**
  * Name : win_erase_eol
  *
  * Entry: Window # and character to fill with
@@ -1119,9 +1072,7 @@ INT32 win_putc(UINT32 idx, UINT8 bChar)
  * Description:
  *
  * This routine will fill a character to the end of the line
- *
- ************************************************************************/
-
+ */
 void win_erase_eol(UINT32 idx, UINT8 ch)
 {
 	struct sWindow *pwin = &p_windows[idx];
@@ -1155,8 +1106,7 @@ void win_erase_eol(UINT32 idx, UINT8 ch)
 		win_set_cursor_char(idx, 1, 0);
 }
 
-/************************************************************************
- *
+/**
  * Name : win_set_curpos
  *
  * Entry: Window #  and x/y coordinates within the window
@@ -1166,9 +1116,7 @@ void win_erase_eol(UINT32 idx, UINT8 ch)
  * Description:
  *
  * This routine will position the cursor within the Window.
- *
- ************************************************************************/
-
+ */
 void win_set_curpos(UINT32 idx, UINT32 x, UINT32 y)
 {
 	struct sWindow *pwin = &p_windows[idx];
@@ -1201,8 +1149,7 @@ void win_set_curpos(UINT32 idx, UINT32 x, UINT32 y)
 
 static char tmp_text[450];
 
-/************************************************************************
- *
+/**
  * Name : win_vprintf
  *
  * Entry: window # to and format (with optional arguments) to print
@@ -1212,9 +1159,7 @@ static char tmp_text[450];
  * Description:
  *
  * This routine will send a null terminated string to a window
- *
- ************************************************************************/
-
+ */
 INT32 win_vprintf(UINT32 idx, const char *fmt, va_list arg)
 {
     struct sWindow *pwin = &p_windows[idx];
@@ -1242,8 +1187,7 @@ INT32 win_vprintf(UINT32 idx, const char *fmt, va_list arg)
 }
 
 
-/************************************************************************
- *
+/**
  * Name : win_printf
  *
  * Entry: window # to and format (with optional arguments) to print
@@ -1253,9 +1197,7 @@ INT32 win_vprintf(UINT32 idx, const char *fmt, va_list arg)
  * Description:
  *
  * This routine will send a null terminated string to a window
- *
- ************************************************************************/
-
+ */
 INT32 DECL_SPEC win_printf(UINT32 idx, const char *fmt, ...)
 {
 	struct sWindow *pwin = &p_windows[idx];
@@ -1285,8 +1227,7 @@ INT32 DECL_SPEC win_printf(UINT32 idx, const char *fmt, ...)
 	return length;
 }
 
-/************************************************************************
- *
+/**
  * Name : win_set_color
  *
  * Entry: Window # and color
@@ -1297,9 +1238,7 @@ INT32 DECL_SPEC win_printf(UINT32 idx, const char *fmt, ...)
  *
  * This routine sets the fore- and background colors for
  * subsequent text outputs (win_putc and win_printf)
- *
- ************************************************************************/
-
+ */
 void win_set_color(UINT32 idx, UINT32 color)
 {
 	struct sWindow *pwin = &p_windows[idx];
@@ -1313,8 +1252,7 @@ void win_set_color(UINT32 idx, UINT32 color)
 	pwin->co_text = color;
 }
 
-/************************************************************************
- *
+/**
  * Name : win_set_title_color
  *
  * Entry: Window # and new title color
@@ -1324,9 +1262,7 @@ void win_set_color(UINT32 idx, UINT32 color)
  * Description:
  *
  * This routine sets the color for title of a window
- *
- ************************************************************************/
-
+ */
 void win_set_title_color(UINT32 idx, UINT32 color)
 {
 	struct sWindow *pwin = &p_windows[idx];
@@ -1341,8 +1277,7 @@ void win_set_title_color(UINT32 idx, UINT32 color)
 	win_update( idx );
 }
 
-/************************************************************************
- *
+/**
  * Name : win_set_frame_color
  *
  * Entry: Window # and new frame color
@@ -1352,9 +1287,7 @@ void win_set_title_color(UINT32 idx, UINT32 color)
  * Description:
  *
  * This routine sets the color for title of a window
- *
- ************************************************************************/
-
+ */
 void win_set_frame_color(UINT32 idx, UINT32 color)
 {
 	struct sWindow *pwin = &p_windows[idx];
@@ -1369,8 +1302,7 @@ void win_set_frame_color(UINT32 idx, UINT32 color)
 	win_update( idx );
 }
 
-/************************************************************************
- *
+/**
  * Name : win_set_cursor
  *
  * Entry: Window # and cursor state
@@ -1380,9 +1312,7 @@ void win_set_frame_color(UINT32 idx, UINT32 color)
  * Description:
  *
  * This routine sets the cursor state to on (non zero) or off (zero)
- *
- ************************************************************************/
-
+ */
 void win_set_cursor(UINT32 idx, UINT32 state)
 {
 	struct sWindow *pwin = &p_windows[idx];
@@ -1404,8 +1334,7 @@ void win_set_cursor(UINT32 idx, UINT32 state)
 	pwin->flags = cursor;
 }
 
-/************************************************************************
- *
+/**
  * Name : win_hide
  *
  * Entry: Window # to hide
@@ -1415,9 +1344,7 @@ void win_set_cursor(UINT32 idx, UINT32 state)
  * Description:
  *
  * This routine will hide a window.
- *
- ************************************************************************/
-
+ */
 void win_hide(UINT32 idx)
 {
 	struct sWindow *pwin = &p_windows[idx];
@@ -1436,8 +1363,7 @@ void win_hide(UINT32 idx)
 	pwin->flags |= HIDDEN;
 }
 
-/************************************************************************
- *
+/**
  * Name : win_show
  *
  * Entry: Window # to show
@@ -1447,9 +1373,7 @@ void win_hide(UINT32 idx)
  * Description:
  *
  * This routine will show a window.
- *
- ************************************************************************/
-
+ */
 void win_show(UINT32 idx)
 {
 	struct sWindow *pwin = &p_windows[idx];
@@ -1469,8 +1393,7 @@ void win_show(UINT32 idx)
 	win_update(idx);
 }
 
-/************************************************************************
- *
+/**
  * Name : win_set_title
  *
  * Entry: Window # and new title
@@ -1480,9 +1403,7 @@ void win_show(UINT32 idx)
  * Description:
  *
  * Changes the title of a window and updates the screen
- *
- ************************************************************************/
-
+ */
 UINT32 DECL_SPEC win_set_title(UINT32 idx, const char *fmt, ... )
 {
 	struct sWindow *pwin = &p_windows[idx];
@@ -1509,8 +1430,7 @@ UINT32 DECL_SPEC win_set_title(UINT32 idx, const char *fmt, ... )
 	return TRUE;
 }
 
-/************************************************************************
- *
+/**
  * Name : win_get_cx
  *
  * Entry: Window #
@@ -1520,9 +1440,7 @@ UINT32 DECL_SPEC win_set_title(UINT32 idx, const char *fmt, ... )
  * Description:
  *
  * Returns the cursor X coordinate for a window
- *
- ************************************************************************/
-
+ */
 UINT32 win_get_cx(UINT32 idx)
 {
 	struct sWindow *pwin = &p_windows[idx];
@@ -1533,8 +1451,7 @@ UINT32 win_get_cx(UINT32 idx)
     return pwin->cx;
 }
 
-/************************************************************************
- *
+/**
  * Name : win_get_cy
  *
  * Entry: Window #
@@ -1544,9 +1461,7 @@ UINT32 win_get_cx(UINT32 idx)
  * Description:
  *
  * Returns the cursor Y coordinate for a window
- *
- ************************************************************************/
-
+ */
 UINT32 win_get_cy(UINT32 idx)
 {
 	struct sWindow *pwin = &p_windows[idx];
@@ -1557,8 +1472,7 @@ UINT32 win_get_cy(UINT32 idx)
 	return pwin->cy;
 }
 
-/************************************************************************
- *
+/**
  * Name : win_get_cx_abs
  *
  * Entry: Window #
@@ -1568,9 +1482,7 @@ UINT32 win_get_cy(UINT32 idx)
  * Description:
  *
  * Returns the screen (absolute) Cursor X coordinate for a window
- *
- ************************************************************************/
-
+ */
 UINT32 win_get_cx_abs(UINT32 idx)
 {
 	struct sWindow *pwin = &p_windows[idx];
@@ -1586,8 +1498,7 @@ UINT32 win_get_cx_abs(UINT32 idx)
 	return x;
 }
 
-/************************************************************************
- *
+/**
  * Name : win_get_cy_abs
  *
  * Entry: Window #
@@ -1597,9 +1508,7 @@ UINT32 win_get_cx_abs(UINT32 idx)
  * Description:
  *
  * Returns the screen (absolute) Cursor Y coordinate for a window
- *
- ************************************************************************/
-
+ */
 UINT32 win_get_cy_abs(UINT32 idx)
 {
 	struct sWindow *pwin = &p_windows[idx];
@@ -1615,8 +1524,7 @@ UINT32 win_get_cy_abs(UINT32 idx)
 	return y;
 }
 
-/************************************************************************
- *
+/**
  * Name : win_get_x_abs
  *
  * Entry: Window #
@@ -1626,9 +1534,7 @@ UINT32 win_get_cy_abs(UINT32 idx)
  * Description:
  *
  * Returns the screen (absolute) X coordinate for a window
- *
- ************************************************************************/
-
+ */
 UINT32 win_get_x_abs(UINT32 idx)
 {
 	struct sWindow *pwin = &p_windows[idx];
@@ -1644,8 +1550,7 @@ UINT32 win_get_x_abs(UINT32 idx)
 	return x;
 }
 
-/************************************************************************
- *
+/**
  * Name : win_get_y_abs
  *
  * Entry: Window #
@@ -1655,9 +1560,7 @@ UINT32 win_get_x_abs(UINT32 idx)
  * Description:
  *
  * Returns the screen (absolute) Y coordinate for a window
- *
- ************************************************************************/
-
+ */
 UINT32 win_get_y_abs(UINT32 idx)
 {
 	struct sWindow *pwin = &p_windows[idx];
@@ -1673,8 +1576,7 @@ UINT32 win_get_y_abs(UINT32 idx)
 	return y;
 }
 
-/************************************************************************
- *
+/**
  * Name : win_get_w
  *
  * Entry: Window #
@@ -1684,9 +1586,7 @@ UINT32 win_get_y_abs(UINT32 idx)
  * Description:
  *
  * Returns the width of a window
- *
- ************************************************************************/
-
+ */
 UINT32 win_get_w(UINT32 idx)
 {
 	struct sWindow *pwin = &p_windows[idx];
@@ -1697,8 +1597,7 @@ UINT32 win_get_w(UINT32 idx)
 	return pwin->w;
 }
 
-/************************************************************************
- *
+/**
  * Name : win_get_h
  *
  * Entry: Window #
@@ -1708,9 +1607,7 @@ UINT32 win_get_w(UINT32 idx)
  * Description:
  *
  * Returns the height of a window
- *
- ************************************************************************/
-
+ */
 UINT32 win_get_h(UINT32 idx)
 {
 	struct sWindow *pwin = &p_windows[idx];
@@ -1721,8 +1618,7 @@ UINT32 win_get_h(UINT32 idx)
 	return pwin->h;
 }
 
-/************************************************************************
- *
+/**
  * Name : win_set_w
  *
  * Entry: Window # and new width
@@ -1732,9 +1628,7 @@ UINT32 win_get_h(UINT32 idx)
  * Description:
  *
  * Changes the width of a window
- *
- ************************************************************************/
-
+ */
 void win_set_w(UINT32 idx, UINT32 w)
 {
     struct sWindow *pwin = &p_windows[idx];
@@ -1748,8 +1642,7 @@ void win_set_w(UINT32 idx, UINT32 w)
     win_update(idx);
 }
 
-/************************************************************************
- *
+/**
  * Name : win_set_h
  *
  * Entry: Window # and new height
@@ -1759,9 +1652,7 @@ void win_set_w(UINT32 idx, UINT32 w)
  * Description:
  *
  * Changes the height of a window
- *
- ************************************************************************/
-
+ */
 void win_set_h(UINT32 idx, UINT32 h)
 {
     struct sWindow *pwin = &p_windows[idx];
@@ -1786,8 +1677,7 @@ void win_set_h(UINT32 idx, UINT32 h)
     win_update(idx);
 }
 
-/************************************************************************
- *
+/**
  * Name : win_get_prio
  *
  * Entry: Window #
@@ -1797,9 +1687,7 @@ void win_set_h(UINT32 idx, UINT32 h)
  * Description:
  *
  * Returns the current priority of a window
- *
- ************************************************************************/
-
+ */
 UINT8 win_get_prio(UINT32 idx)
 {
 	struct sWindow *pwin = &p_windows[idx];
@@ -1810,8 +1698,7 @@ UINT8 win_get_prio(UINT32 idx)
 	return pwin->prio;
 }
 
-/************************************************************************
- *
+/**
  * Name : win_set_prio
  *
  * Entry: Window # and new priority
@@ -1821,9 +1708,7 @@ UINT8 win_get_prio(UINT32 idx)
  * Description:
  *
  * Changes the priority of a window
- *
- ************************************************************************/
-
+ */
 void win_set_prio(UINT32 idx, UINT8 prio)
 {
 	struct sWindow *pwin = &p_windows[idx];
@@ -1840,8 +1725,7 @@ void win_set_prio(UINT32 idx, UINT8 prio)
 	win_update(idx);
 }
 
-/************************************************************************
- *
+/**
  * Name : win_move
  *
  * Entry: Window #, new x and y coordinates
@@ -1851,9 +1735,7 @@ void win_set_prio(UINT32 idx, UINT8 prio)
  * Description:
  *
  * Moves a window to a new position
- *
- ************************************************************************/
-
+ */
 void win_move(UINT32 idx, UINT32 x, UINT32 y)
 {
 	struct sWindow *pwin = &p_windows[idx];
@@ -1867,8 +1749,7 @@ void win_move(UINT32 idx, UINT32 x, UINT32 y)
     win_update(idx);
 }
 
-/************************************************************************
- *
+/**
  * Name : win_invalidate_video
  *
  * Entry: Nothing
@@ -1878,9 +1759,7 @@ void win_move(UINT32 idx, UINT32 x, UINT32 y)
  * Description:
  *
  * Invalidates the video memory (eg. after a switch to graphics mode)
- *
- ************************************************************************/
-
+ */
 void win_invalidate_video(void)
 {
 

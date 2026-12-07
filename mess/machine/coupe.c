@@ -1,13 +1,11 @@
 // license:GPL-2.0+
 // copyright-holders:Lee Hammerton, Dirk Best
-/***************************************************************************
-
- SAM Coupe Driver - Written By Lee Hammerton
-
-  Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
-  I/O ports)
-
-***************************************************************************/
+/*
+ * SAM Coupe Driver - Written By Lee Hammerton
+ *
+ *  Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
+ *  I/O ports)
+ */
 
 #include <stdarg.h>
 #include "driver.h"
@@ -139,12 +137,9 @@ MACHINE_RESET( coupe )
 }
 
 
-/*************************************
- *
- *      Interrupt handlers.
- *
- *************************************/
-
+/**
+ * Interrupt handlers.
+ */
 static void coupe_nmi_generate(int param)
 {
 	cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);

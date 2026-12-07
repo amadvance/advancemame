@@ -1,63 +1,54 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Coates, Pierpaolo Prazzoli
-/************************************************************************
-
-  Zaccaria S2650 '80s games
-
-  Driver by Mike Coates and Pierpaolo Prazzoli
-
-  TODO:
-
-  Quasar
-  ------
-  - Sound (missing invader effect - still not sure all noise in correct places)
-  - Phase 3 - seems awfully hard - dip settings ?
-
-
-  - Make Asto Wars to boot
-  - Make Cat'n Mouse to boot
-    (it jumps to unpopulated rom, check jump at 0x2e62 and 0x4076)
-  - ...
-
-************************************************************************
-
-Quasar by Zaccaria (1980)
-
-1K files were 2708
-2K files were 2716
-512 file was an 82S130 (colour and priority PROM)
-
-2650A CPU
-
-I8085 Sound Board
-
-************************************************************************
-
-Zaccaria "Cat 'N Mouse" 1982
-
-similar to "Quasar" execept it uses an 82s100 for color table lookup
-and has a larger program prom
-
-
-Cat N Mouse (Zaccaria 1982)
-
-CPU Board
-
-               2650    7b 6b 5b 3b 2b
-                       7c 6c 5c 3c 2c
-
-                       2636 2636 2636
-        11g 10g 8g
-     14l
-                  clr
-
-Sound Board 1b11107
-
-6802
-6821
-8910
-
-************************************************************************/
+/*
+ *   Zaccaria S2650 '80s games
+ *
+ *   Driver by Mike Coates and Pierpaolo Prazzoli
+ *
+ *   TODO:
+ *
+ *   Quasar
+ *   - Sound (missing invader effect - still not sure all noise in correct places)
+ *   - Phase 3 - seems awfully hard - dip settings ?
+ *
+ *   - Make Asto Wars to boot
+ *   - Make Cat'n Mouse to boot
+ *     (it jumps to unpopulated rom, check jump at 0x2e62 and 0x4076)
+ *   - ...
+ *
+ * Quasar by Zaccaria (1980)
+ *
+ * 1K files were 2708
+ * 2K files were 2716
+ * 512 file was an 82S130 (colour and priority PROM)
+ *
+ * 2650A CPU
+ *
+ * I8085 Sound Board
+ *
+ * Zaccaria "Cat 'N Mouse" 1982
+ *
+ * similar to "Quasar" execept it uses an 82s100 for color table lookup
+ * and has a larger program prom
+ *
+ * Cat N Mouse (Zaccaria 1982)
+ *
+ * CPU Board
+ *
+ *                2650    7b 6b 5b 3b 2b
+ *                        7c 6c 5c 3c 2c
+ *
+ *                        2636 2636 2636
+ *         11g 10g 8g
+ *      14l
+ *                   clr
+ *
+ * Sound Board 1b11107
+ *
+ * 6802
+ * 6821
+ * 8910
+ */
 
 #include "driver.h"
 #include "cpu/s2650/s2650.h"
@@ -96,16 +87,13 @@ READ8_HANDLER( cvs_2636_2_r );
 READ8_HANDLER( cvs_2636_3_r );
 READ8_HANDLER( cvs_character_mode_r );
 
-/************************************************************************
-
-  Quasar memory layout
-
-  Paging for screen is controlled by OUT to 0,1,2 or 3
-
-  Paging for IO ports is controlled by OUT to 8,9,A or B
-
-************************************************************************/
-
+/**
+ * Quasar memory layout
+ *
+ * Paging for screen is controlled by OUT to 0,1,2 or 3
+ *
+ * Paging for IO ports is controlled by OUT to 8,9,A or B
+ */
 static WRITE8_HANDLER( page_0_w )
 {
 	page = 0;
@@ -149,7 +137,7 @@ static WRITE8_HANDLER( page_B_w )
 static WRITE8_HANDLER( quasar_video_w )
 {
 	if (page == 0) videoram_w(offset,data);
-	if (page == 1) colorram_w(offset,(data & 7));	// 3 bits of ram only - 3 x 2102
+	if (page == 1) colorram_w(offset,(data & 7));	/* 3 bits of ram only - 3 x 2102 */
 	if (page == 2)
 	{
 		effectram[offset]   = data;
@@ -184,25 +172,31 @@ static int Quasar_Command=0;
 
 WRITE8_HANDLER( quasar_sh_command_w )
 {
-	// bit 4 = Sound Invader : Linked to an NE555V circuit
-	// Not handled yet
+	/*
+	 * bit 4 = Sound Invader : Linked to an NE555V circuit
+	 * Not handled yet
+	 */
 
-	// lower nibble = command to I8035
-	// not necessarily like this, but it seems to work better than direct mapping
-	// (although schematics has it as direct - but then the schematics are wrong elsewhere to!)
+	/*
+	 * lower nibble = command to I8035
+	 * not necessarily like this, but it seems to work better than direct mapping
+	 * (although schematics has it as direct - but then the schematics are wrong elsewhere to!)
+	 */
 	Quasar_Command = (data & 8) + ((data >> 1) & 3) + ((data << 2) & 4);
 	Quasar_T1      = (Quasar_Command != 15);
 }
 
 READ8_HANDLER( quasar_sh_command_r )
 {
-	// Clear T1 signal
+	/* Clear T1 signal */
 	Quasar_T1 = 0;
 
-	// Testing ...
-	// return input_port_5_r(0);
+	/*
+	 * Testing ...
+	 * return input_port_5_r(0);
+	 */
 
-	// Add in sound DIP switch
+	/* Add in sound DIP switch */
 	return (Quasar_Command) + (input_port_5_r(0) & 0x30);
 }
 
@@ -216,7 +210,7 @@ WRITE8_HANDLER( Quasar_DAC_w )
 	DAC_0_signed_data_w(0,data);
 }
 
-// memory map taken from the manual
+/* memory map taken from the manual */
 
 static ADDRESS_MAP_START( quasar, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x13ff) AM_ROM
@@ -224,7 +218,7 @@ static ADDRESS_MAP_START( quasar, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x1500, 0x15ff) AM_MIRROR(0x6000) AM_READWRITE(cvs_2636_1_r, cvs_2636_1_w) AM_BASE(&s2636_1_ram)
 	AM_RANGE(0x1600, 0x16ff) AM_MIRROR(0x6000) AM_READWRITE(cvs_2636_2_r, cvs_2636_2_w) AM_BASE(&s2636_2_ram)
 	AM_RANGE(0x1700, 0x17ff) AM_MIRROR(0x6000) AM_READWRITE(cvs_2636_3_r, cvs_2636_3_w) AM_BASE(&s2636_3_ram)
-	AM_RANGE(0x1800, 0x1bff) AM_MIRROR(0x6000) AM_READWRITE(MRA8_RAM /*quasar_video_r*/, quasar_video_w) AM_BASE(&videoram) AM_SIZE(&videoram_size) //0 = background, 1 = colour, 2 = effect, 3 = port blank
+	AM_RANGE(0x1800, 0x1bff) AM_MIRROR(0x6000) AM_READWRITE(MRA8_RAM /*quasar_video_r*/, quasar_video_w) AM_BASE(&videoram) AM_SIZE(&videoram_size) /* 0 = background, 1 = colour, 2 = effect, 3 = port blank */
 	AM_RANGE(0x1c00, 0x1fff) AM_MIRROR(0x6000) AM_RAM
 	AM_RANGE(0x2000, 0x33ff) AM_ROM
 	AM_RANGE(0x4000, 0x53ff) AM_ROM
@@ -245,12 +239,6 @@ static ADDRESS_MAP_START( quasar_io, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(S2650_SENSE_PORT, S2650_SENSE_PORT) AM_READ(input_port_4_r)
 ADDRESS_MAP_END
 
-/*************************************
- *
- *  Sound board memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( readmem_sound, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x07ff) AM_READ(MRA8_ROM)
 ADDRESS_MAP_END
@@ -269,12 +257,6 @@ static ADDRESS_MAP_START( writeport_sound, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x00    , 0x7F    ) AM_WRITE(MWA8_RAM)
 	AM_RANGE(I8039_p1, I8039_p1) AM_WRITE(Quasar_DAC_w)
 ADDRESS_MAP_END
-
-/************************************************************************
-
-  Inputs
-
-************************************************************************/
 
 INPUT_PORTS_START( quasar )
 	PORT_START	/* Controls 0 */
@@ -322,7 +304,7 @@ INPUT_PORTS_START( quasar )
 
 	PORT_START	/* DSW1 */
 	PORT_DIPNAME( 0x07, 0x01, "High Score" )
-	PORT_DIPSETTING(    0x00, "No H.S." ) // this option only wants bit 0 OFF
+	PORT_DIPSETTING(    0x00, "No H.S." ) /* this option only wants bit 0 OFF */
 	PORT_DIPSETTING(    0x01, "Normal H.S." )
 	PORT_DIPSETTING(    0x03, "Low H.S." )
 	PORT_DIPSETTING(    0x05, "Medium H.S." )
@@ -344,7 +326,7 @@ INPUT_PORTS_START( quasar )
 	PORT_START	/* SENSE */
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_VBLANK )
 
-	PORT_START	// Sound DIP switch
+	PORT_START	/* Sound DIP switch */
 	PORT_DIPNAME( 0x10, 0x10, "Sound Test" )
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -404,9 +386,10 @@ static INTERRUPT_GEN( quasar_interrupt )
 	cpunum_set_input_line_and_vector(0,0,PULSE_LINE,0x03);
 }
 
-// ************************(***************
-// Quasar S2650 Main CPU, I8035 sound board
-// ****************************************
+/*
+ * ***********************(***************
+ * Quasar S2650 Main CPU, I8035 sound board
+ */
 
 static MACHINE_DRIVER_START( quasar )
 
@@ -490,7 +473,7 @@ ROM_START( quasara )
 	ROM_LOAD( "6c_07.bin",    0x2400, 0x0400, CRC(772004eb) SHA1(bfafb6005a1a0cff39b76ec0ad4ea1f438a2f174) )
 	ROM_LOAD( "5c_08.bin",    0x2800, 0x0400, CRC(7a87b6f3) SHA1(213b8ccd7bdd650e19d2746b2d617c1950ba3d2b) )
 	ROM_LOAD( "3c_09.bin",    0x2c00, 0x0400, CRC(ef87c2cb) SHA1(1ba10dd3996c047e595c54a37c1abb44df3b63c6) )
-	ROM_LOAD( "2c_10a.bin",   0x3000, 0x0400, CRC(a31c0435) SHA1(48e1c5da455610145310dfe4c6b6e4302b531876) ) // different from quasar set
+	ROM_LOAD( "2c_10a.bin",   0x3000, 0x0400, CRC(a31c0435) SHA1(48e1c5da455610145310dfe4c6b6e4302b531876) ) /* different from quasar set */
 
 	ROM_REGION( 0x1000, REGION_CPU2, 0 )
 	ROM_LOAD( "quasar.snd",   0x0000, 0x0800, CRC(9e489768) SHA1(a9f01ef0a6512543bbdfec56037f37a0440b2b94) )

@@ -1,17 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Kevin Thacker
-/***************************************************************************
-
-	beep.c
-
-	This is used for computers/systems which can only output a constant tone.
-	This tone can be turned on and off.
-	e.g. PCW and PCW16 computer systems
-	KT - 25-Jun-2000
-
-	Sound handler
-
-****************************************************************************/
+/*
+ * This is used for computers/systems which can only output a constant tone.
+ * This tone can be turned on and off.
+ * e.g. PCW and PCW16 computer systems
+ * KT - 25-Jun-2000
+ *
+ * Sound handler
+ */
 
 #include "driver.h"
 #include "sound/beep.h"
@@ -27,12 +23,6 @@ struct beep_sound
 };
 
 
-
-/*************************************
- *
- *	Stream updater
- *
- *************************************/
 
 static void beep_sound_update(void *param,stream_sample_t **inputs, stream_sample_t **_buffer,int length)
 {
@@ -73,12 +63,6 @@ static void beep_sound_update(void *param,stream_sample_t **inputs, stream_sampl
 
 
 
-/*************************************
- *
- *	Sound handler start
- *
- *************************************/
-
 static void *beep_start(int sndindex, int clock, const void *config)
 {
 	struct beep_sound *pBeep;
@@ -96,12 +80,9 @@ static void *beep_start(int sndindex, int clock, const void *config)
 
 
 
-/*************************************
- *
- *	changing state to on from off will restart tone
- *
- *************************************/
-
+/**
+ * Changing state to on from off will restart tone
+ */
 void beep_set_state( int num, int on )
 {
 	struct beep_sound *info = sndti_token(SOUND_BEEP, num);
@@ -120,12 +101,6 @@ void beep_set_state( int num, int on )
 
 
 
-/*************************************
- *
- *	setting new frequency starts from beginning
- *
- *************************************/
-
 void beep_set_frequency(int num,int frequency)
 {
 	struct beep_sound *info = sndti_token(SOUND_BEEP, num);
@@ -141,12 +116,6 @@ void beep_set_frequency(int num,int frequency)
 
 
 
-/*************************************
- *
- *	change a channel volume
- *
- *************************************/
-
 void beep_set_volume(int num, int volume)
 {
 	struct beep_sound *info = sndti_token(SOUND_BEEP, num);
@@ -159,10 +128,6 @@ void beep_set_volume(int num, int volume)
 }
 
 
-
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
 
 static void beep_set_info(void *token, UINT32 state, sndinfo *info)
 {
@@ -177,15 +142,15 @@ void beep_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = beep_set_info;			break;
 		case SNDINFO_PTR_START:							info->start = beep_start;				break;
 		case SNDINFO_PTR_STOP:							/* nothing */							break;
 		case SNDINFO_PTR_RESET:							/* nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "Beep";						break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Beep";						break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

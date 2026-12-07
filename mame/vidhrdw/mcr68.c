@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Midway MCR-68k system
-
-***************************************************************************/
+/*
+ * Midway MCR-68k system
+ */
 
 #include "driver.h"
 #include "mcr.h"
@@ -20,12 +18,6 @@ static tilemap *bg_tilemap;
 static tilemap *fg_tilemap;
 
 
-
-/*************************************
- *
- *  Tilemap callbacks
- *
- *************************************/
 
 static void get_bg_tile_info(int tile_index)
 {
@@ -55,12 +47,6 @@ static void zwackery_get_fg_tile_info(int tile_index)
 }
 
 
-
-/*************************************
- *
- *  Video startup
- *
- *************************************/
 
 VIDEO_START( mcr68 )
 {
@@ -132,12 +118,6 @@ VIDEO_START( zwackery )
 
 
 
-/*************************************
- *
- *  Palette RAM writes
- *
- *************************************/
-
 WRITE16_HANDLER( mcr68_paletteram_w )
 {
 	int newword, r, g, b;
@@ -179,12 +159,6 @@ WRITE16_HANDLER( zwackery_paletteram_w )
 
 
 
-/*************************************
- *
- *  Video RAM writes
- *
- *************************************/
-
 WRITE16_HANDLER( mcr68_videoram_w )
 {
 	COMBINE_DATA(&videoram16[offset]);
@@ -209,12 +183,6 @@ WRITE16_HANDLER( zwackery_spriteram_w )
 }
 
 
-
-/*************************************
- *
- *  Sprite update
- *
- *************************************/
 
 static void mcr68_update_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int priority)
 {
@@ -254,8 +222,10 @@ static void mcr68_update_sprites(mame_bitmap *bitmap, const rectangle *cliprect,
 		/* allow sprites to clip off the left side */
 		if (x > 0x1f0) x -= 0x200;
 
-		/* sprites use color 0 for background pen and 8 for the 'under tile' pen.
-            The color 8 is used to cover over other sprites. */
+		/*
+		 * sprites use color 0 for background pen and 8 for the 'under tile' pen.
+		 *  The color 8 is used to cover over other sprites.
+		 */
 
 		/* first draw the sprite, visible */
 		pdrawgfx(bitmap, Machine->gfx[1], code, color, flipx, flipy, x, y,
@@ -310,8 +280,10 @@ static void zwackery_update_sprites(mame_bitmap *bitmap, const rectangle *clipre
 
 		if (x <= -32) x += 512;
 
-		/* sprites use color 0 for background pen and 8 for the 'under tile' pen.
-            The color 8 is used to cover over other sprites. */
+		/*
+		 * sprites use color 0 for background pen and 8 for the 'under tile' pen.
+		 *  The color 8 is used to cover over other sprites.
+		 */
 
 		/* first draw the sprite, visible */
 		pdrawgfx(bitmap, Machine->gfx[1], code, color, flipx, flipy, x, y,
@@ -324,12 +296,6 @@ static void zwackery_update_sprites(mame_bitmap *bitmap, const rectangle *clipre
 }
 
 
-
-/*************************************
- *
- *  General MCR/68k update
- *
- *************************************/
 
 VIDEO_UPDATE( mcr68 )
 {

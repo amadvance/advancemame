@@ -1,17 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli, David Haywood
 /*
-
-  Cross Pang
-  video hardware emulation
-
- -- this seems to be the same as the tumblepop bootleg based hardware
-    in tumbleb.c
-
- previously the driver used alpha, now we do a flicker effect like
- tumblep.c instead..  I think the flicker effect is more correct
-
-*/
+ *  Cross Pang
+ *  video hardware emulation
+ *
+ * -- this seems to be the same as the tumblepop bootleg based hardware
+ *    in tumbleb.c
+ *
+ * previously the driver used alpha, now we do a flicker effect like
+ * tumblep.c instead..  I think the flicker effect is more correct
+ */
 
 #include "driver.h"
 
@@ -93,27 +91,27 @@ static void get_fg_tile_info(int tile_index)
 }
 
 /*
+ * offset
+ *
+ *      0     -------yyyyyyyyy  y offset
+ *            -----hh---------  sprite height
+ *            ---a------------  alpha blending enable
+ *            f---------------  flip x
+ *            -??-?-----------  unused
+ *
+ *      1     --ssssssssssssss  sprite code
+ *            ??--------------  unused
+ *
+ *      2     -------xxxxxxxxx  x offset
+ *            ---cccc---------  colors
+ *            ???-------------  unused
+ *
+ *      3     ----------------  unused
+ */
 
- offset
-
-      0     -------yyyyyyyyy  y offset
-            -----hh---------  sprite height
-            ---a------------  alpha blending enable
-            f---------------  flip x
-            -??-?-----------  unused
-
-      1     --ssssssssssssss  sprite code
-            ??--------------  unused
-
-      2     -------xxxxxxxxx  x offset
-            ---cccc---------  colors
-            ???-------------  unused
-
-      3     ----------------  unused
-
-*/
-
-/* jumpkids / tumbleb.c! */
+/**
+ * Jumpkids / tumbleb.c!
+ */
 static void crospang_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {
 	int offs;
@@ -144,7 +142,6 @@ static void crospang_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect)
 		y = 240 - y;
         x = 304 - x;
 
-	//  sprite &= ~multi; /* Todo:  I bet TumblePop bootleg doesn't do this either */
 		if (fy)
 			inc = -1;
 		else

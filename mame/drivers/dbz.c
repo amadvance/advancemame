@@ -1,56 +1,55 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, R. Belmont, Pierpaolo Prazzoli
 /*
-  Dragonball Z                  (c) 1993 Banpresto
-  Dragonball Z 2 - Super Battle (c) 1994 Banpresto
-
-  Driver by David Haywood, R. Belmont and Pierpaolo Prazzoli
-
-  MC68000 + Konami Xexex-era video hardware and system controller ICs
-  Z80 + YM2151 + OKIM6295 for sound
-
-  Note: game has an extremely complete test mode, it's beautiful for emulation.
-        flip the DIP and check it out!
-
-  TODO:
-    - Self Test Fails
-    - Banpresto logo in DBZ has bad colors after 1 run of the attract mode because
-      it's associated to the wrong logical tilemap and the same happens in DBZ2
-      test mode. It should be a bug in K056832 emulation.
-
-PCB Layout:
-
-BP924-1  PWB250248D (note PCB is identical to DBZ2 also)
-|-------------------------------------------------------|
-| YM3014  Z80    32MHz  053252       222A05   222A07    |
-|   YM2151 5168                      222A04   222A06    |
-| 1.056kHz 5168                                         |
-|  M6295   222A10                           5864        |
-|   222A03     68000                 2018   5864 053246A|
-|J          222A11  222A12           2018               |
-|A 5864        *       *                                |
-|M 5864     62256   62256                               |
-|M                                               053247A|
-|A                                                      |
-|                                053936 053936     2018 |
-|    053251  053251                                2018 |
-|                                        CY7C128        |
-|       054157  054156  5864     CY7C128 CY7C128 CY7C128|
-|       222A01  222A02  5864     CY7C128                |
-| DSW2  DSW1            5864     CY7C128 222A08  222A09 |
-|                                           *       *   |
-|-------------------------------------------------------|
-
-Notes:
-      68k clock: 16.000MHz
-      Z80 clock: 4.000MHz
-   YM2151 clock: 4.000MHz
-    M6295 clock: 1.056MHz (sample rate = /132)
-          Vsync: 55Hz
-          Hsync: 15.36kHz
-              *: unpopulated ROM positions on DBZ
-
-*/
+ *   Dragonball Z                  (c) 1993 Banpresto
+ *   Dragonball Z 2 - Super Battle (c) 1994 Banpresto
+ *
+ *   Driver by David Haywood, R. Belmont and Pierpaolo Prazzoli
+ *
+ *   MC68000 + Konami Xexex-era video hardware and system controller ICs
+ *   Z80 + YM2151 + OKIM6295 for sound
+ *
+ *   Note: game has an extremely complete test mode, it's beautiful for emulation.
+ *         flip the DIP and check it out!
+ *
+ *   TODO:
+ *     - Self Test Fails
+ *     - Banpresto logo in DBZ has bad colors after 1 run of the attract mode because
+ *       it's associated to the wrong logical tilemap and the same happens in DBZ2
+ *       test mode. It should be a bug in K056832 emulation.
+ *
+ * PCB Layout:
+ *
+ * BP924-1  PWB250248D (note PCB is identical to DBZ2 also)
+ * |-------------------------------------------------------|
+ * | YM3014  Z80    32MHz  053252       222A05   222A07    |
+ * |   YM2151 5168                      222A04   222A06    |
+ * | 1.056kHz 5168                                         |
+ * |  M6295   222A10                           5864        |
+ * |   222A03     68000                 2018   5864 053246A|
+ * |J          222A11  222A12           2018               |
+ * |A 5864        *       *                                |
+ * |M 5864     62256   62256                               |
+ * |M                                               053247A|
+ * |A                                                      |
+ * |                                053936 053936     2018 |
+ * |    053251  053251                                2018 |
+ * |                                        CY7C128        |
+ * |       054157  054156  5864     CY7C128 CY7C128 CY7C128|
+ * |       222A01  222A02  5864     CY7C128                |
+ * | DSW2  DSW1            5864     CY7C128 222A08  222A09 |
+ * |                                           *       *   |
+ * |-------------------------------------------------------|
+ *
+ * Notes:
+ *       68k clock: 16.000MHz
+ *       Z80 clock: 4.000MHz
+ *    YM2151 clock: 4.000MHz
+ *     M6295 clock: 1.056MHz (sample rate = /132)
+ *           Vsync: 55Hz
+ *           Hsync: 15.36kHz
+ *               *: unpopulated ROM positions on DBZ
+ */
 
 #include "driver.h"
 
@@ -144,12 +143,12 @@ static void dbz_sound_irq(int irq)
 static ADDRESS_MAP_START( dbz_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x480000, 0x48ffff) AM_READ(MRA16_RAM)
-	AM_RANGE(0x490000, 0x491fff) AM_READ(K056832_ram_word_r)	// '157 RAM is mirrored twice
+	AM_RANGE(0x490000, 0x491fff) AM_READ(K056832_ram_word_r)	/* '157 RAM is mirrored twice */
 	AM_RANGE(0x492000, 0x493fff) AM_READ(K056832_ram_word_r)
-	AM_RANGE(0x498000, 0x49ffff) AM_READ(K056832_rom_word_8000_r)	// code near a60 in dbz2, subroutine at 730 in dbz
+	AM_RANGE(0x498000, 0x49ffff) AM_READ(K056832_rom_word_8000_r)	/* code near a60 in dbz2, subroutine at 730 in dbz */
 	AM_RANGE(0x4a0000, 0x4a0fff) AM_READ(K053247_word_r)
 	AM_RANGE(0x4a1000, 0x4a3fff) AM_READ(MRA16_RAM)
-	AM_RANGE(0x4a8000, 0x4abfff) AM_READ(MRA16_RAM)			// palette
+	AM_RANGE(0x4a8000, 0x4abfff) AM_READ(MRA16_RAM)			/* palette */
 	AM_RANGE(0x4c0000, 0x4c0001) AM_READ(K053246_word_r)
 	AM_RANGE(0x4e0000, 0x4e0001) AM_READ(dbz_inp0_r)
 	AM_RANGE(0x4e0002, 0x4e0003) AM_READ(dbz_inp1_r)
@@ -158,8 +157,8 @@ static ADDRESS_MAP_START( dbz_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x508000, 0x509fff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x510000, 0x513fff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x518000, 0x51bfff) AM_READ(MRA16_RAM)
-	AM_RANGE(0x600000, 0x6fffff) AM_READ(MRA16_NOP) 			// PSAC 1 ROM readback window
-	AM_RANGE(0x700000, 0x7fffff) AM_READ(MRA16_NOP) 			// PSAC 2 ROM readback window
+	AM_RANGE(0x600000, 0x6fffff) AM_READ(MRA16_NOP) 			/* PSAC 1 ROM readback window */
+	AM_RANGE(0x700000, 0x7fffff) AM_READ(MRA16_NOP) 			/* PSAC 2 ROM readback window */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( dbz_writemem, ADDRESS_SPACE_PROGRAM, 16 )
@@ -179,12 +178,12 @@ static ADDRESS_MAP_START( dbz_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x4e8000, 0x4e8001) AM_WRITE(MWA16_NOP)
 	AM_RANGE(0x4f0000, 0x4f0001) AM_WRITE(dbz_sound_command_w)
 	AM_RANGE(0x4f4000, 0x4f4001) AM_WRITE(dbz_sound_cause_nmi)
-	AM_RANGE(0x4f8000, 0x4f801f) AM_WRITE(MWA16_NOP)		// 251 #1
-	AM_RANGE(0x4fc000, 0x4fc01f) AM_WRITE(K053251_lsb_w)	// 251 #2
+	AM_RANGE(0x4f8000, 0x4f801f) AM_WRITE(MWA16_NOP)		/* 251 #1 */
+	AM_RANGE(0x4fc000, 0x4fc01f) AM_WRITE(K053251_lsb_w)	/* 251 #2 */
 	AM_RANGE(0x500000, 0x501fff) AM_WRITE(dbz_bg2_videoram_w) AM_BASE(&dbz_bg2_videoram)
 	AM_RANGE(0x508000, 0x509fff) AM_WRITE(dbz_bg1_videoram_w) AM_BASE(&dbz_bg1_videoram)
-	AM_RANGE(0x510000, 0x513fff) AM_WRITE(MWA16_RAM) AM_BASE(&K053936_0_linectrl) // ?? guess, it might not be
-	AM_RANGE(0x518000, 0x51bfff) AM_WRITE(MWA16_RAM) AM_BASE(&K053936_1_linectrl) // ?? guess, it might not be
+	AM_RANGE(0x510000, 0x513fff) AM_WRITE(MWA16_RAM) AM_BASE(&K053936_0_linectrl) /* ?? guess, it might not be */
+	AM_RANGE(0x518000, 0x51bfff) AM_WRITE(MWA16_RAM) AM_BASE(&K053936_1_linectrl) /* ?? guess, it might not be */
 ADDRESS_MAP_END
 
 /* dbz sound */
@@ -211,8 +210,6 @@ static ADDRESS_MAP_START( dbz_sound_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x00, 0x00) AM_WRITE(MWA8_NOP)
 ADDRESS_MAP_END
 
-/**********************************************************************************/
-
 
 INPUT_PORTS_START( dbz )
 	PORT_START_TAG("IN0")
@@ -236,15 +233,15 @@ INPUT_PORTS_START( dbz )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	PORT_START_TAG("DSW1")
-	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Difficulty ) ) // I think this is right, but can't stomach the game long enough to check
+	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Difficulty ) ) /* I think this is right, but can't stomach the game long enough to check */
 	PORT_DIPSETTING(    0x01, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x03, DEF_STR( Normal ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( Hard ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )
-	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unknown ) ) // seems unused
+	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unknown ) ) /* seems unused */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( On ) )
-	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Flip_Screen ) ) // Definitely correct
+	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Flip_Screen ) ) /* Definitely correct */
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) )
@@ -256,7 +253,7 @@ INPUT_PORTS_START( dbz )
 	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Language ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( English ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Japanese ) )
-	PORT_DIPNAME( 0x80, 0x00, "Mask ROM Test" ) //NOP'd
+	PORT_DIPNAME( 0x80, 0x00, "Mask ROM Test" ) /* NOP'd */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( On ) )
 
@@ -264,7 +261,7 @@ INPUT_PORTS_START( dbz )
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE1 )
-	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME("Test Switch") PORT_CODE(KEYCODE_F2)				// "Test"
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME("Test Switch") PORT_CODE(KEYCODE_F2)				/* "Test" */
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(2)
@@ -304,7 +301,7 @@ INPUT_PORTS_START( dbz )
 	PORT_DIPSETTING(    0xb0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) )
-//  PORT_DIPSETTING(    0x00, "Disabled" )
+/* PORT_DIPSETTING(    0x00, "Disabled" ) */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( dbz2 )
@@ -357,7 +354,7 @@ INPUT_PORTS_START( dbz2 )
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE1 )
-	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME("Test Switch") PORT_CODE(KEYCODE_F2)		// "Test"
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME("Test Switch") PORT_CODE(KEYCODE_F2)		/* "Test" */
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(2)
@@ -397,17 +394,13 @@ INPUT_PORTS_START( dbz2 )
 	PORT_DIPSETTING(    0xb0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) )
-//  PORT_DIPSETTING(    0x00, "Disabled" )
+/* PORT_DIPSETTING(    0x00, "Disabled" ) */
 INPUT_PORTS_END
-
-/**********************************************************************************/
 
 static struct YM2151interface ym2151_interface =
 {
 	dbz_sound_irq
 };
-
-/**********************************************************************************/
 
 static const gfx_layout bglayout =
 {
@@ -428,8 +421,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ REGION_GFX4, 0, &bglayout, 0, 512 },
 	{ -1 } /* end of array */
 };
-
-/**********************************************************************************/
 
 static MACHINE_DRIVER_START( dbz )
 
@@ -469,8 +460,6 @@ static MACHINE_DRIVER_START( dbz )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "left", 1.0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 1.0)
 MACHINE_DRIVER_END
-
-/**********************************************************************************/
 
 ROM_START( dbz )
 	/* main program */
@@ -556,11 +545,13 @@ static DRIVER_INIT( dbz )
 
 	ROM = (UINT16 *)memory_region(REGION_CPU1);
 
-	// nop out dbz1's mask rom test
-	// tile ROM test
+	/*
+	 * nop out dbz1's mask rom test
+	 * tile ROM test
+	 */
 	ROM[0x790/2] = 0x4e71;
 	ROM[0x792/2] = 0x4e71;
-	// PSAC2 ROM test
+	/* PSAC2 ROM test */
 	ROM[0x982/2] = 0x4e71;
 	ROM[0x984/2] = 0x4e71;
 	ROM[0x986/2] = 0x4e71;

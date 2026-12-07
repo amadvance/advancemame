@@ -1,16 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Mike Coates, Frank Palazzolo, Aaron Giles
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-  * History *
-
-  MJC - 01.02.98 - Line based dirty colour / dirty rectangle handling
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ *
+ * * History *
+ *
+ * MJC - 01.02.98 - Line based dirty colour / dirty rectangle handling
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -43,8 +39,6 @@ static const unsigned char OR_MASK     = 0x10;
 static const unsigned char XOR_MASK    = 0x20;
 static const unsigned char FLOP_MASK   = 0x40;
 
-/* ======================================================================= */
-
 enum { FAKE_BLK,FAKE_YLW,FAKE_BLU,FAKE_RED,FAKE_WHT };
 
 static unsigned short fake_colortable[] =
@@ -72,13 +66,13 @@ PALETTE_INIT( astrocade )
 	float dimmest   = 0.0;
 	float C = 0.75;		    /* Approx. Chroma intensity */
 
-	/* The astrocade has a 256 color palette                 */
-	/* 32 colors, with 8 luminance levels for each color     */
-	/* The 32 colors circle around the YUV color space,      */
+	/* The astrocade has a 256 color palette */
+	/* 32 colors, with 8 luminance levels for each color */
+	/* The 32 colors circle around the YUV color space, */
 	/* with the exception of the first 8 which are grayscale */
 
-	/* Note: to simulate a B&W monitor, set C=0 and all      */
-	/*       colors will appear as the first 8 grayscales    */
+	/* Note: to simulate a B&W monitor, set C=0 and all */
+	/* colors will appear as the first 8 grayscales */
 
 	for(i=0;i<32;i++)
 	{
@@ -147,8 +141,9 @@ WRITE8_HANDLER ( astrocade_vertical_blank_w )
 }
 
 /* Switches colour registers at this zone - 40 zones */
-/* Also sets the background colors */
-
+/**
+ * Also sets the background colors
+ */
 WRITE8_HANDLER ( astrocade_colour_split_w )
 {
 	ColourSplit = data&0x3f;
@@ -163,9 +158,10 @@ WRITE8_HANDLER ( astrocade_colour_split_w )
 #endif
 }
 
-/* This selects commercial (high res, arcade) or
-                  consumer (low res, astrocade) mode */
-
+/**
+ * This selects commercial (high res, arcade) or
+ *                consumer (low res, astrocade) mode
+ */
 WRITE8_HANDLER ( astrocade_mode_w )
 {
 	astrocade_mode = data & 0x01;

@@ -1,13 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Manuel Abadia, Peter Ferrie
-/***************************************************************************
-
-Thunder Hoop II: Strikes Back (c) 1994 Gaelco
-
-Driver by Manuel Abadia <manu@teleline.es>
-
-
-***************************************************************************/
+/*
+ * Thunder Hoop II: Strikes Back (c) 1994 Gaelco
+ *
+ * Driver by Manuel Abadia <manu@teleline.es>
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"

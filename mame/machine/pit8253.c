@@ -1,23 +1,21 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol, Nathan Woods
-/*****************************************************************************
+/*
+ * Programmable Interval Timer 8253/8254
  *
- *  Programmable Interval Timer 8253/8254
+ * Three Independent Timers
+ * (gate, clock, out pins)
  *
- *  Three Independent Timers
- *  (gate, clock, out pins)
+ * 8254 has an additional readback feature
  *
- *  8254 has an additional readback feature
- *
- *  Revision History
- *      8-Jul-2004 - AJ:    Fixed some bugs. Styx now runs correctly.
- *                          Implemented 8254 features.
- *      1-Mar-2004 - NPW:   Did an almost total rewrite and cleaned out much
- *                          of the ugliness in the previous design.  Bug #430
- *                          seems to be fixed
- *      1-Jul-2000 - PeT:   Split off from PC driver and componentized
- *
- *****************************************************************************/
+ * Revision History
+ *     8-Jul-2004 - AJ:    Fixed some bugs. Styx now runs correctly.
+ *                         Implemented 8254 features.
+ *     1-Mar-2004 - NPW:   Did an almost total rewrite and cleaned out much
+ *                         of the ugliness in the previous design.  Bug #430
+ *                         seems to be fixed
+ *     1-Jul-2000 - PeT:   Split off from PC driver and componentized
+ */
 
 #include <math.h>
 #include "driver.h"
@@ -25,12 +23,6 @@
 #include "machine/pit8253.h"
 
 
-
-/***************************************************************************
-
-    Structures & macros
-
-***************************************************************************/
 
 #define	MAX_TIMER		3
 #define	VERBOSE			0
@@ -100,12 +92,6 @@ static struct pit8253 *pits;
 
 
 
-/***************************************************************************
-
-    Functions
-
-***************************************************************************/
-
 static struct pit8253 *get_pit(int which)
 {
 	return &pits[which];
@@ -123,15 +109,16 @@ static struct pit8253_timer	*get_timer(struct pit8253 *pit,int which)
 
 static UINT32 decimal_from_bcd(UINT16 val)
 {
-	/* In BCD mode, a nybble loaded with value A-F counts down the same as in
-       binary mode, but wraps around to 9 instead of F after 0, so loading the
-       count register with 0xFFFF gives a period of
-              0xF  - for the units to count down to 0
-       +   10*0xF  - for the tens to count down to 0
-       +  100*0xF  - for the hundreds to count down to 0
-       + 1000*0xF  - for the thousands to count down to 0
-       = 16665 cycles
-    */
+	/*
+	 * In BCD mode, a nybble loaded with value A-F counts down the same as in
+	 * binary mode, but wraps around to 9 instead of F after 0, so loading the
+	 * count register with 0xFFFF gives a period of
+	 *        0xF  - for the units to count down to 0
+	 * +   10*0xF  - for the tens to count down to 0
+	 * +  100*0xF  - for the hundreds to count down to 0
+	 * + 1000*0xF  - for the thousands to count down to 0
+	 * = 16665 cycles
+	 */
 	return
 		((val>>12) & 0xF) *	 1000 +
 		((val>>	8) & 0xF) *	  100 +
@@ -148,9 +135,11 @@ static UINT32 adjusted_count(int bcd,UINT16	val)
 }
 
 
-/* This function subtracts 1 from timer->value "cycles" times, taking into
-   account binary or BCD operation, and wrapping around from 0 to 0xFFFF or
-   0x9999 as necessary. */
+/**
+ * This function subtracts 1 from timer->value "cycles" times, taking into
+ * account binary or BCD operation, and wrapping around from 0 to 0xFFFF or
+ * 0x9999 as necessary.
+ */
 static void	decrease_counter_value(struct pit8253_timer	*timer,UINT64 cycles)
 {
 	UINT16 value;
@@ -213,7 +202,9 @@ static double get_frequency(struct pit8253_timer *timer)
 }
 
 
-/* Call the frequency callback in "cycles" cycles */
+/**
+ * Call the frequency callback in "cycles" cycles
+ */
 static void	freq_callback_in(struct	pit8253_timer *timer,UINT32	cycles)
 {
 	LOG2(("pit8253: freq_callback_in(): %d cycles\n",cycles));
@@ -263,7 +254,9 @@ static void	set_freq_count(struct pit8253_timer	*timer)
 }
 
 
-/* Call the output callback in "cycles" cycles */
+/**
+ * Call the output callback in "cycles" cycles
+ */
 static void	trigger_countdown(struct pit8253_timer *timer)
 {
 	LOG2(("pit8253: trigger_countdown()\n"));
@@ -290,8 +283,10 @@ static void	set_output(struct pit8253_timer	*timer,int output)
 }
 
 
-/* This emulates timer "timer" for "elapsed_cycles" cycles and assumes no
-   callbacks occur during that time. */
+/**
+ * This emulates timer "timer" for "elapsed_cycles" cycles and assumes no
+ * callbacks occur during that time.
+ */
 static void	simulate2(struct pit8253_timer *timer,UINT64 elapsed_cycles)
 {
 	UINT32 adjusted_value;
@@ -309,24 +304,26 @@ static void	simulate2(struct pit8253_timer *timer,UINT64 elapsed_cycles)
 
 	switch (mode) {
 	case 0:
-		/* Mode 0: (Interrupt on Terminal Count)
-
-                  +------------------
-                  |
-        ----------+
-          <- n+1 ->
-
-          ^
-          +- counter load
-
-        phase|output|length  |value|next|comment
-        -----+------+--------+-----+----+----------------------------------
-            0|low   |infinity|     |1   |waiting for count
-            1|low   |1       |     |2   |internal delay when counter loaded
-            2|low   |n       |n..1 |3   |counting down
-            3|high  |infinity|0..1 |3   |counting down
-
-        Gate level sensitive only. Low disables counting, high enables it. */
+		/*
+		 * Mode 0: (Interrupt on Terminal Count)
+		 *
+		 *           +------------------
+		 *           |
+		 * ----------+
+		 *   <- n+1 ->
+		 *
+		 *   ^
+		 *   +- counter load
+		 *
+		 * phase|output|length  |value|next|comment
+		 * -----+------+--------+-----+----+----------------------------------
+		 *     0|low   |infinity|     |1   |waiting for count
+		 *     1|low   |1       |     |2   |internal delay when counter loaded
+		 *     2|low   |n       |n..1 |3   |counting down
+		 *     3|high  |infinity|0..1 |3   |counting down
+		 *
+		 * Gate level sensitive only. Low disables counting, high enables it.
+		 */
 
 		if (timer->gate	== 0 ||	timer->phase ==	0)
 		{
@@ -373,23 +370,25 @@ static void	simulate2(struct pit8253_timer *timer,UINT64 elapsed_cycles)
 
 
 	case 1:
-		/* Mode 1: (Hardware Retriggerable One-Shot a.k.a. Programmable One-Shot)
-
-        --+       +------------------
-          |       |
-          +-------+
-          <-  n  ->
-
-          ^
-          +- trigger
-
-        phase|output|length  |value|next|comment
-        -----+------+--------+-----+----+----------------------------------
-            0|high  |infinity|0..1 |1   |counting down
-            1|low   |n       |n..1 |0   |counting down
-
-        Gate rising-edge sensitive only.
-        Rising edge initiates counting and resets output after next clock. */
+		/*
+		 * Mode 1: (Hardware Retriggerable One-Shot a.k.a. Programmable One-Shot)
+		 *
+		 * --+       +------------------
+		 *   |       |
+		 *   +-------+
+		 *   <-  n  ->
+		 *
+		 *   ^
+		 *   +- trigger
+		 *
+		 * phase|output|length  |value|next|comment
+		 * -----+------+--------+-----+----+----------------------------------
+		 *     0|high  |infinity|0..1 |1   |counting down
+		 *     1|low   |n       |n..1 |0   |counting down
+		 *
+		 * Gate rising-edge sensitive only.
+		 * Rising edge initiates counting and resets output after next clock.
+		 */
 
 		adjusted_value = adjusted_count(bcd,timer->value);
 		if (elapsed_cycles < adjusted_value)
@@ -412,27 +411,29 @@ static void	simulate2(struct pit8253_timer *timer,UINT64 elapsed_cycles)
 
 
 	case 2:
-		/* Mode 2: (Rate Generator)
-
-        --------------+ +---------+ +----
-                      | |         | |
-                      +-+         +-+
-            <-    n    -X-    n    ->
-                      <1>
-            ^
-            +- counter load or trigger
-
-        phase|output|length  |value|next|comment
-        -----+------+--------+-----+----+----------------------------------
-            0|high  |infinity|     |1   |waiting for count
-            1|v!=1  |n       |n..1 |1   |counting down
-
-        Counter rewrite has no effect until repeated
-
-        Gate rising-edge and level sensitive.
-        Gate low disables counting and sets output immediately high.
-        Rising-edge reloads count and initiates counting
-        Gate high enables counting. */
+		/*
+		 * Mode 2: (Rate Generator)
+		 *
+		 * --------------+ +---------+ +----
+		 *               | |         | |
+		 *               +-+         +-+
+		 *     <-    n    -X-    n    ->
+		 *               <1>
+		 *     ^
+		 *     +- counter load or trigger
+		 *
+		 * phase|output|length  |value|next|comment
+		 * -----+------+--------+-----+----+----------------------------------
+		 *     0|high  |infinity|     |1   |waiting for count
+		 *     1|v!=1  |n       |n..1 |1   |counting down
+		 *
+		 * Counter rewrite has no effect until repeated
+		 *
+		 * Gate rising-edge and level sensitive.
+		 * Gate low disables counting and sets output immediately high.
+		 * Rising-edge reloads count and initiates counting
+		 * Gate high enables counting.
+		 */
 
 		if (timer->gate	== 0 ||	timer->phase ==	0)
 		{
@@ -463,26 +464,28 @@ static void	simulate2(struct pit8253_timer *timer,UINT64 elapsed_cycles)
 
 
 	case 3:
-		/* Mode 3: (Square Wave Generator)
-
-        ----------------+           +-----------+           +----
-                        |           |           |           |
-                        +-----------+           +-----------+
-            <- (n+1)/2 -X-   n/2   ->
-            ^
-            +- counter load or trigger
-
-        phase|output|length  |value|next|comment
-        -----+------+--------+-----+----+----------------------------------
-            0|high  |infinity|     |1   |waiting for count
-            1|      |infinity|n..0 |1   |counting down double speed
-
-        Counter rewrite has no effect until repeated (output falling or rising)
-
-        Gate rising-edge and level sensitive.
-        Gate low disables counting and sets output immediately high.
-        Rising-edge reloads count and initiates counting
-        Gate high enables counting. */
+		/*
+		 * Mode 3: (Square Wave Generator)
+		 *
+		 * ----------------+           +-----------+           +----
+		 *                 |           |           |           |
+		 *                 +-----------+           +-----------+
+		 *     <- (n+1)/2 -X-   n/2   ->
+		 *     ^
+		 *     +- counter load or trigger
+		 *
+		 * phase|output|length  |value|next|comment
+		 * -----+------+--------+-----+----+----------------------------------
+		 *     0|high  |infinity|     |1   |waiting for count
+		 *     1|      |infinity|n..0 |1   |counting down double speed
+		 *
+		 * Counter rewrite has no effect until repeated (output falling or rising)
+		 *
+		 * Gate rising-edge and level sensitive.
+		 * Gate low disables counting and sets output immediately high.
+		 * Rising-edge reloads count and initiates counting
+		 * Gate high enables counting.
+		 */
 
 		if (timer->gate	== 0 ||	timer->phase ==	0)
 		{
@@ -525,29 +528,31 @@ static void	simulate2(struct pit8253_timer *timer,UINT64 elapsed_cycles)
 
 	case 4:
 	case 5:
-		/* Mode 4: (Software Trigger Strobe)
-           Mode 5: (Hardware Trigger Strobe)
-
-        --------------+ +--------------------
-                      | |
-                      +-+
-            <-  n+1  ->
-            ^         <1>
-            +- counter load (mode 4) or trigger (mode 5)
-
-        phase|output|length  |value|next|comment
-        -----+------+--------+-----+----+----------------------------------
-            0|high  |infinity|0..1 |0   |waiting for count
-            1|high  |1       |     |2   |internal delay when counter loaded
-            2|high  |n       |n..1 |3   |counting down
-            3|low   |1       |0    |0   |strobe
-
-        Mode 4 only: counter rewrite loads new counter
-        Mode 5 only: count not reloaded immediately.
-        Mode control write doesn't stop count but sets output high
-
-        Mode 4 only: Gate level sensitive only. Low disables counting, high enables it.
-        Mode 5 only: Gate rising-edge sensitive only. Rising edge initiates counting */
+		/*
+		 * Mode 4: (Software Trigger Strobe)
+		 *    Mode 5: (Hardware Trigger Strobe)
+		 *
+		 * --------------+ +--------------------
+		 *               | |
+		 *               +-+
+		 *     <-  n+1  ->
+		 *     ^         <1>
+		 *     +- counter load (mode 4) or trigger (mode 5)
+		 *
+		 * phase|output|length  |value|next|comment
+		 * -----+------+--------+-----+----+----------------------------------
+		 *     0|high  |infinity|0..1 |0   |waiting for count
+		 *     1|high  |1       |     |2   |internal delay when counter loaded
+		 *     2|high  |n       |n..1 |3   |counting down
+		 *     3|low   |1       |0    |0   |strobe
+		 *
+		 * Mode 4 only: counter rewrite loads new counter
+		 * Mode 5 only: count not reloaded immediately.
+		 * Mode control write doesn't stop count but sets output high
+		 *
+		 * Mode 4 only: Gate level sensitive only. Low disables counting, high enables it.
+		 * Mode 5 only: Gate rising-edge sensitive only. Rising edge initiates counting
+		 */
 
 		if (timer->gate	== 0 &&	mode ==	4)
 		{
@@ -631,23 +636,24 @@ static void	simulate2(struct pit8253_timer *timer,UINT64 elapsed_cycles)
 }
 
 
-/* This emulates timer "timer" for "elapsed_cycles" cycles, broken down into
-   sections punctuated by callbacks.
-
-   The loop technically should never execute even once. It's here to eliminate
-   the following potential bug:
-
-   1) The mame timer isn't perfectly accurate.
-   2) The output callback is executed too late, after an update which
-      brings the timer's local time past the callback time.
-   3) A short pulse is skipped.
-   4) That short pulse would have triggered an interrupt. The interrupt is
-      skipped.
-
-   This is a loop instead of an "if" statement in case the mame timer is
-   inaccurate by more than one cycle, and the output changed multiple
-   times during the discrepancy. In practice updates should still be O(1).
-*/
+/**
+ * This emulates timer "timer" for "elapsed_cycles" cycles, broken down into
+ * sections punctuated by callbacks.
+ *
+ * The loop technically should never execute even once. It's here to eliminate
+ * the following potential bug:
+ *
+ * 1) The mame timer isn't perfectly accurate.
+ * 2) The output callback is executed too late, after an update which
+ *    brings the timer's local time past the callback time.
+ * 3) A short pulse is skipped.
+ * 4) That short pulse would have triggered an interrupt. The interrupt is
+ *    skipped.
+ *
+ * This is a loop instead of an "if" statement in case the mame timer is
+ * inaccurate by more than one cycle, and the output changed multiple
+ * times during the discrepancy. In practice updates should still be O(1).
+ */
 static void	simulate(struct	pit8253_timer *timer,UINT64	elapsed_cycles)
 {
 	while ((timer->cycles_to_output	!= CYCLES_NEVER	&&
@@ -674,11 +680,15 @@ static void	simulate(struct	pit8253_timer *timer,UINT64	elapsed_cycles)
 }
 
 
-/* This brings timer "timer" up to date */
+/**
+ * This brings timer "timer" up to date
+ */
 static void	update(struct pit8253_timer	*timer)
 {
-	/* With the 82C54's maximum clockin of 10MHz, 64 bits is nearly 60,000
-       years of time. Should be enough for now. */
+	/*
+	 * With the 82C54's maximum clockin of 10MHz, 64 bits is nearly 60,000
+	 * years of time. Should be enough for now.
+	 */
 	mame_time now =	mame_timer_get_time();
 	mame_time elapsed_time = sub_mame_times(now,timer->last_updated);
 	INT64 elapsed_cycles =	mame_time_to_double(elapsed_time) *	timer->clockin;
@@ -700,9 +710,11 @@ void pit8253_reset(int which)
 	for	(i = 0;	i <	MAX_TIMER; i++)
 	{
 		timer =	get_timer(pit,i);
-		/* According to Intel's 8254 docs, the state of a timer is undefined
-           until the first mode control word is written. Here we define this
-           undefined behaviour */
+		/*
+		 * According to Intel's 8254 docs, the state of a timer is undefined
+		 * until the first mode control word is written. Here we define this
+		 * undefined behaviour
+		 */
 		timer->control = timer->status = 0x30;
 		timer->rmsb	= timer->wmsb =	0;
 		timer->count = timer->value	= timer->latch = 0;
@@ -839,9 +851,11 @@ error:
 }
 
 
-/* We recycle bit 0 of timer->value to hold the phase in mode 3 when count is
-   odd. Since read commands in mode 3 always return even numbers, we need to
-   mask this bit off. */
+/**
+ * We recycle bit 0 of timer->value to hold the phase in mode 3 when count is
+ * odd. Since read commands in mode 3 always return even numbers, we need to
+ * mask this bit off.
+ */
 static UINT16 masked_value(struct pit8253_timer	*timer)
 {
 	LOG2(("pit8253: masked_value\n"));
@@ -851,11 +865,13 @@ static UINT16 masked_value(struct pit8253_timer	*timer)
 	return timer->value;
 }
 
-/* Reads only affect the following bits of the counter state:
-     latched_status
-     latched_count
-     rmsb
-  so they don't affect any timer operations except other reads. */
+/**
+ * Reads only affect the following bits of the counter state:
+ *    latched_status
+ *    latched_count
+ *    rmsb
+ * so they don't affect any timer operations except other reads.
+ */
 static UINT8 pit8253_read(int	which,offs_t offset)
 {
 	struct pit8253 *pit	= get_pit(which);
@@ -926,7 +942,9 @@ static UINT8 pit8253_read(int	which,offs_t offset)
 }
 
 
-/* Loads a new value from the bus to the count register (CR) */
+/**
+ * Loads a new value from the bus to the count register (CR)
+ */
 static void	load_count(struct pit8253_timer	*timer,	UINT16 newcount)
 {
 	int	mode = CTRL_MODE(timer->control);
@@ -935,8 +953,10 @@ static void	load_count(struct pit8253_timer	*timer,	UINT16 newcount)
 
 	if (newcount ==	1)
 	{
-		/* Count of 1 is illegal in modes 2 and 3. What happens here was
-           determined experimentally. */
+		/*
+		 * Count of 1 is illegal in modes 2 and 3. What happens here was
+		 * determined experimentally.
+		 */
 		if (mode ==	2)
 			newcount = 2;
 		if (mode ==	3)
@@ -988,8 +1008,10 @@ static void	readback(struct	pit8253_timer *timer,int command)
 
 		timer->latched_status =	1;
 	}
-	/* Experimentally determined: the read latch command seems to have no
-       effect if we're halfway through a 16-bit read */
+	/*
+	 * Experimentally determined: the read latch command seems to have no
+	 * effect if we're halfway through a 16-bit read
+	 */
 	if ((command & 2) == 0 && timer->rmsb == 0)
 	{
 		/* readback count command */
@@ -1108,9 +1130,11 @@ static void	pit8253_write(int which, offs_t	offset,	int	data)
 				timer->lowcount	= data;
 				if (CTRL_MODE(timer->control) == 0)
 				{
-					/* The Intel docs say that writing the MSB in mode 0, phase
-                       2 won't stop the count, but this was experimentally
-                       determined to be false. */
+					/*
+					 * The Intel docs say that writing the MSB in mode 0, phase
+					 * 2 won't stop the count, but this was experimentally
+					 * determined to be false.
+					 */
 					timer->phase = 0;
 				}
 			}
@@ -1151,8 +1175,6 @@ static void	pit8253_gate_write(int which,int offset,int	data)
 }
 
 
-
-/* ----------------------------------------------------------------------- */
 
 int	pit8253_get_frequency(int which, int timerno)
 {
@@ -1198,8 +1220,6 @@ void pit8253_set_clockin(int which,	int	timerno, double	new_clockin)
 }
 
 
-
-/* ----------------------------------------------------------------------- */
 
 READ8_HANDLER (	pit8253_0_r	) {	return pit8253_read(0, offset);	}
 READ8_HANDLER (	pit8253_1_r	) {	return pit8253_read(1, offset);	}

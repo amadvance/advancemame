@@ -1,24 +1,21 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail, Nicola Salmoria
-/******************************************************************
-
-Volfied (c) 1989 Taito Corporation
-==================================
-
-    Original driver from RAINE
-
-    68000 (8MHz) + Z80 (4MHz) + YM-2203 (4MHz) + C-Chip
-
-    VIDEO RAM: 12 * MB-81461 (256k VRAM)
-
-    Customs:
-        TC0070RGB   - Colour output
-        PC050CM     - Colour output
-        TC0030CMD   - Protection
-        PC060HA     - Audio
-        PC090OJ     - Sprites
-
-********************************************************************/
+/*
+ * Volfied (c) 1989 Taito Corporation
+ *
+ *     Original driver from RAINE
+ *
+ *     68000 (8MHz) + Z80 (4MHz) + YM-2203 (4MHz) + C-Chip
+ *
+ *     VIDEO RAM: 12 * MB-81461 (256k VRAM)
+ *
+ *     Customs:
+ *         TC0070RGB   - Colour output
+ *         PC050CM     - Colour output
+ *         TC0030CMD   - Protection
+ *         PC060HA     - Audio
+ *         PC090OJ     - Sprites
+ */
 
 #include "driver.h"
 #include "vidhrdw/taitoic.h"
@@ -41,10 +38,6 @@ READ16_HANDLER( volfied_video_ctrl_r );
 
 VIDEO_UPDATE( volfied );
 VIDEO_START( volfied );
-
-/***********************************************************
-                MEMORY STRUCTURES
-***********************************************************/
 
 static ADDRESS_MAP_START( volfied_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM)    /* program */
@@ -93,10 +86,6 @@ static ADDRESS_MAP_START( z80_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x9800, 0x9800) AM_WRITE(MWA8_NOP)    /* ? */
 ADDRESS_MAP_END
 
-
-/***********************************************************
-                INPUT PORTS
-***********************************************************/
 
 #define VOLFIED_INPUT_BITS                                                          \
 	PORT_START_TAG("IN0")                                                         \
@@ -273,10 +262,6 @@ INPUT_PORTS_START( volfiedj )
 INPUT_PORTS_END
 
 
-/**************************************************************
-                GFX DECODING
-**************************************************************/
-
 static const gfx_layout tilelayout =
 {
 	16, 16,
@@ -295,12 +280,9 @@ static const gfx_decode gfxdecodeinfo[] =
 };
 
 
-/**************************************************************
-                YM2203 (SOUND)
-**************************************************************/
-
-/* handler called by the YM2203 emulator when the internal timers cause an IRQ */
-
+/**
+ * Handler called by the YM2203 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int irq)
 {
 	cpunum_set_input_line(1, 0, irq ? ASSERT_LINE : CLEAR_LINE);
@@ -315,10 +297,6 @@ static struct YM2203interface ym2203_interface =
 	irqhandler
 };
 
-
-/***********************************************************
-                MACHINE DRIVERS
-***********************************************************/
 
 static DRIVER_INIT( volfied )
 {
@@ -360,10 +338,6 @@ static MACHINE_DRIVER_START( volfied )
 	MDRV_SOUND_ROUTE(3, "mono", 0.60)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-                    DRIVERS
-***************************************************************************/
 
 ROM_START( volfied )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )     /* 68000 code and tile data */

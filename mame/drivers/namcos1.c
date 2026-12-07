@@ -1,347 +1,329 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi
-/***********************************************************************
-
-Namco System 1
-
-Shadow Land / Yokai Douchuuki      (c) 1987 Namco
-Dragon Spirit                      (c) 1987 Namco
-Blazer                             (c) 1987 Namco
-Quester                            (c) 1987 Namco
-Pac-Mania                          (c) 1987 Namco
-Galaga '88                         (c) 1987 Namco
-World Stadium                      (c) 1988 Namco
-Beraboh Man                        (c) 1988 Namco
-Alice In Wonderland / Marchen Maze (c) 1988 Namco
-Bakutotsu Kijuutei                 (c) 1988 Namco
-World Court                        (c) 1988 Namco
-Splatter House                     (c) 1988 Namco
-Face Off                           (c) 1988 Namco
-Rompers                            (c) 1989 Namco
-Blast Off                          (c) 1989 Namco
-World Stadium '89                  (c) 1989 Namco
-Dangerous Seed                     (c) 1989 Namco
-World Stadium '90                  (c) 1990 Namco
-Pistol Daimyo no Bouken            (c) 1990 Namco
-Boxy Boy / Souko Ban Deluxe        (c) 1990 Namco
-Puzzle Club                        (c) 1990 Namco (prototype)
-Tank Force                         (c) 1991 Namco
-
-We are missing some alternate versions:
-- Alice In Wonderland (English version of Marchen Maze)
-- Face Off (6 sticks)
-- Tank Force (4 players)
-
-
-
-An important thing to note about the custom chips is that the sprite generator
-is the same as System 86.
-
-From Pac-Mania schematics (but they show the Dragon Spirit key custom, and the
-Galaga '88 schematics are the same again, so these three should be identical)
-Custom ICs:
-----------
-CUS27       clock divider
-CUS30       sound control
-CUS39       sprite generator
-CUS48       sprite address generator
-CUS64       MCU (63701)
-CUS95(x5)   I/O interface
-CUS99(x2)   sound volume
-CUS116      display output generator
-CUS117      main/sub CPU MMU
-CUS120      sprite/tilemap mixer and palette address interface
-CUS121      sound CPU address decoder
-CUS123      scrolling tilemap address generator
-CUS133      tilemap generator
-CUS151      protection [1]
-
-[1] Changes from game to game
-
-
-Memory map
-----------
-Main, Sub CPU:
-Address decoding is entirely handled by CUS117, which is a simple MMU providing a
-virtual address space 23 bits wide. The chip outputs the various enable lines for
-RAM, ROM, etc., and bits 12-21 of the virtual address (therefore bit 22 is handled
-only internally). There are 8 banks in the 6809 address space, each one redirectable
-to a portion of the virtual address space. The main and sub CPUs are independent,
-each one can set up its own banks.
-
-Main & sub CPU memory map:
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-000xxxxxxxxxxxxx R/W xxxxxxxx           bank #0
-001xxxxxxxxxxxxx R/W xxxxxxxx           bank #1
-010xxxxxxxxxxxxx R/W xxxxxxxx           bank #2
-011xxxxxxxxxxxxx R/W xxxxxxxx           bank #3
-100xxxxxxxxxxxxx R/W xxxxxxxx           bank #4
-101xxxxxxxxxxxxx R/W xxxxxxxx           bank #5
-110xxxxxxxxxxxxx R/W xxxxxxxx           bank #6
-111xxxxxxxxxxxxx R   xxxxxxxx           bank #7
-1110bbb--------0   W xxxxxxxx           set bits 14-21 of bank #bbb
-1110bbb--------1   W ------xx           set bits 22-23 of bank #bbb
-1111000---------   W -------x SUBRES    sub CPUs reset (SRES)
-1111001---------   W --------           watchdog reset (MRES, SRES)
-1111010---------   W --------           ???
-1111011---------   W --------           IRQ acknowledge (MIRQ, SIRQ)
-1111100---------     --------           FIRQ acknowledge (MFIRQ, MSIRQ)
-1111101---------   W --------           trigger FIRQ on sub CPU (SFIRQ) (bakutotu)
-1111110---------   W xxxxxxxx           select bank #7 (ROM) for sub CPU
-1111111---------     --------           not used?
-
-
-virtual memory map:
-
-Address                 Dir Data     Name      Description
------------------------ --- -------- --------- -----------------------
-010110----------------x   W -------- 3DCS      side select for 3D glasses
-01011100xxxxxxxxxxxxxxx R/W xxxxxxxx COLCS     palette + video window (CUS116 & CUS120)
-01011110xxxxxxxxxxxxxxx R/W xxxxxxxx CHAR      tilemap RAM (CUS133)
-0101111100---xxxxxxxxxx R/W xxxxxxxx KEY       protection key custom [1]
-01011111100xxxxxxxxxxxx R/W xxxxxxxx OBJECT    work RAM (CUS48)
-010111111001xxxxxxxxxxx R/W xxxxxxxx           portion holding sprite registers
-01011111101-------xxxxx R/W xxxxxxxx SCRDT     tilemap control (CUS123 & CUS133)
-01011111110--xxxxxxxxxx R/W xxxxxxxx SOUND     sound RAM (through CUS30) [2]
-01011111111-xxxxxxxxxxx R/W xxxxxxxx IOEN      TRIRAM (shared with all other CPUs)
-01100000xxxxxxxxxxxxxxx R/W xxxxxxxx RAM       work RAM
-1000xxxxxxxxxxxxxxxxxxx R   xxxxxxxx ROM H10   program ROM
-1001xxxxxxxxxxxxxxxxxxx R   xxxxxxxx ROM K10   program ROM
-1010xxxxxxxxxxxxxxxxxxx R   xxxxxxxx ROM L10   program ROM
-1011xxxxxxxxxxxxxxxxxxx R   xxxxxxxx ROM M10   program ROM
-1100xxxxxxxxxxxxxxxxxxx R   xxxxxxxx ROM N10   program ROM
-1101xxxxxxxxxxxxxxxxxxx R   xxxxxxxx ROM P10   program ROM
-1110xxxxxxxxxxxxxxxxxxx R   xxxxxxxx ROM S10   program ROM
-1111--xxxxxxxxxxxxxxxxx R   xxxxxxxx ROM T10   program ROM [3]
-
-[1] different in every game
-[2] from the schematics, it would seem that only 000-0FF is shared, but shadowld
-    proves that the whole 000-3FF is shared
-[3] address bit 16 is inverted
-
-
-sound CPU memory map:
-address deconding is done for the most part by CUS121, and partially by CUS30
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-00xxxxxxxxxxxxxx R   xxxxxxxx ROM A10/B10 program ROM (banked)
-0100-----------x R/W xxxxxxxx YCS       YM2151
-0101--xxxxxxxxxx R/W xxxxxxxx RAM 3F    sound RAM (through CUS30, shared with main & sub CPU) [1]
-0101--00xxxxxxxx R/W xxxxxxxx           portion holding the sound wave data
-0101--0100xxxxxx R/W xxxxxxxx           portion holding the sound registers
-0111-xxxxxxxxxxx R/W xxxxxxxx VOICEG    TRIRAM (shared with the other CPUs)
-100xxxxxxxxxxxxx R/W xxxxxxxx RAMC      work RAM
-11xxxxxxxxxxxxxx R   xxxxxxxx ROM A10   program ROM
-1100------------   W xxxx----           ROM bank select
-1101------------   W --------           watchdog (RESOUT?)
-1110------------   W --------           IRQ acknowledge (SNDIRQ)
-
-[1] from the schematics, it would seem that only 000-0FF is shared, but e.g. shadowld
-    proves that the whole 000-3FF RAM is shared
-
-
-MCU memory map:
-address decoding is done by a 16L8 PAL @ K3 which hasn't been read, so memory
-map is inferred by program behaviour
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-00000000xxxxxxxx                        MCU internal registers, timers, ports and RAM
-000100--------x- R   xxxxxxxx DIPSW     dip switches
-000101---------x R   xxxxxxxx CONTROL   switch inputs
-000110----------                        n.c.
-000111----------                        n.c.
-01xxxxxxxxxxxxxx R   xxxxxxxx ROM A4/B4/E4/F4/H4/K4 (lower half) (banked, see below)
-10xxxxxxxxxxxxxx R   xxxxxxxx ROM A4/B4/E4/F4/H4/K4 (upper half) (banked, see below)
-11000xxxxxxxxxxx R/W xxxxxxxx TRIRAM    work RAM (shared with the other CPUs)
-11001xxxxxxxxxxx R/W xxxxxxxx EEROM     non volatile memory
-110100----------   W xxxxxxxx LT0       DAC #0
-110101----------   W xxxxxxxx LT1       DAC #1
-110110----------   W x-------           \select ROM K4
-110110----------   W -x------           \select ROM H4
-110110----------   W --x-----           \select ROM F4
-110110----------   W ---x----           \select ROM E4
-110110----------   W ----x---           \select ROM B4
-110110----------   W -----x--           \select ROM A4
-110110----------   W ------x-           to A16 of active ROM (inverted for ROM A4)
-110110----------   W -------x           to A15 of active ROM
-110111----------                        n.c.
-1110------------                        n.c.
-1111xxxxxxxxxxxx R   xxxxxxxx           MCU internal ROM
-1111------------   W                    IRQ acknowledge
-
-
-
-
-Preliminary driver by:
-Ernesto Corvi
-ernesto@imagina.com
-
-Updates by:
-Vernon C. Brooks, Acho A. Tang, Nicola Salmoria
-
-
-Notes:
-- The ROM/RAM test is NOT performed by default. It is only done if the test mode
-  switch is on when the game powers up (setting it and resetting is not enough).
-  You can manage to make it work if you press F2 quickly enough after the MAME
-  startup screen, without having to exit MAME and restarting.
-
-- There are three watchdogs, one per CPU. Handling them separately is necessary
-  to allow entering service mode without manually resetting: only one of the CPUs
-  stops writing to the watchdog.
-
-- berabohm and bakutotu have a strange demo play on startup, the player doesn't
-  move. This seems to be by design, because after you play a game a few seconds
-  from the last game are replayed. It is weird that they didn't provide some
-  default, though. And in bakutotu you can fire during the demo.
-  If you play and then reset, the demo still does nothing. This should prove that
-  RAM is cleared on purpose during boot and there is no default.
-
-- bakutotu:
-  The main and sub processors work closely together and the game
-  quickly runs into trouble when one of them lacks behind. Heavy
-  sync and overclocking will help but there's a particularly nasty
-  loop appearing in more than 40 places of the code:
-
-  1) kick the watchdog
-  2) raise a flag
-  3) do some dummy tasks
-  4) check whether the flag has been reset by the sub CPU
-  5) go back to step 1 if not
-
-- berabohm has special pressure sensitive button, with two switches. The harder
-  you push the button, the faster the two switches are closed one after the other.
-  The speed is measured by an external board and reported to the game.
-  Due to MAME's limited input sample rate (once per frame) it is difficult
-  to reproduce that. Instead, I've hooked 6 fake buttons: weak, medium and strong
-  punch, and weak, medium and strong jump.
-
-
-TODO:
-- There is still a big mistery about the first location of tri port ram, which is
-  shared among all four CPUs. See namcos1_mcu_patch_w() for the kludge: essentially,
-  this location has to be 0xA6 for the games to work. However, the MCU first sets it
-  to 0xA6, then zeroes it - and there doesn't seem to be any code anywhere for any CPU
-  that would set it back to 0xA6. Se, we ignore the zeroing write.
-
-- Blast Off fails the ROM test (IO ERROR 64). This is caused by concurrent access
-  to the same memory during the RAM tests: CPU #2 writes to $7101 before the MCU
-  has read it back ($c101).
-
-- dspirit sometimes resets during area 3. This was with invincibility cheat turned
-  on, however.
-
-- Most of the dip switches are undocumented debug controls. There might be still
-  more marked as "unknown" that have a function.
-
-
-
-Namco System 1 hardware
-=======================
-
-Processors:
-
-6809  - Main CPU
-6809  - Sub CPU
-6809  - Sound CPU (PSG,FM)
-63701 - MCU (input,EEPROM,DAC)
-
-Inter-processor communication is done via a 2K shared memory area.
-
-Bankswitching:
-
-Main/Sub - a 10-bit value is written to location Ex00 to select the 8K
-bank (RAM or PRG0-PRG7) which is accessed at offset x000. (x is even)
-
-Sound - a 3-bit value is written to location C000 or C001, bits 4-6 to
-select the 16K bank (SND0-SND1) which is accessed at offset 0000.
-
-MCU - a 8-bit value is written to location D800 to select the 32K bank
-(VOI0-VOI5) which is accessed at offset 4000. Bits 2-7 are a bitmask
-which specify the ROM to access and bits 0-1 specify the ROM offset.
-
-Graphics:
-
-Visible screen resolution: 288x244 pixels (36x28 tiles)
-
-3 scrolling 64x64 tilemapped playfields
-1 scrolling 64x32 tilemapped playfield
-2 fixed 36x28 tilemapped playfields
-
-Each playfield uses one of 8 color palettes, can be enabled or disabled,
-and has programmable priorities.
-
-Each tile is a 8x8, 8 bit-per-pixel character from a selection of up to
-16384 characters (CHR0-CHR7). A separate 1 bit-per-pixel character mask
-(CHR8) defines the character shape.
-
-127 displayable 32x32, 4 bit-per-pixel sprites from a selection of up to
-2048 sprites (OBJ0-OBJ7). Each sprite uses one of 127 color palettes or
-a special shadow/highlight effect and has programmable priorities and
-x-y flipping. Sprites may also be displayed as a smaller portion of a
-32x32 object with a programmable size and position. The height and width
-are programmed separately and may be 4,8,16,or 32 pixels.
-
-3 24-bit programmable RGB palette tables, 8 bits per color as follows:
-
-127 16-color entries for the sprites
-8 256-color entries for the playfields
-8 256-color entries for the playfields shadow/highlight effects
-
-Sound:
-
-Namco custom 8 channel 16-bit stereo PSG for sound effects
-registor array based 2 channel 8-bit DAC for voice
-Yamaha YM2151+YM3012 FM chip for background music
-
-Controls:
-
-The standard hardware supports one or two 8-way joysticks with up to
-three buttons for each player, two start buttons, a service switch, two
-coin slots, and one dipswitch block. Game settings are accessed via
-service mode and are saved in EEPROM.
-
-Games:
-
-Date  Name                                  Key  Screen
------ ------------------------------------- ---- ------
- 4/87 Yokai Douchuuki / Shadowland          NONE H
- 6/87 Dragon Spirit (old version)           136  V
-??/87 Dragon Spirit (new version)           136  V
- 7/87 Blazer                                144  V
- 9/87 Quester                               A    V
-??/87 Quester (special edition)             A    V
-11/87 Pac-Mania                             151  V-FLIP
-11/87 Pac-Mania (Japanese version)          151  V
-12/87 Galaga '88                            153  V-FLIP
-12/87 Galaga '88 (Japanese version)         153  V
- 3/88 World Stadium                         154  H
- 5/88 Beraboh Man                           B    H
-??/88 Beraboh Man (standard NS1 hardware)   NONE H
- 7/88 Marchen Maze / Alice In Wonderland    152  H
- 8/88 Bakutotsu Kijuutei / Baraduke 2       155  H
-10/88 World Court                           143  H
-11/88 Splatter House                        181  H
-12/88 Face Off                              C    H
- 2/89 Rompers                               182  V
- 3/89 Blast Off                             183  V
- 7/89 World Stadium '89                     184  H
-12/89 Dangerous Seed                        308  V
- 7/90 World Stadium '90                     310  H
-10/90 Pistol Daimyo no Bouken               309  H-FLIP
-11/90 Souko Ban Deluxe                      311  H-FLIP
-??/90 Puzzle Club (prototype)               ?    V
-12/91 Tank Force                            185  H-FLIP
-
-A - uses sub board with paddle control(s)
-B - uses sub board with pressure sensitive controls
-C - uses sub board with support for player 3 and 4 controls
-
-***********************************************************************/
+/*
+ * Namco System 1
+ *
+ * Shadow Land / Yokai Douchuuki      (c) 1987 Namco
+ * Dragon Spirit                      (c) 1987 Namco
+ * Blazer                             (c) 1987 Namco
+ * Quester                            (c) 1987 Namco
+ * Pac-Mania                          (c) 1987 Namco
+ * Galaga '88                         (c) 1987 Namco
+ * World Stadium                      (c) 1988 Namco
+ * Beraboh Man                        (c) 1988 Namco
+ * Alice In Wonderland / Marchen Maze (c) 1988 Namco
+ * Bakutotsu Kijuutei                 (c) 1988 Namco
+ * World Court                        (c) 1988 Namco
+ * Splatter House                     (c) 1988 Namco
+ * Face Off                           (c) 1988 Namco
+ * Rompers                            (c) 1989 Namco
+ * Blast Off                          (c) 1989 Namco
+ * World Stadium '89                  (c) 1989 Namco
+ * Dangerous Seed                     (c) 1989 Namco
+ * World Stadium '90                  (c) 1990 Namco
+ * Pistol Daimyo no Bouken            (c) 1990 Namco
+ * Boxy Boy / Souko Ban Deluxe        (c) 1990 Namco
+ * Puzzle Club                        (c) 1990 Namco (prototype)
+ * Tank Force                         (c) 1991 Namco
+ *
+ * We are missing some alternate versions:
+ * - Alice In Wonderland (English version of Marchen Maze)
+ * - Face Off (6 sticks)
+ * - Tank Force (4 players)
+ *
+ * An important thing to note about the custom chips is that the sprite generator
+ * is the same as System 86.
+ *
+ * From Pac-Mania schematics (but they show the Dragon Spirit key custom, and the
+ * Galaga '88 schematics are the same again, so these three should be identical)
+ * Custom ICs:
+ * CUS27       clock divider
+ * CUS30       sound control
+ * CUS39       sprite generator
+ * CUS48       sprite address generator
+ * CUS64       MCU (63701)
+ * CUS95(x5)   I/O interface
+ * CUS99(x2)   sound volume
+ * CUS116      display output generator
+ * CUS117      main/sub CPU MMU
+ * CUS120      sprite/tilemap mixer and palette address interface
+ * CUS121      sound CPU address decoder
+ * CUS123      scrolling tilemap address generator
+ * CUS133      tilemap generator
+ * CUS151      protection [1]
+ *
+ * [1] Changes from game to game
+ *
+ * Memory map
+ * Main, Sub CPU:
+ * Address decoding is entirely handled by CUS117, which is a simple MMU providing a
+ * virtual address space 23 bits wide. The chip outputs the various enable lines for
+ * RAM, ROM, etc., and bits 12-21 of the virtual address (therefore bit 22 is handled
+ * only internally). There are 8 banks in the 6809 address space, each one redirectable
+ * to a portion of the virtual address space. The main and sub CPUs are independent,
+ * each one can set up its own banks.
+ *
+ * Main & sub CPU memory map:
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 000xxxxxxxxxxxxx R/W xxxxxxxx           bank #0
+ * 001xxxxxxxxxxxxx R/W xxxxxxxx           bank #1
+ * 010xxxxxxxxxxxxx R/W xxxxxxxx           bank #2
+ * 011xxxxxxxxxxxxx R/W xxxxxxxx           bank #3
+ * 100xxxxxxxxxxxxx R/W xxxxxxxx           bank #4
+ * 101xxxxxxxxxxxxx R/W xxxxxxxx           bank #5
+ * 110xxxxxxxxxxxxx R/W xxxxxxxx           bank #6
+ * 111xxxxxxxxxxxxx R   xxxxxxxx           bank #7
+ * 1110bbb--------0   W xxxxxxxx           set bits 14-21 of bank #bbb
+ * 1110bbb--------1   W ------xx           set bits 22-23 of bank #bbb
+ * 1111000---------   W -------x SUBRES    sub CPUs reset (SRES)
+ * 1111001---------   W --------           watchdog reset (MRES, SRES)
+ * 1111010---------   W --------           ???
+ * 1111011---------   W --------           IRQ acknowledge (MIRQ, SIRQ)
+ * 1111100---------     --------           FIRQ acknowledge (MFIRQ, MSIRQ)
+ * 1111101---------   W --------           trigger FIRQ on sub CPU (SFIRQ) (bakutotu)
+ * 1111110---------   W xxxxxxxx           select bank #7 (ROM) for sub CPU
+ * 1111111---------     --------           not used?
+ *
+ * virtual memory map:
+ *
+ * Address                 Dir Data     Name      Description
+ * ----------------------- --- -------- --------- -----------------------
+ * 010110----------------x   W -------- 3DCS      side select for 3D glasses
+ * 01011100xxxxxxxxxxxxxxx R/W xxxxxxxx COLCS     palette + video window (CUS116 & CUS120)
+ * 01011110xxxxxxxxxxxxxxx R/W xxxxxxxx CHAR      tilemap RAM (CUS133)
+ * 0101111100---xxxxxxxxxx R/W xxxxxxxx KEY       protection key custom [1]
+ * 01011111100xxxxxxxxxxxx R/W xxxxxxxx OBJECT    work RAM (CUS48)
+ * 010111111001xxxxxxxxxxx R/W xxxxxxxx           portion holding sprite registers
+ * 01011111101-------xxxxx R/W xxxxxxxx SCRDT     tilemap control (CUS123 & CUS133)
+ * 01011111110--xxxxxxxxxx R/W xxxxxxxx SOUND     sound RAM (through CUS30) [2]
+ * 01011111111-xxxxxxxxxxx R/W xxxxxxxx IOEN      TRIRAM (shared with all other CPUs)
+ * 01100000xxxxxxxxxxxxxxx R/W xxxxxxxx RAM       work RAM
+ * 1000xxxxxxxxxxxxxxxxxxx R   xxxxxxxx ROM H10   program ROM
+ * 1001xxxxxxxxxxxxxxxxxxx R   xxxxxxxx ROM K10   program ROM
+ * 1010xxxxxxxxxxxxxxxxxxx R   xxxxxxxx ROM L10   program ROM
+ * 1011xxxxxxxxxxxxxxxxxxx R   xxxxxxxx ROM M10   program ROM
+ * 1100xxxxxxxxxxxxxxxxxxx R   xxxxxxxx ROM N10   program ROM
+ * 1101xxxxxxxxxxxxxxxxxxx R   xxxxxxxx ROM P10   program ROM
+ * 1110xxxxxxxxxxxxxxxxxxx R   xxxxxxxx ROM S10   program ROM
+ * 1111--xxxxxxxxxxxxxxxxx R   xxxxxxxx ROM T10   program ROM [3]
+ *
+ * [1] different in every game
+ * [2] from the schematics, it would seem that only 000-0FF is shared, but shadowld
+ *     proves that the whole 000-3FF is shared
+ * [3] address bit 16 is inverted
+ *
+ * sound CPU memory map:
+ * address deconding is done for the most part by CUS121, and partially by CUS30
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 00xxxxxxxxxxxxxx R   xxxxxxxx ROM A10/B10 program ROM (banked)
+ * 0100-----------x R/W xxxxxxxx YCS       YM2151
+ * 0101--xxxxxxxxxx R/W xxxxxxxx RAM 3F    sound RAM (through CUS30, shared with main & sub CPU) [1]
+ * 0101--00xxxxxxxx R/W xxxxxxxx           portion holding the sound wave data
+ * 0101--0100xxxxxx R/W xxxxxxxx           portion holding the sound registers
+ * 0111-xxxxxxxxxxx R/W xxxxxxxx VOICEG    TRIRAM (shared with the other CPUs)
+ * 100xxxxxxxxxxxxx R/W xxxxxxxx RAMC      work RAM
+ * 11xxxxxxxxxxxxxx R   xxxxxxxx ROM A10   program ROM
+ * 1100------------   W xxxx----           ROM bank select
+ * 1101------------   W --------           watchdog (RESOUT?)
+ * 1110------------   W --------           IRQ acknowledge (SNDIRQ)
+ *
+ * [1] from the schematics, it would seem that only 000-0FF is shared, but e.g. shadowld
+ *     proves that the whole 000-3FF RAM is shared
+ *
+ * MCU memory map:
+ * address decoding is done by a 16L8 PAL @ K3 which hasn't been read, so memory
+ * map is inferred by program behaviour
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 00000000xxxxxxxx                        MCU internal registers, timers, ports and RAM
+ * 000100--------x- R   xxxxxxxx DIPSW     dip switches
+ * 000101---------x R   xxxxxxxx CONTROL   switch inputs
+ * 000110----------                        n.c.
+ * 000111----------                        n.c.
+ * 01xxxxxxxxxxxxxx R   xxxxxxxx ROM A4/B4/E4/F4/H4/K4 (lower half) (banked, see below)
+ * 10xxxxxxxxxxxxxx R   xxxxxxxx ROM A4/B4/E4/F4/H4/K4 (upper half) (banked, see below)
+ * 11000xxxxxxxxxxx R/W xxxxxxxx TRIRAM    work RAM (shared with the other CPUs)
+ * 11001xxxxxxxxxxx R/W xxxxxxxx EEROM     non volatile memory
+ * 110100----------   W xxxxxxxx LT0       DAC #0
+ * 110101----------   W xxxxxxxx LT1       DAC #1
+ * 110110----------   W x-------           \select ROM K4
+ * 110110----------   W -x------           \select ROM H4
+ * 110110----------   W --x-----           \select ROM F4
+ * 110110----------   W ---x----           \select ROM E4
+ * 110110----------   W ----x---           \select ROM B4
+ * 110110----------   W -----x--           \select ROM A4
+ * 110110----------   W ------x-           to A16 of active ROM (inverted for ROM A4)
+ * 110110----------   W -------x           to A15 of active ROM
+ * 110111----------                        n.c.
+ * 1110------------                        n.c.
+ * 1111xxxxxxxxxxxx R   xxxxxxxx           MCU internal ROM
+ * 1111------------   W                    IRQ acknowledge
+ *
+ * Preliminary driver by:
+ * Ernesto Corvi
+ * ernesto@imagina.com
+ *
+ * Updates by:
+ * Vernon C. Brooks, Acho A. Tang, Nicola Salmoria
+ *
+ * Notes:
+ * - The ROM/RAM test is NOT performed by default. It is only done if the test mode
+ *   switch is on when the game powers up (setting it and resetting is not enough).
+ *   You can manage to make it work if you press F2 quickly enough after the MAME
+ *   startup screen, without having to exit MAME and restarting.
+ *
+ * - There are three watchdogs, one per CPU. Handling them separately is necessary
+ *   to allow entering service mode without manually resetting: only one of the CPUs
+ *   stops writing to the watchdog.
+ *
+ * - berabohm and bakutotu have a strange demo play on startup, the player doesn't
+ *   move. This seems to be by design, because after you play a game a few seconds
+ *   from the last game are replayed. It is weird that they didn't provide some
+ *   default, though. And in bakutotu you can fire during the demo.
+ *   If you play and then reset, the demo still does nothing. This should prove that
+ *   RAM is cleared on purpose during boot and there is no default.
+ *
+ * - bakutotu:
+ *   The main and sub processors work closely together and the game
+ *   quickly runs into trouble when one of them lacks behind. Heavy
+ *   sync and overclocking will help but there's a particularly nasty
+ *   loop appearing in more than 40 places of the code:
+ *
+ *   1) kick the watchdog
+ *   2) raise a flag
+ *   3) do some dummy tasks
+ *   4) check whether the flag has been reset by the sub CPU
+ *   5) go back to step 1 if not
+ *
+ * - berabohm has special pressure sensitive button, with two switches. The harder
+ *   you push the button, the faster the two switches are closed one after the other.
+ *   The speed is measured by an external board and reported to the game.
+ *   Due to MAME's limited input sample rate (once per frame) it is difficult
+ *   to reproduce that. Instead, I've hooked 6 fake buttons: weak, medium and strong
+ *   punch, and weak, medium and strong jump.
+ *
+ * TODO:
+ * - There is still a big mistery about the first location of tri port ram, which is
+ *   shared among all four CPUs. See namcos1_mcu_patch_w() for the kludge: essentially,
+ *   this location has to be 0xA6 for the games to work. However, the MCU first sets it
+ *   to 0xA6, then zeroes it - and there doesn't seem to be any code anywhere for any CPU
+ *   that would set it back to 0xA6. Se, we ignore the zeroing write.
+ *
+ * - Blast Off fails the ROM test (IO ERROR 64). This is caused by concurrent access
+ *   to the same memory during the RAM tests: CPU #2 writes to $7101 before the MCU
+ *   has read it back ($c101).
+ *
+ * - dspirit sometimes resets during area 3. This was with invincibility cheat turned
+ *   on, however.
+ *
+ * - Most of the dip switches are undocumented debug controls. There might be still
+ *   more marked as "unknown" that have a function.
+ *
+ * Namco System 1 hardware
+ *
+ * Processors:
+ *
+ * 6809  - Main CPU
+ * 6809  - Sub CPU
+ * 6809  - Sound CPU (PSG,FM)
+ * 63701 - MCU (input,EEPROM,DAC)
+ *
+ * Inter-processor communication is done via a 2K shared memory area.
+ *
+ * Bankswitching:
+ *
+ * Main/Sub - a 10-bit value is written to location Ex00 to select the 8K
+ * bank (RAM or PRG0-PRG7) which is accessed at offset x000. (x is even)
+ *
+ * Sound - a 3-bit value is written to location C000 or C001, bits 4-6 to
+ * select the 16K bank (SND0-SND1) which is accessed at offset 0000.
+ *
+ * MCU - a 8-bit value is written to location D800 to select the 32K bank
+ * (VOI0-VOI5) which is accessed at offset 4000. Bits 2-7 are a bitmask
+ * which specify the ROM to access and bits 0-1 specify the ROM offset.
+ *
+ * Graphics:
+ *
+ * Visible screen resolution: 288x244 pixels (36x28 tiles)
+ *
+ * 3 scrolling 64x64 tilemapped playfields
+ * 1 scrolling 64x32 tilemapped playfield
+ * 2 fixed 36x28 tilemapped playfields
+ *
+ * Each playfield uses one of 8 color palettes, can be enabled or disabled,
+ * and has programmable priorities.
+ *
+ * Each tile is a 8x8, 8 bit-per-pixel character from a selection of up to
+ * 16384 characters (CHR0-CHR7). A separate 1 bit-per-pixel character mask
+ * (CHR8) defines the character shape.
+ *
+ * 127 displayable 32x32, 4 bit-per-pixel sprites from a selection of up to
+ * 2048 sprites (OBJ0-OBJ7). Each sprite uses one of 127 color palettes or
+ * a special shadow/highlight effect and has programmable priorities and
+ * x-y flipping. Sprites may also be displayed as a smaller portion of a
+ * 32x32 object with a programmable size and position. The height and width
+ * are programmed separately and may be 4,8,16,or 32 pixels.
+ *
+ * 3 24-bit programmable RGB palette tables, 8 bits per color as follows:
+ *
+ * 127 16-color entries for the sprites
+ * 8 256-color entries for the playfields
+ * 8 256-color entries for the playfields shadow/highlight effects
+ *
+ * Sound:
+ *
+ * Namco custom 8 channel 16-bit stereo PSG for sound effects
+ * registor array based 2 channel 8-bit DAC for voice
+ * Yamaha YM2151+YM3012 FM chip for background music
+ *
+ * Controls:
+ *
+ * The standard hardware supports one or two 8-way joysticks with up to
+ * three buttons for each player, two start buttons, a service switch, two
+ * coin slots, and one dipswitch block. Game settings are accessed via
+ * service mode and are saved in EEPROM.
+ *
+ * Games:
+ *
+ * Date  Name                                  Key  Screen
+ * ----- ------------------------------------- ---- ------
+ *  4/87 Yokai Douchuuki / Shadowland          NONE H
+ *  6/87 Dragon Spirit (old version)           136  V
+ * ??/87 Dragon Spirit (new version)           136  V
+ *  7/87 Blazer                                144  V
+ *  9/87 Quester                               A    V
+ * ??/87 Quester (special edition)             A    V
+ * 11/87 Pac-Mania                             151  V-FLIP
+ * 11/87 Pac-Mania (Japanese version)          151  V
+ * 12/87 Galaga '88                            153  V-FLIP
+ * 12/87 Galaga '88 (Japanese version)         153  V
+ *  3/88 World Stadium                         154  H
+ *  5/88 Beraboh Man                           B    H
+ * ??/88 Beraboh Man (standard NS1 hardware)   NONE H
+ *  7/88 Marchen Maze / Alice In Wonderland    152  H
+ *  8/88 Bakutotsu Kijuutei / Baraduke 2       155  H
+ * 10/88 World Court                           143  H
+ * 11/88 Splatter House                        181  H
+ * 12/88 Face Off                              C    H
+ *  2/89 Rompers                               182  V
+ *  3/89 Blast Off                             183  V
+ *  7/89 World Stadium '89                     184  H
+ * 12/89 Dangerous Seed                        308  V
+ *  7/90 World Stadium '90                     310  H
+ * 10/90 Pistol Daimyo no Bouken               309  H-FLIP
+ * 11/90 Souko Ban Deluxe                      311  H-FLIP
+ * ??/90 Puzzle Club (prototype)               ?    V
+ * 12/91 Tank Force                            185  H-FLIP
+ *
+ * A - uses sub board with paddle control(s)
+ * B - uses sub board with pressure sensitive controls
+ * C - uses sub board with support for player 3 and 4 controls
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -391,8 +373,6 @@ DRIVER_INIT( soukobdx );
 DRIVER_INIT( puzlclub );
 DRIVER_INIT( tankfrce );
 
-
-/**********************************************************************/
 
 static WRITE8_HANDLER( namcos1_sub_firq_w )
 {
@@ -472,10 +452,10 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xe000, 0xefff) AM_WRITE(namcos1_bankswitch_w)
 	AM_RANGE(0xf000, 0xf000) AM_WRITE(namcos1_cpu_control_w)
 	AM_RANGE(0xf200, 0xf200) AM_WRITE(namcos1_watchdog_w)
-//  AM_RANGE(0xf400, 0xf400) AM_WRITE(MWA8_NOP) // unknown
+/* AM_RANGE(0xf400, 0xf400) AM_WRITE(MWA8_NOP) // unknown */
 	AM_RANGE(0xf600, 0xf600) AM_WRITE(irq_ack_w)
 	AM_RANGE(0xf800, 0xf800) AM_WRITE(firq_ack_w)
-	AM_RANGE(0xfa00, 0xfa00) AM_WRITE(namcos1_sub_firq_w) // asserts FIRQ on CPU1
+	AM_RANGE(0xfa00, 0xfa00) AM_WRITE(namcos1_sub_firq_w) /* asserts FIRQ on CPU1 */
 	AM_RANGE(0xfc00, 0xfc01) AM_WRITE(namcos1_subcpu_bank_w)
 	AM_RANGE(0xe000, 0xffff) AM_ROMBANK(8)
 ADDRESS_MAP_END
@@ -490,9 +470,9 @@ static ADDRESS_MAP_START( sub_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xa000, 0xbfff) AM_RAMBANK(14)
 	AM_RANGE(0xc000, 0xdfff) AM_RAMBANK(15)
 	AM_RANGE(0xe000, 0xefff) AM_WRITE(namcos1_bankswitch_w)
-//  AM_RANGE(0xf000, 0xf000) AM_WRITE(MWA8_NOP) // IO Chip
+/* AM_RANGE(0xf000, 0xf000) AM_WRITE(MWA8_NOP) // IO Chip */
 	AM_RANGE(0xf200, 0xf200) AM_WRITE(namcos1_watchdog_w)
-//  AM_RANGE(0xf400, 0xf400) AM_WRITE(MWA8_NOP) // ?
+/* AM_RANGE(0xf400, 0xf400) AM_WRITE(MWA8_NOP) // ? */
 	AM_RANGE(0xf600, 0xf600) AM_WRITE(irq_ack_w)
 	AM_RANGE(0xf800, 0xf800) AM_WRITE(firq_ack_w)
 	AM_RANGE(0xe000, 0xffff) AM_ROMBANK(16)
@@ -590,7 +570,7 @@ INPUT_PORTS_START( ns1 )
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_SPECIAL )   /* OUT:coin counter 2 */
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME("Service Button") PORT_CODE(KEYCODE_F1)	// service switch from the edge connector
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME("Service Button") PORT_CODE(KEYCODE_F1)	/* service switch from the edge connector */
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_SERVICE1 )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED )
 INPUT_PORTS_END
@@ -604,7 +584,7 @@ INPUT_PORTS_START( shadowld )
 	PORT_DIPNAME( 0x40, 0x40, "Freeze" )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x20, 0x20, "Alternate sound effects" )	// e.g. the red bird
+	PORT_DIPNAME( 0x20, 0x20, "Alternate sound effects" )	/* e.g. the red bird */
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
@@ -638,7 +618,7 @@ INPUT_PORTS_START( quester )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_START2 )
 
 	PORT_MODIFY( "DIPSW" )
-	PORT_DIPNAME( 0x40, 0x40, "Unk 1" )	// read @ fac7
+	PORT_DIPNAME( 0x40, 0x40, "Unk 1" )	/* read @ fac7 */
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x10, 0x10, "Freeze" )
@@ -706,15 +686,15 @@ INPUT_PORTS_START( berabohm )
 
 #ifdef PRESSURE_SENSITIVE
 	/*
-    buttons (pressure sensitive)
-    each button has two switches: the first is closed as soon as the button is
-    pressed, the second a little later, depending on how hard the button is
-    pressed.
-    bits 0-5 control strength (0x00 = max 0x3f = min)
-    bit 6 indicates the button is pressed
-    bit 7 is not actually read by the game but I use it to simulate the second
-          switch
-    */
+	 * buttons (pressure sensitive)
+	 * each button has two switches: the first is closed as soon as the button is
+	 * pressed, the second a little later, depending on how hard the button is
+	 * pressed.
+	 * bits 0-5 control strength (0x00 = max 0x3f = min)
+	 * bit 6 indicates the button is pressed
+	 * bit 7 is not actually read by the game but I use it to simulate the second
+	 *       switch
+	 */
 	PORT_START_TAG( "IN0" )
 	PORT_BIT( 0x3f, 0x00, IPT_SPECIAL )
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_BUTTON3 )
@@ -982,10 +962,10 @@ static struct namco_interface namco_interface =
 };
 
 /*
-    namcos1 has two 8bit dac channel. But They are mixed before pre-amp.
-    And,they are connected with pre-amp through active LPF.
-    LPF info : Fco = 3.3KHz , g = -12dB/oct
-*/
+ * namcos1 has two 8bit dac channel. But They are mixed before pre-amp.
+ * And,they are connected with pre-amp through active LPF.
+ * LPF info : Fco = 3.3KHz , g = -12dB/oct
+ */
 
 static MACHINE_DRIVER_START( ns1 )
 
@@ -1009,7 +989,7 @@ static MACHINE_DRIVER_START( ns1 )
 
 	MDRV_FRAMES_PER_SECOND(60.606060)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
-	// heavy sync required to prevent CPUs from fighting for video RAM access and going into deadlocks
+	/* heavy sync required to prevent CPUs from fighting for video RAM access and going into deadlocks */
 	MDRV_INTERLEAVE(640)
 
 	MDRV_MACHINE_RESET(namcos1)
@@ -1046,11 +1026,6 @@ MACHINE_DRIVER_END
 
 
 
-/***********************************************************************
-
-  Game drivers
-
-***********************************************************************/
 /* load half size ROM to full size space */
 #define ROM_LOAD_HS(name,start,length,crc) \
 	ROM_LOAD(name,start,length,crc) \
@@ -1089,9 +1064,9 @@ ROM_START( shadowld )
 
 	ROM_REGION( 0xd0000, REGION_CPU4, 0 )       /* the MCU & voice */
 	ROM_LOAD( "ns1-mcu.bin",        0x0f000, 0x01000, CRC(ffb5c0bd) SHA1(7a38c0cc2553c627f4ec507fb6e807cf7d537c02) )
-	ROM_LOAD( "yd_voi-0.bin",       0x10000, 0x20000, CRC(448bc6a1) SHA1(89033eb023bb770bfedf925040bbe32f4bea4937) ) // yd1.v0 + yd1.v3
-	ROM_LOAD( "yd_voi-1.bin",       0x30000, 0x20000, CRC(7809035c) SHA1(d1d12db8f1d2c25545ccb92c0a2f2af2d0267161) ) // yd1.v1 + yd1.v4
-	ROM_LOAD( "yd_voi-2.bin",       0x50000, 0x20000, CRC(73bffc16) SHA1(a927e503bf8650e6b638d5c357cb48586cfa025b) ) // yd1.v2 + yd1.v5
+	ROM_LOAD( "yd_voi-0.bin",       0x10000, 0x20000, CRC(448bc6a1) SHA1(89033eb023bb770bfedf925040bbe32f4bea4937) ) /* yd1.v0 + yd1.v3 */
+	ROM_LOAD( "yd_voi-1.bin",       0x30000, 0x20000, CRC(7809035c) SHA1(d1d12db8f1d2c25545ccb92c0a2f2af2d0267161) ) /* yd1.v1 + yd1.v4 */
+	ROM_LOAD( "yd_voi-2.bin",       0x50000, 0x20000, CRC(73bffc16) SHA1(a927e503bf8650e6b638d5c357cb48586cfa025b) ) /* yd1.v2 + yd1.v5 */
 
 	ROM_REGION( 0x20000, REGION_GFX1, 0 )  /* character mask */
 	ROM_LOAD( "yd_chr-8.bin",       0x00000, 0x20000, CRC(0c8e69d0) SHA1(cedf12db2d9b14396cc8a15ccb025b96c92e190d) )
@@ -1133,9 +1108,9 @@ ROM_START( youkaidk )
 
 	ROM_REGION( 0xd0000, REGION_CPU4, 0 )       /* the MCU & voice */
 	ROM_LOAD( "ns1-mcu.bin",        0x0f000, 0x01000, CRC(ffb5c0bd) SHA1(7a38c0cc2553c627f4ec507fb6e807cf7d537c02) )
-	ROM_LOAD( "yd_voi-0.bin",       0x10000, 0x20000, CRC(448bc6a1) SHA1(89033eb023bb770bfedf925040bbe32f4bea4937) ) // yd1.v0 + yd1.v3
-	ROM_LOAD( "yd_voi-1.bin",       0x30000, 0x20000, CRC(7809035c) SHA1(d1d12db8f1d2c25545ccb92c0a2f2af2d0267161) ) // yd1.v1 + yd1.v4
-	ROM_LOAD( "yd_voi-2.bin",       0x50000, 0x20000, CRC(73bffc16) SHA1(a927e503bf8650e6b638d5c357cb48586cfa025b) ) // yd1.v2 + yd1.v5
+	ROM_LOAD( "yd_voi-0.bin",       0x10000, 0x20000, CRC(448bc6a1) SHA1(89033eb023bb770bfedf925040bbe32f4bea4937) ) /* yd1.v0 + yd1.v3 */
+	ROM_LOAD( "yd_voi-1.bin",       0x30000, 0x20000, CRC(7809035c) SHA1(d1d12db8f1d2c25545ccb92c0a2f2af2d0267161) ) /* yd1.v1 + yd1.v4 */
+	ROM_LOAD( "yd_voi-2.bin",       0x50000, 0x20000, CRC(73bffc16) SHA1(a927e503bf8650e6b638d5c357cb48586cfa025b) ) /* yd1.v2 + yd1.v5 */
 
 	ROM_REGION( 0x20000, REGION_GFX1, 0 )  /* character mask */
 	ROM_LOAD( "yd_chr-8.bin",       0x00000, 0x20000, CRC(0c8e69d0) SHA1(cedf12db2d9b14396cc8a15ccb025b96c92e190d) )
@@ -1176,9 +1151,9 @@ ROM_START( yokaidko )
 
 	ROM_REGION( 0xd0000, REGION_CPU4, 0 )       /* the MCU & voice */
 	ROM_LOAD( "ns1-mcu.bin",        0x0f000, 0x01000, CRC(ffb5c0bd) SHA1(7a38c0cc2553c627f4ec507fb6e807cf7d537c02) )
-	ROM_LOAD( "yd_voi-0.bin",       0x10000, 0x20000, CRC(448bc6a1) SHA1(89033eb023bb770bfedf925040bbe32f4bea4937) ) // yd1.v0 + yd1.v3
-	ROM_LOAD( "yd_voi-1.bin",       0x30000, 0x20000, CRC(7809035c) SHA1(d1d12db8f1d2c25545ccb92c0a2f2af2d0267161) ) // yd1.v1 + yd1.v4
-	ROM_LOAD( "yd_voi-2.bin",       0x50000, 0x20000, CRC(73bffc16) SHA1(a927e503bf8650e6b638d5c357cb48586cfa025b) ) // yd1.v2 + yd1.v5
+	ROM_LOAD( "yd_voi-0.bin",       0x10000, 0x20000, CRC(448bc6a1) SHA1(89033eb023bb770bfedf925040bbe32f4bea4937) ) /* yd1.v0 + yd1.v3 */
+	ROM_LOAD( "yd_voi-1.bin",       0x30000, 0x20000, CRC(7809035c) SHA1(d1d12db8f1d2c25545ccb92c0a2f2af2d0267161) ) /* yd1.v1 + yd1.v4 */
+	ROM_LOAD( "yd_voi-2.bin",       0x50000, 0x20000, CRC(73bffc16) SHA1(a927e503bf8650e6b638d5c357cb48586cfa025b) ) /* yd1.v2 + yd1.v5 */
 
 	ROM_REGION( 0x20000, REGION_GFX1, 0 )  /* character mask */
 	ROM_LOAD( "yd_chr-8.bin",       0x00000, 0x20000, CRC(0c8e69d0) SHA1(cedf12db2d9b14396cc8a15ccb025b96c92e190d) )
@@ -1715,9 +1690,9 @@ ROM_START( bakutotu )
 	ROM_REGION( 0x100000, REGION_GFX3, ROMREGION_DISPOSE ) /* sprites */
 	ROM_LOAD( "bk_obj-0.bin",       0x00000, 0x20000, CRC(88c627c1) SHA1(10b331d8eec2cba327a8fa6f3213880e8e50a38d) )
 
-	// obj1 and 2 may not exist on the real board
-	ROM_LOAD( "bk_obj-3.bin",       0x20000, 0x20000, CRC(f7d1909a) SHA1(3f74a186f29b8f13a4c33de8f5b3d241bd6ded89) ) // dummy mirroring obj3
-	ROM_LOAD( "bk_obj-4.bin",       0x40000, 0x20000, CRC(27ed1441) SHA1(74fa3ad01cbf01ee3be9d5cc2d241885c8a90b18) ) // dummy mirroring obj4
+	/* obj1 and 2 may not exist on the real board */
+	ROM_LOAD( "bk_obj-3.bin",       0x20000, 0x20000, CRC(f7d1909a) SHA1(3f74a186f29b8f13a4c33de8f5b3d241bd6ded89) ) /* dummy mirroring obj3 */
+	ROM_LOAD( "bk_obj-4.bin",       0x40000, 0x20000, CRC(27ed1441) SHA1(74fa3ad01cbf01ee3be9d5cc2d241885c8a90b18) ) /* dummy mirroring obj4 */
 
 	ROM_LOAD( "bk_obj-3.bin",       0x60000, 0x20000, CRC(f7d1909a) SHA1(3f74a186f29b8f13a4c33de8f5b3d241bd6ded89) )
 	ROM_LOAD( "bk_obj-4.bin",       0x80000, 0x20000, CRC(27ed1441) SHA1(74fa3ad01cbf01ee3be9d5cc2d241885c8a90b18) )

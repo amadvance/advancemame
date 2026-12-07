@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Steve Ellenoff, R. Belmont, Ryan Holtz
-/* ARM920T instruction execution and CP15 address translation. */
+/*
+ * ARM920T instruction execution and CP15 address translation.
+ */
 #include "driver.h"
 #include "debugger.h"
 #include <stdint.h>

@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari CAGE Audio Board
-
-****************************************************************************/
+/*
+ * Atari CAGE Audio Board
+ */
 
 #define CAGE_IRQ_REASON_DATA_READY		(1)
 #define CAGE_IRQ_REASON_BUFFER_EMPTY	(2)

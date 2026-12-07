@@ -2,7 +2,7 @@
 // copyright-holders:Ville Linde
 static void (* sharcdasm_table[256])(UINT32, UINT64) =
 {
-	// 0x00 - 0x0f
+	/* 0x00 - 0x0f */
 	dasm_idlenop,
 	dasm_compute,
 	dasm_immshift_dregdmpm_nodata,
@@ -20,7 +20,7 @@ static void (* sharcdasm_table[256])(UINT32, UINT64) =
 	dasm_do_until,
 	dasm_immmove_immdata_ureg,
 
-	// 0x10 - 0x1f
+	/* 0x10 - 0x1f */
 	dasm_immmove_uregdmpm,
 	dasm_immmove_uregdmpm,
 	dasm_immmove_uregdmpm,
@@ -38,7 +38,7 @@ static void (* sharcdasm_table[256])(UINT32, UINT64) =
 	dasm_immmove_uregdmpm,
 	dasm_immmove_uregdmpm,
 
-	// 0x20 - 0x2f
+	/* 0x20 - 0x2f */
 	dasm_compute_dreg_dmpm,
 	dasm_compute_dreg_dmpm,
 	dasm_compute_dreg_dmpm,
@@ -56,7 +56,7 @@ static void (* sharcdasm_table[256])(UINT32, UINT64) =
 	dasm_compute_dreg_dmpm,
 	dasm_compute_dreg_dmpm,
 
-	// 0x30 - 0x3f
+	/* 0x30 - 0x3f */
 	dasm_compute_dreg_dmpm,
 	dasm_compute_dreg_dmpm,
 	dasm_compute_dreg_dmpm,
@@ -74,7 +74,7 @@ static void (* sharcdasm_table[256])(UINT32, UINT64) =
 	dasm_compute_dreg_dmpm,
 	dasm_compute_dreg_dmpm,
 
-	// 0x40 - 0x4f
+	/* 0x40 - 0x4f */
 	dasm_compute_uregdmpm_regmod,
 	dasm_compute_uregdmpm_regmod,
 	dasm_compute_uregdmpm_regmod,
@@ -92,7 +92,7 @@ static void (* sharcdasm_table[256])(UINT32, UINT64) =
 	dasm_compute_uregdmpm_regmod,
 	dasm_compute_uregdmpm_regmod,
 
-	// 0x50 - 0x5f
+	/* 0x50 - 0x5f */
 	dasm_compute_uregdmpm_regmod,
 	dasm_compute_uregdmpm_regmod,
 	dasm_compute_uregdmpm_regmod,
@@ -110,7 +110,7 @@ static void (* sharcdasm_table[256])(UINT32, UINT64) =
 	dasm_compute_uregdmpm_regmod,
 	dasm_compute_uregdmpm_regmod,
 
-	// 0x60 - 0x6f
+	/* 0x60 - 0x6f */
 	dasm_compute_dregdmpm_immmod,
 	dasm_compute_dregdmpm_immmod,
 	dasm_compute_dregdmpm_immmod,
@@ -128,7 +128,7 @@ static void (* sharcdasm_table[256])(UINT32, UINT64) =
 	dasm_compute_dregdmpm_immmod,
 	dasm_compute_dregdmpm_immmod,
 
-	// 0x70 - 0x7f
+	/* 0x70 - 0x7f */
 	dasm_compute_ureg_ureg,
 	dasm_compute_ureg_ureg,
 	dasm_compute_ureg_ureg,
@@ -146,7 +146,7 @@ static void (* sharcdasm_table[256])(UINT32, UINT64) =
 	dasm_compute_ureg_ureg,
 	dasm_compute_ureg_ureg,
 
-	// 0x80 - 0x8f
+	/* 0x80 - 0x8f */
 	dasm_immshift_dregdmpm,
 	dasm_immshift_dregdmpm,
 	dasm_immshift_dregdmpm,
@@ -164,7 +164,7 @@ static void (* sharcdasm_table[256])(UINT32, UINT64) =
 	dasm_immshift_dregdmpm,
 	dasm_immshift_dregdmpm,
 
-	// 0x90 - 0x9f
+	/* 0x90 - 0x9f */
 	dasm_immmove_immdata_dmpm,
 	dasm_immmove_immdata_dmpm,
 	dasm_immmove_immdata_dmpm,
@@ -182,7 +182,7 @@ static void (* sharcdasm_table[256])(UINT32, UINT64) =
 	dasm_immmove_immdata_dmpm,
 	dasm_immmove_immdata_dmpm,
 
-	// 0xa0 - 0xaf
+	/* 0xa0 - 0xaf */
 	dasm_immmove_uregdmpm_indirect,
 	dasm_immmove_uregdmpm_indirect,
 	dasm_immmove_uregdmpm_indirect,
@@ -200,7 +200,7 @@ static void (* sharcdasm_table[256])(UINT32, UINT64) =
 	dasm_immmove_uregdmpm_indirect,
 	dasm_immmove_uregdmpm_indirect,
 
-	// 0xb0 - 0xbf
+	/* 0xb0 - 0xbf */
 	dasm_immmove_uregdmpm_indirect,
 	dasm_immmove_uregdmpm_indirect,
 	dasm_immmove_uregdmpm_indirect,
@@ -218,7 +218,7 @@ static void (* sharcdasm_table[256])(UINT32, UINT64) =
 	dasm_immmove_uregdmpm_indirect,
 	dasm_immmove_uregdmpm_indirect,
 
-	// 0xc0 - 0xcf
+	/* 0xc0 - 0xcf */
 	dasm_indirect_jump_compute_dregdm,
 	dasm_indirect_jump_compute_dregdm,
 	dasm_indirect_jump_compute_dregdm,
@@ -236,7 +236,7 @@ static void (* sharcdasm_table[256])(UINT32, UINT64) =
 	dasm_indirect_jump_compute_dregdm,
 	dasm_indirect_jump_compute_dregdm,
 
-	// 0xd0 - 0xdf
+	/* 0xd0 - 0xdf */
 	dasm_indirect_jump_compute_dregdm,
 	dasm_indirect_jump_compute_dregdm,
 	dasm_indirect_jump_compute_dregdm,
@@ -254,7 +254,7 @@ static void (* sharcdasm_table[256])(UINT32, UINT64) =
 	dasm_indirect_jump_compute_dregdm,
 	dasm_indirect_jump_compute_dregdm,
 
-	// 0xe0 - 0xef
+	/* 0xe0 - 0xef */
 	dasm_indirect_jump_compute_dregdm,
 	dasm_indirect_jump_compute_dregdm,
 	dasm_indirect_jump_compute_dregdm,
@@ -272,7 +272,7 @@ static void (* sharcdasm_table[256])(UINT32, UINT64) =
 	dasm_indirect_jump_compute_dregdm,
 	dasm_indirect_jump_compute_dregdm,
 
-	// 0xf0 - 0xff
+	/* 0xf0 - 0xff */
 	dasm_indirect_jump_compute_dregdm,
 	dasm_indirect_jump_compute_dregdm,
 	dasm_indirect_jump_compute_dregdm,

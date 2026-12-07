@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*********************************************************************
-
-    debugvw.c
-
-    Debugger view engine.
-
-*********************************************************************/
+/*
+ * Debugger view engine.
+ */
 
 #include "driver.h"
 #include "debugvw.h"
@@ -20,19 +16,11 @@
 
 
 
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
-
 #define DEFAULT_DASM_LINES	(1000)
 #define DEFAULT_DASM_WIDTH	(50)
 #define DASM_MAX_BYTES		(16)
 #define MEM_MAX_LINE_WIDTH	(1024)
 
-
-/***************************************************************************
-    TYPE DEFINITIONS
-***************************************************************************/
 
 /* debug_view_callbacks contains calbacks specific to a given view */
 typedef struct _debug_view_callbacks debug_view_callbacks;
@@ -164,17 +152,9 @@ struct _debug_view_textbuf
 
 
 
-/***************************************************************************
-    LOCAL VARIABLES
-***************************************************************************/
-
 static debug_view *first_view;
 
 
-
-/***************************************************************************
-    PROTOTYPES
-***************************************************************************/
 
 static int console_alloc(debug_view *view);
 
@@ -216,16 +196,9 @@ static const debug_view_callbacks callback_table[] =
 
 
 
-/***************************************************************************
-
-    Initialization and shutdown
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    debug_view_init - initializes the view system
--------------------------------------------------*/
-
+/**
+ * Initializes the view system
+ */
 void debug_view_init(void)
 {
 	/* reset the initial list */
@@ -234,10 +207,9 @@ void debug_view_init(void)
 }
 
 
-/*-------------------------------------------------
-    debug_view_exit - exits the view system
--------------------------------------------------*/
-
+/**
+ * Exits the view system
+ */
 void debug_view_exit(void)
 {
 	/* kill all the views */
@@ -247,17 +219,9 @@ void debug_view_exit(void)
 
 
 
-/***************************************************************************
-
-    View creation/deletion
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    debug_view_alloc - allocate a new debug
-    view
--------------------------------------------------*/
-
+/**
+ * Allocate a new debug view
+ */
 debug_view *debug_view_alloc(int type)
 {
 	debug_view *view;
@@ -303,10 +267,9 @@ debug_view *debug_view_alloc(int type)
 }
 
 
-/*-------------------------------------------------
-    debug_view_free - free a debug view
--------------------------------------------------*/
-
+/**
+ * Free a debug view
+ */
 void debug_view_free(debug_view *view)
 {
 	debug_view *curview, *prevview;
@@ -333,17 +296,9 @@ void debug_view_free(debug_view *view)
 
 
 
-/***************************************************************************
-
-    Property management
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    debug_view_get_property - return the value
-    of a given property
--------------------------------------------------*/
-
+/**
+ * Return the value of a given property
+ */
 void debug_view_get_property(debug_view *view, int property, debug_property_info *value)
 {
 	switch (property)
@@ -410,11 +365,9 @@ void debug_view_get_property(debug_view *view, int property, debug_property_info
 }
 
 
-/*-------------------------------------------------
-    debug_view_set_property - set the value
-    of a given property
--------------------------------------------------*/
-
+/**
+ * Set the value of a given property
+ */
 void debug_view_set_property(debug_view *view, int property, debug_property_info value)
 {
 	switch (property)
@@ -539,17 +492,11 @@ void debug_view_set_property(debug_view *view, int property, debug_property_info
 
 
 
-/***************************************************************************
+/* Update management */
 
-    Update management
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    debug_view_begin_update - bracket a sequence
-    of changes so that only one update occurs
--------------------------------------------------*/
-
+/**
+ * Bracket a sequence of changes so that only one update occurs
+ */
 void debug_view_begin_update(debug_view *view)
 {
 	/* bump the level */
@@ -557,11 +504,9 @@ void debug_view_begin_update(debug_view *view)
 }
 
 
-/*-------------------------------------------------
-    debug_view_end_update - bracket a sequence
-    of changes so that only one update occurs
--------------------------------------------------*/
-
+/**
+ * Bracket a sequence of changes so that only one update occurs
+ */
 void debug_view_end_update(debug_view *view)
 {
 	/* if we hit zero, call the update function */
@@ -597,11 +542,9 @@ void debug_view_end_update(debug_view *view)
 }
 
 
-/*-------------------------------------------------
-    debug_view_update_all - force all views to
-    refresh
--------------------------------------------------*/
-
+/**
+ * Force all views to refresh
+ */
 void debug_view_update_all(void)
 {
 	debug_view *view;
@@ -616,11 +559,9 @@ void debug_view_update_all(void)
 }
 
 
-/*-------------------------------------------------
-    debug_view_update_type - force all views of
-    a given type to refresh
--------------------------------------------------*/
-
+/**
+ * Force all views of a given type to refresh
+ */
 void debug_view_update_type(int type)
 {
 	debug_view *view;
@@ -637,16 +578,9 @@ void debug_view_update_type(int type)
 
 
 
-/***************************************************************************
-
-    Console view
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    console_alloc - allocate memory for the log view
--------------------------------------------------*/
-
+/**
+ * Allocate memory for the log view
+ */
 static int console_alloc(debug_view *view)
 {
 	return textbuf_alloc(view, debug_console_get_textbuf());
@@ -654,16 +588,9 @@ static int console_alloc(debug_view *view)
 
 
 
-/***************************************************************************
-
-    Log view
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    log_alloc - allocate memory for the log view
--------------------------------------------------*/
-
+/**
+ * Allocate memory for the log view
+ */
 static int log_alloc(debug_view *view)
 {
 	return textbuf_alloc(view, debug_errorlog_get_textbuf());
@@ -671,17 +598,9 @@ static int log_alloc(debug_view *view)
 
 
 
-/***************************************************************************
-
-    Generic text buffer view
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    textbuf_alloc - allocate memory for a text
-    buffer view
--------------------------------------------------*/
-
+/**
+ * Allocate memory for a text buffer view
+ */
 static int textbuf_alloc(debug_view *view, text_buffer *textbuf)
 {
 	debug_view_textbuf *textdata;
@@ -702,10 +621,9 @@ static int textbuf_alloc(debug_view *view, text_buffer *textbuf)
 }
 
 
-/*-------------------------------------------------
-    textbuf_free - free memory for the log view
--------------------------------------------------*/
-
+/**
+ * Free memory for the log view
+ */
 static void textbuf_free(debug_view *view)
 {
 	debug_view_textbuf *textdata = view->extra_data;
@@ -717,10 +635,9 @@ static void textbuf_free(debug_view *view)
 }
 
 
-/*-------------------------------------------------
-    textbuf_update - update the log view
--------------------------------------------------*/
-
+/**
+ * Update the log view
+ */
 static void textbuf_update(debug_view *view)
 {
 	debug_view_textbuf *textdata = view->extra_data;
@@ -784,11 +701,9 @@ static void textbuf_update(debug_view *view)
 }
 
 
-/*-------------------------------------------------
-    textbuf_getprop - return the value
-    of a given property
--------------------------------------------------*/
-
+/**
+ * Return the value of a given property
+ */
 static void	textbuf_getprop(debug_view *view, UINT32 property, debug_property_info *value)
 {
 	debug_view_textbuf *textdata = view->extra_data;
@@ -806,11 +721,9 @@ static void	textbuf_getprop(debug_view *view, UINT32 property, debug_property_in
 }
 
 
-/*-------------------------------------------------
-    textbuf_setprop - set the value
-    of a given property
--------------------------------------------------*/
-
+/**
+ * Set the value of a given property
+ */
 static void	textbuf_setprop(debug_view *view, UINT32 property, debug_property_info value)
 {
 	debug_view_textbuf *textdata = view->extra_data;
@@ -850,17 +763,9 @@ static void	textbuf_setprop(debug_view *view, UINT32 property, debug_property_in
 
 
 
-/***************************************************************************
-
-    Registers view
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    registers_alloc - allocate memory for the
-    registers view
--------------------------------------------------*/
-
+/**
+ * Allocate memory for the registers view
+ */
 static int registers_alloc(debug_view *view)
 {
 	debug_view_registers *regdata;
@@ -880,11 +785,9 @@ static int registers_alloc(debug_view *view)
 }
 
 
-/*-------------------------------------------------
-    registers_free - free memory for the
-    registers view
--------------------------------------------------*/
-
+/**
+ * Free memory for the registers view
+ */
 static void registers_free(debug_view *view)
 {
 	debug_view_registers *regdata = view->extra_data;
@@ -896,11 +799,9 @@ static void registers_free(debug_view *view)
 }
 
 
-/*-------------------------------------------------
-    add_register - adds a register to the
-    registers view
--------------------------------------------------*/
-
+/**
+ * Adds a register to the registers view
+ */
 static void add_register(debug_view *view, int regnum, const char *str)
 {
 	debug_view_registers *regdata = view->extra_data;
@@ -953,11 +854,9 @@ static void add_register(debug_view *view, int regnum, const char *str)
 }
 
 
-/*-------------------------------------------------
-    registers_recompute - recompute all info
-    for the registers view
--------------------------------------------------*/
-
+/**
+ * Recompute all info for the registers view
+ */
 static void registers_recompute(debug_view *view)
 {
 	debug_view_registers *regdata = view->extra_data;
@@ -1053,11 +952,9 @@ static void registers_recompute(debug_view *view)
 }
 
 
-/*-------------------------------------------------
-    registers_update - update the contents of
-    the register view
--------------------------------------------------*/
-
+/**
+ * Update the contents of the register view
+ */
 static void registers_update(debug_view *view)
 {
 	UINT32 execution_counter = debug_get_execution_counter();
@@ -1178,11 +1075,9 @@ static void registers_update(debug_view *view)
 }
 
 
-/*-------------------------------------------------
-    registers_getprop - return the value
-    of a given property
--------------------------------------------------*/
-
+/**
+ * Return the value of a given property
+ */
 static void	registers_getprop(debug_view *view, UINT32 property, debug_property_info *value)
 {
 	debug_view_registers *regdata = view->extra_data;
@@ -1200,11 +1095,10 @@ static void	registers_getprop(debug_view *view, UINT32 property, debug_property_
 }
 
 
-/*-------------------------------------------------
-    registers_getprop - set the value
-    of a given property
--------------------------------------------------*/
-
+/**
+ * registers_getprop - set the value
+ * of a given property
+ */
 static void	registers_setprop(debug_view *view, UINT32 property, debug_property_info value)
 {
 	debug_view_registers *regdata = view->extra_data;
@@ -1230,17 +1124,9 @@ static void	registers_setprop(debug_view *view, UINT32 property, debug_property_
 
 
 
-/***************************************************************************
-
-    Disassembly view
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    disasm_alloc - allocate disasm for the
-    disassembly view
--------------------------------------------------*/
-
+/**
+ * Allocate disasm for the disassembly view
+ */
 static int disasm_alloc(debug_view *view)
 {
 	debug_view_disasm *dasmdata;
@@ -1270,11 +1156,9 @@ static int disasm_alloc(debug_view *view)
 }
 
 
-/*-------------------------------------------------
-    disasm_free - free disasm for the
-    disassembly view
--------------------------------------------------*/
-
+/**
+ * Free disasm for the disassembly view
+ */
 static void disasm_free(debug_view *view)
 {
 	debug_view_disasm *dasmdata = view->extra_data;
@@ -1296,11 +1180,9 @@ static void disasm_free(debug_view *view)
 }
 
 
-/*-------------------------------------------------
-    disasm_back_up - back up the specified number
-    of instructions from the given PC
--------------------------------------------------*/
-
+/**
+ * Back up the specified number of instructions from the given PC
+ */
 static offs_t disasm_back_up(int cpunum, const debug_cpu_info *cpuinfo, offs_t startpc, int numinstrs)
 {
 	int minlen = BYTE2ADDR(activecpu_min_instruction_bytes(), cpuinfo, ADDRESS_SPACE_PROGRAM);
@@ -1388,11 +1270,9 @@ static offs_t disasm_back_up(int cpunum, const debug_cpu_info *cpuinfo, offs_t s
 }
 
 
-/*-------------------------------------------------
-    disasm_generate_bytes - generate the opcode
-    byte values
--------------------------------------------------*/
-
+/**
+ * Generate the opcode byte values
+ */
 static void disasm_generate_bytes(offs_t pcbyte, int numbytes, const debug_cpu_info *cpuinfo, int minbytes, char *string, int maxchars, int encrypted)
 {
 	int byte, offset = 0;
@@ -1444,11 +1324,9 @@ static void disasm_generate_bytes(offs_t pcbyte, int numbytes, const debug_cpu_i
 }
 
 
-/*-------------------------------------------------
-    disasm_recompute - recompute selected info
-    for the disassembly view
--------------------------------------------------*/
-
+/**
+ * Recompute selected info for the disassembly view
+ */
 static void disasm_recompute(debug_view *view, offs_t pc, int startline, int lines, int original_cpunum)
 {
 	debug_view_disasm *dasmdata = view->extra_data;
@@ -1579,12 +1457,12 @@ static void disasm_recompute(debug_view *view, offs_t pc, int startline, int lin
 				char bob[DEBUG_COMMENT_MAX_LINE_LENGTH] ;
 				char pre[8] ;
 
-				// Stick in the 'comment' symbol
+				/* Stick in the 'comment' symbol */
 				sprintf(pre, "// ") ;
 				for (i = 0; i < strlen(pre); i++)
 					destbuf[dasmdata->divider2+i] = pre[i] ;
 
-				// Stick in the comment itself
+				/* Stick in the comment itself */
 				strcpy(bob, debug_comment_get_text(cpu_getactivecpu(), comment_address, debug_comment_get_opcode_crc32(comment_address))) ;
 				for (i = 0; i < (dasmdata->allocated_cols - dasmdata->divider2 - strlen(pre) - 1); i++)
 					destbuf[dasmdata->divider2+i+strlen(pre)] = bob[i] ;
@@ -1608,11 +1486,9 @@ static void disasm_recompute(debug_view *view, offs_t pc, int startline, int lin
 }
 
 
-/*-------------------------------------------------
-    disasm_update - update the contents of
-    the disassembly view
--------------------------------------------------*/
-
+/**
+ * Update the contents of the disassembly view
+ */
 static void disasm_update(debug_view *view)
 {
 	debug_view_disasm *dasmdata = view->extra_data;
@@ -1760,11 +1636,9 @@ static void disasm_update(debug_view *view)
 }
 
 
-/*-------------------------------------------------
-    disasm_getprop - return the value
-    of a given property
--------------------------------------------------*/
-
+/**
+ * Return the value of a given property
+ */
 static void	disasm_getprop(debug_view *view, UINT32 property, debug_property_info *value)
 {
 	debug_view_disasm *dasmdata = view->extra_data;
@@ -1802,11 +1676,10 @@ static void	disasm_getprop(debug_view *view, UINT32 property, debug_property_inf
 }
 
 
-/*-------------------------------------------------
-    disasm_getprop - set the value
-    of a given property
--------------------------------------------------*/
-
+/**
+ * disasm_getprop - set the value
+ * of a given property
+ */
 static void	disasm_setprop(debug_view *view, UINT32 property, debug_property_info value)
 {
 	debug_view_disasm *dasmdata = view->extra_data;
@@ -1895,23 +1768,15 @@ static void	disasm_setprop(debug_view *view, UINT32 property, debug_property_inf
 
 
 
-/***************************************************************************
-
-    Memory view
-
-***************************************************************************/
-
 /*
-00000000  00 11 22 33 44 55 66 77-88 99 aa bb cc dd ee ff  0123456789abcdef
-00000000   0011  2233  4455  6677- 8899  aabb  ccdd  eeff  0123456789abcdef
-00000000    00112233    44556677 -  8899aabb    ccddeeff   0123456789abcdef
-*/
+ * 00000000  00 11 22 33 44 55 66 77-88 99 aa bb cc dd ee ff  0123456789abcdef
+ * 00000000   0011  2233  4455  6677- 8899  aabb  ccdd  eeff  0123456789abcdef
+ * 00000000    00112233    44556677 -  8899aabb    ccddeeff   0123456789abcdef
+ */
 
-/*-------------------------------------------------
-    memory_alloc - allocate memory for the
-    memory view
--------------------------------------------------*/
-
+/**
+ * Allocate memory for the memory view
+ */
 static int memory_alloc(debug_view *view)
 {
 	debug_view_memory *memdata;
@@ -1939,11 +1804,9 @@ static int memory_alloc(debug_view *view)
 }
 
 
-/*-------------------------------------------------
-    memory_free - free memory for the
-    memory view
--------------------------------------------------*/
-
+/**
+ * Free memory for the memory view
+ */
 static void memory_free(debug_view *view)
 {
 	debug_view_memory *memdata = view->extra_data;
@@ -1961,11 +1824,9 @@ static void memory_free(debug_view *view)
 }
 
 
-/*-------------------------------------------------
-    memory_get_cursor_pos - return the cursor
-    position as an address and a shift value
--------------------------------------------------*/
-
+/**
+ * Return the cursor position as an address and a shift value
+ */
 static int memory_get_cursor_pos(debug_view *view, offs_t *address, UINT8 *shift)
 {
 	debug_view_memory *memdata = view->extra_data;
@@ -2053,12 +1914,9 @@ static int memory_get_cursor_pos(debug_view *view, offs_t *address, UINT8 *shift
 }
 
 
-/*-------------------------------------------------
-    memory_set_cursor_pos - set the cursor
-    position as a function of an address and a
-    shift value
--------------------------------------------------*/
-
+/**
+ * Set the cursor position as a function of an address and a shift value
+ */
 static void memory_set_cursor_pos(debug_view *view, offs_t address, UINT8 shift)
 {
 	debug_view_memory *memdata = view->extra_data;
@@ -2124,10 +1982,9 @@ static void memory_set_cursor_pos(debug_view *view, offs_t address, UINT8 shift)
 }
 
 
-/*-------------------------------------------------
-    memory_read_byte - generic byte reader
--------------------------------------------------*/
-
+/**
+ * Generic byte reader
+ */
 static UINT8 memory_read_byte(debug_view_memory *memdata, offs_t offs)
 {
 	/* if no raw data, just use the standard debug routines */
@@ -2142,10 +1999,9 @@ static UINT8 memory_read_byte(debug_view_memory *memdata, offs_t offs)
 }
 
 
-/*-------------------------------------------------
-    memory_read_word - generic word reader
--------------------------------------------------*/
-
+/**
+ * Generic word reader
+ */
 static UINT16 memory_read_word(debug_view_memory *memdata, offs_t offs)
 {
 	/* if no raw data, just use the standard debug routines */
@@ -2160,10 +2016,9 @@ static UINT16 memory_read_word(debug_view_memory *memdata, offs_t offs)
 }
 
 
-/*-------------------------------------------------
-    memory_read_dword - generic dword reader
--------------------------------------------------*/
-
+/**
+ * Generic dword reader
+ */
 static UINT32 memory_read_dword(debug_view_memory *memdata, offs_t offs)
 {
 	/* if no raw data, just use the standard debug routines */
@@ -2178,10 +2033,9 @@ static UINT32 memory_read_dword(debug_view_memory *memdata, offs_t offs)
 }
 
 
-/*-------------------------------------------------
-    memory_read_qword - generic qword reader
--------------------------------------------------*/
-
+/**
+ * Generic qword reader
+ */
 static UINT64 memory_read_qword(debug_view_memory *memdata, offs_t offs)
 {
 	/* if no raw data, just use the standard debug routines */
@@ -2196,10 +2050,9 @@ static UINT64 memory_read_qword(debug_view_memory *memdata, offs_t offs)
 }
 
 
-/*-------------------------------------------------
-    memory_write_byte - generic byte writer
--------------------------------------------------*/
-
+/**
+ * Generic byte writer
+ */
 static void memory_write_byte(debug_view_memory *memdata, offs_t offs, UINT8 data)
 {
 	/* if no raw data, just use the standard debug routines */
@@ -2217,10 +2070,9 @@ static void memory_write_byte(debug_view_memory *memdata, offs_t offs, UINT8 dat
 }
 
 
-/*-------------------------------------------------
-    memory_write_word - generic word writer
--------------------------------------------------*/
-
+/**
+ * Generic word writer
+ */
 static void memory_write_word(debug_view_memory *memdata, offs_t offs, UINT16 data)
 {
 	/* if no raw data, just use the standard debug routines */
@@ -2244,10 +2096,9 @@ static void memory_write_word(debug_view_memory *memdata, offs_t offs, UINT16 da
 }
 
 
-/*-------------------------------------------------
-    memory_write_dword - generic dword writer
--------------------------------------------------*/
-
+/**
+ * Generic dword writer
+ */
 static void memory_write_dword(debug_view_memory *memdata, offs_t offs, UINT32 data)
 {
 	/* if no raw data, just use the standard debug routines */
@@ -2271,10 +2122,9 @@ static void memory_write_dword(debug_view_memory *memdata, offs_t offs, UINT32 d
 }
 
 
-/*-------------------------------------------------
-    memory_write_qword - generic qword writer
--------------------------------------------------*/
-
+/**
+ * Generic qword writer
+ */
 static void memory_write_qword(debug_view_memory *memdata, offs_t offs, UINT64 data)
 {
 	/* if no raw data, just use the standard debug routines */
@@ -2298,11 +2148,9 @@ static void memory_write_qword(debug_view_memory *memdata, offs_t offs, UINT64 d
 }
 
 
-/*-------------------------------------------------
-    memory_handle_char - handle a character typed
-    within the current view
--------------------------------------------------*/
-
+/**
+ * Handle a character typed within the current view
+ */
 static void memory_handle_char(debug_view *view, char chval)
 {
 	debug_view_memory *memdata = view->extra_data;
@@ -2385,11 +2233,9 @@ static void memory_handle_char(debug_view *view, char chval)
 }
 
 
-/*-------------------------------------------------
-    memory_update - update the contents of
-    the register view
--------------------------------------------------*/
-
+/**
+ * Update the contents of the register view
+ */
 static void memory_update(debug_view *view)
 {
 	debug_view_memory *memdata = view->extra_data;
@@ -2666,11 +2512,9 @@ static void memory_update(debug_view *view)
 }
 
 
-/*-------------------------------------------------
-    memory_getprop - return the value
-    of a given property
--------------------------------------------------*/
-
+/**
+ * Return the value of a given property
+ */
 static void	memory_getprop(debug_view *view, UINT32 property, debug_property_info *value)
 {
 	debug_view_memory *memdata = view->extra_data;
@@ -2732,11 +2576,9 @@ static void	memory_getprop(debug_view *view, UINT32 property, debug_property_inf
 }
 
 
-/*-------------------------------------------------
-    memory_setprop - set the value
-    of a given property
--------------------------------------------------*/
-
+/**
+ * Set the value of a given property
+ */
 static void	memory_setprop(debug_view *view, UINT32 property, debug_property_info value)
 {
 	debug_view_memory *memdata = view->extra_data;

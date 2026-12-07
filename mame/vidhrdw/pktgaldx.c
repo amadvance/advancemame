@@ -77,7 +77,9 @@ static int pktgaldx_bank_callback(const int bank)
 	return ((bank>>4) & 0x7) * 0x1000;
 }
 
-/* Video on the orginal */
+/**
+ * Video on the orginal
+ */
 VIDEO_START(pktgaldx)
 {
 	if (deco16_1_video_init())
@@ -101,7 +103,9 @@ VIDEO_UPDATE(pktgaldx)
 	deco16_tilemap_1_draw(bitmap,cliprect,0,0);
 }
 
-/* Video for the bootleg */
+/**
+ * Video for the bootleg
+ */
 VIDEO_START(pktgaldb)
 {
 	return 0;

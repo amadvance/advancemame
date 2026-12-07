@@ -1,13 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/**********************************************************************
-
-  machine.c
-
-  Functions to emulate general aspects of the machine (RAM, ROM, interrups,
-  I/O ports)
-
-**********************************************************************/
+/*
+ * Functions to emulate general aspects of the machine (RAM, ROM, interrups,
+ * I/O ports)
+ */
 
 #include <stdio.h>
 #include "driver.h"

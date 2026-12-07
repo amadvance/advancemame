@@ -1,19 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods,R. Belmont
-/***************************************************************************
-
-	machine/apple3.c
-
-	Apple ///
-
-
-	VIA #0 (D VIA)
-		CA1:	1 if a cartridge is inserted, 0 otherwise
-
-	VIA #1 (E VIA)
-		CA2:	1 if key pressed, 0 otherwise
-
-***************************************************************************/
+/*
+ * Apple ///
+ *
+ * VIA #0 (D VIA)
+ *     CA1:    1 if a cartridge is inserted, 0 otherwise
+ *
+ * VIA #1 (E VIA)
+ *     CA2:    1 if key pressed, 0 otherwise
+ */
 
 #include "includes/apple3.h"
 #include "includes/apple2.h"
@@ -40,8 +35,6 @@ static offs_t zpa;
 #define LOG_INDXADDR	1
 
 
-
-/* ----------------------------------------------------------------------- */
 
 static int profile_lastaddr;
 static UINT8 profile_gotstrobe;
@@ -113,8 +106,6 @@ static void apple3_profile_w(offs_t offset, UINT8 data)
 }
 
 
-
-/* ----------------------------------------------------------------------- */
 
 static READ8_HANDLER( apple3_c0xx_r )
 {
@@ -464,7 +455,9 @@ static void apple3_via_out(UINT8 *var, UINT8 data)
 }
 
 
-/* these are here to appease the Apple /// confidence tests */
+/**
+ * These are here to appease the Apple /// confidence tests
+ */
 static READ8_HANDLER(apple3_via_1_in_a) { return ~0; }
 static READ8_HANDLER(apple3_via_1_in_b) { return ~0; }
 
@@ -713,9 +706,11 @@ DRIVER_INIT( apple3 )
 
 	memory_set_opbase_handler(0, apple3_opbase);
 
-	/* the Apple /// does some weird tricks whereby it monitors the SYNC pin
+	/*
+	 * the Apple /// does some weird tricks whereby it monitors the SYNC pin
 	 * on the CPU to check for indexed instructions and directs them to
-	 * different memory locations */
+	 * different memory locations
+	 */
 	cpunum_set_info_fct(0, CPUINFO_PTR_M6502_READINDEXED_CALLBACK, (genf *) apple3_indexed_read);
 	cpunum_set_info_fct(0, CPUINFO_PTR_M6502_WRITEINDEXED_CALLBACK, (genf *) apple3_indexed_write);
 }

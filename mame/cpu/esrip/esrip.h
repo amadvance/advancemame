@@ -1,7 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Philip Bennett
 
-/* Interface for the Entertainment Sciences RIP */
+/*
+ * Interface for the Entertainment Sciences RIP
+ */
 
 #ifndef _ESRIP_H
 #define _ESRIP_H

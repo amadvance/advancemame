@@ -4,64 +4,58 @@
 #define XE_SKIPIDLE 1
 #define XE_DMADELAY (256)
 
-/***************************************************************************
-
-    Xexex  (c) 1991 Konami - GX067
-
-
-Change Log
-----------
-
-(ATXXXX03)
-
-Hooked up missing memory handler, emulated object DMA, revised IRQ,
-rewrote the K053250(LVC) effect generator, ported tilemaps to use the
-K056832 emulation(the K054157 is a complete subset of the K056832),
-corrected a few K054539 PCM chip misbehaviors, etc.
-
-
-The following bugs appear to be fixed:
-
-General:
-
-- game doesn't slow down like the arcade
-    IRQ 5 is the "OBJDMA end interrupt" and shouldn't be triggered
-    if DMA didn't complete within the frame.
-
-    * game speed may not be 100% correct but close to that on the
-    Gamest video especially in stage 6. Xexex is 384x256 which suggests
-    an 8Mhz horizontal dotclock and DMA delay can range up to 32.0us(clear)
-    + 256.0us(transfer). Increase XE_DMADELAY if emulation runs faster
-    than the original or use cheat to overclock CPU 0 if you prefer faster
-    gameplay.
-
-- sprite lag, dithering, flicking (DMA)
-- line effects go out of sync (K053250 also does DMA)
-- inconsistent reverb (maths bug)
-- lasers don't change color (IRQ masking)
-- xexex057gre_1 (delayed sfx, missing speech, Xexexj only: random 1-up note)
-- xexex057gre_2 (reversed stereo)
-- xexex065gre (coin up problems, IRQ order)
-
-- L1: xexex067gre (tilemap boundary), misaligned bosses (swapXY)
-- L2: xexex061gre (K054157 offset)
-- L4: half the foreground missing (LVC no-wraparound)
-- L5: poly-face boss missing (coordinate masking)
-- L6: sticky galaxies (LVC scroll bug)
-- L7: misaligned ship patches (swapXY)
-
-
-Unresolved Issues:
-
-- random 1-up notes still pop up in the world version (filtered temporarily)
-- mono/stereo softdip has no effect (xexex057gre_3, external mixing?)
-- K053250 shows a one-frame glitch at stage 1 boss (DMA timing?)
-- stage 3 intro missing alpha effect (known K054338 deficiency)
-- the stage 4 boss(tentacles) sometimes appears darker (palette update timing?)
-- the furthest layer in stage 5 shakes when scrolling up or down (needs verification)
-- Elaine's end-game graphics has wrong masking effect (known non-zoomed pdrawgfx issue)
-
-***************************************************************************/
+/*
+ *     Xexex  (c) 1991 Konami - GX067
+ *
+ * Change Log
+ *
+ * (ATXXXX03)
+ *
+ * Hooked up missing memory handler, emulated object DMA, revised IRQ,
+ * rewrote the K053250(LVC) effect generator, ported tilemaps to use the
+ * K056832 emulation(the K054157 is a complete subset of the K056832),
+ * corrected a few K054539 PCM chip misbehaviors, etc.
+ *
+ * The following bugs appear to be fixed:
+ *
+ * General:
+ *
+ * - game doesn't slow down like the arcade
+ *     IRQ 5 is the "OBJDMA end interrupt" and shouldn't be triggered
+ *     if DMA didn't complete within the frame.
+ *
+ *     * game speed may not be 100% correct but close to that on the
+ *     Gamest video especially in stage 6. Xexex is 384x256 which suggests
+ *     an 8Mhz horizontal dotclock and DMA delay can range up to 32.0us(clear)
+ *     + 256.0us(transfer). Increase XE_DMADELAY if emulation runs faster
+ *     than the original or use cheat to overclock CPU 0 if you prefer faster
+ *     gameplay.
+ *
+ * - sprite lag, dithering, flicking (DMA)
+ * - line effects go out of sync (K053250 also does DMA)
+ * - inconsistent reverb (maths bug)
+ * - lasers don't change color (IRQ masking)
+ * - xexex057gre_1 (delayed sfx, missing speech, Xexexj only: random 1-up note)
+ * - xexex057gre_2 (reversed stereo)
+ * - xexex065gre (coin up problems, IRQ order)
+ *
+ * - L1: xexex067gre (tilemap boundary), misaligned bosses (swapXY)
+ * - L2: xexex061gre (K054157 offset)
+ * - L4: half the foreground missing (LVC no-wraparound)
+ * - L5: poly-face boss missing (coordinate masking)
+ * - L6: sticky galaxies (LVC scroll bug)
+ * - L7: misaligned ship patches (swapXY)
+ *
+ * Unresolved Issues:
+ *
+ * - random 1-up notes still pop up in the world version (filtered temporarily)
+ * - mono/stereo softdip has no effect (xexex057gre_3, external mixing?)
+ * - K053250 shows a one-frame glitch at stage 1 boss (DMA timing?)
+ * - stage 3 intro missing alpha effect (known K054338 deficiency)
+ * - the stage 4 boss(tentacles) sometimes appears darker (palette update timing?)
+ * - the furthest layer in stage 5 shakes when scrolling up or down (needs verification)
+ * - Elaine's end-game graphics has wrong masking effect (known non-zoomed pdrawgfx issue)
+ */
 
 #include "driver.h"
 
@@ -128,7 +122,7 @@ static void xexex_objdma(int limiter)
 
 	counter = frame;
 	frame = cpu_getcurrentframe();
-	if (limiter && counter == frame) return; // make sure we only do DMA transfer once per frame
+	if (limiter && counter == frame) return; /* make sure we only do DMA transfer once per frame */
 
 	K053247_export_config(&dst, 0, 0, 0, &counter);
 	src = spriteram16;
@@ -228,7 +222,7 @@ static WRITE16_HANDLER( sound_cmd1_w )
 {
 	if(ACCESSING_LSB)
 	{
-		// anyone knows why 0x1a keeps lurking the sound queue in the world version???
+		/* anyone knows why 0x1a keeps lurking the sound queue in the world version??? */
 		if (xexex_strip0x1a)
 			if (soundlatch2_r(0)==1 && data==0x1a) return;
 
@@ -277,11 +271,13 @@ static void dmaend_callback(int data)
 {
 	if (cur_control2 & 0x0040)
 	{
-		// foul-proof (CPU0 could be deactivated while we wait)
+		/* foul-proof (CPU0 could be deactivated while we wait) */
 		if (suspension_active) { suspension_active = 0; cpu_trigger(resume_trigger); }
 
-		// IRQ 5 is the "object DMA end interrupt" and shouldn't be triggered
-		// if object data isn't ready for DMA within the frame.
+		/*
+		 * IRQ 5 is the "object DMA end interrupt" and shouldn't be triggered
+		 * if object data isn't ready for DMA within the frame.
+		 */
 		cpunum_set_input_line(0, 5, HOLD_LINE);
 	}
 }
@@ -293,7 +289,7 @@ static INTERRUPT_GEN( xexex_interrupt )
 	switch (cpu_getiloops())
 	{
 		case 0:
-			// IRQ 6 is for test mode only
+			/* IRQ 6 is for test mode only */
 			if (cur_control2 & 0x0020)
 				cpunum_set_input_line(0, 6, HOLD_LINE);
 		break;
@@ -301,15 +297,17 @@ static INTERRUPT_GEN( xexex_interrupt )
 		case 1:
 			if (K053246_is_IRQ_enabled())
 			{
-				// OBJDMA starts at the beginning of V-blank
+				/* OBJDMA starts at the beginning of V-blank */
 				xexex_objdma(0);
 
-				// schedule DMA end interrupt
+				/* schedule DMA end interrupt */
 				timer_adjust(dmadelay_timer, TIME_IN_USEC(XE_DMADELAY), 0, 0);
 			}
 
-			// IRQ 4 is the V-blank interrupt. It controls color, sound and
-			// vital game logics that shouldn't be interfered by frame-drop.
+			/*
+			 * IRQ 4 is the V-blank interrupt. It controls color, sound and
+			 * vital game logics that shouldn't be interfered by frame-drop.
+			 */
 			if (cur_control2 & 0x0800)
 				cpunum_set_input_line(0, 4, HOLD_LINE);
 		break;
@@ -320,13 +318,13 @@ static INTERRUPT_GEN( xexex_interrupt )
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM)
 #if XE_SKIPIDLE
-	AM_RANGE(0x080014, 0x080015) AM_READ(xexex_waitskip_r)		// helps sound CPU by giving back control as early as possible
+	AM_RANGE(0x080014, 0x080015) AM_READ(xexex_waitskip_r)		/* helps sound CPU by giving back control as early as possible */
 #endif
 	AM_RANGE(0x080000, 0x08ffff) AM_READ(MRA16_RAM)
-	AM_RANGE(0x090000, 0x097fff) AM_READ(MRA16_RAM)				// K053247 sprite RAM
-	AM_RANGE(0x098000, 0x09ffff) AM_READ(spriteram16_mirror_r)	// K053247 sprite RAM mirror read
-	AM_RANGE(0x0c4000, 0x0c4001) AM_READ(K053246_word_r)			// Passthrough to sprite roms
-	AM_RANGE(0x0c6000, 0x0c7fff) AM_READ(K053250_0_ram_r)		// K053250 "road" RAM
+	AM_RANGE(0x090000, 0x097fff) AM_READ(MRA16_RAM)				/* K053247 sprite RAM */
+	AM_RANGE(0x098000, 0x09ffff) AM_READ(spriteram16_mirror_r)	/* K053247 sprite RAM mirror read */
+	AM_RANGE(0x0c4000, 0x0c4001) AM_READ(K053246_word_r)			/* Passthrough to sprite roms */
+	AM_RANGE(0x0c6000, 0x0c7fff) AM_READ(K053250_0_ram_r)		/* K053250 "road" RAM */
 	AM_RANGE(0x0c8000, 0x0c800f) AM_READ(K053250_0_r)
 	AM_RANGE(0x0d6014, 0x0d6015) AM_READ(sound_status_r)
 	AM_RANGE(0x0d6000, 0x0d601f) AM_READ(MRA16_RAM)
@@ -338,7 +336,7 @@ static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x100000, 0x17ffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x180000, 0x181fff) AM_READ(K056832_ram_word_r)
 	AM_RANGE(0x182000, 0x183fff) AM_READ(K056832_ram_word_r)
-	AM_RANGE(0x190000, 0x191fff) AM_READ(K056832_rom_word_r)		// Passthrough to tile roms
+	AM_RANGE(0x190000, 0x191fff) AM_READ(K056832_rom_word_r)		/* Passthrough to tile roms */
 	AM_RANGE(0x1a0000, 0x1a1fff) AM_READ(K053250_0_rom_r)
 	AM_RANGE(0x1b0000, 0x1b1fff) AM_READ(MRA16_RAM)
 #if XE_DEBUG
@@ -352,27 +350,27 @@ static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM)					// main ROM
-	AM_RANGE(0x080000, 0x08ffff) AM_WRITE(MWA16_RAM) AM_BASE(&xexex_workram)	// work RAM
-	AM_RANGE(0x090000, 0x097fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16)	// K053247 sprite RAM
-	AM_RANGE(0x098000, 0x09ffff) AM_WRITE(spriteram16_mirror_w)		// K053247 sprite RAM mirror write
-	AM_RANGE(0x0c0000, 0x0c003f) AM_WRITE(K056832_word_w)				// VACSET (K054157)
-	AM_RANGE(0x0c2000, 0x0c2007) AM_WRITE(K053246_word_w)				// OBJSET1
-	AM_RANGE(0x0c6000, 0x0c7fff) AM_WRITE(K053250_0_ram_w)			// K053250 "road" RAM
-	AM_RANGE(0x0c8000, 0x0c800f) AM_WRITE(K053250_0_w)				// background effects generator
-	AM_RANGE(0x0ca000, 0x0ca01f) AM_WRITE(K054338_word_w)				// CLTC
-	AM_RANGE(0x0cc000, 0x0cc01f) AM_WRITE(K053251_lsb_w)				// priority encoder
-	AM_RANGE(0x0d0000, 0x0d001f) AM_WRITE(K053252_word_w)				// CCU
+	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM)					/* main ROM */
+	AM_RANGE(0x080000, 0x08ffff) AM_WRITE(MWA16_RAM) AM_BASE(&xexex_workram)	/* work RAM */
+	AM_RANGE(0x090000, 0x097fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16)	/* K053247 sprite RAM */
+	AM_RANGE(0x098000, 0x09ffff) AM_WRITE(spriteram16_mirror_w)		/* K053247 sprite RAM mirror write */
+	AM_RANGE(0x0c0000, 0x0c003f) AM_WRITE(K056832_word_w)				/* VACSET (K054157) */
+	AM_RANGE(0x0c2000, 0x0c2007) AM_WRITE(K053246_word_w)				/* OBJSET1 */
+	AM_RANGE(0x0c6000, 0x0c7fff) AM_WRITE(K053250_0_ram_w)			/* K053250 "road" RAM */
+	AM_RANGE(0x0c8000, 0x0c800f) AM_WRITE(K053250_0_w)				/* background effects generator */
+	AM_RANGE(0x0ca000, 0x0ca01f) AM_WRITE(K054338_word_w)				/* CLTC */
+	AM_RANGE(0x0cc000, 0x0cc01f) AM_WRITE(K053251_lsb_w)				/* priority encoder */
+	AM_RANGE(0x0d0000, 0x0d001f) AM_WRITE(K053252_word_w)				/* CCU */
 	AM_RANGE(0x0d4000, 0x0d4001) AM_WRITE(sound_irq_w)
 	AM_RANGE(0x0d600c, 0x0d600d) AM_WRITE(sound_cmd1_w)
 	AM_RANGE(0x0d600e, 0x0d600f) AM_WRITE(sound_cmd2_w)
-	AM_RANGE(0x0d6000, 0x0d601f) AM_WRITE(MWA16_RAM)					// sound regs fall through
-	AM_RANGE(0x0d8000, 0x0d8007) AM_WRITE(K056832_b_word_w)			// VSCCS regs
+	AM_RANGE(0x0d6000, 0x0d601f) AM_WRITE(MWA16_RAM)					/* sound regs fall through */
+	AM_RANGE(0x0d8000, 0x0d8007) AM_WRITE(K056832_b_word_w)			/* VSCCS regs */
 	AM_RANGE(0x0de000, 0x0de001) AM_WRITE(control2_w)
 	AM_RANGE(0x100000, 0x17ffff) AM_WRITE(MWA16_ROM)
-	AM_RANGE(0x180000, 0x181fff) AM_WRITE(K056832_ram_word_w) 		// tilemap RAM
-	AM_RANGE(0x182000, 0x183fff) AM_WRITE(K056832_ram_word_w) 		// tilemap RAM mirror
-	AM_RANGE(0x190000, 0x191fff) AM_WRITE(MWA16_ROM)					// tile ROM
+	AM_RANGE(0x180000, 0x181fff) AM_WRITE(K056832_ram_word_w) 		/* tilemap RAM */
+	AM_RANGE(0x182000, 0x183fff) AM_WRITE(K056832_ram_word_w) 		/* tilemap RAM mirror */
+	AM_RANGE(0x190000, 0x191fff) AM_WRITE(MWA16_ROM)					/* tile ROM */
 	AM_RANGE(0x1b0000, 0x1b1fff) AM_WRITE(paletteram16_xrgb_word_be_w) AM_BASE(&paletteram16)
 ADDRESS_MAP_END
 
@@ -447,12 +445,14 @@ static struct K054539interface k054539_interface =
 static MACHINE_DRIVER_START( xexex )
 
 	/* basic machine hardware */
-	MDRV_CPU_ADD(M68000, 16000000)	// 16MHz (32MHz xtal)
+	MDRV_CPU_ADD(M68000, 16000000)	/* 16MHz (32MHz xtal) */
 	MDRV_CPU_PROGRAM_MAP(readmem,writemem)
 	MDRV_CPU_VBLANK_INT(xexex_interrupt,2)
 
-	// 8MHz (PCB shows one 32MHz/18.432MHz xtal, reference: www.system16.com)
-	// more likely 32MHz since 18.432MHz yields 4.608MHz(too slow) or 9.216MHz(too fast) with integer divisors
+	/*
+	 * 8MHz (PCB shows one 32MHz/18.432MHz xtal, reference: www.system16.com)
+	 * more likely 32MHz since 18.432MHz yields 4.608MHz(too slow) or 9.216MHz(too fast) with integer divisors
+	 */
 	MDRV_CPU_ADD(Z80, 8000000)
 
 	/* audio CPU */
@@ -524,7 +524,7 @@ ROM_START( xexex ) /* Europe, Version AA */
 	ROM_LOAD( "067_b10.rom", 0x200000, 0x100000, CRC(ee31db8d) SHA1(c41874fb8b401ea9cdd327ee6239b5925418cf7b) )
 	ROM_LOAD( "067_b09.rom", 0x300000, 0x100000, CRC(88f072ef) SHA1(7ecc04dbcc29b715117e970cc96e11137a21b83a) )
 
-	ROM_REGION( 0x100000, REGION_GFX3, 0 ) // NOTE: region must be 2xROM size for unpacking
+	ROM_REGION( 0x100000, REGION_GFX3, 0 ) /* NOTE: region must be 2xROM size for unpacking */
 	ROM_LOAD( "067_b08.rom", 0x000000, 0x080000, CRC(ca816b7b) SHA1(769ce3700e41200c34adec98598c0fe371fe1e6d) )
 
 	ROM_REGION( 0x300000, REGION_SOUND1, 0 )
@@ -553,7 +553,7 @@ ROM_START( xexexa ) /* Asia, Version AA */
 	ROM_LOAD( "067_b10.rom", 0x200000, 0x100000, CRC(ee31db8d) SHA1(c41874fb8b401ea9cdd327ee6239b5925418cf7b) )
 	ROM_LOAD( "067_b09.rom", 0x300000, 0x100000, CRC(88f072ef) SHA1(7ecc04dbcc29b715117e970cc96e11137a21b83a) )
 
-	ROM_REGION( 0x100000, REGION_GFX3, 0 ) // NOTE: region must be 2xROM size for unpacking
+	ROM_REGION( 0x100000, REGION_GFX3, 0 ) /* NOTE: region must be 2xROM size for unpacking */
 	ROM_LOAD( "067_b08.rom", 0x000000, 0x080000, CRC(ca816b7b) SHA1(769ce3700e41200c34adec98598c0fe371fe1e6d) )
 
 	ROM_REGION( 0x300000, REGION_SOUND1, 0 )
@@ -582,7 +582,7 @@ ROM_START( xexexj ) /* Japan, Version AA */
 	ROM_LOAD( "067_b10.rom", 0x200000, 0x100000, CRC(ee31db8d) SHA1(c41874fb8b401ea9cdd327ee6239b5925418cf7b) )
 	ROM_LOAD( "067_b09.rom", 0x300000, 0x100000, CRC(88f072ef) SHA1(7ecc04dbcc29b715117e970cc96e11137a21b83a) )
 
-	ROM_REGION( 0x100000, REGION_GFX3, 0 ) // NOTE: region must be 2xROM size for unpacking
+	ROM_REGION( 0x100000, REGION_GFX3, 0 ) /* NOTE: region must be 2xROM size for unpacking */
 	ROM_LOAD( "067_b08.rom", 0x000000, 0x080000, CRC(ca816b7b) SHA1(769ce3700e41200c34adec98598c0fe371fe1e6d) )
 
 	ROM_REGION( 0x300000, REGION_SOUND1, 0 )

@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Curt Coder
-/* National Semiconductor COP400 */
+/*
+ * National Semiconductor COP400
+ */
 
 #ifndef __COP400__
 #define __COP400__

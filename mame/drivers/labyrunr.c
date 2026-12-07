@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Labyrinth Runner (GX771) (c) 1987 Konami
-
-similar to Fast Lane
-
-Driver by Nicola Salmoria
-
-***************************************************************************/
+/*
+ * Labyrinth Runner (GX771) (c) 1987 Konami
+ *
+ * similar to Fast Lane
+ *
+ * Driver by Nicola Salmoria
+ */
 
 #include "driver.h"
 #include "cpu/hd6309/hd6309.h"
@@ -90,12 +88,6 @@ static ADDRESS_MAP_START( labyrunr_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-
-    Input Ports
-
-***************************************************************************/
-
 INPUT_PORTS_START( labyrunr )
 	PORT_START	/* DSW #1 */
 	PORT_DIPNAME( 0x0f, 0x0f, DEF_STR( Coin_A ) )
@@ -131,7 +123,7 @@ INPUT_PORTS_START( labyrunr )
 	PORT_DIPSETTING(    0xb0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) )
-//  PORT_DIPSETTING(    0x00, "Invalid" )
+/* PORT_DIPSETTING(    0x00, "Invalid" ) */
 
 	PORT_START	/* DSW #2 */
 	PORT_DIPNAME( 0x03, 0x02, DEF_STR( Lives ) )
@@ -219,12 +211,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/***************************************************************************
-
-    Machine Driver
-
-***************************************************************************/
-
 static struct YM2203interface ym2203_interface_1 =
 {
 	input_port_0_r,
@@ -279,12 +265,6 @@ static MACHINE_DRIVER_START( labyrunr )
 	MDRV_SOUND_ROUTE(3, "mono", 0.80)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game ROMs
-
-***************************************************************************/
 
 ROM_START( tricktrp )
 	ROM_REGION( 0x28000, REGION_CPU1, 0 ) /* code + banked roms */

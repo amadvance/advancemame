@@ -1,16 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli
-/******************************************************************************
-
-    Dacholer    (c) 1983 Nichibutsu
-    Kick Boy    (c) 1983 Nichibutsu
-
-    Driver by Pierpaolo Prazzoli
-
-    TODO:
-    - Verify background color and audio clocks.
-
-******************************************************************************/
+/*
+ * Dacholer    (c) 1983 Nichibutsu
+ * Kick Boy    (c) 1983 Nichibutsu
+ *
+ * Driver by Pierpaolo Prazzoli
+ *
+ * TODO:
+ * - Verify background color and audio clocks.
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -51,7 +49,7 @@ static WRITE8_HANDLER( bg_bank_w )
 		tilemap_mark_all_tiles_dirty(bg_tilemap);
 	}
 
-	flip_screen_set(data & 0xc); // probably one bit for flipx and one for flipy
+	flip_screen_set(data & 0xc); /* probably one bit for flipx and one for flipy */
 }
 
 static WRITE8_HANDLER( coins_w )

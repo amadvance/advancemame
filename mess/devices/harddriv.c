@@ -1,21 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, Raphael Nabet, Miodrag Milanovic
-/*********************************************************************
-
-	Code to interface the MESS image code with MAME's harddisk core.
-
-	We do not support diff files as it will involve some changes in
-	the MESS image code.  Additionally, the need for diff files comes
-	from MAME's need for "cannonical" hard drive images.
-
-	Raphael Nabet 2003
-
-	Update: 23-Feb-2004 - Unlike floppy disks, for which we support
-	myriad formats on many systems, it is my intention for MESS to
-	standardize on the CHD file format for hard drives so I made a few
-	changes to support this
-
-*********************************************************************/
+/*
+ * Code to interface the MESS image code with MAME's harddisk core.
+ *
+ * We do not support diff files as it will involve some changes in
+ * the MESS image code.  Additionally, the need for diff files comes
+ * from MAME's need for "cannonical" hard drive images.
+ *
+ * Raphael Nabet 2003
+ *
+ * Update: 23-Feb-2004 - Unlike floppy disks, for which we support
+ * myriad formats on many systems, it is my intention for MESS to
+ * standardize on the CHD file format for hard drives so I made a few
+ * changes to support this
+ */
 
 #include "harddriv.h"
 
@@ -56,14 +54,11 @@ static struct mess_hd *get_drive(mess_image *img)
 
 
 
-/*************************************
+/**
+ * device_init_mess_hd()
  *
- *	device_init_mess_hd()
- *
- *	Device init
- *
- *************************************/
-
+ * Device init
+ */
 int device_init_mess_hd(mess_image *image)
 {
 	struct mess_hd *hd;
@@ -81,15 +76,12 @@ int device_init_mess_hd(mess_image *image)
 
 
 
-/*************************************
+/**
+ * device_load_mess_hd()
+ * device_create_mess_hd()
  *
- *	device_load_mess_hd()
- *  device_create_mess_hd()
- *
- *	Device load and create
- *
- *************************************/
-
+ * Device load and create
+ */
 static int internal_load_mess_hd(mess_image *image, const char *metadata)
 {
 	chd_error err = CHDERR_NONE;
@@ -208,14 +200,11 @@ static int device_create_mess_hd(mess_image *image, mame_file *file, int create_
 
 
 
-/*************************************
+/**
+ * device_unload_mess_hd()
  *
- *	device_unload_mess_hd()
- *
- *	Device unload
- *
- *************************************/
-
+ * Device unload
+ */
 void device_unload_mess_hd(mess_image *image)
 {
 	struct mess_hd *hd = get_drive(image);
@@ -237,13 +226,10 @@ void device_unload_mess_hd(mess_image *image)
 
 
 
-/*************************************
- *
- *	Get the MESS/MAME hard disk handle (from the mame/harddisk.c core)
- *  after an image has been opened with the mess_hd core
- *
- *************************************/
-
+/**
+ * Get the MESS/MAME hard disk handle (from the mame/harddisk.c core)
+ * after an image has been opened with the mess_hd core
+ */
 hard_disk_file *mess_hd_get_hard_disk_file(mess_image *image)
 {
 	struct mess_hd *hd = get_drive(image);
@@ -252,13 +238,10 @@ hard_disk_file *mess_hd_get_hard_disk_file(mess_image *image)
 
 
 
-/*************************************
- *
- *	Get the MESS/MAME CHD file (from the mame/chd.c core)
- *  after an image has been opened with the mess_hd core
- *
- *************************************/
-
+/**
+ * Get the MESS/MAME CHD file (from the mame/chd.c core)
+ * after an image has been opened with the mess_hd core
+ */
 chd_file *mess_hd_get_chd_file(mess_image *image)
 {
 	chd_file *result = NULL;
@@ -275,24 +258,18 @@ chd_file *mess_hd_get_chd_file(mess_image *image)
 
 
 
-/*************************************
- *
- *	Device specification function
- *
- *************************************/
-
 void harddisk_device_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:						info->i = IO_HARDDISK; break;
 		case DEVINFO_INT_READABLE:					info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:					info->i = 1; break;
 		case DEVINFO_INT_CREATABLE:					info->i = 1; break;
 		case DEVINFO_INT_CREATE_OPTCOUNT:			info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:						info->init = device_init_mess_hd; break;
 		case DEVINFO_PTR_LOAD:						info->load = device_load_mess_hd; break;
 		case DEVINFO_PTR_CREATE:					info->create = device_create_mess_hd; break;
@@ -300,7 +277,7 @@ void harddisk_device_getinfo(const device_class *devclass, UINT32 state, union d
 		case DEVINFO_PTR_CREATE_OPTGUIDE:			info->p = (void *) mess_hd_option_guide; break;
 		case DEVINFO_PTR_CREATE_OPTSPEC+0:			info->p = (void *) mess_hd_option_spec; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_DEV_FILE:					strcpy(info->s = device_temp_str(), __FILE__); break;
 		case DEVINFO_STR_FILE_EXTENSIONS:			strcpy(info->s = device_temp_str(), "chd,hd"); break;
 		case DEVINFO_STR_CREATE_OPTNAME+0:			strcpy(info->s = device_temp_str(), "chd"); break;

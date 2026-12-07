@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Philip Bennett, Luca Elia
-/***************************************************************************
-
-    Skimaxx, Kyle Hodgetts / ICE
-    Two 68EC030-40 CPUs, TMS34010-50 and four MSM6295 sound chips.
-    Video uses a rotation/zoom blitter and a separate text framebuffer.
-
-***************************************************************************/
+/*
+ * Skimaxx, Kyle Hodgetts / ICE
+ * Two 68EC030-40 CPUs, TMS34010-50 and four MSM6295 sound chips.
+ * Video uses a rotation/zoom blitter and a separate text framebuffer.
+ */
 
 #include "driver.h"
 #include "cpu/tms34010/tms34010.h"

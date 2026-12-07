@@ -1,22 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari Klax hardware
-
-    driver by Aaron Giles
-
-    Games supported:
-        * Klax (1989) [4 sets]
-
-    Known bugs:
-        * none at this time
-
-****************************************************************************
-
-    Memory map (TBA)
-
-***************************************************************************/
+/*
+ * Atari Klax hardware
+ *
+ * driver by Aaron Giles
+ *
+ * Games supported:
+ *     * Klax (1989) [4 sets]
+ *
+ * Known bugs:
+ *     * none at this time
+ *
+ * Memory map (TBA)
+ */
 
 
 #include "driver.h"
@@ -25,12 +21,6 @@
 #include "sound/okim6295.h"
 
 
-
-/*************************************
- *
- *  Interrupt handling
- *
- *************************************/
 
 static void update_interrupts(void)
 {
@@ -62,12 +52,6 @@ static WRITE16_HANDLER( interrupt_ack_w )
 
 
 
-/*************************************
- *
- *  Initialization
- *
- *************************************/
-
 static MACHINE_RESET( klax )
 {
 	atarigen_eeprom_reset();
@@ -76,12 +60,6 @@ static MACHINE_RESET( klax )
 }
 
 
-
-/*************************************
- *
- *  Sound I/O
- *
- *************************************/
 
 static READ16_HANDLER( adpcm_r )
 {
@@ -96,12 +74,6 @@ static WRITE16_HANDLER( adpcm_w )
 }
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( main_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM)
@@ -132,12 +104,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
-
 INPUT_PORTS_START( klax )
 	PORT_START
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 )
@@ -164,12 +130,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
-
 static const gfx_layout pfmolayout =
 {
 	8,8,
@@ -190,12 +150,6 @@ static const gfx_decode gfxdecodeinfo[] =
 };
 
 
-
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
 
 static MACHINE_DRIVER_START( klax )
 
@@ -229,12 +183,6 @@ static MACHINE_DRIVER_START( klax )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
 
 ROM_START( klax )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )	/* 4*64k for 68000 code */
@@ -352,24 +300,12 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
-
 static DRIVER_INIT( klax )
 {
 	atarigen_eeprom_default = NULL;
 }
 
 
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME( 1989, klax,  0,    klax, klax, klax, ROT0, "Atari Games", "Klax (set 1)", 0 )
 GAME( 1989, klax2, klax, klax, klax, klax, ROT0, "Atari Games", "Klax (set 2)", 0 )

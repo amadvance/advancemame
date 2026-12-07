@@ -3,103 +3,101 @@
 #define YM2610B_WARNING
 
 /*
-**
-** File: fm.c -- software implementation of Yamaha FM sound generator
-**
-** Copyright (C) 2001, 2002, 2003 Jarek Burczynski (bujar at mame dot net)
-** Copyright (C) 1998 Tatsuyuki Satoh , MultiArcadeMachineEmulator development
-**
-** Version 1.4 (final beta)
-**
-*/
+ * * File: fm.c -- software implementation of Yamaha FM sound generator
+ *
+ * * Copyright (C) 2001, 2002, 2003 Jarek Burczynski (bujar at mame dot net)
+ * * Copyright (C) 1998 Tatsuyuki Satoh , MultiArcadeMachineEmulator development
+ *
+ * * Version 1.4 (final beta)
+ */
 
 /*
-** History:
-**
-** 03-08-2003 Jarek Burczynski:
-**  - fixed YM2608 initial values (after the reset)
-**  - fixed flag and irqmask handling (YM2608)
-**  - fixed BUFRDY flag handling (YM2608)
-**
-** 14-06-2003 Jarek Burczynski:
-**  - implemented all of the YM2608 status register flags
-**  - implemented support for external memory read/write via YM2608
-**  - implemented support for deltat memory limit register in YM2608 emulation
-**
-** 22-05-2003 Jarek Burczynski:
-**  - fixed LFO PM calculations (copy&paste bugfix)
-**
-** 08-05-2003 Jarek Burczynski:
-**  - fixed SSG support
-**
-** 22-04-2003 Jarek Burczynski:
-**  - implemented 100% correct LFO generator (verified on real YM2610 and YM2608)
-**
-** 15-04-2003 Jarek Burczynski:
-**  - added support for YM2608's register 0x110 - status mask
-**
-** 01-12-2002 Jarek Burczynski:
-**  - fixed register addressing in YM2608, YM2610, YM2610B chips. (verified on real YM2608)
-**    The addressing patch used for early Neo-Geo games can be removed now.
-**
-** 26-11-2002 Jarek Burczynski, Nicola Salmoria:
-**  - recreated YM2608 ADPCM ROM using data from real YM2608's output which leads to:
-**  - added emulation of YM2608 drums.
-**  - output of YM2608 is two times lower now - same as YM2610 (verified on real YM2608)
-**
-** 16-08-2002 Jarek Burczynski:
-**  - binary exact Envelope Generator (verified on real YM2203);
-**    identical to YM2151
-**  - corrected 'off by one' error in feedback calculations (when feedback is off)
-**  - corrected connection (algorithm) calculation (verified on real YM2203 and YM2610)
-**
-** 18-12-2001 Jarek Burczynski:
-**  - added SSG-EG support (verified on real YM2203)
-**
-** 12-08-2001 Jarek Burczynski:
-**  - corrected sin_tab and tl_tab data (verified on real chip)
-**  - corrected feedback calculations (verified on real chip)
-**  - corrected phase generator calculations (verified on real chip)
-**  - corrected envelope generator calculations (verified on real chip)
-**  - corrected FM volume level (YM2610 and YM2610B).
-**  - changed YMxxxUpdateOne() functions (YM2203, YM2608, YM2610, YM2610B, YM2612) :
-**    this was needed to calculate YM2610 FM channels output correctly.
-**    (Each FM channel is calculated as in other chips, but the output of the channel
-**    gets shifted right by one *before* sending to accumulator. That was impossible to do
-**    with previous implementation).
-**
-** 23-07-2001 Jarek Burczynski, Nicola Salmoria:
-**  - corrected YM2610 ADPCM type A algorithm and tables (verified on real chip)
-**
-** 11-06-2001 Jarek Burczynski:
-**  - corrected end of sample bug in ADPCMA_calc_cha().
-**    Real YM2610 checks for equality between current and end addresses (only 20 LSB bits).
-**
-** 08-12-98 hiro-shi:
-** rename ADPCMA -> ADPCMB, ADPCMB -> ADPCMA
-** move ROM limit check.(CALC_CH? -> 2610Write1/2)
-** test program (ADPCMB_TEST)
-** move ADPCM A/B end check.
-** ADPCMB repeat flag(no check)
-** change ADPCM volume rate (8->16) (32->48).
-**
-** 09-12-98 hiro-shi:
-** change ADPCM volume. (8->16, 48->64)
-** replace ym2610 ch0/3 (YM-2610B)
-** change ADPCM_SHIFT (10->8) missing bank change 0x4000-0xffff.
-** add ADPCM_SHIFT_MASK
-** change ADPCMA_DECODE_MIN/MAX.
-*/
+ * * History:
+ *
+ * * 03-08-2003 Jarek Burczynski:
+ * *  - fixed YM2608 initial values (after the reset)
+ * *  - fixed flag and irqmask handling (YM2608)
+ * *  - fixed BUFRDY flag handling (YM2608)
+ *
+ * * 14-06-2003 Jarek Burczynski:
+ * *  - implemented all of the YM2608 status register flags
+ * *  - implemented support for external memory read/write via YM2608
+ * *  - implemented support for deltat memory limit register in YM2608 emulation
+ *
+ * * 22-05-2003 Jarek Burczynski:
+ * *  - fixed LFO PM calculations (copy&paste bugfix)
+ *
+ * * 08-05-2003 Jarek Burczynski:
+ * *  - fixed SSG support
+ *
+ * * 22-04-2003 Jarek Burczynski:
+ * *  - implemented 100% correct LFO generator (verified on real YM2610 and YM2608)
+ *
+ * * 15-04-2003 Jarek Burczynski:
+ * *  - added support for YM2608's register 0x110 - status mask
+ *
+ * * 01-12-2002 Jarek Burczynski:
+ * *  - fixed register addressing in YM2608, YM2610, YM2610B chips. (verified on real YM2608)
+ * *    The addressing patch used for early Neo-Geo games can be removed now.
+ *
+ * * 26-11-2002 Jarek Burczynski, Nicola Salmoria:
+ * *  - recreated YM2608 ADPCM ROM using data from real YM2608's output which leads to:
+ * *  - added emulation of YM2608 drums.
+ * *  - output of YM2608 is two times lower now - same as YM2610 (verified on real YM2608)
+ *
+ * * 16-08-2002 Jarek Burczynski:
+ * *  - binary exact Envelope Generator (verified on real YM2203);
+ * *    identical to YM2151
+ * *  - corrected 'off by one' error in feedback calculations (when feedback is off)
+ * *  - corrected connection (algorithm) calculation (verified on real YM2203 and YM2610)
+ *
+ * * 18-12-2001 Jarek Burczynski:
+ * *  - added SSG-EG support (verified on real YM2203)
+ *
+ * * 12-08-2001 Jarek Burczynski:
+ * *  - corrected sin_tab and tl_tab data (verified on real chip)
+ * *  - corrected feedback calculations (verified on real chip)
+ * *  - corrected phase generator calculations (verified on real chip)
+ * *  - corrected envelope generator calculations (verified on real chip)
+ * *  - corrected FM volume level (YM2610 and YM2610B).
+ * *  - changed YMxxxUpdateOne() functions (YM2203, YM2608, YM2610, YM2610B, YM2612) :
+ * *    this was needed to calculate YM2610 FM channels output correctly.
+ * *    (Each FM channel is calculated as in other chips, but the output of the channel
+ * *    gets shifted right by one *before* sending to accumulator. That was impossible to do
+ * *    with previous implementation).
+ *
+ * * 23-07-2001 Jarek Burczynski, Nicola Salmoria:
+ * *  - corrected YM2610 ADPCM type A algorithm and tables (verified on real chip)
+ *
+ * * 11-06-2001 Jarek Burczynski:
+ * *  - corrected end of sample bug in ADPCMA_calc_cha().
+ * *    Real YM2610 checks for equality between current and end addresses (only 20 LSB bits).
+ *
+ * * 08-12-98 hiro-shi:
+ * * rename ADPCMA -> ADPCMB, ADPCMB -> ADPCMA
+ * * move ROM limit check.(CALC_CH? -> 2610Write1/2)
+ * * test program (ADPCMB_TEST)
+ * * move ADPCM A/B end check.
+ * * ADPCMB repeat flag(no check)
+ * * change ADPCM volume rate (8->16) (32->48).
+ *
+ * * 09-12-98 hiro-shi:
+ * * change ADPCM volume. (8->16, 48->64)
+ * * replace ym2610 ch0/3 (YM-2610B)
+ * * change ADPCM_SHIFT (10->8) missing bank change 0x4000-0xffff.
+ * * add ADPCM_SHIFT_MASK
+ * * change ADPCMA_DECODE_MIN/MAX.
+ */
 
 
 
 
-/************************************************************************/
-/*    comment of hiro-shi(Hiromitsu Shioya)                             */
-/*    YM2610(B) = OPN-B                                                 */
-/*    YM2610  : PSG:3ch FM:4ch ADPCM(18.5KHz):6ch DeltaT ADPCM:1ch      */
-/*    YM2610B : PSG:3ch FM:6ch ADPCM(18.5KHz):6ch DeltaT ADPCM:1ch      */
-/************************************************************************/
+/*
+ * comment of hiro-shi(Hiromitsu Shioya)
+ * YM2610(B) = OPN-B
+ * YM2610  : PSG:3ch FM:4ch ADPCM(18.5KHz):6ch DeltaT ADPCM:1ch
+ * YM2610B : PSG:3ch FM:6ch ADPCM(18.5KHz):6ch DeltaT ADPCM:1ch
+ */
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -181,11 +179,12 @@
 #endif
 
 
-/*  TL_TAB_LEN is calculated as:
-*   13 - sinus amplitude bits     (Y axis)
-*   2  - sinus sign bit           (Y axis)
-*   TL_RES_LEN - sinus resolution (X axis)
-*/
+/*
+ * TL_TAB_LEN is calculated as:
+ * 13 - sinus amplitude bits     (Y axis)
+ * 2  - sinus sign bit           (Y axis)
+ * TL_RES_LEN - sinus resolution (X axis)
+ */
 #define TL_TAB_LEN (13*2*TL_RES_LEN)
 static signed int tl_tab[TL_TAB_LEN];
 
@@ -196,10 +195,10 @@ static unsigned int sin_tab[SIN_LEN];
 
 /* sustain level table (3dB per step) */
 /* bit0, bit1, bit2, bit3, bit4, bit5, bit6 */
-/* 1,    2,    4,    8,    16,   32,   64   (value)*/
-/* 0.75, 1.5,  3,    6,    12,   24,   48   (dB)*/
+/* 1,    2,    4,    8,    16,   32,   64   (value) */
+/* 0.75, 1.5,  3,    6,    12,   24,   48   (dB) */
 
-/* 0 - 15: 0, 3, 6, 9,12,15,18,21,24,27,30,33,36,39,42,93 (dB)*/
+/* 0 - 15: 0, 3, 6, 9,12,15,18,21,24,27,30,33,36,39,42,93 (dB) */
 #define SC(db) (UINT32) ( db * (4.0/ENV_STEP) )
 static const UINT32 sl_table[16]={
  SC( 0),SC( 1),SC( 2),SC(3 ),SC(4 ),SC(5 ),SC(6 ),SC( 7),
@@ -211,7 +210,7 @@ static const UINT32 sl_table[16]={
 #define RATE_STEPS (8)
 static const UINT8 eg_inc[19*RATE_STEPS]={
 
-/*cycle:0 1  2 3  4 5  6 7*/
+/* cycle:0 1  2 3  4 5  6 7 */
 
 /* 0 */ 0,1, 0,1, 0,1, 0,1, /* rates 00..11 0 (increment by 0 or 1) */
 /* 1 */ 0,1, 0,1, 1,1, 0,1, /* rates 00..11 1 */
@@ -241,7 +240,7 @@ static const UINT8 eg_inc[19*RATE_STEPS]={
 
 #define O(a) (a*RATE_STEPS)
 
-/*note that there is no O(17) in this table - it's directly in the code */
+/* note that there is no O(17) in this table - it's directly in the code */
 static const UINT8 eg_rate_select[32+64+32]={	/* Envelope Generator rates (32 + 64 rates + 32 RKS) */
 /* 32 infinite time rates */
 O(18),O(18),O(18),O(18),O(18),O(18),O(18),O(18),
@@ -284,9 +283,9 @@ O(16),O(16),O(16),O(16),O(16),O(16),O(16),O(16)
 };
 #undef O
 
-/*rate  0,    1,    2,   3,   4,   5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15*/
-/*shift 11,   10,   9,   8,   7,   6,  5,  4,  3,  2, 1,  0,  0,  0,  0,  0 */
-/*mask  2047, 1023, 511, 255, 127, 63, 31, 15, 7,  3, 1,  0,  0,  0,  0,  0 */
+/* rate  0,    1,    2,   3,   4,   5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15 */
+/* shift 11,   10,   9,   8,   7,   6,  5,  4,  3,  2, 1,  0,  0,  0,  0,  0 */
+/* mask  2047, 1023, 511, 255, 127, 63, 31, 15, 7,  3, 1,  0,  0,  0,  0,  0 */
 
 #define O(a) (a*1)
 static const UINT8 eg_rate_shift[32+64+32]={	/* Envelope Generator counter shifts (32 + 64 rates + 32 RKS) */
@@ -332,7 +331,7 @@ O( 0),O( 0),O( 0),O( 0),O( 0),O( 0),O( 0),O( 0)
 #undef O
 
 static const UINT8 dt_tab[4 * 32]={
-/* this is YM2151 and YM2612 phase increment data (in 10.10 fixed point format)*/
+/* this is YM2151 and YM2612 phase increment data (in 10.10 fixed point format) */
 /* FD=0 */
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -359,47 +358,49 @@ static const UINT32 lfo_samples_per_step[8] = {108, 77, 71, 67, 62, 44, 8, 5};
 
 
 
-/*There are 4 different LFO AM depths available, they are:
-  0 dB, 1.4 dB, 5.9 dB, 11.8 dB
-  Here is how it is generated (in EG steps):
-
-  11.8 dB = 0, 2, 4, 6, 8, 10,12,14,16...126,126,124,122,120,118,....4,2,0
-   5.9 dB = 0, 1, 2, 3, 4, 5, 6, 7, 8....63, 63, 62, 61, 60, 59,.....2,1,0
-   1.4 dB = 0, 0, 0, 0, 1, 1, 1, 1, 2,...15, 15, 15, 15, 14, 14,.....0,0,0
-
-  (1.4 dB is loosing precision as you can see)
-
-  It's implemented as generator from 0..126 with step 2 then a shift
-  right N times, where N is:
-    8 for 0 dB
-    3 for 1.4 dB
-    1 for 5.9 dB
-    0 for 11.8 dB
-*/
+/*
+ * There are 4 different LFO AM depths available, they are:
+ * 0 dB, 1.4 dB, 5.9 dB, 11.8 dB
+ * Here is how it is generated (in EG steps):
+ *
+ * 11.8 dB = 0, 2, 4, 6, 8, 10,12,14,16...126,126,124,122,120,118,....4,2,0
+ *  5.9 dB = 0, 1, 2, 3, 4, 5, 6, 7, 8....63, 63, 62, 61, 60, 59,.....2,1,0
+ *  1.4 dB = 0, 0, 0, 0, 1, 1, 1, 1, 2,...15, 15, 15, 15, 14, 14,.....0,0,0
+ *
+ * (1.4 dB is loosing precision as you can see)
+ *
+ * It's implemented as generator from 0..126 with step 2 then a shift
+ * right N times, where N is:
+ *   8 for 0 dB
+ *   3 for 1.4 dB
+ *   1 for 5.9 dB
+ *   0 for 11.8 dB
+ */
 static const UINT8 lfo_ams_depth_shift[4] = {8, 3, 1, 0};
 
 
 
-/*There are 8 different LFO PM depths available, they are:
-  0, 3.4, 6.7, 10, 14, 20, 40, 80 (cents)
-
-  Modulation level at each depth depends on F-NUMBER bits: 4,5,6,7,8,9,10
-  (bits 8,9,10 = FNUM MSB from OCT/FNUM register)
-
-  Here we store only first quarter (positive one) of full waveform.
-  Full table (lfo_pm_table) containing all 128 waveforms is build
-  at run (init) time.
-
-  One value in table below represents 4 (four) basic LFO steps
-  (1 PM step = 4 AM steps).
-
-  For example:
-   at LFO SPEED=0 (which is 108 samples per basic LFO step)
-   one value from "lfo_pm_output" table lasts for 432 consecutive
-   samples (4*108=432) and one full LFO waveform cycle lasts for 13824
-   samples (32*432=13824; 32 because we store only a quarter of whole
-            waveform in the table below)
-*/
+/*
+ * There are 8 different LFO PM depths available, they are:
+ * 0, 3.4, 6.7, 10, 14, 20, 40, 80 (cents)
+ *
+ * Modulation level at each depth depends on F-NUMBER bits: 4,5,6,7,8,9,10
+ * (bits 8,9,10 = FNUM MSB from OCT/FNUM register)
+ *
+ * Here we store only first quarter (positive one) of full waveform.
+ * Full table (lfo_pm_table) containing all 128 waveforms is build
+ * at run (init) time.
+ *
+ * One value in table below represents 4 (four) basic LFO steps
+ * (1 PM step = 4 AM steps).
+ *
+ * For example:
+ *  at LFO SPEED=0 (which is 108 samples per basic LFO step)
+ *  one value from "lfo_pm_output" table lasts for 432 consecutive
+ *  samples (4*108=432) and one full LFO waveform cycle lasts for 13824
+ *  samples (32*432=13824; 32 because we store only a quarter of whole
+ *           waveform in the table below)
+ */
 static const UINT8 lfo_pm_output[7*8][8]={ /* 7 bits meaningful (of F-NUMBER), 8 LFO output levels per one depth (out of 32), 8 LFO depths */
 /* FNUM BIT 4: 000 0001xxxx */
 /* DEPTH 0 */ {0,   0,   0,   0,   0,   0,   0,   0},
@@ -618,10 +619,6 @@ typedef struct
 
 
 
-/***********************************************************/
-/* OPN unit                                                */
-/***********************************************************/
-
 /* OPN 3slot struct */
 typedef struct
 {
@@ -646,8 +643,10 @@ typedef struct
 	UINT32	eg_timer_overflow;/* envelope generator timer overlfows every 3 samples (on real chip) */
 
 
-	/* there are 2048 FNUMs that can be generated using FNUM/BLK registers
-        but LFO works with one more bit of a precision so we really need 4096 elements */
+	/*
+	 * there are 2048 FNUMs that can be generated using FNUM/BLK registers
+	 *  but LFO works with one more bit of a precision so we really need 4096 elements
+	 */
 
 	UINT32	fn_table[4096];	/* fnumber->increment counter */
 
@@ -693,7 +692,9 @@ static INT32	LFO_PM;			/* runtime LFO calculations helper */
 }
 
 
-/* status set and IRQ handling */
+/**
+ * Status set and IRQ handling
+ */
 INLINE void FM_STATUS_SET(FM_ST *ST,int flag)
 {
 	/* set status flag */
@@ -706,7 +707,9 @@ INLINE void FM_STATUS_SET(FM_ST *ST,int flag)
 	}
 }
 
-/* status reset and IRQ handling */
+/**
+ * Status reset and IRQ handling
+ */
 INLINE void FM_STATUS_RESET(FM_ST *ST,int flag)
 {
 	/* reset status flag */
@@ -719,7 +722,9 @@ INLINE void FM_STATUS_RESET(FM_ST *ST,int flag)
 	}
 }
 
-/* IRQ mask set */
+/**
+ * IRQ mask set
+ */
 INLINE void FM_IRQMASK_SET(FM_ST *ST,int flag)
 {
 	ST->irqmask = flag;
@@ -728,7 +733,9 @@ INLINE void FM_IRQMASK_SET(FM_ST *ST,int flag)
 	FM_STATUS_RESET(ST,0);
 }
 
-/* OPN Mode Register Write */
+/**
+ * OPN Mode Register Write
+ */
 INLINE void set_timers( FM_ST *ST, void *n, int v )
 {
 	/* b7 = CSM MODE */
@@ -786,7 +793,9 @@ INLINE void set_timers( FM_ST *ST, void *n, int v )
 }
 
 
-/* Timer A Overflow */
+/**
+ * Timer A Overflow
+ */
 INLINE void TimerAOver(FM_ST *ST)
 {
 	/* set status (if enabled) */
@@ -795,7 +804,9 @@ INLINE void TimerAOver(FM_ST *ST)
 	ST->TAC = (1024-ST->TA);
 	if (ST->Timer_Handler) (ST->Timer_Handler)(ST->param,0,ST->TAC,ST->TimerBase);
 }
-/* Timer B Overflow */
+/**
+ * Timer B Overflow
+ */
 INLINE void TimerBOver(FM_ST *ST)
 {
 	/* set status (if enabled) */
@@ -807,9 +818,7 @@ INLINE void TimerBOver(FM_ST *ST)
 
 
 #if FM_INTERNAL_TIMER
-/* ----- internal timer mode , update timer */
 
-/* ---------- calculate timer A ---------- */
 	#define INTERNAL_TIMER_A(ST,CSM_CH)					\
 	{													\
 		if( ST->TAC &&  (ST->Timer_Handler==0) )		\
@@ -821,7 +830,6 @@ INLINE void TimerBOver(FM_ST *ST)
 					CSMKeyControll( CSM_CH );			\
 			}											\
 	}
-/* ---------- calculate timer B ---------- */
 	#define INTERNAL_TIMER_B(ST,step)						\
 	{														\
 		if( ST->TBC && (ST->Timer_Handler==0) )				\
@@ -884,7 +892,9 @@ INLINE void FM_KEYOFF(FM_CH *CH , int s )
 	}
 }
 
-/* set algorithm connection */
+/**
+ * Set algorithm connection
+ */
 static void setup_connection( FM_CH *CH, int ch )
 {
 	INT32 *carrier = &out_fm[ch];
@@ -905,7 +915,7 @@ static void setup_connection( FM_CH *CH, int ch )
 		break;
 	case 1:
 		/* M1------+-MEM---M2---C2---OUT */
-		/*      C1-+                     */
+		/* C1-+ */
 		*om1 = &mem;
 		*oc1 = &mem;
 		*om2 = &c2;
@@ -913,7 +923,7 @@ static void setup_connection( FM_CH *CH, int ch )
 		break;
 	case 2:
 		/* M1-----------------+-C2---OUT */
-		/*      C1---MEM---M2-+          */
+		/* C1---MEM---M2-+ */
 		*om1 = &c2;
 		*oc1 = &mem;
 		*om2 = &c2;
@@ -921,7 +931,7 @@ static void setup_connection( FM_CH *CH, int ch )
 		break;
 	case 3:
 		/* M1---C1---MEM------+-C2---OUT */
-		/*                 M2-+          */
+		/* M2-+ */
 		*om1 = &c1;
 		*oc1 = &mem;
 		*om2 = &c2;
@@ -929,7 +939,7 @@ static void setup_connection( FM_CH *CH, int ch )
 		break;
 	case 4:
 		/* M1---C1-+-OUT */
-		/* M2---C2-+     */
+		/* M2---C2-+ */
 		/* MEM: not used */
 		*om1 = &c1;
 		*oc1 = carrier;
@@ -937,18 +947,18 @@ static void setup_connection( FM_CH *CH, int ch )
 		*memc= &mem;	/* store it anywhere where it will not be used */
 		break;
 	case 5:
-		/*    +----C1----+     */
+		/* +----C1----+ */
 		/* M1-+-MEM---M2-+-OUT */
-		/*    +----C2----+     */
+		/* +----C2----+ */
 		*om1 = 0;	/* special mark */
 		*oc1 = carrier;
 		*om2 = carrier;
 		*memc= &m2;
 		break;
 	case 6:
-		/* M1---C1-+     */
-		/*      M2-+-OUT */
-		/*      C2-+     */
+		/* M1---C1-+ */
+		/* M2-+-OUT */
+		/* C2-+ */
 		/* MEM: not used */
 		*om1 = &c1;
 		*oc1 = carrier;
@@ -956,11 +966,11 @@ static void setup_connection( FM_CH *CH, int ch )
 		*memc= &mem;	/* store it anywhere where it will not be used */
 		break;
 	case 7:
-		/* M1-+     */
+		/* M1-+ */
 		/* C1-+-OUT */
-		/* M2-+     */
-		/* C2-+     */
-		/* MEM: not used*/
+		/* M2-+ */
+		/* C2-+ */
+		/* MEM: not used */
 		*om1 = carrier;
 		*oc1 = carrier;
 		*om2 = carrier;
@@ -971,7 +981,9 @@ static void setup_connection( FM_CH *CH, int ch )
 	CH->connect4 = carrier;
 }
 
-/* set detune & multiple */
+/**
+ * Set detune & multiple
+ */
 INLINE void set_det_mul(FM_ST *ST,FM_CH *CH,FM_SLOT *SLOT,int v)
 {
 	SLOT->mul = (v&0x0f)? (v&0x0f)*2 : 1;
@@ -979,13 +991,17 @@ INLINE void set_det_mul(FM_ST *ST,FM_CH *CH,FM_SLOT *SLOT,int v)
 	CH->SLOT[SLOT1].Incr=-1;
 }
 
-/* set total level */
+/**
+ * Set total level
+ */
 INLINE void set_tl(FM_CH *CH,FM_SLOT *SLOT , int v)
 {
 	SLOT->tl = (v&0x7f)<<(ENV_BITS-7); /* 7bit TL */
 }
 
-/* set attack rate & key scale  */
+/**
+ * Set attack rate & key scale
+ */
 INLINE void set_ar_ksr(FM_CH *CH,FM_SLOT *SLOT,int v)
 {
 	UINT8 old_KSR = SLOT->KSR;
@@ -1013,7 +1029,9 @@ INLINE void set_ar_ksr(FM_CH *CH,FM_SLOT *SLOT,int v)
 	}
 }
 
-/* set decay rate */
+/**
+ * Set decay rate
+ */
 INLINE void set_dr(FM_SLOT *SLOT,int v)
 {
 	SLOT->d1r = (v&0x1f) ? 32 + ((v&0x1f)<<1) : 0;
@@ -1023,7 +1041,9 @@ INLINE void set_dr(FM_SLOT *SLOT,int v)
 
 }
 
-/* set sustain rate */
+/**
+ * Set sustain rate
+ */
 INLINE void set_sr(FM_SLOT *SLOT,int v)
 {
 	SLOT->d2r = (v&0x1f) ? 32 + ((v&0x1f)<<1) : 0;
@@ -1032,7 +1052,9 @@ INLINE void set_sr(FM_SLOT *SLOT,int v)
 	SLOT->eg_sel_d2r= eg_rate_select[SLOT->d2r + SLOT->ksr];
 }
 
-/* set release rate */
+/**
+ * Set release rate
+ */
 INLINE void set_sl_rr(FM_SLOT *SLOT,int v)
 {
 	SLOT->sl = sl_table[ v>>4 ];
@@ -1067,7 +1089,9 @@ INLINE signed int op_calc1(UINT32 phase, unsigned int env, signed int pm)
 	return tl_tab[p];
 }
 
-/* advance LFO to next sample */
+/**
+ * Advance LFO to next sample
+ */
 INLINE void advance_lfo(FM_OPN *OPN)
 {
 	UINT8 pos;
@@ -1083,10 +1107,6 @@ INLINE void advance_lfo(FM_OPN *OPN)
 
 
 		/* update AM when LFO output changes */
-
-		/*if (prev_pos != pos)*/
-		/* actually I can't optimize is this way without rewritting chan_calc()
-        to use chip->lfo_am instead of global lfo_am */
 		{
 
 			/* triangle */
@@ -1101,7 +1121,6 @@ INLINE void advance_lfo(FM_OPN *OPN)
 		prev_pos >>= 2;
 		pos >>= 2;
 		/* update PM when LFO output changes */
-		/*if (prev_pos != pos)*/ /* can't use global lfo_pm for this optimization, must be chip->lfo_pm instead*/
 		{
 			LFO_PM = pos;
 		}
@@ -1189,8 +1208,10 @@ INLINE void advance_eg_channel(FM_OPN *OPN, FM_SLOT *SLOT)
 						{
 							/* same as KEY-ON operation */
 
-							/* restart of the Phase Generator should be here,
-                                only if AR is not maximum ??? */
+							/*
+							 * restart of the Phase Generator should be here,
+							 *  only if AR is not maximum ???
+							 */
 
 							/* phase -> Attack */
 							SLOT->state = EG_ATT;
@@ -1236,8 +1257,10 @@ INLINE void advance_eg_channel(FM_OPN *OPN, FM_SLOT *SLOT)
 		if ((SLOT->ssg&0x08) && (SLOT->ssgn&2))	/* negate output (changes come from alternate bit, init comes from attack bit) */
 			out ^= ((1<<ENV_BITS)-1); /* 1023 */
 
-		/* we need to store the result here because we are going to change ssgn
-            in next instruction */
+		/*
+		 * we need to store the result here because we are going to change ssgn
+		 *  in next instruction
+		 */
 		SLOT->vol_out = out;
 
 		SLOT->ssgn ^= swap_flag;
@@ -1269,7 +1292,7 @@ INLINE void chan_calc(FM_OPN *OPN, FM_CH *CH)
 		CH->op1_out[0] = CH->op1_out[1];
 
 		if( !CH->connect1 ){
-			/* algorithm 5  */
+			/* algorithm 5 */
 			mem = c1 = c2 = CH->op1_out[0];
 		}else{
 			/* other algorithms */
@@ -1353,7 +1376,9 @@ INLINE void chan_calc(FM_OPN *OPN, FM_CH *CH)
 	}
 }
 
-/* update phase increment and envelope generator */
+/**
+ * Update phase increment and envelope generator
+ */
 INLINE void refresh_fc_eg_slot(FM_SLOT *SLOT , int fc , int kc )
 {
 	int ksr;
@@ -1389,7 +1414,9 @@ INLINE void refresh_fc_eg_slot(FM_SLOT *SLOT , int fc , int kc )
 	}
 }
 
-/* update phase increment counters */
+/**
+ * Update phase increment counters
+ */
 INLINE void refresh_fc_eg_chan(FM_CH *CH )
 {
 	if( CH->SLOT[SLOT1].Incr==-1){
@@ -1402,7 +1429,9 @@ INLINE void refresh_fc_eg_chan(FM_CH *CH )
 	}
 }
 
-/* initialize time tables */
+/**
+ * Initialize time tables
+ */
 static void init_timetables( FM_ST *ST , const UINT8 *dttable )
 {
 	int i,d;
@@ -1445,7 +1474,9 @@ static void reset_channels( FM_ST *ST , FM_CH *CH , int num )
 	}
 }
 
-/* initialize generic tables */
+/**
+ * Initialize generic tables
+ */
 static int init_tables(void)
 {
 	signed int i,x;
@@ -1557,7 +1588,9 @@ static void FMCloseTable( void )
 }
 
 
-/* CSM Key Controll */
+/**
+ * CSM Key Controll
+ */
 INLINE void CSMKeyControll(FM_CH *CH)
 {
 	/* this is wrong, atm */
@@ -1570,7 +1603,9 @@ INLINE void CSMKeyControll(FM_CH *CH)
 }
 
 #ifdef __STATE_H__
-/* FM channel save , internal state only */
+/**
+ * FM channel save , internal state only
+ */
 static void FMsave_state_channel(const char *name,int num,FM_CH *CH,int num_ch)
 {
 	int slot , ch;
@@ -1619,7 +1654,9 @@ static void FMsave_state_st(const char *state_name,int num,FM_ST *ST)
 
 
 
-/* prescaler set (and make time tables) */
+/**
+ * Prescaler set (and make time tables)
+ */
 static void OPNSetPres(FM_OPN *OPN , int pres , int TimerPres, int SSGpres)
 {
 	int i;
@@ -1641,8 +1678,10 @@ static void OPNSetPres(FM_OPN *OPN , int pres , int TimerPres, int SSGpres)
 	/* make time tables */
 	init_timetables( &OPN->ST, dt_tab );
 
-	/* there are 2048 FNUMs that can be generated using FNUM/BLK registers
-        but LFO works with one more bit of a precision so we really need 4096 elements */
+	/*
+	 * there are 2048 FNUMs that can be generated using FNUM/BLK registers
+	 *  but LFO works with one more bit of a precision so we really need 4096 elements
+	 */
 	/* calculate fnumber -> increment counter table */
 	for(i = 0; i < 4096; i++)
 	{
@@ -1655,14 +1694,16 @@ static void OPNSetPres(FM_OPN *OPN , int pres , int TimerPres, int SSGpres)
 	for(i = 0; i < 8; i++)
 	{
 		/* Amplitude modulation: 64 output levels (triangle waveform); 1 level lasts for one of "lfo_samples_per_step" samples */
-		/* Phase modulation: one entry from lfo_pm_output lasts for one of 4 * "lfo_samples_per_step" samples  */
+		/* Phase modulation: one entry from lfo_pm_output lasts for one of 4 * "lfo_samples_per_step" samples */
 		OPN->lfo_freq[i] = (1.0 / lfo_samples_per_step[i]) * (1<<LFO_SH) * OPN->ST.freqbase;
 	}
 }
 
 
 
-/* write a OPN mode register 0x20-0x2f */
+/**
+ * Write a OPN mode register 0x20-0x2f
+ */
 static void OPNWriteMode(FM_OPN *OPN, int r, int v)
 {
 	UINT8 c;
@@ -1710,7 +1751,9 @@ static void OPNWriteMode(FM_OPN *OPN, int r, int v)
 	}
 }
 
-/* write a OPN register (0x30-0xff) */
+/**
+ * Write a OPN register (0x30-0xff)
+ */
 static void OPNWriteReg(FM_OPN *OPN, int r, int v)
 {
 	FM_CH *CH;
@@ -1762,79 +1805,75 @@ static void OPNWriteReg(FM_OPN *OPN, int r, int v)
 		SLOT->ssg  =  v&0x0f;
 		SLOT->ssgn = (v&0x04)>>1; /* bit 1 in ssgn = attack */
 
-		/* SSG-EG envelope shapes :
-
-        E AtAlH
-        1 0 0 0  \\\\
-
-        1 0 0 1  \___
-
-        1 0 1 0  \/\/
-                  ___
-        1 0 1 1  \
-
-        1 1 0 0  ////
-                  ___
-        1 1 0 1  /
-
-        1 1 1 0  /\/\
-
-        1 1 1 1  /___
-
-
-        E = SSG-EG enable
-
-
-        The shapes are generated using Attack, Decay and Sustain phases.
-
-        Each single character in the diagrams above represents this whole
-        sequence:
-
-        - when KEY-ON = 1, normal Attack phase is generated (*without* any
-          difference when compared to normal mode),
-
-        - later, when envelope level reaches minimum level (max volume),
-          the EG switches to Decay phase (which works with bigger steps
-          when compared to normal mode - see below),
-
-        - later when envelope level passes the SL level,
-          the EG swithes to Sustain phase (which works with bigger steps
-          when compared to normal mode - see below),
-
-        - finally when envelope level reaches maximum level (min volume),
-          the EG switches to Attack phase again (depends on actual waveform).
-
-        Important is that when switch to Attack phase occurs, the phase counter
-        of that operator will be zeroed-out (as in normal KEY-ON) but not always.
-        (I havent found the rule for that - perhaps only when the output level is low)
-
-        The difference (when compared to normal Envelope Generator mode) is
-        that the resolution in Decay and Sustain phases is 4 times lower;
-        this results in only 256 steps instead of normal 1024.
-        In other words:
-        when SSG-EG is disabled, the step inside of the EG is one,
-        when SSG-EG is enabled, the step is four (in Decay and Sustain phases).
-
-        Times between the level changes are the same in both modes.
-
-
-        Important:
-        Decay 1 Level (so called SL) is compared to actual SSG-EG output, so
-        it is the same in both SSG and no-SSG modes, with this exception:
-
-        when the SSG-EG is enabled and is generating raising levels
-        (when the EG output is inverted) the SL will be found at wrong level !!!
-        For example, when SL=02:
-            0 -6 = -6dB in non-inverted EG output
-            96-6 = -90dB in inverted EG output
-        Which means that EG compares its level to SL as usual, and that the
-        output is simply inverted afterall.
-
-
-        The Yamaha's manuals say that AR should be set to 0x1f (max speed).
-        That is not necessary, but then EG will be generating Attack phase.
-
-        */
+		/*
+		 * SSG-EG envelope shapes :
+		 *
+		 * E AtAlH
+		 * 1 0 0 0  \\\\
+		 *
+		 * 1 0 0 1  \___
+		 *
+		 * 1 0 1 0  \/\/
+		 *           ___
+		 * 1 0 1 1  \
+		 *
+		 * 1 1 0 0  ////
+		 *           ___
+		 * 1 1 0 1  /
+		 *
+		 * 1 1 1 0  /\/\
+		 *
+		 * 1 1 1 1  /___
+		 *
+		 * E = SSG-EG enable
+		 *
+		 * The shapes are generated using Attack, Decay and Sustain phases.
+		 *
+		 * Each single character in the diagrams above represents this whole
+		 * sequence:
+		 *
+		 * - when KEY-ON = 1, normal Attack phase is generated (*without* any
+		 *   difference when compared to normal mode),
+		 *
+		 * - later, when envelope level reaches minimum level (max volume),
+		 *   the EG switches to Decay phase (which works with bigger steps
+		 *   when compared to normal mode - see below),
+		 *
+		 * - later when envelope level passes the SL level,
+		 *   the EG swithes to Sustain phase (which works with bigger steps
+		 *   when compared to normal mode - see below),
+		 *
+		 * - finally when envelope level reaches maximum level (min volume),
+		 *   the EG switches to Attack phase again (depends on actual waveform).
+		 *
+		 * Important is that when switch to Attack phase occurs, the phase counter
+		 * of that operator will be zeroed-out (as in normal KEY-ON) but not always.
+		 * (I havent found the rule for that - perhaps only when the output level is low)
+		 *
+		 * The difference (when compared to normal Envelope Generator mode) is
+		 * that the resolution in Decay and Sustain phases is 4 times lower;
+		 * this results in only 256 steps instead of normal 1024.
+		 * In other words:
+		 * when SSG-EG is disabled, the step inside of the EG is one,
+		 * when SSG-EG is enabled, the step is four (in Decay and Sustain phases).
+		 *
+		 * Times between the level changes are the same in both modes.
+		 *
+		 * Important:
+		 * Decay 1 Level (so called SL) is compared to actual SSG-EG output, so
+		 * it is the same in both SSG and no-SSG modes, with this exception:
+		 *
+		 * when the SSG-EG is enabled and is generating raising levels
+		 * (when the EG output is inverted) the SL will be found at wrong level !!!
+		 * For example, when SL=02:
+		 *     0 -6 = -6dB in non-inverted EG output
+		 *     96-6 = -90dB in inverted EG output
+		 * Which means that EG compares its level to SL as usual, and that the
+		 * output is simply inverted afterall.
+		 *
+		 * The Yamaha's manuals say that AR should be set to 0x1f (max speed).
+		 * That is not necessary, but then EG will be generating Attack phase.
+		 */
 
 
 		break;
@@ -1912,23 +1951,22 @@ static void OPNWriteReg(FM_OPN *OPN, int r, int v)
 #endif /* BUILD_OPN */
 
 #if BUILD_OPN_PRESCALER
-/*
-  prescaler circuit (best guess to verified chip behaviour)
-
-               +--------------+  +-sel2-+
-               |              +--|in20  |
-         +---+ |  +-sel1-+       |      |
-M-CLK -+-|1/2|-+--|in10  | +---+ |   out|--INT_CLOCK
-       | +---+    |   out|-|1/3|-|in21  |
-       +----------|in11  | +---+ +------+
-                  +------+
-
-reg.2d : sel2 = in21 (select sel2)
-reg.2e : sel1 = in11 (select sel1)
-reg.2f : sel1 = in10 , sel2 = in20 (clear selector)
-reset  : sel1 = in11 , sel2 = in21 (clear both)
-
-*/
+/**
+ *   prescaler circuit (best guess to verified chip behaviour)
+ *
+ *                +--------------+  +-sel2-+
+ *                |              +--|in20  |
+ *          +---+ |  +-sel1-+       |      |
+ * M-CLK -+-|1/2|-+--|in10  | +---+ |   out|--INT_CLOCK
+ *        | +---+    |   out|-|1/3|-|in21  |
+ *        +----------|in11  | +---+ +------+
+ *                   +------+
+ *
+ * reg.2d : sel2 = in21 (select sel2)
+ * reg.2e : sel1 = in11 (select sel1)
+ * reg.2f : sel1 = in10 , sel2 = in20 (clear selector)
+ * reset  : sel1 = in11 , sel2 = in21 (clear both)
+ */
 void OPNPrescaler_w(FM_OPN *OPN , int addr, int pre_divider)
 {
 	static const int opn_pres[4] = { 2*12 , 2*12 , 6*12 , 3*12 };
@@ -1961,9 +1999,6 @@ void OPNPrescaler_w(FM_OPN *OPN , int addr, int pre_divider)
 #endif /* BUILD_OPN_PRESCALER */
 
 #if BUILD_YM2203
-/*****************************************************************************/
-/*      YM2203 local section                                                 */
-/*****************************************************************************/
 
 /* here's the virtual YM2203(OPN) */
 typedef struct
@@ -1973,7 +2008,9 @@ typedef struct
 	FM_CH CH[3];			/* channel state     */
 } YM2203;
 
-/* Generate samples for one of the YM2203s */
+/**
+ * Generate samples for one of the YM2203s
+ */
 void YM2203UpdateOne(void *chip, FMSAMPLE *buffer, int length)
 {
 	YM2203 *F2203 = chip;
@@ -2056,7 +2093,9 @@ void YM2203UpdateOne(void *chip, FMSAMPLE *buffer, int length)
 	INTERNAL_TIMER_B(&F2203->OPN.ST,length)
 }
 
-/* ---------- reset one of chip ---------- */
+/**
+ * Reset one of chip
+ */
 void YM2203ResetChip(void *chip)
 {
 	int i;
@@ -2129,11 +2168,12 @@ static void YM2203_save_state(YM2203 *F2203, int index)
 }
 #endif /* _STATE_H */
 
-/* ----------  Initialize YM2203 emulator(s) ----------
-   'num' is the number of virtual YM2203s to allocate
-   'clock' is the chip clock in Hz
-   'rate' is sampling rate
-*/
+/**
+ * ----------  Initialize YM2203 emulator(s) ----------
+ * 'num' is the number of virtual YM2203s to allocate
+ * 'clock' is the chip clock in Hz
+ * 'rate' is sampling rate
+ */
 void * YM2203Init(void *param, int index, int clock, int rate,
                FM_TIMERHANDLER TimerHandler,FM_IRQHANDLER IRQHandler, const struct ssg_callbacks *ssg)
 {
@@ -2168,7 +2208,9 @@ void * YM2203Init(void *param, int index, int clock, int rate,
 	return F2203;
 }
 
-/* shut down emulator */
+/**
+ * Shut down emulator
+ */
 void YM2203Shutdown(void *chip)
 {
 	YM2203 *FM2203 = chip;
@@ -2177,7 +2219,9 @@ void YM2203Shutdown(void *chip)
 	free(FM2203);
 }
 
-/* YM2203 I/O interface */
+/**
+ * YM2203 I/O interface
+ */
 int YM2203Write(void *chip,int a,UINT8 v)
 {
 	YM2203 *F2203 = chip;
@@ -2190,7 +2234,7 @@ int YM2203Write(void *chip,int a,UINT8 v)
 		/* Write register to SSG emulator */
 		if( v < 16 ) (*OPN->ST.SSG->write)(OPN->ST.param,0,v);
 
-		/* prescaler select : 2d,2e,2f  */
+		/* prescaler select : 2d,2e,2f */
 		if( v >= 0x2d && v <= 0x2f )
 			OPNPrescaler_w(OPN , v , 1);
 	}
@@ -2308,7 +2352,6 @@ typedef struct
 typedef YM2610 YM2608;
 
 
-/**** YM2610 ADPCM defines ****/
 #define ADPCM_SHIFT    (16)      /* frequency step rate   */
 #define ADPCMA_ADDRESS_SHIFT 8   /* adpcm A address shift */
 
@@ -2352,7 +2395,9 @@ static void Init_ADPCMATable(void){
 	}
 }
 
-/* ADPCM A (Non control type) : calculate one channel output */
+/**
+ * ADPCM A (Non control type) : calculate one channel output
+ */
 INLINE void ADPCMA_calc_chan( YM2610 *F2610, ADPCM_CH *ch )
 {
 	UINT32 step;
@@ -2403,11 +2448,13 @@ INLINE void ADPCMA_calc_chan( YM2610 *F2610, ADPCM_CH *ch )
 		ch->adpcm_out = ((ch->adpcm_acc * ch->vol_mul) >> ch->vol_shift) & ~3;	/* multiply, shift and mask out 2 LSB bits */
 	}
 
-	/* output for work of output channels (out_adpcm[OPNxxxx])*/
+	/* output for work of output channels (out_adpcm[OPNxxxx]) */
 	*(ch->pan) += ch->adpcm_out;
 }
 
-/* ADPCM type A Write */
+/**
+ * ADPCM type A Write
+ */
 static void FM_ADPCMAWrite(YM2610 *F2610,int r,int v)
 {
 	ADPCM_CH *adpcm = F2610->adpcm;
@@ -2423,7 +2470,7 @@ static void FM_ADPCMAWrite(YM2610 *F2610,int r,int v)
 			{
 				if( (v>>c)&1 )
 				{
-					/**** start adpcm ****/
+					/* start adpcm */
 					adpcm[c].step      = (UINT32)((float)(1<<ADPCM_SHIFT)*((float)F2610->OPN.ST.freqbase)/3.0);
 					adpcm[c].now_addr  = adpcm[c].start<<1;
 					adpcm[c].now_step  = 0;
@@ -2521,7 +2568,9 @@ static void FM_ADPCMAWrite(YM2610 *F2610,int r,int v)
 }
 
 #ifdef __STATE_H__
-/* FM channel save , internal state only */
+/**
+ * FM channel save , internal state only
+ */
 static void FMsave_state_adpcma(const char *name,int num,ADPCM_CH *adpcm)
 {
 	int ch;
@@ -2546,9 +2595,6 @@ static void FMsave_state_adpcma(const char *name,int num,ADPCM_CH *adpcm)
 
 
 #if BUILD_YM2608
-/*****************************************************************************/
-/*      YM2608 local section                                                 */
-/*****************************************************************************/
 
 
 
@@ -2563,9 +2609,9 @@ static unsigned int YM2608_ADPCM_ROM_addr[2*6] = {
 
 
 /*
-    This data is derived from the chip's output - internal ROM can't be read.
-    It was verified, using real YM2608, that this ADPCM stream produces 100% correct output signal.
-*/
+ * This data is derived from the chip's output - internal ROM can't be read.
+ * It was verified, using real YM2608, that this ADPCM stream produces 100% correct output signal.
+ */
 
 static unsigned char YM2608_ADPCM_ROM[0x2000] = {
 
@@ -3108,7 +3154,9 @@ static unsigned char YM2608_ADPCM_ROM[0x2000] = {
 
 
 
-/* flag enable control 0x110 */
+/**
+ * Flag enable control 0x110
+ */
 INLINE void YM2608IRQFlagWrite(FM_OPN *OPN, YM2608 *F2608, int v)
 {
 	if( v & 0x80 )
@@ -3122,7 +3170,9 @@ INLINE void YM2608IRQFlagWrite(FM_OPN *OPN, YM2608 *F2608, int v)
 	}
 }
 
-/* compatible mode & IRQ enable control 0x29 */
+/**
+ * Compatible mode & IRQ enable control 0x29
+ */
 INLINE void YM2608IRQMaskWrite(FM_OPN *OPN, YM2608 *F2608, int v)
 {
 	/* SCH,xx,xxx,EN_ZERO,EN_BRDY,EN_EOS,EN_TB,EN_TA */
@@ -3138,7 +3188,9 @@ INLINE void YM2608IRQMaskWrite(FM_OPN *OPN, YM2608 *F2608, int v)
 	FM_IRQMASK_SET(&OPN->ST, (F2608->irqmask & F2608->flagmask) );
 }
 
-/* Generate samples for one of the YM2608s */
+/**
+ * Generate samples for one of the YM2608s
+ */
 void YM2608UpdateOne(void *chip, FMSAMPLE **buffer, int length)
 {
 	YM2608 *F2608 = chip;
@@ -3353,7 +3405,9 @@ static void YM2608_deltat_status_reset(void *chip, UINT8 changebits)
 	YM2608 *F2608 = chip;
 	FM_STATUS_RESET(&(F2608->OPN.ST), changebits);
 }
-/* YM2608(OPNA) */
+/**
+ * YM2608(OPNA)
+ */
 void * YM2608Init(void *param, int index, int clock, int rate,
                void *pcmrom,int pcmsize,
                FM_TIMERHANDLER TimerHandler,FM_IRQHANDLER IRQHandler, const struct ssg_callbacks *ssg)
@@ -3411,7 +3465,9 @@ void * YM2608Init(void *param, int index, int clock, int rate,
 	return F2608;
 }
 
-/* shut down emulator */
+/**
+ * Shut down emulator
+ */
 void YM2608Shutdown(void *chip)
 {
 	YM2608 *F2608 = chip;
@@ -3420,7 +3476,9 @@ void YM2608Shutdown(void *chip)
 	free(F2608);
 }
 
-/* reset one of chips */
+/**
+ * Reset one of chips
+ */
 void YM2608ResetChip(void *chip)
 {
 	int i;
@@ -3437,8 +3495,10 @@ void YM2608ResetChip(void *chip)
 	/* status clear */
 	FM_BUSY_CLEAR(&OPN->ST);
 
-	/* register 0x29 - default value after reset is:
-        enable only 3 FM channels and enable all the status flags */
+	/*
+	 * register 0x29 - default value after reset is:
+	 *  enable only 3 FM channels and enable all the status flags
+	 */
 	YM2608IRQMaskWrite(OPN, F2608, 0x1f );	/* default value for D4-D0 is 1 */
 
 	/* register 0x10, A1=1 - default value is 1 for D4, D3, D2, 0 for the rest */
@@ -3499,9 +3559,11 @@ void YM2608ResetChip(void *chip)
 }
 
 /* YM2608 write */
-/* n = number  */
+/* n = number */
 /* a = address */
-/* v = value   */
+/**
+ * V = value
+ */
 int YM2608Write(void *chip, int a,UINT8 v)
 {
 	YM2608 *F2608 = chip;
@@ -3519,7 +3581,7 @@ int YM2608Write(void *chip, int a,UINT8 v)
 
 		/* Write register to SSG emulator */
 		if( v < 16 ) (*OPN->ST.SSG->write)(OPN->ST.param,0,v);
-		/* prescaler selecter : 2d,2e,2f  */
+		/* prescaler selecter : 2d,2e,2f */
 		if( v >= 0x2d && v <= 0x2f )
 		{
 			OPNPrescaler_w(OPN , v , 2);
@@ -3675,7 +3737,9 @@ int YM2608TimerOver(void *chip,int c)
 #if (BUILD_YM2610||BUILD_YM2610B)
 /* YM2610(OPNB) */
 
-/* Generate samples for one of the YM2610s */
+/**
+ * Generate samples for one of the YM2610s
+ */
 void YM2610UpdateOne(void *chip, FMSAMPLE **buffer, int length)
 {
 	YM2610 *F2610 = chip;
@@ -3812,7 +3876,9 @@ void YM2610UpdateOne(void *chip, FMSAMPLE **buffer, int length)
 }
 
 #if BUILD_YM2610B
-/* Generate samples for one of the YM2610Bs */
+/**
+ * Generate samples for one of the YM2610Bs
+ */
 void YM2610BUpdateOne(void *chip, FMSAMPLE **buffer, int length)
 {
 	YM2610 *F2610 = chip;
@@ -4082,7 +4148,9 @@ void *YM2610Init(void *param, int index, int clock, int rate,
 	return F2610;
 }
 
-/* shut down emulator */
+/**
+ * Shut down emulator
+ */
 void YM2610Shutdown(void *chip)
 {
 	YM2610 *F2610 = chip;
@@ -4091,7 +4159,9 @@ void YM2610Shutdown(void *chip)
 	free(F2610);
 }
 
-/* reset one of chip */
+/**
+ * Reset one of chip
+ */
 void YM2610ResetChip(void *chip)
 {
 	int i;
@@ -4126,7 +4196,7 @@ void YM2610ResetChip(void *chip)
 		OPNWriteReg(OPN,i|0x100,0);
 	}
 	for(i = 0x26 ; i >= 0x20 ; i-- ) OPNWriteReg(OPN,i,0);
-	/**** ADPCM work initial ****/
+	/* ADPCM work initial */
 	for( i = 0; i < 6 ; i++ ){
 		F2610->adpcm[i].step      = (UINT32)((float)(1<<ADPCM_SHIFT)*((float)F2610->OPN.ST.freqbase)/3.0);
 		F2610->adpcm[i].now_addr  = 0;
@@ -4154,9 +4224,11 @@ void YM2610ResetChip(void *chip)
 }
 
 /* YM2610 write */
-/* n = number  */
+/* n = number */
 /* a = address */
-/* v = value   */
+/**
+ * V = value
+ */
 int YM2610Write(void *chip, int a, UINT8 v)
 {
 	YM2610 *F2610 = chip;
@@ -4314,9 +4386,6 @@ int YM2610TimerOver(void *chip,int c)
 
 
 #if BUILD_YM2612
-/*******************************************************************************/
-/*      YM2612 local section                                                   */
-/*******************************************************************************/
 /* here's the virtual YM2612 */
 typedef struct
 {
@@ -4332,7 +4401,9 @@ typedef struct
 
 static int dacen;
 
-/* Generate samples for one of the YM2612s */
+/**
+ * Generate samples for one of the YM2612s
+ */
 void YM2612UpdateOne(void *chip, FMSAMPLE **buffer, int length)
 {
 	YM2612 *F2612 = chip;
@@ -4498,7 +4569,9 @@ static void YM2612_save_state(YM2612 *F2612, int index)
 }
 #endif /* _STATE_H */
 
-/* initialize YM2612 emulator(s) */
+/**
+ * Initialize YM2612 emulator(s)
+ */
 void * YM2612Init(void *param, int index, int clock, int rate,
                FM_TIMERHANDLER TimerHandler,FM_IRQHANDLER IRQHandler)
 {
@@ -4532,7 +4605,9 @@ void * YM2612Init(void *param, int index, int clock, int rate,
 	return F2612;
 }
 
-/* shut down emulator */
+/**
+ * Shut down emulator
+ */
 void YM2612Shutdown(void *chip)
 {
 	YM2612 *F2612 = chip;
@@ -4541,7 +4616,9 @@ void YM2612Shutdown(void *chip)
 	free(F2612);
 }
 
-/* reset one of chip */
+/**
+ * Reset one of chip
+ */
 void YM2612ResetChip(void *chip)
 {
 	int i;
@@ -4576,9 +4653,11 @@ void YM2612ResetChip(void *chip)
 }
 
 /* YM2612 write */
-/* n = number  */
+/* n = number */
 /* a = address */
-/* v = value   */
+/**
+ * V = value
+ */
 int YM2612Write(void *chip, int a, UINT8 v)
 {
 	YM2612 *F2612 = chip;

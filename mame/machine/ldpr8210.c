@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/* Pioneer PR-8210 with Simutrek parallel interface and two MCS-48 controllers. */
+/*
+ * Pioneer PR-8210 with Simutrek parallel interface and two MCS-48 controllers.
+ */
 #include "driver.h"
 #include "cpu/i8039/i8039.h"
 #include "machine/laserdsc.h"

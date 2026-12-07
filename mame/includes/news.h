@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/*----------- defined in vidhrdw/news.c -----------*/
+/*
+ * defined in vidhrdw/news.c
+ */
 
 extern UINT8 *news_fgram;
 extern UINT8 *news_bgram;

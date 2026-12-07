@@ -1,35 +1,35 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, ???
-/* Sega MegaTech */
 /*
-todo: cleanup, fix so that everything works properly
-      rewrite genesis emulation (so that it works perfectly with every genesis game)
-      games are marked as NOT WORKING due to a) bad genesis emulation, b) incorrect behavior at time out
-       or c) they're sms based games which aren't yet supported
-
-
-About MegaTech:
-
-Megatech games are identical to their Genesis/SMS equivlents, however the Megatech cartridges contain
-a BIOS rom with the game instructions.  The last part number of the bios ROM is the cart/game ID code.
-
-In Megatech games your coins buy you time to play the game, how you perform in the game does not
-matter, you can die and start a new game providing you still have time, likewise you can be playing
-well and run out of time if you fail to insert more coins.  This is the same method Nintendo used
-with their Playchoice 10 system.
-
-The BIOS screen is based around SMS hardware, with an additional Z80 and SMS VDP chip not present on
-a standard Genesis.
-
-SMS games run on Megatech in the Genesis's SMS compatability mode, where the Genesis Z80 becomes the
-main CPU and the Genesis VDP acts in a mode mimicing the behavior of the SMS VDP.
-
-Additions will only be made to this driver if proof that the dumped set are original roms with original
-Sega part numbers is given..
-
-A fairly significant number of Genesis games were available for this system.
-
-*/
+ * Sega MegaTech
+ */
+/*
+ * todo: cleanup, fix so that everything works properly
+ *       rewrite genesis emulation (so that it works perfectly with every genesis game)
+ *       games are marked as NOT WORKING due to a) bad genesis emulation, b) incorrect behavior at time out
+ *        or c) they're sms based games which aren't yet supported
+ *
+ * About MegaTech:
+ *
+ * Megatech games are identical to their Genesis/SMS equivlents, however the Megatech cartridges contain
+ * a BIOS rom with the game instructions.  The last part number of the bios ROM is the cart/game ID code.
+ *
+ * In Megatech games your coins buy you time to play the game, how you perform in the game does not
+ * matter, you can die and start a new game providing you still have time, likewise you can be playing
+ * well and run out of time if you fail to insert more coins.  This is the same method Nintendo used
+ * with their Playchoice 10 system.
+ *
+ * The BIOS screen is based around SMS hardware, with an additional Z80 and SMS VDP chip not present on
+ * a standard Genesis.
+ *
+ * SMS games run on Megatech in the Genesis's SMS compatability mode, where the Genesis Z80 becomes the
+ * main CPU and the Genesis VDP acts in a mode mimicing the behavior of the SMS VDP.
+ *
+ * Additions will only be made to this driver if proof that the dumped set are original roms with original
+ * Sega part numbers is given..
+ *
+ * A fairly significant number of Genesis games were available for this system.
+ */
 #include "driver.h"
 #include "genesis.h"
 
@@ -49,38 +49,48 @@ INPUT_PORTS_START( megatech ) /* Genesis Input Ports */
 
 
 	PORT_START	/* Player 1 Controls - part 2 */
-//  PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP )
-//  PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN )
-//  PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT )
-//  PORT_BIT(  0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT )
-//  PORT_BIT(  0x10, IP_ACTIVE_LOW, IPT_BUTTON2 )
-//  PORT_BIT(  0x20, IP_ACTIVE_LOW, IPT_BUTTON3 )
-//  PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_UNUSED )
-//  PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_UNUSED )
+/*
+ * PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP )
+ * PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN )
+ * PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT )
+ * PORT_BIT(  0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT )
+ * PORT_BIT(  0x10, IP_ACTIVE_LOW, IPT_BUTTON2 )
+ * PORT_BIT(  0x20, IP_ACTIVE_LOW, IPT_BUTTON3 )
+ * PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_UNUSED )
+ * PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_UNUSED )
+ */
 
 	PORT_START	/* Player 1 Controls - part 1 */
-//  PORT_BIT(  0x10, IP_ACTIVE_LOW, IPT_BUTTON1 )
-//  PORT_BIT(  0x20, IP_ACTIVE_LOW, IPT_START1 )
+/*
+ * PORT_BIT(  0x10, IP_ACTIVE_LOW, IPT_BUTTON1 )
+ * PORT_BIT(  0x20, IP_ACTIVE_LOW, IPT_START1 )
+ */
 
 
 	PORT_START	/* Player 2 Controls - part 2 */
-//  PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
-//  PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
-//  PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(2)
-//  PORT_BIT(  0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT  ) PORT_PLAYER(2)
-//  PORT_BIT(  0x10, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
-//  PORT_BIT(  0x20, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
-//  PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_UNUSED )
-//  PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_UNUSED )
+/*
+ * PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
+ * PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
+ * PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(2)
+ * PORT_BIT(  0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT  ) PORT_PLAYER(2)
+ * PORT_BIT(  0x10, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
+ * PORT_BIT(  0x20, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
+ * PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_UNUSED )
+ * PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_UNUSED )
+ */
 
 	PORT_START	/* Player 2 Controls - part 1 */
-//  PORT_BIT(  0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
-//  PORT_BIT(  0x20, IP_ACTIVE_LOW, IPT_START1 ) PORT_PLAYER(2)
+/*
+ * PORT_BIT(  0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
+ * PORT_BIT(  0x20, IP_ACTIVE_LOW, IPT_START1 ) PORT_PLAYER(2)
+ */
 
 	PORT_START	/* Temp - Fake dipswitch to turn on / off sms vdp display */
-//  PORT_DIPNAME( 0x01, 0x01, "SMS VDP Display (fake)" )
-//  PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-//  PORT_DIPSETTING(    0x01, DEF_STR( On ) )
+/*
+ * PORT_DIPNAME( 0x01, 0x01, "SMS VDP Display (fake)" )
+ * PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x01, DEF_STR( On ) )
+ */
 
 	PORT_START
     PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_SERVICE2 ) PORT_NAME("Select") PORT_CODE(KEYCODE_0)
@@ -93,7 +103,7 @@ INPUT_PORTS_START( megatech ) /* Genesis Input Ports */
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME("Test mode") PORT_CODE(KEYCODE_F2)
 
 	PORT_START
-	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_COIN1 )  // a few coin inputs here
+	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_COIN1 )  /* a few coin inputs here */
 	PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_COIN3 )
 	PORT_BIT(  0x08, IP_ACTIVE_LOW, IPT_COIN4 )
@@ -112,7 +122,7 @@ INPUT_PORTS_START( megatech ) /* Genesis Input Ports */
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN  ) PORT_NAME("port DD bit 6") PORT_CODE(CODE_NONE)
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN  ) PORT_NAME("port DD bit 7") PORT_CODE(CODE_NONE)
 
-	PORT_START	 // up, down, left, right, button 2,3, 2P up, down.
+	PORT_START	 /* up, down, left, right, button 2,3, 2P up, down. */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT )
@@ -184,13 +194,15 @@ INPUT_PORTS_START( megatech ) /* Genesis Input Ports */
 	PORT_DIPSETTING(    0xe0, "1:00" )
 	PORT_DIPSETTING(    0xf0, "0:30" )
 
-	PORT_START	 // BIOS input ports extra
+	PORT_START	 /* BIOS input ports extra */
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(2)
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1)
-//  PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNKNOWN  ) PORT_NAME("port DD bit 4") PORT_CODE(CODE_NONE)
-//  PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN  ) PORT_NAME("port DD bit 5") PORT_CODE(CODE_NONE)
-//  PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN  ) PORT_NAME("port DD bit 6") PORT_CODE(CODE_NONE)
-//  PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN  ) PORT_NAME("port DD bit 7") PORT_CODE(CODE_NONE)
+/*
+ * PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNKNOWN  ) PORT_NAME("port DD bit 4") PORT_CODE(CODE_NONE)
+ * PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN  ) PORT_NAME("port DD bit 5") PORT_CODE(CODE_NONE)
+ * PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN  ) PORT_NAME("port DD bit 6") PORT_CODE(CODE_NONE)
+ * PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN  ) PORT_NAME("port DD bit 7") PORT_CODE(CODE_NONE)
+ */
 INPUT_PORTS_END
 
 /* MEGATECH specific */
@@ -227,7 +239,7 @@ static WRITE8_HANDLER( bios_ctrl_w )
 {
 	if(offset == 1)
 	{
-		bios_ctrl_inputs = data & 0x04;  // Genesis/SMS input ports disable bit
+		bios_ctrl_inputs = data & 0x04;  /* Genesis/SMS input ports disable bit */
 	}
 	bios_ctrl[offset] = data;
 }
@@ -242,7 +254,7 @@ static ADDRESS_MAP_START( megatech_bios_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x6800, 0x6800) AM_READ(input_port_6_r)
 	AM_RANGE(0x6801, 0x6801) AM_READ(input_port_7_r)
 	AM_RANGE(0x6802, 0x6807) AM_READWRITE(bios_ctrl_r, bios_ctrl_w)
-//  AM_RANGE(0x6805, 0x6805) AM_READ(input_port_8_r)
+/* AM_RANGE(0x6805, 0x6805) AM_READ(input_port_8_r) */
  	AM_RANGE(0x7000, 0x7fff) AM_ROM
 	AM_RANGE(0x8000, 0xffff) AM_READ(megatech_instr_r)
 ADDRESS_MAP_END
@@ -310,8 +322,8 @@ static ADDRESS_MAP_START( megatech_bios_portmap, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x3f, 0x3f) AM_WRITE(megatech_bios_port_ctrl_w)
 	AM_RANGE(0x7f, 0x7f) AM_WRITE(megatech_bios_port_7f_w)
 	AM_RANGE(0xbe, 0xbf) AM_WRITE(megatech_bios_port_be_bf_w)			/* VDP */
-	AM_RANGE(0xdc, 0xdc) AM_READ(megatech_bios_port_dc_r)  // player inputs
-	AM_RANGE(0xdd, 0xdd) AM_READ(megatech_bios_port_dd_r)  // other player 2 inputs
+	AM_RANGE(0xdc, 0xdc) AM_READ(megatech_bios_port_dc_r)  /* player inputs */
+	AM_RANGE(0xdd, 0xdd) AM_READ(megatech_bios_port_dd_r)  /* other player 2 inputs */
 	AM_RANGE(0xbe, 0xbf) AM_READ(megatech_bios_port_be_bf_r)			/* VDP */
 ADDRESS_MAP_END
 
@@ -322,7 +334,9 @@ extern UINT8 vintpending;
 extern UINT8 hintpending;
 extern UINT8 *segae_vdp_regs[];		/* pointer to vdp's registers */
 
-// Interrupt handler - from drivers/segasyse.c
+/**
+ * Interrupt handler - from drivers/segasyse.c
+ */
 INTERRUPT_GEN (megatech_irq)
 {
 	int sline;
@@ -380,7 +394,7 @@ ADDRESS_MAP_END
 
 
 static MACHINE_DRIVER_START( genesis_base )
-	/*basic machine hardware */
+	/* basic machine hardware */
 	MDRV_CPU_ADD_TAG("main", M68000, MASTER_CLOCK / 7)
 	MDRV_CPU_PROGRAM_MAP(genesis_map, 0)
 	MDRV_CPU_VBLANK_INT(genesis_vblank_interrupt,1)
@@ -706,7 +720,7 @@ ROM_START( mt_shar2 ) /* Space Harrier 2 */
 	ROM_LOAD16_WORD_SWAP( "mp11934.ic1", 0x000000, 0x080000, CRC(932daa09) SHA1(a2d7a76f3604c6227d43229908bfbd02b0ef5fd9) )
 
 	ROM_REGION( 0x8000, REGION_USER1, 0 ) /* Game Instructions */
-	ROM_LOAD( "epr-12368-02.ic2", 0x000000, 0x08000, CRC(c129c66c) SHA1(e7c0c97db9df9eb04e2f9ff561b64305219b8f1f) ) // ic2?
+	ROM_LOAD( "epr-12368-02.ic2", 0x000000, 0x08000, CRC(c129c66c) SHA1(e7c0c97db9df9eb04e2f9ff561b64305219b8f1f) ) /* ic2? */
 
 	ROM_REGION( 0x10000, REGION_CPU3, 0 ) /* Bios */
 	MEGATECH_BIOS
@@ -781,7 +795,7 @@ ROM_END
 
 ROM_START( mt_gsocr ) /* Great Soccer (SMS based) (Bad Dump) */
 	ROM_REGION( 0x400000, REGION_CPU1, 0 )
-	ROM_LOAD16_WORD_SWAP( "mp10747f.ic1", 0x000000, 0x020000, BAD_DUMP CRC(9cf53703) SHA1(c6b4d1de56bd5bf067ec7fc80449c07686d01337) ) // first 32kb is repeated 4 times, doesn't work in MEKA
+	ROM_LOAD16_WORD_SWAP( "mp10747f.ic1", 0x000000, 0x020000, BAD_DUMP CRC(9cf53703) SHA1(c6b4d1de56bd5bf067ec7fc80449c07686d01337) ) /* first 32kb is repeated 4 times, doesn't work in MEKA */
 
 	ROM_REGION( 0x8000, REGION_USER1, 0 ) /* Game Instructions */
 	ROM_LOAD( "epr-12368-05.ic2", 0x000000, 0x08000, CRC(bab91fcc) SHA1(a160c9d34b253e93ac54fdcef33f95f44d8fa90c) )
@@ -886,62 +900,62 @@ ROM_END
 /* 03 */ GAMEB( 1988, mt_stbld, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Super Thunder Blade (Mega-Tech)", GAME_NOT_WORKING )
 /* 04 */ GAMEB( 1987, mt_ggolf, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Great Golf (Mega-Tech, SMS based)", GAME_NOT_WORKING ) /* sms! */
 /* 05 */ GAMEB( 198?, mt_gsocr, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Great Soccer (Mega-Tech, SMS based)", GAME_NOT_WORKING ) /* sms! also bad */
-/* 06 */ // unknown
+/* 06 */ /* unknown */
 /* 07 */ GAMEB( 1987, mt_asyn,  megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Alien Syndrome (Mega-Tech, SMS based)", GAME_NOT_WORKING ) /* sms! */
 /* 08 */ GAMEB( 1987, mt_shnbi, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Shinobi (Mega-Tech, SMS based)", GAME_NOT_WORKING ) /* sms */
-/* 09 */ // unknown
+/* 09 */ /* unknown */
 /* 10 */ GAMEB( 1987, mt_aftrb, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "After Burner (Mega-Tech, SMS based)", GAME_NOT_WORKING ) /* sms */
 /* 11 */ GAMEB( 1989, mt_tfor2, megatech, megatech, megatech, megatech, 0, ROT0, "Techno Soft / Sega",   "Thunder Force II MD (Mega-Tech)", GAME_NOT_WORKING )
-/* 12 */ // unknown
+/* 12 */ /* unknown */
 /* 13 */ GAMEB( 1986, mt_astro, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Astro Warrior (Mega-Tech, SMS based)", GAME_NOT_WORKING ) /* sms! */
-/* 14 */ // unknown
-/* 15 */ // unknown
-/* 16 */ // unknown
-/* 17 */ // unknown
-/* 18 */ // unknown
-/* 19 */ // unknown
+/* 14 */ /* unknown */
+/* 15 */ /* unknown */
+/* 16 */ /* unknown */
+/* 17 */ /* unknown */
+/* 18 */ /* unknown */
+/* 19 */ /* unknown */
 /* 20 */ GAMEB( 1989, mt_lastb, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Last Battle (Mega-Tech)", GAME_NOT_WORKING )
 /* 21 */ GAMEB( 1989, mt_wcsoc, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "World Championship Soccer (Mega-Tech)", GAME_NOT_WORKING )
 /* 22 */ GAMEB( 1989, mt_tetri, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Tetris (Mega-Tech)", GAME_NOT_WORKING )
 /* 23 */ GAMEB( 1989, mt_gng,   megatech, megatech, megatech, megatech, 0, ROT0, "Capcom / Sega",        "Ghouls'n Ghosts (Mega-Tech)", GAME_NOT_WORKING )
 /* 24 */ GAMEB( 1989, mt_shang, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Super Hang-On (Mega-Tech)", GAME_NOT_WORKING )
 /* 25 */ GAMEB( 1989, mt_gaxe,  megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Golden Axe (Mega-Tech)", GAME_NOT_WORKING )
-/* 26 */ // unknown
+/* 26 */ /* unknown */
 /* 27 */ GAMEB( 1989, mt_mystd, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Mystic Defender (Mega-Tech)", GAME_NOT_WORKING )
 /* 28 */ GAMEB( 1989, mt_revsh, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "The Revenge of Shinobi (Mega-Tech)", GAME_NOT_WORKING )
 /* 29 */ GAMEB( 1987, mt_parlg, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Parlour Games (Mega-Tech, SMS based)", GAME_NOT_WORKING ) /* sms! */
-/* 30 */ // unknown
+/* 30 */ /* unknown */
 /* 31 */ GAMEB( 1989, mt_tgolf, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Arnold Palmer Tournament Golf (Mega-Tech)", GAME_NOT_WORKING )
-/* 32 */ // Super Real Basketball - Not Dumped
-/* 33 */ // unknown
-/* 34 */ // unknown
+/* 32 */ /* Super Real Basketball - Not Dumped */
+/* 33 */ /* unknown */
+/* 34 */ /* unknown */
 /* 35 */ GAMEB( 1989, mt_tlbba, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Tommy Lasorda Baseball (Mega-Tech)", GAME_NOT_WORKING )
 /* 36 */ GAMEB( 1990, mt_cols,  megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Columns (Mega-Tech)", GAME_NOT_WORKING )
-/* 37 */ // unknown
+/* 37 */ /* unknown */
 /* 38 */ GAMEB( 1990, mt_eswat, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Cyber Police ESWAT: Enhanced Special Weapons and Tactics (Mega-Tech)", GAME_NOT_WORKING )
 /* 39 */ GAMEB( 1990, mt_smgp,  megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Super Monaco GP (Mega-Tech)", GAME_NOT_WORKING )
 /* 40 */ GAMEB( 1990, mt_mwalk, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Michael Jackson's Moonwalker (Mega-Tech)", GAME_NOT_WORKING )
 /* 41 */ GAMEB( 1990, mt_crack, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Crack Down (Mega-Tech)", GAME_NOT_WORKING )
-/* 42 */ // unknown
-/* 43 */ // unknown
+/* 42 */ /* unknown */
+/* 43 */ /* unknown */
 /* 44 */ GAMEB( 1990, mt_arrow, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Arrow Flash (Mega-Tech)", GAME_NOT_WORKING )
-/* 45 */ // unknown
-/* 46 */ // unknown
+/* 45 */ /* unknown */
+/* 46 */ /* unknown */
 /* 47 */ GAMEB( 1990, mt_astrm, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Alien Storm (Mega-Tech)", GAME_NOT_WORKING )
-/* 48 */ // unknown
+/* 48 */ /* unknown */
 /* 49 */ GAMEB( 1991, mt_bbros, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Bonanza Bros. (Mega-Tech)", GAME_NOT_WORKING )
-/* 50 */ // unknown
-/* 51 */ // unknown
+/* 50 */ /* unknown */
+/* 51 */ /* unknown */
 /* 52 */ GAMEB( 1991, mt_sonic, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Sonic The Hedgehog (Mega-Tech, set 1)", GAME_NOT_WORKING )
 /*    */ GAMEB( 1991, mt_sonia, mt_sonic, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Sonic The Hedgehog (Mega-Tech, set 2)", GAME_NOT_WORKING )
 /* 53 */ GAMEB( 1990, mt_fshrk, megatech, megatech, megatech, megatech, 0, ROT0, "Toaplan / Sega",       "Fire Shark (Mega-Tech)", GAME_NOT_WORKING )
-/* 54 */ // unknown
-/* 55 */ // unknown
-/* 56 */ // unknown
+/* 54 */ /* unknown */
+/* 55 */ /* unknown */
+/* 56 */ /* unknown */
 /* 57 */ GAMEB( 1991, mt_gaxe2, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Golden Axe II (Mega-Tech)", GAME_NOT_WORKING )
 /* 58 */ GAMEB( 1991, mt_stf,   megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Joe Montana II: Sports Talk Football (Mega-Tech)", GAME_NOT_WORKING )
-/* 59 */ // unknown
+/* 59 */ /* unknown */
 /* 60 */ GAMEB( 1992, mt_kcham, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Kid Chameleon (Mega-Tech)", GAME_NOT_WORKING )
-/* 61 */ // unknown
+/* 61 */ /* unknown */
 /* 62 */ GAMEB( 1992, mt_soni2, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Sonic The Hedgehog 2 (Mega-Tech)", GAME_NOT_WORKING )
 /* more? */

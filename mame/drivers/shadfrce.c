@@ -1,82 +1,78 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/*******************************************************************************
- Shadow Force (c)1993 Technos
- Preliminary Driver by David Haywood
- Based on the Various Other Technos Games
-********************************************************************************
-
-Stephh's notes :
-
-  - As for some other M68000 Technos games (or games running on similar hardware
-    such as 'mugsmash'), the Inputs and the Dip Switches are mangled, so you need
-    a specific read handler so end-uers can see them in a "standard" order.
-    IMO you should set the USE_SHADFRCE_FAKE_INPUT_PORTS macro to 1.
-  - Why do "Coin 2" and "Service 1" buttons only work in "test mode" ?
-
- To Do:
-
- Graphic Glitches
-  Spurious sprite at the top right of the title screen. Visible area too large?
- Other Interrupt?
-
-*******************************************************************************
-
--- Read Me --
-
-Shadow Force (c)1993 Technos
-TA-0032-P1-23
-
-CPU: 68000
-Sound: Z80, YM2151, YM3012, OKI6295, MB3615 (x2)
-Custom: Actel A1010A-1 (TJ32A 92.11.30), TJ-002, TJ-004, TJ-005
-
-X1: 28 MHz
-X2: 3.579545 MHz
-X4: 13.4952 MHz
-
-ROMs:
-
-Program
-32A12-01.34 = 27C2001
-32A14-0.33 = 27C2001
-32A13-01.26 = 27C2001
-32A15-0.14 = 27C2001
-
-Char(?)
-32A11-0.55 = 27C010
-
-Sprites(?)
-32J1-0.4 = 8meg mask
-32J2-0.5 = 8meg mask
-32J3-0.6 = 8meg mask
-
-Backgrounds(?)
-32J4-0.12 = 16meg mask
-32J5-0.13 = 16meg mask
-32J6-0.24 = 16meg mask
-32J7-0.25 = 16meg mask
-32J8-0.32 = 16meg mask
-
-Sound CPU
-32J10.42 = 27C512
-
-Samples(?)
-32J9-0.76 = 27C040
-
-*******************************************************************************/
+/*
+ *  Shadow Force (c)1993 Technos
+ *  Preliminary Driver by David Haywood
+ *  Based on the Various Other Technos Games
+ *
+ * Stephh's notes :
+ *
+ *   - As for some other M68000 Technos games (or games running on similar hardware
+ *     such as 'mugsmash'), the Inputs and the Dip Switches are mangled, so you need
+ *     a specific read handler so end-uers can see them in a "standard" order.
+ *     IMO you should set the USE_SHADFRCE_FAKE_INPUT_PORTS macro to 1.
+ *   - Why do "Coin 2" and "Service 1" buttons only work in "test mode" ?
+ *
+ *  To Do:
+ *
+ *  Graphic Glitches
+ *   Spurious sprite at the top right of the title screen. Visible area too large?
+ *  Other Interrupt?
+ *
+ * -- Read Me --
+ *
+ * Shadow Force (c)1993 Technos
+ * TA-0032-P1-23
+ *
+ * CPU: 68000
+ * Sound: Z80, YM2151, YM3012, OKI6295, MB3615 (x2)
+ * Custom: Actel A1010A-1 (TJ32A 92.11.30), TJ-002, TJ-004, TJ-005
+ *
+ * X1: 28 MHz
+ * X2: 3.579545 MHz
+ * X4: 13.4952 MHz
+ *
+ * ROMs:
+ *
+ * Program
+ * 32A12-01.34 = 27C2001
+ * 32A14-0.33 = 27C2001
+ * 32A13-01.26 = 27C2001
+ * 32A15-0.14 = 27C2001
+ *
+ * Char(?)
+ * 32A11-0.55 = 27C010
+ *
+ * Sprites(?)
+ * 32J1-0.4 = 8meg mask
+ * 32J2-0.5 = 8meg mask
+ * 32J3-0.6 = 8meg mask
+ *
+ * Backgrounds(?)
+ * 32J4-0.12 = 16meg mask
+ * 32J5-0.13 = 16meg mask
+ * 32J6-0.24 = 16meg mask
+ * 32J7-0.25 = 16meg mask
+ * 32J8-0.32 = 16meg mask
+ *
+ * Sound CPU
+ * 32J10.42 = 27C512
+ *
+ * Samples(?)
+ * 32J9-0.76 = 27C040
+ */
 
 
 /*
-68k interrupts
-lev 1 : 0x64 : 0004 fd00 - ?
-lev 2 : 0x68 : 0000 1f32 - vblank?
-lev 3 : 0x6c : 0000 10f4 - ?
-lev 4 : 0x70 : 0000 11d0 - just rte
-lev 5 : 0x74 : 0000 11d0 - just rte
-lev 6 : 0x78 : 0000 11d0 - just rte
-lev 7 : 0x7c : 0000 11d0 - just rte
-*/
+ * 68k interrupts
+ * lev 1 : 0x64 : 0004 fd00 - ?
+ * lev 2 : 0x68 : 0000 1f32 - vblank?
+ * lev 3 : 0x6c : 0000 10f4 - ?
+ * lev 4 : 0x70 : 0000 11d0 - just rte
+ * lev 5 : 0x74 : 0000 11d0 - just rte
+ * lev 6 : 0x78 : 0000 11d0 - just rte
+ * lev 7 : 0x7c : 0000 11d0 - just rte
+ */
 
 #include "driver.h"
 #include "sound/2151intf.h"
@@ -104,83 +100,83 @@ WRITE16_HANDLER( shadfrce_flip_screen )
 }
 
 
-/* Ports mapping :
-
-    $1d0020.w : 0123456789ABCDEF
-                x---------------    right     (player 1)
-                -x--------------    left      (player 1)
-                --x-------------    up        (player 1)
-                ---x------------    down      (player 1)
-                ----x-----------    button 1  (player 1)
-                -----x----------    button 2  (player 1)
-                ------x---------    button 3  (player 1)
-                -------x--------    start     (player 1)
-                --------x-------    coin 1
-                ---------x------    coin 2                       *
-                ----------x-----    service 1                    *
-                -----------x----    unused
-                ------------x---    DIP2-7
-                -------------x--    DIP2-8
-                --------------x-    unused
-                ---------------x    unused
-
-    $1d0022.w : 0123456789ABCDEF
-                x---------------    right     (player 2)
-                -x--------------    left      (player 2)
-                --x-------------    up        (player 2)
-                ---x------------    down      (player 2)
-                ----x-----------    button 1  (player 2)
-                -----x----------    button 2  (player 2)
-                ------x---------    button 3  (player 2)
-                -------x--------    start     (player 2)
-                --------x-------    DIP2-1    ("Difficulty")
-                ---------x------    DIP2-2    ("Difficulty")
-                ----------x-----    DIP2-3    ("Stage Clear Energy Regain")
-                -----------x----    DIP2-4    ("Stage Clear Energy Regain")
-                ------------x---    DIP2-5
-                -------------x--    DIP2-6
-                --------------x-    unused
-                ---------------x    unused
-
-    $1d0024.w : 0123456789ABCDEF
-                x---------------    button 4  (player 1)
-                -x--------------    button 5  (player 1)
-                --x-------------    button 6  (player 1)
-                ---x------------    button 4  (player 2)
-                ----x-----------    button 5  (player 2)
-                -----x----------    button 6  (player 2)
-                ------x---------    unused
-                -------x--------    unused
-                --------x-------    DIP1-1
-                ---------x------    DIP1-2    ("Coin(s) for Credit(s)")
-                ----------x-----    DIP1-3    ("Coin(s) for Credit(s)")
-                -----------x----    DIP1-4    (DEF_STR( Continue_Price ))
-                ------------x---    DIP1-5    ("Free Play")
-                -------------x--    DIP1-6    ("Flip Screen")
-                --------------x-    unused
-                ---------------x    unused
-
-    $1d0026.w : 0123456789ABCDEF
-                x---------------    unused
-                -x--------------    unused
-                --x-------------    unused
-                ---x------------    unused
-                ----x-----------    unused
-                -----x----------    unused
-                ------x---------    unused
-                -------x--------    unused
-                --------x-------    DIP 1-7   ("Demo Sound")
-                ---------x------    DIP 1-8   ("Test Mode")
-                ----------x-----    vblank?
-                -----------x----    unused
-                ------------x---    unused
-                -------------x--    unused
-                --------------x-    unused
-                ---------------x    unused
-
-    * only available when you are in "test mode"
-
-*/
+/*
+ * Ports mapping :
+ *
+ *  $1d0020.w : 0123456789ABCDEF
+ *              x---------------    right     (player 1)
+ *              -x--------------    left      (player 1)
+ *              --x-------------    up        (player 1)
+ *              ---x------------    down      (player 1)
+ *              ----x-----------    button 1  (player 1)
+ *              -----x----------    button 2  (player 1)
+ *              ------x---------    button 3  (player 1)
+ *              -------x--------    start     (player 1)
+ *              --------x-------    coin 1
+ *              ---------x------    coin 2                       *
+ *              ----------x-----    service 1                    *
+ *              -----------x----    unused
+ *              ------------x---    DIP2-7
+ *              -------------x--    DIP2-8
+ *              --------------x-    unused
+ *              ---------------x    unused
+ *
+ *  $1d0022.w : 0123456789ABCDEF
+ *              x---------------    right     (player 2)
+ *              -x--------------    left      (player 2)
+ *              --x-------------    up        (player 2)
+ *              ---x------------    down      (player 2)
+ *              ----x-----------    button 1  (player 2)
+ *              -----x----------    button 2  (player 2)
+ *              ------x---------    button 3  (player 2)
+ *              -------x--------    start     (player 2)
+ *              --------x-------    DIP2-1    ("Difficulty")
+ *              ---------x------    DIP2-2    ("Difficulty")
+ *              ----------x-----    DIP2-3    ("Stage Clear Energy Regain")
+ *              -----------x----    DIP2-4    ("Stage Clear Energy Regain")
+ *              ------------x---    DIP2-5
+ *              -------------x--    DIP2-6
+ *              --------------x-    unused
+ *              ---------------x    unused
+ *
+ *  $1d0024.w : 0123456789ABCDEF
+ *              x---------------    button 4  (player 1)
+ *              -x--------------    button 5  (player 1)
+ *              --x-------------    button 6  (player 1)
+ *              ---x------------    button 4  (player 2)
+ *              ----x-----------    button 5  (player 2)
+ *              -----x----------    button 6  (player 2)
+ *              ------x---------    unused
+ *              -------x--------    unused
+ *              --------x-------    DIP1-1
+ *              ---------x------    DIP1-2    ("Coin(s) for Credit(s)")
+ *              ----------x-----    DIP1-3    ("Coin(s) for Credit(s)")
+ *              -----------x----    DIP1-4    (DEF_STR( Continue_Price ))
+ *              ------------x---    DIP1-5    ("Free Play")
+ *              -------------x--    DIP1-6    ("Flip Screen")
+ *              --------------x-    unused
+ *              ---------------x    unused
+ *
+ *  $1d0026.w : 0123456789ABCDEF
+ *              x---------------    unused
+ *              -x--------------    unused
+ *              --x-------------    unused
+ *              ---x------------    unused
+ *              ----x-----------    unused
+ *              -----x----------    unused
+ *              ------x---------    unused
+ *              -------x--------    unused
+ *              --------x-------    DIP 1-7   ("Demo Sound")
+ *              ---------x------    DIP 1-8   ("Test Mode")
+ *              ----------x-----    vblank?
+ *              -----------x----    unused
+ *              ------------x---    unused
+ *              -------------x--    unused
+ *              --------------x-    unused
+ *              ---------------x    unused
+ *
+ *  * only available when you are in "test mode"
+ */
 
 #define USE_SHADFRCE_FAKE_INPUT_PORTS	1
 
@@ -261,7 +257,7 @@ static ADDRESS_MAP_START( shadfrce_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x142000, 0x143fff) AM_WRITE(MWA16_RAM) AM_BASE(&shadfrce_spvideoram) AM_SIZE(&spriteram_size) /* sprites */
 	AM_RANGE(0x180000, 0x187fff) AM_WRITE(paletteram16_xBBBBBGGGGGRRRRR_word_w) AM_BASE(&paletteram16) /* ?? */
 	/* probably video registers etc. */
-//  AM_RANGE(0x1c0000, 0x1d000d) AM_WRITE(MWA16_RAM) AM_BASE(&shadfrce_videoregs)
+/* AM_RANGE(0x1c0000, 0x1d000d) AM_WRITE(MWA16_RAM) AM_BASE(&shadfrce_videoregs) */
 	AM_RANGE(0x1c0000, 0x1c0001) AM_WRITE(shadfrce_bg0scrollx_w) /* SCROLL X */
 	AM_RANGE(0x1c0002, 0x1c0003) AM_WRITE(shadfrce_bg0scrolly_w) /* SCROLL Y */
 	AM_RANGE(0x1c0004, 0x1c0005) AM_WRITE(shadfrce_bg1scrollx_w) /* SCROLL X */
@@ -281,8 +277,9 @@ static ADDRESS_MAP_START( shadfrce_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x1f0000, 0x1fffff) AM_WRITE(MWA16_RAM)
 ADDRESS_MAP_END
 
-/* and the sound cpu */
-
+/**
+ * And the sound cpu
+ */
 static WRITE8_HANDLER( oki_bankswitch_w )
 {
 	OKIM6295_set_bank_base(0, (data & 1) * 0x40000);
@@ -345,8 +342,8 @@ INPUT_PORTS_START( shadfrce )
 
 	PORT_START	/* Fake IN4 (system inputs) */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )			// Only in "test mode" ?
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE1 )			// Only in "test mode" ?
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )			/* Only in "test mode" ? */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE1 )			/* Only in "test mode" ? */
 	PORT_BIT( 0xf8, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START	/* Fake IN5 (misc) */
@@ -362,7 +359,7 @@ INPUT_PORTS_START( shadfrce )
 	PORT_DIPSETTING(    0x02, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x06, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( 1C_2C ) )
-	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Continue_Price ) )			// What does that mean ?
+	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Continue_Price ) )			/* What does that mean ? */
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Free_Play ) )
@@ -380,8 +377,8 @@ INPUT_PORTS_START( shadfrce )
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x03, DEF_STR( Normal ) )
-	PORT_DIPSETTING(    0x02, DEF_STR( Hard ) )					// "Advanced"
-	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )				// "Expert"
+	PORT_DIPSETTING(    0x02, DEF_STR( Hard ) )					/* "Advanced" */
+	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )				/* "Expert" */
 	PORT_DIPNAME( 0x0c, 0x0c, "Stage Clear Energy Regain" )
 	PORT_DIPSETTING(    0x04, "50%" )
 	PORT_DIPSETTING(    0x0c, "25%" )
@@ -405,8 +402,8 @@ INPUT_PORTS_START( shadfrce )
 	PORT_START	/* IN0 - $1d0020.w */
 	SHADFRCE_PLAYER_INPUT( 1, IPT_START1 )
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_COIN2 )			// Only in "test mode" ?
-	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_SERVICE1 )			// Only in "test mode" ?
+	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_COIN2 )			/* Only in "test mode" ? */
+	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_SERVICE1 )			/* Only in "test mode" ? */
 	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_DIPNAME( 0x1000, 0x1000, "Unused DIP 2-7" )
 	PORT_DIPSETTING(      0x1000, DEF_STR( Off ) )
@@ -422,8 +419,8 @@ INPUT_PORTS_START( shadfrce )
 	PORT_DIPNAME( 0x0300, 0x0300, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(      0x0100, DEF_STR( Easy ) )
 	PORT_DIPSETTING(      0x0300, DEF_STR( Normal ) )
-	PORT_DIPSETTING(      0x0200, DEF_STR( Hard ) )				// "Advanced"
-	PORT_DIPSETTING(      0x0000, DEF_STR( Hardest ) )				// "Expert"
+	PORT_DIPSETTING(      0x0200, DEF_STR( Hard ) )				/* "Advanced" */
+	PORT_DIPSETTING(      0x0000, DEF_STR( Hardest ) )				/* "Expert" */
 	PORT_DIPNAME( 0x0c00, 0x0c00, "Stage Clear Energy Regain" )
 	PORT_DIPSETTING(      0x0400, "50%" )
 	PORT_DIPSETTING(      0x0c00, "25%" )
@@ -455,7 +452,7 @@ INPUT_PORTS_START( shadfrce )
 	PORT_DIPSETTING(      0x0200, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(      0x0600, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(      0x0400, DEF_STR( 1C_2C ) )
-	PORT_DIPNAME( 0x0800, 0x0800, DEF_STR( Continue_Price ) )		// What does that mean ?
+	PORT_DIPNAME( 0x0800, 0x0800, DEF_STR( Continue_Price ) )		/* What does that mean ? */
 	PORT_DIPSETTING(      0x0800, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_DIPNAME( 0x1000, 0x1000, DEF_STR( Free_Play ) )
@@ -532,8 +529,9 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
-/* Machine Driver Bits */
-
+/**
+ * Machine Driver Bits
+ */
 static void irq_handler(int irq)
 {
 	cpunum_set_input_line( 1, 0, irq ? ASSERT_LINE : CLEAR_LINE );

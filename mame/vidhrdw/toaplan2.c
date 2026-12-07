@@ -1,150 +1,139 @@
 // license:BSD-3-Clause
 // copyright-holders:Quench, Yochizo, David Haywood
-/***************************************************************************
-
-  Functions to emulate the video hardware of some Toaplan games,
-  which use one or more Toaplan L7A0498 GP9001 graphic controllers.
-
-  The simpler hardware of these games use one GP9001 controller.
-  Next we have games that use two GP9001 controllers, whose priority
-  schemes between the two controllers is unknown at this time, and
-  may be game dependant.
-  Finally we have games using one GP9001 controller and an additional
-  text tile layer, which has highest priority. This text tile layer
-  appears to have line-scroll support. Some of these games copy the
-  text tile gfx data to RAM from the main CPU ROM, which easily allows
-  for effects to be added to the tiles, by manipulating the text tile
-  gfx data. The tiles are then dynamically decoded from RAM before
-  displaying them.
-
-
- To Do / Unknowns
-    -  Hack is needed to reset sound CPU and sound chip when machine
-        is 'tilted' in Pipi & Bibis. Otherwise sound CPU interferes
-        with the main CPU test of shared RAM. You get a 'Sub CPU RAM Error'
-    -  What do Scroll registers 0Eh and 0Fh really do ????
-    -  Snow Bros 2 sets bit 6 of the sprite X info word during weather
-        world map, and bits 4, 5 and 6 of the sprite X info word during
-        the Rabbit boss screen - reasons are unknown.
-    -  Fourth set of scroll registers have been used for Sprite scroll
-        though it may not be correct. For most parts this looks right
-        except for Snow Bros 2 when in the rabbit boss screen (all sprites
-        jump when big green nasty (which is the foreground layer) comes
-        in from the left)
-    -  Teki Paki tests video RAM from address 0 past SpriteRAM to $37ff.
-        This seems to be a bug in Teki Paki's vram test routine !
-    -  Batsugun, relationship between the two video controllers (priority
-        wise) is wrong and unknown.
-
-
- GP9001 Video RAM address layout:
-
-    Bank          data size of video layer
-    -----------------------------------------
-    $0000-07FF    800h words for background layer
-    $0800-0FFF    800h words for foreground layer
-    $1000-17FF    800h words for top (text) layer
-    $1800-1BFF    400h words for sprites (100 possible sprites)
-
-
-
- GP9001 Tile RAM format (each tile takes up 32 bits)
-
-  0         1         2         3
-  ---- ---- ---- ---- xxxx xxxx xxxx xxxx = Tile number (0 - FFFFh)
-  ---- ---- -xxx xxxx ---- ---- ---- ---- = Color (0 - 7Fh)
-  ---- ---- ?--- ---- ---- ---- ---- ---- = unknown / unused
-  ---- xxxx ---- ---- ---- ---- ---- ---- = Priority (0 - Fh)
-  ???? ---- ---- ---- ---- ---- ---- ---- = unknown / unused / possible flips
-
-Sprites are of varying sizes between 8x8 and 128x128 with any variation
-in between, in multiples of 8 either way.
-
-Here we draw the first 8x8 part of the sprite, then by using the sprite
-dimensions, we draw the rest of the 8x8 parts to produce the complete
-sprite.
-
-There seems to be sprite buffering - double buffering actually.
-
- GP9001 Sprite RAM format (data for each sprite takes up 4 words)
-
-  0
-  ---- ----  ---- --xx = top 2 bits of Sprite number
-  ---- ----  xxxx xx-- = Color (0 - 3Fh)
-  ---- xxxx  ---- ---- = Priority (0 - Fh)
-  ---x ----  ---- ---- = Flip X
-  --x- ----  ---- ---- = Flip Y
-  -?-- ----  ---- ---- = unknown / unused
-  x--- ----  ---- ---- = Show sprite ?
-
-  1
-  xxxx xxxx  xxxx xxxx = Sprite number (top two bits in word 0)
-
-  2
-  ---- ----  ---- xxxx = Sprite X size (add 1, then multiply by 8)
-  ---- ----  -??? ---- = unknown - used in Snow Bros. 2
-  xxxx xxxx  x--- ---- = X position
-
-  3
-  ---- ----  ---- xxxx = Sprite Y size (add 1, then multiply by 8)
-  ---- ----  -??? ---- = unknown / unused
-  xxxx xxxx  x--- ---- = Y position
-
-
- Extra-text RAM format
-
- Truxton 2, Fixeight and Raizing games have an extra-text layer.
-
-  Text RAM format      $0000-1FFF (actually its probably $0000-0FFF)
-  ---- --xx xxxx xxxx = Tile number
-  xxxx xx-- ---- ---- = Color (0 - 3Fh) + 40h
-
-  Text flip / ???      $0000-01EF (some games go to $01FF (excess?))
-  ---x xxxx xxxx xxxx = ??? line something (line to draw ?) ???
-  x--- ---- ---- ---- = flip for the Text tile
-
-  Text X line-scroll ? $0000-01EF (some games go to $01FF (excess?))
-  ---- ---x xxxx xxxx = X-Scroll for each line
-
-
-
- GP9001 Scroll Registers (hex) :
-
-    00      Background scroll X (X flip off)
-    01      Background scroll Y (Y flip off)
-    02      Foreground scroll X (X flip off)
-    03      Foreground scroll Y (Y flip off)
-    04      Top (text) scroll X (X flip off)
-    05      Top (text) scroll Y (Y flip off)
-    06      Sprites    scroll X (X flip off) ???
-    07      Sprites    scroll Y (Y flip off) ???
-    0E      ??? Initialise Video controller at startup ???
-    0F      Scroll update complete ??? (Not used in Ghox and V-Five)
-
-    80      Background scroll X (X flip on)
-    81      Background scroll Y (Y flip on)
-    82      Foreground scroll X (X flip on)
-    83      Foreground scroll Y (Y flip on)
-    84      Top (text) scroll X (X flip on)
-    85      Top (text) scroll Y (Y flip on)
-    86      Sprites    scroll X (X flip on) ???
-    87      Sprites    scroll Y (Y flip on) ???
-    8F      Same as 0Fh except flip bit is active
-
-
-Scroll Register 0E writes (Video controller inits ?) from different games:
-
-Teki-Paki        | Ghox             | Knuckle Bash     | Truxton 2        |
-0003, 0002, 4000 | ????, ????, ???? | 0202, 0203, 4200 | 0003, 0002, 4000 |
-
-Dogyuun          | Batsugun         |
-0202, 0203, 4200 | 0202, 0203, 4200 |
-1202, 1203, 5200 | 1202, 1203, 5200 | <--- Second video controller
-
-Pipi & Bibis     | Fix Eight        | V-Five           | Snow Bros. 2     |
-0003, 0002, 4000 | 0202, 0203, 4200 | 0202, 0203, 4200 | 0202, 0203, 4200 |
-
-***************************************************************************/
+/*
+ *   Functions to emulate the video hardware of some Toaplan games,
+ *   which use one or more Toaplan L7A0498 GP9001 graphic controllers.
+ *
+ *   The simpler hardware of these games use one GP9001 controller.
+ *   Next we have games that use two GP9001 controllers, whose priority
+ *   schemes between the two controllers is unknown at this time, and
+ *   may be game dependant.
+ *   Finally we have games using one GP9001 controller and an additional
+ *   text tile layer, which has highest priority. This text tile layer
+ *   appears to have line-scroll support. Some of these games copy the
+ *   text tile gfx data to RAM from the main CPU ROM, which easily allows
+ *   for effects to be added to the tiles, by manipulating the text tile
+ *   gfx data. The tiles are then dynamically decoded from RAM before
+ *   displaying them.
+ *
+ *  To Do / Unknowns
+ *     -  Hack is needed to reset sound CPU and sound chip when machine
+ *         is 'tilted' in Pipi & Bibis. Otherwise sound CPU interferes
+ *         with the main CPU test of shared RAM. You get a 'Sub CPU RAM Error'
+ *     -  What do Scroll registers 0Eh and 0Fh really do ????
+ *     -  Snow Bros 2 sets bit 6 of the sprite X info word during weather
+ *         world map, and bits 4, 5 and 6 of the sprite X info word during
+ *         the Rabbit boss screen - reasons are unknown.
+ *     -  Fourth set of scroll registers have been used for Sprite scroll
+ *         though it may not be correct. For most parts this looks right
+ *         except for Snow Bros 2 when in the rabbit boss screen (all sprites
+ *         jump when big green nasty (which is the foreground layer) comes
+ *         in from the left)
+ *     -  Teki Paki tests video RAM from address 0 past SpriteRAM to $37ff.
+ *         This seems to be a bug in Teki Paki's vram test routine !
+ *     -  Batsugun, relationship between the two video controllers (priority
+ *         wise) is wrong and unknown.
+ *
+ *  GP9001 Video RAM address layout:
+ *
+ *     Bank          data size of video layer
+ *     $0000-07FF    800h words for background layer
+ *     $0800-0FFF    800h words for foreground layer
+ *     $1000-17FF    800h words for top (text) layer
+ *     $1800-1BFF    400h words for sprites (100 possible sprites)
+ *
+ *  GP9001 Tile RAM format (each tile takes up 32 bits)
+ *
+ *   0         1         2         3
+ *   ---- ---- ---- ---- xxxx xxxx xxxx xxxx = Tile number (0 - FFFFh)
+ *   ---- ---- -xxx xxxx ---- ---- ---- ---- = Color (0 - 7Fh)
+ *   ---- ---- ?--- ---- ---- ---- ---- ---- = unknown / unused
+ *   ---- xxxx ---- ---- ---- ---- ---- ---- = Priority (0 - Fh)
+ *   ???? ---- ---- ---- ---- ---- ---- ---- = unknown / unused / possible flips
+ *
+ * Sprites are of varying sizes between 8x8 and 128x128 with any variation
+ * in between, in multiples of 8 either way.
+ *
+ * Here we draw the first 8x8 part of the sprite, then by using the sprite
+ * dimensions, we draw the rest of the 8x8 parts to produce the complete
+ * sprite.
+ *
+ * There seems to be sprite buffering - double buffering actually.
+ *
+ *  GP9001 Sprite RAM format (data for each sprite takes up 4 words)
+ *
+ *   0
+ *   ---- ----  ---- --xx = top 2 bits of Sprite number
+ *   ---- ----  xxxx xx-- = Color (0 - 3Fh)
+ *   ---- xxxx  ---- ---- = Priority (0 - Fh)
+ *   ---x ----  ---- ---- = Flip X
+ *   --x- ----  ---- ---- = Flip Y
+ *   -?-- ----  ---- ---- = unknown / unused
+ *   x--- ----  ---- ---- = Show sprite ?
+ *
+ *   1
+ *   xxxx xxxx  xxxx xxxx = Sprite number (top two bits in word 0)
+ *
+ *   2
+ *   ---- ----  ---- xxxx = Sprite X size (add 1, then multiply by 8)
+ *   ---- ----  -??? ---- = unknown - used in Snow Bros. 2
+ *   xxxx xxxx  x--- ---- = X position
+ *
+ *   3
+ *   ---- ----  ---- xxxx = Sprite Y size (add 1, then multiply by 8)
+ *   ---- ----  -??? ---- = unknown / unused
+ *   xxxx xxxx  x--- ---- = Y position
+ *
+ *  Extra-text RAM format
+ *
+ *  Truxton 2, Fixeight and Raizing games have an extra-text layer.
+ *
+ *   Text RAM format      $0000-1FFF (actually its probably $0000-0FFF)
+ *   ---- --xx xxxx xxxx = Tile number
+ *   xxxx xx-- ---- ---- = Color (0 - 3Fh) + 40h
+ *
+ *   Text flip / ???      $0000-01EF (some games go to $01FF (excess?))
+ *   ---x xxxx xxxx xxxx = ??? line something (line to draw ?) ???
+ *   x--- ---- ---- ---- = flip for the Text tile
+ *
+ *   Text X line-scroll ? $0000-01EF (some games go to $01FF (excess?))
+ *   ---- ---x xxxx xxxx = X-Scroll for each line
+ *
+ *  GP9001 Scroll Registers (hex) :
+ *
+ *     00      Background scroll X (X flip off)
+ *     01      Background scroll Y (Y flip off)
+ *     02      Foreground scroll X (X flip off)
+ *     03      Foreground scroll Y (Y flip off)
+ *     04      Top (text) scroll X (X flip off)
+ *     05      Top (text) scroll Y (Y flip off)
+ *     06      Sprites    scroll X (X flip off) ???
+ *     07      Sprites    scroll Y (Y flip off) ???
+ *     0E      ??? Initialise Video controller at startup ???
+ *     0F      Scroll update complete ??? (Not used in Ghox and V-Five)
+ *
+ *     80      Background scroll X (X flip on)
+ *     81      Background scroll Y (Y flip on)
+ *     82      Foreground scroll X (X flip on)
+ *     83      Foreground scroll Y (Y flip on)
+ *     84      Top (text) scroll X (X flip on)
+ *     85      Top (text) scroll Y (Y flip on)
+ *     86      Sprites    scroll X (X flip on) ???
+ *     87      Sprites    scroll Y (Y flip on) ???
+ *     8F      Same as 0Fh except flip bit is active
+ *
+ * Scroll Register 0E writes (Video controller inits ?) from different games:
+ *
+ * Teki-Paki        | Ghox             | Knuckle Bash     | Truxton 2        |
+ * 0003, 0002, 4000 | ????, ????, ???? | 0202, 0203, 4200 | 0003, 0002, 4000 |
+ *
+ * Dogyuun          | Batsugun         |
+ * 0202, 0203, 4200 | 0202, 0203, 4200 |
+ * 1202, 1203, 5200 | 1202, 1203, 5200 | <--- Second video controller
+ *
+ * Pipi & Bibis     | Fix Eight        | V-Five           | Snow Bros. 2     |
+ * 0003, 0002, 4000 | 0202, 0203, 4200 | 0202, 0203, 4200 | 0202, 0203, 4200 |
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -242,12 +231,6 @@ static void defaultOffsets(void)
 		yoffset[3]=0;
 }
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_top0_tile_info(int tile_index)
 {
 	int color, tile_number, attrib;
@@ -291,7 +274,6 @@ static void get_bg0_tile_info(int tile_index)
 			color,
 			0);
 	tile_info.priority = (attrib & 0x0f00) >> 8;
-/// if ((attrib & 0x0f00) == 0) tile_info.flags |= TILE_IGNORE_TRANSPARENCY;
 }
 
 static void get_top1_tile_info(int tile_index)
@@ -402,11 +384,9 @@ static void get_text_tile_info(int tile_index)
 	tile_info.priority = 0;
 }
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
+/**
+ * Start the video hardware emulation.
+ */
 static int create_tilemaps_0(void)
 {
 	top_tilemap[0] = tilemap_create(get_top0_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,16,16,32,32);
@@ -601,12 +581,9 @@ VIDEO_START( batrider_0 )
 }
 
 
-/***************************************************************************
-
-  Video I/O port hardware.
-
-***************************************************************************/
-
+/**
+ * Video I/O port hardware.
+ */
 void toaplan2_voffs_w(offs_t offset, UINT16 data, UINT32 mem_mask, int controller)
 {
 	if (data >= 0x1c00)
@@ -650,7 +627,7 @@ WRITE16_HANDLER( toaplan2_txvideoram16_offs_w )
 	/* Besides containing flip, function of this RAM is still unknown */
 	/* This is however line related as per line-scroll RAM below */
 	/* Maybe specifies which line to draw text info (line number data is */
-	/*   opposite when flip bits are on) */
+	/* opposite when flip bits are on) */
 
 	UINT16 oldword = toaplan2_txvideoram16_offs[offset];
 
@@ -681,7 +658,7 @@ READ16_HANDLER( toaplan2_txscrollram16_r )
 }
 WRITE16_HANDLER( toaplan2_txscrollram16_w )
 {
-	/*** Line-Scroll RAM for Text Layer ***/
+	/* Line-Scroll RAM for Text Layer */
 
 	int data_tx = data;
 
@@ -697,7 +674,7 @@ READ16_HANDLER( toaplan2_tx_gfxram16_r )
 
 WRITE16_HANDLER( toaplan2_tx_gfxram16_w )
 {
-	/*** Dynamic GFX decoding for Truxton 2 / FixEight ***/
+	/* Dynamic GFX decoding for Truxton 2 / FixEight */
 
 	UINT16 oldword = toaplan2_tx_gfxram16[offset];
 	UINT8 *toaplan2_tx_gfxram = (UINT8 *)(toaplan2_tx_gfxram16);
@@ -720,7 +697,7 @@ READ16_HANDLER( raizing_tx_gfxram16_r )
 }
 WRITE16_HANDLER( raizing_tx_gfxram16_w )
 {
-	/*** Dynamic Text GFX decoding for Batrider ***/
+	/* Dynamic Text GFX decoding for Batrider */
 
 	UINT16 oldword = raizing_tx_gfxram16[offset + (0x3400 / 2)];
 
@@ -733,8 +710,8 @@ WRITE16_HANDLER( raizing_tx_gfxram16_w )
 
 WRITE16_HANDLER( batrider_textdata_decode )
 {
-	/*** Dynamic Text GFX decoding for Batrider ***/
-	/*** Only done once during start-up ***/
+	/* Dynamic Text GFX decoding for Batrider */
+	/* Only done once during start-up */
 
 	int code;
 	UINT8 *raizing_tx_gfxram = (UINT8 *)raizing_tx_gfxram16;
@@ -902,9 +879,7 @@ WRITE16_HANDLER( toaplan2_1_scroll_reg_select_w )
 
 void toaplan2_scroll_reg_data_w(offs_t offset, UINT16 data, UINT32 mem_mask, int controller)
 {
-	/************************************************************************/
-	/***** layer X and Y flips can be set independantly, so emulate it ******/
-	/************************************************************************/
+	/* layer X and Y flips can be set independantly, so emulate it */
 
 #ifdef MAME_DEBUG
 	int vid_controllers = 1;
@@ -1011,7 +986,7 @@ void toaplan2_scroll_reg_data_w(offs_t offset, UINT16 data, UINT32 mem_mask, int
 					break;
 		case 0x8f:	break;
 
-		case 0x0e:	/******* Initialise video controller register ? *******/
+		case 0x0e:	/* Initialise video controller register ? */
 					if ((toaplan2_sub_cpu == CPU_2_Z80) && (data == 3))
 					{
 						/* HACK! When tilted, sound CPU needs to be reset. */
@@ -1103,9 +1078,6 @@ WRITE16_HANDLER( toaplan2_1_scroll_reg_data_w )
 	toaplan2_scroll_reg_data_w(offset, data, mem_mask, 1);
 }
 
-
-/***************************************************************************/
-/**************** PIPIBIBI interface into this video driver ****************/
 
 WRITE16_HANDLER( pipibibi_scroll_w )
 {
@@ -1316,10 +1288,6 @@ void toaplan2_log_vram(void)
 
 
 
-/***************************************************************************
-    Sprite Handlers
-***************************************************************************/
-
 static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, int controller, int priority_to_display, int bank_sel )
 {
 	const gfx_element *gfx = Machine->gfx[ ((controller*2)+1) ];
@@ -1354,11 +1322,11 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, int co
 			}
 			color = (attrib >> 2) & 0x3f;
 
-			/***** find out sprite size *****/
+			/* find out sprite size */
 			sprite_sizex = ((source[offs + 2] & 0x0f) + 1) * 8;
 			sprite_sizey = ((source[offs + 3] & 0x0f) + 1) * 8;
 
-			/***** find position to display sprite *****/
+			/* find position to display sprite */
 			sx_base = ((source[offs + 2] >> 7) - (sprite_scrollx[controller]+xoffset[3])) & 0x1ff;
 			sy_base = ((source[offs + 3] >> 7) - (sprite_scrolly[controller]+yoffset[3])) & 0x1ff;
 
@@ -1367,7 +1335,7 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, int co
 
 			if (flipx)
 			{
-				/***** Wrap sprite position around *****/
+				/* Wrap sprite position around */
 				sx_base -= 7;
 				if (sx_base >= 0x1c0) sx_base -= 0x200;
 			}
@@ -1386,7 +1354,7 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, int co
 				if (sy_base >= 0x180) sy_base -= 0x200;
 			}
 
-			/***** Flip the sprite layer in any active X or Y flip *****/
+			/* Flip the sprite layer in any active X or Y flip */
 			if (sprite_flip[controller])
 			{
 				if (sprite_flip[controller] & TOAPLAN2_SPRITE_FLIPX)
@@ -1395,11 +1363,11 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, int co
 					sy_base = 240 - sy_base;
 			}
 
-			/***** Cancel flip, if it, and sprite layer flip are active *****/
+			/* Cancel flip, if it, and sprite layer flip are active */
 			flipx = (flipx ^ (sprite_flip[controller] & TOAPLAN2_SPRITE_FLIPX));
 			flipy = (flipy ^ (sprite_flip[controller] & TOAPLAN2_SPRITE_FLIPY));
 
-			/***** Draw the complete sprites using the dimension info *****/
+			/* Draw the complete sprites using the dimension info */
 			for (dim_y = 0; dim_y < sprite_sizey; dim_y += 8)
 			{
 				if (flipy) sy = sy_base - dim_y;
@@ -1423,9 +1391,9 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, int co
 }
 
 
-/***************************************************************************
-    Mark the sprite priority used list.
-***************************************************************************/
+/**
+ * Mark the sprite priority used list.
+ */
 static void mark_sprite_priority(int controller)
 {
 	int priority, offs;
@@ -1443,9 +1411,9 @@ static void mark_sprite_priority(int controller)
 	}
 }
 
-/***************************************************************************
-    Mark the tile priority used list.
-***************************************************************************/
+/**
+ * Mark the tile priority used list.
+ */
 static void mark_tile_priority(int controller)
 {
 	int priority, offs;
@@ -1477,10 +1445,9 @@ static UINT16 tag_to_word_r(const char *tag)
 	}
 }
 
-/***************************************************************************
-    Draw the game screen in the given mame_bitmap.
-***************************************************************************/
-
+/**
+ * Draw the game screen in the given mame_bitmap.
+ */
 VIDEO_UPDATE( toaplan2_0 )
 {
 	int priority;
@@ -1703,7 +1670,7 @@ VIDEO_UPDATE( batrider_0 )
 	mark_tile_priority(0);
 
 	/* If object bank is changed, all tile must be redrawn to blow off glitches. */
-	/* This causes serious slow down. Is there better algorithm ?                */
+	/* This causes serious slow down. Is there better algorithm ? */
 	if (objectbank_dirty)
 	{
 		tilemap_mark_all_tiles_dirty(bg_tilemap[0]);
@@ -1776,13 +1743,13 @@ VIDEO_UPDATE( mahoudai_0 )
 
 VIDEO_EOF( toaplan2_0 )
 {
-	/** Shift sprite RAM buffers  ***  Used to fix sprite lag **/
+	/* * Shift sprite RAM buffers  ***  Used to fix sprite lag * */
 	memcpy(spriteram16_now[0],spriteram16_new[0],TOAPLAN2_SPRITERAM_SIZE);
 }
 
 VIDEO_EOF( toaplan2_1 )
 {
-	/** Shift sprite RAM buffers  ***  Used to fix sprite lag **/
+	/* * Shift sprite RAM buffers  ***  Used to fix sprite lag * */
 	memcpy(spriteram16_now[0],spriteram16_new[0],TOAPLAN2_SPRITERAM_SIZE);
 	memcpy(spriteram16_now[1],spriteram16_new[1],TOAPLAN2_SPRITERAM_SIZE);
 }

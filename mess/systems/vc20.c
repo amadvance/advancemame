@@ -1,155 +1,143 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner, Curt Coder
-/***************************************************************************
-
-	commodore vic20 home computer
-	PeT mess@utanet.at
-
-	documentation
-	 Marko.Makela@HUT.FI (vic6560)
-	 www.funet.fi
-
-***************************************************************************/
+/*
+ * commodore vic20 home computer
+ * PeT mess@utanet.at
+ *
+ * documentation
+ *  Marko.Makela@HUT.FI (vic6560)
+ *  www.funet.fi
+ */
 
 /*
-------------------------------------
-vic20 commodore vic20 (ntsc version)
-vc20  commodore vc20  (pal version)
-------------------------------------
-
-vic20 ntsc-version
- when screen is two wide right or low,
-  or screen doesn't fitt in visible area
-  or gameplay is too fast
- try the pal version
-
-vc20  pal-version
-
-a normal or good written program does not rely on the video system
-
-vic20cr
- cost reduced
- only modified for cheaper production (newer rams, ...)
- (2 2kx8 rams instead of 8 1kx4 rams, ...)
-
-State
------
-
-rasterline based video system
- should be enough for all vic20 games and programs
-imperfect sound
-timer system only 98% accurate
-simple tape support
-serial bus
- simple disk support
- no printer or other devices
-no userport
- no rs232/v.24 interface
-keyboard
-gameport
- joystick
- paddles
- lightpen
-expansion slot
- ram and rom cartridges
- no special expansion modules like ieee488 interface
-Quickloader
-
-for a more complete vic20 emulation take a look at the very good
-vice emulator
-
-Video
------
-NTSC:
-Screen Size (normal TV (horicontal),4/3 ratio)
-pixel ratio: about 7/5 !
-so no standard Vesa Resolution is good
-tweaked mode 256x256 acceptable
-best define own display mode (when graphic driver supports this)
-PAL:
-pixel ratio about 13/10 !
-good (but only part of screen filled) 1024x768
-acceptable 800x600
-better define own display mode (when graphic driver supports this)
-
-XMESS:
-use -scalewidth 3 -scaleheight 2 for acceptable display
-better define own display mode
-
-Keys
-----
-Some PC-Keyboards does not behave well when special two or more keys are
-pressed at the same time
-(with my keyboard printscreen clears the pressed pause key!)
-
-stop-restore in much cases prompt will appear
-shift-cbm switches between upper-only and normal character set
-(when wrong characters on screen this can help)
-run (shift-stop) load and start program from tape
-
-Lightpen
---------
-Paddle 3 x-axe
-Paddle 4 y-axe
-
-Tape
-----
-(DAC 1 volume in noise volume)
-loading of wav, prg and prg files in zip archiv
-commandline -cassette image
-wav:
- 8 or 16(not tested) bit, mono, 12500 Hz minimum
- has the same problems like an original tape drive (tone head must
- be adjusted to get working (no load error,...) wav-files)
-zip:
- must be placed in current directory
- prg's are played in the order of the files in zip file
-
-use LOAD or LOAD"" or LOAD"",1 for loading of normal programs
-use LOAD"",1,1 for loading programs to their special address
-
-several programs rely on more features
-(loading other file types, writing, ...)
-
-Discs
------
-only file load from drive 8 and 9 implemented
- loads file from rom directory (*.prg,*.p00)(must NOT be specified on commandline)
- or file from d64 image (here also directory command LOAD"$",8 supported)
-LOAD"filename",8
-or LOAD"filename",8,1 (for loading machine language programs at their address)
-for loading
-type RUN or the appropriate SYS call to start them
-
-several programs rely on more features
-(loading other file types, writing, ...)
-
-some games rely on starting own programs in the floppy drive
-(and therefor cpu level emulation is needed)
-
-Roms
-----
-.bin .rom .a0 .20 .40 .60 .prg
-files with boot-sign in it
-  recogniced as roms
-
-.20 files loaded at 0x2000
-.40 files loaded at 0x4000
-.60 files loaded at 0x6000
-.a0 files loaded at 0xa000
-.prg files loaded at address in its first two bytes
-.bin .rom files loaded at 0x4000 when 0x4000 bytes long
-else loaded at 0xa000
-
-Quickloader
------------
-.prg files supported
-loads program into memory and sets program end pointer
-(works with most programs)
-program ready to get started with RUN
-currently loads first rom when you press quickload key (f8)
-
-when problems start with -log and look into error.log file
+ * vic20 commodore vic20 (ntsc version)
+ * vc20  commodore vc20  (pal version)
+ *
+ * vic20 ntsc-version
+ *  when screen is two wide right or low,
+ *   or screen doesn't fitt in visible area
+ *   or gameplay is too fast
+ *  try the pal version
+ *
+ * vc20  pal-version
+ *
+ * a normal or good written program does not rely on the video system
+ *
+ * vic20cr
+ *  cost reduced
+ *  only modified for cheaper production (newer rams, ...)
+ *  (2 2kx8 rams instead of 8 1kx4 rams, ...)
+ *
+ * State
+ *
+ * rasterline based video system
+ *  should be enough for all vic20 games and programs
+ * imperfect sound
+ * timer system only 98% accurate
+ * simple tape support
+ * serial bus
+ *  simple disk support
+ *  no printer or other devices
+ * no userport
+ *  no rs232/v.24 interface
+ * keyboard
+ * gameport
+ *  joystick
+ *  paddles
+ *  lightpen
+ * expansion slot
+ *  ram and rom cartridges
+ *  no special expansion modules like ieee488 interface
+ * Quickloader
+ *
+ * for a more complete vic20 emulation take a look at the very good
+ * vice emulator
+ *
+ * Video
+ * NTSC:
+ * Screen Size (normal TV (horicontal),4/3 ratio)
+ * pixel ratio: about 7/5 !
+ * so no standard Vesa Resolution is good
+ * tweaked mode 256x256 acceptable
+ * best define own display mode (when graphic driver supports this)
+ * PAL:
+ * pixel ratio about 13/10 !
+ * good (but only part of screen filled) 1024x768
+ * acceptable 800x600
+ * better define own display mode (when graphic driver supports this)
+ *
+ * XMESS:
+ * use -scalewidth 3 -scaleheight 2 for acceptable display
+ * better define own display mode
+ *
+ * Keys
+ * Some PC-Keyboards does not behave well when special two or more keys are
+ * pressed at the same time
+ * (with my keyboard printscreen clears the pressed pause key!)
+ *
+ * stop-restore in much cases prompt will appear
+ * shift-cbm switches between upper-only and normal character set
+ * (when wrong characters on screen this can help)
+ * run (shift-stop) load and start program from tape
+ *
+ * Lightpen
+ * Paddle 3 x-axe
+ * Paddle 4 y-axe
+ *
+ * Tape
+ * (DAC 1 volume in noise volume)
+ * loading of wav, prg and prg files in zip archiv
+ * commandline -cassette image
+ * wav:
+ *  8 or 16(not tested) bit, mono, 12500 Hz minimum
+ *  has the same problems like an original tape drive (tone head must
+ *  be adjusted to get working (no load error,...) wav-files)
+ * zip:
+ *  must be placed in current directory
+ *  prg's are played in the order of the files in zip file
+ *
+ * use LOAD or LOAD"" or LOAD"",1 for loading of normal programs
+ * use LOAD"",1,1 for loading programs to their special address
+ *
+ * several programs rely on more features
+ * (loading other file types, writing, ...)
+ *
+ * Discs
+ * only file load from drive 8 and 9 implemented
+ *  loads file from rom directory (*.prg,*.p00)(must NOT be specified on commandline)
+ *  or file from d64 image (here also directory command LOAD"$",8 supported)
+ * LOAD"filename",8
+ * or LOAD"filename",8,1 (for loading machine language programs at their address)
+ * for loading
+ * type RUN or the appropriate SYS call to start them
+ *
+ * several programs rely on more features
+ * (loading other file types, writing, ...)
+ *
+ * some games rely on starting own programs in the floppy drive
+ * (and therefor cpu level emulation is needed)
+ *
+ * Roms
+ * .bin .rom .a0 .20 .40 .60 .prg
+ * files with boot-sign in it
+ *   recogniced as roms
+ *
+ * .20 files loaded at 0x2000
+ * .40 files loaded at 0x4000
+ * .60 files loaded at 0x6000
+ * .a0 files loaded at 0xa000
+ * .prg files loaded at address in its first two bytes
+ * .bin .rom files loaded at 0x4000 when 0x4000 bytes long
+ * else loaded at 0xa000
+ *
+ * Quickloader
+ * .prg files supported
+ * loads program into memory and sets program end pointer
+ * (works with most programs)
+ * program ready to get started with RUN
+ * currently loads first rom when you press quickload key (f8)
+ *
+ * when problems start with -log and look into error.log file
  */
 
 
@@ -351,7 +339,7 @@ INPUT_PORTS_START (vic20)
 	DIPS_BOTH
 INPUT_PORTS_END
 
-// some different labels to vic20
+/* some different labels to vic20 */
 INPUT_PORTS_START (vic1001)
 	DIPS_JOY
 	PORT_START							   /* in 16 lightpen X */
@@ -511,7 +499,7 @@ INPUT_PORTS_START (vc20)
 	DIPS_BOTH
 INPUT_PORTS_END
 
-// some different labels to vc20
+/* some different labels to vc20 */
 INPUT_PORTS_START (vic20swe)
 	DIPS_JOY
 	PORT_START							   /* in 16 lightpen X */
@@ -599,7 +587,9 @@ INPUT_PORTS_START (vic20swe)
 INPUT_PORTS_END
 
 
-/* Initialise the vc20 palette */
+/**
+ * Initialise the vc20 palette
+ */
 static PALETTE_INIT( vc20 )
 {
 	palette_set_colors(0, vic6560_palette, sizeof(vic6560_palette) / 3);
@@ -641,7 +631,7 @@ ROM_START (vic20i)
 	ROM_LOAD ("325329.04", 0xb000, 0x800, CRC(d37b6335) SHA1(828c965829d21c60e8c2d083caee045c639a270f))
 	ROM_LOAD ("901486.01", 0xc000, 0x2000, CRC(db4c43c1) SHA1(587d1e90950675ab6b12d91248a3f0d640d02e8d))
 	ROM_LOAD ("901486.06", 0xe000, 0x2000, CRC(e5e7c174) SHA1(06de7ec017a5e78bd6746d89c2ecebb646efeb19))
-/*	C2031_ROM (REGION_CPU2) */
+/* C2031_ROM (REGION_CPU2) */
 ROM_END
 
 ROM_START (vc20)
@@ -704,7 +694,7 @@ MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START( vic20i )
 	MDRV_IMPORT_FROM( vic20 )
-	/*MDRV_IMPORT_FROM( cpu_c2031 )*/
+	/* MDRV_IMPORT_FROM( cpu_c2031 ) */
 #if 1 || CPU_SYNC
 	MDRV_INTERLEAVE(1)
 #else
@@ -742,14 +732,14 @@ static void cbmvc20_cartslot_getinfo(const device_class *devclass, UINT32 state,
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 2; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:							info->init = device_init_vc20_rom; break;
 		case DEVINFO_PTR_LOAD:							info->load = device_load_vc20_rom; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "a0,20,40,60,rom,bin"); break;
 
 		default:										cartslot_device_getinfo(devclass, state, info); break;
@@ -760,13 +750,13 @@ static void vc20_quickload_getinfo(const device_class *devclass, UINT32 state, u
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "p00,prg"); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_QUICKLOAD_LOAD:				info->f = (genf *) quickload_load_cbm_vc20; break;
 
-		/* --- the following bits of info are returned as doubles --- */
+		/* the following bits of info are returned as doubles */
 		case DEVINFO_FLOAT_QUICKLOAD_DELAY:				info->d = CBM_QUICKLOAD_DELAY; break;
 
 		default:										quickload_device_getinfo(devclass, state, info); break;
@@ -796,12 +786,12 @@ SYSTEM_CONFIG_START(vc20i)
 SYSTEM_CONFIG_END
 #endif
 
-/*		YEAR	NAME		PARENT	COMPAT	MACHINE INPUT		INIT	CONFIG     COMPANY 							FULLNAME */
+/* YEAR	NAME		PARENT	COMPAT	MACHINE INPUT		INIT	CONFIG     COMPANY 							FULLNAME */
 COMP ( 1981,	vic20,		0,		0,		vic20,	vic20,		vic20,	vc20,      "Commodore Business Machines Co.",  "VIC20 (NTSC)", GAME_IMPERFECT_SOUND)
 COMP ( 1981,	vic20i, 	vic20,	0,		vic20i, vic20i, 	vic20i, vc20,      "Commodore Business Machines Co.",  "VIC20 (NTSC), IEEE488 Interface (SYS45065)",   GAME_IMPERFECT_SOUND)
 COMP ( 1981,	vic1001,	vic20,	0,		vic20,	vic1001,	vic20,	vc20,      "Commodore Business Machines Co.",  "VIC1001 (NTSC)", GAME_IMPERFECT_SOUND)
 COMP ( 1981,	vc20,		vic20,	0,		vc20,	vc20,		vc20,	vc20,      "Commodore Business Machines Co.",  "VIC20/VC20(German) PAL",       GAME_IMPERFECT_SOUND)
 COMP ( 1981,	vic20swe,	vic20,	0,		vc20,	vic20swe,	vc20,	vc20,      "Commodore Business Machines Co.",  "VIC20 PAL, Swedish Expansion Kit", GAME_IMPERFECT_SOUND)
-// please leave the following as testdriver only
+/* please leave the following as testdriver only */
 COMP ( 1981,	vic20v, 	vic20,	0,		vic20v, vic20,		vic20,	vc20v,     "Commodore Business Machines Co.",  "VIC20 (NTSC), VC1540", GAME_IMPERFECT_SOUND | GAME_NOT_WORKING )
 COMP ( 1981,	vc20v,		vic20,	0,		vc20v,	vic20,		vc20,	vc20v,     "Commodore Business Machines Co.",  "VC20 (PAL), VC1541", GAME_IMPERFECT_SOUND | GAME_NOT_WORKING )

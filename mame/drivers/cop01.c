@@ -1,55 +1,47 @@
 // license:BSD-3-Clause
 // copyright-holders:Carlos A. Lozano
-/***************************************************************************
-
-Cops 01      (c) 1985 Nichibutsu
-Mighty Guy   (c) 1986 Nichibutsu
-
-driver by Carlos A. Lozano <calb@gsyc.inf.uc3m.es>
-
-TODO:
-----
-mightguy:
-- verify 1412M2 sample clock and music tempo.
-
-
-Mighty Guy board layout:
------------------------
-
-  cpu
-
-12MHz     SW1
-          SW2                 clr.13D clr.14D clr.15D      clr.19D
-
-      Nichibutsu
-      NBB 60-06                        4     5
-
-  1 2 3  6116 6116                    6116   6116
-
--------
-
- video
-
- 6116   11  Nichibutsu
-            NBA 60-07    13B                               20MHz
-                                2148                2148
-                                2148                2148
-
-              6116             9                        8  2E
- 20G          10               7                        6
- -------
-
- audio sub-board MT-S3
- plugs into 40 pin socket at 20G
-
-                     10.IC2
-
-                     Nichibutsu
-                     1412M2 (Yamaha 3810?)
-                               8MHz
-                     YM3526
-
-***************************************************************************/
+/*
+ * Cops 01      (c) 1985 Nichibutsu
+ * Mighty Guy   (c) 1986 Nichibutsu
+ *
+ * driver by Carlos A. Lozano <calb@gsyc.inf.uc3m.es>
+ *
+ * TODO:
+ * mightguy:
+ * - verify 1412M2 sample clock and music tempo.
+ *
+ * Mighty Guy board layout:
+ *
+ *   cpu
+ *
+ * 12MHz     SW1
+ *           SW2                 clr.13D clr.14D clr.15D      clr.19D
+ *
+ *       Nichibutsu
+ *       NBB 60-06                        4     5
+ *
+ *   1 2 3  6116 6116                    6116   6116
+ *
+ *  video
+ *
+ *  6116   11  Nichibutsu
+ *             NBA 60-07    13B                               20MHz
+ *                                 2148                2148
+ *                                 2148                2148
+ *
+ *               6116             9                        8  2E
+ *  20G          10               7                        6
+ *
+ *  audio sub-board MT-S3
+ *  plugs into 40 pin socket at 20G
+ *
+ *                      10.IC2
+ *
+ *                      Nichibutsu
+ *                      1412M2 (Yamaha 3810?)
+ *                                8MHz
+ *                      YM3526
+ */
 #include "driver.h"
 #include "sound/ay8910.h"
 #include "sound/3812intf.h"
@@ -294,8 +286,10 @@ INPUT_PORTS_START( cop01 )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
 
-/* There is an ingame bug at 0x00e4 to 0x00e6 that performs the 'rrca' instead of 'rlca'
-   so you DSW1-8 has no effect and you can NOT start a game at areas 5 to 8. */
+/*
+ * There is an ingame bug at 0x00e4 to 0x00e6 that performs the 'rrca' instead of 'rlca'
+ * so you DSW1-8 has no effect and you can NOT start a game at areas 5 to 8.
+ */
 INPUT_PORTS_START( mightguy )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY
@@ -346,7 +340,7 @@ INPUT_PORTS_START( mightguy )
 	PORT_DIPSETTING(	0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(	0x00, DEF_STR( On ) )
 	PORT_SERVICE( 0x40, IP_ACTIVE_LOW )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_SPECIAL )	// "Start Area" - see fake Dip Switch
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_SPECIAL )	/* "Start Area" - see fake Dip Switch */
 
 	PORT_START_TAG("DSW2")
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Coin_A ) )
@@ -364,7 +358,7 @@ INPUT_PORTS_START( mightguy )
 	PORT_DIPSETTING(	0x20, DEF_STR( Normal ) )
 	PORT_DIPSETTING(	0x10, DEF_STR( Hard ) )
 	PORT_DIPSETTING(	0x00, "Invincibility")
-	PORT_BIT( 0xc0, IP_ACTIVE_LOW, IPT_SPECIAL )	// "Start Area" - see fake Dip Switch
+	PORT_BIT( 0xc0, IP_ACTIVE_LOW, IPT_SPECIAL )	/* "Start Area" - see fake Dip Switch */
 
 	PORT_START_TAG("FAKE")	/* FAKE Dip Switch */
 	PORT_DIPNAME( 0x07, 0x07, "Starting Area" )
@@ -627,12 +621,14 @@ static DRIVER_INIT( mightguy )
 {
 	nb1412m2_init();
 #if MIGHTGUY_HACK
-	/* This is a hack to fix the game code to get a fully working
-       "Starting Area" fake Dip Switch */
+	/*
+	 * This is a hack to fix the game code to get a fully working
+	 * "Starting Area" fake Dip Switch
+	 */
 	UINT8 *RAM = (UINT8 *)memory_region(REGION_CPU1);
-	RAM[0x00e4] = 0x07;	// rlca
-	RAM[0x00e5] = 0x07;	// rlca
-	RAM[0x00e6] = 0x07;	// rlca
+	RAM[0x00e4] = 0x07;	/* rlca */
+	RAM[0x00e5] = 0x07;	/* rlca */
+	RAM[0x00e6] = 0x07;	/* rlca */
 	/* To avoid checksum error */
 	RAM[0x027f] = 0x00;
 	RAM[0x0280] = 0x00;

@@ -1,7 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*******************************************/
-/* Intel 28F008SA 5 Volt Flash-File Memory */
+/*
+ * Intel 28F008SA 5 Volt Flash-File Memory
+ */
 
 #include "driver.h"
 
@@ -133,7 +134,9 @@ void	amd_flash_restore(int index1, const char *flash_name)
 
 
 
-/* flash read - offset is offset within flash-file (offset within 1mb)*/
+/**
+ * Flash read - offset is offset within flash-file (offset within 1mb)
+ */
 int amd_flash_bank_handler_r(int index1, int offset)
 {
 
@@ -157,8 +160,10 @@ int amd_flash_bank_handler_r(int index1, int offset)
 					return AMD_FLASH_DEVICE_CODE;
 
 				/* get sector protection. 01 = write protected, 00 = write enabled */
-				/* write protection applies to a group of sectors. Each sector is 64k, and
-				each group identifies two consecutive sectors. group 0 contains sector 0 and sector 1 */
+				/*
+				 * write protection applies to a group of sectors. Each sector is 64k, and
+				 * each group identifies two consecutive sectors. group 0 contains sector 0 and sector 1
+				 */
 				case 2:
 				{
 					/* A19, A18, A17 define sector group */
@@ -264,7 +269,9 @@ static void	amd_autoselect_sequence_update(int index1, int offset, int data)
 }
 
 
-/* flash write - offset is offset within flash-file (offset within 1mb)*/
+/**
+ * Flash write - offset is offset within flash-file (offset within 1mb)
+ */
 void amd_flash_bank_handler_w(int index1, int offset, int data)
 {
 	logerror("amd flash write: offs: %04x data: %02x\n",offset,data);
@@ -289,4 +296,3 @@ void amd_flash_bank_handler_w(int index1, int offset, int data)
 
 }
 
-/*******************************************/

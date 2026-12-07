@@ -1,22 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol
-/***************************************************************************
-
-    machine/pc_hdc.c
-
-	Functions to emulate a WD1004A-WXI hard disk controller
-
-	Information was gathered from various places:
-	Linux' /usr/src/linux/drivers/block/xd.c and /usr/include/linux/xd.h
-	Original IBM PC-XT technical data book
-	The WD1004A-WXI BIOS ROM image
-
-    TODO:
-	Still very much :)
-	The format of the so called 'POD' (power on drive paramters?) area
-	read from the MBR (master boot record) at offset 1AD to 1BD is wrong.
-
-***************************************************************************/
+/*
+ * Functions to emulate a WD1004A-WXI hard disk controller
+ *
+ * Information was gathered from various places:
+ * Linux' /usr/src/linux/drivers/block/xd.c and /usr/include/linux/xd.h
+ * Original IBM PC-XT technical data book
+ * The WD1004A-WXI BIOS ROM image
+ *
+ * TODO:
+ * Still very much :)
+ * The format of the so called 'POD' (power on drive paramters?) area
+ * read from the MBR (master boot record) at offset 1AD to 1BD is wrong.
+ */
 
 #include <stdio.h>
 
@@ -267,13 +263,10 @@ static int get_lbasector(void)
 
 
 
-/********************************************************************
- *
- * Read a number of sectors to the address set up for DMA chan #3
- *
- ********************************************************************/
+/* Read a number of sectors to the address set up for DMA chan #3 */
 
-/* the following crap is an abomination; it is a relic of the old crappy DMA
+/*
+ * the following crap is an abomination; it is a relic of the old crappy DMA
  * implementation that threw the idea of "emulating the hardware" to the wind
  */
 static UINT8 *hdcdma_data;
@@ -549,25 +542,26 @@ static void pc_hdc_command(int n)
 }
 
 
-/*  Command format
- *	Bits	 Description
- *	7	   0
- *	xxxxxxxx command
- *	dddhhhhh drive / head
- *	ccssssss cylinder h / sector
- *	cccccccc cylinder l
- *	nnnnnnnn count
- *	xxxxxxxx control
+/**
+ * Command format
+ * Bits     Description
+ * 7      0
+ * xxxxxxxx command
+ * dddhhhhh drive / head
+ * ccssssss cylinder h / sector
+ * cccccccc cylinder l
+ * nnnnnnnn count
+ * xxxxxxxx control
  *
- *	Command format extra for set drive characteristics
- *	000000cc cylinders h
- *	cccccccc cylinders l
- *	000hhhhh heads
- *	000000cc reduced write h
- *	cccccccc reduced write l
- *	000000cc write precomp h
- *	cccccccc write precomp l
- *	eeeeeeee ecc
+ * Command format extra for set drive characteristics
+ * 000000cc cylinders h
+ * cccccccc cylinders l
+ * 000hhhhh heads
+ * 000000cc reduced write h
+ * cccccccc reduced write l
+ * 000000cc write precomp h
+ * cccccccc write precomp l
+ * eeeeeeee ecc
  */
 static void pc_hdc_data_w(int n, int data)
 {
@@ -710,13 +704,10 @@ static UINT8 pc_hdc_dipswitch_r(int n)
 
 
 
-/*************************************************************************
- *
- *		HDC
- *		hard disk controller
- *
- *************************************************************************/
-
+/**
+ * HDC
+ * hard disk controller
+ */
 static UINT8 pc_HDC_r(int chip, offs_t offs)
 {
 	UINT8 data = 0xff;
@@ -755,12 +746,6 @@ static void pc_HDC_w(int chip, offs_t offs, UINT8 data)
 	}
 }
 
-
-/*************************************
- *
- *		Port handlers
- *
- *************************************/
 
 READ8_HANDLER ( pc_HDC1_r ) { return pc_HDC_r(0, offset); }
 READ8_HANDLER ( pc_HDC2_r ) { return pc_HDC_r(1, offset); }

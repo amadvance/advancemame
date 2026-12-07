@@ -1,204 +1,191 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Brian Troha
-/***************************************************************************
-
-    Incredible Technologies/Strata system
-    (32-bit blitter variant)
-
-    Driver by Aaron Giles
-    Golden Tee variants & World Class Bowling Deluxe additions by Brian A. Troha
-
-    Games supported:
-        * Time Killers (2 sets)
-        * Bloodstorm (4 sets)
-        * Hard Yardage (2 sets)
-        * Pairs (2 sets)
-        * Driver's Edge (1 set)
-        * World Class Bowling (6 sets)
-        * Street Fighter: The Movie (4 sets)
-        * Shuffleshot (3 sets)
-        * Golden Tee 3D Golf (11 sets)
-        * Golden Tee Golf '97 (6 sets)
-        * Golden Tee Golf '98 (4 sets)
-        * Golden Tee Golf '99 (4 Sets)
-        * Golden Tee Golf 2K (4 Sets)
-        * Golden Tee Classic (3 Sets)
-
-    Known issues:
-        * volume controls don't work in the Golden Tee games
-
-****************************************************************************
-
-    There are at least 4 types of Golden Tee PCBs
-        * 3 Tier long ROM board
-            - Versions end in "L"
-            - No cocktail mode
-            - 2 trackball connectors
-            - GT3D
-        * 3 Tier short ROM board
-            - Versions end in "S"
-            - No cocktail mode
-            - 2 trackball connectors
-            - GT3D
-        * 3 Tier short ROM board
-            - Versions end in "S"
-            - No cocktail mode
-            - 1 trackball connector
-            - GT97 through Classic
-        * Large single layer PCB
-            - GT3D for this board ends in "N" for "Non-Tournament"
-            - Tournament versions end in "T" (requires optional chips, see below)
-            - 2 trackball connectors
-            - Cocktail mode support with most recent version of each chipset, except GT3D
-            - GT3D through GT Classic
-
-    There are at least 3 different revisions of the sound board for the 3-tier Golden Tee boards
-        P/N 1066 Rev 2: Ensoniq sample 2M 1350901601, sound CPU code is V1.0 to V1.2
-        P/N 1078 Rev 1: Ensoniq sample 2MX16U 1350901801, sound CPU code is V2.0 to V2.2, this
-            is the same sample rom IT used on the 3-tier World Class Bowling for SROM 0.
-        P/N 1078 Rev 1: This revision dropped the Ensoniq samples and converted to the samples
-            currently used on the single PCB format.  Roms are identified by the use of "NR"
-            on the label and the sound code is labeled "GTG3_NR(U23)"
-
-    GT Classic was the last chipset for this platform and was sold mainly as an upgrade for GT99/GT2K
-
-    Starting with GT Fore!, I.T. moved to a redesigned hardware platform based on a PC like main board
-        with a 3Dfx video card and is hard drive based.  This series starts with GT Fore! in 2000
-        and continues through 2005, it is also I.T.'s current gaming platform.  Some time in 2004
-        I.T. introduced a new bowling game called Silver Strike Bowling on a full blown PC type
-                system to replace it's aging World Class Bowling game.
-
-    Later versions of games (Golden Tee Golf, Shuffle Shot & World Class
-    Bowling) converged to a single platform, the large single PCB
-    (P/N 1082 Rev 2).  With the correct jumpers setting (surface mounted)
-    and chipset this board can run any of the 3 listed programs.
-
-****************************************************************************
-
-    Memory map TBD
-
-****************************************************************************
-
-    Memory sizes:
-        Time Killers:
-            2 * MS6264L    = 2 *   8k =   16k (main RAM)
-            6 * V52C8126K  = 6 * 128k =  768k (video RAM)
-            3 * NMS64X8AM  = 3 *  32k =   96k (palette RAM)
-
-        Hard Yardage:
-            2 * MS62256    = 2 *  32k =   64k (main RAM)
-            4 * V52C8128K  = 4 * 128k =  512k (video RAM)
-            3 * MB84256    = 3 *  32k =   96k (palette RAM)
-
-        Bloodstorm:
-            2 * MS62256    = 2 *  32k =   64k (main RAM)
-            6 * V52C8128K  = 6 * 128k =  768k (video RAM)
-            3 * MB84256    = 3 *  32k =   96k (palette RAM)
-
-        Driver's Edge:
-            4 * CXK58258   = 4 *  32k =  128k (main RAM)
-            4 * CY7C199    = 4 *  32k =  128k (main RAM)
-            8 * V52C8128K  = 8 * 128k = 1024k (video RAM)
-            3 * CXK58257AM = 3 *  32k =   96k (palette RAM)
-            8 * CY7C141    = 8 *   1k =    8k (dual ported shared RAM btw 68k and TMS)
-            8 * CXK581000AM= 8 * 128k = 1024k (TMS1 RAM)
-            4 * CY7C185    = 4 *   8k =   32k (TMS1 RAM)
-            8 * CY7C199    = 8 *  32k =  256k (TMS2 RAM)
-
-****************************************************************************
-
-Hot Memory (German V1.2)
-Tuning/Strata/Incredible Technologies, 1994
-
-This game is a clone of Pairs and runs on Incredible Technologies 32bit hardware.
-
-PCB Layout
-----------
-
-Top (2 separate PCBs plugged into the main board)
----
-
-P/N 1060 REV 0
-|---------------------------------|    |---------------------------------|
-|6522          SND.U17    SROM0   |    |  GROM15            GROM10       |
-|   6809     6264   ENSONIC       |    |                                 |
-|                                 |    |  GROM16            GROM11       |
-|  LED1                           |    |                                 |
-|        PAL1                     |    | *GROM17           *GROM12       |
-|                                 |    |                                 |
-|                  *SROM2 *SROM1  |    | *GROM18           *GROM13       |
-|    ES5506  16MHz                |    |                                 |
-|               MM5437            |    |                                 |
-|                                 |    |                                 |
-|            PAL2                 |    |  GROM5             GROM0        |
-|                                 |    |                                 |
-|                           VOL   |    |  GROM6             GROM1        |
-|                    TDA1543      |    |                                 |
-|                                 |    | *GROM7            *GROM2        |
-|    555         3403    3403     |    |                                 |
-|                                 |    | *GROM8            *GROM3        |
-|                                 |    |                                 |
-|        JP3                      |    | *GROM9            *GROM4        |
-|---------------------------------|    |---------------------------------|
-Notes:
-      *      - These locations not populated
-      ES5506 - Ensonic ES5506 OTTOR2, clock 16.000MHz
-      6809   - STMicroelectronics EF68B09, clock 2.000MHz
-      ENSONIC- DIP42 chip labelled 'ENSONIC (C)1992 2M 1350901601 9320 1.00' at location ROM0
-               -This is actually a 16MBit DIP42 MaskROM
-      MM5437 - National Semiconductor MM5437 pseudo-random noise generator chip (DIP8)
-      LED1   - Sound Status Yellow LED, blinks when active
-      PAL1   - Labelled 'ITBP-1'
-      PAL2   - Labelled 'ITSS-1'
-      JP3    - 4 pin connector for right speaker output
-
-Main Board
-----------
-
-P/N 1059 REV3
-|------------------------------------------------------------------------|
-|MC3423            84256                   V52C8128K70                   |
-|                                                                        |
-|                                                                        |
-|                  84256                                                 |
-|                                                                        |
-|                                          V52C8128K70                   |
-|A                 84256                            V52C8128K70          |
-|M                                                           V52C8128K70 |
-|M             PAL3      LED2                                            |
-|A                                       PAL4   PAL5   PAL6   PAL7   PAL8|
-|J      |-----|                                                          |
-|       |     |               HOTMEM1.U88                                |
-|       |  6  |           62256                                          |
-|       |  8  |                                         |----------|     |
-|       |  0  |12MHz                          8MHz      |          |     |
-|       |  0  |               HOTMEM0.U83               |   IT42   |     |
-|       |  0  | BATTERY   62256                         | (QFP208) |     |
-|       |     |                                         |          |     |
-|DSW(4) |-----| ADM690                     25MHz        |----------|     |
-|  J1         J2                                                         |
-|------------------------------------------------------------------------|
-Notes:
-      AMMAJ - Note JAMMA connector is backwards!
-      68000 - clock 12.000MHz
-      HSync - 15.68kHz
-      VSync - 60Hz
-      J1/J2 - 15 Pin Connector For Player 3 & 4 Controls
-      PAL3  - GAL22V10
-      PAL4  - Labelled 'ITVS-16A'
-      PAL5  - Labelled 'ITVS-15'
-      PAL6  - Labelled 'ITVS-14'
-      PAL7  - Labelled 'ITVS-13'
-      PAL8  - Labelled 'ITVS-12'
-      LED2  - CPU Status Green LED, blinks when active
-      IT42  - Custom Incredible Technologies Graphics Generator (QFP208)
-      ADM690- Analog Devices ADM690 4.65V Reset, Battery Switchover, Watchdog Timer, Power Fail Input IC (DIP8)
-      MC3423- Motorola MC3423 Overvoltage Sensing Circuit (SOIC8)
-      84256 - Fujitsu MB84256A-10L 32k x8 SRAM (SOP28)
-      62256 - MOSEL MS62256L-10PC 32k x8 SRAM (DIP28)
-      V52C8128K70 - Vitelic V52C8128K70 ?? possibly 128k x8 DRAM (SOJ40)
-
-****************************************************************************/
+/*
+ *     Incredible Technologies/Strata system
+ *     (32-bit blitter variant)
+ *
+ *     Driver by Aaron Giles
+ *     Golden Tee variants & World Class Bowling Deluxe additions by Brian A. Troha
+ *
+ *     Games supported:
+ *         * Time Killers (2 sets)
+ *         * Bloodstorm (4 sets)
+ *         * Hard Yardage (2 sets)
+ *         * Pairs (2 sets)
+ *         * Driver's Edge (1 set)
+ *         * World Class Bowling (6 sets)
+ *         * Street Fighter: The Movie (4 sets)
+ *         * Shuffleshot (3 sets)
+ *         * Golden Tee 3D Golf (11 sets)
+ *         * Golden Tee Golf '97 (6 sets)
+ *         * Golden Tee Golf '98 (4 sets)
+ *         * Golden Tee Golf '99 (4 Sets)
+ *         * Golden Tee Golf 2K (4 Sets)
+ *         * Golden Tee Classic (3 Sets)
+ *
+ *     Known issues:
+ *         * volume controls don't work in the Golden Tee games
+ *
+ *     There are at least 4 types of Golden Tee PCBs
+ *         * 3 Tier long ROM board
+ *             - Versions end in "L"
+ *             - No cocktail mode
+ *             - 2 trackball connectors
+ *             - GT3D
+ *         * 3 Tier short ROM board
+ *             - Versions end in "S"
+ *             - No cocktail mode
+ *             - 2 trackball connectors
+ *             - GT3D
+ *         * 3 Tier short ROM board
+ *             - Versions end in "S"
+ *             - No cocktail mode
+ *             - 1 trackball connector
+ *             - GT97 through Classic
+ *         * Large single layer PCB
+ *             - GT3D for this board ends in "N" for "Non-Tournament"
+ *             - Tournament versions end in "T" (requires optional chips, see below)
+ *             - 2 trackball connectors
+ *             - Cocktail mode support with most recent version of each chipset, except GT3D
+ *             - GT3D through GT Classic
+ *
+ *     There are at least 3 different revisions of the sound board for the 3-tier Golden Tee boards
+ *         P/N 1066 Rev 2: Ensoniq sample 2M 1350901601, sound CPU code is V1.0 to V1.2
+ *         P/N 1078 Rev 1: Ensoniq sample 2MX16U 1350901801, sound CPU code is V2.0 to V2.2, this
+ *             is the same sample rom IT used on the 3-tier World Class Bowling for SROM 0.
+ *         P/N 1078 Rev 1: This revision dropped the Ensoniq samples and converted to the samples
+ *             currently used on the single PCB format.  Roms are identified by the use of "NR"
+ *             on the label and the sound code is labeled "GTG3_NR(U23)"
+ *
+ *     GT Classic was the last chipset for this platform and was sold mainly as an upgrade for GT99/GT2K
+ *
+ *     Starting with GT Fore!, I.T. moved to a redesigned hardware platform based on a PC like main board
+ *         with a 3Dfx video card and is hard drive based.  This series starts with GT Fore! in 2000
+ *         and continues through 2005, it is also I.T.'s current gaming platform.  Some time in 2004
+ *         I.T. introduced a new bowling game called Silver Strike Bowling on a full blown PC type
+ *                 system to replace it's aging World Class Bowling game.
+ *
+ *     Later versions of games (Golden Tee Golf, Shuffle Shot & World Class
+ *     Bowling) converged to a single platform, the large single PCB
+ *     (P/N 1082 Rev 2).  With the correct jumpers setting (surface mounted)
+ *     and chipset this board can run any of the 3 listed programs.
+ *
+ *     Memory map TBD
+ *
+ *     Memory sizes:
+ *         Time Killers:
+ *             2 * MS6264L    = 2 *   8k =   16k (main RAM)
+ *             6 * V52C8126K  = 6 * 128k =  768k (video RAM)
+ *             3 * NMS64X8AM  = 3 *  32k =   96k (palette RAM)
+ *
+ *         Hard Yardage:
+ *             2 * MS62256    = 2 *  32k =   64k (main RAM)
+ *             4 * V52C8128K  = 4 * 128k =  512k (video RAM)
+ *             3 * MB84256    = 3 *  32k =   96k (palette RAM)
+ *
+ *         Bloodstorm:
+ *             2 * MS62256    = 2 *  32k =   64k (main RAM)
+ *             6 * V52C8128K  = 6 * 128k =  768k (video RAM)
+ *             3 * MB84256    = 3 *  32k =   96k (palette RAM)
+ *
+ *         Driver's Edge:
+ *             4 * CXK58258   = 4 *  32k =  128k (main RAM)
+ *             4 * CY7C199    = 4 *  32k =  128k (main RAM)
+ *             8 * V52C8128K  = 8 * 128k = 1024k (video RAM)
+ *             3 * CXK58257AM = 3 *  32k =   96k (palette RAM)
+ *             8 * CY7C141    = 8 *   1k =    8k (dual ported shared RAM btw 68k and TMS)
+ *             8 * CXK581000AM= 8 * 128k = 1024k (TMS1 RAM)
+ *             4 * CY7C185    = 4 *   8k =   32k (TMS1 RAM)
+ *             8 * CY7C199    = 8 *  32k =  256k (TMS2 RAM)
+ *
+ * Hot Memory (German V1.2)
+ * Tuning/Strata/Incredible Technologies, 1994
+ *
+ * This game is a clone of Pairs and runs on Incredible Technologies 32bit hardware.
+ *
+ * PCB Layout
+ *
+ * Top (2 separate PCBs plugged into the main board)
+ *
+ * P/N 1060 REV 0
+ * |---------------------------------|    |---------------------------------|
+ * |6522          SND.U17    SROM0   |    |  GROM15            GROM10       |
+ * |   6809     6264   ENSONIC       |    |                                 |
+ * |                                 |    |  GROM16            GROM11       |
+ * |  LED1                           |    |                                 |
+ * |        PAL1                     |    | *GROM17           *GROM12       |
+ * |                                 |    |                                 |
+ * |                  *SROM2 *SROM1  |    | *GROM18           *GROM13       |
+ * |    ES5506  16MHz                |    |                                 |
+ * |               MM5437            |    |                                 |
+ * |                                 |    |                                 |
+ * |            PAL2                 |    |  GROM5             GROM0        |
+ * |                                 |    |                                 |
+ * |                           VOL   |    |  GROM6             GROM1        |
+ * |                    TDA1543      |    |                                 |
+ * |                                 |    | *GROM7            *GROM2        |
+ * |    555         3403    3403     |    |                                 |
+ * |                                 |    | *GROM8            *GROM3        |
+ * |                                 |    |                                 |
+ * |        JP3                      |    | *GROM9            *GROM4        |
+ * |---------------------------------|    |---------------------------------|
+ * Notes:
+ *       *      - These locations not populated
+ *       ES5506 - Ensonic ES5506 OTTOR2, clock 16.000MHz
+ *       6809   - STMicroelectronics EF68B09, clock 2.000MHz
+ *       ENSONIC- DIP42 chip labelled 'ENSONIC (C)1992 2M 1350901601 9320 1.00' at location ROM0
+ *                -This is actually a 16MBit DIP42 MaskROM
+ *       MM5437 - National Semiconductor MM5437 pseudo-random noise generator chip (DIP8)
+ *       LED1   - Sound Status Yellow LED, blinks when active
+ *       PAL1   - Labelled 'ITBP-1'
+ *       PAL2   - Labelled 'ITSS-1'
+ *       JP3    - 4 pin connector for right speaker output
+ *
+ * Main Board
+ *
+ * P/N 1059 REV3
+ * |------------------------------------------------------------------------|
+ * |MC3423            84256                   V52C8128K70                   |
+ * |                                                                        |
+ * |                                                                        |
+ * |                  84256                                                 |
+ * |                                                                        |
+ * |                                          V52C8128K70                   |
+ * |A                 84256                            V52C8128K70          |
+ * |M                                                           V52C8128K70 |
+ * |M             PAL3      LED2                                            |
+ * |A                                       PAL4   PAL5   PAL6   PAL7   PAL8|
+ * |J      |-----|                                                          |
+ * |       |     |               HOTMEM1.U88                                |
+ * |       |  6  |           62256                                          |
+ * |       |  8  |                                         |----------|     |
+ * |       |  0  |12MHz                          8MHz      |          |     |
+ * |       |  0  |               HOTMEM0.U83               |   IT42   |     |
+ * |       |  0  | BATTERY   62256                         | (QFP208) |     |
+ * |       |     |                                         |          |     |
+ * |DSW(4) |-----| ADM690                     25MHz        |----------|     |
+ * |  J1         J2                                                         |
+ * |------------------------------------------------------------------------|
+ * Notes:
+ *       AMMAJ - Note JAMMA connector is backwards!
+ *       68000 - clock 12.000MHz
+ *       HSync - 15.68kHz
+ *       VSync - 60Hz
+ *       J1/J2 - 15 Pin Connector For Player 3 & 4 Controls
+ *       PAL3  - GAL22V10
+ *       PAL4  - Labelled 'ITVS-16A'
+ *       PAL5  - Labelled 'ITVS-15'
+ *       PAL6  - Labelled 'ITVS-14'
+ *       PAL7  - Labelled 'ITVS-13'
+ *       PAL8  - Labelled 'ITVS-12'
+ *       LED2  - CPU Status Green LED, blinks when active
+ *       IT42  - Custom Incredible Technologies Graphics Generator (QFP208)
+ *       ADM690- Analog Devices ADM690 4.65V Reset, Battery Switchover, Watchdog Timer, Power Fail Input IC (DIP8)
+ *       MC3423- Motorola MC3423 Overvoltage Sensing Circuit (SOIC8)
+ *       84256 - Fujitsu MB84256A-10L 32k x8 SRAM (SOP28)
+ *       62256 - MOSEL MS62256L-10PC 32k x8 SRAM (DIP28)
+ *       V52C8128K70 - Vitelic V52C8128K70 ?? possibly 128k x8 DRAM (SOJ40)
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -218,12 +205,6 @@ Notes:
 #define CLOCK_25MHz		(25000000)
 
 
-
-/*************************************
- *
- *  Static data
- *
- *************************************/
 
 static UINT8 vint_state;
 static UINT8 xint_state;
@@ -251,12 +232,6 @@ static UINT8 tms_spinning[2];
 #define STOP_TMS_SPINNING(n)  do { cpu_trigger(7351 + n); tms_spinning[n] = 0; } while (0)
 
 
-
-/*************************************
- *
- *  Interrupt handling
- *
- *************************************/
 
 INLINE int determine_irq_state(int vint, int xint, int qint)
 {
@@ -306,12 +281,6 @@ static WRITE16_HANDLER( int1_ack_w )
 
 
 
-/*************************************
- *
- *  Machine initialization
- *
- *************************************/
-
 static MACHINE_RESET( itech32 )
 {
 	vint_state = xint_state = qint_state = 0;
@@ -338,12 +307,6 @@ static MACHINE_RESET( drivedge )
 }
 
 
-
-/*************************************
- *
- *  Input handlers
- *
- *************************************/
 
 static READ16_HANDLER( special_port3_r )
 {
@@ -502,12 +465,6 @@ static READ32_HANDLER( drivedge_gas_r )
 
 
 
-/*************************************
- *
- *  Protection is hangled through a PIC 16C54 MCU
- *
- *************************************/
-
 static READ16_HANDLER( wcbowl_prot_result_r )
 {
 	return main_ram[0x111d/2];
@@ -529,24 +486,12 @@ static READ32_HANDLER( gtclass_prot_result_r )
 
 
 
-/*************************************
- *
- *  Sound banking
- *
- *************************************/
-
 static WRITE8_HANDLER( sound_bank_w )
 {
 	memory_set_bankptr(1, &memory_region(REGION_CPU2)[0x10000 + data * 0x4000]);
 }
 
 
-
-/*************************************
- *
- *  Sound communication
- *
- *************************************/
 
 static void delayed_sound_data_w(int data)
 {
@@ -597,12 +542,6 @@ static READ8_HANDLER( sound_data_buffer_r )
 
 
 
-/*************************************
- *
- *  Sound I/O port handling
- *
- *************************************/
-
 static WRITE8_HANDLER( drivedge_portb_out )
 {
 
@@ -638,12 +577,6 @@ static WRITE8_HANDLER( pia_portb_out )
 
 
 
-/*************************************
- *
- *  Sound 6522 VIA handling
- *
- *************************************/
-
 static void via_irq(int state)
 {
 	if (state)
@@ -674,24 +607,12 @@ static struct via6522_interface drivedge_via_interface =
 
 
 
-/*************************************
- *
- *  Additional sound code
- *
- *************************************/
-
 static WRITE8_HANDLER( firq_clear_w )
 {
 	cpunum_set_input_line(1, M6809_FIRQ_LINE, CLEAR_LINE);
 }
 
 
-
-/*************************************
- *
- *  Driver's Edge stuff
- *
- *************************************/
 
 static WRITE32_HANDLER( tms_reset_assert_w )
 {
@@ -764,12 +685,6 @@ static READ32_HANDLER( drivedge_tms2_speedup_r )
 
 
 
-/*************************************
- *
- *  32-bit shunts
- *
- *************************************/
-
 static READ32_HANDLER( input_port_0_msw_r )
 {
 	return input_port_0_word_r(offset,0) << 16;
@@ -801,12 +716,6 @@ static WRITE32_HANDLER( int1_ack32_w )
 }
 
 
-
-/*************************************
- *
- *  NVRAM read/write
- *
- *************************************/
 
 static NVRAM_HANDLER( itech32 )
 {
@@ -841,13 +750,6 @@ static NVRAM_HANDLER( gt3dt )
 	nvram_handler_timekeeper_0( file, read_or_write );
 }
 
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
-
-/*------ Time Killers memory layout ------*/
 static ADDRESS_MAP_START( timekill_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x003fff) AM_RAM AM_BASE(&main_ram) AM_SIZE(&main_ram_size)
 	AM_RANGE(0x040000, 0x040001) AM_READ(input_port_0_word_r)
@@ -865,7 +767,6 @@ static ADDRESS_MAP_START( timekill_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-/*------ BloodStorm and later games memory layout ------*/
 static ADDRESS_MAP_START( bloodstm_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x00ffff) AM_RAM AM_BASE(&main_ram) AM_SIZE(&main_ram_size)
 	AM_RANGE(0x080000, 0x080001) AM_READWRITE(input_port_0_word_r, int1_ack_w)
@@ -885,13 +786,12 @@ static ADDRESS_MAP_START( bloodstm_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-/*------ Driver's Edge memory layouts ------*/
 static ADDRESS_MAP_START( drivedge_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x000000, 0x03ffff) AM_MIRROR(0x40000) AM_RAM AM_BASE((UINT32 **)&main_ram) AM_SIZE(&main_ram_size)
 	AM_RANGE(0x080000, 0x080003) AM_READ(input_port_3_msw_r)
 	AM_RANGE(0x082000, 0x082003) AM_READ(input_port_4_msw_r)
 	AM_RANGE(0x084000, 0x084003) AM_READWRITE(sound_data32_r, sound_data32_w)
-//  AM_RANGE(0x086000, 0x08623f) AM_RAM -- networking -- first 0x40 bytes = our data, next 0x40*8 bytes = their data, r/w on IRQ2
+/* AM_RANGE(0x086000, 0x08623f) AM_RAM -- networking -- first 0x40 bytes = our data, next 0x40*8 bytes = their data, r/w on IRQ2 */
 	AM_RANGE(0x088000, 0x088003) AM_READ(drivedge_steering_r)
 	AM_RANGE(0x08a000, 0x08a003) AM_READWRITE(drivedge_gas_r, MWA32_NOP)
 	AM_RANGE(0x08c000, 0x08c003) AM_READWRITE(input_port_0_msw_r, MWA32_NOP)
@@ -906,7 +806,7 @@ static ADDRESS_MAP_START( drivedge_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x200000, 0x200003) AM_READ(input_port_2_msw_r)
 	AM_RANGE(0x280000, 0x280fff) AM_READWRITE(MRA32_RAM, tms1_68k_ram_w) AM_SHARE(1)
 	AM_RANGE(0x300000, 0x300fff) AM_READWRITE(MRA32_RAM, tms2_68k_ram_w) AM_SHARE(2)
-	AM_RANGE(0x380000, 0x380003) AM_WRITENOP // AM_WRITE(watchdog_reset16_w)
+	AM_RANGE(0x380000, 0x380003) AM_WRITENOP /* AM_WRITE(watchdog_reset16_w) */
 	AM_RANGE(0x600000, 0x607fff) AM_ROM AM_REGION(REGION_USER1, 0) AM_BASE((UINT32 **)&main_rom)
 ADDRESS_MAP_END
 
@@ -922,7 +822,6 @@ static ADDRESS_MAP_START( drivedge_tms2_map, ADDRESS_SPACE_PROGRAM, 32 )
 ADDRESS_MAP_END
 
 
-/*------ 68EC020-based memory layout ------*/
 static ADDRESS_MAP_START( itech020_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x000000, 0x007fff) AM_RAM AM_BASE((UINT32 **)&main_ram) AM_SIZE(&main_ram_size)
 	AM_RANGE(0x080000, 0x080003) AM_READWRITE(input_port_0_msw_r, int1_ack32_w)
@@ -968,13 +867,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Sound CPU memory handlers
- *
- *************************************/
-
-/*------ Rev 1 sound board memory layout ------*/
 static ADDRESS_MAP_START( sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x0000) AM_WRITE(sound_return_w)
 	AM_RANGE(0x0400, 0x0400) AM_READ(sound_data_r)
@@ -989,7 +881,6 @@ static ADDRESS_MAP_START( sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-/*------ Rev 2 sound board memory layout ------*/
 static ADDRESS_MAP_START( sound_020_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x0000) AM_MIRROR(0x400) AM_READ(sound_data_r)
 	AM_RANGE(0x0800, 0x083f) AM_MIRROR(0x80) AM_READWRITE(ES5506_data_0_r, ES5506_data_0_w)
@@ -1002,12 +893,6 @@ static ADDRESS_MAP_START( sound_020_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( timekill )
 	PORT_START	/* 40000 */
@@ -1317,7 +1202,7 @@ INPUT_PORTS_START( wcbowln ) /* WCB version 1.66 supports cocktail mode */
 	PORT_DIPNAME( 0x0010, 0x0000, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0010, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0020, 0x0000, DEF_STR( Cabinet ) )	// v1.66 Rom sets support Cocktail mode (verified)
+	PORT_DIPNAME( 0x0020, 0x0000, DEF_STR( Cabinet ) )	/* v1.66 Rom sets support Cocktail mode (verified) */
 	PORT_DIPSETTING(      0x0000, DEF_STR( Upright ) )
 	PORT_DIPSETTING(      0x0020, DEF_STR( Cocktail ) )
 	PORT_DIPNAME( 0x0040, 0x0000, "Freeze Screen" )
@@ -1412,9 +1297,9 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( shufbowl )
 	/*
-    Earlier versions of Shuffleshot & World Class Bowling share the same input
-    port set up. IE: "Freeze Screen" and no support for a cocktail mode
-    */
+	 * Earlier versions of Shuffleshot & World Class Bowling share the same input
+	 * port set up. IE: "Freeze Screen" and no support for a cocktail mode
+	 */
 	PORT_INCLUDE(itech32_base)
 
 	PORT_MODIFY("P1")
@@ -1584,12 +1469,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Sound definitions
- *
- *************************************/
-
 static struct ES5506interface es5506_interface =
 {
 	REGION_SOUND1,
@@ -1599,12 +1478,6 @@ static struct ES5506interface es5506_interface =
 };
 
 
-
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
 
 static MACHINE_DRIVER_START( timekill )
 
@@ -1678,7 +1551,7 @@ static MACHINE_DRIVER_START( drivedge )
 	MDRV_CPU_ADD(TMS32031, 40000000)
 	MDRV_CPU_PROGRAM_MAP(drivedge_tms2_map,0)
 
-//  MDRV_CPU_ADD(M6803, 8000000/4) -- network CPU
+/* MDRV_CPU_ADD(M6803, 8000000/4) -- network CPU */
 
 	MDRV_MACHINE_RESET(drivedge)
 	MDRV_INTERLEAVE(100)
@@ -1742,12 +1615,6 @@ static MACHINE_DRIVER_START( wcbowlt )
 	MDRV_NVRAM_HANDLER( gt3dt ) /* Make WCB Tournament load/store the Timekeeper info */
 MACHINE_DRIVER_END
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 /* Maximum sftm code size */
 #undef  CODE_SIZE
@@ -2986,9 +2853,9 @@ ROM_START( gt3dt211 ) /* Version 2.11 Tournament Edition (PCB P/N 1082 Rev 2) */
 	ROM_LOAD32_BYTE( "gtg3_grom0_2++.grm0_2", 0x000002, 0x100000, CRC(67a02ef9) SHA1(4f9e5217eeaf68fc72af1dc9e3a16d876de8d11d) )
 	ROM_LOAD32_BYTE( "gtg3_grom0_3++.grm0_3", 0x000003, 0x100000, CRC(1173a710) SHA1(1f612c1efbf38796707f5b5fecf9d4044691f031) )
 	/*
-    The above 4 roms have the same exact data as the other sets, but in 8 meg roms instead of 4 meg roms.
-    This is the only set that specificaly checks for these roms in this format
-    */
+	 * The above 4 roms have the same exact data as the other sets, but in 8 meg roms instead of 4 meg roms.
+	 * This is the only set that specificaly checks for these roms in this format
+	 */
 	ROM_LOAD32_BYTE( "gtg3_grom1_0+.grm1_0", 0x400000, 0x080000, CRC(80ae7148) SHA1(e19d3390a2a0dad260d770fdbbb64d1f8e43d53f) ) /* actually labeled "GTG3 GROM 1_0*" ect */
 	ROM_LOAD32_BYTE( "gtg3_grom1_1+.grm1_1", 0x400001, 0x080000, CRC(0f85a618) SHA1(d9ced21c20f9ed6b7f19e7645d75b239ea709b79) )
 	ROM_LOAD32_BYTE( "gtg3_grom1_2+.grm1_2", 0x400002, 0x080000, CRC(09ca5fbf) SHA1(6a6ed4d5d76035d8acc33c6494fba6012194362e) )
@@ -3754,12 +3621,6 @@ ROM_START( pubball )
 	ROM_LOAD16_BYTE( "bbsrom3.bin",  0x200000, 0x0f90b3, CRC(b37e2906) SHA1(f8c2fd54fe8579eb2875c77630efa8d715eae022) )
 ROM_END
 
-/*************************************
- *
- *  Driver-specific init
- *
- *************************************/
-
 static void init_program_rom(void)
 {
 	memcpy(main_ram, main_rom, 0x80);
@@ -3858,10 +3719,10 @@ static DRIVER_INIT( sftm110 )
 static void init_shuffle_bowl_common(int prot_addr)
 {
 	/*
-        The newest versions of World Class Bowling are on the same exact
-        platform as Shuffle Shot. So We'll use the same general INIT
-        routine for these two programs.  IE: PCB P/N 1082 Rev 2
-    */
+	 * The newest versions of World Class Bowling are on the same exact
+	 * platform as Shuffle Shot. So We'll use the same general INIT
+	 * routine for these two programs.  IE: PCB P/N 1082 Rev 2
+	 */
 	init_program_rom();
 	itech32_vram_height = 1024;
 	itech32_planes = 1;
@@ -3912,12 +3773,12 @@ static void init_gt_common(void)
 static DRIVER_INIT( gt3d )
 {
 	/*
-        This is the 3 tier PCB with the short ROM board:
-        Known GT versions on this board:  GT3D v1.4 through v1.92S
-
-        Hacked versions of this PCB have been found with GT97
-        through GTClassic. This is _NOT_ a factory modification
-    */
+	 * This is the 3 tier PCB with the short ROM board:
+	 * Known GT versions on this board:  GT3D v1.4 through v1.92S
+	 *
+	 * Hacked versions of this PCB have been found with GT97
+	 * through GTClassic. This is _NOT_ a factory modification
+	 */
 	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x200000, 0x200003, 0, 0, trackball32_8bit_r);
 	init_gt_common();
 }
@@ -3926,11 +3787,11 @@ static DRIVER_INIT( gt3d )
 static DRIVER_INIT( aama )
 {
 	/*
-        This is the single PCB style board commonly referred to as:
-        "AAMA Serial Numbers 676266 and Up." All versions of GT on this
-        board share the same sound CPU code and sample ROMs.
-        This board has all versions of GT for it, GT3D through GTClassic
-    */
+	 * This is the single PCB style board commonly referred to as:
+	 * "AAMA Serial Numbers 676266 and Up." All versions of GT on this
+	 * board share the same sound CPU code and sample ROMs.
+	 * This board has all versions of GT for it, GT3D through GTClassic
+	 */
 	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x180800, 0x180803, 0, 0, trackball32_4bit_r);
 	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x181000, 0x181003, 0, 0, trackball32_4bit_p2_r);
 	init_gt_common();
@@ -3939,9 +3800,7 @@ static DRIVER_INIT( aama )
 
 static DRIVER_INIT( aamat )
 {
-	/*
-        Tournament Version
-    */
+	/* Tournament Version */
 	init_aama();
 	timekeeper_init( 0, TIMEKEEPER_M48T02, NULL );
 	memory_install_read32_handler (0, ADDRESS_SPACE_PROGRAM, 0x681000, 0x6817ff, 0, 0, timekeeper_0_32be_r);
@@ -3952,11 +3811,11 @@ static DRIVER_INIT( aamat )
 static DRIVER_INIT( s_ver )
 {
 	/*
-        This is a special 3 tier PCB with a short ROM board and 1 trackball
-        connector, P/N 1088 Rev 0. Known versions of Golden Tee for this
-        board: GT97 v1.21S, GT98, GT99, GT2K & GT Classic Versions 1.00S
-        Trackball info is read through 200202 (actually 200203).
-    */
+	 * This is a special 3 tier PCB with a short ROM board and 1 trackball
+	 * connector, P/N 1088 Rev 0. Known versions of Golden Tee for this
+	 * board: GT97 v1.21S, GT98, GT99, GT2K & GT Classic Versions 1.00S
+	 * Trackball info is read through 200202 (actually 200203).
+	 */
 	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x200200, 0x200203, 0, 0, trackball32_4bit_r);
 	init_gt_common();
 }
@@ -3965,12 +3824,12 @@ static DRIVER_INIT( s_ver )
 static DRIVER_INIT( gt3dl )
 {
 	/*
-        This is the 3 tier PCB with the long ROM board:
-        Known GT versions on this board:  GT3D v1.92L & v1.91L
-
-        Player 1 trackball read through 200003
-        Player 2 trackball read through 200002
-    */
+	 * This is the 3 tier PCB with the long ROM board:
+	 * Known GT versions on this board:  GT3D v1.92L & v1.91L
+	 *
+	 * Player 1 trackball read through 200003
+	 * Player 2 trackball read through 200002
+	 */
 	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x200000, 0x200003, 0, 0, trackball32_4bit_combined_r);
 	init_gt_common();
 }
@@ -4008,27 +3867,21 @@ static DRIVER_INIT( gtclassp )
 	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x680000, 0x680003, 0, 0, gtclass_prot_result_r);
 	init_aama();
 
-	/* The protection code is:
-
-        addq #1,    1132.w
-        clr.l       d0
-        clr.l       d1
-        move.b      680002,d0       ; Read protection result
-        andi.b      #$C0,d0
-        cmpi.b      #$80,d0
-Label1  bne.s       Label1          ; Infinite loop if retsult isn't 0x80
-        rts                         ; Otherwise just return to the game :-)
-
-    */
+	/*
+	 * The protection code is:
+	 *
+	 *         addq #1,    1132.w
+	 *         clr.l       d0
+	 *         clr.l       d1
+	 *         move.b      680002,d0       ; Read protection result
+	 *         andi.b      #$C0,d0
+	 *         cmpi.b      #$80,d0
+	 * Label1  bne.s       Label1          ; Infinite loop if retsult isn't 0x80
+	 *         rts                         ; Otherwise just return to the game :-)
+	 */
 }
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1992, timekill, 0,        timekill, timekill, timekill, ROT0, "Strata / Incredible Technologies", "Time Killers (v1.32)", 0 )
 GAME( 1992, timekill131, timekill, timekill, timekill, timekill, ROT0, "Strata / Incredible Technologies", "Time Killers (v1.31)", 0 )
@@ -4058,41 +3911,40 @@ GAME( 1997, shufshot137, shufshot, sftm,     shufbowl, shufshot, ROT0, "Incredib
 GAME( 1999, wcbowldx, wcbowl,   sftm,     wcbowldx, shufshot, ROT0, "Incredible Technologies",        "World Class Bowling Deluxe (v2.00)" , 0) /* PIC 16C54 labeled as ITBWL-4 */
 
 /*
-    The following naming conventions are used:
-
-    gt3d s 192
-      ^^ ^ ^^^
-    Game | Version
-         |
-    v = Version (AAMA 676266+ PCB P/N 1082 Rev 2)
-    l = Long ROM board:
-        Main  P/N 1064 Rev 1
-        ROM   P/N 1080 Rev 5
-        Sound P/N 1078 Rev 1
-    s = Short ROM board:
-        Main  P/N 1064 Rev 1
-        ROM   P/N 1069 Rev 2 or P/N 1088 Rev 0 (1 Trackball Connector)
-        Sound P/N 1078 Rev 1 or P/N 1066 Rev 2
-    n = Non-tournament (AAMA 676266+) PCB P/N 1082 Rev 2 - Applies only for GT3D
-    t = Tournament PCB P/N 1082 Rev 2, with necessary chips on board:
-        Philips SCN68681 (DUART) & ST Timekeeper (M48T02-120PC1)
-
-    NOTE: Due to various different upgrade packages from IT, the 3 tier boards can end up with any combination
-        of rom boards and sound boards.  For historical reasons, GTG3 3 tier S versions will use the oldest
-        sound file set up. Version L will use the newer Ensoniq sample rom and v2.X sound code, while gt97
-        through gtclassic will use the lastest "NR" versions.
-
-  GT Royal Edition Tournament is a Euro GT99
-  GT Supreme Edition Tournament is a Euro GT2K with slightly different GROM2_0 through GROM2_3
-     GT Supreme (on a real PCB with tournament data) comes up with a different title screen and is (c) 2002
-     showing the title as GT Supreme Plus! and the Hole-In-One board shows an aditional course, Coconut Cove from GT99
-     Current emulation does not reproduce this extra title screen.
-  GT Diamond Edition Tournament is a Euro GT Classic (Not currently dumped)
-     This would be the only known tournament version of Classic
-
-    Parent set will always be gt(year) with the most recent version.  IE: gt97 is Golden Tee '97 v1.30
-
-*/
+ *   The following naming conventions are used:
+ *
+ *   gt3d s 192
+ *     ^^ ^ ^^^
+ *   Game | Version
+ *        |
+ *   v = Version (AAMA 676266+ PCB P/N 1082 Rev 2)
+ *   l = Long ROM board:
+ *       Main  P/N 1064 Rev 1
+ *       ROM   P/N 1080 Rev 5
+ *       Sound P/N 1078 Rev 1
+ *   s = Short ROM board:
+ *       Main  P/N 1064 Rev 1
+ *       ROM   P/N 1069 Rev 2 or P/N 1088 Rev 0 (1 Trackball Connector)
+ *       Sound P/N 1078 Rev 1 or P/N 1066 Rev 2
+ *   n = Non-tournament (AAMA 676266+) PCB P/N 1082 Rev 2 - Applies only for GT3D
+ *   t = Tournament PCB P/N 1082 Rev 2, with necessary chips on board:
+ *       Philips SCN68681 (DUART) & ST Timekeeper (M48T02-120PC1)
+ *
+ *   NOTE: Due to various different upgrade packages from IT, the 3 tier boards can end up with any combination
+ *       of rom boards and sound boards.  For historical reasons, GTG3 3 tier S versions will use the oldest
+ *       sound file set up. Version L will use the newer Ensoniq sample rom and v2.X sound code, while gt97
+ *       through gtclassic will use the lastest "NR" versions.
+ *
+ * GT Royal Edition Tournament is a Euro GT99
+ * GT Supreme Edition Tournament is a Euro GT2K with slightly different GROM2_0 through GROM2_3
+ *    GT Supreme (on a real PCB with tournament data) comes up with a different title screen and is (c) 2002
+ *    showing the title as GT Supreme Plus! and the Hole-In-One board shows an aditional course, Coconut Cove from GT99
+ *    Current emulation does not reproduce this extra title screen.
+ * GT Diamond Edition Tournament is a Euro GT Classic (Not currently dumped)
+ *    This would be the only known tournament version of Classic
+ *
+ *   Parent set will always be gt(year) with the most recent version.  IE: gt97 is Golden Tee '97 v1.30
+ */
 GAME( 1995, gt3d,     0,        gt3d,    gt3d,  aama,     ROT0, "Incredible Technologies", "Golden Tee 3D Golf (v1.93N)" , 0) /* PIC 16C54 labeled as ITGF-2 */
 GAME( 1995, gt3dl192, gt3d,     gt3d,    gt3d,  gt3dl,    ROT0, "Incredible Technologies", "Golden Tee 3D Golf (v1.92L)" , 0) /* PIC 16C54 labeled as ITGF-2 */
 GAME( 1995, gt3dl191, gt3d,     gt3d,    gt3d,  gt3dl,    ROT0, "Incredible Technologies", "Golden Tee 3D Golf (v1.91L)" , 0) /* PIC 16C54 labeled as ITGF-2 */

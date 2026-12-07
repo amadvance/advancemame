@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/*----------- defined in vidhrdw/realbrk.c -----------*/
+/*
+ * defined in vidhrdw/realbrk.c
+ */
 
 #ifndef REALBRK_H
 #define REALBRK_H

@@ -1,58 +1,56 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi,Tim Lindquist,Carlos A. Lozano,Bryan McPhail,Jarek Parchanski,Nicola Salmoria,Tomasz Slanina,Phil Stroffolino,Acho A. Tang,Victor Trucco
 /*
-    Hal21
-    ASO
-    Alpha Mission
-
-
-Change Log
-----------
-
-AT08XX03:
-
-[Common]
- - cleaned and consolidated VIDEO_UPDATE()
- - added shadows and highlights
-
- * A.S.O and HAL21 do a lot of palette cycling therefore
-   conversion to tilemaps may be disadvantageous.
-   Cocktail mode involves changing tile offsets and sprite
-   coordinates and is still unsupported.
-
- * Manuals show both boards have noise filters to smooth out
-   rings and scratches which are especially audible in HAL21.
-
-[HAL21]
- - installed NMI scheduler to prevent music trashing
-
-[ASO]
- - fixed music and sound effects being cut short
- - fixed service mode(hold P1 start during ROM test)
- - improved scrolling and color
-
- * Stage 5 boss' sky and the first half of stage 6's background
-   appear to have consistent color as shown in Beep! magazine:
-
-     http://qtq.hp.infoseek.co.jp/kouryaku/aso/aso2.jpg
-     http://qtq.hp.infoseek.co.jp/kouryaku/aso/aso3.png
-
-   Compared to MAME these areas are blacked out under pens
-   0xf0-0xff. On the other hand pens 0x170-0x17f suit them
-   perfectly but they are never used in the first two loops.
-   (I played through the game and logged pen usage. Only four
-   color codes have blue pen15 so it's not difficult to tell.)
-
-   There are unknown bits embedded in RGB triplets and the whole
-   upper half of the palette is simply unused. The fact that ASO's
-   color PROMs are identical in every set dismissed bad dumps but
-   increased the likelyhood of proprietary logic which is quite
-   obvious in Touchdown Fever and HAL21.
-
-[TODO]
- - find out what "really" messes up ASO's scrolling
- - verify color effects in both games
-*/
+ *     Hal21
+ *     ASO
+ *     Alpha Mission
+ *
+ * Change Log
+ *
+ * AT08XX03:
+ *
+ * [Common]
+ *  - cleaned and consolidated VIDEO_UPDATE()
+ *  - added shadows and highlights
+ *
+ *  * A.S.O and HAL21 do a lot of palette cycling therefore
+ *    conversion to tilemaps may be disadvantageous.
+ *    Cocktail mode involves changing tile offsets and sprite
+ *    coordinates and is still unsupported.
+ *
+ *  * Manuals show both boards have noise filters to smooth out
+ *    rings and scratches which are especially audible in HAL21.
+ *
+ * [HAL21]
+ *  - installed NMI scheduler to prevent music trashing
+ *
+ * [ASO]
+ *  - fixed music and sound effects being cut short
+ *  - fixed service mode(hold P1 start during ROM test)
+ *  - improved scrolling and color
+ *
+ *  * Stage 5 boss' sky and the first half of stage 6's background
+ *    appear to have consistent color as shown in Beep! magazine:
+ *
+ *      http://qtq.hp.infoseek.co.jp/kouryaku/aso/aso2.jpg
+ *      http://qtq.hp.infoseek.co.jp/kouryaku/aso/aso3.png
+ *
+ *    Compared to MAME these areas are blacked out under pens
+ *    0xf0-0xff. On the other hand pens 0x170-0x17f suit them
+ *    perfectly but they are never used in the first two loops.
+ *    (I played through the game and logged pen usage. Only four
+ *    color codes have blue pen15 so it's not difficult to tell.)
+ *
+ *    There are unknown bits embedded in RGB triplets and the whole
+ *    upper half of the palette is simply unused. The fact that ASO's
+ *    color PROMs are identical in every set dismissed bad dumps but
+ *    increased the likelyhood of proprietary logic which is quite
+ *    obvious in Touchdown Fever and HAL21.
+ *
+ * [TODO]
+ *  - find out what "really" messes up ASO's scrolling
+ *  - verify color effects in both games
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -63,9 +61,6 @@ AT08XX03:
 static UINT8 *hal21_vreg, *hal21_sndfifo;
 static UINT8 *textram;
 static UINT8 *aso_scroll_sync;
-
-/**************************************************************************/
-// Test Handlers
 
 static WRITE8_HANDLER( aso_scroll_sync_w )
 {
@@ -79,11 +74,11 @@ static void hal21_sound_scheduler(int mode, int data)
 
 	switch (mode)
 	{
-		case 0: // init
+		case 0: /* init */
 			fftail = ffhead = ffcount = hold = busy = 0;
 		return;
 
-		case 1: // cut-through or capture
+		case 1: /* cut-through or capture */
 			if (data & ~0x1f) busy = 1; else
 			if (data && busy)
 			{
@@ -97,11 +92,11 @@ static void hal21_sound_scheduler(int mode, int data)
 			}
 		break;
 
-		case 2: // acknowledge
+		case 2: /* acknowledge */
 			if (busy) { busy = 0; hold = 4; }
 		return;
 
-		case 3: // release
+		case 3: /* release */
 			if (!busy)
 			{
 				if (hold) hold--; else
@@ -121,8 +116,6 @@ static void hal21_sound_scheduler(int mode, int data)
 	cpunum_set_input_line(2, INPUT_LINE_NMI, PULSE_LINE);
 }
 
-/**************************************************************************/
-
 static WRITE8_HANDLER( hal21_vreg0_w ){ hal21_vreg[0] = data; }
 static WRITE8_HANDLER( hal21_vreg1_w ){ hal21_vreg[1] = data; }
 static WRITE8_HANDLER( hal21_vreg2_w ){ hal21_vreg[2] = data; }
@@ -139,10 +132,10 @@ PALETTE_INIT( aso )
 	int num_colors = 1024;
 
 	/*
-        palette format is RRRG GGBB B??? the three unknown bits are used but
-        I'm not sure how, I'm currently using them as least significant bit but
-        that's most likely wrong.
-    */
+	 * palette format is RRRG GGBB B??? the three unknown bits are used but
+	 * I'm not sure how, I'm currently using them as least significant bit but
+	 * that's most likely wrong.
+	 */
 	for( i=0; i<num_colors; i++ )
 	{
 		int bit0=0,bit1,bit2,bit3,r,g,b;
@@ -417,7 +410,7 @@ INPUT_PORTS_START( hal21 )
 	PORT_DIPSETTING(    0x10, DEF_STR( Demo_Sounds) )
 	PORT_DIPSETTING(    0x08, "Infinite Lives" )
 	PORT_DIPSETTING(    0x00, "Freeze" )
-	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Flip_Screen ) ) // 0x20 -> fe65
+	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Flip_Screen ) ) /* 0x20 -> fe65 */
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )
@@ -427,8 +420,6 @@ INPUT_PORTS_START( hal21 )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
-
-/**************************************************************************/
 
 INPUT_PORTS_START( aso )
 	PORT_START_TAG("IN0")
@@ -512,8 +503,6 @@ INPUT_PORTS_START( aso )
 INPUT_PORTS_END
 
 
-/**************************************************************************/
-
 static const gfx_layout char256 = {
 	8,8,
 	0x100,
@@ -559,8 +548,6 @@ static const gfx_decode aso_gfxdecodeinfo[] =
 	{ -1 }
 };
 
-/**************************************************************************/
-
 static READ8_HANDLER( CPUC_ready_r ) { snk_sound_busy_bit = 0; return 0; }
 
 static READ8_HANDLER( hal21_input_port_0_r ) { return input_port_0_r(0) | snk_sound_busy_bit; }
@@ -587,8 +574,6 @@ static INTERRUPT_GEN( hal21_sound_interrupt )
 	hal21_sound_scheduler(3, 0);
 }
 
-/**************************************************************************/
-
 static ADDRESS_MAP_START( aso_sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xbfff) AM_ROM
 	AM_RANGE(0xc000, 0xc7ff) AM_RAM
@@ -596,12 +581,10 @@ static ADDRESS_MAP_START( aso_sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xe000, 0xe000) AM_READ(CPUC_ready_r)
 	AM_RANGE(0xf000, 0xf000) AM_READWRITE(YM3526_status_port_0_r, YM3526_control_port_0_w) /* YM3526 #1 control port? */
 	AM_RANGE(0xf001, 0xf001) AM_WRITE(YM3526_write_port_0_w)   /* YM3526 #1 write port?  */
-	AM_RANGE(0xf002, 0xf002) AM_READNOP // unknown read
-	AM_RANGE(0xf004, 0xf004) AM_READNOP // unknown read
-	AM_RANGE(0xf006, 0xf006) AM_READNOP // unknown read
+	AM_RANGE(0xf002, 0xf002) AM_READNOP /* unknown read */
+	AM_RANGE(0xf004, 0xf004) AM_READNOP /* unknown read */
+	AM_RANGE(0xf006, 0xf006) AM_READNOP /* unknown read */
 ADDRESS_MAP_END
-
-/**************************************************************************/
 
 static ADDRESS_MAP_START( hal21_sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_ROM
@@ -610,17 +593,15 @@ static ADDRESS_MAP_START( hal21_sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xc000, 0xc000) AM_READ(CPUC_ready_r)
 	AM_RANGE(0xe000, 0xe000) AM_WRITE(AY8910_control_port_0_w)
 	AM_RANGE(0xe001, 0xe001) AM_WRITE(AY8910_write_port_0_w)
-	AM_RANGE(0xe002, 0xe002) AM_WRITE(hal21_soundack_w) // bitfielded(0-5) acknowledge write, details unknown
+	AM_RANGE(0xe002, 0xe002) AM_WRITE(hal21_soundack_w) /* bitfielded(0-5) acknowledge write, details unknown */
 	AM_RANGE(0xe008, 0xe008) AM_WRITE(AY8910_control_port_1_w)
 	AM_RANGE(0xe009, 0xe009) AM_WRITE(AY8910_write_port_1_w)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( hal21_sound_portmap, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x0000, 0x0000) AM_NOP				// external sound ROM detection?
+	AM_RANGE(0x0000, 0x0000) AM_NOP				/* external sound ROM detection? */
 ADDRESS_MAP_END
-
-/**************************** ASO/Alpha Mission *************************/
 
 static ADDRESS_MAP_START( aso_cpuA_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xbfff) AM_ROM
@@ -655,8 +636,6 @@ static ADDRESS_MAP_START( aso_cpuB_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf800, 0xffff) AM_RAM AM_SHARE(1)
 ADDRESS_MAP_END
 
-/**************************** HAL21 *************************/
-
 static ADDRESS_MAP_START( hal21_cpuA_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_ROM
 	AM_RANGE(0xc000, 0xc000) AM_READ(hal21_input_port_0_r) /* coin, start */
@@ -684,8 +663,6 @@ static ADDRESS_MAP_START( hal21_cpuB_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xd000, 0xdfff) AM_RAM AM_BASE(&videoram)
 	AM_RANGE(0xe000, 0xefff) AM_RAM AM_SHARE(1)
 ADDRESS_MAP_END
-
-/**************************************************************************/
 
 DRIVER_INIT( aso )
 {
@@ -763,7 +740,7 @@ static MACHINE_DRIVER_START( hal21 )
 	MDRV_CPU_PROGRAM_MAP(hal21_sound_map,0)
 	MDRV_CPU_IO_MAP(hal21_sound_portmap,0)
 	MDRV_CPU_VBLANK_INT(hal21_sound_interrupt,1)
-	MDRV_CPU_PERIODIC_INT(irq0_line_hold,TIME_IN_HZ(220)) // music tempo, hand tuned
+	MDRV_CPU_PERIODIC_INT(irq0_line_hold,TIME_IN_HZ(220)) /* music tempo, hand tuned */
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
@@ -791,8 +768,6 @@ static MACHINE_DRIVER_START( hal21 )
 	MDRV_SOUND_ADD(AY8910, 1500000)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.40)
 MACHINE_DRIVER_END
-
-/**************************************************************************/
 
 ROM_START( hal21 )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )   /* 64k for CPUA code */

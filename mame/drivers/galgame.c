@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Mariusz Wojcieszek
 /*
-
-    Galaxy Game
-
-    Driver by Mariusz Wojcieszek
-
-*/
+ * Galaxy Game
+ *
+ * Driver by Mariusz Wojcieszek
+ */
 
 #include "driver.h"
 #include "cpu/t11/t11.h"

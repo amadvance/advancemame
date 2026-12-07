@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Driver for Midway V-Unit games
-
-**************************************************************************/
+/*
+ * Driver for Midway V-Unit games
+ */
 
 #include "driver.h"
 #include "cpu/tms34010/tms34010.h"
@@ -49,12 +47,6 @@ static int polycount, pixelcount, lastfps, framecount, totalframes;
 #endif
 
 
-/*************************************
- *
- *  Video system start
- *
- *************************************/
-
 static void scanline_irq_clear(int param)
 {
 	cpunum_set_input_line(0, 0, CLEAR_LINE);
@@ -78,13 +70,10 @@ VIDEO_START( midvunit )
 
 
 
-/*************************************
- *
- *  Returns true if the quad is
- *  straight-on
- *
- *************************************/
-
+/**
+ * Returns true if the quad is
+ * straight-on
+ */
 INLINE int quad_is_straight(void)
 {
 	INT32 x1, x2, y1, y2, t;
@@ -173,12 +162,6 @@ INLINE int quad_is_straight(void)
 
 
 
-/*************************************
- *
- *  Straight, flat quad renderers
- *
- *************************************/
-
 static void render_straight_flat_quad(void)
 {
 	UINT16 *dest = &midvunit_videoram[(page_control & 4) ? 0x40000 : 0x00000];
@@ -251,12 +234,6 @@ static void render_straight_flat_dither_quad(void)
 }
 
 
-
-/*************************************
- *
- *  Straight, textured quad renderers
- *
- *************************************/
 
 static void render_straight_tex_quad(void)
 {
@@ -474,12 +451,6 @@ static void render_straight_textransmask_quad(void)
 
 
 
-/*************************************
- *
- *  Generic flat quad renderer
- *
- *************************************/
-
 static void render_flat_quad(void)
 {
 	UINT16 *dest = &midvunit_videoram[(page_control & 4) ? 0x40000 : 0x00000];
@@ -550,12 +521,6 @@ static void render_flat_dither_quad(void)
 }
 
 
-
-/*************************************
- *
- *  Generic textured quad renderers
- *
- *************************************/
 
 static void render_tex_quad(void)
 {
@@ -715,12 +680,6 @@ static void render_textransmask_quad(void)
 }
 
 
-
-/*************************************
- *
- *  Generic dithered textured quad renderers
- *
- *************************************/
 
 static void render_tex_dither_quad(void)
 {
@@ -914,12 +873,6 @@ static void render_textransmask_dither_quad(void)
 
 
 
-/*************************************
- *
- *  DMA queue processor
- *
- *************************************/
-
 static void process_dma_queue(void)
 {
 	int textured = ((dma_data[0] & 0x300) == 0x100);
@@ -1026,12 +979,6 @@ static void process_dma_queue(void)
 
 
 
-/*************************************
- *
- *  DMA pipe control control
- *
- *************************************/
-
 WRITE32_HANDLER( midvunit_dma_queue_w )
 {
 	if (LOG_DMA && code_pressed(KEYCODE_L))
@@ -1062,12 +1009,6 @@ READ32_HANDLER( midvunit_dma_trigger_r )
 
 
 
-/*************************************
- *
- *  Paging control
- *
- *************************************/
-
 WRITE32_HANDLER( midvunit_page_control_w )
 {
 	/* watch for the display page to change */
@@ -1094,12 +1035,6 @@ READ32_HANDLER( midvunit_page_control_r )
 
 
 
-/*************************************
- *
- *  Video control
- *
- *************************************/
-
 WRITE32_HANDLER( midvunit_video_control_w )
 {
 	/* the only thing that matters is the vblank int */
@@ -1115,12 +1050,6 @@ READ32_HANDLER( midvunit_scanline_r )
 
 
 
-/*************************************
- *
- *  Video RAM access
- *
- *************************************/
-
 WRITE32_HANDLER( midvunit_videoram_w )
 {
 	COMBINE_DATA(&midvunit_videoram[offset]);
@@ -1133,12 +1062,6 @@ READ32_HANDLER( midvunit_videoram_r )
 }
 
 
-
-/*************************************
- *
- *  Palette RAM access
- *
- *************************************/
 
 WRITE32_HANDLER( midvunit_paletteram_w )
 {
@@ -1160,12 +1083,6 @@ WRITE32_HANDLER( midvunit_paletteram_w )
 
 
 
-/*************************************
- *
- *  Texture RAM access
- *
- *************************************/
-
 WRITE32_HANDLER( midvunit_textureram_w )
 {
 	UINT8 *base = (UINT8 *)midvunit_textureram;
@@ -1182,12 +1099,6 @@ READ32_HANDLER( midvunit_textureram_r )
 
 
 
-
-/*************************************
- *
- *  Video system update
- *
- *************************************/
 
 VIDEO_UPDATE( midvunit )
 {

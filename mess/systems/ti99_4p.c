@@ -1,32 +1,32 @@
 // license:LGPL-2.1+
 // copyright-holders:Michael Zapf
 /*
-	SNUG SGCPU (a.k.a. 99/4p) system (preliminary)
-
-	This system is a reimplementation of the old ti99/4a console.  It is known
-	both as the 99/4p ("peripheral box", since the system is a card to be
-	inserted in the peripheral box, instead of a self contained console), and
-	as the SGCPU ("Second Generation CPU", which was originally the name used
-	in TI documentation to refer to either (or both) TI99/5 and TI99/8
-	projects).
-
-	The SGCPU was designed and built by the SNUG (System 99 Users Group),
-	namely by Michael Becker for the hardware part and Harald Glaab for the
-	software part.  It has no relationship with TI.
-
-	The card is architectured around a 16-bit bus (vs. an 8-bit bus in every
-	other TI99 system).  It includes 64kb of ROM, including a GPL interpreter,
-	an internal DSR ROM which contains system-specific code, part of the TI
-	extended Basic interpreter, and up to 1Mbyte of RAM.  It still includes a
-	16-bit to 8-bit multiplexer in order to support extension cards designed
-	for TI99/4a, but it can support 16-bit cards, too.  It does not include
-	GROMs, video or sound: instead, it relies on the HSGPL and EVPC cards to
-	do the job.
-
-	TODO:
-	* Test the system? Call Debug, Call XB16.
-	* Implement MEM8 timings.
-*/
+ * SNUG SGCPU (a.k.a. 99/4p) system (preliminary)
+ *
+ * This system is a reimplementation of the old ti99/4a console.  It is known
+ * both as the 99/4p ("peripheral box", since the system is a card to be
+ * inserted in the peripheral box, instead of a self contained console), and
+ * as the SGCPU ("Second Generation CPU", which was originally the name used
+ * in TI documentation to refer to either (or both) TI99/5 and TI99/8
+ * projects).
+ *
+ * The SGCPU was designed and built by the SNUG (System 99 Users Group),
+ * namely by Michael Becker for the hardware part and Harald Glaab for the
+ * software part.  It has no relationship with TI.
+ *
+ * The card is architectured around a 16-bit bus (vs. an 8-bit bus in every
+ * other TI99 system).  It includes 64kb of ROM, including a GPL interpreter,
+ * an internal DSR ROM which contains system-specific code, part of the TI
+ * extended Basic interpreter, and up to 1Mbyte of RAM.  It still includes a
+ * 16-bit to 8-bit multiplexer in order to support extension cards designed
+ * for TI99/4a, but it can support 16-bit cards, too.  It does not include
+ * GROMs, video or sound: instead, it relies on the HSGPL and EVPC cards to
+ * do the job.
+ *
+ * TODO:
+ * * Test the system? Call Debug, Call XB16.
+ * * Implement MEM8 timings.
+ */
 
 #include "driver.h"
 #include "inputx.h"
@@ -87,11 +87,11 @@ ADDRESS_MAP_END
 
 
 /*
-	Input ports, used by machine code for TI keyboard and joystick emulation.
-
-	Since the keyboard microcontroller is not emulated, we use the TI99/4a 48-key keyboard,
-	plus two optional joysticks.
-*/
+ * Input ports, used by machine code for TI keyboard and joystick emulation.
+ *
+ * Since the keyboard microcontroller is not emulated, we use the TI99/4a 48-key keyboard,
+ * plus two optional joysticks.
+ */
 
 INPUT_PORTS_START(ti99_4p)
 
@@ -108,9 +108,11 @@ INPUT_PORTS_START(ti99_4p)
 #endif
 			PORT_DIPSETTING( fdc_kind_BwG << config_fdc_bit, "SNUG's BwG" )
 			PORT_DIPSETTING( fdc_kind_hfdc << config_fdc_bit, "Myarc's HFDC" )
-		/*PORT_BIT( config_ide_mask << config_ide_bit, 1 << config_ide_bit, IPT_DIPSWITCH_NAME) PORT_NAME("Nouspickel's IDE card")
-			PORT_DIPSETTING( 0x0000, DEF_STR( Off ) )
-			PORT_DIPSETTING( 1 << config_ide_bit, DEF_STR( On ) )*/
+		/*
+		 * PORT_BIT( config_ide_mask << config_ide_bit, 1 << config_ide_bit, IPT_DIPSWITCH_NAME) PORT_NAME("Nouspickel's IDE card")
+		 *   PORT_DIPSETTING( 0x0000, DEF_STR( Off ) )
+		 *   PORT_DIPSETTING( 1 << config_ide_bit, DEF_STR( On ) )
+		 */
 		PORT_BIT( config_rs232_mask << config_rs232_bit, /*1 << config_rs232_bit*/0, IPT_DIPSWITCH_NAME) PORT_NAME("TI RS232 card")
 			PORT_DIPSETTING( 0x0000, DEF_STR( Off ) )
 			PORT_DIPSETTING( 1 << config_rs232_bit, DEF_STR( On ) )
@@ -137,14 +139,18 @@ INPUT_PORTS_START(ti99_4p)
 	/* 4 ports for keyboard and joystick */
 	PORT_START	/* col 0 */
 		PORT_BIT(0x0088, IP_ACTIVE_LOW, IPT_UNUSED)
-		/* The original control key is located on the left, but we accept the
-		right control key as well */
+		/*
+		 * The original control key is located on the left, but we accept the
+		 * right control key as well
+		 */
 		PORT_BIT(0x0040, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("CTRL") PORT_CODE(KEYCODE_LCONTROL) PORT_CODE(KEYCODE_RCONTROL)
 		PORT_BIT(0x0020, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("SHIFT") PORT_CODE(KEYCODE_LSHIFT) PORT_CHAR(UCHAR_SHIFT_1)
 		/* TI99/4a has a second shift key which maps the same */
 		PORT_BIT(0x0020, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("SHIFT") PORT_CODE(KEYCODE_RSHIFT) PORT_CHAR(UCHAR_SHIFT_1)
-		/* The original control key is located on the right, but we accept the
-		left function key as well */
+		/*
+		 * The original control key is located on the right, but we accept the
+		 * left function key as well
+		 */
 		PORT_BIT(0x0010, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("FCTN") PORT_CODE(KEYCODE_RALT) PORT_CODE(KEYCODE_LALT) PORT_CHAR(UCHAR_SHIFT_2)
 		PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("ENTER") PORT_CODE(KEYCODE_ENTER) PORT_CHAR(13)
 		PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("(SPACE)") PORT_CODE(KEYCODE_SPACE) PORT_CHAR(' ')
@@ -234,46 +240,44 @@ static struct TMS5220interface tms5220interface =
 };
 
 /*
-	we use a DAC to emulate "audio gate", even thought
-	a) there was no DAC in an actual TI99
-	b) this is a 2-level output (whereas a DAC provides a 256-level output...)
-*/
+ * we use a DAC to emulate "audio gate", even thought
+ * a) there was no DAC in an actual TI99
+ * b) this is a 2-level output (whereas a DAC provides a 256-level output...)
+ */
 
 
 
-/*
-	machine description.
-*/
+/* machine description. */
 static MACHINE_DRIVER_START(ti99_4p_60hz)
 
 	/* basic machine hardware */
 	/* TMS9900 CPU @ 3.0 MHz */
 	MDRV_CPU_ADD(TMS9900, 3000000)
-	/*MDRV_CPU_CONFIG(0)*/
+	/* MDRV_CPU_CONFIG(0) */
 	MDRV_CPU_PROGRAM_MAP(memmap, 0)
 	MDRV_CPU_IO_MAP(readcru, writecru)
 	MDRV_CPU_VBLANK_INT(ti99_4ev_hblank_interrupt, 263)	/* 262.5 in 60Hz, 312.5 in 50Hz */
-	/*MDRV_CPU_PERIODIC_INT(func, rate)*/
+	/* MDRV_CPU_PERIODIC_INT(func, rate) */
 
 	MDRV_FRAMES_PER_SECOND(60)	/* or 50Hz */
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
-	/*MDRV_INTERLEAVE(interleave)*/
+	/* MDRV_INTERLEAVE(interleave) */
 
 	MDRV_MACHINE_RESET( ti99 )
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
-	/*MDRV_ASPECT_RATIO(num, den)*/
+	/* MDRV_ASPECT_RATIO(num, den) */
 	MDRV_SCREEN_SIZE(512+32, (212+16)*2)
 	MDRV_VISIBLE_AREA(0, 512+32 - 1, 0, (212+16)*2 - 1)
 
-	/*MDRV_GFXDECODE(NULL)*/
+	/* MDRV_GFXDECODE(NULL) */
 	MDRV_PALETTE_LENGTH(512)
 	MDRV_COLORTABLE_LENGTH(512)
 
 	MDRV_PALETTE_INIT(v9938)
 	MDRV_VIDEO_START(ti99_4ev)
-	/*MDRV_VIDEO_EOF(name)*/
+	/* MDRV_VIDEO_EOF(name) */
 	MDRV_VIDEO_UPDATE(generic_bitmapped)
 
 
@@ -293,12 +297,12 @@ MACHINE_DRIVER_END
 
 
 ROM_START(ti99_4p)
-	/*CPU memory space*/
+	/* CPU memory space */
 	ROM_REGION16_BE(region_cpu1_len_4p, REGION_CPU1, 0)
 	ROM_LOAD16_BYTE("sgcpu_hb.bin", 0x0000, 0x8000, CRC(aa100730)) /* system ROMs */
 	ROM_LOAD16_BYTE("sgcpu_lb.bin", 0x0001, 0x8000, CRC(2a5dc818)) /* system ROMs */
 
-	/*DSR ROM space*/
+	/* DSR ROM space */
 	ROM_REGION(region_dsr_len, region_dsr, 0)
 	ROM_LOAD_OPTIONAL("disk.bin", offset_fdc_dsr, 0x2000, CRC(8f7df93f)) /* TI disk DSR ROM */
 #if HAS_99CCFDC
@@ -312,7 +316,7 @@ ROM_START(ti99_4p)
 	/* HSGPL memory space */
 	ROM_REGION(region_hsgpl_len, region_hsgpl, 0)
 
-	/*TMS5220 ROM space*/
+	/* TMS5220 ROM space */
 	ROM_REGION(0x8000, region_speech_rom, 0)
 	ROM_LOAD("spchrom.bin", 0x0000, 0x8000, CRC(58b155f7)) /* system speech ROM */
 ROM_END
@@ -322,7 +326,7 @@ static void ti99_4p_cassette_getinfo(const device_class *devclass, UINT32 state,
 	/* cassette */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 2; break;
 
 		default:										cassette_device_getinfo(devclass, state, info); break;
@@ -334,10 +338,10 @@ static void ti99_4p_floppy_getinfo(const device_class *devclass, UINT32 state, u
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 4; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_FLOPPY_OPTIONS:				info->p = (void *) floppyoptions_ti99; break;
 
 		default:										floppy_device_getinfo(devclass, state, info); break;
@@ -349,19 +353,19 @@ static void ti99_4p_harddisk_getinfo(const device_class *devclass, UINT32 state,
 	/* harddisk */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_HARDDISK; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 1; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 0; break;
 		case DEVINFO_INT_COUNT:							info->i = 3; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:							info->init = device_init_mess_hd; break;
 		case DEVINFO_PTR_LOAD:							info->load = device_load_ti99_hd; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_ti99_hd; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "hd"); break;
 	}
 }
@@ -371,14 +375,14 @@ static void ti99_4p_parallel_getinfo(const device_class *devclass, UINT32 state,
 	/* parallel */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_PARALLEL; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 1; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 1; break;
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_ti99_4_pio; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_ti99_4_pio; break;
 	}
@@ -389,14 +393,14 @@ static void ti99_4p_serial_getinfo(const device_class *devclass, UINT32 state, u
 	/* serial */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_SERIAL; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 1; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 1; break;
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_ti99_4_rs232; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_ti99_4_rs232; break;
 	}
@@ -408,14 +412,14 @@ static void ti99_4p_memcard_getinfo(const device_class *devclass, UINT32 state, 
 	/* memcard */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_MEMCARD; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 1; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 0; break;
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:							info->init = device_init_smartmedia; break;
 		case DEVINFO_PTR_LOAD:							info->load = device_load_smartmedia; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_smartmedia; break;
@@ -429,9 +433,9 @@ SYSTEM_CONFIG_START(ti99_4p)
 	CONFIG_DEVICE(ti99_ide_harddisk_getinfo)
 	CONFIG_DEVICE(ti99_4p_parallel_getinfo)
 	CONFIG_DEVICE(ti99_4p_serial_getinfo)
-	/*CONFIG_DEVICE(ti99_4p_quickload_getinfo)*/
+	/* CONFIG_DEVICE(ti99_4p_quickload_getinfo) */
 	CONFIG_DEVICE(ti99_4p_memcard_getinfo)
 SYSTEM_CONFIG_END
 
-/*	  YEAR	NAME	  PARENT   COMPAT	MACHINE		ÊINPUT	  INIT	   CONFIG	COMPANY		FULLNAME */
+/* YEAR	NAME	  PARENT   COMPAT	MACHINE		ÊINPUT	  INIT	   CONFIG	COMPANY		FULLNAME */
 COMP( 1996, ti99_4p,  0,	   0,		ti99_4p_60hz, ti99_4p, ti99_4p, ti99_4p,"snug",		"SGCPU (a.k.a. 99/4P)" , 0)

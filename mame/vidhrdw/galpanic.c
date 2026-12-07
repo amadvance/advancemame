@@ -83,14 +83,11 @@ WRITE16_HANDLER( galpanic_paletteram_w )
 
 
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
-
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 static void galpanic_draw_sprites(mame_bitmap *bitmap)
 {
 	int offs;

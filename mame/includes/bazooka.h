@@ -1,11 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-    Bazooka (Taito do Brasil), 1977, TTL
-    Driver by Antonio "Nino MegaDriver" Tornisiello.
-
-**************************************************************************/
+/*
+ * Bazooka (Taito do Brasil), 1977, TTL
+ * Driver by Antonio "Nino MegaDriver" Tornisiello.
+ */
 
 #pragma once
 #ifndef __BAZOOKA_H__

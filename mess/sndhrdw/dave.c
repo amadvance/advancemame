@@ -1,18 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Kevin Thacker, Curt Coder
 
-/********************************
-DAVE SOUND CHIP FOUND IN ENTERPRISE
-*********************************/
+/*
+ * DAVE SOUND CHIP FOUND IN ENTERPRISE
+ */
 
-/* working:
-
-	- pure tone
-	- sampled sounds
-	- 1khz, 50hz and 1hz ints
-	- external ints (int1 and int2) - not correct speed yet
-
-*/
+/*
+ * working:
+ *
+ *  - pure tone
+ *  - sampled sounds
+ *  - 1khz, 50hz and 1hz ints
+ *  - external ints (int1 and int2) - not correct speed yet
+ */
 
 #include "driver.h"
 #include "sndhrdw/dave.h"
@@ -177,10 +177,12 @@ void	Dave_Init(void)
 static void dave_update_sound(void *param,stream_sample_t **inputs, stream_sample_t **_buffer,int length)
 {		
 	stream_sample_t *buffer1, *buffer2;
-	/* 0 = channel 0 left volume, 1 = channel 0 right volume,
-	2 = channel 1 left volume, 3 = channel 1 right volume,
-	4 = channel 2 left volume, 5 = channel 2 right volume 
-	6 = noise channel left volume, 7 = noise channel right volume */
+	/*
+	 * 0 = channel 0 left volume, 1 = channel 0 right volume,
+	 * 2 = channel 1 left volume, 3 = channel 1 right volume,
+	 * 4 = channel 2 left volume, 5 = channel 2 right volume
+	 * 6 = noise channel left volume, 7 = noise channel right volume
+	 */
 	int output_volumes[8];
 	int left_volume;
 	int right_volume;
@@ -257,8 +259,10 @@ static void dave_update_sound(void *param,stream_sample_t **inputs, stream_sampl
 }
 
 
-/* dave has 3 tone channels and 1 noise channel.
-the volumes are mixed internally and output as left and right volume */
+/**
+ * Dave has 3 tone channels and 1 noise channel.
+ * the volumes are mixed internally and output as left and right volume
+ */
 void *Dave_sh_start(int clock, const struct CustomSound_interface *config)
 {
 	/* 3 tone channels + 1 noise channel */
@@ -268,7 +272,9 @@ void *Dave_sh_start(int clock, const struct CustomSound_interface *config)
 
 
 
-/* used to update sound output based on data writes */
+/**
+ * Used to update sound output based on data writes
+ */
 static WRITE8_HANDLER(Dave_sound_w)
 {
 
@@ -348,12 +354,14 @@ static WRITE8_HANDLER(Dave_sound_w)
 
 		case 7:
 		{
-			/*	force => the value of this register is forced regardless of the wave
-					state,
-				remove => this value is force to zero so that it has no influence over
-					the final volume calculation, regardless of wave state 
-				use => the volume value is dependant on the wave state and is included
-					in the final volume calculation */
+			/*
+			 * force => the value of this register is forced regardless of the wave
+			 *     state,
+			 * remove => this value is force to zero so that it has no influence over
+			 *     the final volume calculation, regardless of wave state
+			 * use => the volume value is dependant on the wave state and is included
+			 *     in the final volume calculation
+			 */
 
 			logerror("selectable int ");
 			switch ((data>>5) & 0x03)
@@ -572,7 +580,9 @@ READ8_HANDLER (	Dave_reg_r )
 	return dave.Regs[offset & 0x01f];
 }
 
-/* negative edge triggered */
+/**
+ * Negative edge triggered
+ */
 void	Dave_SetExternalIntState(int IntID, int State)
 {
 	switch (IntID)
@@ -654,27 +664,27 @@ void	Dave_SetIFace(struct DAVE_INTERFACE *newInterface)
 
 
 /*
-Reg 4 READ:
-
-b7 = 1: INT2 latch set
-b6 = INT2 input pin
-b5 = 1: INT1 latch set
-b4 = INT1 input pin
-b3 = 1: 1Hz latch set
-b2 = 1hz input pin
-b1 = 1: 1khz/50hz/TG latch set
-b0 = 1khz/50hz/TG input
-
-Reg 4 WRITE:
-
-b7 = 1: Reset INT2 latch
-b6 = 1: Enable INT2
-b5 = 1: Reset INT1 latch
-b4 = 1: Enable INT1
-b3 = 1: Reset 1hz interrupt latch
-b2 = 1: Enable 1hz interrupt
-b1 = 1: Reset 1khz/50hz/TG latch
-b0 = 1: Enable 1khz/50Hz/TG latch
-*/
+ * Reg 4 READ:
+ *
+ * b7 = 1: INT2 latch set
+ * b6 = INT2 input pin
+ * b5 = 1: INT1 latch set
+ * b4 = INT1 input pin
+ * b3 = 1: 1Hz latch set
+ * b2 = 1hz input pin
+ * b1 = 1: 1khz/50hz/TG latch set
+ * b0 = 1khz/50hz/TG input
+ *
+ * Reg 4 WRITE:
+ *
+ * b7 = 1: Reset INT2 latch
+ * b6 = 1: Enable INT2
+ * b5 = 1: Reset INT1 latch
+ * b4 = 1: Enable INT1
+ * b3 = 1: Reset 1hz interrupt latch
+ * b2 = 1: Enable 1hz interrupt
+ * b1 = 1: Reset 1khz/50hz/TG latch
+ * b0 = 1: Enable 1khz/50Hz/TG latch
+ */
 
 

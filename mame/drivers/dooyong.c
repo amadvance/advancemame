@@ -1,49 +1,47 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Dooyong games
-
-driver by Nicola Salmoria
-
-The Last Day   Z80     Z80 2xYM2203
-Gulf Storm     Z80     Z80 2xYM2203
-Pollux         Z80     Z80 2xYM2203
-Blue Hawk      Z80     Z80 YM2151 OKI6295
-Sadari         Z80     Z80 YM2151 OKI6295
-Flying Tiger   Z80     Z80 YM2151 OKI6295
-Gun Dealer '94 Z80     Z80 YM2151 OKI6295
-Super-X        68000   Z80 YM2151 OKI6295
-R-Shark        68000   Z80 YM2151 OKI6295
-Pop Bingo      68000   Z80 YM2151 OKI6295
-
-These games all run on different but similar hardware. A common thing that they
-all have is tilemaps hardcoded in ROM.
-
-TODO:
-- video driver is not optimized at all
-- port A of both of the YM2203 is constantly read and stored in memory -
-  function unknown
-- some of the sound programs often write to the ROM area - is this just a bug, or
-  is there something connected there?
-Last Day:
-- sprite/fg priority is not understood (tanks, boats should pass below bridges)
-Gulf Storm:
-- sprite/fg priority is not understood
-- there seem to be some invisible enemies around the first bridge
-Blue Hawk:
-- sprite/fg priority is not understood
-Primella:
-- does the game really support cocktail mode as service mode suggests?
-- are buttons 2 and 3 used as service mode suggests?
-R-Shark, Super-X:
-- sprite/fg priority is not understood
-Pop Bingo
-- appears to combine 2 4bpp layers to make 1 8bpp layer, for now we just
-  treat it as 1 8bpp layer and ignore the 2nd set of registers.
-- some unknown reads / writes
-
-***************************************************************************/
+/*
+ * Dooyong games
+ *
+ * driver by Nicola Salmoria
+ *
+ * The Last Day   Z80     Z80 2xYM2203
+ * Gulf Storm     Z80     Z80 2xYM2203
+ * Pollux         Z80     Z80 2xYM2203
+ * Blue Hawk      Z80     Z80 YM2151 OKI6295
+ * Sadari         Z80     Z80 YM2151 OKI6295
+ * Flying Tiger   Z80     Z80 YM2151 OKI6295
+ * Gun Dealer '94 Z80     Z80 YM2151 OKI6295
+ * Super-X        68000   Z80 YM2151 OKI6295
+ * R-Shark        68000   Z80 YM2151 OKI6295
+ * Pop Bingo      68000   Z80 YM2151 OKI6295
+ *
+ * These games all run on different but similar hardware. A common thing that they
+ * all have is tilemaps hardcoded in ROM.
+ *
+ * TODO:
+ * - video driver is not optimized at all
+ * - port A of both of the YM2203 is constantly read and stored in memory -
+ *   function unknown
+ * - some of the sound programs often write to the ROM area - is this just a bug, or
+ *   is there something connected there?
+ * Last Day:
+ * - sprite/fg priority is not understood (tanks, boats should pass below bridges)
+ * Gulf Storm:
+ * - sprite/fg priority is not understood
+ * - there seem to be some invisible enemies around the first bridge
+ * Blue Hawk:
+ * - sprite/fg priority is not understood
+ * Primella:
+ * - does the game really support cocktail mode as service mode suggests?
+ * - are buttons 2 and 3 used as service mode suggests?
+ * R-Shark, Super-X:
+ * - sprite/fg priority is not understood
+ * Pop Bingo
+ * - appears to combine 2 4bpp layers to make 1 8bpp layer, for now we just
+ *   treat it as 1 8bpp layer and ignore the 2nd set of registers.
+ * - some unknown reads / writes
+ */
 
 #include "driver.h"
 #include "sound/2203intf.h"
@@ -92,12 +90,6 @@ static WRITE8_HANDLER( flip_screen_w )
 {
 	flip_screen_set(data);
 }
-
-/***************************************************************************
-
-    Memory Structure(s)
-
-***************************************************************************/
 
 static ADDRESS_MAP_START( lastday_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
@@ -294,7 +286,7 @@ static ADDRESS_MAP_START( popbingo_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(20) )
 	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x040000, 0x04cfff) AM_READ(MRA16_RAM)
-	AM_RANGE(0x04d000, 0x04dfff) AM_READ(MRA16_RAM) // sprites
+	AM_RANGE(0x04d000, 0x04dfff) AM_READ(MRA16_RAM) /* sprites */
 	AM_RANGE(0x04e000, 0x04ffff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x0c0002, 0x0c0003) AM_READ(input_port_0_word_r)
 	AM_RANGE(0x0c0004, 0x0c0005) AM_READ(input_port_1_word_r)
@@ -309,11 +301,11 @@ static ADDRESS_MAP_START( popbingo_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x04e000, 0x04ffff) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x0c0012, 0x0c0013) AM_WRITE(soundlatch_word_w)
 	AM_RANGE(0x0c0014, 0x0c0015) AM_WRITE(rshark_ctrl_w)
-	AM_RANGE(0x0c0018, 0x0c001b) AM_WRITE(MWA16_NOP) // ?
+	AM_RANGE(0x0c0018, 0x0c001b) AM_WRITE(MWA16_NOP) /* ? */
 	AM_RANGE(0x0c4000, 0x0c401b) AM_RAM AM_BASE(&popbingo_scroll)
-	AM_RANGE(0x0cc000, 0x0cc01b) AM_RAM AM_BASE(&popbingo_scroll2) // not used atm
+	AM_RANGE(0x0cc000, 0x0cc01b) AM_RAM AM_BASE(&popbingo_scroll2) /* not used atm */
 	AM_RANGE(0x0c8000, 0x0c8fff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16)
-	AM_RANGE(0x0dc000, 0x0dc01f) AM_RAM // registers of some kind?
+	AM_RANGE(0x0dc000, 0x0dc01f) AM_RAM /* registers of some kind? */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( lastday_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
@@ -369,12 +361,6 @@ static ADDRESS_MAP_START( bluehawk_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf809, 0xf809) AM_WRITE(YM2151_data_port_0_w)
 	AM_RANGE(0xf80a, 0xf80a) AM_WRITE(OKIM6295_data_0_w)
 ADDRESS_MAP_END
-
-/***************************************************************************
-
-    Z80 Generic port definitions
-
-***************************************************************************/
 
 static INPUT_PORTS_START( dooyongz80_generic )
 	PORT_START_TAG("DSW1")
@@ -451,12 +437,6 @@ static INPUT_PORTS_START( dooyongz80_generic )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
-
-/***************************************************************************
-
-    M68 Generic port definitions
-
-***************************************************************************/
 
 static INPUT_PORTS_START( dooyongm68_generic )
 	PORT_START_TAG("DSW")
@@ -547,12 +527,6 @@ static INPUT_PORTS_START( dooyongm68_generic )
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
-
-/***************************************************************************
-
-    Game-specific port definitions
-
-***************************************************************************/
 
 INPUT_PORTS_START( lastday )
 	PORT_INCLUDE( dooyongz80_generic )
@@ -704,12 +678,6 @@ INPUT_PORTS_START( popbingo )
 	PORT_DIPSETTING(      0x8000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 INPUT_PORTS_END
-
-/***************************************************************************
-
-    Graphics definitions
-
-***************************************************************************/
 
 static const gfx_layout lastday_charlayout =
 {
@@ -878,12 +846,6 @@ static struct YM2151interface ym2151_interface =
 {
 	irqhandler
 };
-
-/***************************************************************************
-
-    Machine driver(s)
-
-***************************************************************************/
 
 
 static MACHINE_DRIVER_START( sound_2203 )
@@ -1130,7 +1092,7 @@ static MACHINE_DRIVER_START( rshark )
 	MDRV_IMPORT_FROM( sound_2151_m68k )
 MACHINE_DRIVER_END
 
-static MACHINE_DRIVER_START( superx ) // dif mem map
+static MACHINE_DRIVER_START( superx ) /* dif mem map */
 
 	/* basic machine hardware */
 	MDRV_CPU_ADD(M68000, 8000000)	/* measured on super-x */
@@ -1185,12 +1147,6 @@ static MACHINE_DRIVER_START( popbingo )
 	/* sound hardware */
 	MDRV_IMPORT_FROM( sound_2151_m68k )
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-    ROM definition(s)
-
-***************************************************************************/
 
 ROM_START( lastday )
 	ROM_REGION( 0x30000, REGION_CPU1, 0 )	/* 64k for code + 128k for banks */
@@ -1466,7 +1422,7 @@ ROM_END
 
 ROM_START( bluehawn )
 	ROM_REGION( 0x30000, REGION_CPU1, 0 )	/* 64k for code + 128k for banks */
-	ROM_LOAD( "rom19",        0x00000, 0x20000, CRC(24149246) SHA1(458fd429a895353b8636c717dcd58d57b8723012) )	// ROM2
+	ROM_LOAD( "rom19",        0x00000, 0x20000, CRC(24149246) SHA1(458fd429a895353b8636c717dcd58d57b8723012) )	/* ROM2 */
 	ROM_RELOAD(               0x10000, 0x20000 )	/* banked at 0x8000-0xbfff */
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )	/* sound */
@@ -1476,13 +1432,13 @@ ROM_START( bluehawn )
 	ROM_LOAD( "rom3ntc",      0x00000, 0x10000, CRC(31eb221a) SHA1(7b893972227047d2f609fd1f97cc006eba2c9579) )
 
 	ROM_REGION( 0x80000, REGION_GFX2, ROMREGION_DISPOSE )	/* sprites */
-	ROM_LOAD16_WORD_SWAP( "dy-bh-m3",     0x00000, 0x80000, CRC(8809d157) SHA1(7f86378f9fcb95ab83b68f37a29732bb8cb3d95a) )	// ROM7+ROM8+ROM13+ROM14
+	ROM_LOAD16_WORD_SWAP( "dy-bh-m3",     0x00000, 0x80000, CRC(8809d157) SHA1(7f86378f9fcb95ab83b68f37a29732bb8cb3d95a) )	/* ROM7+ROM8+ROM13+ROM14 */
 
 	ROM_REGION( 0x80000, REGION_GFX3, 0 )	/* tiles + tilemaps (together!) */
-	ROM_LOAD16_WORD_SWAP( "dy-bh-m1",     0x00000, 0x80000, CRC(51816b2c) SHA1(72fb055de7979e40195316ef38a2e8c54be12e2b) )	// ROM9+ROM10+ROM15+ROM16
+	ROM_LOAD16_WORD_SWAP( "dy-bh-m1",     0x00000, 0x80000, CRC(51816b2c) SHA1(72fb055de7979e40195316ef38a2e8c54be12e2b) )	/* ROM9+ROM10+ROM15+ROM16 */
 
 	ROM_REGION( 0x80000, REGION_GFX4, 0 )	/* tiles + tilemaps (together!) */
-	ROM_LOAD16_WORD_SWAP( "dy-bh-m2",     0x00000, 0x80000, CRC(f9daace6) SHA1(5e7892bad170ab9bd52426629ad49843fbc31996) )	// ROM11+ROM12+ROM17+ROM18
+	ROM_LOAD16_WORD_SWAP( "dy-bh-m2",     0x00000, 0x80000, CRC(f9daace6) SHA1(5e7892bad170ab9bd52426629ad49843fbc31996) )	/* ROM11+ROM12+ROM17+ROM18 */
 
 	ROM_REGION( 0x40000, REGION_GFX5, 0 )	/* tiles + tilemaps (together!) */
 	ROM_LOAD16_BYTE( "rom6",         0x00000, 0x20000, CRC(e6bd9daa) SHA1(3b478fd02b145d13e49539df5260191a5254be19) )
@@ -1493,73 +1449,68 @@ ROM_START( bluehawn )
 ROM_END
 
 /*
-
-Flying Tiger
-Dooyong, 1992
-
-PCB Layout
-----------
-
-Bottom Board
-
-
-|----------------------------------------|
-|   TL084 YM3012 Z80B  3.579545MHz       |
-|                     1MHz M6295         |
-|   VOL   YM2151  3       4              |
-|        PAL   6116   |-------|          |
-|                     |DY001-A|  DY-FT-M1|
-|                     |       |          |
-|   DSW1  PAL 6264    |       |          |
-|J      |----|        |       |          |
-|A      |DY-2|  2     |-------|          |
-|M      |----|                           |
-|M  DSW2                                 |
-|A                    |-------|          |
-|                     |DY002-A|          |
-|                     |       |  DY-FT-M2|
-|                     |       |          |
-|                     |       |          |
-|         6264  PAL   |-------|          |
-|         1          PAL                 |
-|16MHz    Z80H       6116  6116          |
-|----------------------------------------|
-Notes:
-      DY-2        : Unknown PLCC44 IC (FPGA/CPLD?) stamped 'DY-2'
-      DY001/DY002 : Hyundai DOOYONG PLCC84 ICs (FPGA)
-      Z80H clock  : 8.000MHz [16/2]
-      Z80B clock  : 4.000MHz [16/4]
-      M6295 clock : 1.000MHz. Sample Rate = 1000000 / 132
-      YM2151 clock: 3.579545MHz
-      VSync       : 60Hz
-      HSync       : 15.68kHz
-
-
-Top Board
-
-|--------------------------|
-|                          |
-|    6116  PAL  PAL        |
-|                          |
-|                          |
-|                  6116    |
-|                          |
-|                  6116    |
-|     16    14             |
-|                          |
-|     15    13             |
-|                          |
-|                          |
-|  PAL                     |
-|                          |
-|                          |
-|          6116            |
-|                          |
-|                          |
-|          6116            |
-|--------------------------|
-
-*/
+ * Flying Tiger
+ * Dooyong, 1992
+ *
+ * PCB Layout
+ *
+ * Bottom Board
+ *
+ * |----------------------------------------|
+ * |   TL084 YM3012 Z80B  3.579545MHz       |
+ * |                     1MHz M6295         |
+ * |   VOL   YM2151  3       4              |
+ * |        PAL   6116   |-------|          |
+ * |                     |DY001-A|  DY-FT-M1|
+ * |                     |       |          |
+ * |   DSW1  PAL 6264    |       |          |
+ * |J      |----|        |       |          |
+ * |A      |DY-2|  2     |-------|          |
+ * |M      |----|                           |
+ * |M  DSW2                                 |
+ * |A                    |-------|          |
+ * |                     |DY002-A|          |
+ * |                     |       |  DY-FT-M2|
+ * |                     |       |          |
+ * |                     |       |          |
+ * |         6264  PAL   |-------|          |
+ * |         1          PAL                 |
+ * |16MHz    Z80H       6116  6116          |
+ * |----------------------------------------|
+ * Notes:
+ *       DY-2        : Unknown PLCC44 IC (FPGA/CPLD?) stamped 'DY-2'
+ *       DY001/DY002 : Hyundai DOOYONG PLCC84 ICs (FPGA)
+ *       Z80H clock  : 8.000MHz [16/2]
+ *       Z80B clock  : 4.000MHz [16/4]
+ *       M6295 clock : 1.000MHz. Sample Rate = 1000000 / 132
+ *       YM2151 clock: 3.579545MHz
+ *       VSync       : 60Hz
+ *       HSync       : 15.68kHz
+ *
+ * Top Board
+ *
+ * |--------------------------|
+ * |                          |
+ * |    6116  PAL  PAL        |
+ * |                          |
+ * |                          |
+ * |                  6116    |
+ * |                          |
+ * |                  6116    |
+ * |     16    14             |
+ * |                          |
+ * |     15    13             |
+ * |                          |
+ * |                          |
+ * |  PAL                     |
+ * |                          |
+ * |                          |
+ * |          6116            |
+ * |                          |
+ * |                          |
+ * |          6116            |
+ * |--------------------------|
+ */
 
 ROM_START( flytiger )
 	ROM_REGION( 0x30000, REGION_CPU1, 0 )	/* 64k for code + 128k for banks */
@@ -1677,66 +1628,62 @@ ROM_START( primella )
 ROM_END
 
 /*
-
-Super X
-NTC, 1994
-
-This game runs on Dooyong hardware.
-
-PCB Layout
-----------
-
-|-------------------------------------------------|
-|     YM3012  Z80            4.7V   62256  62256  |
-|     YM2151  1.5U  M6295    5.7U   62256  62256  |
-|             6116                                |
-|      PAL         -----------      62256  62256  |
-|                  |DY208    |      62256  62256  |
-|J   DSW1          |DY-OBJ-01|                    |
-|A                 -----------                    |
-|M       2.3M  62256                 SPXO-M05.10M |
-|M       3.3L  62256    6116                      |
-|A                      6116                      |
-|       68000  --------- SPXB-M03.8J SPXB-MS4.10J |
-|   DSW2       |DY160  |                          |
-|              |DY-PL-1| SPXB-M04.8F SPXB-MS3.10F |
-|              ---------                          |
-|    PAL  PAL                                     |
-|              --------- SPXB-M01.8C SPXB-MS1.10C |
-|     6116     |DY160  |                          |
-|8MHz 6116     |DY-PL-1| SPXB-M02.8A SPXB-MS2.10A |
-|-------------------------------------------------|
-
-Notes:
-      68000 clock: 8.000MHz
-        Z80 clock: 4.000MHz
-     YM2151 clock: 4.000MHz
-      M6295 clock: 1.000MHz, sample rate = /132
-            VSync: 60Hz
-            HSync: 15.68kHz
-
-ROMs:
-     Filename     Type              Use
-     --------------------------------------------
-           1.5U   27C512            Sound program
-
-           2.3M   27C1000         \ Main Program
-           3.3L   27C1000         /
-
-           4.7V   27C1000         \ M6295 samples
-           5.5U   27C1000         /
-
-     SPXO-M05.10M 16M MASK 42 pin \
-     SPXB-M01.8C   8M MASK 42 pin |
-     SPXB-M02.8A         "        | Gfx + Tilemaps
-     SPXB-M03.8J         "        |
-     SPXB-M04.8F         "        /
-     SPXB-MS1.10C  1M MASK 28 pin \
-     SPXB-MS2.10A        "        | Gfx (All have fixed bits, this is correct, they contain the upper 4 bits)
-     SPXB-MS3.10F        "        |     (of the tilemap data)
-     SPXB-MS4.10J        "        /
-
-*/
+ * Super X
+ * NTC, 1994
+ *
+ * This game runs on Dooyong hardware.
+ *
+ * PCB Layout
+ *
+ * |-------------------------------------------------|
+ * |     YM3012  Z80            4.7V   62256  62256  |
+ * |     YM2151  1.5U  M6295    5.7U   62256  62256  |
+ * |             6116                                |
+ * |      PAL         -----------      62256  62256  |
+ * |                  |DY208    |      62256  62256  |
+ * |J   DSW1          |DY-OBJ-01|                    |
+ * |A                 -----------                    |
+ * |M       2.3M  62256                 SPXO-M05.10M |
+ * |M       3.3L  62256    6116                      |
+ * |A                      6116                      |
+ * |       68000  --------- SPXB-M03.8J SPXB-MS4.10J |
+ * |   DSW2       |DY160  |                          |
+ * |              |DY-PL-1| SPXB-M04.8F SPXB-MS3.10F |
+ * |              ---------                          |
+ * |    PAL  PAL                                     |
+ * |              --------- SPXB-M01.8C SPXB-MS1.10C |
+ * |     6116     |DY160  |                          |
+ * |8MHz 6116     |DY-PL-1| SPXB-M02.8A SPXB-MS2.10A |
+ * |-------------------------------------------------|
+ *
+ * Notes:
+ *       68000 clock: 8.000MHz
+ *         Z80 clock: 4.000MHz
+ *      YM2151 clock: 4.000MHz
+ *       M6295 clock: 1.000MHz, sample rate = /132
+ *             VSync: 60Hz
+ *             HSync: 15.68kHz
+ *
+ * ROMs:
+ *      Filename     Type              Use
+ *            1.5U   27C512            Sound program
+ *
+ *            2.3M   27C1000         \ Main Program
+ *            3.3L   27C1000         /
+ *
+ *            4.7V   27C1000         \ M6295 samples
+ *            5.5U   27C1000         /
+ *
+ *      SPXO-M05.10M 16M MASK 42 pin \
+ *      SPXB-M01.8C   8M MASK 42 pin |
+ *      SPXB-M02.8A         "        | Gfx + Tilemaps
+ *      SPXB-M03.8J         "        |
+ *      SPXB-M04.8F         "        /
+ *      SPXB-MS1.10C  1M MASK 28 pin \
+ *      SPXB-MS2.10A        "        | Gfx (All have fixed bits, this is correct, they contain the upper 4 bits)
+ *      SPXB-MS3.10F        "        |     (of the tilemap data)
+ *      SPXB-MS4.10J        "        /
+ */
 
 ROM_START( superx )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )	/* 64k for code + 128k for banks */
@@ -1750,22 +1697,22 @@ ROM_START( superx )
 	ROM_LOAD16_WORD_SWAP( "spxo-m05.10m",    0x00000, 0x200000, CRC(9120dd84) SHA1(bcf1fdc860d51b9bcfec1e84940ef21dfc41b5dc) )
 
 	ROM_REGION( 0x100000, REGION_GFX2, 0 )	/* tiles + tilemaps (together!) */
-	ROM_LOAD16_WORD_SWAP( "spxb-m04.8f",    0x00000, 0x100000, CRC(91a7ac6e) SHA1(b7fb79c2e4f5eecb7128b86ee2b1070eed905d2a) ) // bomb
+	ROM_LOAD16_WORD_SWAP( "spxb-m04.8f",    0x00000, 0x100000, CRC(91a7ac6e) SHA1(b7fb79c2e4f5eecb7128b86ee2b1070eed905d2a) ) /* bomb */
 
 	ROM_REGION( 0x100000, REGION_GFX3, 0 )	/* tiles + tilemaps (together!) */
-	ROM_LOAD16_WORD_SWAP( "spxb-m03.8j",    0x00000, 0x100000, CRC(8b42861b) SHA1(6eb1f6bfe0b8e987e624a6fe7e025c6918804cf9) ) // title logo
+	ROM_LOAD16_WORD_SWAP( "spxb-m03.8j",    0x00000, 0x100000, CRC(8b42861b) SHA1(6eb1f6bfe0b8e987e624a6fe7e025c6918804cf9) ) /* title logo */
 
 	ROM_REGION( 0x100000, REGION_GFX4, 0 )	/* tiles + tilemaps (together!) */
-	ROM_LOAD16_WORD_SWAP( "spxb-m02.8a",    0x00000, 0x100000, CRC(21b8db78) SHA1(e7c51c9566ebce5b5db5af48f33e2194b518715f)) // title screen upper background
+	ROM_LOAD16_WORD_SWAP( "spxb-m02.8a",    0x00000, 0x100000, CRC(21b8db78) SHA1(e7c51c9566ebce5b5db5af48f33e2194b518715f)) /* title screen upper background */
 
 	ROM_REGION( 0x100000, REGION_GFX5, 0 )	/* tiles + tilemaps (together!) */
-	ROM_LOAD16_WORD_SWAP( "spxb-m01.8c",    0x00000, 0x100000, CRC(60c69129) SHA1(6871b08e354c7cf5fb16b0ed4562c537e2ce9194) ) // title screen lower background
+	ROM_LOAD16_WORD_SWAP( "spxb-m01.8c",    0x00000, 0x100000, CRC(60c69129) SHA1(6871b08e354c7cf5fb16b0ed4562c537e2ce9194) ) /* title screen lower background */
 
 	ROM_REGION( 0x80000, REGION_GFX6, 0 )	/* top 4 bits of tilemaps */
-	ROM_LOAD( "spxb-ms3.10f",    0x00000, 0x20000, CRC(8bf8c77d) SHA1(a89e50bd571e754cb56a17fe4ada6a804e74520b)) // bomb
-	ROM_LOAD( "spxb-ms4.10j",    0x20000, 0x20000, CRC(d418a900) SHA1(0d69afa48d3072c7fecfc5d6dd63717b9f61c0fc) ) // title logo
-	ROM_LOAD( "spxb-ms2.10a",    0x40000, 0x20000, CRC(5ec87adf) SHA1(cdd0864ea23b2c6d8ace519fc66e77f59813e206) ) // title screen upper background
-	ROM_LOAD( "spxb-ms1.10c",    0x60000, 0x20000, CRC(40b4fe6c) SHA1(5ab63ce83522c32039ee33c59e713d2fb37aac44) ) // title screen lower background
+	ROM_LOAD( "spxb-ms3.10f",    0x00000, 0x20000, CRC(8bf8c77d) SHA1(a89e50bd571e754cb56a17fe4ada6a804e74520b)) /* bomb */
+	ROM_LOAD( "spxb-ms4.10j",    0x20000, 0x20000, CRC(d418a900) SHA1(0d69afa48d3072c7fecfc5d6dd63717b9f61c0fc) ) /* title logo */
+	ROM_LOAD( "spxb-ms2.10a",    0x40000, 0x20000, CRC(5ec87adf) SHA1(cdd0864ea23b2c6d8ace519fc66e77f59813e206) ) /* title screen upper background */
+	ROM_LOAD( "spxb-ms1.10c",    0x60000, 0x20000, CRC(40b4fe6c) SHA1(5ab63ce83522c32039ee33c59e713d2fb37aac44) ) /* title screen lower background */
 
 	ROM_REGION( 0x40000, REGION_SOUND1, 0 )	/* OKI6295 samples */
 	ROM_LOAD( "4.7v",     0x00000, 0x20000, CRC(434290b5) SHA1(3f2fb5aed1f109add17f00fe3a2364eedc7172ae) )
@@ -1785,22 +1732,22 @@ ROM_START( superxm )
 	ROM_LOAD16_WORD_SWAP( "spxo-m05.10m",    0x00000, 0x200000, CRC(9120dd84) SHA1(bcf1fdc860d51b9bcfec1e84940ef21dfc41b5dc) )
 
 	ROM_REGION( 0x100000, REGION_GFX2, 0 )	/* tiles + tilemaps (together!) */
-	ROM_LOAD16_WORD_SWAP( "spxb-m04.8f",    0x00000, 0x100000, CRC(91a7ac6e) SHA1(b7fb79c2e4f5eecb7128b86ee2b1070eed905d2a) ) // bomb
+	ROM_LOAD16_WORD_SWAP( "spxb-m04.8f",    0x00000, 0x100000, CRC(91a7ac6e) SHA1(b7fb79c2e4f5eecb7128b86ee2b1070eed905d2a) ) /* bomb */
 
 	ROM_REGION( 0x100000, REGION_GFX3, 0 )	/* tiles + tilemaps (together!) */
-	ROM_LOAD16_WORD_SWAP( "spxb-m03.8j",    0x00000, 0x100000, CRC(8b42861b) SHA1(6eb1f6bfe0b8e987e624a6fe7e025c6918804cf9) ) // title logo
+	ROM_LOAD16_WORD_SWAP( "spxb-m03.8j",    0x00000, 0x100000, CRC(8b42861b) SHA1(6eb1f6bfe0b8e987e624a6fe7e025c6918804cf9) ) /* title logo */
 
 	ROM_REGION( 0x100000, REGION_GFX4, 0 )	/* tiles + tilemaps (together!) */
-	ROM_LOAD16_WORD_SWAP( "spxb-m02.8a",    0x00000, 0x100000, CRC(21b8db78) SHA1(e7c51c9566ebce5b5db5af48f33e2194b518715f)) // title screen upper background
+	ROM_LOAD16_WORD_SWAP( "spxb-m02.8a",    0x00000, 0x100000, CRC(21b8db78) SHA1(e7c51c9566ebce5b5db5af48f33e2194b518715f)) /* title screen upper background */
 
 	ROM_REGION( 0x100000, REGION_GFX5, 0 )	/* tiles + tilemaps (together!) */
-	ROM_LOAD16_WORD_SWAP( "spxb-m01.8c",    0x00000, 0x100000, CRC(60c69129) SHA1(6871b08e354c7cf5fb16b0ed4562c537e2ce9194) ) // title screen lower background
+	ROM_LOAD16_WORD_SWAP( "spxb-m01.8c",    0x00000, 0x100000, CRC(60c69129) SHA1(6871b08e354c7cf5fb16b0ed4562c537e2ce9194) ) /* title screen lower background */
 
 	ROM_REGION( 0x80000, REGION_GFX6, 0 )	/* top 4 bits of tilemaps */
-	ROM_LOAD( "spxb-ms3.10f",    0x00000, 0x20000, CRC(8bf8c77d) SHA1(a89e50bd571e754cb56a17fe4ada6a804e74520b)) // bomb
-	ROM_LOAD( "spxb-ms4.10j",    0x20000, 0x20000, CRC(d418a900) SHA1(0d69afa48d3072c7fecfc5d6dd63717b9f61c0fc) ) // title logo
-	ROM_LOAD( "spxb-ms2.10a",    0x40000, 0x20000, CRC(5ec87adf) SHA1(cdd0864ea23b2c6d8ace519fc66e77f59813e206) ) // title screen upper background
-	ROM_LOAD( "spxb-ms1.10c",    0x60000, 0x20000, CRC(40b4fe6c) SHA1(5ab63ce83522c32039ee33c59e713d2fb37aac44) ) // title screen lower background
+	ROM_LOAD( "spxb-ms3.10f",    0x00000, 0x20000, CRC(8bf8c77d) SHA1(a89e50bd571e754cb56a17fe4ada6a804e74520b)) /* bomb */
+	ROM_LOAD( "spxb-ms4.10j",    0x20000, 0x20000, CRC(d418a900) SHA1(0d69afa48d3072c7fecfc5d6dd63717b9f61c0fc) ) /* title logo */
+	ROM_LOAD( "spxb-ms2.10a",    0x40000, 0x20000, CRC(5ec87adf) SHA1(cdd0864ea23b2c6d8ace519fc66e77f59813e206) ) /* title screen upper background */
+	ROM_LOAD( "spxb-ms1.10c",    0x60000, 0x20000, CRC(40b4fe6c) SHA1(5ab63ce83522c32039ee33c59e713d2fb37aac44) ) /* title screen lower background */
 
 	ROM_REGION( 0x40000, REGION_SOUND1, 0 )	/* OKI6295 samples */
 	ROM_LOAD( "4.7v",     0x00000, 0x20000, CRC(434290b5) SHA1(3f2fb5aed1f109add17f00fe3a2364eedc7172ae) )
@@ -1849,44 +1796,41 @@ ROM_START( rshark )
 ROM_END
 
 /*
-
-Pop Bingo
-Dooyong, 1996
-
-PCB Layout
-----------
-
-|------------------------------------------------------|
-|        6295    *      62256      62256      62256    |
-|YM3016  6116  ROM4.4R  62256      62256      62256    |
-|                                                      |
-| Z80   ROM1.3P YM2151           |----------| 62256    |
-|        PAL                     |DOOYONG   | 62256    |
-|                                |DY-OBJ-01 |          |
-|                                |H2B34027  |          |
-|J          6116       PAL       |          |          |
-|A          6116                 |----------|          |
-|M                                            ROM5.9M  |
-|M       |------------------|    6116         ROM6.9L  |
-|A       |   MC68000P10     |    6116                  |
-|        |                  |                          |
-|        |------------------|                 ROM7.9H  |
-| DSWA     ROM2.3F  62256        |----------|          |
-| DSWB     ROM3.3E  62256        |DOOYONG   | ROM8.9E  |
-|          PAL   PAL   PAL       |DY-PL-1   |          |
-|                                |H2A32067  | ROM9.9C  |
-|                                |          |          |
-|16MHz  20MHz                    |----------| ROM10.9A |
-|------------------------------------------------------|
-Notes:
-      68000 clock : 10.000MHz (20/2)
-      Z80 clock   : 4.000MHz  (16/4)
-      YM2151 clock: 4.000MHz  (16/4)
-      M6295 clock : 1.000MHz (16/16). Sample Rate = 1000000 / 132
-      VSync       : 60Hz
-      *           : Unpopulated socket
-
-*/
+ * Pop Bingo
+ * Dooyong, 1996
+ *
+ * PCB Layout
+ *
+ * |------------------------------------------------------|
+ * |        6295    *      62256      62256      62256    |
+ * |YM3016  6116  ROM4.4R  62256      62256      62256    |
+ * |                                                      |
+ * | Z80   ROM1.3P YM2151           |----------| 62256    |
+ * |        PAL                     |DOOYONG   | 62256    |
+ * |                                |DY-OBJ-01 |          |
+ * |                                |H2B34027  |          |
+ * |J          6116       PAL       |          |          |
+ * |A          6116                 |----------|          |
+ * |M                                            ROM5.9M  |
+ * |M       |------------------|    6116         ROM6.9L  |
+ * |A       |   MC68000P10     |    6116                  |
+ * |        |                  |                          |
+ * |        |------------------|                 ROM7.9H  |
+ * | DSWA     ROM2.3F  62256        |----------|          |
+ * | DSWB     ROM3.3E  62256        |DOOYONG   | ROM8.9E  |
+ * |          PAL   PAL   PAL       |DY-PL-1   |          |
+ * |                                |H2A32067  | ROM9.9C  |
+ * |                                |          |          |
+ * |16MHz  20MHz                    |----------| ROM10.9A |
+ * |------------------------------------------------------|
+ * Notes:
+ *       68000 clock : 10.000MHz (20/2)
+ *       Z80 clock   : 4.000MHz  (16/4)
+ *       YM2151 clock: 4.000MHz  (16/4)
+ *       M6295 clock : 1.000MHz (16/16). Sample Rate = 1000000 / 132
+ *       VSync       : 60Hz
+ *       *           : Unpopulated socket
+ */
 
 ROM_START( popbingo )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )	/* 64k for code + 128k for banks */
@@ -1912,14 +1856,10 @@ ROM_START( popbingo )
 	ROM_LOAD( "rom4.4r",     0x00000, 0x20000, CRC(0fdee034) SHA1(739d39b04c2e860c3c193ab32b30ccc39ff1a8c2) )
 ROM_END
 
-/***************************************************************************
-
-    Game driver(s)
-
-***************************************************************************/
-
-/* The differences between the two lastday sets are only in the sound program
-   and graphics. The main program is the same. */
+/*
+ * The differences between the two lastday sets are only in the sound program
+ * and graphics. The main program is the same.
+ */
 
 GAME( 1990, lastday,  0,        lastday,  lastday,  0, ROT270, "Dooyong", "The Last Day (set 1)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1990, lastdaya, lastday,  lastday,  lastday,  0, ROT270, "Dooyong", "The Last Day (set 2)", GAME_IMPERFECT_GRAPHICS )

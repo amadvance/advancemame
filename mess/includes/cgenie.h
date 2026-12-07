@@ -57,7 +57,7 @@ WRITE8_HANDLER ( cgenie_motor_w );
 int cgenie_videoram_r(int offset);
 WRITE8_HANDLER ( cgenie_videoram_w );
 
-typedef struct {         // CRTC 6845
+typedef struct {         /* CRTC 6845 */
         UINT8    cursor_address_lo;
         UINT8    cursor_address_hi;
         UINT8    screen_address_lo;

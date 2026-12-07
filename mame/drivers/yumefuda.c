@@ -1,58 +1,56 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari, Nicola Salmoria, Luca Elia
-/*******************************************************************************************
-
-Yumefuda (c) 198? Alba
-
-driver by Angelo Salese
-
-Notes:
--I think the name of this hardware is "Alba ZG board",an older(?) revision of the
- "Alba ZC board" used by Hanaroku (hanaroku.c driver).
- My guess is that this game is dated 1986/1987.
-
-TODO:
--Correct Bankswitch emulation.Obviously I'm not happy with the current implementation...
-
--Finish controls.
-
--Custom RAM emulation.
-
--Fix the colors.
-
-============================================================================================
-Code disassembling
-(anything that I don't know the meaning is in brackets):
-[0458]-> (Writes to ports 00 & 01)
-[04bd]-> Enables prot lock
-[04d9]-> Palette RAM init
-[0c55]-> Video Ram Init
-[04c3]-> Disables prot lock
-[2603]-> Custom Ram Math
-[008b]-> Custom Ram Check 1 [without prot lock]
-[009A]-> Custom Ram Check 2 [must be NZ]
-[010e]-> Video Ram Math 1 [$c000]
-[00A0]-> Video Ram Check 1 [must be Z]
-[013b]-> Video Ram Math 2 [$d000]
-[00A6]-> Video Ram Check 2 [must be Z]
-[0197]-> Eeprom Check 1
-    [2344] -> Eeprom sub check 1
-    [2318] -> Eeprom sub check 2
-    ...
-[0222]-> Back Up Check
-[047c]-> (Writes to ports 83 & 80)
-[0488]-> Multiple writes to sound ports 40 & 41
-[04b4]-> Disables prot lock
-[0810]->[08b5]->write & read to sound port 40
-[08dd]->
-    [079d]->(write to port c0)
-    [0985]->Nvram lock enable/disable
-    ...
-[0b44]-> Nvram Check
-[0b1a]-> Nvram Check
-[090a]-> (?)
-[0312]-> Eeprom init msg
-*******************************************************************************************/
+/*
+ * Yumefuda (c) 198? Alba
+ *
+ * driver by Angelo Salese
+ *
+ * Notes:
+ * -I think the name of this hardware is "Alba ZG board",an older(?) revision of the
+ *  "Alba ZC board" used by Hanaroku (hanaroku.c driver).
+ *  My guess is that this game is dated 1986/1987.
+ *
+ * TODO:
+ * -Correct Bankswitch emulation.Obviously I'm not happy with the current implementation...
+ *
+ * -Finish controls.
+ *
+ * -Custom RAM emulation.
+ *
+ * -Fix the colors.
+ *
+ * Code disassembling
+ * (anything that I don't know the meaning is in brackets):
+ * [0458]-> (Writes to ports 00 & 01)
+ * [04bd]-> Enables prot lock
+ * [04d9]-> Palette RAM init
+ * [0c55]-> Video Ram Init
+ * [04c3]-> Disables prot lock
+ * [2603]-> Custom Ram Math
+ * [008b]-> Custom Ram Check 1 [without prot lock]
+ * [009A]-> Custom Ram Check 2 [must be NZ]
+ * [010e]-> Video Ram Math 1 [$c000]
+ * [00A0]-> Video Ram Check 1 [must be Z]
+ * [013b]-> Video Ram Math 2 [$d000]
+ * [00A6]-> Video Ram Check 2 [must be Z]
+ * [0197]-> Eeprom Check 1
+ *     [2344] -> Eeprom sub check 1
+ *     [2318] -> Eeprom sub check 2
+ *     ...
+ * [0222]-> Back Up Check
+ * [047c]-> (Writes to ports 83 & 80)
+ * [0488]-> Multiple writes to sound ports 40 & 41
+ * [04b4]-> Disables prot lock
+ * [0810]->[08b5]->write & read to sound port 40
+ * [08dd]->
+ *     [079d]->(write to port c0)
+ *     [0985]->Nvram lock enable/disable
+ *     ...
+ * [0b44]-> Nvram Check
+ * [0b1a]-> Nvram Check
+ * [090a]-> (?)
+ * [0312]-> Eeprom init msg
+ */
 
 #include "driver.h"
 #include "machine/eeprom.h"
@@ -87,8 +85,6 @@ VIDEO_UPDATE( yumefuda )
 {
 	tilemap_draw(bitmap,cliprect,bg_tilemap,0,0);
 }
-
-/***************************************************************************************/
 
 
 
@@ -131,10 +127,12 @@ static WRITE8_HANDLER( yumefuda_cram_w )
 static UINT8 *cus_ram;
 static UINT8 prot_lock;
 
-/*Custom RAM (Protection)*/
+/**
+ * Custom RAM (Protection)
+ */
 static READ8_HANDLER( custom_ram_r )
 {
-	return cus_ram[offset];// ^ 0x55;
+	return cus_ram[offset]; /* ^ 0x55; */
 }
 
 static WRITE8_HANDLER( custom_ram_w )
@@ -142,7 +140,9 @@ static WRITE8_HANDLER( custom_ram_w )
 	if(prot_lock)	{ cus_ram[offset] = data; }
 }
 
-/*this might be used as NVRAM commands btw*/
+/**
+ * This might be used as NVRAM commands btw
+ */
 static WRITE8_HANDLER( prot_lock_w )
 {
 	prot_lock = data;
@@ -188,10 +188,12 @@ static WRITE8_HANDLER( mux_w )
 
 	int new_bank = (data&0xc0)>>6;
 
-	//0x10000 service mode
-	//0x12000 gameplay
-	//0x14000 bonus game
-	//0x16000 ?
+	/*
+	 * 0x10000 service mode
+	 * 0x12000 gameplay
+	 * 0x14000 bonus game
+	 * 0x16000 ?
+	 */
 	if(bank!=new_bank) {
 		unsigned char *ROM = memory_region(REGION_CPU1);
 		UINT32 bankaddress;
@@ -204,8 +206,6 @@ static WRITE8_HANDLER( mux_w )
 	mux_data = data & ~0xc0;
 }
 
-
-/***************************************************************************************/
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
@@ -222,7 +222,7 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8000, 0x9fff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0xa7fc, 0xa7fc) AM_WRITE(prot_lock_w)
 	AM_RANGE(0xa7ff, 0xa7ff) AM_WRITE(eeprom_w)
-	AM_RANGE(0xaf80, 0xafff) AM_WRITE(custom_ram_w) AM_BASE(&cus_ram) //260d - 2626
+	AM_RANGE(0xaf80, 0xafff) AM_WRITE(custom_ram_w) AM_BASE(&cus_ram) /* 260d - 2626 */
 	AM_RANGE(0xb000, 0xb0ff) AM_WRITE(MWA8_RAM) AM_WRITE(paletteram_RRRGGGBB_w) AM_BASE(&paletteram)/*Wrong format*/
 	AM_RANGE(0xc000, 0xc3ff) AM_WRITE(yumefuda_vram_w) AM_BASE(&videoram)
 	AM_RANGE(0xd000, 0xd3ff) AM_WRITE(yumefuda_cram_w) AM_BASE(&colorram)
@@ -241,7 +241,7 @@ static ADDRESS_MAP_START( writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x40, 0x40) AM_WRITE(AY8910_control_port_0_w)
 	AM_RANGE(0x41, 0x41) AM_WRITE(AY8910_write_port_0_w)
 	AM_RANGE(0x80, 0x80) AM_WRITE(mux_w)
-	AM_RANGE(0xc0, 0xc0) AM_WRITE(port_c0_w) //watchdog write?
+	AM_RANGE(0xc0, 0xc0) AM_WRITE(port_c0_w) /* watchdog write? */
 ADDRESS_MAP_END
 
 static MACHINE_DRIVER_START( yumefuda )
@@ -273,8 +273,6 @@ static MACHINE_DRIVER_START( yumefuda )
 	MDRV_SOUND_ADD(AY8910, 1500000)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 MACHINE_DRIVER_END
-
-/***************************************************************************************/
 
 INPUT_PORTS_START( yumefuda )
 	PORT_START
@@ -387,60 +385,59 @@ INPUT_PORTS_START( yumefuda )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 /*
-    PORT_START
-    PORT_DIPNAME( 0x01, 0x01, "Port 5" )
-    PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-    PORT_DIPNAME( 0x02, 0x02, DEF_STR( Unused ) )
-    PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-    PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unused ) )
-    PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-    PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unused ) )
-    PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-    PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unused ) )
-    PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-    PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unused ) )
-    PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-    PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )
-    PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-    PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unused ) )
-    PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-
-    PORT_START
-    PORT_DIPNAME( 0x01, 0x01, "Port 6" )
-    PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-    PORT_DIPNAME( 0x02, 0x02, DEF_STR( Unused ) )
-    PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-    PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unused ) )
-    PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-    PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unused ) )
-    PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-    PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unused ) )
-    PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-    PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unused ) )
-    PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-    PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )
-    PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-    PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unused ) )
-    PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( On ) )*/
+ * PORT_START
+ * PORT_DIPNAME( 0x01, 0x01, "Port 5" )
+ * PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x02, 0x02, DEF_STR( Unused ) )
+ * PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unused ) )
+ * PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unused ) )
+ * PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unused ) )
+ * PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unused ) )
+ * PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )
+ * PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unused ) )
+ * PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+ *
+ * PORT_START
+ * PORT_DIPNAME( 0x01, 0x01, "Port 6" )
+ * PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x02, 0x02, DEF_STR( Unused ) )
+ * PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unused ) )
+ * PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unused ) )
+ * PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unused ) )
+ * PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unused ) )
+ * PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )
+ * PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unused ) )
+ * PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+ */
 INPUT_PORTS_END
-
-/***************************************************************************************/
 
 
 ROM_START( yumefuda )

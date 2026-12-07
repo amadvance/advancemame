@@ -1,21 +1,20 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi, Roberto Fresca
 /*
-
-  Truco-Tron - (c) 198? Playtronic SRL, Argentina
-
-  Written by Ernesto Corvi
-
-  Notes:
-  - The board uses a battery backed ram for protection, mapped at $7c00-$7fff.
-  - If the battery backup data is corrupt, it comes up with some sort of code entry screen.
-    As far as I can tell, you can't do anything with it.
-  - Replacing the battery backed ram with an eeprom is not really an option since the game stores the
-    current credits count in the battery backed ram.
-  - System clock is 12 Mhz. The CPU clock is unknown.
-  - The Alternate Gfx mode is funky. Not only it has different bitmaps, but also the strings with the
-    game options are truncated. Title is also truncated.
-*/
+ * Truco-Tron - (c) 198? Playtronic SRL, Argentina
+ *
+ * Written by Ernesto Corvi
+ *
+ * Notes:
+ * - The board uses a battery backed ram for protection, mapped at $7c00-$7fff.
+ * - If the battery backup data is corrupt, it comes up with some sort of code entry screen.
+ *   As far as I can tell, you can't do anything with it.
+ * - Replacing the battery backed ram with an eeprom is not really an option since the game stores the
+ *   current credits count in the battery backed ram.
+ * - System clock is 12 Mhz. The CPU clock is unknown.
+ * - The Alternate Gfx mode is funky. Not only it has different bitmaps, but also the strings with the
+ *   game options are truncated. Title is also truncated.
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -27,8 +26,6 @@ static UINT8 *battery_ram;
 VIDEO_UPDATE( truco );
 PALETTE_INIT( truco );
 
-
-/***************************************************************************/
 
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
@@ -175,12 +172,6 @@ static MACHINE_DRIVER_START( truco )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.80)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( truco )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for main CPU */

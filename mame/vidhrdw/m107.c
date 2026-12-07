@@ -1,41 +1,37 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/****************************************************************************
-
-    Irem M107 video hardware, Bryan McPhail, mish@tendril.co.uk
-
-    Close to M92 hardware, but with 4 playfields, not 3.
-    Twice as many colours, twice as many sprites.
-
-*****************************************************************************
-
-    Port:
-        0x80: pf1 Y scroll
-        0x82: pf1 X scroll
-        0x84: pf2 Y scroll
-        0x86: pf2 X scroll
-        0x88: pf3 Y scroll
-        0x8a: pf3 X scroll
-        0x8c: pf4 Y scroll
-        0x8e: pf4 X scroll
-
-        0x90: pf1 control
-        0x92: pf2 control
-        0x94: pf3 control
-        0x96: pf4 control
-
-        0x98: Priority?
-        0x9a:
-        0x9c:
-        0x9e: Raster interrupt value
-
-    Playfield control:
-        Bit  0x0f00:    Playfield location in VRAM (in steps of 0x1000)
-        Bit  0x0080:    0 = Playfield enable, 1 = disable
-        Bit  0x0002:    1 = Rowselect enable, 0 = disable
-        Bit  0x0001:    1 = Rowscroll enable, 0 = disable
-
-*****************************************************************************/
+/*
+ * Irem M107 video hardware, Bryan McPhail, mish@tendril.co.uk
+ *
+ * Close to M92 hardware, but with 4 playfields, not 3.
+ * Twice as many colours, twice as many sprites.
+ *
+ * Port:
+ *     0x80: pf1 Y scroll
+ *     0x82: pf1 X scroll
+ *     0x84: pf2 Y scroll
+ *     0x86: pf2 X scroll
+ *     0x88: pf3 Y scroll
+ *     0x8a: pf3 X scroll
+ *     0x8c: pf4 Y scroll
+ *     0x8e: pf4 X scroll
+ *
+ *     0x90: pf1 control
+ *     0x92: pf2 control
+ *     0x94: pf3 control
+ *     0x96: pf4 control
+ *
+ *     0x98: Priority?
+ *     0x9a:
+ *     0x9c:
+ *     0x9e: Raster interrupt value
+ *
+ * Playfield control:
+ *     Bit  0x0f00:    Playfield location in VRAM (in steps of 0x1000)
+ *     Bit  0x0080:    0 = Playfield enable, 1 = disable
+ *     Bit  0x0002:    1 = Rowselect enable, 0 = disable
+ *     Bit  0x0001:    1 = Rowscroll enable, 0 = disable
+ */
 
 #include "driver.h"
 
@@ -51,8 +47,6 @@ static int pf1_enable,pf2_enable,pf3_enable,pf4_enable;
 static int pf1_rowscroll,pf2_rowscroll,pf3_rowscroll,pf4_rowscroll;
 static int pf1_rowselect,pf2_rowselect,pf3_rowselect,pf4_rowselect;
 static int m107_sprite_display;
-
-/*****************************************************************************/
 
 static void get_pf1_tile_info(int tile_index)
 {
@@ -123,8 +117,6 @@ static void get_pf4_tile_info(int tile_index)
 			TILE_FLIPYX((m107_vram_data[tile_index+3] & 0xc)>>2));
 }
 
-/*****************************************************************************/
-
 READ8_HANDLER( m107_vram_r )
 {
 	return m107_vram_data[offset];
@@ -152,8 +144,6 @@ WRITE8_HANDLER( m107_vram_w )
 	if (a==pf4_vram_ptr)
 		tilemap_mark_tile_dirty( pf4_layer,offset/4);
 }
-
-/*****************************************************************************/
 
 WRITE8_HANDLER( m107_control_w )
 {
@@ -221,8 +211,6 @@ WRITE8_HANDLER( m107_control_w )
 	}
 }
 
-/*****************************************************************************/
-
 VIDEO_START( m107 )
 {
 	pf1_layer = tilemap_create(
@@ -273,8 +261,6 @@ VIDEO_START( m107 )
 
 	return 0;
 }
-
-/*****************************************************************************/
 
 static void m107_drawsprites(mame_bitmap *bitmap, const rectangle *cliprect, int pri)
 {
@@ -372,8 +358,6 @@ static void m107_drawsprites(mame_bitmap *bitmap, const rectangle *cliprect, int
 	}
 }
 
-/*****************************************************************************/
-
 static void m107_update_scroll_positions(void)
 {
 	tilemap *layer[4];
@@ -382,8 +366,10 @@ static void m107_update_scroll_positions(void)
 	layer[0]=pf1_layer; layer[1]=pf2_layer; layer[2]=pf3_layer; layer[3]=pf4_layer;
 	rs[0]=pf1_rowscroll; rs[1]=pf2_rowscroll; rs[2]=pf3_rowscroll; rs[3]=pf4_rowscroll;
 
-	/* Every layer has a dedicated 0x200 bytes area in VRAM for rowscroll
-       (0xe000-0xe7ff) and one for rowselect (0xe800-0xefff) */
+	/*
+	 * Every layer has a dedicated 0x200 bytes area in VRAM for rowscroll
+	 * (0xe000-0xe7ff) and one for rowselect (0xe800-0xefff)
+	 */
 	for (l=0;l<4;l++) {
 		int scrolly = (m107_control[1+4*l]<<8)+m107_control[4*l];
 		int scrollx = (m107_control[3+4*l]<<8)+m107_control[2+4*l] + 3 - 2*l;
@@ -405,7 +391,9 @@ static void m107_update_scroll_positions(void)
 	}
 }
 
-/* Draw a playfield, applying the per line Y scroll if rowselect is enabled */
+/**
+ * Draw a playfield, applying the per line Y scroll if rowselect is enabled
+ */
 static void m107_draw_layer(mame_bitmap *bitmap,const rectangle *cliprect,int l,int category,int flags)
 {
 	tilemap *layer[4];
@@ -433,8 +421,6 @@ static void m107_draw_layer(mame_bitmap *bitmap,const rectangle *cliprect,int l,
 		tilemap_draw(bitmap,cliprect,layer[l],category|flags,0);
 }
 
-/*****************************************************************************/
-
 void m107_screenrefresh(mame_bitmap *bitmap,const rectangle *cliprect)
 {
 	if (pf4_enable)
@@ -455,11 +441,11 @@ void m107_screenrefresh(mame_bitmap *bitmap,const rectangle *cliprect)
 	if (m107_sprite_display)
 		m107_drawsprites(bitmap,cliprect,1);
 
-	/* This hardware probably has more priority values - but I haven't found
-        any used yet */
+	/*
+	 * This hardware probably has more priority values - but I haven't found
+	 *  any used yet
+	 */
 }
-
-/*****************************************************************************/
 
 WRITE8_HANDLER( m107_spritebuffer_w )
 {
@@ -468,8 +454,6 @@ WRITE8_HANDLER( m107_spritebuffer_w )
 	} else
 		m107_sprite_display = !(data & 0x10);
 }
-
-/*****************************************************************************/
 
 VIDEO_UPDATE( m107 )
 {

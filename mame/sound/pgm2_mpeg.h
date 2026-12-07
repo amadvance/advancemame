@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert
-/* Converted from MAME 0.287 to C. */
+/*
+ * Converted from MAME 0.287 to C.
+ */
 #ifndef PGM2_MPEG_H
 #define PGM2_MPEG_H
 #include <stdint.h>

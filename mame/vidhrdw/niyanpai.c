@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Takahiro Nogi
-/******************************************************************************
-
-    Video Hardware for Nichibutsu Mahjong series.
-
-    Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 2000/12/23 -
-
-******************************************************************************/
+/*
+ * Video Hardware for Nichibutsu Mahjong series.
+ *
+ * Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 2000/12/23 -
+ */
 
 #include "driver.h"
 
@@ -39,10 +37,6 @@ static void niyanpai_vramflip(int vram);
 static void niyanpai_gfxdraw(int vram);
 
 
-/******************************************************************************
-
-
-******************************************************************************/
 READ16_HANDLER( niyanpai_palette_r )
 {
 	return niyanpai_palette[offset];
@@ -83,10 +77,6 @@ WRITE16_HANDLER( niyanpai_palette_w )
 	}
 }
 
-/******************************************************************************
-
-
-******************************************************************************/
 int niyanpai_blitter_r(int vram, int offset)
 {
 	int ret;
@@ -94,8 +84,8 @@ int niyanpai_blitter_r(int vram, int offset)
 
 	switch (offset)
 	{
-		case 0x00:	ret = 0xfe | ((nb19010_busyflag & 0x01) ^ 0x01); break;	// NB19010 Busy Flag
-		case 0x01:	ret = GFXROM[blitter_src_addr[vram]]; break;			// NB19010 GFX-ROM Read
+		case 0x00:	ret = 0xfe | ((nb19010_busyflag & 0x01) ^ 0x01); break;	/* NB19010 Busy Flag */
+		case 0x01:	ret = GFXROM[blitter_src_addr[vram]]; break;			/* NB19010 GFX-ROM Read */
 		default:	ret = 0xff; break;
 	}
 
@@ -143,10 +133,6 @@ void niyanpai_clut_w(int vram, int offset, int data)
 	niyanpai_clut[vram][((niyanpai_clutsel[vram] & 0xff) * 0x10) + (offset & 0x0f)] = data;
 }
 
-/******************************************************************************
-
-
-******************************************************************************/
 static void niyanpai_vramflip(int vram)
 {
 	static int niyanpai_flipscreen_old[VRAM_MAX] = { 0, 0, 0 };
@@ -209,7 +195,7 @@ static void niyanpai_gfxdraw(int vram)
 
 	if (niyanpai_clutmode[vram])
 	{
-		// NB22090 clut256 mode
+		/* NB22090 clut256 mode */
 		blitter_sizex[vram] = GFX[((blitter_src_addr[vram] + 0) & 0x00ffffff)];
 		blitter_sizey[vram] = GFX[((blitter_src_addr[vram] + 1) & 0x00ffffff)];
 	}
@@ -270,24 +256,24 @@ static void niyanpai_gfxdraw(int vram)
 
 			if (blitter_direction_x[vram])
 			{
-				// flip
+				/* flip */
 				color1 = (color & 0x0f) >> 0;
 				color2 = (color & 0xf0) >> 4;
 			}
 			else
 			{
-				// normal
+				/* normal */
 				color1 = (color & 0xf0) >> 4;
 				color2 = (color & 0x0f) >> 0;
 			}
 
 			if (niyanpai_clutmode[vram])
 			{
-				// clut256 mode
+				/* clut256 mode */
 
 				if (niyanpai_clutsel[vram] & 0x80)
 				{
-					// clut256 mode 1st(low)
+					/* clut256 mode 1st(low) */
 					niyanpai_videoworkram[vram][(dy * Machine->drv->screen_width) + dx1] &= 0x00f0;
 					niyanpai_videoworkram[vram][(dy * Machine->drv->screen_width) + dx1] |= color1 & 0x0f;
 					niyanpai_videoworkram[vram][(dy * Machine->drv->screen_width) + dx2] &= 0x00f0;
@@ -297,7 +283,7 @@ static void niyanpai_gfxdraw(int vram)
 				}
 				else
 				{
-					// clut256 mode 2nd(high)
+					/* clut256 mode 2nd(high) */
 					niyanpai_videoworkram[vram][(dy * Machine->drv->screen_width) + dx1] &= 0x000f;
 					niyanpai_videoworkram[vram][(dy * Machine->drv->screen_width) + dx1] |= (color1 & 0x0f) << 4;
 					niyanpai_videoworkram[vram][(dy * Machine->drv->screen_width) + dx2] &= 0x000f;
@@ -310,7 +296,7 @@ static void niyanpai_gfxdraw(int vram)
 			}
 			else
 			{
-				// clut16 mode
+				/* clut16 mode */
 				color1 = niyanpai_clut[vram][(niyanpai_clutsel[vram] * 0x10) + color1];
 				color2 = niyanpai_clut[vram][(niyanpai_clutsel[vram] * 0x10) + color2];
 			}
@@ -335,7 +321,7 @@ static void niyanpai_gfxdraw(int vram)
 
 	if (niyanpai_clutmode[vram])
 	{
-		// NB22090 clut256 mode
+		/* NB22090 clut256 mode */
 		blitter_src_addr[vram] = gfxaddr;
 	}
 
@@ -343,10 +329,6 @@ static void niyanpai_gfxdraw(int vram)
 	timer_set((double)nb19010_busyctr * TIME_IN_NSEC(1650), 0, blitter_timer_callback);
 }
 
-/******************************************************************************
-
-
-******************************************************************************/
 WRITE16_HANDLER( niyanpai_blitter_0_w )	{ niyanpai_blitter_w(0, offset, data); }
 WRITE16_HANDLER( niyanpai_blitter_1_w )	{ niyanpai_blitter_w(1, offset, data); }
 WRITE16_HANDLER( niyanpai_blitter_2_w )	{ niyanpai_blitter_w(2, offset, data); }
@@ -363,10 +345,6 @@ WRITE16_HANDLER( niyanpai_clutsel_0_w )	{ niyanpai_clutsel_w(0, data); }
 WRITE16_HANDLER( niyanpai_clutsel_1_w )	{ niyanpai_clutsel_w(1, data); }
 WRITE16_HANDLER( niyanpai_clutsel_2_w )	{ niyanpai_clutsel_w(2, data); }
 
-/******************************************************************************
-
-
-******************************************************************************/
 VIDEO_START( niyanpai )
 {
 	if ((niyanpai_tmpbitmap[0] = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == 0) return 1;
@@ -392,10 +370,6 @@ VIDEO_START( niyanpai )
 	return 0;
 }
 
-/******************************************************************************
-
-
-******************************************************************************/
 VIDEO_UPDATE( niyanpai )
 {
 	int i;

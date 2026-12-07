@@ -1,24 +1,24 @@
 // license:LGPL-2.1+
 // copyright-holders:Olivier Galibert, Angelo Salese, David Haywood, Tomasz Slanina
 /*
-   Raiden II driver - playability backport
-
-   This is a targeted backport of the later working Raiden II emulation to
-   the classic MAME C driver API.
-
-   Key additions over the old preliminary driver:
-   - V30 program banking
-   - Raiden II COP/protection command simulation
-   - sprite protection/DMA/sort helpers
-   - correct tile banks, CRTC scroll/layer state
-   - correct 4-word sprite format + priority passes
-   - host-independent Raiden II sprite ROM interleave/decryption
-   - Seibu YM2151 + dual OKIM6295 sound path
-   - correct input/system/coin layout and sane DIP defaults
-
-   Source basis: later MAME Raiden II driver/r2crypt and current FBNeo's
-   Raiden II COP implementation, adapted to this old core API.
-*/
+ * Raiden II driver - playability backport
+ *
+ * This is a targeted backport of the later working Raiden II emulation to
+ * the classic MAME C driver API.
+ *
+ * Key additions over the old preliminary driver:
+ * - V30 program banking
+ * - Raiden II COP/protection command simulation
+ * - sprite protection/DMA/sort helpers
+ * - correct tile banks, CRTC scroll/layer state
+ * - correct 4-word sprite format + priority passes
+ * - host-independent Raiden II sprite ROM interleave/decryption
+ * - Seibu YM2151 + dual OKIM6295 sound path
+ * - correct input/system/coin layout and sane DIP defaults
+ *
+ * Source basis: later MAME Raiden II driver/r2crypt and current FBNeo's
+ * Raiden II COP implementation, adapted to this old core API.
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -46,8 +46,10 @@ static UINT8 r2_scroll[12];
 static UINT16 r2_layer_enable;
 static UINT16 r2_prg_bank;
 static int r2_is_raidendx;
-/* The old memory system uses REGION_CPU1[0..1ffff] as writable RAM.
-   Preserve both switchable ROM pages before the first CPU/reset runs. */
+/*
+ * The old memory system uses REGION_CPU1[0..1ffff] as writable RAM.
+ * Preserve both switchable ROM pages before the first CPU/reset runs.
+ */
 static UINT8 *r2_bank_rom;
 
 static unsigned r2_video_enable(void)
@@ -444,8 +446,10 @@ static void r2_cop_sort_trigger(UINT16 count)
 	UINT16 a, b;
 	UINT32 ka, kb;
 	if (r2_cop_sort_param != 1 && r2_cop_sort_param != 2) return;
-	/* Stable insertion: equal depth entries must retain upload order,
-	   as in FBNeo's stable merge. No STL, allocation or host-endian casts. */
+	/*
+	 * Stable insertion: equal depth entries must retain upload order,
+	 * as in FBNeo's stable merge. No STL, allocation or host-endian casts.
+	 */
 	for (i = 1; i < count; ++i)
 	{
 		a = r2_mem_r16(r2_cop_sort_lookup + i * 2);
@@ -734,8 +738,10 @@ static UINT32 r2_partial_carry_sum32(UINT32 add1, UINT32 add2, UINT32 carry_mask
 
 static UINT32 r2_yrot(UINT32 v, int r)
 {
-	/* Rotation table includes zero; shifting by 32 is undefined in C and
-	   does not have portable Xenon/compiler semantics. */
+	/*
+	 * Rotation table includes zero; shifting by 32 is undefined in C and
+	 * does not have portable Xenon/compiler semantics.
+	 */
 	r &= 31;
 	return r ? (v << r) | (v >> (32 - r)) : v;
 }
@@ -788,7 +794,8 @@ static void r2_write32le_buf(UINT8 *p, UINT32 v)
 	p[3] = (UINT8)(v >> 24);
 }
 
-/* Carry propagation terminates at every zero bit of carry_mask.  This
+/**
+ * Carry propagation terminates at every zero bit of carry_mask.  This
  * parallel form is exactly the bit-serial operation above, including its
  * final bit-31 wrap XOR. The fixed Raiden II mask has only short carry runs.
  */
@@ -811,8 +818,10 @@ static UINT32 r2_partial_carry_fast(UINT32 a, UINT32 b, UINT32 mask)
 
 static int r2play_prepare_and_decrypt_sprites(UINT8 *rom)
 {
-	/* Five KiB of load-time stack tables replaces per-word bit-walking.
-	 * No persistent cache and no extra copy of the 8 MiB sprite region. */
+	/*
+	 * Five KiB of load-time stack tables replaces per-word bit-walking.
+	 * No persistent cache and no extra copy of the 8 MiB sprite region.
+	 */
 	UINT32 swap32[4][256];
 	UINT16 swap16[2][256];
 	UINT16 gm[16];
@@ -941,10 +950,6 @@ static int zeroteam_prepare_and_decrypt_sprites(UINT8 *rom)
 	return 0;
 }
 
-/* -----------------------------------------------------------------------
- * Video
- * ----------------------------------------------------------------------- */
-
 static UINT16 r2_spr_word(const UINT8 *p)
 {
 	return (UINT16)(p[0] | ((UINT16)p[1] << 8));
@@ -956,17 +961,18 @@ static void r2_draw_one_sprite(mame_bitmap *bitmap, const rectangle *cliprect,
 	/* Avoid general drawgfx setup for invisible wraparound copies. */
 	if (sx > cliprect->max_x || sy > cliprect->max_y ||
 	    sx + 15 < cliprect->min_x || sy + 15 < cliprect->min_y) return;
-/*		
-#if RAIDEN2_DEBUG
-	if(sx<=cliprect->max_x && sy<=cliprect->max_y && sx+16>cliprect->min_x && sy+16>cliprect->min_y &&
-	   Machine->gfx[2]->pen_usage && (Machine->gfx[2]->pen_usage[tile&0xffff]&~(1U<<15))) r2_trace.tiles[4]++;
-#endif
-*/
+/*
+ * #if RAIDEN2_DEBUG
+ *     if(sx<=cliprect->max_x && sy<=cliprect->max_y && sx+16>cliprect->min_x && sy+16>cliprect->min_y &&
+ *        Machine->gfx[2]->pen_usage && (Machine->gfx[2]->pen_usage[tile&0xffff]&~(1U<<15))) r2_trace.tiles[4]++;
+ * #endif
+ */
 	drawgfx(bitmap, Machine->gfx[2], tile & 0xffff, color & 0x3f,
 	        flipx, flipy, sx, sy, cliprect, TRANSPARENCY_PEN, 15);
 }
 
-/* Four stable priority lists, rebuilt once per VIDEO_UPDATE from the latch.
+/*
+ * Four stable priority lists, rebuilt once per VIDEO_UPDATE from the latch.
  * The old walker inspected all 512 descriptors on each of four passes.
  * 1,032 bytes of scratch state replaces the repeated scans; no allocation.
  */
@@ -991,7 +997,8 @@ static void r2_prepare_sprite_lists(void)
 	}
 }
 
-/* A multi-tile object spans at most 128 pixels on a 512-pixel torus.
+/**
+ * A multi-tile object spans at most 128 pixels on a 512-pixel torus.
  * Reject it only if neither the original nor wrapped extent can be visible.
  */
 static int r2_sprite_axis_visible(int position, int length, int lo, int hi)
@@ -1003,17 +1010,21 @@ static int r2_sprite_axis_visible(int position, int length, int lo, int hi)
 
 static void r2play_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int priority)
 {
-	/* The SEI25x reads the snapshot latched by the write to 0x68e, not
+	/*
+	 * The SEI25x reads the snapshot latched by the write to 0x68e, not
 	 * the CPU's work list. Live RAM can contain a new code/size but the
-	 * previous sprite's coordinates while the COP builds the next list. */
+	 * previous sprite's coordinates while the COP builds the next list.
+	 */
 	const UINT8 *base = buffered_spriteram;
 	UINT16 index;
 
 	if (!base || spriteram_size < 8 || !Machine->gfx[2]) return;
 	if (r2_video_enable() & 0x10) return;
 
-	/* COP channel 0x14 is tilemap DMA, not a sprite-list length register.
-	 * Walk the complete latched sprite RAM, as on the later MAME driver. */
+	/*
+	 * COP channel 0x14 is tilemap DMA, not a sprite-list length register.
+	 * Walk the complete latched sprite RAM, as on the later MAME driver.
+	 */
 	index = r2_sprite_head[priority];
 
 	while (index != 0xffff)
@@ -1032,10 +1043,12 @@ static void r2play_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, 
 		int xstep = 16, ystep = 16;
 		int xt, yt;
 
-		/* Code zero marks an empty/control entry (including the sprite-RAM
+		/*
+		 * Code zero marks an empty/control entry (including the sprite-RAM
 		 * header), not drawable tile zero. Match MAME's SEI25x sprite device
 		 * and reject the whole entry before expanding its size fields. Drawing
-		 * it can leave a block at (0,0), the lower-left corner after ROT270. */
+		 * it can leave a block at (0,0), the lower-left corner after ROT270.
+		 */
 		if (tile_number != 0 && pri == priority &&
 		    r2_sprite_axis_visible(sx, xtlim * 16, cliprect->min_x, cliprect->max_x) &&
 		    r2_sprite_axis_visible(sy, ytlim * 16, cliprect->min_y, cliprect->max_y))
@@ -1128,8 +1141,10 @@ static void r2play_get_text_tile_info(int tile_index)
 
 VIDEO_START(r2play)
 {
-	/* Generic video allocates/registers the 4 KiB snapshot for save states.
-	 * Do not display uninitialised data before the first hardware latch. */
+	/*
+	 * Generic video allocates/registers the 4 KiB snapshot for save states.
+	 * Do not display uninitialised data before the first hardware latch.
+	 */
 	memset(buffered_spriteram, 0, spriteram_size);
 	r2play_text_layer       = tilemap_create(r2play_get_text_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 64, 32);
 	r2play_background_layer = tilemap_create(r2play_get_back_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 32, 32);
@@ -1149,11 +1164,11 @@ static const int *r2_cur_spri = r2_default_spri;
 VIDEO_UPDATE(r2play)
 {
 	int sx, sy;
-/*	
-#if RAIDEN2_DEBUG
-	r2_trace.tiles[4]=0;
-#endif
-*/
+/*
+ * #if RAIDEN2_DEBUG
+ *     r2_trace.tiles[4]=0;
+ * #endif
+ */
 	fillbitmap(bitmap, get_black_pen(), cliprect);
 
 	sx = r2_scroll[0] | (r2_scroll[1] << 8); sy = r2_scroll[2] | (r2_scroll[3] << 8);
@@ -1177,10 +1192,6 @@ VIDEO_UPDATE(r2play)
 	if (r2_cur_spri[4] >= 0) r2play_draw_sprites(bitmap, cliprect, r2_cur_spri[4]);
 }
 
-/* -----------------------------------------------------------------------
- * Main CPU memory
- * ----------------------------------------------------------------------- */
-
 static READ8_HANDLER(r2_openbus_r) { return 0xff; }
 
 static READ8_HANDLER(r2_inputs_r)
@@ -1196,9 +1207,11 @@ static READ8_HANDLER(r2_inputs_r)
 	return value;
 }
 
-/* Raiden II spreads eight Seibu registers across 32 V30 byte addresses.
-   Modern MAME divides its WORD offset by two; our BYTE offset must divide
-   by four. Keep the generic Seibu handler unchanged for other games. */
+/**
+ * Raiden II spreads eight Seibu registers across 32 V30 byte addresses.
+ * Modern MAME divides its WORD offset by two; our BYTE offset must divide
+ * by four. Keep the generic Seibu handler unchanged for other games.
+ */
 static READ8_HANDLER(r2_sound_main_r)
 {
  UINT16 word = seibu_main_word_r((offset >> 2) & 7, 0);
@@ -1235,8 +1248,10 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( r2play_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x00000, 0x003ff) AM_WRITE(MWA8_RAM)
-	/* Specific register must precede the overlapping COP range: the old
-	 * memory-map builder gives the first matching entry precedence. */
+	/*
+	 * Specific register must precede the overlapping COP range: the old
+	 * memory-map builder gives the first matching entry precedence.
+	 */
 	AM_RANGE(0x0068e, 0x0068f) AM_WRITE(buffer_spriteram_w)
 	AM_RANGE(0x00400, 0x006ff) AM_WRITE(r2_cop_w)
 	AM_RANGE(0x00700, 0x0071f) AM_WRITE(r2_sound_main_w)
@@ -1252,10 +1267,6 @@ static ADDRESS_MAP_START( r2play_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x1f000, 0x1ffff) AM_WRITE(paletteram_xBBBBBGGGGGRRRRR_le_w) AM_BASE(&paletteram)
 	AM_RANGE(0x20000, 0xfffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
-
-/* -----------------------------------------------------------------------
- * Sound CPU: YM2151 + dual OKIM6295
- * ----------------------------------------------------------------------- */
 
 static READ8_HANDLER(r2_sound_z80_r)
 {
@@ -1309,10 +1320,6 @@ static struct YM2151interface r2play_ym2151_interface =
 	seibu_ym2151_irqhandler
 };
 
-
-/* -----------------------------------------------------------------------
- * Inputs
- * ----------------------------------------------------------------------- */
 
 INPUT_PORTS_START( raiden2 )
 	PORT_START /* P1 low byte */
@@ -1719,10 +1726,6 @@ INPUT_PORTS_START( zerotm2k )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED )
 INPUT_PORTS_END
 
-/* -----------------------------------------------------------------------
- * Graphics decode
- * ----------------------------------------------------------------------- */
-
 static const gfx_layout r2play_charlayout =
 {
 	8,8,4096,4,
@@ -1775,10 +1778,6 @@ static const gfx_decode r2dx_gfxdecodeinfo[] =
 	{ -1 }
 };
 
-/* -----------------------------------------------------------------------
- * Machine
- * ----------------------------------------------------------------------- */
-
 static INTERRUPT_GEN( r2play_interrupt )
 {
 	cpunum_set_input_line_and_vector(cpu_getactivecpu(), 0, HOLD_LINE, 0xc0/4);
@@ -1802,8 +1801,10 @@ static MACHINE_RESET(raiden2)
 	if (buffered_spriteram)
 		memset(buffered_spriteram, 0, spriteram_size);
 
-	/* Working later driver starts on entries 2/3.  Use BANK3/BANK4 so the
-	   sound CPU can keep BANK1 for the Seibu sound ROM. */
+	/*
+	 * Working later driver starts on entries 2/3.  Use BANK3/BANK4 so the
+	 * sound CPU can keep BANK1 for the Seibu sound ROM.
+	 */
 	if (r2_bank_rom)
 		r2_main_bankswitch(0);
 }
@@ -1874,9 +1875,7 @@ static MACHINE_DRIVER_START( raidendx )
 	MDRV_MACHINE_RESET(raidendx)
 MACHINE_DRIVER_END
 
-/* -----------------------------------------------------------------------
- * New Zero Team (V33 SYSTEM TYPE_B hardware with SEI333 / COPX-D3)
- * ----------------------------------------------------------------------- */
+/* New Zero Team (V33 SYSTEM TYPE_B hardware with SEI333 / COPX-D3) */
 
 static UINT8 *nzt_tile_ram;
 static UINT8 *nzt_pal_ram;
@@ -2432,35 +2431,31 @@ MACHINE_DRIVER_END
 
 #define construct_r2play construct_raiden2
 
-/* -----------------------------------------------------------------------
- * ROMs
- * ----------------------------------------------------------------------- */
- 
 /* ROM LOADING */
 
-/* Raiden II  Seibu Kaihatsu 1993
-
-YM2151   OKI M6295 VOI2  Z8400A
-         OKI M6295 VOI1  SND       2018
-                  5816-15          6116
-   YM3012         5816-15
-                  5816-15
-                  5816-15
-          SIE150       SEI252
-
-             OBJ1 OBJ2            34256-20
-             OBJ3 OBJ4            34256-20
-                                  34256-20
-    SEI360                        34256-20
-                  PRG0
-                  PRG1
-          32MHz
- SEI0200     7C185-35          SEI1000
-             7C185-35
-
-  BG1   BG2    7   COPX-D2      NEC V30
-
-*/
+/*
+ * Raiden II  Seibu Kaihatsu 1993
+ *
+ * YM2151   OKI M6295 VOI2  Z8400A
+ *          OKI M6295 VOI1  SND       2018
+ *                   5816-15          6116
+ *    YM3012         5816-15
+ *                   5816-15
+ *                   5816-15
+ *           SIE150       SEI252
+ *
+ *              OBJ1 OBJ2            34256-20
+ *              OBJ3 OBJ4            34256-20
+ *                                   34256-20
+ *     SEI360                        34256-20
+ *                   PRG0
+ *                   PRG1
+ *           32MHz
+ *  SEI0200     7C185-35          SEI1000
+ *              7C185-35
+ *
+ *   BG1   BG2    7   COPX-D2      NEC V30
+ */
 
 ROM_START( raiden2 )
 	ROM_REGION(0x200000, REGION_CPU1, 0)
@@ -2474,7 +2469,7 @@ ROM_START( raiden2 )
 	ROM_CONTINUE(   0x10000, 0x08000)
 	ROM_COPY(REGION_CPU2, 0x00000, 0x18000, 0x08000)
 	
-	// Common Raiden II soldered mask ROMs below
+	/* Common Raiden II soldered mask ROMs below */
     ROM_REGION( 0x40000, REGION_USER1, 0 )   /* COPX */
 	ROM_LOAD( "copx-d2.u0313", 0x00000, 0x40000, CRC(a6732ff9) SHA1(c4856ec77869d9098da24b1bb3d7d58bb74b4cda) )
 
@@ -2509,7 +2504,7 @@ ROM_END
 
 ROM_START( raiden2hk )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v30 main cpu */
-	ROM_LOAD16_BYTE("prg0.u0211",   0x000000, 0x80000, CRC(09475ec4) SHA1(05027f2d8f9e11fcbd485659eda68ada286dae32) ) // rom1
+	ROM_LOAD16_BYTE("prg0.u0211",   0x000000, 0x80000, CRC(09475ec4) SHA1(05027f2d8f9e11fcbd485659eda68ada286dae32) ) /* rom1 */
 	ROM_RELOAD(0x100000, 0x80000)
 	ROM_LOAD16_BYTE("rom2e.u0212",  0x000001, 0x80000, CRC(458d619c) SHA1(842bf0eeb5d192a6b188f4560793db8dad697683) )
 	ROM_RELOAD(0x100001, 0x80000)
@@ -2548,7 +2543,7 @@ ROM_END
 
 ROM_START( raiden2j )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v30 main cpu */
-	ROM_LOAD16_BYTE("prg0.u0211",   0x000000, 0x80000, CRC(09475ec4) SHA1(05027f2d8f9e11fcbd485659eda68ada286dae32) ) // rom1
+	ROM_LOAD16_BYTE("prg0.u0211",   0x000000, 0x80000, CRC(09475ec4) SHA1(05027f2d8f9e11fcbd485659eda68ada286dae32) ) /* rom1 */
 	ROM_RELOAD(0x100000, 0x80000)
 	ROM_LOAD16_BYTE("rom2j.u0212",  0x000001, 0x80000, CRC(e4e4fb4c) SHA1(7ccf33fe9a1cddf0c7e80d7ed66d615a828b3bb9) )
 	ROM_RELOAD(0x100001, 0x80000)
@@ -2702,7 +2697,7 @@ ROM_START( raiden2ea )
 	ROM_LOAD( "jj4b01__mmipal16l8bcn.u0341", 0x200, 0x117, CRC(20931f21) SHA1(95ce9cfbfb280dfc6a326e378684eff3c6f54701) )
 ROM_END
 
-ROM_START( raiden2eu ) // same as raiden2ea, different region
+ROM_START( raiden2eu ) /* same as raiden2ea, different region */
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v30 main cpu */
 	ROM_LOAD16_BYTE("seibu_1.u0211",  0x000000, 0x80000, CRC(d7041be4) SHA1(3cf97132fba6f7b00c9059265f4e9f0bf1505b71) )
 	ROM_RELOAD(0x100000, 0x80000)
@@ -2741,7 +2736,7 @@ ROM_START( raiden2eu ) // same as raiden2ea, different region
 	ROM_LOAD( "jj4b01__mmipal16l8bcn.u0341", 0x200, 0x117, CRC(20931f21) SHA1(95ce9cfbfb280dfc6a326e378684eff3c6f54701) )
 ROM_END
 
-ROM_START( raiden2eua ) // sort of a mixture of raiden2e easy set with voice rom of raiden2ea and 2f and a unique sound rom
+ROM_START( raiden2eua ) /* sort of a mixture of raiden2e easy set with voice rom of raiden2ea and 2f and a unique sound rom */
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v30 main cpu */
 	ROM_LOAD32_BYTE("seibu__1.27c020j.u1210",   0x000000, 0x40000, CRC(ED1514E3) SHA1(296125BFE3C4F3033F7AA319DD8554BC978C4A00) )
 	ROM_RELOAD(0x100000, 0x40000)
@@ -2784,7 +2779,7 @@ ROM_START( raiden2eua ) // sort of a mixture of raiden2e easy set with voice rom
 	ROM_LOAD( "jj4b01__mmipal16l8bcn.u0341", 0x200, 0x117, CRC(20931f21) SHA1(95ce9cfbfb280dfc6a326e378684eff3c6f54701) )
 ROM_END
 
-ROM_START( raiden2eg ) // this is the same code revision as raiden2eua but a german region
+ROM_START( raiden2eg ) /* this is the same code revision as raiden2eua but a german region */
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v30 main cpu */
 	ROM_LOAD32_BYTE("raiden_2_1.u1210",   0x000000, 0x40000, CRC(ed1514e3) SHA1(296125bfe3c4f3033f7aa319dd8554bc978c4a00) )
 	ROM_RELOAD(0x100000, 0x40000)
@@ -2905,7 +2900,7 @@ ROM_START( raiden2u )
 	ROM_LOAD( "jj4b01__mmipal16l8bcn.u0341", 0x200, 0x117, CRC(20931f21) SHA1(95ce9cfbfb280dfc6a326e378684eff3c6f54701) )
 ROM_END
 
-ROM_START( raiden2dx ) // this set is very weird, it's Raiden II on a Raiden DX board, I'm assuming for now that it uses Raiden DX graphics, but could be wrong.
+ROM_START( raiden2dx ) /* this set is very weird, it's Raiden II on a Raiden DX board, I'm assuming for now that it uses Raiden DX graphics, but could be wrong. */
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v30 main cpu */
 	ROM_LOAD32_BYTE("u1210.bin", 0x000000, 0x80000, CRC(413241e0) SHA1(50fa501db91412baea474a8faf8ad483f3a119c7) )
 	ROM_LOAD32_BYTE("prg1_u1211.bin", 0x000001, 0x80000, CRC(93491f56) SHA1(2239980fb7267906e4c3985703c2dc2932b23705) )
@@ -2921,7 +2916,7 @@ ROM_START( raiden2dx ) // this set is very weird, it's Raiden II on a Raiden DX 
 	ROM_COPY( REGION_CPU2, 0, 0x018000, 0x08000 )
 
 	ROM_REGION( 0x020000, REGION_GFX1, 0 ) /* chars */
-	//ROM_LOAD( "fx0_u0724.bin",    0x000000,   0x020000,   CRC(ded3c718) SHA1(c722ec45cd1b2dab23aac14e9113e0e9697830d3) ) // bad dump
+	/* ROM_LOAD( "fx0_u0724.bin",    0x000000,   0x020000,   CRC(ded3c718) SHA1(c722ec45cd1b2dab23aac14e9113e0e9697830d3) ) // bad dump */
 	ROM_LOAD( "7_u0724.bin", 0x000000, 0x020000, CRC(c9ec9469) SHA1(a29f480a1bee073be7a177096ef58e1887a5af24) ) /* PCB silkscreened FX0 */
 
 	ROM_REGION( 0x400000, REGION_GFX2, 0 ) /* background gfx */
@@ -2978,7 +2973,7 @@ ROM_END
 
 ROM_START( raidendxa1 )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v30 main cpu */
-	ROM_LOAD32_BYTE("dx_1h.4n",   0x000000, 0x80000, BAD_DUMP CRC(7624c36b) SHA1(84c17f2988031210d06536710e1eac558f4290a1) ) // bad
+	ROM_LOAD32_BYTE("dx_1h.4n",   0x000000, 0x80000, BAD_DUMP CRC(7624c36b) SHA1(84c17f2988031210d06536710e1eac558f4290a1) ) /* bad */
 	ROM_LOAD32_BYTE("dx_2h.4p",   0x000001, 0x80000, CRC(4940fdf3) SHA1(c87e307ed7191802583bee443c7c8e4f4e33db25) )
 	ROM_LOAD32_BYTE("dx_3h.6n",   0x000002, 0x80000, CRC(6c495bcf) SHA1(fb6153ecc443dabc829dda6f8d11234ad48de88a) )
 	ROM_LOAD32_BYTE("dx_4h.6k",   0x000003, 0x80000, CRC(9ed6335f) SHA1(66975204b120915f23258a431e19dbc017afd912) )
@@ -3228,7 +3223,7 @@ ROM_START( raidendxch )
 	ROM_LOAD32_BYTE("rdxc_3.u129",  0x000002, 0x80000, CRC(50f0a6aa) SHA1(68579f8e73fe06b458368ac9cac0b33370cf3b4e))
 	ROM_LOAD32_BYTE("rdxc_4.u1212", 0x000003, 0x80000, CRC(00071e70) SHA1(8a03ea0e650936e48cdd21ff84132742649920fe) )
 
-	// no other roms present with this set, so the ones below could be wrong
+	/* no other roms present with this set, so the ones below could be wrong */
 	ROM_REGION( 0x40000, REGION_USER1, 0 )   /* COPX */
 	ROM_LOAD( "copx-d2.u0313",   0x00000, 0x40000, CRC(a6732ff9) SHA1(c4856ec77869d9098da24b1bb3d7d58bb74b4cda) ) /* Shared with original Raiden 2 */
 
@@ -3270,7 +3265,7 @@ ROM_START( zeroteam )
 	ROM_LOAD( "copx-d2.u0313.6n", 0x00000, 0x40000, CRC(a6732ff9) SHA1(c4856ec77869d9098da24b1bb3d7d58bb74b4cda) )
 
 	ROM_REGION( 0x20000, REGION_CPU2, 0 ) /* 64k code for sound Z80 */
-	ROM_LOAD( "seibu__5.u1110.5b",  0x000000, 0x10000, CRC(7ec1fbc3) SHA1(48299d6530f641b18764cc49e283c347d0918a47) ) // 5.5c
+	ROM_LOAD( "seibu__5.u1110.5b",  0x000000, 0x10000, CRC(7ec1fbc3) SHA1(48299d6530f641b18764cc49e283c347d0918a47) ) /* 5.5c */
 
 	ROM_REGION( 0x020000, REGION_GFX1, ROMREGION_DISPOSE ) /* chars */
 	ROM_LOAD16_BYTE( "seibu__7.u072.5s",	0x000000,	0x010000,	CRC(9f6aa0f0) SHA1(1caad7092c07723d12a07aa363ae2aa69cb6be0d) )
@@ -3285,7 +3280,7 @@ ROM_START( zeroteam )
 	ROM_LOAD32_WORD( "musha_obj-2.u082.5f",  0x000002, 0x200000, CRC(cb61c19d) SHA1(151a2ce9c32f3321a974819e9b165dddc31c8153) )
 
 	ROM_REGION( 0x100000, REGION_SOUND1, 0 )	/* ADPCM samples */
-	ROM_LOAD( "seibu__6.u105.4a", 0x00000, 0x40000,  CRC(48be32b1) SHA1(969d2191a3c46871ee8bf93088b3cecce3eccf0c) ) // 6.4a
+	ROM_LOAD( "seibu__6.u105.4a", 0x00000, 0x40000,  CRC(48be32b1) SHA1(969d2191a3c46871ee8bf93088b3cecce3eccf0c) ) /* 6.4a */
 ROM_END
 
 ROM_START( zeroteama )
@@ -3314,7 +3309,7 @@ ROM_START( zeroteama )
 	ROM_LOAD32_WORD( "musha_obj-2.u082.5f",  0x000002, 0x200000, CRC(cb61c19d) SHA1(151a2ce9c32f3321a974819e9b165dddc31c8153) )
 
 	ROM_REGION( 0x100000, REGION_SOUND1, 0 )	/* ADPCM samples */
-	ROM_LOAD( "6.u105.4a", 0x00000, 0x40000,  CRC(48be32b1) SHA1(969d2191a3c46871ee8bf93088b3cecce3eccf0c) ) // 6.bin
+	ROM_LOAD( "6.u105.4a", 0x00000, 0x40000,  CRC(48be32b1) SHA1(969d2191a3c46871ee8bf93088b3cecce3eccf0c) ) /* 6.bin */
 ROM_END
 
 /* set contained only program roms, was marked as 'non-encrytped' but program isn't encrypted anyway?! */
@@ -3329,7 +3324,7 @@ ROM_START( zeroteamb )
 	ROM_LOAD( "copx-d2.u0313.6n", 0x00000, 0x40000, CRC(a6732ff9) SHA1(c4856ec77869d9098da24b1bb3d7d58bb74b4cda) )
 
 	ROM_REGION( 0x20000, REGION_CPU2, 0 ) /* 64k code for sound Z80 */
-	ROM_LOAD( "5.u1110.5b",  0x000000, 0x10000, CRC(7ec1fbc3) SHA1(48299d6530f641b18764cc49e283c347d0918a47) ) // 5.5c
+	ROM_LOAD( "5.u1110.5b",  0x000000, 0x10000, CRC(7ec1fbc3) SHA1(48299d6530f641b18764cc49e283c347d0918a47) ) /* 5.5c */
 
 	ROM_REGION( 0x020000, REGION_GFX1, ROMREGION_DISPOSE ) /* chars */
 	ROM_LOAD16_BYTE( "7.u072.5s",	0x000000,	0x010000,	CRC(9f6aa0f0) SHA1(1caad7092c07723d12a07aa363ae2aa69cb6be0d) )
@@ -3344,7 +3339,7 @@ ROM_START( zeroteamb )
 	ROM_LOAD32_WORD( "musha_obj-2.u082.5f",  0x000002, 0x200000, CRC(cb61c19d) SHA1(151a2ce9c32f3321a974819e9b165dddc31c8153) )
 
 	ROM_REGION( 0x100000, REGION_SOUND1, 0 )	/* ADPCM samples */
-	ROM_LOAD( "6.u105.4a", 0x00000, 0x40000,  CRC(48be32b1) SHA1(969d2191a3c46871ee8bf93088b3cecce3eccf0c) ) // 6.4a
+	ROM_LOAD( "6.u105.4a", 0x00000, 0x40000,  CRC(48be32b1) SHA1(969d2191a3c46871ee8bf93088b3cecce3eccf0c) ) /* 6.4a */
 ROM_END
 
 ROM_START( nzeroteam )

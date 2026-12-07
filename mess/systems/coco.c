@@ -1,16 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, Mathis Rosenhauer, Tim Lindner
-/***************************************************************************
-
-	coco.c
-
-	TRS-80 Radio Shack Color Computer Family
-
-	Mathis Rosenhauer (original driver)
-	Nate Woods (current maintainer)
-	Tim Lindner (VHD and other work)
-
-***************************************************************************/
+/*
+ * TRS-80 Radio Shack Color Computer Family
+ *
+ * Mathis Rosenhauer (original driver)
+ * Nate Woods (current maintainer)
+ * Tim Lindner (VHD and other work)
+ */
 
 #include "driver.h"
 #include "inputx.h"
@@ -49,7 +45,8 @@ ADDRESS_MAP_END
 
 
 
-/* Note that the CoCo 3 doesn't use the SAM VDG mode registers
+/*
+ * Note that the CoCo 3 doesn't use the SAM VDG mode registers
  *
  * Also, there might be other SAM registers that are ignored in the CoCo 3;
  * I am not sure which ones are...
@@ -95,53 +92,52 @@ static ADDRESS_MAP_START( d64_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-/* 
-	The Dragon Alpha was a prototype in development when Dragon Data went bust, 
-	it is basically an enhanced Dragon 64, with built in modem, disk system, and 
-	graphical boot rom.
-
-	It has the following extra hardware :-
-	A third 6821 PIA mapped between FF24 and FF27
-		An AY-8912, connected to the PIA.
-		
-	Port A of the PIA is connected as follows :-
-	
-		b0	BDIR of AY8912
-		b1	BC1 of AY8912
-		b2 	Rom select, High= boot rom, low=BASIC rom
-		b3..7 not used.
-		
-	Port B
-		b0..7 connected to D0..7 of the AY8912.
-		
-	CB1 DRQ of WD2797.
-
-	/irqa
-	/irqb	both connected to 6809 FIRQ.
-		
-	
-	The analog outputs of the AY-8912 are connected to the standard sound multiplexer.
-	The AY8912 output port is used as follows :-
-	
-		b0..b3	/DS0../DS3 for the drive interface (through an inverter first).
-		b4		/motor for the drive interface (through an inverter first).
-		b5..b7	not used as far as I can tell.
-	
-	A 6850 for the modem.
-	
-	A WD2797, used as an internal disk interface, this is however connected in a slightly strange
-	way that I am yet to completely determine.
-	19/10/2004, WD2797 is mapped between FF2C and FF2F, however the order of the registers is
-	reversed so the command Register is at the highest address instead of the lowest. The Data 
-	request pin is connected to CB1(pin 18) of PIA2, to cause an firq, the INTRQ, is connected via
-	an inverter to the 6809's NMI.
-	
-	All these are as yet un-emulated.
-
-	29-Oct-2004, AY-8912 is now emulated.
-	30-Oct-2004, Internal disk interface now emulated, Normal DragonDos rom replaced with a re-assembled
-				version, that talks to the alpha hardware (verified on a clone of the real machine). 
-*/
+/*
+ * The Dragon Alpha was a prototype in development when Dragon Data went bust,
+ * it is basically an enhanced Dragon 64, with built in modem, disk system, and
+ * graphical boot rom.
+ *
+ * It has the following extra hardware :-
+ * A third 6821 PIA mapped between FF24 and FF27
+ *     An AY-8912, connected to the PIA.
+ *
+ * Port A of the PIA is connected as follows :-
+ *
+ *     b0  BDIR of AY8912
+ *     b1  BC1 of AY8912
+ *     b2  Rom select, High= boot rom, low=BASIC rom
+ *     b3..7 not used.
+ *
+ * Port B
+ *     b0..7 connected to D0..7 of the AY8912.
+ *
+ * CB1 DRQ of WD2797.
+ *
+ * /irqa
+ * /irqb   both connected to 6809 FIRQ.
+ *
+ * The analog outputs of the AY-8912 are connected to the standard sound multiplexer.
+ * The AY8912 output port is used as follows :-
+ *
+ *     b0..b3  /DS0../DS3 for the drive interface (through an inverter first).
+ *     b4      /motor for the drive interface (through an inverter first).
+ *     b5..b7  not used as far as I can tell.
+ *
+ * A 6850 for the modem.
+ *
+ * A WD2797, used as an internal disk interface, this is however connected in a slightly strange
+ * way that I am yet to completely determine.
+ * 19/10/2004, WD2797 is mapped between FF2C and FF2F, however the order of the registers is
+ * reversed so the command Register is at the highest address instead of the lowest. The Data
+ * request pin is connected to CB1(pin 18) of PIA2, to cause an firq, the INTRQ, is connected via
+ * an inverter to the 6809's NMI.
+ *
+ * All these are as yet un-emulated.
+ *
+ * 29-Oct-2004, AY-8912 is now emulated.
+ * 30-Oct-2004, Internal disk interface now emulated, Normal DragonDos rom replaced with a re-assembled
+ *             version, that talks to the alpha hardware (verified on a clone of the real machine).
+ */
 
 
 static ADDRESS_MAP_START( dgnalpha_map, ADDRESS_SPACE_PROGRAM, 8 )
@@ -192,16 +188,17 @@ INPUT_PORTS_END
 
 
 
-/* Dragon keyboard
-
-	   PB0 PB1 PB2 PB3 PB4 PB5 PB6 PB7
-  PA6: Ent Clr Brk N/c N/c N/c N/c Shift
-  PA5: X   Y   Z   Up  Dwn Lft Rgt Space
-  PA4: P   Q   R   S   T   U   V   W
-  PA3: H   I   J   K   L   M   N   O
-  PA2: @   A   B   C   D   E   F   G
-  PA1: 8   9   :   ;   ,   -   .   /
-  PA0: 0   1   2   3   4   5   6   7
+/*
+ * Dragon keyboard
+ *
+ *      PB0 PB1 PB2 PB3 PB4 PB5 PB6 PB7
+ * PA6: Ent Clr Brk N/c N/c N/c N/c Shift
+ * PA5: X   Y   Z   Up  Dwn Lft Rgt Space
+ * PA4: P   Q   R   S   T   U   V   W
+ * PA3: H   I   J   K   L   M   N   O
+ * PA2: @   A   B   C   D   E   F   G
+ * PA1: 8   9   :   ;   ,   -   .   /
+ * PA0: 0   1   2   3   4   5   6   7
  */
 INPUT_PORTS_START( dragon32 )
 	PORT_START /* KEY ROW 0 */
@@ -278,16 +275,17 @@ INPUT_PORTS_START( dragon32 )
 
 INPUT_PORTS_END
 
-/* CoCo keyboard
-
-	   PB0 PB1 PB2 PB3 PB4 PB5 PB6 PB7
-  PA6: Ent Clr Brk N/c N/c N/c N/c Shift
-  PA5: 8   9   :   ;   ,   -   .   /
-  PA4: 0   1   2   3   4   5   6   7
-  PA3: X   Y   Z   Up  Dwn Lft Rgt Space
-  PA2: P   Q   R   S   T   U   V   W
-  PA1: H   I   J   K   L   M   N   O
-  PA0: @   A   B   C   D   E   F   G
+/*
+ * CoCo keyboard
+ *
+ *      PB0 PB1 PB2 PB3 PB4 PB5 PB6 PB7
+ * PA6: Ent Clr Brk N/c N/c N/c N/c Shift
+ * PA5: 8   9   :   ;   ,   -   .   /
+ * PA4: 0   1   2   3   4   5   6   7
+ * PA3: X   Y   Z   Up  Dwn Lft Rgt Space
+ * PA2: P   Q   R   S   T   U   V   W
+ * PA1: H   I   J   K   L   M   N   O
+ * PA0: @   A   B   C   D   E   F   G
  */
 INPUT_PORTS_START( coco )
 	PORT_START /* KEY ROW 0 */
@@ -368,16 +366,17 @@ INPUT_PORTS_START( coco )
 	PORT_CONFSETTING(    0x01, "Cloud-9" )
 INPUT_PORTS_END
 
-/* CoCo 3 keyboard
-
-	   PB0 PB1 PB2 PB3 PB4 PB5 PB6 PB7
-  PA6: Ent Clr Brk Alt Ctr F1  F2 Shift
-  PA5: 8   9   :   ;   ,   -   .   /
-  PA4: 0   1   2   3   4   5   6   7
-  PA3: X   Y   Z   Up  Dwn Lft Rgt Space
-  PA2: P   Q   R   S   T   U   V   W
-  PA1: H   I   J   K   L   M   N   O
-  PA0: @   A   B   C   D   E   F   G
+/*
+ * CoCo 3 keyboard
+ *
+ *      PB0 PB1 PB2 PB3 PB4 PB5 PB6 PB7
+ * PA6: Ent Clr Brk Alt Ctr F1  F2 Shift
+ * PA5: 8   9   :   ;   ,   -   .   /
+ * PA4: 0   1   2   3   4   5   6   7
+ * PA3: X   Y   Z   Up  Dwn Lft Rgt Space
+ * PA2: P   Q   R   S   T   U   V   W
+ * PA1: H   I   J   K   L   M   N   O
+ * PA0: @   A   B   C   D   E   F   G
  */
 INPUT_PORTS_START( coco3 )
 	PORT_START /* KEY ROW 0 */
@@ -669,12 +668,6 @@ static MACHINE_DRIVER_START( coco3h )
 	MDRV_CPU_REPLACE( "main", HD6309, COCO_CPU_SPEED_HZ)
 MACHINE_DRIVER_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START(dragon32)
 	ROM_REGION(0xC000,REGION_CPU1,0)
 	ROM_LOAD(           "d32.rom",      0x0000,  0x4000, CRC(e3879310) SHA1(f2dab125673e653995a83bf6b793e3390ec7f65a))
@@ -742,10 +735,6 @@ ROM_END
 
 #define rom_coco3h	rom_coco3
 
-/***************************************************************************
-  Bitbanger port
-***************************************************************************/
-
 static int coco_bitbanger_filter(mess_image *img, const int *pulses, int total_pulses, int total_duration)
 {
 	int i;
@@ -787,23 +776,15 @@ static const struct bitbanger_config coco_bitbanger_config =
 	0
 };
 
-/* ----------------------------------------------------------------------- */
-
-/*************************************
- *
- *	CoCo device getinfo functions
- *
- *************************************/
-
 static void coco_bitbanger_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
 {
 	/* bitbanger port */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_BITBANGER_CONFIG:				info->p = (void *) &coco_bitbanger_config; break;
 
 		default:										bitbanger_device_getinfo(devclass, state, info); break;
@@ -817,13 +798,13 @@ static void coco_cassette_getinfo(const device_class *devclass, UINT32 state, un
 	/* cassette */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_CASSETTE_FORMATS:				info->p = (void *) coco_cassette_formats; break;
 
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_CASSETTE_DEFAULT_STATE:		info->i = CASSETTE_PLAY | CASSETTE_MOTOR_DISABLED | CASSETTE_SPEAKER_MUTED; break;
 
 		default:										cassette_device_getinfo(devclass, state, info); break;
@@ -837,13 +818,13 @@ static void coco_floppy_getinfo(const device_class *devclass, UINT32 state, unio
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 4; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_FLOPPY_OPTIONS:				info->p = (void *) floppyoptions_coco; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_NAME+0:						strcpy(info->s = device_temp_str(), "floppydisk0"); break;
 		case DEVINFO_STR_NAME+1:						strcpy(info->s = device_temp_str(), "floppydisk1"); break;
 		case DEVINFO_STR_NAME+2:						strcpy(info->s = device_temp_str(), "floppydisk2"); break;
@@ -867,14 +848,14 @@ static void coco_cartslot_getinfo(const device_class *devclass, UINT32 state, un
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_coco_rom; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_coco_rom; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "ccc,rom"); break;
 
 		default:										cartslot_device_getinfo(devclass, state, info); break;
@@ -887,14 +868,14 @@ static void coco3_cartslot_getinfo(const device_class *devclass, UINT32 state, u
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_coco3_rom; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_coco3_rom; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "ccc,rom"); break;
 
 		default:										cartslot_device_getinfo(devclass, state, info); break;
@@ -907,10 +888,10 @@ static void coco_snapshot_getinfo(const device_class *devclass, UINT32 state, un
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "pak"); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_SNAPSHOT_LOAD:					info->f = (genf *) snapshot_load_coco_pak; break;
 
 		default:										snapshot_device_getinfo(devclass, state, info); break;
@@ -923,28 +904,22 @@ static void coco3_snapshot_getinfo(const device_class *devclass, UINT32 state, u
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "pak"); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_SNAPSHOT_LOAD:					info->f = (genf *) snapshot_load_coco3_pak; break;
 
 		default:										snapshot_device_getinfo(devclass, state, info); break;
 	}
 }
 
-/*************************************
-*
-*	Dragon only devices 
-*
-**************************************/
-
 static void dragon_printer_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
 {
 	/* printer port */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
 		default:										printer_device_getinfo(devclass, state, info); break;
@@ -952,12 +927,6 @@ static void dragon_printer_getinfo(const device_class *devclass, UINT32 state, u
 }
 
 
-
-/*************************************
- *
- *	CoCo sysconfig structures
- *
- *************************************/
 
 
 SYSTEM_CONFIG_START( generic_coco )
@@ -982,8 +951,6 @@ SYSTEM_CONFIG_START( generic_dragon )
 	CONFIG_DEVICE( dragon_printer_getinfo )
 SYSTEM_CONFIG_END
 
-
-/* ----------------------------------------------------------------------- */
 
 SYSTEM_CONFIG_START( coco )
 	CONFIG_IMPORT_FROM	( generic_coco12 )
@@ -1025,7 +992,7 @@ SYSTEM_CONFIG_START(dgnalpha)
 	CONFIG_RAM_DEFAULT	(64 * 1024)
 SYSTEM_CONFIG_END
 
-/*     YEAR		NAME		PARENT	COMPAT	MACHINE    INPUT		INIT     CONFIG	COMPANY					FULLNAME */
+/* YEAR		NAME		PARENT	COMPAT	MACHINE    INPUT		INIT     CONFIG	COMPANY					FULLNAME */
 COMP(  1980,	coco,		0,		0,		coco,		coco,		0,		coco,		"Tandy Radio Shack",	"Color Computer" , 0)
 COMP(  1981,	cocoe,		coco,	0,		coco,		coco,		0,		coco,		"Tandy Radio Shack",	"Color Computer (Extended BASIC 1.0)" , 0)
 COMP(  1983,	coco2,		coco,	0,		coco2,		coco,		0,		coco2,		"Tandy Radio Shack",	"Color Computer 2" , 0)

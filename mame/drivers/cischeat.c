@@ -1,167 +1,153 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-                            -= Jaleco Driving Games =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-- Note: press F2 to enter service mode -
-
----------------------------------------------------------------------------
-Year + Game     Hardware:   Main    Sub#1   Sub#2   Sound   Sound Chips
----------------------------------------------------------------------------
-[89 Big Run]                68000   68000   68000   68000   YM2151 2xM6295
-
-    BOARD #1    BR8950c
-    BOARD #2    8951
-    BOARD #3    8952A
-    BOARD #4    8953
-
-[90 Cisco Heat]             68000   68000   68000   68000   YM2151 2xM6295
-
-    BOARD #1 CH-9072 EB90001-20024
-    BOARD #2 CH-9071 EB90001-20023
-    BOARD #3 CH-9073 EB90001-20025
-
-[91 F1 GP Star]             68000   68000   68000   68000   YM2151 2xM6295
-
-    TB - Top board     (audio & I/O)       GP-9190A EB90015-20039-1
-    MB - Middle board  (GFX)               GP-9189  EB90015-20038
-    LB - Lower board   (CPU/GFX)           GP-9188A EB90015-20037-1
-
-    Chips:
-
-        GS90015-02 (100 pin PQFP)   x 3     [Tilemaps]
-        GS-9000406 (80 pin PQFP)    x 3
-
-        GS900151   (44 pin PQFP) (too small for the full part No.)
-        GS90015-03 (80 pin PQFP)    x 3  + 2x LH52258D-45 (32kx8 SRAM)
-        GS90015-06 (100 pin PQFP)   x 2  + 2x LH52250AD-90L (32kx8 SRAM)
-        GS90015-07 (64 pin PQFP)
-        GS90015-08 (64 pin PQFP)
-        GS90015-09 (64 pin PQFP)  + 2x MCM2018AN45 (2kx8 SRAM)
-        GS90015-10 (64 pin PQFP)
-        GS90015-12 (80 pin PQFP)  + 2x MCM2018AN45 (2kx8 SRAM)
-        GS90015-11 (100 pin PQFP)
-
-        CS90015-04 x 2 (64 pin PQFP)        [Road]
-        GS90015-05 x 2 (100 pin PQFP)
-
-[92 Wild Pilot]             68000   68000   68000   68000   YM2151 2xM6295 + another 68000
-
-        TB - Top board     (audio & I/O)       WP-92116 EB92020-20053
-        MB - Middle board  (GFX)               GP-9189  EB90015-20038
-        LB - Lower board   (CPU/GFX)           GP-9188A EB90015-20037-1
-
-[92 Arm Champs II]          68000   -       -       -       2xM6295
-
-    Top board   EB91042-20048-3 AC-91106B
-    Lower board EB91015-20038 GP-9189
-    Same chips as Scud Hammer
-
-[94 Scud Hammer]            68000   -       -       -       2xM6295
-
-    Board CF-92128B Chips:
-        GS9001501
-        GS90015-02 x 2  GS600406   x 2      [Tilemaps]
-        GS90015-03
-
-    Board GP-9189 Chips:
-        GS90015-03 x 2                      [Sprites]
-        GS90015-06 x 2
-        GS90015-07
-        GS90015-08
-        GS90015-09
-        GS90015-10
-        GS90015-11
-        MR90015-35 x 2
----------------------------------------------------------------------------
-
-----------------------------------------------------------------------------------
-Main CPU                    [Cisco Heat]        [F1 GP Star]        [Scud Hammer]
-----------------------------------------------------------------------------------
-ROM                 R       000000-07ffff       <                   <
-                            100000-17ffff       <                   RW : I / O + Sound
-Work RAM + Sprites  RW      0f0000-0fffff       <                   <
-Hardware Regs       RW      080000-087fff       <                   <
-Units Linking RAM   RW      088000-88ffff       <                   -
-Shared RAM #2       RW      090000-097fff       <                   -
-Shared RAM #1       RW      098000-09ffff       <                   -
-Scroll RAM 0        RW      0a0000-0a7fff       <                   <
-Scroll RAM 1        RW      0a8000-0affff       <                   -
-Scroll RAM 2        RW      0b0000-0b7fff       <                   <
-Palette RAM         RW      0b8000-0bffff       <                   <
-    Palette Scroll 0        0b9c00-0b9fff       0b9e00-0b9fff       <
-    Palette Scroll 1        0bac00-0bafff       0bae00-0bafff       -
-    Palette Road 0          0bb800-0bbfff       <                   -
-    Palette Road 1          0bc800-0bcfff       <                   -
-    Palette Sprites         0bd000-0bdfff       <                   0bb000-0bbfff
-    Palette Scroll 2        0bec00-0befff0      0bee00-0befff       0bce00-0bcfff
-----------------------------------------------------------------------------------
-
-----------------------------------------------------------------
-Sub CPU's                   [Cisco Heat]        [F1 GP Star]
-----------------------------------------------------------------
-ROM                 R       000000-03ffff       <
-                            200000-23ffff       -
-Work RAM            RW      0c0000-0c3fff       180000-183fff
-Shared RAM          RW      040000-047fff       080000-087fff
-Road RAM            RW      080000-0807ff       100000-1007ff
-Whatchdog                   100000-100001       200000-200001
-----------------------------------------------------------------
-
-----------------------------------------------------------------
-Sound CPU                   [Cisco Heat]        [F1 GP Star]
-----------------------------------------------------------------
-ROM                 R       000000-03ffff       <
-Work RAM            RW      0f0000-0fffff       0e0000-0fffff
-M6295 #1 Banking     W      040002-040003       040004-040005
-M6295 #2 Banking     W      040004-040005       040008-040009
-Sound Latch          W      060002-060003       060000-060001
-Sound Latch         R       060004-060005       060000-060001
-YM2151 Reg Sel       W      080001-080001       <
-YM2151 Data          W      080003-080003       <
-YM2151 Status       R       080003-080003       <
-M6295 #1 Status     R       0a0001-0a0001       <
-M6295 #1 Data        W      0a0000-0a0003       <
-M6295 #2 Status     R       0c0001-0c0001       <
-M6295 #2 Data        W      0c0000-0c0003       <
-----------------------------------------------------------------
-
-Cheats:
-
-[cischeat]
--   f011a.w     *** stage - 1 ***
--   f0190.l     *** score / 10 (BCD) ***
--   f0280.w     *** time * 10 (seconds) ***
--   f61Xa.w     car X data
-
-[f1gpstar]
--   Note: This game has some leftover code from Cisco Heat, it seems.
--   f9088.w     *** lap - 1 ***
--   fa008.w     ($fa000 + $08) *** time (seconds) ***
--   fa2aa.l     ($fa200 + $aa) speed << 16
-
-Common Issues:
-
-- Some ROMs aren't used (priorities?)
-- Screen control register (priorities, layers enabling etc.) - Where is it?
-- In cischeat & bigrun, at the start of some levels, you can see the empty
-  scrolling layers as they are filled. In f1gpstar, I'm unsure whether they
-  are correct in a few places (e.g. in the attract mode, where cars move
-  horizontally, the wheels don't follow for this reason, I think
-- Sound communication not quite right: see Test Mode
-
-To Do:
-
-- Priorities!
-- Use the Tilemap Manager for the road layers (when this kind of layers
-  will be supported) for performance and better priority support.
-  A line based zooming is additionally needed for f1gpstar.
-- Force feedback :)
-
-***************************************************************************/
+/*
+ *                             -= Jaleco Driving Games =-
+ *
+ *                     driver by   Luca Elia (l.elia@tin.it)
+ *
+ * - Note: press F2 to enter service mode -
+ *
+ * Year + Game     Hardware:   Main    Sub#1   Sub#2   Sound   Sound Chips
+ * [89 Big Run]                68000   68000   68000   68000   YM2151 2xM6295
+ *
+ *     BOARD #1    BR8950c
+ *     BOARD #2    8951
+ *     BOARD #3    8952A
+ *     BOARD #4    8953
+ *
+ * [90 Cisco Heat]             68000   68000   68000   68000   YM2151 2xM6295
+ *
+ *     BOARD #1 CH-9072 EB90001-20024
+ *     BOARD #2 CH-9071 EB90001-20023
+ *     BOARD #3 CH-9073 EB90001-20025
+ *
+ * [91 F1 GP Star]             68000   68000   68000   68000   YM2151 2xM6295
+ *
+ *     TB - Top board     (audio & I/O)       GP-9190A EB90015-20039-1
+ *     MB - Middle board  (GFX)               GP-9189  EB90015-20038
+ *     LB - Lower board   (CPU/GFX)           GP-9188A EB90015-20037-1
+ *
+ *     Chips:
+ *
+ *         GS90015-02 (100 pin PQFP)   x 3     [Tilemaps]
+ *         GS-9000406 (80 pin PQFP)    x 3
+ *
+ *         GS900151   (44 pin PQFP) (too small for the full part No.)
+ *         GS90015-03 (80 pin PQFP)    x 3  + 2x LH52258D-45 (32kx8 SRAM)
+ *         GS90015-06 (100 pin PQFP)   x 2  + 2x LH52250AD-90L (32kx8 SRAM)
+ *         GS90015-07 (64 pin PQFP)
+ *         GS90015-08 (64 pin PQFP)
+ *         GS90015-09 (64 pin PQFP)  + 2x MCM2018AN45 (2kx8 SRAM)
+ *         GS90015-10 (64 pin PQFP)
+ *         GS90015-12 (80 pin PQFP)  + 2x MCM2018AN45 (2kx8 SRAM)
+ *         GS90015-11 (100 pin PQFP)
+ *
+ *         CS90015-04 x 2 (64 pin PQFP)        [Road]
+ *         GS90015-05 x 2 (100 pin PQFP)
+ *
+ * [92 Wild Pilot]             68000   68000   68000   68000   YM2151 2xM6295 + another 68000
+ *
+ *         TB - Top board     (audio & I/O)       WP-92116 EB92020-20053
+ *         MB - Middle board  (GFX)               GP-9189  EB90015-20038
+ *         LB - Lower board   (CPU/GFX)           GP-9188A EB90015-20037-1
+ *
+ * [92 Arm Champs II]          68000   -       -       -       2xM6295
+ *
+ *     Top board   EB91042-20048-3 AC-91106B
+ *     Lower board EB91015-20038 GP-9189
+ *     Same chips as Scud Hammer
+ *
+ * [94 Scud Hammer]            68000   -       -       -       2xM6295
+ *
+ *     Board CF-92128B Chips:
+ *         GS9001501
+ *         GS90015-02 x 2  GS600406   x 2      [Tilemaps]
+ *         GS90015-03
+ *
+ *     Board GP-9189 Chips:
+ *         GS90015-03 x 2                      [Sprites]
+ *         GS90015-06 x 2
+ *         GS90015-07
+ *         GS90015-08
+ *         GS90015-09
+ *         GS90015-10
+ *         GS90015-11
+ *         MR90015-35 x 2
+ *
+ * Main CPU                    [Cisco Heat]        [F1 GP Star]        [Scud Hammer]
+ * ROM                 R       000000-07ffff       <                   <
+ *                             100000-17ffff       <                   RW : I / O + Sound
+ * Work RAM + Sprites  RW      0f0000-0fffff       <                   <
+ * Hardware Regs       RW      080000-087fff       <                   <
+ * Units Linking RAM   RW      088000-88ffff       <                   -
+ * Shared RAM #2       RW      090000-097fff       <                   -
+ * Shared RAM #1       RW      098000-09ffff       <                   -
+ * Scroll RAM 0        RW      0a0000-0a7fff       <                   <
+ * Scroll RAM 1        RW      0a8000-0affff       <                   -
+ * Scroll RAM 2        RW      0b0000-0b7fff       <                   <
+ * Palette RAM         RW      0b8000-0bffff       <                   <
+ *     Palette Scroll 0        0b9c00-0b9fff       0b9e00-0b9fff       <
+ *     Palette Scroll 1        0bac00-0bafff       0bae00-0bafff       -
+ *     Palette Road 0          0bb800-0bbfff       <                   -
+ *     Palette Road 1          0bc800-0bcfff       <                   -
+ *     Palette Sprites         0bd000-0bdfff       <                   0bb000-0bbfff
+ *     Palette Scroll 2        0bec00-0befff0      0bee00-0befff       0bce00-0bcfff
+ *
+ * Sub CPU's                   [Cisco Heat]        [F1 GP Star]
+ * ROM                 R       000000-03ffff       <
+ *                             200000-23ffff       -
+ * Work RAM            RW      0c0000-0c3fff       180000-183fff
+ * Shared RAM          RW      040000-047fff       080000-087fff
+ * Road RAM            RW      080000-0807ff       100000-1007ff
+ * Whatchdog                   100000-100001       200000-200001
+ *
+ * Sound CPU                   [Cisco Heat]        [F1 GP Star]
+ * ROM                 R       000000-03ffff       <
+ * Work RAM            RW      0f0000-0fffff       0e0000-0fffff
+ * M6295 #1 Banking     W      040002-040003       040004-040005
+ * M6295 #2 Banking     W      040004-040005       040008-040009
+ * Sound Latch          W      060002-060003       060000-060001
+ * Sound Latch         R       060004-060005       060000-060001
+ * YM2151 Reg Sel       W      080001-080001       <
+ * YM2151 Data          W      080003-080003       <
+ * YM2151 Status       R       080003-080003       <
+ * M6295 #1 Status     R       0a0001-0a0001       <
+ * M6295 #1 Data        W      0a0000-0a0003       <
+ * M6295 #2 Status     R       0c0001-0c0001       <
+ * M6295 #2 Data        W      0c0000-0c0003       <
+ *
+ * Cheats:
+ *
+ * [cischeat]
+ * -   f011a.w     *** stage - 1 ***
+ * -   f0190.l     *** score / 10 (BCD) ***
+ * -   f0280.w     *** time * 10 (seconds) ***
+ * -   f61Xa.w     car X data
+ *
+ * [f1gpstar]
+ * -   Note: This game has some leftover code from Cisco Heat, it seems.
+ * -   f9088.w     *** lap - 1 ***
+ * -   fa008.w     ($fa000 + $08) *** time (seconds) ***
+ * -   fa2aa.l     ($fa200 + $aa) speed << 16
+ *
+ * Common Issues:
+ *
+ * - Some ROMs aren't used (priorities?)
+ * - Screen control register (priorities, layers enabling etc.) - Where is it?
+ * - In cischeat & bigrun, at the start of some levels, you can see the empty
+ *   scrolling layers as they are filled. In f1gpstar, I'm unsure whether they
+ *   are correct in a few places (e.g. in the attract mode, where cars move
+ *   horizontally, the wheels don't follow for this reason, I think
+ * - Sound communication not quite right: see Test Mode
+ *
+ * To Do:
+ *
+ * - Priorities!
+ * - Use the Tilemap Manager for the road layers (when this kind of layers
+ *   will be supported) for performance and better priority support.
+ *   A line based zooming is additionally needed for f1gpstar.
+ * - Force feedback :)
+ */
 
 #include "driver.h"
 #include "megasys1.h"
@@ -202,14 +188,6 @@ VIDEO_UPDATE( f1gpstar );
 VIDEO_UPDATE( scudhamm );
 
 
-/**************************************************************************
-
-
-                        Memory Maps - Main CPU (#1)
-
-
-**************************************************************************/
-
 static READ16_HANDLER( sharedram1_r )  {return sharedram1[offset];}
 static READ16_HANDLER( sharedram2_r )  {return sharedram2[offset];}
 
@@ -221,10 +199,6 @@ static READ16_HANDLER( rom_2_r ) {return rom_2[offset];}
 static READ16_HANDLER( rom_3_r ) {return rom_3[offset];}
 
 
-/**************************************************************************
-                                Big Run
-**************************************************************************/
-
 WRITE16_HANDLER( bigrun_paletteram16_w )
 {
 	UINT16 word = COMBINE_DATA(&paletteram16[offset]);
@@ -232,71 +206,68 @@ WRITE16_HANDLER( bigrun_paletteram16_w )
 	int g = ((word >> 4) & 0xF0 ) | ((word << 1) & 0x08);
 	int b = ((word >> 0) & 0xF0 ) | ((word << 2) & 0x08);
 
-	// Scroll 0
+	/* Scroll 0 */
 	if ( (offset >= 0x0e00/2) && (offset <= 0x0fff/2) ) { palette_set_color(0x000 + offset - 0x0e00/2, r,g,b ); return;}
-	// Scroll 1
+	/* Scroll 1 */
 	if ( (offset >= 0x1600/2) && (offset <= 0x17ff/2) ) { palette_set_color(0x100 + offset - 0x1600/2, r,g,b ); return;}
-	// Road 0
+	/* Road 0 */
 	if ( (offset >= 0x1800/2) && (offset <= 0x1fff/2) ) { palette_set_color(0x200 + offset - 0x1800/2, r,g,b ); return;}
-	// Road 1
+	/* Road 1 */
 	if ( (offset >= 0x2000/2) && (offset <= 0x27ff/2) ) { palette_set_color(0x600 + offset - 0x2000/2, r,g,b ); return;}
-	// Sprites
+	/* Sprites */
 	if ( (offset >= 0x2800/2) && (offset <= 0x2fff/2) ) { palette_set_color(0xa00 + offset - 0x2800/2, r,g,b ); return;}
-	// Scroll 2
+	/* Scroll 2 */
 	if ( (offset >= 0x3600/2) && (offset <= 0x37ff/2) ) { palette_set_color(0xe00 + offset - 0x3600/2, r,g,b ); return;}
 }
 
 static ADDRESS_MAP_START( bigrun_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM			)	// ROM
-	AM_RANGE(0x100000, 0x13ffff) AM_READ(rom_1_r				)	// ROM
-	AM_RANGE(0x0f0000, 0x0fffff) AM_READ(MRA16_RAM			)	// RAM
-	AM_RANGE(0x080000, 0x083fff) AM_READ(bigrun_vregs_r		)	// Vregs
-	AM_RANGE(0x084000, 0x087fff) AM_READ(MRA16_RAM			)	// Linking with other units
+	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM			)	/* ROM */
+	AM_RANGE(0x100000, 0x13ffff) AM_READ(rom_1_r				)	/* ROM */
+	AM_RANGE(0x0f0000, 0x0fffff) AM_READ(MRA16_RAM			)	/* RAM */
+	AM_RANGE(0x080000, 0x083fff) AM_READ(bigrun_vregs_r		)	/* Vregs */
+	AM_RANGE(0x084000, 0x087fff) AM_READ(MRA16_RAM			)	/* Linking with other units */
 
 	/* this is the right order of sharedram's */
-	AM_RANGE(0x088000, 0x08bfff) AM_READ(sharedram2_r		)	// Sharedram with sub CPU#2
-	AM_RANGE(0x08c000, 0x08ffff) AM_READ(sharedram1_r		)	// Sharedram with sub CPU#1
+	AM_RANGE(0x088000, 0x08bfff) AM_READ(sharedram2_r		)	/* Sharedram with sub CPU#2 */
+	AM_RANGE(0x08c000, 0x08ffff) AM_READ(sharedram1_r		)	/* Sharedram with sub CPU#1 */
 
-	AM_RANGE(0x090000, 0x093fff) AM_READ(MRA16_RAM			)	// Scroll ram 0
-	AM_RANGE(0x094000, 0x097fff) AM_READ(MRA16_RAM			)	// Scroll ram 1
-	AM_RANGE(0x098000, 0x09bfff) AM_READ(MRA16_RAM			)	// Scroll ram 2
+	AM_RANGE(0x090000, 0x093fff) AM_READ(MRA16_RAM			)	/* Scroll ram 0 */
+	AM_RANGE(0x094000, 0x097fff) AM_READ(MRA16_RAM			)	/* Scroll ram 1 */
+	AM_RANGE(0x098000, 0x09bfff) AM_READ(MRA16_RAM			)	/* Scroll ram 2 */
 
-	AM_RANGE(0x09c000, 0x09ffff) AM_READ(MRA16_RAM			)	// Palettes
+	AM_RANGE(0x09c000, 0x09ffff) AM_READ(MRA16_RAM			)	/* Palettes */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( bigrun_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM							)	// ROM
-	AM_RANGE(0x100000, 0x13ffff) AM_WRITE(MWA16_ROM							)	// ROM
-	AM_RANGE(0x0f0000, 0x0fffff) AM_WRITE(MWA16_RAM) AM_BASE(&megasys1_ram			)	// RAM
-	AM_RANGE(0x080000, 0x083fff) AM_WRITE(bigrun_vregs_w) AM_BASE(&megasys1_vregs	)	// Vregs
-	AM_RANGE(0x084000, 0x087fff) AM_WRITE(MWA16_RAM							)	// Linking with other units
+	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM							)	/* ROM */
+	AM_RANGE(0x100000, 0x13ffff) AM_WRITE(MWA16_ROM							)	/* ROM */
+	AM_RANGE(0x0f0000, 0x0fffff) AM_WRITE(MWA16_RAM) AM_BASE(&megasys1_ram			)	/* RAM */
+	AM_RANGE(0x080000, 0x083fff) AM_WRITE(bigrun_vregs_w) AM_BASE(&megasys1_vregs	)	/* Vregs */
+	AM_RANGE(0x084000, 0x087fff) AM_WRITE(MWA16_RAM							)	/* Linking with other units */
 
-	AM_RANGE(0x088000, 0x08bfff) AM_WRITE(sharedram2_w) AM_BASE(&sharedram2			)	// Sharedram with sub CPU#2
-	AM_RANGE(0x08c000, 0x08ffff) AM_WRITE(sharedram1_w) AM_BASE(&sharedram1			)	// Sharedram with sub CPU#1
+	AM_RANGE(0x088000, 0x08bfff) AM_WRITE(sharedram2_w) AM_BASE(&sharedram2			)	/* Sharedram with sub CPU#2 */
+	AM_RANGE(0x08c000, 0x08ffff) AM_WRITE(sharedram1_w) AM_BASE(&sharedram1			)	/* Sharedram with sub CPU#1 */
 
-	/* Only writes to the first 0x40000 bytes affect the tilemaps:             */
+	/* Only writes to the first 0x40000 bytes affect the tilemaps: */
 	/* either these games support larger tilemaps or have more ram than needed */
-	AM_RANGE(0x090000, 0x093fff) AM_WRITE(megasys1_scrollram_0_w) AM_BASE(&megasys1_scrollram[0]	)	// Scroll ram 0
-	AM_RANGE(0x094000, 0x097fff) AM_WRITE(megasys1_scrollram_1_w) AM_BASE(&megasys1_scrollram[1]	)	// Scroll ram 1
-	AM_RANGE(0x098000, 0x09bfff) AM_WRITE(megasys1_scrollram_2_w) AM_BASE(&megasys1_scrollram[2]	)	// Scroll ram 2
+	AM_RANGE(0x090000, 0x093fff) AM_WRITE(megasys1_scrollram_0_w) AM_BASE(&megasys1_scrollram[0]	)	/* Scroll ram 0 */
+	AM_RANGE(0x094000, 0x097fff) AM_WRITE(megasys1_scrollram_1_w) AM_BASE(&megasys1_scrollram[1]	)	/* Scroll ram 1 */
+	AM_RANGE(0x098000, 0x09bfff) AM_WRITE(megasys1_scrollram_2_w) AM_BASE(&megasys1_scrollram[2]	)	/* Scroll ram 2 */
 
-	AM_RANGE(0x09c000, 0x09ffff) AM_WRITE(bigrun_paletteram16_w) AM_BASE(&paletteram16	)	// Palettes
+	AM_RANGE(0x09c000, 0x09ffff) AM_WRITE(bigrun_paletteram16_w) AM_BASE(&paletteram16	)	/* Palettes */
 ADDRESS_MAP_END
 
 
-/**************************************************************************
-                                Cisco Heat
-**************************************************************************/
-
-/*  CISCO HEAT
-    [  Test  ]      [  Real  ]
-    b9c00-b9fff     <               scroll 0
-    bac00-bafff     <               scroll 1
-    bb800-bbbff     bb800-bbfff     road 0
-    bc800-bcbff     bc800-bcfff     road 1
-    bd000-bd3ff     bd000-bdfff     sprites
-    bec00-befff     <               text        */
-
+/**
+ * CISCO HEAT
+ * [  Test  ]      [  Real  ]
+ * b9c00-b9fff     <               scroll 0
+ * bac00-bafff     <               scroll 1
+ * bb800-bbbff     bb800-bbfff     road 0
+ * bc800-bcbff     bc800-bcfff     road 1
+ * bd000-bd3ff     bd000-bdfff     sprites
+ * bec00-befff     <               text
+ */
 WRITE16_HANDLER( cischeat_paletteram16_w )
 {
 	UINT16 word = COMBINE_DATA(&paletteram16[offset]);
@@ -304,66 +275,64 @@ WRITE16_HANDLER( cischeat_paletteram16_w )
 	int g = ((word >> 4) & 0xF0 ) | ((word << 1) & 0x08);
 	int b = ((word >> 0) & 0xF0 ) | ((word << 2) & 0x08);
 
-	// Scroll 0
+	/* Scroll 0 */
 	if ( (offset >= 0x1c00/2) && (offset <= 0x1fff/2) ) { palette_set_color(0x000 + offset - 0x1c00/2, r,g,b ); return;}
-	// Scroll 1
+	/* Scroll 1 */
 	if ( (offset >= 0x2c00/2) && (offset <= 0x2fff/2) ) { palette_set_color(0x200 + offset - 0x2c00/2, r,g,b ); return;}
-	// Scroll 2
+	/* Scroll 2 */
 	if ( (offset >= 0x6c00/2) && (offset <= 0x6fff/2) ) { palette_set_color(0x400 + offset - 0x6c00/2, r,g,b ); return;}
-	// Road 0
+	/* Road 0 */
 	if ( (offset >= 0x3800/2) && (offset <= 0x3fff/2) ) { palette_set_color(0x600 + offset - 0x3800/2, r,g,b ); return;}
-	// Road 1
+	/* Road 1 */
 	if ( (offset >= 0x4800/2) && (offset <= 0x4fff/2) ) { palette_set_color(0xa00 + offset - 0x4800/2, r,g,b ); return;}
-	// Sprites
+	/* Sprites */
 	if ( (offset >= 0x5000/2) && (offset <= 0x5fff/2) ) { palette_set_color(0xe00 + offset - 0x5000/2, r,g,b ); return;}
 }
 
 static ADDRESS_MAP_START( cischeat_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM			)	// ROM
-	AM_RANGE(0x100000, 0x17ffff) AM_READ(rom_1_r			)	// ROM
-	AM_RANGE(0x0f0000, 0x0fffff) AM_READ(MRA16_RAM			)	// RAM
-	AM_RANGE(0x080000, 0x087fff) AM_READ(cischeat_vregs_r	)	// Vregs
-	AM_RANGE(0x088000, 0x088fff) AM_READ(MRA16_RAM			)	// Linking with other units
+	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM			)	/* ROM */
+	AM_RANGE(0x100000, 0x17ffff) AM_READ(rom_1_r			)	/* ROM */
+	AM_RANGE(0x0f0000, 0x0fffff) AM_READ(MRA16_RAM			)	/* RAM */
+	AM_RANGE(0x080000, 0x087fff) AM_READ(cischeat_vregs_r	)	/* Vregs */
+	AM_RANGE(0x088000, 0x088fff) AM_READ(MRA16_RAM			)	/* Linking with other units */
 
-/*  Only the first 0x800 bytes are tested but:
-    CPU #0 PC 0000278c: warning - write 68c0 to unmapped memory address 0009c7fe
-    CPU #0 PC 0000dd58: warning - read unmapped memory address 000945ac
-    No mem access error from the other CPU's, though.. */
+/*
+ * Only the first 0x800 bytes are tested but:
+ * CPU #0 PC 0000278c: warning - write 68c0 to unmapped memory address 0009c7fe
+ * CPU #0 PC 0000dd58: warning - read unmapped memory address 000945ac
+ * No mem access error from the other CPU's, though..
+ */
 
 	/* this is the right order of sharedram's */
-	AM_RANGE(0x090000, 0x097fff) AM_READ(sharedram2_r		)	// Sharedram with sub CPU#2
-	AM_RANGE(0x098000, 0x09ffff) AM_READ(sharedram1_r		)	// Sharedram with sub CPU#1
+	AM_RANGE(0x090000, 0x097fff) AM_READ(sharedram2_r		)	/* Sharedram with sub CPU#2 */
+	AM_RANGE(0x098000, 0x09ffff) AM_READ(sharedram1_r		)	/* Sharedram with sub CPU#1 */
 
-	AM_RANGE(0x0a0000, 0x0a7fff) AM_READ(MRA16_RAM			)	// Scroll ram 0
-	AM_RANGE(0x0a8000, 0x0affff) AM_READ(MRA16_RAM			)	// Scroll ram 1
-	AM_RANGE(0x0b0000, 0x0b7fff) AM_READ(MRA16_RAM			)	// Scroll ram 2
+	AM_RANGE(0x0a0000, 0x0a7fff) AM_READ(MRA16_RAM			)	/* Scroll ram 0 */
+	AM_RANGE(0x0a8000, 0x0affff) AM_READ(MRA16_RAM			)	/* Scroll ram 1 */
+	AM_RANGE(0x0b0000, 0x0b7fff) AM_READ(MRA16_RAM			)	/* Scroll ram 2 */
 
-	AM_RANGE(0x0b8000, 0x0bffff) AM_READ(MRA16_RAM			)	// Palettes
+	AM_RANGE(0x0b8000, 0x0bffff) AM_READ(MRA16_RAM			)	/* Palettes */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( cischeat_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM							)	// ROM
-	AM_RANGE(0x100000, 0x17ffff) AM_WRITE(MWA16_ROM							)	// ROM
-	AM_RANGE(0x0f0000, 0x0fffff) AM_WRITE(MWA16_RAM) AM_BASE(&megasys1_ram			)	// RAM
-	AM_RANGE(0x080000, 0x087fff) AM_WRITE(cischeat_vregs_w) AM_BASE(&megasys1_vregs	)	// Vregs
-	AM_RANGE(0x088000, 0x088fff) AM_WRITE(MWA16_RAM							)	// Linking with other units
+	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM							)	/* ROM */
+	AM_RANGE(0x100000, 0x17ffff) AM_WRITE(MWA16_ROM							)	/* ROM */
+	AM_RANGE(0x0f0000, 0x0fffff) AM_WRITE(MWA16_RAM) AM_BASE(&megasys1_ram			)	/* RAM */
+	AM_RANGE(0x080000, 0x087fff) AM_WRITE(cischeat_vregs_w) AM_BASE(&megasys1_vregs	)	/* Vregs */
+	AM_RANGE(0x088000, 0x088fff) AM_WRITE(MWA16_RAM							)	/* Linking with other units */
 
-	AM_RANGE(0x090000, 0x097fff) AM_WRITE(sharedram2_w) AM_BASE(&sharedram2			)	// Sharedram with sub CPU#2
-	AM_RANGE(0x098000, 0x09ffff) AM_WRITE(sharedram1_w) AM_BASE(&sharedram1			)	// Sharedram with sub CPU#1
+	AM_RANGE(0x090000, 0x097fff) AM_WRITE(sharedram2_w) AM_BASE(&sharedram2			)	/* Sharedram with sub CPU#2 */
+	AM_RANGE(0x098000, 0x09ffff) AM_WRITE(sharedram1_w) AM_BASE(&sharedram1			)	/* Sharedram with sub CPU#1 */
 
-	/* Only writes to the first 0x40000 bytes affect the tilemaps:             */
+	/* Only writes to the first 0x40000 bytes affect the tilemaps: */
 	/* either these games support larger tilemaps or have more ram than needed */
-	AM_RANGE(0x0a0000, 0x0a7fff) AM_WRITE(megasys1_scrollram_0_w) AM_BASE(&megasys1_scrollram[0]	)	// Scroll ram 0
-	AM_RANGE(0x0a8000, 0x0affff) AM_WRITE(megasys1_scrollram_1_w) AM_BASE(&megasys1_scrollram[1]	)	// Scroll ram 1
-	AM_RANGE(0x0b0000, 0x0b7fff) AM_WRITE(megasys1_scrollram_2_w) AM_BASE(&megasys1_scrollram[2]	)	// Scroll ram 2
+	AM_RANGE(0x0a0000, 0x0a7fff) AM_WRITE(megasys1_scrollram_0_w) AM_BASE(&megasys1_scrollram[0]	)	/* Scroll ram 0 */
+	AM_RANGE(0x0a8000, 0x0affff) AM_WRITE(megasys1_scrollram_1_w) AM_BASE(&megasys1_scrollram[1]	)	/* Scroll ram 1 */
+	AM_RANGE(0x0b0000, 0x0b7fff) AM_WRITE(megasys1_scrollram_2_w) AM_BASE(&megasys1_scrollram[2]	)	/* Scroll ram 2 */
 
-	AM_RANGE(0x0b8000, 0x0bffff) AM_WRITE(cischeat_paletteram16_w) AM_BASE(&paletteram16	)	// Palettes
+	AM_RANGE(0x0b8000, 0x0bffff) AM_WRITE(cischeat_paletteram16_w) AM_BASE(&paletteram16	)	/* Palettes */
 ADDRESS_MAP_END
 
-
-/**************************************************************************
-                            F1 GrandPrix Star
-**************************************************************************/
 
 WRITE16_HANDLER( f1gpstar_paletteram16_w )
 {
@@ -372,110 +341,104 @@ WRITE16_HANDLER( f1gpstar_paletteram16_w )
 	int g = ((word >> 4) & 0xF0 ) | ((word << 1) & 0x08);
 	int b = ((word >> 0) & 0xF0 ) | ((word << 2) & 0x08);
 
-	// Scroll 0
+	/* Scroll 0 */
 	if ( (offset >= 0x1e00/2) && (offset <= 0x1fff/2) ) { palette_set_color(0x000 + offset - 0x1e00/2, r,g,b ); return;}
-	// Scroll 1
+	/* Scroll 1 */
 	if ( (offset >= 0x2e00/2) && (offset <= 0x2fff/2) ) { palette_set_color(0x100 + offset - 0x2e00/2, r,g,b ); return;}
-	// Scroll 2
+	/* Scroll 2 */
 	if ( (offset >= 0x6e00/2) && (offset <= 0x6fff/2) ) { palette_set_color(0x200 + offset - 0x6e00/2, r,g,b ); return;}
-	// Road 0
+	/* Road 0 */
 	if ( (offset >= 0x3800/2) && (offset <= 0x3fff/2) ) { palette_set_color(0x300 + offset - 0x3800/2, r,g,b ); return;}
-	// Road 1
+	/* Road 1 */
 	if ( (offset >= 0x4800/2) && (offset <= 0x4fff/2) ) { palette_set_color(0x700 + offset - 0x4800/2, r,g,b ); return;}
-	// Sprites
+	/* Sprites */
 	if ( (offset >= 0x5000/2) && (offset <= 0x5fff/2) ) { palette_set_color(0xb00 + offset - 0x5000/2, r,g,b ); return;}
 }
 
-/*  F1 GP Star tests:
-    0A0000-0B8000
-    0F0000-100000
-    0B8000-0C0000
-    090800-091000
-    098800-099000
-    0F8000-0F9000   */
+/*
+ * F1 GP Star tests:
+ * 0A0000-0B8000
+ * 0F0000-100000
+ * 0B8000-0C0000
+ * 090800-091000
+ * 098800-099000
+ * 0F8000-0F9000
+ */
 
 static ADDRESS_MAP_START( f1gpstar_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM			)	// ROM
-	AM_RANGE(0x100000, 0x17ffff) AM_READ(rom_1_r			)	// ROM
-	AM_RANGE(0x0f0000, 0x0fffff) AM_READ(MRA16_RAM			)	// RAM
-	AM_RANGE(0x080000, 0x087fff) AM_READ(f1gpstar_vregs_r	)	// Vregs
-	AM_RANGE(0x088000, 0x088fff) AM_READ(MRA16_RAM			)	// Linking with other units
+	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM			)	/* ROM */
+	AM_RANGE(0x100000, 0x17ffff) AM_READ(rom_1_r			)	/* ROM */
+	AM_RANGE(0x0f0000, 0x0fffff) AM_READ(MRA16_RAM			)	/* RAM */
+	AM_RANGE(0x080000, 0x087fff) AM_READ(f1gpstar_vregs_r	)	/* Vregs */
+	AM_RANGE(0x088000, 0x088fff) AM_READ(MRA16_RAM			)	/* Linking with other units */
 
-	AM_RANGE(0x090000, 0x097fff) AM_READ(sharedram2_r		)	// Sharedram with sub CPU#2
-	AM_RANGE(0x098000, 0x09ffff) AM_READ(sharedram1_r		)	// Sharedram with sub CPU#1
+	AM_RANGE(0x090000, 0x097fff) AM_READ(sharedram2_r		)	/* Sharedram with sub CPU#2 */
+	AM_RANGE(0x098000, 0x09ffff) AM_READ(sharedram1_r		)	/* Sharedram with sub CPU#1 */
 
-	AM_RANGE(0x0a0000, 0x0a7fff) AM_READ(MRA16_RAM			)	// Scroll ram 0
-	AM_RANGE(0x0a8000, 0x0affff) AM_READ(MRA16_RAM			)	// Scroll ram 1
-	AM_RANGE(0x0b0000, 0x0b7fff) AM_READ(MRA16_RAM			)	// Scroll ram 2
+	AM_RANGE(0x0a0000, 0x0a7fff) AM_READ(MRA16_RAM			)	/* Scroll ram 0 */
+	AM_RANGE(0x0a8000, 0x0affff) AM_READ(MRA16_RAM			)	/* Scroll ram 1 */
+	AM_RANGE(0x0b0000, 0x0b7fff) AM_READ(MRA16_RAM			)	/* Scroll ram 2 */
 
-	AM_RANGE(0x0b8000, 0x0bffff) AM_READ(MRA16_RAM			)	// Palettes
+	AM_RANGE(0x0b8000, 0x0bffff) AM_READ(MRA16_RAM			)	/* Palettes */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( f1gpstar_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM							)
 	AM_RANGE(0x100000, 0x17ffff) AM_WRITE(MWA16_ROM							)
-	AM_RANGE(0x0f0000, 0x0fffff) AM_WRITE(MWA16_RAM) AM_BASE(&megasys1_ram			)	// RAM
-	AM_RANGE(0x080000, 0x087fff) AM_WRITE(f1gpstar_vregs_w) AM_BASE(&megasys1_vregs	)	// Vregs
-	AM_RANGE(0x088000, 0x088fff) AM_WRITE(MWA16_RAM							)	// Linking with other units
+	AM_RANGE(0x0f0000, 0x0fffff) AM_WRITE(MWA16_RAM) AM_BASE(&megasys1_ram			)	/* RAM */
+	AM_RANGE(0x080000, 0x087fff) AM_WRITE(f1gpstar_vregs_w) AM_BASE(&megasys1_vregs	)	/* Vregs */
+	AM_RANGE(0x088000, 0x088fff) AM_WRITE(MWA16_RAM							)	/* Linking with other units */
 
-	AM_RANGE(0x090000, 0x097fff) AM_WRITE(sharedram2_w) AM_BASE(&sharedram2			)	// Sharedram with sub CPU#2
-	AM_RANGE(0x098000, 0x09ffff) AM_WRITE(sharedram1_w) AM_BASE(&sharedram1			)	// Sharedram with sub CPU#1
+	AM_RANGE(0x090000, 0x097fff) AM_WRITE(sharedram2_w) AM_BASE(&sharedram2			)	/* Sharedram with sub CPU#2 */
+	AM_RANGE(0x098000, 0x09ffff) AM_WRITE(sharedram1_w) AM_BASE(&sharedram1			)	/* Sharedram with sub CPU#1 */
 
-	/* Only writes to the first 0x40000 bytes affect the tilemaps:             */
+	/* Only writes to the first 0x40000 bytes affect the tilemaps: */
 	/* either these games support larger tilemaps or have more ram than needed */
-	AM_RANGE(0x0a0000, 0x0a7fff) AM_WRITE(megasys1_scrollram_0_w) AM_BASE(&megasys1_scrollram[0]	)	// Scroll ram 0
-	AM_RANGE(0x0a8000, 0x0affff) AM_WRITE(megasys1_scrollram_1_w) AM_BASE(&megasys1_scrollram[1]	)	// Scroll ram 1
-	AM_RANGE(0x0b0000, 0x0b7fff) AM_WRITE(megasys1_scrollram_2_w) AM_BASE(&megasys1_scrollram[2]	)	// Scroll ram 2
+	AM_RANGE(0x0a0000, 0x0a7fff) AM_WRITE(megasys1_scrollram_0_w) AM_BASE(&megasys1_scrollram[0]	)	/* Scroll ram 0 */
+	AM_RANGE(0x0a8000, 0x0affff) AM_WRITE(megasys1_scrollram_1_w) AM_BASE(&megasys1_scrollram[1]	)	/* Scroll ram 1 */
+	AM_RANGE(0x0b0000, 0x0b7fff) AM_WRITE(megasys1_scrollram_2_w) AM_BASE(&megasys1_scrollram[2]	)	/* Scroll ram 2 */
 
-	AM_RANGE(0x0b8000, 0x0bffff) AM_WRITE(f1gpstar_paletteram16_w) AM_BASE(&paletteram16	)	// Palettes
+	AM_RANGE(0x0b8000, 0x0bffff) AM_WRITE(f1gpstar_paletteram16_w) AM_BASE(&paletteram16	)	/* Palettes */
 ADDRESS_MAP_END
 
 
-/**************************************************************************
-                            F1 GrandPrix Star II
-**************************************************************************/
-
-// Same as f1gpstar, but vregs are slightly different:
+/* Same as f1gpstar, but vregs are slightly different: */
 static ADDRESS_MAP_START( f1gpstr2_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM			)	// ROM
-	AM_RANGE(0x100000, 0x17ffff) AM_READ(rom_1_r			)	// ROM
-	AM_RANGE(0x0f0000, 0x0fffff) AM_READ(MRA16_RAM			)	// RAM
-	AM_RANGE(0x080000, 0x087fff) AM_READ(f1gpstr2_vregs_r	)	// Vregs (slightly different from f1gpstar)
-	AM_RANGE(0x088000, 0x088fff) AM_READ(MRA16_RAM			)	// Linking with other units
+	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM			)	/* ROM */
+	AM_RANGE(0x100000, 0x17ffff) AM_READ(rom_1_r			)	/* ROM */
+	AM_RANGE(0x0f0000, 0x0fffff) AM_READ(MRA16_RAM			)	/* RAM */
+	AM_RANGE(0x080000, 0x087fff) AM_READ(f1gpstr2_vregs_r	)	/* Vregs (slightly different from f1gpstar) */
+	AM_RANGE(0x088000, 0x088fff) AM_READ(MRA16_RAM			)	/* Linking with other units */
 
-	AM_RANGE(0x090000, 0x097fff) AM_READ(sharedram2_r		)	// Sharedram with sub CPU#2
-	AM_RANGE(0x098000, 0x09ffff) AM_READ(sharedram1_r		)	// Sharedram with sub CPU#1
+	AM_RANGE(0x090000, 0x097fff) AM_READ(sharedram2_r		)	/* Sharedram with sub CPU#2 */
+	AM_RANGE(0x098000, 0x09ffff) AM_READ(sharedram1_r		)	/* Sharedram with sub CPU#1 */
 
-	AM_RANGE(0x0a0000, 0x0a7fff) AM_READ(MRA16_RAM			)	// Scroll ram 0
-	AM_RANGE(0x0a8000, 0x0affff) AM_READ(MRA16_RAM			)	// Scroll ram 1
-	AM_RANGE(0x0b0000, 0x0b7fff) AM_READ(MRA16_RAM			)	// Scroll ram 2
+	AM_RANGE(0x0a0000, 0x0a7fff) AM_READ(MRA16_RAM			)	/* Scroll ram 0 */
+	AM_RANGE(0x0a8000, 0x0affff) AM_READ(MRA16_RAM			)	/* Scroll ram 1 */
+	AM_RANGE(0x0b0000, 0x0b7fff) AM_READ(MRA16_RAM			)	/* Scroll ram 2 */
 
-	AM_RANGE(0x0b8000, 0x0bffff) AM_READ(MRA16_RAM			)	// Palettes
+	AM_RANGE(0x0b8000, 0x0bffff) AM_READ(MRA16_RAM			)	/* Palettes */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( f1gpstr2_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM							)
 	AM_RANGE(0x100000, 0x17ffff) AM_WRITE(MWA16_ROM							)
-	AM_RANGE(0x0f0000, 0x0fffff) AM_WRITE(MWA16_RAM) AM_BASE(&megasys1_ram			)	// RAM
-	AM_RANGE(0x080000, 0x087fff) AM_WRITE(f1gpstr2_vregs_w) AM_BASE(&megasys1_vregs	)	// Vregs  (slightly different from f1gpstar)
-	AM_RANGE(0x088000, 0x088fff) AM_WRITE(MWA16_RAM							)	// Linking with other units
+	AM_RANGE(0x0f0000, 0x0fffff) AM_WRITE(MWA16_RAM) AM_BASE(&megasys1_ram			)	/* RAM */
+	AM_RANGE(0x080000, 0x087fff) AM_WRITE(f1gpstr2_vregs_w) AM_BASE(&megasys1_vregs	)	/* Vregs  (slightly different from f1gpstar) */
+	AM_RANGE(0x088000, 0x088fff) AM_WRITE(MWA16_RAM							)	/* Linking with other units */
 
-	AM_RANGE(0x090000, 0x097fff) AM_WRITE(sharedram2_w) AM_BASE(&sharedram2			)	// Sharedram with sub CPU#2
-	AM_RANGE(0x098000, 0x09ffff) AM_WRITE(sharedram1_w) AM_BASE(&sharedram1			)	// Sharedram with sub CPU#1
+	AM_RANGE(0x090000, 0x097fff) AM_WRITE(sharedram2_w) AM_BASE(&sharedram2			)	/* Sharedram with sub CPU#2 */
+	AM_RANGE(0x098000, 0x09ffff) AM_WRITE(sharedram1_w) AM_BASE(&sharedram1			)	/* Sharedram with sub CPU#1 */
 
-	/* Only writes to the first 0x40000 bytes affect the tilemaps:             */
+	/* Only writes to the first 0x40000 bytes affect the tilemaps: */
 	/* either these games support larger tilemaps or have more ram than needed */
-	AM_RANGE(0x0a0000, 0x0a7fff) AM_WRITE(megasys1_scrollram_0_w) AM_BASE(&megasys1_scrollram[0]	)	// Scroll ram 0
-	AM_RANGE(0x0a8000, 0x0affff) AM_WRITE(megasys1_scrollram_1_w) AM_BASE(&megasys1_scrollram[1]	)	// Scroll ram 1
-	AM_RANGE(0x0b0000, 0x0b7fff) AM_WRITE(megasys1_scrollram_2_w) AM_BASE(&megasys1_scrollram[2]	)	// Scroll ram 2
+	AM_RANGE(0x0a0000, 0x0a7fff) AM_WRITE(megasys1_scrollram_0_w) AM_BASE(&megasys1_scrollram[0]	)	/* Scroll ram 0 */
+	AM_RANGE(0x0a8000, 0x0affff) AM_WRITE(megasys1_scrollram_1_w) AM_BASE(&megasys1_scrollram[1]	)	/* Scroll ram 1 */
+	AM_RANGE(0x0b0000, 0x0b7fff) AM_WRITE(megasys1_scrollram_2_w) AM_BASE(&megasys1_scrollram[2]	)	/* Scroll ram 2 */
 
-	AM_RANGE(0x0b8000, 0x0bffff) AM_WRITE(f1gpstar_paletteram16_w) AM_BASE(&paletteram16	)	// Palettes
+	AM_RANGE(0x0b8000, 0x0bffff) AM_WRITE(f1gpstar_paletteram16_w) AM_BASE(&paletteram16	)	/* Palettes */
 ADDRESS_MAP_END
 
-
-/**************************************************************************
-                            Scud Hammer
-**************************************************************************/
 
 WRITE16_HANDLER( scudhamm_paletteram16_w )
 {
@@ -485,29 +448,30 @@ WRITE16_HANDLER( scudhamm_paletteram16_w )
 	int g = ((newword >> 4) & 0xF0 ) | ((newword << 1) & 0x08);
 	int b = ((newword >> 0) & 0xF0 ) | ((newword << 2) & 0x08);
 
-	// Scroll 0
+	/* Scroll 0 */
 	if ( (offset >= 0x1e00/2) && (offset <= 0x1fff/2) ) { palette_set_color(0x000 + offset - 0x1e00/2, r,g,b ); return;}
-	// Scroll 2
+	/* Scroll 2 */
 	if ( (offset >= 0x4e00/2) && (offset <= 0x4fff/2) ) { palette_set_color(0x100 + offset - 0x4e00/2, r,g,b ); return;}
-	// Sprites
+	/* Sprites */
 	if ( (offset >= 0x3000/2) && (offset <= 0x3fff/2) ) { palette_set_color(0x200 + offset - 0x3000/2, r,g,b ); return;}
 }
 
 
 UINT16 scudhamm_motor_command;
 
-/*  Motor Status.
-
-    f--- ---- ---- ----     Rotation Limit (R?)
-    -e-- ---- ---- ----     Rotation Limit (L?)
-    --dc ba98 7654 32--
-    ---- ---- ---- --1-     Up Limit
-    ---- ---- ---- ---0     Down Limit  */
-
+/**
+ * Motor Status.
+ *
+ * f--- ---- ---- ----     Rotation Limit (R?)
+ * -e-- ---- ---- ----     Rotation Limit (L?)
+ * --dc ba98 7654 32--
+ * ---- ---- ---- --1-     Up Limit
+ * ---- ---- ---- ---0     Down Limit
+ */
 READ16_HANDLER( scudhamm_motor_status_r )
 {
-//  return 1 << (mame_rand()&1);         // Motor Status
-	return scudhamm_motor_command;	// Motor Status
+/* return 1 << (mame_rand()&1);         // Motor Status */
+	return scudhamm_motor_command;	/* Motor Status */
 }
 
 
@@ -517,14 +481,15 @@ READ16_HANDLER( scudhamm_motor_pos_r )
 }
 
 
-/*  Move the motor.
-
-    fedc ba98 7654 32--
-    ---- ---- ---- --1-     Move Up
-    ---- ---- ---- ---0     Move Down
-
-    Within $20 vblanks the motor must reach the target. */
-
+/**
+ * Move the motor.
+ *
+ * fedc ba98 7654 32--
+ * ---- ---- ---- --1-     Move Up
+ * ---- ---- ---- ---0     Move Down
+ *
+ * Within $20 vblanks the motor must reach the target.
+ */
 WRITE16_HANDLER( scudhamm_motor_command_w )
 {
 	COMBINE_DATA( &scudhamm_motor_command );
@@ -537,16 +502,16 @@ READ16_HANDLER( scudhamm_analog_r )
 }
 
 
-/*
-    I don't know how many leds are there, but each bit in the buttons input
-    port (coins, tilt, buttons, select etc.) triggers the corresponding bit
-    in this word. I mapped the 3 buttons to the first 3 led.
-*/
+/**
+ * I don't know how many leds are there, but each bit in the buttons input
+ * port (coins, tilt, buttons, select etc.) triggers the corresponding bit
+ * in this word. I mapped the 3 buttons to the first 3 led.
+ */
 WRITE16_HANDLER( scudhamm_leds_w )
 {
 	if (ACCESSING_MSB)
 	{
- 		set_led_status(0, data & 0x0100);	// 3 buttons
+ 		set_led_status(0, data & 0x0100);	/* 3 buttons */
 		set_led_status(1, data & 0x0200);
 		set_led_status(2, data & 0x0400);
 	}
@@ -557,10 +522,10 @@ WRITE16_HANDLER( scudhamm_leds_w )
 }
 
 
-/*
-    $FFFC during self test, $FFFF onwards.
-    It could be audio(L/R) or layers(0/2) enable.
-*/
+/**
+ * $FFFC during self test, $FFFF onwards.
+ * It could be audio(L/R) or layers(0/2) enable.
+ */
 WRITE16_HANDLER( scudhamm_enable_w )
 {
 }
@@ -576,41 +541,37 @@ WRITE16_HANDLER( scudhamm_oki_bank_w )
 }
 
 static ADDRESS_MAP_START( readmem_scudhamm, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM					)	// ROM
-	AM_RANGE(0x0f0000, 0x0fffff) AM_READ(MRA16_RAM					)	// Work RAM + Spriteram
-	AM_RANGE(0x082000, 0x082fff) AM_READ(MRA16_RAM					)	// Video Registers + RAM
-	AM_RANGE(0x0a0000, 0x0a3fff) AM_READ(MRA16_RAM					)	// Scroll RAM 0
-	AM_RANGE(0x0b0000, 0x0b3fff) AM_READ(MRA16_RAM					)	// Scroll RAM 2
-	AM_RANGE(0x0b8000, 0x0bffff) AM_READ(MRA16_RAM					)	// Palette
-	AM_RANGE(0x100008, 0x100009) AM_READ(input_port_0_word_r		)	// Buttons
-	AM_RANGE(0x100014, 0x100015) AM_READ(OKIM6295_status_0_lsb_r	)	// Sound
-	AM_RANGE(0x100018, 0x100019) AM_READ(OKIM6295_status_1_lsb_r	)	//
-	AM_RANGE(0x100040, 0x100041) AM_READ(scudhamm_analog_r			)	// A / D
-	AM_RANGE(0x100044, 0x100045) AM_READ(scudhamm_motor_pos_r		)	// Motor Position
-	AM_RANGE(0x100050, 0x100051) AM_READ(scudhamm_motor_status_r	)	// Motor Limit Switches
-	AM_RANGE(0x10005c, 0x10005d) AM_READ(input_port_2_word_r		)	// 2 x DSW
+	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM					)	/* ROM */
+	AM_RANGE(0x0f0000, 0x0fffff) AM_READ(MRA16_RAM					)	/* Work RAM + Spriteram */
+	AM_RANGE(0x082000, 0x082fff) AM_READ(MRA16_RAM					)	/* Video Registers + RAM */
+	AM_RANGE(0x0a0000, 0x0a3fff) AM_READ(MRA16_RAM					)	/* Scroll RAM 0 */
+	AM_RANGE(0x0b0000, 0x0b3fff) AM_READ(MRA16_RAM					)	/* Scroll RAM 2 */
+	AM_RANGE(0x0b8000, 0x0bffff) AM_READ(MRA16_RAM					)	/* Palette */
+	AM_RANGE(0x100008, 0x100009) AM_READ(input_port_0_word_r		)	/* Buttons */
+	AM_RANGE(0x100014, 0x100015) AM_READ(OKIM6295_status_0_lsb_r	)	/* Sound */
+	AM_RANGE(0x100018, 0x100019) AM_READ(OKIM6295_status_1_lsb_r	)
+	AM_RANGE(0x100040, 0x100041) AM_READ(scudhamm_analog_r			)	/* A / D */
+	AM_RANGE(0x100044, 0x100045) AM_READ(scudhamm_motor_pos_r		)	/* Motor Position */
+	AM_RANGE(0x100050, 0x100051) AM_READ(scudhamm_motor_status_r	)	/* Motor Limit Switches */
+	AM_RANGE(0x10005c, 0x10005d) AM_READ(input_port_2_word_r		)	/* 2 x DSW */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writemem_scudhamm, ADDRESS_SPACE_PROGRAM, 16 )
- 	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM					)	// ROM
-	AM_RANGE(0x0f0000, 0x0fffff) AM_WRITE(MWA16_RAM) AM_BASE(				&megasys1_ram			)	// Work RAM + Spriteram
-	AM_RANGE(0x082000, 0x082fff) AM_WRITE(scudhamm_vregs_w) AM_BASE(		&megasys1_vregs			)	// Video Registers + RAM
-	AM_RANGE(0x0a0000, 0x0a3fff) AM_WRITE(megasys1_scrollram_0_w) AM_BASE(	&megasys1_scrollram[0]	)	// Scroll RAM 0
-	AM_RANGE(0x0b0000, 0x0b3fff) AM_WRITE(megasys1_scrollram_2_w) AM_BASE(	&megasys1_scrollram[2]	)	// Scroll RAM 2
-	AM_RANGE(0x0b8000, 0x0bffff) AM_WRITE(scudhamm_paletteram16_w) AM_BASE(	&paletteram16			)	// Palette
- 	AM_RANGE(0x100000, 0x100001) AM_WRITE(scudhamm_oki_bank_w		)	// Sound
- 	AM_RANGE(0x100008, 0x100009) AM_WRITE(scudhamm_leds_w			)	// Leds
-	AM_RANGE(0x100014, 0x100015) AM_WRITE(OKIM6295_data_0_lsb_w		)	// Sound
-	AM_RANGE(0x100018, 0x100019) AM_WRITE(OKIM6295_data_1_lsb_w		)	//
-	AM_RANGE(0x10001c, 0x10001d) AM_WRITE(scudhamm_enable_w			)	// ?
-	AM_RANGE(0x100040, 0x100041) AM_WRITE(MWA16_NOP					)	// ? 0 written before reading
-	AM_RANGE(0x100050, 0x100051) AM_WRITE(scudhamm_motor_command_w	)	// Move Motor
+ 	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM					)	/* ROM */
+	AM_RANGE(0x0f0000, 0x0fffff) AM_WRITE(MWA16_RAM) AM_BASE(				&megasys1_ram			)	/* Work RAM + Spriteram */
+	AM_RANGE(0x082000, 0x082fff) AM_WRITE(scudhamm_vregs_w) AM_BASE(		&megasys1_vregs			)	/* Video Registers + RAM */
+	AM_RANGE(0x0a0000, 0x0a3fff) AM_WRITE(megasys1_scrollram_0_w) AM_BASE(	&megasys1_scrollram[0]	)	/* Scroll RAM 0 */
+	AM_RANGE(0x0b0000, 0x0b3fff) AM_WRITE(megasys1_scrollram_2_w) AM_BASE(	&megasys1_scrollram[2]	)	/* Scroll RAM 2 */
+	AM_RANGE(0x0b8000, 0x0bffff) AM_WRITE(scudhamm_paletteram16_w) AM_BASE(	&paletteram16			)	/* Palette */
+ 	AM_RANGE(0x100000, 0x100001) AM_WRITE(scudhamm_oki_bank_w		)	/* Sound */
+ 	AM_RANGE(0x100008, 0x100009) AM_WRITE(scudhamm_leds_w			)	/* Leds */
+	AM_RANGE(0x100014, 0x100015) AM_WRITE(OKIM6295_data_0_lsb_w		)	/* Sound */
+	AM_RANGE(0x100018, 0x100019) AM_WRITE(OKIM6295_data_1_lsb_w		)
+	AM_RANGE(0x10001c, 0x10001d) AM_WRITE(scudhamm_enable_w			)	/* ? */
+	AM_RANGE(0x100040, 0x100041) AM_WRITE(MWA16_NOP					)	/* ? 0 written before reading */
+	AM_RANGE(0x100050, 0x100051) AM_WRITE(scudhamm_motor_command_w	)	/* Move Motor */
 ADDRESS_MAP_END
 
-
-/**************************************************************************
-                            Arm Champs II
-**************************************************************************/
 
 static READ16_HANDLER( armchmp2_motor_status_r )
 {
@@ -630,7 +591,7 @@ static READ16_HANDLER( armchmp2_analog_r )
 	armdelta = readinputport(1) - armold;
 	armold = readinputport(1);
 
-	return ~( scudhamm_motor_command + armdelta );	// + x : x<=0 and player loses, x>0 and player wins
+	return ~( scudhamm_motor_command + armdelta );	/* + x : x<=0 and player loses, x>0 and player wins */
 }
 
 static READ16_HANDLER( armchmp2_buttons_r )
@@ -646,14 +607,14 @@ static READ16_HANDLER( armchmp2_buttons_r )
 	return ret;
 }
 
-/*
-    f--- ---- ---- ----
-    -edc ---- ---- ----     Leds
-    ---- ba9- ---- ----
-    ---- ---8 ---- ----     Start button led
-    ---- ---- 76-- ----     Coin counters
-    ---- ---- --54 3210
-*/
+/**
+ * f--- ---- ---- ----
+ * -edc ---- ---- ----     Leds
+ * ---- ba9- ---- ----
+ * ---- ---8 ---- ----     Start button led
+ * ---- ---- 76-- ----     Coin counters
+ * ---- ---- --54 3210
+ */
 static WRITE16_HANDLER( armchmp2_leds_w )
 {
 	if (ACCESSING_MSB)
@@ -672,163 +633,131 @@ static WRITE16_HANDLER( armchmp2_leds_w )
 }
 
 static ADDRESS_MAP_START( readmem_armchmp2, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM					)	// ROM
-	AM_RANGE(0x0f0000, 0x0fffff) AM_READ(MRA16_RAM					)	// Work RAM + Spriteram
-	AM_RANGE(0x082000, 0x082fff) AM_READ(MRA16_RAM					)	// Video Registers + RAM
-	AM_RANGE(0x0a0000, 0x0a3fff) AM_READ(MRA16_RAM					)	// Scroll RAM 0
-	AM_RANGE(0x0b0000, 0x0b3fff) AM_READ(MRA16_RAM					)	// Scroll RAM 2
-	AM_RANGE(0x0b8000, 0x0bffff) AM_READ(MRA16_RAM					)	// Palette
-	AM_RANGE(0x100000, 0x100001) AM_READ(input_port_2_word_r		)	// DSW
-	AM_RANGE(0x100004, 0x100005) AM_READ(input_port_3_word_r		)	// DSW
-	AM_RANGE(0x100008, 0x100009) AM_READ(armchmp2_buttons_r			)	// Buttons + Sensors
-	AM_RANGE(0x10000c, 0x10000d) AM_READ(armchmp2_analog_r			)	// A / D
-	AM_RANGE(0x100010, 0x100011) AM_READ(armchmp2_motor_status_r	)	// Motor Limit Switches?
-	AM_RANGE(0x100014, 0x100015) AM_READ(OKIM6295_status_0_lsb_r	)	// Sound
-	AM_RANGE(0x100018, 0x100019) AM_READ(OKIM6295_status_1_lsb_r	)	//
+	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM					)	/* ROM */
+	AM_RANGE(0x0f0000, 0x0fffff) AM_READ(MRA16_RAM					)	/* Work RAM + Spriteram */
+	AM_RANGE(0x082000, 0x082fff) AM_READ(MRA16_RAM					)	/* Video Registers + RAM */
+	AM_RANGE(0x0a0000, 0x0a3fff) AM_READ(MRA16_RAM					)	/* Scroll RAM 0 */
+	AM_RANGE(0x0b0000, 0x0b3fff) AM_READ(MRA16_RAM					)	/* Scroll RAM 2 */
+	AM_RANGE(0x0b8000, 0x0bffff) AM_READ(MRA16_RAM					)	/* Palette */
+	AM_RANGE(0x100000, 0x100001) AM_READ(input_port_2_word_r		)	/* DSW */
+	AM_RANGE(0x100004, 0x100005) AM_READ(input_port_3_word_r		)	/* DSW */
+	AM_RANGE(0x100008, 0x100009) AM_READ(armchmp2_buttons_r			)	/* Buttons + Sensors */
+	AM_RANGE(0x10000c, 0x10000d) AM_READ(armchmp2_analog_r			)	/* A / D */
+	AM_RANGE(0x100010, 0x100011) AM_READ(armchmp2_motor_status_r	)	/* Motor Limit Switches? */
+	AM_RANGE(0x100014, 0x100015) AM_READ(OKIM6295_status_0_lsb_r	)	/* Sound */
+	AM_RANGE(0x100018, 0x100019) AM_READ(OKIM6295_status_1_lsb_r	)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writemem_armchmp2, ADDRESS_SPACE_PROGRAM, 16 )
- 	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM					)	// ROM
-	AM_RANGE(0x0f0000, 0x0fffff) AM_WRITE(MWA16_RAM) AM_BASE(				&megasys1_ram			)	// Work RAM + Spriteram
-	AM_RANGE(0x082000, 0x082fff) AM_WRITE(scudhamm_vregs_w) AM_BASE(		&megasys1_vregs			)	// Video Registers + RAM
-	AM_RANGE(0x0a0000, 0x0a3fff) AM_WRITE(megasys1_scrollram_0_w) AM_BASE(	&megasys1_scrollram[0]	)	// Scroll RAM 0
-	AM_RANGE(0x0b0000, 0x0b3fff) AM_WRITE(megasys1_scrollram_2_w) AM_BASE(	&megasys1_scrollram[2]	)	// Scroll RAM 2
-	AM_RANGE(0x0b8000, 0x0bffff) AM_WRITE(scudhamm_paletteram16_w) AM_BASE(	&paletteram16			)	// Palette
- 	AM_RANGE(0x100000, 0x100001) AM_WRITE(scudhamm_oki_bank_w		)	// Sound
- 	AM_RANGE(0x100008, 0x100009) AM_WRITE(armchmp2_leds_w			)	// Leds + Coin Counters
- 	AM_RANGE(0x10000c, 0x10000d) AM_WRITE(MWA16_NOP					)	// ?
-	AM_RANGE(0x100010, 0x100011) AM_WRITE(armchmp2_motor_command_w	)	// Move Motor
-	AM_RANGE(0x100014, 0x100015) AM_WRITE(OKIM6295_data_0_lsb_w		)	// Sound
-	AM_RANGE(0x100018, 0x100019) AM_WRITE(OKIM6295_data_1_lsb_w		)	//
+ 	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM					)	/* ROM */
+	AM_RANGE(0x0f0000, 0x0fffff) AM_WRITE(MWA16_RAM) AM_BASE(				&megasys1_ram			)	/* Work RAM + Spriteram */
+	AM_RANGE(0x082000, 0x082fff) AM_WRITE(scudhamm_vregs_w) AM_BASE(		&megasys1_vregs			)	/* Video Registers + RAM */
+	AM_RANGE(0x0a0000, 0x0a3fff) AM_WRITE(megasys1_scrollram_0_w) AM_BASE(	&megasys1_scrollram[0]	)	/* Scroll RAM 0 */
+	AM_RANGE(0x0b0000, 0x0b3fff) AM_WRITE(megasys1_scrollram_2_w) AM_BASE(	&megasys1_scrollram[2]	)	/* Scroll RAM 2 */
+	AM_RANGE(0x0b8000, 0x0bffff) AM_WRITE(scudhamm_paletteram16_w) AM_BASE(	&paletteram16			)	/* Palette */
+ 	AM_RANGE(0x100000, 0x100001) AM_WRITE(scudhamm_oki_bank_w		)	/* Sound */
+ 	AM_RANGE(0x100008, 0x100009) AM_WRITE(armchmp2_leds_w			)	/* Leds + Coin Counters */
+ 	AM_RANGE(0x10000c, 0x10000d) AM_WRITE(MWA16_NOP					)	/* ? */
+	AM_RANGE(0x100010, 0x100011) AM_WRITE(armchmp2_motor_command_w	)	/* Move Motor */
+	AM_RANGE(0x100014, 0x100015) AM_WRITE(OKIM6295_data_0_lsb_w		)	/* Sound */
+	AM_RANGE(0x100018, 0x100019) AM_WRITE(OKIM6295_data_1_lsb_w		)
 ADDRESS_MAP_END
 
-
-/**************************************************************************
-
-
-                    Memory Maps - Road CPUs (#2 & #3)
-
-
-**************************************************************************/
-
-/**************************************************************************
-                                Big Run
-**************************************************************************/
 
 static ADDRESS_MAP_START( bigrun_readmem2, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM		)	// ROM
-	AM_RANGE(0x0c0000, 0x0c3fff) AM_READ(MRA16_RAM		)	// RAM
-	AM_RANGE(0x040000, 0x047fff) AM_READ(sharedram1_r	)	// Shared RAM (with Main CPU)
-	AM_RANGE(0x080000, 0x0807ff) AM_READ(MRA16_RAM		)	// Road RAM
+	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM		)	/* ROM */
+	AM_RANGE(0x0c0000, 0x0c3fff) AM_READ(MRA16_RAM		)	/* RAM */
+	AM_RANGE(0x040000, 0x047fff) AM_READ(sharedram1_r	)	/* Shared RAM (with Main CPU) */
+	AM_RANGE(0x080000, 0x0807ff) AM_READ(MRA16_RAM		)	/* Road RAM */
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( bigrun_writemem2, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM							)	// ROM
-	AM_RANGE(0x0c0000, 0x0c3fff) AM_WRITE(MWA16_RAM							)	// RAM
+	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM							)	/* ROM */
+	AM_RANGE(0x0c0000, 0x0c3fff) AM_WRITE(MWA16_RAM							)	/* RAM */
 	/* 800 bytes tested: */
-	AM_RANGE(0x040000, 0x047fff) AM_WRITE(sharedram1_w						)	// Shared RAM (with Main CPU)
-	AM_RANGE(0x080000, 0x0807ff) AM_WRITE(MWA16_RAM) AM_BASE(&cischeat_roadram[0]	)	// Road RAM
+	AM_RANGE(0x040000, 0x047fff) AM_WRITE(sharedram1_w						)	/* Shared RAM (with Main CPU) */
+	AM_RANGE(0x080000, 0x0807ff) AM_WRITE(MWA16_RAM) AM_BASE(&cischeat_roadram[0]	)	/* Road RAM */
 ADDRESS_MAP_END
 
 
 static ADDRESS_MAP_START( bigrun_readmem3, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM		)	// ROM
-	AM_RANGE(0x0c0000, 0x0c3fff) AM_READ(MRA16_RAM		)	// RAM
-	AM_RANGE(0x040000, 0x047fff) AM_READ(sharedram2_r	)	// Shared RAM (with Main CPU)
-	AM_RANGE(0x080000, 0x0807ff) AM_READ(MRA16_RAM		)	// Road RAM
+	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM		)	/* ROM */
+	AM_RANGE(0x0c0000, 0x0c3fff) AM_READ(MRA16_RAM		)	/* RAM */
+	AM_RANGE(0x040000, 0x047fff) AM_READ(sharedram2_r	)	/* Shared RAM (with Main CPU) */
+	AM_RANGE(0x080000, 0x0807ff) AM_READ(MRA16_RAM		)	/* Road RAM */
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( bigrun_writemem3, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM							)	// ROM
-	AM_RANGE(0x0c0000, 0x0c3fff) AM_WRITE(MWA16_RAM							)	// RAM
-	AM_RANGE(0x040000, 0x047fff) AM_WRITE(sharedram2_w						)	// Shared RAM (with Main CPU)
-	AM_RANGE(0x080000, 0x0807ff) AM_WRITE(MWA16_RAM) AM_BASE(&cischeat_roadram[1]	)	// Road RAM
+	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM							)	/* ROM */
+	AM_RANGE(0x0c0000, 0x0c3fff) AM_WRITE(MWA16_RAM							)	/* RAM */
+	AM_RANGE(0x040000, 0x047fff) AM_WRITE(sharedram2_w						)	/* Shared RAM (with Main CPU) */
+	AM_RANGE(0x080000, 0x0807ff) AM_WRITE(MWA16_RAM) AM_BASE(&cischeat_roadram[1]	)	/* Road RAM */
 ADDRESS_MAP_END
 
-
-/**************************************************************************
-                                Cisco Heat
-**************************************************************************/
 
 static ADDRESS_MAP_START( cischeat_readmem2, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM		)	// ROM
-	AM_RANGE(0x200000, 0x23ffff) AM_READ(rom_2_r		)	// ROM
-	AM_RANGE(0x0c0000, 0x0c3fff) AM_READ(MRA16_RAM		)	// RAM
-	AM_RANGE(0x040000, 0x047fff) AM_READ(sharedram1_r	)	// Shared RAM (with Main CPU)
-	AM_RANGE(0x080000, 0x0807ff) AM_READ(MRA16_RAM		)	// Road RAM
+	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM		)	/* ROM */
+	AM_RANGE(0x200000, 0x23ffff) AM_READ(rom_2_r		)	/* ROM */
+	AM_RANGE(0x0c0000, 0x0c3fff) AM_READ(MRA16_RAM		)	/* RAM */
+	AM_RANGE(0x040000, 0x047fff) AM_READ(sharedram1_r	)	/* Shared RAM (with Main CPU) */
+	AM_RANGE(0x080000, 0x0807ff) AM_READ(MRA16_RAM		)	/* Road RAM */
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( cischeat_writemem2, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM							)	// ROM
-	AM_RANGE(0x200000, 0x23ffff) AM_WRITE(MWA16_ROM							)	// ROM
-	AM_RANGE(0x0c0000, 0x0c3fff) AM_WRITE(MWA16_RAM							)	// RAM
-	AM_RANGE(0x040000, 0x047fff) AM_WRITE(sharedram1_w						)	// Shared RAM (with Main CPU)
-	AM_RANGE(0x080000, 0x0807ff) AM_WRITE(MWA16_RAM) AM_BASE(&cischeat_roadram[0]	)	// Road RAM
-	AM_RANGE(0x100000, 0x100001) AM_WRITE(MWA16_NOP							)	// watchdog
+	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM							)	/* ROM */
+	AM_RANGE(0x200000, 0x23ffff) AM_WRITE(MWA16_ROM							)	/* ROM */
+	AM_RANGE(0x0c0000, 0x0c3fff) AM_WRITE(MWA16_RAM							)	/* RAM */
+	AM_RANGE(0x040000, 0x047fff) AM_WRITE(sharedram1_w						)	/* Shared RAM (with Main CPU) */
+	AM_RANGE(0x080000, 0x0807ff) AM_WRITE(MWA16_RAM) AM_BASE(&cischeat_roadram[0]	)	/* Road RAM */
+	AM_RANGE(0x100000, 0x100001) AM_WRITE(MWA16_NOP							)	/* watchdog */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( cischeat_readmem3, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM		)	// ROM
-	AM_RANGE(0x200000, 0x23ffff) AM_READ(rom_3_r		)	// ROM
-	AM_RANGE(0x0c0000, 0x0c3fff) AM_READ(MRA16_RAM		)	// RAM
-	AM_RANGE(0x040000, 0x047fff) AM_READ(sharedram2_r	)	// Shared RAM (with Main CPU)
-	AM_RANGE(0x080000, 0x0807ff) AM_READ(MRA16_RAM		)	// Road RAM
+	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM		)	/* ROM */
+	AM_RANGE(0x200000, 0x23ffff) AM_READ(rom_3_r		)	/* ROM */
+	AM_RANGE(0x0c0000, 0x0c3fff) AM_READ(MRA16_RAM		)	/* RAM */
+	AM_RANGE(0x040000, 0x047fff) AM_READ(sharedram2_r	)	/* Shared RAM (with Main CPU) */
+	AM_RANGE(0x080000, 0x0807ff) AM_READ(MRA16_RAM		)	/* Road RAM */
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( cischeat_writemem3, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM							)	// ROM
-	AM_RANGE(0x200000, 0x23ffff) AM_WRITE(MWA16_ROM							)	// ROM
-	AM_RANGE(0x0c0000, 0x0c3fff) AM_WRITE(MWA16_RAM							)	// RAM
-	AM_RANGE(0x040000, 0x047fff) AM_WRITE(sharedram2_w						)	// Shared RAM (with Main CPU)
-	AM_RANGE(0x080000, 0x0807ff) AM_WRITE(MWA16_RAM) AM_BASE(&cischeat_roadram[1]	)	// Road RAM
-	AM_RANGE(0x100000, 0x100001) AM_WRITE(MWA16_NOP							)	// watchdog
+	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM							)	/* ROM */
+	AM_RANGE(0x200000, 0x23ffff) AM_WRITE(MWA16_ROM							)	/* ROM */
+	AM_RANGE(0x0c0000, 0x0c3fff) AM_WRITE(MWA16_RAM							)	/* RAM */
+	AM_RANGE(0x040000, 0x047fff) AM_WRITE(sharedram2_w						)	/* Shared RAM (with Main CPU) */
+	AM_RANGE(0x080000, 0x0807ff) AM_WRITE(MWA16_RAM) AM_BASE(&cischeat_roadram[1]	)	/* Road RAM */
+	AM_RANGE(0x100000, 0x100001) AM_WRITE(MWA16_NOP							)	/* watchdog */
 ADDRESS_MAP_END
 
 
-
-/**************************************************************************
-                            F1 GrandPrix Star
-**************************************************************************/
 
 static ADDRESS_MAP_START( f1gpstar_readmem2, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM		)	// ROM
-	AM_RANGE(0x180000, 0x183fff) AM_READ(MRA16_RAM		)	// RAM
-	AM_RANGE(0x080000, 0x0807ff) AM_READ(sharedram1_r	)	// Shared RAM (with Main CPU)
-	AM_RANGE(0x100000, 0x1007ff) AM_READ(MRA16_RAM		)	// Road RAM
+	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM		)	/* ROM */
+	AM_RANGE(0x180000, 0x183fff) AM_READ(MRA16_RAM		)	/* RAM */
+	AM_RANGE(0x080000, 0x0807ff) AM_READ(sharedram1_r	)	/* Shared RAM (with Main CPU) */
+	AM_RANGE(0x100000, 0x1007ff) AM_READ(MRA16_RAM		)	/* Road RAM */
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( f1gpstar_writemem2, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM							)	// ROM
-	AM_RANGE(0x180000, 0x183fff) AM_WRITE(MWA16_RAM							)	// RAM
-	AM_RANGE(0x080000, 0x0807ff) AM_WRITE(sharedram1_w						)	// Shared RAM (with Main CPU)
-	AM_RANGE(0x100000, 0x1007ff) AM_WRITE(MWA16_RAM) AM_BASE(&cischeat_roadram[0]	)	// Road RAM
-	AM_RANGE(0x200000, 0x200001) AM_WRITE(MWA16_NOP							)	// watchdog
+	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM							)	/* ROM */
+	AM_RANGE(0x180000, 0x183fff) AM_WRITE(MWA16_RAM							)	/* RAM */
+	AM_RANGE(0x080000, 0x0807ff) AM_WRITE(sharedram1_w						)	/* Shared RAM (with Main CPU) */
+	AM_RANGE(0x100000, 0x1007ff) AM_WRITE(MWA16_RAM) AM_BASE(&cischeat_roadram[0]	)	/* Road RAM */
+	AM_RANGE(0x200000, 0x200001) AM_WRITE(MWA16_NOP							)	/* watchdog */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( f1gpstar_readmem3, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM		)	// ROM
-	AM_RANGE(0x180000, 0x183fff) AM_READ(MRA16_RAM		)	// RAM
-	AM_RANGE(0x080000, 0x0807ff) AM_READ(sharedram2_r	)	// Shared RAM (with Main CPU)
-	AM_RANGE(0x100000, 0x1007ff) AM_READ(MRA16_RAM		)	// Road RAM
+	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM		)	/* ROM */
+	AM_RANGE(0x180000, 0x183fff) AM_READ(MRA16_RAM		)	/* RAM */
+	AM_RANGE(0x080000, 0x0807ff) AM_READ(sharedram2_r	)	/* Shared RAM (with Main CPU) */
+	AM_RANGE(0x100000, 0x1007ff) AM_READ(MRA16_RAM		)	/* Road RAM */
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( f1gpstar_writemem3, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM							)	// ROM
-	AM_RANGE(0x180000, 0x183fff) AM_WRITE(MWA16_RAM							)	// RAM
-	AM_RANGE(0x080000, 0x0807ff) AM_WRITE(sharedram2_w						)	// Shared RAM (with Main CPU)
-	AM_RANGE(0x100000, 0x1007ff) AM_WRITE(MWA16_RAM) AM_BASE(&cischeat_roadram[1]	)	// Road RAM
-	AM_RANGE(0x200000, 0x200001) AM_WRITE(MWA16_NOP							)	// watchdog
+	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM							)	/* ROM */
+	AM_RANGE(0x180000, 0x183fff) AM_WRITE(MWA16_RAM							)	/* RAM */
+	AM_RANGE(0x080000, 0x0807ff) AM_WRITE(sharedram2_w						)	/* Shared RAM (with Main CPU) */
+	AM_RANGE(0x100000, 0x1007ff) AM_WRITE(MWA16_RAM) AM_BASE(&cischeat_roadram[1]	)	/* Road RAM */
+	AM_RANGE(0x200000, 0x200001) AM_WRITE(MWA16_NOP							)	/* watchdog */
 ADDRESS_MAP_END
 
-
-/**************************************************************************
-
-
-                        Memory Maps - Sound CPU (#4)
-
-
-**************************************************************************/
 
 /* Music tempo driven by the YM2151 timers (status reg polled) */
 
-
-/**************************************************************************
-                                Big Run
-**************************************************************************/
 
 WRITE16_HANDLER( bigrun_soundbank_w )
 {
@@ -840,29 +769,25 @@ WRITE16_HANDLER( bigrun_soundbank_w )
 }
 
 static ADDRESS_MAP_START( bigrun_sound_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM						)	// ROM
-	AM_RANGE(0x0f0000, 0x0fffff) AM_READ(MRA16_RAM						)	// RAM
-	AM_RANGE(0x040000, 0x040001) AM_READ(soundlatch_word_r				)	// From Main CPU
+	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM						)	/* ROM */
+	AM_RANGE(0x0f0000, 0x0fffff) AM_READ(MRA16_RAM						)	/* RAM */
+	AM_RANGE(0x040000, 0x040001) AM_READ(soundlatch_word_r				)	/* From Main CPU */
 	AM_RANGE(0x080002, 0x080003) AM_READ(YM2151_status_port_0_lsb_r	)
 	AM_RANGE(0x0a0000, 0x0a0001) AM_READ(OKIM6295_status_0_lsb_r		)
 	AM_RANGE(0x0c0000, 0x0c0001) AM_READ(OKIM6295_status_1_lsb_r		)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( bigrun_sound_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0x0f0000, 0x0fffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0x040000, 0x040001) AM_WRITE(bigrun_soundbank_w			)	// Sample Banking
-	AM_RANGE(0x060000, 0x060001) AM_WRITE(soundlatch2_word_w			)	// To Main CPU
+	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0x0f0000, 0x0fffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0x040000, 0x040001) AM_WRITE(bigrun_soundbank_w			)	/* Sample Banking */
+	AM_RANGE(0x060000, 0x060001) AM_WRITE(soundlatch2_word_w			)	/* To Main CPU */
 	AM_RANGE(0x080000, 0x080001) AM_WRITE(YM2151_register_port_0_lsb_w	)
 	AM_RANGE(0x080002, 0x080003) AM_WRITE(YM2151_data_port_0_lsb_w		)
 	AM_RANGE(0x0a0000, 0x0a0003) AM_WRITE(OKIM6295_data_0_lsb_w			)
 	AM_RANGE(0x0c0000, 0x0c0003) AM_WRITE(OKIM6295_data_1_lsb_w			)
 ADDRESS_MAP_END
 
-
-/**************************************************************************
-                                Cisco Heat
-**************************************************************************/
 
 WRITE16_HANDLER( cischeat_soundbank_0_w )
 {
@@ -874,20 +799,20 @@ WRITE16_HANDLER( cischeat_soundbank_1_w )
 }
 
 static ADDRESS_MAP_START( cischeat_sound_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM						)	// ROM
-	AM_RANGE(0x0f0000, 0x0fffff) AM_READ(MRA16_RAM						)	// RAM
-	AM_RANGE(0x060004, 0x060005) AM_READ(soundlatch_word_r				)	// From Main CPU
+	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM						)	/* ROM */
+	AM_RANGE(0x0f0000, 0x0fffff) AM_READ(MRA16_RAM						)	/* RAM */
+	AM_RANGE(0x060004, 0x060005) AM_READ(soundlatch_word_r				)	/* From Main CPU */
 	AM_RANGE(0x080002, 0x080003) AM_READ(YM2151_status_port_0_lsb_r	)
 	AM_RANGE(0x0a0000, 0x0a0001) AM_READ(OKIM6295_status_0_lsb_r		)
 	AM_RANGE(0x0c0000, 0x0c0001) AM_READ(OKIM6295_status_1_lsb_r		)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( cischeat_sound_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0x0f0000, 0x0fffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0x040002, 0x040003) AM_WRITE(cischeat_soundbank_0_w		)	// Sample Banking
-	AM_RANGE(0x040004, 0x040005) AM_WRITE(cischeat_soundbank_1_w		)	// Sample Banking
-	AM_RANGE(0x060002, 0x060003) AM_WRITE(soundlatch2_word_w			)	// To Main CPU
+	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0x0f0000, 0x0fffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0x040002, 0x040003) AM_WRITE(cischeat_soundbank_0_w		)	/* Sample Banking */
+	AM_RANGE(0x040004, 0x040005) AM_WRITE(cischeat_soundbank_1_w		)	/* Sample Banking */
+	AM_RANGE(0x060002, 0x060003) AM_WRITE(soundlatch2_word_w			)	/* To Main CPU */
 	AM_RANGE(0x080000, 0x080001) AM_WRITE(YM2151_register_port_0_lsb_w	)
 	AM_RANGE(0x080002, 0x080003) AM_WRITE(YM2151_data_port_0_lsb_w		)
 	AM_RANGE(0x0a0000, 0x0a0003) AM_WRITE(OKIM6295_data_0_lsb_w			)
@@ -895,25 +820,21 @@ static ADDRESS_MAP_START( cischeat_sound_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-/**************************************************************************
-                            F1 GrandPrix Star
-**************************************************************************/
-
 static ADDRESS_MAP_START( f1gpstar_sound_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM						)	// ROM
-	AM_RANGE(0x0e0000, 0x0fffff) AM_READ(MRA16_RAM						)	// RAM              (cischeat: f0000-fffff)
-	AM_RANGE(0x060000, 0x060001) AM_READ(soundlatch_word_r				)	// From Main CPU    (cischeat: 60004)
+	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM						)	/* ROM */
+	AM_RANGE(0x0e0000, 0x0fffff) AM_READ(MRA16_RAM						)	/* RAM              (cischeat: f0000-fffff) */
+	AM_RANGE(0x060000, 0x060001) AM_READ(soundlatch_word_r				)	/* From Main CPU    (cischeat: 60004) */
 	AM_RANGE(0x080002, 0x080003) AM_READ(YM2151_status_port_0_lsb_r	)
 	AM_RANGE(0x0a0000, 0x0a0001) AM_READ(OKIM6295_status_0_lsb_r		)
 	AM_RANGE(0x0c0000, 0x0c0001) AM_READ(OKIM6295_status_1_lsb_r		)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( f1gpstar_sound_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0x0e0000, 0x0fffff) AM_WRITE(MWA16_RAM						)	// RAM              (cischeat: f0000-fffff)
-	AM_RANGE(0x040004, 0x040005) AM_WRITE(cischeat_soundbank_0_w		)	// Sample Banking   (cischeat: 40002)
-	AM_RANGE(0x040008, 0x040009) AM_WRITE(cischeat_soundbank_1_w		)	// Sample Banking   (cischeat: 40004)
-	AM_RANGE(0x060000, 0x060001) AM_WRITE(soundlatch2_word_w			)	// To Main CPU      (cischeat: 60002)
+	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0x0e0000, 0x0fffff) AM_WRITE(MWA16_RAM						)	/* RAM              (cischeat: f0000-fffff) */
+	AM_RANGE(0x040004, 0x040005) AM_WRITE(cischeat_soundbank_0_w		)	/* Sample Banking   (cischeat: 40002) */
+	AM_RANGE(0x040008, 0x040009) AM_WRITE(cischeat_soundbank_1_w		)	/* Sample Banking   (cischeat: 40004) */
+	AM_RANGE(0x060000, 0x060001) AM_WRITE(soundlatch2_word_w			)	/* To Main CPU      (cischeat: 60002) */
 	AM_RANGE(0x080000, 0x080001) AM_WRITE(YM2151_register_port_0_lsb_w	)
 	AM_RANGE(0x080002, 0x080003) AM_WRITE(YM2151_data_port_0_lsb_w		)
 	AM_RANGE(0x0a0000, 0x0a0003) AM_WRITE(OKIM6295_data_0_lsb_w			)
@@ -921,106 +842,86 @@ static ADDRESS_MAP_START( f1gpstar_sound_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-/**************************************************************************
-                            F1 GrandPrix Star II
-**************************************************************************/
-
 static ADDRESS_MAP_START( f1gpstr2_sound_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM						)	// ROM
-	AM_RANGE(0x0e0000, 0x0fffff) AM_READ(MRA16_RAM						)	// RAM
-	AM_RANGE(0x060004, 0x060005) AM_READ(soundlatch_word_r				)	// From Main CPU    (f1gpstar: 60000)
+	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM						)	/* ROM */
+	AM_RANGE(0x0e0000, 0x0fffff) AM_READ(MRA16_RAM						)	/* RAM */
+	AM_RANGE(0x060004, 0x060005) AM_READ(soundlatch_word_r				)	/* From Main CPU    (f1gpstar: 60000) */
 	AM_RANGE(0x080002, 0x080003) AM_READ(YM2151_status_port_0_lsb_r	)
 	AM_RANGE(0x0a0000, 0x0a0001) AM_READ(OKIM6295_status_0_lsb_r		)
 	AM_RANGE(0x0c0000, 0x0c0001) AM_READ(OKIM6295_status_1_lsb_r		)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( f1gpstr2_sound_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0x0e0000, 0x0fffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0x040004, 0x040005) AM_WRITE(cischeat_soundbank_0_w		)	// Sample Banking
-	AM_RANGE(0x040008, 0x040009) AM_WRITE(cischeat_soundbank_1_w		)	// Sample Banking
-	AM_RANGE(0x04000e, 0x04000f) AM_WRITE(MWA16_NOP						)	// ? 0              (f1gpstar: no)
-	AM_RANGE(0x060002, 0x060003) AM_WRITE(soundlatch2_word_w			)	// To Main CPU      (f1gpstar: 60000)
+	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0x0e0000, 0x0fffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0x040004, 0x040005) AM_WRITE(cischeat_soundbank_0_w		)	/* Sample Banking */
+	AM_RANGE(0x040008, 0x040009) AM_WRITE(cischeat_soundbank_1_w		)	/* Sample Banking */
+	AM_RANGE(0x04000e, 0x04000f) AM_WRITE(MWA16_NOP						)	/* ? 0              (f1gpstar: no) */
+	AM_RANGE(0x060002, 0x060003) AM_WRITE(soundlatch2_word_w			)	/* To Main CPU      (f1gpstar: 60000) */
 	AM_RANGE(0x080000, 0x080001) AM_WRITE(YM2151_register_port_0_lsb_w	)
 	AM_RANGE(0x080002, 0x080003) AM_WRITE(YM2151_data_port_0_lsb_w		)
 	AM_RANGE(0x0a0000, 0x0a0003) AM_WRITE(OKIM6295_data_0_lsb_w			)
 	AM_RANGE(0x0c0000, 0x0c0003) AM_WRITE(OKIM6295_data_1_lsb_w			)
 ADDRESS_MAP_END
 
-/**************************************************************************
-
-
-                        Memory Maps - IO CPU (#5)
-
-
-**************************************************************************/
-
 READ16_HANDLER ( f1gpstr2_io_r )	{ return megasys1_vregs[offset + 0x1000/2]; }
 WRITE16_HANDLER( f1gpstr2_io_w )	{ COMBINE_DATA(&megasys1_vregs[offset + 0x1000/2]); }
 
 static ADDRESS_MAP_START( f1gpstr2_io_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM						)	// ROM
-	AM_RANGE(0x180000, 0x183fff) AM_READ(MRA16_RAM						)	// RAM
-	AM_RANGE(0x080000, 0x080fff) AM_READ(f1gpstr2_io_r					)	//
+	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM						)	/* ROM */
+	AM_RANGE(0x180000, 0x183fff) AM_READ(MRA16_RAM						)	/* RAM */
+	AM_RANGE(0x080000, 0x080fff) AM_READ(f1gpstr2_io_r					)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( f1gpstr2_io_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0x180000, 0x183fff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0x080000, 0x080fff) AM_WRITE(f1gpstr2_io_w					)	//
-	AM_RANGE(0x100000, 0x100001) AM_WRITE(MWA16_RAM) AM_BASE(&f1gpstr2_ioready	)	//
-	AM_RANGE(0x200000, 0x200001) AM_WRITE(MWA16_NOP						)	//
+	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0x180000, 0x183fff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0x080000, 0x080fff) AM_WRITE(f1gpstr2_io_w					)
+	AM_RANGE(0x100000, 0x100001) AM_WRITE(MWA16_RAM) AM_BASE(&f1gpstr2_ioready	)
+	AM_RANGE(0x200000, 0x200001) AM_WRITE(MWA16_NOP						)
 ADDRESS_MAP_END
 
 
-/***************************************************************************
+/*
+ * Fake input port to read the status of five buttons: used to
+ * implement the shift using 2 buttons, and the accelerator in
+ * f1gpstar
+ */
 
-
-                                Input Ports
-
-
-***************************************************************************/
-
-/* Fake input port to read the status of five buttons: used to
-   implement the shift using 2 buttons, and the accelerator in
-   f1gpstar */
-
-/**************************************************************************
-                                Big Run
-**************************************************************************/
-
-//  Input Ports:    [0] Fake: Buttons Status
-//                  [1] Coins       [2] Controls    [3] Unknown
-//                  [4] DSW 1 & 2   [5] DSW 3       [6] Driving Wheel
+/*
+ * Input Ports:    [0] Fake: Buttons Status
+ *                 [1] Coins       [2] Controls    [3] Unknown
+ *                 [4] DSW 1 & 2   [5] DSW 3       [6] Driving Wheel
+ */
 
 INPUT_PORTS_START( bigrun )
-	PORT_START_TAG("FAKE")	// IN0 - Fake input port - Buttons status
+	PORT_START_TAG("FAKE")	/* IN0 - Fake input port - Buttons status */
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_NAME("P1 Accelerator")\
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_NAME("P1 Low Gear")\
 	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_BUTTON4 ) PORT_NAME("P1 High Gear")\
 
-	PORT_START_TAG("IN1")	// Coins - $80000.w
+	PORT_START_TAG("IN1")	/* Coins - $80000.w */
 	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_COIN1    )
 	PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_COIN2    )
 	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_SERVICE1 )
-	PORT_SERVICE_NO_TOGGLE( 0x08, IP_ACTIVE_LOW) 	// called "Test"
+	PORT_SERVICE_NO_TOGGLE( 0x08, IP_ACTIVE_LOW) 	/* called "Test" */
 	PORT_BIT(  0x10, IP_ACTIVE_LOW, IPT_START1   )
 	PORT_BIT(  0x20, IP_ACTIVE_LOW, IPT_START2   )
 	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 
-	PORT_START_TAG("IN2")	//Controls - $80002.w
-	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_NAME("P1 Brake")	// Brake
-//  PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_BUTTON4 )   // Shift - We handle it using buttons 3&4
+	PORT_START_TAG("IN2")	/* Controls - $80002.w */
+	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_NAME("P1 Brake")	/* Brake */
+/* PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_BUTTON4 )   // Shift - We handle it using buttons 3&4 */
 	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x08, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x10, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_NAME("P1 Horn")	// Horn
+	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_NAME("P1 Horn")	/* Horn */
 
-	PORT_START_TAG("IN3")	// Motor Control? - $80004.w
-	PORT_DIPNAME( 0x01, 0x01, "Up Limit SW"  	)	// Limit the Cockpit movements?
+	PORT_START_TAG("IN3")	/* Motor Control? - $80004.w */
+	PORT_DIPNAME( 0x01, 0x01, "Up Limit SW"  	)	/* Limit the Cockpit movements? */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On )  )
 	PORT_DIPNAME( 0x02, 0x02, "Down Limit SW"	)
@@ -1028,19 +929,21 @@ INPUT_PORTS_START( bigrun )
 	PORT_DIPSETTING(    0x00, DEF_STR( On )  )
 	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x08, IP_ACTIVE_LOW, IPT_UNKNOWN )
-//  PORT_DIPNAME( 0x10, 0x10, "Right Limit SW"  )
-//  PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
-//  PORT_DIPSETTING(    0x00, DEF_STR( On )  )
-//  PORT_DIPNAME( 0x20, 0x20, "Left Limit SW"   )
-//  PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
-//  PORT_DIPSETTING(    0x00, DEF_STR( On )  )
+/*
+ * PORT_DIPNAME( 0x10, 0x10, "Right Limit SW"  )
+ * PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On )  )
+ * PORT_DIPNAME( 0x20, 0x20, "Left Limit SW"   )
+ * PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( On )  )
+ */
 	PORT_BIT(  0x10, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN4")	// DSW 2 & 3 - $80006.w
-	// DSW 3
+	PORT_START_TAG("IN4")	/* DSW 2 & 3 - $80006.w */
+	/* DSW 3 */
 	PORT_DIPNAME( 0x0003, 0x0003, "Unknown 3-0&1*" )
 	PORT_DIPSETTING(      0x0003, "3" )
 	PORT_DIPSETTING(      0x0002, "2" )
@@ -1064,7 +967,7 @@ INPUT_PORTS_START( bigrun )
 	PORT_DIPSETTING(      0x0000, DEF_STR( No ) )
 	PORT_DIPSETTING(      0x0080, "After 15 Seconds" )
 
-	// DSW 2
+	/* DSW 2 */
 	PORT_DIPNAME( 0x0100, 0x0100, DEF_STR( Free_Play ) )
 	PORT_DIPSETTING(      0x0100, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On )  )
@@ -1090,7 +993,7 @@ INPUT_PORTS_START( bigrun )
 	PORT_DIPSETTING(      0x2000, DEF_STR( 1C_4C ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Free_Play ) )
 
-	PORT_START_TAG("IN5")	// DSW 3 (4 bits, Cabinet Linking) - $82200.w
+	PORT_START_TAG("IN5")	/* DSW 3 (4 bits, Cabinet Linking) - $82200.w */
 	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_DIPNAME( 0x06, 0x00, "Unit ID"             )
 	PORT_DIPSETTING(    0x00, "1 (Blue-White Car)"  )
@@ -1103,46 +1006,44 @@ INPUT_PORTS_START( bigrun )
 	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN6")	// Driving Wheel - $80010.w(0)
+	PORT_START_TAG("IN6")	/* Driving Wheel - $80010.w(0) */
 	PORT_BIT( 0xff, 0x80, IPT_PADDLE ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(30)
 INPUT_PORTS_END
 
 
-/**************************************************************************
-                                Cisco Heat
-**************************************************************************/
-
-//  Input Ports:    [0] Fake: Buttons Status
-//                  [1] Coins       [2] Controls    [3] Unknown
-//                  [4] DSW 1 & 2   [5] DSW 3       [6] Driving Wheel
+/*
+ * Input Ports:    [0] Fake: Buttons Status
+ *                 [1] Coins       [2] Controls    [3] Unknown
+ *                 [4] DSW 1 & 2   [5] DSW 3       [6] Driving Wheel
+ */
 
 INPUT_PORTS_START( cischeat )
-	PORT_START_TAG("IN0")	// Fake input port - Buttons status
+	PORT_START_TAG("IN0")	/* Fake input port - Buttons status */
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_NAME("P1 Low Gear")\
 	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_BUTTON4 ) PORT_NAME("P1 High Gear")\
 
-	PORT_START_TAG("IN1")	// Coins - $80000.w
+	PORT_START_TAG("IN1")	/* Coins - $80000.w */
 	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_COIN1    )
 	PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_COIN2    )
 	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_SERVICE1 )
-	PORT_SERVICE_NO_TOGGLE( 0x08, IP_ACTIVE_LOW) 	// called "Test"
+	PORT_SERVICE_NO_TOGGLE( 0x08, IP_ACTIVE_LOW) 	/* called "Test" */
 	PORT_BIT(  0x10, IP_ACTIVE_LOW, IPT_START1   )
 	PORT_BIT(  0x20, IP_ACTIVE_LOW, IPT_START2   )
 	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 
-	PORT_START_TAG("IN2")	// Controls - $80002.w
-	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_NAME("P1 Brake")	// Brake
-//  PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_BUTTON4 )   // Shift - We handle it using buttons 3&4
+	PORT_START_TAG("IN2")	/* Controls - $80002.w */
+	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_NAME("P1 Brake")	/* Brake */
+/* PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_BUTTON4 )   // Shift - We handle it using buttons 3&4 */
 	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x08, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT(  0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_NAME("P1 Accelerator")	// Accel
+	PORT_BIT(  0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_NAME("P1 Accelerator")	/* Accel */
 	PORT_BIT(  0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_NAME("P1 Horn")	// Horn
+	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_NAME("P1 Horn")	/* Horn */
 
-	PORT_START_TAG("IN3")	// Motor Control? - $80004.w
-	PORT_DIPNAME( 0x01, 0x01, "Up Limit SW"  	)	// Limit the Cockpit movements?
+	PORT_START_TAG("IN3")	/* Motor Control? - $80004.w */
+	PORT_DIPNAME( 0x01, 0x01, "Up Limit SW"  	)	/* Limit the Cockpit movements? */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On )  )
 	PORT_DIPNAME( 0x02, 0x02, "Down Limit SW"	)
@@ -1159,26 +1060,26 @@ INPUT_PORTS_START( cischeat )
 	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN4")	// DSW 1 & 2 - $80006.w -> !f000a.w(hi byte) !f0008.w(low byte)
+	PORT_START_TAG("IN4")	/* DSW 1 & 2 - $80006.w -> !f000a.w(hi byte) !f0008.w(low byte) */
 	COINAGE_6BITS_2
-	PORT_DIPNAME( 0x0040, 0x0040, DEF_STR( Unknown ) )	// unused?
+	PORT_DIPNAME( 0x0040, 0x0040, DEF_STR( Unknown ) )	/* unused? */
 	PORT_DIPSETTING(      0x0040, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On )  )
-	PORT_DIPNAME( 0x0080, 0x0080, DEF_STR( Unknown ) )	// unused?
+	PORT_DIPNAME( 0x0080, 0x0080, DEF_STR( Unknown ) )	/* unused? */
 	PORT_DIPSETTING(      0x0080, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On )  )
-	// DSW 2
-	PORT_DIPNAME( 0x0300, 0x0300, "Unit ID"			)		// -> !f0020 (ID of this unit, when linked)
+	/* DSW 2 */
+	PORT_DIPNAME( 0x0300, 0x0300, "Unit ID"			)		/* -> !f0020 (ID of this unit, when linked) */
 	PORT_DIPSETTING(      0x0300, "0 (Red Car)"    )
 	PORT_DIPSETTING(      0x0200, "1 (Blue Car)"   )
 	PORT_DIPSETTING(      0x0100, "2 (Yellow Car)" )
 	PORT_DIPSETTING(      0x0000, "3 (Green Car)"  )
-	PORT_DIPNAME( 0x0c00, 0x0c00, DEF_STR( Difficulty ) )	// -> !f0026
+	PORT_DIPNAME( 0x0c00, 0x0c00, DEF_STR( Difficulty ) )	/* -> !f0026 */
 	PORT_DIPSETTING(      0x0000, DEF_STR( Easy )    )
 	PORT_DIPSETTING(      0x0c00, DEF_STR( Normal )  )
 	PORT_DIPSETTING(      0x0800, DEF_STR( Hard )    )
 	PORT_DIPSETTING(      0x0400, DEF_STR( Hardest ) )
-	PORT_DIPNAME( 0x1000, 0x1000, "Infinite Time (Cheat)")// -> !f0028
+	PORT_DIPNAME( 0x1000, 0x1000, "Infinite Time (Cheat)") /* -> !f0028 */
 	PORT_DIPSETTING(      0x1000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On )  )
 	PORT_DIPNAME( 0x2000, 0x2000, DEF_STR( Demo_Sounds ) )
@@ -1187,13 +1088,13 @@ INPUT_PORTS_START( cischeat )
 	PORT_DIPNAME( 0x4000, 0x4000, "Country" )
 	PORT_DIPSETTING(      0x4000, DEF_STR( Japan ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( USA )   )
-	PORT_DIPNAME( 0x8000, 0x8000, DEF_STR( Allow_Continue ) )		// -> !f00c0
+	PORT_DIPNAME( 0x8000, 0x8000, DEF_STR( Allow_Continue ) )		/* -> !f00c0 */
 	PORT_DIPSETTING(      0x8000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On )  )
 
-	PORT_START_TAG("IN5")	// DSW 3 (4 bits, Cabinet Linking) - $82200.w
+	PORT_START_TAG("IN5")	/* DSW 3 (4 bits, Cabinet Linking) - $82200.w */
 	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_DIPNAME( 0x06, 0x06, "Unit ID (2)" )	// -> f0020 (like DSW2 !!)
+	PORT_DIPNAME( 0x06, 0x06, "Unit ID (2)" )	/* -> f0020 (like DSW2 !!) */
 	PORT_DIPSETTING(    0x06, "Use other"      )
 	PORT_DIPSETTING(    0x00, "0 (Red Car)"    )
 	PORT_DIPSETTING(    0x02, "1 (Blue Car)"   )
@@ -1204,76 +1105,76 @@ INPUT_PORTS_START( cischeat )
 	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN6 - Driving Wheel - $80010.w(0)
+	PORT_START	/* IN6 - Driving Wheel - $80010.w(0) */
 	PORT_BIT( 0xff, 0x80, IPT_PADDLE ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(30)
 INPUT_PORTS_END
 
 
-/**************************************************************************
-                                F1 GrandPrix Star
-**************************************************************************/
-
-//  Input Ports:    [0] Fake: Buttons Status
-//                  [1] DSW 1 & 2       [2] Controls        [3] Unknown
-//                  [4] DSW 3           [5] Driving Wheel
-//                  [6] Coinage JP&USA  [7] Coinage UK&FR
+/*
+ * Input Ports:    [0] Fake: Buttons Status
+ *                 [1] DSW 1 & 2       [2] Controls        [3] Unknown
+ *                 [4] DSW 3           [5] Driving Wheel
+ *                 [6] Coinage JP&USA  [7] Coinage UK&FR
+ */
 
 INPUT_PORTS_START( f1gpstar )
-	PORT_START_TAG("IN0")	// Fake input port - Buttons status
+	PORT_START_TAG("IN0")	/* Fake input port - Buttons status */
     PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_NAME("P1 Accelerator")\
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_NAME("P1 Low Gear")\
 	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_BUTTON4 ) PORT_NAME("P1 High Gear")\
 
-/*  [Country]
-    Japan       "race together" in Test Mode, Always Choose Race
-                Japanese, Km/h, "handle shock"  , "(c)1991",
-    USA         English,  Mph , "steering shock", "(c)1992 North America Only"
-    England     English,  Mph , "steering shock", "(c)1992"
-    France      French,   Km/h, "steering shock", "(c)1992" */
+/*
+ * [Country]
+ * Japan       "race together" in Test Mode, Always Choose Race
+ *             Japanese, Km/h, "handle shock"  , "(c)1991",
+ * USA         English,  Mph , "steering shock", "(c)1992 North America Only"
+ * England     English,  Mph , "steering shock", "(c)1992"
+ * France      French,   Km/h, "steering shock", "(c)1992"
+ */
 
-	PORT_START_TAG("IN1")	// DSW 1 & 2 - $80000.w -> !f9012
-	// DSW 1 ( Coinage - it changes with Country: we use IN6 & IN7 )
+	PORT_START_TAG("IN1")	/* DSW 1 & 2 - $80000.w -> !f9012 */
+	/* DSW 1 ( Coinage - it changes with Country: we use IN6 & IN7 ) */
 	PORT_DIPNAME( 0x0040, 0x0040, "Free Play (UK FR)" )
 	PORT_DIPSETTING(      0x0040, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On )  )
-	PORT_DIPNAME( 0x0080, 0x0080, DEF_STR( Unknown ) )	// unused?
+	PORT_DIPNAME( 0x0080, 0x0080, DEF_STR( Unknown ) )	/* unused? */
 	PORT_DIPSETTING(      0x0080, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On )  )
-	// DSW 2
-	PORT_DIPNAME( 0x0300, 0x0100, "Country"  )	// -> !f901e
+	/* DSW 2 */
+	PORT_DIPNAME( 0x0300, 0x0100, "Country"  )	/* -> !f901e */
 	PORT_DIPSETTING(      0x0300, DEF_STR( Japan )   )
 	PORT_DIPSETTING(      0x0200, DEF_STR( USA )     )
 	PORT_DIPSETTING(      0x0100, "UK"      )
 	PORT_DIPSETTING(      0x0000, "France"  )
-	PORT_DIPNAME( 0x0c00, 0x0c00, DEF_STR( Difficulty ) )	// -> !f9026
-	PORT_DIPSETTING(      0x0000, DEF_STR( Easy )      )	// 58 <- Initial Time (seconds, Germany)
-	PORT_DIPSETTING(      0x0c00, DEF_STR( Normal )    )	// 51
-	PORT_DIPSETTING(      0x0800, DEF_STR( Hard )      )	// 48
-	PORT_DIPSETTING(      0x0400, DEF_STR( Very_Hard ) )	// 46
+	PORT_DIPNAME( 0x0c00, 0x0c00, DEF_STR( Difficulty ) )	/* -> !f9026 */
+	PORT_DIPSETTING(      0x0000, DEF_STR( Easy )      )	/* 58 <- Initial Time (seconds, Germany) */
+	PORT_DIPSETTING(      0x0c00, DEF_STR( Normal )    )	/* 51 */
+	PORT_DIPSETTING(      0x0800, DEF_STR( Hard )      )	/* 48 */
+	PORT_DIPSETTING(      0x0400, DEF_STR( Very_Hard ) )	/* 46 */
 	PORT_DIPNAME( 0x1000, 0x1000, "Infinite Time (Cheat)")
 	PORT_DIPSETTING(      0x1000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On )  )
 	PORT_DIPNAME( 0x2000, 0x2000, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x2000, DEF_STR( On )  )
-	PORT_DIPNAME( 0x4000, 0x4000, "Choose Race (US UK FR)"  ) // -> f0020
+	PORT_DIPNAME( 0x4000, 0x4000, "Choose Race (US UK FR)"  ) /* -> f0020 */
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x4000, DEF_STR( On )  )
 	PORT_DIPNAME( 0x8000, 0x8000, "Vibrations" )
 	PORT_DIPSETTING(      0x8000, "Torque" )
 	PORT_DIPSETTING(      0x0000, "Shake"  )
 
-	PORT_START_TAG("IN2")	// Controls - $80004.w -> !f9016
+	PORT_START_TAG("IN2")	/* Controls - $80004.w -> !f9016 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_COIN1    )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_COIN2    )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )
-	PORT_SERVICE_NO_TOGGLE( 0x0008, IP_ACTIVE_LOW) // -> f0100 (called "Test")
+	PORT_SERVICE_NO_TOGGLE( 0x0008, IP_ACTIVE_LOW) /* -> f0100 (called "Test") */
 	PORT_BIT(  0x0010, IP_ACTIVE_LOW, IPT_START1   )
-//  PORT_BIT(  0x0020, IP_ACTIVE_LOW, IPT_BUTTON4  ) // Shift -> !f900e - We handle it with 2 buttons
-	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_BUTTON2  ) PORT_NAME("P1 Brake")// Brake -> !f9010
-	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_START2   ) // "Race Together"
+/* PORT_BIT(  0x0020, IP_ACTIVE_LOW, IPT_BUTTON4  ) // Shift -> !f900e - We handle it with 2 buttons */
+	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_BUTTON2  ) PORT_NAME("P1 Brake") /* Brake -> !f9010 */
+	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_START2   ) /* "Race Together" */
 
-	PORT_START_TAG("IN3")	// ? Read at boot only - $80006.w
+	PORT_START_TAG("IN3")	/* ? Read at boot only - $80006.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -1291,32 +1192,34 @@ INPUT_PORTS_START( f1gpstar )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-/*  DSW3-2&1 (Country: JP)  Effect
-    OFF-OFF                 Red-White Car
-    OFF- ON                 Red Car
-    ON-OFF                  Blue-White Car
-    ON- ON                  Blue Car, "equipped with communication link"    */
+/*
+ * DSW3-2&1 (Country: JP)  Effect
+ * OFF-OFF                 Red-White Car
+ * OFF- ON                 Red Car
+ * ON-OFF                  Blue-White Car
+ * ON- ON                  Blue Car, "equipped with communication link"
+ */
 
-	PORT_START_TAG("IN4")	// DSW 3 (4 bits, Cabinet Linking) - $8000c.w -> !f9014
+	PORT_START_TAG("IN4")	/* DSW 3 (4 bits, Cabinet Linking) - $8000c.w -> !f9014 */
 	PORT_DIPNAME( 0x01, 0x01, "This Unit Is" )
 	PORT_DIPSETTING(    0x01, "Slave" )
 	PORT_DIPSETTING(    0x00, "Master" )
-	PORT_DIPNAME( 0x06, 0x06, "Unit ID" )			// -> !f901c
+	PORT_DIPNAME( 0x06, 0x06, "Unit ID" )			/* -> !f901c */
 	PORT_DIPSETTING(    0x06, "0 (Red-White Car)" )
 	PORT_DIPSETTING(    0x04, "1 (Red Car)" )
 	PORT_DIPSETTING(    0x02, "2 (Blue-White Car)" )
 	PORT_DIPSETTING(    0x00, "3 (Blue Car)" )
-	PORT_BIT(  0x08, IP_ACTIVE_LOW, IPT_UNKNOWN )	// Redundant: Invert Unit ID
+	PORT_BIT(  0x08, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* Redundant: Invert Unit ID */
 	PORT_BIT(  0x10, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-				//       Accelerator   - $80010.b ->  !f9004.w
-	PORT_START_TAG("IN5")	// Driving Wheel - $80011.b ->  !f9008.w
+				/* Accelerator   - $80010.b ->  !f9004.w */
+	PORT_START_TAG("IN5")	/* Driving Wheel - $80011.b ->  !f9008.w */
 	PORT_BIT( 0xff, 0x80, IPT_PADDLE ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(30)
 
-	PORT_START_TAG("IN6")	// Coinage Japan & USA (it changes with Country)
+	PORT_START_TAG("IN6")	/* Coinage Japan & USA (it changes with Country) */
 	PORT_DIPNAME( 0x0007, 0x0007, "Coin A (JP US)" )
 	PORT_DIPSETTING(      0x0001, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(      0x0002, DEF_STR( 3C_1C ) )
@@ -1335,7 +1238,7 @@ INPUT_PORTS_START( f1gpstar )
 	PORT_DIPSETTING(      0x0028, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(      0x0020, DEF_STR( 1C_4C ) )
 
-	PORT_START_TAG("IN7")	// Coinage UK & France (it changes with Country)
+	PORT_START_TAG("IN7")	/* Coinage UK & France (it changes with Country) */
 	PORT_DIPNAME( 0x0007, 0x0007, "Coin A (UK FR)" )
 	PORT_DIPSETTING(      0x0007, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( 2C_3C ) )
@@ -1357,12 +1260,8 @@ INPUT_PORTS_START( f1gpstar )
 INPUT_PORTS_END
 
 
-/**************************************************************************
-                                Wild Pilot
-**************************************************************************/
-
 INPUT_PORTS_START( wildplt )
-	PORT_START_TAG("IN0")	// DSW 1 & 2
+	PORT_START_TAG("IN0")	/* DSW 1 & 2 */
 	PORT_DIPNAME( 0x0007, 0x0007, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(      0x0002, DEF_STR( 3C_1C ) )
@@ -1415,8 +1314,8 @@ INPUT_PORTS_START( wildplt )
 	PORT_START_TAG("IN1")
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)
-	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 ) //start 1 too
-	PORT_SERVICE_NO_TOGGLE( 0x0008, IP_ACTIVE_LOW) //start 2 too
+	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 ) /* start 1 too */
+	PORT_SERVICE_NO_TOGGLE( 0x0008, IP_ACTIVE_LOW) /* start 2 too */
 	PORT_BIT(  0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
 	PORT_BIT(  0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
@@ -1428,7 +1327,7 @@ INPUT_PORTS_START( wildplt )
 	PORT_BIT(  0x1000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x2000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_SERVICE2 ) PORT_NAME("Emergency Button") //E Stop for motors?
+	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_SERVICE2 ) PORT_NAME("Emergency Button") /* E Stop for motors? */
 
 	PORT_START_TAG("IN2")
 	PORT_BIT( 0xff, 0x80, IPT_LIGHTGUN_Y ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(35) PORT_KEYDELTA(15) PORT_REVERSE
@@ -1438,34 +1337,30 @@ INPUT_PORTS_START( wildplt )
 INPUT_PORTS_END
 
 
-/**************************************************************************
-                                Scud Hammer
-**************************************************************************/
-
 INPUT_PORTS_START( scudhamm )
-	PORT_START_TAG("IN0")	// Buttons
+	PORT_START_TAG("IN0")	/* Buttons */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(1)
-	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN  ) // GAME OVER if pressed on the selection screen
+	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN  ) /* GAME OVER if pressed on the selection screen */
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )
-	PORT_SERVICE_NO_TOGGLE( 0x0008, IP_ACTIVE_LOW) 	// called "Test"
+	PORT_SERVICE_NO_TOGGLE( 0x0008, IP_ACTIVE_LOW) 	/* called "Test" */
 	PORT_BIT(  0x0010, IP_ACTIVE_LOW, IPT_START1   )
-	PORT_BIT(  0x0020, IP_ACTIVE_LOW, IPT_BUTTON4  ) // Select
+	PORT_BIT(  0x0020, IP_ACTIVE_LOW, IPT_BUTTON4  ) /* Select */
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 
-	PORT_BIT(  0x0100, IP_ACTIVE_HIGH, IPT_BUTTON1 ) // Gu
-	PORT_BIT(  0x0200, IP_ACTIVE_HIGH, IPT_BUTTON2 ) // Choki
-	PORT_BIT(  0x0400, IP_ACTIVE_HIGH, IPT_BUTTON3 ) // Pa
+	PORT_BIT(  0x0100, IP_ACTIVE_HIGH, IPT_BUTTON1 ) /* Gu */
+	PORT_BIT(  0x0200, IP_ACTIVE_HIGH, IPT_BUTTON2 ) /* Choki */
+	PORT_BIT(  0x0400, IP_ACTIVE_HIGH, IPT_BUTTON3 ) /* Pa */
 	PORT_BIT(  0x0800, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT(  0x1000, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT(  0x2000, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT(  0x4000, IP_ACTIVE_HIGH, IPT_TILT    )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 
-	PORT_START_TAG("IN1")	// A/D
+	PORT_START_TAG("IN1")	/* A/D */
 	PORT_BIT( 0x00ff, 0x0000, IPT_PADDLE ) PORT_MINMAX(0x0000,0x00ff) PORT_SENSITIVITY(1) PORT_KEYDELTA(0)
 
-	PORT_START_TAG("IN2")	// DSW
+	PORT_START_TAG("IN2")	/* DSW */
 	PORT_DIPNAME( 0x0003, 0x0003, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Easy ) )
 	PORT_DIPSETTING(      0x0003, DEF_STR( Normal ) )
@@ -1516,29 +1411,25 @@ INPUT_PORTS_START( scudhamm )
 INPUT_PORTS_END
 
 
-/**************************************************************************
-                            Arm Champs II
-**************************************************************************/
-
 INPUT_PORTS_START( armchmp2 )
-	PORT_START_TAG("IN0")	// Buttons + Sensors
-	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_SPECIAL  ) // left   sensor
-	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_SPECIAL  ) // right  sensor
-	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_SPECIAL  ) // center sensor
+	PORT_START_TAG("IN0")	/* Buttons + Sensors */
+	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_SPECIAL  ) /* left   sensor */
+	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_SPECIAL  ) /* right  sensor */
+	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_SPECIAL  ) /* center sensor */
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_SERVICE1 )
 	PORT_SERVICE_NO_TOGGLE( 0x0010, IP_ACTIVE_LOW )
 	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_COIN1    )
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_COIN2    )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_START1   )
-	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_BUTTON1  ) // hard
-	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_BUTTON2  ) // easy
-	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_BUTTON3  ) // elbow (it always complains though)
+	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_BUTTON1  ) /* hard */
+	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_BUTTON2  ) /* easy */
+	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_BUTTON3  ) /* elbow (it always complains though) */
 
-	PORT_START_TAG("IN1")	// A/D
+	PORT_START_TAG("IN1")	/* A/D */
 	PORT_BIT( 0x00ff, 0x0000, IPT_DIAL ) PORT_MINMAX(0x0000,0x00ff) PORT_SENSITIVITY(100) PORT_KEYDELTA(10)
 
-	PORT_START_TAG("IN2")	// DSW
+	PORT_START_TAG("IN2")	/* DSW */
 	PORT_DIPNAME( 0x0003, 0x0003, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Easy ) )
 	PORT_DIPSETTING(      0x0003, DEF_STR( Normal ) )
@@ -1554,13 +1445,13 @@ INPUT_PORTS_START( armchmp2 )
 	PORT_DIPSETTING(      0x0030, "20 s" )
 	PORT_DIPSETTING(      0x0020, "25 s" )
 	PORT_DIPSETTING(      0x0010, "30 s" )
-	PORT_DIPNAME( 0x00c0, 0x0000, DEF_STR( Region ) )	// some text is in japanese regardless!
+	PORT_DIPNAME( 0x00c0, 0x0000, DEF_STR( Region ) )	/* some text is in japanese regardless! */
 	PORT_DIPSETTING(      0x00c0, DEF_STR( Japan ) )
 	PORT_DIPSETTING(      0x0080, DEF_STR( USA ) )
 	PORT_DIPSETTING(      0x0040, DEF_STR( Europe ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( World ) )
 
-	PORT_START_TAG("IN3")	// DSW
+	PORT_START_TAG("IN3")	/* DSW */
 	PORT_DIPNAME( 0x07, 0x07, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( 3C_1C ) )
@@ -1587,14 +1478,6 @@ INPUT_PORTS_START( armchmp2 )
 	PORT_DIPSETTING(    0x00, "Side" )
 INPUT_PORTS_END
 
-
-/**************************************************************************
-
-
-                                Gfx Layouts
-
-
-**************************************************************************/
 
 /* 8x8x4, straightforward layout */
 static const gfx_layout tiles_8x8 =
@@ -1652,77 +1535,49 @@ static const gfx_layout road_layout =
 	NULL
 };
 
-/**************************************************************************
-                                Big Run
-**************************************************************************/
-
 static const gfx_decode bigrun_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &tiles_8x8,	0x0000, 16 }, // [0] Scroll 0
-	{ REGION_GFX2, 0, &tiles_8x8,	0x0100, 16 }, // [1] Scroll 1
-	{ REGION_GFX3, 0, &tiles_8x8,	0x0e00, 16 }, // [2] Scroll 2
-	{ REGION_GFX4, 0, &tiles_16x16,	0x0a00, 64 }, // [3] Sprites
-	{ REGION_GFX5, 0, &road_layout,	0x0600, 64 }, // [4] Road 0
-	{ REGION_GFX6, 0, &road_layout,	0x0200, 64 }, // [5] Road 1
+	{ REGION_GFX1, 0, &tiles_8x8,	0x0000, 16 }, /* [0] Scroll 0 */
+	{ REGION_GFX2, 0, &tiles_8x8,	0x0100, 16 }, /* [1] Scroll 1 */
+	{ REGION_GFX3, 0, &tiles_8x8,	0x0e00, 16 }, /* [2] Scroll 2 */
+	{ REGION_GFX4, 0, &tiles_16x16,	0x0a00, 64 }, /* [3] Sprites */
+	{ REGION_GFX5, 0, &road_layout,	0x0600, 64 }, /* [4] Road 0 */
+	{ REGION_GFX6, 0, &road_layout,	0x0200, 64 }, /* [5] Road 1 */
 	{ -1 }
 };
-
-/**************************************************************************
-                                Cisco Heat
-**************************************************************************/
 
 static const gfx_decode cischeat_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &tiles_8x8,	0x0000, 32  }, // [0] Scroll 0
-	{ REGION_GFX2, 0, &tiles_8x8,	0x0200, 32  }, // [1] Scroll 1
-	{ REGION_GFX3, 0, &tiles_8x8,	0x0400, 32  }, // [2] Scroll 2
-	{ REGION_GFX4, 0, &tiles_16x16,	0x0e00, 128 }, // [3] Sprites
-	{ REGION_GFX5, 0, &road_layout,	0x0600, 64  }, // [4] Road 0
-	{ REGION_GFX6, 0, &road_layout,	0x0a00, 64  }, // [5] Road 1
+	{ REGION_GFX1, 0, &tiles_8x8,	0x0000, 32  }, /* [0] Scroll 0 */
+	{ REGION_GFX2, 0, &tiles_8x8,	0x0200, 32  }, /* [1] Scroll 1 */
+	{ REGION_GFX3, 0, &tiles_8x8,	0x0400, 32  }, /* [2] Scroll 2 */
+	{ REGION_GFX4, 0, &tiles_16x16,	0x0e00, 128 }, /* [3] Sprites */
+	{ REGION_GFX5, 0, &road_layout,	0x0600, 64  }, /* [4] Road 0 */
+	{ REGION_GFX6, 0, &road_layout,	0x0a00, 64  }, /* [5] Road 1 */
 	{ -1 }
 };
-
-/**************************************************************************
-                            F1 GrandPrix Star
-**************************************************************************/
 
 static const gfx_decode f1gpstar_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &tiles_8x8,	0x0000, 16  }, // [0] Scroll 0
-	{ REGION_GFX2, 0, &tiles_8x8,	0x0100, 16  }, // [1] Scroll 1
-	{ REGION_GFX3, 0, &tiles_8x8,	0x0200, 16  }, // [2] Scroll 2
-	{ REGION_GFX4, 0, &tiles_16x16,	0x0b00, 128 }, // [3] Sprites
-	{ REGION_GFX5, 0, &road_layout,	0x0300, 64  }, // [4] Road 0
-	{ REGION_GFX6, 0, &road_layout,	0x0700, 64  }, // [5] Road 1
+	{ REGION_GFX1, 0, &tiles_8x8,	0x0000, 16  }, /* [0] Scroll 0 */
+	{ REGION_GFX2, 0, &tiles_8x8,	0x0100, 16  }, /* [1] Scroll 1 */
+	{ REGION_GFX3, 0, &tiles_8x8,	0x0200, 16  }, /* [2] Scroll 2 */
+	{ REGION_GFX4, 0, &tiles_16x16,	0x0b00, 128 }, /* [3] Sprites */
+	{ REGION_GFX5, 0, &road_layout,	0x0300, 64  }, /* [4] Road 0 */
+	{ REGION_GFX6, 0, &road_layout,	0x0700, 64  }, /* [5] Road 1 */
 	{ -1 }
 };
-
-/**************************************************************************
-                                Scud Hammer
-**************************************************************************/
 
 static const gfx_decode gfxdecodeinfo_scudhamm[] =
 {
-	{ REGION_GFX1, 0, &tiles_8x8,			0x0000, 16  },	// [0] Scroll 0
-	{ REGION_GFX1, 0, &tiles_8x8,			0x0000, 16  },	// [1] UNUSED
-	{ REGION_GFX3, 0, &tiles_8x8,			0x0100, 16  },	// [2] Scroll 2
-	{ REGION_GFX4, 0, &tiles_16x16_quad,	0x0200, 128 },	// [3] sprites
-	// No Road Layers
+	{ REGION_GFX1, 0, &tiles_8x8,			0x0000, 16  },	/* [0] Scroll 0 */
+	{ REGION_GFX1, 0, &tiles_8x8,			0x0000, 16  },	/* [1] UNUSED */
+	{ REGION_GFX3, 0, &tiles_8x8,			0x0100, 16  },	/* [2] Scroll 2 */
+	{ REGION_GFX4, 0, &tiles_16x16_quad,	0x0200, 128 },	/* [3] sprites */
+	/* No Road Layers */
 	{ -1 }
 };
 
-
-/***************************************************************************
-
-
-                                Machine Drivers
-
-
-**************************************************************************/
-
-/**************************************************************************
-                    Big Run, Cisco Heat, F1 GrandPrix Star
-**************************************************************************/
 
 /* CPU # 1 */
 #define CISCHEAT_INTERRUPT_NUM	3
@@ -1868,24 +1723,20 @@ static MACHINE_DRIVER_START( f1gpstr2 )
 MACHINE_DRIVER_END
 
 
-/**************************************************************************
-                                Scud Hammer
-**************************************************************************/
-
 /*
-    1, 5-7]     busy loop
-    2]          clr.w   $fc810.l + rte
-    3]          game
-    4]          == 3
-*/
+ * 1, 5-7]     busy loop
+ * 2]          clr.w   $fc810.l + rte
+ * 3]          game
+ * 4]          == 3
+ */
 #define INTERRUPT_NUM_SCUDHAMM		30
 INTERRUPT_GEN( interrupt_scudhamm )
 {
 	switch ( cpu_getiloops() )
 	{
-		case 0:		cpunum_set_input_line(0, 3, PULSE_LINE);	// update palette, layers etc. Not the sprites.
-		case 14:	cpunum_set_input_line(0, 2, PULSE_LINE);	// "real" vblank. It just sets a flag that
-														// the main loop polls before updating the sprites.
+		case 0:		cpunum_set_input_line(0, 3, PULSE_LINE);	/* update palette, layers etc. Not the sprites. */
+		case 14:	cpunum_set_input_line(0, 2, PULSE_LINE);	/* "real" vblank. It just sets a flag that */
+														/* the main loop polls before updating the sprites. */
 	}
 }
 
@@ -1925,10 +1776,6 @@ static MACHINE_DRIVER_START( scudhamm )
 MACHINE_DRIVER_END
 
 
-/**************************************************************************
-                            Arm Champs II
-**************************************************************************/
-
 INTERRUPT_GEN( interrupt_armchmp2)
 {
 	switch ( cpu_getiloops() )
@@ -1949,25 +1796,17 @@ static MACHINE_DRIVER_START( armchmp2 )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-
-                                ROMs Loading
-
-
-**************************************************************************/
-
-/*
-    Sprite data is stored like this:
-
-    Sprite 0
-        Line 0-15 (left half)
-        Line 0-15 (right half)
-    Sprite 1
-    ..
-
-    We need to untangle it
-*/
+/**
+ * Sprite data is stored like this:
+ *
+ * Sprite 0
+ *     Line 0-15 (left half)
+ *     Line 0-15 (right half)
+ * Sprite 1
+ * ..
+ *
+ * We need to untangle it
+ */
 void cischeat_untangle_sprites(int region)
 {
 	unsigned char		*src = memory_region(region);
@@ -1990,69 +1829,57 @@ void cischeat_untangle_sprites(int region)
 
 
 
-/***************************************************************************
-
-                                    Big Run
-
-Jaleco 1989
-
-BR8950c
--------
-
- 20MHz
-                                    6264 6264
-68000-10  E1 3 58257        SCPT              VCTR    5   6
-          E2 4 58257
-                                    6264 6264
-                            SCPT              VCTR    7   8
-
-                                    6264 6264
-                            SCPT              VCTR    9
-
-
-        PR88004D
-                                    2088  2088
-
-
-    2018
-                                   PR88004P
-
-
-8951
-------
-                          22
-                          21     23
-                    19    T48    T49   20
-
-                    15    T42    T44   16
-
-                     7    T41    T43   8
-
-8952A
------
-
-                              18  T46   T45  14
-
-68000
-
-
-68000
-
-
-                              18  T46   T45  4
-
-
-8953
-----
-
-    68000                  YM2151
-    D65006C
-    BR8953C.1 58257
-    BR8953C.2 58257
-                                6295    5  T50
-                                6295    8  T51
-
-***************************************************************************/
+/*
+ *                                     Big Run
+ *
+ * Jaleco 1989
+ *
+ * BR8950c
+ *
+ *  20MHz
+ *                                     6264 6264
+ * 68000-10  E1 3 58257        SCPT              VCTR    5   6
+ *           E2 4 58257
+ *                                     6264 6264
+ *                             SCPT              VCTR    7   8
+ *
+ *                                     6264 6264
+ *                             SCPT              VCTR    9
+ *
+ *         PR88004D
+ *                                     2088  2088
+ *
+ *     2018
+ *                                    PR88004P
+ *
+ * 8951
+ *                           22
+ *                           21     23
+ *                     19    T48    T49   20
+ *
+ *                     15    T42    T44   16
+ *
+ *                      7    T41    T43   8
+ *
+ * 8952A
+ *
+ *                               18  T46   T45  14
+ *
+ * 68000
+ *
+ * 68000
+ *
+ *                               18  T46   T45  4
+ *
+ * 8953
+ *
+ *     68000                  YM2151
+ *     D65006C
+ *     BR8953C.1 58257
+ *     BR8953C.2 58257
+ *                                 6295    5  T50
+ *                                 6295    8  T51
+ */
 
 ROM_START( bigrun )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )
@@ -2060,12 +1887,12 @@ ROM_START( bigrun )
 	ROM_LOAD16_BYTE( "br8950b.e2",  0x000001, 0x040000, CRC(c0483e81) SHA1(e8fd8860191c7d8cb4dda44c69ce05cd58174a07) )
 
 	ROM_REGION( 0x40000, REGION_CPU2, 0 )
-	ROM_LOAD16_BYTE( "br8952a.19", 0x000000, 0x020000, CRC(fcf6b70c) SHA1(34f7ca29241925251a043c63062596d1c220b730) ) // 1xxxxxxxxxxxxxxxx = 0xFF
-	ROM_LOAD16_BYTE( "br8952a.20", 0x000001, 0x020000, CRC(c43d367b) SHA1(86242ba03cd172e95bf42eac369fb3acf42c7c45) ) // 1xxxxxxxxxxxxxxxx = 0xFF
+	ROM_LOAD16_BYTE( "br8952a.19", 0x000000, 0x020000, CRC(fcf6b70c) SHA1(34f7ca29241925251a043c63062596d1c220b730) ) /* 1xxxxxxxxxxxxxxxx = 0xFF */
+	ROM_LOAD16_BYTE( "br8952a.20", 0x000001, 0x020000, CRC(c43d367b) SHA1(86242ba03cd172e95bf42eac369fb3acf42c7c45) ) /* 1xxxxxxxxxxxxxxxx = 0xFF */
 
 	ROM_REGION( 0x40000, REGION_CPU3, 0 )
-	ROM_LOAD16_BYTE( "br8952a.9",  0x000000, 0x020000, CRC(f803f0d9) SHA1(6d2e90e74bb15cd443d901ad0fc827117432daa6) ) // 1xxxxxxxxxxxxxxxx = 0xFF
-	ROM_LOAD16_BYTE( "br8952a.10", 0x000001, 0x020000, CRC(8c0df287) SHA1(3a2e689e2d841e2089b18267a8462f1acc40ae99) ) // 1xxxxxxxxxxxxxxxx = 0xFF
+	ROM_LOAD16_BYTE( "br8952a.9",  0x000000, 0x020000, CRC(f803f0d9) SHA1(6d2e90e74bb15cd443d901ad0fc827117432daa6) ) /* 1xxxxxxxxxxxxxxxx = 0xFF */
+	ROM_LOAD16_BYTE( "br8952a.10", 0x000001, 0x020000, CRC(8c0df287) SHA1(3a2e689e2d841e2089b18267a8462f1acc40ae99) ) /* 1xxxxxxxxxxxxxxxx = 0xFF */
 
 	ROM_REGION( 0x40000, REGION_CPU4, 0 )
 	ROM_LOAD16_BYTE( "br8953c.2", 0x000000, 0x020000, CRC(b690d8d9) SHA1(317c0b4e9bef30c84daf16765af66f5a6f9d1c54) )
@@ -2075,15 +1902,15 @@ ROM_START( bigrun )
 	ROM_LOAD16_BYTE( "br8950b.3",   0x000000, 0x020000, CRC(864cebf7) SHA1(4e63106cd5832901688dfce2e450f536a6927c81) )
 	ROM_LOAD16_BYTE( "br8950b.4",   0x000001, 0x020000, CRC(702c2a6e) SHA1(cf3327919e24b7206d404b008cb00117e4308f94) )
 
-	ROM_REGION( 0x040000, REGION_GFX1, ROMREGION_DISPOSE ) // scroll 0
+	ROM_REGION( 0x040000, REGION_GFX1, ROMREGION_DISPOSE ) /* scroll 0 */
 	ROM_LOAD( "br8950b.5",  0x000000, 0x020000, CRC(0530764e) SHA1(0a89eab2ce9bd5df574a46bb6ea884c33407f122) )
 	ROM_LOAD( "br8950b.6",  0x020000, 0x020000, CRC(cf40ecfa) SHA1(96e1bfb7a33603a1eaaeb31386bba947fc005060) )
 
-	ROM_REGION( 0x040000, REGION_GFX2, ROMREGION_DISPOSE ) // scroll 1
+	ROM_REGION( 0x040000, REGION_GFX2, ROMREGION_DISPOSE ) /* scroll 1 */
 	ROM_LOAD( "br8950b.7",  0x000000, 0x020000, CRC(bd5fd061) SHA1(e5e0afb0a3a1d5f7a27bd04b724c48ea65872233) )
 	ROM_LOAD( "br8950b.8",  0x020000, 0x020000, CRC(7d66f418) SHA1(f6564ac9d65d40af17f5dd422c435aeb6a385256) )
 
-	ROM_REGION( 0x020000, REGION_GFX3, ROMREGION_DISPOSE ) // scroll 2
+	ROM_REGION( 0x020000, REGION_GFX3, ROMREGION_DISPOSE ) /* scroll 2 */
 	ROM_LOAD( "br8950b.9",  0x000000, 0x020000, CRC(be0864c4) SHA1(e0f1c0f09b30a731f0e062b1acb1b3a3a772a5cc) )
 
 	ROM_REGION( 0x280000, REGION_GFX4, ROMREGION_DISPOSE )	/* sprites */
@@ -2094,11 +1921,11 @@ ROM_START( bigrun )
 	ROM_LOAD16_BYTE( "mb88004c.t48",  0x200000, 0x040000, CRC(02e2931d) SHA1(754b38929a2dd10d39634fb9cf737e3175a8b1ec) )
 	ROM_LOAD16_BYTE( "mb88004f.t49",  0x200001, 0x040000, CRC(4f012dab) SHA1(35f756b1c7b41f2e81ccbefb2075608a5d663152) )
 
-	ROM_REGION( 0x100000, REGION_GFX5, ROMREGION_DISPOSE ) // Road 0
+	ROM_REGION( 0x100000, REGION_GFX5, ROMREGION_DISPOSE ) /* Road 0 */
 	ROM_LOAD( "mr88004g.t45",  0x000000, 0x080000, CRC(bb397bae) SHA1(c67d33bde6e8de2ea7581faadb96acd977adc13c) )
 	ROM_LOAD( "mb88004h.t46",  0x080000, 0x080000, CRC(6b31a1ba) SHA1(71a956f0f51a63bddedfef0febdc95108ed42226) )
 
-	ROM_REGION( 0x100000, REGION_GFX6, ROMREGION_DISPOSE ) // Road 1
+	ROM_REGION( 0x100000, REGION_GFX6, ROMREGION_DISPOSE ) /* Road 1 */
 	ROM_LOAD( "mr88004g.t45",  0x000000, 0x080000, CRC(bb397bae) SHA1(c67d33bde6e8de2ea7581faadb96acd977adc13c) )
 	ROM_LOAD( "mb88004h.t46",  0x080000, 0x080000, CRC(6b31a1ba) SHA1(71a956f0f51a63bddedfef0febdc95108ed42226) )
 
@@ -2116,9 +1943,9 @@ ROM_START( bigrun )
 	ROM_CONTINUE(             0x060000, 0x020000             )
 
 	ROM_REGION( 0x20000, REGION_USER2, 0 )		/* ? Unused ROMs ? */
-	ROM_LOAD( "br8951b.21",  0x000000, 0x020000, CRC(59b9c26b) SHA1(09fea3b77b045d9c1ed62bf53efa8b5242a33a10) )	// x00xxxxxxxxxxxxx, mask=0001e0
-	ROM_LOAD( "br8951b.22",  0x000000, 0x020000, CRC(c112a803) SHA1(224a2ed690b78caef266958a93524211ff4a8e70) )	// x00xxxxxxxxxxxxx
-	ROM_LOAD( "br8951b.23",  0x000000, 0x010000, CRC(b9474fec) SHA1(f1f0eab014e8f52572484b83f56189e0ff6f2b0d) )	// 000xxxxxxxxxxxxx
+	ROM_LOAD( "br8951b.21",  0x000000, 0x020000, CRC(59b9c26b) SHA1(09fea3b77b045d9c1ed62bf53efa8b5242a33a10) )	/* x00xxxxxxxxxxxxx, mask=0001e0 */
+	ROM_LOAD( "br8951b.22",  0x000000, 0x020000, CRC(c112a803) SHA1(224a2ed690b78caef266958a93524211ff4a8e70) )	/* x00xxxxxxxxxxxxx */
+	ROM_LOAD( "br8951b.23",  0x000000, 0x010000, CRC(b9474fec) SHA1(f1f0eab014e8f52572484b83f56189e0ff6f2b0d) )	/* 000xxxxxxxxxxxxx */
 ROM_END
 
 DRIVER_INIT( bigrun )
@@ -2126,60 +1953,56 @@ DRIVER_INIT( bigrun )
 	/* Split ROMs */
 	rom_1 = (UINT16 *) memory_region(REGION_USER1);
 
-	cischeat_untangle_sprites(REGION_GFX4);	// Untangle sprites
-	phantasm_rom_decode(3);					// Decrypt sound cpu code
+	cischeat_untangle_sprites(REGION_GFX4);	/* Untangle sprites */
+	phantasm_rom_decode(3);					/* Decrypt sound cpu code */
 }
 
 
-/***************************************************************************
-
-                                Cisco Heat
-
-From "ARCADE ROMS FROM JAPAN (ARFJ)"'s readme:
-
- -BOARD #1 CH-9072 EB90001-20024-
-|                [9]r15 [10]r16  |  EP: [1]ch9072.01    [2]ch9072.02
-|               [11]r17 [12]r18  |      [3]ch9072.03
-|               [13]r25 [14]r26  |MASK: [9]ch9072.r15   [10]ch9072.r16
-|               [15]r19 [16]r20  |      [11]ch9072.r17  [12]ch9072.r18
-|     [1]01                      |      [13]ch9072.r25  [14]ch9072.r26
-|[2]02[3]03                      |      [15]ch9072.r19  [16]ch9072.r20
-|[4] [5] [6]                     |
-|[7]                             |  ([4][5][6][8]:27cx322  [7]:82S135)
-|[8]                             |
- --------------------------------
-
-Video                        Sound
- -BOARD #2 CH-9071 EB90001-20023-   X1:12MHz  X2:4MHz  X3:20MHz  X4:7MHz
-|68000             [9]      68000|  YM2151x1 OKI M6295 x2 ([8]82S147 [9]:82S185)
-|[1]01 X3               X4 [11]11|  EP: [1]ch9071v2.01 "CH-9071 Ver.2  1"
-|[2]02                     [10]10|      [2]ch9071.02
-|[3]03                           |      [3]ch9071v2.03 "CH-9071 Ver.2  3"
-|[4]04            X1 X2   [12]r23|      [4]ch9071.04
-|           [8]     YM2151[13]r24|      [7]ch9071.07
-|[7]07[5]a14[6]t74               |      [10]ch9071.10   [11]ch9071.11
-|                                |MASK: [5]ch9071.a14   [6]ch9071.t74
- --------------------------------       [12]ch9071.r23  [13]ch9071.r24
-
- -BOARD #3 CH-9073 EB90001-20025-
-|           [5]r21 [6]r22   68000|
-|    [9]    [1]01  [2]02         | EP:  [1]ch9073.01    [2]ch9073.02
-|                                |      [3]ch9073v1.03 "CH-9073 Ver.1  3"
-|           [7]r21 [8]r22   68000|      [4]ch9073v1.04 "CH-9073 Ver.1  4"
-|           [3]03  [4]04         |MASK: [5][7]ch9073.r21
-|            [10]    [11]        |      [6][8]ch9073.r22
-|                                |      ([9][10][11]:82S129)
- --------------------------------
-
-DIP SW:8BITx2 , 4BITx1
-
-According to KLOV:
-
-Controls:   Steering: Wheel - A 'judder' motor is attached to the wheel.
-            Pedals: 2 - Both foot controls are simple switches.
-Sound:      Amplified Stereo (two channel)
-
-***************************************************************************/
+/*
+ *                                 Cisco Heat
+ *
+ * From "ARCADE ROMS FROM JAPAN (ARFJ)"'s readme:
+ *
+ *  -BOARD #1 CH-9072 EB90001-20024-
+ * |                [9]r15 [10]r16  |  EP: [1]ch9072.01    [2]ch9072.02
+ * |               [11]r17 [12]r18  |      [3]ch9072.03
+ * |               [13]r25 [14]r26  |MASK: [9]ch9072.r15   [10]ch9072.r16
+ * |               [15]r19 [16]r20  |      [11]ch9072.r17  [12]ch9072.r18
+ * |     [1]01                      |      [13]ch9072.r25  [14]ch9072.r26
+ * |[2]02[3]03                      |      [15]ch9072.r19  [16]ch9072.r20
+ * |[4] [5] [6]                     |
+ * |[7]                             |  ([4][5][6][8]:27cx322  [7]:82S135)
+ * |[8]                             |
+ *
+ * Video                        Sound
+ *  -BOARD #2 CH-9071 EB90001-20023-   X1:12MHz  X2:4MHz  X3:20MHz  X4:7MHz
+ * |68000             [9]      68000|  YM2151x1 OKI M6295 x2 ([8]82S147 [9]:82S185)
+ * |[1]01 X3               X4 [11]11|  EP: [1]ch9071v2.01 "CH-9071 Ver.2  1"
+ * |[2]02                     [10]10|      [2]ch9071.02
+ * |[3]03                           |      [3]ch9071v2.03 "CH-9071 Ver.2  3"
+ * |[4]04            X1 X2   [12]r23|      [4]ch9071.04
+ * |           [8]     YM2151[13]r24|      [7]ch9071.07
+ * |[7]07[5]a14[6]t74               |      [10]ch9071.10   [11]ch9071.11
+ * |                                |MASK: [5]ch9071.a14   [6]ch9071.t74
+ *  --------------------------------       [12]ch9071.r23  [13]ch9071.r24
+ *
+ *  -BOARD #3 CH-9073 EB90001-20025-
+ * |           [5]r21 [6]r22   68000|
+ * |    [9]    [1]01  [2]02         | EP:  [1]ch9073.01    [2]ch9073.02
+ * |                                |      [3]ch9073v1.03 "CH-9073 Ver.1  3"
+ * |           [7]r21 [8]r22   68000|      [4]ch9073v1.04 "CH-9073 Ver.1  4"
+ * |           [3]03  [4]04         |MASK: [5][7]ch9073.r21
+ * |            [10]    [11]        |      [6][8]ch9073.r22
+ * |                                |      ([9][10][11]:82S129)
+ *
+ * DIP SW:8BITx2 , 4BITx1
+ *
+ * According to KLOV:
+ *
+ * Controls:   Steering: Wheel - A 'judder' motor is attached to the wheel.
+ *             Pedals: 2 - Both foot controls are simple switches.
+ * Sound:      Amplified Stereo (two channel)
+ */
 
 ROM_START( cischeat )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 )
@@ -2199,19 +2022,21 @@ ROM_START( cischeat )
 	ROM_LOAD16_BYTE( "ch9071.10", 0x000001, 0x020000, CRC(bf7b634d) SHA1(29186c41a397df322cc2c40decd1c19963f89d36) )
 
 	ROM_REGION16_BE( 0x100000, REGION_USER1, 0 )	/* second halves of program ROMs */
-	ROM_LOAD16_BYTE( "ch9071.04",   0x000000, 0x040000, CRC(7fb48cbc) SHA1(7f0442ce37b39e830fe8bcb8230cf7da2103059d) )	// cpu #1
+	ROM_LOAD16_BYTE( "ch9071.04",   0x000000, 0x040000, CRC(7fb48cbc) SHA1(7f0442ce37b39e830fe8bcb8230cf7da2103059d) )	/* cpu #1 */
 	ROM_LOAD16_BYTE( "ch9071.02",   0x000001, 0x040000, CRC(a5d0f4dc) SHA1(2e7aaa915e27ab31e38ca6759301ffe33a12b427) )
-	// cpu #2 (0x40000 bytes will be copied here)
-	// cpu #3 (0x40000 bytes will be copied here)
+	/*
+	 * cpu #2 (0x40000 bytes will be copied here)
+	 * cpu #3 (0x40000 bytes will be copied here)
+	 */
 
 	ROM_REGION( 0x040000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "ch9071.a14",  0x000000, 0x040000, CRC(7a6d147f) SHA1(8f52e012d9699311c2a2409130c6200c6d2e1c51) ) // scroll 0
+	ROM_LOAD( "ch9071.a14",  0x000000, 0x040000, CRC(7a6d147f) SHA1(8f52e012d9699311c2a2409130c6200c6d2e1c51) ) /* scroll 0 */
 
 	ROM_REGION( 0x040000, REGION_GFX2, ROMREGION_DISPOSE )
-	ROM_LOAD( "ch9071.t74",  0x000000, 0x040000, CRC(735a2e25) SHA1(51f528db207283c0d2b70acd5037ffafbe24f6f3) ) // scroll 1
+	ROM_LOAD( "ch9071.t74",  0x000000, 0x040000, CRC(735a2e25) SHA1(51f528db207283c0d2b70acd5037ffafbe24f6f3) ) /* scroll 1 */
 
 	ROM_REGION( 0x010000, REGION_GFX3, ROMREGION_DISPOSE )
-	ROM_LOAD( "ch9071.07",   0x000000, 0x010000, CRC(3724ccc3) SHA1(3797ea49156362467ba948c51ac7b52610d1b9de) ) // scroll 2
+	ROM_LOAD( "ch9071.07",   0x000000, 0x010000, CRC(3724ccc3) SHA1(3797ea49156362467ba948c51ac7b52610d1b9de) ) /* scroll 2 */
 
 	ROM_REGION( 0x400000, REGION_GFX4, ROMREGION_DISPOSE )	/* sprites */
 	ROM_LOAD16_BYTE( "ch9072.r15", 0x000000, 0x080000, CRC(38af4aea) SHA1(ea27ab44b33776984adaa9b26d85165d6700a12c) )
@@ -2224,21 +2049,21 @@ ROM_START( cischeat )
 	ROM_LOAD16_BYTE( "ch9072.r20", 0x300001, 0x080000, CRC(fa70b92d) SHA1(01b5f7309c9c7cd6d41c0f46678772dda45344e1) )
 
 	ROM_REGION( 0x100000, REGION_GFX5, ROMREGION_DISPOSE )
-	ROM_LOAD( "ch9073.r21",  0x000000, 0x080000, CRC(2943d2f6) SHA1(ae8a25c1d76d3c36aa326d0171acb7dce93c4d87) ) // Road
+	ROM_LOAD( "ch9073.r21",  0x000000, 0x080000, CRC(2943d2f6) SHA1(ae8a25c1d76d3c36aa326d0171acb7dce93c4d87) ) /* Road */
 	ROM_LOAD( "ch9073.r22",  0x080000, 0x080000, CRC(2dd44f85) SHA1(5f20f75e96e14389187d3471bc7f2ceb0758eec4) )
 
 	ROM_REGION( 0x100000, REGION_GFX6, ROMREGION_DISPOSE )
-	ROM_LOAD( "ch9073.r21",  0x000000, 0x080000, CRC(2943d2f6) SHA1(ae8a25c1d76d3c36aa326d0171acb7dce93c4d87) ) // Road
+	ROM_LOAD( "ch9073.r21",  0x000000, 0x080000, CRC(2943d2f6) SHA1(ae8a25c1d76d3c36aa326d0171acb7dce93c4d87) ) /* Road */
 	ROM_LOAD( "ch9073.r22",  0x080000, 0x080000, CRC(2dd44f85) SHA1(5f20f75e96e14389187d3471bc7f2ceb0758eec4) )
 
 	ROM_REGION( 0x80000, REGION_SOUND1, 0 )	/* samples */
-	ROM_LOAD( "ch9071.r23", 0x000000, 0x080000, CRC(c7dbb992) SHA1(9fa802830947f4e5d41447b2ac9637daf1fd8193) ) // 2 x 0x40000
+	ROM_LOAD( "ch9071.r23", 0x000000, 0x080000, CRC(c7dbb992) SHA1(9fa802830947f4e5d41447b2ac9637daf1fd8193) ) /* 2 x 0x40000 */
 
 	ROM_REGION( 0x80000, REGION_SOUND2, 0 )	/* samples */
-	ROM_LOAD( "ch9071.r24", 0x000000, 0x080000, CRC(e87ca4d7) SHA1(b2a2edd701324640e438d1e84dd033ec212917b5) ) // 2 x 0x40000 (FIRST AND SECOND HALF IDENTICAL)
+	ROM_LOAD( "ch9071.r24", 0x000000, 0x080000, CRC(e87ca4d7) SHA1(b2a2edd701324640e438d1e84dd033ec212917b5) ) /* 2 x 0x40000 (FIRST AND SECOND HALF IDENTICAL) */
 
 	ROM_REGION( 0x40000, REGION_USER2, 0 )		/* ? Unused ROMs ? */
-	ROM_LOAD( "ch9072.01",  0x000000, 0x020000, CRC(b2efed33) SHA1(3b347d4bc866aaa6cb53bd0991b4fb6a22e40a5c) ) // FIXED BITS (xxxxxxxx0xxxxxxx)
+	ROM_LOAD( "ch9072.01",  0x000000, 0x020000, CRC(b2efed33) SHA1(3b347d4bc866aaa6cb53bd0991b4fb6a22e40a5c) ) /* FIXED BITS (xxxxxxxx0xxxxxxx) */
 	ROM_LOAD( "ch9072.02",  0x000000, 0x040000, CRC(536edde4) SHA1(45ebd2add357275177fcd7b6d9ea748c6756f1c0) )
 	ROM_LOAD( "ch9072.03",  0x000000, 0x040000, CRC(7e79151a) SHA1(5a305cff8600446be426641ce112208b379094b9) )
 ROM_END
@@ -2258,133 +2083,129 @@ DRIVER_INIT( cischeat )
 	memset(rom_3, 0, 0x40000);
 	rom_3 = (UINT16 *) (memory_region(REGION_USER1) + 0xc0000);
 
-	cischeat_untangle_sprites(REGION_GFX4);	// Untangle sprites
-	astyanax_rom_decode(3);					// Decrypt sound cpu code
+	cischeat_untangle_sprites(REGION_GFX4);	/* Untangle sprites */
+	astyanax_rom_decode(3);					/* Decrypt sound cpu code */
 }
 
 
-/***************************************************************************
-
-                            F1 GrandPrix Star
-
-From malcor's readme:
-
-Location     Device      File ID     Checksum      PROM Label
------------------------------------------------------------------
-LB IC2       27C010    9188A-1.V10     46C6     GP-9188A 1  Ver1.0
-LB IC27      27C010    9188A-6.V10     DB84     GP-9188A 6  Ver1.0
-LB IC46      27C010    9188A-11.V10    DFEA     GP-9188A 11 Ver1.0
-LB IC70      27C010    9188A-16.V10    1034     GP-9188A 16 Ver1.0
-LB IC91      27C020    9188A-21.V10    B510     GP-9188A 21 Ver1.0
-LB IC92      27C020    9188A-22.V20    A9BA     GP-9188A 22 Ver2.0
-LB IC124     27C020    9188A-26.V10    AA81     GP-9188A 26 Ver1.0
-LB IC125     27C020    9188A-27.V20    F34D     GP-9188A 27 Ver2.0
-LB IC174    23C1000    9188A-30.V10    0AA5     GP-9188A 30 Ver1.0
-TB IC2       27C010    9190A-1.V11     B05A     GP-9190A 1  Ver1.1
-TB IC4       27C010    9190A-2.V11     ED7A     GP-9190A 2  Ver1.1
-LB IC37     23C4001    90015-01.W06    F10F     MR90015-01-W06      *
-LB IC79     23C4001    90015-01.W06    F10F     MR90015-01-W06      *
-LB IC38     23C4001    90015-02.W07    F901     MR90015-02-W07      *
-LB IC80     23C4001    90015-02.W07    F901     MR90015-02-W07      *
-LB IC39     23C4001    90015-03.W08    F100     MR90015-03-W08      *
-LB IC81     23C4001    90015-03.W08    F100     MR90015-03-W08      *
-LB IC40     23C4001    90015-04.W09    FA00     MR90015-04-W09      *
-LB IC82     23C4001    90015-04.W09    FA00     MR90015-04-W09      *
-LB IC64     23C4001    90015-05.W10    5FF9     MR90015-05-W10
-LB IC63     23C4001    90015-06.W11    6EDA     MR90015-06-W11
-LB IC62     23C4001    90015-07.W12    E9B4     MR90015-07-W12
-LB IC61     23C4001    90015-08.W14    5107     MR90015-08-W14
-LB IC17     23C4001    90015-09.W13    71EE     MR90015-09-W13
-LB IC16     23C4001    90015-10.W15    EFEF     MR90015-10-W15
-MB IC54     23C4001    90015-20.R45    7890     MR90015-20-R45      *
-MB IC67     23C4001    90015-20.R45    7890     MR90015-20-R45      *
-MB IC1      23C4001    90015-21.R46    C73C     MR90015-21-R46
-MB IC2      23C4001    90015-22.R47    5D58     MR90015-22-R47
-MB IC5      23C4001    90015-23.R48    4E7B     MR90015-23-R48
-MB IC6      23C4001    90015-24.R49    F6A0     MR90015-24-R49
-MB IC11     23C4001    90015-25.R50    9FC0     MR90015-25-R50
-MB IC12     23C4001    90015-26.R51    13E4     MR90015-26-R51
-MB IC15     23C4001    90015-27.R52    8D5D     MR90015-27-R52
-MB IC16     23C4001    90015-28.R53    E0B8     MR90015-28-R53
-MB IC21     23C4001    90015-29.R54    DF33     MR90015-29-R54
-MB IC22     23C4001    90015-30.R55    DA2D     MR90015-30-R55
-LB IC123    23C4001    90015-31.R56    BE57     MR90015-31-R56
-LB IC152    23C4001    90015-32.R57    8B57     MR90015-32-R57
-TB IC12     23C4001    90015-33.W31    7C0E     MR90015-33-W31
-TB IC11     23C4001    90015-34.W32    B203     MR90015-34-W32
-MB IC39     27CX322    CH9072-4        085F     CH9072 4
-MB IC33     27CX322    CH9072-5        641D     CH9072 5
-MB IC35     27CX322    CH9072-6        EAE1     CH9072 6
-MB IC59     27CX322    CH9072-8        AB60     CH9072 8
-LB IC105    N82S147    PR88004Q        FCFC     PR88004Q
-LB IC66     N82S135    PR88004W        20C8     PR88004W
-LB IC117    N82S185    PR90015A        3326     PR90015A
-LB IC153    N82S135    PR90015B        1E52     PR90015B
-
-Notes:  TB - Top board     (audio & I/O)       GP-9190A EB90015-20039-1
-        MB - Middle board  (GFX)               GP-9189  EB90015-20038
-        LB - Lower board   (CPU/GFX)           GP-9188A EB90015-20037-1
-
-         * - These ROMs are found twice on the PCB
-           - There are two linked boards per cabinet (two player cabinet)
-             (attract mode displays across both monitors)
-
-Brief hardware overview:
-------------------------
-
-Main processor   - 68000
-                 - program ROMs: 9188A-22.V20 (odd), 9188A-27.V20 (even) bank 1
-                                 9188A-21.V10 (odd), 9188A-26.V10 (even) bank 2
-                 - Processor RAM 2x LH52250AD-90L (32kx8 SRAM)
-
-Slave processor1 - 68000
-                 - program ROMs: 9188A-11.V10 (odd), 9188A-16.V10 (even)
-                 - Processor RAM 2x LH5168D-10L (8kx8 SRAM)
-                 - CS90015-04 (64 pin PQFP)  + 2x MCM2018AN45 (2kx8 SRAM)
-                 - GS90015-05 (100 pin PQFP) + 2x MCM2018AN45 (2kx8 SRAM)
-                 - uses ROMs: 90015-08.W14, 90015-07.W12, 90015-06.W11
-                              90015-05.W10, 90015-01.W06, 90015-02.W07
-                              90015-03.W08, 90015-04.W09
-
-Slave processor2 - 68000
-                 - Program ROMs: 9188A-1.V10 (odd), 9188A-6.V10 (even)
-                 - Processor RAM 2x LH5168D-10L (8kx8 SRAM)
-                 - CS90015-04 (64 pin PQFP)  + 2x MCM2018AN45 (2kx8 SRAM)
-                 - GS90015-05 (100 pin PQFP) + 2x MCM2018AN45 (2kx8 SRAM)
-                 - uses ROMs: 90015-01.W06, 90015-02.W07, 90015-03.W08
-                              90015-10.W15, 90015-09.W13, 90015-04.W09
-
-Sound processor  - 68000
-                 - Program ROMs: 9190A-1.V11 (odd), 9190A-2.V11 (even)
-                 - Processor RAM 2x LH52250AD-90L (32kx8 SRAM)
-                 - M6295,  uses ROM  90015-34.W32
-                 - M6295,  uses ROM  90015-33.W31
-                 - YM2151
-
-GFX & Misc       - GS90015-02 (100 pin PQFP),  uses ROM 90015-31-R56
-                   GS-9000406 (80 pin PQFP)  + 2x LH5168D-10L (8kx8 SRAM)
-
-                 - GS90015-02 (100 pin PQFP),  uses ROM 90015-32-R57
-                   GS-9000406 (80 pin PQFP)  + 2x LH5168D-10L (8kx8 SRAM)
-
-                 - GS90015-02 (100 pin PQFP),  uses ROM 9188A-30-V10
-                   GS-9000406 (80 pin PQFP)  + 2x LH5168D-10L (8kx8 SRAM)
-
-                 - GS900151   (44 pin PQFP) (too small for the full part No.)
-             3x  - GS90015-03 (80 pin PQFP)  + 2x LH52258D-45 (32kx8 SRAM)
-             2x  - GS90015-06 (100 pin PQFP) + 2x LH52250AD-90L (32kx8 SRAM)
-                 - GS90015-07 (64 pin PQFP)
-                 - GS90015-08 (64 pin PQFP)
-                 - GS90015-09 (64 pin PQFP)  + 2x MCM2018AN45 (2kx8 SRAM)
-                 - GS90015-10 (64 pin PQFP)
-                 - GS90015-12 (80 pin PQFP)  + 2x MCM2018AN45 (2kx8 SRAM)
-                 - GS90015-11 (100 pin PQFP)
-                   uses ROMs 90015-30-R55, 90015-25-R50, 90015-24-R49
-                             90015-29-R54, 90015-23-R48, 90015-22-R47
-                             90015-28-R53, 90015-21-R46, 90015-27-R52
-                             90015-26-R51
-
-***************************************************************************/
+/*
+ *                             F1 GrandPrix Star
+ *
+ * From malcor's readme:
+ *
+ * Location     Device      File ID     Checksum      PROM Label
+ * LB IC2       27C010    9188A-1.V10     46C6     GP-9188A 1  Ver1.0
+ * LB IC27      27C010    9188A-6.V10     DB84     GP-9188A 6  Ver1.0
+ * LB IC46      27C010    9188A-11.V10    DFEA     GP-9188A 11 Ver1.0
+ * LB IC70      27C010    9188A-16.V10    1034     GP-9188A 16 Ver1.0
+ * LB IC91      27C020    9188A-21.V10    B510     GP-9188A 21 Ver1.0
+ * LB IC92      27C020    9188A-22.V20    A9BA     GP-9188A 22 Ver2.0
+ * LB IC124     27C020    9188A-26.V10    AA81     GP-9188A 26 Ver1.0
+ * LB IC125     27C020    9188A-27.V20    F34D     GP-9188A 27 Ver2.0
+ * LB IC174    23C1000    9188A-30.V10    0AA5     GP-9188A 30 Ver1.0
+ * TB IC2       27C010    9190A-1.V11     B05A     GP-9190A 1  Ver1.1
+ * TB IC4       27C010    9190A-2.V11     ED7A     GP-9190A 2  Ver1.1
+ * LB IC37     23C4001    90015-01.W06    F10F     MR90015-01-W06      *
+ * LB IC79     23C4001    90015-01.W06    F10F     MR90015-01-W06      *
+ * LB IC38     23C4001    90015-02.W07    F901     MR90015-02-W07      *
+ * LB IC80     23C4001    90015-02.W07    F901     MR90015-02-W07      *
+ * LB IC39     23C4001    90015-03.W08    F100     MR90015-03-W08      *
+ * LB IC81     23C4001    90015-03.W08    F100     MR90015-03-W08      *
+ * LB IC40     23C4001    90015-04.W09    FA00     MR90015-04-W09      *
+ * LB IC82     23C4001    90015-04.W09    FA00     MR90015-04-W09      *
+ * LB IC64     23C4001    90015-05.W10    5FF9     MR90015-05-W10
+ * LB IC63     23C4001    90015-06.W11    6EDA     MR90015-06-W11
+ * LB IC62     23C4001    90015-07.W12    E9B4     MR90015-07-W12
+ * LB IC61     23C4001    90015-08.W14    5107     MR90015-08-W14
+ * LB IC17     23C4001    90015-09.W13    71EE     MR90015-09-W13
+ * LB IC16     23C4001    90015-10.W15    EFEF     MR90015-10-W15
+ * MB IC54     23C4001    90015-20.R45    7890     MR90015-20-R45      *
+ * MB IC67     23C4001    90015-20.R45    7890     MR90015-20-R45      *
+ * MB IC1      23C4001    90015-21.R46    C73C     MR90015-21-R46
+ * MB IC2      23C4001    90015-22.R47    5D58     MR90015-22-R47
+ * MB IC5      23C4001    90015-23.R48    4E7B     MR90015-23-R48
+ * MB IC6      23C4001    90015-24.R49    F6A0     MR90015-24-R49
+ * MB IC11     23C4001    90015-25.R50    9FC0     MR90015-25-R50
+ * MB IC12     23C4001    90015-26.R51    13E4     MR90015-26-R51
+ * MB IC15     23C4001    90015-27.R52    8D5D     MR90015-27-R52
+ * MB IC16     23C4001    90015-28.R53    E0B8     MR90015-28-R53
+ * MB IC21     23C4001    90015-29.R54    DF33     MR90015-29-R54
+ * MB IC22     23C4001    90015-30.R55    DA2D     MR90015-30-R55
+ * LB IC123    23C4001    90015-31.R56    BE57     MR90015-31-R56
+ * LB IC152    23C4001    90015-32.R57    8B57     MR90015-32-R57
+ * TB IC12     23C4001    90015-33.W31    7C0E     MR90015-33-W31
+ * TB IC11     23C4001    90015-34.W32    B203     MR90015-34-W32
+ * MB IC39     27CX322    CH9072-4        085F     CH9072 4
+ * MB IC33     27CX322    CH9072-5        641D     CH9072 5
+ * MB IC35     27CX322    CH9072-6        EAE1     CH9072 6
+ * MB IC59     27CX322    CH9072-8        AB60     CH9072 8
+ * LB IC105    N82S147    PR88004Q        FCFC     PR88004Q
+ * LB IC66     N82S135    PR88004W        20C8     PR88004W
+ * LB IC117    N82S185    PR90015A        3326     PR90015A
+ * LB IC153    N82S135    PR90015B        1E52     PR90015B
+ *
+ * Notes:  TB - Top board     (audio & I/O)       GP-9190A EB90015-20039-1
+ *         MB - Middle board  (GFX)               GP-9189  EB90015-20038
+ *         LB - Lower board   (CPU/GFX)           GP-9188A EB90015-20037-1
+ *
+ *          * - These ROMs are found twice on the PCB
+ *            - There are two linked boards per cabinet (two player cabinet)
+ *              (attract mode displays across both monitors)
+ *
+ * Brief hardware overview:
+ *
+ * Main processor   - 68000
+ *                  - program ROMs: 9188A-22.V20 (odd), 9188A-27.V20 (even) bank 1
+ *                                  9188A-21.V10 (odd), 9188A-26.V10 (even) bank 2
+ *                  - Processor RAM 2x LH52250AD-90L (32kx8 SRAM)
+ *
+ * Slave processor1 - 68000
+ *                  - program ROMs: 9188A-11.V10 (odd), 9188A-16.V10 (even)
+ *                  - Processor RAM 2x LH5168D-10L (8kx8 SRAM)
+ *                  - CS90015-04 (64 pin PQFP)  + 2x MCM2018AN45 (2kx8 SRAM)
+ *                  - GS90015-05 (100 pin PQFP) + 2x MCM2018AN45 (2kx8 SRAM)
+ *                  - uses ROMs: 90015-08.W14, 90015-07.W12, 90015-06.W11
+ *                               90015-05.W10, 90015-01.W06, 90015-02.W07
+ *                               90015-03.W08, 90015-04.W09
+ *
+ * Slave processor2 - 68000
+ *                  - Program ROMs: 9188A-1.V10 (odd), 9188A-6.V10 (even)
+ *                  - Processor RAM 2x LH5168D-10L (8kx8 SRAM)
+ *                  - CS90015-04 (64 pin PQFP)  + 2x MCM2018AN45 (2kx8 SRAM)
+ *                  - GS90015-05 (100 pin PQFP) + 2x MCM2018AN45 (2kx8 SRAM)
+ *                  - uses ROMs: 90015-01.W06, 90015-02.W07, 90015-03.W08
+ *                               90015-10.W15, 90015-09.W13, 90015-04.W09
+ *
+ * Sound processor  - 68000
+ *                  - Program ROMs: 9190A-1.V11 (odd), 9190A-2.V11 (even)
+ *                  - Processor RAM 2x LH52250AD-90L (32kx8 SRAM)
+ *                  - M6295,  uses ROM  90015-34.W32
+ *                  - M6295,  uses ROM  90015-33.W31
+ *                  - YM2151
+ *
+ * GFX & Misc       - GS90015-02 (100 pin PQFP),  uses ROM 90015-31-R56
+ *                    GS-9000406 (80 pin PQFP)  + 2x LH5168D-10L (8kx8 SRAM)
+ *
+ *                  - GS90015-02 (100 pin PQFP),  uses ROM 90015-32-R57
+ *                    GS-9000406 (80 pin PQFP)  + 2x LH5168D-10L (8kx8 SRAM)
+ *
+ *                  - GS90015-02 (100 pin PQFP),  uses ROM 9188A-30-V10
+ *                    GS-9000406 (80 pin PQFP)  + 2x LH5168D-10L (8kx8 SRAM)
+ *
+ *                  - GS900151   (44 pin PQFP) (too small for the full part No.)
+ *              3x  - GS90015-03 (80 pin PQFP)  + 2x LH52258D-45 (32kx8 SRAM)
+ *              2x  - GS90015-06 (100 pin PQFP) + 2x LH52250AD-90L (32kx8 SRAM)
+ *                  - GS90015-07 (64 pin PQFP)
+ *                  - GS90015-08 (64 pin PQFP)
+ *                  - GS90015-09 (64 pin PQFP)  + 2x MCM2018AN45 (2kx8 SRAM)
+ *                  - GS90015-10 (64 pin PQFP)
+ *                  - GS90015-12 (80 pin PQFP)  + 2x MCM2018AN45 (2kx8 SRAM)
+ *                  - GS90015-11 (100 pin PQFP)
+ *                    uses ROMs 90015-30-R55, 90015-25-R50, 90015-24-R49
+ *                              90015-29-R54, 90015-23-R48, 90015-22-R47
+ *                              90015-28-R53, 90015-21-R46, 90015-27-R52
+ *                              90015-26-R51
+ */
 
 ROM_START( f1gpstar )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
@@ -2406,17 +2227,17 @@ ROM_START( f1gpstar )
 	ROM_LOAD16_BYTE( "9190a-1.v11", 0x000001, 0x020000, CRC(7cccadaf) SHA1(d1b79fbd0e27e8d479ef533fa00b18d1f2982dda) )
 
 	ROM_REGION16_BE( 0x80000, REGION_USER1, 0 )	/* second halves of program ROMs */
-	ROM_LOAD16_BYTE( "9188a-26.v10", 0x000000, 0x040000, CRC(0b76673f) SHA1(cf29333ffb51250ae2d5363d612260f536cd15af) )	// cpu #1
+	ROM_LOAD16_BYTE( "9188a-26.v10", 0x000000, 0x040000, CRC(0b76673f) SHA1(cf29333ffb51250ae2d5363d612260f536cd15af) )	/* cpu #1 */
 	ROM_LOAD16_BYTE( "9188a-21.v10", 0x000001, 0x040000, CRC(3e098d77) SHA1(0bf7e8ca36086a7ae3d44a10b4ca43f869403eb0) )
 
 	ROM_REGION( 0x080000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "90015-31.r56",  0x000000, 0x080000, CRC(0c8f0e2b) SHA1(6b0917a632c6beaca018146b6be66a3561b863b3) ) // scroll 0
+	ROM_LOAD( "90015-31.r56",  0x000000, 0x080000, CRC(0c8f0e2b) SHA1(6b0917a632c6beaca018146b6be66a3561b863b3) ) /* scroll 0 */
 
 	ROM_REGION( 0x080000, REGION_GFX2, ROMREGION_DISPOSE )
-	ROM_LOAD( "90015-32.r57",  0x000000, 0x080000, CRC(9c921cfb) SHA1(006d4af6dbbc34bee05f3620ba0a947a568a2400) ) // scroll 1
+	ROM_LOAD( "90015-32.r57",  0x000000, 0x080000, CRC(9c921cfb) SHA1(006d4af6dbbc34bee05f3620ba0a947a568a2400) ) /* scroll 1 */
 
 	ROM_REGION( 0x020000, REGION_GFX3, ROMREGION_DISPOSE )
-	ROM_LOAD( "9188a-30.v10",  0x000000, 0x020000, CRC(0ef1fbf1) SHA1(28fa0b677e70833954a5fc2fdce233d0dec4f43c) ) // scroll 2
+	ROM_LOAD( "9188a-30.v10",  0x000000, 0x020000, CRC(0ef1fbf1) SHA1(28fa0b677e70833954a5fc2fdce233d0dec4f43c) ) /* scroll 2 */
 
 	ROM_REGION( 0x500000, REGION_GFX4, ROMREGION_DISPOSE )	/* sprites */
 	ROM_LOAD16_BYTE( "90015-21.r46",  0x000000, 0x080000, CRC(6f30211f) SHA1(aedba39fc6aab7847a3a2314e152bc00615cbd72) )
@@ -2431,43 +2252,45 @@ ROM_START( f1gpstar )
 	ROM_LOAD16_BYTE( "90015-30.r55",  0x400001, 0x080000, CRC(47e37604) SHA1(114eb01d3258bf481c01a8378f5f08b2bdeffbba) )
 
 	ROM_REGION( 0x200000, REGION_GFX5, ROMREGION_DISPOSE )
-	ROM_LOAD( "90015-05.w10",  0x000000, 0x080000, CRC(8eb48a23) SHA1(e394eb013dd1fdc1c30616ce356bebd187453d08) ) // Road 0
+	ROM_LOAD( "90015-05.w10",  0x000000, 0x080000, CRC(8eb48a23) SHA1(e394eb013dd1fdc1c30616ce356bebd187453d08) ) /* Road 0 */
 	ROM_LOAD( "90015-06.w11",  0x080000, 0x080000, CRC(32063a68) SHA1(587d35edec2755df11f4d63ff7bfd134a0f9fb36) )
 	ROM_LOAD( "90015-07.w12",  0x100000, 0x080000, CRC(0d0d54f3) SHA1(8040945ea8f9487f0527140c90d6a66965c27ff4) )
 	ROM_LOAD( "90015-08.w14",  0x180000, 0x080000, CRC(f48a42c5) SHA1(5caf50fbde682d7d1e4ec0cceacf0db7682b72a9) )
 
 	ROM_REGION( 0x100000, REGION_GFX6, ROMREGION_DISPOSE )
-	ROM_LOAD( "90015-09.w13",  0x000000, 0x080000, CRC(55f49315) SHA1(ad338cb53149ccea2dbe5ad890433c9f09a8211c) ) // Road 1
+	ROM_LOAD( "90015-09.w13",  0x000000, 0x080000, CRC(55f49315) SHA1(ad338cb53149ccea2dbe5ad890433c9f09a8211c) ) /* Road 1 */
 	ROM_LOAD( "90015-10.w15",  0x080000, 0x080000, CRC(678be0cb) SHA1(3857b549170b62b29644cf5ebdd4aac1afa9e420) )
 
 	ROM_REGION( 0x80000, REGION_SOUND1, 0 )	/* samples */
-	ROM_LOAD( "90015-34.w32", 0x000000, 0x080000, CRC(2ca9b062) SHA1(c01b8020b409d826c0ae69c153fdc5d89241771e) ) // 2 x 0x40000
+	ROM_LOAD( "90015-34.w32", 0x000000, 0x080000, CRC(2ca9b062) SHA1(c01b8020b409d826c0ae69c153fdc5d89241771e) ) /* 2 x 0x40000 */
 
 	ROM_REGION( 0x80000, REGION_SOUND2, 0 )	/* samples */
-	ROM_LOAD( "90015-33.w31", 0x000000, 0x080000, CRC(6121d247) SHA1(213c7c45bc3d57c09778b1d58dbb5fe26d0b2477) ) // 2 x 0x40000
+	ROM_LOAD( "90015-33.w31", 0x000000, 0x080000, CRC(6121d247) SHA1(213c7c45bc3d57c09778b1d58dbb5fe26d0b2477) ) /* 2 x 0x40000 */
 
 	ROM_REGION( 0x80000, REGION_USER2, 0 )		/* ? Unused ROMs ? */
-// "I know that one of the ROM images in the archive looks bad (90015-04.W09)
-//  however, it is good as far as I can tell. There were two of those ROMs
-// (soldered) onto the board and I checked them both against each other. "
+/*
+ * "I know that one of the ROM images in the archive looks bad (90015-04.W09)
+ *  however, it is good as far as I can tell. There were two of those ROMs
+ * (soldered) onto the board and I checked them both against each other. "
+ */
 
-	ROM_LOAD( "90015-04.w09",  0x000000, 0x080000, CRC(5b324c81) SHA1(ce61f2ea29086a74bdcf9f4df8e2edb749e41da5) )	// x 2 xxxxxxxxx0xxxxxxxxx = 0x00
-	ROM_LOAD( "90015-03.w08",  0x000000, 0x080000, CRC(ccf5b158) SHA1(06250762646e0da1fb71fd7b638492eaab3f5b7f) )	// x 2 FIXED BITS (000x000x)
-	ROM_LOAD( "90015-02.w07",  0x000000, 0x080000, CRC(fcbecc9b) SHA1(0670c276730ee282ef8c9599c00571b8d97725ab) )	// x 2
-	ROM_LOAD( "90015-01.w06",  0x000000, 0x080000, CRC(ce4bfe6e) SHA1(d428eb3d5da3bd080957c585c5b72b94a7849fca) )	// x 2 FIXED BITS (000x000x)
+	ROM_LOAD( "90015-04.w09",  0x000000, 0x080000, CRC(5b324c81) SHA1(ce61f2ea29086a74bdcf9f4df8e2edb749e41da5) )	/* x 2 xxxxxxxxx0xxxxxxxxx = 0x00 */
+	ROM_LOAD( "90015-03.w08",  0x000000, 0x080000, CRC(ccf5b158) SHA1(06250762646e0da1fb71fd7b638492eaab3f5b7f) )	/* x 2 FIXED BITS (000x000x) */
+	ROM_LOAD( "90015-02.w07",  0x000000, 0x080000, CRC(fcbecc9b) SHA1(0670c276730ee282ef8c9599c00571b8d97725ab) )	/* x 2 */
+	ROM_LOAD( "90015-01.w06",  0x000000, 0x080000, CRC(ce4bfe6e) SHA1(d428eb3d5da3bd080957c585c5b72b94a7849fca) )	/* x 2 FIXED BITS (000x000x) */
 
-	ROM_LOAD( "90015-20.r45",  0x000000, 0x080000, CRC(9d428fb7) SHA1(02f72938d73db932bd217620a175a05215f6016a) ) // x 2
+	ROM_LOAD( "90015-20.r45",  0x000000, 0x080000, CRC(9d428fb7) SHA1(02f72938d73db932bd217620a175a05215f6016a) ) /* x 2 */
 
-	ROM_LOAD( "ch9072-4",  0x000000, 0x001000, CRC(5bc23535) SHA1(2fd1b7184175c416b19e6570de7ecb0d897deb9a) )	// FIXED BITS (0000000x)
-	ROM_LOAD( "ch9072-5",  0x000000, 0x001000, CRC(0efac5b4) SHA1(a3e945aaf142bb62e0e791b8ca49a34891f31077) )	// FIXED BITS (xxxx0xxx)
+	ROM_LOAD( "ch9072-4",  0x000000, 0x001000, CRC(5bc23535) SHA1(2fd1b7184175c416b19e6570de7ecb0d897deb9a) )	/* FIXED BITS (0000000x) */
+	ROM_LOAD( "ch9072-5",  0x000000, 0x001000, CRC(0efac5b4) SHA1(a3e945aaf142bb62e0e791b8ca49a34891f31077) )	/* FIXED BITS (xxxx0xxx) */
 	ROM_LOAD( "ch9072-6",  0x000000, 0x001000, CRC(76ff63c5) SHA1(652754533cc14773f4d7590a65183349eed9eb62) )
-	ROM_LOAD( "ch9072-8",  0x000000, 0x001000, CRC(ca04bace) SHA1(3771ef4bf7983e97e3346309fcb0271e17a6d359) )	// FIXED BITS (0xxx0xxx)
+	ROM_LOAD( "ch9072-8",  0x000000, 0x001000, CRC(ca04bace) SHA1(3771ef4bf7983e97e3346309fcb0271e17a6d359) )	/* FIXED BITS (0xxx0xxx) */
 
-	ROM_LOAD( "pr88004q",  0x000000, 0x000200, CRC(9327dc37) SHA1(cfe7b144cdcd76170d47f1c4e0f72b6d4fca0c8d) )	// FIXED BITS (1xxxxxxx1111x1xx)
-	ROM_LOAD( "pr88004w",  0x000000, 0x000100, CRC(3d648467) SHA1(bf8dbaa2176c801f7370313425c87f0eefe8a3a4) )	// FIXED BITS (00xxxxxx)
+	ROM_LOAD( "pr88004q",  0x000000, 0x000200, CRC(9327dc37) SHA1(cfe7b144cdcd76170d47f1c4e0f72b6d4fca0c8d) )	/* FIXED BITS (1xxxxxxx1111x1xx) */
+	ROM_LOAD( "pr88004w",  0x000000, 0x000100, CRC(3d648467) SHA1(bf8dbaa2176c801f7370313425c87f0eefe8a3a4) )	/* FIXED BITS (00xxxxxx) */
 
-	ROM_LOAD( "pr90015a",  0x000000, 0x000800, CRC(777583db) SHA1(8fd060a68fbb6156feb55afcfc5afd95999a8a62) )	// FIXED BITS (00000xxx0000xxxx)
-	ROM_LOAD( "pr90015b",  0x000000, 0x000100, CRC(be240dac) SHA1(6203b73c1a5e09e525380a78b555c3818929d5eb) )	// FIXED BITS (000xxxxx000xxxx1)
+	ROM_LOAD( "pr90015a",  0x000000, 0x000800, CRC(777583db) SHA1(8fd060a68fbb6156feb55afcfc5afd95999a8a62) )	/* FIXED BITS (00000xxx0000xxxx) */
+	ROM_LOAD( "pr90015b",  0x000000, 0x000100, CRC(be240dac) SHA1(6203b73c1a5e09e525380a78b555c3818929d5eb) )	/* FIXED BITS (000xxxxx000xxxx1) */
 ROM_END
 
 DRIVER_INIT( f1gpstar )
@@ -2479,128 +2302,122 @@ DRIVER_INIT( f1gpstar )
 }
 
 
-/***************************************************************************
-
-                            Wild Pilot
-
-
-Location   Device          File ID             Checksum
--------------------------------------------------------
-LB IC124   27C020     GP-9188A_21_Ver1-0.bin     765B  [ CPU A PROG 1 ]
-LB IC91    27C020     GP-9188A_26_Ver1-0.bin     5614  [ CPU A PROG 1 ]
-LB IC92    27C020     GP-9188A_22_Ver1-4.bin     1907  [ CPU A PROG 2 ]
-LB IC125   27C020     GP-9188A_27_Ver1-4.bin     A118  [ CPU A PROG 2 ]
-LB IC46    27C010     GP-9188A_11_Ver1-0.bin     D98A  [ CPU B PROG   ]
-LB IC70    27C010     GP-9188A_16_Ver1-0.bin     41E6  [ CPU B PROG   ]
-LB IC2     27C010     GP-9188A_01_Ver1-0.bin     D714  [ CPU C PROG   ]
-LB IC27    27C010     GP-9188A_06_Ver1-0.bin     3937  [ CPU C PROG   ]
-LB IC23   27C4001     GP-9188A_25_Ver1-0.bin     90BE
-LB IC152  27C4001     GP-9188A_28_Ver1-0.bin     6BBC
-LB IC174  27C1001     GP-9188A_30_Ver1-0.bin     1740
-LB IC14   27C4001         MR92020-01_C46.bin     E83D
-LB IC15   27C4001         MR92020-02_C53.bin     064F
-LB IC16   27C4001         MR92020-03_C52.bin     B77C
-LB IC17   27C4001         MR92020-04_C47.bin     D768
-LB IC61   27C4001         MR92020-05_C48.bin     7858
-LB IC62   27C4001         MR92020-06_C51.bin     8B52
-LB IC63   27C4001         MR92020-07_C49.bin     B2B6
-LB IC64   27C4001         MR92020-08_C50.bin     37B7
-LB IC37   27C4001         MR90015-01_w06.bin     F10F *
-LB IC38   27C4001         MR90015-02_w07.bin     F901 *
-LB IC39   27C4001         MR90015-03_w08.bin     F100 *
-LB IC40   27C4001         MR90015-04_w09.bin     FA00 *
-LB IC79   27C4001         MR90015-01_w06.bin     F10F *
-LB IC80   27C4001         MR90015-02_w07.bin     F901 *
-LB IC81   27C4001         MR90015-03_w08.bin     F100 *
-LB IC82   27C4001         MR90015-04_w09.bin     FA00 *
-MB IC1    27C4001         MR92020-11_W65.bin     80F8
-MB IC2    27C4001         MR92020-12_W66.bin     2775
-MB IC5    27C4001         MR92020-13_W67.bin     00D3
-MB IC6    27C4001         MR92020-14_W68.bin     5645
-MB IC11   27C4001         MR92020-15_W69.bin     F0BD
-MB IC12   27C4001         MR92020-16_W70.bin     9F01
-MB IC15    27C040      GP-9189_07_Ver1-0.bin     909A
-MB IC16    27C040      GP-9189_08_Ver1-0.bin     2FBE
-MB IC21    27C040      GP-9189_09_Ver1-0.bin     A33A
-MB IC22    27C040      GP-9189_10_Ver1-0.bin     CE2E
-MB IC54   27C4001         MR90015-35_W33.bin     7890 *
-MB IC67   27C4001         MR90015-35_W33.bin     7890 *
-TB IC4    27C4001      WP-92116_1_Ver1-0.bin     7485  [ CPU D SND    ]
-TB IC18   27C4001      WP-92116_2_Ver1-0.bin     599D  [ CPU D SND    ]
-TB IC37    27C010      WP-92116_3_Ver1-1.bin     506F  [ CPU D PROG   ]
-TB IC38    27C010      WP-92116_4_Ver1-1.bin     F032  [ CPU D PROG   ]
-TB IC116   27C010      WP-92116_5_Ver1-0.bin     A8E2  [ CPU E PROG   ]
-TB IC117   27C010      WP-92116_6_Ver1-0.bin     253D  [ CPU E PROG   ]
-MB IC39   27CX642               CH9072-4.bin     10BE #
-MB IC33   27CX642               CH9072-5.bin     C83A #
-MB IC35   27CX642               CH9072-6.bin     D5C2 #
-MB IC59   27CX642               CH9072-8.bin     56C0 #
-LB IC105  N82S147               PR88004Q.bin     FCFC
-MB IC66   N82S135               PR88004W.bin     20C8
-LB IC117  N82S185               PR90015A.bin     3326
-LB IC153  N82S135               PR90015B.bin     1E52
-
-
-Notes:  TB - Top board     (audio & I/O)       WP-92116 EB92020-20053
-        MB - Middle board  (GFX)               GP-9189  EB90015-20038
-        LB - Lower board   (CPU/GFX)           GP-9188A EB90015-20037-1
-
-         * - These ROMs are found twice on the PCB
-         # - Device is larger than it needs to be. A 27CX322 could be substituted.
-
-Brief hardware overview:
-------------------------
-
-Main processor(A)  - 68000
-                   - program ROMs: GP-9188A_21_Ver1-0.bin & GP-9188A_26_Ver1-0.bin
-                                   GP-9188A_22_Ver1-4.bin & GP-9188A_27_Ver1-4.bin
-                   - Processor RAM 2x LH52250AD-90L (32kx8 SRAM)
-
-Slave processor(B) - 68000
-                   - program ROMs: GP-9188A_11_Ver1-0.bin & , GP-9188A_16_Ver1-0.bin
-                   - Processor RAM 2x LH5168D-10L (8kx8 SRAM)
-                   - CS90015-04 (64 pin PQFP)  + 2x MCM2018AN45 (2kx8 SRAM)
-                   - GS90015-05 (100 pin PQFP) + 2x MCM2018AN45 (2kx8 SRAM)
-
-Slave processor(C) - 68000
-                   - Program ROMs: GP-9188A_01_Ver1-0.bin & GP-9188A_06_Ver1-0.bin
-                   - Processor RAM 2x LH5168D-10L (8kx8 SRAM)
-                   - CS90015-04 (64 pin PQFP)  + 2x MCM2018AN45 (2kx8 SRAM)
-                   - GS90015-05 (100 pin PQFP) + 2x MCM2018AN45 (2kx8 SRAM)
-
-Sound processor(D) - 68000
-                   - Program ROMs: WP-92116_3_Ver1-1.bin & WP-92116_4_Ver1-1.bin
-                   - Processor RAM 2x LH52256ALSP-10 (32kx8 SRAM)
-                   - M6295,  uses ROM  WP-92116_1_Ver1-0.bin
-                   - M6295,  uses ROM  WP-92116_2_Ver1-0.bin
-                   - YM2151
-                   - YM3012
-
-I/O Processor(E)   - 68000
-                   - Program ROMs: WP-92116_5_Ver1-0.bin & WP-92116_6_Ver1-0.bin
-                   - Processor RAM 2x LH5168D-10L (8kx8 SRAM)
-                   - GS90015-03 (80 PIN PQFP) + 2X 6116 SRAM
-
-GFX & Misc         - GS90015-02 (100 pin PQFP)
-                     GS-9000406 (80 pin PQFP)  + 2x LH5168D-10L (8kx8 SRAM)
-
-                   - GS90015-02 (100 pin PQFP)
-                     GS-9000406 (80 pin PQFP)  + 2x LH5168D-10L (8kx8 SRAM)
-
-                   - GS90015-02 (100 pin PQFP)
-                     GS-9000406 (80 pin PQFP)  + 2x LH5168D-10L (8kx8 SRAM)
-
-                   - GS900151   (44 pin PQFP) (too small for the full part No.)
-               3x  - GS90015-03 (80 pin PQFP)  + 2x LH52258D-45 (32kx8 SRAM)
-               2x  - GS90015-06 (100 pin PQFP) + 2x LH52250AD-90L (32kx8 SRAM)
-                   - GS90015-07 (64 pin PQFP)
-                   - GS90015-08 (64 pin PQFP)
-                   - GS90015-09 (64 pin PQFP)  + 2x MCM2018AN45 (2kx8 SRAM)
-                   - GS90015-10 (64 pin PQFP)
-                   - GS90015-12 (80 pin PQFP)  + 2x MCM2018AN45 (2kx8 SRAM)
-                   - GS90015-11 (100 pin PQFP)
-
-***************************************************************************/
+/*
+ *                             Wild Pilot
+ *
+ * Location   Device          File ID             Checksum
+ * LB IC124   27C020     GP-9188A_21_Ver1-0.bin     765B  [ CPU A PROG 1 ]
+ * LB IC91    27C020     GP-9188A_26_Ver1-0.bin     5614  [ CPU A PROG 1 ]
+ * LB IC92    27C020     GP-9188A_22_Ver1-4.bin     1907  [ CPU A PROG 2 ]
+ * LB IC125   27C020     GP-9188A_27_Ver1-4.bin     A118  [ CPU A PROG 2 ]
+ * LB IC46    27C010     GP-9188A_11_Ver1-0.bin     D98A  [ CPU B PROG   ]
+ * LB IC70    27C010     GP-9188A_16_Ver1-0.bin     41E6  [ CPU B PROG   ]
+ * LB IC2     27C010     GP-9188A_01_Ver1-0.bin     D714  [ CPU C PROG   ]
+ * LB IC27    27C010     GP-9188A_06_Ver1-0.bin     3937  [ CPU C PROG   ]
+ * LB IC23   27C4001     GP-9188A_25_Ver1-0.bin     90BE
+ * LB IC152  27C4001     GP-9188A_28_Ver1-0.bin     6BBC
+ * LB IC174  27C1001     GP-9188A_30_Ver1-0.bin     1740
+ * LB IC14   27C4001         MR92020-01_C46.bin     E83D
+ * LB IC15   27C4001         MR92020-02_C53.bin     064F
+ * LB IC16   27C4001         MR92020-03_C52.bin     B77C
+ * LB IC17   27C4001         MR92020-04_C47.bin     D768
+ * LB IC61   27C4001         MR92020-05_C48.bin     7858
+ * LB IC62   27C4001         MR92020-06_C51.bin     8B52
+ * LB IC63   27C4001         MR92020-07_C49.bin     B2B6
+ * LB IC64   27C4001         MR92020-08_C50.bin     37B7
+ * LB IC37   27C4001         MR90015-01_w06.bin     F10F *
+ * LB IC38   27C4001         MR90015-02_w07.bin     F901 *
+ * LB IC39   27C4001         MR90015-03_w08.bin     F100 *
+ * LB IC40   27C4001         MR90015-04_w09.bin     FA00 *
+ * LB IC79   27C4001         MR90015-01_w06.bin     F10F *
+ * LB IC80   27C4001         MR90015-02_w07.bin     F901 *
+ * LB IC81   27C4001         MR90015-03_w08.bin     F100 *
+ * LB IC82   27C4001         MR90015-04_w09.bin     FA00 *
+ * MB IC1    27C4001         MR92020-11_W65.bin     80F8
+ * MB IC2    27C4001         MR92020-12_W66.bin     2775
+ * MB IC5    27C4001         MR92020-13_W67.bin     00D3
+ * MB IC6    27C4001         MR92020-14_W68.bin     5645
+ * MB IC11   27C4001         MR92020-15_W69.bin     F0BD
+ * MB IC12   27C4001         MR92020-16_W70.bin     9F01
+ * MB IC15    27C040      GP-9189_07_Ver1-0.bin     909A
+ * MB IC16    27C040      GP-9189_08_Ver1-0.bin     2FBE
+ * MB IC21    27C040      GP-9189_09_Ver1-0.bin     A33A
+ * MB IC22    27C040      GP-9189_10_Ver1-0.bin     CE2E
+ * MB IC54   27C4001         MR90015-35_W33.bin     7890 *
+ * MB IC67   27C4001         MR90015-35_W33.bin     7890 *
+ * TB IC4    27C4001      WP-92116_1_Ver1-0.bin     7485  [ CPU D SND    ]
+ * TB IC18   27C4001      WP-92116_2_Ver1-0.bin     599D  [ CPU D SND    ]
+ * TB IC37    27C010      WP-92116_3_Ver1-1.bin     506F  [ CPU D PROG   ]
+ * TB IC38    27C010      WP-92116_4_Ver1-1.bin     F032  [ CPU D PROG   ]
+ * TB IC116   27C010      WP-92116_5_Ver1-0.bin     A8E2  [ CPU E PROG   ]
+ * TB IC117   27C010      WP-92116_6_Ver1-0.bin     253D  [ CPU E PROG   ]
+ * MB IC39   27CX642               CH9072-4.bin     10BE #
+ * MB IC33   27CX642               CH9072-5.bin     C83A #
+ * MB IC35   27CX642               CH9072-6.bin     D5C2 #
+ * MB IC59   27CX642               CH9072-8.bin     56C0 #
+ * LB IC105  N82S147               PR88004Q.bin     FCFC
+ * MB IC66   N82S135               PR88004W.bin     20C8
+ * LB IC117  N82S185               PR90015A.bin     3326
+ * LB IC153  N82S135               PR90015B.bin     1E52
+ *
+ * Notes:  TB - Top board     (audio & I/O)       WP-92116 EB92020-20053
+ *         MB - Middle board  (GFX)               GP-9189  EB90015-20038
+ *         LB - Lower board   (CPU/GFX)           GP-9188A EB90015-20037-1
+ *
+ *          * - These ROMs are found twice on the PCB
+ *          # - Device is larger than it needs to be. A 27CX322 could be substituted.
+ *
+ * Brief hardware overview:
+ *
+ * Main processor(A)  - 68000
+ *                    - program ROMs: GP-9188A_21_Ver1-0.bin & GP-9188A_26_Ver1-0.bin
+ *                                    GP-9188A_22_Ver1-4.bin & GP-9188A_27_Ver1-4.bin
+ *                    - Processor RAM 2x LH52250AD-90L (32kx8 SRAM)
+ *
+ * Slave processor(B) - 68000
+ *                    - program ROMs: GP-9188A_11_Ver1-0.bin & , GP-9188A_16_Ver1-0.bin
+ *                    - Processor RAM 2x LH5168D-10L (8kx8 SRAM)
+ *                    - CS90015-04 (64 pin PQFP)  + 2x MCM2018AN45 (2kx8 SRAM)
+ *                    - GS90015-05 (100 pin PQFP) + 2x MCM2018AN45 (2kx8 SRAM)
+ *
+ * Slave processor(C) - 68000
+ *                    - Program ROMs: GP-9188A_01_Ver1-0.bin & GP-9188A_06_Ver1-0.bin
+ *                    - Processor RAM 2x LH5168D-10L (8kx8 SRAM)
+ *                    - CS90015-04 (64 pin PQFP)  + 2x MCM2018AN45 (2kx8 SRAM)
+ *                    - GS90015-05 (100 pin PQFP) + 2x MCM2018AN45 (2kx8 SRAM)
+ *
+ * Sound processor(D) - 68000
+ *                    - Program ROMs: WP-92116_3_Ver1-1.bin & WP-92116_4_Ver1-1.bin
+ *                    - Processor RAM 2x LH52256ALSP-10 (32kx8 SRAM)
+ *                    - M6295,  uses ROM  WP-92116_1_Ver1-0.bin
+ *                    - M6295,  uses ROM  WP-92116_2_Ver1-0.bin
+ *                    - YM2151
+ *                    - YM3012
+ *
+ * I/O Processor(E)   - 68000
+ *                    - Program ROMs: WP-92116_5_Ver1-0.bin & WP-92116_6_Ver1-0.bin
+ *                    - Processor RAM 2x LH5168D-10L (8kx8 SRAM)
+ *                    - GS90015-03 (80 PIN PQFP) + 2X 6116 SRAM
+ *
+ * GFX & Misc         - GS90015-02 (100 pin PQFP)
+ *                      GS-9000406 (80 pin PQFP)  + 2x LH5168D-10L (8kx8 SRAM)
+ *
+ *                    - GS90015-02 (100 pin PQFP)
+ *                      GS-9000406 (80 pin PQFP)  + 2x LH5168D-10L (8kx8 SRAM)
+ *
+ *                    - GS90015-02 (100 pin PQFP)
+ *                      GS-9000406 (80 pin PQFP)  + 2x LH5168D-10L (8kx8 SRAM)
+ *
+ *                    - GS900151   (44 pin PQFP) (too small for the full part No.)
+ *                3x  - GS90015-03 (80 pin PQFP)  + 2x LH52258D-45 (32kx8 SRAM)
+ *                2x  - GS90015-06 (100 pin PQFP) + 2x LH52250AD-90L (32kx8 SRAM)
+ *                    - GS90015-07 (64 pin PQFP)
+ *                    - GS90015-08 (64 pin PQFP)
+ *                    - GS90015-09 (64 pin PQFP)  + 2x MCM2018AN45 (2kx8 SRAM)
+ *                    - GS90015-10 (64 pin PQFP)
+ *                    - GS90015-12 (80 pin PQFP)  + 2x MCM2018AN45 (2kx8 SRAM)
+ *                    - GS90015-11 (100 pin PQFP)
+ */
 
 ROM_START( wildplt )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
@@ -2672,10 +2489,10 @@ ROM_START( wildplt )
 	ROM_LOAD( "ch9072_6.bin", 0x000000, 0x2000, CRC(05d95bf7) SHA1(78181cf71f22c090a1e62823a43757353a9ef6ab) )
 	ROM_LOAD( "ch9072_8.bin", 0x000000, 0x2000, CRC(6bf52596) SHA1(bf4e7e7df3daae4aa6a441b58b15a435aa45630e) )
 
-	ROM_LOAD( "mr90015-01_w06.bin", 0x000000, 0x80000, CRC(ce4bfe6e) SHA1(d428eb3d5da3bd080957c585c5b72b94a7849fca) ) // x 2
-	ROM_LOAD( "mr90015-02_w07.bin", 0x000000, 0x80000, CRC(fcbecc9b) SHA1(0670c276730ee282ef8c9599c00571b8d97725ab) ) // x 2
-	ROM_LOAD( "mr90015-03_w08.bin", 0x000000, 0x80000, CRC(ccf5b158) SHA1(06250762646e0da1fb71fd7b638492eaab3f5b7f) ) // x 2
-	ROM_LOAD( "mr90015-04_w09.bin", 0x000000, 0x80000, CRC(5b324c81) SHA1(ce61f2ea29086a74bdcf9f4df8e2edb749e41da5) ) // x 2
+	ROM_LOAD( "mr90015-01_w06.bin", 0x000000, 0x80000, CRC(ce4bfe6e) SHA1(d428eb3d5da3bd080957c585c5b72b94a7849fca) ) /* x 2 */
+	ROM_LOAD( "mr90015-02_w07.bin", 0x000000, 0x80000, CRC(fcbecc9b) SHA1(0670c276730ee282ef8c9599c00571b8d97725ab) ) /* x 2 */
+	ROM_LOAD( "mr90015-03_w08.bin", 0x000000, 0x80000, CRC(ccf5b158) SHA1(06250762646e0da1fb71fd7b638492eaab3f5b7f) ) /* x 2 */
+	ROM_LOAD( "mr90015-04_w09.bin", 0x000000, 0x80000, CRC(5b324c81) SHA1(ce61f2ea29086a74bdcf9f4df8e2edb749e41da5) ) /* x 2 */
 	ROM_LOAD( "mr90015_35_w33.bin", 0x000000, 0x80000, CRC(9d428fb7) SHA1(02f72938d73db932bd217620a175a05215f6016a) )
 
 	ROM_LOAD( "pr88004q.bin", 0x000000, 0x0200, CRC(9327dc37) SHA1(cfe7b144cdcd76170d47f1c4e0f72b6d4fca0c8d) )
@@ -2693,129 +2510,120 @@ DRIVER_INIT( wildplt )
 }
 
 
-/***************************************************************************
-
-                            F1 GrandPrix Star II
-
-This game uses the same bottom and middle boards as Grand Prix Star, however the top board
-(sound + I/O) is different (though I guess it has the same purpose.)
-The game is mostly a simple ROM swap on a F1 Grand Prix Star board.
-The swapped ROMs have been factory socketed. Some ROMs are soldered-in and match some in the
-F1 Grand Prix Star archive (i.e. they are not swapped).
-
-Top Board
----------
-PCB No: WP-92116 EB92020-20053
-CPUs  : MC68000P10, TMP68000P-12
-SOUND : OKI M6295 (x2), YM2151, YM3012
-XTALs : 4.000MHz, 7.000MHz, 24.000MHz
-DIPs  : 8 position (x3)
-RAM   : MCM2018AN45 (x4, 2kx8 SRAM), LH5168D-10L (x2, 8kx8 SRAM), HM62256ALSP-10 (x2, 32kx8 SRAM)
-CUSTOM: GS90015-12 (QFP80)
-        GS90015-03 (QFP80)
-ROMs  :
-        (extension = IC location on PCB)
-        92116-1.4     27c040   \
-        92116-2.18    27c040   |
-        92116-3.37    27c010   |  Near MC68000P10 and YM2151
-        92116-4.38    27c010   /
-
-        92116-5.116   27c2001  \
-        92116-6.117   27c2001  /  Near TMP68000P-12
-
-Notes : Labels on all these ROMs say Ver 1.0
-
-
-
-Middle Board
-------------
-PCB No: GP-9189 EB90015-90038
-RAM   : HM62256ALSP-12 (x8, 32kx8 SRAM), MCM2018AN45 (x2, 2kx8 SRAM)
-CUSTOM: GS90015-11 (QFP100)
-        GS90015-08 (QFP64)
-        GS90015-07 (QFP64)
-        GS90015-10 (QFP64)
-        GS90015-09 (QFP64)
-        GS90015-03 (x2, QFP80)
-        GS90015-06 (x2, QFP100)
-ROMs  :
-        (extension = IC location on PCB)
-        92021-11.1    4M MASK   \
-        92021-12.2       "      |
-        92021-13.11      "      |  Socketed + Swapped
-        92021-14.12      "      |
-        92021-15.21      "      |
-        92021-16.22      "      /
-
-        90015-35.54   4M MASK   \  Matches 90015-20.R45 from f1gpstar archive! Mis-labelled filename?)
-        90015-35.67      "      /  Soldered-in, not swapped. Both are identical, near GS90015-08
-
-PROMs :
-        (extension = IC location on PCB)
-        CH9072_4.39 \
-        CH9072_5.33 |  unusual type ICT 27CX322 with a clear window (re-programmable!), purpose = ?
-        CH9072_6.35 |
-        CH9072_8.59 /
-
-        PR88004W.66    type 82s135, near 90015-35
-
-
-Bottom Board
-------------
-PCB No: GP-9188A  EB90015-20037-1
-CPU   : TMP68000P-12 (x3)
-XTAL  : 24.000MHz
-RAM   : HM62256ALSP-10 (x2, 32kx8 SRAM), LH5168D-10L (x10, 8kx8 SRAM)
-        MCM2018AN45 (x8, 2kx8 SRAM), PDM41256SA20P (x2, 32kx8 SRAM)
-CUSTOM: GS90015-03 (QFP80)
-        GS9000406  (x3, QFP80)
-        GS90015-02 (x3, QFP100)
-        GS90015-01 (QFP44)
-        GS90015-05 (x2, QFP100)
-        GS90015-04 (x2, QFP64)
-
-ROMs  :
-        (extension = IC location on PCB)
-        92021-01.14   4M MASK   \                                       \
-        92021-02.15      "      |                                       |
-        92021-03.16      "      |  Socketed + Swapped                   |
-        92021-04.17      "      /                                       |
-        90015-01.37   4M MASK   \                                       |
-        90015-02.38      "      |   Soldered-in, not swapped, matches   |
-        90015-03.39      "      |   same ROMs in F1 Grand Prix archive  |
-        90015-04.40      "      /                                       | All these are
-        92021-05.61   4M MASK   \                                       | grouped together
-        92021-06.62      "      |                                       |
-        92021-07.63      "      |  Socketed + Swapped                   |
-        92021-08.64      "      /                                       |
-        90015-01.79   4M MASK   \                                       |
-        90015-02.80      "      |  Soldered-in, not swapped, matches    |
-        90015-03.81      "      |  same ROMs in F1 Grand Prix archive   |
-        90015-04.82      "      /                                       /
-
-        9188A-25.123  27c040    Label says Ver 1.0   \
-        9188A-28.152     "      Label says Ver 4.0   |  Near GS90015-02
-        9188A-30.174  27c1001   Label says Ver 1.0   /
-
-        9188A-21.91   27c2001   Label says Ver 4.0   \
-        9188A-22.92      "      Label says Ver 4.0   |  Near a 68000
-        9188A-26.124     "      Label says Ver 4.0   |
-        9188A-27.125     "      Label says Ver 4.0   /
-
-        9188A-11.46   27c1001   Label says Ver 1.0   \  Near a 68000
-        9188A-16.70      "      Label says Ver 1.0   /
-
-        9188A-1.2     27c1001   Label says Ver 1.0   \  Near a 68000
-        9188A-6.27       "      Label says Ver 1.0   /
-
-PROMs :
-        (extension = IC location on PCB)
-        PR90015A.117   type 82s185, near GS9000406
-        PR90015B.153   type 82s135, near 9188A-26.124
-        PR88004Q.105   type 82s147, near GS90015-01
-
-
-***************************************************************************/
+/*
+ *                             F1 GrandPrix Star II
+ *
+ * This game uses the same bottom and middle boards as Grand Prix Star, however the top board
+ * (sound + I/O) is different (though I guess it has the same purpose.)
+ * The game is mostly a simple ROM swap on a F1 Grand Prix Star board.
+ * The swapped ROMs have been factory socketed. Some ROMs are soldered-in and match some in the
+ * F1 Grand Prix Star archive (i.e. they are not swapped).
+ *
+ * Top Board
+ * PCB No: WP-92116 EB92020-20053
+ * CPUs  : MC68000P10, TMP68000P-12
+ * SOUND : OKI M6295 (x2), YM2151, YM3012
+ * XTALs : 4.000MHz, 7.000MHz, 24.000MHz
+ * DIPs  : 8 position (x3)
+ * RAM   : MCM2018AN45 (x4, 2kx8 SRAM), LH5168D-10L (x2, 8kx8 SRAM), HM62256ALSP-10 (x2, 32kx8 SRAM)
+ * CUSTOM: GS90015-12 (QFP80)
+ *         GS90015-03 (QFP80)
+ * ROMs  :
+ *         (extension = IC location on PCB)
+ *         92116-1.4     27c040   \
+ *         92116-2.18    27c040   |
+ *         92116-3.37    27c010   |  Near MC68000P10 and YM2151
+ *         92116-4.38    27c010   /
+ *
+ *         92116-5.116   27c2001  \
+ *         92116-6.117   27c2001  /  Near TMP68000P-12
+ *
+ * Notes : Labels on all these ROMs say Ver 1.0
+ *
+ * Middle Board
+ * PCB No: GP-9189 EB90015-90038
+ * RAM   : HM62256ALSP-12 (x8, 32kx8 SRAM), MCM2018AN45 (x2, 2kx8 SRAM)
+ * CUSTOM: GS90015-11 (QFP100)
+ *         GS90015-08 (QFP64)
+ *         GS90015-07 (QFP64)
+ *         GS90015-10 (QFP64)
+ *         GS90015-09 (QFP64)
+ *         GS90015-03 (x2, QFP80)
+ *         GS90015-06 (x2, QFP100)
+ * ROMs  :
+ *         (extension = IC location on PCB)
+ *         92021-11.1    4M MASK   \
+ *         92021-12.2       "      |
+ *         92021-13.11      "      |  Socketed + Swapped
+ *         92021-14.12      "      |
+ *         92021-15.21      "      |
+ *         92021-16.22      "      /
+ *
+ *         90015-35.54   4M MASK   \  Matches 90015-20.R45 from f1gpstar archive! Mis-labelled filename?)
+ *         90015-35.67      "      /  Soldered-in, not swapped. Both are identical, near GS90015-08
+ *
+ * PROMs :
+ *         (extension = IC location on PCB)
+ *         CH9072_4.39 \
+ *         CH9072_5.33 |  unusual type ICT 27CX322 with a clear window (re-programmable!), purpose = ?
+ *         CH9072_6.35 |
+ *         CH9072_8.59 /
+ *
+ *         PR88004W.66    type 82s135, near 90015-35
+ *
+ * Bottom Board
+ * PCB No: GP-9188A  EB90015-20037-1
+ * CPU   : TMP68000P-12 (x3)
+ * XTAL  : 24.000MHz
+ * RAM   : HM62256ALSP-10 (x2, 32kx8 SRAM), LH5168D-10L (x10, 8kx8 SRAM)
+ *         MCM2018AN45 (x8, 2kx8 SRAM), PDM41256SA20P (x2, 32kx8 SRAM)
+ * CUSTOM: GS90015-03 (QFP80)
+ *         GS9000406  (x3, QFP80)
+ *         GS90015-02 (x3, QFP100)
+ *         GS90015-01 (QFP44)
+ *         GS90015-05 (x2, QFP100)
+ *         GS90015-04 (x2, QFP64)
+ *
+ * ROMs  :
+ *         (extension = IC location on PCB)
+ *         92021-01.14   4M MASK   \                                       \
+ *         92021-02.15      "      |                                       |
+ *         92021-03.16      "      |  Socketed + Swapped                   |
+ *         92021-04.17      "      /                                       |
+ *         90015-01.37   4M MASK   \                                       |
+ *         90015-02.38      "      |   Soldered-in, not swapped, matches   |
+ *         90015-03.39      "      |   same ROMs in F1 Grand Prix archive  |
+ *         90015-04.40      "      /                                       | All these are
+ *         92021-05.61   4M MASK   \                                       | grouped together
+ *         92021-06.62      "      |                                       |
+ *         92021-07.63      "      |  Socketed + Swapped                   |
+ *         92021-08.64      "      /                                       |
+ *         90015-01.79   4M MASK   \                                       |
+ *         90015-02.80      "      |  Soldered-in, not swapped, matches    |
+ *         90015-03.81      "      |  same ROMs in F1 Grand Prix archive   |
+ *         90015-04.82      "      /                                       /
+ *
+ *         9188A-25.123  27c040    Label says Ver 1.0   \
+ *         9188A-28.152     "      Label says Ver 4.0   |  Near GS90015-02
+ *         9188A-30.174  27c1001   Label says Ver 1.0   /
+ *
+ *         9188A-21.91   27c2001   Label says Ver 4.0   \
+ *         9188A-22.92      "      Label says Ver 4.0   |  Near a 68000
+ *         9188A-26.124     "      Label says Ver 4.0   |
+ *         9188A-27.125     "      Label says Ver 4.0   /
+ *
+ *         9188A-11.46   27c1001   Label says Ver 1.0   \  Near a 68000
+ *         9188A-16.70      "      Label says Ver 1.0   /
+ *
+ *         9188A-1.2     27c1001   Label says Ver 1.0   \  Near a 68000
+ *         9188A-6.27       "      Label says Ver 1.0   /
+ *
+ * PROMs :
+ *         (extension = IC location on PCB)
+ *         PR90015A.117   type 82s185, near GS9000406
+ *         PR90015B.153   type 82s135, near 9188A-26.124
+ *         PR88004Q.105   type 82s147, near GS90015-01
+ */
 
 ROM_START( f1gpstr2 )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
@@ -2839,17 +2647,17 @@ ROM_START( f1gpstr2 )
 	ROM_LOAD16_BYTE( "92116-6.117",  0x000001, 0x040000, CRC(1f1e147a) SHA1(ebedcdad9cfda8fa3b5c2653232209da5be237e1) )
 
 	ROM_REGION16_BE( 0x80000, REGION_USER1, 0 )	/* second halves of program ROMs */
-	ROM_LOAD16_BYTE( "9188a-26.124", 0x000000, 0x040000, CRC(8690bb79) SHA1(8ef822cf8371cb209c30cfe5c4d5e8b36392f732) )	// cpu1
+	ROM_LOAD16_BYTE( "9188a-26.124", 0x000000, 0x040000, CRC(8690bb79) SHA1(8ef822cf8371cb209c30cfe5c4d5e8b36392f732) )	/* cpu1 */
 	ROM_LOAD16_BYTE( "9188a-21.91",  0x000001, 0x040000, CRC(c5a5807e) SHA1(15493030d154579d2095c7304dd843aed09a69ec) )
 
 	ROM_REGION( 0x080000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "9188a-25.123",  0x000000, 0x080000, CRC(000c83d2) SHA1(656e4553873ad945bbd770166cc3add287e525dd) ) // scroll 0
+	ROM_LOAD( "9188a-25.123",  0x000000, 0x080000, CRC(000c83d2) SHA1(656e4553873ad945bbd770166cc3add287e525dd) ) /* scroll 0 */
 
 	ROM_REGION( 0x080000, REGION_GFX2, ROMREGION_DISPOSE )
-	ROM_LOAD( "9188a-28.152",  0x000000, 0x080000, CRC(e734f8ea) SHA1(efed2ce4a23d16a38872892c25fa9824ca0fed8e) ) // scroll 1
+	ROM_LOAD( "9188a-28.152",  0x000000, 0x080000, CRC(e734f8ea) SHA1(efed2ce4a23d16a38872892c25fa9824ca0fed8e) ) /* scroll 1 */
 
 	ROM_REGION( 0x020000, REGION_GFX3, ROMREGION_DISPOSE )
-	ROM_LOAD( "9188a-30.174",  0x000000, 0x020000, CRC(c5906023) SHA1(6006c86995abef1442232ff5fbd68c2a37038d1f) ) // scroll 2
+	ROM_LOAD( "9188a-30.174",  0x000000, 0x020000, CRC(c5906023) SHA1(6006c86995abef1442232ff5fbd68c2a37038d1f) ) /* scroll 2 */
 
 	ROM_REGION( 0x600000, REGION_GFX4, ROMREGION_DISPOSE )	/* sprites */
 	ROM_LOAD16_BYTE( "92021-11.1",  0x000000, 0x100000, CRC(fec883a7) SHA1(a17ca17fa37b35c5f28cede52efa91afe566a95a) )
@@ -2860,13 +2668,13 @@ ROM_START( f1gpstr2 )
 	ROM_LOAD16_BYTE( "92021-16.22", 0x400001, 0x100000, CRC(1f672dd8) SHA1(f75b8f3f9512e2ef085170888e621f54ee94f9d5) )
 
 	ROM_REGION( 0x200000, REGION_GFX5, ROMREGION_DISPOSE )
-	ROM_LOAD( "92021-08.64",  0x000000, 0x080000, CRC(54ff00c4) SHA1(f86f16c77b211206fbe39efa278634db8a3eaf75) ) // Road 0
+	ROM_LOAD( "92021-08.64",  0x000000, 0x080000, CRC(54ff00c4) SHA1(f86f16c77b211206fbe39efa278634db8a3eaf75) ) /* Road 0 */
 	ROM_LOAD( "92021-07.63",  0x080000, 0x080000, CRC(258d524a) SHA1(f2ba03b7fec81377b032476703cafe0fe79f6a2a) )
 	ROM_LOAD( "92021-06.62",  0x100000, 0x080000, CRC(f1423efe) SHA1(bd45ba2b7908d10dc4df10b9c04dca6830894d2a) )
 	ROM_LOAD( "92021-05.61",  0x180000, 0x080000, CRC(88bb6db1) SHA1(54413c41a4d02137aebc2a4866a38aadfe64825a) )
 
 	ROM_REGION( 0x200000, REGION_GFX6, ROMREGION_DISPOSE )
-	ROM_LOAD( "92021-04.17",  0x000000, 0x080000, CRC(3a2e6b1e) SHA1(350465ade24c16e4fe39613f89bf3e7277cdd31e) ) // Road 1
+	ROM_LOAD( "92021-04.17",  0x000000, 0x080000, CRC(3a2e6b1e) SHA1(350465ade24c16e4fe39613f89bf3e7277cdd31e) ) /* Road 1 */
 	ROM_LOAD( "92021-03.16",  0x080000, 0x080000, CRC(1f041f65) SHA1(cc4defe3675b30e7de4b3e1eb580a71af4c36bc6) )
 	ROM_LOAD( "92021-02.15",  0x100000, 0x080000, CRC(d0582ad8) SHA1(b343a6525bb9d7dbb288ddec392b23e85ae150bb) )
 	ROM_LOAD( "92021-01.14",  0x180000, 0x080000, CRC(06e50be4) SHA1(60ced74d97ac5f641b7e721484abbe74522fe3ba) )
@@ -2878,63 +2686,60 @@ ROM_START( f1gpstr2 )
 	ROM_LOAD( "92116-1.4",  0x000000, 0x080000, CRC(8da37b9d) SHA1(ffc67901d087e63bfbb36d15d75c57f6847ef6ea) )
 
 	ROM_REGION( 0x80000, REGION_USER2, 0 )		/* ? Unused ROMs ? */
-	ROM_LOAD( "90015-04.17",  0x000000, 0x080000, CRC(5b324c81) SHA1(ce61f2ea29086a74bdcf9f4df8e2edb749e41da5) )	// x 2 xxxxxxxxx0xxxxxxxxx = 0x00
-	ROM_LOAD( "90015-04.82",  0x000000, 0x080000, CRC(5b324c81) SHA1(ce61f2ea29086a74bdcf9f4df8e2edb749e41da5) )	//
-	ROM_LOAD( "90015-03.16",  0x000000, 0x080000, CRC(ccf5b158) SHA1(06250762646e0da1fb71fd7b638492eaab3f5b7f) )	// x 2 FIXED BITS (000x000x)
-	ROM_LOAD( "90015-03.81",  0x000000, 0x080000, CRC(ccf5b158) SHA1(06250762646e0da1fb71fd7b638492eaab3f5b7f) )	//
-	ROM_LOAD( "90015-02.15",  0x000000, 0x080000, CRC(fcbecc9b) SHA1(0670c276730ee282ef8c9599c00571b8d97725ab) )	// x 2
-	ROM_LOAD( "90015-02.80",  0x000000, 0x080000, CRC(fcbecc9b) SHA1(0670c276730ee282ef8c9599c00571b8d97725ab) )	//
-	ROM_LOAD( "90015-01.14",  0x000000, 0x080000, CRC(ce4bfe6e) SHA1(d428eb3d5da3bd080957c585c5b72b94a7849fca) )	// x 2 FIXED BITS (000x000x)
-	ROM_LOAD( "90015-01.79",  0x000000, 0x080000, CRC(ce4bfe6e) SHA1(d428eb3d5da3bd080957c585c5b72b94a7849fca) )	//
+	ROM_LOAD( "90015-04.17",  0x000000, 0x080000, CRC(5b324c81) SHA1(ce61f2ea29086a74bdcf9f4df8e2edb749e41da5) )	/* x 2 xxxxxxxxx0xxxxxxxxx = 0x00 */
+	ROM_LOAD( "90015-04.82",  0x000000, 0x080000, CRC(5b324c81) SHA1(ce61f2ea29086a74bdcf9f4df8e2edb749e41da5) )
+	ROM_LOAD( "90015-03.16",  0x000000, 0x080000, CRC(ccf5b158) SHA1(06250762646e0da1fb71fd7b638492eaab3f5b7f) )	/* x 2 FIXED BITS (000x000x) */
+	ROM_LOAD( "90015-03.81",  0x000000, 0x080000, CRC(ccf5b158) SHA1(06250762646e0da1fb71fd7b638492eaab3f5b7f) )
+	ROM_LOAD( "90015-02.15",  0x000000, 0x080000, CRC(fcbecc9b) SHA1(0670c276730ee282ef8c9599c00571b8d97725ab) )	/* x 2 */
+	ROM_LOAD( "90015-02.80",  0x000000, 0x080000, CRC(fcbecc9b) SHA1(0670c276730ee282ef8c9599c00571b8d97725ab) )
+	ROM_LOAD( "90015-01.14",  0x000000, 0x080000, CRC(ce4bfe6e) SHA1(d428eb3d5da3bd080957c585c5b72b94a7849fca) )	/* x 2 FIXED BITS (000x000x) */
+	ROM_LOAD( "90015-01.79",  0x000000, 0x080000, CRC(ce4bfe6e) SHA1(d428eb3d5da3bd080957c585c5b72b94a7849fca) )
 
-	ROM_LOAD( "90015-35.54",  0x000000, 0x080000, CRC(9d428fb7) SHA1(02f72938d73db932bd217620a175a05215f6016a) ) // x 2
-	ROM_LOAD( "90015-35.67",  0x000000, 0x080000, CRC(9d428fb7) SHA1(02f72938d73db932bd217620a175a05215f6016a) ) //
+	ROM_LOAD( "90015-35.54",  0x000000, 0x080000, CRC(9d428fb7) SHA1(02f72938d73db932bd217620a175a05215f6016a) ) /* x 2 */
+	ROM_LOAD( "90015-35.67",  0x000000, 0x080000, CRC(9d428fb7) SHA1(02f72938d73db932bd217620a175a05215f6016a) )
 
-	ROM_LOAD( "ch9072_4.39",  0x000000, 0x002000, CRC(b45b4dc0) SHA1(b9fae0c9ac2d40f0a202c538d866d5f2941ba8dd) )	// FIXED BITS (0000000x)
-	ROM_LOAD( "ch9072_5.33",  0x000000, 0x002000, CRC(e122916b) SHA1(86d5ecc7ecc6f175ecb28459697ef33e1ee06860) )	// FIXED BITS (xxxx0xxx)
+	ROM_LOAD( "ch9072_4.39",  0x000000, 0x002000, CRC(b45b4dc0) SHA1(b9fae0c9ac2d40f0a202c538d866d5f2941ba8dd) )	/* FIXED BITS (0000000x) */
+	ROM_LOAD( "ch9072_5.33",  0x000000, 0x002000, CRC(e122916b) SHA1(86d5ecc7ecc6f175ecb28459697ef33e1ee06860) )	/* FIXED BITS (xxxx0xxx) */
 	ROM_LOAD( "ch9072_6.35",  0x000000, 0x002000, CRC(05d95bf7) SHA1(78181cf71f22c090a1e62823a43757353a9ef6ab) )
-	ROM_LOAD( "ch9072_8.59",  0x000000, 0x002000, CRC(6bf52596) SHA1(bf4e7e7df3daae4aa6a441b58b15a435aa45630e) )	// FIXED BITS (0xxx0xxx)
+	ROM_LOAD( "ch9072_8.59",  0x000000, 0x002000, CRC(6bf52596) SHA1(bf4e7e7df3daae4aa6a441b58b15a435aa45630e) )	/* FIXED BITS (0xxx0xxx) */
 
-	ROM_LOAD( "pr88004q.105", 0x000000, 0x000200, CRC(9327dc37) SHA1(cfe7b144cdcd76170d47f1c4e0f72b6d4fca0c8d) )	// FIXED BITS (1xxxxxxx1111x1xx)
-	ROM_LOAD( "pr88004w.66",  0x000000, 0x000100, CRC(3d648467) SHA1(bf8dbaa2176c801f7370313425c87f0eefe8a3a4) )	// FIXED BITS (00xxxxxx)
+	ROM_LOAD( "pr88004q.105", 0x000000, 0x000200, CRC(9327dc37) SHA1(cfe7b144cdcd76170d47f1c4e0f72b6d4fca0c8d) )	/* FIXED BITS (1xxxxxxx1111x1xx) */
+	ROM_LOAD( "pr88004w.66",  0x000000, 0x000100, CRC(3d648467) SHA1(bf8dbaa2176c801f7370313425c87f0eefe8a3a4) )	/* FIXED BITS (00xxxxxx) */
 
-	ROM_LOAD( "pr90015a.117", 0x000000, 0x000800, CRC(777583db) SHA1(8fd060a68fbb6156feb55afcfc5afd95999a8a62) )	// FIXED BITS (00000xxx0000xxxx)
-	ROM_LOAD( "pr90015b.153", 0x000000, 0x000100, CRC(be240dac) SHA1(6203b73c1a5e09e525380a78b555c3818929d5eb) )	// FIXED BITS (000xxxxx000xxxx1)
+	ROM_LOAD( "pr90015a.117", 0x000000, 0x000800, CRC(777583db) SHA1(8fd060a68fbb6156feb55afcfc5afd95999a8a62) )	/* FIXED BITS (00000xxx0000xxxx) */
+	ROM_LOAD( "pr90015b.153", 0x000000, 0x000100, CRC(be240dac) SHA1(6203b73c1a5e09e525380a78b555c3818929d5eb) )	/* FIXED BITS (000xxxxx000xxxx1) */
 ROM_END
 
 
-/***************************************************************************
-
-                                Scud Hammer
-
-CF-92128B:
-
-                                                      GS9001501
- 2-H 2-L  6295            62256 62256
- 1-H 1-L  6295  68000-12  3     4       6  GS90015-02 8464 8464 GS600406
-
-                    24MHz               5  GS90015-02 8464 8464 GS900406
-
-                                                       7C199
-                                                       7C199 GS90015-03
-
-GP-9189:
-
- 1     2      62256                            62256
- 3     4      62256    GS90015-06 GS90015-06   62256
- 5     6      62256                            62256
- 7     8      62256    GS90015-03 GS90015-03   62256
- 9     10
-
-                  GS90015-08            GS90015-07 GS90015-10
-
-          GS90015-11
-
-
-                      MR90015-35
-                      MR90015-35              GS90015-09
-
-***************************************************************************/
+/*
+ *                                 Scud Hammer
+ *
+ * CF-92128B:
+ *
+ *                                                       GS9001501
+ *  2-H 2-L  6295            62256 62256
+ *  1-H 1-L  6295  68000-12  3     4       6  GS90015-02 8464 8464 GS600406
+ *
+ *                     24MHz               5  GS90015-02 8464 8464 GS900406
+ *
+ *                                                        7C199
+ *                                                        7C199 GS90015-03
+ *
+ * GP-9189:
+ *
+ *  1     2      62256                            62256
+ *  3     4      62256    GS90015-06 GS90015-06   62256
+ *  5     6      62256                            62256
+ *  7     8      62256    GS90015-03 GS90015-03   62256
+ *  9     10
+ *
+ *                   GS90015-08            GS90015-07 GS90015-10
+ *
+ *           GS90015-11
+ *
+ *                       MR90015-35
+ *                       MR90015-35              GS90015-09
+ */
 
 ROM_START( scudhamm )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 )		/* Main CPU Code */
@@ -2944,11 +2749,10 @@ ROM_START( scudhamm )
 	ROM_REGION( 0x080000, REGION_GFX1, ROMREGION_DISPOSE ) /* Scroll 0 */
 	ROM_LOAD( "5", 0x000000, 0x080000, CRC(714c115e) SHA1(c3e88b3972e3926f37968f3e84b932e1ac177142) )
 
-//  ROM_REGION( 0x080000, REGION_GFX2, ROMREGION_DISPOSE ) /* Scroll 1 */
-//  UNUSED
+/* UNUSED */
 
 	ROM_REGION( 0x020000, REGION_GFX3, ROMREGION_DISPOSE ) /* Scroll 2 */
-	ROM_LOAD( "6", 0x000000, 0x020000, CRC(b39aab63) SHA1(88275cce8b1323b2d835390a8fc2380b90d50d95) ) // 1xxxxxxxxxxxxxxxx = 0xFF
+	ROM_LOAD( "6", 0x000000, 0x020000, CRC(b39aab63) SHA1(88275cce8b1323b2d835390a8fc2380b90d50d95) ) /* 1xxxxxxxxxxxxxxxx = 0xFF */
 
 	ROM_REGION( 0x500000, REGION_GFX4, ROMREGION_DISPOSE ) /* Sprites */
 	ROM_LOAD16_BYTE( "1.bot",  0x000000, 0x080000, CRC(46450d73) SHA1(c9acdf1cef760e5194c346d721e859c61afbfce6) )
@@ -2968,145 +2772,140 @@ ROM_START( scudhamm )
 
 	ROM_REGION( 0x100000, REGION_SOUND2, 0 )		/* Samples (4x40000) */
 	ROM_LOAD( "1.l",  0x000000, 0x080000, CRC(3c94aa90) SHA1(f9278fec9d93dac0309f30e35c727bd481f347d4) )
-	ROM_LOAD( "1.h",  0x080000, 0x080000, CRC(5caee787) SHA1(267f4d3c28e71e53180a5d0ff27a6555ac6fa4a0) )	// 1xxxxxxxxxxxxxxxxxx = 0xFF
+	ROM_LOAD( "1.h",  0x080000, 0x080000, CRC(5caee787) SHA1(267f4d3c28e71e53180a5d0ff27a6555ac6fa4a0) )	/* 1xxxxxxxxxxxxxxxxxx = 0xFF */
 ROM_END
 
 
-/***************************************************************************
-
-Arm Champs II
-Jaleco, 1992
-
-An arm wrestling game from Jaleco. Game is part mechanical, part video. The video part
-is shown on a vertical screen, being your opponent you are wrestling. The mechanical
-part is an arm you force against to pin your opponent's 'arm'. The mechanical arm is powered
-by a motor. The arm probably has a 5k potentiometer connected to it to give feedback to the
-hardware about the position of the mechanical arm.
-The opponents get progressively harder and harder, it's almost impossible to beat the final
-few opponents unless you have a few friends handy to swing on the arm ;-))
-Arm Champs II appears to be a simple ROM upgrade on Arm Champs hardware.
-The hardware appears to be similar to Jaleco's 'Grand Prix Star' etc, using many of
-the same custom IC's, and even some of the same ROMs.
-
-
-PCB Layouts
------------
-
-(top board)
-EB91042-20048-3
-AC-91106B
-|---------------------------------------------------------------------------|
-| uPC1318                                         GS9001501   TL7705        |
-|          |-------------|                                                  |
-|POWER     |   68000-12  |                                  PR88004Q_8.IC102|
-|          |-------------|                                                  |
-|                         24MHz                        AC91106_VER1.2_7.IC99|
-|                                                                           |
-|                                                 GS9000406    GS90015-02   |
-|                                                                          |-|
-|                                                   6264          6264     | |
-|                                     AC91106_VER1.7_4.IC63                | |
-|C                                                                         | |
-|U                                    AC91106_VER1.7_3.IC62                | |
-|S                                                                         | |
-|T                                                    MR91042-07-R66_6.IC95| |
-|O                                       62256                             |-|
-|M                                                                          |
-|7                                       62256    GS9000406    GS90015-02   |
-|2                     ADC0804                                              |
-|P                                                               6264       |
-|I                                                                         |-|
-|N                                                GS90015-03     6264      | |
-|                                                                          | |
-|                                 M6295                     PR91042_5.IC91 | |
-|                                      MR91042-08_2.IC57                   | |
-|                                                                          | |
-|                                 M6295                                    | |
-|                PMI_PM7528            AC91106_VER1.2_1.IC56               | |
-|                                                     62256                | |
-|                                                     62256                | |
-| POWER     DSW1   DSW2            4MHz                                    |-|
-|---------------------------------------------------------------------------|
-Notes:
-      68000 clock       - 12.0MHz [24/2]
-      Jaleco Custom ICs -
-                         GS9001501 (QFP44)
-                         GS9000406 (QFP80, x2)
-                         GS90015-02 (QFP100, x2)
-                         GS90015-03 (QFP80)
-
-      ROMs -
-            PR88004Q_8.IC102      - 82S147 PROM
-            AC91106_VER1.2_7.IC99 - 27C010 EPROM
-            MR91042007-R66_6.IC95 - 4M MASKROM
-            AC91106_VER1.7_4.IC63 - 27C010 EPROM
-            AC91106_VER1.7_3.IC62 - 27C010 EPROM
-            MR91042-08_2.IC57     - 4M MASKROM
-            AC91106_VER1.2_1.IC56 - 27C4001 EPROM
-            PR91042_5.IC91        - 82S129 PROM
-
-
-(lower board)
-GP-9189
-EB91015-20038
-|---------------------------------------------------------------------------|
-|MR91042-01-R60_1.IC1                                                       |
-|        MR91042-02-R61_2.IC2    62256                             62256    |
-|                                       GS90015-06    GS90015-06            |
-|MR91042-03-R62_3.IC5                                                       |
-|        MR91042-04-R63_4.IC6    62256                             62256    |
-|                                                                           |
-|MR91042-05-R64_5.IC11                                                      |
-|        MR91042-06-R65_6.IC12   62256                             62256   |-|
-|                                       GS90015-03    GS90015-03           | |
-|                                                                          | |
-|                                62256                             62256   | |
-|                                                                          | |
-|                                                                          | |
-|                        GS90015-08                                        | |
-|                                               GS90015-07   GS90015-10    |-|
-|                                                                           |
-|                                                                           |
-| CH9072-5_11.IC33                                                          |
-|              GS90015-11              CH9072-6_12.IC35                     |
-|                                      CH9072-4_13.IC39                    |-|
-|                                                                          | |
-|                                                                          | |
-|                          MR90015-35-W33_14.IC54                          | |
-|                                                                          | |
-|      CH9072-8_15.IC59    MR90015-35-W33_17.IC67                          | |
-|                                                    GS90015-09            | |
-|              PR88004W_16.IC66                                            | |
-|                                                                          | |
-|                                                      6116                | |
-| POWER                                                6116                |-|
-|---------------------------------------------------------------------------|
-Notes:
-      Jaleco Custom ICs -
-                         GS90015-03 (QFP80, x2)
-                         GS90015-06 (QFP100, x2)
-                         GS90015-07 (QFP64)
-                         GS90015-08 (QFP64)
-                         GS90015-09 (QFP64)
-                         GS90015-10 (QFP64)
-                         GS90015-11 (QFP100)
-
-      ROMs -
-            PR88004W_16.IC66      - 82S135 PROM
-            CH9072-4_13.IC39      - Atmel AT27HC642R
-            CH9072-5_11.IC33      - Atmel AT27HC642R
-            CH9072-6_12.IC35      - Atmel AT27HC642R
-            CH9072-8_15.IC59      - Atmel AT27HC642R
-            MR90015-35-W33_14.IC54- 4M MASKROM  \
-            MR90015-35-W33_17.IC67- 4M MASKROM  / Contain same data
-            MR91042-01-R60_1.IC1  - 4M MASKROM
-            MR91042-02-R61_2.IC2  - 4M MASKROM
-            MR91042-03-R62_3.IC5  - 4M MASKROM
-            MR91042-04-R63_4.IC6  - 4M MASKROM
-            MR91042-05-R64_5.IC11 - 4M MASKROM
-            MR91042-06-R65_6.IC12 - 4M MASKROM
-
-***************************************************************************/
+/*
+ * Arm Champs II
+ * Jaleco, 1992
+ *
+ * An arm wrestling game from Jaleco. Game is part mechanical, part video. The video part
+ * is shown on a vertical screen, being your opponent you are wrestling. The mechanical
+ * part is an arm you force against to pin your opponent's 'arm'. The mechanical arm is powered
+ * by a motor. The arm probably has a 5k potentiometer connected to it to give feedback to the
+ * hardware about the position of the mechanical arm.
+ * The opponents get progressively harder and harder, it's almost impossible to beat the final
+ * few opponents unless you have a few friends handy to swing on the arm ;-))
+ * Arm Champs II appears to be a simple ROM upgrade on Arm Champs hardware.
+ * The hardware appears to be similar to Jaleco's 'Grand Prix Star' etc, using many of
+ * the same custom IC's, and even some of the same ROMs.
+ *
+ * PCB Layouts
+ *
+ * (top board)
+ * EB91042-20048-3
+ * AC-91106B
+ * |---------------------------------------------------------------------------|
+ * | uPC1318                                         GS9001501   TL7705        |
+ * |          |-------------|                                                  |
+ * |POWER     |   68000-12  |                                  PR88004Q_8.IC102|
+ * |          |-------------|                                                  |
+ * |                         24MHz                        AC91106_VER1.2_7.IC99|
+ * |                                                                           |
+ * |                                                 GS9000406    GS90015-02   |
+ * |                                                                          |-|
+ * |                                                   6264          6264     | |
+ * |                                     AC91106_VER1.7_4.IC63                | |
+ * |C                                                                         | |
+ * |U                                    AC91106_VER1.7_3.IC62                | |
+ * |S                                                                         | |
+ * |T                                                    MR91042-07-R66_6.IC95| |
+ * |O                                       62256                             |-|
+ * |M                                                                          |
+ * |7                                       62256    GS9000406    GS90015-02   |
+ * |2                     ADC0804                                              |
+ * |P                                                               6264       |
+ * |I                                                                         |-|
+ * |N                                                GS90015-03     6264      | |
+ * |                                                                          | |
+ * |                                 M6295                     PR91042_5.IC91 | |
+ * |                                      MR91042-08_2.IC57                   | |
+ * |                                                                          | |
+ * |                                 M6295                                    | |
+ * |                PMI_PM7528            AC91106_VER1.2_1.IC56               | |
+ * |                                                     62256                | |
+ * |                                                     62256                | |
+ * | POWER     DSW1   DSW2            4MHz                                    |-|
+ * |---------------------------------------------------------------------------|
+ * Notes:
+ *       68000 clock       - 12.0MHz [24/2]
+ *       Jaleco Custom ICs -
+ *                          GS9001501 (QFP44)
+ *                          GS9000406 (QFP80, x2)
+ *                          GS90015-02 (QFP100, x2)
+ *                          GS90015-03 (QFP80)
+ *
+ *       ROMs -
+ *             PR88004Q_8.IC102      - 82S147 PROM
+ *             AC91106_VER1.2_7.IC99 - 27C010 EPROM
+ *             MR91042007-R66_6.IC95 - 4M MASKROM
+ *             AC91106_VER1.7_4.IC63 - 27C010 EPROM
+ *             AC91106_VER1.7_3.IC62 - 27C010 EPROM
+ *             MR91042-08_2.IC57     - 4M MASKROM
+ *             AC91106_VER1.2_1.IC56 - 27C4001 EPROM
+ *             PR91042_5.IC91        - 82S129 PROM
+ *
+ * (lower board)
+ * GP-9189
+ * EB91015-20038
+ * |---------------------------------------------------------------------------|
+ * |MR91042-01-R60_1.IC1                                                       |
+ * |        MR91042-02-R61_2.IC2    62256                             62256    |
+ * |                                       GS90015-06    GS90015-06            |
+ * |MR91042-03-R62_3.IC5                                                       |
+ * |        MR91042-04-R63_4.IC6    62256                             62256    |
+ * |                                                                           |
+ * |MR91042-05-R64_5.IC11                                                      |
+ * |        MR91042-06-R65_6.IC12   62256                             62256   |-|
+ * |                                       GS90015-03    GS90015-03           | |
+ * |                                                                          | |
+ * |                                62256                             62256   | |
+ * |                                                                          | |
+ * |                                                                          | |
+ * |                        GS90015-08                                        | |
+ * |                                               GS90015-07   GS90015-10    |-|
+ * |                                                                           |
+ * |                                                                           |
+ * | CH9072-5_11.IC33                                                          |
+ * |              GS90015-11              CH9072-6_12.IC35                     |
+ * |                                      CH9072-4_13.IC39                    |-|
+ * |                                                                          | |
+ * |                                                                          | |
+ * |                          MR90015-35-W33_14.IC54                          | |
+ * |                                                                          | |
+ * |      CH9072-8_15.IC59    MR90015-35-W33_17.IC67                          | |
+ * |                                                    GS90015-09            | |
+ * |              PR88004W_16.IC66                                            | |
+ * |                                                                          | |
+ * |                                                      6116                | |
+ * | POWER                                                6116                |-|
+ * |---------------------------------------------------------------------------|
+ * Notes:
+ *       Jaleco Custom ICs -
+ *                          GS90015-03 (QFP80, x2)
+ *                          GS90015-06 (QFP100, x2)
+ *                          GS90015-07 (QFP64)
+ *                          GS90015-08 (QFP64)
+ *                          GS90015-09 (QFP64)
+ *                          GS90015-10 (QFP64)
+ *                          GS90015-11 (QFP100)
+ *
+ *       ROMs -
+ *             PR88004W_16.IC66      - 82S135 PROM
+ *             CH9072-4_13.IC39      - Atmel AT27HC642R
+ *             CH9072-5_11.IC33      - Atmel AT27HC642R
+ *             CH9072-6_12.IC35      - Atmel AT27HC642R
+ *             CH9072-8_15.IC59      - Atmel AT27HC642R
+ *             MR90015-35-W33_14.IC54- 4M MASKROM  \
+ *             MR90015-35-W33_17.IC67- 4M MASKROM  / Contain same data
+ *             MR91042-01-R60_1.IC1  - 4M MASKROM
+ *             MR91042-02-R61_2.IC2  - 4M MASKROM
+ *             MR91042-03-R62_3.IC5  - 4M MASKROM
+ *             MR91042-04-R63_4.IC6  - 4M MASKROM
+ *             MR91042-05-R64_5.IC11 - 4M MASKROM
+ *             MR91042-06-R65_6.IC12 - 4M MASKROM
+ */
 
 ROM_START( armchmp2 )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 )		/* Main CPU Code */
@@ -3116,8 +2915,7 @@ ROM_START( armchmp2 )
 	ROM_REGION( 0x080000, REGION_GFX1, ROMREGION_DISPOSE ) /* Scroll 0 */
 	ROM_LOAD( "mr91042-07-r66_6.ic95",  0x000000, 0x080000, CRC(d1be8699) SHA1(67563761f95892b08c7113ab1c52ab5aa7118fb8) )
 
-//  ROM_REGION( 0x080000, REGION_GFX2, ROMREGION_DISPOSE ) /* Scroll 1 */
-//  UNUSED
+/* UNUSED */
 
 	ROM_REGION( 0x020000, REGION_GFX3, ROMREGION_DISPOSE ) /* Scroll 2 */
 	ROM_LOAD( "ac91106_ver1.2_7.ic99", 0x000000, 0x020000, CRC(09755aef) SHA1(39c901fb9408a0ba488f0112d7f48b929b092e3b) )
@@ -3153,18 +2951,10 @@ ROM_START( armchmp2 )
 	ROM_LOAD( "pr91042_5.ic91", 0x000000, 0x000100, CRC(e71de4aa) SHA1(d06e5a35ad2127df2d6328cce153073380ee7819) )
 ROM_END
 
-/***************************************************************************
-
-
-                                Game Drivers
-
-
-***************************************************************************/
-
-GAME( 1989, bigrun,   0, bigrun,   bigrun,   bigrun,   ROT0,   "Jaleco", "Big Run (11th Rallye version)", GAME_IMPERFECT_GRAPHICS )	// there's a 13th Rallye version (1991)
+GAME( 1989, bigrun,   0, bigrun,   bigrun,   bigrun,   ROT0,   "Jaleco", "Big Run (11th Rallye version)", GAME_IMPERFECT_GRAPHICS )	/* there's a 13th Rallye version (1991) */
 GAME( 1990, cischeat, 0, cischeat, cischeat, cischeat, ROT0,   "Jaleco", "Cisco Heat",                    GAME_IMPERFECT_GRAPHICS )
 GAME( 1991, f1gpstar, 0, f1gpstar, f1gpstar, f1gpstar, ROT0,   "Jaleco", "Grand Prix Star",               GAME_IMPERFECT_GRAPHICS )
-GAME( 1992, armchmp2, 0, armchmp2, armchmp2, 0,        ROT270, "Jaleco", "Arm Champs II",                 GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING ) // motor test failing at boot
+GAME( 1992, armchmp2, 0, armchmp2, armchmp2, 0,        ROT270, "Jaleco", "Arm Champs II",                 GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING ) /* motor test failing at boot */
 GAME( 1992, wildplt,  0, f1gpstr2, wildplt,  wildplt,  ROT0,   "Jaleco", "Wild Pilot",                    GAME_IMPERFECT_GRAPHICS )
 GAME( 1993, f1gpstr2, 0, f1gpstr2, f1gpstar, f1gpstar, ROT0,   "Jaleco", "F-1 Grand Prix Star II",        GAME_IMPERFECT_GRAPHICS )
 GAME( 1994, scudhamm, 0, scudhamm, scudhamm, 0,        ROT270, "Jaleco", "Scud Hammer",                   GAME_IMPERFECT_GRAPHICS )

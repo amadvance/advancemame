@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont
-/*********************************************************************
-
-	appldriv.c
-	
-	Apple 5.25" floppy drive emulation (to be interfaced with applefdc.c)
-
-*********************************************************************/
+/*
+ * Apple 5.25" floppy drive emulation (to be interfaced with applefdc.c)
+ */
 
 #include "appldriv.h"
 #include "devices/flopdrv.h"
@@ -37,8 +33,6 @@ void apple525_set_enable_lines(int enable_mask)
 }
 
 
-
-/* ----------------------------------------------------------------------- */
 
 static void apple525_load_current_track(mess_image *image)
 {
@@ -165,7 +159,9 @@ void apple525_set_lines(UINT8 lines)
 
 
 
-/* reads/writes a byte; write_value is -1 for read only */
+/**
+ * reads/writes a byte; write_value is -1 for read only
+ */
 static UINT8 apple525_process_byte(mess_image *img, int write_value)
 {
 	UINT8 read_value;
@@ -183,7 +179,7 @@ static UINT8 apple525_process_byte(mess_image *img, int write_value)
 	if (!image_exists(img))
 		return 0xFF;
 
-	/* check the spin count if reading*/
+	/* check the spin count if reading */
 	if (write_value < 0)
 	{
 		disk->spin_count++;
@@ -274,8 +270,6 @@ int apple525_read_status(void)
 
 
 
-/* ----------------------------------------------------------------------- */
-
 static int device_init_apple525_floppy(mess_image *image)
 {
 	device_init_handler parent_init;
@@ -320,13 +314,13 @@ void apple525_device_getinfo(const device_class *devclass, UINT32 state, union d
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:				info->i = 2; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_DEV_TAG:			strcpy(info->s = device_temp_str(), APPLE525TAG); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:				info->init = device_init_apple525_floppy; break;
 		case DEVINFO_PTR_LOAD:				info->load = device_load_apple525_floppy; break;
 		case DEVINFO_PTR_UNLOAD:			info->unload = device_unload_apple525_floppy; break;

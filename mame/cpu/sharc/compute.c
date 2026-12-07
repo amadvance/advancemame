@@ -1,13 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde
-/* compute operations */
+/*
+ * compute operations
+ */
 
 /*
-    Differences from MAME:
-
-    Written in C, from compute.hxx. Included from sharcops.c, not compiled on
-    its own.
-*/
+ * Differences from MAME:
+ *
+ * Written in C, from compute.hxx. Included from sharcops.c, not compiled on
+ * its own.
+ */
 
 #define CLEAR_ALU_FLAGS()           do { m_core->astat &= ~(AZ | AN | AV | AC | AS | AI); } while (0)
 
@@ -58,8 +60,10 @@ static int IS_FLOAT_NAN_MUL(UINT32 a, UINT32 b)
 
 #define FLOAT_FLUSH_DENORMAL(r)     (IS_FLOAT_DENORMAL_OR_ZERO(r) ? (((UINT32)(r)) & FLOAT_SIGN_MASK) : ((UINT32)(r)))
 
-/* nearbyintf() with the default FE_TONEAREST rounding (ties to even),
-   portable to C89 compilers */
+/**
+ * nearbyintf() with the default FE_TONEAREST rounding (ties to even),
+ * portable to C89 compilers
+ */
 static float sharc_nearbyintf(float x)
 {
 	double d = (double)x;
@@ -75,8 +79,6 @@ static float sharc_nearbyintf(float x)
 	return (float)fl;
 }
 
-
-/*****************************************************************************/
 
 /* Mantissa lookup-table for RECIPS opcode */
 static const UINT32 recips_mantissa_lookup[128] =
@@ -153,10 +155,9 @@ static const UINT32 rsqrts_mantissa_lookup[128] =
 };
 
 
-/*****************************************************************************/
-/* ALU helpers */
-
-/* Fx + Fy */
+/**
+ * Fx + Fy
+ */
 static UINT32 FADD(int fx, int fy)
 {
 	SHARC_REG r;
@@ -193,7 +194,9 @@ static UINT32 FADD(int fx, int fy)
 	return (UINT32)r.r;
 }
 
-/* Fx - Fy */
+/**
+ * Fx - Fy
+ */
 static UINT32 FSUB(int fx, int fy)
 {
 	SHARC_REG r;
@@ -230,7 +233,9 @@ static UINT32 FSUB(int fx, int fy)
 	return (UINT32)r.r;
 }
 
-/* (Fx + Fy) / 2 */
+/**
+ * (Fx + Fy) / 2
+ */
 static UINT32 FAVG(int fx, int fy)
 {
 	SHARC_REG r;
@@ -268,7 +273,9 @@ static UINT32 FAVG(int fx, int fy)
 	return (UINT32)r.r;
 }
 
-/* ABS Fx */
+/**
+ * ABS Fx
+ */
 static UINT32 FABS(int fx)
 {
 	SHARC_REG r;
@@ -296,7 +303,9 @@ static UINT32 FABS(int fx)
 	return (UINT32)r.r;
 }
 
-/* MIN(Fx, Fy) */
+/**
+ * MIN(Fx, Fy)
+ */
 static UINT32 FMIN(int fx, int fy)
 {
 	SHARC_REG r;
@@ -320,7 +329,9 @@ static UINT32 FMIN(int fx, int fy)
 	return (UINT32)r.r;
 }
 
-/* MAX(Fx, Fy) */
+/**
+ * MAX(Fx, Fy)
+ */
 static UINT32 FMAX(int fx, int fy)
 {
 	SHARC_REG r;
@@ -344,7 +355,9 @@ static UINT32 FMAX(int fx, int fy)
 	return (UINT32)r.r;
 }
 
-/* Fx + Fy,   Fx - Fy */
+/**
+ * Fx + Fy,   Fx - Fy
+ */
 static void FADD_FSUB(int fx, int fy, SHARC_REG *first, SHARC_REG *second)
 {
 	int xemax = (REG(fx) & FLOAT_EXPONENT_MASK) == FLOAT_EXPONENT_MASK;
@@ -449,10 +462,9 @@ static UINT32 SCALB(SHARC_REG fx, int ry)
 }
 
 
-/*****************************************************************************/
-/* Multiplier helpers */
-
-/* Fn = Fx * Fy */
+/**
+ * Fn = Fx * Fy
+ */
 static UINT32 FMUL(int fx, int fy)
 {
 	SHARC_REG r;
@@ -476,10 +488,9 @@ static UINT32 FMUL(int fx, int fy)
 }
 
 
-/*****************************************************************************/
-/* Integer ALU operations */
-
-/* Rn = Rx + Ry */
+/**
+ * Rn = Rx + Ry
+ */
 static void compute_add(int rn, int rx, int ry)
 {
 	UINT32 r = UIREG(rx) + UIREG(ry);
@@ -498,7 +509,9 @@ static void compute_add(int rn, int rx, int ry)
 	m_core->astat &= ~AF;
 }
 
-/* Rn = Rx - Ry */
+/**
+ * Rn = Rx - Ry
+ */
 static void compute_sub(int rn, int rx, int ry)
 {
 	UINT32 r = UIREG(rx) - UIREG(ry);
@@ -517,7 +530,9 @@ static void compute_sub(int rn, int rx, int ry)
 	m_core->astat &= ~AF;
 }
 
-/* Rn = Rx + Ry + CI */
+/**
+ * Rn = Rx + Ry + CI
+ */
 static void compute_add_ci(int rn, int rx, int ry)
 {
 	int c = (m_core->astat & AC) ? 1 : 0;
@@ -539,7 +554,9 @@ static void compute_add_ci(int rn, int rx, int ry)
 	m_core->astat &= ~AF;
 }
 
-/* Rn = Rx - Ry + CI - 1 */
+/**
+ * Rn = Rx - Ry + CI - 1
+ */
 static void compute_sub_ci(int rn, int rx, int ry)
 {
 	int c = (m_core->astat & AC) ? 1 : 0;
@@ -560,7 +577,9 @@ static void compute_sub_ci(int rn, int rx, int ry)
 	m_core->astat &= ~AF;
 }
 
-/* COMP(Rx, Ry) */
+/**
+ * COMP(Rx, Ry)
+ */
 static void compute_comp(int rx, int ry)
 {
 	UINT32 comp_accum;
@@ -582,7 +601,9 @@ static void compute_comp(int rx, int ry)
 	m_core->astat &= ~AF;
 }
 
-/* Rn = Rx + CI */
+/**
+ * Rn = Rx + CI
+ */
 static void compute_add_ci1(int rn, int rx)
 {
 	int c = (m_core->astat & AC) ? 1 : 0;
@@ -602,7 +623,9 @@ static void compute_add_ci1(int rn, int rx)
 	m_core->astat &= ~AF;
 }
 
-/* Rn = Rx + CI - 1 */
+/**
+ * Rn = Rx + CI - 1
+ */
 static void compute_sub_ci1(int rn, int rx)
 {
 	int c = (m_core->astat & AC) ? 1 : 0;
@@ -622,7 +645,9 @@ static void compute_sub_ci1(int rn, int rx)
 	m_core->astat &= ~AF;
 }
 
-/* Rn = Rx + 1 */
+/**
+ * Rn = Rx + 1
+ */
 static void compute_inc(int rn, int rx)
 {
 	UINT32 r = UIREG(rx) + 1;
@@ -641,7 +666,9 @@ static void compute_inc(int rn, int rx)
 	m_core->astat &= ~AF;
 }
 
-/* Rn = Rx - 1 */
+/**
+ * Rn = Rx - 1
+ */
 static void compute_dec(int rn, int rx)
 {
 	UINT32 r = UIREG(rx) - 1;
@@ -660,7 +687,9 @@ static void compute_dec(int rn, int rx)
 	m_core->astat &= ~AF;
 }
 
-/* Rn = -Rx */
+/**
+ * Rn = -Rx
+ */
 static void compute_neg(int rn, int rx)
 {
 	UINT32 r = 0 - UIREG(rx);
@@ -679,7 +708,9 @@ static void compute_neg(int rn, int rx)
 	m_core->astat &= ~AF;
 }
 
-/* Rn = ABS Rx */
+/**
+ * Rn = ABS Rx
+ */
 static void compute_abs(int rn, int rx)
 {
 	UINT32 r = (REG(rx) < 0) ? (0 - UIREG(rx)) : UIREG(rx);
@@ -701,7 +732,9 @@ static void compute_abs(int rn, int rx)
 	m_core->astat &= ~AF;
 }
 
-/* Rn = PASS Rx */
+/**
+ * Rn = PASS Rx
+ */
 static void compute_pass(int rn, int rx)
 {
 	CLEAR_ALU_FLAGS();
@@ -716,7 +749,9 @@ static void compute_pass(int rn, int rx)
 	m_core->astat &= ~AF;
 }
 
-/* Rn = Rx AND Ry */
+/**
+ * Rn = Rx AND Ry
+ */
 static void compute_and(int rn, int rx, int ry)
 {
 	UINT32 r = UIREG(rx) & UIREG(ry);
@@ -729,7 +764,9 @@ static void compute_and(int rn, int rx, int ry)
 	m_core->astat &= ~AF;
 }
 
-/* Rn = Rx OR Ry */
+/**
+ * Rn = Rx OR Ry
+ */
 static void compute_or(int rn, int rx, int ry)
 {
 	UINT32 r = UIREG(rx) | UIREG(ry);
@@ -742,7 +779,9 @@ static void compute_or(int rn, int rx, int ry)
 	m_core->astat &= ~AF;
 }
 
-/* Rn = Rx XOR Ry */
+/**
+ * Rn = Rx XOR Ry
+ */
 static void compute_xor(int rn, int rx, int ry)
 {
 	UINT32 r = UIREG(rx) ^ UIREG(ry);
@@ -755,7 +794,9 @@ static void compute_xor(int rn, int rx, int ry)
 	m_core->astat &= ~AF;
 }
 
-/* Rn = NOT Rx */
+/**
+ * Rn = NOT Rx
+ */
 static void compute_not(int rn, int rx)
 {
 	UINT32 r = ~UIREG(rx);
@@ -768,7 +809,9 @@ static void compute_not(int rn, int rx)
 	m_core->astat &= ~AF;
 }
 
-/* Rn = MIN(Rx, Ry) */
+/**
+ * Rn = MIN(Rx, Ry)
+ */
 static void compute_min(int rn, int rx, int ry)
 {
 	UINT32 r = (UINT32)((REG(ry) < REG(rx)) ? REG(ry) : REG(rx));
@@ -781,7 +824,9 @@ static void compute_min(int rn, int rx, int ry)
 	m_core->astat &= ~AF;
 }
 
-/* Rn = MAX(Rx, Ry) */
+/**
+ * Rn = MAX(Rx, Ry)
+ */
 static void compute_max(int rn, int rx, int ry)
 {
 	UINT32 r = (UINT32)((REG(rx) < REG(ry)) ? REG(ry) : REG(rx));
@@ -794,7 +839,9 @@ static void compute_max(int rn, int rx, int ry)
 	m_core->astat &= ~AF;
 }
 
-/* Rn = CLIP Rx BY Ry */
+/**
+ * Rn = CLIP Rx BY Ry
+ */
 static void compute_clip(int rn, int rx, int ry)
 {
 	/* std::clamp(Rx, -abs(Ry), abs(Ry)), with wrapping as on the host */
@@ -818,24 +865,27 @@ static void compute_clip(int rn, int rx, int ry)
 }
 
 
-/*****************************************************************************/
-/* Floating-point ALU operations */
-
-/* Fn = Fx + Fy */
+/**
+ * Fn = Fx + Fy
+ */
 static void compute_fadd(int fn, int fx, int fy)
 {
 	CLEAR_ALU_FLAGS();
 	REG(fn) = (INT32)FADD(fx, fy);
 }
 
-/* Fn = Fx - Fy */
+/**
+ * Fn = Fx - Fy
+ */
 static void compute_fsub(int fn, int fx, int fy)
 {
 	CLEAR_ALU_FLAGS();
 	REG(fn) = (INT32)FSUB(fx, fy);
 }
 
-/* Fn = ABS(Fx + Fy) */
+/**
+ * Fn = ABS(Fx + Fy)
+ */
 static void compute_fadd_abs(int fn, int fx, int fy)
 {
 	SHARC_REG r;
@@ -875,7 +925,9 @@ static void compute_fadd_abs(int fn, int fx, int fy)
 	m_core->astat |= AF;
 }
 
-/* Fn = ABS(Fx - Fy) */
+/**
+ * Fn = ABS(Fx - Fy)
+ */
 static void compute_fsub_abs(int fn, int fx, int fy)
 {
 	SHARC_REG r;
@@ -915,14 +967,18 @@ static void compute_fsub_abs(int fn, int fx, int fy)
 	m_core->astat |= AF;
 }
 
-/* Fn = (Fx + Fy) / 2 */
+/**
+ * Fn = (Fx + Fy) / 2
+ */
 static void compute_favg(int fn, int fx, int fy)
 {
 	CLEAR_ALU_FLAGS();
 	REG(fn) = (INT32)FAVG(fx, fy);
 }
 
-/* COMP(Fx, Fy) */
+/**
+ * COMP(Fx, Fy)
+ */
 static void compute_fcomp(int fx, int fy)
 {
 	UINT32 comp_accum;
@@ -953,7 +1009,9 @@ static void compute_fcomp(int fx, int fy)
 	m_core->astat |= AF;
 }
 
-/* Fn = -Fx */
+/**
+ * Fn = -Fx
+ */
 static void compute_fneg(int fn, int fx)
 {
 	SHARC_REG r;
@@ -984,14 +1042,18 @@ static void compute_fneg(int fn, int fx)
 	m_core->astat |= AF;
 }
 
-/* Fn = ABS Fx */
+/**
+ * Fn = ABS Fx
+ */
 static void compute_fabs(int fn, int fx)
 {
 	CLEAR_ALU_FLAGS();
 	REG(fn) = (INT32)FABS(fx);
 }
 
-/* Fn = PASS Fx */
+/**
+ * Fn = PASS Fx
+ */
 static void compute_fpass(int fn, int fx)
 {
 	SHARC_REG r;
@@ -1022,7 +1084,9 @@ static void compute_fpass(int fn, int fx)
 	m_core->astat |= AF;
 }
 
-/* Fn = SCALB Fx BY Fy */
+/**
+ * Fn = SCALB Fx BY Fy
+ */
 static void compute_scalb(int fn, int fx, int ry)
 {
 	/* verified */
@@ -1052,7 +1116,9 @@ static void compute_scalb(int fn, int fx, int ry)
 	m_core->astat |= AF;
 }
 
-/* Rn = LOGB Fx */
+/**
+ * Rn = LOGB Fx
+ */
 static void compute_logb(int rn, int fx)
 {
 	/* verified */
@@ -1093,7 +1159,9 @@ static void compute_logb(int rn, int fx)
 	m_core->astat |= AF;
 }
 
-/* Rn = FIX Fx BY Ry */
+/**
+ * Rn = FIX Fx BY Ry
+ */
 static void compute_fix_scaled(int rn, int fx, int ry)
 {
 	INT32 alu_i;
@@ -1123,7 +1191,9 @@ static void compute_fix_scaled(int rn, int fx, int ry)
 	m_core->astat |= AF;
 }
 
-/* Rn = FIX Fx */
+/**
+ * Rn = FIX Fx
+ */
 static void compute_fix(int rn, int fx)
 {
 	INT32 alu_i;
@@ -1153,7 +1223,9 @@ static void compute_fix(int rn, int fx)
 	m_core->astat |= AF;
 }
 
-/* Fn = FLOAT Rx BY Ry */
+/**
+ * Fn = FLOAT Rx BY Ry
+ */
 static void compute_float_scaled(int fn, int rx, int ry)
 {
 	SHARC_REG x;
@@ -1174,7 +1246,9 @@ static void compute_float_scaled(int fn, int rx, int ry)
 	m_core->astat |= AF;
 }
 
-/* Fn = FLOAT Rx */
+/**
+ * Fn = FLOAT Rx
+ */
 static void compute_float(int fn, int rx)
 {
 	/* verified */
@@ -1192,7 +1266,9 @@ static void compute_float(int fn, int rx)
 	m_core->astat |= AF;
 }
 
-/* Fn = RECIPS Fx */
+/**
+ * Fn = RECIPS Fx
+ */
 static void compute_recips(int fn, int fx)
 {
 	/* verified */
@@ -1248,7 +1324,9 @@ static void compute_recips(int fn, int fx)
 	m_core->astat |= AF;
 }
 
-/* Fn = RSQRTS Fx */
+/**
+ * Fn = RSQRTS Fx
+ */
 static void compute_rsqrts(int fn, int fx)
 {
 	/* verified */
@@ -1291,7 +1369,9 @@ static void compute_rsqrts(int fn, int fx)
 	m_core->astat |= AF;
 }
 
-/* Fn = COPYSIGN(Fx, Fy) */
+/**
+ * Fn = COPYSIGN(Fx, Fy)
+ */
 static void compute_fcopysign(int fn, int fx, int fy)
 {
 	SHARC_REG r;
@@ -1318,21 +1398,27 @@ static void compute_fcopysign(int fn, int fx, int fy)
 	m_core->astat |= AF;
 }
 
-/* Fn = MIN(Fx, Fy) */
+/**
+ * Fn = MIN(Fx, Fy)
+ */
 static void compute_fmin(int fn, int fx, int fy)
 {
 	CLEAR_ALU_FLAGS();
 	REG(fn) = (INT32)FMIN(fx, fy);
 }
 
-/* Fn = MAX(Fx, Fy) */
+/**
+ * Fn = MAX(Fx, Fy)
+ */
 static void compute_fmax(int fn, int fx, int fy)
 {
 	CLEAR_ALU_FLAGS();
 	REG(fn) = (INT32)FMAX(fx, fy);
 }
 
-/* Fn = CLIP Fx BY Fy */
+/**
+ * Fn = CLIP Fx BY Fy
+ */
 static void compute_fclip(int fn, int fx, int fy)
 {
 	SHARC_REG r;
@@ -1374,10 +1460,9 @@ static void compute_fclip(int fn, int fx, int fy)
 }
 
 
-/*****************************************************************************/
-/* Multiplier opcodes */
-
-/* Rn = (unsigned)Rx * (unsigned)Ry, integer, no rounding */
+/**
+ * Rn = (unsigned)Rx * (unsigned)Ry, integer, no rounding
+ */
 static void compute_mul_uuin(int rn, int rx, int ry)
 {
 	UINT64 r = (UINT64)UIREG(rx) * (UINT64)UIREG(ry);
@@ -1390,7 +1475,9 @@ static void compute_mul_uuin(int rn, int rx, int ry)
 	REG(rn) = (INT32)(UINT32)r;
 }
 
-/* Rn = (signed)Rx * (signed)Ry, integer, no rounding */
+/**
+ * Rn = (signed)Rx * (signed)Ry, integer, no rounding
+ */
 static void compute_mul_ssin(int rn, int rx, int ry)
 {
 	UINT64 r = (UINT64)((INT64)REG(rx) * (INT64)REG(ry));
@@ -1403,7 +1490,9 @@ static void compute_mul_ssin(int rn, int rx, int ry)
 	REG(rn) = (INT32)(UINT32)r;
 }
 
-/* MRF + (signed)Rx * (signed)Ry, integer, no rounding */
+/**
+ * MRF + (signed)Rx * (signed)Ry, integer, no rounding
+ */
 static UINT32 compute_mrf_plus_mul_ssin(int rx, int ry)
 {
 	UINT64 r = m_core->mrf + (UINT64)((INT64)REG(rx) * (INT64)REG(ry));
@@ -1416,7 +1505,9 @@ static UINT32 compute_mrf_plus_mul_ssin(int rx, int ry)
 	return (UINT32)r;
 }
 
-/* MRB + (signed)Rx * (signed)Ry, integer, no rounding */
+/**
+ * MRB + (signed)Rx * (signed)Ry, integer, no rounding
+ */
 static UINT32 compute_mrb_plus_mul_ssin(int rx, int ry)
 {
 	UINT64 r = m_core->mrb + (UINT64)((INT64)REG(rx) * (INT64)REG(ry));
@@ -1429,18 +1520,20 @@ static UINT32 compute_mrb_plus_mul_ssin(int rx, int ry)
 	return (UINT32)r;
 }
 
-/* Fn = Fx * Fy */
+/**
+ * Fn = Fx * Fy
+ */
 static void compute_fmul(int fn, int fx, int fy)
 {
 	CLEAR_MULTIPLIER_FLAGS();
 	REG(fn) = (INT32)FMUL(fx, fy);
 }
 
-/*****************************************************************************/
-
 /* multi function opcodes */
 
-/* integer*/
+/**
+ * Integer
+ */
 static void compute_multi_mr_to_reg(int ai, int rk)
 {
 	switch (ai)
@@ -1459,8 +1552,10 @@ static void compute_multi_mr_to_reg(int ai, int rk)
 
 static void compute_multi_reg_to_mr(int ai, int rk)
 {
-	/* note: as in MAME, ~0xffffffff is a 32-bit constant here, so the
-	   whole register is replaced by the low word */
+	/*
+	 * note: as in MAME, ~0xffffffff is a 32-bit constant here, so the
+	 * whole register is replaced by the low word
+	 */
 	switch (ai)
 	{
 		case 0:     m_core->mrf &= (UINT32)~0xffffffff; m_core->mrf |= GET_UREG(rk); break;
@@ -1475,7 +1570,9 @@ static void compute_multi_reg_to_mr(int ai, int rk)
 	CLEAR_MULTIPLIER_FLAGS();
 }
 
-/* Ra = Rx + Ry,   Rs = Rx - Ry */
+/**
+ * Ra = Rx + Ry,   Rs = Rx - Ry
+ */
 static void compute_dual_add_sub(int ra, int rs, int rx, int ry)
 {
 	UINT32 r_add = UIREG(rx) + UIREG(ry);
@@ -1506,7 +1603,9 @@ static void compute_dual_add_sub(int ra, int rs, int rx, int ry)
 	m_core->astat &= ~AF;
 }
 
-/* Rm = (signed)Rxm * (signed)Rym, fractional, rounding,   Ra = Rxa + Rya */
+/**
+ * Rm = (signed)Rxm * (signed)Rym, fractional, rounding,   Ra = Rxa + Rya
+ */
 static void compute_mul_ssfr_add(int rm, int rxm, int rym, int ra, int rxa, int rya)
 {
 	UINT32 r_mul = (UINT32)(INT32)(((INT64)REG(rxm) * (INT64)REG(rym)) >> 31);
@@ -1531,7 +1630,9 @@ static void compute_mul_ssfr_add(int rm, int rxm, int rym, int ra, int rxa, int 
 	m_core->astat &= ~AF;
 }
 
-/* Rm = (signed)Rxm * (signed)Rym, fractional, rounding,   Ra = Rxa - Rya */
+/**
+ * Rm = (signed)Rxm * (signed)Rym, fractional, rounding,   Ra = Rxa - Rya
+ */
 static void compute_mul_ssfr_sub(int rm, int rxm, int rym, int ra, int rxa, int rya)
 {
 	UINT32 r_mul = (UINT32)(INT32)(((INT64)REG(rxm) * (INT64)REG(rym)) >> 31);
@@ -1557,10 +1658,9 @@ static void compute_mul_ssfr_sub(int rm, int rxm, int rym, int ra, int rxa, int 
 }
 
 
-/*****************************************************************************/
-/* Dual add/subtract */
-
-/* Fa = Fx + Fy,   Fs = Fx - Fy */
+/**
+ * Fa = Fx + Fy,   Fs = Fx - Fy
+ */
 static void compute_dual_fadd_fsub(int fa, int fs, int fx, int fy)
 {
 	SHARC_REG r_add, r_sub;
@@ -1571,10 +1671,9 @@ static void compute_dual_fadd_fsub(int fa, int fs, int fx, int fy)
 }
 
 
-/*****************************************************************************/
-/* Floating-point multiplication and ALU operation */
-
-/* Fm = Fxm * Fym,   Fa = Fxa + Fya */
+/**
+ * Fm = Fxm * Fym,   Fa = Fxa + Fya
+ */
 static void compute_fmul_fadd(int fm, int fxm, int fym, int fa, int fxa, int fya)
 {
 	SHARC_REG r_mul, r_alu;
@@ -1589,7 +1688,9 @@ static void compute_fmul_fadd(int fm, int fxm, int fym, int fa, int fxa, int fya
 	m_core->r[fa] = r_alu;
 }
 
-/* Fm = Fxm * Fym,   Fa = Fxa - Fya */
+/**
+ * Fm = Fxm * Fym,   Fa = Fxa - Fya
+ */
 static void compute_fmul_fsub(int fm, int fxm, int fym, int fa, int fxa, int fya)
 {
 	SHARC_REG r_mul, r_alu;
@@ -1604,7 +1705,9 @@ static void compute_fmul_fsub(int fm, int fxm, int fym, int fa, int fxa, int fya
 	m_core->r[fa] = r_alu;
 }
 
-/* Fm = Fxm * Fym,   Fa = FLOAT Rxa BY Rya */
+/**
+ * Fm = Fxm * Fym,   Fa = FLOAT Rxa BY Rya
+ */
 static void compute_fmul_float_scaled(int fm, int fxm, int fym, int fa, int rxa, int rya)
 {
 	SHARC_REG r_mul, x, r_alu;
@@ -1630,7 +1733,9 @@ static void compute_fmul_float_scaled(int fm, int fxm, int fym, int fa, int rxa,
 	m_core->astat |= AF;
 }
 
-/* Fm = Fxm * Fym,   Ra = FIX Fxa BY Rya */
+/**
+ * Fm = Fxm * Fym,   Ra = FIX Fxa BY Rya
+ */
 static void compute_fmul_fix_scaled(int fm, int fxm, int fym, int ra, int fxa, int rya)
 {
 	SHARC_REG r_mul, r_alu;
@@ -1694,7 +1799,9 @@ static void compute_fmul_fabs(int fm, int fxm, int fym, int fa, int fxa)
 	m_core->r[fa] = r_alu;
 }
 
-/* Fm = Fxm * Fym,   Fa = MAX(Fxa, Fya) */
+/**
+ * Fm = Fxm * Fym,   Fa = MAX(Fxa, Fya)
+ */
 static void compute_fmul_fmax(int fm, int fxm, int fym, int fa, int fxa, int fya)
 {
 	SHARC_REG r_mul, r_alu;
@@ -1710,7 +1817,9 @@ static void compute_fmul_fmax(int fm, int fxm, int fym, int fa, int fxa, int fya
 }
 
 
-/* Fm = Fxm * Fym,   Fa = MIN(Fxa, Fya) */
+/**
+ * Fm = Fxm * Fym,   Fa = MIN(Fxa, Fya)
+ */
 static void compute_fmul_fmin(int fm, int fxm, int fym, int fa, int fxa, int fya)
 {
 	SHARC_REG r_mul, r_alu;
@@ -1726,10 +1835,9 @@ static void compute_fmul_fmin(int fm, int fxm, int fym, int fa, int fxa, int fya
 }
 
 
-/*****************************************************************************/
-/* Multiplication and dual add/subtract */
-
-/* Fm = Fxm * Fym,   Fa = Fxa + Fya,   Fs = Fxa - Fya */
+/**
+ * Fm = Fxm * Fym,   Fa = Fxa + Fya,   Fs = Fxa - Fya
+ */
 static void compute_fmul_dual_fadd_fsub(int fm, int fxm, int fym, int fa, int fs, int fxa, int fya)
 {
 	SHARC_REG r_mul, r_add, r_sub;

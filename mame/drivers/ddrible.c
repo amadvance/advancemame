@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Manuel Abadia
-/***************************************************************************
-
-Double Dribble(GX690) (c) Konami 1986
-
-Driver by Manuel Abadia <manu@teleline.es>
-
-***************************************************************************/
+/*
+ * Double Dribble(GX690) (c) Konami 1986
+ *
+ * Driver by Manuel Abadia <manu@teleline.es>
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -100,11 +98,11 @@ static READ8_HANDLER( ddrible_vlm5030_busy_r )
 static WRITE8_HANDLER( ddrible_vlm5030_ctrl_w )
 {
 	unsigned char *SPEECH_ROM = memory_region(REGION_SOUND1);
-	/* b7 : vlm data bus OE   */
-	/* b6 : VLM5030-RST       */
-	/* b5 : VLM5030-ST        */
-	/* b4 : VLM5300-VCU       */
-	/* b3 : ROM bank select   */
+	/* b7 : vlm data bus OE */
+	/* b6 : VLM5030-RST */
+	/* b5 : VLM5030-ST */
+	/* b4 : VLM5300-VCU */
+	/* b3 : ROM bank select */
 	if (sndti_to_sndnum(SOUND_VLM5030, 0) >= 0)
 	{
 		VLM5030_RST( data & 0x40 ? 1 : 0 );
@@ -362,8 +360,10 @@ static MACHINE_DRIVER_START( ddribble )
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32*8, 32*8)
 	MDRV_VISIBLE_AREA(0*8, 32*8-1, 2*8, 30*8-1)
-/*  MDRV_SCREEN_SIZE(64*8, 32*8)
-    MDRV_VISIBLE_AREA(0*8, 64*8-1, 2*8, 30*8-1) */
+/*
+ * MDRV_SCREEN_SIZE(64*8, 32*8)
+ * MDRV_VISIBLE_AREA(0*8, 64*8-1, 2*8, 30*8-1)
+ */
 	MDRV_GFXDECODE(gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(64)
 	MDRV_COLORTABLE_LENGTH(64 + 256)

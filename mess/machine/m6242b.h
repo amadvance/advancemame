@@ -1,10 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Tim Lindner, Nathan Woods
-/* OKI m6242B real time clock/callendar
-   
-   by tim lindner
-   Copyright 2001
-*/
+/*
+ * OKI m6242B real time clock/callendar
+ *
+ * by tim lindner
+ * Copyright 2001
+ */
 
 enum
 {

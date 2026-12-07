@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner
-/**********************************************************************
-
-    8042 Keyboard Controller Emulation
-
-    This is the keyboard controller used in the IBM AT and further
-    models.  It is a popular controller for PC style keyboards
-
-**********************************************************************/
+/*
+ * 8042 Keyboard Controller Emulation
+ *
+ * This is the keyboard controller used in the IBM AT and further
+ * models.  It is a popular controller for PC style keyboards
+ */
 
 #ifndef KBDC8042_H
 #define KBDC8042_H

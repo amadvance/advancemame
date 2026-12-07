@@ -1,11 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Mike Coates
-/***************************************************************************
-
-  Snow Brothers by ToaPlan - GFX driver.
-  GFX processor - PX79C480FP-3 (KANEKO, Pandora-Chip)
-
-***************************************************************************/
+/*
+ * Snow Brothers by ToaPlan - GFX driver.
+ * GFX processor - PX79C480FP-3 (KANEKO, Pandora-Chip)
+ */
 
 #include "driver.h"
 
@@ -23,26 +21,25 @@ VIDEO_UPDATE( snowbros )
 
 
 	/*
-     * Sprite Tile Format
-     * ------------------
-     *
-     * Byte | Bit(s)   | Use
-     * -----+-76543210-+----------------
-     *  0-5 | -------- | ?
-     *  6   | -------- | ?
-     *  7   | xxxx.... | Palette Bank
-     *  7   | .......x | XPos - Sign Bit
-     *  9   | xxxxxxxx | XPos
-     *  7   | ......x. | YPos - Sign Bit
-     *  B   | xxxxxxxx | YPos
-     *  7   | .....x.. | Use Relative offsets
-     *  C   | -------- | ?
-     *  D   | xxxxxxxx | Sprite Number (low 8 bits)
-     *  E   | -------- | ?
-     *  F   | ....xxxx | Sprite Number (high 4 bits)
-     *  F   | x....... | Flip Sprite Y-Axis
-     *  F   | .x...... | Flip Sprite X-Axis
-     */
+	 * Sprite Tile Format
+	 *
+	 * Byte | Bit(s)   | Use
+	 * -----+-76543210-+----------------
+	 *  0-5 | -------- | ?
+	 *  6   | -------- | ?
+	 *  7   | xxxx.... | Palette Bank
+	 *  7   | .......x | XPos - Sign Bit
+	 *  9   | xxxxxxxx | XPos
+	 *  7   | ......x. | YPos - Sign Bit
+	 *  B   | xxxxxxxx | YPos
+	 *  7   | .....x.. | Use Relative offsets
+	 *  C   | -------- | ?
+	 *  D   | xxxxxxxx | Sprite Number (low 8 bits)
+	 *  E   | -------- | ?
+	 *  F   | ....xxxx | Sprite Number (high 4 bits)
+	 *  F   | x....... | Flip Sprite Y-Axis
+	 *  F   | .x...... | Flip Sprite X-Axis
+	 */
 
 	/* This clears & redraws the entire screen each pass */
 
@@ -227,26 +224,25 @@ VIDEO_UPDATE( snowbro3 )
 	int sx=0, sy=0, x=0, y=0, offs;
 
 	/*
-     * Sprite Tile Format
-     * ------------------
-     *
-     * Byte | Bit(s)   | Use
-     * -----+-76543210-+----------------
-     *  0-5 | -------- | ?
-     *  6   | -------- | ?
-     *  7   | xxxx.... | Palette Bank
-     *  7   | .......x | XPos - Sign Bit
-     *  9   | xxxxxxxx | XPos
-     *  7   | ......x. | YPos - Sign Bit
-     *  B   | xxxxxxxx | YPos
-     *  7   | .....x.. | Use Relative offsets
-     *  C   | -------- | ?
-     *  D   | xxxxxxxx | Sprite Number (low 8 bits)
-     *  E   | -------- | ?
-     *  F   | ....xxxx | Sprite Number (high 4 bits)
-     *  F   | x....... | Flip Sprite Y-Axis
-     *  F   | .x...... | Flip Sprite X-Axis
-     */
+	 * Sprite Tile Format
+	 *
+	 * Byte | Bit(s)   | Use
+	 * -----+-76543210-+----------------
+	 *  0-5 | -------- | ?
+	 *  6   | -------- | ?
+	 *  7   | xxxx.... | Palette Bank
+	 *  7   | .......x | XPos - Sign Bit
+	 *  9   | xxxxxxxx | XPos
+	 *  7   | ......x. | YPos - Sign Bit
+	 *  B   | xxxxxxxx | YPos
+	 *  7   | .....x.. | Use Relative offsets
+	 *  C   | -------- | ?
+	 *  D   | xxxxxxxx | Sprite Number (low 8 bits)
+	 *  E   | -------- | ?
+	 *  F   | ....xxxx | Sprite Number (high 4 bits)
+	 *  F   | x....... | Flip Sprite Y-Axis
+	 *  F   | .x...... | Flip Sprite X-Axis
+	 */
 
 	/* This clears & redraws the entire screen each pass */
 

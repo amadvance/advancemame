@@ -1,67 +1,65 @@
 // license:BSD-3-Clause
 // copyright-holders:Allard van der Bas
-/***************************************************************************
-
-Vastar memory map (preliminary)
-
-driver by Allard Van Der Bas
-
-CPU #1:
-
-0000-7fff ROM
-8000-83ff bg #1 attribute RAM
-8800-8bff bg #1 video RAM
-8c00-8fff bg #1 color RAM
-9000-93ff bg #2 attribute RAM
-9800-9bff bg #2 video RAM
-9c00-9fff bg #2 color RAM
-a000-a3ff used only during startup - it's NOT a part of the RAM test
-c400-c7ff fg color RAM
-c800-cbff fg attribute RAM
-cc00-cfff fg video RAM
-f000-f7ff RAM (f000-f0ff is shared with CPU #2)
-
-read:
-e000      ???
-
-write:
-c410-c41f sprites
-c430-c43f sprites
-c7c0-c7df bg #2 scroll
-c7e0-c7ff bg #1 scroll
-c810-c81f sprites
-c830-c83f sprites
-cc10-cc1f sprites
-cc30-cc3f sprites
-e000      ???
-
-I/O:
-read:
-
-write:
-02        0 = hold CPU #2?
-
-CPU #2:
-
-0000-1fff ROM
-4000-43ff RAM (shared with CPU #1)
-
-read:
-8000      IN1
-8040      IN0
-8080      IN2
-
-write:
-
-I/O:
-read:
-02        8910 read (port A = DSW0 port B = DSW1)
-
-write:
-00        8910 control
-01        8910 write
-
-***************************************************************************/
+/*
+ * Vastar memory map (preliminary)
+ *
+ * driver by Allard Van Der Bas
+ *
+ * CPU #1:
+ *
+ * 0000-7fff ROM
+ * 8000-83ff bg #1 attribute RAM
+ * 8800-8bff bg #1 video RAM
+ * 8c00-8fff bg #1 color RAM
+ * 9000-93ff bg #2 attribute RAM
+ * 9800-9bff bg #2 video RAM
+ * 9c00-9fff bg #2 color RAM
+ * a000-a3ff used only during startup - it's NOT a part of the RAM test
+ * c400-c7ff fg color RAM
+ * c800-cbff fg attribute RAM
+ * cc00-cfff fg video RAM
+ * f000-f7ff RAM (f000-f0ff is shared with CPU #2)
+ *
+ * read:
+ * e000      ???
+ *
+ * write:
+ * c410-c41f sprites
+ * c430-c43f sprites
+ * c7c0-c7df bg #2 scroll
+ * c7e0-c7ff bg #1 scroll
+ * c810-c81f sprites
+ * c830-c83f sprites
+ * cc10-cc1f sprites
+ * cc30-cc3f sprites
+ * e000      ???
+ *
+ * I/O:
+ * read:
+ *
+ * write:
+ * 02        0 = hold CPU #2?
+ *
+ * CPU #2:
+ *
+ * 0000-1fff ROM
+ * 4000-43ff RAM (shared with CPU #1)
+ *
+ * read:
+ * 8000      IN1
+ * 8040      IN0
+ * 8080      IN2
+ *
+ * write:
+ *
+ * I/O:
+ * read:
+ * 02        8910 read (port A = DSW0 port B = DSW1)
+ *
+ * write:
+ * 00        8910 control
+ * 01        8910 write
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -157,7 +155,7 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( cpu2_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_READ(MRA8_ROM)
-	AM_RANGE(0x4000, 0x47ff) AM_READ(vastar_sharedram_r) //pprobe
+	AM_RANGE(0x4000, 0x47ff) AM_READ(vastar_sharedram_r) /* pprobe */
 	AM_RANGE(0x8000, 0x8000) AM_READ(input_port_1_r)
 	AM_RANGE(0x8040, 0x8040) AM_READ(input_port_0_r)
 	AM_RANGE(0x8080, 0x8080) AM_READ(input_port_2_r)
@@ -165,7 +163,7 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( cpu2_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_WRITE(MWA8_ROM)
-	AM_RANGE(0x4000, 0x47ff) AM_WRITE(vastar_sharedram_w) //pprobe
+	AM_RANGE(0x4000, 0x47ff) AM_WRITE(vastar_sharedram_w) /* pprobe */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( cpu2_readport, ADDRESS_SPACE_IO, 8 )
@@ -494,11 +492,6 @@ static MACHINE_DRIVER_START( pprobe )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 MACHINE_DRIVER_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 ROM_START( pprobe )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
 	ROM_LOAD( "pb2.bin",   0x0000, 0x2000, CRC(a88592aa) SHA1(98e8e6233b85e678718f532708d57ec946b9fd88) )

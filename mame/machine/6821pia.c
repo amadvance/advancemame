@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/**********************************************************************
-
-    Motorola 6821 PIA interface and emulation
-
-    This function emulates all the functionality of up to 8 M6821
-    peripheral interface adapters.
-
-**********************************************************************/
+/*
+ * Motorola 6821 PIA interface and emulation
+ *
+ * This function emulates all the functionality of up to 8 M6821
+ * peripheral interface adapters.
+ */
 
 #include "driver.h"
 #include "6821pia.h"
@@ -20,8 +18,6 @@
 #define LOG(x)
 #endif
 
-
-/******************* internal PIA data structure *******************/
 
 typedef struct _pia6821 pia6821;
 struct _pia6821
@@ -50,11 +46,9 @@ struct _pia6821
 	UINT8 irq_b1;
 	UINT8 irq_b2;
 	UINT8 irq_b_state;
-	UINT8 in_set; // which input ports are set
+	UINT8 in_set; /* which input ports are set */
 };
 
-
-/******************* convenince macros and defines *******************/
 
 #define PIA_IRQ1				0x80
 #define PIA_IRQ2				0x40
@@ -85,15 +79,11 @@ struct _pia6821
 #define PIA_IN_SET_CB1 0x10
 #define PIA_IN_SET_CB2 0x20
 
-/******************* static variables *******************/
-
 static pia6821 pia[MAX_PIA];
 
 static const UINT8 swizzle_address[4] = { 0, 2, 1, 3 };
 
 
-
-/******************* configuration *******************/
 
 void pia_config(int which, int addressing, const pia6821_interface *intf)
 {
@@ -130,8 +120,9 @@ void pia_config(int which, int addressing, const pia6821_interface *intf)
 }
 
 
-/******************* reset *******************/
-
+/**
+ * Reset
+ */
 void pia_reset(void)
 {
 	int i;
@@ -147,9 +138,11 @@ void pia_reset(void)
 		pia[i].intf = intf;
 		pia[i].addr = addressing;
 
-		// set default read values.
-		// Ports A,CA1,CA2 default to 1
-		// Ports B,CB1,CB2 are three-state and undefined (set to 0)
+		/*
+		 * set default read values.
+		 * Ports A,CA1,CA2 default to 1
+		 * Ports B,CB1,CB2 are three-state and undefined (set to 0)
+		 */
 		pia[i].in_a = pia[i].in_ca1 = pia[i].in_ca2 = 0xff;
 		if (intf)
 		{
@@ -188,8 +181,6 @@ void pia_reset(void)
 }
 
 
-/******************* wire-OR for all interrupt handlers *******************/
-
 static void update_shared_irq_handler(void (*irq_func)(int state))
 {
 	int i;
@@ -218,8 +209,6 @@ static void update_shared_irq_handler(void (*irq_func)(int state))
 }
 
 
-/******************* external interrupt check *******************/
-
 static void update_6821_interrupts(pia6821 *p)
 {
 	int new_state;
@@ -244,8 +233,6 @@ static void update_6821_interrupts(pia6821 *p)
 }
 
 
-/******************* CPU interface for PIA read *******************/
-
 int pia_read(int which, int offset)
 {
 	pia6821 *p = pia + which;
@@ -257,7 +244,7 @@ int pia_read(int which, int offset)
 
 	switch (offset)
 	{
-		/******************* port A output/DDR read *******************/
+		/* port A output/DDR read */
 		case PIA_DDRA:
 
 			/* read output register */
@@ -270,9 +257,9 @@ int pia_read(int which, int offset)
 				else if ((p->ddr_a ^ 0xff) && !(p->in_set & PIA_IN_SET_A)) {
 					logerror("PIA%d: Warning! no port A read handler. Assuming pins %02x not connected\n",
 					         which, p->ddr_a ^ 0xff);
-					p->in_set |= PIA_IN_SET_A; // disable logging
+					p->in_set |= PIA_IN_SET_A; /* disable logging */
 				}
-#endif // MAME_DEBUG
+#endif /* MAME_DEBUG */
 
 				/* combine input and output values */
 				val = (p->out_a & p->ddr_a) + (p->in_a & ~p->ddr_a);
@@ -308,7 +295,7 @@ int pia_read(int which, int offset)
 			}
 			break;
 
-		/******************* port B output/DDR read *******************/
+		/* port B output/DDR read */
 		case PIA_DDRB:
 
 			/* read output register */
@@ -321,17 +308,19 @@ int pia_read(int which, int offset)
 				else if ((p->ddr_b ^ 0xff) && !(p->in_set & PIA_IN_SET_B)) {
 					logerror("PIA%d: Error! no port B read handler. Three-state pins %02x are undefined\n",
 					         which, p->ddr_b ^ 0xff);
-					p->in_set |= PIA_IN_SET_B; // disable logging
+					p->in_set |= PIA_IN_SET_B; /* disable logging */
 				}
-#endif // MAME_DEBUG
+#endif /* MAME_DEBUG */
 
 				/* combine input and output values */
 				val = (p->out_b & p->ddr_b) + (p->in_b & ~p->ddr_b);
 
-				/* This read will implicitly clear the IRQ B1 flag.  If CB2 is in write-strobe
-                   output mode with CB1 restore, and a CB1 active transition set the flag,
-                   clearing it will cause CB2 to go high again.  Note that this is different
-                   from what happens with port A. */
+				/*
+				 * This read will implicitly clear the IRQ B1 flag.  If CB2 is in write-strobe
+				 * output mode with CB1 restore, and a CB1 active transition set the flag,
+				 * clearing it will cause CB2 to go high again.  Note that this is different
+				 * from what happens with port A.
+				 */
 				if (p->irq_b1 && C2_OUTPUT(p->ctl_b) && C2_STROBE_MODE(p->ctl_b) && STROBE_C1_RESET(p->ctl_b))
 				{
 					/* call the CB2 output function */
@@ -357,7 +346,7 @@ int pia_read(int which, int offset)
 			}
 			break;
 
-		/******************* port A control read *******************/
+		/* port A control read */
 		case PIA_CTLA:
 
 			/* Update CA1 & CA2 if callback exists, these in turn may update IRQ's */
@@ -366,17 +355,17 @@ int pia_read(int which, int offset)
 #ifdef MAME_DEBUG
 			else if (!(p->in_set & PIA_IN_SET_CA1)) {
 				logerror("PIA%d: Warning! no CA1 read handler. Assuming pin not connected\n",which);
-				p->in_set |= PIA_IN_SET_CA1; // disable logging
+				p->in_set |= PIA_IN_SET_CA1; /* disable logging */
 			}
-#endif // MAME_DEBUG
+#endif /* MAME_DEBUG */
 			if ((FPTR)(p->intf->in_ca2_func) > 0x100)
 				pia_set_input_ca2(which, p->intf->in_ca2_func(0));
 #ifdef MAME_DEBUG
 			else if (C2_INPUT(p->ctl_a) && !(p->in_set & PIA_IN_SET_CA2)) {
 				logerror("PIA%d: Warning! no CA2 read handler. Assuming pin not connected\n",which);
-				p->in_set |= PIA_IN_SET_CA2; // disable logging
+				p->in_set |= PIA_IN_SET_CA2; /* disable logging */
 			}
-#endif // MAME_DEBUG
+#endif /* MAME_DEBUG */
 
 			/* read control register */
 			val = p->ctl_a;
@@ -388,7 +377,7 @@ int pia_read(int which, int offset)
 			LOG(("%04x: PIA%d read control A = %02X\n", activecpu_get_previouspc(), which, val));
 			break;
 
-		/******************* port B control read *******************/
+		/* port B control read */
 		case PIA_CTLB:
 
 			/* Update CB1 & CB2 if callback exists, these in turn may update IRQ's */
@@ -397,17 +386,17 @@ int pia_read(int which, int offset)
 #ifdef MAME_DEBUG
 			else if (!(p->in_set & PIA_IN_SET_CB1)) {
 				logerror("PIA%d: Error! no CB1 read handler. Three-state pin is undefined\n",which);
-				p->in_set |= PIA_IN_SET_CB1; // disable logging
+				p->in_set |= PIA_IN_SET_CB1; /* disable logging */
 			}
-#endif // MAME_DEBUG
+#endif /* MAME_DEBUG */
 			if ((FPTR)(p->intf->in_cb2_func) > 0x100)
 				pia_set_input_cb2(which, p->intf->in_cb2_func(0));
 #ifdef MAME_DEBUG
 			else if (C2_INPUT(p->ctl_b) && !(p->in_set & PIA_IN_SET_CB2)) {
 				logerror("PIA%d: Error! no CB2 read handler. Three-state pin is undefined\n",which);
-				p->in_set |= PIA_IN_SET_CB2; // disable logging
+				p->in_set |= PIA_IN_SET_CB2; /* disable logging */
 			}
-#endif // MAME_DEBUG
+#endif /* MAME_DEBUG */
 
 			/* read control register */
 			val = p->ctl_b;
@@ -424,8 +413,6 @@ int pia_read(int which, int offset)
 }
 
 
-/******************* CPU interface for PIA write *******************/
-
 void pia_write(int which, int offset, int data)
 {
 	pia6821 *p = pia + which;
@@ -436,7 +423,7 @@ void pia_write(int which, int offset, int data)
 
 	switch (offset)
 	{
-		/******************* port A output/DDR write *******************/
+		/* port A output/DDR write */
 		case PIA_DDRA:
 
 			/* write output register */
@@ -467,7 +454,7 @@ void pia_write(int which, int offset, int data)
 			}
 			break;
 
-		/******************* port B output/DDR write *******************/
+		/* port B output/DDR write */
 		case PIA_DDRB:
 
 			/* write output register */
@@ -514,7 +501,7 @@ void pia_write(int which, int offset, int data)
 			}
 			break;
 
-		/******************* port A control write *******************/
+		/* port A control write */
 		case PIA_CTLA:
 
 			/* Bit 7 and 6 read only - PD 16/01/00 */
@@ -539,8 +526,10 @@ void pia_write(int which, int offset, int data)
 					temp = 1;
 				}
 
-				/* if we're going from input to output mode, or we're already in output mode
-                   and this change creates a transition, call the CA2 output function */
+				/*
+				 * if we're going from input to output mode, or we're already in output mode
+				 * and this change creates a transition, call the CA2 output function
+				 */
 				if (C2_INPUT(p->ctl_a) || (C2_OUTPUT(p->ctl_a) && (p->out_ca2 ^ temp)))
 					if (p->intf->out_ca2_func) p->intf->out_ca2_func(0, temp);
 
@@ -555,7 +544,7 @@ void pia_write(int which, int offset, int data)
 			update_6821_interrupts(p);
 			break;
 
-		/******************* port B control write *******************/
+		/* port B control write */
 		case PIA_CTLB:
 
 			/* Bit 7 and 6 read only - PD 16/01/00 */
@@ -579,8 +568,10 @@ void pia_write(int which, int offset, int data)
 					temp = 1;
 				}
 
-				/* if we're going from input to output mode, or we're already in output mode
-                   and this change creates a transition, call the CB2 output function */
+				/*
+				 * if we're going from input to output mode, or we're already in output mode
+				 * and this change creates a transition, call the CB2 output function
+				 */
 				if (C2_INPUT(p->ctl_b) || (C2_OUTPUT(p->ctl_b) && (p->out_cb2 ^ temp)))
 					if (p->intf->out_cb2_func) p->intf->out_cb2_func(0, temp);
 
@@ -598,8 +589,6 @@ void pia_write(int which, int offset, int data)
 }
 
 
-/******************* interface setting PIA port A input *******************/
-
 void pia_set_input_a(int which, int data)
 {
 	pia6821 *p = pia + which;
@@ -611,8 +600,6 @@ void pia_set_input_a(int which, int data)
 
 
 
-/******************* interface setting PIA port A input *******************/
-
 int pia_get_output_a(int which)
 {
 	pia6821 *p = pia + which;
@@ -620,8 +607,6 @@ int pia_get_output_a(int which)
 }
 
 
-
-/******************* interface setting PIA port CA1 input *******************/
 
 void pia_set_input_ca1(int which, int data)
 {
@@ -662,8 +647,6 @@ void pia_set_input_ca1(int which, int data)
 
 
 
-/******************* interface setting PIA port CA2 input *******************/
-
 void pia_set_input_ca2(int which, int data)
 {
 	pia6821 *p = pia + which;
@@ -696,8 +679,6 @@ void pia_set_input_ca2(int which, int data)
 
 
 
-/******************* interface setting PIA port B input *******************/
-
 void pia_set_input_b(int which, int data)
 {
 	pia6821 *p = pia + which;
@@ -709,8 +690,6 @@ void pia_set_input_b(int which, int data)
 
 
 
-/******************* interface setting PIA port A input *******************/
-
 int pia_get_output_b(int which)
 {
 	pia6821 *p = pia + which;
@@ -718,8 +697,6 @@ int pia_get_output_b(int which)
 }
 
 
-
-/******************* interface setting PIA port CB1 input *******************/
 
 void pia_set_input_cb1(int which, int data)
 {
@@ -740,10 +717,12 @@ void pia_set_input_cb1(int which, int data)
 			/* update externals */
 			update_6821_interrupts(p);
 
-			/* If CB2 is configured as a write-strobe output which is reset by a CB1
-               transition, this reset will only happen when a read from port B implicitly
-               clears the IRQ B1 flag.  So we handle the CB2 reset there.  Note that this
-               is different from what happens with port A. */
+			/*
+			 * If CB2 is configured as a write-strobe output which is reset by a CB1
+			 * transition, this reset will only happen when a read from port B implicitly
+			 * clears the IRQ B1 flag.  So we handle the CB2 reset there.  Note that this
+			 * is different from what happens with port A.
+			 */
 		}
 	}
 
@@ -753,8 +732,6 @@ void pia_set_input_cb1(int which, int data)
 }
 
 
-
-/******************* interface setting PIA port CB2 input *******************/
 
 void pia_set_input_cb2(int which, int data)
 {
@@ -788,8 +765,6 @@ void pia_set_input_cb2(int which, int data)
 
 
 
-/******************* interface retrieving PIA port CA2 output *******************/
-
 int pia_get_output_ca2(int which)
 {
 	pia6821 *p = pia + which;
@@ -798,8 +773,6 @@ int pia_get_output_ca2(int which)
 
 
 
-/******************* interface retrieving PIA port CB2 output *******************/
-
 int pia_get_output_cb2(int which)
 {
 	pia6821 *p = pia + which;
@@ -807,8 +780,6 @@ int pia_get_output_cb2(int which)
 }
 
 
-
-/******************* interface retrieving DDR *******************/
 
 UINT8 pia_get_ddr_a(int which)
 {
@@ -826,8 +797,6 @@ UINT8 pia_get_ddr_b(int which)
 
 
 
-/******************* interface retrieving IRQ *******************/
-
 int pia_get_irq_a(int which)
 {
 	pia6821 *p = pia + which;
@@ -844,8 +813,6 @@ int pia_get_irq_b(int which)
 
 
 
-
-/******************* Standard 8-bit CPU interfaces, D0-D7 *******************/
 
 READ8_HANDLER( pia_0_r ) { return pia_read(0, offset); }
 READ8_HANDLER( pia_1_r ) { return pia_read(1, offset); }
@@ -865,8 +832,6 @@ WRITE8_HANDLER( pia_5_w ) { pia_write(5, offset, data); }
 WRITE8_HANDLER( pia_6_w ) { pia_write(6, offset, data); }
 WRITE8_HANDLER( pia_7_w ) { pia_write(7, offset, data); }
 
-/******************* Standard 16-bit CPU interfaces, D0-D7 *******************/
-
 READ16_HANDLER( pia_0_lsb_r ) { return pia_read(0, offset); }
 READ16_HANDLER( pia_1_lsb_r ) { return pia_read(1, offset); }
 READ16_HANDLER( pia_2_lsb_r ) { return pia_read(2, offset); }
@@ -885,8 +850,6 @@ WRITE16_HANDLER( pia_5_lsb_w ) { if (ACCESSING_LSB) pia_write(5, offset, data & 
 WRITE16_HANDLER( pia_6_lsb_w ) { if (ACCESSING_LSB) pia_write(6, offset, data & 0xff); }
 WRITE16_HANDLER( pia_7_lsb_w ) { if (ACCESSING_LSB) pia_write(7, offset, data & 0xff); }
 
-/******************* Standard 16-bit CPU interfaces, D8-D15 *******************/
-
 READ16_HANDLER( pia_0_msb_r ) { return pia_read(0, offset) << 8; }
 READ16_HANDLER( pia_1_msb_r ) { return pia_read(1, offset) << 8; }
 READ16_HANDLER( pia_2_msb_r ) { return pia_read(2, offset) << 8; }
@@ -904,8 +867,6 @@ WRITE16_HANDLER( pia_4_msb_w ) { if (ACCESSING_MSB) pia_write(4, offset, data >>
 WRITE16_HANDLER( pia_5_msb_w ) { if (ACCESSING_MSB) pia_write(5, offset, data >> 8); }
 WRITE16_HANDLER( pia_6_msb_w ) { if (ACCESSING_MSB) pia_write(6, offset, data >> 8); }
 WRITE16_HANDLER( pia_7_msb_w ) { if (ACCESSING_MSB) pia_write(7, offset, data >> 8); }
-
-/******************* 8-bit A/B port interfaces *******************/
 
 WRITE8_HANDLER( pia_0_porta_w ) { pia_set_input_a(0, data); }
 WRITE8_HANDLER( pia_1_porta_w ) { pia_set_input_a(1, data); }
@@ -942,8 +903,6 @@ READ8_HANDLER( pia_4_portb_r ) { return pia[4].in_b; }
 READ8_HANDLER( pia_5_portb_r ) { return pia[5].in_b; }
 READ8_HANDLER( pia_6_portb_r ) { return pia[6].in_b; }
 READ8_HANDLER( pia_7_portb_r ) { return pia[7].in_b; }
-
-/******************* 1-bit CA1/CA2/CB1/CB2 port interfaces *******************/
 
 WRITE8_HANDLER( pia_0_ca1_w ) { pia_set_input_ca1(0, data); }
 WRITE8_HANDLER( pia_1_ca1_w ) { pia_set_input_ca1(1, data); }

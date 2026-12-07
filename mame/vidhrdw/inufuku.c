@@ -1,17 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Takahiro Nogi, David Haywood
-/******************************************************************************
-
-    Video Hardware for Video System Games.
-
-    Quiz & Variety Sukusuku Inufuku
-    (c)1998 Video System Co.,Ltd.
-
-    Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 2003/08/09 -
-
-    based on other Video System drivers
-
-******************************************************************************/
+/*
+ * Video Hardware for Video System Games.
+ *
+ * Quiz & Variety Sukusuku Inufuku
+ * (c)1998 Video System Co.,Ltd.
+ *
+ * Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 2003/08/09 -
+ *
+ * based on other Video System drivers
+ */
 
 #include "driver.h"
 
@@ -36,12 +34,6 @@ static tilemap *inufuku_bg_tilemap;
 static tilemap *inufuku_text_tilemap;
 
 
-/******************************************************************************
-
-    Memory handlers
-
-******************************************************************************/
-
 WRITE16_HANDLER( inufuku_palettereg_w )
 {
 	switch (offset) {
@@ -65,12 +57,6 @@ WRITE16_HANDLER( inufuku_scrollreg_w )
 	}
 }
 
-
-/******************************************************************************
-
-    Sprite routines
-
-******************************************************************************/
 
 static void dunk_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 {
@@ -143,27 +129,27 @@ static void inufuku_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 			attr_start = 4 * (inufuku_spriteram1[offs] & 0x03ff);
 
 			/*
-                attr_start + 0x0000
-                ---- ---x xxxx xxxx oy
-                ---- xxx- ---- ---- ysize
-                xxxx ---- ---- ---- zoomy
-
-                attr_start + 0x0001
-                ---- ---x xxxx xxxx ox
-                ---- xxx- ---- ---- xsize
-                xxxx ---- ---- ---- zoomx
-
-                attr_start + 0x0002
-                -x-- ---- ---- ---- flipx
-                x--- ---- ---- ---- flipy
-                --xx xxxx ---- ---- color
-                --xx ---- ---- ---- priority?
-                ---- ---- xxxx xxxx unused?
-
-                attr_start + 0x0003
-                -xxx xxxx xxxx xxxx map start
-                x--- ---- ---- ---- unused?
-            */
+			 * attr_start + 0x0000
+			 * ---- ---x xxxx xxxx oy
+			 * ---- xxx- ---- ---- ysize
+			 * xxxx ---- ---- ---- zoomy
+			 *
+			 * attr_start + 0x0001
+			 * ---- ---x xxxx xxxx ox
+			 * ---- xxx- ---- ---- xsize
+			 * xxxx ---- ---- ---- zoomx
+			 *
+			 * attr_start + 0x0002
+			 * -x-- ---- ---- ---- flipx
+			 * x--- ---- ---- ---- flipy
+			 * --xx xxxx ---- ---- color
+			 * --xx ---- ---- ---- priority?
+			 * ---- ---- xxxx xxxx unused?
+			 *
+			 * attr_start + 0x0003
+			 * -xxx xxxx xxxx xxxx map start
+			 * x--- ---- ---- ---- unused?
+			 */
 
 			ox = (inufuku_spriteram1[attr_start + 1] & 0x01ff) + 0;
 			xsize = (inufuku_spriteram1[attr_start + 1] & 0x0e00) >> 9;
@@ -226,12 +212,6 @@ static void inufuku_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 }
 
 
-/******************************************************************************
-
-    Tilemap callbacks
-
-******************************************************************************/
-
 static void get_inufuku_bg_tile_info(int tile_index)
 {
 	SET_TILE_INFO(
@@ -277,12 +257,9 @@ WRITE16_HANDLER( inufuku_text_videoram_w )
 }
 
 
-/******************************************************************************
-
-    Start the video hardware emulation
-
-******************************************************************************/
-
+/**
+ * Start the video hardware emulation
+ */
 VIDEO_START( inufuku )
 {
 	dunk_sprite_buffer = auto_malloc(0x2000);
@@ -298,12 +275,6 @@ VIDEO_START( inufuku )
 	return 0;
 }
 
-
-/******************************************************************************
-
-    Display refresh
-
-******************************************************************************/
 
 VIDEO_UPDATE( inufuku )
 {

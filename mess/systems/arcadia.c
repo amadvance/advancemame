@@ -1,10 +1,10 @@
 // license:GPL-2.0+
 // copyright-holders:Peter Trauner
-/******************************************************************************
- PeT mess@utanet.at May 2001
-
- Paul Robson's Emulator at www.classicgaming.com/studio2 made it possible
-******************************************************************************/
+/*
+ * PeT mess@utanet.at May 2001
+ *
+ * Paul Robson's Emulator at www.classicgaming.com/studio2 made it possible
+ */
 
 #include <assert.h>
 #include "driver.h"
@@ -20,8 +20,10 @@ static ADDRESS_MAP_START( arcadia_mem, ADDRESS_SPACE_PROGRAM, 8)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( arcadia_io, ADDRESS_SPACE_IO, 8)
-//{ S2650_CTRL_PORT,S2650_CTRL_PORT, },
-//{ S2650_DATA_PORT,S2650_DATA_PORT, },
+/*
+ * { S2650_CTRL_PORT,S2650_CTRL_PORT, },
+ * { S2650_DATA_PORT,S2650_DATA_PORT, },
+ */
 	AM_RANGE( S2650_SENSE_PORT,S2650_SENSE_PORT) AM_READ( arcadia_vsync_r)
 ADDRESS_MAP_END
 
@@ -52,7 +54,7 @@ INPUT_PORTS_START( arcadia )
 	DIPS_HELPER( 0x02, "Player 1/Left 9", KEYCODE_9, KEYCODE_D)
 	DIPS_HELPER( 0x01, "Player 1/Left Enter", KEYCODE_ENTER, KEYCODE_C)
 	PORT_START
-	PORT_BIT ( 0xff, 0xf0,	 IPT_UNUSED ) // used in palladium
+	PORT_BIT ( 0xff, 0xf0,	 IPT_UNUSED ) /* used in palladium */
 	PORT_START
 	PORT_BIT ( 0xf0, 0xf0,	 IPT_UNUSED )
 	DIPS_HELPER( 0x08, "Player 2/Right 1", KEYCODE_1_PAD, CODE_NONE)
@@ -72,7 +74,7 @@ INPUT_PORTS_START( arcadia )
 	DIPS_HELPER( 0x02, "Player 2/Right 9", KEYCODE_9_PAD, CODE_NONE)
 	DIPS_HELPER( 0x01, "Player 2/Right ENTER", KEYCODE_ENTER_PAD, CODE_NONE)
 	PORT_START
-	PORT_BIT ( 0xff, 0xf0,	 IPT_UNUSED ) // used in palladium
+	PORT_BIT ( 0xff, 0xf0,	 IPT_UNUSED ) /* used in palladium */
 	PORT_START
 	DIPS_HELPER( 0x01, "Player 1/left", KEYCODE_LEFT, CODE_NONE)
 	DIPS_HELPER( 0x02, "Player 1/right", KEYCODE_RIGHT, CODE_NONE)
@@ -90,7 +92,7 @@ INPUT_PORTS_START( vcg )
 	DIPS_HELPER( 0x02, "Selector A", KEYCODE_F2, CODE_NONE)
 	DIPS_HELPER( 0x04, "Selector B", KEYCODE_F5, CODE_NONE)
 	PORT_START
-PORT_BIT ( 0xf0, 0xf0,	 IPT_UNUSED ) // some bits must be high
+PORT_BIT ( 0xf0, 0xf0,	 IPT_UNUSED ) /* some bits must be high */
 	DIPS_HELPER( 0x08, "Player 1/Left 1", KEYCODE_1, CODE_NONE)
 	DIPS_HELPER( 0x04, "Player 1/Left 4", KEYCODE_4, KEYCODE_Q)
 	DIPS_HELPER( 0x02, "Player 1/Left 7", KEYCODE_7, KEYCODE_A)
@@ -177,14 +179,14 @@ static gfx_decode arcadia_gfxdecodeinfo[] = {
 
 static unsigned char arcadia_palette[] =
 {
-	255, 255, 255,	// white
-	255, 255, 0,	// yellow
-	0, 255, 255,	// cyan
-	0, 255, 0,		// green
-	255, 0, 255,	// magenta
-	255, 0, 0,		// red
-	0, 0, 255,		// blue
-	0, 0, 0			// black
+	255, 255, 255,	/* white */
+	255, 255, 0,	/* yellow */
+	0, 255, 255,	/* cyan */
+	0, 255, 0,		/* green */
+	255, 0, 255,	/* magenta */
+	255, 0, 0,		/* red */
+	0, 0, 255,		/* blue */
+	0, 0, 0			/* black */
 };
 
 static unsigned short arcadia_colortable[1][2] = {
@@ -257,15 +259,19 @@ static int device_load_arcadia_cart(mess_image *image, mame_file *file)
                 memmove(rom + 0x4000, rom + 0x3000, size - 0x2000);
 
 #if 1
-	// golf cartridge support
-	// 4kbyte at 0x0000
-	// 2kbyte at 0x4000
+	/*
+	 * golf cartridge support
+	 * 4kbyte at 0x0000
+	 * 2kbyte at 0x4000
+	 */
         if (size<=0x2000) memcpy (rom+0x4000, rom+0x2000, 0x1000);
 #else
-	/* this is a testpatch for the golf cartridge
-	   so it could be burned in a arcadia 2001 cartridge
-	   activate it and use debugger to save patched version */
-	// not enough yet (some pointers stored as data?)
+	/*
+	 * this is a testpatch for the golf cartridge
+	 * so it could be burned in a arcadia 2001 cartridge
+	 * activate it and use debugger to save patched version
+	 */
+	/* not enough yet (some pointers stored as data?) */
 	struct { UINT16 address; UINT8 old; UINT8 neu; }
 	patch[]= {
 		{ 0x0077,0x40,0x20 },
@@ -303,14 +309,14 @@ static void arcadia_cartslot_getinfo(const device_class *devclass, UINT32 state,
 	/* cartslot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 		case DEVINFO_INT_MUST_BE_LOADED:				info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_arcadia_cart; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "bin"); break;
 
 		default:										cartslot_device_getinfo(devclass, state, info); break;
@@ -321,12 +327,6 @@ SYSTEM_CONFIG_START(arcadia)
 	CONFIG_DEVICE(arcadia_cartslot_getinfo)
 SYSTEM_CONFIG_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 static void init_arcadia(void)
 {
 	int i;
@@ -334,15 +334,19 @@ static void init_arcadia(void)
 	for (i=0; i<256; i++) gfx[i]=i;
 }
 
-/*    YEAR	NAME		PARENT		COMPAT	MACHINE   INPUT     INIT		COMPANY		FULLNAME */
-// marketed from several firms/names
+/* YEAR	NAME		PARENT		COMPAT	MACHINE   INPUT     INIT		COMPANY		FULLNAME */
+/* marketed from several firms/names */
 
 CONS(1982,	arcadia,	0,			0,		arcadia,  arcadia,  arcadia,	arcadia,	"Emerson",		"Arcadia 2001", GAME_IMPERFECT_SOUND )
-// schmid tvg 2000 (developer? PAL)
+/* schmid tvg 2000 (developer? PAL) */
 
-// different cartridge connector
-// hanimex mpt 03 model
+/*
+ * different cartridge connector
+ * hanimex mpt 03 model
+ */
 
-// different cartridge connector (same size as mpt03, but different pinout!)
-// 16 keys instead of 12
+/*
+ * different cartridge connector (same size as mpt03, but different pinout!)
+ * 16 keys instead of 12
+ */
 CONS(198?, vcg,		arcadia,	0,		arcadia,  vcg,		arcadia,	arcadia,	"Palladium",		"VIDEO - COMPUTER - GAME", GAME_IMPERFECT_SOUND )

@@ -1,141 +1,126 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-                            -= Seta Hardware =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-
-Note:   if MAME_DEBUG is defined, pressing Z with:
-
-        Q           shows layer 0
-        W           shows layer 1
-        A           shows the sprites
-
-        Keys can be used together!
-
-
-                        [ 0, 1 Or 2 Scrolling Layers ]
-
-    Each layer consists of 2 tilemaps: only one can be displayed at a
-    given time (the games usually flip continuously between the two).
-    The two tilemaps share the same scrolling registers.
-
-        Layer Size:             1024 x 512
-        Tiles:                  16x16x4 (16x16x6 in some games)
-        Tile Format:
-
-            Offset + 0x0000:
-                            f--- ---- ---- ----     Flip X
-                            -e-- ---- ---- ----     Flip Y
-                            --dc ba98 7654 3210     Code
-
-            Offset + 0x1000:
-
-                            fedc ba98 765- ----     -
-                            ---- ---- ---4 3210     Color
-
-            The other tilemap for this layer (always?) starts at
-            Offset + 0x2000.
-
-
-                            [ 1024 Sprites ]
-
-    Sprites are 16x16x4. They are just like those in "The Newzealand Story",
-    "Revenge of DOH" etc (tnzs.c). Obviously they're hooked to a 16 bit
-    CPU here, so they're mapped a bit differently in memory. Additionally,
-    there are two banks of sprites. The game can flip between the two to
-    do double buffering, writing to a bit of a control register(see below)
-
-
-        Spriteram16_2 + 0x000.w
-
-                        f--- ---- ---- ----     Flip X
-                        -e-- ---- ---- ----     Flip Y
-                        --dc ba-- ---- ----     -
-                        ---- --98 7654 3210     Code (Lower bits)
-
-        Spriteram16_2 + 0x400.w
-
-                        fedc b--- ---- ----     Color
-                        ---- -a9- ---- ----     Code (Upper Bits)
-                        ---- ---8 7654 3210     X
-
-        Spriteram16   + 0x000.w
-
-                        fedc ba98 ---- ----     -
-                        ---- ---- 7654 3210     Y
-
-
-
-                            [ Floating Tilemap ]
-
-    There's a floating tilemap made of vertical colums composed of 2x16
-    "sprites". Each 32 consecutive "sprites" define a column.
-
-    For column I:
-
-        Spriteram16_2 + 0x800 + 0x40 * I:
-
-                        f--- ---- ---- ----     Flip X
-                        -e-- ---- ---- ----     Flip Y
-                        --dc b--- ---- ----     -
-                        ---- --98 7654 3210     Code (Lower bits)
-
-        Spriteram16_2 + 0xc00 + 0x40 * I:
-
-                        fedc b--- ---- ----     Color
-                        ---- -a9- ---- ----     Code (Upper Bits)
-                        ---- ---8 7654 3210     -
-
-    Each column has a variable horizontal position and a vertical scrolling
-    value (see also the Sprite Control Registers). For column I:
-
-
-        Spriteram16   + 0x400 + 0x20 * I:
-
-                        fedc ba98 ---- ----     -
-                        ---- ---- 7654 3210     Y
-
-        Spriteram16   + 0x408 + 0x20 * I:
-
-                        fedc ba98 ---- ----     -
-                        ---- ---- 7654 3210     Low Bits Of X
-
-
-
-                        [ Sprites Control Registers ]
-
-
-        Spriteram16   + 0x601.b
-
-                        7--- ----       0
-                        -6-- ----       Flip Screen
-                        --5- ----       0
-                        ---4 ----       1 (Sprite Enable?)
-                        ---- 3210       ???
-
-        Spriteram16   + 0x603.b
-
-                        7--- ----       0
-                        -6-- ----       Sprite Bank
-                        --5- ----       0 = Sprite Buffering (blandia,msgundam,qzkklogy)
-                        ---4 ----       0
-                        ---- 3210       Columns To Draw (1 is the special value for 16)
-
-        Spriteram16   + 0x605.b
-
-                        7654 3210       High Bit Of X For Columns 7-0
-
-        Spriteram16   + 0x607.b
-
-                        7654 3210       High Bit Of X For Columns f-8
-
-
-
-
-***************************************************************************/
+/*
+ *                             -= Seta Hardware =-
+ *
+ *                     driver by   Luca Elia (l.elia@tin.it)
+ *
+ * Note:   if MAME_DEBUG is defined, pressing Z with:
+ *
+ *         Q           shows layer 0
+ *         W           shows layer 1
+ *         A           shows the sprites
+ *
+ *         Keys can be used together!
+ *
+ *                         [ 0, 1 Or 2 Scrolling Layers ]
+ *
+ *     Each layer consists of 2 tilemaps: only one can be displayed at a
+ *     given time (the games usually flip continuously between the two).
+ *     The two tilemaps share the same scrolling registers.
+ *
+ *         Layer Size:             1024 x 512
+ *         Tiles:                  16x16x4 (16x16x6 in some games)
+ *         Tile Format:
+ *
+ *             Offset + 0x0000:
+ *                             f--- ---- ---- ----     Flip X
+ *                             -e-- ---- ---- ----     Flip Y
+ *                             --dc ba98 7654 3210     Code
+ *
+ *             Offset + 0x1000:
+ *
+ *                             fedc ba98 765- ----     -
+ *                             ---- ---- ---4 3210     Color
+ *
+ *             The other tilemap for this layer (always?) starts at
+ *             Offset + 0x2000.
+ *
+ *                             [ 1024 Sprites ]
+ *
+ *     Sprites are 16x16x4. They are just like those in "The Newzealand Story",
+ *     "Revenge of DOH" etc (tnzs.c). Obviously they're hooked to a 16 bit
+ *     CPU here, so they're mapped a bit differently in memory. Additionally,
+ *     there are two banks of sprites. The game can flip between the two to
+ *     do double buffering, writing to a bit of a control register(see below)
+ *
+ *         Spriteram16_2 + 0x000.w
+ *
+ *                         f--- ---- ---- ----     Flip X
+ *                         -e-- ---- ---- ----     Flip Y
+ *                         --dc ba-- ---- ----     -
+ *                         ---- --98 7654 3210     Code (Lower bits)
+ *
+ *         Spriteram16_2 + 0x400.w
+ *
+ *                         fedc b--- ---- ----     Color
+ *                         ---- -a9- ---- ----     Code (Upper Bits)
+ *                         ---- ---8 7654 3210     X
+ *
+ *         Spriteram16   + 0x000.w
+ *
+ *                         fedc ba98 ---- ----     -
+ *                         ---- ---- 7654 3210     Y
+ *
+ *                             [ Floating Tilemap ]
+ *
+ *     There's a floating tilemap made of vertical colums composed of 2x16
+ *     "sprites". Each 32 consecutive "sprites" define a column.
+ *
+ *     For column I:
+ *
+ *         Spriteram16_2 + 0x800 + 0x40 * I:
+ *
+ *                         f--- ---- ---- ----     Flip X
+ *                         -e-- ---- ---- ----     Flip Y
+ *                         --dc b--- ---- ----     -
+ *                         ---- --98 7654 3210     Code (Lower bits)
+ *
+ *         Spriteram16_2 + 0xc00 + 0x40 * I:
+ *
+ *                         fedc b--- ---- ----     Color
+ *                         ---- -a9- ---- ----     Code (Upper Bits)
+ *                         ---- ---8 7654 3210     -
+ *
+ *     Each column has a variable horizontal position and a vertical scrolling
+ *     value (see also the Sprite Control Registers). For column I:
+ *
+ *         Spriteram16   + 0x400 + 0x20 * I:
+ *
+ *                         fedc ba98 ---- ----     -
+ *                         ---- ---- 7654 3210     Y
+ *
+ *         Spriteram16   + 0x408 + 0x20 * I:
+ *
+ *                         fedc ba98 ---- ----     -
+ *                         ---- ---- 7654 3210     Low Bits Of X
+ *
+ *                         [ Sprites Control Registers ]
+ *
+ *         Spriteram16   + 0x601.b
+ *
+ *                         7--- ----       0
+ *                         -6-- ----       Flip Screen
+ *                         --5- ----       0
+ *                         ---4 ----       1 (Sprite Enable?)
+ *                         ---- 3210       ???
+ *
+ *         Spriteram16   + 0x603.b
+ *
+ *                         7--- ----       0
+ *                         -6-- ----       Sprite Bank
+ *                         --5- ----       0 = Sprite Buffering (blandia,msgundam,qzkklogy)
+ *                         ---4 ----       0
+ *                         ---- 3210       Columns To Draw (1 is the special value for 16)
+ *
+ *         Spriteram16   + 0x605.b
+ *
+ *                         7654 3210       High Bit Of X For Columns 7-0
+ *
+ *         Spriteram16   + 0x607.b
+ *
+ *                         7654 3210       High Bit Of X For Columns f-8
+ */
 
 #include "driver.h"
 #include "sound/x1_010.h"
@@ -143,8 +128,8 @@ Note:   if MAME_DEBUG is defined, pressing Z with:
 
 /* Variables only used here */
 
-static tilemap *tilemap_0, *tilemap_1;	// Layer 0
-static tilemap *tilemap_2, *tilemap_3;	// Layer 1
+static tilemap *tilemap_0, *tilemap_1;	/* Layer 0 */
+static tilemap *tilemap_2, *tilemap_3;	/* Layer 1 */
 static int tilemaps_flip;
 
 /* Variables used elsewhere */
@@ -155,7 +140,7 @@ UINT16 *seta_vram_0, *seta_vctrl_0;
 UINT16 *seta_vram_2, *seta_vram_3, *seta_vctrl_2;
 UINT16 *seta_vregs;
 
-UINT16 *seta_workram; // Used for zombraid crosshair hack
+UINT16 *seta_workram; /* Used for zombraid crosshair hack */
 
 static int twineagl_tilebank[4];
 static int	seta_samples_bank;
@@ -172,52 +157,52 @@ struct x_offset
 static struct x_offset game_offsets[] =
 {
 	/* only sprites */
-	{ "tndrcade", { -1,  0 } },				// correct (wall at beginning of game)
-	{ "tndrcadej", { -1,  0 } },				// correct (wall at beginning of game)
-	{ "wits",     {  0,  0 } },				// unknown
-	{ "thunderl", {  0,  0 } },				// unknown
-	{ "wiggie",   {  0,  0 } },				// some problems but they seem y co-ordinate related?
-	{ "blockcar", {  0,  0 } },				// unknown
-	{ "umanclub", {  0,  0 } },				// unknown
-	{ "atehate",  {  0,  0 } },				// correct (test grid)
-	{ "kiwame",   {  0,-16 } },				// correct (test grid)
-	{ "krzybowl", {  0,  0 } },				// correct (test grid)
+	{ "tndrcade", { -1,  0 } },				/* correct (wall at beginning of game) */
+	{ "tndrcadej", { -1,  0 } },				/* correct (wall at beginning of game) */
+	{ "wits",     {  0,  0 } },				/* unknown */
+	{ "thunderl", {  0,  0 } },				/* unknown */
+	{ "wiggie",   {  0,  0 } },				/* some problems but they seem y co-ordinate related? */
+	{ "blockcar", {  0,  0 } },				/* unknown */
+	{ "umanclub", {  0,  0 } },				/* unknown */
+	{ "atehate",  {  0,  0 } },				/* correct (test grid) */
+	{ "kiwame",   {  0,-16 } },				/* correct (test grid) */
+	{ "krzybowl", {  0,  0 } },				/* correct (test grid) */
 
 	/* 1 layer */
-	{ "twineagl", {  0,  0 }, {  0, -3 } },	// unknown
-	{ "downtown", {  1,  0 }, { -1,  0 } },	// sprites correct (test grid), tilemap unknown but at least -1 non-flipped to fix glitches later in the game
-	{ "usclssic", {  1,  2 }, {  0, -1 } },	// correct (test grid and bg)
-	{ "calibr50", { -1,  2 }, { -3, -2 } },	// correct (test grid and roof in animation at beginning of game)
-	{ "arbalest", {  0,  1 }, { -2, -1 } },	// correct (test grid and landing pad at beginning of game)
-	{ "metafox",  {  0,  0 }, { 16,-19 } },	// sprites unknown, tilemap correct (test grid)
-	{ "drgnunit", {  2,  2 }, { -2, -2 } },	// correct (test grid and I/O test)
-	{ "stg",      {  0,  0 }, { -2, -2 } },	// sprites correct? (panel), tilemap correct (test grid)
-	{ "qzkklogy", {  1,  1 }, { -1, -1 } },	// correct (timer, test grid)
-	{ "qzkklgy2", {  0,  0 }, { -1, -3 } },	// sprites unknown, tilemaps correct (test grid)
+	{ "twineagl", {  0,  0 }, {  0, -3 } },	/* unknown */
+	{ "downtown", {  1,  0 }, { -1,  0 } },	/* sprites correct (test grid), tilemap unknown but at least -1 non-flipped to fix glitches later in the game */
+	{ "usclssic", {  1,  2 }, {  0, -1 } },	/* correct (test grid and bg) */
+	{ "calibr50", { -1,  2 }, { -3, -2 } },	/* correct (test grid and roof in animation at beginning of game) */
+	{ "arbalest", {  0,  1 }, { -2, -1 } },	/* correct (test grid and landing pad at beginning of game) */
+	{ "metafox",  {  0,  0 }, { 16,-19 } },	/* sprites unknown, tilemap correct (test grid) */
+	{ "drgnunit", {  2,  2 }, { -2, -2 } },	/* correct (test grid and I/O test) */
+	{ "stg",      {  0,  0 }, { -2, -2 } },	/* sprites correct? (panel), tilemap correct (test grid) */
+	{ "qzkklogy", {  1,  1 }, { -1, -1 } },	/* correct (timer, test grid) */
+	{ "qzkklgy2", {  0,  0 }, { -1, -3 } },	/* sprites unknown, tilemaps correct (test grid) */
 
 	/* 2 layers */
-	{ "rezon",    {  0,  0 }, { -2, -2 } },	// correct (test grid)
-	{ "rezono",   {  0,  0 }, { -2, -2 } },	// correct (test grid)
-	{ "blandia",  {  0,  8 }, { -2,  6 } },	// correct (test grid, startup bg)
-	{ "blandiap", {  0,  8 }, { -2,  6 } },	// correct (test grid, startup bg)
-	{ "zingzip",  {  0,  0 }, { -1, -2 } },	// sprites unknown, tilemaps correct (test grid)
-	{ "eightfrc", {  3,  4 }, {  0,  0 } },	// unknown
-	{ "daioh",    {  1,  1 }, { -1, -1 } },	// correct? (launch window and test grid are right, but planet is wrong)
-	{ "daioha",   {  1,  1 }, { -1, -1 } },	// correct? (launch window and test grid are right, but planet is wrong)
-	{ "msgundam", {  0,  0 }, { -2, -2 } },	// correct (test grid, banpresto logo)
-	{ "msgundam1", {  0,  0 }, { -2, -2 } },	// correct (test grid, banpresto logo)
-	{ "oisipuzl", {  0,  0 }, { -1, -1 } },	// correct (test mode) flip screen not supported?
-	{ "triplfun", {  0,  0 }, { -1, -1 } },	// correct (test mode) flip screen not supported?
-	{ "wrofaero", {  0,  0 }, {  0,  0 } },	// unknown
-	{ "jjsquawk", {  1,  1 }, { -1, -1 } },	// correct (test mode)
-	{ "kamenrid", {  0,  0 }, { -2, -2 } },	// correct (map, banpresto logo)
-	{ "extdwnhl", {  0,  0 }, { -2, -2 } },	// correct (test grid, background images)
-	{ "sokonuke", {  0,  0 }, { -2, -2 } },	// correct (game selection, test grid)
-	{ "gundhara", {  0,  0 }, {  0,  0 } },	// unknown, flip screen not supported?
-	{ "zombraid", {  0,  0 }, { -2, -2 } },	// correct for normal, flip screen not working yet
-	{ "madshark", {  0,  0 }, {  0,  0 } },	// unknown (wrong when flipped, but along y)
-	{ "utoukond", {  0,  0 }, { -2,  0 } }, // unknown (wrong when flipped, but along y)
-	{ "crazyfgt", {  0,  0 }, { -2,  0 } }, // wrong (empty background column in title screen, but aligned sprites in screen select)
+	{ "rezon",    {  0,  0 }, { -2, -2 } },	/* correct (test grid) */
+	{ "rezono",   {  0,  0 }, { -2, -2 } },	/* correct (test grid) */
+	{ "blandia",  {  0,  8 }, { -2,  6 } },	/* correct (test grid, startup bg) */
+	{ "blandiap", {  0,  8 }, { -2,  6 } },	/* correct (test grid, startup bg) */
+	{ "zingzip",  {  0,  0 }, { -1, -2 } },	/* sprites unknown, tilemaps correct (test grid) */
+	{ "eightfrc", {  3,  4 }, {  0,  0 } },	/* unknown */
+	{ "daioh",    {  1,  1 }, { -1, -1 } },	/* correct? (launch window and test grid are right, but planet is wrong) */
+	{ "daioha",   {  1,  1 }, { -1, -1 } },	/* correct? (launch window and test grid are right, but planet is wrong) */
+	{ "msgundam", {  0,  0 }, { -2, -2 } },	/* correct (test grid, banpresto logo) */
+	{ "msgundam1", {  0,  0 }, { -2, -2 } },	/* correct (test grid, banpresto logo) */
+	{ "oisipuzl", {  0,  0 }, { -1, -1 } },	/* correct (test mode) flip screen not supported? */
+	{ "triplfun", {  0,  0 }, { -1, -1 } },	/* correct (test mode) flip screen not supported? */
+	{ "wrofaero", {  0,  0 }, {  0,  0 } },	/* unknown */
+	{ "jjsquawk", {  1,  1 }, { -1, -1 } },	/* correct (test mode) */
+	{ "kamenrid", {  0,  0 }, { -2, -2 } },	/* correct (map, banpresto logo) */
+	{ "extdwnhl", {  0,  0 }, { -2, -2 } },	/* correct (test grid, background images) */
+	{ "sokonuke", {  0,  0 }, { -2, -2 } },	/* correct (game selection, test grid) */
+	{ "gundhara", {  0,  0 }, {  0,  0 } },	/* unknown, flip screen not supported? */
+	{ "zombraid", {  0,  0 }, { -2, -2 } },	/* correct for normal, flip screen not working yet */
+	{ "madshark", {  0,  0 }, {  0,  0 } },	/* unknown (wrong when flipped, but along y) */
+	{ "utoukond", {  0,  0 }, { -2,  0 } }, /* unknown (wrong when flipped, but along y) */
+	{ "crazyfgt", {  0,  0 }, { -2,  0 } }, /* wrong (empty background column in title screen, but aligned sprites in screen select) */
 	{ NULL }
 };
 
@@ -232,14 +217,16 @@ WRITE16_HANDLER( seta_vregs_w )
 	{
 		case 0/2:
 
-/*      fedc ba98 76-- ----
-        ---- ---- --5- ----     Sound Enable
-        ---- ---- ---4 ----     toggled in IRQ1 by many games, irq acknowledge?
-                                [original comment for the above: ?? 1 in oisipuzl, sokonuke (layers related)]
-        ---- ---- ---- 3---     Coin #1 Lock Out
-        ---- ---- ---- -2--     Coin #0 Lock Out
-        ---- ---- ---- --1-     Coin #1 Counter
-        ---- ---- ---- ---0     Coin #0 Counter     */
+/*
+ * fedc ba98 76-- ----
+ * ---- ---- --5- ----     Sound Enable
+ * ---- ---- ---4 ----     toggled in IRQ1 by many games, irq acknowledge?
+ *                         [original comment for the above: ?? 1 in oisipuzl, sokonuke (layers related)]
+ * ---- ---- ---- 3---     Coin #1 Lock Out
+ * ---- ---- ---- -2--     Coin #0 Lock Out
+ * ---- ---- ---- --1-     Coin #1 Counter
+ * ---- ---- ---- ---0     Coin #0 Counter
+ */
 			if (ACCESSING_LSB)
 			{
 				seta_coin_lockout_w (data & 0x0f);
@@ -255,14 +242,15 @@ WRITE16_HANDLER( seta_vregs_w )
 			{
 				int new_bank;
 
-				/* Partly handled in vh_screenrefresh:
-
-                        fedc ba98 76-- ----
-                        ---- ---- --54 3---     Samples Bank (in blandia, eightfrc, zombraid)
-                        ---- ---- ---- -2--
-                        ---- ---- ---- --1-     Sprites Above Frontmost Layer
-                        ---- ---- ---- ---0     Layer 0 Above Layer 1
-                */
+				/*
+				 * Partly handled in vh_screenrefresh:
+				 *
+				 *      fedc ba98 76-- ----
+				 *      ---- ---- --54 3---     Samples Bank (in blandia, eightfrc, zombraid)
+				 *      ---- ---- ---- -2--
+				 *      ---- ---- ---- --1-     Sprites Above Frontmost Layer
+				 *      ---- ---- ---- ---0     Layer 0 Above Layer 1
+				 */
 
 				new_bank = (data >> 3) & 0x7;
 
@@ -299,7 +287,7 @@ WRITE16_HANDLER( seta_vregs_w )
 			break;
 
 
-		case 4/2:	// ?
+		case 4/2:	/* ? */
 			break;
 	}
 }
@@ -307,35 +295,31 @@ WRITE16_HANDLER( seta_vregs_w )
 
 
 
-/***************************************************************************
-
-                        Callbacks for the TileMap code
-
-                              [ Tiles Format ]
-
-Offset + 0x0000:
-                    f--- ---- ---- ----     Flip X
-                    -e-- ---- ---- ----     Flip Y
-                    --dc ba98 7654 3210     Code
-
-Offset + 0x1000:
-
-                    fedc ba98 765- ----     -
-                    ---- ---- ---4 3210     Color
-
-
-                      [ TileMaps Control Registers]
-
-Offset + 0x0:                               Scroll X
-Offset + 0x2:                               Scroll Y
-Offset + 0x4:
-                    fedc ba98 7654 3210     -
-                    ---- ---- ---- 3---     Tilemap Select (There Are 2 Tilemaps Per Layer)
-                    ---- ---- ---- -21-     0 (1 only in eightfrc, when flip is on!)
-                    ---- ---- ---- ---0     ?
-
-***************************************************************************/
-
+/**
+ *                         Callbacks for the TileMap code
+ *
+ *                               [ Tiles Format ]
+ *
+ * Offset + 0x0000:
+ *                     f--- ---- ---- ----     Flip X
+ *                     -e-- ---- ---- ----     Flip Y
+ *                     --dc ba98 7654 3210     Code
+ *
+ * Offset + 0x1000:
+ *
+ *                     fedc ba98 765- ----     -
+ *                     ---- ---- ---4 3210     Color
+ *
+ *                       [ TileMaps Control Registers]
+ *
+ * Offset + 0x0:                               Scroll X
+ * Offset + 0x2:                               Scroll Y
+ * Offset + 0x4:
+ *                     fedc ba98 7654 3210     -
+ *                     ---- ---- ---- 3---     Tilemap Select (There Are 2 Tilemaps Per Layer)
+ *                     ---- ---- ---- -21-     0 (1 only in eightfrc, when flip is on!)
+ *                     ---- ---- ---- ---0     ?
+ */
 INLINE void twineagl_tile_info( int tile_index, UINT16 *vram )
 {
 	UINT16 code =	vram[ tile_index ];
@@ -410,11 +394,15 @@ static void find_offsets(void)
 		global_offsets++;
 }
 
-/* 2 layers */
+/**
+ * 2 layers
+ */
 VIDEO_START( seta_2_layers )
 {
-	/* Each layer consists of 2 tilemaps: only one can be displayed
-       at any given time */
+	/*
+	 * Each layer consists of 2 tilemaps: only one can be displayed
+	 * at any given time
+	 */
 
 	/* layer 0 */
 	tilemap_0 = tilemap_create(	get_tile_info_0, tilemap_scan_rows,
@@ -441,7 +429,7 @@ VIDEO_START( seta_2_layers )
 		tilemap_set_transparent_pen(tilemap_3,0);
 
 		find_offsets();
-		seta_samples_bank = -1;	// set the samples bank to an out of range value at start-up
+		seta_samples_bank = -1;	/* set the samples bank to an out of range value at start-up */
 
 		return 0;
 	}
@@ -449,11 +437,15 @@ VIDEO_START( seta_2_layers )
 }
 
 
-/* 1 layer */
+/**
+ * 1 layer
+ */
 VIDEO_START( seta_1_layer )
 {
-	/* Each layer consists of 2 tilemaps: only one can be displayed
-       at any given time */
+	/*
+	 * Each layer consists of 2 tilemaps: only one can be displayed
+	 * at any given time
+	 */
 
 	/* layer 0 */
 	tilemap_0 = tilemap_create(	get_tile_info_0, tilemap_scan_rows,
@@ -475,7 +467,7 @@ VIDEO_START( seta_1_layer )
 		tilemap_set_transparent_pen(tilemap_1,0);
 
 		find_offsets();
-		seta_samples_bank = -1;	// set the samples bank to an out of range value at start-up
+		seta_samples_bank = -1;	/* set the samples bank to an out of range value at start-up */
 
 		return 0;
 	}
@@ -484,8 +476,10 @@ VIDEO_START( seta_1_layer )
 
 VIDEO_START( twineagl_1_layer )
 {
-	/* Each layer consists of 2 tilemaps: only one can be displayed
-       at any given time */
+	/*
+	 * Each layer consists of 2 tilemaps: only one can be displayed
+	 * at any given time
+	 */
 
 	/* layer 0 */
 	tilemap_0 = tilemap_create(	twineagl_get_tile_info_0, tilemap_scan_rows,
@@ -507,7 +501,7 @@ VIDEO_START( twineagl_1_layer )
 		tilemap_set_transparent_pen(tilemap_1,0);
 
 		find_offsets();
-		seta_samples_bank = -1;	// set the samples bank to an out of range value at start-up
+		seta_samples_bank = -1;	/* set the samples bank to an out of range value at start-up */
 
 		return 0;
 	}
@@ -515,7 +509,9 @@ VIDEO_START( twineagl_1_layer )
 }
 
 
-/* NO layers, only sprites */
+/**
+ * NO layers, only sprites
+ */
 VIDEO_START( seta_no_layers )
 {
 	tilemap_0 = 0;
@@ -523,7 +519,7 @@ VIDEO_START( seta_no_layers )
 	tilemap_2 = 0;
 	tilemap_3 = 0;
 	find_offsets();
-	seta_samples_bank = -1;	// set the samples bank to an out of range value at start-up
+	seta_samples_bank = -1;	/* set the samples bank to an out of range value at start-up */
 	return 0;
 }
 
@@ -536,22 +532,15 @@ VIDEO_START( oisipuzl_2_layers )
 }
 
 
-/***************************************************************************
 
-
-                            Palette Init Functions
-
-
-***************************************************************************/
-
-
-/* 2 layers, 6 bit deep. The color codes have a 16 color granularity.
-
-   One layer repeats every 16 colors to fill the 64 colors for the 6bpp gfx
-
-   The other uses the first 64 colors of the palette regardless of
-   the color code!
-*/
+/**
+ * 2 layers, 6 bit deep. The color codes have a 16 color granularity.
+ *
+ * One layer repeats every 16 colors to fill the 64 colors for the 6bpp gfx
+ *
+ * The other uses the first 64 colors of the palette regardless of
+ * the color code!
+ */
 PALETTE_INIT( blandia )
 {
 	int color, pen;
@@ -565,8 +554,10 @@ PALETTE_INIT( blandia )
 
 
 
-/* layers have 6 bits per pixel, but the color code has a 16 colors granularity,
-   even if the low 2 bits are ignored (so there are only 4 different palettes) */
+/**
+ * Layers have 6 bits per pixel, but the color code has a 16 colors granularity,
+ * even if the low 2 bits are ignored (so there are only 4 different palettes)
+ */
 PALETTE_INIT( gundhara )
 {
 	int color, pen;
@@ -580,7 +571,9 @@ PALETTE_INIT( gundhara )
 
 
 
-/* layers have 6 bits per pixel, but the color code has a 16 colors granularity */
+/**
+ * Layers have 6 bits per pixel, but the color code has a 16 colors granularity
+ */
 PALETTE_INIT( jjsquawk )
 {
 	int color, pen;
@@ -593,7 +586,9 @@ PALETTE_INIT( jjsquawk )
 }
 
 
-/* layer 0 is 6 bit per pixel, but the color code has a 16 colors granularity */
+/**
+ * Layer 0 is 6 bit per pixel, but the color code has a 16 colors granularity
+ */
 PALETTE_INIT( zingzip )
 {
 	int color, pen;
@@ -640,14 +635,6 @@ PALETTE_INIT( usclssic )
 
 
 
-/***************************************************************************
-
-
-                                Sprites Drawing
-
-
-***************************************************************************/
-
 
 static void seta_draw_sprites_map(mame_bitmap *bitmap,const rectangle *cliprect)
 {
@@ -673,8 +660,8 @@ static void seta_draw_sprites_map(mame_bitmap *bitmap,const rectangle *cliprect)
 	int col0;		/* Kludge, needed for krzybowl and kiwame */
 	switch (ctrl & 0x0f)
 	{
-		case 0x01:	col0	=	0x4;	break;	// krzybowl
-		case 0x06:	col0	=	0x8;	break;	// kiwame
+		case 0x01:	col0	=	0x4;	break;	/* krzybowl */
+		case 0x06:	col0	=	0x8;	break;	/* kiwame */
 
 		default:	col0	=	0x0;
 	}
@@ -682,16 +669,19 @@ static void seta_draw_sprites_map(mame_bitmap *bitmap,const rectangle *cliprect)
 	xoffs = 0;
 	yoffs = flip ? 1 : -1;
 
-	/* Number of columns to draw - the value 1 seems special, meaning:
-       draw every column */
+	/*
+	 * Number of columns to draw - the value 1 seems special, meaning:
+	 * draw every column
+	 */
 	if (numcol == 1)
 		numcol = 16;
 
 
-	/* The first column is the frontmost, see twineagl test mode
-        BM 071204 - first column frontmost breaks superman.
-    */
-//  for ( col = numcol - 1 ; col >= 0; col -- )
+	/*
+	 * The first column is the frontmost, see twineagl test mode
+	 *  BM 071204 - first column frontmost breaks superman.
+	 */
+/* for ( col = numcol - 1 ; col >= 0; col -- ) */
 	for ( col = 0 ; col < numcol; col ++ )
 	{
 		int x	=	spriteram16[(col * 0x20 + 0x08 + 0x400)/2] & 0xff;
@@ -709,20 +699,20 @@ static void seta_draw_sprites_map(mame_bitmap *bitmap,const rectangle *cliprect)
 			int bank	=	(color & 0x0600) >> 9;
 
 /*
-twineagl:   010 02d 0f 10   (ship)
-tndrcade:   058 02d 07 18   (start of game - yes, flip on!)
-arbalest:   018 02d 0f 10   (logo)
-metafox :   018 021 0f f0   (bomb)
-zingzip :   010 02c 00 0f   (bomb)
-wrofaero:   010 021 00 ff   (test mode)
-thunderl:   010 06c 00 ff   (always?)
-krzybowl:   011 028 c0 ff   (game)
-kiwame  :   016 021 7f 00   (logo)
-oisipuzl:   059 020 00 00   (game - yes, flip on!)
-
-superman:   010 021 07 38   (game)
-twineagl:   000 027 00 0f   (test mode)
-*/
+ * twineagl:   010 02d 0f 10   (ship)
+ * tndrcade:   058 02d 07 18   (start of game - yes, flip on!)
+ * arbalest:   018 02d 0f 10   (logo)
+ * metafox :   018 021 0f f0   (bomb)
+ * zingzip :   010 02c 00 0f   (bomb)
+ * wrofaero:   010 021 00 ff   (test mode)
+ * thunderl:   010 06c 00 ff   (always?)
+ * krzybowl:   011 028 c0 ff   (game)
+ * kiwame  :   016 021 7f 00   (logo)
+ * oisipuzl:   059 020 00 00   (game - yes, flip on!)
+ *
+ * superman:   010 021 07 38   (game)
+ * twineagl:   000 027 00 0f   (test mode)
+ */
 
 			int sx		=	  x + xoffs  + (offs & 1) * 16;
 			int sy		=	-(y + yoffs) + (offs / 2) * 16;
@@ -815,14 +805,6 @@ static void seta_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 
 
 
-/***************************************************************************
-
-
-                                Screen Drawing
-
-
-***************************************************************************/
-
 static void zombraid_drawcrosshairs( mame_bitmap *bitmap, const rectangle *cliprect )
 {
 	int p1_x = seta_workram[0xC4AA/2];
@@ -835,7 +817,9 @@ static void zombraid_drawcrosshairs( mame_bitmap *bitmap, const rectangle *clipr
 }
 
 
-/* For games without tilemaps */
+/**
+ * For games without tilemaps
+ */
 VIDEO_UPDATE( seta_no_layers )
 {
 	fillbitmap(bitmap,Machine->pens[0x1f0],cliprect);
@@ -843,7 +827,9 @@ VIDEO_UPDATE( seta_no_layers )
 }
 
 
-/* For games with 1 or 2 tilemaps */
+/**
+ * For games with 1 or 2 tilemaps
+ */
 VIDEO_UPDATE( seta )
 {
 	int layers_ctrl = -1;
@@ -868,11 +854,13 @@ VIDEO_UPDATE( seta )
 
 	/* the hardware wants different scroll values when flipped */
 
-	/*  bg x scroll      flip
-        metafox     0000 025d = 0, $400-$1a3 = $400 - $190 - $13
-        eightfrc    ffe8 0272
-                    fff0 0260 = -$10, $400-$190 -$10
-                    ffe8 0272 = -$18, $400-$190 -$18 + $1a      */
+	/*
+	 * bg x scroll      flip
+	 * metafox     0000 025d = 0, $400-$1a3 = $400 - $190 - $13
+	 * eightfrc    ffe8 0272
+	 *             fff0 0260 = -$10, $400-$190 -$10
+	 *             ffe8 0272 = -$18, $400-$190 -$18 + $1a
+	 */
 
 	x_0 += 0x10 - global_offsets->tilemap_offs[flip ? 1 : 0];
 	y_0 -= (256 - vis_dimy)/2;
@@ -928,7 +916,7 @@ if (code_pressed(KEYCODE_Z))
 
 	fillbitmap(bitmap,Machine->pens[0],cliprect);
 
-	if (order & 1)	// swap the layers?
+	if (order & 1)	/* swap the layers? */
 	{
 		if (tilemap_2)
 		{
@@ -936,7 +924,7 @@ if (code_pressed(KEYCODE_Z))
 			if (layers_ctrl & 2)	tilemap_draw(bitmap,cliprect, tilemap_3, TILEMAP_IGNORE_TRANSPARENCY, 0);
 		}
 
-		if (order & 2)	// layer-sprite priority?
+		if (order & 2)	/* layer-sprite priority? */
 		{
 			if (layers_ctrl & 8)	seta_draw_sprites(bitmap,cliprect);
 			if (layers_ctrl & 1)	tilemap_draw(bitmap,cliprect, tilemap_0,  0, 0);
@@ -954,7 +942,7 @@ if (code_pressed(KEYCODE_Z))
 		if (layers_ctrl & 1)	tilemap_draw(bitmap,cliprect, tilemap_0,  TILEMAP_IGNORE_TRANSPARENCY, 0);
 		if (layers_ctrl & 1)	tilemap_draw(bitmap,cliprect, tilemap_1,  TILEMAP_IGNORE_TRANSPARENCY, 0);
 
-		if (order & 2)	// layer-sprite priority?
+		if (order & 2)	/* layer-sprite priority? */
 		{
 			if (layers_ctrl & 8)	seta_draw_sprites(bitmap,cliprect);
 

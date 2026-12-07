@@ -1,8 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Raphael Nabet
 /*
-	990_tap.h: include file for 990_tap.c
-*/
+ * Include file for 990_tap.c
+ */
 
 DEVICE_INIT( ti990_tape );
 DEVICE_LOAD( ti990_tape );

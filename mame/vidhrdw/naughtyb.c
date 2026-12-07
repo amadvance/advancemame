@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Brad Oliver,Sal and John Bugliarisi,Paul Priest
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 #include "res_net.h"
@@ -25,7 +21,7 @@ static unsigned char palreg;
 /* used in Naughty Boy to select video bank */
 static int bankreg;
 
-// true if cabinet == cocktail -AND- handling player 2
+/* true if cabinet == cocktail -AND- handling player 2 */
 int naughtyb_cocktail;
 
 static rectangle scrollvisiblearea =
@@ -48,27 +44,25 @@ static rectangle rightvisiblearea =
 
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Naughty Boy has two 256x4 palette PROMs, one containing the high bits and
-  the other the low bits (2x2x2 color space).
-  The palette PROMs are connected to the RGB output this way:
-
-  bit 3 --
-        -- 270 ohm resistor  -- GREEN
-        -- 270 ohm resistor  -- BLUE
-  bit 0 -- 270 ohm resistor  -- RED
-
-  bit 3 --
-        -- GREEN
-        -- BLUE
-  bit 0 -- RED
-
-  plus 270 ohm pullup and pulldown resistors on all lines
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Naughty Boy has two 256x4 palette PROMs, one containing the high bits and
+ * the other the low bits (2x2x2 color space).
+ * The palette PROMs are connected to the RGB output this way:
+ *
+ * bit 3 --
+ *       -- 270 ohm resistor  -- GREEN
+ *       -- 270 ohm resistor  -- BLUE
+ * bit 0 -- 270 ohm resistor  -- RED
+ *
+ * bit 3 --
+ *       -- GREEN
+ *       -- BLUE
+ * bit 0 -- RED
+ *
+ * plus 270 ohm pullup and pulldown resistors on all lines
+ */
 PALETTE_INIT( naughtyb )
 {
 	int i;
@@ -143,11 +137,9 @@ PALETTE_INIT( naughtyb )
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( naughtyb )
 {
 	videoreg = palreg = bankreg = 0;
@@ -179,7 +171,7 @@ WRITE8_HANDLER( naughtyb_videoram2_w )
 
 WRITE8_HANDLER( naughtyb_videoreg_w )
 {
-	// bits 4+5 control the sound circuit
+	/* bits 4+5 control the sound circuit */
 
 	pleiads_sound_control_c_w(offset,data);
 
@@ -188,10 +180,10 @@ WRITE8_HANDLER( naughtyb_videoreg_w )
 		videoreg = data;
 
 		naughtyb_cocktail =
-			( ( input_port_2_r(0) & 0x80 ) &&	// cabinet == cocktail
-			  ( data & 0x01 ) );				// handling player 2
-		palreg  = (data >> 1) & 0x03;			// pallette sel is bit 1 & 2
-		bankreg = (data >> 2) & 0x01;			// banksel is just bit 2
+			( ( input_port_2_r(0) & 0x80 ) &&	/* cabinet == cocktail */
+			  ( data & 0x01 ) );				/* handling player 2 */
+		palreg  = (data >> 1) & 0x03;			/* pallette sel is bit 1 & 2 */
+		bankreg = (data >> 2) & 0x01;			/* banksel is just bit 2 */
 
 		memset (dirtybuffer, 1, videoram_size);
 	}
@@ -199,7 +191,7 @@ WRITE8_HANDLER( naughtyb_videoreg_w )
 
 WRITE8_HANDLER( popflame_videoreg_w )
 {
-	// bits 4+5 control the sound circuit
+	/* bits 4+5 control the sound circuit */
 
 	pleiads_sound_control_c_w(offset,data);
 
@@ -208,10 +200,10 @@ WRITE8_HANDLER( popflame_videoreg_w )
 		videoreg = data;
 
 		naughtyb_cocktail =
-			( ( input_port_2_r(0) & 0x80 ) &&	// cabinet == cocktail
-			  ( data & 0x01 ) );				// handling player 2
-		palreg  = (data >> 1) & 0x03;			// pallette sel is bit 1 & 2
-		bankreg = (data >> 3) & 0x01;			// banksel is just bit 3
+			( ( input_port_2_r(0) & 0x80 ) &&	/* cabinet == cocktail */
+			  ( data & 0x01 ) );				/* handling player 2 */
+		palreg  = (data >> 1) & 0x03;			/* pallette sel is bit 1 & 2 */
+		bankreg = (data >> 3) & 0x01;			/* banksel is just bit 3 */
 
 		memset (dirtybuffer, 1, videoram_size);
 	}
@@ -219,60 +211,56 @@ WRITE8_HANDLER( popflame_videoreg_w )
 
 
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-  The Naughty Boy screen is split into two sections by the hardware
-
-  NonScrolled = 28x4 - (rows 0,1,34,35, as shown below)
-  this area is split between the top and bottom of the screen,
-  and the address mapping is really funky.
-
-  Scrolled = 28x64, with a 28x32 viewport, as shown below
-  Each column in the virtual screen is 64 (40h) characters high.
-  Thus, column 27 is stored in VRAm at address 0-3fh,
-  column 26 is stored at 40-7f, and so on.
-  This illustration shows the horizonal scroll register set to zero,
-  so the topmost 32 rows of the virtual screen are shown.
-
-  The following screen-to-memory mapping. This is shown from player's viewpoint,
-  which with the CRT rotated 90 degrees CCW. This example shows the horizonal
-  scroll register set to zero.
-
-
-                          COLUMN
-                0   1   2    -    25  26  27
-              -------------------------------
-            0| 76E 76A 762   -   70A 706 702 |
-             |                               |  Nonscrolled display
-            1| 76F 76B 762   -   70B 707 703 |
-             |-------------------------------| -----
-            2| 6C0 680 640   -    80  40  00 |
-             |                               |
-        R   3| 6C1 681 641   -    81  41  01 |
-        O    |                               |  28 x 32 viewport
-        W   ||      |                 |      |  into 28x64 virtual,
-             |                               |  scrollable screen
-           32| 6DE 69E 65E        9E  5E  1E |
-             |                               |
-           33| 6DF 69F 65F   -    9F  5F  1F |
-             |-------------------------------| -----
-           34| 76C 768 764       708 704 700 |
-             |                               |  Nonscrolled display
-           35| 76D 769 765       709 705 701 |
-              -------------------------------
-
-
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ *
+ * The Naughty Boy screen is split into two sections by the hardware
+ *
+ * NonScrolled = 28x4 - (rows 0,1,34,35, as shown below)
+ * this area is split between the top and bottom of the screen,
+ * and the address mapping is really funky.
+ *
+ * Scrolled = 28x64, with a 28x32 viewport, as shown below
+ * Each column in the virtual screen is 64 (40h) characters high.
+ * Thus, column 27 is stored in VRAm at address 0-3fh,
+ * column 26 is stored at 40-7f, and so on.
+ * This illustration shows the horizonal scroll register set to zero,
+ * so the topmost 32 rows of the virtual screen are shown.
+ *
+ * The following screen-to-memory mapping. This is shown from player's viewpoint,
+ * which with the CRT rotated 90 degrees CCW. This example shows the horizonal
+ * scroll register set to zero.
+ *
+ *                         COLUMN
+ *               0   1   2    -    25  26  27
+ *           0| 76E 76A 762   -   70A 706 702 |
+ *            |                               |  Nonscrolled display
+ *           1| 76F 76B 762   -   70B 707 703 |
+ *            |-------------------------------| -----
+ *           2| 6C0 680 640   -    80  40  00 |
+ *            |                               |
+ *       R   3| 6C1 681 641   -    81  41  01 |
+ *       O    |                               |  28 x 32 viewport
+ *       W   ||      |                 |      |  into 28x64 virtual,
+ *            |                               |  scrollable screen
+ *          32| 6DE 69E 65E        9E  5E  1E |
+ *            |                               |
+ *          33| 6DF 69F 65F   -    9F  5F  1F |
+ *            |-------------------------------| -----
+ *          34| 76C 768 764       708 704 700 |
+ *            |                               |  Nonscrolled display
+ *          35| 76D 769 765       709 705 701 |
+ */
 VIDEO_UPDATE( naughtyb )
 {
 	int offs;
 
-	// for every character in the Video RAM, check if it has been modified
-	// since last time and update it accordingly.
+	/*
+	 * for every character in the Video RAM, check if it has been modified
+	 * since last time and update it accordingly.
+	 */
 
 	for (offs = videoram_size - 1;offs >= 0;offs--)
 	{
@@ -325,7 +313,7 @@ VIDEO_UPDATE( naughtyb )
 		}
 	}
 
-	// copy the temporary bitmap to the screen
+	/* copy the temporary bitmap to the screen */
 	{
 		int scrollx;
 

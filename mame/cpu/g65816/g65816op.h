@@ -1,8 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Karl Stenerud
-/* ======================================================================== */
-/* ============================= CONFIGURATION ============================ */
-/* ======================================================================== */
+/*
+ * CONFIGURATION
+ */
 
 #undef FLAG_SET_E
 #undef FLAG_SET_M
@@ -50,10 +50,6 @@
 #endif
 
 
-
-/* ======================================================================== */
-/* ================================= MEMORY =============================== */
-/* ======================================================================== */
 
 #define ADDRESS_65816(A) ((A)&0x00ffffff)
 
@@ -164,10 +160,6 @@ INLINE uint g65816i_read_24_direct(uint address)
 
 
 
-/* ======================================================================== */
-/* ================================= STACK ================================ */
-/* ======================================================================== */
-
 INLINE void g65816i_push_8(uint value)
 {
 	g65816i_write_8_normal(REGISTER_S, value);
@@ -215,10 +207,6 @@ INLINE uint g65816i_pull_24(void)
 }
 
 
-/* ======================================================================== */
-/* ============================ PROGRAM COUNTER =========================== */
-/* ======================================================================== */
-
 INLINE void g65816i_jump_16(uint address)
 {
 	REGISTER_PC = MAKE_UINT_16(address);
@@ -251,10 +239,6 @@ INLINE void g65816i_branch_16(uint offset)
 	g65816i_branching(REGISTER_PC);
 }
 
-
-/* ======================================================================== */
-/* ============================ STATUS REGISTER =========================== */
-/* ======================================================================== */
 
 #if !FLAG_SET_E
 INLINE void g65816i_set_flag_mx(uint value)
@@ -334,7 +318,9 @@ INLINE void g65816i_set_flag_i(uint value)
 
 
 
-/* Get the Processor Status Register */
+/**
+ * Get the Processor Status Register
+ */
 INLINE uint g65816i_get_reg_p(void)
 {
 	return	(FLAG_N&0x80)		|
@@ -367,10 +353,6 @@ INLINE void g65816i_set_reg_p(uint value)
 #endif
 }
 
-
-/* ======================================================================== */
-/* =============================== INTERRUPTS ============================= */
-/* ======================================================================== */
 
 INLINE void g65816i_interrupt_hardware(uint vector)
 {
@@ -449,10 +431,6 @@ INLINE void g65816i_check_maskable_interrupt(void)
 	}
 }
 
-
-/* ======================================================================== */
-/* ========================== EFFECTIVE ADDRESSES ========================= */
-/* ======================================================================== */
 
 /* Effective-address based memory access macros */
 #define read_8_NORM(A)		g65816i_read_8_normal(A)
@@ -642,10 +620,6 @@ INLINE uint EA_S(void)     {return MAKE_UINT_16(REGISTER_S + OPER_8_IMM());}
 INLINE uint EA_SIY(void)   {return MAKE_UINT_16(read_16_SIY(REGISTER_S + OPER_8_IMM()) + REGISTER_Y) | REGISTER_DB;}
 
 
-
-/* ======================================================================== */
-/* =========================== OPERATION MACROS =========================== */
-/* ======================================================================== */
 
 /* M6502   Add With Carry */
 #undef OP_ADC
@@ -1866,10 +1840,6 @@ INLINE uint EA_SIY(void)   {return MAKE_UINT_16(read_16_SIY(REGISTER_S + OPER_8_
 
 
 
-/* ======================================================================== */
-/* ======================== OPCODE & FUNCTION TABLES ====================== */
-/* ======================================================================== */
-
 #undef OP
 #undef O
 #undef TABLE_OPCODES
@@ -1916,7 +1886,7 @@ INLINE uint EA_SIY(void)   {return MAKE_UINT_16(read_16_SIY(REGISTER_S + OPER_8_
 
 
 
-/* OP  FUNCTION                     Comment     */
+/* OP  FUNCTION                     Comment */
 OP(00, OP_BRK  (             ) ) /* BRK         */
 OP(01, OP_ORA  ( DXI         ) ) /* ORA dxi     */
 OP(02, OP_COP  (             ) ) /* COP     (G) */
@@ -2214,7 +2184,9 @@ TABLE_OPCODES =
 
 
 
-/* Assert or clear a line on the CPU */
+/**
+ * Assert or clear a line on the CPU
+ */
 TABLE_FUNCTION(void, set_line, (int line, int state))
 {
 	switch(line)
@@ -2264,7 +2236,9 @@ TABLE_FUNCTION(void, set_line, (int line, int state))
 
 
 
-/* Get a register from the CPU core */
+/**
+ * Get a register from the CPU core
+ */
 TABLE_FUNCTION(uint, get_reg, (int regnum))
 {
 	switch(regnum)
@@ -2342,7 +2316,7 @@ INLINE int g65816i_correct_mode(void)
 
 TABLE_FUNCTION(int, execute, (int clocks))
 {
-	// do a check here also in case we're in STOP_WAI mode - this'll clear it when the IRQ happens
+	/* do a check here also in case we're in STOP_WAI mode - this'll clear it when the IRQ happens */
 	g65816i_check_maskable_interrupt();
 
 	if(!CPU_STOPPED)
@@ -2350,10 +2324,11 @@ TABLE_FUNCTION(int, execute, (int clocks))
 		CLOCKS = clocks;
 		do
 		{
-			/* Note that I'm doing a per-instruction interrupt
-             * check until this core is working well enough
-             * to start trying fancy stuff.
-             */
+			/*
+			 * Note that I'm doing a per-instruction interrupt
+			 * check until this core is working well enough
+			 * to start trying fancy stuff.
+			 */
 			g65816i_check_maskable_interrupt();
 
 			REGISTER_PPC = REGISTER_PC;
@@ -2369,6 +2344,3 @@ TABLE_FUNCTION(int, execute, (int clocks))
 }
 
 
-/* ======================================================================== */
-/* ================================== EOF ================================= */
-/* ======================================================================== */

@@ -1,30 +1,29 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/************************************************************************
-Aquarius Memory map
-
-	CPU: z80
-
-	Memory map
-		0000 1fff	BASIC
-		2000 2fff	expansion?
-		3000 33ff	screen ram
-		3400 37ff	colour ram
-		3800 3fff	RAM (standard)
-		4000 7fff	RAM (expansion)
-		8000 ffff	RAM (emulator only)
-
-	Ports: Out
-		fc			Buzzer, bit 0.
-		fe			Printer.
-
-	Ports: In
-		fc			Tape in, bit 1.
-		fe			Printer.
-		ff			Keyboard, Bit set in .B selects keyboard matrix
-					line. Return bit 0 - 5 low for pressed key.
-
-************************************************************************/
+/*
+ * Aquarius Memory map
+ *
+ *     CPU: z80
+ *
+ *     Memory map
+ *         0000 1fff   BASIC
+ *         2000 2fff   expansion?
+ *         3000 33ff   screen ram
+ *         3400 37ff   colour ram
+ *         3800 3fff   RAM (standard)
+ *         4000 7fff   RAM (expansion)
+ *         8000 ffff   RAM (emulator only)
+ *
+ *     Ports: Out
+ *         fc          Buzzer, bit 0.
+ *         fe          Printer.
+ *
+ *     Ports: In
+ *         fc          Tape in, bit 1.
+ *         fe          Printer.
+ *         ff          Keyboard, Bit set in .B selects keyboard matrix
+ *                     line. Return bit 0 - 5 low for pressed key.
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -201,8 +200,9 @@ INPUT_PORTS_START (aquarius)
 	PORT_DIPSETTING(2, "56 Kb")
 INPUT_PORTS_END
 
-/* Sound output */
-
+/**
+ * Sound output
+ */
 static INTERRUPT_GEN( aquarius_interrupt )
 {
 	cpunum_set_input_line(0, 0, PULSE_LINE);
@@ -247,5 +247,5 @@ ROM_START(aquarius)
 	ROM_LOAD("aq2.chr", 0x0000, 0x0800, BAD_DUMP CRC(0b3edeed) SHA1(d2509839386b852caddcaa89cd376be647ba1492))
 ROM_END
 
-/*		YEAR	NAME		PARENT	COMPAT	MACHINE		INPUT		INIT	CONFIG		COMPANY		FULLNAME */
+/* YEAR	NAME		PARENT	COMPAT	MACHINE		INPUT		INIT	CONFIG		COMPANY		FULLNAME */
 COMP(	1983,	aquarius,	0,		0,		aquarius,	aquarius,	0,		NULL,		"Mattel",	"Aquarius" , 0)

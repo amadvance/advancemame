@@ -1,117 +1,111 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina
-/*********************************************************
-Sega hardware based on their SG-1000 console
-Driver by Tomasz Slanina  dox@space.pl
-
-
-Supported games :
-- Champion Boxing
-- Champion Pro Wrestling
-- Doki Doki Penguin Land
-
-Memory map :
-0x0000 - 0xBFFF ROM
-0xC000 - 0xC3FF RAM
-
-CPU:
-Z80 A                    3.57954 MHz (Champion Boxing)
-315-5114 (encrypted Z80) 3.57954 MHz (Champion Pro Wrestling)
-
-8255 for I/O port work
-3 Eproms for program and graphics
-TMM2064 for program RAM
-TMS9928 for graphics ( 3.57954 MHz? )
-8 8118 dynamic RAMs for the graphics
-74LS139 and 74LS32 for logic gating
-ULN2003 for coin counter output
-76489 for music
-7808 voltage regulator to a transistorized circuit for TV output
-secondary crystal, numbers unknown for the TMS9928
-
---
-
-Doki Doki Penguin Land
-Sega, 1985
-
-PCB Layout
-----------
-
-834-5492
-|---------------------------------------------|
-|    CN3          CN2          CN4            |
-|                                  DSW(4)     |
-|3.579545MHz                          TD62003 |
-|   74HC04     8255             SN76489       |
-|                                         CN5 |
-|                                     VR5     |
-| 6116         Z80A                           |
-|                                  LA4460     |
-|            74LS32 74LS139                   |
-|EPR-7358.IC3                                 |
-|              TMS9928                    CN1 |
-|                                             |
-|                              10.7386MHz     |
-|           MB8118  MB8118                    |
-|EPR-7357.IC2                                 |
-|           MB8118  MB8118                    |
-|                                        7808 |
-|           MB8118  MB8118     VR4            |
-|EPR7356.IC1                                  |
-|    7805   MB8118  MB8118       VR3  VR2  VR1|
-|---------------------------------------------|
-Notes:
-      All IC's shown
-      CN1/2/3/4/5   - Connectors for power/video/sound/controls
-      VR1/2/3       - Potentiometers for RGB adjustment
-      VR4           - Potentiometer for Horizontal Sync adjustment
-      VR5           - Potentiometer for volume
-      TMS9928 clock - 2.68465 [10.7386/4]
-      Z80 clock     - 3.579545MHz
-      VSync         - 60Hz
-      HSync         - 15.58kHz
-
-Doki Doki Penguinland Dip Switches (DIP4) and Pinout
-
-Option               1     2     3     4
-------------------------------------------
-1coin 1credit        off   off
-1c 2cr               on    off
-1c 3cr               off   on
-2c 1cr               on    on
-attract sound  yes               on
-               no                off
-not used                               off
-
-Hold Service + 1P start on power up = test mode
-
-
-CN1               CN2                       CN3
-1 Red             1 Player 1 UP             1 Player 2 UP
-2 Green           2 Player 1 DOWN           2 Player 2 DOWN
-3 Blue            3 Player 1 LEFT           3 Player 2 LEFT
-4 Gnd             4 Player 1 RIGHT          4 Player 2 RIGHT
-5 Sync            5 Player 1 Button B       5 Player 2 Button B
-6 Key             6 Player 1 Button A       6 Player 2 Button A
-7                 7 Key                     7 Service
-8 Speaker +       8 Player 1 START          8 Coin
-9 Speaker -       9 Player 2 START          9 Key
-10                10 Gnd                    10 Gnd
-
-
-CN4               CN5
-1                 1 +5V
-2                 2 +5V
-3                 3 +5V
-4                 4 Gnd
-5 Key             5 Gnd
-6 Coin Meter      6 Gnd
-7                 7 +12V
-8                 8 Key
-9 +5V             9 +12V
-10 Gnd            10 Gnd
-
-******************************************************/
+/*
+ * Sega hardware based on their SG-1000 console
+ * Driver by Tomasz Slanina  dox@space.pl
+ *
+ * Supported games :
+ * - Champion Boxing
+ * - Champion Pro Wrestling
+ * - Doki Doki Penguin Land
+ *
+ * Memory map :
+ * 0x0000 - 0xBFFF ROM
+ * 0xC000 - 0xC3FF RAM
+ *
+ * CPU:
+ * Z80 A                    3.57954 MHz (Champion Boxing)
+ * 315-5114 (encrypted Z80) 3.57954 MHz (Champion Pro Wrestling)
+ *
+ * 8255 for I/O port work
+ * 3 Eproms for program and graphics
+ * TMM2064 for program RAM
+ * TMS9928 for graphics ( 3.57954 MHz? )
+ * 8 8118 dynamic RAMs for the graphics
+ * 74LS139 and 74LS32 for logic gating
+ * ULN2003 for coin counter output
+ * 76489 for music
+ * 7808 voltage regulator to a transistorized circuit for TV output
+ * secondary crystal, numbers unknown for the TMS9928
+ *
+ * --
+ *
+ * Doki Doki Penguin Land
+ * Sega, 1985
+ *
+ * PCB Layout
+ *
+ * 834-5492
+ * |---------------------------------------------|
+ * |    CN3          CN2          CN4            |
+ * |                                  DSW(4)     |
+ * |3.579545MHz                          TD62003 |
+ * |   74HC04     8255             SN76489       |
+ * |                                         CN5 |
+ * |                                     VR5     |
+ * | 6116         Z80A                           |
+ * |                                  LA4460     |
+ * |            74LS32 74LS139                   |
+ * |EPR-7358.IC3                                 |
+ * |              TMS9928                    CN1 |
+ * |                                             |
+ * |                              10.7386MHz     |
+ * |           MB8118  MB8118                    |
+ * |EPR-7357.IC2                                 |
+ * |           MB8118  MB8118                    |
+ * |                                        7808 |
+ * |           MB8118  MB8118     VR4            |
+ * |EPR7356.IC1                                  |
+ * |    7805   MB8118  MB8118       VR3  VR2  VR1|
+ * |---------------------------------------------|
+ * Notes:
+ *       All IC's shown
+ *       CN1/2/3/4/5   - Connectors for power/video/sound/controls
+ *       VR1/2/3       - Potentiometers for RGB adjustment
+ *       VR4           - Potentiometer for Horizontal Sync adjustment
+ *       VR5           - Potentiometer for volume
+ *       TMS9928 clock - 2.68465 [10.7386/4]
+ *       Z80 clock     - 3.579545MHz
+ *       VSync         - 60Hz
+ *       HSync         - 15.58kHz
+ *
+ * Doki Doki Penguinland Dip Switches (DIP4) and Pinout
+ *
+ * Option               1     2     3     4
+ * 1coin 1credit        off   off
+ * 1c 2cr               on    off
+ * 1c 3cr               off   on
+ * 2c 1cr               on    on
+ * attract sound  yes               on
+ *                no                off
+ * not used                               off
+ *
+ * Hold Service + 1P start on power up = test mode
+ *
+ * CN1               CN2                       CN3
+ * 1 Red             1 Player 1 UP             1 Player 2 UP
+ * 2 Green           2 Player 1 DOWN           2 Player 2 DOWN
+ * 3 Blue            3 Player 1 LEFT           3 Player 2 LEFT
+ * 4 Gnd             4 Player 1 RIGHT          4 Player 2 RIGHT
+ * 5 Sync            5 Player 1 Button B       5 Player 2 Button B
+ * 6 Key             6 Player 1 Button A       6 Player 2 Button A
+ * 7                 7 Key                     7 Service
+ * 8 Speaker +       8 Player 1 START          8 Coin
+ * 9 Speaker -       9 Player 2 START          9 Key
+ * 10                10 Gnd                    10 Gnd
+ *
+ * CN4               CN5
+ * 1                 1 +5V
+ * 2                 2 +5V
+ * 3                 3 +5V
+ * 4                 4 Gnd
+ * 5 Key             5 Gnd
+ * 6 Coin Meter      6 Gnd
+ * 7                 7 +12V
+ * 8                 8 Key
+ * 9 +5V             9 +12V
+ * 10 Gnd            10 Gnd
+ */
 
 #include "driver.h"
 #include "sound/sn76496.h"
@@ -145,7 +139,7 @@ static ADDRESS_MAP_START( writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
     AM_RANGE(0xBE, 0xBE) AM_WRITE(TMS9928A_vram_w)
     AM_RANGE(0xBF, 0xBF) AM_WRITE(TMS9928A_register_w)
-    AM_RANGE(0xDF, 0xDF) AM_WRITE(MWA8_NOP)  //? 8255 ?
+    AM_RANGE(0xDF, 0xDF) AM_WRITE(MWA8_NOP)  /* ? 8255 ? */
     AM_RANGE(0x7f, 0x7F) AM_WRITE(SN76496_0_w)
 ADDRESS_MAP_END
 

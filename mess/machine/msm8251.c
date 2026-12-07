@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:smf
-/* MSM 8251/INTEL 8251 UART */
+/*
+ * MSM 8251/INTEL 8251 UART
+ */
 
 #include "includes/msm8251.h"
 #include "includes/serial.h"
@@ -38,7 +40,9 @@ static void msm8251_in_callback(int id, unsigned long state)
 }
 
 
-/* init */
+/**
+ * Init
+ */
 void	msm8251_init(struct msm8251_interface *iface)
 {
 	serial_helper_setup();
@@ -130,11 +134,12 @@ static void msm8251_update_tx_ready(void)
 	/* clear tx ready state */
 	int tx_ready;
 	
-	/* tx ready output is set if:
-		DB Buffer Empty &
-		CTS is set &
-		Transmit enable is 1 
-	*/
+	/*
+	 * tx ready output is set if:
+	 *  DB Buffer Empty &
+	 *  CTS is set &
+	 *  Transmit enable is 1
+	 */
 
 
 	tx_ready = 0;
@@ -205,7 +210,9 @@ void	msm8251_reset(void)
 	msm8251_update_tx_ready();
 }
 
-/* write command */
+/**
+ * Write command
+ */
 WRITE8_HANDLER(msm8251_control_w)
 {
 
@@ -238,30 +245,31 @@ WRITE8_HANDLER(msm8251_control_w)
 			/* Synchronous or Asynchronous? */
 			if ((data & 0x03)!=0)
 			{
-				/*	Asynchronous
-				
-					bit 7,6: stop bit length
-						0 = inhibit
-						1 = 1 bit
-						2 = 1.5 bits
-						3 = 2 bits
-					bit 5: parity type
-						0 = parity odd
-						1 = parity even
-					bit 4: parity test enable
-						0 = disable
-						1 = enable
-					bit 3,2: character length
-						0 = 5 bits
-						1 = 6 bits
-						2 = 7 bits
-						3 = 8 bits
-					bit 1,0: baud rate factor 
-						0 = defines command byte for synchronous or asynchronous
-						1 = x1
-						2 = x16
-						3 = x64
-				*/
+				/*
+				 * Asynchronous
+				 *
+				 * bit 7,6: stop bit length
+				 *     0 = inhibit
+				 *     1 = 1 bit
+				 *     2 = 1.5 bits
+				 *     3 = 2 bits
+				 * bit 5: parity type
+				 *     0 = parity odd
+				 *     1 = parity even
+				 * bit 4: parity test enable
+				 *     0 = disable
+				 *     1 = enable
+				 * bit 3,2: character length
+				 *     0 = 5 bits
+				 *     1 = 6 bits
+				 *     2 = 7 bits
+				 *     3 = 8 bits
+				 * bit 1,0: baud rate factor
+				 *     0 = defines command byte for synchronous or asynchronous
+				 *     1 = x1
+				 *     2 = x16
+				 *     3 = x64
+				 */
 
 				LOG("Asynchronous operation\n");
 
@@ -345,25 +353,26 @@ WRITE8_HANDLER(msm8251_control_w)
 			}
 			else
 			{
-				/*	bit 7: Number of sync characters 
-						0 = 1 character
-						1 = 2 character
-					bit 6: Synchronous mode
-						0 = Internal synchronisation
-						1 = External synchronisation
-					bit 5: parity type
-						0 = parity odd
-						1 = parity even
-					bit 4: parity test enable
-						0 = disable
-						1 = enable
-					bit 3,2: character length
-						0 = 5 bits
-						1 = 6 bits
-						2 = 7 bits
-						3 = 8 bits
-					bit 1,0 = 0
-				*/
+				/*
+				 * bit 7: Number of sync characters
+				 *     0 = 1 character
+				 *     1 = 2 character
+				 * bit 6: Synchronous mode
+				 *     0 = Internal synchronisation
+				 *     1 = External synchronisation
+				 * bit 5: parity type
+				 *     0 = parity odd
+				 *     1 = parity even
+				 * bit 4: parity test enable
+				 *     0 = disable
+				 *     1 = enable
+				 * bit 3,2: character length
+				 *     0 = 5 bits
+				 *     1 = 6 bits
+				 *     2 = 7 bits
+				 *     3 = 8 bits
+				 * bit 1,0 = 0
+				 */
 				LOG("Synchronous operation\n");
 
 				/* setup for sync byte(s) */
@@ -435,31 +444,32 @@ WRITE8_HANDLER(msm8251_control_w)
 #endif
 		
 
-		/*	bit 7: 
-				0 = normal operation
-				1 = hunt mode
-			bit 6: 
-				0 = normal operation
-				1 = internal reset
-			bit 5:
-				0 = /RTS set to 1
-				1 = /RTS set to 0
-			bit 4:
-				0 = normal operation
-				1 = reset error flag
-			bit 3:
-				0 = normal operation
-				1 = send break character
-			bit 2:
-				0 = receive disable
-				1 = receive enable
-			bit 1:
-				0 = /DTR set to 1
-				1 = /DTR set to 0
-			bit 0:
-				0 = transmit disable
-				1 = transmit enable 
-		*/
+		/*
+		 * bit 7:
+		 *     0 = normal operation
+		 *     1 = hunt mode
+		 * bit 6:
+		 *     0 = normal operation
+		 *     1 = internal reset
+		 * bit 5:
+		 *     0 = /RTS set to 1
+		 *     1 = /RTS set to 0
+		 * bit 4:
+		 *     0 = normal operation
+		 *     1 = reset error flag
+		 * bit 3:
+		 *     0 = normal operation
+		 *     1 = send break character
+		 * bit 2:
+		 *     0 = receive disable
+		 *     1 = receive enable
+		 * bit 1:
+		 *     0 = /DTR set to 1
+		 *     1 = /DTR set to 0
+		 * bit 0:
+		 *     0 = transmit disable
+		 *     1 = transmit enable
+		 */
 	
 		uart.connection.State &=~SERIAL_STATE_RTS;
 		if (data & (1<<5))
@@ -510,7 +520,9 @@ WRITE8_HANDLER(msm8251_control_w)
 	return uart.status;
 }
 
-/* write data */
+/**
+ * Write data
+ */
 WRITE8_HANDLER(msm8251_data_w)
 {
 	uart.data = data;
@@ -525,7 +537,9 @@ WRITE8_HANDLER(msm8251_data_w)
 	msm8251_update_tx_ready();
 }
 
-/* called when last bit of data has been received */
+/**
+ * Called when last bit of data has been received
+ */
 static void msm8251_receive_character(UINT8 ch)
 {
 	logerror("msm8251 receive char: %02x\n",ch);
@@ -553,8 +567,10 @@ static void msm8251_receive_character(UINT8 ch)
 	return uart.data;
 }
 
-/* initialise transfer using serial device - set the callback which will
-be called when serial device has updated it's state */
+/**
+ * Initialise transfer using serial device - set the callback which will
+ * be called when serial device has updated it's state
+ */
 void msm8251_connect_to_serial_device(mess_image *image)
 {
 	serial_device_connect(image, &uart.connection);

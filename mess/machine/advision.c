@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/***************************************************************************
-
-  advision.c
-
-  Machine file to handle emulation of the AdventureVision.
-
-***************************************************************************/
+/*
+ * Machine file to handle emulation of the AdventureVision.
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -40,8 +36,6 @@ MACHINE_RESET( advision )
 	cpunum_set_input_line(1, INPUT_LINE_RESET, ASSERT_LINE);
 
 }
-
-/****** External RAM ******************************/
 
  READ8_HANDLER ( advision_MAINRAM_r )
 {
@@ -114,8 +108,6 @@ static void sound_write(int data)
 	if (wLpointer < 3) wLpointer++;
 }
 
-/***** 8048 Ports ************************/
-
 WRITE8_HANDLER ( advision_putp1 )
 {
 	static UINT8 *ROM;
@@ -150,11 +142,11 @@ WRITE8_HANDLER ( advision_putp2 )
  READ8_HANDLER ( advision_getp1 ) {
     int d,in;
 
-    // Get joystick switches
+    /* Get joystick switches */
     in = input_port_0_r(0);
     d = in | 0x0F;
 
-    // Get buttons
+    /* Get buttons */
     if (in & 0x02) d = d & 0xF7;    /* Button 3 */
     if (in & 0x08) d = d & 0xCF;    /* Button 1 */
     if (in & 0x04) d = d & 0xAF;    /* Button 2 */

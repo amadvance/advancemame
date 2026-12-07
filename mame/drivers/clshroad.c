@@ -1,23 +1,20 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-                            -= Clash Road =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-Main  CPU   :   Z80A
-
-Video Chips :   ?
-
-Sound CPU   :   Z80A
-
-Sound Chips :   Custom (NAMCO)
-
-XTAL        :   18.432 MHz
-
-
-***************************************************************************/
+/*
+ *                             -= Clash Road =-
+ *
+ *                     driver by   Luca Elia (l.elia@tin.it)
+ *
+ * Main  CPU   :   Z80A
+ *
+ * Video Chips :   ?
+ *
+ * Sound CPU   :   Z80A
+ *
+ * Sound Chips :   Custom (NAMCO)
+ *
+ * XTAL        :   18.432 MHz
+ */
 
 #include "driver.h"
 #include "sound/custom.h"
@@ -51,8 +48,9 @@ MACHINE_RESET( clshroad )
 }
 
 
-/* Shared RAM with the sound CPU */
-
+/**
+ * Shared RAM with the sound CPU
+ */
 READ8_HANDLER ( clshroad_sharedram_r )	{	return clshroad_sharedram[offset];	}
 WRITE8_HANDLER( clshroad_sharedram_w )	{	clshroad_sharedram[offset] = data;	}
 
@@ -66,45 +64,45 @@ READ8_HANDLER( clshroad_input_r )
 
 
 static ADDRESS_MAP_START( clshroad_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM				)	// ROM
-	AM_RANGE(0x8000, 0x95ff) AM_READ(MRA8_RAM				)	// Work   RAM
-	AM_RANGE(0x9600, 0x97ff) AM_READ(clshroad_sharedram_r	)	// Shared RAM
-	AM_RANGE(0x9800, 0x9dff) AM_READ(MRA8_RAM				)	// Work   RAM
-	AM_RANGE(0x9e00, 0x9fff) AM_READ(MRA8_RAM				)	// Sprite RAM
-	AM_RANGE(0xa100, 0xa107) AM_READ(clshroad_input_r		)	// Inputs
-	AM_RANGE(0xa800, 0xafff) AM_READ(MRA8_RAM				)	// Layer  1
-	AM_RANGE(0xc000, 0xc7ff) AM_READ(MRA8_RAM				)	// Layers 0
+	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM				)	/* ROM */
+	AM_RANGE(0x8000, 0x95ff) AM_READ(MRA8_RAM				)	/* Work   RAM */
+	AM_RANGE(0x9600, 0x97ff) AM_READ(clshroad_sharedram_r	)	/* Shared RAM */
+	AM_RANGE(0x9800, 0x9dff) AM_READ(MRA8_RAM				)	/* Work   RAM */
+	AM_RANGE(0x9e00, 0x9fff) AM_READ(MRA8_RAM				)	/* Sprite RAM */
+	AM_RANGE(0xa100, 0xa107) AM_READ(clshroad_input_r		)	/* Inputs */
+	AM_RANGE(0xa800, 0xafff) AM_READ(MRA8_RAM				)	/* Layer  1 */
+	AM_RANGE(0xc000, 0xc7ff) AM_READ(MRA8_RAM				)	/* Layers 0 */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( clshroad_writemem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM									)	// ROM
-	AM_RANGE(0x8000, 0x95ff) AM_WRITE(MWA8_RAM									)	// Work   RAM
-	AM_RANGE(0x9600, 0x97ff) AM_WRITE(clshroad_sharedram_w) AM_BASE(&clshroad_sharedram	)	// Shared RAM
-	AM_RANGE(0x9800, 0x9dff) AM_WRITE(MWA8_RAM									)	// Work   RAM
-	AM_RANGE(0x9e00, 0x9fff) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram) AM_SIZE(&spriteram_size		)	// Sprite RAM
-	AM_RANGE(0xa001, 0xa001) AM_WRITE(MWA8_NOP									)	// ? Interrupt related
-	AM_RANGE(0xa004, 0xa004) AM_WRITE(clshroad_flipscreen_w						)	// Flip Screen
-	AM_RANGE(0xa800, 0xafff) AM_WRITE(clshroad_vram_1_w) AM_BASE(&clshroad_vram_1		)	// Layer 1
-	AM_RANGE(0xb000, 0xb003) AM_WRITE(MWA8_RAM) AM_BASE(&clshroad_vregs					)	// Scroll
-	AM_RANGE(0xc000, 0xc7ff) AM_WRITE(clshroad_vram_0_w) AM_BASE(&clshroad_vram_0		)	// Layers 0
+	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM									)	/* ROM */
+	AM_RANGE(0x8000, 0x95ff) AM_WRITE(MWA8_RAM									)	/* Work   RAM */
+	AM_RANGE(0x9600, 0x97ff) AM_WRITE(clshroad_sharedram_w) AM_BASE(&clshroad_sharedram	)	/* Shared RAM */
+	AM_RANGE(0x9800, 0x9dff) AM_WRITE(MWA8_RAM									)	/* Work   RAM */
+	AM_RANGE(0x9e00, 0x9fff) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram) AM_SIZE(&spriteram_size		)	/* Sprite RAM */
+	AM_RANGE(0xa001, 0xa001) AM_WRITE(MWA8_NOP									)	/* ? Interrupt related */
+	AM_RANGE(0xa004, 0xa004) AM_WRITE(clshroad_flipscreen_w						)	/* Flip Screen */
+	AM_RANGE(0xa800, 0xafff) AM_WRITE(clshroad_vram_1_w) AM_BASE(&clshroad_vram_1		)	/* Layer 1 */
+	AM_RANGE(0xb000, 0xb003) AM_WRITE(MWA8_RAM) AM_BASE(&clshroad_vregs					)	/* Scroll */
+	AM_RANGE(0xc000, 0xc7ff) AM_WRITE(clshroad_vram_0_w) AM_BASE(&clshroad_vram_0		)	/* Layers 0 */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( clshroad_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x1fff) AM_READ(MRA8_ROM				)	// ROM
-	AM_RANGE(0x9600, 0x97ff) AM_READ(clshroad_sharedram_r	)	// Shared RAM
+	AM_RANGE(0x0000, 0x1fff) AM_READ(MRA8_ROM				)	/* ROM */
+	AM_RANGE(0x9600, 0x97ff) AM_READ(clshroad_sharedram_r	)	/* Shared RAM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( clshroad_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x1fff) AM_WRITE(MWA8_ROM				)	// ROM
+	AM_RANGE(0x0000, 0x1fff) AM_WRITE(MWA8_ROM				)	/* ROM */
 	AM_RANGE(0x4000, 0x7fff) AM_WRITE(wiping_sound_w) AM_BASE(&wiping_soundregs)
-	AM_RANGE(0x9600, 0x97ff) AM_WRITE(clshroad_sharedram_w	)	// Shared RAM
-	AM_RANGE(0xa003, 0xa003) AM_WRITE(MWA8_NOP				)	// ? Interrupt related
+	AM_RANGE(0x9600, 0x97ff) AM_WRITE(clshroad_sharedram_w	)	/* Shared RAM */
+	AM_RANGE(0xa003, 0xa003) AM_WRITE(MWA8_NOP				)	/* ? Interrupt related */
 ADDRESS_MAP_END
 
 
 
 INPUT_PORTS_START( clshroad )
-	PORT_START_TAG("IN0")	// Player 1
+	PORT_START_TAG("IN0")	/* Player 1 */
 	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP )
 	PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN )
 	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT )
@@ -114,7 +112,7 @@ INPUT_PORTS_START( clshroad )
 	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 
-	PORT_START_TAG("IN1") 	// Player 2
+	PORT_START_TAG("IN1") 	/* Player 2 */
 	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_COCKTAIL
 	PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_COCKTAIL
 	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_COCKTAIL
@@ -133,11 +131,11 @@ INPUT_PORTS_START( clshroad )
 	PORT_DIPNAME( 0x04, 0x00, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Upright ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( Cocktail ) )
-	PORT_DIPNAME( 0x18, 0x18, DEF_STR( Difficulty ) )	// Damage when falling
-	PORT_DIPSETTING(    0x18, DEF_STR( Normal )  )	// 8
-	PORT_DIPSETTING(    0x10, DEF_STR( Hard )    )	// A
-	PORT_DIPSETTING(    0x08, DEF_STR( Harder )  )	// C
-	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )	// E
+	PORT_DIPNAME( 0x18, 0x18, DEF_STR( Difficulty ) )	/* Damage when falling */
+	PORT_DIPSETTING(    0x18, DEF_STR( Normal )  )	/* 8 */
+	PORT_DIPSETTING(    0x10, DEF_STR( Hard )    )	/* A */
+	PORT_DIPSETTING(    0x08, DEF_STR( Harder )  )	/* C */
+	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )	/* E */
 	PORT_DIPNAME( 0x20, 0x20, "Invulnerability (Cheat)")
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -150,17 +148,17 @@ INPUT_PORTS_START( clshroad )
 
 	PORT_START_TAG("DSW2")
 /*
-first bit OFF is:   0           0   <- value
-                    1           1
-                    2           2
-                    3           3
-                    4           4
-                    5           5
-                    6           6
-                    else        FF
-
-But the values seems unused then.
-*/
+ * first bit OFF is:   0           0   <- value
+ *                     1           1
+ *                     2           2
+ *                     3           3
+ *                     4           4
+ *                     5           5
+ *                     6           6
+ *                     else        FF
+ *
+ * But the values seems unused then.
+ */
 	PORT_DIPNAME( 0x01, 0x01, "Unknown 2-0" )
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -182,7 +180,7 @@ But the values seems unused then.
 	PORT_DIPNAME( 0x40, 0x40, "Unknown 2-6" )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x80, "Unknown 2-7" )	//?
+	PORT_DIPNAME( 0x80, 0x80, "Unknown 2-7" )	/* ? */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
@@ -284,17 +282,17 @@ static const gfx_layout layout_16x16x4 =
 
 static const gfx_decode firebatl_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &layout_16x16x4,   0, 16 }, // [0] Sprites
-	{ REGION_GFX2, 0, &layout_16x16x4,	 16,  1 }, // [1] Layer 0
-	{ REGION_GFX3, 0, &layout_8x8x2,   512, 64 }, // [2] Layer 1
+	{ REGION_GFX1, 0, &layout_16x16x4,   0, 16 }, /* [0] Sprites */
+	{ REGION_GFX2, 0, &layout_16x16x4,	 16,  1 }, /* [1] Layer 0 */
+	{ REGION_GFX3, 0, &layout_8x8x2,   512, 64 }, /* [2] Layer 1 */
 	{ -1 }
 };
 
 static const gfx_decode clshroad_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &layout_16x16x4, 0, 16 }, // [0] Sprites
-	{ REGION_GFX2, 0, &layout_16x16x4, 0x90,  1 }, // [1] Layer 0
-	{ REGION_GFX3, 0, &layout_8x8x4,   0, 16 }, // [2] Layer 1
+	{ REGION_GFX1, 0, &layout_16x16x4, 0, 16 }, /* [0] Sprites */
+	{ REGION_GFX2, 0, &layout_16x16x4, 0x90,  1 }, /* [1] Layer 0 */
+	{ REGION_GFX3, 0, &layout_8x8x4,   0, 16 }, /* [2] Layer 1 */
 	{ -1 }
 };
 
@@ -510,14 +508,13 @@ ROM_END
 static DRIVER_INIT ( firebatl )
 {
 /*
-Pugsy> firebatl:0:05C6:C3:100:Fix the Game:It's a hack but seems to make it work!
-Pugsy> firebatl:0:05C7:8D:600:Fix the Game (2/3)
-Pugsy> firebatl:0:05C8:23:600:Fix the Game (3/3)
-
-without this the death sequence never ends so the game is unplayable after you
-die once, it would be nice to avoid the hack however
-
-*/
+ * Pugsy> firebatl:0:05C6:C3:100:Fix the Game:It's a hack but seems to make it work!
+ * Pugsy> firebatl:0:05C7:8D:600:Fix the Game (2/3)
+ * Pugsy> firebatl:0:05C8:23:600:Fix the Game (3/3)
+ *
+ * without this the death sequence never ends so the game is unplayable after you
+ * die once, it would be nice to avoid the hack however
+ */
 	UINT8 *ROM = memory_region(REGION_CPU1);
 
 	ROM[0x05C6] = 0xc3;

@@ -1,13 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Brad Oliver, Bernd Wiebelt, Allard van der Bas
-/***************************************************************************
-
-  machine.c
-
-  Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
-  I/O ports)
-
-***************************************************************************/
+/*
+ * Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
+ * I/O ports)
+ */
 
 #include "driver.h"
 #include "machine/atari_vg.h"
@@ -67,8 +63,6 @@ READ8_HANDLER( asteroib_IN0_r )
 
 	res=readinputport(0);
 
-//  if (activecpu_gettotalcycles() & 0x100)
-//      res |= 0x02;
 	if (!avgdvg_done())
 		res |= 0x80;
 
@@ -97,11 +91,10 @@ READ8_HANDLER( asterock_IN0_r )
 	return res;
 }
 
-/*
+/**
  * These 7 memory locations are used to read the player's controls.
  * Typically, only the high bit is used. This is handled by one input port.
  */
-
 READ8_HANDLER( asteroid_IN1_r )
 {
 	int res;
@@ -162,7 +155,7 @@ WRITE8_HANDLER( asteroid_bank_switch_w )
 	set_led_status (0, ~data & 0x02);
 	set_led_status (1, ~data & 0x01);
     if (cocktail) {
-	    set_led_status (2, asteroid_bank); // RAMSEL signal reflected in LED2
+	    set_led_status (2, asteroid_bank); /* RAMSEL signal reflected in LED2 */
     }
 
 }
@@ -198,7 +191,7 @@ WRITE8_HANDLER( astdelux_bank_switch_w )
 	    set_led_status (2, 0); 
     }
     if (cocktail) {
-	    set_led_status (2, astdelux_bank); // RAMSEL signal reflected in LED2
+	    set_led_status (2, astdelux_bank); /* RAMSEL signal reflected in LED2 */
     }
 
 }
@@ -216,7 +209,7 @@ MACHINE_RESET( asteroid )
 }
 
 
-/*
+/**
  * This is Lunar Lander's Inputport 0.
  */
 READ8_HANDLER( llander_IN0_r )

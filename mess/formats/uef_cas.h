@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol
 /*
-	uef_cas.h
-
-	Format code for uef cassette files
-*/
+ * Format code for uef cassette files
+ */
 
 #ifndef UEF_CAS_H
 #define UEF_CAS_H

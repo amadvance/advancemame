@@ -37,8 +37,10 @@ extern PALETTE_INIT( nick );
 	)<<6)
 
 
-/* Nick executes a Display list, in the form of a list of Line Parameter
-Tables, this is the form of the data */
+/*
+ * Nick executes a Display list, in the form of a list of Line Parameter
+ * Tables, this is the form of the data
+ */
 typedef struct LPT_ENTRY
 {
 	unsigned char SC;		/* scanlines in this modeline (two's complement) */

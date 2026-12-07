@@ -137,7 +137,7 @@ INLINE void WRITE_NIBBLE(SaturnAdr adr, SaturnNib nib)
 #define S64_READ_X(r) (S64_WORD(r,0)&0xfff)
 #define S64_WRITE_X(r,v) (S64_WORD(r,0)=(S64_WORD(r,0)&~0xfff)|(v))
 
-// for address reg operations
+/* for address reg operations */
 #define S64_READ_WORD(r,nr) S64_WORD(r,nr)
 #define S64_WRITE_WORD(r,nr,v) (S64_WORD(r,nr)=v)
 
@@ -241,7 +241,9 @@ INLINE void saturn_in(int reg)
 INLINE void saturn_sethex(void) { saturn.decimal=0; }
 INLINE void saturn_setdec(void) { saturn.decimal=1; }
 
-/* st related */
+/**
+ * St related
+ */
 INLINE void saturn_clear_st(void)
 {
 	saturn.st=0;
@@ -382,7 +384,9 @@ INLINE void saturn_hst_bits_cleared(void)
 	saturn.carry=!(saturn.hst&READ_OP_ARG());
 }
 
-/* p related */
+/**
+ * P related
+ */
 INLINE void saturn_exchange_p(void)
 {
 	int nr=READ_OP_ARG();
@@ -481,7 +485,7 @@ INLINE void saturn_call(int adr)
 {
 	saturn_push(saturn.pc);
 	saturn.pc=adr;
-//	saturn_ICount-=10;
+/* saturn_ICount-=10; */
 	change_pc(saturn.pc);
 }
 
@@ -489,7 +493,7 @@ INLINE void saturn_return(int yes)
 {
 	if (yes) {
 		saturn.pc=saturn_pop();
-//	saturn_ICount-=10;
+/* saturn_ICount-=10; */
 		change_pc(saturn.pc);
 	}
 }
@@ -497,7 +501,7 @@ INLINE void saturn_return(int yes)
 INLINE void saturn_return_carry_set(void)
 {
 	saturn.pc=saturn_pop();
-//	saturn_ICount-=10;
+/* saturn_ICount-=10; */
 	change_pc(saturn.pc);
 	saturn.carry=1;
 }
@@ -505,7 +509,7 @@ INLINE void saturn_return_carry_set(void)
 INLINE void saturn_return_carry_clear(void)
 {
 	saturn.pc=saturn_pop();
-//	saturn_ICount-=10;
+/* saturn_ICount-=10; */
 	change_pc(saturn.pc);
 	saturn.carry=0;
 }
@@ -513,7 +517,7 @@ INLINE void saturn_return_carry_clear(void)
 INLINE void saturn_return_interrupt(void)
 {
 	saturn.pc=saturn_pop();
-//	saturn_ICount-=10;
+/* saturn_ICount-=10; */
 	change_pc(saturn.pc);
 }
 
@@ -521,7 +525,7 @@ INLINE void saturn_return_xm_set(void)
 {
 	saturn.pc=saturn_pop();
 	saturn.hst|=XM;
-//	saturn_ICount-=10;
+/* saturn_ICount-=10; */
 	change_pc(saturn.pc);
 }
 
@@ -790,9 +794,6 @@ INLINE void saturn_exchange_pc(int reg)
 	S64_WRITE_A(reg, temp);
 }
 
-/*************************************************************************************
- address register related
-*************************************************************************************/
 INLINE void saturn_load_adr(int reg, int nibbles)
 {
 	switch (nibbles) {
@@ -918,9 +919,9 @@ INLINE void saturn_set_bit(int reg)
 	}
 }
 
-/****************************************************************************
- clear opers
- ****************************************************************************/
+/**
+ * Clear opers
+ */
 INLINE void saturn_clear(int reg, int begin, int count)
 {
 	int i;
@@ -930,9 +931,6 @@ INLINE void saturn_clear(int reg, int begin, int count)
 	}
 }
 
-/****************************************************************************
- exchange opers
- ****************************************************************************/
 INLINE void saturn_exchange(int left, int begin, int count, int right)
 {
 	int i;
@@ -945,9 +943,9 @@ INLINE void saturn_exchange(int left, int begin, int count, int right)
 	}
 }
 
-/****************************************************************************
- copy opers
- ****************************************************************************/
+/**
+ * Copy opers
+ */
 INLINE void saturn_copy(int dest, int begin, int count, int src)
 {
 	int i;
@@ -957,9 +955,9 @@ INLINE void saturn_copy(int dest, int begin, int count, int src)
 	}
 }
 
-/****************************************************************************
- add opers
- ****************************************************************************/
+/**
+ * Add opers
+ */
 INLINE void saturn_add(int reg, int begin, int count, int right)
 {
 	int i, t=0;
@@ -990,9 +988,6 @@ INLINE void saturn_add_const(int reg, int begin, int count, SaturnNib right)
 	saturn.carry=t>=0x10;
 }
 
-/****************************************************************************
- sub opers
- ****************************************************************************/
 INLINE void saturn_sub(int reg, int begin, int count, int right)
 {
 	int i, t=0;
@@ -1023,9 +1018,6 @@ INLINE void saturn_sub_const(int reg, int begin, int count, int right)
 	saturn.carry=t<0;
 }
 
-/****************************************************************************
- sub2 opers (a=b-a)
- ****************************************************************************/
 INLINE void saturn_sub2(int reg, int begin, int count, int right)
 {
 	int i, t=0;
@@ -1039,9 +1031,6 @@ INLINE void saturn_sub2(int reg, int begin, int count, int right)
 	saturn.carry=t<0;
 }
 
-/****************************************************************************
- increment opers
- ****************************************************************************/
 INLINE void saturn_increment(int reg, int begin, int count)
 {
 	int i, t=0;
@@ -1054,9 +1043,6 @@ INLINE void saturn_increment(int reg, int begin, int count)
 	}
 }
 
-/****************************************************************************
- decrement opers
- ****************************************************************************/
 INLINE void saturn_decrement(int reg, int begin, int count)
 {
 	int i, t=0;
@@ -1070,9 +1056,6 @@ INLINE void saturn_decrement(int reg, int begin, int count)
 	saturn.carry=t==0;
 }
 
-/****************************************************************************
- invert (1 complement)  opers
- ****************************************************************************/
 INLINE void saturn_invert(int reg, int begin, int count)
 {
 	int i;
@@ -1085,9 +1068,6 @@ INLINE void saturn_invert(int reg, int begin, int count)
 	}
 }
 
-/****************************************************************************
- negate (2 complement)  opers
- ****************************************************************************/
 INLINE void	saturn_negate(int reg, int begin, int count)
 {
 	int i;
@@ -1102,9 +1082,6 @@ INLINE void	saturn_negate(int reg, int begin, int count)
 	}
 }
 
-/****************************************************************************
- or opers
- ****************************************************************************/
 INLINE void saturn_or(int dest, int begin, int count, int src)
 {
 	int i;
@@ -1115,9 +1092,6 @@ INLINE void saturn_or(int dest, int begin, int count, int src)
 	}
 }
 
-/****************************************************************************
- and opers
- ****************************************************************************/
 INLINE void saturn_and(int dest, int begin, int count, int src)
 {
 	int i;
@@ -1128,9 +1102,6 @@ INLINE void saturn_and(int dest, int begin, int count, int src)
 	}
 }
 
-/****************************************************************************
- shift nibbles left opers
- ****************************************************************************/
 INLINE void saturn_shift_nibble_left(int reg, int begin, int count)
 {
 	int i;
@@ -1142,9 +1113,6 @@ INLINE void saturn_shift_nibble_left(int reg, int begin, int count)
 	saturn_ICount-=2;
 }
 
-/****************************************************************************
- shift nibbles right opers
- ****************************************************************************/
 INLINE void saturn_shift_nibble_right(int reg, int begin, int count)
 {
 	int i;
@@ -1156,9 +1124,6 @@ INLINE void saturn_shift_nibble_right(int reg, int begin, int count)
 	saturn_ICount-=2;
 }
 
-/****************************************************************************
- rotate nibble left opers
- ****************************************************************************/
 INLINE void saturn_rotate_nibble_left_w(int reg)
 {
 	SaturnNib a=S64_READ_NIBBLE(reg, 15);
@@ -1176,9 +1141,6 @@ INLINE void saturn_rotate_nibble_right_w(int reg)
 	saturn_ICount-=32;
 }
 
-/****************************************************************************
- shift right opers
- ****************************************************************************/
 INLINE void saturn_shift_right(int reg, int begin, int count)
 {
 	int i, t, c=0;
@@ -1194,9 +1156,6 @@ INLINE void saturn_shift_right(int reg, int begin, int count)
 }
 
 
-/****************************************************************************
- shift left opers, sets carry!
- ****************************************************************************/
 INLINE void saturn_shift_left(int reg, int begin, int count)
 {
 	SaturnNib t;

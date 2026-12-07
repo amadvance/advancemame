@@ -1,23 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Coates
-/**************************************************************************
-
-    Gorf/Votrax SC-01 Emulator
-
-    Mike@Dissfulfils.co.uk
-
-        Modified to match phonemes to words
-
-        Ajudd@quantime.co.uk
-
-**************************************************************************
-
-gorf_sh_w      - Write data to votrax port
-gorf_sh_status - Return busy status (-1 = busy)
-gorf_port_2_r  - Returns status of voice port
-gorf_sh_ update- Null
-
-**************************************************************************/
+/*
+ *     Gorf/Votrax SC-01 Emulator
+ *
+ *     Mike@Dissfulfils.co.uk
+ *
+ *         Modified to match phonemes to words
+ *
+ *         Ajudd@quantime.co.uk
+ *
+ * gorf_sh_w      - Write data to votrax port
+ * gorf_sh_status - Return busy status (-1 = busy)
+ * gorf_port_2_r  - Returns status of voice port
+ * gorf_sh_ update- Null
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -26,9 +22,7 @@ gorf_sh_ update- Null
 #include "includes/astrocde.h"
 
 
-/****************************************************************************
- * 64 Phonemes - currently 1 sample per phoneme, will be combined sometime!
- ****************************************************************************/
+/* 64 Phonemes - currently 1 sample per phoneme, will be combined sometime! */
 
 static const char *PhonemeTable[65] =
 {
@@ -104,7 +98,7 @@ const char *gorf_sample_names[] =
  "warrior.wav","warriors.wav","will.wav",
  "you.wav","you.wav","you.wav","you.wav","your.wav","your.wav","yourself.wav",
  "s.wav","for.wav","for.wav","will.wav","gorph.wav",
-// Missing Samples
+/* Missing Samples */
  "coin.wav", "attack.wav","bite.wav","conquer.wav","devour.wav","dust.wav",
  "galaxy.wav","got.wav","power.wav","try.wav","supreme.wav","all.wav",
  "hail.wav","emperor.wav",
@@ -186,8 +180,9 @@ int gorf_status_r(void)
     return !sample_playing(0);
 }
 
-/* Read from port 2 (0x12) returns speech status as 0x80 */
-
+/**
+ * Read from port 2 (0x12) returns speech status as 0x80
+ */
 READ8_HANDLER( gorf_port_2_r )
 {
     int Ans;

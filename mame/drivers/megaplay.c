@@ -1,36 +1,36 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* Sega MegaPlay */
+/*
+ * Sega MegaPlay
+ */
 
 /*
-
-todo: cleanup, fix so that everything works properly
-      rewrite genesis emulation (so that it works perfectly with every genesis game)
-
-About MegaPlay:
-
-Megaplay games are specially designed Genesis games, produced for arcade use.
-
-The code of these games has significant modifications when compared to the Genesis
-releases and in many cases the games are cut-down versions of the games released for
-the home system.  For example, Sonic has less zones, and no special stages, thus making
-it impossible to get all the chaos emeralds.  Zones also have a strict timer.
-
-Coins buy you credits on Megaplay games, meaning if you lose all your lives the game is
-over, like a regular Arcade game.
-
-Like the Megatech the Megaplay boards have an additional Z80 and SMS VDP chip when compared
-to the standard Genesis hardware.  In this case the additional hardware creates a layer
-which is displayed as an overlay to the game screen.  This layer contains basic text
-such as Insert Coin, and the Megaplay Logo / Instructions during the attract loop.
-
-Communication between the various CPUs seems to be fairly complex and it is not fully
-understood what is shared, where, and how.  One of the BIOS sets doesn't work, maybe for
-this reason.
-
-Only a handful of games were released for this system.
-
-*/
+ * todo: cleanup, fix so that everything works properly
+ *       rewrite genesis emulation (so that it works perfectly with every genesis game)
+ *
+ * About MegaPlay:
+ *
+ * Megaplay games are specially designed Genesis games, produced for arcade use.
+ *
+ * The code of these games has significant modifications when compared to the Genesis
+ * releases and in many cases the games are cut-down versions of the games released for
+ * the home system.  For example, Sonic has less zones, and no special stages, thus making
+ * it impossible to get all the chaos emeralds.  Zones also have a strict timer.
+ *
+ * Coins buy you credits on Megaplay games, meaning if you lose all your lives the game is
+ * over, like a regular Arcade game.
+ *
+ * Like the Megatech the Megaplay boards have an additional Z80 and SMS VDP chip when compared
+ * to the standard Genesis hardware.  In this case the additional hardware creates a layer
+ * which is displayed as an overlay to the game screen.  This layer contains basic text
+ * such as Insert Coin, and the Megaplay Logo / Instructions during the attract loop.
+ *
+ * Communication between the various CPUs seems to be fairly complex and it is not fully
+ * understood what is shared, where, and how.  One of the BIOS sets doesn't work, maybe for
+ * this reason.
+ *
+ * Only a handful of games were released for this system.
+ */
 
 #include "driver.h"
 #include "genesis.h"
@@ -41,20 +41,22 @@ Only a handful of games were released for this system.
 #define MP_ROM  0x10
 #define MP_GAME 0
 
-unsigned char bios_bank; // ROM bank selection
-static unsigned short game_banksel;  // Game bank selection
-static unsigned int bios_mode = MP_ROM;  // determines whether ROM banks or Game data
-                                  // is to read from 0x8000-0xffff
-static unsigned int bios_width;  // determines the way the game info ROM is read
+unsigned char bios_bank; /* ROM bank selection */
+static unsigned short game_banksel;  /* Game bank selection */
+static unsigned int bios_mode = MP_ROM;  /* determines whether ROM banks or Game data */
+                                  /* is to read from 0x8000-0xffff */
+static unsigned int bios_width;  /* determines the way the game info ROM is read */
 unsigned char bios_ctrl[6];
 static unsigned char bios_6600;
 
-/* 68k to BIOS serial link on the low bits of the port C data register.
-   The game pulses the clock bit for only a few microseconds, but the BIOS polls
-   it with a period of about 14 microseconds, so a pulse is missed unless the
-   timing happens to match. The BIOS gives up after a few frames and the game
-   then waits forever on a black screen (Tecmo World Cup). Let the BIOS see
-   every value written by the 68k, one for each read, to make it deterministic. */
+/*
+ * 68k to BIOS serial link on the low bits of the port C data register.
+ * The game pulses the clock bit for only a few microseconds, but the BIOS polls
+ * it with a period of about 14 microseconds, so a pulse is missed unless the
+ * timing happens to match. The BIOS gives up after a few frames and the game
+ * then waits forever on a black screen (Tecmo World Cup). Let the BIOS see
+ * every value written by the 68k, one for each read, to make it deterministic.
+ */
 #define IOC_QUEUE_SIZE 16
 static unsigned char ioc_queue[IOC_QUEUE_SIZE];
 static int ioc_count;
@@ -64,11 +66,11 @@ static unsigned char bios_6403;
 static unsigned char bios_6402_latch;
 static unsigned char bios_6404;
 static unsigned char* ic3_ram;
-//static unsigned char ic36_ram[0x4000];
+/* static unsigned char ic36_ram[0x4000]; */
 static unsigned char ic37_ram[0x8000];
 UINT16 *ic36_ram;
 
-static unsigned int readpos = 1;  // serial bank selection position (9-bit)
+static unsigned int readpos = 1;  /* serial bank selection position (9-bit) */
 static UINT32 mp_bios_bank_addr;
 
 
@@ -242,7 +244,7 @@ INPUT_PORTS_START ( mp_sonic )
 	MEGAPLAY_DSWB
 
 	PORT_START
-	// DSW C  (per game settings)
+	/* DSW C  (per game settings) */
 	PORT_DIPNAME( 0x03, 0x01, "Initial Players" )
     PORT_DIPSETTING( 0x00, "4" )
     PORT_DIPSETTING( 0x01, "3" )
@@ -254,11 +256,13 @@ INPUT_PORTS_START ( mp_sonic )
     PORT_DIPSETTING( 0x04, DEF_STR( Hard ) )
     PORT_DIPSETTING( 0x08, DEF_STR( Easy ) )
     PORT_DIPSETTING( 0x0c, DEF_STR( Normal ) )
-    // Who knows...
-//  PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 4") PORT_CODE(KEYCODE_G)
-//  PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 5") PORT_CODE(KEYCODE_H)
-//  PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 6") PORT_CODE(KEYCODE_J)
-//  PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 7") PORT_CODE(KEYCODE_K)
+    /* Who knows... */
+/*
+ * PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 4") PORT_CODE(KEYCODE_G)
+ * PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 5") PORT_CODE(KEYCODE_H)
+ * PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 6") PORT_CODE(KEYCODE_J)
+ * PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 7") PORT_CODE(KEYCODE_K)
+ */
 
 INPUT_PORTS_END
 
@@ -270,7 +274,7 @@ INPUT_PORTS_START ( mp_gaxe2 )
 	MEGAPLAY_DSWB
 
 	PORT_START
-	// DSW C  (per game settings)
+	/* DSW C  (per game settings) */
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Difficulty ) )
     PORT_DIPSETTING( 0x01, DEF_STR( Normal ) )
     PORT_DIPSETTING( 0x00, DEF_STR( Hard ) )
@@ -287,11 +291,13 @@ INPUT_PORTS_START ( mp_gaxe2 )
     PORT_DIPSETTING( 0x08, DEF_STR( Off )  )
     PORT_DIPSETTING( 0x00, DEF_STR( On ) )
 
-    // Who knows...
-//  PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 4") PORT_CODE(KEYCODE_G)
-//  PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 5") PORT_CODE(KEYCODE_H)
-//  PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 6") PORT_CODE(KEYCODE_J)
-//  PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 7") PORT_CODE(KEYCODE_K)
+    /* Who knows... */
+/*
+ * PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 4") PORT_CODE(KEYCODE_G)
+ * PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 5") PORT_CODE(KEYCODE_H)
+ * PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 6") PORT_CODE(KEYCODE_J)
+ * PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 7") PORT_CODE(KEYCODE_K)
+ */
 
 INPUT_PORTS_END
 
@@ -303,7 +309,7 @@ INPUT_PORTS_START ( mp_col3 )
 	MEGAPLAY_DSWB
 
 	PORT_START
-	// DSW C  (per game settings)
+	/* DSW C  (per game settings) */
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Language ) )
     PORT_DIPSETTING( 0x01, DEF_STR( English ) )
     PORT_DIPSETTING( 0x00, DEF_STR( Japanese ) )
@@ -318,11 +324,13 @@ INPUT_PORTS_START ( mp_col3 )
     PORT_DIPSETTING( 0x04, "Fast"  )
     PORT_DIPSETTING( 0x00, "Max"  )
 
-    // Who knows...
-//  PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 4") PORT_CODE(KEYCODE_G)
-//  PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 5") PORT_CODE(KEYCODE_H)
-//  PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 6") PORT_CODE(KEYCODE_J)
-//  PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 7") PORT_CODE(KEYCODE_K)
+    /* Who knows... */
+/*
+ * PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 4") PORT_CODE(KEYCODE_G)
+ * PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 5") PORT_CODE(KEYCODE_H)
+ * PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 6") PORT_CODE(KEYCODE_J)
+ * PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 7") PORT_CODE(KEYCODE_K)
+ */
 
 INPUT_PORTS_END
 
@@ -334,7 +342,7 @@ INPUT_PORTS_START ( mp_twc )
 	MEGAPLAY_DSWB
 
 	PORT_START
-	// DSW C  (per game settings)
+	/* DSW C  (per game settings) */
 	PORT_DIPNAME( 0x01, 0x01, "Time" )
     PORT_DIPSETTING( 0x01, DEF_STR( Normal ) )
     PORT_DIPSETTING( 0x00, "Short" )
@@ -359,7 +367,7 @@ INPUT_PORTS_START ( mp_sor2 )
 	MEGAPLAY_DSWB
 
 	PORT_START
-	// DSW C  (per game settings)
+	/* DSW C  (per game settings) */
 	PORT_DIPNAME( 0x03, 0x01, DEF_STR( Lives ) )
     PORT_DIPSETTING( 0x00, "4" )
     PORT_DIPSETTING( 0x01, "3" )
@@ -382,7 +390,7 @@ INPUT_PORTS_START ( mp_bio )
 	MEGAPLAY_DSWB
 
 	PORT_START
-	// DSW C  (per game settings)
+	/* DSW C  (per game settings) */
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Lives ) )
     PORT_DIPSETTING( 0x00, "5" )
     PORT_DIPSETTING( 0x01, "4" )
@@ -405,7 +413,7 @@ INPUT_PORTS_START ( mp_gslam )
 	MEGAPLAY_DSWB
 
 	PORT_START
-	// DSW C  (per game settings)
+	/* DSW C  (per game settings) */
 	PORT_DIPNAME( 0x07, 0x04, DEF_STR ( Game_Time ) )
     PORT_DIPSETTING( 0x00, "5:00" )
     PORT_DIPSETTING( 0x01, "4:30" )
@@ -431,7 +439,7 @@ INPUT_PORTS_START ( mp_mazin )
 	MEGAPLAY_DSWB
 
 	PORT_START
-	// DSW C  (per game settings)
+	/* DSW C  (per game settings) */
 	PORT_DIPNAME( 0x03, 0x01, "Initial Player" )
 	PORT_DIPSETTING( 0x02, "1" )
 	PORT_DIPSETTING( 0x03, "2" )
@@ -454,7 +462,7 @@ INPUT_PORTS_START ( mp_soni2 )
 	MEGAPLAY_DSWB
 
 	PORT_START
-	// DSW C  (per game settings)
+	/* DSW C  (per game settings) */
 	PORT_DIPNAME( 0x03, 0x01, "Initial Players (Normal mode)" )
     PORT_DIPSETTING( 0x00, "4" )
     PORT_DIPSETTING( 0x01, "3" )
@@ -477,7 +485,7 @@ static INPUT_PORTS_START ( mp_shnb3 )
 	MEGAPLAY_DSWB
 
 	PORT_START
-	// DSW C  (per game settings)
+	/* DSW C  (per game settings) */
 	PORT_DIPNAME( 0x03, 0x01, DEF_STR( Lives ) )
     PORT_DIPSETTING( 0x00, "4" )
     PORT_DIPSETTING( 0x01, "3" )
@@ -513,8 +521,9 @@ INPUT_PORTS_START ( mp_gunhe )
     PORT_DIPSETTING( 0x0c, "Normal" )
 INPUT_PORTS_END
 
-/*MEGAPLAY specific*/
-
+/**
+ * MEGAPLAY specific
+ */
 static READ8_HANDLER( megaplay_bios_banksel_r )
 {
 	return bios_bank;
@@ -522,11 +531,12 @@ static READ8_HANDLER( megaplay_bios_banksel_r )
 
 static WRITE8_HANDLER( megaplay_bios_banksel_w )
 {
-/*  Multi-slot note:
-    Bits 0 and 1 appear to determine the selected game slot.
-    It should be possible to multiplex different game ROMs at
-    0x000000-0x3fffff based on these bits.
-*/
+/*
+ * Multi-slot note:
+ * Bits 0 and 1 appear to determine the selected game slot.
+ * It should be possible to multiplex different game ROMs at
+ * 0x000000-0x3fffff based on these bits.
+ */
 	bios_bank = data;
 	bios_mode = MP_ROM;
 }
@@ -549,7 +559,7 @@ static READ8_HANDLER( bank_r )
 	UINT32 fulladdress = mp_bios_bank_addr + offset;
 	UINT8* bank = memory_region(REGION_CPU3);
 
-	if (fulladdress <= 0x3fffff) // ROM addresses
+	if (fulladdress <= 0x3fffff) /* ROM addresses */
 	{
 		if (bios_mode == MP_ROM)
 		{
@@ -572,7 +582,7 @@ static READ8_HANDLER( bank_r )
 			return memory_region(REGION_CPU1)[fulladdress ^ 0x01];
 		}
 	}
-	else if (fulladdress >= 0xa10000 && fulladdress <= 0xa1001f) // IO access
+	else if (fulladdress >= 0xa10000 && fulladdress <= 0xa1001f) /* IO access */
 	{
 		return megaplay_genesis_io_r((offset & 0x1f) / 2, 0xffff);
 	}
@@ -586,7 +596,7 @@ static WRITE8_HANDLER ( bank_w )
 {
 	UINT32 fulladdress = mp_bios_bank_addr + offset;
 
-	if (fulladdress <= 0x3fffff && (bios_width & 0x08)) // ROM / Megaplay Custom Addresses
+	if (fulladdress <= 0x3fffff && (bios_width & 0x08)) /* ROM / Megaplay Custom Addresses */
 	{
 		if (offset <= 0x1fff)
 		{
@@ -597,7 +607,7 @@ static WRITE8_HANDLER ( bank_w )
 			((UINT8 *)ic36_ram)[offset - 0x2000] = data;
 		}
 	}
-	else if (fulladdress >= 0xa10000 && fulladdress <= 0xa1001f) // IO Access
+	else if (fulladdress >= 0xa10000 && fulladdress <= 0xa1001f) /* IO Access */
 	{
 		genesis_io_w((offset & 0x1f) / 2, data, 0xffff);
 	}
@@ -625,9 +635,11 @@ static WRITE8_HANDLER( megaplay_bios_6404_w )
 {
 	if(((bios_6404 & 0x0c) == 0x00) && ((data & 0x0c) == 0x0c))
 	{
-		/* the reset of the 68k clears the I/O port. Without this the BIOS reads the
-           stale clock bit left by the previous 68k run, starts a transfer while the
-           68k is still booting, and it stays one group out of phase with the game */
+		/*
+		 * the reset of the 68k clears the I/O port. Without this the BIOS reads the
+		 * stale clock bit left by the previous 68k run, starts a transfer while the
+		 * 68k is still booting, and it stays one group out of phase with the game
+		 */
 		genesis_io_ram[3] &= ~0x07;
 		ioc_count = 0;
 		ioc_seen = 0;
@@ -653,13 +665,14 @@ static WRITE8_HANDLER( megaplay_bios_width_w )
 
 static READ8_HANDLER( megaplay_bios_6600_r )
 {
-/*  Multi-slot note:
-    0x6600 appears to be used to check for extra slots being used.
-    Enter the following line in place of the return statement in this
-    function to make the BIOS check all 4 slots (3 and 4 will be "not used")
-        return (bios_6600 & 0xfe) | (bios_bank & 0x01);
-*/
-	return bios_6600;// & 0xfe;
+/*
+ * Multi-slot note:
+ * 0x6600 appears to be used to check for extra slots being used.
+ * Enter the following line in place of the return statement in this
+ * function to make the BIOS check all 4 slots (3 and 4 will be "not used")
+ *     return (bios_6600 & 0xfe) | (bios_bank & 0x01);
+ */
+	return bios_6600; /* & 0xfe; */
 }
 
 static WRITE8_HANDLER( megaplay_bios_6600_w )
@@ -716,7 +729,7 @@ static ADDRESS_MAP_START( megaplay_z80_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_WRITE(MWA8_BANK1) AM_BASE(&genesis_z80_ram)
  	AM_RANGE(0x2000, 0x3fff) AM_WRITE(MWA8_BANK2)
 	AM_RANGE(0x4000, 0x7fff) AM_WRITE(genesis_z80_w)
- // AM_RANGE(0x8000, 0xffff) AM_WRITE(genesis_z80_bank_w)
+ /* AM_RANGE(0x8000, 0xffff) AM_WRITE(genesis_z80_bank_w) */
 ADDRESS_MAP_END
 
 
@@ -758,14 +771,16 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( megaplay_bios_readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-//  AM_RANGE(0xdc, 0xdc) AM_READ(megatech_bios_port_dc_r)  // player inputs
-//  AM_RANGE(0xdd, 0xdd) AM_READ(megatech_bios_port_dd_r)  // other player 2 inputs
+/*
+ * AM_RANGE(0xdc, 0xdc) AM_READ(megatech_bios_port_dc_r)  // player inputs
+ * AM_RANGE(0xdd, 0xdd) AM_READ(megatech_bios_port_dd_r)  // other player 2 inputs
+ */
 	AM_RANGE(0xbe, 0xbf) AM_READ(megatech_bios_port_be_bf_r)			/* VDP */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( megaplay_bios_writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-//  AM_RANGE(0x3f, 0x3f) AM_WRITE(megatech_bios_port_ctrl_w)
+/* AM_RANGE(0x3f, 0x3f) AM_WRITE(megatech_bios_port_ctrl_w) */
 	AM_RANGE(0x7f, 0x7f) AM_WRITE(SN76496_1_w)	/* SN76489 */
 	AM_RANGE(0xbe, 0xbf) AM_WRITE(megatech_bios_port_be_bf_w)			/* VDP */
 ADDRESS_MAP_END
@@ -800,7 +815,7 @@ static MACHINE_DRIVER_START( megaplay )
 	MDRV_SOUND_ROUTE(0, "mono", 0.50)
 	MDRV_SOUND_ROUTE(1, "mono", 0.50)
 
-//  MDRV_CPU_PROGRAM_MAP(megaplay_genesis_readmem, genesis_writemem)
+/* MDRV_CPU_PROGRAM_MAP(megaplay_genesis_readmem, genesis_writemem) */
 
 	MDRV_VIDEO_START(megaplay)
 	MDRV_VIDEO_UPDATE(megaplay)
@@ -824,7 +839,7 @@ MACHINE_DRIVER_END
 
 SYSTEM_BIOS_START( megaplay )
 	SYSTEM_BIOS_ADD( 0, "ver1",       "Megaplay Bios (Ver. 1)" )
-	SYSTEM_BIOS_ADD( 1, "ver2",       "Megaplay Bios (Ver. 2)" ) // this one doesn't boot .. dump was verified with another working pcb
+	SYSTEM_BIOS_ADD( 1, "ver2",       "Megaplay Bios (Ver. 2)" ) /* this one doesn't boot .. dump was verified with another working pcb */
 SYSTEM_BIOS_END
 
 #define ROM_LOAD_BIOS(bios,name,offset,length,hash) \
@@ -852,8 +867,10 @@ ROM_START( mp_sonic ) /* Sonic */
 	MEGAPLAY_BIOS
 ROM_END
 
-/* this cart looks to be a conversion from something else.. sega rom numbers were missing
-   but the code looks like it's probably real */
+/*
+ * this cart looks to be a conversion from something else.. sega rom numbers were missing
+ * but the code looks like it's probably real
+ */
 /* pcb  171-5834 */
 ROM_START( mp_col3 ) /* Columns 3 */
 	ROM_REGION( 0x400000, REGION_CPU1, 0 )
@@ -875,7 +892,7 @@ ROM_START( mp_gaxe2 ) /* Golden Axe 2, revision B */
 	/* Game Instruction rom copied to 0x300000 - 0x310000 (odd / even bytes equal) */
 
 	ROM_REGION( 0x8000, REGION_USER1, 0 ) /* Game Instructions */
-	ROM_LOAD( "ep15175-02b.ic3", 0x000000, 0x08000, CRC(3039b653) SHA1(b19874c74d0fc0cca1169f62e5e74f0e8ca83679) ) // 15175-02b.ic3
+	ROM_LOAD( "ep15175-02b.ic3", 0x000000, 0x08000, CRC(3039b653) SHA1(b19874c74d0fc0cca1169f62e5e74f0e8ca83679) ) /* 15175-02b.ic3 */
 
 	ROM_REGION( 0x28000, REGION_CPU3, 0 ) /* Bios */
 	MEGAPLAY_BIOS
@@ -901,7 +918,7 @@ ROM_START( mp_gslam ) /* Grand Slam */
 	/* Game Instruction rom copied to 0x300000 - 0x310000 (odd / even bytes equal) */
 
 	ROM_REGION( 0x8000, REGION_USER1, 0 ) /* Game Instructions */
-	ROM_LOAD( "epr-15175-03.ic3", 0x000000, 0x08000, CRC(70ea1aec) SHA1(0d9d82a1f8aa51d02707f7b343e7cfb6591efccd) ) // 15175-02b.ic3
+	ROM_LOAD( "epr-15175-03.ic3", 0x000000, 0x08000, CRC(70ea1aec) SHA1(0d9d82a1f8aa51d02707f7b343e7cfb6591efccd) ) /* 15175-02b.ic3 */
 
 	ROM_REGION( 0x28000, REGION_CPU3, 0 ) /* Bios */
 	MEGAPLAY_BIOS
@@ -1001,10 +1018,12 @@ static DRIVER_INIT (megaplay)
 	UINT8 *game_rom = memory_region(REGION_CPU1);
 	int offs;
 
-	memmove(src+0x10000,src+0x8000,0x18000); // move bios..
+	memmove(src+0x10000,src+0x8000,0x18000); /* move bios.. */
 
-	/* copy game instruction rom to main map.. maybe this should just be accessed
-      through a handler instead?.. */
+	/*
+	 * copy game instruction rom to main map.. maybe this should just be accessed
+	 * through a handler instead?..
+	 */
 	for (offs=0;offs<0x8000;offs++)
 	{
 		UINT8 dat;
@@ -1018,32 +1037,29 @@ static DRIVER_INIT (megaplay)
 }
 
 /*
-Sega Mega Play Cartridges
--------------------------
-
-These are cart-based games for use with Sega Mega Play hardware. There are 2 known types of carts. Both carts
-are very simple, almost exactly the same as Mega Tech carts. They contain just 2 or 3 ROMs.
-PCB 171-6215A has locations for 2 ROMs and is dated 1991.
-PCB 171-5834 has locations for 3 ROMs and is dated 1989.
-
-                                                                       |------------------------------- ROMs ------------------------------|
-                                                                       |                                                                   |
-Game                 PCB #       Sticker on PCB    Sticker on cart      IC1                     IC2                    IC3
--------------------------------------------------------------------------------------------------------------------------------------------
-Sonic The Hedgehog                                    -    -01
-Golden Axe 2                                          -    -02
-Grand Slam           171-5834    837-9165-03       610-0297-03          EPR-15180   (27C020)    EPR-15181    (27C020)  EPR-15175-03 (27256)
-Tecmo World Cup                                       -    -04
-Columns 3            171-5834                      610-0297-04*         2           (27C020)    3            (27C020)  1            (27256)
-Streets Of Rage II   171-6215A   837-9165-05       610-0297-05          MPR-15425   (8316200A)  EPR-15175-05 (27256)   n/a
-Bio-Hazard Battle    171-6215A   837-9165-06       610-0298-06          MPR-15699-F (838200)    EPR-15175-06 (27256)   n/a
-Sonic The Hedgehog 2 171-6215A   837-9165-07       610-0297-07          MPR-16011   (838200)    EPR-15175-07 (27256)   n/a
-Mazin Wars           171-6215A   837-9165-11       610-0297-11          MPR-16460   (838200)    EPR-15175-11 (27256)   n/a
-
-* This is the code for Tecmo World Cup, as the ROMs in the Columns 3 cart
-didn't have original Sega part numbers it's probably a converted TWC cart
-
-*/
+ * Sega Mega Play Cartridges
+ *
+ * These are cart-based games for use with Sega Mega Play hardware. There are 2 known types of carts. Both carts
+ * are very simple, almost exactly the same as Mega Tech carts. They contain just 2 or 3 ROMs.
+ * PCB 171-6215A has locations for 2 ROMs and is dated 1991.
+ * PCB 171-5834 has locations for 3 ROMs and is dated 1989.
+ *
+ *                                                                        |------------------------------- ROMs ------------------------------|
+ *                                                                        |                                                                   |
+ * Game                 PCB #       Sticker on PCB    Sticker on cart      IC1                     IC2                    IC3
+ * Sonic The Hedgehog                                    -    -01
+ * Golden Axe 2                                          -    -02
+ * Grand Slam           171-5834    837-9165-03       610-0297-03          EPR-15180   (27C020)    EPR-15181    (27C020)  EPR-15175-03 (27256)
+ * Tecmo World Cup                                       -    -04
+ * Columns 3            171-5834                      610-0297-04*         2           (27C020)    3            (27C020)  1            (27256)
+ * Streets Of Rage II   171-6215A   837-9165-05       610-0297-05          MPR-15425   (8316200A)  EPR-15175-05 (27256)   n/a
+ * Bio-Hazard Battle    171-6215A   837-9165-06       610-0298-06          MPR-15699-F (838200)    EPR-15175-06 (27256)   n/a
+ * Sonic The Hedgehog 2 171-6215A   837-9165-07       610-0297-07          MPR-16011   (838200)    EPR-15175-07 (27256)   n/a
+ * Mazin Wars           171-6215A   837-9165-11       610-0297-11          MPR-16460   (838200)    EPR-15175-11 (27256)   n/a
+ *
+ * * This is the code for Tecmo World Cup, as the ROMs in the Columns 3 cart
+ * didn't have original Sega part numbers it's probably a converted TWC cart
+ */
 
 /* -- */ GAMEB( 1993, megaplay, 0,        megaplay, megaplay, megaplay, megaplay, ROT0, "Sega",                  "Mega Play BIOS", NOT_A_DRIVER )
 /* 01 */ GAMEB( 1993, mp_sonic, megaplay, megaplay, megaplay, mp_sonic, megaplay, ROT0, "Sega",                  "Sonic The Hedgehog (Mega Play)" , 0 )

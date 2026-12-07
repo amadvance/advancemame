@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Brad Oliver, Fabio Priuli
-/***************************************************************************
-
-Nintendo VS UniSystem and DualSystem - (c) 1984 Nintendo of America
-
-    Portions of this code are heavily based on
-    Brad Oliver's MESS implementation of the NES.
-
-***************************************************************************/
+/*
+ * Nintendo VS UniSystem and DualSystem - (c) 1984 Nintendo of America
+ *
+ *     Portions of this code are heavily based on
+ *     Brad Oliver's MESS implementation of the NES.
+ */
 
 #include "driver.h"
 #include "vidhrdw/ppu2c03b.h"
@@ -21,11 +19,6 @@ static int input_latch[4];
 static UINT8 *remapped_colortable;
 
 static int sound_fix=0;
-/*************************************
- *
- *  Color Mapping
- *
- *************************************/
 
 /* RP2C04-001 */
 /* check 0x08 */
@@ -70,7 +63,7 @@ static UINT8 rp2c04003_colortable[] =
 };
 
 /* RP2C05-004 */
-/* check 0x03 0x1d, 0x38, 0x3b*/
+/* check 0x03 0x1d, 0x38, 0x3b */
 static UINT8 rp2c05004_colortable[] =
 {
 	0x18, 0xff, 0x1c, 0x89, 0xff, 0xff, 0x01, 0x17, /* 0x00 - 0x07 */
@@ -85,7 +78,9 @@ static UINT8 rp2c05004_colortable[] =
 
 
 
-/* remap callback */
+/**
+ * Remap callback
+ */
 static int remap_colors( int num, int addr, int data )
 {
 	/* this is the protection. color codes are shuffled around */
@@ -107,11 +102,6 @@ static int remap_colors( int num, int addr, int data )
 	return data;
 }
 
-/*************************************
- *
- *  Input Ports
- *
- *************************************/
 WRITE8_HANDLER( vsnes_in0_w )
 {
 	/* Toggling bit 0 high then low resets both controllers */
@@ -133,7 +123,7 @@ READ8_HANDLER( gun_in0_r )
 	ret |= readinputport( 2 ); 				/* merge coins, etc */
 	ret |= ( readinputport( 3 ) & 3 ) << 3; /* merge 2 dipswitches */
 
-/* The gun games expect a 1 returned on every 5th read after sound_fix is reset*/
+/* The gun games expect a 1 returned on every 5th read after sound_fix is reset */
 /* Info Supplied by Ben Parnell <xodnizel@home.com> of FCE Ultra fame */
 
 	if (sound_fix == 4)
@@ -212,12 +202,9 @@ READ8_HANDLER( vsnes_in1_1_r )
 
 }
 
-/*************************************
- *
- *  Init machine
- *
- *************************************/
-
+/**
+ * Init machine
+ */
 MACHINE_RESET( vsnes )
 {
 	input_latch[0] = input_latch[1] = 0;
@@ -231,11 +218,9 @@ MACHINE_RESET( vsnes )
 		ppu2c03b_set_vidaccess_callback( 0, remap_colors );
 }
 
-/*************************************
- *
- *  Init machine
- *
- *************************************/
+/**
+ * Init machine
+ */
 MACHINE_RESET( vsdual )
 {
 	input_latch[0] = input_latch[1] = 0;
@@ -253,11 +238,6 @@ MACHINE_RESET( vsdual )
 	}
 }
 
-/*************************************
- *
- *  Common init for all games
- *
- *************************************/
 DRIVER_INIT( vsnes )
 {
 	/* set the controller to default */
@@ -266,12 +246,6 @@ DRIVER_INIT( vsnes )
 	/* no color remapping */
 	remapped_colortable = 0;
 }
-
-/**********************************************************************************
- *
- *  Game and Board-specific initialization
- *
- **********************************************************************************/
 
 static WRITE8_HANDLER( vsnormal_vrom_banking )
 {
@@ -285,7 +259,9 @@ static WRITE8_HANDLER( vsnormal_vrom_banking )
 }
 
 /* Most games switch VROM Banks in controller 0 write */
-/* they dont do any other trickery */
+/**
+ * They dont do any other trickery
+ */
 DRIVER_INIT( vsnormal )
 {
 	/* vrom switching is enabled with bit 2 of $4016 */
@@ -306,10 +282,9 @@ static WRITE8_HANDLER( ppuRC2C05_protection )
 	ppu2c03b_0_w( 0, data );
 }
 
-/**********************************************************************************/
-
-/* Super Mario Bros. Extra ram at $6000 (NV?) and remapped colors */
-
+/**
+ * Super Mario Bros. Extra ram at $6000 (NV?) and remapped colors
+ */
 DRIVER_INIT( suprmrio )
 {
 	/* common init */
@@ -328,10 +303,9 @@ DRIVER_INIT( suprmrio )
 	remapped_colortable = rp2c05004_colortable;
 }
 
-/**********************************************************************************/
-
-/* Gun Games - VROM Banking in controller 0 write */
-
+/**
+ * Gun Games - VROM Banking in controller 0 write
+ */
 static WRITE8_HANDLER( gun_in0_w )
 {
 	static int zapstore;
@@ -397,10 +371,9 @@ DRIVER_INIT( duckhunt )
 	vsnes_do_vrom_bank = 1;
 }
 
-/**********************************************************************************/
-
-/* The Goonies, VS Gradius: ROMs bankings at $8000-$ffff */
-
+/**
+ * The Goonies, VS Gradius: ROMs bankings at $8000-$ffff
+ */
 static WRITE8_HANDLER( goonies_rom_banking )
 {
 	int reg = ( offset >> 12 ) & 0x07;
@@ -493,10 +466,9 @@ DRIVER_INIT( hogalley )
 	remapped_colortable = rp2c04001_colortable;
 }
 
-/***********************************************************************/
-
-/* Vs. Gumshoe */
-
+/**
+ * Vs. Gumshoe
+ */
 static READ8_HANDLER( vsgshoe_security_r )
 {
 	/* low part must be 0x1c */
@@ -536,8 +508,6 @@ DRIVER_INIT( vsgshoe )
 	vsnes_gun_controller = 1;
 	vsnes_do_vrom_bank = 1;
 }
-
-/**********************************************************************************/
 
 /* Dr Mario: ROMs bankings at $8000-$ffff */
 
@@ -674,10 +644,9 @@ DRIVER_INIT( drmario )
 	remapped_colortable = rp2c04003_colortable;
 }
 
-/***********************************************************************/
-
-/* Excite Bike */
-
+/**
+ * Excite Bike
+ */
 DRIVER_INIT( excitebk )
 {
 	/* common init */
@@ -706,10 +675,9 @@ DRIVER_INIT( excitbkj )
 	remapped_colortable = rp2c05004_colortable;
 }
 
-/**********************************************************************************/
-
-/* Mach Rider */
-
+/**
+ * Mach Rider
+ */
 DRIVER_INIT( machridr )
 {
 
@@ -725,10 +693,9 @@ DRIVER_INIT( machridr )
 	remapped_colortable = rp2c04002_colortable;
 }
 
-/**********************************************************************************/
-
-/* VS Slalom */
-
+/**
+ * VS Slalom
+ */
 DRIVER_INIT( vsslalom )
 {
 	/* common init */
@@ -740,10 +707,9 @@ DRIVER_INIT( vsslalom )
 	remapped_colortable = rp2c04002_colortable;
 }
 
-/**********************************************************************************/
-
-/* Castelvania: ROMs bankings at $8000-$ffff */
-
+/**
+ * Castelvania: ROMs bankings at $8000-$ffff
+ */
 static WRITE8_HANDLER( castlevania_rom_banking )
 {
 	int rombank = 0x10000 + ( data & 7 ) * 0x4000;
@@ -768,10 +734,9 @@ DRIVER_INIT( cstlevna )
 	remapped_colortable = rp2c04002_colortable;
 }
 
-/**********************************************************************************/
-
-/* VS Top Gun: ROMs bankings at $8000-$ffff, plus some protection */
-
+/**
+ * VS Top Gun: ROMs bankings at $8000-$ffff, plus some protection
+ */
 static READ8_HANDLER( topgun_security_r )
 {
 	/* low part must be 0x1b */
@@ -793,8 +758,6 @@ DRIVER_INIT( topgun )
 	/* common init */
 	init_vsnes();
 }
-
-/**********************************************************************************/
 
 static int MMC3_cmd, MMC3_prg0, MMC3_prg1;
 static int MMC3_chr[6];
@@ -947,8 +910,9 @@ static WRITE8_HANDLER( mapper4_w )
 	}
 }
 
-/* Common init for MMC3 games */
-
+/**
+ * Common init for MMC3 games
+ */
 DRIVER_INIT( MMC3 )
 {
 	IRQ_enable = IRQ_count = IRQ_count_latch = 0;
@@ -976,8 +940,9 @@ DRIVER_INIT( MMC3 )
 	init_vsnes();
 }
 
-/* Vs. RBI Baseball */
-
+/**
+ * Vs. RBI Baseball
+ */
 static READ8_HANDLER( rbi_hack_r)
 {
 	/* Supplied by Ben Parnell <xodnizel@home.com> of FCE Ultra fame */
@@ -1097,8 +1062,9 @@ static WRITE8_HANDLER( vs108_rom_banking_w )
 	}
 }
 
-/* Vs. TKO Boxing */
-
+/**
+ * Vs. TKO Boxing
+ */
 static READ8_HANDLER( tko_security_r )
 {
 	static int security_counter;
@@ -1129,8 +1095,9 @@ DRIVER_INIT( tkoboxng )
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x5e00, 0x5e01, 0, 0, tko_security_r);
 }
 
-/* Vs. Freedom Force */
-
+/**
+ * Vs. Freedom Force
+ */
 DRIVER_INIT( vsfdf )
 {
 	init_MMC3();
@@ -1143,9 +1110,6 @@ DRIVER_INIT( vsfdf )
 
 	remapped_colortable = rp2c04001_colortable;
 }
-
-/**********************************************************************************/
-/* Platoon rom banking */
 
 static WRITE8_HANDLER( sunsoft3_rom_banking_w )
 {
@@ -1171,9 +1135,6 @@ DRIVER_INIT( platoon )
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x8000, 0xffff, 0, 0, sunsoft3_rom_banking_w);
 	init_vsnes();
 }
-
-/**********************************************************************************/
-/* Vs. Raid on Bungeling Bay (Japan) */
 
 static int ret;
 static WRITE8_HANDLER ( set_bnglngby_irq_w )
@@ -1209,9 +1170,6 @@ DRIVER_INIT( bnglngby )
 	remapped_colortable = rp2c04002_colortable;
 }
 
-/**********************************************************************************/
-/* Vs. Ninja Jajamaru Kun */
-
 static READ8_HANDLER( jajamaru_security_r )
 {
 	/* low part must be 0x40 */
@@ -1220,9 +1178,11 @@ static READ8_HANDLER( jajamaru_security_r )
 
 DRIVER_INIT( jajamaru )
 {
-	//It executes an illegal opcode: 0x04 at 0x9e67 and 0x9e1c
-	//At 0x9e5d and 0x9e12 there is a conditional jump to it
-	//Maybe it should be a DOP (double NOP)
+	/*
+	 * It executes an illegal opcode: 0x04 at 0x9e67 and 0x9e1c
+	 * At 0x9e5d and 0x9e12 there is a conditional jump to it
+	 * Maybe it should be a DOP (double NOP)
+	 */
 
 	/* Protection */
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x2002, 0x2002, 0, 0, jajamaru_security_r );
@@ -1235,10 +1195,9 @@ DRIVER_INIT( jajamaru )
 	init_vsnormal();
 }
 
-/***********************************************************************/
-
-/* Vs. Mighty Bomb Jack */
-
+/**
+ * Vs. Mighty Bomb Jack
+ */
 static READ8_HANDLER( mightybj_security_r )
 {
 	/* low part must be 0x3d */
@@ -1254,9 +1213,6 @@ DRIVER_INIT( mightybj )
 	/* common init */
 	init_vsnes();
 }
-
-/**********************************************************************************/
-/* VS Tennis */
 
 static WRITE8_HANDLER( vstennis_vrom_banking )
 {
@@ -1290,9 +1246,6 @@ DRIVER_INIT( vstennis )
 	memory_set_bankptr(1, &memory_region(REGION_CPU1)[0x6000]);
 }
 
-/**********************************************************************/
-/* VS Wrecking Crew */
-
 DRIVER_INIT( wrecking )
 {
 	/* only differance between this and vstennis is the colors */
@@ -1300,9 +1253,6 @@ DRIVER_INIT( wrecking )
 	init_vstennis();
 	remapped_colortable = rp2c04002_colortable;
 }
-
-/**********************************************************************/
-/* VS Balloon Fight */
 
 DRIVER_INIT( balonfgt )
 {
@@ -1313,9 +1263,6 @@ DRIVER_INIT( balonfgt )
 	remapped_colortable = rp2c04003_colortable;
 }
 
-
-/**********************************************************************/
-/* VS Baseball */
 
 DRIVER_INIT( vsbball )
 {
@@ -1328,9 +1275,6 @@ DRIVER_INIT( vsbball )
 }
 
 
-/**********************************************************************/
-/* Dual Ice Climber Jpn */
-
 DRIVER_INIT( iceclmrj )
 {
 	/* only differance between this and vstennis is the colors */
@@ -1341,8 +1285,6 @@ DRIVER_INIT( iceclmrj )
 
 }
 
-/**********************************************************************/
-/* Battle City */
 DRIVER_INIT( btlecity )
 {
 	init_vsnes();
@@ -1350,8 +1292,6 @@ DRIVER_INIT( btlecity )
 	remapped_colortable = rp2c04003_colortable;
 }
 
-/***********************************************************************/
-/* Tetris */
 DRIVER_INIT( vstetris )
 {
 	/* extra ram at $6000 is enabled with bit 1 of $4016 */

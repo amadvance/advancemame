@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Atari Gauntlet hardware
-
-*************************************************************************/
-
-/*----------- defined in vidhrdw/gauntlet.c -----------*/
+/*
+ * Atari Gauntlet hardware
+ */
 
 extern UINT8 vindctr2_screen_refresh;
 

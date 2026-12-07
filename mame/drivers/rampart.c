@@ -1,25 +1,21 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari Rampart hardware
-
-    driver by Aaron Giles
-
-    Games supported:
-        * Rampart (1990) [3 sets]
-
-    Known bugs:
-        * P3 trackball doesn't work, maybe it needs some kind of fake input port
-
-    Note:
-        P3 buttons 1 and 2 are mapped twice. THIS IS NOT A BUG!
-
-****************************************************************************
-
-    Memory map (TBA)
-
-***************************************************************************/
+/*
+ * Atari Rampart hardware
+ *
+ * driver by Aaron Giles
+ *
+ * Games supported:
+ *     * Rampart (1990) [3 sets]
+ *
+ * Known bugs:
+ *     * P3 trackball doesn't work, maybe it needs some kind of fake input port
+ *
+ * Note:
+ *     P3 buttons 1 and 2 are mapped twice. THIS IS NOT A BUG!
+ *
+ * Memory map (TBA)
+ */
 
 
 #include "driver.h"
@@ -28,12 +24,6 @@
 #include "sound/okim6295.h"
 #include "sound/2413intf.h"
 
-
-/*************************************
- *
- *  Interrupt handling
- *
- *************************************/
 
 static void update_interrupts(void)
 {
@@ -58,12 +48,6 @@ static void scanline_update(int scanline)
 
 
 
-/*************************************
- *
- *  Initialization
- *
- *************************************/
-
 static MACHINE_RESET( rampart )
 {
 	atarigen_eeprom_reset();
@@ -73,12 +57,6 @@ static MACHINE_RESET( rampart )
 }
 
 
-
-/*************************************
- *
- *  MSM5295 I/O
- *
- *************************************/
 
 static READ16_HANDLER( adpcm_r )
 {
@@ -94,12 +72,6 @@ static WRITE16_HANDLER( adpcm_w )
 
 
 
-/*************************************
- *
- *  YM2413 I/O
- *
- *************************************/
-
 static WRITE16_HANDLER( ym2413_w )
 {
 	if (ACCESSING_MSB)
@@ -113,27 +85,22 @@ static WRITE16_HANDLER( ym2413_w )
 
 
 
-/*************************************
- *
- *  Latch write
- *
- *************************************/
-
 static WRITE16_HANDLER( latch_w )
 {
-	/* bit layout in this register:
-
-        0x8000 == VCR ???
-        0x2000 == LETAMODE1 (controls right trackball)
-        0x1000 == CBANK (color bank -- is it ever set to non-zero?)
-        0x0800 == LETAMODE0 (controls center and left trackballs)
-        0x0400 == LETARES (reset LETA analog control reader)
-
-        0x0020 == PMIX0 (ADPCM mixer level)
-        0x0010 == /PCMRES (ADPCM reset)
-        0x000E == YMIX2-0 (YM2413 mixer level)
-        0x0001 == /YAMRES (YM2413 reset)
-    */
+	/*
+	 * bit layout in this register:
+	 *
+	 *  0x8000 == VCR ???
+	 *  0x2000 == LETAMODE1 (controls right trackball)
+	 *  0x1000 == CBANK (color bank -- is it ever set to non-zero?)
+	 *  0x0800 == LETAMODE0 (controls center and left trackballs)
+	 *  0x0400 == LETARES (reset LETA analog control reader)
+	 *
+	 *  0x0020 == PMIX0 (ADPCM mixer level)
+	 *  0x0010 == /PCMRES (ADPCM reset)
+	 *  0x000E == YMIX2-0 (YM2413 mixer level)
+	 *  0x0001 == /YAMRES (YM2413 reset)
+	 */
 
 	/* upper byte being modified? */
 	if (ACCESSING_MSB)
@@ -151,12 +118,6 @@ static WRITE16_HANDLER( latch_w )
 }
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( main_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM)
@@ -197,15 +158,9 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
-
 INPUT_PORTS_START( rampart )
 	PORT_START
-	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(3) // alternate button1
+	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(3) /* alternate button1 */
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(3)
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_UNUSED )
@@ -223,7 +178,7 @@ INPUT_PORTS_START( rampart )
 	PORT_BIT( 0x00f8, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
-	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(3) // alternate button2
+	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(3) /* alternate button2 */
 	PORT_SERVICE( 0x0800, IP_ACTIVE_LOW )
 	PORT_BIT( 0xf000, IP_ACTIVE_LOW, IPT_UNUSED )
 
@@ -247,7 +202,7 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( ramprt2p )
 	PORT_START
-	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(3) // alternate button1
+	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(3) /* alternate button1 */
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(3)
 	PORT_DIPNAME( 0x0004, 0x0004, DEF_STR( Players ) )
 	PORT_DIPSETTING(    0x0000, "2")
@@ -267,7 +222,7 @@ INPUT_PORTS_START( ramprt2p )
 	PORT_BIT( 0x00f8, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
-	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(3) // alternate button2
+	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(3) /* alternate button2 */
 	PORT_SERVICE( 0x0800, IP_ACTIVE_LOW )
 	PORT_BIT( 0xf000, IP_ACTIVE_LOW, IPT_UNUSED )
 
@@ -348,12 +303,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
-
 static const gfx_layout molayout =
 {
 	8,8,
@@ -373,12 +322,6 @@ static const gfx_decode gfxdecodeinfo[] =
 };
 
 
-
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
 
 static MACHINE_DRIVER_START( rampart )
 
@@ -415,12 +358,6 @@ static MACHINE_DRIVER_START( rampart )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
 
 ROM_START( rampart )
 	ROM_REGION( 0x148000, REGION_CPU1, 0 )
@@ -475,12 +412,6 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
-
 static DRIVER_INIT( rampart )
 {
 	static const UINT16 compressed_default_eeprom[] =
@@ -514,12 +445,6 @@ static DRIVER_INIT( rampart )
 }
 
 
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME( 1990, rampart,  0,       rampart, rampart,  rampart, ROT0, "Atari Games", "Rampart (Trackball)", 0 )
 GAME( 1990, ramprt2p, rampart, rampart, ramprt2p, rampart, ROT0, "Atari Games", "Rampart (Joystick)", 0 )

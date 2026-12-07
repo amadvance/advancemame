@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, Raphael Nabet, R. Belmont
-/*********************************************************************
-
-	sonydriv.h
-	
-	Apple/Sony 3.5" floppy drive emulation (to be interfaced with applefdc.c)
-
-*********************************************************************/
+/*
+ * Apple/Sony 3.5" floppy drive emulation (to be interfaced with applefdc.c)
+ */
 
 #ifndef SONYDRIV_H
 #define SONYDRIV_H

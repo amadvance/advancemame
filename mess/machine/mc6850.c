@@ -1,16 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:smf
-/**********************************************************************
-
-	Motorola 6850 ACIA interface and emulation
-
-	This function is a simple emulation of up to 4 MC6850
-	Asynchronous Communications Interface Adapter.
-
-	Todo:
-		Handle interrupts.
-		Handle state changes.
-**********************************************************************/
+/*
+ * Motorola 6850 ACIA interface and emulation
+ *
+ * This function is a simple emulation of up to 4 MC6850
+ * Asynchronous Communications Interface Adapter.
+ *
+ * Todo:
+ *     Handle interrupts.
+ *     Handle state changes.
+ */
 
 #include "driver.h"
 #include "mc6850.h"
@@ -88,52 +87,53 @@ WRITE8_HANDLER( acia6850_3_w ) { acia6850_write (3, offset, data); }
 
 
 
-/************************************************************************
-	MC6850
-
-	MESS Driver By:
-
- 	Gordon Jefferyes
- 	mess_bbc@gjeffery.dircon.co.uk
-
- ************************************************************************/
-
-
-static int TDR=0;  // Transmit Data Register
-static int RDR=0;  // Recieve Data Register
-static int STR=0;  // Status Register
-static int CTR=0;  // Control Register
+/*
+ * MC6850
+ *
+ * MESS Driver By:
+ *
+ * Gordon Jefferyes
+ * mess_bbc@gjeffery.dircon.co.uk
+ */
 
 
-static int RSR=0;  // Receive Shift Register
-static int RSC=0;  // Receive Shift Counter
+static int TDR=0;  /* Transmit Data Register */
+static int RDR=0;  /* Recieve Data Register */
+static int STR=0;  /* Status Register */
+static int CTR=0;  /* Control Register */
+
+
+static int RSR=0;  /* Receive Shift Register */
+static int RSC=0;  /* Receive Shift Counter */
 
 static int dcd_count=0;
 
 static int IRQ=0;
 
-// Bits 0,1 of control Register
+/* Bits 0,1 of control Register */
 
 static int divide_by_lookup[4]={1,16,64,0};
 static int divide_by;
 
 
-// Bits 2,3,4 of control Register
+/* Bits 2,3,4 of control Register */
 
 static int word_length_lookup[8]={7,7,7,7,8,8,8,8};
 static int word_length;
 
-// Parity Settings
-// 2 = even
-// 1 = odd
-// 0 = no parity bit
+/*
+ * Parity Settings
+ * 2 = even
+ * 1 = odd
+ * 0 = no parity bit
+ */
 static int parity_lookup[8]={2,1,2,1,0,0,2,1};
 static int parity;
 
 static int stop_bits_lookup[8]={2,2,1,1,2,1,1,1};
 static int stop_bits;
 
-// Bits 5,6 of control Register
+/* Bits 5,6 of control Register */
 
 static int RTS_lookup[4]={0,0,1,0};
 static int RTS;
@@ -141,25 +141,25 @@ static int RTS;
 static int break_level_lookup[4]={0,0,0,1};
 static int break_level;
 
-// transmitting Interrupt 0 = Disabled  1 = Enabled
+/* transmitting Interrupt 0 = Disabled  1 = Enabled */
 static int transmit_interrupt_enabled_lookup[4]={0,1,0,0};
 static int transmit_interrupt_enabled;
 
-// Bit 7 of control Register
+/* Bit 7 of control Register */
 static int receive_interrupt_enabled;
 
 static int bytelength=10;
 
 
-/* ******* call back function stuff ******* */
+/* call back function stuff */
 
 
-//Local copy of the MC6850 external procedure calls
+/* Local copy of the MC6850 external procedure calls */
 static struct MC6850_interface
 MC6850_calls= {
-	0,// Transmit data ouput
-	0,// Request to Send output
-	0,// Interupt Request output
+	0, /* Transmit data ouput */
+	0, /* Request to Send output */
+	0, /* Interupt Request output */
 };
 
 void MC6850_config(const struct MC6850_interface *intf)
@@ -168,8 +168,6 @@ void MC6850_config(const struct MC6850_interface *intf)
 	MC6850_calls.out_RTS_func          =*intf->out_RTS_func;
 	MC6850_calls.out_IRQ_func          =*intf->out_IRQ_func;
 }
-
-/* ******* Data bus interface ******* */
 
 void MC6850_data_w(int offset, int data)
 {
@@ -181,7 +179,7 @@ void MC6850_data_w(int offset, int data)
 int MC6850_data_r(int offset)
 {
 	STR=STR&0x7e;
-	// clear the IRQ
+	/* clear the IRQ */
 	if ((MC6850_calls.out_IRQ_func) && (IRQ==1))
 	{
 		(MC6850_calls.out_IRQ_func)(0);
@@ -193,7 +191,7 @@ int MC6850_data_r(int offset)
 
 void MC6850_control_w(int offset, int data)
 {
-	int CTRT; // Temp bits from CTR
+	int CTRT; /* Temp bits from CTR */
 	CTR=data;
 
 	divide_by=divide_by_lookup[CTR&0x03];
@@ -205,30 +203,30 @@ void MC6850_control_w(int offset, int data)
 
 	CTRT=(CTR>>5)&0x03;
 	RTS=RTS_lookup[CTRT];
-	/* *** need to call the RTS output function here ***/
-	break_level=break_level_lookup[CTRT]; // Don't know what this does
+	/* need to call the RTS output function here */
+	break_level=break_level_lookup[CTRT]; /* Don't know what this does */
 	transmit_interrupt_enabled=transmit_interrupt_enabled_lookup[CTRT];
 
 	receive_interrupt_enabled=(CTR>>7)&0x01;
 
 
-	bytelength=1;					// start bit
-	bytelength+=word_length;		// byte
-	if (parity)	bytelength+=1;		// parity bit
-	bytelength+=stop_bits;			// stop bit
+	bytelength=1;					/* start bit */
+	bytelength+=word_length;		/* byte */
+	if (parity)	bytelength+=1;		/* parity bit */
+	bytelength+=stop_bits;			/* stop bit */
 }
 
 
-// Bit 0  Receive Data Register Full (RDRF)
-// Bit 1  Transmit Data Register Empty (TDRE)
-// Bit 2  Data Carrier Detect
-// Bit 3  Clear-to-Send
-// Bit 4  Framing Error
-// Bit 5  Receiver Overrun
-// Bit 6  Parity Error
-// Bit 7  Interrupt Request
-
-
+/**
+ * Bit 0  Receive Data Register Full (RDRF)
+ * Bit 1  Transmit Data Register Empty (TDRE)
+ * Bit 2  Data Carrier Detect
+ * Bit 3  Clear-to-Send
+ * Bit 4  Framing Error
+ * Bit 5  Receiver Overrun
+ * Bit 6  Parity Error
+ * Bit 7  Interrupt Request
+ */
 int MC6850_status_r(int offset)
 {
 
@@ -238,39 +236,39 @@ int MC6850_status_r(int offset)
 
 
 
-/* ******* other input lines ******* */
-
 void MC6850_DCD(int offset, int data)
 {
 	STR=(STR&0xfb)|((data&1)<<2);
-	// check to see if an interrupt should be made.
+	/* check to see if an interrupt should be made. */
 }
 
 void MC6850_CTS(int offset, int data)
 {
 	STR=(STR&0xf7)|((data&1)<<3);
-	// this also sets the Transmit Controller
+	/* this also sets the Transmit Controller */
 }
 
 void MC6850_Receive_Clock(int Receive_Data)
 {
 
-	// Only start clocking in the data when a start bit is sent
+	/* Only start clocking in the data when a start bit is sent */
 	if ((RSC>0) || (Receive_Data==0))
 	{
 
 		RSR=(RSR>>1)|((Receive_Data&1)<<8);
 		RSC+=1;
-		// 10 is the default bit size for the cassette input
+		/* 10 is the default bit size for the cassette input */
 		if (RSC==bytelength)
 		{
 			if (~(STR&0x01))
 			{
 				RDR=(RSR&0xff);
-				STR=STR|0x81; // set the receive Data Register full and set the Interrupt Request
-				//logerror("MC6850 OK to pass on byte to RDR\n");
-				// set the IRQ
-				// only do interrupt if bit 7 of CTR is high
+				STR=STR|0x81; /* set the receive Data Register full and set the Interrupt Request */
+				/*
+				 * logerror("MC6850 OK to pass on byte to RDR\n");
+				 *  set the IRQ
+				 *  only do interrupt if bit 7 of CTR is high
+				 */
 				if ((MC6850_calls.out_IRQ_func) && (receive_interrupt_enabled) && (IRQ==0))
 				{
 					(MC6850_calls.out_IRQ_func)(1);
@@ -306,31 +304,31 @@ void MC6850_Receive_Clock(int Receive_Data)
 
 int MC6850_Transmit_Clock(void)
 {
-	// clock out the data and return a Trasmit Data bit
+	/* clock out the data and return a Trasmit Data bit */
 
-	/* lots of stuff to do in here
-	   if we get to outputing data too */
+	/*
+	 * lots of stuff to do in here
+	 * if we get to outputing data too
+	 */
 	return 0;
 }
 
 
-/* ******* other output lines ******* */
-
 int MC6850_transmit_data(int offset)
 {
-	// return the last transmitted bit
+	/* return the last transmitted bit */
 	return 0;
 }
 
 int MC6850_RTS(int offset)
 {
-	// is this correct ????
+	/* is this correct ???? */
 	return RTS;
 }
 
 /*
-interrupt Request is the only other output
-and this does not need to be read
-*/
+ * interrupt Request is the only other output
+ * and this does not need to be read
+ */
 
 

@@ -1,68 +1,65 @@
 // license:BSD-3-Clause
 // copyright-holders:Allard van der Bas
-/***************************************************************************
-
-Notes:
-- Several people claim that colors are wrong, but the way the color PROMs
-  are used seems correct.
-
-
-Pooyan memory map (preliminary)
-
-driver by Allard Van Der Bas
-
-Thanks must go to Mike Cuddy for providing information on this one.
-
-Sound processor memory map.
-0x3000-0x33ff RAM.
-AY-8910 #1 : reg 0x5000
-         wr  0x4000
-             rd  0x4000
-
-AY-8910 #2 : reg 0x7000
-         wr  0x6000
-             rd  0x6000
-
-Main processor memory map.
-0000-7fff ROM
-8000-83ff color RAM
-8400-87ff video RAM
-8800-8fff RAM
-9000-97ff sprite RAM (only areas 0x9010 and 0x9410 are used).
-
-memory mapped ports:
-
-read:
-0xA000  Dipswitch 2 adddbtll
-        a = attract mode
-        ddd = difficulty 0=easy, 7=hardest.
-        b = bonus setting (easy/hard)
-        t = table / upright
-        ll = lives: 11=3, 10=4, 01=5, 00=255.
-
-0xA0E0  llllrrrr
-        l == left coin mech, r = right coinmech.
-
-0xA080  IN0 Port
-0xA0A0  IN1 Port
-0xA0C0  IN2 Port
-
-write:
-0xA100  command for the audio CPU.
-0xA180  NMI enable. (0xA180 == 1 = deliver NMI to CPU).
-
-0xA181  interrupt trigger on audio CPU.
-
-0xA183  maybe reset sound cpu?
-
-0xA184  ????
-
-0xA187  Flip screen
-
-interrupts:
-standard NMI at 0x66
-
-***************************************************************************/
+/*
+ * Notes:
+ * - Several people claim that colors are wrong, but the way the color PROMs
+ *   are used seems correct.
+ *
+ * Pooyan memory map (preliminary)
+ *
+ * driver by Allard Van Der Bas
+ *
+ * Thanks must go to Mike Cuddy for providing information on this one.
+ *
+ * Sound processor memory map.
+ * 0x3000-0x33ff RAM.
+ * AY-8910 #1 : reg 0x5000
+ *          wr  0x4000
+ *              rd  0x4000
+ *
+ * AY-8910 #2 : reg 0x7000
+ *          wr  0x6000
+ *              rd  0x6000
+ *
+ * Main processor memory map.
+ * 0000-7fff ROM
+ * 8000-83ff color RAM
+ * 8400-87ff video RAM
+ * 8800-8fff RAM
+ * 9000-97ff sprite RAM (only areas 0x9010 and 0x9410 are used).
+ *
+ * memory mapped ports:
+ *
+ * read:
+ * 0xA000  Dipswitch 2 adddbtll
+ *         a = attract mode
+ *         ddd = difficulty 0=easy, 7=hardest.
+ *         b = bonus setting (easy/hard)
+ *         t = table / upright
+ *         ll = lives: 11=3, 10=4, 01=5, 00=255.
+ *
+ * 0xA0E0  llllrrrr
+ *         l == left coin mech, r = right coinmech.
+ *
+ * 0xA080  IN0 Port
+ * 0xA0A0  IN1 Port
+ * 0xA0C0  IN2 Port
+ *
+ * write:
+ * 0xA100  command for the audio CPU.
+ * 0xA180  NMI enable. (0xA180 == 1 = deliver NMI to CPU).
+ *
+ * 0xA181  interrupt trigger on audio CPU.
+ *
+ * 0xA183  maybe reset sound cpu?
+ *
+ * 0xA184  ????
+ *
+ * 0xA187  Flip screen
+ *
+ * interrupts:
+ * standard NMI at 0x66
+ */
 
 #include "driver.h"
 #include "sndhrdw/timeplt.h"
@@ -85,7 +82,7 @@ static ADDRESS_MAP_START( pooyan_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x9010, 0x903f) AM_RAM AM_BASE(&spriteram) AM_SIZE(&spriteram_size)
 	AM_RANGE(0x9410, 0x943f) AM_RAM AM_BASE(&spriteram_2)
 	AM_RANGE(0xa000, 0xa000) AM_READ(input_port_4_r) AM_WRITENOP	/* DSW2 */	/* watchdog reset? */
-	AM_RANGE(0xa028, 0xa028) AM_WRITENOP // ???
+	AM_RANGE(0xa028, 0xa028) AM_WRITENOP /* ??? */
 	AM_RANGE(0xa080, 0xa080) AM_READ(input_port_0_r)	/* IN0 */
 	AM_RANGE(0xa0a0, 0xa0a0) AM_READ(input_port_1_r)	/* IN1 */
 	AM_RANGE(0xa0c0, 0xa0c0) AM_READ(input_port_2_r)	/* IN2 */
@@ -93,7 +90,7 @@ static ADDRESS_MAP_START( pooyan_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xa100, 0xa100) AM_WRITE(soundlatch_w)
 	AM_RANGE(0xa180, 0xa180) AM_WRITE(interrupt_enable_w)
 	AM_RANGE(0xa181, 0xa181) AM_WRITE(timeplt_sh_irqtrigger_w)
-	AM_RANGE(0xa183, 0xa183) AM_WRITENOP // ???
+	AM_RANGE(0xa183, 0xa183) AM_WRITENOP /* ??? */
 	AM_RANGE(0xa187, 0xa187) AM_WRITE(pooyan_flipscreen_w)
 ADDRESS_MAP_END
 
@@ -274,12 +271,6 @@ static MACHINE_DRIVER_START( pooyan )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( pooyan )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */

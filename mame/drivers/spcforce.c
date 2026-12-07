@@ -1,37 +1,33 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-Space Force Memory Map
-
-driver by Zsolt Vasvari
-
-
-0000-3fff   R   ROM
-4000-43ff   R/W RAM
-7000-7002   R   input ports 0-2
-7000          W sound command
-7001          W sound CPU IRQ trigger on bit 3 falling edge
-7002          W unknown
-7008          W unknown
-7009          W unknown
-700a          W unknown
-700b          W flip screen
-700c          W unknown
-700d          W unknown
-700e          W main CPU interrupt enable (it uses RST7.5)
-700f          W unknown
-8000-83ff   R/W bit 0-7 of character code
-9000-93ff   R/W attributes RAM
-                bit 0   - bit 8 of character code
-                bit 1-3 - unused
-                bit 4-6 - color
-                bit 7   - unused
-a000-a3ff   R/W X/Y scroll position of each character (can be scrolled up
-                to 7 pixels in each direction)
-
-
-***************************************************************************/
+/*
+ * Space Force Memory Map
+ *
+ * driver by Zsolt Vasvari
+ *
+ * 0000-3fff   R   ROM
+ * 4000-43ff   R/W RAM
+ * 7000-7002   R   input ports 0-2
+ * 7000          W sound command
+ * 7001          W sound CPU IRQ trigger on bit 3 falling edge
+ * 7002          W unknown
+ * 7008          W unknown
+ * 7009          W unknown
+ * 700a          W unknown
+ * 700b          W flip screen
+ * 700c          W unknown
+ * 700d          W unknown
+ * 700e          W main CPU interrupt enable (it uses RST7.5)
+ * 700f          W unknown
+ * 8000-83ff   R/W bit 0-7 of character code
+ * 9000-93ff   R/W attributes RAM
+ *                 bit 0   - bit 8 of character code
+ *                 bit 1-3 - unused
+ *                 bit 4-6 - color
+ *                 bit 7   - unused
+ * a000-a3ff   R/W X/Y scroll position of each character (can be scrolled up
+ *                 to 7 pixels in each direction)
+ */
 
 #include "driver.h"
 #include "cpu/i8085/i8085.h"
@@ -293,18 +289,13 @@ static MACHINE_DRIVER_START( spcforce )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 ROM_START( spcforce )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )       /* 64k for code */
 	ROM_LOAD( "m1v4f.1a",  	  0x0000, 0x0800, CRC(7da0d1ed) SHA1(2ee145f590da557be057f181b4861014627872e7) )
 	ROM_LOAD( "m2v4f.1c",  	  0x0800, 0x0800, CRC(25605bff) SHA1(afda2884a00fdbc000191dd548fd8e34df3e2f49) )
 	ROM_LOAD( "m3v5f.2a",  	  0x1000, 0x0800, CRC(6f879366) SHA1(ef624619dbaad1f2adf4fab82e04bac117dbfac6) )
 	ROM_LOAD( "m4v5f.2c",  	  0x1800, 0x0800, CRC(7fbfabfa) SHA1(0d6bbdcc80e251aa0ebd12e66549afaf6d8ccb0e) )
-							/*0x2000 empty */
+							/* 0x2000 empty */
 	ROM_LOAD( "m6v4f.3c",  	  0x2800, 0x0800, CRC(12128e9e) SHA1(b2a113b419e11ca094f56ae93870df11690b119a) )
 	ROM_LOAD( "m7v4f.4a",  	  0x3000, 0x0800, CRC(978ad452) SHA1(fa84dcc6587403dd939da719a747d8c7332ed038) )
 	ROM_LOAD( "m8v4f.4c",  	  0x3800, 0x0800, CRC(f805c3cd) SHA1(78eb13b99aae895742b34ed56bee9313d3643de1) )
@@ -327,7 +318,7 @@ ROM_START( spcforc2 )
 	ROM_LOAD( "spacefor.1c",  0x0800, 0x0800, CRC(44bd1cdd) SHA1(6dd5ae7a64079c61b63667f06e0d34dec48eac7c) )
 	ROM_LOAD( "spacefor.2a",  0x1000, 0x0800, CRC(fcbc7df7) SHA1(b6e89dbfc80d5d9dcf889f618a8278c182773a14) )
 	ROM_LOAD( "vm4", 	      0x1800, 0x0800, CRC(c5b073b9) SHA1(93b77c77488aa954c35880439be6c7629448a3ea) )
-							/*0x2000 empty */
+							/* 0x2000 empty */
 	ROM_LOAD( "spacefor.3c",  0x2800, 0x0800, CRC(9fd52301) SHA1(1ea5d5b888dd2f7ac6aab227c78b86c2f2f320da) )
 	ROM_LOAD( "spacefor.4a",  0x3000, 0x0800, CRC(89aefc0a) SHA1(0b56efa613bce972af4bbf145853bfc0cda60ef9) )
 	ROM_LOAD( "m8v4f.4c",  	  0x3800, 0x0800, CRC(f805c3cd) SHA1(78eb13b99aae895742b34ed56bee9313d3643de1) )
@@ -350,7 +341,7 @@ ROM_START( meteor )
 	ROM_LOAD( "vm2", 	      0x0800, 0x0800, CRC(28685a68) SHA1(f911a3ccb8d63cf82a6dc8f069f3f498e9081656) )
 	ROM_LOAD( "vm3", 	      0x1000, 0x0800, CRC(c88fb12a) SHA1(1eeb26caf7a1421ec2d570f71b8c4675ad7ea172) )
 	ROM_LOAD( "vm4", 	      0x1800, 0x0800, CRC(c5b073b9) SHA1(93b77c77488aa954c35880439be6c7629448a3ea) )
-							/*0x2000 empty */
+							/* 0x2000 empty */
 	ROM_LOAD( "vm6", 	      0x2800, 0x0800, CRC(9969ec43) SHA1(3ce067c34b84e9559f195e7ef9939a78070693b1) )
 	ROM_LOAD( "vm7", 	      0x3000, 0x0800, CRC(39f43ac2) SHA1(b45275759f4003a22a32dc04227a98908bd140a9) )
 	ROM_LOAD( "vm8", 	      0x3800, 0x0800, CRC(a0508de3) SHA1(75666a4e46b6c433f1c1f8e76c30fd087354097b) )

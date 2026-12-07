@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    segag80.c
-
-    Sound boards for early Sega G-80 based games.
-
-***************************************************************************/
+/*
+ * Sound boards for early Sega G-80 based games.
+ */
 
 #include "driver.h"
 #include "streams.h"
@@ -17,10 +13,6 @@
 #include <math.h>
 
 
-
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
 
 #define SPEECH_MASTER_CLOCK	3120000
 
@@ -33,10 +25,6 @@
 #define SAMPLE_RATE			(USB_2MHZ_CLOCK/8)
 
 
-
-/***************************************************************************
-    TYPE DEFINITIONS
-***************************************************************************/
 
 typedef struct _filter_state filter_state;
 struct _filter_state
@@ -101,10 +89,6 @@ struct _usb_state
 
 
 
-/***************************************************************************
-    GLOBALS
-***************************************************************************/
-
 /* SP0250-based speech board */
 static UINT8 speech_latch, speech_t0, speech_p2, speech_drq;
 
@@ -112,10 +96,6 @@ static UINT8 speech_latch, speech_t0, speech_p2, speech_drq;
 static usb_state usb;
 
 
-
-/***************************************************************************
-    INLINES
-***************************************************************************/
 
 INLINE void configure_filter(filter_state *state, double r, double c)
 {
@@ -140,16 +120,6 @@ INLINE double step_cr_filter(filter_state *state, double input)
 
 
 
-/***************************************************************************
-    SPEECH BOARD
-***************************************************************************/
-
-
-/*************************************
- *
- *  i8035 port accessors
- *
- *************************************/
 
 static READ8_HANDLER( speech_t0_r )
 {
@@ -184,24 +154,12 @@ static WRITE8_HANDLER( speech_p2_w )
 
 
 
-/*************************************
- *
- *  i8035 port accessors
- *
- *************************************/
-
 static void speech_drq_w(int level)
 {
 	speech_drq = (level == ASSERT_LINE);
 }
 
 
-
-/*************************************
- *
- *  External access
- *
- *************************************/
 
 static void delayed_speech_w(int data)
 {
@@ -232,12 +190,6 @@ WRITE8_HANDLER( sega_speech_control_w )
 
 
 
-/*************************************
- *
- *  Speech board address maps
- *
- *************************************/
-
 static ADDRESS_MAP_START( speech_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x07ff) AM_ROM
 ADDRESS_MAP_END
@@ -254,24 +206,12 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Speech board sound interfaces
- *
- *************************************/
-
 static struct sp0250_interface sp0250_interface =
 {
 	speech_drq_w
 };
 
 
-
-/*************************************
- *
- *  Speech board machine drivers
- *
- *************************************/
 
 MACHINE_DRIVER_START( sega_speech_board )
 
@@ -288,16 +228,6 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-    UNIVERSAL SOUND BOARD
-***************************************************************************/
-
-
-/*************************************
- *
- *  Initialization/reset
- *
- *************************************/
 
 static void increment_t1_clock(int param)
 {
@@ -318,12 +248,6 @@ void sega_usb_reset(UINT8 t1_clock_mask)
 }
 
 
-
-/*************************************
- *
- *  External access
- *
- *************************************/
 
 READ8_HANDLER( sega_usb_status_r )
 {
@@ -377,12 +301,6 @@ WRITE8_HANDLER( sega_usb_ram_w )
 
 
 
-/*************************************
- *
- *  I8035 port accesses
- *
- *************************************/
-
 static READ8_HANDLER( usb_p1_r )
 {
 	/* bits 0-6 are inputs and map to bits 0-6 of the input latch */
@@ -430,12 +348,6 @@ static READ8_HANDLER( usb_t1_r )
 }
 
 
-
-/*************************************
- *
- *  Sound generation
- *
- *************************************/
 
 INLINE void clock_channel(timer8253_channel *ch)
 {
@@ -491,14 +403,13 @@ static void usb_stream_update(void *param, stream_sample_t **inputs, stream_samp
 		int step;
 
 
-		/*----------------
-            Noise Source
-          ----------------
-
-                         RC
-           MM5837 ---> FILTER ---> CR FILTER ---> 3.2x AMP ---> NOISE
-                       LADDER
-       */
+		/*
+		 *  Noise Source
+		 *
+		 *               RC
+		 * MM5837 ---> FILTER ---> CR FILTER ---> 3.2x AMP ---> NOISE
+		 *             LADDER
+		 */
 
 		/* update the noise source */
 		for (step = USB_2MHZ_CLOCK / SAMPLE_RATE; step >= usb.noise_subcount; step -= usb.noise_subcount)
@@ -528,13 +439,12 @@ static void usb_stream_update(void *param, stream_sample_t **inputs, stream_samp
 			double chan0, chan1, chan2, mix;
 
 
-			/*-------------
-                Channel 0
-              -------------
-
-                8253        CR                   AD7524
-                OUT0 ---> FILTER ---> BUFFER--->  VRef  ---> 100k ---> mix
-            */
+			/*
+			 * Channel 0
+			 *
+			 * 8253        CR                   AD7524
+			 * OUT0 ---> FILTER ---> BUFFER--->  VRef  ---> 100k ---> mix
+			 */
 
 			/* channel 0 clocks with the PCS clock */
 			for (step = USB_2MHZ_CLOCK / SAMPLE_RATE; step >= g->chan[0].subcount; step -= g->chan[0].subcount)
@@ -549,13 +459,12 @@ static void usb_stream_update(void *param, stream_sample_t **inputs, stream_samp
 			chan0 = step_cr_filter(&g->chan_filter[0], g->chan[0].output) * g->env[0] * (1.0/100.0);
 
 
-			/*-------------
-                Channel 1
-              -------------
-
-                8253        CR                   AD7524
-                OUT1 ---> FILTER ---> BUFFER--->  VRef  ---> 100k ---> mix
-            */
+			/*
+			 * Channel 1
+			 *
+			 * 8253        CR                   AD7524
+			 * OUT1 ---> FILTER ---> BUFFER--->  VRef  ---> 100k ---> mix
+			 */
 
 			/* channel 1 clocks with the PCS clock */
 			for (step = USB_2MHZ_CLOCK / SAMPLE_RATE; step >= g->chan[1].subcount; step -= g->chan[1].subcount)
@@ -570,22 +479,21 @@ static void usb_stream_update(void *param, stream_sample_t **inputs, stream_samp
 			chan1 = step_cr_filter(&g->chan_filter[1], g->chan[1].output) * g->env[1] * (1.0/100.0);
 
 
-			/*-------------
-                Channel 2
-              -------------
-
-              If timer_mode == 0:
-
-                           SWITCHED                                  AD7524
-                NOISE --->    RC   ---> 1.56x AMP ---> INVERTER --->  VRef ---> 33k ---> mix
-                            FILTERS
-
-              If timer mode == 1:
-
-                                         AD7524                                    SWITCHED
-                NOISE ---> INVERTER --->  VRef ---> 33k ---> mix ---> INVERTER --->   RC   ---> 1.56x AMP ---> finalmix
-                                                                                    FILTERS
-            */
+			/*
+			 *   Channel 2
+			 *
+			 * If timer_mode == 0:
+			 *
+			 *              SWITCHED                                  AD7524
+			 *   NOISE --->    RC   ---> 1.56x AMP ---> INVERTER --->  VRef ---> 33k ---> mix
+			 *               FILTERS
+			 *
+			 * If timer mode == 1:
+			 *
+			 *                            AD7524                                    SWITCHED
+			 *   NOISE ---> INVERTER --->  VRef ---> 33k ---> mix ---> INVERTER --->   RC   ---> 1.56x AMP ---> finalmix
+			 *                                                                       FILTERS
+			 */
 
 			/* channel 2 clocks with the 2MHZ clock and triggers with the GOS clock */
 			for (step = 0; step < USB_2MHZ_CLOCK / SAMPLE_RATE; step++)
@@ -620,15 +528,13 @@ static void usb_stream_update(void *param, stream_sample_t **inputs, stream_samp
 		}
 
 
-		/*-------------
-            Final mix
-          -------------
-
-          INPUTS
-          EQUAL ---> 1.2x INVERTER ---> CR FILTER ---> out
-          WEIGHT
-
-       */
+		/*
+		 *   Final mix
+		 *
+		 * INPUTS
+		 * EQUAL ---> 1.2x INVERTER ---> CR FILTER ---> out
+		 * WEIGHT
+		 */
        *dest++ = 4000 * step_cr_filter(&usb.final_filter, sample);
 	}
 }
@@ -682,12 +588,6 @@ void *usb_start(int clock, const struct CustomSound_interface *config)
 }
 
 
-
-/*************************************
- *
- *  USB timer and envelope controls
- *
- *************************************/
 
 static void timer_w(int which, UINT8 offset, UINT8 data)
 {
@@ -772,12 +672,6 @@ static void env_w(int which, UINT8 offset, UINT8 data)
 
 
 
-/*************************************
- *
- *  USB work RAM access
- *
- *************************************/
-
 static READ8_HANDLER( usb_workram_r )
 {
 	offset += 256 * usb.work_ram_bank;
@@ -821,12 +715,6 @@ static WRITE8_HANDLER( usb_workram_w )
 
 
 
-/*************************************
- *
- *  USB address maps
- *
- *************************************/
-
 static ADDRESS_MAP_START( usb_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x0fff) AM_RAM AM_BASE(&usb.program_ram)
 ADDRESS_MAP_END
@@ -845,24 +733,12 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  USB sound definitions
- *
- *************************************/
-
 static struct CustomSound_interface usb_custom_interface =
 {
     usb_start
 };
 
 
-
-/*************************************
- *
- *  USB machine drivers
- *
- *************************************/
 
 MACHINE_DRIVER_START( sega_universal_sound_board )
 

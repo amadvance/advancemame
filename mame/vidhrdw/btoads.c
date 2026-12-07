@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    BattleToads
-
-    Video hardware emulation
-
-**************************************************************************/
+/*
+ * BattleToads
+ *
+ * Video hardware emulation
+ */
 
 #include "driver.h"
 #include "cpu/tms34010/tms34010.h"
@@ -17,12 +15,6 @@
 #define BT_DEBUG 0
 
 
-
-/*************************************
- *
- *  Global variables
- *
- *************************************/
 
 UINT16 *btoads_vram_fg0, *btoads_vram_fg1, *btoads_vram_fg_data;
 UINT16 *btoads_vram_bg0, *btoads_vram_bg1;
@@ -43,12 +35,6 @@ static UINT16 misc_control;
 
 
 
-/*************************************
- *
- *  Video system start
- *
- *************************************/
-
 VIDEO_START( btoads )
 {
 	/* initialize the swapped pointers */
@@ -58,12 +44,6 @@ VIDEO_START( btoads )
 }
 
 
-
-/*************************************
- *
- *  Control registers
- *
- *************************************/
 
 WRITE16_HANDLER( btoads_misc_control_w )
 {
@@ -100,12 +80,6 @@ WRITE16_HANDLER( btoads_display_control_w )
 
 
 
-/*************************************
- *
- *  Scroll registers
- *
- *************************************/
-
 WRITE16_HANDLER( btoads_scroll0_w )
 {
 	/* allow multiple changes during display */
@@ -133,12 +107,6 @@ WRITE16_HANDLER( btoads_scroll1_w )
 
 
 
-/*************************************
- *
- *  Palette RAM
- *
- *************************************/
-
 WRITE16_HANDLER( btoads_paletteram_w )
 {
 	tlc34076_lsb_w(offset/2, data, mem_mask);
@@ -151,12 +119,6 @@ READ16_HANDLER( btoads_paletteram_r )
 }
 
 
-
-/*************************************
- *
- *  Background video RAM
- *
- *************************************/
 
 WRITE16_HANDLER( btoads_vram_bg0_w )
 {
@@ -182,12 +144,6 @@ READ16_HANDLER( btoads_vram_bg1_r )
 }
 
 
-
-/*************************************
- *
- *  Foreground video RAM
- *
- *************************************/
 
 WRITE16_HANDLER( btoads_vram_fg_display_w )
 {
@@ -215,12 +171,6 @@ READ16_HANDLER( btoads_vram_fg_draw_r )
 }
 
 
-
-/*************************************
- *
- *  Sprite rendering
- *
- *************************************/
 
 static void render_sprite_row(UINT16 *sprite_source, UINT32 address)
 {
@@ -268,12 +218,6 @@ static void render_sprite_row(UINT16 *sprite_source, UINT32 address)
 }
 
 
-
-/*************************************
- *
- *  Shift register read/write
- *
- *************************************/
 
 void btoads_to_shiftreg(UINT32 address, UINT16 *shiftreg)
 {
@@ -327,12 +271,6 @@ void btoads_from_shiftreg(UINT32 address, UINT16 *shiftreg)
 }
 
 
-
-/*************************************
- *
- *  Main refresh
- *
- *************************************/
 
 VIDEO_UPDATE( btoads )
 {

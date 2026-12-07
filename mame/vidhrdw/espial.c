@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Brad Oliver
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 #include "includes/espial.h"
@@ -24,25 +20,23 @@ static int flipscreen;
 static tilemap *bg_tilemap;
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Espial has two 256x4 palette PROMs.
-
-  I don't know for sure how the palette PROMs are connected to the RGB
-  output, but it's probably the usual:
-
-  bit 3 -- 220 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-        -- 220 ohm resistor  -- GREEN
-  bit 0 -- 470 ohm resistor  -- GREEN
-  bit 3 -- 1  kohm resistor  -- GREEN
-        -- 220 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-  bit 0 -- 1  kohm resistor  -- RED
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Espial has two 256x4 palette PROMs.
+ *
+ * I don't know for sure how the palette PROMs are connected to the RGB
+ * output, but it's probably the usual:
+ *
+ * bit 3 -- 220 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ *       -- 220 ohm resistor  -- GREEN
+ * bit 0 -- 470 ohm resistor  -- GREEN
+ * bit 3 -- 1  kohm resistor  -- GREEN
+ *       -- 220 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ * bit 0 -- 1  kohm resistor  -- RED
+ */
 PALETTE_INIT( espial )
 {
 	int i;
@@ -75,12 +69,6 @@ PALETTE_INIT( espial )
 
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_tile_info(int tile_index)
 {
 	UINT8 code = espial_videoram[tile_index];
@@ -93,12 +81,6 @@ static void get_tile_info(int tile_index)
 }
 
 
-
-/*************************************
- *
- *  Video system start
- *
- *************************************/
 
 VIDEO_START( espial )
 {
@@ -126,12 +108,6 @@ VIDEO_START( netwars )
 	return 0;
 }
 
-
-/*************************************
- *
- *  Memory handlers
- *
- *************************************/
 
 WRITE8_HANDLER( espial_videoram_w )
 {
@@ -177,12 +153,6 @@ WRITE8_HANDLER( espial_flipscreen_w )
 	tilemap_set_flip(0, flipscreen ? TILEMAP_FLIPX | TILEMAP_FLIPY : 0);
 }
 
-
-/*************************************
- *
- *  Video update
- *
- *************************************/
 
 static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 {

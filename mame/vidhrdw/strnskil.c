@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Uki
-/******************************************************************************
-
-Strength & Skill (c) 1984 Sun Electronics
-
-Video hardware driver by Uki
-
-    19/Jun/2001 -
-
-******************************************************************************/
+/*
+ * Strength & Skill (c) 1984 Sun Electronics
+ *
+ * Video hardware driver by Uki
+ *
+ *     19/Jun/2001 -
+ */
 
 #include "driver.h"
 

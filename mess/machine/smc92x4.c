@@ -1,19 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Michael Zapf
 /*
-	SMC9224 and SMC9234 Hard and Floppy Disk Controller (HFDC)
-
-	This controller handles MFM and FM encoded floppy disks and hard disks.
-	The SMC9224 is used in some DEC systems.  The SMC9234 is used in the Myarc
-	HFDC card for the TI99/4a.  The main difference between the two chips is
-	the way the ECC bytes are computed; there are differences in the way seek
-	times are computed, too.
-
-	References:
-	* SMC HDC9234 preliminary data book (1988)
-
-	Raphael Nabet, 2003
-*/
+ * SMC9224 and SMC9234 Hard and Floppy Disk Controller (HFDC)
+ *
+ * This controller handles MFM and FM encoded floppy disks and hard disks.
+ * The SMC9224 is used in some DEC systems.  The SMC9234 is used in the Myarc
+ * HFDC card for the TI99/4a.  The main difference between the two chips is
+ * the way the ECC bytes are computed; there are differences in the way seek
+ * times are computed, too.
+ *
+ * References:
+ * * SMC HDC9234 preliminary data book (1988)
+ *
+ * Raphael Nabet, 2003
+ */
 
 #include "driver.h"
 #include "devices/flopdrv.h"
@@ -23,17 +23,18 @@
 #define MAX_HFDC 1
 #define MAX_SECTOR_LEN 2048	/* ??? */
 
-/*
-	hfdc state structure
-*/
+/* hfdc state structure */
 typedef struct hfdc_t
 {
 	UINT8 status;		/* command status register */
 	UINT8 disk_sel;		/* disk selection state */
-	UINT8 regs[10+6];	/* 4th through 10th registers are actually 2 distinct
-						registers each (one is r/o and the other w/o).  The
-						11th register ("data") is only used for communication
-						with the drive in non-DMA modes??? */
+	UINT8 regs[10+6];
+	/*
+	 * 4th through 10th registers are actually 2 distinct
+	 * registers each (one is r/o and the other w/o).  The
+	 * 11th register ("data") is only used for communication
+	 * with the drive in non-DMA modes???
+	 */
 	int reg_ptr;
 	int (*select_callback)(int which, select_mode_t select_mode, int select_line, int gpos);
 	UINT8 (*dma_read_callback)(int which, offs_t offset);
@@ -66,9 +67,7 @@ enum
 		hfdc_reg_drive_stat
 };
 
-/*
-	Definition of bits in the status register
-*/
+/* Definition of bits in the status register */
 #define ST_INTPEND	(1<<7)		/* interrupt pending */
 #define ST_DMAREQ	(1<<6)		/* DMA request */
 #define ST_DONE		(1<<5)		/* command done */
@@ -77,18 +76,14 @@ enum
 #define ST_OVRUN	(1<<1)		/* overrun/underrun */
 #define ST_BADSECT	(1<<0)		/* bad sector */
 
-/*
-	Definition of the termination codes
-*/
+/* Definition of the termination codes */
 #define ST_TC_SUCCESS	(0<<3)	/* Successful completion */
 #define ST_TC_RDIDERR	(1<<3)	/* Error in READ-ID sequence */
 #define ST_TC_VRFYERR	(2<<3)	/* Error in VERIFY sequence */
 #define ST_TC_DATAERR	(3<<3)	/* Error in DATA-TRANSFER seq. */
 
 
-/*
-	Definition of bits in the Termination-Conditions register
-*/
+/* Definition of bits in the Termination-Conditions register */
 #define TC_CRCPRE	(1<<7)		/* CRC register preset, must be 1 */
 #define TC_UNUSED	(1<<6)		/* bit 6 is not used and must be 0 */
 #define TC_INTDONE	(1<<5)		/* interrupt on done */
@@ -98,9 +93,7 @@ enum
 #define TC_INTRDCH	(1<<1)		/* interrupt on ready change (FDD only) */
 #define TC_TWRFLT	(1<<0)		/* interrupt on write-fault (HDD only) */
 
-/*
-	Definition of bits in the Chip-Status register
-*/
+/* Definition of bits in the Chip-Status register */
 #define CS_RETREQ	(1<<7)		/* retry required */
 #define CS_ECCATT	(1<<6)		/* ECC correction attempted */
 #define CS_ECCERR	(1<<5)		/* ECC/CRC error */
@@ -109,9 +102,7 @@ enum
 #define CS_COMPERR	(1<<2)		/* compare error */
 #define CS_PRESDRV	(3<<0)		/* present drive selected */
 
-/*
-	Definition of bits in the Disk-Status register
-*/
+/* Definition of bits in the Disk-Status register */
 #define DS_SELACK	(1<<7)		/* select acknowledge (harddisk only!) */
 #define DS_INDEX	(1<<6)		/* index point */
 #define DS_SKCOM	(1<<5)		/* seek complete */
@@ -123,14 +114,14 @@ enum
 
 static hfdc_t hfdc[MAX_HFDC];
 
-/*
-	Perform the read id field sequence for a floppy disk (but do not perform
-	any implied seek)
-
-	which: udc controller index
-	disk_unit: floppy drive index
-	head: selected head
-*/
+/**
+ * Perform the read id field sequence for a floppy disk (but do not perform
+ * any implied seek)
+ *
+ * which: udc controller index
+ * disk_unit: floppy drive index
+ * head: selected head
+ */
 static int floppy_read_id(int which, int disk_unit, int head)
 {
 	mess_image *disk_img = image_from_devtype_and_index(IO_FLOPPY, disk_unit);
@@ -157,12 +148,12 @@ static int floppy_read_id(int which, int disk_unit, int head)
 	return FALSE;
 }
 
-/*
-	Perform the verify sequence for a floppy disk
-
-	which: udc controller index
-	disk_unit: floppy drive index
-*/
+/**
+ * Perform the verify sequence for a floppy disk
+ *
+ * which: udc controller index
+ * disk_unit: floppy drive index
+ */
 static int floppy_find_sector(int which, int disk_unit, int cylinder, int head, int check_secnum, int sector, int *sector_data_id, int *sector_len)
 {
 	mess_image *disk_img = image_from_devtype_and_index(IO_FLOPPY, disk_unit);
@@ -331,8 +322,10 @@ static int harddisk_read_id(int which, int disk_unit, int head)
 	hfdc[which].regs[hfdc_reg_cur_cyl] = hd[disk_unit].current_cylinder & 0xff;
 	hfdc[which].regs[hfdc_reg_cur_head] = ((hd[disk_unit].current_cylinder >> 4) & 0x70) | head;
 	hfdc[which].regs[hfdc_reg_read_6] = 0xfe;	/* ident byte */
-	/*if ()
-		hfdc[which].regs[hfdc_reg_chip_stat] |= CS_DELDATA;*/
+	/*
+	 * if ()
+	 *   hfdc[which].regs[hfdc_reg_chip_stat] |= CS_DELDATA;
+	 */
 
 	return TRUE;
 }
@@ -439,8 +432,10 @@ static UINT8 harddisk_get_disk_status(int which, int disk_unit)
 	if (hd[disk_unit].hd_handle)
 	{
 		reply |= DS_SELACK;
-		/*if ()
-			reply |= DS_INDEX;*/
+		/*
+		 * if ()
+		 *   reply |= DS_INDEX;
+		 */
 		reply |= DS_SKCOM;
 		if (hd[disk_unit].current_cylinder == 0)
 			reply |= DS_TRK00;
@@ -448,8 +443,10 @@ static UINT8 harddisk_get_disk_status(int which, int disk_unit)
 			reply |= DS_WRPROT;
 		if (hd[disk_unit].hd_handle)
 			reply |= DS_READY;
-		/*if ()
-			reply |= DS_WRFAULT;*/
+		/*
+		 * if ()
+		 *   reply |= DS_WRFAULT;
+		 */
 	}
 
 	return reply;
@@ -457,9 +454,9 @@ static UINT8 harddisk_get_disk_status(int which, int disk_unit)
 
 
 
-/*
-	Initialize the controller
-*/
+/**
+ * Initialize the controller
+ */
 void smc92x4_init(int which, const smc92x4_intf *intf)
 {
 	memset(& hfdc[which], 0, sizeof(hfdc[which]));
@@ -471,24 +468,24 @@ void smc92x4_init(int which, const smc92x4_intf *intf)
 		(*hfdc[which].int_callback)(which, 0);
 }
 
-/*
-	Reset the controller
-*/
+/**
+ * Reset the controller
+ */
 void smc92x4_reset(int which)
 {
 	int i;
 
-	hfdc[which].status = 0;			// ???
+	hfdc[which].status = 0;			/* ??? */
 	for (i=0; i<10; i++)
-		hfdc[which].regs[i] = 0;	// ???
-	hfdc[which].reg_ptr = 0;		// ???
+		hfdc[which].regs[i] = 0;	/* ??? */
+	hfdc[which].reg_ptr = 0;		/* ??? */
 	if (hfdc[which].int_callback)
 		(*hfdc[which].int_callback)(which, 0);
 }
 
-/*
-	Change the state of IRQ
-*/
+/**
+ * Change the state of IRQ
+ */
 static void smc92x4_set_interrupt(int which, int state)
 {
 	if ((state != 0) != ((hfdc[which].status & ST_INTPEND) != 0))
@@ -503,9 +500,9 @@ static void smc92x4_set_interrupt(int which, int state)
 	}
 }
 
-/*
-	Select currently selected drive 
-*/
+/**
+ * Select currently selected drive
+ */
 static int get_selected_drive(int which, select_mode_t *select_mode, int *disk_unit)
 {
 	if (hfdc[which].disk_sel == disk_sel_none)
@@ -536,12 +533,12 @@ static int get_selected_drive(int which, select_mode_t *select_mode, int *disk_u
 	return (* disk_unit != -1);
 }
 
-/*
-	Assert Command Done status bit, triggering interrupts as needed
-*/
+/**
+ * Assert Command Done status bit, triggering interrupts as needed
+ */
 INLINE void set_command_done(int which)
 {
-	//assert(! (hfdc[which].status & ST_DONE))
+	/* assert(! (hfdc[which].status & ST_DONE)) */
 	hfdc[which].status |= ST_DONE;
 	if (hfdc[which].regs[hfdc_reg_term] & TC_INTDONE)
 		smc92x4_set_interrupt(which, 1);
@@ -570,9 +567,9 @@ INLINE void step(int which, select_mode_t select_mode, int disk_unit, int direct
 	}
 }
 
-/*
-	Perform the read_id phase on a drive
-*/
+/**
+ * Perform the read_id phase on a drive
+ */
 INLINE int read_id(int which, select_mode_t select_mode, int disk_unit, int head,
 					int do_implied_seek, int desired_cylinder)
 {
@@ -651,9 +648,9 @@ INLINE int read_id(int which, select_mode_t select_mode, int disk_unit, int head
 	return reply;
 }
 
-/*
-	Get the status of a drive
-*/
+/**
+ * Get the status of a drive
+ */
 INLINE UINT8 get_disk_status(int which, select_mode_t select_mode, int disk_unit)
 {
 	UINT8 reply;
@@ -683,9 +680,9 @@ INLINE UINT8 get_disk_status(int which, select_mode_t select_mode, int disk_unit
 	return reply;
 }
 
-/*
-	Handle the step command
-*/
+/**
+ * Handle the step command
+ */
 static void do_step(int which, int mode)
 {
 	select_mode_t select_mode;
@@ -714,9 +711,9 @@ cleanup:
 	hfdc[which].regs[hfdc_reg_drive_stat] = get_disk_status(which, select_mode, disk_unit);
 }
 
-/*
-	Handle the restore command
-*/
+/**
+ * Handle the restore command
+ */
 static void do_restore(int which, int mode)
 {
 	select_mode_t select_mode;
@@ -731,8 +728,10 @@ static void do_restore(int which, int mode)
 	if (!get_selected_drive(which, & select_mode, & disk_unit))
 	{
 		/* no unit has been selected */
-		/* the drive status will be 0, therefore the SEEK_COMPLETE bit will be
-		cleared, which is what we want */
+		/*
+		 * the drive status will be 0, therefore the SEEK_COMPLETE bit will be
+		 * cleared, which is what we want
+		 */
 		goto cleanup;
 	}
 
@@ -766,13 +765,13 @@ cleanup:
 	hfdc[which].regs[hfdc_reg_drive_stat] = get_disk_status(which, select_mode, disk_unit);
 }
 
-/*
-	Handle the read command
-
-	which: disk controller selected
-	physical_flag: if 1, read consecutive sectors, ignoring sector IDs
-	mode: extra flags (ignored)
-*/
+/**
+ * Handle the read command
+ *
+ * which: disk controller selected
+ * physical_flag: if 1, read consecutive sectors, ignoring sector IDs
+ * mode: extra flags (ignored)
+ */
 static void do_read(int which, int physical_flag, int mode)
 {
 	select_mode_t select_mode;
@@ -867,13 +866,13 @@ cleanup:
 	hfdc[which].regs[hfdc_reg_drive_stat] = get_disk_status(which, select_mode, disk_unit);
 }
 
-/*
-	Handle the write command
-
-	which: disk controller selected
-	physical_flag: if 1, ignore CRC/ECC bytes??? (ignored)
-	mode: extra flags (ignored)
-*/
+/**
+ * Handle the write command
+ *
+ * which: disk controller selected
+ * physical_flag: if 1, ignore CRC/ECC bytes??? (ignored)
+ * mode: extra flags (ignored)
+ */
 static void do_write(int which, int physical_flag, int mode)
 {
 	select_mode_t select_mode;
@@ -976,9 +975,9 @@ cleanup:
 	hfdc[which].regs[hfdc_reg_drive_stat] = get_disk_status(which, select_mode, disk_unit);
 }
 
-/*
-	Process a command
-*/
+/**
+ * Process a command
+ */
 static void smc92x4_process_command(int which, int opcode)
 {
 	if (opcode < 0x80)
@@ -1006,8 +1005,10 @@ static void smc92x4_process_command(int which, int opcode)
 				case 0x02:
 				case 0x03:
 					/* RESTORE DRIVE */
-					/* bit 0: 0 -> command ends after last seek pulse, 1 -> command
-						ends when the drive asserts the seek complete pin */
+					/*
+					 * bit 0: 0 -> command ends after last seek pulse, 1 -> command
+					 *  ends when the drive asserts the seek complete pin
+					 */
 					logerror("smc92x4 restore command %X\n", opcode & 0x01);
 					do_restore(which, opcode & 0x01);
 					break;
@@ -1017,8 +1018,10 @@ static void smc92x4_process_command(int which, int opcode)
 			{
 				/* STEP IN/OUT ONE CYLINDER */
 				/* bit 1: direction (0 -> inward, 1 -> outward i.e. toward cyl #0) */
-				/* bit 0: 0 -> command ends after last seek pulse, 1 -> command
-					ends when the drive asserts the seek complete pin */
+				/*
+				 * bit 0: 0 -> command ends after last seek pulse, 1 -> command
+				 *  ends when the drive asserts the seek complete pin
+				 */
 				logerror("smc92x4 step command %X\n", opcode & 0x3);
 				do_step(which, opcode & 0x03);
 			}
@@ -1037,10 +1040,12 @@ static void smc92x4_process_command(int which, int opcode)
 		case 0x3:
 			/* DRSELECT */
 			/* bit 4: if 1, apply head load delay */
-			/* bit 3 & 2: disk type (0-3): 0 for hard disk in IBM-AT format, 1
-				for hard disk in standard SMC format, 2 for high-speed (8" or
-				HD(?)) floppy, 3 for low-speed (5"1/4 DD?) floppy disk */
-			/* bit 1 & 0: unit number (0-3)*/
+			/*
+			 * bit 3 & 2: disk type (0-3): 0 for hard disk in IBM-AT format, 1
+			 *  for hard disk in standard SMC format, 2 for high-speed (8" or
+			 *  HD(?)) floppy, 3 for low-speed (5"1/4 DD?) floppy disk
+			 */
+			/* bit 1 & 0: unit number (0-3) */
 			logerror("smc92x4 drselect command %X\n", opcode & 0xf);
 			hfdc[which].disk_sel = opcode & 0xf;
 			set_command_done(which);
@@ -1064,11 +1069,15 @@ static void smc92x4_process_command(int which, int opcode)
 			else
 			{
 				/* READ */
-				/* bits 2-1: 0 -> read physical, 1 -> read track, 2 -> read
-					logical with implied seek, 3 -> read logical with no
-					implied seek */
-				/* bit 0: 0 -> do not transfer data (transfer ID fields for
-					read track command), 1 -> transfer data */
+				/*
+				 * bits 2-1: 0 -> read physical, 1 -> read track, 2 -> read
+				 *  logical with implied seek, 3 -> read logical with no
+				 *  implied seek
+				 */
+				/*
+				 * bit 0: 0 -> do not transfer data (transfer ID fields for
+				 *  read track command), 1 -> transfer data
+				 */
 				switch ((opcode >> 1) & 0x3)
 				{
 				case 0:
@@ -1089,8 +1098,10 @@ static void smc92x4_process_command(int which, int opcode)
 		case 0x6:
 		case 0x7:
 			/* FORMAT TRACK */
-			/* bit 4: 0 -> write deleted data mark instead of normal address
-				mark */
+			/*
+			 * bit 4: 0 -> write deleted data mark instead of normal address
+			 *  mark
+			 */
 			/* bit 3: 1 -> write with reduced current */
 			/* bit 2-0: write precompensation value */
 			logerror("smc92x4 formattrack command %X\n", opcode & 0xf);
@@ -1128,13 +1139,11 @@ static void smc92x4_process_command(int which, int opcode)
 	}
 }
 
-/*
-	Memory accessors
-*/
+/* Memory accessors */
 
-/*
-	Read a byte of data from a smc99x4 controller
-*/
+/**
+ * Read a byte of data from a smc99x4 controller
+ */
 int smc92x4_r(int which, int offset)
 {
 	int reply = 0;
@@ -1171,9 +1180,9 @@ int smc92x4_r(int which, int offset)
 	return reply;
 }
 
-/*
-	Write a byte to a smc99x4 controller
-*/
+/**
+ * Write a byte to a smc99x4 controller
+ */
 void smc92x4_w(int which, int offset, int data)
 {
 	data &= 0xff;

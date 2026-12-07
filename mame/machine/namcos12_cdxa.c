@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:windyfairy
-/***************************************************************************
-
-  Namco System 12 CDXA board
-
-***************************************************************************/
+/*
+ * Namco System 12 CDXA board
+ */
 
 #include "driver.h"
 #include "cdrom.h"

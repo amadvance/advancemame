@@ -1,11 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Zsolt Vasvari
-// thanks-to:John Butler, Ed Mueller
-/***************************************************************************
-
-    Taito Qix hardware
-
-***************************************************************************/
+/*
+ * thanks-to:John Butler, Ed Mueller
+ */
 
 #include "driver.h"
 #include "machine/6821pia.h"
@@ -25,12 +22,6 @@ UINT8 *qix_68705_ddr;
 static UINT8 qix_68705_port_in[3];
 static UINT8 qix_coinctrl;
 
-
-/*************************************
- *
- *  Static function prototypes
- *
- *************************************/
 
 static READ8_HANDLER( qixmcu_coin_r );
 static WRITE8_HANDLER( qixmcu_coinctrl_w );
@@ -54,56 +45,53 @@ static READ8_HANDLER( slither_trak_ud_r );
 
 
 
-/***************************************************************************
-
-    Qix has 6 PIAs on board:
-
-    From the ROM I/O schematic:
-
-    PIA 0 = U11: (mapped to $9400 on the data CPU)
-        port A = external input (input_port_0)
-        port B = external input (input_port_1) (coin)
-
-    PIA 1 = U20: (mapped to $9800/$9900 on the data CPU)
-        port A = external input (input_port_2)
-        port B = external input (input_port_3)
-
-    PIA 2 = U30: (mapped to $9c00 on the data CPU)
-        port A = external input (input_port_4)
-        port B = external output (coin control)
-
-
-    From the data/sound processor schematic:
-
-    PIA 3 = U20: (mapped to $9000 on the data CPU)
-        port A = data CPU to sound CPU communication
-        port B = stereo volume control, 2 4-bit values
-        CA1 = interrupt signal from sound CPU
-        CA2 = interrupt signal to sound CPU
-        CB1 = VS input signal (vertical sync)
-        CB2 = INV output signal (cocktail flip)
-        IRQA = /DINT1 signal
-        IRQB = /DINT1 signal
-
-    PIA 4 = U8: (mapped to $4000 on the sound CPU)
-        port A = sound CPU to data CPU communication
-        port B = DAC value (port B)
-        CA1 = interrupt signal from data CPU
-        CA2 = interrupt signal to data CPU
-        IRQA = /SINT1 signal
-        IRQB = /SINT1 signal
-
-    PIA 5 = U7: (never actually used, mapped to $2000 on the sound CPU)
-        port A = unused
-        port B = sound CPU to TMS5220 communication
-        CA1 = interrupt signal from TMS5220
-        CA2 = write signal to TMS5220
-        CB1 = ready signal from TMS5220
-        CB2 = read signal to TMS5220
-        IRQA = /SINT2 signal
-        IRQB = /SINT2 signal
-
-***************************************************************************/
+/*
+ * Qix has 6 PIAs on board:
+ *
+ * From the ROM I/O schematic:
+ *
+ * PIA 0 = U11: (mapped to $9400 on the data CPU)
+ *     port A = external input (input_port_0)
+ *     port B = external input (input_port_1) (coin)
+ *
+ * PIA 1 = U20: (mapped to $9800/$9900 on the data CPU)
+ *     port A = external input (input_port_2)
+ *     port B = external input (input_port_3)
+ *
+ * PIA 2 = U30: (mapped to $9c00 on the data CPU)
+ *     port A = external input (input_port_4)
+ *     port B = external output (coin control)
+ *
+ * From the data/sound processor schematic:
+ *
+ * PIA 3 = U20: (mapped to $9000 on the data CPU)
+ *     port A = data CPU to sound CPU communication
+ *     port B = stereo volume control, 2 4-bit values
+ *     CA1 = interrupt signal from sound CPU
+ *     CA2 = interrupt signal to sound CPU
+ *     CB1 = VS input signal (vertical sync)
+ *     CB2 = INV output signal (cocktail flip)
+ *     IRQA = /DINT1 signal
+ *     IRQB = /DINT1 signal
+ *
+ * PIA 4 = U8: (mapped to $4000 on the sound CPU)
+ *     port A = sound CPU to data CPU communication
+ *     port B = DAC value (port B)
+ *     CA1 = interrupt signal from data CPU
+ *     CA2 = interrupt signal to data CPU
+ *     IRQA = /SINT1 signal
+ *     IRQB = /SINT1 signal
+ *
+ * PIA 5 = U7: (never actually used, mapped to $2000 on the sound CPU)
+ *     port A = unused
+ *     port B = sound CPU to TMS5220 communication
+ *     CA1 = interrupt signal from TMS5220
+ *     CA2 = write signal to TMS5220
+ *     CB1 = ready signal from TMS5220
+ *     CB2 = read signal to TMS5220
+ *     IRQA = /SINT2 signal
+ *     IRQB = /SINT2 signal
+ */
 
 static const pia6821_interface qix_pia_0_intf =
 {
@@ -154,12 +142,10 @@ static WRITE8_HANDLER( pia_5_warning_w )
 }
 
 
-/***************************************************************************
-
-    Games with an MCU need to handle coins differently, and provide
-    communication with the MCU
-
-***************************************************************************/
+/*
+ * Games with an MCU need to handle coins differently, and provide
+ * communication with the MCU
+ */
 
 static const pia6821_interface qixmcu_pia_0_intf =
 {
@@ -177,12 +163,10 @@ static const pia6821_interface qixmcu_pia_2_intf =
 
 
 
-/***************************************************************************
-
-    Slither uses 2 SN76489's for sound instead of the 6802+DAC; these
-    are accessed via the PIAs.
-
-***************************************************************************/
+/*
+ * Slither uses 2 SN76489's for sound instead of the 6802+DAC; these
+ * are accessed via the PIAs.
+ */
 
 static const pia6821_interface slither_pia_1_intf =
 {
@@ -206,12 +190,6 @@ static const pia6821_interface slither_pia_3_intf =
 };
 
 
-
-/*************************************
- *
- *  Machine initialization
- *
- *************************************/
 
 MACHINE_START( qix )
 {
@@ -279,12 +257,6 @@ MACHINE_RESET( slither )
 
 
 
-/*************************************
- *
- *  VSYNC interrupt handling
- *
- *************************************/
-
 static void vblank_stop(int param)
 {
 	pia_3_cb1_w(0, 0);
@@ -299,12 +271,6 @@ INTERRUPT_GEN( qix_vblank_start )
 
 
 
-/*************************************
- *
- *  Zoo Keeper bankswitching
- *
- *************************************/
-
 WRITE8_HANDLER( zookeep_bankswitch_w )
 {
 	memory_set_bank(1, (data >> 2) & 1);
@@ -313,12 +279,6 @@ WRITE8_HANDLER( zookeep_bankswitch_w )
 }
 
 
-
-/*************************************
- *
- *  Data CPU FIRQ generation/ack
- *
- *************************************/
 
 WRITE8_HANDLER( qix_data_firq_w )
 {
@@ -347,12 +307,6 @@ READ8_HANDLER( qix_data_firq_ack_r )
 
 
 
-/*************************************
- *
- *  Video CPU FIRQ generation/ack
- *
- *************************************/
-
 WRITE8_HANDLER( qix_video_firq_w )
 {
 	cpunum_set_input_line(1, M6809_FIRQ_LINE, ASSERT_LINE);
@@ -380,12 +334,6 @@ READ8_HANDLER( qix_video_firq_ack_r )
 
 
 
-/*************************************
- *
- *  Sound PIA interfaces
- *
- *************************************/
-
 static void sync_pia_4_porta_w_callback(int param)
 {
 	pia_4_porta_w(0, param);
@@ -399,12 +347,6 @@ static WRITE8_HANDLER( sync_pia_4_porta_w )
 }
 
 
-
-/*************************************
- *
- *  IRQ generation
- *
- *************************************/
 
 static void qix_pia_dint(int state)
 {
@@ -424,12 +366,6 @@ static void qix_pia_sint(int state)
 }
 
 
-
-/*************************************
- *
- *  68705 Communication
- *
- *************************************/
 
 READ8_HANDLER( qixmcu_coin_r )
 {
@@ -467,12 +403,6 @@ static WRITE8_HANDLER( qixmcu_coinctrl_w )
 
 
 
-/*************************************
- *
- *  68705 Port Inputs
- *
- *************************************/
-
 READ8_HANDLER( qix_68705_portA_r )
 {
 	UINT8 ddr = qix_68705_ddr[0];
@@ -502,12 +432,6 @@ READ8_HANDLER( qix_68705_portC_r )
 
 
 
-/*************************************
- *
- *  68705 Port Outputs
- *
- *************************************/
-
 WRITE8_HANDLER( qix_68705_portA_w )
 {
 	logerror("68705:portA_w = %02X\n", data);
@@ -530,12 +454,6 @@ WRITE8_HANDLER( qix_68705_portC_w )
 
 
 
-/*************************************
- *
- *  Data CPU PIA 0 synchronization
- *
- *************************************/
-
 static void pia_0_w_callback(int param)
 {
 	pia_0_w(param >> 8, param & 0xff);
@@ -551,12 +469,6 @@ WRITE8_HANDLER( qix_pia_0_w )
 
 
 
-/*************************************
- *
- *  Coin I/O for games without coin CPU
- *
- *************************************/
-
 static WRITE8_HANDLER( qix_coinctl_w )
 {
 	coin_lockout_w(0, (~data >> 2) & 1);
@@ -571,12 +483,6 @@ static WRITE8_HANDLER( slither_coinctl_w )
 }
 
 
-
-/*************************************
- *
- *  Slither SN76489 I/O
- *
- *************************************/
 
 static WRITE8_HANDLER( slither_76489_0_w )
 {
@@ -600,12 +506,6 @@ static WRITE8_HANDLER( slither_76489_1_w )
 }
 
 
-
-/*************************************
- *
- *  Slither trackball I/O
- *
- *************************************/
 
 static READ8_HANDLER( slither_trak_lr_r )
 {

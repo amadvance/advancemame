@@ -1,108 +1,92 @@
 // license:GPL-2.0+
 // copyright-holders:Jarek Burczynski
-/***************************************************************************
-
-Tube Panic
-(c)1984 Nichibutsu
-
-Driver by Jarek Burczynski.
-
-It wouldn't be possible without help from following people:
-Al Kossow helped with finding TTL chips' numbers and made PCB scans.
-Tim made some nice screenshots.
-Dox lent the Tube Panic PCB to me - I have drawn the schematics using the PCB,
-this allowed me to emulate the background-drawing circuit.
-
-----
-Tube Panic
-Nichibutsu 1984
-
-CPU
-84P0100B
-
-tp-b 6->1          19.968MHz
-
-                  tp-2 tp-1  2147 2147 2147 2147 2147 2147 2147 2147
-
-               +------ daughter board ------+
-               tp-p 5->8 6116  6116 tp-p 4->1
-               +----------------------------+
-
-   z80a              z80a                     z80a
-
-                8910 8910 8910     6116  - tp-s 2->1
-
-       16MHz
-
- VID
- 84P101B
-
-   6MHz                                        +------+ daughter board
-                                  6116          tp-c 1
-   MS2010-A                                     tp-c 2
-                              tp-g 3            tp-c 3
-   tp-g 6                                       tp-c 4
-                              tp-g 4
-   tp-g 5                                       tp-c 8
-                                                tp-c 7
-   6116                                         tp-c 6
-                                       tp-g 1   tp-c 5
-                                               +------+
-     tp-g 7
-                                       tp-g 2
-     tp-g 8
-                                             4164 4164 4164 4164
-                                        4164 4164 4164 4164
-  2114
-
-----
-
-Roller Jammer
-Nichibutsu 1985
-
-84P0501A
-
-               SW1      SW2                      16A
-
-Z80   6116                        TP-B.5         16B     6116
-TP-S.1 TP-S.2 TP-S.3 TP-B.1  8212 TP-B.2 TP-B.3          TP-B.4
-
-
- TP-P.1 TP-P.2 TP-P.3 TP-P.4 6116 6116 TP-P.5 TP-P.6 TP-P.7 TP-P.8    6116
-
-
-       8910 8910 8910         Z80A      Z80A
-
-                               16MHz                       19.968MHz
-
-
-
-                      --------------------------------
-
-  6MHz
-                                     6116
-                                                     TP-C.8
-  MS2010-A                     TP-G.4                TP-C.7
-                                                     TP-C.6
-  TP-G.8                        TP-G.3               TP-C.5
-
-  TP-G.7                                 TP-G.2
-                                                     TP-C.4
-  6116                                   TP-G.1      TP-C.3
-                                                     TP-C.2
-                                                     TP-C.1
-   TP-G.6
-
-   TP-G.5                                         4164 4164 4164 4164
-                                             4164 4164 4164 4164
- 2114
-
-----
-
-
-
-
-***************************************************************************/
+/*
+ * Tube Panic
+ * (c)1984 Nichibutsu
+ *
+ * Driver by Jarek Burczynski.
+ *
+ * It wouldn't be possible without help from following people:
+ * Al Kossow helped with finding TTL chips' numbers and made PCB scans.
+ * Tim made some nice screenshots.
+ * Dox lent the Tube Panic PCB to me - I have drawn the schematics using the PCB,
+ * this allowed me to emulate the background-drawing circuit.
+ *
+ * Tube Panic
+ * Nichibutsu 1984
+ *
+ * CPU
+ * 84P0100B
+ *
+ * tp-b 6->1          19.968MHz
+ *
+ *                   tp-2 tp-1  2147 2147 2147 2147 2147 2147 2147 2147
+ *
+ *                +------ daughter board ------+
+ *                tp-p 5->8 6116  6116 tp-p 4->1
+ *                +----------------------------+
+ *
+ *    z80a              z80a                     z80a
+ *
+ *                 8910 8910 8910     6116  - tp-s 2->1
+ *
+ *        16MHz
+ *
+ *  VID
+ *  84P101B
+ *
+ *    6MHz                                        +------+ daughter board
+ *                                   6116          tp-c 1
+ *    MS2010-A                                     tp-c 2
+ *                               tp-g 3            tp-c 3
+ *    tp-g 6                                       tp-c 4
+ *                               tp-g 4
+ *    tp-g 5                                       tp-c 8
+ *                                                 tp-c 7
+ *    6116                                         tp-c 6
+ *                                        tp-g 1   tp-c 5
+ *                                                +------+
+ *      tp-g 7
+ *                                        tp-g 2
+ *      tp-g 8
+ *                                              4164 4164 4164 4164
+ *                                         4164 4164 4164 4164
+ *   2114
+ *
+ * Roller Jammer
+ * Nichibutsu 1985
+ *
+ * 84P0501A
+ *
+ *                SW1      SW2                      16A
+ *
+ * Z80   6116                        TP-B.5         16B     6116
+ * TP-S.1 TP-S.2 TP-S.3 TP-B.1  8212 TP-B.2 TP-B.3          TP-B.4
+ *
+ *  TP-P.1 TP-P.2 TP-P.3 TP-P.4 6116 6116 TP-P.5 TP-P.6 TP-P.7 TP-P.8    6116
+ *
+ *        8910 8910 8910         Z80A      Z80A
+ *
+ *                                16MHz                       19.968MHz
+ *
+ *   6MHz
+ *                                      6116
+ *                                                      TP-C.8
+ *   MS2010-A                     TP-G.4                TP-C.7
+ *                                                      TP-C.6
+ *   TP-G.8                        TP-G.3               TP-C.5
+ *
+ *   TP-G.7                                 TP-G.2
+ *                                                      TP-C.4
+ *   6116                                   TP-G.1      TP-C.3
+ *                                                      TP-C.2
+ *                                                      TP-C.1
+ *    TP-G.6
+ *
+ *    TP-G.5                                         4164 4164 4164 4164
+ *                                              4164 4164 4164 4164
+ *  2114
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -115,8 +99,6 @@ TP-S.1 TP-S.2 TP-S.3 TP-B.1  8212 TP-B.2 TP-B.3          TP-B.4
 static int sound_latch;
 
 
-/*************************** Main CPU on main PCB **************************/
-
 
 static WRITE8_HANDLER( tubep_LS259_w )
 {
@@ -125,16 +107,15 @@ static WRITE8_HANDLER( tubep_LS259_w )
 		case 0:
 		case 1:
 				/*
-                    port b0: bit0 - coin 1 counter
-                    port b1  bit0 - coin 2 counter
-                */
+				 * port b0: bit0 - coin 1 counter
+				 * port b1  bit0 - coin 2 counter
+				 */
 				coin_counter_w(offset,data&1);
 				break;
 		case 2:
-				//something...
+				/* something... */
 				break;
 		case 5:
-				//screen_flip_w(offset,data&1); /* bit 0 = screen flip, active high */
 				break;
 		case 6:
 				tubep_background_romselect_w(offset,data);	/* bit0 = 0->select roms: B1,B3,B5; bit0 = 1->select roms: B2,B4,B6 */
@@ -159,8 +140,10 @@ ADDRESS_MAP_END
 
 static WRITE8_HANDLER( main_cpu_irq_line_clear_w )
 {
-//  cpunum_set_input_line(0,CLEAR_LINE);
-//not used - handled by MAME anyway (because it is usual Vblank int)
+/*
+ *   cpunum_set_input_line(0,CLEAR_LINE);
+ * not used - handled by MAME anyway (because it is usual Vblank int)
+ */
 	return;
 }
 
@@ -186,8 +169,6 @@ ADDRESS_MAP_END
 
 
 
-
-/************************** Slave CPU on main PCB ****************************/
 
 static ADDRESS_MAP_START( tubep_g_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_ROM
@@ -268,8 +249,6 @@ static MACHINE_RESET( tubep )
 
 
 
-/****************************************************************/
-
 static WRITE8_HANDLER( rjammer_LS259_w )
 {
 	switch(offset)
@@ -279,7 +258,6 @@ static WRITE8_HANDLER( rjammer_LS259_w )
 				coin_counter_w(offset,data&1);	/* bit 0 = coin counter */
 				break;
 		case 5:
-				//screen_flip_w(offset,data&1); /* bit 0 = screen flip, active high */
 				break;
 		default:
 				break;
@@ -344,8 +322,6 @@ ADDRESS_MAP_END
 
 
 
-/****************************** Sound CPU *******************************/
-
 
 
 
@@ -357,8 +333,8 @@ static READ8_HANDLER( rjammer_soundlatch_r )
 
 static WRITE8_HANDLER( rjammer_voice_startstop_w )
 {
-	/* bit 0 of data selects voice start/stop (reset pin on MSM5205)*/
-	// 0 -stop; 1-start
+	/* bit 0 of data selects voice start/stop (reset pin on MSM5205) */
+	/* 0 -stop; 1-start */
 	MSM5205_reset_w (0, (data&1)^1 );
 
 	return;
@@ -366,7 +342,7 @@ static WRITE8_HANDLER( rjammer_voice_startstop_w )
 static WRITE8_HANDLER( rjammer_voice_frequency_select_w )
 {
 	/* bit 0 of data selects voice frequency on MSM5205 */
-	// 0 -4 KHz; 1- 8KHz
+	/* 0 -4 KHz; 1- 8KHz */
 	if (data&1)
 		MSM5205_playmode_w(0,MSM5205_S48_4B);	/* 8 KHz */
 	else
@@ -397,15 +373,16 @@ static void rjammer_adpcm_vck (int data)
 static WRITE8_HANDLER( rjammer_voice_input_w )
 {
 	/* 8 bits of adpcm data for MSM5205 */
-	/* need to buffer the data, and switch two nibbles on two following interrupts*/
+	/* need to buffer the data, and switch two nibbles on two following interrupts */
 
 	ls377 = data;
 
 
-	/* NOTE: game resets interrupt line on ANY access to ANY I/O port.
-            I do it here because this port (0x80) is first one accessed
-            in the interrupt routine.
-    */
+	/*
+	 * NOTE: game resets interrupt line on ANY access to ANY I/O port.
+	 *      I do it here because this port (0x80) is first one accessed
+	 *      in the interrupt routine.
+	 */
 	cpunum_set_input_line(2, 0, CLEAR_LINE );
 	return;
 }
@@ -413,7 +390,7 @@ static WRITE8_HANDLER( rjammer_voice_input_w )
 static WRITE8_HANDLER( rjammer_voice_intensity_control_w )
 {
 	/* 4 LSB bits select the intensity (analog circuit that alters the output from MSM5205) */
-	// need to buffer the data
+	/* need to buffer the data */
 	return;
 }
 
@@ -440,27 +417,27 @@ ADDRESS_MAP_END
 
 static WRITE8_HANDLER( ay8910_portA_0_w )
 {
-		//analog sound control
+		/* analog sound control */
 }
 static WRITE8_HANDLER( ay8910_portB_0_w )
 {
-		//analog sound control
+		/* analog sound control */
 }
 static WRITE8_HANDLER( ay8910_portA_1_w )
 {
-		//analog sound control
+		/* analog sound control */
 }
 static WRITE8_HANDLER( ay8910_portB_1_w )
 {
-		//analog sound control
+		/* analog sound control */
 }
 static WRITE8_HANDLER( ay8910_portA_2_w )
 {
-		//analog sound control
+		/* analog sound control */
 }
 static WRITE8_HANDLER( ay8910_portB_2_w )
 {
-		//analog sound control
+		/* analog sound control */
 }
 
 
@@ -939,7 +916,7 @@ ROM_START( rjammer )
 	ROM_LOAD( "16a", 0x0020, 0x0020, CRC(90222a71) SHA1(c3fd49c8075b0af451f6d2a142a4c4a2e397ac08) ) /* background palette */
 ROM_END
 
-/*     year  rom      parent  machine  inp   init */
+/* year  rom      parent  machine  inp   init */
 GAME( 1984, tubep,   0,      tubep,   tubep,   0, ROT0, "Nichibutsu + Fujitek", "Tube Panic", 0 )
 GAME( 1984, rjammer, 0,      rjammer, rjammer, 0, ROT0, "Nichibutsu + Alice", "Roller Jammer", 0 )
 

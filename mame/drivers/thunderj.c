@@ -1,22 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari ThunderJaws hardware
-
-    driver by Aaron Giles
-
-    Games supported:
-        * ThunderJaws (1990)
-
-    Known bugs:
-        * none at this time
-
-****************************************************************************
-
-    Memory map (TBA)
-
-***************************************************************************/
+/*
+ * Atari ThunderJaws hardware
+ *
+ * driver by Aaron Giles
+ *
+ * Games supported:
+ *     * ThunderJaws (1990)
+ *
+ * Known bugs:
+ *     * none at this time
+ *
+ * Memory map (TBA)
+ */
 
 
 #include "driver.h"
@@ -29,12 +25,6 @@
 static UINT16 *shared_ram;
 static UINT16 *rom_base[2];
 
-
-/*************************************
- *
- *  Initialization & interrupts
- *
- *************************************/
 
 static void update_interrupts(void)
 {
@@ -72,12 +62,6 @@ static MACHINE_RESET( thunderj )
 
 
 
-/*************************************
- *
- *  I/O handling
- *
- *************************************/
-
 static READ16_HANDLER( special_port2_r )
 {
 	int result = readinputport(2);
@@ -112,12 +96,6 @@ static WRITE16_HANDLER( latch_w )
 }
 
 
-
-/*************************************
- *
- *  Synchronization helper
- *
- *************************************/
 
 static void shared_sync_callback(int param)
 {
@@ -155,42 +133,27 @@ static READ16_HANDLER( shared_ram_r )
 
 
 
-/*************************************
- *
- *  Video Controller Hack
- *
- *************************************/
-
 READ16_HANDLER( thunderj_video_control_r )
 {
-	/* Sigh. CPU #1 reads the video controller register twice per frame, once at
-       the beginning of interrupt and once near the end. It stores these values in a
-       table starting at $163484. CPU #2 periodically looks at this table to make
-       sure that it is getting interrupts at the appropriate times, and that the
-       VBLANK bit is set appropriately. Unfortunately, due to all the cpu_yield()
-       calls we make to synchronize the two CPUs, we occasionally get out of time
-       and generate the interrupt outside of the tight tolerances CPU #2 expects.
-
-       So we fake it. Returning scanlines $f5 and $f7 alternately provides the
-       correct answer that causes CPU #2 to be happy and not aggressively trash
-       memory (which is what it does if this interrupt test fails -- see the code
-       at $1E56 to see!) */
-
-	/* Use these lines to detect when things go south:
-
-    if (cpu_readmem24bew_word(0x163482) > 0xfff)
-        printf("You're screwed!");*/
+	/*
+	 * Sigh. CPU #1 reads the video controller register twice per frame, once at
+	 * the beginning of interrupt and once near the end. It stores these values in a
+	 * table starting at $163484. CPU #2 periodically looks at this table to make
+	 * sure that it is getting interrupts at the appropriate times, and that the
+	 * VBLANK bit is set appropriately. Unfortunately, due to all the cpu_yield()
+	 * calls we make to synchronize the two CPUs, we occasionally get out of time
+	 * and generate the interrupt outside of the tight tolerances CPU #2 expects.
+	 *
+	 * So we fake it. Returning scanlines $f5 and $f7 alternately provides the
+	 * correct answer that causes CPU #2 to be happy and not aggressively trash
+	 * memory (which is what it does if this interrupt test fails -- see the code
+	 * at $1E56 to see!)
+	 */
 
 	return atarivc_r(offset,0);
 }
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( main_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x09ffff) AM_READ(MRA16_ROM)
@@ -229,12 +192,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Extra CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( extra_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x060000, 0x07ffff) AM_READ(MRA16_ROM)
@@ -257,12 +214,6 @@ static ADDRESS_MAP_START( extra_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( thunderj )
 	PORT_START		/* 260000 */
@@ -300,12 +251,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
-
 static const gfx_layout anlayout =
 {
 	8,8,
@@ -340,12 +285,6 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
-
 static MACHINE_DRIVER_START( thunderj )
 
 	/* basic machine hardware */
@@ -377,12 +316,6 @@ static MACHINE_DRIVER_START( thunderj )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
 
 ROM_START( thunderj )
 	ROM_REGION( 0xa0000, REGION_CPU1, 0 )	/* 10*64k for 68000 code */
@@ -463,12 +396,6 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
-
 static DRIVER_INIT( thunderj )
 {
 	atarigen_eeprom_default = NULL;
@@ -476,11 +403,5 @@ static DRIVER_INIT( thunderj )
 }
 
 
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME( 1990, thunderj, 0, thunderj, thunderj, thunderj, ROT0, "Atari Games", "ThunderJaws", 0 )

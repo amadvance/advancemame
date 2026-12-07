@@ -1,28 +1,27 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria,Hiromitsu Shioya
-/*********************************************************/
-/*    Konami PCM controller                              */
-/*********************************************************/
+/*
+ * Konami PCM controller
+ */
 
 /*
-  Changelog, Hiromitsu Shioya 02/05/2002
-  fix start address decode timing. (sample loop bug.)
-
-    Changelog, Mish, August 1999:
-        Removed interface support for different memory regions per channel.
-        Removed interface support for differing channel volume.
-
-        Added bankswitching.
-        Added support for multiple chips.
-
-        (Nb:  Should different memory regions per channel be needed
-        the bankswitching function can set this up).
-
-NS990821
-support for the K007232_VOL() macro.
-added external port callback, and functions to set the volume of the channels
-
-*/
+ *   Changelog, Hiromitsu Shioya 02/05/2002
+ *   fix start address decode timing. (sample loop bug.)
+ *
+ *     Changelog, Mish, August 1999:
+ *         Removed interface support for different memory regions per channel.
+ *         Removed interface support for differing channel volume.
+ *
+ *         Added bankswitching.
+ *         Added support for multiple chips.
+ *
+ *         (Nb:  Should different memory regions per channel be needed
+ *         the bankswitching function can set this up).
+ *
+ * NS990821
+ * support for the K007232_VOL() macro.
+ * added external port callback, and functions to set the volume of the channels
+ */
 
 
 #include "sndintrf.h"
@@ -60,20 +59,15 @@ typedef struct kdacApcm
 
 
 
-/*************************************************************/
 static void KDAC_A_make_fncode( struct kdacApcm *info ){
   int i;
   for( i = 0; i < 0x200; i++ ){
-    //fncode[i] = (0x200 * 55) / (0x200 - i);
+    /* fncode[i] = (0x200 * 55) / (0x200 - i); */
     info->fncode[i] = ((0x200 * 55.2) / (0x200 - i)) / (440.00 / 2);
   }
 
 }
 
-
-/************************************************/
-/*    Konami PCM update                         */
-/************************************************/
 
 static void KDAC_A_update(void *param, stream_sample_t **inputs, stream_sample_t **buffer, int buffer_len)
 {
@@ -89,9 +83,9 @@ static void KDAC_A_update(void *param, stream_sample_t **inputs, stream_sample_t
 	{
 	  int volA,volB,j,out;
 	  unsigned int addr, old_addr;
-	  //int cen;
+	  /* int cen; */
 
-	  /**** PCM setup ****/
+	  /* PCM setup */
 	  addr = info->start[i] + ((info->addr[i]>>BASE_SHIFT)&0x000fffff);
 	  volA = info->vol[i][0] * 2;
 	  volB = info->vol[i][1] * 2;
@@ -144,9 +138,6 @@ static void KDAC_A_update(void *param, stream_sample_t **inputs, stream_sample_t
 }
 
 
-/************************************************/
-/*    Konami PCM start                          */
-/************************************************/
 static void *k007232_start(int sndindex, int clock, const void *config)
 {
   int i;
@@ -186,9 +177,6 @@ static void *k007232_start(int sndindex, int clock, const void *config)
   return info;
 }
 
-/************************************************/
-/*    Konami PCM write register                 */
-/************************************************/
 static void K007232_WriteReg( int r, int v, int chip )
 {
   struct kdacApcm *info = sndti_token(SOUND_K007232, chip);
@@ -219,7 +207,7 @@ static void K007232_WriteReg( int r, int v, int chip )
     switch (r){
     case 0x00:
     case 0x01:
-				/**** address step ****/
+				/* address step */
       data = (((((unsigned int)info->wreg[reg_port*0x06 + 0x01])<<8)&0x0100) | (((unsigned int)info->wreg[reg_port*0x06 + 0x00])&0x00ff));
 
       info->step[reg_port] =
@@ -234,7 +222,7 @@ static void K007232_WriteReg( int r, int v, int chip )
     case 0x04:
       break;
     case 0x05:
-				/**** start address ****/
+				/* start address */
       info->start[reg_port] =
 	((((unsigned int)info->wreg[reg_port*0x06 + 0x04]<<16)&0x00010000) |
 	 (((unsigned int)info->wreg[reg_port*0x06 + 0x03]<< 8)&0x0000ff00) |
@@ -249,9 +237,6 @@ static void K007232_WriteReg( int r, int v, int chip )
   }
 }
 
-/************************************************/
-/*    Konami PCM read register                  */
-/************************************************/
 static int K007232_ReadReg( int r, int chip )
 {
   struct kdacApcm *info = sndti_token(SOUND_K007232, chip);
@@ -274,8 +259,6 @@ static int K007232_ReadReg( int r, int chip )
   }
   return 0;
 }
-
-/*****************************************************************************/
 
 WRITE8_HANDLER( K007232_write_port_0_w )
 {
@@ -321,15 +304,9 @@ void K007232_set_bank( int chip, int chABank, int chBBank )
   info->bank[1] = chBBank<<17;
 }
 
-/*****************************************************************************/
 
 
 
-
-
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
 
 static void k007232_set_info(void *token, UINT32 state, sndinfo *info)
 {
@@ -344,15 +321,15 @@ void k007232_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = k007232_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = k007232_start;			break;
 		case SNDINFO_PTR_STOP:							/* nothing */							break;
 		case SNDINFO_PTR_RESET:							/* nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "K007232";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Konami custom";				break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

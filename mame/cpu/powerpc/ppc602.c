@@ -121,7 +121,9 @@ void ppc602_exception(int exception)
 	change_pc(ppc.npc);
 }
 
-/* ESA and DSA save and restore the machine state surrounding supervisor access. */
+/**
+ * ESA and DSA save and restore the machine state surrounding supervisor access.
+ */
 static void ppc602_esa(UINT32 op)
 {
 	if (MSR & MSR602_SA)

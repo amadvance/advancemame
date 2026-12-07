@@ -1,39 +1,35 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia, David Haywood
-/***************************************************************************
-
-                          -= ESD 16 Bit Games =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-
-Note:   if MAME_DEBUG is defined, pressing Z with:
-
-        Q / W           Shows Layer 0 / 1
-        A               Shows Sprites
-
-        Keys can be used together!
-
-
-    [ 2 Scrolling Layers ]
-
-        Tile Size:              8 x 8 x 8
-        Color Codes:            1 per Layer (banked for Layer 0)
-        Layer Size (tiles) :    128 x 64
-        Layer Size (pixels):    1024 x 512
-
-    [ 256 Sprites ]
-
-        Sprites are made of 16 x 16 x 5 tiles. Size can vary from 1 to
-        8 tiles vertically, while their width is always 1 tile.
-
-    [ Priorities ]
-
-        The game only uses this scheme:
-
-        Back -> Front:  Layer 0, Layer 1, Sprites
-
-***************************************************************************/
+/*
+ *                           -= ESD 16 Bit Games =-
+ *
+ *                     driver by   Luca Elia (l.elia@tin.it)
+ *
+ * Note:   if MAME_DEBUG is defined, pressing Z with:
+ *
+ *         Q / W           Shows Layer 0 / 1
+ *         A               Shows Sprites
+ *
+ *         Keys can be used together!
+ *
+ *     [ 2 Scrolling Layers ]
+ *
+ *         Tile Size:              8 x 8 x 8
+ *         Color Codes:            1 per Layer (banked for Layer 0)
+ *         Layer Size (tiles) :    128 x 64
+ *         Layer Size (pixels):    1024 x 512
+ *
+ *     [ 256 Sprites ]
+ *
+ *         Sprites are made of 16 x 16 x 5 tiles. Size can vary from 1 to
+ *         8 tiles vertically, while their width is always 1 tile.
+ *
+ *     [ Priorities ]
+ *
+ *         The game only uses this scheme:
+ *
+ *         Back -> Front:  Layer 0, Layer 1, Sprites
+ */
 
 #include "driver.h"
 
@@ -54,18 +50,16 @@ VIDEO_START( esd16 );
 VIDEO_UPDATE( esd16 );
 
 
-/***************************************************************************
-
-                                    Tilemaps
-
-    Offset:     Bits:                   Value:
-
-        0.w                             Code
-
-    Color code:  layer 0 (backmost) can bank at every 256 colors,
-                 layer 1 uses the first 256.
-
-***************************************************************************/
+/*
+ *                                 Tilemaps
+ *
+ * Offset:     Bits:                   Value:
+ *
+ *     0.w                             Code
+ *
+ * Color code:  layer 0 (backmost) can bank at every 256 colors,
+ *              layer 1 uses the first 256.
+ */
 
 tilemap *esdtilemap_0, *esdtilemap_1, *esdtilemap_0_16x16, *esdtilemap_1_16x16;
 
@@ -141,14 +135,6 @@ WRITE16_HANDLER( esd16_tilemap0_color_w )
 }
 
 
-/***************************************************************************
-
-
-                            Video Hardware Init
-
-
-***************************************************************************/
-
 
 VIDEO_START( esd16 )
 {
@@ -182,32 +168,29 @@ VIDEO_START( esd16 )
 
 
 
-/***************************************************************************
-
-                                Sprites Drawing
-
-    Offset:     Bits:                   Value:
-
-        0.w     fedc b--- ---- ----
-                ---- -a9- ---- ----     Y Size: (1 << N) Tiles
-                ---- ---8 7654 3210     Y (Signed, Bottom-Up)
-
-        2.w                             Code
-
-        4.w     f--- ---- ---- ----     Sprite priority
-                -ed- ---- ---- ----
-                ---c ---- ---- ----     Color?
-                ---- ba9- ---- ----     Color
-                ---- ---8 7654 3210     X (Signed)
-
-        6.w     fedc ba9- ---- ----
-                ---- ---8 ---- ----     ? 1 (Display Sprite?)
-                ---- ---- 7654 3210
-
-- To Do: Flip X&Y ? They seem unused.
-
-***************************************************************************/
-
+/**
+ *                                 Sprites Drawing
+ *
+ *     Offset:     Bits:                   Value:
+ *
+ *         0.w     fedc b--- ---- ----
+ *                 ---- -a9- ---- ----     Y Size: (1 << N) Tiles
+ *                 ---- ---8 7654 3210     Y (Signed, Bottom-Up)
+ *
+ *         2.w                             Code
+ *
+ *         4.w     f--- ---- ---- ----     Sprite priority
+ *                 -ed- ---- ---- ----
+ *                 ---c ---- ---- ----     Color?
+ *                 ---- ba9- ---- ----     Color
+ *                 ---- ---8 7654 3210     X (Signed)
+ *
+ *         6.w     fedc ba9- ---- ----
+ *                 ---- ---8 ---- ----     ? 1 (Display Sprite?)
+ *                 ---- ---- 7654 3210
+ *
+ * - To Do: Flip X&Y ? They seem unused.
+ */
 static void esd16_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	int offs;
@@ -237,9 +220,9 @@ static void esd16_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 		if (flash && (cpu_getcurrentframe() & 1)) continue;
 
 		if(sx & 0x8000)
-			pri_mask = 0xfe; // under "tilemap 1"
+			pri_mask = 0xfe; /* under "tilemap 1" */
 		else
-			pri_mask = 0; // above everything
+			pri_mask = 0; /* above everything */
 
 		sx	=	sx & 0x1ff;
 		if (sx >= 0x180)	sx -= 0x200;
@@ -248,7 +231,7 @@ static void esd16_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 		sy	-=	dimy*16;
 
 		if (flip_screen)
-		{	flipx = !flipx;		sx = max_x - sx -    1 * 16 + 2;	// small offset
+		{	flipx = !flipx;		sx = max_x - sx -    1 * 16 + 2;	/* small offset */
 			flipy = !flipy;		sy = max_y - sy - dimy * 16;	}
 
 		if (flipy)	{	starty = sy+(dimy-1)*16;	endy = sy-16;		incy = -16;	}
@@ -266,7 +249,9 @@ static void esd16_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 	}
 }
 
-/* note, check if i can re-merge this with the other or if its really different */
+/**
+ * Note, check if i can re-merge this with the other or if its really different
+ */
 static void hedpanic_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	int offs;
@@ -295,9 +280,9 @@ static void hedpanic_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect
 		if (flash && (cpu_getcurrentframe() & 1)) continue;
 
 		if(sx & 0x8000)
-			pri_mask = 0xfffe; // under "tilemap 1"
+			pri_mask = 0xfffe; /* under "tilemap 1" */
 		else
-			pri_mask = 0; // above everything
+			pri_mask = 0; /* above everything */
 
 		sx	=	sx & 0x1ff;
 		if (sx >= 0x180)	sx -= 0x200;
@@ -309,7 +294,7 @@ static void hedpanic_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect
 		sy = 0x1ff-sy;
 
 		if (flip_screen)
-		{	flipx = !flipx;		sx = max_x - sx -    1 * 16 + 2;	// small offset
+		{	flipx = !flipx;		sx = max_x - sx -    1 * 16 + 2;	/* small offset */
 			flipy = !flipy;		sy = max_y - sy - dimy * 16;	}
 
 		if (flipy)	{	starty = sy+(dimy-1)*16;	endy = sy-16;		incy = -16;	}
@@ -328,14 +313,6 @@ static void hedpanic_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect
 }
 
 
-
-/***************************************************************************
-
-
-                                Screen Drawing
-
-
-***************************************************************************/
 
 VIDEO_UPDATE( esd16 )
 {

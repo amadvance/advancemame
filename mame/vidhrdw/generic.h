@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/*********************************************************************
-
-    generic.h
-
-    Generic simple video functions.
-
-*********************************************************************/
+/*
+ * Generic simple video functions.
+ */
 
 #ifndef __VIDEO_GENERIC_H__
 #define __VIDEO_GENERIC_H__
@@ -14,10 +10,6 @@
 #include "mamecore.h"
 
 
-
-/***************************************************************************
-    GLOBAL VARIABLES
-***************************************************************************/
 
 extern UINT8 *videoram;
 extern UINT16 *videoram16;
@@ -68,12 +60,6 @@ extern int flip_screen_x, flip_screen_y;
 
 
 
-/***************************************************************************
-    FUNCTION PROTOTYPES
-***************************************************************************/
-
-/* ----- initialization ----- */
-
 /* set up all the common systems */
 void generic_video_init(void);
 
@@ -87,8 +73,6 @@ VIDEO_START( generic_bitmapped );
 VIDEO_UPDATE( generic_bitmapped );
 
 
-
-/* ----- core video/color/spriteram access ----- */
 
 /* video RAM read/write handlers */
 READ8_HANDLER( videoram_r );
@@ -108,8 +92,6 @@ WRITE8_HANDLER( spriteram_2_w );
 
 
 
-/* ----- sprite buffering ----- */
-
 /* buffered sprite RAM write handlers */
 WRITE8_HANDLER( buffer_spriteram_w );
 WRITE16_HANDLER( buffer_spriteram16_w );
@@ -124,8 +106,6 @@ void buffer_spriteram_2(UINT8 *ptr, int length);
 
 
 
-/* ----- global attributes ----- */
-
 /* set global attributes */
 void flip_screen_set(int on);
 void flip_screen_x_set(int on);
@@ -138,14 +118,10 @@ int get_vh_global_attribute_changed(void);
 
 
 
-/* ----- generic palette init routines ----- */
-
 void palette_init_black_and_white(UINT16 *colortable, const UINT8 *color_prom);
 void palette_init_RRRR_GGGG_BBBB(UINT16 *colortable, const UINT8 *color_prom);
 
 
-
-/* ----- generic palette RAM read/write handlers ----- */
 
 /* read handlers */
 READ8_HANDLER( paletteram_r );

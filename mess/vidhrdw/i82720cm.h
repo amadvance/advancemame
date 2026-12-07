@@ -1,37 +1,34 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese, Miodrag Milanovic, Carl
-/******************************************************************************
-
-	i82720cm.h
-	Video driver for the Intel 82720 and NEC uPD7220 GDC.
-
-******************************************************************************/
+/*
+ * Video driver for the Intel 82720 and NEC uPD7220 GDC.
+ */
 
 #ifndef __I82720CM_H__
 #define __I82720CM_H__
 
 /* Command codes */
 #define UPD7220_COMMAND_RESET           0x00
-#define UPD7220_COMMAND_SYNC            0x0e // & 0xfe
-#define UPD7220_COMMAND_VSYNC           0x6e // & 0xfe
+#define UPD7220_COMMAND_SYNC            0x0e /* & 0xfe */
+#define UPD7220_COMMAND_VSYNC           0x6e /* & 0xfe */
 #define UPD7220_COMMAND_CCHAR           0x4b
 #define UPD7220_COMMAND_START           0x6b
-#define UPD7220_COMMAND_BCTRL           0x0c // & 0xfe
+#define UPD7220_COMMAND_BCTRL           0x0c /* & 0xfe */
 #define UPD7220_COMMAND_05              0x05
 #define UPD7220_COMMAND_ZOOM            0x46
 #define UPD7220_COMMAND_CURS            0x49
-#define UPD7220_COMMAND_PRAM            0x70 // & 0xf0
+#define UPD7220_COMMAND_PRAM            0x70 /* & 0xf0 */
 #define UPD7220_COMMAND_PITCH           0x47
-#define UPD7220_COMMAND_WDAT            0x20 // & 0xe4
+#define UPD7220_COMMAND_WDAT            0x20 /* & 0xe4 */
 #define UPD7220_COMMAND_MASK            0x4a
 #define UPD7220_COMMAND_FIGS            0x4c
 #define UPD7220_COMMAND_FIGD            0x6c
 #define UPD7220_COMMAND_GCHRD           0x68
-#define UPD7220_COMMAND_RDAT            0xa0 // & 0xe4
+#define UPD7220_COMMAND_RDAT            0xa0 /* & 0xe4 */
 #define UPD7220_COMMAND_CURD            0xe0
 #define UPD7220_COMMAND_LPRD            0xc0
-#define UPD7220_COMMAND_DMAR            0xa4 // & 0xe4
-#define UPD7220_COMMAND_DMAW            0x24 // & 0xe4
+#define UPD7220_COMMAND_DMAR            0xa4 /* & 0xe4 */
+#define UPD7220_COMMAND_DMAW            0x24 /* & 0xe4 */
 #define UPD7220_COMMAND_5A              0x5a
 
 /* Status register bits */

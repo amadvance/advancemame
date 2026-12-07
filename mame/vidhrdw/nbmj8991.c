@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Takahiro Nogi
-/******************************************************************************
-
-    Video Hardware for Nichibutsu Mahjong series.
-
-    Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 1999/11/05 -
-
-******************************************************************************/
+/*
+ * Video Hardware for Nichibutsu Mahjong series.
+ *
+ * Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 1999/11/05 -
+ */
 
 #include "driver.h"
 #include "nb1413m3.h"
@@ -32,11 +30,6 @@ static void nbmj8991_vramflip(void);
 static void nbmj8991_gfxdraw(void);
 static void update_pixel(int x, int y);
 
-
-/******************************************************************************
-
-
-******************************************************************************/
 
 WRITE8_HANDLER( nbmj8991_palette_type1_w )
 {
@@ -101,10 +94,6 @@ WRITE8_HANDLER( nbmj8991_palette_type3_w )
 	palette_set_color((offset >> 1), r, g, b);
 }
 
-/******************************************************************************
-
-
-******************************************************************************/
 WRITE8_HANDLER( nbmj8991_blitter_w )
 {
 	switch (offset)
@@ -157,10 +146,6 @@ WRITE8_HANDLER( nbmj8991_clut_w )
 	nbmj8991_clut[((nbmj8991_clutsel & 0x7f) * 0x10) + (offset & 0x0f)] = data;
 }
 
-/******************************************************************************
-
-
-******************************************************************************/
 static void nbmj8991_vramflip(void)
 {
 	static int nbmj8991_flipscreen_old = 0;
@@ -173,12 +158,12 @@ static void nbmj8991_vramflip(void)
 	{
 		for (x = 0; x < Machine->drv->screen_width / 2; x++)
 		{
-			// rotate 180 degrees (   0,   0) - ( 511, 511)
+			/* rotate 180 degrees (   0,   0) - ( 511, 511) */
 			color1 = nbmj8991_videoram[(y * Machine->drv->screen_width) + x];
 			color2 = nbmj8991_videoram[(((Machine->drv->screen_height - 1) - y) * Machine->drv->screen_width) + (((Machine->drv->screen_width / 2) - 1) - x)];
 			nbmj8991_videoram[(y * Machine->drv->screen_width) + x] = color2;
 			nbmj8991_videoram[(((Machine->drv->screen_height - 1) - y) * Machine->drv->screen_width) + (((Machine->drv->screen_width / 2) - 1) - x)] = color1;
-			// rotate 180 degrees ( 512,   0) - (1023, 511)
+			/* rotate 180 degrees ( 512,   0) - (1023, 511) */
 			color1 = nbmj8991_videoram[(y * Machine->drv->screen_width) + (x + (Machine->drv->screen_width / 2))];
 			color2 = nbmj8991_videoram[(((Machine->drv->screen_height - 1) - y) * Machine->drv->screen_width) + ((((Machine->drv->screen_width / 2) - 1) - x) + (Machine->drv->screen_width / 2))];
 			nbmj8991_videoram[(y * Machine->drv->screen_width) + (x + (Machine->drv->screen_width / 2))] = color2;
@@ -271,13 +256,13 @@ static void nbmj8991_gfxdraw(void)
 
 			if (blitter_direction_x)
 			{
-				// flip
+				/* flip */
 				color1 = (color & 0x0f) >> 0;
 				color2 = (color & 0xf0) >> 4;
 			}
 			else
 			{
-				// normal
+				/* normal */
 				color1 = (color & 0xf0) >> 4;
 				color2 = (color & 0x0f) >> 0;
 			}
@@ -304,10 +289,6 @@ static void nbmj8991_gfxdraw(void)
 	timer_set((double)nb1413m3_busyctr * TIME_IN_NSEC(1650), 0, blitter_timer_callback);
 }
 
-/******************************************************************************
-
-
-******************************************************************************/
 VIDEO_START( nbmj8991 )
 {
 	if ((nbmj8991_tmpbitmap = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == 0) return 1;

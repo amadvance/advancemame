@@ -1,17 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, Judge
-/**********************************************************************
-
-        Motorola 6845 CRT Controller interface and emulation
-
-        This function emulates the functionality of a single
-        crtc6845.
-
-        This is just a storage shell for crtc6845 variables due
-        to the fact that the hardware implementation makes a big
-        difference and that is done by the specific vidhrdw code.
-
-**********************************************************************/
+/*
+ * Motorola 6845 CRT Controller interface and emulation
+ *
+ * This function emulates the functionality of a single
+ * crtc6845.
+ *
+ * This is just a storage shell for crtc6845 variables due
+ * to the fact that the hardware implementation makes a big
+ * difference and that is done by the specific vidhrdw code.
+ */
 
 #define CRTC6845_C
 

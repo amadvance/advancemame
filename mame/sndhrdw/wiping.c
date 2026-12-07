@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Allard van der Bas
-/***************************************************************************
-
-    Wiping sound driver (quick hack of the Namco sound driver)
-
-    used by wiping.c and clshroad.c
-
-***************************************************************************/
+/*
+ * Wiping sound driver (quick hack of the Namco sound driver)
+ *
+ * used by wiping.c and clshroad.c
+ */
 
 #include "driver.h"
 #include "streams.h"
@@ -54,7 +52,9 @@ static short *mixer_buffer_2;
 
 
 
-/* build a table to divide by the number of voices; gain is specified as gain*16 */
+/**
+ * Build a table to divide by the number of voices; gain is specified as gain*16
+ */
 static int make_mixer_table(int voices, int gain)
 {
 	int count = voices * 128;
@@ -81,7 +81,9 @@ static int make_mixer_table(int voices, int gain)
 }
 
 
-/* generate sound to the mix buffer in mono */
+/**
+ * Generate sound to the mix buffer in mono
+ */
 static void wiping_update_mono(void *param, stream_sample_t **inputs, stream_sample_t **outputs, int length)
 {
 	stream_sample_t *buffer = outputs[0];
@@ -204,8 +206,6 @@ void *wiping_sh_start(int clock, const struct CustomSound_interface *config)
 }
 
 
-
-/********************************************************************************/
 
 WRITE8_HANDLER( wiping_sound_w )
 {

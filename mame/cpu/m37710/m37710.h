@@ -3,27 +3,17 @@
 #ifndef HEADER__M37710
 #define HEADER__M37710
 
-/* ======================================================================== */
-/* =============================== COPYRIGHT ============================== */
-/* ======================================================================== */
+/* M37710 CPU Emulator v0.1 */
+
 /*
-
-M37710 CPU Emulator v0.1
-
-*/
-
-/* ======================================================================== */
-/* =============================== DEFINES ================================ */
-/* ======================================================================== */
-/*
-   Input lines - used with cpunum_set_input_line() and the like.
-   WARNING: these are in the same order as the vector table for simplicity.
-   Do not alter this order!
-*/
+ * Input lines - used with cpunum_set_input_line() and the like.
+ * WARNING: these are in the same order as the vector table for simplicity.
+ * Do not alter this order!
+ */
 
 enum
 {
-	// these interrupts are maskable
+	/* these interrupts are maskable */
 	M37710_LINE_ADC = 0,
 	M37710_LINE_UART1XMIT,
 	M37710_LINE_UART1RECV,
@@ -40,14 +30,14 @@ enum
 	M37710_LINE_IRQ2,
 	M37710_LINE_IRQ1,
 	M37710_LINE_IRQ0,
-	// these interrupts are non-maskable
+	/* these interrupts are non-maskable */
 	M37710_LINE_WATCHDOG,
 	M37710_LINE_DEBUG,
 	M37710_LINE_BRK,
 	M37710_LINE_ZERODIV,
 	M37710_LINE_RESET,
 
-	// these are not interrupts, they're signals external hardware can send
+	/* these are not interrupts, they're signals external hardware can send */
 	M37710_LINE_TIMERA0TICK,
 	M37710_LINE_TIMERA1TICK,
 	M37710_LINE_TIMERA2TICK,
@@ -85,20 +75,12 @@ enum
 	M37710_SER0_XMIT, M37710_SER1_REC, M37710_SER1_XMIT
 };
 
-/* ======================================================================== */
-/* ============================== PROTOTYPES ============================== */
-/* ======================================================================== */
-
 /* Skip complete, invariant polling-loop passes between scheduled interrupts. */
 void m37710_set_idle_loop(int cpunum, UINT32 pc, int count);
 /* Timer output pins are not CPU input lines (the core reserves lines 32-34). */
 void m37710_set_timer_output(int cpunum, int timer, int state);
 
 extern int m37710_ICount;				/* cycle count */
-
-/* ======================================================================== */
-/* ================================= MAME ================================= */
-/* ======================================================================== */
 
 /* Clean up after the emulation core - Not used in this core - */
 void m37710_exit(void);
@@ -125,9 +107,5 @@ unsigned m37710_dasm(char *buffer, unsigned pc);
 
 
 void m37710_get_info(UINT32 state, union cpuinfo *info);
-
-/* ======================================================================== */
-/* ============================== END OF FILE ============================= */
-/* ======================================================================== */
 
 #endif /* HEADER__M37710 */

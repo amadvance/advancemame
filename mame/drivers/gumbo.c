@@ -1,42 +1,39 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
 /*
+ * Gumbo (c)1994 Min Corp (Main Corp written on PCB)
+ * Miss Bingo (c)1994 Min Corp
+ * Miss Puzzle (c)1994 Min Corp
+ *
+ * argh they have the same music as news (news.c)
+ */
 
-Gumbo (c)1994 Min Corp (Main Corp written on PCB)
-Miss Bingo (c)1994 Min Corp
-Miss Puzzle (c)1994 Min Corp
-
-argh they have the same music as news (news.c)
-
-*/
-
-/* working notes (Gumbo)
-
-68k interrupts
-lev 1 : 0x64 : 0000 0142 -
-lev 2 : 0x68 : 0000 0142 -
-lev 3 : 0x6c : 0000 0142 -
-lev 4 : 0x70 : 0000 0142 -
-lev 5 : 0x74 : 0000 0142 -
-lev 6 : 0x78 : 0000 0142 -
-lev 7 : 0x7c : 0000 0142 -
-
-PCB Layout
-----------
-
-    M6295    U210     6264   U512
-                      6264   U511
-  ACTEL
-  A1020A   14.31818MHz
-DSW1          6116
-              6116
-                             6116
-                             6116
-  6264  6264
-   U1    U2           U425   U426
-   68000P10           U421   U420
-
-*/
+/*
+ * working notes (Gumbo)
+ *
+ * 68k interrupts
+ * lev 1 : 0x64 : 0000 0142 -
+ * lev 2 : 0x68 : 0000 0142 -
+ * lev 3 : 0x6c : 0000 0142 -
+ * lev 4 : 0x70 : 0000 0142 -
+ * lev 5 : 0x74 : 0000 0142 -
+ * lev 6 : 0x78 : 0000 0142 -
+ * lev 7 : 0x7c : 0000 0142 -
+ *
+ * PCB Layout
+ *
+ *     M6295    U210     6264   U512
+ *                       6264   U511
+ *   ACTEL
+ *   A1020A   14.31818MHz
+ * DSW1          6116
+ *               6116
+ *                              6116
+ *                              6116
+ *   6264  6264
+ *    U1    U2           U425   U426
+ *    68000P10           U421   U420
+ */
 
 #include "driver.h"
 #include "sound/okim6295.h"
@@ -62,11 +59,11 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( gumbo_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM)
-	AM_RANGE(0x080000, 0x083fff) AM_WRITE(MWA16_RAM) // main ram
+	AM_RANGE(0x080000, 0x083fff) AM_WRITE(MWA16_RAM) /* main ram */
 	AM_RANGE(0x1c0300, 0x1c0301) AM_WRITE(OKIM6295_data_0_lsb_w)
 	AM_RANGE(0x1b0000, 0x1b03ff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16)
-	AM_RANGE(0x1e0000, 0x1e0fff) AM_WRITE(gumbo_bg_videoram_w) AM_BASE(&gumbo_bg_videoram) // bg tilemap
-	AM_RANGE(0x1f0000, 0x1f3fff) AM_WRITE(gumbo_fg_videoram_w) AM_BASE(&gumbo_fg_videoram) // fg tilemap
+	AM_RANGE(0x1e0000, 0x1e0fff) AM_WRITE(gumbo_bg_videoram_w) AM_BASE(&gumbo_bg_videoram) /* bg tilemap */
+	AM_RANGE(0x1f0000, 0x1f3fff) AM_WRITE(gumbo_fg_videoram_w) AM_BASE(&gumbo_fg_videoram) /* fg tilemap */
 ADDRESS_MAP_END
 
 /* Miss Puzzle has a different memory map */
@@ -84,11 +81,11 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( mspuzzle_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM)
-	AM_RANGE(0x100000, 0x103fff) AM_WRITE(MWA16_RAM) // main ram
+	AM_RANGE(0x100000, 0x103fff) AM_WRITE(MWA16_RAM) /* main ram */
 	AM_RANGE(0x1b0300, 0x1b0301) AM_WRITE(OKIM6295_data_0_lsb_w)
 	AM_RANGE(0x1a0000, 0x1a03ff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16)
-	AM_RANGE(0x190000, 0x197fff) AM_WRITE(gumbo_fg_videoram_w) AM_BASE(&gumbo_fg_videoram) // fg tilemap
-	AM_RANGE(0x1c0000, 0x1c1fff) AM_WRITE(gumbo_bg_videoram_w) AM_BASE(&gumbo_bg_videoram) // bg tilemap
+	AM_RANGE(0x190000, 0x197fff) AM_WRITE(gumbo_fg_videoram_w) AM_BASE(&gumbo_fg_videoram) /* fg tilemap */
+	AM_RANGE(0x1c0000, 0x1c1fff) AM_WRITE(gumbo_bg_videoram_w) AM_BASE(&gumbo_bg_videoram) /* bg tilemap */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( dblpoint_readmem, ADDRESS_SPACE_PROGRAM, 16 )
@@ -103,27 +100,27 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( dblpoint_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM)
-	AM_RANGE(0x080000, 0x083fff) AM_WRITE(MWA16_RAM) // main ram
+	AM_RANGE(0x080000, 0x083fff) AM_WRITE(MWA16_RAM) /* main ram */
 	AM_RANGE(0x1c0300, 0x1c0301) AM_WRITE(OKIM6295_data_0_lsb_w)
 	AM_RANGE(0x1b0000, 0x1b03ff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16)
-	AM_RANGE(0x1e0000, 0x1e3fff) AM_WRITE(gumbo_fg_videoram_w) AM_BASE(&gumbo_fg_videoram) // fg tilemap
-	AM_RANGE(0x1f0000, 0x1f0fff) AM_WRITE(gumbo_bg_videoram_w) AM_BASE(&gumbo_bg_videoram) // bg tilemap
+	AM_RANGE(0x1e0000, 0x1e3fff) AM_WRITE(gumbo_fg_videoram_w) AM_BASE(&gumbo_fg_videoram) /* fg tilemap */
+	AM_RANGE(0x1f0000, 0x1f0fff) AM_WRITE(gumbo_bg_videoram_w) AM_BASE(&gumbo_bg_videoram) /* bg tilemap */
 ADDRESS_MAP_END
 
 INPUT_PORTS_START( gumbo )
 	PORT_START	/* DSW */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)	// "Rotate" - also IPT_START1
-	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)	// "Help"
+	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)	/* "Rotate" - also IPT_START1 */
+	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)	/* "Help" */
 	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)	// "Rotate" - also IPT_START2
-	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)	// "Help"
+	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)	/* "Rotate" - also IPT_START2 */
+	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)	/* "Help" */
 	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(2)
@@ -136,7 +133,7 @@ INPUT_PORTS_START( gumbo )
 	PORT_DIPSETTING(      0x0100, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(      0x0300, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(      0x0200, DEF_STR( 1C_2C ) )
-	PORT_DIPNAME( 0x0400, 0x0400, "Helps" )			// "Power Count" in test mode
+	PORT_DIPNAME( 0x0400, 0x0400, "Helps" )			/* "Power Count" in test mode */
 	PORT_DIPSETTING(      0x0000, "0" )
 	PORT_DIPSETTING(      0x0400, "1" )
 	PORT_DIPNAME( 0x0800, 0x0800, "Bonus Bar Level" )
@@ -313,9 +310,9 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 static MACHINE_DRIVER_START( gumbo )
-	MDRV_CPU_ADD_TAG("main", M68000, 14318180 /2)	 // or 10mhz? ?
+	MDRV_CPU_ADD_TAG("main", M68000, 14318180 /2)	 /* or 10mhz? ? */
 	MDRV_CPU_PROGRAM_MAP(gumbo_readmem,gumbo_writemem)
-	MDRV_CPU_VBLANK_INT(irq1_line_hold,1) // all the same
+	MDRV_CPU_VBLANK_INT(irq1_line_hold,1) /* all the same */
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
@@ -440,8 +437,10 @@ ROM_START( mspuzzlea ) /* sticker on PCB stated:  MISS PUZZLE  V ..8 */
 ROM_END
 
 ROM_START( mspuzzleb )
-	/* all the roms for this game could do with checking on another board, this one was in pretty bad condition
-       and reads weren't always consistent */
+	/*
+	 * all the roms for this game could do with checking on another board, this one was in pretty bad condition
+	 * and reads weren't always consistent
+	 */
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 Code */
 	ROM_LOAD16_BYTE( "u1.u1", 0x00001, 0x40000, CRC(5e96ea17) SHA1(9b4cfa32e386eacca4e65190d29978cf9cf08fbc) ) /* identical halves - use program ROMs from mspuzzlea for now */
 	ROM_LOAD16_BYTE( "u2.u2", 0x00000, 0x40000, CRC(8f161b0c) SHA1(783dbb34ae5fb7603558c17a39abbe0a93e3a01f) ) /* identical halves - use program ROMs from mspuzzlea for now */

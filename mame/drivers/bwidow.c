@@ -1,219 +1,192 @@
 // license:BSD-3-Clause
 // copyright-holders:Brad Oliver, Bernd Wiebelt, Allard van der Bas
-/***************************************************************************
-
-    Atari Black Widow hardware
-
-    Games supported:
-        * Space Duel
-        * Black Widow
-        * Gravitar
-
-****************************************************************************
-
-    Black Widow memory map (preliminary)
-
-    0000-04ff RAM
-    0800      COIN_IN
-    0a00      IN1
-    0c00      IN2
-
-    2000-27ff Vector generator RAM
-    5000-7fff ROM
-
-
-
-    BLACK WIDOW SWITCH SETTINGS (Atari, 1983)
-    -----------------------------------------
-
-    -------------------------------------------------------------------------------
-    Settings of 8-Toggle Switch on Black Widow CPU PCB (at D4)
-     8   7   6   5   4   3   2   1   Option
-    -------------------------------------------------------------------------------
-    Off Off                          1 coin/1 credit <
-    On  On                           1 coin/2 credits
-    On  Off                          2 coins/1 credit
-    Off On                           Free play
-
-            Off Off                  Right coin mechanism x 1 <
-            On  Off                  Right coin mechanism x 4
-            Off On                   Right coin mechanism x 5
-            On  On                   Right coin mechanism x 6
-
-                    Off              Left coin mechanism x 1 <
-                    On               Left coin mechanism x 2
-
-                        Off Off Off  No bonus coins (0)* <
-                        Off On  On   No bonus coins (6)
-                        On  On  On   No bonus coins (7)
-
-                        On  Off Off  For every 2 coins inserted,
-                                     logic adds 1 more coin (1)
-                        Off On  Off  For every 4 coins inserted,
-                                     logic adds 1 more coin (2)
-                        On  On  Off  For every 4 coins inserted,
-                                     logic adds 2 more coins (3)
-                        Off Off On   For every 5 coins inserted,
-                                     logic adds 1 more coin (4)
-                        On  Off On   For every 3 coins inserted,
-                                     logic adds 1 more coin (5)
-
-    -------------------------------------------------------------------------------
-
-    * The numbers in parentheses will appear on the BONUS ADDER line in the
-      Operator Information Display (Figure 2-1) for these settings.
-    < Manufacturer's recommended setting
-
-    -------------------------------------------------------------------------------
-    Settings of 8-Toggle Switch on Black Widow CPU PCB (at B4)
-     8   7   6   5   4   3   2   1   Option
-
-    Note: The bits are the exact opposite of the switch numbers - switch 8 is bit 0.
-    -------------------------------------------------------------------------------
-    Off Off                          Maximum start at level 13
-    On  Off                          Maximum start at level 21 <
-    Off On                           Maximum start at level 37
-    On  On                           Maximum start at level 53
-
-            Off Off                  3 spiders per game <
-            On  Off                  4 spiders per game
-            Off On                   5 spiders per game
-            On  On                   6 spiders per game
-
-                    Off Off          Easy game play
-                    On  Off          Medium game play <
-                    Off On           Hard game play
-                    On  On           Demonstration mode
-
-                            Off Off  Bonus spider every 20,000 points <
-                            On  Off  Bonus spider every 30,000 points
-                            Off On   Bonus spider every 40,000 points
-                            On  On   No bonus
-
-    -------------------------------------------------------------------------------
-
-    < Manufacturer's recommended setting
-
-
-    GRAVITAR SWITCH SETTINGS (Atari, 1982)
-    --------------------------------------
-
-    -------------------------------------------------------------------------------
-    Settings of 8-Toggle Switch on Gravitar PCB (at B4)
-     8   7   6   5   4   3   2   1   Option
-    -------------------------------------------------------------------------------
-    Off On                           Free play
-    On  On                           1 coin for 2 credits
-    Off Off                          1 coin for 1 credit <
-    On  Off                          2 coins for 1 credit
-
-            Off Off                  Right coin mechanism x 1 <
-            On  Off                  Right coin mechanism x 4
-            Off On                   Right coin mechanism x 5
-            On  On                   Right coin mechanism x 6
-
-                    Off              Left coin mechanism x 1 <
-                    On               Left coin mechanism x 2
-
-                        Off Off Off  No bonus coins <
-
-                        Off On  Off  For every 4 coins inserted,
-                                     logic adds 1 more coin
-                        On  On  Off  For every 4 coins inserted,
-                                     logic adds 2 more coins
-                        Off Off On   For every 5 coins inserted,
-                                     logic adds 1 more coin
-                        On  Off On   For every 3 coins inserted,
-                                     logic adds 1 more coin
-
-                        Off On  On   No bonus coins
-                        On  Off Off  ??? (not in manual!)
-                        On  On  On   No bonus coins
-
-    -------------------------------------------------------------------------------
-
-    < Manufacturer's recommended setting
-
-    -------------------------------------------------------------------------------
-    Settings of 8-Toggle Switch on Gravitar PCB (at D4)
-     8   7   6   5   4   3   2   1   Option
-    -------------------------------------------------------------------------------
-                            On  On   No bonus
-                            Off Off  Bonus ship every 10,000 points <
-     d   d               d  On  Off  Bonus ship every 20,000 points
-     e   e               e  Off On   Bonus ship every 30,000 points
-     s   s               s
-     U   U          On   U           Easy game play <
-                    Off              Hard game play
-     t   t               t
-     o   o  Off Off      o           3 ships per game
-     N   N  On  Off      N           4 ships per game <
-            Off On                   5 ships per game
-            On  On                   6 ships per game
-
-    -------------------------------------------------------------------------------
-
-    < Manufacturer's recommended setting
-
-    Space Duel Settings
-    -------------------
-
-    (Settings of 8-Toggle Switch on Space Duel game PCB at D4)
-    Note: The bits are the exact opposite of the switch numbers - switch 8 is bit 0.
-
-     8   7   6   5   4   3   2   1       Option
-    On  Off                         3 ships per game
-    Off Off                         4 ships per game $
-    On  On                          5 ships per game
-    Off On                          6 ships per game
-            On  Off                *Easy game difficulty
-            Off Off                 Normal game difficulty $
-            On  On                  Medium game difficulty
-            Off On                  Hard game difficulty
-                    Off Off         English $
-                    On  Off         German
-                    On  On          Spanish
-                    Off On          French
-                                    Bonus life granted every:
-                            Off On  8,000 points
-                            Off Off 10,000 points
-                            On  Off 15,000 points
-                            On  On  No bonus life
-
-    $Manufacturer's suggested settings
-    *Easy-In the beginning of the first wave, 3 targets appear on the
-    screen.  Targets increase by one in each new wave.
-    Normal-Space station action is the same as 'Easy'.  Fighter action has
-    4 targets in the beginning of the first wave.  Targets increase by 2
-    in each new wave.  Targets move faster and more targets enter.
-    Medium and Hard-In the beginning of the first wave, 4 targets appear
-    on the screen.  Targets increase by 2 in each new wave.  As difficulty
-    increases, targets move faster, and more targets enter.
-
-
-    (Settings of 8-Toggle Switch on Space Duel game PCB at B4)
-     8   7   6   5   4   3   2   1       Option
-    Off On                          Free play
-    Off Off                        *1 coin for 1 game (or 1 player) $
-    On  On                          1 coin for 2 game (or 2 players)
-    On  Off                         2 coins for 1 game (or 1 player)
-            Off Off                 Right coin mech x 1 $
-            On  Off                 Right coin mech x 4
-            Off On                  Right coin mech x 5
-            On  On                  Right coin mech x 6
-                    Off             Left coin mech x 1 $
-                    On              Left coin mech x 2
-                        Off Off Off No bonus coins $
-                        Off On  Off For every 4 coins, game logic adds 1 more coin
-                        On  On  Off For every 4 coins, game logic adds 2 more coin
-                        Off On  On  For every 5 coins, game logic adds 1 more coin
-                        On  Off On**For every 3 coins, game logic adds 1 more coin
-
-    $Manufacturer's suggested settings
-
-    **In operator Information Display, this option displays same as no bonus.
-
-***************************************************************************/
+/*
+ * Atari Black Widow hardware
+ *
+ * Games supported:
+ *     * Space Duel
+ *     * Black Widow
+ *     * Gravitar
+ *
+ * Black Widow memory map (preliminary)
+ *
+ * 0000-04ff RAM
+ * 0800      COIN_IN
+ * 0a00      IN1
+ * 0c00      IN2
+ *
+ * 2000-27ff Vector generator RAM
+ * 5000-7fff ROM
+ *
+ * BLACK WIDOW SWITCH SETTINGS (Atari, 1983)
+ *
+ * Settings of 8-Toggle Switch on Black Widow CPU PCB (at D4)
+ *  8   7   6   5   4   3   2   1   Option
+ * Off Off                          1 coin/1 credit <
+ * On  On                           1 coin/2 credits
+ * On  Off                          2 coins/1 credit
+ * Off On                           Free play
+ *
+ *         Off Off                  Right coin mechanism x 1 <
+ *         On  Off                  Right coin mechanism x 4
+ *         Off On                   Right coin mechanism x 5
+ *         On  On                   Right coin mechanism x 6
+ *
+ *                 Off              Left coin mechanism x 1 <
+ *                 On               Left coin mechanism x 2
+ *
+ *                     Off Off Off  No bonus coins (0)* <
+ *                     Off On  On   No bonus coins (6)
+ *                     On  On  On   No bonus coins (7)
+ *
+ *                     On  Off Off  For every 2 coins inserted,
+ *                                  logic adds 1 more coin (1)
+ *                     Off On  Off  For every 4 coins inserted,
+ *                                  logic adds 1 more coin (2)
+ *                     On  On  Off  For every 4 coins inserted,
+ *                                  logic adds 2 more coins (3)
+ *                     Off Off On   For every 5 coins inserted,
+ *                                  logic adds 1 more coin (4)
+ *                     On  Off On   For every 3 coins inserted,
+ *                                  logic adds 1 more coin (5)
+ *
+ * * The numbers in parentheses will appear on the BONUS ADDER line in the
+ *   Operator Information Display (Figure 2-1) for these settings.
+ * < Manufacturer's recommended setting
+ *
+ * Settings of 8-Toggle Switch on Black Widow CPU PCB (at B4)
+ *  8   7   6   5   4   3   2   1   Option
+ *
+ * Note: The bits are the exact opposite of the switch numbers - switch 8 is bit 0.
+ * Off Off                          Maximum start at level 13
+ * On  Off                          Maximum start at level 21 <
+ * Off On                           Maximum start at level 37
+ * On  On                           Maximum start at level 53
+ *
+ *         Off Off                  3 spiders per game <
+ *         On  Off                  4 spiders per game
+ *         Off On                   5 spiders per game
+ *         On  On                   6 spiders per game
+ *
+ *                 Off Off          Easy game play
+ *                 On  Off          Medium game play <
+ *                 Off On           Hard game play
+ *                 On  On           Demonstration mode
+ *
+ *                         Off Off  Bonus spider every 20,000 points <
+ *                         On  Off  Bonus spider every 30,000 points
+ *                         Off On   Bonus spider every 40,000 points
+ *                         On  On   No bonus
+ *
+ * < Manufacturer's recommended setting
+ *
+ * GRAVITAR SWITCH SETTINGS (Atari, 1982)
+ *
+ * Settings of 8-Toggle Switch on Gravitar PCB (at B4)
+ *  8   7   6   5   4   3   2   1   Option
+ * Off On                           Free play
+ * On  On                           1 coin for 2 credits
+ * Off Off                          1 coin for 1 credit <
+ * On  Off                          2 coins for 1 credit
+ *
+ *         Off Off                  Right coin mechanism x 1 <
+ *         On  Off                  Right coin mechanism x 4
+ *         Off On                   Right coin mechanism x 5
+ *         On  On                   Right coin mechanism x 6
+ *
+ *                 Off              Left coin mechanism x 1 <
+ *                 On               Left coin mechanism x 2
+ *
+ *                     Off Off Off  No bonus coins <
+ *
+ *                     Off On  Off  For every 4 coins inserted,
+ *                                  logic adds 1 more coin
+ *                     On  On  Off  For every 4 coins inserted,
+ *                                  logic adds 2 more coins
+ *                     Off Off On   For every 5 coins inserted,
+ *                                  logic adds 1 more coin
+ *                     On  Off On   For every 3 coins inserted,
+ *                                  logic adds 1 more coin
+ *
+ *                     Off On  On   No bonus coins
+ *                     On  Off Off  ??? (not in manual!)
+ *                     On  On  On   No bonus coins
+ *
+ * < Manufacturer's recommended setting
+ *
+ * Settings of 8-Toggle Switch on Gravitar PCB (at D4)
+ *  8   7   6   5   4   3   2   1   Option
+ *                         On  On   No bonus
+ *                         Off Off  Bonus ship every 10,000 points <
+ *  d   d               d  On  Off  Bonus ship every 20,000 points
+ *  e   e               e  Off On   Bonus ship every 30,000 points
+ *  s   s               s
+ *  U   U          On   U           Easy game play <
+ *                 Off              Hard game play
+ *  t   t               t
+ *  o   o  Off Off      o           3 ships per game
+ *  N   N  On  Off      N           4 ships per game <
+ *         Off On                   5 ships per game
+ *         On  On                   6 ships per game
+ *
+ * < Manufacturer's recommended setting
+ *
+ * Space Duel Settings
+ *
+ * (Settings of 8-Toggle Switch on Space Duel game PCB at D4)
+ * Note: The bits are the exact opposite of the switch numbers - switch 8 is bit 0.
+ *
+ *  8   7   6   5   4   3   2   1       Option
+ * On  Off                         3 ships per game
+ * Off Off                         4 ships per game $
+ * On  On                          5 ships per game
+ * Off On                          6 ships per game
+ *         On  Off                *Easy game difficulty
+ *         Off Off                 Normal game difficulty $
+ *         On  On                  Medium game difficulty
+ *         Off On                  Hard game difficulty
+ *                 Off Off         English $
+ *                 On  Off         German
+ *                 On  On          Spanish
+ *                 Off On          French
+ *                                 Bonus life granted every:
+ *                         Off On  8,000 points
+ *                         Off Off 10,000 points
+ *                         On  Off 15,000 points
+ *                         On  On  No bonus life
+ *
+ * $Manufacturer's suggested settings
+ * *Easy-In the beginning of the first wave, 3 targets appear on the
+ * screen.  Targets increase by one in each new wave.
+ * Normal-Space station action is the same as 'Easy'.  Fighter action has
+ * 4 targets in the beginning of the first wave.  Targets increase by 2
+ * in each new wave.  Targets move faster and more targets enter.
+ * Medium and Hard-In the beginning of the first wave, 4 targets appear
+ * on the screen.  Targets increase by 2 in each new wave.  As difficulty
+ * increases, targets move faster, and more targets enter.
+ *
+ * (Settings of 8-Toggle Switch on Space Duel game PCB at B4)
+ *  8   7   6   5   4   3   2   1       Option
+ * Off On                          Free play
+ * Off Off                        *1 coin for 1 game (or 1 player) $
+ * On  On                          1 coin for 2 game (or 2 players)
+ * On  Off                         2 coins for 1 game (or 1 player)
+ *         Off Off                 Right coin mech x 1 $
+ *         On  Off                 Right coin mech x 4
+ *         Off On                  Right coin mech x 5
+ *         On  On                  Right coin mech x 6
+ *                 Off             Left coin mech x 1 $
+ *                 On              Left coin mech x 2
+ *                     Off Off Off No bonus coins $
+ *                     Off On  Off For every 4 coins, game logic adds 1 more coin
+ *                     On  On  Off For every 4 coins, game logic adds 2 more coin
+ *                     Off On  On  For every 5 coins, game logic adds 1 more coin
+ *                     On  Off On**For every 3 coins, game logic adds 1 more coin
+ *
+ * $Manufacturer's suggested settings
+ *
+ * **In operator Information Display, this option displays same as no bonus.
+ */
 
 #include "driver.h"
 #include "vidhrdw/vector.h"
@@ -232,20 +205,11 @@
 #define IN_P2 (1 << 6)
 
 
-/*************************************
- *
- *  Input ports
- *
- *************************************/
-
-/*
-
-These 7 memory locations are used to read the 2 players' controls as well
-as sharing some dipswitch info in the lower 4 bits pertaining to coins/credits
-Typically, only the high 2 bits are read.
-
-*/
-
+/**
+ * These 7 memory locations are used to read the 2 players' controls as well
+ * as sharing some dipswitch info in the lower 4 bits pertaining to coins/credits
+ * Typically, only the high 2 bits are read.
+ */
 static READ8_HANDLER(  spacduel_IN3_r )
 {
 	int res;
@@ -294,20 +258,14 @@ static READ8_HANDLER(  spacduel_IN3_r )
 
 
 
-/*************************************
- *
- *  Output ports
- *
- *************************************/
-
 WRITE8_HANDLER( bwidow_misc_w )
 {
 	/*
-        0x10 = p1 led (space duel: select led)
-        0x20 = p2 led (space duel: start led)
-        0x01 = coin counter 1
-        0x02 = coin counter 2
-    */
+	 * 0x10 = p1 led (space duel: select led)
+	 * 0x20 = p2 led (space duel: start led)
+	 * 0x01 = coin counter 1
+	 * 0x02 = coin counter 2
+	 */
 	static int lastdata;
 
 	if (data == lastdata) return;
@@ -321,12 +279,6 @@ WRITE8_HANDLER( bwidow_misc_w )
 
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( bwidow_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x07ff) AM_RAM
@@ -372,16 +324,10 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
-
 INPUT_PORTS_START( bwidow )
 	PORT_START_TAG("IN0")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN2 )	// To fit "Coin B" Dip Switch
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN1 )	// To fit "Coin A" Dip Switch
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN2 )	/* To fit "Coin B" Dip Switch */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN1 )	/* To fit "Coin A" Dip Switch */
 	PORT_BIT( 0x0c, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_SERVICE( 0x10, IP_ACTIVE_LOW )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME("Diagnostic Step") PORT_CODE(KEYCODE_F1)
@@ -459,8 +405,8 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( gravitar )
 	PORT_START_TAG("IN0")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN2 )	// To fit "Coin B" Dip Switch
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN1 )	// To fit "Coin A" Dip Switch
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN2 )	/* To fit "Coin B" Dip Switch */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN1 )	/* To fit "Coin A" Dip Switch */
 	PORT_BIT( 0x0c, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_SERVICE( 0x10, IP_ACTIVE_LOW )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME("Diagnostic Step") PORT_CODE(KEYCODE_F1)
@@ -533,8 +479,8 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( lunarbat )
 	PORT_START_TAG("IN0")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN2 )	// To be similar with other games
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN1 )	// To be similar with other games
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN2 )	/* To be similar with other games */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN1 )	/* To be similar with other games */
 	PORT_BIT( 0x0c, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_SERVICE( 0x10, IP_ACTIVE_LOW )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -567,8 +513,8 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( spacduel )
 	PORT_START_TAG("IN0")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN2 )	// To fit "Coin B" Dip Switch
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN1 )	// To fit "Coin A" Dip Switch
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN2 )	/* To fit "Coin B" Dip Switch */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN1 )	/* To fit "Coin A" Dip Switch */
 	PORT_BIT( 0x0c, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_SERVICE( 0x10, IP_ACTIVE_LOW )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME("Diagnostic Step") PORT_CODE(KEYCODE_F1)
@@ -646,12 +592,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Sound interfaces
- *
- *************************************/
-
 static struct POKEYinterface pokey_interface_1 =
 {
 	{ 0 },
@@ -666,12 +606,6 @@ static struct POKEYinterface pokey_interface_2 =
 };
 
 
-
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
 
 static MACHINE_DRIVER_START( bwidow )
 
@@ -743,12 +677,6 @@ static MACHINE_DRIVER_START( spacduel )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( bwidow )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
@@ -903,12 +831,6 @@ ROM_START( spacduel )
 ROM_END
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1980, spacduel, 0,        spacduel, spacduel, 0, ROT0, "Atari", "Space Duel", 0 )
 GAME( 1982, bwidow,   0,        bwidow,   bwidow,   0, ROT0, "Atari", "Black Widow", 0 )

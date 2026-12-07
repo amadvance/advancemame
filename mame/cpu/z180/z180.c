@@ -1,17 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/*****************************************************************************
+/*
+ * Portable Z180 emulator V0.2
  *
- *   z180.c
- *   Portable Z180 emulator V0.2
+ * Copyright (C) 2000 Juergen Buchmueller, all rights reserved.
  *
- *   Copyright (C) 2000 Juergen Buchmueller, all rights reserved.
- *
- *   Copyright (C) 1998,1999,2000 Juergen Buchmueller, all rights reserved.
- *   You can contact me at juergen@mame.net or pullmoll@stop1984.com
- *
- *
- *****************************************************************************/
+ * Copyright (C) 1998,1999,2000 Juergen Buchmueller, all rights reserved.
+ * You can contact me at juergen@mame.net or pullmoll@stop1984.com
+ */
 
 #include "debugger.h"
 #include "z180.h"
@@ -58,10 +54,10 @@ static UINT8 z180_win_layout[] = {
 	 0,23,80, 1,	/* command line window (bottom rows) */
 };
 
-/****************************************************************************/
-/* The Z180 registers. HALT is set to 1 when the CPU is halted, the refresh */
-/* register is calculated as follows: refresh=(Regs.R&127)|(Regs.R2&128)    */
-/****************************************************************************/
+/*
+ * The Z180 registers. HALT is set to 1 when the CPU is halted, the refresh
+ * register is calculated as follows: refresh=(Regs.R&127)|(Regs.R2&128)
+ */
 typedef struct {
 	PAIR	PREPC,PC,SP,AF,BC,DE,HL,IX,IY;
 	PAIR	AF2,BC2,DE2,HL2;
@@ -738,10 +734,10 @@ static UINT8 *SZHVC_add = 0;
 static UINT8 *SZHVC_sub = 0;
 #endif
 
-/****************************************************************************
+/**
  * Burn an odd amount of cycles, that is instructions taking something
  * different from 4 T-states per opcode (and R increment)
- ****************************************************************************/
+ */
 INLINE void BURNODD(int cycles, int opcodes, int cyclesum)
 {
 	if( cycles > 0 )
@@ -799,7 +795,7 @@ static UINT8 z180_readcontrol(offs_t port)
 
 	case Z180_STAT0:
 		data = IO_STAT0 & Z180_STAT0_RMASK;
-data |= 0x02; // kludge for 20pacgal
+data |= 0x02; /* kludge for 20pacgal */
 		LOG(("Z180 #%d STAT0  rd $%02x ($%02x)\n", cpu_getactivecpu(), data, Z180.io[port & 0x3f]));
 		break;
 
@@ -1750,43 +1746,43 @@ static void z180_write_iolines(UINT32 data)
         Z180.iol = (Z180.iol & ~Z180_RXS) | (data & Z180_RXS);
     }
 
-    /*   O request to send (active low) */
+    /* O request to send (active low) */
 	if (changes & Z180_RTS0)
 	{
 		LOG(("Z180 #%d RTS0   won't change output\n", cpu_getactivecpu()));
     }
 
-    /*   O transfer end 0 (active low) or CKA1 (mux) */
+    /* O transfer end 0 (active low) or CKA1 (mux) */
 	if (changes & Z180_TEND0)
 	{
 		LOG(("Z180 #%d TEND0  won't change output\n", cpu_getactivecpu()));
     }
 
-    /*   O transfer end 1 (active low) */
+    /* O transfer end 1 (active low) */
 	if (changes & Z180_TEND1)
 	{
 		LOG(("Z180 #%d TEND1  won't change output\n", cpu_getactivecpu()));
     }
 
-    /*   O transfer out (PRT channel, active low) or A18 (mux) */
+    /* O transfer out (PRT channel, active low) or A18 (mux) */
 	if (changes & Z180_A18_TOUT)
 	{
 		LOG(("Z180 #%d TOUT   won't change output\n", cpu_getactivecpu()));
     }
 
-    /*   O asynchronous transmit data 0 (active high) */
+    /* O asynchronous transmit data 0 (active high) */
 	if (changes & Z180_TXA0)
 	{
 		LOG(("Z180 #%d TXA0   won't change output\n", cpu_getactivecpu()));
     }
 
-    /*   O asynchronous transmit data 1 (active high) */
+    /* O asynchronous transmit data 1 (active high) */
 	if (changes & Z180_TXA1)
 	{
 		LOG(("Z180 #%d TXA1   won't change output\n", cpu_getactivecpu()));
     }
 
-    /*   O clocked serial transmit data (active high) */
+    /* O clocked serial transmit data (active high) */
 	if (changes & Z180_TXS)
 	{
 		LOG(("Z180 #%d TXS    won't change output\n", cpu_getactivecpu()));
@@ -1824,9 +1820,9 @@ static void z180_init(int index, int clock, const void *config, int (*irqcallbac
 	state_save_register_item("z180", index, Z180.irq_state[2]);
 }
 
-/****************************************************************************
+/**
  * Reset registers to their initial values
- ****************************************************************************/
+ */
 static void z180_reset(void)
 {
 	const struct z80_irq_daisy_chain *save_daisy;
@@ -2022,9 +2018,9 @@ static void z180_exit(void)
 #endif
 }
 
-/****************************************************************************
+/**
  * Execute 'cycles' T-states. Return number of T-states really executed
- ****************************************************************************/
+ */
 static int z180_execute(int cycles)
 {
 	z180_icount = cycles - Z180.extra_cycles;
@@ -2078,9 +2074,9 @@ again:
 	return cycles - z180_icount;
 }
 
-/****************************************************************************
+/**
  * Burn 'cycles' T-states. Adjust R register for the lost time
- ****************************************************************************/
+ */
 static void z180_burn(int cycles)
 {
 	if( cycles > 0 )
@@ -2092,18 +2088,18 @@ static void z180_burn(int cycles)
 	}
 }
 
-/****************************************************************************
+/**
  * Get all registers in given buffer
- ****************************************************************************/
+ */
 static void z180_get_context (void *dst)
 {
 	if( dst )
 		*(Z180_Regs*)dst = Z180;
 }
 
-/****************************************************************************
+/**
  * Set all registers to given values
- ****************************************************************************/
+ */
 static void z180_set_context (void *src)
 {
 	if( src )
@@ -2123,9 +2119,9 @@ WRITE8_HANDLER( z180_internal_w )
 	z180_set_info( CPUINFO_INT_REGISTER + Z180_CNTLA0 + (offset & 0x3f), &info );
 }
 
-/****************************************************************************
+/**
  * Set IRQ line state
- ****************************************************************************/
+ */
 static void set_irq_line(int irqline, int state)
 {
 	if (irqline == INPUT_LINE_NMI)
@@ -2179,15 +2175,11 @@ static offs_t z180_dasm( char *buffer, offs_t pc )
 
 
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void z180_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + INPUT_LINE_NMI:	set_irq_line(INPUT_LINE_NMI, info->i);	break;
 		case CPUINFO_INT_INPUT_STATE + Z180_INT0:		set_irq_line(Z180_INT0, info->i);		break;
 		case CPUINFO_INT_INPUT_STATE + Z180_INT1:		set_irq_line(Z180_INT1, info->i);		break;
@@ -2283,7 +2275,7 @@ static void z180_set_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + Z180_IOCR:			Z180.io[0x3f] = info->i;				break;
 		case CPUINFO_INT_REGISTER + Z180_IOLINES:		z180_write_iolines(info->i);			break;
 
-		/* --- the following bits of info are set as pointers to data or functions --- */
+		/* the following bits of info are set as pointers to data or functions */
 		case CPUINFO_PTR_Z180_CYCLE_TABLE + Z180_TABLE_op: cc[Z180_TABLE_op] = info->p;			break;
 		case CPUINFO_PTR_Z180_CYCLE_TABLE + Z180_TABLE_cb: cc[Z180_TABLE_cb] = info->p;			break;
 		case CPUINFO_PTR_Z180_CYCLE_TABLE + Z180_TABLE_ed: cc[Z180_TABLE_ed] = info->p;			break;
@@ -2294,15 +2286,11 @@ static void z180_set_info(UINT32 state, union cpuinfo *info)
 }
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void z180_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(Z180);					break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 1;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0xff;							break;
@@ -2416,7 +2404,7 @@ void z180_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + Z180_IOCR:			info->i = Z180.io[0x3f];				break;
 		case CPUINFO_INT_REGISTER + Z180_IOLINES:		info->i = Z180.iol;						break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = z180_set_info;			break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = z180_get_context;	break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = z180_set_context;	break;
@@ -2436,7 +2424,7 @@ void z180_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_Z180_CYCLE_TABLE + Z180_TABLE_xycb: info->p = cc[Z180_TABLE_xycb];		break;
 		case CPUINFO_PTR_Z180_CYCLE_TABLE + Z180_TABLE_ex: info->p = cc[Z180_TABLE_ex];			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "Z180"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Zilog Z8x180"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "0.2"); break;

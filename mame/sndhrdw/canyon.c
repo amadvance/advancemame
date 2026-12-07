@@ -1,21 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/*************************************************************************
-
-    sndhrdw\canyon.c
-
-*************************************************************************/
+/*
+ * sndhrdw\canyon.c
+ */
 #include "driver.h"
 #include "canyon.h"
 #include "sound/discrete.h"
 
 
-/*************************************
- *
- *  Write handlers
- *
- *************************************/
-
+/**
+ * Write handlers
+ */
 WRITE8_HANDLER( canyon_motor_w )
 {
 	discrete_sound_w(CANYON_MOTOR1_DATA + (offset & 0x01), data & 0x0f);
@@ -40,14 +35,10 @@ WRITE8_HANDLER( canyon_whistle_w )
 }
 
 
-/************************************************************************/
-/* canyon Sound System Analog emulation                                 */
-/************************************************************************/
-
 const struct discrete_555_desc canyonWhistl555 =
 {
 	DISC_555_OUT_CAP | DISC_555_OUT_AC,
-	5,		// B+ voltage of 555
+	5,		/* B+ voltage of 555 */
 	DEFAULT_555_VALUES
 };
 
@@ -74,25 +65,21 @@ const struct discrete_lfsr_desc canyon_lfsr={
 #define CANYON_NOISE			NODE_15
 
 DISCRETE_SOUND_START(canyon_discrete_interface)
-	/************************************************/
-	/* Canyon sound system: 5 Sound Sources         */
-	/*                     Relative Volume          */
-	/*    1/2) Motor           14.29%               */
-	/*      3) Explode        100.00%               */
-	/*    4/5) Whistle         51.94%               */
-	/* Relative volumes calculated from resitor     */
-	/* network in combiner circuit taking voltages  */
-	/* into account                                 */
+	/* Canyon sound system: 5 Sound Sources */
+	/* Relative Volume */
+	/* 1/2) Motor           14.29% */
+	/* 3) Explode        100.00% */
+	/* 4/5) Whistle         51.94% */
+	/* Relative volumes calculated from resitor */
+	/* network in combiner circuit taking voltages */
+	/* into account */
 	/*                                              */
-	/* Motor   3.8V * 5/(5+100) = 0.1810            */
-	/* Explode 3.8V * 5/(5+10)  = 1.2667            */
-	/* Whistle 5.0V * 5/(5+33)  = 0.6579            */
+	/* Motor   3.8V * 5/(5+100) = 0.1810 */
+	/* Explode 3.8V * 5/(5+10)  = 1.2667 */
+	/* Whistle 5.0V * 5/(5+33)  = 0.6579 */
 	/*                                              */
-	/************************************************/
 
-	/************************************************/
-	/* Input register mapping for canyon            */
-	/************************************************/
+	/* Input register mapping for canyon */
 	DISCRETE_INPUTX_DATA (CANYON_MOTOR1_DATA , -1, 0x0f, 0)
 	DISCRETE_INPUTX_DATA (CANYON_MOTOR2_DATA , -1, 0x0f, 0)
 	DISCRETE_INPUT_LOGIC (CANYON_WHISTLE1_EN)
@@ -101,28 +88,26 @@ DISCRETE_SOUND_START(canyon_discrete_interface)
 	DISCRETE_INPUT_NOT   (CANYON_ATTRACT2_EN)
 	DISCRETE_INPUTX_DATA (CANYON_EXPLODE_DATA, 1000.0/15.0, 0,     0.0)
 
-	/************************************************/
-	/* Motor sound circuit is based on a 556 VCO    */
+	/* Motor sound circuit is based on a 556 VCO */
 	/* with the input frequency set by the MotorSND */
 	/* latch (4 bit). This freqency is then used to */
 	/* driver a modulo 12 counter, with div6, 4 & 3 */
-	/* summed as the output of the circuit.         */
-	/* VCO Output is Sq wave = 27-382Hz             */
-	/*  F1 freq - (Div6)                            */
-	/*  F2 freq = (Div4)                            */
-	/*  F3 freq = (Div3) 33.3% duty, 33.3 deg phase */
-	/* To generate the frequency we take the freq.  */
-	/* diff. and /15 to get all the steps between   */
+	/* summed as the output of the circuit. */
+	/* VCO Output is Sq wave = 27-382Hz */
+	/* F1 freq - (Div6) */
+	/* F2 freq = (Div4) */
+	/* F3 freq = (Div3) 33.3% duty, 33.3 deg phase */
+	/* To generate the frequency we take the freq. */
+	/* diff. and /15 to get all the steps between */
 	/* 0 - 15.  Then add the low frequency and send */
-	/* that value to a squarewave generator.        */
-	/* Also as the frequency changes, it ramps due  */
-	/* to a 1uf capacitor on the R-ladder.          */
-	/* Note the VCO freq. is controlled by a 250k   */
+	/* that value to a squarewave generator. */
+	/* Also as the frequency changes, it ramps due */
+	/* to a 1uf capacitor on the R-ladder. */
+	/* Note the VCO freq. is controlled by a 250k */
 	/* pot.  The freq. used here is for the pot set */
-	/* to 125k.  The low freq is allways the same.  */
-	/* This adjusts the high end.                   */
-	/* 0k = 214Hz.   250k = 4416Hz                  */
-	/************************************************/
+	/* to 125k.  The low freq is allways the same. */
+	/* This adjusts the high end. */
+	/* 0k = 214Hz.   250k = 4416Hz */
 	DISCRETE_RCFILTER(NODE_20, 1, CANYON_MOTOR1_DATA, 123000, 1e-6)
 	DISCRETE_ADJUSTMENT(NODE_21, 1, (214.0-27.0)/12/15, (4416.0-27.0)/12/15, DISC_LOGADJ, 3)
 	DISCRETE_MULTIPLY(NODE_22, 1, NODE_20, NODE_21)
@@ -141,11 +126,9 @@ DISCRETE_SOUND_START(canyon_discrete_interface)
 
 	DISCRETE_ADDER3(CANYON_MOTORSND1, CANYON_ATTRACT1_EN, NODE_25, NODE_28, NODE_31)
 
-	/************************************************/
-	/* The motor2 sound is basically the same as    */
+	/* The motor2 sound is basically the same as */
 	/* for 1.  But I shifted the frequencies up for */
-	/* it to sound different from motor 1.          */
-	/************************************************/
+	/* it to sound different from motor 1. */
 	DISCRETE_RCFILTER(NODE_40, 1, CANYON_MOTOR2_DATA, 123000, 1e-6)
 	DISCRETE_ADJUSTMENT(NODE_41, 1, (214.0-27.0)/12/15, (4416.0-27.0)/12/15, DISC_LOGADJ, 4)
 	DISCRETE_MULTIPLY(NODE_42, 1, NODE_40, NODE_41)
@@ -164,30 +147,26 @@ DISCRETE_SOUND_START(canyon_discrete_interface)
 
 	DISCRETE_ADDER3(CANYON_MOTORSND2, CANYON_ATTRACT2_EN, NODE_45, NODE_48, NODE_51)
 
-	/************************************************/
-	/* Explode circuit is built around a noise      */
-	/* generator built from 2 shift registers that  */
-	/* are clocked by the 2V signal.                */
-	/* 2V = HSYNC/4                                 */
-	/*    = 15750/4                                 */
-	/* Output is binary weighted with 4 bits of     */
-	/* crash volume.                                */
-	/************************************************/
+	/* Explode circuit is built around a noise */
+	/* generator built from 2 shift registers that */
+	/* are clocked by the 2V signal. */
+	/* 2V = HSYNC/4 */
+	/* = 15750/4 */
+	/* Output is binary weighted with 4 bits of */
+	/* crash volume. */
 	DISCRETE_LOGIC_OR(NODE_60, 1, CANYON_ATTRACT1_EN, CANYON_ATTRACT2_EN)
 	DISCRETE_LFSR_NOISE(CANYON_NOISE, NODE_60, NODE_60, 15750.0/4, 1.0, 0, 0, &canyon_lfsr)
 
 	DISCRETE_MULTIPLY(NODE_61, 1, CANYON_NOISE, CANYON_EXPLODE_DATA)
 	DISCRETE_RCFILTER(CANYON_EXPLODESND, 1, NODE_61, 545, 5e-6)
 
-	/************************************************/
-	/* Whistle circuit is a 555 capacitor charge    */
+	/* Whistle circuit is a 555 capacitor charge */
 	/* waveform.  The original game pot varies from */
 	/* 0-100k, but we are going to limit it because */
-	/* below 50k the frequency is too high.         */
-	/* When triggered it starts at it's highest     */
-	/* frequency, then decays at the rate set by    */
-	/* a 68k resistor and 22uf capacitor.           */
-	/************************************************/
+	/* below 50k the frequency is too high. */
+	/* When triggered it starts at it's highest */
+	/* frequency, then decays at the rate set by */
+	/* a 68k resistor and 22uf capacitor. */
 	DISCRETE_ADJUSTMENT(NODE_70, 1, 50000, 100000, DISC_LINADJ, 5)	/* R59 */
 	DISCRETE_MULTADD(NODE_71, 1, CANYON_WHISTLE1_EN, 3.05-0.33, 0.33)
 	DISCRETE_RCDISC2(NODE_72, CANYON_WHISTLE1_EN, NODE_71, 1.0, NODE_71, 68000.0, 2.2e-5)	/* CV */
@@ -200,11 +179,9 @@ DISCRETE_SOUND_START(canyon_discrete_interface)
 	DISCRETE_555_ASTABLE_CV(NODE_78, CANYON_WHISTLE2_EN, 33000, NODE_75, 1e-8, NODE_77, &canyonWhistl555)
 	DISCRETE_MULTIPLY(CANYON_WHISTLESND2, CANYON_WHISTLE2_EN, NODE_78, 519.4/3.3)
 
-	/************************************************/
-	/* Combine all 5 sound sources.                 */
-	/* Add some final gain to get to a good sound   */
-	/* level.                                       */
-	/************************************************/
+	/* Combine all 5 sound sources. */
+	/* Add some final gain to get to a good sound */
+	/* level. */
 	DISCRETE_ADDER3(NODE_90, 1, CANYON_MOTORSND1, CANYON_EXPLODESND, CANYON_WHISTLESND1)
 	DISCRETE_ADDER3(NODE_91, 1, CANYON_MOTORSND2, CANYON_EXPLODESND, CANYON_WHISTLESND2)
 

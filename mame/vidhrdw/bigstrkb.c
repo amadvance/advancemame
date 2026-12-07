@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* Big Striker (bootleg) Video Hardware */
+/*
+ * Big Striker (bootleg) Video Hardware
+ */
 
 #include "driver.h"
 
@@ -10,17 +12,20 @@ extern UINT16 *bsb_videoram, *bsb_videoram2, *bsb_videoram3;
 extern UINT16 *bsb_vidreg1, *bsb_vidreg2;
 extern UINT16 *bigstrkb_spriteram;
 
-/* Sprites */
-
+/**
+ * Sprites
+ */
 static void bigstrkb_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect )
 {
-	/*- SPR RAM Format -**
-
-     16 bytes per sprite
-
-      nnnn nnnn  nnnn nnnn  aaaa aaaa  aaaa aaaa  xxxx xxxx  xxxx xxxx  yyyy yyyy  yyyy yyyy
-        ( rest unused )
-    **- End of Comments -*/
+	/*
+	 * - SPR RAM Format -**
+	 *
+	 *  16 bytes per sprite
+	 *
+	 *   nnnn nnnn  nnnn nnnn  aaaa aaaa  aaaa aaaa  xxxx xxxx  xxxx xxxx  yyyy yyyy  yyyy yyyy
+	 *     ( rest unused )
+	 * **- End of Comments -
+	 */
 
 	const gfx_element *gfx = Machine->gfx[2];
 	UINT16 *source = bigstrkb_spriteram;
@@ -51,8 +56,9 @@ static void bigstrkb_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect
 	}
 }
 
-/* Tilemaps */
-
+/**
+ * Tilemaps
+ */
 static UINT32 bsb_bg_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
 	int offset;
@@ -122,8 +128,9 @@ WRITE16_HANDLER( bsb_videoram3_w )
 	}
 }
 
-/* Video Start / Update */
-
+/**
+ * Video Start / Update
+ */
 VIDEO_START(bigstrkb)
 {
 	bsb_tilemap = tilemap_create(get_bsb_tile_info,tilemap_scan_cols,TILEMAP_TRANSPARENT, 8, 8,64,32);

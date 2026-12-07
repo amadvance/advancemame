@@ -1,13 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Charles MacDonald, David Haywood
-/***********************************************************************************************
-
-    Sega System C/C2 Driver
-    -----------------------
-    Version 0.54 - 02 Feb 2003
-    (for changes see drivers\segac2.c)
-
-***********************************************************************************************/
+/*
+ * Sega System C/C2 Driver
+ * Version 0.54 - 02 Feb 2003
+ * (for changes see drivers\segac2.c)
+ */
 
 #include "driver.h"
 #include "genesis.h"
@@ -18,10 +15,6 @@ void update_megatech_video_normal(mame_bitmap *bitmap, const rectangle *cliprect
 void update_megaplay_video_normal(mame_bitmap *bitmap, const rectangle *cliprect );
 
 
-
-/******************************************************************************
-    Macros
-******************************************************************************/
 
 #define BITMAP_WIDTH		320
 #define BITMAP_HEIGHT		240
@@ -46,10 +39,6 @@ void update_megaplay_video_normal(mame_bitmap *bitmap, const rectangle *cliprect
 
 
 
-/******************************************************************************
-    Function Prototypes
-******************************************************************************/
-
 static int  vdp_data_r(void);
 static void vdp_data_w(int data);
 static int  vdp_control_r(void);
@@ -67,10 +56,6 @@ static void drawline_tiles(UINT32 *tiles, UINT16 *bmap, int pri, int offset, int
 static void drawline_sprite(int line, UINT16 *bmap, int priority, UINT8 *spritebase);
 
 
-
-/******************************************************************************
-    Global variables
-******************************************************************************/
 
 /* EXTERNALLY ACCESSIBLE */
        UINT16		genesis_bg_pal_lookup[4];	/* lookup table for background tiles */
@@ -113,20 +98,17 @@ static UINT32		window_hpos;				/* window X position */
 static UINT8		window_width;				/* window width */
 
 
-/******************************************************************************
-    Video Start / Stop Functions
-*******************************************************************************
-
-    Here we allocate memory used by the VDP and various other video related parts
-    of the System C/C2 hardware such as the Palette RAM. Here is what is needed
-
-    64kb of VRAM (multi-purpose, storing tiles, tilemaps, hscroll data,
-                    spritelist etc.)
-
-    80bytes of VSRAM (used exclusively for storing Vertical Scroll values)
-
-******************************************************************************/
-
+/**
+ * Video Start / Stop Functions
+ *
+ * Here we allocate memory used by the VDP and various other video related parts
+ * of the System C/C2 hardware such as the Palette RAM. Here is what is needed
+ *
+ * 64kb of VRAM (multi-purpose, storing tiles, tilemaps, hscroll data,
+ *                 spritelist etc.)
+ *
+ * 80bytes of VSRAM (used exclusively for storing Vertical Scroll values)
+ */
 VIDEO_START( genesis )
 {
 	static const UINT8 vdp_init[24] =
@@ -261,20 +243,20 @@ int start_system18_vdp(void)
 
 
 
-/******************************************************************************
-    Screen Refresh Functions
-*******************************************************************************
+/*
+ * Screen Refresh Functions
+ *
+ * These are responsible for the core drawing. The update_display function
+ * can be called under several circumstances to cache all the currently
+ * displayed lines before a significant palette or scrolling change is
+ * set to occur. The actual refresh routine marks the accumulated palette
+ * entries and then converts the raw pens in the cache bitmap to their
+ * final remapped values.
+ */
 
-    These are responsible for the core drawing. The update_display function
-    can be called under several circumstances to cache all the currently
-    displayed lines before a significant palette or scrolling change is
-    set to occur. The actual refresh routine marks the accumulated palette
-    entries and then converts the raw pens in the cache bitmap to their
-    final remapped values.
-
-******************************************************************************/
-
-/* set the display enable bit */
+/**
+ * Set the display enable bit
+ */
 void segac2_enable_display(int enable)
 {
 	if (!cpu_getvblank())
@@ -311,22 +293,27 @@ VIDEO_UPDATE( megatech )
 	for (y = starty; y <= cliprect->max_y; y++)
 		drawline((UINT16 *)bitmap->line[y], y-192, 0);
 
-	/* sms display should be on second monitor, for now we control it with a fake dipswitch while
-       the driver is in development */
-	/*if (readinputport(5)&0x01)*/
-		update_megatech_video_normal(bitmap, cliprect);
+	/*
+	 * sms display should be on second monitor, for now we control it with a fake dipswitch while
+	 * the driver is in development
+	 */
+	update_megatech_video_normal(bitmap, cliprect);
 
 }
 
 /* megaplay, draws either Genesis or SMS (single screen display) */
 
-/* core refresh: computes the final screen */
+/**
+ * Core refresh: computes the final screen
+ */
 VIDEO_UPDATE( megaplay )
 {
 	int y;
 
-	/* generate the final screen - control which screen is
-       shown by a keystroke for now */
+	/*
+	 * generate the final screen - control which screen is
+	 * shown by a keystroke for now
+	 */
 	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
 		drawline((UINT16 *)bitmap->line[y], y, 0);
 
@@ -343,32 +330,29 @@ void update_system18_vdp( mame_bitmap *bitmap, const rectangle *cliprect )
 		drawline((UINT16 *)bitmap->line[y], y, 0xffff);
 }
 
-/******************************************************************************
-    VDP Read & Write Handlers
-*******************************************************************************
-
-    The VDP is accessed via 8 & 16 bit reads / writes at the addresses 0xC00000 -
-    0xC0001F.  Different locations have different functions in the following
-    layout.  (based on Information in Charles MacDonalds Document)
-
-    0xC00000 -   DATA port (8 or 16 bit, Read or Write)
-    0xC00002 -   mirror of above
-    0xC00004 -   CTRL port (8 or 16 bit, Read or Write)
-    0xC00006 -   mirror of above
-    0xC00008 -   HV counter (8 or 16 bit Read Only)
-    0xC0000A -   mirror of above
-    0xC0000C -   mirror of above
-    0xC0000E -   mirror of above
-    0xC00010 -   SN76489 (8 bit Write Only)
-    0xC00012 -   mirror of above
-    0xC00014 -   mirror of above
-    0xC00016 -   mirror of above
-
-    The SN76489 PSG Writes are intercepted before we get here and handled
-    directly.
-
-******************************************************************************/
-
+/**
+ * VDP Read & Write Handlers
+ *
+ * The VDP is accessed via 8 & 16 bit reads / writes at the addresses 0xC00000 -
+ * 0xC0001F.  Different locations have different functions in the following
+ * layout.  (based on Information in Charles MacDonalds Document)
+ *
+ * 0xC00000 -   DATA port (8 or 16 bit, Read or Write)
+ * 0xC00002 -   mirror of above
+ * 0xC00004 -   CTRL port (8 or 16 bit, Read or Write)
+ * 0xC00006 -   mirror of above
+ * 0xC00008 -   HV counter (8 or 16 bit Read Only)
+ * 0xC0000A -   mirror of above
+ * 0xC0000C -   mirror of above
+ * 0xC0000E -   mirror of above
+ * 0xC00010 -   SN76489 (8 bit Write Only)
+ * 0xC00012 -   mirror of above
+ * 0xC00014 -   mirror of above
+ * 0xC00016 -   mirror of above
+ *
+ * The SN76489 PSG Writes are intercepted before we get here and handled
+ * directly.
+ */
 READ16_HANDLER( genesis_vdp_r )
 {
 	switch (offset)
@@ -445,19 +429,19 @@ WRITE16_HANDLER( genesis_vdp_w )
 
 
 
-/******************************************************************************
-    VDP DATA Reads / Writes (Accesses to 0xC00000 - 0xC00003)
-*******************************************************************************
+/*
+ * VDP DATA Reads / Writes (Accesses to 0xC00000 - 0xC00003)
+ *
+ * The functions here are called by the read / write handlers for the VDP.
+ * They deal with Data Reads and Writes to and from the VDP Chip.
+ *
+ * Read / write mode is set by Writes to VDP Control, Can't Read when in
+ * write mode or vice versa.
+ */
 
-    The functions here are called by the read / write handlers for the VDP.
-    They deal with Data Reads and Writes to and from the VDP Chip.
-
-    Read / write mode is set by Writes to VDP Control, Can't Read when in
-    write mode or vice versa.
-
-******************************************************************************/
-
-/* Games needing Read to Work .. bloxeed (attract) .. puyo puyo .. probably more */
+/**
+ * Games needing Read to Work .. bloxeed (attract) .. puyo puyo .. probably more
+ */
 static int vdp_data_r(void)
 {
 	int read = 0;
@@ -558,44 +542,41 @@ static void vdp_data_w(int data)
 
 
 
-/******************************************************************************
-    VDP CTRL Reads / Writes (Accesses to 0xC00004 - 0xC00007)
-*******************************************************************************
-
-    A Read from the Control Port will return the Status Register Value.
-    16-bits are used to report the VDP status
-    |  0     |  0     |  1     |  1     |  0     |  1     |  FIFE  |  FIFF  |
-    |  VIP   |  SOF   |  SCL   |  ODD   |  VBLK  |  HBLK  |  DMA   |  PAL   |
-
-        0,1 = Set Values
-        FIFE = FIFO Empty
-        FIFF = FIFO Full
-        VIP  = Vertical Interrupt Pending
-        SOF  = Sprite Overflow  (Not used in C2 afaik)
-        SCL  = Sprite Collision (Not used in C2 afaik)
-        ODD  = Odd Frame (Interlace Mode) (Not used in C2 afaik)
-        VBLK = In Vertical Blank
-        HBLK = In Horizontal Blank
-        DMA  = DMA In Progress
-        PAL  = Pal Mode Flag
-
-    Control Writes are used for setting VDP Registers, setting up DMA Transfers
-    etc.
-
-    A Write to the Control port can consist of 2 16-bit Words.
-    When the VDP _isn't_ expecting the 2nd part of a command the highest 2 bits
-    of the data written will determine what it is we want to do.
-    10xxxxxx xxxxxxxx will cause a register to be set
-    anything else will trigger the 1st half of a 2 Part Mode Setting Command
-    If the VDP is already expecting the 2nd half of a command the data written
-    will be the 2nd half of the Mode setup.
-
-******************************************************************************/
-
+/**
+ * VDP CTRL Reads / Writes (Accesses to 0xC00004 - 0xC00007)
+ *
+ * A Read from the Control Port will return the Status Register Value.
+ * 16-bits are used to report the VDP status
+ * |  0     |  0     |  1     |  1     |  0     |  1     |  FIFE  |  FIFF  |
+ * |  VIP   |  SOF   |  SCL   |  ODD   |  VBLK  |  HBLK  |  DMA   |  PAL   |
+ *
+ *     0,1 = Set Values
+ *     FIFE = FIFO Empty
+ *     FIFF = FIFO Full
+ *     VIP  = Vertical Interrupt Pending
+ *     SOF  = Sprite Overflow  (Not used in C2 afaik)
+ *     SCL  = Sprite Collision (Not used in C2 afaik)
+ *     ODD  = Odd Frame (Interlace Mode) (Not used in C2 afaik)
+ *     VBLK = In Vertical Blank
+ *     HBLK = In Horizontal Blank
+ *     DMA  = DMA In Progress
+ *     PAL  = Pal Mode Flag
+ *
+ * Control Writes are used for setting VDP Registers, setting up DMA Transfers
+ * etc.
+ *
+ * A Write to the Control port can consist of 2 16-bit Words.
+ * When the VDP _isn't_ expecting the 2nd part of a command the highest 2 bits
+ * of the data written will determine what it is we want to do.
+ * 10xxxxxx xxxxxxxx will cause a register to be set
+ * anything else will trigger the 1st half of a 2 Part Mode Setting Command
+ * If the VDP is already expecting the 2nd half of a command the data written
+ * will be the 2nd half of the Mode setup.
+ */
 static int vdp_control_r(void)
 {
 	int beampos = cpu_gethorzbeampos();
-	int status = 0x3600; // wwally needs fifo empty set
+	int status = 0x3600; /* wwally needs fifo empty set */
 
 	/* kill 2nd write pending flag */
 	vdp_cmdpart = 0;
@@ -605,9 +586,11 @@ static int vdp_control_r(void)
 		status |= 0x0008;
 
 	/* set the HBLANK bit */
-	/* The beam spans the full line in screen pixels. In H40 the visible
-	   area fills that range, so the old test never exposed HBLANK and
-	   Grand Slam waited forever while uploading its per-line data. */
+	/*
+	 * The beam spans the full line in screen pixels. In H40 the visible
+	 * area fills that range, so the old test never exposed HBLANK and
+	 * Grand Slam waited forever while uploading its per-line data.
+	 */
 	if (megaplay_iack)
 	{
 		if (beampos >= (Machine->drv->screen_width * 4) / 5)
@@ -654,8 +637,8 @@ static void vdp_register_w(int data, int vblank)
 	int scrwidth = 0;
 	static const UINT8 is_important[32] = { 0,0,1,1,1,1,0,1,0,0,0,1,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0 };
 
-	UINT8 regnum = (data & 0x1f00) >> 8; /* ---R RRRR ---- ---- */
-	UINT8 regdat = (data & 0x00ff);      /* ---- ---- DDDD DDDD */
+	UINT8 regnum = (data & 0x1f00) >> 8; /* R RRRR */
+	UINT8 regdat = (data & 0x00ff);      /* DDDD DDDD */
 
 	genesis_vdp_regs[regnum] = regdat;
 
@@ -668,8 +651,10 @@ static void vdp_register_w(int data, int vblank)
 	if (!vblank && is_important[regnum])
 		force_partial_update(cpu_getscanline() + scanbase);
 
-	/* For quite a few of the registers its a good idea to set a couple of variable based
-       upon the writes here */
+	/*
+	 * For quite a few of the registers its a good idea to set a couple of variable based
+	 * upon the writes here
+	 */
 	switch (regnum)
 	{
 		case 0x01: /* video modes */
@@ -711,19 +696,19 @@ static void vdp_register_w(int data, int vblank)
 			/* HDG: taken from mess/machine/genesis.c */
 			switch (regdat&0x81)
 			{
-				case 0x00: // 32 cell
+				case 0x00: /* 32 cell */
 					scrwidth=32;
 					window_width=32;
 				break;
-				case 0x01: // 40 cell corrupted
+				case 0x01: /* 40 cell corrupted */
 					scrwidth=40;
 					window_width=64;
 				break;
-				case 0x80: // illegal!
+				case 0x80: /* illegal! */
 					scrwidth=40;
 					window_width=64;
 				break;
-				case 0x81: // 40 cell
+				case 0x81: /* 40 cell */
 					scrwidth=40;
 					window_width=64;
 				break;
@@ -784,14 +769,11 @@ static void vdp_control_dma(int data)
 
 
 
-/******************************************************************************
-    DMA handling
-*******************************************************************************
-
-    These are currently Pretty much directly from the C2 emu
-
-******************************************************************************/
-
+/**
+ * DMA handling
+ *
+ * These are currently Pretty much directly from the C2 emu
+ */
 static void vdp_dma_68k(void)
 {
 	int length = genesis_vdp_regs[19] | (genesis_vdp_regs[20] << 8);
@@ -851,17 +833,15 @@ static void vdp_dma_fill(int data)
 
 
 
-/******************************************************************************
-    Scroll calculations
-*******************************************************************************
+/*
+ * Scroll calculations
+ *
+ * These special routines handle the transparency effects in sprites.
+ */
 
-    These special routines handle the transparency effects in sprites.
-
-******************************************************************************/
-
-/*** Useful Little Functions **************************************************/
-
-/* Note: We Expect plane = 0 for Scroll A, plane = 2 for Scroll B */
+/**
+ * Note: We Expect plane = 0 for Scroll A, plane = 2 for Scroll B
+ */
 INLINE int vdp_gethscroll(int plane, int line)
 {
 	line &= vdp_hscrollmask;
@@ -869,8 +849,10 @@ INLINE int vdp_gethscroll(int plane, int line)
 }
 
 
-/* Note: We expect plane = 0 for Scroll A, plane = 2 for Scroll B
-   A Column is 8 Pixels Wide                                     */
+/**
+ * Note: We expect plane = 0 for Scroll A, plane = 2 for Scroll B
+ * A Column is 8 Pixels Wide
+ */
 static int vdp_getvscroll(int plane, int column)
 {
 	UINT32 vsramoffset;
@@ -890,26 +872,23 @@ static int vdp_getvscroll(int plane, int column)
 
 
 
-/******************************************************************************
-    Drawing Functions
-*******************************************************************************
-
-    These are used by the Screen Refresh functions to do the actual rendering
-    of a screenline to the bitmap.
-
-    Draw Planes in Order
-        Scroll B Low
-        Scroll A Low / Window Low
-        Sprites Low
-        Scroll B High
-        Scroll A High / Window High
-        Sprites High
-
-    NOTE: Low Sprites _can_ overlap High sprites, however none of the C2
-            games do this ever so its safe to draw them in this order.
-
-******************************************************************************/
-
+/**
+ * Drawing Functions
+ *
+ * These are used by the Screen Refresh functions to do the actual rendering
+ * of a screenline to the bitmap.
+ *
+ * Draw Planes in Order
+ *     Scroll B Low
+ *     Scroll A Low / Window Low
+ *     Sprites Low
+ *     Scroll B High
+ *     Scroll A High / Window High
+ *     Sprites High
+ *
+ * NOTE: Low Sprites _can_ overlap High sprites, however none of the C2
+ *         games do this ever so its safe to draw them in this order.
+ */
 static void drawline(UINT16 *bitmap, int line, int bgfill)
 {
 	int lowsprites, highsprites, link;
@@ -1005,16 +984,16 @@ static void drawline(UINT16 *bitmap, int line, int bgfill)
 
 
 
-/******************************************************************************
-    Background rendering
-*******************************************************************************
+/*
+ * Background rendering
+ *
+ * This code handles all the scroll calculations and rendering of the
+ * background layers.
+ */
 
-    This code handles all the scroll calculations and rendering of the
-    background layers.
-
-******************************************************************************/
-
-/* determine the tiles we will draw on a scrolling layer */
+/**
+ * Determine the tiles we will draw on a scrolling layer
+ */
 static void get_scroll_tiles(int line, int scrollnum, UINT32 scrollbase, UINT32 *tiles, int *offset)
 {
 	int linehscroll = vdp_gethscroll(scrollnum, line);
@@ -1043,7 +1022,9 @@ static void get_scroll_tiles(int line, int scrollnum, UINT32 scrollbase, UINT32 
 }
 
 
-/* determine the tiles we will draw on a non-scrolling window layer */
+/**
+ * Determine the tiles we will draw on a non-scrolling window layer
+ */
 static void get_window_tiles(int line, UINT32 scrollbase, UINT32 *tiles)
 {
 	int column;
@@ -1061,7 +1042,9 @@ static void get_window_tiles(int line, UINT32 scrollbase, UINT32 *tiles)
 }
 
 
-/* draw a line of tiles */
+/**
+ * Draw a line of tiles
+ */
 static void drawline_tiles(UINT32 *tiles, UINT16 *bmap, int pri, int offset, int lclip, int rclip)
 {
 	/* adjust for the 8-pixel slop */
@@ -1157,15 +1140,15 @@ static void drawline_tiles(UINT32 *tiles, UINT16 *bmap, int pri, int offset, int
 
 
 
-/******************************************************************************
-    Sprite drawing
-*******************************************************************************
+/*
+ * Sprite drawing
+ *
+ * These special routines handle the transparency effects in sprites.
+ */
 
-    These special routines handle the transparency effects in sprites.
-
-******************************************************************************/
-
-/* draw a non-horizontally-flipped section of a sprite */
+/**
+ * Draw a non-horizontally-flipped section of a sprite
+ */
 INLINE void draw8pixs(UINT16 *bmap, int patno, int priority, int colbase, int patline)
 {
 	UINT32 tile = *(UINT32 *)&VDP_VRAM_BYTE(patno * 32 + 4 * patline);
@@ -1243,7 +1226,9 @@ INLINE void draw8pixs(UINT16 *bmap, int patno, int priority, int colbase, int pa
 }
 
 
-/* draw a horizontally-flipped section of a sprite */
+/**
+ * Draw a horizontally-flipped section of a sprite
+ */
 INLINE void draw8pixs_hflip(UINT16 *bmap, int patno, int priority, int colbase, int patline)
 {
 	UINT32 tile = *(UINT32 *)&VDP_VRAM_BYTE(patno * 32 + 4 * patline);
@@ -1400,121 +1385,115 @@ static void drawline_sprite(int line, UINT16 *bmap, int priority, UINT8 *spriteb
 
 
 
-/******************************************************************************/
-/* General Information (Mainly Genesis Related                                */
-/******************************************************************************/
-/* Genesis VDP Registers (from sega2.doc)
-
-Reg# : |  Bit7  |  Bit6  |  Bit5  |  Bit4  |  Bit3  |  Bit2  |  Bit1  |  Bit0  |    General Function
---------------------------------------------------------------------------------
-0x00 : |  0     |  0     |  0     |  IE1   |  0     |  1     |  M3    |  0     |    Mode Set Register #1
-IE = Enabled H Interrupt (Lev 4), M3 = Enable HV Counter Read / Stopped
-0x01 : |  0     |  DISP  |  IE0   |  M1    |  M2    |  1     |  0     |  0     |    Mode Set Register #2
-DISP = Display Enable, IE0 = Enabled V Interrupt (Lev 6), M1 = DMA Enabled, M2 = 30 Cell Mode
-0x02 : |  0     |  0     |  SA15  |  SA14  |  SA13  |  0     |  0     |  0     |    Scroll A Base Address
-SA13-15 = Bits 13-15 of the Scroll A Name Table Base Address in VRAM
-0x03 : |  0     |  0     |  WD15  |  WD14  |  WD13  |  WD12  |  WD11  |  0     |    Window Base Address
-WD11-15 = Bits 11-15 of the Window Name Table Base Address in VRAM
-0x04 : |  0     |  0     |  0     |   0    |  0     |  SB15  |  SB14  |  SB13  |    Scroll B Base Address
-SB13-15 = Bits 13-15 of the Scroll B Name Table Base Address in VRAM
-0x05 : |  0     |  AT15  |  AT14  |  AT13  |  AT12  |  AT11  |  AT10  |  AT9   |    Sprite Table Base Address
-AT9=15 = Bits 9-15 of the Sprite Name Table Base Address in VRAM
-0x06 : |  0     |  0     |  0     |  0     |  0     |  0     |  0     |  0     |    Unused
-0x07 : |  0     |  0     |  CPT1  |  CPT0  |  COL3  |  COL2  |  COL1  |  COL0  |    Background Colour Select
-CPT0-1 = Palette Number, COL = Colour in Palette
-0x08 : |  0     |  0     |  0     |  0     |  0     |  0     |  0     |  0     |    Unused
-0x09 : |  0     |  0     |  0     |  0     |  0     |  0     |  0     |  0     |    Unused
-0x0A : |  BIT7  |  BIT6  |  BIT5  |  BIT4  |  BIT3  |  BIT2  |  BIT1  |  BIT0  |    H-Interrupt Register
-BIT0-7 = Controls Level 4 Interrupt Timing
-0x0B : |  0     |  0     |  0     |  0     |  IE2   |  VSCR  |  HSCR  |  LSCR  |    Mode Set Register #3
-IE2 = Enable E Interrupt (Lev 2), VSCR = Vertical Scroll Mode, HSCR / LSCR = Horizontal Scroll Mode
-0x0C : |  RS0   |  0     |  0     |  0     |  S/TE  |  LSM1  |  LSM0  |  RS1   |    Mode Set Register #4
-RS0 / RS1 = Cell Mode, S/TE = Shadow/Hilight Enable, LSM0 / LSM1 = Interlace Mode Setting
-0x0D : |  0     |  0     |  HS15  |  HS14  |  HS13  |  HS12  |  HS11  |  HS10  |    HScroll Base Address
-HS10-15 = Bits 10-15 of the HScroll Name Table Base Address in VRAM
-0x0E : |  0     |  0     |  0     |  0     |  0     |  0     |  0     |  0     |    Unused
-0x0F : |  INC7  |  INC6  |  INC5  |  INC4  |  INC3  |  INC2  |  INC1  |  INC0  |    Auto-Increment
-INC0-7 = Auto Increment Value (after VRam Access)
-0x10 : |  0     |  0     |  VSZ1  |  VSZ0  |  0     |  0     |  HSZ1  |  HSZ0  |    Scroll Size
-VSZ0-1 = Vertical Plane Size, HSZ0-1 = Horizontal Plane Size
-0x11 : |  RIGT  |  0     |  0     |  WHP5  |  WHP4  |  WHP3  |  WHP2  |  WHP1  |    Window H Position
-RIGT = Window Right Side of Base Point, WHP1-5 = Bits1-5 of Window H Point
-0x12 : |  DOWN  |  0     |  0     |  WVP4  |  WVP3  |  WVP2  |  WVP1  |  WVP0  |    Window V Position
-DOWN = Window Below Base Point, WVP0-4 = Bits0-4 of Window V Point
-0x13 : |  LG7   |  LG6   |  LG5   |  LG4   |  LG3   |  LG2   |  LG1   |  LG0   |    DMA Length Counter LOW
-0x14 : |  LG15  |  LG14  |  LG13  |  LG12  |  LG11  |  LG10  |  LG9   |  LG8   |    DMA Length Counter HIGH
-LG0-15 = Bits 0-15 of DMA Length Counter
-0x15 : |  SA8   |  SA7   |  SA6   |  SA5   |  SA4   |  SA3   |  SA2   |  SA1   |    DMA Source Address LOW
-0x16 : |  SA16  |  SA15  |  SA14  |  SA13  |  SA12  |  SA11  |  SA10  |  SA9   |    DMA Source Address MID
-0x17 : |  DMD1  |  DMD0  |  SA22  |  SA21  |  SA20  |  SA19  |  SA18  |  S17   |    DMA Source Address HIGH
-LG0-15 = Bits 1-22 of DMA Source Address
-DMD0-1 = DMA Mode
-
-Memory Layouts ...
-
-Scroll Name Table
-16-bits are used to Define a Tile in the Scroll Plane
-|  PRI   |  CP1   |  CP0   |  VF    |  HF    |  PT10  |  PT9   |  PT8   |
-|  PT7   |  PT6   |  PT5   |  PT4   |  PT3   |  PT2   |  PT1   |  PT0   |
-PRI = Priority, CP = Colour Palette, VF = VFlip, HF = HFlip, PT0-9 = Tile # in VRAM
-
-HScroll Data  (in VRAM)
-0x00 |
-0x01 / H Scroll of Plane A (Used in Overall, Cell & Line Modes)
-0x02 |
-0x03 / H Scroll of Plane B (Used in Overall, Cell & Line Modes)
-0x04 |
-0x05 / H Scroll of Plane A (Used in Line Mode)
-0x06 |
-0x07 / H Scroll of Plane B (Used in Line Mode)
-...
-0x20 |
-0x21 / H Scroll of Plane A (Used in Cell & Line Mode)
-0x22 |
-0x23 / H Scroll of Plane B (Used in Cell & Line Mode)
-etc.. That kinda thing :)
-Data is in Format ..
-|  x     |  x     |  x     |  x     |  x     |  x     |  HS9   |  HS8   |
-|  HS7   |  HS6   |  HS5   |  HS4   |  HS3   |  HS2   |  HS1   |  HS0   |
-HS = HScroll Amount for Overall / Cell / Line depending on Mode.
-
-VScroll Data (in VSRAM)
-0x00 |
-0x01 / V Scroll of Plane A (Used in Overall & Cell Modes)
-0x02 |
-0x03 / V Scroll of Plane B (Used in Overall & Cell Modes)
-0x04 |
-0x05 / V Scroll of Plane A (Used in Cell Mode)
-0x06 |
-0x07 / V Scroll of Plane B (Used in Cell Modes)
-etc..
-Data is in Format ..
-|  x     |  x     |  x     |  x     |  x     |  VS10  |  VS9   |  VS8   |
-|  VS7   |  VS6   |  VS5   |  VS4   |  VS3   |  VS2   |  VS1   |  VS0   |
-VS = HScroll Amount for Overall / Cell / Line depending on Mode.
-
-Sprite Attributes Table (in VRAM)
-Each Sprite uses 64-bits of Information (8 bytes)
-|  x     |  x     |  x     |  x     |  x     |  x     |  YP9   |  YP8   |
-|  YP7   |  YP6   |  YP5   |  YP4   |  YP3   |  YP2   |  YP1   |  YP0   |
-|  x     |  x     |  x     |  x     |  HS1   |  HS0   |  VS1   |  VS0   |
-|  x     |  LN6   |  LN5   |  LN4   |  LN3   |  LN2   |  LN1   |  LN0   |
-|  PRI   |  CP1   |  CP0   |  VF    |  HF    |  PT10  |  PT9   |  PT8   |
-|  PT7   |  PT6   |  PT5   |  PT4   |  PT3   |  PT2   |  PT1   |  PT0   |
-|  x     |  x     |  x     |  x     |  x     |  x     |  XP9   |  XP8   |
-|  XP7   |  XP6   |  XP5   |  XP4   |  XP3   |  XP2   |  XP1   |  XP0   |
-YP = Y Position of Sprite
-HS = Horizontal Size (Blocks)
-VS = Vertical Size (Blocks)
-LN = Link Field
-PRI = Priority
-CP = Colour Palette
-VF = VFlip
-HF = HFlip
-PT = Pattern Number
-XP = X Position of Sprite
-
-
-
-*/
+/*
+ * Genesis VDP Registers (from sega2.doc)
+ *
+ * Reg# : |  Bit7  |  Bit6  |  Bit5  |  Bit4  |  Bit3  |  Bit2  |  Bit1  |  Bit0  |    General Function
+ * 0x00 : |  0     |  0     |  0     |  IE1   |  0     |  1     |  M3    |  0     |    Mode Set Register #1
+ * IE = Enabled H Interrupt (Lev 4), M3 = Enable HV Counter Read / Stopped
+ * 0x01 : |  0     |  DISP  |  IE0   |  M1    |  M2    |  1     |  0     |  0     |    Mode Set Register #2
+ * DISP = Display Enable, IE0 = Enabled V Interrupt (Lev 6), M1 = DMA Enabled, M2 = 30 Cell Mode
+ * 0x02 : |  0     |  0     |  SA15  |  SA14  |  SA13  |  0     |  0     |  0     |    Scroll A Base Address
+ * SA13-15 = Bits 13-15 of the Scroll A Name Table Base Address in VRAM
+ * 0x03 : |  0     |  0     |  WD15  |  WD14  |  WD13  |  WD12  |  WD11  |  0     |    Window Base Address
+ * WD11-15 = Bits 11-15 of the Window Name Table Base Address in VRAM
+ * 0x04 : |  0     |  0     |  0     |   0    |  0     |  SB15  |  SB14  |  SB13  |    Scroll B Base Address
+ * SB13-15 = Bits 13-15 of the Scroll B Name Table Base Address in VRAM
+ * 0x05 : |  0     |  AT15  |  AT14  |  AT13  |  AT12  |  AT11  |  AT10  |  AT9   |    Sprite Table Base Address
+ * AT9=15 = Bits 9-15 of the Sprite Name Table Base Address in VRAM
+ * 0x06 : |  0     |  0     |  0     |  0     |  0     |  0     |  0     |  0     |    Unused
+ * 0x07 : |  0     |  0     |  CPT1  |  CPT0  |  COL3  |  COL2  |  COL1  |  COL0  |    Background Colour Select
+ * CPT0-1 = Palette Number, COL = Colour in Palette
+ * 0x08 : |  0     |  0     |  0     |  0     |  0     |  0     |  0     |  0     |    Unused
+ * 0x09 : |  0     |  0     |  0     |  0     |  0     |  0     |  0     |  0     |    Unused
+ * 0x0A : |  BIT7  |  BIT6  |  BIT5  |  BIT4  |  BIT3  |  BIT2  |  BIT1  |  BIT0  |    H-Interrupt Register
+ * BIT0-7 = Controls Level 4 Interrupt Timing
+ * 0x0B : |  0     |  0     |  0     |  0     |  IE2   |  VSCR  |  HSCR  |  LSCR  |    Mode Set Register #3
+ * IE2 = Enable E Interrupt (Lev 2), VSCR = Vertical Scroll Mode, HSCR / LSCR = Horizontal Scroll Mode
+ * 0x0C : |  RS0   |  0     |  0     |  0     |  S/TE  |  LSM1  |  LSM0  |  RS1   |    Mode Set Register #4
+ * RS0 / RS1 = Cell Mode, S/TE = Shadow/Hilight Enable, LSM0 / LSM1 = Interlace Mode Setting
+ * 0x0D : |  0     |  0     |  HS15  |  HS14  |  HS13  |  HS12  |  HS11  |  HS10  |    HScroll Base Address
+ * HS10-15 = Bits 10-15 of the HScroll Name Table Base Address in VRAM
+ * 0x0E : |  0     |  0     |  0     |  0     |  0     |  0     |  0     |  0     |    Unused
+ * 0x0F : |  INC7  |  INC6  |  INC5  |  INC4  |  INC3  |  INC2  |  INC1  |  INC0  |    Auto-Increment
+ * INC0-7 = Auto Increment Value (after VRam Access)
+ * 0x10 : |  0     |  0     |  VSZ1  |  VSZ0  |  0     |  0     |  HSZ1  |  HSZ0  |    Scroll Size
+ * VSZ0-1 = Vertical Plane Size, HSZ0-1 = Horizontal Plane Size
+ * 0x11 : |  RIGT  |  0     |  0     |  WHP5  |  WHP4  |  WHP3  |  WHP2  |  WHP1  |    Window H Position
+ * RIGT = Window Right Side of Base Point, WHP1-5 = Bits1-5 of Window H Point
+ * 0x12 : |  DOWN  |  0     |  0     |  WVP4  |  WVP3  |  WVP2  |  WVP1  |  WVP0  |    Window V Position
+ * DOWN = Window Below Base Point, WVP0-4 = Bits0-4 of Window V Point
+ * 0x13 : |  LG7   |  LG6   |  LG5   |  LG4   |  LG3   |  LG2   |  LG1   |  LG0   |    DMA Length Counter LOW
+ * 0x14 : |  LG15  |  LG14  |  LG13  |  LG12  |  LG11  |  LG10  |  LG9   |  LG8   |    DMA Length Counter HIGH
+ * LG0-15 = Bits 0-15 of DMA Length Counter
+ * 0x15 : |  SA8   |  SA7   |  SA6   |  SA5   |  SA4   |  SA3   |  SA2   |  SA1   |    DMA Source Address LOW
+ * 0x16 : |  SA16  |  SA15  |  SA14  |  SA13  |  SA12  |  SA11  |  SA10  |  SA9   |    DMA Source Address MID
+ * 0x17 : |  DMD1  |  DMD0  |  SA22  |  SA21  |  SA20  |  SA19  |  SA18  |  S17   |    DMA Source Address HIGH
+ * LG0-15 = Bits 1-22 of DMA Source Address
+ * DMD0-1 = DMA Mode
+ *
+ * Memory Layouts ...
+ *
+ * Scroll Name Table
+ * 16-bits are used to Define a Tile in the Scroll Plane
+ * |  PRI   |  CP1   |  CP0   |  VF    |  HF    |  PT10  |  PT9   |  PT8   |
+ * |  PT7   |  PT6   |  PT5   |  PT4   |  PT3   |  PT2   |  PT1   |  PT0   |
+ * PRI = Priority, CP = Colour Palette, VF = VFlip, HF = HFlip, PT0-9 = Tile # in VRAM
+ *
+ * HScroll Data  (in VRAM)
+ * 0x00 |
+ * 0x01 / H Scroll of Plane A (Used in Overall, Cell & Line Modes)
+ * 0x02 |
+ * 0x03 / H Scroll of Plane B (Used in Overall, Cell & Line Modes)
+ * 0x04 |
+ * 0x05 / H Scroll of Plane A (Used in Line Mode)
+ * 0x06 |
+ * 0x07 / H Scroll of Plane B (Used in Line Mode)
+ * ...
+ * 0x20 |
+ * 0x21 / H Scroll of Plane A (Used in Cell & Line Mode)
+ * 0x22 |
+ * 0x23 / H Scroll of Plane B (Used in Cell & Line Mode)
+ * etc.. That kinda thing :)
+ * Data is in Format ..
+ * |  x     |  x     |  x     |  x     |  x     |  x     |  HS9   |  HS8   |
+ * |  HS7   |  HS6   |  HS5   |  HS4   |  HS3   |  HS2   |  HS1   |  HS0   |
+ * HS = HScroll Amount for Overall / Cell / Line depending on Mode.
+ *
+ * VScroll Data (in VSRAM)
+ * 0x00 |
+ * 0x01 / V Scroll of Plane A (Used in Overall & Cell Modes)
+ * 0x02 |
+ * 0x03 / V Scroll of Plane B (Used in Overall & Cell Modes)
+ * 0x04 |
+ * 0x05 / V Scroll of Plane A (Used in Cell Mode)
+ * 0x06 |
+ * 0x07 / V Scroll of Plane B (Used in Cell Modes)
+ * etc..
+ * Data is in Format ..
+ * |  x     |  x     |  x     |  x     |  x     |  VS10  |  VS9   |  VS8   |
+ * |  VS7   |  VS6   |  VS5   |  VS4   |  VS3   |  VS2   |  VS1   |  VS0   |
+ * VS = HScroll Amount for Overall / Cell / Line depending on Mode.
+ *
+ * Sprite Attributes Table (in VRAM)
+ * Each Sprite uses 64-bits of Information (8 bytes)
+ * |  x     |  x     |  x     |  x     |  x     |  x     |  YP9   |  YP8   |
+ * |  YP7   |  YP6   |  YP5   |  YP4   |  YP3   |  YP2   |  YP1   |  YP0   |
+ * |  x     |  x     |  x     |  x     |  HS1   |  HS0   |  VS1   |  VS0   |
+ * |  x     |  LN6   |  LN5   |  LN4   |  LN3   |  LN2   |  LN1   |  LN0   |
+ * |  PRI   |  CP1   |  CP0   |  VF    |  HF    |  PT10  |  PT9   |  PT8   |
+ * |  PT7   |  PT6   |  PT5   |  PT4   |  PT3   |  PT2   |  PT1   |  PT0   |
+ * |  x     |  x     |  x     |  x     |  x     |  x     |  XP9   |  XP8   |
+ * |  XP7   |  XP6   |  XP5   |  XP4   |  XP3   |  XP2   |  XP1   |  XP0   |
+ * YP = Y Position of Sprite
+ * HS = Horizontal Size (Blocks)
+ * VS = Vertical Size (Blocks)
+ * LN = Link Field
+ * PRI = Priority
+ * CP = Colour Palette
+ * VF = VFlip
+ * HF = HFlip
+ * PT = Pattern Number
+ * XP = X Position of Sprite
+ */
 

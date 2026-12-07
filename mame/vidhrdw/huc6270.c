@@ -54,7 +54,7 @@ VIDEO_UPDATE( pce )
 
 void draw_black_line(int line)
 {
-/* don't know which pen is really black, so it currently uses BG pen 0*/
+/* don't know which pen is really black, so it currently uses BG pen 0 */
 	int i;
 
     /* our line buffer */ 
@@ -150,7 +150,7 @@ WRITE8_HANDLER ( vdc_w )
              switch(vdc.vdc_register)
              {
                 case VxR: /* MSB of data to write to VRAM */
-                     //vdc.vdc_data[MAWR].w &= 0x7FFF;
+                     /* vdc.vdc_data[MAWR].w &= 0x7FFF; */
                      vram_write(vdc.vdc_data[MAWR].w*2+0, vdc.vdc_latch);
                      vram_write(vdc.vdc_data[MAWR].w*2+1, data);
                      vdc.vdc_data[MAWR].w += vdc.inc;
@@ -269,7 +269,7 @@ WRITE8_HANDLER ( vce_w )
              /* set color */
              {
                 int /*c,*/ i, r, g, b;
-                /*pair f;*/
+                /* pair f; */
 
                 /* mirror entry 0 of palette 0 */
                 for(i=1;i<32;i++)
@@ -330,8 +330,10 @@ void pce_refresh_line(int bitmap_line, int line)
 
 #ifdef MAME_DEBUG
 	line_buffer_size = vdc.physical_width + 8;
-//	this line no longer funcrions correctly because line_buffer is now "just a pointer"
-//	assert(line_buffer_size <= sizeof(line_buffer));
+/*
+ * this line no longer funcrions correctly because line_buffer is now "just a pointer"
+ * assert(line_buffer_size <= sizeof(line_buffer));
+ */
 #endif
 
     /* character blanking bit */
@@ -350,10 +352,10 @@ void pce_refresh_line(int bitmap_line, int line)
 			/* palette # = index from 0-15 */
 			cell_palette = (bat[nt_index] >> 12) & 0x0F;
 
-			/* This is the 'character number', from 0-0x0FFF         */
+			/* This is the 'character number', from 0-0x0FFF */
 			/* then it is shifted left 4 bits to form a VRAM address */
-			/* and one more bit to convert VRAM word offset to a     */
-			/* byte-offset within the VRAM space                     */
+			/* and one more bit to convert VRAM word offset to a */
+			/* byte-offset within the VRAM space */
 			cell_pattern_index = (bat[nt_index] & 0x0FFF) << 5;
 
 			b0 = vram_read((cell_pattern_index) + (v_row << 1) + 0x00);
@@ -370,7 +372,7 @@ void pce_refresh_line(int bitmap_line, int line)
 				c = (cell_palette << 4 | i3 << 3 | i2 << 2 | i1 << 1 | i0);
 
 #ifdef MAME_DEBUG
-//apparently some kind of bounds check?
+/* apparently some kind of bounds check? */
 #endif
 				/* fine horizontal scroll: the low 3 bits of BXR shift the line left */
 				px = (i<<3)+x-(scroll_x & 7);
@@ -445,7 +447,7 @@ void pce_refresh_sprites(int bitmap_line, int line)
 	if (!line_buffer)
 		return;
 
-	//clear our sprite-to-sprite clipping buffer.
+	/* clear our sprite-to-sprite clipping buffer. */
 	memset(drawn, 0, (0x40 << 3) + 32);
 	/* count up: Highest priority is Sprite 0 */ 
 	for(i=0; i<64; i++)
@@ -458,8 +460,6 @@ void pce_refresh_sprites(int bitmap_line, int line)
 
 
 		obj_a = (vdc.sprite_ram[(i<<2)+3]);
-
-//      if ((obj_a & 0x80) == 0) continue;
 
 		cgx   = (obj_a >> 8) & 1;   /* sprite width */ 
 		cgy   = (obj_a >> 12) & 3;  /* sprite height */ 
@@ -474,7 +474,7 @@ void pce_refresh_sprites(int bitmap_line, int line)
 		obj_h = cgy_table[cgy];
 		obj_l = (line - obj_y);
 
-		//no need to draw an object that's ABOVE where we are.
+		/* no need to draw an object that's ABOVE where we are. */
 		if((obj_y + obj_h)<line) continue;
 
 		sprites_drawn++;

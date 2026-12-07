@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/*******************************************************************
-
-Namco System 86 Video Hardware
-
-*******************************************************************/
+/*
+ * Namco System 86 Video Hardware
+ */
 
 #include "driver.h"
 
@@ -20,30 +18,27 @@ static int backcolor;
 static const UINT8 *tile_address_prom;
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Rolling Thunder has two palette PROMs (512x8 and 512x4) and two 2048x8
-  lookup table PROMs.
-  The palette PROMs are connected to the RGB output this way:
-
-  bit 3 -- 220 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-        -- 1  kohm resistor  -- BLUE
-  bit 0 -- 2.2kohm resistor  -- BLUE
-
-  bit 7 -- 220 ohm resistor  -- GREEN
-        -- 470 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 2.2kohm resistor  -- GREEN
-        -- 220 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-        -- 1  kohm resistor  -- RED
-  bit 0 -- 2.2kohm resistor  -- RED
-
-***************************************************************************/
-
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Rolling Thunder has two palette PROMs (512x8 and 512x4) and two 2048x8
+ * lookup table PROMs.
+ * The palette PROMs are connected to the RGB output this way:
+ *
+ * bit 3 -- 220 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ *       -- 1  kohm resistor  -- BLUE
+ * bit 0 -- 2.2kohm resistor  -- BLUE
+ *
+ * bit 7 -- 220 ohm resistor  -- GREEN
+ *       -- 470 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 2.2kohm resistor  -- GREEN
+ *       -- 220 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ *       -- 1  kohm resistor  -- RED
+ * bit 0 -- 2.2kohm resistor  -- RED
+ */
 PALETTE_INIT( namcos86 )
 {
 	int i;
@@ -97,12 +92,6 @@ PALETTE_INIT( namcos86 )
 
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 INLINE void get_tile_info(int tile_index,int layer,UINT8 *vram)
 {
 	int attr = vram[2*tile_index + 1];
@@ -125,12 +114,9 @@ static void get_tile_info2(int tile_index) { get_tile_info(tile_index,2,&rthunde
 static void get_tile_info3(int tile_index) { get_tile_info(tile_index,3,&rthunder_videoram2[0x1000]); }
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( namcos86 )
 {
 	bg_tilemap[0] = tilemap_create(get_tile_info0,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,64,32);
@@ -152,12 +138,6 @@ VIDEO_START( namcos86 )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 READ8_HANDLER( rthunder_videoram1_r )
 {
@@ -254,32 +234,25 @@ WRITE8_HANDLER( rthunder_spriteram_w )
 }
 
 
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
-
-/*
-sprite format:
-
-0-3  scratchpad RAM
-4-9  CPU writes here, hardware copies from here to 10-15
-10   xx------  X size (16, 8, 32, 4)
-10   --x-----  X flip
-10   ---xx---  X offset inside 32x32 tile
-10   -----xxx  tile bank
-11   xxxxxxxx  tile number
-12   xxxxxxx-  color
-12   -------x  X position MSB
-13   xxxxxxxx  X position
-14   xxx-----  priority
-14   ---xx---  Y offset inside 32x32 tile
-14   -----xx-  Y size (16, 8, 32, 4)
-14   -------x  Y flip
-15   xxxxxxxx  Y position
-*/
-
+/**
+ * Sprite format:
+ *
+ * 0-3  scratchpad RAM
+ * 4-9  CPU writes here, hardware copies from here to 10-15
+ * 10   xx------  X size (16, 8, 32, 4)
+ * 10   --x-----  X flip
+ * 10   ---xx---  X offset inside 32x32 tile
+ * 10   -----xxx  tile bank
+ * 11   xxxxxxxx  tile number
+ * 12   xxxxxxx-  color
+ * 12   -------x  X position MSB
+ * 13   xxxxxxxx  X position
+ * 14   xxx-----  priority
+ * 14   ---xx---  Y offset inside 32x32 tile
+ * 14   -----xx-  Y size (16, 8, 32, 4)
+ * 14   -------x  Y flip
+ * 15   xxxxxxxx  Y position
+ */
 static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	const UINT8 *source = &spriteram[0x0800-0x20];	/* the last is NOT a sprite */

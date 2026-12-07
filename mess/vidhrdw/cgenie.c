@@ -1,12 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Dirk Best
-/***************************************************************************
-
-  cgenie.c
-
-  Functions to emulate the video controller 6845.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video controller 6845.
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -24,11 +20,9 @@ static int off_x = 0;
 static int off_y = 0;
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( cgenie )
 {
 	videoram_size = 0x4000;
@@ -49,12 +43,10 @@ VIDEO_START( cgenie )
 	return 0;
 }
 
-/***************************************************************************
-
-  Calculate the horizontal and vertical offset for the
-  current register settings of the 6845 CRTC
-
-***************************************************************************/
+/**
+ * Calculate the horizontal and vertical offset for the
+ * current register settings of the 6845 CRTC
+ */
 static void cgenie_offset_xy(void)
 {
 	if( crt.horizontal_sync_pos )
@@ -77,9 +69,9 @@ static void cgenie_offset_xy(void)
 }
 
 
-/***************************************************************************
-  Write to an indexed register of the 6845 CRTC
-***************************************************************************/
+/**
+ * Write to an indexed register of the 6845 CRTC
+ */
 WRITE8_HANDLER ( cgenie_register_w )
 {
 	int addr;
@@ -186,25 +178,23 @@ WRITE8_HANDLER ( cgenie_register_w )
 	}
 }
 
-/***************************************************************************
-  Write to the index register of the 6845 CRTC
-***************************************************************************/
+/**
+ * Write to the index register of the 6845 CRTC
+ */
 WRITE8_HANDLER ( cgenie_index_w )
 {
 	crt.idx = data & 15;
 }
 
-/***************************************************************************
-  Read from an indexed register of the 6845 CRTC
-***************************************************************************/
+/* Read from an indexed register of the 6845 CRTC */
  READ8_HANDLER ( cgenie_register_r )
 {
 	return cgenie_get_register(crt.idx);
 }
 
-/***************************************************************************
-  Read from a register of the 6845 CRTC
-***************************************************************************/
+/**
+ * Read from a register of the 6845 CRTC
+ */
 int cgenie_get_register(int indx)
 {
 	switch (indx)
@@ -245,25 +235,20 @@ int cgenie_get_register(int indx)
 	return 0;
 }
 
-/***************************************************************************
-  Read the index register of the 6845 CRTC
-***************************************************************************/
+/* Read the index register of the 6845 CRTC */
  READ8_HANDLER ( cgenie_index_r )
 {
 	return crt.idx;
 }
 
-/***************************************************************************
-  Switch mode between character generator and graphics
-***************************************************************************/
 void cgenie_mode_select(int mode)
 {
 	graphics = (mode) ? 1 : 0;
 }
 
-/***************************************************************************
-  Invalidate a range of characters with codes from l to h
-***************************************************************************/
+/**
+ * Invalidate a range of characters with codes from l to h
+ */
 void cgenie_invalidate_range(int l, int h)
 {
 	int base = 256 * crt.screen_address_hi + crt.screen_address_lo;
@@ -480,11 +465,11 @@ static void cgenie_refresh_tv_set(mame_bitmap * bitmap, int full_refresh)
 		&Machine->visible_area, TRANSPARENCY_COLOR, 0);
 }
 
-/***************************************************************************
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function,
-  it will be called by the main emulation engine.
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function,
+ * it will be called by the main emulation engine.
+ */
 VIDEO_UPDATE( cgenie )
 {
 	int full_refresh = 1;

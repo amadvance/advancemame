@@ -1,31 +1,28 @@
 // license:BSD-3-Clause
 // copyright-holders:Steve Ellenoff
-/*****************************************************************************
- *   DS5002FP emulator
- *   
- *   The emulator is just a modified version of the MCS-51 Family Emulator by Steve Ellenoff
- *      
- *****************************************************************************/
+/*
+ * DS5002FP emulator
+ *
+ * The emulator is just a modified version of the MCS-51 Family Emulator by Steve Ellenoff
+ */
 
-/*****************************************************************************
+/*
+ *  i8051.h
+ *  Portable MCS-51 Family Emulator
  *
- *   i8051.h
- *   Portable MCS-51 Family Emulator
+ *  Chips in the family:
+ *  8051 Product Line (8031,8051,8751)
+ *  8052 Product Line (8032,8052,8752)
+ *  8054 Product Line (8054)
+ *  8058 Product Line (8058)
  *
- *   Chips in the family:
- *   8051 Product Line (8031,8051,8751)
- *   8052 Product Line (8032,8052,8752)
- *   8054 Product Line (8054)
- *   8058 Product Line (8058)
+ *  Copyright Steve Ellenoff, all rights reserved.
  *
- *   Copyright Steve Ellenoff, all rights reserved.
- *
- *  This work is based on:
- *  #1) 'Intel(tm) MC51 Microcontroller Family Users Manual' and
- *  #2) 8051 simulator by Travis Marlatte
- *  #3) Portable UPI-41/8041/8741/8042/8742 emulator V0.1 by Juergen Buchmueller (MAME CORE)
- *
- *****************************************************************************/
+ * This work is based on:
+ * #1) 'Intel(tm) MC51 Microcontroller Family Users Manual' and
+ * #2) 8051 simulator by Travis Marlatte
+ * #3) Portable UPI-41/8041/8741/8042/8742 emulator V0.1 by Juergen Buchmueller (MAME CORE)
+ */
 
 #ifndef _DS5002FP_H
 #define _DS5002FP_H

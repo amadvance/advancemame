@@ -396,10 +396,10 @@ static INPUT_PORTS_START( pgm2 )
 	PORT_BIT( 0x00008000, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT( 0x00010000, IP_ACTIVE_LOW, IPT_COIN3 )
 	PORT_BIT( 0x00020000, IP_ACTIVE_LOW, IPT_COIN4 )
-	PORT_BIT( 0x00040000, IP_ACTIVE_LOW, IPT_SERVICE1 ) PORT_NAME("Test Key P1 & P2") // test key p1+p2
-	PORT_BIT( 0x00080000, IP_ACTIVE_LOW, IPT_SERVICE2 ) PORT_NAME("Test Key P3 & P4") // test key p3+p4
-	PORT_BIT( 0x00100000, IP_ACTIVE_LOW, IPT_SERVICE3 ) PORT_NAME("Service P1 & P2") // service key p1+p2
-	PORT_BIT( 0x00200000, IP_ACTIVE_LOW, IPT_SERVICE4 ) PORT_NAME("Service P3 & P4") // service key p3+p4
+	PORT_BIT( 0x00040000, IP_ACTIVE_LOW, IPT_SERVICE1 ) PORT_NAME("Test Key P1 & P2") /* test key p1+p2 */
+	PORT_BIT( 0x00080000, IP_ACTIVE_LOW, IPT_SERVICE2 ) PORT_NAME("Test Key P3 & P4") /* test key p3+p4 */
+	PORT_BIT( 0x00100000, IP_ACTIVE_LOW, IPT_SERVICE3 ) PORT_NAME("Service P1 & P2") /* service key p1+p2 */
+	PORT_BIT( 0x00200000, IP_ACTIVE_LOW, IPT_SERVICE4 ) PORT_NAME("Service P3 & P4") /* service key p3+p4 */
 	PORT_BIT( 0x00400000, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x00800000, IP_ACTIVE_LOW, IPT_UNUSED )
 
@@ -443,11 +443,11 @@ static const gfx_decode pgm2_gfx[] = {
 
 #define ORLEG2_INTERNAL_OVERSEAS \
 	ROM_REGION( 0x04000, REGION_CPU1, 0 ) \
-	ROM_LOAD( "ol2_fa.igs036", 0x00000000, 0x0004000, CRC(cc4d398a) SHA1(c50bcc81f02cd5aa8ad157d73209dc53bdedc023) ) // Core V100 Oversea
+	ROM_LOAD( "ol2_fa.igs036", 0x00000000, 0x0004000, CRC(cc4d398a) SHA1(c50bcc81f02cd5aa8ad157d73209dc53bdedc023) ) /* Core V100 Oversea */
 
 #define ORLEG2_PROGRAM_104(prefix, extension) \
 	ROM_REGION32_LE( 0x1000000, REGION_USER1, 0 ) \
-	ROM_LOAD( #prefix "_v104" #extension ".u7",  0x000000, 0x800000, CRC(7c24a4f5) SHA1(3cd9f9264ef2aad0869afdf096e88eb8d74b2570) ) // V104 08-03-03 13:25:37
+	ROM_LOAD( #prefix "_v104" #extension ".u7",  0x000000, 0x800000, CRC(7c24a4f5) SHA1(3cd9f9264ef2aad0869afdf096e88eb8d74b2570) ) /* V104 08-03-03 13:25:37 */
 
 #define ORLEG2_VIDEO_SOUND_ROMS \
 	ROM_REGION( 0x200000, REGION_GFX1, ROMREGION_ERASE00 ) \
@@ -479,7 +479,7 @@ static const gfx_decode pgm2_gfx[] = {
 
 #define KOV2NL_PROGRAM_302(prefix, extension) \
 	ROM_REGION32_LE( 0x1000000, REGION_USER1, 0 ) \
-	ROM_LOAD( #prefix "_v302" #extension ".u7", 0x00000000, 0x0800000, CRC(b19cf540) SHA1(25da5804bbfd7ef2cdf5cc5aabaa803d18b98929) ) // V302 08-12-03 15:27:34
+	ROM_LOAD( #prefix "_v302" #extension ".u7", 0x00000000, 0x0800000, CRC(b19cf540) SHA1(25da5804bbfd7ef2cdf5cc5aabaa803d18b98929) ) /* V302 08-12-03 15:27:34 */
 
 #define KOV2NL_VIDEO_SOUND_ROMS \
 	ROM_REGION( 0x200000, REGION_GFX1, ROMREGION_ERASE00 ) \
@@ -593,10 +593,10 @@ ROM_END
 
 ROM_START( ddpdojt )
 	ROM_REGION( 0x04000, REGION_CPU1, 0 )
-	ROM_LOAD( "ddpdoj_igs036_china.rom",       0x00000000, 0x0004000, CRC(5db91464) SHA1(723d8086285805bd815e62120dfa9a4269bcd932) ) // Core V100 China
+	ROM_LOAD( "ddpdoj_igs036_china.rom",       0x00000000, 0x0004000, CRC(5db91464) SHA1(723d8086285805bd815e62120dfa9a4269bcd932) ) /* Core V100 China */
 
 	ROM_REGION32_LE( 0x0200000, REGION_USER1, 0 )
-	ROM_LOAD( "ddpdoj_v201cn.u4",        0x00000000, 0x0200000, CRC(89e4b760) SHA1(9fad1309da31d12a413731b416a8bbfdb304ed9e) ) // V201 10-03-27 17:45:12
+	ROM_LOAD( "ddpdoj_v201cn.u4",        0x00000000, 0x0200000, CRC(89e4b760) SHA1(9fad1309da31d12a413731b416a8bbfdb304ed9e) ) /* V201 10-03-27 17:45:12 */
 
 	DDPDOJT_VIDEO_SOUND_ROMS
 ROM_END
@@ -605,17 +605,17 @@ ROM_START( kov3 )
 	KOV3_INTERNAL_CHINA
 
 	ROM_REGION32_LE( 0x1000000, REGION_USER1, 0 )
-	ROM_LOAD( "kov3_v104cn_raw.bin",         0x00000000, 0x0800000, CRC(1b5cbd24) SHA1(6471d4842a08f404420dea2bd1c8b88798c80fd5) ) // V104 11-12-09 14:29:14
+	ROM_LOAD( "kov3_v104cn_raw.bin",         0x00000000, 0x0800000, CRC(1b5cbd24) SHA1(6471d4842a08f404420dea2bd1c8b88798c80fd5) ) /* V104 11-12-09 14:29:14 */
 
 	KOV3_VIDEO_SOUND_ROMS
 ROM_END
 
 ROM_START( kof98umh )
 	ROM_REGION( 0x04000, REGION_CPU1, 0 )
-	ROM_LOAD( "kof98umh_internal_rom.bin",       0x00000000, 0x0004000, CRC(3ed2e50f) SHA1(35310045d375d9dda36c325e35257123a7b5b8c7) ) // Core V100 China
+	ROM_LOAD( "kof98umh_internal_rom.bin",       0x00000000, 0x0004000, CRC(3ed2e50f) SHA1(35310045d375d9dda36c325e35257123a7b5b8c7) ) /* Core V100 China */
 
 	ROM_REGION32_LE( 0x1000000, REGION_USER1, 0 )
-	ROM_LOAD( "kof98umh_v100cn.u4",        0x00000000, 0x1000000, CRC(2ea91e3b) SHA1(5a586bb99cc4f1b02e0db462d5aff721512e0640) ) // V100 09-08-23 17:52:03
+	ROM_LOAD( "kof98umh_v100cn.u4",        0x00000000, 0x1000000, CRC(2ea91e3b) SHA1(5a586bb99cc4f1b02e0db462d5aff721512e0640) ) /* V100 09-08-23 17:52:03 */
 
 	KOF98UMH_VIDEO_SOUND_ROMS
 ROM_END
@@ -676,16 +676,18 @@ static void sprite_colour_decode(UINT16* rom, int len)
 
 	for (i = 0; i < len / 2; i++)
 	{
-		rom[i] = BITSWAP16(rom[i], 15, 14, // unused - 6bpp
+		rom[i] = BITSWAP16(rom[i], 15, 14, /* unused - 6bpp */
 								   13, 12, 11,
 								   5, 4, 3,
-								   7, 6, // unused - 6bpp
+								   7, 6, /* unused - 6bpp */
 								   10, 9, 8,
 								   2, 1, 0  );
 	}
 }
 
-/* Upstream idle-loop optimizations; all checks remain specific to the dumped programs. */
+/**
+ * Upstream idle-loop optimizations; all checks remain specific to the dumped programs.
+ */
 static READ32_HANDLER(orleg2_idle_r)
 {
 	UINT32 pc = activecpu_get_pc();

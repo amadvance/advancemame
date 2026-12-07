@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
 /*
-
- Data East Custom Chip 102 decryption
- (encrypted 68000)
-
-  by Nicola Salmoria
-
-*/
+ * Data East Custom Chip 102 decryption
+ * (encrypted 68000)
+ *
+ *  by Nicola Salmoria
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -34,17 +32,17 @@ static UINT16 decrypt(UINT16 data, int address, int select_xor)
 	int j, xor;
 	UINT8 *bs;
 
-	// calculate bitswap to use
+	/* calculate bitswap to use */
 	j = ((address ^ select_xor) & 0xf0) >> 4;
 	if (address & 0x20000) j ^= 4;
 	bs = bitswaps[j];
 
-	// calculate xor to use
+	/* calculate xor to use */
 	j = (address ^ select_xor) & 0x0f;
-	if (address & 0x40000) j ^= 2;	// boogwing
+	if (address & 0x40000) j ^= 2;	/* boogwing */
 	xor = xors[j];
 
-	// decrypt
+	/* decrypt */
 	return xor ^ BITSWAP16(data,
 				bs[0],bs[1],bs[2],bs[3],bs[4],bs[5],bs[6],bs[7],
 				bs[8],bs[9],bs[10],bs[11],bs[12],bs[13],bs[14],bs[15]);
@@ -69,7 +67,7 @@ void deco102_decrypt(int region, int address_xor, int data_select_xor, int opcod
 		{
 			int src;
 
-			// calculate address of encrypted word in ROM
+			/* calculate address of encrypted word in ROM */
 			src = i & 0xf0000;
 			if (i & 0x0001) src ^= 0xbe0b;
 			if (i & 0x0002) src ^= 0x5699;

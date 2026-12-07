@@ -1,25 +1,22 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-                      -= Billiard Academy Real Break =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-    This hardware provides for:
-
-        -   2 scrolling background layers, 1024 x 512 in size
-            made of 16 x 16 tiles with 256 colors
-
-        -   1 text layer (fixed?), 512 x 256 in size
-            made of 8 x 8 tiles with 16 colors
-
-        -   0x300 sprites made of 16x16 tiles, both 256 or 16 colors
-            per tile and from 1 to 32x32 (more?) tiles per sprite.
-            Sprites can zoom / shrink
-
-
-***************************************************************************/
+/*
+ *                   -= Billiard Academy Real Break =-
+ *
+ *                 driver by   Luca Elia (l.elia@tin.it)
+ *
+ * This hardware provides for:
+ *
+ *     -   2 scrolling background layers, 1024 x 512 in size
+ *         made of 16 x 16 tiles with 256 colors
+ *
+ *     -   1 text layer (fixed?), 512 x 256 in size
+ *         made of 8 x 8 tiles with 16 colors
+ *
+ *     -   0x300 sprites made of 16x16 tiles, both 256 or 16 colors
+ *         per tile and from 1 to 32x32 (more?) tiles per sprite.
+ *         Sprites can zoom / shrink
+ */
 
 #include "driver.h"
 #include "realbrk.h"
@@ -44,32 +41,22 @@ WRITE16_HANDLER( realbrk_flipscreen_w )
 	}
 }
 
-/***************************************************************************
-
-                                Tilemaps
-
-
-***************************************************************************/
-
-static tilemap	*tilemap_0,*tilemap_1,	// Backgrounds
-						*tilemap_2;				// Text
+static tilemap	*tilemap_0,*tilemap_1,	/* Backgrounds */
+						*tilemap_2;				/* Text */
 
 
-/***************************************************************************
-
-                            Background Tilemaps
-
-    Offset:     Bits:                   Value:
-
-        0.w     f--- ---- ---- ----     Flip Y
-                -e-- ---- ---- ----     Flip X
-                --dc ba98 7--- ----
-                ---- ---- -654 3210     Color
-
-        2.w                             Code
-
-***************************************************************************/
-
+/**
+ *                         Background Tilemaps
+ *
+ * Offset:     Bits:                   Value:
+ *
+ *     0.w     f--- ---- ---- ----     Flip Y
+ *             -e-- ---- ---- ----     Flip X
+ *             --dc ba98 7--- ----
+ *             ---- ---- -654 3210     Color
+ *
+ *     2.w                             Code
+ */
 static void get_tile_info_0(int tile_index)
 {
 	UINT16 attr = realbrk_vram_0[tile_index * 2 + 0];
@@ -106,20 +93,17 @@ WRITE16_HANDLER( realbrk_vram_1_w )
 	if (old_data != new_data)	tilemap_mark_tile_dirty(tilemap_1,offset/2);
 }
 
-/***************************************************************************
-
-                                Text Tilemap
-
-    Offset:     Bits:                   Value:
-
-        0.w     fedc ---- ---- ----     Color
-                ---- ba98 7654 3210     Code
-
-    The full palette of 0x8000 colors can be used by this tilemap since
-    a video register selects the higher bits of the color code.
-
-***************************************************************************/
-
+/**
+ *                             Text Tilemap
+ *
+ * Offset:     Bits:                   Value:
+ *
+ *     0.w     fedc ---- ---- ----     Color
+ *             ---- ba98 7654 3210     Code
+ *
+ * The full palette of 0x8000 colors can be used by this tilemap since
+ * a video register selects the higher bits of the color code.
+ */
 static void get_tile_info_2(int tile_index)
 {
 	UINT16 code = realbrk_vram_2[tile_index];
@@ -138,14 +122,6 @@ WRITE16_HANDLER( realbrk_vram_2_w )
 }
 
 
-
-/***************************************************************************
-
-
-                            Video Hardware Init
-
-
-***************************************************************************/
 
 VIDEO_START(realbrk)
 {
@@ -176,50 +152,47 @@ VIDEO_START(realbrk)
 	return 0;
 }
 
-/***************************************************************************
-
-                                Sprites Drawing
-
-    Sprites RAM is 0x4000 bytes long with each sprite needing 16 bytes.
-
-    Not all sprites must be displayed: there is a list of words at offset
-    0x3000. If the high bit of a word is 0 the low bits form the index
-    of a sprite to be drawn. 0x300 items of the list seem to be used.
-
-    Each sprite is made of several 16x16 tiles (from 1 to 32x32) and
-    can be zoomed / shrinked in size.
-
-    There are two set of tiles: with 256 or 16 colors.
-
-    Offset:     Bits:                   Value:
-
-        0.w                             Y
-
-        2.w                             X
-
-        4.w     fedc ba98 ---- ----     Number of tiles along Y, minus 1 (5 bits or more ?)
-                ---- ---- 7654 3210     Number of tiles along X, minus 1 (5 bits or more ?)
-
-        6.w     fedc ba98 ---- ----     Zoom factor along Y (0x40 = no zoom)
-                ---- ---- 7654 3210     Zoom factor along X (0x40 = no zoom)
-
-        8.w     fe-- ---- ---- ----
-                --d- ---- ---- ----     Flip Y
-                ---c ---- ---- ----     Flip X
-                ---- ba98 7654 3210     Priority?
-
-        A.w     fedc b--- ---- ----
-                ---- -a98 7654 3210     Color
-
-        C.w     fedc ba9- ---- ----
-                ---- ---8 ---- ----
-                ---- ---- 7654 321-
-                ---- ---- ---- ---0     1 = Use 16 color sprites, 0 = Use 256 color sprites
-
-        E.w                             Code
-
-***************************************************************************/
-
+/**
+ *                             Sprites Drawing
+ *
+ * Sprites RAM is 0x4000 bytes long with each sprite needing 16 bytes.
+ *
+ * Not all sprites must be displayed: there is a list of words at offset
+ * 0x3000. If the high bit of a word is 0 the low bits form the index
+ * of a sprite to be drawn. 0x300 items of the list seem to be used.
+ *
+ * Each sprite is made of several 16x16 tiles (from 1 to 32x32) and
+ * can be zoomed / shrinked in size.
+ *
+ * There are two set of tiles: with 256 or 16 colors.
+ *
+ * Offset:     Bits:                   Value:
+ *
+ *     0.w                             Y
+ *
+ *     2.w                             X
+ *
+ *     4.w     fedc ba98 ---- ----     Number of tiles along Y, minus 1 (5 bits or more ?)
+ *             ---- ---- 7654 3210     Number of tiles along X, minus 1 (5 bits or more ?)
+ *
+ *     6.w     fedc ba98 ---- ----     Zoom factor along Y (0x40 = no zoom)
+ *             ---- ---- 7654 3210     Zoom factor along X (0x40 = no zoom)
+ *
+ *     8.w     fe-- ---- ---- ----
+ *             --d- ---- ---- ----     Flip Y
+ *             ---c ---- ---- ----     Flip X
+ *             ---- ba98 7654 3210     Priority?
+ *
+ *     A.w     fedc b--- ---- ----
+ *             ---- -a98 7654 3210     Color
+ *
+ *     C.w     fedc ba9- ---- ----
+ *             ---- ---8 ---- ----
+ *             ---- ---- 7654 321-
+ *             ---- ---- ---- ---0     1 = Use 16 color sprites, 0 = Use 256 color sprites
+ *
+ *     E.w                             Code
+ */
 static void realbrk_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {
 	int offs;
@@ -295,33 +268,30 @@ static void realbrk_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 }
 
 
-/***************************************************************************
-
-                                Screen Drawing
-
-    Video Registers:
-
-    Offset:     Bits:                   Value:
-
-    0.w                                 Background 0 Scroll Y
-
-    2.w                                 Background 0 Scroll X
-
-    4.w                                 Background 1 Scroll Y
-
-    6.w                                 Background 1 Scroll X
-
-    8.w         fedc ba98 ---- ----     ? bit f = flip
-                ---- ---- 7654 3210
-
-    A.w         fedc ba98 7--- ----
-                ---- ---- -654 3210     Color codes high bits for the text tilemap
-
-    C.w         f--- ---- ---- ----
-                -edc ba98 7654 3210     Index of the background color
-
-***************************************************************************/
-
+/**
+ *                             Screen Drawing
+ *
+ * Video Registers:
+ *
+ * Offset:     Bits:                   Value:
+ *
+ * 0.w                                 Background 0 Scroll Y
+ *
+ * 2.w                                 Background 0 Scroll X
+ *
+ * 4.w                                 Background 1 Scroll Y
+ *
+ * 6.w                                 Background 1 Scroll X
+ *
+ * 8.w         fedc ba98 ---- ----     ? bit f = flip
+ *             ---- ---- 7654 3210
+ *
+ * A.w         fedc ba98 7--- ----
+ *             ---- ---- -654 3210     Color codes high bits for the text tilemap
+ *
+ * C.w         f--- ---- ---- ----
+ *             -edc ba98 7654 3210     Index of the background color
+ */
 WRITE16_HANDLER( realbrk_vregs_w )
 {
 	UINT16 old_data = realbrk_vregs[offset];

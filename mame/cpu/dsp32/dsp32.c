@@ -1,33 +1,28 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    dsp32.c
-    Core implementation for the portable DSP32 emulator.
-    Written by Aaron Giles
-
-****************************************************************************
-
-    Important note:
-
-    At this time, the emulator is rather incomplete. However, it is
-    sufficiently complete to run both Race Drivin' and Hard Drivin's
-    Airborne, which is all I was after.
-
-    Things that still need to be implemented:
-
-        * interrupts
-        * carry-reverse add operations
-        * do loops
-        * ieee/dsp conversions
-        * input/output conversion
-        * serial I/O
-
-    In addition, there are several optimizations enabled which make
-    assumptions about the code which may not be valid for other
-    applications. Check dsp32ops.c for details.
-
-***************************************************************************/
+/*
+ * Core implementation for the portable DSP32 emulator.
+ * Written by Aaron Giles
+ *
+ * Important note:
+ *
+ * At this time, the emulator is rather incomplete. However, it is
+ * sufficiently complete to run both Race Drivin' and Hard Drivin's
+ * Airborne, which is all I was after.
+ *
+ * Things that still need to be implemented:
+ *
+ *     * interrupts
+ *     * carry-reverse add operations
+ *     * do loops
+ *     * ieee/dsp conversions
+ *     * input/output conversion
+ *     * serial I/O
+ *
+ * In addition, there are several optimizations enabled which make
+ * assumptions about the code which may not be valid for other
+ * applications. Check dsp32ops.c for details.
+ */
 
 #include <math.h>
 #include "debugger.h"
@@ -35,17 +30,9 @@
 
 
 
-/***************************************************************************
-    DEBUGGING
-***************************************************************************/
-
 #define DETECT_MISALIGNED_MEMORY	0
 
 
-
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
 
 /* internal register numbering for PIO registers */
 #define PIO_PAR			0
@@ -79,10 +66,6 @@
 #define VFLAGBIT		2
 
 
-
-/***************************************************************************
-    MACROS
-***************************************************************************/
 
 /* register mapping */
 #define R0				r[0]
@@ -136,10 +119,6 @@
 
 
 
-/***************************************************************************
-    STRUCTURES & TYPEDEFS
-***************************************************************************/
-
 /* DSP32 Registers */
 typedef struct
 {
@@ -191,26 +170,14 @@ typedef struct
 
 
 
-/***************************************************************************
-    PROTOTYPES
-***************************************************************************/
-
 static void dsp32c_reset(void);
 
 
-
-/***************************************************************************
-    PRIVATE GLOBAL VARIABLES
-***************************************************************************/
 
 static dsp32_regs dsp32;
 static int dsp32_icount;
 
 
-
-/***************************************************************************
-    MEMORY ACCESSORS
-***************************************************************************/
 
 #define ROPCODE(pc)			cpu_readop32(pc)
 
@@ -258,10 +225,6 @@ INLINE void WLONG(offs_t addr, UINT32 data)
 
 
 
-/***************************************************************************
-    EXECEPTION HANDLING
-***************************************************************************/
-
 INLINE void generate_exception(int exception)
 {
 }
@@ -272,10 +235,6 @@ INLINE void invalid_instruction(UINT32 op)
 }
 
 
-
-/***************************************************************************
-    IRQ HANDLING
-***************************************************************************/
 
 static void check_irqs(void)
 {
@@ -289,10 +248,6 @@ static void set_irq_line(int irqline, int state)
 }
 
 
-
-/***************************************************************************
-    REGISTER HANDLING
-***************************************************************************/
 
 static void update_pcr(UINT16 newval)
 {
@@ -317,10 +272,6 @@ static void update_pcr(UINT16 newval)
 
 
 
-/***************************************************************************
-    CONTEXT SWITCHING
-***************************************************************************/
-
 static void dsp32c_get_context(void *dst)
 {
 	/* copy the context */
@@ -341,10 +292,6 @@ static void dsp32c_set_context(void *src)
 }
 
 
-
-/***************************************************************************
-    INITIALIZATION AND SHUTDOWN
-***************************************************************************/
 
 static void dsp32c_init(int index, int clock, const void *_config, int (*irqcallback)(int))
 {
@@ -387,17 +334,9 @@ static void dsp32c_exit(void)
 
 
 
-/***************************************************************************
-    CORE INCLUDE
-***************************************************************************/
-
 #include "dsp32ops.c"
 
 
-
-/***************************************************************************
-    CORE EXECUTION LOOP
-***************************************************************************/
 
 static int dsp32c_execute(int cycles)
 {
@@ -433,10 +372,6 @@ static int dsp32c_execute(int cycles)
 
 
 
-/***************************************************************************
-    DEBUGGER DEFINITIONS
-***************************************************************************/
-
 static UINT8 dsp32c_reg_layout[] =
 {
 	DSP32_PC,		DSP32_R11,		-1,
@@ -469,10 +404,6 @@ static UINT8 dsp32c_win_layout[] =
 
 
 
-/***************************************************************************
-    DISASSEMBLY HOOK
-***************************************************************************/
-
 static offs_t dsp32c_dasm(char *buffer, offs_t pc)
 {
 #ifdef MAME_DEBUG
@@ -486,11 +417,9 @@ static offs_t dsp32c_dasm(char *buffer, offs_t pc)
 
 
 
-/***************************************************************************
-    PARALLEL INTERFACE WRITES
-***************************************************************************/
-
-/* context finder */
+/**
+ * Context finder
+ */
 INLINE dsp32_regs *FINDCONTEXT(int cpu)
 {
 	dsp32_regs *context = cpunum_get_context_ptr(cpu);
@@ -528,10 +457,6 @@ static UINT32 regmap[4][16] =
 };
 
 
-
-/***************************************************************************
-    PARALLEL INTERFACE WRITES
-***************************************************************************/
 
 INLINE void dma_increment(void)
 {
@@ -669,10 +594,6 @@ void dsp32c_pio_w(int cpunum, int reg, int data)
 
 
 
-/***************************************************************************
-    PARALLEL INTERFACE READS
-***************************************************************************/
-
 int dsp32c_pio_r(int cpunum, int reg)
 {
 	UINT16 mask, result = 0xffff;
@@ -744,15 +665,11 @@ int dsp32c_pio_r(int cpunum, int reg)
 
 
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void dsp32c_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + DSP32_IRQ0:	set_irq_line(DSP32_IRQ0, info->i);			break;
 		case CPUINFO_INT_INPUT_STATE + DSP32_IRQ1:	set_irq_line(DSP32_IRQ1, info->i);			break;
 
@@ -815,15 +732,11 @@ static void dsp32c_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void dsp32c_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(dsp32);				break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 2;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -904,7 +817,7 @@ void dsp32c_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + DSP32_OSR:			info->i = dsp32.osr;					break;
 		case CPUINFO_INT_REGISTER + DSP32_IOC:			info->i = dsp32.IOC;					break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = dsp32c_set_info;		break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = dsp32c_get_context;	break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = dsp32c_set_context;	break;
@@ -918,7 +831,7 @@ void dsp32c_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = dsp32c_reg_layout;			break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = dsp32c_win_layout;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "DSP32C"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Lucent DSP32"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;

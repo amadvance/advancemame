@@ -1,23 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Sega X-board hardware
-
-    Special thanks to Charles MacDonald for his priceless assistance
-
-****************************************************************************
-
-    Known bugs:
-        * lastsurv cabinet networking is not emulated
-        * gprider has a hack to make it work
-        * extra sound boards etc. in some smgp sets not hooked up
-        * rachero doesn't like IC17/IC108 (divide chips) in self-test
-          due to testing an out-of-bounds value
-        * abcop doesn't like IC41/IC108 (divide chips) in self-test
-          due to testing an out-of-bounds value
-
-***************************************************************************/
+/*
+ * Sega X-board hardware
+ *
+ * Special thanks to Charles MacDonald for his priceless assistance
+ *
+ * Known bugs:
+ *     * lastsurv cabinet networking is not emulated
+ *     * gprider has a hack to make it work
+ *     * extra sound boards etc. in some smgp sets not hooked up
+ *     * rachero doesn't like IC17/IC108 (divide chips) in self-test
+ *       due to testing an out-of-bounds value
+ *     * abcop doesn't like IC41/IC108 (divide chips) in self-test
+ *       due to testing an out-of-bounds value
+ */
 
 #include "driver.h"
 #include "system16.h"
@@ -31,12 +27,6 @@
 #define SOUND_CLOCK				16000000
 
 
-
-/*************************************
- *
- *  Statics
- *
- *************************************/
 
 static UINT8 iochip_regs[2][8];
 static UINT8 iochip_force_input;
@@ -53,22 +43,10 @@ static UINT16 *backupram1, *backupram2;
 
 
 
-/*************************************
- *
- *  Prototypes
- *
- *************************************/
-
 extern void fd1094_machine_init(void);
 extern void fd1094_driver_init(void);
 
 
-
-/*************************************
- *
- *  Configuration
- *
- *************************************/
 
 static void xboard_generic_init(void)
 {
@@ -87,12 +65,6 @@ static void xboard_generic_init(void)
 }
 
 
-
-/*************************************
- *
- *  Initialization & interrupts
- *
- *************************************/
 
 static void update_main_irqs(void)
 {
@@ -162,12 +134,6 @@ static void timer_ack_callback(void)
 
 
 
-/*************************************
- *
- *  Sound communication
- *
- *************************************/
-
 static void sound_data_w(UINT8 data)
 {
 	soundlatch_w(0, data);
@@ -181,12 +147,6 @@ static void sound_cpu_irq(int state)
 }
 
 
-
-/*************************************
- *
- *  Basic machine setup
- *
- *************************************/
 
 static void xboard_reset(void)
 {
@@ -212,12 +172,6 @@ MACHINE_RESET( xboard )
 }
 
 
-
-/*************************************
- *
- *  Input handlers
- *
- *************************************/
 
 static READ16_HANDLER( adc_r )
 {
@@ -280,11 +234,12 @@ static READ16_HANDLER( iochip_0_r )
 	switch (offset & 7)
 	{
 		case 0:
-			/* Input port:
-                D7: (Not connected)
-                D6: /INTR of ADC0804
-                D5-D0: CN C pin 24-19 (switch state 0= open, 1= closed)
-            */
+			/*
+			 * Input port:
+			 *  D7: (Not connected)
+			 *  D6: /INTR of ADC0804
+			 *  D5-D0: CN C pin 24-19 (switch state 0= open, 1= closed)
+			 */
 			return iochip_r(0, 0, readinputport(0));
 
 		case 1:
@@ -327,24 +282,26 @@ static WRITE16_HANDLER( iochip_0_w )
 	switch (offset)
 	{
 		case 2:
-			/* Output port:
-                D7: (Not connected)
-                D6: (/WDC) - watchdog reset
-                D5: Screen display (1= blanked, 0= displayed)
-                D4-D2: (ADC2-0)
-                D1: (CONT) - affects sprite hardware
-                D0: Sound section reset (1= normal operation, 0= reset)
-            */
+			/*
+			 * Output port:
+			 *  D7: (Not connected)
+			 *  D6: (/WDC) - watchdog reset
+			 *  D5: Screen display (1= blanked, 0= displayed)
+			 *  D4-D2: (ADC2-0)
+			 *  D1: (CONT) - affects sprite hardware
+			 *  D0: Sound section reset (1= normal operation, 0= reset)
+			 */
 			if (((oldval ^ data) & 0x40) && !(data & 0x40)) watchdog_reset_w(0,0);
 			segaic16_set_display_enable(data & 0x20);
 			cpunum_set_input_line(2, INPUT_LINE_RESET, (data & 0x01) ? CLEAR_LINE : ASSERT_LINE);
 			return;
 
 		case 3:
-			/* Output port:
-                D7: Amplifier mute control (1= sounding, 0= muted)
-                D6-D0: CN D pin A17-A23 (output level 1= high, 0= low)
-            */
+			/*
+			 * Output port:
+			 *  D7: Amplifier mute control (1= sounding, 0= muted)
+			 *  D6-D0: CN D pin A17-A23 (output level 1= high, 0= low)
+			 */
 			sound_global_enable(data & 0x80);
 			return;
 	}
@@ -414,12 +371,6 @@ static WRITE16_HANDLER( iocontrol_w )
 
 
 
-/*************************************
- *
- *  Line of Fire Custom I/O
- *
- *************************************/
-
 static UINT16 *loffire_sync;
 
 static WRITE16_HANDLER( loffire_sync0_w )
@@ -442,12 +393,6 @@ static VIDEO_UPDATE( loffire )
 
 
 
-/*************************************
- *
- *  SMGP external access
- *
- *************************************/
-
 static READ16_HANDLER( smgp_excs_r )
 {
 	logerror("%06X:smgp_excs_r(%04X)\n", activecpu_get_pc(), offset*2);
@@ -461,12 +406,6 @@ static WRITE16_HANDLER( smgp_excs_w )
 }
 
 
-
-/*************************************
- *
- *  Capacitor-backed RAM
- *
- *************************************/
 
 static NVRAM_HANDLER( xboard )
 {
@@ -483,12 +422,6 @@ static NVRAM_HANDLER( xboard )
 }
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) | AMEF_ABITS(22) )
@@ -515,18 +448,12 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x2e8000, 0x2e800f) AM_MIRROR(0x003ff0) AM_READWRITE(segaic16_compare_timer_1_r, segaic16_compare_timer_1_w)
 	AM_RANGE(0x2ec000, 0x2ecfff) AM_MIRROR(0x001000) AM_RAM AM_SHARE(5) AM_BASE(&segaic16_roadram_0)
 	AM_RANGE(0x2ee000, 0x2effff) AM_READWRITE(segaic16_road_control_0_r, segaic16_road_control_0_w)
-//  AM_RANGE(0x2f0000, 0x2f3fff) AM_READWRITE(excs_r, excs_w)
+/* AM_RANGE(0x2f0000, 0x2f3fff) AM_READWRITE(excs_r, excs_w) */
 	AM_RANGE(0x3f8000, 0x3fbfff) AM_RAM AM_SHARE(1)
 	AM_RANGE(0x3fc000, 0x3fffff) AM_RAM AM_SHARE(2)
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Sub CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( sub_map, ADDRESS_SPACE_PROGRAM, 16 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) | AMEF_ABITS(20) )
@@ -538,16 +465,10 @@ static ADDRESS_MAP_START( sub_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x0e8000, 0x0e800f) AM_MIRROR(0x003ff0) AM_READWRITE(segaic16_compare_timer_1_r, segaic16_compare_timer_1_w)
 	AM_RANGE(0x0ec000, 0x0ecfff) AM_MIRROR(0x001000) AM_RAM AM_SHARE(5)
 	AM_RANGE(0x0ee000, 0x0effff) AM_READWRITE(segaic16_road_control_0_r, segaic16_road_control_0_w)
-//  AM_RANGE(0x0f0000, 0x0f3fff) AM_READWRITE(excs_r, excs_w)
+/* AM_RANGE(0x0f0000, 0x0f3fff) AM_READWRITE(excs_r, excs_w) */
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Sound CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
@@ -565,12 +486,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Misc CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( smgp_comm_map, ADDRESS_SPACE_PROGRAM, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
 	AM_RANGE(0x0000, 0x1fff) AM_ROM
@@ -583,22 +498,16 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Generic port definitions
- *
- *************************************/
-
 /*
-    aburner chip 0, port A: motor status (R)
-            chip 0, port B: motor power (W)
-            chip 0, port C: unknown (W)
-            chip 0, port D: lamp (W)
-            chip 1, port A: buttons
-            chip 1, port B: ---
-            chip 2, port C: DIPs
-            chip 3, port D: DIPs
-*/
+ * aburner chip 0, port A: motor status (R)
+ *         chip 0, port B: motor power (W)
+ *         chip 0, port C: unknown (W)
+ *         chip 0, port D: lamp (W)
+ *         chip 1, port A: buttons
+ *         chip 1, port B: ---
+ *         chip 2, port C: DIPs
+ *         chip 3, port D: DIPs
+ */
 
 static INPUT_PORTS_START( xboard_generic )
 	PORT_START_TAG("IO0PORTA")
@@ -684,12 +593,6 @@ static INPUT_PORTS_START( xboard_generic )
 INPUT_PORTS_END
 
 
-
-/*************************************
- *
- *  Game-specific port definitions
- *
- *************************************/
 
 static INPUT_PORTS_START( aburner )
 	PORT_INCLUDE( xboard_generic )
@@ -972,7 +875,7 @@ static INPUT_PORTS_START( smgp )
 	PORT_DIPSETTING(    0x80, "Cockpit" )
 	PORT_DIPSETTING(    0xc0, "Deluxe" )
 	PORT_DIPSETTING(    0x40, DEF_STR( Upright ) )
-//  PORT_DIPSETTING(    0x00, "Deluxe" )
+/* PORT_DIPSETTING(    0x00, "Deluxe" ) */
 
 	PORT_START_TAG("ADC0")	/* steering */
 	PORT_BIT( 0xff, 0x7f, IPT_PADDLE ) PORT_MINMAX(0x01,0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(4)
@@ -1061,12 +964,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Sound definitions
- *
- *************************************/
-
 static struct YM2151interface ym2151_interface =
 {
 	sound_cpu_irq
@@ -1080,12 +977,6 @@ static struct SEGAPCMinterface segapcm_interface =
 };
 
 
-
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
 
 static const gfx_layout charlayout =
 {
@@ -1106,12 +997,6 @@ static const gfx_decode gfxdecodeinfo[] =
 };
 
 
-
-/*************************************
- *
- *  Generic machine drivers
- *
- *************************************/
 
 static MACHINE_DRIVER_START( xboard )
 
@@ -1179,24 +1064,16 @@ MACHINE_DRIVER_END
 
 MACHINE_DRIVER_START( loffire )
 	MDRV_IMPORT_FROM(xboard)
-//  MDRV_INTERLEAVE(1750)
+/* MDRV_INTERLEAVE(1750) */
 	MDRV_VIDEO_UPDATE(loffire)
 MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
-
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Afterburner, Sega X-board
-    CPU: 68000 (317-????)
-*/
+/*
+ * Afterburner, Sega X-board
+ * CPU: 68000 (317-????)
+ */
 ROM_START( aburner )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-10940.58", 0x00000, 0x20000, CRC(4d132c4e) SHA1(007af52167c369177b86fc0f8b007ebceba2a30c) )
@@ -1242,12 +1119,10 @@ ROM_START( aburner )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Afterburner II, Sega X-board
-    CPU: 68000 (317-????)
-*/
+/*
+ * Afterburner II, Sega X-board
+ * CPU: 68000 (317-????)
+ */
 ROM_START( aburner2 )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-11107.58",  0x00000, 0x20000, CRC(6d87bab7) SHA1(ab34fe78f1f216037b3e3dca3e61f1b31c05cedf) )
@@ -1387,26 +1262,24 @@ ROM_START( lastsurv )
 	ROM_LOAD( "epr-12060.ic13", 0x40000, 0x20000, CRC(7ed382b3) SHA1(c87306d1b9edb8b4b97aee4af1317526750e2da2) )
 ROM_END
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Line of Fire, Sega X-board
-    CPU: FD1094 (317-0136)
-*/
+/*
+ * Line of Fire, Sega X-board
+ * CPU: FD1094 (317-0136)
+ */
 ROM_START( loffire )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-12849.58", 0x000000, 0x20000, CRC(61cfd2fe) SHA1(b47ae9cdf741574ab9128dd3556b1ef35e81a149) )
 	ROM_LOAD16_BYTE( "epr-12850.63", 0x000001, 0x20000, CRC(14598f2a) SHA1(13a51529ed32acefd733d9f638621c3e023dbd6d) )
 
 	/*
-    It's not possible to determine the original value with just the available
-    ROM data. The choice was between 47, 56 and 57, which decrypt correctly all
-    the code at the affected addresses (2638, 6638 and so on).
-    I chose 57 because it's the only one that has only 1 bit different from the
-    bad value in the old dump (77).
-
-    Nicola Salmoria
-    */
+	 * It's not possible to determine the original value with just the available
+	 * ROM data. The choice was between 47, 56 and 57, which decrypt correctly all
+	 * the code at the affected addresses (2638, 6638 and so on).
+	 * I chose 57 because it's the only one that has only 1 bit different from the
+	 * bad value in the old dump (77).
+	 *
+	 * Nicola Salmoria
+	 */
 
 	ROM_REGION( 0x2000, REGION_USER1, 0 )	/* decryption key */
 	ROM_LOAD( "317-0136.key", 0x0000, 0x2000, BAD_DUMP CRC(344bfe0c) SHA1(f6bb8045b46f90f8abadf1dc2e1ae1d7cef9c810) )
@@ -1452,10 +1325,10 @@ ROM_START( loffire )
 	ROM_LOAD( "epr-12801.13",    0x40000, 0x20000, CRC(2d6567c4) SHA1(542be9d8e91cf2df18d95f4e259cfda0560697cb) )
 ROM_END
 
-/**************************************************************************************************************************
-    Line of Fire, Sega X-board
-    CPU: FD1094 (317-0135)
-*/
+/*
+ * Line of Fire, Sega X-board
+ * CPU: FD1094 (317-0135)
+ */
 ROM_START( loffireu )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-12847a.58", 0x000000, 0x20000, CRC(c50eb4ed) SHA1(18a46c97aec2fefd160338c1760b6ee367dcb57f) )
@@ -1505,15 +1378,17 @@ ROM_START( loffireu )
 	ROM_LOAD( "epr-12801.13",    0x40000, 0x20000, CRC(2d6567c4) SHA1(542be9d8e91cf2df18d95f4e259cfda0560697cb) )
 ROM_END
 
-/**************************************************************************************************************************
-    Line of Fire, Sega X-board
-    CPU: FD1094 (317-0134)
-*/
+/*
+ * Line of Fire, Sega X-board
+ * CPU: FD1094 (317-0134)
+ */
 ROM_START( loffirej )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 code */
-	/* repaired using data from the loffire set since they are mostly identical
-       when decrypted, they pass the rom check so are assumed to be ok but double
-       checking them when possible never hurts */
+	/*
+	 * repaired using data from the loffire set since they are mostly identical
+	 * when decrypted, they pass the rom check so are assumed to be ok but double
+	 * checking them when possible never hurts
+	 */
 	ROM_LOAD16_BYTE( "epr-12794.58", 0x000000, 0x20000, CRC(1e588992) SHA1(fe7107e83c12643e7d22fd4b4cd0c7bcff0d84c3) )
 	ROM_LOAD16_BYTE( "epr-12795.63", 0x000001, 0x20000, CRC(d43d7427) SHA1(ecbd425bab6aa65ffbd441d6a0936ac055d5f06d) )
 
@@ -1562,12 +1437,10 @@ ROM_START( loffirej )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Thunder Blade, Sega X-board
-    CPU: FD1094 (317-0056)
-*/
+/*
+ * Thunder Blade, Sega X-board
+ * CPU: FD1094 (317-0056)
+ */
 ROM_START( thndrbld )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-11405.ic58", 0x000000, 0x20000, CRC(e057dd5a) SHA1(4c032db4752dfb44dba3def5ee5377fffd94b79c) )
@@ -1602,10 +1475,10 @@ ROM_START( thndrbld )
 	ROM_LOAD32_BYTE( "epr-11330.ic96", 0x100001, 0x20000, CRC(aa7c70c5) SHA1(b6fea17392b7821b8b3bba78002f9c1604f09edc) )
 	ROM_LOAD32_BYTE( "epr-11329.ic100", 0x100002, 0x20000, CRC(31b20257) SHA1(7ce10a94bce67b2d15d7b576b0f7d47389dc8948) )
 	ROM_LOAD32_BYTE( "epr-11328.ic104", 0x100003, 0x20000, CRC(da39e89c) SHA1(526549ce9112754c82743552eeebec63fe7ad968) )
-	ROM_LOAD32_BYTE( "epr-11395.ic93",  0x180000, 0x20000, CRC(90775579) SHA1(15a86071a105da40ec9c0c0074e342231fc030d0) ) //
-	ROM_LOAD32_BYTE( "epr-11394.ic97",  0x180001, 0x20000, CRC(5f2783be) SHA1(424510153a91902901f321f39738a862d6fba8e7) ) // different numbers?
-	ROM_LOAD32_BYTE( "epr-11393.ic101", 0x180002, 0x20000, CRC(525e2e1d) SHA1(6fd09f775e7e6cad8078513d1af0a8ff40fb1360) ) // replaced from original rev?
-	ROM_LOAD32_BYTE( "epr-11392.ic105", 0x180003, 0x20000, CRC(b4a382f7) SHA1(c03a05ba521f654db1a9c5f5717b7a15e5a29d4e) ) //
+	ROM_LOAD32_BYTE( "epr-11395.ic93",  0x180000, 0x20000, CRC(90775579) SHA1(15a86071a105da40ec9c0c0074e342231fc030d0) )
+	ROM_LOAD32_BYTE( "epr-11394.ic97",  0x180001, 0x20000, CRC(5f2783be) SHA1(424510153a91902901f321f39738a862d6fba8e7) ) /* different numbers? */
+	ROM_LOAD32_BYTE( "epr-11393.ic101", 0x180002, 0x20000, CRC(525e2e1d) SHA1(6fd09f775e7e6cad8078513d1af0a8ff40fb1360) ) /* replaced from original rev? */
+	ROM_LOAD32_BYTE( "epr-11392.ic105", 0x180003, 0x20000, CRC(b4a382f7) SHA1(c03a05ba521f654db1a9c5f5717b7a15e5a29d4e) )
 
 	ROM_REGION( 0x10000, REGION_GFX3, ROMREGION_ERASE00 ) /* ???? */
 	ROM_LOAD( "epr-11313.ic29", 0x00000, 0x10000, CRC(6a56c4c3) SHA1(c1b8023cb2ba4e96be052031c24b6ae424225c71) )
@@ -1619,14 +1492,14 @@ ROM_START( thndrbld )
 	ROM_LOAD( "epr-11319.ic13", 0x40000, 0x20000, CRC(50d9242e) SHA1(a106371bf680c3088ec61f07fc5c4ce467973c15) )
 ROM_END
 
-/**************************************************************************************************************************
-    Thunder Blade (Japan), Sega X-board
-    CPU: MC68000
-*/
+/*
+ * Thunder Blade (Japan), Sega X-board
+ * CPU: MC68000
+ */
 ROM_START( thndrbld1 )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 code */
-	ROM_LOAD16_BYTE( "epr-11304.ic58", 0x00000, 0x20000, CRC(a90630ef) SHA1(8f29e020119b2243b1c95e15546af1773327ae85) ) // patched
-	ROM_LOAD16_BYTE( "epr-11306.ic57", 0x40000, 0x20000, CRC(4b95f2b4) SHA1(9e0ff898a2af05c35db3551e52c7485748698c28) ) // patched
+	ROM_LOAD16_BYTE( "epr-11304.ic58", 0x00000, 0x20000, CRC(a90630ef) SHA1(8f29e020119b2243b1c95e15546af1773327ae85) ) /* patched */
+	ROM_LOAD16_BYTE( "epr-11306.ic57", 0x40000, 0x20000, CRC(4b95f2b4) SHA1(9e0ff898a2af05c35db3551e52c7485748698c28) ) /* patched */
 	ROM_LOAD16_BYTE( "epr-11305.ic63", 0x00001, 0x20000, CRC(9ba3ef61) SHA1(f75748b37ce35b0ef881804f73417643068dfbb2) )
 	ROM_LOAD16_BYTE( "epr-11307.ic62", 0x40001, 0x20000, CRC(2d6833e4) SHA1(b39a744370014237121f0010d18897e63f7058cf) )
 
@@ -1672,12 +1545,10 @@ ROM_START( thndrbld1 )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Racing Hero, Sega X-board
-    CPU: FD1094 (317-0144)
-*/
+/*
+ * Racing Hero, Sega X-board
+ * CPU: FD1094 (317-0144)
+ */
 ROM_START( rachero )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-13129.ic58", 0x00000, 0x20000,CRC(ad9f32e7) SHA1(dbcb3436782bee88dcac05d4f59c97f170a7387d) )
@@ -1728,55 +1599,53 @@ ROM_START( rachero )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Super Monaco GP, Sega X-board
-    CPU: FD1094 (317-0126a)
-
-    This set is coming from a twin.
-
-    This set has an extra link board (834-7112) or 171-5729-01 under the main board with a Z80
-
-    Xtal is 16.000 Mhz.
-
-    It has also one eprom (Epr 12587.14) two pal 16L8 (315-5336 and 315-5337) and two
-    fujitsu IC MB89372P and MB8421-12LP
-
-    Main Board : (834-8180-02)
-
-    Epr12576A.20 (68000)
-    Epr12577A.29 (68000)
-    Epr12563B.58 FD1094 317-0126A
-    Epr12564B.63 FD1094 317-0126A
-    Epr12609.93
-    Epr12610.97
-    Epr12611.101
-    Epr12612.105
-    Mpr12417.92
-    Mpr12418.96
-    Mpr12419.100
-    Mpr12420.104
-    Mpr12421.91
-    Mpr12422.95
-    Mpr12423.99
-    Mpr12424.103
-    Mpr12425.90
-    Mpr12426.94
-    Mpr12427.98
-    Mpr12428.102
-    Epr12429.154
-    Epr12430.153
-    Epr12431.152
-    Epr12436.17
-    Mpr12437.11
-    Mpr12438.12
-    Mpr12439.13
-
-    Link Board :
-
-    Ep12587.14
-*/
+/*
+ * Super Monaco GP, Sega X-board
+ * CPU: FD1094 (317-0126a)
+ *
+ * This set is coming from a twin.
+ *
+ * This set has an extra link board (834-7112) or 171-5729-01 under the main board with a Z80
+ *
+ * Xtal is 16.000 Mhz.
+ *
+ * It has also one eprom (Epr 12587.14) two pal 16L8 (315-5336 and 315-5337) and two
+ * fujitsu IC MB89372P and MB8421-12LP
+ *
+ * Main Board : (834-8180-02)
+ *
+ * Epr12576A.20 (68000)
+ * Epr12577A.29 (68000)
+ * Epr12563B.58 FD1094 317-0126A
+ * Epr12564B.63 FD1094 317-0126A
+ * Epr12609.93
+ * Epr12610.97
+ * Epr12611.101
+ * Epr12612.105
+ * Mpr12417.92
+ * Mpr12418.96
+ * Mpr12419.100
+ * Mpr12420.104
+ * Mpr12421.91
+ * Mpr12422.95
+ * Mpr12423.99
+ * Mpr12424.103
+ * Mpr12425.90
+ * Mpr12426.94
+ * Mpr12427.98
+ * Mpr12428.102
+ * Epr12429.154
+ * Epr12430.153
+ * Epr12431.152
+ * Epr12436.17
+ * Mpr12437.11
+ * Mpr12438.12
+ * Mpr12439.13
+ *
+ * Link Board :
+ *
+ * Ep12587.14
+ */
 ROM_START( smgp )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-12563b.58", 0x00000, 0x20000, CRC(baf1f333) SHA1(f91a7a311237b9940a44b815716d4226a7ae1e8b) )
@@ -1807,10 +1676,10 @@ ROM_START( smgp )
 	ROM_LOAD32_BYTE( "mpr-12418.96",  0x100001, 0x20000, CRC(ed1a0f2b) SHA1(1aa87292ca0465fa129d6be81d95dbb77332ecab) )
 	ROM_LOAD32_BYTE( "mpr-12419.100", 0x100002, 0x20000, CRC(ce4568cb) SHA1(1ed66e74ce94d41593b498827d9cc243f775d4ba) )
 	ROM_LOAD32_BYTE( "mpr-12420.104", 0x100003, 0x20000, CRC(679442eb) SHA1(f88ef0219497f955d8db6783f3636dad52928f46) )
-	ROM_LOAD32_BYTE( "epr-12609.93",  0x180000, 0x20000, CRC(a867812f) SHA1(f8950bf794b6c2ec767ffff837d28917b636dbe7) ) //
-	ROM_LOAD32_BYTE( "epr-12610.97",  0x180001, 0x20000, CRC(53b99417) SHA1(ab72d35c88695c777d24c5557e5d3ea2d446e51b) ) //
-	ROM_LOAD32_BYTE( "epr-12611.101", 0x180002, 0x20000, CRC(bd5c6ab0) SHA1(7632dc4daa8eabe74769369856a8ba451e5bd420) ) // these differ from japan set
-	ROM_LOAD32_BYTE( "epr-12612.105", 0x180003, 0x20000, CRC(ac86e890) SHA1(7720c1c8df6de5de50254e97772c15161b796031) ) //
+	ROM_LOAD32_BYTE( "epr-12609.93",  0x180000, 0x20000, CRC(a867812f) SHA1(f8950bf794b6c2ec767ffff837d28917b636dbe7) )
+	ROM_LOAD32_BYTE( "epr-12610.97",  0x180001, 0x20000, CRC(53b99417) SHA1(ab72d35c88695c777d24c5557e5d3ea2d446e51b) )
+	ROM_LOAD32_BYTE( "epr-12611.101", 0x180002, 0x20000, CRC(bd5c6ab0) SHA1(7632dc4daa8eabe74769369856a8ba451e5bd420) ) /* these differ from japan set */
+	ROM_LOAD32_BYTE( "epr-12612.105", 0x180003, 0x20000, CRC(ac86e890) SHA1(7720c1c8df6de5de50254e97772c15161b796031) )
 
 	ROM_REGION( 0x10000, REGION_GFX3, ROMREGION_ERASE00 ) /* road gfx */
 	/* none?? */
@@ -1838,10 +1707,10 @@ ROM_START( smgp )
 	ROM_LOAD( "epr-12505.8",     0x00000, 0x8000, CRC(5020788a) SHA1(ed6d1dfb8b6a62d17469e3d09a5b5b864c6b486c) )
 ROM_END
 
-/**************************************************************************************************************************
-    Super Monaco GP, Sega X-board
-    CPU: FD1094 (317-0126a)
-*/
+/*
+ * Super Monaco GP, Sega X-board
+ * CPU: FD1094 (317-0126a)
+ */
 /* this set contained only prg roms */
 ROM_START( smgp6 )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 code */
@@ -1873,10 +1742,10 @@ ROM_START( smgp6 )
 	ROM_LOAD32_BYTE( "mpr-12418.96",  0x100001, 0x20000, CRC(ed1a0f2b) SHA1(1aa87292ca0465fa129d6be81d95dbb77332ecab) )
 	ROM_LOAD32_BYTE( "mpr-12419.100", 0x100002, 0x20000, CRC(ce4568cb) SHA1(1ed66e74ce94d41593b498827d9cc243f775d4ba) )
 	ROM_LOAD32_BYTE( "mpr-12420.104", 0x100003, 0x20000, CRC(679442eb) SHA1(f88ef0219497f955d8db6783f3636dad52928f46) )
-	ROM_LOAD32_BYTE( "epr-12609.93",  0x180000, 0x20000, CRC(a867812f) SHA1(f8950bf794b6c2ec767ffff837d28917b636dbe7) ) //
-	ROM_LOAD32_BYTE( "epr-12610.97",  0x180001, 0x20000, CRC(53b99417) SHA1(ab72d35c88695c777d24c5557e5d3ea2d446e51b) ) //
-	ROM_LOAD32_BYTE( "epr-12611.101", 0x180002, 0x20000, CRC(bd5c6ab0) SHA1(7632dc4daa8eabe74769369856a8ba451e5bd420) ) // these differ from japan set
-	ROM_LOAD32_BYTE( "epr-12612.105", 0x180003, 0x20000, CRC(ac86e890) SHA1(7720c1c8df6de5de50254e97772c15161b796031) ) //
+	ROM_LOAD32_BYTE( "epr-12609.93",  0x180000, 0x20000, CRC(a867812f) SHA1(f8950bf794b6c2ec767ffff837d28917b636dbe7) )
+	ROM_LOAD32_BYTE( "epr-12610.97",  0x180001, 0x20000, CRC(53b99417) SHA1(ab72d35c88695c777d24c5557e5d3ea2d446e51b) )
+	ROM_LOAD32_BYTE( "epr-12611.101", 0x180002, 0x20000, CRC(bd5c6ab0) SHA1(7632dc4daa8eabe74769369856a8ba451e5bd420) ) /* these differ from japan set */
+	ROM_LOAD32_BYTE( "epr-12612.105", 0x180003, 0x20000, CRC(ac86e890) SHA1(7720c1c8df6de5de50254e97772c15161b796031) )
 
 	ROM_REGION( 0x10000, REGION_GFX3, ROMREGION_ERASE00 ) /* road gfx */
 	/* none?? */
@@ -1904,60 +1773,60 @@ ROM_START( smgp6 )
 	ROM_LOAD( "epr-12505.8",     0x00000, 0x8000, CRC(5020788a) SHA1(ed6d1dfb8b6a62d17469e3d09a5b5b864c6b486c) )
 ROM_END
 
-/**************************************************************************************************************************
-    Super Monaco GP, Sega X-board
-    CPU: FD1094 (317-0126)
-
-    SEGA Monaco G.P. by SEGA 1989
-
-    This set is coming from a sitdown "air drive" version.
-
-    This set has an extra sound board (837-7000) under the main board with a Z80
-    and a few eproms, some of those eproms are already on the main board !
-
-    It has also an "air drive" board with a Z80 and one eprom.
-
-    Main Board : (834-7016-05)
-
-    Epr12576.20 (68000)
-    Epr12577.29 (68000)
-    Epr12563.58 FD1094 317-0126
-    Epr12564.63 FD1094 317-0126
-    Epr12413.93
-    Epr12414.97
-    Epr12415.101
-    Epr12416.105
-    Mpr12417.92
-    Mpr12418.96
-    Mpr12419.100
-    Mpr12420.104
-    Mpr12421.91
-    Mpr12422.95
-    Mpr12423.99
-    Mpr12424.103
-    Mpr12425.90
-    Mpr12426.94
-    Mpr12427.98
-    Mpr12428.102
-    Epr12429.154
-    Epr12430.153
-    Epr12431.152
-    Epr12436.17
-    Mpr12437.11
-    Mpr12438.12
-    IC 13 is not used !
-
-    Sound Board :
-
-    Epr12535.8
-    Mpr12437.20
-    Mpr12438.21
-    Mpr12439.22
-
-    Air Drive Board :
-
-    Ep12505.8
-*/
+/*
+ * Super Monaco GP, Sega X-board
+ * CPU: FD1094 (317-0126)
+ *
+ * SEGA Monaco G.P. by SEGA 1989
+ *
+ * This set is coming from a sitdown "air drive" version.
+ *
+ * This set has an extra sound board (837-7000) under the main board with a Z80
+ * and a few eproms, some of those eproms are already on the main board !
+ *
+ * It has also an "air drive" board with a Z80 and one eprom.
+ *
+ * Main Board : (834-7016-05)
+ *
+ * Epr12576.20 (68000)
+ * Epr12577.29 (68000)
+ * Epr12563.58 FD1094 317-0126
+ * Epr12564.63 FD1094 317-0126
+ * Epr12413.93
+ * Epr12414.97
+ * Epr12415.101
+ * Epr12416.105
+ * Mpr12417.92
+ * Mpr12418.96
+ * Mpr12419.100
+ * Mpr12420.104
+ * Mpr12421.91
+ * Mpr12422.95
+ * Mpr12423.99
+ * Mpr12424.103
+ * Mpr12425.90
+ * Mpr12426.94
+ * Mpr12427.98
+ * Mpr12428.102
+ * Epr12429.154
+ * Epr12430.153
+ * Epr12431.152
+ * Epr12436.17
+ * Mpr12437.11
+ * Mpr12438.12
+ * IC 13 is not used !
+ *
+ * Sound Board :
+ *
+ * Epr12535.8
+ * Mpr12437.20
+ * Mpr12438.21
+ * Mpr12439.22
+ *
+ * Air Drive Board :
+ *
+ * Ep12505.8
+ */
 ROM_START( smgp5 )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-12563.58", 0x00000, 0x20000, CRC(6d7325ae) SHA1(bf88ceddc49dab5b439080d5bf0e7e084a79546c) )
@@ -2002,7 +1871,7 @@ ROM_START( smgp5 )
 	ROM_REGION( 0x60000, REGION_SOUND1, 0 ) /* Sega PCM sound data */
 	ROM_LOAD( "mpr-12437.11",    0x00000, 0x20000, CRC(a1c7e712) SHA1(fa7fa8c39690ae5dab8b28af5aeed5ffae2cd6de) )
 	ROM_LOAD( "mpr-12438.12",    0x20000, 0x20000, CRC(6573d46b) SHA1(c4a4a0ea35250eff28a5bfd5e9cd372f52fd1308) )
-//  ROM_LOAD( "mpr12439.13",    0x40000, 0x20000, CRC(13bf6de5) SHA1(92228a05ec33d606491a1da98c4989f69cddbb49) ) // not here on this set
+/* ROM_LOAD( "mpr12439.13",    0x40000, 0x20000, CRC(13bf6de5) SHA1(92228a05ec33d606491a1da98c4989f69cddbb49) ) // not here on this set */
 
 	ROM_REGION( 0x10000, REGION_CPU4, 0 ) /* z80 on network board */
 	ROM_LOAD( "epr-12587.14",    0x00000, 0x8000, CRC(2afe648b) SHA1(b5bf86f3acbcc23c136185110acecf2c971294fa) )
@@ -2019,10 +1888,10 @@ ROM_START( smgp5 )
 	ROM_LOAD( "epr-12505.8",     0x00000, 0x8000, CRC(5020788a) SHA1(ed6d1dfb8b6a62d17469e3d09a5b5b864c6b486c) )
 ROM_END
 
-/**************************************************************************************************************************
-    Super Monaco GP, Sega X-board
-    CPU: FD1094 (317-0125a)
-*/
+/*
+ * Super Monaco GP, Sega X-board
+ * CPU: FD1094 (317-0125a)
+ */
 ROM_START( smgpu )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-12561c.58", 0x00000, 0x20000, CRC(a5b0f3fe) SHA1(17103e56f822fdb52e72f597c01415ed375aa102) )
@@ -2053,10 +1922,10 @@ ROM_START( smgpu )
 	ROM_LOAD32_BYTE( "mpr-12418.96",  0x100001, 0x20000, CRC(ed1a0f2b) SHA1(1aa87292ca0465fa129d6be81d95dbb77332ecab) )
 	ROM_LOAD32_BYTE( "mpr-12419.100", 0x100002, 0x20000, CRC(ce4568cb) SHA1(1ed66e74ce94d41593b498827d9cc243f775d4ba) )
 	ROM_LOAD32_BYTE( "mpr-12420.104", 0x100003, 0x20000, CRC(679442eb) SHA1(f88ef0219497f955d8db6783f3636dad52928f46) )
-	ROM_LOAD32_BYTE( "epr-12609.93",  0x180000, 0x20000, CRC(a867812f) SHA1(f8950bf794b6c2ec767ffff837d28917b636dbe7) ) //
-	ROM_LOAD32_BYTE( "epr-12610.97",  0x180001, 0x20000, CRC(53b99417) SHA1(ab72d35c88695c777d24c5557e5d3ea2d446e51b) ) //
-	ROM_LOAD32_BYTE( "epr-12611.101", 0x180002, 0x20000, CRC(bd5c6ab0) SHA1(7632dc4daa8eabe74769369856a8ba451e5bd420) ) // these differ from japan set
-	ROM_LOAD32_BYTE( "epr-12612.105", 0x180003, 0x20000, CRC(ac86e890) SHA1(7720c1c8df6de5de50254e97772c15161b796031) ) //
+	ROM_LOAD32_BYTE( "epr-12609.93",  0x180000, 0x20000, CRC(a867812f) SHA1(f8950bf794b6c2ec767ffff837d28917b636dbe7) )
+	ROM_LOAD32_BYTE( "epr-12610.97",  0x180001, 0x20000, CRC(53b99417) SHA1(ab72d35c88695c777d24c5557e5d3ea2d446e51b) )
+	ROM_LOAD32_BYTE( "epr-12611.101", 0x180002, 0x20000, CRC(bd5c6ab0) SHA1(7632dc4daa8eabe74769369856a8ba451e5bd420) ) /* these differ from japan set */
+	ROM_LOAD32_BYTE( "epr-12612.105", 0x180003, 0x20000, CRC(ac86e890) SHA1(7720c1c8df6de5de50254e97772c15161b796031) )
 
 	ROM_REGION( 0x10000, REGION_GFX3, ROMREGION_ERASE00 ) /* road gfx */
 	/* none?? */
@@ -2084,10 +1953,10 @@ ROM_START( smgpu )
 	ROM_LOAD( "epr-12505.8",     0x00000, 0x8000, CRC(5020788a) SHA1(ed6d1dfb8b6a62d17469e3d09a5b5b864c6b486c) )
 ROM_END
 
-/**************************************************************************************************************************
-    Super Monaco GP, Sega X-board
-    CPU: FD1094 (317-0125a)
-*/
+/*
+ * Super Monaco GP, Sega X-board
+ * CPU: FD1094 (317-0125a)
+ */
 ROM_START( smgpu1 )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-12561b.58", 0x00000, 0x20000, CRC(80a32655) SHA1(fe1ffa8af9f1ca175ba90b24a0853329b08d19af) )
@@ -2118,10 +1987,10 @@ ROM_START( smgpu1 )
 	ROM_LOAD32_BYTE( "mpr-12418.96",  0x100001, 0x20000, CRC(ed1a0f2b) SHA1(1aa87292ca0465fa129d6be81d95dbb77332ecab) )
 	ROM_LOAD32_BYTE( "mpr-12419.100", 0x100002, 0x20000, CRC(ce4568cb) SHA1(1ed66e74ce94d41593b498827d9cc243f775d4ba) )
 	ROM_LOAD32_BYTE( "mpr-12420.104", 0x100003, 0x20000, CRC(679442eb) SHA1(f88ef0219497f955d8db6783f3636dad52928f46) )
-	ROM_LOAD32_BYTE( "epr-12609.93",  0x180000, 0x20000, CRC(a867812f) SHA1(f8950bf794b6c2ec767ffff837d28917b636dbe7) ) //
-	ROM_LOAD32_BYTE( "epr-12610.97",  0x180001, 0x20000, CRC(53b99417) SHA1(ab72d35c88695c777d24c5557e5d3ea2d446e51b) ) //
-	ROM_LOAD32_BYTE( "epr-12611.101", 0x180002, 0x20000, CRC(bd5c6ab0) SHA1(7632dc4daa8eabe74769369856a8ba451e5bd420) ) // these differ from japan set
-	ROM_LOAD32_BYTE( "epr-12612.105", 0x180003, 0x20000, CRC(ac86e890) SHA1(7720c1c8df6de5de50254e97772c15161b796031) ) //
+	ROM_LOAD32_BYTE( "epr-12609.93",  0x180000, 0x20000, CRC(a867812f) SHA1(f8950bf794b6c2ec767ffff837d28917b636dbe7) )
+	ROM_LOAD32_BYTE( "epr-12610.97",  0x180001, 0x20000, CRC(53b99417) SHA1(ab72d35c88695c777d24c5557e5d3ea2d446e51b) )
+	ROM_LOAD32_BYTE( "epr-12611.101", 0x180002, 0x20000, CRC(bd5c6ab0) SHA1(7632dc4daa8eabe74769369856a8ba451e5bd420) ) /* these differ from japan set */
+	ROM_LOAD32_BYTE( "epr-12612.105", 0x180003, 0x20000, CRC(ac86e890) SHA1(7720c1c8df6de5de50254e97772c15161b796031) )
 
 	ROM_REGION( 0x10000, REGION_GFX3, ROMREGION_ERASE00 ) /* road gfx */
 	/* none?? */
@@ -2149,10 +2018,10 @@ ROM_START( smgpu1 )
 	ROM_LOAD( "epr-12505.8",     0x00000, 0x8000, CRC(5020788a) SHA1(ed6d1dfb8b6a62d17469e3d09a5b5b864c6b486c) )
 ROM_END
 
-/**************************************************************************************************************************
-    Super Monaco GP, Sega X-board
-    CPU: FD1094 (317-0125a)
-*/
+/*
+ * Super Monaco GP, Sega X-board
+ * CPU: FD1094 (317-0125a)
+ */
 ROM_START( smgpu2 )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-12561a.58", 0x00000, 0x20000, CRC(e505eb89) SHA1(bfb9a7a8b13ae454a92349e57215562477cd2cd2) )
@@ -2183,10 +2052,10 @@ ROM_START( smgpu2 )
 	ROM_LOAD32_BYTE( "mpr-12418.96",  0x100001, 0x20000, CRC(ed1a0f2b) SHA1(1aa87292ca0465fa129d6be81d95dbb77332ecab) )
 	ROM_LOAD32_BYTE( "mpr-12419.100", 0x100002, 0x20000, CRC(ce4568cb) SHA1(1ed66e74ce94d41593b498827d9cc243f775d4ba) )
 	ROM_LOAD32_BYTE( "mpr-12420.104", 0x100003, 0x20000, CRC(679442eb) SHA1(f88ef0219497f955d8db6783f3636dad52928f46) )
-	ROM_LOAD32_BYTE( "epr-12609.93",  0x180000, 0x20000, CRC(a867812f) SHA1(f8950bf794b6c2ec767ffff837d28917b636dbe7) ) //
-	ROM_LOAD32_BYTE( "epr-12610.97",  0x180001, 0x20000, CRC(53b99417) SHA1(ab72d35c88695c777d24c5557e5d3ea2d446e51b) ) //
-	ROM_LOAD32_BYTE( "epr-12611.101", 0x180002, 0x20000, CRC(bd5c6ab0) SHA1(7632dc4daa8eabe74769369856a8ba451e5bd420) ) // these differ from japan set
-	ROM_LOAD32_BYTE( "epr-12612.105", 0x180003, 0x20000, CRC(ac86e890) SHA1(7720c1c8df6de5de50254e97772c15161b796031) ) //
+	ROM_LOAD32_BYTE( "epr-12609.93",  0x180000, 0x20000, CRC(a867812f) SHA1(f8950bf794b6c2ec767ffff837d28917b636dbe7) )
+	ROM_LOAD32_BYTE( "epr-12610.97",  0x180001, 0x20000, CRC(53b99417) SHA1(ab72d35c88695c777d24c5557e5d3ea2d446e51b) )
+	ROM_LOAD32_BYTE( "epr-12611.101", 0x180002, 0x20000, CRC(bd5c6ab0) SHA1(7632dc4daa8eabe74769369856a8ba451e5bd420) ) /* these differ from japan set */
+	ROM_LOAD32_BYTE( "epr-12612.105", 0x180003, 0x20000, CRC(ac86e890) SHA1(7720c1c8df6de5de50254e97772c15161b796031) )
 
 	ROM_REGION( 0x10000, REGION_GFX3, ROMREGION_ERASE00 ) /* road gfx */
 	/* none?? */
@@ -2214,16 +2083,16 @@ ROM_START( smgpu2 )
 	ROM_LOAD( "epr-12505.8",     0x00000, 0x8000, CRC(5020788a) SHA1(ed6d1dfb8b6a62d17469e3d09a5b5b864c6b486c) )
 ROM_END
 
-/**************************************************************************************************************************
-    Super Monaco GP, Sega X-board
-    CPU: FD1094 (317-0125a)
-*/
+/*
+ * Super Monaco GP, Sega X-board
+ * CPU: FD1094 (317-0125a)
+ */
 /* very first US version with demo sound on by default */
 
-/**************************************************************************************************************************
-    Super Monaco GP, Sega X-board
-    CPU: FD1094 (317-0124a)
-*/
+/*
+ * Super Monaco GP, Sega X-board
+ * CPU: FD1094 (317-0124a)
+ */
 ROM_START( smgpj )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-12432b.58", 0x00000, 0x20000, CRC(c1a29db1) SHA1(0122d366899f98f7a60b0c9bddeece7995cebf83) )
@@ -2347,12 +2216,10 @@ ROM_START( smgpja )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    AB Cop, Sega X-board
-    CPU: FD1094 (317-0169b)
-*/
+/*
+ * AB Cop, Sega X-board
+ * CPU: FD1094 (317-0169b)
+ */
 ROM_START( abcop )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-13568b.ic58", 0x00000, 0x20000, CRC(f88db35b) SHA1(7d85c1194a2aa08427333d2ffc2a8d4f7e1beff0) )
@@ -2451,12 +2318,6 @@ ROM_START( abcopj )
 	ROM_LOAD( "opr-13561.ic13",    0x40000, 0x20000, CRC(80a7c02a) SHA1(7e8c1b9ba270d8657dbe90ed8be2e4b6463e5928) )
 ROM_END
 
-
-/*************************************************************************************************************
- *************************************************************************************************************
- *************************************************************************************************************
-    GP Rider, Sega X-board
-*/
 
 /* World Twin setup, CPU: FD1094 (317-0163) */
 ROM_START( gprider )
@@ -2760,24 +2621,12 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Generic driver initialization
- *
- *************************************/
-
 static DRIVER_INIT( generic_xboard )
 {
 	xboard_generic_init();
 }
 
 
-
-/*************************************
- *
- *  Game-specific driver inits
- *
- *************************************/
 
 static DRIVER_INIT( aburner2 )
 {
@@ -2834,12 +2683,6 @@ static DRIVER_INIT( gprider )
 
 
 
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
-
 GAME( 1987, aburner2, 0,        xboard,  aburner2, aburner2,       ROT0, "Sega", "After Burner II", 0 )
 GAME( 1987, aburner2g,aburner2, xboard,  aburner2, aburner2,       ROT0, "Sega", "After Burner II (German)", 0 )
 GAME( 1987, aburner,  0,        xboard,  aburner,  aburner2,       ROT0, "Sega", "After Burner", 0 )
@@ -2863,6 +2706,6 @@ GAME( 1990, abcopj,   abcop,    xboard,  abcop,    generic_xboard, ROT0, "Sega",
 GAME( 1990, gpriders, gprider,  xboard,  gprider,  gprider,        ROT0, "Sega", "GP Rider (World, FD1094 317-0163)", 0 )
 GAME( 1990, gpriderus,gprider,  xboard,  gprider,  gprider,        ROT0, "Sega", "GP Rider (US, FD1094 317-0162)", 0 )
 GAME( 1990, gpriderjs,gprider,  xboard,  gprider,  gprider,        ROT0, "Sega", "GP Rider (Japan, FD1094 317-0161)", 0 )
-GAME( 1990, gprider,  0,        xboard,  gprider,  gprider,        ROT0, "Sega", "GP Rider (World, FD1094 317-0163) (Twin setup)", 0 ) // only one board emulated
-GAME( 1990, gprideru, gprider,  xboard,  gprider,  gprider,        ROT0, "Sega", "GP Rider (US, FD1094 317-0162) (Twin setup)", 0 ) // only one board emulated
-GAME( 1990, gpriderj, gprider,  xboard,  gprider,  gprider,        ROT0, "Sega", "GP Rider (Japan, FD1094 317-0161) (Twin setup)", 0 ) // only one board emulated
+GAME( 1990, gprider,  0,        xboard,  gprider,  gprider,        ROT0, "Sega", "GP Rider (World, FD1094 317-0163) (Twin setup)", 0 ) /* only one board emulated */
+GAME( 1990, gprideru, gprider,  xboard,  gprider,  gprider,        ROT0, "Sega", "GP Rider (US, FD1094 317-0162) (Twin setup)", 0 ) /* only one board emulated */
+GAME( 1990, gpriderj, gprider,  xboard,  gprider,  gprider,        ROT0, "Sega", "GP Rider (Japan, FD1094 317-0161) (Twin setup)", 0 ) /* only one board emulated */

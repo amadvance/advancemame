@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Stefan Jokisch
-/***************************************************************************
-
-    Taito Field Goal video emulation
-
-***************************************************************************/
+/*
+ * Taito Field Goal video emulation
+ */
 
 #include "driver.h"
 

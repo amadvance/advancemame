@@ -384,8 +384,10 @@ static int intv_load_rom_file(mess_image *image, mame_file *romfile, int require
 
 DEVICE_INIT( intv_cart )
 {
-	/* First, initialize these as empty so that the intellivision
-	 * will think that the playcable and keyboard are not attached */
+	/*
+	 * First, initialize these as empty so that the intellivision
+	 * will think that the playcable and keyboard are not attached
+	 */
 	UINT8 *memory = memory_region(REGION_CPU1);
 
 	/* assume playcable is absent */
@@ -400,8 +402,10 @@ DEVICE_INIT( intv_cart )
 
 DEVICE_LOAD( intv_cart )
 {
-	/* First, initialize these as empty so that the intellivision
-	 * will think that the playcable and keyboard are not attached */
+	/*
+	 * First, initialize these as empty so that the intellivision
+	 * will think that the playcable and keyboard are not attached
+	 */
 	UINT8 *memory = memory_region(REGION_CPU1);
 
 	/* assume playcable is absent */
@@ -419,7 +423,9 @@ DRIVER_INIT( intv )
 {
 }
 
-/* Set Reset and INTR/INTRM Vector */
+/**
+ * Set Reset and INTR/INTRM Vector
+ */
 MACHINE_RESET( intv )
 {
 	cpunum_set_input_line_vector(0, CP1610_RESET, 0x1000);
@@ -489,8 +495,9 @@ static UINT8 controller_table[] =
 	return 0xff;
 }
 
-/* Intellivision console + keyboard component */
-
+/**
+ * Intellivision console + keyboard component
+ */
 void init_intvkbd(void)
 {
 }
@@ -500,8 +507,10 @@ DEVICE_LOAD( intvkbd_cart )
 	int id = image_index_in_device(image);
 	if (id == 0) /* Legacy cartridge slot */
 	{
-		/* First, initialize these as empty so that the intellivision
-		 * will think that the playcable is not attached */
+		/*
+		 * First, initialize these as empty so that the intellivision
+		 * will think that the playcable is not attached
+		 */
 		UINT8 *memory = memory_region(REGION_CPU1);
 
 		/* assume playcable is absent */

@@ -1,20 +1,20 @@
 // license:BSD-3-Clause
 // copyright-holders:Raphael Nabet
 /*
-	mm58274c emulation
-
-	Reference:
-	* National Semiconductor MM58274C Microprocessor Compatible Real Time Clock
-		<http://www.national.com/ds/MM/MM58274C.pdf>
-
-	Todo:
-	* Clock initialization will only work with the BwG: we need to provide
-	  a way to customize it.
-	* Save the config to NVRAM?
-	* Support interrupt pin output
-
-	Raphael Nabet, 2002
-*/
+ * mm58274c emulation
+ *
+ * Reference:
+ * * National Semiconductor MM58274C Microprocessor Compatible Real Time Clock
+ *     <http://www.national.com/ds/MM/MM58274C.pdf>
+ *
+ * Todo:
+ * * Clock initialization will only work with the BwG: we need to provide
+ *   a way to customize it.
+ * * Save the config to NVRAM?
+ * * Support interrupt pin output
+ *
+ * Raphael Nabet, 2002
+ */
 
 #include <time.h>
 #include "mm58274c.h"
@@ -326,18 +326,18 @@ void mm58274c_w(int which, int offset, int data)
 }
 
 
-/*
-	Set RTC interrupt flag
-*/
+/**
+ * Set RTC interrupt flag
+ */
 static void rtc_interrupt_callback(int which)
 {
 	rtc[which].status |= st_if;
 }
 
 
-/*
-	Increment RTC clock (timed interrupt every 1/10s)
-*/
+/**
+ * Increment RTC clock (timed interrupt every 1/10s)
+ */
 static void increment_rtc(int which)
 {
 	if (! (rtc[which].control & ctl_clkstop))

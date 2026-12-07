@@ -1,12 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood,Stephane Humbert
-/*******************************************************************************
- WWF Superstars (C) 1989 Technos Japan  (vidhrdw/wwfsstar.c)
-********************************************************************************
- driver by David Haywood
-
- see (drivers/wwfsstar.c) for more notes
-*******************************************************************************/
+/*
+ * WWF Superstars (C) 1989 Technos Japan  (vidhrdw/wwfsstar.c)
+ * driver by David Haywood
+ *
+ * see (drivers/wwfsstar.c) for more notes
+ */
 
 #include "driver.h"
 
@@ -14,12 +13,10 @@ UINT16 *wwfsstar_fg0_videoram, *wwfsstar_bg0_videoram;
 extern int wwfsstar_scrollx, wwfsstar_scrolly;
 static tilemap *fg0_tilemap, *bg0_tilemap;
 
-/*******************************************************************************
- Write Handlers
-********************************************************************************
- for writes to Video Ram
-*******************************************************************************/
-
+/**
+ * Write Handlers
+ * for writes to Video Ram
+ */
 WRITE16_HANDLER( wwfsstar_fg0_videoram_w )
 {
 	int oldword = wwfsstar_fg0_videoram[offset];
@@ -36,26 +33,24 @@ WRITE16_HANDLER( wwfsstar_bg0_videoram_w )
 		tilemap_mark_tile_dirty(bg0_tilemap,offset/2);
 }
 
-/*******************************************************************************
- Tilemap Related Functions
-*******************************************************************************/
-
 static void get_fg0_tile_info(int tile_index)
 {
-	/*- FG0 RAM Format -**
-
-      0x1000 sized region (4096 bytes)
-
-      32x32 tilemap, 4 bytes per tile
-
-      ---- ----  CCCC TTTT  ---- ----  TTTT TTTT
-
-      C = Colour Bank (0-15)
-      T = Tile Number (0 - 4095)
-
-      other bits unknown / unused
-
-    **- End of Comments -*/
+	/*
+	 * - FG0 RAM Format -**
+	 *
+	 *   0x1000 sized region (4096 bytes)
+	 *
+	 *   32x32 tilemap, 4 bytes per tile
+	 *
+	 *   ---- ----  CCCC TTTT  ---- ----  TTTT TTTT
+	 *
+	 *   C = Colour Bank (0-15)
+	 *   T = Tile Number (0 - 4095)
+	 *
+	 *   other bits unknown / unused
+	 *
+	 * **- End of Comments -
+	 */
 
 	UINT16 *tilebase;
 	int tileno;
@@ -77,21 +72,23 @@ static UINT32 bg0_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 
 static void get_bg0_tile_info(int tile_index)
 {
-	/*- BG0 RAM Format -**
-
-      0x1000 sized region (4096 bytes)
-
-      32x32 tilemap, 4 bytes per tile
-
-      ---- ----  FCCC TTTT  ---- ----  TTTT TTTT
-
-      C = Colour Bank (0-7)
-      T = Tile Number (0 - 4095)
-      F = FlipX
-
-      other bits unknown / unused
-
-    **- End of Comments -*/
+	/*
+	 * - BG0 RAM Format -**
+	 *
+	 *   0x1000 sized region (4096 bytes)
+	 *
+	 *   32x32 tilemap, 4 bytes per tile
+	 *
+	 *   ---- ----  FCCC TTTT  ---- ----  TTTT TTTT
+	 *
+	 *   C = Colour Bank (0-7)
+	 *   T = Tile Number (0 - 4095)
+	 *   F = FlipX
+	 *
+	 *   other bits unknown / unused
+	 *
+	 * **- End of Comments -
+	 */
 
 	UINT16 *tilebase;
 	int tileno, colbank, flipx;
@@ -106,34 +103,34 @@ static void get_bg0_tile_info(int tile_index)
 			flipx ? TILE_FLIPX : 0);
 }
 
-/*******************************************************************************
- Sprite Related Functions
-********************************************************************************
- sprite colour marking could probably be improved..
-*******************************************************************************/
-
+/**
+ * Sprite Related Functions
+ * sprite colour marking could probably be improved..
+ */
 static void wwfsstar_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect )
 {
-	/*- SPR RAM Format -**
-
-      0x3FF sized region (1024 bytes)
-
-      10 bytes per sprite
-
-      ---- ---- yyyy yyyy ---- ---- CCCC XYLE ---- ---- fFNN NNNN ---- ---- nnnn nnnn ---- ---- xxxx xxxx
-
-      Yy = sprite Y Position
-      Xx = sprite X Position
-      C  = colour bank
-      f  = flip Y
-      F  = flip X
-      L  = chain sprite (32x16)
-      E  = sprite enable
-      Nn = Sprite Number
-
-      other bits unused
-
-    **- End of Comments -*/
+	/*
+	 * - SPR RAM Format -**
+	 *
+	 *   0x3FF sized region (1024 bytes)
+	 *
+	 *   10 bytes per sprite
+	 *
+	 *   ---- ---- yyyy yyyy ---- ---- CCCC XYLE ---- ---- fFNN NNNN ---- ---- nnnn nnnn ---- ---- xxxx xxxx
+	 *
+	 *   Yy = sprite Y Position
+	 *   Xx = sprite X Position
+	 *   C  = colour bank
+	 *   f  = flip Y
+	 *   F  = flip X
+	 *   L  = chain sprite (32x16)
+	 *   E  = sprite enable
+	 *   Nn = Sprite Number
+	 *
+	 *   other bits unused
+	 *
+	 * **- End of Comments -
+	 */
 
 	const gfx_element *gfx = Machine->gfx[1];
 	UINT16 *source = spriteram16;
@@ -199,16 +196,13 @@ static void wwfsstar_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect
 	}
 }
 
-/*******************************************************************************
- Video Start and Refresh Functions
-********************************************************************************
- Drawing Order is simple
- BG0 - Back
- SPR - Middle
- FG0 - Front
-*******************************************************************************/
-
-
+/**
+ * Video Start and Refresh Functions
+ * Drawing Order is simple
+ * BG0 - Back
+ * SPR - Middle
+ * FG0 - Front
+ */
 VIDEO_START( wwfsstar )
 {
 	fg0_tilemap = tilemap_create(get_fg0_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT, 8, 8,32,32);

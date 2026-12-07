@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Sebastien Monassa
-/*************************************************************************
-
-    Atari Video Pinball video emulation
-
-*************************************************************************/
+/*
+ * Atari Video Pinball video emulation
+ */
 
 #include "driver.h"
 #include "includes/videopin.h"

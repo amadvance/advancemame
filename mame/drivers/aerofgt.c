@@ -1,53 +1,49 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Various Video System Co. games using the C7-01 GGA, VS8803, VS8904, VS8905
-video chips.
-C7-01 GGA is used in a lot of games, some of them without sprites. So it
-either controls tilemaps, or the video signal, or both.
-I think 8904/8905 handle sprites, don't know about 8803.
-tail2nos doesn't have the 8904/8905, and indeed it has a different sprite
-system.
-
-Driver by Nicola Salmoria
-
-
-Notes:
-- Sprite zoom is probably not 100% accurate.
-  In pspikes, the zooming text during attract mode is horrible.
-
-pspikes/turbofrc/aerofgtb write to two addresses which look like control
-registers for a video generator. Maybe they control the display size/position.
-aerofgt is different, it writes to consecutive memory addresses and the values
-it writes don't seem to be related to these ones.
-
-                  00 01 02 03 04 05  08 09 0a 0b 0c 0d
-                  ------------------------------------
-pspikes  352x240? 57 63 69 71 1f 00  77 79 7b 7f 1f 00
-karatblz 352x240  57 63 69 71 1f 00  77 79 7b 7f 1f 00
-turbofrc 352x240  57 63 69 71 1f 00  77 79 7b 7f 1f 00
-spinlbrk 352x240  57 68 6f 75 ff 01  77 78 7b 7f ff 00
-aerofgtb 320x224  4f 5d 63 71 1f 00  6f 70 72 7c 1f 02
-tail2nos 320x240  4f 5e 64 71 1f 09  7a 7c 7e 7f 1f 02
-f1gp     320x240  4f 5e 64 71 1f 09  7a 7c 7e 7f 1f 02
-welltris 352x240  57 63 69 71 1f 00  7a 7b 7e 7f 1f 00
-
-games with 8x4 tiles:
-
-pipedrm  352x240  57 63 69 71 1f 00  7a 7b 7e 7f 1f 00 * register 0b also briefly toggled to ff
-hatris   352x240  57 63 69 71 1f 00  7a 7b 7e 7f 1f 00 * register 0b also briefly toggled to ff
-idolmj   352x240  57 63 69 71 1f 00  7a 7b 7e 7f 1f 00
-mjnatsu  352x240  57 63 69 71 1f 00  7a 7b 7e 7f 1f 00 * register 0b also briefly toggled to ff
-mfunclub 352x240  57 63 69 71 1f 00  7a 7b 7e 7f 1f 00 * register 0b also briefly toggled to ff
-daiyogen 352x240  57 63 69 71 1f 00  7a 7b 7e 7f 1f 00 * register 0b also briefly toggled to ff
-nmsengen 352x240  57 63 69 71 1f 00  7a 7b 7e 7f 1f 00 * register 0b also briefly toggled to ff
-fromance 352x240  57 63 69 71 1f 00  7a 7b 7e 7f 1f 00 * register 0b also briefly toggled to ff
-
-register 00 could be screen width / 4 (hblank start?)
-register 08 could be screen height / 2 (vblank start?)
-
-***************************************************************************/
+/*
+ * Various Video System Co. games using the C7-01 GGA, VS8803, VS8904, VS8905
+ * video chips.
+ * C7-01 GGA is used in a lot of games, some of them without sprites. So it
+ * either controls tilemaps, or the video signal, or both.
+ * I think 8904/8905 handle sprites, don't know about 8803.
+ * tail2nos doesn't have the 8904/8905, and indeed it has a different sprite
+ * system.
+ *
+ * Driver by Nicola Salmoria
+ *
+ * Notes:
+ * - Sprite zoom is probably not 100% accurate.
+ *   In pspikes, the zooming text during attract mode is horrible.
+ *
+ * pspikes/turbofrc/aerofgtb write to two addresses which look like control
+ * registers for a video generator. Maybe they control the display size/position.
+ * aerofgt is different, it writes to consecutive memory addresses and the values
+ * it writes don't seem to be related to these ones.
+ *
+ *                   00 01 02 03 04 05  08 09 0a 0b 0c 0d
+ * pspikes  352x240? 57 63 69 71 1f 00  77 79 7b 7f 1f 00
+ * karatblz 352x240  57 63 69 71 1f 00  77 79 7b 7f 1f 00
+ * turbofrc 352x240  57 63 69 71 1f 00  77 79 7b 7f 1f 00
+ * spinlbrk 352x240  57 68 6f 75 ff 01  77 78 7b 7f ff 00
+ * aerofgtb 320x224  4f 5d 63 71 1f 00  6f 70 72 7c 1f 02
+ * tail2nos 320x240  4f 5e 64 71 1f 09  7a 7c 7e 7f 1f 02
+ * f1gp     320x240  4f 5e 64 71 1f 09  7a 7c 7e 7f 1f 02
+ * welltris 352x240  57 63 69 71 1f 00  7a 7b 7e 7f 1f 00
+ *
+ * games with 8x4 tiles:
+ *
+ * pipedrm  352x240  57 63 69 71 1f 00  7a 7b 7e 7f 1f 00 * register 0b also briefly toggled to ff
+ * hatris   352x240  57 63 69 71 1f 00  7a 7b 7e 7f 1f 00 * register 0b also briefly toggled to ff
+ * idolmj   352x240  57 63 69 71 1f 00  7a 7b 7e 7f 1f 00
+ * mjnatsu  352x240  57 63 69 71 1f 00  7a 7b 7e 7f 1f 00 * register 0b also briefly toggled to ff
+ * mfunclub 352x240  57 63 69 71 1f 00  7a 7b 7e 7f 1f 00 * register 0b also briefly toggled to ff
+ * daiyogen 352x240  57 63 69 71 1f 00  7a 7b 7e 7f 1f 00 * register 0b also briefly toggled to ff
+ * nmsengen 352x240  57 63 69 71 1f 00  7a 7b 7e 7f 1f 00 * register 0b also briefly toggled to ff
+ * fromance 352x240  57 63 69 71 1f 00  7a 7b 7e 7f 1f 00 * register 0b also briefly toggled to ff
+ *
+ * register 00 could be screen width / 4 (hblank start?)
+ * register 08 could be screen height / 2 (vblank start?)
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -384,7 +380,7 @@ static ADDRESS_MAP_START( aerfboot_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x0e0000, 0x0e3fff) AM_RAM AM_BASE(&aerofgt_spriteram1) AM_SIZE(&aerofgt_spriteram1_size)
 	AM_RANGE(0x0e4000, 0x0e7fff) AM_RAM AM_BASE(&aerofgt_spriteram2) AM_SIZE(&aerofgt_spriteram2_size)
 	AM_RANGE(0x0f8000, 0x0fbfff) AM_RAM	/* work RAM */
-	AM_RANGE(0x0fc000, 0x0fc7ff) AM_RAM //AM_BASE(&aerofgt_spriteram3) AM_SIZE(&aerofgt_spriteram3_size)
+	AM_RANGE(0x0fc000, 0x0fc7ff) AM_RAM /* AM_BASE(&aerofgt_spriteram3) AM_SIZE(&aerofgt_spriteram3_size) */
 	AM_RANGE(0x0fd000, 0x0fd7ff) AM_RAM AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16)
 	AM_RANGE(0x0fe000, 0x0fe001) AM_READ(input_port_0_word_r)
 	AM_RANGE(0x0fe002, 0x0fe003) AM_READ(input_port_1_word_r)
@@ -766,10 +762,12 @@ INPUT_PORTS_START( karatblz )
 	PORT_DIPSETTING(      0x0040, "3 Players" )		/* 1 Unit / 3 Players */
 	PORT_DIPSETTING(      0x0020, "4 Players" )		/* 1 Unit / 4 Players */
 	PORT_DIPSETTING(      0x0000, "4 Players (Team)" )	/* 2 Units / 4 Players */
-	/*  With 4 player (Team) selected and Same Coin Slot:
-        Coin A & B credit together for use by _only_ player 1 or player 2
-        Coin C & D credit together for use by _only_ player 3 or player 4
-        Otherwise with Individual selected, everyone is seperate  */
+	/*
+	 * With 4 player (Team) selected and Same Coin Slot:
+	 * Coin A & B credit together for use by _only_ player 1 or player 2
+	 * Coin C & D credit together for use by _only_ player 3 or player 4
+	 * Otherwise with Individual selected, everyone is seperate
+	 */
 	PORT_DIPNAME( 0x0080, 0x0080, "Coin Slot" )
 	PORT_DIPSETTING(      0x0080, "Same" )
 	PORT_DIPSETTING(      0x0000, "Individual" )
@@ -842,13 +840,14 @@ INPUT_PORTS_START( spinlbrk )
 	PORT_DIPSETTING(      0x0002, "1-1-1-1-1C 1-1-1-1-2 HPs" )
 	PORT_DIPSETTING(      0x0001, "1-1-1-1C 1-1-1-2 HPs" )
 	PORT_DIPSETTING(      0x0000, "1-1C 1-2 HPs" )
-/* The last 5 Coin/Credit selections are cycles:
-    Example: 0x0004 = 2-1-1C 1-1-1 HPs:
-    2 Credits for the 1st Health Pack, 1 Credit for the 2nd Health Pack, 1 Credit
-    for the 3rd Health Pack... Then back to 2 Credits agian for 1 HP, then 1 credit
-    and 1 credit.... on and on.  With all Coin/Credit dips set to on, it's 1 Health
-    Pack for odd credits, 2 Health Packs for even credits :p
-    */
+/*
+ * The last 5 Coin/Credit selections are cycles:
+ *  Example: 0x0004 = 2-1-1C 1-1-1 HPs:
+ *  2 Credits for the 1st Health Pack, 1 Credit for the 2nd Health Pack, 1 Credit
+ *  for the 3rd Health Pack... Then back to 2 Credits agian for 1 HP, then 1 credit
+ *  and 1 credit.... on and on.  With all Coin/Credit dips set to on, it's 1 Health
+ *  Pack for odd credits, 2 Health Packs for even credits :p
+ */
 	PORT_DIPNAME( 0x00f0, 0x00f0, DEF_STR( Coin_B ) )
 	PORT_DIPSETTING(      0x00f0, "1 Credit 1 Health Pack" )
 	PORT_DIPSETTING(      0x00e0, "1 Credit 2 Health Packs" )
@@ -934,7 +933,7 @@ INPUT_PORTS_START( turbofrc )
 	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
 	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )//START1 )
+	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* START1 ) */
 
 	PORT_START_TAG("DSW")
 	PORT_DIPNAME( 0x0007, 0x0007, DEF_STR( Coinage ) ) /* Coins 1, 2 & 3 */
@@ -1747,12 +1746,6 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( pspikes )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )	/* 68000 code */
 	ROM_LOAD16_WORD_SWAP( "pspikes2.bin", 0x00000, 0x40000, CRC(ec0c070e) SHA1(4ddcc184e835a2f9d15f01aaa03734fd75fe797e) )
@@ -1870,7 +1863,7 @@ ROM_START( spinlbrk )
 	ROM_REGION( 0x200000, REGION_GFX2, ROMREGION_DISPOSE )
 	ROM_LOAD( "ic17",         0x000000, 0x80000, CRC(a63d5a55) SHA1(a942651a206a2abe4f60f0717e1d5d8e89b993d4) )
 	ROM_LOAD( "ic11",         0x080000, 0x80000, CRC(7dcc913d) SHA1(527bae5020581d1ac322ea25c8e0994d54bbc051) )
-	ROM_LOAD( "ic16",         0x100000, 0x80000, CRC(0d84af7f) SHA1(07356ee61c84c4c4ccb49c8dfe8c468990580041) )	//FIRST AND SECOND HALF IDENTICAL
+	ROM_LOAD( "ic16",         0x100000, 0x80000, CRC(0d84af7f) SHA1(07356ee61c84c4c4ccb49c8dfe8c468990580041) )	/* FIRST AND SECOND HALF IDENTICAL */
 
 	ROM_REGION( 0x100000, REGION_GFX3, ROMREGION_DISPOSE )
 	ROM_LOAD( "ic12",         0x000000, 0x80000, CRC(d63fac4e) SHA1(bb96d2e41334d136b9208dbe7e88a45e3bbc6542) )
@@ -1891,7 +1884,7 @@ ROM_START( spinlbrk )
 
 	ROM_REGION( 0x100000, REGION_SOUND2, 0 ) /* sound samples */
 	ROM_LOAD( "ic166",        0x000000, 0x80000, CRC(6e0d063a) SHA1(313983e69f9625814de033fef7f6e9564694117a) )
-	ROM_LOAD( "ic163",        0x080000, 0x80000, CRC(e6621dfb) SHA1(85ee77c4720b7eb20ecf293c16b3105c8dcb1114) )	//FIRST AND SECOND HALF IDENTICAL
+	ROM_LOAD( "ic163",        0x080000, 0x80000, CRC(e6621dfb) SHA1(85ee77c4720b7eb20ecf293c16b3105c8dcb1114) )	/* FIRST AND SECOND HALF IDENTICAL */
 ROM_END
 
 ROM_START( spinlbru )
@@ -1912,7 +1905,7 @@ ROM_START( spinlbru )
 	ROM_REGION( 0x200000, REGION_GFX2, ROMREGION_DISPOSE )
 	ROM_LOAD( "ic17",         0x000000, 0x80000, CRC(a63d5a55) SHA1(a942651a206a2abe4f60f0717e1d5d8e89b993d4) )
 	ROM_LOAD( "ic11",         0x080000, 0x80000, CRC(7dcc913d) SHA1(527bae5020581d1ac322ea25c8e0994d54bbc051) )
-	ROM_LOAD( "ic16",         0x100000, 0x80000, CRC(0d84af7f) SHA1(07356ee61c84c4c4ccb49c8dfe8c468990580041) )	//FIRST AND SECOND HALF IDENTICAL
+	ROM_LOAD( "ic16",         0x100000, 0x80000, CRC(0d84af7f) SHA1(07356ee61c84c4c4ccb49c8dfe8c468990580041) )	/* FIRST AND SECOND HALF IDENTICAL */
 
 	ROM_REGION( 0x100000, REGION_GFX3, ROMREGION_DISPOSE )
 	ROM_LOAD( "ic12",         0x000000, 0x80000, CRC(d63fac4e) SHA1(bb96d2e41334d136b9208dbe7e88a45e3bbc6542) )
@@ -1933,7 +1926,7 @@ ROM_START( spinlbru )
 
 	ROM_REGION( 0x100000, REGION_SOUND2, 0 ) /* sound samples */
 	ROM_LOAD( "ic166",        0x000000, 0x80000, CRC(6e0d063a) SHA1(313983e69f9625814de033fef7f6e9564694117a) )
-	ROM_LOAD( "ic163",        0x080000, 0x80000, CRC(e6621dfb) SHA1(85ee77c4720b7eb20ecf293c16b3105c8dcb1114) )	//FIRST AND SECOND HALF IDENTICAL
+	ROM_LOAD( "ic163",        0x080000, 0x80000, CRC(e6621dfb) SHA1(85ee77c4720b7eb20ecf293c16b3105c8dcb1114) )	/* FIRST AND SECOND HALF IDENTICAL */
 ROM_END
 
 ROM_START( spinlbrj )
@@ -1954,7 +1947,7 @@ ROM_START( spinlbrj )
 	ROM_REGION( 0x200000, REGION_GFX2, ROMREGION_DISPOSE )
 	ROM_LOAD( "ic17",         0x000000, 0x80000, CRC(a63d5a55) SHA1(a942651a206a2abe4f60f0717e1d5d8e89b993d4) )
 	ROM_LOAD( "ic11",         0x080000, 0x80000, CRC(7dcc913d) SHA1(527bae5020581d1ac322ea25c8e0994d54bbc051) )
-	ROM_LOAD( "ic16",         0x100000, 0x80000, CRC(0d84af7f) SHA1(07356ee61c84c4c4ccb49c8dfe8c468990580041) )	//FIRST AND SECOND HALF IDENTICAL
+	ROM_LOAD( "ic16",         0x100000, 0x80000, CRC(0d84af7f) SHA1(07356ee61c84c4c4ccb49c8dfe8c468990580041) )	/* FIRST AND SECOND HALF IDENTICAL */
 
 	ROM_REGION( 0x100000, REGION_GFX3, ROMREGION_DISPOSE )
 	ROM_LOAD( "ic12",         0x000000, 0x80000, CRC(d63fac4e) SHA1(bb96d2e41334d136b9208dbe7e88a45e3bbc6542) )
@@ -1975,7 +1968,7 @@ ROM_START( spinlbrj )
 
 	ROM_REGION( 0x100000, REGION_SOUND2, 0 ) /* sound samples */
 	ROM_LOAD( "ic166",        0x000000, 0x80000, CRC(6e0d063a) SHA1(313983e69f9625814de033fef7f6e9564694117a) )
-	ROM_LOAD( "ic163",        0x080000, 0x80000, CRC(e6621dfb) SHA1(85ee77c4720b7eb20ecf293c16b3105c8dcb1114) )	//FIRST AND SECOND HALF IDENTICAL
+	ROM_LOAD( "ic163",        0x080000, 0x80000, CRC(e6621dfb) SHA1(85ee77c4720b7eb20ecf293c16b3105c8dcb1114) )	/* FIRST AND SECOND HALF IDENTICAL */
 ROM_END
 
 ROM_START( karatblz )
@@ -2201,7 +2194,7 @@ ROM_START( sonicwi )
 	ROM_LOAD16_BYTE( "1.111",        0x00001, 0x40000, CRC(a3d09f94) SHA1(a1064d659488878f5303edc2b8636312ab632a83) )
 
 	ROM_REGION( 0x30000, REGION_CPU2, 0 )	/* 64k for the audio CPU + banks */
-	ROM_LOAD( "2.153",        0x00000, 0x20000, CRC(a1ef64ec) SHA1(fa3e434738bf4e742ad68882c1e914100ce0f761) )	// 3.156
+	ROM_LOAD( "2.153",        0x00000, 0x20000, CRC(a1ef64ec) SHA1(fa3e434738bf4e742ad68882c1e914100ce0f761) )	/* 3.156 */
 	ROM_RELOAD(               0x10000, 0x20000 )
 
 	/* gfx ROMs were missing in this set, I'm using the aerofgtb ones */

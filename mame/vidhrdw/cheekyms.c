@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Lee Taylor, Chris Moore
-/* Universal Cheeky Mouse video hardware */
+/*
+ * Universal Cheeky Mouse video hardware
+ */
 
 #include "driver.h"
 #include "sound/dac.h"

@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Atari G1 hardware
-
-*************************************************************************/
-
-/*----------- defined in vidhrdw/atarig1.c -----------*/
+/*
+ * Atari G1 hardware
+ */
 
 WRITE16_HANDLER( atarig1_mo_control_w );
 

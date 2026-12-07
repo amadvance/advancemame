@@ -1,24 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert, R. Belmont
-/*********************************************************************
-
-	ap2_dsk.h
-
-	Apple II disk images
-
-*********************************************************************/
+/*
+ * Apple II disk images
+ */
 
 #ifndef AP2_DISK_H
 #define AP2_DISK_H
 
 #include "formats/flopimg.h"
 
-
-/***************************************************************************
-
-	Constants
-
-***************************************************************************/
 
 #define APPLE2_NIBBLE_SIZE			416
 #define APPLE2_SMALL_NIBBLE_SIZE	374
@@ -27,8 +17,6 @@
 #define APPLE2_SECTOR_SIZE			256
 
 
-
-/**************************************************************************/
 
 FLOPPY_OPTIONS_EXTERN(apple2);
 

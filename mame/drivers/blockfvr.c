@@ -1,15 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:smf
 /*
-Block Fever (Nintendo, 1978)
-
-CPU Board TBF-CPU
-
-  NEC D8085AC CPU, 6.144 MHz crystal
-  4 x 1k EPROM program ROMs (A1-D1)
-  NEC M3624 4096 bit PROM character generator (MR005/MR006/unpopulated)
-  National Semiconductor ADC0800PN paddle ADC
-*/
+ * Block Fever (Nintendo, 1978)
+ *
+ * CPU Board TBF-CPU
+ *
+ *   NEC D8085AC CPU, 6.144 MHz crystal
+ *   4 x 1k EPROM program ROMs (A1-D1)
+ *   NEC M3624 4096 bit PROM character generator (MR005/MR006/unpopulated)
+ *   National Semiconductor ADC0800PN paddle ADC
+ */
 
 #include "driver.h"
 #include "sound/custom.h"
@@ -17,12 +17,6 @@ CPU Board TBF-CPU
 
 static UINT8 ball_x, ball_y;
 static tilemap *bg_tilemap;
-
-/*************************************
- *
- *  Sound
- *
- *************************************/
 
 #define SOUND_RATE 44100
 
@@ -72,12 +66,6 @@ static const struct CustomSound_interface beep_interface =
 	beep_start, 0, beep_reset, 0
 };
 
-/*************************************
- *
- *  Video
- *
- *************************************/
-
 static void get_tile_info(int tile_index)
 {
 	SET_TILE_INFO(0, videoram[tile_index] & 0x7f, 0, 0);
@@ -114,12 +102,6 @@ static PALETTE_INIT( blockfvr )
 	colortable[0] = 0;
 	colortable[1] = 1;
 }
-
-/*************************************
- *
- *  Memory handlers
- *
- *************************************/
 
 static WRITE8_HANDLER( blockfvr_videoram_w )
 {

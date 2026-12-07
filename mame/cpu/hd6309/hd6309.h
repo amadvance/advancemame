@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-    hd6309.h
-
-    Portable 6309 emulator
-
-*********************************************************************/
+/*
+ * Portable 6309 emulator
+ */
 
 #ifndef _HD6309_H
 #define _HD6309_H

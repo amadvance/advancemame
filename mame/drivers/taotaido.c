@@ -1,67 +1,62 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/***************************************************************************
+/*
+ *   Tao Taido             (c) 1993 Video System
+ *
+ *     driver by David Haywood - Dip Switches and Inputs by Stephane Humbert
+ *     based on other Video System drivers
+ *
+ * Stephh's notes (based on the games M68000 code and some tests) :
+ *
+ * 0) all games
+ *
+ *   - Don't trust the test mode ! It shows inputs for 4 players as well as
+ *     3 buttons for each player, while the game is a 2 players game with only
+ *     2 buttons (punch and kick) for each player.
+ *     IMO, it's a leftover from a previous game.
+ *     If you want to test all inputs, turn TAOTAIDO_SHOW_ALL_INPUTS to 1.
+ *
+ *   - The "Buy-In" features allows a player to recover some energy and reset timer
+ *     by pressing his "Start" button (provided he has at least one credit).
+ *
+ *   - 'taotaido' allows to play a 2 players game with a single credit while
+ *     this isn't possible with 'taotaida'.
+ *     Now, telling which version is the newest one is another story ;)
+ *
+ *   - 'taotaido' seems to show you how to do the special moves, 'taotaida' doesn't
+ *     and they don't seem to work in the same way (unless this is a bug)
+ *
+ *   - Coin buttons act differently depending on the "Coin Slot" Dip Switch :
+ *
+ *       * "Coin Slot" Dip Switch set to "Same" :
+ *
+ *           . COIN1 : adds coin(s)/credit(s) depending on "Coinage" Dip Switch
+ *           . COIN2 : adds 1 credit
+ *           . SERVICE1 : adds coin(s)/credit(s) depending on "Coinage" Dip Switch
+ *
+ *       * "Coin Slot" Dip Switch set to "Individual" :
+ *
+ *           . COIN1 : adds coin(s)/credit(s) for player 1 depending on "Coinage" Dip Switch
+ *           . COIN2 : adds coin(s)/credit(s) for player 2 depending on "Coinage" Dip Switch
+ *           . SERVICE1 : adds 1 credit for player 1
+ */
 
-  Tao Taido             (c) 1993 Video System
-
-
-    driver by David Haywood - Dip Switches and Inputs by Stephane Humbert
-    based on other Video System drivers
-
-Stephh's notes (based on the games M68000 code and some tests) :
-
-0) all games
-
-  - Don't trust the test mode ! It shows inputs for 4 players as well as
-    3 buttons for each player, while the game is a 2 players game with only
-    2 buttons (punch and kick) for each player.
-    IMO, it's a leftover from a previous game.
-    If you want to test all inputs, turn TAOTAIDO_SHOW_ALL_INPUTS to 1.
-
-  - The "Buy-In" features allows a player to recover some energy and reset timer
-    by pressing his "Start" button (provided he has at least one credit).
-
-  - 'taotaido' allows to play a 2 players game with a single credit while
-    this isn't possible with 'taotaida'.
-    Now, telling which version is the newest one is another story ;)
-
-  - 'taotaido' seems to show you how to do the special moves, 'taotaida' doesn't
-    and they don't seem to work in the same way (unless this is a bug)
-
-  - Coin buttons act differently depending on the "Coin Slot" Dip Switch :
-
-      * "Coin Slot" Dip Switch set to "Same" :
-
-          . COIN1 : adds coin(s)/credit(s) depending on "Coinage" Dip Switch
-          . COIN2 : adds 1 credit
-          . SERVICE1 : adds coin(s)/credit(s) depending on "Coinage" Dip Switch
-
-      * "Coin Slot" Dip Switch set to "Individual" :
-
-          . COIN1 : adds coin(s)/credit(s) for player 1 depending on "Coinage" Dip Switch
-          . COIN2 : adds coin(s)/credit(s) for player 2 depending on "Coinage" Dip Switch
-          . SERVICE1 : adds 1 credit for player 1
-
-***************************************************************************/
-
-/* Tao Taido
-(c)1993 Video System
-
-CPU:    68000-16
-Sound:  Z80-B
-        YM2610
-OSC:    14.31818MHz
-        20.0000MHz
-        32.0000MHz
-Chips:  VS9108
-        VS920B
-        VS9209 x2
-
-****************************************************************************
-
-zooming might be wrong
-
-***************************************************************************/
+/*
+ * Tao Taido
+ * (c)1993 Video System
+ *
+ * CPU:    68000-16
+ * Sound:  Z80-B
+ *         YM2610
+ * OSC:    14.31818MHz
+ *         20.0000MHz
+ *         32.0000MHz
+ * Chips:  VS9108
+ *         VS920B
+ *         VS9209 x2
+ *
+ * zooming might be wrong
+ */
 
 
 
@@ -101,48 +96,48 @@ static WRITE16_HANDLER( sound_command_w )
 }
 static ADDRESS_MAP_START( taotaido_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM)
-	AM_RANGE(0x800000, 0x803fff) AM_READ(MRA16_RAM)			// bg ram?
-	AM_RANGE(0xa00000, 0xa01fff) AM_READ(MRA16_RAM)			// sprite ram
-	AM_RANGE(0xc00000, 0xc0ffff) AM_READ(MRA16_RAM)			// sprite tile look up
-	AM_RANGE(0xfe0000, 0xfeffff) AM_READ(MRA16_RAM)			// main ram
-	AM_RANGE(0xffc000, 0xffcfff) AM_READ(MRA16_RAM)			// palette ram
-	AM_RANGE(0xffe000, 0xffe3ff) AM_READ(MRA16_RAM)			// rowscroll / rowselect / scroll ram
+	AM_RANGE(0x800000, 0x803fff) AM_READ(MRA16_RAM)			/* bg ram? */
+	AM_RANGE(0xa00000, 0xa01fff) AM_READ(MRA16_RAM)			/* sprite ram */
+	AM_RANGE(0xc00000, 0xc0ffff) AM_READ(MRA16_RAM)			/* sprite tile look up */
+	AM_RANGE(0xfe0000, 0xfeffff) AM_READ(MRA16_RAM)			/* main ram */
+	AM_RANGE(0xffc000, 0xffcfff) AM_READ(MRA16_RAM)			/* palette ram */
+	AM_RANGE(0xffe000, 0xffe3ff) AM_READ(MRA16_RAM)			/* rowscroll / rowselect / scroll ram */
 
-	AM_RANGE(0xffff80, 0xffff81) AM_READ(input_port_0_word_r)	// player 1 inputs
-	AM_RANGE(0xffff82, 0xffff83) AM_READ(input_port_1_word_r)	// player 2 inputs
-	AM_RANGE(0xffff84, 0xffff85) AM_READ(input_port_2_word_r)	// system inputs
-	AM_RANGE(0xffff86, 0xffff87) AM_READ(input_port_3_word_r)	// DSWA
-	AM_RANGE(0xffff88, 0xffff89) AM_READ(input_port_4_word_r)	// DSWB
-	AM_RANGE(0xffff8a, 0xffff8b) AM_READ(input_port_5_word_r)	// DSWC
-	AM_RANGE(0xffff8c, 0xffff8d) AM_READ(MRA16_RAM)			// unknown
-	AM_RANGE(0xffff8e, 0xffff8f) AM_READ(input_port_6_word_r)	// jumpers
+	AM_RANGE(0xffff80, 0xffff81) AM_READ(input_port_0_word_r)	/* player 1 inputs */
+	AM_RANGE(0xffff82, 0xffff83) AM_READ(input_port_1_word_r)	/* player 2 inputs */
+	AM_RANGE(0xffff84, 0xffff85) AM_READ(input_port_2_word_r)	/* system inputs */
+	AM_RANGE(0xffff86, 0xffff87) AM_READ(input_port_3_word_r)	/* DSWA */
+	AM_RANGE(0xffff88, 0xffff89) AM_READ(input_port_4_word_r)	/* DSWB */
+	AM_RANGE(0xffff8a, 0xffff8b) AM_READ(input_port_5_word_r)	/* DSWC */
+	AM_RANGE(0xffff8c, 0xffff8d) AM_READ(MRA16_RAM)			/* unknown */
+	AM_RANGE(0xffff8e, 0xffff8f) AM_READ(input_port_6_word_r)	/* jumpers */
 #if TAOTAIDO_SHOW_ALL_INPUTS
-	AM_RANGE(0xffffa0, 0xffffa1) AM_READ(input_port_7_word_r)	// player 3 inputs (unused)
-	AM_RANGE(0xffffa2, 0xffffa3) AM_READ(input_port_8_word_r)	// player 4 inputs (unused)
+	AM_RANGE(0xffffa0, 0xffffa1) AM_READ(input_port_7_word_r)	/* player 3 inputs (unused) */
+	AM_RANGE(0xffffa2, 0xffffa3) AM_READ(input_port_8_word_r)	/* player 4 inputs (unused) */
 #endif
 
-	AM_RANGE(0xffffe0, 0xffffe1) AM_READ(pending_command_r)	// guess - seems to be needed for all the sounds to work
+	AM_RANGE(0xffffe0, 0xffffe1) AM_READ(pending_command_r)	/* guess - seems to be needed for all the sounds to work */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( taotaido_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM)
-	AM_RANGE(0x800000, 0x803fff) AM_WRITE(taotaido_bgvideoram_w) AM_BASE(&taotaido_bgram)	// bg ram?
-	AM_RANGE(0xa00000, 0xa01fff) AM_WRITE(MWA16_RAM) AM_BASE(&taotaido_spriteram)		// sprite ram
-	AM_RANGE(0xc00000, 0xc0ffff) AM_WRITE(MWA16_RAM) AM_BASE(&taotaido_spriteram2)		// sprite tile lookup ram
-	AM_RANGE(0xfe0000, 0xfeffff) AM_WRITE(MWA16_RAM)						// main ram
-	AM_RANGE(0xffc000, 0xffcfff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16)	// palette ram
-	AM_RANGE(0xffe000, 0xffe3ff) AM_WRITE(MWA16_RAM) AM_BASE(&taotaido_scrollram)		// rowscroll / rowselect / scroll ram
+	AM_RANGE(0x800000, 0x803fff) AM_WRITE(taotaido_bgvideoram_w) AM_BASE(&taotaido_bgram)	/* bg ram? */
+	AM_RANGE(0xa00000, 0xa01fff) AM_WRITE(MWA16_RAM) AM_BASE(&taotaido_spriteram)		/* sprite ram */
+	AM_RANGE(0xc00000, 0xc0ffff) AM_WRITE(MWA16_RAM) AM_BASE(&taotaido_spriteram2)		/* sprite tile lookup ram */
+	AM_RANGE(0xfe0000, 0xfeffff) AM_WRITE(MWA16_RAM)						/* main ram */
+	AM_RANGE(0xffc000, 0xffcfff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16)	/* palette ram */
+	AM_RANGE(0xffe000, 0xffe3ff) AM_WRITE(MWA16_RAM) AM_BASE(&taotaido_scrollram)		/* rowscroll / rowselect / scroll ram */
 
 	AM_RANGE(0xffff00, 0xffff0f) AM_WRITE(taotaido_tileregs_w)
-	AM_RANGE(0xffff10, 0xffff11) AM_WRITE(MWA16_NOP)						// unknown
-	AM_RANGE(0xffff20, 0xffff21) AM_WRITE(MWA16_NOP)						// unknown - flip screen related
+	AM_RANGE(0xffff10, 0xffff11) AM_WRITE(MWA16_NOP)						/* unknown */
+	AM_RANGE(0xffff20, 0xffff21) AM_WRITE(MWA16_NOP)						/* unknown - flip screen related */
 	AM_RANGE(0xffff40, 0xffff47) AM_WRITE(taotaido_sprite_character_bank_select_w)
-	AM_RANGE(0xffffc0, 0xffffc1) AM_WRITE(sound_command_w)					// seems right
+	AM_RANGE(0xffffc0, 0xffffc1) AM_WRITE(sound_command_w)					/* seems right */
 ADDRESS_MAP_END
 
-/* sound cpu - same as aerofgt */
-
-
+/**
+ * Sound cpu - same as aerofgt
+ */
 static WRITE8_HANDLER( pending_command_clear_w )
 {
 	pending_command = 0;
@@ -192,8 +187,8 @@ INPUT_PORTS_START( taotaido )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)	// "Punch"
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)	// "Kick"
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)	/* "Punch" */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)	/* "Kick" */
 #if TAOTAIDO_SHOW_ALL_INPUTS
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)
 #else
@@ -206,8 +201,8 @@ INPUT_PORTS_START( taotaido )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)	// "Punch"
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)	// "Kick"
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)	/* "Punch" */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)	/* "Kick" */
 #if TAOTAIDO_SHOW_ALL_INPUTS
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 #else
@@ -217,17 +212,17 @@ INPUT_PORTS_START( taotaido )
 
 	PORT_START_TAG("IN2")	/* System inputs (0xffff85.b) */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )	// see notes
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )	/* see notes */
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_START2 )
 #if TAOTAIDO_SHOW_ALL_INPUTS
 	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME(DEF_STR( Test )) PORT_CODE(KEYCODE_F1)
 #else
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE )	// "Test" in "test mode"
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE )	/* "Test" in "test mode" */
 #endif
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_TILT )		// not working ?
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_SERVICE1 )	// see notes - SERVICE in "test mode"
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )	// VBLANK ? The game freezes when ON
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_TILT )		/* not working ? */
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_SERVICE1 )	/* see notes - SERVICE in "test mode" */
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* VBLANK ? The game freezes when ON */
 
 	PORT_START_TAG("DSW0")	/* DSW A (0xffff87.b -> !0xfe2f6c.w or !0xfe30d0) */
 	PORT_DIPNAME( 0x01, 0x01, "Coin Slot" )
@@ -256,7 +251,7 @@ INPUT_PORTS_START( taotaido )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
 	PORT_START_TAG("DSW1")	/* DSW B (0xffff89.b -> !0xfe73c2.w or !0xfe751c.w) */
-	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Flip_Screen ) )	// check code at 0x0963e2 or 0x845e2
+	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Flip_Screen ) )	/* check code at 0x0963e2 or 0x845e2 */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Unused ) )
@@ -279,10 +274,10 @@ INPUT_PORTS_START( taotaido )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
 	PORT_START_TAG("DSW2")	/* DSW C (0xffff8b.b -> !0xfe2f94.w or !0xfe30f8.w) */
-	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unknown ) )	// doesn't seem to be demo sounds
+	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unknown ) )	/* doesn't seem to be demo sounds */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( On ) )
-	PORT_DIPNAME( 0x02, 0x02, "Buy In" )			// see notes
+	PORT_DIPNAME( 0x02, 0x02, "Buy In" )			/* see notes */
 	PORT_DIPSETTING(    0x00, DEF_STR( No ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( Yes ) )
 	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unused ) )
@@ -306,14 +301,16 @@ INPUT_PORTS_START( taotaido )
 
 	PORT_START_TAG("JP0")	/* Jumpers (0xffff8f.b) */
 	PORT_DIPNAME( 0x0f, 0x08, "Country" )
-	PORT_DIPSETTING(    0x00, "US" )				// also (c) Mc O'River Inc
+	PORT_DIPSETTING(    0x00, "US" )				/* also (c) Mc O'River Inc */
 	PORT_DIPSETTING(    0x01, DEF_STR( Japan ) )
 	PORT_DIPSETTING(    0x02, "Hong-Kong/Taiwan" )
-//  PORT_DIPSETTING(    0x03, DEF_STR( Japan ) )
+/* PORT_DIPSETTING(    0x03, DEF_STR( Japan ) ) */
 	PORT_DIPSETTING(    0x04, "Korea" )
-//  PORT_DIPSETTING(    0x05, DEF_STR( Japan ) )
-//  PORT_DIPSETTING(    0x06, DEF_STR( Japan ) )
-//  PORT_DIPSETTING(    0x07, DEF_STR( Japan ) )
+/*
+ * PORT_DIPSETTING(    0x05, DEF_STR( Japan ) )
+ * PORT_DIPSETTING(    0x06, DEF_STR( Japan ) )
+ * PORT_DIPSETTING(    0x07, DEF_STR( Japan ) )
+ */
 	PORT_DIPSETTING(    0x08, DEF_STR( World ) )
 	/* 0x09 to 0x0f : DEF_STR( Japan ) */
 
@@ -389,7 +386,7 @@ static MACHINE_DRIVER_START( taotaido )
 	MDRV_CPU_PROGRAM_MAP(taotaido_readmem,taotaido_writemem)
 	MDRV_CPU_VBLANK_INT(irq1_line_hold,1)
 
-	MDRV_CPU_ADD(Z80,20000000/4) // ??
+	MDRV_CPU_ADD(Z80,20000000/4) /* ?? */
 	/* audio CPU */
 	MDRV_CPU_PROGRAM_MAP(sound_readmem,sound_writemem)
 	MDRV_CPU_IO_MAP(taotaido_sound_readport,taotaido_sound_writeport)

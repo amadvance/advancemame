@@ -1,7 +1,7 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari, hap
 /*
- *  Carnival audio routines
+ * Carnival audio routines
  */
 
 #include "driver.h"
@@ -168,18 +168,19 @@ WRITE8_HANDLER( carnival_audio_2_w )
 		PLAY( SND_RANKING, 0 );
 	}
 
-	// d4: music board MCU reset
+	/* d4: music board MCU reset */
 	cpunum_set_input_line(1, INPUT_LINE_RESET, (data & 0x10) ? CLEAR_LINE : ASSERT_LINE);
 }
 
 
-/* Music board */
-
+/**
+ * Music board
+ */
 static void carnival_psg_latch(void)
 {
 	if (psgBus & 1)
 	{
-		// BDIR W, BC1 selects address or data
+		/* BDIR W, BC1 selects address or data */
 		if (psgBus & 2)
 			AY8910_control_port_0_w(0, psgData);
 		else
@@ -189,15 +190,17 @@ static void carnival_psg_latch(void)
 
 WRITE8_HANDLER( carnival_music_port_1_w )
 {
-	// P1: ay8912 d0-d7
+	/* P1: ay8912 d0-d7 */
 	psgData = data;
 	carnival_psg_latch();
 }
 
 WRITE8_HANDLER( carnival_music_port_2_w )
 {
-	// P2 d6: AY8912 BDIR(R/W)
-	// P2 d7: AY8912 BC1
+	/*
+	 * P2 d6: AY8912 BDIR(R/W)
+	 * P2 d7: AY8912 BC1
+	 */
 	psgBus = data >> 6 & 3;
 	carnival_psg_latch();
 }
@@ -205,6 +208,6 @@ WRITE8_HANDLER( carnival_music_port_2_w )
 
 READ8_HANDLER( carnival_music_port_t1_r )
 {
-	// T1: comms from audio port 2 d3
+	/* T1: comms from audio port 2 d3 */
 	return ~port2State >> 3 & 1;
 }

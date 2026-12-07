@@ -1,22 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/*************************************************************************
-
-    Namco Pac Man
-
-**************************************************************************
-
-    This file is used by the Pac Man, Pengo & Jr Pac Man drivers.
-
-    Pengo & Pac Man are almost identical, the only differences being the
-    extra gfx bank in Pengo, and the need to compensate for an hardware
-    sprite positioning "bug" in Pac Man.
-
-    Jr Pac Man has the same sprite hardware as Pac Man, the extra bank
-    from Pengo and a scrolling playfield at the expense of one color per row
-    for the playfield so it can fit in the same amount of ram.
-
-**************************************************************************/
+/*
+ * Namco Pac Man
+ *
+ * This file is used by the Pac Man, Pengo & Jr Pac Man drivers.
+ *
+ * Pengo & Pac Man are almost identical, the only differences being the
+ * extra gfx bank in Pengo, and the need to compensate for an hardware
+ * sprite positioning "bug" in Pac Man.
+ *
+ * Jr Pac Man has the same sprite hardware as Pac Man, the extra bank
+ * from Pengo and a scrolling playfield at the expense of one color per row
+ * for the playfield so it can fit in the same amount of ram.
+ */
 
 #include "driver.h"
 #include "includes/pacman.h"
@@ -42,45 +38,40 @@ static rectangle spritevisiblearea =
 
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-
-  Pac Man has a 32x8 palette PROM and a 256x4 color lookup table PROM.
-
-  Pengo has a 32x8 palette PROM and a 1024x4 color lookup table PROM.
-
-  The palette PROM is connected to the RGB output this way:
-
-  bit 7 -- 220 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-        -- 220 ohm resistor  -- GREEN
-        -- 470 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 220 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-  bit 0 -- 1  kohm resistor  -- RED
-
-
-  Jr. Pac Man has two 256x4 palette PROMs (the three msb of the address are
-  grounded, so the effective colors are only 32) and one 256x4 color lookup
-  table PROM.
-
-  The palette PROMs are connected to the RGB output this way:
-
-  bit 3 -- 220 ohm resistor  -- BLUE
-     -- 470 ohm resistor  -- BLUE
-     -- 220 ohm resistor  -- GREEN
-  bit 0 -- 470 ohm resistor  -- GREEN
-
-  bit 3 -- 1  kohm resistor  -- GREEN
-     -- 220 ohm resistor  -- RED
-     -- 470 ohm resistor  -- RED
-  bit 0 -- 1  kohm resistor  -- RED
-
-***************************************************************************/
-
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Pac Man has a 32x8 palette PROM and a 256x4 color lookup table PROM.
+ *
+ * Pengo has a 32x8 palette PROM and a 1024x4 color lookup table PROM.
+ *
+ * The palette PROM is connected to the RGB output this way:
+ *
+ * bit 7 -- 220 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ *       -- 220 ohm resistor  -- GREEN
+ *       -- 470 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 220 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ * bit 0 -- 1  kohm resistor  -- RED
+ *
+ * Jr. Pac Man has two 256x4 palette PROMs (the three msb of the address are
+ * grounded, so the effective colors are only 32) and one 256x4 color lookup
+ * table PROM.
+ *
+ * The palette PROMs are connected to the RGB output this way:
+ *
+ * bit 3 -- 220 ohm resistor  -- BLUE
+ *    -- 470 ohm resistor  -- BLUE
+ *    -- 220 ohm resistor  -- GREEN
+ * bit 0 -- 470 ohm resistor  -- GREEN
+ *
+ * bit 3 -- 1  kohm resistor  -- GREEN
+ *    -- 220 ohm resistor  -- RED
+ *    -- 470 ohm resistor  -- RED
+ * bit 0 -- 1  kohm resistor  -- RED
+ */
 PALETTE_INIT( pacman )
 {
 	int i;
@@ -150,12 +141,9 @@ static void pacman_get_tile_info(int tile_index)
 	SET_TILE_INFO(0,code,attr,0);
 }
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 static void init_save_state(void)
 {
 	state_save_register_global(charbank);
@@ -225,13 +213,11 @@ WRITE8_HANDLER( pacman_flipscreen_w )
 }
 
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 static void pacman_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	if( spriteram_size )
@@ -338,12 +324,6 @@ VIDEO_UPDATE( alibaba )
 }
 
 
-/*************************************************************************
-
-    Sega Pengo
-
-**************************************************************************/
-
 VIDEO_START( pengo )
 {
 	init_save_state();
@@ -395,24 +375,12 @@ WRITE8_HANDLER( pengo_gfxbank_w )
 }
 
 
-/*************************************************************************
-
-Van Van
-
-**************************************************************************/
-
 WRITE8_HANDLER( vanvan_bgcolor_w )
 {
 	int c = 0xaa * (data & 1);
 	palette_set_color(0,c,c,c);
 }
 
-
-/*************************************************************************
-
-S2650 Games
-
-**************************************************************************/
 
 static void s2650_get_tile_info(int tile_index)
 {
@@ -518,25 +486,18 @@ WRITE8_HANDLER( s2650games_tilesbank_w )
 }
 
 
-/*************************************************************************
-
-Jr. Pac-Man
-
-**************************************************************************/
-
-/*
-   0 -   31 = column 2 - 33 attr (used for all 54 rows)
-  64 - 1791 = column 2 - 33 code (54 rows)
-1794 - 1821 = column 34 code (28 rows)
-1826 - 1853 = column 35 code (28 rows)
-1858 - 1885 = column 0 code (28 rows)
-1890 - 1917 = column 1 code (28 rows)
-1922 - 1949 = column 34 attr (28 rows)
-1954 - 1981 = column 35 attr (28 rows)
-1986 - 2013 = column 0 attr (28 rows)
-2018 - 2045 = column 1 attr (28 rows)
-*/
-
+/**
+ *    0 -   31 = column 2 - 33 attr (used for all 54 rows)
+ *   64 - 1791 = column 2 - 33 code (54 rows)
+ * 1794 - 1821 = column 34 code (28 rows)
+ * 1826 - 1853 = column 35 code (28 rows)
+ * 1858 - 1885 = column 0 code (28 rows)
+ * 1890 - 1917 = column 1 code (28 rows)
+ * 1922 - 1949 = column 34 attr (28 rows)
+ * 1954 - 1981 = column 35 attr (28 rows)
+ * 1986 - 2013 = column 0 attr (28 rows)
+ * 2018 - 2045 = column 1 attr (28 rows)
+ */
 static UINT32 jrpacman_scan_rows( UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows )
 {
 	int offs;
@@ -593,11 +554,9 @@ static void jrpacman_mark_tile_dirty( int offset )
 	}
 }
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( jrpacman )
 {
 	init_save_state();

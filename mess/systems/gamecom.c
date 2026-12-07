@@ -1,21 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol, Robbbert
-/***************************************************************************
-
-Driver file to handle emulation of the Tiger Game.com by
-  Wilbert Pol
-
-Todo:
-  everything
-  - Finish memory map, fill in details
-  - Finish input ports
-  - Finish palette code
-  - Finish machine driver struct
-  - Finish cartslot code
-  - Etc, etc, etc.
-
-
-***************************************************************************/
+/*
+ * Driver file to handle emulation of the Tiger Game.com by
+ *   Wilbert Pol
+ *
+ * Todo:
+ *   everything
+ *   - Finish memory map, fill in details
+ *   - Finish input ports
+ *   - Finish palette code
+ *   - Finish machine driver struct
+ *   - Finish cartslot code
+ *   - Etc, etc, etc.
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -45,9 +42,7 @@ SM8500_CONFIG gamecom_cpu_config = {
 	gamecom_update_timers
 };
 
-/*
-	0x20 -> Pause ?
-*/
+/* 0x20 -> Pause ? */
 INPUT_PORTS_START( gamecom )
 	PORT_START
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT) PORT_NAME("Left")
@@ -60,11 +55,11 @@ INPUT_PORTS_START( gamecom )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON4) PORT_NAME("Button D")
 
 /*
-	PORT_START
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_MENU) PORT_NAME("Menu")
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SOUND) PORT_NAME("Sound")
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_PAUSE) PORT_NAME("Pause)"
-*/
+ * PORT_START
+ * PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_MENU) PORT_NAME("Menu")
+ * PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SOUND) PORT_NAME("Sound")
+ * PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_PAUSE) PORT_NAME("Pause)"
+ */
 INPUT_PORTS_END
 
 #define GAMECOM_PALETTE_LENGTH	5	
@@ -152,7 +147,7 @@ ROM_START( gamecom )
 	ROM_LOAD( "external.bin", 0x00000, 0x40000, CRC(e235a589) SHA1(97f782e72d738f4d7b861363266bf46b438d9b50) )
 ROM_END
 
-/*    YEAR  NAME     PARENT COMPAT MACHINE  INPUT    INIT CONFIG   COMPANY  FULLNAME */
+/* YEAR  NAME     PARENT COMPAT MACHINE  INPUT    INIT CONFIG   COMPANY  FULLNAME */
 CONS( 1997, gamecom, 0,     0,     gamecom, gamecom, 0,   gamecom, "Tiger", "Game.com", GAME_NOT_WORKING )
 
 

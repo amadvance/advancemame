@@ -1,45 +1,44 @@
 // license:BSD-3-Clause
 // copyright-holders:Anthony Kruize
-/**************************************************************************************
-* Gameboy sound emulation (c) Anthony Kruize (trandor@labyrinth.net.au)
-*
-* Anyways, sound on the gameboy consists of 4 separate 'channels'
-*   Sound1 = Quadrangular waves with SWEEP and ENVELOPE functions  (NR10,11,12,13,14)
-*   Sound2 = Quadrangular waves with ENVELOPE functions (NR21,22,23,24)
-*   Sound3 = Wave patterns from WaveRAM (NR30,31,32,33,34)
-*   Sound4 = White noise with an envelope (NR41,42,43,44)
-*
-* Each sound channel has 2 modes, namely ON and OFF...  whoa
-*
-* These tend to be the two most important equations in
-* converting between Hertz and GB frequency registers:
-* (Sounds will have a 2.4% higher frequency on Super GB.)
-*       gb = 2048 - (131072 / Hz)
-*       Hz = 131072 / (2048 - gb)
-*
-* Changes:
-*
-*	10/2/2002		AK - Preliminary sound code.
-*	13/2/2002		AK - Added a hack for mode 4, other fixes.
-*	23/2/2002		AK - Use lookup tables, added sweep to mode 1. Re-wrote the square
-*						 wave generation.
-*	13/3/2002		AK - Added mode 3, better lookup tables, other adjustments.
-*	15/3/2002		AK - Mode 4 can now change frequencies.
-*	31/3/2002		AK - Accidently forgot to handle counter/consecutive for mode 1.
-*	 3/4/2002		AK - Mode 1 sweep can still occur if shift is 0.  Don't let frequency
-*						 go past the maximum allowed value. Fixed Mode 3 length table.
-*						 Slight adjustment to Mode 4's period table generation.
-*	 5/4/2002		AK - Mode 4 is done correctly, using a polynomial counter instead
-*						 of being a total hack.
-*	 6/4/2002		AK - Slight tweak to mode 3's frequency calculation.
-*	13/4/2002		AK - Reset envelope value when sound is initialized.
-*	21/4/2002		AK - Backed out the mode 3 frequency calculation change.
-*						 Merged init functions into gameboy_sound_w().
-*	14/5/2002		AK - Removed magic numbers in the fixed point math.
-*	12/6/2002		AK - Merged SOUNDx structs into one SOUND struct.
-*  26/10/2002		AK - Finally fixed channel 3!
-*
-***************************************************************************************/
+/*
+ * Gameboy sound emulation (c) Anthony Kruize (trandor@labyrinth.net.au)
+ *
+ * Anyways, sound on the gameboy consists of 4 separate 'channels'
+ *   Sound1 = Quadrangular waves with SWEEP and ENVELOPE functions  (NR10,11,12,13,14)
+ *   Sound2 = Quadrangular waves with ENVELOPE functions (NR21,22,23,24)
+ *   Sound3 = Wave patterns from WaveRAM (NR30,31,32,33,34)
+ *   Sound4 = White noise with an envelope (NR41,42,43,44)
+ *
+ * Each sound channel has 2 modes, namely ON and OFF...  whoa
+ *
+ * These tend to be the two most important equations in
+ * converting between Hertz and GB frequency registers:
+ * (Sounds will have a 2.4% higher frequency on Super GB.)
+ *       gb = 2048 - (131072 / Hz)
+ *       Hz = 131072 / (2048 - gb)
+ *
+ * Changes:
+ *
+ *   10/2/2002       AK - Preliminary sound code.
+ *   13/2/2002       AK - Added a hack for mode 4, other fixes.
+ *   23/2/2002       AK - Use lookup tables, added sweep to mode 1. Re-wrote the square
+ *                        wave generation.
+ *   13/3/2002       AK - Added mode 3, better lookup tables, other adjustments.
+ *   15/3/2002       AK - Mode 4 can now change frequencies.
+ *   31/3/2002       AK - Accidently forgot to handle counter/consecutive for mode 1.
+ *    3/4/2002       AK - Mode 1 sweep can still occur if shift is 0.  Don't let frequency
+ *                        go past the maximum allowed value. Fixed Mode 3 length table.
+ *                        Slight adjustment to Mode 4's period table generation.
+ *    5/4/2002       AK - Mode 4 is done correctly, using a polynomial counter instead
+ *                        of being a total hack.
+ *    6/4/2002       AK - Slight tweak to mode 3's frequency calculation.
+ *   13/4/2002       AK - Reset envelope value when sound is initialized.
+ *   21/4/2002       AK - Backed out the mode 3 frequency calculation change.
+ *                        Merged init functions into gameboy_sound_w().
+ *   14/5/2002       AK - Removed magic numbers in the fixed point math.
+ *   12/6/2002       AK - Merged SOUNDx structs into one SOUND struct.
+ *  26/10/2002       AK - Finally fixed channel 3!
+ */
 
 #include "driver.h"
 #include "includes/gb.h"
@@ -190,7 +189,7 @@ void gb_sound_w_internal(int offset, UINT8 data ) {
 
 	switch( offset )
 	{
-	/*MODE 1 */
+	/* MODE 1 */
 	case NR10: /* Sweep (R/W) */
 		snd_1.swp_shift = data & 0x7;
 		snd_1.swp_direction = (data & 0x8) >> 3;
@@ -229,7 +228,7 @@ void gb_sound_w_internal(int offset, UINT8 data ) {
 		}
 		break;
 
-	/*MODE 2 */
+	/* MODE 2 */
 	case NR21: /* Sound length/Wave pattern duty (R/W) */
 		snd_2.duty = (data & 0xC0) >> 6;
 		snd_2.length = length_table[data & 0x3F];
@@ -259,7 +258,7 @@ void gb_sound_w_internal(int offset, UINT8 data ) {
 		}
 		break;
 
-	/*MODE 3 */
+	/* MODE 3 */
 	case NR30: /* Sound On/Off (R/W) */
 		snd_3.on = (data & 0x80) >> 7;
 		break;
@@ -291,7 +290,7 @@ void gb_sound_w_internal(int offset, UINT8 data ) {
 		}
 		break;
 
-	/*MODE 4 */
+	/* MODE 4 */
 	case NR41: /* Sound Length (R/W) */
 		snd_4.length = length_table[data & 0x3F];
 		break;
@@ -337,8 +336,10 @@ void gb_sound_w_internal(int offset, UINT8 data ) {
 		snd_control.mode4_left = (data & 0x80) >> 7;
 		break;
 	case NR52: /* Sound On/Off (R/W) */
-		/* Only bit 7 is writable, writing to bits 0-3 does NOT enable or
-		   disable sound.  They are read-only */
+		/*
+		 * Only bit 7 is writable, writing to bits 0-3 does NOT enable or
+		 * disable sound.  They are read-only
+		 */
 		snd_control.on = (data & 0x80) >> 7;
 		if( !snd_control.on )
 		{
@@ -517,9 +518,11 @@ static void gameboy_update(void *param,stream_sample_t **inputs, stream_sample_t
 		/* Mode 3 - Wave patterns from WaveRAM */
 		if( snd_3.on )
 		{
-			/* NOTE: This is extremely close, but not quite right.
-			   The problem is for GB frequencies above 2000 the frequency gets
-			   clipped. This is caused because snd_3.pos is never 0 at the test.*/
+			/*
+			 * NOTE: This is extremely close, but not quite right.
+			 * The problem is for GB frequencies above 2000 the frequency gets
+			 * clipped. This is caused because snd_3.pos is never 0 at the test.
+			 */
 			sample = snd_regs[AUD3W0 + (snd_3.offset/2)];
 			if( !(snd_3.offset % 2) )
 			{
@@ -574,9 +577,11 @@ static void gameboy_update(void *param,stream_sample_t **inputs, stream_sample_t
 			snd_4.pos++;
 			if( snd_4.pos == (snd_4.period >> (FIXED_POINT + 1)) )
 			{
-				/* Using a Polynomial Counter (aka Linear Feedback Shift Register)
-				   Mode 4 has a 7 bit and 15 bit counter so we need to shift the
-				   bits around accordingly */
+				/*
+				 * Using a Polynomial Counter (aka Linear Feedback Shift Register)
+				 * Mode 4 has a 7 bit and 15 bit counter so we need to shift the
+				 * bits around accordingly
+				 */
 				mode4_mask = (((snd_4.ply_value & 0x2) >> 1) ^ (snd_4.ply_value & 0x1)) << (snd_4.ply_step ? 6 : 14);
 				snd_4.ply_value >>= 1;
 				snd_4.ply_value |= mode4_mask;
@@ -671,8 +676,10 @@ void *gameboy_sh_start(int clock, const struct CustomSound_interface *config)
 	{
 		for( J = 0; J < 16; J++ )
 		{
-			/* I is the dividing ratio of frequencies
-			   J is the shift clock frequency */
+			/*
+			 * I is the dividing ratio of frequencies
+			 * J is the shift clock frequency
+			 */
 			period_mode4_table[I][J] = ((1 << FIXED_POINT) / (524288 / ((I == 0)?0.5:I) / (1 << (J + 1)))) * rate;
 		}
 	}

@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    sndhrdw/mcr.c
-
-    Functions to emulate general the various MCR sound cards.
-
-***************************************************************************/
+/*
+ * Functions to emulate general the various MCR sound cards.
+ */
 
 #include "driver.h"
 #include "sndhrdw/mcr.h"
@@ -21,12 +17,6 @@
 
 
 
-/*************************************
- *
- *  Constants
- *
- *************************************/
-
 #define SSIO_CLOCK			16000000
 #define CSDELUXE_CLOCK		15000000
 #define SOUNDSGOOD_CLOCK	16000000
@@ -35,21 +25,9 @@
 
 
 
-/*************************************
- *
- *  Global variables
- *
- *************************************/
-
 UINT8 mcr_sound_config;
 
 
-
-/*************************************
- *
- *  Statics
- *
- *************************************/
 
 static UINT16 dacval;
 
@@ -94,21 +72,9 @@ extern const pia6821_interface squawkntalk_pia1_intf;
 
 
 
-/*************************************
- *
- *  Prototypes
- *
- *************************************/
-
 static void ssio_compute_ay8910_modulation(void);
 
 
-
-/*************************************
- *
- *  Generic MCR sound initialization
- *
- *************************************/
 
 void mcr_sound_init(UINT8 config)
 {
@@ -228,42 +194,40 @@ void mcr_sound_reset(void)
 
 
 
-/*************************************
- *
- *  MCR SSIO communications
- *
- *  Z80, 2 AY-8910
- *
- *************************************/
-
 /*
-    AY-8910 modulation:
+ * MCR SSIO communications
+ *
+ * Z80, 2 AY-8910
+ */
 
-        Starts with a 16MHz oscillator
-            /2 via 7474 flip-flip @ F11
-
-        This signal clocks the binary counter @ E11 which
-        cascades into the decade counter @ D11. This combo
-        effectively counts from 0-159 and then wraps. The
-        value from these counters is input to an 82S123 PROM,
-        which appears to be standard on all games.
-
-        One bit at a time from this PROM is clocked at a time
-        and the resulting inverted signal becomes a clock for
-        the down counters at F3, F4, F5, F8, F9, and F10. The
-        value in these down counters are reloaded after the 160
-        counts from the binary/decade counter combination.
-
-        When these down counters reach 0, the TC signal goes
-        high and stops modulating the voice; it also stops the
-        counter from counting down anymore. This creates an
-        effective duty cycle for the voice.
-
-        Given that the down counters are reset 50000 times per
-        second (SSIO_CLOCK/2/160), which is above the typical
-        frequency of sound output. So we simply apply a volume
-        adjustment to each voice according to the duty cycle.
-*/
+/**
+ * AY-8910 modulation:
+ *
+ *     Starts with a 16MHz oscillator
+ *         /2 via 7474 flip-flip @ F11
+ *
+ *     This signal clocks the binary counter @ E11 which
+ *     cascades into the decade counter @ D11. This combo
+ *     effectively counts from 0-159 and then wraps. The
+ *     value from these counters is input to an 82S123 PROM,
+ *     which appears to be standard on all games.
+ *
+ *     One bit at a time from this PROM is clocked at a time
+ *     and the resulting inverted signal becomes a clock for
+ *     the down counters at F3, F4, F5, F8, F9, and F10. The
+ *     value in these down counters are reloaded after the 160
+ *     counts from the binary/decade counter combination.
+ *
+ *     When these down counters reach 0, the TC signal goes
+ *     high and stops modulating the voice; it also stops the
+ *     counter from counting down anymore. This creates an
+ *     effective duty cycle for the voice.
+ *
+ *     Given that the down counters are reset 50000 times per
+ *     second (SSIO_CLOCK/2/160), which is above the typical
+ *     frequency of sound output. So we simply apply a volume
+ *     adjustment to each voice according to the duty cycle.
+ */
 static void ssio_compute_ay8910_modulation(void)
 {
 	UINT8 *prom = memory_region(REGION_PROMS);
@@ -286,21 +250,20 @@ static void ssio_compute_ay8910_modulation(void)
 	}
 }
 
-/********* internal interfaces ***********/
 static INTERRUPT_GEN( ssio_14024_clock )
 {
 	/*
-        /SINT is generated as follows:
-
-        Starts with a 16MHz oscillator
-            /2 via 7474 flip-flip @ F11
-            /16 via 74161 binary counter @ E11
-            /10 via 74190 decade counter @ D11
-
-        Bit 3 of the decade counter clocks a 14024 7-bit async counter @ C12.
-        This routine is called to clock this 7-bit counter.
-        Bit 6 of the output is inverted and connected to /SINT.
-    */
+	 * /SINT is generated as follows:
+	 *
+	 * Starts with a 16MHz oscillator
+	 *     /2 via 7474 flip-flip @ F11
+	 *     /16 via 74161 binary counter @ E11
+	 *     /10 via 74190 decade counter @ D11
+	 *
+	 * Bit 3 of the decade counter clocks a 14024 7-bit async counter @ C12.
+	 * This routine is called to clock this 7-bit counter.
+	 * Bit 6 of the output is inverted and connected to /SINT.
+	 */
 	ssio_14024_count = (ssio_14024_count + 1) & 0x7f;
 
 	/* if the low 5 bits clocked to 0, bit 6 has changed state */
@@ -370,7 +333,6 @@ static WRITE8_HANDLER( ssio_portb1_w )
 	ssio_update_volumes();
 }
 
-/********* external interfaces ***********/
 WRITE8_HANDLER( ssio_data_w )
 {
 	timer_set(TIME_NOW, (offset << 8) | (data & 0xff), ssio_delayed_data_w);
@@ -433,7 +395,6 @@ void ssio_set_custom_output(int which, int mask, write8_handler handler)
 }
 
 
-/********* sound interfaces ***********/
 struct AY8910interface ssio_ay8910_interface_1 =
 {
 	0,
@@ -450,8 +411,6 @@ struct AY8910interface ssio_ay8910_interface_2 =
 	ssio_portb1_w
 };
 
-
-/********* memory interfaces ***********/
 
 /* address map verified from schematics */
 ADDRESS_MAP_START( ssio_map, ADDRESS_SPACE_PROGRAM, 8 )
@@ -472,7 +431,6 @@ ADDRESS_MAP_START( ssio_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-/********* machine driver ***********/
 MACHINE_DRIVER_START(mcr_ssio)
 	MDRV_CPU_ADD_TAG("ssio", Z80, SSIO_CLOCK/2/4)
 	MDRV_CPU_PROGRAM_MAP(ssio_map,0)
@@ -490,15 +448,12 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
+/*
+ * Chip Squeak Deluxe communications
  *
- *  Chip Squeak Deluxe communications
- *
- *  MC68000, 1 PIA, 10-bit DAC
- *
- *************************************/
+ * MC68000, 1 PIA, 10-bit DAC
+ */
 
-/********* internal interfaces ***********/
 static WRITE8_HANDLER( csdeluxe_porta_w )
 {
 	dacval = (dacval & ~0x3fc) | (data << 2);
@@ -552,7 +507,6 @@ static WRITE16_HANDLER( csdeluxe_pia_w )
 }
 
 
-/********* external interfaces ***********/
 WRITE8_HANDLER( csdeluxe_data_w )
 {
 	timer_set(TIME_NOW, data, csdeluxe_delayed_data_w);
@@ -569,8 +523,6 @@ void csdeluxe_reset_w(int state)
 }
 
 
-/********* memory interfaces ***********/
-
 /* address map determined by PAL; not verified */
 ADDRESS_MAP_START( csdeluxe_map, ADDRESS_SPACE_PROGRAM, 16 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) | AMEF_ABITS(17) )
@@ -580,7 +532,6 @@ ADDRESS_MAP_START( csdeluxe_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-/********* PIA interfaces ***********/
 const pia6821_interface csdeluxe_pia_intf =
 {
 	/*inputs : A/B,CA/B1,CA/B2 */ 0, 0, 0, 0, 0, 0,
@@ -589,7 +540,6 @@ const pia6821_interface csdeluxe_pia_intf =
 };
 
 
-/********* machine driver ***********/
 MACHINE_DRIVER_START(chip_squeak_deluxe)
 	MDRV_CPU_ADD_TAG("csd", M68000, CSDELUXE_CLOCK/2)
 	MDRV_CPU_PROGRAM_MAP(csdeluxe_map,0)
@@ -610,15 +560,12 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
+/*
+ * MCR Sounds Good communications
  *
- *  MCR Sounds Good communications
- *
- *  MC68000, 1 PIA, 10-bit DAC
- *
- *************************************/
+ * MC68000, 1 PIA, 10-bit DAC
+ */
 
-/********* internal interfaces ***********/
 static WRITE8_HANDLER( soundsgood_porta_w )
 {
 	dacval = (dacval & ~0x3fc) | (data << 2);
@@ -652,7 +599,6 @@ static void soundsgood_delayed_data_w(int param)
 }
 
 
-/********* external interfaces ***********/
 WRITE8_HANDLER( soundsgood_data_w )
 {
 	timer_set(TIME_NOW, data, soundsgood_delayed_data_w);
@@ -669,8 +615,6 @@ void soundsgood_reset_w(int state)
 }
 
 
-/********* memory interfaces ***********/
-
 /* address map determined by PAL; not verified */
 ADDRESS_MAP_START( soundsgood_map, ADDRESS_SPACE_PROGRAM, 16 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) | AMEF_ABITS(19) )
@@ -680,10 +624,12 @@ ADDRESS_MAP_START( soundsgood_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-/********* PIA interfaces ***********/
-/* Note: we map this board to PIA #1. It is only used in Spy Hunter and Spy Hunter 2 */
-/* For Spy Hunter 2, we also have a Turbo Chip Squeak in PIA slot 0, so we don't want */
-/* to interfere */
+/*
+ * PIA interfaces
+ * Note: we map this board to PIA #1. It is only used in Spy Hunter and Spy Hunter 2
+ * For Spy Hunter 2, we also have a Turbo Chip Squeak in PIA slot 0, so we don't want
+ * to interfere
+ */
 const pia6821_interface soundsgood_pia_intf =
 {
 	/*inputs : A/B,CA/B1,CA/B2 */ 0, 0, 0, 0, 0, 0,
@@ -692,7 +638,6 @@ const pia6821_interface soundsgood_pia_intf =
 };
 
 
-/********* machine driver ***********/
 MACHINE_DRIVER_START(sounds_good)
 	MDRV_CPU_ADD_TAG("sg", M68000, SOUNDSGOOD_CLOCK/2)
 	MDRV_CPU_PROGRAM_MAP(soundsgood_map,0)
@@ -704,15 +649,12 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
+/*
+ * MCR Turbo Chip Squeak communications
  *
- *  MCR Turbo Chip Squeak communications
- *
- *  MC6809, 1 PIA, 10-bit DAC
- *
- *************************************/
+ * MC6809, 1 PIA, 10-bit DAC
+ */
 
-/********* internal interfaces ***********/
 static WRITE8_HANDLER( turbocs_porta_w )
 {
 	dacval = (dacval & ~0x3fc) | (data << 2);
@@ -742,7 +684,6 @@ static void turbocs_delayed_data_w(int param)
 }
 
 
-/********* external interfaces ***********/
 WRITE8_HANDLER( turbocs_data_w )
 {
 	timer_set(TIME_NOW, data, turbocs_delayed_data_w);
@@ -759,8 +700,6 @@ void turbocs_reset_w(int state)
 }
 
 
-/********* memory interfaces ***********/
-
 /* address map verified from schematics */
 ADDRESS_MAP_START( turbocs_map, ADDRESS_SPACE_PROGRAM, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
@@ -770,7 +709,6 @@ ADDRESS_MAP_START( turbocs_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-/********* PIA interfaces ***********/
 const pia6821_interface turbocs_pia_intf =
 {
 	/*inputs : A/B,CA/B1,CA/B2 */ 0, 0, 0, 0, 0, 0,
@@ -779,7 +717,6 @@ const pia6821_interface turbocs_pia_intf =
 };
 
 
-/********* machine driver ***********/
 MACHINE_DRIVER_START(turbo_chip_squeak)
 	MDRV_CPU_ADD_TAG("tcs", M6809, TURBOCS_CLOCK/4)
 	MDRV_CPU_PROGRAM_MAP(turbocs_map,0)
@@ -804,15 +741,12 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
+/*
+ * MCR Squawk n Talk communications
  *
- *  MCR Squawk n Talk communications
- *
- *  MC6802, 2 PIAs, TMS5220, AY8912 (not used), 8-bit DAC (not used)
- *
- *************************************/
+ * MC6802, 2 PIAs, TMS5220, AY8912 (not used), 8-bit DAC (not used)
+ */
 
-/********* internal interfaces ***********/
 static WRITE8_HANDLER( squawkntalk_porta1_w )
 {
 	logerror("Write to AY-8912 = %02X\n", data);
@@ -869,7 +803,6 @@ static void squawkntalk_delayed_data_w(int param)
 }
 
 
-/********* external interfaces ***********/
 WRITE8_HANDLER( squawkntalk_data_w )
 {
 	timer_set(TIME_NOW, data, squawkntalk_delayed_data_w);
@@ -880,8 +813,6 @@ void squawkntalk_reset_w(int state)
 	cpunum_set_input_line(squawkntalk_sound_cpu, INPUT_LINE_RESET, state ? ASSERT_LINE : CLEAR_LINE);
 }
 
-
-/********* memory interfaces ***********/
 
 /* address map verified from schematics */
 /* note that jumpers control the ROM sizes; if these are changed, use the alternate */
@@ -907,7 +838,6 @@ ADDRESS_MAP_START( squawkntalk_alt_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-/********* PIA interfaces ***********/
 const pia6821_interface squawkntalk_pia0_intf =
 {
 	/*inputs : A/B,CA/B1,CA/B2 */ 0, 0, 0, 0, 0, 0,
@@ -923,7 +853,6 @@ const pia6821_interface squawkntalk_pia1_intf =
 };
 
 
-/********* machine driver ***********/
 MACHINE_DRIVER_START(squawk_n_talk)
 	MDRV_CPU_ADD_TAG("snt", M6802, SQUAWKTALK_CLOCK/4)
 	MDRV_CPU_PROGRAM_MAP(squawkntalk_map,0)

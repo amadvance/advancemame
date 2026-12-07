@@ -1,38 +1,36 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/***************************************************************************
-
-Zero Hour / Red Clash
-
-runs on hardware similar to Lady Bug
-
-initial driver by inkling
-
-Notes:
-- In the Tehkan set (redclashta) the ship doesn't move during attract mode.
-  Earlier version? Gameplay is different too.
-
-TODO:
-- redclash supports more background layer effects: white+mixed with other colors
-  scrolling at the same speed as the stars, it's used in canyon parts and during the
-  big ufo explosion
-- redclash canyon level, a gap sometimes appears on the right side, maybe BTANB
-- replace samples with netlist audio (schematics available for zerohour)
-- zerohour should play a beep when an orange asteroid is shot (not sure if it's
-  worth simulating this, netlist would auto solve this problem)
-- does redclash have more triggered sounds? according to a pcb video, it only
-  has the player shot sound, no explosions (not counting the beeper)
-- redclash beeper frequency range should be higher, but it can't be solved with a
-  simple multiply calculation. Besides, anything more than right now and ears will
-  be destroyed, so maybe the sound is softer(filtered)
-
-BTANB:
-- redclash gameplay tempo is erratic (many slowdowns)
-- redclash beeper sound stops abruptly at the canyon parts
-- other than the pitch being inaccurate (see TODO), redclash beeper really does
-  sound like garbage, the only time it sounds pleasing is during the boss fight
-
-***************************************************************************/
+/*
+ * Zero Hour / Red Clash
+ *
+ * runs on hardware similar to Lady Bug
+ *
+ * initial driver by inkling
+ *
+ * Notes:
+ * - In the Tehkan set (redclashta) the ship doesn't move during attract mode.
+ *   Earlier version? Gameplay is different too.
+ *
+ * TODO:
+ * - redclash supports more background layer effects: white+mixed with other colors
+ *   scrolling at the same speed as the stars, it's used in canyon parts and during the
+ *   big ufo explosion
+ * - redclash canyon level, a gap sometimes appears on the right side, maybe BTANB
+ * - replace samples with netlist audio (schematics available for zerohour)
+ * - zerohour should play a beep when an orange asteroid is shot (not sure if it's
+ *   worth simulating this, netlist would auto solve this problem)
+ * - does redclash have more triggered sounds? according to a pcb video, it only
+ *   has the player shot sound, no explosions (not counting the beeper)
+ * - redclash beeper frequency range should be higher, but it can't be solved with a
+ *   simple multiply calculation. Besides, anything more than right now and ears will
+ *   be destroyed, so maybe the sound is softer(filtered)
+ *
+ * BTANB:
+ * - redclash gameplay tempo is erratic (many slowdowns)
+ * - redclash beeper sound stops abruptly at the canyon parts
+ * - other than the pitch being inaccurate (see TODO), redclash beeper really does
+ *   sound like garbage, the only time it sounds pleasing is during the boss fight
+ */
 
 #include "driver.h"
 
@@ -56,11 +54,11 @@ extern VIDEO_UPDATE( zerohour );
 extern VIDEO_UPDATE( redclash );
 extern VIDEO_EOF( redclash );
 
-/*
-  This game doesn't have VBlank interrupts.
-  Interrupts are still used, but they are related to coin
-  slots. Left slot generates an IRQ, Right slot a NMI.
-*/
+/**
+ * This game doesn't have VBlank interrupts.
+ * Interrupts are still used, but they are related to coin
+ * slots. Left slot generates an IRQ, Right slot a NMI.
+ */
 INTERRUPT_GEN( redclash_interrupt )
 {
 	if (readinputport(4) & 1)	/* Left Coin */
@@ -648,12 +646,6 @@ static MACHINE_DRIVER_START( redclash )
 	MDRV_SOUND_REPLACE("dac", DAC, 0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.2)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 static DRIVER_INIT( zerohour )
 {

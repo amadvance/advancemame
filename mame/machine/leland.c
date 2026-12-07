@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Paul Leaman
-/***************************************************************************
-
-    Cinemat/Leland driver
-
-    driver by Aaron Giles and Paul Leaman
-
-***************************************************************************/
+/*
+ * Cinemat/Leland driver
+ *
+ * driver by Aaron Giles and Paul Leaman
+ */
 
 #include "driver.h"
 #include "machine/eeprom.h"
@@ -14,12 +12,6 @@
 #include "leland.h"
 #include "sound/ay8910.h"
 
-
-/*************************************
- *
- *  Debugging
- *
- *************************************/
 
 /* define these to 0 to disable, or to 1 to enable */
 #define LOG_KEYCARDS		0
@@ -32,12 +24,6 @@
 #define LOG_XROM			0
 
 
-
-/*************************************
- *
- *  Global variables
- *
- *************************************/
 
 UINT8 leland_dac_control;
 
@@ -86,12 +72,6 @@ static void ataxx_interrupt_callback(int scanline);
 
 
 
-/*************************************
- *
- *  Generic dial encoding
- *
- *************************************/
-
 static int dial_compute_value(int new_val, int indx)
 {
 	int delta = new_val - (int)dial_last_input[indx];
@@ -122,12 +102,6 @@ static int dial_compute_value(int new_val, int indx)
 
 
 
-/*************************************
- *
- *  Cerberus inputs
- *
- *************************************/
-
 READ8_HANDLER( cerberus_dial_1_r )
 {
 	int original = readinputport(0);
@@ -144,12 +118,6 @@ READ8_HANDLER( cerberus_dial_2_r )
 }
 
 
-
-/*************************************
- *
- *  Alley Master inputs
- *
- *************************************/
 
 UINT8 *alleymas_kludge_mem;
 
@@ -174,12 +142,6 @@ WRITE8_HANDLER( alleymas_joystick_kludge )
 }
 
 
-
-/*************************************
- *
- *  Danger Zone inputs
- *
- *************************************/
 
 static void update_dangerz_xy(void)
 {
@@ -227,12 +189,6 @@ READ8_HANDLER( dangerz_input_upper_r )
 
 
 
-/*************************************
- *
- *  Red Line Racer inputs
- *
- *************************************/
-
 static const UINT8 redline_pedal_value[8] = { 0xf0, 0xe0, 0xc0, 0xd0, 0x90, 0xb0, 0x30, 0x70 };
 
 READ8_HANDLER( redline_pedal_1_r )
@@ -262,12 +218,6 @@ READ8_HANDLER( redline_wheel_2_r )
 
 
 
-/*************************************
- *
- *  Super Offroad inputs
- *
- *************************************/
-
 READ8_HANDLER( offroad_wheel_1_r )
 {
 	return dial_compute_value(readinputport(7), 0);
@@ -287,24 +237,12 @@ READ8_HANDLER( offroad_wheel_3_r )
 
 
 
-/*************************************
- *
- *  Ataxx inputs
- *
- *************************************/
-
 READ8_HANDLER( ataxx_trackball_r )
 {
 	return dial_compute_value(readinputport(3 + offset), offset);
 }
 
 
-
-/*************************************
- *
- *  Indy Heat inputs
- *
- *************************************/
 
 READ8_HANDLER( indyheat_wheel_r )
 {
@@ -350,12 +288,6 @@ WRITE8_HANDLER( indyheat_analog_w )
 }
 
 
-
-/*************************************
- *
- *  Machine initialization
- *
- *************************************/
 
 MACHINE_START( leland )
 {
@@ -461,12 +393,6 @@ MACHINE_RESET( ataxx )
 
 
 
-/*************************************
- *
- *  Master CPU interrupt handling
- *
- *************************************/
-
 static void leland_interrupt_callback(int scanline)
 {
 	extern UINT8 leland_last_scanline_int;
@@ -515,12 +441,6 @@ INTERRUPT_GEN( leland_master_interrupt )
 
 
 
-/*************************************
- *
- *  Master CPU bankswitch handlers
- *
- *************************************/
-
 WRITE8_HANDLER( leland_master_alt_bankswitch_w )
 {
 	/* update any bankswitching */
@@ -535,14 +455,18 @@ WRITE8_HANDLER( leland_master_alt_bankswitch_w )
 }
 
 
-/* bankswitching for Cerberus */
+/**
+ * Bankswitching for Cerberus
+ */
 void cerberus_bankswitch(void)
 {
 	/* no bankswitching */
 }
 
 
-/* bankswitching for Mayhem 2002, Power Play, World Series Baseball, and Alley Master */
+/**
+ * Bankswitching for Mayhem 2002, Power Play, World Series Baseball, and Alley Master
+ */
 void mayhem_bankswitch(void)
 {
 	UINT8 *address;
@@ -557,7 +481,9 @@ void mayhem_bankswitch(void)
 }
 
 
-/* bankswitching for Danger Zone */
+/**
+ * Bankswitching for Danger Zone
+ */
 void dangerz_bankswitch(void)
 {
 	UINT8 *address;
@@ -572,7 +498,9 @@ void dangerz_bankswitch(void)
 }
 
 
-/* bankswitching for Baseball the Season II, Super Baseball, and Strike Zone */
+/**
+ * Bankswitching for Baseball the Season II, Super Baseball, and Strike Zone
+ */
 void basebal2_bankswitch(void)
 {
 	UINT8 *address;
@@ -590,7 +518,9 @@ void basebal2_bankswitch(void)
 }
 
 
-/* bankswitching for Red Line Racer */
+/**
+ * Bankswitching for Red Line Racer
+ */
 void redline_bankswitch(void)
 {
 	static const UINT32 bank_list[] = { 0x10000, 0x18000, 0x02000, 0x02000 };
@@ -606,7 +536,9 @@ void redline_bankswitch(void)
 }
 
 
-/* bankswitching for Viper, Quarterback, Team Quarterback, and All American Football */
+/**
+ * Bankswitching for Viper, Quarterback, Team Quarterback, and All American Football
+ */
 void viper_bankswitch(void)
 {
 	static const UINT32 bank_list[] = { 0x02000, 0x10000, 0x18000, 0x02000 };
@@ -627,7 +559,9 @@ void viper_bankswitch(void)
 }
 
 
-/* bankswitching for Super Offroad, Super Offroad Track Pack, and Pig Out */
+/**
+ * Bankswitching for Super Offroad, Super Offroad Track Pack, and Pig Out
+ */
 void offroad_bankswitch(void)
 {
 	static const UINT32 bank_list[] = { 0x02000, 0x02000, 0x10000, 0x18000, 0x20000, 0x28000, 0x30000, 0x38000 };
@@ -648,7 +582,9 @@ void offroad_bankswitch(void)
 }
 
 
-/* bankswitching for Ataxx, WSF, Indy Heat, and Brute Force */
+/**
+ * Bankswitching for Ataxx, WSF, Indy Heat, and Brute Force
+ */
 void ataxx_bankswitch(void)
 {
 	static const UINT32 bank_list[] =
@@ -681,12 +617,6 @@ void ataxx_bankswitch(void)
 
 
 
-/*************************************
- *
- *  EEPROM handling (64 x 16bits)
- *
- *************************************/
-
 void leland_init_eeprom(UINT8 default_val, const UINT16 *data, UINT8 serial_offset, UINT8 serial_type)
 {
 	static struct EEPROM_interface eeprom_interface =
@@ -712,11 +642,12 @@ void leland_init_eeprom(UINT8 default_val, const UINT16 *data, UINT8 serial_offs
 		eeprom_data[offset * 2 + 1] = value & 0xff;
 	}
 
-	/* pick a serial number -- examples of real serial numbers:
-
-        Team QB:      21101957
-        AAFB:         26101119 and 26101039
-    */
+	/*
+	 * pick a serial number -- examples of real serial numbers:
+	 *
+	 *  Team QB:      21101957
+	 *  AAFB:         26101119 and 26101039
+	 */
 	serial = 0x12345678;
 
 	/* switch off the serial number type */
@@ -774,12 +705,6 @@ void leland_init_eeprom(UINT8 default_val, const UINT16 *data, UINT8 serial_offs
 
 
 
-/*************************************
- *
- *  EEPROM handling (128 x 16bits)
- *
- *************************************/
-
 void ataxx_init_eeprom(UINT8 default_val, const UINT16 *data, UINT8 serial_offset)
 {
 	static struct EEPROM_interface eeprom_interface =
@@ -807,11 +732,12 @@ void ataxx_init_eeprom(UINT8 default_val, const UINT16 *data, UINT8 serial_offse
 		eeprom_data[offset * 2 + 1] = value & 0xff;
 	}
 
-	/* pick a serial number -- examples of real serial numbers:
-
-        WSF:         30101190
-        Indy Heat:   31201339
-    */
+	/*
+	 * pick a serial number -- examples of real serial numbers:
+	 *
+	 *  WSF:         30101190
+	 *  Indy Heat:   31201339
+	 */
 	serial = 0x12345678;
 
 	/* encrypt the serial number */
@@ -852,12 +778,6 @@ void ataxx_init_eeprom(UINT8 default_val, const UINT16 *data, UINT8 serial_offse
 
 
 
-/*************************************
- *
- *  Ataxx EEPROM interfacing
- *
- *************************************/
-
 READ8_HANDLER( ataxx_eeprom_r )
 {
 	int port = readinputport(2);
@@ -876,12 +796,6 @@ WRITE8_HANDLER( ataxx_eeprom_w )
 }
 
 
-
-/*************************************
- *
- *  Battery backed RAM
- *
- *************************************/
 
 WRITE8_HANDLER( leland_battery_ram_w )
 {
@@ -949,54 +863,45 @@ NVRAM_HANDLER( ataxx )
 }
 
 
-/*************************************
+/**
+ * A note about keycards:
  *
- *  Master CPU keycard I/O
+ * These were apparently static programmable ROMs that could be
+ * inserted into certain games. The games would then save/load
+ * statistics on them.
  *
- ************************************/
-
-/*--------------------------------------------------------------------
-
-  A note about keycards:
-
-  These were apparently static programmable ROMs that could be
-  inserted into certain games. The games would then save/load
-  statistics on them.
-
-  The data is accessed via a serial protocol, which is
-  implemented below. There are two known commands that are
-  written; each command is 3 bytes and accesses 128 bytes of
-  data from the keycard:
-
-        62 00 80
-        9D 00 80
-
-  the last byte appears to specify the length of data to transfer.
-
-  The format of the data on the card is pretty heavily encrypted.
-  The first 7 bytes read serves as a header:
-
-        D5 43 49 4E 2A xx yy
-
-  where xx is a game-specific key, and yy is the complement of the
-  key. For example, World Series Baseball uses 04/FB. Alley Master
-  uses 05/FA.
-
-  The last 112 bytes of data is encrypted via the following method:
-
-        for (i = 16, b = 0x70, r = 0x08; i < 128; i++, b--, r += 0x10)
-        {
-            UINT8 a = original_data[i] ^ 0xff;
-            a = (a >> 3) | (a << 5);
-            a = (((a ^ r) + 1 + b) ^ b) - b;
-            encrypted_data[i] = a;
-        }
-
-  The data that is encrypted is stored alternating with a checksum
-  byte. The checksum for a value A is ((A ^ 0xa5) + 0x27) ^ 0x34.
-
---------------------------------------------------------------------*/
-
+ * The data is accessed via a serial protocol, which is
+ * implemented below. There are two known commands that are
+ * written; each command is 3 bytes and accesses 128 bytes of
+ * data from the keycard:
+ *
+ *       62 00 80
+ *       9D 00 80
+ *
+ * the last byte appears to specify the length of data to transfer.
+ *
+ * The format of the data on the card is pretty heavily encrypted.
+ * The first 7 bytes read serves as a header:
+ *
+ *       D5 43 49 4E 2A xx yy
+ *
+ * where xx is a game-specific key, and yy is the complement of the
+ * key. For example, World Series Baseball uses 04/FB. Alley Master
+ * uses 05/FA.
+ *
+ * The last 112 bytes of data is encrypted via the following method:
+ *
+ *       for (i = 16, b = 0x70, r = 0x08; i < 128; i++, b--, r += 0x10)
+ *       {
+ *           UINT8 a = original_data[i] ^ 0xff;
+ *           a = (a >> 3) | (a << 5);
+ *           a = (((a ^ r) + 1 + b) ^ b) - b;
+ *           encrypted_data[i] = a;
+ *       }
+ *
+ * The data that is encrypted is stored alternating with a checksum
+ * byte. The checksum for a value A is ((A ^ 0xa5) + 0x27) ^ 0x34.
+ */
 static int keycard_r(void)
 {
 	int result = 0;
@@ -1089,12 +994,6 @@ static void keycard_w(int data)
 
 
 
-/*************************************
- *
- *  Master CPU analog and keycard I/O
- *
- *************************************/
-
 READ8_HANDLER( leland_master_analog_key_r )
 {
 	int result = 0;
@@ -1147,12 +1046,6 @@ WRITE8_HANDLER( leland_master_analog_key_w )
 }
 
 
-
-/*************************************
- *
- *  Master CPU internal I/O
- *
- *************************************/
 
 READ8_HANDLER( leland_master_input_r )
 {
@@ -1298,12 +1191,6 @@ WRITE8_HANDLER( ataxx_master_output_w )
 
 
 
-/*************************************
- *
- *  Master CPU palette gates
- *
- *************************************/
-
 WRITE8_HANDLER( leland_gated_paletteram_w )
 {
 	if (wcol_enable)
@@ -1372,12 +1259,6 @@ READ8_HANDLER( ataxx_paletteram_and_misc_r )
 
 
 
-/*************************************
- *
- *  AY8910-controlled graphics latch
- *
- *************************************/
-
 READ8_HANDLER( leland_sound_port_r )
 {
     return leland_gfx_control;
@@ -1407,12 +1288,6 @@ WRITE8_HANDLER( leland_sound_port_w )
 }
 
 
-
-/*************************************
- *
- *  Slave CPU bankswitching
- *
- *************************************/
 
 WRITE8_HANDLER( leland_slave_small_banksw_w )
 {
@@ -1469,12 +1344,6 @@ WRITE8_HANDLER( ataxx_slave_banksw_w )
 
 
 
-/*************************************
- *
- *  Slave CPU I/O
- *
- *************************************/
-
 READ8_HANDLER( leland_raster_r )
 {
 	int scanline = cpu_getscanline();
@@ -1483,13 +1352,9 @@ READ8_HANDLER( leland_raster_r )
 
 
 
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
-
-/* also called by Ataxx */
+/**
+ * Also called by Ataxx
+ */
 void leland_rotate_memory(int cpunum)
 {
 	int startaddr = 0x10000;

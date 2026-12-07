@@ -1,42 +1,36 @@
 // license:BSD-3-Clause
 // copyright-holders:Brad Oliver
-/***************************************************************************
-
-Jack the Giant Killer memory map (preliminary)
-
-driver by Brad Oliver
-
-
-Main CPU
---------
-0000-3fff  ROM
-4000-5fff  RAM
-b000-b07f  sprite ram
-b400       command for sound CPU
-b500-b505  input ports
-b506       screen flip off
-b507       screen flip on
-b600-b61f  palette ram
-b800-bbff  video ram
-bc00-bfff  color ram
-c000-ffff  More ROM
-
-Sound CPU (appears to run in interrupt mode 1)
----------
-0000-0fff  ROM
-1000-1fff  ROM (Zzyzzyxx only)
-4000-43ff  RAM
-6000-6fff  R/C filter ???
-
-I/O
----
-0x40: Read - ay-8910 port 0
-      Write - ay-8910 write
-0x80: Write - ay-8910 control
-
-The 2 ay-8910 read ports are responsible for reading the sound commands.
-
-***************************************************************************/
+/*
+ * Jack the Giant Killer memory map (preliminary)
+ *
+ * driver by Brad Oliver
+ *
+ * Main CPU
+ * 0000-3fff  ROM
+ * 4000-5fff  RAM
+ * b000-b07f  sprite ram
+ * b400       command for sound CPU
+ * b500-b505  input ports
+ * b506       screen flip off
+ * b507       screen flip on
+ * b600-b61f  palette ram
+ * b800-bbff  video ram
+ * bc00-bfff  color ram
+ * c000-ffff  More ROM
+ *
+ * Sound CPU (appears to run in interrupt mode 1)
+ * 0000-0fff  ROM
+ * 1000-1fff  ROM (Zzyzzyxx only)
+ * 4000-43ff  RAM
+ * 6000-6fff  R/C filter ???
+ *
+ * I/O
+ * 0x40: Read - ay-8910 port 0
+ *       Write - ay-8910 write
+ * 0x80: Write - ay-8910 control
+ *
+ * The 2 ay-8910 read ports are responsible for reading the sound commands.
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -93,9 +87,7 @@ static MACHINE_RESET( joinem )
 		joinem_scroll_w(i, 0);
 }
 
-/*
-    Super Triv questions read handler
-*/
+/* Super Triv questions read handler */
 
 static int question_address = 0;
 static int question_rom = 0;
@@ -103,18 +95,18 @@ static int remap_address[16];
 
 static READ8_HANDLER( striv_question_r )
 {
-	// Set-up the remap table for every 16 bytes
+	/* Set-up the remap table for every 16 bytes */
 	if((offset & 0xc00) == 0x800)
 	{
 		remap_address[offset & 0x0f] = (offset & 0xf0) >> 4;
 	}
-	// Select which rom to read and the high 5 bits of address
+	/* Select which rom to read and the high 5 bits of address */
 	else if((offset & 0xc00) == 0xc00)
 	{
 		question_rom = offset & 7;
 		question_address = (offset & 0xf8) << 7;
 	}
-	// Read the actual byte from question roms
+	/* Read the actual byte from question roms */
 	else
 	{
 		UINT8 *ROM = memory_region(REGION_USER1);
@@ -122,7 +114,7 @@ static READ8_HANDLER( striv_question_r )
 
 		real_address = question_address | (offset & 0x3f0) | remap_address[offset & 0x0f];
 
-		// Check if it wants to read from the upper 8 roms or not
+		/* Check if it wants to read from the upper 8 roms or not */
 		if(offset & 0x400)
 			real_address |= 0x8000 * (question_rom + 8);
 		else
@@ -131,7 +123,7 @@ static READ8_HANDLER( striv_question_r )
 		return ROM[real_address];
 	}
 
-	return 0; // the value read from the configuration reads is discarded
+	return 0; /* the value read from the configuration reads is discarded */
 }
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
@@ -386,7 +378,7 @@ INPUT_PORTS_START( zzyzzyxx )
 	PORT_DIPNAME( 0x08, 0x00, "Starting Laps" )
 	PORT_DIPSETTING(    0x00, "2" )
 	PORT_DIPSETTING(    0x08, "3" )
-	PORT_DIPNAME( 0x10, 0x00, "Difficulty of Pleasing Lola" ) // /me Raises eyebrow (EC)
+	PORT_DIPNAME( 0x10, 0x00, "Difficulty of Pleasing Lola" ) /* /me Raises eyebrow (EC) */
 	PORT_DIPSETTING(    0x00, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( Hard ) )
 	PORT_DIPNAME( 0x20, 0x00, "Show Intermissions" )
@@ -395,8 +387,8 @@ INPUT_PORTS_START( zzyzzyxx )
 	PORT_DIPNAME( 0xc0, 0x40, "Extra Lives" )
 	PORT_DIPSETTING(    0x00, "3 under 4000 pts" )
 	PORT_DIPSETTING(    0x80, "5 under 4000 pts" )
-	PORT_DIPSETTING(    0x40, DEF_STR( None ) )			// 3 under 0 pts
-//  PORT_DIPSETTING(    0xc0, DEF_STR( None ) )         // 5 under 0 pts
+	PORT_DIPSETTING(    0x40, DEF_STR( None ) )			/* 3 under 0 pts */
+/* PORT_DIPSETTING(    0xc0, DEF_STR( None ) )         // 5 under 0 pts */
 
 	PORT_START_TAG("IN2")
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_START1 )
@@ -503,7 +495,7 @@ INPUT_PORTS_START( sucasino )
 	PORT_DIPNAME( 0x08, 0x00, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( On ) )
-	PORT_DIPNAME( 0x70, 0x00, DEF_STR( Unknown ) )			// Check code at 0xf700
+	PORT_DIPNAME( 0x70, 0x00, DEF_STR( Unknown ) )			/* Check code at 0xf700 */
 	PORT_DIPSETTING(    0x00, "0" )
 	PORT_DIPSETTING(    0x10, "1" )
 	PORT_DIPSETTING(    0x20, "2" )
@@ -616,12 +608,12 @@ INPUT_PORTS_START( tripool )
 
 	PORT_START_TAG("IN4")
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_BUTTON1 )
-	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_BUTTON2 ) // not needed?
+	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_BUTTON2 ) /* not needed? */
 	PORT_BIT( 0xfc, IP_ACTIVE_HIGH, IPT_UNUSED )
 
 	PORT_START_TAG("IN5")
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_COCKTAIL
-	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_COCKTAIL  // not needed?
+	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_COCKTAIL  /* not needed? */
 	PORT_BIT( 0xfc, IP_ACTIVE_HIGH, IPT_UNUSED )
 INPUT_PORTS_END
 
@@ -679,30 +671,30 @@ INPUT_PORTS_START( joinem )
 	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN  ) PORT_8WAY
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY
 	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT  ) PORT_8WAY
-	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_UNKNOWN ) // 1S in testmode
-	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_UNKNOWN ) // 1J "
-	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_UNKNOWN ) // X6 "
-	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_UNKNOWN ) // X7 "
+	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_UNKNOWN ) /* 1S in testmode */
+	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_UNKNOWN ) /* 1J " */
+	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_UNKNOWN ) /* X6 " */
+	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_UNKNOWN ) /* X7 " */
 
 	PORT_START_TAG("IN1")
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP    ) PORT_8WAY PORT_COCKTAIL
 	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN  ) PORT_8WAY PORT_COCKTAIL
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_COCKTAIL
 	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT  ) PORT_8WAY PORT_COCKTAIL
-	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_UNKNOWN ) // 2S in testmode
-	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_UNKNOWN ) // 2J "
-	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_UNKNOWN ) // Y6 "
-	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_UNKNOWN ) // Y7 "
+	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_UNKNOWN ) /* 2S in testmode */
+	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_UNKNOWN ) /* 2J " */
+	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_UNKNOWN ) /* Y6 " */
+	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_UNKNOWN ) /* Y7 " */
 
 	PORT_START_TAG("IN2")
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_COIN1 )
 	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_COIN2 )
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_START1 )
 	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_START2 )
-	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_UNKNOWN ) // Z4 in testmode
-	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_UNKNOWN ) // Z5 "
-	PORT_BIT( 0x40, IP_ACTIVE_LOW,  IPT_UNKNOWN ) // Z6 ", locks up at boot if low?
-	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_UNKNOWN ) // ?
+	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_UNKNOWN ) /* Z4 in testmode */
+	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_UNKNOWN ) /* Z5 " */
+	PORT_BIT( 0x40, IP_ACTIVE_LOW,  IPT_UNKNOWN ) /* Z6 ", locks up at boot if low? */
+	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_UNKNOWN ) /* ? */
 INPUT_PORTS_END
 
 
@@ -818,7 +810,7 @@ INPUT_PORTS_START( striv )
 	PORT_SERVICE( 0x80, IP_ACTIVE_LOW )
 
 	PORT_START_TAG("DSW2")
-	PORT_BIT( 0xff, IP_ACTIVE_HIGH, IPT_UNUSED ) //?
+	PORT_BIT( 0xff, IP_ACTIVE_HIGH, IPT_UNUSED ) /* ? */
 
 	PORT_START_TAG("IN2")
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_UNUSED )
@@ -845,7 +837,7 @@ INPUT_PORTS_START( striv )
 	PORT_BIT( 0xfd, IP_ACTIVE_HIGH, IPT_UNUSED )
 
 	PORT_START_TAG("IN5")
-	PORT_BIT( 0xff, IP_ACTIVE_HIGH, IPT_UNUSED ) //?
+	PORT_BIT( 0xff, IP_ACTIVE_HIGH, IPT_UNUSED ) /* ? */
 INPUT_PORTS_END
 
 
@@ -978,12 +970,6 @@ static MACHINE_DRIVER_START( unclepoo )
 	MDRV_VBLANK_DURATION((int)(1000000.0*24*384/(18000000/3)))
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( jack )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
@@ -1233,80 +1219,75 @@ ROM_START( joinem )
 ROM_END
 
 /*
-
-Super Triv
-?, 1985
-
-PCB Layout
-----------
-
-Top Board
-
-P-1244-1A MADE IN JAPAN
-HARA INDUSTRIES JAPAN CO., LTD.
-|-------------------------------------------|
-|                                           |
-|                                      2114 |
-|       VOL                            2114 |
-|                                DIP40      |
-|                                           |
-|  DSW1    6116                             |
-|4 DSW2    6116    6116                     |
-|4         DIP24   BC3.7E                   |
-|W         PR4.6F  BC2.6E             SND.5A|
-|A         PR3.5F  BC1.5E                   |
-|Y         PR2.4F                           |
-|          DIP24         Z80                |
-|                                 Z80       |
-|--|---CN-J----|----------------------------|
-   |-----------|
-
-Notes:
-      DIP24/40 - Empty sockets used to connect ROM daughterboard to main board
-      Z80      - Z80 CPU running at 3.000MHz (both)
-      6116     - 2K x8 SRAM
-      2114     - 1K x4 SRAM
-      CN-J     - 50 pin flat cable PCB joiner
-
-Bottom Board
-
-P-1244-2A MADE IN JAPAN
-|-------------------------------------------|
-|                  82S16              18MHz |
-|                  82S16                    |
-|                  82S16                    |
-|                  82S16                    |
-|                  82S16                    |
-|   2114  2114                              |
-|   2114  2114                              |
-|   2114  2114                       CHR3.5A|
-|   2114  2114                              |
-|   2114                             CHR2.4A|
-|   2114                                    |
-|   2114                             CHR1.2A|
-|   2114                             CHR0.1A|
-|--|---CN-J----|----------------------------|
-   |-----------|
-Notes:
-      82S16 - 256bytes x 1bit Bipolar DRAM
-      2114  - 1K x4 SRAM
-      CN-J  - 50 pin flat cable PCB joiner
-
-
-ROM Daughterboard
-
-|-----------------------------|
-|ROM.U7  TBFT1.U14  AY3-8910  |
-|ROM.U6  TBFT0.U13  TBFD0.U21 |
-|        TBFL2.U12            |
-|        TBFL1.U11            |
-|        TBFL0.U10            |
-|        TBFD3.U9             |
-|PR1.F2  TBFD2.U8   TBFD1.U15 |
-|-----------------------------|
-
-
-*/
+ * Super Triv
+ * ?, 1985
+ *
+ * PCB Layout
+ *
+ * Top Board
+ *
+ * P-1244-1A MADE IN JAPAN
+ * HARA INDUSTRIES JAPAN CO., LTD.
+ * |-------------------------------------------|
+ * |                                           |
+ * |                                      2114 |
+ * |       VOL                            2114 |
+ * |                                DIP40      |
+ * |                                           |
+ * |  DSW1    6116                             |
+ * |4 DSW2    6116    6116                     |
+ * |4         DIP24   BC3.7E                   |
+ * |W         PR4.6F  BC2.6E             SND.5A|
+ * |A         PR3.5F  BC1.5E                   |
+ * |Y         PR2.4F                           |
+ * |          DIP24         Z80                |
+ * |                                 Z80       |
+ * |--|---CN-J----|----------------------------|
+ *    |-----------|
+ *
+ * Notes:
+ *       DIP24/40 - Empty sockets used to connect ROM daughterboard to main board
+ *       Z80      - Z80 CPU running at 3.000MHz (both)
+ *       6116     - 2K x8 SRAM
+ *       2114     - 1K x4 SRAM
+ *       CN-J     - 50 pin flat cable PCB joiner
+ *
+ * Bottom Board
+ *
+ * P-1244-2A MADE IN JAPAN
+ * |-------------------------------------------|
+ * |                  82S16              18MHz |
+ * |                  82S16                    |
+ * |                  82S16                    |
+ * |                  82S16                    |
+ * |                  82S16                    |
+ * |   2114  2114                              |
+ * |   2114  2114                              |
+ * |   2114  2114                       CHR3.5A|
+ * |   2114  2114                              |
+ * |   2114                             CHR2.4A|
+ * |   2114                                    |
+ * |   2114                             CHR1.2A|
+ * |   2114                             CHR0.1A|
+ * |--|---CN-J----|----------------------------|
+ *    |-----------|
+ * Notes:
+ *       82S16 - 256bytes x 1bit Bipolar DRAM
+ *       2114  - 1K x4 SRAM
+ *       CN-J  - 50 pin flat cable PCB joiner
+ *
+ * ROM Daughterboard
+ *
+ * |-----------------------------|
+ * |ROM.U7  TBFT1.U14  AY3-8910  |
+ * |ROM.U6  TBFT0.U13  TBFD0.U21 |
+ * |        TBFL2.U12            |
+ * |        TBFL1.U11            |
+ * |        TBFL0.U10            |
+ * |        TBFD3.U9             |
+ * |PR1.F2  TBFD2.U8   TBFD1.U15 |
+ * |-----------------------------|
+ */
 
 ROM_START( striv )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
@@ -1339,9 +1320,9 @@ ROM_START( striv )
 	ROM_LOAD( "tbft0.u13",    0x38000, 0x8000, CRC(7d2e5e89) SHA1(4e56fe325b93d577602e8bcab3130f426cee3de4) )
 	ROM_LOAD( "tbft1.u14",    0x40000, 0x8000, CRC(d36246cf) SHA1(553ce72c35822694461adc2e572522a9eeff5667) )
 	ROM_LOAD( "tbfd1.u15",    0x48000, 0x8000, CRC(745db398) SHA1(52b6999699ebae8ed9ada45d47a8f8ee68e36bf1) )
-	// 0x50000 - 0x7ffff empty
+	/* 0x50000 - 0x7ffff empty */
 
-	ROM_REGION( 0x2000, REGION_USER2, ROMREGION_DISPOSE ) // ? probably leftover / unused, it's a program rom from Hyper Olympic
+	ROM_REGION( 0x2000, REGION_USER2, ROMREGION_DISPOSE ) /* ? probably leftover / unused, it's a program rom from Hyper Olympic */
 	ROM_LOAD( "tbfd0.u21",    0x0000, 0x2000, CRC(15b83099) SHA1(79827590d74f20c9a95723e06b05af2b15c34f5f) )
 ROM_END
 
@@ -1481,10 +1462,10 @@ static DRIVER_INIT( striv )
 		}
 	}
 
-	// Set-up the weirdest questions read ever done
+	/* Set-up the weirdest questions read ever done */
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0xc000, 0xcfff, 0, 0, striv_question_r);
 
-	// Nop out unused sprites writes
+	/* Nop out unused sprites writes */
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xb000, 0xb0ff, 0, 0, MWA8_NOP);
 
 	timer_rate = 128;

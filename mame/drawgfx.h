@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Aaron Giles
-/*********************************************************************
-
-    drawgfx.h
-
-    Generic graphic functions.
-
-*********************************************************************/
+/*
+ * Generic graphic functions.
+ */
 
 #ifndef __DRAWGFX_H__
 #define __DRAWGFX_H__
@@ -46,20 +42,21 @@ struct _gfx_layout
 typedef struct _gfx_layout gfx_layout;
 
 #define GFX_RAW 0x12345678
-/* When planeoffset[0] is set to GFX_RAW, the gfx data is left as-is, with no conversion.
-   No buffer is allocated for the decoded data, and gfxdata is set to point to the source
-   data; therefore, you must not use ROMREGION_DISPOSE.
-   xoffset[0] is an optional displacement (*8) from the beginning of the source data, while
-   yoffset[0] is the line modulo (*8) and charincrement the char modulo (*8). They are *8
-   for consistency with the usual behaviour, but the bottom 3 bits are not used.
-   GFX_PACKED is automatically set if planes is <= 4.
-
-   This special mode can be used to save memory in games that require several different
-   handlings of the same ROM data (e.g. metro.c can use both 4bpp and 8bpp tiles, and both
-   8x8 and 16x16; cps.c has 8x8, 16x16 and 32x32 tiles all fetched from the same ROMs).
-   Note, however, that performance will suffer in rotated games, since the gfx data will
-   not be prerotated and will rely on GFX_SWAPXY.
-*/
+/*
+ * When planeoffset[0] is set to GFX_RAW, the gfx data is left as-is, with no conversion.
+ * No buffer is allocated for the decoded data, and gfxdata is set to point to the source
+ * data; therefore, you must not use ROMREGION_DISPOSE.
+ * xoffset[0] is an optional displacement (*8) from the beginning of the source data, while
+ * yoffset[0] is the line modulo (*8) and charincrement the char modulo (*8). They are *8
+ * for consistency with the usual behaviour, but the bottom 3 bits are not used.
+ * GFX_PACKED is automatically set if planes is <= 4.
+ *
+ * This special mode can be used to save memory in games that require several different
+ * handlings of the same ROM data (e.g. metro.c can use both 4bpp and 8bpp tiles, and both
+ * 8x8 and 16x16; cps.c has 8x8, 16x16 and 32x32 tiles all fetched from the same ROMs).
+ * Note, however, that performance will suffer in rotated games, since the gfx data will
+ * not be prerotated and will rely on GFX_SWAPXY.
+ */
 
 struct _gfx_element
 {
@@ -187,7 +184,9 @@ void extract_scanline8(mame_bitmap *bitmap,int x,int y,int length,UINT8 *dst);
 void extract_scanline16(mame_bitmap *bitmap,int x,int y,int length,UINT16 *dst);
 
 
-/* Alpha blending functions */
+/**
+ * Alpha blending functions
+ */
 INLINE void alpha_set_level(int level)
 {
 	assert(level >= 0 && level <= 256);
@@ -232,32 +231,32 @@ INLINE UINT32 alpha_blend_r32( UINT32 d, UINT32 s, UINT8 level )
 }
 
 /*
-  Copy a bitmap applying rotation, zooming, and arbitrary distortion.
-  This function works in a way that mimics some real hardware like the Konami
-  051316, so it requires little or no further processing on the caller side.
-
-  Two 16.16 fixed point counters are used to keep track of the position on
-  the source bitmap. startx and starty are the initial values of those counters,
-  indicating the source pixel that will be drawn at coordinates (0,0) in the
-  destination bitmap. The destination bitmap is scanned left to right, top to
-  bottom; every time the cursor moves one pixel to the right, incxx is added
-  to startx and incxy is added to starty. Every time the cursor moves to the
-  next line, incyx is added to startx and incyy is added to startyy.
-
-  What this means is that if incxy and incyx are both 0, the bitmap will be
-  copied with only zoom and no rotation. If e.g. incxx and incyy are both 0x8000,
-  the source bitmap will be doubled.
-
-  Rotation is performed this way:
-  incxx = 0x10000 * cos(theta)
-  incxy = 0x10000 * -sin(theta)
-  incyx = 0x10000 * sin(theta)
-  incyy = 0x10000 * cos(theta)
-  this will perform a rotation around (0,0), you'll have to adjust startx and
-  starty to move the center of rotation elsewhere.
-
-  Optionally the bitmap can be tiled across the screen instead of doing a single
-  copy. This is obtained by setting the wraparound parameter to true.
+ * Copy a bitmap applying rotation, zooming, and arbitrary distortion.
+ * This function works in a way that mimics some real hardware like the Konami
+ * 051316, so it requires little or no further processing on the caller side.
+ *
+ * Two 16.16 fixed point counters are used to keep track of the position on
+ * the source bitmap. startx and starty are the initial values of those counters,
+ * indicating the source pixel that will be drawn at coordinates (0,0) in the
+ * destination bitmap. The destination bitmap is scanned left to right, top to
+ * bottom; every time the cursor moves one pixel to the right, incxx is added
+ * to startx and incxy is added to starty. Every time the cursor moves to the
+ * next line, incyx is added to startx and incyy is added to startyy.
+ *
+ * What this means is that if incxy and incyx are both 0, the bitmap will be
+ * copied with only zoom and no rotation. If e.g. incxx and incyy are both 0x8000,
+ * the source bitmap will be doubled.
+ *
+ * Rotation is performed this way:
+ * incxx = 0x10000 * cos(theta)
+ * incxy = 0x10000 * -sin(theta)
+ * incyx = 0x10000 * sin(theta)
+ * incyy = 0x10000 * cos(theta)
+ * this will perform a rotation around (0,0), you'll have to adjust startx and
+ * starty to move the center of rotation elsewhere.
+ *
+ * Optionally the bitmap can be tiled across the screen instead of doing a single
+ * copy. This is obtained by setting the wraparound parameter to true.
  */
 void copyrozbitmap(mame_bitmap *dest,mame_bitmap *src,
 		UINT32 startx,UINT32 starty,int incxx,int incxy,int incyx,int incyy,int wraparound,

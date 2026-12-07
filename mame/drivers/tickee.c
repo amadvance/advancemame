@@ -1,23 +1,21 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Raster Elite Tickee Tickats hardware
-
-    driver by Aaron Giles
-
-    Games supported:
-        * Tickee Tickats
-        * Ghost Hunter
-        * Tuts Tomb
-        * Mouse Attack
-        * Rapid Fire
-        * Mallet Madness
-
-    Known bugs:
-        * (Tickee) gun sometimes misfires
-
-***************************************************************************/
+/*
+ * Raster Elite Tickee Tickats hardware
+ *
+ * driver by Aaron Giles
+ *
+ * Games supported:
+ *     * Tickee Tickats
+ *     * Ghost Hunter
+ *     * Tuts Tomb
+ *     * Mouse Attack
+ *     * Rapid Fire
+ *     * Mallet Madness
+ *
+ * Known bugs:
+ *     * (Tickee) gun sometimes misfires
+ */
 
 #include "driver.h"
 #include "cpu/tms34010/tms34010.h"
@@ -33,12 +31,6 @@ UINT16 *tickee_control;
 
 
 
-/*************************************
- *
- *  Machine init
- *
- *************************************/
-
 static MACHINE_RESET( tickee )
 {
 	ticket_dispenser_init(100, 0, 1);
@@ -47,12 +39,6 @@ static MACHINE_RESET( tickee )
 }
 
 
-
-/*************************************
- *
- *  Miscellaneous control bits
- *
- *************************************/
 
 static READ8_HANDLER( port1_r )
 {
@@ -66,22 +52,17 @@ static READ8_HANDLER( port2_r )
 
 
 
-/*************************************
- *
- *  Miscellaneous control bits
- *
- *************************************/
-
 static WRITE16_HANDLER( tickee_control_w )
 {
 	UINT16 olddata = tickee_control[offset];
 
-	/* offsets:
-
-        2 = palette flash (0 normally, 1 when trigger is pressed)
-        3 = ticket motor (bit 3 = 0 for left motor, bit 2 = 0 for right motor)
-        6 = lamps? (changing all the time)
-    */
+	/*
+	 * offsets:
+	 *
+	 *  2 = palette flash (0 normally, 1 when trigger is pressed)
+	 *  3 = ticket motor (bit 3 = 0 for left motor, bit 2 = 0 for right motor)
+	 *  6 = lamps? (changing all the time)
+	 */
 
 	COMBINE_DATA(&tickee_control[offset]);
 
@@ -96,12 +77,6 @@ static WRITE16_HANDLER( tickee_control_w )
 }
 
 
-
-/*************************************
- *
- *  Memory maps
- *
- *************************************/
 
 static int rapidfir_ticket_motor;
 
@@ -264,7 +239,7 @@ static ADDRESS_MAP_START( tickee_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-/* addreses in the 04x range shifted slightly...*/
+/* addreses in the 04x range shifted slightly... */
 static ADDRESS_MAP_START( ghoshunt_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x00000000, 0x003fffff) AM_RAM AM_BASE(&tickee_vram)
 	AM_RANGE(0x02000000, 0x02ffffff) AM_ROM AM_REGION(REGION_USER1, 0)
@@ -281,12 +256,6 @@ static ADDRESS_MAP_START( ghoshunt_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Input ports
- *
- *************************************/
 
 INPUT_PORTS_START( tickee )
 	PORT_START
@@ -611,12 +580,6 @@ static INPUT_PORTS_START( maletmad )
 	PORT_BIT( 0xff, IP_ACTIVE_HIGH, IPT_UNUSED )
 INPUT_PORTS_END
 
-/*************************************
- *
- *  Sound interfaces
- *
- *************************************/
-
 static struct AY8910interface ay8910_interface_1 =
 {
 	input_port_0_r,
@@ -631,12 +594,6 @@ static struct AY8910interface ay8910_interface_2 =
 
 
 
-/*************************************
- *
- *  34010 configuration
- *
- *************************************/
-
 static struct tms34010_config tms_config =
 {
 	0,								/* halt on reset */
@@ -648,12 +605,6 @@ static struct tms34010_config tms_config =
 };
 
 
-
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
 
 MACHINE_DRIVER_START( tickee )
 
@@ -693,58 +644,56 @@ MACHINE_DRIVER_END
 
 
 /*
-
-Ghost Hunter
-Hanaho Games, 1996
-
-  and
-
-Tut's Tomb
-Island Design Inc., 1996
-
-PCB Layout
-----------
-
-|-----------------------------------------------|
-|VOL                              CN106  CN103  |
-|        NTE1423      ADV476KN50E    74LS175    |
-|                                               |
-|   YM2149            V52C4258Z80    74LS138    |
-|                                               |
-|   YM2149            V52C4258Z80    74LS373    |
-|                                               |
-|         DIPSW(8)    V52C4258Z80    74LS373    |
-|J                                              |
-|A         74LS161    V52C4258Z80    GHOSTHUN.7K|
-|M  74LS74                                      |
-|M         74LS273    |------|       GHOSTHUN.7J|
-|A                    |TMS   |                  |
-|          74LS74     |34010 |       GHOSTHUN.7H|
-|                     |------|                  |
-|          74LS14                    GHOSTHUN.7G|
-|   ULN2803           |---|                     |
-| TIP122   TIP122     |110|          DS1220Y    |
-| TIP122   TIP122     |---|    40MHz 14.31818MHz|
-| TIP122   TIP122    74LS273                    |
-|                              74LS245  74LS374 |
-|-------------------------------------|--CN2--|-|
-(All IC's shown)                      |-------|
-
-Notes:
-      34010 clocks - INCLK: 40.000MHz, VCLK: 7.15909MHz, HSYNC: 16.1kHz, VSYNC: 69Hz, BLANK: 69Hz
-      YM2149 clock - 1.7897725MHz [14.31818/8]
-      VSync        - 69Hz
-      HSync        - 15.78kHz
-      110          - AMD MACH110 High Density Electrically-Erasable CMOS Programmable Logic (PLCC44)
-      ADV476KN50E  - Analog Devices ADV476KN50E CMOS Monolithic 256x18 Color Palette RAM-DAC (DIP28)
-      DS1220Y      - Dallas Semiconductor DS1220Y 16K Nonvolatile SRAM (DIP24)
-      V52C4258Z80  - Vitelic V52C4258Z80 ?? possibly 256K x8 SRAM (ZIP28)
-      NTE1423      - NTE1423 5.7W Power Amplifier (SIP8)
-      CN2          - DB25 connector
-      CN103/106    - 4-pin connector for gun hookup
-      ULN2803      - Motorola ULN2803 Octal High Voltage, High Current Darlington Transistor Arrays (DIP18)
-      TIP122       - Motorola TIP122 General-Purpose NPN Darlington Transistor (TO-220)
-*/
+ * Ghost Hunter
+ * Hanaho Games, 1996
+ *
+ *   and
+ *
+ * Tut's Tomb
+ * Island Design Inc., 1996
+ *
+ * PCB Layout
+ *
+ * |-----------------------------------------------|
+ * |VOL                              CN106  CN103  |
+ * |        NTE1423      ADV476KN50E    74LS175    |
+ * |                                               |
+ * |   YM2149            V52C4258Z80    74LS138    |
+ * |                                               |
+ * |   YM2149            V52C4258Z80    74LS373    |
+ * |                                               |
+ * |         DIPSW(8)    V52C4258Z80    74LS373    |
+ * |J                                              |
+ * |A         74LS161    V52C4258Z80    GHOSTHUN.7K|
+ * |M  74LS74                                      |
+ * |M         74LS273    |------|       GHOSTHUN.7J|
+ * |A                    |TMS   |                  |
+ * |          74LS74     |34010 |       GHOSTHUN.7H|
+ * |                     |------|                  |
+ * |          74LS14                    GHOSTHUN.7G|
+ * |   ULN2803           |---|                     |
+ * | TIP122   TIP122     |110|          DS1220Y    |
+ * | TIP122   TIP122     |---|    40MHz 14.31818MHz|
+ * | TIP122   TIP122    74LS273                    |
+ * |                              74LS245  74LS374 |
+ * |-------------------------------------|--CN2--|-|
+ * (All IC's shown)                      |-------|
+ *
+ * Notes:
+ *       34010 clocks - INCLK: 40.000MHz, VCLK: 7.15909MHz, HSYNC: 16.1kHz, VSYNC: 69Hz, BLANK: 69Hz
+ *       YM2149 clock - 1.7897725MHz [14.31818/8]
+ *       VSync        - 69Hz
+ *       HSync        - 15.78kHz
+ *       110          - AMD MACH110 High Density Electrically-Erasable CMOS Programmable Logic (PLCC44)
+ *       ADV476KN50E  - Analog Devices ADV476KN50E CMOS Monolithic 256x18 Color Palette RAM-DAC (DIP28)
+ *       DS1220Y      - Dallas Semiconductor DS1220Y 16K Nonvolatile SRAM (DIP24)
+ *       V52C4258Z80  - Vitelic V52C4258Z80 ?? possibly 256K x8 SRAM (ZIP28)
+ *       NTE1423      - NTE1423 5.7W Power Amplifier (SIP8)
+ *       CN2          - DB25 connector
+ *       CN103/106    - 4-pin connector for gun hookup
+ *       ULN2803      - Motorola ULN2803 Octal High Voltage, High Current Darlington Transistor Arrays (DIP18)
+ *       TIP122       - Motorola TIP122 General-Purpose NPN Darlington Transistor (TO-220)
+ */
 
 MACHINE_DRIVER_START( ghoshunt )
 
@@ -851,12 +800,6 @@ static DRIVER_INIT( maletmad )
 }
 
 
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
-
 ROM_START( tickee )
 	ROM_REGION16_LE( 0x200000, REGION_USER1, 0 )	/* 34010 code */
 	ROM_LOAD16_BYTE( "3.ic4",  0x000000, 0x80000, CRC(5b1e399c) SHA1(681608f06bbaf3d258e9f4768a8a6c5047ad08ec) )
@@ -926,12 +869,6 @@ ROM_START( maletmad )
 	ROM_LOAD( "malletmadness_v2.1.u507", 0x000000, 0x80000, CRC(6a2c9021) SHA1(bff61ef696a2104a32aab6fdc51f504385d0c769) )
 
 ROM_END
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1994, tickee,   0, tickee,   tickee,   0, ROT0, "Raster Elite",  "Tickee Tickats", 0 )
 GAME( 1996, ghoshunt, 0, ghoshunt, ghoshunt, 0, ROT0, "Hanaho Games",  "Ghost Hunter", 0 )

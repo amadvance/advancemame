@@ -1,63 +1,62 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Andrea Mazzoleni
-/***************************************************************************
-
-    mips3jit.c
-
-    Optional MIPS3 recompiler built on sljit (included by mips3.c).
-
-    Straight-line runs of supported instructions (integer ALU, loads and
-    stores), ending at a branch (with its delay slot) or at the first
-    unsupported instruction, are translated into native code. Everything
-    else stays with the interpreter, which also runs whenever fewer cycles
-    are left in the timeslice than a block needs, so the instruction
-    timing is exactly the interpreter's, including the extra cycles of the
-    idle loop hotspots (mips3_add_hotspot).
-
-    Loads and stores go straight to fast RAM, found through a page table
-    (4 KB pages; the store table leaves out pages near translated code).
-    A plain load anywhere else calls the memory handler the interpreter
-    would, in the same CPU state. Any other access, or a store over
-    translated code, leaves the block just before that instruction
-    ("side exit") and the interpreter runs it, with its memory handlers,
-    PC and timing exactly as without the recompiler.
-
-    A block that leaves for an address whose block is translated and fits
-    in the timeslice jumps straight into it ("chaining"); otherwise it
-    returns to the dispatcher. On 64-bit hosts the most used registers of
-    a block stay in host registers while it runs, and the cycle counter
-    does on all hosts.
-
-    Only code in fast RAM (mips3_add_fastram) is translated; writes to
-    fast RAM that touch translated code flush the translation cache.
-    KSEG0/KSEG1 code and data are found in the regions registered at
-    those virtual addresses; code and data in the TLB mapped segments
-    (kuseg, KSEG2, KSEG3) through the TLB, in the regions registered at
-    the physical addresses the interpreter's memory handlers see.
-
-    On 32-bit hosts each 64-bit MIPS register is handled as two 32-bit
-    halves (low word first, as the little-endian host stores it); the few
-    64-bit instructions without a simple pair translation (variable
-    doubleword shifts) are left to the interpreter.
-
-    Off unless a driver enables it with mips3_set_jit().
-
-***************************************************************************/
+/*
+ * Optional MIPS3 recompiler built on sljit (included by mips3.c).
+ *
+ * Straight-line runs of supported instructions (integer ALU, loads and
+ * stores), ending at a branch (with its delay slot) or at the first
+ * unsupported instruction, are translated into native code. Everything
+ * else stays with the interpreter, which also runs whenever fewer cycles
+ * are left in the timeslice than a block needs, so the instruction
+ * timing is exactly the interpreter's, including the extra cycles of the
+ * idle loop hotspots (mips3_add_hotspot).
+ *
+ * Loads and stores go straight to fast RAM, found through a page table
+ * (4 KB pages; the store table leaves out pages near translated code).
+ * A plain load anywhere else calls the memory handler the interpreter
+ * would, in the same CPU state. Any other access, or a store over
+ * translated code, leaves the block just before that instruction
+ * ("side exit") and the interpreter runs it, with its memory handlers,
+ * PC and timing exactly as without the recompiler.
+ *
+ * A block that leaves for an address whose block is translated and fits
+ * in the timeslice jumps straight into it ("chaining"); otherwise it
+ * returns to the dispatcher. On 64-bit hosts the most used registers of
+ * a block stay in host registers while it runs, and the cycle counter
+ * does on all hosts.
+ *
+ * Only code in fast RAM (mips3_add_fastram) is translated; writes to
+ * fast RAM that touch translated code flush the translation cache.
+ * KSEG0/KSEG1 code and data are found in the regions registered at
+ * those virtual addresses; code and data in the TLB mapped segments
+ * (kuseg, KSEG2, KSEG3) through the TLB, in the regions registered at
+ * the physical addresses the interpreter's memory handlers see.
+ *
+ * On 32-bit hosts each 64-bit MIPS register is handled as two 32-bit
+ * halves (low word first, as the little-endian host stores it); the few
+ * 64-bit instructions without a simple pair translation (variable
+ * doubleword shifts) are left to the interpreter.
+ *
+ * Off unless a driver enables it with mips3_set_jit().
+ */
 
 /*
-    Differences from MAME:
-
-    Not in MAME, which translates the MIPS III code with its UML recompiler
-    (mips3drc.cpp). This recompiler is built on sljit, translates only the
-    instructions listed above and leaves everything else to the interpreter,
-    with the same timing.
-*/
+ * Differences from MAME:
+ *
+ * Not in MAME, which translates the MIPS III code with its UML recompiler
+ * (mips3drc.cpp). This recompiler is built on sljit, translates only the
+ * instructions listed above and leaves everything else to the interpreter,
+ * with the same timing.
+ */
 
 #if MIPS3_JIT_SUPPORTED
 
 #define JIT_MAX_BLOCK		64				/* instructions */
-#define JIT_CODEMAP_BITS	22				/* host address words, one byte each (data words next to
-											   code, like KI's text buffers, must not flush the code) */
+#define JIT_CODEMAP_BITS	22
+/*
+ * host address words, one byte each (data words next to
+ * code, like KI's text buffers, must not flush the code)
+ */
 #define JIT_CODEMAP_SIZE	(1 << JIT_CODEMAP_BITS)
 #define JIT_MAX_EXITS		(JIT_MAX_BLOCK * 4)
 
@@ -94,17 +93,17 @@ static UINT8 *jit_codemap;
 static int jit_code_present;
 
 /*
-	Page tables for the loads and stores of translated code: for each
-	4 KB page of the address space, host address minus MIPS address when
-	that page and the next one lie in one fast RAM region (so any access
-	of up to 8 bytes that starts in the page stays in that region), else
-	0. The store table also has 0 for read-only regions and for pages
-	whose bytes (or the next 8) may hold translated code, so a store
-	through it never needs the code map check. A 0 sends the access down
-	the general path (region by region, code map check, side exit). The
-	tables are mostly untouched zero pages: only the pages of the fast RAM
-	regions are ever written.
-*/
+ * Page tables for the loads and stores of translated code: for each
+ * 4 KB page of the address space, host address minus MIPS address when
+ * that page and the next one lie in one fast RAM region (so any access
+ * of up to 8 bytes that starts in the page stays in that region), else
+ * 0. The store table also has 0 for read-only regions and for pages
+ * whose bytes (or the next 8) may hold translated code, so a store
+ * through it never needs the code map check. A 0 sends the access down
+ * the general path (region by region, code map check, side exit). The
+ * tables are mostly untouched zero pages: only the pages of the fast RAM
+ * regions are ever written.
+ */
 #define JIT_PAGE_BITS		12
 #define JIT_PAGE_SIZE		(1 << JIT_PAGE_BITS)
 #define JIT_PAGES			(1 << (32 - JIT_PAGE_BITS))
@@ -114,16 +113,16 @@ static UINT32 jit_tpage0[MIPS3_MAX_FASTRAM], jit_tpage1[MIPS3_MAX_FASTRAM];	/* p
 static int jit_tregions;
 
 /*
-	TLB mapped segments (System Board Y2 runs from KSEG2, mapped once at
-	boot). Blocks are keyed by virtual PC and the tables by virtual page,
-	so once a mapped PC is found in fast RAM (jit_mapped), every TLB
-	change flushes the translations and the tables; until then TLB writes
-	cost nothing, as programs running from KSEG0/KSEG1 need. The tables
-	map runs of virtual pages lying contiguously in one fast RAM region;
-	jit_tables_code needs them to find each virtual alias of translated
-	code. Pages beyond JIT_MAX_RUNS runs stay out of the tables and their
-	accesses go to the interpreter.
-*/
+ * TLB mapped segments (System Board Y2 runs from KSEG2, mapped once at
+ * boot). Blocks are keyed by virtual PC and the tables by virtual page,
+ * so once a mapped PC is found in fast RAM (jit_mapped), every TLB
+ * change flushes the translations and the tables; until then TLB writes
+ * cost nothing, as programs running from KSEG0/KSEG1 need. The tables
+ * map runs of virtual pages lying contiguously in one fast RAM region;
+ * jit_tables_code needs them to find each virtual alias of translated
+ * code. Pages beyond JIT_MAX_RUNS runs stay out of the tables and their
+ * accesses go to the interpreter.
+ */
 #define JIT_MAX_RUNS		64
 static int jit_mapped;
 static struct
@@ -149,7 +148,9 @@ static void jit_flush(void)
 	jit_tables_for = -1;		/* no translated code now: rebuilt by the next compile */
 }
 
-/* host address of the TLB mapped virtual page vp, with its region, or 0 if not in fast RAM */
+/**
+ * Host address of the TLB mapped virtual page vp, with its region, or 0 if not in fast RAM
+ */
 static UINT8 *jit_tlb_host(UINT32 vp, struct mips3_fastram **region)
 {
 	UINT32 tlb = mips3.tlb_table[vp], phys;
@@ -166,7 +167,9 @@ static UINT8 *jit_tlb_host(UINT32 vp, struct mips3_fastram **region)
 	return 0;
 }
 
-/* the TLB mapped pages, through the TLB table as it is now (see jit_mapped) */
+/**
+ * The TLB mapped pages, through the TLB table as it is now (see jit_mapped)
+ */
 static void jit_build_mapped(void)
 {
 	UINT32 vp = 0, v, p;
@@ -258,7 +261,9 @@ static void jit_build_tables(void)
 	jit_tables_for = fastram_count;
 }
 
-/* no store fast path for MIPS addresses [m0, m1) */
+/**
+ * No store fast path for MIPS addresses [m0, m1)
+ */
 static void jit_tables_unstore(UINT32 m0, UINT32 m1)
 {
 	UINT32 p, plo;
@@ -268,7 +273,9 @@ static void jit_tables_unstore(UINT32 m0, UINT32 m1)
 		jit_wtable[p] = 0;
 }
 
-/* translated code at host bytes [h0, h1): no store fast path that could touch it */
+/**
+ * Translated code at host bytes [h0, h1): no store fast path that could touch it
+ */
 static void jit_tables_code(const UINT8 *h0, const UINT8 *h1)
 {
 	int i;
@@ -292,19 +299,21 @@ static void jit_tables_code(const UINT8 *h0, const UINT8 *h1)
 	}
 }
 
-/*
-	Called after every change of the TLB table (mips3.c). The translations
-	of mapped code and the mapped pages of the tables are only valid for
-	the TLB they were made with; this happens in the interpreter (no TLB
-	instruction is translated), never while a native block runs.
-*/
+/**
+ * Called after every change of the TLB table (mips3.c). The translations
+ * of mapped code and the mapped pages of the tables are only valid for
+ * the TLB they were made with; this happens in the interpreter (no TLB
+ * instruction is translated), never while a native block runs.
+ */
 static void jit_tlb_changed(void)
 {
 	if (jit_mapped)
 		jit_flush();
 }
 
-/* called by the fast RAM write handlers */
+/**
+ * Called by the fast RAM write handlers
+ */
 INLINE void jit_check_write(const void *host)
 {
 	if (jit_code_present)
@@ -353,10 +362,6 @@ static void jit_init(void)
 }
 
 
-/*************************************
- *  Code generation helpers
- *************************************/
-
 #if (defined SLJIT_64BIT_ARCHITECTURE && SLJIT_64BIT_ARCHITECTURE)
 #define JIT_HOST64		1
 #else
@@ -370,12 +375,12 @@ static void jit_init(void)
 #define JOFF_LO			((sljit_sw)offsetof(mips3_regs, lo))
 #define JMEM(off)		SLJIT_MEM1(SLJIT_S0), (off)
 /*
-	Register cache (64-bit hosts): inside a block the most used MIPS
-	registers live in host scratch registers, loaded where the block is
-	entered and written back to mips3.r wherever it is left (return,
-	side exit, chained jump) and around helper calls. jit_cache[n] is the
-	sljit register holding MIPS register n, or 0 (then it is in memory).
-*/
+ * Register cache (64-bit hosts): inside a block the most used MIPS
+ * registers live in host scratch registers, loaded where the block is
+ * entered and written back to mips3.r wherever it is left (return,
+ * side exit, chained jump) and around helper calls. jit_cache[n] is the
+ * sljit register holding MIPS register n, or 0 (then it is in memory).
+ */
 static sljit_s32 jit_cache[32];
 #define JREG(n)			(jit_cache[n] ? jit_cache[n] : SLJIT_MEM1(SLJIT_S0)), (jit_cache[n] ? 0 : JOFF_R(n))
 #define JREGH(n)		JMEM(JOFF_R(n) + 4)
@@ -395,13 +400,15 @@ static sljit_s32 jit_cache[32];
 #define OPC_UIMM(o)		((sljit_sw)(UINT16)(o))
 
 /*
-	Register helpers. Scratch registers R0-R3 only: S1 and S2 hold a
-	branch condition and a delay slot's host address around these.
-*/
+ * Register helpers. Scratch registers R0-R3 only: S1 and S2 hold a
+ * branch condition and a delay slot's host address around these.
+ */
 
 #if JIT_HOST64
 
-/* result of a 32-bit operation in R0, sign extended into a register */
+/**
+ * Result of a 32-bit operation in R0, sign extended into a register
+ */
 static void jit_store32(struct sljit_compiler *C, int reg)
 {
 	if (jit_cache[reg])
@@ -413,7 +420,9 @@ static void jit_store32(struct sljit_compiler *C, int reg)
 	sljit_emit_op1(C, SLJIT_MOV, JREG(reg), SLJIT_R0, 0);
 }
 
-/* unsigned 32-bit value in R0 (or an immediate), zero extended into a register */
+/**
+ * Unsigned 32-bit value in R0 (or an immediate), zero extended into a register
+ */
 static void jit_store_u32(struct sljit_compiler *C, int reg, sljit_s32 src, sljit_sw srcw)
 {
 	if (jit_cache[reg])
@@ -426,7 +435,9 @@ static void jit_store_u32(struct sljit_compiler *C, int reg, sljit_s32 src, slji
 }
 
 
-/* 0/1 from a 64-bit comparison of two operands into a register */
+/**
+ * 0/1 from a 64-bit comparison of two operands into a register
+ */
 static void jit_setcc(struct sljit_compiler *C, int reg, sljit_s32 cond,
 	int rs, sljit_s32 src2, sljit_sw src2w, sljit_sw src2hw)
 {
@@ -436,7 +447,9 @@ static void jit_setcc(struct sljit_compiler *C, int reg, sljit_s32 cond,
 	sljit_emit_op1(C, SLJIT_MOV, JREG(reg), SLJIT_R0, 0);
 }
 
-/* 64-bit AND/OR/XOR (NOR with 'invert') rd = rs op rt */
+/**
+ * 64-bit AND/OR/XOR (NOR with 'invert') rd = rs op rt
+ */
 static void jit_logic64(struct sljit_compiler *C, sljit_s32 op, int rd, int rs, int rt, int invert)
 {
 	sljit_emit_op2(C, op, SLJIT_R0, 0, JREG(rs), JREG(rt));
@@ -445,39 +458,47 @@ static void jit_logic64(struct sljit_compiler *C, sljit_s32 op, int rd, int rs, 
 	sljit_emit_op1(C, SLJIT_MOV, JREG(rd), SLJIT_R0, 0);
 }
 
-/* ORI/XORI: rt = rs op zero-extended immediate */
+/**
+ * ORI/XORI: rt = rs op zero-extended immediate
+ */
 static void jit_logic_imm(struct sljit_compiler *C, sljit_s32 op, int rt, int rs, sljit_sw imm)
 {
 	sljit_emit_op2(C, op, SLJIT_R0, 0, JREG(rs), SLJIT_IMM, imm);
 	sljit_emit_op1(C, SLJIT_MOV, JREG(rt), SLJIT_R0, 0);
 }
 
-/* DADDU/DSUBU rd = rs +/- rt */
+/**
+ * DADDU/DSUBU rd = rs +/- rt
+ */
 static void jit_add64(struct sljit_compiler *C, int sub, int rd, int rs, int rt)
 {
 	sljit_emit_op2(C, sub ? SLJIT_SUB : SLJIT_ADD, SLJIT_R0, 0, JREG(rs), JREG(rt));
 	sljit_emit_op1(C, SLJIT_MOV, JREG(rd), SLJIT_R0, 0);
 }
 
-/* DADDIU rt = rs + sign-extended immediate */
+/**
+ * DADDIU rt = rs + sign-extended immediate
+ */
 static void jit_addi64(struct sljit_compiler *C, int rt, int rs, sljit_sw imm)
 {
 	sljit_emit_op2(C, SLJIT_ADD, SLJIT_R0, 0, JREG(rs), SLJIT_IMM, imm);
 	sljit_emit_op1(C, SLJIT_MOV, JREG(rt), SLJIT_R0, 0);
 }
 
-/* DSLL/DSRL/DSRA by 0-63 */
+/**
+ * DSLL/DSRL/DSRA by 0-63
+ */
 static void jit_shift64(struct sljit_compiler *C, sljit_s32 op, int rd, int rt, int amount)
 {
 	sljit_emit_op2(C, op, SLJIT_R0, 0, JREG(rt), SLJIT_IMM, amount);
 	sljit_emit_op1(C, SLJIT_MOV, JREG(rd), SLJIT_R0, 0);
 }
 
-/*
-	64-bit value at 'host' into a register (LD). Fast RAM holds host order
-	32-bit words, so on a big-endian CPU the high word comes first, as in
-	the interpreter's fastram_readdouble(): the two halves are swapped.
-*/
+/**
+ * 64-bit value at 'host' into a register (LD). Fast RAM holds host order
+ * 32-bit words, so on a big-endian CPU the high word comes first, as in
+ * the interpreter's fastram_readdouble(): the two halves are swapped.
+ */
 static void jit_load64(struct sljit_compiler *C, int rt, sljit_s32 host)
 {
 	sljit_emit_op1(C, SLJIT_MOV, SLJIT_R0, 0, SLJIT_MEM1(host), 0);
@@ -486,7 +507,9 @@ static void jit_load64(struct sljit_compiler *C, int rt, sljit_s32 host)
 	sljit_emit_op1(C, SLJIT_MOV, JREG(rt), SLJIT_R0, 0);
 }
 
-/* a register to 'host' (SD) */
+/**
+ * A register to 'host' (SD)
+ */
 static void jit_store64(struct sljit_compiler *C, int rt, sljit_s32 host)
 {
 	sljit_emit_op1(C, SLJIT_MOV, SLJIT_R0, 0, JREG(rt));
@@ -524,12 +547,12 @@ static void jit_move64(struct sljit_compiler *C, sljit_sw dst, sljit_sw src)
 	sljit_emit_op1(C, SLJIT_MOV, JMEM(dst + 4), SLJIT_R1, 0);
 }
 
-/*
-	64-bit comparison: the high words decide (signed for SLT, unsigned
-	for SLTU) unless they are equal, then the low words (unsigned).
-	src2 is a register (src2w its low word offset, src2hw its high word
-	offset) or an immediate (src2w low word, src2hw high word).
-*/
+/**
+ * 64-bit comparison: the high words decide (signed for SLT, unsigned
+ * for SLTU) unless they are equal, then the low words (unsigned).
+ * src2 is a register (src2w its low word offset, src2hw its high word
+ * offset) or an immediate (src2w low word, src2hw high word).
+ */
 static void jit_setcc(struct sljit_compiler *C, int reg, sljit_s32 cond,
 	int rs, sljit_s32 src2, sljit_sw src2w, sljit_sw src2hw)
 {
@@ -583,7 +606,9 @@ static void jit_logic_imm(struct sljit_compiler *C, sljit_s32 op, int rt, int rs
 	sljit_emit_op1(C, SLJIT_MOV, JREGH(rt), SLJIT_R1, 0);
 }
 
-/* the carry pair works on registers only, so nothing between can touch the flags */
+/**
+ * The carry pair works on registers only, so nothing between can touch the flags
+ */
 static void jit_add64(struct sljit_compiler *C, int sub, int rd, int rs, int rt)
 {
 	sljit_emit_op1(C, SLJIT_MOV, SLJIT_R0, 0, JREG(rs));
@@ -606,7 +631,9 @@ static void jit_addi64(struct sljit_compiler *C, int rt, int rs, sljit_sw imm)
 	sljit_emit_op1(C, SLJIT_MOV, JREGH(rt), SLJIT_R1, 0);
 }
 
-/* R0 = low word, R1 = high word, shifted by a constant 0-63 */
+/**
+ * R0 = low word, R1 = high word, shifted by a constant 0-63
+ */
 static void jit_shift64(struct sljit_compiler *C, sljit_s32 op, int rd, int rt, int amount)
 {
 	sljit_emit_op1(C, SLJIT_MOV, SLJIT_R0, 0, JREG(rt));
@@ -652,7 +679,9 @@ static void jit_shift64(struct sljit_compiler *C, sljit_s32 op, int rd, int rt, 
 }
 
 /* 'host' is R1 or S2, so the words go through R0 and R2 */
-/* (on a big-endian CPU the high word comes first, see the 64-bit host jit_load64) */
+/**
+ * (on a big-endian CPU the high word comes first, see the 64-bit host jit_load64)
+ */
 static void jit_load64(struct sljit_compiler *C, int rt, sljit_s32 host)
 {
 	sljit_sw lo = mips3.bigendian ? 4 : 0;
@@ -671,7 +700,9 @@ static void jit_store64(struct sljit_compiler *C, int rt, sljit_s32 host)
 	sljit_emit_op1(C, SLJIT_MOV, SLJIT_MEM1(host), 4 - lo, SLJIT_R0, 0);
 }
 
-/* MULT/DIV results: LO from R0, HI from R1, both sign extended */
+/**
+ * MULT/DIV results: LO from R0, HI from R1, both sign extended
+ */
 static void jit_store_hilo(struct sljit_compiler *C)
 {
 	sljit_emit_op1(C, SLJIT_MOV, JLO, SLJIT_R0, 0);
@@ -684,7 +715,9 @@ static void jit_store_hilo(struct sljit_compiler *C)
 
 #endif	/* JIT_HOST64 */
 
-/* JAL/JALR link: the return address, sign extended */
+/**
+ * JAL/JALR link: the return address, sign extended
+ */
 static void jit_store_link(struct sljit_compiler *C, int reg, UINT32 value)
 {
 	if (reg == 0)
@@ -698,12 +731,12 @@ static void jit_store_link(struct sljit_compiler *C, int reg, UINT32 value)
 }
 
 
-/*************************************
- *  Instruction translation
+/*
+ * Instruction translation
  *
- *  Each case mirrors the interpreter in mips3.c exactly, including
- *  which instructions skip a write to r0 and which do not.
- *************************************/
+ * Each case mirrors the interpreter in mips3.c exactly, including
+ * which instructions skip a write to r0 and which do not.
+ */
 
 enum
 {
@@ -781,8 +814,10 @@ static int jit_classify(UINT32 op)
 		case 0x11:	/* COP1 */
 			if (OPC_RS(op) == 0x08)		/* BC1F, BC1T, BC1FL, BC1TL */
 				return JIT_BRANCH;
-			/* An enabled division exception must leave the destination
-			   intact and enter the guest exception handler at the fault. */
+			/*
+			 * An enabled division exception must leave the destination
+			 * intact and enter the guest exception handler at the fault.
+			 */
 			if (cop1_division(op))
 				return JIT_NONE;
 			/* the rest through the interpreter's code, with a run time */
@@ -816,29 +851,33 @@ static int jit_classify(UINT32 op)
 static void jit_cache_writeback(struct sljit_compiler *C);
 static void jit_cache_load(struct sljit_compiler *C);
 
-/*
-	The FR mode is not a translation constant: games switch it around short
-	routines (NFL Blitz 2000 in nbanfl for every object it draws), and
-	dropping the translations at each switch makes the recompiler slower
-	than the interpreter. The single precision register n is the low word
-	of cpr[1][n] in FR1 mode and the (n & 1) word of cpr[1][n & ~1] in FR0
-	mode, the same word for an even n. Code touching an odd register, or
-	clearing the high word as FR1 MTC1 and LWC1 do, is emitted for both
-	modes and selected by SR_FR when it runs.
-*/
+/**
+ * The FR mode is not a translation constant: games switch it around short
+ * routines (NFL Blitz 2000 in nbanfl for every object it draws), and
+ * dropping the translations at each switch makes the recompiler slower
+ * than the interpreter. The single precision register n is the low word
+ * of cpr[1][n] in FR1 mode and the (n & 1) word of cpr[1][n & ~1] in FR0
+ * mode, the same word for an even n. Code touching an odd register, or
+ * clearing the high word as FR1 MTC1 and LWC1 do, is emitted for both
+ * modes and selected by SR_FR when it runs.
+ */
 INLINE sljit_sw jit_fpr32(int n, int fr1)
 {
 	return fr1 ? JOFF_FPR(n) : JOFF_FPR(n & 0x1e) + 4 * (n & 1);
 }
 
-/* a jump taken in FR0 mode */
+/**
+ * A jump taken in FR0 mode
+ */
 static struct sljit_jump *jit_emit_jump_fr0(struct sljit_compiler *C)
 {
 	sljit_emit_op2u(C, SLJIT_AND32 | SLJIT_SET_Z, JMEM(JOFF_SR), SLJIT_IMM, SR_FR);
 	return sljit_emit_jump(C, SLJIT_ZERO);
 }
 
-/* the word in R0 into the single precision register n, as the interpreter's set_cop1_reg32() */
+/**
+ * The word in R0 into the single precision register n, as the interpreter's set_cop1_reg32()
+ */
 static void jit_emit_fpr32_store(struct sljit_compiler *C, int n)
 {
 	struct sljit_jump *fr0, *done;
@@ -852,7 +891,9 @@ static void jit_emit_fpr32_store(struct sljit_compiler *C, int n)
 	sljit_set_label(done, sljit_emit_label(C));
 }
 
-/* the single precision register n into R0, as the interpreter's get_cop1_reg32() */
+/**
+ * The single precision register n into R0, as the interpreter's get_cop1_reg32()
+ */
 static void jit_emit_fpr32_load(struct sljit_compiler *C, int n)
 {
 	struct sljit_jump *fr0, *done;
@@ -871,15 +912,15 @@ static void jit_emit_fpr32_load(struct sljit_compiler *C, int n)
 }
 
 #if JIT_HOST64
-/*
-	The most used single precision FPU instructions in native code, on the
-	64-bit hosts (x86-64 SSE, AArch64), where the host's float operations
-	are the ones the interpreter's C compiles to: same IEEE results.
-	MTC1; ADD.S SUB.S MUL.S (fd = fs op ft, the low word of fd, as
-	the interpreter writes it); NEG.S (sign bit); C.EQ/UEQ/OLT/ULT/OLE/ULE.S
-	(the interpreter computes them as fs == ft, fs < ft, fs <= ft).
-	Returns 0 for the others, which go through the interpreter's code.
-*/
+/**
+ * The most used single precision FPU instructions in native code, on the
+ * 64-bit hosts (x86-64 SSE, AArch64), where the host's float operations
+ * are the ones the interpreter's C compiles to: same IEEE results.
+ * MTC1; ADD.S SUB.S MUL.S (fd = fs op ft, the low word of fd, as
+ * the interpreter writes it); NEG.S (sign bit); C.EQ/UEQ/OLT/ULT/OLE/ULE.S
+ * (the interpreter computes them as fs == ft, fs < ft, fs <= ft).
+ * Returns 0 for the others, which go through the interpreter's code.
+ */
 static int jit_cop1_native_kind(UINT32 op)
 {
 	if (OPC_RS(op) == 0x04)		/* MTC1 */
@@ -901,7 +942,9 @@ static int jit_cop1_native_kind(UINT32 op)
 	return 0;
 }
 
-/* an arithmetic or compare instruction, with the FPU registers of one FR mode */
+/**
+ * An arithmetic or compare instruction, with the FPU registers of one FR mode
+ */
 static void jit_emit_cop1_arith(struct sljit_compiler *C, UINT32 op, int fr1)
 {
 	int ft = (op >> 16) & 31, fs = (op >> 11) & 31, fd = (op >> 6) & 31;
@@ -1179,7 +1222,9 @@ static void jit_emit_simple(struct sljit_compiler *C, UINT32 op)
 }
 
 
-/* cycles the interpreter takes for an instruction */
+/**
+ * Cycles the interpreter takes for an instruction
+ */
 static UINT32 jit_cycles(UINT32 op)
 {
 	if ((op >> 26) == 0x00)
@@ -1191,10 +1236,6 @@ static UINT32 jit_cycles(UINT32 op)
 	return 1;
 }
 
-
-/*************************************
- *  Loads and stores
- *************************************/
 
 static int jit_mem_size(UINT32 op)
 {
@@ -1209,13 +1250,13 @@ static int jit_mem_size(UINT32 op)
 	return 8;
 }
 
-/*
-	LWL/LWR/SWL/SWR/LDL/LDR/SDL/SDR once the aligned word (or doubleword)
-	is known to be in fast RAM: the same arithmetic as lwl_le and the
-	others in mips3.c, on the host pointer instead of a lookup through
-	the memory handlers. 'host' points at the aligned access; words are
-	in host order there, as in the fastram_* handlers.
-*/
+/**
+ * LWL/LWR/SWL/SWR/LDL/LDR/SDL/SDR once the aligned word (or doubleword)
+ * is known to be in fast RAM: the same arithmetic as lwl_le and the
+ * others in mips3.c, on the host pointer instead of a lookup through
+ * the memory handlers. 'host' points at the aligned access; words are
+ * in host order there, as in the fastram_* handlers.
+ */
 static UINT64 jit_host_read64(const UINT8 *host)
 {
 	UINT64 first = *(const data32_t *)host;
@@ -1341,7 +1382,9 @@ static void jit_sdr(UINT32 op, UINT8 *host)
 	}
 }
 
-/* LWL/LWR/SWL/SWR/LDL/LDR/SDL/SDR: the helper above, or NULL */
+/**
+ * LWL/LWR/SWL/SWR/LDL/LDR/SDL/SDR: the helper above, or NULL
+ */
 static void (*jit_mem_helper(UINT32 op))(UINT32, UINT8 *)
 {
 	switch (op >> 26)
@@ -1374,7 +1417,9 @@ static void jit_cache_writeback(struct sljit_compiler *C)
 			sljit_emit_op1(C, SLJIT_MOV, JMEM(JOFF_R(n)), jit_cache[n], 0);
 }
 
-/* all cached registers from mips3.r (entering, and after a helper call) */
+/**
+ * All cached registers from mips3.r (entering, and after a helper call)
+ */
 static void jit_cache_load(struct sljit_compiler *C)
 {
 	int n;
@@ -1395,11 +1440,11 @@ static void jit_add_exit(struct jit_ctx *ctx, struct sljit_jump *jump, UINT32 in
 }
 
 /*
-	Host address of a load/store into R1, or a side exit with 'index'
-	instructions completed. The same conditions as the interpreter's fast
-	RAM handlers: the whole access inside one region; stores also leave
-	if they would touch translated code.
-*/
+ * Host address of a load/store into R1, or a side exit with 'index'
+ * instructions completed. The same conditions as the interpreter's fast
+ * RAM handlers: the whole access inside one region; stores also leave
+ * if they would touch translated code.
+ */
 static struct sljit_jump *jit_slowload;	/* see jit_emit_load */
 
 static int jit_emit_mem_address(struct jit_ctx *ctx, UINT32 op, UINT32 index, int call)
@@ -1500,7 +1545,9 @@ static int jit_emit_mem_address(struct jit_ctx *ctx, UINT32 op, UINT32 index, in
 	return 1;
 }
 
-/* the access itself, through the host pointer in 'host' */
+/**
+ * The access itself, through the host pointer in 'host'
+ */
 static void jit_emit_mem_access(struct sljit_compiler *C, UINT32 op, sljit_s32 host)
 {
 	int rt = OPC_RT(op);
@@ -1511,8 +1558,8 @@ static void jit_emit_mem_access(struct sljit_compiler *C, UINT32 op, sljit_s32 h
 #if JIT_HOST64
 	/* LDL/LDR in native code (the hot ones: the game copies with them); */
 	/* with s = 8 * (address & 7), exactly the interpreter's results: */
-	/*   LDL: rt = (rt & (0x00ffffffffffffff >> s)) | (temp << (56 - s)) */
-	/*   LDR: rt = (rt & (0xffffffffffffff00 << (56 - s))) | (temp >> s) */
+	/* LDL: rt = (rt & (0x00ffffffffffffff >> s)) | (temp << (56 - s)) */
+	/* LDR: rt = (rt & (0xffffffffffffff00 << (56 - s))) | (temp >> s) */
 	/* (s = 56 for LDL and s = 0 for LDR give the whole doubleword) */
 	if ((op >> 26) == 0x1a || (op >> 26) == 0x1b)
 	{
@@ -1599,7 +1646,9 @@ static void jit_emit_mem_access(struct sljit_compiler *C, UINT32 op, sljit_s32 h
 	}
 }
 
-/* branch kinds */
+/**
+ * Branch kinds
+ */
 static int jit_branch_is_conditional(UINT32 op)
 {
 	switch (op >> 26)
@@ -1612,7 +1661,9 @@ static int jit_branch_is_conditional(UINT32 op)
 	return 0;
 }
 
-/* branch likely: the delay slot runs only when the branch is taken */
+/**
+ * Branch likely: the delay slot runs only when the branch is taken
+ */
 static int jit_branch_is_likely(UINT32 op)
 {
 	switch (op >> 26)
@@ -1624,7 +1675,9 @@ static int jit_branch_is_likely(UINT32 op)
 	return 0;
 }
 
-/* the register a branch links into, or -1 */
+/**
+ * The register a branch links into, or -1
+ */
 static int jit_branch_link(UINT32 op)
 {
 	if ((op >> 26) == 0x03)
@@ -1636,7 +1689,9 @@ static int jit_branch_link(UINT32 op)
 	return -1;
 }
 
-/* can 'slot' be translated as the delay slot of 'op'? */
+/**
+ * Can 'slot' be translated as the delay slot of 'op'?
+ */
 static int jit_slot_ok(UINT32 op, UINT32 slot)
 {
 	int kind = jit_classify(slot);
@@ -1646,7 +1701,9 @@ static int jit_slot_ok(UINT32 op, UINT32 slot)
 	return kind == JIT_MEM && (int)OPC_RS(slot) != jit_branch_link(op);
 }
 
-/* take the cycles of the instructions up to 'index' from the timeslice */
+/**
+ * Take the cycles of the instructions up to 'index' from the timeslice
+ */
 static void jit_emit_cycles_to(struct jit_ctx *ctx, UINT32 index)
 {
 	UINT32 cycles = ctx->cost[index] - ctx->cost[ctx->acct];
@@ -1654,7 +1711,9 @@ static void jit_emit_cycles_to(struct jit_ctx *ctx, UINT32 index)
 		sljit_emit_op2(ctx->C, SLJIT_SUB32, JICOUNT, JICOUNT, SLJIT_IMM, cycles);
 }
 
-/* target address -> instruction index inside the block, or -1 */
+/**
+ * Target address -> instruction index inside the block, or -1
+ */
 static int jit_target_index(struct jit_ctx *ctx, UINT32 target)
 {
 	if (target >= ctx->pc && target < ctx->pc + ctx->count * 4 && !(target & 3))
@@ -1662,28 +1721,28 @@ static int jit_target_index(struct jit_ctx *ctx, UINT32 target)
 	return -1;
 }
 
-/*
-	Block chaining. Leaving for an address whose block is translated and
-	fits in what is left of the timeslice, jump straight into it instead of
-	returning to the dispatcher, which would do the same: look the block
-	up, check that its cycles fit, and run it. All blocks share one stack
-	frame (same sljit_emit_enter), so the jump lands after the prologue and
-	the block's own return goes back to the dispatcher. The check reads the
-	block table when it runs, so blocks compiled, replaced or flushed later
-	are seen; a block that is not there (or does not fit) is simply a
-	return to the dispatcher. Target in a register or an immediate.
-*/
+/**
+ * Block chaining. Leaving for an address whose block is translated and
+ * fits in what is left of the timeslice, jump straight into it instead of
+ * returning to the dispatcher, which would do the same: look the block
+ * up, check that its cycles fit, and run it. All blocks share one stack
+ * frame (same sljit_emit_enter), so the jump lands after the prologue and
+ * the block's own return goes back to the dispatcher. The check reads the
+ * block table when it runs, so blocks compiled, replaced or flushed later
+ * are seen; a block that is not there (or does not fit) is simply a
+ * return to the dispatcher. Target in a register or an immediate.
+ */
 static void jit_emit_chain(struct sljit_compiler *C, sljit_s32 src, sljit_sw srcw)
 {
 	jit_cache_emit_chain(&jit_blocks, C, src, srcw, JICOUNT);
 }
 
-/*
-	Leave for 'target' after the instructions up to 'index'. A target
-	inside the block is reached in native code while the timeslice has
-	room for the rest of the block from there, exactly as the dispatcher
-	would enter a block there; otherwise we return to the dispatcher.
-*/
+/**
+ * Leave for 'target' after the instructions up to 'index'. A target
+ * inside the block is reached in native code while the timeslice has
+ * room for the rest of the block from there, exactly as the dispatcher
+ * would enter a block there; otherwise we return to the dispatcher.
+ */
 static void jit_emit_leave(struct jit_ctx *ctx, UINT32 index, sljit_s32 src, sljit_sw srcw)
 {
 	struct sljit_compiler *C = ctx->C;
@@ -1713,7 +1772,9 @@ static void jit_emit_leave(struct jit_ctx *ctx, UINT32 index, sljit_s32 src, slj
 	sljit_emit_return(C, SLJIT_MOV32, src, srcw);
 }
 
-/* condition of a conditional branch into 'dst' (0/1) */
+/**
+ * Condition of a conditional branch into 'dst' (0/1)
+ */
 static void jit_emit_condition(struct sljit_compiler *C, UINT32 op, sljit_s32 dst)
 {
 	int rs = OPC_RS(op), rt = OPC_RT(op);
@@ -1795,16 +1856,16 @@ static UINT32 jit_branch_target(UINT32 op, UINT32 pc)
 }
 
 /* a plain instruction or a load/store, at instruction 'index' */
-/*
-	A plain load (not in a delay slot) outside fast RAM: instead of leaving
-	the block for the interpreter, call the same memory handler it would,
-	in the same state: cached registers written back, pc and ppc as the
-	interpreter has them while it runs the instruction, and mips3_icount
-	as it is before the instruction's own cycle. A handler that changes
-	mips3_icount (a speedup that eats cycles, a timer) ends the block right
-	after the load, where the interpreter would see the new count too;
-	interrupt lines only set Cause bits, which nothing checks before then.
-*/
+/**
+ * A plain load (not in a delay slot) outside fast RAM: instead of leaving
+ * the block for the interpreter, call the same memory handler it would,
+ * in the same state: cached registers written back, pc and ppc as the
+ * interpreter has them while it runs the instruction, and mips3_icount
+ * as it is before the instruction's own cycle. A handler that changes
+ * mips3_icount (a speedup that eats cycles, a timer) ends the block right
+ * after the load, where the interpreter would see the new count too;
+ * interrupt lines only set Cause bits, which nothing checks before then.
+ */
 static int jit_load_call_ok(UINT32 op)
 {
 	switch (op >> 26)
@@ -1876,15 +1937,15 @@ static void jit_emit_load_call(struct jit_ctx *ctx, UINT32 op, UINT32 index)
 	sljit_set_label(same, sljit_emit_label(C));
 }
 
-/*
-	SR_COP1 is not a translation constant: the N64 OS (Aleck64) sets and
-	clears it at every thread switch and interrupt, and dropping the
-	translations each time made the recompiler spend most of its time
-	compiling. A COP1 instruction (or a branch with one in its delay slot)
-	instead checks it when it runs, and with the FPU unusable leaves the
-	block before that instruction, so the interpreter raises the
-	coprocessor unusable exception exactly as without the recompiler.
-*/
+/**
+ * SR_COP1 is not a translation constant: the N64 OS (Aleck64) sets and
+ * clears it at every thread switch and interrupt, and dropping the
+ * translations each time made the recompiler spend most of its time
+ * compiling. A COP1 instruction (or a branch with one in its delay slot)
+ * instead checks it when it runs, and with the FPU unusable leaves the
+ * block before that instruction, so the interpreter raises the
+ * coprocessor unusable exception exactly as without the recompiler.
+ */
 INLINE int jit_is_cop1(UINT32 op)
 {
 	return (op >> 26) == 0x11;
@@ -1918,13 +1979,13 @@ static void jit_emit_one(struct jit_ctx *ctx, UINT32 op, UINT32 index, int call)
 		jit_emit_simple(ctx->C, op);
 }
 
-/*
-	Branch at instruction 'index' with its delay slot.
-	The condition (or jump target) goes into S1 before the delay slot
-	runs, and links are written before it too, as in the interpreter.
-	Unconditional jumps leave the block; conditional branches leave it
-	(or jump inside it) when taken and fall through otherwise.
-*/
+/**
+ * Branch at instruction 'index' with its delay slot.
+ * The condition (or jump target) goes into S1 before the delay slot
+ * runs, and links are written before it too, as in the interpreter.
+ * Unconditional jumps leave the block; conditional branches leave it
+ * (or jump inside it) when taken and fall through otherwise.
+ */
 static void jit_emit_branch(struct jit_ctx *ctx, UINT32 op, UINT32 slot, UINT32 index)
 {
 	struct sljit_compiler *C = ctx->C;
@@ -2012,12 +2073,12 @@ static void jit_emit_branch(struct jit_ctx *ctx, UINT32 op, UINT32 slot, UINT32 
 	}
 }
 
-/*
-	The compiler idiom "bnez r, X / beqz r, X / d" (or beqz then bnez),
-	a branch in a delay slot. Exactly one of the two is taken: the first
-	one goes to X with the second as a no-op delay slot (2 instructions),
-	otherwise the second goes to X after its delay slot d (3 instructions).
-*/
+/**
+ * The compiler idiom "bnez r, X / beqz r, X / d" (or beqz then bnez),
+ * a branch in a delay slot. Exactly one of the two is taken: the first
+ * one goes to X with the second as a no-op delay slot (2 instructions),
+ * otherwise the second goes to X after its delay slot d (3 instructions).
+ */
 static int jit_is_branch_pair(UINT32 op, UINT32 slot, UINT32 slot2)
 {
 	UINT32 a = op >> 26, b = slot >> 26;
@@ -2049,21 +2110,17 @@ static void jit_emit_branch_pair(struct jit_ctx *ctx, UINT32 op, UINT32 slot2, U
 }
 
 
-/*************************************
- *  Block translation
- *************************************/
-
-/*
-	The usual unaligned doubleword load, LDR rt,X(rs) and LDL rt,X+7(rs)
-	in either order: together they replace all of rt with the eight bytes
-	at rs+X, whatever rt held, so the pair is one 8-byte load from there
-	(a side exit when those bytes are not in one fast RAM region lets the
-	interpreter run the two as usual). The instructions between them may
-	only be other LDL/LDR that leave rt and rs alone (the interleaved form
-	compilers emit); no jump may land after the first one, so the second
-	never runs without it. If the block leaves in between, the interpreter
-	runs the second one again on the full value, which changes nothing.
-*/
+/**
+ * The usual unaligned doubleword load, LDR rt,X(rs) and LDL rt,X+7(rs)
+ * in either order: together they replace all of rt with the eight bytes
+ * at rs+X, whatever rt held, so the pair is one 8-byte load from there
+ * (a side exit when those bytes are not in one fast RAM region lets the
+ * interpreter run the two as usual). The instructions between them may
+ * only be other LDL/LDR that leave rt and rs alone (the interleaved form
+ * compilers emit); no jump may land after the first one, so the second
+ * never runs without it. If the block leaves in between, the interpreter
+ * runs the second one again on the full value, which changes nothing.
+ */
 static UINT32 jit_pair_low(UINT32 a, UINT32 b)
 {
 	return ((a >> 26) == 0x1b) ? a : b;		/* the LDR has the low offset */
@@ -2112,7 +2169,9 @@ static int jit_fuse_unaligned(struct jit_ctx *ctx, const UINT8 *kind, const UINT
 #define JIT_CACHE_MAX	0
 #endif
 
-/* the register an instruction writes (link included), or 0 */
+/**
+ * The register an instruction writes (link included), or 0
+ */
 static int jit_op_writes(UINT32 op)
 {
 	switch (op >> 26)
@@ -2137,7 +2196,9 @@ static int jit_op_writes(UINT32 op)
 	return OPC_RT(op);
 }
 
-/* pick the registers to cache for the 'count' instructions at 'host' */
+/**
+ * Pick the registers to cache for the 'count' instructions at 'host'
+ */
 static void jit_cache_choose(const UINT8 *host, UINT32 count)
 {
 	UINT32 uses[32];
@@ -2333,14 +2394,14 @@ static void jit_compile(struct jit_block *block, UINT32 pc)
 	jit_cache_load(C);
 
 	/*
-		VR5500 cache lines allocated by Create Dirty Exclusive hold data the
-		fast RAM does not have, and only the interpreter's memory functions
-		look in them: while any exists, a block with memory instructions
-		leaves before its first one. Only CACHE, never translated, changes
-		them, so the check where the block is entered (also from a chained
-		block) is enough. Dropping the translations instead at each change,
-		several times a frame in the Y2 games, would recompile all the code.
-	*/
+	 * VR5500 cache lines allocated by Create Dirty Exclusive hold data the
+	 * fast RAM does not have, and only the interpreter's memory functions
+	 * look in them: while any exists, a block with memory instructions
+	 * leaves before its first one. Only CACHE, never translated, changes
+	 * them, so the check where the block is entered (also from a chained
+	 * block) is enough. Dropping the translations instead at each change,
+	 * several times a frame in the Y2 games, would recompile all the code.
+	 */
 	if (mips3.cpr[0][COP0_PRId] == 0x5500)
 	{
 		for (i = 0; i < count; i++)
@@ -2432,7 +2493,9 @@ static void jit_compile(struct jit_block *block, UINT32 pc)
 	jit_code_present = 1;
 }
 
-/* returns the block at pc, or NULL if it cannot be translated */
+/**
+ * Returns the block at pc, or NULL if it cannot be translated
+ */
 INLINE struct jit_block *jit_lookup(UINT32 pc)
 {
 	struct jit_block *block = jit_cache_find(&jit_blocks, pc);
@@ -2479,12 +2542,12 @@ void mips3_set_jit(int enable)
 }
 
 
-/*
-	For drivers whose DMA (or another device) writes the fast RAM through
-	the memory handlers instead of the CPU: a write over translated code
-	flushes the translation cache, as a CPU store does. address is a MIPS
-	address in a fast RAM region; other addresses are ignored.
-*/
+/**
+ * For drivers whose DMA (or another device) writes the fast RAM through
+ * the memory handlers instead of the CPU: a write over translated code
+ * flushes the translation cache, as a CPU store does. address is a MIPS
+ * address in a fast RAM region; other addresses are ignored.
+ */
 void mips3_ram_written(offs_t address, UINT32 bytes)
 {
 	struct mips3_fastram *r = find_fastram(address);

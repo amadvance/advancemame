@@ -1,11 +1,11 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina, Morten Shearman Kirkegaard, Samuel Neves, Peter Wilhelmsen
-/********************************************
-	Laser Base / Future Flash driver
-
-	PCB contains a large analog sound section,
-	currently only partially emulated.
-********************************************/
+/*
+ * Laser Base / Future Flash driver
+ *
+ * PCB contains a large analog sound section,
+ * currently only partially emulated.
+ */
 #include "driver.h"
 #include "machine/pit8253.h"
 #include "vidhrdw/crtc6845.h"

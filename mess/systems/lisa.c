@@ -1,15 +1,15 @@
 // license:GPL-2.0+
 // copyright-holders:Raphael Nabet
 /*
-	experimental LISA driver
-
-	Raphael Nabet, 2000
-*/
+ * experimental LISA driver
+ *
+ * Raphael Nabet, 2000
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
 #include "devices/sonydriv.h"
-/*#include "machine/6522via.h"*/
+/* #include "machine/6522via.h" */
 #include "machine/lisa.h"
 
 
@@ -34,7 +34,9 @@ static ADDRESS_MAP_START(lisa210_fdc_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x2000, 0xffff) AM_READWRITE(lisa_fdc_r, lisa_fdc_w)		/* handler for wrap-around */
 ADDRESS_MAP_END
 
-/* init with simple, fixed, B/W palette */
+/**
+ * Init with simple, fixed, B/W palette
+ */
 static PALETTE_INIT( lisa )
 {
 	palette_set_color(0, 0xff, 0xff, 0xff);
@@ -269,7 +271,7 @@ static void lisa_floppy_getinfo(const device_class *devclass, UINT32 state, unio
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_SONYDRIV_ALLOWABLE_SIZES:		info->i = SONY_FLOPPY_ALLOW400K | SONY_FLOPPY_ALLOW800K; break;
 
 		default:										sonydriv_device_getinfo(devclass, state, info); break;
@@ -287,10 +289,10 @@ SYSTEM_CONFIG_START(lisa210)
 SYSTEM_CONFIG_END
 
 /*
-	Lisa drivers boot MacWorks, but do not boot the Lisa OS, which is why we set
-	the GAME_NOT_WORKING flag...
-*/
-/*	   YEAR  NAME	   PARENT	COMPAT	MACHINE   INPUT	 INIT	   CONFIG	COMPANY	 FULLNAME */
+ * Lisa drivers boot MacWorks, but do not boot the Lisa OS, which is why we set
+ * the GAME_NOT_WORKING flag...
+ */
+/* YEAR  NAME	   PARENT	COMPAT	MACHINE   INPUT	 INIT	   CONFIG	COMPANY	 FULLNAME */
 COMP( 1984, lisa2,    0,		0,		lisa,     lisa,	 lisa2,    lisa,	"Apple Computer",  "Lisa2", GAME_NOT_WORKING )
 COMP( 1984, lisa210,  lisa2,	0,		lisa210,  lisa,	 lisa210,  lisa210,	"Apple Computer",  "Lisa2/10", GAME_NOT_WORKING )
 COMP( 1985, macxl,    lisa2,	0,		macxl,    lisa,	 mac_xl,   lisa210,	"Apple Computer",  "Macintosh XL", /*GAME_NOT_WORKING*/0 )

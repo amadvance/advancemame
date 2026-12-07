@@ -1,57 +1,53 @@
 // license:BSD-3-Clause
 // copyright-holders:Tony La Porta
- /**************************************************************************\
- *                      Microchip PIC16C5x Emulator                         *
- *                                                                          *
- *                    Copyright (C) 2003+ Tony La Porta                     *
- *                 Originally written for the MAME project.                 *
- *                                                                          *
- *                                                                          *
- *      Addressing architecture is based on the Harvard addressing scheme.  *
- *                                                                          *
- *                                                                          *
- *  **** Change Log ****                                                    *
- *  TLP (06-Apr-2003)                                                       *
- *   - First Public release.                                                *
- *  BO  (07-Apr-2003) Ver 1.01                                              *
- *   - Renamed 'sleep' function to 'sleepic' to avoid C conflicts.          *
- *  TLP (09-Apr-2003) Ver 1.10                                              *
- *   - Fixed modification of file register $03 (Status).                    *
- *   - Corrected support for 7FFh (12-bit) size ROMs.                       *
- *   - The 'call' and 'goto' instructions weren't correctly handling the    *
- *     STATUS page info correctly.                                          *
- *   - The FSR register was incorrectly oring the data with 0xe0 when read. *
- *   - Prescaler masking information was set to 3 instead of 7.             *
- *   - Prescaler assign bit was set to 4 instead of 8.                      *
- *   - Timer source and edge select flags/masks were wrong.                 *
- *   - Corrected the memory bank selection in GET/SET_REGFILE and also the  *
- *     indirect register addressing.                                        *
- *  BMP (18-May-2003) Ver 1.11                                              *
- *   - pic16c5x_get_reg functions were missing 'returns'.                   *
- *  TLP (27-May-2003) Ver 1.12                                              *
- *   - Fixed the WatchDog timer count.                                      *
- *   - The Prescaler rate was incorrectly being zeroed, instead of the      *
- *     actual Prescaler counter in the CLRWDT and SLEEP instructions.       *
- *   - Added masking to the FSR register. Upper unused bits are always 1.   *
- *                                                                          *
- *                                                                          *
- *  **** Notes: ****                                                        *
- *  PIC WatchDog Timer has a seperate internal clock. For the moment, we're *
- *     basing the count on a 4MHz input clock, since 4MHz is the typical    *
- *     input frequency (but by no means always).                            *
- *  A single scaler is available for the Counter/Timer or WatchDog Timer.   *
- *     When connected to the Counter/Timer, it functions as a Prescaler,    *
- *     hence prescale overflows, tick the Counter/Timer.                    *
- *     When connected to the WatchDog Timer, it functions as a Postscaler   *
- *     hence WatchDog Timer overflows, tick the Postscaler. This scenario   *
- *     means that the WatchDog timeout occurs when the Postscaler has       *
- *     reached the scaler rate value, not when the WatchDog reaches zero.   *
- *  CLRWDT should prevent the WatchDog Timer from timing out and generating *
- *     a device reset, but how is not known. The manual also mentions that  *
- *     the WatchDog Timer can only be disabled during ROM programming, and  *
- *     no other means seem to exist???                                      *
- *                                                                          *
- \**************************************************************************/
+ /*
+ *                     Microchip PIC16C5x Emulator
+ *
+ *                   Copyright (C) 2003+ Tony La Porta
+ *                Originally written for the MAME project.
+ *
+ *     Addressing architecture is based on the Harvard addressing scheme.
+ *
+ * Change Log
+ * TLP (06-Apr-2003)
+ *  - First Public release.
+ * BO  (07-Apr-2003) Ver 1.01
+ *  - Renamed 'sleep' function to 'sleepic' to avoid C conflicts.
+ * TLP (09-Apr-2003) Ver 1.10
+ *  - Fixed modification of file register $03 (Status).
+ *  - Corrected support for 7FFh (12-bit) size ROMs.
+ *  - The 'call' and 'goto' instructions weren't correctly handling the
+ *    STATUS page info correctly.
+ *  - The FSR register was incorrectly oring the data with 0xe0 when read.
+ *  - Prescaler masking information was set to 3 instead of 7.
+ *  - Prescaler assign bit was set to 4 instead of 8.
+ *  - Timer source and edge select flags/masks were wrong.
+ *  - Corrected the memory bank selection in GET/SET_REGFILE and also the
+ *    indirect register addressing.
+ * BMP (18-May-2003) Ver 1.11
+ *  - pic16c5x_get_reg functions were missing 'returns'.
+ * TLP (27-May-2003) Ver 1.12
+ *  - Fixed the WatchDog timer count.
+ *  - The Prescaler rate was incorrectly being zeroed, instead of the
+ *    actual Prescaler counter in the CLRWDT and SLEEP instructions.
+ *  - Added masking to the FSR register. Upper unused bits are always 1.
+ *
+ * Notes:
+ * PIC WatchDog Timer has a seperate internal clock. For the moment, we're
+ *    basing the count on a 4MHz input clock, since 4MHz is the typical
+ *    input frequency (but by no means always).
+ * A single scaler is available for the Counter/Timer or WatchDog Timer.
+ *    When connected to the Counter/Timer, it functions as a Prescaler,
+ *    hence prescale overflows, tick the Counter/Timer.
+ *    When connected to the WatchDog Timer, it functions as a Postscaler
+ *    hence WatchDog Timer overflows, tick the Postscaler. This scenario
+ *    means that the WatchDog timeout occurs when the Postscaler has
+ *    reached the scaler rate value, not when the WatchDog reaches zero.
+ * CLRWDT should prevent the WatchDog Timer from timing out and generating
+ *    a device reset, but how is not known. The manual also mentions that
+ *    the WatchDog Timer can only be disabled during ROM programming, and
+ *    no other means seem to exist???
+ */
 
 
 
@@ -81,7 +77,7 @@
 
 typedef struct
 {
-	/******************** CPU Internal Registers *******************/
+	/* CPU Internal Registers */
 	UINT16	PC;
 	UINT16	PREVPC;		/* previous program counter */
 	UINT8	W;
@@ -127,7 +123,7 @@ static unsigned cycles_000_other[16];
 #define NEGATIVE_EDGE_T0  (( (int)(old_T0-T0_in) > 0) ? 1 : 0)
 
 
-/********  The following is the Status Flag register definition.  *********/
+/* The following is the Status Flag register definition. */
 			/* | 7 | 6 | 5 |  4 |  3 | 2 | 1  | 0 | */
 			/* |    PA     | TO | PD | Z | DC | C | */
 #define PA_REG		0xe0	/* PA   Program Page Preselect - bit 8 is unused here */
@@ -145,7 +141,7 @@ static unsigned cycles_000_other[16];
 #define CARRY	(R.STATUS & C_FLAG)
 
 
-/********  The following is the Option Flag register definition.  *********/
+/* The following is the Option Flag register definition. */
 			/* | 7 | 6 |   5  |   4  |  3  | 2 | 1 | 0 | */
 			/* | 0 | 0 | TOCS | TOSE | PSA |    PS     | */
 #define T0CS_FLAG	0x20	/* TOCS     Timer 0 clock source select */
@@ -159,7 +155,7 @@ static unsigned cycles_000_other[16];
 #define PS		(R.OPTION & PS_REG)
 
 
-/********  The following is the Config Flag register definition.  *********/
+/* The following is the Config Flag register definition. */
 	/* | 11 | 10 | 9 | 8 | 7 | 6 | 5 | 4 | 3 |   2  | 1 | 0 | */
 	/* |              CP                     | WDTE |  FOSC | */
 							/* CP       Code Protect (ROM read protect) */
@@ -169,10 +165,6 @@ static unsigned cycles_000_other[16];
 #define WDTE	(R.CONFIG & WDTE_FLAG)
 #define FOSC	(R.CONFIG & FOSC_FLAG)
 
-
-/************************************************************************
- *  Shortcuts
- ************************************************************************/
 
 /* Easy bit position selectors */
 #define POS	 ((R.opcode.b.l >> 5) & 7)
@@ -339,14 +331,12 @@ INLINE void STORE_RESULT(offs_t addr, UINT8 data)
 }
 
 
-/************************************************************************
- *  Emulate the Instructions
- ************************************************************************/
+/* Emulate the Instructions */
 
 /* This following function is here to fill in the void for */
-/* the opcode call function. This function is never called. */
-
-
+/**
+ * The opcode call function. This function is never called.
+ */
 static void illegal(void)
 {
 	logerror("PIC16C5x:  PC=%03x,  Illegal opcode = %04x\n", (R.PC-1), R.opcode.w.l);
@@ -629,10 +619,6 @@ static void xorwf(void)
 
 
 
-/***********************************************************************
- *  Cycle Timings
- ***********************************************************************/
-
 static unsigned cycles_main[256]=
 {
 /*00*/	1*CLK, 0*CLK, 1*CLK, 1*CLK, 1*CLK, 0*CLK, 1*CLK, 1*CLK, 1*CLK, 1*CLK, 1*CLK, 1*CLK, 1*CLK, 1*CLK, 1*CLK, 1*CLK,
@@ -703,10 +689,6 @@ static opcode_fn opcode_000_other[16]=
 
 
 
-/****************************************************************************
- *  Inits CPU emulation
- ****************************************************************************/
-
 static void pic16C5x_init(int index, int clock, const void *config, int (*irqcallback)(int))
 {
 	state_save_register_item("pic16C5x", index, old_data);
@@ -739,10 +721,9 @@ static void pic16C5x_init(int index, int clock, const void *config, int (*irqcal
 }
 
 
-/****************************************************************************
- *  Reset registers to their initial values
- ****************************************************************************/
-
+/**
+ * Reset registers to their initial values
+ */
 static void pic16C5x_reset_regs(void)
 {
 	R.PC     = pic16C5x_reset_vector;
@@ -773,19 +754,14 @@ void pic16c5x_config(int data)
 }
 
 
-/****************************************************************************
- *  Shut down CPU emulation
- ****************************************************************************/
-
+/**
+ * Shut down CPU emulation
+ */
 static void pic16C5x_exit (void)
 {
 	/* nothing to do */
 }
 
-
-/****************************************************************************
- *  WatchDog
- ****************************************************************************/
 
 static void pic16C5x_update_watchdog(int counts)
 {
@@ -825,10 +801,9 @@ static void pic16C5x_update_watchdog(int counts)
 }
 
 
-/****************************************************************************
- *  Update Timer
- ****************************************************************************/
-
+/**
+ * Update Timer
+ */
 static void pic16C5x_update_timer(int counts)
 {
 	if (PSA == 0) {
@@ -844,10 +819,9 @@ static void pic16C5x_update_timer(int counts)
 }
 
 
-/****************************************************************************
- *  Execute IPeriod. Return 0 if emulation should be stopped
- ****************************************************************************/
-
+/**
+ * Execute IPeriod. Return 0 if emulation should be stopped
+ */
 static int pic16C5x_execute(int cycles)
 {
 	int T0_in;
@@ -917,10 +891,9 @@ static int pic16C5x_execute(int cycles)
 }
 
 
-/****************************************************************************
- *  Get all registers in given buffer
- ****************************************************************************/
-
+/**
+ * Get all registers in given buffer
+ */
 static void pic16C5x_get_context (void *dst)
 {
 	if( dst )
@@ -928,20 +901,15 @@ static void pic16C5x_get_context (void *dst)
 }
 
 
-/****************************************************************************
- *  Set all registers to given values
- ****************************************************************************/
-
+/**
+ * Set all registers to given values
+ */
 static void pic16C5x_set_context (void *src)
 {
 	if (src)
 		R = *(pic16C5x_Regs*)src;
 }
 
-
-/****************************************************************************
- *  Debugger definitions
- ****************************************************************************/
 
 #if (HAS_PIC16C55 || HAS_PIC16C57)
 static UINT8 pic16C5x_3p_reg_layout[] = {
@@ -979,15 +947,11 @@ static offs_t pic16C5x_dasm(char *buffer, offs_t pc)
 
 
 
-/**************************************************************************
- *  Generic set_info
- **************************************************************************/
-
 static void pic16C5x_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_PC:
 		case CPUINFO_INT_REGISTER + PIC16C5x_PC:		R.PC = info->i; R.PCL = info->i & 0xff ;break;
 		/* This is actually not a stack pointer, but the stack contents */
@@ -1011,15 +975,11 @@ static void pic16C5x_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- *  Generic get_info
- **************************************************************************/
-
 static void pic16C5x_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(R);					break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 0;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -1060,7 +1020,7 @@ static void pic16C5x_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + PIC16C5x_PRTC:		info->i = R.PORTC;						break;
 		case CPUINFO_INT_REGISTER + PIC16C5x_FSR: 		info->i = (R.FSR & picRAMmask);			break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = pic16C5x_set_info;		break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = pic16C5x_get_context; break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = pic16C5x_set_context; break;
@@ -1074,7 +1034,7 @@ static void pic16C5x_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = pic16C5x_2p_reg_layout;		break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = pic16C5x_win_layout;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "PIC16C5x"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Microchip"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.12"); break;
@@ -1119,9 +1079,6 @@ static void pic16C5x_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_PIC16C54)
-/****************************************************************************
- *  Internal Memory Map
- ****************************************************************************/
 
 static ADDRESS_MAP_START( pic16c54_rom, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000, 0x1ff) AM_ROM
@@ -1131,10 +1088,6 @@ static ADDRESS_MAP_START( pic16c54_ram, ADDRESS_SPACE_DATA, 8 )
 	AM_RANGE(0x00, 0x1f) AM_RAM
 ADDRESS_MAP_END
 
-
-/****************************************************************************
- *  PIC16C54 Reset
- ****************************************************************************/
 
 void pic16C54_reset(void)
 {
@@ -1148,21 +1101,17 @@ void pic16C54_reset(void)
 }
 
 
-/**************************************************************************
- *  CPU-specific get_info
- **************************************************************************/
-
 void pic16C54_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_RESET:							info->reset = pic16C54_reset;			break;
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = pic16C5x_2p_reg_layout;		break;
 		case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_PROGRAM:		info->internal_map = construct_map_pic16c54_rom; break;
 		case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_DATA:			info->internal_map = construct_map_pic16c54_ram; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "PIC16C54"); break;
 
 		default:
@@ -1174,9 +1123,6 @@ void pic16C54_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_PIC16C55)
-/****************************************************************************
- *  Internal Memory Map
- ****************************************************************************/
 
 static ADDRESS_MAP_START( pic16c55_rom, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000, 0x1ff) AM_ROM
@@ -1186,10 +1132,6 @@ static ADDRESS_MAP_START( pic16c55_ram, ADDRESS_SPACE_DATA, 8 )
 	AM_RANGE(0x00, 0x1f) AM_RAM
 ADDRESS_MAP_END
 
-
-/****************************************************************************
- *  PIC16C55 Reset
- ****************************************************************************/
 
 void pic16C55_reset(void)
 {
@@ -1203,21 +1145,17 @@ void pic16C55_reset(void)
 }
 
 
-/**************************************************************************
- *  CPU-specific get_info
- **************************************************************************/
-
 void pic16C55_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_RESET:							info->reset = pic16C55_reset;			break;
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = pic16C5x_3p_reg_layout;		break;
 		case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_PROGRAM:		info->internal_map = construct_map_pic16c55_rom; break;
 		case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_DATA:			info->internal_map = construct_map_pic16c55_ram; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "PIC16C55"); break;
 
 		default:
@@ -1229,9 +1167,6 @@ void pic16C55_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_PIC16C56)
-/****************************************************************************
- *  Internal Memory Map
- ****************************************************************************/
 
 static ADDRESS_MAP_START( pic16c56_rom, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000, 0x3ff) AM_ROM
@@ -1241,10 +1176,6 @@ static ADDRESS_MAP_START( pic16c56_ram, ADDRESS_SPACE_DATA, 8 )
 	AM_RANGE(0x00, 0x1f) AM_RAM
 ADDRESS_MAP_END
 
-
-/****************************************************************************
- *  PIC16C56 Reset
- ****************************************************************************/
 
 void pic16C56_reset(void)
 {
@@ -1258,15 +1189,11 @@ void pic16C56_reset(void)
 }
 
 
-/**************************************************************************
- *  CPU-specific get_info
- **************************************************************************/
-
 void pic16C56_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_RESET:							info->reset = pic16C56_reset;			break;
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = pic16C5x_2p_reg_layout;		break;
 		case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_PROGRAM:		info->internal_map = construct_map_pic16c56_rom; break;
@@ -1274,7 +1201,7 @@ void pic16C56_get_info(UINT32 state, union cpuinfo *info)
 
 		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM: info->i = 10;					break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "PIC16C56"); break;
 
 		default:
@@ -1286,9 +1213,6 @@ void pic16C56_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_PIC16C57)
-/****************************************************************************
- *  Internal Memory Map
- ****************************************************************************/
 
 static ADDRESS_MAP_START( pic16c57_rom, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000, 0x7ff) AM_ROM
@@ -1302,10 +1226,6 @@ static ADDRESS_MAP_START( pic16c57_ram, ADDRESS_SPACE_DATA, 8 )
 ADDRESS_MAP_END
 
 
-/****************************************************************************
- *  PIC16C57 Reset
- ****************************************************************************/
-
 void pic16C57_reset(void)
 {
 	picmodel = 0x16C57;
@@ -1318,15 +1238,11 @@ void pic16C57_reset(void)
 }
 
 
-/**************************************************************************
- *  CPU-specific get_info
- **************************************************************************/
-
 void pic16C57_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_RESET:							info->reset = pic16C57_reset;			break;
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = pic16C5x_3p_reg_layout;		break;
 		case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_PROGRAM:		info->internal_map = construct_map_pic16c57_rom; break;
@@ -1335,7 +1251,7 @@ void pic16C57_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM: info->i = 11;					break;
 		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_DATA: 	info->i = 7;					break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "PIC16C57"); break;
 
 		default:
@@ -1347,9 +1263,6 @@ void pic16C57_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_PIC16C58)
-/****************************************************************************
- *  Internal Memory Map
- ****************************************************************************/
 
 static ADDRESS_MAP_START( pic16c58_rom, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000, 0x7ff) AM_ROM
@@ -1363,10 +1276,6 @@ static ADDRESS_MAP_START( pic16c58_ram, ADDRESS_SPACE_DATA, 8 )
 ADDRESS_MAP_END
 
 
-/****************************************************************************
- *  PIC16C58 Reset
- ****************************************************************************/
-
 void pic16C58_reset(void)
 {
 	picmodel = 0x16C58;
@@ -1379,15 +1288,11 @@ void pic16C58_reset(void)
 }
 
 
-/**************************************************************************
- *  CPU-specific get_info
- **************************************************************************/
-
 void pic16C58_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_RESET:							info->reset = pic16C58_reset;			break;
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = pic16C5x_2p_reg_layout;		break;
 		case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_PROGRAM:		info->internal_map = construct_map_pic16c58_rom; break;
@@ -1396,7 +1301,7 @@ void pic16C58_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM: info->i = 11;					break;
 		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_DATA: 	info->i = 7;					break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "PIC16C58"); break;
 
 		default:

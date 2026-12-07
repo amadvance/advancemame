@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Charles MacDonald, Wilbert Pol, Angelo Salese
-/***************************************************************************
-
-  pce.h
-
-  Headers for the NEC PC Engine/TurboGrafx16.
-
-***************************************************************************/
+/*
+ * Headers for the NEC PC Engine/TurboGrafx16.
+ */
 
 #ifndef PCE_H
 #define PCE_H

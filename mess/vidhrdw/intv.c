@@ -9,7 +9,7 @@
 
 VIDEO_START( intv )
 {
-	//int i,j,k;
+	/* int i,j,k; */
 
 	if (video_start_generic_bitmapped())
 		return 1;
@@ -57,7 +57,7 @@ static int sprites_collide(int spriteNum0, int spriteNum1) {
             (x1 >= x2 + w2) || (y1 >= y2 + h2))
         return FALSE;
 
-    //iterate over the intersecting bits to see if any touch
+    /* iterate over the intersecting bits to see if any touch */
     x0 = max(x1, x2);
     y0 = max(y1, y2);
     r0y = 2*(y0-y1);
@@ -77,7 +77,7 @@ static int sprites_collide(int spriteNum0, int spriteNum1) {
 
 static void determine_sprite_collisions(void)
 {
-    //check sprite to sprite collisions
+    /* check sprite to sprite collisions */
     int i, j;
     for (i = 0; i < 7; i++) {
         struct intv_sprite_type* s1 = &intv_sprite[i];
@@ -254,7 +254,7 @@ static void render_color_stack_mode(mame_bitmap *bitmap)
     for (h = 0; h < 240; h++) {
         nextCard = intv_ram16[h];
 
-        //colored squares mode
+        /* colored squares mode */
         if ((nextCard & 0x1800) == 0x1000) {
             UINT8 csColor = intv_color_stack[csPtr];
             UINT8 color0 = nextCard & 0x0007;
@@ -268,13 +268,13 @@ static void render_color_stack_mode(mame_bitmap *bitmap)
                     (color2 == 7 ? csColor : (color2 | FOREGROUND_BIT)),
                     (color3 == 7 ? csColor : (color3 | FOREGROUND_BIT)));
         }
-        //color stack mode
+        /* color stack mode */
         else {
             UINT8 isGrom, j;
             UINT16 memoryLocation, fgcolor, bgcolor;
             UINT8* memory;
 
-            //advance the color pointer, if necessary
+            /* advance the color pointer, if necessary */
             if (nextCard & 0x2000)
                 csPtr = (csPtr+1) & 0x03;
 
@@ -368,13 +368,15 @@ static void copy_sprites_to_background(mame_bitmap *bitmap)
 
         for (y = 0; y < spritePixelHeight; y++) {
             for (x = 0; x < width; x++) {
-                //if this sprite pixel is not on, then don't paint it
+                /* if this sprite pixel is not on, then don't paint it */
                 if (!intv_sprite_buffers[i][x][y])
                     continue;
 
                 nextX = leftX + (x<<1);
-                //if the next pixel location is on the border, then we
-                //have a border collision and we can ignore painting it
+                /*
+                 * if the next pixel location is on the border, then we
+                 * have a border collision and we can ignore painting it
+                 */
                 if (nextX < (intv_row_delay ? 8 : 0) || nextX > 317 ||
                         nextY < (intv_col_delay ? 16 : 0) || nextY > 191)
                 {
@@ -384,7 +386,7 @@ static void copy_sprites_to_background(mame_bitmap *bitmap)
 
                 currentPixel = read_pixel(bitmap, nextX, nextY);
 
-                //check for foreground collision
+                /* check for foreground collision */
                 if (currentPixel & FOREGROUND_BIT) {
                     foregroundCollision = TRUE;
                     if (s->behind_foreground)
@@ -401,7 +403,7 @@ static void copy_sprites_to_background(mame_bitmap *bitmap)
             nextY++;
         }
 
-        //update the collision bits
+        /* update the collision bits */
         if (s->coll) {
             if (foregroundCollision)
                 s->collision |= 0x0100;
@@ -421,108 +423,107 @@ static void render_background(mame_bitmap *bitmap)
 
 
 /* TBD: need to handle sprites behind foreground? */
-/*
-static void draw_sprites(mame_bitmap *bitmap, int behind_foreground)
-{
-	int i;
-	int code;
-
-	for(i=7;i>=0;--i)
-	{
-		struct intv_sprite_type *s = &intv_sprite[i];
-		if (s->visible && (s->behind_foreground == behind_foreground))
-		{
-			code = s->card;
-			if (!s->grom)
-			{
-				code %= 64;  // keep from going outside the array
-				if (s->yres == 1)
-				{
-					//if (intv_gramdirtybytes[code] == 1)
-					{
-						decodechar(Machine->gfx[1],
-						   code,
-						   intv_gram,
-						   Machine->drv->gfxdecodeinfo[1].gfxlayout);
-						intv_gramdirtybytes[code] = 0;
-					}
-					// Draw GRAM char
-					drawgfxzoom(bitmap,Machine->gfx[1],
-						code,
-						s->color,
-						s->xflip,s->yflip,
-						s->xpos*2-16,s->ypos*2-16,
-						&Machine->visible_area,TRANSPARENCY_PEN,0,
-						0x8000*s->xsize, 0x8000*s->ysize);
-				}
-				else
-				{
-					//if ((intv_gramdirtybytes[code] == 1) || (intv_gramdirtybytes[code+1] == 1))
-					{
-						decodechar(Machine->gfx[1],
-						   code,
-						   intv_gram,
-						   Machine->drv->gfxdecodeinfo[1].gfxlayout);
-						decodechar(Machine->gfx[1],
-						   code+1,
-						   intv_gram,
-						   Machine->drv->gfxdecodeinfo[1].gfxlayout);
-						intv_gramdirtybytes[code] = 0;
-						intv_gramdirtybytes[code+1] = 0;
-					}
-					// Draw GRAM char
-					drawgfxzoom(bitmap,Machine->gfx[1],
-						code,
-						s->color,
-						s->xflip,s->yflip,
-						s->xpos*2-16,s->ypos*2-16+(s->yflip)*s->ysize*8,
-						&Machine->visible_area,TRANSPARENCY_PEN,0,
-						0x8000*s->xsize, 0x8000*s->ysize);
-					drawgfxzoom(bitmap,Machine->gfx[1],
-						code+1,
-						s->color,
-						s->xflip,s->yflip,
-						s->xpos*2-16,s->ypos*2-16+(1-s->yflip)*s->ysize*8,
-						&Machine->visible_area,TRANSPARENCY_PEN,0,
-						0x8000*s->xsize, 0x8000*s->ysize);
-				}
-			}
-			else
-			{
-				if (s->yres == 1)
-				{
-					// Draw GROM char
-					drawgfxzoom(bitmap,Machine->gfx[0],
-						code,
-						s->color,
-						s->xflip,s->yflip,
-						s->xpos*2-16,s->ypos*2-16,
-						&Machine->visible_area,TRANSPARENCY_PEN,0,
-						0x8000*s->xsize, 0x8000*s->ysize);
-				}
-				else
-				{
-					drawgfxzoom(bitmap,Machine->gfx[0],
-						code,
-						s->color,
-						s->xflip,s->yflip,
-						s->xpos*2-16,s->ypos*2-16+(s->yflip)*s->ysize*8,
-						&Machine->visible_area,TRANSPARENCY_PEN,0,
-						0x8000*s->xsize, 0x8000*s->ysize);
-					drawgfxzoom(bitmap,Machine->gfx[0],
-						code+1,
-						s->color,
-						s->xflip,s->yflip,
-						s->xpos*2-16,s->ypos*2-16+(1-s->yflip)*s->ysize*8,
-						&Machine->visible_area,TRANSPARENCY_PEN,0,
-						0x8000*s->xsize, 0x8000*s->ysize);
-				}
-			}
-		}
-	}
-}
-*/
-
+/**
+ * Static void draw_sprites(mame_bitmap *bitmap, int behind_foreground)
+ * {
+ *     int i;
+ *     int code;
+ *
+ *     for(i=7;i>=0;--i)
+ *     {
+ *         struct intv_sprite_type *s = &intv_sprite[i];
+ *         if (s->visible && (s->behind_foreground == behind_foreground))
+ *         {
+ *             code = s->card;
+ *             if (!s->grom)
+ *             {
+ *                 code %= 64;  // keep from going outside the array
+ *                 if (s->yres == 1)
+ *                 {
+ *                     //if (intv_gramdirtybytes[code] == 1)
+ *                     {
+ *                         decodechar(Machine->gfx[1],
+ *                            code,
+ *                            intv_gram,
+ *                            Machine->drv->gfxdecodeinfo[1].gfxlayout);
+ *                         intv_gramdirtybytes[code] = 0;
+ *                     }
+ *                     // Draw GRAM char
+ *                     drawgfxzoom(bitmap,Machine->gfx[1],
+ *                         code,
+ *                         s->color,
+ *                         s->xflip,s->yflip,
+ *                         s->xpos*2-16,s->ypos*2-16,
+ *                         &Machine->visible_area,TRANSPARENCY_PEN,0,
+ *                         0x8000*s->xsize, 0x8000*s->ysize);
+ *                 }
+ *                 else
+ *                 {
+ *                     //if ((intv_gramdirtybytes[code] == 1) || (intv_gramdirtybytes[code+1] == 1))
+ *                     {
+ *                         decodechar(Machine->gfx[1],
+ *                            code,
+ *                            intv_gram,
+ *                            Machine->drv->gfxdecodeinfo[1].gfxlayout);
+ *                         decodechar(Machine->gfx[1],
+ *                            code+1,
+ *                            intv_gram,
+ *                            Machine->drv->gfxdecodeinfo[1].gfxlayout);
+ *                         intv_gramdirtybytes[code] = 0;
+ *                         intv_gramdirtybytes[code+1] = 0;
+ *                     }
+ *                     // Draw GRAM char
+ *                     drawgfxzoom(bitmap,Machine->gfx[1],
+ *                         code,
+ *                         s->color,
+ *                         s->xflip,s->yflip,
+ *                         s->xpos*2-16,s->ypos*2-16+(s->yflip)*s->ysize*8,
+ *                         &Machine->visible_area,TRANSPARENCY_PEN,0,
+ *                         0x8000*s->xsize, 0x8000*s->ysize);
+ *                     drawgfxzoom(bitmap,Machine->gfx[1],
+ *                         code+1,
+ *                         s->color,
+ *                         s->xflip,s->yflip,
+ *                         s->xpos*2-16,s->ypos*2-16+(1-s->yflip)*s->ysize*8,
+ *                         &Machine->visible_area,TRANSPARENCY_PEN,0,
+ *                         0x8000*s->xsize, 0x8000*s->ysize);
+ *                 }
+ *             }
+ *             else
+ *             {
+ *                 if (s->yres == 1)
+ *                 {
+ *                     // Draw GROM char
+ *                     drawgfxzoom(bitmap,Machine->gfx[0],
+ *                         code,
+ *                         s->color,
+ *                         s->xflip,s->yflip,
+ *                         s->xpos*2-16,s->ypos*2-16,
+ *                         &Machine->visible_area,TRANSPARENCY_PEN,0,
+ *                         0x8000*s->xsize, 0x8000*s->ysize);
+ *                 }
+ *                 else
+ *                 {
+ *                     drawgfxzoom(bitmap,Machine->gfx[0],
+ *                         code,
+ *                         s->color,
+ *                         s->xflip,s->yflip,
+ *                         s->xpos*2-16,s->ypos*2-16+(s->yflip)*s->ysize*8,
+ *                         &Machine->visible_area,TRANSPARENCY_PEN,0,
+ *                         0x8000*s->xsize, 0x8000*s->ysize);
+ *                     drawgfxzoom(bitmap,Machine->gfx[0],
+ *                         code+1,
+ *                         s->color,
+ *                         s->xflip,s->yflip,
+ *                         s->xpos*2-16,s->ypos*2-16+(1-s->yflip)*s->ysize*8,
+ *                         &Machine->visible_area,TRANSPARENCY_PEN,0,
+ *                         0x8000*s->xsize, 0x8000*s->ysize);
+ *                 }
+ *             }
+ *         }
+ *     }
+ * }
+ */
 static void draw_borders(mame_bitmap *bm)
 {
 	if (intv_left_edge_inhibit)
@@ -547,13 +548,13 @@ void stic_screenrefresh()
 	if (intv_stic_handshake != 0)
 	{
 		intv_stic_handshake = 0;
-		// Render the background
+		/* Render the background */
 		render_background(tmpbitmap);
-		// Render the sprites into their buffers
+		/* Render the sprites into their buffers */
         render_sprites();
         for (i = 0; i < 8; i++)
             intv_sprite[i].collision = 0;
-        // Copy the sprites to the background
+        /* Copy the sprites to the background */
         copy_sprites_to_background(tmpbitmap);
         determine_sprite_collisions();
         for (i = 0; i < 8; i++)
@@ -645,7 +646,7 @@ VIDEO_UPDATE( intvkbd )
 {
 	int x,y,offs;
 	int current_row;
-//	char c;
+/* char c; */
 
 	/* Draw the underlying INTV screen first */
 	video_update_intv(screen, bitmap, cliprect, do_skip);

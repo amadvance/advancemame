@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-    Haunted Castle
-
-    Emulation by Bryan McPhail, mish@tendril.co.uk
-
-***************************************************************************/
+/*
+ * Haunted Castle
+ *
+ * Emulation by Bryan McPhail, mish@tendril.co.uk
+ */
 
 #include "driver.h"
 #include "cpu/konami/konami.h"
@@ -86,8 +84,6 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
  	AM_RANGE(0x6000, 0xffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
 
-/*****************************************************************************/
-
 static WRITE8_HANDLER( sound_bank_w )
 {
 	int bank_A=(data&0x3);
@@ -115,8 +111,6 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xb000, 0xb00d) AM_WRITE(K007232_write_port_0_w)
 	AM_RANGE(0xc000, 0xc000) AM_WRITE(sound_bank_w) /* 7232 bankswitch */
 ADDRESS_MAP_END
-
-/*****************************************************************************/
 
 INPUT_PORTS_START( hcastle )
 	PORT_START	/* IN0 */
@@ -159,16 +153,16 @@ INPUT_PORTS_START( hcastle )
 	PORT_DIPNAME( 0x04, 0x00, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Upright ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( Cocktail ) )
-	PORT_DIPNAME( 0x18, 0x10, DEF_STR( Difficulty ) )	// "Difficulty 1"
-	PORT_DIPSETTING(    0x18, DEF_STR( Easy ) )				// DEF_STR( Easy )
-	PORT_DIPSETTING(    0x10, DEF_STR( Normal ) )			// "Nomal" !
-	PORT_DIPSETTING(    0x08, DEF_STR( Hard ) )				// "Difficult"
-	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )			// "Very Difficult"
-	PORT_DIPNAME( 0x60, 0x40, "Damage" )			// "Difficulty 2"
-	PORT_DIPSETTING(    0x60, "Small" )				// "Strong"
-	PORT_DIPSETTING(    0x40, DEF_STR( Normal ) )			// "Nomal" !
-	PORT_DIPSETTING(    0x20, "Big" )				// "Weak"
-	PORT_DIPSETTING(    0x00, "Biggest" )			// "Very Weak"
+	PORT_DIPNAME( 0x18, 0x10, DEF_STR( Difficulty ) )	/* "Difficulty 1" */
+	PORT_DIPSETTING(    0x18, DEF_STR( Easy ) )				/* DEF_STR( Easy ) */
+	PORT_DIPSETTING(    0x10, DEF_STR( Normal ) )			/* "Nomal" ! */
+	PORT_DIPSETTING(    0x08, DEF_STR( Hard ) )				/* "Difficult" */
+	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )			/* "Very Difficult" */
+	PORT_DIPNAME( 0x60, 0x40, "Damage" )			/* "Difficulty 2" */
+	PORT_DIPSETTING(    0x60, "Small" )				/* "Strong" */
+	PORT_DIPSETTING(    0x40, DEF_STR( Normal ) )			/* "Nomal" ! */
+	PORT_DIPSETTING(    0x20, "Big" )				/* "Weak" */
+	PORT_DIPSETTING(    0x00, "Biggest" )			/* "Very Weak" */
 	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -207,7 +201,7 @@ INPUT_PORTS_START( hcastle )
 	PORT_DIPSETTING(    0xb0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) )
-//  PORT_DIPSETTING(    0x00, "Invalidity" )            // Disables the 2 coin slots
+/* PORT_DIPSETTING(    0x00, "Invalidity" )            // Disables the 2 coin slots */
 
 	PORT_START
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Flip_Screen ) )
@@ -222,8 +216,6 @@ INPUT_PORTS_START( hcastle )
 	PORT_DIPSETTING(    0x08, DEF_STR( Yes ) )
 	PORT_BIT( 0xf0, IP_ACTIVE_LOW, IPT_UNUSED )
 INPUT_PORTS_END
-
-/*****************************************************************************/
 
 static const gfx_layout charlayout =
 {
@@ -242,8 +234,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ REGION_GFX2, 0, &charlayout, 8*16*16, 8*16 },	/* 007121 #1 */
 	{ -1 } /* end of array */
 };
-
-/*****************************************************************************/
 
 static void irqhandler(int linestate)
 {
@@ -307,8 +297,6 @@ static MACHINE_DRIVER_START( hcastle )
 	MDRV_SOUND_ADD(K051649, 3579545/2)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.45)
 MACHINE_DRIVER_END
-
-/***************************************************************************/
 
 ROM_START( hcastle )
 	ROM_REGION( 0x30000, REGION_CPU1, 0 )

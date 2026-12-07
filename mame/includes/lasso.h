@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino, Nicola Salmoria, Luca Elia
-/***************************************************************************
-
- Lasso and similar hardware
-
-***************************************************************************/
-
-/*----------- defined in vidhrdw/lasso.c -----------*/
+/*
+ * Lasso and similar hardware
+ */
 
 extern UINT8 *lasso_videoram;
 extern UINT8 *lasso_colorram;

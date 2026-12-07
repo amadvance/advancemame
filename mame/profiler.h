@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    profiler.h
-
-    Functions to manage profiling of MAME execution.
-
-***************************************************************************/
+/*
+ * Functions to manage profiling of MAME execution.
+ */
 
 #ifndef __PROFILER_H__
 #define __PROFILER_H__
@@ -56,14 +52,14 @@ enum
 
 
 /*
-To start profiling a certain section, e.g. video:
-profiler_mark(PROFILER_VIDEO);
-
-to end profiling the current section:
-profiler_mark(PROFILER_END);
-
-the profiler handles a FILO list so calls may be nested.
-*/
+ * To start profiling a certain section, e.g. video:
+ * profiler_mark(PROFILER_VIDEO);
+ *
+ * to end profiling the current section:
+ * profiler_mark(PROFILER_END);
+ *
+ * the profiler handles a FILO list so calls may be nested.
+ */
 
 #ifdef MAME_DEBUG
 void profiler_mark(int type);

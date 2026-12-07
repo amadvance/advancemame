@@ -1,8 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/* PowerPC common opcodes */
+/*
+ * PowerPC common opcodes
+ */
 
-// it really seems like this should be elsewhere - like maybe the floating point checks can hang out someplace else
+/* it really seems like this should be elsewhere - like maybe the floating point checks can hang out someplace else */
 #include <math.h>
 
 static void ppc_unimplemented(UINT32 op)
@@ -1571,21 +1573,16 @@ static void ppc_invalid(UINT32 op)
 }
 
 
-// Everything below is new from AJG
-
-////////////////////////////
-// !here are the 6xx ops! //
-////////////////////////////
+/* Everything below is new from AJG */
 
 #define DOUBLE_SIGN		(U64(0x8000000000000000))
 #define DOUBLE_EXP		(U64(0x7ff0000000000000))
 #define DOUBLE_FRAC		(U64(0x000fffffffffffff))
 #define DOUBLE_ZERO		(0)
 
-/*
-  Floating point operations.
-*/
-
+/**
+ * Floating point operations.
+ */
 INLINE int is_nan_double(FPR x)
 {
 	return( ((x.id & DOUBLE_EXP) == DOUBLE_EXP) &&
@@ -1666,7 +1663,7 @@ INLINE void set_fprf(FPR f)
 {
 	UINT32 fprf;
 
-	// see page 3-30, 3-31
+	/* see page 3-30, 3-31 */
 
 	if (is_qnan_double(f))
 	{
@@ -1674,30 +1671,30 @@ INLINE void set_fprf(FPR f)
 	}
 	else if (is_infinity_double(f))
 	{
-		if (sign_double(f))		// -INF
+		if (sign_double(f))		/* -INF */
 			fprf = 0x09;
-		else					// +INF
+		else					/* +INF */
 			fprf = 0x05;
 	}
 	else if (is_normalized_double(f))
 	{
-		if (sign_double(f))		// -Normalized
+		if (sign_double(f))		/* -Normalized */
 			fprf = 0x08;
-		else					// +Normalized
+		else					/* +Normalized */
 			fprf = 0x04;
 	}
 	else if (is_denormalized_double(f))
 	{
-		if (sign_double(f))		// -Denormalized
+		if (sign_double(f))		/* -Denormalized */
 			fprf = 0x18;
-		else					// +Denormalized
+		else					/* +Denormalized */
 			fprf = 0x14;
 	}
-	else    // Zero
+	else    /* Zero */
 	{
-		if (sign_double(f))		// -Zero
+		if (sign_double(f))		/* -Zero */
 			fprf = 0x12;
-		else					// +Zero
+		else					/* +Zero */
 			fprf = 0x02;
 	}
 
@@ -2133,7 +2130,7 @@ static void ppc_fctiwx(UINT32 op)
 	UINT32 t = RT;
 	INT64 r = 0;
 
-	// TODO: fix FPSCR flags FX,VXSNAN,VXCVI
+	/* TODO: fix FPSCR flags FX,VXSNAN,VXCVI */
 
 	CHECK_FPU_AVAILABLE();
 
@@ -2150,26 +2147,32 @@ static void ppc_fctiwx(UINT32 op)
     if(r > (INT64)((INT32)0x7FFFFFFF))
 	{
 		FPR(t).id = 0x7FFFFFFF;
-		// FPSCR[FR] = 0
-		// FPSCR[FI] = 1
-		// FPSCR[XX] = 1
+		/*
+		 * FPSCR[FR] = 0
+		 * FPSCR[FI] = 1
+		 * FPSCR[XX] = 1
+		 */
 	}
 	else if(FPR(b).fd < (INT64)((INT32)0x80000000))
 	{
 		FPR(t).id = 0x80000000;
-		// FPSCR[FR] = 1
-		// FPSCR[FI] = 1
-		// FPSCR[XX] = 1
+		/*
+		 * FPSCR[FR] = 1
+		 * FPSCR[FI] = 1
+		 * FPSCR[XX] = 1
+		 */
 	}
 	else
 	{
 		FPR(t).id = (UINT32)r;
-		// FPSCR[FR] = t.iw > t.fd
-		// FPSCR[FI] = t.iw == t.fd
-		// FPSCR[XX] = ?
+		/*
+		 * FPSCR[FR] = t.iw > t.fd
+		 * FPSCR[FI] = t.iw == t.fd
+		 * FPSCR[XX] = ?
+		 */
 	}
 
-	// FPSCR[FPRF] = undefined (leave it as is)
+	/* FPSCR[FPRF] = undefined (leave it as is) */
 	if( RCBIT ) {
 		SET_CR1();
 	}
@@ -2181,7 +2184,7 @@ static void ppc_fctiwzx(UINT32 op)
 	UINT32 t = RT;
 	INT64 r;
 
-	// TODO: fix FPSCR flags FX,VXSNAN,VXCVI
+	/* TODO: fix FPSCR flags FX,VXSNAN,VXCVI */
 
 	CHECK_FPU_AVAILABLE();
 
@@ -2191,27 +2194,33 @@ static void ppc_fctiwzx(UINT32 op)
     if(r > (INT64)((INT32)0x7fffffff))
 	{
 		FPR(t).id = 0x7fffffff;
-		// FPSCR[FR] = 0
-		// FPSCR[FI] = 1
-		// FPSCR[XX] = 1
+		/*
+		 * FPSCR[FR] = 0
+		 * FPSCR[FI] = 1
+		 * FPSCR[XX] = 1
+		 */
 
 	}
 	else if(r < (INT64)((INT32)0x80000000))
 	{
 		FPR(t).id = 0x80000000;
-		// FPSCR[FR] = 1
-		// FPSCR[FI] = 1
-		// FPSCR[XX] = 1
+		/*
+		 * FPSCR[FR] = 1
+		 * FPSCR[FI] = 1
+		 * FPSCR[XX] = 1
+		 */
 	}
 	else
 	{
 		FPR(t).id = (UINT32)r;
-		// FPSCR[FR] = t.iw > t.fd
-		// FPSCR[FI] = t.iw == t.fd
-		// FPSCR[XX] = ?
+		/*
+		 * FPSCR[FR] = t.iw > t.fd
+		 * FPSCR[FI] = t.iw == t.fd
+		 * FPSCR[XX] = ?
+		 */
 	}
 
-	// FPSCR[FPRF] = undefined (leave it as is)
+	/* FPSCR[FPRF] = undefined (leave it as is) */
 	if( RCBIT ) {
 		SET_CR1();
 	}
@@ -2362,7 +2371,7 @@ static void ppc_mtfsb0x(UINT32 op)
 
     crbD = (op >> 21) & 0x1F;
 
-    if (crbD != 1 && crbD != 2) // these bits cannot be explicitly cleared
+    if (crbD != 1 && crbD != 2) /* these bits cannot be explicitly cleared */
         ppc.fpscr &= ~(1 << (31 - crbD));
 
     if( RCBIT ) {
@@ -2376,7 +2385,7 @@ static void ppc_mtfsb1x(UINT32 op)
 
     crbD = (op >> 21) & 0x1F;
 
-    if (crbD != 1 && crbD != 2) // these bits cannot be explicitly cleared
+    if (crbD != 1 && crbD != 2) /* these bits cannot be explicitly cleared */
         ppc.fpscr |= (1 << (31 - crbD));
 
     if( RCBIT ) {
@@ -2394,7 +2403,7 @@ static void ppc_mtfsfx(UINT32 op)
 	ppc.fpscr &= (~f) | ~(FPSCR_FEX | FPSCR_VX);
 	ppc.fpscr |= (UINT32)(FPR(b).id) & ~(FPSCR_FEX | FPSCR_VX);
 
-	// FEX, VX
+	/* FEX, VX */
 
 	if( RCBIT ) {
 		SET_CR1();
@@ -2417,16 +2426,16 @@ static void ppc_mtfsfix(UINT32 op)
      * at all here.
      */
 
-    crfd = (7 - crfd) * 4;  // calculate LSB position of field
+    crfd = (7 - crfd) * 4;  /* calculate LSB position of field */
 
-    if (crfd == 28)         // field containing FEX and VX is special...
-    {                       // bits 1 and 2 of FPSCR must not be altered
+    if (crfd == 28)         /* field containing FEX and VX is special... */
+    {                       /* bits 1 and 2 of FPSCR must not be altered */
         ppc.fpscr &= 0x9fffffff;
         ppc.fpscr |= (imm & 0x9fffffff);
     }
 
-    ppc.fpscr &= ~(0xf << crfd);    // clear field
-    ppc.fpscr |= (imm << crfd);     // insert new data
+    ppc.fpscr &= ~(0xf << crfd);    /* clear field */
+    ppc.fpscr |= (imm << crfd);     /* insert new data */
 
 	if( RCBIT ) {
 		SET_CR1();
@@ -2438,24 +2447,24 @@ static void ppc_mcrfs(UINT32 op)
 	UINT32 crfs, f;
 	crfs = CRFA;
 
-	f = ppc.fpscr >> ((7 - crfs) * 4);	// get crfS field from FPSCR
+	f = ppc.fpscr >> ((7 - crfs) * 4);	/* get crfS field from FPSCR */
 	f &= 0xf;
 
-	switch(crfs)	// determine which exception bits to clear in FPSCR
+	switch(crfs)	/* determine which exception bits to clear in FPSCR */
 	{
-		case 0:		// FX, OX
+		case 0:		/* FX, OX */
 			ppc.fpscr &= ~0x90000000;
 			break;
-		case 1:		// UX, ZX, XX, VXSNAN
+		case 1:		/* UX, ZX, XX, VXSNAN */
 			ppc.fpscr &= ~0x0f000000;
 			break;
-		case 2:		// VXISI, VXIDI, VXZDZ, VXIMZ
+		case 2:		/* VXISI, VXIDI, VXZDZ, VXIMZ */
 			ppc.fpscr &= ~0x00F00000;
 			break;
-		case 3:		// VXVC
+		case 3:		/* VXVC */
 			ppc.fpscr &= ~0x00080000;
 			break;
-		case 5:		// VXSOFT, VXSQRT, VXCVI
+		case 5:		/* VXSOFT, VXSQRT, VXCVI */
 			ppc.fpscr &= ~0x00000e00;
 			break;
 		default:

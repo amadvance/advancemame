@@ -205,10 +205,6 @@ WRITE8_HANDLER( hc55516_1_digit_clock_clear_w ) { hc55516_digit_clock_clear_w(1,
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void hc55516_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -222,15 +218,15 @@ void hc55516_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = hc55516_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = hc55516_start;			break;
 		case SNDINFO_PTR_STOP:							/* nothing */							break;
 		case SNDINFO_PTR_RESET:							/* nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "HC55516";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Gaelco custom";				break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

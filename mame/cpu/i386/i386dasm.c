@@ -1,11 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde
 /*
-   i386 Disassembler
-
-   Written by Ville Linde
-   NEC V-Series support by Bryan McPhail (currently incomplete)
-*/
+ * i386 Disassembler
+ *
+ * Written by Ville Linde
+ * NEC V-Series support by Bryan McPhail (currently incomplete)
+ */
 
 #include "cpuintrf.h"
 
@@ -91,7 +91,7 @@ static const I386_OPCODE *opcode_table2 = 0;
 
 static const I386_OPCODE i386_opcode_table1[256] =
 {
-	// 0x00
+	/* 0x00 */
 	{"add",				MODRM,			PARAM_RM8,			PARAM_REG8,			0				},
 	{"add",				MODRM,			PARAM_RM,			PARAM_REG,			0				},
 	{"add",				MODRM,			PARAM_REG8,			PARAM_RM8,			0				},
@@ -108,7 +108,7 @@ static const I386_OPCODE i386_opcode_table1[256] =
 	{"or",				0,				PARAM_EAX,			PARAM_IMM,			0				},
 	{"push    cs",		0,				0,					0,					0				},
 	{"two_byte",		TWO_BYTE,		0,					0,					0				},
-	// 0x10
+	/* 0x10 */
 	{"adc",				MODRM,			PARAM_RM8,			PARAM_REG8,			0				},
 	{"adc",				MODRM,			PARAM_RM,			PARAM_REG,			0				},
 	{"adc",				MODRM,			PARAM_REG8,			PARAM_RM8,			0				},
@@ -125,7 +125,7 @@ static const I386_OPCODE i386_opcode_table1[256] =
 	{"sbb",				0,				PARAM_EAX,			PARAM_IMM,			0				},
 	{"push    ds",		0,				0,					0,					0				},
 	{"pop     ds",		0,				0,					0,					0				},
-	// 0x20
+	/* 0x20 */
 	{"and",				MODRM,			PARAM_RM8,			PARAM_REG8,			0				},
 	{"and",				MODRM,			PARAM_RM,			PARAM_REG,			0				},
 	{"and",				MODRM,			PARAM_REG8,			PARAM_RM8,			0				},
@@ -142,7 +142,7 @@ static const I386_OPCODE i386_opcode_table1[256] =
 	{"sub",				0,				PARAM_EAX,			PARAM_IMM,			0				},
 	{"seg_cs",			SEG_CS,			0,					0,					0				},
 	{"das",				0,				0,					0,					0				},
-	// 0x30
+	/* 0x30 */
 	{"xor",				MODRM,			PARAM_RM8,			PARAM_REG8,			0				},
 	{"xor",				MODRM,			PARAM_RM,			PARAM_REG,			0				},
 	{"xor",				MODRM,			PARAM_REG8,			PARAM_RM8,			0				},
@@ -159,7 +159,7 @@ static const I386_OPCODE i386_opcode_table1[256] =
 	{"cmp",				0,				PARAM_EAX,			PARAM_IMM,			0				},
 	{"seg_ds",			SEG_DS,			0,					0,					0				},
 	{"aas",				0,				0,					0,					0				},
-	// 0x40
+	/* 0x40 */
 	{"inc",				0,				PARAM_EAX,			0,					0				},
 	{"inc",				0,				PARAM_ECX,			0,					0				},
 	{"inc",				0,				PARAM_EDX,			0,					0				},
@@ -176,7 +176,7 @@ static const I386_OPCODE i386_opcode_table1[256] =
 	{"dec",				0,				PARAM_EBP,			0,					0				},
 	{"dec",				0,				PARAM_ESI,			0,					0				},
 	{"dec",				0,				PARAM_EDI,			0,					0				},
-	// 0x50
+	/* 0x50 */
 	{"push",			0,				PARAM_EAX,			0,					0				},
 	{"push",			0,				PARAM_ECX,			0,					0				},
 	{"push",			0,				PARAM_EDX,			0,					0				},
@@ -193,7 +193,7 @@ static const I386_OPCODE i386_opcode_table1[256] =
 	{"pop",				0,				PARAM_EBP,			0,					0				},
 	{"pop",				0,				PARAM_ESI,			0,					0				},
 	{"pop",				0,				PARAM_EDI,			0,					0				},
-	// 0x60
+	/* 0x60 */
 	{"pusha\0pushad",	VAR_NAME,		0,					0,					0				},
 	{"popa\0popad",		VAR_NAME,		0,					0,					0				},
 	{"bound",			MODRM,			PARAM_REG,			PARAM_RM,			0				},
@@ -210,7 +210,7 @@ static const I386_OPCODE i386_opcode_table1[256] =
 	{"insw\0insd",		VAR_NAME,		0,					0,					0				},
 	{"outsb",			0,				0,					0,					0				},
 	{"outsw\0outsd",	VAR_NAME,		0,					0,					0				},
-	// 0x70
+	/* 0x70 */
 	{"jo",				0,				PARAM_REL8,			0,					0				},
 	{"jno",				0,				PARAM_REL8,			0,					0				},
 	{"jb",				0,				PARAM_REL8,			0,					0				},
@@ -227,7 +227,7 @@ static const I386_OPCODE i386_opcode_table1[256] =
 	{"jge",				0,				PARAM_REL8,			0,					0				},
 	{"jle",				0,				PARAM_REL8,			0,					0				},
 	{"jg",				0,				PARAM_REL8,			0,					0				},
-	// 0x80
+	/* 0x80 */
 	{"group80",			GROUP,			0,					0,					0				},
 	{"group81",			GROUP,			0,					0,					0				},
 	{"group80",			GROUP,			0,					0,					0				},
@@ -244,7 +244,7 @@ static const I386_OPCODE i386_opcode_table1[256] =
 	{"lea",				MODRM,			PARAM_REG,			PARAM_RM,			0				},
 	{"mov",				MODRM,			PARAM_SREG,			PARAM_RM,			0				},
 	{"pop",				MODRM,			PARAM_RM,			0,					0				},
-	// 0x90
+	/* 0x90 */
 	{"nop",				0,				0,					0,					0				},
 	{"xchg",			0,				PARAM_EAX,			PARAM_ECX,			0				},
 	{"xchg",			0,				PARAM_EAX,			PARAM_EDX,			0				},
@@ -261,7 +261,7 @@ static const I386_OPCODE i386_opcode_table1[256] =
 	{"popf\0popfd",		VAR_NAME,		0,					0,					0				},
 	{"sahf",			0,				0,					0,					0				},
 	{"lahf",			0,				0,					0,					0				},
-	// 0xa0
+	/* 0xa0 */
 	{"mov",				0,				PARAM_AL,			PARAM_MEM_OFFS_V,	0				},
 	{"mov",				0,				PARAM_EAX,			PARAM_MEM_OFFS_V,	0				},
 	{"mov",				0,				PARAM_MEM_OFFS_V,	PARAM_AL,			0				},
@@ -278,7 +278,7 @@ static const I386_OPCODE i386_opcode_table1[256] =
 	{"lodsw\0lodsd",	VAR_NAME,		0,					0,					0				},
 	{"scasb",			0,				0,					0,					0				},
 	{"scasw\0scasd",	VAR_NAME,		0,					0,					0				},
-	// 0xb0
+	/* 0xb0 */
 	{"mov",				0,				PARAM_AL,			PARAM_UI8,			0				},
 	{"mov",				0,				PARAM_CL,			PARAM_UI8,			0				},
 	{"mov",				0,				PARAM_DL,			PARAM_UI8,			0				},
@@ -295,7 +295,7 @@ static const I386_OPCODE i386_opcode_table1[256] =
 	{"mov",				0,				PARAM_EBP,			PARAM_IMM,			0				},
 	{"mov",				0,				PARAM_ESI,			PARAM_IMM,			0				},
 	{"mov",				0,				PARAM_EDI,			PARAM_IMM,			0				},
-	// 0xc0
+	/* 0xc0 */
 	{"groupC0",			GROUP,			0,					0,					0				},
 	{"groupC1",			GROUP,			0,					0,					0				},
 	{"ret",				0,				PARAM_I16,			0,					0,				DASMFLAG_STEP_OUT},
@@ -312,7 +312,7 @@ static const I386_OPCODE i386_opcode_table1[256] =
 	{"int",				0,				PARAM_UI8,			0,					0,				DASMFLAG_STEP_OVER},
 	{"into",			0,				0,					0,					0				},
 	{"iret",			0,				0,					0,					0,				DASMFLAG_STEP_OUT},
-	// 0xd0
+	/* 0xd0 */
 	{"groupD0",			GROUP,			0,					0,					0				},
 	{"groupD1",			GROUP,			0,					0,					0				},
 	{"groupD2",			GROUP,			0,					0,					0				},
@@ -329,7 +329,7 @@ static const I386_OPCODE i386_opcode_table1[256] =
 	{"escape",			FPU,			0,					0,					0				},
 	{"escape",			FPU,			0,					0,					0				},
 	{"escape",			FPU,			0,					0,					0				},
-	// 0xe0
+	/* 0xe0 */
 	{"loopne",			0,				PARAM_REL8,			0,					0,				DASMFLAG_STEP_OVER},
 	{"loopz",			0,				PARAM_REL8,			0,					0,				DASMFLAG_STEP_OVER},
 	{"loop",			0,				PARAM_REL8,			0,					0,				DASMFLAG_STEP_OVER},
@@ -346,7 +346,7 @@ static const I386_OPCODE i386_opcode_table1[256] =
 	{"in",				0,				PARAM_EAX,			PARAM_DX,			0				},
 	{"out",				0,				PARAM_AL,			PARAM_DX,			0				},
 	{"out",				0,				PARAM_EAX,			PARAM_DX,			0				},
-	// 0xf0
+	/* 0xf0 */
 	{"lock",			0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"repne",			PREFIX,			0,					0,					0				},
@@ -367,7 +367,7 @@ static const I386_OPCODE i386_opcode_table1[256] =
 
 static const I386_OPCODE i386_opcode_table2[256] =
 {
-	// 0x00
+	/* 0x00 */
 	{"group0F00",		GROUP,			0,					0,					0				},
 	{"group0F01",		GROUP,			0,					0,					0				},
 	{"lar",				MODRM,			PARAM_REG,			PARAM_RM,			0				},
@@ -384,7 +384,7 @@ static const I386_OPCODE i386_opcode_table2[256] =
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
-	// 0x10
+	/* 0x10 */
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
@@ -401,7 +401,7 @@ static const I386_OPCODE i386_opcode_table2[256] =
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
-	// 0x20
+	/* 0x20 */
 	{"mov",				MODRM,			PARAM_REG2_32,		PARAM_CREG,			0				},
 	{"mov",				MODRM,			PARAM_REG2_32,		PARAM_DREG,			0				},
 	{"mov",				MODRM,			PARAM_CREG,			PARAM_REG2_32,		0				},
@@ -418,7 +418,7 @@ static const I386_OPCODE i386_opcode_table2[256] =
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
-	// 0x30
+	/* 0x30 */
 	{"wrmsr",			0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"rdmsr",			0,				0,					0,					0				},
@@ -435,7 +435,7 @@ static const I386_OPCODE i386_opcode_table2[256] =
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
-	// 0x40
+	/* 0x40 */
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
@@ -452,7 +452,7 @@ static const I386_OPCODE i386_opcode_table2[256] =
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
-	// 0x50
+	/* 0x50 */
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
@@ -469,7 +469,7 @@ static const I386_OPCODE i386_opcode_table2[256] =
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
-	// 0x60
+	/* 0x60 */
 	{"punpcklbw",		MODRM,			PARAM_MMX,			PARAM_MMXM,			0				},
 	{"punpcklwd",		MODRM,			PARAM_MMX,			PARAM_MMXM,			0				},
 	{"punpckldq",		MODRM,			PARAM_MMX,			PARAM_MMXM,			0				},
@@ -486,7 +486,7 @@ static const I386_OPCODE i386_opcode_table2[256] =
 	{"???",				0,				0,					0,					0				},
 	{"movd",			MODRM,			PARAM_MMX,			PARAM_RM,			0				},
 	{"???",				0,				0,					0,					0				},
-	// 0x70
+	/* 0x70 */
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
@@ -503,7 +503,7 @@ static const I386_OPCODE i386_opcode_table2[256] =
 	{"???",				0,				0,					0,					0				},
 	{"movd",			MODRM,			PARAM_RM,			PARAM_MMX,			0				},
 	{"???",				0,				0,					0,					0				},
-	// 0x80
+	/* 0x80 */
 	{"jo",				0,				PARAM_REL,			0,					0				},
 	{"jno",				0,				PARAM_REL,			0,					0				},
 	{"jb",				0,				PARAM_REL,			0,					0				},
@@ -520,7 +520,7 @@ static const I386_OPCODE i386_opcode_table2[256] =
 	{"jge",				0,				PARAM_REL,			0,					0				},
 	{"jle",				0,				PARAM_REL,			0,					0				},
 	{"jg",				0,				PARAM_REL,			0,					0				},
-	// 0x90
+	/* 0x90 */
 	{"seto",			MODRM,			PARAM_RM8,			0,					0				},
 	{"setno",			MODRM,			PARAM_RM8,			0,					0				},
 	{"setb",			MODRM,			PARAM_RM8,			0,					0				},
@@ -537,7 +537,7 @@ static const I386_OPCODE i386_opcode_table2[256] =
 	{"setge",			MODRM,			PARAM_RM8,			0,					0				},
 	{"setle",			MODRM,			PARAM_RM8,			0,					0				},
 	{"setg",			MODRM,			PARAM_RM8,			0,					0				},
-	// 0xa0
+	/* 0xa0 */
 	{"push    fs",		0,				0,					0,					0				},
 	{"pop     fs",		0,				0,					0,					0				},
 	{"cpuid",			0,				0,					0,					0				},
@@ -554,7 +554,7 @@ static const I386_OPCODE i386_opcode_table2[256] =
 	{"shrd",			MODRM,			PARAM_RM,			PARAM_REG,			PARAM_CL		},
 	{"group0FAE",		GROUP,			0,					0,					0				},
 	{"imul",			MODRM,			PARAM_REG,			PARAM_RM,			0				},
-	// 0xb0
+	/* 0xb0 */
 	{"cmpxchg",			MODRM,			PARAM_RM8,			PARAM_REG,			0				},
 	{"cmpxchg",			MODRM,			PARAM_RM,			PARAM_REG,			0				},
 	{"lss",				MODRM,			PARAM_REG,			PARAM_RM,			0				},
@@ -571,7 +571,7 @@ static const I386_OPCODE i386_opcode_table2[256] =
 	{"bsr",				MODRM,			PARAM_REG,			PARAM_RM,			0,				DASMFLAG_STEP_OVER},
 	{"movsx",			MODRM,			PARAM_REG,			PARAM_RM8,			0				},
 	{"movsx",			MODRM,			PARAM_REG,			PARAM_RM16,			0				},
-	// 0xc0
+	/* 0xc0 */
 	{"xadd",			MODRM,			PARAM_RM8,			PARAM_REG,			0				},
 	{"xadd",			MODRM,			PARAM_RM,			PARAM_REG,			0				},
 	{"???",				0,				0,					0,					0				},
@@ -588,7 +588,7 @@ static const I386_OPCODE i386_opcode_table2[256] =
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
-	// 0xd0
+	/* 0xd0 */
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
@@ -605,7 +605,7 @@ static const I386_OPCODE i386_opcode_table2[256] =
 	{"padduw",			MODRM,			PARAM_MMX,			PARAM_MMXM,			0				},
 	{"pmaxub",			MODRM,			PARAM_MMX,			PARAM_MMXM,			0				},
 	{"pandn",			MODRM,			PARAM_MMX,			PARAM_MMXM,			0				},
-	// 0xe0
+	/* 0xe0 */
 	{"pavgb",			MODRM,			PARAM_MMX,			PARAM_MMXM,			0				},
 	{"psraw",			MODRM,			PARAM_MMX,			PARAM_MMXM,			0				},
 	{"psrad",			MODRM,			PARAM_MMX,			PARAM_MMXM,			0				},
@@ -622,7 +622,7 @@ static const I386_OPCODE i386_opcode_table2[256] =
 	{"paddsw",			MODRM,			PARAM_MMX,			PARAM_MMXM,			0				},
 	{"pmaxsw",			MODRM,			PARAM_MMX,			PARAM_MMXM,			0				},
 	{"pxor",			MODRM,			PARAM_MMX,			PARAM_MMXM,			0				},
-	// 0xf0
+	/* 0xf0 */
 	{"???",				0,				0,					0,					0				},
 	{"psllw",			MODRM,			PARAM_MMX,			PARAM_MMXM,			0				},
 	{"pslld",			MODRM,			PARAM_MMX,			PARAM_MMXM,			0				},
@@ -643,7 +643,7 @@ static const I386_OPCODE i386_opcode_table2[256] =
 
 static const I386_OPCODE necv_opcode_table2[256] =
 {
-	// 0x00
+	/* 0x00 */
 	{"group0F00",		GROUP,			0,					0,					0				},
 	{"group0F01",		GROUP,			0,					0,					0				},
 	{"lar",				MODRM,			PARAM_REG,			PARAM_RM,			0				},
@@ -660,7 +660,7 @@ static const I386_OPCODE necv_opcode_table2[256] =
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
-	// 0x10 - NEC V series only
+	/* 0x10 - NEC V series only */
 	{"test1",			0,				PARAM_RM8,			PARAM_1,			0				},
 	{"test1",			0,				PARAM_RM16,			PARAM_1,			0				},
 	{"clr1",			0,				PARAM_RM8,			PARAM_1,			0				},
@@ -677,7 +677,7 @@ static const I386_OPCODE necv_opcode_table2[256] =
 	{"set1",			0,				PARAM_RM16,			PARAM_I8,			0				},
 	{"not1",			0,				PARAM_RM8,			PARAM_I8,			0				},
 	{"not1",			0,				PARAM_RM16,			PARAM_I8,			0				},
-	// 0x20
+	/* 0x20 */
 	{"mov",				MODRM,			PARAM_REG,			PARAM_CREG,			0				},
 	{"mov",				MODRM,			PARAM_REG,			PARAM_DREG,			0				},
 	{"mov",				MODRM,			PARAM_CREG,			PARAM_REG,			0				},
@@ -694,7 +694,7 @@ static const I386_OPCODE necv_opcode_table2[256] =
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
-	// 0x30
+	/* 0x30 */
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
@@ -711,7 +711,7 @@ static const I386_OPCODE necv_opcode_table2[256] =
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
-	// 0x40
+	/* 0x40 */
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
@@ -728,7 +728,7 @@ static const I386_OPCODE necv_opcode_table2[256] =
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
-	// 0x50
+	/* 0x50 */
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
@@ -745,7 +745,7 @@ static const I386_OPCODE necv_opcode_table2[256] =
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
-	// 0x60
+	/* 0x60 */
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
@@ -762,7 +762,7 @@ static const I386_OPCODE necv_opcode_table2[256] =
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
-	// 0x70
+	/* 0x70 */
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
@@ -779,7 +779,7 @@ static const I386_OPCODE necv_opcode_table2[256] =
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
-	// 0x80
+	/* 0x80 */
 	{"jo",				0,				PARAM_REL,			0,					0				},
 	{"jno",				0,				PARAM_REL,			0,					0				},
 	{"jb",				0,				PARAM_REL,			0,					0				},
@@ -796,7 +796,7 @@ static const I386_OPCODE necv_opcode_table2[256] =
 	{"jge",				0,				PARAM_REL,			0,					0				},
 	{"jle",				0,				PARAM_REL,			0,					0				},
 	{"jg",				0,				PARAM_REL,			0,					0				},
-	// 0x90
+	/* 0x90 */
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"fint",			0,				0,					0,					0				},
@@ -813,7 +813,7 @@ static const I386_OPCODE necv_opcode_table2[256] =
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
-	// 0xa0
+	/* 0xa0 */
 	{"push   fs",		0,				0,					0,					0				},
 	{"pop    fs",		0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
@@ -830,7 +830,7 @@ static const I386_OPCODE necv_opcode_table2[256] =
 	{"shrd",			MODRM,			PARAM_RM,			PARAM_REG,			PARAM_CL		},
 	{"???",				0,				0,					0,					0				},
 	{"imul",			MODRM,			PARAM_REG,			PARAM_RM,			0				},
-	// 0xb0
+	/* 0xb0 */
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"lss",				MODRM,			PARAM_REG,			PARAM_RM,			0				},
@@ -847,7 +847,7 @@ static const I386_OPCODE necv_opcode_table2[256] =
 	{"bsr",				MODRM,			PARAM_REG,			PARAM_RM,			0,				DASMFLAG_STEP_OVER},
 	{"movsx",			MODRM,			PARAM_REG,			PARAM_RM8,			0				},
 	{"movsx",			MODRM,			PARAM_REG,			PARAM_RM16,			0				},
-	// 0xc0
+	/* 0xc0 */
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
@@ -864,7 +864,7 @@ static const I386_OPCODE necv_opcode_table2[256] =
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
-	// 0xd0
+	/* 0xd0 */
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
@@ -881,7 +881,7 @@ static const I386_OPCODE necv_opcode_table2[256] =
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
-	// 0xe0
+	/* 0xe0 */
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
@@ -898,7 +898,7 @@ static const I386_OPCODE necv_opcode_table2[256] =
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
-	// 0xf0
+	/* 0xf0 */
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
 	{"???",				0,				0,					0,					0				},
@@ -1589,11 +1589,11 @@ static void handle_fpu(char *s, UINT8 op1, UINT8 op2)
 {
 	switch (op1 & 0x7)
 	{
-		case 0:		// Group D8
+		case 0:		/* Group D8 */
 		{
 			if (op2 < 0xc0)
 			{
-				pc--;		// adjust fetch pointer, so modrm byte read again
+				pc--;		/* adjust fetch pointer, so modrm byte read again */
 				opcode_ptr--;
 				handle_modrm( modrm_string );
 				switch ((op2 >> 3) & 0x7)
@@ -1625,11 +1625,11 @@ static void handle_fpu(char *s, UINT8 op1, UINT8 op2)
 			break;
 		}
 
-		case 1:		// Group D9
+		case 1:		/* Group D9 */
 		{
 			if (op2 < 0xc0)
 			{
-				pc--;		// adjust fetch pointer, so modrm byte read again
+				pc--;		/* adjust fetch pointer, so modrm byte read again */
 				opcode_ptr--;
 				handle_modrm( modrm_string );
 				switch ((op2 >> 3) & 0x7)
@@ -1689,11 +1689,11 @@ static void handle_fpu(char *s, UINT8 op1, UINT8 op2)
 			break;
 		}
 
-		case 2:		// Group DA
+		case 2:		/* Group DA */
 		{
 			if (op2 < 0xc0)
 			{
-				pc--;		// adjust fetch pointer, so modrm byte read again
+				pc--;		/* adjust fetch pointer, so modrm byte read again */
 				opcode_ptr--;
 				handle_modrm( modrm_string );
 				switch ((op2 >> 3) & 0x7)
@@ -1731,11 +1731,11 @@ static void handle_fpu(char *s, UINT8 op1, UINT8 op2)
 			break;
 		}
 
-		case 3:		// Group DB
+		case 3:		/* Group DB */
 		{
 			if (op2 < 0xc0)
 			{
-				pc--;		// adjust fetch pointer, so modrm byte read again
+				pc--;		/* adjust fetch pointer, so modrm byte read again */
 				opcode_ptr--;
 				handle_modrm( modrm_string );
 				switch ((op2 >> 3) & 0x7)
@@ -1781,11 +1781,11 @@ static void handle_fpu(char *s, UINT8 op1, UINT8 op2)
 			break;
 		}
 
-		case 4:		// Group DC
+		case 4:		/* Group DC */
 		{
 			if (op2 < 0xc0)
 			{
-				pc--;		// adjust fetch pointer, so modrm byte read again
+				pc--;		/* adjust fetch pointer, so modrm byte read again */
 				opcode_ptr--;
 				handle_modrm( modrm_string );
 				switch ((op2 >> 3) & 0x7)
@@ -1828,11 +1828,11 @@ static void handle_fpu(char *s, UINT8 op1, UINT8 op2)
 			break;
 		}
 
-		case 5:		// Group DD
+		case 5:		/* Group DD */
 		{
 			if (op2 < 0xc0)
 			{
-				pc--;		// adjust fetch pointer, so modrm byte read again
+				pc--;		/* adjust fetch pointer, so modrm byte read again */
 				opcode_ptr--;
 				handle_modrm( modrm_string );
 				switch ((op2 >> 3) & 0x7)
@@ -1872,11 +1872,11 @@ static void handle_fpu(char *s, UINT8 op1, UINT8 op2)
 			break;
 		}
 
-		case 6:		// Group DE
+		case 6:		/* Group DE */
 		{
 			if (op2 < 0xc0)
 			{
-				pc--;		// adjust fetch pointer, so modrm byte read again
+				pc--;		/* adjust fetch pointer, so modrm byte read again */
 				opcode_ptr--;
 				handle_modrm( modrm_string );
 				switch ((op2 >> 3) & 0x7)
@@ -1921,11 +1921,11 @@ static void handle_fpu(char *s, UINT8 op1, UINT8 op2)
 			break;
 		}
 
-		case 7:		// Group DF
+		case 7:		/* Group DF */
 		{
 			if (op2 < 0xc0)
 			{
-				pc--;		// adjust fetch pointer, so modrm byte read again
+				pc--;		/* adjust fetch pointer, so modrm byte read again */
 				opcode_ptr--;
 				handle_modrm( modrm_string );
 				switch ((op2 >> 3) & 0x7)

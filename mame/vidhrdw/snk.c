@@ -3,29 +3,27 @@
 #include "driver.h"
 #include "snk.h"
 
-/*******************************************************************************
- Shadow Handling Notes
-********************************************************************************
- previously shadows were handled by toggling them on and off with a
- shadows_visible flag.
-
- Games Not Using Shadows?
-
- those using gwar_vh_screenrefresh (gwar, bermudat, psychos, chopper1)
-    (0-15 , 15 is transparent)
-
- Games Using Shadows?
-
- those using tnk3_vh_screenrefresh (tnk3, athena, fitegolf) sgladiat is similar
-    (0-7  , 6  is shadow, 7  is transparent) * these are using aso colour prom convert *
- those using tdfever_vh_screenrefresh (tdfever)
-    (0-15 , 14(13 for tdfeverj) is shadow, 15 is transparent)
- those using ftsoccer_vh_screenrefresh (ftsoccer)
-    (0-15 , 14 is shadow/highlight, 15 is transparent)
- those using ikari_vh_screenrefresh (ikari, victroad)
-    (0-7  , 6  is shadow, 7  is transparent)
-
-*******************************************************************************/
+/*
+ * Shadow Handling Notes
+ * previously shadows were handled by toggling them on and off with a
+ * shadows_visible flag.
+ *
+ * Games Not Using Shadows?
+ *
+ * those using gwar_vh_screenrefresh (gwar, bermudat, psychos, chopper1)
+ *    (0-15 , 15 is transparent)
+ *
+ * Games Using Shadows?
+ *
+ * those using tnk3_vh_screenrefresh (tnk3, athena, fitegolf) sgladiat is similar
+ *    (0-7  , 6  is shadow, 7  is transparent) * these are using aso colour prom convert *
+ * those using tdfever_vh_screenrefresh (tdfever)
+ *    (0-15 , 14(13 for tdfeverj) is shadow, 15 is transparent)
+ * those using ftsoccer_vh_screenrefresh (ftsoccer)
+ *    (0-15 , 14 is shadow/highlight, 15 is transparent)
+ * those using ikari_vh_screenrefresh (ikari, victroad)
+ *    (0-7  , 6  is shadow, 7  is transparent)
+ */
 
 
 int snk_blink_parity = 0;
@@ -78,8 +76,6 @@ VIDEO_START( snk )
 
 	return 0;
 }
-
-/**************************************************************************************/
 
 static void tnk3_draw_background( mame_bitmap *bitmap, int scrollx, int scrolly,
 					int x_size, int y_size, int bg_type )
@@ -219,15 +215,15 @@ VIDEO_UPDATE( tnk3 )
 	UINT8 *ram = snk_rambase - 0xd000;
 	int attributes = ram[0xc800];
 	/*
-        X-------
-        -X------    character bank (for text layer)
-        --X-----
-        ---X----    scrolly MSB (background)
-        ----X---    scrolly MSB (sprites)
-        -----X--
-        ------X-    scrollx MSB (background)
-        -------X    scrollx MSB (sprites)
-    */
+	 * X-------
+	 * -X------    character bank (for text layer)
+	 * --X-----
+	 * ---X----    scrolly MSB (background)
+	 * ----X---    scrolly MSB (sprites)
+	 * -----X--
+	 * ------X-    scrollx MSB (background)
+	 * -------X    scrollx MSB (sprites)
+	 */
 
 	/* to be moved to memmap */
 	spriteram = &ram[0xd000];
@@ -255,8 +251,6 @@ VIDEO_UPDATE( tnk3 )
 		tnk3_draw_status( bitmap, bank, &ram[0xfc00] );
 	}
 }
-
-/************************************************************************************/
 
 VIDEO_START( sgladiat )
 {
@@ -316,8 +310,6 @@ VIDEO_UPDATE( sgladiat )
 
 	tnk3_draw_text( bitmap, 0, &pMem[0xf000] );
 }
-
-/**************************************************************************************/
 
 static void ikari_draw_sprites( mame_bitmap *bitmap, int start, int xscroll, int yscroll,
 				UINT8 *source, int mode )
@@ -387,8 +379,6 @@ VIDEO_UPDATE( ikari )
 	tnk3_draw_status( bitmap, -1, &ram[0xfc00] );
 }
 
-/**************************************************************/
-
 static void tdfever_draw_bg( mame_bitmap *bitmap, int xscroll, int yscroll )
 {
 	const UINT8 *source = snk_rambase + 0x000;
@@ -414,7 +404,7 @@ static void tdfever_draw_bg( mame_bitmap *bitmap, int xscroll, int yscroll )
 			sx = x << 4;
 			sy = y << 4;
 
-			// intercept overflown tile indices
+			/* intercept overflown tile indices */
 			if(tile_number >= gfx->total_elements)
 				plot_box(tmpbitmap, sx, sy, gfx->width, gfx->height, get_black_pen());
 			else
@@ -424,30 +414,29 @@ static void tdfever_draw_bg( mame_bitmap *bitmap, int xscroll, int yscroll )
 	copyscrollbitmap(bitmap,tmpbitmap,1,&xscroll,1,&yscroll,clip,TRANSPARENCY_NONE,0);
 }
 
-/*
-Sprite Format
--------------
-byte0: y offset
-byte1: tile number
-byte2: x offset
-byte3: attributes
-
-    mode 0/1 attributes:
-
-    76543210
-    ----xxxx (color)
-    ---x---- (y offset bit8)
-    -xx----- (bank number)
-    x------- (x offset bit8)
-
-    mode 2 attributes:
-
-    76543210
-    -----xxx (color)
-    ---x---- (y offset bit8)
-    -xx-x--- (bank number)
-    x------- (x offset bit8)
-*/
+/**
+ * Sprite Format
+ * byte0: y offset
+ * byte1: tile number
+ * byte2: x offset
+ * byte3: attributes
+ *
+ *     mode 0/1 attributes:
+ *
+ *     76543210
+ *     ----xxxx (color)
+ *     ---x---- (y offset bit8)
+ *     -xx----- (bank number)
+ *     x------- (x offset bit8)
+ *
+ *     mode 2 attributes:
+ *
+ *     76543210
+ *     -----xxx (color)
+ *     ---x---- (y offset bit8)
+ *     -xx-x--- (bank number)
+ *     x------- (x offset bit8)
+ */
 static void tdfever_draw_sp( mame_bitmap *bitmap, int xscroll, int yscroll, int mode )
 {
 	const UINT8 *source = snk_rambase + ((mode==2)?0x1800:0x1000);
@@ -495,7 +484,7 @@ static void tdfever_draw_sp( mame_bitmap *bitmap, int xscroll, int yscroll, int 
 			default:
 				tile_number |= attributes<<3 & 0x300;
 				color = attributes & 0x0f;
-				if (snk_gamegroup == 7) // ftsoccer
+				if (snk_gamegroup == 7) /* ftsoccer */
 					palette_set_shadow_mode(((attributes & 0x6f) == 0x60) ? 1 : 0);
 		}
 
@@ -527,8 +516,6 @@ static void tdfever_draw_tx( mame_bitmap *bitmap, int attributes, int dx, int dy
 	}
 }
 
-/**************************************************************/
-
 VIDEO_UPDATE( tdfever )
 {
 	const UINT8 *ram = snk_rambase - 0xd000;
@@ -542,14 +529,14 @@ VIDEO_UPDATE( tdfever )
 	int sp_scroll_x = -ram[0xc9c0] + ((sp_attributes & 0x40) ? 0:256);
 	int sp_scroll_y = -ram[0xc980] + ((sp_attributes & 0x80) ? 256:0);
 
-	if(snk_gamegroup == 3 || snk_gamegroup == 5) // tdfever, tdfeverj
+	if(snk_gamegroup == 3 || snk_gamegroup == 5) /* tdfever, tdfeverj */
 	{
 			bg_scroll_x += 143;
 			bg_scroll_y += -32;
 			sp_scroll_x += 135;
 			sp_scroll_y += -65;
 	}
-	else if(snk_gamegroup == 7) // ftsoccer
+	else if(snk_gamegroup == 7) /* ftsoccer */
 	{
 			bg_scroll_x += 16;
 			bg_scroll_y += 0;
@@ -558,7 +545,7 @@ VIDEO_UPDATE( tdfever )
 	}
 	tdfever_draw_bg( bitmap, bg_scroll_x, bg_scroll_y );
 
-	if (snk_gamegroup == 5) // tdfeverj
+	if (snk_gamegroup == 5) /* tdfeverj */
 	{
 		gfx_drawmode_table[13] = DRAWMODE_SHADOW;
 		gfx_drawmode_table[14] = DRAWMODE_SOURCE;
@@ -577,7 +564,7 @@ VIDEO_UPDATE( gwar )
 	int gwar_sp_baseaddr, gwar_tx_baseaddr;
 	UINT8 bg_attribute;
 
-	if(snk_gamegroup == 4) // gwara
+	if(snk_gamegroup == 4) /* gwara */
 	{
 		gwar_sp_baseaddr = 0xf000;
 		gwar_tx_baseaddr = 0xc800;
@@ -609,7 +596,7 @@ VIDEO_UPDATE( gwar )
 		int sp32_x = -ram[gwar_sp_baseaddr+0x9c0] - 9;
 		int sp32_y = -ram[gwar_sp_baseaddr+0x980] - 31;
 
-		if(snk_gamegroup == 2) // gwar, gwarj, gwarb, choppera
+		if(snk_gamegroup == 2) /* gwar, gwarj, gwarb, choppera */
 		{
 			sp16_y += (bg_attribute & 0x10) ? 256:0;
 			sp16_x += (bg_attribute & 0x40) ? 256:0;
@@ -625,7 +612,7 @@ VIDEO_UPDATE( gwar )
 			sp32_y += (spp_attribute & 0x08) ? 256:0;
 		}
 
-		if(sp_attribute & 0xf8) // improves priority
+		if(sp_attribute & 0xf8) /* improves priority */
 		{
 			tdfever_draw_sp( bitmap, sp16_x, sp16_y, 2 );
 			tdfever_draw_sp( bitmap, sp32_x, sp32_y, 1 );

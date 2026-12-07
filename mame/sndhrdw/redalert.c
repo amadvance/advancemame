@@ -1,36 +1,35 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/***************************************************************************
-
-Irem Red Alert sound hardware
-
-The manual lists two sets of sounds.
-
-Analogue:
-- Formation Aircraft
-- Dive bombers
-- Helicopters
-- Launcher firing
-- Explosion #1
-- Explosion #2
-- Explosion #3
-
-Digital:
-- Melody #1.  Starting sound.
-- Melody #2.  Ending sound
-- Time signal
-- Chirping birds
-- Alarm
-- Excellent
-- Coin insertion
-- MIRV division
-- Megaton bomb - long
-- Megaton bomb - short
-- Megaton bomb landing
-
-If you have any questions about how this driver works, don't hesitate to
-ask.  - Mike Balfour (mab22@po.cwru.edu)
-***************************************************************************/
+/*
+ * Irem Red Alert sound hardware
+ *
+ * The manual lists two sets of sounds.
+ *
+ * Analogue:
+ * - Formation Aircraft
+ * - Dive bombers
+ * - Helicopters
+ * - Launcher firing
+ * - Explosion #1
+ * - Explosion #2
+ * - Explosion #3
+ *
+ * Digital:
+ * - Melody #1.  Starting sound.
+ * - Melody #2.  Ending sound
+ * - Time signal
+ * - Chirping birds
+ * - Alarm
+ * - Excellent
+ * - Coin insertion
+ * - MIRV division
+ * - Megaton bomb - long
+ * - Megaton bomb - short
+ * - Megaton bomb landing
+ *
+ * If you have any questions about how this driver works, don't hesitate to
+ * ask.  - Mike Balfour (mab22@po.cwru.edu)
+ */
 
 #include "driver.h"
 #include "cpu/m6502/m6502.h"

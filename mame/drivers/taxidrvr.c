@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Taxi Driver  (c) 1984 Graphic Techno
-
-***************************************************************************/
+/*
+ * Taxi Driver  (c) 1984 Graphic Techno
+ */
 
 #include "driver.h"
 #include "machine/8255ppi.h"
@@ -86,8 +84,10 @@ static READ8_HANDLER( p8910_1a_r )
 	return s3;
 }
 
-/* note that a lot of writes happen with port B set as input. I think this is a bug in the
-   original, since it works anyway even if the communication is flawed. */
+/**
+ * Note that a lot of writes happen with port B set as input. I think this is a bug in the
+ * original, since it works anyway even if the communication is flawed.
+ */
 static WRITE8_HANDLER( p8910_0b_w )
 {
 	s4 = data & 1;
@@ -146,7 +146,6 @@ static ADDRESS_MAP_START( writemem1, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf480, 0xf483) AM_WRITE(ppi8255_2_w)	/* "sprite1" placement */
 	AM_RANGE(0xf500, 0xf503) AM_WRITE(ppi8255_3_w)	/* "sprite2" placement */
 	AM_RANGE(0xf580, 0xf583) AM_WRITE(ppi8255_4_w)	/* "sprite3" placement */
-//  AM_RANGE(0xf780, 0xf781) AM_WRITE(MWA8_RAM)     /* more scroll registers? */
 	AM_RANGE(0xf782, 0xf787) AM_WRITE(MWA8_RAM) AM_BASE(&taxidrvr_scroll)	/* bg scroll (three copies always identical) */
 	AM_RANGE(0xf800, 0xffff) AM_WRITE(MWA8_RAM)
 ADDRESS_MAP_END
@@ -404,12 +403,6 @@ static MACHINE_DRIVER_START( taxidrvr )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( taxidriv )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )

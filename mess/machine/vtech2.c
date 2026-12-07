@@ -1,19 +1,16 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller
-/***************************************************************************
-	vtech2.c
-
-    machine driver
-	Juergen Buchmueller <pullmoll@t-online.de> MESS driver, Jan 2000
-	Davide Moretti <dave@rimini.com> ROM dump and hardware description
-
-    TODO:
-		Add loading images from WAV files.
-		Printer and RS232 support.
-		Check if the FDC is really the same as in the
-		Laser 210/310 (aka VZ200/300) series.
-
-****************************************************************************/
+/*
+ * Machine driver
+ * Juergen Buchmueller <pullmoll@t-online.de> MESS driver, Jan 2000
+ * Davide Moretti <dave@rimini.com> ROM dump and hardware description
+ *
+ * TODO:
+ *     Add loading images from WAV files.
+ *     Printer and RS232 support.
+ *     Check if the FDC is really the same as in the
+ *     Laser 210/310 (aka VZ200/300) series.
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -50,7 +47,9 @@ static int laser_fdc_latch = 0;
 /* write to banked memory (handle memory mapped i/o and videoram) */
 static void mwa_bank(int bank, int offs, int data);
 
-/* wrappers for bank #1 to #4 */
+/**
+ * Wrappers for bank #1 to #4
+ */
 static WRITE8_HANDLER ( mwa_bank1 ) { mwa_bank(0,offset,data); }
 static WRITE8_HANDLER ( mwa_bank2 ) { mwa_bank(1,offset,data); }
 static WRITE8_HANDLER ( mwa_bank3 ) { mwa_bank(2,offset,data); }
@@ -59,7 +58,9 @@ static WRITE8_HANDLER ( mwa_bank4 ) { mwa_bank(3,offset,data); }
 /* read from banked memory (handle memory mapped i/o) */
 static int mra_bank(int bank, int offs);
 
-/* wrappers for bank #1 to #4 */
+/**
+ * Wrappers for bank #1 to #4
+ */
 static  READ8_HANDLER ( mra_bank1) { return mra_bank(0,offset); }
 static  READ8_HANDLER ( mra_bank2) { return mra_bank(1,offset); }
 static  READ8_HANDLER ( mra_bank3) { return mra_bank(2,offset); }
@@ -205,18 +206,18 @@ static mess_image *vtech2_cassette_image(void)
 	return image_from_devtype_and_index(IO_CASSETTE, 0);
 }
 
-/*************************************************
- * memory mapped I/O read
+/**
+ * Memory mapped I/O read
  * bit  function
- * 7	not assigned
- * 6	column 6
- * 5	column 5
- * 4	column 4
- * 3	column 3
- * 2	column 2
- * 1	column 1
- * 0	column 0
- ************************************************/
+ * 7    not assigned
+ * 6    column 6
+ * 5    column 5
+ * 4    column 4
+ * 3    column 3
+ * 2    column 2
+ * 1    column 1
+ * 0    column 0
+ */
 static int mra_bank(int bank, int offs)
 {
 	static int level_old = 0, cassette_bit = 0;
@@ -293,8 +294,8 @@ static int mra_bank(int bank, int offs)
     return data;
 }
 
-/*************************************************
- * memory mapped I/O write
+/**
+ * Memory mapped I/O write
  * bit  function
  * 7-6  not assigned
  * 5    speaker B ???
@@ -303,7 +304,7 @@ static int mra_bank(int bank, int offs)
  * 2    cassette out (MSB)
  * 1    cassette out (LSB)
  * 0    speaker A
- ************************************************/
+ */
 static void mwa_bank(int bank, int offs, int data)
 {
 	offs += 0x4000 * laser_bank[bank];

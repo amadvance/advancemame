@@ -1,11 +1,9 @@
 // license:GPL-2.0+
 // copyright-holders:David Viens, Peter Trauner
-/***************************************************************************
-
-  PeT mess@utanet.at
-  main part in vidhrdw
-
-***************************************************************************/
+/*
+ * PeT mess@utanet.at
+ * main part in vidhrdw
+ */
 
 #include <math.h>
 
@@ -36,17 +34,13 @@ void arcadia_soundport_w (int offset, int data)
 	case 1:
 	    arcadia_sound.pos = 0;
 	    arcadia_sound.level = TRUE;
-	    // frequency 7874/(data+1)
+	    /* frequency 7874/(data+1) */
             arcadia_sound.size=options.samplerate*((data&0x7f)+1)/7874;
 	    break;
 	}
 }
 
 
-
-/************************************/
-/* Sound handler update             */
-/************************************/
 
 static void arcadia_update(void *param,stream_sample_t **inputs, stream_sample_t **_buffer,int length)
 {
@@ -58,7 +52,7 @@ static void arcadia_update(void *param,stream_sample_t **inputs, stream_sample_t
 		*buffer = 0;
 		if (arcadia_sound.reg[1] && arcadia_sound.pos <= arcadia_sound.size/2)
 		{
-			*buffer = 0x2ff * VOLUME; // depends on the volume between sound and noise
+			*buffer = 0x2ff * VOLUME; /* depends on the volume between sound and noise */
 		}
 		if (arcadia_sound.pos <= arcadia_sound.size)
 			arcadia_sound.pos++;
@@ -68,10 +62,6 @@ static void arcadia_update(void *param,stream_sample_t **inputs, stream_sample_t
 }
 
 
-
-/************************************/
-/* Sound handler start              */
-/************************************/
 
 void *arcadia_custom_start(int clock, const struct CustomSound_interface *config)
 {

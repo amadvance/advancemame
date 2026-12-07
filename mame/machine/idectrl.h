@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:smf
-/***************************************************************************
-
-    Generic (PC-style) IDE controller implementation
-
-***************************************************************************/
+/*
+ * Generic (PC-style) IDE controller implementation
+ */
 
 #include "harddisk.h"
 

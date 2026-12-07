@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Takahiro Nogi
-/***************************************************************************
-
-Video Hardware for MAGMAX.
-
-Driver by Takahiro Nogi (nogi@kt.rim.or.jp) 1999/11/05 -
-Additional tweaking by Jarek Burczynski
-
-***************************************************************************/
+/*
+ * Video Hardware for MAGMAX.
+ *
+ * Driver by Takahiro Nogi (nogi@kt.rim.or.jp) 1999/11/05 -
+ * Additional tweaking by Jarek Burczynski
+ */
 
 #include "driver.h"
 
@@ -31,19 +29,17 @@ static void blit_horiz_pixel_line(mame_bitmap *b,int x,int y,int w, UINT32* pens
 }
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Mag Max has three 256x4 palette PROMs (one per gun), connected to the
-  RGB output this way:
-
-  bit 3 -- 220 ohm resistor  -- RED/GREEN/BLUE
-        -- 470 ohm resistor  -- RED/GREEN/BLUE
-        -- 1  kohm resistor  -- RED/GREEN/BLUE
-  bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Mag Max has three 256x4 palette PROMs (one per gun), connected to the
+ * RGB output this way:
+ *
+ * bit 3 -- 220 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 470 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 1  kohm resistor  -- RED/GREEN/BLUE
+ * bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
+ */
 PALETTE_INIT( magmax )
 {
 	int i;
@@ -81,7 +77,7 @@ PALETTE_INIT( magmax )
 	for (i = 0; i < TOTAL_COLORS(0);i++)
 		COLOR(0, i) = i;
 
-	/*sprites use colors 16-32, color 31 being transparent*/
+	/* sprites use colors 16-32, color 31 being transparent */
 	for (i = 0; i < TOTAL_COLORS(1);i++)
 	{
 		COLOR(1, i) = *(color_prom++) + 16;
@@ -133,7 +129,7 @@ VIDEO_UPDATE( magmax )
 		UINT32 scroll_h = (*magmax_scroll_x) & 0x3fff;
 		UINT32 scroll_v = (*magmax_scroll_y) & 0xff;
 
-		/*clear background-over-sprites bitmap*/
+		/* clear background-over-sprites bitmap */
 		fillbitmap(tmpbitmap, 0, &Machine->visible_area);
 
 		for (v = 2*8; v < 30*8; v++) /*only for visible area*/
@@ -175,8 +171,8 @@ VIDEO_UPDATE( magmax )
 
 					pens_line_tab[h] = pens[graph_color + graph_data];
 
-					/*priority: background over sprites*/
-					/* not possible on the surface*/
+					/* priority: background over sprites */
+					/* not possible on the surface */
 				}
 				for (h = 0x80; h < 0x100; h++)
 				{
@@ -205,8 +201,8 @@ VIDEO_UPDATE( magmax )
 
 					pens_line_tab[h] = pens[graph_color + graph_data];
 
-					/*priority: background over sprites*/
-					/* not possible on the surface*/
+					/* priority: background over sprites */
+					/* not possible on the surface */
 				}
 			}
 			else
@@ -239,7 +235,7 @@ VIDEO_UPDATE( magmax )
 
 					pens_line_tab[h] = pens[graph_color + graph_data];
 
-					/*priority: background over sprites*/
+					/* priority: background over sprites */
 					if (/*(map_v_scr_100) &&*/ ((graph_data & 0x0c)==0x0c))
 					{
 						plot_pixel(tmpbitmap,h,v,pens[graph_color + graph_data] );
@@ -272,7 +268,7 @@ VIDEO_UPDATE( magmax )
 
 					pens_line_tab[h] = pens[graph_color + graph_data];
 
-					/*priority: background over sprites*/
+					/* priority: background over sprites */
 					if (/*(map_v_scr_100) &&*/ ((graph_data & 0x0c)==0x0c))
 					{
 						plot_pixel(tmpbitmap,h,v,pens[graph_color + graph_data] );

@@ -1,23 +1,23 @@
 // license:BSD-3-Clause
 // copyright-holders:Tomasz Slanina,Ryan Holtz
 /*
- 05/01/2003  MooglyGuy/Ryan Holtz
-    - Added first AY's status read
-    - Added coinage DIP
-
- 2003.01.01. Tomasz Slanina
-
-  changes :
-    - nmi generation ( incorrect freq probably)
-    - music/sfx (partially)
-    - more sprite tiles (twice than before)
-    - fixed sprites flips
-    - scrolling (2nd game level)
-    - better colors (weird 'hack' .. but works in most cases ( comparing with screens from emustatus ))
-    - dips - lives
-    - visible area .. a bit smaller (at least bg 'generation' is not visible for scrolling levels )
-    - cpu clock .. now 4 mhz
-*/
+ * 05/01/2003  MooglyGuy/Ryan Holtz
+ *    - Added first AY's status read
+ *    - Added coinage DIP
+ *
+ * 2003.01.01. Tomasz Slanina
+ *
+ *  changes :
+ *    - nmi generation ( incorrect freq probably)
+ *    - music/sfx (partially)
+ *    - more sprite tiles (twice than before)
+ *    - fixed sprites flips
+ *    - scrolling (2nd game level)
+ *    - better colors (weird 'hack' .. but works in most cases ( comparing with screens from emustatus ))
+ *    - dips - lives
+ *    - visible area .. a bit smaller (at least bg 'generation' is not visible for scrolling levels )
+ *    - cpu clock .. now 4 mhz
+ */
 
 
 #include "driver.h"

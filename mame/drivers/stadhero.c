@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-    Stadium Hero (Japan)            (c) 1988 Data East Corporation
-
-    Emulation by Bryan McPhail, mish@tendril.co.uk
-
-***************************************************************************/
+/*
+ * Stadium Hero (Japan)            (c) 1988 Data East Corporation
+ *
+ * Emulation by Bryan McPhail, mish@tendril.co.uk
+ */
 
 #include "driver.h"
 #include "cpu/m6502/m6502.h"
@@ -24,8 +22,6 @@ WRITE16_HANDLER( stadhero_pf1_data_w );
 WRITE16_HANDLER( stadhero_pf2_data_w );
 WRITE16_HANDLER( stadhero_pf2_control_0_w );
 WRITE16_HANDLER( stadhero_pf2_control_1_w );
-
-/******************************************************************************/
 
 static READ16_HANDLER( stadhero_control_r )
 {
@@ -69,8 +65,6 @@ static WRITE16_HANDLER( spriteram_mirror_w )
 static READ16_HANDLER( stadhero_pf1_data_r ) { return stadhero_pf1_data[offset]; }
 static READ16_HANDLER( stadhero_pf2_data_r ) { return stadhero_pf2_data[offset]; }
 
-/******************************************************************************/
-
 static ADDRESS_MAP_START( stadhero_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x01ffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x200000, 0x2007ff) AM_READ(stadhero_pf1_data_r)
@@ -93,8 +87,6 @@ static ADDRESS_MAP_START( stadhero_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xffc000, 0xffc7ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16)
 	AM_RANGE(0xffc800, 0xffcfff) AM_WRITE(spriteram_mirror_w)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 static WRITE8_HANDLER( YM3812_w )
 {
@@ -134,8 +126,6 @@ static ADDRESS_MAP_START( stadhero_s_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x3800, 0x3800) AM_WRITE(OKIM6295_data_0_w)
 	AM_RANGE(0x8000, 0xffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 INPUT_PORTS_START( stadhero )
 	PORT_START	/* Player 1 controls */
@@ -219,8 +209,6 @@ INPUT_PORTS_START( stadhero )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
 
-/******************************************************************************/
-
 static const gfx_layout charlayout =
 {
 	8,8,	/* 8*8 chars */
@@ -266,8 +254,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/******************************************************************************/
-
 static void irqhandler(int linestate)
 {
 	cpunum_set_input_line(1,0,linestate);
@@ -277,8 +263,6 @@ static struct YM3812interface ym3812_interface =
 {
 	irqhandler
 };
-
-/******************************************************************************/
 
 static MACHINE_DRIVER_START( stadhero )
 
@@ -322,8 +306,6 @@ static MACHINE_DRIVER_START( stadhero )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.80)
 MACHINE_DRIVER_END
 
-/******************************************************************************/
-
 ROM_START( stadhero )
 	ROM_REGION( 0x20000, REGION_CPU1, 0 )	/* 6*64k for 68000 code */
 	ROM_LOAD16_BYTE( "ef15.bin",  0x00000, 0x10000, CRC(bbba364e) SHA1(552096102f402085596635f02096462c6b8e13a7) )
@@ -354,7 +336,5 @@ ROM_START( stadhero )
 	ROM_REGION( 0x10000, REGION_SOUND1, 0 )	/* ADPCM samples */
 	ROM_LOAD( "ef17.bin",  0x0000, 0x10000, CRC(07c78358) SHA1(ce82b429eec0193fd9665b717336756a514db144) )
 ROM_END
-
-/******************************************************************************/
 
 GAME( 1988, stadhero, 0, stadhero, stadhero, 0, ROT0, "Data East Corporation", "Stadium Hero (Japan)", 0 )

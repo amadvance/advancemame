@@ -1,115 +1,110 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, smf
-/***************************************************************************
-
-  Konami GV System (aka "Baby Phoenix") - Arcade PSX Hardware
-  ===========================================================
-  Driver by R. Belmont & smf
-
-
-Known Dumps
------------
-
-Game       Description                  Mother Board   Code       Version       Date   Time
-
-powyak96   Jikkyou Powerful Pro Yakyuu '96 GV999       GV017   JAPAN 1.03   96.05.27  18:00
-hyperath   Hyper Athlete                ZV610          GV021   JAPAN 1.00   96.06.09  19:00
-lacrazyc   Let's Attack Crazy Cross     ZV610          GV027   ASIA  1.10   96.01.18  12:00
-susume     Susume! Taisen Puzzle-Dama   ZV610          GV027   JAPAN 1.20   96.03.04  12:00
-btchamp    Beat the Champ               GV999          GV053   UAA01        ?
-kdeadeye   Dead Eye                     GV999          GV054   UAA01        ?
-weddingr   Wedding Rhapsody             ?              GX624   JAA          97.05.29   9:12
-nagano98   Winter Olypmics in Nagano 98 GV999          GX720   EAA01 1.03   98.01.08  10:45
-simpbowl   The Simpsons Bowling         GV999          GQ829   UAA          ?
-
-PCB Layouts
------------
-
-ZV610 PWB301331
-|---------------------------------------|
-|   000180       056602      LM324   CN8|
-|CN2                                    |
-|                                       |
-|      999A01.7E                     CN6|
-|                         CXD2922BQ     |
-|      10E                KM416V256BLT-7|
-|                                       |
-|J     12E                              |
-|A CXD2923AR     058239                 |
-|M                                      |
-|M                     CXD8530BQ        |
-|A   D482445LGW-A70            93CF96-2 |
-|               CXD8514Q               S|
-|    D482445LGW-A70                    C|
-|                      67.7376MHz      S|
-|         53.693175MHz                 I|
-|                                 32MHz |
-|    93C46   KM48V514BJ-6  KM48V514BJ-6 |
-|            KM48V514BJ-6  KM48V514BJ-6 |
-|    CN5      CN3                001231 |
-|---------------------------------------|
-
-GV999 PWB301949A
-|---------------------------------------|
-|                056602      LM324   CN8|
-|CN2                                    |
-|TEST_SW                                |
-|      999A01.7E                     CN6|
-|MC44200                  CXD2925Q      |
-|      9E                 TC51V4260BJ-80|
-|                                       |
-|J     12E                              |
-|A               058239                 |
-|M  53.693175MHz                        |
-|M                     CXD8530CQ        |
-|A                             93CF96-2 |
-|      CXD8561Q                        S|
-|              KM4132G271Q-12          C|
-|                      67.7376MHz      S|
-|         53.693175MHz                 I|
-|                                 32MHz |
-|    93C46   KM48V514BJ-6  KM48V514BJ-6 |
-|            KM48V514BJ-6  KM48V514BJ-6 |
-|    CN5      CN3                001231 |
-|---------------------------------------|
-
-Notes:
-      - Simpsons Bowling uses an unknown board revision with 4 x 16M FLASHROMs & a trackball.
-
-      - 000180 is used for driving the RGB output. It's a very thin piece of very brittle ceramic
-        containing a circuit, a LM1203 chip, some smt transistors/caps/resistors etc (let's just say
-        placing this thing on the edge of the PCB wasn't a good design choice!)
-        On GV999, it has been replaced by three transistors and a MC44200.
-
-      - 056602 seems to be some sort of A/D converter (another ceramic thing containing caps/resistors/transistors and a chip)
-
-      - CXD2922 and CXD2925 are SPU's.
-
-      - The BIOS on ZV610 and GV999 is identical. It's a 4M MASK ROM, compatible with 27C040.
-
-      - The CD contains one MODE 1 data track and several Redbook audio tracks which are streamed to the speaker via CN8.
-
-      - The ZV and GV PCB's are virtually identical aside from some minor component shuffling and the RGB output mechanism.
-        However note that the GPU revision is different between the two boards and so are some of the other Sony IC's.
-
-      - CN8 used to connect redbook audio output from CD drive to PCB.
-
-      - CN6 used to connect power to CD drive.
-
-      - CN2 used for extra speaker connection for stereo output.
-
-      - CN3, CN5 used for connecting 3rd and 4th player controls.
-
-      - 001231, 058239 are PALCE16V8H PALs.
-
-      - 10E, 12E are unpopulated positions for 16M TSOP56 FLASHROMs (10E is 9E on GV999).
-
-      - If the CD is swapped to another GV game, the game will boot but will stop with an error '25C MBAD' (the EEPROM is 25C)
-        So the games can not be swapped by simply exchanging CDs because the EEPROM will not re-init itself if the CDROM is swapped.
-        This appears to be some form of mild protection to stop operators swapping CD's.
-        However it is possible to swap games to another PCB by exchanging the CD _AND_ the EEPROM from another PCB which belongs
-        to that same game. It won't work with a blank EEPROM or a different games' EEPROM.
-*/
+/*
+ *   Konami GV System (aka "Baby Phoenix") - Arcade PSX Hardware
+ *   Driver by R. Belmont & smf
+ *
+ * Known Dumps
+ *
+ * Game       Description                  Mother Board   Code       Version       Date   Time
+ *
+ * powyak96   Jikkyou Powerful Pro Yakyuu '96 GV999       GV017   JAPAN 1.03   96.05.27  18:00
+ * hyperath   Hyper Athlete                ZV610          GV021   JAPAN 1.00   96.06.09  19:00
+ * lacrazyc   Let's Attack Crazy Cross     ZV610          GV027   ASIA  1.10   96.01.18  12:00
+ * susume     Susume! Taisen Puzzle-Dama   ZV610          GV027   JAPAN 1.20   96.03.04  12:00
+ * btchamp    Beat the Champ               GV999          GV053   UAA01        ?
+ * kdeadeye   Dead Eye                     GV999          GV054   UAA01        ?
+ * weddingr   Wedding Rhapsody             ?              GX624   JAA          97.05.29   9:12
+ * nagano98   Winter Olypmics in Nagano 98 GV999          GX720   EAA01 1.03   98.01.08  10:45
+ * simpbowl   The Simpsons Bowling         GV999          GQ829   UAA          ?
+ *
+ * PCB Layouts
+ *
+ * ZV610 PWB301331
+ * |---------------------------------------|
+ * |   000180       056602      LM324   CN8|
+ * |CN2                                    |
+ * |                                       |
+ * |      999A01.7E                     CN6|
+ * |                         CXD2922BQ     |
+ * |      10E                KM416V256BLT-7|
+ * |                                       |
+ * |J     12E                              |
+ * |A CXD2923AR     058239                 |
+ * |M                                      |
+ * |M                     CXD8530BQ        |
+ * |A   D482445LGW-A70            93CF96-2 |
+ * |               CXD8514Q               S|
+ * |    D482445LGW-A70                    C|
+ * |                      67.7376MHz      S|
+ * |         53.693175MHz                 I|
+ * |                                 32MHz |
+ * |    93C46   KM48V514BJ-6  KM48V514BJ-6 |
+ * |            KM48V514BJ-6  KM48V514BJ-6 |
+ * |    CN5      CN3                001231 |
+ * |---------------------------------------|
+ *
+ * GV999 PWB301949A
+ * |---------------------------------------|
+ * |                056602      LM324   CN8|
+ * |CN2                                    |
+ * |TEST_SW                                |
+ * |      999A01.7E                     CN6|
+ * |MC44200                  CXD2925Q      |
+ * |      9E                 TC51V4260BJ-80|
+ * |                                       |
+ * |J     12E                              |
+ * |A               058239                 |
+ * |M  53.693175MHz                        |
+ * |M                     CXD8530CQ        |
+ * |A                             93CF96-2 |
+ * |      CXD8561Q                        S|
+ * |              KM4132G271Q-12          C|
+ * |                      67.7376MHz      S|
+ * |         53.693175MHz                 I|
+ * |                                 32MHz |
+ * |    93C46   KM48V514BJ-6  KM48V514BJ-6 |
+ * |            KM48V514BJ-6  KM48V514BJ-6 |
+ * |    CN5      CN3                001231 |
+ * |---------------------------------------|
+ *
+ * Notes:
+ *       - Simpsons Bowling uses an unknown board revision with 4 x 16M FLASHROMs & a trackball.
+ *
+ *       - 000180 is used for driving the RGB output. It's a very thin piece of very brittle ceramic
+ *         containing a circuit, a LM1203 chip, some smt transistors/caps/resistors etc (let's just say
+ *         placing this thing on the edge of the PCB wasn't a good design choice!)
+ *         On GV999, it has been replaced by three transistors and a MC44200.
+ *
+ *       - 056602 seems to be some sort of A/D converter (another ceramic thing containing caps/resistors/transistors and a chip)
+ *
+ *       - CXD2922 and CXD2925 are SPU's.
+ *
+ *       - The BIOS on ZV610 and GV999 is identical. It's a 4M MASK ROM, compatible with 27C040.
+ *
+ *       - The CD contains one MODE 1 data track and several Redbook audio tracks which are streamed to the speaker via CN8.
+ *
+ *       - The ZV and GV PCB's are virtually identical aside from some minor component shuffling and the RGB output mechanism.
+ *         However note that the GPU revision is different between the two boards and so are some of the other Sony IC's.
+ *
+ *       - CN8 used to connect redbook audio output from CD drive to PCB.
+ *
+ *       - CN6 used to connect power to CD drive.
+ *
+ *       - CN2 used for extra speaker connection for stereo output.
+ *
+ *       - CN3, CN5 used for connecting 3rd and 4th player controls.
+ *
+ *       - 001231, 058239 are PALCE16V8H PALs.
+ *
+ *       - 10E, 12E are unpopulated positions for 16M TSOP56 FLASHROMs (10E is 9E on GV999).
+ *
+ *       - If the CD is swapped to another GV game, the game will boot but will stop with an error '25C MBAD' (the EEPROM is 25C)
+ *         So the games can not be swapped by simply exchanging CDs because the EEPROM will not re-init itself if the CDROM is swapped.
+ *         This appears to be some form of mild protection to stop operators swapping CD's.
+ *         However it is possible to swap games to another PCB by exchanging the CD _AND_ the EEPROM from another PCB which belongs
+ *         to that same game. It won't work with a blank EEPROM or a different games' EEPROM.
+ */
 
 #include "driver.h"
 #include "cdrom.h"
@@ -121,8 +116,9 @@ Notes:
 #include "sound/psx.h"
 #include "sound/cdda.h"
 
-/* EEPROM handlers */
-
+/**
+ * EEPROM handlers
+ */
 static NVRAM_HANDLER( konamigv_93C46 )
 {
 	if( read_or_write )
@@ -504,8 +500,9 @@ INPUT_PORTS_START( weddingr )
 	PORT_DIPSETTING(    0x00, "Joystick and Button" )
 INPUT_PORTS_END
 
-/* Simpsons Bowling */
-
+/**
+ * Simpsons Bowling
+ */
 static NVRAM_HANDLER( simpbowl )
 {
 	nvram_handler_konamigv_93C46( file, read_or_write );
@@ -528,7 +525,7 @@ static READ32_HANDLER( flash_r )
 		shift = 16;
 	}
 
-	if (reg == 4)	// set odd address
+	if (reg == 4)	/* set odd address */
 	{
 		flash_address |= 1;
 	}
@@ -696,8 +693,9 @@ INPUT_PORTS_START( simpbowl )
 
 INPUT_PORTS_END
 
-/* Beat the Champ */
-
+/**
+ * Beat the Champ
+ */
 static READ32_HANDLER( btcflash_r )
 {
 	if (mem_mask == 0xffff0000)
@@ -851,23 +849,22 @@ INPUT_PORTS_START( btchamp )
 
 INPUT_PORTS_END
 
-/*
-Dead Eye
-
-Top board:
-    PWB402610
-    Xilinx XC3020A
-    Xilinx 1718DPC
-    74F244N (2 of these)
-    LVT245SS (2 of theses)
-
-CD:
-    P/N 002715
-    054
-    UA
-    A01
-*/
-
+/**
+ * Dead Eye
+ *
+ * Top board:
+ *     PWB402610
+ *     Xilinx XC3020A
+ *     Xilinx 1718DPC
+ *     74F244N (2 of these)
+ *     LVT245SS (2 of theses)
+ *
+ * CD:
+ *     P/N 002715
+ *     054
+ *     UA
+ *     A01
+ */
 static READ32_HANDLER( kdeadeye_0_r )
 {
 	return readinputport( 3 );
@@ -1046,8 +1043,9 @@ INPUT_PORTS_END
 	ROM_REGION32_LE( 0x080000, REGION_USER1, 0 )	\
 	ROM_LOAD( "999a01.7e",   0x0000000, 0x080000, CRC(ad498d2d) SHA1(02a82a2fe1fba0404517c3602324bfa64e23e478) )
 
-/* visible area of the game play, without the black borders */
-
+/**
+ * Visible area of the game play, without the black borders
+ */
 static DRIVER_INIT( lacrazyc_crop )
 {
 	init_konamigv();

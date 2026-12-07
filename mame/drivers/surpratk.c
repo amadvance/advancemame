@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Surprise Attack (Konami GX911) (c) 1990 Konami
-
-Very similar to Parodius
-
-driver by Nicola Salmoria
-
-***************************************************************************/
+/*
+ * Surprise Attack (Konami GX911) (c) 1990 Konami
+ *
+ * Very similar to Parodius
+ *
+ * driver by Nicola Salmoria
+ */
 
 #include "driver.h"
 #include "cpu/konami/konami.h" /* for the callback and the firq irq definition */
@@ -84,8 +82,6 @@ static WRITE8_HANDLER( surpratk_5fc0_w )
 }
 
 
-/********************************************/
-
 static ADDRESS_MAP_START( surpratk_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x07ff) AM_READ(bankedram_r)
 	AM_RANGE(0x0800, 0x1fff) AM_READ(MRA8_RAM)
@@ -95,7 +91,6 @@ static ADDRESS_MAP_START( surpratk_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x5f8e, 0x5f8e) AM_READ(input_port_4_r)
 	AM_RANGE(0x5f8f, 0x5f8f) AM_READ(input_port_2_r)
 	AM_RANGE(0x5f90, 0x5f90) AM_READ(input_port_3_r)
-//  AM_RANGE(0x5f91, 0x5f91) AM_READ(YM2151_status_port_0_r)    /* ? */
 	AM_RANGE(0x5fa0, 0x5faf) AM_READ(K053244_r)
 	AM_RANGE(0x5fc0, 0x5fc0) AM_READ(watchdog_reset_r)
 	AM_RANGE(0x4000, 0x7fff) AM_READ(K052109_r)
@@ -116,12 +111,6 @@ static ADDRESS_MAP_START( surpratk_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8000, 0xffff) AM_WRITE(MWA8_ROM)					/* ROM */
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-
-    Input Ports
-
-***************************************************************************/
 
 INPUT_PORTS_START( surpratk )
 	PORT_START	/* PLAYER 1 INPUTS */
@@ -178,7 +167,7 @@ INPUT_PORTS_START( surpratk )
 	PORT_DIPSETTING(    0xb0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) )
-//  PORT_DIPSETTING(    0x00, "No Use" )
+/* PORT_DIPSETTING(    0x00, "No Use" ) */
 
 	PORT_START	/* DSW #2 */
 	PORT_DIPNAME( 0x03, 0x02, DEF_STR( Lives ) )
@@ -265,12 +254,6 @@ static MACHINE_DRIVER_START( surpratk )
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
 MACHINE_DRIVER_END
 
-/***************************************************************************
-
-  Game ROMs
-
-***************************************************************************/
-
 
 ROM_START( suratk )
 	ROM_REGION( 0x51000, REGION_CPU1, 0 ) /* code + banked roms + palette RAM */
@@ -316,12 +299,6 @@ ROM_START( suratkj )
 	ROM_LOAD( "911d03.bin", 0x000000, 0x040000, CRC(e34ff182) SHA1(075ca7a91c843bdac7da21ddfcd43f7a043a09b6) )	/* sprites */
 	ROM_LOAD( "911d04.bin", 0x040000, 0x040000, CRC(20700bd2) SHA1(a2fa4a3ee28c1542cdd798907a9ece249aadff0a) )	/* sprites */
 ROM_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 static void surpratk_banking(int lines)
 {

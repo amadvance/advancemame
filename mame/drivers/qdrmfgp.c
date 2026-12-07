@@ -1,25 +1,22 @@
 // license:BSD-3-Clause
 // copyright-holders:Hau
-/***************************************************************************
-
-Quiz Do Re Mi Fa Grand Prix (Japan)     (GQ460) (c)1994 Konami
-Quiz Do Re Mi Fa Grand Prix 2 (Japan)   (GE557) (c)1995 Konami
-
-
-CPU  :MC68HC000FN16
-OSC  :18.43200MHz/32.00000MHz
-Other(GQ460):Konami 053252,054156,056832,054539
-Other(GE557):Konami 056832,058141,058143
-
-
---
-driver by Eisuke Watanabe
-
-Note:
-GP1 HDD data contents:
-    0x000-0x52D intro quiz musics
-    0x52E-0x535 not used quiz (system music or invalid data)
-***************************************************************************/
+/*
+ * Quiz Do Re Mi Fa Grand Prix (Japan)     (GQ460) (c)1994 Konami
+ * Quiz Do Re Mi Fa Grand Prix 2 (Japan)   (GE557) (c)1995 Konami
+ *
+ * CPU  :MC68HC000FN16
+ * OSC  :18.43200MHz/32.00000MHz
+ * Other(GQ460):Konami 053252,054156,056832,054539
+ * Other(GE557):Konami 056832,058141,058143
+ *
+ * --
+ * driver by Eisuke Watanabe
+ *
+ * Note:
+ * GP1 HDD data contents:
+ *     0x000-0x52D intro quiz musics
+ *     0x52E-0x535 not used quiz (system music or invalid data)
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -38,12 +35,6 @@ static UINT16 *workram;
 static UINT16 control;
 static INT32 qdrmfgp_pal;
 static INT32 gp2_irq_control;
-
-/*************************************
- *
- *  68k CPU memory handlers
- *
- *************************************/
 
 static READ16_HANDLER( i_port1_r )
 {
@@ -174,8 +165,6 @@ static WRITE16_HANDLER( gp2_vram_mirror_w )
 }
 
 
-/*************/
-
 static READ16_HANDLER( sndram_r )
 {
 	if (ACCESSING_LSB16)
@@ -207,8 +196,6 @@ static WRITE16_HANDLER( k054539_word_w )
 	if (ACCESSING_LSB16)
 		K054539_0_w(offset, data);
 }
-
-/*************/
 
 #define IDE_STD_OFFSET	(0x1f0/2)
 #define IDE_ALT_OFFSET	(0x3f6/2)
@@ -269,12 +256,6 @@ static READ16_HANDLER( gp2_ide_std_r )
 }
 
 
-/*************************************
- *
- *  Interrupt handlers
- *
- *************************************/
-
 static INTERRUPT_GEN(qdrmfgp_interrupt)
 {
 	switch (cpu_getiloops())
@@ -302,8 +283,6 @@ static void ide_interrupt(int state)
 			cpunum_set_input_line(0, 4, CLEAR_LINE);
 	}
 }
-
-/*************/
 
 static void gp2_timer_callback(int dummy)
 {
@@ -334,12 +313,6 @@ static void gp2_ide_interrupt(int state)
 	}
 }
 
-
-/*************************************
- *
- *  Memory definitions
- *
- *************************************/
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM)
@@ -414,12 +387,6 @@ static ADDRESS_MAP_START( gp2_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xc00000, 0xcbffff) AM_WRITE(sndram_w)				/* sound ram */
 ADDRESS_MAP_END
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( qdrmfgp )
 	PORT_START
@@ -582,18 +549,6 @@ INPUT_PORTS_START( qdrmfgp2 )
 INPUT_PORTS_END
 
 
-/*************************************
- *
- *  Graphics layouts
- *
- *************************************/
-
-
-/*************************************
- *
- *  IDE interfaces
- *
- *************************************/
 
 static struct ide_interface ide_intf =
 {
@@ -605,12 +560,6 @@ static struct ide_interface gp2_ide_intf =
 	gp2_ide_interrupt,
 };
 
-
-/*************************************
- *
- *  Sound interfaces
- *
- *************************************/
 
 static void sound_irq(void)
 {
@@ -630,12 +579,6 @@ static struct K054539interface gp2_k054539_interface =
 	REGION_SOUND1
 };
 
-
-/*************************************
- *
- *  Machine-specific init
- *
- *************************************/
 
 static MACHINE_START( qdrmfgp )
 {
@@ -666,12 +609,6 @@ static MACHINE_RESET( qdrmfgp2 )
 	ide_controller_reset(0);
 }
 
-
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
 
 static MACHINE_DRIVER_START( qdrmfgp )
 
@@ -738,12 +675,6 @@ static MACHINE_DRIVER_START( qdrmfgp2 )
 MACHINE_DRIVER_END
 
 
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
-
 ROM_START( qdrmfgp )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
 	ROM_LOAD16_WORD_SWAP( "gq_460_b04.20e", 0x000000, 0x80000, CRC(293d8174) SHA1(cf507d0b29dab161190f0160c05c640f16306bae) )
@@ -779,12 +710,6 @@ ROM_START( qdrmfgp2 )
 ROM_END
 
 
-/*************************************
- *
- *  Driver-specific init
- *
- *************************************/
-
 static DRIVER_INIT( qdrmfgp )
 {
 	/* spin up the hard disk */
@@ -797,12 +722,6 @@ static DRIVER_INIT( qdrmfgp2 )
 	ide_controller_init(0, &gp2_ide_intf);
 }
 
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
-
-/*     year  rom       clone     machine   inputs    init */
+/* year  rom       clone     machine   inputs    init */
 GAME(  1994, qdrmfgp,  0,        qdrmfgp,  qdrmfgp,  qdrmfgp,  ROT0, "Konami", "Quiz Do Re Mi Fa Grand Prix (Japan)", 0 )
 GAME(  1995, qdrmfgp2, 0,        qdrmfgp2, qdrmfgp2, qdrmfgp2, ROT0, "Konami", "Quiz Do Re Mi Fa Grand Prix2 - Shin-Kyoku Nyuukadayo (Japan)", 0 )

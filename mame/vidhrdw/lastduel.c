@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -17,12 +13,6 @@ static tilemap *bg_tilemap,*fg_tilemap,*tx_tilemap;
 static int sprite_flipy_mask,sprite_pri_mask;
 
 
-
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
 
 static void ld_get_bg_tile_info(int tile_index)
 {
@@ -79,12 +69,9 @@ static void get_fix_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( lastduel )
 {
 	bg_tilemap = tilemap_create(ld_get_bg_tile_info,tilemap_scan_rows,TILEMAP_OPAQUE,16,16,64,64);
@@ -124,12 +111,6 @@ VIDEO_START( madgear )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE16_HANDLER( lastduel_flip_w )
 {
@@ -200,12 +181,6 @@ WRITE16_HANDLER( madgear_scroll2_w )
 
 
 
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
-
 static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int pri)
 {
 	int offs;
@@ -265,8 +240,10 @@ VIDEO_UPDATE( lastduel )
 
 VIDEO_EOF( lastduel )
 {
-	/* Spriteram is always 1 frame ahead, suggesting buffering.  I can't find
-        a register to control this so I assume it happens automatically
-        every frame at the end of vblank */
+	/*
+	 * Spriteram is always 1 frame ahead, suggesting buffering.  I can't find
+	 *  a register to control this so I assume it happens automatically
+	 *  every frame at the end of vblank
+	 */
 	buffer_spriteram16_w(0,0,0);
 }

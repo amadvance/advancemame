@@ -1,22 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Uki
-/*****************************************************************************
-
-Momoko 120% (c) 1986 Jaleco
-
-    Driver by Uki
-
-    02/Mar/2001 -
-
-******************************************************************************
-
-Notes
-
-Real machine has some bugs.(escalator bug, sprite garbage)
-It is not emulation bug.
-Flipped screen looks wrong, but it is correct.
-
-*****************************************************************************/
+/*
+ * Momoko 120% (c) 1986 Jaleco
+ *
+ *     Driver by Uki
+ *
+ *     02/Mar/2001 -
+ *
+ * Notes
+ *
+ * Real machine has some bugs.(escalator bug, sprite garbage)
+ * It is not emulation bug.
+ * Flipped screen looks wrong, but it is correct.
+ */
 
 #include "driver.h"
 #include "sound/2203intf.h"
@@ -43,8 +39,6 @@ WRITE8_HANDLER( momoko_bg_read_bank_w )
 	int bank_address = (data & 0x1f) * 0x1000;
 	memory_set_bankptr(1, &BG_MAP[bank_address]);
 }
-
-/****************************************************************************/
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xbfff) AM_READ(MRA8_ROM)
@@ -111,8 +105,6 @@ static ADDRESS_MAP_START( writemem_sound, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xc000, 0xc000) AM_WRITE(YM2203_control_port_1_w)
 	AM_RANGE(0xc001, 0xc001) AM_WRITE(YM2203_write_port_1_w)
 ADDRESS_MAP_END
-
-/****************************************************************************/
 
 INPUT_PORTS_START( momoko )
     PORT_START_TAG("IN0")
@@ -189,8 +181,6 @@ INPUT_PORTS_START( momoko )
 
 INPUT_PORTS_END
 
-/****************************************************************************/
-
 static const gfx_layout charlayout =
 {
 	8,8,    /* 8*8 characters */
@@ -245,8 +235,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/****************************************************************************/
-
 static struct YM2203interface ym2203_interface =
 {
 	soundlatch_r
@@ -292,8 +280,6 @@ static MACHINE_DRIVER_START( momoko )
 	MDRV_SOUND_ROUTE(2, "mono", 0.15)
 	MDRV_SOUND_ROUTE(3, "mono", 0.40)
 MACHINE_DRIVER_END
-
-/****************************************************************************/
 
 ROM_START( momoko )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 ) /* main CPU */

@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/*****************************************************************************
+/*
+ * Portable uPD7810/11, 7810H/11H, 78C10/C11/C14 emulator V0.2
+ * Copyright (c) 2001 Juergen Buchmueller, all rights reserved.
  *
- *   Portable uPD7810/11, 7810H/11H, 78C10/C11/C14 emulator V0.2
- *   Copyright (c) 2001 Juergen Buchmueller, all rights reserved.
- *
- *   7810ops.c  - opcode functions
- *
- *****************************************************************************/
+ * 7810ops.c  - opcode functions
+ */
 
 static void illegal(void)
 {
@@ -21,7 +19,9 @@ static void illegal2(void)
 
 /* prefix 48 */
 
-/* 48 01: 0100 1000 0000 0001 */
+/**
+ * 48 01: 0100 1000 0000 0001
+ */
 static void SLRC_A(void)
 {
 	PSW = (PSW & ~CY) | (A & CY);
@@ -29,7 +29,9 @@ static void SLRC_A(void)
 	SKIP_CY;
 }
 
-/* 48 02: 0100 1000 0000 0010 */
+/**
+ * 48 02: 0100 1000 0000 0010
+ */
 static void SLRC_B(void)
 {
 	PSW = (PSW & ~CY) | (B & CY);
@@ -37,7 +39,9 @@ static void SLRC_B(void)
 	SKIP_CY;
 }
 
-/* 48 03: 0100 1000 0000 0011 */
+/**
+ * 48 03: 0100 1000 0000 0011
+ */
 static void SLRC_C(void)
 {
 	PSW = (PSW & ~CY) | (C & CY);
@@ -46,7 +50,9 @@ static void SLRC_C(void)
 }
 
 
-/* 48 05: 0100 1000 0000 0101 */
+/**
+ * 48 05: 0100 1000 0000 0101
+ */
 static void SLLC_A(void)
 {
 	PSW = (PSW & ~CY) | ((A >> 7) & CY);
@@ -54,7 +60,9 @@ static void SLLC_A(void)
 	SKIP_CY;
 }
 
-/* 48 06: 0100 1000 0000 0110 */
+/**
+ * 48 06: 0100 1000 0000 0110
+ */
 static void SLLC_B(void)
 {
 	PSW = (PSW & ~CY) | ((B >> 7) & CY);
@@ -62,7 +70,9 @@ static void SLLC_B(void)
 	SKIP_CY;
 }
 
-/* 48 07: 0100 1000 0000 0111 */
+/**
+ * 48 07: 0100 1000 0000 0111
+ */
 static void SLLC_C(void)
 {
 	PSW = (PSW & ~CY) | ((C >> 7) & CY);
@@ -70,111 +80,143 @@ static void SLLC_C(void)
 	SKIP_CY;
 }
 
-/* 48 08: 0100 1000 0000 1000 */
+/**
+ * 48 08: 0100 1000 0000 1000
+ */
 static void SK_NV(void)
 {
 	/* 48 skip never */
 }
 
-/* 48 0a: 0100 1000 0000 1010 */
+/**
+ * 48 0a: 0100 1000 0000 1010
+ */
 static void SK_CY(void)
 {
 	if (CY == (PSW & CY))
 		PSW |= SK;
 }
 
-/* 48 0b: 0100 1000 0000 1011 */
+/**
+ * 48 0b: 0100 1000 0000 1011
+ */
 static void SK_HC(void)
 {
 	if (HC == (PSW & HC))
 		PSW |= SK;
 }
 
-/* 48 0c: 0100 1000 0000 1100 */
+/**
+ * 48 0c: 0100 1000 0000 1100
+ */
 static void SK_Z(void)
 {
 	if (Z == (PSW & Z))
 		PSW |= SK;
 }
 
-/* 48 18: 0100 1000 0001 1000 */
+/**
+ * 48 18: 0100 1000 0001 1000
+ */
 static void SKN_NV(void)
 {
 	/* skip not never -> skip always ;-) */
 	PSW |= SK;
 }
 
-/* 48 1a: 0100 1000 0001 1010 */
+/**
+ * 48 1a: 0100 1000 0001 1010
+ */
 static void SKN_CY(void)
 {
 	if (0 == (PSW & CY))
 		PSW |= SK;
 }
 
-/* 48 1b: 0100 1000 0001 1011 */
+/**
+ * 48 1b: 0100 1000 0001 1011
+ */
 static void SKN_HC(void)
 {
 	if (0 == (PSW & HC))
 		PSW |= SK;
 }
 
-/* 48 1c: 0100 1000 0001 1100 */
+/**
+ * 48 1c: 0100 1000 0001 1100
+ */
 static void SKN_Z(void)
 {
 	if (0 == (PSW & Z))
 		PSW |= SK;
 }
 
-/* 48 21: 0100 1000 0010 0001 */
+/**
+ * 48 21: 0100 1000 0010 0001
+ */
 static void SLR_A(void)
 {
 	PSW = (PSW & ~CY) | (A & CY);
 	A >>= 1;
 }
 
-/* 48 22: 0100 1000 0010 0010 */
+/**
+ * 48 22: 0100 1000 0010 0010
+ */
 static void SLR_B(void)
 {
 	PSW = (PSW & ~CY) | (B & CY);
 	B >>= 1;
 }
 
-/* 48 23: 0100 1000 0010 0011 */
+/**
+ * 48 23: 0100 1000 0010 0011
+ */
 static void SLR_C(void)
 {
 	PSW = (PSW & ~CY) | (C & CY);
 	C >>= 1;
 }
 
-/* 48 25: 0100 1000 0010 0101 */
+/**
+ * 48 25: 0100 1000 0010 0101
+ */
 static void SLL_A(void)
 {
 	PSW = (PSW & ~CY) | ((A >> 7) & CY);
 	A <<= 1;
 }
 
-/* 48 26: 0100 1000 0010 0110 */
+/**
+ * 48 26: 0100 1000 0010 0110
+ */
 static void SLL_B(void)
 {
 	PSW = (PSW & ~CY) | ((B >> 7) & CY);
 	B <<= 1;
 }
 
-/* 48 27: 0100 1000 0010 0111 */
+/**
+ * 48 27: 0100 1000 0010 0111
+ */
 static void SLL_C(void)
 {
 	PSW = (PSW & ~CY) | ((C >> 7) & CY);
 	C <<= 1;
 }
 
-/* 48 28: 0100 1000 0010 1000 */
+/**
+ * 48 28: 0100 1000 0010 1000
+ */
 static void JEA(void)
 {
 	PC = EA;
 	change_pc( PCD );
 }
 
-/* 48 29: 0100 1000 0010 1001 */
+/**
+ * 48 29: 0100 1000 0010 1001
+ */
 static void CALB(void)
 {
 	SP--;
@@ -186,37 +228,49 @@ static void CALB(void)
 	change_pc( PCD );
 }
 
-/* 48 2a: 0100 1000 0010 1010 */
+/**
+ * 48 2a: 0100 1000 0010 1010
+ */
 static void CLC(void)
 {
 	PSW &= ~CY;
 }
 
-/* 48 2b: 0100 1000 0010 1011 */
+/**
+ * 48 2b: 0100 1000 0010 1011
+ */
 static void STC(void)
 {
 	PSW |= CY;
 }
 
-/* 48 2d: 0100 1000 0010 1101 */
+/**
+ * 48 2d: 0100 1000 0010 1101
+ */
 static void MUL_A(void)
 {
 	EA = A * A;
 }
 
-/* 48 2e: 0100 1000 0010 1110 */
+/**
+ * 48 2e: 0100 1000 0010 1110
+ */
 static void MUL_B(void)
 {
 	EA = A * B;
 }
 
-/* 48 2f: 0100 1000 0010 1111 */
+/**
+ * 48 2f: 0100 1000 0010 1111
+ */
 static void MUL_C(void)
 {
 	EA = A * C;
 }
 
-/* 48 31: 0100 1000 0011 0001 */
+/**
+ * 48 31: 0100 1000 0011 0001
+ */
 static void RLR_A(void)
 {
 	UINT8 carry=(PSW&CY)<<7;
@@ -224,7 +278,9 @@ static void RLR_A(void)
 	A = (A >> 1) | carry;
 }
 
-/* 48 32: 0100 1000 0011 0010 */
+/**
+ * 48 32: 0100 1000 0011 0010
+ */
 static void RLR_B(void)
 {
 	UINT8 carry=(PSW&CY)<<7;
@@ -232,7 +288,9 @@ static void RLR_B(void)
 	B = (B >> 1) | carry;
 }
 
-/* 48 33: 0100 1000 0011 0011 */
+/**
+ * 48 33: 0100 1000 0011 0011
+ */
 static void RLR_C(void)
 {
 	UINT8 carry=(PSW&CY)<<7;
@@ -240,7 +298,9 @@ static void RLR_C(void)
 	C = (C >> 1) | carry;
 }
 
-/* 48 35: 0100 1000 0011 0101 */
+/**
+ * 48 35: 0100 1000 0011 0101
+ */
 static void RLL_A(void)
 {
 	UINT8 carry=PSW&CY;
@@ -248,7 +308,9 @@ static void RLL_A(void)
 	A = (A << 1) | carry;
 }
 
-/* 48 36: 0100 1000 0011 0110 */
+/**
+ * 48 36: 0100 1000 0011 0110
+ */
 static void RLL_B(void)
 {
 	UINT8 carry=PSW&CY;
@@ -256,7 +318,9 @@ static void RLL_B(void)
 	B = (B << 1) | carry;
 }
 
-/* 48 37: 0100 1000 0011 0111 */
+/**
+ * 48 37: 0100 1000 0011 0111
+ */
 static void RLL_C(void)
 {
 	UINT8 carry=PSW&CY;
@@ -264,7 +328,9 @@ static void RLL_C(void)
 	C = (C << 1) | carry;
 }
 
-/* 48 38: 0100 1000 0011 1000 */
+/**
+ * 48 38: 0100 1000 0011 1000
+ */
 static void RLD(void)
 {
 	UINT8 m = RM( HL ), tmp;
@@ -273,7 +339,9 @@ static void RLD(void)
 	WM( HL, tmp );
 }
 
-/* 48 39: 0100 1000 0011 1001 */
+/**
+ * 48 39: 0100 1000 0011 1001
+ */
 static void RRD(void)
 {
 	UINT8 m = RM( HL ), tmp;
@@ -282,13 +350,17 @@ static void RRD(void)
 	WM( HL, tmp );
 }
 
-/* 48 3a: 0100 1000 0011 1010 */
+/**
+ * 48 3a: 0100 1000 0011 1010
+ */
 static void NEGA(void)
 {
 	A = ~A + 1;
 }
 
-/* 48 3b: 0100 1000 0011 1011 */
+/**
+ * 48 3b: 0100 1000 0011 1011
+ */
 static void HALT(void)
 {
 	int cycles = (upd7810_icount / 4) * 4;
@@ -297,7 +369,9 @@ static void HALT(void)
 	PC -= 1;		/* continue executing HALT */
 }
 
-/* 48 3d: 0100 1000 0011 1101 */
+/**
+ * 48 3d: 0100 1000 0011 1101
+ */
 static void DIV_A(void)
 {
 	if (A)
@@ -311,7 +385,9 @@ static void DIV_A(void)
 		EA = 0xffff;	/* guess */
 }
 
-/* 48 3e: 0100 1000 0011 1110 */
+/**
+ * 48 3e: 0100 1000 0011 1110
+ */
 static void DIV_B(void)
 {
 	if (B)
@@ -325,7 +401,9 @@ static void DIV_B(void)
 		EA = 0xffff;	/* guess */
 }
 
-/* 48 3f: 0100 1000 0011 1111 */
+/**
+ * 48 3f: 0100 1000 0011 1111
+ */
 static void DIV_C(void)
 {
 	if (C)
@@ -339,7 +417,9 @@ static void DIV_C(void)
 		EA = 0xffff;	/* guess */
 }
 
-/* 48 40: 0100 1000 0100 0000 */
+/**
+ * 48 40: 0100 1000 0100 0000
+ */
 static void SKIT_NMI(void)
 {
 	if (IRR & INTNMI)
@@ -347,7 +427,9 @@ static void SKIT_NMI(void)
 	IRR &= ~INTNMI;
 }
 
-/* 48 41: 0100 1000 0100 0001 */
+/**
+ * 48 41: 0100 1000 0100 0001
+ */
 static void SKIT_FT0(void)
 {
 	if (IRR & INTFT0)
@@ -355,7 +437,9 @@ static void SKIT_FT0(void)
 	IRR &= ~INTFT0;
 }
 
-/* 48 42: 0100 1000 0100 0010 */
+/**
+ * 48 42: 0100 1000 0100 0010
+ */
 static void SKIT_FT1(void)
 {
 	if (IRR & INTFT1)
@@ -363,7 +447,9 @@ static void SKIT_FT1(void)
 	IRR &= ~INTFT1;
 }
 
-/* 48 43: 0100 1000 0100 0011 */
+/**
+ * 48 43: 0100 1000 0100 0011
+ */
 static void SKIT_F1(void)
 {
 	if (IRR & INTF1)
@@ -371,7 +457,9 @@ static void SKIT_F1(void)
 	IRR &= ~INTF1;
 }
 
-/* 48 44: 0100 1000 0100 0100 */
+/**
+ * 48 44: 0100 1000 0100 0100
+ */
 static void SKIT_F2(void)
 {
 	if (IRR & INTF2)
@@ -379,7 +467,9 @@ static void SKIT_F2(void)
 	IRR &= ~INTF2;
 }
 
-/* 48 45: 0100 1000 0100 0101 */
+/**
+ * 48 45: 0100 1000 0100 0101
+ */
 static void SKIT_FE0(void)
 {
 	if (IRR & INTFE0)
@@ -387,7 +477,9 @@ static void SKIT_FE0(void)
 	IRR &= ~INTFE0;
 }
 
-/* 48 46: 0100 1000 0100 0110 */
+/**
+ * 48 46: 0100 1000 0100 0110
+ */
 static void SKIT_FE1(void)
 {
 	if (IRR & INTFE1)
@@ -395,7 +487,9 @@ static void SKIT_FE1(void)
 	IRR &= ~INTFE1;
 }
 
-/* 48 47: 0100 1000 0100 0111 */
+/**
+ * 48 47: 0100 1000 0100 0111
+ */
 static void SKIT_FEIN(void)
 {
 	if (IRR & INTFEIN)
@@ -403,7 +497,9 @@ static void SKIT_FEIN(void)
 	IRR &= ~INTFEIN;
 }
 
-/* 48 48: 0100 1000 0100 1000 */
+/**
+ * 48 48: 0100 1000 0100 1000
+ */
 static void SKIT_FAD(void)
 {
 	if (IRR & INTFAD)
@@ -411,7 +507,9 @@ static void SKIT_FAD(void)
 	IRR &= ~INTFAD;
 }
 
-/* 48 49: 0100 1000 0100 1001 */
+/**
+ * 48 49: 0100 1000 0100 1001
+ */
 static void SKIT_FSR(void)
 {
 	if (IRR & INTFSR)
@@ -419,7 +517,9 @@ static void SKIT_FSR(void)
 	IRR &= ~INTFSR;
 }
 
-/* 48 4a: 0100 1000 0100 1010 */
+/**
+ * 48 4a: 0100 1000 0100 1010
+ */
 static void SKIT_FST(void)
 {
 	if (IRR & INTFST)
@@ -427,7 +527,9 @@ static void SKIT_FST(void)
 	IRR &= ~INTFST;
 }
 
-/* 48 4b: 0100 1000 0100 1011 */
+/**
+ * 48 4b: 0100 1000 0100 1011
+ */
 static void SKIT_ER(void)
 {
 	if (IRR & INTER)
@@ -435,7 +537,9 @@ static void SKIT_ER(void)
 	IRR &= ~INTER;
 }
 
-/* 48 4c: 0100 1000 0100 1100 */
+/**
+ * 48 4c: 0100 1000 0100 1100
+ */
 static void SKIT_OV(void)
 {
 	if (IRR & INTOV)
@@ -443,7 +547,9 @@ static void SKIT_OV(void)
 	IRR &= ~INTOV;
 }
 
-/* 48 50: 0100 1000 0101 0000 */
+/**
+ * 48 50: 0100 1000 0101 0000
+ */
 static void SKIT_AN4(void)
 {
 	if (ITF & INTAN4)
@@ -451,7 +557,9 @@ static void SKIT_AN4(void)
 	ITF &= ~INTAN4;
 }
 
-/* 48 51: 0100 1000 0101 0001 */
+/**
+ * 48 51: 0100 1000 0101 0001
+ */
 static void SKIT_AN5(void)
 {
 	if (ITF & INTAN5)
@@ -459,7 +567,9 @@ static void SKIT_AN5(void)
 	ITF &= ~INTAN5;
 }
 
-/* 48 52: 0100 1000 0101 0010 */
+/**
+ * 48 52: 0100 1000 0101 0010
+ */
 static void SKIT_AN6(void)
 {
 	if (ITF & INTAN6)
@@ -467,7 +577,9 @@ static void SKIT_AN6(void)
 	ITF &= ~INTAN6;
 }
 
-/* 48 53: 0100 1000 0101 0011 */
+/**
+ * 48 53: 0100 1000 0101 0011
+ */
 static void SKIT_AN7(void)
 {
 	if (ITF & INTAN7)
@@ -475,7 +587,9 @@ static void SKIT_AN7(void)
 	ITF &= ~INTAN7;
 }
 
-/* 48 54: 0100 1000 0101 0100 */
+/**
+ * 48 54: 0100 1000 0101 0100
+ */
 static void SKIT_SB(void)
 {
 	if (ITF & INTSB)
@@ -483,7 +597,9 @@ static void SKIT_SB(void)
 	ITF &= ~INTSB;
 }
 
-/* 48 60: 0100 1000 0110 0000 */
+/**
+ * 48 60: 0100 1000 0110 0000
+ */
 static void SKNIT_NMI(void)
 {
 	if (0 == (IRR & INTNMI))
@@ -491,7 +607,9 @@ static void SKNIT_NMI(void)
 	IRR &= ~INTNMI;
 }
 
-/* 48 61: 0100 1000 0110 0001 */
+/**
+ * 48 61: 0100 1000 0110 0001
+ */
 static void SKNIT_FT0(void)
 {
 	if (0 == (IRR & INTFT0))
@@ -499,7 +617,9 @@ static void SKNIT_FT0(void)
 	IRR &= ~INTFT0;
 }
 
-/* 48 62: 0100 1000 0110 0010 */
+/**
+ * 48 62: 0100 1000 0110 0010
+ */
 static void SKNIT_FT1(void)
 {
 	if (0 == (IRR & INTFT1))
@@ -507,7 +627,9 @@ static void SKNIT_FT1(void)
 	IRR &= ~INTFT1;
 }
 
-/* 48 63: 0100 1000 0110 0011 */
+/**
+ * 48 63: 0100 1000 0110 0011
+ */
 static void SKNIT_F1(void)
 {
 	if (0 == (IRR & INTF1))
@@ -515,7 +637,9 @@ static void SKNIT_F1(void)
 	IRR &= ~INTF1;
 }
 
-/* 48 64: 0100 1000 0110 0100 */
+/**
+ * 48 64: 0100 1000 0110 0100
+ */
 static void SKNIT_F2(void)
 {
 	if (0 == (IRR & INTF2))
@@ -523,7 +647,9 @@ static void SKNIT_F2(void)
 	IRR &= ~INTF2;
 }
 
-/* 48 65: 0100 1000 0110 0101 */
+/**
+ * 48 65: 0100 1000 0110 0101
+ */
 static void SKNIT_FE0(void)
 {
 	if (0 == (IRR & INTFE0))
@@ -531,7 +657,9 @@ static void SKNIT_FE0(void)
 	IRR &= ~INTFE0;
 }
 
-/* 48 66: 0100 1000 0110 0110 */
+/**
+ * 48 66: 0100 1000 0110 0110
+ */
 static void SKNIT_FE1(void)
 {
 	if (0 == (IRR & INTFE1))
@@ -539,7 +667,9 @@ static void SKNIT_FE1(void)
 	IRR &= ~INTFE1;
 }
 
-/* 48 67: 0100 1000 0110 0111 */
+/**
+ * 48 67: 0100 1000 0110 0111
+ */
 static void SKNIT_FEIN(void)
 {
 	if (0 == (IRR & INTFEIN))
@@ -547,7 +677,9 @@ static void SKNIT_FEIN(void)
 	IRR &= ~INTFEIN;
 }
 
-/* 48 68: 0100 1000 0110 1000 */
+/**
+ * 48 68: 0100 1000 0110 1000
+ */
 static void SKNIT_FAD(void)
 {
 	if (0 == (IRR & INTFAD))
@@ -555,7 +687,9 @@ static void SKNIT_FAD(void)
 	IRR &= ~INTFAD;
 }
 
-/* 48 69: 0100 1000 0110 1001 */
+/**
+ * 48 69: 0100 1000 0110 1001
+ */
 static void SKNIT_FSR(void)
 {
 	if (0 == (IRR & INTFSR))
@@ -563,7 +697,9 @@ static void SKNIT_FSR(void)
 	IRR &= ~INTFSR;
 }
 
-/* 48 6a: 0100 1000 0110 1010 */
+/**
+ * 48 6a: 0100 1000 0110 1010
+ */
 static void SKNIT_FST(void)
 {
 	if (0 == (IRR & INTFST))
@@ -571,7 +707,9 @@ static void SKNIT_FST(void)
 	IRR &= ~INTFST;
 }
 
-/* 48 6b: 0100 1000 0110 1011 */
+/**
+ * 48 6b: 0100 1000 0110 1011
+ */
 static void SKNIT_ER(void)
 {
 	if (0 == (IRR & INTER))
@@ -579,7 +717,9 @@ static void SKNIT_ER(void)
 	IRR &= ~INTER;
 }
 
-/* 48 6c: 0100 1000 0110 1100 */
+/**
+ * 48 6c: 0100 1000 0110 1100
+ */
 static void SKNIT_OV(void)
 {
 	if (0 == (IRR & INTOV))
@@ -587,7 +727,9 @@ static void SKNIT_OV(void)
 	IRR &= ~INTOV;
 }
 
-/* 48 70: 0100 1000 0111 0000 */
+/**
+ * 48 70: 0100 1000 0111 0000
+ */
 static void SKNIT_AN4(void)
 {
 	if (0 == (ITF & INTAN4))
@@ -595,7 +737,9 @@ static void SKNIT_AN4(void)
 	ITF &= ~INTAN4;
 }
 
-/* 48 71: 0100 1000 0111 0001 */
+/**
+ * 48 71: 0100 1000 0111 0001
+ */
 static void SKNIT_AN5(void)
 {
 	if (0 == (ITF & INTAN5))
@@ -603,7 +747,9 @@ static void SKNIT_AN5(void)
 	ITF &= ~INTAN5;
 }
 
-/* 48 72: 0100 1000 0111 0010 */
+/**
+ * 48 72: 0100 1000 0111 0010
+ */
 static void SKNIT_AN6(void)
 {
 	if (0 == (ITF & INTAN6))
@@ -611,7 +757,9 @@ static void SKNIT_AN6(void)
 	ITF &= ~INTAN6;
 }
 
-/* 48 73: 0100 1000 0111 0011 */
+/**
+ * 48 73: 0100 1000 0111 0011
+ */
 static void SKNIT_AN7(void)
 {
 	if (0 == (ITF & INTAN7))
@@ -619,7 +767,9 @@ static void SKNIT_AN7(void)
 	ITF &= ~INTAN7;
 }
 
-/* 48 74: 0100 1000 0111 0100 */
+/**
+ * 48 74: 0100 1000 0111 0100
+ */
 static void SKNIT_SB(void)
 {
 	if (0 == (ITF & INTSB))
@@ -627,21 +777,27 @@ static void SKNIT_SB(void)
 	ITF &= ~INTSB;
 }
 
-/* 48 82: 0100 1000 1000 0010 */
+/**
+ * 48 82: 0100 1000 1000 0010
+ */
 static void LDEAX_D(void)
 {
 	EAL = RM( DE );
 	EAH = RM( DE + 1 );
 }
 
-/* 48 83: 0100 1000 1000 0011 */
+/**
+ * 48 83: 0100 1000 1000 0011
+ */
 static void LDEAX_H(void)
 {
 	EAL = RM( HL );
 	EAH = RM( HL + 1 );
 }
 
-/* 48 84: 0100 1000 1000 0100 */
+/**
+ * 48 84: 0100 1000 1000 0100
+ */
 static void LDEAX_Dp(void)
 {
 	EAL = RM( DE );
@@ -649,7 +805,9 @@ static void LDEAX_Dp(void)
 	DE += 2;
 }
 
-/* 48 85: 0100 1000 1000 0101 */
+/**
+ * 48 85: 0100 1000 1000 0101
+ */
 static void LDEAX_Hp(void)
 {
 	EAL = RM( HL );
@@ -657,7 +815,9 @@ static void LDEAX_Hp(void)
 	HL += 2;
 }
 
-/* 48 8b: 0100 1000 1000 1011 xxxx xxxx */
+/**
+ * 48 8b: 0100 1000 1000 1011 xxxx xxxx
+ */
 static void LDEAX_D_xx(void)
 {
 	UINT16 ea;
@@ -667,7 +827,9 @@ static void LDEAX_D_xx(void)
 	EAH = RM( ea + 1 );
 }
 
-/* 48 8c: 0100 1000 1000 1100 */
+/**
+ * 48 8c: 0100 1000 1000 1100
+ */
 static void LDEAX_H_A(void)
 {
 	UINT16 ea = HL + A;
@@ -675,7 +837,9 @@ static void LDEAX_H_A(void)
 	EAH = RM( ea + 1 );
 }
 
-/* 48 8d: 0100 1000 1000 1101 */
+/**
+ * 48 8d: 0100 1000 1000 1101
+ */
 static void LDEAX_H_B(void)
 {
 	UINT16 ea = HL + B;
@@ -683,7 +847,9 @@ static void LDEAX_H_B(void)
 	EAH = RM( ea + 1 );
 }
 
-/* 48 8e: 0100 1000 1000 1110 */
+/**
+ * 48 8e: 0100 1000 1000 1110
+ */
 static void LDEAX_H_EA(void)
 {
 	UINT16 ea = HL + EA;
@@ -691,7 +857,9 @@ static void LDEAX_H_EA(void)
 	EAH = RM( ea + 1 );
 }
 
-/* 48 8f: 0100 1000 1000 1111 xxxx xxxx */
+/**
+ * 48 8f: 0100 1000 1000 1111 xxxx xxxx
+ */
 static void LDEAX_H_xx(void)
 {
 	UINT16 ea;
@@ -701,21 +869,27 @@ static void LDEAX_H_xx(void)
 	EAH = RM( ea + 1 );
 }
 
-/* 48 92: 0100 1000 1000 0010 */
+/**
+ * 48 92: 0100 1000 1000 0010
+ */
 static void STEAX_D(void)
 {
 	WM( DE, EAL );
 	WM( DE + 1, EAH );
 }
 
-/* 48 93: 0100 1000 1000 0011 */
+/**
+ * 48 93: 0100 1000 1000 0011
+ */
 static void STEAX_H(void)
 {
 	WM( HL, EAL );
 	WM( HL + 1, EAH );
 }
 
-/* 48 94: 0100 1000 1000 0100 */
+/**
+ * 48 94: 0100 1000 1000 0100
+ */
 static void STEAX_Dp(void)
 {
 	WM( DE, EAL );
@@ -723,7 +897,9 @@ static void STEAX_Dp(void)
 	DE += 2;
 }
 
-/* 48 95: 0100 1000 1000 0101 */
+/**
+ * 48 95: 0100 1000 1000 0101
+ */
 static void STEAX_Hp(void)
 {
 	WM( HL, EAL );
@@ -731,7 +907,9 @@ static void STEAX_Hp(void)
 	HL += 2;
 }
 
-/* 48 9b: 0100 1000 1000 1011 xxxx xxxx */
+/**
+ * 48 9b: 0100 1000 1000 1011 xxxx xxxx
+ */
 static void STEAX_D_xx(void)
 {
 	UINT16 ea;
@@ -741,7 +919,9 @@ static void STEAX_D_xx(void)
 	WM( ea + 1, EAH );
 }
 
-/* 48 9c: 0100 1000 1000 1100 */
+/**
+ * 48 9c: 0100 1000 1000 1100
+ */
 static void STEAX_H_A(void)
 {
 	UINT16 ea = HL + A;
@@ -749,7 +929,9 @@ static void STEAX_H_A(void)
 	WM( ea + 1, EAH );
 }
 
-/* 48 9d: 0100 1000 1000 1101 */
+/**
+ * 48 9d: 0100 1000 1000 1101
+ */
 static void STEAX_H_B(void)
 {
 	UINT16 ea = HL + B;
@@ -757,7 +939,9 @@ static void STEAX_H_B(void)
 	WM( ea + 1, EAH );
 }
 
-/* 48 9e: 0100 1000 1000 1110 */
+/**
+ * 48 9e: 0100 1000 1000 1110
+ */
 static void STEAX_H_EA(void)
 {
 	UINT16 ea = HL + EA;
@@ -765,7 +949,9 @@ static void STEAX_H_EA(void)
 	WM( ea + 1, EAH );
 }
 
-/* 48 9f: 0100 1000 1000 1111 xxxx xxxx */
+/**
+ * 48 9f: 0100 1000 1000 1111 xxxx xxxx
+ */
 static void STEAX_H_xx(void)
 {
 	UINT16 ea;
@@ -775,21 +961,27 @@ static void STEAX_H_xx(void)
 	WM( ea + 1, EAH );
 }
 
-/* 48 a0: 0100 1000 1010 0000 */
+/**
+ * 48 a0: 0100 1000 1010 0000
+ */
 static void DSLR_EA(void)
 {
 	PSW = (PSW & ~CY) | (EA & CY);
 	EA >>= 1;
 }
 
-/* 48 a4: 0100 1000 1010 0100 */
+/**
+ * 48 a4: 0100 1000 1010 0100
+ */
 static void DSLL_EA(void)
 {
 	PSW = (PSW & ~CY) | ((EA >> 15) & CY);
 	EA <<= 1;
 }
 
-/* 48 a8: 0100 1000 1010 1000 */
+/**
+ * 48 a8: 0100 1000 1010 1000
+ */
 static void TABLE(void)
 {
 	UINT16 ea = PC + A + 1;
@@ -797,7 +989,9 @@ static void TABLE(void)
 	B = RM( ea + 1 );
 }
 
-/* 48 b0: 0100 1000 1011 0000 */
+/**
+ * 48 b0: 0100 1000 1011 0000
+ */
 static void DRLR_EA(void)
 {
 	UINT8 carry=PSW&CY;
@@ -805,7 +999,9 @@ static void DRLR_EA(void)
 	EA = (EA >> 1) | (carry << 15);
 }
 
-/* 48 b4: 0100 1000 1011 0100 */
+/**
+ * 48 b4: 0100 1000 1011 0100
+ */
 static void DRLL_EA(void)
 {
 	UINT8 carry=PSW&CY;
@@ -813,7 +1009,9 @@ static void DRLL_EA(void)
 	EA = (EA << 1) | carry;
 }
 
-/* 48 bb: 0100 1000 1011 1011 */
+/**
+ * 48 bb: 0100 1000 1011 1011
+ */
 static void STOP(void)
 {
 	int cycles = (upd7810_icount / 4) * 4;
@@ -822,86 +1020,114 @@ static void STOP(void)
 	PC -= 1;
 }
 
-/* 48 c0: 0100 1000 1100 0000 */
+/**
+ * 48 c0: 0100 1000 1100 0000
+ */
 static void DMOV_EA_ECNT(void)
 {
 	EA = ECNT;
 }
 
-/* 48 c1: 0100 1000 1100 0001 */
+/**
+ * 48 c1: 0100 1000 1100 0001
+ */
 static void DMOV_EA_ECPT(void)
 {
 	EA = ECPT;
 }
 
-/* 48 d2: 0100 1000 1101 0010 */
+/**
+ * 48 d2: 0100 1000 1101 0010
+ */
 static void DMOV_ETM0_EA(void)
 {
 	ETM0 = EA;
 }
 
-/* 48 d3: 0100 1000 1101 0011 */
+/**
+ * 48 d3: 0100 1000 1101 0011
+ */
 static void DMOV_ETM1_EA(void)
 {
 	ETM1 = EA;
 }
 
 /* prefix 4C */
-/* 4c c0: 0100 1100 1100 0000 */
+/**
+ * 4c c0: 0100 1100 1100 0000
+ */
 static void MOV_A_PA(void)
 {
 	A = RP( UPD7810_PORTA );
 }
 
-/* 4c c1: 0100 1100 1100 0001 */
+/**
+ * 4c c1: 0100 1100 1100 0001
+ */
 static void MOV_A_PB(void)
 {
 	A = RP( UPD7810_PORTB );
 }
 
-/* 4c c2: 0100 1100 1100 0010 */
+/**
+ * 4c c2: 0100 1100 1100 0010
+ */
 static void MOV_A_PC(void)
 {
 	A = RP( UPD7810_PORTC );
 }
 
-/* 4c c3: 0100 1100 1100 0011 */
+/**
+ * 4c c3: 0100 1100 1100 0011
+ */
 static void MOV_A_PD(void)
 {
 	A = RP( UPD7810_PORTD );
 }
 
-/* 4c c5: 0100 1100 1100 0101 */
+/**
+ * 4c c5: 0100 1100 1100 0101
+ */
 static void MOV_A_PF(void)
 {
 	A = RP( UPD7810_PORTF );
 }
 
-/* 4c c6: 0100 1100 1100 0110 */
+/**
+ * 4c c6: 0100 1100 1100 0110
+ */
 static void MOV_A_MKH(void)
 {
 	A = MKH;
 }
 
-/* 4c c7: 0100 1100 1100 0111 */
+/**
+ * 4c c7: 0100 1100 1100 0111
+ */
 static void MOV_A_MKL(void)
 {
 	A = MKL;
 }
 
-/* 4c c8: 0100 1100 1100 1000 */
+/**
+ * 4c c8: 0100 1100 1100 1000
+ */
 static void MOV_A_ANM(void)
 {
 	A = ANM;
 }
 
-/* 4c c9: 0100 1100 1100 1001 */
+/**
+ * 4c c9: 0100 1100 1100 1001
+ */
 static void MOV_A_SMH(void)
 {
 	A = SMH;
 }
 
-/* 4c cb: 0100 1100 1100 1011 */
+/**
+ * 4c cb: 0100 1100 1100 1011
+ */
 static void MOV_A_EOM(void)
 {
 	/* only bits #1 and #5 can be read */
@@ -909,359 +1135,469 @@ static void MOV_A_EOM(void)
 	A = eom;
 }
 
-/* 4c cd: 0100 1100 1100 1101 */
+/**
+ * 4c cd: 0100 1100 1100 1101
+ */
 static void MOV_A_TMM(void)
 {
 	A = TMM;
 }
 
-/* 4c ce: 0100 1100 1110 0000 (7807 only) */
+/**
+ * 4c ce: 0100 1100 1110 0000 (7807 only)
+ */
 static void MOV_A_PT(void)
 {
 	A = RP( UPD7807_PORTT );
 }
 
-/* 4c d9: 0100 1100 1101 1001 */
+/**
+ * 4c d9: 0100 1100 1101 1001
+ */
 static void MOV_A_RXB(void)
 {
 	A = RXB;
 }
 
-/* 4c e0: 0100 1100 1110 0000 */
+/**
+ * 4c e0: 0100 1100 1110 0000
+ */
 static void MOV_A_CR0(void)
 {
 	A = CR0;
 }
 
-/* 4c e1: 0100 1100 1110 0001 */
+/**
+ * 4c e1: 0100 1100 1110 0001
+ */
 static void MOV_A_CR1(void)
 {
 	A = CR1;
 }
 
-/* 4c e2: 0100 1100 1110 0010 */
+/**
+ * 4c e2: 0100 1100 1110 0010
+ */
 static void MOV_A_CR2(void)
 {
 	A = CR2;
 }
 
-/* 4c e3: 0100 1100 1110 0011 */
+/**
+ * 4c e3: 0100 1100 1110 0011
+ */
 static void MOV_A_CR3(void)
 {
 	A = CR3;
 }
 
 /* prefix 4D */
-/* 4d c0: 0100 1101 1100 0000 */
+/**
+ * 4d c0: 0100 1101 1100 0000
+ */
 static void MOV_PA_A(void)
 {
 	WP( UPD7810_PORTA, A );
 }
 
-/* 4d c1: 0100 1101 1100 0001 */
+/**
+ * 4d c1: 0100 1101 1100 0001
+ */
 static void MOV_PB_A(void)
 {
 	WP( UPD7810_PORTB, A );
 }
 
-/* 4d c2: 0100 1101 1100 0010 */
+/**
+ * 4d c2: 0100 1101 1100 0010
+ */
 static void MOV_PC_A(void)
 {
 	WP( UPD7810_PORTC, A );
 }
 
-/* 4d c3: 0100 1101 1100 0011 */
+/**
+ * 4d c3: 0100 1101 1100 0011
+ */
 static void MOV_PD_A(void)
 {
 	WP( UPD7810_PORTD, A );
 }
 
-/* 4d c5: 0100 1101 1100 0101 */
+/**
+ * 4d c5: 0100 1101 1100 0101
+ */
 static void MOV_PF_A(void)
 {
 	WP( UPD7810_PORTF, A );
 }
 
-/* 4d c6: 0100 1101 1100 0110 */
+/**
+ * 4d c6: 0100 1101 1100 0110
+ */
 static void MOV_MKH_A(void)
 {
 	MKH = A;
 }
 
-/* 4d c7: 0100 1101 1100 0111 */
+/**
+ * 4d c7: 0100 1101 1100 0111
+ */
 static void MOV_MKL_A(void)
 {
 	MKL = A;
 }
 
-/* 4d c8: 0100 1101 1100 1000 */
+/**
+ * 4d c8: 0100 1101 1100 1000
+ */
 static void MOV_ANM_A(void)
 {
 	ANM = A;
 }
 
-/* 4d c9: 0100 1101 1100 1001 */
+/**
+ * 4d c9: 0100 1101 1100 1001
+ */
 static void MOV_SMH_A(void)
 {
 	SMH = A;
 }
 
-/* 4d ca: 0100 1101 1100 1010 */
+/**
+ * 4d ca: 0100 1101 1100 1010
+ */
 static void MOV_SML_A(void)
 {
 	SML = A;
 }
 
-/* 4d cb: 0100 1101 1100 1011 */
+/**
+ * 4d cb: 0100 1101 1100 1011
+ */
 static void MOV_EOM_A(void)
 {
 	EOM = A;
 	upd7810_write_EOM();
 }
 
-/* 4d cc: 0100 1101 1100 1100 */
+/**
+ * 4d cc: 0100 1101 1100 1100
+ */
 static void MOV_ETMM_A(void)
 {
 	ETMM = A;
 }
 
-/* 4d cd: 0100 1101 1100 1101 */
+/**
+ * 4d cd: 0100 1101 1100 1101
+ */
 static void MOV_TMM_A(void)
 {
 	TMM = A;
 }
 
-/* 4d d0: 0100 1101 1101 0000 */
+/**
+ * 4d d0: 0100 1101 1101 0000
+ */
 static void MOV_MM_A(void)
 {
 	MM = A;
 }
 
-/* 4d d1: 0100 1101 1101 0001 */
+/**
+ * 4d d1: 0100 1101 1101 0001
+ */
 static void MOV_MCC_A(void)
 {
 	MCC = A;
 }
 
-/* 4d d2: 0100 1101 1101 0010 */
+/**
+ * 4d d2: 0100 1101 1101 0010
+ */
 static void MOV_MA_A(void)
 {
 	MA = A;
 }
 
-/* 4d d3: 0100 1101 1101 0011 */
+/**
+ * 4d d3: 0100 1101 1101 0011
+ */
 static void MOV_MB_A(void)
 {
 	MB = A;
 }
 
-/* 4d d4: 0100 1101 1101 0100 */
+/**
+ * 4d d4: 0100 1101 1101 0100
+ */
 static void MOV_MC_A(void)
 {
 	MC = A;
 }
 
-/* 4d d7: 0100 1101 1101 0111 */
+/**
+ * 4d d7: 0100 1101 1101 0111
+ */
 static void MOV_MF_A(void)
 {
 	MF = A;
 }
 
-/* 4d d8: 0100 1101 1101 1000 */
+/**
+ * 4d d8: 0100 1101 1101 1000
+ */
 static void MOV_TXB_A(void)
 {
 	TXB = A;
 	upd7810_write_TXB();
 }
 
-/* 4d da: 0100 1101 1101 1010 */
+/**
+ * 4d da: 0100 1101 1101 1010
+ */
 static void MOV_TM0_A(void)
 {
 	TM0 = A;
 }
 
-/* 4d db: 0100 1101 1101 1011 */
+/**
+ * 4d db: 0100 1101 1101 1011
+ */
 static void MOV_TM1_A(void)
 {
 	TM1 = A;
 }
 
-/* 4d e8: 0100 1101 1110 1000 */
+/**
+ * 4d e8: 0100 1101 1110 1000
+ */
 static void MOV_ZCM_A(void)
 {
 	ZCM = A;
 }
 
 /* prefix 60 */
-/* 60 08: 0110 0000 0000 1000 */
+/**
+ * 60 08: 0110 0000 0000 1000
+ */
 static void ANA_V_A(void)
 {
 	V &= A;
 	SET_Z(V);
 }
 
-/* 60 09: 0110 0000 0000 1001 */
+/**
+ * 60 09: 0110 0000 0000 1001
+ */
 static void ANA_A_A(void)
 {
 	A &= A;
 	SET_Z(A);
 }
 
-/* 60 0a: 0110 0000 0000 1010 */
+/**
+ * 60 0a: 0110 0000 0000 1010
+ */
 static void ANA_B_A(void)
 {
 	B &= A;
 	SET_Z(B);
 }
 
-/* 60 0b: 0110 0000 0000 1011 */
+/**
+ * 60 0b: 0110 0000 0000 1011
+ */
 static void ANA_C_A(void)
 {
 	C &= A;
 	SET_Z(C);
 }
 
-/* 60 0c: 0110 0000 0000 1100 */
+/**
+ * 60 0c: 0110 0000 0000 1100
+ */
 static void ANA_D_A(void)
 {
 	D &= A;
 	SET_Z(D);
 }
 
-/* 60 0d: 0110 0000 0000 1101 */
+/**
+ * 60 0d: 0110 0000 0000 1101
+ */
 static void ANA_E_A(void)
 {
 	E &= A;
 	SET_Z(E);
 }
 
-/* 60 0e: 0110 0000 0000 1110 */
+/**
+ * 60 0e: 0110 0000 0000 1110
+ */
 static void ANA_H_A(void)
 {
 	H &= A;
 	SET_Z(H);
 }
 
-/* 60 0f: 0110 0000 0000 1111 */
+/**
+ * 60 0f: 0110 0000 0000 1111
+ */
 static void ANA_L_A(void)
 {
 	L &= A;
 	SET_Z(L);
 }
 
-/* 60 10: 0110 0000 0001 0000 */
+/**
+ * 60 10: 0110 0000 0001 0000
+ */
 static void XRA_V_A(void)
 {
 	V ^= A;
 	SET_Z(V);
 }
 
-/* 60 11: 0110 0000 0001 0001 */
+/**
+ * 60 11: 0110 0000 0001 0001
+ */
 static void XRA_A_A(void)
 {
 	A ^= A;
 	SET_Z(A);
 }
 
-/* 60 12: 0110 0000 0001 0010 */
+/**
+ * 60 12: 0110 0000 0001 0010
+ */
 static void XRA_B_A(void)
 {
 	B ^= A;
 	SET_Z(B);
 }
 
-/* 60 13: 0110 0000 0001 0011 */
+/**
+ * 60 13: 0110 0000 0001 0011
+ */
 static void XRA_C_A(void)
 {
 	C ^= A;
 	SET_Z(C);
 }
 
-/* 60 14: 0110 0000 0001 0100 */
+/**
+ * 60 14: 0110 0000 0001 0100
+ */
 static void XRA_D_A(void)
 {
 	D ^= A;
 	SET_Z(D);
 }
 
-/* 60 15: 0110 0000 0001 0101 */
+/**
+ * 60 15: 0110 0000 0001 0101
+ */
 static void XRA_E_A(void)
 {
 	E ^= A;
 	SET_Z(E);
 }
 
-/* 60 16: 0110 0000 0001 0110 */
+/**
+ * 60 16: 0110 0000 0001 0110
+ */
 static void XRA_H_A(void)
 {
 	H ^= A;
 	SET_Z(H);
 }
 
-/* 60 17: 0110 0000 0001 0111 */
+/**
+ * 60 17: 0110 0000 0001 0111
+ */
 static void XRA_L_A(void)
 {
 	L ^= A;
 	SET_Z(L);
 }
 
-/* 60 18: 0110 0000 0001 1000 */
+/**
+ * 60 18: 0110 0000 0001 1000
+ */
 static void ORA_V_A(void)
 {
 	V |= A;
 	SET_Z(V);
 }
 
-/* 60 19: 0110 0000 0001 1001 */
+/**
+ * 60 19: 0110 0000 0001 1001
+ */
 static void ORA_A_A(void)
 {
 	A |= A;
 	SET_Z(A);
 }
 
-/* 60 1a: 0110 0000 0001 1010 */
+/**
+ * 60 1a: 0110 0000 0001 1010
+ */
 static void ORA_B_A(void)
 {
 	B |= A;
 	SET_Z(B);
 }
 
-/* 60 1b: 0110 0000 0001 1011 */
+/**
+ * 60 1b: 0110 0000 0001 1011
+ */
 static void ORA_C_A(void)
 {
 	C |= A;
 	SET_Z(C);
 }
 
-/* 60 1c: 0110 0000 0001 1100 */
+/**
+ * 60 1c: 0110 0000 0001 1100
+ */
 static void ORA_D_A(void)
 {
 	D |= A;
 	SET_Z(D);
 }
 
-/* 60 1d: 0110 0000 0001 1101 */
+/**
+ * 60 1d: 0110 0000 0001 1101
+ */
 static void ORA_E_A(void)
 {
 	E |= A;
 	SET_Z(E);
 }
 
-/* 60 1e: 0110 0000 0001 1110 */
+/**
+ * 60 1e: 0110 0000 0001 1110
+ */
 static void ORA_H_A(void)
 {
 	H |= A;
 	SET_Z(H);
 }
 
-/* 60 1f: 0110 0000 0001 1111 */
+/**
+ * 60 1f: 0110 0000 0001 1111
+ */
 static void ORA_L_A(void)
 {
 	L |= A;
 	SET_Z(L);
 }
 
-/* 60 20: 0110 0000 0010 0000 */
+/**
+ * 60 20: 0110 0000 0010 0000
+ */
 static void ADDNC_V_A(void)
 {
 	UINT8 tmp = V + A;
@@ -1270,7 +1606,9 @@ static void ADDNC_V_A(void)
 	SKIP_NC;
 }
 
-/* 60 21: 0110 0000 0010 0001 */
+/**
+ * 60 21: 0110 0000 0010 0001
+ */
 static void ADDNC_A_A(void)
 {
 	UINT8 tmp = A + A;
@@ -1279,7 +1617,9 @@ static void ADDNC_A_A(void)
 	SKIP_NC;
 }
 
-/* 60 22: 0110 0000 0010 0010 */
+/**
+ * 60 22: 0110 0000 0010 0010
+ */
 static void ADDNC_B_A(void)
 {
 	UINT8 tmp = B + A;
@@ -1288,7 +1628,9 @@ static void ADDNC_B_A(void)
 	SKIP_NC;
 }
 
-/* 60 23: 0110 0000 0010 0011 */
+/**
+ * 60 23: 0110 0000 0010 0011
+ */
 static void ADDNC_C_A(void)
 {
 	UINT8 tmp = C + A;
@@ -1297,7 +1639,9 @@ static void ADDNC_C_A(void)
 	SKIP_NC;
 }
 
-/* 60 24: 0110 0000 0010 0100 */
+/**
+ * 60 24: 0110 0000 0010 0100
+ */
 static void ADDNC_D_A(void)
 {
 	UINT8 tmp = D + A;
@@ -1306,7 +1650,9 @@ static void ADDNC_D_A(void)
 	SKIP_NC;
 }
 
-/* 60 25: 0110 0000 0010 0101 */
+/**
+ * 60 25: 0110 0000 0010 0101
+ */
 static void ADDNC_E_A(void)
 {
 	UINT8 tmp = E + A;
@@ -1315,7 +1661,9 @@ static void ADDNC_E_A(void)
 	SKIP_NC;
 }
 
-/* 60 26: 0110 0000 0010 0110 */
+/**
+ * 60 26: 0110 0000 0010 0110
+ */
 static void ADDNC_H_A(void)
 {
 	UINT8 tmp = H + A;
@@ -1324,7 +1672,9 @@ static void ADDNC_H_A(void)
 	SKIP_NC;
 }
 
-/* 60 27: 0110 0000 0010 0111 */
+/**
+ * 60 27: 0110 0000 0010 0111
+ */
 static void ADDNC_L_A(void)
 {
 	UINT8 tmp = L + A;
@@ -1333,7 +1683,9 @@ static void ADDNC_L_A(void)
 	SKIP_NC;
 }
 
-/* 60 28: 0110 0000 0010 1000 */
+/**
+ * 60 28: 0110 0000 0010 1000
+ */
 static void GTA_V_A(void)
 {
 	UINT16 tmp = V - A - 1;
@@ -1341,7 +1693,9 @@ static void GTA_V_A(void)
 	SKIP_NC;
 }
 
-/* 60 29: 0110 0000 0010 1001 */
+/**
+ * 60 29: 0110 0000 0010 1001
+ */
 static void GTA_A_A(void)
 {
 	UINT16 tmp = A - A - 1;
@@ -1349,7 +1703,9 @@ static void GTA_A_A(void)
 	SKIP_NC;
 }
 
-/* 60 2a: 0110 0000 0010 1010 */
+/**
+ * 60 2a: 0110 0000 0010 1010
+ */
 static void GTA_B_A(void)
 {
 	UINT16 tmp = B - A - 1;
@@ -1357,7 +1713,9 @@ static void GTA_B_A(void)
 	SKIP_NC;
 }
 
-/* 60 2b: 0110 0000 0010 1011 */
+/**
+ * 60 2b: 0110 0000 0010 1011
+ */
 static void GTA_C_A(void)
 {
 	UINT16 tmp = C - A - 1;
@@ -1365,7 +1723,9 @@ static void GTA_C_A(void)
 	SKIP_NC;
 }
 
-/* 60 2c: 0110 0000 0010 1100 */
+/**
+ * 60 2c: 0110 0000 0010 1100
+ */
 static void GTA_D_A(void)
 {
 	UINT16 tmp = D - A - 1;
@@ -1373,7 +1733,9 @@ static void GTA_D_A(void)
 	SKIP_NC;
 }
 
-/* 60 2d: 0110 0000 0010 1101 */
+/**
+ * 60 2d: 0110 0000 0010 1101
+ */
 static void GTA_E_A(void)
 {
 	UINT16 tmp = E - A - 1;
@@ -1381,7 +1743,9 @@ static void GTA_E_A(void)
 	SKIP_NC;
 }
 
-/* 60 2e: 0110 0000 0010 1110 */
+/**
+ * 60 2e: 0110 0000 0010 1110
+ */
 static void GTA_H_A(void)
 {
 	UINT16 tmp = H - A - 1;
@@ -1389,7 +1753,9 @@ static void GTA_H_A(void)
 	SKIP_NC;
 }
 
-/* 60 2f: 0110 0000 0010 1111 */
+/**
+ * 60 2f: 0110 0000 0010 1111
+ */
 static void GTA_L_A(void)
 {
 	UINT16 tmp = L - A - 1;
@@ -1397,7 +1763,9 @@ static void GTA_L_A(void)
 	SKIP_NC;
 }
 
-/* 60 30: 0110 0000 0011 0000 */
+/**
+ * 60 30: 0110 0000 0011 0000
+ */
 static void SUBNB_V_A(void)
 {
 	UINT8 tmp = V - A;
@@ -1406,7 +1774,9 @@ static void SUBNB_V_A(void)
 	SKIP_NC;
 }
 
-/* 60 31: 0110 0000 0011 0001 */
+/**
+ * 60 31: 0110 0000 0011 0001
+ */
 static void SUBNB_A_A(void)
 {
 	UINT8 tmp = A - A;
@@ -1415,7 +1785,9 @@ static void SUBNB_A_A(void)
 	SKIP_NC;
 }
 
-/* 60 32: 0110 0000 0011 0010 */
+/**
+ * 60 32: 0110 0000 0011 0010
+ */
 static void SUBNB_B_A(void)
 {
 	UINT8 tmp = B - A;
@@ -1424,7 +1796,9 @@ static void SUBNB_B_A(void)
 	SKIP_NC;
 }
 
-/* 60 33: 0110 0000 0011 0011 */
+/**
+ * 60 33: 0110 0000 0011 0011
+ */
 static void SUBNB_C_A(void)
 {
 	UINT8 tmp = C - A;
@@ -1433,7 +1807,9 @@ static void SUBNB_C_A(void)
 	SKIP_NC;
 }
 
-/* 60 34: 0110 0000 0011 0100 */
+/**
+ * 60 34: 0110 0000 0011 0100
+ */
 static void SUBNB_D_A(void)
 {
 	UINT8 tmp = D - A;
@@ -1442,7 +1818,9 @@ static void SUBNB_D_A(void)
 	SKIP_NC;
 }
 
-/* 60 35: 0110 0000 0011 0101 */
+/**
+ * 60 35: 0110 0000 0011 0101
+ */
 static void SUBNB_E_A(void)
 {
 	UINT8 tmp = E - A;
@@ -1451,7 +1829,9 @@ static void SUBNB_E_A(void)
 	SKIP_NC;
 }
 
-/* 60 36: 0110 0000 0011 0110 */
+/**
+ * 60 36: 0110 0000 0011 0110
+ */
 static void SUBNB_H_A(void)
 {
 	UINT8 tmp = H - A;
@@ -1460,7 +1840,9 @@ static void SUBNB_H_A(void)
 	SKIP_NC;
 }
 
-/* 60 37: 0110 0000 0011 0111 */
+/**
+ * 60 37: 0110 0000 0011 0111
+ */
 static void SUBNB_L_A(void)
 {
 	UINT8 tmp = L - A;
@@ -1469,7 +1851,9 @@ static void SUBNB_L_A(void)
 	SKIP_NC;
 }
 
-/* 60 38: 0110 0000 0011 1000 */
+/**
+ * 60 38: 0110 0000 0011 1000
+ */
 static void LTA_V_A(void)
 {
 	UINT8 tmp = V - A;
@@ -1477,7 +1861,9 @@ static void LTA_V_A(void)
 	SKIP_CY;
 }
 
-/* 60 39: 0110 0000 0011 1001 */
+/**
+ * 60 39: 0110 0000 0011 1001
+ */
 static void LTA_A_A(void)
 {
 	UINT8 tmp = A - A;
@@ -1485,7 +1871,9 @@ static void LTA_A_A(void)
 	SKIP_CY;
 }
 
-/* 60 3a: 0110 0000 0011 1010 */
+/**
+ * 60 3a: 0110 0000 0011 1010
+ */
 static void LTA_B_A(void)
 {
 	UINT8 tmp = B - A;
@@ -1493,7 +1881,9 @@ static void LTA_B_A(void)
 	SKIP_CY;
 }
 
-/* 60 3b: 0110 0000 0011 1011 */
+/**
+ * 60 3b: 0110 0000 0011 1011
+ */
 static void LTA_C_A(void)
 {
 	UINT8 tmp = C - A;
@@ -1501,7 +1891,9 @@ static void LTA_C_A(void)
 	SKIP_CY;
 }
 
-/* 60 3c: 0110 0000 0011 1100 */
+/**
+ * 60 3c: 0110 0000 0011 1100
+ */
 static void LTA_D_A(void)
 {
 	UINT8 tmp = D - A;
@@ -1509,7 +1901,9 @@ static void LTA_D_A(void)
 	SKIP_CY;
 }
 
-/* 60 3d: 0110 0000 0011 1101 */
+/**
+ * 60 3d: 0110 0000 0011 1101
+ */
 static void LTA_E_A(void)
 {
 	UINT8 tmp = E - A;
@@ -1517,7 +1911,9 @@ static void LTA_E_A(void)
 	SKIP_CY;
 }
 
-/* 60 3e: 0110 0000 0011 1110 */
+/**
+ * 60 3e: 0110 0000 0011 1110
+ */
 static void LTA_H_A(void)
 {
 	UINT8 tmp = H - A;
@@ -1525,7 +1921,9 @@ static void LTA_H_A(void)
 	SKIP_CY;
 }
 
-/* 60 3f: 0110 0000 0011 1111 */
+/**
+ * 60 3f: 0110 0000 0011 1111
+ */
 static void LTA_L_A(void)
 {
 	UINT8 tmp = L - A;
@@ -1533,7 +1931,9 @@ static void LTA_L_A(void)
 	SKIP_CY;
 }
 
-/* 60 40: 0110 0000 0100 0000 */
+/**
+ * 60 40: 0110 0000 0100 0000
+ */
 static void ADD_V_A(void)
 {
 	UINT8 tmp = V + A;
@@ -1541,7 +1941,9 @@ static void ADD_V_A(void)
 	V = tmp;
 }
 
-/* 60 41: 0110 0000 0100 0001 */
+/**
+ * 60 41: 0110 0000 0100 0001
+ */
 static void ADD_A_A(void)
 {
 	UINT8 tmp = A + A;
@@ -1549,7 +1951,9 @@ static void ADD_A_A(void)
 	A = tmp;
 }
 
-/* 60 42: 0110 0000 0100 0010 */
+/**
+ * 60 42: 0110 0000 0100 0010
+ */
 static void ADD_B_A(void)
 {
 	UINT8 tmp = B + A;
@@ -1557,7 +1961,9 @@ static void ADD_B_A(void)
 	B = tmp;
 }
 
-/* 60 43: 0110 0000 0100 0011 */
+/**
+ * 60 43: 0110 0000 0100 0011
+ */
 static void ADD_C_A(void)
 {
 	UINT8 tmp = C + A;
@@ -1565,7 +1971,9 @@ static void ADD_C_A(void)
 	C = tmp;
 }
 
-/* 60 44: 0110 0000 0100 0100 */
+/**
+ * 60 44: 0110 0000 0100 0100
+ */
 static void ADD_D_A(void)
 {
 	UINT8 tmp = D + A;
@@ -1573,7 +1981,9 @@ static void ADD_D_A(void)
 	D = tmp;
 }
 
-/* 60 45: 0110 0000 0100 0101 */
+/**
+ * 60 45: 0110 0000 0100 0101
+ */
 static void ADD_E_A(void)
 {
 	UINT8 tmp = E + A;
@@ -1581,7 +1991,9 @@ static void ADD_E_A(void)
 	E = tmp;
 }
 
-/* 60 46: 0110 0000 0100 0110 */
+/**
+ * 60 46: 0110 0000 0100 0110
+ */
 static void ADD_H_A(void)
 {
 	UINT8 tmp = H + A;
@@ -1589,7 +2001,9 @@ static void ADD_H_A(void)
 	H = tmp;
 }
 
-/* 60 47: 0110 0000 0100 0111 */
+/**
+ * 60 47: 0110 0000 0100 0111
+ */
 static void ADD_L_A(void)
 {
 	UINT8 tmp = L + A;
@@ -1597,7 +2011,9 @@ static void ADD_L_A(void)
 	L = tmp;
 }
 
-/* 60 50: 0110 0000 0101 0000 */
+/**
+ * 60 50: 0110 0000 0101 0000
+ */
 static void ADC_V_A(void)
 {
 	UINT8 tmp = V + A + (PSW & CY);
@@ -1605,7 +2021,9 @@ static void ADC_V_A(void)
 	V = tmp;
 }
 
-/* 60 51: 0110 0000 0101 0001 */
+/**
+ * 60 51: 0110 0000 0101 0001
+ */
 static void ADC_A_A(void)
 {
 	UINT8 tmp = A + A + (PSW & CY);
@@ -1613,7 +2031,9 @@ static void ADC_A_A(void)
 	A = tmp;
 }
 
-/* 60 52: 0110 0000 0101 0010 */
+/**
+ * 60 52: 0110 0000 0101 0010
+ */
 static void ADC_B_A(void)
 {
 	UINT8 tmp = B + A + (PSW & CY);
@@ -1621,7 +2041,9 @@ static void ADC_B_A(void)
 	B = tmp;
 }
 
-/* 60 53: 0110 0000 0101 0011 */
+/**
+ * 60 53: 0110 0000 0101 0011
+ */
 static void ADC_C_A(void)
 {
 	UINT8 tmp = C + A + (PSW & CY);
@@ -1629,7 +2051,9 @@ static void ADC_C_A(void)
 	C = tmp;
 }
 
-/* 60 54: 0110 0000 0101 0100 */
+/**
+ * 60 54: 0110 0000 0101 0100
+ */
 static void ADC_D_A(void)
 {
 	UINT8 tmp = D + A + (PSW & CY);
@@ -1637,7 +2061,9 @@ static void ADC_D_A(void)
 	D = tmp;
 }
 
-/* 60 55: 0110 0000 0101 0101 */
+/**
+ * 60 55: 0110 0000 0101 0101
+ */
 static void ADC_E_A(void)
 {
 	UINT8 tmp = E + A + (PSW & CY);
@@ -1645,7 +2071,9 @@ static void ADC_E_A(void)
 	E = tmp;
 }
 
-/* 60 56: 0110 0000 0101 0110 */
+/**
+ * 60 56: 0110 0000 0101 0110
+ */
 static void ADC_H_A(void)
 {
 	UINT8 tmp = H + A + (PSW & CY);
@@ -1653,7 +2081,9 @@ static void ADC_H_A(void)
 	H = tmp;
 }
 
-/* 60 57: 0110 0000 0101 0111 */
+/**
+ * 60 57: 0110 0000 0101 0111
+ */
 static void ADC_L_A(void)
 {
 	UINT8 tmp = L + A + (PSW & CY);
@@ -1661,7 +2091,9 @@ static void ADC_L_A(void)
 	L = tmp;
 }
 
-/* 60 60: 0110 0000 0110 0000 */
+/**
+ * 60 60: 0110 0000 0110 0000
+ */
 static void SUB_V_A(void)
 {
 	UINT8 tmp = V - A;
@@ -1669,7 +2101,9 @@ static void SUB_V_A(void)
 	V = tmp;
 }
 
-/* 60 61: 0110 0000 0110 0001 */
+/**
+ * 60 61: 0110 0000 0110 0001
+ */
 static void SUB_A_A(void)
 {
 	UINT8 tmp = A - A;
@@ -1677,7 +2111,9 @@ static void SUB_A_A(void)
 	A = tmp;
 }
 
-/* 60 62: 0110 0000 0110 0010 */
+/**
+ * 60 62: 0110 0000 0110 0010
+ */
 static void SUB_B_A(void)
 {
 	UINT8 tmp = B - A;
@@ -1685,7 +2121,9 @@ static void SUB_B_A(void)
 	B = tmp;
 }
 
-/* 60 63: 0110 0000 0110 0011 */
+/**
+ * 60 63: 0110 0000 0110 0011
+ */
 static void SUB_C_A(void)
 {
 	UINT8 tmp = C - A;
@@ -1693,7 +2131,9 @@ static void SUB_C_A(void)
 	C = tmp;
 }
 
-/* 60 64: 0110 0000 0110 0100 */
+/**
+ * 60 64: 0110 0000 0110 0100
+ */
 static void SUB_D_A(void)
 {
 	UINT8 tmp = D - A;
@@ -1701,7 +2141,9 @@ static void SUB_D_A(void)
 	D = tmp;
 }
 
-/* 60 65: 0110 0000 0110 0101 */
+/**
+ * 60 65: 0110 0000 0110 0101
+ */
 static void SUB_E_A(void)
 {
 	UINT8 tmp = E - A;
@@ -1709,7 +2151,9 @@ static void SUB_E_A(void)
 	E = tmp;
 }
 
-/* 60 66: 0110 0000 0110 0110 */
+/**
+ * 60 66: 0110 0000 0110 0110
+ */
 static void SUB_H_A(void)
 {
 	UINT8 tmp = H - A;
@@ -1717,7 +2161,9 @@ static void SUB_H_A(void)
 	H = tmp;
 }
 
-/* 60 67: 0110 0000 0110 0111 */
+/**
+ * 60 67: 0110 0000 0110 0111
+ */
 static void SUB_L_A(void)
 {
 	UINT8 tmp = L - A;
@@ -1725,7 +2171,9 @@ static void SUB_L_A(void)
 	L = tmp;
 }
 
-/* 60 68: 0110 0000 0110 1000 */
+/**
+ * 60 68: 0110 0000 0110 1000
+ */
 static void NEA_V_A(void)
 {
 	UINT8 tmp = V - A;
@@ -1733,7 +2181,9 @@ static void NEA_V_A(void)
 	SKIP_NZ;
 }
 
-/* 60 69: 0110 0000 0110 1001 */
+/**
+ * 60 69: 0110 0000 0110 1001
+ */
 static void NEA_A_A(void)
 {
 	UINT8 tmp = A - A;
@@ -1741,7 +2191,9 @@ static void NEA_A_A(void)
 	SKIP_NZ;
 }
 
-/* 60 6a: 0110 0000 0110 1010 */
+/**
+ * 60 6a: 0110 0000 0110 1010
+ */
 static void NEA_B_A(void)
 {
 	UINT8 tmp = B - A;
@@ -1749,7 +2201,9 @@ static void NEA_B_A(void)
 	SKIP_NZ;
 }
 
-/* 60 6b: 0110 0000 0110 1011 */
+/**
+ * 60 6b: 0110 0000 0110 1011
+ */
 static void NEA_C_A(void)
 {
 	UINT8 tmp = C - A;
@@ -1757,7 +2211,9 @@ static void NEA_C_A(void)
 	SKIP_NZ;
 }
 
-/* 60 6c: 0110 0000 0110 1100 */
+/**
+ * 60 6c: 0110 0000 0110 1100
+ */
 static void NEA_D_A(void)
 {
 	UINT8 tmp = D - A;
@@ -1765,7 +2221,9 @@ static void NEA_D_A(void)
 	SKIP_NZ;
 }
 
-/* 60 6d: 0110 0000 0110 1101 */
+/**
+ * 60 6d: 0110 0000 0110 1101
+ */
 static void NEA_E_A(void)
 {
 	UINT8 tmp = E - A;
@@ -1773,7 +2231,9 @@ static void NEA_E_A(void)
 	SKIP_NZ;
 }
 
-/* 60 6e: 0110 0000 0110 1110 */
+/**
+ * 60 6e: 0110 0000 0110 1110
+ */
 static void NEA_H_A(void)
 {
 	UINT8 tmp = H - A;
@@ -1781,7 +2241,9 @@ static void NEA_H_A(void)
 	SKIP_NZ;
 }
 
-/* 60 6f: 0110 0000 0110 1111 */
+/**
+ * 60 6f: 0110 0000 0110 1111
+ */
 static void NEA_L_A(void)
 {
 	UINT8 tmp = L - A;
@@ -1789,7 +2251,9 @@ static void NEA_L_A(void)
 	SKIP_NZ;
 }
 
-/* 60 70: 0110 0000 0111 0000 */
+/**
+ * 60 70: 0110 0000 0111 0000
+ */
 static void SBB_V_A(void)
 {
 	UINT8 tmp = V - A - (PSW & CY);
@@ -1797,7 +2261,9 @@ static void SBB_V_A(void)
 	V = tmp;
 }
 
-/* 60 71: 0110 0000 0111 0001 */
+/**
+ * 60 71: 0110 0000 0111 0001
+ */
 static void SBB_A_A(void)
 {
 	UINT8 tmp = A - A - (PSW & CY);
@@ -1805,7 +2271,9 @@ static void SBB_A_A(void)
 	A = tmp;
 }
 
-/* 60 72: 0110 0000 0111 0010 */
+/**
+ * 60 72: 0110 0000 0111 0010
+ */
 static void SBB_B_A(void)
 {
 	UINT8 tmp = B - A - (PSW & CY);
@@ -1813,7 +2281,9 @@ static void SBB_B_A(void)
 	B = tmp;
 }
 
-/* 60 73: 0110 0000 0111 0011 */
+/**
+ * 60 73: 0110 0000 0111 0011
+ */
 static void SBB_C_A(void)
 {
 	UINT8 tmp = C - A - (PSW & CY);
@@ -1821,7 +2291,9 @@ static void SBB_C_A(void)
 	C = tmp;
 }
 
-/* 60 74: 0110 0000 0111 0100 */
+/**
+ * 60 74: 0110 0000 0111 0100
+ */
 static void SBB_D_A(void)
 {
 	UINT8 tmp = D - A - (PSW & CY);
@@ -1829,7 +2301,9 @@ static void SBB_D_A(void)
 	D = tmp;
 }
 
-/* 60 75: 0110 0000 0111 0101 */
+/**
+ * 60 75: 0110 0000 0111 0101
+ */
 static void SBB_E_A(void)
 {
 	UINT8 tmp = E - A - (PSW & CY);
@@ -1837,7 +2311,9 @@ static void SBB_E_A(void)
 	E = tmp;
 }
 
-/* 60 76: 0110 0000 0111 0110 */
+/**
+ * 60 76: 0110 0000 0111 0110
+ */
 static void SBB_H_A(void)
 {
 	UINT8 tmp = H - A - (PSW & CY);
@@ -1845,7 +2321,9 @@ static void SBB_H_A(void)
 	H = tmp;
 }
 
-/* 60 77: 0110 0000 0111 0111 */
+/**
+ * 60 77: 0110 0000 0111 0111
+ */
 static void SBB_L_A(void)
 {
 	UINT8 tmp = L - A - (PSW & CY);
@@ -1853,7 +2331,9 @@ static void SBB_L_A(void)
 	L = tmp;
 }
 
-/* 60 78: 0110 0000 0111 1000 */
+/**
+ * 60 78: 0110 0000 0111 1000
+ */
 static void EQA_V_A(void)
 {
 	UINT8 tmp = V - A;
@@ -1861,7 +2341,9 @@ static void EQA_V_A(void)
 	SKIP_Z;
 }
 
-/* 60 79: 0110 0000 0111 1001 */
+/**
+ * 60 79: 0110 0000 0111 1001
+ */
 static void EQA_A_A(void)
 {
 	UINT8 tmp = A - A;
@@ -1869,7 +2351,9 @@ static void EQA_A_A(void)
 	SKIP_Z;
 }
 
-/* 60 7a: 0110 0000 0111 1010 */
+/**
+ * 60 7a: 0110 0000 0111 1010
+ */
 static void EQA_B_A(void)
 {
 	UINT8 tmp = B - A;
@@ -1877,7 +2361,9 @@ static void EQA_B_A(void)
 	SKIP_Z;
 }
 
-/* 60 7b: 0110 0000 0111 1011 */
+/**
+ * 60 7b: 0110 0000 0111 1011
+ */
 static void EQA_C_A(void)
 {
 	UINT8 tmp = C - A;
@@ -1885,7 +2371,9 @@ static void EQA_C_A(void)
 	SKIP_Z;
 }
 
-/* 60 7c: 0110 0000 0111 1100 */
+/**
+ * 60 7c: 0110 0000 0111 1100
+ */
 static void EQA_D_A(void)
 {
 	UINT8 tmp = D - A;
@@ -1893,7 +2381,9 @@ static void EQA_D_A(void)
 	SKIP_Z;
 }
 
-/* 60 7d: 0110 0000 0111 1101 */
+/**
+ * 60 7d: 0110 0000 0111 1101
+ */
 static void EQA_E_A(void)
 {
 	UINT8 tmp = E - A;
@@ -1901,7 +2391,9 @@ static void EQA_E_A(void)
 	SKIP_Z;
 }
 
-/* 60 7e: 0110 0000 0111 1110 */
+/**
+ * 60 7e: 0110 0000 0111 1110
+ */
 static void EQA_H_A(void)
 {
 	UINT8 tmp = H - A;
@@ -1909,7 +2401,9 @@ static void EQA_H_A(void)
 	SKIP_Z;
 }
 
-/* 60 7f: 0110 0000 0111 1111 */
+/**
+ * 60 7f: 0110 0000 0111 1111
+ */
 static void EQA_L_A(void)
 {
 	UINT8 tmp = L - A;
@@ -1917,7 +2411,9 @@ static void EQA_L_A(void)
 	SKIP_Z;
 }
 
-/* 60 88: 0110 0000 1000 1000 */
+/**
+ * 60 88: 0110 0000 1000 1000
+ */
 static void ANA_A_V(void)
 {
 	A &= V;
@@ -1927,49 +2423,63 @@ static void ANA_A_V(void)
 /* 60 89: 0110 0000 1000 1001 */
 /* ANA_A_A already defined */
 
-/* 60 8a: 0110 0000 1000 1010 */
+/**
+ * 60 8a: 0110 0000 1000 1010
+ */
 static void ANA_A_B(void)
 {
 	A &= B;
 	SET_Z(A);
 }
 
-/* 60 8b: 0110 0000 1000 1011 */
+/**
+ * 60 8b: 0110 0000 1000 1011
+ */
 static void ANA_A_C(void)
 {
 	A &= C;
 	SET_Z(A);
 }
 
-/* 60 8c: 0110 0000 1000 1100 */
+/**
+ * 60 8c: 0110 0000 1000 1100
+ */
 static void ANA_A_D(void)
 {
 	A &= D;
 	SET_Z(A);
 }
 
-/* 60 8d: 0110 0000 1000 1101 */
+/**
+ * 60 8d: 0110 0000 1000 1101
+ */
 static void ANA_A_E(void)
 {
 	A &= E;
 	SET_Z(A);
 }
 
-/* 60 8e: 0110 0000 1000 1110 */
+/**
+ * 60 8e: 0110 0000 1000 1110
+ */
 static void ANA_A_H(void)
 {
 	A &= H;
 	SET_Z(A);
 }
 
-/* 60 8f: 0110 0000 1000 1111 */
+/**
+ * 60 8f: 0110 0000 1000 1111
+ */
 static void ANA_A_L(void)
 {
 	A &= L;
 	SET_Z(A);
 }
 
-/* 60 90: 0110 0000 1001 0000 */
+/**
+ * 60 90: 0110 0000 1001 0000
+ */
 static void XRA_A_V(void)
 {
 	A ^= V;
@@ -1979,49 +2489,63 @@ static void XRA_A_V(void)
 /* 60 91: 0110 0000 1001 0001 */
 /* XRA_A_A already defined */
 
-/* 60 92: 0110 0000 1001 0010 */
+/**
+ * 60 92: 0110 0000 1001 0010
+ */
 static void XRA_A_B(void)
 {
 	A ^= B;
 	SET_Z(A);
 }
 
-/* 60 93: 0110 0000 1001 0011 */
+/**
+ * 60 93: 0110 0000 1001 0011
+ */
 static void XRA_A_C(void)
 {
 	A ^= C;
 	SET_Z(A);
 }
 
-/* 60 94: 0110 0000 1001 0100 */
+/**
+ * 60 94: 0110 0000 1001 0100
+ */
 static void XRA_A_D(void)
 {
 	A ^= D;
 	SET_Z(A);
 }
 
-/* 60 95: 0110 0000 1001 0101 */
+/**
+ * 60 95: 0110 0000 1001 0101
+ */
 static void XRA_A_E(void)
 {
 	A ^= E;
 	SET_Z(A);
 }
 
-/* 60 96: 0110 0000 1001 0110 */
+/**
+ * 60 96: 0110 0000 1001 0110
+ */
 static void XRA_A_H(void)
 {
 	A ^= H;
 	SET_Z(A);
 }
 
-/* 60 97: 0110 0000 1001 0111 */
+/**
+ * 60 97: 0110 0000 1001 0111
+ */
 static void XRA_A_L(void)
 {
 	A ^= L;
 	SET_Z(A);
 }
 
-/* 60 98: 0110 0000 1001 1000 */
+/**
+ * 60 98: 0110 0000 1001 1000
+ */
 static void ORA_A_V(void)
 {
 	A |= V;
@@ -2031,49 +2555,63 @@ static void ORA_A_V(void)
 /* 60 99: 0110 0000 1001 1001 */
 /* ORA_A_A already defined */
 
-/* 60 9a: 0110 0000 1001 1010 */
+/**
+ * 60 9a: 0110 0000 1001 1010
+ */
 static void ORA_A_B(void)
 {
 	A |= B;
 	SET_Z(A);
 }
 
-/* 60 9b: 0110 0000 1001 1011 */
+/**
+ * 60 9b: 0110 0000 1001 1011
+ */
 static void ORA_A_C(void)
 {
 	A |= C;
 	SET_Z(A);
 }
 
-/* 60 9c: 0110 0000 1001 1100 */
+/**
+ * 60 9c: 0110 0000 1001 1100
+ */
 static void ORA_A_D(void)
 {
 	A |= D;
 	SET_Z(A);
 }
 
-/* 60 9d: 0110 0000 1001 1101 */
+/**
+ * 60 9d: 0110 0000 1001 1101
+ */
 static void ORA_A_E(void)
 {
 	A |= E;
 	SET_Z(A);
 }
 
-/* 60 9e: 0110 0000 1001 1110 */
+/**
+ * 60 9e: 0110 0000 1001 1110
+ */
 static void ORA_A_H(void)
 {
 	A |= H;
 	SET_Z(A);
 }
 
-/* 60 9f: 0110 0000 1001 1111 */
+/**
+ * 60 9f: 0110 0000 1001 1111
+ */
 static void ORA_A_L(void)
 {
 	A |= L;
 	SET_Z(A);
 }
 
-/* 60 a0: 0110 0000 1010 0000 */
+/**
+ * 60 a0: 0110 0000 1010 0000
+ */
 static void ADDNC_A_V(void)
 {
 	UINT8 tmp = A + V;
@@ -2085,7 +2623,9 @@ static void ADDNC_A_V(void)
 /* 60 a1: 0110 0000 1010 0001 */
 /* ADDNC_A_A already defined */
 
-/* 60 a2: 0110 0000 1010 0010 */
+/**
+ * 60 a2: 0110 0000 1010 0010
+ */
 static void ADDNC_A_B(void)
 {
 	UINT8 tmp = A + B;
@@ -2094,7 +2634,9 @@ static void ADDNC_A_B(void)
 	SKIP_NC;
 }
 
-/* 60 a3: 0110 0000 1010 0011 */
+/**
+ * 60 a3: 0110 0000 1010 0011
+ */
 static void ADDNC_A_C(void)
 {
 	UINT8 tmp = A + C;
@@ -2103,7 +2645,9 @@ static void ADDNC_A_C(void)
 	SKIP_NC;
 }
 
-/* 60 a4: 0110 0000 1010 0100 */
+/**
+ * 60 a4: 0110 0000 1010 0100
+ */
 static void ADDNC_A_D(void)
 {
 	UINT8 tmp = A + D;
@@ -2112,7 +2656,9 @@ static void ADDNC_A_D(void)
 	SKIP_NC;
 }
 
-/* 60 a5: 0110 0000 1010 0101 */
+/**
+ * 60 a5: 0110 0000 1010 0101
+ */
 static void ADDNC_A_E(void)
 {
 	UINT8 tmp = A + E;
@@ -2121,7 +2667,9 @@ static void ADDNC_A_E(void)
 	SKIP_NC;
 }
 
-/* 60 a6: 0110 0000 1010 0110 */
+/**
+ * 60 a6: 0110 0000 1010 0110
+ */
 static void ADDNC_A_H(void)
 {
 	UINT8 tmp = A + H;
@@ -2130,7 +2678,9 @@ static void ADDNC_A_H(void)
 	SKIP_NC;
 }
 
-/* 60 a7: 0110 0000 1010 0111 */
+/**
+ * 60 a7: 0110 0000 1010 0111
+ */
 static void ADDNC_A_L(void)
 {
 	UINT8 tmp = A + L;
@@ -2139,7 +2689,9 @@ static void ADDNC_A_L(void)
 	SKIP_NC;
 }
 
-/* 60 a8: 0110 0000 1010 1000 */
+/**
+ * 60 a8: 0110 0000 1010 1000
+ */
 static void GTA_A_V(void)
 {
 	UINT16 tmp = A - V - 1;
@@ -2150,7 +2702,9 @@ static void GTA_A_V(void)
 /* 60 a9: 0110 0000 1010 1001 */
 /* GTA_A_A already defined */
 
-/* 60 aa: 0110 0000 1010 1010 */
+/**
+ * 60 aa: 0110 0000 1010 1010
+ */
 static void GTA_A_B(void)
 {
 	UINT16 tmp = A - B - 1;
@@ -2158,7 +2712,9 @@ static void GTA_A_B(void)
 	SKIP_NC;
 }
 
-/* 60 ab: 0110 0000 1010 1011 */
+/**
+ * 60 ab: 0110 0000 1010 1011
+ */
 static void GTA_A_C(void)
 {
 	UINT16 tmp = A - C - 1;
@@ -2166,7 +2722,9 @@ static void GTA_A_C(void)
 	SKIP_NC;
 }
 
-/* 60 ac: 0110 0000 1010 1100 */
+/**
+ * 60 ac: 0110 0000 1010 1100
+ */
 static void GTA_A_D(void)
 {
 	UINT16 tmp = A - D - 1;
@@ -2174,7 +2732,9 @@ static void GTA_A_D(void)
 	SKIP_NC;
 }
 
-/* 60 ad: 0110 0000 1010 1101 */
+/**
+ * 60 ad: 0110 0000 1010 1101
+ */
 static void GTA_A_E(void)
 {
 	UINT16 tmp = A - E - 1;
@@ -2182,7 +2742,9 @@ static void GTA_A_E(void)
 	SKIP_NC;
 }
 
-/* 60 ae: 0110 0000 1010 1110 */
+/**
+ * 60 ae: 0110 0000 1010 1110
+ */
 static void GTA_A_H(void)
 {
 	UINT16 tmp = A - H - 1;
@@ -2190,7 +2752,9 @@ static void GTA_A_H(void)
 	SKIP_NC;
 }
 
-/* 60 af: 0110 0000 1010 1111 */
+/**
+ * 60 af: 0110 0000 1010 1111
+ */
 static void GTA_A_L(void)
 {
 	UINT16 tmp = A - L - 1;
@@ -2198,7 +2762,9 @@ static void GTA_A_L(void)
 	SKIP_NC;
 }
 
-/* 60 b0: 0110 0000 1011 0000 */
+/**
+ * 60 b0: 0110 0000 1011 0000
+ */
 static void SUBNB_A_V(void)
 {
 	UINT8 tmp = A - V;
@@ -2210,7 +2776,9 @@ static void SUBNB_A_V(void)
 /* 60 b1: 0110 0000 1011 0001 */
 /* SUBNB_A_A already defined */
 
-/* 60 b2: 0110 0000 1011 0010 */
+/**
+ * 60 b2: 0110 0000 1011 0010
+ */
 static void SUBNB_A_B(void)
 {
 	UINT8 tmp = A - B;
@@ -2219,7 +2787,9 @@ static void SUBNB_A_B(void)
 	SKIP_NC;
 }
 
-/* 60 b3: 0110 0000 1011 0011 */
+/**
+ * 60 b3: 0110 0000 1011 0011
+ */
 static void SUBNB_A_C(void)
 {
 	UINT8 tmp = A - C;
@@ -2228,7 +2798,9 @@ static void SUBNB_A_C(void)
 	SKIP_NC;
 }
 
-/* 60 b4: 0110 0000 1011 0100 */
+/**
+ * 60 b4: 0110 0000 1011 0100
+ */
 static void SUBNB_A_D(void)
 {
 	UINT8 tmp = A - D;
@@ -2237,7 +2809,9 @@ static void SUBNB_A_D(void)
 	SKIP_NC;
 }
 
-/* 60 b5: 0110 0000 1011 0101 */
+/**
+ * 60 b5: 0110 0000 1011 0101
+ */
 static void SUBNB_A_E(void)
 {
 	UINT8 tmp = A - E;
@@ -2246,7 +2820,9 @@ static void SUBNB_A_E(void)
 	SKIP_NC;
 }
 
-/* 60 b6: 0110 0000 1011 0110 */
+/**
+ * 60 b6: 0110 0000 1011 0110
+ */
 static void SUBNB_A_H(void)
 {
 	UINT8 tmp = A - H;
@@ -2255,7 +2831,9 @@ static void SUBNB_A_H(void)
 	SKIP_NC;
 }
 
-/* 60 b7: 0110 0000 1011 0111 */
+/**
+ * 60 b7: 0110 0000 1011 0111
+ */
 static void SUBNB_A_L(void)
 {
 	UINT8 tmp = A - L;
@@ -2264,7 +2842,9 @@ static void SUBNB_A_L(void)
 	SKIP_NC;
 }
 
-/* 60 b8: 0110 0000 1011 1000 */
+/**
+ * 60 b8: 0110 0000 1011 1000
+ */
 static void LTA_A_V(void)
 {
 	UINT8 tmp = A - V;
@@ -2275,7 +2855,9 @@ static void LTA_A_V(void)
 /* 60 b9: 0110 0000 1011 1001 */
 /* LTA_A_A already defined */
 
-/* 60 ba: 0110 0000 1011 1010 */
+/**
+ * 60 ba: 0110 0000 1011 1010
+ */
 static void LTA_A_B(void)
 {
 	UINT8 tmp = A - B;
@@ -2283,7 +2865,9 @@ static void LTA_A_B(void)
 	SKIP_CY;
 }
 
-/* 60 bb: 0110 0000 1011 1011 */
+/**
+ * 60 bb: 0110 0000 1011 1011
+ */
 static void LTA_A_C(void)
 {
 	UINT8 tmp = A - C;
@@ -2291,7 +2875,9 @@ static void LTA_A_C(void)
 	SKIP_CY;
 }
 
-/* 60 bc: 0110 0000 1011 1100 */
+/**
+ * 60 bc: 0110 0000 1011 1100
+ */
 static void LTA_A_D(void)
 {
 	UINT8 tmp = A - D;
@@ -2299,7 +2885,9 @@ static void LTA_A_D(void)
 	SKIP_CY;
 }
 
-/* 60 bd: 0110 0000 1011 1101 */
+/**
+ * 60 bd: 0110 0000 1011 1101
+ */
 static void LTA_A_E(void)
 {
 	UINT8 tmp = A - E;
@@ -2307,7 +2895,9 @@ static void LTA_A_E(void)
 	SKIP_CY;
 }
 
-/* 60 be: 0110 0000 1011 1110 */
+/**
+ * 60 be: 0110 0000 1011 1110
+ */
 static void LTA_A_H(void)
 {
 	UINT8 tmp = A - H;
@@ -2315,7 +2905,9 @@ static void LTA_A_H(void)
 	SKIP_CY;
 }
 
-/* 60 bf: 0110 0000 1011 1111 */
+/**
+ * 60 bf: 0110 0000 1011 1111
+ */
 static void LTA_A_L(void)
 {
 	UINT8 tmp = A - L;
@@ -2323,7 +2915,9 @@ static void LTA_A_L(void)
 	SKIP_CY;
 }
 
-/* 60 c0: 0110 0000 1100 0000 */
+/**
+ * 60 c0: 0110 0000 1100 0000
+ */
 static void ADD_A_V(void)
 {
 	UINT8 tmp = A + V;
@@ -2334,7 +2928,9 @@ static void ADD_A_V(void)
 /* 60 c1: 0110 0000 1100 0001 */
 /* ADD_A_A already defined */
 
-/* 60 c2: 0110 0000 1100 0010 */
+/**
+ * 60 c2: 0110 0000 1100 0010
+ */
 static void ADD_A_B(void)
 {
 	UINT8 tmp = A + B;
@@ -2342,7 +2938,9 @@ static void ADD_A_B(void)
 	A = tmp;
 }
 
-/* 60 c3: 0110 0000 1100 0011 */
+/**
+ * 60 c3: 0110 0000 1100 0011
+ */
 static void ADD_A_C(void)
 {
 	UINT8 tmp = A + C;
@@ -2350,7 +2948,9 @@ static void ADD_A_C(void)
 	A = tmp;
 }
 
-/* 60 c4: 0110 0000 1100 0100 */
+/**
+ * 60 c4: 0110 0000 1100 0100
+ */
 static void ADD_A_D(void)
 {
 	UINT8 tmp = A + D;
@@ -2358,7 +2958,9 @@ static void ADD_A_D(void)
 	A = tmp;
 }
 
-/* 60 c5: 0110 0000 1100 0101 */
+/**
+ * 60 c5: 0110 0000 1100 0101
+ */
 static void ADD_A_E(void)
 {
 	UINT8 tmp = A + E;
@@ -2366,7 +2968,9 @@ static void ADD_A_E(void)
 	A = tmp;
 }
 
-/* 60 c6: 0110 0000 1100 0110 */
+/**
+ * 60 c6: 0110 0000 1100 0110
+ */
 static void ADD_A_H(void)
 {
 	UINT8 tmp = A + H;
@@ -2374,7 +2978,9 @@ static void ADD_A_H(void)
 	A = tmp;
 }
 
-/* 60 c7: 0110 0000 1100 0111 */
+/**
+ * 60 c7: 0110 0000 1100 0111
+ */
 static void ADD_A_L(void)
 {
 	UINT8 tmp = A + L;
@@ -2382,7 +2988,9 @@ static void ADD_A_L(void)
 	A = tmp;
 }
 
-/* 60 c8: 0110 0000 1100 1000 */
+/**
+ * 60 c8: 0110 0000 1100 1000
+ */
 static void ONA_A_V(void)
 {
 	if (A & V)
@@ -2391,7 +2999,9 @@ static void ONA_A_V(void)
 		PSW |= Z;
 }
 
-/* 60 c9: 0110 0000 1100 1001 */
+/**
+ * 60 c9: 0110 0000 1100 1001
+ */
 static void ONA_A_A(void)
 {
 	if (A & A)
@@ -2400,7 +3010,9 @@ static void ONA_A_A(void)
 		PSW |= Z;
 }
 
-/* 60 ca: 0110 0000 1100 1010 */
+/**
+ * 60 ca: 0110 0000 1100 1010
+ */
 static void ONA_A_B(void)
 {
 	if (A & B)
@@ -2409,7 +3021,9 @@ static void ONA_A_B(void)
 		PSW |= Z;
 }
 
-/* 60 cb: 0110 0000 1100 1011 */
+/**
+ * 60 cb: 0110 0000 1100 1011
+ */
 static void ONA_A_C(void)
 {
 	if (A & C)
@@ -2418,7 +3032,9 @@ static void ONA_A_C(void)
 		PSW |= Z;
 }
 
-/* 60 cc: 0110 0000 1100 1100 */
+/**
+ * 60 cc: 0110 0000 1100 1100
+ */
 static void ONA_A_D(void)
 {
 	if (A & D)
@@ -2427,7 +3043,9 @@ static void ONA_A_D(void)
 		PSW |= Z;
 }
 
-/* 60 cd: 0110 0000 1100 1101 */
+/**
+ * 60 cd: 0110 0000 1100 1101
+ */
 static void ONA_A_E(void)
 {
 	if (A & E)
@@ -2436,7 +3054,9 @@ static void ONA_A_E(void)
 		PSW |= Z;
 }
 
-/* 60 ce: 0110 0000 1100 1110 */
+/**
+ * 60 ce: 0110 0000 1100 1110
+ */
 static void ONA_A_H(void)
 {
 	if (A & H)
@@ -2445,7 +3065,9 @@ static void ONA_A_H(void)
 		PSW |= Z;
 }
 
-/* 60 cf: 0110 0000 1100 1111 */
+/**
+ * 60 cf: 0110 0000 1100 1111
+ */
 static void ONA_A_L(void)
 {
 	if (A & L)
@@ -2454,7 +3076,9 @@ static void ONA_A_L(void)
 		PSW |= Z;
 }
 
-/* 60 d0: 0110 0000 1101 0000 */
+/**
+ * 60 d0: 0110 0000 1101 0000
+ */
 static void ADC_A_V(void)
 {
 	UINT8 tmp = A + V + (PSW & CY);
@@ -2465,7 +3089,9 @@ static void ADC_A_V(void)
 /* 60 d1: 0110 0000 1101 0001 */
 /* ADC_A_A already defined */
 
-/* 60 d2: 0110 0000 1101 0010 */
+/**
+ * 60 d2: 0110 0000 1101 0010
+ */
 static void ADC_A_B(void)
 {
 	UINT8 tmp = A + B + (PSW & CY);
@@ -2473,7 +3099,9 @@ static void ADC_A_B(void)
 	A = tmp;
 }
 
-/* 60 d3: 0110 0000 1101 0011 */
+/**
+ * 60 d3: 0110 0000 1101 0011
+ */
 static void ADC_A_C(void)
 {
 	UINT8 tmp = A + C + (PSW & CY);
@@ -2481,7 +3109,9 @@ static void ADC_A_C(void)
 	A = tmp;
 }
 
-/* 60 d4: 0110 0000 1101 0100 */
+/**
+ * 60 d4: 0110 0000 1101 0100
+ */
 static void ADC_A_D(void)
 {
 	UINT8 tmp = A + D + (PSW & CY);
@@ -2489,7 +3119,9 @@ static void ADC_A_D(void)
 	A = tmp;
 }
 
-/* 60 d5: 0110 0000 1101 0101 */
+/**
+ * 60 d5: 0110 0000 1101 0101
+ */
 static void ADC_A_E(void)
 {
 	UINT8 tmp = A + E + (PSW & CY);
@@ -2497,7 +3129,9 @@ static void ADC_A_E(void)
 	A = tmp;
 }
 
-/* 60 d6: 0110 0000 1101 0110 */
+/**
+ * 60 d6: 0110 0000 1101 0110
+ */
 static void ADC_A_H(void)
 {
 	UINT8 tmp = A + H + (PSW & CY);
@@ -2505,7 +3139,9 @@ static void ADC_A_H(void)
 	A = tmp;
 }
 
-/* 60 d7: 0110 0000 1101 0111 */
+/**
+ * 60 d7: 0110 0000 1101 0111
+ */
 static void ADC_A_L(void)
 {
 	UINT8 tmp = A + L + (PSW & CY);
@@ -2513,7 +3149,9 @@ static void ADC_A_L(void)
 	A = tmp;
 }
 
-/* 60 d8: 0110 0000 1101 1000 */
+/**
+ * 60 d8: 0110 0000 1101 1000
+ */
 static void OFFA_A_V(void)
 {
 	if ( A & V )
@@ -2522,7 +3160,9 @@ static void OFFA_A_V(void)
 		PSW = PSW | Z | SK;
 }
 
-/* 60 d9: 0110 0000 1101 1001 */
+/**
+ * 60 d9: 0110 0000 1101 1001
+ */
 static void OFFA_A_A(void)
 {
 	if ( A & A )
@@ -2531,7 +3171,9 @@ static void OFFA_A_A(void)
 		PSW = PSW | Z | SK;
 }
 
-/* 60 da: 0110 0000 1101 1010 */
+/**
+ * 60 da: 0110 0000 1101 1010
+ */
 static void OFFA_A_B(void)
 {
 	if ( A & B )
@@ -2540,7 +3182,9 @@ static void OFFA_A_B(void)
 		PSW = PSW | Z | SK;
 }
 
-/* 60 db: 0110 0000 1101 1011 */
+/**
+ * 60 db: 0110 0000 1101 1011
+ */
 static void OFFA_A_C(void)
 {
 	if ( A & C )
@@ -2549,7 +3193,9 @@ static void OFFA_A_C(void)
 		PSW = PSW | Z | SK;
 }
 
-/* 60 dc: 0110 0000 1101 1100 */
+/**
+ * 60 dc: 0110 0000 1101 1100
+ */
 static void OFFA_A_D(void)
 {
 	if ( A & D )
@@ -2558,7 +3204,9 @@ static void OFFA_A_D(void)
 		PSW = PSW | Z | SK;
 }
 
-/* 60 dd: 0110 0000 1101 1101 */
+/**
+ * 60 dd: 0110 0000 1101 1101
+ */
 static void OFFA_A_E(void)
 {
 	if ( A & E )
@@ -2567,7 +3215,9 @@ static void OFFA_A_E(void)
 		PSW = PSW | Z | SK;
 }
 
-/* 60 de: 0110 0000 1101 1110 */
+/**
+ * 60 de: 0110 0000 1101 1110
+ */
 static void OFFA_A_H(void)
 {
 	if ( A & H )
@@ -2576,7 +3226,9 @@ static void OFFA_A_H(void)
 		PSW = PSW | Z | SK;
 }
 
-/* 60 df: 0110 0000 1101 1111 */
+/**
+ * 60 df: 0110 0000 1101 1111
+ */
 static void OFFA_A_L(void)
 {
 	if ( A & L )
@@ -2585,7 +3237,9 @@ static void OFFA_A_L(void)
 		PSW = PSW | Z | SK;
 }
 
-/* 60 e0: 0110 0000 1110 0000 */
+/**
+ * 60 e0: 0110 0000 1110 0000
+ */
 static void SUB_A_V(void)
 {
 	UINT8 tmp = A - V;
@@ -2596,7 +3250,9 @@ static void SUB_A_V(void)
 /* 60 e1: 0110 0000 1110 0001 */
 /* SUB_A_A already defined */
 
-/* 60 e2: 0110 0000 1110 0010 */
+/**
+ * 60 e2: 0110 0000 1110 0010
+ */
 static void SUB_A_B(void)
 {
 	UINT8 tmp = A - B;
@@ -2604,7 +3260,9 @@ static void SUB_A_B(void)
 	A = tmp;
 }
 
-/* 60 e3: 0110 0000 1110 0011 */
+/**
+ * 60 e3: 0110 0000 1110 0011
+ */
 static void SUB_A_C(void)
 {
 	UINT8 tmp = A - C;
@@ -2612,7 +3270,9 @@ static void SUB_A_C(void)
 	A = tmp;
 }
 
-/* 60 e4: 0110 0000 1110 0100 */
+/**
+ * 60 e4: 0110 0000 1110 0100
+ */
 static void SUB_A_D(void)
 {
 	UINT8 tmp = A - D;
@@ -2620,7 +3280,9 @@ static void SUB_A_D(void)
 	A = tmp;
 }
 
-/* 60 e5: 0110 0000 1110 0101 */
+/**
+ * 60 e5: 0110 0000 1110 0101
+ */
 static void SUB_A_E(void)
 {
 	UINT8 tmp = A - E;
@@ -2628,7 +3290,9 @@ static void SUB_A_E(void)
 	A = tmp;
 }
 
-/* 60 e6: 0110 0000 1110 0110 */
+/**
+ * 60 e6: 0110 0000 1110 0110
+ */
 static void SUB_A_H(void)
 {
 	UINT8 tmp = A - H;
@@ -2636,7 +3300,9 @@ static void SUB_A_H(void)
 	A = tmp;
 }
 
-/* 60 e7: 0110 0000 1110 0111 */
+/**
+ * 60 e7: 0110 0000 1110 0111
+ */
 static void SUB_A_L(void)
 {
 	UINT8 tmp = A - L;
@@ -2644,7 +3310,9 @@ static void SUB_A_L(void)
 	A = tmp;
 }
 
-/* 60 e8: 0110 0000 1110 1000 */
+/**
+ * 60 e8: 0110 0000 1110 1000
+ */
 static void NEA_A_V(void)
 {
 	UINT8 tmp = A - V;
@@ -2655,7 +3323,9 @@ static void NEA_A_V(void)
 /* 60 e9: 0110 0000 1110 1001 */
 /* NEA_A_A already defined */
 
-/* 60 ea: 0110 0000 1110 1010 */
+/**
+ * 60 ea: 0110 0000 1110 1010
+ */
 static void NEA_A_B(void)
 {
 	UINT8 tmp = A - B;
@@ -2663,7 +3333,9 @@ static void NEA_A_B(void)
 	SKIP_NZ;
 }
 
-/* 60 eb: 0110 0000 1110 1011 */
+/**
+ * 60 eb: 0110 0000 1110 1011
+ */
 static void NEA_A_C(void)
 {
 	UINT8 tmp = A - C;
@@ -2671,7 +3343,9 @@ static void NEA_A_C(void)
 	SKIP_NZ;
 }
 
-/* 60 ec: 0110 0000 1110 1100 */
+/**
+ * 60 ec: 0110 0000 1110 1100
+ */
 static void NEA_A_D(void)
 {
 	UINT8 tmp = A - D;
@@ -2679,7 +3353,9 @@ static void NEA_A_D(void)
 	SKIP_NZ;
 }
 
-/* 60 ed: 0110 0000 1110 1101 */
+/**
+ * 60 ed: 0110 0000 1110 1101
+ */
 static void NEA_A_E(void)
 {
 	UINT8 tmp = A - E;
@@ -2687,7 +3363,9 @@ static void NEA_A_E(void)
 	SKIP_NZ;
 }
 
-/* 60 ee: 0110 0000 1110 1110 */
+/**
+ * 60 ee: 0110 0000 1110 1110
+ */
 static void NEA_A_H(void)
 {
 	UINT8 tmp = A - H;
@@ -2695,7 +3373,9 @@ static void NEA_A_H(void)
 	SKIP_NZ;
 }
 
-/* 60 ef: 0110 0000 1110 1111 */
+/**
+ * 60 ef: 0110 0000 1110 1111
+ */
 static void NEA_A_L(void)
 {
 	UINT8 tmp = A - L;
@@ -2703,7 +3383,9 @@ static void NEA_A_L(void)
 	SKIP_NZ;
 }
 
-/* 60 f0: 0110 0000 1111 0000 */
+/**
+ * 60 f0: 0110 0000 1111 0000
+ */
 static void SBB_A_V(void)
 {
 	UINT8 tmp = A - V - (PSW & CY);
@@ -2714,7 +3396,9 @@ static void SBB_A_V(void)
 /* 60 f1: 0110 0000 1111 0001 */
 /* SBB_A_A already defined */
 
-/* 60 f2: 0110 0000 1111 0010 */
+/**
+ * 60 f2: 0110 0000 1111 0010
+ */
 static void SBB_A_B(void)
 {
 	UINT8 tmp = A - B - (PSW & CY);
@@ -2722,7 +3406,9 @@ static void SBB_A_B(void)
 	A = tmp;
 }
 
-/* 60 f3: 0110 0000 1111 0011 */
+/**
+ * 60 f3: 0110 0000 1111 0011
+ */
 static void SBB_A_C(void)
 {
 	UINT8 tmp = A - C - (PSW & CY);
@@ -2730,7 +3416,9 @@ static void SBB_A_C(void)
 	A = tmp;
 }
 
-/* 60 f4: 0110 0000 1111 0100 */
+/**
+ * 60 f4: 0110 0000 1111 0100
+ */
 static void SBB_A_D(void)
 {
 	UINT8 tmp = A - D - (PSW & CY);
@@ -2738,7 +3426,9 @@ static void SBB_A_D(void)
 	A = tmp;
 }
 
-/* 60 f5: 0110 0000 1111 0101 */
+/**
+ * 60 f5: 0110 0000 1111 0101
+ */
 static void SBB_A_E(void)
 {
 	UINT8 tmp = A - E - (PSW & CY);
@@ -2746,7 +3436,9 @@ static void SBB_A_E(void)
 	A = tmp;
 }
 
-/* 60 f6: 0110 0000 1111 0110 */
+/**
+ * 60 f6: 0110 0000 1111 0110
+ */
 static void SBB_A_H(void)
 {
 	UINT8 tmp = A - H - (PSW & CY);
@@ -2754,7 +3446,9 @@ static void SBB_A_H(void)
 	A = tmp;
 }
 
-/* 60 f7: 0110 0000 1111 0111 */
+/**
+ * 60 f7: 0110 0000 1111 0111
+ */
 static void SBB_A_L(void)
 {
 	UINT8 tmp = A - L - (PSW & CY);
@@ -2762,7 +3456,9 @@ static void SBB_A_L(void)
 	A = tmp;
 }
 
-/* 60 f8: 0110 0000 1111 1000 */
+/**
+ * 60 f8: 0110 0000 1111 1000
+ */
 static void EQA_A_V(void)
 {
 	UINT8 tmp = A - V;
@@ -2773,7 +3469,9 @@ static void EQA_A_V(void)
 /* 60 f9: 0110 0000 1111 1001 */
 /* EQA_A_A already defined */
 
-/* 60 fa: 0110 0000 1111 1010 */
+/**
+ * 60 fa: 0110 0000 1111 1010
+ */
 static void EQA_A_B(void)
 {
 	UINT8 tmp = A - B;
@@ -2781,7 +3479,9 @@ static void EQA_A_B(void)
 	SKIP_Z;
 }
 
-/* 60 fb: 0110 0000 1111 1011 */
+/**
+ * 60 fb: 0110 0000 1111 1011
+ */
 static void EQA_A_C(void)
 {
 	UINT8 tmp = A - C;
@@ -2789,7 +3489,9 @@ static void EQA_A_C(void)
 	SKIP_Z;
 }
 
-/* 60 fc: 0110 0000 1111 1100 */
+/**
+ * 60 fc: 0110 0000 1111 1100
+ */
 static void EQA_A_D(void)
 {
 	UINT8 tmp = A - D;
@@ -2797,7 +3499,9 @@ static void EQA_A_D(void)
 	SKIP_Z;
 }
 
-/* 60 fd: 0110 0000 1111 1101 */
+/**
+ * 60 fd: 0110 0000 1111 1101
+ */
 static void EQA_A_E(void)
 {
 	UINT8 tmp = A - E;
@@ -2805,7 +3509,9 @@ static void EQA_A_E(void)
 	SKIP_Z;
 }
 
-/* 60 fe: 0110 0000 1111 1110 */
+/**
+ * 60 fe: 0110 0000 1111 1110
+ */
 static void EQA_A_H(void)
 {
 	UINT8 tmp = A - H;
@@ -2813,7 +3519,9 @@ static void EQA_A_H(void)
 	SKIP_Z;
 }
 
-/* 60 ff: 0110 0000 1111 1111 */
+/**
+ * 60 ff: 0110 0000 1111 1111
+ */
 static void EQA_A_L(void)
 {
 	UINT8 tmp = A - L;
@@ -2822,7 +3530,9 @@ static void EQA_A_L(void)
 }
 
 /* prefix 64 */
-/* 64 00: 0110 0100 0000 0000 xxxx xxxx */
+/**
+ * 64 00: 0110 0100 0000 0000 xxxx xxxx
+ */
 static void MVI_PA_xx(void)
 {
 	UINT8 imm;
@@ -2830,7 +3540,9 @@ static void MVI_PA_xx(void)
 	WP( UPD7810_PORTA, imm );
 }
 
-/* 64 01: 0110 0100 0000 0001 xxxx xxxx */
+/**
+ * 64 01: 0110 0100 0000 0001 xxxx xxxx
+ */
 static void MVI_PB_xx(void)
 {
 	UINT8 imm;
@@ -2838,7 +3550,9 @@ static void MVI_PB_xx(void)
 	WP( UPD7810_PORTB, imm );
 }
 
-/* 64 02: 0110 0100 0000 0010 xxxx xxxx */
+/**
+ * 64 02: 0110 0100 0000 0010 xxxx xxxx
+ */
 static void MVI_PC_xx(void)
 {
 	UINT8 imm;
@@ -2846,7 +3560,9 @@ static void MVI_PC_xx(void)
 	WP( UPD7810_PORTC, imm );
 }
 
-/* 64 03: 0110 0100 0000 0011 xxxx xxxx */
+/**
+ * 64 03: 0110 0100 0000 0011 xxxx xxxx
+ */
 static void MVI_PD_xx(void)
 {
 	UINT8 imm;
@@ -2854,7 +3570,9 @@ static void MVI_PD_xx(void)
 	WP( UPD7810_PORTD, imm );
 }
 
-/* 64 05: 0110 0100 0000 0101 xxxx xxxx */
+/**
+ * 64 05: 0110 0100 0000 0101 xxxx xxxx
+ */
 static void MVI_PF_xx(void)
 {
 	UINT8 imm;
@@ -2862,19 +3580,25 @@ static void MVI_PF_xx(void)
 	WP( UPD7810_PORTF, imm );
 }
 
-/* 64 06: 0110 0100 0000 0110 xxxx xxxx */
+/**
+ * 64 06: 0110 0100 0000 0110 xxxx xxxx
+ */
 static void MVI_MKH_xx(void)
 {
 	RDOPARG( MKH );
 }
 
-/* 64 07: 0110 0100 0000 0111 xxxx xxxx */
+/**
+ * 64 07: 0110 0100 0000 0111 xxxx xxxx
+ */
 static void MVI_MKL_xx(void)
 {
 	RDOPARG( MKL );
 }
 
-/* 64 08: 0110 0100 0000 1000 xxxx xxxx */
+/**
+ * 64 08: 0110 0100 0000 1000 xxxx xxxx
+ */
 static void ANI_PA_xx(void)
 {
 	UINT8 pa = RP( UPD7810_PORTA), imm;
@@ -2884,7 +3608,9 @@ static void ANI_PA_xx(void)
 	SET_Z(pa);
 }
 
-/* 64 09: 0110 0100 0000 1001 xxxx xxxx */
+/**
+ * 64 09: 0110 0100 0000 1001 xxxx xxxx
+ */
 static void ANI_PB_xx(void)
 {
 	UINT8 pb = RP( UPD7810_PORTB), imm;
@@ -2894,7 +3620,9 @@ static void ANI_PB_xx(void)
 	SET_Z(pb);
 }
 
-/* 64 0a: 0110 0100 0000 1010 xxxx xxxx */
+/**
+ * 64 0a: 0110 0100 0000 1010 xxxx xxxx
+ */
 static void ANI_PC_xx(void)
 {
 	UINT8 pc = RP( UPD7810_PORTC), imm;
@@ -2904,7 +3632,9 @@ static void ANI_PC_xx(void)
 	SET_Z(pc);
 }
 
-/* 64 0b: 0110 0100 0000 1011 xxxx xxxx */
+/**
+ * 64 0b: 0110 0100 0000 1011 xxxx xxxx
+ */
 static void ANI_PD_xx(void)
 {
 	UINT8 pd = RP( UPD7810_PORTD ), imm;
@@ -2914,7 +3644,9 @@ static void ANI_PD_xx(void)
 	SET_Z(pd);
 }
 
-/* 64 0d: 0110 0100 0000 1101 xxxx xxxx */
+/**
+ * 64 0d: 0110 0100 0000 1101 xxxx xxxx
+ */
 static void ANI_PF_xx(void)
 {
 	UINT8 pf = RP( UPD7810_PORTF ), imm;
@@ -2924,7 +3656,9 @@ static void ANI_PF_xx(void)
 	SET_Z(pf);
 }
 
-/* 64 0e: 0110 0100 0000 1110 xxxx xxxx */
+/**
+ * 64 0e: 0110 0100 0000 1110 xxxx xxxx
+ */
 static void ANI_MKH_xx(void)
 {
 	UINT8 imm;
@@ -2933,7 +3667,9 @@ static void ANI_MKH_xx(void)
 	SET_Z(MKH);
 }
 
-/* 64 0f: 0110 0100 0000 1111 xxxx xxxx */
+/**
+ * 64 0f: 0110 0100 0000 1111 xxxx xxxx
+ */
 static void ANI_MKL_xx(void)
 {
 	UINT8 imm;
@@ -2942,7 +3678,9 @@ static void ANI_MKL_xx(void)
 	SET_Z(MKL);
 }
 
-/* 64 10: 0110 0100 0001 0000 xxxx xxxx */
+/**
+ * 64 10: 0110 0100 0001 0000 xxxx xxxx
+ */
 static void XRI_PA_xx(void)
 {
 	UINT8 pa = RP( UPD7810_PORTA ), imm;
@@ -2952,7 +3690,9 @@ static void XRI_PA_xx(void)
 	SET_Z(pa);
 }
 
-/* 64 11: 0110 0100 0001 0001 xxxx xxxx */
+/**
+ * 64 11: 0110 0100 0001 0001 xxxx xxxx
+ */
 static void XRI_PB_xx(void)
 {
 	UINT8 pb = RP( UPD7810_PORTB ), imm;
@@ -2962,7 +3702,9 @@ static void XRI_PB_xx(void)
 	SET_Z(pb);
 }
 
-/* 64 12: 0110 0100 0001 0010 xxxx xxxx */
+/**
+ * 64 12: 0110 0100 0001 0010 xxxx xxxx
+ */
 static void XRI_PC_xx(void)
 {
 	UINT8 pc = RP( UPD7810_PORTC ), imm;
@@ -2972,7 +3714,9 @@ static void XRI_PC_xx(void)
 	SET_Z(pc);
 }
 
-/* 64 13: 0110 0100 0001 0011 xxxx xxxx */
+/**
+ * 64 13: 0110 0100 0001 0011 xxxx xxxx
+ */
 static void XRI_PD_xx(void)
 {
 	UINT8 pd = RP( UPD7810_PORTD ), imm;
@@ -2982,7 +3726,9 @@ static void XRI_PD_xx(void)
 	SET_Z(pd);
 }
 
-/* 64 15: 0110 0100 0001 0101 xxxx xxxx */
+/**
+ * 64 15: 0110 0100 0001 0101 xxxx xxxx
+ */
 static void XRI_PF_xx(void)
 {
 	UINT8 pf = RP( UPD7810_PORTF ), imm;
@@ -2992,7 +3738,9 @@ static void XRI_PF_xx(void)
 	SET_Z(pf);
 }
 
-/* 64 16: 0110 0100 0001 0110 xxxx xxxx */
+/**
+ * 64 16: 0110 0100 0001 0110 xxxx xxxx
+ */
 static void XRI_MKH_xx(void)
 {
 	UINT8 imm;
@@ -3001,7 +3749,9 @@ static void XRI_MKH_xx(void)
 	SET_Z(MKH);
 }
 
-/* 64 17: 0110 0100 0001 0111 xxxx xxxx */
+/**
+ * 64 17: 0110 0100 0001 0111 xxxx xxxx
+ */
 static void XRI_MKL_xx(void)
 {
 	UINT8 imm;
@@ -3010,7 +3760,9 @@ static void XRI_MKL_xx(void)
 	SET_Z(MKL);
 }
 
-/* 64 18: 0110 0100 0001 1000 xxxx xxxx */
+/**
+ * 64 18: 0110 0100 0001 1000 xxxx xxxx
+ */
 static void ORI_PA_xx(void)
 {
 	UINT8 pa = RP( UPD7810_PORTA ), imm;
@@ -3020,7 +3772,9 @@ static void ORI_PA_xx(void)
 	SET_Z(pa);
 }
 
-/* 64 19: 0110 0100 0001 1001 xxxx xxxx */
+/**
+ * 64 19: 0110 0100 0001 1001 xxxx xxxx
+ */
 static void ORI_PB_xx(void)
 {
 	UINT8 pb = RP( UPD7810_PORTB ), imm;
@@ -3030,7 +3784,9 @@ static void ORI_PB_xx(void)
 	SET_Z(pb);
 }
 
-/* 64 1a: 0110 0100 0001 1010 xxxx xxxx */
+/**
+ * 64 1a: 0110 0100 0001 1010 xxxx xxxx
+ */
 static void ORI_PC_xx(void)
 {
 	UINT8 pc = RP( UPD7810_PORTC ), imm;
@@ -3040,7 +3796,9 @@ static void ORI_PC_xx(void)
 	SET_Z(pc);
 }
 
-/* 64 1b: 0110 0100 0001 1011 xxxx xxxx */
+/**
+ * 64 1b: 0110 0100 0001 1011 xxxx xxxx
+ */
 static void ORI_PD_xx(void)
 {
 	UINT8 pd = RP( UPD7810_PORTD ), imm;
@@ -3050,7 +3808,9 @@ static void ORI_PD_xx(void)
 	SET_Z(pd);
 }
 
-/* 64 1d: 0110 0100 0001 1101 xxxx xxxx */
+/**
+ * 64 1d: 0110 0100 0001 1101 xxxx xxxx
+ */
 static void ORI_PF_xx(void)
 {
 	UINT8 pf = RP( UPD7810_PORTF ), imm;
@@ -3060,7 +3820,9 @@ static void ORI_PF_xx(void)
 	SET_Z(pf);
 }
 
-/* 64 1e: 0110 0100 0001 1110 xxxx xxxx */
+/**
+ * 64 1e: 0110 0100 0001 1110 xxxx xxxx
+ */
 static void ORI_MKH_xx(void)
 {
 	UINT8 imm;
@@ -3069,7 +3831,9 @@ static void ORI_MKH_xx(void)
 	SET_Z(MKH);
 }
 
-/* 64 1f: 0110 0100 0001 1111 xxxx xxxx */
+/**
+ * 64 1f: 0110 0100 0001 1111 xxxx xxxx
+ */
 static void ORI_MKL_xx(void)
 {
 	UINT8 imm;
@@ -3078,7 +3842,9 @@ static void ORI_MKL_xx(void)
 	SET_Z(MKL);
 }
 
-/* 64 20: 0110 0100 0010 0000 xxxx xxxx */
+/**
+ * 64 20: 0110 0100 0010 0000 xxxx xxxx
+ */
 static void ADINC_PA_xx(void)
 {
 	UINT8 pa = RP( UPD7810_PORTA );
@@ -3092,7 +3858,9 @@ static void ADINC_PA_xx(void)
 	SKIP_NC;
 }
 
-/* 64 21: 0110 0100 0010 0001 xxxx xxxx */
+/**
+ * 64 21: 0110 0100 0010 0001 xxxx xxxx
+ */
 static void ADINC_PB_xx(void)
 {
 	UINT8 pb = RP( UPD7810_PORTB );
@@ -3106,7 +3874,9 @@ static void ADINC_PB_xx(void)
 	SKIP_NC;
 }
 
-/* 64 22: 0110 0100 0010 0010 xxxx xxxx */
+/**
+ * 64 22: 0110 0100 0010 0010 xxxx xxxx
+ */
 static void ADINC_PC_xx(void)
 {
 	UINT8 pc = RP( UPD7810_PORTC );
@@ -3120,7 +3890,9 @@ static void ADINC_PC_xx(void)
 	SKIP_NC;
 }
 
-/* 64 23: 0110 0100 0010 0011 xxxx xxxx */
+/**
+ * 64 23: 0110 0100 0010 0011 xxxx xxxx
+ */
 static void ADINC_PD_xx(void)
 {
 	UINT8 pd = RP( UPD7810_PORTD );
@@ -3134,7 +3906,9 @@ static void ADINC_PD_xx(void)
 	SKIP_NC;
 }
 
-/* 64 25: 0110 0100 0010 0101 xxxx xxxx */
+/**
+ * 64 25: 0110 0100 0010 0101 xxxx xxxx
+ */
 static void ADINC_PF_xx(void)
 {
 	UINT8 pf = RP( UPD7810_PORTF );
@@ -3148,7 +3922,9 @@ static void ADINC_PF_xx(void)
 	SKIP_NC;
 }
 
-/* 64 26: 0110 0100 0010 0110 xxxx xxxx */
+/**
+ * 64 26: 0110 0100 0010 0110 xxxx xxxx
+ */
 static void ADINC_MKH_xx(void)
 {
 	UINT8 tmp, imm;
@@ -3161,7 +3937,9 @@ static void ADINC_MKH_xx(void)
 	SKIP_NC;
 }
 
-/* 64 27: 0110 0100 0010 0111 xxxx xxxx */
+/**
+ * 64 27: 0110 0100 0010 0111 xxxx xxxx
+ */
 static void ADINC_MKL_xx(void)
 {
 	UINT8 tmp, imm;
@@ -3174,7 +3952,9 @@ static void ADINC_MKL_xx(void)
 	SKIP_NC;
 }
 
-/* 64 28: 0110 0100 0010 1000 xxxx xxxx */
+/**
+ * 64 28: 0110 0100 0010 1000 xxxx xxxx
+ */
 static void GTI_PA_xx(void)
 {
 	UINT8 pa = RP( UPD7810_PORTA ), imm;
@@ -3187,7 +3967,9 @@ static void GTI_PA_xx(void)
 	SKIP_NC;
 }
 
-/* 64 29: 0110 0100 0010 1001 xxxx xxxx */
+/**
+ * 64 29: 0110 0100 0010 1001 xxxx xxxx
+ */
 static void GTI_PB_xx(void)
 {
 	UINT8 pb = RP( UPD7810_PORTB ), imm;
@@ -3200,7 +3982,9 @@ static void GTI_PB_xx(void)
 	SKIP_NC;
 }
 
-/* 64 2a: 0110 0100 0010 1010 xxxx xxxx */
+/**
+ * 64 2a: 0110 0100 0010 1010 xxxx xxxx
+ */
 static void GTI_PC_xx(void)
 {
 	UINT8 pc = RP( UPD7810_PORTC ), imm;
@@ -3213,7 +3997,9 @@ static void GTI_PC_xx(void)
 	SKIP_NC;
 }
 
-/* 64 2b: 0110 0100 0010 1011 xxxx xxxx */
+/**
+ * 64 2b: 0110 0100 0010 1011 xxxx xxxx
+ */
 static void GTI_PD_xx(void)
 {
 	UINT8 pd = RP( UPD7810_PORTD ), imm;
@@ -3226,7 +4012,9 @@ static void GTI_PD_xx(void)
 	SKIP_NC;
 }
 
-/* 64 2d: 0110 0100 0010 1101 xxxx xxxx */
+/**
+ * 64 2d: 0110 0100 0010 1101 xxxx xxxx
+ */
 static void GTI_PF_xx(void)
 {
 	UINT8 pf = RP( UPD7810_PORTF ), imm;
@@ -3239,7 +4027,9 @@ static void GTI_PF_xx(void)
 	SKIP_NC;
 }
 
-/* 64 2e: 0110 0100 0010 1110 xxxx xxxx */
+/**
+ * 64 2e: 0110 0100 0010 1110 xxxx xxxx
+ */
 static void GTI_MKH_xx(void)
 {
 	UINT8 imm;
@@ -3252,7 +4042,9 @@ static void GTI_MKH_xx(void)
 	SKIP_NC;
 }
 
-/* 64 2f: 0110 0100 0010 1111 xxxx xxxx */
+/**
+ * 64 2f: 0110 0100 0010 1111 xxxx xxxx
+ */
 static void GTI_MKL_xx(void)
 {
 	UINT8 imm;
@@ -3265,7 +4057,9 @@ static void GTI_MKL_xx(void)
 	SKIP_NC;
 }
 
-/* 64 30: 0110 0100 0011 0000 xxxx xxxx */
+/**
+ * 64 30: 0110 0100 0011 0000 xxxx xxxx
+ */
 static void SUINB_PA_xx(void)
 {
 	UINT8 pa = RP( UPD7810_PORTA ), tmp, imm;
@@ -3278,7 +4072,9 @@ static void SUINB_PA_xx(void)
 	SKIP_NC;
 }
 
-/* 64 31: 0110 0100 0011 0001 xxxx xxxx */
+/**
+ * 64 31: 0110 0100 0011 0001 xxxx xxxx
+ */
 static void SUINB_PB_xx(void)
 {
 	UINT8 pb = RP( UPD7810_PORTB ), tmp, imm;
@@ -3291,7 +4087,9 @@ static void SUINB_PB_xx(void)
 	SKIP_NC;
 }
 
-/* 64 32: 0110 0100 0011 0010 xxxx xxxx */
+/**
+ * 64 32: 0110 0100 0011 0010 xxxx xxxx
+ */
 static void SUINB_PC_xx(void)
 {
 	UINT8 pc = RP( UPD7810_PORTC ), tmp, imm;
@@ -3304,7 +4102,9 @@ static void SUINB_PC_xx(void)
 	SKIP_NC;
 }
 
-/* 64 33: 0110 0100 0011 0011 xxxx xxxx */
+/**
+ * 64 33: 0110 0100 0011 0011 xxxx xxxx
+ */
 static void SUINB_PD_xx(void)
 {
 	UINT8 pd = RP( UPD7810_PORTD ), tmp, imm;
@@ -3317,7 +4117,9 @@ static void SUINB_PD_xx(void)
 	SKIP_NC;
 }
 
-/* 64 35: 0110 0100 0011 0101 xxxx xxxx */
+/**
+ * 64 35: 0110 0100 0011 0101 xxxx xxxx
+ */
 static void SUINB_PF_xx(void)
 {
 	UINT8 pf = RP( UPD7810_PORTF ), tmp, imm;
@@ -3330,7 +4132,9 @@ static void SUINB_PF_xx(void)
 	SKIP_NC;
 }
 
-/* 64 36: 0110 0100 0011 0110 xxxx xxxx */
+/**
+ * 64 36: 0110 0100 0011 0110 xxxx xxxx
+ */
 static void SUINB_MKH_xx(void)
 {
 	UINT8 tmp, imm;
@@ -3342,7 +4146,9 @@ static void SUINB_MKH_xx(void)
 	SKIP_NC;
 }
 
-/* 64 37: 0110 0100 0011 0111 xxxx xxxx */
+/**
+ * 64 37: 0110 0100 0011 0111 xxxx xxxx
+ */
 static void SUINB_MKL_xx(void)
 {
 	UINT8 tmp, imm;
@@ -3354,7 +4160,9 @@ static void SUINB_MKL_xx(void)
 	SKIP_NC;
 }
 
-/* 64 38: 0110 0100 0011 1000 xxxx xxxx */
+/**
+ * 64 38: 0110 0100 0011 1000 xxxx xxxx
+ */
 static void LTI_PA_xx(void)
 {
 	UINT8 pa = RP( UPD7810_PORTA ), tmp, imm;
@@ -3364,7 +4172,9 @@ static void LTI_PA_xx(void)
 	SKIP_CY;
 }
 
-/* 64 39: 0110 0100 0011 1001 xxxx xxxx */
+/**
+ * 64 39: 0110 0100 0011 1001 xxxx xxxx
+ */
 static void LTI_PB_xx(void)
 {
 	UINT8 pb = RP( UPD7810_PORTB ), tmp, imm;
@@ -3374,7 +4184,9 @@ static void LTI_PB_xx(void)
 	SKIP_CY;
 }
 
-/* 64 3a: 0110 0100 0011 1010 xxxx xxxx */
+/**
+ * 64 3a: 0110 0100 0011 1010 xxxx xxxx
+ */
 static void LTI_PC_xx(void)
 {
 	UINT8 pc = RP( UPD7810_PORTC ), tmp, imm;
@@ -3384,7 +4196,9 @@ static void LTI_PC_xx(void)
 	SKIP_CY;
 }
 
-/* 64 3b: 0110 0100 0011 1011 xxxx xxxx */
+/**
+ * 64 3b: 0110 0100 0011 1011 xxxx xxxx
+ */
 static void LTI_PD_xx(void)
 {
 	UINT8 pd = RP( UPD7810_PORTD ), tmp, imm;
@@ -3394,7 +4208,9 @@ static void LTI_PD_xx(void)
 	SKIP_CY;
 }
 
-/* 64 3d: 0110 0100 0011 1101 xxxx xxxx */
+/**
+ * 64 3d: 0110 0100 0011 1101 xxxx xxxx
+ */
 static void LTI_PF_xx(void)
 {
 	UINT8 pf = RP( UPD7810_PORTF ), tmp, imm;
@@ -3404,7 +4220,9 @@ static void LTI_PF_xx(void)
 	SKIP_CY;
 }
 
-/* 64 3e: 0110 0100 0011 1110 xxxx xxxx */
+/**
+ * 64 3e: 0110 0100 0011 1110 xxxx xxxx
+ */
 static void LTI_MKH_xx(void)
 {
 	UINT8 tmp, imm;
@@ -3415,7 +4233,9 @@ static void LTI_MKH_xx(void)
 	SKIP_CY;
 }
 
-/* 64 3f: 0110 0100 0011 1111 xxxx xxxx */
+/**
+ * 64 3f: 0110 0100 0011 1111 xxxx xxxx
+ */
 static void LTI_MKL_xx(void)
 {
 	UINT8 tmp, imm;
@@ -3426,7 +4246,9 @@ static void LTI_MKL_xx(void)
 	SKIP_CY;
 }
 
-/* 64 40: 0110 0100 0100 0000 xxxx xxxx */
+/**
+ * 64 40: 0110 0100 0100 0000 xxxx xxxx
+ */
 static void ADI_PA_xx(void)
 {
 	UINT8 pa = RP( UPD7810_PORTA ), tmp, imm;
@@ -3438,7 +4260,9 @@ static void ADI_PA_xx(void)
 	WP( UPD7810_PORTA, pa );
 }
 
-/* 64 41: 0110 0100 0100 0001 xxxx xxxx */
+/**
+ * 64 41: 0110 0100 0100 0001 xxxx xxxx
+ */
 static void ADI_PB_xx(void)
 {
 	UINT8 pb = RP( UPD7810_PORTB ), tmp, imm;
@@ -3450,7 +4274,9 @@ static void ADI_PB_xx(void)
 	WP( UPD7810_PORTB, pb );
 }
 
-/* 64 42: 0110 0100 0100 0010 xxxx xxxx */
+/**
+ * 64 42: 0110 0100 0100 0010 xxxx xxxx
+ */
 static void ADI_PC_xx(void)
 {
 	UINT8 pc = RP( UPD7810_PORTC ), tmp, imm;
@@ -3462,7 +4288,9 @@ static void ADI_PC_xx(void)
 	WP( UPD7810_PORTC, pc );
 }
 
-/* 64 43: 0110 0100 0100 0011 xxxx xxxx */
+/**
+ * 64 43: 0110 0100 0100 0011 xxxx xxxx
+ */
 static void ADI_PD_xx(void)
 {
 	UINT8 pd = RP( UPD7810_PORTD ), tmp, imm;
@@ -3474,7 +4302,9 @@ static void ADI_PD_xx(void)
 	WP( UPD7810_PORTD, pd );
 }
 
-/* 64 45: 0110 0100 0100 0101 xxxx xxxx */
+/**
+ * 64 45: 0110 0100 0100 0101 xxxx xxxx
+ */
 static void ADI_PF_xx(void)
 {
 	UINT8 pf = RP( UPD7810_PORTF ), tmp, imm;
@@ -3486,7 +4316,9 @@ static void ADI_PF_xx(void)
 	WP( UPD7810_PORTF, pf );
 }
 
-/* 64 46: 0110 0100 0100 0110 xxxx xxxx */
+/**
+ * 64 46: 0110 0100 0100 0110 xxxx xxxx
+ */
 static void ADI_MKH_xx(void)
 {
 	UINT8 tmp, imm;
@@ -3497,7 +4329,9 @@ static void ADI_MKH_xx(void)
 	MKH = tmp;
 }
 
-/* 64 47: 0110 0100 0100 0111 xxxx xxxx */
+/**
+ * 64 47: 0110 0100 0100 0111 xxxx xxxx
+ */
 static void ADI_MKL_xx(void)
 {
 	UINT8 tmp, imm;
@@ -3508,7 +4342,9 @@ static void ADI_MKL_xx(void)
 	MKL = tmp;
 }
 
-/* 64 48: 0110 0100 0100 1000 xxxx xxxx */
+/**
+ * 64 48: 0110 0100 0100 1000 xxxx xxxx
+ */
 static void ONI_PA_xx(void)
 {
 	UINT8 pa = RP( UPD7810_PORTA ), imm;
@@ -3518,7 +4354,9 @@ static void ONI_PA_xx(void)
 		PSW |= SK;
 }
 
-/* 64 49: 0110 0100 0100 1001 xxxx xxxx */
+/**
+ * 64 49: 0110 0100 0100 1001 xxxx xxxx
+ */
 static void ONI_PB_xx(void)
 {
 	UINT8 pb = RP( UPD7810_PORTB ), imm;
@@ -3528,7 +4366,9 @@ static void ONI_PB_xx(void)
 		PSW |= SK;
 }
 
-/* 64 4a: 0110 0100 0100 1010 xxxx xxxx */
+/**
+ * 64 4a: 0110 0100 0100 1010 xxxx xxxx
+ */
 static void ONI_PC_xx(void)
 {
 	UINT8 pc = RP( UPD7810_PORTC ), imm;
@@ -3538,7 +4378,9 @@ static void ONI_PC_xx(void)
 		PSW |= SK;
 }
 
-/* 64 4b: 0110 0100 0100 1011 xxxx xxxx */
+/**
+ * 64 4b: 0110 0100 0100 1011 xxxx xxxx
+ */
 static void ONI_PD_xx(void)
 {
 	UINT8 pd = RP( UPD7810_PORTD ), imm;
@@ -3548,7 +4390,9 @@ static void ONI_PD_xx(void)
 		PSW |= SK;
 }
 
-/* 64 4d: 0110 0100 0100 1101 xxxx xxxx */
+/**
+ * 64 4d: 0110 0100 0100 1101 xxxx xxxx
+ */
 static void ONI_PF_xx(void)
 {
 	UINT8 pf = RP( UPD7810_PORTF ), imm;
@@ -3558,7 +4402,9 @@ static void ONI_PF_xx(void)
 		PSW |= SK;
 }
 
-/* 64 4e: 0110 0100 0100 1110 xxxx xxxx */
+/**
+ * 64 4e: 0110 0100 0100 1110 xxxx xxxx
+ */
 static void ONI_MKH_xx(void)
 {
 	UINT8 imm;
@@ -3568,7 +4414,9 @@ static void ONI_MKH_xx(void)
 		PSW |= SK;
 }
 
-/* 64 4f: 0110 0100 0100 1111 xxxx xxxx */
+/**
+ * 64 4f: 0110 0100 0100 1111 xxxx xxxx
+ */
 static void ONI_MKL_xx(void)
 {
 	UINT8 imm;
@@ -3578,7 +4426,9 @@ static void ONI_MKL_xx(void)
 		PSW |= SK;
 }
 
-/* 64 50: 0110 0100 0101 0000 xxxx xxxx */
+/**
+ * 64 50: 0110 0100 0101 0000 xxxx xxxx
+ */
 static void ACI_PA_xx(void)
 {
 	UINT8 pa = RP( UPD7810_PORTA ), tmp, imm;
@@ -3590,7 +4440,9 @@ static void ACI_PA_xx(void)
 	WP( UPD7810_PORTA, pa );
 }
 
-/* 64 51: 0110 0100 0101 0001 xxxx xxxx */
+/**
+ * 64 51: 0110 0100 0101 0001 xxxx xxxx
+ */
 static void ACI_PB_xx(void)
 {
 	UINT8 pb = RP( UPD7810_PORTB ), tmp, imm;
@@ -3602,7 +4454,9 @@ static void ACI_PB_xx(void)
 	WP( UPD7810_PORTB, pb );
 }
 
-/* 64 52: 0110 0100 0101 0010 xxxx xxxx */
+/**
+ * 64 52: 0110 0100 0101 0010 xxxx xxxx
+ */
 static void ACI_PC_xx(void)
 {
 	UINT8 pc = RP( UPD7810_PORTC ), tmp, imm;
@@ -3614,7 +4468,9 @@ static void ACI_PC_xx(void)
 	WP( UPD7810_PORTC, pc );
 }
 
-/* 64 53: 0110 0100 0101 0011 xxxx xxxx */
+/**
+ * 64 53: 0110 0100 0101 0011 xxxx xxxx
+ */
 static void ACI_PD_xx(void)
 {
 	UINT8 pd = RP( UPD7810_PORTD ), tmp, imm;
@@ -3626,7 +4482,9 @@ static void ACI_PD_xx(void)
 	WP( UPD7810_PORTD, pd );
 }
 
-/* 64 55: 0110 0100 0101 0101 xxxx xxxx */
+/**
+ * 64 55: 0110 0100 0101 0101 xxxx xxxx
+ */
 static void ACI_PF_xx(void)
 {
 	UINT8 pf = RP( UPD7810_PORTF ), tmp, imm;
@@ -3638,7 +4496,9 @@ static void ACI_PF_xx(void)
 	WP( UPD7810_PORTF, pf );
 }
 
-/* 64 56: 0110 0100 0101 0110 xxxx xxxx */
+/**
+ * 64 56: 0110 0100 0101 0110 xxxx xxxx
+ */
 static void ACI_MKH_xx(void)
 {
 	UINT8 imm, tmp;
@@ -3649,7 +4509,9 @@ static void ACI_MKH_xx(void)
 	MKH = tmp;
 }
 
-/* 64 57: 0110 0100 0101 0111 xxxx xxxx */
+/**
+ * 64 57: 0110 0100 0101 0111 xxxx xxxx
+ */
 static void ACI_MKL_xx(void)
 {
 	UINT8 imm, tmp;
@@ -3660,7 +4522,9 @@ static void ACI_MKL_xx(void)
 	MKL = tmp;
 }
 
-/* 64 58: 0110 0100 0101 1000 xxxx xxxx */
+/**
+ * 64 58: 0110 0100 0101 1000 xxxx xxxx
+ */
 static void OFFI_PA_xx(void)
 {
 	UINT8 pa = RP( UPD7810_PORTA ), imm;
@@ -3670,7 +4534,9 @@ static void OFFI_PA_xx(void)
 		PSW |= SK;
 }
 
-/* 64 59: 0110 0100 0101 1001 xxxx xxxx */
+/**
+ * 64 59: 0110 0100 0101 1001 xxxx xxxx
+ */
 static void OFFI_PB_xx(void)
 {
 	UINT8 pb = RP( UPD7810_PORTB ), imm;
@@ -3680,7 +4546,9 @@ static void OFFI_PB_xx(void)
 		PSW |= SK;
 }
 
-/* 64 5a: 0110 0100 0101 1010 xxxx xxxx */
+/**
+ * 64 5a: 0110 0100 0101 1010 xxxx xxxx
+ */
 static void OFFI_PC_xx(void)
 {
 	UINT8 pc = RP( UPD7810_PORTC ), imm;
@@ -3690,7 +4558,9 @@ static void OFFI_PC_xx(void)
 		PSW |= SK;
 }
 
-/* 64 5b: 0110 0100 0101 1011 xxxx xxxx */
+/**
+ * 64 5b: 0110 0100 0101 1011 xxxx xxxx
+ */
 static void OFFI_PD_xx(void)
 {
 	UINT8 pd = RP( UPD7810_PORTD ), imm;
@@ -3700,7 +4570,9 @@ static void OFFI_PD_xx(void)
 		PSW |= SK;
 }
 
-/* 64 5d: 0110 0100 0101 1101 xxxx xxxx */
+/**
+ * 64 5d: 0110 0100 0101 1101 xxxx xxxx
+ */
 static void OFFI_PF_xx(void)
 {
 	UINT8 pf = RP( UPD7810_PORTF ), imm;
@@ -3710,7 +4582,9 @@ static void OFFI_PF_xx(void)
 		PSW |= SK;
 }
 
-/* 64 5e: 0110 0100 0101 1110 xxxx xxxx */
+/**
+ * 64 5e: 0110 0100 0101 1110 xxxx xxxx
+ */
 static void OFFI_MKH_xx(void)
 {
 	UINT8 imm;
@@ -3720,7 +4594,9 @@ static void OFFI_MKH_xx(void)
 		PSW |= SK;
 }
 
-/* 64 5f: 0110 0100 0101 1111 xxxx xxxx */
+/**
+ * 64 5f: 0110 0100 0101 1111 xxxx xxxx
+ */
 static void OFFI_MKL_xx(void)
 {
 	UINT8 imm;
@@ -3730,7 +4606,9 @@ static void OFFI_MKL_xx(void)
 		PSW |= SK;
 }
 
-/* 64 60: 0110 0100 0110 0000 xxxx xxxx */
+/**
+ * 64 60: 0110 0100 0110 0000 xxxx xxxx
+ */
 static void SUI_PA_xx(void)
 {
 	UINT8 pa = RP( UPD7810_PORTA ), tmp, imm;
@@ -3742,7 +4620,9 @@ static void SUI_PA_xx(void)
 	WP( UPD7810_PORTA, pa );
 }
 
-/* 64 61: 0110 0100 0110 0001 xxxx xxxx */
+/**
+ * 64 61: 0110 0100 0110 0001 xxxx xxxx
+ */
 static void SUI_PB_xx(void)
 {
 	UINT8 pb = RP( UPD7810_PORTB ), tmp, imm;
@@ -3754,7 +4634,9 @@ static void SUI_PB_xx(void)
 	WP( UPD7810_PORTB, pb );
 }
 
-/* 64 62: 0110 0100 0110 0010 xxxx xxxx */
+/**
+ * 64 62: 0110 0100 0110 0010 xxxx xxxx
+ */
 static void SUI_PC_xx(void)
 {
 	UINT8 pc = RP( UPD7810_PORTC ), tmp, imm;
@@ -3766,7 +4648,9 @@ static void SUI_PC_xx(void)
 	WP( UPD7810_PORTC, pc );
 }
 
-/* 64 63: 0110 0100 0110 0011 xxxx xxxx */
+/**
+ * 64 63: 0110 0100 0110 0011 xxxx xxxx
+ */
 static void SUI_PD_xx(void)
 {
 	UINT8 pd = RP( UPD7810_PORTD ), tmp, imm;
@@ -3778,7 +4662,9 @@ static void SUI_PD_xx(void)
 	WP( UPD7810_PORTD, pd );
 }
 
-/* 64 65: 0110 0100 0110 0101 xxxx xxxx */
+/**
+ * 64 65: 0110 0100 0110 0101 xxxx xxxx
+ */
 static void SUI_PF_xx(void)
 {
 	UINT8 pf = RP( UPD7810_PORTF ), tmp, imm;
@@ -3790,7 +4676,9 @@ static void SUI_PF_xx(void)
 	WP( UPD7810_PORTF, pf );
 }
 
-/* 64 66: 0110 0100 0110 0110 xxxx xxxx */
+/**
+ * 64 66: 0110 0100 0110 0110 xxxx xxxx
+ */
 static void SUI_MKH_xx(void)
 {
 	UINT8 tmp, imm;
@@ -3801,7 +4689,9 @@ static void SUI_MKH_xx(void)
 	MKH = tmp;
 }
 
-/* 64 67: 0110 0100 0110 0111 xxxx xxxx */
+/**
+ * 64 67: 0110 0100 0110 0111 xxxx xxxx
+ */
 static void SUI_MKL_xx(void)
 {
 	UINT8 tmp, imm;
@@ -3812,7 +4702,9 @@ static void SUI_MKL_xx(void)
 	MKL = tmp;
 }
 
-/* 64 68: 0110 0100 0110 1000 xxxx xxxx */
+/**
+ * 64 68: 0110 0100 0110 1000 xxxx xxxx
+ */
 static void NEI_PA_xx(void)
 {
 	UINT8 pa = RP( UPD7810_PORTA ), tmp, imm;
@@ -3823,7 +4715,9 @@ static void NEI_PA_xx(void)
 	SKIP_NZ;
 }
 
-/* 64 69: 0110 0100 0110 1001 xxxx xxxx */
+/**
+ * 64 69: 0110 0100 0110 1001 xxxx xxxx
+ */
 static void NEI_PB_xx(void)
 {
 	UINT8 pb = RP( UPD7810_PORTB ), tmp, imm;
@@ -3834,7 +4728,9 @@ static void NEI_PB_xx(void)
 	SKIP_NZ;
 }
 
-/* 64 6a: 0110 0100 0110 1010 xxxx xxxx */
+/**
+ * 64 6a: 0110 0100 0110 1010 xxxx xxxx
+ */
 static void NEI_PC_xx(void)
 {
 	UINT8 pc = RP( UPD7810_PORTC ), tmp, imm;
@@ -3845,7 +4741,9 @@ static void NEI_PC_xx(void)
 	SKIP_NZ;
 }
 
-/* 64 6b: 0110 0100 0110 1011 xxxx xxxx */
+/**
+ * 64 6b: 0110 0100 0110 1011 xxxx xxxx
+ */
 static void NEI_PD_xx(void)
 {
 	UINT8 pd = RP( UPD7810_PORTD ), tmp, imm;
@@ -3856,7 +4754,9 @@ static void NEI_PD_xx(void)
 	SKIP_NZ;
 }
 
-/* 64 6d: 0110 0100 0110 1101 xxxx xxxx */
+/**
+ * 64 6d: 0110 0100 0110 1101 xxxx xxxx
+ */
 static void NEI_PF_xx(void)
 {
 	UINT8 pf = RP( UPD7810_PORTF ), tmp, imm;
@@ -3867,7 +4767,9 @@ static void NEI_PF_xx(void)
 	SKIP_NZ;
 }
 
-/* 64 6e: 0110 0100 0110 1110 xxxx xxxx */
+/**
+ * 64 6e: 0110 0100 0110 1110 xxxx xxxx
+ */
 static void NEI_MKH_xx(void)
 {
 	UINT8 tmp, imm;
@@ -3878,7 +4780,9 @@ static void NEI_MKH_xx(void)
 	SKIP_NZ;
 }
 
-/* 64 6f: 0110 0100 0110 1111 xxxx xxxx */
+/**
+ * 64 6f: 0110 0100 0110 1111 xxxx xxxx
+ */
 static void NEI_MKL_xx(void)
 {
 	UINT8 tmp, imm;
@@ -3889,7 +4793,9 @@ static void NEI_MKL_xx(void)
 	SKIP_NZ;
 }
 
-/* 64 70: 0110 0100 0111 0000 xxxx xxxx */
+/**
+ * 64 70: 0110 0100 0111 0000 xxxx xxxx
+ */
 static void SBI_PA_xx(void)
 {
 	UINT8 pa = RP( UPD7810_PORTA ), tmp, imm;
@@ -3901,7 +4807,9 @@ static void SBI_PA_xx(void)
 	WP( UPD7810_PORTA, pa );
 }
 
-/* 64 71: 0110 0100 0111 0001 xxxx xxxx */
+/**
+ * 64 71: 0110 0100 0111 0001 xxxx xxxx
+ */
 static void SBI_PB_xx(void)
 {
 	UINT8 pb = RP( UPD7810_PORTB ), tmp, imm;
@@ -3913,7 +4821,9 @@ static void SBI_PB_xx(void)
 	WP( UPD7810_PORTB, pb );
 }
 
-/* 64 72: 0110 0100 0111 0010 xxxx xxxx */
+/**
+ * 64 72: 0110 0100 0111 0010 xxxx xxxx
+ */
 static void SBI_PC_xx(void)
 {
 	UINT8 pc = RP( UPD7810_PORTC ), tmp, imm;
@@ -3925,7 +4835,9 @@ static void SBI_PC_xx(void)
 	WP( UPD7810_PORTC, pc );
 }
 
-/* 64 73: 0110 0100 0111 0011 xxxx xxxx */
+/**
+ * 64 73: 0110 0100 0111 0011 xxxx xxxx
+ */
 static void SBI_PD_xx(void)
 {
 	UINT8 pd = RP( UPD7810_PORTD ), tmp, imm;
@@ -3937,7 +4849,9 @@ static void SBI_PD_xx(void)
 	WP( UPD7810_PORTD, pd );
 }
 
-/* 64 75: 0110 0100 0111 0101 xxxx xxxx */
+/**
+ * 64 75: 0110 0100 0111 0101 xxxx xxxx
+ */
 static void SBI_PF_xx(void)
 {
 	UINT8 pf = RP( UPD7810_PORTF ), tmp, imm;
@@ -3949,7 +4863,9 @@ static void SBI_PF_xx(void)
 	WP( UPD7810_PORTF, pf );
 }
 
-/* 64 76: 0110 0100 0111 0110 xxxx xxxx */
+/**
+ * 64 76: 0110 0100 0111 0110 xxxx xxxx
+ */
 static void SBI_MKH_xx(void)
 {
 	UINT8 tmp, imm;
@@ -3960,7 +4876,9 @@ static void SBI_MKH_xx(void)
 	MKH = tmp;
 }
 
-/* 64 77: 0110 0100 0111 0111 xxxx xxxx */
+/**
+ * 64 77: 0110 0100 0111 0111 xxxx xxxx
+ */
 static void SBI_MKL_xx(void)
 {
 	UINT8 tmp, imm;
@@ -3971,7 +4889,9 @@ static void SBI_MKL_xx(void)
 	MKL = tmp;
 }
 
-/* 64 78: 0110 0100 0111 1000 xxxx xxxx */
+/**
+ * 64 78: 0110 0100 0111 1000 xxxx xxxx
+ */
 static void EQI_PA_xx(void)
 {
 	UINT8 pa = RP( UPD7810_PORTA ), tmp, imm;
@@ -3982,7 +4902,9 @@ static void EQI_PA_xx(void)
 	SKIP_Z;
 }
 
-/* 64 79: 0110 0100 0111 1001 xxxx xxxx */
+/**
+ * 64 79: 0110 0100 0111 1001 xxxx xxxx
+ */
 static void EQI_PB_xx(void)
 {
 	UINT8 pb = RP( UPD7810_PORTB ), tmp, imm;
@@ -3993,7 +4915,9 @@ static void EQI_PB_xx(void)
 	SKIP_Z;
 }
 
-/* 64 7a: 0110 0100 0111 1010 xxxx xxxx */
+/**
+ * 64 7a: 0110 0100 0111 1010 xxxx xxxx
+ */
 static void EQI_PC_xx(void)
 {
 	UINT8 pc = RP( UPD7810_PORTC ), tmp, imm;
@@ -4004,7 +4928,9 @@ static void EQI_PC_xx(void)
 	SKIP_Z;
 }
 
-/* 64 7b: 0110 0100 0111 1011 xxxx xxxx */
+/**
+ * 64 7b: 0110 0100 0111 1011 xxxx xxxx
+ */
 static void EQI_PD_xx(void)
 {
 	UINT8 pd = RP( UPD7810_PORTD ), tmp, imm;
@@ -4015,7 +4941,9 @@ static void EQI_PD_xx(void)
 	SKIP_Z;
 }
 
-/* 64 7d: 0110 0100 0111 1101 xxxx xxxx */
+/**
+ * 64 7d: 0110 0100 0111 1101 xxxx xxxx
+ */
 static void EQI_PF_xx(void)
 {
 	UINT8 pf = RP( UPD7810_PORTF ), tmp, imm;
@@ -4026,7 +4954,9 @@ static void EQI_PF_xx(void)
 	SKIP_Z;
 }
 
-/* 64 7e: 0110 0100 0111 1110 xxxx xxxx */
+/**
+ * 64 7e: 0110 0100 0111 1110 xxxx xxxx
+ */
 static void EQI_MKH_xx(void)
 {
 	UINT8 tmp, imm;
@@ -4037,7 +4967,9 @@ static void EQI_MKH_xx(void)
 	SKIP_Z;
 }
 
-/* 64 7f: 0110 0100 0111 1111 xxxx xxxx */
+/**
+ * 64 7f: 0110 0100 0111 1111 xxxx xxxx
+ */
 static void EQI_MKL_xx(void)
 {
 	UINT8 tmp, imm;
@@ -4048,32 +4980,42 @@ static void EQI_MKL_xx(void)
 	SKIP_Z;
 }
 
-/* 64 80: 0110 0100 1000 0000 xxxx xxxx */
+/**
+ * 64 80: 0110 0100 1000 0000 xxxx xxxx
+ */
 static void MVI_ANM_xx(void)
 {
 	RDOPARG( ANM );
 }
 
-/* 64 81: 0110 0100 1000 0001 xxxx xxxx */
+/**
+ * 64 81: 0110 0100 1000 0001 xxxx xxxx
+ */
 static void MVI_SMH_xx(void)
 {
 	RDOPARG( SMH );
 }
 
-/* 64 83: 0110 0100 1000 0011 xxxx xxxx */
+/**
+ * 64 83: 0110 0100 1000 0011 xxxx xxxx
+ */
 static void MVI_EOM_xx(void)
 {
 	RDOPARG( EOM );
 	upd7810_write_EOM();
 }
 
-/* 64 85: 0110 0100 1000 0101 xxxx xxxx */
+/**
+ * 64 85: 0110 0100 1000 0101 xxxx xxxx
+ */
 static void MVI_TMM_xx(void)
 {
 	RDOPARG( TMM );
 }
 
-/* 64 88: 0110 0100 1000 1000 xxxx xxxx */
+/**
+ * 64 88: 0110 0100 1000 1000 xxxx xxxx
+ */
 static void ANI_ANM_xx(void)
 {
 	UINT8 imm;
@@ -4083,7 +5025,9 @@ static void ANI_ANM_xx(void)
 	SET_Z(ANM);
 }
 
-/* 64 89: 0110 0100 1000 1001 xxxx xxxx */
+/**
+ * 64 89: 0110 0100 1000 1001 xxxx xxxx
+ */
 static void ANI_SMH_xx(void)
 {
 	UINT8 imm;
@@ -4093,7 +5037,9 @@ static void ANI_SMH_xx(void)
 	SET_Z(SMH);
 }
 
-/* 64 8b: 0110 0100 1000 1011 xxxx xxxx */
+/**
+ * 64 8b: 0110 0100 1000 1011 xxxx xxxx
+ */
 static void ANI_EOM_xx(void)
 {
 	/* only bits #1 and #5 can be read */
@@ -4107,7 +5053,9 @@ static void ANI_EOM_xx(void)
 	upd7810_write_EOM();
 }
 
-/* 64 8d: 0110 0100 1000 1101 xxxx xxxx */
+/**
+ * 64 8d: 0110 0100 1000 1101 xxxx xxxx
+ */
 static void ANI_TMM_xx(void)
 {
 	UINT8 imm;
@@ -4117,7 +5065,9 @@ static void ANI_TMM_xx(void)
 	SET_Z(TMM);
 }
 
-/* 64 90: 0110 0100 1001 0000 xxxx xxxx */
+/**
+ * 64 90: 0110 0100 1001 0000 xxxx xxxx
+ */
 static void XRI_ANM_xx(void)
 {
 	UINT8 imm;
@@ -4127,7 +5077,9 @@ static void XRI_ANM_xx(void)
 	SET_Z(ANM);
 }
 
-/* 64 91: 0110 0100 1001 0001 xxxx xxxx */
+/**
+ * 64 91: 0110 0100 1001 0001 xxxx xxxx
+ */
 static void XRI_SMH_xx(void)
 {
 	UINT8 imm;
@@ -4137,7 +5089,9 @@ static void XRI_SMH_xx(void)
 	SET_Z(SMH);
 }
 
-/* 64 93: 0110 0100 1001 0011 xxxx xxxx */
+/**
+ * 64 93: 0110 0100 1001 0011 xxxx xxxx
+ */
 static void XRI_EOM_xx(void)
 {
 	/* only bits #1 and #5 can be read */
@@ -4151,7 +5105,9 @@ static void XRI_EOM_xx(void)
 	upd7810_write_EOM();
 }
 
-/* 64 95: 0110 0100 1001 0101 xxxx xxxx */
+/**
+ * 64 95: 0110 0100 1001 0101 xxxx xxxx
+ */
 static void XRI_TMM_xx(void)
 {
 	UINT8 imm;
@@ -4161,7 +5117,9 @@ static void XRI_TMM_xx(void)
 	SET_Z(TMM);
 }
 
-/* 64 98: 0110 0100 1001 1000 xxxx xxxx */
+/**
+ * 64 98: 0110 0100 1001 1000 xxxx xxxx
+ */
 static void ORI_ANM_xx(void)
 {
 	UINT8 imm;
@@ -4171,7 +5129,9 @@ static void ORI_ANM_xx(void)
 	SET_Z(ANM);
 }
 
-/* 64 99: 0110 0100 1001 1001 xxxx xxxx */
+/**
+ * 64 99: 0110 0100 1001 1001 xxxx xxxx
+ */
 static void ORI_SMH_xx(void)
 {
 	UINT8 imm;
@@ -4181,7 +5141,9 @@ static void ORI_SMH_xx(void)
 	SET_Z(SMH);
 }
 
-/* 64 9b: 0110 0100 1001 1011 xxxx xxxx */
+/**
+ * 64 9b: 0110 0100 1001 1011 xxxx xxxx
+ */
 static void ORI_EOM_xx(void)
 {
 	/* only bits #1 and #5 can be read */
@@ -4195,7 +5157,9 @@ static void ORI_EOM_xx(void)
 	upd7810_write_EOM();
 }
 
-/* 64 9d: 0110 0100 1001 1101 xxxx xxxx */
+/**
+ * 64 9d: 0110 0100 1001 1101 xxxx xxxx
+ */
 static void ORI_TMM_xx(void)
 {
 	UINT8 imm;
@@ -4205,7 +5169,9 @@ static void ORI_TMM_xx(void)
 	SET_Z(TMM);
 }
 
-/* 64 a0: 0110 0100 1010 0000 xxxx xxxx */
+/**
+ * 64 a0: 0110 0100 1010 0000 xxxx xxxx
+ */
 static void ADINC_ANM_xx(void)
 {
 	UINT8 tmp, imm;
@@ -4218,7 +5184,9 @@ static void ADINC_ANM_xx(void)
 	SKIP_NC;
 }
 
-/* 64 a1: 0110 0100 1010 0001 xxxx xxxx */
+/**
+ * 64 a1: 0110 0100 1010 0001 xxxx xxxx
+ */
 static void ADINC_SMH_xx(void)
 {
 	UINT8 tmp, imm;
@@ -4231,7 +5199,9 @@ static void ADINC_SMH_xx(void)
 	SKIP_NC;
 }
 
-/* 64 a3: 0110 0100 1010 0011 xxxx xxxx */
+/**
+ * 64 a3: 0110 0100 1010 0011 xxxx xxxx
+ */
 static void ADINC_EOM_xx(void)
 {
 	/* only bits #1 and #5 can be read */
@@ -4248,7 +5218,9 @@ static void ADINC_EOM_xx(void)
 	upd7810_write_EOM();
 }
 
-/* 64 a5: 0110 0100 1010 0101 xxxx xxxx */
+/**
+ * 64 a5: 0110 0100 1010 0101 xxxx xxxx
+ */
 static void ADINC_TMM_xx(void)
 {
 	UINT8 tmp, imm;
@@ -4261,7 +5233,9 @@ static void ADINC_TMM_xx(void)
 	SKIP_NC;
 }
 
-/* 64 a8: 0110 0100 1010 1000 xxxx xxxx */
+/**
+ * 64 a8: 0110 0100 1010 1000 xxxx xxxx
+ */
 static void GTI_ANM_xx(void)
 {
 	UINT8 imm;
@@ -4274,7 +5248,9 @@ static void GTI_ANM_xx(void)
 	SKIP_NC;
 }
 
-/* 64 a9: 0110 0100 1010 1001 xxxx xxxx */
+/**
+ * 64 a9: 0110 0100 1010 1001 xxxx xxxx
+ */
 static void GTI_SMH_xx(void)
 {
 	UINT8 imm;
@@ -4287,7 +5263,9 @@ static void GTI_SMH_xx(void)
 	SKIP_NC;
 }
 
-/* 64 ab: 0110 0100 1010 1011 xxxx xxxx */
+/**
+ * 64 ab: 0110 0100 1010 1011 xxxx xxxx
+ */
 static void GTI_EOM_xx(void)
 {
 	/* only bits #1 and #5 can be read */
@@ -4302,7 +5280,9 @@ static void GTI_EOM_xx(void)
 	SKIP_NC;
 }
 
-/* 64 ad: 0110 0100 1010 1101 xxxx xxxx */
+/**
+ * 64 ad: 0110 0100 1010 1101 xxxx xxxx
+ */
 static void GTI_TMM_xx(void)
 {
 	UINT8 imm;
@@ -4315,7 +5295,9 @@ static void GTI_TMM_xx(void)
 	SKIP_NC;
 }
 
-/* 64 b0: 0110 0100 1011 0000 xxxx xxxx */
+/**
+ * 64 b0: 0110 0100 1011 0000 xxxx xxxx
+ */
 static void SUINB_ANM_xx(void)
 {
 	UINT8 tmp, imm;
@@ -4327,7 +5309,9 @@ static void SUINB_ANM_xx(void)
 	SKIP_NC;
 }
 
-/* 64 b1: 0110 0100 1011 0001 xxxx xxxx */
+/**
+ * 64 b1: 0110 0100 1011 0001 xxxx xxxx
+ */
 static void SUINB_SMH_xx(void)
 {
 	UINT8 tmp, imm;
@@ -4339,7 +5323,9 @@ static void SUINB_SMH_xx(void)
 	SKIP_NC;
 }
 
-/* 64 b3: 0110 0100 1011 0011 xxxx xxxx */
+/**
+ * 64 b3: 0110 0100 1011 0011 xxxx xxxx
+ */
 static void SUINB_EOM_xx(void)
 {
 	/* only bits #1 and #5 can be read */
@@ -4354,7 +5340,9 @@ static void SUINB_EOM_xx(void)
 	upd7810_write_EOM();
 }
 
-/* 64 b5: 0110 0100 1011 0101 xxxx xxxx */
+/**
+ * 64 b5: 0110 0100 1011 0101 xxxx xxxx
+ */
 static void SUINB_TMM_xx(void)
 {
 	UINT8 tmp, imm;
@@ -4366,7 +5354,9 @@ static void SUINB_TMM_xx(void)
 	SKIP_NC;
 }
 
-/* 64 b8: 0110 0100 1011 1000 xxxx xxxx */
+/**
+ * 64 b8: 0110 0100 1011 1000 xxxx xxxx
+ */
 static void LTI_ANM_xx(void)
 {
 	UINT8 tmp, imm;
@@ -4377,7 +5367,9 @@ static void LTI_ANM_xx(void)
 	SKIP_CY;
 }
 
-/* 64 b9: 0110 0100 1011 1001 xxxx xxxx */
+/**
+ * 64 b9: 0110 0100 1011 1001 xxxx xxxx
+ */
 static void LTI_SMH_xx(void)
 {
 	UINT8 tmp, imm;
@@ -4388,7 +5380,9 @@ static void LTI_SMH_xx(void)
 	SKIP_CY;
 }
 
-/* 64 bb: 0110 0100 1011 1011 xxxx xxxx */
+/**
+ * 64 bb: 0110 0100 1011 1011 xxxx xxxx
+ */
 static void LTI_EOM_xx(void)
 {
 	/* only bits #1 and #5 can be read */
@@ -4401,7 +5395,9 @@ static void LTI_EOM_xx(void)
 	SKIP_CY;
 }
 
-/* 64 bd: 0110 0100 1011 1101 xxxx xxxx */
+/**
+ * 64 bd: 0110 0100 1011 1101 xxxx xxxx
+ */
 static void LTI_TMM_xx(void)
 {
 	UINT8 tmp, imm;
@@ -4412,7 +5408,9 @@ static void LTI_TMM_xx(void)
 	SKIP_CY;
 }
 
-/* 64 c0: 0110 0100 1100 0000 xxxx xxxx */
+/**
+ * 64 c0: 0110 0100 1100 0000 xxxx xxxx
+ */
 static void ADI_ANM_xx(void)
 {
 	UINT8 tmp, imm;
@@ -4424,7 +5422,9 @@ static void ADI_ANM_xx(void)
 	ANM = tmp;
 }
 
-/* 64 c1: 0110 0100 1100 0001 xxxx xxxx */
+/**
+ * 64 c1: 0110 0100 1100 0001 xxxx xxxx
+ */
 static void ADI_SMH_xx(void)
 {
 	UINT8 tmp, imm;
@@ -4436,7 +5436,9 @@ static void ADI_SMH_xx(void)
 	SMH = tmp;
 }
 
-/* 64 c3: 0110 0100 1100 0011 xxxx xxxx */
+/**
+ * 64 c3: 0110 0100 1100 0011 xxxx xxxx
+ */
 static void ADI_EOM_xx(void)
 {
 	/* only bits #1 and #5 can be read */
@@ -4451,7 +5453,9 @@ static void ADI_EOM_xx(void)
 	upd7810_write_EOM();
 }
 
-/* 64 c5: 0110 0100 1100 0101 xxxx xxxx */
+/**
+ * 64 c5: 0110 0100 1100 0101 xxxx xxxx
+ */
 static void ADI_TMM_xx(void)
 {
 	UINT8 tmp, imm;
@@ -4463,7 +5467,9 @@ static void ADI_TMM_xx(void)
 	TMM = tmp;
 }
 
-/* 64 c8: 0110 0100 1100 1000 xxxx xxxx */
+/**
+ * 64 c8: 0110 0100 1100 1000 xxxx xxxx
+ */
 static void ONI_ANM_xx(void)
 {
 	UINT8 imm;
@@ -4473,7 +5479,9 @@ static void ONI_ANM_xx(void)
 		PSW |= SK;
 }
 
-/* 64 c9: 0110 0100 1100 1001 xxxx xxxx */
+/**
+ * 64 c9: 0110 0100 1100 1001 xxxx xxxx
+ */
 static void ONI_SMH_xx(void)
 {
 	UINT8 imm;
@@ -4483,7 +5491,9 @@ static void ONI_SMH_xx(void)
 		PSW |= SK;
 }
 
-/* 64 cb: 0110 0100 1100 1011 xxxx xxxx */
+/**
+ * 64 cb: 0110 0100 1100 1011 xxxx xxxx
+ */
 static void ONI_EOM_xx(void)
 {
 	/* only bits #1 and #5 can be read */
@@ -4495,7 +5505,9 @@ static void ONI_EOM_xx(void)
 		PSW |= SK;
 }
 
-/* 64 cd: 0110 0100 1100 1101 xxxx xxxx */
+/**
+ * 64 cd: 0110 0100 1100 1101 xxxx xxxx
+ */
 static void ONI_TMM_xx(void)
 {
 	UINT8 imm;
@@ -4505,7 +5517,9 @@ static void ONI_TMM_xx(void)
 		PSW |= SK;
 }
 
-/* 64 d0: 0110 0100 1101 0000 xxxx xxxx */
+/**
+ * 64 d0: 0110 0100 1101 0000 xxxx xxxx
+ */
 static void ACI_ANM_xx(void)
 {
 	UINT8 tmp, imm;
@@ -4517,7 +5531,9 @@ static void ACI_ANM_xx(void)
 	ANM = tmp;
 }
 
-/* 64 d1: 0110 0100 1101 0001 xxxx xxxx */
+/**
+ * 64 d1: 0110 0100 1101 0001 xxxx xxxx
+ */
 static void ACI_SMH_xx(void)
 {
 	UINT8 tmp, imm;
@@ -4529,7 +5545,9 @@ static void ACI_SMH_xx(void)
 	SMH = tmp;
 }
 
-/* 64 d3: 0110 0100 1101 0011 xxxx xxxx */
+/**
+ * 64 d3: 0110 0100 1101 0011 xxxx xxxx
+ */
 static void ACI_EOM_xx(void)
 {
 	/* only bits #1 and #5 can be read */
@@ -4544,7 +5562,9 @@ static void ACI_EOM_xx(void)
 	upd7810_write_EOM();
 }
 
-/* 64 d5: 0110 0100 1101 0101 xxxx xxxx */
+/**
+ * 64 d5: 0110 0100 1101 0101 xxxx xxxx
+ */
 static void ACI_TMM_xx(void)
 {
 	UINT8 tmp, imm;
@@ -4556,7 +5576,9 @@ static void ACI_TMM_xx(void)
 	TMM = tmp;
 }
 
-/* 64 d8: 0110 0100 1101 1000 xxxx xxxx */
+/**
+ * 64 d8: 0110 0100 1101 1000 xxxx xxxx
+ */
 static void OFFI_ANM_xx(void)
 {
 	UINT8 imm;
@@ -4566,7 +5588,9 @@ static void OFFI_ANM_xx(void)
 		PSW |= SK;
 }
 
-/* 64 d9: 0110 0100 1101 1001 xxxx xxxx */
+/**
+ * 64 d9: 0110 0100 1101 1001 xxxx xxxx
+ */
 static void OFFI_SMH_xx(void)
 {
 	UINT8 imm;
@@ -4576,7 +5600,9 @@ static void OFFI_SMH_xx(void)
 		PSW |= SK;
 }
 
-/* 64 db: 0110 0100 1101 1011 xxxx xxxx */
+/**
+ * 64 db: 0110 0100 1101 1011 xxxx xxxx
+ */
 static void OFFI_EOM_xx(void)
 {
 	/* only bits #1 and #5 can be read */
@@ -4588,7 +5614,9 @@ static void OFFI_EOM_xx(void)
 		PSW |= SK;
 }
 
-/* 64 dd: 0110 0100 1101 1101 xxxx xxxx */
+/**
+ * 64 dd: 0110 0100 1101 1101 xxxx xxxx
+ */
 static void OFFI_TMM_xx(void)
 {
 	UINT8 imm;
@@ -4598,7 +5626,9 @@ static void OFFI_TMM_xx(void)
 		PSW |= SK;
 }
 
-/* 64 e0: 0110 0100 1110 0000 xxxx xxxx */
+/**
+ * 64 e0: 0110 0100 1110 0000 xxxx xxxx
+ */
 static void SUI_ANM_xx(void)
 {
 	UINT8 tmp, imm;
@@ -4609,7 +5639,9 @@ static void SUI_ANM_xx(void)
 	ANM = tmp;
 }
 
-/* 64 e1: 0110 0100 1110 0001 xxxx xxxx */
+/**
+ * 64 e1: 0110 0100 1110 0001 xxxx xxxx
+ */
 static void SUI_SMH_xx(void)
 {
 	UINT8 tmp, imm;
@@ -4620,7 +5652,9 @@ static void SUI_SMH_xx(void)
 	SMH = tmp;
 }
 
-/* 64 e3: 0110 0100 1110 0011 xxxx xxxx */
+/**
+ * 64 e3: 0110 0100 1110 0011 xxxx xxxx
+ */
 static void SUI_EOM_xx(void)
 {
 	/* only bits #1 and #5 can be read */
@@ -4634,7 +5668,9 @@ static void SUI_EOM_xx(void)
 	upd7810_write_EOM();
 }
 
-/* 64 e5: 0110 0100 1110 0101 xxxx xxxx */
+/**
+ * 64 e5: 0110 0100 1110 0101 xxxx xxxx
+ */
 static void SUI_TMM_xx(void)
 {
 	UINT8 tmp, imm;
@@ -4645,7 +5681,9 @@ static void SUI_TMM_xx(void)
 	TMM = tmp;
 }
 
-/* 64 e8: 0110 0100 1110 1000 xxxx xxxx */
+/**
+ * 64 e8: 0110 0100 1110 1000 xxxx xxxx
+ */
 static void NEI_ANM_xx(void)
 {
 	UINT8 tmp, imm;
@@ -4656,7 +5694,9 @@ static void NEI_ANM_xx(void)
 	SKIP_NZ;
 }
 
-/* 64 e9: 0110 0100 1110 1001 xxxx xxxx */
+/**
+ * 64 e9: 0110 0100 1110 1001 xxxx xxxx
+ */
 static void NEI_SMH_xx(void)
 {
 	UINT8 tmp, imm;
@@ -4667,7 +5707,9 @@ static void NEI_SMH_xx(void)
 	SKIP_NZ;
 }
 
-/* 64 eb: 0110 0100 1110 1011 xxxx xxxx */
+/**
+ * 64 eb: 0110 0100 1110 1011 xxxx xxxx
+ */
 static void NEI_EOM_xx(void)
 {
 	/* only bits #1 and #5 can be read */
@@ -4680,7 +5722,9 @@ static void NEI_EOM_xx(void)
 	SKIP_NZ;
 }
 
-/* 64 ed: 0110 0100 1110 1101 xxxx xxxx */
+/**
+ * 64 ed: 0110 0100 1110 1101 xxxx xxxx
+ */
 static void NEI_TMM_xx(void)
 {
 	UINT8 tmp, imm;
@@ -4691,7 +5735,9 @@ static void NEI_TMM_xx(void)
 	SKIP_NZ;
 }
 
-/* 64 f0: 0110 0100 1111 0000 xxxx xxxx */
+/**
+ * 64 f0: 0110 0100 1111 0000 xxxx xxxx
+ */
 static void SBI_ANM_xx(void)
 {
 	UINT8 tmp, imm;
@@ -4702,7 +5748,9 @@ static void SBI_ANM_xx(void)
 	ANM = tmp;
 }
 
-/* 64 f1: 0110 0100 1111 0001 xxxx xxxx */
+/**
+ * 64 f1: 0110 0100 1111 0001 xxxx xxxx
+ */
 static void SBI_SMH_xx(void)
 {
 	UINT8 tmp, imm;
@@ -4713,7 +5761,9 @@ static void SBI_SMH_xx(void)
 	SMH = tmp;
 }
 
-/* 64 f3: 0110 0100 1111 0011 xxxx xxxx */
+/**
+ * 64 f3: 0110 0100 1111 0011 xxxx xxxx
+ */
 static void SBI_EOM_xx(void)
 {
 	/* only bits #1 and #5 can be read */
@@ -4727,7 +5777,9 @@ static void SBI_EOM_xx(void)
 	upd7810_write_EOM();
 }
 
-/* 64 f5: 0110 0100 1111 0101 xxxx xxxx */
+/**
+ * 64 f5: 0110 0100 1111 0101 xxxx xxxx
+ */
 static void SBI_TMM_xx(void)
 {
 	UINT8 tmp, imm;
@@ -4738,7 +5790,9 @@ static void SBI_TMM_xx(void)
 	TMM = tmp;
 }
 
-/* 64 f8: 0110 0100 1111 1000 xxxx xxxx */
+/**
+ * 64 f8: 0110 0100 1111 1000 xxxx xxxx
+ */
 static void EQI_ANM_xx(void)
 {
 	UINT8 tmp, imm;
@@ -4749,7 +5803,9 @@ static void EQI_ANM_xx(void)
 	SKIP_Z;
 }
 
-/* 64 f9: 0110 0100 1111 1001 xxxx xxxx */
+/**
+ * 64 f9: 0110 0100 1111 1001 xxxx xxxx
+ */
 static void EQI_SMH_xx(void)
 {
 	UINT8 tmp, imm;
@@ -4760,7 +5816,9 @@ static void EQI_SMH_xx(void)
 	SKIP_Z;
 }
 
-/* 64 fb: 0110 0100 1111 1011 xxxx xxxx */
+/**
+ * 64 fb: 0110 0100 1111 1011 xxxx xxxx
+ */
 static void EQI_EOM_xx(void)
 {
 	/* only bits #1 and #5 can be read */
@@ -4773,7 +5831,9 @@ static void EQI_EOM_xx(void)
 	SKIP_Z;
 }
 
-/* 64 fd: 0110 0100 1111 1101 xxxx xxxx */
+/**
+ * 64 fd: 0110 0100 1111 1101 xxxx xxxx
+ */
 static void EQI_TMM_xx(void)
 {
 	UINT8 tmp, imm;
@@ -4785,7 +5845,9 @@ static void EQI_TMM_xx(void)
 }
 
 /* prefix 70 */
-/* 70 0e: 0111 0000 0000 1110 llll llll hhhh hhhh */
+/**
+ * 70 0e: 0111 0000 0000 1110 llll llll hhhh hhhh
+ */
 static void SSPD_w(void)
 {
 	PAIR ea;
@@ -4797,7 +5859,9 @@ static void SSPD_w(void)
 	WM( ea.d + 1, SPH );
 }
 
-/* 70 0f: 0111 0000 0000 1111 llll llll hhhh hhhh */
+/**
+ * 70 0f: 0111 0000 0000 1111 llll llll hhhh hhhh
+ */
 static void LSPD_w(void)
 {
 	PAIR ea;
@@ -4809,7 +5873,9 @@ static void LSPD_w(void)
 	SPH = RM( ea.d + 1 );
 }
 
-/* 70 1e: 0111 0000 0001 1110 llll llll hhhh hhhh */
+/**
+ * 70 1e: 0111 0000 0001 1110 llll llll hhhh hhhh
+ */
 static void SBCD_w(void)
 {
 	PAIR ea;
@@ -4821,7 +5887,9 @@ static void SBCD_w(void)
 	WM( ea.d + 1, B );
 }
 
-/* 70 1f: 0111 0000 0001 1111 llll llll hhhh hhhh */
+/**
+ * 70 1f: 0111 0000 0001 1111 llll llll hhhh hhhh
+ */
 static void LBCD_w(void)
 {
 	PAIR ea;
@@ -4833,7 +5901,9 @@ static void LBCD_w(void)
 	B = RM( ea.d + 1 );
 }
 
-/* 70 2e: 0111 0000 0010 1110 llll llll hhhh hhhh */
+/**
+ * 70 2e: 0111 0000 0010 1110 llll llll hhhh hhhh
+ */
 static void SDED_w(void)
 {
 	PAIR ea;
@@ -4845,7 +5915,9 @@ static void SDED_w(void)
 	WM( ea.d + 1, D );
 }
 
-/* 70 2f: 0111 0000 0010 1111 llll llll hhhh hhhh */
+/**
+ * 70 2f: 0111 0000 0010 1111 llll llll hhhh hhhh
+ */
 static void LDED_w(void)
 {
 	PAIR ea;
@@ -4857,7 +5929,9 @@ static void LDED_w(void)
 	D = RM( ea.d + 1 );
 }
 
-/* 70 3e: 0111 0000 0011 1110 llll llll hhhh hhhh */
+/**
+ * 70 3e: 0111 0000 0011 1110 llll llll hhhh hhhh
+ */
 static void SHLD_w(void)
 {
 	PAIR ea;
@@ -4869,7 +5943,9 @@ static void SHLD_w(void)
 	WM( ea.d + 1, H );
 }
 
-/* 70 3f: 0111 0000 0011 1111 llll llll hhhh hhhh */
+/**
+ * 70 3f: 0111 0000 0011 1111 llll llll hhhh hhhh
+ */
 static void LHLD_w(void)
 {
 	PAIR ea;
@@ -4881,7 +5957,9 @@ static void LHLD_w(void)
 	H = RM( ea.d + 1 );
 }
 
-/* 70 41: 0111 0000 0100 0001 */
+/**
+ * 70 41: 0111 0000 0100 0001
+ */
 static void EADD_EA_A(void)
 {
 	UINT16 tmp;
@@ -4890,7 +5968,9 @@ static void EADD_EA_A(void)
 	EA = tmp;
 }
 
-/* 70 42: 0111 0000 0100 0010 */
+/**
+ * 70 42: 0111 0000 0100 0010
+ */
 static void EADD_EA_B(void)
 {
 	UINT16 tmp;
@@ -4899,7 +5979,9 @@ static void EADD_EA_B(void)
 	EA = tmp;
 }
 
-/* 70 43: 0111 0000 0100 0011 */
+/**
+ * 70 43: 0111 0000 0100 0011
+ */
 static void EADD_EA_C(void)
 {
 	UINT16 tmp;
@@ -4908,7 +5990,9 @@ static void EADD_EA_C(void)
 	EA = tmp;
 }
 
-/* 70 61: 0111 0000 0110 0001 */
+/**
+ * 70 61: 0111 0000 0110 0001
+ */
 static void ESUB_EA_A(void)
 {
 	UINT16 tmp;
@@ -4917,7 +6001,9 @@ static void ESUB_EA_A(void)
 	EA = tmp;
 }
 
-/* 70 62: 0111 0000 0110 0010 */
+/**
+ * 70 62: 0111 0000 0110 0010
+ */
 static void ESUB_EA_B(void)
 {
 	UINT16 tmp;
@@ -4926,7 +6012,9 @@ static void ESUB_EA_B(void)
 	EA = tmp;
 }
 
-/* 70 63: 0111 0000 0110 0011 */
+/**
+ * 70 63: 0111 0000 0110 0011
+ */
 static void ESUB_EA_C(void)
 {
 	UINT16 tmp;
@@ -4935,7 +6023,9 @@ static void ESUB_EA_C(void)
 	EA = tmp;
 }
 
-/* 70 68: 0111 0000 0110 1000 llll llll hhhh hhhh */
+/**
+ * 70 68: 0111 0000 0110 1000 llll llll hhhh hhhh
+ */
 static void MOV_V_w(void)
 {
 	PAIR ea;
@@ -4946,7 +6036,9 @@ static void MOV_V_w(void)
 	V = RM( ea.d );
 }
 
-/* 70 69: 0111 0000 0110 1001 llll llll hhhh hhhh */
+/**
+ * 70 69: 0111 0000 0110 1001 llll llll hhhh hhhh
+ */
 static void MOV_A_w(void)
 {
 	PAIR ea;
@@ -4957,7 +6049,9 @@ static void MOV_A_w(void)
 	A = RM( ea.d );
 }
 
-/* 70 6a: 0111 0000 0110 1010 llll llll hhhh hhhh */
+/**
+ * 70 6a: 0111 0000 0110 1010 llll llll hhhh hhhh
+ */
 static void MOV_B_w(void)
 {
 	PAIR ea;
@@ -4968,7 +6062,9 @@ static void MOV_B_w(void)
 	B = RM( ea.d );
 }
 
-/* 70 6b: 0111 0000 0110 1011 llll llll hhhh hhhh */
+/**
+ * 70 6b: 0111 0000 0110 1011 llll llll hhhh hhhh
+ */
 static void MOV_C_w(void)
 {
 	PAIR ea;
@@ -4979,7 +6075,9 @@ static void MOV_C_w(void)
 	C = RM( ea.d );
 }
 
-/* 70 6c: 0111 0000 0110 1100 llll llll hhhh hhhh */
+/**
+ * 70 6c: 0111 0000 0110 1100 llll llll hhhh hhhh
+ */
 static void MOV_D_w(void)
 {
 	PAIR ea;
@@ -4990,7 +6088,9 @@ static void MOV_D_w(void)
 	D = RM( ea.d );
 }
 
-/* 70 6d: 0111 0000 0110 1101 llll llll hhhh hhhh */
+/**
+ * 70 6d: 0111 0000 0110 1101 llll llll hhhh hhhh
+ */
 static void MOV_E_w(void)
 {
 	PAIR ea;
@@ -5001,7 +6101,9 @@ static void MOV_E_w(void)
 	E = RM( ea.d );
 }
 
-/* 70 6e: 0111 0000 0110 1110 llll llll hhhh hhhh */
+/**
+ * 70 6e: 0111 0000 0110 1110 llll llll hhhh hhhh
+ */
 static void MOV_H_w(void)
 {
 	PAIR ea;
@@ -5012,7 +6114,9 @@ static void MOV_H_w(void)
 	H = RM( ea.d );
 }
 
-/* 70 6f: 0111 0000 0110 1111 llll llll hhhh hhhh */
+/**
+ * 70 6f: 0111 0000 0110 1111 llll llll hhhh hhhh
+ */
 static void MOV_L_w(void)
 {
 	PAIR ea;
@@ -5023,7 +6127,9 @@ static void MOV_L_w(void)
 	L = RM( ea.d );
 }
 
-/* 70 78: 0111 0000 0111 1000 llll llll hhhh hhhh */
+/**
+ * 70 78: 0111 0000 0111 1000 llll llll hhhh hhhh
+ */
 static void MOV_w_V(void)
 {
 	PAIR ea;
@@ -5034,7 +6140,9 @@ static void MOV_w_V(void)
 	WM( ea.d, V );
 }
 
-/* 70 79: 0111 0000 0111 1001 llll llll hhhh hhhh */
+/**
+ * 70 79: 0111 0000 0111 1001 llll llll hhhh hhhh
+ */
 static void MOV_w_A(void)
 {
 	PAIR ea;
@@ -5045,7 +6153,9 @@ static void MOV_w_A(void)
 	WM( ea.d, A );
 }
 
-/* 70 7a: 0111 0000 0111 1010 llll llll hhhh hhhh */
+/**
+ * 70 7a: 0111 0000 0111 1010 llll llll hhhh hhhh
+ */
 static void MOV_w_B(void)
 {
 	PAIR ea;
@@ -5056,7 +6166,9 @@ static void MOV_w_B(void)
 	WM( ea.d, B );
 }
 
-/* 70 7b: 0111 0000 0111 1011 llll llll hhhh hhhh */
+/**
+ * 70 7b: 0111 0000 0111 1011 llll llll hhhh hhhh
+ */
 static void MOV_w_C(void)
 {
 	PAIR ea;
@@ -5067,7 +6179,9 @@ static void MOV_w_C(void)
 	WM( ea.d, C );
 }
 
-/* 70 7c: 0111 0000 0111 1100 llll llll hhhh hhhh */
+/**
+ * 70 7c: 0111 0000 0111 1100 llll llll hhhh hhhh
+ */
 static void MOV_w_D(void)
 {
 	PAIR ea;
@@ -5078,7 +6192,9 @@ static void MOV_w_D(void)
 	WM( ea.d, D );
 }
 
-/* 70 7d: 0111 0000 0111 1101 llll llll hhhh hhhh */
+/**
+ * 70 7d: 0111 0000 0111 1101 llll llll hhhh hhhh
+ */
 static void MOV_w_E(void)
 {
 	PAIR ea;
@@ -5089,7 +6205,9 @@ static void MOV_w_E(void)
 	WM( ea.d, E );
 }
 
-/* 70 7e: 0111 0000 0111 1110 llll llll hhhh hhhh */
+/**
+ * 70 7e: 0111 0000 0111 1110 llll llll hhhh hhhh
+ */
 static void MOV_w_H(void)
 {
 	PAIR ea;
@@ -5100,7 +6218,9 @@ static void MOV_w_H(void)
 	WM( ea.d, H );
 }
 
-/* 70 7f: 0111 0000 0111 1111 llll llll hhhh hhhh */
+/**
+ * 70 7f: 0111 0000 0111 1111 llll llll hhhh hhhh
+ */
 static void MOV_w_L(void)
 {
 	PAIR ea;
@@ -5111,28 +6231,36 @@ static void MOV_w_L(void)
 	WM( ea.d, L );
 }
 
-/* 70 89: 0111 0000 1000 1001 */
+/**
+ * 70 89: 0111 0000 1000 1001
+ */
 static void ANAX_B(void)
 {
 	A &= RM( BC );
 	SET_Z(A);
 }
 
-/* 70 8a: 0111 0000 1000 1010 */
+/**
+ * 70 8a: 0111 0000 1000 1010
+ */
 static void ANAX_D(void)
 {
 	A &= RM( DE );
 	SET_Z(A);
 }
 
-/* 70 8b: 0111 0000 1000 1011 */
+/**
+ * 70 8b: 0111 0000 1000 1011
+ */
 static void ANAX_H(void)
 {
 	A &= RM( HL );
 	SET_Z(A);
 }
 
-/* 70 8c: 0111 0000 1000 1100 */
+/**
+ * 70 8c: 0111 0000 1000 1100
+ */
 static void ANAX_Dp(void)
 {
 	A &= RM( DE );
@@ -5140,7 +6268,9 @@ static void ANAX_Dp(void)
 	SET_Z(A);
 }
 
-/* 70 8d: 0111 0000 1000 1101 */
+/**
+ * 70 8d: 0111 0000 1000 1101
+ */
 static void ANAX_Hp(void)
 {
 	A &= RM( HL );
@@ -5148,7 +6278,9 @@ static void ANAX_Hp(void)
 	SET_Z(A);
 }
 
-/* 70 8e: 0111 0000 1000 1110 */
+/**
+ * 70 8e: 0111 0000 1000 1110
+ */
 static void ANAX_Dm(void)
 {
 	A &= RM( DE );
@@ -5156,7 +6288,9 @@ static void ANAX_Dm(void)
 	SET_Z(A);
 }
 
-/* 70 8f: 0111 0000 1000 1111 */
+/**
+ * 70 8f: 0111 0000 1000 1111
+ */
 static void ANAX_Hm(void)
 {
 	A &= RM( HL );
@@ -5164,28 +6298,36 @@ static void ANAX_Hm(void)
 	SET_Z(A);
 }
 
-/* 70 91: 0111 0000 1001 0001 */
+/**
+ * 70 91: 0111 0000 1001 0001
+ */
 static void XRAX_B(void)
 {
 	A ^= RM( BC );
 	SET_Z(A);
 }
 
-/* 70 92: 0111 0000 1001 0010 */
+/**
+ * 70 92: 0111 0000 1001 0010
+ */
 static void XRAX_D(void)
 {
 	A ^= RM( DE );
 	SET_Z(A);
 }
 
-/* 70 93: 0111 0000 1001 0011 */
+/**
+ * 70 93: 0111 0000 1001 0011
+ */
 static void XRAX_H(void)
 {
 	A ^= RM( HL );
 	SET_Z(A);
 }
 
-/* 70 94: 0111 0000 1001 0100 */
+/**
+ * 70 94: 0111 0000 1001 0100
+ */
 static void XRAX_Dp(void)
 {
 	A ^= RM( DE );
@@ -5193,7 +6335,9 @@ static void XRAX_Dp(void)
 	SET_Z(A);
 }
 
-/* 70 95: 0111 0000 1001 0101 */
+/**
+ * 70 95: 0111 0000 1001 0101
+ */
 static void XRAX_Hp(void)
 {
 	A ^= RM( HL );
@@ -5201,7 +6345,9 @@ static void XRAX_Hp(void)
 	SET_Z(A);
 }
 
-/* 70 96: 0111 0000 1001 0110 */
+/**
+ * 70 96: 0111 0000 1001 0110
+ */
 static void XRAX_Dm(void)
 {
 	A ^= RM( DE );
@@ -5209,7 +6355,9 @@ static void XRAX_Dm(void)
 	SET_Z(A);
 }
 
-/* 70 97: 0111 0000 1001 0111 */
+/**
+ * 70 97: 0111 0000 1001 0111
+ */
 static void XRAX_Hm(void)
 {
 	A ^= RM( HL );
@@ -5217,28 +6365,36 @@ static void XRAX_Hm(void)
 	SET_Z(A);
 }
 
-/* 70 99: 0111 0000 1001 1001 */
+/**
+ * 70 99: 0111 0000 1001 1001
+ */
 static void ORAX_B(void)
 {
 	A |= RM( BC );
 	SET_Z(A);
 }
 
-/* 70 9a: 0111 0000 1001 1010 */
+/**
+ * 70 9a: 0111 0000 1001 1010
+ */
 static void ORAX_D(void)
 {
 	A |= RM( DE );
 	SET_Z(A);
 }
 
-/* 70 9b: 0111 0000 1001 1011 */
+/**
+ * 70 9b: 0111 0000 1001 1011
+ */
 static void ORAX_H(void)
 {
 	A |= RM( HL );
 	SET_Z(A);
 }
 
-/* 70 9c: 0111 0000 1001 0100 */
+/**
+ * 70 9c: 0111 0000 1001 0100
+ */
 static void ORAX_Dp(void)
 {
 	A |= RM( DE );
@@ -5246,7 +6402,9 @@ static void ORAX_Dp(void)
 	SET_Z(A);
 }
 
-/* 70 9d: 0111 0000 1001 1101 */
+/**
+ * 70 9d: 0111 0000 1001 1101
+ */
 static void ORAX_Hp(void)
 {
 	A |= RM( HL );
@@ -5254,7 +6412,9 @@ static void ORAX_Hp(void)
 	SET_Z(A);
 }
 
-/* 70 9e: 0111 0000 1001 1110 */
+/**
+ * 70 9e: 0111 0000 1001 1110
+ */
 static void ORAX_Dm(void)
 {
 	A |= RM( DE );
@@ -5262,7 +6422,9 @@ static void ORAX_Dm(void)
 	SET_Z(A);
 }
 
-/* 70 9f: 0111 0000 1001 1111 */
+/**
+ * 70 9f: 0111 0000 1001 1111
+ */
 static void ORAX_Hm(void)
 {
 	A |= RM( HL );
@@ -5270,7 +6432,9 @@ static void ORAX_Hm(void)
 	SET_Z(A);
 }
 
-/* 70 a1: 0111 0000 1010 0001 */
+/**
+ * 70 a1: 0111 0000 1010 0001
+ */
 static void ADDNCX_B(void)
 {
 	UINT8 tmp = A + RM( BC );
@@ -5279,7 +6443,9 @@ static void ADDNCX_B(void)
 	SKIP_NC;
 }
 
-/* 70 a2: 0111 0000 1010 0010 */
+/**
+ * 70 a2: 0111 0000 1010 0010
+ */
 static void ADDNCX_D(void)
 {
 	UINT8 tmp = A + RM( DE );
@@ -5288,7 +6454,9 @@ static void ADDNCX_D(void)
 	SKIP_NC;
 }
 
-/* 70 a3: 0111 0000 1010 0011 */
+/**
+ * 70 a3: 0111 0000 1010 0011
+ */
 static void ADDNCX_H(void)
 {
 	UINT8 tmp = A + RM( HL );
@@ -5297,7 +6465,9 @@ static void ADDNCX_H(void)
 	SKIP_NC;
 }
 
-/* 70 a4: 0111 0000 1010 0100 */
+/**
+ * 70 a4: 0111 0000 1010 0100
+ */
 static void ADDNCX_Dp(void)
 {
 	UINT8 tmp = A + RM( DE );
@@ -5307,7 +6477,9 @@ static void ADDNCX_Dp(void)
 	SKIP_NC;
 }
 
-/* 70 a5: 0111 0000 1010 0101 */
+/**
+ * 70 a5: 0111 0000 1010 0101
+ */
 static void ADDNCX_Hp(void)
 {
 	UINT8 tmp = A + RM( HL );
@@ -5317,7 +6489,9 @@ static void ADDNCX_Hp(void)
 	SKIP_NC;
 }
 
-/* 70 a6: 0111 0000 1010 0110 */
+/**
+ * 70 a6: 0111 0000 1010 0110
+ */
 static void ADDNCX_Dm(void)
 {
 	UINT8 tmp = A + RM( DE );
@@ -5327,7 +6501,9 @@ static void ADDNCX_Dm(void)
 	SKIP_NC;
 }
 
-/* 70 a7: 0111 0000 1010 0111 */
+/**
+ * 70 a7: 0111 0000 1010 0111
+ */
 static void ADDNCX_Hm(void)
 {
 	UINT8 tmp = A + RM( HL );
@@ -5337,7 +6513,9 @@ static void ADDNCX_Hm(void)
 	SKIP_NC;
 }
 
-/* 70 a9: 0111 0000 1010 1001 */
+/**
+ * 70 a9: 0111 0000 1010 1001
+ */
 static void GTAX_B(void)
 {
 	UINT16 tmp = A - RM( BC ) - 1;
@@ -5345,7 +6523,9 @@ static void GTAX_B(void)
 	SKIP_NC;
 }
 
-/* 70 aa: 0111 0000 1010 1010 */
+/**
+ * 70 aa: 0111 0000 1010 1010
+ */
 static void GTAX_D(void)
 {
 	UINT16 tmp = A - RM( DE ) - 1;
@@ -5353,7 +6533,9 @@ static void GTAX_D(void)
 	SKIP_NC;
 }
 
-/* 70 ab: 0111 0000 1010 1011 */
+/**
+ * 70 ab: 0111 0000 1010 1011
+ */
 static void GTAX_H(void)
 {
 	UINT16 tmp = A - RM( HL ) - 1;
@@ -5361,7 +6543,9 @@ static void GTAX_H(void)
 	SKIP_NC;
 }
 
-/* 70 ac: 0111 0000 1010 1100 */
+/**
+ * 70 ac: 0111 0000 1010 1100
+ */
 static void GTAX_Dp(void)
 {
 	UINT16 tmp = A - RM( DE ) - 1;
@@ -5370,7 +6554,9 @@ static void GTAX_Dp(void)
 	SKIP_NC;
 }
 
-/* 70 ad: 0111 0000 1010 1101 */
+/**
+ * 70 ad: 0111 0000 1010 1101
+ */
 static void GTAX_Hp(void)
 {
 	UINT16 tmp = A - RM( HL ) - 1;
@@ -5379,7 +6565,9 @@ static void GTAX_Hp(void)
 	SKIP_NC;
 }
 
-/* 70 ae: 0111 0000 1010 1110 */
+/**
+ * 70 ae: 0111 0000 1010 1110
+ */
 static void GTAX_Dm(void)
 {
 	UINT16 tmp = A - RM( DE ) - 1;
@@ -5388,7 +6576,9 @@ static void GTAX_Dm(void)
 	SKIP_NC;
 }
 
-/* 70 af: 0111 0000 1010 1111 */
+/**
+ * 70 af: 0111 0000 1010 1111
+ */
 static void GTAX_Hm(void)
 {
 	UINT16 tmp = A - RM( HL ) - 1;
@@ -5397,7 +6587,9 @@ static void GTAX_Hm(void)
 	SKIP_NC;
 }
 
-/* 70 b1: 0111 0000 1011 0001 */
+/**
+ * 70 b1: 0111 0000 1011 0001
+ */
 static void SUBNBX_B(void)
 {
 	UINT8 tmp = A - RM( BC );
@@ -5406,7 +6598,9 @@ static void SUBNBX_B(void)
 	SKIP_NC;
 }
 
-/* 70 b2: 0111 0000 1011 0010 */
+/**
+ * 70 b2: 0111 0000 1011 0010
+ */
 static void SUBNBX_D(void)
 {
 	UINT8 tmp = A - RM( DE );
@@ -5415,7 +6609,9 @@ static void SUBNBX_D(void)
 	SKIP_NC;
 }
 
-/* 70 b3: 0111 0000 1011 0011 */
+/**
+ * 70 b3: 0111 0000 1011 0011
+ */
 static void SUBNBX_H(void)
 {
 	UINT8 tmp = A - RM( HL );
@@ -5424,7 +6620,9 @@ static void SUBNBX_H(void)
 	SKIP_NC;
 }
 
-/* 70 b4: 0111 0000 1011 0100 */
+/**
+ * 70 b4: 0111 0000 1011 0100
+ */
 static void SUBNBX_Dp(void)
 {
 	UINT8 tmp = A - RM( DE );
@@ -5434,7 +6632,9 @@ static void SUBNBX_Dp(void)
 	SKIP_NC;
 }
 
-/* 70 b5: 0111 0000 1011 0101 */
+/**
+ * 70 b5: 0111 0000 1011 0101
+ */
 static void SUBNBX_Hp(void)
 {
 	UINT8 tmp = A - RM( HL );
@@ -5444,7 +6644,9 @@ static void SUBNBX_Hp(void)
 	SKIP_NC;
 }
 
-/* 70 b6: 0111 0000 1011 0110 */
+/**
+ * 70 b6: 0111 0000 1011 0110
+ */
 static void SUBNBX_Dm(void)
 {
 	UINT8 tmp = A - RM( DE );
@@ -5454,7 +6656,9 @@ static void SUBNBX_Dm(void)
 	SKIP_NC;
 }
 
-/* 70 b7: 0111 0000 1011 0111 */
+/**
+ * 70 b7: 0111 0000 1011 0111
+ */
 static void SUBNBX_Hm(void)
 {
 	UINT8 tmp = A - RM( HL );
@@ -5464,7 +6668,9 @@ static void SUBNBX_Hm(void)
 	SKIP_NC;
 }
 
-/* 70 b9: 0111 0000 1011 1001 */
+/**
+ * 70 b9: 0111 0000 1011 1001
+ */
 static void LTAX_B(void)
 {
 	UINT8 tmp = A - RM( BC );
@@ -5472,7 +6678,9 @@ static void LTAX_B(void)
 	SKIP_CY;
 }
 
-/* 70 ba: 0111 0000 1011 1010 */
+/**
+ * 70 ba: 0111 0000 1011 1010
+ */
 static void LTAX_D(void)
 {
 	UINT8 tmp = A - RM( DE );
@@ -5480,7 +6688,9 @@ static void LTAX_D(void)
 	SKIP_CY;
 }
 
-/* 70 bb: 0111 0000 1011 1011 */
+/**
+ * 70 bb: 0111 0000 1011 1011
+ */
 static void LTAX_H(void)
 {
 	UINT8 tmp = A - RM( HL );
@@ -5488,7 +6698,9 @@ static void LTAX_H(void)
 	SKIP_CY;
 }
 
-/* 70 bc: 0111 0000 1011 1100 */
+/**
+ * 70 bc: 0111 0000 1011 1100
+ */
 static void LTAX_Dp(void)
 {
 	UINT8 tmp = A - RM( DE );
@@ -5497,7 +6709,9 @@ static void LTAX_Dp(void)
 	SKIP_CY;
 }
 
-/* 70 bd: 0111 0000 1011 1101 */
+/**
+ * 70 bd: 0111 0000 1011 1101
+ */
 static void LTAX_Hp(void)
 {
 	UINT8 tmp = A - RM( HL );
@@ -5506,7 +6720,9 @@ static void LTAX_Hp(void)
 	SKIP_CY;
 }
 
-/* 70 be: 0111 0000 1011 1110 */
+/**
+ * 70 be: 0111 0000 1011 1110
+ */
 static void LTAX_Dm(void)
 {
 	UINT8 tmp = A - RM( DE );
@@ -5515,7 +6731,9 @@ static void LTAX_Dm(void)
 	SKIP_CY;
 }
 
-/* 70 bf: 0111 0000 1011 1111 */
+/**
+ * 70 bf: 0111 0000 1011 1111
+ */
 static void LTAX_Hm(void)
 {
 	UINT8 tmp = A - RM( HL );
@@ -5524,7 +6742,9 @@ static void LTAX_Hm(void)
 	SKIP_CY;
 }
 
-/* 70 c1: 0111 0000 1100 0001 */
+/**
+ * 70 c1: 0111 0000 1100 0001
+ */
 static void ADDX_B(void)
 {
 	UINT8 tmp = A + RM( BC );
@@ -5532,7 +6752,9 @@ static void ADDX_B(void)
 	A = tmp;
 }
 
-/* 70 c2: 0111 0000 1100 0010 */
+/**
+ * 70 c2: 0111 0000 1100 0010
+ */
 static void ADDX_D(void)
 {
 	UINT8 tmp = A + RM( DE );
@@ -5540,7 +6762,9 @@ static void ADDX_D(void)
 	A = tmp;
 }
 
-/* 70 c3: 0111 0000 1100 0011 */
+/**
+ * 70 c3: 0111 0000 1100 0011
+ */
 static void ADDX_H(void)
 {
 	UINT8 tmp = A + RM( HL );
@@ -5548,7 +6772,9 @@ static void ADDX_H(void)
 	A = tmp;
 }
 
-/* 70 c4: 0111 0000 1100 0100 */
+/**
+ * 70 c4: 0111 0000 1100 0100
+ */
 static void ADDX_Dp(void)
 {
 	UINT8 tmp = A + RM( DE );
@@ -5557,7 +6783,9 @@ static void ADDX_Dp(void)
 	A = tmp;
 }
 
-/* 70 c5: 0111 0000 1100 0101 */
+/**
+ * 70 c5: 0111 0000 1100 0101
+ */
 static void ADDX_Hp(void)
 {
 	UINT8 tmp = A + RM( HL );
@@ -5566,7 +6794,9 @@ static void ADDX_Hp(void)
 	A = tmp;
 }
 
-/* 70 c6: 0111 0000 1100 0110 */
+/**
+ * 70 c6: 0111 0000 1100 0110
+ */
 static void ADDX_Dm(void)
 {
 	UINT8 tmp = A + RM( DE );
@@ -5575,7 +6805,9 @@ static void ADDX_Dm(void)
 	A = tmp;
 }
 
-/* 70 c7: 0111 0000 1100 0111 */
+/**
+ * 70 c7: 0111 0000 1100 0111
+ */
 static void ADDX_Hm(void)
 {
 	UINT8 tmp = A + RM( HL );
@@ -5584,7 +6816,9 @@ static void ADDX_Hm(void)
 	A = tmp;
 }
 
-/* 70 c9: 0111 0000 1100 1001 */
+/**
+ * 70 c9: 0111 0000 1100 1001
+ */
 static void ONAX_B(void)
 {
 	if (A & RM( BC ))
@@ -5593,7 +6827,9 @@ static void ONAX_B(void)
 		PSW |= Z;
 }
 
-/* 70 ca: 0111 0000 1100 1010 */
+/**
+ * 70 ca: 0111 0000 1100 1010
+ */
 static void ONAX_D(void)
 {
 	if (A & RM( DE ))
@@ -5602,7 +6838,9 @@ static void ONAX_D(void)
 		PSW |= Z;
 }
 
-/* 70 cb: 0111 0000 1100 1011 */
+/**
+ * 70 cb: 0111 0000 1100 1011
+ */
 static void ONAX_H(void)
 {
 	if (A & RM( HL ))
@@ -5611,7 +6849,9 @@ static void ONAX_H(void)
 		PSW |= Z;
 }
 
-/* 70 cc: 0111 0000 1100 1100 */
+/**
+ * 70 cc: 0111 0000 1100 1100
+ */
 static void ONAX_Dp(void)
 {
 	if (A & RM( DE ))
@@ -5621,7 +6861,9 @@ static void ONAX_Dp(void)
 	DE++;
 }
 
-/* 70 cd: 0111 0000 1100 1101 */
+/**
+ * 70 cd: 0111 0000 1100 1101
+ */
 static void ONAX_Hp(void)
 {
 	if (A & RM( HL ))
@@ -5631,7 +6873,9 @@ static void ONAX_Hp(void)
 	HL++;
 }
 
-/* 70 ce: 0111 0000 1100 1110 */
+/**
+ * 70 ce: 0111 0000 1100 1110
+ */
 static void ONAX_Dm(void)
 {
 	if (A & RM( DE ))
@@ -5641,7 +6885,9 @@ static void ONAX_Dm(void)
 	DE--;
 }
 
-/* 70 cf: 0111 0000 1100 1111 */
+/**
+ * 70 cf: 0111 0000 1100 1111
+ */
 static void ONAX_Hm(void)
 {
 	if (A & RM( HL ))
@@ -5651,7 +6897,9 @@ static void ONAX_Hm(void)
 	HL--;
 }
 
-/* 70 d1: 0111 0000 1101 0001 */
+/**
+ * 70 d1: 0111 0000 1101 0001
+ */
 static void ADCX_B(void)
 {
 	UINT8 tmp = A + RM( BC ) + (PSW & CY);
@@ -5659,7 +6907,9 @@ static void ADCX_B(void)
 	A = tmp;
 }
 
-/* 70 d2: 0111 0000 1101 0010 */
+/**
+ * 70 d2: 0111 0000 1101 0010
+ */
 static void ADCX_D(void)
 {
 	UINT8 tmp = A + RM( DE ) + (PSW & CY);
@@ -5667,7 +6917,9 @@ static void ADCX_D(void)
 	A = tmp;
 }
 
-/* 70 d3: 0111 0000 1101 0011 */
+/**
+ * 70 d3: 0111 0000 1101 0011
+ */
 static void ADCX_H(void)
 {
 	UINT8 tmp = A + RM( HL ) + (PSW & CY);
@@ -5675,7 +6927,9 @@ static void ADCX_H(void)
 	A = tmp;
 }
 
-/* 70 d4: 0111 0000 1101 0100 */
+/**
+ * 70 d4: 0111 0000 1101 0100
+ */
 static void ADCX_Dp(void)
 {
 	UINT8 tmp = A + RM( DE ) + (PSW & CY);
@@ -5684,7 +6938,9 @@ static void ADCX_Dp(void)
 	A = tmp;
 }
 
-/* 70 d5: 0111 0000 1101 0101 */
+/**
+ * 70 d5: 0111 0000 1101 0101
+ */
 static void ADCX_Hp(void)
 {
 	UINT8 tmp = A + RM( HL ) + (PSW & CY);
@@ -5693,7 +6949,9 @@ static void ADCX_Hp(void)
 	A = tmp;
 }
 
-/* 70 d6: 0111 0000 1101 0110 */
+/**
+ * 70 d6: 0111 0000 1101 0110
+ */
 static void ADCX_Dm(void)
 {
 	UINT8 tmp = A + RM( DE ) + (PSW & CY);
@@ -5702,7 +6960,9 @@ static void ADCX_Dm(void)
 	A = tmp;
 }
 
-/* 70 d7: 0111 0000 1101 0111 */
+/**
+ * 70 d7: 0111 0000 1101 0111
+ */
 static void ADCX_Hm(void)
 {
 	UINT8 tmp = A + RM( HL ) + (PSW & CY);
@@ -5711,7 +6971,9 @@ static void ADCX_Hm(void)
 	A = tmp;
 }
 
-/* 70 d9: 0111 0000 1101 1001 */
+/**
+ * 70 d9: 0111 0000 1101 1001
+ */
 static void OFFAX_B(void)
 {
 	if ( A & RM( BC ) )
@@ -5720,7 +6982,9 @@ static void OFFAX_B(void)
 		PSW = PSW | Z | SK;
 }
 
-/* 70 da: 0111 0000 1101 1010 */
+/**
+ * 70 da: 0111 0000 1101 1010
+ */
 static void OFFAX_D(void)
 {
 	if ( A & RM( DE ) )
@@ -5729,7 +6993,9 @@ static void OFFAX_D(void)
 		PSW = PSW | Z | SK;
 }
 
-/* 70 db: 0111 0000 1101 1011 */
+/**
+ * 70 db: 0111 0000 1101 1011
+ */
 static void OFFAX_H(void)
 {
 	if ( A & RM( HL ) )
@@ -5738,7 +7004,9 @@ static void OFFAX_H(void)
 		PSW = PSW | Z | SK;
 }
 
-/* 70 dc: 0111 0000 1101 1100 */
+/**
+ * 70 dc: 0111 0000 1101 1100
+ */
 static void OFFAX_Dp(void)
 {
 	if ( A & RM( DE ) )
@@ -5748,7 +7016,9 @@ static void OFFAX_Dp(void)
 	DE++;
 }
 
-/* 70 dd: 0111 0000 1101 1101 */
+/**
+ * 70 dd: 0111 0000 1101 1101
+ */
 static void OFFAX_Hp(void)
 {
 	if ( A & RM( HL ) )
@@ -5758,7 +7028,9 @@ static void OFFAX_Hp(void)
 	HL++;
 }
 
-/* 70 de: 0111 0000 1101 1110 */
+/**
+ * 70 de: 0111 0000 1101 1110
+ */
 static void OFFAX_Dm(void)
 {
 	if ( A & RM( DE ) )
@@ -5768,7 +7040,9 @@ static void OFFAX_Dm(void)
 	DE--;
 }
 
-/* 70 df: 0111 0000 1101 1111 */
+/**
+ * 70 df: 0111 0000 1101 1111
+ */
 static void OFFAX_Hm(void)
 {
 	if ( A & RM( HL ) )
@@ -5778,7 +7052,9 @@ static void OFFAX_Hm(void)
 	HL--;
 }
 
-/* 70 e1: 0111 0000 1110 0001 */
+/**
+ * 70 e1: 0111 0000 1110 0001
+ */
 static void SUBX_B(void)
 {
 	UINT8 tmp = A - RM( BC );
@@ -5786,7 +7062,9 @@ static void SUBX_B(void)
 	A = tmp;
 }
 
-/* 70 e2: 0111 0000 1110 0010 */
+/**
+ * 70 e2: 0111 0000 1110 0010
+ */
 static void SUBX_D(void)
 {
 	UINT8 tmp = A - RM( DE );
@@ -5794,7 +7072,9 @@ static void SUBX_D(void)
 	A = tmp;
 }
 
-/* 70 e3: 0111 0000 1110 0011 */
+/**
+ * 70 e3: 0111 0000 1110 0011
+ */
 static void SUBX_H(void)
 {
 	UINT8 tmp = A - RM( HL );
@@ -5802,7 +7082,9 @@ static void SUBX_H(void)
 	A = tmp;
 }
 
-/* 70 e4: 0111 0000 1110 0100 */
+/**
+ * 70 e4: 0111 0000 1110 0100
+ */
 static void SUBX_Dp(void)
 {
 	UINT8 tmp = A - RM( DE );
@@ -5811,7 +7093,9 @@ static void SUBX_Dp(void)
 	DE++;
 }
 
-/* 70 e5: 0111 0000 1110 0101 */
+/**
+ * 70 e5: 0111 0000 1110 0101
+ */
 static void SUBX_Hp(void)
 {
 	UINT8 tmp = A - RM( HL );
@@ -5820,7 +7104,9 @@ static void SUBX_Hp(void)
 	HL++;
 }
 
-/* 70 e6: 0111 0000 1110 0110 */
+/**
+ * 70 e6: 0111 0000 1110 0110
+ */
 static void SUBX_Dm(void)
 {
 	UINT8 tmp = A - RM( DE );
@@ -5829,7 +7115,9 @@ static void SUBX_Dm(void)
 	DE--;
 }
 
-/* 70 e7: 0111 0000 1110 0111 */
+/**
+ * 70 e7: 0111 0000 1110 0111
+ */
 static void SUBX_Hm(void)
 {
 	UINT8 tmp = A - RM( HL );
@@ -5838,7 +7126,9 @@ static void SUBX_Hm(void)
 	HL--;
 }
 
-/* 70 e9: 0111 0000 1110 1001 */
+/**
+ * 70 e9: 0111 0000 1110 1001
+ */
 static void NEAX_B(void)
 {
 	UINT8 tmp = A - RM( BC );
@@ -5846,7 +7136,9 @@ static void NEAX_B(void)
 	SKIP_NZ;
 }
 
-/* 70 ea: 0111 0000 1110 1010 */
+/**
+ * 70 ea: 0111 0000 1110 1010
+ */
 static void NEAX_D(void)
 {
 	UINT8 tmp = A - RM( DE );
@@ -5854,7 +7146,9 @@ static void NEAX_D(void)
 	SKIP_NZ;
 }
 
-/* 70 eb: 0111 0000 1110 1011 */
+/**
+ * 70 eb: 0111 0000 1110 1011
+ */
 static void NEAX_H(void)
 {
 	UINT8 tmp = A - RM( HL );
@@ -5862,7 +7156,9 @@ static void NEAX_H(void)
 	SKIP_NZ;
 }
 
-/* 70 ec: 0111 0000 1110 1100 */
+/**
+ * 70 ec: 0111 0000 1110 1100
+ */
 static void NEAX_Dp(void)
 {
 	UINT8 tmp = A - RM( DE );
@@ -5871,7 +7167,9 @@ static void NEAX_Dp(void)
 	SKIP_NZ;
 }
 
-/* 70 ed: 0111 0000 1110 1101 */
+/**
+ * 70 ed: 0111 0000 1110 1101
+ */
 static void NEAX_Hp(void)
 {
 	UINT8 tmp = A - RM( HL );
@@ -5880,7 +7178,9 @@ static void NEAX_Hp(void)
 	SKIP_NZ;
 }
 
-/* 70 ee: 0111 0000 1110 1110 */
+/**
+ * 70 ee: 0111 0000 1110 1110
+ */
 static void NEAX_Dm(void)
 {
 	UINT8 tmp = A - RM( DE );
@@ -5889,7 +7189,9 @@ static void NEAX_Dm(void)
 	SKIP_NZ;
 }
 
-/* 70 ef: 0111 0000 1110 1111 */
+/**
+ * 70 ef: 0111 0000 1110 1111
+ */
 static void NEAX_Hm(void)
 {
 	UINT8 tmp = A - RM( HL );
@@ -5898,7 +7200,9 @@ static void NEAX_Hm(void)
 	SKIP_NZ;
 }
 
-/* 70 f1: 0111 0000 1111 0001 */
+/**
+ * 70 f1: 0111 0000 1111 0001
+ */
 static void SBBX_B(void)
 {
 	UINT8 tmp = A - RM( BC ) - (PSW & CY);
@@ -5906,7 +7210,9 @@ static void SBBX_B(void)
 	A = tmp;
 }
 
-/* 70 f2: 0111 0000 1111 0010 */
+/**
+ * 70 f2: 0111 0000 1111 0010
+ */
 static void SBBX_D(void)
 {
 	UINT8 tmp = A - RM( DE ) - (PSW & CY);
@@ -5914,7 +7220,9 @@ static void SBBX_D(void)
 	A = tmp;
 }
 
-/* 70 f3: 0111 0000 1111 0011 */
+/**
+ * 70 f3: 0111 0000 1111 0011
+ */
 static void SBBX_H(void)
 {
 	UINT8 tmp = A - RM( HL ) - (PSW & CY);
@@ -5922,7 +7230,9 @@ static void SBBX_H(void)
 	A = tmp;
 }
 
-/* 70 f4: 0111 0000 1111 0100 */
+/**
+ * 70 f4: 0111 0000 1111 0100
+ */
 static void SBBX_Dp(void)
 {
 	UINT8 tmp = A - RM( DE ) - (PSW & CY);
@@ -5931,7 +7241,9 @@ static void SBBX_Dp(void)
 	A = tmp;
 }
 
-/* 70 f5: 0111 0000 1111 0101 */
+/**
+ * 70 f5: 0111 0000 1111 0101
+ */
 static void SBBX_Hp(void)
 {
 	UINT8 tmp = A - RM( HL ) - (PSW & CY);
@@ -5940,7 +7252,9 @@ static void SBBX_Hp(void)
 	A = tmp;
 }
 
-/* 70 f6: 0111 0000 1111 0110 */
+/**
+ * 70 f6: 0111 0000 1111 0110
+ */
 static void SBBX_Dm(void)
 {
 	UINT8 tmp = A - RM( DE ) - (PSW & CY);
@@ -5949,7 +7263,9 @@ static void SBBX_Dm(void)
 	A = tmp;
 }
 
-/* 70 f7: 0111 0000 1111 0111 */
+/**
+ * 70 f7: 0111 0000 1111 0111
+ */
 static void SBBX_Hm(void)
 {
 	UINT8 tmp = A - RM( HL ) - (PSW & CY);
@@ -5958,7 +7274,9 @@ static void SBBX_Hm(void)
 	A = tmp;
 }
 
-/* 70 f9: 0111 0000 1111 1001 */
+/**
+ * 70 f9: 0111 0000 1111 1001
+ */
 static void EQAX_B(void)
 {
 	UINT8 tmp = A - RM( BC );
@@ -5966,7 +7284,9 @@ static void EQAX_B(void)
 	SKIP_Z;
 }
 
-/* 70 fa: 0111 0000 1111 1010 */
+/**
+ * 70 fa: 0111 0000 1111 1010
+ */
 static void EQAX_D(void)
 {
 	UINT8 tmp = A - RM( DE );
@@ -5974,7 +7294,9 @@ static void EQAX_D(void)
 	SKIP_Z;
 }
 
-/* 70 fb: 0111 0000 1111 1011 */
+/**
+ * 70 fb: 0111 0000 1111 1011
+ */
 static void EQAX_H(void)
 {
 	UINT8 tmp = A - RM( HL );
@@ -5982,7 +7304,9 @@ static void EQAX_H(void)
 	SKIP_Z;
 }
 
-/* 70 fc: 0111 0000 1111 1100 */
+/**
+ * 70 fc: 0111 0000 1111 1100
+ */
 static void EQAX_Dp(void)
 {
 	UINT8 tmp = A - RM( DE );
@@ -5991,7 +7315,9 @@ static void EQAX_Dp(void)
 	SKIP_Z;
 }
 
-/* 70 fd: 0111 0000 1111 1101 */
+/**
+ * 70 fd: 0111 0000 1111 1101
+ */
 static void EQAX_Hp(void)
 {
 	UINT8 tmp = A - RM( HL );
@@ -6000,7 +7326,9 @@ static void EQAX_Hp(void)
 	SKIP_Z;
 }
 
-/* 70 fe: 0111 0000 1111 1110 */
+/**
+ * 70 fe: 0111 0000 1111 1110
+ */
 static void EQAX_Dm(void)
 {
 	UINT8 tmp = A - RM( DE );
@@ -6009,7 +7337,9 @@ static void EQAX_Dm(void)
 	SKIP_Z;
 }
 
-/* 70 ff: 0111 0000 1111 1111 */
+/**
+ * 70 ff: 0111 0000 1111 1111
+ */
 static void EQAX_Hm(void)
 {
 	UINT8 tmp = A - RM( HL );
@@ -6019,7 +7349,9 @@ static void EQAX_Hm(void)
 }
 
 /* prefix 74 */
-/* 74 08: 0111 0100 0000 1000 xxxx xxxx */
+/**
+ * 74 08: 0111 0100 0000 1000 xxxx xxxx
+ */
 static void ANI_V_xx(void)
 {
 	UINT8 imm;
@@ -6028,7 +7360,9 @@ static void ANI_V_xx(void)
 	SET_Z(V);
 }
 
-/* 74 09: 0111 0100 0000 1001 xxxx xxxx */
+/**
+ * 74 09: 0111 0100 0000 1001 xxxx xxxx
+ */
 static void ANI_A_xx(void)
 {
 	UINT8 imm;
@@ -6037,7 +7371,9 @@ static void ANI_A_xx(void)
 	SET_Z(A);
 }
 
-/* 74 0a: 0111 0100 0000 1010 xxxx xxxx */
+/**
+ * 74 0a: 0111 0100 0000 1010 xxxx xxxx
+ */
 static void ANI_B_xx(void)
 {
 	UINT8 imm;
@@ -6046,7 +7382,9 @@ static void ANI_B_xx(void)
 	SET_Z(B);
 }
 
-/* 74 0b: 0111 0100 0000 1011 xxxx xxxx */
+/**
+ * 74 0b: 0111 0100 0000 1011 xxxx xxxx
+ */
 static void ANI_C_xx(void)
 {
 	UINT8 imm;
@@ -6055,7 +7393,9 @@ static void ANI_C_xx(void)
 	SET_Z(C);
 }
 
-/* 74 0c: 0111 0100 0000 1100 xxxx xxxx */
+/**
+ * 74 0c: 0111 0100 0000 1100 xxxx xxxx
+ */
 static void ANI_D_xx(void)
 {
 	UINT8 imm;
@@ -6064,7 +7404,9 @@ static void ANI_D_xx(void)
 	SET_Z(D);
 }
 
-/* 74 0d: 0111 0100 0000 1101 xxxx xxxx */
+/**
+ * 74 0d: 0111 0100 0000 1101 xxxx xxxx
+ */
 static void ANI_E_xx(void)
 {
 	UINT8 imm;
@@ -6073,7 +7415,9 @@ static void ANI_E_xx(void)
 	SET_Z(E);
 }
 
-/* 74 0e: 0111 0100 0000 1110 xxxx xxxx */
+/**
+ * 74 0e: 0111 0100 0000 1110 xxxx xxxx
+ */
 static void ANI_H_xx(void)
 {
 	UINT8 imm;
@@ -6082,7 +7426,9 @@ static void ANI_H_xx(void)
 	SET_Z(H);
 }
 
-/* 74 0f: 0111 0100 0000 1111 xxxx xxxx */
+/**
+ * 74 0f: 0111 0100 0000 1111 xxxx xxxx
+ */
 static void ANI_L_xx(void)
 {
 	UINT8 imm;
@@ -6091,7 +7437,9 @@ static void ANI_L_xx(void)
 	SET_Z(L);
 }
 
-/* 74 10: 0111 0100 0001 0000 xxxx xxxx */
+/**
+ * 74 10: 0111 0100 0001 0000 xxxx xxxx
+ */
 static void XRI_V_xx(void)
 {
 	UINT8 imm;
@@ -6100,7 +7448,9 @@ static void XRI_V_xx(void)
 	SET_Z(V);
 }
 
-/* 74 11: 0111 0100 0001 0001 xxxx xxxx */
+/**
+ * 74 11: 0111 0100 0001 0001 xxxx xxxx
+ */
 static void XRI_A_xx(void)
 {
 	UINT8 imm;
@@ -6109,7 +7459,9 @@ static void XRI_A_xx(void)
 	SET_Z(A);
 }
 
-/* 74 12: 0111 0100 0001 0010 xxxx xxxx */
+/**
+ * 74 12: 0111 0100 0001 0010 xxxx xxxx
+ */
 static void XRI_B_xx(void)
 {
 	UINT8 imm;
@@ -6118,7 +7470,9 @@ static void XRI_B_xx(void)
 	SET_Z(B);
 }
 
-/* 74 13: 0111 0100 0001 0011 xxxx xxxx */
+/**
+ * 74 13: 0111 0100 0001 0011 xxxx xxxx
+ */
 static void XRI_C_xx(void)
 {
 	UINT8 imm;
@@ -6127,7 +7481,9 @@ static void XRI_C_xx(void)
 	SET_Z(C);
 }
 
-/* 74 14: 0111 0100 0001 0100 xxxx xxxx */
+/**
+ * 74 14: 0111 0100 0001 0100 xxxx xxxx
+ */
 static void XRI_D_xx(void)
 {
 	UINT8 imm;
@@ -6136,7 +7492,9 @@ static void XRI_D_xx(void)
 	SET_Z(D);
 }
 
-/* 74 15: 0111 0100 0001 0101 xxxx xxxx */
+/**
+ * 74 15: 0111 0100 0001 0101 xxxx xxxx
+ */
 static void XRI_E_xx(void)
 {
 	UINT8 imm;
@@ -6145,7 +7503,9 @@ static void XRI_E_xx(void)
 	SET_Z(E);
 }
 
-/* 74 16: 0111 0100 0001 0110 xxxx xxxx */
+/**
+ * 74 16: 0111 0100 0001 0110 xxxx xxxx
+ */
 static void XRI_H_xx(void)
 {
 	UINT8 imm;
@@ -6154,7 +7514,9 @@ static void XRI_H_xx(void)
 	SET_Z(H);
 }
 
-/* 74 17: 0111 0100 0001 0111 xxxx xxxx */
+/**
+ * 74 17: 0111 0100 0001 0111 xxxx xxxx
+ */
 static void XRI_L_xx(void)
 {
 	UINT8 imm;
@@ -6163,7 +7525,9 @@ static void XRI_L_xx(void)
 	SET_Z(L);
 }
 
-/* 74 18: 0111 0100 0001 1000 xxxx xxxx */
+/**
+ * 74 18: 0111 0100 0001 1000 xxxx xxxx
+ */
 static void ORI_V_xx(void)
 {
 	UINT8 imm;
@@ -6172,7 +7536,9 @@ static void ORI_V_xx(void)
 	SET_Z(V);
 }
 
-/* 74 19: 0111 0100 0001 1001 xxxx xxxx */
+/**
+ * 74 19: 0111 0100 0001 1001 xxxx xxxx
+ */
 static void ORI_A_xx(void)
 {
 	UINT8 imm;
@@ -6181,7 +7547,9 @@ static void ORI_A_xx(void)
 	SET_Z(A);
 }
 
-/* 74 1a: 0111 0100 0001 1010 xxxx xxxx */
+/**
+ * 74 1a: 0111 0100 0001 1010 xxxx xxxx
+ */
 static void ORI_B_xx(void)
 {
 	UINT8 imm;
@@ -6190,7 +7558,9 @@ static void ORI_B_xx(void)
 	SET_Z(B);
 }
 
-/* 74 1b: 0111 0100 0001 1011 xxxx xxxx */
+/**
+ * 74 1b: 0111 0100 0001 1011 xxxx xxxx
+ */
 static void ORI_C_xx(void)
 {
 	UINT8 imm;
@@ -6199,7 +7569,9 @@ static void ORI_C_xx(void)
 	SET_Z(C);
 }
 
-/* 74 1c: 0111 0100 0001 1100 xxxx xxxx */
+/**
+ * 74 1c: 0111 0100 0001 1100 xxxx xxxx
+ */
 static void ORI_D_xx(void)
 {
 	UINT8 imm;
@@ -6208,7 +7580,9 @@ static void ORI_D_xx(void)
 	SET_Z(D);
 }
 
-/* 74 1d: 0111 0100 0001 1101 xxxx xxxx */
+/**
+ * 74 1d: 0111 0100 0001 1101 xxxx xxxx
+ */
 static void ORI_E_xx(void)
 {
 	UINT8 imm;
@@ -6217,7 +7591,9 @@ static void ORI_E_xx(void)
 	SET_Z(E);
 }
 
-/* 74 1e: 0111 0100 0001 1110 xxxx xxxx */
+/**
+ * 74 1e: 0111 0100 0001 1110 xxxx xxxx
+ */
 static void ORI_H_xx(void)
 {
 	UINT8 imm;
@@ -6226,7 +7602,9 @@ static void ORI_H_xx(void)
 	SET_Z(H);
 }
 
-/* 74 1f: 0111 0100 0001 1111 xxxx xxxx */
+/**
+ * 74 1f: 0111 0100 0001 1111 xxxx xxxx
+ */
 static void ORI_L_xx(void)
 {
 	UINT8 imm;
@@ -6235,7 +7613,9 @@ static void ORI_L_xx(void)
 	SET_Z(L);
 }
 
-/* 74 20: 0111 0100 0010 0000 xxxx xxxx */
+/**
+ * 74 20: 0111 0100 0010 0000 xxxx xxxx
+ */
 static void ADINC_V_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6248,7 +7628,9 @@ static void ADINC_V_xx(void)
 	SKIP_NC;
 }
 
-/* 74 21: 0111 0100 0010 0001 xxxx xxxx */
+/**
+ * 74 21: 0111 0100 0010 0001 xxxx xxxx
+ */
 static void ADINC_A_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6261,7 +7643,9 @@ static void ADINC_A_xx(void)
 	SKIP_NC;
 }
 
-/* 74 22: 0111 0100 0010 0010 xxxx xxxx */
+/**
+ * 74 22: 0111 0100 0010 0010 xxxx xxxx
+ */
 static void ADINC_B_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6274,7 +7658,9 @@ static void ADINC_B_xx(void)
 	SKIP_NC;
 }
 
-/* 74 23: 0111 0100 0010 0011 xxxx xxxx */
+/**
+ * 74 23: 0111 0100 0010 0011 xxxx xxxx
+ */
 static void ADINC_C_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6287,7 +7673,9 @@ static void ADINC_C_xx(void)
 	SKIP_NC;
 }
 
-/* 74 24: 0111 0100 0010 0100 xxxx xxxx */
+/**
+ * 74 24: 0111 0100 0010 0100 xxxx xxxx
+ */
 static void ADINC_D_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6300,7 +7688,9 @@ static void ADINC_D_xx(void)
 	SKIP_NC;
 }
 
-/* 74 25: 0111 0100 0010 0101 xxxx xxxx */
+/**
+ * 74 25: 0111 0100 0010 0101 xxxx xxxx
+ */
 static void ADINC_E_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6313,7 +7703,9 @@ static void ADINC_E_xx(void)
 	SKIP_NC;
 }
 
-/* 74 26: 0111 0100 0010 0110 xxxx xxxx */
+/**
+ * 74 26: 0111 0100 0010 0110 xxxx xxxx
+ */
 static void ADINC_H_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6326,7 +7718,9 @@ static void ADINC_H_xx(void)
 	SKIP_NC;
 }
 
-/* 74 27: 0111 0100 0010 0111 xxxx xxxx */
+/**
+ * 74 27: 0111 0100 0010 0111 xxxx xxxx
+ */
 static void ADINC_L_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6339,7 +7733,9 @@ static void ADINC_L_xx(void)
 	SKIP_NC;
 }
 
-/* 74 28: 0111 0100 0010 1000 xxxx xxxx */
+/**
+ * 74 28: 0111 0100 0010 1000 xxxx xxxx
+ */
 static void GTI_V_xx(void)
 {
 	UINT8 imm;
@@ -6352,7 +7748,9 @@ static void GTI_V_xx(void)
 	SKIP_NC;
 }
 
-/* 74 29: 0111 0100 0010 1001 xxxx xxxx */
+/**
+ * 74 29: 0111 0100 0010 1001 xxxx xxxx
+ */
 static void GTI_A_xx(void)
 {
 	UINT8 imm;
@@ -6365,7 +7763,9 @@ static void GTI_A_xx(void)
 	SKIP_NC;
 }
 
-/* 74 2a: 0111 0100 0010 1010 xxxx xxxx */
+/**
+ * 74 2a: 0111 0100 0010 1010 xxxx xxxx
+ */
 static void GTI_B_xx(void)
 {
 	UINT8 imm;
@@ -6378,7 +7778,9 @@ static void GTI_B_xx(void)
 	SKIP_NC;
 }
 
-/* 74 2b: 0111 0100 0010 1011 xxxx xxxx */
+/**
+ * 74 2b: 0111 0100 0010 1011 xxxx xxxx
+ */
 static void GTI_C_xx(void)
 {
 	UINT8 imm;
@@ -6391,7 +7793,9 @@ static void GTI_C_xx(void)
 	SKIP_NC;
 }
 
-/* 74 2c: 0111 0100 0010 1100 xxxx xxxx */
+/**
+ * 74 2c: 0111 0100 0010 1100 xxxx xxxx
+ */
 static void GTI_D_xx(void)
 {
 	UINT8 imm;
@@ -6404,7 +7808,9 @@ static void GTI_D_xx(void)
 	SKIP_NC;
 }
 
-/* 74 2d: 0111 0100 0010 1101 xxxx xxxx */
+/**
+ * 74 2d: 0111 0100 0010 1101 xxxx xxxx
+ */
 static void GTI_E_xx(void)
 {
 	UINT8 imm;
@@ -6417,7 +7823,9 @@ static void GTI_E_xx(void)
 	SKIP_NC;
 }
 
-/* 74 2e: 0111 0100 0010 1110 xxxx xxxx */
+/**
+ * 74 2e: 0111 0100 0010 1110 xxxx xxxx
+ */
 static void GTI_H_xx(void)
 {
 	UINT8 imm;
@@ -6430,7 +7838,9 @@ static void GTI_H_xx(void)
 	SKIP_NC;
 }
 
-/* 74 2f: 0111 0100 0010 1111 xxxx xxxx */
+/**
+ * 74 2f: 0111 0100 0010 1111 xxxx xxxx
+ */
 static void GTI_L_xx(void)
 {
 	UINT8 imm;
@@ -6443,7 +7853,9 @@ static void GTI_L_xx(void)
 	SKIP_NC;
 }
 
-/* 74 30: 0111 0100 0011 0000 xxxx xxxx */
+/**
+ * 74 30: 0111 0100 0011 0000 xxxx xxxx
+ */
 static void SUINB_V_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6455,7 +7867,9 @@ static void SUINB_V_xx(void)
 	SKIP_NC;
 }
 
-/* 74 31: 0111 0100 0011 0001 xxxx xxxx */
+/**
+ * 74 31: 0111 0100 0011 0001 xxxx xxxx
+ */
 static void SUINB_A_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6467,7 +7881,9 @@ static void SUINB_A_xx(void)
 	SKIP_NC;
 }
 
-/* 74 32: 0111 0100 0011 0010 xxxx xxxx */
+/**
+ * 74 32: 0111 0100 0011 0010 xxxx xxxx
+ */
 static void SUINB_B_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6479,7 +7895,9 @@ static void SUINB_B_xx(void)
 	SKIP_NC;
 }
 
-/* 74 33: 0111 0100 0011 0011 xxxx xxxx */
+/**
+ * 74 33: 0111 0100 0011 0011 xxxx xxxx
+ */
 static void SUINB_C_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6491,7 +7909,9 @@ static void SUINB_C_xx(void)
 	SKIP_NC;
 }
 
-/* 74 34: 0111 0100 0011 0100 xxxx xxxx */
+/**
+ * 74 34: 0111 0100 0011 0100 xxxx xxxx
+ */
 static void SUINB_D_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6503,7 +7923,9 @@ static void SUINB_D_xx(void)
 	SKIP_NC;
 }
 
-/* 74 35: 0111 0100 0011 0101 xxxx xxxx */
+/**
+ * 74 35: 0111 0100 0011 0101 xxxx xxxx
+ */
 static void SUINB_E_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6515,7 +7937,9 @@ static void SUINB_E_xx(void)
 	SKIP_NC;
 }
 
-/* 74 36: 0111 0100 0011 0110 xxxx xxxx */
+/**
+ * 74 36: 0111 0100 0011 0110 xxxx xxxx
+ */
 static void SUINB_H_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6527,7 +7951,9 @@ static void SUINB_H_xx(void)
 	SKIP_NC;
 }
 
-/* 74 37: 0111 0100 0011 0111 xxxx xxxx */
+/**
+ * 74 37: 0111 0100 0011 0111 xxxx xxxx
+ */
 static void SUINB_L_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6539,7 +7965,9 @@ static void SUINB_L_xx(void)
 	SKIP_NC;
 }
 
-/* 74 38: 0111 0100 0011 1000 xxxx xxxx */
+/**
+ * 74 38: 0111 0100 0011 1000 xxxx xxxx
+ */
 static void LTI_V_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6550,7 +7978,9 @@ static void LTI_V_xx(void)
 	SKIP_CY;
 }
 
-/* 74 39: 0111 0100 0011 1001 xxxx xxxx */
+/**
+ * 74 39: 0111 0100 0011 1001 xxxx xxxx
+ */
 static void LTI_A_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6561,7 +7991,9 @@ static void LTI_A_xx(void)
 	SKIP_CY;
 }
 
-/* 74 3a: 0111 0100 0011 1010 xxxx xxxx */
+/**
+ * 74 3a: 0111 0100 0011 1010 xxxx xxxx
+ */
 static void LTI_B_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6572,7 +8004,9 @@ static void LTI_B_xx(void)
 	SKIP_CY;
 }
 
-/* 74 3b: 0111 0100 0011 1011 xxxx xxxx */
+/**
+ * 74 3b: 0111 0100 0011 1011 xxxx xxxx
+ */
 static void LTI_C_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6583,7 +8017,9 @@ static void LTI_C_xx(void)
 	SKIP_CY;
 }
 
-/* 74 3c: 0111 0100 0011 1100 xxxx xxxx */
+/**
+ * 74 3c: 0111 0100 0011 1100 xxxx xxxx
+ */
 static void LTI_D_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6594,7 +8030,9 @@ static void LTI_D_xx(void)
 	SKIP_CY;
 }
 
-/* 74 3d: 0111 0100 0011 1101 xxxx xxxx */
+/**
+ * 74 3d: 0111 0100 0011 1101 xxxx xxxx
+ */
 static void LTI_E_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6605,7 +8043,9 @@ static void LTI_E_xx(void)
 	SKIP_CY;
 }
 
-/* 74 3e: 0111 0100 0011 1110 xxxx xxxx */
+/**
+ * 74 3e: 0111 0100 0011 1110 xxxx xxxx
+ */
 static void LTI_H_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6616,7 +8056,9 @@ static void LTI_H_xx(void)
 	SKIP_CY;
 }
 
-/* 74 3f: 0111 0100 0011 1111 xxxx xxxx */
+/**
+ * 74 3f: 0111 0100 0011 1111 xxxx xxxx
+ */
 static void LTI_L_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6627,7 +8069,9 @@ static void LTI_L_xx(void)
 	SKIP_CY;
 }
 
-/* 74 40: 0111 0100 0100 0000 xxxx xxxx */
+/**
+ * 74 40: 0111 0100 0100 0000 xxxx xxxx
+ */
 static void ADI_V_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6639,7 +8083,9 @@ static void ADI_V_xx(void)
 	V = tmp;
 }
 
-/* 74 41: 0111 0100 0100 0001 xxxx xxxx */
+/**
+ * 74 41: 0111 0100 0100 0001 xxxx xxxx
+ */
 static void ADI_A_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6651,7 +8097,9 @@ static void ADI_A_xx(void)
 	A = tmp;
 }
 
-/* 74 42: 0111 0100 0100 0010 xxxx xxxx */
+/**
+ * 74 42: 0111 0100 0100 0010 xxxx xxxx
+ */
 static void ADI_B_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6663,7 +8111,9 @@ static void ADI_B_xx(void)
 	B = tmp;
 }
 
-/* 74 43: 0111 0100 0100 0011 xxxx xxxx */
+/**
+ * 74 43: 0111 0100 0100 0011 xxxx xxxx
+ */
 static void ADI_C_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6675,7 +8125,9 @@ static void ADI_C_xx(void)
 	C = tmp;
 }
 
-/* 74 44: 0111 0100 0100 0100 xxxx xxxx */
+/**
+ * 74 44: 0111 0100 0100 0100 xxxx xxxx
+ */
 static void ADI_D_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6687,7 +8139,9 @@ static void ADI_D_xx(void)
 	D = tmp;
 }
 
-/* 74 45: 0111 0100 0100 0101 xxxx xxxx */
+/**
+ * 74 45: 0111 0100 0100 0101 xxxx xxxx
+ */
 static void ADI_E_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6699,7 +8153,9 @@ static void ADI_E_xx(void)
 	E = tmp;
 }
 
-/* 74 46: 0111 0100 0100 0110 xxxx xxxx */
+/**
+ * 74 46: 0111 0100 0100 0110 xxxx xxxx
+ */
 static void ADI_H_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6711,7 +8167,9 @@ static void ADI_H_xx(void)
 	H = tmp;
 }
 
-/* 74 47: 0111 0100 0100 0111 xxxx xxxx */
+/**
+ * 74 47: 0111 0100 0100 0111 xxxx xxxx
+ */
 static void ADI_L_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6723,7 +8181,9 @@ static void ADI_L_xx(void)
 	L = tmp;
 }
 
-/* 74 48: 0111 0100 0100 1000 xxxx xxxx */
+/**
+ * 74 48: 0111 0100 0100 1000 xxxx xxxx
+ */
 static void ONI_V_xx(void)
 {
 	UINT8 imm;
@@ -6733,7 +8193,9 @@ static void ONI_V_xx(void)
 		PSW |= SK;
 }
 
-/* 74 49: 0111 0100 0100 1001 xxxx xxxx */
+/**
+ * 74 49: 0111 0100 0100 1001 xxxx xxxx
+ */
 static void ONI_A_xx(void)
 {
 	UINT8 imm;
@@ -6743,7 +8205,9 @@ static void ONI_A_xx(void)
 		PSW |= SK;
 }
 
-/* 74 4a: 0111 0100 0100 1010 xxxx xxxx */
+/**
+ * 74 4a: 0111 0100 0100 1010 xxxx xxxx
+ */
 static void ONI_B_xx(void)
 {
 	UINT8 imm;
@@ -6753,7 +8217,9 @@ static void ONI_B_xx(void)
 		PSW |= SK;
 }
 
-/* 74 4b: 0111 0100 0100 1011 xxxx xxxx */
+/**
+ * 74 4b: 0111 0100 0100 1011 xxxx xxxx
+ */
 static void ONI_C_xx(void)
 {
 	UINT8 imm;
@@ -6763,7 +8229,9 @@ static void ONI_C_xx(void)
 		PSW |= SK;
 }
 
-/* 74 4c: 0111 0100 0100 1100 xxxx xxxx */
+/**
+ * 74 4c: 0111 0100 0100 1100 xxxx xxxx
+ */
 static void ONI_D_xx(void)
 {
 	UINT8 imm;
@@ -6773,7 +8241,9 @@ static void ONI_D_xx(void)
 		PSW |= SK;
 }
 
-/* 74 4d: 0111 0100 0100 1101 xxxx xxxx */
+/**
+ * 74 4d: 0111 0100 0100 1101 xxxx xxxx
+ */
 static void ONI_E_xx(void)
 {
 	UINT8 imm;
@@ -6783,7 +8253,9 @@ static void ONI_E_xx(void)
 		PSW |= SK;
 }
 
-/* 74 4e: 0111 0100 0100 1110 xxxx xxxx */
+/**
+ * 74 4e: 0111 0100 0100 1110 xxxx xxxx
+ */
 static void ONI_H_xx(void)
 {
 	UINT8 imm;
@@ -6793,7 +8265,9 @@ static void ONI_H_xx(void)
 		PSW |= SK;
 }
 
-/* 74 4f: 0111 0100 0100 1111 xxxx xxxx */
+/**
+ * 74 4f: 0111 0100 0100 1111 xxxx xxxx
+ */
 static void ONI_L_xx(void)
 {
 	UINT8 imm;
@@ -6803,7 +8277,9 @@ static void ONI_L_xx(void)
 		PSW |= SK;
 }
 
-/* 74 50: 0111 0100 0101 0000 xxxx xxxx */
+/**
+ * 74 50: 0111 0100 0101 0000 xxxx xxxx
+ */
 static void ACI_V_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6814,7 +8290,9 @@ static void ACI_V_xx(void)
 	V = tmp;
 }
 
-/* 74 51: 0111 0100 0101 0001 xxxx xxxx */
+/**
+ * 74 51: 0111 0100 0101 0001 xxxx xxxx
+ */
 static void ACI_A_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6825,7 +8303,9 @@ static void ACI_A_xx(void)
 	A = tmp;
 }
 
-/* 74 52: 0111 0100 0101 0010 xxxx xxxx */
+/**
+ * 74 52: 0111 0100 0101 0010 xxxx xxxx
+ */
 static void ACI_B_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6836,7 +8316,9 @@ static void ACI_B_xx(void)
 	B = tmp;
 }
 
-/* 74 53: 0111 0100 0101 0011 xxxx xxxx */
+/**
+ * 74 53: 0111 0100 0101 0011 xxxx xxxx
+ */
 static void ACI_C_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6847,7 +8329,9 @@ static void ACI_C_xx(void)
 	C = tmp;
 }
 
-/* 74 54: 0111 0100 0101 0100 xxxx xxxx */
+/**
+ * 74 54: 0111 0100 0101 0100 xxxx xxxx
+ */
 static void ACI_D_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6858,7 +8342,9 @@ static void ACI_D_xx(void)
 	D = tmp;
 }
 
-/* 74 55: 0111 0100 0101 0101 xxxx xxxx */
+/**
+ * 74 55: 0111 0100 0101 0101 xxxx xxxx
+ */
 static void ACI_E_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6869,7 +8355,9 @@ static void ACI_E_xx(void)
 	E = tmp;
 }
 
-/* 74 56: 0111 0100 0101 0110 xxxx xxxx */
+/**
+ * 74 56: 0111 0100 0101 0110 xxxx xxxx
+ */
 static void ACI_H_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6880,7 +8368,9 @@ static void ACI_H_xx(void)
 	H = tmp;
 }
 
-/* 74 57: 0111 0100 0101 0111 xxxx xxxx */
+/**
+ * 74 57: 0111 0100 0101 0111 xxxx xxxx
+ */
 static void ACI_L_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6891,7 +8381,9 @@ static void ACI_L_xx(void)
 	L = tmp;
 }
 
-/* 74 58: 0111 0100 0101 1000 xxxx xxxx */
+/**
+ * 74 58: 0111 0100 0101 1000 xxxx xxxx
+ */
 static void OFFI_V_xx(void)
 {
 	UINT8 imm;
@@ -6901,7 +8393,9 @@ static void OFFI_V_xx(void)
 		PSW |= SK;
 }
 
-/* 74 59: 0111 0100 0101 1001 xxxx xxxx */
+/**
+ * 74 59: 0111 0100 0101 1001 xxxx xxxx
+ */
 static void OFFI_A_xx(void)
 {
 	UINT8 imm;
@@ -6911,7 +8405,9 @@ static void OFFI_A_xx(void)
 		PSW |= SK;
 }
 
-/* 74 5a: 0111 0100 0101 1010 xxxx xxxx */
+/**
+ * 74 5a: 0111 0100 0101 1010 xxxx xxxx
+ */
 static void OFFI_B_xx(void)
 {
 	UINT8 imm;
@@ -6921,7 +8417,9 @@ static void OFFI_B_xx(void)
 		PSW |= SK;
 }
 
-/* 74 5b: 0111 0100 0101 1011 xxxx xxxx */
+/**
+ * 74 5b: 0111 0100 0101 1011 xxxx xxxx
+ */
 static void OFFI_C_xx(void)
 {
 	UINT8 imm;
@@ -6931,7 +8429,9 @@ static void OFFI_C_xx(void)
 		PSW |= SK;
 }
 
-/* 74 5c: 0111 0100 0101 1100 xxxx xxxx */
+/**
+ * 74 5c: 0111 0100 0101 1100 xxxx xxxx
+ */
 static void OFFI_D_xx(void)
 {
 	UINT8 imm;
@@ -6941,7 +8441,9 @@ static void OFFI_D_xx(void)
 		PSW |= SK;
 }
 
-/* 74 5d: 0111 0100 0101 1101 xxxx xxxx */
+/**
+ * 74 5d: 0111 0100 0101 1101 xxxx xxxx
+ */
 static void OFFI_E_xx(void)
 {
 	UINT8 imm;
@@ -6951,7 +8453,9 @@ static void OFFI_E_xx(void)
 		PSW |= SK;
 }
 
-/* 74 5e: 0111 0100 0101 1110 xxxx xxxx */
+/**
+ * 74 5e: 0111 0100 0101 1110 xxxx xxxx
+ */
 static void OFFI_H_xx(void)
 {
 	UINT8 imm;
@@ -6961,7 +8465,9 @@ static void OFFI_H_xx(void)
 		PSW |= SK;
 }
 
-/* 74 5f: 0111 0100 0101 1111 xxxx xxxx */
+/**
+ * 74 5f: 0111 0100 0101 1111 xxxx xxxx
+ */
 static void OFFI_L_xx(void)
 {
 	UINT8 imm;
@@ -6971,7 +8477,9 @@ static void OFFI_L_xx(void)
 		PSW |= SK;
 }
 
-/* 74 60: 0111 0100 0110 0000 xxxx xxxx */
+/**
+ * 74 60: 0111 0100 0110 0000 xxxx xxxx
+ */
 static void SUI_V_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6982,7 +8490,9 @@ static void SUI_V_xx(void)
 	V = tmp;
 }
 
-/* 74 61: 0111 0100 0110 0001 xxxx xxxx */
+/**
+ * 74 61: 0111 0100 0110 0001 xxxx xxxx
+ */
 static void SUI_A_xx(void)
 {
 	UINT8 tmp, imm;
@@ -6993,7 +8503,9 @@ static void SUI_A_xx(void)
 	A = tmp;
 }
 
-/* 74 62: 0111 0100 0110 0010 xxxx xxxx */
+/**
+ * 74 62: 0111 0100 0110 0010 xxxx xxxx
+ */
 static void SUI_B_xx(void)
 {
 	UINT8 tmp, imm;
@@ -7004,7 +8516,9 @@ static void SUI_B_xx(void)
 	B = tmp;
 }
 
-/* 74 63: 0111 0100 0110 0011 xxxx xxxx */
+/**
+ * 74 63: 0111 0100 0110 0011 xxxx xxxx
+ */
 static void SUI_C_xx(void)
 {
 	UINT8 tmp, imm;
@@ -7015,7 +8529,9 @@ static void SUI_C_xx(void)
 	C = tmp;
 }
 
-/* 74 64: 0111 0100 0110 0100 xxxx xxxx */
+/**
+ * 74 64: 0111 0100 0110 0100 xxxx xxxx
+ */
 static void SUI_D_xx(void)
 {
 	UINT8 tmp, imm;
@@ -7026,7 +8542,9 @@ static void SUI_D_xx(void)
 	D = tmp;
 }
 
-/* 74 65: 0111 0100 0110 0101 xxxx xxxx */
+/**
+ * 74 65: 0111 0100 0110 0101 xxxx xxxx
+ */
 static void SUI_E_xx(void)
 {
 	UINT8 tmp, imm;
@@ -7037,7 +8555,9 @@ static void SUI_E_xx(void)
 	E = tmp;
 }
 
-/* 74 66: 0111 0100 0110 0110 xxxx xxxx */
+/**
+ * 74 66: 0111 0100 0110 0110 xxxx xxxx
+ */
 static void SUI_H_xx(void)
 {
 	UINT8 tmp, imm;
@@ -7048,7 +8568,9 @@ static void SUI_H_xx(void)
 	H = tmp;
 }
 
-/* 74 67: 0111 0100 0110 0111 xxxx xxxx */
+/**
+ * 74 67: 0111 0100 0110 0111 xxxx xxxx
+ */
 static void SUI_L_xx(void)
 {
 	UINT8 tmp, imm;
@@ -7059,7 +8581,9 @@ static void SUI_L_xx(void)
 	L = tmp;
 }
 
-/* 74 68: 0111 0100 0110 1000 xxxx xxxx */
+/**
+ * 74 68: 0111 0100 0110 1000 xxxx xxxx
+ */
 static void NEI_V_xx(void)
 {
 	UINT8 tmp, imm;
@@ -7070,7 +8594,9 @@ static void NEI_V_xx(void)
 	SKIP_NZ;
 }
 
-/* 74 69: 0111 0100 0110 1001 xxxx xxxx */
+/**
+ * 74 69: 0111 0100 0110 1001 xxxx xxxx
+ */
 static void NEI_A_xx(void)
 {
 	UINT8 tmp, imm;
@@ -7081,7 +8607,9 @@ static void NEI_A_xx(void)
 	SKIP_NZ;
 }
 
-/* 74 6a: 0111 0100 0110 1010 xxxx xxxx */
+/**
+ * 74 6a: 0111 0100 0110 1010 xxxx xxxx
+ */
 static void NEI_B_xx(void)
 {
 	UINT8 tmp, imm;
@@ -7092,7 +8620,9 @@ static void NEI_B_xx(void)
 	SKIP_NZ;
 }
 
-/* 74 6b: 0111 0100 0110 1011 xxxx xxxx */
+/**
+ * 74 6b: 0111 0100 0110 1011 xxxx xxxx
+ */
 static void NEI_C_xx(void)
 {
 	UINT8 tmp, imm;
@@ -7103,7 +8633,9 @@ static void NEI_C_xx(void)
 	SKIP_NZ;
 }
 
-/* 74 6c: 0111 0100 0110 1100 xxxx xxxx */
+/**
+ * 74 6c: 0111 0100 0110 1100 xxxx xxxx
+ */
 static void NEI_D_xx(void)
 {
 	UINT8 tmp, imm;
@@ -7114,7 +8646,9 @@ static void NEI_D_xx(void)
 	SKIP_NZ;
 }
 
-/* 74 6d: 0111 0100 0110 1101 xxxx xxxx */
+/**
+ * 74 6d: 0111 0100 0110 1101 xxxx xxxx
+ */
 static void NEI_E_xx(void)
 {
 	UINT8 tmp, imm;
@@ -7125,7 +8659,9 @@ static void NEI_E_xx(void)
 	SKIP_NZ;
 }
 
-/* 74 6e: 0111 0100 0110 1110 xxxx xxxx */
+/**
+ * 74 6e: 0111 0100 0110 1110 xxxx xxxx
+ */
 static void NEI_H_xx(void)
 {
 	UINT8 tmp, imm;
@@ -7136,7 +8672,9 @@ static void NEI_H_xx(void)
 	SKIP_NZ;
 }
 
-/* 74 6f: 0111 0100 0110 1111 xxxx xxxx */
+/**
+ * 74 6f: 0111 0100 0110 1111 xxxx xxxx
+ */
 static void NEI_L_xx(void)
 {
 	UINT8 tmp, imm;
@@ -7147,7 +8685,9 @@ static void NEI_L_xx(void)
 	SKIP_NZ;
 }
 
-/* 74 70: 0111 0100 0111 0000 xxxx xxxx */
+/**
+ * 74 70: 0111 0100 0111 0000 xxxx xxxx
+ */
 static void SBI_V_xx(void)
 {
 	UINT8 tmp, imm;
@@ -7158,7 +8698,9 @@ static void SBI_V_xx(void)
 	V = tmp;
 }
 
-/* 74 71: 0111 0100 0111 0001 xxxx xxxx */
+/**
+ * 74 71: 0111 0100 0111 0001 xxxx xxxx
+ */
 static void SBI_A_xx(void)
 {
 	UINT8 tmp, imm;
@@ -7169,7 +8711,9 @@ static void SBI_A_xx(void)
 	A = tmp;
 }
 
-/* 74 72: 0111 0100 0111 0010 xxxx xxxx */
+/**
+ * 74 72: 0111 0100 0111 0010 xxxx xxxx
+ */
 static void SBI_B_xx(void)
 {
 	UINT8 tmp, imm;
@@ -7180,7 +8724,9 @@ static void SBI_B_xx(void)
 	B = tmp;
 }
 
-/* 74 73: 0111 0100 0111 0011 xxxx xxxx */
+/**
+ * 74 73: 0111 0100 0111 0011 xxxx xxxx
+ */
 static void SBI_C_xx(void)
 {
 	UINT8 tmp, imm;
@@ -7191,7 +8737,9 @@ static void SBI_C_xx(void)
 	C = tmp;
 }
 
-/* 74 74: 0111 0100 0111 0100 xxxx xxxx */
+/**
+ * 74 74: 0111 0100 0111 0100 xxxx xxxx
+ */
 static void SBI_D_xx(void)
 {
 	UINT8 tmp, imm;
@@ -7202,7 +8750,9 @@ static void SBI_D_xx(void)
 	D = tmp;
 }
 
-/* 74 75: 0111 0100 0111 0101 xxxx xxxx */
+/**
+ * 74 75: 0111 0100 0111 0101 xxxx xxxx
+ */
 static void SBI_E_xx(void)
 {
 	UINT8 tmp, imm;
@@ -7213,7 +8763,9 @@ static void SBI_E_xx(void)
 	E = tmp;
 }
 
-/* 74 76: 0111 0100 0111 0110 xxxx xxxx */
+/**
+ * 74 76: 0111 0100 0111 0110 xxxx xxxx
+ */
 static void SBI_H_xx(void)
 {
 	UINT8 tmp, imm;
@@ -7224,7 +8776,9 @@ static void SBI_H_xx(void)
 	H = tmp;
 }
 
-/* 74 77: 0111 0100 0111 0111 xxxx xxxx */
+/**
+ * 74 77: 0111 0100 0111 0111 xxxx xxxx
+ */
 static void SBI_L_xx(void)
 {
 	UINT8 tmp, imm;
@@ -7235,7 +8789,9 @@ static void SBI_L_xx(void)
 	L = tmp;
 }
 
-/* 74 78: 0111 0100 0111 1000 xxxx xxxx */
+/**
+ * 74 78: 0111 0100 0111 1000 xxxx xxxx
+ */
 static void EQI_V_xx(void)
 {
 	UINT8 tmp, imm;
@@ -7246,7 +8802,9 @@ static void EQI_V_xx(void)
 	SKIP_Z;
 }
 
-/* 74 79: 0111 0100 0111 1001 xxxx xxxx */
+/**
+ * 74 79: 0111 0100 0111 1001 xxxx xxxx
+ */
 static void EQI_A_xx(void)
 {
 	UINT8 tmp, imm;
@@ -7257,7 +8815,9 @@ static void EQI_A_xx(void)
 	SKIP_Z;
 }
 
-/* 74 7a: 0111 0100 0111 1010 xxxx xxxx */
+/**
+ * 74 7a: 0111 0100 0111 1010 xxxx xxxx
+ */
 static void EQI_B_xx(void)
 {
 	UINT8 tmp, imm;
@@ -7268,7 +8828,9 @@ static void EQI_B_xx(void)
 	SKIP_Z;
 }
 
-/* 74 7b: 0111 0100 0111 1011 xxxx xxxx */
+/**
+ * 74 7b: 0111 0100 0111 1011 xxxx xxxx
+ */
 static void EQI_C_xx(void)
 {
 	UINT8 tmp, imm;
@@ -7279,7 +8841,9 @@ static void EQI_C_xx(void)
 	SKIP_Z;
 }
 
-/* 74 7c: 0111 0100 0111 1100 xxxx xxxx */
+/**
+ * 74 7c: 0111 0100 0111 1100 xxxx xxxx
+ */
 static void EQI_D_xx(void)
 {
 	UINT8 tmp, imm;
@@ -7290,7 +8854,9 @@ static void EQI_D_xx(void)
 	SKIP_Z;
 }
 
-/* 74 7d: 0111 0100 0111 1101 xxxx xxxx */
+/**
+ * 74 7d: 0111 0100 0111 1101 xxxx xxxx
+ */
 static void EQI_E_xx(void)
 {
 	UINT8 tmp, imm;
@@ -7301,7 +8867,9 @@ static void EQI_E_xx(void)
 	SKIP_Z;
 }
 
-/* 74 7e: 0111 0100 0111 1110 xxxx xxxx */
+/**
+ * 74 7e: 0111 0100 0111 1110 xxxx xxxx
+ */
 static void EQI_H_xx(void)
 {
 	UINT8 tmp, imm;
@@ -7312,7 +8880,9 @@ static void EQI_H_xx(void)
 	SKIP_Z;
 }
 
-/* 74 7f: 0111 0100 0111 1111 xxxx xxxx */
+/**
+ * 74 7f: 0111 0100 0111 1111 xxxx xxxx
+ */
 static void EQI_L_xx(void)
 {
 	UINT8 tmp, imm;
@@ -7323,7 +8893,9 @@ static void EQI_L_xx(void)
 	SKIP_Z;
 }
 
-/* 74 88: 0111 0100 1000 1000 oooo oooo */
+/**
+ * 74 88: 0111 0100 1000 1000 oooo oooo
+ */
 static void ANAW_wa(void)
 {
 	PAIR ea = upd7810.va;
@@ -7333,28 +8905,36 @@ static void ANAW_wa(void)
 	SET_Z(A);
 }
 
-/* 74 8d: 0111 0100 1000 1101 */
+/**
+ * 74 8d: 0111 0100 1000 1101
+ */
 static void DAN_EA_BC(void)
 {
 	EA &= BC;
 	SET_Z(EA);
 }
 
-/* 74 8e: 0111 0100 1000 1110 */
+/**
+ * 74 8e: 0111 0100 1000 1110
+ */
 static void DAN_EA_DE(void)
 {
 	EA &= DE;
 	SET_Z(EA);
 }
 
-/* 74 8f: 0111 0100 1000 1111 */
+/**
+ * 74 8f: 0111 0100 1000 1111
+ */
 static void DAN_EA_HL(void)
 {
 	EA &= HL;
 	SET_Z(EA);
 }
 
-/* 74 90: 0111 0100 1001 0000 oooo oooo */
+/**
+ * 74 90: 0111 0100 1001 0000 oooo oooo
+ */
 static void XRAW_wa(void)
 {
 	PAIR ea = upd7810.va;
@@ -7364,28 +8944,36 @@ static void XRAW_wa(void)
 	SET_Z(A);
 }
 
-/* 74 95: 0111 0100 1001 0101 */
+/**
+ * 74 95: 0111 0100 1001 0101
+ */
 static void DXR_EA_BC(void)
 {
 	EA ^= BC;
 	SET_Z(EA);
 }
 
-/* 74 96: 0111 0100 1001 0110 */
+/**
+ * 74 96: 0111 0100 1001 0110
+ */
 static void DXR_EA_DE(void)
 {
 	EA ^= DE;
 	SET_Z(EA);
 }
 
-/* 74 97: 0111 0100 1001 0111 */
+/**
+ * 74 97: 0111 0100 1001 0111
+ */
 static void DXR_EA_HL(void)
 {
 	EA ^= HL;
 	SET_Z(EA);
 }
 
-/* 74 98: 0111 0100 1001 1000 oooo oooo */
+/**
+ * 74 98: 0111 0100 1001 1000 oooo oooo
+ */
 static void ORAW_wa(void)
 {
 	PAIR ea = upd7810.va;
@@ -7395,28 +8983,36 @@ static void ORAW_wa(void)
 	SET_Z(A);
 }
 
-/* 74 9d: 0111 0100 1001 1101 */
+/**
+ * 74 9d: 0111 0100 1001 1101
+ */
 static void DOR_EA_BC(void)
 {
 	EA |= BC;
 	SET_Z(EA);
 }
 
-/* 74 9e: 0111 0100 1001 1110 */
+/**
+ * 74 9e: 0111 0100 1001 1110
+ */
 static void DOR_EA_DE(void)
 {
 	EA |= DE;
 	SET_Z(EA);
 }
 
-/* 74 9f: 0111 0100 1001 1111 */
+/**
+ * 74 9f: 0111 0100 1001 1111
+ */
 static void DOR_EA_HL(void)
 {
 	EA |= HL;
 	SET_Z(EA);
 }
 
-/* 74 a0: 0111 0100 1010 0000 oooo oooo */
+/**
+ * 74 a0: 0111 0100 1010 0000 oooo oooo
+ */
 static void ADDNCW_wa(void)
 {
 	PAIR ea = upd7810.va;
@@ -7430,7 +9026,9 @@ static void ADDNCW_wa(void)
 	SKIP_NC;
 }
 
-/* 74 a5: 0111 0100 1010 0101 */
+/**
+ * 74 a5: 0111 0100 1010 0101
+ */
 static void DADDNC_EA_BC(void)
 {
 	UINT16 tmp = EA + BC;
@@ -7440,7 +9038,9 @@ static void DADDNC_EA_BC(void)
 	SKIP_NC;
 }
 
-/* 74 a6: 0111 0100 1010 0110 */
+/**
+ * 74 a6: 0111 0100 1010 0110
+ */
 static void DADDNC_EA_DE(void)
 {
 	UINT16 tmp = EA + DE;
@@ -7450,7 +9050,9 @@ static void DADDNC_EA_DE(void)
 	SKIP_NC;
 }
 
-/* 74 a7: 0111 0100 1010 0111 */
+/**
+ * 74 a7: 0111 0100 1010 0111
+ */
 static void DADDNC_EA_HL(void)
 {
 	UINT16 tmp = EA + HL;
@@ -7460,7 +9062,9 @@ static void DADDNC_EA_HL(void)
 	SKIP_NC;
 }
 
-/* 74 a8: 0111 0100 1010 1000 oooo oooo */
+/**
+ * 74 a8: 0111 0100 1010 1000 oooo oooo
+ */
 static void GTAW_wa(void)
 {
 	PAIR ea = upd7810.va;
@@ -7472,7 +9076,9 @@ static void GTAW_wa(void)
 	SKIP_NC;
 }
 
-/* 74 ad: 0111 0100 1010 1101 */
+/**
+ * 74 ad: 0111 0100 1010 1101
+ */
 static void DGT_EA_BC(void)
 {
 	UINT32 tmp = EA - BC - 1;
@@ -7480,7 +9086,9 @@ static void DGT_EA_BC(void)
 	SKIP_NC;
 }
 
-/* 74 ae: 0111 0100 1010 1110 */
+/**
+ * 74 ae: 0111 0100 1010 1110
+ */
 static void DGT_EA_DE(void)
 {
 	UINT32 tmp = EA - DE - 1;
@@ -7488,7 +9096,9 @@ static void DGT_EA_DE(void)
 	SKIP_NC;
 }
 
-/* 74 af: 0111 0100 1010 1111 */
+/**
+ * 74 af: 0111 0100 1010 1111
+ */
 static void DGT_EA_HL(void)
 {
 	UINT32 tmp = EA - HL - 1;
@@ -7496,7 +9106,9 @@ static void DGT_EA_HL(void)
 	SKIP_NC;
 }
 
-/* 74 b0: 0111 0100 1011 0000 oooo oooo */
+/**
+ * 74 b0: 0111 0100 1011 0000 oooo oooo
+ */
 static void SUBNBW_wa(void)
 {
 	PAIR ea = upd7810.va;
@@ -7509,7 +9121,9 @@ static void SUBNBW_wa(void)
 	SKIP_NC;
 }
 
-/* 74 b5: 0111 0100 1011 0101 */
+/**
+ * 74 b5: 0111 0100 1011 0101
+ */
 static void DSUBNB_EA_BC(void)
 {
 	UINT16 tmp = EA - BC;
@@ -7518,7 +9132,9 @@ static void DSUBNB_EA_BC(void)
 	SKIP_NC;
 }
 
-/* 74 b6: 0111 0100 1011 0110 */
+/**
+ * 74 b6: 0111 0100 1011 0110
+ */
 static void DSUBNB_EA_DE(void)
 {
 	UINT16 tmp = EA - DE;
@@ -7527,7 +9143,9 @@ static void DSUBNB_EA_DE(void)
 	SKIP_NC;
 }
 
-/* 74 b7: 0111 0100 1011 0111 */
+/**
+ * 74 b7: 0111 0100 1011 0111
+ */
 static void DSUBNB_EA_HL(void)
 {
 	UINT16 tmp;
@@ -7538,7 +9156,9 @@ static void DSUBNB_EA_HL(void)
 	SKIP_NC;
 }
 
-/* 74 b8: 0111 0100 1011 1000 oooo oooo */
+/**
+ * 74 b8: 0111 0100 1011 1000 oooo oooo
+ */
 static void LTAW_wa(void)
 {
 	PAIR ea = upd7810.va;
@@ -7550,7 +9170,9 @@ static void LTAW_wa(void)
 	SKIP_CY;
 }
 
-/* 74 bd: 0111 0100 1011 1101 */
+/**
+ * 74 bd: 0111 0100 1011 1101
+ */
 static void DLT_EA_BC(void)
 {
 	UINT16 tmp = EA - BC;
@@ -7558,7 +9180,9 @@ static void DLT_EA_BC(void)
 	SKIP_CY;
 }
 
-/* 74 be: 0111 0100 1011 1110 */
+/**
+ * 74 be: 0111 0100 1011 1110
+ */
 static void DLT_EA_DE(void)
 {
 	UINT16 tmp = EA - DE;
@@ -7566,7 +9190,9 @@ static void DLT_EA_DE(void)
 	SKIP_CY;
 }
 
-/* 74 bf: 0111 0100 1011 1111 */
+/**
+ * 74 bf: 0111 0100 1011 1111
+ */
 static void DLT_EA_HL(void)
 {
 	UINT16 tmp = EA - HL;
@@ -7574,7 +9200,9 @@ static void DLT_EA_HL(void)
 	SKIP_CY;
 }
 
-/* 74 c0: 0111 0100 1100 0000 oooo oooo */
+/**
+ * 74 c0: 0111 0100 1100 0000 oooo oooo
+ */
 static void ADDW_wa(void)
 {
 	PAIR ea = upd7810.va;
@@ -7585,7 +9213,9 @@ static void ADDW_wa(void)
 	A = tmp;
 }
 
-/* 74 c5: 0111 0100 1100 0101 */
+/**
+ * 74 c5: 0111 0100 1100 0101
+ */
 static void DADD_EA_BC(void)
 {
 	UINT16 tmp = EA + BC;
@@ -7593,7 +9223,9 @@ static void DADD_EA_BC(void)
 	EA = tmp;
 }
 
-/* 74 c6: 0111 0100 1100 0110 */
+/**
+ * 74 c6: 0111 0100 1100 0110
+ */
 static void DADD_EA_DE(void)
 {
 	UINT16 tmp = EA + DE;
@@ -7601,7 +9233,9 @@ static void DADD_EA_DE(void)
 	EA = tmp;
 }
 
-/* 74 c7: 0111 0100 1100 0111 */
+/**
+ * 74 c7: 0111 0100 1100 0111
+ */
 static void DADD_EA_HL(void)
 {
 	UINT16 tmp = EA + HL;
@@ -7609,7 +9243,9 @@ static void DADD_EA_HL(void)
 	EA = tmp;
 }
 
-/* 74 c8: 0111 0100 1100 1000 oooo oooo */
+/**
+ * 74 c8: 0111 0100 1100 1000 oooo oooo
+ */
 static void ONAW_wa(void)
 {
 	PAIR ea = upd7810.va;
@@ -7621,7 +9257,9 @@ static void ONAW_wa(void)
 		PSW |= Z;
 }
 
-/* 74 cd: 0111 0100 1100 1101 */
+/**
+ * 74 cd: 0111 0100 1100 1101
+ */
 static void DON_EA_BC(void)
 {
 	if (EA & BC)
@@ -7630,7 +9268,9 @@ static void DON_EA_BC(void)
 		PSW |= Z;
 }
 
-/* 74 ce: 0111 0100 1100 1110 */
+/**
+ * 74 ce: 0111 0100 1100 1110
+ */
 static void DON_EA_DE(void)
 {
 	if (EA & DE)
@@ -7639,7 +9279,9 @@ static void DON_EA_DE(void)
 		PSW |= Z;
 }
 
-/* 74 cf: 0111 0100 1100 1111 */
+/**
+ * 74 cf: 0111 0100 1100 1111
+ */
 static void DON_EA_HL(void)
 {
 	if (EA & HL)
@@ -7648,7 +9290,9 @@ static void DON_EA_HL(void)
 		PSW |= Z;
 }
 
-/* 74 d0: 0111 0100 1101 0000 oooo oooo */
+/**
+ * 74 d0: 0111 0100 1101 0000 oooo oooo
+ */
 static void ADCW_wa(void)
 {
 	PAIR ea = upd7810.va;
@@ -7660,7 +9304,9 @@ static void ADCW_wa(void)
 	A = tmp;
 }
 
-/* 74 d5: 0111 0100 1101 0101 */
+/**
+ * 74 d5: 0111 0100 1101 0101
+ */
 static void DADC_EA_BC(void)
 {
 	UINT16 tmp = EA + BC + (PSW & CY);
@@ -7668,7 +9314,9 @@ static void DADC_EA_BC(void)
 	EA = tmp;
 }
 
-/* 74 d6: 0111 0100 1101 0110 */
+/**
+ * 74 d6: 0111 0100 1101 0110
+ */
 static void DADC_EA_DE(void)
 {
 	UINT16 tmp = EA + DE + (PSW & CY);
@@ -7676,7 +9324,9 @@ static void DADC_EA_DE(void)
 	EA = tmp;
 }
 
-/* 74 d7: 0111 0100 1101 0111 */
+/**
+ * 74 d7: 0111 0100 1101 0111
+ */
 static void DADC_EA_HL(void)
 {
 	UINT16 tmp = EA + HL + (PSW & CY);
@@ -7684,7 +9334,9 @@ static void DADC_EA_HL(void)
 	EA = tmp;
 }
 
-/* 74 d8: 0111 0100 1101 1000 oooo oooo */
+/**
+ * 74 d8: 0111 0100 1101 1000 oooo oooo
+ */
 static void OFFAW_wa(void)
 {
 	PAIR ea = upd7810.va;
@@ -7696,7 +9348,9 @@ static void OFFAW_wa(void)
 		PSW = PSW | Z | SK;
 }
 
-/* 74 dd: 0111 0100 1101 1101 */
+/**
+ * 74 dd: 0111 0100 1101 1101
+ */
 static void DOFF_EA_BC(void)
 {
 	if ( EA & BC )
@@ -7705,7 +9359,9 @@ static void DOFF_EA_BC(void)
 		PSW = PSW | Z | SK;
 }
 
-/* 74 de: 0111 0100 1101 1110 */
+/**
+ * 74 de: 0111 0100 1101 1110
+ */
 static void DOFF_EA_DE(void)
 {
 	if ( EA & DE )
@@ -7714,7 +9370,9 @@ static void DOFF_EA_DE(void)
 		PSW = PSW | Z | SK;
 }
 
-/* 74 df: 0111 0100 1101 1111 */
+/**
+ * 74 df: 0111 0100 1101 1111
+ */
 static void DOFF_EA_HL(void)
 {
 	if ( EA & HL )
@@ -7723,7 +9381,9 @@ static void DOFF_EA_HL(void)
 		PSW = PSW | Z | SK;
 }
 
-/* 74 e0: 0111 0100 1110 0000 oooo oooo */
+/**
+ * 74 e0: 0111 0100 1110 0000 oooo oooo
+ */
 static void SUBW_wa(void)
 {
 	PAIR ea = upd7810.va;
@@ -7735,7 +9395,9 @@ static void SUBW_wa(void)
 	A = tmp;
 }
 
-/* 74 e5: 0111 0100 1110 0101 */
+/**
+ * 74 e5: 0111 0100 1110 0101
+ */
 static void DSUB_EA_BC(void)
 {
 	UINT16 tmp = EA - BC;
@@ -7743,7 +9405,9 @@ static void DSUB_EA_BC(void)
 	EA = tmp;
 }
 
-/* 74 e6: 0111 0100 1110 0110 */
+/**
+ * 74 e6: 0111 0100 1110 0110
+ */
 static void DSUB_EA_DE(void)
 {
 	UINT16 tmp = EA - DE;
@@ -7751,7 +9415,9 @@ static void DSUB_EA_DE(void)
 	EA = tmp;
 }
 
-/* 74 e7: 0111 0100 1110 0111 */
+/**
+ * 74 e7: 0111 0100 1110 0111
+ */
 static void DSUB_EA_HL(void)
 {
 	UINT16 tmp = EA - HL;
@@ -7759,7 +9425,9 @@ static void DSUB_EA_HL(void)
 	EA = tmp;
 }
 
-/* 74 e8: 0111 0100 1110 1000 oooo oooo */
+/**
+ * 74 e8: 0111 0100 1110 1000 oooo oooo
+ */
 static void NEAW_wa(void)
 {
 	PAIR ea = upd7810.va;
@@ -7771,7 +9439,9 @@ static void NEAW_wa(void)
 	SKIP_NZ;
 }
 
-/* 74 ed: 0111 0100 1110 1101 */
+/**
+ * 74 ed: 0111 0100 1110 1101
+ */
 static void DNE_EA_BC(void)
 {
 	UINT16 tmp;
@@ -7781,7 +9451,9 @@ static void DNE_EA_BC(void)
 	SKIP_NZ;
 }
 
-/* 74 ee: 0111 0100 1110 1110 */
+/**
+ * 74 ee: 0111 0100 1110 1110
+ */
 static void DNE_EA_DE(void)
 {
 	UINT16 tmp;
@@ -7791,7 +9463,9 @@ static void DNE_EA_DE(void)
 	SKIP_NZ;
 }
 
-/* 74 ef: 0111 0100 1110 1111 */
+/**
+ * 74 ef: 0111 0100 1110 1111
+ */
 static void DNE_EA_HL(void)
 {
 	UINT16 tmp;
@@ -7801,7 +9475,9 @@ static void DNE_EA_HL(void)
 	SKIP_NZ;
 }
 
-/* 74 f0: 0111 0100 1111 0000 oooo oooo */
+/**
+ * 74 f0: 0111 0100 1111 0000 oooo oooo
+ */
 static void SBBW_wa(void)
 {
 	PAIR ea = upd7810.va;
@@ -7813,7 +9489,9 @@ static void SBBW_wa(void)
 	A = tmp;
 }
 
-/* 74 f5: 0111 0100 1111 0101 */
+/**
+ * 74 f5: 0111 0100 1111 0101
+ */
 static void DSBB_EA_BC(void)
 {
 	UINT16 tmp = EA - BC - (PSW & CY);
@@ -7821,7 +9499,9 @@ static void DSBB_EA_BC(void)
 	EA = tmp;
 }
 
-/* 74 f6: 0111 0100 1111 0110 */
+/**
+ * 74 f6: 0111 0100 1111 0110
+ */
 static void DSBB_EA_DE(void)
 {
 	UINT16 tmp = EA - DE - (PSW & CY);
@@ -7829,7 +9509,9 @@ static void DSBB_EA_DE(void)
 	EA = tmp;
 }
 
-/* 74 f7: 0111 0100 1111 0111 */
+/**
+ * 74 f7: 0111 0100 1111 0111
+ */
 static void DSBB_EA_HL(void)
 {
 	UINT16 tmp = EA - HL - (PSW & CY);
@@ -7837,7 +9519,9 @@ static void DSBB_EA_HL(void)
 	EA = tmp;
 }
 
-/* 74 f8: 0111 0100 1111 1000 oooo oooo */
+/**
+ * 74 f8: 0111 0100 1111 1000 oooo oooo
+ */
 static void EQAW_wa(void)
 {
 	PAIR ea = upd7810.va;
@@ -7849,7 +9533,9 @@ static void EQAW_wa(void)
 	SKIP_Z;
 }
 
-/* 74 fd: 0111 0100 1111 1101 */
+/**
+ * 74 fd: 0111 0100 1111 1101
+ */
 static void DEQ_EA_BC(void)
 {
 	UINT16 tmp;
@@ -7859,7 +9545,9 @@ static void DEQ_EA_BC(void)
 	SKIP_Z;
 }
 
-/* 74 fe: 0111 0100 1111 1110 */
+/**
+ * 74 fe: 0111 0100 1111 1110
+ */
 static void DEQ_EA_DE(void)
 {
 	UINT16 tmp;
@@ -7869,7 +9557,9 @@ static void DEQ_EA_DE(void)
 	SKIP_Z;
 }
 
-/* 74 ff: 0111 0100 1111 1111 */
+/**
+ * 74 ff: 0111 0100 1111 1111
+ */
 static void DEQ_EA_HL(void)
 {
 	UINT16 tmp;
@@ -7879,16 +9569,16 @@ static void DEQ_EA_HL(void)
 	SKIP_Z;
 }
 
-/************************************************
- * main opcodes
- ************************************************/
-
-/* 00: 0000 0000 */
+/**
+ * 00: 0000 0000
+ */
 static void NOP(void)
 {
 }
 
-/* 01: 0000 0001 oooo oooo */
+/**
+ * 01: 0000 0001 oooo oooo
+ */
 static void LDAW_wa(void)
 {
 	PAIR ea = upd7810.va;
@@ -7898,26 +9588,34 @@ static void LDAW_wa(void)
 	A = RM( ea.d );
 }
 
-/* 02: 0000 0010 */
+/**
+ * 02: 0000 0010
+ */
 static void INX_SP(void)
 {
 	SP++;
 }
 
-/* 03: 0000 0011 */
+/**
+ * 03: 0000 0011
+ */
 static void DCX_SP(void)
 {
 	SP--;
 }
 
-/* 04: 0000 0100 llll llll hhhh hhhh */
+/**
+ * 04: 0000 0100 llll llll hhhh hhhh
+ */
 static void LXI_S_w(void)
 {
 	RDOPARG( SPL );
 	RDOPARG( SPH );
 }
 
-/* 05: 0000 0101 oooo oooo xxxx xxxx */
+/**
+ * 05: 0000 0101 oooo oooo xxxx xxxx
+ */
 static void ANIW_wa_xx(void)
 {
 	PAIR ea = upd7810.va;
@@ -7934,55 +9632,73 @@ static void ANIW_wa_xx(void)
 /* 07: 0000 0111 xxxx xxxx */
 /* ANI_A_xx already defined (long form) */
 
-/* 08: 0000 1000 */
+/**
+ * 08: 0000 1000
+ */
 static void MOV_A_EAH(void)
 {
 	A = EAH;
 }
 
-/* 09: 0000 1001 */
+/**
+ * 09: 0000 1001
+ */
 static void MOV_A_EAL(void)
 {
 	A = EAL;
 }
 
-/* 0a: 0000 1010 */
+/**
+ * 0a: 0000 1010
+ */
 static void MOV_A_B(void)
 {
 	A = B;
 }
 
-/* 0b: 0000 1011 */
+/**
+ * 0b: 0000 1011
+ */
 static void MOV_A_C(void)
 {
 	A = C;
 }
 
-/* 0c: 0000 1100 */
+/**
+ * 0c: 0000 1100
+ */
 static void MOV_A_D(void)
 {
 	A = D;
 }
 
-/* 0d: 0000 1101 */
+/**
+ * 0d: 0000 1101
+ */
 static void MOV_A_E(void)
 {
 	A = E;
 }
 
-/* 0e: 0000 1110 */
+/**
+ * 0e: 0000 1110
+ */
 static void MOV_A_H(void)
 {
 	A = H;
 }
 
-/* 0f: 0000 1111 */
+/**
+ * 0f: 0000 1111
+ */
 static void MOV_A_L(void)
 {
 	A = L;
 }
 
-/* 10: 0001 0000 */
+/**
+ * 10: 0001 0000
+ */
 static void EXA(void)
 {
 	UINT16 tmp;
@@ -7990,7 +9706,9 @@ static void EXA(void)
 	tmp = VA; VA = VA2; VA2 = tmp;
 }
 
-/* 11: 0001 0001 */
+/**
+ * 11: 0001 0001
+ */
 static void EXX(void)
 {
 	UINT16 tmp;
@@ -7999,7 +9717,9 @@ static void EXX(void)
 	tmp = HL; HL = HL2; HL2 = tmp;
 }
 
-/* 48 AD (7807 only) */
+/**
+ * 48 AD (7807 only)
+ */
 static void EXR(void)
 {
 	UINT16 tmp;
@@ -8010,26 +9730,34 @@ static void EXR(void)
 	tmp = VA; VA = VA2; VA2 = tmp;
 }
 
-/* 12: 0001 0010 */
+/**
+ * 12: 0001 0010
+ */
 static void INX_BC(void)
 {
 	BC++;
 }
 
-/* 13: 0001 0011 */
+/**
+ * 13: 0001 0011
+ */
 static void DCX_BC(void)
 {
 	BC--;
 }
 
-/* 14: 0001 0100 llll llll hhhh hhhh */
+/**
+ * 14: 0001 0100 llll llll hhhh hhhh
+ */
 static void LXI_B_w(void)
 {
 	RDOPARG( C );
 	RDOPARG( B );
 }
 
-/* 15: 0001 0101 oooo oooo xxxx xxxx */
+/**
+ * 15: 0001 0101 oooo oooo xxxx xxxx
+ */
 static void ORIW_wa_xx(void)
 {
 	PAIR ea = upd7810.va;
@@ -8049,55 +9777,73 @@ static void ORIW_wa_xx(void)
 /* 17: 0001 0111 xxxx xxxx */
 /* ORI_A_xx already defined (long form) */
 
-/* 18: 0001 1000 */
+/**
+ * 18: 0001 1000
+ */
 static void MOV_EAH_A(void)
 {
 	EAH = A;
 }
 
-/* 19: 0001 1001 */
+/**
+ * 19: 0001 1001
+ */
 static void MOV_EAL_A(void)
 {
 	EAL = A;
 }
 
-/* 1a: 0001 1010 */
+/**
+ * 1a: 0001 1010
+ */
 static void MOV_B_A(void)
 {
 	B = A;
 }
 
-/* 1b: 0001 1011 */
+/**
+ * 1b: 0001 1011
+ */
 static void MOV_C_A(void)
 {
 	C = A;
 }
 
-/* 1c: 0001 1100 */
+/**
+ * 1c: 0001 1100
+ */
 static void MOV_D_A(void)
 {
 	D = A;
 }
 
-/* 1d: 0001 1101 */
+/**
+ * 1d: 0001 1101
+ */
 static void MOV_E_A(void)
 {
 	E = A;
 }
 
-/* 1e: 0001 1110 */
+/**
+ * 1e: 0001 1110
+ */
 static void MOV_H_A(void)
 {
 	H = A;
 }
 
-/* 1f: 0001 1111 */
+/**
+ * 1f: 0001 1111
+ */
 static void MOV_L_A(void)
 {
 	L = A;
 }
 
-/* 20: 0010 0000 oooo oooo */
+/**
+ * 20: 0010 0000 oooo oooo
+ */
 static void INRW_wa(void)
 {
 	PAIR ea = upd7810.va;
@@ -8111,33 +9857,43 @@ static void INRW_wa(void)
 	SKIP_CY;
 }
 
-/* 21: 0010 0001 */
+/**
+ * 21: 0010 0001
+ */
 static void JB(void)
 {
 	PC = BC;
 	change_pc( PCD );
 }
 
-/* 22: 0010 0010 */
+/**
+ * 22: 0010 0010
+ */
 static void INX_DE(void)
 {
 	DE++;
 }
 
-/* 23: 0010 0011 */
+/**
+ * 23: 0010 0011
+ */
 static void DCX_DE(void)
 {
 	DE--;
 }
 
-/* 24: 0010 0100 llll llll hhhh hhhh */
+/**
+ * 24: 0010 0100 llll llll hhhh hhhh
+ */
 static void LXI_D_w(void)
 {
 	RDOPARG( E );
 	RDOPARG( D );
 }
 
-/* 25: 0010 0101 oooo oooo xxxx xxxx */
+/**
+ * 25: 0010 0101 oooo oooo xxxx xxxx
+ */
 static void GTIW_wa_xx(void)
 {
 	PAIR ea = upd7810.va;
@@ -8158,53 +9914,69 @@ static void GTIW_wa_xx(void)
 /* 27: 0010 0111 xxxx xxxx */
 /* GTI_A_xx already defined (long form) */
 
-/* 29: 0010 1001 */
+/**
+ * 29: 0010 1001
+ */
 static void LDAX_B(void)
 {
 	A = RM( BC );
 }
 
-/* 2a: 0010 1010 */
+/**
+ * 2a: 0010 1010
+ */
 static void LDAX_D(void)
 {
 	A = RM( DE );
 }
 
-/* 2b: 0010 1011 */
+/**
+ * 2b: 0010 1011
+ */
 static void LDAX_H(void)
 {
 	A = RM( HL );
 }
 
-/* 2c: 0010 1100 */
+/**
+ * 2c: 0010 1100
+ */
 static void LDAX_Dp(void)
 {
 	A = RM( DE );
 	DE++;
 }
 
-/* 2d: 0010 1101 dddd dddd */
+/**
+ * 2d: 0010 1101 dddd dddd
+ */
 static void LDAX_Hp(void)
 {
 	A = RM( HL );
 	HL++;
 }
 
-/* 2e: 0010 1110 dddd dddd */
+/**
+ * 2e: 0010 1110 dddd dddd
+ */
 static void LDAX_Dm(void)
 {
 	A = RM( DE );
 	DE--;
 }
 
-/* 2f: 0010 1111 dddd dddd */
+/**
+ * 2f: 0010 1111 dddd dddd
+ */
 static void LDAX_Hm(void)
 {
 	A = RM( HL );
 	HL--;
 }
 
-/* 30: 0011 0000 oooo oooo */
+/**
+ * 30: 0011 0000 oooo oooo
+ */
 static void DCRW_wa(void)
 {
 	PAIR ea = upd7810.va;
@@ -8218,7 +9990,9 @@ static void DCRW_wa(void)
 	SKIP_CY;
 }
 
-/* 31: 0011 0001 */
+/**
+ * 31: 0011 0001
+ */
 static void BLOCK(void)
 {
 	WM( DE, RM( HL ) );
@@ -8234,19 +10008,25 @@ static void BLOCK(void)
 	}
 }
 
-/* 32: 0011 0010 */
+/**
+ * 32: 0011 0010
+ */
 static void INX_HL(void)
 {
 	HL++;
 }
 
-/* 33: 0011 0011 */
+/**
+ * 33: 0011 0011
+ */
 static void DCX_HL(void)
 {
 	HL--;
 }
 
-/* 34: 0011 0100 llll llll hhhh hhhh */
+/**
+ * 34: 0011 0100 llll llll hhhh hhhh
+ */
 static void LXI_H_w(void)
 {
 	if (PSW & L0) { /* overlay active? */
@@ -8258,7 +10038,9 @@ static void LXI_H_w(void)
 	PSW |= L0;
 }
 
-/* 35: 0011 0101 oooo oooo xxxx xxxx */
+/**
+ * 35: 0011 0101 oooo oooo xxxx xxxx
+ */
 static void LTIW_wa_xx(void)
 {
 	PAIR ea = upd7810.va;
@@ -8278,53 +10060,69 @@ static void LTIW_wa_xx(void)
 /* 37: 0011 0111 xxxx xxxx */
 /* LTI_A_xx already defined (long form) */
 
-/* 39: 0011 1001 */
+/**
+ * 39: 0011 1001
+ */
 static void STAX_B(void)
 {
 	WM( BC, A );
 }
 
-/* 3a: 0011 1010 */
+/**
+ * 3a: 0011 1010
+ */
 static void STAX_D(void)
 {
 	WM( DE, A );
 }
 
-/* 3b: 0011 1011 */
+/**
+ * 3b: 0011 1011
+ */
 static void STAX_H(void)
 {
 	WM( HL, A );
 }
 
-/* 3c: 0011 1100 */
+/**
+ * 3c: 0011 1100
+ */
 static void STAX_Dp(void)
 {
 	WM( DE, A );
 	DE++;
 }
 
-/* 3d: 0011 1101 */
+/**
+ * 3d: 0011 1101
+ */
 static void STAX_Hp(void)
 {
 	WM( HL, A );
 	HL++;
 }
 
-/* 3e: 0011 1110 */
+/**
+ * 3e: 0011 1110
+ */
 static void STAX_Dm(void)
 {
 	WM( DE, A );
 	DE--;
 }
 
-/* 3f: 0011 1111 */
+/**
+ * 3f: 0011 1111
+ */
 static void STAX_Hm(void)
 {
 	WM( HL, A );
 	HL--;
 }
 
-/* 40: 0100 0000 llll llll hhhh hhhh */
+/**
+ * 40: 0100 0000 llll llll hhhh hhhh
+ */
 static void CALL_w(void)
 {
 	PAIR w;
@@ -8342,7 +10140,9 @@ static void CALL_w(void)
 	change_pc( PCD );
 }
 
-/* 41: 0100 0001 */
+/**
+ * 41: 0100 0001
+ */
 static void INR_A(void)
 {
 	UINT8 tmp = A + 1;
@@ -8351,7 +10151,9 @@ static void INR_A(void)
 	SKIP_CY;
 }
 
-/* 42: 0100 0010 */
+/**
+ * 42: 0100 0010
+ */
 static void INR_B(void)
 {
 	UINT8 tmp = B + 1;
@@ -8360,7 +10162,9 @@ static void INR_B(void)
 	SKIP_CY;
 }
 
-/* 43: 0100 0011 */
+/**
+ * 43: 0100 0011
+ */
 static void INR_C(void)
 {
 	UINT8 tmp = C + 1;
@@ -8369,14 +10173,18 @@ static void INR_C(void)
 	SKIP_CY;
 }
 
-/* 44: 0100 0100 llll llll hhhh hhhh */
+/**
+ * 44: 0100 0100 llll llll hhhh hhhh
+ */
 static void LXI_EA_s(void)
 {
 	RDOPARG( EAL );
 	RDOPARG( EAH );
 }
 
-/* 45: 0100 0101 oooo oooo xxxx xxxx */
+/**
+ * 45: 0100 0101 oooo oooo xxxx xxxx
+ */
 static void ONIW_wa_xx(void)
 {
 	PAIR ea = upd7810.va;
@@ -8395,7 +10203,9 @@ static void ONIW_wa_xx(void)
 /* 47: 0100 0111 xxxx xxxx */
 /* ONI_A_xx already defined (long form) */
 
-/* 48: prefix */
+/**
+ * 48: prefix
+ */
 static void PRE_48(void)
 {
 	RDOP(OP2);
@@ -8404,7 +10214,9 @@ static void PRE_48(void)
 	(*op48[OP2].opfunc)();
 }
 
-/* 49: 0100 1001 xxxx xxxx */
+/**
+ * 49: 0100 1001 xxxx xxxx
+ */
 static void MVIX_BC_xx(void)
 {
 	UINT8 imm;
@@ -8412,7 +10224,9 @@ static void MVIX_BC_xx(void)
 	WM( BC, imm );
 }
 
-/* 4a: 0100 1010 xxxx xxxx */
+/**
+ * 4a: 0100 1010 xxxx xxxx
+ */
 static void MVIX_DE_xx(void)
 {
 	UINT8 imm;
@@ -8420,7 +10234,9 @@ static void MVIX_DE_xx(void)
 	WM( DE, imm );
 }
 
-/* 4b: 0100 1011 xxxx xxxx */
+/**
+ * 4b: 0100 1011 xxxx xxxx
+ */
 static void MVIX_HL_xx(void)
 {
 	UINT8 imm;
@@ -8428,7 +10244,9 @@ static void MVIX_HL_xx(void)
 	WM( HL, imm );
 }
 
-/* 4c: prefix */
+/**
+ * 4c: prefix
+ */
 static void PRE_4C(void)
 {
 	RDOP(OP2);
@@ -8437,7 +10255,9 @@ static void PRE_4C(void)
 	(*op4C[OP2].opfunc)();
 }
 
-/* 4d: prefix */
+/**
+ * 4d: prefix
+ */
 static void PRE_4D(void)
 {
 	RDOP(OP2);
@@ -8446,7 +10266,9 @@ static void PRE_4D(void)
 	(*op4D[OP2].opfunc)();
 }
 
-/* 4e: 0100 111d dddd dddd */
+/**
+ * 4e: 0100 111d dddd dddd
+ */
 static void JRE(void)
 {
 	UINT8 offs;
@@ -8458,14 +10280,18 @@ static void JRE(void)
 	change_pc( PCD );
 }
 
-/* 50: 0101 0000 */
+/**
+ * 50: 0101 0000
+ */
 static void EXH(void)
 {
 	UINT16 tmp;
 	tmp = HL; HL = HL2; HL2 = tmp;
 }
 
-/* 51: 0101 0001 */
+/**
+ * 51: 0101 0001
+ */
 static void DCR_A(void)
 {
 	UINT8 tmp = A - 1;
@@ -8474,7 +10300,9 @@ static void DCR_A(void)
 	SKIP_CY;
 }
 
-/* 52: 0101 0010 */
+/**
+ * 52: 0101 0010
+ */
 static void DCR_B(void)
 {
 	UINT8 tmp = B - 1;
@@ -8483,7 +10311,9 @@ static void DCR_B(void)
 	SKIP_CY;
 }
 
-/* 53: 0101 0011 */
+/**
+ * 53: 0101 0011
+ */
 static void DCR_C(void)
 {
 	UINT8 tmp = C - 1;
@@ -8492,7 +10322,9 @@ static void DCR_C(void)
 	SKIP_CY;
 }
 
-/* 54: 0101 0100 llll llll hhhh hhhh */
+/**
+ * 54: 0101 0100 llll llll hhhh hhhh
+ */
 static void JMP_w(void)
 {
 	PAIR w;
@@ -8505,7 +10337,9 @@ static void JMP_w(void)
 	change_pc( PCD );
 }
 
-/* 55: 0101 0101 oooo oooo xxxx xxxx */
+/**
+ * 55: 0101 0101 oooo oooo xxxx xxxx
+ */
 static void OFFIW_wa_xx(void)
 {
 	PAIR ea = upd7810.va;
@@ -8524,7 +10358,9 @@ static void OFFIW_wa_xx(void)
 /* 57: 0101 0111 xxxx xxxx */
 /* OFFI_A_xx already defined (long form) */
 
-/* 58: 0101 1000 oooo oooo (7810 only) */
+/**
+ * 58: 0101 1000 oooo oooo (7810 only)
+ */
 static void BIT_0_wa(void)
 {
 	PAIR ea = upd7810.va;
@@ -8535,7 +10371,9 @@ static void BIT_0_wa(void)
 		PSW |= SK;
 }
 
-/* 59: 0101 1001 oooo oooo (7810 only) */
+/**
+ * 59: 0101 1001 oooo oooo (7810 only)
+ */
 static void BIT_1_wa(void)
 {
 	PAIR ea = upd7810.va;
@@ -8546,7 +10384,9 @@ static void BIT_1_wa(void)
 		PSW |= SK;
 }
 
-/* 5a: 0101 1010 oooo oooo (7810 only) */
+/**
+ * 5a: 0101 1010 oooo oooo (7810 only)
+ */
 static void BIT_2_wa(void)
 {
 	PAIR ea = upd7810.va;
@@ -8557,7 +10397,9 @@ static void BIT_2_wa(void)
 		PSW |= SK;
 }
 
-/* 5b: 0101 1011 oooo oooo (7810 only) */
+/**
+ * 5b: 0101 1011 oooo oooo (7810 only)
+ */
 static void BIT_3_wa(void)
 {
 	PAIR ea = upd7810.va;
@@ -8568,7 +10410,9 @@ static void BIT_3_wa(void)
 		PSW |= SK;
 }
 
-/* 5c: 0101 1100 oooo oooo (7810 only) */
+/**
+ * 5c: 0101 1100 oooo oooo (7810 only)
+ */
 static void BIT_4_wa(void)
 {
 	PAIR ea = upd7810.va;
@@ -8579,7 +10423,9 @@ static void BIT_4_wa(void)
 		PSW |= SK;
 }
 
-/* 5d: 0101 1101 oooo oooo (7810 only) */
+/**
+ * 5d: 0101 1101 oooo oooo (7810 only)
+ */
 static void BIT_5_wa(void)
 {
 	PAIR ea = upd7810.va;
@@ -8590,7 +10436,9 @@ static void BIT_5_wa(void)
 		PSW |= SK;
 }
 
-/* 5e: 0101 1110 oooo oooo (7810 only) */
+/**
+ * 5e: 0101 1110 oooo oooo (7810 only)
+ */
 static void BIT_6_wa(void)
 {
 	PAIR ea = upd7810.va;
@@ -8601,7 +10449,9 @@ static void BIT_6_wa(void)
 		PSW |= SK;
 }
 
-/* 5f: 0101 1111 oooo oooo (7810 only) */
+/**
+ * 5f: 0101 1111 oooo oooo (7810 only)
+ */
 static void BIT_7_wa(void)
 {
 	PAIR ea = upd7810.va;
@@ -8612,7 +10462,9 @@ static void BIT_7_wa(void)
 		PSW |= SK;
 }
 
-/* 5d: 0101 1111 bbbb bbbb (7807 only) */
+/**
+ * 5d: 0101 1111 bbbb bbbb (7807 only)
+ */
 static void SKN_bit(void)
 {
 	UINT8 imm;
@@ -8665,7 +10517,9 @@ static void SKN_bit(void)
 		PSW |= SK;
 }
 
-/* 58: 0101 1000 bbbb bbbb (7807 only) */
+/**
+ * 58: 0101 1000 bbbb bbbb (7807 only)
+ */
 static void SETB(void)
 {
 	UINT8 imm;
@@ -8706,16 +10560,19 @@ static void SETB(void)
 		case 0x1d:	/* TMM */
 			TMM |= (1 << bit);
 			break;
-//      case 0x1e:  /* PT */
-//          PT is input only
-//          break;
+/*
+ * PT is input only
+ * break;
+ */
 		default:
 			logerror("uPD7810 #%d: illegal opcode %02x %02x at PC:%04x\n", cpu_getactivecpu(), OP, imm, PC);
 			break;
 	}
 }
 
-/* 5b: 0101 1011 bbbb bbbb (7807 only) */
+/**
+ * 5b: 0101 1011 bbbb bbbb (7807 only)
+ */
 static void CLR(void)
 {
 	UINT8 imm;
@@ -8756,16 +10613,19 @@ static void CLR(void)
 		case 0x1d:	/* TMM */
 			TMM &= ~(1 << bit);
 			break;
-//      case 0x1e:  /* PT */
-//          PT is input only
-//          break;
+/*
+ * PT is input only
+ * break;
+ */
 		default:
 			logerror("uPD7810 #%d: illegal opcode %02x %02x at PC:%04x\n", cpu_getactivecpu(), OP, imm, PC);
 			break;
 	}
 }
 
-/* 5d: 0101 1111 bbbb bbbb (7807 only) */
+/**
+ * 5d: 0101 1111 bbbb bbbb (7807 only)
+ */
 static void SK_bit(void)
 {
 	UINT8 imm;
@@ -8818,7 +10678,9 @@ static void SK_bit(void)
 		PSW |= SK;
 }
 
-/* 60:*/
+/**
+ * 60:
+ */
 static void PRE_60(void)
 {
 	RDOP(OP2);
@@ -8827,7 +10689,9 @@ static void PRE_60(void)
 	(*op60[OP2].opfunc)();
 }
 
-/* 61: 0110 0001 */
+/**
+ * 61: 0110 0001
+ */
 static void DAA(void)
 {
 	UINT8 l = A & 0x0f, h = A >> 4, tmp, adj = 0x00;
@@ -8859,7 +10723,9 @@ static void DAA(void)
 	A = tmp;
 }
 
-/* 62: 0110 0010 */
+/**
+ * 62: 0110 0010
+ */
 static void RETI(void)
 {
 	PCL = RM( SPD );
@@ -8871,7 +10737,9 @@ static void RETI(void)
 	change_pc( PCD );
 }
 
-/* 63: 0110 0011 oooo oooo */
+/**
+ * 63: 0110 0011 oooo oooo
+ */
 static void STAW_wa(void)
 {
 	PAIR ea = upd7810.va;
@@ -8881,7 +10749,9 @@ static void STAW_wa(void)
 	WM( ea.d, A );
 }
 
-/* 64: prefix */
+/**
+ * 64: prefix
+ */
 static void PRE_64(void)
 {
 	RDOP(OP2);
@@ -8890,7 +10760,9 @@ static void PRE_64(void)
 	(*op64[OP2].opfunc)();
 }
 
-/* 65: 0110 0101 oooo oooo xxxx xxxx */
+/**
+ * 65: 0110 0101 oooo oooo xxxx xxxx
+ */
 static void NEIW_wa_xx(void)
 {
 	PAIR ea = upd7810.va;
@@ -8910,13 +10782,17 @@ static void NEIW_wa_xx(void)
 /* 67: 0110 0111 xxxx xxxx */
 /* NEI_A_xx already defined (long form) */
 
-/* 68: 0110 1000 xxxx xxxx */
+/**
+ * 68: 0110 1000 xxxx xxxx
+ */
 static void MVI_V_xx(void)
 {
 	RDOPARG( V );
 }
 
-/* 69: 0110 1001 xxxx xxxx */
+/**
+ * 69: 0110 1001 xxxx xxxx
+ */
 static void MVI_A_xx(void)
 {
 	if (PSW & L1) {	/* overlay active? */
@@ -8927,37 +10803,49 @@ static void MVI_A_xx(void)
 	PSW |= L1;
 }
 
-/* 6a: 0110 1010 xxxx xxxx */
+/**
+ * 6a: 0110 1010 xxxx xxxx
+ */
 static void MVI_B_xx(void)
 {
 	RDOPARG( B );
 }
 
-/* 6b: 0110 1011 xxxx xxxx */
+/**
+ * 6b: 0110 1011 xxxx xxxx
+ */
 static void MVI_C_xx(void)
 {
 	RDOPARG( C );
 }
 
-/* 6c: 0110 1100 xxxx xxxx */
+/**
+ * 6c: 0110 1100 xxxx xxxx
+ */
 static void MVI_D_xx(void)
 {
 	RDOPARG( D );
 }
 
-/* 6d: 0110 1101 xxxx xxxx */
+/**
+ * 6d: 0110 1101 xxxx xxxx
+ */
 static void MVI_E_xx(void)
 {
 	RDOPARG( E );
 }
 
-/* 6e: 0110 1110 xxxx xxxx */
+/**
+ * 6e: 0110 1110 xxxx xxxx
+ */
 static void MVI_H_xx(void)
 {
 	RDOPARG( H );
 }
 
-/* 6f: 0110 1111 xxxx xxxx */
+/**
+ * 6f: 0110 1111 xxxx xxxx
+ */
 static void MVI_L_xx(void)
 {
 	if (PSW & L0) {	/* overlay active? */
@@ -8968,7 +10856,9 @@ static void MVI_L_xx(void)
 	PSW |= L0;
 }
 
-/* 70: prefix */
+/**
+ * 70: prefix
+ */
 static void PRE_70(void)
 {
 	RDOP(OP2);
@@ -8977,7 +10867,9 @@ static void PRE_70(void)
 	(*op70[OP2].opfunc)();
 }
 
-/* 71: 0111 0001 oooo oooo xxxx xxxx */
+/**
+ * 71: 0111 0001 oooo oooo xxxx xxxx
+ */
 static void MVIW_wa_xx(void)
 {
 	PAIR ea = upd7810.va;
@@ -8989,7 +10881,9 @@ static void MVIW_wa_xx(void)
 	WM( ea.d, imm );
 }
 
-/* 72: 0111 0010 */
+/**
+ * 72: 0111 0010
+ */
 static void SOFTI(void)
 {
 	SP--;
@@ -9003,7 +10897,9 @@ static void SOFTI(void)
 	change_pc( PCD );
 }
 
-/* 74: prefix */
+/**
+ * 74: prefix
+ */
 static void PRE_74(void)
 {
 	RDOP(OP2);
@@ -9012,7 +10908,9 @@ static void PRE_74(void)
 	(*op74[OP2].opfunc)();
 }
 
-/* 75: 0111 0101 oooo oooo xxxx xxxx */
+/**
+ * 75: 0111 0101 oooo oooo xxxx xxxx
+ */
 static void EQIW_wa_xx(void)
 {
 	PAIR ea = upd7810.va;
@@ -9032,7 +10930,9 @@ static void EQIW_wa_xx(void)
 /* 77: 0111 0111 xxxx xxxx */
 /* EQI_A_xx already defined (long form) */
 
-/* 78: 0111 1ddd dddd dddd */
+/**
+ * 78: 0111 1ddd dddd dddd
+ */
 static void CALF(void)
 {
 	PAIR w;
@@ -9050,7 +10950,9 @@ static void CALF(void)
 	change_pc( PCD );
 }
 
-/* 80: 100t tttt */
+/**
+ * 80: 100t tttt
+ */
 static void CALT(void)
 {
 	PAIR w;
@@ -9078,7 +10980,9 @@ static void CALT(void)
 	}
 }
 
-/* a0: 1010 0000 */
+/**
+ * a0: 1010 0000
+ */
 static void POP_VA(void)
 {
 	A = RM( SPD );
@@ -9087,7 +10991,9 @@ static void POP_VA(void)
 	SP++;
 }
 
-/* a1: 1010 0001 */
+/**
+ * a1: 1010 0001
+ */
 static void POP_BC(void)
 {
 	C = RM( SPD );
@@ -9096,7 +11002,9 @@ static void POP_BC(void)
 	SP++;
 }
 
-/* a2: 1010 0010 */
+/**
+ * a2: 1010 0010
+ */
 static void POP_DE(void)
 {
 	E = RM( SPD );
@@ -9105,7 +11013,9 @@ static void POP_DE(void)
 	SP++;
 }
 
-/* a3: 1010 0011 */
+/**
+ * a3: 1010 0011
+ */
 static void POP_HL(void)
 {
 	L = RM( SPD );
@@ -9114,7 +11024,9 @@ static void POP_HL(void)
 	SP++;
 }
 
-/* a4: 1010 0100 */
+/**
+ * a4: 1010 0100
+ */
 static void POP_EA(void)
 {
 	EAL = RM( SPD );
@@ -9123,43 +11035,57 @@ static void POP_EA(void)
 	SP++;
 }
 
-/* a5: 1010 0101 */
+/**
+ * a5: 1010 0101
+ */
 static void DMOV_EA_BC(void)
 {
 	EA = BC;
 }
 
-/* a6: 1010 0110 */
+/**
+ * a6: 1010 0110
+ */
 static void DMOV_EA_DE(void)
 {
 	EA = DE;
 }
 
-/* a7: 1010 0111 */
+/**
+ * a7: 1010 0111
+ */
 static void DMOV_EA_HL(void)
 {
 	EA = HL;
 }
 
-/* a8: 1010 1000 */
+/**
+ * a8: 1010 1000
+ */
 static void INX_EA(void)
 {
 	EA++;
 }
 
-/* a9: 1010 1001 */
+/**
+ * a9: 1010 1001
+ */
 static void DCX_EA(void)
 {
 	EA--;
 }
 
-/* aa: 1010 1010 */
+/**
+ * Aa: 1010 1010
+ */
 static void EI(void)
 {
 	IFF = 1;
 }
 
-/* ab: 1010 1011 dddd dddd */
+/**
+ * Ab: 1010 1011 dddd dddd
+ */
 static void LDAX_D_xx(void)
 {
 	UINT16 ea;
@@ -9168,7 +11094,9 @@ static void LDAX_D_xx(void)
 	A = RM( ea );
 }
 
-/* ac: 1010 1100 */
+/**
+ * Ac: 1010 1100
+ */
 static void LDAX_H_A(void)
 {
 	UINT16 ea;
@@ -9176,7 +11104,9 @@ static void LDAX_H_A(void)
 	A = RM( ea );
 }
 
-/* ad: 1010 1101 */
+/**
+ * Ad: 1010 1101
+ */
 static void LDAX_H_B(void)
 {
 	UINT16 ea;
@@ -9184,7 +11114,9 @@ static void LDAX_H_B(void)
 	A = RM( ea );
 }
 
-/* ae: 1010 1110 */
+/**
+ * Ae: 1010 1110
+ */
 static void LDAX_H_EA(void)
 {
 	UINT16 ea;
@@ -9192,7 +11124,9 @@ static void LDAX_H_EA(void)
 	A = RM( ea );
 }
 
-/* af: 1010 1111 dddd dddd */
+/**
+ * Af: 1010 1111 dddd dddd
+ */
 static void LDAX_H_xx(void)
 {
 	UINT16 ea;
@@ -9201,7 +11135,9 @@ static void LDAX_H_xx(void)
 	A = RM( ea );
 }
 
-/* b0: 1011 0000 */
+/**
+ * b0: 1011 0000
+ */
 static void PUSH_VA(void)
 {
 	SP--;
@@ -9210,7 +11146,9 @@ static void PUSH_VA(void)
 	WM( SPD, A );
 }
 
-/* b1: 1011 0001 */
+/**
+ * b1: 1011 0001
+ */
 static void PUSH_BC(void)
 {
 	SP--;
@@ -9219,7 +11157,9 @@ static void PUSH_BC(void)
 	WM( SPD, C );
 }
 
-/* b2: 1011 0010 */
+/**
+ * b2: 1011 0010
+ */
 static void PUSH_DE(void)
 {
 	SP--;
@@ -9228,7 +11168,9 @@ static void PUSH_DE(void)
 	WM( SPD, E );
 }
 
-/* b3: 1011 0011 */
+/**
+ * b3: 1011 0011
+ */
 static void PUSH_HL(void)
 {
 	SP--;
@@ -9237,7 +11179,9 @@ static void PUSH_HL(void)
 	WM( SPD, L );
 }
 
-/* b4: 1011 0100 */
+/**
+ * b4: 1011 0100
+ */
 static void PUSH_EA(void)
 {
 	SP--;
@@ -9246,25 +11190,33 @@ static void PUSH_EA(void)
 	WM( SPD, EAL );
 }
 
-/* b5: 1011 0101 */
+/**
+ * b5: 1011 0101
+ */
 static void DMOV_BC_EA(void)
 {
 	BC = EA;
 }
 
-/* b6: 1011 0110 */
+/**
+ * b6: 1011 0110
+ */
 static void DMOV_DE_EA(void)
 {
 	DE = EA;
 }
 
-/* b7: 1011 0111 */
+/**
+ * b7: 1011 0111
+ */
 static void DMOV_HL_EA(void)
 {
 	HL = EA;
 }
 
-/* b8: 1011 1000 */
+/**
+ * b8: 1011 1000
+ */
 static void RET(void)
 {
 	PCL = RM( SPD );
@@ -9274,7 +11226,9 @@ static void RET(void)
 	change_pc( PCD );
 }
 
-/* b9: 1011 1001 */
+/**
+ * b9: 1011 1001
+ */
 static void RETS(void)
 {
 	PCL = RM( SPD );
@@ -9285,13 +11239,17 @@ static void RETS(void)
 	change_pc( PCD );
 }
 
-/* ba: 1011 1010 */
+/**
+ * Ba: 1011 1010
+ */
 static void DI(void)
 {
 	IFF = 0;
 }
 
-/* bb: 1011 1011 dddd dddd */
+/**
+ * Bb: 1011 1011 dddd dddd
+ */
 static void STAX_D_xx(void)
 {
 	UINT16 ea;
@@ -9300,7 +11258,9 @@ static void STAX_D_xx(void)
 	WM( ea, A );
 }
 
-/* bc: 1011 1100 */
+/**
+ * Bc: 1011 1100
+ */
 static void STAX_H_A(void)
 {
 	UINT16 ea = A;
@@ -9308,7 +11268,9 @@ static void STAX_H_A(void)
 	WM( ea, A );
 }
 
-/* bd: 1011 1101 */
+/**
+ * Bd: 1011 1101
+ */
 static void STAX_H_B(void)
 {
 	UINT16 ea = B;
@@ -9316,7 +11278,9 @@ static void STAX_H_B(void)
 	WM( ea, A );
 }
 
-/* be: 1011 1110 */
+/**
+ * Be: 1011 1110
+ */
 static void STAX_H_EA(void)
 {
 	UINT16 ea = EA;
@@ -9324,7 +11288,9 @@ static void STAX_H_EA(void)
 	WM( ea, A );
 }
 
-/* bf: 1011 1111 dddd dddd */
+/**
+ * Bf: 1011 1111 dddd dddd
+ */
 static void STAX_H_xx(void)
 {
 	UINT16 ea;
@@ -9333,7 +11299,9 @@ static void STAX_H_xx(void)
 	WM( ea, A );
 }
 
-/* c0: 11dd dddd */
+/**
+ * c0: 11dd dddd
+ */
 static void JR(void)
 {
 	INT8 offs = (INT8)(OP << 2) >> 2;

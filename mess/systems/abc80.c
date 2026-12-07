@@ -1,68 +1,61 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
 /*
-	abc80.c
-
-	MESS Driver by Curt Coder
-
-	Luxor ABC 80
-	------------
-	(c) 1978 Luxor Datorer AB, Sweden
-
-	CPU:			Z80 @ 3 MHz
-	ROM:			32 KB
-	RAM:			16 KB, 1 KB frame buffer
-	CRTC:			74S264
-	Resolution:		240x240
-	Colors:			2
-
-	Luxor ABC 800C
-	--------------
-	(c) 1981 Luxor Datorer AB, Sweden
-
-	CPU:			Z80 @ 3 MHz
-	ROM:			32 KB
-	RAM:			16 KB, 1 KB frame buffer, 16 KB high-resolution videoram (800C/HR)
-	CRTC:			6845
-	Resolution:		240x240
-	Colors:			8
-
-	Luxor ABC 800M
-	--------------
-	(c) 1981 Luxor Datorer AB, Sweden
-
-	CPU:			Z80 @ 3 MHz
-	ROM:			32 KB
-	RAM:			16 KB, 2 KB frame buffer, 16 KB high-resolution videoram (800M/HR)
-	CRTC:			6845
-	Resolution:		480x240, 240x240 (HR)
-	Colors:			2
-
-	Luxor ABC 802
-	-------------
-	(c) 1983 Luxor Datorer AB, Sweden
-
-	CPU:			Z80 @ 3 MHz
-	ROM:			32 KB
-	RAM:			16 KB, 2 KB frame buffer, 16 KB ram-floppy
-	CRTC:			6845
-	Resolution:		480x240
-	Colors:			2
-
-	Luxor ABC 806
-	-------------
-	(c) 1983 Luxor Datorer AB, Sweden
-
-	CPU:			Z80 @ 3 MHz
-	ROM:			32 KB
-	RAM:			32 KB, 4 KB frame buffer, 128 KB scratch pad ram
-	CRTC:			6845
-	Resolution:		240x240, 256x240, 512x240
-	Colors:			8
-
-	http://www.devili.iki.fi/Computers/Luxor/
-	http://hem.passagen.se/mani/abc/
-*/
+ * MESS Driver by Curt Coder
+ *
+ * Luxor ABC 80
+ * (c) 1978 Luxor Datorer AB, Sweden
+ *
+ * CPU:            Z80 @ 3 MHz
+ * ROM:            32 KB
+ * RAM:            16 KB, 1 KB frame buffer
+ * CRTC:           74S264
+ * Resolution:     240x240
+ * Colors:         2
+ *
+ * Luxor ABC 800C
+ * (c) 1981 Luxor Datorer AB, Sweden
+ *
+ * CPU:            Z80 @ 3 MHz
+ * ROM:            32 KB
+ * RAM:            16 KB, 1 KB frame buffer, 16 KB high-resolution videoram (800C/HR)
+ * CRTC:           6845
+ * Resolution:     240x240
+ * Colors:         8
+ *
+ * Luxor ABC 800M
+ * (c) 1981 Luxor Datorer AB, Sweden
+ *
+ * CPU:            Z80 @ 3 MHz
+ * ROM:            32 KB
+ * RAM:            16 KB, 2 KB frame buffer, 16 KB high-resolution videoram (800M/HR)
+ * CRTC:           6845
+ * Resolution:     480x240, 240x240 (HR)
+ * Colors:         2
+ *
+ * Luxor ABC 802
+ * (c) 1983 Luxor Datorer AB, Sweden
+ *
+ * CPU:            Z80 @ 3 MHz
+ * ROM:            32 KB
+ * RAM:            16 KB, 2 KB frame buffer, 16 KB ram-floppy
+ * CRTC:           6845
+ * Resolution:     480x240
+ * Colors:         2
+ *
+ * Luxor ABC 806
+ * (c) 1983 Luxor Datorer AB, Sweden
+ *
+ * CPU:            Z80 @ 3 MHz
+ * ROM:            32 KB
+ * RAM:            32 KB, 4 KB frame buffer, 128 KB scratch pad ram
+ * CRTC:           6845
+ * Resolution:     240x240, 256x240, 512x240
+ * Colors:         8
+ *
+ * http://www.devili.iki.fi/Computers/Luxor/
+ * http://hem.passagen.se/mani/abc/
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -78,8 +71,9 @@
 
 static tilemap *bg_tilemap;
 
-/* vidhrdw */
-
+/**
+ * Vidhrdw
+ */
 static WRITE8_HANDLER( abc80_videoram_w )
 {
 	if (videoram[offset] != data)
@@ -105,35 +99,35 @@ static unsigned short colortable_abc800c[] =
 	0x00, 0x05,
 	0x00, 0x06,
 	0x00, 0x07,
-	// this is wrong
+	/* this is wrong */
 };
 
 static PALETTE_INIT( abc80 )
 {
-	palette_set_color( 0, 0x00, 0x00, 0x00); // black
-	palette_set_color( 1, 0xff, 0xff, 0xff); // white
+	palette_set_color( 0, 0x00, 0x00, 0x00); /* black */
+	palette_set_color( 1, 0xff, 0xff, 0xff); /* white */
 
 	memcpy(colortable, colortable_abc80, sizeof(colortable_abc80));
 }
 
 static PALETTE_INIT( abc800m )
 {
-	palette_set_color( 0, 0x00, 0x00, 0x00); // black
-	palette_set_color( 1, 0xff, 0xff, 0x00); // yellow (really white, but blue signal is disconnected from monitor)
+	palette_set_color( 0, 0x00, 0x00, 0x00); /* black */
+	palette_set_color( 1, 0xff, 0xff, 0x00); /* yellow (really white, but blue signal is disconnected from monitor) */
 
 	memcpy(colortable, colortable_abc80, sizeof(colortable_abc80));
 }
 
-static PALETTE_INIT( abc800c )	// probably wrong
+static PALETTE_INIT( abc800c )	/* probably wrong */
 {
-	palette_set_color( 0, 0x00, 0x00, 0x00); // black
-	palette_set_color( 1, 0x00, 0x00, 0xff); // blue
-	palette_set_color( 2, 0xff, 0x00, 0x00); // red
-	palette_set_color( 3, 0xff, 0x00, 0xff); // magenta
-	palette_set_color( 4, 0x00, 0xff, 0x00); // green
-	palette_set_color( 5, 0x00, 0xff, 0xff); // cyan
-	palette_set_color( 6, 0xff, 0xff, 0x00); // yellow
-	palette_set_color( 7, 0xff, 0xff, 0xff); // white
+	palette_set_color( 0, 0x00, 0x00, 0x00); /* black */
+	palette_set_color( 1, 0x00, 0x00, 0xff); /* blue */
+	palette_set_color( 2, 0xff, 0x00, 0x00); /* red */
+	palette_set_color( 3, 0xff, 0x00, 0xff); /* magenta */
+	palette_set_color( 4, 0x00, 0xff, 0x00); /* green */
+	palette_set_color( 5, 0x00, 0xff, 0xff); /* cyan */
+	palette_set_color( 6, 0xff, 0xff, 0x00); /* yellow */
+	palette_set_color( 7, 0xff, 0xff, 0xff); /* white */
 
 	memcpy(colortable, colortable_abc800c, sizeof(colortable_abc800c));
 }
@@ -141,7 +135,7 @@ static PALETTE_INIT( abc800c )	// probably wrong
 static void abc80_get_tile_info(int tile_index)
 {
 	int attr = videoram[tile_index];
-	int bank = 0;	// TODO: bank 1 is graphics mode, add a [40][25] array to support it, also to videoram_w
+	int bank = 0;	/* TODO: bank 1 is graphics mode, add a [40][25] array to support it, also to videoram_w */
 	int code = attr & 0x7f;
 	int color = (attr & 0x80) ? 1 : 0;
 
@@ -179,7 +173,7 @@ VIDEO_START( abc800m )
 static void abc800c_get_tile_info(int tile_index)
 {
 	int code = videoram[tile_index];
-	int color = 1;						// WRONG!
+	int color = 1;						/* WRONG! */
 
 	SET_TILE_INFO(0, code, color, 0);
 }
@@ -200,15 +194,17 @@ VIDEO_UPDATE( abc80 )
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 }
 
-/* Read/Write Handlers */
-
+/**
+ * Read/Write Handlers
+ */
 static READ8_HANDLER( pling_r )
 {
 	return 0;
 }
 
-// IN/OUT
-
+/**
+ * IN/OUT
+ */
 static READ8_HANDLER( in_r )
 {
 	return 0xff;
@@ -218,8 +214,9 @@ static WRITE8_HANDLER( out_w )
 {
 }
 
-// HR
-
+/**
+ * HR
+ */
 static WRITE8_HANDLER( hrs_w )
 {
 }
@@ -228,8 +225,9 @@ static WRITE8_HANDLER( hrc_w )
 {
 }
 
-// STROBE
-
+/**
+ * STROBE
+ */
 static READ8_HANDLER( strobe_r )
 {
 	return 0;
@@ -239,8 +237,9 @@ static WRITE8_HANDLER( strobe_w )
 {
 }
 
-// ABC 806
-
+/**
+ * ABC 806
+ */
 static READ8_HANDLER( bankswitch_r )
 {
 	return 0;
@@ -272,8 +271,9 @@ static WRITE8_HANDLER( ram_ctrl_w )
 {
 }
 
-/* CTC */
-
+/**
+ * CTC
+ */
 static READ8_HANDLER( ctc_r )
 {
 	return 0;
@@ -288,7 +288,7 @@ static READ8_HANDLER( status_r )
 {
 	int i;
 
-	//return 0xff;
+	/* return 0xff; */
 
 	for (i = 0; i < 64; i++)
 		if (~readinputport(i / 8) & (1 << (i & 0x07)))
@@ -299,27 +299,26 @@ static READ8_HANDLER( status_r )
 
 static READ8_HANDLER( io_reset_r )
 {
-	// reset i/o devices
+	/* reset i/o devices */
 	return 0;
 }
 
 /* ABC 80 - Sound */
 
-/*
-  Bit Name     Description
-   0  SYSENA   1 On, 0 Off (inverted)
-   1  EXTVCO   00 High freq, 01 Low freq
-   2  VCOSEL   10 SLF cntrl, 11 SLF ctrl
-   3  MIXSELB  000 VCO, 001 Noise, 010 SLF
-   4  MIXSELA  011 VCO+Noise, 100 SLF+Noise, 101 SLF+VCO
-   5  MIXSELC  110 SLF+VCO+Noise, 111 Quiet
-   6  ENVSEL2  00 VCO, 01 Rakt igenom
-   7  ENVSEL1  10 Monovippa, 11 VCO alt.pol.
-*/
-
+/**
+ * Bit Name     Description
+ *  0  SYSENA   1 On, 0 Off (inverted)
+ *  1  EXTVCO   00 High freq, 01 Low freq
+ *  2  VCOSEL   10 SLF cntrl, 11 SLF ctrl
+ *  3  MIXSELB  000 VCO, 001 Noise, 010 SLF
+ *  4  MIXSELA  011 VCO+Noise, 100 SLF+Noise, 101 SLF+VCO
+ *  5  MIXSELC  110 SLF+VCO+Noise, 111 Quiet
+ *  6  ENVSEL2  00 VCO, 01 Rakt igenom
+ *  7  ENVSEL1  10 Monovippa, 11 VCO alt.pol.
+ */
 static void abc80_sound_w(UINT8 data)
 {
-	// TODO: beep sound won't stop after it starts
+	/* TODO: beep sound won't stop after it starts */
 
 	SN76477_enable_w(0, ~data & 0x01);
 
@@ -339,8 +338,9 @@ static READ8_HANDLER( keyboard_r )
 	return 0;
 }
 
-/* ABC 80x - CRTC 6845 */
-
+/**
+ * ABC 80x - CRTC 6845
+ */
 static READ8_HANDLER( crtc_r )
 {
 	return 0;
@@ -394,17 +394,18 @@ static void abc80_keyboard_scan(void)
 	}
 	
 	/* shift, upper case */
-//	if (readinputport(7) & 0x07)
+/* if (readinputport(7) & 0x07) */
 	
 	/* ctrl */
-//	if (readinputport(7) & 0x08)
+/* if (readinputport(7) & 0x08) */
 	
 	if (keycode != 0)
 		z80pio_d_w(0, 0, keycode | 0x80);
 }
 
-// PIO
-
+/**
+ * PIO
+ */
 static UINT8 abc80_pio_r(UINT16 offset)
 {
 	switch (offset)
@@ -445,8 +446,9 @@ static void abc80_pio_w(UINT16 offset, UINT8 data)
 	}
 }
 
-// SIO/2
-
+/**
+ * SIO/2
+ */
 static READ8_HANDLER( sio2_r )
 {
 	switch (offset)
@@ -476,9 +478,9 @@ static WRITE8_HANDLER( sio2_w )
 	}
 }
 
-// DART
-
-
+/**
+ * DART
+ */
 static READ8_HANDLER( dart_r )
 {
 	switch (offset)
@@ -508,20 +510,20 @@ static WRITE8_HANDLER( dart_w )
 	}
 }
 
-//
 
 static WRITE8_HANDLER( drive_select_w )
 {
 	/*
-		36		ABC 850/852/856		10/20/60MB Hard Disk
-		44		ABC 832/834/850		2x640KB Floppy Disk
-		45		ABC 830				2x160KB Floppy Disk
-		46		ABC 838				2x1MB Floppy Disk
-	*/
+	 * 36      ABC 850/852/856     10/20/60MB Hard Disk
+	 * 44      ABC 832/834/850     2x640KB Floppy Disk
+	 * 45      ABC 830             2x160KB Floppy Disk
+	 * 46      ABC 838             2x1MB Floppy Disk
+	 */
 }
 
-// ABC55/77 keyboard
-
+/**
+ * ABC55/77 keyboard
+ */
 static READ8_HANDLER( abc77_keyboard_r )
 {
 	return 0;
@@ -582,34 +584,36 @@ static WRITE8_HANDLER( abc80_io_w )
 
 /* Memory Maps */
 
-// ABC 80
+/* ABC 80 */
 
 static ADDRESS_MAP_START( abc80_map, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x3fff) AM_ROM // ROM Basic
-//	AM_RANGE(0x6000, 0x6fff) AM_ROM // ROM Floppy
-//	AM_RANGE(0x7800, 0x7bff) AM_ROM // ROM Printer
+	AM_RANGE(0x0000, 0x3fff) AM_ROM /* ROM Basic */
+/*
+ * AM_RANGE(0x6000, 0x6fff) AM_ROM // ROM Floppy
+ * AM_RANGE(0x7800, 0x7bff) AM_ROM // ROM Printer
+ */
 	AM_RANGE(0x7c00, 0x7fff) AM_RAM AM_WRITE(abc80_videoram_w) AM_BASE(&videoram)
-	AM_RANGE(0x8000, 0xbfff) AM_RAM	// RAM Expanded
-	AM_RANGE(0xc000, 0xffff) AM_RAM	// RAM Internal
+	AM_RANGE(0x8000, 0xbfff) AM_RAM	/* RAM Expanded */
+	AM_RANGE(0xc000, 0xffff) AM_RAM	/* RAM Internal */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( abc80_io_map, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x00, 0xff) AM_WRITE(abc80_io_w)
 	AM_RANGE(0x00, 0xff) AM_READ(abc80_io_r)
 /*
-	AM_RANGE(0x06, 0x06) AM_WRITE(sound_w)
-	AM_RANGE(0x07, 0x07) AM_READ(io_reset_r)
-	AM_RANGE(0x38, 0x38) AM_READ(status_r)
-	AM_RANGE(0x38, 0x3b) AM_WRITE(pio_w)
-*/	
+ * AM_RANGE(0x06, 0x06) AM_WRITE(sound_w)
+ * AM_RANGE(0x07, 0x07) AM_READ(io_reset_r)
+ * AM_RANGE(0x38, 0x38) AM_READ(status_r)
+ * AM_RANGE(0x38, 0x3b) AM_WRITE(pio_w)
+ */
 ADDRESS_MAP_END
 
-// ABC 800
+/* ABC 800 */
 
 static ADDRESS_MAP_START( abc800_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x77ff) AM_ROM
 	AM_RANGE(0x7800, 0x7fff) AM_RAM AM_WRITE(abc80_videoram_w) AM_BASE(&videoram)
-	AM_RANGE(0x8000, 0xbfff) AM_RAM	// Work RAM
+	AM_RANGE(0x8000, 0xbfff) AM_RAM	/* Work RAM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( abc800_io_map, ADDRESS_SPACE_IO, 8 )
@@ -627,7 +631,7 @@ static ADDRESS_MAP_START( abc800_io_map, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x80, 0xff) AM_READWRITE(strobe_r, strobe_w)
 ADDRESS_MAP_END
 
-// ABC 55/77 keyboard
+/* ABC 55/77 keyboard */
 
 static ADDRESS_MAP_START( abc77_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x000, 0xfff) AM_ROM
@@ -638,14 +642,14 @@ static ADDRESS_MAP_START( abc77_io_map, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x01, 0x01) AM_READWRITE(abc77_keyboard_r, abc77_keyboard_status_w)
 ADDRESS_MAP_END
 
-// HR high resolution graphics card
+/* HR high resolution graphics card */
 
 static ADDRESS_MAP_START( hr_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_ROM
 	AM_RANGE(0x7800, 0x7fff) AM_RAM
 ADDRESS_MAP_END
 
-// ABC 802
+/* ABC 802 */
 
 static ADDRESS_MAP_START( abc802_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x77ff) AM_ROM
@@ -654,19 +658,21 @@ static ADDRESS_MAP_START( abc802_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( abc802_io_map, ADDRESS_SPACE_IO, 8 )
-/*	AM_RANGE(0x00, 0x02) AM_READ(in_r)
-	AM_RANGE(0x00, 0x05) AM_WRITE(out_w)
-	AM_RANGE(0x06, 0x06) AM_WRITE(hrs_w)
-	AM_RANGE(0x07, 0x07) AM_READWRITE(io_reset_r, hrc_w)
-	AM_RANGE(0x20, 0x23) AM_READWRITE(dart_r, dart_w)
-	AM_RANGE(0x31, 0x31) AM_READ(crtc_r)
-	AM_RANGE(0x32, 0x35) AM_READWRITE(sio2_r, sio2_w)
-	AM_RANGE(0x38, 0x39) AM_WRITE(crtc_w)
-	AM_RANGE(0x60, 0x63) AM_READWRITE(ctc_r, ctc_w)
-	AM_RANGE(0x80, 0xff) AM_READWRITE(strobe_r, strobe_w)*/
+/*
+ * AM_RANGE(0x00, 0x02) AM_READ(in_r)
+ * AM_RANGE(0x00, 0x05) AM_WRITE(out_w)
+ * AM_RANGE(0x06, 0x06) AM_WRITE(hrs_w)
+ * AM_RANGE(0x07, 0x07) AM_READWRITE(io_reset_r, hrc_w)
+ * AM_RANGE(0x20, 0x23) AM_READWRITE(dart_r, dart_w)
+ * AM_RANGE(0x31, 0x31) AM_READ(crtc_r)
+ * AM_RANGE(0x32, 0x35) AM_READWRITE(sio2_r, sio2_w)
+ * AM_RANGE(0x38, 0x39) AM_WRITE(crtc_w)
+ * AM_RANGE(0x60, 0x63) AM_READWRITE(ctc_r, ctc_w)
+ * AM_RANGE(0x80, 0xff) AM_READWRITE(strobe_r, strobe_w)
+ */
 ADDRESS_MAP_END
 
-// ABC 806
+/* ABC 806 */
 
 static ADDRESS_MAP_START( abc806_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x77ff) AM_ROM
@@ -675,19 +681,21 @@ static ADDRESS_MAP_START( abc806_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( abc806_io_map, ADDRESS_SPACE_IO, 8 )
-/*	AM_RANGE(0x00, 0x02) AM_READ(in_r)
-	AM_RANGE(0x00, 0x05) AM_WRITE(out_w)
-	AM_RANGE(0x06, 0x06) AM_WRITE(hrs_w)
-	AM_RANGE(0x07, 0x07) AM_READWRITE(io_reset_r, hrc_w)
-	AM_RANGE(0x20, 0x23) AM_READWRITE(dart_r, dart_w)
-	AM_RANGE(0x31, 0x31) AM_READ(crtc_r)
-	AM_RANGE(0x34, 0x34) AM_READWRITE(bankswitch_r, bankswitch_w)
-	AM_RANGE(0x35, 0x35) AM_READWRITE(attribute_r, attribute_w)
-	AM_RANGE(0x37, 0x37) AM_READWRITE(sync_r, fgctlprom_w)
-	AM_RANGE(0x38, 0x39) AM_WRITE(crtc_w)
-	AM_RANGE(0x40, 0x41) AM_READWRITE(sio2_r, sio2_w)
-	AM_RANGE(0x60, 0x63) AM_READWRITE(ctc_r, ctc_w)
-	AM_RANGE(0x80, 0xff) AM_READWRITE(strobe_r, strobe_w)*/
+/*
+ * AM_RANGE(0x00, 0x02) AM_READ(in_r)
+ * AM_RANGE(0x00, 0x05) AM_WRITE(out_w)
+ * AM_RANGE(0x06, 0x06) AM_WRITE(hrs_w)
+ * AM_RANGE(0x07, 0x07) AM_READWRITE(io_reset_r, hrc_w)
+ * AM_RANGE(0x20, 0x23) AM_READWRITE(dart_r, dart_w)
+ * AM_RANGE(0x31, 0x31) AM_READ(crtc_r)
+ * AM_RANGE(0x34, 0x34) AM_READWRITE(bankswitch_r, bankswitch_w)
+ * AM_RANGE(0x35, 0x35) AM_READWRITE(attribute_r, attribute_w)
+ * AM_RANGE(0x37, 0x37) AM_READWRITE(sync_r, fgctlprom_w)
+ * AM_RANGE(0x38, 0x39) AM_WRITE(crtc_w)
+ * AM_RANGE(0x40, 0x41) AM_READWRITE(sio2_r, sio2_w)
+ * AM_RANGE(0x60, 0x63) AM_READWRITE(ctc_r, ctc_w)
+ * AM_RANGE(0x80, 0xff) AM_READWRITE(strobe_r, strobe_w)
+ */
 ADDRESS_MAP_END
 
 /* Input Ports */
@@ -946,8 +954,8 @@ static gfx_layout charlayout_abc800m =
 
 static gfx_decode gfxdecodeinfo_abc80[] =
 {
-	{ REGION_GFX1, 0,     &charlayout_abc80, 0, 2 },	// normal characters
-	{ REGION_GFX1, 0x500, &charlayout_abc80, 0, 2 },	// graphics characters
+	{ REGION_GFX1, 0,     &charlayout_abc80, 0, 2 },	/* normal characters */
+	{ REGION_GFX1, 0x500, &charlayout_abc80, 0, 2 },	/* graphics characters */
 	{ -1 }
 };
 
@@ -964,8 +972,9 @@ static gfx_decode gfxdecodeinfo_abc802[] =
 	{ -1 }
 };
 
-/* Z80 Interfaces */
-
+/**
+ * Z80 Interfaces
+ */
 static void abc80_pio_interrupt( int state )
 {
 	logerror("pio irq state: %02x\n",state);
@@ -974,28 +983,28 @@ static void abc80_pio_interrupt( int state )
 }
 
 /*
-	PIO Channel A
-
-	0  R	Keyboard
-	1  R
-	2  R
-	3  R
-	4  R
-	5  R
-	6  R
-	7  R	Strobe
-
-	PIO Channel B
-	
-	0  R	RS-232C RxD
-	1  R	RS-232C _CTS
-	2  R	RS-232C _DCD
-	3  W	RS-232C TxD
-	4  W	RS-232C _RTS
-	5  W	Cassette Memory Control Relay
-	6  W	Cassette Memory 1
-	7  R	Cassette Memory 5
-*/
+ * PIO Channel A
+ *
+ * 0  R    Keyboard
+ * 1  R
+ * 2  R
+ * 3  R
+ * 4  R
+ * 5  R
+ * 6  R
+ * 7  R    Strobe
+ *
+ * PIO Channel B
+ *
+ * 0  R    RS-232C RxD
+ * 1  R    RS-232C _CTS
+ * 2  R    RS-232C _DCD
+ * 3  W    RS-232C TxD
+ * 4  W    RS-232C _RTS
+ * 5  W    Cassette Memory Control Relay
+ * 6  W    Cassette Memory 1
+ * 7  R    Cassette Memory 5
+ */
 
 static z80pio_interface abc80_pio_interface = 
 {
@@ -1008,26 +1017,27 @@ static z80pio_interface abc80_pio_interface =
 
 static struct SN76477interface sn76477_interface =
 {
-	RES_K(47),		//  4  noise_res		R26 47k
-	RES_K(330),		//  5  filter_res		R24 330k
-	CAP_P(390),		//  6  filter_cap		C52 390p
-	RES_K(47),		//  7  decay_res		R23 47k
-	CAP_U(10),		//  8  attack_decay_cap		C50 10u/35V
-	RES_K(2.2),		// 10  attack_res		R21 2.2k
-	RES_K(33),		// 11  amplitude_res		R19 33k
-	RES_K(10),		// 12  feedback_res		R18 10k
-	0,			// 16  vco_voltage		0V or 2.5V
-	CAP_N(10) ,		// 17  vco_cap			C48 10n
-	RES_K(100),		// 18  vco_res			R20 100k
-	0,			// 19  pitch_voltage		N/C
-	RES_K(220),		// 20  slf_res			R22 220k
-	CAP_U(1),		// 21  slf_cap			C51 1u/35V
-	CAP_U(0.1),		// 23  oneshot_cap		C53 0.1u
-	RES_K(330)		// 24  oneshot_res		R25 330k
+	RES_K(47),		/* 4  noise_res		R26 47k */
+	RES_K(330),		/* 5  filter_res		R24 330k */
+	CAP_P(390),		/* 6  filter_cap		C52 390p */
+	RES_K(47),		/* 7  decay_res		R23 47k */
+	CAP_U(10),		/* 8  attack_decay_cap		C50 10u/35V */
+	RES_K(2.2),		/* 10  attack_res		R21 2.2k */
+	RES_K(33),		/* 11  amplitude_res		R19 33k */
+	RES_K(10),		/* 12  feedback_res		R18 10k */
+	0,			/* 16  vco_voltage		0V or 2.5V */
+	CAP_N(10) ,		/* 17  vco_cap			C48 10n */
+	RES_K(100),		/* 18  vco_res			R20 100k */
+	0,			/* 19  pitch_voltage		N/C */
+	RES_K(220),		/* 20  slf_res			R22 220k */
+	CAP_U(1),		/* 21  slf_cap			C51 1u/35V */
+	CAP_U(0.1),		/* 23  oneshot_cap		C53 0.1u */
+	RES_K(330)		/* 24  oneshot_res		R25 330k */
 };
 
-/* Interrupt Generators */
-
+/**
+ * Interrupt Generators
+ */
 INTERRUPT_GEN( abc80_nmi_interrupt )
 {
 	abc80_keyboard_scan();
@@ -1035,8 +1045,9 @@ INTERRUPT_GEN( abc80_nmi_interrupt )
 }
 
 
-/* Machine Initialization */
-
+/**
+ * Machine Initialization
+ */
 static MACHINE_START( abc80 )
 {
 	z80pio_init(0, &abc80_pio_interface);
@@ -1046,8 +1057,8 @@ static MACHINE_START( abc80 )
 /* Machine Drivers */
 
 static MACHINE_DRIVER_START( abc80 )
-	// basic machine hardware
-	MDRV_CPU_ADD(Z80, 11980800/2/2)	// 2.9952 MHz
+	/* basic machine hardware */
+	MDRV_CPU_ADD(Z80, 11980800/2/2)	/* 2.9952 MHz */
 	MDRV_CPU_PROGRAM_MAP(abc80_map, 0)
 	MDRV_CPU_IO_MAP(abc80_io_map, 0)
 
@@ -1058,7 +1069,7 @@ static MACHINE_DRIVER_START( abc80 )
 
 	MDRV_MACHINE_START(abc80)
 
-	// video hardware
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(40*6, 24*10)
 	MDRV_VISIBLE_AREA(0, 40*6-1, 0, 24*10-1)
@@ -1070,7 +1081,7 @@ static MACHINE_DRIVER_START( abc80 )
 	MDRV_VIDEO_START(abc80)
 	MDRV_VIDEO_UPDATE(abc80)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 	MDRV_SOUND_ADD(SN76477, 0)
 	MDRV_SOUND_CONFIG(sn76477_interface)
@@ -1078,20 +1089,22 @@ static MACHINE_DRIVER_START( abc80 )
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START( abc800m )
-	// basic machine hardware
-	MDRV_CPU_ADD_TAG("main", Z80, 12000000/2/2)	// 3 MHz
+	/* basic machine hardware */
+	MDRV_CPU_ADD_TAG("main", Z80, 12000000/2/2)	/* 3 MHz */
 	MDRV_CPU_PROGRAM_MAP(abc800_map, 0)
 	MDRV_CPU_IO_MAP(abc800_io_map, 0)
-	//MDRV_CPU_VBLANK_INT(abc800_interrupt, 1)
+	/* MDRV_CPU_VBLANK_INT(abc800_interrupt, 1) */
 
-	//MDRV_CPU_ADD(I8035, 4608000) // 4.608 MHz, keyboard cpu
-	//MDRV_CPU_PROGRAM_MAP(abc77_map, 0)
-	//MDRV_CPU_IO_MAP(abc77_io_map, 0)
+	/*
+	 * MDRV_CPU_ADD(I8035, 4608000) // 4.608 MHz, keyboard cpu
+	 * MDRV_CPU_PROGRAM_MAP(abc77_map, 0)
+	 * MDRV_CPU_IO_MAP(abc77_io_map, 0)
+	 */
 
 	MDRV_FRAMES_PER_SECOND(50)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
-	// video hardware
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(80*6, 24*10)
 	MDRV_VISIBLE_AREA(0, 80*6-1, 0, 24*10-1)
@@ -1110,7 +1123,7 @@ static MACHINE_DRIVER_START( abc800c )
 	MDRV_SCREEN_SIZE(40*6, 24*10)
 	MDRV_VISIBLE_AREA(0, 40*6-1, 0, 24*10-1)
 	MDRV_PALETTE_LENGTH(8)
-	MDRV_COLORTABLE_LENGTH(16)	// WRONG!
+	MDRV_COLORTABLE_LENGTH(16)	/* WRONG! */
 
 	MDRV_PALETTE_INIT(abc800c)
 	MDRV_VIDEO_START(abc800c)
@@ -1132,8 +1145,9 @@ static MACHINE_DRIVER_START( abc806 )
 	MDRV_CPU_IO_MAP(abc806_io_map, 0)
 MACHINE_DRIVER_END
 
-/* Devices */
-
+/**
+ * Devices
+ */
 int device_load_abc80_floppy(mess_image *image, mame_file *file)
 {
 	int size, tracks, heads, sectors;
@@ -1192,11 +1206,11 @@ ROM_START( abc80 )
 	ROM_LOAD( "chargen", 0x0000, 0x0a00, CRC(9e064e91) SHA1(354783c8f2865f73dc55918c9810c66f3aca751f) )
 
 	ROM_REGION( 0x400, REGION_PROMS, 0 )
-	ROM_LOAD( "82s129.e7", 0x0000, 0x0080, NO_DUMP ) // 256x4 address decoder PROM
-	ROM_LOAD( "82s129.j3", 0x0080, 0x0080, NO_DUMP ) // 256x4 chargen 74S263 column address PROM
-	ROM_LOAD( "82s129.k5", 0x0100, 0x0080, NO_DUMP ) // 256x4 horizontal sync PROM
-	ROM_LOAD( "82s131.k1", 0x0180, 0x0100, NO_DUMP ) // 512x4 chargen 74S263 row address PROM
-	ROM_LOAD( "82s131.k2", 0x0280, 0x0100, NO_DUMP ) // 512x4 vertical sync, videoram PROM
+	ROM_LOAD( "82s129.e7", 0x0000, 0x0080, NO_DUMP ) /* 256x4 address decoder PROM */
+	ROM_LOAD( "82s129.j3", 0x0080, 0x0080, NO_DUMP ) /* 256x4 chargen 74S263 column address PROM */
+	ROM_LOAD( "82s129.k5", 0x0100, 0x0080, NO_DUMP ) /* 256x4 horizontal sync PROM */
+	ROM_LOAD( "82s131.k1", 0x0180, 0x0100, NO_DUMP ) /* 512x4 chargen 74S263 row address PROM */
+	ROM_LOAD( "82s131.k2", 0x0280, 0x0100, NO_DUMP ) /* 512x4 vertical sync, videoram PROM */
 ROM_END
 
 ROM_START( abc800c )
@@ -1211,8 +1225,8 @@ ROM_START( abc800c )
 	ROM_LOAD( "abc7-21.2j", 0x7000, 0x1000, CRC(fd137866) SHA1(3ac914d90db1503f61397c0ea26914eb38725044) )
 
 	ROM_REGION( 0x1000, REGION_CPU2, 0 )
-	ROM_LOAD( "keyboard.z10", 0x0000, 0x0800, NO_DUMP ) // 2716 ABC55/77 keyboard controller Swedish EPROM
-	ROM_LOAD( "keyboard.z14", 0x0800, 0x0800, NO_DUMP ) // 2716 ABC55/77 keyboard controller non-Swedish EPROM
+	ROM_LOAD( "keyboard.z10", 0x0000, 0x0800, NO_DUMP ) /* 2716 ABC55/77 keyboard controller Swedish EPROM */
+	ROM_LOAD( "keyboard.z14", 0x0800, 0x0800, NO_DUMP ) /* 2716 ABC55/77 keyboard controller non-Swedish EPROM */
 
 	ROM_REGION( 0x1000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD( "vuc-se.7c",  0x0000, 0x1000, NO_DUMP )
@@ -1230,8 +1244,8 @@ ROM_START( abc800m )
 	ROM_LOAD( "abc7-21.2j", 0x7000, 0x1000, CRC(fd137866) SHA1(3ac914d90db1503f61397c0ea26914eb38725044) )
 
 	ROM_REGION( 0x1000, REGION_CPU2, 0 )
-	ROM_LOAD( "keyboard.z10", 0x0000, 0x0800, NO_DUMP ) // 2716 ABC55/77 keyboard controller Swedish EPROM
-	ROM_LOAD( "keyboard.z14", 0x0800, 0x0800, NO_DUMP ) // 2716 ABC55/77 keyboard controller non-Swedish EPROM
+	ROM_LOAD( "keyboard.z10", 0x0000, 0x0800, NO_DUMP ) /* 2716 ABC55/77 keyboard controller Swedish EPROM */
+	ROM_LOAD( "keyboard.z14", 0x0800, 0x0800, NO_DUMP ) /* 2716 ABC55/77 keyboard controller non-Swedish EPROM */
 
 	ROM_REGION( 0x0800, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD( "vum-se.7c",  0x0000, 0x0800, CRC(f9152163) SHA1(997313781ddcbbb7121dbf9eb5f2c6b4551fc799) )
@@ -1242,12 +1256,12 @@ ROM_START( abc802 )
 	ROM_LOAD( "abc02-11.9f",  0x0000, 0x2000, CRC(b86537b2) SHA1(4b7731ef801f9a03de0b5acd955f1e4a1828355d) )
 	ROM_LOAD( "abc12-11.11f", 0x2000, 0x2000, CRC(3561c671) SHA1(f12a7c0fe5670ffed53c794d96eb8959c4d9f828) )
 	ROM_LOAD( "abc22-11.12f", 0x4000, 0x2000, CRC(8dcb1cc7) SHA1(535cfd66c84c0370fd022d6edf702d3d1ad1b113) )
-//	ROM_LOAD( "abc32-21.14f", 0x6000, 0x2000, CRC(57050b98) SHA1(b977e54d1426346a97c98febd8a193c3e8259574) ) // v1.9
-	ROM_LOAD( "abc32-31.14f", 0x6000, 0x2000, CRC(fc8be7a8) SHA1(a1d4cb45cf5ae21e636dddfa70c99bfd2050ad60) ) // v2.0
+/* ROM_LOAD( "abc32-21.14f", 0x6000, 0x2000, CRC(57050b98) SHA1(b977e54d1426346a97c98febd8a193c3e8259574) ) // v1.9 */
+	ROM_LOAD( "abc32-31.14f", 0x6000, 0x2000, CRC(fc8be7a8) SHA1(a1d4cb45cf5ae21e636dddfa70c99bfd2050ad60) ) /* v2.0 */
 
 	ROM_REGION( 0x1000, REGION_CPU2, 0 )
-	ROM_LOAD( "keyboard.z10", 0x0000, 0x0800, NO_DUMP ) // 2716 ABC55/77 keyboard controller Swedish EPROM
-	ROM_LOAD( "keyboard.z14", 0x0800, 0x0800, NO_DUMP ) // 2716 ABC55/77 keyboard controller non-Swedish EPROM
+	ROM_LOAD( "keyboard.z10", 0x0000, 0x0800, NO_DUMP ) /* 2716 ABC55/77 keyboard controller Swedish EPROM */
+	ROM_LOAD( "keyboard.z14", 0x0800, 0x0800, NO_DUMP ) /* 2716 ABC55/77 keyboard controller non-Swedish EPROM */
 
 	ROM_REGION( 0x2000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD( "abct2-11.3g",  0x0000, 0x2000, CRC(e21601ee) SHA1(2e838ebd7692e5cb9ba4e80fe2aa47ea2584133a) )
@@ -1265,8 +1279,8 @@ ROM_START( abc806 )
 	ROM_LOAD( "abc76-11.2j",  0x7000, 0x1000, CRC(3eb5f6a1) SHA1(02d4e38009c71b84952eb3b8432ad32a98a7fe16) )
 
 	ROM_REGION( 0x1000, REGION_CPU2, 0 )
-	ROM_LOAD( "keyboard.z10", 0x0000, 0x0800, NO_DUMP ) // 2716 ABC55/77 keyboard controller Swedish EPROM
-	ROM_LOAD( "keyboard.z14", 0x0800, 0x0800, NO_DUMP ) // 2716 ABC55/77 keyboard controller non-Swedish EPROM
+	ROM_LOAD( "keyboard.z10", 0x0000, 0x0800, NO_DUMP ) /* 2716 ABC55/77 keyboard controller Swedish EPROM */
+	ROM_LOAD( "keyboard.z14", 0x0800, 0x0800, NO_DUMP ) /* 2716 ABC55/77 keyboard controller non-Swedish EPROM */
 
 	ROM_REGION( 0x1000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD( "char.7c",  0x0000, 0x1000, CRC(b17c51c5) SHA1(e466e80ec989fbd522c89a67d274b8f0bed1ff72) )
@@ -1277,7 +1291,7 @@ static void abc80_printer_getinfo(const device_class *devclass, UINT32 state, un
 	/* printer */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
 		default:										printer_device_getinfo(devclass, state, info); break;
@@ -1290,13 +1304,13 @@ static void abc80_floppy_getinfo(const device_class *devclass, UINT32 state, uni
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 2; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_abc80_floppy; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "dsk"); break;
 
 		default:										legacybasicdsk_device_getinfo(devclass, state, info); break;
@@ -1309,7 +1323,7 @@ SYSTEM_CONFIG_START( abc80 )
 	CONFIG_RAM_DEFAULT	( 16 * 1024)
 	CONFIG_RAM		( 32 * 1024)
 	CONFIG_DEVICE(abc80_printer_getinfo)
-//	CONFIG_DEVICE(abc80_cassette_getinfo)
+/* CONFIG_DEVICE(abc80_cassette_getinfo) */
 	CONFIG_DEVICE(abc80_floppy_getinfo)
 SYSTEM_CONFIG_END
 
@@ -1328,7 +1342,7 @@ SYSTEM_CONFIG_END
 
 /* Drivers */
 
-/*    YEAR	NAME  PARENT  COMPAT MACHINE  INPUT	INIT CONFIG	 COMPANY             FULLNAME */
+/* YEAR	NAME  PARENT  COMPAT MACHINE  INPUT	INIT CONFIG	 COMPANY             FULLNAME */
 COMP( 1978, abc80,   0,       0, abc80,   abc80,  0, abc80,  "Luxor Datorer AB", "ABC 80", GAME_NOT_WORKING )
 COMP( 1981, abc800c, 0,       0, abc800c, abc800, 0, abc800, "Luxor Datorer AB", "ABC 800C/HR", GAME_NOT_WORKING )
 COMP( 1981, abc800m, abc800c, 0, abc800m, abc800, 0, abc800, "Luxor Datorer AB", "ABC 800M/HR", GAME_NOT_WORKING )

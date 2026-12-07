@@ -1,15 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Krzysztof Strzecha
-/***************************************************************************
-
-  machine.c
-
-  Functions to emulate general aspects of PK-01 Lviv (RAM, ROM, interrupts,
-  I/O ports)
-
-  Krzysztof Strzecha
-
-***************************************************************************/
+/*
+ * Functions to emulate general aspects of PK-01 Lviv (RAM, ROM, interrupts,
+ * I/O ports)
+ *
+ * Krzysztof Strzecha
+ */
 
 #include <stdarg.h>
 #include "driver.h"
@@ -232,21 +228,19 @@ MACHINE_RESET( lviv )
 }
 
 
-/*******************************************************************************
-Lviv snapshot files (SAV)
--------------------------
-
-00000 - 0000D:  'LVOV/DUMP/2.0/' (like LVT-header)
-0000E - 0000F:  'H+' (something additional)
-00010           00h
-00011 - 0C010:  RAM (0000 - BFFF)
-0C011 - 10010:  ROM (C000 - FFFF)
-10011 - 14010:  Video RAM (4000 - 7FFF)
-14011 - 14110:  Ports map (00 - FF)
-14111 - 1411C:  Registers (B,C,D,E,H,L,A,F,SP,PC)
-1411D - 1412A:  ??? (something additional)
-*******************************************************************************/
-
+/**
+ * Lviv snapshot files (SAV)
+ *
+ * 00000 - 0000D:  'LVOV/DUMP/2.0/' (like LVT-header)
+ * 0000E - 0000F:  'H+' (something additional)
+ * 00010           00h
+ * 00011 - 0C010:  RAM (0000 - BFFF)
+ * 0C011 - 10010:  ROM (C000 - FFFF)
+ * 10011 - 14010:  Video RAM (4000 - 7FFF)
+ * 14011 - 14110:  Ports map (00 - FF)
+ * 14111 - 1411C:  Registers (B,C,D,E,H,L,A,F,SP,PC)
+ * 1411D - 1412A:  ??? (something additional)
+ */
 static void lviv_setup_snapshot (UINT8 * data)
 {
 	unsigned char lo,hi;

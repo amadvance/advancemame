@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese
-/******************************************************************************
-
-    Flower Video Hardware
-
-******************************************************************************/
+/*
+ * Flower Video Hardware
+ */
 
 #include "driver.h"
 
@@ -45,7 +43,9 @@ static void get_tx_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, 0);
 }
 
-// convert from 32x32 to 36x28, similar as Namco hardware
+/**
+ * Convert from 32x32 to 36x28, similar as Namco hardware
+ */
 static UINT32 flower_tilemap_scan(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	row += 2;
@@ -88,21 +88,21 @@ PALETTE_INIT( flower )
 		int bit0, bit1, bit2, bit3;
 		int r, g, b;
 
-		// red component
+		/* red component */
 		bit0 = (color_prom[i] >> 0) & 0x01;
 		bit1 = (color_prom[i] >> 1) & 0x01;
 		bit2 = (color_prom[i] >> 2) & 0x01;
 		bit3 = (color_prom[i] >> 3) & 0x01;
 		r = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
 
-		// green component
+		/* green component */
 		bit0 = (color_prom[i + 0x100] >> 0) & 0x01;
 		bit1 = (color_prom[i + 0x100] >> 1) & 0x01;
 		bit2 = (color_prom[i + 0x100] >> 2) & 0x01;
 		bit3 = (color_prom[i + 0x100] >> 3) & 0x01;
 		g = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
 
-		// blue component
+		/* blue component */
 		bit0 = (color_prom[i + 0x200] >> 0) & 0x01;
 		bit1 = (color_prom[i + 0x200] >> 1) & 0x01;
 		bit2 = (color_prom[i + 0x200] >> 2) & 0x01;
@@ -114,14 +114,14 @@ PALETTE_INIT( flower )
 	}
 }
 
-/*
- [0] YYYY YYYY Y offset
- [1] YXoo oooo Flip Y/X, tile number
- [2] ---- b--b tile bank select
- [3] Yyyy Xxxx Y size, Y zoom, X size, X zoom
- [4] xxxx xxxx X offset LSB
- [5] XXXX XXXX X offset MSB
- [6] cccc ---- color base
+/**
+ * [0] YYYY YYYY Y offset
+ * [1] YXoo oooo Flip Y/X, tile number
+ * [2] ---- b--b tile bank select
+ * [3] Yyyy Xxxx Y size, Y zoom, X size, X zoom
+ * [4] xxxx xxxx X offset LSB
+ * [5] XXXX XXXX X offset MSB
+ * [6] cccc ---- color base
  */
 static void flower_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 {
@@ -129,7 +129,7 @@ static void flower_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 	const gfx_element *gfx_2 = Machine->gfx[2];
 	int i;
 
-	// traverse from top to bottom
+	/* traverse from top to bottom */
 	for (i = 0x1f0; i >= 0; i -= 8)
 	{
 		UINT32 tile = (spr_ptr[i + 1] & 0x3f);

@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Stefan Jokisch
-/***************************************************************************
-
-Atari Flyball video emulation
-
-***************************************************************************/
+/*
+ * Atari Flyball video emulation
+ */
 
 #include "driver.h"
 

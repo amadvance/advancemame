@@ -1,52 +1,46 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Sega G-80 raster hardware
-
-    Games supported:
-        * Astro Blaster
-        * Monster Bash
-        * 005
-        * Space Odyssey
-        * Pig Newton
-        * Sindbad Mystery
-
-    Known bugs:
-        * none at this time
-
-****************************************************************************
-
-    See also sega.c for the Sega G-80 Vector games.
-
-    Many thanks go to Dave Fish for the fine detective work he did into the
-    G-80 security chips (315-0064, 315-0070, 315-0076, 315-0082) which provided
-    me with enough information to emulate those chips at runtime along with
-    the 315-0062 Astro Blaster chip and the 315-0063 Space Odyssey chip.
-
-    Special note (24-MAR-1999) - Sindbad Mystery does *not* use the standard
-    G-80 security chip; rather, it uses the Sega System 1 encryption.
-
-    Thanks also go to Paul Tonizzo, Clay Cowgill, John Bowes, and Kevin Klopp
-    for all the helpful information, samples, and schematics!
-
-    TODO:
-    - locate Pig Newton cocktail mode?
-    - verify Pig Newton and Sindbad Mystery DIPs
-    - attempt 005 sound
-    - fix transparency issues (Pig Newton, Sindbad Mystery)
-    - fix Space Odyssey background
-    - figure out why Astro Blaster version 1 ends the game right away
-
-    - Mike Balfour (mab22@po.cwru.edu)
-
-***************************************************************************
-
-    26/3/2000:  ** Darren Hatton (UKVAC) / Adrian Purser (UKVAC) **
-                Added a 3rd Astro Blaster ROM set (ASTROB2).
-                Updated Dip Switches to be correct for the Astro Blaster sets.
-
-***************************************************************************/
+/*
+ * Sega G-80 raster hardware
+ *
+ * Games supported:
+ *     * Astro Blaster
+ *     * Monster Bash
+ *     * 005
+ *     * Space Odyssey
+ *     * Pig Newton
+ *     * Sindbad Mystery
+ *
+ * Known bugs:
+ *     * none at this time
+ *
+ * See also sega.c for the Sega G-80 Vector games.
+ *
+ * Many thanks go to Dave Fish for the fine detective work he did into the
+ * G-80 security chips (315-0064, 315-0070, 315-0076, 315-0082) which provided
+ * me with enough information to emulate those chips at runtime along with
+ * the 315-0062 Astro Blaster chip and the 315-0063 Space Odyssey chip.
+ *
+ * Special note (24-MAR-1999) - Sindbad Mystery does *not* use the standard
+ * G-80 security chip; rather, it uses the Sega System 1 encryption.
+ *
+ * Thanks also go to Paul Tonizzo, Clay Cowgill, John Bowes, and Kevin Klopp
+ * for all the helpful information, samples, and schematics!
+ *
+ * TODO:
+ * - locate Pig Newton cocktail mode?
+ * - verify Pig Newton and Sindbad Mystery DIPs
+ * - attempt 005 sound
+ * - fix transparency issues (Pig Newton, Sindbad Mystery)
+ * - fix Space Odyssey background
+ * - figure out why Astro Blaster version 1 ends the game right away
+ *
+ * - Mike Balfour (mab22@po.cwru.edu)
+ *
+ * 26/3/2000:  ** Darren Hatton (UKVAC) / Adrian Purser (UKVAC) **
+ *             Added a 3rd Astro Blaster ROM set (ASTROB2).
+ *             Updated Dip Switches to be correct for the Astro Blaster sets.
+ */
 
 #include "driver.h"
 #include "cpu/i8039/i8039.h"
@@ -63,12 +57,6 @@
 
 
 
-
-/*************************************
- *
- *  Machine setup and config
- *
- *************************************/
 
 static void service_switch(void *param, UINT32 oldval, UINT32 newval)
 {
@@ -105,12 +93,6 @@ static WRITE8_HANDLER( usb_ram_w ) { sega_usb_ram_w(decrypt_offset(offset), data
 
 
 
-/*************************************
- *
- *  Interrupt handling
- *
- *************************************/
-
 static INTERRUPT_GEN( segar_interrupt )
 {
 	if (readinputport(5) & 1)       /* get status of the F2 key */
@@ -121,29 +103,20 @@ static INTERRUPT_GEN( segar_interrupt )
 
 
 
-/*************************************
+/**
+ * The Sega games store the DIP switches in a very mangled format that's
+ * not directly useable by MAME.  This function mangles the DIP switches
+ * into a format that can be used.
  *
- *  Input ports
- *
- *************************************/
-
-/***************************************************************************
-
-  The Sega games store the DIP switches in a very mangled format that's
-  not directly useable by MAME.  This function mangles the DIP switches
-  into a format that can be used.
-
-  Original format:
-  Port 0 - 2-4, 2-8, 1-4, 1-8
-  Port 1 - 2-3, 2-7, 1-3, 1-7
-  Port 2 - 2-2, 2-6, 1-2, 1-6
-  Port 3 - 2-1, 2-5, 1-1, 1-5
-  MAME format:
-  Port 6 - 1-1, 1-2, 1-3, 1-4, 1-5, 1-6, 1-7, 1-8
-  Port 7 - 2-1, 2-2, 2-3, 2-4, 2-5, 2-6, 2-7, 2-8
-
-***************************************************************************/
-
+ * Original format:
+ * Port 0 - 2-4, 2-8, 1-4, 1-8
+ * Port 1 - 2-3, 2-7, 1-3, 1-7
+ * Port 2 - 2-2, 2-6, 1-2, 1-6
+ * Port 3 - 2-1, 2-5, 1-1, 1-5
+ * MAME format:
+ * Port 6 - 1-1, 1-2, 1-3, 1-4, 1-5, 1-6, 1-7, 1-8
+ * Port 7 - 2-1, 2-2, 2-3, 2-4, 2-5, 2-6, 2-7, 2-8
+ */
 static READ8_HANDLER( segar_ports_r )
 {
 	int dip1, dip2;
@@ -172,37 +145,34 @@ static READ8_HANDLER( segar_ports_r )
 	return 0;
 }
 
-/***************************************************************************
-
-  The Sega game spaceod stores the INP and DIP switches in a very mangled
-  format that's not directly useable by MAME.  This function mangles them
-  into a format that can be used.
-
-  MAME format:
-  Port 0 -  INP0-8  INP0-7  INP0-6  INP0-5
-  Port 1 -  INP1-8  INP1-7  INP1-6  INP1-5
-  Port 2 -  INP2-8  INP2-7  INP2-6  INP2-5
-  Port 3 -  INP3-8  INP3-7  INP3-6  INP3-5
-  Port 4 -  INP4-8  INP4-7  INP4-6  INP4-5  INP2-4  INP2-3  INP2-2  INP2-1
-  Port 6 -  DIP1-8  DIP1-7  DIP1-6  DIP1-5  DIP1-4  DIP1-3  DIP1-2  DIP1-1
-  Port 7 -  DIP2-8  DIP2-7  DIP2-6  DIP2-5  DIP2-4  DIP2-3  DIP2-2  DIP2-1
-
-  Original format (cocktail):
-  Port 0 -  INP0-8  INP0-7  INP0-6  INP0-5  DIP1-8  DIP1-4  DIP2-8  DIP2-4
-  Port 1 -  INP1-8  INP1-7  INP1-6  INP1-5  DIP1-7  DIP1-3  DIP2-7  DIP2-3
-  Port 2 -  INP2-8  INP2-7  INP2-6  INP2-5  DIP1-6  DIP1-2  DIP2-6  DIP2-2
-  Port 3 -  INP3-8  INP3-7  INP3-6  INP3-5  DIP1-5  DIP1-1  DIP2-5  DIP2-1
-  Port 4 -  INP4-8  INP4-7  INP4-6  INP4-5  INP4-4  INP4-3  INP4-2  INP4-1
-
-  Original format (upright):
-  Port 0 -  INP0-8  INP0-7  INP0-6 (INP4-4) DIP1-8  DIP1-4  DIP2-8  DIP2-4
-  Port 1 -  INP1-8  INP1-7  INP1-6  INP1-5  DIP1-7  DIP1-3  DIP2-7  DIP2-3
-  Port 2 -  INP2-8  INP2-7 (INP4-6) INP2-5  DIP1-6  DIP1-2  DIP2-6  DIP2-2
-  Port 3 -  INP3-8  INP3-7 (INP4-5) INP3-5  DIP1-5  DIP1-1  DIP2-5  DIP2-1
-  Port 4 -  INP4-8  INP4-7  INP4-6  INP4-5  INP4-4  INP4-3  INP4-1  INP4-2
-
-***************************************************************************/
-
+/**
+ * The Sega game spaceod stores the INP and DIP switches in a very mangled
+ * format that's not directly useable by MAME.  This function mangles them
+ * into a format that can be used.
+ *
+ * MAME format:
+ * Port 0 -  INP0-8  INP0-7  INP0-6  INP0-5
+ * Port 1 -  INP1-8  INP1-7  INP1-6  INP1-5
+ * Port 2 -  INP2-8  INP2-7  INP2-6  INP2-5
+ * Port 3 -  INP3-8  INP3-7  INP3-6  INP3-5
+ * Port 4 -  INP4-8  INP4-7  INP4-6  INP4-5  INP2-4  INP2-3  INP2-2  INP2-1
+ * Port 6 -  DIP1-8  DIP1-7  DIP1-6  DIP1-5  DIP1-4  DIP1-3  DIP1-2  DIP1-1
+ * Port 7 -  DIP2-8  DIP2-7  DIP2-6  DIP2-5  DIP2-4  DIP2-3  DIP2-2  DIP2-1
+ *
+ * Original format (cocktail):
+ * Port 0 -  INP0-8  INP0-7  INP0-6  INP0-5  DIP1-8  DIP1-4  DIP2-8  DIP2-4
+ * Port 1 -  INP1-8  INP1-7  INP1-6  INP1-5  DIP1-7  DIP1-3  DIP2-7  DIP2-3
+ * Port 2 -  INP2-8  INP2-7  INP2-6  INP2-5  DIP1-6  DIP1-2  DIP2-6  DIP2-2
+ * Port 3 -  INP3-8  INP3-7  INP3-6  INP3-5  DIP1-5  DIP1-1  DIP2-5  DIP2-1
+ * Port 4 -  INP4-8  INP4-7  INP4-6  INP4-5  INP4-4  INP4-3  INP4-2  INP4-1
+ *
+ * Original format (upright):
+ * Port 0 -  INP0-8  INP0-7  INP0-6 (INP4-4) DIP1-8  DIP1-4  DIP2-8  DIP2-4
+ * Port 1 -  INP1-8  INP1-7  INP1-6  INP1-5  DIP1-7  DIP1-3  DIP2-7  DIP2-3
+ * Port 2 -  INP2-8  INP2-7 (INP4-6) INP2-5  DIP1-6  DIP1-2  DIP2-6  DIP2-2
+ * Port 3 -  INP3-8  INP3-7 (INP4-5) INP3-5  DIP1-5  DIP1-1  DIP2-5  DIP2-1
+ * Port 4 -  INP4-8  INP4-7  INP4-6  INP4-5  INP4-4  INP4-3  INP4-1  INP4-2
+ */
 static READ8_HANDLER( spaceod_ports_r )
 {
 	int dip1 = input_port_6_r(offset);
@@ -251,12 +221,6 @@ static READ8_HANDLER( spaceod_ports_r )
 
 
 
-/*************************************
- *
- *  sindbad Mystery sound handling
- *
- *************************************/
-
 static WRITE8_HANDLER( sindbadm_soundport_w )
 {
 	soundlatch_w(0,data);
@@ -266,7 +230,9 @@ static WRITE8_HANDLER( sindbadm_soundport_w )
 }
 
 
-/* the data lines are flipped */
+/**
+ * The data lines are flipped
+ */
 static WRITE8_HANDLER( sindbadm_SN76496_0_w )
 {
 	int flipped = ((data >> 7) & 0x01) | ((data >> 5) & 0x02) | ((data >> 3) & 0x04) | ((data >> 1) & 0x08) |
@@ -283,12 +249,6 @@ static WRITE8_HANDLER( sindbadm_SN76496_1_w )
 }
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
@@ -332,12 +292,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Main CPU port handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
 	AM_RANGE(0x0e, 0x0e) AM_READ(monsterb_audio_8255_r)
@@ -360,19 +314,12 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sindbadm_writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-//      AM_RANGE(0x00, 0x00) AM_WRITE(???_w) /* toggles on and off immediately (0x01, 0x00) */
 	AM_RANGE(0x41, 0x41) AM_WRITE(sindbadm_back_port_w)
 	AM_RANGE(0x43, 0x43) AM_WRITE(segar_video_port_w) /* bit0=cocktail flip, bit1=write to color RAM, bit2=always on? */
 	AM_RANGE(0x80, 0x80) AM_WRITE(sindbadm_soundport_w)    /* sound commands */
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Sound CPU memory handlers
- *
- *************************************/
 
 
 
@@ -420,14 +367,10 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
-
-/* This fake input port is used for DIP Switch 2
-   For all games except Sindbad Mystery that has different coinage */
+/*
+ * This fake input port is used for DIP Switch 2
+ * For all games except Sindbad Mystery that has different coinage
+ */
 #define COINAGE PORT_START_TAG("FAKE3") \
 	PORT_DIPNAME( 0x0f, 0x0c, DEF_STR( Coin_B ) ) \
 	PORT_DIPSETTING(    0x00, DEF_STR( 4C_1C ) ) \
@@ -585,8 +528,10 @@ SEGAR_COMMON2
 	PORT_DIPNAME( 0xc0, 0x80, DEF_STR( Lives ) )
 	PORT_DIPSETTING(    0x00, "2" )
 	PORT_DIPSETTING(    0x80, "3" )
-  //PORT_DIPSETTING(    0x40, "3" )
-  //PORT_DIPSETTING(    0xc0, "3" )
+  /*
+   * PORT_DIPSETTING(    0x40, "3" )
+   * PORT_DIPSETTING(    0xc0, "3" )
+   */
 
 	COINAGE
 INPUT_PORTS_END
@@ -718,9 +663,11 @@ SEGAR_COMMON2A
 INPUT_PORTS_END
 
 
-// The port mapping in spaceod is different for upright vs. cocktail.  Use
-// the cocktail mapping by default to gain access to all inputs, and remap
-// the inputs for upright in spaceod_ports_r()
+/*
+ * The port mapping in spaceod is different for upright vs. cocktail.  Use
+ * the cocktail mapping by default to gain access to all inputs, and remap
+ * the inputs for upright in spaceod_ports_r()
+ */
 
 INPUT_PORTS_START( spaceod )
 	PORT_START_TAG("IN0")\
@@ -978,12 +925,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics layouts
- *
- *************************************/
-
 static const gfx_layout charlayout =
 {
 	8,8,
@@ -1048,12 +989,6 @@ static const gfx_decode spaceod_gfxdecodeinfo[] =
 
 
 
-/*************************************
- *
- *  Sound interfaces
- *
- *************************************/
-
 static struct Samplesinterface astrob_samples_interface =
 {
 	11,    /* 11 channels */
@@ -1089,12 +1024,6 @@ static struct TMS36XXinterface monsterb_tms3617_interface =
 };
 
 
-
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
 
 static MACHINE_DRIVER_START( segar )
 
@@ -1265,12 +1194,6 @@ static MACHINE_DRIVER_START( sindbadm )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( astrob )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for code */
@@ -1592,7 +1515,6 @@ ROM_END
 
 ROM_START( pignewt )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for code */
-//  ROM_LOAD( "cpu.u25",    0x0000, 0x0800, NO_DUMP ) /* U25 */ why was it NO_DUMP not BAD_DUMP?
 	ROM_LOAD( "cpu.u25",    0x0000, 0x0800, BAD_DUMP CRC(eccc814d) SHA1(d999d7d433bde5d7773cd7afaf3e673089ba2544)) /* U25 */
 	ROM_LOAD( "1888c.prom-u1",      0x0800, 0x0800, CRC(fd18ed09) SHA1(8bba49d93ae72dbc0497a5a24991c5da26d169d3) ) /* U1 */
 	ROM_LOAD( "1889c.prom-u2",      0x1000, 0x0800, CRC(f633f5ff) SHA1(b647bebfd8a2093b0b0b7587f7c816aade796b26) ) /* U2 */
@@ -1629,7 +1551,6 @@ ROM_END
 
 ROM_START( pignewta )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for code */
-//  ROM_LOAD( "cpu.u25",    0x0000, 0x0800, NO_DUMP ) /* U25 */ why was it NO_DUMP not BAD_DUMP?
 	ROM_LOAD( "cpu.u25",    0x0000, 0x0800, BAD_DUMP CRC(eccc814d) SHA1(d999d7d433bde5d7773cd7afaf3e673089ba2544)) /* U25 */
 	ROM_LOAD( "1888a.prom-u1",      0x0800, 0x0800, CRC(491c0835) SHA1(65c917ebcfa8e5199e9923c04626c067fda3c637) ) /* U1 */
 	ROM_LOAD( "1889a.prom-u2",      0x1000, 0x0800, CRC(0dcf0af2) SHA1(788c24c87f44f9206c994286c7ba093d365f056f) ) /* U2 */
@@ -1656,9 +1577,11 @@ ROM_START( pignewta )
 	ROM_LOAD( "1905a.bg",   0x2000, 0x2000, BAD_DUMP CRC(af7cfe0b) SHA1(e8a64564596d7e6e6bce00546379bd01a5b9b3d9) ) /* ??? */
 
 	ROM_REGION( 0x4000, REGION_USER1, 0 )		      /* background charmaps */
-	/* NOTE: No background ROMs for set A have been dumped, so the
-    ROMs from set C have been copied and renamed. This is to
-    provide a reminder that these ROMs still need to be dumped. */
+	/*
+	 * NOTE: No background ROMs for set A have been dumped, so the
+	 * ROMs from set C have been copied and renamed. This is to
+	 * provide a reminder that these ROMs still need to be dumped.
+	 */
 	ROM_LOAD( "1906a.bg",  0x0000, 0x1000, BAD_DUMP CRC(c79d33ce) SHA1(8a5332a801d0db6e5f33c0d39d165819f9914e65)  ) /* ??? */
 	ROM_LOAD( "1907a.bg",  0x1000, 0x1000, BAD_DUMP CRC(bc839d3c) SHA1(80b1c96cac7c51e49ca40a1c5fbc156b12529d2f)  ) /* ??? */
 	ROM_LOAD( "1908a.bg",  0x2000, 0x1000, BAD_DUMP CRC(92cb14da) SHA1(257db7bb2758d579bcf171cda410acff1877122c)  ) /* ??? */
@@ -1689,12 +1612,6 @@ ROM_START( sindbadm )
 ROM_END
 
 
-
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
 
 static DRIVER_INIT( astrob )
 {
@@ -1738,11 +1655,11 @@ static DRIVER_INIT( monster2 )
 	memory_install_write8_handler(0, ADDRESS_SPACE_IO, 0xb9, 0xb9, 0, 0, monster2_b9_back_port_w);
 	memory_install_write8_handler(0, ADDRESS_SPACE_IO, 0xbb, 0xbb, 0, 0, monster2_bb_back_port_w);
 /*
-cpu #0 (PC=000064CD): unmapped I/O byte write to 000000BC = 03
-cpu #0 (PC=000064DB): unmapped I/O byte write to 000000B8 = 00
-cpu #0 (PC=000064E5): unmapped I/O byte write to 000000BA = 00
-cpu #0 (PC=000064E9): unmapped I/O byte write to 000000BB = 01
-*/
+ * cpu #0 (PC=000064CD): unmapped I/O byte write to 000000BC = 03
+ * cpu #0 (PC=000064DB): unmapped I/O byte write to 000000B8 = 00
+ * cpu #0 (PC=000064E5): unmapped I/O byte write to 000000BA = 00
+ * cpu #0 (PC=000064E9): unmapped I/O byte write to 000000BB = 01
+ */
 	/* the background tilemap rom has a different layout, rearrange it to match the set 1 format */
 	{
 		UINT8 *rom = memory_region(REGION_USER1);
@@ -1809,12 +1726,6 @@ static DRIVER_INIT( sindbadm )
 }
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1981, astrob,   0,       astrob,   astrob,   astrob,   ROT270, "Sega", "Astro Blaster (version 3)", 0 )
 GAME( 1981, astrob2,  astrob,  astrob,   astrob2,  astrob,   ROT270, "Sega", "Astro Blaster (version 2)", 0 )

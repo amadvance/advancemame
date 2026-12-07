@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-    Bazooka (Taito do Brasil), 1977, TTL
-    Driver by Antonio "Nino MegaDriver" Tornisiello.
-
-    Simulated Video Hardware and Game Logic, which
-    also triggers audio events
-
-**************************************************************************/
+/*
+ * Bazooka (Taito do Brasil), 1977, TTL
+ * Driver by Antonio "Nino MegaDriver" Tornisiello.
+ *
+ * Simulated Video Hardware and Game Logic, which
+ * also triggers audio events
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -43,14 +41,18 @@ static int bazooka_bullet_active;
 static int bazooka_bullet_x, bazooka_bullet_y;
 static int bazooka_bonus_time_awarded;
 
-/* Starting position for vehicles */
+/**
+ * Starting position for vehicles
+ */
 void bazooka_video_reset(void){
   int i;
   for(i=0;i<4; i++) bazooka_line_position[i] = mame_rand() % 256;
   for(i=0;i<4; i++) bazooka_line_vehicle[i] =  i;
 }
 
-/* Draw a number char */
+/**
+ * Draw a number char
+ */
 static void bazooka_draw_number(mame_bitmap * bitmap, int x, int y, int value, int length) {
   char buffer[10];
   int i;
@@ -58,7 +60,9 @@ static void bazooka_draw_number(mame_bitmap * bitmap, int x, int y, int value, i
   for (i = 0; i < length; i++) drawgfx(bitmap, Machine -> gfx[2], buffer[i] - '0', 0, 0, 0, x + i * 7, y, & Machine -> visible_area, TRANSPARENCY_PEN, 0);
 }
 
-/* Draw the "Game Over" char */
+/**
+ * Draw the "Game Over" char
+ */
 static void bazooka_draw_gameover(mame_bitmap * bitmap) {
   int x = 4;
   int game_y = bazooka_screen_width - 36;
@@ -73,26 +77,34 @@ static void bazooka_draw_gameover(mame_bitmap * bitmap) {
   drawgfx(bitmap, Machine -> gfx[3], 8, 0, 0, 0, x + 21, over_y, & Machine -> visible_area, TRANSPARENCY_PEN, 0);
 }
 
-/* Draw a Jeep vehicle */
+/**
+ * Draw a Jeep vehicle
+ */
 static void bazooka_draw_jeep(mame_bitmap * bitmap, int x, int y, int frame) {
   drawgfx(bitmap, Machine -> gfx[0], 5 + (16 * frame), 0, 0, 0, x, y, & Machine -> visible_area, TRANSPARENCY_PEN, 0);
   drawgfx(bitmap, Machine -> gfx[0], 8 + (16 * frame), 0, 0, 0, x + 8, y, & Machine -> visible_area, TRANSPARENCY_PEN, 0);
 }
 
-/* Draw a Truck vehicle */
+/**
+ * Draw a Truck vehicle
+ */
 static void bazooka_draw_truck(mame_bitmap * bitmap, int x, int y, int frame) {
   drawgfx(bitmap, Machine -> gfx[0], 14 + (16 * frame), 0, 0, 0, x, y, & Machine -> visible_area, TRANSPARENCY_PEN, 0);
   drawgfx(bitmap, Machine -> gfx[0], 10 + (16 * frame), 0, 0, 0, x + 8, y, & Machine -> visible_area, TRANSPARENCY_PEN, 0);
   drawgfx(bitmap, Machine -> gfx[0], 12 + (16 * frame), 0, 0, 0, x + 16, y, & Machine -> visible_area, TRANSPARENCY_PEN, 0);
 }
 
-/* Draw a Motorcycle */
+/**
+ * Draw a Motorcycle
+ */
 static void bazooka_draw_bike(mame_bitmap * bitmap, int x, int y, int frame) {
   drawgfx(bitmap, Machine -> gfx[0], 15 + (16 * frame), 0, 0, 0, x, y, & Machine -> visible_area, TRANSPARENCY_PEN, 0);
   drawgfx(bitmap, Machine -> gfx[0], 13 + (16 * frame), 0, 0, 0, x + 8, y, & Machine -> visible_area, TRANSPARENCY_PEN, 0);
 }
 
-/* Draw a Tank vehicle */
+/**
+ * Draw a Tank vehicle
+ */
 static void bazooka_draw_tank(mame_bitmap * bitmap, int x, int y, int frame) {
   drawgfx(bitmap, Machine -> gfx[0], 6 + (16 * frame), 0, 0, 0, x, y, & Machine -> visible_area, TRANSPARENCY_PEN, 0);
   drawgfx(bitmap, Machine -> gfx[0], 4 + (16 * frame), 0, 0, 0, x + 8, y, & Machine -> visible_area, TRANSPARENCY_PEN, 0);
@@ -100,7 +112,9 @@ static void bazooka_draw_tank(mame_bitmap * bitmap, int x, int y, int frame) {
   drawgfx(bitmap, Machine -> gfx[0], 0 + (16 * frame), 0, 0, 0, x + 24, y, & Machine -> visible_area, TRANSPARENCY_PEN, 0);
 }
 
-/* Draw an Ambulance vehicle */
+/**
+ * Draw an Ambulance vehicle
+ */
 static void bazooka_draw_ambulance(mame_bitmap * bitmap, int x, int y, int frame) {
   drawgfx(bitmap, Machine -> gfx[1], 6 + (16 * frame), 0, 0, 0, x, y, & Machine -> visible_area, TRANSPARENCY_PEN, 0);
   drawgfx(bitmap, Machine -> gfx[1], 4 + (16 * frame), 0, 0, 0, x + 8, y, & Machine -> visible_area, TRANSPARENCY_PEN, 0);
@@ -108,7 +122,9 @@ static void bazooka_draw_ambulance(mame_bitmap * bitmap, int x, int y, int frame
   drawgfx(bitmap, Machine -> gfx[1], 0 + (16 * frame), 0, 0, 0, x + 24, y, & Machine -> visible_area, TRANSPARENCY_PEN, 0);
 }
 
-/* Draws the two people carying a stretcher */
+/**
+ * Draws the two people carying a stretcher
+ */
 static void bazooka_draw_stretcher(mame_bitmap * bitmap, int x, int y, int frame) {
   drawgfx(bitmap, Machine -> gfx[1], 7 + (16 * frame), 0, 0, 0, x, y, & Machine -> visible_area, TRANSPARENCY_PEN, 0);
   drawgfx(bitmap, Machine -> gfx[1], 5 + (16 * frame), 0, 0, 0, x + 8, y, & Machine -> visible_area, TRANSPARENCY_PEN, 0);
@@ -116,7 +132,9 @@ static void bazooka_draw_stretcher(mame_bitmap * bitmap, int x, int y, int frame
   drawgfx(bitmap, Machine -> gfx[1], 1 + (16 * frame), 0, 0, 0, x + 24, y, & Machine -> visible_area, TRANSPARENCY_PEN, 0);
 }
 
-/* Draws the explosion wide sprite */
+/**
+ * Draws the explosion wide sprite
+ */
 static void bazooka_draw_explosion(mame_bitmap * bitmap, int x, int y) {
   drawgfx(bitmap, Machine -> gfx[1], 30, 0, 0, 0, x, y, & Machine -> visible_area, TRANSPARENCY_PEN, 0);
   drawgfx(bitmap, Machine -> gfx[1], 31, 0, 0, 0, x, y + 16, & Machine -> visible_area, TRANSPARENCY_PEN, 0);
@@ -128,12 +146,14 @@ static void bazooka_draw_explosion(mame_bitmap * bitmap, int x, int y) {
   drawgfx(bitmap, Machine -> gfx[1], 25, 0, 0, 0, x + 24, y + 16, & Machine -> visible_area, TRANSPARENCY_PEN, 0);
 }
 
-/* Simulated Game Logic: New Game */
+/**
+ * Simulated Game Logic: New Game
+ */
 static void bazooka_new_game(void)
 {
 	int i;
 
-  // Reset Game Variables
+  /* Reset Game Variables */
   bazooka_sound_off();
 	bazooka_game_state = 1;
   bazooka_play_time = 99;
@@ -146,11 +166,10 @@ static void bazooka_new_game(void)
 
 	for(i=0; i<4; i++) bazooka_line_exploding[i] = 0;
 
-  /* 
+  /*
    * Initialize the vehicle generator state
    * Equivalent to reset counters and registers on the board
-   *
-   * */
+   */
   bazooka_common_vehicles[0] = 0; /* Jeep */
   bazooka_common_vehicles[1] = 1; /* Truck */
   bazooka_common_vehicles[2] = 2; /* Bike */
@@ -158,23 +177,20 @@ static void bazooka_new_game(void)
   bazooka_common_vehicle_idx = 0;
   bazooka_vehicles_since_special = 0;
   
-  /* 
-   * 
+  /*
    * Game always spawns an ambulance on start,
    * key feature when first decoding
-   * 
-   * */
+   */
   bazooka_next_special_vehicle = 5;
   ambulance_on_screen_last_frame = 0;
 
 }
 
-/* 
- * Bazooka is a 1bpp black and white game 
+/**
+ * Bazooka is a 1bpp black and white game
  * But we're creating a new color index
  * for our virtual "bazooka" on screen
- *
- * */
+ */
 PALETTE_INIT( bazooka )
 {
 	/* Define the 4 pens (colors) we need */
@@ -188,7 +204,9 @@ PALETTE_INIT( bazooka )
 	colortable[3] = 3; /* Sprite data 1 -> Use Pen 3 (Green) */
 }
 
-/* Check if an ambulance or stretcher is already on any other line */
+/**
+ * Check if an ambulance or stretcher is already on any other line
+ */
 static int is_special_vehicle_on_screen(int exclude_line) {
   int i;
   for (i = 0; i < 4; i++) {
@@ -200,11 +218,10 @@ static int is_special_vehicle_on_screen(int exclude_line) {
   return 0;
 }
 
-/* 
+/**
  * The game splits the first half of the screen in four lines
  * this simulates the logic of a line being processed
- *
- * */
+ */
 static void bazooka_do_line(mame_bitmap * bitmap, int line) {
 
   int frame_step = 0;
@@ -217,41 +234,41 @@ static void bazooka_do_line(mame_bitmap * bitmap, int line) {
     return;
   }
 
-  // Configuring speeds
+  /* Configuring speeds */
   switch (vehicle_type) {
-    case 0: // Jeep
+    case 0: /* Jeep */
       frame_step = -3;
       bazooka_line_vehicle_width[line] = 16;
       bazooka_draw_jeep(bitmap, bazooka_line_position[line], line * 24, bazooka_frame_pol);
       break;
-    case 1: // Truck
+    case 1: /* Truck */
       frame_step = -2;
       bazooka_line_vehicle_width[line] = 24;
       bazooka_draw_truck(bitmap, bazooka_line_position[line], line * 24, bazooka_frame_pol);
       break;
-    case 2: // Motorcycle
+    case 2: /* Motorcycle */
       frame_step = -4;
       bazooka_line_vehicle_width[line] = 16;
       bazooka_draw_bike(bitmap, bazooka_line_position[line], line * 24, bazooka_frame_pol);
       break;
     case 3:
-      frame_step = -1; // Tank
+      frame_step = -1; /* Tank */
       bazooka_line_vehicle_width[line] = 32;
       bazooka_draw_tank(bitmap, bazooka_line_position[line], line * 24, bazooka_frame_pol);
       break;
     case 4:
-      frame_step = -2; // Stretcher
+      frame_step = -2; /* Stretcher */
       bazooka_line_vehicle_width[line] = 32;
       bazooka_draw_stretcher(bitmap, bazooka_line_position[line], line * 24, bazooka_frame_pol);
       break;
-    case 5: // Ambulance
+    case 5: /* Ambulance */
       frame_step = -3;
       bazooka_line_vehicle_width[line] = 32;
       bazooka_draw_ambulance(bitmap, bazooka_line_position[line], line * 24, bazooka_frame_pol);
       break;
   }
 
-  // Shifts the line;
+  /* Shifts the line; */
   bazooka_line_position[line] += frame_step;
 
   /* Respawn vehicles when they go off-screen */
@@ -259,7 +276,7 @@ static void bazooka_do_line(mame_bitmap * bitmap, int line) {
     if (frame_step < 0) bazooka_line_position[line] = bazooka_screen_width;
     else bazooka_line_position[line] = -32;
 
-    /* 
+    /*
      * TTL-based vehicle generation logic simulation
      *
      * "Positive Point" or "common" vehicles have a starting order
@@ -268,8 +285,7 @@ static void bazooka_do_line(mame_bitmap * bitmap, int line) {
      * When a "Negative Point" or "special" vehicle is generated,
      * the game switches the "common" order.
      * Ex: "A B C D", switches into "B A D C"
-     *
-     * */
+     */
     int new_vehicle;
     int spawn_special = 0;
 
@@ -331,13 +347,12 @@ VIDEO_UPDATE( bazooka )
 		bazooka_game_state = 0;
 	}
 
-  /* 
+  /*
    * Check if Game Is Playing and simulates the
    * "bazooka" movement. Originally the game uses a
    * pot, we've changed to simple inputs for better
    * playability
-   *
-   * */
+   */
 	if (bazooka_game_state == 1)
 	{
     int bazooka_speed = 2;
@@ -373,10 +388,10 @@ VIDEO_UPDATE( bazooka )
     bazooka_frame_pol = 1 - bazooka_frame_pol;
   }
 
-  /* 
+  /*
    * Simulates the "bullet", which corresponds
    * of two bits travelling up the screen   *
-   * */
+   */
 	if (bazooka_bullet_active)
 	{
 		bazooka_bullet_y -= 3;
@@ -406,33 +421,30 @@ VIDEO_UPDATE( bazooka )
             bazooka_noise_set_volume(0);
           }
           bazooka_effects_sound(1);
-          /*
-           * Points configuration following original plate on the control panels
-           *
-           * */
+          /* Points configuration following original plate on the control panels */
           switch(bazooka_line_vehicle[i]) {
-           case 0: // Jeep
+           case 0: /* Jeep */
               bazooka_score += 600;
               break;
-            case 1: // Truck
+            case 1: /* Truck */
               bazooka_score += 400;
               break;
-            case 2: // Motorcycle
+            case 2: /* Motorcycle */
               bazooka_score += 800;
               break;
-            case 3: // Tank
+            case 3: /* Tank */
               bazooka_score += 200;
               break;
-            case 4: // Stretcher
+            case 4: /* Stretcher */
               bazooka_score -= 200;
               break;
-            case 5: // Ambulance
+            case 5: /* Ambulance */
               bazooka_score -= 200;
               break;
           }
-          // Do not allow negative points;
+          /* Do not allow negative points; */
           if (bazooka_score < 0) bazooka_score = 0;
-          // Update the highscore
+          /* Update the highscore */
           if (bazooka_score > bazooka_high_score) bazooka_high_score = bazooka_score;
         }
       }
@@ -490,19 +502,19 @@ VIDEO_UPDATE( bazooka )
       /* Frequency and Volume */
       switch(vehicle_type)
       {
-        case 0: // Jeep
+        case 0: /* Jeep */
           freq = 300;
           volume = 12;
           break;
-        case 1: // Truck
+        case 1: /* Truck */
           freq = 400;
           volume = 12;
           break;
-        case 2: // Motorcycle
+        case 2: /* Motorcycle */
           freq = 200;
           volume = 12;
           break;
-        case 4: // Stretcher
+        case 4: /* Stretcher */
           freq = 0;
           volume = 0;
           break;
@@ -524,23 +536,23 @@ VIDEO_UPDATE( bazooka )
 		plot_pixel(bitmap, x, bazooka_screen_width - 2,  1);
 	}
 
-  // Draw current score
+  /* Draw current score */
 	bazooka_draw_number(bitmap, 0, bazooka_screen_width-15, bazooka_score, 5);
 
-  // Draw highscore
+  /* Draw highscore */
 	bazooka_draw_number(bitmap, bazooka_screen_width - 36, bazooka_screen_width-15, bazooka_high_score, 5);
 
   /*
    * If the game is running, draw a virtual bazooka for the player
    * to able to see where the game is poiting it
-  * */
+   */
   if (bazooka_game_state == 1)
   {
 	  bazooka_draw_number(bitmap, (bazooka_screen_width/2)-12, bazooka_screen_width-15, bazooka_play_time, 3);
     drawgfx(bitmap, Machine->gfx[2], 10, 1, 0, 0, bazooka_bazooka_pos - 4, bazooka_screen_width-32, &Machine->visible_area, TRANSPARENCY_PEN, 0);
   }
 
-  // Check and draws if Game Over
+  /* Check and draws if Game Over */
   if (bazooka_game_state == 2 || bazooka_game_state == 0) {
     bazooka_draw_gameover(bitmap);
   }
@@ -555,7 +567,9 @@ VIDEO_START( bazooka )
 	return 0;
 }
 
-// Video Interrupct
+/**
+ * Video Interrupct
+ */
 void bazooka_video_irq(){
 
   if (bazooka_effect_timer > 0)

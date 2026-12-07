@@ -1,28 +1,27 @@
 // license:GPL-2.0+
 // copyright-holders:Peter Trauner
-/******************************************************************************
- PeT mess@utanet.at November 2000
-******************************************************************************/
+/*
+ * PeT mess@utanet.at November 2000
+ */
 
 
-/* 
-chess champion super system III
--------------------------------
-(germany chess champion mk III)
-
-6502
-6522 ($6000?)
-2x2114 (1kx4 sram) ($0000)
-signetics 7947e c19081e ss-3-lrom
-signetics 7945e c19082 ss-3-hrom ($d000??)
-(both connected to the same pins!,
-look into mess source mess/messroms/rddil24.c for notes)
-
-optional printer (special serial connection)
-optional board display (special serial connection)
-internal expansion/cartridge port
- (special power saving pack)
-*/
+/*
+ * chess champion super system III
+ * (germany chess champion mk III)
+ *
+ * 6502
+ * 6522 ($6000?)
+ * 2x2114 (1kx4 sram) ($0000)
+ * signetics 7947e c19081e ss-3-lrom
+ * signetics 7945e c19082 ss-3-hrom ($d000??)
+ * (both connected to the same pins!,
+ * look into mess source mess/messroms/rddil24.c for notes)
+ *
+ * optional printer (special serial connection)
+ * optional board display (special serial connection)
+ * internal expansion/cartridge port
+ *  (special power saving pack)
+ */
 
 #include "driver.h"
 
@@ -33,29 +32,28 @@ internal expansion/cartridge port
 
 
 /*
-  port b
-   bit 0: ??
-
-    hi speed serial 1 
-   bit 1: output data
-   bit 2: output clock (hi data is taken)
-
-	bit 6: input clocks!?
-
+ * port b
+ *  bit 0: ??
+ *
+ *   hi speed serial 1
+ *  bit 1: output data
+ *  bit 2: output clock (hi data is taken)
+ *
+ *   bit 6: input clocks!?
  */
 
 struct via6522_interface config=
 {
-	0,//read8_handler in_a_func;
-	0,//read8_handler in_b_func;
-	0,//read8_handler in_ca1_func;
-	0,//read8_handler in_cb1_func;
-	0,//read8_handler in_ca2_func;
-	0,//read8_handler in_cb2_func;
-	0,//write8_handler out_a_func;
-	0,//write8_handler out_b_func;
-	0,//write8_handler out_ca2_func;
-	0,//write8_handler out_cb2_func;
+	0, /* read8_handler in_a_func; */
+	0, /* read8_handler in_b_func; */
+	0, /* read8_handler in_ca1_func; */
+	0, /* read8_handler in_cb1_func; */
+	0, /* read8_handler in_ca2_func; */
+	0, /* read8_handler in_cb2_func; */
+	0, /* write8_handler out_a_func; */
+	0, /* write8_handler out_b_func; */
+	0, /* write8_handler out_ca2_func; */
+	0, /* write8_handler out_cb2_func; */
 	0,
 };
 
@@ -78,7 +76,6 @@ static MACHINE_RESET( ssystem3 )
 
 static ADDRESS_MAP_START( ssystem3_map , ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE( 0x0000, 0x03ff) AM_RAM
-//	AM_RANGE( 0x4000, 0x40ff) AM_NOP	/* lcd chip!? */
 	AM_RANGE( 0x6000, 0x600f) AM_READWRITE( via_0_r, via_0_w )
 	AM_RANGE( 0xc000, 0xffff) AM_ROM
 ADDRESS_MAP_END
@@ -88,7 +85,7 @@ ADDRESS_MAP_END
 
 INPUT_PORTS_START( ssystem3 )
 	PORT_START
-DIPS_HELPER( 0x001, "NEW GAME", KEYCODE_F3, CODE_NONE) // seams to be direct wired to reset
+DIPS_HELPER( 0x001, "NEW GAME", KEYCODE_F3, CODE_NONE) /* seams to be direct wired to reset */
 	DIPS_HELPER( 0x002, "CLEAR", KEYCODE_F1, CODE_NONE)
 	DIPS_HELPER( 0x004, "ENTER", KEYCODE_ENTER, CODE_NONE)
 	PORT_START
@@ -148,19 +145,14 @@ ROM_START(ssystem3)
 	ROM_LOAD("ss3lrom", 0xc000, 0x1000, CRC(9ea46ed3))
 	ROM_LOAD("ss3hrom", 0xf000, 0x1000, CRC(52741e0b))
 	ROM_RELOAD(0xd000, 0x1000)
-/* 0xd450 reset,irq,nmi
-
-   d7c7 outputs 2e..32 to serial port 1
+/*
+ * 0xd450 reset,irq,nmi
+ *
+ * d7c7 outputs 2e..32 to serial port 1
  */
 
 ROM_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
-/*	  YEAR	NAME	  PARENT	COMPAT	MACHINE   INPUT		INIT		CONFIG		COMPANY		FULLNAME */
+/* YEAR	NAME	  PARENT	COMPAT	MACHINE   INPUT		INIT		CONFIG		COMPANY		FULLNAME */
 CONS( 1979,	ssystem3, 0, 		0,		ssystem3, ssystem3,	ssystem3,	NULL,		"NOVAG Industries Ltd.",  "Chess Champion Super System III", 0) 
-//chess champion MK III in germany
+/* chess champion MK III in germany */

@@ -1,810 +1,769 @@
 // license:BSD-3-Clause
 // copyright-holders:smf
-/***************************************************************************
-
-  Namco System 12 - Arcade PSX Hardware
-  =====================================
-  Driver by smf
-  Board notes by The Guru
-  H8/3002 and Golgo13 support by R. Belmont based on work by The_Author and DynaChicken
-
-  Issues:
-    not all games work due to either banking, dma or protection issues.
-    graphics are glitchy in some games.
-
-    - day, date, and year from the RTC appear to be ignored (hour/min/sec are fine). H8 core bug or BIOS doesn't care?
-    - golgo13 assumes the test switch is a switch, not a button - must hold down F2 to stay in test mode
-
-
-Game & software revision                 Company/Year            CPU board   Mother board        Daughter board   Keycus
-------------------------------------------------------------------------------------------------------------------------
-*Aerosmith - Quest for Fame              (C) Namco,        2001
-Aqua Rush (AQ1/VER.A1)                   (C) Namco,        1999  COH-700     SYSTEM12 MOTHER(C)  SYSTEM12 M5F2    KC053
-*Attack Pla-Rail                         (C) Tomy/Namco,   199?
-Derby Quiz My Dream Horse (MDH1/VER.A2)  (C) Namco,        1998  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M10X64  KC035
-Ehrgeiz (EG2/VER.A)                      (C) Square/Namco, 1998  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M4F6    KC021
-Ehrgeiz (EG3/VER.A)                      (C) Square/Namco, 1998  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M4F6    KC021
-Fighting Layer (FTL0/VER.A)              (C) Arika/Namco,  1998  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M5F4    KC037
-*Fighting Spirit Biography 3             (C) Namco,        1997
-Ghoul Panic (OB2/VER.A)                  (C) Namco/Raizing,1999  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M4F6    KC045
-Golgo 13 (GLG1/VER.A)                    (C) Raizing/Namco,1999  COH-700     SYSTEM12 MOTHER(C)  SYSTEM12 M8F6    KC054
-Golgo 13 Kiseki no Dandou (GLS1/VER.A)   (C) Raizing/Namco,2000  COH-700     SYSTEM12 MOTHER(C)  SYSTEM12 M8F6    KC059
-*Kaiun Quiz                              (C) Namco,        199?
-*Kart Duel                               (C) Namco,        2000
-Libero Grande (LG2/VER.A)                (C) Namco,        1997  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M8F2F   KC014
-Mr Driller (DRI1/VER.A2)                 (C) Namco,        1999  COH-700     SYSTEM12 MOTHER(C)  SYSTEM12 M8F2F   KC048
-*Oh Bakyuuun                             (C) Namco/Raizing,1999
-*Over Kuhn                               (C) Namco,        1999
-Paca Paca Passion (PPP1/VER.A2)          (C) Produce/Namco,1999  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M8F2F   KC038
-Paca Paca Passion Special (PSP1/VER.A)   (C) Produce/Namco,1999  COH-700     SYSTEM12 MOTHER(C)  SYSTEM12 M5F2    KC052
-Paca Paca Passion 2 (PKS1/VER.A)         (C) Produce/Namco,1999  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M5F2    KC046
-Point Blank 2 (GNB5/VER.A)               (C) Namco,        1999  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M4F0    KC042
-Soul Calibur (SOC11/VER.A2)              (C) Namco,        1998  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M5F2    KC020
-Soul Calibur (SOC11/VER.B)               (C) Namco,        1998  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M5F2    KC020
-Soul Calibur (SOC11/VER.C)               (C) Namco,        1998  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M5F4    KC020
-Soul Calibur (SOC14/VER.C)               (C) Namco,        1998  COH-700     SYSTEM12 MOTHER     JO 11-04-98      none
-*Soul Calibur Ver.B                      (C) Namco,        199?
-*Submarines                              (C) Namco,        199?
-*Super World Stadium '98                 (C) Namco,        1998
-Super World Stadium '99 (SS91/VER.A3)    (C) Namco,        1999  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M5F4    KC043
-*Super World Stadium 2000                (C) Namco,        2000
-*Super World Stadium 2001                (C) Namco,        2001
-*Techno Drive                            (C) Namco,        1998
-*TeknoWerk                               (C) Namco,        1999
-Tenkomori Shooting (TKM1/VER.A1)         (C) Namco,        1998  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M4F6    KC036
-Tenkomori Shooting (TKM2/VER.A1)         (C) Namco,        1998  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M4F6    KC036
-Tekken 3 (TET1/VER.E1)                   (C) Namco,        1996  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M8F2F   KC006
-Tekken 3 (TET2/VER.A)                    (C) Namco,        1996  COH-700     SYSTEM12 MOTHER     SYSTEM12 M8F2F   KC006
-Tekken 3 (TET3/VER.A)                    (C) Namco,        1996  COH-700     SYSTEM12 MOTHER     SYSTEM12 M8F2F   KC006
-Tekken Tag Tournament (TEG3/VER.B)       (C) Namco,        1999  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M8F4    KC044
-Tekken Tag Tournament (TEG3/VER.C1)      (C) Namco,        1999  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M8F4    KC044
-*Toukon Retsuden 3                       (C) Namco,        1997
-*Truck Kyosokyoku                        (C) Namco,        2000
-*Um Jammer Lammy                         (C) Namco,        1999
-
-* - Denotes not dumped yet. If you can help with the remaining undumped S12 games,
-    please contact me at http://www.mameworld.net/gurudumps/
-    Note that this list above may not be 100% complete. Alternative versions are also welcome :-)
-
-The Namco System 12 system comprises 3 mandatory PCB's....
-MOTHER PCB  - This is the main PCB. It holds all sound circuitry, sound ROMs, program ROMs, shared RAM, bank-switching
-              logic, controller/input logic (including sound CPU) and some video output circuitry.
-              There are three known revisions of this PCB. The 3rd revision has some extra circuitry for analog controls,
-              some of the PALs are different and it has the capability to use 1x TSOP56 ROM in the program location,
-              instead of the regular TSOP40/48 ROMs. The first 2 revisions appear to be identical.
-CPU PCB     - All games use the exact same PCB. Contains main CPU/RAM and GPU/Video RAM
-ROM PCB     - There are eight known revisions of this PCB (so far). They're mostly identical except for the type and
-              number of ROMs used. Most have a PAL and a CPLD known as a 'KEYCUS'. Some also have an additional CPLD for
-              protection.
-
-And 2 game-specific/optional PCBs....
-NETWORK PCB - Used to connect 2 PCBs together using standard USB cables. The board plugs in where the CPU board would
-              normally be, and the CPU board plugs into another connector on the Network PCB. Seems to be only used on
-              Libero Grande, Tekken 3 and Ehrgeiz (so far?)
-GUN I/F PCB - Used to connect and control the light guns. The board plugs in where the CPU board would
-              normally be, and the CPU board plugs into another connector on the GUN I/F PCB. The guns plug into this
-              PCB directly, no extra gun hardware is needed. Used only on Ghoul Panic and Point Blank 2 so far.
-
-Each game has a 3 or 4 digit letter code assigned to it which is printed on a small sticker and placed on the underside
-of the main PCB.
-The 4 digit code is then proceeded by a number (generally 1, 2 or 3), then 'Rev.' then A/B/C/D/E which denotes the software
-revision, and in some cases a sub-revision such as 1 or 2 (usually only listed in the test mode).
-The first 1 denotes a Japanese version. 2 (and maybe 3) denotes a World version. So far there are no other numbers used
-other than 1, 2, or 3. There is one exception so far. Point Blank 2 was first produced on System 11 hardware. To solve a
-naming conflict, the System 12 version uses a '4' to denote a Japanese version and a '5' to denote a World version.
-For World versions, usually only the main program is changed, the rest of the ROMs are the Japanese region code '1' ROMs.
-See the Main PCB and ROM Daughterboard PCB texts below for more details on ROM naming specifics.
-
-Main PCB
---------
-1st Revision
-SYSTEM12 MOTHER PCB 8661960105 (8661970105)
-SYSTEM12 MOTHER PCB 8661960106 (8661970106)
-
-2nd Revision
-SYSTEM12 MOTHER (B) PCB 8661961000 (8661971000)
-
-3rd Revision
-SYSTEM12 MOTHER (C) PCB (System11 Plus) 8661961101 (8661971101)
-Rev. (C) Main Board is only slightly different to the other revs. Mostly some PALs are different and the
-PCB is wired for 1x 32M TSOP56 FlashROM (replaces 2E & 2J) and 2x 16M TSOP48 FlashROMs (replaces 2R/2P/2N/2L).
-One other difference is that the motherboard has a serial number sticker on it and the program ROMs also contain
-that same serial number, so all the games running on the Rev. C mother board have serialised ROMs. I'm not sure why,
-they're not exactly _easily_ tracable and no one cares either way ;-)
-  |--------------------------------------------------------------|
-|-|     SOUND.11S       |--------------|               AT28C16   |
-|                       |--------------|                         |
-|                     |------|J103                               |
-|          |-----|    | C352 |                     %PRG.2R       |
-|          |H8/  |    |------|                                   |
-|J         |3002 |                2061ASC-1         PRG.2P       |
-|A         |-----|                   14.7456MHz                  |
-|M                                                 %PRG.2N       |
-|M                     |-------|                                 |
-|A                     |       |                    PRG.2L       |
-|                      | C416  |                                 |
-|    J110 N341256      |       |                                 |
-|         N341256      |-------|                   %PRG.2J       |
-|      DSW(2)                                 MOT1 *PRG.2F R4543 |
-|-|                                                %PRG.2E       |
-  |                                                              |
-  |                           MOT6    MOT5    MOT2   MOT4        |
-|-|                                                       3V_BATT|
-|N   *D6345     6734 6358 MB88347                                |
-|A                                            MOT7   MOT3        |
-|M                                                               |
-|C    LC78832M      CXA1779P                                     |
-|O        3414A                        J111            PQ30RV21  |
-|4                          |--------------------------|         |
-|8                          |--------------------------|         |
-|-|                                                              |
-  |LA4705  J109     ADM485                                       |
-  |        VOL   J108     J107           J106   J105      J104   |
-  |--------------------------------------------------------------|
-(logic chips omitted from the PCB layout)
-
-Notes:
-      *            : These parts only on MOTHER (C) PCB
-      %            : These parts not on MOTHER (C) PCB
-      J103         : Custom Namco connector for plug-in ROM PCB
-      J104         : JAMMA2 Power Connector (only 5V/12V/0V used). Note! This has common connections and is
-                     powered by the JAMMA connector as well. It's presence is purely for convenience when
-                     connecting to a JVS-only cabinet.
-      J105/J106    : JAMMA2 15 PIN VGA D-Type connector (x2) for video output (output sync can be 15kHz or 31kHz)
-                     To enable this feature, ensure a VGA cable is connected to this port when the PCB is booted.
-                     The PCB will detect it and output the video using this connector. If there is an option in test
-                     mode in the 'DISPLAY TEST' option, enabling 'Non-Interlace' mode will give much sharper graphics.
-      J107         : JAMMA2 RCA Connectors (x4) for twin stereo audio output
-      J108         : JAMMA2 USB Connector for Controls. Note! To enable JVS/JAMMA2 controls, a Namco JVS adapter
-                     module must be connected to this port. This port is NOT compatible with common PC USB controls.
-      J109         : 3-pin connector (populated only on MOTHER (C) PCB, labelled on PCB 'AUDIO OUT')
-      J110         : 4-pin connector (purpose unknown, 2 outer pins labelled on PCB 'VCC' & 'GND')
-      J111         : Custom Namco connector for plug-in CPU PCB
-      MB88347      : Fujitsu MB88347 8-bit 8-Channel D/A Converter with OP AMP Output Buffers (SOIC16)
-      6358         : Toshiba TD6358N Frequency Synthesizer for TV/CATV (SOIC8)
-      6734         : MAX734 +12V 120mA Flash Memory Programming Supply Switching Regulator (SOIC8)
-      3414A        : NJM3414A 70mA Dual Op Amp (SOIC8)
-      LC78832M     : Sanyo LM78832M 2-Channel 16-Bit D/A Converter LSI with 2 On-Chip Digital Filters (SOIC20)
-      2061ASC-1    : IC Designs 2061ASC-1 Programmable Clock Generator (SOIC16)
-      R4543        : EPSON Real Time Clock Module (SOIC14)
-      DSW(2)       : 2-Position DIP Switch (All OFF)
-      N341256      : NKK N341256 32k x8 SRAM (x2, SOJ28)
-      H8/3002      : Sound CPU, Hitachi H8/3002 HD6413002F17 (QFP100), clocked at 14.7456MHz.
-      C416         : Namco custom C416 (QFP176)
-      C352         : Namco custom C352 PCM sound chip (QFP100)
-      MOT1         : PALCE 22V10H (PLCC28, labelled 'S12MOT1A')
-                     *Replaced by PALCE 22V10H (PLCC28, labelled 'S12MOT1C') on MOTHER (C) PCB
-      MOT2         : PALCE 22V10H (PLCC28, labelled 'S12MOT2A')
-                     *Replaced by PALCE 22V10H (PLCC28, labelled 'S12MOT2C') on MOTHER (C) PCB
-      MOT3         : PALCE 16V8H  (PLCC20, labelled 'S12MOT3A')
-                     *Replaced by PALCE 16V8H (PLCC20, labelled 'S12MOT3C') on MOTHER (C) PCB
-      MOT4         : PALCE 22V10H (PLCC28, labelled 'S12MOT4A')
-      MOT5         : PALCE 22V10H (PLCC28, labelled 'S12MOT5A')
-      MOT6         : PALCE 22V10H (PLCC28, labelled 'S12MOT6A')
-      MOT7         : PALCE 16V8H  (PLCC20, labelled 'S12MOT7A')
-      AT28C16      : Atmel AT28C16 2k x8 EEPROM (SOIC24)
-      ADM485       : Analog Devices ADM485JR 5V Low Power EIA RS-485 Transceiver (SOIC8)
-      CXA1179P     : Sony CXA1779P TV/Video Circuit RGB Pre-Driver (DIP28)
-      LA4705       : Sanyo LA4705 15W 2-Channel Power Amplifier (SIP18)
-      VOL          : Master Volume Potentiometer
-      PQ30RV21     : Sharp PQ30RV21 5V to 3.3V Voltage Regulator
-      3V_BATT      : Sony CR2032 3 Volt Coin Battery
-      D6345        : NEC uPD6345 Serial 8-bit Shift Register IC (SOIC16)
-
-      PRG.2L/PRG.2P: Main program ROMs, Intel 28F016S5 2M x8 FLASHROM (both TSOP40)
-                     These ROMs are populated on the following games....
-
-                                                            Test Mode S/W
-                     Game                      Sticker      Revision         MOTHER PCB
-                     --------------------------------------------------------------------
-                     Aqua Rush                 AQ1 Ver.A    AQ1/VER.A1       MOTHER(C) (ROMs serialised)
-                     Derby Quiz My Dream Horse MDH1 Ver.A   MDH1/VER.A2      MOTHER(B)
-                     Ehrgeiz                   EG3 Ver.A    EG3/VER.A        MOTHER(B)
-                     Golgo 13                  GLG1 Ver.A   GLG1/VER.A       MOTHER(C) (ROMs serialised)
-                     Golgo 13 Kiseki no Dandou GLS1 Ver.A   GLS1/VER.A       MOTHER(C) (ROMs serialised)
-                     Libero Grande             LG2 Ver.A    LG2/VER.A        MOTHER(B)
-                     Mr Driller                DRI1 Ver.A   DRI1/VER.A2      MOTHER(C) (ROMs serialised)
-                     Paca Paca Passion         PPP1 Ver.A   PPP1/VER.A2      MOTHER(B)
-                     Paca Paca Passion 2       PKS1 Ver.A   PKS1/VER.A       MOTHER(B)
-                     Paca Paca Passion SP      PSP1 Ver.A   PSP1/VER.A       MOTHER(C) (ROMs serialised)
-                     Point Blank 2             GNB5 Ver.A   none             MOTHER(B)
-                     Soul Calibur              SOC1 Ver.A   SOC11/VER.A2     MOTHER(B)
-                     Soul Calibur              SOC1 Ver.C   SOC11/VER.C      MOTHER(B)
-                     Tekken Tag Tournament     TEG3 Ver.B   TEG3/VER.B       MOTHER(B)
-                     Tekken Tag Tournament     TEG3 Ver.B   TEG3/VER.C1      MOTHER(B)
-
-      PRG.2N/PRG.2R: Main program ROMs \ Intel 28F016S5 2M x8 FLASHROM (for 2N, TSOP40)
-                                       / Intel 28F008SA 1M x8 FLASHROM (for 2R, TSOP40)
-                     These ROMs are not populated on any System12 PCB dumped so far. Probably they are completely
-                     unused on any game since they were phased out with the Rev (C) main board.
-
-             PRG.2F: Main program ROM (only on MOTHER (C) PCB) - Intel E28F0320 4M x8 FLASHROM (TSOP56)
-                     This ROM is not populated on any System12 PCB dumped so far.
-
-      PRG.2J/PRG.2E: Main program ROMs, Fujitsu 29F016 2M x8 FLASHROM (both TSOP48)
-                     These ROMs are populated on the following games....
-
-                                                            Test Mode S/W
-                     Game                      Sticker      Revision         MOTHER PCB
-                     --------------------------------------------------------------------
-                     Ehrgeiz                   EG2 Ver.A    EG2/VER.A        MOTHER(B)
-                     Fighting Layer            FTL1 Ver.A   FTL0/VER.A       MOTHER(B)
-                     Ghoul Panic               OB2 Ver.A    OB2/VER.A        MOTHER(B)
-                     Soul Calibur              SOC1 Ver.B   SOC11/VER.B      MOTHER(B)
-                     Soul Calibur              TET1 Ver.C   SOC14/VER.C      MOTHER  (factory upgraded from Tekken 3 to Soul Calibur)
-                     Super World Stadium '99   SS91 Ver.A   SS91/VER.A3      MOTHER(B)
-                     Tekken 3                  TET1 Ver.A   TET1/VER.E1      MOTHER(B)
-                     Tekken 3                  TET2 Ver.A   TET2/VER.A       MOTHER
-                     Tekken 3                  TET3 Ver.A   TET3/VER.A       MOTHER
-                     Tenkomori Shooting        TKM1 Ver.A   TKM1/VER.A1      MOTHER(B)
-                     Tenkomori Shooting        TKM2 Ver.A   TKM2/VER.A1      MOTHER(B)
-
-      SOUND.11S    : Fujitsu 29F400TA-90 512k x8 EEPROM (holds H8/3002 program, SOP44)
-                     This ROM is not labelled with any other markings except the manufacturer and chip type. The ROM labels
-                     in the archives are simply made up for convenience.
-
-
-ROM Daughterboard PCB
-----------------------
-This PCB holds the remainder of the ROMs, used for graphics and the 3D geometry.
-There are 8 known types of ROM daughterboards used on S12 games (so far).
-All of the PCBs are the same size (approx 2" x 7") containing one custom connector and some MASKROMs/FlashROMs, a PLCC
-PAL and a KEYCUS (which is a PLCC CPLD) and in some cases an extra TQFP CPLD.
-The PCBs are named with a special coding. First a letter M, denoting MASKROM (always SOP44), then a number denoting how
-many ROMs of that type, then another letter F, denoting FLASHROM (always TSOP40/48/56), then a number denoting how many
-ROMs of that type.
-
-********
-*Type 1*
-********
-SYSTEM 12 M4F6 PCB 8661960901 (8661970901)
-|----------------------------------------------------------|
-|WAVE0.IC2      IC4  FL3L.IC5                              |
-|                       FL3U.IC6                           |
-|                          FL2L.IC7             ROM0L.IC12 |
-|                             FL2U.IC8                     |
-|                                FL1L.IC9                  |
-|WAVE1.IC1                          FL1U.IC10   ROM0U.IC11 |
-|             IC3  |-------------------|                   |
-|                  |-------------------|                   |
-|----------------------------------------------------------|
-Notes:
-      This PCB has zero Ohm resistor jumpers to set the ROM sizes.
-      Note X means 'not populated', O means 'populated'
-      |----------|----|----|   |----------|----|
-      |  MASK    | R6 | R7 |   |  FLASH   | R8 |
-      |----------|----|----|   |----------|----|
-      | WAVE 32M | X  | O  |   |  NORMAL  | X  |
-      |      64M | O  | X  |   |32M FLASH | O  |
-      |----------|----|----|   |----------|----|
-
-      WAVEx: 64M SOP44 MASKROM (R6 populated)
-      FLx  : Intel E28F016 TSOP40 16M FlashROM (R8 not populated)
-      ROM0x: 64M SOP44 MASKROM (size fixed at 64M, no configure options)
-      IC3  : MACH211 CPLD (PLCC44, labelled 'KEYCUS' and stamped with 'KC' & a 3-digit number which is different per game.)
-      IC4  : PALCE 16V8H (PLCC20, PCB labelled 'A_DECO', chip stamped 'A DECO')
-
-This PCB is used on:
-
-              Software
-Game          Revision     PCB                                            KEYCUS   ROMs Populated
-------------------------------------------------------------------------------------------------------------------
-Ehrgeiz       EG2/VER.A    SYSTEM 12 M4F6 PCB 8661960901 (8661970901)     KC021    EG1 WAVE0
-                                                                                   EG1 ROM0U, EG1 ROM0L
-                                                                                   EG1 FL1U, EG1 FL1L, EG1 FL2U
-                                                                                   EG1 FL2L, EG1 FL3U, EG1 FL3L
-
-Ehrgeiz       EG3/VER.A    SYSTEM 12 M4F6 PCB 8661960901 (8661970901)     KC021    EG1 WAVE0
-                                                                                   EG1 ROM0U, EG1 ROM0L
-                                                                                   EG1 FL1U, EG1 FL1L, EG1 FL2U
-                                                                                   EG1 FL2L, EG1 FL3U, EG1 FL3L
-
-Tenkomori     TKM1/VER.A1  SYSTEM 12 M4F6 PCB 8661960901 (8661970901)     KC036    TKM1 WAVE0, TKM1 WAVE1
-Shooting                                                                           TKM1 ROM0U, TKM1 ROM0L
-                                                                                   TKM1 FL1U, TKM1 FL1L, TKM1 FL2U
-                                                                                   TKM1 FL2L, TKM1 FL3U, TKM1 FL3L
-
-Tenkomori     TKM2/VER.A1  SYSTEM 12 M4F6 PCB 8661960901 (8661970901)     KC036    TKM1 WAVE0, TKM1 WAVE1
-Shooting                                                                           TKM1 ROM0U, TKM1 ROM0L
-                                                                                   TKM1 FL1U, TKM1 FL1L, TKM1 FL2U
-                                                                                   TKM1 FL2L, TKM1 FL3U, TKM1 FL3L
-
-Ghoul Panic   OB2/VER.A    Same PCB but sticker says....                  KC045    OB1 WAVEB.IC2
-                           'SYSTEM 12 M4F0 PCB 8661962000'                         OB1 PRG0U.IC11, OB1 PRG0L.IC12
-                           (i.e no FlashROMs)
-
-Point Blank 2 GNB5/VER.A   Same PCB but sticker says....                  KC042    GNB1 WAVEB.IC2
-                           'SYSTEM 12 M4F0 PCB 8661962000'                         GNB1 PRG0U.IC11, GNB1 PRG0L.IC12
-                           (i.e no FlashROMs)                                      (note these ROMs contains the same data as)
-                                                                                   (the ones used on System 11 Point Blank 2)
-
-********
-*Type 2*
-********
-SYSTEM 12 M5F2 PCB 8661961300 (8661971300)
-|----------------------------------------------------------|
-|WAVE0.IC2      IC4     FL4.IC5   FL3.IC6                  |
-|                                                          |
-|                                        ROM0.IC7          |
-|                                                          |
-|                                            ROM1.IC8      |
-|WAVE1.IC1                                                 |
-|             IC3  |-------------------|          ROM2.IC9 |
-|                  |-------------------|                   |
-|----------------------------------------------------------|
-Notes:
-      This PCB has zero Ohm resistor jumpers to set the ROM sizes.
-      Note X means 'not populated', O means 'populated'
-      |----------|----|----|
-      |  MASK    | R6 | R7 |
-      |----------|----|----|
-      | WAVE 32M | X  | O  |
-      |      64M | O  | X  |
-      |----------|----|----|
-
-      |----------|----|    |------|---|---|---|---|---|----|   The Flash ROMs can be configured to 3.3V 64M Strata Flash
-      |  FLASH   | R8 |    |FLASH |R11|R12|C1 |C2 |D1 |REG1|   when used with some extra components (voltage regulator/diode
-      |----------|----|    |------|---|---|---|---|---|----|   /resistors/caps etc). However, the extra component positions
-      |  NORMAL  | X  |    | 5V   | O | O | X | X | X | X  |   are not populated on any of the games dumped so far.
-      |64M STRATA| O  |    | 3.3V | X | X | O | O | O | O  |
-      |----------|----|    |------|---|---|---|---|---|----|
-
-      WAVEx: 64M SOP44 MASKROM (R6 populated)
-      FLx  : Intel E28F320J5 TSOP56 32M FlashROM (R11 & R12 populated)
-      ROMx : 64M SOP44 MASKROM (size fixed at 64M, no configure options)
-      IC3  : MACH211 CPLD or Cypress CY37064 CPLD (PLCC44, labelled 'KEYCUS' and stamped with 'KC' & a 3-digit number which
-             is different per game.)
-      IC4  : PALCE 16V8H (PLCC20, PCB labelled 'A_DECO', chip stamped 'M5F4')
-
-This PCB is used on:
-
-              Software
-Game          Revision     PCB                                            KEYCUS   ROMs Populated
-------------------------------------------------------------------------------------------------------------------
-Soul Calibur  SOC11/VER.A2 SYSTEM 12 M5F2 PCB 8661961300 (8661971300)     KC020    SOC1 WAVE0
-                                                                                   SOC1 ROM0, SOC1 ROM1, SOC1 ROM2
-                                                                                   SOC1 FL3, SOC1 FL4
-
-Soul Calibur  SOC11/VER.B  SYSTEM 12 M5F2 PCB 8661961300 (8661971300)     KC020    SOC1 WAVE0
-                                                                                   SOC1 ROM0, SOC1 ROM1, SOC1 ROM2
-                                                                                   SOC1 FL3, SOC1 FL4
-
-Aqua Rush     AQ1/VER.A1   Same PCB but sticker says....                  KC053    AQ1 WAVE0
-                           'SYSTEM 12 M5F0 PCB 8661962200'                         AQ1 ROM0, AQ1 ROM1
-                           (i.e no FlashROMs)
-
-Paca Paca     PKS1/VER.A   Same PCB but sticker says....                  KC046    PKS1 WAVE0, PKS1 WAVE 1
-Passion 2                  'SYSTEM 12 M5F0 PCB 8661962200'                         PKS1 ROM0, PKS1 ROM1, PKS1 ROM2
-                           (i.e no FlashROMs)
-
-Paca Paca     PSP1/VER.A   Same PCB but sticker says....                  KC052    PSP1 WAVE0, PSP1 WAVE 1
-Passion Special            'SYSTEM 12 M5F0 PCB 8661962200'                         PSP1 ROM0, PSP1 ROM1, PSP1 ROM2
-                           (i.e no FlashROMs)
-
-********
-*Type 3*
-********
-SYSTEM 12 M5F4 PCB 8661961200 (8661971200)
-|----------------------------------------------------------|
-|WAVE0.IC2      IC4                                        |
-|                    FL4L.IC5              ROM0.IC9        |
-|                         FL4H.IC6                         |
-|                             FL3L.IC7        ROM1.IC10    |
-|                                 FL3H.IC8                 |
-|WAVE1.IC1                                       ROM2.IC11 |
-|             IC3  |-------------------|                   |
-|                  |-------------------|                   |
-|----------------------------------------------------------|
-Notes:
-      This PCB has zero Ohm resistor jumpers to set the ROM sizes.
-      Note X means 'not populated', O means 'populated'
-      |----------|----|----|   |----------|----|
-      |  MASK    | R6 | R7 |   |  FLASH   | R8 |
-      |----------|----|----|   |----------|----|
-      | WAVE 32M | X  | O  |   |  NORMAL  | X  |
-      |      64M | O  | X  |   |64M STRATA| O  |
-      |----------|----|----|   |----------|----|
-
-      WAVEx: 64M SOP44 MASKROM (R6 populated)
-      FLx  : Fujitsu 29F016 TSOP48 16M FlashROM (R8 not populated)
-      ROMx : 64M SOP44 MASKROM (size fixed at 64M, no configure options)
-      IC3  : MACH211 CPLD (PLCC44, labelled 'KEYCUS' and stamped with 'KC' & a 3-digit number which is different per game.)
-      IC4  : PALCE 16V8H (PLCC20, PCB labelled 'A_DECO', chip stamped 'M5F4')
-
-This PCB is used on:
-
-               Software
-Game           Revision     PCB                                            KEYCUS   ROMs Populated
--------------------------------------------------------------------------------------------------------------------
-Fighting Layer FTL0/VER.A   SYSTEM 12 M5F4 PCB 8661961200 (8661971200)     KC037    FTL1 WAVE0, FTL1 WAVE1
-                                                                                    FTL1 ROM0, FTL1 ROM1, FTL1 ROM2
-                                                                                    FTL1 FL4L, FTL1 FL4H
-                                                                                    FTL1 FL3L, FTL1 FL3H
-
-Super World    SS91/VER.A3  SYSTEM 12 M5F4 PCB 8661961200 (8661971200)     KC027    SS91 WAVE0, SS91 WAVE1
-Stadium '99                                                         (sticker KC043) SS91 ROM0, SS91 ROM1
-                                                                                    SS91 FL4L, SS91 FL4H
-                                                                                    SS91 FL3L, SS91 FL3H
-
-Soul Calibur   SOC11/VER.C  SYSTEM 12 M5F4 PCB 8661961200 (8661971200)     KC020    SOC1 WAVE0
-                                                                                    SOC1 ROM0, SOC1 ROM1, SOC1 ROM2
-                                                                                    SOC1 FL4L, SOC1 FL4H
-                                                                                    SOC1 FL3L, SOC1 FL3H
-
-********
-*Type 4*
-********
-SYSTEM 12 M8F2F PCB 8661960301 (8661970301)
-|----------------------------------------------------------|
-|WAVE0.IC5   ROM0L.IC6        ROM0U.IC9                    |
-|                                                          |
-|                 ROM1L.IC7        ROM1U.IC10    FL3U.IC13 |
-|                                                          |
-|                      ROM2L.IC8        ROM2U.IC11         |
-|WAVE1.IC4                IC2         IC3        FL3L.IC12 |
-|             IC1  |-------------------|                   |
-|                  |-------------------|                   |
-|----------------------------------------------------------|
-Notes:
-      This PCB has zero Ohm resistor jumpers to set the ROM sizes.
-
-      |-------|----|
-      | W128M | R3 | Wave ROMs are 128M if R3 is populated
-      |  W32M | R4 | Wave ROMs are 32M if R4 is populated
-      |  W64M | R5 | Wave ROMs are 64M if R5 is populated
-      |  M64M | R6 | MASK ROMs are 64M if R6 is populated
-      |  M32M | R7 | MASK ROMs are 32M if R7 is populated
-      |-------|----|
-
-      WAVEx: 32M/64M SOP44 MASKROM
-      FLx  : Fujitsu 29F016 TSOP48 16M FlashROM (size fixed at 16M, no configure options)
-      ROMx : 32M/64M SOP44 MASKROM
-      IC1  : MACH211 CPLD or Cypress CY37064 CPLD (PLCC44, labelled 'KEYCUS' and stamped with 'KC' & a 3-digit number which
-             is different per game.)
-      IC2  : 74F139 logic IC
-      IC3  : 74HC157 logic IC
-
-This PCB is used on:
-
-               Software
-Game           Revision      PCB                                            KEYCUS   ROMs Populated           Jumpers
----------------------------------------------------------------------------------------------------------------------
-Tekken 3       TET1/VER.E1   SYSTEM 12 M8F2F PCB 8661960301 (8661970301)    KC006    TET1 WAVE0, TET1 WAVE1   R4, R7
-                                                                                     TET1 ROM0U, TET1 ROM1U
-                                                                                     TET1 ROM2U, TET1 ROM0L
-                                                                                     TET1 ROM1L, TET1 ROM2L
-                                                                                     TET1 FL3L, TET1 FL3U
-
-Tekken 3       TET2/VER.A    SYSTEM 12 M8F2F PCB 8661960301 (8661970301)    KC006    TET1 WAVE0, TET1 WAVE1   R4, R7
-                                                                                     TET1 ROM0U, TET1 ROM1U
-                                                                                     TET1 ROM2U, TET1 ROM0L
-                                                                                     TET1 ROM1L, TET1 ROM2L
-                                                                                     TET1 FL3L, TET1 FL3U
-
-Tekken 3       TET3/VER.A    SYSTEM 12 M8F2F PCB 8661960301 (8661970301)    KC006    TET1 WAVE0, TET1 WAVE1   R4, R7
-                                                                                     TET1 ROM0U, TET1 ROM1U
-                                                                                     TET1 ROM2U, TET1 ROM0L
-                                                                                     TET1 ROM1L, TET1 ROM2L
-                                                                                     TET1 FL3L, TET1 FL3U
-
-Paca Paca      PPP1/VER.A2   Same PCB but sticker says....                  KC038    PPP1 WAVE0, PPP1 WAVE1   R5, R7
-Passion                      'SYSTEM 12 M8F0 PCB 8661961700'                         PPP1 ROM0U, PPP1 ROM1U
-                             (i.e no FlashROMs)                                      PPP1 ROM2U, PPP1 ROM0L
-                                                                                     PPP1 ROM1L, PPP1 ROM2L
-
-Mr Driller     DRI1/VER.A2   Same as Paca Paca Passion                      KC048    DRI1 WAVE0               R5, R7
-                                                                                     DRI1 ROM0U, DRI1 ROM0L
-
-Libero Grande  LG2/VER.A     SYSTEM 12 M8F2F PCB 8661960301 (8661970301)    KC014    LG1 WAVE0                R4, R7
-                                                                                     LG1 ROM0U, LG1 ROM0L
-                                                                                     LG1 FL3L, LG1 FL3U
-
-
-********
-*Type 5*
-********
-SYSTEM 12 M8F4 PCB 8661961901 (8661971901)
-|----------------------------------------------------------|
-|          IC3                              *ROM0O.IC13    |
-|               FLEL.IC4    FLOL.IC6         ROM0E.IC9     |
-|                                                          |
-| WAVE0.IC1         FLEU.IC5    FLOU.IC7    *ROM1O.IC14    |
-|*WAVE1.IC12                                 ROM1E.IC10    |
-|                                       IC8                |
-|             IC2  |-------------------|    *ROM2O.IC15    |
-|                  |-------------------|     ROM2E.IC11    |
-|----------------------------------------------------------|
-Notes:
-      This PCB has zero Ohm resistor jumpers to set the ROM sizes.
-      Note X means 'not populated', O means 'populated'
-      |----------|----|----|
-      |   MASK   | R2 | R3 |
-      |----------|----|----|
-      | WAVE 32M | O  | X  |
-      |      64M | X  | O  |
-      |----------|----|----|
-
-      *    : These parts on other side of PCB
-      WAVEx: 32M/64M SOP44 MASKROM
-      FLx  : Fujitsu 29F016 TSOP48 16M FlashROM (size fixed at 16M, no configure options)
-      ROMx : 64M SOP44 MASKROM (size fixed at 64M, no configure options)
-      IC2  : MACH211 CPLD (PLCC44, labelled 'KEYCUS' and stamped with 'KC' & a 3-digit number which is different per game.)
-      IC3  : PALCE 22V10H (PLCC28, labelled 'S12M840A')
-      IC8  : ALTERA MAX EPM7128STC100-10 FPGA (TQFP100, labelled 'S12M841')
-
-This PCB is used on:
-
-               Software
-Game           Revision      PCB                                            KEYCUS   ROMs Populated           Jumper   Notes
------------------------------------------------------------------------------------------------------------------------------------
-Tekken Tag     TEG3/VER.C1   SYSTEM 12 M8F4 PCB 8661961901 (8661971901)     KC044    TEG1 WAVE0, TEG1 WAVE1   R3
-Tournament                                                                           TEG1 ROM0E, TEG1 ROM1E
-                                                                                     TEG1 ROM2E, TEG1 ROM0O
-                                                                                     TEG1 ROM1O, TEG1 ROM2O
-                                                                                     TEG1 FLEL, TEG1 FLEU
-                                                                                     TEG1 FLOL, TEG1 FLOU
-
-Tekken Tag     TEG3/VER.B    SYSTEM 12 M8F4 PCB 8661961901 (8661971901)     KC044    TEG1 WAVE0, TEG1 WAVE1   R3       IC8 labelled 'S12M841A'
-Tournament                                                                           TEG1 ROM0E, TEG1 ROM1E            ROM board can not be
-                                                                                     TEG1 ROM2E, TEG1 ROM0O            swapped to a different
-                                                                                     TEG1 ROM1O, TEG1 ROM2O            TEG3 revision
-                                                                                     TEG1 FLEL, TEG1 FLEU
-                                                                                     TEG1 FLOL, TEG1 FLOU
-
-********
-*Type 6*
-********
-SYSTEM 12 M8F6 PCB 8661961800 (8661971800)
-|----------------------------------------------------------|
-|          IC3                              *ROM0U.IC14    |
-|               FL3L.IC4    FL4U.IC7         ROM0L.IC10    |
-|                                                          |
-| WAVE0.IC1       FL3U.IC5    FL5L.IC8      *ROM1U.IC15    |
-|*WAVE1.IC13                                 ROM1L.IC11    |
-|                   FL4L.IC6    FL5U.IC9                   |
-|             IC2  |-------------------|    *ROM2U.IC16    |
-|                  |-------------------|     ROM2L.IC12    |
-|----------------------------------------------------------|
-Notes:
-      This PCB has zero Ohm resistor jumpers to set the ROM sizes.
-      Note X means 'not populated', O means 'populated'
-      |----------|----|----|
-      |   MASK   | R2 | R3 |
-      |----------|----|----|
-      | WAVE 32M | O  | X  |
-      |      64M | X  | O  |
-      |----------|----|----|
-
-      *    : These parts on other side of PCB
-      WAVEx: 32M/64M SOP44 MASKROM
-      FLx  : Fujitsu 29F016 TSOP48 16M FlashROM (size fixed at 16M, no configure options)
-      ROMx : 64M SOP44 MASKROM (size fixed at 64M, no configure options)
-      IC2  : Cypress CY37064 CPLD (PLCC44, labelled 'KEYCUS' and stamped with 'KC' & a 3-digit number which is different
-             per game.)
-      IC3  : PALCE 22V10H (PLCC28, PCB labelled 'A_DECO', chip stamped 'S12M8F6')
-
-This PCB is used on:
-
-               Software
-Game           Revision      PCB                                            KEYCUS   ROMs Populated           Jumper
----------------------------------------------------------------------------------------------------------------------
-Golgo 13       GLG1/VER.A    SYSTEM 12 M8F6 PCB 8661961800 (8661971800)     KC054    GLG1 WAVE0, GLG1 WAVE1   R3
-                                                                                     GLG1 ROM0L, GLG1 ROM1L
-                                                                                     GLG1 ROM2L, GLG1 ROM0U
-                                                                                     GLG1 ROM1U, GLG1 ROM2U
-                                                                                     GLG1 FL3L, GLG1 FL3U
-                                                                                     GLG1 FL4L, GLG1 FL4U
-                                                                                     GLG1 FL5L, GLG1 FL5U
-
-Golgo 13       GLS1/VER.A    SYSTEM 12 M8F6 PCB 8661961800 (8661971800)     KC059    GLS1 WAVE0, GLS1 WAVE1   R3
-Kiseki no Dandou                                                                     GLS1 ROM0L, GLS1 ROM1L
-                                                                                     GLS1 ROM2L, GLS1 ROM0U
-                                                                                     GLS1 ROM1U, GLS1 ROM2U
-                                                                                     GLS1 FL3L, GLS1 FL3U
-                                                                                     GLS1 FL4L, GLS1 FL4U
-                                                                                     GLS1 FL5L, GLS1 FL5U
-
-
-********
-*Type 7*
-********
-SYSTEM 12 M10X64 PCB ?????????? (??????????)
-|----------------------------------------------------------|
-|WAVE0                                                     |
-|                ROM0L    ROM0U     ROM2L   ROM3L    ROM4L |
-|                                                          |
-|                ROM1L    ROM1U     ROM2U   ROM3U    ROM4U |
-|                                                          |
-|WAVE1                                                     |
-|           KEYCUS |-------------------|                   |
-|                  |-------------------|                   |
-|----------------------------------------------------------|
-Notes:
-      Due to the lack of documentation, the follow is unknown.....
-      - The presence or absence of zero Ohm resistor jumpers to set the ROM sizes.
-      - The locations of the ROMs and KEYCUS.
-      - The PCB number.
-      - The presence or absence of a PAL.
-
-      WAVEx : 64M SOP44 MASKROM
-      ROMx  : 64M SOP44 MASKROM
-      KEYCUS: MACH211 CPLD (PLCC44, labelled 'KEYCUS' and stamped with 'KC' & a 3-digit number which is different per game.)
-
-This PCB is used on:
-
-               Software
-Game           Revision      PCB                                            KEYCUS   ROMs Populated
------------------------------------------------------------------------------------------------------------
-Derby Quiz My  MDH1/VER.A2   SYSTEM 12 M10X64 PCB ?????????? (??????????)   KC035    MDH1 WAVE0
-Dream Horse                                                                          MDH1 ROM0L, MDH1 ROM1L
-                                                                                     MDH1 ROM2L, MDH1 ROM0U
-                                                                                     MDH1 ROM1U, MDH1 ROM2U
-
-********
-*Type 8*
-********
-JO 11-04-98
-|----------------------------------------------------------|
-|WAVE0.IC2 IC4                                             |
-|           FL4.IC5  ROM0-1.IC9A ROM1-1.IC10A  ROM2-1.IC11A|
-|                                                          |
-|           FL3.IC6  ROM0.IC9    ROM1.IC10     ROM2.IC11   |
-|                                                          |
-|WAVE1.IC1                                                 |
-|           KEYCUS |-------------------|                   |
-|                  |-------------------|                   |
-|----------------------------------------------------------|
-Notes:
-      This PCB _almost_ looks like a bootleg. There are no Namco markings, no Namco part numbers, and all ROMs are unmarked
-      except for the original manufacturer part number. The PCB does not have zero Ohm resistor jumpers, but instead, blobs
-      of solder to jumper pads which are not labelled anywhere on the PCB.
-      There is a location for a KEYCUS chip, but it's not populated. There is a PAL but it's not marked except for the
-      original manufacturer part number. The main PCB used by this game was a Tekken 3 which has been converted. The game
-      it was converted to (Soul Calibur) was more popular but has an unusual ROM board that might not have been available
-      and this PCB might have been produced to replace it, perhaps at a lower cost as well?
-      The actual dump of the ROMs on this PCB match the original Soul Calibur dump exactly (a type 2 ROM PCB), even though
-      the ROM sizes and types are different.
-
-      WAVEx : MR27C3252CZ 32M SOP44 MASKROM
-      ROMx  : MR27C3252CZ 32M SOP44 MASKROM
-      FLx   : MR27C3252CZ 32M SOP44 MASKROM
-      KEYCUS: Not populated
-      IC4   : GAL16V8B (PLCC20, no other markings)
-
-This PCB is used on:
-
-               Software
-Game           Revision      PCB                                            KEYCUS   ROMs Populated
------------------------------------------------------------------------------------------------------------
-Soul Calibur   SOC14/VER.C   JO 11-04-98                                    -----    WAVE0, WAVE1
-                                                                                     ROM0, ROM0-1, ROM1
-                                                                                     ROM1-1, ROM2, ROM2-1
-                                                                                     FL3, FL4
-
-
-CPU PCB
--------
-COH-700 GP-15
-|-------------------------------------------|
-|    74F74   74ALS08                        |
-|                                           |
-| |------|                                  |
-| |KM4132|   |-----------|  |-----------|   |
-| |G271Q |   | SONY      |  | SONY      |   |
-| |------|   | CXD8654Q  |  | CXD8661R  |   |
-|            |           |  |           |   |
-| |------|   |           |  |           |   |
-| |KM4132|   |           |  |           |   |
-| |G271Q |   |-----------|  |-----------|   |
-| |------|     53.693MHz       100MHz       |
-|                                           |
-|                                           |
-|                                           |
-|                                           |
-|                 KM416V1204   KM416V1204   |
-|  MC44200FT                                |
-|                     *            *        |
-|                                           |
-|-------------------------------------------|
-Notes:
-      KM4132G271Q: Samsung Electronics 128k x 32-bit x 2 Banks SGRAM (x2, QFP100)
-      KM416V1204 : Samsung Electronics 1M x16 EDO DRAM (x2, TSOP44(40))
-      *          : Unpopulated positions for KM416V1204 EDO DRAM
-      CXD8654Q   : Sony CXD8654Q GPU (QFP208)
-      CXD8661R   : Sony CXD8661R R3000A-based CPU (QFP208)
-      MC44200FT  : Motorola MC44200FT Triple 8-bit Video DAC (QFP44)
-
-
-NETWORK PCB
------------
-SYSTEM12 HSC PCB 8661960601 (8661970601)
-|---------------------------------------------------|
-|           USB-A   USB-B                           |
-|                                   DS8921          |
-|                                                   |
-|    J2 74LVT245                                    |
-|    |-|            N341256         N341256         |
-|    | |74LVT245    N341256         N341256         |
-|    | |                                            |
-|    | |74LVT244                       |------|     |
-|    | |        |--------|             | C422 |     |
-|    | |74F244  |        |             |      |     |
-|    | |        |  C446  |             |------|     |
-|    | |74F244  |        |                          |
-|    | |        |        |                          |
-|    | |74F244  |        |                          |
-|    | |        |--------|          74F74  |-----|  |
-|    | |74F244               2061ASC-1     |H8/  |  |
-|    |-|                                   |3002 |  |
-|         S12HSC3A  S12HSC1A  14.7456MHz   |-----|  |
-|                                                   |
-|                             S12HSC2A    74HC32    |
-|                                                   |
-|                                                   |
-|---------------------------------------------------|
-Notes:
-      DS8921   : National DS8921ATM Differential Line Driver and Receiver Pair (SOIC8)
-      USB-A    : Standard USB type A connector, PCB labelled '(TX)'
-      USB-B    : Standard USB type B connector, PCB labelled '(RX)'
-      C446     : Namco Custom C446 (QFP160)
-      C422     : Namco Custom C422 (QFP64)
-      2061ASC-1: IC Designs 2061ASC-1 programmable clock generator (SOIC16)
-      N341256  : NKK N341256 32k x8 SRAM (x4, SOJ28)
-      H8/3002  : Hitachi H8/3002 HD6413002F17 Microcontroller (QFP100), clocked at 14.7456MHz.
-      S12HSC1A : PALCE 16V8H  (PLCC20, labelled 'S12HSC1A')
-      S12HSC2A : PALCE 22V10H (PLCC28, labelled 'S12HSC2A')
-      S12HSC3A : PALCE 22V10H (PLCC28, labelled 'S12HSC3A')
-      J2       : Custom Namco connector for plug-in CPU PCB
-
-      This PCB was found on the following games (so far)....
-
-      Libero Grande (LG2/VER.A)
-      Tekken 3      (TET2/VER.A)
-      Ehrgeiz       (EG2/VER.A)
-
-      Note that the games will also work without this PCB, minus the network functionality.
-
-
-Gun Board (This is the same Gun Board used with Point Blank 2 on System 11 hardware)
----------
-
-SYSTEM11 GUN I/F A4111 PCB 8645960701 (8645970701)
-|-------------------------------------------|
-|    |-------|    |-------|    |-------|    |
-|    |S11GUN3|    |S11GUN2|    |S11GUN1|    |
-|    |       |    |       |    |       |    |
-|    |       |    |       |    |       |    |
-|    |-------|    |-------|    |-------|    |
-|                                           |
-|                                           |
-|                                           |
-|      SLA4060                              |
-|J3                     |---------|         |
-|                       | S11GUN0 |         |
-|                       |         |         |
-|                       |         |         |
-|                       |         |  AV9170 |
-|                       |---------|         |
-|                                           |
-|                   J2                      |
-|                                           |
-|                   J1                      |
-|-------------------------------------------|
-Notes:
-      SLA4060 - Sanken Electric Co. NPN Darlington Transistor Array (SIP12)
-      J1      - 96 pin connector joining to the mother board (connector below the PCB)
-      J2      - 96 pin connector joining to the CPU board (connector above the PCB)
-      J3      - 10 pin connector joining to the gun via a 24V solenoid driver board (for the gun recoil)
-      S11GUN0 - PLCC84 FPGA (not populated)
-      S11GUN1 - Altera Max EPM7128STC100-10 EPLD (QFP100, not populated)
-      S11GUN2 - Altera Max EPM7128STC100-10 EPLD (QFP100, labelled 'S11GUN2)
-      S11GUN3 - Altera Max EPM7128STC100-10 EPLD (QFP100, not populated)
-      AV9170  - Integrated Circuit Systems Inc. AV9170 Clock Synchronizer and Multiplier, Voltage Controlled Oscillator (SOIC8)
-
-      This PCB was found on the following games (so far)....
-      Ghoul Panic (OB2/VER.A)
-      Point Blank 2 (GNB5/VER.A)
-*/
+/*
+ *   Namco System 12 - Arcade PSX Hardware
+ *   Driver by smf
+ *   Board notes by The Guru
+ *   H8/3002 and Golgo13 support by R. Belmont based on work by The_Author and DynaChicken
+ *
+ *   Issues:
+ *     not all games work due to either banking, dma or protection issues.
+ *     graphics are glitchy in some games.
+ *
+ *     - day, date, and year from the RTC appear to be ignored (hour/min/sec are fine). H8 core bug or BIOS doesn't care?
+ *     - golgo13 assumes the test switch is a switch, not a button - must hold down F2 to stay in test mode
+ *
+ * Game & software revision                 Company/Year            CPU board   Mother board        Daughter board   Keycus
+ * *Aerosmith - Quest for Fame              (C) Namco,        2001
+ * Aqua Rush (AQ1/VER.A1)                   (C) Namco,        1999  COH-700     SYSTEM12 MOTHER(C)  SYSTEM12 M5F2    KC053
+ * *Attack Pla-Rail                         (C) Tomy/Namco,   199?
+ * Derby Quiz My Dream Horse (MDH1/VER.A2)  (C) Namco,        1998  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M10X64  KC035
+ * Ehrgeiz (EG2/VER.A)                      (C) Square/Namco, 1998  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M4F6    KC021
+ * Ehrgeiz (EG3/VER.A)                      (C) Square/Namco, 1998  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M4F6    KC021
+ * Fighting Layer (FTL0/VER.A)              (C) Arika/Namco,  1998  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M5F4    KC037
+ * *Fighting Spirit Biography 3             (C) Namco,        1997
+ * Ghoul Panic (OB2/VER.A)                  (C) Namco/Raizing,1999  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M4F6    KC045
+ * Golgo 13 (GLG1/VER.A)                    (C) Raizing/Namco,1999  COH-700     SYSTEM12 MOTHER(C)  SYSTEM12 M8F6    KC054
+ * Golgo 13 Kiseki no Dandou (GLS1/VER.A)   (C) Raizing/Namco,2000  COH-700     SYSTEM12 MOTHER(C)  SYSTEM12 M8F6    KC059
+ * *Kaiun Quiz                              (C) Namco,        199?
+ * *Kart Duel                               (C) Namco,        2000
+ * Libero Grande (LG2/VER.A)                (C) Namco,        1997  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M8F2F   KC014
+ * Mr Driller (DRI1/VER.A2)                 (C) Namco,        1999  COH-700     SYSTEM12 MOTHER(C)  SYSTEM12 M8F2F   KC048
+ * *Oh Bakyuuun                             (C) Namco/Raizing,1999
+ * *Over Kuhn                               (C) Namco,        1999
+ * Paca Paca Passion (PPP1/VER.A2)          (C) Produce/Namco,1999  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M8F2F   KC038
+ * Paca Paca Passion Special (PSP1/VER.A)   (C) Produce/Namco,1999  COH-700     SYSTEM12 MOTHER(C)  SYSTEM12 M5F2    KC052
+ * Paca Paca Passion 2 (PKS1/VER.A)         (C) Produce/Namco,1999  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M5F2    KC046
+ * Point Blank 2 (GNB5/VER.A)               (C) Namco,        1999  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M4F0    KC042
+ * Soul Calibur (SOC11/VER.A2)              (C) Namco,        1998  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M5F2    KC020
+ * Soul Calibur (SOC11/VER.B)               (C) Namco,        1998  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M5F2    KC020
+ * Soul Calibur (SOC11/VER.C)               (C) Namco,        1998  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M5F4    KC020
+ * Soul Calibur (SOC14/VER.C)               (C) Namco,        1998  COH-700     SYSTEM12 MOTHER     JO 11-04-98      none
+ * *Soul Calibur Ver.B                      (C) Namco,        199?
+ * *Submarines                              (C) Namco,        199?
+ * *Super World Stadium '98                 (C) Namco,        1998
+ * Super World Stadium '99 (SS91/VER.A3)    (C) Namco,        1999  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M5F4    KC043
+ * *Super World Stadium 2000                (C) Namco,        2000
+ * *Super World Stadium 2001                (C) Namco,        2001
+ * *Techno Drive                            (C) Namco,        1998
+ * *TeknoWerk                               (C) Namco,        1999
+ * Tenkomori Shooting (TKM1/VER.A1)         (C) Namco,        1998  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M4F6    KC036
+ * Tenkomori Shooting (TKM2/VER.A1)         (C) Namco,        1998  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M4F6    KC036
+ * Tekken 3 (TET1/VER.E1)                   (C) Namco,        1996  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M8F2F   KC006
+ * Tekken 3 (TET2/VER.A)                    (C) Namco,        1996  COH-700     SYSTEM12 MOTHER     SYSTEM12 M8F2F   KC006
+ * Tekken 3 (TET3/VER.A)                    (C) Namco,        1996  COH-700     SYSTEM12 MOTHER     SYSTEM12 M8F2F   KC006
+ * Tekken Tag Tournament (TEG3/VER.B)       (C) Namco,        1999  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M8F4    KC044
+ * Tekken Tag Tournament (TEG3/VER.C1)      (C) Namco,        1999  COH-700     SYSTEM12 MOTHER(B)  SYSTEM12 M8F4    KC044
+ * *Toukon Retsuden 3                       (C) Namco,        1997
+ * *Truck Kyosokyoku                        (C) Namco,        2000
+ * *Um Jammer Lammy                         (C) Namco,        1999
+ *
+ * * - Denotes not dumped yet. If you can help with the remaining undumped S12 games,
+ *     please contact me at http://www.mameworld.net/gurudumps/
+ *     Note that this list above may not be 100% complete. Alternative versions are also welcome :-)
+ *
+ * The Namco System 12 system comprises 3 mandatory PCB's....
+ * MOTHER PCB  - This is the main PCB. It holds all sound circuitry, sound ROMs, program ROMs, shared RAM, bank-switching
+ *               logic, controller/input logic (including sound CPU) and some video output circuitry.
+ *               There are three known revisions of this PCB. The 3rd revision has some extra circuitry for analog controls,
+ *               some of the PALs are different and it has the capability to use 1x TSOP56 ROM in the program location,
+ *               instead of the regular TSOP40/48 ROMs. The first 2 revisions appear to be identical.
+ * CPU PCB     - All games use the exact same PCB. Contains main CPU/RAM and GPU/Video RAM
+ * ROM PCB     - There are eight known revisions of this PCB (so far). They're mostly identical except for the type and
+ *               number of ROMs used. Most have a PAL and a CPLD known as a 'KEYCUS'. Some also have an additional CPLD for
+ *               protection.
+ *
+ * And 2 game-specific/optional PCBs....
+ * NETWORK PCB - Used to connect 2 PCBs together using standard USB cables. The board plugs in where the CPU board would
+ *               normally be, and the CPU board plugs into another connector on the Network PCB. Seems to be only used on
+ *               Libero Grande, Tekken 3 and Ehrgeiz (so far?)
+ * GUN I/F PCB - Used to connect and control the light guns. The board plugs in where the CPU board would
+ *               normally be, and the CPU board plugs into another connector on the GUN I/F PCB. The guns plug into this
+ *               PCB directly, no extra gun hardware is needed. Used only on Ghoul Panic and Point Blank 2 so far.
+ *
+ * Each game has a 3 or 4 digit letter code assigned to it which is printed on a small sticker and placed on the underside
+ * of the main PCB.
+ * The 4 digit code is then proceeded by a number (generally 1, 2 or 3), then 'Rev.' then A/B/C/D/E which denotes the software
+ * revision, and in some cases a sub-revision such as 1 or 2 (usually only listed in the test mode).
+ * The first 1 denotes a Japanese version. 2 (and maybe 3) denotes a World version. So far there are no other numbers used
+ * other than 1, 2, or 3. There is one exception so far. Point Blank 2 was first produced on System 11 hardware. To solve a
+ * naming conflict, the System 12 version uses a '4' to denote a Japanese version and a '5' to denote a World version.
+ * For World versions, usually only the main program is changed, the rest of the ROMs are the Japanese region code '1' ROMs.
+ * See the Main PCB and ROM Daughterboard PCB texts below for more details on ROM naming specifics.
+ *
+ * Main PCB
+ * 1st Revision
+ * SYSTEM12 MOTHER PCB 8661960105 (8661970105)
+ * SYSTEM12 MOTHER PCB 8661960106 (8661970106)
+ *
+ * 2nd Revision
+ * SYSTEM12 MOTHER (B) PCB 8661961000 (8661971000)
+ *
+ * 3rd Revision
+ * SYSTEM12 MOTHER (C) PCB (System11 Plus) 8661961101 (8661971101)
+ * Rev. (C) Main Board is only slightly different to the other revs. Mostly some PALs are different and the
+ * PCB is wired for 1x 32M TSOP56 FlashROM (replaces 2E & 2J) and 2x 16M TSOP48 FlashROMs (replaces 2R/2P/2N/2L).
+ * One other difference is that the motherboard has a serial number sticker on it and the program ROMs also contain
+ * that same serial number, so all the games running on the Rev. C mother board have serialised ROMs. I'm not sure why,
+ * they're not exactly _easily_ tracable and no one cares either way ;-)
+ *   |--------------------------------------------------------------|
+ * |-|     SOUND.11S       |--------------|               AT28C16   |
+ * |                       |--------------|                         |
+ * |                     |------|J103                               |
+ * |          |-----|    | C352 |                     %PRG.2R       |
+ * |          |H8/  |    |------|                                   |
+ * |J         |3002 |                2061ASC-1         PRG.2P       |
+ * |A         |-----|                   14.7456MHz                  |
+ * |M                                                 %PRG.2N       |
+ * |M                     |-------|                                 |
+ * |A                     |       |                    PRG.2L       |
+ * |                      | C416  |                                 |
+ * |    J110 N341256      |       |                                 |
+ * |         N341256      |-------|                   %PRG.2J       |
+ * |      DSW(2)                                 MOT1 *PRG.2F R4543 |
+ * |-|                                                %PRG.2E       |
+ *   |                                                              |
+ *   |                           MOT6    MOT5    MOT2   MOT4        |
+ * |-|                                                       3V_BATT|
+ * |N   *D6345     6734 6358 MB88347                                |
+ * |A                                            MOT7   MOT3        |
+ * |M                                                               |
+ * |C    LC78832M      CXA1779P                                     |
+ * |O        3414A                        J111            PQ30RV21  |
+ * |4                          |--------------------------|         |
+ * |8                          |--------------------------|         |
+ * |-|                                                              |
+ *   |LA4705  J109     ADM485                                       |
+ *   |        VOL   J108     J107           J106   J105      J104   |
+ *   |--------------------------------------------------------------|
+ * (logic chips omitted from the PCB layout)
+ *
+ * Notes:
+ *       *            : These parts only on MOTHER (C) PCB
+ *       %            : These parts not on MOTHER (C) PCB
+ *       J103         : Custom Namco connector for plug-in ROM PCB
+ *       J104         : JAMMA2 Power Connector (only 5V/12V/0V used). Note! This has common connections and is
+ *                      powered by the JAMMA connector as well. It's presence is purely for convenience when
+ *                      connecting to a JVS-only cabinet.
+ *       J105/J106    : JAMMA2 15 PIN VGA D-Type connector (x2) for video output (output sync can be 15kHz or 31kHz)
+ *                      To enable this feature, ensure a VGA cable is connected to this port when the PCB is booted.
+ *                      The PCB will detect it and output the video using this connector. If there is an option in test
+ *                      mode in the 'DISPLAY TEST' option, enabling 'Non-Interlace' mode will give much sharper graphics.
+ *       J107         : JAMMA2 RCA Connectors (x4) for twin stereo audio output
+ *       J108         : JAMMA2 USB Connector for Controls. Note! To enable JVS/JAMMA2 controls, a Namco JVS adapter
+ *                      module must be connected to this port. This port is NOT compatible with common PC USB controls.
+ *       J109         : 3-pin connector (populated only on MOTHER (C) PCB, labelled on PCB 'AUDIO OUT')
+ *       J110         : 4-pin connector (purpose unknown, 2 outer pins labelled on PCB 'VCC' & 'GND')
+ *       J111         : Custom Namco connector for plug-in CPU PCB
+ *       MB88347      : Fujitsu MB88347 8-bit 8-Channel D/A Converter with OP AMP Output Buffers (SOIC16)
+ *       6358         : Toshiba TD6358N Frequency Synthesizer for TV/CATV (SOIC8)
+ *       6734         : MAX734 +12V 120mA Flash Memory Programming Supply Switching Regulator (SOIC8)
+ *       3414A        : NJM3414A 70mA Dual Op Amp (SOIC8)
+ *       LC78832M     : Sanyo LM78832M 2-Channel 16-Bit D/A Converter LSI with 2 On-Chip Digital Filters (SOIC20)
+ *       2061ASC-1    : IC Designs 2061ASC-1 Programmable Clock Generator (SOIC16)
+ *       R4543        : EPSON Real Time Clock Module (SOIC14)
+ *       DSW(2)       : 2-Position DIP Switch (All OFF)
+ *       N341256      : NKK N341256 32k x8 SRAM (x2, SOJ28)
+ *       H8/3002      : Sound CPU, Hitachi H8/3002 HD6413002F17 (QFP100), clocked at 14.7456MHz.
+ *       C416         : Namco custom C416 (QFP176)
+ *       C352         : Namco custom C352 PCM sound chip (QFP100)
+ *       MOT1         : PALCE 22V10H (PLCC28, labelled 'S12MOT1A')
+ *                      *Replaced by PALCE 22V10H (PLCC28, labelled 'S12MOT1C') on MOTHER (C) PCB
+ *       MOT2         : PALCE 22V10H (PLCC28, labelled 'S12MOT2A')
+ *                      *Replaced by PALCE 22V10H (PLCC28, labelled 'S12MOT2C') on MOTHER (C) PCB
+ *       MOT3         : PALCE 16V8H  (PLCC20, labelled 'S12MOT3A')
+ *                      *Replaced by PALCE 16V8H (PLCC20, labelled 'S12MOT3C') on MOTHER (C) PCB
+ *       MOT4         : PALCE 22V10H (PLCC28, labelled 'S12MOT4A')
+ *       MOT5         : PALCE 22V10H (PLCC28, labelled 'S12MOT5A')
+ *       MOT6         : PALCE 22V10H (PLCC28, labelled 'S12MOT6A')
+ *       MOT7         : PALCE 16V8H  (PLCC20, labelled 'S12MOT7A')
+ *       AT28C16      : Atmel AT28C16 2k x8 EEPROM (SOIC24)
+ *       ADM485       : Analog Devices ADM485JR 5V Low Power EIA RS-485 Transceiver (SOIC8)
+ *       CXA1179P     : Sony CXA1779P TV/Video Circuit RGB Pre-Driver (DIP28)
+ *       LA4705       : Sanyo LA4705 15W 2-Channel Power Amplifier (SIP18)
+ *       VOL          : Master Volume Potentiometer
+ *       PQ30RV21     : Sharp PQ30RV21 5V to 3.3V Voltage Regulator
+ *       3V_BATT      : Sony CR2032 3 Volt Coin Battery
+ *       D6345        : NEC uPD6345 Serial 8-bit Shift Register IC (SOIC16)
+ *
+ *       PRG.2L/PRG.2P: Main program ROMs, Intel 28F016S5 2M x8 FLASHROM (both TSOP40)
+ *                      These ROMs are populated on the following games....
+ *
+ *                                                             Test Mode S/W
+ *                      Game                      Sticker      Revision         MOTHER PCB
+ *                      Aqua Rush                 AQ1 Ver.A    AQ1/VER.A1       MOTHER(C) (ROMs serialised)
+ *                      Derby Quiz My Dream Horse MDH1 Ver.A   MDH1/VER.A2      MOTHER(B)
+ *                      Ehrgeiz                   EG3 Ver.A    EG3/VER.A        MOTHER(B)
+ *                      Golgo 13                  GLG1 Ver.A   GLG1/VER.A       MOTHER(C) (ROMs serialised)
+ *                      Golgo 13 Kiseki no Dandou GLS1 Ver.A   GLS1/VER.A       MOTHER(C) (ROMs serialised)
+ *                      Libero Grande             LG2 Ver.A    LG2/VER.A        MOTHER(B)
+ *                      Mr Driller                DRI1 Ver.A   DRI1/VER.A2      MOTHER(C) (ROMs serialised)
+ *                      Paca Paca Passion         PPP1 Ver.A   PPP1/VER.A2      MOTHER(B)
+ *                      Paca Paca Passion 2       PKS1 Ver.A   PKS1/VER.A       MOTHER(B)
+ *                      Paca Paca Passion SP      PSP1 Ver.A   PSP1/VER.A       MOTHER(C) (ROMs serialised)
+ *                      Point Blank 2             GNB5 Ver.A   none             MOTHER(B)
+ *                      Soul Calibur              SOC1 Ver.A   SOC11/VER.A2     MOTHER(B)
+ *                      Soul Calibur              SOC1 Ver.C   SOC11/VER.C      MOTHER(B)
+ *                      Tekken Tag Tournament     TEG3 Ver.B   TEG3/VER.B       MOTHER(B)
+ *                      Tekken Tag Tournament     TEG3 Ver.B   TEG3/VER.C1      MOTHER(B)
+ *
+ *       PRG.2N/PRG.2R: Main program ROMs \ Intel 28F016S5 2M x8 FLASHROM (for 2N, TSOP40)
+ *                                        / Intel 28F008SA 1M x8 FLASHROM (for 2R, TSOP40)
+ *                      These ROMs are not populated on any System12 PCB dumped so far. Probably they are completely
+ *                      unused on any game since they were phased out with the Rev (C) main board.
+ *
+ *              PRG.2F: Main program ROM (only on MOTHER (C) PCB) - Intel E28F0320 4M x8 FLASHROM (TSOP56)
+ *                      This ROM is not populated on any System12 PCB dumped so far.
+ *
+ *       PRG.2J/PRG.2E: Main program ROMs, Fujitsu 29F016 2M x8 FLASHROM (both TSOP48)
+ *                      These ROMs are populated on the following games....
+ *
+ *                                                             Test Mode S/W
+ *                      Game                      Sticker      Revision         MOTHER PCB
+ *                      Ehrgeiz                   EG2 Ver.A    EG2/VER.A        MOTHER(B)
+ *                      Fighting Layer            FTL1 Ver.A   FTL0/VER.A       MOTHER(B)
+ *                      Ghoul Panic               OB2 Ver.A    OB2/VER.A        MOTHER(B)
+ *                      Soul Calibur              SOC1 Ver.B   SOC11/VER.B      MOTHER(B)
+ *                      Soul Calibur              TET1 Ver.C   SOC14/VER.C      MOTHER  (factory upgraded from Tekken 3 to Soul Calibur)
+ *                      Super World Stadium '99   SS91 Ver.A   SS91/VER.A3      MOTHER(B)
+ *                      Tekken 3                  TET1 Ver.A   TET1/VER.E1      MOTHER(B)
+ *                      Tekken 3                  TET2 Ver.A   TET2/VER.A       MOTHER
+ *                      Tekken 3                  TET3 Ver.A   TET3/VER.A       MOTHER
+ *                      Tenkomori Shooting        TKM1 Ver.A   TKM1/VER.A1      MOTHER(B)
+ *                      Tenkomori Shooting        TKM2 Ver.A   TKM2/VER.A1      MOTHER(B)
+ *
+ *       SOUND.11S    : Fujitsu 29F400TA-90 512k x8 EEPROM (holds H8/3002 program, SOP44)
+ *                      This ROM is not labelled with any other markings except the manufacturer and chip type. The ROM labels
+ *                      in the archives are simply made up for convenience.
+ *
+ * ROM Daughterboard PCB
+ * This PCB holds the remainder of the ROMs, used for graphics and the 3D geometry.
+ * There are 8 known types of ROM daughterboards used on S12 games (so far).
+ * All of the PCBs are the same size (approx 2" x 7") containing one custom connector and some MASKROMs/FlashROMs, a PLCC
+ * PAL and a KEYCUS (which is a PLCC CPLD) and in some cases an extra TQFP CPLD.
+ * The PCBs are named with a special coding. First a letter M, denoting MASKROM (always SOP44), then a number denoting how
+ * many ROMs of that type, then another letter F, denoting FLASHROM (always TSOP40/48/56), then a number denoting how many
+ * ROMs of that type.
+ *
+ * *Type 1*
+ * SYSTEM 12 M4F6 PCB 8661960901 (8661970901)
+ * |----------------------------------------------------------|
+ * |WAVE0.IC2      IC4  FL3L.IC5                              |
+ * |                       FL3U.IC6                           |
+ * |                          FL2L.IC7             ROM0L.IC12 |
+ * |                             FL2U.IC8                     |
+ * |                                FL1L.IC9                  |
+ * |WAVE1.IC1                          FL1U.IC10   ROM0U.IC11 |
+ * |             IC3  |-------------------|                   |
+ * |                  |-------------------|                   |
+ * |----------------------------------------------------------|
+ * Notes:
+ *       This PCB has zero Ohm resistor jumpers to set the ROM sizes.
+ *       Note X means 'not populated', O means 'populated'
+ *       |----------|----|----|   |----------|----|
+ *       |  MASK    | R6 | R7 |   |  FLASH   | R8 |
+ *       |----------|----|----|   |----------|----|
+ *       | WAVE 32M | X  | O  |   |  NORMAL  | X  |
+ *       |      64M | O  | X  |   |32M FLASH | O  |
+ *       |----------|----|----|   |----------|----|
+ *
+ *       WAVEx: 64M SOP44 MASKROM (R6 populated)
+ *       FLx  : Intel E28F016 TSOP40 16M FlashROM (R8 not populated)
+ *       ROM0x: 64M SOP44 MASKROM (size fixed at 64M, no configure options)
+ *       IC3  : MACH211 CPLD (PLCC44, labelled 'KEYCUS' and stamped with 'KC' & a 3-digit number which is different per game.)
+ *       IC4  : PALCE 16V8H (PLCC20, PCB labelled 'A_DECO', chip stamped 'A DECO')
+ *
+ * This PCB is used on:
+ *
+ *               Software
+ * Game          Revision     PCB                                            KEYCUS   ROMs Populated
+ * Ehrgeiz       EG2/VER.A    SYSTEM 12 M4F6 PCB 8661960901 (8661970901)     KC021    EG1 WAVE0
+ *                                                                                    EG1 ROM0U, EG1 ROM0L
+ *                                                                                    EG1 FL1U, EG1 FL1L, EG1 FL2U
+ *                                                                                    EG1 FL2L, EG1 FL3U, EG1 FL3L
+ *
+ * Ehrgeiz       EG3/VER.A    SYSTEM 12 M4F6 PCB 8661960901 (8661970901)     KC021    EG1 WAVE0
+ *                                                                                    EG1 ROM0U, EG1 ROM0L
+ *                                                                                    EG1 FL1U, EG1 FL1L, EG1 FL2U
+ *                                                                                    EG1 FL2L, EG1 FL3U, EG1 FL3L
+ *
+ * Tenkomori     TKM1/VER.A1  SYSTEM 12 M4F6 PCB 8661960901 (8661970901)     KC036    TKM1 WAVE0, TKM1 WAVE1
+ * Shooting                                                                           TKM1 ROM0U, TKM1 ROM0L
+ *                                                                                    TKM1 FL1U, TKM1 FL1L, TKM1 FL2U
+ *                                                                                    TKM1 FL2L, TKM1 FL3U, TKM1 FL3L
+ *
+ * Tenkomori     TKM2/VER.A1  SYSTEM 12 M4F6 PCB 8661960901 (8661970901)     KC036    TKM1 WAVE0, TKM1 WAVE1
+ * Shooting                                                                           TKM1 ROM0U, TKM1 ROM0L
+ *                                                                                    TKM1 FL1U, TKM1 FL1L, TKM1 FL2U
+ *                                                                                    TKM1 FL2L, TKM1 FL3U, TKM1 FL3L
+ *
+ * Ghoul Panic   OB2/VER.A    Same PCB but sticker says....                  KC045    OB1 WAVEB.IC2
+ *                            'SYSTEM 12 M4F0 PCB 8661962000'                         OB1 PRG0U.IC11, OB1 PRG0L.IC12
+ *                            (i.e no FlashROMs)
+ *
+ * Point Blank 2 GNB5/VER.A   Same PCB but sticker says....                  KC042    GNB1 WAVEB.IC2
+ *                            'SYSTEM 12 M4F0 PCB 8661962000'                         GNB1 PRG0U.IC11, GNB1 PRG0L.IC12
+ *                            (i.e no FlashROMs)                                      (note these ROMs contains the same data as)
+ *                                                                                    (the ones used on System 11 Point Blank 2)
+ *
+ * *Type 2*
+ * SYSTEM 12 M5F2 PCB 8661961300 (8661971300)
+ * |----------------------------------------------------------|
+ * |WAVE0.IC2      IC4     FL4.IC5   FL3.IC6                  |
+ * |                                                          |
+ * |                                        ROM0.IC7          |
+ * |                                                          |
+ * |                                            ROM1.IC8      |
+ * |WAVE1.IC1                                                 |
+ * |             IC3  |-------------------|          ROM2.IC9 |
+ * |                  |-------------------|                   |
+ * |----------------------------------------------------------|
+ * Notes:
+ *       This PCB has zero Ohm resistor jumpers to set the ROM sizes.
+ *       Note X means 'not populated', O means 'populated'
+ *       |----------|----|----|
+ *       |  MASK    | R6 | R7 |
+ *       |----------|----|----|
+ *       | WAVE 32M | X  | O  |
+ *       |      64M | O  | X  |
+ *       |----------|----|----|
+ *
+ *       |----------|----|    |------|---|---|---|---|---|----|   The Flash ROMs can be configured to 3.3V 64M Strata Flash
+ *       |  FLASH   | R8 |    |FLASH |R11|R12|C1 |C2 |D1 |REG1|   when used with some extra components (voltage regulator/diode
+ *       |----------|----|    |------|---|---|---|---|---|----|   /resistors/caps etc). However, the extra component positions
+ *       |  NORMAL  | X  |    | 5V   | O | O | X | X | X | X  |   are not populated on any of the games dumped so far.
+ *       |64M STRATA| O  |    | 3.3V | X | X | O | O | O | O  |
+ *       |----------|----|    |------|---|---|---|---|---|----|
+ *
+ *       WAVEx: 64M SOP44 MASKROM (R6 populated)
+ *       FLx  : Intel E28F320J5 TSOP56 32M FlashROM (R11 & R12 populated)
+ *       ROMx : 64M SOP44 MASKROM (size fixed at 64M, no configure options)
+ *       IC3  : MACH211 CPLD or Cypress CY37064 CPLD (PLCC44, labelled 'KEYCUS' and stamped with 'KC' & a 3-digit number which
+ *              is different per game.)
+ *       IC4  : PALCE 16V8H (PLCC20, PCB labelled 'A_DECO', chip stamped 'M5F4')
+ *
+ * This PCB is used on:
+ *
+ *               Software
+ * Game          Revision     PCB                                            KEYCUS   ROMs Populated
+ * Soul Calibur  SOC11/VER.A2 SYSTEM 12 M5F2 PCB 8661961300 (8661971300)     KC020    SOC1 WAVE0
+ *                                                                                    SOC1 ROM0, SOC1 ROM1, SOC1 ROM2
+ *                                                                                    SOC1 FL3, SOC1 FL4
+ *
+ * Soul Calibur  SOC11/VER.B  SYSTEM 12 M5F2 PCB 8661961300 (8661971300)     KC020    SOC1 WAVE0
+ *                                                                                    SOC1 ROM0, SOC1 ROM1, SOC1 ROM2
+ *                                                                                    SOC1 FL3, SOC1 FL4
+ *
+ * Aqua Rush     AQ1/VER.A1   Same PCB but sticker says....                  KC053    AQ1 WAVE0
+ *                            'SYSTEM 12 M5F0 PCB 8661962200'                         AQ1 ROM0, AQ1 ROM1
+ *                            (i.e no FlashROMs)
+ *
+ * Paca Paca     PKS1/VER.A   Same PCB but sticker says....                  KC046    PKS1 WAVE0, PKS1 WAVE 1
+ * Passion 2                  'SYSTEM 12 M5F0 PCB 8661962200'                         PKS1 ROM0, PKS1 ROM1, PKS1 ROM2
+ *                            (i.e no FlashROMs)
+ *
+ * Paca Paca     PSP1/VER.A   Same PCB but sticker says....                  KC052    PSP1 WAVE0, PSP1 WAVE 1
+ * Passion Special            'SYSTEM 12 M5F0 PCB 8661962200'                         PSP1 ROM0, PSP1 ROM1, PSP1 ROM2
+ *                            (i.e no FlashROMs)
+ *
+ * *Type 3*
+ * SYSTEM 12 M5F4 PCB 8661961200 (8661971200)
+ * |----------------------------------------------------------|
+ * |WAVE0.IC2      IC4                                        |
+ * |                    FL4L.IC5              ROM0.IC9        |
+ * |                         FL4H.IC6                         |
+ * |                             FL3L.IC7        ROM1.IC10    |
+ * |                                 FL3H.IC8                 |
+ * |WAVE1.IC1                                       ROM2.IC11 |
+ * |             IC3  |-------------------|                   |
+ * |                  |-------------------|                   |
+ * |----------------------------------------------------------|
+ * Notes:
+ *       This PCB has zero Ohm resistor jumpers to set the ROM sizes.
+ *       Note X means 'not populated', O means 'populated'
+ *       |----------|----|----|   |----------|----|
+ *       |  MASK    | R6 | R7 |   |  FLASH   | R8 |
+ *       |----------|----|----|   |----------|----|
+ *       | WAVE 32M | X  | O  |   |  NORMAL  | X  |
+ *       |      64M | O  | X  |   |64M STRATA| O  |
+ *       |----------|----|----|   |----------|----|
+ *
+ *       WAVEx: 64M SOP44 MASKROM (R6 populated)
+ *       FLx  : Fujitsu 29F016 TSOP48 16M FlashROM (R8 not populated)
+ *       ROMx : 64M SOP44 MASKROM (size fixed at 64M, no configure options)
+ *       IC3  : MACH211 CPLD (PLCC44, labelled 'KEYCUS' and stamped with 'KC' & a 3-digit number which is different per game.)
+ *       IC4  : PALCE 16V8H (PLCC20, PCB labelled 'A_DECO', chip stamped 'M5F4')
+ *
+ * This PCB is used on:
+ *
+ *                Software
+ * Game           Revision     PCB                                            KEYCUS   ROMs Populated
+ * Fighting Layer FTL0/VER.A   SYSTEM 12 M5F4 PCB 8661961200 (8661971200)     KC037    FTL1 WAVE0, FTL1 WAVE1
+ *                                                                                     FTL1 ROM0, FTL1 ROM1, FTL1 ROM2
+ *                                                                                     FTL1 FL4L, FTL1 FL4H
+ *                                                                                     FTL1 FL3L, FTL1 FL3H
+ *
+ * Super World    SS91/VER.A3  SYSTEM 12 M5F4 PCB 8661961200 (8661971200)     KC027    SS91 WAVE0, SS91 WAVE1
+ * Stadium '99                                                         (sticker KC043) SS91 ROM0, SS91 ROM1
+ *                                                                                     SS91 FL4L, SS91 FL4H
+ *                                                                                     SS91 FL3L, SS91 FL3H
+ *
+ * Soul Calibur   SOC11/VER.C  SYSTEM 12 M5F4 PCB 8661961200 (8661971200)     KC020    SOC1 WAVE0
+ *                                                                                     SOC1 ROM0, SOC1 ROM1, SOC1 ROM2
+ *                                                                                     SOC1 FL4L, SOC1 FL4H
+ *                                                                                     SOC1 FL3L, SOC1 FL3H
+ *
+ * *Type 4*
+ * SYSTEM 12 M8F2F PCB 8661960301 (8661970301)
+ * |----------------------------------------------------------|
+ * |WAVE0.IC5   ROM0L.IC6        ROM0U.IC9                    |
+ * |                                                          |
+ * |                 ROM1L.IC7        ROM1U.IC10    FL3U.IC13 |
+ * |                                                          |
+ * |                      ROM2L.IC8        ROM2U.IC11         |
+ * |WAVE1.IC4                IC2         IC3        FL3L.IC12 |
+ * |             IC1  |-------------------|                   |
+ * |                  |-------------------|                   |
+ * |----------------------------------------------------------|
+ * Notes:
+ *       This PCB has zero Ohm resistor jumpers to set the ROM sizes.
+ *
+ *       |-------|----|
+ *       | W128M | R3 | Wave ROMs are 128M if R3 is populated
+ *       |  W32M | R4 | Wave ROMs are 32M if R4 is populated
+ *       |  W64M | R5 | Wave ROMs are 64M if R5 is populated
+ *       |  M64M | R6 | MASK ROMs are 64M if R6 is populated
+ *       |  M32M | R7 | MASK ROMs are 32M if R7 is populated
+ *       |-------|----|
+ *
+ *       WAVEx: 32M/64M SOP44 MASKROM
+ *       FLx  : Fujitsu 29F016 TSOP48 16M FlashROM (size fixed at 16M, no configure options)
+ *       ROMx : 32M/64M SOP44 MASKROM
+ *       IC1  : MACH211 CPLD or Cypress CY37064 CPLD (PLCC44, labelled 'KEYCUS' and stamped with 'KC' & a 3-digit number which
+ *              is different per game.)
+ *       IC2  : 74F139 logic IC
+ *       IC3  : 74HC157 logic IC
+ *
+ * This PCB is used on:
+ *
+ *                Software
+ * Game           Revision      PCB                                            KEYCUS   ROMs Populated           Jumpers
+ * Tekken 3       TET1/VER.E1   SYSTEM 12 M8F2F PCB 8661960301 (8661970301)    KC006    TET1 WAVE0, TET1 WAVE1   R4, R7
+ *                                                                                      TET1 ROM0U, TET1 ROM1U
+ *                                                                                      TET1 ROM2U, TET1 ROM0L
+ *                                                                                      TET1 ROM1L, TET1 ROM2L
+ *                                                                                      TET1 FL3L, TET1 FL3U
+ *
+ * Tekken 3       TET2/VER.A    SYSTEM 12 M8F2F PCB 8661960301 (8661970301)    KC006    TET1 WAVE0, TET1 WAVE1   R4, R7
+ *                                                                                      TET1 ROM0U, TET1 ROM1U
+ *                                                                                      TET1 ROM2U, TET1 ROM0L
+ *                                                                                      TET1 ROM1L, TET1 ROM2L
+ *                                                                                      TET1 FL3L, TET1 FL3U
+ *
+ * Tekken 3       TET3/VER.A    SYSTEM 12 M8F2F PCB 8661960301 (8661970301)    KC006    TET1 WAVE0, TET1 WAVE1   R4, R7
+ *                                                                                      TET1 ROM0U, TET1 ROM1U
+ *                                                                                      TET1 ROM2U, TET1 ROM0L
+ *                                                                                      TET1 ROM1L, TET1 ROM2L
+ *                                                                                      TET1 FL3L, TET1 FL3U
+ *
+ * Paca Paca      PPP1/VER.A2   Same PCB but sticker says....                  KC038    PPP1 WAVE0, PPP1 WAVE1   R5, R7
+ * Passion                      'SYSTEM 12 M8F0 PCB 8661961700'                         PPP1 ROM0U, PPP1 ROM1U
+ *                              (i.e no FlashROMs)                                      PPP1 ROM2U, PPP1 ROM0L
+ *                                                                                      PPP1 ROM1L, PPP1 ROM2L
+ *
+ * Mr Driller     DRI1/VER.A2   Same as Paca Paca Passion                      KC048    DRI1 WAVE0               R5, R7
+ *                                                                                      DRI1 ROM0U, DRI1 ROM0L
+ *
+ * Libero Grande  LG2/VER.A     SYSTEM 12 M8F2F PCB 8661960301 (8661970301)    KC014    LG1 WAVE0                R4, R7
+ *                                                                                      LG1 ROM0U, LG1 ROM0L
+ *                                                                                      LG1 FL3L, LG1 FL3U
+ *
+ * *Type 5*
+ * SYSTEM 12 M8F4 PCB 8661961901 (8661971901)
+ * |----------------------------------------------------------|
+ * |          IC3                              *ROM0O.IC13    |
+ * |               FLEL.IC4    FLOL.IC6         ROM0E.IC9     |
+ * |                                                          |
+ * | WAVE0.IC1         FLEU.IC5    FLOU.IC7    *ROM1O.IC14    |
+ * |*WAVE1.IC12                                 ROM1E.IC10    |
+ * |                                       IC8                |
+ * |             IC2  |-------------------|    *ROM2O.IC15    |
+ * |                  |-------------------|     ROM2E.IC11    |
+ * |----------------------------------------------------------|
+ * Notes:
+ *       This PCB has zero Ohm resistor jumpers to set the ROM sizes.
+ *       Note X means 'not populated', O means 'populated'
+ *       |----------|----|----|
+ *       |   MASK   | R2 | R3 |
+ *       |----------|----|----|
+ *       | WAVE 32M | O  | X  |
+ *       |      64M | X  | O  |
+ *       |----------|----|----|
+ *
+ *       *    : These parts on other side of PCB
+ *       WAVEx: 32M/64M SOP44 MASKROM
+ *       FLx  : Fujitsu 29F016 TSOP48 16M FlashROM (size fixed at 16M, no configure options)
+ *       ROMx : 64M SOP44 MASKROM (size fixed at 64M, no configure options)
+ *       IC2  : MACH211 CPLD (PLCC44, labelled 'KEYCUS' and stamped with 'KC' & a 3-digit number which is different per game.)
+ *       IC3  : PALCE 22V10H (PLCC28, labelled 'S12M840A')
+ *       IC8  : ALTERA MAX EPM7128STC100-10 FPGA (TQFP100, labelled 'S12M841')
+ *
+ * This PCB is used on:
+ *
+ *                Software
+ * Game           Revision      PCB                                            KEYCUS   ROMs Populated           Jumper   Notes
+ * Tekken Tag     TEG3/VER.C1   SYSTEM 12 M8F4 PCB 8661961901 (8661971901)     KC044    TEG1 WAVE0, TEG1 WAVE1   R3
+ * Tournament                                                                           TEG1 ROM0E, TEG1 ROM1E
+ *                                                                                      TEG1 ROM2E, TEG1 ROM0O
+ *                                                                                      TEG1 ROM1O, TEG1 ROM2O
+ *                                                                                      TEG1 FLEL, TEG1 FLEU
+ *                                                                                      TEG1 FLOL, TEG1 FLOU
+ *
+ * Tekken Tag     TEG3/VER.B    SYSTEM 12 M8F4 PCB 8661961901 (8661971901)     KC044    TEG1 WAVE0, TEG1 WAVE1   R3       IC8 labelled 'S12M841A'
+ * Tournament                                                                           TEG1 ROM0E, TEG1 ROM1E            ROM board can not be
+ *                                                                                      TEG1 ROM2E, TEG1 ROM0O            swapped to a different
+ *                                                                                      TEG1 ROM1O, TEG1 ROM2O            TEG3 revision
+ *                                                                                      TEG1 FLEL, TEG1 FLEU
+ *                                                                                      TEG1 FLOL, TEG1 FLOU
+ *
+ * *Type 6*
+ * SYSTEM 12 M8F6 PCB 8661961800 (8661971800)
+ * |----------------------------------------------------------|
+ * |          IC3                              *ROM0U.IC14    |
+ * |               FL3L.IC4    FL4U.IC7         ROM0L.IC10    |
+ * |                                                          |
+ * | WAVE0.IC1       FL3U.IC5    FL5L.IC8      *ROM1U.IC15    |
+ * |*WAVE1.IC13                                 ROM1L.IC11    |
+ * |                   FL4L.IC6    FL5U.IC9                   |
+ * |             IC2  |-------------------|    *ROM2U.IC16    |
+ * |                  |-------------------|     ROM2L.IC12    |
+ * |----------------------------------------------------------|
+ * Notes:
+ *       This PCB has zero Ohm resistor jumpers to set the ROM sizes.
+ *       Note X means 'not populated', O means 'populated'
+ *       |----------|----|----|
+ *       |   MASK   | R2 | R3 |
+ *       |----------|----|----|
+ *       | WAVE 32M | O  | X  |
+ *       |      64M | X  | O  |
+ *       |----------|----|----|
+ *
+ *       *    : These parts on other side of PCB
+ *       WAVEx: 32M/64M SOP44 MASKROM
+ *       FLx  : Fujitsu 29F016 TSOP48 16M FlashROM (size fixed at 16M, no configure options)
+ *       ROMx : 64M SOP44 MASKROM (size fixed at 64M, no configure options)
+ *       IC2  : Cypress CY37064 CPLD (PLCC44, labelled 'KEYCUS' and stamped with 'KC' & a 3-digit number which is different
+ *              per game.)
+ *       IC3  : PALCE 22V10H (PLCC28, PCB labelled 'A_DECO', chip stamped 'S12M8F6')
+ *
+ * This PCB is used on:
+ *
+ *                Software
+ * Game           Revision      PCB                                            KEYCUS   ROMs Populated           Jumper
+ * Golgo 13       GLG1/VER.A    SYSTEM 12 M8F6 PCB 8661961800 (8661971800)     KC054    GLG1 WAVE0, GLG1 WAVE1   R3
+ *                                                                                      GLG1 ROM0L, GLG1 ROM1L
+ *                                                                                      GLG1 ROM2L, GLG1 ROM0U
+ *                                                                                      GLG1 ROM1U, GLG1 ROM2U
+ *                                                                                      GLG1 FL3L, GLG1 FL3U
+ *                                                                                      GLG1 FL4L, GLG1 FL4U
+ *                                                                                      GLG1 FL5L, GLG1 FL5U
+ *
+ * Golgo 13       GLS1/VER.A    SYSTEM 12 M8F6 PCB 8661961800 (8661971800)     KC059    GLS1 WAVE0, GLS1 WAVE1   R3
+ * Kiseki no Dandou                                                                     GLS1 ROM0L, GLS1 ROM1L
+ *                                                                                      GLS1 ROM2L, GLS1 ROM0U
+ *                                                                                      GLS1 ROM1U, GLS1 ROM2U
+ *                                                                                      GLS1 FL3L, GLS1 FL3U
+ *                                                                                      GLS1 FL4L, GLS1 FL4U
+ *                                                                                      GLS1 FL5L, GLS1 FL5U
+ *
+ * *Type 7*
+ * SYSTEM 12 M10X64 PCB ?????????? (??????????)
+ * |----------------------------------------------------------|
+ * |WAVE0                                                     |
+ * |                ROM0L    ROM0U     ROM2L   ROM3L    ROM4L |
+ * |                                                          |
+ * |                ROM1L    ROM1U     ROM2U   ROM3U    ROM4U |
+ * |                                                          |
+ * |WAVE1                                                     |
+ * |           KEYCUS |-------------------|                   |
+ * |                  |-------------------|                   |
+ * |----------------------------------------------------------|
+ * Notes:
+ *       Due to the lack of documentation, the follow is unknown.....
+ *       - The presence or absence of zero Ohm resistor jumpers to set the ROM sizes.
+ *       - The locations of the ROMs and KEYCUS.
+ *       - The PCB number.
+ *       - The presence or absence of a PAL.
+ *
+ *       WAVEx : 64M SOP44 MASKROM
+ *       ROMx  : 64M SOP44 MASKROM
+ *       KEYCUS: MACH211 CPLD (PLCC44, labelled 'KEYCUS' and stamped with 'KC' & a 3-digit number which is different per game.)
+ *
+ * This PCB is used on:
+ *
+ *                Software
+ * Game           Revision      PCB                                            KEYCUS   ROMs Populated
+ * Derby Quiz My  MDH1/VER.A2   SYSTEM 12 M10X64 PCB ?????????? (??????????)   KC035    MDH1 WAVE0
+ * Dream Horse                                                                          MDH1 ROM0L, MDH1 ROM1L
+ *                                                                                      MDH1 ROM2L, MDH1 ROM0U
+ *                                                                                      MDH1 ROM1U, MDH1 ROM2U
+ *
+ * *Type 8*
+ * JO 11-04-98
+ * |----------------------------------------------------------|
+ * |WAVE0.IC2 IC4                                             |
+ * |           FL4.IC5  ROM0-1.IC9A ROM1-1.IC10A  ROM2-1.IC11A|
+ * |                                                          |
+ * |           FL3.IC6  ROM0.IC9    ROM1.IC10     ROM2.IC11   |
+ * |                                                          |
+ * |WAVE1.IC1                                                 |
+ * |           KEYCUS |-------------------|                   |
+ * |                  |-------------------|                   |
+ * |----------------------------------------------------------|
+ * Notes:
+ *       This PCB _almost_ looks like a bootleg. There are no Namco markings, no Namco part numbers, and all ROMs are unmarked
+ *       except for the original manufacturer part number. The PCB does not have zero Ohm resistor jumpers, but instead, blobs
+ *       of solder to jumper pads which are not labelled anywhere on the PCB.
+ *       There is a location for a KEYCUS chip, but it's not populated. There is a PAL but it's not marked except for the
+ *       original manufacturer part number. The main PCB used by this game was a Tekken 3 which has been converted. The game
+ *       it was converted to (Soul Calibur) was more popular but has an unusual ROM board that might not have been available
+ *       and this PCB might have been produced to replace it, perhaps at a lower cost as well?
+ *       The actual dump of the ROMs on this PCB match the original Soul Calibur dump exactly (a type 2 ROM PCB), even though
+ *       the ROM sizes and types are different.
+ *
+ *       WAVEx : MR27C3252CZ 32M SOP44 MASKROM
+ *       ROMx  : MR27C3252CZ 32M SOP44 MASKROM
+ *       FLx   : MR27C3252CZ 32M SOP44 MASKROM
+ *       KEYCUS: Not populated
+ *       IC4   : GAL16V8B (PLCC20, no other markings)
+ *
+ * This PCB is used on:
+ *
+ *                Software
+ * Game           Revision      PCB                                            KEYCUS   ROMs Populated
+ * Soul Calibur   SOC14/VER.C   JO 11-04-98                                    -----    WAVE0, WAVE1
+ *                                                                                      ROM0, ROM0-1, ROM1
+ *                                                                                      ROM1-1, ROM2, ROM2-1
+ *                                                                                      FL3, FL4
+ *
+ * CPU PCB
+ * COH-700 GP-15
+ * |-------------------------------------------|
+ * |    74F74   74ALS08                        |
+ * |                                           |
+ * | |------|                                  |
+ * | |KM4132|   |-----------|  |-----------|   |
+ * | |G271Q |   | SONY      |  | SONY      |   |
+ * | |------|   | CXD8654Q  |  | CXD8661R  |   |
+ * |            |           |  |           |   |
+ * | |------|   |           |  |           |   |
+ * | |KM4132|   |           |  |           |   |
+ * | |G271Q |   |-----------|  |-----------|   |
+ * | |------|     53.693MHz       100MHz       |
+ * |                                           |
+ * |                                           |
+ * |                                           |
+ * |                                           |
+ * |                 KM416V1204   KM416V1204   |
+ * |  MC44200FT                                |
+ * |                     *            *        |
+ * |                                           |
+ * |-------------------------------------------|
+ * Notes:
+ *       KM4132G271Q: Samsung Electronics 128k x 32-bit x 2 Banks SGRAM (x2, QFP100)
+ *       KM416V1204 : Samsung Electronics 1M x16 EDO DRAM (x2, TSOP44(40))
+ *       *          : Unpopulated positions for KM416V1204 EDO DRAM
+ *       CXD8654Q   : Sony CXD8654Q GPU (QFP208)
+ *       CXD8661R   : Sony CXD8661R R3000A-based CPU (QFP208)
+ *       MC44200FT  : Motorola MC44200FT Triple 8-bit Video DAC (QFP44)
+ *
+ * NETWORK PCB
+ * SYSTEM12 HSC PCB 8661960601 (8661970601)
+ * |---------------------------------------------------|
+ * |           USB-A   USB-B                           |
+ * |                                   DS8921          |
+ * |                                                   |
+ * |    J2 74LVT245                                    |
+ * |    |-|            N341256         N341256         |
+ * |    | |74LVT245    N341256         N341256         |
+ * |    | |                                            |
+ * |    | |74LVT244                       |------|     |
+ * |    | |        |--------|             | C422 |     |
+ * |    | |74F244  |        |             |      |     |
+ * |    | |        |  C446  |             |------|     |
+ * |    | |74F244  |        |                          |
+ * |    | |        |        |                          |
+ * |    | |74F244  |        |                          |
+ * |    | |        |--------|          74F74  |-----|  |
+ * |    | |74F244               2061ASC-1     |H8/  |  |
+ * |    |-|                                   |3002 |  |
+ * |         S12HSC3A  S12HSC1A  14.7456MHz   |-----|  |
+ * |                                                   |
+ * |                             S12HSC2A    74HC32    |
+ * |                                                   |
+ * |                                                   |
+ * |---------------------------------------------------|
+ * Notes:
+ *       DS8921   : National DS8921ATM Differential Line Driver and Receiver Pair (SOIC8)
+ *       USB-A    : Standard USB type A connector, PCB labelled '(TX)'
+ *       USB-B    : Standard USB type B connector, PCB labelled '(RX)'
+ *       C446     : Namco Custom C446 (QFP160)
+ *       C422     : Namco Custom C422 (QFP64)
+ *       2061ASC-1: IC Designs 2061ASC-1 programmable clock generator (SOIC16)
+ *       N341256  : NKK N341256 32k x8 SRAM (x4, SOJ28)
+ *       H8/3002  : Hitachi H8/3002 HD6413002F17 Microcontroller (QFP100), clocked at 14.7456MHz.
+ *       S12HSC1A : PALCE 16V8H  (PLCC20, labelled 'S12HSC1A')
+ *       S12HSC2A : PALCE 22V10H (PLCC28, labelled 'S12HSC2A')
+ *       S12HSC3A : PALCE 22V10H (PLCC28, labelled 'S12HSC3A')
+ *       J2       : Custom Namco connector for plug-in CPU PCB
+ *
+ *       This PCB was found on the following games (so far)....
+ *
+ *       Libero Grande (LG2/VER.A)
+ *       Tekken 3      (TET2/VER.A)
+ *       Ehrgeiz       (EG2/VER.A)
+ *
+ *       Note that the games will also work without this PCB, minus the network functionality.
+ *
+ * Gun Board (This is the same Gun Board used with Point Blank 2 on System 11 hardware)
+ *
+ * SYSTEM11 GUN I/F A4111 PCB 8645960701 (8645970701)
+ * |-------------------------------------------|
+ * |    |-------|    |-------|    |-------|    |
+ * |    |S11GUN3|    |S11GUN2|    |S11GUN1|    |
+ * |    |       |    |       |    |       |    |
+ * |    |       |    |       |    |       |    |
+ * |    |-------|    |-------|    |-------|    |
+ * |                                           |
+ * |                                           |
+ * |                                           |
+ * |      SLA4060                              |
+ * |J3                     |---------|         |
+ * |                       | S11GUN0 |         |
+ * |                       |         |         |
+ * |                       |         |         |
+ * |                       |         |  AV9170 |
+ * |                       |---------|         |
+ * |                                           |
+ * |                   J2                      |
+ * |                                           |
+ * |                   J1                      |
+ * |-------------------------------------------|
+ * Notes:
+ *       SLA4060 - Sanken Electric Co. NPN Darlington Transistor Array (SIP12)
+ *       J1      - 96 pin connector joining to the mother board (connector below the PCB)
+ *       J2      - 96 pin connector joining to the CPU board (connector above the PCB)
+ *       J3      - 10 pin connector joining to the gun via a 24V solenoid driver board (for the gun recoil)
+ *       S11GUN0 - PLCC84 FPGA (not populated)
+ *       S11GUN1 - Altera Max EPM7128STC100-10 EPLD (QFP100, not populated)
+ *       S11GUN2 - Altera Max EPM7128STC100-10 EPLD (QFP100, labelled 'S11GUN2)
+ *       S11GUN3 - Altera Max EPM7128STC100-10 EPLD (QFP100, not populated)
+ *       AV9170  - Integrated Circuit Systems Inc. AV9170 Clock Synchronizer and Multiplier, Voltage Controlled Oscillator (SOIC8)
+ *
+ *       This PCB was found on the following games (so far)....
+ *       Ghoul Panic (OB2/VER.A)
+ *       Point Blank 2 (GNB5/VER.A)
+ */
 
 #include <stdarg.h>
 #include "driver.h"
@@ -1018,8 +977,10 @@ static void s12_jvs_message(void)
 		case 0x30:
 		case 0x35:
 			if(pos + 3 > end) return;
-			/* JVS numbers coin slots from 1. Debiting the wrong slot leaves
-			   the credit pending and the game processes it again. */
+			/*
+			 * JVS numbers coin slots from 1. Debiting the wrong slot leaves
+			 * the credit pending and the game processes it again.
+			 */
 			slots = s12_jvs_tx[pos++] - 1;
 			value = (s12_jvs_tx[pos] << 8) | s12_jvs_tx[pos + 1]; pos += 2;
 			if(printer || slots < 0 || slots >= 2)
@@ -1150,7 +1111,9 @@ static int s12_truck_bank;
 static int s12_alt_bank;
 static UINT8 *s12_openbus;
 
-// called after a state load to properly set things up again
+/**
+ * Called after a state load to properly set things up again
+ */
 static void s12_resetbank(void)
 {
 	if( strcmp( Machine->gamedrv->name, "golgo13" ) == 0 ||
@@ -1201,9 +1164,11 @@ static WRITE32_HANDLER( bankoffset_w )
 static UINT32 m_n_dmaoffset;
 static UINT32 m_n_dmabias;
 static UINT32 m_n_tektagdmaoffset;
-/* armed by a read of 0x1f700000, the next ROM DMA uses the offset written to 0x1fb00000.
-   Arming it on the write instead lets the protection words written to the same register
-   redirect a later ROM DMA, which leaves the fighter data unloaded. */
+/*
+ * armed by a read of 0x1f700000, the next ROM DMA uses the offset written to 0x1fb00000.
+ * Arming it on the write instead lets the protection words written to the same register
+ * redirect a later ROM DMA, which leaves the fighter data unloaded.
+ */
 static int m_has_tektagt_dma;
 /* the two protection reference words written to 0x1fb00000 after the start trigger at 0x1fb80000 */
 static int m_ttt_cnt;
@@ -1243,8 +1208,10 @@ static void namcos12_rom_read( UINT32 n_address, INT32 n_size )
 		if( !m_has_tektagt_dma && s12_alt_bank ) offset += m_n_bankoffset * 0x200000;
 	}
 	m_has_tektagt_dma = 0;
-	/* A zero count requests a full 64 KiB block from the C416.
-	   Skipping it leaves stale texture data in the destination buffer. */
+	/*
+	 * A zero count requests a full 64 KiB block from the C416.
+	 * Skipping it leaves stale texture data in the destination buffer.
+	 */
 	if( n_size == 0 ) n_size = 0x4000;
 	length = memory_region_length(region);
 	if( offset >= length || n_address >= g_n_psxramsize ) return;
@@ -1524,8 +1491,8 @@ static ADDRESS_MAP_START( s12h8rwmap, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x280000, 0x287fff) AM_READWRITE( c352_0_r, c352_0_w )
 	AM_RANGE(0x300000, 0x300001) AM_READ( input_port_1_word_r )
 	AM_RANGE(0x300002, 0x300003) AM_READ( input_port_2_word_r )
-	AM_RANGE(0x300010, 0x300011) AM_NOP	// golgo13 writes here a lot, possibly also a wait state generator?
-	AM_RANGE(0x300030, 0x300031) AM_NOP	// most S12 bioses write here simply to generate a wait state.  there is no deeper meaning.
+	AM_RANGE(0x300010, 0x300011) AM_NOP	/* golgo13 writes here a lot, possibly also a wait state generator? */
+	AM_RANGE(0x300030, 0x300031) AM_NOP	/* most S12 bioses write here simply to generate a wait state.  there is no deeper meaning. */
 ADDRESS_MAP_END
 
 static READ8_HANDLER( s12_mcu_p8_r )
@@ -1533,9 +1500,11 @@ static READ8_HANDLER( s12_mcu_p8_r )
 	return s12_jvs_enabled ? 0x12 : 0x02;
 }
 
-// emulation of the Epson R4543 real time clock
-// in System 12, bit 0 of H8/3002 port A is connected to it's chip enable
-// the actual I/O takes place through the H8/3002's serial port B.
+/*
+ * emulation of the Epson R4543 real time clock
+ * in System 12, bit 0 of H8/3002 port A is connected to it's chip enable
+ * the actual I/O takes place through the H8/3002's serial port B.
+ */
 
 static int s12_porta = 0, s12_rtcstate = 0;
 
@@ -1546,8 +1515,10 @@ static READ8_HANDLER( s12_mcu_pa_r )
 
 static WRITE8_HANDLER( s12_mcu_pa_w )
 {
-	// bit 0 = chip enable for the RTC
-	// reset the state on the rising edge of the bit
+	/*
+	 * bit 0 = chip enable for the RTC
+	 * reset the state on the rising edge of the bit
+	 */
 	if ((!(s12_porta & 1)) && (data & 1))
 	{
 		s12_rtcstate = 0;
@@ -1574,25 +1545,25 @@ static READ8_HANDLER( s12_mcu_rtc_r )
 	switch (s12_rtcstate)
 	{
 		case 0:
-			ret = make_bcd(exptime->tm_sec);	// seconds (BCD, 0-59) in bits 0-6, bit 7 = battery low
+			ret = make_bcd(exptime->tm_sec);	/* seconds (BCD, 0-59) in bits 0-6, bit 7 = battery low */
 			break;
 		case 1:
-			ret = make_bcd(exptime->tm_min);	// minutes (BCD, 0-59)
+			ret = make_bcd(exptime->tm_min);	/* minutes (BCD, 0-59) */
 			break;
 		case 2:
-			ret = make_bcd(exptime->tm_hour);	// hour (BCD, 0-23)
+			ret = make_bcd(exptime->tm_hour);	/* hour (BCD, 0-23) */
 			break;
 		case 3:
-			ret = make_bcd(weekday[exptime->tm_wday]); // day of the week (1 = Monday, 7 = Sunday)
+			ret = make_bcd(weekday[exptime->tm_wday]); /* day of the week (1 = Monday, 7 = Sunday) */
 			break;
 		case 4:
-			ret = make_bcd(exptime->tm_mday);	// day (BCD, 1-31)
+			ret = make_bcd(exptime->tm_mday);	/* day (BCD, 1-31) */
 			break;
 		case 5:
-			ret = make_bcd(exptime->tm_mon + 1);	// month (BCD, 1-12)
+			ret = make_bcd(exptime->tm_mon + 1);	/* month (BCD, 1-12) */
 			break;
 		case 6:
-			ret = make_bcd(exptime->tm_year % 100);	// year (BCD, 0-99)
+			ret = make_bcd(exptime->tm_year % 100);	/* year (BCD, 0-99) */
 			break;
 	}
 
@@ -1605,14 +1576,14 @@ static int s12_lastpB = 0x50, s12_setstate = 0, s12_setnum, s12_settings[8];
 
 static READ8_HANDLER( s12_mcu_portB_r )
 {
-	// golgo13 won't boot if this doesn't toggle every read
+	/* golgo13 won't boot if this doesn't toggle every read */
 	s12_lastpB ^= 0x80;
 	return s12_lastpB;
 }
 
 static WRITE8_HANDLER( s12_mcu_portB_w )
 {
-	// bit 7 = chip enable for the video settings controller
+	/* bit 7 = chip enable for the video settings controller */
 	if (data & 0x80)
 	{
 		s12_setstate = 0;
@@ -1625,7 +1596,7 @@ static WRITE8_HANDLER( s12_mcu_settings_w )
 {
 	if (s12_setstate)
 	{
-		// data
+		/* data */
 		s12_settings[s12_setnum] = data;
 
 		if (s12_setnum == 7)
@@ -1638,21 +1609,21 @@ static WRITE8_HANDLER( s12_mcu_settings_w )
 		}
 	}
 	else
-	{	// setting number
+	{	/* setting number */
 		s12_setnum = (data >> 4)-1;
 	}
 
 	s12_setstate ^= 1;
 }
 
-/* Golgo 13 lightgun inputs
+/**
+ * Golgo 13 lightgun inputs
  *
  * Note: The H8/3002's ADC is 10 bits wide, but
  * it expects the 10-bit value to be left-justified
  * within the 16-bit word.  Hence the odd shifting
  * here.
  */
-
 static READ8_HANDLER( s12_mcu_gun_h_r )
 {
 	int index = port_tag_to_index("IN3");
@@ -1668,7 +1639,7 @@ static READ8_HANDLER( s12_mcu_gun_h_r )
 		return ( rv & 0x3fc ) >> 2;
 	}
 
-	// if game has no lightgun ports, return 0
+	/* if game has no lightgun ports, return 0 */
 	return 0;
 }
 
@@ -1687,7 +1658,7 @@ static READ8_HANDLER( s12_mcu_gun_v_r )
 		return ( rv & 0x3fc ) >> 2;
 	}
 
-	// if game has no lightgun ports, return 0
+	/* if game has no lightgun ports, return 0 */
 	return 0;
 }
 
@@ -1698,8 +1669,8 @@ static ADDRESS_MAP_START( s12h8iomap, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(H8_PORTB, H8_PORTB) AM_READWRITE( s12_mcu_portB_r, s12_mcu_portB_w )
 	AM_RANGE(H8_SERIAL_B, H8_SERIAL_B) AM_READ( s12_mcu_rtc_r ) AM_WRITE( s12_mcu_settings_w )
 	AM_RANGE(H8_ADC_0_H, H8_ADC_0_L) AM_NOP
-	AM_RANGE(H8_ADC_1_H, H8_ADC_1_L) AM_READ( s12_mcu_gun_h_r )	// golgo 13 gun X-axis
-	AM_RANGE(H8_ADC_2_H, H8_ADC_2_L) AM_READ( s12_mcu_gun_v_r )	// golgo 13 gun Y-axis
+	AM_RANGE(H8_ADC_1_H, H8_ADC_1_L) AM_READ( s12_mcu_gun_h_r )	/* golgo 13 gun X-axis */
+	AM_RANGE(H8_ADC_2_H, H8_ADC_2_L) AM_READ( s12_mcu_gun_v_r )	/* golgo 13 gun Y-axis */
 	AM_RANGE(H8_ADC_3_H, H8_ADC_3_L) AM_NOP
 ADDRESS_MAP_END
 
@@ -1887,8 +1858,10 @@ static MACHINE_DRIVER_START( coh700 )
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_STEREO("left", "right")
 
-	/* The C352 runs at 88.2 kHz (25.4016 MHz / 288); using the old
-	   sound MCU clock here lowers the pitch of every sample. */
+	/*
+	 * The C352 runs at 88.2 kHz (25.4016 MHz / 288); using the old
+	 * sound MCU clock here lowers the pitch of every sample.
+	 */
 	MDRV_SOUND_ADD_TAG("c352", C352, 25401600)
 	MDRV_SOUND_CONFIG(c352_interface)
 	MDRV_SOUND_ROUTE(0, "right", 1.00)
@@ -2195,8 +2168,9 @@ INPUT_PORTS_START( golgo13 )
 	PORT_BIT( 0xffff, 0x00fe, IPT_LIGHTGUN_Y ) PORT_MINMAX(0x1f,0x1de) PORT_SENSITIVITY(100) PORT_KEYDELTA(15) PORT_PLAYER(1) PORT_REVERSE
 INPUT_PORTS_END
 
-/* visible area of the game play, without the black borders */
-
+/**
+ * Visible area of the game play, without the black borders
+ */
 static DRIVER_INIT( tekken3_crop )
 {
 	init_namcos12();
@@ -3105,10 +3079,10 @@ GAME( 1999, tektagta,  tektagt,  tektagt_crop, namcos12, tektagt_crop, ROT0, "Na
 GAME( 1999, tektagtb,  tektagt,  tektagt_crop, namcos12, tektagt_crop, ROT0, "Namco",         "Tekken Tag Tournament (TEG1/VER.B)", GAME_NOT_WORKING | GAME_IMPERFECT_SOUND ) /* KC044 */
 GAME( 1999, tektagtc,  tektagt,  tektagt_crop, namcos12, tektagt_crop, ROT0, "Namco",         "Tekken Tag Tournament (TEG1/VER.A3)", GAME_NOT_WORKING | GAME_IMPERFECT_SOUND ) /* KC044 */
 GAME( 1999, ghlpanic,  0,        ghlpanic_crop,  ghlpanic, ghlpanic_crop, ROT0, "Namco",         "Ghoul Panic (OB2/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND ) /* KC045 */
-GAME( 1999, pacapp2,   0,        coh700,   namcos12, namcos12, ROT0, "Produce/Namco", "Paca Paca Passion 2 (PKS1/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_NOT_WORKING ) /* KC046 */ // flashing screen
+GAME( 1999, pacapp2,   0,        coh700,   namcos12, namcos12, ROT0, "Produce/Namco", "Paca Paca Passion 2 (PKS1/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_NOT_WORKING ) /* KC046 */ /* flashing screen */
 GAME( 1999, mrdrillr,    0,        coh700,   namcos12, namcos12, ROT0, "Namco",         "Mr. Driller (US, DRI3/VER.A2)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND ) /* KC048 */
 GAME( 1999, mrdrillrja2, mrdrillr, coh700,   namcos12, namcos12, ROT0, "Namco",         "Mr. Driller (Japan, DRI1/VER.A2)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND ) /* KC048 */
-GAME( 1999, pacappsp,  0,        coh700,   namcos12, namcos12, ROT0, "Produce/Namco", "Paca Paca Passion Special (PSP1/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_NOT_WORKING ) /* KC052 */ // not able to start game
+GAME( 1999, pacappsp,  0,        coh700,   namcos12, namcos12, ROT0, "Produce/Namco", "Paca Paca Passion Special (PSP1/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_NOT_WORKING ) /* KC052 */ /* not able to start game */
 GAME( 1999, aquarush,  0,        aquarush_crop,   aquarush, aquarush_crop, ROT0, "Namco",         "Aqua Rush (Japan, AQ1/VER.A1)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND ) /* KC053 */
 GAME( 1999, golgo13,   0,        golgo13_crop,  golgo13,  golgo13_crop,  ROT0, "Raizing/Namco", "Golgo 13 (GLG1/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND ) /* KC054 */
 GAME( 2000, truckk, 0, truckk, truckk, namcos12, ROT0, "Metro / Namco", "Truck Kyosokyoku (US?, TKK2/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )

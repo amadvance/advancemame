@@ -1,13 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, R. Belmont, Pierpaolo Prazzoli
 /*
-  Dragonball Z
-  (c) 1993 Banpresto
-  Dragonball Z 2 Super Battle
-  (c) 1994 Banpresto
-
-  Video hardware emulation.
-*/
+ * Dragonball Z
+ * (c) 1993 Banpresto
+ * Dragonball Z 2 Super Battle
+ * (c) 1994 Banpresto
+ *
+ * Video hardware emulation.
+ */
 
 
 #include "driver.h"
@@ -34,8 +34,9 @@ static void dbz_sprite_callback(int *code, int *color, int *priority_mask)
 	*color = (sprite_colorbase << 1) + (*color & 0x1f);
 }
 
-/* Background Tilemaps */
-
+/**
+ * Background Tilemaps
+ */
 WRITE16_HANDLER( dbz_bg2_videoram_w )
 {
 	COMBINE_DATA(&dbz_bg2_videoram[offset]);
@@ -70,7 +71,9 @@ static void get_dbz_bg1_tile_info(int tile_index)
 	SET_TILE_INFO(1,tileno,colour + (layer_colorbase[4] << 1),flag);
 }
 
-/* useful function to sort the four tile layers by priority order */
+/**
+ * Useful function to sort the four tile layers by priority order
+ */
 static void sortlayers(int *layer, int *pri)
 {
 #define SWAP(a,b) \
@@ -127,7 +130,7 @@ VIDEO_START( dbz )
 		K056832_set_LayerOffset(0, -35, -16);
 
 	K056832_set_LayerOffset(1, -31, -16);
-	K056832_set_LayerOffset(3, -31, -16); //?
+	K056832_set_LayerOffset(3, -31, -16); /* ? */
 
 	K053247_set_SpriteOffset(-87,32);
 
@@ -156,7 +159,7 @@ VIDEO_UPDATE( dbz )
 		}
 	}
 
-	//layers priority
+	/* layers priority */
 
 	layer[0] = 0;
 	layerpri[0] = K053251_get_priority(K053251_CI3);

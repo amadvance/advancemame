@@ -1,13 +1,10 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller
-/***************************************************************************
-	vtech2.c
-
-    video hardware
-	Juergen Buchmueller <pullmoll@t-online.de> MESS driver, Jan 2000
-	Davide Moretti <dave@rimini.com> ROM dump and hardware description
-
-****************************************************************************/
+/*
+ * Video hardware
+ * Juergen Buchmueller <pullmoll@t-online.de> MESS driver, Jan 2000
+ * Davide Moretti <dave@rimini.com> ROM dump and hardware description
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -18,34 +15,34 @@
 #define BORDER_V	32
 
 /* from machine/laser350.c */
-//extern int laser_latch;
+/* extern int laser_latch; */
 
 /* public */
 char laser_frame_message[64+1];
 int laser_frame_time = 0;
 
 /*
- *  when in text mode (bit 3 of I/O area = 0)
- *  bit 3 2 1 0 mode
- *      0 x x 0 40 columns x 24 rows display RAM at bank 7 1F800-1FFFF
- *      1 x x 0 40 columns x 24 rows display RAM at bank 3 0F800-0FFFF
- *      0 x x 1 80 columns x 24 rows display RAM at bank 7 1F800-1FFFF
- *      1 x x 1 80 columns x 24 rows display RAM at bank 3 0F800-0FFFF
+ * when in text mode (bit 3 of I/O area = 0)
+ * bit 3 2 1 0 mode
+ *     0 x x 0 40 columns x 24 rows display RAM at bank 7 1F800-1FFFF
+ *     1 x x 0 40 columns x 24 rows display RAM at bank 3 0F800-0FFFF
+ *     0 x x 1 80 columns x 24 rows display RAM at bank 7 1F800-1FFFF
+ *     1 x x 1 80 columns x 24 rows display RAM at bank 3 0F800-0FFFF
  *
- *  when in graphics mode (bit 3 of I/O area = 1)
- *  bit 3 2 1 0 mode
- *      0 0 0 x GR5 bank 7 1C000-1FFFF
- *      1 0 0 x GR5 bank 3 0C000-0FFFF
- *      0 0 1 0 GR4 bank 7 1C000-1FFFF
- *      1 0 1 0 GR4 bank 3 0C000-0FFFF
- *      0 0 1 1 GR3 bank 7 1C000-1FFFF
- *      1 0 1 1 GR3 bank 3 1C000-1FFFF
- *      0 1 0 x GR0 bank 7 1E000-1FFFF
- *      1 1 0 x GR0 bank 3 0E000-0FFFF
- *      0 1 1 0 GR2 bank 7 1E000-1FFFF
- *      1 1 1 0 GR2 bank 3 0E000-0FFFF
- *      0 1 1 1 GR1 bank 7 1E000-1FFFF
- *      1 1 1 1 GR1 bank 3 0E000-0FFFF
+ * when in graphics mode (bit 3 of I/O area = 1)
+ * bit 3 2 1 0 mode
+ *     0 0 0 x GR5 bank 7 1C000-1FFFF
+ *     1 0 0 x GR5 bank 3 0C000-0FFFF
+ *     0 0 1 0 GR4 bank 7 1C000-1FFFF
+ *     1 0 1 0 GR4 bank 3 0C000-0FFFF
+ *     0 0 1 1 GR3 bank 7 1C000-1FFFF
+ *     1 0 1 1 GR3 bank 3 1C000-1FFFF
+ *     0 1 0 x GR0 bank 7 1E000-1FFFF
+ *     1 1 0 x GR0 bank 3 0E000-0FFFF
+ *     0 1 1 0 GR2 bank 7 1E000-1FFFF
+ *     1 1 1 0 GR2 bank 3 0E000-0FFFF
+ *     0 1 1 1 GR1 bank 7 1E000-1FFFF
+ *     1 1 1 1 GR1 bank 3 0E000-0FFFF
  */
 static int laser_bg_mode = 0;
 static int laser_two_color = 0;
@@ -244,8 +241,8 @@ VIDEO_UPDATE( laser )
 		case  6:
 			/*
 			 * GR 2
-             * 320x192 1bpp
-             */
+			 * 320x192 1bpp
+			 */
             for( y = 0; y < 192; y++ )
             {
 				offs = offs_1[y];

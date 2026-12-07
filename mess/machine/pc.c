@@ -1,17 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol, Miodrag Milanovic
-/***************************************************************************
-
-	machine/pc.c
-
-	Functions to emulate general aspects of the machine
-	(RAM, ROM, interrupts, I/O ports)
-
-	The information herein is heavily based on
-	'Ralph Browns Interrupt List'
-	Release 52, Last Change 20oct96
-
-***************************************************************************/
+/*
+ * Functions to emulate general aspects of the machine
+ * (RAM, ROM, interrupts, I/O ports)
+ *
+ * The information herein is heavily based on
+ * 'Ralph Browns Interrupt List'
+ * Release 52, Last Change 20oct96
+ */
 
 #include <assert.h>
 #include "driver.h"
@@ -81,12 +77,12 @@ DRIVER_INIT( europc )
 		gfx[i] = i;
 
 	/*
-	  fix century rom bios bug !
-	  if year <79 month (and not CENTURY) is loaded with 0x20
-	*/
-	if (rom[0xff93e]==0xb6){ // mov dh,
+	 * fix century rom bios bug !
+	 * if year <79 month (and not CENTURY) is loaded with 0x20
+	 */
+	if (rom[0xff93e]==0xb6){ /* mov dh, */
 		UINT8 a;
-		rom[0xff93e]=0xb5; // mov ch,
+		rom[0xff93e]=0xb5; /* mov ch, */
 		for (i=0xf8000, a=0; i<0xfffff; i++ ) a+=rom[i];
 		rom[0xfffff]=256-a;
 	}
@@ -251,11 +247,9 @@ MACHINE_RESET( pc_vga )
 	cpunum_set_irq_callback(0, pc_irq_callback);
 }
 
-/**************************************************************************
- *
- *      Interrupt handlers.
- *
- **************************************************************************/
+/**
+ * Interrupt handlers.
+ */
 static void pc_generic_frame_interrupt(void (*pc_timer)(void))
 {
 	if (pc_timer)

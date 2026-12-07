@@ -1,31 +1,29 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Mariusz Wojcieszek, Angelo Salese, Tomasz Slanina, Roberto Fresca, Grull Osgo
-/***************************************************************************
-
-	Sega Mega Drive / Genesis based bootlegs
-
-	The coin-op bootlegs of Mega Drive games, as in current MAME
-	(megadriv_acbl.cpp). Moved here from drivers/segac2.c; the Mega Drive
-	part (68000, sound Z80, I/O, interrupts) is shared with the other Mega
-	Drive based boards (includes/genesis.h), the VDP is in vidhrdw/genesis.c.
-
-	With a PIC16C57 for the coins and the DIP switches:
-		Aladdin, Bare Knuckle II (barek2mb), Bare Knuckle III (barek3mba),
-		Jurassic Park, Sonic The Hedgehog 2 and 3, Twinkle Tale
-	With the ROMs scrambled (Actel):
-		Bare Knuckle, Bare Knuckle II (barek2ch), Bare Knuckle III,
-		Mortal Kombat 3, Sunset Riders, Super Street Fighter II,
-		Bare Knuckle III / Sunset Riders (2 in 1)
-
-	The PIC of barek2mb is emulated, as in MAME. The PIC dumps of aladmdb
-	and jparkmb are not part of these sets: their PIC is simulated (coins
-	and DIP switches), as are the undumped ones of sonic3mb, twinktmb and
-	barek3mba.
-
-	Mortal Kombat 3, Super Street Fighter II, Bare Knuckle and the 2 in 1
-	have 6 button pads (MAME's TH counter, reset after 1.5ms with TH high).
-
-***************************************************************************/
+/*
+ * Sega Mega Drive / Genesis based bootlegs
+ *
+ * The coin-op bootlegs of Mega Drive games, as in current MAME
+ * (megadriv_acbl.cpp). Moved here from drivers/segac2.c; the Mega Drive
+ * part (68000, sound Z80, I/O, interrupts) is shared with the other Mega
+ * Drive based boards (includes/genesis.h), the VDP is in vidhrdw/genesis.c.
+ *
+ * With a PIC16C57 for the coins and the DIP switches:
+ *     Aladdin, Bare Knuckle II (barek2mb), Bare Knuckle III (barek3mba),
+ *     Jurassic Park, Sonic The Hedgehog 2 and 3, Twinkle Tale
+ * With the ROMs scrambled (Actel):
+ *     Bare Knuckle, Bare Knuckle II (barek2ch), Bare Knuckle III,
+ *     Mortal Kombat 3, Sunset Riders, Super Street Fighter II,
+ *     Bare Knuckle III / Sunset Riders (2 in 1)
+ *
+ * The PIC of barek2mb is emulated, as in MAME. The PIC dumps of aladmdb
+ * and jparkmb are not part of these sets: their PIC is simulated (coins
+ * and DIP switches), as are the undumped ones of sonic3mb, twinktmb and
+ * barek3mba.
+ *
+ * Mortal Kombat 3, Super Street Fighter II, Bare Knuckle and the 2 in 1
+ * have 6 button pads (MAME's TH counter, reset after 1.5ms with TH high).
+ */
 
 #include "driver.h"
 #include "state.h"
@@ -44,8 +42,10 @@ static UINT8 pad_phase[2];		/* 6 button pad: TH rising edges */
 static UINT32 pad_rise[2];		/* when the last rising edge came */
 static UINT32 acbl_frame;		/* frames, for the pad timeout */
 
-/* the time in scanlines: the 6 button pad goes back to phase 0 when TH
-   stays high for 1.5ms (24 lines) after a rising edge */
+/*
+ * the time in scanlines: the 6 button pad goes back to phase 0 when TH
+ * stays high for 1.5ms (24 lines) after a rising edge
+ */
 #define PAD_TIMEOUT_LINES	24
 
 static UINT32 acbl_line(void)
@@ -59,7 +59,9 @@ static void pad_check_timeout(int n)
 		pad_phase[n] = 0;
 }
 
-/* the 6 data lines of a 6 button pad (active low) */
+/**
+ * The 6 data lines of a 6 button pad (active low)
+ */
 static int pad6_lines(int n, int th)
 {
 	int p = readinputport(n);
@@ -137,7 +139,9 @@ static WRITE16_HANDLER( acbl_io_w )
 	}
 }
 
-/* the DIP switches of the scrambled boards: 0x770070-0x770075 */
+/**
+ * The DIP switches of the scrambled boards: 0x770070-0x770075
+ */
 static READ16_HANDLER( acbl_dsw_r )
 {
 	return readinputport(3 + offset);
@@ -149,10 +153,6 @@ static INTERRUPT_GEN( acbl_vblank_interrupt )
 	genesis_vblank_interrupt();
 }
 
-
-/******************************************************************************
-	PIC16C57 (barek2mb), as in current MAME
-******************************************************************************/
 
 static UINT8 mcu_porta;
 static UINT8 mcu_portc;
@@ -166,8 +166,10 @@ static READ16_HANDLER( mcu_r )
 
 static WRITE16_HANDLER( mcu_w )
 {
-	/* the latches take the whole data bus: a 68000 byte write drives the
-	   byte on both halves (barek2mb writes the commands with move.b) */
+	/*
+	 * the latches take the whole data bus: a 68000 byte write drives the
+	 * byte on both halves (barek2mb writes the commands with move.b)
+	 */
 	if (!ACCESSING_LSB)
 		data = (data & 0xff00) | (data >> 8);
 	else if (!ACCESSING_MSB)
@@ -179,10 +181,12 @@ static WRITE16_HANDLER( mcu_w )
 
 static WRITE8_HANDLER( mcu_porta_w )
 {
-	/* 3---  select dsw (0) or latches (1)
-	   -2--  latch enable
-	   --1-  select input (0) or output (1) latches
-	   ---0  select lsb or msb latches */
+	/*
+	 * 3---  select dsw (0) or latches (1)
+	 * -2--  latch enable
+	 * --1-  select input (0) or output (1) latches
+	 * ---0  select lsb or msb latches
+	 */
 	if (!(data & 0x04) && (data & 0x02))
 	{
 		if (!(data & 0x01))
@@ -232,10 +236,6 @@ static ADDRESS_MAP_START( mcu_io_map, ADDRESS_SPACE_IO, 8 )
 ADDRESS_MAP_END
 
 
-/******************************************************************************
-	Machine init and save states
-******************************************************************************/
-
 static void acbl_state_register(void)
 {
 	state_save_register_global_array(pad_th);
@@ -264,8 +264,10 @@ static MACHINE_RESET( acbl )
 
 	machine_reset_genesis();
 
-	/* as on the real 315-5313: V-INT and H-INT pending until the 68000
-	   takes them, and only while enabled in the VDP registers */
+	/*
+	 * as on the real 315-5313: V-INT and H-INT pending until the 68000
+	 * takes them, and only while enabled in the VDP registers
+	 */
 	if (acbl_iack)
 		megaplay_enable_iack();
 
@@ -278,7 +280,9 @@ static MACHINE_RESET( acbl )
 	mcu_out_latch_msb = mcu_out_latch_lsb = 0;
 }
 
-/* the board configuration, called by the driver inits */
+/**
+ * The board configuration, called by the driver inits
+ */
 static void acbl_config(UINT8 version, int six_button, int exp_port, int xyz_port)
 {
 	acbl_iack = 0;
@@ -288,10 +292,6 @@ static void acbl_config(UINT8 version, int six_button, int exp_port, int xyz_por
 	acbl_xyz_port = xyz_port;
 }
 
-
-/******************************************************************************
-	Memory maps
-******************************************************************************/
 
 static ADDRESS_MAP_START( genesis_z80_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_READ(MRA8_BANK1)
@@ -306,8 +306,10 @@ static ADDRESS_MAP_START( genesis_z80_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x4000, 0x7fff) AM_WRITE(genesis_z80_w)
 ADDRESS_MAP_END
 
-/* the PCB with the PIC (sonic2mb, sonic3mb, jparkmb, twinktmb) and barek2ch:
-   a 2MB ROM area and some RAM at 0x200000 */
+/*
+ * the PCB with the PIC (sonic2mb, sonic3mb, jparkmb, twinktmb) and barek2ch:
+ * a 2MB ROM area and some RAM at 0x200000
+ */
 static ADDRESS_MAP_START( md_bootleg_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA16_ROM)					/* Cartridge Program Rom */
 	AM_RANGE(0x202000, 0x2023ff) AM_READ(MRA16_RAM)
@@ -352,8 +354,10 @@ static ADDRESS_MAP_START( megadrvb_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xff0000, 0xffffff) AM_WRITE(MWA16_RAM) AM_BASE(&genesis_68k_ram)/* Main Ram */
 ADDRESS_MAP_END
 
-/* Super Street Fighter II: 6MB of ROM in a linear map, the cart mapper
-   (0xa130f0) is disabled */
+/*
+ * Super Street Fighter II: 6MB of ROM in a linear map, the cart mapper
+ * (0xa130f0) is disabled
+ */
 static ADDRESS_MAP_START( ssf2mdb_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x5fffff) AM_READ(MRA16_ROM)					/* Cartridge Program Rom */
 	AM_RANGE(0x770070, 0x770075) AM_READ(acbl_dsw_r)
@@ -400,12 +404,8 @@ static ADDRESS_MAP_START( md_boot_mcu_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-/******************************************************************************
-	Machine drivers
-******************************************************************************/
-
 static MACHINE_DRIVER_START( genesis_base )
-	/*basic machine hardware */
+	/* basic machine hardware */
 	MDRV_CPU_ADD_TAG("main", M68000, MASTER_CLOCK / 7)
 	MDRV_CPU_PROGRAM_MAP(megadrvb_readmem, megadrvb_writemem)
 	MDRV_CPU_VBLANK_INT(genesis_vblank_interrupt, 1)
@@ -1125,10 +1125,6 @@ INPUT_PORTS_START( barek3a )
 	PORT_DIPSETTING(    0x00, "Very Hard" )
 INPUT_PORTS_END
 
-/******************************************************************************
-	ROM definitions
-******************************************************************************/
-
 ROM_START( aladmdb )
 	ROM_REGION( 0x400000, REGION_CPU1, 0 ) /* 68000 Code */
 	ROM_LOAD16_BYTE( "m1.bin", 0x000001, 0x080000,  CRC(5e2671e4) SHA1(54705c7614fc7b5a1065478fa41f51dd1d8045b7) )
@@ -1180,7 +1176,7 @@ ROM_START( jparkmb ) /* same PCB as twinktmb, JPA-028 label */
 	ROM_LOAD16_BYTE( "f21.bin", 0x100001, 0x080000,  CRC(6ede6b6b) SHA1(cf29300d9278ea03f54cf54ea582bdd8b9bbdbbd) )
 	
 	ROM_REGION( 0x2000, REGION_CPU2, ROMREGION_ERASE00 )
-/*	ROM_LOAD( "pic16c57xtp", 0x0000, 0x2000, NO_DUMP ) */
+/* ROM_LOAD( "pic16c57xtp", 0x0000, 0x2000, NO_DUMP ) */
 ROM_END
 
 ROM_START( twinktmb ) /* same PCB as sonic2mb, but in this one the PIC is populated */
@@ -1189,7 +1185,7 @@ ROM_START( twinktmb ) /* same PCB as sonic2mb, but in this one the PIC is popula
 	ROM_LOAD16_BYTE( "m1.bin", 0x000001, 0x080000,  CRC(69aa916e) SHA1(7ea6b571fd0b6494051d5846ee9b4564b7692766) )
 
 	ROM_REGION( 0x2000, REGION_CPU2, ROMREGION_ERASE00 )
-/*	ROM_LOAD( "pic16c57xtp", 0x0000, 0x2000, NO_DUMP ) */
+/* ROM_LOAD( "pic16c57xtp", 0x0000, 0x2000, NO_DUMP ) */
 ROM_END  
 
 
@@ -1293,19 +1289,15 @@ ROM_START( barekch ) /* all 27c010 */
 	ROM_LOAD16_BYTE( "4.u4", 0x040000, 0x020000, CRC(98245384) SHA1(f4f96f369764a7d204ec414f053b25da662ff401) )
 ROM_END
 
-/******************************************************************************
-	Driver inits and protection
-******************************************************************************/
-
 static WRITE16_HANDLER( aladbl_w )
 {
     /*
-    Values returned from the log file :
-      - aladbl_w : 1b2a6c - data = 6600 (each time a coin is inserted)
-      - aladbl_w : 1b2a82 - data = 0000 (each time a coin is inserted)
-      - aladbl_w : 1b2d18 - data = aa00 (only once on reset)
-      - aladbl_w : 1b2d42 - data = 0000 (only once on reset)
-    */
+     * Values returned from the log file :
+     *   - aladbl_w : 1b2a6c - data = 6600 (each time a coin is inserted)
+     *   - aladbl_w : 1b2a82 - data = 0000 (each time a coin is inserted)
+     *   - aladbl_w : 1b2d18 - data = aa00 (only once on reset)
+     *   - aladbl_w : 1b2d42 - data = 0000 (only once on reset)
+     */
 	logerror("aladbl_w : %06x - data = %04x\n",activecpu_get_pc(),data);
 }
 
@@ -1336,9 +1328,9 @@ static READ16_HANDLER( aladbl_r )
 static DRIVER_INIT( aladbl )
 {
 /*
-Game does a check @ 1afc00 with work ram fff57c that makes it play like it was intended
-(i.e. 8 energy hits instead of 2), enabled by default as it makes the game sweeter to play.
-*/
+ * Game does a check @ 1afc00 with work ram fff57c that makes it play like it was intended
+ * (i.e. 8 energy hits instead of 2), enabled by default as it makes the game sweeter to play.
+ */
 	#if ENERGY_CONSOLE_MODE
 	UINT16 *rom = (UINT16 *)memory_region(REGION_CPU1);
 	rom[0x1afc08/2] = 0x6600;
@@ -1415,24 +1407,24 @@ static READ16_HANDLER( sonic3mb_prot_r )
 	switch (prot_cmd)
 	{
 		/*
-    POST, upper 8-bits part is fixed and needed for booting game,
-		lower is DSW, cfr. PC=0x16c0/0x16c6 subroutines, lower 4 bits not actually handled by 68k side
-    */
+		 * POST, upper 8-bits part is fixed and needed for booting game,
+		 *     lower is DSW, cfr. PC=0x16c0/0x16c6 subroutines, lower 4 bits not actually handled by 68k side
+		 */
 		case 0x33: res = 0x0300 | (readinputport(3) & 0xff); break; 
 		case 0x00:
 			/*
-      TODO: coinage
-			lower 8-bits is adder for coins (i.e. with 0x202 will add 2 credits to the counter),
-			bit 9 is coin state, active high
-      */
+			 * TODO: coinage
+			 *       lower 8-bits is adder for coins (i.e. with 0x202 will add 2 credits to the counter),
+			 *       bit 9 is coin state, active high
+			 */
 			res = readinputport(4) & 0x88 ? 0x201 : 0;
 			break;
 		case 0x66:
-			/* 
-      handshake or coin status after reading from commands 0x33 or 0x00,
-			if bit 0 is high will tight loop until it's low
-			we currently go the coin status route to not bother handling coin off manually.
-      */
+			/*
+			 * handshake or coin status after reading from commands 0x33 or 0x00,
+			 *       if bit 0 is high will tight loop until it's low
+			 *       we currently go the coin status route to not bother handling coin off manually.
+			 */
 			res = readinputport(4) ? 1 : 0;
 			break;
 		default:
@@ -1512,18 +1504,24 @@ static DRIVER_INIT( twinktmb )
 }
 
 
-/* The byte descrambles and patches below index the ROM as stored on a
-   little endian host, like MAME: BYTE_XOR_LE() keeps them right on big
-   endian hosts too. */
+/*
+ * The byte descrambles and patches below index the ROM as stored on a
+ * little endian host, like MAME: BYTE_XOR_LE() keeps them right on big
+ * endian hosts too.
+ */
 
-/* the scrambled boards: the DIP switches at 0x770070 */
+/**
+ * The scrambled boards: the DIP switches at 0x770070
+ */
 static void acbl_install_dsw(void)
 {
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x770070, 0x770075, 0, 0, acbl_dsw_r);
 }
 
-/* This should be correct, the areas of the ROM that differ to the original
-   after this decode look like intentional changes */
+/**
+ * This should be correct, the areas of the ROM that differ to the original
+ * after this decode look like intentional changes
+ */
 static DRIVER_INIT( mk3mdb )
 {
 	UINT8 *rom = memory_region(REGION_CPU1);
@@ -1654,7 +1652,9 @@ static DRIVER_INIT( srssf2mb )
 	
 }
 
-/* the coins of biohzdmb at 0x770078 */
+/**
+ * The coins of biohzdmb at 0x770078
+ */
 static READ16_HANDLER( biohzdmb_coins_r )
 {
 	return readinputport(2);
@@ -1687,9 +1687,11 @@ static DRIVER_INIT( biohzdmb )
 static DRIVER_INIT( barek2mb )
 {
 #ifdef MSB_FIRST
-	/* the PIC core fetches its 12 bit opcodes as native 16 bit words, but
-	   its 8 bit data bus leaves the ROM region in the file's (little
-	   endian) byte order */
+	/*
+	 * the PIC core fetches its 12 bit opcodes as native 16 bit words, but
+	 * its 8 bit data bus leaves the ROM region in the file's (little
+	 * endian) byte order
+	 */
 	UINT8 *pic = memory_region(REGION_CPU3);
 	int i;
 
@@ -1706,7 +1708,9 @@ static DRIVER_INIT( barek2mb )
 	
 }
 
-/* missing PIC dump, simulated as in MAME */
+/**
+ * Missing PIC dump, simulated as in MAME
+ */
 static READ16_HANDLER( barek3mba_r )
 {
 	if (activecpu_get_pc() == 0x4dbc6)
@@ -1730,10 +1734,6 @@ static DRIVER_INIT( barek3a )
 	acbl_iack = 1;
 	
 }
-
-/******************************************************************************
-	Game drivers
-******************************************************************************/
 
 /* with PIC protection */
 GAME( 1993, aladmdb, 0, megadrvb, aladbl, aladbl, ROT0, "bootleg / Sega", "Aladdin (bootleg of Mega Drive version)", 0 )

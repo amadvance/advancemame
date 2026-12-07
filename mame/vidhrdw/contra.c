@@ -1,15 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Carlos A. Lozano, Phil Stroffolino
-/***************************************************************************
-
-  gryzor: vidhrdw.c
-
-***************************************************************************/
+/*
+ * gryzor: vidhrdw.c
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
 
-//static int spriteram_offset;
+/* static int spriteram_offset; */
 static unsigned char *private_spriteram_2,*private_spriteram;
 
 unsigned char *contra_fg_vram,*contra_fg_cram;
@@ -19,17 +17,14 @@ unsigned char *contra_bg_vram,*contra_bg_cram;
 static tilemap *bg_tilemap, *fg_tilemap, *tx_tilemap;
 static rectangle bg_clip, fg_clip, tx_clip;
 
-/***************************************************************************
-**
-**  Contra has palette RAM, but it also has four lookup table PROMs
-**
-**  0   sprites #0
-**  1   tiles   #0
-**  2   sprites #1
-**  3   tiles   #1
-**
-***************************************************************************/
-
+/**
+ * *  Contra has palette RAM, but it also has four lookup table PROMs
+ *
+ * *  0   sprites #0
+ * *  1   tiles   #0
+ * *  2   sprites #1
+ * *  3   tiles   #1
+ */
 PALETTE_INIT( contra )
 {
 	int i,chip,pal,clut;
@@ -56,12 +51,6 @@ PALETTE_INIT( contra )
 }
 
 
-
-/***************************************************************************
-
-    Callbacks for the TileMap code
-
-***************************************************************************/
 
 static void get_fg_tile_info(int tile_index)
 {
@@ -131,12 +120,9 @@ static void get_tx_tile_info(int tile_index)
 }
 
 
-/***************************************************************************
-
-    Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( contra )
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info,tilemap_scan_rows,TILEMAP_OPAQUE,     8,8,32,32);
@@ -162,12 +148,6 @@ VIDEO_START( contra )
 	return 0;
 }
 
-
-/***************************************************************************
-
-    Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( contra_fg_vram_w )
 {
@@ -263,12 +243,6 @@ WRITE8_HANDLER( contra_K007121_ctrl_1_w )
 }
 
 
-
-/***************************************************************************
-
-    Display Refresh
-
-***************************************************************************/
 
 static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, int bank )
 {

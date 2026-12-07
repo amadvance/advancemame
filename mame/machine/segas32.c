@@ -1,16 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/* Sega System 32 Protection related functions */
+/*
+ * Sega System 32 Protection related functions
+ */
 
 #include "driver.h"
 #include "segas32.h"
 
-
-/******************************************************************************
- ******************************************************************************
-  Golden Axe 2 (Revenge of Death Adder)
- ******************************************************************************
- ******************************************************************************/
 
 #define xxxx 0x00
 
@@ -42,20 +38,20 @@ void nec_v25_cpu_decrypt(void)
 	UINT8* decrypted = auto_malloc(0x100000);
 	UINT8* temp = malloc(0x100000);
 
-	// set CPU3 opcode base
+	/* set CPU3 opcode base */
 	memory_set_decrypted_region(2, 0x00000, 0xfffff, decrypted);
 
-	// make copy of ROM so original can be overwritten
+	/* make copy of ROM so original can be overwritten */
 	memcpy(temp, rom, 0x10000);
 
 	for(i = 0; i < 0x10000; i++)
 	{
 		int j = BITSWAP16(i, 14, 11, 15, 12, 13, 4, 3, 7, 5, 10, 2, 8, 9, 6, 1, 0);
 
-		// normal ROM data with address swap undone
+		/* normal ROM data with address swap undone */
 		rom[i] = temp[j];
 
-		// decryped opcodes with address swap undone
+		/* decryped opcodes with address swap undone */
 		decrypted[i] = ga2_v25_opcode_table[ temp[j] ];
 	}
 
@@ -83,15 +79,11 @@ READ16_HANDLER( ga2_dpram_r )
 
 
 
-/******************************************************************************
- ******************************************************************************
-  Sonic Arcade protection
- ******************************************************************************
- ******************************************************************************/
 
-
-// This code duplicates the actions of the protection device used in SegaSonic
-// arcade revision C, allowing the game to run correctly.
+/*
+ * This code duplicates the actions of the protection device used in SegaSonic
+ * arcade revision C, allowing the game to run correctly.
+ */
 #define CLEARED_LEVELS			0xE5C4
 #define CURRENT_LEVEL			0xF06E
 #define CURRENT_LEVEL_STATUS		0xF0BC
@@ -100,10 +92,10 @@ READ16_HANDLER( ga2_dpram_r )
 WRITE16_HANDLER(sonic_level_load_protection)
 {
 	unsigned short level;
-//Perform write
+/* Perform write */
 	system32_workram[CLEARED_LEVELS / 2] = (data & ~mem_mask) | (system32_workram[CLEARED_LEVELS / 2] & mem_mask);
 
-//Refresh current level
+/* Refresh current level */
 		if (system32_workram[CLEARED_LEVELS / 2] == 0)
 		{
 			level = 0x0007;
@@ -115,24 +107,20 @@ WRITE16_HANDLER(sonic_level_load_protection)
 		}
 		system32_workram[CURRENT_LEVEL / 2] = level;
 
-//Reset level status
+/* Reset level status */
 		system32_workram[CURRENT_LEVEL_STATUS / 2] = 0x0000;
 		system32_workram[(CURRENT_LEVEL_STATUS + 2) / 2] = 0x0000;
 }
 
 
-/******************************************************************************
- ******************************************************************************
-  Burning Rival
- ******************************************************************************
- ******************************************************************************/
 
-
-// the protection board on many system32 games has full dma/bus access
-// and can write things into work RAM.  we simulate that here for burning rival.
+/**
+ * The protection board on many system32 games has full dma/bus access
+ * and can write things into work RAM.  we simulate that here for burning rival.
+ */
 READ16_HANDLER(brival_protection_r)
 {
-	if (!mem_mask)	// only trap on word-wide reads
+	if (!mem_mask)	/* only trap on word-wide reads */
 	{
 		switch (offset)
 		{
@@ -197,12 +185,6 @@ WRITE16_HANDLER(brival_protection_w)
 }
 
 
-/******************************************************************************
- ******************************************************************************
-  Dark Edge
- ******************************************************************************
- ******************************************************************************/
-
 void darkedge_fd1149_vblank(void)
 {
 	program_write_word(0x20f072, 0);
@@ -234,12 +216,6 @@ READ16_HANDLER( darkedge_protection_r )
 
 
 
-/******************************************************************************
- ******************************************************************************
-  DBZ VRVS
- ******************************************************************************
- ******************************************************************************/
-
 WRITE16_HANDLER( dbzvrvs_protection_w )
 {
 	program_write_word( 0x2080c8, program_read_word( 0x200044 ) );
@@ -253,14 +229,10 @@ READ16_HANDLER( dbzvrvs_protection_r )
 
 
 
-/******************************************************************************
- ******************************************************************************
-  Arabian Fight
- ******************************************************************************
- ******************************************************************************/
 
-
-// protection ram is 8-bits wide and only occupies every other address
+/**
+ * Protection ram is 8-bits wide and only occupies every other address
+ */
 READ16_HANDLER(arabfgt_protection_r)
 {
 	int PC = activecpu_get_pc();
@@ -270,7 +242,7 @@ READ16_HANDLER(arabfgt_protection_r)
 	{
 		cmpVal = activecpu_get_reg(1);
 
-		// R0 always contains the value the protection is supposed to return (!)
+		/* R0 always contains the value the protection is supposed to return (!) */
 		return cmpVal;
 	}
 	else
@@ -292,24 +264,21 @@ READ16_HANDLER(arf_wakeup_protection_r)
 	return prot[offset];
 }
 
-/******************************************************************************
- ******************************************************************************
-  The J.League 1994 (Japan)
- ******************************************************************************
- ******************************************************************************/
 WRITE16_HANDLER( jleague_protection_w )
 		{
 	COMBINE_DATA( &system32_workram[0xf700/2 + offset ] );
 
 	switch( offset )
 	{
-		// Map team browser selection to opponent browser selection
-		// using same lookup table that V60 uses for sound sample mapping.
+		/*
+		 * Map team browser selection to opponent browser selection
+		 * using same lookup table that V60 uses for sound sample mapping.
+		 */
 		case 0:
 			program_write_byte( 0x20f708, program_read_word( 0x7bbc0 + data*2 ) );
 			break;
 
-		// move on to team browser
+		/* move on to team browser */
 		case 4/2:
 			program_write_byte( 0x200016, data & 0xff );
 			break;
@@ -319,26 +288,21 @@ WRITE16_HANDLER( jleague_protection_w )
 	}
 }
 
-/******************************************************************************
- ******************************************************************************
-  Air Rescue
- ******************************************************************************
- ******************************************************************************/
 /*
-    protection
-    a00000 - a00002 dsp i/o
-    a00004 - dsp int/ack
-
-    dsp uses its p0/p1 for address select
-    dsp.sr = ???0 read a00000 into dsp.a
-    dsp.sr = ???1 read a00002 into dsp.b
-    dsp.sr = ???2 write dsp.b in a00000
-    dsp.sr = ???3 write dsp.a in a00002
-
-    Use of p0/p1 means there's no other way for dsp to communicate with V60, unless it shares RAM.
-    99.99% of the dsp code is unused because the V60 ROM is hardcoded as part of a twin set,
-    maybe the standalone board was for dev only? nop the 3 bytes at 0x06023A for standalone. (centred intro text)
-*/
+ * protection
+ * a00000 - a00002 dsp i/o
+ * a00004 - dsp int/ack
+ *
+ * dsp uses its p0/p1 for address select
+ * dsp.sr = ???0 read a00000 into dsp.a
+ * dsp.sr = ???1 read a00002 into dsp.b
+ * dsp.sr = ???2 write dsp.b in a00000
+ * dsp.sr = ???3 write dsp.a in a00002
+ *
+ * Use of p0/p1 means there's no other way for dsp to communicate with V60, unless it shares RAM.
+ * 99.99% of the dsp code is unused because the V60 ROM is hardcoded as part of a twin set,
+ * maybe the standalone board was for dev only? nop the 3 bytes at 0x06023A for standalone. (centred intro text)
+ */
 static UINT16 arescue_dsp_io[6] = {0,0,0,0,0,0};
 
 READ16_HANDLER( arescue_dsp_r )

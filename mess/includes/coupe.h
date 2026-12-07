@@ -1,10 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Lee Hammerton, Dirk Best
-/***************************************************************************
-
- SAM Coupe Driver - Written By Lee Hammerton
-
-***************************************************************************/
+/*
+ * SAM Coupe Driver - Written By Lee Hammerton
+ */
 
 #define DSK1_PORT	224 	/* Disk Drive 1 Port 8 ports - decode port number as (bit 0-1 address lines, bit 2 side) */
 #define DSK2_PORT	240 	/* Disk Drive 2 Port 8 ports */

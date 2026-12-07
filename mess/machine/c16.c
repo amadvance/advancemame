@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner, Curt Coder
-/***************************************************************************
-
-	commodore c16 home computer
-
-	peter.trauner@jk.uni-linz.ac.at
-    documentation
- 	 www.funet.fi
-
-***************************************************************************/
+/*
+ * commodore c16 home computer
+ *
+ * peter.trauner@jk.uni-linz.ac.at
+ * documentation
+ *  www.funet.fi
+ */
 
 #include <ctype.h>
 #include "driver.h"
@@ -62,27 +60,26 @@ static UINT8 *c16_memory_2c000;
 static int c16_rom_load(mess_image *img);
 
 /**
-  ddr bit 1 port line is output
-  port bit 1 port line is high
-
-  serial bus
-  1 serial srq in (ignored)
-  2 gnd
-  3 atn out (pull up)
-  4 clock in/out (pull up)
-  5 data in/out (pull up)
-  6 /reset (pull up) hardware
-
-
-  p0 negated serial bus pin 5 /data out
-  p1 negated serial bus pin 4 /clock out, cassette write
-  p2 negated serial bus pin 3 /atn out
-  p3 cassette motor out
-
-  p4 cassette read
-  p5 not connected (or not available on MOS7501?)
-  p6 serial clock in
-  p7 serial data in, serial bus 5
+ * Ddr bit 1 port line is output
+ * port bit 1 port line is high
+ *
+ * serial bus
+ * 1 serial srq in (ignored)
+ * 2 gnd
+ * 3 atn out (pull up)
+ * 4 clock in/out (pull up)
+ * 5 data in/out (pull up)
+ * 6 /reset (pull up) hardware
+ *
+ * p0 negated serial bus pin 5 /data out
+ * p1 negated serial bus pin 4 /clock out, cassette write
+ * p2 negated serial bus pin 3 /atn out
+ * p3 cassette motor out
+ *
+ * p4 cassette read
+ * p5 not connected (or not available on MOS7501?)
+ * p6 serial clock in
+ * p7 serial data in, serial bus 5
  */
 void c16_m7501_port_write(UINT8 data)
 {
@@ -110,7 +107,7 @@ UINT8 c16_m7501_port_read(void)
 	if (!vc20_tape_read())
 		data &= ~0x10;
 
-/*	data &= ~0x20; //port bit not in pinout */
+/* data &= ~0x20; //port bit not in pinout */
 	return data;
 }
 
@@ -161,7 +158,8 @@ WRITE8_HANDLER(c16_switch_to_rom)
 	c16_bankswitch ();
 }
 
-/* write access to fddX load data flipflop
+/**
+ * Write access to fddX load data flipflop
  * and selects roms
  * a0 a1
  * 0  0  basic
@@ -173,7 +171,8 @@ WRITE8_HANDLER(c16_switch_to_rom)
  * 0  0  kernal
  * 0  1  plus4 hi
  * 1  0  c1 high
- * 1  1  c2 high */
+ * 1  1  c2 high
+ */
 WRITE8_HANDLER(c16_select_roms)
 {
 	lowrom = offset & 3;
@@ -212,9 +211,11 @@ int c16_read_keyboard (int databus)
 	if (!(port6529 & 0x80))
 		value &= keyline[7];
 
-	/* looks like joy 0 needs dataline2 low
+	/*
+	 * looks like joy 0 needs dataline2 low
 	 * and joy 1 needs dataline1 low
-	 * write to 0xff08 (value on databus) reloads latches */
+	 * write to 0xff08 (value on databus) reloads latches
+	 */
 	if (!(databus & 4)) {
 		value &= keyline[8];
 	}
@@ -230,8 +231,8 @@ int c16_read_keyboard (int databus)
  * output with pull up resistors, 0 means low
  * input, 0 means low
  */
-/*
- * ic used as output,
+/**
+ * Ic used as output,
  * output low means keyboard line selected
  * keyboard line is then read into the ted7360 latch
  */
@@ -245,7 +246,7 @@ WRITE8_HANDLER(c16_6529_port_w)
 	return port6529 & (c16_read_keyboard (0xff /*databus */ ) | (port6529 ^ 0xff));
 }
 
-/*
+/**
  * p0 Userport b
  * p1 Userport k
  * p2 Userport 4, cassette sense
@@ -278,42 +279,42 @@ WRITE8_HANDLER(plus4_6529_port_w)
 }
 
 /**
- 0 write: transmit data
- 0 read: receiver data
- 1 write: programmed rest (data is dont care)
- 1 read: status register
- 2 command register
- 3 control register
- control register (offset 3)
-  cleared by hardware reset, not changed by programmed reset
-  7: 2 stop bits (0 1 stop bit)
-  6,5: data word length
-   00 8 bits
-   01 7
-   10 6
-   11 5
-  4: ?? clock source
-   0 external receiver clock
-   1 baud rate generator
-  3-0: baud rate generator
-   0000 use external clock
-   0001 60
-   0010 75
-   0011
-   0100
-   0101
-   0110 300
-   0111 600
-   1000 1200
-   1001
-   1010 2400
-   1011 3600
-   1100 4800
-   1101 7200
-   1110 9600
-   1111 19200
- control register
-  */
+ * 0 write: transmit data
+ * 0 read: receiver data
+ * 1 write: programmed rest (data is dont care)
+ * 1 read: status register
+ * 2 command register
+ * 3 control register
+ * control register (offset 3)
+ *  cleared by hardware reset, not changed by programmed reset
+ *  7: 2 stop bits (0 1 stop bit)
+ *  6,5: data word length
+ *   00 8 bits
+ *   01 7
+ *   10 6
+ *   11 5
+ *  4: ?? clock source
+ *   0 external receiver clock
+ *   1 baud rate generator
+ *  3-0: baud rate generator
+ *   0000 use external clock
+ *   0001 60
+ *   0010 75
+ *   0011
+ *   0100
+ *   0101
+ *   0110 300
+ *   0111 600
+ *   1000 1200
+ *   1001
+ *   1010 2400
+ *   1011 3600
+ *   1100 4800
+ *   1101 7200
+ *   1110 9600
+ *   1111 19200
+ * control register
+ */
 WRITE8_HANDLER(c16_6551_port_w)
 {
 	offset &= 3;

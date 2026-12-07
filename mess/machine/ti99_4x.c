@@ -1,56 +1,56 @@
 // license:LGPL-2.1+
 // copyright-holders:Michael Zapf
 /*
-	Machine code for TI99/4, TI-99/4A, TI-99/8, and SNUG SGCPU (a.k.a. 99/4P).
-	Raphael Nabet, 1999-2003.
-	Some code was originally derived from Ed Swartz's V9T9.
-
-	References:
-	* The TI-99/4A Tech Pages.  Great site with complete technical description
-	  of the TI99/4a.
-		<http://www.nouspikel.com/ti99/titech.htm>
-	* ftp.whtech.com has schematics and hardware documentations.  The documents
-	  of most general interest are:
-		<ftp://ftp.whtech.com//datasheets/Hardware manuals/99-4  console specification and schematic.pdf>
-		<ftp://ftp.whtech.com//datasheets/Hardware manuals/99-4A Console and peripheral Expansion System Technical Data.pdf>
-	  Schematics for various extension cards are available in the same directory.
-	* V9T9 source code.  This older emulator was often fairly accurate.
-	* Harald Glaab's site has software and documentation for the various SNUG
-	  cards: 99/4P (nicknamed "SGCPU"), EVPC, BwG.
-		<http://home.t-online.de/home/harald.glaab/snug/>
-	* The TI-99/4 CPU ROM is the only source of information for the IR remote
-	  handset controller protocol.  I have written a document that explains
-	  this protocol.
-	* TI-99/8 ROM source code (6 PC99 disk images):
-		<ftp://ftp.whtech.com//source/998Source Disk1.DSK>
-		...
-		<ftp://ftp.whtech.com//source/998Source Disk6.DSK>
-	* TI-99/8 schematics.  This is a valuable source of information, BUT the
-	  schematics describe an early prototype (no Extended Basic, etc.).
-		<ftp://ftp.whtech.com//datasheets & manuals/99-8 Computer/99-8 schematic.max>
-	  I have written an index for the signals on these schematics.
-
-Emulated:
-	* All TI99 basic console hardware, except a few tricks in TMS9901 emulation.
-	* Cartridges with ROM (either non-paged or paged), RAM (minimemory) and
-	  GROM.  Supercart and MBX support are not finished.
-	* Speech Synthesizer, with standard speech ROM (no speech ROM expansion).
-	* Disk emulation (SSSD disk images with TI fdc, both SSSD and DSDD with
-	  SNUG's BwG and HFDC fdcs).
-	* Hard disk (HFDC and IDE).
-	* Mechatronics mouse.
-
-	Compatibility looks quite good.
-
-Issues:
-	* floppy disk timings are not emulated (general issue)
-
-TODO:
-	* support for other peripherals and DSRs as documentation permits
-	* implement the EVPC palette chip
-	* finish 99/4p support: ROM6, HSGPL (implemented, but not fully debugged)
-	* save minimemory contents
-*/
+ *     Machine code for TI99/4, TI-99/4A, TI-99/8, and SNUG SGCPU (a.k.a. 99/4P).
+ *     Raphael Nabet, 1999-2003.
+ *     Some code was originally derived from Ed Swartz's V9T9.
+ *
+ *     References:
+ *     * The TI-99/4A Tech Pages.  Great site with complete technical description
+ *       of the TI99/4a.
+ *         <http://www.nouspikel.com/ti99/titech.htm>
+ *     * ftp.whtech.com has schematics and hardware documentations.  The documents
+ *       of most general interest are:
+ *         <ftp://ftp.whtech.com//datasheets/Hardware manuals/99-4  console specification and schematic.pdf>
+ *         <ftp://ftp.whtech.com//datasheets/Hardware manuals/99-4A Console and peripheral Expansion System Technical Data.pdf>
+ *       Schematics for various extension cards are available in the same directory.
+ *     * V9T9 source code.  This older emulator was often fairly accurate.
+ *     * Harald Glaab's site has software and documentation for the various SNUG
+ *       cards: 99/4P (nicknamed "SGCPU"), EVPC, BwG.
+ *         <http://home.t-online.de/home/harald.glaab/snug/>
+ *     * The TI-99/4 CPU ROM is the only source of information for the IR remote
+ *       handset controller protocol.  I have written a document that explains
+ *       this protocol.
+ *     * TI-99/8 ROM source code (6 PC99 disk images):
+ *         <ftp://ftp.whtech.com//source/998Source Disk1.DSK>
+ *         ...
+ *         <ftp://ftp.whtech.com//source/998Source Disk6.DSK>
+ *     * TI-99/8 schematics.  This is a valuable source of information, BUT the
+ *       schematics describe an early prototype (no Extended Basic, etc.).
+ *         <ftp://ftp.whtech.com//datasheets & manuals/99-8 Computer/99-8 schematic.max>
+ *       I have written an index for the signals on these schematics.
+ *
+ * Emulated:
+ *     * All TI99 basic console hardware, except a few tricks in TMS9901 emulation.
+ *     * Cartridges with ROM (either non-paged or paged), RAM (minimemory) and
+ *       GROM.  Supercart and MBX support are not finished.
+ *     * Speech Synthesizer, with standard speech ROM (no speech ROM expansion).
+ *     * Disk emulation (SSSD disk images with TI fdc, both SSSD and DSDD with
+ *       SNUG's BwG and HFDC fdcs).
+ *     * Hard disk (HFDC and IDE).
+ *     * Mechatronics mouse.
+ *
+ *     Compatibility looks quite good.
+ *
+ * Issues:
+ *     * floppy disk timings are not emulated (general issue)
+ *
+ * TODO:
+ *     * support for other peripherals and DSRs as documentation permits
+ *     * implement the EVPC palette chip
+ *     * finish 99/4p support: ROM6, HSGPL (implemented, but not fully debugged)
+ *     * save minimemory contents
+ */
 
 #include <math.h>
 #include "driver.h"
@@ -111,14 +111,10 @@ static void ti99_4p_mapper_init(void);
 static void ti99_myarcxram_init(void);
 static void ti99_evpc_init(void);
 
-/*
-	pointer to extended RAM area
-*/
+/* pointer to extended RAM area */
 static UINT16 *xRAM_ptr;
 
-/*
-	Configuration
-*/
+/* Configuration */
 /* model of ti99 in emulation */
 static enum
 {
@@ -234,7 +230,7 @@ enum
 	max_handsets = 4
 };
 
-/* mechatronics  */
+/* mechatronics */
 static int mecmouse_sel;
 static int mecmouse_read_y;
 static int mecmouse_x, mecmouse_y;
@@ -245,81 +241,81 @@ static int KeyCol;
 static int AlphaLockLine;
 
 /*
-	GROM support.
-
-In short:
-
-	TI99/4x hardware supports GROMs.  GROMs are slow ROM devices, which are
-	interfaced via a 8-bit data bus, and include an internal address pointer
-	which is incremented after each read.  This implies that accesses are
-	faster when reading consecutive bytes, although the address pointer can be
-	read and written at any time.
-
-	They are generally used to store programs in GPL (Graphic Programming
-	Language: a proprietary, interpreted language - the interpreter takes most
-	of a TI99/4(a) CPU ROMs).  They can used to store large pieces of data,
-	too.
-
-	Both TI-99/4 and TI-99/4a include three GROMs, with some start-up code,
-	system routines and TI-Basic.  TI99/4 includes an additional Equation
-	Editor.  According to the preliminary schematics found on ftp.whtech.com,
-	TI-99/8 includes the three standard GROMs and 16 GROMs for the UCSD
-	p-system.  TI99/2 does not include GROMs at all, and was not designed to
-	support any, although it should be relatively easy to create an expansion
-	card with the GPL interpreter and a /4a cartridge port.
-
-The simple way:
-
-	Each GROM is logically 8kb long.
-
-	Communication with GROM is done with 4 memory-mapped locations.  You can read or write
-	a 16-bit address pointer, and read data from GROMs.  One register allows to write data, too,
-	which would support some GRAMs, but AFAIK TI never built such GRAMs (although docs from TI
-	do refer to this possibility).
-
-	Since address are 16-bit long, you can have up to 8 GROMs.  So, a cartridge may
-	include up to 5 GROMs.  (Actually, there is a way more GROMs can be used - see below...)
-
-	The address pointer is incremented after each GROM operation, but it will always remain
-	within the bounds of the currently selected GROM (e.g. after 0x3fff comes 0x2000).
-
-Some details:
-
-	Original TI-built GROM are 6kb long, but take 8kb in address space.  The extra 2kb can be
-	read, and follow the following formula:
-		GROM[0x1800+offset] = GROM[0x0800+offset] | GROM[0x1000+offset];
-	(sounds like address decoding is incomplete - we are lucky we don't burn any silicon when
-	doing so...)
-
-	Needless to say, some hackers simulated 8kb GRAMs and GROMs with normal RAM/PROM chips and
-	glue logic.
-
-GPL ports:
-
-	When accessing the GROMs registers, 8 address bits (cpu_addr & 0x03FC) may
-	be used as a port number, which permits the use of up to 256 independant
-	GROM ports, with 64kb of address space in each.  TI99/4(a) ROMs can take
-	advantage of the first 16 ports: it will look for GPL programs in every
-	GROM of the 16 first ports.  Additionally, while the other 240 ports cannot
-	contain standard GROMs with GPL code, they may still contain custom GROMs
-	with data.
-
-	Note, however, that the TI99/4(a) console does not decode the page number, so console GROMs
-	occupy the first 24kb of EVERY port, and cartridge GROMs occupy the next 40kb of EVERY port
-	(with the exception of one demonstration from TI that implements several distinct ports).
-	(Note that the TI99/8 console does have the required decoder.)  Fortunately, GROM drivers
-	have a relatively high impedance, and therefore extension cards can use TTL drivers to impose
-	another value on the data bus with no risk of burning the console GROMs.  This hack permits
-	the addition of additionnal GROMs in other ports, with the only side effect that whenever
-	the address pointer in port N is altered, the address pointer of console GROMs in port 0
-	is altered, too.  Overriding the system GROMs with custom code is possible, too (some hackers
-	have done so), but I would not recommended it, as connecting such a device to a TI99/8 might
-	burn some drivers.
-
-	The p-code card (-> UCSD Pascal system) contains 8 GROMs, all in port 16.  This port is not
-	in the range recognized by the TI ROMs (0-15), and therefore it is used by the p-code DSR ROMs
-	as custom data.  Additionally, some hackers used the extra ports to implement "GRAM" devices.
-*/
+ *     GROM support.
+ *
+ * In short:
+ *
+ *     TI99/4x hardware supports GROMs.  GROMs are slow ROM devices, which are
+ *     interfaced via a 8-bit data bus, and include an internal address pointer
+ *     which is incremented after each read.  This implies that accesses are
+ *     faster when reading consecutive bytes, although the address pointer can be
+ *     read and written at any time.
+ *
+ *     They are generally used to store programs in GPL (Graphic Programming
+ *     Language: a proprietary, interpreted language - the interpreter takes most
+ *     of a TI99/4(a) CPU ROMs).  They can used to store large pieces of data,
+ *     too.
+ *
+ *     Both TI-99/4 and TI-99/4a include three GROMs, with some start-up code,
+ *     system routines and TI-Basic.  TI99/4 includes an additional Equation
+ *     Editor.  According to the preliminary schematics found on ftp.whtech.com,
+ *     TI-99/8 includes the three standard GROMs and 16 GROMs for the UCSD
+ *     p-system.  TI99/2 does not include GROMs at all, and was not designed to
+ *     support any, although it should be relatively easy to create an expansion
+ *     card with the GPL interpreter and a /4a cartridge port.
+ *
+ * The simple way:
+ *
+ *     Each GROM is logically 8kb long.
+ *
+ *     Communication with GROM is done with 4 memory-mapped locations.  You can read or write
+ *     a 16-bit address pointer, and read data from GROMs.  One register allows to write data, too,
+ *     which would support some GRAMs, but AFAIK TI never built such GRAMs (although docs from TI
+ *     do refer to this possibility).
+ *
+ *     Since address are 16-bit long, you can have up to 8 GROMs.  So, a cartridge may
+ *     include up to 5 GROMs.  (Actually, there is a way more GROMs can be used - see below...)
+ *
+ *     The address pointer is incremented after each GROM operation, but it will always remain
+ *     within the bounds of the currently selected GROM (e.g. after 0x3fff comes 0x2000).
+ *
+ * Some details:
+ *
+ *     Original TI-built GROM are 6kb long, but take 8kb in address space.  The extra 2kb can be
+ *     read, and follow the following formula:
+ *         GROM[0x1800+offset] = GROM[0x0800+offset] | GROM[0x1000+offset];
+ *     (sounds like address decoding is incomplete - we are lucky we don't burn any silicon when
+ *     doing so...)
+ *
+ *     Needless to say, some hackers simulated 8kb GRAMs and GROMs with normal RAM/PROM chips and
+ *     glue logic.
+ *
+ * GPL ports:
+ *
+ *     When accessing the GROMs registers, 8 address bits (cpu_addr & 0x03FC) may
+ *     be used as a port number, which permits the use of up to 256 independant
+ *     GROM ports, with 64kb of address space in each.  TI99/4(a) ROMs can take
+ *     advantage of the first 16 ports: it will look for GPL programs in every
+ *     GROM of the 16 first ports.  Additionally, while the other 240 ports cannot
+ *     contain standard GROMs with GPL code, they may still contain custom GROMs
+ *     with data.
+ *
+ *     Note, however, that the TI99/4(a) console does not decode the page number, so console GROMs
+ *     occupy the first 24kb of EVERY port, and cartridge GROMs occupy the next 40kb of EVERY port
+ *     (with the exception of one demonstration from TI that implements several distinct ports).
+ *     (Note that the TI99/8 console does have the required decoder.)  Fortunately, GROM drivers
+ *     have a relatively high impedance, and therefore extension cards can use TTL drivers to impose
+ *     another value on the data bus with no risk of burning the console GROMs.  This hack permits
+ *     the addition of additionnal GROMs in other ports, with the only side effect that whenever
+ *     the address pointer in port N is altered, the address pointer of console GROMs in port 0
+ *     is altered, too.  Overriding the system GROMs with custom code is possible, too (some hackers
+ *     have done so), but I would not recommended it, as connecting such a device to a TI99/8 might
+ *     burn some drivers.
+ *
+ *     The p-code card (-> UCSD Pascal system) contains 8 GROMs, all in port 16.  This port is not
+ *     in the range recognized by the TI ROMs (0-15), and therefore it is used by the p-code DSR ROMs
+ *     as custom data.  Additionally, some hackers used the extra ports to implement "GRAM" devices.
+ */
 /* GROM_port_t: descriptor for a port of 8 GROMs */
 typedef struct GROM_port_t
 {
@@ -329,22 +325,24 @@ typedef struct GROM_port_t
 	unsigned int addr;
 	/* GROM data buffer */
 	UINT8 buf;
-	/* internal flip-flops that are set after the first access to the GROM
-	address so that next access is mapped to the LSB, and cleared after each
-	data access */
+	/*
+	 * internal flip-flops that are set after the first access to the GROM
+	 * address so that next access is mapped to the LSB, and cleared after each
+	 * data access
+	 */
 	char raddr_LSB, waddr_LSB;
 } GROM_port_t;
 
 /* descriptor for console GROMs */
 GROM_port_t console_GROMs;
 
-/* true if hsgpl is enabled (i.e. has_hsgpl is true and hsgpl cru bit crdena is
-set) */
+/*
+ * true if hsgpl is enabled (i.e. has_hsgpl is true and hsgpl cru bit crdena is
+ * set)
+ */
 static char hsgpl_crdena;
 
-/*
-	Cartridge support
-*/
+/* Cartridge support */
 /* pointer on two 8kb cartridge pages */
 static UINT16 *cartridge_pages[2] = {NULL, NULL};
 static UINT8 *cartridge_pages_8[2] = {NULL, NULL};
@@ -392,12 +390,10 @@ static UINT8 *sRAM_ptr_8;
 
 
 
-/*===========================================================================*/
-/*
-	General purpose code:
-	initialization, cart loading, etc.
-*/
-
+/**
+ * General purpose code:
+ * initialization, cart loading, etc.
+ */
 void init_ti99_4(void)
 {
 	int i, j;
@@ -475,29 +471,33 @@ DEVICE_INIT( ti99_cart )
 	return INIT_PASS;
 }
 
-/*
-	Load ROM.  All files are in raw binary format.
-	1st ROM: GROM (up to 40kb)
-	2nd ROM: CPU ROM (8kb)
-	3rd ROM: CPU ROM, 2nd page (8kb)
-
-	We don't need to support 99/4p, as it has no cartridge port.
-*/
+/**
+ * Load ROM.  All files are in raw binary format.
+ * 1st ROM: GROM (up to 40kb)
+ * 2nd ROM: CPU ROM (8kb)
+ * 3rd ROM: CPU ROM, 2nd page (8kb)
+ *
+ * We don't need to support 99/4p, as it has no cartridge port.
+ */
 DEVICE_LOAD( ti99_cart )
 {
 	/* Trick - we identify file types according to their extension */
-	/* Note that if we do not recognize the extension, we revert to the slot location <-> type
-	scheme.  I do this because the extension concept is quite unfamiliar to mac people
-	(I am dead serious). */
+	/*
+	 * Note that if we do not recognize the extension, we revert to the slot location <-> type
+	 * scheme.  I do this because the extension concept is quite unfamiliar to mac people
+	 * (I am dead serious).
+	 */
 	/* Original idea by Norberto Bensa */
 	const char *name = image_filename(image);
 	const char *ch, *ch2;
 	int id = image_index_in_device(image);
 	slot_type_t type = (slot_type_t) id;
 
-	/* There is a circuitry in TI99/4(a) that resets the console when a
-	cartridge is inserted or removed.  We emulate this instead of resetting the
-	emulator (which is the default in MESS). */
+	/*
+	 * There is a circuitry in TI99/4(a) that resets the console when a
+	 * cartridge is inserted or removed.  We emulate this instead of resetting the
+	 * emulator (which is the default in MESS).
+	 */
 
 	ch = strrchr(name, '.');
 	ch2 = (ch-1 >= name) ? ch-1 : "";
@@ -521,12 +521,12 @@ DEVICE_LOAD( ti99_cart )
 		}
 		else if ((! mame_stricmp(ch2, "m.bin")) || (! mame_stricmp(ch, ".mrom")) || (! mame_stricmp(ch, ".m")))
 		{
-			/* rom minimemory  */
+			/* rom minimemory */
 			type = SLOT_MINIMEM;
 		}
 		else if ((! mame_stricmp(ch2, "b.bin")) || (! mame_stricmp(ch, ".brom")) || (! mame_stricmp(ch, ".b")))
 		{
-			/* rom MBX  */
+			/* rom MBX */
 			type = SLOT_MBX;
 		}
 	}
@@ -582,9 +582,11 @@ DEVICE_UNLOAD( ti99_cart )
 {
 	int id = image_index_in_device(image);
 
-	/* There is a circuitry in TI99/4(a) that resets the console when a
-	cartridge is inserted or removed.  We emulate this instead of resetting the
-	emulator (which is the default in MESS). */
+	/*
+	 * There is a circuitry in TI99/4(a) that resets the console when a
+	 * cartridge is inserted or removed.  We emulate this instead of resetting the
+	 * emulator (which is the default in MESS).
+	 */
 
 	switch (slot_type[id])
 	{
@@ -641,9 +643,9 @@ DEVICE_UNLOAD( ti99_hd )
 	smc92x4_hd_unload(image, id);
 }
 
-/*
-	ti99_init_machine(); called before ti99_load_rom...
-*/
+/**
+ * ti99_init_machine(); called before ti99_load_rom...
+ */
 MACHINE_RESET( ti99 )
 {
 	console_GROMs.addr = 0;
@@ -841,18 +843,18 @@ void machine_stop_ti99(void)
 }
 
 
-/*
-	video initialization.
-*/
+/**
+ * Video initialization.
+ */
 int video_start_ti99_4ev(void)
 {
 	return v9938_init(MODEL_V9938, 0x20000, tms9901_set_int2);	/* v38 with 128 kb of video RAM */
 }
 
-/*
-	VBL interrupt  (mmm...  actually, it happens when the beam enters the lower
-	border, so it is not a genuine VBI, but who cares ?)
-*/
+/**
+ * VBL interrupt  (mmm...  actually, it happens when the beam enters the lower
+ * border, so it is not a genuine VBI, but who cares ?)
+ */
 void ti99_vblank_interrupt(void)
 {
 	TMS9928A_interrupt();
@@ -876,28 +878,27 @@ void ti99_4ev_hblank_interrupt(void)
 	}
 }
 
-/*
-	Backdoor function that is called by hsgpl, so that the machine code knows
-	whether hsgpl or console GROMs are active
-*/
+/**
+ * Backdoor function that is called by hsgpl, so that the machine code knows
+ * whether hsgpl or console GROMs are active
+ */
 void set_hsgpl_crdena(int data)
 {
 	hsgpl_crdena = (data != 0);
 }
 
-/*===========================================================================*/
 /*
-	Memory handlers.
+ * Memory handlers.
+ *
+ * TODO:
+ * * save minimem RAM when quitting
+ * * actually implement GRAM support and GPL port support
+ */
 
-	TODO:
-	* save minimem RAM when quitting
-	* actually implement GRAM support and GPL port support
-*/
-
-/*
-	Same as MRA16_NOP, but with an additionnal delay caused by the 16->8 bit
-	bus multiplexer.
-*/
+/**
+ * Same as MRA16_NOP, but with an additionnal delay caused by the 16->8 bit
+ * bus multiplexer.
+ */
 READ16_HANDLER ( ti99_nop_8_r )
 {
 	activecpu_adjust_icount(-4);
@@ -910,19 +911,19 @@ WRITE16_HANDLER ( ti99_nop_8_w )
 	activecpu_adjust_icount(-4);
 }
 
-/*
-	TI-99 cartridge port: attached to the 8-bit bus.
-	
-	Cartridges are usually made of ROM, through a few cartridges include some
-	RAM as well.  Bank switching is common: I know three banking schemes,
-	namely TI, MBX and Supercart.  The TI scheme writes a dummy value in
-	cartridge space, and the write address gives the bank number.  The MBX
-	scheme has a cartridge bank register at 0x6fff.  I think the Supercart
-	scheme has a cartridge bank register in CRU space, but I don't what the
-	register address is, and it is therefore not emulated.
-
-	HSGPL maps here, too, in order to emulate cartridge ROM/RAM.
-*/
+/**
+ * TI-99 cartridge port: attached to the 8-bit bus.
+ *
+ * Cartridges are usually made of ROM, through a few cartridges include some
+ * RAM as well.  Bank switching is common: I know three banking schemes,
+ * namely TI, MBX and Supercart.  The TI scheme writes a dummy value in
+ * cartridge space, and the write address gives the bank number.  The MBX
+ * scheme has a cartridge bank register at 0x6fff.  I think the Supercart
+ * scheme has a cartridge bank register in CRU space, but I don't what the
+ * register address is, and it is therefore not emulated.
+ *
+ * HSGPL maps here, too, in order to emulate cartridge ROM/RAM.
+ */
 READ16_HANDLER ( ti99_cart_r )
 {
 	activecpu_adjust_icount(-4);
@@ -961,9 +962,9 @@ WRITE16_HANDLER ( ti99_cart_w )
 		current_page_ptr = cartridge_pages[offset & 1];
 }
 
-/*
-	99/4p cartridge space: mapped either to internal ROM6 or to HSGPL.
-*/
+/**
+ * 99/4p cartridge space: mapped either to internal ROM6 or to HSGPL.
+ */
 READ16_HANDLER ( ti99_4p_cart_r )
 {
 	if (ti99_4p_internal_rom6_enable)
@@ -993,39 +994,38 @@ WRITE16_HANDLER ( ti99_4p_cart_w )
 		ti99_hsgpl_rom6_w(offset, data, mem_mask);
 }
 
-/*---------------------------------------------------------------------------*/
 /*
-	memory-mapped register handlers.
+ *     memory-mapped register handlers.
+ *
+ * Theory:
+ *
+ *     These are registers to communicate with several peripherals.
+ *     These registers are all 8-bit-wide, and are located at even adresses between
+ *     0x8400 and 0x9FFE.
+ *     The registers are identified by (addr & 1C00), and, for VDP and GPL access,
+ *     by (addr & 2).  These registers are either read-only or write-only.  (Or,
+ *     more accurately, (addr & 4000) disables register read, whereas
+ *     !(addr & 4000) disables register write.)
+ *
+ *     Memory mapped registers list:
+ *     - write sound chip. (8400-87FE)
+ *     - read VDP memory. (8800-8BFC), (addr&2) == 0
+ *     - read VDP status. (8802-8BFE), (addr&2) == 2
+ *     - write VDP memory. (8C00-8FFC), (addr&2) == 0
+ *     - write VDP address and VDP register. (8C02-8FFE), (addr&2) == 2
+ *     - read speech synthesis chip. (9000-93FE)
+ *     - write speech synthesis chip. (9400-97FE)
+ *     - read GPL memory. (9800-9BFC), (addr&2) == 0 (1)
+ *     - read GPL adress. (9802-9BFE), (addr&2) == 2 (1)
+ *     - write GPL memory. (9C00-9FFC), (addr&2) == 0 (1)
+ *     - write GPL adress. (9C02-9FFE), (addr&2) == 2 (1)
+ *
+ * (1) on some hardware, (addr & 0x3FC) provides a GPL page number.
+ */
 
-Theory:
-
-	These are registers to communicate with several peripherals.
-	These registers are all 8-bit-wide, and are located at even adresses between
-	0x8400 and 0x9FFE.
-	The registers are identified by (addr & 1C00), and, for VDP and GPL access,
-	by (addr & 2).  These registers are either read-only or write-only.  (Or,
-	more accurately, (addr & 4000) disables register read, whereas
-	!(addr & 4000) disables register write.)
-
-	Memory mapped registers list:
-	- write sound chip. (8400-87FE)
-	- read VDP memory. (8800-8BFC), (addr&2) == 0
-	- read VDP status. (8802-8BFE), (addr&2) == 2
-	- write VDP memory. (8C00-8FFC), (addr&2) == 0
-	- write VDP address and VDP register. (8C02-8FFE), (addr&2) == 2
-	- read speech synthesis chip. (9000-93FE)
-	- write speech synthesis chip. (9400-97FE)
-	- read GPL memory. (9800-9BFC), (addr&2) == 0 (1)
-	- read GPL adress. (9802-9BFE), (addr&2) == 2 (1)
-	- write GPL memory. (9C00-9FFC), (addr&2) == 0 (1)
-	- write GPL adress. (9C02-9FFE), (addr&2) == 2 (1)
-
-(1) on some hardware, (addr & 0x3FC) provides a GPL page number.
-*/
-
-/*
-	TMS9919 sound chip write
-*/
+/**
+ * TMS9919 sound chip write
+ */
 WRITE16_HANDLER ( ti99_wsnd_w )
 {
 	activecpu_adjust_icount(-4);
@@ -1033,9 +1033,9 @@ WRITE16_HANDLER ( ti99_wsnd_w )
 	SN76496_0_w(offset, (data >> 8) & 0xff);
 }
 
-/*
-	TMS9918(A)/9928(A)/9929(A) VDP read
-*/
+/**
+ * TMS9918(A)/9928(A)/9929(A) VDP read
+ */
 READ16_HANDLER ( ti99_rvdp_r )
 {
 	activecpu_adjust_icount(-4);
@@ -1050,9 +1050,9 @@ READ16_HANDLER ( ti99_rvdp_r )
 	}
 }
 
-/*
-	TMS9918(A)/9928(A)/9929(A) vdp write
-*/
+/**
+ * TMS9918(A)/9928(A)/9929(A) vdp write
+ */
 WRITE16_HANDLER ( ti99_wvdp_w )
 {
 	activecpu_adjust_icount(-4);
@@ -1067,9 +1067,9 @@ WRITE16_HANDLER ( ti99_wvdp_w )
 	}
 }
 
-/*
-	V38 VDP read
-*/
+/**
+ * V38 VDP read
+ */
 READ16_HANDLER ( ti99_rv38_r )
 {
 	activecpu_adjust_icount(-4);
@@ -1084,9 +1084,9 @@ READ16_HANDLER ( ti99_rv38_r )
 	}
 }
 
-/*
-	V38 vdp write
-*/
+/**
+ * V38 vdp write
+ */
 WRITE16_HANDLER ( ti99_wv38_w )
 {
 	activecpu_adjust_icount(-4);
@@ -1112,9 +1112,9 @@ WRITE16_HANDLER ( ti99_wv38_w )
 	}
 }
 
-/*
-	TMS0285 speech chip read
-*/
+/**
+ * TMS0285 speech chip read
+ */
 static READ16_HANDLER ( ti99_rspeech_r )
 {
 	activecpu_adjust_icount(-(18+3));		/* this is just a minimum, it can be more */
@@ -1123,18 +1123,20 @@ static READ16_HANDLER ( ti99_rspeech_r )
 }
 
 
-/*
-	TMS0285 speech chip write
-*/
+/**
+ * TMS0285 speech chip write
+ */
 static WRITE16_HANDLER ( ti99_wspeech_w )
 {
 	activecpu_adjust_icount(-(54+3));		/* this is just an approx. minimum, it can be much more */
 
 #if 1
-	/* the stupid design of the tms5220 core means that ready is cleared when
-	there are 15 bytes in FIFO.  It should be 16.  Of course, if it were the
-	case, we would need to store the value on the bus, which would be more
-	complex. */
+	/*
+	 * the stupid design of the tms5220 core means that ready is cleared when
+	 * there are 15 bytes in FIFO.  It should be 16.  Of course, if it were the
+	 * case, we would need to store the value on the bus, which would be more
+	 * complex.
+	 */
 	if (! tms5220_ready_r())
 	{
 		double time_to_ready = tms5220_time_to_ready();
@@ -1150,9 +1152,9 @@ static WRITE16_HANDLER ( ti99_wspeech_w )
 	tms5220_data_w(offset, (data >> 8) & 0xff);
 }
 
-/*
-	GPL read
-*/
+/**
+ * GPL read
+ */
 READ16_HANDLER ( ti99_rgpl_r )
 {
 	int reply;
@@ -1194,9 +1196,9 @@ READ16_HANDLER ( ti99_rgpl_r )
 	return reply;
 }
 
-/*
-	GPL write
-*/
+/**
+ * GPL write
+ */
 WRITE16_HANDLER ( ti99_wgpl_w )
 {
 	activecpu_adjust_icount(-4/*20+3*/);		/* from 4 to 23? */
@@ -1227,8 +1229,10 @@ WRITE16_HANDLER ( ti99_wgpl_w )
 	else
 	{	/* write GPL data */
 		/* the console GROMs are always affected */
-		/* BTW, console GROMs are never GRAMs, therefore there is no need to
-		actually write anything */
+		/*
+		 * BTW, console GROMs are never GRAMs, therefore there is no need to
+		 * actually write anything
+		 */
 		/* read ahead */
 		console_GROMs.buf = console_GROMs.data_ptr[console_GROMs.addr];
 		console_GROMs.addr = ((console_GROMs.addr + 1) & 0x1FFF) | (console_GROMs.addr & 0xE000);
@@ -1240,9 +1244,9 @@ WRITE16_HANDLER ( ti99_wgpl_w )
 		ti99_hsgpl_gpl_w(offset, data, mem_mask);
 }
 
-/*
-	GPL read
-*/
+/**
+ * GPL read
+ */
 READ16_HANDLER ( ti99_4p_rgpl_r )
 {
 	activecpu_adjust_icount(-4);		/* HSGPL is located on 8-bit bus? */
@@ -1250,14 +1254,14 @@ READ16_HANDLER ( ti99_4p_rgpl_r )
 	return /*hsgpl_crdena ?*/ ti99_hsgpl_gpl_r(offset, mem_mask) /*: 0*/;
 }
 
-/*
-	GPL write
-*/
+/**
+ * GPL write
+ */
 WRITE16_HANDLER ( ti99_4p_wgpl_w )
 {
 	activecpu_adjust_icount(-4);		/* HSGPL is located on 8-bit bus? */
 
-	/*if (hsgpl_crdena)*/
+	/* if (hsgpl_crdena) */
 		ti99_hsgpl_gpl_w(offset, data, mem_mask);
 }
 
@@ -1341,12 +1345,16 @@ WRITE16_HANDLER ( ti99_4p_wgpl_w )
 	offset = (mapper_reg + (offset & 0x0fff)) & 0x00ffffff;
 
 	/* test read protect */
-	/*if (mapper_reg & 0x20000000)
-		;*/
+	/*
+	 * if (mapper_reg & 0x20000000)
+	 *   ;
+	 */
 
 	/* test execute protect */
-	/*if (mapper_reg & 0x40000000)
-		;*/
+	/*
+	 * if (mapper_reg & 0x40000000)
+	 *   ;
+	 */
 
 	if (offset < 0x010000)
 		/* Read RAM */
@@ -1478,10 +1486,12 @@ WRITE8_HANDLER ( ti99_8_w )
 				{
 					activecpu_adjust_icount(-48*4);		/* this is just an approx. minimum, it can be much more */
 
-					/* the stupid design of the tms5220 core means that ready is cleared when
-					there are 15 bytes in FIFO.  It should be 16.  Of course, if it were the
-					case, we would need to store the value on the bus, which would be more
-					complex. */
+					/*
+					 * the stupid design of the tms5220 core means that ready is cleared when
+					 * there are 15 bytes in FIFO.  It should be 16.  Of course, if it were the
+					 * case, we would need to store the value on the bus, which would be more
+					 * complex.
+					 */
 					if (! tms5220_ready_r())
 					{
 						double time_to_ready = tms5220_time_to_ready();
@@ -1516,8 +1526,10 @@ WRITE8_HANDLER ( ti99_8_w )
 	offset = (mapper_reg + (offset & 0x0fff)) & 0x00ffffff;
 
 	/* test write protect */
-	/*if (mapper_reg & 0x80000000)
-		;*/
+	/*
+	 * if (mapper_reg & 0x80000000)
+	 *   ;
+	 */
 
 	if (offset < 0x010000)
 	{	/* Write RAM */
@@ -1577,44 +1589,43 @@ WRITE8_HANDLER ( ti99_8_w )
 		logerror("unmapped write page=%d offs=%d\n", (int) page, (int) offset);
 }
 
-/*===========================================================================*/
 /*
-	Handset support (TI99/4 only)
+ * Handset support (TI99/4 only)
+ *
+ * The ti99/4 was intended to support some so-called "IR remote handsets".
+ * This feature was canceled at the last minute (reportedly ten minutes before
+ * the introductory press conference in June 1979), but the first thousands of
+ * 99/4 units had the required port, and the support code was seemingly not
+ * deleted from ROMs until the introduction of the ti99/4a in 1981.  You could
+ * connect up to 4 20-key keypads, and up to 4 joysticks with a maximum
+ * resolution of 15 levels on each axis.
+ *
+ * The keyboard DSR was able to couple two 20-key keypads together to emulate
+ * a full 40-key keyboard.  Keyboard modes 0, 1 and 2 would select either the
+ * console keyboard with its two wired remote controllers (i.e. joysticks), or
+ * remote handsets 1 and 2 with their associated IR remote controllers (i.e.
+ * joysticks), according to which was currently active.
+ */
 
-	The ti99/4 was intended to support some so-called "IR remote handsets".
-	This feature was canceled at the last minute (reportedly ten minutes before
-	the introductory press conference in June 1979), but the first thousands of
-	99/4 units had the required port, and the support code was seemingly not
-	deleted from ROMs until the introduction of the ti99/4a in 1981.  You could
-	connect up to 4 20-key keypads, and up to 4 joysticks with a maximum
-	resolution of 15 levels on each axis.
-
-	The keyboard DSR was able to couple two 20-key keypads together to emulate
-	a full 40-key keyboard.  Keyboard modes 0, 1 and 2 would select either the
-	console keyboard with its two wired remote controllers (i.e. joysticks), or
-	remote handsets 1 and 2 with their associated IR remote controllers (i.e.
-	joysticks), according to which was currently active.
-*/
-
-/*
-	ti99_handset_poll_bus()
-
-	Poll the current state of the 4-bit data bus that goes from the I/R
-	receiver to the tms9901.
-*/
+/**
+ * ti99_handset_poll_bus()
+ *
+ * Poll the current state of the 4-bit data bus that goes from the I/R
+ * receiver to the tms9901.
+ */
 static int ti99_handset_poll_bus(void)
 {
 	return (has_handset) ? (handset_buf & 0xf) : 0;
 }
 
-/*
-	ti99_handset_ack_callback()
-
-	Handle data acknowledge sent by the ti-99/4 handset ISR (through tms9901
-	line P0).  This function is called by a delayed timer 30us after the state
-	of P0 is changed, because, in one occasion, the ISR asserts the line before
-	it reads the data, so we need to delay the acknowledge process.
-*/
+/**
+ * ti99_handset_ack_callback()
+ *
+ * Handle data acknowledge sent by the ti-99/4 handset ISR (through tms9901
+ * line P0).  This function is called by a delayed timer 30us after the state
+ * of P0 is changed, because, in one occasion, the ISR asserts the line before
+ * it reads the data, so we need to delay the acknowledge process.
+ */
 static void ti99_handset_ack_callback(int dummy)
 {
 	handset_clock = ! handset_clock;
@@ -1624,11 +1635,13 @@ static void ti99_handset_ack_callback(int dummy)
 
 	if (handset_buflen == 1)
 	{
-		/* Unless I am missing something, the third and last nybble of the
-		message is not acknowledged by the DSR in any way, and the first nybble
-		of next message is not requested for either, so we need to decide on
-		our own when we can post a new event.  Currently, we wait for 1000us
-		after the DSR acknowledges the second nybble. */
+		/*
+		 * Unless I am missing something, the third and last nybble of the
+		 * message is not acknowledged by the DSR in any way, and the first nybble
+		 * of next message is not requested for either, so we need to decide on
+		 * our own when we can post a new event.  Currently, we wait for 1000us
+		 * after the DSR acknowledges the second nybble.
+		 */
 		timer_set(TIME_IN_USEC(1000), 0, ti99_handset_ack_callback);
 	}
 
@@ -1637,11 +1650,11 @@ static void ti99_handset_ack_callback(int dummy)
 		ti99_handset_task();
 }
 
-/*
-	ti99_handset_set_ack()
-
-	Handler for tms9901 P0 pin (handset data acknowledge)
-*/
+/**
+ * ti99_handset_set_ack()
+ *
+ * Handler for tms9901 P0 pin (handset data acknowledge)
+ */
 static void ti99_handset_set_ack(int offset, int data)
 {
 	if (has_handset && handset_buflen && (data != handset_ack))
@@ -1653,15 +1666,15 @@ static void ti99_handset_set_ack(int offset, int data)
 	}
 }
 
-/*
-	ti99_handset_post_message()
-
-	Post a 12-bit message: trigger an interrupt on the tms9901, and store the
-	message in the I/R receiver buffer so that the handset ISR will read this
-	message.
-
-	message: 12-bit message to post (only the 12 LSBits are meaningful)
-*/
+/**
+ * ti99_handset_post_message()
+ *
+ * Post a 12-bit message: trigger an interrupt on the tms9901, and store the
+ * message in the I/R receiver buffer so that the handset ISR will read this
+ * message.
+ *
+ * message: 12-bit message to post (only the 12 LSBits are meaningful)
+ */
 static void ti99_handset_post_message(int message)
 {
 	/* post message and assert interrupt */
@@ -1671,15 +1684,15 @@ static void ti99_handset_post_message(int message)
 	tms9901_set_single_int(0, 12, 1);
 }
 
-/*
-	ti99_handset_poll_keyboard()
-
-	Poll the current state of one given handset keypad.
-
-	num: number of the keypad to poll (0-3)
-
-	Returns TRUE if the handset state has changed and a message was posted.
-*/
+/**
+ * ti99_handset_poll_keyboard()
+ *
+ * Poll the current state of one given handset keypad.
+ *
+ * num: number of the keypad to poll (0-3)
+ *
+ * Returns TRUE if the handset state has changed and a message was posted.
+ */
 static int ti99_handset_poll_keyboard(int num)
 {
 	static UINT8 previous_key[max_handsets];
@@ -1693,8 +1706,10 @@ static int ti99_handset_poll_keyboard(int num)
 	key_buf = ( readinputport(input_port_IR_keypads+num)
 					| (readinputport(input_port_IR_keypads+num+1) << 16) ) >> (4*num);
 
-	/* If a key was previously pressed, this key was not shift, and this key is
-	still down, then don't change the current key press. */
+	/*
+	 * If a key was previously pressed, this key was not shift, and this key is
+	 * still down, then don't change the current key press.
+	 */
 	if (previous_key[num] && (previous_key[num] != 0x24)
 			&& (key_buf & (1 << (previous_key[num] & 0x1f))))
 	{
@@ -1704,8 +1719,10 @@ static int ti99_handset_poll_keyboard(int num)
 			return FALSE;
 		else
 		{
-			/* the shift modifier state has changed: we need to update the
-			keyboard state */
+			/*
+			 * the shift modifier state has changed: we need to update the
+			 * keyboard state
+			 */
 			if (key_buf & 0x0008)
 			{	/* shift has been pressed down */
 				previous_key[num] = current_key = previous_key[num] | 0x20;
@@ -1732,9 +1749,11 @@ static int ti99_handset_poll_keyboard(int num)
 				current_key |= 0x20;	/* set shift flag */
 
 			if (current_key != 0x24)
-				/* If this is the shift key, any other key we may find will
-				have higher priority; otherwise, we may exit the loop and keep
-				the key we have just found. */
+				/*
+				 * If this is the shift key, any other key we may find will
+				 * have higher priority; otherwise, we may exit the loop and keep
+				 * the key we have just found.
+				 */
 				break;
 		}
 	}
@@ -1752,15 +1771,15 @@ static int ti99_handset_poll_keyboard(int num)
 	return FALSE;
 }
 
-/*
-	ti99_handset_poll_joystick()
-
-	Poll the current state of one given handset joystick.
-
-	num: number of the joystick to poll (0-3)
-
-	Returns TRUE if the handset state has changed and a message was posted.
-*/
+/**
+ * ti99_handset_poll_joystick()
+ *
+ * Poll the current state of one given handset joystick.
+ *
+ * num: number of the joystick to poll (0-3)
+ *
+ * Returns TRUE if the handset state has changed and a message was posted.
+ */
 static int ti99_handset_poll_joystick(int num)
 {
 	static UINT8 previous_joy[max_handsets];
@@ -1785,8 +1804,10 @@ static int ti99_handset_poll_joystick(int num)
 		message = 0;
 
 		/* set sign */
-		/* note that we set the sign if the joystick position is 0 to work
-		around a bug in the ti99/4 ROMs */
+		/*
+		 * note that we set the sign if the joystick position is 0 to work
+		 * around a bug in the ti99/4 ROMs
+		 */
 		if (current_joy_x <= 0)
 		{
 			message |= 0x040;
@@ -1824,11 +1845,11 @@ static int ti99_handset_poll_joystick(int num)
 	return FALSE;
 }
 
-/*
-	ti99_handset_task()
-
-	Manage handsets, posting an event if the state of any handset has changed.
-*/
+/**
+ * ti99_handset_task()
+ *
+ * Manage handsets, posting an event if the state of any handset has changed.
+ */
 static void ti99_handset_task(void)
 {
 	int i;
@@ -1855,8 +1876,6 @@ static void ti99_handset_task(void)
 	}
 }
 
-
-/*===========================================================================*/
 
 static void mecmouse_select(int sel)
 {
@@ -1929,79 +1948,80 @@ static void mecmouse_poll(void)
 }
 
 
-/*===========================================================================*/
 /*
-	TI99/4x-specific tms9901 I/O handlers
-
-	See mess/machine/tms9901.c for generic tms9901 CRU handlers.
-
-	BTW, although TMS9900 is generally big-endian, it is little endian as far as CRU is
-	concerned. (i.e. bit 0 is the least significant)
-
-KNOWN PROBLEMS:
-	* a read or write to bits 16-31 causes TMS9901 to quit timer mode.  The problem is:
-	  on a TI99/4A, any memory access causes a dummy CRU read.  Therefore, TMS9901 can quit
-	  timer mode even though the program did not explicitely ask... and THIS is impossible
-	  to emulate efficiently (we would have to check every memory operation).
-*/
+ *     TI99/4x-specific tms9901 I/O handlers
+ *
+ *     See mess/machine/tms9901.c for generic tms9901 CRU handlers.
+ *
+ *     BTW, although TMS9900 is generally big-endian, it is little endian as far as CRU is
+ *     concerned. (i.e. bit 0 is the least significant)
+ *
+ * KNOWN PROBLEMS:
+ *     * a read or write to bits 16-31 causes TMS9901 to quit timer mode.  The problem is:
+ *       on a TI99/4A, any memory access causes a dummy CRU read.  Therefore, TMS9901 can quit
+ *       timer mode even though the program did not explicitely ask... and THIS is impossible
+ *       to emulate efficiently (we would have to check every memory operation).
+ */
 /*
-	TMS9901 interrupt handling on a TI99/4(a).
+ *     TMS9901 interrupt handling on a TI99/4(a).
+ *
+ *     TI99/4(a) uses the following interrupts:
+ *     INT1: external interrupt (used by RS232 controller, for instance)
+ *     INT2: VDP interrupt
+ *     TMS9901 timer interrupt (overrides INT3)
+ *     INT12: handset interrupt (only on a TI-99/4 with the handset prototypes)
+ *
+ *     Three (occasionally four) interrupts are used by the system (INT1, INT2,
+ *     timer, and INT12 on a TI-99/4 with remote handset prototypes), out of 15/16
+ *     possible interrupts.  Keyboard pins can be used as interrupt pins, too, but
+ *     this is not emulated (it's a trick, anyway, and I don't know any program
+ *     which uses it).
+ *
+ *     When an interrupt line is set (and the corresponding bit in the interrupt mask is set),
+ *     a level 1 interrupt is requested from the TMS9900.  This interrupt request lasts as long as
+ *     the interrupt pin and the revelant bit in the interrupt mask are set.
+ *
+ *     TIMER interrupts are kind of an exception, since they are not associated with an external
+ *     interrupt pin, and I guess it takes a write to the 9901 CRU bit 3 ("SBO 3") to clear
+ *     the pending interrupt (or am I wrong once again ?).
+ *
+ * nota:
+ *     All interrupt routines notify (by software) the TMS9901 of interrupt
+ *     recognition (with a "SBO n").  However, unless I am missing something, this
+ *     has absolutely no consequence on the TMS9901 (except for the TIMER
+ *     interrupt routine), and interrupt routines would work fine without this
+ *     SBO instruction.  This is quite weird.  Maybe the interrupt recognition
+ *     notification is needed on TMS9985, or any other weird variant of TMS9900
+ *     (how about the TI-99 development system connected to a TI990/10?).
+ */
 
-	TI99/4(a) uses the following interrupts:
-	INT1: external interrupt (used by RS232 controller, for instance)
-	INT2: VDP interrupt
-	TMS9901 timer interrupt (overrides INT3)
-	INT12: handset interrupt (only on a TI-99/4 with the handset prototypes)
-
-	Three (occasionally four) interrupts are used by the system (INT1, INT2,
-	timer, and INT12 on a TI-99/4 with remote handset prototypes), out of 15/16
-	possible interrupts.  Keyboard pins can be used as interrupt pins, too, but
-	this is not emulated (it's a trick, anyway, and I don't know any program
-	which uses it).
-
-	When an interrupt line is set (and the corresponding bit in the interrupt mask is set),
-	a level 1 interrupt is requested from the TMS9900.  This interrupt request lasts as long as
-	the interrupt pin and the revelant bit in the interrupt mask are set.
-
-	TIMER interrupts are kind of an exception, since they are not associated with an external
-	interrupt pin, and I guess it takes a write to the 9901 CRU bit 3 ("SBO 3") to clear
-	the pending interrupt (or am I wrong once again ?).
-
-nota:
-	All interrupt routines notify (by software) the TMS9901 of interrupt
-	recognition (with a "SBO n").  However, unless I am missing something, this
-	has absolutely no consequence on the TMS9901 (except for the TIMER
-	interrupt routine), and interrupt routines would work fine without this
-	SBO instruction.  This is quite weird.  Maybe the interrupt recognition
-	notification is needed on TMS9985, or any other weird variant of TMS9900
-	(how about the TI-99 development system connected to a TI990/10?).
-*/
-
-/*
-	set the state of int1 (called by the peb core)
-*/
+/**
+ * Set the state of int1 (called by the peb core)
+ */
 static void tms9901_set_int1(int state)
 {
 	tms9901_set_single_int(0, 1, state);
 }
 
-/*
-	set the state of int2 (called by the tms9928 core)
-*/
+/**
+ * Set the state of int2 (called by the tms9928 core)
+ */
 void tms9901_set_int2(int state)
 {
 	tms9901_set_single_int(0, 2, state);
 }
 
-/*
-	Called by the 9901 core whenever the state of INTREQ and IC0-3 changes
-*/
+/**
+ * Called by the 9901 core whenever the state of INTREQ and IC0-3 changes
+ */
 static void tms9901_interrupt_callback(int intreq, int ic)
 {
 	if (intreq)
 	{
-		/* On TI99, TMS9900 IC0-3 lines are not connected to TMS9901,
-		 * but hard-wired to force level 1 interrupts */
+		/*
+		 * On TI99, TMS9900 IC0-3 lines are not connected to TMS9901,
+		 * but hard-wired to force level 1 interrupts
+		 */
 		cpunum_set_input_line_and_vector(0, 0, ASSERT_LINE, 1);	/* interrupt it, baby */
 	}
 	else
@@ -2010,14 +2030,14 @@ static void tms9901_interrupt_callback(int intreq, int ic)
 	}
 }
 
-/*
-	Read pins INT3*-INT7* of TI99's 9901.
-
-	signification:
-	 (bit 1: INT1 status)
-	 (bit 2: INT2 status)
-	 bit 3-7: keyboard status bits 0 to 4
-*/
+/**
+ * Read pins INT3*-INT7* of TI99's 9901.
+ *
+ * signification:
+ *  (bit 1: INT1 status)
+ *  (bit 2: INT2 status)
+ *  bit 3-7: keyboard status bits 0 to 4
+ */
 static int ti99_R9901_0(int offset)
 {
 	int answer;
@@ -2050,15 +2070,15 @@ static int ti99_R9901_0(int offset)
 	return answer;
 }
 
-/*
-	Read pins INT8*-INT15* of TI99's 9901.
-
-	signification:
-	 bit 0-2: keyboard status bits 5 to 7
-	 bit 3: tape input mirror
-	 (bit 4: IR remote handset interrupt)
-	 bit 5-7: weird, not emulated
-*/
+/**
+ * Read pins INT8*-INT15* of TI99's 9901.
+ *
+ * signification:
+ *  bit 0-2: keyboard status bits 5 to 7
+ *  bit 3: tape input mirror
+ *  (bit 4: IR remote handset interrupt)
+ *  bit 5-7: weird, not emulated
+ */
 static int ti99_R9901_1(int offset)
 {
 	int answer;
@@ -2070,28 +2090,30 @@ static int ti99_R9901_1(int offset)
 		answer = ((readinputport(input_port_keyboard + (KeyCol >> 1)) >> ((KeyCol & 1) * 8)) >> 5) & 0x07;
 
 	/* we don't take CS2 into account, as CS2 is a write-only unit */
-	/*if (cassette_input(image_from_devtype_and_index(IO_CASSETTE, 0)) > 0)
-		answer |= 8;*/
+	/*
+	 * if (cassette_input(image_from_devtype_and_index(IO_CASSETTE, 0)) > 0)
+	 *   answer |= 8;
+	 */
 
 	return answer;
 }
 
-/*
-	Read pins P0-P7 of TI99's 9901.
-
-	 bit 1: handset data clock pin
-*/
+/**
+ * Read pins P0-P7 of TI99's 9901.
+ *
+ *  bit 1: handset data clock pin
+ */
 static int ti99_R9901_2(int offset)
 {
 	return (has_handset && handset_clock) ? 2 : 0;
 }
 
-/*
-	Read pins P8-P15 of TI99's 9901.
-
-	 bit 26: IR handset interrupt
-	 bit 27: tape input
-*/
+/**
+ * Read pins P8-P15 of TI99's 9901.
+ *
+ *  bit 26: IR handset interrupt
+ *  bit 27: tape input
+ */
 static int ti99_R9901_3(int offset)
 {
 	int answer;
@@ -2109,9 +2131,9 @@ static int ti99_R9901_3(int offset)
 }
 
 
-/*
-	WRITE key column select (P2-P4)
-*/
+/**
+ * WRITE key column select (P2-P4)
+ */
 static void ti99_KeyC(int offset, int data)
 {
 	if (data)
@@ -2123,25 +2145,25 @@ static void ti99_KeyC(int offset, int data)
 		mecmouse_select(KeyCol == ((ti99_model == model_99_4) ? 6 : 7));
 }
 
-/*
-	WRITE alpha lock line - TI99/4a only (P5)
-*/
+/**
+ * WRITE alpha lock line - TI99/4a only (P5)
+ */
 static void ti99_AlphaW(int offset, int data)
 {
 	if ((ti99_model == model_99_4a) || (ti99_model == model_99_4p))
 		AlphaLockLine = data;
 }
 
-/*
-	Read pins INT3*-INT7* of TI99's 9901.
-
-	signification:
-	 (bit 1: INT1 status)
-	 (bit 2: INT2 status)
-	 bits 3-4: unused?
-	 bit 5: ???
-	 bit 6-7: keyboard status bits 0 through 1
-*/
+/**
+ * Read pins INT3*-INT7* of TI99's 9901.
+ *
+ * signification:
+ *  (bit 1: INT1 status)
+ *  (bit 2: INT2 status)
+ *  bits 3-4: unused?
+ *  bit 5: ???
+ *  bit 6-7: keyboard status bits 0 through 1
+ */
 static int ti99_8_R9901_0(int offset)
 {
 	int answer;
@@ -2163,15 +2185,15 @@ static int ti99_8_R9901_0(int offset)
 	return answer;
 }
 
-/*
-	Read pins INT8*-INT15* of TI99's 9901.
-
-	signification:
-	 bit 0-2: keyboard status bits 2 to 4
-	 bit 3: tape input mirror
-	 (bit 4: IR remote handset interrupt)
-	 bit 5-7: weird, not emulated
-*/
+/**
+ * Read pins INT8*-INT15* of TI99's 9901.
+ *
+ * signification:
+ *  bit 0-2: keyboard status bits 2 to 4
+ *  bit 3: tape input mirror
+ *  (bit 4: IR remote handset interrupt)
+ *  bit 5-7: weird, not emulated
+ */
 static int ti99_8_R9901_1(int offset)
 {
 	int answer;
@@ -2191,15 +2213,17 @@ static int ti99_8_R9901_1(int offset)
 		answer = (readinputport(input_port_keyboard + KeyCol) >> 2) & 0x07;
 
 	/* we don't take CS2 into account, as CS2 is a write-only unit */
-	/*if (cassette_input(image_from_devtype_and_index(IO_CASSETTE, 0)) > 0)
-		answer |= 8;*/
+	/*
+	 * if (cassette_input(image_from_devtype_and_index(IO_CASSETTE, 0)) > 0)
+	 *   answer |= 8;
+	 */
 
 	return answer;
 }
 
-/*
-	WRITE key column select (P0-P3)
-*/
+/**
+ * WRITE key column select (P0-P3)
+ */
 static void ti99_8_KeyC(int offset, int data)
 {
 	if (data)
@@ -2221,32 +2245,32 @@ static void ti99_8_PTGEN(int offset, int data)
 	/* ... */
 }
 
-/*
-	command CS1/CS2 tape unit motor (P6-P7)
-*/
+/**
+ * Command CS1/CS2 tape unit motor (P6-P7)
+ */
 static void ti99_CS_motor(int offset, int data)
 {
 	mess_image *img = image_from_devtype_and_index(IO_CASSETTE, offset-6);
 	cassette_change_state(img, data ? CASSETTE_MOTOR_ENABLED : CASSETTE_MOTOR_DISABLED, CASSETTE_MASK_MOTOR);
 }
 
-/*
-	audio gate (P8)
-
-	Set to 1 before using tape: this enables the mixing of tape input sound
-	with computer sound.
-
-	We do not really need to emulate this as the tape recorder generates sound
-	on its own.
-*/
+/**
+ * Audio gate (P8)
+ *
+ * Set to 1 before using tape: this enables the mixing of tape input sound
+ * with computer sound.
+ *
+ * We do not really need to emulate this as the tape recorder generates sound
+ * on its own.
+ */
 static void ti99_audio_gate(int offset, int data)
 {
 }
 
-/*
-	tape output (P9)
-	I think polarity is correct, but don't take my word for it.
-*/
+/**
+ * Tape output (P9)
+ * I think polarity is correct, but don't take my word for it.
+ */
 static void ti99_CS_output(int offset, int data)
 {
 	cassette_output(image_from_devtype_and_index(IO_CASSETTE, 0), data ? +1 : -1);
@@ -2256,12 +2280,11 @@ static void ti99_CS_output(int offset, int data)
 
 
 
-/*===========================================================================*/
 /*
-	TI 99/8 internal DSR support.
-
-	Includes a few specific signals, and an extra ROM.
-*/
+ * TI 99/8 internal DSR support.
+ *
+ * Includes a few specific signals, and an extra ROM.
+ */
 
 /* prototypes */
 static void ti99_8_internal_dsr_cru_w(int offset, int data);
@@ -2280,7 +2303,9 @@ static const ti99_peb_card_handlers_t ti99_8_internal_dsr_handlers =
 static UINT8 *ti99_8_internal_DSR;
 
 
-/* set up handlers, and set initial state */
+/**
+ * Set up handlers, and set initial state
+ */
 static void ti99_8_internal_dsr_init(void)
 {
 	ti99_8_internal_DSR = memory_region(REGION_CPU1) + offset_rom0_8 + 0x4000;
@@ -2288,9 +2313,11 @@ static void ti99_8_internal_dsr_init(void)
 	ti99_peb_set_card_handlers(0x2700, & ti99_8_internal_dsr_handlers);
 }
 
-/* write CRU bit:
-	bit0: enable/disable internal DSR ROM,
-	bit1: hard reset */
+/**
+ * Write CRU bit:
+ *  bit0: enable/disable internal DSR ROM,
+ *  bit1: hard reset
+ */
 static void ti99_8_internal_dsr_cru_w(int offset, int data)
 {
 	switch (offset)
@@ -2301,7 +2328,9 @@ static void ti99_8_internal_dsr_cru_w(int offset, int data)
 	}
 }
 
-/* read internal DSR ROM */
+/**
+ * Read internal DSR ROM
+ */
 static  READ8_HANDLER(ti99_8_internal_dsr_r)
 {
 	return ti99_8_internal_DSR[offset];
@@ -2309,12 +2338,11 @@ static  READ8_HANDLER(ti99_8_internal_dsr_r)
 
 
 
-/*===========================================================================*/
 /*
-	SNUG SGCPU (a.k.a. 99/4p) internal DSR support.
-
-	Includes a few specific signals, and an extra ROM.
-*/
+ * SNUG SGCPU (a.k.a. 99/4p) internal DSR support.
+ *
+ * Includes a few specific signals, and an extra ROM.
+ */
 
 /* prototypes */
 static void ti99_4p_internal_dsr_cru_w(int offset, int data);
@@ -2333,7 +2361,9 @@ static const ti99_peb_16bit_card_handlers_t ti99_4p_internal_dsr_handlers =
 static UINT16 *ti99_4p_internal_DSR;
 
 
-/* set up handlers, and set initial state */
+/**
+ * Set up handlers, and set initial state
+ */
 static void ti99_4p_internal_dsr_init(void)
 {
 	ti99_4p_internal_DSR = (UINT16 *) (memory_region(REGION_CPU1) + offset_rom4_4p);
@@ -2346,11 +2376,13 @@ static void ti99_4p_internal_dsr_init(void)
 	ti99_4p_peb_set_senilb(0);
 }
 
-/* write CRU bit:
-	bit0: enable/disable internal DSR ROM,
-	bit1: enable/disable internal cartridge ROM
-	bit2: set/clear senila
-	bit3: set/clear senilb*/
+/**
+ * Write CRU bit:
+ *  bit0: enable/disable internal DSR ROM,
+ *  bit1: enable/disable internal cartridge ROM
+ *  bit2: set/clear senila
+ *  bit3: set/clear senilb
+ */
 static void ti99_4p_internal_dsr_cru_w(int offset, int data)
 {
 	switch (offset)
@@ -2375,7 +2407,9 @@ static void ti99_4p_internal_dsr_cru_w(int offset, int data)
 	}
 }
 
-/* read internal DSR ROM */
+/**
+ * Read internal DSR ROM
+ */
 static READ16_HANDLER(ti99_4p_internal_dsr_r)
 {
 	return ti99_4p_internal_DSR[offset];
@@ -2383,13 +2417,12 @@ static READ16_HANDLER(ti99_4p_internal_dsr_r)
 
 
 
-/*===========================================================================*/
 /*
-	TI memory extension support.
-
-	Simple 8-bit DRAM: 32kb in two chunks of 8kb and 24kb repectively.
-	Since the RAM is on the 8-bit bus, there is an additionnal delay.
-*/
+ * TI memory extension support.
+ *
+ * Simple 8-bit DRAM: 32kb in two chunks of 8kb and 24kb repectively.
+ * Since the RAM is on the 8-bit bus, there is an additionnal delay.
+ */
 
 static READ16_HANDLER ( ti99_TIxramlow_r );
 static WRITE16_HANDLER ( ti99_TIxramlow_w );
@@ -2404,7 +2437,9 @@ static void ti99_TIxram_init(void)
 	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0xa000, 0xffff, 0, 0, ti99_TIxramhigh_w);
 }
 
-/* low 8 kb: 0x2000-0x3fff */
+/**
+ * Low 8 kb: 0x2000-0x3fff
+ */
 static READ16_HANDLER ( ti99_TIxramlow_r )
 {
 	activecpu_adjust_icount(-4);
@@ -2419,7 +2454,9 @@ static WRITE16_HANDLER ( ti99_TIxramlow_w )
 	COMBINE_DATA(xRAM_ptr + offset);
 }
 
-/* high 24 kb: 0xa000-0xffff */
+/**
+ * High 24 kb: 0xa000-0xffff
+ */
 static READ16_HANDLER ( ti99_TIxramhigh_r )
 {
 	activecpu_adjust_icount(-4);
@@ -2435,13 +2472,12 @@ static WRITE16_HANDLER ( ti99_TIxramhigh_w )
 }
 
 
-/*===========================================================================*/
 /*
-	Super AMS memory extension support.
-
-	Up to 1Mb of SRAM.  Straightforward mapper, works with 4kb chunks.  The mapper was designed
-	to be extendable with other RAM areas.
-*/
+ * Super AMS memory extension support.
+ *
+ * Up to 1Mb of SRAM.  Straightforward mapper, works with 4kb chunks.  The mapper was designed
+ * to be extendable with other RAM areas.
+ */
 
 /* prototypes */
 static void sAMS_cru_w(int offset, int data);
@@ -2467,7 +2503,9 @@ static int sAMS_mapper_on;
 static int sAMSlookup[16];
 
 
-/* set up super AMS handlers, and set initial state */
+/**
+ * Set up super AMS handlers, and set initial state
+ */
 static void ti99_sAMSxram_init(void)
 {
 	int i;
@@ -2486,28 +2524,36 @@ static void ti99_sAMSxram_init(void)
 		sAMSlookup[i] = i << 11;
 }
 
-/* write CRU bit:
-	bit0: enable/disable mapper registers in DSR space,
-	bit1: enable/disable address mapping */
+/**
+ * Write CRU bit:
+ *  bit0: enable/disable mapper registers in DSR space,
+ *  bit1: enable/disable address mapping
+ */
 static void sAMS_cru_w(int offset, int data)
 {
 	if (offset == 1)
 		sAMS_mapper_on = data;
 }
 
-/* read a mapper register */
+/**
+ * Read a mapper register
+ */
 static  READ8_HANDLER(sAMS_mapper_r)
 {
 	return (sAMSlookup[(offset >> 1) & 0xf] >> 11);
 }
 
-/* write a mapper register */
+/**
+ * Write a mapper register
+ */
 static WRITE8_HANDLER(sAMS_mapper_w)
 {
 	sAMSlookup[(offset >> 1) & 0xf] = ((int) data) << 11;
 }
 
-/* low 8 kb: 0x2000-0x3fff */
+/**
+ * Low 8 kb: 0x2000-0x3fff
+ */
 static READ16_HANDLER ( ti99_sAMSxramlow_r )
 {
 	activecpu_adjust_icount(-4);
@@ -2528,7 +2574,9 @@ static WRITE16_HANDLER ( ti99_sAMSxramlow_w )
 		COMBINE_DATA(xRAM_ptr + offset+0x1000);
 }
 
-/* high 24 kb: 0xa000-0xffff */
+/**
+ * High 24 kb: 0xa000-0xffff
+ */
 static READ16_HANDLER ( ti99_sAMSxramhigh_r )
 {
 	activecpu_adjust_icount(-4);
@@ -2550,13 +2598,12 @@ static WRITE16_HANDLER ( ti99_sAMSxramhigh_w )
 }
 
 
-/*===========================================================================*/
 /*
-	SNUG SGCPU (a.k.a. 99/4p) Super AMS clone support.
-	Compatible with Super AMS, but uses a 16-bit bus.
-
-	Up to 1Mb of SRAM.  Straightforward mapper, works with 4kb chunks.
-*/
+ * SNUG SGCPU (a.k.a. 99/4p) Super AMS clone support.
+ * Compatible with Super AMS, but uses a 16-bit bus.
+ *
+ * Up to 1Mb of SRAM.  Straightforward mapper, works with 4kb chunks.
+ */
 
 /* prototypes */
 static void ti99_4p_mapper_cru_w(int offset, int data);
@@ -2577,7 +2624,9 @@ static int ti99_4p_mapper_on;
 static int ti99_4p_mapper_lookup[16];
 
 
-/* set up handlers, and set initial state */
+/**
+ * Set up handlers, and set initial state
+ */
 static void ti99_4p_mapper_init(void)
 {
 	int i;
@@ -2612,9 +2661,11 @@ static void ti99_4p_mapper_init(void)
 	}
 }
 
-/* write CRU bit:
-	bit0: enable/disable mapper registers in DSR space,
-	bit1: enable/disable address mapping */
+/**
+ * Write CRU bit:
+ *  bit0: enable/disable mapper registers in DSR space,
+ *  bit1: enable/disable address mapping
+ */
 static void ti99_4p_mapper_cru_w(int offset, int data)
 {
 	int i;
@@ -2650,13 +2701,17 @@ static void ti99_4p_mapper_cru_w(int offset, int data)
 
 }
 
-/* read a mapper register */
+/**
+ * Read a mapper register
+ */
 static READ16_HANDLER(ti99_4p_mapper_r)
 {
 	return (ti99_4p_mapper_lookup[offset & 0xf] >> 3);
 }
 
-/* write a mapper register */
+/**
+ * Write a mapper register
+ */
 static WRITE16_HANDLER(ti99_4p_mapper_w)
 {
 	int page = offset & 0xf;
@@ -2686,12 +2741,11 @@ static WRITE16_HANDLER(ti99_4p_mapper_w)
 }
 
 
-/*===========================================================================*/
 /*
-	myarc-ish memory extension support (foundation, and myarc clones).
-
-	Up to 512kb of RAM.  Straightforward mapper, works with 32kb chunks.
-*/
+ * myarc-ish memory extension support (foundation, and myarc clones).
+ *
+ * Up to 512kb of RAM.  Straightforward mapper, works with 32kb chunks.
+ */
 
 static int myarc_cru_r(int offset);
 static void myarc_cru_w(int offset, int data);
@@ -2715,7 +2769,9 @@ static int myarc_cur_page_offset;
 static int myarc_page_offset_mask;
 
 
-/* set up myarc handlers, and set initial state */
+/**
+ * Set up myarc handlers, and set initial state
+ */
 static void ti99_myarcxram_init(void)
 {
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x2000, 0x3fff, 0, 0, ti99_myarcxramlow_r);
@@ -2755,8 +2811,10 @@ static void ti99_myarcxram_init(void)
 	myarc_cur_page_offset = 0;
 }
 
-/* read CRU bit:
-	bit 1-2 (128kb) or 1-4 (512kb): read current map offset */
+/**
+ * Read CRU bit:
+ *  bit 1-2 (128kb) or 1-4 (512kb): read current map offset
+ */
 static int myarc_cru_r(int offset)
 {
 	/*if (offset == 0)*/	/* right??? */
@@ -2765,8 +2823,10 @@ static int myarc_cru_r(int offset)
 	}
 }
 
-/* write CRU bit:
-	bit 1-2 (128kb) or 1-4 (512kb): write map offset */
+/**
+ * Write CRU bit:
+ *  bit 1-2 (128kb) or 1-4 (512kb): write map offset
+ */
 static void myarc_cru_w(int offset, int data)
 {
 	offset &= 0x7;	/* right??? */
@@ -2783,7 +2843,9 @@ static void myarc_cru_w(int offset, int data)
 	}
 }
 
-/* low 8 kb: 0x2000-0x3fff */
+/**
+ * Low 8 kb: 0x2000-0x3fff
+ */
 static READ16_HANDLER ( ti99_myarcxramlow_r )
 {
 	activecpu_adjust_icount(-4);
@@ -2798,7 +2860,9 @@ static WRITE16_HANDLER ( ti99_myarcxramlow_w )
 	COMBINE_DATA(xRAM_ptr + myarc_cur_page_offset + offset);
 }
 
-/* high 24 kb: 0xa000-0xffff */
+/**
+ * High 24 kb: 0xa000-0xffff
+ */
 static READ16_HANDLER ( ti99_myarcxramhigh_r )
 {
 	activecpu_adjust_icount(-4);
@@ -2814,10 +2878,7 @@ static WRITE16_HANDLER ( ti99_myarcxramhigh_w )
 }
 
 
-/*===========================================================================*/
-/*
-	SNUG's EVPC emulation
-*/
+/* SNUG's EVPC emulation */
 
 /* prototypes */
 static int evpc_cru_r(int offset);
@@ -2829,7 +2890,7 @@ static WRITE8_HANDLER(evpc_mem_w);
 static UINT8 *ti99_evpc_DSR;
 
 /* pointer to the evpc novram area */
-/*static UINT8 *ti99_evpc_novram;*/
+/* static UINT8 *ti99_evpc_novram; */
 
 static int RAMEN;
 
@@ -2844,9 +2905,9 @@ static const ti99_peb_card_handlers_t evpc_handlers =
 };
 
 
-/*
-	Reset evpc card, set up handlers
-*/
+/**
+ * Reset evpc card, set up handlers
+ */
 static void ti99_evpc_init(void)
 {
 	ti99_evpc_DSR = memory_region(region_dsr) + offset_evpc_dsr;
@@ -2857,17 +2918,17 @@ static void ti99_evpc_init(void)
 	ti99_peb_set_card_handlers(0x1400, & evpc_handlers);
 }
 
-/*
-	Read evpc CRU interface
-*/
+/**
+ * Read evpc CRU interface
+ */
 static int evpc_cru_r(int offset)
 {
 	return 0;	/* dip-switch value */
 }
 
-/*
-	Write evpc CRU interface
-*/
+/**
+ * Write evpc CRU interface
+ */
 static void evpc_cru_w(int offset, int data)
 {
 	switch (offset)
@@ -2918,12 +2979,12 @@ static struct
 	bool read;
 	int state;
 	struct { UINT8 red, green, blue; } color[0x100];
-	//int dirty;
+	/* int dirty; */
 } evpc_palette;
 
-/*
-	read a byte in evpc DSR space
-*/
+/**
+ * Read a byte in evpc DSR space
+ */
 static  READ8_HANDLER(evpc_mem_r)
 {
 	UINT8 reply = 0;
@@ -3000,9 +3061,9 @@ static  READ8_HANDLER(evpc_mem_r)
 	return reply;
 }
 
-/*
-	write a byte in evpc DSR space
-*/
+/**
+ * Write a byte in evpc DSR space
+ */
 static WRITE8_HANDLER(evpc_mem_w)
 {
 	if ((offset >= 0x1f00) && (offset < 0x1ff0) && RAMEN)

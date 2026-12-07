@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Philip Bennett
-/* QDSP QS1000 wavetable synthesis. */
+/*
+ * QDSP QS1000 wavetable synthesis.
+ */
 
 #include "driver.h"
 #include "streams.h"

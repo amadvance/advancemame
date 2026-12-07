@@ -1,47 +1,43 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, David Haywood, Jesus Ramos, Andrea Mazzoleni
-/***************************************************************************
-
-    sh3jit.c
-
-    Optional recompiler for the SH-3 (SH7709S), built on the bundled sljit
-    (src/lib/sljit/sljit_mame.h; included by sh3.c).
-
-    It gives the same results as the interpreter, cycle for cycle: the
-    machine state after a timeslice is the same with it or without it.
-
-    - Straight runs of instructions become native code, up to an
-      unconditional branch (with its delay slot) or an instruction the
-      interpreter has to run on its own (RTE, TRAPA, SLEEP, a branch whose
-      delay slot is not allowed there). Conditional branches leave the
-      block, or jump inside it when their target is there.
-    - Before every instruction but the first, the block leaves when the
-      timeslice is used up, as the interpreter's loop does. The cycles are
-      taken in the interpreter's order around everything that reads them
-      (the bus timing, the memory handlers).
-    - ALU, shifts, compares, moves of the control registers and branches
-      are native code. Loads and stores compute their address natively
-      and call the interpreter's accessors (RB/RW/RL/WB/WW/WL: memory
-      handlers and the cache and bus timing). The other instructions call
-      the interpreter for that instruction (execute_one).
-    - After an instruction that called the interpreter, the block leaves
-      when an interrupt became pending (and takes it as the interpreter
-      does) or when a write touched translated code.
-
-    Blocks run in the fast memory regions (code ROM, work RAM), with no
-    interrupt pending and the CPU awake. Writes over translated code in
-    RAM (CPU stores, DMA) flush the translation cache before the next
-    block, and so does a state load.
-
-***************************************************************************/
+/*
+ * Optional recompiler for the SH-3 (SH7709S), built on the bundled sljit
+ * (src/lib/sljit/sljit_mame.h; included by sh3.c).
+ *
+ * It gives the same results as the interpreter, cycle for cycle: the
+ * machine state after a timeslice is the same with it or without it.
+ *
+ * - Straight runs of instructions become native code, up to an
+ *   unconditional branch (with its delay slot) or an instruction the
+ *   interpreter has to run on its own (RTE, TRAPA, SLEEP, a branch whose
+ *   delay slot is not allowed there). Conditional branches leave the
+ *   block, or jump inside it when their target is there.
+ * - Before every instruction but the first, the block leaves when the
+ *   timeslice is used up, as the interpreter's loop does. The cycles are
+ *   taken in the interpreter's order around everything that reads them
+ *   (the bus timing, the memory handlers).
+ * - ALU, shifts, compares, moves of the control registers and branches
+ *   are native code. Loads and stores compute their address natively
+ *   and call the interpreter's accessors (RB/RW/RL/WB/WW/WL: memory
+ *   handlers and the cache and bus timing). The other instructions call
+ *   the interpreter for that instruction (execute_one).
+ * - After an instruction that called the interpreter, the block leaves
+ *   when an interrupt became pending (and takes it as the interpreter
+ *   does) or when a write touched translated code.
+ *
+ * Blocks run in the fast memory regions (code ROM, work RAM), with no
+ * interrupt pending and the CPU awake. Writes over translated code in
+ * RAM (CPU stores, DMA) flush the translation cache before the next
+ * block, and so does a state load.
+ */
 
 /*
-    Differences from MAME:
-
-    Not in MAME, which runs the SH-3 in the SH-4 core with its UML recompiler
-    (src/devices/cpu/sh). This recompiler is built on sljit and gives the
-    same results of the interpreter, cycle for cycle.
-*/
+ * Differences from MAME:
+ *
+ * Not in MAME, which runs the SH-3 in the SH-4 core with its UML recompiler
+ * (src/devices/cpu/sh). This recompiler is built on sljit and gives the
+ * same results of the interpreter, cycle for cycle.
+ */
 
 /* the sljit build shared by the recompilers decides where this one runs */
 #include "sljit_mame.h"
@@ -127,9 +123,7 @@ static void jit_init(void)
 }
 
 
-/***************************************************************************
-	decoding: what the block does with each instruction
-***************************************************************************/
+/* decoding: what the block does with each instruction */
 
 enum
 {
@@ -143,7 +137,9 @@ enum
 	JK_BDELAY			/* BRA, BSR, BRAF, BSRF, JMP, JSR, RTS */
 };
 
-/* the class of an instruction, as op0000/op0100/execute_one dispatch it */
+/**
+ * The class of an instruction, as op0000/op0100/execute_one dispatch it
+ */
 static int jit_kind(UINT16 op)
 {
 	switch (op >> 12)
@@ -301,16 +297,20 @@ static int jit_kind(UINT16 op)
 	return JK_NONE;
 }
 
-/* a delay slot the block can run: no branch, nothing the interpreter must run alone */
+/**
+ * A delay slot the block can run: no branch, nothing the interpreter must run alone
+ */
 static int jit_slot_ok(UINT16 slot)
 {
 	int k = jit_kind(slot);
 	return k == JK_NATIVE || k == JK_LOAD || k == JK_STORE || k == JK_HELPER;
 }
 
-/* the cycles an instruction takes besides the loop's one, when they don't
-   depend on the run (execute_one and the instruction functions); the
-   instructions that call the interpreter take theirs there */
+/**
+ * The cycles an instruction takes besides the loop's one, when they don't
+ * depend on the run (execute_one and the instruction functions); the
+ * instructions that call the interpreter take theirs there
+ */
 static int jit_extra_cycles(UINT16 op)
 {
 	if ((op >> 12) == 0 && ((op & 0xff) & 0x0f) == 0x07)
@@ -321,10 +321,6 @@ static int jit_extra_cycles(UINT16 op)
 	return 0;
 }
 
-
-/***************************************************************************
-	code generation
-***************************************************************************/
 
 #define JMEM(off)		SLJIT_MEM1(SLJIT_S0), (sljit_sw)(off)
 #define JR(n)			JMEM(offsetof(SH3, r) + (n) * sizeof(UINT32))
@@ -389,7 +385,9 @@ static struct jit_stub *jit_new_stub(struct jit_ctx *ctx, struct sljit_jump *jum
 	return s;
 }
 
-/* take the pending cycles from the timeslice */
+/**
+ * Take the pending cycles from the timeslice
+ */
 static void jit_sync(struct jit_ctx *ctx)
 {
 	if (ctx->pending)
@@ -399,7 +397,9 @@ static void jit_sync(struct jit_ctx *ctx)
 	}
 }
 
-/* the interpreter's loop test: leave when the timeslice is used up */
+/**
+ * The interpreter's loop test: leave when the timeslice is used up
+ */
 static void jit_time_check(struct jit_ctx *ctx, UINT32 pc, UINT32 ppc, int pc_in_s1)
 {
 	struct jit_stub *s;
@@ -409,7 +409,9 @@ static void jit_time_check(struct jit_ctx *ctx, UINT32 pc, UINT32 ppc, int pc_in
 		s->pc_in_s1 = pc_in_s1;
 }
 
-/* T from a condition of the flags just set */
+/**
+ * T from a condition of the flags just set
+ */
 static void jit_set_t(struct sljit_compiler *C, sljit_s32 cond)
 {
 	sljit_emit_op_flags(C, SLJIT_MOV32, SLJIT_R1, 0, cond);
@@ -417,7 +419,9 @@ static void jit_set_t(struct sljit_compiler *C, sljit_s32 cond)
 	sljit_emit_op2(C, SLJIT_OR32, JSRREG, SLJIT_R2, 0, SLJIT_R1, 0);
 }
 
-/* T = a compare of two operands */
+/**
+ * T = a compare of two operands
+ */
 static void jit_cmp_t(struct sljit_compiler *C, sljit_s32 cond, sljit_s32 a, sljit_sw aw, sljit_s32 b, sljit_sw bw)
 {
 	sljit_s32 setf = (cond == SLJIT_EQUAL) ? SLJIT_SET_Z : SLJIT_SET(cond & ~1);
@@ -426,14 +430,18 @@ static void jit_cmp_t(struct sljit_compiler *C, sljit_s32 cond, sljit_s32 a, slj
 	jit_set_t(C, cond);
 }
 
-/* T = low bit of R1 (0 or 1 already) */
+/**
+ * T = low bit of R1 (0 or 1 already)
+ */
 static void jit_t_from_r1(struct sljit_compiler *C)
 {
 	sljit_emit_op2(C, SLJIT_AND32, SLJIT_R2, 0, JSRREG, SLJIT_IMM, ~SR_T);
 	sljit_emit_op2(C, SLJIT_OR32, JSRREG, SLJIT_R2, 0, SLJIT_R1, 0);
 }
 
-/* the accessors of the interpreter, with the bus timing */
+/**
+ * The accessors of the interpreter, with the bus timing
+ */
 static sljit_u32 SLJIT_FUNC jit_rb(sljit_u32 a)
 {
 	sljit_u32 v = (sljit_u32)(INT32)(INT8)RB(a);
@@ -473,7 +481,9 @@ static void SLJIT_FUNC jit_wl(sljit_u32 a, sljit_u32 d)
 	jit_stop = sh3.test_irq | jit_flush_pending;
 }
 
-/* PC-relative loads: no bus timing */
+/**
+ * PC-relative loads: no bus timing
+ */
 static sljit_u32 SLJIT_FUNC jit_rw_notime(sljit_u32 a)
 {
 	sljit_u32 v = (sljit_u32)(INT32)(INT16)read_word(a);
@@ -488,14 +498,18 @@ static sljit_u32 SLJIT_FUNC jit_rl_notime(sljit_u32 a)
 	return v;
 }
 
-/* the interpreter runs one instruction */
+/**
+ * The interpreter runs one instruction
+ */
 static void SLJIT_FUNC jit_step(sljit_u32 op)
 {
 	execute_one((UINT16)op);
 	jit_stop = sh3.test_irq | jit_flush_pending;
 }
 
-/* the interpreter's interrupt check after an instruction */
+/**
+ * The interpreter's interrupt check after an instruction
+ */
 static sljit_u32 SLJIT_FUNC jit_after(void)
 {
 	if (sh3.test_irq)
@@ -503,7 +517,9 @@ static sljit_u32 SLJIT_FUNC jit_after(void)
 	return sh3.pc;
 }
 
-/* a call to the interpreter: its PC is the one after the instruction */
+/**
+ * A call to the interpreter: its PC is the one after the instruction
+ */
 static void jit_pre_call(struct jit_ctx *ctx, UINT32 addr)
 {
 	jit_sync(ctx);
@@ -534,7 +550,9 @@ static void jit_call_store(struct jit_ctx *ctx, int size)
 	sljit_emit_icall(ctx->C, SLJIT_CALL, SLJIT_ARGS2V(32, 32), SLJIT_IMM, fn);
 }
 
-/* a PC-relative load: straight from fast memory when the literal is there */
+/**
+ * A PC-relative load: straight from fast memory when the literal is there
+ */
 static int jit_literal(struct jit_ctx *ctx, UINT32 addr, UINT32 ea, int size, int n)
 {
 	struct sljit_compiler *C = ctx->C;
@@ -561,7 +579,9 @@ static int jit_literal(struct jit_ctx *ctx, UINT32 addr, UINT32 ea, int size, in
 	return 1;
 }
 
-/* SHAD, SHLD */
+/**
+ * SHAD, SHLD
+ */
 static void jit_dyn_shift(struct sljit_compiler *C, int m, int n, int arith)
 {
 	struct sljit_jump *neg, *zero, *done1, *done2;
@@ -590,7 +610,9 @@ static void jit_dyn_shift(struct sljit_compiler *C, int m, int n, int arith)
 	sljit_set_label(done2, sljit_emit_label(C));
 }
 
-/* a native instruction (JK_NATIVE); returns 1 if it called the interpreter */
+/**
+ * A native instruction (JK_NATIVE); returns 1 if it called the interpreter
+ */
 static int jit_emit_native(struct jit_ctx *ctx, UINT16 op, UINT32 addr)
 {
 	struct sljit_compiler *C = ctx->C;
@@ -794,7 +816,9 @@ static int jit_emit_native(struct jit_ctx *ctx, UINT16 op, UINT32 addr)
 	}
 }
 
-/* a load (JK_LOAD): R0 = the address, the call, the register */
+/**
+ * A load (JK_LOAD): R0 = the address, the call, the register
+ */
 static void jit_emit_load(struct jit_ctx *ctx, UINT16 op, UINT32 addr)
 {
 	struct sljit_compiler *C = ctx->C;
@@ -834,7 +858,9 @@ static void jit_emit_load(struct jit_ctx *ctx, UINT16 op, UINT32 addr)
 		sljit_emit_op2(C, SLJIT_ADD32, JR(m), JR(m), SLJIT_IMM, size);
 }
 
-/* a store (JK_STORE): R0 = the address, R1 = the data */
+/**
+ * A store (JK_STORE): R0 = the address, R1 = the data
+ */
 static void jit_emit_store(struct jit_ctx *ctx, UINT16 op, UINT32 addr)
 {
 	struct sljit_compiler *C = ctx->C;
@@ -887,7 +913,9 @@ static void jit_emit_helper(struct jit_ctx *ctx, UINT16 op, UINT32 addr)
 	sljit_emit_icall(ctx->C, SLJIT_CALL, SLJIT_ARGS1V(32), SLJIT_IMM, SLJIT_FUNC_ADDR(jit_step));
 }
 
-/* one instruction that is not a branch; returns 1 if it called the interpreter */
+/**
+ * One instruction that is not a branch; returns 1 if it called the interpreter
+ */
 static int jit_emit_body(struct jit_ctx *ctx, UINT16 op, UINT32 addr)
 {
 	switch (jit_kind(op))
@@ -912,16 +940,20 @@ static int jit_emit_body(struct jit_ctx *ctx, UINT16 op, UINT32 addr)
 	return 0;
 }
 
-/* after an instruction that called the interpreter: leave on a pending
-   interrupt or a write over translated code (cycles up to before the
-   loop's own one) */
+/**
+ * After an instruction that called the interpreter: leave on a pending
+ * interrupt or a write over translated code (cycles up to before the
+ * loop's own one)
+ */
 static void jit_stop_check(struct jit_ctx *ctx, UINT32 next, UINT32 ppc)
 {
 	jit_new_stub(ctx, sljit_emit_cmp(ctx->C, SLJIT_NOT_EQUAL | SLJIT_32, JSTOP, SLJIT_IMM, 0), STUB_STOP, next, ppc);
 }
 
-/* go to the instruction at 'target' (inside the block when it is an
-   instruction start there), the timeslice checked first */
+/**
+ * Go to the instruction at 'target' (inside the block when it is an
+ * instruction start there), the timeslice checked first
+ */
 static void jit_goto(struct jit_ctx *ctx, UINT32 target, UINT32 ppc)
 {
 	UINT32 t = (target - ctx->pc) / 2;
@@ -945,8 +977,10 @@ static void jit_goto(struct jit_ctx *ctx, UINT32 target, UINT32 ppc)
 	}
 }
 
-/* the delay slot and the jump of a taken delayed branch: the target is a
-   constant, or in S1 */
+/**
+ * The delay slot and the jump of a taken delayed branch: the target is a
+ * constant, or in S1
+ */
 static void jit_emit_delayed(struct jit_ctx *ctx, UINT32 addr, UINT16 slot, UINT32 target, int in_s1)
 {
 	struct sljit_compiler *C = ctx->C;
@@ -978,7 +1012,9 @@ static void jit_emit_delayed(struct jit_ctx *ctx, UINT32 addr, UINT16 slot, UINT
 		jit_goto(ctx, target, saddr);
 }
 
-/* a branch at index k (and its slot); returns the instructions used */
+/**
+ * A branch at index k (and its slot); returns the instructions used
+ */
 static void jit_emit_branch(struct jit_ctx *ctx, UINT16 op, UINT16 slot, UINT32 addr)
 {
 	struct sljit_compiler *C = ctx->C;
@@ -1007,8 +1043,10 @@ static void jit_emit_branch(struct jit_ctx *ctx, UINT16 op, UINT16 slot, UINT32 
 
 	if (kind == JK_BDELAY_COND)
 	{
-		/* BT/S, BF/S: taken runs the slot then jumps; not taken goes on
-		   with the next instruction as a plain one */
+		/*
+		 * BT/S, BF/S: taken runs the slot then jumps; not taken goes on
+		 * with the next instruction as a plain one
+		 */
 		struct sljit_jump *skip;
 		int bt = ((op >> 8) & 15) == 13;
 		target = addr + 4 + (INT32)(INT8)(op & 0xff) * 2;
@@ -1130,8 +1168,10 @@ static void jit_compile(struct jit_block *block, UINT32 pc)
 	if (count == 0)
 		return;
 
-	/* branch targets inside the block: instruction starts that are not the
-	   delay slot of an unconditional branch */
+	/*
+	 * branch targets inside the block: instruction starts that are not the
+	 * delay slot of an unconditional branch
+	 */
 	memset(ctx.target, 0, sizeof(ctx.target));
 	memset(ctx.label, 0, sizeof(ctx.label));
 	ctx.pc = pc;
@@ -1262,7 +1302,9 @@ static void jit_compile(struct jit_block *block, UINT32 pc)
 	}
 }
 
-/* the block at pc, or NULL */
+/**
+ * The block at pc, or NULL
+ */
 static INLINE struct jit_block *jit_lookup(UINT32 pc)
 {
 	struct jit_block *block = jit_cache_find(&jit_blocks, pc);
@@ -1274,7 +1316,9 @@ static INLINE struct jit_block *jit_lookup(UINT32 pc)
 	return block->len ? block : NULL;
 }
 
-/* runs a block at the PC if there is one; returns 0 if the interpreter has to step */
+/**
+ * Runs a block at the PC if there is one; returns 0 if the interpreter has to step
+ */
 static INLINE int jit_run(void)
 {
 	struct jit_block *block;

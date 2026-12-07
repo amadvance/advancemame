@@ -4,7 +4,6 @@
  * STmicroelectronics TIMEKEEPER SRAM
  *
  * Supports: MK48T08, M48T02 & M48T58
- *
  */
 
 #if !defined( TIMEKPR_H )

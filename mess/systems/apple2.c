@@ -1,188 +1,175 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont
-/***************************************************************************
-
-Apple II
-
-This family of computers bank-switches everything up the wazoo.
-
-Remarkable features
--------------------
-
-Apple II (original model)
--------------------------
-
-RAM: 4/8/12/16/20/24/32/36/48 KB (according to the manual)
-
-ROM: 8 KB mapped to $E000-$FFFF
-Empty ROM sockets mapped at $D000-$D7FF (usually occupied by Programmer's
-Aid #1 chip) and $D800-$DFFF (usually empty, but a couple of 3rd party
-chips were produced)
-
-HI-RES Palette has only 4 colors: 0 - black, 1 - green, 2 - purple,
-3 - white
-
-Due to an hardware bug, green/purple artifacts are present in text mode
-too!
-
-No 80 columns
-No Open/Solid Apple keys
-No Up/Down arrows key
-
-Users often connected the SHIFT key to the paddle #2 button (mapped to
-$C063) in order to inform properly written software that characters were
-to be intended upper/lower case
-
-*** TODO: Should MESS emulate this via a dipswitch?
-
-Integer BASIC in ROM, AppleSoft must be loaded from disk or tape
-
-No AutoStart ROM: once the machine was switched on, the user had to manually
-perform the reset cycle pressing, guess what, RESET ;)
-
-Apple II+
----------
-
-RAM: 16/32/48 KB + extra 16 KB at $C000 if using Apple Language Card
-ROM: 12 KB mapped to $D000-$DFFF
-
-HI-RES Palette has four more entries: 4 - black (again), 5 - orange,
-6 - blue, 7 - white (again)
-
-No more artifact bug in text mode
-
-No 80 columns
-No Open/Solid Apple keys
-NO Up/Down arrows keys
-
-Users still did the SHIFT key mod
-
-AppleSoft BASIC in ROM
-
-AutoStart ROM - no more need to press RESET after switching the machine on
-
-Apple IIe
----------
-
-RAM: 64 KB + optional bank of 64 KB (see 80 columns card)
-ROM: 16 KB
-
-80 columns card: this card was available in two versions - one equipped
-with 1 KB of memory to provide the extra RAM for the display, the other
-equipped with full 64 KB of RAM - the 80 columns card is not included
-in the standard configuration and is available as add-on.
-
-Open/Solid Apple keys mapped to buttons 0 and 1 of the paddle #1
-Up/Down arrows keys
-Connector for an optional numeric keypad
-
-Apple begins manifacturing its machines with the SHIFT key mod
-
-Revision A motherboards cannot handle double-hires graphics, Revision B can
-
-*** TODO: Should MESS emulate this via a dipswitch?
-
-Apple IIe (enhanced)
---------------------
-
-The enhancement consists in bugfix of the ROM code, a 65c02 instead of the
-6502 and a change in the character generator ROM which now includes the
-so called "MouseText" characters (thus, no flashing characters in 80
-columns mode)
-
-Double hi-res mode is supported
-
-Apple IIe (Platinum)
---------------------
-
-Identical to IIe enhanced except for:
-
-The numerical keypad is integrated into the main keyboard (although the
-internal connector is still present)
-
-The CLEAR key on the keypad generates the same character of the ESC key,
-but some users did an hardware modification so that it generates CTRL-X
-
-*** TODO: Should MESS emulate this via a dipswitch?
-
-The 64 KB 80 columns card is built in
-
-Due to the SHIFT key mod, if the user press both SHIFT and the paddle
-button where the shift key was connected, a short circuit is caused
-and the power supply is shut down!
-
-Apple IIc
----------
-
-Same as IIe enhanced (Rev B) except for:
-
-There are no slots in hardware. The machine however sees (for compatibility
-reasons):
-
-Two Super Serial Cards in slots 1-2
-80 columns card (64 KB version) in slot 3
-Mouse in slot 4
-Easter Egg in slot 5 (!)
-Disk II in slot 6
-External 5.25 drive in slot 7
-
-MouseText characters
-
-No numerical keypad
-
-Switchables keyboard layouts (the user, via an external switch, can choose
-between two layouts, i.e. US and German, and in the USA QWERTY and Dvorak)
-
-*** TODO: Should MESS emulate this?
-
-Apple IIc (UniDisk 3.5)
------------------------
-
-Identical to IIc except for:
-
-ROM: 32 KB
-
-The disk firmware can handle up to four 3.5 disk drives or three 3.5 drives
-and a 5.25 drive
-
-Preliminary support (but not working and never completed) for AppleTalk
-network in slot 7
-
-Apple IIc (Original Memory Expansion)
--------------------------------------
-
-ROMSET NOT DUMPED
-
-Identical to IIc except for:
-
-Support for Memory Expansion Board (mapped to slot 4)
-This card can provide up to 1 MB of RAM in increments of 256 MB
-The firmware in ROM sees the extra RAM as a RAMdisk
-
-Since the expansion is mapped to slot 4, mouse is now mapped to slot 7
-
-Apple IIc (Revised Memory Expansion)
-------------------------------------
-
-ROMSET NOT DUMPED
-
-Identical to IIc (OME) except for bugfixes
-
-Apple IIc Plus
---------------
-
-Identical to IIc (RME) except for:
-
-The 65c02 works at 4MHz
-
-The machine has an internal "Apple 3.5" drive (which is DIFFERENT from the
-UniDisk 3.5 drive!)
-
-The external drive port supports not only 5.25 drives but also UniDisk and
-Apple 3.5 drives, allowing via daisy-chaining any combination of UniDisk,
-Apple 3.5 and Apple 5.25 drives - up to three devices
-
-***************************************************************************/
+/*
+ * Apple II
+ *
+ * This family of computers bank-switches everything up the wazoo.
+ *
+ * Remarkable features
+ *
+ * Apple II (original model)
+ *
+ * RAM: 4/8/12/16/20/24/32/36/48 KB (according to the manual)
+ *
+ * ROM: 8 KB mapped to $E000-$FFFF
+ * Empty ROM sockets mapped at $D000-$D7FF (usually occupied by Programmer's
+ * Aid #1 chip) and $D800-$DFFF (usually empty, but a couple of 3rd party
+ * chips were produced)
+ *
+ * HI-RES Palette has only 4 colors: 0 - black, 1 - green, 2 - purple,
+ * 3 - white
+ *
+ * Due to an hardware bug, green/purple artifacts are present in text mode
+ * too!
+ *
+ * No 80 columns
+ * No Open/Solid Apple keys
+ * No Up/Down arrows key
+ *
+ * Users often connected the SHIFT key to the paddle #2 button (mapped to
+ * $C063) in order to inform properly written software that characters were
+ * to be intended upper/lower case
+ *
+ * *** TODO: Should MESS emulate this via a dipswitch?
+ *
+ * Integer BASIC in ROM, AppleSoft must be loaded from disk or tape
+ *
+ * No AutoStart ROM: once the machine was switched on, the user had to manually
+ * perform the reset cycle pressing, guess what, RESET ;)
+ *
+ * Apple II+
+ *
+ * RAM: 16/32/48 KB + extra 16 KB at $C000 if using Apple Language Card
+ * ROM: 12 KB mapped to $D000-$DFFF
+ *
+ * HI-RES Palette has four more entries: 4 - black (again), 5 - orange,
+ * 6 - blue, 7 - white (again)
+ *
+ * No more artifact bug in text mode
+ *
+ * No 80 columns
+ * No Open/Solid Apple keys
+ * NO Up/Down arrows keys
+ *
+ * Users still did the SHIFT key mod
+ *
+ * AppleSoft BASIC in ROM
+ *
+ * AutoStart ROM - no more need to press RESET after switching the machine on
+ *
+ * Apple IIe
+ *
+ * RAM: 64 KB + optional bank of 64 KB (see 80 columns card)
+ * ROM: 16 KB
+ *
+ * 80 columns card: this card was available in two versions - one equipped
+ * with 1 KB of memory to provide the extra RAM for the display, the other
+ * equipped with full 64 KB of RAM - the 80 columns card is not included
+ * in the standard configuration and is available as add-on.
+ *
+ * Open/Solid Apple keys mapped to buttons 0 and 1 of the paddle #1
+ * Up/Down arrows keys
+ * Connector for an optional numeric keypad
+ *
+ * Apple begins manifacturing its machines with the SHIFT key mod
+ *
+ * Revision A motherboards cannot handle double-hires graphics, Revision B can
+ *
+ * *** TODO: Should MESS emulate this via a dipswitch?
+ *
+ * Apple IIe (enhanced)
+ *
+ * The enhancement consists in bugfix of the ROM code, a 65c02 instead of the
+ * 6502 and a change in the character generator ROM which now includes the
+ * so called "MouseText" characters (thus, no flashing characters in 80
+ * columns mode)
+ *
+ * Double hi-res mode is supported
+ *
+ * Apple IIe (Platinum)
+ *
+ * Identical to IIe enhanced except for:
+ *
+ * The numerical keypad is integrated into the main keyboard (although the
+ * internal connector is still present)
+ *
+ * The CLEAR key on the keypad generates the same character of the ESC key,
+ * but some users did an hardware modification so that it generates CTRL-X
+ *
+ * *** TODO: Should MESS emulate this via a dipswitch?
+ *
+ * The 64 KB 80 columns card is built in
+ *
+ * Due to the SHIFT key mod, if the user press both SHIFT and the paddle
+ * button where the shift key was connected, a short circuit is caused
+ * and the power supply is shut down!
+ *
+ * Apple IIc
+ *
+ * Same as IIe enhanced (Rev B) except for:
+ *
+ * There are no slots in hardware. The machine however sees (for compatibility
+ * reasons):
+ *
+ * Two Super Serial Cards in slots 1-2
+ * 80 columns card (64 KB version) in slot 3
+ * Mouse in slot 4
+ * Easter Egg in slot 5 (!)
+ * Disk II in slot 6
+ * External 5.25 drive in slot 7
+ *
+ * MouseText characters
+ *
+ * No numerical keypad
+ *
+ * Switchables keyboard layouts (the user, via an external switch, can choose
+ * between two layouts, i.e. US and German, and in the USA QWERTY and Dvorak)
+ *
+ * *** TODO: Should MESS emulate this?
+ *
+ * Apple IIc (UniDisk 3.5)
+ *
+ * Identical to IIc except for:
+ *
+ * ROM: 32 KB
+ *
+ * The disk firmware can handle up to four 3.5 disk drives or three 3.5 drives
+ * and a 5.25 drive
+ *
+ * Preliminary support (but not working and never completed) for AppleTalk
+ * network in slot 7
+ *
+ * Apple IIc (Original Memory Expansion)
+ *
+ * ROMSET NOT DUMPED
+ *
+ * Identical to IIc except for:
+ *
+ * Support for Memory Expansion Board (mapped to slot 4)
+ * This card can provide up to 1 MB of RAM in increments of 256 MB
+ * The firmware in ROM sees the extra RAM as a RAMdisk
+ *
+ * Since the expansion is mapped to slot 4, mouse is now mapped to slot 7
+ *
+ * Apple IIc (Revised Memory Expansion)
+ *
+ * ROMSET NOT DUMPED
+ *
+ * Identical to IIc (OME) except for bugfixes
+ *
+ * Apple IIc Plus
+ *
+ * Identical to IIc (RME) except for:
+ *
+ * The 65c02 works at 4MHz
+ *
+ * The machine has an internal "Apple 3.5" drive (which is DIFFERENT from the
+ * UniDisk 3.5 drive!)
+ *
+ * The external drive port supports not only 5.25 drives but also UniDisk and
+ * Apple 3.5 drives, allowing via daisy-chaining any combination of UniDisk,
+ * Apple 3.5 and Apple 5.25 drives - up to three devices
+ */
 
 #include "driver.h"
 #include "inputx.h"
@@ -197,9 +184,6 @@ Apple 3.5 and Apple 5.25 drives - up to three devices
 static ADDRESS_MAP_START( apple2_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
-
-/**************************************************************************
-***************************************************************************/
 
 #define JOYSTICK_DELTA			80
 #define JOYSTICK_SENSITIVITY	50
@@ -282,7 +266,7 @@ INPUT_PORTS_END
 
 static INPUT_PORTS_START( apple2_gameport )
 	PORT_INCLUDE( apple2_joystick )
-	//PORT_INCLUDE( apple2_paddle )
+	/* PORT_INCLUDE( apple2_paddle ) */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( apple2 )
@@ -505,7 +489,8 @@ INPUT_PORTS_START( apple2ep )
 	PORT_INCLUDE( apple2_gameport )
 INPUT_PORTS_END
 
-/* according to Steve Nickolas (author of Dapple), our original palette would
+/*
+ * according to Steve Nickolas (author of Dapple), our original palette would
  * have been more appropriate for an Apple IIgs.  So we've substituted in the
  * Robert Munafo palette instead, which is more accurate on 8-bit Apples
  */
@@ -624,7 +609,9 @@ static const unsigned short apple2_colortable[] =
 };
 
 
-/* Initialize the palette */
+/**
+ * Initialize the palette
+ */
 PALETTE_INIT( apple2 )
 {
 	palette_set_colors(0, apple2_palette, sizeof(apple2_palette) / 3);
@@ -712,12 +699,6 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START(apple2)
 	ROM_REGION(0x0800,REGION_GFX1,0)
 	ROM_LOAD ( "a2.chr", 0x0000, 0x0800, CRC(64f415c6) SHA1(f9d312f128c9557d9d6ac03bfad6c3ddf83e5659))
@@ -725,8 +706,10 @@ ROM_START(apple2)
 	ROM_REGION(0x4700,REGION_CPU1,0)
 	ROM_LOAD_OPTIONAL ( "progaid1.rom", 0x1000, 0x0800, CRC(4234e88a) SHA1(c9a81d704dc2f0c3416c20f9c4ab71fedda937ed))
 
-/* The area $D800-$DFFF in Apple II is reserved for 3rd party add-ons:
-   Maybe MESS should map this space to a CARTSLOT device?              */
+/*
+ * The area $D800-$DFFF in Apple II is reserved for 3rd party add-ons:
+ * Maybe MESS should map this space to a CARTSLOT device?
+ */
 
 	ROM_LOAD ( "a2.e0", 0x2000, 0x0800, CRC(c0a4ad3b) SHA1(bf32195efcb34b694c893c2d342321ec3a24b98f))
 	ROM_LOAD ( "a2.e8", 0x2800, 0x0800, CRC(a99c2cf6) SHA1(9767d92d04fc65c626223f25564cca31f5248980))
@@ -851,11 +834,11 @@ static void apple2_floppy_getinfo(const device_class *devclass, UINT32 state, un
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_APPLE525_SPINFRACT_DIVIDEND:	info->i = 15; break;
 		case DEVINFO_INT_APPLE525_SPINFRACT_DIVISOR:	info->i = 16; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_NAME+0:						strcpy(info->s = device_temp_str(), "slot6disk1"); break;
 		case DEVINFO_STR_NAME+1:						strcpy(info->s = device_temp_str(), "slot6disk2"); break;
 		case DEVINFO_STR_SHORT_NAME+0:					strcpy(info->s = device_temp_str(), "s6d1"); break;
@@ -884,7 +867,7 @@ SYSTEM_CONFIG_START(apple2)
 	CONFIG_RAM				(48 * 1024)
 	CONFIG_RAM_DEFAULT		(64 * 1024)	/* At the moment the RAM bank $C000-$FFFF is available only if you choose   */
 										/* default configuration: on real machine is present also in configurations */
-										/* with less memory, provided that the language card is installed           */
+										/* with less memory, provided that the language card is installed */
 SYSTEM_CONFIG_END
 
 SYSTEM_CONFIG_START(apple2p)
@@ -894,7 +877,7 @@ SYSTEM_CONFIG_START(apple2p)
 	CONFIG_RAM				(48 * 1024)
 	CONFIG_RAM_DEFAULT		(64 * 1024)	/* At the moment the RAM bank $C000-$FFFF is available only if you choose   */
 										/* default configuration: on real machine is present also in configurations */
-										/* with less memory, provided that the language card is installed           */
+										/* with less memory, provided that the language card is installed */
 SYSTEM_CONFIG_END
 
 SYSTEM_CONFIG_START(apple2e)
@@ -905,7 +888,7 @@ SYSTEM_CONFIG_END
 
 
 
-/*    YEAR  NAME      PARENT    COMPAT		MACHINE   INPUT     INIT CONFIG		COMPANY            FULLNAME */
+/* YEAR  NAME      PARENT    COMPAT		MACHINE   INPUT     INIT CONFIG		COMPANY            FULLNAME */
 COMP( 1977, apple2,   0,        0,			apple2,   apple2,   0,   apple2,	"Apple Computer", "Apple ][" , 0)
 COMP( 1979, apple2p,  apple2,   0,			apple2p,  apple2p,  0,   apple2p,	"Apple Computer", "Apple ][+" , 0)
 COMP( 1982, ace100,   apple2,   0,			apple2,	  apple2e,  0,   apple2,	"Franklin Computer", "Franklin Ace 100" , 0)

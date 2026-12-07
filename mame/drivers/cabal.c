@@ -1,46 +1,43 @@
 // license:BSD-3-Clause
 // copyright-holders:Carlos A. Lozano
-/******************************************************************
-
-Cabal  (c)1998 Tad
-
-driver by Carlos A. Lozano Baides
-
-68000 + Z80
-
-The original uses 2xYM3931 for sound
-The bootleg uses YM2151 + 2xZ80 used as ADPCM players
-
-Coin inputs are handled by the sound CPU, so they don't work with sound
-disabled. Use the service switch instead.
-
-
-MEMORY MAP
-0x00000 - 0x3ffff   ROM
-0x40000 - 0x4ffff   RAM
-[of which: 0x43800 - 0x43fff   VRAM (Sprites)]
-0x60000 - 0x607ff   VRAM (Tiles)
-0x80000 - 0x803ff   VRAM (Background)
-0xa0000 - 0xa000f   Input Ports
-0xc0040 - 0xc0040   Watchdog??
-0xc0080 - 0xc0080   Screen Flip (+ others?)
-0xe0000 - 0xe07ff   COLORRAM (----BBBBGGGGRRRR)
-0xe8000 - 0xe800f   Communication with sound CPU (also coins)
-
-VRAM (Background)
-0x80000 - 0x801ff  (16x16 of 16x16 tiles, 2 bytes per tile)
-0x80200 - 0x803ff  unused foreground layer??
-
-VRAM (Text)
-0x60000 - 0x607ff  (32x32 of 8x8 tiles, 2 bytes per tile)
-
-VRAM (Sprites)
-0x43800 - 0x43bff  (128 sprites, 8 bytes every sprite)
-
-COLORRAM (Colors)
-0xe0000 - 0xe07ff  (1024 colors, ----BBBBGGGGRRRR)
-
-******************************************************************/
+/*
+ * Cabal  (c)1998 Tad
+ *
+ * driver by Carlos A. Lozano Baides
+ *
+ * 68000 + Z80
+ *
+ * The original uses 2xYM3931 for sound
+ * The bootleg uses YM2151 + 2xZ80 used as ADPCM players
+ *
+ * Coin inputs are handled by the sound CPU, so they don't work with sound
+ * disabled. Use the service switch instead.
+ *
+ * MEMORY MAP
+ * 0x00000 - 0x3ffff   ROM
+ * 0x40000 - 0x4ffff   RAM
+ * [of which: 0x43800 - 0x43fff   VRAM (Sprites)]
+ * 0x60000 - 0x607ff   VRAM (Tiles)
+ * 0x80000 - 0x803ff   VRAM (Background)
+ * 0xa0000 - 0xa000f   Input Ports
+ * 0xc0040 - 0xc0040   Watchdog??
+ * 0xc0080 - 0xc0080   Screen Flip (+ others?)
+ * 0xe0000 - 0xe07ff   COLORRAM (----BBBBGGGGRRRR)
+ * 0xe8000 - 0xe800f   Communication with sound CPU (also coins)
+ *
+ * VRAM (Background)
+ * 0x80000 - 0x801ff  (16x16 of 16x16 tiles, 2 bytes per tile)
+ * 0x80200 - 0x803ff  unused foreground layer??
+ *
+ * VRAM (Text)
+ * 0x60000 - 0x607ff  (32x32 of 8x8 tiles, 2 bytes per tile)
+ *
+ * VRAM (Sprites)
+ * 0x43800 - 0x43bff  (128 sprites, 8 bytes every sprite)
+ *
+ * COLORRAM (Colors)
+ * 0xe0000 - 0xe07ff  (1024 colors, ----BBBBGGGGRRRR)
+ */
 
 #include "driver.h"
 #include "streams.h"
@@ -63,8 +60,6 @@ static MACHINE_RESET( cabalbl )
 	cabal_sound_command1 = cabal_sound_command2 = 0xff;
 }
 
-
-/******************************************************************************************/
 
 static struct cabalbl_adpcm_state
 {
@@ -233,7 +228,7 @@ static ADDRESS_MAP_START( writemem_cpu, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xc0040, 0xc0041) AM_WRITE(MWA16_NOP) /* ??? */
 	AM_RANGE(0xc0080, 0xc0081) AM_WRITE(cabal_flipscreen_w)
 	AM_RANGE(0xe0000, 0xe07ff) AM_WRITE(paletteram16_xxxxBBBBGGGGRRRR_word_w) AM_BASE(&paletteram16)
-	AM_RANGE(0xe8008, 0xe8009) AM_WRITE(cabal_sound_irq_trigger_word_w)	// fix coin insertion
+	AM_RANGE(0xe8008, 0xe8009) AM_WRITE(cabal_sound_irq_trigger_word_w)	/* fix coin insertion */
 	AM_RANGE(0xe8000, 0xe800d) AM_WRITE(seibu_main_word_w)
 ADDRESS_MAP_END
 
@@ -266,8 +261,6 @@ static ADDRESS_MAP_START( cabalbl_writemem_cpu, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xe8000, 0xe8003) AM_WRITE(cabalbl_sndcmd_w)
 	AM_RANGE(0xe8008, 0xe8009) AM_WRITE(cabalbl_sound_irq_trigger_word_w)
 ADDRESS_MAP_END
-
-/*********************************************************************/
 
 static READ8_HANDLER( cabalbl_snd_r )
 {
@@ -336,8 +329,6 @@ ADDRESS_MAP_END
 /* ADPCM CPU (common) */
 
 
-
-/***************************************************************************/
 
 #define CABALDSW\
 	PORT_START_TAG("DSW")\
@@ -439,12 +430,13 @@ INPUT_PORTS_END
 INPUT_PORTS_START( cabalj )
 	CABALDSW
 
-	/* Since the Trackball version was produced first, and it doesn't use
-       the third button,  Pin 24 of the JAMMA connector ('JAMMA button 3')
-       has no trace on the pcb.  To work around this design issue the
-       manufacturer had to use pin 15 which is usually the test / service
-       button
-    */
+	/*
+	 * Since the Trackball version was produced first, and it doesn't use
+	 * the third button,  Pin 24 of the JAMMA connector ('JAMMA button 3')
+	 * has no trace on the pcb.  To work around this design issue the
+	 * manufacturer had to use pin 15 which is usually the test / service
+	 * button
+	 */
 	PORT_START_TAG("IN0")
   	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
   	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
@@ -461,8 +453,10 @@ INPUT_PORTS_START( cabalj )
 	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_COIN2 ) PORT_IMPULSE(4)	/* read through sound cpu */
 	PORT_BIT( 0xfc, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	/* The joystick version has a PCB marked "Joystick sub" containing a 74ls245. It plugs in the
-       sockets of the two D4701AC */
+	/*
+	 * The joystick version has a PCB marked "Joystick sub" containing a 74ls245. It plugs in the
+	 * sockets of the two D4701AC
+	 */
 	PORT_START_TAG("IN2")
 	PORT_BIT( 0xff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
@@ -693,8 +687,10 @@ ROM_START( cabal )
 	ROM_REGION( 0x4000,  REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD( "5-6s",           0x00000, 0x04000, CRC(6a76955a) SHA1(733cb4b862b5dac97c2641b58f2362471e62fcf2) ) /* characters */
 
-	/* The Joystick versions use a sub-board instead of the mask roms
-       the content is the same as the mask roms */
+	/*
+	 * The Joystick versions use a sub-board instead of the mask roms
+	 * the content is the same as the mask roms
+	 */
 	ROM_REGION( 0x80000, REGION_GFX2, ROMREGION_DISPOSE )
 	ROM_LOAD16_BYTE( "bg_rom1.bin",   0x00000, 0x10000, CRC(1023319b) SHA1(38fcc8159776b82779b3163329b07c61be939fae) )
 	ROM_LOAD16_BYTE( "bg_rom2.bin",   0x00001, 0x10000, CRC(3b6d2b09) SHA1(4cdcd22836dce4ee6348c4e6df7c6360d12ef912) )
@@ -839,7 +835,7 @@ static DRIVER_INIT( cabal )
 
 
 GAME( 1988, cabal,   0,     cabal,   cabalj,   cabal,  ROT0, "Tad Corporation", "Cabal (World, Joystick version)", 0 )
-GAME( 1989, cabala,  cabal, cabal,   cabalj,   cabal,  ROT0, "Tad Corporation (Alpha Trading license)", "Cabal (Alpha Trading)", 0 ) // korea?
+GAME( 1989, cabala,  cabal, cabal,   cabalj,   cabal,  ROT0, "Tad Corporation (Alpha Trading license)", "Cabal (Alpha Trading)", 0 ) /* korea? */
 GAME( 1988, cabalbl, cabal, cabalbl, cabalbl,  0,      ROT0, "[Tad Corporation] (Red Corporation bootleg)", "Cabal (bootleg of Joystick version)", GAME_IMPERFECT_SOUND )
 GAME( 1988, cabalus, cabal, cabal,   cabalt,   cabal,  ROT0, "Tad (Fabtek license)", "Cabal (US set 1, Trackball version)", 0 )
 GAME( 1988, cabalus2,cabal, cabal,   cabalt,   cabal,  ROT0, "Tad (Fabtek license)", "Cabal (US set 2, Trackball version)", 0 )

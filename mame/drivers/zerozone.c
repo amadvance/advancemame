@@ -1,33 +1,30 @@
 // license:BSD-3-Clause
 // copyright-holders:Brad Oliver
-/***************************************************************************
-
-Zero Zone memory map
-
-driver by Brad Oliver
-
-CPU 1 : 68000, uses irq 1
-
-0x000000 - 0x01ffff : ROM
-0x080000 - 0x08000f : input ports and dipswitches
-0x088000 - 0x0881ff : palette RAM, 256 total colors
-0x09ce00 - 0x09d9ff : video ram, 48x32
-0x0c0000 - 0x0cffff : RAM
-0x0f8000 - 0x0f87ff : RAM (unused?)
-
-Stephh's notes :
-
-  IMO, the game only has 2 buttons (1 to rotate the pieces and 1 for help).
-  The 3rd button (when the Dip Switch is activated) subs one "line"
-  (0x0c0966 for player 1 and 0x0c1082 for player 2) each time it is pressed.
-  As I don't see why such thing would REALLY exist, I've added the
-  IPF_CHEAT flag for the Dip Switch and the 3rd button of each player.
-
-TODO:
-    * adpcm samples don't seem to be playing at the proper tempo - too fast?
-
-
-***************************************************************************/
+/*
+ * Zero Zone memory map
+ *
+ * driver by Brad Oliver
+ *
+ * CPU 1 : 68000, uses irq 1
+ *
+ * 0x000000 - 0x01ffff : ROM
+ * 0x080000 - 0x08000f : input ports and dipswitches
+ * 0x088000 - 0x0881ff : palette RAM, 256 total colors
+ * 0x09ce00 - 0x09d9ff : video ram, 48x32
+ * 0x0c0000 - 0x0cffff : RAM
+ * 0x0f8000 - 0x0f87ff : RAM (unused?)
+ *
+ * Stephh's notes :
+ *
+ *   IMO, the game only has 2 buttons (1 to rotate the pieces and 1 for help).
+ *   The 3rd button (when the Dip Switch is activated) subs one "line"
+ *   (0x0c0966 for player 1 and 0x0c1082 for player 2) each time it is pressed.
+ *   As I don't see why such thing would REALLY exist, I've added the
+ *   IPF_CHEAT flag for the Dip Switch and the 3rd button of each player.
+ *
+ * TODO:
+ *     * adpcm samples don't seem to be playing at the proper tempo - too fast?
+ */
 #include "driver.h"
 #include "sound/okim6295.h"
 
@@ -74,7 +71,7 @@ static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x098000, 0x098001) AM_READ(MRA16_RAM) /* watchdog? */
 	AM_RANGE(0x09ce00, 0x09ffff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x0c0000, 0x0cffff) AM_READ(MRA16_RAM)
-	AM_RANGE(0x0f8000, 0x0f87ff) AM_READ(MRA16_RAM) // never actually used
+	AM_RANGE(0x0f8000, 0x0f87ff) AM_READ(MRA16_RAM) /* never actually used */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 16 )
@@ -143,11 +140,11 @@ INPUT_PORTS_START( zerozone )
 	PORT_DIPSETTING(    0x05, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( 1C_4C ) )
 	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Difficulty ) )
-	PORT_DIPSETTING(    0x08, "In Game Default" )		// 130, 162 or 255 "lines"
-	PORT_DIPSETTING(    0x00, "Always Hard" )			// 255 "lines"
+	PORT_DIPSETTING(    0x08, "In Game Default" )		/* 130, 162 or 255 "lines" */
+	PORT_DIPSETTING(    0x00, "Always Hard" )			/* 255 "lines" */
 	PORT_DIPNAME( 0x10, 0x10, "Speed" )
-	PORT_DIPSETTING(    0x10, DEF_STR( Normal ) )			// Drop every 20 frames
-	PORT_DIPSETTING(    0x00, "Fast" )				// Drop every 18 frames
+	PORT_DIPSETTING(    0x10, DEF_STR( Normal ) )			/* Drop every 20 frames */
+	PORT_DIPSETTING(    0x00, "Fast" )				/* Drop every 18 frames */
 	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( On ) )
@@ -237,12 +234,6 @@ static MACHINE_DRIVER_START( zerozone )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( zerozone )
 	ROM_REGION( 0x20000, REGION_CPU1, 0 )     /* 128k for 68000 code */

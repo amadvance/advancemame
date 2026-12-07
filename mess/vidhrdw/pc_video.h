@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner, Nathan Woods
-/*********************************************************************
-
-	pc_video.h
-
-	Refactoring of code common to PC video implementations
-
-*********************************************************************/
+/*
+ * Refactoring of code common to PC video implementations
+ */
 
 #ifndef PC_VIDEO_H
 #define PC_VIDEO_H

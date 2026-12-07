@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Frank Palazzolo, Stefan Jokisch
-/***************************************************************************
-
-Atari Starship 1 driver
-
-  "starshp1" -> regular version, bonus time for 3500 points
-  "starshpp" -> possible prototype, bonus time for 2700 points
-
-***************************************************************************/
+/*
+ * Atari Starship 1 driver
+ *
+ *   "starshp1" -> regular version, bonus time for 3500 points
+ *   "starshpp" -> possible prototype, bonus time for 2700 points
+ */
 
 #include "driver.h"
 #include "starshp1.h"
@@ -398,12 +396,6 @@ static MACHINE_DRIVER_START( starshp1 )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game ROMs
-
-***************************************************************************/
 
 ROM_START( starshp1 )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )

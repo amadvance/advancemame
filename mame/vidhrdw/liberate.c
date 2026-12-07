@@ -1,15 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/*******************************************************************************
-
-    Todo:
-        There are some kind of resistors hooked up to the background colours,
-        the same prom colours can change for the background but not the
-        foreground.  It's rarely used (Liberation title screen only?).
-
-    Emulation by Bryan McPhail, mish@tendril.co.uk
-
-*******************************************************************************/
+/*
+ * Todo:
+ *     There are some kind of resistors hooked up to the background colours,
+ *     the same prom colours can change for the background but not the
+ *     foreground.  It's rarely used (Liberation title screen only?).
+ *
+ * Emulation by Bryan McPhail, mish@tendril.co.uk
+ */
 
 #include "driver.h"
 #include "cpu/m6502/m6502.h"
@@ -97,8 +95,6 @@ static void get_fix_tile_info( int tile_index )
 
 	SET_TILE_INFO(0,tile,color,0);
 }
-
-/***************************************************************************/
 
 WRITE8_HANDLER( deco16_io_w )
 {
@@ -235,8 +231,6 @@ WRITE8_HANDLER( liberate_videoram_w )
 	tilemap_mark_tile_dirty(fix_tilemap,offset&0x3ff);
 }
 
-/***************************************************************************/
-
 VIDEO_START( prosoccr )
 {
 	background_tilemap = tilemap_create(prosoccr_get_back_tile_info,back_scan,TILEMAP_OPAQUE,16,16,32,32);
@@ -293,8 +287,6 @@ VIDEO_START( liberate )
 	return 0;
 }
 
-/***************************************************************************/
-
 WRITE8_HANDLER( prosport_paletteram_w )
 {
 	/* RGB output is inverted */
@@ -332,8 +324,6 @@ PALETTE_INIT( liberate )
 	palette_set_color(32,0,0,0); /* Allocate black for when no background is displayed */
 }
 
-/***************************************************************************/
-
 static void liberate_drawsprites(mame_bitmap *bitmap)
 {
 	int offs;
@@ -345,14 +335,13 @@ static void liberate_drawsprites(mame_bitmap *bitmap)
 
 		code = spriteram[offs+1] + ( ( spriteram[offs+0] & 0x60 ) << 3 );
 		sx = (240 - spriteram[offs+3]);
-	//if (sx < -7) sx += 256;
 
 		sy = 240-spriteram[offs+2];
-		color = 0;//(spriteram[offs+1] & 0x03);// + ((spriteram[offs+1] & 0x08) >> 1);
+		color = 0;
 
 
 		fx = spriteram[offs+0] & 0x04;
-		fy = spriteram[offs+0] & 0x08; // or 0x02 ?
+		fy = spriteram[offs+0] & 0x08; /* or 0x02 ? */
 		multi = spriteram[offs+0] & 0x10;
 
 
@@ -431,7 +420,6 @@ static void boomrang_drawsprites(mame_bitmap *bitmap, int pri)
 		fy = spriteram[offs+0] & 0x02;
 		multi = spriteram[offs+0] & 0x10;
 
-//      if (multi) sy-=16;
 		if (fy && multi) { code2=code; code++; }
 
 		if (flip_screen) {
@@ -478,8 +466,6 @@ static void prosoccr_drawsprites(mame_bitmap *bitmap, const rectangle *cliprect)
 				cliprect,TRANSPARENCY_PEN,0);
 	}
 }
-
-/***************************************************************************/
 
 VIDEO_UPDATE( prosoccr )
 {

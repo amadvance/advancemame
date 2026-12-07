@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Fabio Priuli,Philip Bennett
-/*****************************************************************************
-
-  MB87078 6-bit,4-channel electronic volume controller emulator
-
-  (for more detailed chip description see the mb87078.h file)
-
- *****************************************************************************/
+/*
+ * MB87078 6-bit,4-channel electronic volume controller emulator
+ *
+ * (for more detailed chip description see the mb87078.h file)
+ */
 
 #include "machine/mb87078.h"
 
@@ -51,9 +49,11 @@ static int MB87078_gain_percent[66]={
 
 static int calc_gain_index(int data0, int data1)
 {
-//data 0: GD0-GD5
-//data 1: 1  2  4  8  16
-//        c1 c2 EN C0 C32
+/*
+ * data 0: GD0-GD5
+ * data 1: 1  2  4  8  16
+ *         c1 c2 EN C0 C32
+ */
 
 	if (!(data1&4))
 	{
@@ -120,7 +120,7 @@ void MB87078_reset_comp_w(int which, int level)
 
 	c->reset_comp = level;
 
-	/*this seems to be true, according to the datasheets*/
+	/* this seems to be true, according to the datasheets */
 	if (level==0)
 	{
 		c->latch[0] = 0x3f;
@@ -149,7 +149,7 @@ void MB87078_data_w(int which, int data, int dsel)
 	else
 	{/*dcs1,dsc2,en,c0,c32,X*/
 		c->channel_latch = data & 3;
-		c->latch[4+c->channel_latch] = data & 0x1f; //always zero bit 5
+		c->latch[4+c->channel_latch] = data & 0x1f; /* always zero bit 5 */
 	}
 	gain_recalc(which);
 }

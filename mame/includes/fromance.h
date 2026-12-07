@@ -1,15 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Takahiro Nogi. Bryan McPhail, Nicola Salmoria, Aaron Giles
-/***************************************************************************
-
-    Game Driver for Video System Mahjong series and Pipe Dream.
-
-    Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 2001/02/04 -
-    and Bryan McPhail, Nicola Salmoria, Aaron Giles
-
-***************************************************************************/
-
-/*----------- defined in vidhrdw/fromance.c -----------*/
+/*
+ * Game Driver for Video System Mahjong series and Pipe Dream.
+ *
+ * Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 2001/02/04 -
+ * and Bryan McPhail, Nicola Salmoria, Aaron Giles
+ */
 
 VIDEO_START( fromance );
 VIDEO_START( nekkyoku );

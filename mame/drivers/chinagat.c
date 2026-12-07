@@ -1,72 +1,68 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria,Paul Hampson, Quench
 /*
-China Gate.
-By Paul Hampson from First Principles
-(IE: Roms + a description of their contents and a list of CPUs on board.)
-
-Based on ddragon.c:
-"Double Dragon, Double Dragon (bootleg) & Double Dragon II"
-"By Carlos A. Lozano & Rob Rosenbrock et. al."
-
-NOTES:
-A couple of things unaccounted for:
-
-No backgrounds ROMs from the original board...
-- This may be related to the SubCPU. I don't think it's contributing
-  much right now, but I could be wrong. And it would explain that vast
-  expanse of bankswitch ROM on a slave CPU....
-- Just had a look at the sprites, and they seem like kosher sprites all
-  the way up.... So it must be hidden in the sub-cpu somewhere?
-- Got two bootleg sets with background gfx roms. Using those on the
-  original games for now.
-
-OBVIOUS SPEED PROBLEMS...
-- Timers are too fast and/or too slow, and the whole thing's moving too fast
-
-Port 0x2800 on the Sub CPU.
-- All those I/O looking ports on the main CPU (0x3exx and 0x3fxx)
-- One's scroll control. Prolly other vidhrdw control as well.
-- Location 0x1a2ec in cgate51.bin (The main CPU's ROM) is 88. This is
-  copied to videoram, and causes that minor visual discrepancy on
-  the title screen. But the CPU tests that part of the ROM and passes
-  it OK. Since it's just a simple summing of words, another word
-  somewhere (or others in total) has lost 0x8000. Or the original
-  game had this problem. (Not on the screenshot I got)
-- The Japanese ones have a different title screen so I can't check.
-
-ADPCM in the bootlegs is not quite right.... Misusing the data?
-- They're nibble-swapped versions of the original roms...
-- There's an Intel i8748 CPU on the bootlegs (bootleg 1 lists D8749 but
-  the microcode dump's the same). This in conjunction with the different
-  ADPCM chip (msm5205) are used to 'fake' a M6295.
-- Bootleg 1 ADPCM is now wired up, but still not working :-(
-  Definantly sync problems between the i8049 and the m5205 which need
-  further looking at.
-
-
-There's also a few small dumps from the boards.
-
-
-MAJOR DIFFERENCES FROM DOUBLE DRAGON:
-Sound system is like Double Dragon II (In fact for MAME's
-purposes it's identical. I think DD3 and one or two others
-also use this. Was it an addon on the original?
-The dual-CPU setup looked similar to DD at first, but
-the second CPU doesn't talk to the sprite RAM at all, but
-just through the shared memory (which DD1 doesn't have,
-except for the sprite RAM.)
-Also the 2nd CPU in China Gate has just as much code as
-the first CPU, and bankswitches similarly, where DD1 and DD2 have
-different Sprite CPUs but only a small bank of code each.
-More characters and colours of characters than DD1 or 2.
-More sprites than DD1, less than DD2.
-But the formats are the same (allowing for extra chars and colours)
-Video hardware's like DD1 (thank god)
-Input is unique but has a few similarities to DD2 (the coin inputs)
-
-
-*/
+ * China Gate.
+ * By Paul Hampson from First Principles
+ * (IE: Roms + a description of their contents and a list of CPUs on board.)
+ *
+ * Based on ddragon.c:
+ * "Double Dragon, Double Dragon (bootleg) & Double Dragon II"
+ * "By Carlos A. Lozano & Rob Rosenbrock et. al."
+ *
+ * NOTES:
+ * A couple of things unaccounted for:
+ *
+ * No backgrounds ROMs from the original board...
+ * - This may be related to the SubCPU. I don't think it's contributing
+ *   much right now, but I could be wrong. And it would explain that vast
+ *   expanse of bankswitch ROM on a slave CPU....
+ * - Just had a look at the sprites, and they seem like kosher sprites all
+ *   the way up.... So it must be hidden in the sub-cpu somewhere?
+ * - Got two bootleg sets with background gfx roms. Using those on the
+ *   original games for now.
+ *
+ * OBVIOUS SPEED PROBLEMS...
+ * - Timers are too fast and/or too slow, and the whole thing's moving too fast
+ *
+ * Port 0x2800 on the Sub CPU.
+ * - All those I/O looking ports on the main CPU (0x3exx and 0x3fxx)
+ * - One's scroll control. Prolly other vidhrdw control as well.
+ * - Location 0x1a2ec in cgate51.bin (The main CPU's ROM) is 88. This is
+ *   copied to videoram, and causes that minor visual discrepancy on
+ *   the title screen. But the CPU tests that part of the ROM and passes
+ *   it OK. Since it's just a simple summing of words, another word
+ *   somewhere (or others in total) has lost 0x8000. Or the original
+ *   game had this problem. (Not on the screenshot I got)
+ * - The Japanese ones have a different title screen so I can't check.
+ *
+ * ADPCM in the bootlegs is not quite right.... Misusing the data?
+ * - They're nibble-swapped versions of the original roms...
+ * - There's an Intel i8748 CPU on the bootlegs (bootleg 1 lists D8749 but
+ *   the microcode dump's the same). This in conjunction with the different
+ *   ADPCM chip (msm5205) are used to 'fake' a M6295.
+ * - Bootleg 1 ADPCM is now wired up, but still not working :-(
+ *   Definantly sync problems between the i8049 and the m5205 which need
+ *   further looking at.
+ *
+ * There's also a few small dumps from the boards.
+ *
+ * MAJOR DIFFERENCES FROM DOUBLE DRAGON:
+ * Sound system is like Double Dragon II (In fact for MAME's
+ * purposes it's identical. I think DD3 and one or two others
+ * also use this. Was it an addon on the original?
+ * The dual-CPU setup looked similar to DD at first, but
+ * the second CPU doesn't talk to the sprite RAM at all, but
+ * just through the shared memory (which DD1 doesn't have,
+ * except for the sprite RAM.)
+ * Also the 2nd CPU in China Gate has just as much code as
+ * the first CPU, and bankswitches similarly, where DD1 and DD2 have
+ * different Sprite CPUs but only a small bank of code each.
+ * More characters and colours of characters than DD1 or 2.
+ * More sprites than DD1, less than DD2.
+ * But the formats are the same (allowing for extra chars and colours)
+ * Video hardware's like DD1 (thank god)
+ * Input is unique but has a few similarities to DD2 (the coin inputs)
+ */
 
 
 
@@ -78,8 +74,6 @@ Input is unique but has a few similarities to DD2 (the coin inputs)
 #include "sound/2203intf.h"
 #include "sound/okim6295.h"
 #include "sound/msm5205.h"
-
-/**************** Video stuff ******************/
 
 WRITE8_HANDLER( ddragon_bgvideoram_w );
 WRITE8_HANDLER( ddragon_fgvideoram_w );
@@ -93,7 +87,6 @@ extern UINT8 *ddragon_scrollx_lo;
 extern UINT8 *ddragon_scrolly_lo;
 extern UINT8 *ddragon_bgvideoram,*ddragon_fgvideoram;
 
-/**************** Machine stuff ******************/
 static int sprite_irq, sound_irq, adpcm_sound_irq;
 static int saiyugb1_adpcm_addr;
 static int saiyugb1_i8748_P1;
@@ -113,12 +106,12 @@ static MACHINE_RESET( chinagat )
 
 WRITE8_HANDLER( chinagat_video_ctrl_w )
 {
-	/***************************
-    ---- ---x   X Scroll MSB
-    ---- --x-   Y Scroll MSB
-    ---- -x--   Flip screen
-    --x- ----   Enable video ???
-    ****************************/
+	/*
+	 * ---- ---x   X Scroll MSB
+	 * ---- --x-   Y Scroll MSB
+	 * ---- -x--   Flip screen
+	 * --x- ----   Enable video ???
+	 */
 
 	ddragon_scrolly_hi = ( ( data & 0x02 ) << 7 );
 	ddragon_scrollx_hi = ( ( data & 0x01 ) << 8 );
@@ -252,9 +245,11 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x3400, 0x357f) AM_WRITE(paletteram_xxxxBBBBGGGGRRRR_split2_w) AM_BASE(&paletteram_2)
 	AM_RANGE(0x3800, 0x397f) AM_WRITE(MWA8_BANK3) AM_BASE(&spriteram) AM_SIZE(&spriteram_size)
 	AM_RANGE(0x3e00, 0x3e00) AM_WRITE(chinagat_cpu_sound_cmd_w)
-//  AM_RANGE(0x3e01, 0x3e01) AM_WRITE(MWA8_NOP)
-//  AM_RANGE(0x3e02, 0x3e02) AM_WRITE(MWA8_NOP)
-//  AM_RANGE(0x3e03, 0x3e03) AM_WRITE(MWA8_NOP)
+/*
+ * AM_RANGE(0x3e01, 0x3e01) AM_WRITE(MWA8_NOP)
+ * AM_RANGE(0x3e02, 0x3e02) AM_WRITE(MWA8_NOP)
+ * AM_RANGE(0x3e03, 0x3e03) AM_WRITE(MWA8_NOP)
+ */
 	AM_RANGE(0x3e04, 0x3e04) AM_WRITE(chinagat_sub_IRQ_w)
 	AM_RANGE(0x3e06, 0x3e06) AM_WRITE(MWA8_RAM) AM_BASE(&ddragon_scrolly_lo)
 	AM_RANGE(0x3e07, 0x3e07) AM_WRITE(MWA8_RAM) AM_BASE(&ddragon_scrollx_lo)
@@ -265,8 +260,6 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sub_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_READ(MRA8_BANK2)
-//  AM_RANGE(0x2a2b, 0x2a2b) AM_READ(MRA8_NOP) /* What lives here? */
-//  AM_RANGE(0x2a30, 0x2a30) AM_READ(MRA8_NOP) /* What lives here? */
 	AM_RANGE(0x4000, 0x7fff) AM_READ(MRA8_BANK4)
 	AM_RANGE(0x8000, 0xffff) AM_READ(MRA8_ROM)
 ADDRESS_MAP_END
@@ -298,31 +291,41 @@ static ADDRESS_MAP_START( ym2203c_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x8000, 0x87ff) AM_READ(MRA8_RAM)
 	AM_RANGE(0x8800, 0x8800) AM_READ(YM2203_status_port_0_r)
-//  AM_RANGE(0x8802, 0x8802) AM_READ(OKIM6295_status_0_r)
+/* AM_RANGE(0x8802, 0x8802) AM_READ(OKIM6295_status_0_r) */
 	AM_RANGE(0x8804, 0x8804) AM_READ(YM2203_status_port_1_r)
-//  AM_RANGE(0x8801, 0x8801) AM_READ(YM2151_status_port_0_r)
-//  AM_RANGE(0x9800, 0x9800) AM_READ(OKIM6295_status_0_r)
+/*
+ * AM_RANGE(0x8801, 0x8801) AM_READ(YM2151_status_port_0_r)
+ * AM_RANGE(0x9800, 0x9800) AM_READ(OKIM6295_status_0_r)
+ */
 	AM_RANGE(0xA000, 0xA000) AM_READ(soundlatch_r)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( ym2203c_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0x8000, 0x87ff) AM_WRITE(MWA8_RAM)
-// 8804 and/or 8805 make a gong sound when the coin goes in
-// but only on the title screen....
+/*
+ * 8804 and/or 8805 make a gong sound when the coin goes in
+ * but only on the title screen....
+ */
 
 	AM_RANGE(0x8800, 0x8800) AM_WRITE(YM2203_control_port_0_w)
 	AM_RANGE(0x8801, 0x8801) AM_WRITE(YM2203_write_port_0_w)
-//  AM_RANGE(0x8802, 0x8802) AM_WRITE(OKIM6295_data_0_w)
-//  AM_RANGE(0x8803, 0x8803) AM_WRITE(OKIM6295_data_0_w)
+/*
+ * AM_RANGE(0x8802, 0x8802) AM_WRITE(OKIM6295_data_0_w)
+ * AM_RANGE(0x8803, 0x8803) AM_WRITE(OKIM6295_data_0_w)
+ */
 	AM_RANGE(0x8804, 0x8804) AM_WRITE(YM2203_control_port_1_w)
 	AM_RANGE(0x8805, 0x8805) AM_WRITE(YM2203_write_port_1_w)
-//  AM_RANGE(0x8804, 0x8804) AM_WRITE(MWA8_RAM)
-//  AM_RANGE(0x8805, 0x8805) AM_WRITE(MWA8_RAM)
+/*
+ * AM_RANGE(0x8804, 0x8804) AM_WRITE(MWA8_RAM)
+ * AM_RANGE(0x8805, 0x8805) AM_WRITE(MWA8_RAM)
+ */
 
-//  AM_RANGE(0x8800, 0x8800) AM_WRITE(YM2151_register_port_0_w)
-//  AM_RANGE(0x8801, 0x8801) AM_WRITE(YM2151_data_port_0_w)
-//  AM_RANGE(0x9800, 0x9800) AM_WRITE(OKIM6295_data_0_w)
+/*
+ * AM_RANGE(0x8800, 0x8800) AM_WRITE(YM2151_register_port_0_w)
+ * AM_RANGE(0x8801, 0x8801) AM_WRITE(YM2151_data_port_0_w)
+ * AM_RANGE(0x9800, 0x9800) AM_WRITE(OKIM6295_data_0_w)
+ */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( saiyugb1_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
@@ -390,9 +393,11 @@ INPUT_PORTS_START( chinagat )
 	PORT_DIPSETTING(    0x28, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( 1C_4C ) )
 	PORT_DIPSETTING(    0x18, DEF_STR( 1C_5C ) )
-	/*PORT_DIPNAME( 0x40, 0x00, DEF_STR( Cabinet ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( Upright ) )
-    PORT_DIPSETTING(    0x40, DEF_STR( Cocktail ) )*/
+	/*
+	 * PORT_DIPNAME( 0x40, 0x00, DEF_STR( Cabinet ) )
+	 * PORT_DIPSETTING(    0x00, DEF_STR( Upright ) )
+	 * PORT_DIPSETTING(    0x40, DEF_STR( Cocktail ) )
+	 */
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
@@ -639,12 +644,6 @@ static MACHINE_DRIVER_START( saiyugb2 )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( chinagat )
 	ROM_REGION( 0x28000, REGION_CPU1, 0 )	/* Main CPU: 128KB for code (bankswitched using $3F01) */
 	ROM_LOAD( "cgate51.bin", 0x10000, 0x18000, CRC(439a3b19) SHA1(01393b4302ac7a66390270b01e2757582240f6b8) )	/* Banks 0x4000 long @ 0x4000 */
@@ -667,8 +666,8 @@ ROM_START( chinagat )
 	ROM_LOAD( "23ja-0.100",  0x60000, 0x20000, CRC(f678594f) SHA1(4bdcf9407543925f4630a8c7f1f48b85f76343a9) )	/* 0,1 */
 
 	ROM_REGION(0x40000, REGION_GFX3, ROMREGION_DISPOSE )	/* Background */
-	ROM_LOAD( "chinagat_a-13", 0x00000, 0x10000, BAD_DUMP CRC(b745cac4) SHA1(759767ca7c5123b03b9e1a42bb105d194cb76400) ) // not dumped yet, these were taken from the bootleg set instead
-	ROM_LOAD( "chinagat_a-12", 0x10000, 0x10000, BAD_DUMP CRC(3c864299) SHA1(cb12616e4d6c53a82beb4cd51510a632894b359c) ) // Where are these on the real board?
+	ROM_LOAD( "chinagat_a-13", 0x00000, 0x10000, BAD_DUMP CRC(b745cac4) SHA1(759767ca7c5123b03b9e1a42bb105d194cb76400) ) /* not dumped yet, these were taken from the bootleg set instead */
+	ROM_LOAD( "chinagat_a-12", 0x10000, 0x10000, BAD_DUMP CRC(3c864299) SHA1(cb12616e4d6c53a82beb4cd51510a632894b359c) ) /* Where are these on the real board? */
 	ROM_LOAD( "chinagat_a-15", 0x20000, 0x10000, BAD_DUMP CRC(2f268f37) SHA1(f82cfe3b2001d5ed2a709ca9c51febcf624bb627) )
 	ROM_LOAD( "chinagat_a-14", 0x30000, 0x10000, BAD_DUMP CRC(aef814c8) SHA1(f6b9229ca7beb9a0e47d1f6a1083c6102fdd20c8) )
 
@@ -704,8 +703,8 @@ ROM_START( saiyugou )
 	ROM_LOAD( "23ja-0.100", 0x60000, 0x20000, CRC(f678594f) SHA1(4bdcf9407543925f4630a8c7f1f48b85f76343a9) )	/* 0,1 */
 
 	ROM_REGION(0x40000, REGION_GFX3, ROMREGION_DISPOSE )	/* Background */
-	ROM_LOAD( "saiyugou_a-13", 0x00000, 0x10000, BAD_DUMP CRC(b745cac4) SHA1(759767ca7c5123b03b9e1a42bb105d194cb76400) ) // not dumped yet, these were taken from the bootleg set instead
-	ROM_LOAD( "saiyugou_a-12", 0x10000, 0x10000, BAD_DUMP CRC(3c864299) SHA1(cb12616e4d6c53a82beb4cd51510a632894b359c) ) // Where are these on the real board?
+	ROM_LOAD( "saiyugou_a-13", 0x00000, 0x10000, BAD_DUMP CRC(b745cac4) SHA1(759767ca7c5123b03b9e1a42bb105d194cb76400) ) /* not dumped yet, these were taken from the bootleg set instead */
+	ROM_LOAD( "saiyugou_a-12", 0x10000, 0x10000, BAD_DUMP CRC(3c864299) SHA1(cb12616e4d6c53a82beb4cd51510a632894b359c) ) /* Where are these on the real board? */
 	ROM_LOAD( "saiyugou_a-15", 0x20000, 0x10000, BAD_DUMP CRC(2f268f37) SHA1(f82cfe3b2001d5ed2a709ca9c51febcf624bb627) )
 	ROM_LOAD( "saiyugou_a-14", 0x30000, 0x10000, BAD_DUMP CRC(aef814c8) SHA1(f6b9229ca7beb9a0e47d1f6a1083c6102fdd20c8) )
 
@@ -721,18 +720,20 @@ ROM_END
 ROM_START( saiyugb1 )
 	ROM_REGION( 0x28000, REGION_CPU1, 0 )	/* Main CPU: 128KB for code (bankswitched using $3F01) */
 	ROM_LOAD( "23j3-0.51",  0x10000, 0x18000, CRC(aa8132a2) SHA1(87c3bd447767f263113c4865afc905a0e484a625) )	/* Banks 0x4000 long @ 0x4000 */
-	/* Orientation of bootleg ROMs which are split, but otherwise the same.
-       ROM_LOAD( "a-5.bin", 0x10000, 0x10000, CRC(39795aa5) )      Banks 0x4000 long @ 0x4000
-       ROM_LOAD( "a-9.bin", 0x20000, 0x08000, CRC(051ebe92) )      Banks 0x4000 long @ 0x4000
-    */
+	/*
+	 * Orientation of bootleg ROMs which are split, but otherwise the same.
+	 * ROM_LOAD( "a-5.bin", 0x10000, 0x10000, CRC(39795aa5) )      Banks 0x4000 long @ 0x4000
+	 * ROM_LOAD( "a-9.bin", 0x20000, 0x08000, CRC(051ebe92) )      Banks 0x4000 long @ 0x4000
+	 */
 	ROM_CONTINUE(           0x08000, 0x08000 )				/* Static code */
 
 	ROM_REGION( 0x28000, REGION_CPU2, 0 )	/* Slave CPU: 128KB for code (bankswitched using $2000) */
 	ROM_LOAD( "23j4-0.48",  0x10000, 0x18000, CRC(2914af38) SHA1(3d690fa50b7d36a22de82c026d59a16126a7b73c) )	/* Banks 0x4000 long @ 0x4000 */
-	/* Orientation of bootleg ROMs which are split, but otherwise the same.
-       ROM_LOAD( "a-4.bin", 0x10000, 0x10000, CRC(9effddc1) )      Banks 0x4000 long @ 0x4000
-       ROM_LOAD( "a-8.bin", 0x20000, 0x08000, CRC(a436edb8) )      Banks 0x4000 long @ 0x4000
-    */
+	/*
+	 * Orientation of bootleg ROMs which are split, but otherwise the same.
+	 * ROM_LOAD( "a-4.bin", 0x10000, 0x10000, CRC(9effddc1) )      Banks 0x4000 long @ 0x4000
+	 * ROM_LOAD( "a-8.bin", 0x20000, 0x08000, CRC(a436edb8) )      Banks 0x4000 long @ 0x4000
+	 */
 	ROM_CONTINUE(           0x08000, 0x08000 )				/* Static code */
 
 	ROM_REGION( 0x10000, REGION_CPU3, 0 )	/* Music CPU, 64KB */
@@ -743,26 +744,28 @@ ROM_START( saiyugb1 )
 
 	ROM_REGION(0x20000, REGION_GFX1, ROMREGION_DISPOSE )	/* Text */
 	ROM_LOAD( "23j6-0.18",  0x00000, 0x20000, CRC(86d33df0) SHA1(3419959c28703c5177de9c11b61e1dba9e76aca5) )	/* 0,1,2,3 */
-	/* Orientation of bootleg ROMs which are split, but otherwise the same.
-       ROM_LOAD( "a-2.bin", 0x00000, 0x10000, CRC(baa5a3b9) )      0,1
-       ROM_LOAD( "a-3.bin", 0x10000, 0x10000, CRC(532d59be) )      2,3
-    */
+	/*
+	 * Orientation of bootleg ROMs which are split, but otherwise the same.
+	 * ROM_LOAD( "a-2.bin", 0x00000, 0x10000, CRC(baa5a3b9) )      0,1
+	 * ROM_LOAD( "a-3.bin", 0x10000, 0x10000, CRC(532d59be) )      2,3
+	 */
 
 	ROM_REGION(0x80000, REGION_GFX2, ROMREGION_DISPOSE )	/* Sprites */
 	ROM_LOAD( "23j7-0.103",  0x00000, 0x20000, CRC(2f445030) SHA1(3fcf32097e655e963d952d01a30396dc195269ca) )	/* 2,3 */
 	ROM_LOAD( "23j8-0.102",  0x20000, 0x20000, CRC(237f725a) SHA1(47bebe5b9878ca10fe6efd4f353717e53a372416) )	/* 2,3 */
 	ROM_LOAD( "23j9-0.101",  0x40000, 0x20000, CRC(8caf6097) SHA1(50ad192f831b055586a4a9974f8c6c2f2063ede5) )	/* 0,1 */
 	ROM_LOAD( "23ja-0.100",  0x60000, 0x20000, CRC(f678594f) SHA1(4bdcf9407543925f4630a8c7f1f48b85f76343a9) )	/* 0,1 */
-	/* Orientation of bootleg ROMs which are split, but otherwise the same
-       ROM_LOAD( "a-23.bin", 0x00000, 0x10000, CRC(12b56225) )     2,3
-       ROM_LOAD( "a-22.bin", 0x10000, 0x10000, CRC(b592aa9b) )     2,3
-       ROM_LOAD( "a-21.bin", 0x20000, 0x10000, CRC(a331ba3d) )     2,3
-       ROM_LOAD( "a-20.bin", 0x30000, 0x10000, CRC(2515d742) )     2,3
-       ROM_LOAD( "a-19.bin", 0x40000, 0x10000, CRC(d796f2e4) )     0,1
-       ROM_LOAD( "a-18.bin", 0x50000, 0x10000, CRC(c9e1c2f9) )     0,1
-       ROM_LOAD( "a-17.bin", 0x60000, 0x10000, CRC(00b6db0a) )     0,1
-       ROM_LOAD( "a-16.bin", 0x70000, 0x10000, CRC(f196818b) )     0,1
-    */
+	/*
+	 * Orientation of bootleg ROMs which are split, but otherwise the same
+	 * ROM_LOAD( "a-23.bin", 0x00000, 0x10000, CRC(12b56225) )     2,3
+	 * ROM_LOAD( "a-22.bin", 0x10000, 0x10000, CRC(b592aa9b) )     2,3
+	 * ROM_LOAD( "a-21.bin", 0x20000, 0x10000, CRC(a331ba3d) )     2,3
+	 * ROM_LOAD( "a-20.bin", 0x30000, 0x10000, CRC(2515d742) )     2,3
+	 * ROM_LOAD( "a-19.bin", 0x40000, 0x10000, CRC(d796f2e4) )     0,1
+	 * ROM_LOAD( "a-18.bin", 0x50000, 0x10000, CRC(c9e1c2f9) )     0,1
+	 * ROM_LOAD( "a-17.bin", 0x60000, 0x10000, CRC(00b6db0a) )     0,1
+	 * ROM_LOAD( "a-16.bin", 0x70000, 0x10000, CRC(f196818b) )     0,1
+	 */
 
 	ROM_REGION(0x40000, REGION_GFX3, ROMREGION_DISPOSE )	/* Background */
 	ROM_LOAD( "a-13", 0x00000, 0x10000, CRC(b745cac4) SHA1(759767ca7c5123b03b9e1a42bb105d194cb76400) )
@@ -786,48 +789,50 @@ ROM_END
 ROM_START( saiyugb2 )
 	ROM_REGION( 0x28000, REGION_CPU1, 0 )	/* Main CPU: 128KB for code (bankswitched using $3F01) */
 	ROM_LOAD( "23j3-0.51",   0x10000, 0x18000, CRC(aa8132a2) SHA1(87c3bd447767f263113c4865afc905a0e484a625) )	/* Banks 0x4000 long @ 0x4000 */
-	/* Orientation of bootleg ROMs which are split, but otherwise the same.
-       ROM_LOAD( "sai5.bin", 0x10000, 0x10000, CRC(39795aa5) )     Banks 0x4000 long @ 0x4000
-       ROM_LOAD( "sai9.bin", 0x20000, 0x08000, CRC(051ebe92) )     Banks 0x4000 long @ 0x4000
-    */
+	/*
+	 * Orientation of bootleg ROMs which are split, but otherwise the same.
+	 * ROM_LOAD( "sai5.bin", 0x10000, 0x10000, CRC(39795aa5) )     Banks 0x4000 long @ 0x4000
+	 * ROM_LOAD( "sai9.bin", 0x20000, 0x08000, CRC(051ebe92) )     Banks 0x4000 long @ 0x4000
+	 */
 	ROM_CONTINUE(            0x08000, 0x08000 )				/* Static code */
 
 	ROM_REGION( 0x28000, REGION_CPU2, 0 )	/* Slave CPU: 128KB for code (bankswitched using $2000) */
 	ROM_LOAD( "23j4-0.48", 0x10000, 0x18000, CRC(2914af38) SHA1(3d690fa50b7d36a22de82c026d59a16126a7b73c) )	/* Banks 0x4000 long @ 0x4000 */
-	/* Orientation of bootleg ROMs which are split, but otherwise the same.
-       ROM_LOAD( "sai4.bin", 0x10000, 0x10000, CRC(9effddc1) )     Banks 0x4000 long @ 0x4000
-       ROM_LOAD( "sai8.bin", 0x20000, 0x08000, CRC(a436edb8) )     Banks 0x4000 long @ 0x4000
-    */
+	/*
+	 * Orientation of bootleg ROMs which are split, but otherwise the same.
+	 * ROM_LOAD( "sai4.bin", 0x10000, 0x10000, CRC(9effddc1) )     Banks 0x4000 long @ 0x4000
+	 * ROM_LOAD( "sai8.bin", 0x20000, 0x08000, CRC(a436edb8) )     Banks 0x4000 long @ 0x4000
+	 */
 	ROM_CONTINUE(         0x08000, 0x08000 )				/* Static code */
 
 	ROM_REGION( 0x10000, REGION_CPU3, 0 )	/* Music CPU, 64KB */
 	ROM_LOAD( "sai-alt1.bin", 0x00000, 0x8000, CRC(8d397a8d) SHA1(52599521c3dbcecc1ae56bb80dc855e76d700134) )
 
-//  ROM_REGION( 0x800, REGION_CPU4, 0 )     /* ADPCM CPU, 1KB */
-//  ROM_LOAD( "sgr-8749.bin", 0x000, 0x800, CRC(9237e8c5) ) /* same as above but padded with 00 for different mcu */
 
 	ROM_REGION(0x20000, REGION_GFX1, ROMREGION_DISPOSE )	/* Text */
 	ROM_LOAD( "23j6-0.18", 0x00000, 0x20000, CRC(86d33df0) SHA1(3419959c28703c5177de9c11b61e1dba9e76aca5) )	/* 0,1,2,3 */
-	/* Orientation of bootleg ROMs which are split, but otherwise the same.
-       ROM_LOAD( "sai2.bin", 0x00000, 0x10000, CRC(baa5a3b9) )     0,1
-       ROM_LOAD( "sai3.bin", 0x10000, 0x10000, CRC(532d59be) )     2,3
-    */
+	/*
+	 * Orientation of bootleg ROMs which are split, but otherwise the same.
+	 * ROM_LOAD( "sai2.bin", 0x00000, 0x10000, CRC(baa5a3b9) )     0,1
+	 * ROM_LOAD( "sai3.bin", 0x10000, 0x10000, CRC(532d59be) )     2,3
+	 */
 
 	ROM_REGION(0x80000, REGION_GFX2, ROMREGION_DISPOSE )	/* Sprites */
 	ROM_LOAD( "23j7-0.103",   0x00000, 0x20000, CRC(2f445030) SHA1(3fcf32097e655e963d952d01a30396dc195269ca) )	/* 2,3 */
 	ROM_LOAD( "23j8-0.102",   0x20000, 0x20000, CRC(237f725a) SHA1(47bebe5b9878ca10fe6efd4f353717e53a372416) )	/* 2,3 */
 	ROM_LOAD( "23j9-0.101",   0x40000, 0x20000, CRC(8caf6097) SHA1(50ad192f831b055586a4a9974f8c6c2f2063ede5) )	/* 0,1 */
 	ROM_LOAD( "23ja-0.100",   0x60000, 0x20000, CRC(f678594f) SHA1(4bdcf9407543925f4630a8c7f1f48b85f76343a9) )	/* 0,1 */
-	/* Orientation of bootleg ROMs which are split, but otherwise the same
-       ROM_LOAD( "sai23.bin", 0x00000, 0x10000, CRC(12b56225) )    2,3
-       ROM_LOAD( "sai22.bin", 0x10000, 0x10000, CRC(b592aa9b) )    2,3
-       ROM_LOAD( "sai21.bin", 0x20000, 0x10000, CRC(a331ba3d) )    2,3
-       ROM_LOAD( "sai20.bin", 0x30000, 0x10000, CRC(2515d742) )    2,3
-       ROM_LOAD( "sai19.bin", 0x40000, 0x10000, CRC(d796f2e4) )    0,1
-       ROM_LOAD( "sai18.bin", 0x50000, 0x10000, CRC(c9e1c2f9) )    0,1
-       ROM_LOAD( "roku17.bin",0x60000, 0x10000, CRC(00b6db0a) )    0,1
-       ROM_LOAD( "sai16.bin", 0x70000, 0x10000, CRC(f196818b) )    0,1
-    */
+	/*
+	 * Orientation of bootleg ROMs which are split, but otherwise the same
+	 * ROM_LOAD( "sai23.bin", 0x00000, 0x10000, CRC(12b56225) )    2,3
+	 * ROM_LOAD( "sai22.bin", 0x10000, 0x10000, CRC(b592aa9b) )    2,3
+	 * ROM_LOAD( "sai21.bin", 0x20000, 0x10000, CRC(a331ba3d) )    2,3
+	 * ROM_LOAD( "sai20.bin", 0x30000, 0x10000, CRC(2515d742) )    2,3
+	 * ROM_LOAD( "sai19.bin", 0x40000, 0x10000, CRC(d796f2e4) )    0,1
+	 * ROM_LOAD( "sai18.bin", 0x50000, 0x10000, CRC(c9e1c2f9) )    0,1
+	 * ROM_LOAD( "roku17.bin",0x60000, 0x10000, CRC(00b6db0a) )    0,1
+	 * ROM_LOAD( "sai16.bin", 0x70000, 0x10000, CRC(f196818b) )    0,1
+	 */
 
 	ROM_REGION(0x40000, REGION_GFX3, ROMREGION_DISPOSE )	/* Background */
 	ROM_LOAD( "a-13", 0x00000, 0x10000, CRC(b745cac4) SHA1(759767ca7c5123b03b9e1a42bb105d194cb76400) )
@@ -850,7 +855,7 @@ ROM_END
 
 
 
-/*   ( YEAR  NAME      PARENT    MACHINE   INPUT     INIT    MONITOR COMPANY    FULLNAME     FLAGS ) */
+/* ( YEAR  NAME      PARENT    MACHINE   INPUT     INIT    MONITOR COMPANY    FULLNAME     FLAGS ) */
 GAME( 1988, chinagat, 0,        chinagat, chinagat, 0     , ROT0, "[Technos] (Taito Romstar license)", "China Gate (US)", 0 )
 GAME( 1988, saiyugou, chinagat, chinagat, chinagat, 0     , ROT0, "Technos", "Sai Yu Gou Ma Roku (Japan)", 0 )
 GAME( 1988, saiyugb1, chinagat, saiyugb1, chinagat, 0     , ROT0, "bootleg", "Sai Yu Gou Ma Roku (Japan bootleg 1)", GAME_IMPERFECT_SOUND )

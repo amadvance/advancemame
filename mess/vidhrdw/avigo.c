@@ -1,21 +1,15 @@
 // license:GPL-2.0+
 // copyright-holders:Kevin Thacker,Sandro Ronco
-/***************************************************************************
-
-  avigo.c
-
-  Functions to emulate the video hardware of the TI Avigo 100 PDA
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the TI Avigo 100 PDA
+ */
 
 #include "driver.h"
 #include "artwork.h"
 #include "vidhrdw/generic.h"
 #include "includes/avigo.h"
 
-/***************************************************************************
-  Start the video hardware emulation.
-***************************************************************************/
+/* Start the video hardware emulation. */
 
 /* backdrop */
 struct artwork_info *avigo_backdrop;
@@ -27,13 +21,13 @@ static unsigned char *avigo_video_memory;
 /* current column to read/write */
 static UINT8 avigo_screen_column = 0;
 
-//#define AVIGO_VIDEO_DEBUG
+/* #define AVIGO_VIDEO_DEBUG */
 
 static int stylus_x;
 static int stylus_y;
 
 
-/* colour table filled in from avigo colour table*/
+/* colour table filled in from avigo colour table */
 static UINT32 stylus_color_table[3] = {0,0,0};
 
 static gfx_layout pointerlayout =
@@ -154,7 +148,9 @@ static unsigned char avigo_palette[AVIGO_NUM_COLOURS * 3] =
 };
 
 
-/* Initialise the palette */
+/**
+ * Initialise the palette
+ */
 PALETTE_INIT( avigo )
 {
 	palette_set_colors(0, avigo_palette, sizeof(avigo_palette) / 3);
@@ -167,11 +163,11 @@ unsigned int avigo_ad_y;
 
 
 
-/***************************************************************************
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function,
-  it will be called by the main emulation engine.
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function,
+ * it will be called by the main emulation engine.
+ */
 VIDEO_UPDATE( avigo )
 {
     int y;

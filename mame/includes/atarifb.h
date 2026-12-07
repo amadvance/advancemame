@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour, Patrick Lawrence, Brad Oliver
-/*************************************************************************
-
-    Atari Football hardware
-
-*************************************************************************/
+/*
+ * Atari Football hardware
+ */
 
 #include "sound/discrete.h"
 
@@ -21,13 +19,9 @@
 #define ATARIFB_HIT_EN			NODE_05
 
 
-/*----------- defined in drivers/atarifb.c -----------*/
-
 extern int atarifb_game;
 extern int atarifb_lamp1, atarifb_lamp2;
 
-
-/*----------- defined in machine/atarifb.c -----------*/
 
 WRITE8_HANDLER( atarifb_out1_w );
 WRITE8_HANDLER( atarifb_out2_w );
@@ -38,13 +32,9 @@ READ8_HANDLER( atarifb4_in0_r );
 READ8_HANDLER( atarifb4_in2_r );
 
 
-/*----------- defined in sndhrdw/atarifb.c -----------*/
-
 extern struct discrete_sound_block atarifb_discrete_interface[];
 extern struct discrete_sound_block abaseb_discrete_interface[];
 
-
-/*----------- defined in vidhrdw/atarifb.c -----------*/
 
 extern size_t atarifb_alphap1_vram_size;
 extern size_t atarifb_alphap2_vram_size;

@@ -1,7 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Philip Bennett
 
-/* Entertainment Sciences Real-Time Image Processor video hardware */
+/*
+ * Entertainment Sciences Real-Time Image Processor video hardware
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"

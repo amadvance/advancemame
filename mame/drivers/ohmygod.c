@@ -1,17 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Oh My God!       (c) 1993 Atlus
-Naname de Magic! (c) 1994 Atlus
-
-driver by Nicola Salmoria
-
-Notes:
-- not sure about the scroll registers
-- lots of unknown RAM, maybe other gfx planes not used by this game
-
-***************************************************************************/
+/*
+ * Oh My God!       (c) 1993 Atlus
+ * Naname de Magic! (c) 1994 Atlus
+ *
+ * driver by Nicola Salmoria
+ *
+ * Notes:
+ * - not sure about the scroll registers
+ * - lots of unknown RAM, maybe other gfx planes not used by this game
+ */
 
 #include "driver.h"
 #include "sound/okim6295.h"
@@ -144,7 +142,7 @@ INPUT_PORTS_START( ohmygod )
 	PORT_DIPSETTING(      0x0f00, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(      0x0300, "5 Coins/6 Credits" )
 	PORT_DIPSETTING(      0x0200, DEF_STR( 4C_5C ) )
-//  PORT_DIPSETTING(      0x0600, DEF_STR( 2C_3C ) )
+/* PORT_DIPSETTING(      0x0600, DEF_STR( 2C_3C ) ) */
 	PORT_DIPSETTING(      0x0100, DEF_STR( 2C_3C ) )
 	PORT_DIPSETTING(      0x0e00, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(      0x0d00, DEF_STR( 1C_3C ) )
@@ -161,7 +159,7 @@ INPUT_PORTS_START( ohmygod )
 	PORT_DIPSETTING(      0xf000, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(      0x3000, "5 Coins/6 Credits" )
 	PORT_DIPSETTING(      0x2000, DEF_STR( 4C_5C ) )
-//  PORT_DIPSETTING(      0x6000, DEF_STR( 2C_3C ) )
+/* PORT_DIPSETTING(      0x6000, DEF_STR( 2C_3C ) ) */
 	PORT_DIPSETTING(      0x1000, DEF_STR( 2C_3C ) )
 	PORT_DIPSETTING(      0xe000, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(      0xd000, DEF_STR( 1C_3C ) )
@@ -244,7 +242,7 @@ INPUT_PORTS_START( naname )
 	PORT_DIPSETTING(      0x0f00, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(      0x0300, "5 Coins/6 Credits" )
 	PORT_DIPSETTING(      0x0200, DEF_STR( 4C_5C ) )
-//  PORT_DIPSETTING(      0x0600, DEF_STR( 2C_3C ) )
+/* PORT_DIPSETTING(      0x0600, DEF_STR( 2C_3C ) ) */
 	PORT_DIPSETTING(      0x0100, DEF_STR( 2C_3C ) )
 	PORT_DIPSETTING(      0x0e00, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(      0x0d00, DEF_STR( 1C_3C ) )
@@ -261,7 +259,7 @@ INPUT_PORTS_START( naname )
 	PORT_DIPSETTING(      0xf000, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(      0x3000, "5 Coins/6 Credits" )
 	PORT_DIPSETTING(      0x2000, DEF_STR( 4C_5C ) )
-//  PORT_DIPSETTING(      0x6000, DEF_STR( 2C_3C ) )
+/* PORT_DIPSETTING(      0x6000, DEF_STR( 2C_3C ) ) */
 	PORT_DIPSETTING(      0x1000, DEF_STR( 2C_3C ) )
 	PORT_DIPSETTING(      0xe000, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(      0xd000, DEF_STR( 1C_3C ) )
@@ -362,12 +360,6 @@ static MACHINE_DRIVER_START( ohmygod )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( ohmygod )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )

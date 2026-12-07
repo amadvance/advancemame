@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner
-/***************************************************************************
-
-  cbm vc20/c64
-  cbm c16 series (other physical representation)
-  tape/cassette/datassette emulation
-
-***************************************************************************/
+/*
+ * cbm vc20/c64
+ * cbm c16 series (other physical representation)
+ * tape/cassette/datassette emulation
+ */
 #include <ctype.h>
 #include <stdio.h>
 
@@ -79,7 +77,9 @@ struct
 
 /* from sound/samples.c no changes (static declared) */
 /* readsamples not useable (loads files only from sample or game directory) */
-/* and doesn't search the rompath */
+/**
+ * And doesn't search the rompath
+ */
 static struct GameSample *vc20_read_wav_sample (mame_file *f)
 {
 	/* NPW 28-Feb-2005 - this code sucks */
@@ -260,7 +260,8 @@ static void vc20_tape_byte (void)
 {
 	static int bit = 0, parity = 0;
 
-	/* convert one byte to vc20 tape data
+	/*
+	 * convert one byte to vc20 tape data
 	 * puls wide modulation
 	 * 3 type of pulses (quadratic on/off pulse)
 	 * K (short) 176 microseconds
@@ -305,11 +306,13 @@ static void vc20_tape_byte (void)
 	}
 }
 
-/* 01 prg id
+/**
+ * 01 prg id
  * lo hi load address
  * lo hi end address
  * 192-5-1 bytes: filename (filled with 0x20)
- * xor chksum */
+ * xor chksum
+ */
 static void vc20_tape_prgheader (void)
 {
 	static int i = 0;
@@ -700,7 +703,9 @@ int vc20_tape_read (void)
 	return 0;
 }
 
-/* here for decoding tape formats */
+/**
+ * Here for decoding tape formats
+ */
 void vc20_tape_write (int data)
 {
 	switch (tape.type)
@@ -791,15 +796,15 @@ void vc20tape_device_getinfo(const device_class *devclass, UINT32 state, union d
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_CASSETTE; break;
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_vc20_tape; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_vc20_tape; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "wav"); break;
 	}
 }

@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Uki
-/*****************************************************************************
-
-Mahjong Sisters (c) 1986 Toa Plan
-
-    Driver by Uki
-
-*****************************************************************************/
+/*
+ * Mahjong Sisters (c) 1986 Toa Plan
+ *
+ *     Driver by Uki
+ */
 
 #include "driver.h"
 #include "sound/dac.h"
@@ -31,8 +29,6 @@ static int mjsister_input_sel2;
 static int rombank0,rombank1;
 
 static unsigned int dac_adr,dac_bank,dac_adr_s,dac_adr_e,dac_busy;
-
-/****************************************************************************/
 
 static void dac_callback(int param)
 {
@@ -137,7 +133,7 @@ static READ8_HANDLER( mjsister_keys_r )
 	int p,i,ret = 0;
 
 	p = mjsister_input_sel1 & 0x3f;
-//  p |= ((mjsister_input_sel2 & 8) << 4) | ((mjsister_input_sel2 & 0x20) << 1);
+/* p |= ((mjsister_input_sel2 & 8) << 4) | ((mjsister_input_sel2 & 0x20) << 1); */
 
 	for (i=0; i<6; i++)
 	{
@@ -147,8 +143,6 @@ static READ8_HANDLER( mjsister_keys_r )
 
 	return ret;
 }
-
-/****************************************************************************/
 
 static ADDRESS_MAP_START( mjsister_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x77ff) AM_READ(MRA8_ROM)
@@ -181,8 +175,6 @@ static ADDRESS_MAP_START( mjsister_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x34, 0x34) AM_WRITE(mjsister_dac_adr_s_w)
 	AM_RANGE(0x35, 0x35) AM_WRITE(mjsister_dac_adr_e_w)
 ADDRESS_MAP_END
-
-/****************************************************************************/
 
 INPUT_PORTS_START( mjsister )
 
@@ -296,8 +288,6 @@ INPUT_PORTS_START( mjsister )
 
 INPUT_PORTS_END
 
-/****************************************************************************/
-
 static struct AY8910interface ay8910_interface =
 {
 	input_port_0_r,
@@ -337,12 +327,6 @@ static MACHINE_DRIVER_START( mjsister )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( mjsister )
 	ROM_REGION( 0x30000, REGION_CPU1, 0 )   /* CPU */
 	ROM_LOAD( "ms00.bin",  0x00000, 0x08000, CRC(9468c33b) SHA1(63aecdcaa8493d58549dfd1d217743210cf953bc) )
@@ -354,10 +338,10 @@ ROM_START( mjsister )
 	ROM_LOAD( "ms04.bin", 0x10000,  0x10000, CRC(641b09c1) SHA1(15cde906175bcb5190d36cc91cbef003ef91e425) )
 
 	ROM_REGION( 0x00400, REGION_PROMS, 0 ) /* color PROMs */
-	ROM_LOAD( "ms05.bpr", 0x0000,  0x0100, CRC(dd231a5f) SHA1(be008593ac8ba8f5a1dd5b188dc7dc4c03016805) ) // R
-	ROM_LOAD( "ms06.bpr", 0x0100,  0x0100, CRC(df8e8852) SHA1(842a891440aef55a560d24c96f249618b9f4b97f) ) // G
-	ROM_LOAD( "ms07.bpr", 0x0200,  0x0100, CRC(6cb3a735) SHA1(468ae3d40552dc2ec24f5f2988850093d73948a6) ) // B
-	ROM_LOAD( "ms08.bpr", 0x0300,  0x0100, CRC(da2b3b38) SHA1(4de99c17b227653bc1b904f1309f447f5a0ab516) ) // ?
+	ROM_LOAD( "ms05.bpr", 0x0000,  0x0100, CRC(dd231a5f) SHA1(be008593ac8ba8f5a1dd5b188dc7dc4c03016805) ) /* R */
+	ROM_LOAD( "ms06.bpr", 0x0100,  0x0100, CRC(df8e8852) SHA1(842a891440aef55a560d24c96f249618b9f4b97f) ) /* G */
+	ROM_LOAD( "ms07.bpr", 0x0200,  0x0100, CRC(6cb3a735) SHA1(468ae3d40552dc2ec24f5f2988850093d73948a6) ) /* B */
+	ROM_LOAD( "ms08.bpr", 0x0300,  0x0100, CRC(da2b3b38) SHA1(4de99c17b227653bc1b904f1309f447f5a0ab516) ) /* ? */
 ROM_END
 
 GAME( 1986, mjsister, 0, mjsister, mjsister, 0, ROT0, "Toaplan", "Mahjong Sisters (Japan)", 0 )

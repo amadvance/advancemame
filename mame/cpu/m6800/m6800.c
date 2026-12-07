@@ -1,57 +1,57 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*** m6800: Portable 6800 class  emulator *************************************
-
-    m6800.c
-
-    References:
-
-        6809 Simulator V09, By L.C. Benschop, Eidnhoven The Netherlands.
-
-        m6809: Portable 6809 emulator, DS (6809 code in MAME, derived from
-            the 6809 Simulator V09)
-
-        6809 Microcomputer Programming & Interfacing with Experiments"
-            by Andrew C. Staugaard, Jr.; Howard W. Sams & Co., Inc.
-
-    System dependencies:    UINT16 must be 16 bit unsigned int
-                            UINT8 must be 8 bit unsigned int
-                            UINT32 must be more than 16 bits
-                            arrays up to 65536 bytes must be supported
-                            machine must be twos complement
-
-History
-991031  ZV
-    Added NSC-8105 support
-
-990319  HJB
-    Fixed wrong LSB/MSB order for push/pull word.
-    Subtract .extra_cycles at the beginning/end of the exectuion loops.
-
-990316  HJB
-    Renamed to 6800, since that's the basic CPU.
-    Added different cycle count tables for M6800/2/8, M6801/3 and HD63701.
-
-990314  HJB
-    Also added the M6800 subtype.
-
-990311  HJB
-    Added _info functions. Now uses static m6808_Regs struct instead
-    of single statics. Changed the 16 bit registers to use the generic
-    PAIR union. Registers defined using macros. Split the core into
-    four execution loops for M6802, M6803, M6808 and HD63701.
-    TST, TSTA and TSTB opcodes reset carry flag.
-TODO:
-    Verify invalid opcodes for the different CPU types.
-    Add proper credits to _info functions.
-    Integrate m6808_Flags into the registers (multiple m6808 type CPUs?)
-
-990301  HJB
-    Modified the interrupt handling. No more pending interrupt checks.
-    WAI opcode saves state, when an interrupt is taken (IRQ or OCI),
-    the state is only saved if not already done by WAI.
-
-*****************************************************************************/
+/*
+ * m6800: Portable 6800 class  emulator
+ *
+ *     m6800.c
+ *
+ *     References:
+ *
+ *         6809 Simulator V09, By L.C. Benschop, Eidnhoven The Netherlands.
+ *
+ *         m6809: Portable 6809 emulator, DS (6809 code in MAME, derived from
+ *             the 6809 Simulator V09)
+ *
+ *         6809 Microcomputer Programming & Interfacing with Experiments"
+ *             by Andrew C. Staugaard, Jr.; Howard W. Sams & Co., Inc.
+ *
+ *     System dependencies:    UINT16 must be 16 bit unsigned int
+ *                             UINT8 must be 8 bit unsigned int
+ *                             UINT32 must be more than 16 bits
+ *                             arrays up to 65536 bytes must be supported
+ *                             machine must be twos complement
+ *
+ * History
+ * 991031  ZV
+ *     Added NSC-8105 support
+ *
+ * 990319  HJB
+ *     Fixed wrong LSB/MSB order for push/pull word.
+ *     Subtract .extra_cycles at the beginning/end of the exectuion loops.
+ *
+ * 990316  HJB
+ *     Renamed to 6800, since that's the basic CPU.
+ *     Added different cycle count tables for M6800/2/8, M6801/3 and HD63701.
+ *
+ * 990314  HJB
+ *     Also added the M6800 subtype.
+ *
+ * 990311  HJB
+ *     Added _info functions. Now uses static m6808_Regs struct instead
+ *     of single statics. Changed the 16 bit registers to use the generic
+ *     PAIR union. Registers defined using macros. Split the core into
+ *     four execution loops for M6802, M6803, M6808 and HD63701.
+ *     TST, TSTA and TSTB opcodes reset carry flag.
+ * TODO:
+ *     Verify invalid opcodes for the different CPU types.
+ *     Add proper credits to _info functions.
+ *     Integrate m6808_Flags into the registers (multiple m6808 type CPUs?)
+ *
+ * 990301  HJB
+ *     Modified the interrupt handling. No more pending interrupt checks.
+ *     WAI opcode saves state, when an interrupt is taken (IRQ or OCI),
+ *     the state is only saved if not already done by WAI.
+ */
 
 
 #include "debugger.h"
@@ -69,7 +69,6 @@ TODO:
 /* 6800 Registers */
 typedef struct
 {
-//  int     subtype;        /* CPU subtype */
 	PAIR	ppc;			/* Previous program counter */
 	PAIR	pc; 			/* Program counter */
 	PAIR	s;				/* Stack pointer */
@@ -252,8 +251,10 @@ static UINT8 m6800_win_layout[] = {
 	}															\
 }
 
-/* CC masks                       HI NZVC
-                                7654 3210   */
+/*
+ * CC masks                       HI NZVC
+ *                              7654 3210
+ */
 #define CLR_HNZVC	CC&=0xd0
 #define CLR_NZV 	CC&=0xf1
 #define CLR_HNZC	CC&=0xd2
@@ -488,7 +489,9 @@ INLINE void WM16( UINT32 Addr, PAIR *p )
 	WM( (Addr+1)&0xffff, p->b.l );
 }
 
-/* IRQ enter */
+/**
+ * IRQ enter
+ */
 static void ENTER_INTERRUPT(const char *message,UINT16 irq_vector)
 {
 	LOG((message, cpu_getactivecpu()));
@@ -512,13 +515,15 @@ static void ENTER_INTERRUPT(const char *message,UINT16 irq_vector)
 	CHANGE_PC();
 }
 
-/* check OCI or TOI */
+/**
+ * Check OCI or TOI
+ */
 static void check_timer_event(void)
 {
 	/* OCI */
 	if( CTD >= OCD)
 	{
-		OCH++;	// next IRQ point
+		OCH++;	/* next IRQ point */
 		m6800.tcsr |= TCSR_OCF;
 		m6800.pending_tcsr |= TCSR_OCF;
 		MODIFIED_tcsr;
@@ -528,7 +533,7 @@ static void check_timer_event(void)
 	/* TOI */
 	if( CTD >= TOD)
 	{
-		TOH++;	// next IRQ point
+		TOH++;	/* next IRQ point */
 		m6800.tcsr |= TCSR_TOF;
 		m6800.pending_tcsr |= TCSR_TOF;
 		MODIFIED_tcsr;
@@ -545,9 +550,9 @@ static void check_timer_event(void)
 /* include the opcode functions */
 #include "6800ops.c"
 
-/****************************************************************************
+/**
  * Reset registers to their initial values
- ****************************************************************************/
+ */
 static void state_register(const char *type, int index)
 {
 	state_save_register_item(type, index, m6800.ppc.w.l);
@@ -608,17 +613,17 @@ static void m6800_reset(void)
 	m6800.ram_ctrl |= 0x40;
 }
 
-/****************************************************************************
+/**
  * Shut down CPU emulatio
- ****************************************************************************/
+ */
 static void m6800_exit(void)
 {
 	/* nothing to do */
 }
 
-/****************************************************************************
+/**
  * Get all registers in given buffer
- ****************************************************************************/
+ */
 static void m6800_get_context(void *dst)
 {
 	if( dst )
@@ -626,9 +631,9 @@ static void m6800_get_context(void *dst)
 }
 
 
-/****************************************************************************
+/**
  * Set all registers to given values
- ****************************************************************************/
+ */
 static void m6800_set_context(void *src)
 {
 	if( src )
@@ -682,9 +687,9 @@ static void set_irq_line(int irqline, int state)
 	}
 }
 
-/****************************************************************************
+/**
  * Execute cycles CPU cycles. Return number of cycles really executed
- ****************************************************************************/
+ */
 static int m6800_execute(int cycles)
 {
 	UINT8 ireg;
@@ -986,9 +991,6 @@ static offs_t m6800_dasm(char *buffer, offs_t pc)
 #endif
 }
 
-/****************************************************************************
- * M6801 almost (fully?) equal to the M6803
- ****************************************************************************/
 #if (HAS_M6801)
 static void m6801_init(int index, int clock, const void *config, int (*irqcallback)(int))
 {
@@ -1010,9 +1012,6 @@ static offs_t m6801_dasm(char *buffer, offs_t pc)
 
 #endif
 
-/****************************************************************************
- * M6802 almost (fully?) equal to the M6800
- ****************************************************************************/
 #if (HAS_M6802)
 static void m6802_init(int index, int clock, const void *config, int (*irqcallback)(int))
 {
@@ -1034,9 +1033,6 @@ static offs_t m6802_dasm(char *buffer, offs_t pc)
 
 #endif
 
-/****************************************************************************
- * M6803 almost (fully?) equal to the M6801
- ****************************************************************************/
 #if (HAS_M6803)
 void m6803_init(int index, int clock, const void *config, int (*irqcallback)(int))
 {
@@ -1047,9 +1043,7 @@ void m6803_init(int index, int clock, const void *config, int (*irqcallback)(int
 }
 #endif
 
-/****************************************************************************
- * Execute cycles CPU cycles. Return number of cycles really executed
- ****************************************************************************/
+/* Execute cycles CPU cycles. Return number of cycles really executed */
 #if (HAS_M6803||HAS_M6801)
 static int m6803_execute(int cycles)
 {
@@ -1368,9 +1362,6 @@ ADDRESS_MAP_END
 
 #endif
 
-/****************************************************************************
- * M6808 almost (fully?) equal to the M6800
- ****************************************************************************/
 #if (HAS_M6808)
 static void m6808_init(int index, int clock, const void *config, int (*irqcallback)(int))
 {
@@ -1391,9 +1382,6 @@ static offs_t m6808_dasm(char *buffer, offs_t pc)
 }
 #endif
 
-/****************************************************************************
- * HD63701 similiar to the M6800
- ****************************************************************************/
 #if (HAS_HD63701)
 static void hd63701_init(int index, int clock, const void *config, int (*irqcallback)(int))
 {
@@ -1402,9 +1390,9 @@ static void hd63701_init(int index, int clock, const void *config, int (*irqcall
 	m6800.irq_callback = irqcallback;
 	state_register("hd63701", index);
 }
-/****************************************************************************
+/**
  * Execute cycles CPU cycles. Return number of cycles really executed
- ****************************************************************************/
+ */
 static int hd63701_execute(int cycles)
 {
 	UINT8 ireg;
@@ -1696,13 +1684,13 @@ static int hd63701_execute(int cycles)
 	return cycles - m6800_ICount;
 }
 
-/*
-    if change_pc() direccted these areas ,Call hd63701_trap_pc().
-    'mode' is selected by the sense of p2.0,p2.1,and p2.3 at reset timming.
-    mode 0,1,2,4,6 : $0000-$001f
-    mode 5         : $0000-$001f,$0200-$efff
-    mode 7         : $0000-$001f,$0100-$efff
-*/
+/**
+ * If change_pc() direccted these areas ,Call hd63701_trap_pc().
+ * 'mode' is selected by the sense of p2.0,p2.1,and p2.3 at reset timming.
+ * mode 0,1,2,4,6 : $0000-$001f
+ * mode 5         : $0000-$001f,$0200-$efff
+ * mode 7         : $0000-$001f,$0100-$efff
+ */
 void hd63701_trap_pc(void)
 {
 	TAKE_TRAP;
@@ -1729,10 +1717,10 @@ static offs_t hd63701_dasm(char *buffer, offs_t pc)
 }
 #endif
 
-/****************************************************************************
+/*
  * NSC-8105 similiar to the M6800, but the opcodes are scrambled and there
  * is at least one new opcode ($fc)
- ****************************************************************************/
+ */
 #if (HAS_NSC8105)
 static void nsc8105_init(int index, int clock, const void *config, int (*irqcallback)(int))
 {
@@ -1740,9 +1728,9 @@ static void nsc8105_init(int index, int clock, const void *config, int (*irqcall
 	m6800.cycles = cycles_nsc8105;
 	state_register("nsc8105", index);
 }
-/****************************************************************************
+/**
  * Execute cycles CPU cycles. Return number of cycles really executed
- ****************************************************************************/
+ */
 static int nsc8105_execute(int cycles)
 {
 	UINT8 ireg;
@@ -2249,15 +2237,11 @@ static WRITE8_HANDLER( m6803_internal_registers_w )
 #endif
 
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void m6800_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + M6800_IRQ_LINE:set_irq_line(M6800_IRQ_LINE, info->i);		break;
 		case CPUINFO_INT_INPUT_STATE + M6800_TIN_LINE:set_irq_line(M6800_TIN_LINE, info->i);		break;
 		case CPUINFO_INT_INPUT_STATE + INPUT_LINE_NMI:set_irq_line(INPUT_LINE_NMI, info->i);		break;
@@ -2275,15 +2259,11 @@ static void m6800_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void m6800_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(m6800);				break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 2;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -2320,7 +2300,7 @@ void m6800_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + M6800_X:			info->i = m6800.x.w.l;					break;
 		case CPUINFO_INT_REGISTER + M6800_WAI_STATE:	info->i = m6800.wai_state;				break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = m6800_set_info;			break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = m6800_get_context;	break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = m6800_set_context;	break;
@@ -2334,7 +2314,7 @@ void m6800_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = m6800_reg_layout;				break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = m6800_win_layout;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "M6800"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Motorola 6800"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.1"); break;
@@ -2365,24 +2345,21 @@ void m6800_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_M6801)
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
 
 void m6801_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_IO:		info->i = 8;					break;
 		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_IO: 		info->i = 9;					break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_INIT:							info->init = m6801_init;				break;
 		case CPUINFO_PTR_EXECUTE:						info->execute = m6803_execute;			break;
 		case CPUINFO_PTR_DISASSEMBLE:					info->disassemble = m6801_dasm;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "M6801"); break;
 
 		default:
@@ -2394,19 +2371,16 @@ void m6801_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_M6802)
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
 
 void m6802_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_INIT:							info->init = m6802_init;				break;
 		case CPUINFO_PTR_DISASSEMBLE:					info->disassemble = m6802_dasm;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "M6802"); break;
 
 		default:
@@ -2418,26 +2392,23 @@ void m6802_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_M6803)
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
 
 void m6803_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_IO:		info->i = 8;					break;
 		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_IO: 		info->i = 9;					break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_INIT:							info->init = m6803_init;				break;
 		case CPUINFO_PTR_EXECUTE:						info->execute = m6803_execute;			break;
 		case CPUINFO_PTR_DISASSEMBLE:					info->disassemble = m6803_dasm;			break;
 
 		case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_PROGRAM: info->internal_map = construct_map_m6803_mem; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "M6803"); break;
 
 		default:
@@ -2449,19 +2420,16 @@ void m6803_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_M6808)
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
 
 void m6808_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_INIT:							info->init = m6808_init;				break;
 		case CPUINFO_PTR_DISASSEMBLE:					info->disassemble = m6808_dasm;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "M6808"); break;
 
 		default:
@@ -2473,24 +2441,21 @@ void m6808_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_HD63701)
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
 
 void hd63701_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_IO:		info->i = 8;					break;
 		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_IO: 		info->i = 9;					break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_INIT:							info->init = hd63701_init;				break;
 		case CPUINFO_PTR_EXECUTE:						info->execute = hd63701_execute;		break;
 		case CPUINFO_PTR_DISASSEMBLE:					info->disassemble = hd63701_dasm;		break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "HD63701"); break;
 
 		default:
@@ -2502,20 +2467,17 @@ void hd63701_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_NSC8105)
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
 
 void nsc8105_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_INIT:							info->init = nsc8105_init;				break;
 		case CPUINFO_PTR_EXECUTE:						info->execute = nsc8105_execute;		break;
 		case CPUINFO_PTR_DISASSEMBLE:					info->disassemble = nsc8105_dasm;		break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "NSC8105"); break;
 
 		default:

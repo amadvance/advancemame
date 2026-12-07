@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/****************************************************************************
-
-	opresolv.h
-
-	Extensible ranged option resolution handling
-
-****************************************************************************/
+/*
+ * Extensible ranged option resolution handling
+ */
 
 #include <assert.h>
 #include <ctype.h>
@@ -44,7 +40,9 @@ struct _option_resolution
 
 
 
-/* syntax errors are generally indicative of some sort of internal error */
+/**
+ * Syntax errors are generally indicative of some sort of internal error
+ */
 static void syntaxerror(const char *str)
 {
 #ifdef MAME_DEBUG

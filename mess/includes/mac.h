@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, Raphael Nabet, R. Belmont
-/*********************************************************************
-
-	mac.h
-	
-	MESS Macintosh driver declarations
-
-*********************************************************************/
+/*
+ * MESS Macintosh driver declarations
+ */
 
 #ifndef MESS_MAC_H
 #define MESS_MAC_H

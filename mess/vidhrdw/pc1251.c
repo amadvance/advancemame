@@ -159,8 +159,10 @@ VIDEO_UPDATE( pc1251 )
 	pocketc_draw_special(bitmap,RIGHT+68,DOWN-10,rsv,
 						pc1251_lcd.reg[0x3e]&4?color[1]:color[0]);
 
-	/* 0x3c 1 def?, 4 g, 8 de
-	   0x3d 2 shift, 4 rad, 8 error
-	   0x3e 1 pro?, 2 run?, 4rsv?*/
+	/*
+	 * 0x3c 1 def?, 4 g, 8 de
+	 * 0x3d 2 shift, 4 rad, 8 error
+	 * 0x3e 1 pro?, 2 run?, 4rsv?
+	 */
 }
 

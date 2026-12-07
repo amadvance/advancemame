@@ -1,11 +1,11 @@
 // license:LGPL-2.1+
 // copyright-holders:Peter Gutmann, Andrew Kuchling, Niels Moeller
-/* sha1.h
- *
+/*
  * The sha1 hash function.
  */
 
-/* nettle, low-level cryptographics library
+/*
+ * nettle, low-level cryptographics library
  *
  * Copyright (C) 2001 Niels Moeller
  *

@@ -1,61 +1,60 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese, Mariusz Wojcieszek
-/******************************************************************************************
-System Control Unit - DSP emulator version 0.06
-
-Written by Angelo Salese & Mariusz Wojcieszek
-
-Changelog:
-051129: Mariusz Wojcieszek
-- Fixed parallel instructions which increment CT registers to update CT register only
-  once, after dsp operation is finished. This fixes instructions like
-  MOV MC0,X MOV MC0,Y used by vfremix
-- Changed ALU 32bit instructions to not sign extend their result when loaded to ALU.
-  This matches Sega's dspsim behaviour.
-- Changed DMA addnumber handling to match Sega's dspsim.
-
-050813: Mariusz Wojcieszek
-- Fixed add number in DSP DMA
-
-050412: Angelo Salese
-- Fixed the T0F behaviour in the DMA operation,it was causing an hang in Treasure Hunt
-  due of that.
-- Removed the dsp.log file creation when you are not using the debug build
-
-041114: Angelo Salese
-- Finished flags in ALU opcodes
-- SR opcode: MSB does not change.
-
-040328: Mariusz Wojcieszek
-- rewritten ALU and MUL operations using signed arithmetics
-- improved DMA
-- fixed MOV ALH,x
-
-031211: Mariusz Wojcieszek
-- result of ALU command is stored into ALU register
-- X-Bus command: MOV [s],X can be executed in parallel to other X-Bus commands
-- Y-Bus command: MOV [s],Y can be executed in parallel to other Y-Bus commands
-- Jump and LPS/BTM support:
-    jump addresses are absolute,
-    prefetched instructions are executed before jump is taken
-- after each instruction, X and Y is multiplied and contents are loaded into MUL register
-- fixed RL8
-- fixed MVI
-- flags computation in MVI and JMP is partly guessed (because of errors in docs)
-- added reading DSP mem from SH2 side
-- overworked disassembler
-
- TODO:
-- Disassembler: complete it
-- (Maybe) Convert this to cpu structure
-- Add control flags
-
-******************************************************************************************/
+/*
+ * System Control Unit - DSP emulator version 0.06
+ *
+ * Written by Angelo Salese & Mariusz Wojcieszek
+ *
+ * Changelog:
+ * 051129: Mariusz Wojcieszek
+ * - Fixed parallel instructions which increment CT registers to update CT register only
+ *   once, after dsp operation is finished. This fixes instructions like
+ *   MOV MC0,X MOV MC0,Y used by vfremix
+ * - Changed ALU 32bit instructions to not sign extend their result when loaded to ALU.
+ *   This matches Sega's dspsim behaviour.
+ * - Changed DMA addnumber handling to match Sega's dspsim.
+ *
+ * 050813: Mariusz Wojcieszek
+ * - Fixed add number in DSP DMA
+ *
+ * 050412: Angelo Salese
+ * - Fixed the T0F behaviour in the DMA operation,it was causing an hang in Treasure Hunt
+ *   due of that.
+ * - Removed the dsp.log file creation when you are not using the debug build
+ *
+ * 041114: Angelo Salese
+ * - Finished flags in ALU opcodes
+ * - SR opcode: MSB does not change.
+ *
+ * 040328: Mariusz Wojcieszek
+ * - rewritten ALU and MUL operations using signed arithmetics
+ * - improved DMA
+ * - fixed MOV ALH,x
+ *
+ * 031211: Mariusz Wojcieszek
+ * - result of ALU command is stored into ALU register
+ * - X-Bus command: MOV [s],X can be executed in parallel to other X-Bus commands
+ * - Y-Bus command: MOV [s],Y can be executed in parallel to other Y-Bus commands
+ * - Jump and LPS/BTM support:
+ *     jump addresses are absolute,
+ *     prefetched instructions are executed before jump is taken
+ * - after each instruction, X and Y is multiplied and contents are loaded into MUL register
+ * - fixed RL8
+ * - fixed MVI
+ * - flags computation in MVI and JMP is partly guessed (because of errors in docs)
+ * - added reading DSP mem from SH2 side
+ * - overworked disassembler
+ *
+ *  TODO:
+ * - Disassembler: complete it
+ * - (Maybe) Convert this to cpu structure
+ * - Add control flags
+ */
 #include "driver.h"
 #include "machine/scudsp.h"
 #include "cpu/sh2/sh2.h"
 
-/*DSP macros*/
+/* DSP macros */
 #define PRF ((stv_scu[32] & 0x04000000) >> 26)
 #define EPF ((stv_scu[32] & 0x02000000) >> 25)
 #define T0F ((stv_scu[32] & 0x00800000) >> 23)
@@ -723,13 +722,13 @@ static void dsp_end( void )
 {
 	if(opcode & 0x08000000)
 	{
-		/*ENDI*/
+		/* ENDI */
 		if(!EF) stv_scu[32]^=0x00040000;
 		if(EXF) stv_scu[32]^=0x00100000;
 	}
 	else
 	{
-		/*END*/
+		/* END */
 		if(EXF) stv_scu[32]^=0x00100000;
 	}
 
@@ -870,11 +869,6 @@ void dsp_execute_program()
 
 
 
-/***********************************************************************
-
-    SCU DSP Disassembler
-
-************************************************************************/
 static const char* ALU_Commands[] =
 {
 	"",		/* 0000 */

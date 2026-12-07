@@ -1,26 +1,24 @@
 // license:BSD-3-Clause
 // copyright-holders:Tony La Porta, hap, Quench
-/***************************************************************************
-
-    Namco C71 (TMS320C25 with Namco internal ROM) - fast DSP core
-
-    The instructions, flags, repeat mode, interrupts and timer follow the
-    TMS320C2x core of current MAME (Tony La Porta, Quench and others,
-    BSD-3-Clause), cycle for cycle. What changes is how it is run:
-
-    - the memory is a table of 256-word pages per space, set up by the
-      driver: RAM and ROM pages are read and written directly, only the
-      pages without a pointer go through a handler;
-    - the internal RAM blocks B0/B1/B2 and the memory mapped registers
-      live in the core, B0 moves between data and program space with
-      CNFD/CNFP by swapping two page pointers;
-    - I/O ports, BIO and the serial port are plain function pointers;
-    - one switch on the opcode, the operands decoded once.
-
-    The HOLD pin is not wired on System 22 (MAME returns 0 for it), so
-    the hold logic is left out.
-
-***************************************************************************/
+/*
+ * Namco C71 (TMS320C25 with Namco internal ROM) - fast DSP core
+ *
+ * The instructions, flags, repeat mode, interrupts and timer follow the
+ * TMS320C2x core of current MAME (Tony La Porta, Quench and others,
+ * BSD-3-Clause), cycle for cycle. What changes is how it is run:
+ *
+ * - the memory is a table of 256-word pages per space, set up by the
+ *   driver: RAM and ROM pages are read and written directly, only the
+ *   pages without a pointer go through a handler;
+ * - the internal RAM blocks B0/B1/B2 and the memory mapped registers
+ *   live in the core, B0 moves between data and program space with
+ *   CNFD/CNFP by swapping two page pointers;
+ * - I/O ports, BIO and the serial port are plain function pointers;
+ * - one switch on the opcode, the operands decoded once.
+ *
+ * The HOLD pin is not wired on System 22 (MAME returns 0 for it), so
+ * the hold logic is left out.
+ */
 
 #include <stdio.h>
 #include <string.h>
@@ -126,10 +124,6 @@ static UINT8 c71_win_layout[] = {
 };
 
 
-/***************************************************************************
-    Configuration (from the driver)
-***************************************************************************/
-
 static c71_bus *bus_for(int cpunum)
 {
 	c71_bus *b = &c71_buses[cpunum];
@@ -216,11 +210,9 @@ void c71_set_idle_loop(int cpunum, int slot, UINT16 pc_start, UINT16 pc_end)
 }
 
 
-/***************************************************************************
-    Memory access
-***************************************************************************/
-
-/* page 0: memory mapped registers and B2; everything else unmapped */
+/**
+ * Page 0: memory mapped registers and B2; everything else unmapped
+ */
 static UINT16 page0_r(offs_t a)
 {
 	switch (a)
@@ -319,10 +311,6 @@ INLINE void IOWRITE(int port, UINT16 d)
 		f(port, d);
 }
 
-
-/***************************************************************************
-    Flags and helpers (as MAME tms320c2x.cpp)
-***************************************************************************/
 
 #define OP_L	(R.opcode & 0xff)
 #define OP_H	(R.opcode >> 8)
@@ -482,7 +470,9 @@ INLINE void GETDATA(int shift, int signext)
 		MODIFY_AR_ARP();
 }
 
-/* LST/LST1: the ARP is not loaded by the indirect field */
+/**
+ * LST/LST1: the ARP is not loaded by the indirect field
+ */
 INLINE void GETDATA_NOARP(void)
 {
 	if (OP_L & 0x80)
@@ -525,7 +515,9 @@ INLINE void PUTDATA_SST(UINT16 data)
 	DWRITE(R.memaccess, data);
 }
 
-/* CNFD / CNFP: B0 moves between data 0x200-0x2ff and program 0xff00-0xffff */
+/**
+ * CNFD / CNFP: B0 moves between data 0x200-0x2ff and program 0xff00-0xffff
+ */
 static void set_cnf0(int on)
 {
 	c71_bus *b = R.bus;
@@ -541,10 +533,6 @@ static void set_cnf0(int on)
 	}
 }
 
-
-/***************************************************************************
-    Instructions
-***************************************************************************/
 
 #define BRANCH_IF(cond) \
 	do { if (cond) R.PC = PREAD(R.PC); else R.PC++; MODIFY_AR_ARP(); } while (0)
@@ -722,7 +710,9 @@ static const UINT8 main_cycles[256] =
 /*f0*/ 2,2,2,2,2,2,2,2, 2,2,2,2,2,2,2,2
 };
 
-/* Dx long immediates (opcode & 0xf0f8) == 0xd000 */
+/**
+ * Dx long immediates (opcode & 0xf0f8) == 0xd000
+ */
 static void op_dx(void)
 {
 	switch (OP_L)
@@ -784,7 +774,9 @@ static void op_dx(void)
 	}
 }
 
-/* every opcode but 0xCExx and the Dx long immediates */
+/**
+ * Every opcode but 0xCExx and the Dx long immediates
+ */
 static void op_main(void)
 {
 	switch (OP_H)
@@ -1265,10 +1257,6 @@ static void op_main(void)
 }
 
 
-/***************************************************************************
-    Interrupts, timer, execution
-***************************************************************************/
-
 static int process_IRQs(void)
 {
 	/* IFR: XINT RINT TINT INT2 INT1 INT0. Not taken if masked, or after EINT */
@@ -1321,7 +1309,9 @@ static void process_timer(int clocks)
 	}
 }
 
-/* one opcode in repeat mode: 0xCExx or the main table (as MAME) */
+/**
+ * One opcode in repeat mode: 0xCExx or the main table (as MAME)
+ */
 INLINE void exec_repeated(void)
 {
 	if (OP_H == 0xce)
@@ -1411,10 +1401,6 @@ int c71_execute(int cycles)
 	return cycles - c71_icount;
 }
 
-
-/***************************************************************************
-    Interface
-***************************************************************************/
 
 void c71_init(void)
 {

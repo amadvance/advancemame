@@ -1,109 +1,104 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina
 /*
-BMC Bowling (c) 1994.05 BMC, Ltd
-
-- TS 2004.10.22 - analog[at]op.pl
-
-  Game is almost playable, especially with NVRAM_HACK (undefine it
-  to get real nvram  access, but sometimes it's impossible to get back to
-  title screen ).
-
- Controls:
-
- press START(1) OR BUTTON1 to start game , also START(1) or BUTTON1 to bowl / start
-        ( 5 to insert coin(s) , B to bet , D to pay out (?)  etc...)
-
- press ANALIZER(0) durning boot to enter test menu, then :
-            STOP1+STOP2 - sound test menu
-        BIG(G) - cycle options ,
-        DOUBLE(H) - play
-            STOP1(X),STOP2(C) - change
-            TAKE(A) - color test
-            START(1) - exit
-        BET(B)+START(1) - other tests
-        START(1) - next test
-
- press START(1)+HP(S) durning boot to see stats
-
- press CONFIRM(N) durning boot, to enter    settings
-        BET(B) - change page
-        STOP1(X)/STOP3(V) - modify
-        START(1)/SMALL(F) - move
-        KEY DOWN(D) - default ?
-
-TODO:
-
- - scroll (writes to $91800 and VIA port A - not used in game (only in test mode))
- - music - writes  ($20-$30 bytes) to $93000-$93003 range
- - VIA 6522(interrupt gen , ports)
- - Crt
- - interrupts
- - missing gfx elements
-
----
-
-Chips:
-MC68000P10
-Goldstar GM68B45S (same as Hitachi HD6845 CTR Controller)*
-Winbond WF19054 (same as AY3-8910)
-MK28 (appears to be a AD-65, AKA OKI6295) next to rom 10
-Synertek SY6522 VIA
-9325-AG (Elliptical Filter)
-KDA0476BCN-66 (RAMDAC)
-part # scratched 64 pin PLCC next to 7EX & 8 EX
-
-Ram:
-Goldstar GM76C28A (2Kx8 SRAM) x3
-HM62256LP-12 x6
-
-OSC:
-GREAT1 21.47727
-13.3M
-3.579545
-
-DIPS:
-Place for 4 8 switch dips
-dips 1 & 3 are all connected via resitors
-dips 2 & 4 are standard 8 switch dips
-
-EEPROM       Label         Use
-----------------------------------------
-ST M27C1001  bmc_8ex.bin - 68K code 0x00
-ST M27C1001  bmc_7ex.bin - 68K code 0x01
-ST M27C512   bmc_3.bin\
-ST M27C512   bmc_4.bin | Graphics
-ST M27C512   bmc_5.bin |
-ST M27C512   bmc_6.bin/
-HM27C101AG   bmc_10.bin - Sound samples
-
-BrianT
-
-* There is a MESS driver for this chip (gm68b45s CTR controller):
-http://cvs.mess.org:6502/cgi-bin/viewcvs.cgi/mess/vidhrdw/m6845.c?rev=1.10
-
-Top board:
-          --- Edge Connection ---
-GS9403      7EX    8EX   Part #      Misc HD74LS374p
-                         Scratched   HM62256   HM62256
-                         PLC
-  OKI                                ST T74L6245BI
-                  PEEl 18CV8P
-          10
-
-
-
-Main board:
-          --- Edge Connection ---              JAMMA Connection
-  68K     GM76C28A         3   5   GMC76C28A
-          GM76C28A         4   6   GM68B45S   BATTERY
-
-21.47727MHz                                 WF19054
-                                                      DIP1
-13.3Mhz                                               DIP2
-  SY6522            HM62256 x4  3.579545MHz 9325-AG   DIP3
-                                   KDA0476BCN-66      DIP4
-*/
+ * BMC Bowling (c) 1994.05 BMC, Ltd
+ *
+ * - TS 2004.10.22 - analog[at]op.pl
+ *
+ *   Game is almost playable, especially with NVRAM_HACK (undefine it
+ *   to get real nvram  access, but sometimes it's impossible to get back to
+ *   title screen ).
+ *
+ *  Controls:
+ *
+ *  press START(1) OR BUTTON1 to start game , also START(1) or BUTTON1 to bowl / start
+ *         ( 5 to insert coin(s) , B to bet , D to pay out (?)  etc...)
+ *
+ *  press ANALIZER(0) durning boot to enter test menu, then :
+ *             STOP1+STOP2 - sound test menu
+ *         BIG(G) - cycle options ,
+ *         DOUBLE(H) - play
+ *             STOP1(X),STOP2(C) - change
+ *             TAKE(A) - color test
+ *             START(1) - exit
+ *         BET(B)+START(1) - other tests
+ *         START(1) - next test
+ *
+ *  press START(1)+HP(S) durning boot to see stats
+ *
+ *  press CONFIRM(N) durning boot, to enter    settings
+ *         BET(B) - change page
+ *         STOP1(X)/STOP3(V) - modify
+ *         START(1)/SMALL(F) - move
+ *         KEY DOWN(D) - default ?
+ *
+ * TODO:
+ *
+ *  - scroll (writes to $91800 and VIA port A - not used in game (only in test mode))
+ *  - music - writes  ($20-$30 bytes) to $93000-$93003 range
+ *  - VIA 6522(interrupt gen , ports)
+ *  - Crt
+ *  - interrupts
+ *  - missing gfx elements
+ *
+ * Chips:
+ * MC68000P10
+ * Goldstar GM68B45S (same as Hitachi HD6845 CTR Controller)*
+ * Winbond WF19054 (same as AY3-8910)
+ * MK28 (appears to be a AD-65, AKA OKI6295) next to rom 10
+ * Synertek SY6522 VIA
+ * 9325-AG (Elliptical Filter)
+ * KDA0476BCN-66 (RAMDAC)
+ * part # scratched 64 pin PLCC next to 7EX & 8 EX
+ *
+ * Ram:
+ * Goldstar GM76C28A (2Kx8 SRAM) x3
+ * HM62256LP-12 x6
+ *
+ * OSC:
+ * GREAT1 21.47727
+ * 13.3M
+ * 3.579545
+ *
+ * DIPS:
+ * Place for 4 8 switch dips
+ * dips 1 & 3 are all connected via resitors
+ * dips 2 & 4 are standard 8 switch dips
+ *
+ * EEPROM       Label         Use
+ * ST M27C1001  bmc_8ex.bin - 68K code 0x00
+ * ST M27C1001  bmc_7ex.bin - 68K code 0x01
+ * ST M27C512   bmc_3.bin\
+ * ST M27C512   bmc_4.bin | Graphics
+ * ST M27C512   bmc_5.bin |
+ * ST M27C512   bmc_6.bin/
+ * HM27C101AG   bmc_10.bin - Sound samples
+ *
+ * BrianT
+ *
+ * * There is a MESS driver for this chip (gm68b45s CTR controller):
+ * http://cvs.mess.org:6502/cgi-bin/viewcvs.cgi/mess/vidhrdw/m6845.c?rev=1.10
+ *
+ * Top board:
+ *           --- Edge Connection ---
+ * GS9403      7EX    8EX   Part #      Misc HD74LS374p
+ *                          Scratched   HM62256   HM62256
+ *                          PLC
+ *   OKI                                ST T74L6245BI
+ *                   PEEl 18CV8P
+ *           10
+ *
+ * Main board:
+ *           --- Edge Connection ---              JAMMA Connection
+ *   68K     GM76C28A         3   5   GMC76C28A
+ *           GM76C28A         4   6   GM68B45S   BATTERY
+ *
+ * 21.47727MHz                                 WF19054
+ *                                                       DIP1
+ * 13.3Mhz                                               DIP2
+ *   SY6522            HM62256 x4  3.579545MHz 9325-AG   DIP3
+ *                                    KDA0476BCN-66      DIP4
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -129,9 +124,9 @@ VIDEO_START( bmcbowl )
 VIDEO_UPDATE( bmcbowl )
 {
 /*
-      280x230,4 bitmap layers, 8bpp,
-        missing scroll and priorities   (maybe fixed ones)
-*/
+ * 280x230,4 bitmap layers, 8bpp,
+ *   missing scroll and priorities   (maybe fixed ones)
+ */
 
 	int x,y,z,pixdat;
 	fillbitmap(bitmap,get_black_pen(),cliprect);
@@ -211,7 +206,7 @@ static WRITE16_HANDLER( bmc_RAMDAC_color_w )
 
 static WRITE16_HANDLER( scroll_w )
 {
-	//TODO - scroll
+	/* TODO - scroll */
 }
 
 
@@ -233,27 +228,27 @@ static READ8_HANDLER(via_b_in)
 
 static WRITE8_HANDLER(via_a_out)
 {
-	// related to video hw ? BG scroll ?
+	/* related to video hw ? BG scroll ? */
 }
 
 static WRITE8_HANDLER(via_b_out)
 {
-	//used
+	/* used */
 }
 
 static WRITE8_HANDLER(via_ca2_out)
 {
-	//used
+	/* used */
 }
 
 
 static void via_irq(int state)
 {
-	//used
+	/* used */
 }
 
 
-// 'working' NVRAM
+/* 'working' NVRAM */
 
 static int bmc_nv1[]=
 {
@@ -331,7 +326,7 @@ static ADDRESS_MAP_START( bmcbowl_mem, ADDRESS_SPACE_PROGRAM, 16 )
 
 	AM_RANGE(0x090000, 0x090001) AM_WRITE(bmc_RAMDAC_offset_w)
 	AM_RANGE(0x090002, 0x090003) AM_WRITE(bmc_RAMDAC_color_w)
-	AM_RANGE(0x090004, 0x090005) AM_WRITE(MWA16_NOP)//RAMDAC
+	AM_RANGE(0x090004, 0x090005) AM_WRITE(MWA16_NOP) /* RAMDAC */
 
 	AM_RANGE(0x090800, 0x090803) AM_WRITE(MWA16_NOP)
 	AM_RANGE(0x091000, 0x091001) AM_WRITE(MWA16_NOP)
@@ -339,7 +334,7 @@ static ADDRESS_MAP_START( bmcbowl_mem, ADDRESS_SPACE_PROGRAM, 16 )
 
 	AM_RANGE(0x092000, 0x09201f) AM_READWRITE(via_r,via_w)
 
-	AM_RANGE(0x093000, 0x093003) AM_WRITE(MWA16_NOP)  // related to music
+	AM_RANGE(0x093000, 0x093003) AM_WRITE(MWA16_NOP)  /* related to music */
 	AM_RANGE(0x092800, 0x092801) AM_WRITE(AY8910_write_port_0_msb_w		)
 	AM_RANGE(0x092802, 0x092803) AM_READ(AY8910_read_port_0_msb_r) AM_WRITE(AY8910_control_port_0_msb_w	)
 	AM_RANGE(0x093802, 0x093803) AM_READ(input_port_0_word_r)
@@ -352,7 +347,7 @@ static ADDRESS_MAP_START( bmcbowl_mem, ADDRESS_SPACE_PROGRAM, 16 )
 
 	AM_RANGE(0x28c000, 0x28c001) AM_READWRITE(OKIM6295_status_0_msb_r,OKIM6295_data_0_msb_w)
 
-	/* protection device*/
+	/* protection device */
 	AM_RANGE(0x30c000, 0x30c001) AM_WRITE(MWA16_NOP)
 	AM_RANGE(0x30c040, 0x30c041) AM_WRITE(MWA16_NOP)
 	AM_RANGE(0x30c080, 0x30c081) AM_WRITE(MWA16_NOP)
@@ -548,7 +543,7 @@ ROM_END
 static DRIVER_INIT(bmcbowl)
 {
 	via_config(0, &via_interface);
-	via_set_clock(0, 1000000);//1 MHz ?
+	via_set_clock(0, 1000000); /* 1 MHz ? */
 	colorram=auto_malloc(768);
 }
 

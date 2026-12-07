@@ -1,7 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert, hap, superctr, cam900, zanac
 
-/* Taito Zoom sound board with an MN10200, ZSG-2 and TMS57002. */
+/*
+ * Taito Zoom sound board with an MN10200, ZSG-2 and TMS57002.
+ */
 
 #include <string.h>
 #include "driver.h"
@@ -272,7 +274,9 @@ void taitozoom_init( void )
 	state_save_register_func_postload( taitozoom_postload );
 }
 
-/* the reset of the board alone (MAME device_reset), from the G-NET control register */
+/**
+ * The reset of the board alone (MAME device_reset), from the G-NET control register
+ */
 void taitozoom_device_reset( void )
 {
 	stream_update( zoom_stream, 0 );

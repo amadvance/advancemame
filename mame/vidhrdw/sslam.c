@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli, Quench
-/* Super Slam - Video Hardware */
+/*
+ * Super Slam - Video Hardware
+ */
 
 #include "driver.h"
 
@@ -17,7 +19,7 @@ static void sslam_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect )
 	UINT16 *source = sslam_spriteram;
 	UINT16 *finish = source + 0x1000/2;
 
-	source += 3; // strange
+	source += 3; /* strange */
 
 	while( source<finish )
 	{
@@ -77,8 +79,9 @@ static void sslam_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect )
 }
 
 
-/* Text Layer */
-
+/**
+ * Text Layer
+ */
 static void get_sslam_tx_tile_info(int tile_index)
 {
 	int code = sslam_tx_tileram[tile_index] & 0x0fff;
@@ -93,8 +96,9 @@ WRITE16_HANDLER( sslam_tx_tileram_w )
 	tilemap_mark_tile_dirty(sslam_tx_tilemap,offset);
 }
 
-/* Middle Layer */
-
+/**
+ * Middle Layer
+ */
 static void get_sslam_md_tile_info(int tile_index)
 {
 	int code = sslam_md_tileram[tile_index] & 0x0fff;
@@ -109,8 +113,9 @@ WRITE16_HANDLER( sslam_md_tileram_w )
 	tilemap_mark_tile_dirty(sslam_md_tilemap,offset);
 }
 
-/* Background Layer */
-
+/**
+ * Background Layer
+ */
 static void get_sslam_bg_tile_info(int tile_index)
 {
 	int code = sslam_bg_tileram[tile_index] & 0x1fff;
@@ -131,7 +136,7 @@ static void get_powerbls_bg_tile_info(int tile_index)
 	int colr = (sslam_bg_tileram[tile_index*2+1] & 0xf000) >> 12;
 	code |= (sslam_bg_tileram[tile_index*2] & 0x0f00) << 4;
 
-	//(sslam_bg_tileram[tile_index*2] & 0x0f00) == 0xf000 ???
+	/* (sslam_bg_tileram[tile_index*2] & 0x0f00) == 0xf000 ??? */
 
 	SET_TILE_INFO(1,code,colr,0);
 }

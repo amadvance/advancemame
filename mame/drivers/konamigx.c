@@ -1,8 +1,7 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, Acho A. Tang, Phil Stroffolino, Olivier Galibert
-/**************************************************************************
- *
- * konamigx.c - Konami System GX
+/*
+ * Konami System GX
  * Driver by R. Belmont, Acho A. Tang, and Phil Stroffolino.
  * ESC protection emulation and TMS57002 skipper by Olivier Galibert.
  *
@@ -93,7 +92,6 @@
  * 2: HBL
  * 3: Sprite DMA complete
  * 4: from protection device, indicates command completion for "ESC" chip
- *
  */
 
 #define GX_DEBUG     0
@@ -142,40 +140,39 @@ static int gx_rdport1_3, gx_syncen;
 
 static void *dmadelay_timer;
 
-/**********************************************************************************/
 /*
-   Konami ESC (E Security Chip) protection chip found on:
-    - Salamander 2
-    - Sexy Parodius
-    - Twinbee Yahhoo
-    - Dragoon Might
-    - Daisu-Kiss
+ * Konami ESC (E Security Chip) protection chip found on:
+ *  - Salamander 2
+ *  - Sexy Parodius
+ *  - Twinbee Yahhoo
+ *  - Dragoon Might
+ *  - Daisu-Kiss
+ *
+ * The ESC is a custom microcontroller with external SRAM connected
+ * to it.  It's microprogram is uploaded by the host game.  The ESC
+ * has complete DMA access to the entire 68020 address space, like
+ * most Konami protection devices.
+ *
+ * Most games use the same or a compatible microprogram.  This
+ * program gathers the sprite information scattered around work RAM
+ * and builds a sprite list in sprite RAM which is properly sorted
+ * in priority order.  The Japanese version of Gokujou Parodius
+ * contains a 68020 version of this program at 0x2a285c.  The code
+ * below is almost a direct translation into C of that routine.
+ *
+ * Salamander 2 uses a different work RAM format and a different
+ * ESC program, and Dragoon Might uses a third format and program.
+ * These games haven't been reverse-engineered yet and so have
+ * no sprites.
+ *
+ * Winning Spike and the Type 4 games use a new protection chip
+ * made from a Xilinx FPGA.  See type4_prot_w for details.
+ */
 
-   The ESC is a custom microcontroller with external SRAM connected
-   to it.  It's microprogram is uploaded by the host game.  The ESC
-   has complete DMA access to the entire 68020 address space, like
-   most Konami protection devices.
-
-   Most games use the same or a compatible microprogram.  This
-   program gathers the sprite information scattered around work RAM
-   and builds a sprite list in sprite RAM which is properly sorted
-   in priority order.  The Japanese version of Gokujou Parodius
-   contains a 68020 version of this program at 0x2a285c.  The code
-   below is almost a direct translation into C of that routine.
-
-   Salamander 2 uses a different work RAM format and a different
-   ESC program, and Dragoon Might uses a third format and program.
-   These games haven't been reverse-engineered yet and so have
-   no sprites.
-
-   Winning Spike and the Type 4 games use a new protection chip
-   made from a Xilinx FPGA.  See type4_prot_w for details.
-
-*/
-
-/* constant names mostly taken from sexy parodius, which includes
-   a debug protection routine with asserts intact!  Cracking the ESC
-   would have been much more difficult without it.
+/*
+ * constant names mostly taken from sexy parodius, which includes
+ * a debug protection routine with asserts intact!  Cracking the ESC
+ * would have been much more difficult without it.
  */
 
 #define ESC_INIT_CONSTANT	0x0108db04
@@ -183,22 +180,24 @@ static void *dmadelay_timer;
 #define ESTATE_END	2
 #define ESTATE_ERROR	3
 
-//    opcode 1
-// dragoonj
-//  ESC Opcode 1 : 000000xx 000000xx 00000xx0 00000000
-// tbyahhoo  sprites at c00000
-//  ESC Opcode 1 : 0000ffff 0000ffff 0000ffff 0000000e
-// sexyparo  sprites at c00604
-//  ESC Opcode 1 : 00000000 00000000 00d20000 00000000
-//  ESC Opcode 1 : 00000000 00000000 00d21000 00000000
-// salmndr2
-//  ESC Opcode 1 : 00c1f7f8 0022002c 00c00060 00010014
-// tokkae
-//  ESC Opcode 1 : 00c00000 0000000x 00000023 0000ffff
-// puzldama
-//  ESC Opcode 1 : 002xxxxx 00236102 xxxxxx01 xxxxxxxx
+/*
+ *    opcode 1
+ * dragoonj
+ *  ESC Opcode 1 : 000000xx 000000xx 00000xx0 00000000
+ * tbyahhoo  sprites at c00000
+ *  ESC Opcode 1 : 0000ffff 0000ffff 0000ffff 0000000e
+ * sexyparo  sprites at c00604
+ *  ESC Opcode 1 : 00000000 00000000 00d20000 00000000
+ *  ESC Opcode 1 : 00000000 00000000 00d21000 00000000
+ * salmndr2
+ *  ESC Opcode 1 : 00c1f7f8 0022002c 00c00060 00010014
+ * tokkae
+ *  ESC Opcode 1 : 00c00000 0000000x 00000023 0000ffff
+ * puzldama
+ *  ESC Opcode 1 : 002xxxxx 00236102 xxxxxx01 xxxxxxxx
+ */
 
-// Say hello to gokuparo at 0x2a285c
+/* Say hello to gokuparo at 0x2a285c */
 
 static struct sprite_entry {
 	int pri;
@@ -359,7 +358,7 @@ static void sal2_esc(UINT32 p1, UINT32 p2, UINT32 p3, UINT32 p4)
 
 static void sexyparo_esc(UINT32 p1, UINT32 p2, UINT32 p3, UINT32 p4)
 {
-	// The d20000 should probably be p3
+	/* The d20000 should probably be p3 */
 	generate_sprites(0xc00604, 0xd20000, 0xfc);
 }
 
@@ -396,8 +395,10 @@ static WRITE32_HANDLER( esc_w )
 	/* the master opcode can be at an unaligned address, so get it "safely" */
 	opcode = (program_read_word(data+2))|(program_read_word(data)<<16);
 
-	/* if there's an OBJECT_MAGIC_ID, that means
-       there is a valid ESC command packet. */
+	/*
+	 * if there's an OBJECT_MAGIC_ID, that means
+	 * there is a valid ESC command packet.
+	 */
 	if (opcode == ESC_OBJECT_MAGIC_ID)
 	{
 		int i;
@@ -406,13 +407,13 @@ static WRITE32_HANDLER( esc_w )
 		params = (program_read_word(data+12) << 16) | program_read_word(data+14);
 
 		switch(opcode) {
-		case 5: // Reset
+		case 5: /* Reset */
 			break;
-		case 2: // Load program
+		case 2: /* Load program */
 			for(i=0; i<4096; i++)
 				esc_program[i] = program_read_byte(params+i);
 			break;
-		case 1: // Run program
+		case 1: /* Run program */
 			if(esc_cb) {
 				UINT32 p1 = (program_read_word(params+0)<<16) | program_read_word(params+2);
 				UINT32 p2 = (program_read_word(params+4)<<16) | program_read_word(params+6);
@@ -434,8 +435,10 @@ static WRITE32_HANDLER( esc_w )
 	}
 	else
 	{
-		/* INIT_CONSTANT means just for the ESC to initialize itself,
-           there is not normal command parsing here. */
+		/*
+		 * INIT_CONSTANT means just for the ESC to initialize itself,
+		 * there is not normal command parsing here.
+		 */
 		if (opcode == ESC_INIT_CONSTANT)
 		{
 			return;
@@ -444,9 +447,6 @@ static WRITE32_HANDLER( esc_w )
 		/* unknown constant (never been seen in any game..) */
 	}
 }
-
-/**********************************************************************************/
-/* NVRAM and EEPROM handlers */
 
 static int init_eeprom_count;
 
@@ -476,13 +476,15 @@ static NVRAM_HANDLER(konamigx_93C46)
 
 static READ32_HANDLER( eeprom_r )
 {
-	// d5a000 = DIP switches #1 (RDPORT1)
-	// d5a001 = DIP switches #2
-	// d5a002 = input port: service4/3/2/1 coin 4/3/2/1
-	// d5a003 = objint stat, exioint stat, trackint stat, excgint stat, escint stat,
-	//      excpuint stat, objdma stat, eeprom do
+	/*
+	 * d5a000 = DIP switches #1 (RDPORT1)
+	 * d5a001 = DIP switches #2
+	 * d5a002 = input port: service4/3/2/1 coin 4/3/2/1
+	 * d5a003 = objint stat, exioint stat, trackint stat, excgint stat, escint stat,
+	 *      excpuint stat, objdma stat, eeprom do
+	 */
 
-	// note: racin' force expects bit 1 of the eeprom port to toggle
+	/* note: racin' force expects bit 1 of the eeprom port to toggle */
 	return(readinputport(6)<<24 | readinputport(7)<<16 | readinputport(0)<<8 | EEPROM_read_bit() | gx_rdport1_3);
 }
 
@@ -494,15 +496,15 @@ static WRITE32_HANDLER( eeprom_w )
 	{
 		odata = data >> 24;
 		/*
-          bit 7: afr
-          bit 6: objscan
-          bit 5: background color select: 0 = 338 solid color, 1 = 5^5 gradient
-          bit 4: coin counter 2
-          bit 3: coin counter 1
-          bit 2: eeprom clock
-          bit 1: eeprom chip select
-          bit 0: eeprom data
-        */
+		 * bit 7: afr
+		 * bit 6: objscan
+		 * bit 5: background color select: 0 = 338 solid color, 1 = 5^5 gradient
+		 * bit 4: coin counter 2
+		 * bit 3: coin counter 1
+		 * bit 2: eeprom clock
+		 * bit 1: eeprom chip select
+		 * bit 0: eeprom data
+		 */
 
 		EEPROM_write_bit((odata&0x01) ? 1 : 0);
 		EEPROM_set_cs_line((odata&0x02) ? CLEAR_LINE : ASSERT_LINE);
@@ -514,19 +516,19 @@ static WRITE32_HANDLER( eeprom_w )
 	if (!(mem_mask & 0xff0000))
 	{
 		/*
-          bit 7 = mask all IRQ
-          bit 6 = LAN IRQ enable
-          bit 5 = CCU2 IRQ enable
-          bit 4 = ESC IRQ enable
-          bit 3 = EXCPU IRQ enable
-          bit 2 = OBJ IRQ enable
-          bit 1 = CCU1-INT2 enable
-          bit 0 = CCU1-INT1 enable
-        */
+		 * bit 7 = mask all IRQ
+		 * bit 6 = LAN IRQ enable
+		 * bit 5 = CCU2 IRQ enable
+		 * bit 4 = ESC IRQ enable
+		 * bit 3 = EXCPU IRQ enable
+		 * bit 2 = OBJ IRQ enable
+		 * bit 1 = CCU1-INT2 enable
+		 * bit 0 = CCU1-INT1 enable
+		 */
 
 		konamigx_wrport1_1 = (data>>16)&0xff;
 
-		// gx_syncen is to ensure each IRQ is trigger at least once after being enabled
+		/* gx_syncen is to ensure each IRQ is trigger at least once after being enabled */
 		if (konamigx_wrport1_1 & 0x80) gx_syncen |= konamigx_wrport1_1 & 0x1f;
 	}
 }
@@ -534,29 +536,33 @@ static WRITE32_HANDLER( eeprom_w )
 static WRITE32_HANDLER( control_w )
 {
 
-	// known controls:
-	// bit 23 = reset graphics chips
-	// bit 22 = 0 to halt 68000, 1 to let it run (SOUNDRESET)
-	// bit 21 = VRAM-CHARD 0=VRAM, 1=ROM
-	// bit 20 = OBJCHA line for '246
-	// bit 19 = select top 2 sprite priority bits to be 14/15 or 16/17 of the
-	//          spritelist "color" word.
-	// bit 18 = if 0, the top 2 sprite priority bits are "11" else use bit 19's
-	//          results.
-	// bit 17 = DOTSEL1 : 0 = 6M, 1=8M, 2=12M, 3=16M
-	// bit 16 = DOTSEL0
+	/*
+	 * known controls:
+	 * bit 23 = reset graphics chips
+	 * bit 22 = 0 to halt 68000, 1 to let it run (SOUNDRESET)
+	 * bit 21 = VRAM-CHARD 0=VRAM, 1=ROM
+	 * bit 20 = OBJCHA line for '246
+	 * bit 19 = select top 2 sprite priority bits to be 14/15 or 16/17 of the
+	 *          spritelist "color" word.
+	 * bit 18 = if 0, the top 2 sprite priority bits are "11" else use bit 19's
+	 *          results.
+	 * bit 17 = DOTSEL1 : 0 = 6M, 1=8M, 2=12M, 3=16M
+	 * bit 16 = DOTSEL0
+	 */
 	if (!(mem_mask & 0x00ff0000))
 	{
 		if (data & 0x400000)
 		{
-			// enable 68k
-			// clear the halt condition and reset the 68000
+			/*
+			 * enable 68k
+			 * clear the halt condition and reset the 68000
+			 */
 			cpunum_set_input_line(1, INPUT_LINE_HALT, CLEAR_LINE);
 			cpunum_set_input_line(1, INPUT_LINE_RESET, PULSE_LINE);
 		}
 		else
 		{
-			// disable 68k
+			/* disable 68k */
 			cpunum_set_input_line(1, INPUT_LINE_HALT, ASSERT_LINE);
 		}
 
@@ -566,9 +572,6 @@ static WRITE32_HANDLER( control_w )
 	}
 }
 
-
-/**********************************************************************************/
-/* IRQ controllers */
 
 #define ADD_SKIPPER32(PC, BASE, START, END, DATA, MASK){ \
   waitskip.pc   = PC;        \
@@ -599,7 +602,7 @@ static READ32_HANDLER(waitskip_r)
 
 static READ32_HANDLER( ccu_r )
 {
-	// the routine at 204abe in opengolf polls to see if we're in vblank (it wants values between 0x111 and 0x1df)
+	/* the routine at 204abe in opengolf polls to see if we're in vblank (it wants values between 0x111 and 0x1df) */
 	if (offset == 0x1c/4)
 	{
 		return 0x01002000;
@@ -615,14 +618,14 @@ static WRITE32_HANDLER( ccu_w )
 {
 	if (offset == 0x1c/4)
 	{
-		// vblank interrupt ACK
+		/* vblank interrupt ACK */
 		if (!(mem_mask & 0xff000000))
 		{
 			cpunum_set_input_line(0, 1, CLEAR_LINE);
 			gx_syncen |= 0x20;
 		}
 
-		// hblank interrupt ACK
+		/* hblank interrupt ACK */
 		if (!(mem_mask & 0x0000ff00))
 		{
 			cpunum_set_input_line(0, 2, CLEAR_LINE);
@@ -632,28 +635,27 @@ static WRITE32_HANDLER( ccu_w )
 }
 
 
-/*
-    GX object DMA timings:
-
-     6Mhz dotclock: 42.7us(clear) / 341.3us(transfer)
-     8Mhz dotclock: 32.0us(clear) / 256.0us(transfer)
-    12Mhz dotclock: 42.7us(clear) / 341.3us(transfer)
-*/
-
+/**
+ * GX object DMA timings:
+ *
+ *  6Mhz dotclock: 42.7us(clear) / 341.3us(transfer)
+ *  8Mhz dotclock: 32.0us(clear) / 256.0us(transfer)
+ * 12Mhz dotclock: 42.7us(clear) / 341.3us(transfer)
+ */
 static void dmaend_callback(int data)
 {
-	// foul-proof (CPU0 could be deactivated while we wait)
+	/* foul-proof (CPU0 could be deactivated while we wait) */
 	if (resume_trigger && suspension_active) { suspension_active = 0; cpu_trigger(resume_trigger); }
 
-	// DMA busy flag must be cleared before triggering IRQ 3
+	/* DMA busy flag must be cleared before triggering IRQ 3 */
 	gx_rdport1_3 &= ~2;
 
-	// IRQ 3 is the "object DMA end" IRQ also happens during vblank
+	/* IRQ 3 is the "object DMA end" IRQ also happens during vblank */
 	if ((konamigx_wrport1_1 & 0x84) == 0x84 || (gx_syncen & 4))
 	{
 		gx_syncen &= ~4;
 
-		// lower OBJINT-REQ flag and trigger interrupt
+		/* lower OBJINT-REQ flag and trigger interrupt */
 		gx_rdport1_3 &= ~0x80;
 		cpunum_set_input_line(0, 3, HOLD_LINE);
 	}
@@ -661,27 +663,27 @@ static void dmaend_callback(int data)
 
 static void dmastart_callback(int data)
 {
-	// raise the DMA busy flag
+	/* raise the DMA busy flag */
 	gx_rdport1_3 |= 2;
 
-	// begin transfer if DMAEN(bit4 of OBJSET1) is set (see p.48)
+	/* begin transfer if DMAEN(bit4 of OBJSET1) is set (see p.48) */
 	if (K053246_read_register(5) & 0x10)
 	{
-		// disabled by default since it doesn't work too well in MAME
+		/* disabled by default since it doesn't work too well in MAME */
 		konamigx_objdma();
 	}
 
-	// simulate DMA delay
+	/* simulate DMA delay */
 	timer_adjust(dmadelay_timer, TIME_IN_USEC(gx_rushingheroes_hack ? 64 : 120), 0, 0);
 }
 
 
 static INTERRUPT_GEN(konamigx_vbinterrupt)
 {
-	// lift idle suspension
+	/* lift idle suspension */
 	if (resume_trigger && suspension_active) { suspension_active = 0; cpu_trigger(resume_trigger); }
 
-	// IRQ 1 is the main 60hz vblank interrupt
+	/* IRQ 1 is the main 60hz vblank interrupt */
 	if (gx_syncen & 0x20)
 	{
 		gx_syncen &= ~0x20;
@@ -698,13 +700,15 @@ static INTERRUPT_GEN(konamigx_vbinterrupt)
 
 static INTERRUPT_GEN(konamigx_vbinterrupt_type4)
 {
-	// lift idle suspension
+	/* lift idle suspension */
 	if (resume_trigger && suspension_active) { suspension_active = 0; cpu_trigger(resume_trigger); }
 
-	// IRQ 1 is the main 60hz vblank interrupt
-	// the gx_syncen & 0x20 test doesn't work on type 3 or 4 ROM boards, likely because the ROM board
-	// generates the timing in those cases.  With this change, rushing heroes and rng2 boot :)
-	if (1) // gx_syncen & 0x20)
+	/*
+	 * IRQ 1 is the main 60hz vblank interrupt
+	 * the gx_syncen & 0x20 test doesn't work on type 3 or 4 ROM boards, likely because the ROM board
+	 * generates the timing in those cases.  With this change, rushing heroes and rng2 boot :)
+	 */
+	if (1) /* gx_syncen & 0x20) */
 	{
 		gx_syncen &= ~0x20;
 
@@ -724,9 +728,9 @@ static INTERRUPT_GEN(konamigx_hbinterrupt)
 	{
 		konamigx_vbinterrupt_type4();
 	}
-	else	// hblank
+	else	/* hblank */
 	{
-		// IRQ 2 is a programmable interrupt with scanline resolution
+		/* IRQ 2 is a programmable interrupt with scanline resolution */
 		if (gx_syncen & 0x40)
 		{
 			gx_syncen &= ~0x40;
@@ -741,9 +745,6 @@ static INTERRUPT_GEN(konamigx_hbinterrupt)
 }
 
 
-/**********************************************************************************/
-/* sound communication handlers */
-
 static UINT8 sndto000[16], sndto020[16];	/* read/write split mapping */
 static int snd020_hack;
 
@@ -756,7 +757,7 @@ static READ32_HANDLER( sound020_r )
 	if (!(mem_mask & 0xff000000))
 	{
 		MSW = sndto020[reg];
-		if (reg == 2) MSW &= ~3; // supress VOLWR busy flags
+		if (reg == 2) MSW &= ~3; /* supress VOLWR busy flags */
 		rv |= MSW<<24;
 	}
 
@@ -767,26 +768,28 @@ static READ32_HANDLER( sound020_r )
 	}
 
 
-	// we clearly have some problem because some games require these hacks
-	// perhaps 68000/68020 timing is skewed?
+	/*
+	 * we clearly have some problem because some games require these hacks
+	 * perhaps 68000/68020 timing is skewed?
+	 */
 	switch (snd020_hack)
 	{
-		case 1: // Lethal Enforcer init
+		case 1: /* Lethal Enforcer init */
 			if (reg == 0) rv |= 0xff00;
 			break;
-		case 2: // Winning Spike
+		case 2: /* Winning Spike */
 			if (activecpu_get_pc() == 0x2026fe) rv = 0xc0c0c0c0;
 			break;
-		case 3: // Run'n Gun 2
+		case 3: /* Run'n Gun 2 */
 			if (activecpu_get_pc() == 0x24f122) rv = 0xc0c0c0c0;
 			break;
-		case 4:	// Rushing Heroes
+		case 4:	/* Rushing Heroes */
 			if (activecpu_get_pc() == 0x20eda6) rv = 0xc0c0c0c0;
 			break;
-		case 5:	// Vs. Net Soccer
+		case 5:	/* Vs. Net Soccer */
 			if (activecpu_get_pc() == 0x24c63e) rv = 0xc0c0c0c0;
 			break;
-		case 6: // Slam Dunk 2
+		case 6: /* Slam Dunk 2 */
 			if (activecpu_get_pc() == 0x24f21c) rv = 0xc0c0c0c0;
 			break;
 	}
@@ -824,11 +827,9 @@ static WRITE32_HANDLER( sound020_w )
 }
 
 
-/**********************************************************************************/
-/* input handlers */
-
-/* National Semiconductor ADC0834 4-channel serial ADC emulation */
-
+/**
+ * National Semiconductor ADC0834 4-channel serial ADC emulation
+ */
 static READ32_HANDLER( adc0834_r )
 {
 	return adc083x_do_read( 0 ) << 24;
@@ -846,18 +847,20 @@ double adc0834_callback( int input )
 	switch( input )
 	{
 	case ADC083X_CH0:
-		return ( (double)5 * readinputport( 9 ) ) / 255; // steer
+		return ( (double)5 * readinputport( 9 ) ) / 255; /* steer */
 	case ADC083X_CH1:
-		return ( (double)5 * readinputport( 10 ) ) / 255; // gas
+		return ( (double)5 * readinputport( 10 ) ) / 255; /* gas */
 	case ADC083X_VREF:
 		return 5;
 	}
 	return 0;
 }
 
-/* Fantastic Journey DMA protection: the game's ROM board has a custom chip
-   that copies (with an optional XOR) or fills a memory block, and the game
-   needs the result to run its main loop */
+/*
+ * Fantastic Journey DMA protection: the game's ROM board has a custom chip
+ * that copies (with an optional XOR) or fills a memory block, and the game
+ * needs the result to run its main loop
+ */
 static UINT32 fantjour_dma[8];
 
 static WRITE32_HANDLER( fantjour_dma_w )
@@ -931,9 +934,6 @@ static READ32_HANDLER( players_r )
 }
 
 
-/**********************************************************************************/
-/* system or game dependent handlers */
-
 static READ32_HANDLER( gx5bppspr_r )
 {
 	return (K055673_rom_word_r(offset*2+1, 0xffff) | K055673_rom_word_r(offset*2, 0xffff)<<16);
@@ -974,80 +974,79 @@ static READ32_HANDLER( type3_sync_r )
 
 static int last_prot_op = -1, last_prot_clk, last_prot_param;
 
-/*
-    Run and Gun 2, Rushing Heroes, Winning Spike, and Vs. Net Soccer contain a XILINX FPGA that serves as security.
-
-    RnG2's version is stamped "K002204", while Rushing Heroes' is "K0000035891".  Vs Net's is unknown at this time.
-    Winning Spike's is "0000032652".
-
-    RnG2's is used to generate the sprite list just like the ESC, among other tasks.  (RnG2 sends many commands per frame to the protection).
-
-    Rushing Heroes is much simpler and uses only 1 command during gameplay.  They set up a giant table of pointers
-    at C10200->C102EF (see the routine at 2043CE.  C10001 contains which monitor they want to update (main or sub)
-    and it changes the pointers accordingly).  This sets up the palettes, the sprite list, and the ROZ tilemap, from the looks of things.
-
-    Here are the lists constructed by Rushing Heroes (I've reordered the original code so it's in linear address order).
-    Vs. Net Soccer does the same thing starting at 2064DC (in fact, Rushing Heroes appears to be heavily based on Vs. Net's code).
-
-        main monitor (2043da)            sub monitor (204616)
-    move.l  #$C0C000,($C10200).l       move.l  #$C1C000,($C10200).l
-    move.l  #$C10000,($C10204).l       move.l  #$C20000,($C10204).l
-    move.l  #$C0C000,($C10208).l       move.l  #$C1C000,($C10208).l
-    move.l  #$C0C200,($C1020C).l       move.l  #$C1C200,($C1020C).l
-    move.l  #$C0C200,($C10210).l       move.l  #$C1C200,($C10210).l
-    move.l  #$C0D800,($C10214).l       move.l  #$C1D800,($C10214).l
-    move.l  #$C0D800,($C10218).l       move.l  #$C1D800,($C10218).l
-    move.l  #$C0EE00,($C1021C).l       move.l  #$C1EE00,($C1021C).l
-    move.l  #$C0EE00,($C10220).l       move.l  #$C1EE00,($C10220).l
-    move.l  #$C0F200,($C10224).l       move.l  #$C1F200,($C10224).l
-    move.l  #$C0EE00,($C10228).l       move.l  #$C1EE00,($C10228).l
-    move.l  #$C0EE00,($C1022C).l       move.l  #$C1EE00,($C1022C).l
-    move.l  #$C0F000,($C10230).l       move.l  #$C1F000,($C10230).l
-    move.l  #$C1C200,($C10234).l       move.l  #$C0C200,($C10234).l
-    move.l  #$C1EE00,($C10238).l       move.l  #$C0EE00,($C10238).l
-    move.l  #$C0A000,($C1023C).l       move.l  #$C1A000,($C1023C).l
-    move.l  #$C0C000,($C10240).l       move.l  #$C1C000,($C10240).l
-    move.l  #$C0A000,($C10244).l       move.l  #$C1A000,($C10244).l
-    move.l  #$C10000,($C10248).l       move.l  #$C20000,($C10248).l
-    move.l  #$C0FA00,($C1024C).l       move.l  #$C1FA00,($C1024C).l
-    move.l  #$C1A000,($C10250).l       move.l  #$C0A000,($C10250).l
-    move.l  #$C00000,($C10260).l       move.l  #$C10000,($C10260).l
-    move.l  #$C10000,($C10264).l       move.l  #$C00000,($C10264).l
-    move.l  #$C00800,($C10268).l       move.l  #$C10800,($C10268).l
-    move.l  #$C01000,($C1026C).l       move.l  #$C11000,($C1026C).l
-    move.l  #$C00500,($C10270).l       move.l  #$C10500,($C10270).l
-    move.l  #$C00520,($C10274).l       move.l  #$C10520,($C10274).l
-    move.l  #$C00540,($C10278).l       move.l  #$C10540,($C10278).l
-    move.l  #$C00560,($C1027C).l       move.l  #$C10560,($C1027C).l
-    move.l  #$C100C0,($C10280).l       move.l  #$C100E0,($C10280).l
-    move.l  #$C100D0,($C10284).l       move.l  #$C100F0,($C10284).l
-    move.l  #$C100E0,($C10288).l       move.l  #$C100C0,($C10288).l
-    move.l  #$C100F0,($C1028C).l       move.l  #$C100D0,($C1028C).l
-    move.l  #$E82000,($C10290).l       move.l  #$EA2000,($C10290).l    palette segment (E80000 = main monitor palette, EA0000 = sub monitor palette)
-    move.l  #$E83000,($C10294).l       move.l  #$EA3000,($C10294).l    palette segment
-    move.l  #$E84000,($C10298).l       move.l  #$EA4000,($C10298).l    palette segment
-    move.l  #$E85000,($C1029C).l       move.l  #$EA5000,($C1029C).l    palette segment
-    move.l  #$E80000,($C102A0).l       move.l  #$EA0000,($C102A0).l    palette segment
-    move.l  #$E86000,($C102A4).l       move.l  #$EA6000,($C102A4).l    palette segment
-    move.l  #$E86800,($C102A8).l       move.l  #$EA6800,($C102A8).l    palette segment
-    move.l  #$D20000,($C102B0).l       move.l  #$D21000,($C102B0).l    sprite list
-    move.l  #$D21000,($C102B4).l       move.l  #$D22000,($C102B4).l    sprite end
-    move.l  #$C09000,($C102B8).l       move.l  #$C19000,($C102B8).l
-    move.l  #$C0A000,($C102BC).l       move.l  #$C1A000,($C102BC).l
-    move.l  #$C00700,($C102C0).l       move.l  #$C10700,($C102C0).l
-    move.l  #$C00780,($C102C4).l       move.l  #$C10780,($C102C4).l
-    move.l  #$C10700,($C102C8).l       move.l  #$C00700,($C102C8).l
-    move.l  #$C10780,($C102CC).l       move.l  #$C00780,($C102CC).l
-    move.l  #$C02070,($C102D0).l       move.l  #$C12070,($C102D0).l
-    move.l  #$C09000,($C102D4).l       move.l  #$C19000,($C102D4).l
-    move.l  #$C12070,($C102D8).l       move.l  #$C02070,($C102D8).l
-    move.l  #$C19000,($C102DC).l       move.l  #$C09000,($C102DC).l
-    move.l  #$C12000,($C102E0).l       move.l  #$C12000,($C102E0).l
-    move.l  #$C20000,($C102E4).l       move.l  #$C20000,($C102E4).l
-    move.l  #$C10300,($C102E8).l       move.l  #$C10300,($C102E8).l
-    move.l  #$C10400,($C102EC).l       move.l  #$C10400,($C102EC).l
-*/
-
+/**
+ * Run and Gun 2, Rushing Heroes, Winning Spike, and Vs. Net Soccer contain a XILINX FPGA that serves as security.
+ *
+ * RnG2's version is stamped "K002204", while Rushing Heroes' is "K0000035891".  Vs Net's is unknown at this time.
+ * Winning Spike's is "0000032652".
+ *
+ * RnG2's is used to generate the sprite list just like the ESC, among other tasks.  (RnG2 sends many commands per frame to the protection).
+ *
+ * Rushing Heroes is much simpler and uses only 1 command during gameplay.  They set up a giant table of pointers
+ * at C10200->C102EF (see the routine at 2043CE.  C10001 contains which monitor they want to update (main or sub)
+ * and it changes the pointers accordingly).  This sets up the palettes, the sprite list, and the ROZ tilemap, from the looks of things.
+ *
+ * Here are the lists constructed by Rushing Heroes (I've reordered the original code so it's in linear address order).
+ * Vs. Net Soccer does the same thing starting at 2064DC (in fact, Rushing Heroes appears to be heavily based on Vs. Net's code).
+ *
+ *     main monitor (2043da)            sub monitor (204616)
+ * move.l  #$C0C000,($C10200).l       move.l  #$C1C000,($C10200).l
+ * move.l  #$C10000,($C10204).l       move.l  #$C20000,($C10204).l
+ * move.l  #$C0C000,($C10208).l       move.l  #$C1C000,($C10208).l
+ * move.l  #$C0C200,($C1020C).l       move.l  #$C1C200,($C1020C).l
+ * move.l  #$C0C200,($C10210).l       move.l  #$C1C200,($C10210).l
+ * move.l  #$C0D800,($C10214).l       move.l  #$C1D800,($C10214).l
+ * move.l  #$C0D800,($C10218).l       move.l  #$C1D800,($C10218).l
+ * move.l  #$C0EE00,($C1021C).l       move.l  #$C1EE00,($C1021C).l
+ * move.l  #$C0EE00,($C10220).l       move.l  #$C1EE00,($C10220).l
+ * move.l  #$C0F200,($C10224).l       move.l  #$C1F200,($C10224).l
+ * move.l  #$C0EE00,($C10228).l       move.l  #$C1EE00,($C10228).l
+ * move.l  #$C0EE00,($C1022C).l       move.l  #$C1EE00,($C1022C).l
+ * move.l  #$C0F000,($C10230).l       move.l  #$C1F000,($C10230).l
+ * move.l  #$C1C200,($C10234).l       move.l  #$C0C200,($C10234).l
+ * move.l  #$C1EE00,($C10238).l       move.l  #$C0EE00,($C10238).l
+ * move.l  #$C0A000,($C1023C).l       move.l  #$C1A000,($C1023C).l
+ * move.l  #$C0C000,($C10240).l       move.l  #$C1C000,($C10240).l
+ * move.l  #$C0A000,($C10244).l       move.l  #$C1A000,($C10244).l
+ * move.l  #$C10000,($C10248).l       move.l  #$C20000,($C10248).l
+ * move.l  #$C0FA00,($C1024C).l       move.l  #$C1FA00,($C1024C).l
+ * move.l  #$C1A000,($C10250).l       move.l  #$C0A000,($C10250).l
+ * move.l  #$C00000,($C10260).l       move.l  #$C10000,($C10260).l
+ * move.l  #$C10000,($C10264).l       move.l  #$C00000,($C10264).l
+ * move.l  #$C00800,($C10268).l       move.l  #$C10800,($C10268).l
+ * move.l  #$C01000,($C1026C).l       move.l  #$C11000,($C1026C).l
+ * move.l  #$C00500,($C10270).l       move.l  #$C10500,($C10270).l
+ * move.l  #$C00520,($C10274).l       move.l  #$C10520,($C10274).l
+ * move.l  #$C00540,($C10278).l       move.l  #$C10540,($C10278).l
+ * move.l  #$C00560,($C1027C).l       move.l  #$C10560,($C1027C).l
+ * move.l  #$C100C0,($C10280).l       move.l  #$C100E0,($C10280).l
+ * move.l  #$C100D0,($C10284).l       move.l  #$C100F0,($C10284).l
+ * move.l  #$C100E0,($C10288).l       move.l  #$C100C0,($C10288).l
+ * move.l  #$C100F0,($C1028C).l       move.l  #$C100D0,($C1028C).l
+ * move.l  #$E82000,($C10290).l       move.l  #$EA2000,($C10290).l    palette segment (E80000 = main monitor palette, EA0000 = sub monitor palette)
+ * move.l  #$E83000,($C10294).l       move.l  #$EA3000,($C10294).l    palette segment
+ * move.l  #$E84000,($C10298).l       move.l  #$EA4000,($C10298).l    palette segment
+ * move.l  #$E85000,($C1029C).l       move.l  #$EA5000,($C1029C).l    palette segment
+ * move.l  #$E80000,($C102A0).l       move.l  #$EA0000,($C102A0).l    palette segment
+ * move.l  #$E86000,($C102A4).l       move.l  #$EA6000,($C102A4).l    palette segment
+ * move.l  #$E86800,($C102A8).l       move.l  #$EA6800,($C102A8).l    palette segment
+ * move.l  #$D20000,($C102B0).l       move.l  #$D21000,($C102B0).l    sprite list
+ * move.l  #$D21000,($C102B4).l       move.l  #$D22000,($C102B4).l    sprite end
+ * move.l  #$C09000,($C102B8).l       move.l  #$C19000,($C102B8).l
+ * move.l  #$C0A000,($C102BC).l       move.l  #$C1A000,($C102BC).l
+ * move.l  #$C00700,($C102C0).l       move.l  #$C10700,($C102C0).l
+ * move.l  #$C00780,($C102C4).l       move.l  #$C10780,($C102C4).l
+ * move.l  #$C10700,($C102C8).l       move.l  #$C00700,($C102C8).l
+ * move.l  #$C10780,($C102CC).l       move.l  #$C00780,($C102CC).l
+ * move.l  #$C02070,($C102D0).l       move.l  #$C12070,($C102D0).l
+ * move.l  #$C09000,($C102D4).l       move.l  #$C19000,($C102D4).l
+ * move.l  #$C12070,($C102D8).l       move.l  #$C02070,($C102D8).l
+ * move.l  #$C19000,($C102DC).l       move.l  #$C09000,($C102DC).l
+ * move.l  #$C12000,($C102E0).l       move.l  #$C12000,($C102E0).l
+ * move.l  #$C20000,($C102E4).l       move.l  #$C20000,($C102E4).l
+ * move.l  #$C10300,($C102E8).l       move.l  #$C10300,($C102E8).l
+ * move.l  #$C10400,($C102EC).l       move.l  #$C10400,($C102EC).l
+ */
 static WRITE32_HANDLER( type4_prot_w )
 {
 	int clk;
@@ -1068,23 +1067,22 @@ static WRITE32_HANDLER( type4_prot_w )
 			if (last_prot_op != -1)
 			{
 				/*
-                    known commands:
-                    rng2   rushhero  vsnet  winspike   what
-                    ------------------------------------------------------------------------------
-                        0a56   0d96  0d14   0d1c       memcpy from c01000 to c01400 for 0x400 bytes
-                    0b16                               generate sprite list at c01000 or c08400 (not sure entirely, see routine at 209922 in rungun2)
-                           0d97  0515              parse big DMA list at c10200
-                */
+				 * known commands:
+				 * rng2   rushhero  vsnet  winspike   what
+				 *     0a56   0d96  0d14   0d1c       memcpy from c01000 to c01400 for 0x400 bytes
+				 * 0b16                               generate sprite list at c01000 or c08400 (not sure entirely, see routine at 209922 in rungun2)
+				 *        0d97  0515              parse big DMA list at c10200
+				 */
 
 				if ((last_prot_op == 0xa56) || (last_prot_op == 0xd96) || (last_prot_op == 0xd14) || (last_prot_op == 0xd1c))
 				{
-					// memcpy from c01000 to c01400 for 0x400 bytes (startup check for type 4 games)
+					/* memcpy from c01000 to c01400 for 0x400 bytes (startup check for type 4 games) */
 					for (i = 0; i < 0x400; i += 2)
 					{
 						program_write_word(0xc01400+i, program_read_word(0xc01000+i));
 					}
 				}
-				else if(last_prot_op == 0x57a)	// winspike
+				else if(last_prot_op == 0x57a)	/* winspike */
 				{
 					program_write_dword(0xc10f00, program_read_dword(0xc00f10));
 					program_write_dword(0xc10f04, program_read_dword(0xc00f14));
@@ -1093,7 +1091,7 @@ static WRITE32_HANDLER( type4_prot_w )
 					program_write_dword(0xc0fe00, program_read_dword(0xc00f30));
 					program_write_dword(0xc0fe04, program_read_dword(0xc00f34));
 				}
-				else if(last_prot_op == 0xd97)	// rushhero
+				else if(last_prot_op == 0xd97)	/* rushhero */
 				{
 					int src = 0xc09ff0;
 					int dst = 0xd20000;
@@ -1124,7 +1122,7 @@ static WRITE32_HANDLER( type4_prot_w )
 					program_write_byte(0xc11cc4, ~program_read_byte(0xc00547));
 					program_write_byte(0xc11cc5, ~program_read_byte(0xc00567));
 				}
-				else if (last_prot_op == 0xb16) // slamdnk2 and rungun2
+				else if (last_prot_op == 0xb16) /* slamdnk2 and rungun2 */
 				{
 					int src = 0xc01000;
 					int dst = 0xd20000;
@@ -1137,7 +1135,7 @@ static WRITE32_HANDLER( type4_prot_w )
 						dst += 2;
 					}
 				}
-				else if (last_prot_op == 0x3a4f) // slamdnk2 right screen
+				else if (last_prot_op == 0x3a4f) /* slamdnk2 right screen */
 				{
 					int src = 0xc18400;
 					int dst = 0xd21000;
@@ -1150,14 +1148,14 @@ static WRITE32_HANDLER( type4_prot_w )
 						dst += 2;
 					}
 				}
-				else if (last_prot_op == 0x515) // vsnetscr screen 1
+				else if (last_prot_op == 0x515) /* vsnetscr screen 1 */
 				{
 					int adr;
 
 					for (adr = 0; adr < 0x400; adr += 2)
 						program_write_word(0xc01c00 + adr, program_read_word(0xc01800 + adr));
 				}
-				else if (last_prot_op == 0x115d) // vsnetscr screen 2
+				else if (last_prot_op == 0x115d) /* vsnetscr screen 2 */
 				{
 					int adr;
 
@@ -1175,7 +1173,7 @@ static WRITE32_HANDLER( type4_prot_w )
 					cpunum_set_input_line(0, 4, HOLD_LINE);
 				}
 
-				// don't accidentally do a phony command
+				/* don't accidentally do a phony command */
 				last_prot_op = -1;
 			}
 		}
@@ -1183,21 +1181,19 @@ static WRITE32_HANDLER( type4_prot_w )
 	}
 }
 
-// cabinet lamps for type 1 games
+/**
+ * Cabinet lamps for type 1 games
+ */
 static WRITE32_HANDLER( type1_cablamps_w )
 {
 	set_led_status(0, (data>>24)&1);
 }
 
-/**********************************************************************************/
-/* 68EC020 memory handlers */
-/**********************************************************************************/
-
 static ADDRESS_MAP_START( gx_base_memmap, ADDRESS_SPACE_PROGRAM, 32 )
-	AM_RANGE(0x000000, 0x01ffff) AM_ROM	// BIOS ROM
-	AM_RANGE(0x200000, 0x3fffff) AM_ROM	// main program ROM
-	AM_RANGE(0x400000, 0x7fffff) AM_ROM	// data ROM
-	AM_RANGE(0xc00000, 0xc1ffff) AM_RAM AM_BASE(&gx_workram)	// work RAM
+	AM_RANGE(0x000000, 0x01ffff) AM_ROM	/* BIOS ROM */
+	AM_RANGE(0x200000, 0x3fffff) AM_ROM	/* main program ROM */
+	AM_RANGE(0x400000, 0x7fffff) AM_ROM	/* data ROM */
+	AM_RANGE(0xc00000, 0xc1ffff) AM_RAM AM_BASE(&gx_workram)	/* work RAM */
 	AM_RANGE(0xd00000, 0xd01fff) AM_READ(K056832_5bpp_rom_long_r)
 	AM_RANGE(0xd20000, 0xd20fff) AM_READWRITE(K053247_long_r, K053247_long_w)
 	AM_RANGE(0xd21000, 0xd23fff) AM_RAM
@@ -1226,22 +1222,22 @@ static ADDRESS_MAP_START( gx_base_memmap, ADDRESS_SPACE_PROGRAM, 32 )
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( gx_type1_map, ADDRESS_SPACE_PROGRAM, 32 )
-	AM_RANGE(0xd4a000, 0xd4a01f) AM_READ(gx6bppspr_r)	// sprite ROM readback
+	AM_RANGE(0xd4a000, 0xd4a01f) AM_READ(gx6bppspr_r)	/* sprite ROM readback */
 	AM_RANGE(0xd90000, 0xd97fff) AM_RAM AM_WRITE(konamigx_palette_w) AM_BASE(&paletteram32)
-	AM_RANGE(0xdc0000, 0xdc1fff) AM_RAM			// LAN RAM? (Racin' Force has, Open Golf doesn't)
-	AM_RANGE(0xdd0000, 0xdd00ff) AM_READNOP AM_WRITENOP	// LAN board
+	AM_RANGE(0xdc0000, 0xdc1fff) AM_RAM			/* LAN RAM? (Racin' Force has, Open Golf doesn't) */
+	AM_RANGE(0xdd0000, 0xdd00ff) AM_READNOP AM_WRITENOP	/* LAN board */
 	AM_RANGE(0xdda000, 0xddafff) AM_WRITE(adc0834_w)
 	AM_RANGE(0xddc000, 0xddcfff) AM_READ(adc0834_r)
 	AM_RANGE(0xdde000, 0xdde003) AM_WRITE(type1_cablamps_w)
 	AM_RANGE(0xe00000, 0xe0001f) AM_RAM AM_BASE((UINT32**)&K053936_1_ctrl)
 	AM_RANGE(0xe20000, 0xe2000f) AM_WRITE(MWA32_NOP)
 	AM_RANGE(0xe40000, 0xe40003) AM_WRITE(MWA32_NOP)
-	AM_RANGE(0xe80000, 0xe81fff) AM_RAM AM_BASE((UINT32**)&K053936_1_linectrl) 	// chips 21L+19L / S
-	AM_RANGE(0xec0000, 0xedffff) AM_RAM AM_WRITE(konamigx_t1_psacmap_w) AM_BASE(&gx_psacram)  // chips 20J+23J+18J / S
-	AM_RANGE(0xf00000, 0xf3ffff) AM_READ(type1_roz_r1)	// ROM readback
-	AM_RANGE(0xf40000, 0xf7ffff) AM_READ(type1_roz_r2)	// ROM readback
-	AM_RANGE(0xf80000, 0xf80fff) AM_RAM	// chip 21Q / S
-	AM_RANGE(0xfc0000, 0xfc00ff) AM_RAM	// chip 22N / S
+	AM_RANGE(0xe80000, 0xe81fff) AM_RAM AM_BASE((UINT32**)&K053936_1_linectrl) 	/* chips 21L+19L / S */
+	AM_RANGE(0xec0000, 0xedffff) AM_RAM AM_WRITE(konamigx_t1_psacmap_w) AM_BASE(&gx_psacram)  /* chips 20J+23J+18J / S */
+	AM_RANGE(0xf00000, 0xf3ffff) AM_READ(type1_roz_r1)	/* ROM readback */
+	AM_RANGE(0xf40000, 0xf7ffff) AM_READ(type1_roz_r2)	/* ROM readback */
+	AM_RANGE(0xf80000, 0xf80fff) AM_RAM	/* chip 21Q / S */
+	AM_RANGE(0xfc0000, 0xfc00ff) AM_RAM	/* chip 22N / S */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( gx_type2_map, ADDRESS_SPACE_PROGRAM, 32 )
@@ -1256,8 +1252,8 @@ static ADDRESS_MAP_START( gx_type3_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0xe20000, 0xe20003) AM_WRITE(MWA32_NOP)
 	AM_RANGE(0xe40000, 0xe40003) AM_WRITE(MWA32_NOP)
 	AM_RANGE(0xe60000, 0xe60fff) AM_RAM AM_BASE((UINT32**)&K053936_1_linectrl)
-	AM_RANGE(0xe80000, 0xe87fff) AM_RAM AM_WRITE(konamigx_555_palette_w) AM_BASE(&paletteram32) 	// main monitor palette (twice as large as reality)
-	AM_RANGE(0xea0000, 0xea3fff) AM_RAM AM_WRITE(konamigx_555_palette2_w) AM_BASE(&gx_subpaletteram32) // sub monitor palette
+	AM_RANGE(0xe80000, 0xe87fff) AM_RAM AM_WRITE(konamigx_555_palette_w) AM_BASE(&paletteram32) 	/* main monitor palette (twice as large as reality) */
+	AM_RANGE(0xea0000, 0xea3fff) AM_RAM AM_WRITE(konamigx_555_palette2_w) AM_BASE(&gx_subpaletteram32) /* sub monitor palette */
 	AM_RANGE(0xec0000, 0xec0003) AM_READ(type3_sync_r)
 	AM_RANGE(0xf00000, 0xf07fff) AM_RAM
 ADDRESS_MAP_END
@@ -1268,15 +1264,12 @@ static ADDRESS_MAP_START( gx_type4_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0xe00000, 0xe0001f) AM_RAM AM_BASE((UINT32**)&K053936_0_ctrl)
 	AM_RANGE(0xe20000, 0xe20003) AM_WRITE(MWA32_NOP)
 	AM_RANGE(0xe40000, 0xe40003) AM_WRITE(MWA32_NOP)
-	AM_RANGE(0xe60000, 0xe60fff) AM_RAM AM_BASE((UINT32**)&K053936_0_linectrl)  // 29C & 29G (PSAC2 line control)
-	AM_RANGE(0xe80000, 0xe8ffff) AM_RAM AM_WRITE(konamigx_palette_w) AM_BASE(&paletteram32) // 11G/13G/15G (main screen palette RAM) (twice as large as reality)
-	AM_RANGE(0xea0000, 0xea7fff) AM_RAM AM_WRITE(konamigx_palette2_w) AM_BASE(&gx_subpaletteram32) // 5G/7G/9G (sub screen palette RAM)
-	AM_RANGE(0xec0000, 0xec0003) AM_READ(type3_sync_r)		// type 4 polls this too
-	AM_RANGE(0xf00000, 0xf07fff) AM_RAM AM_WRITE(konamigx_t4_psacmap_w) AM_BASE(&gx_psacram)	// PSAC2 tilemap
+	AM_RANGE(0xe60000, 0xe60fff) AM_RAM AM_BASE((UINT32**)&K053936_0_linectrl)  /* 29C & 29G (PSAC2 line control) */
+	AM_RANGE(0xe80000, 0xe8ffff) AM_RAM AM_WRITE(konamigx_palette_w) AM_BASE(&paletteram32) /* 11G/13G/15G (main screen palette RAM) (twice as large as reality) */
+	AM_RANGE(0xea0000, 0xea7fff) AM_RAM AM_WRITE(konamigx_palette2_w) AM_BASE(&gx_subpaletteram32) /* 5G/7G/9G (sub screen palette RAM) */
+	AM_RANGE(0xec0000, 0xec0003) AM_READ(type3_sync_r)		/* type 4 polls this too */
+	AM_RANGE(0xf00000, 0xf07fff) AM_RAM AM_WRITE(konamigx_t4_psacmap_w) AM_BASE(&gx_psacram)	/* PSAC2 tilemap */
 ADDRESS_MAP_END
-
-/**********************************************************************************/
-/* Sound handling */
 
 static READ16_HANDLER( dual539_r )
 {
@@ -1341,11 +1334,10 @@ static struct K054539interface k054539_interface =
 };
 
 
-/**********************************************************************************/
-/* hardware definitions */
-
-/* i think we could reduce the number of machine drivers with different visible areas by adjusting the sprite
-   positioning on a per game basis too */
+/*
+ * i think we could reduce the number of machine drivers with different visible areas by adjusting the sprite
+ * positioning on a per game basis too
+ */
 
 static const gfx_layout bglayout_8bpp =
 {
@@ -1427,9 +1419,11 @@ static MACHINE_DRIVER_START( konamigx )
 	MDRV_CPU_PROGRAM_MAP(gx_base_memmap, gx_type2_map)
 	MDRV_CPU_VBLANK_INT(konamigx_vbinterrupt, 1)
 
-	/* note: part is a -8, crystals are 18.4 and 32.0 MHz, and
-       twinbee yahhoo will not pass POST if the 68000 isn't
-       running at least this fast.  so the higher speed is probably a HACK... */
+	/*
+	 * note: part is a -8, crystals are 18.4 and 32.0 MHz, and
+	 * twinbee yahhoo will not pass POST if the 68000 isn't
+	 * running at least this fast.  so the higher speed is probably a HACK...
+	 */
 	MDRV_CPU_ADD_TAG("sound", M68000, 9200000)
 	/* audio CPU */
 	MDRV_CPU_PROGRAM_MAP(gxsndmap, 0)
@@ -1468,7 +1462,7 @@ MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START( dragoonj )
 	MDRV_IMPORT_FROM(konamigx)
-	MDRV_CPU_REPLACE("main", M68EC020, 26400000) // needs higher clock to stop sprite flickerings
+	MDRV_CPU_REPLACE("main", M68EC020, 26400000) /* needs higher clock to stop sprite flickerings */
 	MDRV_VISIBLE_AREA(40, 40+384-1, 16, 16+224-1)
 	MDRV_VIDEO_START(dragoonj)
 MACHINE_DRIVER_END
@@ -1556,9 +1550,6 @@ static MACHINE_DRIVER_START( winspike )
 	MDRV_VISIBLE_AREA(38, 38+384-1, 16, 16+224-1)
 	MDRV_VIDEO_START(winspike)
 MACHINE_DRIVER_END
-
-/**********************************************************************************/
-/* port maps */
 
 INPUT_PORTS_START( konamigx )
 	PORT_START
@@ -1711,7 +1702,7 @@ INPUT_PORTS_START( racinfrc )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)		// racin force needs this set to get past the calibration screen
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)		/* racin force needs this set to get past the calibration screen */
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_START2 )
@@ -2304,9 +2295,6 @@ INPUT_PORTS_START( type3 )
 	PORT_DIPSETTING(    0x02, DEF_STR( High ) )
 INPUT_PORTS_END
 
-
-/**********************************************************************************/
-/* BIOS and ROM maps */
 
 #define GX_BIOS ROM_LOAD("300a01.34k", 0x000000, 128*1024, CRC(d5fa95f5) SHA1(c483aa98ff8ef40cdac359c19ad23fea5ecc1906) )
 
@@ -2933,7 +2921,7 @@ ROM_START( dragoona )
 	ROM_LOAD( "dragoona.nv", 0x0000, 0x080, CRC(7980ad2b) SHA1(dccaab02d23edbd81ae13441fbac0dbd7112c258) )
 ROM_END
 
-/* Soccer Superstars (Europe ver EAA)*/
+/* Soccer Superstars (Europe ver EAA) */
 ROM_START( soccerss )
 	/* main program */
 	ROM_REGION( 0x800000, REGION_CPU1, 0 )
@@ -2980,7 +2968,7 @@ ROM_START( soccerss )
 	ROM_LOAD( "soccerss.nv", 0x0000, 0x080, CRC(f222dae4) SHA1(fede48a4e1fe91cf2b17ff3f3996bca4816fc283) )
 ROM_END
 
-/* Soccer Superstars (Japan ver JAA)*/
+/* Soccer Superstars (Japan ver JAA) */
 ROM_START( soccerssja )
 	/* main program */
 	ROM_REGION( 0x800000, REGION_CPU1, 0 )
@@ -3563,9 +3551,6 @@ ROM_START( ggreats2 )
 	ROM_LOAD( "ggreats2.nv", 0x0000, 0x080, CRC(4db10b5c) SHA1(29e3a59e4101349ace33d49b5fe59f0c785979b3) )
 ROM_END
 
-/**********************************************************************************/
-/* initializers */
-
 MACHINE_START( konamigx )
 {
 	state_save_register_global(konamigx_wrport1_1);
@@ -3582,10 +3567,10 @@ MACHINE_RESET(konamigx)
 	konamigx_wrport2 = 0;
 
 /*
-    bit0  : EEPROM data(don't care)
-    bit1  : DMA busy   (cleared)
-    bit2-7: IRQ ready  (all set)
-*/
+ * bit0  : EEPROM data(don't care)
+ * bit1  : DMA busy   (cleared)
+ * bit2-7: IRQ ready  (all set)
+ */
 	gx_rdport1_3 = 0xfc;
 	gx_syncen    = 0;
 	suspension_active = 0;
@@ -3595,17 +3580,17 @@ MACHINE_RESET(konamigx)
 
 	tms57002_init();
 
-	// sound CPU initially disabled?
+	/* sound CPU initially disabled? */
 	cpunum_set_input_line(1, INPUT_LINE_HALT, ASSERT_LINE);
 
 	if (!strcmp(Machine->gamedrv->name, "tkmmpzdm"))
 	{
-		// boost voice(chip 1 channel 3-7)
+		/* boost voice(chip 1 channel 3-7) */
 		for (i=3; i<=7; i++) K054539_set_gain(1, i, 2.0);
 	}
 	else if ((!strcmp(Machine->gamedrv->name, "dragoonj")) || (!strcmp(Machine->gamedrv->name, "dragoona")))
 	{
-		// soften percussions(chip 1 channel 0-3), boost voice(chip 1 channel 4-7)
+		/* soften percussions(chip 1 channel 0-3), boost voice(chip 1 channel 4-7) */
 		for (i=0; i<=3; i++)
 		{
 			K054539_set_gain(1, i, 0.8);
@@ -3620,7 +3605,7 @@ static DRIVER_INIT(konamigx)
 #define BPP6  2
 #define BPP66 3
 
-//  int i;
+/* int i; */
 	int readback = 0;
 
 	adc083x_init( 0, ADC0834, adc0834_callback );
@@ -3636,7 +3621,7 @@ static DRIVER_INIT(konamigx)
 
 	dmadelay_timer = timer_alloc(dmaend_callback);
 
-	// running down the list is not a good idea but easier than maintaining individual drivers
+	/* running down the list is not a good idea but easier than maintaining individual drivers */
 	if (!strcmp(Machine->gamedrv->name, "racinfrc") || !strcmp(Machine->gamedrv->name, "racinfrcu"))
 	{
 		konamigx_cfgport = 11;
@@ -3701,13 +3686,15 @@ static DRIVER_INIT(konamigx)
 	{
 		UINT32 *rom = (UINT32*)memory_region(REGION_CPU1);
 
-		// The display is initialized after POST but the copyright screen disabled
-		// planes B,C,D and didn't bother restoring them. I've spent a good
-		// amount of time chasing this bug but the cause remains inconclusive.
-		// My guess is the CCU somehow masked or delayed vblank interrupts
-		// during the copyright message.
-		rom[0x810f1] &= ~1;      // fix checksum
-		rom[0x872ea] |= 0xe0000; // enable plane B,C,D
+		/*
+		 * The display is initialized after POST but the copyright screen disabled
+		 * planes B,C,D and didn't bother restoring them. I've spent a good
+		 * amount of time chasing this bug but the cause remains inconclusive.
+		 * My guess is the CCU somehow masked or delayed vblank interrupts
+		 * during the copyright message.
+		 */
+		rom[0x810f1] &= ~1;      /* fix checksum */
+		rom[0x872ea] |= 0xe0000; /* enable plane B,C,D */
 
 		#if GX_SKIPIDLE
 			ADD_SKIPPER32(0x2060d4, 0xc00000, 0x13e48, 0x14027, 0, -1)
@@ -3771,7 +3758,7 @@ static DRIVER_INIT(konamigx)
 	{
 		snd020_hack = 2;
 		konamigx_cfgport = 8;
-		// Winning Spike uses the type 4 Xilinx protection
+		/* Winning Spike uses the type 4 Xilinx protection */
 		memory_install_write32_handler(0, ADDRESS_SPACE_PROGRAM, 0xcc0000, 0xcc0007, 0, 0, type4_prot_w );
 	}
 
@@ -3822,9 +3809,6 @@ static DRIVER_INIT(konamigx)
 #undef BPP6
 #undef BPP66
 }
-
-/**********************************************************************************/
-/*     year  ROM       parent    machine   inp       init */
 
 /* dummy parent for the BIOS */
 GAME( 1994, konamigx, 0, konamigx, konamigx, konamigx, ROT0, "Konami", "System GX", NOT_A_DRIVER )

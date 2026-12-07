@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    streams.c
-
-    Handle general purpose audio streams
-
-***************************************************************************/
+/*
+ * Handle general purpose audio streams
+ */
 
 #include "driver.h"
 #include "streams.h"
@@ -34,12 +30,6 @@
 #define FRAC_MASK						(FRAC_ONE - 1)
 
 
-
-/*************************************
- *
- *  Type definitions
- *
- *************************************/
 
 struct stream_input
 {
@@ -93,35 +83,20 @@ struct _sound_stream
 
 
 
-/*************************************
- *
- *  Global variables
- *
- *************************************/
-
 static sound_stream *stream_head;
 static void *stream_current_tag;
 static int stream_index;
 
 
 
-/*************************************
- *
- *  Prototypes
- *
- *************************************/
-
 static void stream_generate_samples(sound_stream *stream, int samples);
 static void resample_input_stream(struct stream_input *input, int samples);
 
 
 
-/*************************************
- *
- *  Start up the streams engine
- *
- *************************************/
-
+/**
+ * Start up the streams engine
+ */
 int streams_init(void)
 {
 	/* reset globals */
@@ -134,12 +109,9 @@ int streams_init(void)
 
 
 
-/*************************************
- *
- *  Set the current stream tag
- *
- *************************************/
-
+/**
+ * Set the current stream tag
+ */
 void streams_set_tag(void *streamtag)
 {
 	stream_current_tag = streamtag;
@@ -147,12 +119,9 @@ void streams_set_tag(void *streamtag)
 
 
 
-/*************************************
- *
- *  Update all
- *
- *************************************/
-
+/**
+ * Update all
+ */
 void streams_frame_update(void)
 {
 	sound_stream *stream;
@@ -253,12 +222,9 @@ void streams_frame_update(void)
 
 
 
-/*************************************
- *
- *  Create a new stream
- *
- *************************************/
-
+/**
+ * Create a new stream
+ */
 static void stream_postload(void *param)
 {
 	sound_stream *stream = param;
@@ -343,12 +309,9 @@ sound_stream *stream_create(int inputs, int outputs, int sample_rate, void *para
 
 
 
-/*************************************
- *
- *  Configure a stream's input
- *
- *************************************/
-
+/**
+ * Configure a stream's input
+ */
 void stream_set_input(sound_stream *stream, int index, sound_stream *input_stream, int output_index, float gain)
 {
 	struct stream_input *input;
@@ -385,13 +348,10 @@ void stream_set_input(sound_stream *stream, int index, sound_stream *input_strea
 
 
 
-/*************************************
- *
- *  Update a stream to the current
- *  time
- *
- *************************************/
-
+/**
+ * Update a stream to the current
+ * time
+ */
 void stream_update(sound_stream *stream, int min_interval)
 {
 	/* get current position based on the current time */
@@ -407,13 +367,10 @@ void stream_update(sound_stream *stream, int min_interval)
 
 
 
-/*************************************
- *
- *  Find a stream using a tag and
- *  index
- *
- *************************************/
-
+/**
+ * Find a stream using a tag and
+ * index
+ */
 sound_stream *stream_find_by_tag(void *streamtag, int streamindex)
 {
 	sound_stream *stream;
@@ -427,13 +384,10 @@ sound_stream *stream_find_by_tag(void *streamtag, int streamindex)
 
 
 
-/*************************************
- *
- *  Return the number of inputs for
- *  a given stream
- *
- *************************************/
-
+/**
+ * Return the number of inputs for
+ * a given stream
+ */
 int stream_get_inputs(sound_stream *stream)
 {
 	return stream->inputs;
@@ -441,13 +395,10 @@ int stream_get_inputs(sound_stream *stream)
 
 
 
-/*************************************
- *
- *  Return the number of outputs for
- *  a given stream
- *
- *************************************/
-
+/**
+ * Return the number of outputs for
+ * a given stream
+ */
 int stream_get_outputs(sound_stream *stream)
 {
 	return stream->outputs;
@@ -455,13 +406,10 @@ int stream_get_outputs(sound_stream *stream)
 
 
 
-/*************************************
- *
- *  Set the input gain on a given
- *  stream
- *
- *************************************/
-
+/**
+ * Set the input gain on a given
+ * stream
+ */
 void stream_set_input_gain(sound_stream *stream, int input, float gain)
 {
 	stream_update(stream, 0);
@@ -470,13 +418,10 @@ void stream_set_input_gain(sound_stream *stream, int input, float gain)
 
 
 
-/*************************************
- *
- *  Set the output gain on a given
- *  stream
- *
- *************************************/
-
+/**
+ * Set the output gain on a given
+ * stream
+ */
 void stream_set_output_gain(sound_stream *stream, int output, float gain)
 {
 	stream_update(stream, 0);
@@ -485,13 +430,10 @@ void stream_set_output_gain(sound_stream *stream, int output, float gain)
 
 
 
-/*************************************
- *
- *  Set the sample rate on a given
- *  stream
- *
- *************************************/
-
+/**
+ * Set the sample rate on a given
+ * stream
+ */
 void stream_set_sample_rate(sound_stream *stream, int sample_rate)
 {
 	/* we update this at the end of the current frame */
@@ -500,14 +442,11 @@ void stream_set_sample_rate(sound_stream *stream, int sample_rate)
 
 
 
-/*************************************
- *
- *  Return a pointer to the output
- *  buffer for a stream with the
- *  requested number of samples
- *
- *************************************/
-
+/**
+ * Return a pointer to the output
+ * buffer for a stream with the
+ * requested number of samples
+ */
 stream_sample_t *stream_consume_output(sound_stream *stream, int outputnum, int samples)
 {
 	struct stream_output *output = &stream->output[outputnum];
@@ -525,15 +464,12 @@ stream_sample_t *stream_consume_output(sound_stream *stream, int outputnum, int 
 
 
 
-/*************************************
- *
- *  Generate the requested number of
- *  samples for a stream, making sure
- *  all inputs have the appropriate
- *  number of samples generated
- *
- *************************************/
-
+/**
+ * Generate the requested number of
+ * samples for a stream, making sure
+ * all inputs have the appropriate
+ * number of samples generated
+ */
 static void stream_generate_samples(sound_stream *stream, int samples)
 {
 	int inputnum, outputnum;
@@ -606,14 +542,11 @@ static void stream_generate_samples(sound_stream *stream, int samples)
 
 
 
-/*************************************
- *
- *  Resample an input stream into the
- *  correct sample rate with gain
- *  adjustment
- *
- *************************************/
-
+/**
+ * Resample an input stream into the
+ * correct sample rate with gain
+ * adjustment
+ */
 static void resample_input_stream(struct stream_input *input, int samples)
 {
 	stream_sample_t *dest = input->resample + input->resample_in_pos;

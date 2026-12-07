@@ -1,50 +1,48 @@
 // license:BSD-3-Clause
 // copyright-holders:Philip Bennett
-/***************************************************************************
-
-    Microprose Games 3D hardware
-
-    driver by Phil Bennett
-
-    Games supported:
-        * F-15 Strike Eagle [3 sets]
-        * B.O.T.S.S.: Battle of the Solar System [2 sets]
-        * Tank Battle (prototype)
-        * Super Tank Attack (prototype)
-
-    TODO:
-        * DS1215 Phantom time chip
-        * DS1267 Volume control
-
-    Known issues:
-        * Games are running too smoothly!
-        * F-15 controls need tweaking
-        * botss will hit a divide-by-zero error if the throttle is
-          not calibrated first in service mode. (clone is ok)
-
-****************************************************************************/
 /*
-    Differences from MAME:
-
-    The MC68901 MFP and the MC68681 DUART are simplified models of the
-    features used by the games: the MFP timers run at fixed rates, the DUART
-    channel B exchanges whole characters with the 8031 serial port, paced at
-    9600 baud, and channel A only prints the host monitor output.
-
-    The Z8530 SCC of the Dr. Math monitor port only reports an idle
-    transmitter and no carrier.
-
-    The 68000 interrupt levels raised by the DUART, the MFP and the Am29000
-    are kept pending until acknowledged, as the 68000 interface acknowledges
-    a single level at a time.
-
-    The 2D layer is drawn from the DPYADR latched at VBLANK instead of a
-    TMS34010 scanline callback.
-*/
+ * Microprose Games 3D hardware
+ *
+ * driver by Phil Bennett
+ *
+ * Games supported:
+ *     * F-15 Strike Eagle [3 sets]
+ *     * B.O.T.S.S.: Battle of the Solar System [2 sets]
+ *     * Tank Battle (prototype)
+ *     * Super Tank Attack (prototype)
+ *
+ * TODO:
+ *     * DS1215 Phantom time chip
+ *     * DS1267 Volume control
+ *
+ * Known issues:
+ *     * Games are running too smoothly!
+ *     * F-15 controls need tweaking
+ *     * botss will hit a divide-by-zero error if the throttle is
+ *       not calibrated first in service mode. (clone is ok)
+ */
+/*
+ * Differences from MAME:
+ *
+ * The MC68901 MFP and the MC68681 DUART are simplified models of the
+ * features used by the games: the MFP timers run at fixed rates, the DUART
+ * channel B exchanges whole characters with the 8031 serial port, paced at
+ * 9600 baud, and channel A only prints the host monitor output.
+ *
+ * The Z8530 SCC of the Dr. Math monitor port only reports an idle
+ * transmitter and no carrier.
+ *
+ * The 68000 interrupt levels raised by the DUART, the MFP and the Am29000
+ * are kept pending until acknowledged, as the 68000 interface acknowledges
+ * a single level at a time.
+ *
+ * The 2D layer is drawn from the DPYADR latched at VBLANK instead of a
+ * TMS34010 scanline callback.
+ */
 
 #include "driver.h"
 #include <stdio.h>
-//#include "machine/ds1215.h"
+/* #include "machine/ds1215.h" */
 #include "includes/micro3d.h"
 #include "cpu/tms34010/tms34010.h"
 #include "cpu/tms34010/34010ops.h"
@@ -64,13 +62,13 @@
 #define TIMERD 250
 #define DEBUG 1
 
-/*====================================================================*/
-/* Each CPU (bar 80C31) communicates with a computer plugged into the */
-/* corresponding monitor port.                                        */
-/* Status information is reported, and tests can be performed.        */
-/*                                                                    */
-/* We print this useful stuff out to the text prompt.                 */
-/*====================================================================*/
+/*
+ * Each CPU (bar 80C31) communicates with a computer plugged into the
+ * corresponding monitor port.
+ * Status information is reported, and tests can be performed.
+ *
+ * We print this useful stuff out to the text prompt.
+ */
 
 #ifdef DEBUG
 #define HOST_MONITOR_DISPLAY 0
@@ -131,8 +129,8 @@ static int ti_uart_sync_cycle=0;
 void m68901_int_gen(int source);
 
 /* 68901 */
-enum{   TMRB=0,TXERR,TBE,RXERR,RBF,TMRA,GPIP6,GPIP7,     // A Registers
-    	GPIP0,GPIP1,GPIP2,GPIP3,TMRD,TMRC,GPIP4,GPIP5    // B Registers
+enum{   TMRB=0,TXERR,TBE,RXERR,RBF,TMRA,GPIP6,GPIP7,     /* A Registers */
+    	GPIP0,GPIP1,GPIP2,GPIP3,TMRD,TMRC,GPIP4,GPIP5    /* B Registers */
 };
 
 /* TI UART */
@@ -168,7 +166,9 @@ static void host_irq(int level)
 	host_update_irq();
 }
 
-/* 68681 interrupt status: TxRDYA, RxRDYA, TxRDYB, RxRDYB */
+/**
+ * 68681 interrupt status: TxRDYA, RxRDYA, TxRDYB, RxRDYB
+ */
 static UINT8 duart_isr(void)
 {
 	return ((M68681.SRA & 0x0400) ? 0x01 : 0) |
@@ -177,8 +177,10 @@ static UINT8 duart_isr(void)
 	       ((M68681.SRB & 0x0100) ? 0x20 : 0);
 }
 
-/* the 68681 interrupt output is a level: it stays active while an unmasked
-   condition is set, the transmitters ask for data as long as they are enabled */
+/**
+ * The 68681 interrupt output is a level: it stays active while an unmasked
+ * condition is set, the transmitters ask for data as long as they are enabled
+ */
 static void duart_update_irq(void)
 {
 	if (duart_isr() & M68681.IMR)
@@ -198,7 +200,9 @@ static int host_irq_callback(int line)
 	return MC68000_INT_ACK_AUTOVECTOR;
 }
 
-/* 68681 channel B is connected to the 8031 serial port */
+/**
+ * 68681 channel B is connected to the 8031 serial port
+ */
 int data_to_i8031(void)
 {
      return M68681.TBB;
@@ -250,13 +254,15 @@ void data_from_i8031(int data)
      if (!sound_rx_enabled)
           return;
 
-     M68681.RBB  = data<<8;                         // Put into receive buffer.
-     M68681.SRB |= 0x0100;                          // Set Receiver B ready.
+     M68681.RBB  = data<<8;                         /* Put into receive buffer. */
+     M68681.SRB |= 0x0100;                          /* Set Receiver B ready. */
      duart_update_irq();
 }
 
 
-/* Pinched from coolpool.c */
+/**
+ * Pinched from coolpool.c
+ */
 WRITE16_HANDLER( micro3d_34010_io_register_w )
 {
 	if (offset == REG_DPYADR || offset == REG_DPYTAP)
@@ -270,14 +276,18 @@ WRITE16_HANDLER( micro3d_34010_io_register_w )
 	}
 }
 
-/* Also pinched from coolpool.c */
+/**
+ * Also pinched from coolpool.c
+ */
 INTERRUPT_GEN( micro3d_tms_vblank )
 {
 	/* dpyadr is latched from dpystrt at the beginning of VBLANK every frame */
 	cpuintrf_push_context(0);
 
-	/* due to timing issues, we sometimes set the DPYADR just before we get here;
-       in order to avoid trouncing that value, we look for the last scanline */
+	/*
+	 * due to timing issues, we sometimes set the DPYADR just before we get here;
+	 * in order to avoid trouncing that value, we look for the last scanline
+	 */
 	if (dpyadrscan < Machine->visible_area.max_y)
 		dpyadr = ~tms34010_io_register_r(REG_DPYSTRT, 0) & 0xfffc;
 	dpyadrscan = 0;
@@ -337,15 +347,19 @@ static DRIVER_INIT( micro3d )
 	sound_tx_timer = timer_alloc(sound_tx_callback);
 	adc_timer = timer_alloc(adc_done_callback);
 
-	/* The Am29000 program seems to rely on RAM from 0x00470000 onwards being
-       non-zero on a reset, otherwise the 3D object data doesn't get uploaded! */
+	/*
+	 * The Am29000 program seems to rely on RAM from 0x00470000 onwards being
+	 * non-zero on a reset, otherwise the 3D object data doesn't get uploaded!
+	 */
 	cpuintrf_push_context(3);
 	data_write_dword_32be(0x00470000, 0xa5a5a5a5);
 	cpuintrf_pop_context();
 
-	/* TODO? BOTSS sometimes crashes when starting a stage because the 68000
-       overwrites memory in use by the Am29000. Slowing down the 68000 slightly
-       avoids this. */
+	/*
+	 * TODO? BOTSS sometimes crashes when starting a stage because the 68000
+	 * overwrites memory in use by the Am29000. Slowing down the 68000 slightly
+	 * avoids this.
+	 */
 	cpunum_set_clockscale(0, 0.945);
 }
 
@@ -598,12 +612,6 @@ void micro3d_vblank(void)
 }
 
 
-/*************************************
- *
- *  Math unit
- *
- *************************************/
-
 #define MAC_CLK 10000000
 #define VTXROM_FMT(x)       (((x) << 14) | ((x) & (1 << 15) ? 0xc0000000 : 0))
 
@@ -838,63 +846,61 @@ static WRITE16_HANDLER( host_drmath_int_w )
 }
 
 
-/* 68901 related gubbins. Re-write me please */
-
+/**
+ * 68901 related gubbins. Re-write me please
+ */
 static void timera_int(int param)
 {
-//      timer_set(TIME_IN_SEC(((m68901_base[0xf]>>8) & 0xff)* 200/M68901_CLK),0,timera_int);     // Set the timer again.
-        timer_set(TIME_IN_USEC(1000),0,timera_int);     // Set the timer again.
-        m68901_int_gen(TMRA);           // Fire an interrupt.
+/* timer_set(TIME_IN_SEC(((m68901_base[0xf]>>8) & 0xff)* 200/M68901_CLK),0,timera_int);     // Set the timer again. */
+        timer_set(TIME_IN_USEC(1000),0,timera_int);     /* Set the timer again. */
+        m68901_int_gen(TMRA);           /* Fire an interrupt. */
 }
 
 static void timerb_int(int param)
 {
         timer_set(TIME_IN_SEC(((m68901_base[0x10]>>8) & 0xff) * 200/M68901_CLK),0,timerb_int);
-        m68901_int_gen(TMRB);           // Fire an interrupt.
+        m68901_int_gen(TMRB);           /* Fire an interrupt. */
 }
 
 static void timerc_int(int param)
 {
         timer_set(TIME_IN_SEC(((m68901_base[0x11]>>8) & 0xff)* 200/M68901_CLK),0,timerc_int);
-        m68901_int_gen(TMRC);           // Fire an interrupt.
+        m68901_int_gen(TMRC);           /* Fire an interrupt. */
 }
 
 static void timerd_int(int param)
 {
         timer_set(TIME_IN_USEC(250),0,timerd_int);
-        m68901_int_gen(TMRD);           // Fire an interrupt.
+        m68901_int_gen(TMRD);           /* Fire an interrupt. */
 }
 
 
 /* Called by anything that generates a MFD interrupt */
-/* Requires: MFD line number */
-
+/**
+ * Requires: MFD line number
+ */
 void m68901_int_gen(int source)
 {
 
 int IEN_REG=3+(int)(source / 8);
-int IPEND_REG=5+(int)(source / 8);       // Makes things a little clearer.
+int IPEND_REG=5+(int)(source / 8);       /* Makes things a little clearer. */
 int IMASK_REG=9+(int)(source / 8);
 int bit=1 << (source-8*(int)(source/8));
 
-       if(m68901_base[IEN_REG] & (bit<<8))                // If interrupt is enabled by MFD, set interrupt pending bit.
+       if(m68901_base[IEN_REG] & (bit<<8))                /* If interrupt is enabled by MFD, set interrupt pending bit. */
        {
               m68901_base[IPEND_REG] = m68901_base[IPEND_REG] | (bit<<8);
        }
 
-       if(m68901_base[IMASK_REG] & (bit<<8))              // If interrupt is not masked by MFD, trigger a 68k INT
+       if(m68901_base[IMASK_REG] & (bit<<8))              /* If interrupt is not masked by MFD, trigger a 68k INT */
        {
                 host_irq(4);
        }
 }
 
-/*************************************
- *
- *  Analog controls
- *
- *************************************/
-
-/* the joystick encoders give 12 bit two's complement values centered on 0 */
+/**
+ * The joystick encoders give 12 bit two's complement values centered on 0
+ */
 static UINT16 joystick_r(const char *tag)
 {
 	return (readinputportbytag_safe(tag, 0xa6) - 0xa6) & 0xfff;
@@ -1001,20 +1007,20 @@ switch(offset)
         case 0x0e:    logerror("Timer C/D Control: %x\n",value);
                       break;
 
-        case 0x0f:    logerror("Timer A Data:%4x\n",value);                                                       // Timer A Data Register
+        case 0x0f:    logerror("Timer A Data:%4x\n",value);                                                       /* Timer A Data Register */
                      timer_set(TIME_IN_USEC(1000),0,timera_int);
                       break;
 
-        case 0x10:    logerror("Timer B Data:%4x\n",value);                                                           // Timer B Data Register
-//                    timer_set(TIME_IN_SEC(value * 200/M68901_CLK),0,timerb_int);
+        case 0x10:    logerror("Timer B Data:%4x\n",value);                                                           /* Timer B Data Register */
+/* timer_set(TIME_IN_SEC(value * 200/M68901_CLK),0,timerb_int); */
                       break;
 
-        case 0x11:    logerror("Timer C Data:%4x\n",value);                                                        // Timer C Data Register
-//                      timer_set(TIME_IN_SEC(value * 200/M68901_CLK),0,timerc_int);
+        case 0x11:    logerror("Timer C Data:%4x\n",value);                                                        /* Timer C Data Register */
+/* timer_set(TIME_IN_SEC(value * 200/M68901_CLK),0,timerc_int); */
                       break;
 
         case 0x12:    logerror("Timer D Data:%4x\n",value);
-                      timer_set(TIME_IN_USEC(500),0,timerd_int);                 // Timer D Data Register
+                      timer_set(TIME_IN_USEC(500),0,timerd_int);                 /* Timer D Data Register */
                       break;
 
 }
@@ -1025,7 +1031,7 @@ switch(offset)
 
 /* I should really re-write all this. */
 
-/*
+/**
  * 68681 output port: the pins are the complement of OPR.
  * 5: /8031 reset
  * 7: status LED
@@ -1045,27 +1051,27 @@ UINT8 value = (data>>8)& 0xff;
 
 switch(offset)
 {
-      case 0x00:        break;                                // Mode Register A
+      case 0x00:        break;                                /* Mode Register A */
 
       case 0x01:        M68681.CSRA = value;
                         break;
-                                                              // Clock-select register A
+                                                              /* Clock-select register A */
       case 0x02:        M68681.CRA = value;
-                        break;                                // Command Register A
+                        break;                                /* Command Register A */
 
-      case 0x03:        M68681.TBA = value;                   // Fill transmit buffer
-                        M68681.SRA |=0x0400;                  // Data has been sent - TX ready for more.
+      case 0x03:        M68681.TBA = value;                   /* Fill transmit buffer */
+                        M68681.SRA |=0x0400;                  /* Data has been sent - TX ready for more. */
                         duart_update_irq();
 
 #if HOST_MONITOR_DISPLAY
-                        printf("%c",value);                    // Port A - Monitor
+                        printf("%c",value);                    /* Port A - Monitor */
 #endif
                         break;
 
       case 0x04:        break;
 
       case 0x05:
-                        M68681.IMR = value;                    // Interrupt Mask Reg
+                        M68681.IMR = value;                    /* Interrupt Mask Reg */
                         duart_update_irq();
                         break;
 
@@ -1084,14 +1090,14 @@ switch(offset)
                               sound_rx_enabled = 0;
                         break;
 
-      case 0x0b:        sound_tx_w(value);                    //  Fill transmit buffer
-                        M68681.SRB |=0x0400;                   // Data has been sent - TX ready for more.
-                        // Write to sound board
+      case 0x0b:        sound_tx_w(value);                    /* Fill transmit buffer */
+                        M68681.SRB |=0x0400;                   /* Data has been sent - TX ready for more. */
+                        /* Write to sound board */
                         duart_update_irq();
                         break;
 
       case 0x0c:
-                        M68681.IVR = value;                   // Interrupt vector register.
+                        M68681.IVR = value;                   /* Interrupt vector register. */
                         break;
 
       case 0x0d:        break;
@@ -1114,20 +1120,20 @@ static READ16_HANDLER( m68681_r )
 
 switch(offset)
 {
-//      case 0x00:
-        case 0x01:     return M68681.SRA;                              // Status Register A
-//      case 0x02:     return
+/* case 0x00: */
+        case 0x01:     return M68681.SRA;                              /* Status Register A */
+/* case 0x02:     return */
 
         case 0x03:     M68681.SRA&=~0x100;
-                       return M68681.RBA;                              // RX A - Monitor Port
+                       return M68681.RBA;                              /* RX A - Monitor Port */
 
-        case 0x05:     return duart_isr() << 8;                        // Interrupt Status Register
+        case 0x05:     return duart_isr() << 8;                        /* Interrupt Status Register */
 
-        case 0x09:     return M68681.SRB;                              // Status Register B
+        case 0x09:     return M68681.SRB;                              /* Status Register B */
 
-        case 0x0b:     M68681.SRB&=~0x0100;                            // No longer have data.
+        case 0x0b:     M68681.SRB&=~0x0100;                            /* No longer have data. */
                        return M68681.RBB;
-                                                                       // RX B - Monitor Port
+                                                                       /* RX B - Monitor Port */
 }
 
 return 0;
@@ -1136,15 +1142,15 @@ return 0;
 
 static WRITE16_HANDLER( ti_uart_w )
 {
-// Need to initalise values to 0 on reset.
+/* Need to initalise values to 0 on reset. */
 switch(offset)
 {
-        case 0x0: ti_uart[TX] = data;                  // Pointless really - nothing happens to it.
+        case 0x0: ti_uart[TX] = data;                  /* Pointless really - nothing happens to it. */
 #if VGB_MONITOR_DISPLAY
                   printf("%c",data);
 
 #endif
-                  ti_uart[STATUS]|=1;                  // Transmit regiser empty.
+                  ti_uart[STATUS]|=1;                  /* Transmit regiser empty. */
                   break;
 
         case 0x1: if(!ti_uart_mode_cycle)
@@ -1213,9 +1219,11 @@ switch(offset)
 
 }
 
-/* Zilog 8530 SCC of the Dr. Math monitor port. Only the status the
-   monitor polls is modelled: transmitter always ready, nothing received
-   and no carrier detect, as no monitor is connected. */
+/*
+ * Zilog 8530 SCC of the Dr. Math monitor port. Only the status the
+ * monitor polls is modelled: transmitter always ready, nothing received
+ * and no carrier detect, as no monitor is connected.
+ */
 static UINT8 am_uart_ptr[2];
 
 static WRITE32_HANDLER( am_uart_w )
@@ -1316,13 +1324,13 @@ static ADDRESS_MAP_START( hostmem, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-// 2600000: Write 1E and 9E?
+/* 2600000: Write 1E and 9E? */
 static ADDRESS_MAP_START( vgbmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x00000000, 0x007fffff) AM_RAM AM_BASE(&micro3d_sprite_vram)  // 2 Banks
+	AM_RANGE(0x00000000, 0x007fffff) AM_RAM AM_BASE(&micro3d_sprite_vram)  /* 2 Banks */
 	AM_RANGE(0x00800000, 0x00bfffff) AM_RAM                         /* 512kB Main DRAM */
 	AM_RANGE(0x00c00000, 0x00c0000f) AM_READ(input_port_2_word_r)   /* TI Monitor Mode switch */
 	AM_RANGE(0x00e00000, 0x00e0000f) AM_WRITE(micro3d_xfer3dk_w)  /* XFER3DK */
-	AM_RANGE(0x02000000, 0x0200ffff) AM_READWRITE(MRA16_RAM, paletteram16_BBBBBRRRRRGGGGGG_word_w) AM_BASE(&paletteram16) //      AM_RANGE(0x02010000, 0x027fffff) AM_RAM                         // ??????????? Mirror of VRAM???
+	AM_RANGE(0x02000000, 0x0200ffff) AM_READWRITE(MRA16_RAM, paletteram16_BBBBBRRRRRGGGGGG_word_w) AM_BASE(&paletteram16) /* AM_RANGE(0x02010000, 0x027fffff) AM_RAM                         // ??????????? Mirror of VRAM??? */
 	AM_RANGE(0x02600000, 0x0260000f) AM_WRITE(micro3d_creg_w)       /* CREG */
 	AM_RANGE(0x02c00000, 0x02c0003f) AM_READ(ti_uart_r)            /* SCN UART */
 	AM_RANGE(0x02e00000, 0x02e0003f) AM_WRITE(ti_uart_w)
@@ -1354,19 +1362,18 @@ static ADDRESS_MAP_START( drmath_data, ADDRESS_SPACE_DATA, 32 )
 ADDRESS_MAP_END
 
 
-/*====================================================================*/
-/* The 8031 ports are mapped as follows:                              */
-/*                                                                    */
-/* P1.0 = SHMUX-A  O         P3.0                                     */
-/* P1.1 = SHMUX-B  O         P3.1                                     */
-/* P1.2 = SHMUX-C  O         P3.2 = SPCHBANK O                        */
-/* P1.3 = SHMUX-E  O         P3.3 = SP-BUSY- I                        */
-/* P1.4 = VOLDQ    O         P3.4 = RESET    O                        */
-/* P1.5 = VOLCK    O         P3.5 = WDO      O                        */
-/* P1.6 = VOLRST   O         P3.6                                     */
-/* P1.7 = SELFTEST I         P3.7                                     */
-/*====================================================================*/
-
+/**
+ * The 8031 ports are mapped as follows:
+ *
+ * P1.0 = SHMUX-A  O         P3.0
+ * P1.1 = SHMUX-B  O         P3.1
+ * P1.2 = SHMUX-C  O         P3.2 = SPCHBANK O
+ * P1.3 = SHMUX-E  O         P3.3 = SP-BUSY- I
+ * P1.4 = VOLDQ    O         P3.4 = RESET    O
+ * P1.5 = VOLCK    O         P3.5 = WDO      O
+ * P1.6 = VOLRST   O         P3.6
+ * P1.7 = SELFTEST I         P3.7
+ */
 static WRITE8_HANDLER( micro3d_upd7759_w )
 {
 	upd7759_0_port_w(0, data);
@@ -1421,11 +1428,11 @@ static struct CustomSound_interface noise_interface =
 };
 
 static ADDRESS_MAP_START( soundmem_prg, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x7fff) AM_ROM                    // 32kB Code EPROM
+	AM_RANGE(0x0000, 0x7fff) AM_ROM                    /* 32kB Code EPROM */
 ADDRESS_MAP_END
 
 
-/* FFXX - 00XX    */
+/* FFXX - 00XX */
 
 static ADDRESS_MAP_START( soundmem_data, ADDRESS_SPACE_DATA, 8 )
 	AM_RANGE(0x0000, 0x07ff) AM_RAM                                  /* 2Kb RAM */
@@ -1513,8 +1520,8 @@ MACHINE_DRIVER_END
 
 
 ROM_START( f15se )
-	// Host PCB (MPG DW-00011C-0011-01)
-	ROM_REGION( 0x140000, REGION_CPU1, 0 ) // 68000 code
+	/* Host PCB (MPG DW-00011C-0011-01) */
+	ROM_REGION( 0x140000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "110-00001-600.u67", 0x000001, 0x20000, CRC(da507ec7) SHA1(24fb80aa7157a97b53a6efa8f2477aacd0cd621f) )
 	ROM_LOAD16_BYTE( "110-00001-601.u91", 0x000000, 0x20000, CRC(f47648c6) SHA1(a5eac6fcde52ebf750cfcdcf151fcbd859146296) )
 	ROM_LOAD16_BYTE( "110-00001-602.u68", 0x040001, 0x20000, CRC(099ad6ba) SHA1(cb51b4d9eeb7dbc3c967d1c224957f2e70cd11f9) )
@@ -1526,7 +1533,7 @@ ROM_START( f15se )
 	ROM_LOAD16_BYTE( "110-00001-008.u71", 0x100001, 0x20000, CRC(d96fd4e2) SHA1(001af758da437e955b4ee914eabeb9739ebc4454) )
 	ROM_LOAD16_BYTE( "110-00001-009.u95", 0x100000, 0x20000, CRC(33e3b473) SHA1(66deda79ba94f0ed722b399b3fc6062dcdd1a6c9) )
 
-	// Dr Math PCB (MPG 010-00002-001)
+	/* Dr Math PCB (MPG 010-00002-001) */
 	ROM_REGION32_BE( 0x100000, REGION_USER2, 0 )
 	ROM_LOAD64_BYTE( "110-00001-222.u134", 0x00000, 0x08000, CRC(1aa391a4) SHA1(8bf80c0d0d9a85cbec9d8e18f6b5fc83989c86ce) )
 	ROM_LOAD64_BYTE( "110-00001-225.u126", 0x00001, 0x08000, CRC(bf6eb5a1) SHA1(94320581917ce36ae50ea0ecb53af9e12999e2b1) )
@@ -1543,7 +1550,7 @@ ROM_START( f15se )
 	ROM_LOAD16_BYTE( "110-00001-016.u167", 0x40001, 0x20000, CRC(5db4f677) SHA1(25a6fe4c562e4fa4225aa4687dd41920b614e591) )
 	ROM_LOAD16_BYTE( "110-00001-017.u160", 0x40000, 0x20000, CRC(47f9a868) SHA1(7c8a9355893e4a3f3846fd05e0237ffd1404ffee) )
 
-	// Video Graphics PCB (MPG DW-010-00003-001)
+	/* Video Graphics PCB (MPG DW-010-00003-001) */
 	ROM_REGION16_LE( 0x40000, REGION_USER1, 0 )
 	ROM_LOAD16_BYTE( "110-00002-101.u101", 0x00000, 0x20000, CRC(e99fac71) SHA1(98d1d2134fabc1bad637cbe42cbe9cdc20b32126) )
 	ROM_LOAD16_BYTE( "110-00002-104.u97",  0x00001, 0x20000, CRC(78b9b7c7) SHA1(4bce993dd3aea126e3a9d42ee8c68b8ab47fdba7) )
@@ -1556,7 +1563,7 @@ ROM_START( f15se )
 	ROM_LOAD16_BYTE( "110-00002-103.u114", 0x80000, 0x20000, CRC(4d8e8f54) SHA1(d8a23b5fd00ab919dc6d63fc72824d1293073813) )
 	ROM_LOAD16_BYTE( "110-00002-102.u108", 0x80001, 0x20000, CRC(f6488e31) SHA1(d2f9304cc59f5523007592ae76ddd56107cc29e8) )
 
-	// Sound PCB (MPG 010-00018-002)
+	/* Sound PCB (MPG 010-00018-002) */
 	ROM_REGION( 0x08000, REGION_CPU3, 0 )
 	ROM_LOAD( "110-00004-001.u2", 0x000000, 0x08000, CRC(705685a9) SHA1(311f7cac126a19e8bd555ebf31ff4ec4680ddfa4) )
 
@@ -1566,8 +1573,8 @@ ROM_END
 
 
 ROM_START( f15se21 )
-	// Host PCB (MPG DW-00011C-0011-01)
-	ROM_REGION( 0x140000, REGION_CPU1, 0 ) // 68000 code
+	/* Host PCB (MPG DW-00011C-0011-01) */
+	ROM_REGION( 0x140000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "110-00001-500.u67", 0x000001, 0x20000, CRC(6c26806d) SHA1(7cfd2b3b92b0fc6627c92a2013a317ca5abc66a0) )
 	ROM_LOAD16_BYTE( "110-00001-501.u91", 0x000000, 0x20000, CRC(81f02bf7) SHA1(09976746fe4d9c88bd8840f6e7addb09226aa54b) )
 	ROM_LOAD16_BYTE( "110-00001-502.u68", 0x040001, 0x20000, CRC(1eb945e5) SHA1(aba3ff038f2ca0f1200be5710073825ce80e3656) )
@@ -1579,7 +1586,7 @@ ROM_START( f15se21 )
 	ROM_LOAD16_BYTE( "110-00001-008.u71", 0x100001, 0x20000, CRC(d96fd4e2) SHA1(001af758da437e955b4ee914eabeb9739ebc4454) )
 	ROM_LOAD16_BYTE( "110-00001-009.u95", 0x100000, 0x20000, CRC(33e3b473) SHA1(66deda79ba94f0ed722b399b3fc6062dcdd1a6c9) )
 
-	// Video Graphics PCB (MPG DW-010-00003-001)
+	/* Video Graphics PCB (MPG DW-010-00003-001) */
 	ROM_REGION16_LE( 0x40000, REGION_USER1, 0 )
 	ROM_LOAD16_BYTE( "001.vgb", 0x000000, 0x20000, CRC(810c142d) SHA1(d37e5ecd716dda65d43cec7bca524c59d3dc9803) )
 	ROM_LOAD16_BYTE( "004.vgb", 0x000001, 0x20000, CRC(b69e1260) SHA1(1a2b69ea7c96b0293b24d87ea46bd4b1d4c56a66) )
@@ -1592,7 +1599,7 @@ ROM_START( f15se21 )
 	ROM_LOAD16_BYTE( "110-00002-103.u114", 0x80000, 0x20000, CRC(4d8e8f54) SHA1(d8a23b5fd00ab919dc6d63fc72824d1293073813) )
 	ROM_LOAD16_BYTE( "110-00002-102.u108", 0x80001, 0x20000, CRC(f6488e31) SHA1(d2f9304cc59f5523007592ae76ddd56107cc29e8) )
 
-	// Dr Math PCB (MPG 010-00002-001)
+	/* Dr Math PCB (MPG 010-00002-001) */
 	ROM_REGION32_BE( 0x100000, REGION_USER2, 0 )
 	ROM_LOAD64_BYTE( "122.dth", 0x00000, 0x08000, CRC(9d2032cf) SHA1(8430816756ea92bbe86b94eaa24a6071bf0ef879) )
 	ROM_LOAD64_BYTE( "125.dth", 0x00001, 0x08000, CRC(7718487c) SHA1(609106f55601f84095b64ce2484107779da89149) )
@@ -1609,7 +1616,7 @@ ROM_START( f15se21 )
 	ROM_LOAD16_BYTE( "110-00001-016.u167", 0x40001, 0x20000, CRC(5db4f677) SHA1(25a6fe4c562e4fa4225aa4687dd41920b614e591) )
 	ROM_LOAD16_BYTE( "110-00001-017.u160", 0x40000, 0x20000, CRC(47f9a868) SHA1(7c8a9355893e4a3f3846fd05e0237ffd1404ffee) )
 
-	// Sound PCB (MPG 010-00018-002)
+	/* Sound PCB (MPG 010-00018-002) */
 	ROM_REGION( 0x08000, REGION_CPU3, 0 )
 	ROM_LOAD( "110-00004-001.u2", 0x000000, 0x08000, CRC(705685a9) SHA1(311f7cac126a19e8bd555ebf31ff4ec4680ddfa4) )
 
@@ -1618,8 +1625,8 @@ ROM_START( f15se21 )
 ROM_END
 
 ROM_START( botss )
-	// Host PCB (MPG DW-00011C-0011-01)
-	ROM_REGION( 0x140000, REGION_CPU1, 0 ) // 68000 code
+	/* Host PCB (MPG DW-00011C-0011-01) */
+	ROM_REGION( 0x140000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "110-00153-100.u67", 0x000001, 0x20000, CRC(338aa9c3) SHA1(3d10329a5df80ab1761fd3953eb3872a72f26bef) )
 	ROM_LOAD16_BYTE( "110-00153-101.u91", 0x000000, 0x20000, CRC(3278279e) SHA1(570935988c776283cdcd5aa13d71a75f0a466099) )
 	ROM_LOAD16_BYTE( "110-00153-102.u68", 0x040001, 0x20000, CRC(258d2687) SHA1(5b765d14a0a8dc4ef58453bbb7780068c168d268) )
@@ -1631,7 +1638,7 @@ ROM_START( botss )
 	ROM_LOAD16_BYTE( "110-00013-008.u71", 0x100001, 0x20000, CRC(cfc0333e) SHA1(9f290769129a61189870faef45c3f061eb7b5c07) )
 	ROM_LOAD16_BYTE( "110-00013-009.u95", 0x100000, 0x20000, CRC(6c595d1e) SHA1(89fdc30166ba1e9706798547195bdf6875a02e96) )
 
-	// Dr Math PCB (MPG 010-00002-001)
+	/* Dr Math PCB (MPG 010-00002-001) */
 	ROM_REGION32_BE( 0x100000, REGION_USER2, 0 )
 	ROM_LOAD64_BYTE( "110-00013-122.u134", 0x000000, 0x08000, CRC(bf60c487) SHA1(5ce80e89d9a24b627b0e97bf36a4e71c2eff4324) )
 	ROM_LOAD64_BYTE( "110-00013-125.u126", 0x000001, 0x08000, CRC(b0dccf4a) SHA1(e8bfd622c006985b724cdbd3ad14c33e9ed27c6c) )
@@ -1652,7 +1659,7 @@ ROM_START( botss )
 	ROM_LOAD16_BYTE( "110-00023-201.u101", 0x000000, 0x20000, CRC(7dc05f7d) SHA1(4d202b229cf4690d92491311e9ff14034b19c35c) )
 	ROM_LOAD16_BYTE( "110-00023-204.u97",  0x000001, 0x20000, CRC(925fd08a) SHA1(fb06413debbffcd63b018f374f25b0d8e419c739) )
 
-	// Video Graphics PCB (MPG DW-010-00002-002)
+	/* Video Graphics PCB (MPG DW-010-00002-002) */
 	ROM_REGION16_LE( 0xc0000, REGION_GFX1, 0 )
 	ROM_LOAD16_BYTE( "110-00023-205.u124", 0x000000, 0x20000, CRC(5482e0c4) SHA1(492afac1862f2899cd734d1e57ca978ed6a906d5) )
 	ROM_LOAD16_BYTE( "110-00023-206.u121", 0x000001, 0x20000, CRC(a55e5d19) SHA1(86fbcb425103ae9fff381357339af349848fc3f2) )
@@ -1661,7 +1668,7 @@ ROM_START( botss )
 	ROM_LOAD16_BYTE( "110-00023-203.u114", 0x080000, 0x20000, CRC(b1dacbb1) SHA1(323531b6919eed4a963d6aad871f1fd34203e698) )
 	ROM_LOAD16_BYTE( "110-00023-202.u108", 0x080001, 0x20000, CRC(ac0d3179) SHA1(f4c67d59d913ead0f8a6d42e2ca66857ebf01602) )
 
-	// Sound PCB (MPG 010-00018-002)
+	/* Sound PCB (MPG 010-00018-002) */
 	ROM_REGION( 0x10000, REGION_CPU3, 0 )
 	ROM_LOAD( "110-00014-001.u2", 0x000000, 0x08000, CRC(307fcb6d) SHA1(0cf63a39ac8920be6532974311804529d7218545) )
 
@@ -1669,17 +1676,17 @@ ROM_START( botss )
 	ROM_LOAD( "110-00013-001.u17", 0x000000, 0x40000, CRC(015a0b17) SHA1(f229c9aa59f0e6b25b818f9513997a8685e33982) )
 
 	ROM_REGION( 0x10000, REGION_PLDS, 0 )
-	// Host
-	ROM_LOAD( "120-00001-306.u77", 0x000000, 0x00310, CRC(60282a45) SHA1(8621b64fa00fa556c09d7d1566480cd442a8e655) ) // AmPAL23S8-20
+	/* Host */
+	ROM_LOAD( "120-00001-306.u77", 0x000000, 0x00310, CRC(60282a45) SHA1(8621b64fa00fa556c09d7d1566480cd442a8e655) ) /* AmPAL23S8-20 */
 
-	// Dr. Math
-	ROM_LOAD( "mac1_u173_a.bin", 0x000000, 0x014c7, CRC(78040232) SHA1(c9adc1db76b4ee5ee08f4a11caae77993b23cc30) ) // EPS448
-	ROM_LOAD( "mac2_u166_a.bin", 0x000000, 0x014c7, CRC(c85c4c66) SHA1(fab07ad0611de7d2c2af9b6fa262d574e238bd9f) ) // EPS448
+	/* Dr. Math */
+	ROM_LOAD( "mac1_u173_a.bin", 0x000000, 0x014c7, CRC(78040232) SHA1(c9adc1db76b4ee5ee08f4a11caae77993b23cc30) ) /* EPS448 */
+	ROM_LOAD( "mac2_u166_a.bin", 0x000000, 0x014c7, CRC(c85c4c66) SHA1(fab07ad0611de7d2c2af9b6fa262d574e238bd9f) ) /* EPS448 */
 ROM_END
 
 ROM_START( botss11 )
-	// Host PCB (MPG DW-00011C-0011-02)
-	ROM_REGION( 0x140000, REGION_CPU1, 0 ) // 68000 code
+	/* Host PCB (MPG DW-00011C-0011-02) */
+	ROM_REGION( 0x140000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "110-00013-300.u67", 0x000001, 0x20000, CRC(7f74362a) SHA1(41611ba8e6eb5d6b3dfe88e1cede7d9fb5472e40) )
 	ROM_LOAD16_BYTE( "110-00013-301.u91", 0x000000, 0x20000, CRC(a8100d1e) SHA1(69d3cac6f67563c0796560f7b874d7660720027d) )
 	ROM_LOAD16_BYTE( "110-00013-302.u68", 0x040001, 0x20000, CRC(af865ee4) SHA1(f00bce49401431bc749208399329d9f92457186b) )
@@ -1691,7 +1698,7 @@ ROM_START( botss11 )
 	ROM_LOAD16_BYTE( "110-00013-108.u71", 0x100001, 0x20000, CRC(cfc0333e) SHA1(9f290769129a61189870faef45c3f061eb7b5c07) )
 	ROM_LOAD16_BYTE( "110-00013-109.u95", 0x100000, 0x20000, CRC(6c595d1e) SHA1(89fdc30166ba1e9706798547195bdf6875a02e96) )
 
-	// Dr Math PCB (MPG 010-00002-001)
+	/* Dr Math PCB (MPG 010-00002-001) */
 	ROM_REGION32_BE( 0x100000, REGION_USER2, 0 )
 	ROM_LOAD64_BYTE( "110-00013-122.u134", 0x000000, 0x08000, CRC(bf60c487) SHA1(5ce80e89d9a24b627b0e97bf36a4e71c2eff4324) )
 	ROM_LOAD64_BYTE( "110-00013-125.u126", 0x000001, 0x08000, CRC(b0dccf4a) SHA1(e8bfd622c006985b724cdbd3ad14c33e9ed27c6c) )
@@ -1712,7 +1719,7 @@ ROM_START( botss11 )
 	ROM_LOAD16_BYTE( "110-00023-101.u101", 0x000000, 0x20000, CRC(6aada23d) SHA1(85dbf9b20e4f17cb21922637763654d6cae80dfd) )
 	ROM_LOAD16_BYTE( "110-00023-104.u97",  0x000001, 0x20000, CRC(715cac9d) SHA1(2aa0c563dc1fe4d02fa1ecbaed16f720f899fdc4) )
 
-	// Video Graphics PCB (MPG DW-010-00002-002)
+	/* Video Graphics PCB (MPG DW-010-00002-002) */
 	ROM_REGION16_LE( 0xc0000, REGION_GFX1, 0 )
 	ROM_LOAD16_BYTE( "110-00023-105.u124", 0x000000, 0x20000, CRC(5482e0c4) SHA1(492afac1862f2899cd734d1e57ca978ed6a906d5) )
 	ROM_LOAD16_BYTE( "110-00023-106.u121", 0x000001, 0x20000, CRC(a55e5d19) SHA1(86fbcb425103ae9fff381357339af349848fc3f2) )
@@ -1721,7 +1728,7 @@ ROM_START( botss11 )
 	ROM_LOAD16_BYTE( "110-00023-103.u114", 0x080000, 0x20000, CRC(4e486e70) SHA1(04ee16cfadd43dbe9ed5bd8330c21a718d63a8f4) )
 	ROM_LOAD16_BYTE( "110-00023-102.u108", 0x080001, 0x20000, CRC(441e8490) SHA1(6cfe30cea3fa297b71e881fbddad6d65a96e4386) )
 
-	// Sound PCB (MPG 010-00018-002)
+	/* Sound PCB (MPG 010-00018-002) */
 	ROM_REGION( 0x10000, REGION_CPU3, 0 )
 	ROM_LOAD( "110-00014-001.u2", 0x000000, 0x08000, CRC(307fcb6d) SHA1(0cf63a39ac8920be6532974311804529d7218545) )
 
@@ -1730,7 +1737,7 @@ ROM_START( botss11 )
 ROM_END
 
 ROM_START( tankbatl )
-	ROM_REGION( 0x140000, REGION_CPU1, 0 ) // 68000 code
+	ROM_REGION( 0x140000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "lo_u67",    0x000001, 0x20000, CRC(97aabac0) SHA1(12a0719d3332a63e912161200b0a942c27c1f5da) )
 	ROM_LOAD16_BYTE( "le_u91",    0x000000, 0x20000, CRC(977f90d9) SHA1(530fa5c32b1f28e2b90d20d98cc453cb290c0ad2) )
 	ROM_LOAD16_BYTE( "ho_u68",    0x040001, 0x20000, CRC(8f76f4ac) SHA1(f6c1d4c933a373b153eee7d9f3016c985acaa281) )
@@ -1778,7 +1785,7 @@ ROM_START( tankbatl )
 ROM_END
 
 ROM_START( stankatk )
-	ROM_REGION( 0x140000, REGION_CPU1, 0 ) // 68000 code
+	ROM_REGION( 0x140000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "110-00200-100.u67", 0x000001, 0x20000, CRC(55636cd4) SHA1(d1de9bf409d13308cafbf21b73f8c54c93fa69ef) )
 	ROM_LOAD16_BYTE( "110-00200-101.u91", 0x000000, 0x20000, CRC(6fdeb287) SHA1(ad62ab95195ed4ae171dd670d9c7be37d71ddb42) )
 	ROM_LOAD16_BYTE( "110-00200-102.u68", 0x040001, 0x20000, CRC(57e86fab) SHA1(92f7cb62f1ccd426174ef152150fd57c70ae1040) )
@@ -1825,12 +1832,6 @@ ROM_START( stankatk )
 	ROM_LOAD( "sound.u17", 0x000000, 0x40000, CRC(d033ef6c) SHA1(0404473c87b5b52e39ab3824b159a2d98159bbea) )
 ROM_END
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1991, f15se,    0,        micro3d, f15se,    micro3d,  ROT0, "Microprose Games Inc.", "F-15 Strike Eagle (rev. 2.2 02/25/91, 29K ver. 3.1f)", GAME_IMPERFECT_SOUND )
 GAME( 1991, f15se21,  f15se,    micro3d, f15se,    micro3d,  ROT0, "Microprose Games Inc.", "F-15 Strike Eagle (rev. 2.1 02/04/91)", GAME_IMPERFECT_SOUND )

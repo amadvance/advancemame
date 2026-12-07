@@ -1,23 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Manuel Abadia
-/***************************************************************************
-
-    Gaelco CG-1V/GAE1 based games
-
-    Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
-    I/O ports)
-
-***************************************************************************/
+/*
+ * Gaelco CG-1V/GAE1 based games
+ *
+ * Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
+ * I/O ports)
+ */
 
 #include "driver.h"
 #include "machine/eeprom.h"
 
-/***************************************************************************
-
-    Split even/odd bytes from ROMs in 16 bit mode to different memory areas
-
-***************************************************************************/
-
+/**
+ * Split even/odd bytes from ROMs in 16 bit mode to different memory areas
+ */
 void gaelco2_ROM16_split(int src_reg, int dst_reg, int start, int length, int dest1, int dest2)
 {
 	int i;
@@ -36,31 +31,25 @@ void gaelco2_ROM16_split(int src_reg, int dst_reg, int start, int length, int de
 }
 
 
-/***************************************************************************
-
-    Driver init routines
-
-***************************************************************************/
-
 DRIVER_INIT( alighunt )
 {
 	/*
-    For REGION_GFX2 we have this memory map:
-        0x0000000-0x03fffff ROM u48
-        0x0400000-0x07fffff ROM u47
-        0x0800000-0x0bfffff ROM u50
-        0x0c00000-0x0ffffff ROM u49
-
-    and we are going to construct this one for REGION_GFX1:
-        0x0000000-0x01fffff ROM u48 even bytes
-        0x0200000-0x03fffff ROM u47 even bytes
-        0x0400000-0x05fffff ROM u48 odd bytes
-        0x0600000-0x07fffff ROM u47 odd bytes
-        0x0800000-0x09fffff ROM u50 even bytes
-        0x0a00000-0x0bfffff ROM u49 even bytes
-        0x0c00000-0x0dfffff ROM u50 odd bytes
-        0x0e00000-0x0ffffff ROM u49 odd bytes
-    */
+	 * For REGION_GFX2 we have this memory map:
+	 *     0x0000000-0x03fffff ROM u48
+	 *     0x0400000-0x07fffff ROM u47
+	 *     0x0800000-0x0bfffff ROM u50
+	 *     0x0c00000-0x0ffffff ROM u49
+	 *
+	 * and we are going to construct this one for REGION_GFX1:
+	 *     0x0000000-0x01fffff ROM u48 even bytes
+	 *     0x0200000-0x03fffff ROM u47 even bytes
+	 *     0x0400000-0x05fffff ROM u48 odd bytes
+	 *     0x0600000-0x07fffff ROM u47 odd bytes
+	 *     0x0800000-0x09fffff ROM u50 even bytes
+	 *     0x0a00000-0x0bfffff ROM u49 even bytes
+	 *     0x0c00000-0x0dfffff ROM u50 odd bytes
+	 *     0x0e00000-0x0ffffff ROM u49 odd bytes
+	 */
 
 	/* split ROM u48 */
 	gaelco2_ROM16_split(REGION_GFX2, REGION_GFX1, 0x0000000, 0x0400000, 0x0000000, 0x0400000);
@@ -79,19 +68,19 @@ DRIVER_INIT( alighunt )
 DRIVER_INIT( touchgo )
 {
 	/*
-    For REGION_GFX2 we have this memory map:
-        0x0000000-0x03fffff ROM ic65
-        0x0400000-0x05fffff ROM ic66
-        0x0800000-0x0bfffff ROM ic67
-
-    and we are going to construct this one for REGION_GFX1:
-        0x0000000-0x01fffff ROM ic65 even bytes
-        0x0200000-0x02fffff ROM ic66 even bytes
-        0x0400000-0x05fffff ROM ic65 odd bytes
-        0x0600000-0x06fffff ROM ic66 odd bytes
-        0x0800000-0x09fffff ROM ic67 even bytes
-        0x0c00000-0x0dfffff ROM ic67 odd bytes
-    */
+	 * For REGION_GFX2 we have this memory map:
+	 *     0x0000000-0x03fffff ROM ic65
+	 *     0x0400000-0x05fffff ROM ic66
+	 *     0x0800000-0x0bfffff ROM ic67
+	 *
+	 * and we are going to construct this one for REGION_GFX1:
+	 *     0x0000000-0x01fffff ROM ic65 even bytes
+	 *     0x0200000-0x02fffff ROM ic66 even bytes
+	 *     0x0400000-0x05fffff ROM ic65 odd bytes
+	 *     0x0600000-0x06fffff ROM ic66 odd bytes
+	 *     0x0800000-0x09fffff ROM ic67 even bytes
+	 *     0x0c00000-0x0dfffff ROM ic67 odd bytes
+	 */
 
 	/* split ROM ic65 */
 	gaelco2_ROM16_split(REGION_GFX2, REGION_GFX1, 0x0000000, 0x0400000, 0x0000000, 0x0400000);
@@ -107,19 +96,19 @@ DRIVER_INIT( touchgo )
 DRIVER_INIT( snowboar )
 {
 	/*
-    For REGION_GFX2 we have this memory map:
-        0x0000000-0x03fffff ROM sb44
-        0x0400000-0x07fffff ROM sb45
-        0x0800000-0x0bfffff ROM sb46
-
-    and we are going to construct this one for REGION_GFX1:
-        0x0000000-0x01fffff ROM sb44 even bytes
-        0x0200000-0x03fffff ROM sb45 even bytes
-        0x0400000-0x05fffff ROM sb44 odd bytes
-        0x0600000-0x07fffff ROM sb45 odd bytes
-        0x0800000-0x09fffff ROM sb46 even bytes
-        0x0c00000-0x0dfffff ROM sb46 odd bytes
-    */
+	 * For REGION_GFX2 we have this memory map:
+	 *     0x0000000-0x03fffff ROM sb44
+	 *     0x0400000-0x07fffff ROM sb45
+	 *     0x0800000-0x0bfffff ROM sb46
+	 *
+	 * and we are going to construct this one for REGION_GFX1:
+	 *     0x0000000-0x01fffff ROM sb44 even bytes
+	 *     0x0200000-0x03fffff ROM sb45 even bytes
+	 *     0x0400000-0x05fffff ROM sb44 odd bytes
+	 *     0x0600000-0x07fffff ROM sb45 odd bytes
+	 *     0x0800000-0x09fffff ROM sb46 even bytes
+	 *     0x0c00000-0x0dfffff ROM sb46 odd bytes
+	 */
 
 	/* split ROM sb44 */
 	gaelco2_ROM16_split(REGION_GFX2, REGION_GFX1, 0x0000000, 0x0400000, 0x0000000, 0x0400000);
@@ -130,12 +119,6 @@ DRIVER_INIT( snowboar )
 	/* split ROM sb46 */
 	gaelco2_ROM16_split(REGION_GFX2, REGION_GFX1, 0x0800000, 0x0400000, 0x0800000, 0x0c00000);
 }
-
-/***************************************************************************
-
-    Coin counters/lockouts
-
-***************************************************************************/
 
 WRITE16_HANDLER( gaelco2_coin_w )
 {
@@ -160,12 +143,6 @@ WRITE16_HANDLER( wrally2_coin_w )
 	coin_counter_w((offset >> 3) & 0x01,  data & 0x01);
 }
 
-/***************************************************************************
-
-    EEPROM (93C66)
-
-***************************************************************************/
-
 static struct EEPROM_interface gaelco2_eeprom_interface =
 {
 	8,				/* address bits */
@@ -175,8 +152,10 @@ static struct EEPROM_interface gaelco2_eeprom_interface =
 	"*111",			/* erase command */
 	"*10000xxxxxx",	/* lock command */
 	"*10011xxxxxx", /* unlock command */
-//  "*10001xxxxxx", /* write all */
-//  "*10010xxxxxx", /* erase all */
+/*
+ * "*10001xxxxxx", write all
+ * "*10010xxxxxx", erase all
+ */
 };
 
 NVRAM_HANDLER( gaelco2 )
@@ -215,12 +194,6 @@ WRITE16_HANDLER( gaelco2_eeprom_data_w )
 	/* bit 0 is EEPROM data (DIN) */
 	EEPROM_write_bit(data & 0x01);
 }
-
-/***************************************************************************
-
-    Protection
-
-***************************************************************************/
 
 UINT16 *snowboar_protection;
 UINT32  snowboard_latch;

@@ -1,16 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:hap, Mariusz Wojcieszek
 /*
-    Brazilian bootleg board from 1989. Forte II Games, Industria Brasileira.
-
-    Hardware is based on MSX1, excluding i8255 PPI:
-    - 64KB RAM, largely unused
-    - 64KB EPROM (2764-15, contains hacked BIOS and game ROM)
-    - Z80 @ 3.58MHz
-    - GI AY-3-8910
-    - TI TMS9928A
-    - no dipswitches
-*/
+ * Brazilian bootleg board from 1989. Forte II Games, Industria Brasileira.
+ *
+ * Hardware is based on MSX1, excluding i8255 PPI:
+ * - 64KB RAM, largely unused
+ * - 64KB EPROM (2764-15, contains hacked BIOS and game ROM)
+ * - Z80 @ 3.58MHz
+ * - GI AY-3-8910
+ * - TI TMS9928A
+ * - no dipswitches
+ */
 
 #include "driver.h"
 #include "vidhrdw/tms9928a.h"

@@ -1,23 +1,21 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/**************************************************************************
-
-  Last Duel                       - Capcom, 1988
-  LED Storm                       - Capcom, 1988
-  LED Storm Rally 2011            - Capcom, 1988
-  Mad Gear                        - Capcom, 1989
-
-  Emulation by Bryan McPhail, mish@tendril.co.uk
-
-  Trivia ;)  The Mad Gear pcb has an unused pad on the board for an i8751
-microcontroller.
-
-TODO:
-- The seem to be minor priority issues in Mad Gear, but the game might just
-  be like that. The priority PROM is missing.
-- visible area might be wrong
-
-**************************************************************************/
+/*
+ *   Last Duel                       - Capcom, 1988
+ *   LED Storm                       - Capcom, 1988
+ *   LED Storm Rally 2011            - Capcom, 1988
+ *   Mad Gear                        - Capcom, 1989
+ *
+ *   Emulation by Bryan McPhail, mish@tendril.co.uk
+ *
+ *   Trivia ;)  The Mad Gear pcb has an unused pad on the board for an i8751
+ * microcontroller.
+ *
+ * TODO:
+ * - The seem to be minor priority issues in Mad Gear, but the game might just
+ *   be like that. The priority PROM is missing.
+ * - visible area might be wrong
+ */
 
 #include "driver.h"
 #include "sound/2203intf.h"
@@ -37,15 +35,11 @@ VIDEO_EOF( lastduel );
 
 extern UINT16 *lastduel_vram,*lastduel_scroll2,*lastduel_scroll1;
 
-/******************************************************************************/
-
 static WRITE16_HANDLER( lastduel_sound_w )
 {
 	if (ACCESSING_LSB)
 		soundlatch_w(0,data & 0xff);
 }
-
-/******************************************************************************/
 
 static ADDRESS_MAP_START( lastduel_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x05ffff) AM_READ(MRA16_ROM)
@@ -102,8 +96,6 @@ static ADDRESS_MAP_START( madgear_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xff0000, 0xffffff) AM_WRITE(MWA16_RAM)
 ADDRESS_MAP_END
 
-/******************************************************************************/
-
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xdfff) AM_READ(MRA8_ROM)
 	AM_RANGE(0xe000, 0xe7ff) AM_READ(MRA8_RAM)
@@ -149,8 +141,6 @@ static ADDRESS_MAP_START( mg_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf004, 0xf004) AM_WRITE(OKIM6295_data_0_w)
 	AM_RANGE(0xf00a, 0xf00a) AM_WRITE(mg_bankswitch_w)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 static const gfx_layout sprite_layout =
 {
@@ -257,9 +247,9 @@ static const gfx_decode leds2011_gfxdecodeinfo[] =
 	{ -1 }
 };
 
-/******************************************************************************/
-
-/* handler called by the 2203 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the 2203 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int irq)
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -399,8 +389,6 @@ static MACHINE_DRIVER_START( leds2011 )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.98)
 MACHINE_DRIVER_END
 
-/******************************************************************************/
-
 INPUT_PORTS_START( lastduel )
 	PORT_START
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY
@@ -521,7 +509,7 @@ INPUT_PORTS_START( madgear )
 	PORT_DIPSETTING(      0x0030, "Upright One Player" )
 	PORT_DIPSETTING(      0x0000, "Upright Two Players" )
 	PORT_DIPSETTING(      0x0010, DEF_STR( Cocktail ) )
-/*  PORT_DIPSETTING(      0x0020, "Upright One Player" ) */
+/* PORT_DIPSETTING(      0x0020, "Upright One Player" ) */
 	PORT_DIPNAME( 0x0040, 0x0040, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0040, DEF_STR( On ) )
@@ -562,7 +550,7 @@ INPUT_PORTS_START( madgear )
 	PORT_DIPSETTING(      0x0300, DEF_STR( 5C_3C ) )
 	PORT_DIPSETTING(      0x0600, DEF_STR( 3C_2C ) )
 	PORT_DIPSETTING(      0x0f00, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(      0x0000, DEF_STR( 1C_1C ) )
+/* PORT_DIPSETTING(      0x0000, DEF_STR( 1C_1C ) ) */
 	PORT_DIPSETTING(      0x0800, DEF_STR( 2C_3C ) )
 	PORT_DIPSETTING(      0x0e00, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(      0x0d00, DEF_STR( 1C_3C ) )
@@ -615,8 +603,6 @@ INPUT_PORTS_START( madgear )
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_SERVICE1 )
 INPUT_PORTS_END
-
-/******************************************************************************/
 
 ROM_START( lastduel )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 )	/* 68000 code */
@@ -894,8 +880,6 @@ ROM_START( leds2011 )
 	ROM_REGION( 0x0100, REGION_PROMS, 0 )
 	ROM_LOAD( "29.14k",   0x0000, 0x0100, CRC(7f862e1e) SHA1(7134c4f741463007a177d55922e1284d132f60e3) ) /* priority (not used) BPROM type 63S141 or compatible like 82S129A */
 ROM_END
-
-/******************************************************************************/
 
 GAME( 1988, lastduel, 0,        lastduel, lastduel, 0, ROT270, "Capcom", "Last Duel (US set 1)", 0 )
 GAME( 1988, lstduela, lastduel, lastduel, lastduel, 0, ROT270, "Capcom", "Last Duel (US set 2)", 0 )

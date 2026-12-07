@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Bennett
-/***************************************************************************
-
-    Inter Geo Muscle Master hardware
-
-    driver by Phil Bennett
-
-***************************************************************************/
+/*
+ * Inter Geo Muscle Master hardware
+ *
+ * driver by Phil Bennett
+ */
 
 #include "driver.h"
 #include "sound/okim6295.h"

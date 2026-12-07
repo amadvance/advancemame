@@ -1,40 +1,36 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/*************************************************************************************************************
-
-                                              -= Sigma B-98 Hardware =-
-
-                                                 driver by Luca Elia
-
-CPU     :   TAXAN KY-80 (Yamaha)
-Video   :   TAXAN KY-3211
-Sound   :   YMZ280B
-NVRAM   :   93C46 and/or battery backed RAM
-
-Graphics are made of sprites only.
-Each sprite is composed of X x Y tiles and can be zoomed / shrunk and rotated.
-Tiles can be 16x16x4 or 16x16x8.
-
-Dumped games:                           ROMs:
-
-1997 Minna Atsumare! Dodge Hero         B9802
-1997 Itazura Daisuki! Sushimaru Kun     B9803
-1997 GeGeGe no Kitarou Youkai Slot      B9804
-1997 Burning Sanrinsya                  B9805
-1997 PEPSI Man                          B9806
-1998 Transformers Beast Wars II         B9808
-1997 Uchuu Tokkyuu Medalian             B9809
-2000 Minna Ganbare! Dash Hero           B9811
-
---------------------------------------------------------------------------------------
-
-To Do:
-
-- gegege checks the EEPROM output after reset, and wants a timed 0->1 transition or locks up while
-  saving setting in service mode. The checks are patched out in the ROMs.
-- dashhero does not acknowledge the button bashing correctly, it's very hard to win (a slower pace works better!)
-
-*************************************************************************************************************/
+/*
+ *                                               -= Sigma B-98 Hardware =-
+ *
+ *                                                  driver by Luca Elia
+ *
+ * CPU     :   TAXAN KY-80 (Yamaha)
+ * Video   :   TAXAN KY-3211
+ * Sound   :   YMZ280B
+ * NVRAM   :   93C46 and/or battery backed RAM
+ *
+ * Graphics are made of sprites only.
+ * Each sprite is composed of X x Y tiles and can be zoomed / shrunk and rotated.
+ * Tiles can be 16x16x4 or 16x16x8.
+ *
+ * Dumped games:                           ROMs:
+ *
+ * 1997 Minna Atsumare! Dodge Hero         B9802
+ * 1997 Itazura Daisuki! Sushimaru Kun     B9803
+ * 1997 GeGeGe no Kitarou Youkai Slot      B9804
+ * 1997 Burning Sanrinsya                  B9805
+ * 1997 PEPSI Man                          B9806
+ * 1998 Transformers Beast Wars II         B9808
+ * 1997 Uchuu Tokkyuu Medalian             B9809
+ * 2000 Minna Ganbare! Dash Hero           B9811
+ *
+ * To Do:
+ *
+ * - gegege checks the EEPROM output after reset, and wants a timed 0->1 transition or locks up while
+ *   saving setting in service mode. The checks are patched out in the ROMs.
+ * - dashhero does not acknowledge the button bashing correctly, it's very hard to win (a slower pace works better!)
+ */
 
 #include <math.h>
 #include "driver.h"
@@ -54,12 +50,6 @@ static UINT8 c0, c6;
 #define NVRAM_SIZE 0x1000
 
 
-/***************************************************************************
-
-    Video
-
-***************************************************************************/
-
 static VIDEO_START( sigmab98 )
 {
 	sprite_bitmap = auto_bitmap_alloc(512, 512);
@@ -73,19 +63,19 @@ static int integer_part(int x)
 	return (x + 0x8000) >> 16;
 }
 
-/*
-    Sprite entry (0x10 bytes):
-
-    00      color (low 4 bits)
-    01      bit 6 = 256 colors, bit 4 = flip x, bit 3 = flip y, bit 2 = enabled, bits 1-0 = priority (0 = front)
-    02-03   tile code
-    04-05   bits 15-11 = x tiles - 1, bits 9-0 = x
-    06-07   bits 15-11 = y tiles - 1, bits 9-0 = y
-    08-09   destination x delta (0x100 = no zoom)
-    0a-0b   destination y delta
-    0c-0d   source x
-    0e-0f   source y
-*/
+/**
+ * Sprite entry (0x10 bytes):
+ *
+ * 00      color (low 4 bits)
+ * 01      bit 6 = 256 colors, bit 4 = flip x, bit 3 = flip y, bit 2 = enabled, bits 1-0 = priority (0 = front)
+ * 02-03   tile code
+ * 04-05   bits 15-11 = x tiles - 1, bits 9-0 = x
+ * 06-07   bits 15-11 = y tiles - 1, bits 9-0 = y
+ * 08-09   destination x delta (0x100 = no zoom)
+ * 0a-0b   destination y delta
+ * 0c-0d   source x
+ * 0e-0f   source y
+ */
 static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int pri_mask)
 {
 	UINT8 *end = buffered_spriteram - 0x10;
@@ -303,12 +293,6 @@ static READ8_HANDLER( d021_r )
 }
 
 
-/***************************************************************************
-
-    Bank switching
-
-***************************************************************************/
-
 static void set_rombank(int entry, int data, int max)
 {
 	if (data >= max)
@@ -322,8 +306,9 @@ static void set_rambank(int entry)
 	memory_set_bank(2, entry);
 }
 
-/* Minna Atsumare! Dodge Hero */
-
+/**
+ * Minna Atsumare! Dodge Hero
+ */
 static WRITE8_HANDLER( dodghero_regs_w )
 {
 	if (offset == 0)
@@ -403,8 +388,9 @@ static READ8_HANDLER( dodghero_regs2_r )
 	}
 }
 
-/* GeGeGe no Kitarou Youkai Slot and the other games */
-
+/**
+ * GeGeGe no Kitarou Youkai Slot and the other games
+ */
 static WRITE8_HANDLER( gegege_regs_w )
 {
 	if (offset == 0)
@@ -479,8 +465,9 @@ static READ8_HANDLER( gegege_regs2_r )
 	}
 }
 
-/* Minna Ganbare! Dash Hero */
-
+/**
+ * Minna Ganbare! Dash Hero
+ */
 static WRITE8_HANDLER( dashhero_regs2_w )
 {
 	if (offset == 0)
@@ -528,13 +515,9 @@ static READ8_HANDLER( dashhero_regs2_r )
 }
 
 
-/***************************************************************************
-
-    Outputs and inputs
-
-***************************************************************************/
-
-/* serial EEPROM access, the clock is the rising edge of bit 4 */
+/**
+ * Serial EEPROM access, the clock is the rising edge of bit 4
+ */
 static WRITE8_HANDLER( eeprom_w )
 {
 	EEPROM_write_bit((data & 0x40) >> 6);
@@ -581,12 +564,6 @@ static WRITE8_HANDLER( c8_w )
 	ticket_dispenser_w(0, (!(data & 0x02) && (data & 0x01)) ? 0x00 : 0x80);
 }
 
-
-/***************************************************************************
-
-    Memory maps
-
-***************************************************************************/
 
 static ADDRESS_MAP_START( dodghero_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_ROM
@@ -658,12 +635,6 @@ static ADDRESS_MAP_START( dashhero_io_map, ADDRESS_SPACE_IO, 8 )
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-
-    Graphics layout
-
-***************************************************************************/
-
 static const gfx_layout layout_16x16x4 =
 {
 	16,16,
@@ -693,12 +664,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
-
-/***************************************************************************
-
-    Input ports
-
-***************************************************************************/
 
 /* 1 button (plus bet and payout) */
 INPUT_PORTS_START( sigma_1b )
@@ -769,12 +734,6 @@ INPUT_PORTS_START( sigma_js )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-
-    Machine drivers
-
-***************************************************************************/
-
 static MACHINE_RESET( sigmab98 )
 {
 	rombank = 0;
@@ -810,7 +769,9 @@ static NVRAM_HANDLER( sigmab98 )
 	}
 }
 
-/* dashhero doesn't keep the battery backed RAM between sessions */
+/**
+ * Dashhero doesn't keep the battery backed RAM between sessions
+ */
 static NVRAM_HANDLER( dashhero )
 {
 	nvram_handler_93C46(file, read_or_write);
@@ -869,12 +830,6 @@ static MACHINE_DRIVER_START( dashhero )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-    ROMs
-
-***************************************************************************/
-
 ROM_START( dodghero )
 	ROM_REGION( 0x22000, REGION_CPU1, 0 )
 	ROM_LOAD( "b9802-1d.ic7", 0x00000, 0x20000, CRC(093492e3) SHA1(d4dd104dc2410d97add532eea031cbc1ede3b0b1) )
@@ -901,27 +856,27 @@ ROM_START( sushimar )
 ROM_END
 
 /*
-  GeGeGe no Kitarou Youkai Slot
-  (C) 1997 Banpresto, Sigma
-  PCB:
-    (c) 1997 Sigma B-98-1 MAIN PCB
-    970703 (Sticker)
-  CPU:
-    TAXAN KY-80 YAMAHA 9650 AZGC (@IC1)
-    XTAL ?? (@X1)
-  Video:
-    TAXAN KY-3211 9722 AZGC (@IC11)
-    XTAL 27.000 MHz (@XOSC1)
-    M548262-60 (@IC24) - 262144-Word x 8-Bit Multiport DRAM
-  Sound:
-    YAMAHA YMZ280B-F (@IC14)
-    XTAL ?? (@X2)
-    Trimmer
-  Other:
-    93C46AN EEPROM (@IC5)
-    MAX232CPE (@IC6)
-    Battery (@BAT)
-*/
+ * GeGeGe no Kitarou Youkai Slot
+ * (C) 1997 Banpresto, Sigma
+ * PCB:
+ *   (c) 1997 Sigma B-98-1 MAIN PCB
+ *   970703 (Sticker)
+ * CPU:
+ *   TAXAN KY-80 YAMAHA 9650 AZGC (@IC1)
+ *   XTAL ?? (@X1)
+ * Video:
+ *   TAXAN KY-3211 9722 AZGC (@IC11)
+ *   XTAL 27.000 MHz (@XOSC1)
+ *   M548262-60 (@IC24) - 262144-Word x 8-Bit Multiport DRAM
+ * Sound:
+ *   YAMAHA YMZ280B-F (@IC14)
+ *   XTAL ?? (@X2)
+ *   Trimmer
+ * Other:
+ *   93C46AN EEPROM (@IC5)
+ *   MAX232CPE (@IC6)
+ *   Battery (@BAT)
+ */
 ROM_START( gegege )
 	ROM_REGION( 0x20000, REGION_CPU1, 0 )
 	ROM_LOAD( "b9804-1.ic7", 0x00000, 0x20000, CRC(f8b4f855) SHA1(598bd9f91123e9ab539ce3f33779bff2d072e731) )
@@ -1000,13 +955,9 @@ ROM_START( dashhero )
 ROM_END
 
 
-/***************************************************************************
-
-    Driver init
-
-***************************************************************************/
-
-/* the games poll the EEPROM output right after a reset with timing loops, they are skipped */
+/**
+ * The games poll the EEPROM output right after a reset with timing loops, they are skipped
+ */
 static void patch_eeprom_timing(int a, int b)
 {
 	UINT8 *rom = memory_region(REGION_CPU1);
@@ -1052,12 +1003,6 @@ static DRIVER_INIT( dashhero )
 	init_banks(0x18, 0x1000, 4);
 }
 
-
-/***************************************************************************
-
-    Game drivers
-
-***************************************************************************/
 
 GAME( 1997, dodghero, 0, dodghero, sigma_1b, dodghero, ROT0, "Sigma",             "Minna Atsumare! Dodge Hero",           0 )
 GAME( 1997, sushimar, 0, dodghero, sigma_3b, dodghero, ROT0, "Sigma",             "Itazura Daisuki! Sushimaru Kun",       0 )

@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Tim Schuerewegen
-/*********************************************************************
-
-	sord_cas.h
-
-	Format code for Sord M5 cassette files
-
-*********************************************************************/
+/*
+ * Format code for Sord M5 cassette files
+ */
 
 #ifndef SORD_CAS_H
 #define SORD_CAS_H

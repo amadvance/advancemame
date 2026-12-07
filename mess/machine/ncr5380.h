@@ -1,9 +1,5 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont
-/*
- * ncr5380.h
- *
- */
 
 #ifndef _NCR5380_H_
 #define _NCR5380_H_
@@ -16,25 +12,25 @@ struct NCR5380interface
 	void (*irq_callback)(int state);	/* irq callback */
 };
 
-// 5380 registers
+/* 5380 registers */
 enum
 {
-	R5380_CURDATA = 0,	// current SCSI data (read only)
-	R5380_OUTDATA = 0,	// output data (write only)
-	R5380_INICOMMAND,	// initiator command
-	R5380_MODE,		// mode
-	R5380_TARGETCMD,	// target command
-	R5380_SELENABLE,	// select enable (write only)
-	R5380_BUSSTATUS = R5380_SELENABLE,	// bus status (read only)
-	R5380_STARTDMA,		// start DMA send (write only)
-	R5380_BUSANDSTAT = R5380_STARTDMA,	// bus and status (read only)
-	R5380_DMATARGET,	// DMA target (write only)
-	R5380_INPUTDATA = R5380_DMATARGET,	// input data (read only)
-	R5380_DMAINIRECV,	// DMA initiator receive (write only)
-	R5380_RESETPARITY = R5380_DMAINIRECV	// reset parity/interrupt (read only)
+	R5380_CURDATA = 0,	/* current SCSI data (read only) */
+	R5380_OUTDATA = 0,	/* output data (write only) */
+	R5380_INICOMMAND,	/* initiator command */
+	R5380_MODE,		/* mode */
+	R5380_TARGETCMD,	/* target command */
+	R5380_SELENABLE,	/* select enable (write only) */
+	R5380_BUSSTATUS = R5380_SELENABLE,	/* bus status (read only) */
+	R5380_STARTDMA,		/* start DMA send (write only) */
+	R5380_BUSANDSTAT = R5380_STARTDMA,	/* bus and status (read only) */
+	R5380_DMATARGET,	/* DMA target (write only) */
+	R5380_INPUTDATA = R5380_DMATARGET,	/* input data (read only) */
+	R5380_DMAINIRECV,	/* DMA initiator receive (write only) */
+	R5380_RESETPARITY = R5380_DMAINIRECV	/* reset parity/interrupt (read only) */
 };
 
-// special Mac Plus registers - they implemented it weird
+/* special Mac Plus registers - they implemented it weird */
 #define R5380_OUTDATA_DTACK	(R5380_OUTDATA | 0x10)
 #define R5380_CURDATA_DTACK	(R5380_CURDATA | 0x10)
 

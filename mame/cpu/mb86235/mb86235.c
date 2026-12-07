@@ -1,7 +1,6 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese, ElSemi, Ville Linde, Matthew Daniels
-/********************************************************************************
- *
+/*
  * MB86235 "TGPx4" (c) Fujitsu
  *
  * TODO:
@@ -9,22 +8,21 @@
  * - rewrite fifo hookups, remove them from the actual opcodes.
  * - illegal delay slots unsupported, and no idea about what is supposed to happen;
  * - externalize PDR (error LED flags on Model 2);
- *
- ********************************************************************************/
+ */
 
 /*
-    Differences from MAME:
-
-    Written in C, the interpreter only (as in MAME, whose DRC is disabled).
-    Program memory, the external bus and the FIFOs are the callbacks of
-    struct mb86235_config. Only one TGPx4 per machine is supported (the state
-    is static).
-
-    A FIFO read on an empty input FIFO stalls: the instruction still runs
-    with no ALU operation, no address register update and no PR write
-    pointer step, and is executed again when the CPU runs next (the driver
-    suspends it until the i960 pushes a value).
-*/
+ * Differences from MAME:
+ *
+ * Written in C, the interpreter only (as in MAME, whose DRC is disabled).
+ * Program memory, the external bus and the FIFOs are the callbacks of
+ * struct mb86235_config. Only one TGPx4 per machine is supported (the state
+ * is static).
+ *
+ * A FIFO read on an empty input FIFO stalls: the instruction still runs
+ * with no ALU operation, no address register update and no PR write
+ * pointer step, and is executed again when the CPU runs next (the driver
+ * suspends it until the i960 pushes a value).
+ */
 
 #include <math.h>
 #include <float.h>
@@ -89,10 +87,6 @@ static void fatal_op( const char *what, UINT32 v )
 	logerror( "TGPx4: illegal %s %02x at pc=%03x\n", what, v, m.ppc );
 }
 
-
-/***************************************************************************
-    Helpers
-***************************************************************************/
 
 static void handle_single_step_execution( void )
 {
@@ -227,10 +221,6 @@ static void write_bbus( UINT32 addr, UINT32 data )
 	m.ram_b[ addr & 0x3ff ] = data;
 }
 
-
-/***************************************************************************
-    ALU
-***************************************************************************/
 
 static void set_alu_flagsd( UINT32 val )
 {
@@ -386,8 +376,10 @@ static void decode_aluop( UINT8 opcode, UINT32 src1, UINT32 src2, UINT8 imm, UIN
 	case 0x08:	/* FEA */
 	case 0x09:	/* FES */
 	{
-		/* the exponent field changes, sign and mantissa stay (MAME keeps
-		   only the exponent field, dropping them) */
+		/*
+		 * the exponent field changes, sign and mantissa stay (MAME keeps
+		 * only the exponent field, dropping them)
+		 */
 		UINT32 e = ( src1 >> 23 ) & 0xff;
 		src1 &= ~0x7f800000;
 		if( opcode & 1 )
@@ -664,10 +656,6 @@ static void do_alu2( UINT64 op )
 }
 
 
-/***************************************************************************
-    Transfers
-***************************************************************************/
-
 static UINT32 get_transfer_reg( UINT8 which )
 {
 	switch( which >> 3 )
@@ -725,8 +713,10 @@ static void set_transfer_reg( UINT8 which, UINT32 value )
 		{
 		case 0: m.eb = value; break;
 		case 1: m.eb = ( m.eb & 0x3fff ) | ( value << 14 ); break;
-		/* EBL, the low 14 bits (as read above; MAME shifts the value
-		   up as for EBU here, a copy and paste slip) */
+		/*
+		 * EBL, the low 14 bits (as read above; MAME shifts the value
+		 * up as for EBU here, a copy and paste slip)
+		 */
 		case 2: m.eb = ( m.eb & 0xffc000 ) | ( value & 0x3fff ); break;
 		case 3: m.eo = value; break;
 		case 4: m.sp = value; break;
@@ -777,7 +767,9 @@ static INT32 disp6( UINT32 v )
 	return ( v & 0x20 ) ? (INT32)v - 0x40 : (INT32)v;
 }
 
-/* double transfer type 1 */
+/**
+ * Double transfer type 1
+ */
 static void do_alu2_trans2_1( UINT64 op )
 {
 	UINT8 sd = (UINT8)( ( op >> 25 ) & 3 );
@@ -819,7 +811,9 @@ static void do_alu2_trans2_1( UINT64 op )
 	}
 }
 
-/* transfer type 1 */
+/**
+ * Transfer type 1
+ */
 static void do_alu2_trans1_1( UINT64 op )
 {
 	UINT8 sr, dr;
@@ -906,7 +900,9 @@ static void do_alu2_trans1_1( UINT64 op )
 	}
 }
 
-/* double transfer type 2 */
+/**
+ * Double transfer type 2
+ */
 static void do_alu1_trans2_2( UINT64 op )
 {
 	UINT8 sda = (UINT8)( ( op >> 38 ) & 3 );
@@ -970,7 +966,9 @@ static void do_alu1_trans2_2( UINT64 op )
 	}
 }
 
-/* transfer type 2 */
+/**
+ * Transfer type 2
+ */
 static void do_alu1_trans1_2( UINT64 op )
 {
 	UINT8 sr, dr;
@@ -1062,7 +1060,9 @@ static void do_alu1_trans1_2( UINT64 op )
 	}
 }
 
-/* transfer type 3 */
+/**
+ * Transfer type 3
+ */
 static void do_trans1_3( UINT64 op )
 {
 	UINT8 dr = (UINT8)( ( op >> 19 ) & 0x7f );
@@ -1081,10 +1081,6 @@ static void do_trans1_3( UINT64 op )
 		set_transfer_reg( dr, imm );
 }
 
-
-/***************************************************************************
-    Control
-***************************************************************************/
 
 static void push_pc( UINT32 pcval )
 {
@@ -1292,10 +1288,6 @@ static void execute_op( UINT64 op )
 }
 
 
-/***************************************************************************
-    CPU interface
-***************************************************************************/
-
 static int mb86235_core_execute( int cycles )
 {
 	mb86235_icount = cycles;
@@ -1369,7 +1361,9 @@ static void mb86235_core_init( void )
 	state_save_register_memory("mb86235", cpu, "ram_b", m.ram_b, sizeof(UINT32), 0x400);
 }
 
-/* as MAME: only the program counter and the delay slot are reset */
+/**
+ * As MAME: only the program counter and the delay slot are reset
+ */
 static void mb86235_core_reset( void *param )
 {
 	if( param )
@@ -1388,9 +1382,11 @@ static unsigned mb86235_core_get_context( void *dst )
 	return sizeof( mb86235_regs );
 }
 
-/* single instance: the static state is always the live one (the host
-   changes it while another CPU runs, e.g. the FIFO pins). set_context never
-   copies back, so a stale context buffer cannot clobber those changes */
+/**
+ * Single instance: the static state is always the live one (the host
+ * changes it while another CPU runs, e.g. the FIFO pins). set_context never
+ * copies back, so a stale context buffer cannot clobber those changes
+ */
 static void mb86235_core_set_context( void *src )
 {
 	(void)src;
@@ -1425,9 +1421,7 @@ static offs_t mb86235_core_dasm_info( char *buffer, offs_t pc )
 }
 #endif
 
-/***************************************************************************
-    get_info interface (the state is static, only one TGPx4 per machine)
-***************************************************************************/
+/* get_info interface (the state is static, only one TGPx4 per machine) */
 
 static struct mb86235_config *mb86235_config_ptr;
 

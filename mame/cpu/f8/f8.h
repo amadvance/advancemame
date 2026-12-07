@@ -1,13 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/*****************************************************************************
+/*
+ * Portable Fairchild F8 emulator interface
  *
- *	 f8.h
- *	 Portable Fairchild F8 emulator interface
- *
- *	 Copyright (c) 2000 Juergen Buchmueller, all rights reserved.
- *
- *****************************************************************************/
+ * Copyright (c) 2000 Juergen Buchmueller, all rights reserved.
+ */
 
 #ifndef _F8_H
 #define _F8_H

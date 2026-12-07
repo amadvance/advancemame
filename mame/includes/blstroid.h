@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Atari Blasteroids hardware
-
-*************************************************************************/
-
-/*----------- defined in vidhrdw/blstroid.c -----------*/
+/*
+ * Atari Blasteroids hardware
+ */
 
 VIDEO_START( blstroid );
 VIDEO_UPDATE( blstroid );

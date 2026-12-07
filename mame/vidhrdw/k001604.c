@@ -1,58 +1,56 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/***************************************************************************
-
-    Konami 001604 2D tilemaps + 2x ROZ
-
-   Character RAM:
-   * Foreground tiles 2x or 4x 1Mbit SRAM in a 16-bit bus.
-   * Background tiles 2x or 4x 1Mbit SRAM in a 16-bit bus.
-
-   Tile RAM:
-   * 3x 256Kbit SRAMs in a 24-bit bus
-   * Each tile entry is 24 bits, 32768 total
-
-   Background and foreground layer with ROZ capabilities
-   Both tilemaps are 128x128 tiles, with ability to use smaller sub-tilemaps
-   Foreground seems to use 8x8 tiles only, background can select 8x8 or 16x16 tiles
-
-   Registers:
-
-   Offset Bits
-   00     sxxxxxxxxxxxxxxx ---------------- Foreground X start (13.3 fixed point)
-          ---------------- sxxxxxxxxxxxxxxx Foreground Y start (13.3 fixed point)
-   04     sxxxxxxxxxxxxxxx ---------------- Foreground ROZ XY (5.11 fixed point)
-          ---------------- sxxxxxxxxxxxxxxx Foreground ROZ YY (5.11 fixed point)
-   08     sxxxxxxxxxxxxxxx ---------------- Foreground ROZ XX (5.11 fixed point)
-          ---------------- sxxxxxxxxxxxxxxx Foreground ROZ YX (5.11 fixed point)
-   20     sxxxxxxxxxxxxxxx ---------------- Background X start (13.3 fixed point)
-          ---------------- sxxxxxxxxxxxxxxx Background Y start (13.3 fixed point)
-   24     sxxxxxxxxxxxxxxx ---------------- Background ROZ XX (5.11 fixed point)
-          ---------------- sxxxxxxxxxxxxxxx Background ROZ YX (5.11 fixed point)
-   28     sxxxxxxxxxxxxxxx ---------------- Background ROZ YY (5.11 fixed point)
-          ---------------- sxxxxxxxxxxxxxxx Background ROZ XY (5.11 fixed point)
-   60     x--------------- ---------------- FG tilemap enable?
-          -x-------------- ---------------- BG tilemap enable?
-          -------x-------- ---------------- Select FG/BG tiles for character RAM read/write access
-          ---------x------ ---------------- BG tile size (0 = 16x16, 1 = 8x8)
-          ---------------- --------------xx Character bank for FG tiles
-          ---------------- ------xx-------- Character bank for BG tiles
-          ------------xx-- ---------------- Tilemap layout (00 = "landscape", 256 tiles wide, 11 = "portrait", 128 tiles wide)
-    6c    -x-------------- ---------------- Swap FG/BG tilemap location in portrait mode
-          ---------------- ----x----------- Enable BG sub tilemap?
-          ---------------- -----xx--------- BG sub tilemap width (00 = 128, 10 = 64, 11 = 32 tiles)
-          ---------------- ---------xx----- BG sub tilemap height (00 = 128, 10 = 64, 11 = 32 tiles)
-          ---------------- -------------xx- BG sub tilemap X (in units of 32 tiles)
-
-***************************************************************************/
+/*
+ *  Konami 001604 2D tilemaps + 2x ROZ
+ *
+ * Character RAM:
+ * * Foreground tiles 2x or 4x 1Mbit SRAM in a 16-bit bus.
+ * * Background tiles 2x or 4x 1Mbit SRAM in a 16-bit bus.
+ *
+ * Tile RAM:
+ * * 3x 256Kbit SRAMs in a 24-bit bus
+ * * Each tile entry is 24 bits, 32768 total
+ *
+ * Background and foreground layer with ROZ capabilities
+ * Both tilemaps are 128x128 tiles, with ability to use smaller sub-tilemaps
+ * Foreground seems to use 8x8 tiles only, background can select 8x8 or 16x16 tiles
+ *
+ * Registers:
+ *
+ * Offset Bits
+ * 00     sxxxxxxxxxxxxxxx ---------------- Foreground X start (13.3 fixed point)
+ *        ---------------- sxxxxxxxxxxxxxxx Foreground Y start (13.3 fixed point)
+ * 04     sxxxxxxxxxxxxxxx ---------------- Foreground ROZ XY (5.11 fixed point)
+ *        ---------------- sxxxxxxxxxxxxxxx Foreground ROZ YY (5.11 fixed point)
+ * 08     sxxxxxxxxxxxxxxx ---------------- Foreground ROZ XX (5.11 fixed point)
+ *        ---------------- sxxxxxxxxxxxxxxx Foreground ROZ YX (5.11 fixed point)
+ * 20     sxxxxxxxxxxxxxxx ---------------- Background X start (13.3 fixed point)
+ *        ---------------- sxxxxxxxxxxxxxxx Background Y start (13.3 fixed point)
+ * 24     sxxxxxxxxxxxxxxx ---------------- Background ROZ XX (5.11 fixed point)
+ *        ---------------- sxxxxxxxxxxxxxxx Background ROZ YX (5.11 fixed point)
+ * 28     sxxxxxxxxxxxxxxx ---------------- Background ROZ YY (5.11 fixed point)
+ *        ---------------- sxxxxxxxxxxxxxxx Background ROZ XY (5.11 fixed point)
+ * 60     x--------------- ---------------- FG tilemap enable?
+ *        -x-------------- ---------------- BG tilemap enable?
+ *        -------x-------- ---------------- Select FG/BG tiles for character RAM read/write access
+ *        ---------x------ ---------------- BG tile size (0 = 16x16, 1 = 8x8)
+ *        ---------------- --------------xx Character bank for FG tiles
+ *        ---------------- ------xx-------- Character bank for BG tiles
+ *        ------------xx-- ---------------- Tilemap layout (00 = "landscape", 256 tiles wide, 11 = "portrait", 128 tiles wide)
+ *  6c    -x-------------- ---------------- Swap FG/BG tilemap location in portrait mode
+ *        ---------------- ----x----------- Enable BG sub tilemap?
+ *        ---------------- -----xx--------- BG sub tilemap width (00 = 128, 10 = 64, 11 = 32 tiles)
+ *        ---------------- ---------xx----- BG sub tilemap height (00 = 128, 10 = 64, 11 = 32 tiles)
+ *        ---------------- -------------xx- BG sub tilemap X (in units of 32 tiles)
+ */
 
 /*
-    Differences from MAME:
-
-    The characters are decoded to the 0.106 gfx elements when they are
-    drawn and the layers are rendered from the tilemap pixmaps with the
-    palette entries starting at the palette_base of each chip.
-*/
+ * Differences from MAME:
+ *
+ * The characters are decoded to the 0.106 gfx elements when they are
+ * drawn and the layers are rendered from the tilemap pixmaps with the
+ * palette entries starting at the palette_base of each chip.
+ */
 
 #include "k001604.h"
 

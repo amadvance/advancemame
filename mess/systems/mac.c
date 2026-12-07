@@ -1,40 +1,37 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, Raphael Nabet, R. Belmont
 /*
- *	Mac Plus & 512ke emulation
+ * Mac Plus & 512ke emulation
  *
- *	Nate Woods, Raphael Nabet
+ * Nate Woods, Raphael Nabet
  *
+ *     0x000000 - 0x3fffff     RAM/ROM (switches based on overlay)
+ *     0x400000 - 0x4fffff     ROM
+ *     0x580000 - 0x5fffff     5380 NCR/Symbios SCSI peripherals chip (Mac Plus only)
+ *     0x600000 - 0x6fffff     RAM
+ *     0x800000 - 0x9fffff     Zilog 8530 SCC (Serial Control Chip) Read
+ *     0xa00000 - 0xbfffff     Zilog 8530 SCC (Serial Control Chip) Write
+ *     0xc00000 - 0xdfffff     IWM (Integrated Woz Machine; floppy)
+ *     0xe80000 - 0xefffff     Rockwell 6522 VIA
+ *     0xf00000 - 0xffffef     ??? (the ROM appears to be accessing here)
+ *     0xfffff0 - 0xffffff     Auto Vector
  *
- *		0x000000 - 0x3fffff 	RAM/ROM (switches based on overlay)
- *		0x400000 - 0x4fffff 	ROM
- *		0x580000 - 0x5fffff 	5380 NCR/Symbios SCSI peripherals chip (Mac Plus only)
- *		0x600000 - 0x6fffff 	RAM
- *		0x800000 - 0x9fffff 	Zilog 8530 SCC (Serial Control Chip) Read
- *		0xa00000 - 0xbfffff 	Zilog 8530 SCC (Serial Control Chip) Write
- *		0xc00000 - 0xdfffff 	IWM (Integrated Woz Machine; floppy)
- *		0xe80000 - 0xefffff 	Rockwell 6522 VIA
- *		0xf00000 - 0xffffef 	??? (the ROM appears to be accessing here)
- *		0xfffff0 - 0xffffff 	Auto Vector
+ * Interrupts:
+ *     M68K:
+ *         Level 1 from VIA
+ *         Level 2 from SCC
+ *         Level 4 : Interrupt switch (not implemented)
  *
+ *     VIA:
+ *         CA1 from VBLANK
+ *         CA2 from 1 Hz clock (RTC)
+ *         CB1 from Keyboard Clock
+ *         CB2 from Keyboard Data
+ *         SR  from Keyboard Data Ready
  *
- *	Interrupts:
- *		M68K:
- *			Level 1 from VIA
- *			Level 2 from SCC
- *			Level 4 : Interrupt switch (not implemented)
- *
- *		VIA:
- *			CA1 from VBLANK
- *			CA2 from 1 Hz clock (RTC)
- *			CB1 from Keyboard Clock
- *			CB2 from Keyboard Data
- *			SR	from Keyboard Data Ready
- *
- *		SCC:
- *			PB_EXT	from mouse Y circuitry
- *			PA_EXT	from mouse X circuitry
- *
+ *     SCC:
+ *         PB_EXT  from mouse Y circuitry
+ *         PA_EXT  from mouse X circuitry
  */
 
 #include "driver.h"
@@ -245,13 +242,11 @@ INPUT_PORTS_END
 
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-  The Mac driver uses a convention of placing the BIOS in REGION_USER1
-
-***************************************************************************/
+/*
+ * Game driver(s)
+ *
+ * The Mac driver uses a convention of placing the BIOS in REGION_USER1
+ */
 
 ROM_START( mac512ke )
 	ROM_REGION16_BE(0x20000, REGION_USER1, 0)
@@ -276,7 +271,7 @@ static void mac128512_floppy_getinfo(const device_class *devclass, UINT32 state,
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_SONYDRIV_ALLOWABLE_SIZES:		info->i = SONY_FLOPPY_ALLOW400K; break;
 
 		default:										sonydriv_device_getinfo(devclass, state, info); break;
@@ -288,7 +283,7 @@ static void mac_floppy_getinfo(const device_class *devclass, UINT32 state, union
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_SONYDRIV_ALLOWABLE_SIZES:		info->i = SONY_FLOPPY_ALLOW400K | SONY_FLOPPY_ALLOW800K; break;
 
 		default:										sonydriv_device_getinfo(devclass, state, info); break;
@@ -300,7 +295,7 @@ static void mac_harddisk_getinfo(const device_class *devclass, UINT32 state, uni
 	/* harddisk */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 2; break;
 
 		default: harddisk_device_getinfo(devclass, state, info); break;
@@ -339,15 +334,15 @@ SYSTEM_CONFIG_END
 
 
 
-/*	   YEAR		NAME	  PARENT	COMPAT	MACHINE   INPUT		INIT			CONFIG		COMPANY				FULLNAME */
-/*COMP( 1984,	mac128k,  0, 		0,		mac128k,  macplus,	mac128k512k,	macplus,	"Apple Computer",	"Macintosh 128k",  0 )
-COMP( 1984,	mac512k,  mac128k,	0,		mac128k,  macplus,  mac128k512k,	macplus,	"Apple Computer",	"Macintosh 512k",  0 )*/
+/* YEAR		NAME	  PARENT	COMPAT	MACHINE   INPUT		INIT			CONFIG		COMPANY				FULLNAME */
+/*
+ * COMP( 1984,   mac128k,  0,        0,      mac128k,  macplus,  mac128k512k,    macplus,    "Apple Computer",   "Macintosh 128k",  0 )
+ * COMP( 1984, mac512k,  mac128k,  0,      mac128k,  macplus,  mac128k512k,    macplus,    "Apple Computer",   "Macintosh 512k",  0 )
+ */
 COMP( 1986,	mac512ke, macplus,  0,		mac512ke, macplus,  mac512ke,		mac512k,	"Apple Computer",	"Macintosh 512ke", 0 )
 COMP( 1986,	macplus,  0,		0,		macplus,  macplus,  macplus,		macplus,	"Apple Computer",	"Macintosh Plus",  0 )
 COMP( 1987,	macse,    0,		0,		macplus,  macplus,  macse,		    macse,		"Apple Computer",	"Macintosh SE",  GAME_NOT_WORKING )
 
 
-
-/* ----------------------------------------------------------------------- */
 
 

@@ -1,275 +1,240 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-                        WEC Le Mans 24  &   Hot Chase
-
-                          (C)   1986 & 1988 Konami
-
-                    driver by       Luca Elia (l.elia@tin.it)
-
-- Note: press F2 to enter service mode -
-
-
-----------------------------------------------------------------------
-Hardware                Main    Sub             Sound   Sound Chips
-----------------------------------------------------------------------
-[WEC Le Mans 24]        68000   68000   Z-80    YM2151 YM3012 1x007232
-
-[Hot Chase]             68000   68000   68B09E                3x007232
-
-[CPU PCB GX763 350861B]
-    007641  007770  3x007232  051550
-
-[VID PCB GX763 350860A AI AM-1]
-    007634  007635  3x051316  007558  007557
-----------------------------------------------------------------------
-
-
-----------------------------------------------------------------
-Main CPU                     [WEC Le Mans 24]     [Hot Chase]
-----------------------------------------------------------------
-ROM                R         000000-03ffff        <
-Work RAM           RW        040000-043fff        040000-063fff*
-?                  RW        060000-060007        -
-Blitter             W        080000-080011        <
-Page RAM           RW        100000-103fff        -
-Text RAM           RW        108000-108fff        -
-Palette RAM        RW        110000-110fff        110000-111fff**
-Shared RAM         RW        124000-127fff        120000-123fff
-Sprites RAM        RW        130000-130fff        <
-Input Ports        RW        1400xx-1400xx        <
-Background         RW                             100000-100fff
-Background Ctrl     W        -                    101000-10101f
-Foreground         RW        -                    102000-102fff
-Foreground Ctrl     W        -                    103000-10301f
-
-* weird    ** only half used
-
-
-----------------------------------------------------------------
-Sub CPU                      [WEC Le Mans 24]     [Hot Chase]
-----------------------------------------------------------------
-
-ROM                R         000000-00ffff        000000-01ffff
-Work RAM           RW        -                    060000-060fff
-Road RAM           RW        060000-060fff        020000-020fff
-Shared RAM         RW        070000-073fff        040000-043fff
-
-
----------------------------------------------------------------------------
-                                Game code
-                            [WEC Le Mans 24]
----------------------------------------------------------------------------
-
-                    Interesting locations (main cpu)
-                    --------------------------------
-
-There's some 68000 assembly code in ASCII around d88 :-)
-
-040000+
-7-9                             *** hi score/10 (BCD 3 bytes) ***
-b-d                             *** score/10 (BCD 3 bytes) ***
-1a,127806               <- 140011.b
-1b,127807               <- 140013.b
-1c,127808               <- 140013.b
-1d,127809               <- 140015.b
-1e,12780a               <- 140017.b
-1f                      <- 140013.b
-30                              *** credits ***
-3a,3b,3c,3d             <-140021.b
-3a = accelerator   3b = ??   3c = steering   3d = table
-
-d2.w                    -> 108f24 fg y scroll
-112.w                   -> 108f26 bg y scroll
-
-16c                             influences 140031.b
-174                             screen address
-180                             input port selection (->140003.b ->140021.b)
-181                     ->140005.b
-185                             bit 7 high -> must copy sprite data to 130000
-1dc+(1da).w             ->140001.b
-
-40a.w,c.w               *** time (BCD) ***
-411                             EF if brake, 0 otherwise
-416                             ?
-419                             gear: 0=lo,1=hi
-41e.w                   speed related ->127880
-424.w                   speed BCD
-43c.w                   accel?
-440.w                   level?
-
-806.w                   scrollx related
-80e.w                   scrolly related
-
-c08.b                   routine select: 1>1e1a4 2>1e1ec 3>1e19e other>1e288 (map screen)
-
-117a.b                  selected letter when entering name in hi-scores
-117e.w                  cycling color in hi-scores
-
-12c0.w                  ?time,pos,len related?
-12c2.w
-12c4.w
-12c6.w
-
-1400-1bff               color data (0000-1023 chars)
-1c00-23ff               color data (1024-2047 sprites?)
-
-2400                    Sprite data: 40 entries x  4 bytes =  100
-2800                    Sprite data: 40 entries x 40 bytes = 1000
-3800                    Sprite data: 40 entries x 10 bytes =  400
-
-                    Interesting routines (main cpu)
-                    -------------------------------
-
-804                     mem test
-818                     end mem test (cksums at 100, addresses at A90)
-82c                     other cpu test
-a0c                     rom test
-c1a                     prints string (a1)
-1028                    end test
-204c                    print 4*3 box of chars to a1, made up from 2 2*6 (a0)=0xLR (Left,Righ index)
-4e62                    raws in the fourth page of chars
-6020                    test screen (print)
-60d6                    test screen
-62c4                    motor test?
-6640                    print input port values ( 6698 = scr_disp.w,ip.b,bit.b[+/-] )
-
-819c                    prepares sprite data
-8526                    blitter: 42400->130000
-800c                    8580    sprites setup on map screen
-
-1833a                   cycle cols on hi-scores
-18514                   hiscores: main loop
-185e8                   hiscores: wheel selects letter
-
-TRAP#0                  prints string: A0-> addr.l, attr.w, (char.b)*, 0
-
-IRQs                    [1,3,6]  602
-IRQs                    [2,7]    1008->12dc      ORI.W    #$2700,(A7) RTE
-IRQs                    [4]      1004->124c
-IRQs                    [5]      106c->1222      calls sequence: $3d24 $1984 $28ca $36d2 $3e78
-
-
-                    Interesting locations (sub cpu)
-                    -------------------------------
-
-                    Interesting routines (sub cpu)
-                    ------------------------------
-
-1028    'wait for command' loop.
-1138    lev4 irq
-1192    copies E0*4 bytes: (a1)+ -> (a0)+
-
-
----------------------------------------------------------------------------
-                                 Game code
-                                [Hot Chase]
----------------------------------------------------------------------------
-
-This game has been probably coded by the same programmers of WEC Le Mans 24
-It shares some routines and there is the (hidden?) string "WEC 2" somewhere
-
-                            Main CPU                Sub CPU
-
-Interrupts: [1, 7]          FFFFFFFF                FFFFFFFF
-Interrupts: [2,3,4,5,6]     221c                    1288
-
-Self Test:
- 0] pause,120002==55,pause,120002==AA,pause,120002==CC, (on error set bit d7.0)
- 6] 60000-63fff(d7.1),40000-41fff(d7.2)
- 8] 40000/2<-chksum 0-20000(e/o);40004/6<-chksum 20000-2ffff(e/o) (d7.3456)
- 9] chksums from sub cpu: even->40004   odd->(40006)    (d7.78)
- A] 110000-111fff(even)(d7.9),102000-102fff(odd)(d7.a)
- C] 100000-100fff(odd)(d7.b),pause,pause,pause
-10] 120004==0(d7.c),120006==0(d7.d),130000-1307ff(first $A of every $10 bytes only)(d7.e),pause
-14] 102000<-hw screen+(d7==0)? jmp 1934/1000
-15] 195c start of game
-
-
-                    Interesting locations (main cpu)
-                    --------------------------------
-
-60024.b                 <- !140017.b (DSW 1 - coinage)
-60025.b                 <- !140015.b (DSW 2 - options)
-6102c.w                 *** time ***
-
-                    Interesting routines (main cpu)
-                    -------------------------------
-
-18d2                    (d7.d6)?print BAD/OK to (a5)+, jmp(D0)
-1d58                    print d2.w to (a4)+, jmp(a6)
-580c                    writes at 60000
-61fc                    print test strings
-18cbe                   print "game over"
-
-
----------------------------------------------------------------------------
-                                   Issues
-                              [WEC Le Mans 24]
----------------------------------------------------------------------------
-
-- The parallactic scrolling is sometimes wrong
-
-
----------------------------------------------------------------------------
-                                   Issues
-                                [Hot Chase]
----------------------------------------------------------------------------
-
-- Samples pitch is too low
-- No zoom and rotation of the layers
-
-
----------------------------------------------------------------------------
-                               Common Issues
----------------------------------------------------------------------------
-
-- One ROM unused (32K in hotchase, 16K in wecleman)
-- Incomplete DSWs
-- Sprite ram is not cleared by the game and no sprite list end-marker
-  is written. We cope with that with an hack in the Blitter but there
-  must be a register to do the trick
-
-
-Revisions:
-
-05-05-2002 David Haywood(Haze)
-- improved Wec Le Mans steering
-
-05-01-2002 Hiromitsu Shioya(Shica)
-- fixed Hot Chase volume and sound interrupt
-
-xx-xx-2003 Acho A. Tang
-[Wec Le Mans 24]
-- generalized blitter to support Wec Le Mans
-- emulated custom alpha blending chip used for protection
-- fixed game color and sound volume
-- added shadows and sprite-to-sprite priority
-- added curbs effect
-- modified zoom equation to close tile gaps
-- fixed a few tile glitches
-- converted driver to use RGB direct
-- cloud transition(needs verification from board owners)
-- fixed sound banking
-- source clean-up
-
-TODO:
-- check dust color on title screen(I don't think it should be black)
-- check brake light(LED) support
-- check occational off-pitch music and samples(sound interrupt related?)
-
-* Sprite, road and sky drawings do not support 32-bit color depth.
-  Certain sprites with incorrect z-value still pop in front of closer
-  billboards and some appear a few pixels off the ground. They could be
-  the game's intrinsic flaws. (reference: www.system16.com)
-
-[Hot Chase]
-- shared changes with Wec Le Mans
-- removed junk tiles during introduction(needs verification)
-
-* Special thanks to Luca Elia for bringing us so many enjoyable games.
-
-***************************************************************************/
+/*
+ *                         WEC Le Mans 24  &   Hot Chase
+ *
+ *                           (C)   1986 & 1988 Konami
+ *
+ *                     driver by       Luca Elia (l.elia@tin.it)
+ *
+ * - Note: press F2 to enter service mode -
+ *
+ * Hardware                Main    Sub             Sound   Sound Chips
+ * [WEC Le Mans 24]        68000   68000   Z-80    YM2151 YM3012 1x007232
+ *
+ * [Hot Chase]             68000   68000   68B09E                3x007232
+ *
+ * [CPU PCB GX763 350861B]
+ *     007641  007770  3x007232  051550
+ *
+ * [VID PCB GX763 350860A AI AM-1]
+ *     007634  007635  3x051316  007558  007557
+ *
+ * Main CPU                     [WEC Le Mans 24]     [Hot Chase]
+ * ROM                R         000000-03ffff        <
+ * Work RAM           RW        040000-043fff        040000-063fff*
+ * ?                  RW        060000-060007        -
+ * Blitter             W        080000-080011        <
+ * Page RAM           RW        100000-103fff        -
+ * Text RAM           RW        108000-108fff        -
+ * Palette RAM        RW        110000-110fff        110000-111fff**
+ * Shared RAM         RW        124000-127fff        120000-123fff
+ * Sprites RAM        RW        130000-130fff        <
+ * Input Ports        RW        1400xx-1400xx        <
+ * Background         RW                             100000-100fff
+ * Background Ctrl     W        -                    101000-10101f
+ * Foreground         RW        -                    102000-102fff
+ * Foreground Ctrl     W        -                    103000-10301f
+ *
+ * * weird    ** only half used
+ *
+ * Sub CPU                      [WEC Le Mans 24]     [Hot Chase]
+ *
+ * ROM                R         000000-00ffff        000000-01ffff
+ * Work RAM           RW        -                    060000-060fff
+ * Road RAM           RW        060000-060fff        020000-020fff
+ * Shared RAM         RW        070000-073fff        040000-043fff
+ *
+ *                                 Game code
+ *                             [WEC Le Mans 24]
+ *
+ *                     Interesting locations (main cpu)
+ *
+ * There's some 68000 assembly code in ASCII around d88 :-)
+ *
+ * 040000+
+ * 7-9                             *** hi score/10 (BCD 3 bytes) ***
+ * b-d                             *** score/10 (BCD 3 bytes) ***
+ * 1a,127806               <- 140011.b
+ * 1b,127807               <- 140013.b
+ * 1c,127808               <- 140013.b
+ * 1d,127809               <- 140015.b
+ * 1e,12780a               <- 140017.b
+ * 1f                      <- 140013.b
+ * 30                              *** credits ***
+ * 3a,3b,3c,3d             <-140021.b
+ * 3a = accelerator   3b = ??   3c = steering   3d = table
+ *
+ * d2.w                    -> 108f24 fg y scroll
+ * 112.w                   -> 108f26 bg y scroll
+ *
+ * 16c                             influences 140031.b
+ * 174                             screen address
+ * 180                             input port selection (->140003.b ->140021.b)
+ * 181                     ->140005.b
+ * 185                             bit 7 high -> must copy sprite data to 130000
+ * 1dc+(1da).w             ->140001.b
+ *
+ * 40a.w,c.w               *** time (BCD) ***
+ * 411                             EF if brake, 0 otherwise
+ * 416                             ?
+ * 419                             gear: 0=lo,1=hi
+ * 41e.w                   speed related ->127880
+ * 424.w                   speed BCD
+ * 43c.w                   accel?
+ * 440.w                   level?
+ *
+ * 806.w                   scrollx related
+ * 80e.w                   scrolly related
+ *
+ * c08.b                   routine select: 1>1e1a4 2>1e1ec 3>1e19e other>1e288 (map screen)
+ *
+ * 117a.b                  selected letter when entering name in hi-scores
+ * 117e.w                  cycling color in hi-scores
+ *
+ * 12c0.w                  ?time,pos,len related?
+ * 12c2.w
+ * 12c4.w
+ * 12c6.w
+ *
+ * 1400-1bff               color data (0000-1023 chars)
+ * 1c00-23ff               color data (1024-2047 sprites?)
+ *
+ * 2400                    Sprite data: 40 entries x  4 bytes =  100
+ * 2800                    Sprite data: 40 entries x 40 bytes = 1000
+ * 3800                    Sprite data: 40 entries x 10 bytes =  400
+ *
+ *                     Interesting routines (main cpu)
+ *
+ * 804                     mem test
+ * 818                     end mem test (cksums at 100, addresses at A90)
+ * 82c                     other cpu test
+ * a0c                     rom test
+ * c1a                     prints string (a1)
+ * 1028                    end test
+ * 204c                    print 4*3 box of chars to a1, made up from 2 2*6 (a0)=0xLR (Left,Righ index)
+ * 4e62                    raws in the fourth page of chars
+ * 6020                    test screen (print)
+ * 60d6                    test screen
+ * 62c4                    motor test?
+ * 6640                    print input port values ( 6698 = scr_disp.w,ip.b,bit.b[+/-] )
+ *
+ * 819c                    prepares sprite data
+ * 8526                    blitter: 42400->130000
+ * 800c                    8580    sprites setup on map screen
+ *
+ * 1833a                   cycle cols on hi-scores
+ * 18514                   hiscores: main loop
+ * 185e8                   hiscores: wheel selects letter
+ *
+ * TRAP#0                  prints string: A0-> addr.l, attr.w, (char.b)*, 0
+ *
+ * IRQs                    [1,3,6]  602
+ * IRQs                    [2,7]    1008->12dc      ORI.W    #$2700,(A7) RTE
+ * IRQs                    [4]      1004->124c
+ * IRQs                    [5]      106c->1222      calls sequence: $3d24 $1984 $28ca $36d2 $3e78
+ *
+ *                     Interesting locations (sub cpu)
+ *
+ *                     Interesting routines (sub cpu)
+ *
+ * 1028    'wait for command' loop.
+ * 1138    lev4 irq
+ * 1192    copies E0*4 bytes: (a1)+ -> (a0)+
+ *
+ *                                  Game code
+ *                                 [Hot Chase]
+ *
+ * This game has been probably coded by the same programmers of WEC Le Mans 24
+ * It shares some routines and there is the (hidden?) string "WEC 2" somewhere
+ *
+ *                             Main CPU                Sub CPU
+ *
+ * Interrupts: [1, 7]          FFFFFFFF                FFFFFFFF
+ * Interrupts: [2,3,4,5,6]     221c                    1288
+ *
+ * Self Test:
+ *  0] pause,120002==55,pause,120002==AA,pause,120002==CC, (on error set bit d7.0)
+ *  6] 60000-63fff(d7.1),40000-41fff(d7.2)
+ *  8] 40000/2<-chksum 0-20000(e/o);40004/6<-chksum 20000-2ffff(e/o) (d7.3456)
+ *  9] chksums from sub cpu: even->40004   odd->(40006)    (d7.78)
+ *  A] 110000-111fff(even)(d7.9),102000-102fff(odd)(d7.a)
+ *  C] 100000-100fff(odd)(d7.b),pause,pause,pause
+ * 10] 120004==0(d7.c),120006==0(d7.d),130000-1307ff(first $A of every $10 bytes only)(d7.e),pause
+ * 14] 102000<-hw screen+(d7==0)? jmp 1934/1000
+ * 15] 195c start of game
+ *
+ *                     Interesting locations (main cpu)
+ *
+ * 60024.b                 <- !140017.b (DSW 1 - coinage)
+ * 60025.b                 <- !140015.b (DSW 2 - options)
+ * 6102c.w                 *** time ***
+ *
+ *                     Interesting routines (main cpu)
+ *
+ * 18d2                    (d7.d6)?print BAD/OK to (a5)+, jmp(D0)
+ * 1d58                    print d2.w to (a4)+, jmp(a6)
+ * 580c                    writes at 60000
+ * 61fc                    print test strings
+ * 18cbe                   print "game over"
+ *
+ *                                    Issues
+ *                               [WEC Le Mans 24]
+ *
+ * - The parallactic scrolling is sometimes wrong
+ *
+ *                                    Issues
+ *                                 [Hot Chase]
+ *
+ * - Samples pitch is too low
+ * - No zoom and rotation of the layers
+ *
+ *                                Common Issues
+ *
+ * - One ROM unused (32K in hotchase, 16K in wecleman)
+ * - Incomplete DSWs
+ * - Sprite ram is not cleared by the game and no sprite list end-marker
+ *   is written. We cope with that with an hack in the Blitter but there
+ *   must be a register to do the trick
+ *
+ * Revisions:
+ *
+ * 05-05-2002 David Haywood(Haze)
+ * - improved Wec Le Mans steering
+ *
+ * 05-01-2002 Hiromitsu Shioya(Shica)
+ * - fixed Hot Chase volume and sound interrupt
+ *
+ * xx-xx-2003 Acho A. Tang
+ * [Wec Le Mans 24]
+ * - generalized blitter to support Wec Le Mans
+ * - emulated custom alpha blending chip used for protection
+ * - fixed game color and sound volume
+ * - added shadows and sprite-to-sprite priority
+ * - added curbs effect
+ * - modified zoom equation to close tile gaps
+ * - fixed a few tile glitches
+ * - converted driver to use RGB direct
+ * - cloud transition(needs verification from board owners)
+ * - fixed sound banking
+ * - source clean-up
+ *
+ * TODO:
+ * - check dust color on title screen(I don't think it should be black)
+ * - check brake light(LED) support
+ * - check occational off-pitch music and samples(sound interrupt related?)
+ *
+ * * Sprite, road and sky drawings do not support 32-bit color depth.
+ *   Certain sprites with incorrect z-value still pop in front of closer
+ *   billboards and some appear a few pixels off the ground. They could be
+ *   the game's intrinsic flaws. (reference: www.system16.com)
+ *
+ * [Hot Chase]
+ * - shared changes with Wec Le Mans
+ * - removed junk tiles during introduction(needs verification)
+ *
+ * * Special thanks to Luca Elia for bringing us so many enjoyable games.
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -306,10 +271,6 @@ VIDEO_UPDATE( hotchase );
 VIDEO_START( hotchase );
 
 
-/***************************************************************************
-                            Common Routines
-***************************************************************************/
-
 static READ16_HANDLER( wecleman_protection_r )
 {
 	int blend, data0, data1, r0, g0, b0, r1, g1, b1;
@@ -319,7 +280,7 @@ static READ16_HANDLER( wecleman_protection_r )
 	data1 = wecleman_protection_ram[1];
 	blend &= 0x3ff;
 
-	// a precalculated table will take an astronomical 4096^2(colors) x 1024(steps) x 2(word) bytes
+	/* a precalculated table will take an astronomical 4096^2(colors) x 1024(steps) x 2(word) bytes */
 	r0 = data0;  g0 = data0;  b0 = data0;
 	r0 &= 0xf;   g0 &= 0xf0;  b0 &= 0xf00;
 	r1 = data1;  g1 = data1;  b1 = data1;
@@ -346,111 +307,115 @@ static WRITE16_HANDLER( wecleman_protection_w )
 
 
 
-/* 140005.b (WEC Le Mans 24 Schematics)
-
- COMMAND
- ___|____
-|   CK  8|--/        7
-| LS273 7| TV-KILL   6
-|       6| SCR-VCNT  5
-|       5| SCR-HCNT  4
-|   5H  4| SOUND-RST 3
-|       3| SOUND-ON  2
-|       2| NSUBRST   1
-|       1| SUBINT    0
-|__CLR___|
-    |
-  NEXRES
-
- Schems: SUBRESET does a RST+HALT
-         Sub CPU IRQ 4 generated by SUBINT, no other IRQs
-*/
+/**
+ * 140005.b (WEC Le Mans 24 Schematics)
+ *
+ *  COMMAND
+ *  ___|____
+ * |   CK  8|--/        7
+ * | LS273 7| TV-KILL   6
+ * |       6| SCR-VCNT  5
+ * |       5| SCR-HCNT  4
+ * |   5H  4| SOUND-RST 3
+ * |       3| SOUND-ON  2
+ * |       2| NSUBRST   1
+ * |       1| SUBINT    0
+ * |__CLR___|
+ *     |
+ *   NEXRES
+ *
+ *  Schems: SUBRESET does a RST+HALT
+ *          Sub CPU IRQ 4 generated by SUBINT, no other IRQs
+ */
 static WRITE16_HANDLER( irqctrl_w )
 {
 	if (ACCESSING_LSB)
 	{
 
-		// Bit 0 : SUBINT
-		if ( (wecleman_irqctrl & 1) && (!(data & 1)) )	// 1->0 transition
+		/* Bit 0 : SUBINT */
+		if ( (wecleman_irqctrl & 1) && (!(data & 1)) )	/* 1->0 transition */
 			cpunum_set_input_line(1,4,HOLD_LINE);
 
-		// Bit 1 : NSUBRST
+		/* Bit 1 : NSUBRST */
 		if (data & 2)   cpunum_set_input_line(1, INPUT_LINE_RESET, CLEAR_LINE  );
 		else                    cpunum_set_input_line(1, INPUT_LINE_RESET, ASSERT_LINE );
 
-		// Bit 2 : SOUND-ON
-		// Bit 3 : SOUNDRST
-		// Bit 4 : SCR-HCNT
-		// Bit 5 : SCR-VCNT
-		// Bit 6 : TV-KILL
-		wecleman_irqctrl = data;	// latch the value
+		/*
+		 * Bit 2 : SOUND-ON
+		 * Bit 3 : SOUNDRST
+		 * Bit 4 : SCR-HCNT
+		 * Bit 5 : SCR-VCNT
+		 * Bit 6 : TV-KILL
+		 */
+		wecleman_irqctrl = data;	/* latch the value */
 	}
 }
 
-/* 140003.b (usually paired with a write to 140021.b)
-
-    Bit:
-
-    7-------        ?
-    -65-----        input selection (0-3)
-    ---43---        ?
-    -----2--        start light
-    ------10        ? out 1/2
-
-*/
+/**
+ * 140003.b (usually paired with a write to 140021.b)
+ *
+ *  Bit:
+ *
+ *  7-------        ?
+ *  -65-----        input selection (0-3)
+ *  ---43---        ?
+ *  -----2--        start light
+ *  ------10        ? out 1/2
+ */
 static WRITE16_HANDLER( selected_ip_w )
 {
-	if (ACCESSING_LSB) wecleman_selected_ip = data & 0xff;	// latch the value
+	if (ACCESSING_LSB) wecleman_selected_ip = data & 0xff;	/* latch the value */
 }
 
-/* $140021.b - Return the previously selected input port's value */
+/**
+ * $140021.b - Return the previously selected input port's value
+ */
 static READ16_HANDLER( selected_ip_r )
 {
 	switch ( (wecleman_selected_ip >> 5) & 3 )
-	{												// From WEC Le Mans Schems:
-		case 0:  return input_port_4_r(offset);		// Accel - Schems: Accelevr
-		case 1:  return ~0;							// ????? - Schems: Not Used
-		case 2:  return input_port_5_r(offset);		// Wheel - Schems: Handlevr
-		case 3:  return ~0;							// Table - Schems: Turnvr
+	{												/* From WEC Le Mans Schems: */
+		case 0:  return input_port_4_r(offset);		/* Accel - Schems: Accelevr */
+		case 1:  return ~0;							/* ????? - Schems: Not Used */
+		case 2:  return input_port_5_r(offset);		/* Wheel - Schems: Handlevr */
+		case 3:  return ~0;							/* Table - Schems: Turnvr */
 
 		default: return ~0;
 	}
 }
 
-/* Word Blitter - Copies data around (Work RAM, Sprite RAM etc.)
-                  It's fed with a list of blits to do
-
-    Offset:
-
-    00.b            ? Number of words - 1 to add to address per transfer
-    01.b            ? logic function / blit mode
-    02.w            ? (always 0)
-    04.l            Source address (Base address of source data)
-    08.l            List of blits address
-    0c.l            Destination address
-    01.b            ? Number of transfers
-    10.b            Triggers the blit
-    11.b            Number of words per transfer
-
-    The list contains 4 bytes per blit:
-
-
-    Offset:
-
-    00.w            ?
-    02.w            offset from Base address
-
-
-    Note:
-
-    Hot Chase explicitly copies color information from sprite parameters back to list[4n+1](byte ptr)
-    and that tips me off where the colors are actually encoded. List[4n+0] is believed to hold the
-    sprites' depth value. Wec Le Mans will z-sort the sprites before writing them to video RAM but
-    the order is not always right. It is possible the video hardware performs additional sorting.
-
-    The color code in the original sprite encoding has special meanings on the other hand. I'll take
-    a shortcut by manually copying list[0] and list[1] to sprite RAM for further process.
-*/
+/**
+ * Word Blitter - Copies data around (Work RAM, Sprite RAM etc.)
+ *                It's fed with a list of blits to do
+ *
+ *  Offset:
+ *
+ *  00.b            ? Number of words - 1 to add to address per transfer
+ *  01.b            ? logic function / blit mode
+ *  02.w            ? (always 0)
+ *  04.l            Source address (Base address of source data)
+ *  08.l            List of blits address
+ *  0c.l            Destination address
+ *  01.b            ? Number of transfers
+ *  10.b            Triggers the blit
+ *  11.b            Number of words per transfer
+ *
+ *  The list contains 4 bytes per blit:
+ *
+ *  Offset:
+ *
+ *  00.w            ?
+ *  02.w            offset from Base address
+ *
+ *  Note:
+ *
+ *  Hot Chase explicitly copies color information from sprite parameters back to list[4n+1](byte ptr)
+ *  and that tips me off where the colors are actually encoded. List[4n+0] is believed to hold the
+ *  sprites' depth value. Wec Le Mans will z-sort the sprites before writing them to video RAM but
+ *  the order is not always right. It is possible the video hardware performs additional sorting.
+ *
+ *  The color code in the original sprite encoding has special meanings on the other hand. I'll take
+ *  a shortcut by manually copying list[0] and list[1] to sprite RAM for further process.
+ */
 static WRITE16_HANDLER( blitter_w )
 {
 	COMBINE_DATA(&blitter_regs[offset]);
@@ -523,41 +488,33 @@ static WRITE16_HANDLER( blitter_w )
 }
 
 
-/***************************************************************************
-                    WEC Le Mans 24 Main CPU Handlers
-***************************************************************************/
-
 static WRITE16_HANDLER( wecleman_soundlatch_w );
 
 static ADDRESS_MAP_START( wecleman_map, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_ROM	// ROM (03c000-03ffff used as RAM sometimes!)
-	AM_RANGE(0x040494, 0x040495) AM_WRITE(wecleman_videostatus_w) AM_BASE(&wecleman_videostatus)	// cloud blending control (HACK)
-	AM_RANGE(0x040000, 0x043fff) AM_RAM	// RAM
+	AM_RANGE(0x000000, 0x03ffff) AM_ROM	/* ROM (03c000-03ffff used as RAM sometimes!) */
+	AM_RANGE(0x040494, 0x040495) AM_WRITE(wecleman_videostatus_w) AM_BASE(&wecleman_videostatus)	/* cloud blending control (HACK) */
+	AM_RANGE(0x040000, 0x043fff) AM_RAM	/* RAM */
 	AM_RANGE(0x060000, 0x060005) AM_WRITE(wecleman_protection_w) AM_BASE(&wecleman_protection_ram)
-	AM_RANGE(0x060006, 0x060007) AM_READ(wecleman_protection_r)	// MCU read
-	AM_RANGE(0x080000, 0x080011) AM_READWRITE(MRA16_RAM, blitter_w) AM_BASE(&blitter_regs)	// Blitter
-	AM_RANGE(0x100000, 0x103fff) AM_READWRITE(MRA16_RAM, wecleman_pageram_w) AM_BASE(&wecleman_pageram)	// Background Layers
-	AM_RANGE(0x108000, 0x108fff) AM_READWRITE(MRA16_RAM, wecleman_txtram_w) AM_BASE(&wecleman_txtram)	// Text Layer
+	AM_RANGE(0x060006, 0x060007) AM_READ(wecleman_protection_r)	/* MCU read */
+	AM_RANGE(0x080000, 0x080011) AM_READWRITE(MRA16_RAM, blitter_w) AM_BASE(&blitter_regs)	/* Blitter */
+	AM_RANGE(0x100000, 0x103fff) AM_READWRITE(MRA16_RAM, wecleman_pageram_w) AM_BASE(&wecleman_pageram)	/* Background Layers */
+	AM_RANGE(0x108000, 0x108fff) AM_READWRITE(MRA16_RAM, wecleman_txtram_w) AM_BASE(&wecleman_txtram)	/* Text Layer */
 	AM_RANGE(0x110000, 0x110fff) AM_READWRITE(MRA16_RAM, wecleman_paletteram16_SSSSBBBBGGGGRRRR_word_w) AM_BASE(&paletteram16)
-	AM_RANGE(0x124000, 0x127fff) AM_RAM AM_SHARE(1)	// Shared with main CPU
-	AM_RANGE(0x130000, 0x130fff) AM_RAM AM_BASE(&spriteram16)	// Sprites
-	AM_RANGE(0x140000, 0x140001) AM_WRITE(wecleman_soundlatch_w)	// To sound CPU
-	AM_RANGE(0x140002, 0x140003) AM_WRITE(selected_ip_w)	// Selects accelerator / wheel / ..
-	AM_RANGE(0x140004, 0x140005) AM_WRITE(irqctrl_w)	// Main CPU controls the other CPUs
-	AM_RANGE(0x140006, 0x140007) AM_WRITE(MWA16_NOP)	// Watchdog reset
-	AM_RANGE(0x140010, 0x140011) AM_READ(input_port_0_word_r)	// Coins + brake + gear
-	AM_RANGE(0x140012, 0x140013) AM_READ(input_port_1_word_r)	// ??
-	AM_RANGE(0x140014, 0x140015) AM_READ(input_port_2_word_r)	// DSW
-	AM_RANGE(0x140016, 0x140017) AM_READ(input_port_3_word_r)	// DSW
-	AM_RANGE(0x140020, 0x140021) AM_WRITE(MWA16_RAM)	// Paired with writes to $140003
-	AM_RANGE(0x140020, 0x140021) AM_READ(selected_ip_r)	// Accelerator or Wheel or ..
-	AM_RANGE(0x140030, 0x140031) AM_WRITE(MWA16_NOP)	// toggles between 0 & 1 on hitting bumps and crashes (vibration?)
+	AM_RANGE(0x124000, 0x127fff) AM_RAM AM_SHARE(1)	/* Shared with main CPU */
+	AM_RANGE(0x130000, 0x130fff) AM_RAM AM_BASE(&spriteram16)	/* Sprites */
+	AM_RANGE(0x140000, 0x140001) AM_WRITE(wecleman_soundlatch_w)	/* To sound CPU */
+	AM_RANGE(0x140002, 0x140003) AM_WRITE(selected_ip_w)	/* Selects accelerator / wheel / .. */
+	AM_RANGE(0x140004, 0x140005) AM_WRITE(irqctrl_w)	/* Main CPU controls the other CPUs */
+	AM_RANGE(0x140006, 0x140007) AM_WRITE(MWA16_NOP)	/* Watchdog reset */
+	AM_RANGE(0x140010, 0x140011) AM_READ(input_port_0_word_r)	/* Coins + brake + gear */
+	AM_RANGE(0x140012, 0x140013) AM_READ(input_port_1_word_r)	/* ?? */
+	AM_RANGE(0x140014, 0x140015) AM_READ(input_port_2_word_r)	/* DSW */
+	AM_RANGE(0x140016, 0x140017) AM_READ(input_port_3_word_r)	/* DSW */
+	AM_RANGE(0x140020, 0x140021) AM_WRITE(MWA16_RAM)	/* Paired with writes to $140003 */
+	AM_RANGE(0x140020, 0x140021) AM_READ(selected_ip_r)	/* Accelerator or Wheel or .. */
+	AM_RANGE(0x140030, 0x140031) AM_WRITE(MWA16_NOP)	/* toggles between 0 & 1 on hitting bumps and crashes (vibration?) */
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-                        Hot Chase Main CPU Handlers
-***************************************************************************/
 
 static READ16_HANDLER( hotchase_K051316_0_r )
 {
@@ -593,58 +550,48 @@ WRITE16_HANDLER( hotchase_soundlatch_w );
 
 static ADDRESS_MAP_START( hotchase_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_ROM
-	AM_RANGE(0x040000, 0x063fff) AM_RAM										// RAM (weird size!?)
-	AM_RANGE(0x080000, 0x080011) AM_READWRITE(MRA16_RAM, blitter_w) AM_BASE(&blitter_regs)	// Blitter
-	AM_RANGE(0x100000, 0x100fff) AM_READWRITE(hotchase_K051316_0_r, hotchase_K051316_0_w)	// Background
-	AM_RANGE(0x101000, 0x10101f) AM_WRITE(hotchase_K051316_ctrl_0_w)	// Background Ctrl
-	AM_RANGE(0x102000, 0x102fff) AM_READWRITE(hotchase_K051316_1_r, hotchase_K051316_1_w)	// Foreground
-	AM_RANGE(0x103000, 0x10301f) AM_WRITE(hotchase_K051316_ctrl_1_w)	// Foreground Ctrl
+	AM_RANGE(0x040000, 0x063fff) AM_RAM										/* RAM (weird size!?) */
+	AM_RANGE(0x080000, 0x080011) AM_READWRITE(MRA16_RAM, blitter_w) AM_BASE(&blitter_regs)	/* Blitter */
+	AM_RANGE(0x100000, 0x100fff) AM_READWRITE(hotchase_K051316_0_r, hotchase_K051316_0_w)	/* Background */
+	AM_RANGE(0x101000, 0x10101f) AM_WRITE(hotchase_K051316_ctrl_0_w)	/* Background Ctrl */
+	AM_RANGE(0x102000, 0x102fff) AM_READWRITE(hotchase_K051316_1_r, hotchase_K051316_1_w)	/* Foreground */
+	AM_RANGE(0x103000, 0x10301f) AM_WRITE(hotchase_K051316_ctrl_1_w)	/* Foreground Ctrl */
 	AM_RANGE(0x110000, 0x111fff) AM_READWRITE(MRA16_RAM, hotchase_paletteram16_SBGRBBBBGGGGRRRR_word_w) AM_BASE(&paletteram16)
-	AM_RANGE(0x120000, 0x123fff) AM_RAM AM_SHARE(1)					// Shared with sub CPU
-	AM_RANGE(0x130000, 0x130fff) AM_RAM AM_BASE(&spriteram16)	// Sprites
-	// Input Ports:
-	AM_RANGE(0x140000, 0x140001) AM_WRITE(hotchase_soundlatch_w)	// To sound CPU
-	AM_RANGE(0x140002, 0x140003) AM_WRITE(selected_ip_w)	// Selects accelerator / wheel /
-	AM_RANGE(0x140004, 0x140005) AM_WRITE(irqctrl_w)	// Main CPU controls the other CPUs
-	AM_RANGE(0x140006, 0x140007) AM_READ(MRA16_NOP)	// Watchdog reset
-	AM_RANGE(0x140010, 0x140011) AM_READ(input_port_0_word_r)	// Coins + brake + gear
-	AM_RANGE(0x140012, 0x140013) AM_READ(input_port_1_word_r)	// ?? bit 4 from sound cpu
-	AM_RANGE(0x140014, 0x140015) AM_READ(input_port_2_word_r)	// DSW 2
-	AM_RANGE(0x140016, 0x140017) AM_READ(input_port_3_word_r)	// DSW 1
-	AM_RANGE(0x140020, 0x140021) AM_READWRITE(selected_ip_r, MWA16_NOP)	// Paired with writes to $140003
-	AM_RANGE(0x140022, 0x140023) AM_READ(MRA16_NOP)	// ??
-	AM_RANGE(0x140030, 0x140031) AM_WRITE(MWA16_NOP)	// signal to cabinet vibration motors?
+	AM_RANGE(0x120000, 0x123fff) AM_RAM AM_SHARE(1)					/* Shared with sub CPU */
+	AM_RANGE(0x130000, 0x130fff) AM_RAM AM_BASE(&spriteram16)	/* Sprites */
+	/* Input Ports: */
+	AM_RANGE(0x140000, 0x140001) AM_WRITE(hotchase_soundlatch_w)	/* To sound CPU */
+	AM_RANGE(0x140002, 0x140003) AM_WRITE(selected_ip_w)	/* Selects accelerator / wheel / */
+	AM_RANGE(0x140004, 0x140005) AM_WRITE(irqctrl_w)	/* Main CPU controls the other CPUs */
+	AM_RANGE(0x140006, 0x140007) AM_READ(MRA16_NOP)	/* Watchdog reset */
+	AM_RANGE(0x140010, 0x140011) AM_READ(input_port_0_word_r)	/* Coins + brake + gear */
+	AM_RANGE(0x140012, 0x140013) AM_READ(input_port_1_word_r)	/* ?? bit 4 from sound cpu */
+	AM_RANGE(0x140014, 0x140015) AM_READ(input_port_2_word_r)	/* DSW 2 */
+	AM_RANGE(0x140016, 0x140017) AM_READ(input_port_3_word_r)	/* DSW 1 */
+	AM_RANGE(0x140020, 0x140021) AM_READWRITE(selected_ip_r, MWA16_NOP)	/* Paired with writes to $140003 */
+	AM_RANGE(0x140022, 0x140023) AM_READ(MRA16_NOP)	/* ?? */
+	AM_RANGE(0x140030, 0x140031) AM_WRITE(MWA16_NOP)	/* signal to cabinet vibration motors? */
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-                    WEC Le Mans 24 Sub CPU Handlers
-***************************************************************************/
 
 static ADDRESS_MAP_START( wecleman_sub_map, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x00ffff) AM_ROM	// ROM
-	AM_RANGE(0x060000, 0x060fff) AM_RAM AM_BASE(&wecleman_roadram) AM_SIZE(&wecleman_roadram_size)	// Road
-	AM_RANGE(0x070000, 0x073fff) AM_RAM AM_SHARE(1)	// RAM (Shared with main CPU)
+	AM_RANGE(0x000000, 0x00ffff) AM_ROM	/* ROM */
+	AM_RANGE(0x060000, 0x060fff) AM_RAM AM_BASE(&wecleman_roadram) AM_SIZE(&wecleman_roadram_size)	/* Road */
+	AM_RANGE(0x070000, 0x073fff) AM_RAM AM_SHARE(1)	/* RAM (Shared with main CPU) */
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-                        Hot Chase Sub CPU Handlers
-***************************************************************************/
 
 static ADDRESS_MAP_START( hotchase_sub_map, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x01ffff) AM_ROM	// ROM
-	AM_RANGE(0x020000, 0x020fff) AM_RAM AM_BASE(&wecleman_roadram) AM_SIZE(&wecleman_roadram_size)	// Road
-	AM_RANGE(0x040000, 0x043fff) AM_RAM AM_SHARE(1)	// Shared with main CPU
-	AM_RANGE(0x060000, 0x060fff) AM_RAM				// RAM
+	AM_RANGE(0x000000, 0x01ffff) AM_ROM	/* ROM */
+	AM_RANGE(0x020000, 0x020fff) AM_RAM AM_BASE(&wecleman_roadram) AM_SIZE(&wecleman_roadram_size)	/* Road */
+	AM_RANGE(0x040000, 0x043fff) AM_RAM AM_SHARE(1)	/* Shared with main CPU */
+	AM_RANGE(0x060000, 0x060fff) AM_RAM				/* RAM */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                    WEC Le Mans 24 Sound CPU Handlers
-***************************************************************************/
-
-/* 140001.b */
+/**
+ * 140001.b
+ */
 WRITE16_HANDLER( wecleman_soundlatch_w )
 {
 	if (ACCESSING_LSB)
@@ -654,7 +601,9 @@ WRITE16_HANDLER( wecleman_soundlatch_w )
 	}
 }
 
-/* Protection - an external multiplyer connected to the sound CPU */
+/**
+ * Protection - an external multiplyer connected to the sound CPU
+ */
 READ8_HANDLER( multiply_r )
 {
 	return (multiply_reg[0] * multiply_reg[1]) & 0xFF;
@@ -665,54 +614,53 @@ WRITE8_HANDLER( multiply_w )
 	multiply_reg[offset] = data;
 }
 
-/*      K007232 registers reminder:
-
-[Ch A]  [Ch B]  [Meaning]
-00      06      address step    (low  byte)
-01      07      address step    (high byte, max 1)
-02      08      sample address  (low  byte)
-03      09      sample address  (mid  byte)
-04      0a      sample address  (high byte, max 1 -> max rom size: $20000)
-05      0b      Reading this byte triggers the sample
-
-[Ch A & B]
-0c              volume
-0d              play sample once or looped (2 channels -> 2 bits (0&1))
-
-** sample playing ends when a byte with bit 7 set is reached **/
-
+/**
+ * K007232 registers reminder:
+ *
+ * [Ch A]  [Ch B]  [Meaning]
+ * 00      06      address step    (low  byte)
+ * 01      07      address step    (high byte, max 1)
+ * 02      08      sample address  (low  byte)
+ * 03      09      sample address  (mid  byte)
+ * 04      0a      sample address  (high byte, max 1 -> max rom size: $20000)
+ * 05      0b      Reading this byte triggers the sample
+ *
+ * [Ch A & B]
+ * 0c              volume
+ * 0d              play sample once or looped (2 channels -> 2 bits (0&1))
+ *
+ * ** sample playing ends when a byte with bit 7 set is reached
+ */
 WRITE8_HANDLER( wecleman_K00723216_bank_w )
 {
-	K007232_set_bank( 0, 0, ~data&1 );	//* (wecleman062gre)
+	K007232_set_bank( 0, 0, ~data&1 );
 }
 
 static ADDRESS_MAP_START( wecleman_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)	// ROM
-	AM_RANGE(0x8000, 0x83ff) AM_READ(MRA8_RAM)	// RAM
-	AM_RANGE(0x9000, 0x9000) AM_READ(multiply_r)	// Protection
-	AM_RANGE(0xa000, 0xa000) AM_READ(soundlatch_r)	// From main CPU
-	AM_RANGE(0xb000, 0xb00d) AM_READ(K007232_read_port_0_r)	// K007232 (Reading offset 5/b triggers the sample)
-	AM_RANGE(0xc001, 0xc001) AM_READ(YM2151_status_port_0_r)	// YM2151
+	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)	/* ROM */
+	AM_RANGE(0x8000, 0x83ff) AM_READ(MRA8_RAM)	/* RAM */
+	AM_RANGE(0x9000, 0x9000) AM_READ(multiply_r)	/* Protection */
+	AM_RANGE(0xa000, 0xa000) AM_READ(soundlatch_r)	/* From main CPU */
+	AM_RANGE(0xb000, 0xb00d) AM_READ(K007232_read_port_0_r)	/* K007232 (Reading offset 5/b triggers the sample) */
+	AM_RANGE(0xc001, 0xc001) AM_READ(YM2151_status_port_0_r)	/* YM2151 */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( wecleman_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM)	// ROM
-	AM_RANGE(0x8000, 0x83ff) AM_WRITE(MWA8_RAM)	// RAM
-	AM_RANGE(0x8500, 0x8500) AM_WRITE(MWA8_NOP)	// incresed with speed (global volume)?
-	AM_RANGE(0x9000, 0x9001) AM_WRITE(multiply_w)	// Protection
-	AM_RANGE(0x9006, 0x9006) AM_WRITE(MWA8_NOP)	// ?
-	AM_RANGE(0xb000, 0xb00d) AM_WRITE(K007232_write_port_0_w)	// K007232
-	AM_RANGE(0xc000, 0xc000) AM_WRITE(YM2151_register_port_0_w)	// YM2151
+	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM)	/* ROM */
+	AM_RANGE(0x8000, 0x83ff) AM_WRITE(MWA8_RAM)	/* RAM */
+	AM_RANGE(0x8500, 0x8500) AM_WRITE(MWA8_NOP)	/* incresed with speed (global volume)? */
+	AM_RANGE(0x9000, 0x9001) AM_WRITE(multiply_w)	/* Protection */
+	AM_RANGE(0x9006, 0x9006) AM_WRITE(MWA8_NOP)	/* ? */
+	AM_RANGE(0xb000, 0xb00d) AM_WRITE(K007232_write_port_0_w)	/* K007232 */
+	AM_RANGE(0xc000, 0xc000) AM_WRITE(YM2151_register_port_0_w)	/* YM2151 */
 	AM_RANGE(0xc001, 0xc001) AM_WRITE(YM2151_data_port_0_w)
-	AM_RANGE(0xf000, 0xf000) AM_WRITE(wecleman_K00723216_bank_w)	// Samples banking
+	AM_RANGE(0xf000, 0xf000) AM_WRITE(wecleman_K00723216_bank_w)	/* Samples banking */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                        Hot Chase Sound CPU Handlers
-***************************************************************************/
-
-/* 140001.b */
+/**
+ * 140001.b
+ */
 WRITE16_HANDLER( hotchase_soundlatch_w )
 {
 	if (ACCESSING_LSB)
@@ -751,11 +699,12 @@ WRITE8_HANDLER( hotchase_sound_control_w )
 		case 0x3:
 		case 0x4:
 		case 0x5:
-			/* change volume
-                offset 00000xxx----- channel select (0:channel 0, 1:channel 1)
-                ++------ chip select ( 0:chip 1, 1:chip2, 2:chip3)
-                data&0x0f left volume  (data>>4)&0x0f right volume
-            */
+			/*
+			 * change volume
+			 *  offset 00000xxx----- channel select (0:channel 0, 1:channel 1)
+			 *  ++------ chip select ( 0:chip 1, 1:chip2, 2:chip3)
+			 *  data&0x0f left volume  (data>>4)&0x0f right volume
+			 */
 		  K007232_set_volume( offset>>1, offset&1,  (data&0x0f) * 0x08, (data>>4) * 0x08 );
 		  break;
 
@@ -765,8 +714,10 @@ WRITE8_HANDLER( hotchase_sound_control_w )
 			int bank1_a = (data >> 2) & 1;
 			int bank0_b = (data >> 3) & 1;
 			int bank1_b = (data >> 4) & 1;
-			// bit 6: chip 2 - ch0 ?
-			// bit 7: chip 2 - ch1 ?
+			/*
+			 * bit 6: chip 2 - ch0 ?
+			 * bit 7: chip 2 - ch1 ?
+			 */
 
 			K007232_set_bank( 0, bank0_a, bank0_b );
 			K007232_set_bank( 1, bank1_a, bank1_b );
@@ -784,8 +735,10 @@ WRITE8_HANDLER( hotchase_sound_control_w )
 	}
 }
 
-/* Read and write handlers for one K007232 chip:
-   even and odd register are mapped swapped */
+/*
+ * Read and write handlers for one K007232 chip:
+ * even and odd register are mapped swapped
+ */
 #define HOTCHASE_K007232_RW(_chip_) \
 READ8_HANDLER( hotchase_K007232_##_chip_##_r ) \
 { \
@@ -802,29 +755,25 @@ HOTCHASE_K007232_RW(1)
 HOTCHASE_K007232_RW(2)
 
 static ADDRESS_MAP_START( hotchase_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x07ff) AM_READ(MRA8_RAM)	// RAM
-	AM_RANGE(0x1000, 0x100d) AM_READ(hotchase_K007232_0_r)	// 3 x  K007232
+	AM_RANGE(0x0000, 0x07ff) AM_READ(MRA8_RAM)	/* RAM */
+	AM_RANGE(0x1000, 0x100d) AM_READ(hotchase_K007232_0_r)	/* 3 x  K007232 */
 	AM_RANGE(0x2000, 0x200d) AM_READ(hotchase_K007232_1_r)
 	AM_RANGE(0x3000, 0x300d) AM_READ(hotchase_K007232_2_r)
-	AM_RANGE(0x6000, 0x6000) AM_READ(soundlatch_r)	// From main CPU (Read on IRQ)
-	AM_RANGE(0x8000, 0xffff) AM_READ(MRA8_ROM)	// ROM
+	AM_RANGE(0x6000, 0x6000) AM_READ(soundlatch_r)	/* From main CPU (Read on IRQ) */
+	AM_RANGE(0x8000, 0xffff) AM_READ(MRA8_ROM)	/* ROM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( hotchase_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x07ff) AM_WRITE(MWA8_RAM)	// RAM
-	AM_RANGE(0x1000, 0x100d) AM_WRITE(hotchase_K007232_0_w)	// 3 x K007232
+	AM_RANGE(0x0000, 0x07ff) AM_WRITE(MWA8_RAM)	/* RAM */
+	AM_RANGE(0x1000, 0x100d) AM_WRITE(hotchase_K007232_0_w)	/* 3 x K007232 */
 	AM_RANGE(0x2000, 0x200d) AM_WRITE(hotchase_K007232_1_w)
 	AM_RANGE(0x3000, 0x300d) AM_WRITE(hotchase_K007232_2_w)
-	AM_RANGE(0x4000, 0x4007) AM_WRITE(hotchase_sound_control_w)	// Sound volume, banking, etc.
-	AM_RANGE(0x5000, 0x5000) AM_WRITE(MWA8_NOP)	// ? (written with 0 on IRQ, 1 on FIRQ)
-	AM_RANGE(0x7000, 0x7000) AM_WRITE(MWA8_NOP)	// Command acknowledge ?
-	AM_RANGE(0x8000, 0xffff) AM_WRITE(MWA8_ROM)	// ROM
+	AM_RANGE(0x4000, 0x4007) AM_WRITE(hotchase_sound_control_w)	/* Sound volume, banking, etc. */
+	AM_RANGE(0x5000, 0x5000) AM_WRITE(MWA8_NOP)	/* ? (written with 0 on IRQ, 1 on FIRQ) */
+	AM_RANGE(0x7000, 0x7000) AM_WRITE(MWA8_NOP)	/* Command acknowledge ? */
+	AM_RANGE(0x8000, 0xffff) AM_WRITE(MWA8_ROM)	/* ROM */
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-                        WEC Le Mans 24 Input Ports
-***************************************************************************/
 
 INPUT_PORTS_START( wecleman )
 	PORT_START	/* IN0 - Controls and Coins - $140011.b */
@@ -838,10 +787,10 @@ INPUT_PORTS_START( wecleman )
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_UNUSED )
 
 	PORT_START	/* IN1 - Motor? - $140013.b */
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_SERVICE2 )	// right sw
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SERVICE3 )	// left sw
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE4 )	// thermo
-	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_SPECIAL )	// from sound cpu ?
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_SERVICE2 )	/* right sw */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SERVICE3 )	/* left sw */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE4 )	/* thermo */
+	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* from sound cpu ? */
 	PORT_BIT( 0xf0, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	PORT_START	/* IN2 - DSW A (Coinage) - $140015.b */
@@ -883,17 +832,17 @@ INPUT_PORTS_START( wecleman )
 	PORT_DIPNAME( 0x01, 0x01, "Speed Unit" )
 	PORT_DIPSETTING(    0x01, "km/h" )
 	PORT_DIPSETTING(    0x00, "mph" )
-	PORT_DIPNAME( 0x02, 0x02, "Unknown B-1" )	// single
+	PORT_DIPNAME( 0x02, 0x02, "Unknown B-1" )	/* single */
 	PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x04, 0x04, "Unknown B-2" )
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x18, 0x18, DEF_STR( Difficulty ) )
-	PORT_DIPSETTING(    0x18, DEF_STR( Easy ) )		// 66 seconds at the start
-	PORT_DIPSETTING(    0x10, DEF_STR( Normal ) )	// 64
-	PORT_DIPSETTING(    0x08, DEF_STR( Hard ) )		// 62
-	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )	// 60
+	PORT_DIPSETTING(    0x18, DEF_STR( Easy ) )		/* 66 seconds at the start */
+	PORT_DIPSETTING(    0x10, DEF_STR( Normal ) )	/* 64 */
+	PORT_DIPSETTING(    0x08, DEF_STR( Hard ) )		/* 62 */
+	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )	/* 60 */
 	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -912,10 +861,6 @@ INPUT_PORTS_START( wecleman )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                            Hot Chase Input Ports
-***************************************************************************/
-
 INPUT_PORTS_START( hotchase )
 	PORT_START	/* IN0 - Controls and Coins - $140011.b */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )
@@ -928,17 +873,17 @@ INPUT_PORTS_START( hotchase )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START	/* IN1 - Motor? - $140013.b */
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_SERVICE2 )	// right sw
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SERVICE3 )	// left sw
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE4 )	// thermo
-	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_SPECIAL )	// from sound cpu ?
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_SERVICE2 )	/* right sw */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SERVICE3 )	/* left sw */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE4 )	/* thermo */
+	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* from sound cpu ? */
 	PORT_BIT( 0xf0, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	PORT_START	/* IN2 - DSW 2 (options) - $140015.b */
-	PORT_DIPNAME( 0x01, 0x01, "Unknown 2-0" )	// single
+	PORT_DIPNAME( 0x01, 0x01, "Unknown 2-0" )	/* single */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x02, 0x02, "Unknown 2-1" )	// single (wheel related)
+	PORT_DIPNAME( 0x02, 0x02, "Unknown 2-1" )	/* single (wheel related) */
 	PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x04, 0x04, "Unknown 2-2" )
@@ -949,14 +894,14 @@ INPUT_PORTS_START( hotchase )
 	PORT_DIPSETTING(    0x10, "4" )
 	PORT_DIPSETTING(    0x08, "8" )
 	PORT_DIPSETTING(    0x00, "c" )
-	PORT_DIPNAME( 0x20, 0x20, "Unknown 2-5" )	// single
+	PORT_DIPNAME( 0x20, 0x20, "Unknown 2-5" )	/* single */
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	/* wheel <-> brake ; accel -> start */
-	PORT_DIPNAME( 0x40, 0x40, "Unknown 2-6" )	// single (wheel<->brake)
+	PORT_DIPNAME( 0x40, 0x40, "Unknown 2-6" )	/* single (wheel<->brake) */
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x80, "Unknown 2-7" )	// single
+	PORT_DIPNAME( 0x80, 0x80, "Unknown 2-7" )	/* single */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
@@ -1003,10 +948,6 @@ INPUT_PORTS_START( hotchase )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                            WEC Le Mans 24 Graphics Layout
-***************************************************************************/
-
 static const gfx_layout wecleman_bg_layout =
 {
 	8,8,
@@ -1047,16 +988,12 @@ static const gfx_layout wecleman_road_layout =
 
 static const gfx_decode wecleman_gfxdecodeinfo[] =
 {
-	// REGION_GFX1 holds sprite, which are not decoded here
-	{ REGION_GFX2, 0, &wecleman_bg_layout,   0, 2048/8 },	// [0] bg + fg + txt
-	{ REGION_GFX3, 0, &wecleman_road_layout, 0, 2048/8 },	// [1] road
+	/* REGION_GFX1 holds sprite, which are not decoded here */
+	{ REGION_GFX2, 0, &wecleman_bg_layout,   0, 2048/8 },	/* [0] bg + fg + txt */
+	{ REGION_GFX3, 0, &wecleman_road_layout, 0, 2048/8 },	/* [1] road */
 	{ -1 }
 };
 
-
-/***************************************************************************
-                            Hot Chase Graphics Layout
-***************************************************************************/
 
 static const UINT32 hotchase_road_layout_xoffset[64] =
 {
@@ -1083,16 +1020,14 @@ static const gfx_layout hotchase_road_layout =
 
 static const gfx_decode hotchase_gfxdecodeinfo[] =
 {
-	// REGION_GFX1 holds sprite, which are not decoded here
-	// REGION_GFX2 and 3 are for the 051316
-	{ REGION_GFX4, 0, &hotchase_road_layout, 0x70*16, 16 },	// road
+	/*
+	 * REGION_GFX1 holds sprite, which are not decoded here
+	 * REGION_GFX2 and 3 are for the 051316
+	 */
+	{ REGION_GFX4, 0, &hotchase_road_layout, 0x70*16, 16 },	/* road */
 	{ -1 }
 };
 
-
-/***************************************************************************
-                        WEC Le Mans 24 Hardware Definitions
-***************************************************************************/
 
 static INTERRUPT_GEN( wecleman_interrupt )
 {
@@ -1158,10 +1093,6 @@ static MACHINE_DRIVER_START( wecleman )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-                        Hot Chase Hardware Definitions
-***************************************************************************/
-
 static INTERRUPT_GEN( hotchase_sound_timer )
 {
 	cpunum_set_input_line( 2, M6809_FIRQ_LINE, PULSE_LINE );
@@ -1217,10 +1148,6 @@ static MACHINE_DRIVER_START( hotchase )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-                        WEC Le Mans 24 ROM Definitions
-***************************************************************************/
-
 ROM_START( wecleman )
 
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )	/* Main CPU Code */
@@ -1255,7 +1182,7 @@ ROM_START( wecleman )
 	ROM_LOAD( "602a16.10c", 0x1e0000, 0x20000, CRC(b08770b3) SHA1(41871e9261d08fd372b7deb72d939973fb694b54) )
 
 	ROM_REGION( 0x18000, REGION_GFX2, ROMREGION_DISPOSE )
-	ROM_LOAD( "602a31.26g", 0x000000, 0x08000, CRC(01fa40dd) SHA1(2b8aa97f5116f39ae6a8e46f109853d70e370884) )	// layers
+	ROM_LOAD( "602a31.26g", 0x000000, 0x08000, CRC(01fa40dd) SHA1(2b8aa97f5116f39ae6a8e46f109853d70e370884) )	/* layers */
 	ROM_LOAD( "602a30.24g", 0x008000, 0x08000, CRC(be5c4138) SHA1(7aee2ee17ef3e37399a60d9b019cfa733acbf07b) )
 	ROM_LOAD( "602a29.23g", 0x010000, 0x08000, CRC(f1a8d33e) SHA1(ed6531f2fd4ad6835a879e9a5600387d8cad6d17) )
 
@@ -1274,7 +1201,7 @@ ROM_END
 
 void wecleman_unpack_sprites(void)
 {
-	const int region       = REGION_GFX1;	// sprites
+	const int region       = REGION_GFX1;	/* sprites */
 
 	const unsigned int len = memory_region_length(region);
 	unsigned char *src     = memory_region(region) + len / 2 - 1;
@@ -1307,7 +1234,9 @@ static void bitswap(UINT8 *src,size_t len,int _14,int _13,int _12,int _11,int _1
 	}
 }
 
-/* Unpack sprites data and do some patching */
+/**
+ * Unpack sprites data and do some patching
+ */
 DRIVER_INIT( wecleman )
 {
 	int i;
@@ -1315,17 +1244,19 @@ DRIVER_INIT( wecleman )
 
 	/* Decode GFX Roms - Compensate for the address lines scrambling */
 
-	/*  Sprites - decrypting the sprites nearly KILLED ME!
-        It's been the main cause of the delay of this driver ...
-        I hope you'll appreciate this effort!  */
+	/*
+	 * Sprites - decrypting the sprites nearly KILLED ME!
+	 * It's been the main cause of the delay of this driver ...
+	 * I hope you'll appreciate this effort!
+	 */
 
 	/* let's swap even and odd *pixels* of the sprites */
 	RAM = memory_region(REGION_GFX1);
 	for (i = 0; i < memory_region_length(REGION_GFX1); i ++)
 	{
-		/* TODO: could be wrong, colors have to be fixed.       */
+		/* TODO: could be wrong, colors have to be fixed. */
 		/* The only certain thing is that 87 must convert to f0 */
-		/* otherwise stray lines appear, made of pens 7 & 8     */
+		/* otherwise stray lines appear, made of pens 7 & 8 */
 		RAM[i] = BITSWAP8(RAM[i],7,0,1,2,3,4,5,6);
 	}
 
@@ -1346,10 +1277,6 @@ DRIVER_INIT( wecleman )
 	spr_color_offs = 0x40;
 }
 
-
-/***************************************************************************
-                            Hot Chase ROM Definitions
-***************************************************************************/
 
 ROM_START( hotchase )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )	/* Main Code */
@@ -1396,16 +1323,17 @@ ROM_START( hotchase )
 	ROM_LOAD( "763a12", 0x000000, 0x008000, CRC(05f1e553) SHA1(8aaeb7374bd93038c24e6470398936f22cabb0fe) )
 ROM_END
 
-/*      Important: you must leave extra space when listing sprite ROMs
-    in a ROM module definition.  This routine unpacks each sprite nibble
-    into a byte, doubling the memory consumption. */
-
+/**
+ * Important: you must leave extra space when listing sprite ROMs
+ * in a ROM module definition.  This routine unpacks each sprite nibble
+ * into a byte, doubling the memory consumption.
+ */
 void hotchase_sprite_decode( int num16_banks, int bank_size )
 {
 	unsigned char *base, *temp;
 	int i;
 
-	base = memory_region(REGION_GFX1);	// sprites
+	base = memory_region(REGION_GFX1);	/* sprites */
 	temp = malloc( bank_size );
 	if( !temp ) return;
 
@@ -1448,7 +1376,9 @@ void hotchase_sprite_decode( int num16_banks, int bank_size )
 	free( temp );
 }
 
-/* Unpack sprites data and do some patching */
+/**
+ * Unpack sprites data and do some patching
+ */
 DRIVER_INIT( hotchase )
 {
 
@@ -1460,7 +1390,7 @@ DRIVER_INIT( hotchase )
 	RAM = memory_region(REGION_GFX1);
 
 	/* Now we can unpack each nibble of the sprites into a pixel (one byte) */
-	hotchase_sprite_decode(3,0x80000*2);	// num banks, bank len
+	hotchase_sprite_decode(3,0x80000*2);	/* num banks, bank len */
 
 	/* Let's copy the second half of the fg layer gfx (charset) over the first */
 	RAM = memory_region(REGION_GFX3);
@@ -1469,10 +1399,6 @@ DRIVER_INIT( hotchase )
 	spr_color_offs = 0;
 }
 
-
-/***************************************************************************
-                                Game driver(s)
-***************************************************************************/
 
 GAME( 1986, wecleman, 0, wecleman, wecleman, wecleman, ROT0, "Konami", "WEC Le Mans 24", 0 )
 GAME( 1988, hotchase, 0, hotchase, hotchase, hotchase, ROT0, "Konami", "Hot Chase", 0 )

@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    state.h
-
-    Save state management functions.
-
-***************************************************************************/
+/*
+ * Save state management functions.
+ */
 
 #ifndef __STATE_H__
 #define __STATE_H__
@@ -14,10 +10,6 @@
 #include "mamecore.h"
 
 
-
-/***************************************************************************
-    MACROS
-***************************************************************************/
 
 #define IS_COMPATIBLE_TYPE(_valtype, _checktype)										\
 	(sizeof(_valtype) == sizeof(_checktype) && TYPES_COMPATIBLE(typeof(_valtype), _checktype))
@@ -64,10 +56,6 @@ do {																					\
 	state_save_register_bitmap("globals", 0, #_val, _val)
 
 
-
-/***************************************************************************
-    FUNCTION PROTOTYPES
-***************************************************************************/
 
 void state_init(void);
 

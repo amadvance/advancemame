@@ -1,33 +1,30 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino, Nicola Salmoria, Luca Elia
-/***************************************************************************
-
- Lasso and similar hardware
-
-    driver by Phil Stroffolino, Nicola Salmoria, Luca Elia
-
-
-    Every game has 1 256 x 256 tilemap (non scrollable) made of 8 x 8
-    tiles, and 16 x 16 sprites (some games use 32, some more).
-
-    The graphics for tiles and sprites are held inside the same ROMs,
-    but aren't shared between the two:
-
-    the first $100 tiles are for the tilemap, the following $100 are
-    for sprites. This constitutes the first graphics bank. There can
-    be several.
-
-    Lasso has an additional pixel layer (256 x 256 x 1) and a third
-    CPU devoted to drawing into it (the lasso!)
-
-    Wwjgtin has an additional $800 x $400 scrolling tilemap in ROM
-    and $100 more 16 x 16 x 4 tiles for it.
-
-    The colors are static ($40 colors, 2 PROMs) but the background
-    color can be changed at runtime. Wwjgtin can change the last
-    4 colors (= last palette) too.
-
-***************************************************************************/
+/*
+ * Lasso and similar hardware
+ *
+ *    driver by Phil Stroffolino, Nicola Salmoria, Luca Elia
+ *
+ *    Every game has 1 256 x 256 tilemap (non scrollable) made of 8 x 8
+ *    tiles, and 16 x 16 sprites (some games use 32, some more).
+ *
+ *    The graphics for tiles and sprites are held inside the same ROMs,
+ *    but aren't shared between the two:
+ *
+ *    the first $100 tiles are for the tilemap, the following $100 are
+ *    for sprites. This constitutes the first graphics bank. There can
+ *    be several.
+ *
+ *    Lasso has an additional pixel layer (256 x 256 x 1) and a third
+ *    CPU devoted to drawing into it (the lasso!)
+ *
+ *    Wwjgtin has an additional $800 x $400 scrolling tilemap in ROM
+ *    and $100 more 16 x 16 x 4 tiles for it.
+ *
+ *    The colors are static ($40 colors, 2 PROMs) but the background
+ *    color can be changed at runtime. Wwjgtin can change the last
+ *    4 colors (= last palette) too.
+ */
 
 #include "driver.h"
 #include "lasso.h"
@@ -45,14 +42,6 @@ static tilemap *bg_tilemap, *track_tilemap;
 static int gfxbank;
 static int wwjgtin_track_enable;
 
-
-/***************************************************************************
-
-
-                            Colors (BBGGGRRR)
-
-
-***************************************************************************/
 
 static void lasso_set_color(int i, int data)
 {
@@ -87,7 +76,9 @@ PALETTE_INIT( lasso )
 	}
 }
 
-/* 16 color tiles with a 4 color step for the palettes */
+/**
+ * 16 color tiles with a 4 color step for the palettes
+ */
 PALETTE_INIT( wwjgtin )
 {
 	int color, pen;
@@ -99,12 +90,6 @@ PALETTE_INIT( wwjgtin )
 			colortable[color * 16 + pen + 4*16] = (color * 4 + pen) % 0x40;
 }
 
-
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
 
 static void lasso_get_bg_tile_info(int tile_index)
 {
@@ -138,12 +123,6 @@ static void pinbo_get_bg_tile_info(int tile_index)
 }
 
 
-/*************************************
- *
- *  Video system start
- *
- *************************************/
-
 VIDEO_START( lasso )
 {
 	bg_tilemap = tilemap_create(lasso_get_bg_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8,8, 32,32);
@@ -176,12 +155,6 @@ VIDEO_START( pinbo )
 	return 0;
 }
 
-
-/*************************************
- *
- *  Memory handlers
- *
- *************************************/
 
 WRITE8_HANDLER( lasso_videoram_w )
 {
@@ -249,7 +222,9 @@ WRITE8_HANDLER( pinbo_video_control_w )
 }
 
 
-/* The bg_tilemap color can be changed */
+/**
+ * The bg_tilemap color can be changed
+ */
 WRITE8_HANDLER( lasso_backcolor_w )
 {
 	int i;
@@ -258,18 +233,14 @@ WRITE8_HANDLER( lasso_backcolor_w )
 }
 
 
-/* The last 4 color (= last palette) entries can be changed */
+/**
+ * The last 4 color (= last palette) entries can be changed
+ */
 WRITE8_HANDLER( wwjgtin_lastcolor_w )
 {
 	lasso_set_color(0x3f - offset,data);
 }
 
-
-/*************************************
- *
- *  Video update
- *
- *************************************/
 
 static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, int reverse )
 {
@@ -402,8 +373,8 @@ VIDEO_UPDATE( wwjgtin )
 	if (wwjgtin_track_enable)
 		tilemap_draw(bitmap, cliprect, track_tilemap, 0, 0);
 	else
-		fillbitmap(bitmap, Machine->pens[0x40], cliprect);	// black
+		fillbitmap(bitmap, Machine->pens[0x40], cliprect);	/* black */
 
-	draw_sprites(bitmap, cliprect, 1);	// reverse order
+	draw_sprites(bitmap, cliprect, 1);	/* reverse order */
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 }

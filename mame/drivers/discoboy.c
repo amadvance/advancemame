@@ -1,10 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
 /*
-  Disco Boy, Soft Art Co. 1993 NO-1021.
-  Two Z80 CPUs, YM3812, MSM5205, 10 MHz and 12 MHz oscillators.
-  Video hardware is derived from Mitchell and Yun Sung designs.
-*/
+ * Disco Boy, Soft Art Co. 1993 NO-1021.
+ * Two Z80 CPUs, YM3812, MSM5205, 10 MHz and 12 MHz oscillators.
+ * Video hardware is derived from Mitchell and Yun Sung designs.
+ */
 
 #include "driver.h"
 #include "sound/3812intf.h"

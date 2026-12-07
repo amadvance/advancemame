@@ -1,10 +1,10 @@
 // license:GPL-2.0+
 // copyright-holders:Raphael Nabet
 /*
-	key translation table for both US and UK terminals
-
-	The only difference is that the US # character is a Pound character in UK.
-*/
+ * key translation table for both US and UK terminals
+ *
+ * The only difference is that the US # character is a Pound character in UK.
+ */
 static unsigned char US_key_translate[4][91] =
 {
 	{	/* lower case */
@@ -450,9 +450,7 @@ static unsigned char US_key_translate[4][91] =
 };
 
 
-/*
-	key translation table for French terminals
-*/
+/* key translation table for French terminals */
 static unsigned char French_key_translate[4][91] =
 {
 	{	/* lower case */
@@ -898,9 +896,7 @@ static unsigned char French_key_translate[4][91] =
 };
 
 
-/*
-	key translation table for German terminals
-*/
+/* key translation table for German terminals */
 static unsigned char German_key_translate[4][91] =
 {
 	{	/* lower case */
@@ -1346,9 +1342,7 @@ static unsigned char German_key_translate[4][91] =
 };
 
 
-/*
-	key translation table for Swedish/Finnish terminals
-*/
+/* key translation table for Swedish/Finnish terminals */
 static unsigned char Swedish_key_translate[4][91] =
 {
 	{	/* lower case */
@@ -1794,9 +1788,7 @@ static unsigned char Swedish_key_translate[4][91] =
 };
 
 
-/*
-	key translation table for Norwegian/Danish terminals
-*/
+/* key translation table for Norwegian/Danish terminals */
 static unsigned char Norwegian_key_translate[4][91] =
 {
 	{	/* lower case */
@@ -2242,9 +2234,7 @@ static unsigned char Norwegian_key_translate[4][91] =
 };
 
 
-/*
-	key translation table for Japanese katakana terminals
-*/
+/* key translation table for Japanese katakana terminals */
 static unsigned char Japanese_key_translate[6][91] =
 {
 	{	/* lower case */
@@ -2912,9 +2902,7 @@ static unsigned char Japanese_key_translate[6][91] =
 
 
 
-/*
-	key translation table for French word-processing terminals
-*/
+/* key translation table for French word-processing terminals */
 static unsigned char FrenchWP_key_translate[4][91] =
 {
 	{	/* lower case */

@@ -1,17 +1,20 @@
 // license:BSD-3-Clause
 // copyright-holders:Carl,Olivier Galibert
-/* Intel 8271 Floppy Disc Controller */
+/*
+ * Intel 8271 Floppy Disc Controller
+ */
 /* used in BBC Micro B,Acorn Atom */
 /* Jun 2000. Kev Thacker */
 
-/* TODO:
-
-	- Scan commands
-	- Check the commands work properly using a BBC disc copier program 
-    - check if 0 is specified as number of sectors, how many sectors
-    is actually transfered
-	- deleted data functions (error if data finds deleted data?)
-*/
+/*
+ * TODO:
+ *
+ *  - Scan commands
+ *  - Check the commands work properly using a BBC disc copier program
+ *  - check if 0 is specified as number of sectors, how many sectors
+ *  is actually transfered
+ *  - deleted data functions (error if data finds deleted data?)
+ */
 
 #include "includes/i8271.h"
 #include "devices/flopdrv.h"
@@ -37,8 +40,10 @@ static void	i8271_timed_command_complete_callback(int code);
 
 static char temp_buffer[16384];
 
-// uncomment to give verbose debug information
-//#define VERBOSE
+/*
+ *  uncomment to give verbose debug information
+ * #define VERBOSE
+ */
 
 static I8271 i8271;
 
@@ -141,7 +146,9 @@ static void	i8271_data_timer_callback(int code)
 	timer_reset(i8271.data_timer, TIME_NEVER); 
 }
 
-/* setup a timed data request - data request will be triggered in a few usecs time */
+/**
+ * Setup a timed data request - data request will be triggered in a few usecs time
+ */
 static void i8271_timed_data_request(void)
 {
 	int usecs;
@@ -163,14 +170,16 @@ static void	i8271_timed_command_complete_callback(int code)
 	timer_reset(i8271.command_complete_timer, TIME_NEVER); 
 }
 
-/* setup a irq to occur 128us later - in reality this would be much later, because the int would
-come after reading the two CRC bytes at least! This function is used when a irq is required at
-command completion. Required for read data and write data, where last byte could be missed! */
+/**
+ * Setup a irq to occur 128us later - in reality this would be much later, because the int would
+ * come after reading the two CRC bytes at least! This function is used when a irq is required at
+ * command completion. Required for read data and write data, where last byte could be missed!
+ */
 static void i8271_timed_command_complete(void)
 {
 	int usecs;
 
-	/* 64 for single density - 2 crc bytes later*/
+	/* 64 for single density - 2 crc bytes later */
 	usecs = 64*2;
 
 	/* set timers */
@@ -180,7 +189,7 @@ static void i8271_timed_command_complete(void)
 
 void i8271_reset()
 {
-	i8271.StatusRegister = 0;	//I8271_STATUS_INT_REQUEST | I8271_STATUS_NON_DMA_REQUEST;
+	i8271.StatusRegister = 0;	/* I8271_STATUS_INT_REQUEST | I8271_STATUS_NON_DMA_REQUEST; */
 	i8271.Mode = 0x0c0; /* bits 0, 1 are initialized to zero */
 	i8271.ParameterCountWritten = 0;
 	i8271.ParameterCount = 0;
@@ -281,8 +290,10 @@ static void i8271_update_state(void)
 		/* fdc reading data and passing it to cpu which must read it */
 		case I8271_STATE_EXECUTION_READ:
 		{
-	//		/* if data request has been cleared, i.e. caused by a read of the register */
-	//		if ((i8271.flags & I8271_FLAGS_DATA_REQUEST)==0)
+	/*
+	 * if data request has been cleared, i.e. caused by a read of the register
+	 *        if ((i8271.flags & I8271_FLAGS_DATA_REQUEST)==0)
+	 */
 			{
 				/* setup data with byte */
 				i8271.data = i8271.pExecutionPhaseData[i8271.ExecutionPhaseCount];
@@ -363,7 +374,9 @@ static void i8271_initialise_execution_phase_write(int transfer_size)
 	i8271.state = I8271_STATE_EXECUTION_WRITE;
 }
 
-/* for data transfers */
+/**
+ * For data transfers
+ */
 static void i8271_data_request(void)
 {
 	i8271.flags |= I8271_FLAGS_DATA_REQUEST;
@@ -405,7 +418,9 @@ static void i8271_command_complete(int result, int int_rq)
 }
 
 
-/* for data transfers */
+/**
+ * For data transfers
+ */
 static void i8271_clear_data_request(void)
 {
 	i8271.flags &= ~I8271_FLAGS_DATA_REQUEST;
@@ -553,9 +568,9 @@ static void i8271_do_write(void)
 static int i8271_find_sector(void)
 {
 	mess_image *img = current_image();
-//	int track_count_attempt;
+/* int track_count_attempt; */
 
-//	track_count_attempt
+/* track_count_attempt */
 	/* find sector within one revolution of the disc - 2 index pulses */
 
 	/* number of times we have seen index hole */
@@ -569,8 +584,10 @@ static int i8271_find_sector(void)
 		/* get next id from disc */
 		if (floppy_drive_get_next_id(img, i8271.side,&id))
 		{
-			/* tested on Amstrad CPC - All bytes must match, otherwise
-			a NO DATA error is reported */
+			/*
+			 * tested on Amstrad CPC - All bytes must match, otherwise
+			 * a NO DATA error is reported
+			 */
 			if (id.R == i8271.ID_R)
 			{
 				/* TODO: Is this correct? What about bad tracks? */
@@ -713,8 +730,10 @@ static void i8271_command_execute(void)
 
 					i8271_get_drive();
 
-					/* assumption: select bits reflect the select bits from the previous
-					command. i.e. read drive status */
+					/*
+					 * assumption: select bits reflect the select bits from the previous
+					 * command. i.e. read drive status
+					 */
 					data = (i8271.drive_control_output & ~0x0c0)
 						| (i8271.CommandRegister & 0x0c0);
 
@@ -859,8 +878,10 @@ static void i8271_command_execute(void)
 
 				case I8271_SPECIAL_REGISTER_DRIVE_CONTROL_OUTPUT_PORT:
 				{
-//					/* get drive selected */
-//					i8271.drive = (i8271.CommandParameters[1]>>6) & 0x03;
+/*
+ * get drive selected
+ *                    i8271.drive = (i8271.CommandParameters[1]>>6) & 0x03;
+ */
 
 					FDC_LOG_COMMAND("Write Drive Control Output port\n");
 
@@ -899,8 +920,10 @@ static void i8271_command_execute(void)
 					/* on bbc dfs 09 this is the side select output */
 					i8271.side = (i8271.CommandParameters[1]>>5) & 0x01;
 
-					/* load head - on mini-sized drives this turns on the disc motor,
-					on standard-sized drives this loads the head and turns the motor on */
+					/*
+					 * load head - on mini-sized drives this turns on the disc motor,
+					 * on standard-sized drives this loads the head and turns the motor on
+					 */
 					floppy_drive_set_motor_state(img, i8271.CommandParameters[1] & 0x08);
 					floppy_drive_set_ready_state(img, 1, 1);
 
@@ -1416,7 +1439,9 @@ WRITE8_HANDLER(i8271_w)
 	return i8271_data_r(offset);
 }
 
-/* to be completed! */
+/**
+ * To be completed!
+ */
 WRITE8_HANDLER(i8271_dack_w)
 {
 	i8271_data_w(offset, data);

@@ -1,10 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Michael Zapf
 /*
-	TMS9902 Asynchronous Communication Controller
-
-	Raphael Nabet, 2003
-*/
+ * TMS9902 Asynchronous Communication Controller
+ *
+ * Raphael Nabet, 2003
+ */
 
 #include <math.h>
 #include "driver.h"
@@ -14,26 +14,27 @@
 #define MAX_9902 2
 
 /*
-	TMS9902 emulation.
-
-Overview:
-	TMS9902 is an asynchronous serial controller for use with the TI990 and
-	TMS9900 family.  It provides serial I/O, three extra I/O pins (namely RTS,
-	DSR and CTS), and a timer.  It communicates with the CPU through the CRU
-	I/O bus, and one interrupt pin.
-
-Pins:
-	(...)
-
-*/
+ *     TMS9902 emulation.
+ *
+ * Overview:
+ *     TMS9902 is an asynchronous serial controller for use with the TI990 and
+ *     TMS9900 family.  It provides serial I/O, three extra I/O pins (namely RTS,
+ *     DSR and CTS), and a timer.  It communicates with the CPU through the CRU
+ *     I/O bus, and one interrupt pin.
+ *
+ * Pins:
+ *     (...)
+ */
 
 typedef struct tms9902_t
 {
 	/* driver-specific configuration */
 	/* tms9902 clock rate (PHI* pin, normally connected to TMS9900 Phi3*) */
-	/* Official range is 2MHz-3.3MHz.  Some tms9902s were sold as "MP9214", and
-	were tested for speeds up to 4MHz, provided the clk4m control bit is set.
-	(warning: 3MHz on a tms9900 is equivalent to 12MHz on a tms9995 or tms99000) */
+	/*
+	 * Official range is 2MHz-3.3MHz.  Some tms9902s were sold as "MP9214", and
+	 * were tested for speeds up to 4MHz, provided the clk4m control bit is set.
+	 * (warning: 3MHz on a tms9900 is equivalent to 12MHz on a tms9995 or tms99000)
+	 */
 	double clock_rate;
 
 	void (*int_callback)(int which, int INT);	/* called when interrupt pin state changes */
@@ -109,9 +110,7 @@ enum
 static tms9902_t tms9902[MAX_9902];
 
 
-/*
-	prototypes
-*/
+/* prototypes */
 
 static void reset(int which);
 static void field_interrupts(int which);
@@ -121,14 +120,12 @@ static void set_brk(int which, int state);
 static void initiate_transmit(int which);
 
 
-/*
-	utilities
-*/
+/* utilities */
 
 
-/*
-	initialize the tms9902 core
-*/
+/**
+ * Initialize the tms9902 core
+ */
 void tms9902_init(int which, const tms9902reset_param *param)
 {
 	tms9902[which].clock_rate = param->clock_rate;
@@ -155,7 +152,7 @@ void tms9902_cleanup(int which)
 
 static void reset(int which)
 {
-	/*  disable all interrupts */
+	/* disable all interrupts */
 	tms9902[which].DSCENB = 0;
 	tms9902[which].TIMENB = 0;
 	tms9902[which].XBIENB = 0;
@@ -183,9 +180,9 @@ static void reset(int which)
 	field_interrupts(which);
 }
 
-/*
-	should be called after any change to int_state or enabled_ints.
-*/
+/**
+ * Should be called after any change to int_state or enabled_ints.
+ */
 static void field_interrupts(int which)
 {
 	int new_int = (tms9902[which].DSCH && tms9902[which].DSCENB)
@@ -203,12 +200,12 @@ static void field_interrupts(int which)
 }
 
 
-/*
-	function which should be called by the driver when the state of CTS changes
-
-	state == 0: CTS* is inactive (high)
-	state != 0: CTS* is active (low)
-*/
+/**
+ * Function which should be called by the driver when the state of CTS changes
+ *
+ * state == 0: CTS* is inactive (high)
+ * state != 0: CTS* is active (low)
+ */
 void tms9902_set_cts(int which, int state)
 {
 	state = state != 0;
@@ -230,12 +227,12 @@ void tms9902_set_cts(int which, int state)
 }
 
 
-/*
-	function which should be called by the driver when the state of DSR changes
-
-	state == 0: DSR* is inactive (high)
-	state != 0: DSR* is active (low)
-*/
+/**
+ * Function which should be called by the driver when the state of DSR changes
+ *
+ * state == 0: DSR* is inactive (high)
+ * state != 0: DSR* is active (low)
+ */
 void tms9902_set_dsr(int which, int state)
 {
 	state = state != 0;
@@ -263,10 +260,10 @@ void tms9902_push_data(int which, int data)
 }
 
 
-/*
-	This call-back is called by the MESS timer system when the decrementer
-	reaches 0.
-*/
+/**
+ * This call-back is called by the MESS timer system when the decrementer
+ * reaches 0.
+ */
 static void decrementer_callback(int which)
 {
 	if (tms9902[which].TIMELP)
@@ -275,9 +272,9 @@ static void decrementer_callback(int which)
 		tms9902[which].TIMELP = 1;
 }
 
-/*
-	load the content of clockinvl into the decrementer
-*/
+/**
+ * Load the content of clockinvl into the decrementer
+ */
 static void reload_interval_timer(int which)
 {
 	if (tms9902[which].TMR)
@@ -348,23 +345,21 @@ static void initiate_transmit(int which)
 
 
 
-/*----------------------------------------------------------------
-	TMS9902 CRU interface.
-----------------------------------------------------------------*/
+/* TMS9902 CRU interface. */
 
-/*
-	Read a 8 bit chunk from tms9902.
-
-	signification:
-	bit 0-7: RBR0-7 Receive Buffer register
-	bit 8: not used (always 0)
-	bit 9: RCVERR Receive Error (RFER | ROVER | RPER)
-	bit 10: RPER Receive Parity Error
-	bit 11: ROVER Receive Overrun Error
-	bit 12: RFER Receive Framing Error
-	bit 13-15: not emulated, normally used for diagnostics
-	bit 16: RBINT (RBRL&RIENB)
-*/
+/**
+ * Read a 8 bit chunk from tms9902.
+ *
+ * signification:
+ * bit 0-7: RBR0-7 Receive Buffer register
+ * bit 8: not used (always 0)
+ * bit 9: RCVERR Receive Error (RFER | ROVER | RPER)
+ * bit 10: RPER Receive Parity Error
+ * bit 11: ROVER Receive Overrun Error
+ * bit 12: RFER Receive Framing Error
+ * bit 13-15: not emulated, normally used for diagnostics
+ * bit 16: RBINT (RBRL&RIENB)
+ */
 int tms9902_cru_r(int which, int offset)
 {
 	int answer = 0;
@@ -407,12 +402,12 @@ int tms9902_cru_r(int which, int offset)
 	return answer;
 }
 
-/*
-	Write 1 bit to tms9902.
-
-	signification:
-	...
-*/
+/**
+ * Write 1 bit to tms9902.
+ *
+ * signification:
+ * ...
+ */
 void tms9902_cru_w(int which, int offset, int data)
 {
 	data &= 1;	/* clear extra bits */

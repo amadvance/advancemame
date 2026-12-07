@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Carlos A. Lozano
-/***************************************************************************
-
-    Video Hardware for Blood Brothers
-
-***************************************************************************/
+/*
+ * Video Hardware for Blood Brothers
+ */
 
 #include "driver.h"
 
@@ -14,12 +12,6 @@ UINT16 *bloodbro_scroll;
 
 static tilemap *bg_tilemap,*fg_tilemap,*tx_tilemap;
 
-
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
 
 static void get_bg_tile_info(int tile_index)
 {
@@ -53,12 +45,9 @@ static void get_tx_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( bloodbro )
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info,tilemap_scan_rows,TILEMAP_OPAQUE,     16,16,32,16);
@@ -75,12 +64,6 @@ VIDEO_START( bloodbro )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE16_HANDLER( bloodbro_bgvideoram_w )
 {
@@ -108,54 +91,49 @@ WRITE16_HANDLER( bloodbro_txvideoram_w )
 
 
 
-/***************************************************************************
+/*
+ * Display refresh
+ *
+ *   Blood Bros / Skysmash Spriteram
+ *
+ *   Slightly more sophisticated successor to the Toki sprite chip.
+ *
+ *   It has "big sprites" created by setting width or height >0. Tile
+ *   numbers are read consecutively.
+ *
+ *     +0   x....... ........  sprite disabled if set
+ *   +0   .x...... ........  Flip y (no evidence for this!!)
+ *   +0   ..x..... ........  Flip x
+ *   +0   ....x... ........  Priority (1=high)
+ *   +0   ......xx x.......  Width: do this many tiles horizontally
+ *   +0   ........ .xxx....  Height: do this many tiles vertically
+ *   +0   ........ ....xxxx  Color bank
+ *
+ *   +1   ...xxxxx xxxxxxxx  Tile number
+ *   +2   .......x xxxxxxxx  X coordinate
+ *   +3   .......x xxxxxxxx  Y coordinate
+ *
+ *   Weststry Bootleg Spriteram
+ *
+ *   Lacks the "big sprite" feature of the original. Needs some
+ *   tile number remapping for some reason.
+ *
+ *   +0   .......x xxxxxxxx  Sprite Y coordinate
+ *   +1   ...xxxxx xxxxxxxx  Sprite tile number
+ *   +2   xxxx.... ........  Sprite color bank
+ *   +2   ......x. ........  Sprite flip x
+ *   +2   ........ x.......  Priority ??
+ *   +3   .......x xxxxxxxx  Sprite X coordinate
+ */
 
-  Display refresh
-
-
-    Blood Bros / Skysmash Spriteram
-    -------------------------------
-
-    Slightly more sophisticated successor to the Toki sprite chip.
-
-    It has "big sprites" created by setting width or height >0. Tile
-    numbers are read consecutively.
-
-      +0   x....... ........  sprite disabled if set
-    +0   .x...... ........  Flip y (no evidence for this!!)
-    +0   ..x..... ........  Flip x
-    +0   ....x... ........  Priority (1=high)
-    +0   ......xx x.......  Width: do this many tiles horizontally
-    +0   ........ .xxx....  Height: do this many tiles vertically
-    +0   ........ ....xxxx  Color bank
-
-    +1   ...xxxxx xxxxxxxx  Tile number
-    +2   .......x xxxxxxxx  X coordinate
-    +3   .......x xxxxxxxx  Y coordinate
-
-
-    Weststry Bootleg Spriteram
-    --------------------------
-
-    Lacks the "big sprite" feature of the original. Needs some
-    tile number remapping for some reason.
-
-    +0   .......x xxxxxxxx  Sprite Y coordinate
-    +1   ...xxxxx xxxxxxxx  Sprite tile number
-    +2   xxxx.... ........  Sprite color bank
-    +2   ......x. ........  Sprite flip x
-    +2   ........ x.......  Priority ??
-    +3   .......x xxxxxxxx  Sprite X coordinate
-
-***************************************************************************/
-
-/* SPRITE INFO (8 bytes)
-
-   D-F?P?SS SSSSCCCC
-   ---TTTTT TTTTTTTT
-   -------X XXXXXXXX
-   -------- YYYYYYYY */
-
+/**
+ * SPRITE INFO (8 bytes)
+ *
+ * D-F?P?SS SSSSCCCC
+ * ---TTTTT TTTTTTTT
+ * -------X XXXXXXXX
+ * -------- YYYYYYYY
+ */
 static void bloodbro_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	int offs;
@@ -195,14 +173,14 @@ static void bloodbro_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprec
 	}
 }
 
-/* SPRITE INFO (8 bytes)
-
-   D------- YYYYYYYY
-   ---TTTTT TTTTTTTT
-   CCCC--F? -?--????  Priority??
-   -------X XXXXXXXX
-*/
-
+/**
+ * SPRITE INFO (8 bytes)
+ *
+ * D------- YYYYYYYY
+ * ---TTTTT TTTTTTTT
+ * CCCC--F? -?--????  Priority??
+ * -------X XXXXXXXX
+ */
 static void weststry_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	int offs;

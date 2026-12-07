@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Fabio Priuli
-/***************************************************************************
-
-    hiscore.c
-
-    Manages the hiscore system.
-
-***************************************************************************/
+/*
+ * Manages the hiscore system.
+ */
 
 #include "driver.h"
 #include "hiscore.h"
@@ -57,8 +53,6 @@ static int is_highscore_enabled(void)
 
 
 
-/*****************************************************************************/
-
 static void copy_to_memory (int cpu, int addr, const UINT8 *source, int num_bytes)
 {
 	int i;
@@ -77,16 +71,14 @@ static void copy_from_memory (int cpu, int addr, UINT8 *dest, int num_bytes)
 	}
 }
 
-/*****************************************************************************/
-
-/*  hexstr2num extracts and returns the value of a hexadecimal field from the
-    character buffer pointed to by pString.
-
-    When hexstr2num returns, *pString points to the character following
-    the first non-hexadecimal digit, or NULL if an end-of-string marker
-    (0x00) is encountered.
-
-*/
+/**
+ * hexstr2num extracts and returns the value of a hexadecimal field from the
+ * character buffer pointed to by pString.
+ *
+ * When hexstr2num returns, *pString points to the character following
+ * the first non-hexadecimal digit, or NULL if an end-of-string marker
+ * (0x00) is encountered.
+ */
 static UINT32 hexstr2num (const char **pString)
 {
 	const char *string = *pString;
@@ -124,11 +116,12 @@ static UINT32 hexstr2num (const char **pString)
 	return result;
 }
 
-/*  given a line in the hiscore.dat file, determine if it encodes a
-    memory range (or a game name).
-    For now we assume that CPU number is always a decimal digit, and
-    that no game name starts with a decimal digit.
-*/
+/**
+ * Given a line in the hiscore.dat file, determine if it encodes a
+ * memory range (or a game name).
+ * For now we assume that CPU number is always a decimal digit, and
+ * that no game name starts with a decimal digit.
+ */
 static int is_mem_range (const char *pBuf)
 {
 	char c;
@@ -145,7 +138,9 @@ static int is_mem_range (const char *pBuf)
 			(c>='A' && c<='F');
 }
 
-/*  matching_game_name is used to skip over lines until we find <gamename>: */
+/**
+ * matching_game_name is used to skip over lines until we find <gamename>:
+ */
 static int matching_game_name (const char *pBuf, const char *name)
 {
 	while (*name)
@@ -155,9 +150,9 @@ static int matching_game_name (const char *pBuf, const char *name)
 	return (*pBuf == ':');
 }
 
-/*****************************************************************************/
-
-/* safe_to_load checks the start and end values of each memory range */
+/**
+ * safe_to_load checks the start and end values of each memory range
+ */
 static int safe_to_load (void)
 {
 	memory_range *mem_range = state.mem_range;
@@ -178,7 +173,9 @@ static int safe_to_load (void)
 	return 1;
 }
 
-/* hiscore_free disposes of the mem_range linked list */
+/**
+ * hiscore_free disposes of the mem_range linked list
+ */
 static void hiscore_free (void)
 {
 	memory_range *mem_range = state.mem_range;
@@ -207,10 +204,11 @@ static void hiscore_load (void)
 				UINT8 *data = malloc (mem_range->num_bytes);
 				if (data)
 				{
-					/*  this buffer will almost certainly be small
-                        enough to be dynamically allocated, but let's
-                        avoid memory trashing just in case
-                    */
+					/*
+					 * this buffer will almost certainly be small
+					 * enough to be dynamically allocated, but let's
+					 * avoid memory trashing just in case
+					 */
 					mame_fread (f, data, mem_range->num_bytes);
 					copy_to_memory (mem_range->cpu, mem_range->addr, data, mem_range->num_bytes);
 					free (data);
@@ -237,10 +235,11 @@ static void hiscore_save (void)
 				UINT8 *data = malloc (mem_range->num_bytes);
 				if (data)
 				{
-					/*  this buffer will almost certainly be small
-                        enough to be dynamically allocated, but let's
-                        avoid memory trashing just in case
-                    */
+					/*
+					 * this buffer will almost certainly be small
+					 * enough to be dynamically allocated, but let's
+					 * avoid memory trashing just in case
+					 */
 					copy_from_memory (mem_range->cpu, mem_range->addr, data, mem_range->num_bytes);
 					mame_fwrite(f, data, mem_range->num_bytes);
 					free (data);
@@ -253,7 +252,9 @@ static void hiscore_save (void)
 }
 
 
-/* call hiscore_update periodically (i.e. once per frame) */
+/**
+ * Call hiscore_update periodically (i.e. once per frame)
+ */
 static void hiscore_periodic (int param)
 {
 	if (state.mem_range)
@@ -270,7 +271,9 @@ static void hiscore_periodic (int param)
 }
 
 
-/* call hiscore_close when done playing game */
+/**
+ * Call hiscore_close when done playing game
+ */
 void hiscore_close (void)
 {
 	if (state.hiscores_have_been_loaded) hiscore_save();
@@ -278,10 +281,9 @@ void hiscore_close (void)
 }
 
 
-/*****************************************************************************/
-/* public API */
-
-/* call hiscore_open once after loading a game */
+/**
+ * Call hiscore_open once after loading a game
+ */
 void hiscore_init (const char *name)
 {
 	memory_range *mem_range = state.mem_range;

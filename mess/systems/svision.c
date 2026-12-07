@@ -1,10 +1,10 @@
 // license:GPL-2.0+
 // copyright-holders:Peter Trauner
-/******************************************************************************
- watara supervision handheld
-
- PeT mess@utanet.at in december 2000
-******************************************************************************/
+/*
+ * watara supervision handheld
+ *
+ * PeT mess@utanet.at in december 2000
+ */
 
 #include <assert.h>
 #include "driver.h"
@@ -16,131 +16,125 @@
 #include "devices/cartslot.h"
 
 /*
-supervision
-watara
-
-cartridge code is m65c02 or something more (65ce02?)
-
-
-
-4 mhz quartz
-
-right dil28 ram? 8kb?
-left dil28 ???
-
-integrated speaker
-stereo phone jack
-40 pin connector for cartridges
-com port (9 pol dsub) pc at rs232?
-looked at
-5 4 3 2 1
- 9 8 7 6
-2 black -->vlsi
-3 brown -->vlsi
-4 yellow -->vlsi
-5 red vlsi
-7 violett
-9 white
-
-port for 6V power supply
-
-on/off switch
-volume control analog
-contrast control analog
-
-
-
-
-cartridge connector (look at the cartridge)
- /oe or /ce	1  40 +5v (picture side)
-		a0  2  39 nc
-		a1  3  38 nc
-		a2  4  37 nc
-		a3  5  36 nc
-		a4  6  35 nc in crystball
-		a5  7  34 d0
-		a6  8  33 d1
-		a7  9  32 d2
-		a8  10 31 d3
-		a9  11 30 d4
-		a10 12 29 d5
-		a11 13 28 d6
-		a12 14 27 d7
-        a13 15 26 nc
-        a14 16 25 nc
-        a15 17 24 nc
-        a16?18 23 nc
-        a17?19 22 gnd connected with 21 in crystalball
-        a18?20 21 (shorter pin in crystalball)
-
-adapter for dumping as 27c4001
-
-cryst ball:
-a16,a17,a18 not connected
-
-delta hero:
-a16,a17,a18 not connected
-
-
-ordering of pins in the cartridge!
-21,22 connected
-idea: it is a 27512, and pin are in this ordering
-
-+5V 40
-a15 17
-a12 14
-a7   9
-a6   8
-a5   7
-a4   6
-a3   5
-a2   4
-a1   3
-a0   2
-d0  34
-d1  33
-d2  32
-gnd 21!
-d3  31
-d4  30
-d5  29
-d6  28
-d7  27
-ce  21 (gnd)
-a10 12
-oe  1
-a11 13
-a9  11
-a8  10
-a13 15
-a14 16
-*/
+ * supervision
+ * watara
+ *
+ * cartridge code is m65c02 or something more (65ce02?)
+ *
+ * 4 mhz quartz
+ *
+ * right dil28 ram? 8kb?
+ * left dil28 ???
+ *
+ * integrated speaker
+ * stereo phone jack
+ * 40 pin connector for cartridges
+ * com port (9 pol dsub) pc at rs232?
+ * looked at
+ * 5 4 3 2 1
+ *  9 8 7 6
+ * 2 black -->vlsi
+ * 3 brown -->vlsi
+ * 4 yellow -->vlsi
+ * 5 red vlsi
+ * 7 violett
+ * 9 white
+ *
+ * port for 6V power supply
+ *
+ * on/off switch
+ * volume control analog
+ * contrast control analog
+ *
+ * cartridge connector (look at the cartridge)
+ *  /oe or /ce 1  40 +5v (picture side)
+ *         a0  2  39 nc
+ *         a1  3  38 nc
+ *         a2  4  37 nc
+ *         a3  5  36 nc
+ *         a4  6  35 nc in crystball
+ *         a5  7  34 d0
+ *         a6  8  33 d1
+ *         a7  9  32 d2
+ *         a8  10 31 d3
+ *         a9  11 30 d4
+ *         a10 12 29 d5
+ *         a11 13 28 d6
+ *         a12 14 27 d7
+ *         a13 15 26 nc
+ *         a14 16 25 nc
+ *         a15 17 24 nc
+ *         a16?18 23 nc
+ *         a17?19 22 gnd connected with 21 in crystalball
+ *         a18?20 21 (shorter pin in crystalball)
+ *
+ * adapter for dumping as 27c4001
+ *
+ * cryst ball:
+ * a16,a17,a18 not connected
+ *
+ * delta hero:
+ * a16,a17,a18 not connected
+ *
+ * ordering of pins in the cartridge!
+ * 21,22 connected
+ * idea: it is a 27512, and pin are in this ordering
+ *
+ * +5V 40
+ * a15 17
+ * a12 14
+ * a7   9
+ * a6   8
+ * a5   7
+ * a4   6
+ * a3   5
+ * a2   4
+ * a1   3
+ * a0   2
+ * d0  34
+ * d1  33
+ * d2  32
+ * gnd 21!
+ * d3  31
+ * d4  30
+ * d5  29
+ * d6  28
+ * d7  27
+ * ce  21 (gnd)
+ * a10 12
+ * oe  1
+ * a11 13
+ * a9  11
+ * a8  10
+ * a13 15
+ * a14 16
+ */
 
 static UINT8 *svision_reg;
 /*
-  0x2000 0xa0 something to do with video dma?
-  0x2001 0xa0 something to do with video dma?
-  0x2010,11,12 audio channel
-   offset 0,1 frequency; offset 1 always zero?
-   offset 2:
-    0, 0x60-0x6f
-    bit 0..3: volume??
-    bit 5: on left??
-    bit 6: on right??
-  0x2014,15,16 audio channel
-  0x2020 buttons and pad
-  0x2022 0x0f ?
-  0x2023 timer?
-   next interrupt at 256*value?
-   writing sets timer and clear interrupt request?
-   fast irq in crystball needed for timing
-   slower irq in deltahero with music?
-  0x2026 bank switching
-  0x2027
-   bit 0: 0x2023 timer interrupt occured
-
-  0x2041-0x2053
-  0x3041-
+ * 0x2000 0xa0 something to do with video dma?
+ * 0x2001 0xa0 something to do with video dma?
+ * 0x2010,11,12 audio channel
+ *  offset 0,1 frequency; offset 1 always zero?
+ *  offset 2:
+ *   0, 0x60-0x6f
+ *   bit 0..3: volume??
+ *   bit 5: on left??
+ *   bit 6: on right??
+ * 0x2014,15,16 audio channel
+ * 0x2020 buttons and pad
+ * 0x2022 0x0f ?
+ * 0x2023 timer?
+ *  next interrupt at 256*value?
+ *  writing sets timer and clear interrupt request?
+ *  fast irq in crystball needed for timing
+ *  slower irq in deltahero with music?
+ * 0x2026 bank switching
+ * 0x2027
+ *  bit 0: 0x2023 timer interrupt occured
+ *
+ * 0x2041-0x2053
+ * 0x3041-
  */
 
 struct
@@ -172,11 +166,11 @@ static  READ8_HANDLER(svision_r)
 
 	case 0x27:
 		if (svision.timer1_shot)
-			data |= 1; //crystball irq routine
+			data |= 1; /* crystball irq routine */
 		break;
 
 	case 0x24:
-	case 0x25://deltahero irq routine read
+	case 0x25: /* deltahero irq routine read */
 		break;
 
 	default:
@@ -240,8 +234,10 @@ INPUT_PORTS_START( svision )
 	PORT_BIT(	0x80, IP_ACTIVE_LOW, IPT_START) PORT_NAME("Start/Pause") 
 INPUT_PORTS_END
 
-/* most games contain their graphics in roms, and have hardware to
-   draw complete rectangular objects */
+/*
+ * most games contain their graphics in roms, and have hardware to
+ * draw complete rectangular objects
+ */
 
 /* palette in red, green, blue triples */
 static unsigned char svision_palette[] =
@@ -344,34 +340,29 @@ ROM_START(svision)
 	ROM_CART_LOAD(0, "bin\0ws\0sv\0", 0x0000, 0x10000, ROM_MIRROR)
 ROM_END
 
-/* deltahero
- c000
-  dd6a clear 0x2000 at ($57/58) (0x4000)
-  deb6 clear hardware regs
-   e35d clear hardware reg
-   e361 clear hardware reg
-  e3a4
- c200
-
- nmi c053 ?
- irq c109
-      e3f7
-      def4
- routines:
- dd6a clear 0x2000 at ($57/58) (0x4000)
+/*
+ * deltahero
+ * c000
+ *  dd6a clear 0x2000 at ($57/58) (0x4000)
+ *  deb6 clear hardware regs
+ *   e35d clear hardware reg
+ *   e361 clear hardware reg
+ *  e3a4
+ * c200
+ *
+ * nmi c053 ?
+ * irq c109
+ *      e3f7
+ *      def4
+ * routines:
+ * dd6a clear 0x2000 at ($57/58) (0x4000)
  */
 
 SYSTEM_CONFIG_START(svision)
 	CONFIG_DEVICE(cartslot_device_getinfo)
 SYSTEM_CONFIG_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
-/*    YEAR  NAME		PARENT	COMPAT	MACHINE		INPUT		INIT		CONFIG		COMPANY		FULLNAME */
+/* YEAR  NAME		PARENT	COMPAT	MACHINE		INPUT		INIT		CONFIG		COMPANY		FULLNAME */
 CONS(1992,	svision,	0,		0,		svision,	svision,	svision,	svision,	"Watara",	"Supervision", GAME_IMPERFECT_SOUND)
-// marketed under a ton of firms and names
+/* marketed under a ton of firms and names */
 

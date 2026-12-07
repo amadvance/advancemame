@@ -1,55 +1,45 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde, Aaron Giles, Andrea Mazzoleni
-/***************************************************************************
-
-    polylgcy.h
-
-    Legacy polygon helper routines.
-
-****************************************************************************
-
-    Pixel model:
-
-    (0.0,0.0)       (1.0,0.0)       (2.0,0.0)       (3.0,0.0)
-        +---------------+---------------+---------------+
-        |               |               |               |
-        |               |               |               |
-        |   (0.5,0.5)   |   (1.5,0.5)   |   (2.5,0.5)   |
-        |       *       |       *       |       *       |
-        |               |               |               |
-        |               |               |               |
-    (0.0,1.0)       (1.0,1.0)       (2.0,1.0)       (3.0,1.0)
-        +---------------+---------------+---------------+
-        |               |               |               |
-        |               |               |               |
-        |   (0.5,1.5)   |   (1.5,1.5)   |   (2.5,1.5)   |
-        |       *       |       *       |       *       |
-        |               |               |               |
-        |               |               |               |
-        |               |               |               |
-        +---------------+---------------+---------------+
-    (0.0,2.0)       (1.0,2.0)       (2.0,2.0)       (3.0,2.0)
-
-***************************************************************************/
+/*
+ * Legacy polygon helper routines.
+ *
+ * Pixel model:
+ *
+ * (0.0,0.0)       (1.0,0.0)       (2.0,0.0)       (3.0,0.0)
+ *     +---------------+---------------+---------------+
+ *     |               |               |               |
+ *     |               |               |               |
+ *     |   (0.5,0.5)   |   (1.5,0.5)   |   (2.5,0.5)   |
+ *     |       *       |       *       |       *       |
+ *     |               |               |               |
+ *     |               |               |               |
+ * (0.0,1.0)       (1.0,1.0)       (2.0,1.0)       (3.0,1.0)
+ *     +---------------+---------------+---------------+
+ *     |               |               |               |
+ *     |               |               |               |
+ *     |   (0.5,1.5)   |   (1.5,1.5)   |   (2.5,1.5)   |
+ *     |       *       |       *       |       *       |
+ *     |               |               |               |
+ *     |               |               |               |
+ *     |               |               |               |
+ *     +---------------+---------------+---------------+
+ * (0.0,2.0)       (1.0,2.0)       (2.0,2.0)       (3.0,2.0)
+ */
 
 /*
-    Differences from MAME:
-
-    See polylgcy.c. The poly_alloc() function has no running_machine
-    argument and the POLYFLAG_NO_WORK_QUEUE flag is removed. The
-    POLYFLAG_ASYNC flag and the poly_fence() and poly_wait_fence()
-    functions are added.
-*/
+ * Differences from MAME:
+ *
+ * See polylgcy.c. The poly_alloc() function has no running_machine
+ * argument and the POLYFLAG_NO_WORK_QUEUE flag is removed. The
+ * POLYFLAG_ASYNC flag and the poly_fence() and poly_wait_fence()
+ * functions are added.
+ */
 
 #ifndef __POLYLGCY_H__
 #define __POLYLGCY_H__
 
 #include "driver.h"
 
-
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
 
 #define MAX_VERTEX_PARAMS					10
 #define MAX_POLYGON_VERTS					32
@@ -58,16 +48,14 @@
 #define POLYFLAG_INCLUDE_RIGHT_EDGE			0x02
 #define POLYFLAG_ALLOW_QUADS				0x08
 
-/* render the queued polygons in the async thread while the emulation continues;
-   the scanline callbacks must not read data that the emulation changes before
-   poly_wait() */
+/*
+ * render the queued polygons in the async thread while the emulation continues;
+ * the scanline callbacks must not read data that the emulation changes before
+ * poly_wait()
+ */
 #define POLYFLAG_ASYNC						0x10
 
 
-
-/***************************************************************************
-    TYPE DEFINITIONS
-***************************************************************************/
 
 /* opaque reference to the poly manager */
 typedef struct _poly_manager poly_manager;
@@ -107,12 +95,6 @@ typedef void (*poly_draw_scanline_func)(void *dest, INT32 scanline, const poly_e
 
 
 
-/***************************************************************************
-    FUNCTION PROTOTYPES
-***************************************************************************/
-
-
-/* ----- initialization/teardown ----- */
 
 /* allocate a new poly manager that can render triangles */
 poly_manager *poly_alloc(int max_polys, size_t extra_data_size, UINT8 flags);
@@ -121,8 +103,6 @@ poly_manager *poly_alloc(int max_polys, size_t extra_data_size, UINT8 flags);
 void poly_free(poly_manager *poly);
 
 
-
-/* ----- common functions ----- */
 
 /* render all the queued polygons */
 void poly_wait(poly_manager *poly, const char *debug_reason);
@@ -138,8 +118,6 @@ void *poly_get_extra_data(poly_manager *poly);
 
 
 
-/* ----- core triangle rendering ----- */
-
 /* render a single triangle given 3 vertexes */
 UINT32 poly_render_triangle(poly_manager *poly, void *dest, const rectangle *cliprect, poly_draw_scanline_func callback, int paramcount, const poly_vertex *v1, const poly_vertex *v2, const poly_vertex *v3);
 
@@ -151,8 +129,6 @@ UINT32 poly_render_triangle_custom(poly_manager *poly, void *dest, const rectang
 
 
 
-/* ----- core quad rendering ----- */
-
 /* render a single quad given 4 vertexes */
 UINT32 poly_render_quad(poly_manager *poly, void *dest, const rectangle *cliprect, poly_draw_scanline_func callback, int paramcount, const poly_vertex *v1, const poly_vertex *v2, const poly_vertex *v3, const poly_vertex *v4);
 
@@ -161,14 +137,10 @@ UINT32 poly_render_quad_fan(poly_manager *poly, void *dest, const rectangle *cli
 
 
 
-/* ----- core polygon rendering ----- */
-
 /* render a single polygon up to 32 vertices */
 UINT32 poly_render_polygon(poly_manager *poly, void *dest, const rectangle *cliprect, poly_draw_scanline_func callback, int paramcount, int numverts, const poly_vertex *v);
 
 
-
-/* ----- clipping ----- */
 
 /* zclip (assumes p[0] == z) a polygon */
 int poly_zclip_if_less(int numverts, const poly_vertex *v, poly_vertex *outv, int paramcount, float clipval);

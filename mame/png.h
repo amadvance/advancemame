@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    png.h
-
-    PNG file management.
-
-***************************************************************************/
+/*
+ * PNG file management.
+ */
 
 #ifndef __PNG_H__
 #define __PNG_H__
@@ -68,9 +64,10 @@ struct _png_info
 	UINT8 *trans;
 	UINT8 *image;
 
-	/* The rest is private and should not be used
-     * by the public functions
-     */
+	/*
+	 * The rest is private and should not be used
+	 * by the public functions
+	 */
 	UINT8 bpp;
 	UINT32 rowbytes;
 	UINT8 *zimage;

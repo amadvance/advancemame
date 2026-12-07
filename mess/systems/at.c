@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol, Miodrag Milanovic
-/***************************************************************************
-    
-	IBM AT Compatibles
-
-***************************************************************************/
+/*
+ * IBM AT Compatibles
+ */
 
 #include "driver.h"
 #include "sound/3812intf.h"
@@ -50,25 +48,25 @@
 #define ym3812_StdClock 3579545
 
 /*
-  adlib (YM3812/OPL2 chip), part of many many soundcards (soundblaster)
-  soundblaster: YM3812 also accessible at 0x228/9 (address jumperable)
-  soundblaster pro version 1: 2 YM3812 chips
-   at 0x388 both accessed, 
-   at 0x220/1 left?, 0x222/3 right? (jumperable)
-  soundblaster pro version 2: 1 OPL3 chip
-
-  pro audio spectrum +: 2 OPL2
-  pro audio spectrum 16: 1 OPL3
+ * adlib (YM3812/OPL2 chip), part of many many soundcards (soundblaster)
+ * soundblaster: YM3812 also accessible at 0x228/9 (address jumperable)
+ * soundblaster pro version 1: 2 YM3812 chips
+ *  at 0x388 both accessed,
+ *  at 0x220/1 left?, 0x222/3 right? (jumperable)
+ * soundblaster pro version 2: 1 OPL3 chip
+ *
+ * pro audio spectrum +: 2 OPL2
+ * pro audio spectrum 16: 1 OPL3
  */
 #define ADLIB	/* YM3812/OPL2 Chip */
 /*
-  creativ labs game blaster (CMS creativ music system)
-  2 x saa1099 chips
-  also on sound blaster 1.0
-  option on sound blaster 1.5
-
-  jumperable? normally 0x220
-*/
+ * creativ labs game blaster (CMS creativ music system)
+ * 2 x saa1099 chips
+ * also on sound blaster 1.0
+ * option on sound blaster 1.5
+ *
+ * jumperable? normally 0x220
+ */
 #define GAMEBLASTER
 
 static ADDRESS_MAP_START( at_map, ADDRESS_SPACE_PROGRAM, 8 )
@@ -395,7 +393,9 @@ static unsigned i286_address_mask = 0x00ffffff;
 
 
 #if defined(ADLIB)
-/* irq line not connected to pc on adlib cards (and compatibles) */
+/**
+ * Irq line not connected to pc on adlib cards (and compatibles)
+ */
 static void irqhandler(int linestate) {}
 
 static struct YM3812interface ym3812_interface =
@@ -575,7 +575,7 @@ ROM_END
 ROM_START( i8530286 )
     ROM_REGION(0x1000000,REGION_CPU1, 0)
     ROM_LOAD("wdbios.rom",  0xc8000, 0x02000, CRC(8e9e2bd4) SHA1(601d7ceab282394ebab50763c267e915a6a2166a))
-	// saved from running machine
+	/* saved from running machine */
     ROM_LOAD16_BYTE("ps2m30.0", 0xe0000, 0x10000, CRC(9965a634))
 	ROM_RELOAD(0xfe0000,0x10000)
     ROM_LOAD16_BYTE("ps2m30.1", 0xe0001, 0x10000, CRC(1448d3cb))
@@ -646,7 +646,7 @@ static void ibmat_printer_getinfo(const device_class *devclass, UINT32 state, un
 	/* printer */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 3; break;
 
 		default:										printer_device_getinfo(devclass, state, info); break;
@@ -658,10 +658,10 @@ static void ibmat_floppy_getinfo(const device_class *devclass, UINT32 state, uni
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 2; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_FLOPPY_OPTIONS:				info->p = (void *) floppyoptions_pc; break;
 
 		default:										floppy_device_getinfo(devclass, state, info); break;
@@ -673,7 +673,7 @@ static void ibmat_harddisk_getinfo(const device_class *devclass, UINT32 state, u
 	/* harddisk */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 4; break;
 
 		default:										harddisk_device_getinfo(devclass, state, info); break;
@@ -687,13 +687,7 @@ SYSTEM_CONFIG_START(ibmat)
 	CONFIG_DEVICE(ibmat_harddisk_getinfo)
 SYSTEM_CONFIG_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
-/*	   YEAR		NAME		PARENT	COMPAT	MACHINE     INPUT	    INIT	    CONFIG   COMPANY	 FULLNAME */
+/* YEAR		NAME		PARENT	COMPAT	MACHINE     INPUT	    INIT	    CONFIG   COMPANY	 FULLNAME */
 COMP ( 1985,	ibmat,		0,		ibmpc,	atcga,		atcga,		atcga,	    ibmat,   "International Business Machines",  "IBM PC/AT (CGA, MF2 Keyboard)", GAME_NOT_WORKING )
 COMP ( 1988,	i8530286,	ibmat,	0,		ps2m30286,	atvga,		ps2m30286,	ibmat,   "International Business Machines",  "IBM PS2 Model 30 286", GAME_NOT_WORKING )
 COMP ( 1987,	at,			ibmat,	0,		atcga,      atcga,		atcga,	    ibmat,   "",  "PC/AT (CGA, MF2 Keyboard)", GAME_NOT_WORKING )

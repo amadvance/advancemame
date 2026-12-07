@@ -1,10 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/***************************************************************************
-	commodore pet series computer
-
-    peter.trauner@jk.uni-linz.ac.at
-***************************************************************************/
+/*
+ * commodore pet series computer
+ *
+ * peter.trauner@jk.uni-linz.ac.at
+ */
 #include <ctype.h>
 #include "driver.h"
 #include "cpu/m6502/m6502.h"
@@ -37,20 +37,21 @@ UINT8 *pet_videoram;
 
 static void pet_state(void);
 
-/* pia at 0xe810
-   port a
-    7 sense input (low for diagnostics)
-    6 ieee eoi in
-    5 cassette 2 switch in
-    4 cassette 1 switch in
-    3..0 keyboard line select
-
-  ca1 cassette 1 read
-  ca2 ieee eoi out
-
-  cb1 video sync in
-  cb2 cassette 1 motor out
-*/
+/**
+ * Pia at 0xe810
+ *  port a
+ *   7 sense input (low for diagnostics)
+ *   6 ieee eoi in
+ *   5 cassette 2 switch in
+ *   4 cassette 1 switch in
+ *   3..0 keyboard line select
+ *
+ * ca1 cassette 1 read
+ * ca2 ieee eoi out
+ *
+ * cb1 video sync in
+ * cb2 cassette 1 motor out
+ */
 static  READ8_HANDLER ( pet_pia0_port_a_read )
 {
 	int data=0xff;
@@ -100,13 +101,14 @@ static void pet_irq (int level)
 	}
 }
 
-/* pia at 0xe820 (ieee488)
-   port a data in
-   port b data out
-  ca1 atn in
-  ca2 ndac out
-  cb1 srq in
-  cb2 dav out
+/**
+ * Pia at 0xe820 (ieee488)
+ *  port a data in
+ *  port b data out
+ * ca1 atn in
+ * ca2 ndac out
+ * cb1 srq in
+ * cb2 dav out
  */
 static  READ8_HANDLER ( pet_pia1_port_a_read )
 {
@@ -175,22 +177,23 @@ static WRITE8_HANDLER( pet_address_line_11 )
 	else pet_font&=~1;
 }
 
-/* userport, cassettes, rest ieee488
-   ca1 userport
-   ca2 character rom address line 11
-   pa user port
-
-   pb0 ieee ndac in
-   pb1 ieee nrfd out
-   pb2 ieee atn out
-   pb3 userport/cassettes
-   pb4 cassettes
-   pb5 userport/???
-   pb6 ieee nrfd in
-   pb7 ieee dav in
-
-   cb1 cassettes
-   cb2 user port
+/**
+ * Userport, cassettes, rest ieee488
+ * ca1 userport
+ * ca2 character rom address line 11
+ * pa user port
+ *
+ * pb0 ieee ndac in
+ * pb1 ieee nrfd out
+ * pb2 ieee atn out
+ * pb3 userport/cassettes
+ * pb4 cassettes
+ * pb5 userport/???
+ * pb6 ieee nrfd in
+ * pb7 ieee dav in
+ *
+ * cb1 cassettes
+ * cb2 user port
  */
 static  READ8_HANDLER( pet_via_port_b_r )
 {
@@ -252,17 +255,16 @@ static  READ8_HANDLER(cbm8096_io_r)
 	return data;
 }
 
-/*
-65520        8096 memory control register
-        bit 0    1=write protect $8000-BFFF
-        bit 1    1=write protect $C000-FFFF
-        bit 2    $8000-BFFF bank select
-        bit 3    $C000-FFFF bank select
-        bit 5    1=screen peek through
-        bit 6    1=I/O peek through
-        bit 7    1=enable expansion memory
-
-*/
+/**
+ * 65520        8096 memory control register
+ *         bit 0    1=write protect $8000-BFFF
+ *         bit 1    1=write protect $C000-FFFF
+ *         bit 2    $8000-BFFF bank select
+ *         bit 3    $C000-FFFF bank select
+ *         bit 5    1=screen peek through
+ *         bit 6    1=I/O peek through
+ *         bit 7    1=enable expansion memory
+ */
 WRITE8_HANDLER(cbm8096_w)
 {
 	read8_handler rh;
@@ -381,9 +383,11 @@ WRITE8_HANDLER(superpet_w)
 		case 1:
 		case 2:
 		case 3:
-			/* 3: 1 pull down diagnostic pin on the userport
-			   1: 1 if jumpered programable ram r/w
-			   0: 0 if jumpered programable m6809, 1 m6502 selected */
+			/*
+			 * 3: 1 pull down diagnostic pin on the userport
+			 * 1: 1 if jumpered programable ram r/w
+			 * 0: 0 if jumpered programable m6809, 1 m6502 selected
+			 */
 			break;
 
 		case 4:
@@ -549,8 +553,8 @@ static void pet_keyboard_business(void)
 	int value;
 
 	value = 0;
-	/*if (KEY_ESCAPE) value|=0x80; // nothing, not blocking */
-	/*if (KEY_REVERSE) value|=0x40; // nothing, not blocking */
+	/* if (KEY_ESCAPE) value|=0x80; // nothing, not blocking */
+	/* if (KEY_REVERSE) value|=0x40; // nothing, not blocking */
 	if (KEY_B_CURSOR_RIGHT) value |= 0x20;
 	if (KEY_B_PAD_8) value |= 0x10;
 	if (KEY_B_MINUS) value |= 8;
@@ -561,7 +565,7 @@ static void pet_keyboard_business(void)
 
 	value = 0;
 	if (KEY_B_PAD_9) value |= 0x80;
-	/*if (KEY_ESCAPE) value|=0x40; // nothing, not blocking */
+	/* if (KEY_ESCAPE) value|=0x40; // nothing, not blocking */
 	if (KEY_B_ARROW_UP) value |= 0x20;
 	if (KEY_B_PAD_7) value |= 0x10;
 	if (KEY_B_PAD_0) value |= 8;
@@ -617,7 +621,7 @@ static void pet_keyboard_business(void)
 	value = 0;
 	if (KEY_B_PAD_3) value |= 0x80;
 	if (KEY_B_RIGHT_SHIFT) value |= 0x40;
-	/*if (KEY_REVERSE) value |= 0x20; // clear line */
+	/* if (KEY_REVERSE) value |= 0x20; // clear line */
 	if (KEY_B_PAD_POINT) value |= 0x10;
 	if (KEY_B_POINT) value |= 8;
 	if (KEY_B_B) value |= 4;
@@ -628,7 +632,7 @@ static void pet_keyboard_business(void)
 	value = 0;
 	if (KEY_B_PAD_2) value |= 0x80;
 	if (KEY_B_REPEAT) value |= 0x40;
-	/*if (KEY_REVERSE) value |= 0x20; // blocking */
+	/* if (KEY_REVERSE) value |= 0x20; // blocking */
 	if (KEY_B_0) value |= 0x10;
 	if (KEY_B_COMMA) value |= 8;
 	if (KEY_B_N) value |= 4;
@@ -639,7 +643,7 @@ static void pet_keyboard_business(void)
 	value = 0;
 	if (KEY_B_PAD_1) value |= 0x80;
 	if (KEY_B_SLASH) value |= 0x40;
-	/*if (KEY_ESCAPE) value |= 0x20; // special clear */
+	/* if (KEY_ESCAPE) value |= 0x20; // special clear */
 	if (KEY_B_HOME) value |= 0x10;
 	if (KEY_B_M) value |= 8;
 	if (KEY_B_SPACE) value |= 4;
@@ -648,8 +652,8 @@ static void pet_keyboard_business(void)
 	pet_keyline[8] = value;
 
 	value = 0;
-	/*if (KEY_ESCAPE) value |= 0x80; // blocking */
-	/*if (KEY_REVERSE) value |= 0x40; // blocking */
+	/* if (KEY_ESCAPE) value |= 0x80; // blocking */
+	/* if (KEY_REVERSE) value |= 0x40; // blocking */
 	if (KEY_B_COLON) value |= 0x20;
 	if (KEY_B_STOP) value |= 0x10;
 	if (KEY_B_9) value |= 8;
@@ -676,7 +680,7 @@ static void pet_keyboard_normal(void)
 	value = 0;
 	if (KEY_PAD_DEL) value |= 0x80;
 	if (KEY_CURSOR_DOWN) value |= 0x40;
-	/*if (KEY_3) value |= 0x20; // not blocking */
+	/* if (KEY_3) value |= 0x20; // not blocking */
 	if (KEY_0) value |= 0x10;
 	if (KEY_8) value |= 8;
 	if (KEY_6) value |= 4;
@@ -706,7 +710,7 @@ static void pet_keyboard_normal(void)
 	if (KEY_PAD_SLASH) value |= 0x80;
 	if (KEY_PAD_8)
 		value |= 0x40;
-	/*if (KEY_5) value |= 0x20; // not blocking */
+	/* if (KEY_5) value |= 0x20; // not blocking */
 	if (KEY_P)
 		value |= 0x10;
 	if (KEY_I)
@@ -741,7 +745,7 @@ static void pet_keyboard_normal(void)
 	if (KEY_PAD_ASTERIX) value |= 0x80;
 	if (KEY_PAD_5)
 		value |= 0x40;
-	/*if (KEY_8) value |= 0x20; // not blocking */
+	/* if (KEY_8) value |= 0x20; // not blocking */
 	if (KEY_COLON) value |= 0x10;
 	if (KEY_K)
 		value |= 8;
@@ -775,7 +779,7 @@ static void pet_keyboard_normal(void)
 	if (KEY_PAD_PLUS) value |= 0x80;
 	if (KEY_PAD_2)
 		value |= 0x40;
-	/*if (KEY_2) value |= 0x20; // non blocking */
+	/* if (KEY_2) value |= 0x20; // non blocking */
 	if (KEY_QUESTIONMARK) value |= 0x10;
 	if (KEY_COMMA)
 		value |= 8;
@@ -793,7 +797,7 @@ static void pet_keyboard_normal(void)
 	if (KEY_PAD_0) value |= 0x40;
     if (KEY_RIGHT_SHIFT) value |= 0x20;
 	if (KEY_BIGGER) value |= 0x10;
-	/*if (KEY_5) value |= 8; // non blocking */
+	/* if (KEY_5) value |= 8; // non blocking */
 	if (KEY_CLOSEBRACE) value |= 4;
 	if (KEY_ATSIGN) value |= 2;
 	if (KEY_LEFT_SHIFT) value |= 1;
@@ -803,7 +807,7 @@ static void pet_keyboard_normal(void)
 	if (KEY_PAD_EQUALS) value |= 0x80;
 	if (KEY_PAD_POINT)
 		value |= 0x40;
-	/*if (KEY_6) value |= 0x20; // non blocking */
+	/* if (KEY_6) value |= 0x20; // non blocking */
 	if (KEY_STOP) value |= 0x10;
 	if (KEY_SMALLER) value |= 8;
 	if (KEY_SPACE) value |= 4;

@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/***************************************************************************
-
-    Atari Basketball hardware
-
-***************************************************************************/
+/*
+ * Atari Basketball hardware
+ */
 
 #include "driver.h"
 #include "bsktball.h"
@@ -13,18 +11,14 @@ static int LD1=0;
 static int LD2=0;
 static unsigned int NMION = 0;
 
-/***************************************************************************
-bsktball_nmion_w
-***************************************************************************/
 WRITE8_HANDLER( bsktball_nmion_w )
 {
 	NMION = offset & 0x01;
 }
 
-/***************************************************************************
-bsktball_interrupt
-***************************************************************************/
-/* NMI every 32V, IRQ every VBLANK */
+/**
+ * NMI every 32V, IRQ every VBLANK
+ */
 INTERRUPT_GEN( bsktball_interrupt )
 {
 	static int i256V=0;
@@ -38,10 +32,6 @@ INTERRUPT_GEN( bsktball_interrupt )
 		cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 }
 
-/***************************************************************************
-bsktball_ld_w
-***************************************************************************/
-
 WRITE8_HANDLER( bsktball_ld1_w )
 {
 	LD1 = (offset & 0x01);
@@ -52,10 +42,6 @@ WRITE8_HANDLER( bsktball_ld2_w )
 	LD2 = (offset & 0x01);
 }
 
-
-/***************************************************************************
-bsktball_in0_r
-***************************************************************************/
 
 READ8_HANDLER( bsktball_in0_r )
 {
@@ -157,9 +143,6 @@ READ8_HANDLER( bsktball_in0_r )
 	}
 }
 
-/***************************************************************************
-bsktball_led_w
-***************************************************************************/
 WRITE8_HANDLER( bsktball_led1_w )
 {
 	set_led_status(0,offset & 0x01);

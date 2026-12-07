@@ -1,55 +1,48 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder, Olivier Galibert
-/*******************************************************************************
-
-
-
-	Emulation by Bryan McPhail, mish@tendril.co.uk
-
-	Todo:
-		Blitter bug
-		Other IKBD commands
-		Floppy Drive B
-		Hard disk emu
-		Load complete disk image at once to avoid frameskip problems
-
-
-	Keyboard Notes, due to differences between ST & PC keyboards:
-		Caps Lock is mapped to Right ALT
-		ISO is mapped to Right Control
-		Undo is mapped to Page Up
-		Help is mapped to Page Down
-		Keypad ( is mapped to F11
-		Keypad ) is mapped to F12
-		@ is mapped to tilde (~)
-
-	Issues:
-		gau_658 (or 668?) Dungeon Master - keyboard doesn't work on menu screen
-		pp_35 - Castle Master hangs (timer A related?)
-		PP57 hangs before menu
-		PP60 - Lotus Turbo - slight flicker in last line (probably changing screenbase)
-		PP15 - Rtype hangs writing keyboard resets?
-		PP16 - Altered Beast hangs - keyboard codes again
-		PP17 - Strider hangs when starting a game
-		PP18 - Toobin, random raster streaks (screenbase)
-		PP20 - Hard Driving, random raster streaks (screenbase)
-		PP33 - Top border menus?  Timer A used
-		Medway73 - Trace mode decryption routine!
-		Venus The Flytrap - in game raster effects don't work.
-
-
-Machine:
-	MK68681 MFP (timers, interrupts, serial I/O)
-	'Fake' IKBD (intelligent keyboard) emulation
-	WD1772 disk controller + DMA system
-	'Fake' Hard disk emulation
-
-Vidhrdw:
-	Shifter chip emulation
-	Blitter chip emulation
-
-
-*******************************************************************************/
+/*
+ *     Emulation by Bryan McPhail, mish@tendril.co.uk
+ *
+ *     Todo:
+ *         Blitter bug
+ *         Other IKBD commands
+ *         Floppy Drive B
+ *         Hard disk emu
+ *         Load complete disk image at once to avoid frameskip problems
+ *
+ *     Keyboard Notes, due to differences between ST & PC keyboards:
+ *         Caps Lock is mapped to Right ALT
+ *         ISO is mapped to Right Control
+ *         Undo is mapped to Page Up
+ *         Help is mapped to Page Down
+ *         Keypad ( is mapped to F11
+ *         Keypad ) is mapped to F12
+ *         @ is mapped to tilde (~)
+ *
+ *     Issues:
+ *         gau_658 (or 668?) Dungeon Master - keyboard doesn't work on menu screen
+ *         pp_35 - Castle Master hangs (timer A related?)
+ *         PP57 hangs before menu
+ *         PP60 - Lotus Turbo - slight flicker in last line (probably changing screenbase)
+ *         PP15 - Rtype hangs writing keyboard resets?
+ *         PP16 - Altered Beast hangs - keyboard codes again
+ *         PP17 - Strider hangs when starting a game
+ *         PP18 - Toobin, random raster streaks (screenbase)
+ *         PP20 - Hard Driving, random raster streaks (screenbase)
+ *         PP33 - Top border menus?  Timer A used
+ *         Medway73 - Trace mode decryption routine!
+ *         Venus The Flytrap - in game raster effects don't work.
+ *
+ * Machine:
+ *     MK68681 MFP (timers, interrupts, serial I/O)
+ *     'Fake' IKBD (intelligent keyboard) emulation
+ *     WD1772 disk controller + DMA system
+ *     'Fake' Hard disk emulation
+ *
+ * Vidhrdw:
+ *     Shifter chip emulation
+ *     Blitter chip emulation
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -60,10 +53,12 @@ Vidhrdw:
 
 #define MASTER_CLOCK	8000000
 #define	MK68901_CLOCK	2457600
-//#define MASTER_CLOCK	(8000000*1.2)
-//#define	MK68901_CLOCK	(2457600*1.2)
+/*
+ * #define MASTER_CLOCK    (8000000*1.2)
+ * #define MK68901_CLOCK   (2457600*1.2)
+ */
 
-//static int disk_changed[2];
+/* static int disk_changed[2]; */
 
 UINT16 *atarist_ram,*sub_ram,*atarist_bank_ram,*atarist_edfs_ram,*atarist_blitter_ram;
 unsigned int pal_lookup[16];
@@ -78,7 +73,7 @@ static int atarist_vidram_base;
 
 static int wd1772_active=0;
 
-// move to struct
+/* move to struct */
 static int current_line,current_pixel,shifter_sync,start_line,end_line,resolution,atarist_shifter_offset;
 
 
@@ -126,7 +121,7 @@ void atarist_drawborder(int line)
 	if (line<60) return;
 	if (line>304) return;
 
-//	for (x=0; x<640; x+=16)
+/* for (x=0; x<640; x+=16) */
 	for (x=0; x<640; x+=16)
 		for (i=0; i<16; i++)
 			bm[x+i]=Machine->pens[pal_lookup[0]];
@@ -142,12 +137,11 @@ void atarist_drawline(int line, int start, int end)
 	if (line<60) return;
 	if (line>304) return;
 
-//	if (resolution==0) line=line*2; /* Pixel doubling in low-res */
 
-if (current_pixel!=96) return; //hmm
+if (current_pixel!=96) return; /* hmm */
 
 	bm = (unsigned short *)Machine->scrbitmap->line[line]+start*2;
-//	for (x=0; x<640; x+=32) {
+/* for (x=0; x<640; x+=32) { */
 	for (x=0; x<(end-start)*2; x+=16) {
 		p1 = READ_WORD(&atarist_ram[d+0]);
 		p2 = READ_WORD(&atarist_ram[d+2]);
@@ -212,7 +206,7 @@ if (current_pixel!=96) return; //hmm
 
 		d+=8;
 		bm+=32;
-//		bm+=16;
+/* bm+=16; */
 	}
 
 		current_pixel=end;
@@ -220,7 +214,9 @@ if (current_pixel!=96) return; //hmm
 
 }
 
-/* This handles any 'mid-line' graphics changes (start position, palette, etc) */
+/**
+ * This handles any 'mid-line' graphics changes (start position, palette, etc)
+ */
 void atarist_pixel_update(void)
 {
 	int c=512-cpu_geticount(); /* 512 cycles per line */
@@ -229,7 +225,7 @@ void atarist_pixel_update(void)
 	if (c<96) return;
 
 	/* Are we in right border?  If so, we can draw entire line */
-//	if (c>415) {
+/* if (c>415) { */
 		atarist_drawline(current_line,96/*current_pixel*/,(320+96)*2);
 
 }
@@ -237,8 +233,6 @@ void atarist_pixel_update(void)
 static VIDEO_UPDATE( atarist )
 {
 }
-
-/***************************************************************************/
 
 static READ16_HANDLER( atarist_psg_r )
 {
@@ -254,15 +248,15 @@ static WRITE16_HANDLER( atarist_psg_w )
 		AY8910_control_port_0_w(0,(data>>8)&0xff);
 }
 
-/***************************************************************************/
-
 static int precounter[]={0,4,10,16,50,64,100,200};
 enum MODES { NONE=0, DELAY, EVENT, WIDTH };
 
 static void atarist_mfp_interrupt(int level)
 {
-	/* The highest level should take priority over lower levels, but does
-	  it really matter?  There will be very few interrupt conflicts anyway */
+	/*
+	 * The highest level should take priority over lower levels, but does
+	 * it really matter?  There will be very few interrupt conflicts anyway
+	 */
 	cpunum_set_input_line_vector(0, 6, 0x40 + level);
 	cpunum_set_input_line(0, 6, ASSERT_LINE);
 }
@@ -306,12 +300,14 @@ static void timer_d_callback(int param)
 }
 
 
-/* MFP Master Clock is 2,457,600 cycles/second */
+/**
+ * MFP Master Clock is 2,457,600 cycles/second
+ */
 static READ16_HANDLER( atarist_mfp_r )
 {
 	switch (offset) {
 	case 0x00: /* General purpose IO */
-		return 0x80 | mfp.genr | wd1772_active; //wd1772_active=0x20 for BUSY
+		return 0x80 | mfp.genr | wd1772_active; /* wd1772_active=0x20 for BUSY */
 	case 0x02: /* Active Edge Register */
 		return mfp.aer;
 	case 0x04: /* Data direction */
@@ -359,7 +355,7 @@ static READ16_HANDLER( atarist_mfp_r )
 		}
 		return mfp.tbdr&0xff;
 	case 0x22: /* Timer C data register (TCDR) */
-		//if delay timer - update DR on the fly here
+		/* if delay timer - update DR on the fly here */
 
 if (mfp.timer_c)
 		logerror("Timer C read - unsupported, timer c cycles is %d, reload is %02x, cyc values is %d, data value is %04x\n",mfp.timer_c_cycles,mfp.tcrl,TIME_IN_CYCLES(timer_timeelapsed(mfp.timer_c),0),(TIME_IN_CYCLES(timer_timeelapsed(mfp.timer_c),0)/mfp.timer_c_cycles/mfp.tcrl));
@@ -525,8 +521,6 @@ static WRITE16_HANDLER( atarist_mfp_w )
 
 	logerror("%06x:  Unmapped mfp write %02x %04x\n",activecpu_get_pc(),offset,data);
 }
-
-/************************************************************************************/
 
 int acia_joystick_event_mode,acia_mouse_event_mode;
 
@@ -772,8 +766,6 @@ static void atarist_keyboard_update(void)
 		last_frame[i]=new_frame[i];
 }
 
-/************************************************************************************/
-
 
 struct FDC {
 	UINT8 dma_status;
@@ -844,7 +836,7 @@ static READ16_HANDLER( atarist_fdc_r )
 		case 2:
 			break;
 		case 4: /* Data register */
-			wd1772_active=0;//todo?
+			wd1772_active=0; /* todo? */
 			switch (fdc.reg_select&0xf) {
 				/* A0/A1 pins on wd179x controller */
 				case 0: fdc.dma_status=1; return wd179x_status_r(0);
@@ -920,8 +912,6 @@ static WRITE16_HANDLER( atarist_fdc_w )
 	}
 }
 
-/************************************************************************************/
-
 /* Communication registers with the 68000 code */
 #define	HDC_COMMAND		0
 #define	HDC_TRAP		2
@@ -935,8 +925,9 @@ static WRITE16_HANDLER( atarist_fdc_w )
 #define	HDC_PARAM5		20
 #define	HDC_PARAM6		22
 
-/* commented out because I commented some other hdc code */
-
+/**
+ * Commented out because I commented some other hdc code
+ */
 static READ16_HANDLER(atarist_fakehdc_r)
 {
 	return READ_WORD(&atarist_fakehdc_ram[offset]);
@@ -944,10 +935,8 @@ static READ16_HANDLER(atarist_fakehdc_r)
 
 static WRITE16_HANDLER(atarist_fakehdc_w)
 {
-// KT - commented this lot out because loads of osd functions could not be found
+/* KT - commented this lot out because loads of osd functions could not be found */
 }
-
-/************************************************************************************/
 
 struct BLITTER {
 	UINT8 hop;
@@ -1065,7 +1054,7 @@ logerror("Doing blit\n");
 		/* End */
 		if (x_count>2) {
 			dest_addr+=dst_x_inc;
-//			BLITTER_DO_SOURCE;
+/* BLITTER_DO_SOURCE; */
 			if ((!blitter.nfsr) || ((~(0xffff>>blitter.skew))>end_mask3)) {
 				source_addr += src_x_inc;
 				BLITTER_DO_SOURCE;
@@ -1145,7 +1134,7 @@ static READ16_HANDLER( atarist_shifter_r )
 	if (offset==0xa)
 		return shifter_sync;
 
-	/* Palette data: $ffff8240 to $ffff825f*/
+	/* Palette data: $ffff8240 to $ffff825f */
 	if ((offset&0xe0)==0x40)
 		return READ_WORD(&paletteram[offset&0x1e]);
 
@@ -1192,7 +1181,6 @@ static WRITE16_HANDLER( atarist_shifter_w )
 	if ((offset&0xe0)==0x40) {
 		int d;
 
-//		atarist_pixel_update(); /* Update line for all pixels already drawn */
 
 		COMBINE_WORD_MEM(&paletteram[offset&0x1f],data);
 		d=READ_WORD(&paletteram[offset&0x1f]);
@@ -1205,8 +1193,10 @@ static int a;
 
 		resolution=(data>>8)&3;
 
-//		if (a!=resolution)
-//			osd_set_display(640,480,Machine->drv->video_attributes);
+/*
+ * if (a!=resolution)
+ *     osd_set_display(640,480,Machine->drv->video_attributes);
+ */
 
 		a=resolution;
 
@@ -1227,8 +1217,6 @@ static WRITE16_HANDLER( atarist_mmu_w )
 {
 	mmu=data&0xff;
 }
-
-/***************************************************************************/
 
 static ADDRESS_MAP_START (atarist_readmem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE( 0x000000, 0x000007) AM_READ( MRA16_ROM )
@@ -1253,9 +1241,9 @@ static WRITE16_HANDLER(log_mem)
 
 static ADDRESS_MAP_START (atarist_writemem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE( 0x000000, 0x000007) AM_WRITE( MWA16_ROM) AM_BASE( &atarist_ram )	/* Mirror of first 8 bytes of ROM */
-//	{ 0x000122, 0x000123, log_mem },
+/* { 0x000122, 0x000123, log_mem }, */
 	AM_RANGE( 0x000008, 0x3fffff) AM_WRITE( MWA16_RAM )	/* User RAM */
-	AM_RANGE( 0xfa0000, 0xfbffff) AM_WRITE( MWA16_BANK1 )	/* User ROM */ //todo!
+	AM_RANGE( 0xfa0000, 0xfbffff) AM_WRITE( MWA16_BANK1 )	/* User ROM */ /* todo! */
 	AM_RANGE( 0xfc0000, 0xfeffff) AM_WRITE( MWA16_ROM )	/* System ROM */
 
 	AM_RANGE( 0xef0000, 0xef01ff) AM_WRITE( atarist_fakehdc_w) AM_BASE( &atarist_fakehdc_ram )
@@ -1268,8 +1256,6 @@ static ADDRESS_MAP_START (atarist_writemem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE( 0xfffc00, 0xfffc07) AM_WRITE( atarist_acia_w )
 ADDRESS_MAP_END
 
-/***************************************************************************/
-
 INPUT_PORTS_START( atarist )
 	PORT_START /* Config Options */
 	PORT_DIPNAME( 0x01, 0x00, "Number of floppy drives" )
@@ -1280,9 +1266,11 @@ INPUT_PORTS_START( atarist )
 	PORT_DIPSETTING(	0x04, "1 Meg" )
 	PORT_DIPSETTING(	0x06, "2 Meg" )
 	PORT_DIPSETTING(	0x00, "4 Meg" )
-//	PORT_DIPNAME( 0x08, 0x00, "Skip bootsector" )
-//	PORT_DIPSETTING(	0x00, "No" ) //change to drive C emulation
-//	PORT_DIPSETTING(	0x08, "Yes" )
+/*
+ * PORT_DIPNAME( 0x08, 0x00, "Skip bootsector" )
+ * PORT_DIPSETTING(    0x00, "No" ) //change to drive C emulation
+ * PORT_DIPSETTING(    0x08, "Yes" )
+ */
 	PORT_DIPNAME( 0x10, 0x00, "Port 0" )
 	PORT_DIPSETTING(	0x00, "Mouse" )
 	PORT_DIPSETTING(	0x10, "Joystick" )
@@ -1290,12 +1278,14 @@ INPUT_PORTS_START( atarist )
 	PORT_DIPSETTING(	0x00, "Nothing" )
 	PORT_DIPSETTING(	0x20, "Joystick" )
 
-	//blitter?
-	//parallel port joysticks
-	//mono/colour
-	//write protect on disk 1/2
+	/*
+	 * blitter?
+	 * parallel port joysticks
+	 * mono/colour
+	 * write protect on disk 1/2
+	 */
 
-//CHANGE to PLAYER2 later!!  core fix for default..
+/* CHANGE to PLAYER2 later!!  core fix for default.. */
 
 	PORT_START /* Mouse */
 	PORT_BIT( 0xffff, 0x0000, IPT_TRACKBALL_X) PORT_SENSITIVITY(100) PORT_KEYDELTA(0) PORT_MINMAX(0,0) PORT_PLAYER(1)
@@ -1448,14 +1438,10 @@ INPUT_PORTS_START( atarist )
 	PORT_BIT( 0xfffc, IP_ACTIVE_HIGH, IPT_UNUSED )
 INPUT_PORTS_END
 
-/***************************************************************************/
-
 static gfx_decode gfxdecodeinfo[] =
 {
 	{ -1 } /* end of array */
 };
-
-/***************************************************************************/
 
 enum
 {
@@ -1467,7 +1453,9 @@ enum
 static int atari_st_image_type[2] = {ATARI_ST_IMAGE_TYPE_NONE, ATARI_ST_IMAGE_TYPE_NONE};
 
 
-/* basic format like .ST */
+/**
+ * Basic format like .ST
+ */
 static int atarist_basic_floppy_init(int id, mame_file *file, int open_mode)
 {
 	if (basicdsk_floppy_load(id)==INIT_PASS)
@@ -1527,7 +1515,9 @@ static int atarist_basic_floppy_init(int id, mame_file *file, int open_mode)
 
 
 
-/* load image */
+/**
+ * Load image
+ */
 int atarist_load(mame_file *file, unsigned char **ptr)
 {
 	if (file)
@@ -1560,8 +1550,6 @@ int atarist_load(mame_file *file, unsigned char **ptr)
 
 	return 0;
 }
-
-/***************************************************************************/
 
 static VIDEO_EOF( atarist )
 {
@@ -1649,8 +1637,6 @@ static INTERRUPT_GEN( atarist_interrupt )
 	return 2; /* Hardware H-Blank */
 }
 
-/***************************************************************************/
-
 static int ym2149_port_a,ym2149_port_b;
 
 static  READ8_HANDLER( ym2149_port_a_r )
@@ -1703,8 +1689,6 @@ static struct AY8910interface ay8910_interface =
 	ym2149_port_b_w
 };
 
-/***************************************************************************/
-
 static MACHINE_DRIVER_START( ataris )
 	/* basic machine hardware */
 	MDRV_CPU_ADD(M68000, MASTER_CLOCK)        /* 8 MHz */
@@ -1719,10 +1703,10 @@ static MACHINE_DRIVER_START( ataris )
 	/* video hardware, doubled to allow mode changes */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_UPDATE_BEFORE_VBLANK)
 	MDRV_SCREEN_SIZE(512*2, 313*1)	/* 50Hz values (Note, 60Hz is 508 by 315) */
-	/*MDRV_VISIBLE_AREA(0, 639, 0+63, 239+63)*/
-	/*MDRV_VISIBLE_AREA(0, 639, 0+(63*2), (239+63)*2)*/
+	/* MDRV_VISIBLE_AREA(0, 639, 0+63, 239+63) */
+	/* MDRV_VISIBLE_AREA(0, 639, 0+(63*2), (239+63)*2) */
 	MDRV_VISIBLE_AREA(96*2, (320+96)*2-1, 0+63, 239+63)
-	/*MDRV_VISIBLE_AREA(0, 639, 0, 239+63)*/
+	/* MDRV_VISIBLE_AREA(0, 639, 0, 239+63) */
 	MDRV_GFXDECODE( gfxdecodeinfo )
 	MDRV_PALETTE_LENGTH(512)
 	MDRV_COLORTABLE_LENGTH(512)
@@ -1740,26 +1724,27 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************/
-
 ROM_START( atarist )
 	ROM_REGION(0x400000, REGION_CPU1,0)
 	/* Up to 4 Meg Main RAM */
 
 	ROM_REGION(0x40000, REGION_USER1,ROMREGION_16BIT) /* System rom */
-//	ROM_LOAD_WIDE( "tos_206.img", 0x00000, 0x30000,CRC(3f2f840f) SHA1(ee58768bdfc602c9b14942ce5481e97dd24e7c83))
+/* ROM_LOAD_WIDE( "tos_206.img", 0x00000, 0x30000,CRC(3f2f840f) SHA1(ee58768bdfc602c9b14942ce5481e97dd24e7c83)) */
 
 	ROM_LOAD ( "tos_104.img", 0x00000, 0x30000,CRC(90f4fbff) SHA1(2487f330b0895e5d88d580d4ecb24061125e88ad))
-//	ROM_LOAD_WIDE( "tos102uk.rom", 0x00000, 0x30000,CRC(3b5cd0c5) SHA1(87900a40a890fdf03bd08be6c60cc645855cbce5))
-//	ROM_LOAD_WIDE( "tos100.img", 0x00000, 0x30000,CRC(d331af30) SHA1(7bcc2311d122f451bd03c9763ade5a119b2f90da))
+/*
+ * ROM_LOAD_WIDE( "tos102uk.rom", 0x00000, 0x30000,CRC(3b5cd0c5) SHA1(87900a40a890fdf03bd08be6c60cc645855cbce5))
+ * ROM_LOAD_WIDE( "tos100.img", 0x00000, 0x30000,CRC(d331af30) SHA1(7bcc2311d122f451bd03c9763ade5a119b2f90da))
+ */
 
 	ROM_REGION(0x40000, REGION_USER2,0) /* Cartridge rom */
-	//ROM_LOAD_WIDE( "cart.exe", 0x00000, 0x30000,CRC(b997f9cb))
+	/* ROM_LOAD_WIDE( "cart.exe", 0x00000, 0x30000,CRC(b997f9cb)) */
 ROM_END
 
-/***************************************************************************/
-/* msa image handling */
-/* hacked together quickly from basicdsk. No error checking and can be heavily improved! */
+/*
+ * msa image handling
+ * hacked together quickly from basicdsk. No error checking and can be heavily improved!
+ */
 static void msa_seek_callback(int,int);
 static int msa_get_sectors_per_track(int,int);
 static void msa_get_id_callback(int, chrn_id *, int, int);
@@ -1884,9 +1869,9 @@ void atarist_msa_floppy_exit(int id)
 	msa_images_data[id] = NULL;
 }
 
-/***************************************************************************/
-
-/* init for msa and raw image types */
+/**
+ * Init for msa and raw image types
+ */
 int atarist_floppy_init(int id)
 {
 	const char *name;
@@ -1906,7 +1891,9 @@ int atarist_floppy_init(int id)
 	return atarist_basic_floppy_init(id);
 }
 
-/* exit for msa and raw image types */
+/**
+ * Exit for msa and raw image types
+ */
 void atarist_floppy_exit(int id)
 {
 	switch (atari_st_image_type[id])
@@ -1927,20 +1914,17 @@ void atarist_floppy_exit(int id)
 	}
 }
 
-/***************************************************************************/
-
 SYSTEM_CONFIG_START(atarist)
 	CONFIG_DEVICE_LEGACY(IO_FLOPPY, 1, "st\0msa\0", DEVICE_LOAD_RESETS_NONE, OSD_FOPEN_RW_CREATE_OR_READ,
 		atarist_floppy_init, atarist_floppy_exit, floppy_status)
 SYSTEM_CONFIG_END
 
 /*
-References:
-
-http://www.atari-history.com/computers/16bits/a1632bit.html
-http://home.wanadoo.nl/jarod/museum/megaste.htm
-
-*/
+ * References:
+ *
+ * http://www.atari-history.com/computers/16bits/a1632bit.html
+ * http://home.wanadoo.nl/jarod/museum/megaste.htm
+ */
 
 /* Atari 1040 ST - 1 Meg, OS on ROM, internal floppy drive */
 /* 1990: Atari 1040 STE - */
@@ -1958,5 +1942,5 @@ http://home.wanadoo.nl/jarod/museum/megaste.htm
 /* 1987 : Mega STf - Seperate keyboard, blitter, 1/2/4 Meg ram options */
 /* 1989 : Mega STe - Seperate keyboard, 16MHz 68000 (switchable to 8MHz), memory cache, VME bus, TOS 2.05 & 2.06 */
 
-/*     YEAR  NAME      PARENT    COMPAT	MACHINE   INPUT     INIT	CONFIG   COMPANY    FULLNAME */
+/* YEAR  NAME      PARENT    COMPAT	MACHINE   INPUT     INIT	CONFIG   COMPANY    FULLNAME */
 COMP ( 1985, atarist,  0,        0,		atarist,  atarist,  0,     atarist, "atarist", "atarist" , 0)

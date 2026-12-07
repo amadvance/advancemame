@@ -1,17 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Frank Palazzolo
-/*****************************************************************************
+/*
+ *  cp1610.c
+ *  Portable CP1610 emulator (General Instrument CP1610)
  *
- *	 cp1610.c
- *	 Portable CP1610 emulator (General Instrument CP1610)
+ *  Copyright (c) 2004 Frank Palazzolo, all rights reserved.
  *
- *	 Copyright (c) 2004 Frank Palazzolo, all rights reserved.
- *
- *	This work is based on Juergen Buchmueller's F8 emulation,
- *  and the 'General Instruments CP1610' data sheets.
- *  Special thanks to Joe Zbiciak for his GPL'd CP1610 emulator
- *
- *****************************************************************************/
+ * This work is based on Juergen Buchmueller's F8 emulation,
+ * and the 'General Instruments CP1610' data sheets.
+ * Special thanks to Joe Zbiciak for his GPL'd CP1610 emulator
+ */
 
 #include <stdio.h>
 #include "driver.h"
@@ -108,28 +106,25 @@ static UINT8 cp1610_win_layout[] = {
   }
 
 
-/***********************************
- *	illegal opcodes
- ***********************************/
 static void cp1610_illegal(void)
 {
 	logerror("cp1610 illegal opcode at 0x%04x\n", cp1610.r[7]);
 }
 
-/***************************************************
- *	S Z C OV 0 000 000 000
- *	- - - -  HLT
- ***************************************************/
+/**
+ * S Z C OV 0 000 000 000
+ * - - - -  HLT
+ */
 static void cp1610_hlt(void)
 {
 	/* TBD */
 	cp1610_icount -= 4;
 }
 
-/***************************************************
- *	S Z C OV 0 000 000 010
- *	- - - -  EIS
- ***************************************************/
+/**
+ * S Z C OV 0 000 000 010
+ * - - - -  EIS
+ */
 static void cp1610_eis(void)
 {
 	cp1610.mask_interrupts = 1;
@@ -137,10 +132,10 @@ static void cp1610_eis(void)
 	cp1610_icount -= 4;
 }
 
-/***************************************************
- *	S Z C OV 0 000 000 011
- *	- - - -  DIS
- ***************************************************/
+/**
+ * S Z C OV 0 000 000 011
+ * - - - -  DIS
+ */
 static void cp1610_dis(void)
 {
 	cp1610.mask_interrupts = 1;
@@ -148,10 +143,10 @@ static void cp1610_dis(void)
 	cp1610_icount -= 4;
 }
 
-/***************************************************
- *	S Z C OV 0 000 000 101
- *	- - - -  TCI
- ***************************************************/
+/**
+ * S Z C OV 0 000 000 101
+ * - - - -  TCI
+ */
 static void cp1610_tci(void)
 {
 	/* TBD */
@@ -159,10 +154,10 @@ static void cp1610_tci(void)
 	cp1610_icount -= 4;
 }
 
-/***************************************************
- *	S Z C OV 0 000 000 110
- *	- - 0 -  CLRC
- ***************************************************/
+/**
+ * S Z C OV 0 000 000 110
+ * - - 0 -  CLRC
+ */
 static void cp1610_clrc(void)
 {
 	cp1610.mask_interrupts = 1;
@@ -170,10 +165,10 @@ static void cp1610_clrc(void)
 	cp1610_icount -= 4;
 }
 
-/***************************************************
- *	S Z C OV 0 000 000 111
- *	- - 1 -  SETC
- ***************************************************/
+/**
+ * S Z C OV 0 000 000 111
+ * - - 1 -  SETC
+ */
 static void cp1610_setc(void)
 {
 	cp1610.mask_interrupts = 1;
@@ -181,10 +176,10 @@ static void cp1610_setc(void)
 	cp1610_icount -= 6;
 }
 
-/***************************************************
- *	S Z C OV 0 000 001 ddd
- *	x x - -  INCR  Rd
- ***************************************************/
+/**
+ * S Z C OV 0 000 001 ddd
+ * x x - -  INCR  Rd
+ */
 static void cp1610_incr(int n)
 {
 	cp1610.r[n]++;
@@ -193,10 +188,10 @@ static void cp1610_incr(int n)
 	cp1610_icount -= 6;
 }
 
-/***************************************************
- *	S Z C OV 0 000 010 ddd
- *	x x - -  DECR  Rd
- ***************************************************/
+/**
+ * S Z C OV 0 000 010 ddd
+ * x x - -  DECR  Rd
+ */
 static void cp1610_decr(int n)
 {
 	cp1610.r[n]--;
@@ -205,10 +200,10 @@ static void cp1610_decr(int n)
 	cp1610_icount -= 6;
 }
 
-/***************************************************
- *	S Z C OV 0 000 011 ddd
- *	x x - -  COMR  Rd
- ***************************************************/
+/**
+ * S Z C OV 0 000 011 ddd
+ * x x - -  COMR  Rd
+ */
 static void cp1610_comr(int n)
 {
 	cp1610.r[n] ^= 0xffff;
@@ -217,10 +212,10 @@ static void cp1610_comr(int n)
 	cp1610_icount -= 6;
 }
 
-/***************************************************
- *	S Z C OV 0 000 100 ddd
- *	x x x x  NEGR  Rd
- ***************************************************/
+/**
+ * S Z C OV 0 000 100 ddd
+ * x x x x  NEGR  Rd
+ */
 static void cp1610_negr(int n)
 {
 	UINT32 temp;
@@ -232,10 +227,10 @@ static void cp1610_negr(int n)
 	cp1610_icount -= 6;
 }
 
-/***************************************************
- *	S Z C OV 0 000 101 ddd
- *	x x x x  ADCR  Rd
- ***************************************************/
+/**
+ * S Z C OV 0 000 101 ddd
+ * x x x x  ADCR  Rd
+ */
 static void cp1610_adcr(int n)
 {
 	UINT16 offset = 0;
@@ -248,49 +243,49 @@ static void cp1610_adcr(int n)
 	cp1610_icount -= 6;
 }
 
-/***************************************************
- *	S Z C OV 0 000 110 0dd
- *	- - - -  GSWD  Rd
- ***************************************************/
+/**
+ * S Z C OV 0 000 110 0dd
+ * - - - -  GSWD  Rd
+ */
 static void cp1610_gswd(int n)
 {
 	cp1610.r[n] = (cp1610.flags << 8) + cp1610.flags;
 	cp1610_icount -= 6;
 }
 
-/***************************************************
- *	S Z C OV 0 000 110 10x
- *	- - - -  NOP
- ***************************************************/
+/**
+ * S Z C OV 0 000 110 10x
+ * - - - -  NOP
+ */
 static void cp1610_nop(void)
 {
 	cp1610_icount -= 6;
 }
 
-/***************************************************
- *	S Z C OV 0 000 110 11x
- *	- - - -  SIN
- ***************************************************/
+/**
+ * S Z C OV 0 000 110 11x
+ * - - - -  SIN
+ */
 static void cp1610_sin(void)
 {
 	/* TBD */
 	cp1610_icount -= 6;
 }
 
-/***************************************************
- *	S Z C OV 0 000 111 sss
- *	x x x x  RSWD Rs
- ***************************************************/
+/**
+ * S Z C OV 0 000 111 sss
+ * x x x x  RSWD Rs
+ */
 static void cp1610_rswd(int n)
 {
 	cp1610.flags = cp1610.r[n];
 	cp1610_icount -= 6;
 }
 
-/***************************************************
- *	S Z C OV 0 001 000 0rr
- *	x x - -  SWAP Rr,1
- ***************************************************/
+/**
+ * S Z C OV 0 001 000 0rr
+ * x x - -  SWAP Rr,1
+ */
 static void cp1610_swap(int r)
 {
 	UINT8 temp;
@@ -306,10 +301,10 @@ static void cp1610_swap(int r)
 	cp1610_icount -= 6;
 }
 
-/***************************************************
- *	S Z C OV 0 001 000 1rr
- *	x x - -  SWAP Rr,2
- ***************************************************/
+/**
+ * S Z C OV 0 001 000 1rr
+ * x x - -  SWAP Rr,2
+ */
 static void cp1610_dswap(int r)
 {
 	/* This instruction was not officially supported by GI */
@@ -326,10 +321,10 @@ static void cp1610_dswap(int r)
 	cp1610_icount -= 8;
 }
 
-/***************************************************
- *	S Z C OV 0 001 001 0rr
- *	x x - -  SLL Rr,1
- ***************************************************/
+/**
+ * S Z C OV 0 001 001 0rr
+ * x x - -  SLL Rr,1
+ */
 static void cp1610_sll_1(int r)
 {
 	cp1610.mask_interrupts = 1;
@@ -339,10 +334,10 @@ static void cp1610_sll_1(int r)
 	cp1610_icount -= 6;
 }
 
-/***************************************************
- *	S Z C OV 0 001 001 1rr
- *	x x - -  SLL Rr,2
- ***************************************************/
+/**
+ * S Z C OV 0 001 001 1rr
+ * x x - -  SLL Rr,2
+ */
 static void cp1610_sll_2(int r)
 {
 	cp1610.mask_interrupts = 1;
@@ -352,10 +347,10 @@ static void cp1610_sll_2(int r)
 	cp1610_icount -= 8;
 }
 
-/***************************************************
- *	S Z C OV 0 001 010 0rr
- *	x x x -  RLC Rr,1
- ***************************************************/
+/**
+ * S Z C OV 0 001 010 0rr
+ * x x x -  RLC Rr,1
+ */
 static void cp1610_rlc_1(int r)
 {
 	UINT16 offset = 0;
@@ -370,10 +365,10 @@ static void cp1610_rlc_1(int r)
 	cp1610_icount -= 6;
 }
 
-/***************************************************
- *	S Z C OV 0 001 010 1rr
- *	x x x x  RLC Rr,2
- ***************************************************/
+/**
+ * S Z C OV 0 001 010 1rr
+ * x x x x  RLC Rr,2
+ */
 static void cp1610_rlc_2(int r)
 {
 	UINT16 offset = 0;
@@ -405,10 +400,10 @@ static void cp1610_rlc_2(int r)
 	cp1610_icount -= 8;
 }
 
-/***************************************************
- *	S Z C OV 0 001 011 0rr
- *	x x x -  SLLC Rr,1
- ***************************************************/
+/**
+ * S Z C OV 0 001 011 0rr
+ * x x x -  SLLC Rr,1
+ */
 static void cp1610_sllc_1(int r)
 {
 	cp1610.mask_interrupts = 1;
@@ -420,10 +415,10 @@ static void cp1610_sllc_1(int r)
 	cp1610_icount -= 6;
 }
 
-/***************************************************
- *	S Z C OV 0 001 011 1rr
- *	x x x x  SLLC Rr,2
- ***************************************************/
+/**
+ * S Z C OV 0 001 011 1rr
+ * x x x x  SLLC Rr,2
+ */
 static void cp1610_sllc_2(int r)
 {
 	cp1610.mask_interrupts = 1;
@@ -437,10 +432,10 @@ static void cp1610_sllc_2(int r)
 	cp1610_icount -= 8;
 }
 
-/***************************************************
- *	S Z C OV 0 001 100 0rr
- *	x x - -  SLR Rr,1
- ***************************************************/
+/**
+ * S Z C OV 0 001 100 0rr
+ * x x - -  SLR Rr,1
+ */
 static void cp1610_slr_1(int r)
 {
 	cp1610.mask_interrupts = 1;
@@ -454,10 +449,10 @@ static void cp1610_slr_1(int r)
 	cp1610_icount -= 6;
 }
 
-/***************************************************
- *	S Z C OV 0 001 100 1rr
- *	x x - -  SLR Rr,2
- ***************************************************/
+/**
+ * S Z C OV 0 001 100 1rr
+ * x x - -  SLR Rr,2
+ */
 static void cp1610_slr_2(int r)
 {
 	cp1610.mask_interrupts = 1;
@@ -471,10 +466,10 @@ static void cp1610_slr_2(int r)
 	cp1610_icount -= 8;
 }
 
-/***************************************************
- *	S Z C OV 0 001 101 0rr
- *	x x - -  SAR Rr,1
- ***************************************************/
+/**
+ * S Z C OV 0 001 101 0rr
+ * x x - -  SAR Rr,1
+ */
 static void cp1610_sar_1(int r)
 {
 	cp1610.mask_interrupts = 1;
@@ -488,10 +483,10 @@ static void cp1610_sar_1(int r)
 	cp1610_icount -= 6;
 }
 
-/***************************************************
- *	S Z C OV 0 001 101 1rr
- *	x x - -  SAR Rr,2
- ***************************************************/
+/**
+ * S Z C OV 0 001 101 1rr
+ * x x - -  SAR Rr,2
+ */
 static void cp1610_sar_2(int r)
 {
 	cp1610.mask_interrupts = 1;
@@ -505,10 +500,10 @@ static void cp1610_sar_2(int r)
 	cp1610_icount -= 8;
 }
 
-/***************************************************
- *	S Z C OV 0 001 110 0rr
- *	x x x -  RRC Rr,1
- ***************************************************/
+/**
+ * S Z C OV 0 001 110 0rr
+ * x x x -  RRC Rr,1
+ */
 static void cp1610_rrc_1(int r)
 {
 	UINT16 offset = 0;
@@ -528,10 +523,10 @@ static void cp1610_rrc_1(int r)
 	cp1610_icount -= 6;
 }
 
-/***************************************************
- *	S Z C OV 0 001 110 1rr
- *	x x x x  RRC Rr,2
- ***************************************************/
+/**
+ * S Z C OV 0 001 110 1rr
+ * x x x x  RRC Rr,2
+ */
 static void cp1610_rrc_2(int r)
 {
 	UINT16 offset = 0;
@@ -555,10 +550,10 @@ static void cp1610_rrc_2(int r)
 	cp1610_icount -= 8;
 }
 
-/***************************************************
- *	S Z C OV 0 001 111 0rr
- *	x x x -  SARC Rr,1
- ***************************************************/
+/**
+ * S Z C OV 0 001 111 0rr
+ * x x x -  SARC Rr,1
+ */
 static void cp1610_sarc_1(int r)
 {
 	cp1610.mask_interrupts = 1;
@@ -574,10 +569,10 @@ static void cp1610_sarc_1(int r)
 	cp1610_icount -= 6;
 }
 
-/***************************************************
- *	S Z C OV 0 001 111 1rr
- *	x x x x  SARC Rr,2
- ***************************************************/
+/**
+ * S Z C OV 0 001 111 1rr
+ * x x x x  SARC Rr,2
+ */
 static void cp1610_sarc_2(int r)
 {
 	cp1610.mask_interrupts = 1;
@@ -595,10 +590,10 @@ static void cp1610_sarc_2(int r)
 	cp1610_icount -= 6;
 }
 
-/***************************************************
- *	S Z C OV 0 010 sss sss
- *	x x - -  TSTR Rs
- ***************************************************/
+/**
+ * S Z C OV 0 010 sss sss
+ * x x - -  TSTR Rs
+ */
 static void cp1610_tstr(int n)
 {
 	CLR_SZ;
@@ -608,10 +603,10 @@ static void cp1610_tstr(int n)
 		cp1610_icount -= 1;
 }
 
-/***************************************************
- *	S Z C OV 0 010 sss ddd		(sss != ddd)
- *	x x - -  MOVR Rs,Rd
- ***************************************************/
+/**
+ * S Z C OV 0 010 sss ddd      (sss != ddd)
+ * x x - -  MOVR Rs,Rd
+ */
 static void cp1610_movr(int s, int d)
 {
 	CLR_SZ;
@@ -622,10 +617,10 @@ static void cp1610_movr(int s, int d)
 		cp1610_icount -= 1;
 }
 
-/***************************************************
- *	S Z C OV 0 011 sss ddd
- *	x x x x  ADDR Rs, Rd
- ***************************************************/
+/**
+ * S Z C OV 0 011 sss ddd
+ * x x x x  ADDR Rs, Rd
+ */
 static void cp1610_addr(int s, int d)
 {
 	CLR_SZOC;
@@ -635,10 +630,10 @@ static void cp1610_addr(int s, int d)
 	cp1610_icount -= 6;
 }
 
-/***************************************************
- *	S Z C OV 0 100 sss ddd
- *	x x x x  SUBR Rs, Rd
- ***************************************************/
+/**
+ * S Z C OV 0 100 sss ddd
+ * x x x x  SUBR Rs, Rd
+ */
 static void cp1610_subr(int s, int d)
 {
 	CLR_SZOC;
@@ -648,10 +643,10 @@ static void cp1610_subr(int s, int d)
 	cp1610_icount -= 6;
 }
 
-/***************************************************
- *	S Z C OV 0 101 sss ddd
- *	x x x x  CMPR Rs, Rd
- ***************************************************/
+/**
+ * S Z C OV 0 101 sss ddd
+ * x x x x  CMPR Rs, Rd
+ */
 static void cp1610_cmpr(int s, int d)
 {
 	UINT16 temp;
@@ -662,10 +657,10 @@ static void cp1610_cmpr(int s, int d)
 	cp1610_icount -= 6;
 }
 
-/***************************************************
- *	S Z C OV 0 110 sss ddd
- *	x x - -  ANDR Rs, Rd
- ***************************************************/
+/**
+ * S Z C OV 0 110 sss ddd
+ * x x - -  ANDR Rs, Rd
+ */
 static void cp1610_andr(int s, int d)
 {
 	CLR_SZ;
@@ -674,10 +669,10 @@ static void cp1610_andr(int s, int d)
 	cp1610_icount -= 6;
 }
 
-/***************************************************
- *	S Z C OV 0 111 sss ddd	(sss != ddd)
- *	x x - -  XORR Rs, Rd
- ***************************************************/
+/**
+ * S Z C OV 0 111 sss ddd  (sss != ddd)
+ * x x - -  XORR Rs, Rd
+ */
 static void cp1610_xorr(int s, int d)
 {
 	CLR_SZ;
@@ -686,10 +681,10 @@ static void cp1610_xorr(int s, int d)
 	cp1610_icount -= 6;
 }
 
-/***************************************************
- *	S Z C OV 0 111 ddd ddd
- *	x x - -  CLRR Rd
- ***************************************************/
+/**
+ * S Z C OV 0 111 ddd ddd
+ * x x - -  CLRR Rd
+ */
 static void cp1610_clrr(int d)
 {
 	CLR_SZ;
@@ -698,10 +693,10 @@ static void cp1610_clrr(int d)
 	cp1610_icount -= 6;
 }
 
-/***************************************************
- *	S Z C OV 1 000 s00 000 p ppp ppp ppp ppp ppp
- *	- - - -  B ADDR
- ***************************************************/
+/**
+ * S Z C OV 1 000 s00 000 p ppp ppp ppp ppp ppp
+ * - - - -  B ADDR
+ */
 static void cp1610_b(int dir)
 {
 	UINT16 offset = cp1610_readop(cp1610.r[7]);
@@ -710,10 +705,10 @@ static void cp1610_b(int dir)
 	cp1610_icount -= 9;
 }
 
-/***************************************************
- *	S Z C OV 1 000 s01 000 p ppp ppp ppp ppp ppp
- *	- - - -  NOPP
- ***************************************************/
+/**
+ * S Z C OV 1 000 s01 000 p ppp ppp ppp ppp ppp
+ * - - - -  NOPP
+ */
 static void cp1610_nopp(int dir)
 {
 	cp1610_readop(cp1610.r[7]);
@@ -721,10 +716,10 @@ static void cp1610_nopp(int dir)
 	cp1610_icount -= 7;
 }
 
-/***************************************************
- *	S Z C OV 1 000 s00 001 p ppp ppp ppp ppp ppp
- *	- - - -  BC ADDR
- ***************************************************/
+/**
+ * S Z C OV 1 000 s00 001 p ppp ppp ppp ppp ppp
+ * - - - -  BC ADDR
+ */
 static void cp1610_bc(int dir)
 {
 	UINT16 offset = cp1610_readop(cp1610.r[7]);
@@ -740,10 +735,10 @@ static void cp1610_bc(int dir)
 	}
 }
 
-/***************************************************
- *	S Z C OV 1 000 s01 001 p ppp ppp ppp ppp ppp
- *	- - - -  BNC ADDR
- ***************************************************/
+/**
+ * S Z C OV 1 000 s01 001 p ppp ppp ppp ppp ppp
+ * - - - -  BNC ADDR
+ */
 static void cp1610_bnc(int dir)
 {
 	UINT16 offset = cp1610_readop(cp1610.r[7]);
@@ -759,10 +754,10 @@ static void cp1610_bnc(int dir)
 	}
 }
 
-/***************************************************
- *	S Z C OV 1 000 s00 010 p ppp ppp ppp ppp ppp
- *	- - - -  BOV ADDR
- ***************************************************/
+/**
+ * S Z C OV 1 000 s00 010 p ppp ppp ppp ppp ppp
+ * - - - -  BOV ADDR
+ */
 static void cp1610_bov(int dir)
 {
 	UINT16 offset = cp1610_readop(cp1610.r[7]);
@@ -778,10 +773,10 @@ static void cp1610_bov(int dir)
 	}
 }
 
-/***************************************************
- *	S Z C OV 1 000 s01 010 p ppp ppp ppp ppp ppp
- *	- - - -  BNOV ADDR
- ***************************************************/
+/**
+ * S Z C OV 1 000 s01 010 p ppp ppp ppp ppp ppp
+ * - - - -  BNOV ADDR
+ */
 static void cp1610_bnov(int dir)
 {
 	UINT16 offset = cp1610_readop(cp1610.r[7]);
@@ -797,10 +792,10 @@ static void cp1610_bnov(int dir)
 	}
 }
 
-/***************************************************
- *	S Z C OV 1 000 s00 011 p ppp ppp ppp ppp ppp
- *	- - - -  BPL ADDR
- ***************************************************/
+/**
+ * S Z C OV 1 000 s00 011 p ppp ppp ppp ppp ppp
+ * - - - -  BPL ADDR
+ */
 static void cp1610_bpl(int dir)
 {
 	UINT16 offset = cp1610_readop(cp1610.r[7]);
@@ -816,10 +811,10 @@ static void cp1610_bpl(int dir)
 	}
 }
 
-/***************************************************
- *	S Z C OV 1 000 s01 011 p ppp ppp ppp ppp ppp
- *	- - - -  BMI ADDR
- ***************************************************/
+/**
+ * S Z C OV 1 000 s01 011 p ppp ppp ppp ppp ppp
+ * - - - -  BMI ADDR
+ */
 static void cp1610_bmi(int dir)
 {
 	UINT16 offset = cp1610_readop(cp1610.r[7]);
@@ -835,10 +830,10 @@ static void cp1610_bmi(int dir)
 	}
 }
 
-/***************************************************
- *	S Z C OV 1 000 s00 100 p ppp ppp ppp ppp ppp
- *	- - - -  BZE ADDR
- ***************************************************/
+/**
+ * S Z C OV 1 000 s00 100 p ppp ppp ppp ppp ppp
+ * - - - -  BZE ADDR
+ */
 static void cp1610_bze(int dir)
 {
 	UINT16 offset = cp1610_readop(cp1610.r[7]);
@@ -854,10 +849,10 @@ static void cp1610_bze(int dir)
 	}
 }
 
-/***************************************************
- *	S Z C OV 1 000 s01 100 p ppp ppp ppp ppp ppp
- *	- - - -  BNZE ADDR
- ***************************************************/
+/**
+ * S Z C OV 1 000 s01 100 p ppp ppp ppp ppp ppp
+ * - - - -  BNZE ADDR
+ */
 static void cp1610_bnze(int dir)
 {
 	UINT16 offset = cp1610_readop(cp1610.r[7]);
@@ -873,10 +868,10 @@ static void cp1610_bnze(int dir)
 	}
 }
 
-/***************************************************
- *	S Z C OV 1 000 s00 101 p ppp ppp ppp ppp ppp
- *	- - - -  BLT ADDR
- ***************************************************/
+/**
+ * S Z C OV 1 000 s00 101 p ppp ppp ppp ppp ppp
+ * - - - -  BLT ADDR
+ */
 static void cp1610_blt(int dir)
 {
 	int condition1 = 0;
@@ -896,10 +891,10 @@ static void cp1610_blt(int dir)
 	}
 }
 
-/***************************************************
- *	S Z C OV 1 000 s01 101 p ppp ppp ppp ppp ppp
- *	- - - -  BGE ADDR
- ***************************************************/
+/**
+ * S Z C OV 1 000 s01 101 p ppp ppp ppp ppp ppp
+ * - - - -  BGE ADDR
+ */
 static void cp1610_bge(int dir)
 {
 	int condition1 = 0;
@@ -919,10 +914,10 @@ static void cp1610_bge(int dir)
 	}
 }
 
-/***************************************************
- *	S Z C OV 1 000 s00 110 p ppp ppp ppp ppp ppp
- *	- - - -  BLE ADDR
- ***************************************************/
+/**
+ * S Z C OV 1 000 s00 110 p ppp ppp ppp ppp ppp
+ * - - - -  BLE ADDR
+ */
 static void cp1610_ble(int dir)
 {
 	int condition1 = 0;
@@ -942,10 +937,10 @@ static void cp1610_ble(int dir)
 	}
 }
 
-/***************************************************
- *	S Z C OV 1 000 s01 110 p ppp ppp ppp ppp ppp
- *	- - - -  BGT ADDR
- ***************************************************/
+/**
+ * S Z C OV 1 000 s01 110 p ppp ppp ppp ppp ppp
+ * - - - -  BGT ADDR
+ */
 static void cp1610_bgt(int dir)
 {
 	int condition1 = 0;
@@ -965,10 +960,10 @@ static void cp1610_bgt(int dir)
 	}
 }
 
-/***************************************************
- *	S Z C OV 1 000 s00 111 p ppp ppp ppp ppp ppp
- *	- - - -  BUSC ADDR
- ***************************************************/
+/**
+ * S Z C OV 1 000 s00 111 p ppp ppp ppp ppp ppp
+ * - - - -  BUSC ADDR
+ */
 static void cp1610_busc(int dir)
 {
 	int condition1 = 0;
@@ -988,10 +983,10 @@ static void cp1610_busc(int dir)
 	}
 }
 
-/***************************************************
- *	S Z C OV 1 000 s01 111 p ppp ppp ppp ppp ppp
- *	- - - -  BESC ADDR
- ***************************************************/
+/**
+ * S Z C OV 1 000 s01 111 p ppp ppp ppp ppp ppp
+ * - - - -  BESC ADDR
+ */
 static void cp1610_besc(int dir)
 {
 	int condition1 = 0;
@@ -1011,30 +1006,21 @@ static void cp1610_besc(int dir)
 	}
 }
 
-/***************************************************
- *	S Z C OV 1 000 s1e e p ppp ppp ppp ppp ppp
- *	- - - -  BEXT ADDR, eeee
- ***************************************************/
+/**
+ * S Z C OV 1 000 s1e e p ppp ppp ppp ppp ppp
+ * - - - -  BEXT ADDR, eeee
+ */
 static void cp1610_bext(int ext, int dir)
 {
 	UINT16 offset = cp1610_readop(cp1610.r[7]);
 	cp1610.r[7]++;
-	/* TBD */
-	if (0)
-	{
-		cp1610.r[7] += (offset ^ dir);
-		cp1610_icount -= 9;
-	}
-	else
-	{
-		cp1610_icount -= 7;
-	}
+	cp1610_icount -= 7;
 }
 
-/***************************************************
- *	S Z C OV 1 001 000 sss a aaa aaa aaa aaa aaa
- *	- - - -  MVO Rs, ADDR
- ***************************************************/
+/**
+ * S Z C OV 1 001 000 sss a aaa aaa aaa aaa aaa
+ * - - - -  MVO Rs, ADDR
+ */
 static void cp1610_mvo(int s)
 {
 	UINT16 addr;
@@ -1045,10 +1031,10 @@ static void cp1610_mvo(int s)
 	cp1610_icount -= 11;
 }
 
-/***************************************************
- *	S Z C OV 1 001 mmm sss	(mmm = 0xx)
- *	- - - -  MVO@ Rs, Rm
- ***************************************************/
+/**
+ * S Z C OV 1 001 mmm sss  (mmm = 0xx)
+ * - - - -  MVO@ Rs, Rm
+ */
 static void cp1610_mvoat(int s, int m)
 {
 	cp1610.mask_interrupts = 1;
@@ -1056,10 +1042,10 @@ static void cp1610_mvoat(int s, int m)
 	cp1610_icount -= 9;
 }
 
-/***************************************************
- *	S Z C OV 1 001 mmm sss	(m = 10x or 110)
- *	- - - -  MVO@ Rs, Rm
- ***************************************************/
+/**
+ * S Z C OV 1 001 mmm sss  (m = 10x or 110)
+ * - - - -  MVO@ Rs, Rm
+ */
 static void cp1610_mvoat_i(int s, int m)
 {
 	cp1610.mask_interrupts = 1;
@@ -1068,10 +1054,10 @@ static void cp1610_mvoat_i(int s, int m)
 	cp1610_icount -= 9;
 }
 
-/***************************************************
- *	S Z C OV 1 001 111 sss I III III III III III
- *	- - - -  MVOI Rs, II
- ***************************************************/
+/**
+ * S Z C OV 1 001 111 sss I III III III III III
+ * - - - -  MVOI Rs, II
+ */
 static void cp1610_mvoi(int s)
 {
 	cp1610.mask_interrupts = 1;
@@ -1080,10 +1066,10 @@ static void cp1610_mvoi(int s)
 	cp1610_icount -= 9;
 }
 
-/***************************************************
- *	S Z C OV 1 010 000 ddd a aaa aaa aaa aaa aaa
- *	- - - -  MVI ADDR, Rd
- ***************************************************/
+/**
+ * S Z C OV 1 010 000 ddd a aaa aaa aaa aaa aaa
+ * - - - -  MVI ADDR, Rd
+ */
 static void cp1610_mvi(int d)
 {
 	UINT16 addr = cp1610_readop(cp1610.r[7]);
@@ -1092,20 +1078,20 @@ static void cp1610_mvi(int d)
 	cp1610_icount -= 10;
 }
 
-/***************************************************
- *	S Z C OV 1 010 mmm ddd	(mmm = 0xx)
- *	- - - -  MVI@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 1 010 mmm ddd  (mmm = 0xx)
+ * - - - -  MVI@ Rm, Rd
+ */
 static void cp1610_mviat(int m, int d)
 {
 	cp1610.r[d] = cp1610_readmem16(cp1610.r[m]);
 	cp1610_icount -= 8;
 }
 
-/***************************************************
- *	S Z C OV 1 010 mmm ddd	(mmm = 10x)
- *	- - - -  MVI@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 1 010 mmm ddd  (mmm = 10x)
+ * - - - -  MVI@ Rm, Rd
+ */
 static void cp1610_mviat_i(int m, int d)
 {
 	UINT16 temp = cp1610_readmem16(cp1610.r[m]);
@@ -1115,10 +1101,10 @@ static void cp1610_mviat_i(int m, int d)
 
 }
 
-/***************************************************
- *	S Z C OV 1 010 110 ddd
- *	- - - -  PULR Rd
- ***************************************************/
+/**
+ * S Z C OV 1 010 110 ddd
+ * - - - -  PULR Rd
+ */
 static void cp1610_pulr(int d)
 {
 	cp1610.r[6]--;
@@ -1126,10 +1112,10 @@ static void cp1610_pulr(int d)
 	cp1610_icount -= 11;
 }
 
-/***************************************************
- *	S Z C OV 1 010 111 ddd I III III III III III
- *	- - - -  MVII II, Rd
- ***************************************************/
+/**
+ * S Z C OV 1 010 111 ddd I III III III III III
+ * - - - -  MVII II, Rd
+ */
 static void cp1610_mvii(int d)
 {
 	UINT16 temp = cp1610_readop(cp1610.r[7]);
@@ -1138,10 +1124,10 @@ static void cp1610_mvii(int d)
 	cp1610_icount -= 8;
 }
 
-/***************************************************
- *	S Z C OV 1 011 000 ddd a aaa aaa aaa aaa aaa
- *	x x x x  ADD ADDR, Rd
- ***************************************************/
+/**
+ * S Z C OV 1 011 000 ddd a aaa aaa aaa aaa aaa
+ * x x x x  ADD ADDR, Rd
+ */
 static void cp1610_add(int d)
 {
 	UINT16 addr = cp1610_readop(cp1610.r[7]);
@@ -1154,10 +1140,10 @@ static void cp1610_add(int d)
 	cp1610_icount -= 10;
 }
 
-/***************************************************
- *	S Z C OV 1 011 mmm ddd	(mmm = 0xx)
- *	x x x x  ADD@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 1 011 mmm ddd  (mmm = 0xx)
+ * x x x x  ADD@ Rm, Rd
+ */
 static void cp1610_addat(int m, int d)
 {
 	UINT16 data = cp1610_readmem16(cp1610.r[m]);
@@ -1168,10 +1154,10 @@ static void cp1610_addat(int m, int d)
 	cp1610_icount -= 8;
 }
 
-/***************************************************
- *	S Z C OV 1 011 mmm ddd	(mmm = 10x)
- *	x x x x  ADD@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 1 011 mmm ddd  (mmm = 10x)
+ * x x x x  ADD@ Rm, Rd
+ */
 static void cp1610_addat_i(int m, int d)
 {
 	UINT16 data = cp1610_readmem16(cp1610.r[m]);
@@ -1183,10 +1169,10 @@ static void cp1610_addat_i(int m, int d)
 	cp1610_icount -= 8;
 }
 
-/***************************************************
- *	S Z C OV 1 011 mmm ddd	(mmm = 110)
- *	x x x x  ADD@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 1 011 mmm ddd  (mmm = 110)
+ * x x x x  ADD@ Rm, Rd
+ */
 static void cp1610_addat_d(int m, int d)
 {
 	UINT16 data;
@@ -1199,10 +1185,10 @@ static void cp1610_addat_d(int m, int d)
 	cp1610_icount -= 11;
 }
 
-/***************************************************
- *	S Z C OV 1 011 111 ddd I III III III III III
- *	x x x x  ADDI II, Rd
- ***************************************************/
+/**
+ * S Z C OV 1 011 111 ddd I III III III III III
+ * x x x x  ADDI II, Rd
+ */
 static void cp1610_addi(int d)
 {
 	UINT16 data;
@@ -1215,10 +1201,10 @@ static void cp1610_addi(int d)
 	cp1610_icount -= 8;
 }
 
-/***************************************************
- *	S Z C OV 1 100 000 ddd a aaa aaa aaa aaa aaa
- *	x x x x  SUB ADDR, Rd
- ***************************************************/
+/**
+ * S Z C OV 1 100 000 ddd a aaa aaa aaa aaa aaa
+ * x x x x  SUB ADDR, Rd
+ */
 static void cp1610_sub(int d)
 {
 	UINT16 addr = cp1610_readop(cp1610.r[7]);
@@ -1233,10 +1219,10 @@ static void cp1610_sub(int d)
 	cp1610_icount -= 10;
 }
 
-/***************************************************
- *	S Z C OV 1 100 mmm ddd	(mmm = 0xx)
- *	x x x x  SUB@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 1 100 mmm ddd  (mmm = 0xx)
+ * x x x x  SUB@ Rm, Rd
+ */
 static void cp1610_subat(int m, int d)
 {
 	UINT32 data = cp1610_readmem16(cp1610.r[m]);
@@ -1249,10 +1235,10 @@ static void cp1610_subat(int m, int d)
 	cp1610_icount -= 8;
 }
 
-/***************************************************
- *	S Z C OV 1 100 mmm ddd	(mmm = 10x)
- *	x x x x  SUB@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 1 100 mmm ddd  (mmm = 10x)
+ * x x x x  SUB@ Rm, Rd
+ */
 static void cp1610_subat_i(int m, int d)
 {
 	UINT32 data = cp1610_readmem16(cp1610.r[m]);
@@ -1266,10 +1252,10 @@ static void cp1610_subat_i(int m, int d)
 	cp1610_icount -= 8;
 }
 
-/***************************************************
- *	S Z C OV 1 100 mmm ddd	(mmm = 110)
- *	x x x x  SUB@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 1 100 mmm ddd  (mmm = 110)
+ * x x x x  SUB@ Rm, Rd
+ */
 static void cp1610_subat_d(int m, int d)
 {
 	UINT32 data;
@@ -1284,10 +1270,10 @@ static void cp1610_subat_d(int m, int d)
 	cp1610_icount -= 11;
 }
 
-/***************************************************
- *	S Z C OV 1 100 111 ddd I III III III III III
- *	x x x x  SUBI II, Rd
- ***************************************************/
+/**
+ * S Z C OV 1 100 111 ddd I III III III III III
+ * x x x x  SUBI II, Rd
+ */
 static void cp1610_subi(int d)
 {
 	UINT32 data;
@@ -1302,10 +1288,10 @@ static void cp1610_subi(int d)
 	cp1610_icount -= 8;
 }
 
-/***************************************************
- *	S Z C OV 1 101 000 ddd a aaa aaa aaa aaa aaa
- *	x x x x  CMP ADDR, Rd
- ***************************************************/
+/**
+ * S Z C OV 1 101 000 ddd a aaa aaa aaa aaa aaa
+ * x x x x  CMP ADDR, Rd
+ */
 static void cp1610_cmp(int d)
 {
 	UINT16 addr = cp1610_readop(cp1610.r[7]);
@@ -1321,10 +1307,10 @@ static void cp1610_cmp(int d)
 	cp1610_icount -= 10;
 }
 
-/***************************************************
- *	S Z C OV 1 101 mmm ddd	(mmm = 0xx)
- *	x x x x  CMP@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 1 101 mmm ddd  (mmm = 0xx)
+ * x x x x  CMP@ Rm, Rd
+ */
 static void cp1610_cmpat(int m, int d)
 {
 	UINT32 data = cp1610_readmem16(cp1610.r[m]);
@@ -1338,10 +1324,10 @@ static void cp1610_cmpat(int m, int d)
 	cp1610_icount -= 8;
 }
 
-/***************************************************
- *	S Z C OV 1 101 mmm ddd	(mmm = 10x)
- *	x x x x  CMP@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 1 101 mmm ddd  (mmm = 10x)
+ * x x x x  CMP@ Rm, Rd
+ */
 static void cp1610_cmpat_i(int m, int d)
 {
 	UINT32 data = cp1610_readmem16(cp1610.r[m]);
@@ -1356,10 +1342,10 @@ static void cp1610_cmpat_i(int m, int d)
 	cp1610_icount -= 8;
 }
 
-/***************************************************
- *	S Z C OV 1 101 mmm ddd	(mmm = 110)
- *	x x x x  CMP@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 1 101 mmm ddd  (mmm = 110)
+ * x x x x  CMP@ Rm, Rd
+ */
 static void cp1610_cmpat_d(int m, int d)
 {
 	UINT32 data;
@@ -1375,10 +1361,10 @@ static void cp1610_cmpat_d(int m, int d)
 	cp1610_icount -= 11;
 }
 
-/***************************************************
- *	S Z C OV 1 101 111 ddd I III III III III III
- *	x x x x  CMPI II, Rd
- ***************************************************/
+/**
+ * S Z C OV 1 101 111 ddd I III III III III III
+ * x x x x  CMPI II, Rd
+ */
 static void cp1610_cmpi(int d)
 {
 	UINT32 data;
@@ -1394,10 +1380,10 @@ static void cp1610_cmpi(int d)
 	cp1610_icount -= 8;
 }
 
-/***************************************************
- *	S Z C OV 1 110 000 ddd a aaa aaa aaa aaa aaa
- *	x x - -  AND ADDR, Rd
- ***************************************************/
+/**
+ * S Z C OV 1 110 000 ddd a aaa aaa aaa aaa aaa
+ * x x - -  AND ADDR, Rd
+ */
 static void cp1610_and(int d)
 {
 	UINT16 addr = cp1610_readop(cp1610.r[7]);
@@ -1409,10 +1395,10 @@ static void cp1610_and(int d)
 	cp1610_icount -= 10;
 }
 
-/***************************************************
- *	S Z C OV 1 110 mmm ddd	(mmm = 0xx)
- *	x x - -  AND@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 1 110 mmm ddd  (mmm = 0xx)
+ * x x - -  AND@ Rm, Rd
+ */
 static void cp1610_andat(int m, int d)
 {
 	UINT16 data = cp1610_readmem16(cp1610.r[m]);
@@ -1422,10 +1408,10 @@ static void cp1610_andat(int m, int d)
 	cp1610_icount -= 8;
 }
 
-/***************************************************
- *	S Z C OV 1 110 mmm ddd	(mmm = 10x)
- *	x x - -  AND@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 1 110 mmm ddd  (mmm = 10x)
+ * x x - -  AND@ Rm, Rd
+ */
 static void cp1610_andat_i(int m, int d)
 {
 	UINT16 data = cp1610_readmem16(cp1610.r[m]);
@@ -1436,10 +1422,10 @@ static void cp1610_andat_i(int m, int d)
 	cp1610_icount -= 8;
 }
 
-/***************************************************
- *	S Z C OV 1 110 mmm ddd	(mmm = 110)
- *	x x - -  AND@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 1 110 mmm ddd  (mmm = 110)
+ * x x - -  AND@ Rm, Rd
+ */
 static void cp1610_andat_d(int m, int d)
 {
 	UINT16 data;
@@ -1451,10 +1437,10 @@ static void cp1610_andat_d(int m, int d)
 	cp1610_icount -= 11;
 }
 
-/***************************************************
- *	S Z C OV 1 110 111 ddd I III III III III III
- *	x x - -  AND II, Rd
- ***************************************************/
+/**
+ * S Z C OV 1 110 111 ddd I III III III III III
+ * x x - -  AND II, Rd
+ */
 static void cp1610_andi(int d)
 {
 	UINT16 data;
@@ -1466,10 +1452,10 @@ static void cp1610_andi(int d)
 	cp1610_icount -= 8;
 }
 
-/***************************************************
- *	S Z C OV 1 111 000 ddd a aaa aaa aaa aaa aaa
- *	x x - -  XOR ADDR, Rd
- ***************************************************/
+/**
+ * S Z C OV 1 111 000 ddd a aaa aaa aaa aaa aaa
+ * x x - -  XOR ADDR, Rd
+ */
 static void cp1610_xor(int d)
 {
 	UINT16 addr = cp1610_readop(cp1610.r[7]);
@@ -1481,10 +1467,10 @@ static void cp1610_xor(int d)
 	cp1610_icount -= 10;
 }
 
-/***************************************************
- *	S Z C OV 1 111 mmm ddd	(mmm = 0xx)
- *	x x - -  XOR@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 1 111 mmm ddd  (mmm = 0xx)
+ * x x - -  XOR@ Rm, Rd
+ */
 static void cp1610_xorat(int m, int d)
 {
 	UINT16 data = cp1610_readmem16(cp1610.r[m]);
@@ -1494,10 +1480,10 @@ static void cp1610_xorat(int m, int d)
 	cp1610_icount -= 8;
 }
 
-/***************************************************
- *	S Z C OV 1 111 mmm ddd	(mmm = 10x)
- *	x x - -  XOR@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 1 111 mmm ddd  (mmm = 10x)
+ * x x - -  XOR@ Rm, Rd
+ */
 static void cp1610_xorat_i(int m, int d)
 {
 	UINT16 data = cp1610_readmem16(cp1610.r[m]);
@@ -1508,10 +1494,10 @@ static void cp1610_xorat_i(int m, int d)
 	cp1610_icount -= 8;
 }
 
-/***************************************************
- *	S Z C OV 1 111 mmm ddd	(mmm = 110)
- *	x x - -  XOR@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 1 111 mmm ddd  (mmm = 110)
+ * x x - -  XOR@ Rm, Rd
+ */
 static void cp1610_xorat_d(int m, int d)
 {
 	UINT16 data;
@@ -1523,10 +1509,10 @@ static void cp1610_xorat_d(int m, int d)
 	cp1610_icount -= 11;
 }
 
-/***************************************************
- *	S Z C OV 1 111 111 ddd I III III III III III
- *	x x - -  XOR II, Rd
- ***************************************************/
+/**
+ * S Z C OV 1 111 111 ddd I III III III III III
+ * x x - -  XOR II, Rd
+ */
 static void cp1610_xori(int d)
 {
 	UINT16 data;
@@ -1544,10 +1530,10 @@ void cp1610_reset(void)
 	cpunum_set_input_line(cpu_getactivecpu(), CP1610_RESET, PULSE_LINE);
 }
 
-/***************************************************
- *	S Z C OV 0x001  1 010 mmm ddd	(mmm = 0xx)
- *	- - - -  SDBD, MVI@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 0x001  1 010 mmm ddd   (mmm = 0xx)
+ * - - - -  SDBD, MVI@ Rm, Rd
+ */
 static void cp1610_sdbd_mviat(int r, int d)
 {
 	cp1610.r[d] = cp1610_readmem16(cp1610.r[r]) & 0xff;
@@ -1555,10 +1541,10 @@ static void cp1610_sdbd_mviat(int r, int d)
 	cp1610_icount -= 14;
 }
 
-/***************************************************
- *	S Z C OV 0x001  1 010 mmm ddd	(mmm = 10x)
- *	- - - -  SDBD, MVI@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 0x001  1 010 mmm ddd   (mmm = 10x)
+ * - - - -  SDBD, MVI@ Rm, Rd
+ */
 static void cp1610_sdbd_mviat_i(int r, int d)
 {
 	UINT16 temp;
@@ -1571,10 +1557,10 @@ static void cp1610_sdbd_mviat_i(int r, int d)
 	cp1610_icount -= 14;
 }
 
-/***************************************************
- *	S Z C OV 0x001  1 010 mmm ddd	(mmm = 101)
- *	- - - -  SDBD, MVI@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 0x001  1 010 mmm ddd   (mmm = 101)
+ * - - - -  SDBD, MVI@ Rm, Rd
+ */
 static void cp1610_sdbd_mviat_d(int r, int d)
 {
 	cp1610.r[r]--;
@@ -1584,10 +1570,10 @@ static void cp1610_sdbd_mviat_d(int r, int d)
 	cp1610_icount -= 17;
 }
 
-/************************************************************************
- *	S Z C OV 0x001  1 010 111 ddd  x xxx xLL LLL LLL  x xxx xUU UUU UUU
- *	- - - -  SDBD, MVII I-I, Rd
- ************************************************************************/
+/**
+ * S Z C OV 0x001  1 010 111 ddd  x xxx xLL LLL LLL  x xxx xUU UUU UUU
+ * - - - -  SDBD, MVII I-I, Rd
+ */
 static void cp1610_sdbd_mvii(int d)
 {
 	UINT16 addr;
@@ -1599,10 +1585,10 @@ static void cp1610_sdbd_mvii(int d)
 	cp1610_icount -= 14;
 }
 
-/***************************************************
- *	S Z C OV 0x001  1 011 mmm ddd	(mmm = 0xx)
- *	x x x x  SDBD, ADD@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 0x001  1 011 mmm ddd   (mmm = 0xx)
+ * x x x x  SDBD, ADD@ Rm, Rd
+ */
 static void cp1610_sdbd_addat(int r, int d)
 {
 	UINT16 temp;
@@ -1615,10 +1601,10 @@ static void cp1610_sdbd_addat(int r, int d)
 	cp1610_icount -= 14;
 }
 
-/***************************************************
- *	S Z C OV 0x001  1 011 mmm ddd	(mmm = 10x)
- *	x x x x  SDBD, ADD@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 0x001  1 011 mmm ddd   (mmm = 10x)
+ * x x x x  SDBD, ADD@ Rm, Rd
+ */
 static void cp1610_sdbd_addat_i(int r, int d)
 {
 	UINT16 temp;
@@ -1633,10 +1619,10 @@ static void cp1610_sdbd_addat_i(int r, int d)
 	cp1610_icount -= 14;
 }
 
-/***************************************************
- *	S Z C OV 0x001  1 011 mmm ddd	(mmm = 101)
- *	x x x x  SDBD, ADD@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 0x001  1 011 mmm ddd   (mmm = 101)
+ * x x x x  SDBD, ADD@ Rm, Rd
+ */
 static void cp1610_sdbd_addat_d(int r, int d)
 {
 	UINT16 temp;
@@ -1651,10 +1637,10 @@ static void cp1610_sdbd_addat_d(int r, int d)
 	cp1610_icount -= 17;
 }
 
-/************************************************************************
- *	S Z C OV 0x001  1 011 111 ddd  x xxx xLL LLL LLL  x xxx xUU UUU UUU
- *	x x x x  SDBD, ADDI I-I, Rd
- ************************************************************************/
+/**
+ * S Z C OV 0x001  1 011 111 ddd  x xxx xLL LLL LLL  x xxx xUU UUU UUU
+ * x x x x  SDBD, ADDI I-I, Rd
+ */
 static void cp1610_sdbd_addi(int d)
 {
 	UINT16 addr;
@@ -1671,10 +1657,10 @@ static void cp1610_sdbd_addi(int d)
 	cp1610_icount -= 14;
 }
 
-/***************************************************
- *	S Z C OV 0x001  1 100 mmm ddd	(mmm = 0xx)
- *	x x x x  SDBD, SUB@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 0x001  1 100 mmm ddd   (mmm = 0xx)
+ * x x x x  SDBD, SUB@ Rm, Rd
+ */
 static void cp1610_sdbd_subat(int r, int d)
 {
 	UINT32 temp;
@@ -1689,10 +1675,10 @@ static void cp1610_sdbd_subat(int r, int d)
 	cp1610_icount -= 14;
 }
 
-/***************************************************
- *	S Z C OV 0x001  1 100 mmm ddd	(mmm = 10x)
- *	x x x x  SDBD, SUB@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 0x001  1 100 mmm ddd   (mmm = 10x)
+ * x x x x  SDBD, SUB@ Rm, Rd
+ */
 static void cp1610_sdbd_subat_i(int r, int d)
 {
 	UINT32 temp;
@@ -1709,10 +1695,10 @@ static void cp1610_sdbd_subat_i(int r, int d)
 	cp1610_icount -= 14;
 }
 
-/***************************************************
- *	S Z C OV 0x001  1 100 mmm ddd	(mmm = 101)
- *	x x x x  SDBD, SUB@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 0x001  1 100 mmm ddd   (mmm = 101)
+ * x x x x  SDBD, SUB@ Rm, Rd
+ */
 static void cp1610_sdbd_subat_d(int r, int d)
 {
 	UINT32 temp;
@@ -1729,10 +1715,10 @@ static void cp1610_sdbd_subat_d(int r, int d)
 	cp1610_icount -= 17;
 }
 
-/************************************************************************
- *	S Z C OV 0x001  1 100 111 ddd  x xxx xLL LLL LLL  x xxx xUU UUU UUU
- *	x x x x  SDBD, SUBI I-I, Rd
- ************************************************************************/
+/**
+ * S Z C OV 0x001  1 100 111 ddd  x xxx xLL LLL LLL  x xxx xUU UUU UUU
+ * x x x x  SDBD, SUBI I-I, Rd
+ */
 static void cp1610_sdbd_subi(int d)
 {
 	UINT16 addr;
@@ -1751,10 +1737,10 @@ static void cp1610_sdbd_subi(int d)
 	cp1610_icount -= 14;
 }
 
-/***************************************************
- *	S Z C OV 0x001  1 101 mmm ddd	(mmm = 0xx)
- *	x x x x  SDBD, CMP@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 0x001  1 101 mmm ddd   (mmm = 0xx)
+ * x x x x  SDBD, CMP@ Rm, Rd
+ */
 static void cp1610_sdbd_cmpat(int r, int d)
 {
 	UINT32 temp;
@@ -1770,10 +1756,10 @@ static void cp1610_sdbd_cmpat(int r, int d)
 	cp1610_icount -= 14;
 }
 
-/***************************************************
- *	S Z C OV 0x001  1 101 mmm ddd	(mmm = 10x)
- *	x x x x  SDBD, CMP@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 0x001  1 101 mmm ddd   (mmm = 10x)
+ * x x x x  SDBD, CMP@ Rm, Rd
+ */
 static void cp1610_sdbd_cmpat_i(int r, int d)
 {
 	UINT32 temp;
@@ -1791,10 +1777,10 @@ static void cp1610_sdbd_cmpat_i(int r, int d)
 	cp1610_icount -= 14;
 }
 
-/***************************************************
- *	S Z C OV 0x001  1 101 mmm ddd	(mmm = 101)
- *	x x x x  SDBD, CMP@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 0x001  1 101 mmm ddd   (mmm = 101)
+ * x x x x  SDBD, CMP@ Rm, Rd
+ */
 static void cp1610_sdbd_cmpat_d(int r, int d)
 {
 	UINT32 temp;
@@ -1812,10 +1798,10 @@ static void cp1610_sdbd_cmpat_d(int r, int d)
 	cp1610_icount -= 17;
 }
 
-/************************************************************************
- *	S Z C OV 0x001  1 101 111 ddd  x xxx xLL LLL LLL  x xxx xUU UUU UUU
- *	x x x x  SDBD, CMPI I-I, Rd
- ************************************************************************/
+/**
+ * S Z C OV 0x001  1 101 111 ddd  x xxx xLL LLL LLL  x xxx xUU UUU UUU
+ * x x x x  SDBD, CMPI I-I, Rd
+ */
 static void cp1610_sdbd_cmpi(int d)
 {
 	UINT16 addr;
@@ -1835,10 +1821,10 @@ static void cp1610_sdbd_cmpi(int d)
 	cp1610_icount -= 14;
 }
 
-/***************************************************
- *	S Z C OV 0x001  1 110 mmm ddd	(mmm = 0xx)
- *	x x - -  SDBD, AND@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 0x001  1 110 mmm ddd   (mmm = 0xx)
+ * x x - -  SDBD, AND@ Rm, Rd
+ */
 static void cp1610_sdbd_andat(int r, int d)
 {
 	UINT16 temp;
@@ -1850,10 +1836,10 @@ static void cp1610_sdbd_andat(int r, int d)
 	cp1610_icount -= 14;
 }
 
-/***************************************************
- *	S Z C OV 0x001  1 110 mmm ddd	(mmm = 10x)
- *	x x - -  SDBD, AND@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 0x001  1 110 mmm ddd   (mmm = 10x)
+ * x x - -  SDBD, AND@ Rm, Rd
+ */
 static void cp1610_sdbd_andat_i(int r, int d)
 {
 	UINT16 temp;
@@ -1867,10 +1853,10 @@ static void cp1610_sdbd_andat_i(int r, int d)
 	cp1610_icount -= 14;
 }
 
-/***************************************************
- *	S Z C OV 0x001  1 110 mmm ddd	(mmm = 101)
- *	x x - -  SDBD, AND@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 0x001  1 110 mmm ddd   (mmm = 101)
+ * x x - -  SDBD, AND@ Rm, Rd
+ */
 static void cp1610_sdbd_andat_d(int r, int d)
 {
 	UINT16 temp;
@@ -1884,10 +1870,10 @@ static void cp1610_sdbd_andat_d(int r, int d)
 	cp1610_icount -= 17;
 }
 
-/************************************************************************
- *	S Z C OV 0x001  1 110 111 ddd  x xxx xLL LLL LLL  x xxx xUU UUU UUU
- *	x x - -  SDBD, ANDI I-I, Rd
- ************************************************************************/
+/**
+ * S Z C OV 0x001  1 110 111 ddd  x xxx xLL LLL LLL  x xxx xUU UUU UUU
+ * x x - -  SDBD, ANDI I-I, Rd
+ */
 static void cp1610_sdbd_andi(int d)
 {
 	UINT16 addr;
@@ -1901,10 +1887,10 @@ static void cp1610_sdbd_andi(int d)
 	cp1610_icount -= 14;
 }
 
-/***************************************************
- *	S Z C OV 0x001  1 111 mmm ddd	(mmm = 0xx)
- *	x x - -  SDBD, XOR@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 0x001  1 111 mmm ddd   (mmm = 0xx)
+ * x x - -  SDBD, XOR@ Rm, Rd
+ */
 static void cp1610_sdbd_xorat(int r, int d)
 {
 	UINT16 temp;
@@ -1916,10 +1902,10 @@ static void cp1610_sdbd_xorat(int r, int d)
 	cp1610_icount -= 14;
 }
 
-/***************************************************
- *	S Z C OV 0x001  1 111 mmm ddd	(mmm = 10x)
- *	x x - -  SDBD, XOR@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 0x001  1 111 mmm ddd   (mmm = 10x)
+ * x x - -  SDBD, XOR@ Rm, Rd
+ */
 static void cp1610_sdbd_xorat_i(int r, int d)
 {
 	UINT16 temp;
@@ -1933,10 +1919,10 @@ static void cp1610_sdbd_xorat_i(int r, int d)
 	cp1610_icount -= 14;
 }
 
-/***************************************************
- *	S Z C OV 0x001  1 111 mmm ddd	(mmm = 101)
- *	x x - -  SDBD, XOR@ Rm, Rd
- ***************************************************/
+/**
+ * S Z C OV 0x001  1 111 mmm ddd   (mmm = 101)
+ * x x - -  SDBD, XOR@ Rm, Rd
+ */
 static void cp1610_sdbd_xorat_d(int r, int d)
 {
 	UINT16 temp;
@@ -1950,10 +1936,10 @@ static void cp1610_sdbd_xorat_d(int r, int d)
 	cp1610_icount -= 17;
 }
 
-/************************************************************************
- *	S Z C OV 0x001  1 111 111 ddd  x xxx xLL LLL LLL  x xxx xUU UUU UUU
- *	x x - -  SDBD, XORI I-I, Rd
- ************************************************************************/
+/**
+ * S Z C OV 0x001  1 111 111 ddd  x xxx xLL LLL LLL  x xxx xUU UUU UUU
+ * x x - -  SDBD, XORI I-I, Rd
+ */
 static void cp1610_sdbd_xori(int d)
 {
 	UINT16 addr;
@@ -1967,20 +1953,20 @@ static void cp1610_sdbd_xori(int d)
 	cp1610_icount -= 14;
 }
 
-/***************************************************
- *	S Z C OV b baa aaa a00  x xxx xxa aaa aaa aaa
- *	- - - -  JSR R1bb, ADDR
- ***************************************************/
+/**
+ * S Z C OV b baa aaa a00  x xxx xxa aaa aaa aaa
+ * - - - -  JSR R1bb, ADDR
+ */
 static void cp1610_jsr(int r, UINT16 addr)
 {
 	cp1610.r[r] = cp1610.r[7];
 	cp1610.r[7] = addr;
 }
 
-/***************************************************
- *	S Z C OV b baa aaa a01  x xxx xxa aaa aaa aaa
- *	- - - -  JSRE R1bb, ADDR
- ***************************************************/
+/**
+ * S Z C OV b baa aaa a01  x xxx xxa aaa aaa aaa
+ * - - - -  JSRE R1bb, ADDR
+ */
 static void cp1610_jsre(int r, UINT16 addr)
 {
 	cp1610.r[r] = cp1610.r[7];
@@ -1988,10 +1974,10 @@ static void cp1610_jsre(int r, UINT16 addr)
 	cp1610.intr_enabled = 1;
 }
 
-/***************************************************
- *	S Z C OV b baa aaa a10  x xxx xxa aaa aaa aaa
- *	- - - -  JSRD R1bb, ADDR
- ***************************************************/
+/**
+ * S Z C OV b baa aaa a10  x xxx xxa aaa aaa aaa
+ * - - - -  JSRD R1bb, ADDR
+ */
 static void cp1610_jsrd(int r, UINT16 addr)
 {
 	cp1610.r[r] = cp1610.r[7];
@@ -1999,29 +1985,29 @@ static void cp1610_jsrd(int r, UINT16 addr)
 	cp1610.intr_enabled = 0;
 }
 
-/***************************************************
- *	S Z C OV 1 1aa aaa a00  x xxx xxa aaa aaa aaa
- *	- - - -  J ADDR
- ***************************************************/
+/**
+ * S Z C OV 1 1aa aaa a00  x xxx xxa aaa aaa aaa
+ * - - - -  J ADDR
+ */
 static void cp1610_j(UINT16 addr)
 {
 	cp1610.r[7] = addr;
 }
 
-/***************************************************
- *	S Z C OV 1 1aa aaa a01  x xxx xxa aaa aaa aaa
- *	- - - -  JE ADDR
- ***************************************************/
+/**
+ * S Z C OV 1 1aa aaa a01  x xxx xxa aaa aaa aaa
+ * - - - -  JE ADDR
+ */
 static void cp1610_je(UINT16 addr)
 {
 	cp1610.r[7] = addr;
 	cp1610.intr_enabled = 1;
 }
 
-/***************************************************
- *	S Z C OV 1 1aa aaa a10  x xxx xxa aaa aaa aaa
- *	- - - -  JD ADDR
- ***************************************************/
+/**
+ * S Z C OV 1 1aa aaa a10  x xxx xxa aaa aaa aaa
+ * - - - -  JD ADDR
+ */
 static void cp1610_jd(UINT16 addr)
 {
 	cp1610.r[7] = addr;
@@ -2032,7 +2018,8 @@ static void cp1610_do_sdbd(void)
 {
 	UINT16 sdbdtype, dest;
 
-	/* Even though SDBD is uninterruptable, we don't need to set the mask bit,
+	/*
+	 * Even though SDBD is uninterruptable, we don't need to set the mask bit,
 	 * because we already treat the SDBD prefixed instructions as uninterruptable
 	 */
 
@@ -2147,7 +2134,9 @@ static void cp1610_do_jumps(void)
 	cp1610_icount -= 12;
 }
 
-/* Execute cycles - returns number of cycles actually run */
+/**
+ * Execute cycles - returns number of cycles actually run
+ */
 int cp1610_execute(int cycles)
 {
 	UINT16 opcode;
@@ -3409,7 +3398,7 @@ static void cp1610_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-	/* --- the following bits of info are returned as 64-bit signed integers --- */
+	/* the following bits of info are returned as 64-bit signed integers */
 	case CPUINFO_INT_PREVIOUSPC:	break;	/* TODO? */
 	case CPUINFO_INT_INPUT_STATE + CP1610_INT_INTRM:
 	case CPUINFO_INT_INPUT_STATE + CP1610_RESET:
@@ -3434,7 +3423,7 @@ void cp1610_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-	/* --- the following bits of info are returned as 64-bit signed integers --- */
+	/* the following bits of info are returned as 64-bit signed integers */
 	case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(cp1610_Regs);	break;
 	case CPUINFO_INT_INPUT_LINES:						info->i = 2;			break;
 	case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;			break;
@@ -3472,7 +3461,7 @@ void cp1610_get_info(UINT32 state, union cpuinfo *info)
 	case CPUINFO_INT_PC:
 	case CPUINFO_INT_REGISTER + CP1610_R7: info->i = cp1610.r[7];			break;
 
-	/* --- the following bits of info are returned as pointers to data or functions --- */
+	/* the following bits of info are returned as pointers to data or functions */
 	case CPUINFO_PTR_SET_INFO:						info->setinfo = cp1610_set_info;		break;
 	case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = cp1610_get_context;	break;
 	case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = cp1610_set_context;	break;
@@ -3486,7 +3475,7 @@ void cp1610_get_info(UINT32 state, union cpuinfo *info)
 	case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = cp1610_reg_layout;			break;
 	case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = cp1610_win_layout;			break;
 
-	/* --- the following bits of info are returned as NULL-terminated strings --- */
+	/* the following bits of info are returned as NULL-terminated strings */
 	case CPUINFO_STR_NAME: 			strcpy(info->s = cpuintrf_temp_str(), "CP1610");		break;
 	case CPUINFO_STR_CORE_FAMILY:	strcpy(info->s = cpuintrf_temp_str(), "");				break;
 	case CPUINFO_STR_CORE_VERSION:	strcpy(info->s = cpuintrf_temp_str(), "1.0");			break;

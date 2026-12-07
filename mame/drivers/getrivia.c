@@ -1,35 +1,33 @@
 // license:BSD-3-Clause
 // copyright-holders:Fabio Priuli
 /*
-
-Trivia By Greyhound Electronics
-
-  driver by Pierpaolo Prazzoli and graphic fixes by Tomasz Slanina
-  based on Find Out driver
-
-ROM BOARD (2764 ROMs)
-
-FILE            CS
-TRIVB1.BIN      D900
-TRIVB2.BIN      4600
-
-ROM BOARD (27128 ROMs)
-
-FILE            CS
-SPRT1_9.BIN     8600
-GENERAL5.BIN    A900
-ENTR2_9.BIN     B300
-COMC2_9.BIN     2800
-HCKY5_9.BIN     3700
-
-ROM board has a part # UVM10B  1984
-Main board has a part # UV-1B Rev 5 1982-83-84
-
-Processor: Z80
-Support Chips:(2) 8255s
-RAM: 6117on ROM board and (24) MCM4517s on main board
-
-*/
+ * Trivia By Greyhound Electronics
+ *
+ *   driver by Pierpaolo Prazzoli and graphic fixes by Tomasz Slanina
+ *   based on Find Out driver
+ *
+ * ROM BOARD (2764 ROMs)
+ *
+ * FILE            CS
+ * TRIVB1.BIN      D900
+ * TRIVB2.BIN      4600
+ *
+ * ROM BOARD (27128 ROMs)
+ *
+ * FILE            CS
+ * SPRT1_9.BIN     8600
+ * GENERAL5.BIN    A900
+ * ENTR2_9.BIN     B300
+ * COMC2_9.BIN     2800
+ * HCKY5_9.BIN     3700
+ *
+ * ROM board has a part # UVM10B  1984
+ * Main board has a part # UV-1B Rev 5 1982-83-84
+ *
+ * Processor: Z80
+ * Support Chips:(2) 8255s
+ * RAM: 6117on ROM board and (24) MCM4517s on main board
+ */
 
 #include "driver.h"
 #include "machine/8255ppi.h"
@@ -50,16 +48,12 @@ static WRITE8_HANDLER( getrivia_bitmap_w )
 
 	fg = drawctrl[0] & 7;
 	bg = 2;
-	mask = 0xff;//drawctrl[2];
+	mask = 0xff; /* drawctrl[2]; */
 	bits = drawctrl[1];
 
 	sx = 8 * (offset % 64);
 	sy = offset / 64;
 	sy = (sy + yadd) & 0xff;
-
-
-//if (mask != bits)
-//  ui_popup("color %02x bits %02x mask %02x\n",fg,bits,mask);
 
 	if (mask & 0x80) plot_pixel(tmpbitmap,sx+0,sy,(bits & 0x80) ? fg : bg);
 	if (mask & 0x40) plot_pixel(tmpbitmap,sx+1,sy,(bits & 0x40) ? fg : bg);
@@ -191,7 +185,7 @@ INPUT_PORTS_START( getrivia )
 	PORT_DIPNAME( 0x03, 0x03, "Questions" )
 	PORT_DIPSETTING(    0x00, "4" )
 	PORT_DIPSETTING(    0x01, "5" )
-//  PORT_DIPSETTING(    0x02, "5" )
+/* PORT_DIPSETTING(    0x02, "5" ) */
 	PORT_DIPSETTING(    0x03, "6" )
 	PORT_DIPNAME( 0x04, 0x04, "Show Answer" )
 	PORT_DIPSETTING(    0x04, DEF_STR( No ) )
@@ -442,27 +436,26 @@ ROM_START( sextriv2 )
 	ROM_LOAD( "novelty_sex",     0x18000, 0x4000, CRC(26603979) SHA1(78061741e5224b3162be51e637a2fbb9a48962a3) )
 ROM_END
 
-/***************************************************
-Rom board is UVM-4B
-
-Contains 5 2764 eproms, MMI PAL16R4CN
-
-Battery (3V litium battery) backed up HM6117P-4
-
-Roms labeled as:
-
-4/1  at spot 1
-BLJK at spot 2
-POKR at spot 3
-SPRD at spot 4
-SLOT at spot 3
-
-Alt set included BONE in place of SPRD & a newer SLOT
-
-These board sets may also be known as the V116 (or V16)
-sets as the alt set also included that name on the labels
-
-****************************************************/
+/*
+ * Rom board is UVM-4B
+ *
+ * Contains 5 2764 eproms, MMI PAL16R4CN
+ *
+ * Battery (3V litium battery) backed up HM6117P-4
+ *
+ * Roms labeled as:
+ *
+ * 4/1  at spot 1
+ * BLJK at spot 2
+ * POKR at spot 3
+ * SPRD at spot 4
+ * SLOT at spot 3
+ *
+ * Alt set included BONE in place of SPRD & a newer SLOT
+ *
+ * These board sets may also be known as the V116 (or V16)
+ * sets as the alt set also included that name on the labels
+ */
 
 ROM_START( gs4002 )
 	ROM_REGION( 0x18000, REGION_CPU1, 0 )
@@ -485,44 +478,42 @@ ROM_START( gs4002a )
 ROM_END
 
 /*
-Greyhound Poker board...
-
-Standard Greyhound Electronics Inc UV-1B mainboard.
-
-Rom board UVM 10 B or UMV 10 C
-
-Battery backed up NEC D449C ram
-PAL16R4
-74L374
-
-Roms in this order on the UMV 10 C board:
-
-Label        Normaly in the slot
---------------------------------
-High
-Control
-rom1         Joker Poker
-rom2         Black jack
-rom3         Rolling Bones
-rom4         Casino Slots
-rom5         Horse Race
-
-For UMV 10 B: 1C, 2C, 1, 2, 3, 4, & 5
-
-There looks to be several types and combos for these, some are "ICB" or "IAM"
-It also looks like operators mixed & matched to upgrade (some times incorrectly)
-their boards.  Sets will be filled in as found and dumped.
-
-There are some versions, like, the ICB sets that use 2764 roms for all roms. While the IAM set uses
-27128 roms for all roms.  These roms are the correct size, but it's currently not known if the rom
-board (UVM 10 B/C) "sees" them as 27128 or the standard size of 2764.
-
-Dumped, but not known to be supported by any High/Control combo:
-ROM_LOAD( "rollingbones_am_3-16-84",  0x16000, 0x4000, CRC(41879e9b) SHA1(5106d5772bf43b28817e27efd16c785359cd929e) ) // Might work with IAM control, once it gets figured out
-
-The ICB set may also be known as the M105 set as some label sets included that name.
-
-*/
+ * Greyhound Poker board...
+ *
+ * Standard Greyhound Electronics Inc UV-1B mainboard.
+ *
+ * Rom board UVM 10 B or UMV 10 C
+ *
+ * Battery backed up NEC D449C ram
+ * PAL16R4
+ * 74L374
+ *
+ * Roms in this order on the UMV 10 C board:
+ *
+ * Label        Normaly in the slot
+ * High
+ * Control
+ * rom1         Joker Poker
+ * rom2         Black jack
+ * rom3         Rolling Bones
+ * rom4         Casino Slots
+ * rom5         Horse Race
+ *
+ * For UMV 10 B: 1C, 2C, 1, 2, 3, 4, & 5
+ *
+ * There looks to be several types and combos for these, some are "ICB" or "IAM"
+ * It also looks like operators mixed & matched to upgrade (some times incorrectly)
+ * their boards.  Sets will be filled in as found and dumped.
+ *
+ * There are some versions, like, the ICB sets that use 2764 roms for all roms. While the IAM set uses
+ * 27128 roms for all roms.  These roms are the correct size, but it's currently not known if the rom
+ * board (UVM 10 B/C) "sees" them as 27128 or the standard size of 2764.
+ *
+ * Dumped, but not known to be supported by any High/Control combo:
+ * ROM_LOAD( "rollingbones_am_3-16-84",  0x16000, 0x4000, CRC(41879e9b) SHA1(5106d5772bf43b28817e27efd16c785359cd929e) ) // Might work with IAM control, once it gets figured out
+ *
+ * The ICB set may also be known as the M105 set as some label sets included that name.
+ */
 
 ROM_START( gepoker ) /* v50.02 with most roms for ICB dated 8-16-84 */
 	ROM_REGION( 0x1b000, REGION_CPU1, ROMREGION_ERASEFF )
@@ -566,9 +557,7 @@ ROM_START( gepoker3 ) /* v50.02 with control dated 9-30-84 */
 ROM_END
 
 
-/*
-    In MAME 0.287.
-*/
+/* In MAME 0.287. */
 
 GAME( 1982, gs4002,   0,       gselect,  gselect,  0, ROT0, "G.E.I.", "Selection (Version 40.02TMB) set 1", GAME_WRONG_COLORS | GAME_IMPERFECT_SOUND )
 GAME( 1982, gs4002a,  gs4002,  gselect,  gselect,  0, ROT0, "G.E.I.", "Selection (Version 40.02TMB) set 2", GAME_WRONG_COLORS | GAME_IMPERFECT_SOUND )
@@ -582,9 +571,9 @@ GAME( 1985, sextriv1, 0,        getrivia, getrivia, 0, ROT0, "Kinky Kit and Game
 GAME( 1985, sextriv2, sextriv1, getrivia, getrivia, 0, ROT0, "Kinky Kit and Game Co.", "Sexual Trivia (Version 1.02SB set 2)", GAME_WRONG_COLORS | GAME_IMPERFECT_SOUND )
 
 /*
-    In MAME 0.287, but with a different set: other dumps, other CHDs, or
-    the MAME ROMs combined differently. Same game and version as in MAME.
-*/
+ * In MAME 0.287, but with a different set: other dumps, other CHDs, or
+ * the MAME ROMs combined differently. Same game and version as in MAME.
+ */
 
 GAME( 1984, gt102c,   0,      getrivia, getrivia, 0, ROT0, "Greyhound Electronics", "Trivia (Version 1.02C)",                 GAME_WRONG_COLORS | GAME_IMPERFECT_SOUND )
 GAME( 1984, gt102b,   0,      getrivia, getrivia, 0, ROT0, "Greyhound Electronics", "Trivia (Version 1.02B)",                 GAME_WRONG_COLORS | GAME_IMPERFECT_SOUND )

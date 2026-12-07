@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, MAME Team
-/***************************************************************************
-
-    osd_tool.h
-
-    OS-dependent code interface for tools
-
-***************************************************************************/
+/*
+ * OS-dependent code interface for tools
+ */
 
 #ifndef __OSD_TOOL_H__
 #define __OSD_TOOL_H__

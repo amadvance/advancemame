@@ -1,84 +1,79 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari, Curt Coder
-/***************************************************************************
-Lovely Poker/Pontoon driver, updated by El Condor from work by Uki and Zsolt Vasvari respectively.
-Later cleaned up by Curt Coder and Scott Yellig.
-
-Lovely Cards also runs on this hardware, but is not a gambling game.
-
-Any fixes for this driver should be forwarded to the AGEMAME forum at (http://www.mameworld.info),
-or to MAME, if they affect Lovely Cards.
-
----
-
-Lovely Poker by Uki/El Condor
-Enter switch test mode by pressing the Deal key twice when the
-crosshatch pattern comes up.
-
-After you get into Check Mode (F2), press the Deal key to switch pages.
-
-Memory Mapped:
-
-0000-5fff   R   ROM
-6000-67ff   RW  Battery Backed RAM
-9000-93ff   RW  Video RAM
-9400-97ff   RW  Color RAM
-                Bits 0-3 - color
-                Bits 4-5 - character bank
-                Bit  6   - flip x
-                Bit  7   - Is it used?
-a000        R   Input Port 0
-a001        R   Input Port 1
-a002        R   Input Port 2
-a001        W  Control Port 0
-a002        W  Control Port 1
-
-I/O Ports:
-00         RW  YM2149 Data  Port
-               Port A - DSW #1
-               Port B - DSW #2
-01          W  YM2149 Control Port
-
----
-
-Pontoon Memory Map (preliminary)
-
-Pontoon driver by Zsolt Vasvari
-Enter switch test mode by pressing the Hit key twice when the
-crosshatch pattern comes up
-After you get into Check Mode (F2), press the Hit key to switch pages.
-
-Memory Mapped:
-
-0000-5fff   R   ROM
-6000-67ff   RW  Battery Backed RAM
-8000-83ff   RW  Video RAM
-8400-87ff   RW  Color RAM
-                Bits 0-3 - color
-                Bits 4-5 - character bank
-                Bit  6   - flip x
-                Bit  7   - Is it used?
-a000        R   Input Port 0
-a001        R   Input Port 1
-a002        R   Input Port 2
-a001        W   Control Port 0
-a002        W   Control Port 1
-
-I/O Ports:
-00         RW  YM2149 Data Port
-               Port A - DSW #1
-               Port B - DSW #2
-01          W  YM2149 Control Port
-
-TODO:
-
-- What do the control ports do? Payout?
-- CPU speed/ YM2149 frequencies
-- Input ports need to be cleaned up
-- NVRAM does not work for lvcards?
-- AGEMAME marks lvpoker/ponttekh as GAME_SUPPORTS_SAVE, needs checking.
-
-***************************************************************************/
+/*
+ * Lovely Poker/Pontoon driver, updated by El Condor from work by Uki and Zsolt Vasvari respectively.
+ * Later cleaned up by Curt Coder and Scott Yellig.
+ *
+ * Lovely Cards also runs on this hardware, but is not a gambling game.
+ *
+ * Any fixes for this driver should be forwarded to the AGEMAME forum at (http://www.mameworld.info),
+ * or to MAME, if they affect Lovely Cards.
+ *
+ * Lovely Poker by Uki/El Condor
+ * Enter switch test mode by pressing the Deal key twice when the
+ * crosshatch pattern comes up.
+ *
+ * After you get into Check Mode (F2), press the Deal key to switch pages.
+ *
+ * Memory Mapped:
+ *
+ * 0000-5fff   R   ROM
+ * 6000-67ff   RW  Battery Backed RAM
+ * 9000-93ff   RW  Video RAM
+ * 9400-97ff   RW  Color RAM
+ *                 Bits 0-3 - color
+ *                 Bits 4-5 - character bank
+ *                 Bit  6   - flip x
+ *                 Bit  7   - Is it used?
+ * a000        R   Input Port 0
+ * a001        R   Input Port 1
+ * a002        R   Input Port 2
+ * a001        W  Control Port 0
+ * a002        W  Control Port 1
+ *
+ * I/O Ports:
+ * 00         RW  YM2149 Data  Port
+ *                Port A - DSW #1
+ *                Port B - DSW #2
+ * 01          W  YM2149 Control Port
+ *
+ * Pontoon Memory Map (preliminary)
+ *
+ * Pontoon driver by Zsolt Vasvari
+ * Enter switch test mode by pressing the Hit key twice when the
+ * crosshatch pattern comes up
+ * After you get into Check Mode (F2), press the Hit key to switch pages.
+ *
+ * Memory Mapped:
+ *
+ * 0000-5fff   R   ROM
+ * 6000-67ff   RW  Battery Backed RAM
+ * 8000-83ff   RW  Video RAM
+ * 8400-87ff   RW  Color RAM
+ *                 Bits 0-3 - color
+ *                 Bits 4-5 - character bank
+ *                 Bit  6   - flip x
+ *                 Bit  7   - Is it used?
+ * a000        R   Input Port 0
+ * a001        R   Input Port 1
+ * a002        R   Input Port 2
+ * a001        W   Control Port 0
+ * a002        W   Control Port 1
+ *
+ * I/O Ports:
+ * 00         RW  YM2149 Data Port
+ *                Port A - DSW #1
+ *                Port B - DSW #2
+ * 01          W  YM2149 Control Port
+ *
+ * TODO:
+ *
+ * - What do the control ports do? Payout?
+ * - CPU speed/ YM2149 frequencies
+ * - Input ports need to be cleaned up
+ * - NVRAM does not work for lvcards?
+ * - AGEMAME marks lvpoker/ponttekh as GAME_SUPPORTS_SAVE, needs checking.
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -167,8 +162,8 @@ static ADDRESS_MAP_START( ponttehk_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8000, 0x83ff) AM_RAM AM_WRITE(lvcards_videoram_w) AM_BASE(&videoram)
 	AM_RANGE(0x8400, 0x87ff) AM_RAM AM_WRITE(lvcards_colorram_w) AM_BASE(&colorram)
 	AM_RANGE(0xa000, 0xa000) AM_READ(input_port_0_r)
-	AM_RANGE(0xa001, 0xa001) AM_READ(input_port_1_r) AM_WRITENOP // lamps
-	AM_RANGE(0xa002, 0xa002) AM_READ(payout_r) AM_WRITE(control_port_2a_w)//AM_WRITENOP // ???
+	AM_RANGE(0xa001, 0xa001) AM_READ(input_port_1_r) AM_WRITENOP /* lamps */
+	AM_RANGE(0xa002, 0xa002) AM_READ(payout_r) AM_WRITE(control_port_2a_w) /* AM_WRITENOP // ??? */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( lvcards_map, ADDRESS_SPACE_PROGRAM, 8  )
@@ -194,7 +189,7 @@ static ADDRESS_MAP_START( lvpoker_map, ADDRESS_SPACE_PROGRAM, 8  )
 	AM_RANGE(0x9000, 0x93ff) AM_RAM AM_WRITE(lvcards_videoram_w) AM_BASE(&videoram)
 	AM_RANGE(0x9400, 0x97ff) AM_RAM AM_WRITE(lvcards_colorram_w) AM_BASE(&colorram)
 	AM_RANGE(0xa000, 0xa000) AM_READ(input_port_0_r)
-	AM_RANGE(0xa001, 0xa001) AM_READ(input_port_1_r) AM_WRITENOP // lamps
+	AM_RANGE(0xa001, 0xa001) AM_READ(input_port_1_r) AM_WRITENOP /* lamps */
 	AM_RANGE(0xa002, 0xa002) AM_READ(payout_r) AM_WRITE(control_port_2_w)
 	AM_RANGE(0xc000, 0xdfff) AM_ROM
 ADDRESS_MAP_END
@@ -305,13 +300,13 @@ INPUT_PORTS_START( lvpoker )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_SERVICE3 ) PORT_NAME("Remove Credit as coins") PORT_CODE(KEYCODE_A)
 
 	PORT_START_TAG("IN2")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_SPECIAL ) // Token Drop
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_SPECIAL ) /* Token Drop */
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_OTHER ) PORT_CODE(KEYCODE_SPACE) PORT_NAME("Cancel / Take Score")
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(3)
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(3)
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_COIN3 ) PORT_IMPULSE(3)
-	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_SPECIAL ) // Overflow
-	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_SPECIAL ) // Token Out
+	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_SPECIAL ) /* Overflow */
+	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_SPECIAL ) /* Token Out */
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_SPECIAL)
 
 	PORT_START_TAG("DSW0")
@@ -334,7 +329,7 @@ INPUT_PORTS_START( lvpoker )
 	PORT_DIPSETTING(    0x00, "Credit In/Coin Out")
 	PORT_DIPSETTING(    0x20, "Credit In/Credit Out")
 	PORT_DIPSETTING(    0x40, "Coin In/Coin Out")
-  	//PORT_DIPSETTING(    0x60, "Credit In/Coin Out") Again, clearly no Coin in, Credit out
+  	/* PORT_DIPSETTING(    0x60, "Credit In/Coin Out") Again, clearly no Coin in, Credit out */
 	PORT_DIPNAME( 0x80, 0x80, "Memory Reset Switch" )
 	PORT_DIPSETTING(    0x80, "Disabled" )
 	PORT_DIPSETTING(    0x00, "Enabled" )
@@ -388,14 +383,14 @@ INPUT_PORTS_START( ponttehk )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_NAME("Remove Credit as coins") PORT_CODE(KEYCODE_A)
 
 	PORT_START_TAG("IN2")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_SPECIAL )// Token Drop
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_SPECIAL ) /* Token Drop */
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(3)
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(3)
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_COIN3 ) PORT_IMPULSE(3)
-	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_SPECIAL )	// Overflow optometric switch - reversed logic
-	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_OTHER ) PORT_CODE(KEYCODE_3) PORT_NAME("Coinout Sensor") //Token Out
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_SPECIAL )//Motor On?
+	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* Overflow optometric switch - reversed logic */
+	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_OTHER ) PORT_CODE(KEYCODE_3) PORT_NAME("Coinout Sensor") /* Token Out */
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_SPECIAL ) /* Motor On? */
 
 	PORT_START_TAG("DSW1")
 	PORT_DIPNAME( 0x07, 0x07, "Winning Percentage" )
@@ -412,7 +407,7 @@ INPUT_PORTS_START( ponttehk )
 	PORT_DIPSETTING(    0x00, "Credit In/Coin Out" )
 	PORT_DIPSETTING(    0x20, "Coin In/Coin Out" )
 	PORT_DIPSETTING(    0x40, "Credit In/Credit Out" )
-  	//PORT_DIPSETTING(    0x60, "Credit In/Coin Out" ) Again, clearly no Coin in, Credit out
+  	/* PORT_DIPSETTING(    0x60, "Credit In/Coin Out" ) Again, clearly no Coin in, Credit out */
 	PORT_DIPNAME( 0x80, 0x80, "Reset All Switch" )
 	PORT_DIPSETTING(    0x80, "Disabled" )
 	PORT_DIPSETTING(    0x00, "Enabled" )
@@ -468,14 +463,14 @@ static const gfx_decode gfxdecodeinfo[] =
 
 static struct AY8910interface lcay8910_interface =
 {
-	input_port_3_r, //DSW0
-	input_port_4_r  //DSW1
+	input_port_3_r, /* DSW0 */
+	input_port_4_r  /* DSW1 */
 };
 
 
 static MACHINE_DRIVER_START( lvcards )
-	// basic machine hardware
- 	MDRV_CPU_ADD_TAG("main",Z80, 18432000/6)	// 3.072 MHz ?
+	/* basic machine hardware */
+ 	MDRV_CPU_ADD_TAG("main",Z80, 18432000/6)	/* 3.072 MHz ? */
 
 	MDRV_CPU_PROGRAM_MAP(lvcards_map, 0)
 	MDRV_CPU_IO_MAP(lvcards_io_map, 0)
@@ -484,7 +479,7 @@ static MACHINE_DRIVER_START( lvcards )
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
-	// video hardware
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32*8, 32*8)
 	MDRV_VISIBLE_AREA(8*0, 32*8-1, 2*8, 30*8-1)
@@ -496,7 +491,7 @@ static MACHINE_DRIVER_START( lvcards )
 	MDRV_VIDEO_START(lvcards)
 	MDRV_VIDEO_UPDATE(lvcards)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
 	MDRV_SOUND_ADD(AY8910, 18432000/12)
@@ -507,7 +502,7 @@ MACHINE_DRIVER_END
 static MACHINE_DRIVER_START( lvpoker )
 	MDRV_IMPORT_FROM( lvcards )
 
-	// basic machine hardware
+	/* basic machine hardware */
 	MDRV_NVRAM_HANDLER(generic_1fill)
  	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_PROGRAM_MAP(lvpoker_map,0)
@@ -518,13 +513,13 @@ MACHINE_DRIVER_END
 static MACHINE_DRIVER_START( ponttehk )
 	MDRV_IMPORT_FROM( lvcards )
 
-	// basic machine hardware
+	/* basic machine hardware */
 	MDRV_NVRAM_HANDLER(generic_1fill)
  	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_PROGRAM_MAP(ponttehk_map,0)
 	MDRV_MACHINE_RESET(lvpoker)
 
-	// video hardware
+	/* video hardware */
 	MDRV_PALETTE_INIT(ponttehk)
 MACHINE_DRIVER_END
 

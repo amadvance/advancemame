@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/***************************************************************************
-
-    Z80 PIO implementation
-
-    based on original version (c) 1997, Tatsuyuki Satoh
-
-***************************************************************************/
+/*
+ * Z80 PIO implementation
+ *
+ * based on original version (c) 1997, Tatsuyuki Satoh
+ */
 
 #include "driver.h"
 #include "z80pio.h"
@@ -14,10 +12,6 @@
 #include "cpu/z80/z80daisy.h"
 
 
-
-/***************************************************************************
-    DEBUGGING
-***************************************************************************/
 
 #define VERBOSE		0
 
@@ -28,10 +22,6 @@
 #endif
 
 
-
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
 
 #define PIO_MODE0		0x00		/* output mode */
 #define PIO_MODE1		0x01		/* input  mode */
@@ -50,10 +40,6 @@
 #define PIO_INT_MASK	0x10		/* MASK   : 0=off     , 1=on     */
 
 
-
-/***************************************************************************
-    TYPE DEFINITIONS
-***************************************************************************/
 
 struct _z80pio
 {
@@ -74,17 +60,9 @@ typedef struct _z80pio z80pio;
 
 
 
-/***************************************************************************
-    GLOBALS
-***************************************************************************/
-
 static z80pio pios[MAX_PIO];
 
 
-
-/***************************************************************************
-    INTERNAL STATE MANAGEMENT
-***************************************************************************/
 
 static void	set_rdy(z80pio *pio, int ch, int state)
 {
@@ -162,10 +140,6 @@ static void update_irq_state(z80pio *pio, int ch)
 
 
 
-/***************************************************************************
-    INITIALIZATION/CONFIGURATION
-***************************************************************************/
-
 void z80pio_init(int which, z80pio_interface *intf)
 {
 	z80pio *pio = pios + which;
@@ -212,10 +186,6 @@ void z80pio_reset(int which)
 }
 
 
-
-/***************************************************************************
-    CONTROL REGISTER READ/WRITE
-***************************************************************************/
 
 void z80pio_c_w(int which, int ch, UINT8 data)
 {
@@ -286,10 +256,6 @@ UINT8 z80pio_c_r(int which, int ch)
 
 
 
-/***************************************************************************
-    DATA REGISTER READ/WRITE
-***************************************************************************/
-
 void z80pio_d_w(int which, int ch, UINT8 data)
 {
 	z80pio *pio = pios + which;
@@ -341,10 +307,6 @@ UINT8 z80pio_d_r(int which, int ch)
 }
 
 
-
-/***************************************************************************
-    PORT I/O
-***************************************************************************/
 
 void z80pio_p_w(int which, UINT8 ch, UINT8 data)
 {
@@ -408,18 +370,16 @@ READ8_HANDLER( z80pioB_1_p_r )  { return z80pio_p_r(1, 1);  }
 
 
 
-/***************************************************************************
-    STROBE STATE MANAGEMENT
-***************************************************************************/
-
 static void z80pio_update_strobe(int which, int ch, int state)
 {
 	z80pio *pio = pios + which;
 
 	switch (pio->mode[ch])
 	{
-		/* output mode: a positive edge is used by peripheral to acknowledge
-            the receipt of data */
+		/*
+		 * output mode: a positive edge is used by peripheral to acknowledge
+		 *  the receipt of data
+		 */
 		case PIO_MODE0:
 		{
 			/* ensure valid */
@@ -454,8 +414,10 @@ static void z80pio_update_strobe(int which, int ch, int state)
 		}
 		break;
 
-		/* input mode: strobe is used by peripheral to load data from the peripheral
-            into port a input register, data loaded into pio when signal is active */
+		/*
+		 * input mode: strobe is used by peripheral to load data from the peripheral
+		 *  into port a input register, data loaded into pio when signal is active
+		 */
 
 		default:
 			break;
@@ -467,10 +429,6 @@ void z80pio_astb_w(int which, int state) { z80pio_update_strobe(which, 0, state)
 void z80pio_bstb_w(int which, int state) { z80pio_update_strobe(which, 1, state); }
 
 
-
-/***************************************************************************
-    DAISY CHAIN INTERFACE
-***************************************************************************/
 
 int z80pio_irq_state(int which)
 {

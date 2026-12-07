@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Hard Drivin' machine hardware
-
-****************************************************************************/
+/*
+ * Hard Drivin' machine hardware
+ */
 
 #include "machine/atarigen.h"
 #include "cpu/tms34010/tms34010.h"
@@ -18,12 +16,6 @@
 #include "sound/dac.h"
 
 
-/*************************************
- *
- *  Constants and macros
- *
- *************************************/
-
 #define DUART_CLOCK 		TIME_IN_HZ(36864000)
 #define DS3_TRIGGER			7777
 
@@ -31,12 +23,6 @@
 #define LOG_COMMANDS		0
 
 
-
-/*************************************
- *
- *  External definitions
- *
- *************************************/
 
 /* externally accessible */
 INT8 hdcpu_main;
@@ -90,12 +76,6 @@ void slapstic_reset(void);
 extern UINT8 *hdgsp_vram;
 
 
-
-/*************************************
- *
- *  Static globals
- *
- *************************************/
 
 static UINT8 irq_state;
 static UINT8 gsp_irq_state;
@@ -170,12 +150,6 @@ static void duart_callback(int param);
 
 
 
-/*************************************
- *
- *  Initialization
- *
- *************************************/
-
 MACHINE_START( harddriv )
 {
 	/* predetermine memory regions */
@@ -226,12 +200,6 @@ MACHINE_RESET( harddriv )
 }
 
 
-
-/*************************************
- *
- *  68000 interrupt handling
- *
- *************************************/
 
 static void hd68k_update_interrupts(void)
 {
@@ -286,12 +254,6 @@ void hdmsp_irq_gen(int state)
 
 
 
-/*************************************
- *
- *  68000 access to GSP
- *
- *************************************/
-
 READ16_HANDLER( hd68k_gsp_io_r )
 {
 	UINT16 result;
@@ -312,12 +274,6 @@ WRITE16_HANDLER( hd68k_gsp_io_w )
 }
 
 
-
-/*************************************
- *
- *  68000 access to MSP
- *
- *************************************/
 
 READ16_HANDLER( hd68k_msp_io_r )
 {
@@ -343,29 +299,24 @@ WRITE16_HANDLER( hd68k_msp_io_w )
 
 
 
-/*************************************
- *
- *  68000 input handlers
- *
- *************************************/
-
 READ16_HANDLER( hd68k_port0_r )
 {
-	/* port is as follows:
-
-        0x0001 = DIAGN
-        0x0002 = /HSYNCB
-        0x0004 = /VSYNCB
-        0x0008 = EOC12
-        0x0010 = EOC8
-        0x0020 = SELF-TEST
-        0x0040 = COIN2
-        0x0080 = COIN1
-        0x0100 = SW1 #8
-        0x0200 = SW1 #7
-            .....
-        0x8000 = SW1 #1
-    */
+	/*
+	 * port is as follows:
+	 *
+	 *  0x0001 = DIAGN
+	 *  0x0002 = /HSYNCB
+	 *  0x0004 = /VSYNCB
+	 *  0x0008 = EOC12
+	 *  0x0010 = EOC8
+	 *  0x0020 = SELF-TEST
+	 *  0x0040 = COIN2
+	 *  0x0080 = COIN1
+	 *  0x0100 = SW1 #8
+	 *  0x0200 = SW1 #7
+	 *      .....
+	 *  0x8000 = SW1 #1
+	 */
 	int temp = readinputport(0);
 	if (atarigen_get_hblank()) temp ^= 0x0002;
 	temp ^= 0x0018;		/* both EOCs always high for now */
@@ -461,12 +412,6 @@ READ16_HANDLER( hd68k_sound_reset_r )
 }
 
 
-
-/*************************************
- *
- *  68000 output handlers
- *
- *************************************/
 
 WRITE16_HANDLER( hd68k_adc_control_w )
 {
@@ -577,12 +522,6 @@ WRITE16_HANDLER( hdc68k_wheel_edge_reset_w )
 
 
 
-/*************************************
- *
- *  68000 ZRAM access
- *
- *************************************/
-
 READ16_HANDLER( hd68k_zram_r )
 {
 	return atarigen_eeprom[offset];
@@ -597,38 +536,30 @@ WRITE16_HANDLER( hd68k_zram_w )
 
 
 
-/*************************************
+/**
+ *                                 DUART registers
  *
- *  68000 DUART interface
- *
- *************************************/
-
-/*
-                                    DUART registers
-
-            Read                                Write
-            ----------------------------------  -------------------------------------------
-    0x00 =  Mode Register A (MR1A, MR2A)        Mode Register A (MR1A, MR2A)
-    0x02 =  Status Register A (SRA)             Clock-Select Register A (CSRA)
-    0x04 =  Clock-Select Register A 1 (CSRA)    Command Register A (CRA)
-    0x06 =  Receiver Buffer A (RBA)             Transmitter Buffer A (TBA)
-    0x08 =  Input Port Change Register (IPCR)   Auxiliary Control Register (ACR)
-    0x0a =  Interrupt Status Register (ISR)     Interrupt Mask Register (IMR)
-    0x0c =  Counter Mode: Current MSB of        Counter/Timer Upper Register (CTUR)
-                    Counter (CUR)
-    0x0e =  Counter Mode: Current LSB of        Counter/Timer Lower Register (CTLR)
-                    Counter (CLR)
-    0x10 = Mode Register B (MR1B, MR2B)         Mode Register B (MR1B, MR2B)
-    0x12 = Status Register B (SRB)              Clock-Select Register B (CSRB)
-    0x14 = Clock-Select Register B 2 (CSRB)     Command Register B (CRB)
-    0x16 = Receiver Buffer B (RBB)              Transmitter Buffer B (TBB)
-    0x18 = Interrupt-Vector Register (IVR)      Interrupt-Vector Register (IVR)
-    0x1a = Input Port (IP)                      Output Port Configuration Register (OPCR)
-    0x1c = Start-Counter Command 3              Output Port Register (OPR): Bit Set Command 3
-    0x1e = Stop-Counter Command 3               Output Port Register (OPR): Bit Reset Command 3
-*/
-
-
+ *         Read                                Write
+ *         ----------------------------------  -------------------------------------------
+ * 0x00 =  Mode Register A (MR1A, MR2A)        Mode Register A (MR1A, MR2A)
+ * 0x02 =  Status Register A (SRA)             Clock-Select Register A (CSRA)
+ * 0x04 =  Clock-Select Register A 1 (CSRA)    Command Register A (CRA)
+ * 0x06 =  Receiver Buffer A (RBA)             Transmitter Buffer A (TBA)
+ * 0x08 =  Input Port Change Register (IPCR)   Auxiliary Control Register (ACR)
+ * 0x0a =  Interrupt Status Register (ISR)     Interrupt Mask Register (IMR)
+ * 0x0c =  Counter Mode: Current MSB of        Counter/Timer Upper Register (CTUR)
+ *                 Counter (CUR)
+ * 0x0e =  Counter Mode: Current LSB of        Counter/Timer Lower Register (CTLR)
+ *                 Counter (CLR)
+ * 0x10 = Mode Register B (MR1B, MR2B)         Mode Register B (MR1B, MR2B)
+ * 0x12 = Status Register B (SRB)              Clock-Select Register B (CSRB)
+ * 0x14 = Clock-Select Register B 2 (CSRB)     Command Register B (CRB)
+ * 0x16 = Receiver Buffer B (RBB)              Transmitter Buffer B (TBB)
+ * 0x18 = Interrupt-Vector Register (IVR)      Interrupt-Vector Register (IVR)
+ * 0x1a = Input Port (IP)                      Output Port Configuration Register (OPCR)
+ * 0x1c = Start-Counter Command 3              Output Port Register (OPR): Bit Set Command 3
+ * 0x1e = Stop-Counter Command 3               Output Port Register (OPR): Bit Reset Command 3
+ */
 INLINE double duart_clock_period(void)
 {
 	int mode = (duart_write_data[0x04] >> 4) & 7;
@@ -735,12 +666,6 @@ WRITE16_HANDLER( hd68k_duart_w )
 
 
 
-/*************************************
- *
- *  GSP I/O register writes
- *
- *************************************/
-
 WRITE16_HANDLER( hdgsp_io_w )
 {
 	/* detect an enabling of the shift register and force yielding */
@@ -764,12 +689,6 @@ WRITE16_HANDLER( hdgsp_io_w )
 
 
 
-/*************************************
- *
- *  GSP protection workarounds
- *
- *************************************/
-
 WRITE16_HANDLER( hdgsp_protection_w )
 {
 	/* this memory address is incremented whenever a protection check fails */
@@ -779,12 +698,6 @@ WRITE16_HANDLER( hdgsp_protection_w )
 }
 
 
-
-/*************************************
- *
- *  MSP synchronization helpers
- *
- *************************************/
 
 static void stmsp_sync_update(int param)
 {
@@ -831,12 +744,6 @@ WRITE16_HANDLER( stmsp_sync2_w )
 
 
 
-/*************************************
- *
- *  68000 access to ADSP program memory
- *
- *************************************/
-
 READ16_HANDLER( hd68k_adsp_program_r )
 {
 	UINT32 word = hdadsp_pgm_memory[offset/2];
@@ -867,12 +774,6 @@ WRITE16_HANDLER( hd68k_adsp_program_w )
 
 
 
-/*************************************
- *
- *  68000 access to ADSP data memory
- *
- *************************************/
-
 READ16_HANDLER( hd68k_adsp_data_r )
 {
 	return hdadsp_data_memory[offset];
@@ -896,12 +797,6 @@ WRITE16_HANDLER( hd68k_adsp_data_w )
 
 
 
-/*************************************
- *
- *  68000 access to ADSP output memory
- *
- *************************************/
-
 READ16_HANDLER( hd68k_adsp_buffer_r )
 {
 	return som_memory[m68k_adsp_buffer_bank * 0x2000 + offset];
@@ -914,12 +809,6 @@ WRITE16_HANDLER( hd68k_adsp_buffer_w )
 }
 
 
-
-/*************************************
- *
- *  68000 access to ADSP control regs
- *
- *************************************/
 
 static void deferred_adsp_bank_switch(int data)
 {
@@ -1058,12 +947,6 @@ READ16_HANDLER( hd68k_adsp_irq_state_r )
 
 
 
-/*************************************
- *
- *  ADSP memory-mapped I/O
- *
- *************************************/
-
 READ16_HANDLER( hdadsp_special_r )
 {
 	switch (offset & 7)
@@ -1129,12 +1012,6 @@ WRITE16_HANDLER( hdadsp_special_w )
 
 
 
-
-/*************************************
- *
- *  General DS III I/O
- *
- *************************************/
 
 static void update_ds3_irq(void)
 {
@@ -1216,12 +1093,6 @@ WRITE16_HANDLER( hd68k_ds3_control_w )
 
 
 
-/*************************************
- *
- *  DS III graphics I/O
- *
- *************************************/
-
 READ16_HANDLER( hd68k_ds3_girq_state_r )
 {
 	int result = 0x0fff;
@@ -1292,12 +1163,6 @@ WRITE16_HANDLER( hd68k_ds3_gdata_w )
 }
 
 
-
-/*************************************
- *
- *  DS III sound I/O
- *
- *************************************/
 
 static void update_ds3_sirq(void)
 {
@@ -1528,12 +1393,6 @@ WRITE16_HANDLER( hdds3_sdsp_control_w )
 	}
 }
 
-/*************************************
- *
- *  DS III internal I/O
- *
- *************************************/
-
 READ16_HANDLER( hdds3_special_r )
 {
 	int result;
@@ -1622,12 +1481,6 @@ WRITE16_HANDLER( hdds3_control_w )
 
 
 
-/*************************************
- *
- *  DS III program memory handlers
- *
- *************************************/
-
 READ16_HANDLER( hd68k_ds3_program_r )
 {
 	UINT32 *base = &hdadsp_pgm_memory[offset & 0x1fff];
@@ -1660,12 +1513,6 @@ WRITE16_HANDLER( hd68k_ds3_program_w )
 
 
 
-/*************************************
- *
- *  DSK board IRQ generation
- *
- *************************************/
-
 void hddsk_update_pif(UINT32 pins)
 {
 	atarigen_sound_int_state = ((pins & DSP32_OUTPUT_PIF) != 0);
@@ -1673,12 +1520,6 @@ void hddsk_update_pif(UINT32 pins)
 }
 
 
-
-/*************************************
- *
- *  DSK board control handlers
- *
- *************************************/
 
 WRITE16_HANDLER( hd68k_dsk_control_w )
 {
@@ -1713,12 +1554,6 @@ WRITE16_HANDLER( hd68k_dsk_control_w )
 }
 
 
-
-/*************************************
- *
- *  DSK board RAM/ZRAM/ROM handlers
- *
- *************************************/
 
 READ16_HANDLER( hd68k_dsk_ram_r )
 {
@@ -1757,12 +1592,6 @@ READ16_HANDLER( hd68k_dsk_rom_r )
 
 
 
-/*************************************
- *
- *  DSK board DSP32C I/O handlers
- *
- *************************************/
-
 WRITE16_HANDLER( hd68k_dsk_dsp32_w )
 {
 	hddsk_pio_access = 1;
@@ -1780,12 +1609,6 @@ READ16_HANDLER( hd68k_dsk_dsp32_r )
 	return result;
 }
 
-
-/*************************************
- *
- *  DSP32C synchronization
- *
- *************************************/
 
 static void rddsp32_sync_cb(int param)
 {
@@ -1827,12 +1650,6 @@ WRITE32_HANDLER( rddsp32_sync1_w )
 
 
 
-/*************************************
- *
- *  DSPCOM control handlers
- *
- *************************************/
-
 WRITE16_HANDLER( hddspcom_control_w )
 {
 	int val = (offset >> 3) & 1;
@@ -1851,12 +1668,6 @@ WRITE16_HANDLER( hddspcom_control_w )
 
 
 
-/*************************************
- *
- *  Race Drivin' slapstic handling
- *
- *************************************/
-
 WRITE16_HANDLER( rd68k_slapstic_w )
 {
 	slapstic_tweak(offset & 0x3fff);
@@ -1870,12 +1681,6 @@ READ16_HANDLER( rd68k_slapstic_r )
 }
 
 
-
-/*************************************
- *
- *  Steel Talons SLOOP handling
- *
- *************************************/
 
 static int st68k_sloop_tweak(offs_t offset)
 {
@@ -1984,15 +1789,12 @@ READ16_HANDLER( st68k_protosloop_r )
 
 
 
-/*************************************
- *
- *  GSP Optimizations - case 1
- *  Works for:
- *      Hard Drivin'
- *      STUN Runner
- *
- *************************************/
-
+/**
+ * GSP Optimizations - case 1
+ * Works for:
+ *     Hard Drivin'
+ *     STUN Runner
+ */
 READ16_HANDLER( hdgsp_speedup_r )
 {
 	int result = hdgsp_speedup_addr[0][offset];
@@ -2031,14 +1833,11 @@ WRITE16_HANDLER( hdgsp_speedup2_w )
 
 
 
-/*************************************
- *
- *  GSP Optimizations - case 2
- *  Works for:
- *      Race Drivin'
- *
- *************************************/
-
+/**
+ * GSP Optimizations - case 2
+ * Works for:
+ *     Race Drivin'
+ */
 READ16_HANDLER( rdgsp_speedup1_r )
 {
 	int result = hdgsp_speedup_addr[0][offset];
@@ -2064,12 +1863,6 @@ WRITE16_HANDLER( rdgsp_speedup1_w )
 
 
 
-
-/*************************************
- *
- *  MSP Optimizations
- *
- *************************************/
 
 READ16_HANDLER( hdmsp_speedup_r )
 {
@@ -2117,12 +1910,6 @@ READ16_HANDLER( stmsp_speedup_r )
 
 
 
-
-/*************************************
- *
- *  ADSP Optimizations
- *
- *************************************/
 
 READ16_HANDLER( hdadsp_speedup_r )
 {

@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-    Coors Light Bowling/Bowl-O-Rama hardware
-
-***************************************************************************/
+/*
+ * Coors Light Bowling/Bowl-O-Rama hardware
+ */
 
 #include "driver.h"
 #include "vidhrdw/tms34061.h"
@@ -16,12 +14,6 @@ UINT8 *capbowl_rowaddress;
 static offs_t blitter_addr;
 
 
-
-/*************************************
- *
- *  TMS34061 interfacing
- *
- *************************************/
 
 static void generate_interrupt(int state)
 {
@@ -37,12 +29,6 @@ static struct tms34061_interface tms34061intf =
 
 
 
-/*************************************
- *
- *  Video start
- *
- *************************************/
-
 VIDEO_START( capbowl )
 {
 	/* initialize TMS34061 emulation */
@@ -51,19 +37,15 @@ VIDEO_START( capbowl )
 
 
 
-/*************************************
- *
- *  TMS34061 I/O
- *
- *************************************/
-
 WRITE8_HANDLER( capbowl_tms34061_w )
 {
 	int func = (offset >> 8) & 3;
 	int col = offset & 0xff;
 
-	/* Column address (CA0-CA8) is hooked up the A0-A7, with A1 being inverted
-       during register access. CA8 is ignored */
+	/*
+	 * Column address (CA0-CA8) is hooked up the A0-A7, with A1 being inverted
+	 * during register access. CA8 is ignored
+	 */
 	if (func == 0 || func == 2)
 		col ^= 2;
 
@@ -77,8 +59,10 @@ READ8_HANDLER( capbowl_tms34061_r )
 	int func = (offset >> 8) & 3;
 	int col = offset & 0xff;
 
-	/* Column address (CA0-CA8) is hooked up the A0-A7, with A1 being inverted
-       during register access. CA8 is ignored */
+	/*
+	 * Column address (CA0-CA8) is hooked up the A0-A7, with A1 being inverted
+	 * during register access. CA8 is ignored
+	 */
 	if (func == 0 || func == 2)
 		col ^= 2;
 
@@ -87,12 +71,6 @@ READ8_HANDLER( capbowl_tms34061_r )
 }
 
 
-
-/*************************************
- *
- *  Bowl-o-rama blitter
- *
- *************************************/
 
 WRITE8_HANDLER( bowlrama_blitter_w )
 {
@@ -124,10 +102,12 @@ READ8_HANDLER( bowlrama_blitter_r )
 
 	switch (offset)
 	{
-		/* Read Mask: Graphics data are 4bpp (2 pixels per byte).
-            This function returns 0's for new pixel data.
-            This allows data to be read as a mask, AND the mask with
-            the screen data, then OR new data read by read data command. */
+		/*
+		 * Read Mask: Graphics data are 4bpp (2 pixels per byte).
+		 *  This function returns 0's for new pixel data.
+		 *  This allows data to be read as a mask, AND the mask with
+		 *  the screen data, then OR new data read by read data command.
+		 */
 		case 0:
 			if (!(data & 0xf0))
 				result |= 0xf0;		/* High nibble is transparent */
@@ -150,12 +130,6 @@ READ8_HANDLER( bowlrama_blitter_r )
 }
 
 
-
-/*************************************
- *
- *  Main refresh
- *
- *************************************/
 
 VIDEO_UPDATE( capbowl )
 {

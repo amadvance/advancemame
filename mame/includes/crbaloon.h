@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/*************************************************************************
-
-Crazy Ballooon
-
-*************************************************************************/
+/*
+ * Crazy Ballooon
+ */
 
 #include "sound/discrete.h"
 
@@ -13,11 +11,7 @@ Crazy Ballooon
 #define CRBALOON_MUSIC_DATA		NODE_03
 
 
-/*----------- defined in sndhrdw/crbaloon.c -----------*/
-
 extern struct discrete_sound_block crbaloon_discrete_interface[];
-
-/*----------- defined in vidhrdw/crbaloon.c -----------*/
 
 extern INT8 crbaloon_collision;
 

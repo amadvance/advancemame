@@ -1,22 +1,20 @@
 // license:BSD-3-Clause
 // copyright-holders:Ryan Holtz
-/*********************************************************************\
-*
-*   SGI IP20 IRIS Indigo workstation
-*
-*  Skeleton Driver
-*
-*  Todo: Everything
-*
-*  Note: Machine uses R4400, not R4600
-*
-*  Memory map:
-*
-*  1fa00000 - 1fa02047      Memory Controller
-*  1fb80000 - 1fb9a7ff      HPC1 CHIP0
-*  1fc00000 - 1fc7ffff      BIOS
-*
-\*********************************************************************/
+/*
+ *  SGI IP20 IRIS Indigo workstation
+ *
+ * Skeleton Driver
+ *
+ * Todo: Everything
+ *
+ * Note: Machine uses R4400, not R4600
+ *
+ * Memory map:
+ *
+ * 1fa00000 - 1fa02047      Memory Controller
+ * 1fb80000 - 1fb9a7ff      HPC1 CHIP0
+ * 1fc00000 - 1fc7ffff      BIOS
+ */
 
 #include "driver.h"
 #include "cpu/mips/mips3.h"
@@ -54,13 +52,13 @@ static VIDEO_UPDATE( ip204415 )
 
 static struct EEPROM_interface eeprom_interface_93C56 =
 {
-	7,					// address bits	7
-	16,					// data bits	16
-	"*110x",			// read			110x aaaaaaaa
-	"*101x",			// write		101x aaaaaaaa dddddddd
-	"*111x",			// erase		111x aaaaaaaa
-	"*10000xxxxxxx",	// lock			100x 00xxxx
-	"*10011xxxxxxx",	// unlock		100x 11xxxx
+	7,					/* address bits	7 */
+	16,					/* data bits	16 */
+	"*110x",			/* read			110x aaaaaaaa */
+	"*101x",			/* write		101x aaaaaaaa dddddddd */
+	"*111x",			/* erase		111x aaaaaaaa */
+	"*10000xxxxxxx",	/* lock			100x 00xxxx */
+	"*10011xxxxxxx",	/* unlock		100x 11xxxx */
 };
 
 static NVRAM_HANDLER(93C56)
@@ -175,22 +173,22 @@ static READ32_HANDLER( hpc_r )
 		break;
 	case 0x0d00:
 		verboselog( 2, "HPC DUART0 Channel B Control Read\n" );
-//		return 0x00000004;
+/* return 0x00000004; */
 		return 0x7c;
 		break;
 	case 0x0d04:
 		verboselog( 2, "HPC DUART0 Channel B Data Read\n" );
-//		return 0;
+/* return 0; */
 		return scc_r(2);
 		break;
 	case 0x0d08:
 		verboselog( 2, "HPC DUART0 Channel A Control Read (%08x)\n", mem_mask	 );
-//		return 0x40;
+/* return 0x40; */
 		return 0x7c;
 		break;
 	case 0x0d0c:
 		verboselog( 2, "HPC DUART0 Channel A Data Read\n" );
-//		return 0;
+/* return 0; */
 		return scc_r(3);
 		break;
 	case 0x0d10:
@@ -274,11 +272,11 @@ static WRITE32_HANDLER( hpc_w )
 	}
 	switch( offset )
 	{
-	case 0x0090:	// SCSI0 next descriptor pointer
+	case 0x0090:	/* SCSI0 next descriptor pointer */
 		nHPC_SCSI0Descriptor = data;
 		break;
 
-	case 0x0094:	// SCSI0 control flags
+	case 0x0094:	/* SCSI0 control flags */
 		nHPC_SCSI0DMACtrl = data;
 		break;
 
@@ -432,7 +430,9 @@ static WRITE32_HANDLER( hpc_w )
 	}
 }
 
-// INT/INT2/INT3 interrupt controllers
+/**
+ * INT/INT2/INT3 interrupt controllers
+ */
 static READ32_HANDLER( int_r )
 {
 	printf("INT: read @ ofs %x (mask %x) (PC=%x)\n", offset, mem_mask, activecpu_get_pc());
@@ -556,7 +556,7 @@ static void ip20_chdcd_getinfo(const device_class *devclass, UINT32 state, union
 	/* CHD CD-ROM */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 4; break;
 
 		default: cdrom_device_getinfo(devclass, state, info);
@@ -599,5 +599,5 @@ SYSTEM_CONFIG_START( ip204415 )
 	CONFIG_DEVICE(ip20_chdcd_getinfo)
 SYSTEM_CONFIG_END
 
-/*     YEAR  NAME      PARENT    COMPAT    MACHINE   INPUT     INIT      CONFIG    COMPANY   FULLNAME */
+/* YEAR  NAME      PARENT    COMPAT    MACHINE   INPUT     INIT      CONFIG    COMPANY   FULLNAME */
 COMP( 1993, ip204415, 0,        0,        ip204415, ip204415, ip204415, ip204415, "Silicon Graphics, Inc", "IRIS Indigo (R4400, 150MHz)", GAME_NOT_WORKING | GAME_NO_SOUND )

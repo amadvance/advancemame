@@ -1,36 +1,28 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail, Acho A. Tang, Nicola Salmoria
-/***************************************************************************
-
-    SNK 68000 video routines
-
-Notes:
-    Search & Rescue uses Y flip on sprites only.
-    Street Smart uses X flip on sprites only.
-
-    Seems to be controlled in same byte as flipscreen.
-
-    Emulation by Bryan McPhail, mish@tendril.co.uk
-
-***************************************************************************/
+/*
+ *     SNK 68000 video routines
+ *
+ * Notes:
+ *     Search & Rescue uses Y flip on sprites only.
+ *     Street Smart uses X flip on sprites only.
+ *
+ *     Seems to be controlled in same byte as flipscreen.
+ *
+ *     Emulation by Bryan McPhail, mish@tendril.co.uk
+ */
 
 #include "driver.h"
 
-static int sprite_flip, pow_charbase=0; //*
+static int sprite_flip, pow_charbase=0;
 static tilemap *fix_tilemap;
-
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
 
 static void get_pow_tile_info(int tile_index)
 {
 	int tile=videoram16[2*tile_index]&0xff;
 	int color=videoram16[2*tile_index+1];
 
-	tile += pow_charbase; //AT: (powj36rc2gre)
+	tile += pow_charbase; /* AT: (powj36rc2gre) */
 	color&=0xf;
 
 	SET_TILE_INFO(
@@ -73,12 +65,9 @@ static void get_ikari3_tile_info(int tile_index)
 			0);
 }
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( pow )
 {
 	fix_tilemap = tilemap_create(get_pow_tile_info,tilemap_scan_cols,TILEMAP_TRANSPARENT,8,8,32,32);
@@ -115,12 +104,6 @@ VIDEO_START( ikari3 )
 	return 0;
 }
 
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
-
 WRITE16_HANDLER( pow_flipscreen16_w )
 {
 	if (ACCESSING_LSB)
@@ -156,12 +139,6 @@ WRITE16_HANDLER( pow_video16_w )
 	tilemap_mark_tile_dirty(fix_tilemap,offset>>1);
 }
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int j,int pos)
 {
@@ -229,7 +206,7 @@ VIDEO_UPDATE( pow )
 	draw_sprites(bitmap,cliprect,1,0x800);
 	draw_sprites(bitmap,cliprect,2,0x000);
 	draw_sprites(bitmap,cliprect,2,0x800);
-	draw_sprites(bitmap,cliprect,0,0x000); //AT: (pow37b5yel)
+	draw_sprites(bitmap,cliprect,0,0x000); /* AT: (pow37b5yel) */
 	draw_sprites(bitmap,cliprect,0,0x800);
 
 	tilemap_draw(bitmap,cliprect,fix_tilemap,0,0);

@@ -1,6 +1,6 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner, Juergen Buchmueller
-/**********************************************************************
+/*
  * RIOT emulation
  *
  * MOS ROM RAM IO Timer 6530
@@ -11,50 +11,50 @@
  *
  * used in chess champion mk2
  * rockwell aim65 ?
- **********************************************************************/
+ */
 #include "driver.h"
 #include "includes/rriot.h"
 
 #define LOG(a) ((void) 0)
 
 /*
-  riot 6530
-
-  a0,a1 divide select (1,8,64,1024)
-  a3 set means irq on
-
- io, timer selected
- xx000 Port A data
- xx001 Port A direction
- xx010 Port B data
- xx010 Port B direction
-
- xx1xx timer selected, irq disable
- x11xx t
-
-    6530
-    offset  R/W short   purpose
-    0       X   DRA     Data register A
-    1       X   DDRA    Data direction register A
-    2       X   DRB     Data register B
-    3       X   DDRB    Data direction register B
-    4       W   CNT1T   Count down from value, divide by 1, disable IRQ
-    5       W   CNT8T   Count down from value, divide by 8, disable IRQ
-    6       W   CNT64T  Count down from value, divide by 64, disable IRQ
-            R   LATCH   Read current counter value, disable IRQ
-    7       W   CNT1KT  Count down from value, divide by 1024, disable IRQ
-            R   STATUS  Read counter statzs, bit 7 = 1 means counter overflow
-    8       X   DRA     Data register A
-    9       X   DDRA    Data direction register A
-    A       X   DRB     Data register B
-    B       X   DDRB    Data direction register B
-    C       W   CNT1I   Count down from value, divide by 1, enable IRQ
-    D       W   CNT8I   Count down from value, divide by 8, enable IRQ
-    E       W   CNT64I  Count down from value, divide by 64, enable IRQ
-            R   LATCH   Read current counter value, enable IRQ
-    F       W   CNT1KI  Count down from value, divide by 1024, enable IRQ
-            R   STATUS  Read counter statzs, bit 7 = 1 means counter overflow
-*/
+ *  riot 6530
+ *
+ *  a0,a1 divide select (1,8,64,1024)
+ *  a3 set means irq on
+ *
+ * io, timer selected
+ * xx000 Port A data
+ * xx001 Port A direction
+ * xx010 Port B data
+ * xx010 Port B direction
+ *
+ * xx1xx timer selected, irq disable
+ * x11xx t
+ *
+ *    6530
+ *    offset  R/W short   purpose
+ *    0       X   DRA     Data register A
+ *    1       X   DDRA    Data direction register A
+ *    2       X   DRB     Data register B
+ *    3       X   DDRB    Data direction register B
+ *    4       W   CNT1T   Count down from value, divide by 1, disable IRQ
+ *    5       W   CNT8T   Count down from value, divide by 8, disable IRQ
+ *    6       W   CNT64T  Count down from value, divide by 64, disable IRQ
+ *            R   LATCH   Read current counter value, disable IRQ
+ *    7       W   CNT1KT  Count down from value, divide by 1024, disable IRQ
+ *            R   STATUS  Read counter statzs, bit 7 = 1 means counter overflow
+ *    8       X   DRA     Data register A
+ *    9       X   DDRA    Data direction register A
+ *    A       X   DRB     Data register B
+ *    B       X   DDRB    Data direction register B
+ *    C       W   CNT1I   Count down from value, divide by 1, enable IRQ
+ *    D       W   CNT8I   Count down from value, divide by 8, enable IRQ
+ *    E       W   CNT64I  Count down from value, divide by 64, enable IRQ
+ *            R   LATCH   Read current counter value, enable IRQ
+ *    F       W   CNT1KI  Count down from value, divide by 1024, enable IRQ
+ *            R   STATUS  Read counter statzs, bit 7 = 1 means counter overflow
+ */
 
 typedef struct {
 	RRIOT_CONFIG *config;
@@ -101,7 +101,7 @@ int rriot_r(int chip, int offset)
 	int data = 0xff;
 
 	offset&=0xf;
-	if (!(offset&4)) { // io part of chip
+	if (!(offset&4)) { /* io part of chip */
 		switch( offset&3 )
 		{
 		case 0: /* Data register A */
@@ -126,7 +126,7 @@ int rriot_r(int chip, int offset)
 			LOG(("rriot(%d) DDRB  read : $%02x\n", chip, data));
 			break;
 		}
-	} else { // timer part of chip
+	} else { /* timer part of chip */
 		switch (offset&1) {
 		case 0: /* Timer count read */
 			switch (rriot[chip].state) {
@@ -159,7 +159,7 @@ int rriot_r(int chip, int offset)
 			LOG(("riot(%d) STAT  read : $%02x%s\n", chip, data, (char*)((offset & 8) ? " (IRQ)":"    ")));
 			break;
 		}
-		// problem when restarting with read the timer!?
+		/* problem when restarting with read the timer!? */
 		rriot[chip].irqen = (offset & 8) ? 1 : 0;
     }
 	return data;

@@ -15,12 +15,6 @@ static tilemap *tx_tilemap,*fg_tilemap,*bg_tilemap;
 static int xoffset = 0;
 static int yoffset = 0;
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void bigtwin_get_tx_tile_info(int tile_index)
 {
 	UINT16 code = wbeachvl_videoram1[2*tile_index];
@@ -79,12 +73,9 @@ static void wbeachvl_get_bg_tile_info(int tile_index)
 			(code & 0x8000) ? TILE_FLIPX : 0);
 }
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( bigtwin )
 {
 	tx_tilemap = tilemap_create(bigtwin_get_tx_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT, 8, 8,64,32);
@@ -126,12 +117,6 @@ VIDEO_START( excelsr )
 
 	return 0;
 }
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE16_HANDLER( wbeachvl_txvideoram_w )
 {
@@ -256,12 +241,6 @@ WRITE16_HANDLER( excelsr_scroll_w )
 		case 5:	tilemap_set_scrolly(fg_tilemap,0,data);   break;
 	}
 }
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect,int priority,int codeshift)
 {

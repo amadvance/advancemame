@@ -1,132 +1,112 @@
 // license:GPL-2.0+
 // copyright-holders:David Graves, Jarek Burczynski
-/***************************************************************************
-
-Darius    (c) Taito 1986
-======
-
-David Graves, Jarek Burczynski
-
-Sound panning and other enhancements: Hiromitsu Shioya
-
-Sources:        MAME Rastan driver
-            Raine source - invaluable for this driver -
-            many thanks to Richard Bush and the Raine Team.
-
-                *****
-
-Rom Versions
-------------
-
-Darius appears to be a revision of Dariusj (as well as being
-for a different sales area). It has continue facilities, missing
-in Dariusj, and extra sprites which are used when continuing.
-It also has 2 extra program roms.
-
-
-Use of PC080SN
---------------
-
-This game uses 3 x PC080SN for generating tilemaps. They must be
-mapped somehow to a single memory block and set of scroll registers.
-There is an additional text tilemap on top of this, to allow for
-both background planes scrolling. This need is presumably what led
-to the TC0100SCN tilemap chip, debuted in Ninja Warriors (c)1987.
-(The TC0100SCN includes a separate text layer.)
-
-
-ADPCM Z80
----------
-
-This writes the rom area whenever an interrupt occurs. It has no ram
-therefore no stack to store registers or return addresses: so the
-standard Z80 writes to the stack become irrelevant.
-
-
-Dumpers Notes
-=============
-
-Darius (Old JPN Ver.)
-(c)1986 Taito
-
------------------------
-Sound Board
-K1100228A
-CPU     :Z80 x2
-Sound   :YM2203C x2
-OSC     :8.000MHz
------------------------
-A96_56.18
-A96_57.33
-
------------------------
-M4300067A
-K1100226A
-CPU     :MC68000P8 x2
-OSC     :16000.00KHz
------------------------
-A96_28.152
-A96_29.185
-A96_30.154
-A96_31.187
-
-A96_32.157
-A96_33.190
-A96_34.158
-A96_35.191
-
-A96_36.175
-A96_37.196
-A96_38.176
-A96_39.197
-A96_40.177
-A96_41.198
-A96_42.178
-A96_43.199
-A96_44.179
-A96_45.200
-A96_46.180
-A96_47.201
-
------------------------
-K1100227A
-OSC     :26686.00KHz
-Other   :PC080SN x3
------------------------
-A96_48.103
-A96_48.24
-A96_48.63
-A96_49.104
-A96_49.25
-A96_49.64
-A96_50.105
-A96_50.26
-A96_50.65
-A96_51.131
-A96_51.47
-A96_51.86
-A96_52.132
-A96_52.48
-A96_52.87
-A96_53.133
-A96_53.49
-A96_53.88
-
-A96_54.142
-A96_55.143
-
-A96-24.163
-A96-25.164
-A96-26.165
-
-
-TODO
-====
-
-When you add a coin there is temporary volume distortion of other
-sounds.
-
-***************************************************************************/
+/*
+ * Darius    (c) Taito 1986
+ *
+ * David Graves, Jarek Burczynski
+ *
+ * Sound panning and other enhancements: Hiromitsu Shioya
+ *
+ * Sources:        MAME Rastan driver
+ *             Raine source - invaluable for this driver -
+ *             many thanks to Richard Bush and the Raine Team.
+ *
+ * Rom Versions
+ *
+ * Darius appears to be a revision of Dariusj (as well as being
+ * for a different sales area). It has continue facilities, missing
+ * in Dariusj, and extra sprites which are used when continuing.
+ * It also has 2 extra program roms.
+ *
+ * Use of PC080SN
+ *
+ * This game uses 3 x PC080SN for generating tilemaps. They must be
+ * mapped somehow to a single memory block and set of scroll registers.
+ * There is an additional text tilemap on top of this, to allow for
+ * both background planes scrolling. This need is presumably what led
+ * to the TC0100SCN tilemap chip, debuted in Ninja Warriors (c)1987.
+ * (The TC0100SCN includes a separate text layer.)
+ *
+ * ADPCM Z80
+ *
+ * This writes the rom area whenever an interrupt occurs. It has no ram
+ * therefore no stack to store registers or return addresses: so the
+ * standard Z80 writes to the stack become irrelevant.
+ *
+ * Dumpers Notes
+ *
+ * Darius (Old JPN Ver.)
+ * (c)1986 Taito
+ *
+ * Sound Board
+ * K1100228A
+ * CPU     :Z80 x2
+ * Sound   :YM2203C x2
+ * OSC     :8.000MHz
+ * A96_56.18
+ * A96_57.33
+ *
+ * M4300067A
+ * K1100226A
+ * CPU     :MC68000P8 x2
+ * OSC     :16000.00KHz
+ * A96_28.152
+ * A96_29.185
+ * A96_30.154
+ * A96_31.187
+ *
+ * A96_32.157
+ * A96_33.190
+ * A96_34.158
+ * A96_35.191
+ *
+ * A96_36.175
+ * A96_37.196
+ * A96_38.176
+ * A96_39.197
+ * A96_40.177
+ * A96_41.198
+ * A96_42.178
+ * A96_43.199
+ * A96_44.179
+ * A96_45.200
+ * A96_46.180
+ * A96_47.201
+ *
+ * K1100227A
+ * OSC     :26686.00KHz
+ * Other   :PC080SN x3
+ * A96_48.103
+ * A96_48.24
+ * A96_48.63
+ * A96_49.104
+ * A96_49.25
+ * A96_49.64
+ * A96_50.105
+ * A96_50.26
+ * A96_50.65
+ * A96_51.131
+ * A96_51.47
+ * A96_51.86
+ * A96_52.132
+ * A96_52.48
+ * A96_52.87
+ * A96_53.133
+ * A96_53.49
+ * A96_53.88
+ *
+ * A96_54.142
+ * A96_55.143
+ *
+ * A96-24.163
+ * A96-25.164
+ * A96-26.165
+ *
+ * TODO
+ *
+ * When you add a coin there is temporary volume distortion of other
+ * sounds.
+ */
 
 #include <stdarg.h>
 #include <math.h>
@@ -169,8 +149,10 @@ static WRITE16_HANDLER( sharedram_w )
 static void parse_control( void )	/* assumes Z80 sandwiched between 68Ks */
 {
 	/* bit 0 enables cpu B */
-	/* however this fails when recovering from a save state
-       if cpu B is disabled !! */
+	/*
+	 * however this fails when recovering from a save state
+	 * if cpu B is disabled !!
+	 */
 	cpunum_set_input_line(2, INPUT_LINE_RESET, (cpua_ctrl &0x1) ? CLEAR_LINE : ASSERT_LINE);
 
 }
@@ -196,10 +178,6 @@ static READ16_HANDLER( paletteram16_r )
 	return paletteram16[offset];
 }
 
-
-/**********************************************************
-                        GAME INPUTS
-**********************************************************/
 
 static READ16_HANDLER( darius_ioc_r )
 {
@@ -261,10 +239,6 @@ logerror("CPU #0 PC %06x: warning - write unmapped ioc offset %06x with %04x\n",
 }
 
 
-/***********************************************************
-                     MEMORY STRUCTURES
-***********************************************************/
-
 static ADDRESS_MAP_START( darius_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x05ffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x080000, 0x08ffff) AM_READ(MRA16_RAM)		/* main RAM */
@@ -311,10 +285,6 @@ static ADDRESS_MAP_START( darius_cpub_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-/*****************************************************
-                        SOUND
-*****************************************************/
-
 static INT32 banknum = -1;
 static UINT8 adpcm_command = 0;
 static UINT8 nmi_enable = 0;
@@ -337,10 +307,6 @@ static WRITE8_HANDLER( adpcm_command_w )
 }
 
 
-
-/*****************************************************
-               Sound mixer/pan control
-*****************************************************/
 
 static UINT32 darius_def_vol[0x10];
 
@@ -438,8 +404,6 @@ static WRITE8_HANDLER( darius_da_pan )
 	update_da();
 }
 
-/**** Mixer Control ****/
-
 static WRITE8_HANDLER( darius_write_portA0 )
 {
 	darius_vol[0] = darius_def_vol[(data>>4)&0x0f];
@@ -450,8 +414,6 @@ static WRITE8_HANDLER( darius_write_portA0 )
 
 static WRITE8_HANDLER( darius_write_portA1 )
 {
-	// volume control FM #1 PSG #1 A
-	//ui_popup(" pan %02x %02x %02x %02x %02x", darius_pan[0], darius_pan[1], darius_pan[2], darius_pan[3], darius_pan[4] );
 	darius_vol[3] = darius_def_vol[(data>>4)&0x0f];
 	darius_vol[7] = darius_def_vol[(data>>0)&0x0f];
 	update_fm1();
@@ -460,8 +422,6 @@ static WRITE8_HANDLER( darius_write_portA1 )
 
 static WRITE8_HANDLER( darius_write_portB0 )
 {
-	// volume control PSG #0 B/C
-	//ui_popup(" pan %02x %02x %02x %02x %02x", darius_pan[0], darius_pan[1], darius_pan[2], darius_pan[3], darius_pan[4] );
 	darius_vol[1] = darius_def_vol[(data>>4)&0x0f];
 	darius_vol[2] = darius_def_vol[(data>>0)&0x0f];
 	update_psg0( 1 );
@@ -470,18 +430,12 @@ static WRITE8_HANDLER( darius_write_portB0 )
 
 static WRITE8_HANDLER( darius_write_portB1 )
 {
-	// volume control PSG #1 B/C
-	//ui_popup(" pan %02x %02x %02x %02x %02x", darius_pan[0], darius_pan[1], darius_pan[2], darius_pan[3], darius_pan[4] );
 	darius_vol[4] = darius_def_vol[(data>>4)&0x0f];
 	darius_vol[5] = darius_def_vol[(data>>0)&0x0f];
 	update_psg1( 1 );
 	update_psg1( 2 );
 }
 
-
-/*****************************************************
-           Sound memory structures / ADPCM
-*****************************************************/
 
 static ADDRESS_MAP_START( darius_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_BANK1)
@@ -509,7 +463,6 @@ static ADDRESS_MAP_START( darius_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xcc00, 0xcc00) AM_WRITE(darius_psg1_pan)
 	AM_RANGE(0xd000, 0xd000) AM_WRITE(darius_da_pan)
 	AM_RANGE(0xd400, 0xd400) AM_WRITE(adpcm_command_w)	/* ADPCM command for second Z80 to read from port 0x00 */
-//  AM_RANGE(0xd800, 0xd800) AM_WRITE(display_value)    /* ??? */
 	AM_RANGE(0xdc00, 0xdc00) AM_WRITE(sound_bankswitch_w)
 ADDRESS_MAP_END
 
@@ -583,10 +536,6 @@ static ADDRESS_MAP_START( darius_sound2_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x02, 0x02) AM_WRITE(adpcm_data_w)
 ADDRESS_MAP_END
 
-
-/***********************************************************
-                      INPUT PORTS, DIPs
-***********************************************************/
 
 
 #define TAITO_COINAGE_WORLD_16 \
@@ -757,10 +706,6 @@ INPUT_PORTS_START( dariusj )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 INPUT_PORTS_END
 
-/**************************************************************
-                           GFX DECODING
-**************************************************************/
-
 static const gfx_layout tilelayout =
 {
 	16,16,	/* 16*16 sprites */
@@ -806,11 +751,9 @@ static const gfx_decode darius_gfxdecodeinfo[] =
 };
 
 
-/**************************************************************
-                        YM2203 (SOUND)
-**************************************************************/
-
-/* handler called by the YM2203 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the YM2203 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int irq)	/* assumes Z80 sandwiched between 68Ks */
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -833,10 +776,6 @@ static struct YM2203interface ym2203_interface_2 =
 	darius_write_portB1		/* portB write */
 };
 
-
-/***********************************************************
-                       MACHINE DRIVERS
-***********************************************************/
 
 static MACHINE_DRIVER_START( darius )
 
@@ -947,10 +886,6 @@ static MACHINE_DRIVER_START( darius )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-                                  DRIVERS
-***************************************************************************/
-
 ROM_START( darius )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 )	/* 68000 code */
 	ROM_FILL( 0x00000, 0x60000, 0xffffffff )
@@ -974,8 +909,10 @@ ROM_START( darius )
 	ROM_LOAD( "a96_56.18",      0x00000, 0x10000, CRC(292ef55c) SHA1(67bfe3693e43daece06d4795645d54cd66419e5b) )		/* Z80 prog + ADPCM samples */
 
 	ROM_REGION( 0x60000, REGION_GFX1, ROMREGION_DISPOSE )
-	/* There are THREE of each SCR gfx rom on the actual board,
-       making a complete set for every PC080SN tilemap chip */
+	/*
+	 * There are THREE of each SCR gfx rom on the actual board,
+	 * making a complete set for every PC080SN tilemap chip
+	 */
 	ROM_LOAD16_BYTE( "a96_48.24",    0x00000, 0x10000, CRC(39c9b3aa) SHA1(43a91d916c5a09207dfa37413feb5025636f37ae) )	/* 8x8 SCR tiles */
 	ROM_LOAD16_BYTE( "a96_49.25",    0x20000, 0x10000, CRC(37a7d88a) SHA1(cede0d810d74ec460dcc4b391bb1acd5a669a7b4) )
 	ROM_LOAD16_BYTE( "a96_50.26",    0x40000, 0x10000, CRC(75d738e4) SHA1(634606da46136ab605f5477af5639a20e39b44c4) )
@@ -1127,7 +1064,7 @@ ROM_START( dariuse )
 	ROM_LOAD16_BYTE( "dae-67.bin",   0x00001, 0x10000, CRC(b99aea8c) SHA1(859ada7c472ab2ac308faa775066e79ed1f4ad71) )
 	/* middle area is empty */
 	ROM_LOAD16_BYTE( "dae-70.bin",   0x40000, 0x10000, CRC(54590b31) SHA1(2b89846f14a5cb19b58ab4999bc5ae11671bbb5a) )	/* 2 data roms */
-	ROM_LOAD16_BYTE( "a96_30.154",   0x40001, 0x10000, CRC(9eb5e127) SHA1(50e2fe5ec7f79ecf1fb5107298da13ef5ab37162) )	// dae-69.bin
+	ROM_LOAD16_BYTE( "a96_30.154",   0x40001, 0x10000, CRC(9eb5e127) SHA1(50e2fe5ec7f79ecf1fb5107298da13ef5ab37162) )	/* dae-69.bin */
 
    	ROM_REGION( 0x30000, REGION_CPU2, 0 )	/* Z80 sound cpu */
 	ROM_LOAD( "a96_57.33",  0x00000, 0x10000, CRC(33ceb730) SHA1(05070ea503ac57ff8445145d6f97115f7aad90a5) )
@@ -1190,7 +1127,7 @@ MACHINE_START( darius )
 	state_save_register_global(cpua_ctrl);
 	state_save_register_func_postload(parse_control);
 
-	// (there are other sound vars that may need saving too) //
+	/* (there are other sound vars that may need saving too) // */
 	state_save_register_global(banknum);
 	state_save_register_global(adpcm_command);
 	state_save_register_global(nmi_enable);
@@ -1203,7 +1140,7 @@ MACHINE_RESET( darius )
 {
 	int  i;
 
-	/**** setup sound bank image ****/
+	/* setup sound bank image */
 	unsigned char *RAM = memory_region(REGION_CPU2);
 
 	for( i = 3; i >= 0; i-- ){

@@ -1,30 +1,27 @@
 // license:GPL-2.0+
 // copyright-holders:Matthew Conte
-/*****************************************************************************
-
-  MAME/MESS NES APU CORE
-
-  Based on the Nofrendo/Nosefart NES N2A03 sound emulation core written by
-  Matthew Conte (matt@conte.com) and redesigned for use in MAME/MESS by
-  Who Wants to Know? (wwtk@mail.com)
-
-  This core is written with the advise and consent of Matthew Conte and is
-  released under the GNU Public License.
-
- *****************************************************************************
-
-   NES_APU.H
-
-   NES APU external interface.
-
- *****************************************************************************/
+/*
+ * MAME/MESS NES APU CORE
+ *
+ * Based on the Nofrendo/Nosefart NES N2A03 sound emulation core written by
+ * Matthew Conte (matt@conte.com) and redesigned for use in MAME/MESS by
+ * Who Wants to Know? (wwtk@mail.com)
+ *
+ * This core is written with the advise and consent of Matthew Conte and is
+ * released under the GNU Public License.
+ *
+ *  NES_APU.H
+ *
+ *  NES APU external interface.
+ */
 
 #ifndef NES_APU_H
 #define NES_APU_H
 
 #include "driver.h"
 
-/* AN EXPLANATION
+/*
+ * AN EXPLANATION
  *
  * The NES APU is actually integrated into the Nintendo processor.
  * You must supply the same number of APUs as you do processors.

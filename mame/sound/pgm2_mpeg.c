@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert
-/* Converted from MAME 0.287 to C. */
+/*
+ * Converted from MAME 0.287 to C.
+ */
 #include "driver.h"
 #include <math.h>
 #include "pgm2_mpeg.h"
@@ -68,10 +70,12 @@ int pgm2_mpeg_decode(pgm2_mpeg *ctx, int *pos, int limit, short *output,
 	if(limit - (*pos) < 16)
 		return false;
 
-	// Scan for the sync mark
-	//
-	// Avoid the exception dance at the point where going out of bound
-	// is the most probable and easily avoidable
+	/*
+	 * Scan for the sync mark
+	 *
+	 * Avoid the exception dance at the point where going out of bound
+	 * is the most probable and easily avoidable
+	 */
 
 	ctx->current_pos = (*pos);
 	ctx->current_limit = limit;
@@ -154,17 +158,17 @@ int pgm2_mpeg_decode(pgm2_mpeg *ctx, int *pos, int limit, short *output,
 
 static void read_header_amm(pgm2_mpeg *ctx, bool layer25)
 {
-	int ammsl = gb(ctx, 1); // 1 = older AMM variant, CBR and constant frame size
-	int full_packets_count = gb(ctx, 4); // max 12
-	int srate_index = gb(ctx, 2); // max 2
+	int ammsl = gb(ctx, 1); /* 1 = older AMM variant, CBR and constant frame size */
+	int full_packets_count = gb(ctx, 4); /* max 12 */
+	int srate_index = gb(ctx, 2); /* max 2 */
 	ctx->sampling_rate = srate_index + 4 * layer25;
-	int last_packet_frame_id = gb(ctx, 2); // max 2
+	int last_packet_frame_id = gb(ctx, 2); /* max 2 */
 	int stereo_mode = gb(ctx, 2);
 	int stereo_mode_ext = gb(ctx, 2);
 	if (ammsl)
 	{
 		ctx->last_frame_number = 36;
-		ctx->param_index = ctx->cbr_param_index; // CBR, ctx->param_index came from sample pointer top bits
+		ctx->param_index = ctx->cbr_param_index; /* CBR, ctx->param_index came from sample pointer top bits */
 		gb(ctx, 3);
 	}
 	else
@@ -172,13 +176,13 @@ static void read_header_amm(pgm2_mpeg *ctx, bool layer25)
 		ctx->last_frame_number = 3*full_packets_count + last_packet_frame_id;
 		ctx->param_index = gb(ctx, 3);
 	}
-	gb(ctx, 1); // must be zero
+	gb(ctx, 1); /* must be zero */
 
 	ctx->channel_count = stereo_mode != 3 ? 2 : 1;
 
 	ctx->total_bands = total_band_counts[ctx->param_index];
 	ctx->joint_bands = ctx->total_bands;
-	if(stereo_mode == 1) // joint stereo
+	if(stereo_mode == 1) /* joint stereo */
 		ctx->joint_bands = joint_band_counts[stereo_mode_ext];
 	if(ctx->joint_bands > ctx->total_bands )
 		ctx->joint_bands = ctx->total_bands;
@@ -189,15 +193,15 @@ static void read_header_mpeg2(pgm2_mpeg *ctx, bool layer25)
 	int prot = gb(ctx, 1);
 	int bitrate_index = gb(ctx, 4);
 	ctx->sampling_rate = gb(ctx, 2);
-	gb(ctx, 1); // padding
+	gb(ctx, 1); /* padding */
 	gb(ctx, 1);
 	ctx->last_frame_number = 36;
 	int stereo_mode = gb(ctx, 2);
 	int stereo_mode_ext = gb(ctx, 2);
-	gb(ctx, 2); // copyright, original
-	gb(ctx, 2); // emphasis
+	gb(ctx, 2); /* copyright, original */
+	gb(ctx, 2); /* emphasis */
 	if(!prot)
-		gb(ctx, 16); // crc
+		gb(ctx, 16); /* crc */
 
 	ctx->channel_count = stereo_mode != 3 ? 2 : 1;
 
@@ -206,7 +210,7 @@ static void read_header_mpeg2(pgm2_mpeg *ctx, bool layer25)
 
 	ctx->total_bands = total_band_counts[ctx->param_index];
 	ctx->joint_bands = ctx->total_bands;
-	if(stereo_mode == 1) // joint stereo
+	if(stereo_mode == 1) /* joint stereo */
 		ctx->joint_bands = joint_band_counts[stereo_mode_ext];
 	if(ctx->joint_bands > ctx->total_bands )
 		ctx->joint_bands = ctx->total_bands;
@@ -224,7 +228,7 @@ static void decode_mpeg2(pgm2_mpeg *ctx, short *output, int *output_samples)
 	(*output_samples) = 0;
 	build_amplitudes(ctx);
 
-	// Supposed to stop at ctx->last_frame_number when it's not 12*3+2 = 38
+	/* Supposed to stop at ctx->last_frame_number when it's not 12*3+2 = 38 */
 	int frame_number = 0;
 	for(int upper_step = 0; upper_step<3; upper_step++)
 		for(int middle_step = 0; middle_step < 4; middle_step++) {
@@ -765,7 +769,7 @@ static void retrieve_subbuffer(pgm2_mpeg *ctx, int step)
 
 static void idct32(pgm2_mpeg *ctx, const double *input, double *output)
 {
-	// Simplest idct32 ever, non-fast at all
+	/* Simplest idct32 ever, non-fast at all */
 	for (int i = 0; i < 32; i++) {
 		double s = 0;
 		for (int j = 0; j < 32; j++)

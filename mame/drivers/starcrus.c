@@ -1,15 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Frank Palazzolo
-/***************************************************************************
-
-Ramtek Star Cruiser Driver
-
-(no known issues)
-
-Frank Palazzolo
-palazzol@home.com
-
-***************************************************************************/
+/*
+ * Ramtek Star Cruiser Driver
+ *
+ * (no known issues)
+ *
+ * Frank Palazzolo
+ * palazzol@home.com
+ */
 
 #include "driver.h"
 #include "cpu/i8085/i8085.h"
@@ -212,12 +210,6 @@ static MACHINE_DRIVER_START( starcrus )
 	MDRV_SOUND_CONFIG(samples_interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game ROMs
-
-***************************************************************************/
 
 ROM_START( starcrus )
     ROM_REGION( 0x10000, REGION_CPU1, 0 )  /* code */

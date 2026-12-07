@@ -1,51 +1,45 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
- Super Cobra hardware
-
-
-TODO:
-----
-
-- Need correct color PROMs for Super Bond
-
-- Dark Planet background graphics
-
-- Explosion sound in Scramble/Super Cobra repeats
-
-- Armored Car probably has some other effect(s) during an explosion.
-  It uses both POUT1 and POUT2.
-
-
-Notes/Tidbits:
--------------
-
-- Moonwar: 8255 Port C bit 4 was originally designed so when bit4=0, 1P spinner
-  is selected, and when bit4=1, 2P spinner gets selected.  But they forgot to
-  change the 8255 initialization value and Port C was set to input, setting the
-  spinner select bit to HI regardless what was written to it. This bug has been
-  corrected in the newer set, but, to maintain hardware compatibility with
-  older PCB's, they had to reverse to active status of the select bit.  So in the
-  newer set, Bit4=1 selects the 1P spinner and Bit4=0 selects the 2P spinner.
-
-- Armored Car sets Port C as well, but it's input only and the games uses other
-  bits for the 2nd player controls.  Maybe the games was meant to use 2 joysticks
-  at one time.
-
-- Calipso was apperantly redesigned for two player simultanious play.
-  There is code at $298a to flip the screen, but location $8669 has to be
-  set to 2. It's set to 1 no matter how many players are playing.
-  It's possible that there is a cocktail version of the game.
-
-- Video Hustler and its two bootlegs all have identical code, the only
-  differences are the title, copyright removed, different encryptions or
-  no encryption, plus hustlerb has a different memory map.
-
-- In Tazmania, when set to Upright mode, player 2 left skips the current
-  level
-
-***************************************************************************/
+/*
+ *  Super Cobra hardware
+ *
+ * TODO:
+ *
+ * - Need correct color PROMs for Super Bond
+ *
+ * - Dark Planet background graphics
+ *
+ * - Explosion sound in Scramble/Super Cobra repeats
+ *
+ * - Armored Car probably has some other effect(s) during an explosion.
+ *   It uses both POUT1 and POUT2.
+ *
+ * Notes/Tidbits:
+ *
+ * - Moonwar: 8255 Port C bit 4 was originally designed so when bit4=0, 1P spinner
+ *   is selected, and when bit4=1, 2P spinner gets selected.  But they forgot to
+ *   change the 8255 initialization value and Port C was set to input, setting the
+ *   spinner select bit to HI regardless what was written to it. This bug has been
+ *   corrected in the newer set, but, to maintain hardware compatibility with
+ *   older PCB's, they had to reverse to active status of the select bit.  So in the
+ *   newer set, Bit4=1 selects the 1P spinner and Bit4=0 selects the 2P spinner.
+ *
+ * - Armored Car sets Port C as well, but it's input only and the games uses other
+ *   bits for the 2nd player controls.  Maybe the games was meant to use 2 joysticks
+ *   at one time.
+ *
+ * - Calipso was apperantly redesigned for two player simultanious play.
+ *   There is code at $298a to flip the screen, but location $8669 has to be
+ *   set to 2. It's set to 1 no matter how many players are playing.
+ *   It's possible that there is a cocktail version of the game.
+ *
+ * - Video Hustler and its two bootlegs all have identical code, the only
+ *   differences are the title, copyright removed, different encryptions or
+ *   no encryption, plus hustlerb has a different memory map.
+ *
+ * - In Tazmania, when set to Upright mode, player 2 left skips the current
+ *   level
+ */
 
 #include "driver.h"
 #include "machine/8255ppi.h"
@@ -502,20 +496,20 @@ SCOBRA_IN0
 	PORT_START_TAG("IN4")      /* fake coinage DIPs.  read via IN2 and IN3 */
 	PORT_DIPNAME( 0x0f, 0x07, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x0a, "A 2/1  B 1/3" )
-  /*PORT_DIPSETTING(    0x02, "A 2/1  B 1/3" )*/
+  /* PORT_DIPSETTING(    0x02, "A 2/1  B 1/3" ) */
 	PORT_DIPSETTING(    0x09, "A 2/1  B 1/6" )
 	PORT_DIPSETTING(    0x03, "A 4/3  B 1/3" )
 	PORT_DIPSETTING(    0x0c, "A 1/1  B 2/1" )
 	PORT_DIPSETTING(    0x07, "A 1/1  B 1/2" )
 	PORT_DIPSETTING(    0x01, "A 1/1  B 1/3" )
 	PORT_DIPSETTING(    0x06, "A 1/1  B 1/5" )
-  /*PORT_DIPSETTING(    0x0b, "A 1/1  B 1/5" )*/
+  /* PORT_DIPSETTING(    0x0b, "A 1/1  B 1/5" ) */
 	PORT_DIPSETTING(    0x05, "A 1/1  B 1/7" )
 	PORT_DIPSETTING(    0x0d, "A 1/2  B 1/1" )
 	PORT_DIPSETTING(    0x0e, "A 1/3  B 3/1" )
 	PORT_DIPSETTING(    0x0f, "A 1/4  B 4/1" )
 	PORT_DIPSETTING(    0x04, "A 1/99  B 2/1" )
-  /*PORT_DIPSETTING(    0x08, "A 1/99  B 2/1" )*/
+  /* PORT_DIPSETTING(    0x08, "A 1/99  B 2/1" ) */
 	PORT_DIPSETTING(    0x00, "A 1/99  B 1/3" )
 INPUT_PORTS_END
 
@@ -1369,8 +1363,10 @@ static MACHINE_DRIVER_START( minefld )
 MACHINE_DRIVER_END
 
 
-/* same as the others, but no sprite flipping, but instead the bits are used
-   as extra sprite code bits, giving 256 sprite images */
+/*
+ * same as the others, but no sprite flipping, but instead the bits are used
+ * as extra sprite code bits, giving 256 sprite images
+ */
 static MACHINE_DRIVER_START( calipso )
 
 	/* basic machine hardware */
@@ -1498,12 +1494,6 @@ static MACHINE_DRIVER_START( anteatgb )
 	MDRV_CPU_PROGRAM_MAP(anteatgb_readmem,anteatgb_writemem)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( scobra )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
@@ -1906,8 +1896,8 @@ ROM_START( aponow )
 	ROM_LOAD( "aponow01.rom", 0x0000, 0x1000, CRC(33011579) SHA1(62bd821f6e0968a5ed9cbab26a8bff31e707f07a) )
 	ROM_LOAD( "aponow02.rom", 0x1000, 0x1000, CRC(d477573e) SHA1(e5deb62f2763ff81e9ca24df67b0539cca8ba714) )
 	ROM_LOAD( "aponow03.rom", 0x2000, 0x1000, CRC(46c41898) SHA1(c501f1d75762cfeda68e178e70cdf7eb423005fe) )
-	ROM_LOAD( "rb15dcpu.bin", 0x3000, 0x1000, CRC(d6505742) SHA1(804df84ea507bf41e9376a7ce63a278c3701f0cd) ) // aponow04.rom
-	ROM_LOAD( "rb15ecpu.bin", 0x4000, 0x1000, CRC(604df3a4) SHA1(15790fa442538632f232280c096ac788d9bf8117) ) // aponow05.rom
+	ROM_LOAD( "rb15dcpu.bin", 0x3000, 0x1000, CRC(d6505742) SHA1(804df84ea507bf41e9376a7ce63a278c3701f0cd) ) /* aponow04.rom */
+	ROM_LOAD( "rb15ecpu.bin", 0x4000, 0x1000, CRC(604df3a4) SHA1(15790fa442538632f232280c096ac788d9bf8117) ) /* aponow05.rom */
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )	/* 64k for the audio CPU */
 	ROM_LOAD( "rb15csnd.bin", 0x0000, 0x0800, CRC(8b24bf17) SHA1(cc49fef3c629c12f1a7eb9886fdc2df4b08f4b37) )

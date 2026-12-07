@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Olivier Galibert
-/***************************************************************************
-
-    memory.h
-
-    Functions which handle the CPU memory accesses.
-
-***************************************************************************/
+/*
+ * Functions which handle the CPU memory accesses.
+ */
 
 #ifndef __MEMORY_H__
 #define __MEMORY_H__
@@ -14,12 +10,6 @@
 #include "mamecore.h"
 
 
-
-/***************************************************************************
-
-    Parameters
-
-***************************************************************************/
 
 #ifdef MAME_DEBUG
 #define CPUREADOP_SAFETY_NONE		0
@@ -37,18 +27,14 @@
 
 
 
-/***************************************************************************
+/*
+ * Basic type definitions
+ *
+ * These types are used for data access handlers.
+ */
 
-    Basic type definitions
-
-    These types are used for data access handlers.
-
-***************************************************************************/
-
-/* ----- typedefs for data and offset types ----- */
 typedef UINT32			offs_t;
 
-/* ----- typedefs for the various common data access handlers ----- */
 typedef UINT8			(*read8_handler)  (ATTR_UNUSED offs_t offset);
 typedef void			(*write8_handler) (ATTR_UNUSED offs_t offset, ATTR_UNUSED UINT8 data);
 typedef UINT16			(*read16_handler) (ATTR_UNUSED offs_t offset, ATTR_UNUSED UINT16 mem_mask);
@@ -59,7 +45,7 @@ typedef UINT64			(*read64_handler) (ATTR_UNUSED offs_t offset, ATTR_UNUSED UINT6
 typedef void			(*write64_handler)(ATTR_UNUSED offs_t offset, ATTR_UNUSED UINT64 data, ATTR_UNUSED UINT64 mem_mask);
 typedef offs_t			(*opbase_handler) (ATTR_UNUSED offs_t address);
 
-/* ----- this struct contains pointers to the live read/write routines ----- */
+/* this struct contains pointers to the live read/write routines */
 struct _data_accessors
 {
 	UINT8			(*read_byte)(offs_t offset);
@@ -76,13 +62,7 @@ typedef struct _data_accessors data_accessors;
 
 
 
-/***************************************************************************
-
-    Basic macros
-
-***************************************************************************/
-
-/* ----- macros for declaring the various common data access handlers ----- */
+/* macros for declaring the various common data access handlers */
 #define READ8_HANDLER(name) 	UINT8  name(ATTR_UNUSED offs_t offset)
 #define WRITE8_HANDLER(name) 	void   name(ATTR_UNUSED offs_t offset, ATTR_UNUSED UINT8 data)
 #define READ16_HANDLER(name)	UINT16 name(ATTR_UNUSED offs_t offset, ATTR_UNUSED UINT16 mem_mask)
@@ -93,7 +73,7 @@ typedef struct _data_accessors data_accessors;
 #define WRITE64_HANDLER(name)	void   name(ATTR_UNUSED offs_t offset, ATTR_UNUSED UINT64 data, ATTR_UNUSED UINT64 mem_mask)
 #define OPBASE_HANDLER(name)	offs_t name(ATTR_UNUSED offs_t address)
 
-/* ----- macros for accessing bytes and words within larger chunks ----- */
+/* macros for accessing bytes and words within larger chunks */
 #ifdef LSB_FIRST
 	#define BYTE_XOR_BE(a)  	((a) ^ 1)				/* read/write a byte to a 16-bit space */
 	#define BYTE_XOR_LE(a)  	(a)
@@ -124,47 +104,43 @@ typedef struct _data_accessors data_accessors;
 
 
 
-/***************************************************************************
+/*
+ * Address array constants
+ *
+ * These apply to values in the array of read/write handlers that is
+ * declared within each driver.
+ */
 
-    Address array constants
-
-    These apply to values in the array of read/write handlers that is
-    declared within each driver.
-
-***************************************************************************/
-
-/* ----- definitions for the flags in the address maps ----- */
 #define AM_FLAGS_EXTENDED		0x01					/* this is an extended entry with the below flags in the start field */
 #define AM_FLAGS_MATCH_MASK		0x02					/* this entry should have the start/end pair treated as a match/mask pair */
 #define AM_FLAGS_END			0x04					/* this is the terminating entry in the array */
 
-/* ----- definitions for the extended flags in the address maps ----- */
+/* definitions for the extended flags in the address maps */
 #define AMEF_SPECIFIES_SPACE	0x00000001				/* set if the address space is specified */
 #define AMEF_SPECIFIES_ABITS	0x00000002				/* set if the number of address space bits is specified */
 #define AMEF_SPECIFIES_DBITS	0x00000004				/* set if the databus width is specified */
 #define AMEF_SPECIFIES_UNMAP	0x00000008				/* set if the unmap value is specified */
 
-/* ----- definitions for specifying the address space in the extended flags ----- */
+/* definitions for specifying the address space in the extended flags */
 #define AMEF_SPACE_SHIFT		8						/* shift to get at the address space */
 #define AMEF_SPACE_MASK			(0x0f << AMEF_SPACE_SHIFT) /* mask to get at the address space */
 #define AMEF_SPACE(x)			(((x) << AMEF_SPACE_SHIFT) | AMEF_SPECIFIES_SPACE) /* specifies a given address space */
 
-/* ----- definitions for specifying the address bus width in the extended flags ----- */
+/* definitions for specifying the address bus width in the extended flags */
 #define AMEF_ABITS_SHIFT		12						/* shift to get the address bits count */
 #define AMEF_ABITS_MASK			(0x3f << AMEF_ABITS_SHIFT) /* mask to get at the address bits count */
 #define AMEF_ABITS(n)			(((n) << AMEF_ABITS_SHIFT) | AMEF_SPECIFIES_ABITS) /* specifies a given number of address  */
 
-/* ----- definitions for specifying the data bus width in the extended flags ----- */
+/* definitions for specifying the data bus width in the extended flags */
 #define AMEF_DBITS_SHIFT		18						/* shift to get the data bits count */
 #define AMEF_DBITS_MASK			(0x07 << AMEF_DBITS_SHIFT) /* mask to get at the data bits count */
 #define AMEF_DBITS(n)			((((n)/8-1) << AMEF_DBITS_SHIFT) | AMEF_SPECIFIES_DBITS) /* specifies a given data bus width */
 
-/* ----- definitions for specifying the unmap value in the extended flags ----- */
+/* definitions for specifying the unmap value in the extended flags */
 #define AMEF_UNMAP_SHIFT		21						/* shift to get the unmap value */
 #define AMEF_UNMAP_MASK			(1 << AMEF_UNMAP_SHIFT)	/* mask to get at the unmap value */
 #define AMEF_UNMAP(x)			(((x) << AMEF_UNMAP_SHIFT) | AMEF_SPECIFIES_UNMAP) /* specifies a given unmap value */
 
-/* ----- static data access handler constants ----- */
 #define STATIC_INVALID			0						/* invalid - should never be used */
 #define STATIC_BANK1			1						/* banked memory #1 */
 #define STATIC_BANK2			2						/* banked memory #2 */
@@ -205,7 +181,6 @@ typedef struct _data_accessors data_accessors;
 #define STATIC_UNMAP			71						/* unmapped - all unmapped memory goes here */
 #define STATIC_COUNT			72						/* total number of static handlers */
 
-/* ----- banking constants ----- */
 #define MAX_BANKS				66						/* maximum number of banks */
 #define MAX_BANK_ENTRIES		64						/* maximum number of possible bank values */
 #define MAX_EXPLICIT_BANKS		32						/* maximum number of explicitly-defined banks */
@@ -213,16 +188,14 @@ typedef struct _data_accessors data_accessors;
 
 
 
-/***************************************************************************
-
-    Constants for static entries in address map read/write arrays
-
-    The first 32 entries in the address lookup table are reserved for
-    "static" handlers. These are internal handlers for RAM, ROM, banks,
-    and unmapped areas in the address space. The following definitions
-    are the properly-casted versions of the STATIC_ constants above.
-
-***************************************************************************/
+/*
+ * Constants for static entries in address map read/write arrays
+ *
+ * The first 32 entries in the address lookup table are reserved for
+ * "static" handlers. These are internal handlers for RAM, ROM, banks,
+ * and unmapped areas in the address space. The following definitions
+ * are the properly-casted versions of the STATIC_ constants above.
+ */
 
 /* 8-bit reads */
 #define MRA8_BANK1				((read8_handler)STATIC_BANK1)
@@ -530,25 +503,23 @@ typedef struct _data_accessors data_accessors;
 
 
 
-/***************************************************************************
-
-    Address space array type definitions
-
-    Note that the data access handlers are not passed the actual address
-    where the operation takes place, but the offset from the beginning
-    of the block they are assigned to. This makes handling of mirror
-    addresses easier, and makes the handlers a bit more "object oriented".
-    If you handler needs to read/write the main memory area, provide a
-    "base" pointer: it will be initialized by the main engine to point to
-    the beginning of the memory block assigned to the handler. You may
-    also provide a pointer to "size": it will be set to the length of
-    the memory area processed by the handler.
-
-***************************************************************************/
+/*
+ * Address space array type definitions
+ *
+ * Note that the data access handlers are not passed the actual address
+ * where the operation takes place, but the offset from the beginning
+ * of the block they are assigned to. This makes handling of mirror
+ * addresses easier, and makes the handlers a bit more "object oriented".
+ * If you handler needs to read/write the main memory area, provide a
+ * "base" pointer: it will be initialized by the main engine to point to
+ * the beginning of the memory block assigned to the handler. You may
+ * also provide a pointer to "size": it will be set to the length of
+ * the memory area processed by the handler.
+ */
 
 typedef struct _handler_data handler_data;
 
-/* ----- a union of all the different read handler types ----- */
+/* a union of all the different read handler types */
 union _read_handlers
 {
 	genf *				handler;
@@ -559,7 +530,7 @@ union _read_handlers
 };
 typedef union _read_handlers read_handlers;
 
-/* ----- a union of all the different write handler types ----- */
+/* a union of all the different write handler types */
 union _write_handlers
 {
 	genf *				handler;
@@ -570,7 +541,6 @@ union _write_handlers
 };
 typedef union _write_handlers write_handlers;
 
-/* ----- a generic address map type ----- */
 struct _address_map
 {
 	UINT32				flags;				/* flags and additional info about this entry */
@@ -590,7 +560,6 @@ struct _address_map
 };
 typedef struct _address_map address_map;
 
-/* ----- structs to contain internal data ----- */
 struct _address_space
 {
 	offs_t				addrmask;			/* address mask */
@@ -604,20 +573,12 @@ typedef struct _address_space address_space;
 
 
 
-/***************************************************************************
-
-    Address map array constructors
-
-***************************************************************************/
-
-/* ----- a typedef for pointers to these functions ----- */
 typedef address_map *(*construct_map_t)(address_map *map);
 
 /* use this to declare external references to a machine driver */
 #define ADDRESS_MAP_EXTERN(_name)										\
 address_map *construct_map_##_name(address_map *map)					\
 
-/* ----- macros for starting, ending, and setting map flags ----- */
 #define ADDRESS_MAP_START(_name,_space,_bits)							\
 address_map *construct_map_##_name(address_map *map)					\
 {																		\
@@ -642,7 +603,6 @@ address_map *construct_map_##_name(address_map *map)					\
 	return map;															\
 }																		\
 
-/* ----- each map entry begins with one of these ----- */
 #define AM_RANGE(_start,_end)											\
 	map++;																\
 	map->flags = 0;														\
@@ -655,7 +615,6 @@ address_map *construct_map_##_name(address_map *map)					\
 	map->start = (_match);												\
 	map->end = (_mask);													\
 
-/* ----- these are optional entries after each map entry ----- */
 #define AM_MASK(_mask)													\
 	map->mask = (_mask);												\
 
@@ -683,7 +642,6 @@ address_map *construct_map_##_name(address_map *map)					\
 #define AM_SIZE(_size)													\
 	map->size = _size;													\
 
-/* ----- common shortcuts ----- */
 #define AM_READWRITE(_read,_write)			AM_READ(_read) AM_WRITE(_write)
 #define AM_ROM								AM_READ((_rh_t)STATIC_ROM)
 #define AM_RAM								AM_READWRITE((_rh_t)STATIC_RAM, (_wh_t)STATIC_RAM)
@@ -696,13 +654,6 @@ address_map *construct_map_##_name(address_map *map)					\
 
 
 
-/***************************************************************************
-
-    Address map array helper macros
-
-***************************************************************************/
-
-/* ----- macros for identifying address map struct markers ----- */
 #define IS_AMENTRY_EXTENDED(ma)				(((ma)->flags & AM_FLAGS_EXTENDED) != 0)
 #define IS_AMENTRY_MATCH_MASK(ma)			(((ma)->flags & AM_FLAGS_MATCH_MASK) != 0)
 #define IS_AMENTRY_END(ma)					(((ma)->flags & AM_FLAGS_END) != 0)
@@ -711,15 +662,12 @@ address_map *construct_map_##_name(address_map *map)					\
 
 
 
-/***************************************************************************
+/*
+ * Address map lookup constants
+ *
+ * These apply to values in the internal lookup table.
+ */
 
-    Address map lookup constants
-
-    These apply to values in the internal lookup table.
-
-***************************************************************************/
-
-/* ----- address spaces ----- */
 #define ADDRESS_SPACES			3						/* maximum number of address spaces */
 #define ADDRESS_SPACE_PROGRAM	0						/* program address space */
 #define ADDRESS_SPACE_DATA		1						/* data address space */
@@ -727,17 +675,14 @@ address_map *construct_map_##_name(address_map *map)					\
 
 extern const char *address_space_names[ADDRESS_SPACES];
 
-/* ----- address map lookup table definitions ----- */
 #define SUBTABLE_COUNT			64						/* number of slots reserved for subtables */
 #define SUBTABLE_BASE			(256-SUBTABLE_COUNT)	/* first index of a subtable */
 #define ENTRY_COUNT				(SUBTABLE_BASE)			/* number of legitimate (non-subtable) entries */
 #define SUBTABLE_ALLOC			8						/* number of subtables to allocate at a time */
 
-/* ----- bit counts ----- */
 #define LEVEL1_BITS				18						/* number of address bits in the level 1 table */
 #define LEVEL2_BITS				(32 - LEVEL1_BITS)		/* number of address bits in the level 2 table */
 
-/* ----- other address map constants ----- */
 #define MAX_ADDRESS_MAP_SIZE	256						/* maximum entries in an address map */
 #define MAX_MEMORY_BLOCKS		1024					/* maximum memory blocks we can track */
 #define MAX_SHARED_POINTERS		256						/* maximum number of shared pointers in memory maps */
@@ -745,27 +690,17 @@ extern const char *address_space_names[ADDRESS_SPACES];
 
 
 
-/***************************************************************************
+/*
+ * Address map lookup macros
+ *
+ * These are used for accessing the internal lookup table.
+ */
 
-    Address map lookup macros
-
-    These are used for accessing the internal lookup table.
-
-***************************************************************************/
-
-/* ----- table lookup helpers ----- */
 #define LEVEL1_INDEX(a)			((a) >> LEVEL2_BITS)
 #define LEVEL2_INDEX(e,a)		((1 << LEVEL1_BITS) + (((e) - SUBTABLE_BASE) << LEVEL2_BITS) + ((a) & ((1 << LEVEL2_BITS) - 1)))
 
 
 
-/***************************************************************************
-
-    Function prototypes for core readmem/writemem routines
-
-***************************************************************************/
-
-/* ----- declare program address space handlers ----- */
 UINT8 program_read_byte_8(offs_t address);
 void program_write_byte_8(offs_t address, UINT8 data);
 
@@ -811,7 +746,6 @@ void program_write_word_64le(offs_t address, UINT16 data);
 void program_write_dword_64le(offs_t address, UINT32 data);
 void program_write_qword_64le(offs_t address, UINT64 data);
 
-/* ----- declare data address space handlers ----- */
 UINT8 data_read_byte_8(offs_t address);
 void data_write_byte_8(offs_t address, UINT8 data);
 
@@ -857,7 +791,6 @@ void data_write_word_64le(offs_t address, UINT16 data);
 void data_write_dword_64le(offs_t address, UINT32 data);
 void data_write_qword_64le(offs_t address, UINT64 data);
 
-/* ----- declare I/O address space handlers ----- */
 UINT8 io_read_byte_8(offs_t address);
 void io_write_byte_8(offs_t address, UINT8 data);
 
@@ -905,44 +838,31 @@ void io_write_qword_64le(offs_t address, UINT64 data);
 
 
 
-/***************************************************************************
-
-    Function prototypes for core memory functions
-
-***************************************************************************/
-
-/* ----- memory setup function ----- */
 int			memory_init(void);
 void		memory_exit(void);
 void		memory_set_context(int activecpu);
 
-/* ----- address map functions ----- */
 const address_map *memory_get_map(int cpunum, int spacenum);
 
-/* ----- opcode base control ---- */
 opbase_handler memory_set_opbase_handler(int cpunum, opbase_handler function);
 void		memory_set_opbase(offs_t offset);
 
-/* ----- separate opcode/data encryption helper ---- */
 void 		memory_set_decrypted_region(int cpunum, offs_t start, offs_t end, void *base);
 
-/* ----- return a base pointer to memory ---- */
+/* return a base pointer to memory */
 void *		memory_get_read_ptr(int cpunum, int spacenum, offs_t offset);
 void *		memory_get_write_ptr(int cpunum, int spacenum, offs_t offset);
 void *		memory_get_op_ptr(int cpunum, offs_t offset, int arg);
 
-/* ----- memory banking ----- */
 void		memory_configure_bank(int banknum, int startentry, int numentries, void *base, offs_t stride);
 void		memory_configure_bank_decrypted(int banknum, int startentry, int numentries, void *base, offs_t stride);
 void		memory_set_bank(int banknum, int entrynum);
 void		memory_set_bankptr(int banknum, void *base);
 
-/* ----- debugging ----- */
 void		memory_set_debugger_access(int debugger);
 void		memory_set_log_unmap(int spacenum, int log);
 int			memory_get_log_unmap(int spacenum);
 
-/* ----- dynamic address space mapping ----- */
 void *		_memory_install_read_handler   (int cpunum, int spacenum, offs_t start, offs_t end, offs_t mask, offs_t mirror, int handler, const char *handler_name);
 UINT8 *		_memory_install_read8_handler  (int cpunum, int spacenum, offs_t start, offs_t end, offs_t mask, offs_t mirror, read8_handler handler, const char *handler_name);
 UINT16 *	_memory_install_read16_handler (int cpunum, int spacenum, offs_t start, offs_t end, offs_t mask, offs_t mirror, read16_handler handler, const char *handler_name);
@@ -965,17 +885,10 @@ UINT16 *	_memory_install_write16_matchmask_handler(int cpunum, int spacenum, off
 UINT32 *	_memory_install_write32_matchmask_handler(int cpunum, int spacenum, offs_t matchval, offs_t maskval, offs_t mask, offs_t mirror, write32_handler handler, const char *handler_name);
 UINT64 *	_memory_install_write64_matchmask_handler(int cpunum, int spacenum, offs_t matchval, offs_t maskval, offs_t mask, offs_t mirror, write64_handler handler, const char *handler_name);
 
-/* ----- memory debugging ----- */
 void 		memory_dump(FILE *file);
 const char *memory_get_handler_string(int read0_or_write1, int cpunum, int spacenum, offs_t offset);
 
 
-
-/***************************************************************************
-
-    Global variables
-
-***************************************************************************/
 
 extern UINT8 			opcode_entry;				/* current entry for opcode fetching */
 extern UINT8 *			opcode_base;				/* opcode ROM base */
@@ -988,28 +901,18 @@ extern address_map *	construct_map_0(address_map *map);
 
 
 
-/***************************************************************************
-
-    Helper macros and inlines
-
-***************************************************************************/
-
-/* ----- 16/32-bit memory accessing ----- */
 #define COMBINE_DATA(varptr)		(*(varptr) = (*(varptr) & mem_mask) | (data & ~mem_mask))
 
-/* ----- 16-bit memory accessing ----- */
 #define ACCESSING_LSB16				((mem_mask & 0x00ff) == 0)
 #define ACCESSING_MSB16				((mem_mask & 0xff00) == 0)
 #define ACCESSING_LSB				ACCESSING_LSB16
 #define ACCESSING_MSB				ACCESSING_MSB16
 
-/* ----- 32-bit memory accessing ----- */
 #define ACCESSING_LSW32				((mem_mask & 0x0000ffff) == 0)
 #define ACCESSING_MSW32				((mem_mask & 0xffff0000) == 0)
 #define ACCESSING_LSB32				((mem_mask & 0x000000ff) == 0)
 #define ACCESSING_MSB32				((mem_mask & 0xff000000) == 0)
 
-/* ----- opcode range safety checks ----- */
 #if CPUREADOP_SAFETY_NONE
 #define address_is_unsafe(A)		(0)
 #elif CPUREADOP_SAFETY_PARTIAL
@@ -1020,7 +923,6 @@ extern address_map *	construct_map_0(address_map *map);
 #error Must set either CPUREADOP_SAFETY_NONE, CPUREADOP_SAFETY_PARTIAL or CPUREADOP_SAFETY_FULL
 #endif
 
-/* ----- dynamic memory installation ----- */
 #define memory_install_read_handler(cpu, space, start, end, mask, mirror, handler)				\
 	_memory_install_read_handler(cpu, space, start, end, mask, mirror, handler, #handler)
 #define memory_install_read8_handler(cpu, space, start, end, mask, mirror, handler)				\
@@ -1065,7 +967,6 @@ extern address_map *	construct_map_0(address_map *map);
 #define memory_install_write64_matchmask_handler(cpu, space, start, end, mask, mirror, handler)			\
 	_memory_install_write64_matchmask_handler(cpu, space, start, end, mask, mirror, handler, #handler)
 
-/* ----- generic memory access ----- */
 INLINE UINT8  program_read_byte (offs_t offset) { return (*active_address_space[ADDRESS_SPACE_PROGRAM].accessors->read_byte)(offset); }
 INLINE UINT16 program_read_word (offs_t offset) { return (*active_address_space[ADDRESS_SPACE_PROGRAM].accessors->read_word)(offset); }
 INLINE UINT32 program_read_dword(offs_t offset) { return (*active_address_space[ADDRESS_SPACE_PROGRAM].accessors->read_dword)(offset); }
@@ -1096,7 +997,6 @@ INLINE void	io_write_word (offs_t offset, UINT16 data) { (*active_address_space[
 INLINE void	io_write_dword(offs_t offset, UINT32 data) { (*active_address_space[ADDRESS_SPACE_IO].accessors->write_dword)(offset, data); }
 INLINE void	io_write_qword(offs_t offset, UINT64 data) { (*active_address_space[ADDRESS_SPACE_IO].accessors->write_qword)(offset, data); }
 
-/* ----- safe opcode and opcode argument reading ----- */
 UINT8	cpu_readop_safe(offs_t offset);
 UINT16	cpu_readop16_safe(offs_t offset);
 UINT32	cpu_readop32_safe(offs_t offset);
@@ -1106,7 +1006,6 @@ UINT16	cpu_readop_arg16_safe(offs_t offset);
 UINT32	cpu_readop_arg32_safe(offs_t offset);
 UINT64	cpu_readop_arg64_safe(offs_t offset);
 
-/* ----- unsafe opcode and opcode argument reading ----- */
 #define cpu_opptr_unsafe(A)			((void *)&opcode_base[(A) & opcode_mask])
 #define cpu_readop_unsafe(A)		(opcode_base[(A) & opcode_mask])
 #define cpu_readop16_unsafe(A)		(*(UINT16 *)&opcode_base[(A) & opcode_mask])
@@ -1117,7 +1016,6 @@ UINT64	cpu_readop_arg64_safe(offs_t offset);
 #define cpu_readop_arg32_unsafe(A)	(*(UINT32 *)&opcode_arg_base[(A) & opcode_mask])
 #define cpu_readop_arg64_unsafe(A)	(*(UINT64 *)&opcode_arg_base[(A) & opcode_mask])
 
-/* ----- opcode and opcode argument reading ----- */
 INLINE void * cpu_opptr(offs_t A)			{ if (address_is_unsafe(A)) { memory_set_opbase(A); } return cpu_opptr_unsafe(A); }
 INLINE UINT8  cpu_readop(offs_t A)			{ if (address_is_unsafe(A)) { memory_set_opbase(A); } return cpu_readop_unsafe(A); }
 INLINE UINT16 cpu_readop16(offs_t A)		{ if (address_is_unsafe(A)) { memory_set_opbase(A); } return cpu_readop16_unsafe(A); }
@@ -1128,14 +1026,13 @@ INLINE UINT16 cpu_readop_arg16(offs_t A)	{ if (address_is_unsafe(A)) { memory_se
 INLINE UINT32 cpu_readop_arg32(offs_t A)	{ if (address_is_unsafe(A)) { memory_set_opbase(A); } return cpu_readop_arg32_unsafe(A); }
 INLINE UINT64 cpu_readop_arg64(offs_t A)	{ if (address_is_unsafe(A)) { memory_set_opbase(A); } return cpu_readop_arg64_unsafe(A); }
 
-/* ----- bank switching for CPU cores ----- */
 #define change_pc(pc)																	\
 do {																					\
 	if (active_address_space[ADDRESS_SPACE_PROGRAM].readlookup[LEVEL1_INDEX((pc) & active_address_space[ADDRESS_SPACE_PROGRAM].addrmask)] != opcode_entry)	\
 		memory_set_opbase(pc);															\
 } while (0)																				\
 
-/* ----- forces the next branch to generate a call to the opbase handler ----- */
+/* forces the next branch to generate a call to the opbase handler */
 #define catch_nextBranch()			(opcode_entry = 0xff)
 
 

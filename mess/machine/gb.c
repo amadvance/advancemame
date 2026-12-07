@@ -1,40 +1,36 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol
-/***************************************************************************
-
-  gb.c
-
-  Machine file to handle emulation of the Nintendo GameBoy.
-
-  Changes:
-
-	13/2/2002		AK - MBC2 and MBC3 support and added NVRAM support.
-	23/2/2002		AK - MBC5 support, and MBC2 RAM support.
-	13/3/2002		AK - Tidied up the MBC code, window layer now has it's
-						 own palette. Tidied init code.
-	15/3/2002		AK - More init code tidying with a slight hack to stop
-						 sound when the machine starts.
-	19/3/2002		AK - Changed NVRAM code to the new battery_* functions.
-	24/3/2002		AK - Added MBC1 mode switching, and partial MBC3 RTC support.
-	28/3/2002		AK - Improved LCD status timing and interrupts.
-						 Free memory when we shutdown instead of leaking.
-	31/3/2002		AK - Handle IO memory reading so we return 0xFF for registers
-						 that are unsupported.
-	 7/4/2002		AK - Free memory from battery load/save. General tidying.
-	13/4/2002		AK - Ok, don't free memory when we shutdown as that causes
-						 a crash on reset.
-	28/4/2002		AK - General code tidying.
-						 Fixed MBC3's RAM/RTC banking.
-						 Added support for games with more than 128 ROM banks.
-	12/6/2002		AK - Rewrote the way bg and sprite palettes are handled.
-						 The window layer no longer has it's own palette.
-						 Added Super GameBoy support.
-	13/6/2002		AK - Added GameBoy Color support.
-
-	17/5/2004       WP - Added Megaduck/Cougar Boy support.
-	13/6/2005		WP - Added support for bootstrap rom banking.
-
-***************************************************************************/
+/*
+ * Machine file to handle emulation of the Nintendo GameBoy.
+ *
+ * Changes:
+ *
+ *   13/2/2002       AK - MBC2 and MBC3 support and added NVRAM support.
+ *   23/2/2002       AK - MBC5 support, and MBC2 RAM support.
+ *   13/3/2002       AK - Tidied up the MBC code, window layer now has it's
+ *                        own palette. Tidied init code.
+ *   15/3/2002       AK - More init code tidying with a slight hack to stop
+ *                        sound when the machine starts.
+ *   19/3/2002       AK - Changed NVRAM code to the new battery_* functions.
+ *   24/3/2002       AK - Added MBC1 mode switching, and partial MBC3 RTC support.
+ *   28/3/2002       AK - Improved LCD status timing and interrupts.
+ *                        Free memory when we shutdown instead of leaking.
+ *   31/3/2002       AK - Handle IO memory reading so we return 0xFF for registers
+ *                        that are unsupported.
+ *    7/4/2002       AK - Free memory from battery load/save. General tidying.
+ *   13/4/2002       AK - Ok, don't free memory when we shutdown as that causes
+ *                        a crash on reset.
+ *   28/4/2002       AK - General code tidying.
+ *                        Fixed MBC3's RAM/RTC banking.
+ *                        Added support for games with more than 128 ROM banks.
+ *   12/6/2002       AK - Rewrote the way bg and sprite palettes are handled.
+ *                        The window layer no longer has it's own palette.
+ *                        Added Super GameBoy support.
+ *   13/6/2002       AK - Added GameBoy Color support.
+ *
+ *   17/5/2004       WP - Added Megaduck/Cougar Boy support.
+ *   13/6/2005       WP - Added support for bootstrap rom banking.
+ */
 #define __MACHINE_GB_C
 
 #include "driver.h"
@@ -201,9 +197,11 @@ MACHINE_RESET( sgb )
 	memset( sgb_pal_map, 0, 20*18 );
 	memset( sgb_atf_data, 0, 4050 );
 
-	/* HACKS for Donkey Kong Land 2 + 3.
-	   For some reason that I haven't figured out, they store the tile
-	   data differently.  Hacks will go once I figure it out */
+	/*
+	 * HACKS for Donkey Kong Land 2 + 3.
+	 * For some reason that I haven't figured out, they store the tile
+	 * data differently.  Hacks will go once I figure it out
+	 */
 	sgb_hack = 0;
 	if( strncmp( (const char*)(gb_cart + 0x134), "DONKEYKONGLAND 2", 16 ) == 0 ||
 		strncmp( (const char*)(gb_cart + 0x134), "DONKEYKONGLAND 3", 16 ) == 0 )
@@ -297,19 +295,23 @@ MACHINE_RESET( gbc )
 
 static void gb_machine_stop(void)
 {
-/*	int I; */
+/* int I; */
 
 	/* Don't save if there was no battery */
 	if( !(CartType & BATTERY) )
 		return;
 
-	/* NOTE: The reason we save the carts RAM this way instead of using MAME's
-	   built in macros is because they force the filename to be the name of
-	   the machine.  We need to have a separate name for each game. */
+	/*
+	 * NOTE: The reason we save the carts RAM this way instead of using MAME's
+	 * built in macros is because they force the filename to be the name of
+	 * the machine.  We need to have a separate name for each game.
+	 */
 	image_battery_save(image_from_devtype_and_index(IO_CARTSLOT, 0), gb_cart_ram, RAMBanks * 0x2000 );
 
-	/* FIXME: We should release memory here, but this function is called upon reset
-	   and we don't reload the rom, so we're going to have to leak for now. */
+	/*
+	 * FIXME: We should release memory here, but this function is called upon reset
+	 * and we don't reload the rom, so we're going to have to leak for now.
+	 */
 }
 
 WRITE8_HANDLER( gb_rom_bank_select_mbc1 )
@@ -438,8 +440,10 @@ WRITE8_HANDLER( gb_ram_bank_select_mbc5 )
 
 WRITE8_HANDLER ( gb_ram_enable )
 {
-	/* FIXME: Currently we don't handle this, but a value of 0xA will enable
-	 * writing to the cart's RAM banks */
+	/*
+	 * FIXME: Currently we don't handle this, but a value of 0xA will enable
+	 * writing to the cart's RAM banks
+	 */
 }
 
 WRITE8_HANDLER( gb_mem_mode_select_mbc1 )
@@ -562,8 +566,10 @@ WRITE8_HANDLER ( sgb_io_w )
 			case 0x10:				   /* data true */
 				if (sgb_rest)
 				{
-					/* We should test for this case , but the code below won't
-					   work with the current setup */
+					/*
+					 * We should test for this case , but the code below won't
+					 * work with the current setup
+					 */
 					sgb_data[sgb_bytecount] >>= 1;
 					sgb_data[sgb_bytecount] |= 0x80;
 					sgb_bitcount++;
@@ -825,8 +831,10 @@ WRITE8_HANDLER ( sgb_io_w )
 								/* Not Implemented */
 								break;
 							case 0x09:	/* SOU_TRN */
-								/* This command sends data to the SNES sound processor.
-								   We'll need to emulate that for this to be used */
+								/*
+								 * This command sends data to the SNES sound processor.
+								 * We'll need to emulate that for this to be used
+								 */
 								/* Not Implemented */
 								break;
 							case 0x0A:	/* PAL_SET */
@@ -974,8 +982,10 @@ WRITE8_HANDLER ( sgb_io_w )
 								/* Not Implemnted */
 								break;
 							case 0x19:	/* ? */
-								/* Called by: dkl,dkl2,dkl3,zeldadx
-								   But I don't know what it is for. */
+								/*
+								 * Called by: dkl,dkl2,dkl3,zeldadx
+								 * But I don't know what it is for.
+								 */
 								/* Not Implemented */
 								break;
 							default:
@@ -1024,7 +1034,9 @@ WRITE8_HANDLER ( sgb_io_w )
 	gb_io[offset] = data;
 }
 
-/* Interrupt Enable register */
+/**
+ * Interrupt Enable register
+ */
 READ8_HANDLER( gb_ie_r )
 {
 	return gb_ie;
@@ -1035,7 +1047,9 @@ WRITE8_HANDLER ( gb_ie_w )
 	gb_ie = data & 0x1F;
 }
 
-/* IO read */
+/**
+ * IO read
+ */
 READ8_HANDLER ( gb_io_r )
 {
 	switch(offset)
@@ -1128,7 +1142,6 @@ DEVICE_LOAD(gb_cart)
 		"Hudson HuC-1"
 	};
 
-/*** Following are some known manufacturer codes *************************/
 	static struct
 	{
 		UINT16 Code;
@@ -1801,12 +1814,6 @@ WRITE8_HANDLER ( gbc_video_w )
 	gb_vid_regs[offset] = data;
 }
 
-/****************************************************************************
-
-  Megaduck routines
-
- ****************************************************************************/
-
 MACHINE_RESET( megaduck )
 {
 	/* We may have to add some more stuff here, if not then it can be merged back into gb */
@@ -1819,19 +1826,19 @@ MACHINE_RESET( megaduck )
 /* Map megaduck video related area on to regular Gameboy video area */
 /* Swap two bits, if they're set */
 
-/**************
- Different LCDC register
-
- GameBoy	MegaDuck
- 0			0	- BG & Window Display : 0 - Off, 1 - On
- 1			6	- OBJ Display: 0 - Off, 1 - On
- 2			1	- OBJ Size: 0 - 8x8, 1 - 8x16
- 3			2	- BG Tile Map Display: 0 - 9800, 1 - 9C00
- 4			4	- BG & Window Tile Data Select: 0 - 8800, 1 - 8000
- 5			5	- Window Display: 0 - Off, 1 - On
- 6			3	- Window Tile Map Display Select: 0 - 9800, 1 - 9C00
- 7			7	- LCD Operation
- **************/
+/*
+ * Different LCDC register
+ *
+ * GameBoy    MegaDuck
+ * 0          0   - BG & Window Display : 0 - Off, 1 - On
+ * 1          6   - OBJ Display: 0 - Off, 1 - On
+ * 2          1   - OBJ Size: 0 - 8x8, 1 - 8x16
+ * 3          2   - BG Tile Map Display: 0 - 9800, 1 - 9C00
+ * 4          4   - BG & Window Tile Data Select: 0 - 8800, 1 - 8000
+ * 5          5   - Window Display: 0 - Off, 1 - On
+ * 6          3   - Window Tile Map Display Select: 0 - 9800, 1 - 9C00
+ * 7          7   - LCD Operation
+ */
 
  READ8_HANDLER( megaduck_video_r )
 {

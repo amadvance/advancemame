@@ -1,66 +1,64 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi
-/***************************************************************************
-
-Express Raider - (c) 1986 Data East USA
-
-Ernesto Corvi
-ernesto@imagina.com
-
-Last Modified 14th Jul 2003
-
-Memory Map:
-Main CPU: ( 6502 )
-0000-05ff RAM
-0600-07ff Sprites
-0800-0bff Videoram
-0c00-0fff Colorram
-1800-1800 DSW 0
-1801-1801 Controls
-1802-1802 Coins
-1803-1803 DSW 1
-2100-2100 Sound latch write
-2800-2801 Protection
-3800-3800 VBblank ( bootleg 1 only )
-4000-ffff MRA8_ROM
-
-Sound Cpu: ( 6809 )
-0000-1fff RAM
-2000-2001 YM2203
-4000-4001 YM3526
-6000-6000 Sound latch read
-8000-ffff ROM
-
-NOTES:
-The main 6502 cpu is a custom one. The differences with a regular 6502 is as follows:
-- Extra opcode ( $4b00 ), wich i think reads an external port. VBlank irq is on bit 1 ( 0x02 ).
-- Reset, IRQ and NMI vectors are moved.
-
-Also, there was some protection circuitry which is now emulated.
-
-The way i dealt with the custom opcode was to change it to return memory
-position $ff (wich i verified is not used by the game). And i hacked in
-a read handler wich returns the vblank on bit 1. It's an ugly hack, but
-works fine.
-
-The bootleg version patched the rom to get rid of the extra opcode ( bootlegs
-used a regular 6502 ), the vectors hardcoded in place, and also had the
-protection cracked.
-
-The background tiles had a very ugly encoding. It was so ugly that our
-decode gfx routine will not be able to decode it without some little help.
-So thats why exprraid_gfx_expand() is there. Many thanks to Phil
-Stroffolino, who figured out the encoding.
-
-NOTES ON THE BOOTLEGS:
-
-1st bootleg set expects to read vblank status from 0x3800, country warning
-sign has been defaced by the bootleggers
-
-2nd bootleg set expects to read vblank status from 0xFFC0, country warning
-sign is intact, however Credit is spelt incorrectly.
-
-***************************************************************************/
+/*
+ * Express Raider - (c) 1986 Data East USA
+ *
+ * Ernesto Corvi
+ * ernesto@imagina.com
+ *
+ * Last Modified 14th Jul 2003
+ *
+ * Memory Map:
+ * Main CPU: ( 6502 )
+ * 0000-05ff RAM
+ * 0600-07ff Sprites
+ * 0800-0bff Videoram
+ * 0c00-0fff Colorram
+ * 1800-1800 DSW 0
+ * 1801-1801 Controls
+ * 1802-1802 Coins
+ * 1803-1803 DSW 1
+ * 2100-2100 Sound latch write
+ * 2800-2801 Protection
+ * 3800-3800 VBblank ( bootleg 1 only )
+ * 4000-ffff MRA8_ROM
+ *
+ * Sound Cpu: ( 6809 )
+ * 0000-1fff RAM
+ * 2000-2001 YM2203
+ * 4000-4001 YM3526
+ * 6000-6000 Sound latch read
+ * 8000-ffff ROM
+ *
+ * NOTES:
+ * The main 6502 cpu is a custom one. The differences with a regular 6502 is as follows:
+ * - Extra opcode ( $4b00 ), wich i think reads an external port. VBlank irq is on bit 1 ( 0x02 ).
+ * - Reset, IRQ and NMI vectors are moved.
+ *
+ * Also, there was some protection circuitry which is now emulated.
+ *
+ * The way i dealt with the custom opcode was to change it to return memory
+ * position $ff (wich i verified is not used by the game). And i hacked in
+ * a read handler wich returns the vblank on bit 1. It's an ugly hack, but
+ * works fine.
+ *
+ * The bootleg version patched the rom to get rid of the extra opcode ( bootlegs
+ * used a regular 6502 ), the vectors hardcoded in place, and also had the
+ * protection cracked.
+ *
+ * The background tiles had a very ugly encoding. It was so ugly that our
+ * decode gfx routine will not be able to decode it without some little help.
+ * So thats why exprraid_gfx_expand() is there. Many thanks to Phil
+ * Stroffolino, who figured out the encoding.
+ *
+ * NOTES ON THE BOOTLEGS:
+ *
+ * 1st bootleg set expects to read vblank status from 0x3800, country warning
+ * sign has been defaced by the bootleggers
+ *
+ * 2nd bootleg set expects to read vblank status from 0xFFC0, country warning
+ * sign is intact, however Credit is spelt incorrectly.
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -79,9 +77,7 @@ extern VIDEO_START( exprraid );
 extern VIDEO_UPDATE( exprraid );
 
 
-/*****************************************************************************************/
 /* Emulate Protection ( only for original express raider, code is cracked on the bootleg */
-/*****************************************************************************************/
 
 static UINT8 *main_ram;
 
@@ -120,21 +116,21 @@ static ADDRESS_MAP_START( master_map, ADDRESS_SPACE_PROGRAM, 8 )
     AM_RANGE(0x0600, 0x07ff) AM_RAM AM_BASE(&spriteram) AM_SIZE(&spriteram_size)
     AM_RANGE(0x0800, 0x0bff) AM_RAM AM_WRITE(exprraid_videoram_w) AM_BASE(&videoram)
     AM_RANGE(0x0c00, 0x0fff) AM_RAM AM_WRITE(exprraid_colorram_w) AM_BASE(&colorram)
-	AM_RANGE(0x1317, 0x1317) AM_READNOP // ???
-	AM_RANGE(0x1700, 0x1700) AM_READNOP // ???
+	AM_RANGE(0x1317, 0x1317) AM_READNOP /* ??? */
+	AM_RANGE(0x1700, 0x1700) AM_READNOP /* ??? */
     AM_RANGE(0x1800, 0x1800) AM_READ(input_port_1_r) /* DSW 0 */
     AM_RANGE(0x1801, 0x1801) AM_READ(input_port_2_r) /* Controls */
     AM_RANGE(0x1802, 0x1802) AM_READ(input_port_3_r) /* Coins */
     AM_RANGE(0x1803, 0x1803) AM_READ(input_port_4_r) /* DSW 1 */
-	AM_RANGE(0x2000, 0x2000) AM_WRITENOP // ???
+	AM_RANGE(0x2000, 0x2000) AM_WRITENOP /* ??? */
     AM_RANGE(0x2001, 0x2001) AM_WRITE(sound_cpu_command_w)
 	AM_RANGE(0x2002, 0x2002) AM_WRITE(exprraid_flipscreen_w)
-	AM_RANGE(0x2003, 0x2003) AM_WRITENOP // ???
+	AM_RANGE(0x2003, 0x2003) AM_WRITENOP /* ??? */
 	AM_RANGE(0x2800, 0x2801) AM_READ(exprraid_protection_r)
     AM_RANGE(0x2800, 0x2803) AM_WRITE(exprraid_bgselect_w)
     AM_RANGE(0x2804, 0x2804) AM_WRITE(exprraid_scrolly_w)
     AM_RANGE(0x2805, 0x2806) AM_WRITE(exprraid_scrollx_w)
-    AM_RANGE(0x2807, 0x2807) AM_WRITENOP	// Scroll related ?
+    AM_RANGE(0x2807, 0x2807) AM_WRITENOP	/* Scroll related ? */
     AM_RANGE(0x4000, 0xffff) AM_ROM
 ADDRESS_MAP_END
 
@@ -281,7 +277,9 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 
-/* handler called by the 3812 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the 3812 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int linestate)
 {
 	cpunum_set_input_line_and_vector(1,0,linestate,0xff);
@@ -341,12 +339,6 @@ static MACHINE_DRIVER_START( exprraid )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( exprraid )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */

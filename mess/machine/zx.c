@@ -1,12 +1,9 @@
 // license:GPL-2.0+
 // copyright-holders:Olivier Galibert, Juergen Buchmueller, Krzysztof Strzecha, Robbbert
-/***************************************************************************
-	zx.c
-
-    machine driver
-	Juergen Buchmueller <pullmoll@t-online.de>, Dec 1999
-
-****************************************************************************/
+/*
+ * Machine driver
+ * Juergen Buchmueller <pullmoll@t-online.de>, Dec 1999
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"

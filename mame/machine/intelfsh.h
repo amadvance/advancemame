@@ -1,8 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
 /*
-    Intel Flash ROM emulation
-*/
+ * Intel Flash ROM emulation
+ */
 
 #ifndef _INTELFLASH_H_
 #define _INTELFLASH_H_

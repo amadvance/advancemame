@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Kevin Thacker
-/* This is a .D88 disc image format. */
+/*
+ * This is a .D88 disc image format.
+ */
 
 #include "driver.h"
 #include "includes/d88.h"
@@ -38,7 +40,9 @@ DEVICE_INIT(d88image_floppy)
 	return floppy_drive_init(image, &d88image_floppy_interface);
 }
 
-/* attempt to insert a disk into the drive specified with id */
+/**
+ * Attempt to insert a disk into the drive specified with id
+ */
 DEVICE_LOAD(d88image_floppy)
 {
 	UINT8 tmp8;
@@ -56,8 +60,10 @@ DEVICE_LOAD(d88image_floppy)
 	w->image_file = file;
 	w->mode = image_is_writable(image);
 
-	/* the following line is unsafe, but floppy_drives_init assumes we start on track 0,
-	so we need to reflect this */
+	/*
+	 * the following line is unsafe, but floppy_drives_init assumes we start on track 0,
+	 * so we need to reflect this
+	 */
 	w->track = 0;
 
 	mame_fread(w->image_file, w->disk_name, 17);
@@ -121,7 +127,9 @@ DEVICE_LOAD(d88image_floppy)
 	return  INIT_PASS;
 }
 
-/* seek to track/head/sector relative position in image file */
+/**
+ * Seek to track/head/sector relative position in image file
+ */
 static int d88image_seek(d88image * w, UINT8 t, UINT8 h, UINT8 s)
 {
 	unsigned long offset;

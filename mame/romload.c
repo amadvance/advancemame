@@ -1,13 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria,Paul Priest,Aaron Giles
 
-/*********************************************************************
-
-    romload.c
-
-    ROM loading functions.
-
-*********************************************************************/
+/*
+ * ROM loading functions.
+ */
 
 #include "osdepend.h"
 #include "driver.h"
@@ -20,18 +16,12 @@
 #include <ctype.h>
 
 
-//#define LOG_LOAD
+/* #define LOG_LOAD */
 
 /* table of candidate archives by CRC+size, sorted by CRC and then size */
 #include "fallback.dat"
 
 
-
-/***************************************************************************
-
-    Global variables
-
-***************************************************************************/
 
 /* disks */
 static chd_file *disk_handle[4];
@@ -43,12 +33,6 @@ int system_bios;
 static int total_rom_load_warnings;
 
 
-
-/***************************************************************************
-
-    Hard disk handling
-
-***************************************************************************/
 
 
 static mame_file *open_disk_image_file(const game_driver *gamedrv, const char *filename)
@@ -71,17 +55,9 @@ chd_file *get_disk_handle(int diskindex)
 
 
 
-/***************************************************************************
-
-    ROM loading code
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    rom_first_region - return pointer to first ROM
-    region
--------------------------------------------------*/
-
+/**
+ * Return pointer to first ROM region
+ */
 const rom_entry *rom_first_region(const game_driver *drv)
 {
 	const rom_entry *romp = drv->rom;
@@ -92,11 +68,9 @@ const rom_entry *rom_first_region(const game_driver *drv)
 
 
 
-/*-------------------------------------------------
-    rom_next_region - return pointer to next ROM
-    region
--------------------------------------------------*/
-
+/**
+ * Return pointer to next ROM region
+ */
 const rom_entry *rom_next_region(const rom_entry *romp)
 {
 	romp++;
@@ -106,11 +80,9 @@ const rom_entry *rom_next_region(const rom_entry *romp)
 }
 
 
-/*-------------------------------------------------
-    rom_first_file - return pointer to first ROM
-    file
--------------------------------------------------*/
-
+/**
+ * Return pointer to first ROM file
+ */
 const rom_entry *rom_first_file(const rom_entry *romp)
 {
 	romp++;
@@ -120,11 +92,9 @@ const rom_entry *rom_first_file(const rom_entry *romp)
 }
 
 
-/*-------------------------------------------------
-    rom_next_file - return pointer to next ROM
-    file
--------------------------------------------------*/
-
+/**
+ * Return pointer to next ROM file
+ */
 const rom_entry *rom_next_file(const rom_entry *romp)
 {
 	romp++;
@@ -134,22 +104,18 @@ const rom_entry *rom_next_file(const rom_entry *romp)
 }
 
 
-/*-------------------------------------------------
-    rom_first_chunk - return pointer to first ROM
-    chunk
--------------------------------------------------*/
-
+/**
+ * Return pointer to first ROM chunk
+ */
 const rom_entry *rom_first_chunk(const rom_entry *romp)
 {
 	return (ROMENTRY_ISFILE(romp)) ? romp : NULL;
 }
 
 
-/*-------------------------------------------------
-    rom_next_chunk - return pointer to next ROM
-    chunk
--------------------------------------------------*/
-
+/**
+ * Return pointer to next ROM chunk
+ */
 const rom_entry *rom_next_chunk(const rom_entry *romp)
 {
 	romp++;
@@ -157,8 +123,10 @@ const rom_entry *rom_next_chunk(const rom_entry *romp)
 }
 
 
-/* Archive markers belong to the declaration, not the machine configuration.
-   The lookup is also used by XML so file ownership cannot drift from loading. */
+/**
+ * Archive markers belong to the declaration, not the machine configuration.
+ * The lookup is also used by XML so file ownership cannot drift from loading.
+ */
 const char *rom_archive_bios(const rom_entry *region, const rom_entry *rom)
 {
 	return rom > region + 1 && ROMENTRY_ISBIOS_LOAD(rom - 1) ? ROM_GETARCHIVEBIOS(rom - 1) : 0;
@@ -236,8 +204,10 @@ int rom_validate_archive_bios(const game_driver *game, char *error, unsigned err
 		}
 		else if (resource && ROMENTRY_ISFILE(entry))
 		{
-			/* XML hides archived files from the game, so every such file must
-			   exist in the exported resource inventory, including its full length. */
+			/*
+			 * XML hides archived files from the game, so every such file must
+			 * exist in the exported resource inventory, including its full length.
+			 */
 			if (!rom_archive_inventory_file(resource, entry))
 			{
 				snprintf(error, error_size, "%s: ROM %s is absent from archive inventory %s", game->name, ROM_GETNAME(entry), archive);
@@ -316,9 +286,11 @@ mame_file *rom_open_archive_file(const game_driver *game, const char *archive, c
 	{
 		const game_driver *resource = rom_archive_resource(archive);
 		const rom_entry *canonical = resource ? rom_archive_inventory_file(resource, rom) : 0;
-		/* A legacy filename may differ from the canonical BIOS filename. Use
-		   the inventory name here so a bad dump still produces a checksum
-		   warning rather than failing a CRC-only alias lookup as missing. */
+		/*
+		 * A legacy filename may differ from the canonical BIOS filename. Use
+		 * the inventory name here so a bad dump still produces a checksum
+		 * warning rather than failing a CRC-only alias lookup as missing.
+		 */
 		file = mame_fopen_rom(archive, ROM_GETNAME(canonical ? canonical : rom), ROM_GETHASHDATA(rom));
 	}
 	for (parent = game; !file && parent; parent = driver_get_clone(parent))
@@ -330,10 +302,9 @@ mame_file *rom_open_archive_file(const game_driver *game, const char *archive, c
 }
 
 
-/*-------------------------------------------------
-    debugload - log data to a file
--------------------------------------------------*/
-
+/**
+ * Log data to a file
+ */
 void CLIB_DECL debugload(const char *string, ...)
 {
 #ifdef LOG_LOAD
@@ -353,12 +324,10 @@ void CLIB_DECL debugload(const char *string, ...)
 }
 
 
-/*-------------------------------------------------
-    determine_bios_rom - determine system_bios
-    from SystemBios structure, options.bios, and
-    optional ROM_BIOS_DEFAULT
--------------------------------------------------*/
-
+/**
+ * Determine system_bios from SystemBios structure, options.bios, and optional
+ * ROM_BIOS_DEFAULT
+ */
 int determine_bios_rom(const bios_entry *bios, const rom_entry *romp)
 {
 	const bios_entry *firstbios = bios;
@@ -426,11 +395,9 @@ int determine_bios_rom(const bios_entry *bios, const rom_entry *romp)
 }
 
 
-/*-------------------------------------------------
-    count_roms - counts the total number of ROMs
-    that will need to be loaded
--------------------------------------------------*/
-
+/**
+ * Counts the total number of ROMs that will need to be loaded
+ */
 static int count_roms(const rom_entry *romp)
 {
 	const rom_entry *region, *rom;
@@ -450,11 +417,9 @@ static int count_roms(const rom_entry *romp)
 }
 
 
-/*-------------------------------------------------
-    fill_random - fills an area of memory with
-    random data
--------------------------------------------------*/
-
+/**
+ * Fills an area of memory with random data
+ */
 static void fill_random(UINT8 *base, UINT32 length)
 {
 	while (length--)
@@ -462,11 +427,9 @@ static void fill_random(UINT8 *base, UINT32 length)
 }
 
 
-/*-------------------------------------------------
-    handle_missing_file - handles error generation
-    for missing files
--------------------------------------------------*/
-
+/**
+ * Handles error generation for missing files
+ */
 static void handle_missing_file(rom_load_data *romdata, const rom_entry *romp)
 {
 	if (romdata->archive_bios)
@@ -495,12 +458,10 @@ static void handle_missing_file(rom_load_data *romdata, const rom_entry *romp)
 }
 
 
-/*-------------------------------------------------
-    dump_wrong_and_correct_checksums - dump an
-    error message containing the wrong and the
-    correct checksums for a given ROM
--------------------------------------------------*/
-
+/**
+ * Dump an error message containing the wrong and the correct checksums for a
+ * given ROM
+ */
 static void dump_wrong_and_correct_checksums(rom_load_data* romdata, const char* hash, const char* acthash)
 {
 	unsigned i;
@@ -513,17 +474,21 @@ static void dump_wrong_and_correct_checksums(rom_load_data* romdata, const char*
 	hash_data_print(hash, found_functions, chksum);
 	sprintf(&romdata->errorbuf[strlen(romdata->errorbuf)], "    EXPECTED: %s\n", chksum);
 
-	/* We dump informations only of the functions for which MAME provided
-        a correct checksum. Other functions we might have calculated are
-        useless here */
+	/*
+	 * We dump informations only of the functions for which MAME provided
+	 *  a correct checksum. Other functions we might have calculated are
+	 *  useless here
+	 */
 	hash_data_print(acthash, found_functions, chksum);
 	sprintf(&romdata->errorbuf[strlen(romdata->errorbuf)], "       FOUND: %s\n", chksum);
 
-	/* For debugging purposes, we check if the checksums available in the
-       driver are correctly specified or not. This can be done by checking
-       the return value of one of the extract functions. Maybe we want to
-       activate this only in debug buils, but many developers only use
-       release builds, so I keep it as is for now. */
+	/*
+	 * For debugging purposes, we check if the checksums available in the
+	 * driver are correctly specified or not. This can be done by checking
+	 * the return value of one of the extract functions. Maybe we want to
+	 * activate this only in debug buils, but many developers only use
+	 * release builds, so I keep it as is for now.
+	 */
 	wrong_functions = 0;
 	for (i=0;i<HASH_NUM_FUNCTIONS;i++)
 		if (hash_data_extract_printable_checksum(hash, 1<<i, chksum) == 2)
@@ -544,11 +509,9 @@ static void dump_wrong_and_correct_checksums(rom_load_data* romdata, const char*
 }
 
 
-/*-------------------------------------------------
-    verify_length_and_hash - verify the length
-    and hash signatures of a file
--------------------------------------------------*/
-
+/**
+ * Verify the length and hash signatures of a file
+ */
 static void verify_length_and_hash(rom_load_data *romdata, const char *name, UINT32 explength, const char* hash)
 {
 	UINT32 actlength;
@@ -596,11 +559,9 @@ static void verify_length_and_hash(rom_load_data *romdata, const char *name, UIN
 }
 
 
-/*-------------------------------------------------
-    display_rom_load_results - display the final
-    results of ROM loading
--------------------------------------------------*/
-
+/**
+ * Display the final results of ROM loading
+ */
 static int display_rom_load_results(rom_load_data *romdata)
 {
 	int region;
@@ -633,11 +594,9 @@ static int display_rom_load_results(rom_load_data *romdata)
 }
 
 
-/*-------------------------------------------------
-    region_post_process - post-process a region,
-    byte swapping and inverting data as necessary
--------------------------------------------------*/
-
+/**
+ * Post-process a region, byte swapping and inverting data as necessary
+ */
 static void region_post_process(rom_load_data *romdata, const rom_entry *regiondata)
 {
 	int type = ROMREGION_GETTYPE(regiondata);
@@ -687,11 +646,9 @@ static void region_post_process(rom_load_data *romdata, const rom_entry *regiond
 }
 
 
-/*-------------------------------------------------
-    open_rom_file - open a ROM file, searching
-    up the parent and loading by checksum
--------------------------------------------------*/
-
+/**
+ * Open a ROM file, searching up the parent and loading by checksum
+ */
 static int open_rom_file(rom_load_data *romdata, const rom_entry *romp)
 {
 	const game_driver *drv;
@@ -702,8 +659,10 @@ static int open_rom_file(rom_load_data *romdata, const rom_entry *romp)
 	if (osd_display_loading_rom_message(ROM_GETNAME(romp), romdata))
        return 0;
 
-	/* Attempt reading up the chain through the parents. It automatically also
-       attempts any kind of load by checksum supported by the archives. */
+	/*
+	 * Attempt reading up the chain through the parents. It automatically also
+	 * attempts any kind of load by checksum supported by the archives.
+	 */
 	romdata->file = rom_open_archive_file(Machine->gamedrv, romdata->archive_bios, romp);
 
 	/* return the result */
@@ -711,11 +670,9 @@ static int open_rom_file(rom_load_data *romdata, const rom_entry *romp)
 }
 
 
-/*-------------------------------------------------
-    rom_fread - cheesy fread that fills with
-    random data for a NULL file
--------------------------------------------------*/
-
+/**
+ * Cheesy fread that fills with random data for a NULL file
+ */
 static int rom_fread(rom_load_data *romdata, UINT8 *buffer, int length)
 {
 	/* files just pass through */
@@ -730,11 +687,9 @@ static int rom_fread(rom_load_data *romdata, UINT8 *buffer, int length)
 }
 
 
-/*-------------------------------------------------
-    read_rom_data - read ROM data for a single
-    entry
--------------------------------------------------*/
-
+/**
+ * Read ROM data for a single entry
+ */
 static int read_rom_data(rom_load_data *romdata, const rom_entry *romp)
 {
 	int datashift = ROM_GETBITSHIFT(romp);
@@ -856,10 +811,9 @@ static int read_rom_data(rom_load_data *romdata, const rom_entry *romp)
 }
 
 
-/*-------------------------------------------------
-    fill_rom_data - fill a region of ROM space
--------------------------------------------------*/
-
+/**
+ * Fill a region of ROM space
+ */
 static int fill_rom_data(rom_load_data *romdata, const rom_entry *romp)
 {
 	UINT32 numbytes = ROM_GETLENGTH(romp);
@@ -885,10 +839,9 @@ static int fill_rom_data(rom_load_data *romdata, const rom_entry *romp)
 }
 
 
-/*-------------------------------------------------
-    copy_rom_data - copy a region of ROM space
--------------------------------------------------*/
-
+/**
+ * Copy a region of ROM space
+ */
 static int copy_rom_data(rom_load_data *romdata, const rom_entry *romp)
 {
 	UINT8 *base = romdata->regionbase + ROM_GETOFFSET(romp);
@@ -932,11 +885,9 @@ static int copy_rom_data(rom_load_data *romdata, const rom_entry *romp)
 }
 
 
-/*-------------------------------------------------
-    process_rom_entries - process all ROM entries
-    for a region
--------------------------------------------------*/
-
+/**
+ * Process all ROM entries for a region
+ */
 static int process_rom_entries(rom_load_data *romdata, const rom_entry *romp)
 {
 	UINT32 lastflags = 0;
@@ -1180,11 +1131,9 @@ static chd_file *open_parent_disk_image(const game_driver *gamedrv, const chd_he
 }
 
 
-/*-------------------------------------------------
-    process_disk_entries - process all disk entries
-    for a region
--------------------------------------------------*/
-
+/**
+ * Process all disk entries for a region
+ */
 static int process_disk_entries(rom_load_data *romdata, const rom_entry *romp)
 {
 	static const UINT8 nullmd5[CHD_MD5_BYTES] = { 0 };
@@ -1367,11 +1316,9 @@ static int process_disk_entries(rom_load_data *romdata, const rom_entry *romp)
 }
 
 
-/*-------------------------------------------------
-    rom_init - new, more flexible ROM
-    loading system
--------------------------------------------------*/
-
+/**
+ * New, more flexible ROM loading system
+ */
 int rom_init(const rom_entry *romp)
 {
 	const rom_entry *regionlist[REGION_MAX];
@@ -1479,10 +1426,9 @@ int rom_init(const rom_entry *romp)
 }
 
 
-/*-------------------------------------------------
-    rom_exit - clean up after ourselves
--------------------------------------------------*/
-
+/**
+ * Clean up after ourselves
+ */
 void rom_exit(void)
 {
 	int i;

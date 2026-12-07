@@ -1,201 +1,191 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Andreas Naive, Charles MacDonald
-/*****************************************************************************
-
-FD1094 encryption
-
-
-The FD1094 is a custom CPU based on the 68000, which runs encrypted code.
-The decryption key is stored in 8KB of battery-backed RAM; when the battery
-dies, the CPU can no longer decrypt the program code and the game stops
-working (though the CPU itself still works - it just uses a wrong decryption
-key).
-
-Being a 68000, the encryption works on 16-bit words. Only words fetched from
-program space are decrypted; words fetched from data space are not affected.
-
-The decryption can logically be split in two parts. The first part consists
-of a series of conditional XORs and bitswaps, controlled by the decryption
-key, which will be described in the next paragraph. The second part does a
-couple more XORs which don't depend on the key, followed by the replacement
-of several values with FFFF. This last step is done to prevent usage of any
-PC-relative opcode, which would easily allow an intruder to dump decrypted
-values from program space. The FFFF replacement may affect either ~300 values
-or ~5000, depending on the decryption key.
-
-The main part of the decryption can itself be subdivided in four consecutive
-steps. The first one is executed only if bit 15 of the encrypted value is 1;
-the second one only if bit 14 of the _current_ value is 1; the third one only
-if bit 13 of the current value is 1; the fourth one is always executed. The
-first three steps consist of a few conditional XORs and a final conditional
-bitswap; the fourth one consists of a fixed XOR and a few conditional
-bitswaps. There is, however, a special case: if bits 15, 14 and 13 of the
-encrypted value are all 0, none of the above steps are executed, replaced by
-a single fixed bitswap.
-
-In the end, the decryption of a value at a given address is controlled by 32
-boolean variables; 8 of them change at every address (repeating after 0x2000
-words), and constitute the main key which is stored in the battery-backed
-RAM; the other 24 don't change with the address, and depend solely on bytes
-1, 2, and 3 of the battery-backed RAM, modified by the "state" which the CPU
-is in.
-
-The CPU can be in one of 256 possible states. The 8 bits of the state modify
-the 24 bits of the global key in a fixed way, which isn't affected by the
-battery-backed RAM.
-On reset, the CPU goes in state 0x00. The state can then be modified by the
-program, executing the instruction
-CMPI.L  #$00xxFFFF, D0
-where xx is the state.
-When an interrupt happens, the CPU enters "irq mode", forcing a specific
-state, which is stored in byte 0 of the battery-backed RAM. Irq mode can also
-be selected by the program with the instruction
-CMPI.L  #$0200FFFF, D0
-When RTE is executed, the CPU leaves irq mode, restoring the previous state.
-This can also be done by the program with the instruction
-CMPI.L  #$0300FFFF, D0
-
-Since bytes 0-3 of the battery-backed RAM are used to store the irq state and
-the global key, they have a double use: this one, and the normal 8-bit key
-that changes at every address. To prevent that double use, the CPU fetches
-the 8-bit key from a different place when decrypting words 0-3, but this only
-happens after wrapping around at least once; when decrypting the first four
-words of memory, which correspond the the initial SP and initial PC vectors,
-the 8-bit key is taken from bytes 0-3 of RAM. Instead, when fetching the
-vectors, the global key is handled differently, to prevent double use of
-those bytes. But this special handling of the global key doesn't apply to
-normal operations: reading words 1-3 from program space results in bytes 1-3
-of RAM being used both for the 8-bit key and for the 24-bit global key.
-
-
-
-There is still uncertainty about the assignment of two global key bits.
-
-key[1]
-------
-key_0b invert;  \ bits 7,5 always 1 for now (but 0 in a bad CPU)
-global_xor0;    /
-key_5b invert;  bit 6
-key_2b invert;  bit 4
-key_1b invert;  bit 3 always 1 for now (but 0 in a bad CPU)
-global_xor1;    bit 2
-key_0c invert;  bit 1
-global_swap2;   bit 0
-
-key[2]
-------
-key_1a invert;  bit 7 always 1 for now (but 0 in a bad CPU)
-key_6b invert;  bit 6 always 1 for now (but 0 in a bad CPU)
-global_swap0a;  bit 5
-key_7a invert;  bit 4
-key_4a invert;  bit 3
-global_swap0b;  bit 2
-key_6a invert;  bit 1
-key_3a invert;  bit 0
-
-key[3]
-------
-key_2a invert;  bit 7 always 1 for now (but 0 in a bad CPU)
-global_swap3;   bit 6 always 1 for now (but 0 in a bad CPU)
-key_5a_invert;  bit 5
-global_swap1;   bit 4
-key_3b invert;  bit 3
-global_swap4;   bit 2
-key_0a invert;  bit 1
-key_4b invert;  bit 0
-
-
-summary of global keys:
------------------------
-          .....    ..       ..
-0049      10101000 11110101 11100011
-0050      10101000 11110101 11100011
-0053      11111111 11111111 11111111
-0056      10101111 11111110 11101000
-0058-02C  10101111 11110101 11111000
-0058-03D  10101111 11110100 11100100
-0058-05C  10101110 11111001 11110010
-0058-09D  10101100 11111001 11100101
-0068      10101111 11111001 11110101
-0070      10101111 11110111 11111001
-0080      10101111 11110111 11100101
-0084      10101111 11110101 11100000
-0085      10101111 11110100 11110111
-0087      10101111 11110100 11110111
-0089      10101111 11110100 11100010
-0090      10101111 11111110 11100100
-0091      10101111 11110100 11100100
-0092      10101111 11110100 11100011
-0093      10101111 11110100 11100010
-0093A     11111101 11110110 11101110
-0096      10101111 11110100 11101010
-0102      10101111 11111101 11111100
-0110      10101110 11111100 11100010
-0115      11111011 11111010 11110100
-0116      11111100 11100001 11110110
-0118      10101110 11111100 11111000
-0120      10101110 11111100 11100010
-0121      10101110 11111100 11100010
-0122      10101110 11111011 11111011
-0124A     11111001 11101010 11110100
-0125A     11111001 11110000 11101111
-0126      11111010 11100011 11111110
-0126A     11111001 11101111 11110000
-0127A     10101110 11111000 11111001
-0128      11111111 11100011 11101011
-0129      11111111 11100011 11101011
-0130      11111111 11100011 11101100
-0134      10101110 11110100 11100001
-0136      10101110 11110100 11100010
-0139      11111100 11100110 11110000
-0142      11111110 11100111 11101110
-0143      11111101 11111101 11101101
-0144      11111101 11101000 11101101
-0146      11111011 11100101 11101110
-0147      11111011 11110001 11110001
-0148      11111011 11100101 11110000
-0153      11111011 11110101 11110001
-0157      11111000 11101011 11110101
-0158      11111000 11110000 11110000
-0159      11111000 11101011 11110101
-0162      11111110 11110001 11110000
-0163      11111110 11110010 11110000
-0165      10101101 11110100 11100110
-0166      10101101 11110100 11101110
-0169B     11111001 11011100 11011111
-0175      10101100 11111100 11101001
-0176      10101100 11111100 11110001
-0179A     11111001 11001000 11101110
-0180      11111100 11001010 11111111
-0181A     11111001 11001000 11101110
-0184      11111000 11110011 11101111
-0186      10101100 11111000 11111110
-0196      11101011 11110011 11101001
-0197A     10101011 11111001 11101100
-5023      11111011 11101101 11111010
-          .....    ..       ..
-unknown   11111111 11110110 10111110 (Shinobi 16A, part no. unreadable, could be dead)
-dead      00001111 00001111 00001111 (Alien Storm CPU with no battery)
-bad       11100000 10101011 10111001 (flaky 317-0049)
-
-*****************************************************************************/
+/*
+ * FD1094 encryption
+ *
+ * The FD1094 is a custom CPU based on the 68000, which runs encrypted code.
+ * The decryption key is stored in 8KB of battery-backed RAM; when the battery
+ * dies, the CPU can no longer decrypt the program code and the game stops
+ * working (though the CPU itself still works - it just uses a wrong decryption
+ * key).
+ *
+ * Being a 68000, the encryption works on 16-bit words. Only words fetched from
+ * program space are decrypted; words fetched from data space are not affected.
+ *
+ * The decryption can logically be split in two parts. The first part consists
+ * of a series of conditional XORs and bitswaps, controlled by the decryption
+ * key, which will be described in the next paragraph. The second part does a
+ * couple more XORs which don't depend on the key, followed by the replacement
+ * of several values with FFFF. This last step is done to prevent usage of any
+ * PC-relative opcode, which would easily allow an intruder to dump decrypted
+ * values from program space. The FFFF replacement may affect either ~300 values
+ * or ~5000, depending on the decryption key.
+ *
+ * The main part of the decryption can itself be subdivided in four consecutive
+ * steps. The first one is executed only if bit 15 of the encrypted value is 1;
+ * the second one only if bit 14 of the _current_ value is 1; the third one only
+ * if bit 13 of the current value is 1; the fourth one is always executed. The
+ * first three steps consist of a few conditional XORs and a final conditional
+ * bitswap; the fourth one consists of a fixed XOR and a few conditional
+ * bitswaps. There is, however, a special case: if bits 15, 14 and 13 of the
+ * encrypted value are all 0, none of the above steps are executed, replaced by
+ * a single fixed bitswap.
+ *
+ * In the end, the decryption of a value at a given address is controlled by 32
+ * boolean variables; 8 of them change at every address (repeating after 0x2000
+ * words), and constitute the main key which is stored in the battery-backed
+ * RAM; the other 24 don't change with the address, and depend solely on bytes
+ * 1, 2, and 3 of the battery-backed RAM, modified by the "state" which the CPU
+ * is in.
+ *
+ * The CPU can be in one of 256 possible states. The 8 bits of the state modify
+ * the 24 bits of the global key in a fixed way, which isn't affected by the
+ * battery-backed RAM.
+ * On reset, the CPU goes in state 0x00. The state can then be modified by the
+ * program, executing the instruction
+ * CMPI.L  #$00xxFFFF, D0
+ * where xx is the state.
+ * When an interrupt happens, the CPU enters "irq mode", forcing a specific
+ * state, which is stored in byte 0 of the battery-backed RAM. Irq mode can also
+ * be selected by the program with the instruction
+ * CMPI.L  #$0200FFFF, D0
+ * When RTE is executed, the CPU leaves irq mode, restoring the previous state.
+ * This can also be done by the program with the instruction
+ * CMPI.L  #$0300FFFF, D0
+ *
+ * Since bytes 0-3 of the battery-backed RAM are used to store the irq state and
+ * the global key, they have a double use: this one, and the normal 8-bit key
+ * that changes at every address. To prevent that double use, the CPU fetches
+ * the 8-bit key from a different place when decrypting words 0-3, but this only
+ * happens after wrapping around at least once; when decrypting the first four
+ * words of memory, which correspond the the initial SP and initial PC vectors,
+ * the 8-bit key is taken from bytes 0-3 of RAM. Instead, when fetching the
+ * vectors, the global key is handled differently, to prevent double use of
+ * those bytes. But this special handling of the global key doesn't apply to
+ * normal operations: reading words 1-3 from program space results in bytes 1-3
+ * of RAM being used both for the 8-bit key and for the 24-bit global key.
+ *
+ * There is still uncertainty about the assignment of two global key bits.
+ *
+ * key[1]
+ * key_0b invert;  \ bits 7,5 always 1 for now (but 0 in a bad CPU)
+ * global_xor0;    /
+ * key_5b invert;  bit 6
+ * key_2b invert;  bit 4
+ * key_1b invert;  bit 3 always 1 for now (but 0 in a bad CPU)
+ * global_xor1;    bit 2
+ * key_0c invert;  bit 1
+ * global_swap2;   bit 0
+ *
+ * key[2]
+ * key_1a invert;  bit 7 always 1 for now (but 0 in a bad CPU)
+ * key_6b invert;  bit 6 always 1 for now (but 0 in a bad CPU)
+ * global_swap0a;  bit 5
+ * key_7a invert;  bit 4
+ * key_4a invert;  bit 3
+ * global_swap0b;  bit 2
+ * key_6a invert;  bit 1
+ * key_3a invert;  bit 0
+ *
+ * key[3]
+ * key_2a invert;  bit 7 always 1 for now (but 0 in a bad CPU)
+ * global_swap3;   bit 6 always 1 for now (but 0 in a bad CPU)
+ * key_5a_invert;  bit 5
+ * global_swap1;   bit 4
+ * key_3b invert;  bit 3
+ * global_swap4;   bit 2
+ * key_0a invert;  bit 1
+ * key_4b invert;  bit 0
+ *
+ * summary of global keys:
+ *           .....    ..       ..
+ * 0049      10101000 11110101 11100011
+ * 0050      10101000 11110101 11100011
+ * 0053      11111111 11111111 11111111
+ * 0056      10101111 11111110 11101000
+ * 0058-02C  10101111 11110101 11111000
+ * 0058-03D  10101111 11110100 11100100
+ * 0058-05C  10101110 11111001 11110010
+ * 0058-09D  10101100 11111001 11100101
+ * 0068      10101111 11111001 11110101
+ * 0070      10101111 11110111 11111001
+ * 0080      10101111 11110111 11100101
+ * 0084      10101111 11110101 11100000
+ * 0085      10101111 11110100 11110111
+ * 0087      10101111 11110100 11110111
+ * 0089      10101111 11110100 11100010
+ * 0090      10101111 11111110 11100100
+ * 0091      10101111 11110100 11100100
+ * 0092      10101111 11110100 11100011
+ * 0093      10101111 11110100 11100010
+ * 0093A     11111101 11110110 11101110
+ * 0096      10101111 11110100 11101010
+ * 0102      10101111 11111101 11111100
+ * 0110      10101110 11111100 11100010
+ * 0115      11111011 11111010 11110100
+ * 0116      11111100 11100001 11110110
+ * 0118      10101110 11111100 11111000
+ * 0120      10101110 11111100 11100010
+ * 0121      10101110 11111100 11100010
+ * 0122      10101110 11111011 11111011
+ * 0124A     11111001 11101010 11110100
+ * 0125A     11111001 11110000 11101111
+ * 0126      11111010 11100011 11111110
+ * 0126A     11111001 11101111 11110000
+ * 0127A     10101110 11111000 11111001
+ * 0128      11111111 11100011 11101011
+ * 0129      11111111 11100011 11101011
+ * 0130      11111111 11100011 11101100
+ * 0134      10101110 11110100 11100001
+ * 0136      10101110 11110100 11100010
+ * 0139      11111100 11100110 11110000
+ * 0142      11111110 11100111 11101110
+ * 0143      11111101 11111101 11101101
+ * 0144      11111101 11101000 11101101
+ * 0146      11111011 11100101 11101110
+ * 0147      11111011 11110001 11110001
+ * 0148      11111011 11100101 11110000
+ * 0153      11111011 11110101 11110001
+ * 0157      11111000 11101011 11110101
+ * 0158      11111000 11110000 11110000
+ * 0159      11111000 11101011 11110101
+ * 0162      11111110 11110001 11110000
+ * 0163      11111110 11110010 11110000
+ * 0165      10101101 11110100 11100110
+ * 0166      10101101 11110100 11101110
+ * 0169B     11111001 11011100 11011111
+ * 0175      10101100 11111100 11101001
+ * 0176      10101100 11111100 11110001
+ * 0179A     11111001 11001000 11101110
+ * 0180      11111100 11001010 11111111
+ * 0181A     11111001 11001000 11101110
+ * 0184      11111000 11110011 11101111
+ * 0186      10101100 11111000 11111110
+ * 0196      11101011 11110011 11101001
+ * 0197A     10101011 11111001 11101100
+ * 5023      11111011 11101101 11111010
+ *           .....    ..       ..
+ * unknown   11111111 11110110 10111110 (Shinobi 16A, part no. unreadable, could be dead)
+ * dead      00001111 00001111 00001111 (Alien Storm CPU with no battery)
+ * bad       11100000 10101011 10111001 (flaky 317-0049)
+ */
 
 #include "driver.h"
 #include "fd1094.h"
 
 
 /*
-317-0162 CPU also needs to mask:
-0x107a,
-0x127a,
-0x147a,
-0x167a,
-0x187a,
-0x1a7a,
-0x1c7a,
-0x1e7a,
-this only happens with 317-0162 so far; I assume it is a fault in the CPU.
-*/
+ * 317-0162 CPU also needs to mask:
+ * 0x107a,
+ * 0x127a,
+ * 0x147a,
+ * 0x167a,
+ * 0x187a,
+ * 0x1a7a,
+ * 0x1c7a,
+ * 0x1e7a,
+ * this only happens with 317-0162 so far; I assume it is a fault in the CPU.
+ */
 static int masked_opcodes[] =
 {
 	0x013a,0x033a,0x053a,0x073a,0x083a,0x093a,0x0b3a,0x0d3a,0x0f3a,
@@ -311,7 +301,9 @@ static int final_decrypt(int i,int moreffff)
 }
 
 
-/* note: address is the word offset (physical address / 2) */
+/**
+ * Note: address is the word offset (physical address / 2)
+ */
 static int decode(int address,int val,unsigned char *main_key,int gkey1,int gkey2,int gkey3,int vector_fetch)
 {
 	int mainkey,key_F,key_6a,key_7a,key_6b;
@@ -331,17 +323,19 @@ static int decode(int address,int val,unsigned char *main_key,int gkey1,int gkey
 	if (address & 0x1000)	key_F = BIT(mainkey,7);
 	else					key_F = BIT(mainkey,6);
 
-	/* the CPU has been verified to produce different results when fetching opcodes
-       from 0000-0006 than when fetching the inital SP and PC on reset. */
+	/*
+	 * the CPU has been verified to produce different results when fetching opcodes
+	 * from 0000-0006 than when fetching the inital SP and PC on reset.
+	 */
 	if (vector_fetch)
 	{
-		if (address <= 3) gkey3 = 0x00;	// supposed to always be the case
+		if (address <= 3) gkey3 = 0x00;	/* supposed to always be the case */
 		if (address <= 2) gkey2 = 0x00;
 		if (address <= 1) gkey1 = 0x00;
 		if (address <= 1) key_F = 0;
 	}
 
-	global_xor0         = 1^BIT(gkey1,5);	// could be bit 7
+	global_xor0         = 1^BIT(gkey1,5);	/* could be bit 7 */
 	global_xor1         = 1^BIT(gkey1,2);
 	global_swap2        = 1^BIT(gkey1,0);
 
@@ -353,7 +347,7 @@ static int decode(int address,int val,unsigned char *main_key,int gkey1,int gkey
 	global_swap4        = 1^BIT(gkey3,2);
 
 	key_0a = BIT(mainkey,0) ^ BIT(gkey3,1);
-	key_0b = BIT(mainkey,0) ^ BIT(gkey1,7);	// could be bit 5
+	key_0b = BIT(mainkey,0) ^ BIT(gkey1,7);	/* could be bit 5 */
 	key_0c = BIT(mainkey,0) ^ BIT(gkey1,1);
 
 	key_1a = BIT(mainkey,1) ^ BIT(gkey2,7);
@@ -383,47 +377,47 @@ static int decode(int address,int val,unsigned char *main_key,int gkey1,int gkey
 	{
 		if (val & 0x8000)
 		{
-			if (!global_xor1)	if (~val & 0x0008)	val ^= 0x2410;										// 13,10,4
-								if (~val & 0x0004)	val ^= 0x0022;										// 5,1
-			if (!key_1b)		if (~val & 0x1000)	val ^= 0x0848;										// 11,6,3
-			if (!global_swap2)	if (!key_0c)		val ^= 0x4101;										// 14,8,0
-			if (!key_2b)		val = BITSWAP16(val, 15,14,13, 9,11,10,12, 8, 2, 6, 5, 4, 3, 7, 1, 0);	// 12,9,7,2
+			if (!global_xor1)	if (~val & 0x0008)	val ^= 0x2410;										/* 13,10,4 */
+								if (~val & 0x0004)	val ^= 0x0022;										/* 5,1 */
+			if (!key_1b)		if (~val & 0x1000)	val ^= 0x0848;										/* 11,6,3 */
+			if (!global_swap2)	if (!key_0c)		val ^= 0x4101;										/* 14,8,0 */
+			if (!key_2b)		val = BITSWAP16(val, 15,14,13, 9,11,10,12, 8, 2, 6, 5, 4, 3, 7, 1, 0);	/* 12,9,7,2 */
 
 			val = 0x6561 ^ BITSWAP16(val, 15, 9,10,13, 3,12, 0,14, 6, 5, 2,11, 8, 1, 4, 7);
 		}
 		if (val & 0x4000)
 		{
-			if (!global_xor0)	if (val & 0x0800)	val ^= 0x9048;										// 15,12,6,3
-			if (!key_3a)		if (val & 0x0004)	val ^= 0x0202;										// 9,1
-			if (!key_6a)		if (val & 0x0400)	val ^= 0x0004;										// 2
-			if (!key_5b)		if (!key_0b)		val ^= 0x08a1;										// 11,7,5,0
-			if (!global_swap0b)	val = BITSWAP16(val, 15,14,10,12,11,13, 9, 4, 7, 6, 5, 8, 3, 2, 1, 0);	// 13,10,8,4
+			if (!global_xor0)	if (val & 0x0800)	val ^= 0x9048;										/* 15,12,6,3 */
+			if (!key_3a)		if (val & 0x0004)	val ^= 0x0202;										/* 9,1 */
+			if (!key_6a)		if (val & 0x0400)	val ^= 0x0004;										/* 2 */
+			if (!key_5b)		if (!key_0b)		val ^= 0x08a1;										/* 11,7,5,0 */
+			if (!global_swap0b)	val = BITSWAP16(val, 15,14,10,12,11,13, 9, 4, 7, 6, 5, 8, 3, 2, 1, 0);	/* 13,10,8,4 */
 
 			val = 0x3523 ^ BITSWAP16(val, 13,14, 7, 0, 8, 6, 4, 2, 1,15, 3,11,12,10, 5, 9);
 		}
 		if (val & 0x2000)
 		{
-			if (!key_4a)		if (val & 0x0100)	val ^= 0x4210;										// 14,9,4
-			if (!key_1a)		if (val & 0x0040)	val ^= 0x0080;										// 7
-			if (!key_7a)		if (val & 0x0001)	val ^= 0x110a;										// 12,8,3,1
-			if (!key_4b)		if (!key_0a)		val ^= 0x0040;										// 6
-			if (!global_swap0a)	if (!key_6b)		val ^= 0x0404;										// 10,2
-			if (!key_5b)		val = BITSWAP16(val,  0,14,13,12,15,10, 9, 8, 7, 6,11, 4, 3, 2, 1, 5);	// 15,11,5,0
+			if (!key_4a)		if (val & 0x0100)	val ^= 0x4210;										/* 14,9,4 */
+			if (!key_1a)		if (val & 0x0040)	val ^= 0x0080;										/* 7 */
+			if (!key_7a)		if (val & 0x0001)	val ^= 0x110a;										/* 12,8,3,1 */
+			if (!key_4b)		if (!key_0a)		val ^= 0x0040;										/* 6 */
+			if (!global_swap0a)	if (!key_6b)		val ^= 0x0404;										/* 10,2 */
+			if (!key_5b)		val = BITSWAP16(val,  0,14,13,12,15,10, 9, 8, 7, 6,11, 4, 3, 2, 1, 5);	/* 15,11,5,0 */
 
 			val = 0x99a5 ^ BITSWAP16(val, 10, 2,13, 7, 8, 0, 3,14, 6,15, 1,11, 9, 4, 5,12);
 		}
 
 		val = 0x87ff ^ BITSWAP16(val,  5,15,13,14, 6, 0, 9,10, 4,11, 1, 2,12, 3, 7, 8);
 
-		if (!global_swap4)	val = BITSWAP16(val,  6,14,13,12,11,10, 9, 5, 7,15, 8, 4, 3, 2, 1, 0);	// 15-6, 8-5
-		if (!global_swap3)	val = BITSWAP16(val, 15,12,14,13,11,10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0);	// 12-13-14
-		if (!global_swap2)	val = BITSWAP16(val, 15,14,13,12,11, 2, 9, 8,10, 6, 5, 4, 3, 0, 1, 7);	// 10-2-0-7
-		if (!key_3b)		val = BITSWAP16(val, 15,14,13,12,11,10, 4, 8, 7, 6, 5, 9, 1, 2, 3, 0);	// 9-4, 3-1
+		if (!global_swap4)	val = BITSWAP16(val,  6,14,13,12,11,10, 9, 5, 7,15, 8, 4, 3, 2, 1, 0);	/* 15-6, 8-5 */
+		if (!global_swap3)	val = BITSWAP16(val, 15,12,14,13,11,10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0);	/* 12-13-14 */
+		if (!global_swap2)	val = BITSWAP16(val, 15,14,13,12,11, 2, 9, 8,10, 6, 5, 4, 3, 0, 1, 7);	/* 10-2-0-7 */
+		if (!key_3b)		val = BITSWAP16(val, 15,14,13,12,11,10, 4, 8, 7, 6, 5, 9, 1, 2, 3, 0);	/* 9-4, 3-1 */
 
-		if (!key_2a)		val = BITSWAP16(val, 15,12,13,14,11,10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0);	// 14-12
-		if (!global_swap1)	val = BITSWAP16(val, 15,14,13,12, 9, 8,11,10, 7, 6, 5, 4, 3, 2, 1, 0);	// 11...8
-		if (!key_5a)		val = BITSWAP16(val, 15,14,13,12,11,10, 9, 8, 4, 5, 7, 6, 3, 2, 1, 0);	// 7...4
-		if (!global_swap0a)	val = BITSWAP16(val, 15,14,13,12,11,10, 9, 8, 7, 6, 5, 4, 0, 3, 2, 1);	// 3...0
+		if (!key_2a)		val = BITSWAP16(val, 15,12,13,14,11,10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0);	/* 14-12 */
+		if (!global_swap1)	val = BITSWAP16(val, 15,14,13,12, 9, 8,11,10, 7, 6, 5, 4, 3, 2, 1, 0);	/* 11...8 */
+		if (!key_5a)		val = BITSWAP16(val, 15,14,13,12,11,10, 9, 8, 4, 5, 7, 6, 3, 2, 1, 0);	/* 7...4 */
+		if (!global_swap0a)	val = BITSWAP16(val, 15,14,13,12,11,10, 9, 8, 7, 6, 5, 4, 0, 3, 2, 1);	/* 3...0 */
 	}
 
 	return final_decrypt(val,key_F);
@@ -447,20 +441,20 @@ int fd1094_set_state(unsigned char *key,int state)
 
 	switch (state & 0x300)
 	{
-		case 0x0000:				// 0x00xx: select state xx
+		case 0x0000:				/* 0x00xx: select state xx */
 			selected_state = state & 0xff;
 			break;
 
-		case FD1094_STATE_RESET:	// 0x01xx: select state xx and exit irq mode
+		case FD1094_STATE_RESET:	/* 0x01xx: select state xx and exit irq mode */
 			selected_state = state & 0xff;
 			irq_mode = 0;
 			break;
 
-		case FD1094_STATE_IRQ:		// 0x02xx: enter irq mode
+		case FD1094_STATE_IRQ:		/* 0x02xx: enter irq mode */
 			irq_mode = 1;
 			break;
 
-		case FD1094_STATE_RTE:		// 0x03xx: exit irq mode
+		case FD1094_STATE_RTE:		/* 0x03xx: exit irq mode */
 			irq_mode = 0;
 			break;
 	}
@@ -476,51 +470,51 @@ int fd1094_set_state(unsigned char *key,int state)
 
 	if (state & 0x0001)
 	{
-		global_key1 ^= 0x04;	// global_xor1
-		global_key2 ^= 0x80;	// key_1a invert
-		global_key3 ^= 0x80;	// key_2a invert
+		global_key1 ^= 0x04;	/* global_xor1 */
+		global_key2 ^= 0x80;	/* key_1a invert */
+		global_key3 ^= 0x80;	/* key_2a invert */
 	}
 	if (state & 0x0002)
 	{
-		global_key1 ^= 0x01;	// global_swap2
-		global_key2 ^= 0x10;	// key_7a invert
-		global_key3 ^= 0x01;	// key_4b invert
+		global_key1 ^= 0x01;	/* global_swap2 */
+		global_key2 ^= 0x10;	/* key_7a invert */
+		global_key3 ^= 0x01;	/* key_4b invert */
 	}
 	if (state & 0x0004)
 	{
-		global_key1 ^= 0x80;	// key_0b invert - could be 0x20
-		global_key2 ^= 0x40;	// key_6b invert
-		global_key3 ^= 0x04;	// global_swap4
+		global_key1 ^= 0x80;	/* key_0b invert - could be 0x20 */
+		global_key2 ^= 0x40;	/* key_6b invert */
+		global_key3 ^= 0x04;	/* global_swap4 */
 	}
 	if (state & 0x0008)
 	{
-		global_key1 ^= 0x20;	// global_xor0   - could be 0x80
-		global_key2 ^= 0x02;	// key_6a invert
-		global_key3 ^= 0x20;	// key_5a invert
+		global_key1 ^= 0x20;	/* global_xor0   - could be 0x80 */
+		global_key2 ^= 0x02;	/* key_6a invert */
+		global_key3 ^= 0x20;	/* key_5a invert */
 	}
 	if (state & 0x0010)
 	{
-		global_key1 ^= 0x02;	// key_0c invert
-		global_key1 ^= 0x40;	// key_5b invert
-		global_key2 ^= 0x08;	// key_4a invert
+		global_key1 ^= 0x02;	/* key_0c invert */
+		global_key1 ^= 0x40;	/* key_5b invert */
+		global_key2 ^= 0x08;	/* key_4a invert */
 	}
 	if (state & 0x0020)
 	{
-		global_key1 ^= 0x08;	// key_1b invert
-		global_key3 ^= 0x08;	// key_3b invert
-		global_key3 ^= 0x10;	// global_swap1
+		global_key1 ^= 0x08;	/* key_1b invert */
+		global_key3 ^= 0x08;	/* key_3b invert */
+		global_key3 ^= 0x10;	/* global_swap1 */
 	}
 	if (state & 0x0040)
 	{
-		global_key1 ^= 0x10;	// key_2b invert
-		global_key2 ^= 0x20;	// global_swap0a
-		global_key2 ^= 0x04;	// global_swap0b
+		global_key1 ^= 0x10;	/* key_2b invert */
+		global_key2 ^= 0x20;	/* global_swap0a */
+		global_key2 ^= 0x04;	/* global_swap0b */
 	}
 	if (state & 0x0080)
 	{
-		global_key2 ^= 0x01;	// key_3a invert
-		global_key3 ^= 0x02;	// key_0a invert
-		global_key3 ^= 0x40;	// global_swap3
+		global_key2 ^= 0x01;	/* key_3a invert */
+		global_key3 ^= 0x02;	/* key_0a invert */
+		global_key3 ^= 0x40;	/* global_swap3 */
 	}
 
 	return state & 0xff;

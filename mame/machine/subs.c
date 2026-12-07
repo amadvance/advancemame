@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/***************************************************************************
-
-    Atari Subs hardware
-
-***************************************************************************/
+/*
+ * Atari Subs hardware
+ */
 
 #include "driver.h"
 #include "subs.h"
@@ -14,9 +12,6 @@ static int subs_steering_buf2;
 static int subs_steering_val1;
 static int subs_steering_val2;
 
-/***************************************************************************
-subs_init_machine
-***************************************************************************/
 MACHINE_RESET( subs )
 {
 	subs_steering_buf1 = 0;
@@ -25,9 +20,6 @@ MACHINE_RESET( subs )
 	subs_steering_val2 = 0x00;
 }
 
-/***************************************************************************
-subs_interrupt
-***************************************************************************/
 INTERRUPT_GEN( subs_interrupt )
 {
 	/* only do NMI interrupt if not in TEST mode */
@@ -35,13 +27,13 @@ INTERRUPT_GEN( subs_interrupt )
 		cpunum_set_input_line(0,INPUT_LINE_NMI,PULSE_LINE);
 }
 
-/***************************************************************************
-Steering
-
-When D7 is high, the steering wheel has moved.
-If D6 is high, it moved left.  If D6 is low, it moved right.
-Be sure to keep returning a direction until steer_reset is called.
-***************************************************************************/
+/**
+ * Steering
+ *
+ * When D7 is high, the steering wheel has moved.
+ * If D6 is high, it moved left.  If D6 is low, it moved right.
+ * Be sure to keep returning a direction until steer_reset is called.
+ */
 static int subs_steering_1(void)
 {
 	static int last_val=0;
@@ -100,18 +92,12 @@ static int subs_steering_2(void)
 	return subs_steering_val2;
 }
 
-/***************************************************************************
-subs_steer_reset
-***************************************************************************/
 WRITE8_HANDLER( subs_steer_reset_w )
 {
     subs_steering_val1 = 0x00;
     subs_steering_val2 = 0x00;
 }
 
-/***************************************************************************
-subs_control_r
-***************************************************************************/
 READ8_HANDLER( subs_control_r )
 {
 	int inport = input_port_1_r(offset);
@@ -131,9 +117,6 @@ READ8_HANDLER( subs_control_r )
 	return 0;
 }
 
-/***************************************************************************
-subs_coin_r
-***************************************************************************/
 READ8_HANDLER( subs_coin_r )
 {
 	int inport = input_port_2_r(offset);
@@ -153,9 +136,6 @@ READ8_HANDLER( subs_coin_r )
 	return 0;
 }
 
-/***************************************************************************
-subs_options_r
-***************************************************************************/
 READ8_HANDLER( subs_options_r )
 {
 	int opts = input_port_0_r(offset);
@@ -171,17 +151,11 @@ READ8_HANDLER( subs_options_r )
 	return 0;
 }
 
-/***************************************************************************
-subs_lamp1_w
-***************************************************************************/
 WRITE8_HANDLER( subs_lamp1_w )
 {
 	set_led_status(0,~offset & 1);
 }
 
-/***************************************************************************
-subs_lamp2_w
-***************************************************************************/
 WRITE8_HANDLER( subs_lamp2_w )
 {
 	set_led_status(1,~offset & 1);

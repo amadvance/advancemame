@@ -1,23 +1,20 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli
 /*
-
- Title                          Copyright            PCB - ID
- ----------------------------------------------------------------------------
- Multi 5 / New Multi Game 5     (c) 1998 Yun Sung    YS-1300 / YS-1301
- Search Eye                     (c) 1999 Yun Sung    YS-1905
- Search Eye Plus V2.0           (c) 1999 Yun Sung
- Puzzle Club (set 1)            (c) 2000 Yun Sung    YS-2113
- Puzzle Club (set 2)            (c) 2000 Yun Sung    YS-2111
- Wonder Stick                   (c) ???? Yun Sung    YS-2320
- Garogun Seroyang               (c) 2000 Yun Sung    YS-2111
-
- driver by Pierpaolo Prazzoli
-
-- nmg5:
-  Press player 2 button 2 in service mode to enable image test
-
-*/
+ *  Title                          Copyright            PCB - ID
+ *  Multi 5 / New Multi Game 5     (c) 1998 Yun Sung    YS-1300 / YS-1301
+ *  Search Eye                     (c) 1999 Yun Sung    YS-1905
+ *  Search Eye Plus V2.0           (c) 1999 Yun Sung
+ *  Puzzle Club (set 1)            (c) 2000 Yun Sung    YS-2113
+ *  Puzzle Club (set 2)            (c) 2000 Yun Sung    YS-2111
+ *  Wonder Stick                   (c) ???? Yun Sung    YS-2320
+ *  Garogun Seroyang               (c) 2000 Yun Sung    YS-2111
+ *
+ *  driver by Pierpaolo Prazzoli
+ *
+ * - nmg5:
+ *   Press player 2 button 2 in service mode to enable image test
+ */
 
 #include "driver.h"
 #include "sound/okim6295.h"
@@ -85,12 +82,6 @@ static WRITE8_HANDLER( oki_banking_w )
 	OKIM6295_set_bank_base(0, (data & 1) ? 0x40000 : 0 );
 }
 
-/*******************************************************************
-
-                            Main Cpu
-
-********************************************************************/
-
 static ADDRESS_MAP_START( nmg5_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_ROM
 	AM_RANGE(0x120000, 0x12ffff) AM_RAM
@@ -129,12 +120,6 @@ static ADDRESS_MAP_START( pclubys_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x522000, 0x523fff) AM_RAM AM_WRITE(fg_videoram_w) AM_BASE(&fg_videoram)
 	AM_RANGE(0x800000, 0x80ffff) AM_RAM AM_BASE(&nmg5_bitmap)
 ADDRESS_MAP_END
-
-/*******************************************************************
-
-                            Sound Cpu
-
-********************************************************************/
 
 static ADDRESS_MAP_START( nmg5_sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xdfff) AM_ROM
@@ -211,8 +196,8 @@ INPUT_PORTS_START( nmg5 )
 	PORT_START	/* Coins */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW,  IPT_COIN1 )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW,  IPT_COIN2 )
-	PORT_BIT( 0x0050, IP_ACTIVE_HIGH, IPT_SPECIAL ) // otherwise it doesn't boot
-	PORT_BIT( 0xffac, IP_ACTIVE_LOW,  IPT_UNUSED )  // tested in service mode
+	PORT_BIT( 0x0050, IP_ACTIVE_HIGH, IPT_SPECIAL ) /* otherwise it doesn't boot */
+	PORT_BIT( 0xffac, IP_ACTIVE_LOW,  IPT_UNUSED )  /* tested in service mode */
 
 	PORT_START
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP )    PORT_PLAYER(1) PORT_8WAY
@@ -289,7 +274,7 @@ INPUT_PORTS_START( searchey )
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1) PORT_8WAY
 	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
 	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
-	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1) // not used
+	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1) /* not used */
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP )    PORT_PLAYER(2) PORT_8WAY
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN )  PORT_PLAYER(2) PORT_8WAY
@@ -297,7 +282,7 @@ INPUT_PORTS_START( searchey )
 	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(2) PORT_8WAY
 	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
 	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
-	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2) // not used
+	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2) /* not used */
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_START2 )
 INPUT_PORTS_END
 
@@ -468,7 +453,7 @@ INPUT_PORTS_START( wondstck )
 
 	PORT_START	/* Coins */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW,  IPT_COIN1 )
-	PORT_BIT( 0xfffe, IP_ACTIVE_LOW,  IPT_UNUSED )  // tested in service mode
+	PORT_BIT( 0xfffe, IP_ACTIVE_LOW,  IPT_UNUSED )  /* tested in service mode */
 
 	PORT_START
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP )    PORT_PLAYER(1) PORT_8WAY
@@ -547,7 +532,7 @@ INPUT_PORTS_START( garogun )
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1) PORT_8WAY
 	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
 	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
-	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1) // not used
+	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1) /* not used */
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP )    PORT_PLAYER(2) PORT_8WAY
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN )  PORT_PLAYER(2) PORT_8WAY
@@ -555,7 +540,7 @@ INPUT_PORTS_START( garogun )
 	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(2) PORT_8WAY
 	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
 	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
-	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2) // not used
+	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2) /* not used */
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_START2 )
 INPUT_PORTS_END
 
@@ -892,42 +877,39 @@ ROM_START( searchey )
 ROM_END
 
 /*
-
-Puzzle Club
-Yunsung, 2000
-
-PCB Layout
-----------
-
-YS-2113
-|----------------------------------------------|
-|ROM1.128 ROM2.137 ROM3.7  62256  ROM5.97      |
-|  6116 Z80  6295  ROM4.2  62256  ROM6.95      |
-|  YMXXXX   16MHz     PAL         ROM7.105     |
-|  YM3014             PAL  PAL    ROM8.83      |
-|          62256    68000         ROM9.82      |
-|          62256           6116     14.38383MHz|
-|                          6116   PAL     PAL  |
-|J           6116   QL2003        PAL          |
-|A           6116                 PAL          |
-|M           6116   QL12X16B      PAL          |
-|M DIP1      6116                 PAL          |
-|A DIP2                                        |
-|            62256  QL2003                     |
-|            62256                             |
-|                                              |
-|  ROM11.166  ROM10.167                        |
-|                   QL2003        PAL          |
-|  ROM13.164  ROM12.165           PAL          |
-|----------------------------------------------|
-Notes:
-      68000 clock : 16.000MHz
-      Z80 clock   : 4.000MHz (16/4)
-      M6295 clock : 1.000MHz (16/16). Sample Rate = 1000000 / 132
-      YMXXXX clock: 4.000MHz (16/4). Chip is either YM2151 or YM3812
-      VSync       : 60Hz
-
-*/
+ * Puzzle Club
+ * Yunsung, 2000
+ *
+ * PCB Layout
+ *
+ * YS-2113
+ * |----------------------------------------------|
+ * |ROM1.128 ROM2.137 ROM3.7  62256  ROM5.97      |
+ * |  6116 Z80  6295  ROM4.2  62256  ROM6.95      |
+ * |  YMXXXX   16MHz     PAL         ROM7.105     |
+ * |  YM3014             PAL  PAL    ROM8.83      |
+ * |          62256    68000         ROM9.82      |
+ * |          62256           6116     14.38383MHz|
+ * |                          6116   PAL     PAL  |
+ * |J           6116   QL2003        PAL          |
+ * |A           6116                 PAL          |
+ * |M           6116   QL12X16B      PAL          |
+ * |M DIP1      6116                 PAL          |
+ * |A DIP2                                        |
+ * |            62256  QL2003                     |
+ * |            62256                             |
+ * |                                              |
+ * |  ROM11.166  ROM10.167                        |
+ * |                   QL2003        PAL          |
+ * |  ROM13.164  ROM12.165           PAL          |
+ * |----------------------------------------------|
+ * Notes:
+ *       68000 clock : 16.000MHz
+ *       Z80 clock   : 4.000MHz (16/4)
+ *       M6295 clock : 1.000MHz (16/16). Sample Rate = 1000000 / 132
+ *       YMXXXX clock: 4.000MHz (16/4). Chip is either YM2151 or YM3812
+ *       VSync       : 60Hz
+ */
 
 ROM_START( searchp2 )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )

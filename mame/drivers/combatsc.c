@@ -1,123 +1,111 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino, Manuel Abadia
-/***************************************************************************
-
-"Combat School" (also known as "Boot Camp") - (Konami GX611)
-
-TODO:
-- in combasc (and more generally the 007121) the number of sprites can be
-  increased from 0x40 to 0x80. There is a hack in konamiic.c to handle that,
-  but it is wrong. If you don't pass the Iron Man stage, a few sprites are
-  left dangling on the screen.(*not a bug, 64 sprites are the maximum)
-- it seems that to get correct target colors in firing range III we have to
-  use the WRONG lookup table (the one for tiles instead of the one for
-  sprites).
-- in combascb, wrong sprite/char priority (see cpu head at beginning of arm
-  wrestling, and heads in intermission after firing range III)
-- hook up sound in bootleg (the current sound is a hack, making use of the
-  Konami ROMset)
-- understand how the trackball really works
-- YM2203 pitch is wrong. Fixing it screws up the tempo.
-
-  Update: 3MHz(24MHz/8) is the more appropriate clock speed for the 2203.
-  It gives the correct pitch(ear subjective) compared to the official
-  soundtrack albeit the music plays slow by about 10%.
-
-  Execution timing of the Z80 is important because it maintains music tempo
-  by polling the 2203's second timer. Even when working alone with no
-  context-switch the chip shouldn't be running at 1.5MHz otherwise it won't
-  keep the right pace. Similar Konmai games from the same period(mainevt,
-  battlnts, flkatck...etc.) all have a 3.579545MHz Z80 for sound.
-
-  In spite of adjusting clock speed polling is deemed inaccurate when
-  interleaving is taken into account. A high resolution timer around the
-  poll loop is probably the best bet. The driver sets its timer manually
-  because strange enough, interleaving doesn't occur immediately when
-  cpu_boost_interleave() is called. Speculations are TIME_NOWs could have
-  been used as the timer durations to force instant triggering.
-
-
-Credits:
-
-    Hardware Info:
-        Jose Tejada Gomez
-        Manuel Abadia
-        Cesareo Gutierrez
-
-    MAME Driver:
-        Phil Stroffolino
-        Manuel Abadia
-
-Memory Maps (preliminary):
-
-***************************
-* Combat School (bootleg) *
-***************************
-
-MAIN CPU:
----------
-00c0-00c3   Objects control
-0500        bankswitch control
-0600-06ff   palette
-0800-1fff   RAM
-2000-2fff   Video RAM (banked)
-3000-3fff   Object RAM (banked)
-4000-7fff   Banked Area + IO + Video Registers
-8000-ffff   ROM
-
-SOUND CPU:
-----------
-0000-8000   ROM
-8000-87ef   RAM
-87f0-87ff   ???
-9000-9001   YM2203
-9008        ???
-9800        OKIM5205?
-a000        soundlatch?
-a800        OKIM5205?
-fffc-ffff   ???
-
-
-        Notes about the sound systsem of the bootleg:
-        ---------------------------------------------
-        The positions 0x87f0-0x87ff are very important, it
-        does work similar to a semaphore (same as a lot of
-        vblank bits). For example in the init code, it writes
-        zero to 0x87fa, then it waits to it 'll be different
-        to zero, but it isn't written by this cpu. (shareram?)
-        I have tried put here a K007232 chip, but it didn't
-        work.
-
-        Sound chips: OKI M5205 & YM2203
-
-        We are using the other sound hardware for now.
-
-****************************
-* Combat School (Original) *
-****************************
-
-0000-005f   Video Registers (banked)
-0400-0407   input ports
-0408        coin counters
-0410        bankswitch control
-0600-06ff   palette
-0800-1fff   RAM
-2000-2fff   Video RAM (banked)
-3000-3fff   Object RAM (banked)
-4000-7fff   Banked Area + IO + Video Registers
-8000-ffff   ROM
-
-SOUND CPU:
-----------
-0000-8000   ROM
-8000-87ff   RAM
-9000        uPD7759
-b000        uPD7759
-c000        uPD7759
-d000        soundlatch_r
-e000-e001   YM2203
-
-***************************************************************************/
+/*
+ * "Combat School" (also known as "Boot Camp") - (Konami GX611)
+ *
+ * TODO:
+ * - in combasc (and more generally the 007121) the number of sprites can be
+ *   increased from 0x40 to 0x80. There is a hack in konamiic.c to handle that,
+ *   but it is wrong. If you don't pass the Iron Man stage, a few sprites are
+ *   left dangling on the screen.(*not a bug, 64 sprites are the maximum)
+ * - it seems that to get correct target colors in firing range III we have to
+ *   use the WRONG lookup table (the one for tiles instead of the one for
+ *   sprites).
+ * - in combascb, wrong sprite/char priority (see cpu head at beginning of arm
+ *   wrestling, and heads in intermission after firing range III)
+ * - hook up sound in bootleg (the current sound is a hack, making use of the
+ *   Konami ROMset)
+ * - understand how the trackball really works
+ * - YM2203 pitch is wrong. Fixing it screws up the tempo.
+ *
+ *   Update: 3MHz(24MHz/8) is the more appropriate clock speed for the 2203.
+ *   It gives the correct pitch(ear subjective) compared to the official
+ *   soundtrack albeit the music plays slow by about 10%.
+ *
+ *   Execution timing of the Z80 is important because it maintains music tempo
+ *   by polling the 2203's second timer. Even when working alone with no
+ *   context-switch the chip shouldn't be running at 1.5MHz otherwise it won't
+ *   keep the right pace. Similar Konmai games from the same period(mainevt,
+ *   battlnts, flkatck...etc.) all have a 3.579545MHz Z80 for sound.
+ *
+ *   In spite of adjusting clock speed polling is deemed inaccurate when
+ *   interleaving is taken into account. A high resolution timer around the
+ *   poll loop is probably the best bet. The driver sets its timer manually
+ *   because strange enough, interleaving doesn't occur immediately when
+ *   cpu_boost_interleave() is called. Speculations are TIME_NOWs could have
+ *   been used as the timer durations to force instant triggering.
+ *
+ * Credits:
+ *
+ *     Hardware Info:
+ *         Jose Tejada Gomez
+ *         Manuel Abadia
+ *         Cesareo Gutierrez
+ *
+ *     MAME Driver:
+ *         Phil Stroffolino
+ *         Manuel Abadia
+ *
+ * Memory Maps (preliminary):
+ *
+ * * Combat School (bootleg) *
+ *
+ * MAIN CPU:
+ * 00c0-00c3   Objects control
+ * 0500        bankswitch control
+ * 0600-06ff   palette
+ * 0800-1fff   RAM
+ * 2000-2fff   Video RAM (banked)
+ * 3000-3fff   Object RAM (banked)
+ * 4000-7fff   Banked Area + IO + Video Registers
+ * 8000-ffff   ROM
+ *
+ * SOUND CPU:
+ * 0000-8000   ROM
+ * 8000-87ef   RAM
+ * 87f0-87ff   ???
+ * 9000-9001   YM2203
+ * 9008        ???
+ * 9800        OKIM5205?
+ * a000        soundlatch?
+ * a800        OKIM5205?
+ * fffc-ffff   ???
+ *
+ *         Notes about the sound systsem of the bootleg:
+ *         The positions 0x87f0-0x87ff are very important, it
+ *         does work similar to a semaphore (same as a lot of
+ *         vblank bits). For example in the init code, it writes
+ *         zero to 0x87fa, then it waits to it 'll be different
+ *         to zero, but it isn't written by this cpu. (shareram?)
+ *         I have tried put here a K007232 chip, but it didn't
+ *         work.
+ *
+ *         Sound chips: OKI M5205 & YM2203
+ *
+ *         We are using the other sound hardware for now.
+ *
+ * * Combat School (Original) *
+ *
+ * 0000-005f   Video Registers (banked)
+ * 0400-0407   input ports
+ * 0408        coin counters
+ * 0410        bankswitch control
+ * 0600-06ff   palette
+ * 0800-1fff   RAM
+ * 2000-2fff   Video RAM (banked)
+ * 3000-3fff   Object RAM (banked)
+ * 4000-7fff   Banked Area + IO + Video Registers
+ * 8000-ffff   ROM
+ *
+ * SOUND CPU:
+ * 0000-8000   ROM
+ * 8000-87ff   RAM
+ * 9000        uPD7759
+ * b000        uPD7759
+ * c000        uPD7759
+ * d000        soundlatch_r
+ * e000-e001   YM2203
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -211,8 +199,6 @@ static WRITE8_HANDLER( protection_clock_w )
 }
 
 
-/****************************************************************************/
-
 static WRITE8_HANDLER( combasc_sh_irqtrigger_w )
 {
 	cpunum_set_input_line_and_vector(1,0,HOLD_LINE,0xff);
@@ -257,8 +243,6 @@ static READ8_HANDLER ( combasc_YM2203_status_port_0_r )
 	return(status);
 }
 
-/****************************************************************************/
-
 static ADDRESS_MAP_START( combasc_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0020, 0x005f) AM_READ(combasc_scrollram_r)
 	AM_RANGE(0x0200, 0x0201) AM_READ(protection_r)
@@ -277,7 +261,6 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( combasc_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x0007) AM_WRITE(combasc_pf_control_w)
 	AM_RANGE(0x0020, 0x005f) AM_WRITE(combasc_scrollram_w)
-//  AM_RANGE(0x0060, 0x00ff) AM_WRITE(MWA8_RAM)                 /* RAM */
 	AM_RANGE(0x0200, 0x0201) AM_WRITE(protection_w)
 	AM_RANGE(0x0206, 0x0206) AM_WRITE(protection_clock_w)
 	AM_RANGE(0x0408, 0x0408) AM_WRITE(combasc_coin_counter_w)	/* coin counters */

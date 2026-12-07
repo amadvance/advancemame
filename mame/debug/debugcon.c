@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*********************************************************************
-
-    debugcon.c
-
-    Debugger console engine.
-
-*********************************************************************/
+/*
+ * Debugger console engine.
+ */
 
 #include "driver.h"
 #include "debugcon.h"
@@ -19,10 +15,6 @@
 
 
 
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
-
 #define CONSOLE_BUF_SIZE	(1024 * 1024)
 #define CONSOLE_MAX_LINES	(CONSOLE_BUF_SIZE / 20)
 
@@ -30,10 +22,6 @@
 #define ERRORLOG_MAX_LINES	(ERRORLOG_BUF_SIZE / 20)
 
 
-
-/***************************************************************************
-    TYPE DEFINITIONS
-***************************************************************************/
 
 typedef struct _debug_command debug_command;
 struct _debug_command
@@ -52,10 +40,6 @@ struct _debug_command
 
 
 
-/***************************************************************************
-    LOCAL VARIABLES
-***************************************************************************/
-
 static text_buffer *console_textbuf;
 static text_buffer *errorlog_textbuf;
 
@@ -63,17 +47,9 @@ static debug_command *commandlist;
 
 
 
-/***************************************************************************
-
-    Initialization and tear down
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    debug_console_init - initializes the console
-    system
--------------------------------------------------*/
-
+/**
+ * Initializes the console system
+ */
 void debug_console_init(void)
 {
 	/* allocate text buffers */
@@ -94,11 +70,9 @@ void debug_console_init(void)
 }
 
 
-/*-------------------------------------------------
-    debug_console_exit - frees the console
-    system
--------------------------------------------------*/
-
+/**
+ * Frees the console system
+ */
 void debug_console_exit(void)
 {
 	/* free allocated memory */
@@ -121,17 +95,9 @@ void debug_console_exit(void)
 
 
 
-/***************************************************************************
-
-    Command Handling
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    trim_parameter - executes a
-    command
--------------------------------------------------*/
-
+/**
+ * Executes a command
+ */
 static void trim_parameter(char **paramptr, int keep_quotes)
 {
 	char *param = *paramptr;
@@ -184,11 +150,9 @@ static void trim_parameter(char **paramptr, int keep_quotes)
 }
 
 
-/*-------------------------------------------------
-    internal_execute_command - executes a
-    command
--------------------------------------------------*/
-
+/**
+ * Executes a command
+ */
 static CMDERR internal_execute_command(int execute, int params, char **param)
 {
 	debug_command *cmd, *found = NULL;
@@ -238,7 +202,7 @@ static CMDERR internal_execute_command(int execute, int params, char **param)
 	for (i = 1; i < params; i++)
 		*param[i]++ = 0;
 
-	/* now go back and trim quotes and braces and any spaces they reveal*/
+	/* now go back and trim quotes and braces and any spaces they reveal */
 	for (i = 0; i < params; i++)
 		trim_parameter(&param[i], found->flags & CMDFLAG_KEEP_QUOTES);
 
@@ -255,11 +219,9 @@ static CMDERR internal_execute_command(int execute, int params, char **param)
 }
 
 
-/*-------------------------------------------------
-    internal_parse_command - parses a command
-    and either executes or just validates it
--------------------------------------------------*/
-
+/**
+ * Parses a command and either executes or just validates it
+ */
 static CMDERR internal_parse_command(const char *original_command, int execute)
 {
 	char command[MAX_COMMAND_LENGTH], parens[MAX_COMMAND_LENGTH];
@@ -346,11 +308,9 @@ static CMDERR internal_parse_command(const char *original_command, int execute)
 }
 
 
-/*-------------------------------------------------
-    debug_console_execute_command - execute a
-    command string
--------------------------------------------------*/
-
+/**
+ * Execute a command string
+ */
 CMDERR debug_console_execute_command(const char *command, int echo)
 {
 	CMDERR result;
@@ -381,22 +341,18 @@ CMDERR debug_console_execute_command(const char *command, int echo)
 }
 
 
-/*-------------------------------------------------
-    debug_console_validate_command - validate a
-    command string
--------------------------------------------------*/
-
+/**
+ * Validate a command string
+ */
 CMDERR debug_console_validate_command(const char *command)
 {
 	return internal_parse_command(command, FALSE);
 }
 
 
-/*-------------------------------------------------
-    debug_console_register_command - register a
-    command handler
--------------------------------------------------*/
-
+/**
+ * Register a command handler
+ */
 void debug_console_register_command(const char *command, UINT32 flags, int ref, int minparams, int maxparams, void (*handler)(int ref, int params, const char **param))
 {
 	debug_command *cmd = malloc(sizeof(*cmd));
@@ -418,17 +374,9 @@ void debug_console_register_command(const char *command, UINT32 flags, int ref, 
 
 
 
-/***************************************************************************
-
-    Error Handling
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    debug_cmderr_to_string - return a friendly
-    string for a given command error
--------------------------------------------------*/
-
+/**
+ * Return a friendly string for a given command error
+ */
 const char *debug_cmderr_to_string(CMDERR error)
 {
 	switch (CMDERR_ERROR_CLASS(error))
@@ -446,18 +394,9 @@ const char *debug_cmderr_to_string(CMDERR error)
 
 
 
-/***************************************************************************
-
-    Console Management
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    debug_console_printf - printfs the given
-    arguments using the format to the debug
-    console
--------------------------------------------------*/
-
+/**
+ * Printfs the given arguments using the format to the debug console
+ */
 void CLIB_DECL debug_console_printf(const char *format, ...)
 {
 	va_list arg;
@@ -473,12 +412,9 @@ void CLIB_DECL debug_console_printf(const char *format, ...)
 }
 
 
-/*-------------------------------------------------
-    debug_console_printf_wrap - printfs the given
-    arguments using the format to the debug
-    console
--------------------------------------------------*/
-
+/**
+ * Printfs the given arguments using the format to the debug console
+ */
 void CLIB_DECL debug_console_printf_wrap(int wrapcol, const char *format, ...)
 {
 	va_list arg;
@@ -494,22 +430,18 @@ void CLIB_DECL debug_console_printf_wrap(int wrapcol, const char *format, ...)
 }
 
 
-/*-------------------------------------------------
-    debug_console_get_textbuf - return a pointer
-    to the console text buffer
--------------------------------------------------*/
-
+/**
+ * Return a pointer to the console text buffer
+ */
 text_buffer *debug_console_get_textbuf(void)
 {
 	return console_textbuf;
 }
 
 
-/*-------------------------------------------------
-    debug_errorlog_write_line - writes a line to
-    the errorlog ring buffer
--------------------------------------------------*/
-
+/**
+ * Writes a line to the errorlog ring buffer
+ */
 void debug_errorlog_write_line(const char *line)
 {
 	if (errorlog_textbuf)
@@ -520,11 +452,9 @@ void debug_errorlog_write_line(const char *line)
 }
 
 
-/*-------------------------------------------------
-    debug_errorlog_get_textbuf - return a pointer
-    to the errorlog text buffer
--------------------------------------------------*/
-
+/**
+ * Return a pointer to the errorlog text buffer
+ */
 text_buffer *debug_errorlog_get_textbuf(void)
 {
 	return errorlog_textbuf;

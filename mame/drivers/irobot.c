@@ -1,80 +1,76 @@
 // license:BSD-3-Clause
 // copyright-holders:Dan Boris
-/***************************************************************************
-
-    Atari I, Robot hardware
-
-    Games supported:
-        * I, Robot
-
-    Known issues:
-        * none at this time
-
-****************************************************************************
-
-    I-Robot Memory Map
-
-    0000 - 07FF  R/W    RAM
-    0800 - 0FFF  R/W    Banked RAM
-    1000 - 1000  INRD1  Bit 7 = Right Coin
-                        Bit 6 = Left Coin
-                        Bit 5 = Aux Coin
-                        Bit 4 = Self Test
-                        Bit 3 = ?
-                        Bit 2 = ?
-                        Bit 1 = ?
-                        Bit 0 = ?
-    1040 - 1040  INRD2  Bit 7 = Start 1
-                        Bit 6 = Start 2
-                        Bit 5 = ?
-                        Bit 4 = Fire
-                        Bit 3 = ?
-                        Bit 2 = ?
-                        Bit 1 = ?
-                        Bit 0 = ?
-    1080 - 1080  STATRD Bit 7 = VBLANK
-                        Bit 6 = Polygon generator done
-                        Bit 5 = Mathbox done
-                        Bit 4 = Unused
-                        Bit 3 = ?
-                        Bit 2 = ?
-                        Bit 1 = ?
-                        Bit 0 = ?
-    10C0 - 10C0  INRD3  Dip switch
-    1140 - 1140  STATWR Bit 7 = Select Polygon RAM banks
-                        Bit 6 = BFCALL
-                        Bit 5 = Cocktail Flip
-                        Bit 4 = Start Mathbox
-                        Bit 3 = Connect processor bus to mathbox bus
-                        Bit 2 = Start polygon generator
-                        Bit 1 = Select polygon image RAM bank
-                        Bit 0 = Erase polygon image memory
-    1180 - 1180  OUT0   Bit 7 = Alpha Map 1
-                        Bit 6,5 = RAM bank select
-                        Bit 4,3 = Mathbox memory select
-                        Bit 2,1 = Mathbox bank select
-    11C0 - 11C0  OUT1   Bit 7 = Coin Counter R
-                        Bit 6 = Coin Counter L
-                        Bit 5 = LED2
-                        Bit 4 = LED1
-                        Bit 3,2,1 = ROM bank select
-    1200 - 12FF  R/W    NVRAM (bits 0..3 only)
-    1300 - 13FF  W      Select analog controller
-    1300 - 13FF  R      Read analog controller
-    1400 - 143F  R/W    Quad Pokey
-    1800 - 18FF         Palette RAM
-    1900 - 1900  W      Watchdog reset
-    1A00 - 1A00  W      FIREQ Enable
-    1B00 - 1BFF  W      Start analog controller ADC
-    1C00 - 1FFF  R/W    Character RAM
-    2000 - 3FFF  R/W    Mathbox/Vector Gen Shared RAM
-    4000 - 5FFF  R      Banked ROM
-    6000 - FFFF  R      Fixed ROM
-
-    Notes:
-    - There is no flip screen nor cocktail mode in the original game
-
-****************************************************************************/
+/*
+ * Atari I, Robot hardware
+ *
+ * Games supported:
+ *     * I, Robot
+ *
+ * Known issues:
+ *     * none at this time
+ *
+ * I-Robot Memory Map
+ *
+ * 0000 - 07FF  R/W    RAM
+ * 0800 - 0FFF  R/W    Banked RAM
+ * 1000 - 1000  INRD1  Bit 7 = Right Coin
+ *                     Bit 6 = Left Coin
+ *                     Bit 5 = Aux Coin
+ *                     Bit 4 = Self Test
+ *                     Bit 3 = ?
+ *                     Bit 2 = ?
+ *                     Bit 1 = ?
+ *                     Bit 0 = ?
+ * 1040 - 1040  INRD2  Bit 7 = Start 1
+ *                     Bit 6 = Start 2
+ *                     Bit 5 = ?
+ *                     Bit 4 = Fire
+ *                     Bit 3 = ?
+ *                     Bit 2 = ?
+ *                     Bit 1 = ?
+ *                     Bit 0 = ?
+ * 1080 - 1080  STATRD Bit 7 = VBLANK
+ *                     Bit 6 = Polygon generator done
+ *                     Bit 5 = Mathbox done
+ *                     Bit 4 = Unused
+ *                     Bit 3 = ?
+ *                     Bit 2 = ?
+ *                     Bit 1 = ?
+ *                     Bit 0 = ?
+ * 10C0 - 10C0  INRD3  Dip switch
+ * 1140 - 1140  STATWR Bit 7 = Select Polygon RAM banks
+ *                     Bit 6 = BFCALL
+ *                     Bit 5 = Cocktail Flip
+ *                     Bit 4 = Start Mathbox
+ *                     Bit 3 = Connect processor bus to mathbox bus
+ *                     Bit 2 = Start polygon generator
+ *                     Bit 1 = Select polygon image RAM bank
+ *                     Bit 0 = Erase polygon image memory
+ * 1180 - 1180  OUT0   Bit 7 = Alpha Map 1
+ *                     Bit 6,5 = RAM bank select
+ *                     Bit 4,3 = Mathbox memory select
+ *                     Bit 2,1 = Mathbox bank select
+ * 11C0 - 11C0  OUT1   Bit 7 = Coin Counter R
+ *                     Bit 6 = Coin Counter L
+ *                     Bit 5 = LED2
+ *                     Bit 4 = LED1
+ *                     Bit 3,2,1 = ROM bank select
+ * 1200 - 12FF  R/W    NVRAM (bits 0..3 only)
+ * 1300 - 13FF  W      Select analog controller
+ * 1300 - 13FF  R      Read analog controller
+ * 1400 - 143F  R/W    Quad Pokey
+ * 1800 - 18FF         Palette RAM
+ * 1900 - 1900  W      Watchdog reset
+ * 1A00 - 1A00  W      FIREQ Enable
+ * 1B00 - 1BFF  W      Start analog controller ADC
+ * 1C00 - 1FFF  R/W    Character RAM
+ * 2000 - 3FFF  R/W    Mathbox/Vector Gen Shared RAM
+ * 4000 - 5FFF  R      Banked ROM
+ * 6000 - FFFF  R      Fixed ROM
+ *
+ * Notes:
+ * - There is no flip screen nor cocktail mode in the original game
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -83,24 +79,12 @@
 
 
 
-/*************************************
- *
- *  NVRAM handler
- *
- *************************************/
-
 WRITE8_HANDLER( irobot_nvram_w )
 {
 	generic_nvram[offset] = data & 0x0f;
 }
 
 
-
-/*************************************
- *
- *  IRQ acknowledgement
- *
- *************************************/
 
 static WRITE8_HANDLER( irobot_clearirq_w )
 {
@@ -114,12 +98,6 @@ static WRITE8_HANDLER( irobot_clearfirq_w )
 }
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
     AM_RANGE(0x0000, 0x07ff) AM_READ(MRA8_RAM)
@@ -157,12 +135,6 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( irobot )
 	PORT_START	/* IN0 */
@@ -252,12 +224,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
-
 static const gfx_layout charlayout =
 {
 	8,8,
@@ -278,12 +244,6 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 
-/*************************************
- *
- *  Sound interfaces
- *
- *************************************/
-
 static struct POKEYinterface pokey_interface =
 {
 	{ 0 },
@@ -291,12 +251,6 @@ static struct POKEYinterface pokey_interface =
 };
 
 
-
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
 
 static MACHINE_DRIVER_START( irobot )
 
@@ -341,12 +295,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
-
 ROM_START( irobot )
 	ROM_REGION( 0x20000, REGION_CPU1, 0 ) /* 64k for code + 48K Banked ROM*/
 	ROM_LOAD( "136029-208.bin",     0x06000, 0x2000, CRC(b4d0be59) SHA1(5b476dbee8b171a96301b2204420161333d4ca97) )
@@ -384,15 +332,9 @@ ROM_START( irobot )
 	ROM_LOAD( "136029-123.bin",      0x3020,  0x0400, CRC(39fff18f) SHA1(85f338eeff7d8ed58804611bf8446ebb697d196d) )
 ROM_END
 
-	/*  Colorprom from John's driver. ? */
-	/*  ROM_LOAD( "136029.125",    0x0000, 0x0020, CRC(c05abf82) ) */
+	/* Colorprom from John's driver. ? */
+	/* ROM_LOAD( "136029.125",    0x0000, 0x0020, CRC(c05abf82) ) */
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1983, irobot, 0, irobot, irobot, irobot, ROT0, "Atari", "I, Robot", 0 )

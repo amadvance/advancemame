@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Ryan Holtz
-/*********************************************************************
-
-	sgi.h
-
-	Silicon Graphics MC (Memory Controller) code
-
-*********************************************************************/
+/*
+ * Silicon Graphics MC (Memory Controller) code
+ */
 
 #ifndef _SGIMC_H
 #define _SGIMC_H

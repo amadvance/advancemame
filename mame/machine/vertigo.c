@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mathis Rosenhauer
-/*************************************************************************
-
-    Exidy Vertigo hardware
-
-*************************************************************************/
+/*
+ * Exidy Vertigo hardware
+ */
 
 #include "driver.h"
 #include "vertigo.h"
@@ -12,26 +10,15 @@
 #include "machine/74148.h"
 #include "machine/pit8253.h"
 
-/*************************************
- *
- *  Prototypes
- *
- *************************************/
-
 static void v_irq4_w(int level);
 static void v_irq3_w(int level);
 static void update_irq(void);
 
 
-/*************************************
- *
- *  Statics
- *
- *************************************/
-
-/* Timestamp of last INTL4 change. The vector CPU runs for
-   the delta between this and now.
-*/
+/*
+ * Timestamp of last INTL4 change. The vector CPU runs for
+ * the delta between this and now.
+ */
 static double irq4_time;
 
 /* State of the priority encoder output */
@@ -67,14 +54,11 @@ static struct TTL74148_interface irq_encoder =
 };
 
 
-/*************************************
- *
- *  IRQ handling. The priority encoder
- *  has to be emulated. Otherwise
- *  interrupts are lost.
- *
- *************************************/
-
+/**
+ * IRQ handling. The priority encoder
+ * has to be emulated. Otherwise
+ * interrupts are lost.
+ */
 static void update_irq(void)
 {
 	if (irq_state < 7)
@@ -108,12 +92,6 @@ static void v_irq3_w(int level)
 }
 
 
-/*************************************
- *
- *  ADC and coin handlers
- *
- *************************************/
-
 READ16_HANDLER( vertigo_io_convert )
 {
 	if (offset > 2)
@@ -145,12 +123,6 @@ INTERRUPT_GEN( vertigo_interrupt )
 }
 
 
-/*************************************
- *
- *  Sound board interface
- *
- *************************************/
-
 WRITE16_HANDLER( vertigo_wsot_w )
 {
 	/* Reset sound cpu */
@@ -166,9 +138,11 @@ static void sound_command_w(int data)
 	exidy440_sound_command_ack = 0;
 	cpunum_set_input_line(1, INPUT_LINE_IRQ1, ASSERT_LINE);
 
-	/* It is important that the sound cpu ACKs the sound command
-       quickly. Otherwise the main CPU gives up with sound. Boosting
-       the interleave for a while helps. */
+	/*
+	 * It is important that the sound cpu ACKs the sound command
+	 * quickly. Otherwise the main CPU gives up with sound. Boosting
+	 * the interleave for a while helps.
+	 */
 
 	cpu_boost_interleave(0, TIME_IN_USEC(100));
 }
@@ -186,12 +160,6 @@ READ16_HANDLER( vertigo_sio_r )
 	else
 		return 0xfd;
 }
-
-/*************************************
- *
- *  Machine initialization
- *
- *************************************/
 
 MACHINE_RESET( vertigo )
 {
@@ -215,12 +183,6 @@ MACHINE_RESET( vertigo )
 	state_save_register_global(irq4_time);
 }
 
-
-/*************************************
- *
- *  Motor controller interface
- *
- *************************************/
 
 WRITE16_HANDLER( vertigo_motor_w )
 {

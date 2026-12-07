@@ -1,72 +1,67 @@
 // license:BSD-3-Clause
 // copyright-holders:Mirko Buffoni
-/***************************************************************************
-
-Bomb Jack
-
-driver by Mirko Buffoni
-
-bombjac2 has YOU ARE LUCY instead of LUCKY, so it's probably an older version
-
-
-MAIN BOARD:
-
-0000-1fff ROM 0
-2000-3fff ROM 1
-4000-5fff ROM 2
-6000-7fff ROM 3
-8000-83ff RAM 0
-8400-87ff RAM 1
-8800-8bff RAM 2
-8c00-8fff RAM 3
-9000-93ff Video RAM (RAM 4)
-9400-97ff Color RAM (RAM 4)
-9c00-9cff Palette RAM
-c000-dfff ROM 4
-
-memory mapped ports:
-read:
-b000      IN0
-b001      IN1
-b002      IN2
-b003      watchdog reset?
-b004      DSW1
-b005      DSW2
-
-write:
-9820-987f sprites
-9a00      ? number of small sprites for video controller
-9e00      background image selector
-b000      interrupt enable
-b004      flip screen
-b800      command to soundboard & trigger NMI on sound board
-
-
-
-SOUND BOARD:
-0x0000 0x1fff ROM
-0x2000 0x43ff RAM
-
-memory mapped ports:
-read:
-0x6000 command from soundboard
-write :
-none
-
-IO ports:
-write:
-0x00 AY#1 control
-0x01 AY#1 write
-0x10 AY#2 control
-0x11 AY#2 write
-0x80 AY#3 control
-0x81 AY#3 write
-
-interrupts:
-NMI triggered by the commands sent by MAIN BOARD (?)
-NMI interrupts for music timing
-
-***************************************************************************/
+/*
+ * Bomb Jack
+ *
+ * driver by Mirko Buffoni
+ *
+ * bombjac2 has YOU ARE LUCY instead of LUCKY, so it's probably an older version
+ *
+ * MAIN BOARD:
+ *
+ * 0000-1fff ROM 0
+ * 2000-3fff ROM 1
+ * 4000-5fff ROM 2
+ * 6000-7fff ROM 3
+ * 8000-83ff RAM 0
+ * 8400-87ff RAM 1
+ * 8800-8bff RAM 2
+ * 8c00-8fff RAM 3
+ * 9000-93ff Video RAM (RAM 4)
+ * 9400-97ff Color RAM (RAM 4)
+ * 9c00-9cff Palette RAM
+ * c000-dfff ROM 4
+ *
+ * memory mapped ports:
+ * read:
+ * b000      IN0
+ * b001      IN1
+ * b002      IN2
+ * b003      watchdog reset?
+ * b004      DSW1
+ * b005      DSW2
+ *
+ * write:
+ * 9820-987f sprites
+ * 9a00      ? number of small sprites for video controller
+ * 9e00      background image selector
+ * b000      interrupt enable
+ * b004      flip screen
+ * b800      command to soundboard & trigger NMI on sound board
+ *
+ * SOUND BOARD:
+ * 0x0000 0x1fff ROM
+ * 0x2000 0x43ff RAM
+ *
+ * memory mapped ports:
+ * read:
+ * 0x6000 command from soundboard
+ * write :
+ * none
+ *
+ * IO ports:
+ * write:
+ * 0x00 AY#1 control
+ * 0x01 AY#1 write
+ * 0x10 AY#2 control
+ * 0x11 AY#2 write
+ * 0x80 AY#3 control
+ * 0x81 AY#3 write
+ *
+ * interrupts:
+ * NMI triggered by the commands sent by MAIN BOARD (?)
+ * NMI interrupts for music timing
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -349,12 +344,6 @@ static MACHINE_DRIVER_START( bombjack )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( bombjack )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */

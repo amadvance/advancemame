@@ -1,17 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Paul Priest, David Haywood
-/* Magical Cat Adventure / Nostradamus Video Hardware */
+/*
+ * Magical Cat Adventure / Nostradamus Video Hardware
+ */
 
 /*
-Notes:
-Tilemap drawing is a killer on the first level of Nost due to the whole tilemap being dirty every frame.
-Sprite drawing is quite fast (See USER1 in the profiler), but requires blit-time rotation support
-
-Nost final boss, the priority of the arms is under the tilemaps, everything else is above. Should it be blended? i.e. Shadow.
-There is an area of vid ram for linescroll, nost tests it but doesn't appear to use it.
-
-ToDo: Fix Sprites for Cocktail
-*/
+ * Notes:
+ * Tilemap drawing is a killer on the first level of Nost due to the whole tilemap being dirty every frame.
+ * Sprite drawing is quite fast (See USER1 in the profiler), but requires blit-time rotation support
+ *
+ * Nost final boss, the priority of the arms is under the tilemaps, everything else is above. Should it be blended? i.e. Shadow.
+ * There is an area of vid ram for linescroll, nost tests it but doesn't appear to use it.
+ *
+ * ToDo: Fix Sprites for Cocktail
+ */
 
 #include "driver.h"
 #include "profiler.h"
@@ -116,7 +118,7 @@ static void mcatadv_drawsprites ( mame_bitmap *bitmap, const rectangle *cliprect
 		if (y & 0x200) y-=0x400;
 
 
-		if (source[3] != source[0]) // 'hack' don't draw sprites while its testing the ram!
+		if (source[3] != source[0]) /* 'hack' don't draw sprites while its testing the ram! */
 		{
 			if(!flipx) { xstart = 0;        xend = width;  xinc = 1; }
 			else       { xstart = width-1;  xend = -1;     xinc = -1; }

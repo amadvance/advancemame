@@ -1,21 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi
-/***************************************************************************
-
-Jailbreak - (c) 1986 Konami
-
-Ernesto Corvi
-ernesto@imagina.com
-
-***************************************************************************/
+/*
+ * Jailbreak - (c) 1986 Konami
+ *
+ * Ernesto Corvi
+ * ernesto@imagina.com
+ */
 
 /*
-
-    TODO:
-
-    - coin counters
-
-*/
+ * TODO:
+ *
+ * - coin counters
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -110,8 +106,8 @@ INPUT_PORTS_START( jailbrek )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 )	// shoot
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2 )	// select
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 )	/* shoot */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2 )	/* select */
 	PORT_BIT( 0xc0, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START	/* IN2 - $3302 */
@@ -265,12 +261,6 @@ static MACHINE_DRIVER_START( jailbrek )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( jailbrek )
     ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for code */

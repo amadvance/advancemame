@@ -46,10 +46,6 @@ WRITE8_HANDLER( tia_sound_w )
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void tia_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -63,15 +59,15 @@ void tia_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = tia_set_info;			break;
 		case SNDINFO_PTR_START:							info->start = tia_start;				break;
 		case SNDINFO_PTR_STOP:							/* Nothing */							break;
 		case SNDINFO_PTR_RESET:							/* Nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "TIA";						break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Atari custom";				break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

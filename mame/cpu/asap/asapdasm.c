@@ -1,12 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    asapdasm.c
-    Disassembler for the portable ASAP emulator.
-    Written by Aaron Giles
-
-***************************************************************************/
+/*
+ * Disassembler for the portable ASAP emulator.
+ * Written by Aaron Giles
+ */
 
 #include "asap.h"
 
@@ -30,16 +27,8 @@ static const char *condition[16] =
 };
 
 
-/***************************************************************************
-    MEMORY ACCESSORS
-***************************************************************************/
-
 #define ROPCODE(pc)		cpu_readop32(pc)
 
-
-/***************************************************************************
-    CODE CODE
-***************************************************************************/
 
 INLINE char *src2(UINT32 op, int scale)
 {

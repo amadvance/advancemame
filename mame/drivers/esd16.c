@@ -1,37 +1,29 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia, David Haywood
-/***************************************************************************
-
-                          -= ESD 16 Bit Games =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-                    additions by David Haywood
-
-
-Main  CPU   :   M68000
-Video Chips :   2 x ACTEL A40MX04 (84 Pin Square Socketed)
-
-Sound CPU   :   Z80
-Sound Chips :   M6295 (AD-65)  +  YM3812 (U6612)  +  YM3014 (U6614)
-
----------------------------------------------------------------------------
-Year + Game            PCB             Notes
----------------------------------------------------------------------------
-98  Multi Champ        ESD 11-09-98
-99  Multi Champ Deluxe ESD 08-26-1999
-00  Head Panic         ESD 08-26-1999 (with Fuuki)
-00  Deluxe 5           ESD            (no date is marked on PCB)
-00  Tang Tang          ESD            (no date is marked on PCB)
-01  SWAT Police        ESD            (no date is marked on PCB)
----------------------------------------------------------------------------
-
-Head Panic
-- Maybe the sprite code can be merged again, haven't checked yet.
-- Nude / Bikini pics don't show in-game, even when set in test mode?
-
----------------------------------------------------------------------------
-
-***************************************************************************/
+/*
+ *                           -= ESD 16 Bit Games =-
+ *
+ *                     driver by   Luca Elia (l.elia@tin.it)
+ *                     additions by David Haywood
+ *
+ * Main  CPU   :   M68000
+ * Video Chips :   2 x ACTEL A40MX04 (84 Pin Square Socketed)
+ *
+ * Sound CPU   :   Z80
+ * Sound Chips :   M6295 (AD-65)  +  YM3812 (U6612)  +  YM3014 (U6614)
+ *
+ * Year + Game            PCB             Notes
+ * 98  Multi Champ        ESD 11-09-98
+ * 99  Multi Champ Deluxe ESD 08-26-1999
+ * 00  Head Panic         ESD 08-26-1999 (with Fuuki)
+ * 00  Deluxe 5           ESD            (no date is marked on PCB)
+ * 00  Tang Tang          ESD            (no date is marked on PCB)
+ * 01  SWAT Police        ESD            (no date is marked on PCB)
+ *
+ * Head Panic
+ * - Maybe the sprite code can be merged again, haven't checked yet.
+ * - Nude / Bikini pics don't show in-game, even when set in test mode?
+ */
 
 #include "driver.h"
 #include "machine/eeprom.h"
@@ -58,14 +50,6 @@ VIDEO_UPDATE( hedpanic );
 UINT16 *headpanic_platform_x;
 UINT16 *headpanic_platform_y;
 
-/***************************************************************************
-
-
-                            Memory Maps - Main CPU
-
-
-***************************************************************************/
-
 WRITE16_HANDLER( esd16_spriteram_w ) {	COMBINE_DATA(&spriteram16[offset]);	}
 
 
@@ -75,50 +59,50 @@ WRITE16_HANDLER( esd16_sound_command_w )
 	if (ACCESSING_LSB)
 	{
 		soundlatch_w(0,data & 0xff);
-		cpunum_set_input_line(1,0,ASSERT_LINE);		// Generate an IRQ
-		cpu_spinuntil_time(TIME_IN_USEC(50));	// Allow the other CPU to reply
+		cpunum_set_input_line(1,0,ASSERT_LINE);		/* Generate an IRQ */
+		cpu_spinuntil_time(TIME_IN_USEC(50));	/* Allow the other CPU to reply */
 	}
 }
 
 /*
- Lines starting with an empty comment in the following MemoryReadAddress
- arrays are there for debug (e.g. the game does not read from those ranges
- AFAIK)
-*/
+ * Lines starting with an empty comment in the following MemoryReadAddress
+ * arrays are there for debug (e.g. the game does not read from those ranges
+ * AFAIK)
+ */
 
 static ADDRESS_MAP_START( multchmp_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM				)	// ROM
-	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM				)	// RAM
-	AM_RANGE(0x200000, 0x2005ff) AM_READ(MRA16_RAM				)	// Palette
-/**/AM_RANGE(0x300000, 0x3007ff) AM_READ(MRA16_RAM				)	// Sprites
-/**/AM_RANGE(0x400000, 0x403fff) AM_READ(MRA16_RAM				)	// Layers
-/**/AM_RANGE(0x420000, 0x423fff) AM_READ(MRA16_RAM				)	//
-/**/AM_RANGE(0x500000, 0x500003) AM_READ(MRA16_RAM				)	// Scroll
-/**/AM_RANGE(0x500004, 0x500007) AM_READ(MRA16_RAM				)	//
-/**/AM_RANGE(0x500008, 0x50000b) AM_READ(MRA16_RAM				)	//
-/**/AM_RANGE(0x50000c, 0x50000f) AM_READ(MRA16_RAM				)	//
-	AM_RANGE(0x600002, 0x600003) AM_READ(input_port_0_word_r	)	// Inputs
-	AM_RANGE(0x600004, 0x600005) AM_READ(input_port_1_word_r	)	//
-	AM_RANGE(0x600006, 0x600007) AM_READ(input_port_2_word_r	)	//
-	AM_RANGE(0x700008, 0x70000b) AM_READ(MRA16_NOP				)	// ? Only read once
+	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM				)	/* ROM */
+	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM				)	/* RAM */
+	AM_RANGE(0x200000, 0x2005ff) AM_READ(MRA16_RAM				)	/* Palette */
+/**/AM_RANGE(0x300000, 0x3007ff) AM_READ(MRA16_RAM				)	/* Sprites */
+/**/AM_RANGE(0x400000, 0x403fff) AM_READ(MRA16_RAM				)	/* Layers */
+/**/AM_RANGE(0x420000, 0x423fff) AM_READ(MRA16_RAM				)
+/**/AM_RANGE(0x500000, 0x500003) AM_READ(MRA16_RAM				)	/* Scroll */
+/**/AM_RANGE(0x500004, 0x500007) AM_READ(MRA16_RAM				)
+/**/AM_RANGE(0x500008, 0x50000b) AM_READ(MRA16_RAM				)
+/**/AM_RANGE(0x50000c, 0x50000f) AM_READ(MRA16_RAM				)
+	AM_RANGE(0x600002, 0x600003) AM_READ(input_port_0_word_r	)	/* Inputs */
+	AM_RANGE(0x600004, 0x600005) AM_READ(input_port_1_word_r	)
+	AM_RANGE(0x600006, 0x600007) AM_READ(input_port_2_word_r	)
+	AM_RANGE(0x700008, 0x70000b) AM_READ(MRA16_NOP				)	/* ? Only read once */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( multchmp_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0x200000, 0x2005ff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0x300000, 0x3007ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	// Sprites
-	AM_RANGE(0x300800, 0x300807) AM_WRITE(esd16_spriteram_w				)	// Sprites (Mirrored)
-	AM_RANGE(0x400000, 0x403fff) AM_WRITE(esd16_vram_0_w) AM_BASE(&esd16_vram_0	)	// Layers
-	AM_RANGE(0x420000, 0x423fff) AM_WRITE(esd16_vram_1_w) AM_BASE(&esd16_vram_1	)	// Scroll
-	AM_RANGE(0x500000, 0x500003) AM_WRITE(MWA16_RAM) AM_BASE(&esd16_scroll_0	)	//
-	AM_RANGE(0x500004, 0x500007) AM_WRITE(MWA16_RAM) AM_BASE(&esd16_scroll_1	)	//
-	AM_RANGE(0x500008, 0x50000b) AM_WRITE(MWA16_RAM						)	// ? 0
-	AM_RANGE(0x50000c, 0x50000f) AM_WRITE(MWA16_RAM						)	// ? 0
-	AM_RANGE(0x600000, 0x600001) AM_WRITE(MWA16_NOP						)	// IRQ Ack
-	AM_RANGE(0x600008, 0x600009) AM_WRITE(esd16_tilemap0_color_w		)	// Flip Screen + Tileamp0 palette banking
-	AM_RANGE(0x60000a, 0x60000b) AM_WRITE(MWA16_NOP						)	// ? 2
-	AM_RANGE(0x60000c, 0x60000d) AM_WRITE(esd16_sound_command_w			)	// To Sound CPU
+	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0x200000, 0x2005ff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0x300000, 0x3007ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	/* Sprites */
+	AM_RANGE(0x300800, 0x300807) AM_WRITE(esd16_spriteram_w				)	/* Sprites (Mirrored) */
+	AM_RANGE(0x400000, 0x403fff) AM_WRITE(esd16_vram_0_w) AM_BASE(&esd16_vram_0	)	/* Layers */
+	AM_RANGE(0x420000, 0x423fff) AM_WRITE(esd16_vram_1_w) AM_BASE(&esd16_vram_1	)	/* Scroll */
+	AM_RANGE(0x500000, 0x500003) AM_WRITE(MWA16_RAM) AM_BASE(&esd16_scroll_0	)
+	AM_RANGE(0x500004, 0x500007) AM_WRITE(MWA16_RAM) AM_BASE(&esd16_scroll_1	)
+	AM_RANGE(0x500008, 0x50000b) AM_WRITE(MWA16_RAM						)	/* ? 0 */
+	AM_RANGE(0x50000c, 0x50000f) AM_WRITE(MWA16_RAM						)	/* ? 0 */
+	AM_RANGE(0x600000, 0x600001) AM_WRITE(MWA16_NOP						)	/* IRQ Ack */
+	AM_RANGE(0x600008, 0x600009) AM_WRITE(esd16_tilemap0_color_w		)	/* Flip Screen + Tileamp0 palette banking */
+	AM_RANGE(0x60000a, 0x60000b) AM_WRITE(MWA16_NOP						)	/* ? 2 */
+	AM_RANGE(0x60000c, 0x60000d) AM_WRITE(esd16_sound_command_w			)	/* To Sound CPU */
 ADDRESS_MAP_END
 
 WRITE16_HANDLER(hedpanic_platform_w)
@@ -145,13 +129,13 @@ static WRITE16_HANDLER( esd_eeprom_w )
 {
 	if (ACCESSING_MSB)
 	{
-		// data line
+		/* data line */
 		EEPROM_write_bit((data & 0x0400) >> 6);
 
-		// clock line asserted.
+		/* clock line asserted. */
 		EEPROM_set_clock_line((data & 0x0200) ? ASSERT_LINE : CLEAR_LINE );
 
-		// reset line asserted: reset.
+		/* reset line asserted: reset. */
 		EEPROM_set_cs_line((data & 0x0100) ? CLEAR_LINE : ASSERT_LINE );
 	}
 
@@ -173,30 +157,30 @@ static NVRAM_HANDLER( mchampdx )
 }
 
 static ADDRESS_MAP_START( hedpanic_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM				)	// ROM
+	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM				)	/* ROM */
 	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x800000, 0x800fff) AM_READ(MRA16_RAM)
-	AM_RANGE(0xc00002, 0xc00003) AM_READ(input_port_0_word_r	)	// Inputs
-	AM_RANGE(0xc00004, 0xc00005) AM_READ(input_port_1_word_r	)	//
+	AM_RANGE(0xc00002, 0xc00003) AM_READ(input_port_0_word_r	)	/* Inputs */
+	AM_RANGE(0xc00004, 0xc00005) AM_READ(input_port_1_word_r	)
 	AM_RANGE(0xc00006, 0xc00007) AM_READ(esd_eeprom_r	)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( hedpanic_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM						)	// ROM
+	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM						)	/* ROM */
 	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x800000, 0x800fff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16)
-	AM_RANGE(0x900000, 0x9007ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	// Sprites
-	AM_RANGE(0x900800, 0x900807) AM_WRITE(esd16_spriteram_w				)	// Sprites (Mirrored)
-	AM_RANGE(0xa00000, 0xa03fff) AM_WRITE(esd16_vram_0_w) AM_BASE(&esd16_vram_0	)	// Layers
-	AM_RANGE(0xa20000, 0xa23fff) AM_WRITE(esd16_vram_1_w) AM_BASE(&esd16_vram_1	)	//
-	AM_RANGE(0xa24000, 0xa27fff) AM_WRITE(esd16_vram_1_w) AM_BASE(&esd16_vram_1	)	// mirror?
-	AM_RANGE(0xb00000, 0xb00003) AM_WRITE(MWA16_RAM) AM_BASE(&esd16_scroll_0	)	// Scroll
-	AM_RANGE(0xb00004, 0xb00007) AM_WRITE(MWA16_RAM) AM_BASE(&esd16_scroll_1	)	//
+	AM_RANGE(0x900000, 0x9007ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	/* Sprites */
+	AM_RANGE(0x900800, 0x900807) AM_WRITE(esd16_spriteram_w				)	/* Sprites (Mirrored) */
+	AM_RANGE(0xa00000, 0xa03fff) AM_WRITE(esd16_vram_0_w) AM_BASE(&esd16_vram_0	)	/* Layers */
+	AM_RANGE(0xa20000, 0xa23fff) AM_WRITE(esd16_vram_1_w) AM_BASE(&esd16_vram_1	)
+	AM_RANGE(0xa24000, 0xa27fff) AM_WRITE(esd16_vram_1_w) AM_BASE(&esd16_vram_1	)	/* mirror? */
+	AM_RANGE(0xb00000, 0xb00003) AM_WRITE(MWA16_RAM) AM_BASE(&esd16_scroll_0	)	/* Scroll */
+	AM_RANGE(0xb00004, 0xb00007) AM_WRITE(MWA16_RAM) AM_BASE(&esd16_scroll_1	)
 	AM_RANGE(0xb00008, 0xb00009) AM_WRITE(MWA16_RAM) AM_BASE(&headpanic_platform_x)
 	AM_RANGE(0xb0000a, 0xb0000b) AM_WRITE(MWA16_RAM) AM_BASE(&headpanic_platform_y)
-	AM_RANGE(0xb0000e, 0xb0000f) AM_WRITE(MWA16_RAM) AM_BASE(&head_layersize) // ??
+	AM_RANGE(0xb0000e, 0xb0000f) AM_WRITE(MWA16_RAM) AM_BASE(&head_layersize) /* ?? */
 	AM_RANGE(0xc00008, 0xc00009) AM_WRITE(esd16_tilemap0_color_w)
-	AM_RANGE(0xc0000c, 0xc0000d) AM_WRITE(esd16_sound_command_w			)	// To Sound CPU // ok
+	AM_RANGE(0xc0000c, 0xc0000d) AM_WRITE(esd16_sound_command_w			)	/* To Sound CPU // ok */
 	AM_RANGE(0xc0000e, 0xc0000f) AM_WRITE(esd_eeprom_w)
 	AM_RANGE(0xd00008, 0xd00009) AM_WRITE(hedpanic_platform_w)
 ADDRESS_MAP_END
@@ -204,78 +188,70 @@ ADDRESS_MAP_END
 /* Multi Champ Deluxe, like Head Panic but different addresses */
 
 static ADDRESS_MAP_START( mchampdx_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM				)	// ROM
+	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM				)	/* ROM */
 	AM_RANGE(0x200000, 0x20ffff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x400000, 0x400fff) AM_READ(MRA16_RAM)
-	AM_RANGE(0x500002, 0x500003) AM_READ(input_port_0_word_r	)	// Inputs
-	AM_RANGE(0x500004, 0x500005) AM_READ(input_port_1_word_r	)	//
+	AM_RANGE(0x500002, 0x500003) AM_READ(input_port_0_word_r	)	/* Inputs */
+	AM_RANGE(0x500004, 0x500005) AM_READ(input_port_1_word_r	)
 	AM_RANGE(0x500006, 0x500007) AM_READ(esd_eeprom_r	)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( mchampdx_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM						)	// ROM
+	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM						)	/* ROM */
 	AM_RANGE(0x200000, 0x20ffff) AM_WRITE(MWA16_RAM)
-	AM_RANGE(0x300000, 0x303fff) AM_WRITE(esd16_vram_0_w) AM_BASE(&esd16_vram_0	)	// Layers
-	AM_RANGE(0x320000, 0x323fff) AM_WRITE(esd16_vram_1_w) AM_BASE(&esd16_vram_1	)	//
-	AM_RANGE(0x324000, 0x327fff) AM_WRITE(esd16_vram_1_w) AM_BASE(&esd16_vram_1	)	// mirror?
+	AM_RANGE(0x300000, 0x303fff) AM_WRITE(esd16_vram_0_w) AM_BASE(&esd16_vram_0	)	/* Layers */
+	AM_RANGE(0x320000, 0x323fff) AM_WRITE(esd16_vram_1_w) AM_BASE(&esd16_vram_1	)
+	AM_RANGE(0x324000, 0x327fff) AM_WRITE(esd16_vram_1_w) AM_BASE(&esd16_vram_1	)	/* mirror? */
 	AM_RANGE(0x400000, 0x400fff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16)
 	AM_RANGE(0x500000, 0x500001) AM_WRITE(MWA16_NOP)
 	AM_RANGE(0x500008, 0x500009) AM_WRITE(esd16_tilemap0_color_w)
 	AM_RANGE(0x50000a, 0x50000b) AM_WRITE(MWA16_NOP)
-	AM_RANGE(0x50000c, 0x50000d) AM_WRITE(esd16_sound_command_w			)	// To Sound CPU // ok
+	AM_RANGE(0x50000c, 0x50000d) AM_WRITE(esd16_sound_command_w			)	/* To Sound CPU // ok */
 	AM_RANGE(0x50000e, 0x50000f) AM_WRITE(esd_eeprom_w)
-	AM_RANGE(0x600000, 0x6007ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	// Sprites
-	AM_RANGE(0x600800, 0x600807) AM_WRITE(esd16_spriteram_w				)	// Sprites (Mirrored)
-	AM_RANGE(0x700000, 0x700003) AM_WRITE(MWA16_RAM) AM_BASE(&esd16_scroll_0	)	// Scroll
-	AM_RANGE(0x700004, 0x700007) AM_WRITE(MWA16_RAM) AM_BASE(&esd16_scroll_1	)	//
+	AM_RANGE(0x600000, 0x6007ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	/* Sprites */
+	AM_RANGE(0x600800, 0x600807) AM_WRITE(esd16_spriteram_w				)	/* Sprites (Mirrored) */
+	AM_RANGE(0x700000, 0x700003) AM_WRITE(MWA16_RAM) AM_BASE(&esd16_scroll_0	)	/* Scroll */
+	AM_RANGE(0x700004, 0x700007) AM_WRITE(MWA16_RAM) AM_BASE(&esd16_scroll_1	)
 	AM_RANGE(0x700008, 0x700009) AM_WRITE(MWA16_RAM) AM_BASE(&headpanic_platform_x)
 	AM_RANGE(0x70000a, 0x70000b) AM_WRITE(MWA16_RAM) AM_BASE(&headpanic_platform_y)
 	AM_RANGE(0x70000c, 0x70000d) AM_WRITE(MWA16_NOP)
-	AM_RANGE(0x70000e, 0x70000f) AM_WRITE(MWA16_RAM) AM_BASE(&head_layersize) // ??	
+	AM_RANGE(0x70000e, 0x70000f) AM_WRITE(MWA16_RAM) AM_BASE(&head_layersize) /* ?? */
 	AM_RANGE(0xd00008, 0xd00009) AM_WRITE(hedpanic_platform_w)
 ADDRESS_MAP_END
 
 /* Tang Tang - like the others but again with different addresses */
 
 static ADDRESS_MAP_START( tangtang_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM				)	// ROM
+	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM				)	/* ROM */
 	AM_RANGE(0x100000, 0x100fff) AM_READ(MRA16_RAM)
-	AM_RANGE(0x500002, 0x500003) AM_READ(input_port_0_word_r	)	// Inputs
-	AM_RANGE(0x500004, 0x500005) AM_READ(input_port_1_word_r	)	//
+	AM_RANGE(0x500002, 0x500003) AM_READ(input_port_0_word_r	)	/* Inputs */
+	AM_RANGE(0x500004, 0x500005) AM_READ(input_port_1_word_r	)
 	AM_RANGE(0x500006, 0x500007) AM_READ(esd_eeprom_r	)
-	AM_RANGE(0x700000, 0x70ffff) AM_READ(MRA16_RAM) // main ram
+	AM_RANGE(0x700000, 0x70ffff) AM_READ(MRA16_RAM) /* main ram */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( tangtang_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM						)	// ROM
+	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM						)	/* ROM */
 	AM_RANGE(0x100000, 0x100fff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16)
-	AM_RANGE(0x200000, 0x2007ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	// Sprites
-	AM_RANGE(0x200800, 0x200807) AM_WRITE(esd16_spriteram_w				)	// Sprites (Mirrored)
-	AM_RANGE(0x300000, 0x303fff) AM_WRITE(esd16_vram_0_w) AM_BASE(&esd16_vram_0	)	// Layers
-	AM_RANGE(0x320000, 0x323fff) AM_WRITE(esd16_vram_1_w) AM_BASE(&esd16_vram_1	)	//
-	AM_RANGE(0x324000, 0x327fff) AM_WRITE(esd16_vram_1_w) AM_BASE(&esd16_vram_1	)	// mirror?
-	AM_RANGE(0x400000, 0x400003) AM_WRITE(MWA16_RAM) AM_BASE(&esd16_scroll_0	)	// Scroll
-	AM_RANGE(0x400004, 0x400007) AM_WRITE(MWA16_RAM) AM_BASE(&esd16_scroll_1	)	//
+	AM_RANGE(0x200000, 0x2007ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	/* Sprites */
+	AM_RANGE(0x200800, 0x200807) AM_WRITE(esd16_spriteram_w				)	/* Sprites (Mirrored) */
+	AM_RANGE(0x300000, 0x303fff) AM_WRITE(esd16_vram_0_w) AM_BASE(&esd16_vram_0	)	/* Layers */
+	AM_RANGE(0x320000, 0x323fff) AM_WRITE(esd16_vram_1_w) AM_BASE(&esd16_vram_1	)
+	AM_RANGE(0x324000, 0x327fff) AM_WRITE(esd16_vram_1_w) AM_BASE(&esd16_vram_1	)	/* mirror? */
+	AM_RANGE(0x400000, 0x400003) AM_WRITE(MWA16_RAM) AM_BASE(&esd16_scroll_0	)	/* Scroll */
+	AM_RANGE(0x400004, 0x400007) AM_WRITE(MWA16_RAM) AM_BASE(&esd16_scroll_1	)
 	AM_RANGE(0x400008, 0x400009) AM_WRITE(MWA16_RAM) AM_BASE(&headpanic_platform_x)
 	AM_RANGE(0x40000a, 0x40000b) AM_WRITE(MWA16_RAM) AM_BASE(&headpanic_platform_y)
 	AM_RANGE(0x40000c, 0x40000d) AM_WRITE(MWA16_NOP)
-	AM_RANGE(0x40000e, 0x40000f) AM_WRITE(MWA16_RAM) AM_BASE(&head_layersize) // ??
+	AM_RANGE(0x40000e, 0x40000f) AM_WRITE(MWA16_RAM) AM_BASE(&head_layersize) /* ?? */
 	AM_RANGE(0x500000, 0x500001) AM_WRITE(MWA16_NOP)
-	AM_RANGE(0x500008, 0x500009) AM_WRITE(esd16_tilemap0_color_w)   										// Flip Screen + Tileamp0 palette banking
+	AM_RANGE(0x500008, 0x500009) AM_WRITE(esd16_tilemap0_color_w)   										/* Flip Screen + Tileamp0 palette banking */
 	AM_RANGE(0x50000a, 0x50000b) AM_WRITE(MWA16_NOP)
-	AM_RANGE(0x50000c, 0x50000d) AM_WRITE(esd16_sound_command_w			)	// To Sound CPU // ok
+	AM_RANGE(0x50000c, 0x50000d) AM_WRITE(esd16_sound_command_w			)	/* To Sound CPU // ok */
 	AM_RANGE(0x50000e, 0x50000f) AM_WRITE(esd_eeprom_w)
 	AM_RANGE(0x600008, 0x600009) AM_WRITE(hedpanic_platform_w)
 	AM_RANGE(0x700000, 0x70ffff) AM_WRITE(MWA16_RAM)
 ADDRESS_MAP_END
-
-/***************************************************************************
-
-
-                            Memory Maps - Sound CPU
-
-
-***************************************************************************/
 
 static WRITE8_HANDLER( esd16_sound_rombank_w )
 {
@@ -286,15 +262,15 @@ static WRITE8_HANDLER( esd16_sound_rombank_w )
 }
 
 static ADDRESS_MAP_START( multchmp_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM		)	// ROM
-	AM_RANGE(0x8000, 0xbfff) AM_READ(MRA8_BANK1		)	// Banked ROM
-	AM_RANGE(0xf800, 0xffff) AM_READ(MRA8_RAM		)	// RAM
+	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM		)	/* ROM */
+	AM_RANGE(0x8000, 0xbfff) AM_READ(MRA8_BANK1		)	/* Banked ROM */
+	AM_RANGE(0xf800, 0xffff) AM_READ(MRA8_RAM		)	/* RAM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( multchmp_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM		)	// ROM
-	AM_RANGE(0x8000, 0xbfff) AM_WRITE(MWA8_ROM		)	// Banked ROM
-	AM_RANGE(0xf800, 0xffff) AM_WRITE(MWA8_RAM		)	// RAM
+	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM		)	/* ROM */
+	AM_RANGE(0x8000, 0xbfff) AM_WRITE(MWA8_ROM		)	/* Banked ROM */
+	AM_RANGE(0xf800, 0xffff) AM_WRITE(MWA8_RAM		)	/* RAM */
 ADDRESS_MAP_END
 
 READ8_HANDLER( esd16_sound_command_r )
@@ -306,32 +282,24 @@ READ8_HANDLER( esd16_sound_command_r )
 
 static ADDRESS_MAP_START( multchmp_sound_readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x02, 0x02) AM_READ(OKIM6295_status_0_r		)	// M6295
-	AM_RANGE(0x03, 0x03) AM_READ(esd16_sound_command_r		)	// From Main CPU
-	AM_RANGE(0x06, 0x06) AM_READ(MRA8_NOP					)	// ? At the start
+	AM_RANGE(0x02, 0x02) AM_READ(OKIM6295_status_0_r		)	/* M6295 */
+	AM_RANGE(0x03, 0x03) AM_READ(esd16_sound_command_r		)	/* From Main CPU */
+	AM_RANGE(0x06, 0x06) AM_READ(MRA8_NOP					)	/* ? At the start */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( multchmp_sound_writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x00, 0x00) AM_WRITE(YM3812_control_port_0_w	)	// YM3812
+	AM_RANGE(0x00, 0x00) AM_WRITE(YM3812_control_port_0_w	)	/* YM3812 */
 	AM_RANGE(0x01, 0x01) AM_WRITE(YM3812_write_port_0_w		)
-	AM_RANGE(0x02, 0x02) AM_WRITE(OKIM6295_data_0_w			)	// M6295
-	AM_RANGE(0x04, 0x04) AM_WRITE(MWA8_NOP					)	// ? $00, $30
-	AM_RANGE(0x05, 0x05) AM_WRITE(esd16_sound_rombank_w 	)	// ROM Bank
-	AM_RANGE(0x06, 0x06) AM_WRITE(MWA8_NOP					)	// ? 1 (End of NMI routine)
+	AM_RANGE(0x02, 0x02) AM_WRITE(OKIM6295_data_0_w			)	/* M6295 */
+	AM_RANGE(0x04, 0x04) AM_WRITE(MWA8_NOP					)	/* ? $00, $30 */
+	AM_RANGE(0x05, 0x05) AM_WRITE(esd16_sound_rombank_w 	)	/* ROM Bank */
+	AM_RANGE(0x06, 0x06) AM_WRITE(MWA8_NOP					)	/* ? 1 (End of NMI routine) */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-
-
-                                Input Ports
-
-
-***************************************************************************/
-
 INPUT_PORTS_START( multchmp )
-	PORT_START_TAG("IN0")	// $600002.w
+	PORT_START_TAG("IN0")	/* $600002.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
@@ -347,10 +315,10 @@ INPUT_PORTS_START( multchmp )
 	PORT_BIT(  0x0800, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(2)
 	PORT_BIT(  0x1000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
 	PORT_BIT(  0x2000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
-	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )	// Resets the test mode
+	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* Resets the test mode */
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN1")	// $600005.b
+	PORT_START_TAG("IN1")	/* $600005.b */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_COIN1   )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_COIN2   )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_START1  )
@@ -361,11 +329,11 @@ INPUT_PORTS_START( multchmp )
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN2")	// $600006.w
+	PORT_START_TAG("IN2")	/* $600006.w */
 	PORT_SERVICE( 0x0001, IP_ACTIVE_LOW )
-	PORT_DIPNAME( 0x0002, 0x0002, "Coinage Type" )	// Not Supported
+	PORT_DIPNAME( 0x0002, 0x0002, "Coinage Type" )	/* Not Supported */
 	PORT_DIPSETTING(      0x0002, "1" )
-//  PORT_DIPSETTING(      0x0000, "2" )
+/* PORT_DIPSETTING(      0x0000, "2" ) */
 	PORT_DIPNAME( 0x0004, 0x0000, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(      0x0004, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -383,7 +351,7 @@ INPUT_PORTS_START( multchmp )
 	PORT_DIPSETTING(      0x0000, DEF_STR( 2C_3C ) )
 	PORT_DIPSETTING(      0x0080, DEF_STR( 1C_2C ) )
 
-//  PORT_DIPNAME( 0x0300, 0x0300, DEF_STR( Difficulty" ) )  CRASH CPP??
+/* PORT_DIPNAME( 0x0300, 0x0300, DEF_STR( Difficulty" ) )  CRASH CPP?? */
 	PORT_DIPNAME( 0x0300, 0x0300, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(      0x0200, DEF_STR( Easy ) )
 	PORT_DIPSETTING(      0x0300, DEF_STR( Normal ) )
@@ -400,16 +368,16 @@ INPUT_PORTS_START( multchmp )
 	PORT_DIPNAME( 0x2000, 0x2000, DEF_STR( Free_Play ) )
 	PORT_DIPSETTING(      0x2000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x4000, 0x4000, "Unknown 2-6" )	// unused
+	PORT_DIPNAME( 0x4000, 0x4000, "Unknown 2-6" )	/* unused */
 	PORT_DIPSETTING(      0x4000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x8000, 0x8000, "Unknown 2-7" )	// unused
+	PORT_DIPNAME( 0x8000, 0x8000, "Unknown 2-7" )	/* unused */
 	PORT_DIPSETTING(      0x8000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 INPUT_PORTS_END
 
 INPUT_PORTS_START( hedpanic )
-	PORT_START_TAG("IN0")	// $600002.w
+	PORT_START_TAG("IN0")	/* $600002.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
@@ -428,7 +396,7 @@ INPUT_PORTS_START( hedpanic )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN1")	// $600005.b
+	PORT_START_TAG("IN1")	/* $600005.b */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_COIN1   )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_COIN2   )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_START1  )
@@ -440,7 +408,7 @@ INPUT_PORTS_START( hedpanic )
 INPUT_PORTS_END
 
 INPUT_PORTS_START( swatpolc )
-	PORT_START_TAG("IN0")	// $600002.w
+	PORT_START_TAG("IN0")	/* $600002.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
@@ -459,7 +427,7 @@ INPUT_PORTS_START( swatpolc )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN1")	// $600005.b
+	PORT_START_TAG("IN1")	/* $600005.b */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_COIN1   )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_COIN2   )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_START1  )
@@ -469,14 +437,6 @@ INPUT_PORTS_START( swatpolc )
 	PORT_SERVICE_NO_TOGGLE( 0x0040, IP_ACTIVE_LOW)
 	PORT_BIT(  0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
-
-/***************************************************************************
-
-
-                            Graphics Layouts
-
-
-***************************************************************************/
 
 /* 16x16x5, made of four 8x8 tiles */
 static const gfx_layout layout_16x16x5 =
@@ -505,9 +465,9 @@ static const gfx_layout layout_8x8x8 =
 
 static const gfx_decode esd16_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &layout_16x16x5, 0x200, 8 }, // [0] Sprites
-	{ REGION_GFX2, 0, &layout_8x8x8,   0x000, 2 }, // [1] Layers
-	{ REGION_GFX1, 0, &layout_16x16x5, 0x200, 8 }, // [0] Sprites
+	{ REGION_GFX1, 0, &layout_16x16x5, 0x200, 8 }, /* [0] Sprites */
+	{ REGION_GFX2, 0, &layout_8x8x8,   0x000, 2 }, /* [1] Layers */
+	{ REGION_GFX1, 0, &layout_16x16x5, 0x200, 8 }, /* [0] Sprites */
 	{ -1 }
 };
 
@@ -551,27 +511,19 @@ static const gfx_layout hedpanic_sprite_16x16x5 =
 
 static const gfx_decode hedpanic_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &hedpanic_sprite_16x16x5, 0x200, 8 }, // [0] Sprites
-	{ REGION_GFX2, 0, &hedpanic_layout_8x8x8,   0x000, 4 }, // [1] Layers
-	{ REGION_GFX2, 0, &hedpanic_layout_16x16x8, 0x000, 4 }, // [2] Layers
+	{ REGION_GFX1, 0, &hedpanic_sprite_16x16x5, 0x200, 8 }, /* [0] Sprites */
+	{ REGION_GFX2, 0, &hedpanic_layout_8x8x8,   0x000, 4 }, /* [1] Layers */
+	{ REGION_GFX2, 0, &hedpanic_layout_16x16x8, 0x000, 4 }, /* [2] Layers */
 	{ -1 }
 };
 
 static const gfx_decode tangtang_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &layout_16x16x5, 0x200, 8 }, // [0] Sprites
-	{ REGION_GFX2, 0, &hedpanic_layout_8x8x8,   0x000, 4 }, // [1] Layers
-	{ REGION_GFX2, 0, &hedpanic_layout_16x16x8, 0x000, 4 }, // [2] Layers
+	{ REGION_GFX1, 0, &layout_16x16x5, 0x200, 8 }, /* [0] Sprites */
+	{ REGION_GFX2, 0, &hedpanic_layout_8x8x8,   0x000, 4 }, /* [1] Layers */
+	{ REGION_GFX2, 0, &hedpanic_layout_16x16x8, 0x000, 4 }, /* [2] Layers */
 	{ -1 }
 };
-
-/***************************************************************************
-
-
-                                Machine Drivers
-
-
-***************************************************************************/
 
 static MACHINE_DRIVER_START( multchmp )
 
@@ -658,51 +610,41 @@ static MACHINE_DRIVER_START( swatpolc )
 	MDRV_GFXDECODE(tangtang_gfxdecodeinfo)
 MACHINE_DRIVER_END
 
-/***************************************************************************
-
-
-                                ROMs Loading
-
-
-***************************************************************************/
-
-/***************************************************************************
-
-                                Multi Champ
-
-(C) ESD 1998
-PCB No. ESD 11-09-98    (Probably the manufacture date)
-CPU: MC68HC000FN16 (68000, 68 pin square socketed)
-SND: Z80, U6612 (YM3812), AD-65 (OKI 6295), U6614 (YM3014)
-OSC: 16.000MHz, 14.000MHz
-RAM: 4 x 62256, 9 x 6116
-DIPS: 2 x 8 position
-Dip info is in Japanese! I will scan and make it available on my site for translation.
-
-Other Chips: 2 x ACTEL A40MX04 (84 pin square socketed)
-8 PAL's (not dumped)
-
-ROMS:
-
-MULTCHMP.U02  \   Main Program     MX27C2000
-MULTCHMP.U03  /                    MX27C2000
-MULTCHMP.U06   -- Sound Program    27C010
-MULTCHMP.U10   -- ADPCM Samples ?  27C010
-MULTCHMP.U27 -\                    27C4001
-MULTCHMP.U28   \                   27C4001
-MULTCHMP.U29    |                  27C4001
-MULTCHMP.U30    |                  27C4001
-MULTCHMP.U31    |                  27C4001
-MULTCHMP.U32    |                  27C4001
-MULTCHMP.U33    +- GFX             27C4001
-MULTCHMP.U34    |                  27C4001
-MULTCHMP.U35    |                  MX27C2000
-MULTCHMP.U36    |                  MX27C2000
-MULTCHMP.U37    |                  MX27C2000
-MULTCHMP.U38   /                   MX27C2000
-MULTCHMP.U39 -/                    MX27C2000
-
-***************************************************************************/
+/*
+ *                                 Multi Champ
+ *
+ * (C) ESD 1998
+ * PCB No. ESD 11-09-98    (Probably the manufacture date)
+ * CPU: MC68HC000FN16 (68000, 68 pin square socketed)
+ * SND: Z80, U6612 (YM3812), AD-65 (OKI 6295), U6614 (YM3014)
+ * OSC: 16.000MHz, 14.000MHz
+ * RAM: 4 x 62256, 9 x 6116
+ * DIPS: 2 x 8 position
+ * Dip info is in Japanese! I will scan and make it available on my site for translation.
+ *
+ * Other Chips: 2 x ACTEL A40MX04 (84 pin square socketed)
+ * 8 PAL's (not dumped)
+ *
+ * ROMS:
+ *
+ * MULTCHMP.U02  \   Main Program     MX27C2000
+ * MULTCHMP.U03  /                    MX27C2000
+ * MULTCHMP.U06   -- Sound Program    27C010
+ * MULTCHMP.U10   -- ADPCM Samples ?  27C010
+ * MULTCHMP.U27 -\                    27C4001
+ * MULTCHMP.U28   \                   27C4001
+ * MULTCHMP.U29    |                  27C4001
+ * MULTCHMP.U30    |                  27C4001
+ * MULTCHMP.U31    |                  27C4001
+ * MULTCHMP.U32    |                  27C4001
+ * MULTCHMP.U33    +- GFX             27C4001
+ * MULTCHMP.U34    |                  27C4001
+ * MULTCHMP.U35    |                  MX27C2000
+ * MULTCHMP.U36    |                  MX27C2000
+ * MULTCHMP.U37    |                  MX27C2000
+ * MULTCHMP.U38   /                   MX27C2000
+ * MULTCHMP.U39 -/                    MX27C2000
+ */
 
 ROM_START( multchmp )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -765,52 +707,48 @@ ROM_START( multchmk )
 ROM_END
 
 /*
-
-Multi Champ Deluxe
-------------------
-
-PCB Layout
-----------
-
-ESD 08-26-1999
-|-----------------------------------------|
-|  3014  3812 6116   6295   ESD4.SU10   * |
-|VOL      ESD3.SU06  Z80          ROM.JU01|
-|             PAL                       * |
-|                            6116         |
-|       6116            PAL  6116 ROM.JU02|
-|       6116           |-------|        * |
-|J                PAL  | ESD   |        * |
-|A                PAL  |CRTC99 |ESD5.JU07 |
-|M     PAL             |       |        * |
-|M     PAL             |-------|          |
-|A    68000    ESD1.CU03                  |
-|              ESD2.CU02  |-------|       |
-|                         |ACTEL  | 6116  |
-|   93C46                 |A40MX04| 6116  |
-|              MCM6206    |       | 6116  |
-|              MCM6206    |-------| 6116  |
-| 16MHz   PAL  MCM6206                    |
-| 14MHz   PAL  MCM6206  ROM.FU35 ROM.FU34 |
-|-----------------------------------------|
-
-Notes:
-      68000 clock 16.000MHz
-      Z80 clock 4.000MHz
-      M6295 clock 1.000MHz. Sample rate 1000000/132
-      YM3812 clock 4.000MHz
-      HSync   - 15.625kHz
-      VSync   - 60Hz
-      MCM6206 - 32k x8 SRAM (SOJ28)
-      6116    - 2k x8 SRAM (SOP28)
-      A40MX04 - Actel A40MX04-F FPGA (PLCC84)
-      CRTC99  - ESD CRTC99 Graphics Controller (QFP240)
-
-      * : Board has positions for 6x standard 32 pin EPROMs but only position ESD5 is populated
-          with an EPROM. In between the unpopulated positions are 2x smt pads. These are populated
-          with 2x 16M SOP44 smt Mask ROMs.
-
-*/
+ * Multi Champ Deluxe
+ *
+ * PCB Layout
+ *
+ * ESD 08-26-1999
+ * |-----------------------------------------|
+ * |  3014  3812 6116   6295   ESD4.SU10   * |
+ * |VOL      ESD3.SU06  Z80          ROM.JU01|
+ * |             PAL                       * |
+ * |                            6116         |
+ * |       6116            PAL  6116 ROM.JU02|
+ * |       6116           |-------|        * |
+ * |J                PAL  | ESD   |        * |
+ * |A                PAL  |CRTC99 |ESD5.JU07 |
+ * |M     PAL             |       |        * |
+ * |M     PAL             |-------|          |
+ * |A    68000    ESD1.CU03                  |
+ * |              ESD2.CU02  |-------|       |
+ * |                         |ACTEL  | 6116  |
+ * |   93C46                 |A40MX04| 6116  |
+ * |              MCM6206    |       | 6116  |
+ * |              MCM6206    |-------| 6116  |
+ * | 16MHz   PAL  MCM6206                    |
+ * | 14MHz   PAL  MCM6206  ROM.FU35 ROM.FU34 |
+ * |-----------------------------------------|
+ *
+ * Notes:
+ *       68000 clock 16.000MHz
+ *       Z80 clock 4.000MHz
+ *       M6295 clock 1.000MHz. Sample rate 1000000/132
+ *       YM3812 clock 4.000MHz
+ *       HSync   - 15.625kHz
+ *       VSync   - 60Hz
+ *       MCM6206 - 32k x8 SRAM (SOJ28)
+ *       6116    - 2k x8 SRAM (SOP28)
+ *       A40MX04 - Actel A40MX04-F FPGA (PLCC84)
+ *       CRTC99  - ESD CRTC99 Graphics Controller (QFP240)
+ *
+ *       * : Board has positions for 6x standard 32 pin EPROMs but only position ESD5 is populated
+ *           with an EPROM. In between the unpopulated positions are 2x smt pads. These are populated
+ *           with 2x 16M SOP44 smt Mask ROMs.
+ */
 
 
 ROM_START( mchampdx )
@@ -865,40 +803,36 @@ ROM_START( mchampda )
 	ROM_LOAD( "esd4.su10", 0x00000, 0x40000, CRC(2fbe94ab) SHA1(1bc4a33ec93a80fb598722d2b50bdf3ccaaa984a) )
 ROM_END
 
-/***************************************************************************
-
-PCB Layout (Head Panic)
-----------
-
-ESD 08-26-1999
-
-  3014  3812 6116 6295   ESD4
-           ESD3  Z80                   *
-       6116                 6116  ESD6 *
-       6116                 6116  ESD7 *
-                 ESD_CRTC99            *
-                 (LARGE QFP)      ESD5 *
-         ESD1                          *
-         ESD2
-     68000                        6116
-                MCM6206   ACTEL   6116
-   93C46        MCM6206   A40MX04 6116
- 16MHz          MCM6206           6116
- 14MHz          MCM6206  ESD8 %  ESD9
-
-
-Notes:
-      HSync: 15.625kHz
-      VSync: 60Hz
-      MCM6206 is 32kx8 SRAM
-      6116 is 8kx8 SRAM
-      * : Board has positions for 6x standard 32 pin EPROMs but only position ESD5 is populated
-          with an EPROM. In between the unpopulated positions are 2x smt pads. These are populated
-          with 2x 16M SOP44 smt Mask ROMs.
-      % : ROMs ESD8 and ESD9 are also 16M SOP44 smt Mask ROMs, though these are dedicated smt
-          locations (i.e. no option for EPROMs at this location)
-
-***************************************************************************/
+/*
+ * PCB Layout (Head Panic)
+ *
+ * ESD 08-26-1999
+ *
+ *   3014  3812 6116 6295   ESD4
+ *            ESD3  Z80                   *
+ *        6116                 6116  ESD6 *
+ *        6116                 6116  ESD7 *
+ *                  ESD_CRTC99            *
+ *                  (LARGE QFP)      ESD5 *
+ *          ESD1                          *
+ *          ESD2
+ *      68000                        6116
+ *                 MCM6206   ACTEL   6116
+ *    93C46        MCM6206   A40MX04 6116
+ *  16MHz          MCM6206           6116
+ *  14MHz          MCM6206  ESD8 %  ESD9
+ *
+ * Notes:
+ *       HSync: 15.625kHz
+ *       VSync: 60Hz
+ *       MCM6206 is 32kx8 SRAM
+ *       6116 is 8kx8 SRAM
+ *       * : Board has positions for 6x standard 32 pin EPROMs but only position ESD5 is populated
+ *           with an EPROM. In between the unpopulated positions are 2x smt pads. These are populated
+ *           with 2x 16M SOP44 smt Mask ROMs.
+ *       % : ROMs ESD8 and ESD9 are also 16M SOP44 smt Mask ROMs, though these are dedicated smt
+ *           locations (i.e. no option for EPROMs at this location)
+ */
 
 ROM_START( hedpanic )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -906,7 +840,7 @@ ROM_START( hedpanic )
 	ROM_LOAD16_BYTE( "esd1", 0x000001, 0x040000, CRC(d8574925) SHA1(bd4990778b90a49aa6b10f8cf6709ce2424f546a) )
 
 	ROM_REGION( 0x44000, REGION_CPU2, 0 )		/* Z80 Code */
-	ROM_LOAD( "esd3", 0x00000, 0x0c000, CRC(a88d4424) SHA1(eefb5ac79632931a36f360713c482cd079891f91)  ) // 0x040000 of data repeated 2x
+	ROM_LOAD( "esd3", 0x00000, 0x0c000, CRC(a88d4424) SHA1(eefb5ac79632931a36f360713c482cd079891f91)  ) /* 0x040000 of data repeated 2x */
 	ROM_CONTINUE(     0x10000, 0x34000)
 
 	ROM_REGION( 0x600000, REGION_GFX1, ROMREGION_DISPOSE )	/* Sprites, 16x16x5 */
@@ -921,57 +855,54 @@ ROM_START( hedpanic )
 	ROM_LOAD16_BYTE( "esd9", 0x000001, 0x200000, CRC(76b46cd2) SHA1(679cbf50ae5935e8848868081ecef4ec66424f6c) )
 
 	ROM_REGION( 0x40000, REGION_SOUND1, 0 )	/* Samples */
-	ROM_LOAD( "esd4", 0x000000, 0x020000, CRC(3c11c590) SHA1(cb33845c3dc0501fff8055c2d66f412881089df1)  ) // 0x020000 of data repeated 4x
+	ROM_LOAD( "esd4", 0x000000, 0x020000, CRC(3c11c590) SHA1(cb33845c3dc0501fff8055c2d66f412881089df1)  ) /* 0x020000 of data repeated 4x */
 ROM_END
 
 /*
-
-Deluxe 5 (c) 2001 ESD
-PCB Layout
-----------
-
-ESD made in Korea
-|-----------------------------------------|
-|     3014 3812 6116  6295   ESD4.SU10    |
-|VOL      ESD3.SU06  Z80              JU03|
-|             PAL                         |
-|                           6116      JU04|
-|       6116           PAL  6116          |
-|       6116     PAL  |-------|       JU05|
-|J               PAL  | ESD   |           |
-|A                    |CRTC99 |       JU06|
-|M     PAL            | 0016  |           |
-|M     PAL            |-------|       JU07|
-|A    68000   ESD1.CU03                   |
-|             ESD2.CU02   |-------|       |
-|                         |ACTEL  |       |
-|                         |A40MX04|   6116|
-|              MCM6206    |  0008 |   6116|
-|              MCM6206    |-------|       |
-|SW1 16MHz PAL MCM6206                6116|
-|SW2 14MHz PAL MCM6206   FU35   FU34  6116|
-|-----------------------------------------|
-
-Notes:
-      68000 (MC68HC000FN16)
-      Z80 (Z84C00006FEC-Z80CPU)
-      OKI6295 label AD65 (sound)
-      YM3014 label U6614 (sound)
-      YM3812 label U6612 (sound)
-      MCM6206 - 32k x8 SRAM (SOJ28)
-      6116    - 2k x8 SRAM (SOP28)
-      A40MX04 - Actel A40MX04-F FPGA (PLCC84)
-      CRTC99  - ESD CRTC99 Graphics Controller (QFP240)
-      JU03-8  - AM27C020
-      FU34,FU35  -  MX29F1610MC
-
-1x connector JAMMA
-1x trimmer (volume)
-2x pushbutton
-
-      * : Board has positions for 6x standard 32 pin EPROMs but only 5 positions are populated with an EPROM.
-
-*/
+ * Deluxe 5 (c) 2001 ESD
+ * PCB Layout
+ *
+ * ESD made in Korea
+ * |-----------------------------------------|
+ * |     3014 3812 6116  6295   ESD4.SU10    |
+ * |VOL      ESD3.SU06  Z80              JU03|
+ * |             PAL                         |
+ * |                           6116      JU04|
+ * |       6116           PAL  6116          |
+ * |       6116     PAL  |-------|       JU05|
+ * |J               PAL  | ESD   |           |
+ * |A                    |CRTC99 |       JU06|
+ * |M     PAL            | 0016  |           |
+ * |M     PAL            |-------|       JU07|
+ * |A    68000   ESD1.CU03                   |
+ * |             ESD2.CU02   |-------|       |
+ * |                         |ACTEL  |       |
+ * |                         |A40MX04|   6116|
+ * |              MCM6206    |  0008 |   6116|
+ * |              MCM6206    |-------|       |
+ * |SW1 16MHz PAL MCM6206                6116|
+ * |SW2 14MHz PAL MCM6206   FU35   FU34  6116|
+ * |-----------------------------------------|
+ *
+ * Notes:
+ *       68000 (MC68HC000FN16)
+ *       Z80 (Z84C00006FEC-Z80CPU)
+ *       OKI6295 label AD65 (sound)
+ *       YM3014 label U6614 (sound)
+ *       YM3812 label U6612 (sound)
+ *       MCM6206 - 32k x8 SRAM (SOJ28)
+ *       6116    - 2k x8 SRAM (SOP28)
+ *       A40MX04 - Actel A40MX04-F FPGA (PLCC84)
+ *       CRTC99  - ESD CRTC99 Graphics Controller (QFP240)
+ *       JU03-8  - AM27C020
+ *       FU34,FU35  -  MX29F1610MC
+ *
+ * 1x connector JAMMA
+ * 1x trimmer (volume)
+ * 2x pushbutton
+ *
+ *       * : Board has positions for 6x standard 32 pin EPROMs but only 5 positions are populated with an EPROM.
+ */
 
 ROM_START( deluxe5 ) /* Deluxe 5 */
 	ROM_REGION( 0x080000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -997,58 +928,56 @@ ROM_START( deluxe5 ) /* Deluxe 5 */
 	ROM_LOAD( "esd4.su10", 0x00000, 0x20000, CRC(23f2b7d9) SHA1(328c951d14674760df68486841c933bad0d59fe3) ) /* AT27C010 mask rom */
 ROM_END
 
-/* Tang Tang
-
-Tang Tang (ESD)
-------------------------
-
-PCB Layout
-----------
-
-ESD made in Korea
-|-----------------------------------------|
-| U6614 U6612 6116   AD65   ESD4.SU10     |
-|VOL      ESD3.SU06  Z80          ROM.JU04|
-|             PAL                         |
-|                            6116 ROM.JU05|
-|       6116            PAL  6116         |
-|       6116           |-------|  ROM.JU06|
-|J                PAL  | ESD   |          |
-|A                PAL  |CRTC99 |  ROM.JU07|
-|M     PAL             | 0016  |          |
-|M     PAL             |-------|  ROM.JU08|
-|A    68000    ESD1.CU03                  |
-|              ESD2.CU02  |-------|       |
-|                         |ACTEL  | 6116  |
-|                         |A40MX04| 6116  |
-|              MCM6206    |  0008 | 6116  |
-|              MCM6206    |-------| 6116  |
-| 16MHz   PAL  MCM6206                    |
-| 14MHz   PAL  MCM6206  ROM.FU35 ROM.FU34 |
-|-----------------------------------------|
-
-Notes:
-      68000 (MC68HC000FN16-2E60R-QQJU9508)
-      Z80 (Z84C00006FEC-Z80CPU-9618Z3)
-      OKI6295 label AD65 (sound)
-      YM3014 label U6614 (sound)
-      YM3812 label U6612 (sound)
-      MCM6206 - 32k x8 SRAM (SOJ28)
-      6116    - 2k x8 SRAM (SOP28)
-      A40MX04 - Actel A40MX04-F FPGA (PLCC84)
-      CRTC99  - ESD CRTC99 Graphics Controller (QFP240)
-      ESD1-2  - 27C2001
-      ESD3-4  - 27C2000
-      JU04-8  - MX27C2000PC
-      FU34,FU35  -  MX29F1610MC
-1x connector JAMMA
-1x trimmer (volume)
-2x pushbutton
-
-      * : Board has positions for 6x standard 32 pin EPROMs but only 5 positions are populated
-          with an EPROM.
-
-*/
+/*
+ * Tang Tang
+ *
+ * Tang Tang (ESD)
+ *
+ * PCB Layout
+ *
+ * ESD made in Korea
+ * |-----------------------------------------|
+ * | U6614 U6612 6116   AD65   ESD4.SU10     |
+ * |VOL      ESD3.SU06  Z80          ROM.JU04|
+ * |             PAL                         |
+ * |                            6116 ROM.JU05|
+ * |       6116            PAL  6116         |
+ * |       6116           |-------|  ROM.JU06|
+ * |J                PAL  | ESD   |          |
+ * |A                PAL  |CRTC99 |  ROM.JU07|
+ * |M     PAL             | 0016  |          |
+ * |M     PAL             |-------|  ROM.JU08|
+ * |A    68000    ESD1.CU03                  |
+ * |              ESD2.CU02  |-------|       |
+ * |                         |ACTEL  | 6116  |
+ * |                         |A40MX04| 6116  |
+ * |              MCM6206    |  0008 | 6116  |
+ * |              MCM6206    |-------| 6116  |
+ * | 16MHz   PAL  MCM6206                    |
+ * | 14MHz   PAL  MCM6206  ROM.FU35 ROM.FU34 |
+ * |-----------------------------------------|
+ *
+ * Notes:
+ *       68000 (MC68HC000FN16-2E60R-QQJU9508)
+ *       Z80 (Z84C00006FEC-Z80CPU-9618Z3)
+ *       OKI6295 label AD65 (sound)
+ *       YM3014 label U6614 (sound)
+ *       YM3812 label U6612 (sound)
+ *       MCM6206 - 32k x8 SRAM (SOJ28)
+ *       6116    - 2k x8 SRAM (SOP28)
+ *       A40MX04 - Actel A40MX04-F FPGA (PLCC84)
+ *       CRTC99  - ESD CRTC99 Graphics Controller (QFP240)
+ *       ESD1-2  - 27C2001
+ *       ESD3-4  - 27C2000
+ *       JU04-8  - MX27C2000PC
+ *       FU34,FU35  -  MX29F1610MC
+ * 1x connector JAMMA
+ * 1x trimmer (volume)
+ * 2x pushbutton
+ *
+ *       * : Board has positions for 6x standard 32 pin EPROMs but only 5 positions are populated
+ *           with an EPROM.
+ */
 
 ROM_START( tangtang )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -1076,54 +1005,51 @@ ROM_END
 
 
 /*
-
-SWAT Police (c) 2001 ESD
-PCB Layout
-----------
-
-ESD made in Korea
-|-----------------------------------------|
-|     3014 3812 6116  6295   AT27C020     |
-|VOL      ESD3.SU06  Z80         ESD1.JU03|
-|             PAL                         |
-|                           6116 ESD2.JU04|
-|       6116           PAL  6116          |
-|       6116     PAL  |-------|  ESD3.JU05|
-|J               PAL  | ESD   |           |
-|A                    |CRTC99 |  ESD4.JU06|
-|M     PAL            | 0016  |           |
-|M     PAL            |-------|  ESD5.JU07|
-|A    68000   ESD.CU03                    |
-|             ESD.CU02    |-------|       |
-|                         |ACTEL  |       |
-|                         |A40MX04|   6116|
-|              MCM6206    |  0008 |   6116|
-|              MCM6206    |-------|       |
-| 16MHz   PAL  MCM6206                6116|
-| 14MHz   PAL  MCM6206   FU35   FU34  6116|
-|-----------------------------------------|
-
-Notes:
-      68000 (MC68HC000FN16)
-      Z80 (Z84C00006FEC-Z80CPU)
-      OKI6295 label AD65 (sound)
-      YM3014 label U6614 (sound)
-      YM3812 label U6612 (sound)
-      MCM6206 - 32k x8 SRAM (SOJ28)
-      6116    - 2k x8 SRAM (SOP28)
-      A40MX04 - Actel A40MX04-F FPGA (PLCC84)
-      CRTC99  - ESD CRTC99 Graphics Controller (QFP240)
-      JU03-8  - 27C040
-      FU34,FU35  -  MX29F1610MC
-
-1x connector JAMMA
-1x trimmer (volume)
-2x pushbutton
-
-      * : Board has positions for 6x standard 32 pin EPROMs but only 5 positions are populated
-          with an EPROM.
-
-*/
+ * SWAT Police (c) 2001 ESD
+ * PCB Layout
+ *
+ * ESD made in Korea
+ * |-----------------------------------------|
+ * |     3014 3812 6116  6295   AT27C020     |
+ * |VOL      ESD3.SU06  Z80         ESD1.JU03|
+ * |             PAL                         |
+ * |                           6116 ESD2.JU04|
+ * |       6116           PAL  6116          |
+ * |       6116     PAL  |-------|  ESD3.JU05|
+ * |J               PAL  | ESD   |           |
+ * |A                    |CRTC99 |  ESD4.JU06|
+ * |M     PAL            | 0016  |           |
+ * |M     PAL            |-------|  ESD5.JU07|
+ * |A    68000   ESD.CU03                    |
+ * |             ESD.CU02    |-------|       |
+ * |                         |ACTEL  |       |
+ * |                         |A40MX04|   6116|
+ * |              MCM6206    |  0008 |   6116|
+ * |              MCM6206    |-------|       |
+ * | 16MHz   PAL  MCM6206                6116|
+ * | 14MHz   PAL  MCM6206   FU35   FU34  6116|
+ * |-----------------------------------------|
+ *
+ * Notes:
+ *       68000 (MC68HC000FN16)
+ *       Z80 (Z84C00006FEC-Z80CPU)
+ *       OKI6295 label AD65 (sound)
+ *       YM3014 label U6614 (sound)
+ *       YM3812 label U6612 (sound)
+ *       MCM6206 - 32k x8 SRAM (SOJ28)
+ *       6116    - 2k x8 SRAM (SOP28)
+ *       A40MX04 - Actel A40MX04-F FPGA (PLCC84)
+ *       CRTC99  - ESD CRTC99 Graphics Controller (QFP240)
+ *       JU03-8  - 27C040
+ *       FU34,FU35  -  MX29F1610MC
+ *
+ * 1x connector JAMMA
+ * 1x trimmer (volume)
+ * 2x pushbutton
+ *
+ *       * : Board has positions for 6x standard 32 pin EPROMs but only 5 positions are populated
+ *           with an EPROM.
+ */
 ROM_START( swatpolc ) /* SWAT Police */
 	ROM_REGION( 0x080000, REGION_CPU1, 0 )		/* 68000 Code */
 	ROM_LOAD16_BYTE( "esd.cu02", 0x000000, 0x040000,  CRC(29e0c126) SHA1(7c0356eed4ffdc056b7ec5c1ac07f1c9cc6aeffa) ) /* ESD labels but not numbered */
@@ -1148,14 +1074,6 @@ ROM_START( swatpolc ) /* SWAT Police */
 	ROM_LOAD( "at27c020.su10", 0x00000, 0x40000, CRC(c43efec2) SHA1(4ef328d8703b81328de09ecc4328763aba06e883) ) /* AT27C020 mask rom with no label */
 ROM_END
 
-/***************************************************************************
-
-
-                                Game Drivers
-
-
-***************************************************************************/
-
 /* ESD 11-09-98 */
 GAME( 1999, multchmp, 0,        multchmp, multchmp, 0, ROT0, "ESD",  "Multi Champ (World, ver. 2.5)", 0 )
 GAME( 1998, multchmk, multchmp, multchmp, multchmp, 0, ROT0, "ESD",  "Multi Champ (Korea)", 0 )
@@ -1163,9 +1081,9 @@ GAME( 1998, multchmk, multchmp, multchmp, multchmp, 0, ROT0, "ESD",  "Multi Cham
 /* ESD 08-26-1999 */
 GAME( 2000, mchampdx, 0,        mchampdx, hedpanic, 0, ROT0, "ESD",  "Multi Champ Deluxe (ver. 0106, 06/01/2000)", 0 )
 GAME( 1999, mchampda, mchampdx, mchampdx, hedpanic, 0, ROT0, "ESD",  "Multi Champ Deluxe (ver. 1126, 26/11/1999)", 0 )
-GAME( 2000, hedpanic, 0,        hedpanic, hedpanic, 0, ROT0, "ESD / Fuuki", "Head Panic (ver. 0315, 15/03/2000)", 0 ) // 15/03/2000 ?
+GAME( 2000, hedpanic, 0,        hedpanic, hedpanic, 0, ROT0, "ESD / Fuuki", "Head Panic (ver. 0315, 15/03/2000)", 0 ) /* 15/03/2000 ? */
 
 /* ESD */
 GAME( 2000, deluxe5,  0,        tangtang, hedpanic, 0, ROT0, "ESD",  "Deluxe 5 (ver. 0107, 07-01-2000)", 0 )
-GAME( 2000, tangtang, 0,        tangtang, hedpanic, 0, ROT0, "ESD",  "Tang Tang (ver. 0526, 26-05-2000)", 0 ) // 26/05/2000 ?
+GAME( 2000, tangtang, 0,        tangtang, hedpanic, 0, ROT0, "ESD",  "Tang Tang (ver. 0526, 26-05-2000)", 0 ) /* 26/05/2000 ? */
 GAME( 2001, swatpolc, 0,        swatpolc, swatpolc, 0, ROT0, "ESD",  "SWAT Police", 0 )

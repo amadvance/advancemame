@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods,R. Belmont
-/*********************************************************************
-
-	vidhrdw/apple2gs.c
-
-	Apple IIgs video code
-
-*********************************************************************/
+/*
+ * Apple IIgs video code
+ */
 
 #include "mame.h"
 #include "includes/apple2.h"

@@ -1,131 +1,127 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Exidy 6502 hardware
-
-    Games supported:
-        * Side Track
-        * Targ
-        * Spectar
-        * Mouse Trap
-        * Venture
-		* Teeter Torture (prototype)
-        * Pepper 2
-        * Hard Hat
-        * Fax
-
-    Known bugs:
-        * none at this time
-
-****************************************************************************
-
-    Exidy memory map
-
-    0000-00FF R/W Zero Page RAM
-    0100-01FF R/W Stack RAM
-    0200-03FF R/W Scratchpad RAM
-    0800-3FFF  R  Program ROM              (Targ, Spectar only)
-    1A00       R  PX3 (Player 2 inputs)    (Fax only)
-                  bit 4  D
-                  bit 5  C
-                  bit 6  B
-                  bit 7  A
-    1C00       R  PX2 (Player 1 inputs)    (Fax only)
-                  bit 0  2 player start
-                  bit 1  1 player start
-                  bit 4  D
-                  bit 5  C
-                  bit 6  B
-                  bit 7  A
-    2000-3FFF  R  Banked question ROM      (Fax only)
-    4000-43FF R/W Screen RAM
-    4800-4FFF R/W Character Generator RAM (except Pepper II and Fax)
-    5000       W  Motion Object 1 Horizontal Position Latch (sprite 1 X)
-    5040       W  Motion Object 1 Vertical Position Latch   (sprite 1 Y)
-    5080       W  Motion Object 2 Horizontal Position Latch (sprite 2 X)
-    50C0       W  Motion Object 2 Vertical Position Latch   (sprite 2 Y)
-    5100       R  Option Dipswitch Port
-                  bit 0  coin 2 (NOT inverted) (must activate together with $5103 bit 5)
-                  bit 1-2  bonus
-                  bit 3-4  coins per play
-                  bit 5-6  lives
-                  bit 7  US/UK coins
-    5100       W  Motion Objects Image Latch
-                  Sprite number  bits 0-3 Sprite #1  4-7 Sprite #2
-    5101       R  Control Inputs Port
-                  bit 0  start 1
-                  bit 1  start 2
-                  bit 2  right
-                  bit 3  left
-                  bit 5  up
-                  bit 6  down
-                  bit 7  coin 1 (must activate together with $5103 bit 6)
-    5101       W  Output Control Latch (not used in PEPPER II upright)
-                  bit 7  Enable sprite #1
-                  bit 6  Enable sprite #2
-    5103       R  Interrupt Condition Latch
-                  bit 0  LNG0 - supposedly a language DIP switch
-                  bit 1  LNG1 - supposedly a language DIP switch
-                  bit 2  different for each game, but generally a collision bit
-                  bit 3  TABLE - supposedly a cocktail table DIP switch
-                  bit 4  different for each game, but generally a collision bit
-                  bit 5  coin 2 (must activate together with $5100 bit 0)
-                  bit 6  coin 1 (must activate together with $5101 bit 7)
-                  bit 7  L256 - VBlank?
-    5213       R  IN2 (Mouse Trap)
-                  bit 3  blue button
-                  bit 2  free play
-                  bit 1  red button
-                  bit 0  yellow button
-    52XX      R/W Audio/Color Board Communications
-    6000-6FFF R/W Character Generator RAM (Pepper II, Fax only)
-    8000-FFF9  R  Program memory space
-    FFFA-FFFF  R  Interrupt and Reset Vectors
-
-    Exidy Sound Board:
-    0000-07FF R/W RAM (mirrored every 0x7f)
-    0800-0FFF R/W 6532 Timer
-    1000-17FF R/W 6520 PIA
-    1800-1FFF R/W 8253 Timer
-    2000-27FF bit 0 Channel 1 Filter 1 enable
-              bit 1 Channel 1 Filter 2 enable
-              bit 2 Channel 2 Filter 1 enable
-              bit 3 Channel 2 Filter 2 enable
-              bit 4 Channel 3 Filter 1 enable
-              bit 5 Channel 3 Filter 2 enable
-    2800-2FFF 6840 Timer
-    3000      Bit 0..1 Noise select
-    3001      Bit 0..2 Channel 1 Amplitude
-    3002      Bit 0..2 Channel 2 Amplitude
-    3003      Bit 0..2 Channel 3 Amplitude
-    5800-7FFF ROM
-
-    Targ:
-    5200    Sound board control
-            bit 0 Music
-            bit 1 Shoot
-            bit 2 unused
-            bit 3 Swarn
-            bit 4 Sspec
-            bit 5 crash
-            bit 6 long
-            bit 7 game
-
-    5201    Sound board control
-            bit 0 note
-            bit 1 upper
-
-    MouseTrap Digital Sound:
-    0000-3FFF ROM
-
-    IO:
-        A7 = 0: R Communication from sound processor
-        A6 = 0: R CVSD Clock State
-        A5 = 0: W Busy to sound processor
-        A4 = 0: W Data to CVSD
-
-***************************************************************************/
+/*
+ * Exidy 6502 hardware
+ *
+ * Games supported:
+ *     * Side Track
+ *     * Targ
+ *     * Spectar
+ *     * Mouse Trap
+ *     * Venture
+ *     * Teeter Torture (prototype)
+ *     * Pepper 2
+ *     * Hard Hat
+ *     * Fax
+ *
+ * Known bugs:
+ *     * none at this time
+ *
+ * Exidy memory map
+ *
+ * 0000-00FF R/W Zero Page RAM
+ * 0100-01FF R/W Stack RAM
+ * 0200-03FF R/W Scratchpad RAM
+ * 0800-3FFF  R  Program ROM              (Targ, Spectar only)
+ * 1A00       R  PX3 (Player 2 inputs)    (Fax only)
+ *               bit 4  D
+ *               bit 5  C
+ *               bit 6  B
+ *               bit 7  A
+ * 1C00       R  PX2 (Player 1 inputs)    (Fax only)
+ *               bit 0  2 player start
+ *               bit 1  1 player start
+ *               bit 4  D
+ *               bit 5  C
+ *               bit 6  B
+ *               bit 7  A
+ * 2000-3FFF  R  Banked question ROM      (Fax only)
+ * 4000-43FF R/W Screen RAM
+ * 4800-4FFF R/W Character Generator RAM (except Pepper II and Fax)
+ * 5000       W  Motion Object 1 Horizontal Position Latch (sprite 1 X)
+ * 5040       W  Motion Object 1 Vertical Position Latch   (sprite 1 Y)
+ * 5080       W  Motion Object 2 Horizontal Position Latch (sprite 2 X)
+ * 50C0       W  Motion Object 2 Vertical Position Latch   (sprite 2 Y)
+ * 5100       R  Option Dipswitch Port
+ *               bit 0  coin 2 (NOT inverted) (must activate together with $5103 bit 5)
+ *               bit 1-2  bonus
+ *               bit 3-4  coins per play
+ *               bit 5-6  lives
+ *               bit 7  US/UK coins
+ * 5100       W  Motion Objects Image Latch
+ *               Sprite number  bits 0-3 Sprite #1  4-7 Sprite #2
+ * 5101       R  Control Inputs Port
+ *               bit 0  start 1
+ *               bit 1  start 2
+ *               bit 2  right
+ *               bit 3  left
+ *               bit 5  up
+ *               bit 6  down
+ *               bit 7  coin 1 (must activate together with $5103 bit 6)
+ * 5101       W  Output Control Latch (not used in PEPPER II upright)
+ *               bit 7  Enable sprite #1
+ *               bit 6  Enable sprite #2
+ * 5103       R  Interrupt Condition Latch
+ *               bit 0  LNG0 - supposedly a language DIP switch
+ *               bit 1  LNG1 - supposedly a language DIP switch
+ *               bit 2  different for each game, but generally a collision bit
+ *               bit 3  TABLE - supposedly a cocktail table DIP switch
+ *               bit 4  different for each game, but generally a collision bit
+ *               bit 5  coin 2 (must activate together with $5100 bit 0)
+ *               bit 6  coin 1 (must activate together with $5101 bit 7)
+ *               bit 7  L256 - VBlank?
+ * 5213       R  IN2 (Mouse Trap)
+ *               bit 3  blue button
+ *               bit 2  free play
+ *               bit 1  red button
+ *               bit 0  yellow button
+ * 52XX      R/W Audio/Color Board Communications
+ * 6000-6FFF R/W Character Generator RAM (Pepper II, Fax only)
+ * 8000-FFF9  R  Program memory space
+ * FFFA-FFFF  R  Interrupt and Reset Vectors
+ *
+ * Exidy Sound Board:
+ * 0000-07FF R/W RAM (mirrored every 0x7f)
+ * 0800-0FFF R/W 6532 Timer
+ * 1000-17FF R/W 6520 PIA
+ * 1800-1FFF R/W 8253 Timer
+ * 2000-27FF bit 0 Channel 1 Filter 1 enable
+ *           bit 1 Channel 1 Filter 2 enable
+ *           bit 2 Channel 2 Filter 1 enable
+ *           bit 3 Channel 2 Filter 2 enable
+ *           bit 4 Channel 3 Filter 1 enable
+ *           bit 5 Channel 3 Filter 2 enable
+ * 2800-2FFF 6840 Timer
+ * 3000      Bit 0..1 Noise select
+ * 3001      Bit 0..2 Channel 1 Amplitude
+ * 3002      Bit 0..2 Channel 2 Amplitude
+ * 3003      Bit 0..2 Channel 3 Amplitude
+ * 5800-7FFF ROM
+ *
+ * Targ:
+ * 5200    Sound board control
+ *         bit 0 Music
+ *         bit 1 Shoot
+ *         bit 2 unused
+ *         bit 3 Swarn
+ *         bit 4 Sspec
+ *         bit 5 crash
+ *         bit 6 long
+ *         bit 7 game
+ *
+ * 5201    Sound board control
+ *         bit 0 note
+ *         bit 1 upper
+ *
+ * MouseTrap Digital Sound:
+ * 0000-3FFF ROM
+ *
+ * IO:
+ *     A7 = 0: R Communication from sound processor
+ *     A6 = 0: R CVSD Clock State
+ *     A5 = 0: W Busy to sound processor
+ *     A4 = 0: W Data to CVSD
+ */
 
 #include "driver.h"
 #include "machine/6821pia.h"
@@ -136,12 +132,6 @@
 
 static UINT8 last_dial;
 
-
-/*************************************
- *
- *  Special Teeter Torture input
- *
- *************************************/
 
 static READ8_HANDLER( teetert_input_r )
 {
@@ -163,12 +153,6 @@ static READ8_HANDLER( teetert_input_r )
 	return result;
 }
 
-/*************************************
- *
- *  Bankswitcher
- *
- *************************************/
-
 static WRITE8_HANDLER( fax_bank_select_w )
 {
 	UINT8 *RAM = memory_region(REGION_CPU1);
@@ -179,12 +163,6 @@ static WRITE8_HANDLER( fax_bank_select_w )
 }
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( common_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x03ff) AM_RAM
@@ -239,12 +217,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Sound CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(15) )
 	AM_RANGE(0x0000, 0x007f) AM_MIRROR(0x780) AM_RAM
@@ -270,12 +242,6 @@ static ADDRESS_MAP_START( cvsd_iomap, ADDRESS_SPACE_IO, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( sidetrac )
 	PORT_START_TAG("DSW")
@@ -461,18 +427,18 @@ INPUT_PORTS_START( mtrap )
 
 	PORT_START_TAG("INTSOURCE")
 /*
-    The schematics claim these exist, but there's nothing in
-    the ROMs to support that claim (as far as I can see):
-
-    PORT_DIPNAME( 0x03, 0x00, DEF_STR( Language ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( English ) )
-    PORT_DIPSETTING(    0x01, DEF_STR( French ) )
-    PORT_DIPSETTING(    0x02, DEF_STR( German ) )
-    PORT_DIPSETTING(    0x03, DEF_STR( Spanish ) )
-    PORT_DIPNAME( 0x08, 0x00, DEF_STR( Cabinet ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( Upright ) )
-    PORT_DIPSETTING(    0x08, DEF_STR( Cocktail ) )
-*/
+ * The schematics claim these exist, but there's nothing in
+ * the ROMs to support that claim (as far as I can see):
+ *
+ * PORT_DIPNAME( 0x03, 0x00, DEF_STR( Language ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( English ) )
+ * PORT_DIPSETTING(    0x01, DEF_STR( French ) )
+ * PORT_DIPSETTING(    0x02, DEF_STR( German ) )
+ * PORT_DIPSETTING(    0x03, DEF_STR( Spanish ) )
+ * PORT_DIPNAME( 0x08, 0x00, DEF_STR( Cabinet ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( Upright ) )
+ * PORT_DIPSETTING(    0x08, DEF_STR( Cocktail ) )
+ */
 
 	PORT_BIT( 0x1f, IP_ACTIVE_HIGH, IPT_SPECIAL )
 	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_COIN2 )
@@ -504,8 +470,8 @@ INPUT_PORTS_START( venture )
 	PORT_DIPSETTING(    0x98, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(    0x00, "Pence: A 2C/1C B 1C/3C" )
 	PORT_DIPSETTING(    0x18, "Pence: A 1C/1C B 1C/6C" )
-	/*0x10 same as 0x00 */
-	/*0x90 same as 0x80 */
+	/* 0x10 same as 0x00 */
+	/* 0x90 same as 0x80 */
 	PORT_DIPNAME( 0x60, 0x20, DEF_STR( Lives ) )
 	PORT_DIPSETTING(    0x00, "2" )
 	PORT_DIPSETTING(    0x20, "3" )
@@ -524,18 +490,18 @@ INPUT_PORTS_START( venture )
 
 	PORT_START_TAG("INTSOURCE")
 /*
-    The schematics claim these exist, but there's nothing in
-    the ROMs to support that claim (as far as I can see):
-
-    PORT_DIPNAME( 0x03, 0x00, DEF_STR( Language ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( English ) )
-    PORT_DIPSETTING(    0x01, DEF_STR( French ) )
-    PORT_DIPSETTING(    0x02, DEF_STR( German ) )
-    PORT_DIPSETTING(    0x03, DEF_STR( Spanish ) )
-    PORT_DIPNAME( 0x08, 0x00, DEF_STR( Cabinet ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( Upright ) )
-    PORT_DIPSETTING(    0x08, DEF_STR( Cocktail ) )
-*/
+ * The schematics claim these exist, but there's nothing in
+ * the ROMs to support that claim (as far as I can see):
+ *
+ * PORT_DIPNAME( 0x03, 0x00, DEF_STR( Language ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( English ) )
+ * PORT_DIPSETTING(    0x01, DEF_STR( French ) )
+ * PORT_DIPSETTING(    0x02, DEF_STR( German ) )
+ * PORT_DIPSETTING(    0x03, DEF_STR( Spanish ) )
+ * PORT_DIPNAME( 0x08, 0x00, DEF_STR( Cabinet ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( Upright ) )
+ * PORT_DIPSETTING(    0x08, DEF_STR( Cocktail ) )
+ */
 	PORT_BIT( 0x1f, IP_ACTIVE_HIGH, IPT_SPECIAL )
 	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_COIN2 )
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_COIN1 )
@@ -581,18 +547,18 @@ INPUT_PORTS_START( pepper2 )
 
 	PORT_START_TAG("INTSOURCE")
 /*
-    The schematics claim these exist, but there's nothing in
-    the ROMs to support that claim (as far as I can see):
-
-    PORT_DIPNAME( 0x03, 0x00, DEF_STR( Language ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( English ) )
-    PORT_DIPSETTING(    0x01, DEF_STR( French ) )
-    PORT_DIPSETTING(    0x02, DEF_STR( German ) )
-    PORT_DIPSETTING(    0x03, DEF_STR( Spanish ) )
-    PORT_DIPNAME( 0x08, 0x00, DEF_STR( Cabinet ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( Upright ) )
-    PORT_DIPSETTING(    0x08, DEF_STR( Cocktail ) )
-*/
+ * The schematics claim these exist, but there's nothing in
+ * the ROMs to support that claim (as far as I can see):
+ *
+ * PORT_DIPNAME( 0x03, 0x00, DEF_STR( Language ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( English ) )
+ * PORT_DIPSETTING(    0x01, DEF_STR( French ) )
+ * PORT_DIPSETTING(    0x02, DEF_STR( German ) )
+ * PORT_DIPSETTING(    0x03, DEF_STR( Spanish ) )
+ * PORT_DIPNAME( 0x08, 0x00, DEF_STR( Cabinet ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( Upright ) )
+ * PORT_DIPSETTING(    0x08, DEF_STR( Cocktail ) )
+ */
 	PORT_BIT( 0x1f, IP_ACTIVE_HIGH, IPT_SPECIAL )
 	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_COIN2 )
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_COIN1 )
@@ -637,18 +603,18 @@ INPUT_PORTS_START( teetert )
 
 	PORT_START_TAG("INTSOURCE")
 /*
-    The schematics claim these exist, but there's nothing in
-    the ROMs to support that claim (as far as I can see):
-
-    PORT_DIPNAME( 0x03, 0x00, "Language" )
-    PORT_DIPSETTING(    0x00, "English" )
-    PORT_DIPSETTING(    0x01, "French" )
-    PORT_DIPSETTING(    0x02, "German" )
-    PORT_DIPSETTING(    0x03, "Spanish" )
-    PORT_DIPNAME( 0x08, 0x00, DEF_STR( Cabinet ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( Upright ) )
-    PORT_DIPSETTING(    0x08, DEF_STR( Cocktail ) )
-*/
+ * The schematics claim these exist, but there's nothing in
+ * the ROMs to support that claim (as far as I can see):
+ *
+ * PORT_DIPNAME( 0x03, 0x00, "Language" )
+ * PORT_DIPSETTING(    0x00, "English" )
+ * PORT_DIPSETTING(    0x01, "French" )
+ * PORT_DIPSETTING(    0x02, "German" )
+ * PORT_DIPSETTING(    0x03, "Spanish" )
+ * PORT_DIPNAME( 0x08, 0x00, DEF_STR( Cabinet ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( Upright ) )
+ * PORT_DIPSETTING(    0x08, DEF_STR( Cocktail ) )
+ */
 	PORT_BIT( 0x1f, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_COIN2 )
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_COIN1 )
@@ -690,18 +656,18 @@ INPUT_PORTS_START( fax )
 
 	PORT_START_TAG("INTSOURCE")
 /*
-    The schematics claim these exist, but there's nothing in
-    the ROMs to support that claim (as far as I can see):
-
-    PORT_DIPNAME( 0x03, 0x00, DEF_STR( Language ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( English ) )
-    PORT_DIPSETTING(    0x01, DEF_STR( French ) )
-    PORT_DIPSETTING(    0x02, DEF_STR( German ) )
-    PORT_DIPSETTING(    0x03, DEF_STR( Spanish ) )
-    PORT_DIPNAME( 0x08, 0x00, DEF_STR( Cabinet ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( Upright ) )
-    PORT_DIPSETTING(    0x08, DEF_STR( Cocktail ) )
-*/
+ * The schematics claim these exist, but there's nothing in
+ * the ROMs to support that claim (as far as I can see):
+ *
+ * PORT_DIPNAME( 0x03, 0x00, DEF_STR( Language ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( English ) )
+ * PORT_DIPSETTING(    0x01, DEF_STR( French ) )
+ * PORT_DIPSETTING(    0x02, DEF_STR( German ) )
+ * PORT_DIPSETTING(    0x03, DEF_STR( Spanish ) )
+ * PORT_DIPNAME( 0x08, 0x00, DEF_STR( Cabinet ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( Upright ) )
+ * PORT_DIPSETTING(    0x08, DEF_STR( Cocktail ) )
+ */
 	PORT_BIT( 0x1f, IP_ACTIVE_HIGH, IPT_SPECIAL )
 	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_COIN2 )
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_COIN1 )
@@ -728,12 +694,6 @@ INPUT_PORTS_START( fax )
 INPUT_PORTS_END
 
 
-
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
 
 static const gfx_layout charlayout_1bpp =
 {
@@ -786,12 +746,6 @@ static const gfx_decode gfxdecodeinfo_2bpp[] =
 
 
 
-/*************************************
- *
- *  Sound  definitions
- *
- *************************************/
-
 static const char *targ_sample_names[] =
 {
 	"*targ",
@@ -818,12 +772,6 @@ static struct CustomSound_interface exidy_custom_interface =
 };
 
 
-
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
 
 static MACHINE_DRIVER_START( targ )
 
@@ -928,12 +876,6 @@ static MACHINE_DRIVER_START( fax )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( sidetrac )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 ) /* 64k for code */
@@ -1292,8 +1234,10 @@ ROM_START( fax )
 	ROM_LOAD( "fxd-5a.64",  0x38000, 0x2000, CRC(67285bc6) SHA1(f929c916fb19dbc91fc3a75dfed6375b63cb2043) )
 	ROM_LOAD( "fxd-6a.64",  0x3a000, 0x2000, CRC(ba67b7b2) SHA1(12265f678b1e4dfc3b36a964f78b0103112753ee) )
 	/* The last two ROM sockets were apparently never populated */
-//  ROM_LOAD( "fxd-7a.64",  0x3c000, 0x2000, NO_DUMP )
-//  ROM_LOAD( "fxd-8a.64",  0x3e000, 0x2000, NO_DUMP )
+/*
+ * ROM_LOAD( "fxd-7a.64",  0x3c000, 0x2000, NO_DUMP )
+ * ROM_LOAD( "fxd-8a.64",  0x3e000, 0x2000, NO_DUMP )
+ */
 
 	ROM_REGION( 0x8000, REGION_CPU2, 0 ) /* 32k for audio */
 	ROM_LOAD( "fxa2-5a.16",   0x6800, 0x0800, CRC(7c525aec) SHA1(f3afd3bfc0ba4265106e6ca217d113d23ad66016) )
@@ -1350,12 +1294,6 @@ ROM_START( faxa )
 ROM_END
 
 
-
-/*************************************
- *
- *  Driver init
- *
- *************************************/
 
 static void exidy_common_init(UINT8 palette[], UINT16 colortable[], UINT8 cmask, UINT8 cinvert)
 {
@@ -1455,12 +1393,6 @@ DRIVER_INIT( fax )
 }
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1979, sidetrac, 0,       targ,    sidetrac, sidetrac, ROT0, "Exidy", "Side Track", 0 )
 GAME( 1980, targ,     0,       targ,    targ,     targ,     ROT0, "Exidy", "Targ", 0 )

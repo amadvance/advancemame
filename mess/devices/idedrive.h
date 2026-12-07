@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:smf
-/*********************************************************************
-
-	idedrive.h
-
-	Code to interface the MESS image code with MAME's IDE core
-
-*********************************************************************/
+/*
+ * Code to interface the MESS image code with MAME's IDE core
+ */
 
 #ifndef IDEDRIVE_H
 #define IDEDRIVE_H

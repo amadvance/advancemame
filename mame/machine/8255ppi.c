@@ -1,96 +1,89 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/*********************************************************************
-
-    8255ppi.c
-
-    Intel 8255 PPI I/O chip
-
-
-    NOTE: When port is input, then data present on the ports
-    outputs is 0xff
-
-    The 8255 PPI has three basic modes:
-
-        Mode 0: Basic Input/Output
-        Mode 1: Strobed Input/Output
-        Mode 2: Strobed Bi-directional Bus
-
-    Control Word:
-
-        bit 7   - Mode set flag (1=active)
-        bit 6-5 - Group A Mode selection
-                    00 - Mode 0
-                    01 - Mode 1
-                    1x - Mode 2
-        bit 4   - Port A direction (1=input 0=output)
-        bit 3   - Port C upper direction (1=input 0=output)
-        bit 2   - Group B Mode selection
-                    0 - Mode 0
-                    1 - Mode 1
-        bit 1   - Port B direction (1=input 0=output)
-        bit 0   - Port C lower direction (1=input 0=output)
-
-        Port A and Port C upper are in group A, and Port B and Port C lower
-        are in group B
-
-
-    Mode 0: Basic Input/Output
-        In Mode 0, each of the ports (A, B and C) operate as independent
-        ports for whom direction can be set independently.
-
-        Port C Usage In Mode 0:
-
-            bits 7-4    Input/Output A (direction specified by ctrl bit 3)
-            bits 3-0    Input/Output B (direction specified by ctrl bit 0)
-
-    Mode 1: Strobed Input/Output
-        In Mode 1, Port A and Port B use their resepective parts of Port C to
-        either generate or accept handshaking signals.  The STB (strobe) input
-        "loads" data into the port, and the IBF (input buffer full) output is
-        then asserted, and the INTR (interrupt request) output is triggered if
-        interrupts are enabled.  Bits 7-6 of Port C remain usable as
-        conventional IO.
-
-        Group A Port C Usage In Mode 1:
-
-            bits 7-6    Input/Output (direction specified by ctrl bit 3)
-            bit 5       IBFa (input buffer full A) output
-            bit 4       !STBa (strobe A) input
-            bit 3       INTRa (interrupt request A) output
-
-        Group B Port C Usage In Mode 1:
-
-            bit 2       !STBb (strobe B) input
-            bit 1       IBFb (input buffer full B) output
-            bit 0       INTRb (interrupt request B) output
-
-
-    Mode 2: Strobed Bi-directional Bus
-        Mode 2 is used to implement a two way handshaking bus.
-
-        When data is written to port A, the OBF (output buffer full) output
-        will be asserted by the PPI.  However, port A will not be asserted
-        unless the ACK input is asserted, otherwise port A will be high
-        impedence.
-
-        The STB input and IBF output behaves similar to how it does under mode
-        1.  Bits 2-0 of Port C remain usable as conventional IO.
-
-        Port C Usage In Mode 2:
-
-            bit 7       !OBFa (output buffer full A) output
-            bit 6       !ACKa (acknowledge A) input
-            bit 5       IBFa (interrupt buffer full A) output
-            bit 4       !STBa (strobe A) input
-            bit 3       INTRa (interrupt A) output
-            bit 2-0     Reserved by Group B
-
-    KT 10/01/2000 - Added bit set/reset feature for control port
-                  - Added more accurate port i/o data handling
-                  - Added output reset when control mode is programmed
-
-*********************************************************************/
+/*
+ * Intel 8255 PPI I/O chip
+ *
+ * NOTE: When port is input, then data present on the ports
+ * outputs is 0xff
+ *
+ * The 8255 PPI has three basic modes:
+ *
+ *     Mode 0: Basic Input/Output
+ *     Mode 1: Strobed Input/Output
+ *     Mode 2: Strobed Bi-directional Bus
+ *
+ * Control Word:
+ *
+ *     bit 7   - Mode set flag (1=active)
+ *     bit 6-5 - Group A Mode selection
+ *                 00 - Mode 0
+ *                 01 - Mode 1
+ *                 1x - Mode 2
+ *     bit 4   - Port A direction (1=input 0=output)
+ *     bit 3   - Port C upper direction (1=input 0=output)
+ *     bit 2   - Group B Mode selection
+ *                 0 - Mode 0
+ *                 1 - Mode 1
+ *     bit 1   - Port B direction (1=input 0=output)
+ *     bit 0   - Port C lower direction (1=input 0=output)
+ *
+ *     Port A and Port C upper are in group A, and Port B and Port C lower
+ *     are in group B
+ *
+ * Mode 0: Basic Input/Output
+ *     In Mode 0, each of the ports (A, B and C) operate as independent
+ *     ports for whom direction can be set independently.
+ *
+ *     Port C Usage In Mode 0:
+ *
+ *         bits 7-4    Input/Output A (direction specified by ctrl bit 3)
+ *         bits 3-0    Input/Output B (direction specified by ctrl bit 0)
+ *
+ * Mode 1: Strobed Input/Output
+ *     In Mode 1, Port A and Port B use their resepective parts of Port C to
+ *     either generate or accept handshaking signals.  The STB (strobe) input
+ *     "loads" data into the port, and the IBF (input buffer full) output is
+ *     then asserted, and the INTR (interrupt request) output is triggered if
+ *     interrupts are enabled.  Bits 7-6 of Port C remain usable as
+ *     conventional IO.
+ *
+ *     Group A Port C Usage In Mode 1:
+ *
+ *         bits 7-6    Input/Output (direction specified by ctrl bit 3)
+ *         bit 5       IBFa (input buffer full A) output
+ *         bit 4       !STBa (strobe A) input
+ *         bit 3       INTRa (interrupt request A) output
+ *
+ *     Group B Port C Usage In Mode 1:
+ *
+ *         bit 2       !STBb (strobe B) input
+ *         bit 1       IBFb (input buffer full B) output
+ *         bit 0       INTRb (interrupt request B) output
+ *
+ * Mode 2: Strobed Bi-directional Bus
+ *     Mode 2 is used to implement a two way handshaking bus.
+ *
+ *     When data is written to port A, the OBF (output buffer full) output
+ *     will be asserted by the PPI.  However, port A will not be asserted
+ *     unless the ACK input is asserted, otherwise port A will be high
+ *     impedence.
+ *
+ *     The STB input and IBF output behaves similar to how it does under mode
+ *     1.  Bits 2-0 of Port C remain usable as conventional IO.
+ *
+ *     Port C Usage In Mode 2:
+ *
+ *         bit 7       !OBFa (output buffer full A) output
+ *         bit 6       !ACKa (acknowledge A) input
+ *         bit 5       IBFa (interrupt buffer full A) output
+ *         bit 4       !STBa (strobe A) input
+ *         bit 3       INTRa (interrupt A) output
+ *         bit 2-0     Reserved by Group B
+ *
+ * KT 10/01/2000 - Added bit set/reset feature for control port
+ *               - Added more accurate port i/o data handling
+ *               - Added output reset when control mode is programmed
+ */
 
 #include "driver.h"
 #include "8255ppi.h"
@@ -504,8 +497,10 @@ static void set_mode(int which, int data, int call_handlers)
 	else
 		chip->out_mask[2] |= 0x0F;	/* output */
 
-	/* now depending on the group modes, certain Port C lines may be replaced
-     * with varying control signals */
+	/*
+	 * now depending on the group modes, certain Port C lines may be replaced
+	 * with varying control signals
+	 */
 	switch(chip->groupA_mode)
 	{
 		case 0:	/* Group A mode 0 */
@@ -557,7 +552,9 @@ UINT8 ppi8255_get_portA( int which ) { return chips[which].output[0]; }
 UINT8 ppi8255_get_portB( int which ) { return chips[which].output[1]; }
 UINT8 ppi8255_get_portC( int which ) { return chips[which].output[2]; }
 
-/* Helpers */
+/**
+ * Helpers
+ */
 READ8_HANDLER( ppi8255_0_r ) { return ppi8255_r( 0, offset ); }
 READ8_HANDLER( ppi8255_1_r ) { return ppi8255_r( 1, offset ); }
 READ8_HANDLER( ppi8255_2_r ) { return ppi8255_r( 2, offset ); }

@@ -1,72 +1,52 @@
 // license:BSD-3-Clause
 // copyright-holders:Yochizo, Takahiro Nogi
-/***************************************************************************
-
-Super Real Mahjong P2
--------------------------------------
-driver by Yochizo and Takahiro Nogi
-
-  Yochizo took charge of video and I/O part.
-  Takahiro Nogi took charge of sound, I/O and NVRAM part.
-
-  ... and this is based on "seta.c" driver written by Luca Elia.
-
-  Thanks for your reference, Takahiro Nogi and Luca Elia.
-
-
-Supported games :
-==================
- Super Real Mahjong Part2     (C) 1987 Seta
- Super Real Mahjong Part3     (C) 1988 Seta
- Mahjong Yuugi (set 1)        (C) 1990 Visco
- Mahjong Yuugi (set 2)        (C) 1990 Visco
- Mahjong Pon Chin Kan (set 1) (C) 1991 Visco
- Mahjong Pon Chin Kan (set 2) (C) 1991 Visco
-
-
-Not supported game :
-=====================
- Super Real Mahjong Part1 (not dumped)
-
-
-System specs :
-===============
-   CPU       : 68000 (8MHz)
-   Sound     : AY8910 + MSM5205
-   Chips     : X1-001, X1-002A, X1-003, X1-004x2, X0-005 x2
-           X1-001, X1-002A  : Sprites
-           X1-003           : Video output
-           X1-004           : ???
-           X1-005           : ???
-
-
-Known issues :
-===============
- - I/O port isn't fully analized. Currently avoid I/O error message with hack.
- - AY-3-8910 sound may be wrong.
- - CPU clock of srmp3 does not match the real machine.
- - MSM5205 clock frequency in srmp3 is wrong.
-
-
-Note:
-======
- - In mjyuugi and mjyuugia, DSW3 (Debug switch) is available if you
-   turn on the cheat switch.
-
-
-****************************************************************************/
+/*
+ * Super Real Mahjong P2
+ * driver by Yochizo and Takahiro Nogi
+ *
+ *   Yochizo took charge of video and I/O part.
+ *   Takahiro Nogi took charge of sound, I/O and NVRAM part.
+ *
+ *   ... and this is based on "seta.c" driver written by Luca Elia.
+ *
+ *   Thanks for your reference, Takahiro Nogi and Luca Elia.
+ *
+ * Supported games :
+ *  Super Real Mahjong Part2     (C) 1987 Seta
+ *  Super Real Mahjong Part3     (C) 1988 Seta
+ *  Mahjong Yuugi (set 1)        (C) 1990 Visco
+ *  Mahjong Yuugi (set 2)        (C) 1990 Visco
+ *  Mahjong Pon Chin Kan (set 1) (C) 1991 Visco
+ *  Mahjong Pon Chin Kan (set 2) (C) 1991 Visco
+ *
+ * Not supported game :
+ *  Super Real Mahjong Part1 (not dumped)
+ *
+ * System specs :
+ *    CPU       : 68000 (8MHz)
+ *    Sound     : AY8910 + MSM5205
+ *    Chips     : X1-001, X1-002A, X1-003, X1-004x2, X0-005 x2
+ *            X1-001, X1-002A  : Sprites
+ *            X1-003           : Video output
+ *            X1-004           : ???
+ *            X1-005           : ???
+ *
+ * Known issues :
+ *  - I/O port isn't fully analized. Currently avoid I/O error message with hack.
+ *  - AY-3-8910 sound may be wrong.
+ *  - CPU clock of srmp3 does not match the real machine.
+ *  - MSM5205 clock frequency in srmp3 is wrong.
+ *
+ * Note:
+ *  - In mjyuugi and mjyuugia, DSW3 (Debug switch) is available if you
+ *    turn on the cheat switch.
+ */
 
 
 #include "driver.h"
 #include "sound/ay8910.h"
 #include "sound/msm5205.h"
 
-
-/***************************************************************************
-
-  Variables
-
-***************************************************************************/
 
 PALETTE_INIT( srmp2 );
 VIDEO_UPDATE( srmp2 );
@@ -87,12 +67,6 @@ static UINT32 srmp2_adpcm_eptr;
 static int srmp2_port_select;
 
 
-/***************************************************************************
-
-  Interrupt(s)
-
-***************************************************************************/
-
 static INTERRUPT_GEN( srmp2_interrupt )
 {
 	switch (cpu_getiloops())
@@ -108,7 +82,7 @@ static DRIVER_INIT( srmp2 )
 	UINT16 *RAM = (UINT16 *) memory_region(REGION_CPU1);
 
 	/* Fix "ERROR BACK UP" and "ERROR IOX" */
-	RAM[0x20c80 / 2] = 0x4e75;								// RTS
+	RAM[0x20c80 / 2] = 0x4e75;								/* RTS */
 }
 
 static DRIVER_INIT( srmp3 )
@@ -116,22 +90,22 @@ static DRIVER_INIT( srmp3 )
 	UINT8 *RAM = memory_region(REGION_CPU1);
 
 	/* BANK ROM (0x08000 - 0x1ffff) Check skip [MAIN ROM side] */
-	RAM[0x00000 + 0x7b69] = 0x00;							// NOP
-	RAM[0x00000 + 0x7b6a] = 0x00;							// NOP
+	RAM[0x00000 + 0x7b69] = 0x00;							/* NOP */
+	RAM[0x00000 + 0x7b6a] = 0x00;							/* NOP */
 
 	/* MAIN ROM (0x00000 - 0x07fff) Check skip [BANK ROM side] */
-	RAM[0x08000 + 0xc10b] = 0x00;							// NOP
-	RAM[0x08000 + 0xc10c] = 0x00;							// NOP
-	RAM[0x08000 + 0xc10d] = 0x00;							// NOP
-	RAM[0x08000 + 0xc10e] = 0x00;							// NOP
-	RAM[0x08000 + 0xc10f] = 0x00;							// NOP
-	RAM[0x08000 + 0xc110] = 0x00;							// NOP
-	RAM[0x08000 + 0xc111] = 0x00;							// NOP
+	RAM[0x08000 + 0xc10b] = 0x00;							/* NOP */
+	RAM[0x08000 + 0xc10c] = 0x00;							/* NOP */
+	RAM[0x08000 + 0xc10d] = 0x00;							/* NOP */
+	RAM[0x08000 + 0xc10e] = 0x00;							/* NOP */
+	RAM[0x08000 + 0xc10f] = 0x00;							/* NOP */
+	RAM[0x08000 + 0xc110] = 0x00;							/* NOP */
+	RAM[0x08000 + 0xc111] = 0x00;							/* NOP */
 
 	/* "ERR IOX" Check skip [MAIN ROM side] */
-	RAM[0x00000 + 0x784e] = 0x00;							// NOP
-	RAM[0x00000 + 0x784f] = 0x00;							// NOP
-	RAM[0x00000 + 0x7850] = 0x00;							// NOP
+	RAM[0x00000 + 0x784e] = 0x00;							/* NOP */
+	RAM[0x00000 + 0x784f] = 0x00;							/* NOP */
+	RAM[0x00000 + 0x7850] = 0x00;							/* NOP */
 }
 
 static MACHINE_RESET( srmp2 )
@@ -145,20 +119,14 @@ static MACHINE_RESET( srmp3 )
 }
 
 
-/***************************************************************************
-
-  Memory Handler(s)
-
-***************************************************************************/
-
 static WRITE16_HANDLER( srmp2_flags_w )
 {
 /*
-    ---- ---x : Coin Counter
-    ---x ---- : Coin Lock Out
-    --x- ---- : ADPCM Bank
-    x--- ---- : Palette Bank
-*/
+ * ---- ---x : Coin Counter
+ * ---x ---- : Coin Lock Out
+ * --x- ---- : ADPCM Bank
+ * x--- ---- : Palette Bank
+ */
 
 	coin_counter_w( 0, ((data & 0x01) >> 0) );
 	coin_lockout_w( 0, (((~data) & 0x10) >> 4) );
@@ -170,9 +138,9 @@ static WRITE16_HANDLER( srmp2_flags_w )
 static WRITE16_HANDLER( mjyuugi_flags_w )
 {
 /*
-    ---- ---x : Coin Counter
-    ---x ---- : Coin Lock Out
-*/
+ * ---- ---x : Coin Counter
+ * ---x ---- : Coin Lock Out
+ */
 
 	coin_counter_w( 0, ((data & 0x01) >> 0) );
 	coin_lockout_w( 0, (((~data) & 0x10) >> 4) );
@@ -182,9 +150,9 @@ static WRITE16_HANDLER( mjyuugi_flags_w )
 static WRITE16_HANDLER( mjyuugi_adpcm_bank_w )
 {
 /*
-    ---- xxxx : ADPCM Bank
-    --xx ---- : GFX Bank
-*/
+ * ---- xxxx : ADPCM Bank
+ * --xx ---- : GFX Bank
+ */
 	srmp2_adpcm_bank = (data & 0x0f);
 	mjyuugi_gfx_bank = ((data >> 4) & 0x03);
 }
@@ -193,11 +161,11 @@ static WRITE16_HANDLER( mjyuugi_adpcm_bank_w )
 static WRITE16_HANDLER( srmp2_adpcm_code_w )
 {
 /*
-    - Received data may be playing ADPCM number.
-    - 0x000000 - 0x0000ff and 0x010000 - 0x0100ff are offset table.
-    - When the hardware receives the ADPCM number, it refers the offset
-      table and plays the ADPCM for itself.
-*/
+ * - Received data may be playing ADPCM number.
+ * - 0x000000 - 0x0000ff and 0x010000 - 0x0100ff are offset table.
+ * - When the hardware receives the ADPCM number, it refers the offset
+ *   table and plays the ADPCM for itself.
+ */
 
 	unsigned char *ROM = memory_region(REGION_SOUND1);
 
@@ -216,11 +184,11 @@ static WRITE16_HANDLER( srmp2_adpcm_code_w )
 static WRITE8_HANDLER( srmp3_adpcm_code_w )
 {
 /*
-    - Received data may be playing ADPCM number.
-    - 0x000000 - 0x0000ff and 0x010000 - 0x0100ff are offset table.
-    - When the hardware receives the ADPCM number, it refers the offset
-      table and plays the ADPCM for itself.
-*/
+ * - Received data may be playing ADPCM number.
+ * - 0x000000 - 0x0000ff and 0x010000 - 0x0100ff are offset table.
+ * - When the hardware receives the ADPCM number, it refers the offset
+ *   table and plays the ADPCM for itself.
+ */
 
 	unsigned char *ROM = memory_region(REGION_SOUND1);
 
@@ -286,9 +254,9 @@ static READ16_HANDLER( srmp2_cchip_status_1_r )
 static READ16_HANDLER( srmp2_input_1_r )
 {
 /*
-    ---x xxxx : Key code
-    --x- ---- : Player 1 and 2 side flag
-*/
+ * ---x xxxx : Key code
+ * --x- ---- : Player 1 and 2 side flag
+ */
 
 	if (!ACCESSING_LSB)
 	{
@@ -362,9 +330,9 @@ static WRITE16_HANDLER( srmp2_input_2_w )
 static WRITE8_HANDLER( srmp3_rombank_w )
 {
 /*
-    ---x xxxx : MAIN ROM bank
-    xxx- ---- : ADPCM ROM bank
-*/
+ * ---x xxxx : MAIN ROM bank
+ * xxx- ---- : ADPCM ROM bank
+ */
 
 	unsigned char *ROM = memory_region(REGION_CPU1);
 	int addr;
@@ -376,12 +344,6 @@ static WRITE8_HANDLER( srmp3_rombank_w )
 
 	memory_set_bankptr(1, &ROM[addr]);
 }
-
-/**************************************************************************
-
-  Memory Map(s)
-
-**************************************************************************/
 
 
 static ADDRESS_MAP_START( srmp2_readmem, ADDRESS_SPACE_PROGRAM, 16 )
@@ -468,9 +430,9 @@ static READ8_HANDLER( srmp3_cchip_status_1_r )
 static WRITE8_HANDLER( srmp3_input_1_w )
 {
 /*
-    ---- --x- : Player 1 side flag ?
-    ---- -x-- : Player 2 side flag ?
-*/
+ * ---- --x- : Player 1 side flag ?
+ * ---- -x-- : Player 2 side flag ?
+ */
 
 	logerror("PC:%04X DATA:%02X  srmp3_input_1_w\n", activecpu_get_pc(), data);
 
@@ -504,9 +466,9 @@ static WRITE8_HANDLER( srmp3_input_2_w )
 static READ8_HANDLER( srmp3_input_r )
 {
 /*
-    ---x xxxx : Key code
-    --x- ---- : Player 1 and 2 side flag
-*/
+ * ---x xxxx : Key code
+ * --x- ---- : Player 1 and 2 side flag
+ */
 
 	/* Currently I/O port of srmp3 is fully understood. */
 
@@ -514,8 +476,10 @@ static READ8_HANDLER( srmp3_input_r )
 
 	logerror("PC:%04X          srmp3_input_r\n", activecpu_get_pc());
 
-	// PC:0x8903    ROM:0xC903
-	// PC:0x7805    ROM:0x7805
+	/*
+	 * PC:0x8903    ROM:0xC903
+	 * PC:0x7805    ROM:0x7805
+	 */
 
 	if ((activecpu_get_pc() == 0x8903) || (activecpu_get_pc() == 0x7805))	/* Panel keys */
 	{
@@ -535,8 +499,10 @@ static READ8_HANDLER( srmp3_input_r )
 		}
 	}
 
-	// PC:0x8926    ROM:0xC926
-	// PC:0x7822    ROM:0x7822
+	/*
+	 * PC:0x8926    ROM:0xC926
+	 * PC:0x7822    ROM:0x7822
+	 */
 
 	if ((activecpu_get_pc() == 0x8926) || (activecpu_get_pc() == 0x7822))	/* Analizer and memory reset keys */
 	{
@@ -549,10 +515,10 @@ static READ8_HANDLER( srmp3_input_r )
 static WRITE8_HANDLER( srmp3_flags_w )
 {
 /*
-    ---- ---x : Coin Counter
-    ---x ---- : Coin Lock Out
-    xx-- ---- : GFX Bank
-*/
+ * ---- ---x : Coin Counter
+ * ---x ---- : Coin Lock Out
+ * xx-- ---- : GFX Bank
+ */
 
 	coin_counter_w( 0, ((data & 0x01) >> 0) );
 	coin_lockout_w( 0, (((~data) & 0x10) >> 4) );
@@ -601,12 +567,6 @@ static ADDRESS_MAP_START( srmp3_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0xe1, 0xe1) AM_WRITE(AY8910_write_port_0_w)
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-
-  Input Port(s)
-
-***************************************************************************/
 
 #define SETAMJCTRL_PORT3 \
 	PORT_START_TAG("KMI3")	/* KEY MATRIX INPUT (3) */ \
@@ -950,7 +910,7 @@ INPUT_PORTS_START( ponchin )
 	PORT_DIPNAME( 0x30, 0x30, "Player Score" )
 	PORT_DIPSETTING(    0x30, "1000" )
 	PORT_DIPSETTING(    0x20, "2000" )
-//  PORT_DIPSETTING(    0x10, "1000" )
+/* PORT_DIPSETTING(    0x10, "1000" ) */
 	PORT_DIPSETTING(    0x00, "3000" )
 	PORT_DIPNAME( 0x40, 0x40, "Debug Mode (Cheat)")
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
@@ -1029,12 +989,6 @@ INPUT_PORTS_START( ponchin )
 	PORT_BIT ( 0xfff0, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
 
-
-/***************************************************************************
-
-  Machine Driver(s)
-
-***************************************************************************/
 
 static struct AY8910interface srmp2_ay8910_interface =
 {
@@ -1117,7 +1071,7 @@ static MACHINE_DRIVER_START( srmp3 )
 	/* basic machine hardware */
 
 	MDRV_CPU_ADD(Z80, 3500000)		/* 3.50 MHz ? */
-	//      4000000,                /* 4.00 MHz ? */
+	/* 4000000, 4.00 MHz ? */
 	MDRV_CPU_PROGRAM_MAP(srmp3_readmem,srmp3_writemem)
 	MDRV_CPU_IO_MAP(srmp3_readport,srmp3_writeport)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold,1)
@@ -1186,12 +1140,6 @@ static MACHINE_DRIVER_START( mjyuugi )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( srmp2 )
 	ROM_REGION( 0x040000, REGION_CPU1, 0 )					/* 68000 Code */

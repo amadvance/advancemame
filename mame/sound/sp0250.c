@@ -1,22 +1,22 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert
 /*
-   GI SP0250 digital LPC sound synthesizer
-
-   By O. Galibert.
-
-   Unknown:
-   - Exact clock divider
-   - Exact noise algorithm
-   - Exact noise pitch (probably ok)
-   - 7 bits output mapping
-   - Whether the pitch starts counting from 0 or 1
-
-   Unimplemented:
-   - Direct Data test mode (pin 7)
-
-   Sound quite reasonably already though.
-*/
+ * GI SP0250 digital LPC sound synthesizer
+ *
+ * By O. Galibert.
+ *
+ * Unknown:
+ * - Exact clock divider
+ * - Exact noise algorithm
+ * - Exact noise pitch (probably ok)
+ * - 7 bits output mapping
+ * - Whether the pitch starts counting from 0 or 1
+ *
+ * Unimplemented:
+ * - Direct Data test mode (pin 7)
+ *
+ * Sound quite reasonably already though.
+ */
 
 #include <math.h>
 #include "sndintrf.h"
@@ -25,16 +25,16 @@
 #include "sp0250.h"
 
 /*
-standard external clock is 3.12MHz
-the chip provides a 445.7kHz output clock, which is = 3.12MHz / 7
-therefore I expect the clock divider to be a multiple of 7
-Also there are 6 cascading filter stages so I expect the divider to be a multiple of 6.
-
-The SP0250 manual states that the original speech is sampled at 10kHz, so the divider
-should be 312, but 312 = 39*8 so it doesn't look right because a divider by 39 is unlikely.
-
-7*6*8 = 336 gives a 9.286kHz sample rate and matches the samples from the Sega boards.
-*/
+ * standard external clock is 3.12MHz
+ * the chip provides a 445.7kHz output clock, which is = 3.12MHz / 7
+ * therefore I expect the clock divider to be a multiple of 7
+ * Also there are 6 cascading filter stages so I expect the divider to be a multiple of 6.
+ *
+ * The SP0250 manual states that the original speech is sampled at 10kHz, so the divider
+ * should be 312, but 312 = 39*8 so it doesn't look right because a divider by 39 is unlikely.
+ *
+ * 7*6*8 = 336 gives a 9.286kHz sample rate and matches the samples from the Sega boards.
+ */
 #define CLOCK_DIVIDER (7*6*8)
 
 struct sp0250
@@ -67,7 +67,7 @@ static UINT16 sp0250_ga(UINT8 v)
 
 static INT16 sp0250_gc(UINT8 v)
 {
-	// Internal ROM to the chip, cf. manual
+	/* Internal ROM to the chip, cf. manual */
 	static const UINT16 coefs[128] =
 	{
 		  0,   9,  17,  25,  33,  41,  49,  57,  65,  73,  81,  89,  97, 105, 113, 121,
@@ -146,7 +146,7 @@ static void sp0250_update(void *param, stream_sample_t **inputs, stream_sample_t
 			}
 			else
 			{
-				// Borrowing the ay noise generation LFSR
+				/* Borrowing the ay noise generation LFSR */
 				if(sp->RNG & 1)
 				{
 					z0 = sp->amp;
@@ -166,9 +166,9 @@ static void sp0250_update(void *param, stream_sample_t **inputs, stream_sample_t
 				sp->filter[f].z1 = z0;
 			}
 
-			// Physical resolution is only 7 bits, but heh
+			/* Physical resolution is only 7 bits, but heh */
 
-			// max amplitude is 0x0f80 so we have margin to push up the output
+			/* max amplitude is 0x0f80 so we have margin to push up the output */
 			output[i] = z0 << 3;
 
 			sp->pcount++;
@@ -230,10 +230,6 @@ WRITE8_HANDLER( sp0250_w )
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void sp0250_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -247,15 +243,15 @@ void sp0250_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = sp0250_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = sp0250_start;				break;
 		case SNDINFO_PTR_STOP:							/* Nothing */							break;
 		case SNDINFO_PTR_RESET:							/* Nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "SP0250";						break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "GI speech";					break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.1";						break;

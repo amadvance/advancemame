@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino
-/*  Namco System NA1/2 Video Hardware */
+/*
+ * Namco System NA1/2 Video Hardware
+ */
 
 #include "driver.h"
 #include "namcona1.h"
@@ -62,8 +64,6 @@ static void tilemap_get_info1(int tile_index){ tilemap_get_info(tile_index,1*0x1
 static void tilemap_get_info2(int tile_index){ tilemap_get_info(tile_index,2*0x1000+videoram16,tilemap_palette_bank[2]); }
 static void tilemap_get_info3(int tile_index){ tilemap_get_info(tile_index,3*0x1000+videoram16,tilemap_palette_bank[3]); }
 
-/*************************************************************************/
-
 WRITE16_HANDLER( namcona1_videoram_w )
 {
 	COMBINE_DATA( &videoram16[offset] );
@@ -74,8 +74,6 @@ READ16_HANDLER( namcona1_videoram_r )
 {
 	return videoram16[offset];
 } /* namcona1_videoram_r */
-
-/*************************************************************************/
 
 static void
 UpdatePalette( int offset )
@@ -115,8 +113,6 @@ WRITE16_HANDLER( namcona1_paletteram_w )
 		palette_is_dirty = 1;
 	}
 }
-
-/*************************************************************************/
 
 static const gfx_layout shape_layout =
 {
@@ -267,8 +263,6 @@ VIDEO_START( namcona1 )
 	return -1; /* error */
 } /* namcona1_vh_start */
 
-/*************************************************************************/
-
 static void pdraw_masked_tile(
 		mame_bitmap *bitmap,
 		unsigned code,
@@ -287,9 +281,9 @@ static void pdraw_masked_tile(
 	int x,y;
 
 	/*
-     *  custom blitter for drawing a masked 8x8x8BPP tile
-     *  - assumes there is an 8 pixel overdraw region on the screen bitmap for clipping
-     */
+	 * custom blitter for drawing a masked 8x8x8BPP tile
+	 * - assumes there is an 8 pixel overdraw region on the screen bitmap for clipping
+	 */
 	if( sx > -8 &&
 		sy > -8 &&
 		sx < bitmap->width &&
@@ -305,10 +299,11 @@ static void pdraw_masked_tile(
 		mask_addr = mask->gfxdata + code * mask->char_modulo;
 		mask_pitch = mask->line_modulo;
 
-		/* The way we render shadows makes some Emeralda text invisible.
-         * The relevant text is composed of sprites with the shadow bit set,
-         * displayed over a black backdrop.
-         */
+		/*
+		 * The way we render shadows makes some Emeralda text invisible.
+		 * The relevant text is composed of sprites with the shadow bit set,
+		 * displayed over a black backdrop.
+		 */
 		if( bShadow && namcona1_gametype!=NAMCO_EMERALDA )
 		{
 			for( y=0; y<8; y++ )
@@ -562,12 +557,13 @@ static void draw_pixel_line( UINT16 *pDest, UINT8 *pPri, UINT16 *pSource, const 
 
 static void draw_background( mame_bitmap *bitmap, const rectangle *cliprect, int which, int primask )
 {
-	/*          scrollx lineselect
-     *  tmap0   ffe000  ffe200
-     *  tmap1   ffe400  ffe600
-     *  tmap2   ffe800  ffea00
-     *  tmap3   ffec00  ffee00
-     */
+	/*
+	 * scrollx lineselect
+	 * tmap0   ffe000  ffe200
+	 * tmap1   ffe400  ffe600
+	 * tmap2   ffe800  ffea00
+	 * tmap3   ffec00  ffee00
+	 */
 	int xadjust = 0x3a - which*2;
 	const UINT16 *scroll = namcona1_scroll+0x200*which;
 	int line;
@@ -606,9 +602,10 @@ static void draw_background( mame_bitmap *bitmap, const rectangle *cliprect, int
 		{
 			if( xdata == 0xc001 )
 			{
-				/* This is a simplification, but produces the correct behavior for the only game that uses this
-                 * feature, Numan Athletics.
-                 */
+				/*
+				 * This is a simplification, but produces the correct behavior for the only game that uses this
+				 * feature, Numan Athletics.
+				 */
 				draw_pixel_line(
 					bitmap->line[line],
 					priority_bitmap->line[line],

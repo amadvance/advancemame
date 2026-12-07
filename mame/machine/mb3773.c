@@ -5,7 +5,6 @@
  *
  * Todo:
  *  Calculate the timeout from parameters.
- *
  */
 
 #include "machine/mb3773.h"

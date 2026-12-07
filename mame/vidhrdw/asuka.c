@@ -6,8 +6,6 @@
 #define TC0100SCN_GFX_NUM 1
 
 
-/**********************************************************/
-
 int asuka_core_video_start(int x_offs,int buffering)
 {
 	if (PC090OJ_vh_start(0,0,8,buffering))	/* gfxset, x offset, y offset, buffering */
@@ -37,20 +35,12 @@ VIDEO_START( cadash )
 	return (asuka_core_video_start(1,1));
 }
 
-/**************************************************************
-                 SPRITE READ AND WRITE HANDLERS
-**************************************************************/
-
 WRITE16_HANDLER( asuka_spritectrl_w )
 {
 	/* Bits 2-5 are color bank; in asuka games bit 0 is global priority */
 	PC090OJ_sprite_ctrl = ((data & 0x3c) >> 2) | ((data & 0x1) << 15);
 }
 
-
-/**************************************************************
-                        SCREEN REFRESH
-**************************************************************/
 
 VIDEO_UPDATE( asuka )
 {

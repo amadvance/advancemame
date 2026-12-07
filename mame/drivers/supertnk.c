@@ -1,100 +1,86 @@
 // license:GPL-2.0+
 // copyright-holders:Norbert Kehrer
-/***************************************************************************
-
-Super Tank
-(c) 1981 Video Games GmbH
-
-Reverse-engineering and MAME driver by Norbert Kehrer (December 2003).
-
-****************************************************************************
-
-
-Hardware:
----------
-
-CPU     TMS9980 (Texas Instruments)
-Sound chip  AY-3-8910
-
-
-Memory map:
------------
-
->0000 - >07ff   Fixed ROM
->0800 - >17ff   Bank-switched ROM
->1800 - >1bff   RAM
->1efc       Input port 1
->1efd       Input port 2
->1efe       Read:  DIP switch port 1
-        Write: Control port of AY-3-8910 sound chip
->1eff       Read: DIP switch port 2
-        Write: Data port of AY-3-8910
->2000 - >3fff   Video RAM (CPU view of it, in reality there are 24 KB on the video board)
-
-
-Input ports:
-------------
-
-Input port 0, mapped to memory address 0x1efc:
-7654 3210
-0          Player 2 Right
- 0         Player 2 Left
-  0        Player 2 Down
-   0       Player 2 Up
-     0     Player 1 Right
-      0    Player 1 Left
-       0   Player 1 Down
-        0  Player 1 Up
-
-Input port 1, mapped to memory address 0x1efd:
-7654 3210
-0          Player 2 Fire
- 0         Player 1 Fire
-  0        ??
-   0       ??
-     0     Start 1 player game
-      0    Start 2 players game
-       0   Coin (strobe)
-        0  ??
-
-
-DIP switch ports:
------------------
-
-DIP switch port 1, mapped to memory address 0x1efe:
-7654 3210
-0          Not used (?)
- 0         Not used (?)
-  0        Tanks per player: 1 = 5 tanks, 0 = 3 tanks
-   0       Extra tank: 1 = at 10,000, 0 = at 15,000 pts.
-     000   Coinage
-        0  Not used (?)
-
-DIP switch port 2, mapped to memory address 0x1eff:
-7654 3210
-1          ??
- 1         ??
-  1        ??
-   1       ??
-     1     ??
-      1    ??
-       1   ??
-        1  ??
-
-
-CRU lines:
-----------
-
->400    Select bitplane for writes into video RAM (bit 1)
->401    Select bitplane for writes into video RAM (bit 0)
->402    ROM bank selector (bit 1)
->404    ROM bank selector (bit 0)
->406    Interrupt acknowledge (clears interrupt line)
->407    Watchdog reset (?)
->b12    Unknown, maybe some special-hardware sound effect or lights blinking (?)
->b13    Unknown, maybe some special-hardware sound effect or lights blinking (?)
-
-***************************************************************************/
+/*
+ * Super Tank
+ * (c) 1981 Video Games GmbH
+ *
+ * Reverse-engineering and MAME driver by Norbert Kehrer (December 2003).
+ *
+ * Hardware:
+ *
+ * CPU     TMS9980 (Texas Instruments)
+ * Sound chip  AY-3-8910
+ *
+ * Memory map:
+ *
+ * >0000 - >07ff   Fixed ROM
+ * >0800 - >17ff   Bank-switched ROM
+ * >1800 - >1bff   RAM
+ * >1efc       Input port 1
+ * >1efd       Input port 2
+ * >1efe       Read:  DIP switch port 1
+ *         Write: Control port of AY-3-8910 sound chip
+ * >1eff       Read: DIP switch port 2
+ *         Write: Data port of AY-3-8910
+ * >2000 - >3fff   Video RAM (CPU view of it, in reality there are 24 KB on the video board)
+ *
+ * Input ports:
+ *
+ * Input port 0, mapped to memory address 0x1efc:
+ * 7654 3210
+ * 0          Player 2 Right
+ *  0         Player 2 Left
+ *   0        Player 2 Down
+ *    0       Player 2 Up
+ *      0     Player 1 Right
+ *       0    Player 1 Left
+ *        0   Player 1 Down
+ *         0  Player 1 Up
+ *
+ * Input port 1, mapped to memory address 0x1efd:
+ * 7654 3210
+ * 0          Player 2 Fire
+ *  0         Player 1 Fire
+ *   0        ??
+ *    0       ??
+ *      0     Start 1 player game
+ *       0    Start 2 players game
+ *        0   Coin (strobe)
+ *         0  ??
+ *
+ * DIP switch ports:
+ *
+ * DIP switch port 1, mapped to memory address 0x1efe:
+ * 7654 3210
+ * 0          Not used (?)
+ *  0         Not used (?)
+ *   0        Tanks per player: 1 = 5 tanks, 0 = 3 tanks
+ *    0       Extra tank: 1 = at 10,000, 0 = at 15,000 pts.
+ *      000   Coinage
+ *         0  Not used (?)
+ *
+ * DIP switch port 2, mapped to memory address 0x1eff:
+ * 7654 3210
+ * 1          ??
+ *  1         ??
+ *   1        ??
+ *    1       ??
+ *      1     ??
+ *       1    ??
+ *        1   ??
+ *         1  ??
+ *
+ * CRU lines:
+ *
+ * >400    Select bitplane for writes into video RAM (bit 1)
+ * >401    Select bitplane for writes into video RAM (bit 0)
+ * >402    ROM bank selector (bit 1)
+ * >404    ROM bank selector (bit 0)
+ * >406    Interrupt acknowledge (clears interrupt line)
+ * >407    Watchdog reset (?)
+ * >b12    Unknown, maybe some special-hardware sound effect or lights blinking (?)
+ * >b13    Unknown, maybe some special-hardware sound effect or lights blinking (?)
+ */
 
 
 #include "driver.h"
@@ -423,6 +409,6 @@ DRIVER_INIT( supertnk ){
 
 
 
-/*          rom       parent     machine   inp       init */
+/* rom       parent     machine   inp       init */
 GAME( 1981, supertnk,  0,        supertnk, supertnk, supertnk, ROT90, "Video Games GmbH", "Super Tank", 0 )
 

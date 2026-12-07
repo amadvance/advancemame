@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/***************************************************************************
-
-    Atari Night Driver hardware
-
-***************************************************************************/
+/*
+ * Atari Night Driver hardware
+ */
 
 #include "driver.h"
 #include "includes/nitedrvr.h"

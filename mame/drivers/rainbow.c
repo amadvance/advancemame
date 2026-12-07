@@ -1,206 +1,192 @@
 // license:GPL-2.0+
 // copyright-holders:Miodrag Milanovic,Karl-Ludwig Deisenhofer
-/***************************************************************************
-
-Rainbow Islands  (c) Taito 1987   + Jumping
-===============
-
-driver by Mike Coates
-
-c-chip enhanced by Robert Gallagher, with many thanks to Tormod Tjaberg for providing
-his PCB for dumping/collecting the c-chip data from Rainbow Islands Extra.
-
-                            ***
-
-Notes on Rainbow Islands romsets by Robert Gallagher
-----------------------------------------------------
-
-There are 3 code segments that differ between Rainbow Islands old and new
-version. They are all related to secret rooms;
-
-   The first code segment is entered at the start of a secret room.
-
-
-         rainbowo                             rainbow
-   $55EE lea    $C01308,a0              $55EE lea    $C00B08,a0
-         move.w #$13,d0                       bsr    $561C
-   $55F8 move.w #$15fa,2(a0)                  lea    $C00D08,a0
-         move.w #$15fa,6(a0)                  bsr    $561C
-         move.w #$15fa,$102(a0)               lea    $C00F08,a0
-         move.w #$15fa,$106(a0)               bsr    $561C
-         adda.l #8,a0                         lea    $C01108,a0
-         dbf    d0,$55F8                      bsr    $561C
-         rts                            $561C lea    $C01308,a0
-                                              move.w #$13,d0
-                                              ...
-
-   The next code segment fixes the bonus related to entering ALL 10 Secret rooms.
-   In Rainbow Islands, If you enter the last secret room, you receive a 10,000,000
-   point bonus. If you have entered all 10 secret rooms, you receive a 50,000,000 point
-   bonus. (BUG THAT'S NOT A BUG - the games says 1,000,000 and 5,000,000, but the code gives
-   you 10mil and 50mil)
-   The counter is in $10D05C.b, the (rainbowo) romset never increments this counter, making
-   it impossible to achieve.
-
-   $56A2 cmpi.w #$31,$11c6(a5)          $56CA addi.b #1,$105C(a5)   ;increment the secret room count
-         bne                                  cmpi.w #$31,$11c6(a5) ;is it round 49 (50)?
-                                              bne
-
-   The final change fixes a Secret room bug that was noted by Stefan Jokisch.
-   In (rainbowo) it is possible to scroll the screen inside a secret room.
-   You can walk right off the top of the screen, and scroll the 'next' secret
-   room into view. This is fixed in (rainbow) with the following code;
-
-   $5F06 move.b #1,d0                   $5F34 tst.b  $11c4(a5)  ; in secret room?
-         jsr    $1736                         bne    $600A      ; exit this routine, which is getting
-                                              move.b #1,d0      ; the room height from c-chip bank 1
-                                              jsr    $1736      ; which we don't need
-                                              ...
-                                        $600A rts
-
-   The (jumping) bootleg is based on the (rainbowo) roms.
-
-Notes on Rainbow Islands Extra by Robert Gallagher
---------------------------------------------------
-   In Rainbow Islands Extra, there are more changes than just the differing enemies/rounds.
-
-   In RIE if you end a level with the same 2 digits in your score as xxxx220, you will receive
-   items at the "GOAL IN" worth 3000 points each (instead of 500pts) as:
-
-   00 = french fries
-   11 = neopolaton ice cream
-   22 = creme caramel
-   33 = hamburgers
-   44 = cake slice
-   55 = iced bun
-   66 = mug of beer
-   77 = hotdog on a stick
-   88 = vanilla ice cream
-   99 = blue popsicle
-
-   There are two other possibilities:
-   moneybags - worth 500pts if you don't have double digits, or worth 3000 points if you do (any)
-               if you got the 'Money Coin' powerup in a secret room.
-   hearts - worth 10,000 each, this is based on a timer in 0x0010DBA4 && 128 == 0, making this a
-            1 in 128 chance.
-
-
-   The items received in 'Secret Room' are not the same as Rainbow Islands. They are based on
-   the LAST diamond you collect in the round before entering. That is; you must still collect
-   the 7 diamonds in order, Red, Orange, Yellow... to enter a secret room, however, AFTER completing
-   this, you can still collect diamonds. If you collect (last), you get:
-
-   Red - Book of Continues - this allows you to continue after world 7
-   Orange - Money Bag - this will make a 100,000pt Money bag fall from the sky on every round.
-            it will also make all fruit at 'GOAL IN' into money bags.
-   Yellow - Key - when taken, this will show the Secret room code completely for about 8 seconds.
-   Green - Protection Fairy, gives you the protection fairy for about 8 seconds at the beginning
-           of each round, or after you die. (NOT perm. like RI, code at $C528 in RIE handles this,
-           and is distinctly different from the code at $BC8C in RI)
-   Blue - Yellow Potion, gives you perm. fast rainbow power
-   Indigo - Red Potion, gives you perm. 2X rainbow power
-   Violet - Shoes, gives you perm. fast feet.
-
-   Unlike the secret rooms in Rainbow Islands, in Rainbow Islands Extra, only 2 letters of the code
-   for that room are revealed. The first letter, and the second letter will corespond to the last
-   diamond collected before entering the secret room. (You can see this with the coloured hearts
-   that remain). The idea is that you must enter the secret room 7X to get the full code, making the
-   game harder. Otherwise, collecting a yellow diamond will give you the 'key' to the room, and reveal
-   the code for about 5 seconds.
-
-   In the secret rooms of RIE there is an added bonus; If you exit the room without collecting the
-   power-up item, you will receive a 1,000,000pt bonus. The text in the room in Japanese reads:
-   "KYOUKA-SOUBI WO TORAZUNI DERUTO 1000000 TEN HAIRUYO !!"
-
-   If you enter all 10 secret rooms in Rainbow Islands Extra, and do NOT collect the powerups in
-   _any_ of the rooms, you will receive "SPECIAL BIG BONUS !! 50000000 PTS."
-
-   If you enter all 10 secret rooms, and do NOT collect the bubble-rainbow power in secret room 10,
-   (though you may collect them in others) you will receive "SPECIAL BIG BONUS !! 10000000 PTS."
-
-   If you collect the bubble-rainbow power in secret room 10, you will receive "ALL ROOM CLEAR
-   5000000" bonus instead.
-
-   In Rainbow Islands Extra (as in Rainbow Islands), if you collect 2 of any colour 'cane'...
-     (canes are collected for collecting 7 of one colour of diamond, WITHOUT 'complete' happening, or
-     if 'complete', you must collect 7 of the same colour diamond within one round. (the diamond
-     counters are reset to one at the beginning of each round once 'complete' has occured).
-   ...you will receive a 'Potion' (not Rainbow powerup potions)
-   of the appropriate colour. Once collected, you will receive a
-   100,000pts. large fruit item at 'GOAL IN' for that round. Although the code for this is present in
-   Rainbow Islands, it is rarely seen. This is not a result of poor emulation, but rather poor coding;
-   In both RI and RIE, there are tables that indicate which special item is deserved, and what actions
-   are required to earn them. (the number of times the event must occur).
-   In both RI and RIE, you receive a special item for every 3rd enemy you kill as:
-   1. Shoes
-   2. Red Potion
-   3. Yellow Potion
-   4. Red Potion
-   5. Crystal Ball
-   6. Yellow star
-   7. Red Star
-   8. - Special item - depending on what you deserve.
-
-   The Special item table can be found at $ADC0 in RI, and $B5E8 in RIE. This table is checked in
-   linear fashion until a special item requirement is met.
-   items 24/25/26 are: Blue Ring/Violet Ring/Red Ring.
-   To get these items you collect: Red Potion/Yellow Potion/Shoes. (note that each potion collect =+2)
-   In Rainbow Islands, this table shows that we need only collect:
-   3 red potions (but each one counts as +2 if you created it, or +1 if you 'found' it in a level),
-   3 yellow potions ""
-   3 red shoes (only count as one)
-   The 'canes', and 'potions' occur -after- these entries (cane index 27-33, potion index 34-40)
-   So the reason that you (rarely!) see the canes, and hence the potions in RI, is because you will
-   almost ALWAYS satisfy at least one of these requirements: 2 RED potions are given before 1 'special'
-   In Rainbow Islands Extra however, the canes are more common. This is because the index shows that
-   we need to collect 12/12/12 of the above before we can get the rings.
-
-   One more condition has been added to RIE regards this;
-   if _no_ special item has been earned, you will receive a Potion that is the same colour as the
-   LAST diamond you have collected in the round.
-
-
-
-Bugs in Jumping
----------------
-
-The bootleggers didn't defeat the protection completely: Secret
-rooms are broken, some dying enemy sprites have obviously wrong
-graphics, monsters are falling through platforms etc.
-
-
-Secret rooms in Rainbow Islands
--------------------------------
-
-Getting the small diamonds in order (red through to purple) opens
-a secret door in the boss room. The trick is to turn an enemy into
-a diamond of a specific color: It depends on its x position and
-direction. There is a cheat code at the top of each secret room
-that can be entered on the copyright screen:
-
-    L -> left
-    R -> right
-    J -> jump
-    B -> rainbow
-    S -> start
-
-                  |  regular   |  extra
-    --------------+------------+------------
-    Fast Feet     |  BLRBJSBJ  |  SLLSRJRR
-    Red Potion    |  RJSBJLBR  |  JLSSSBRJ
-    Yellow Potion |  SSSLLRRS  |  BRSLJSLJ
-    Hint A        |  BJBJBJRS  |  BJBJBJRS
-    Hint B        |  LJLSLBLS  |  LJLSLBLS
-    Continue      |  LBSJRLJL  |  LJLRSJJJ
-    Money Bags    |  RRLLBBJS  |  LLSBRRJB
-    Money + Cont  |  RRRRSBSJ  |  RSJRLBRS
-    Hint C        |  SJBLRJSR  |  SJBLRJSR
-    100M Counter  |  SRBJSLSB  |  BBSSJJJJ
-    Hint D        |  N/A       |  BBJJRLSL
-    Hint E        |  N/A       |  LRSLRSJR
-    Hint F        |  N/A       |  SBJLSBRR
-
-***************************************************************************/
+/*
+ * Rainbow Islands  (c) Taito 1987   + Jumping
+ *
+ * driver by Mike Coates
+ *
+ * c-chip enhanced by Robert Gallagher, with many thanks to Tormod Tjaberg for providing
+ * his PCB for dumping/collecting the c-chip data from Rainbow Islands Extra.
+ *
+ * Notes on Rainbow Islands romsets by Robert Gallagher
+ *
+ * There are 3 code segments that differ between Rainbow Islands old and new
+ * version. They are all related to secret rooms;
+ *
+ *    The first code segment is entered at the start of a secret room.
+ *
+ *          rainbowo                             rainbow
+ *    $55EE lea    $C01308,a0              $55EE lea    $C00B08,a0
+ *          move.w #$13,d0                       bsr    $561C
+ *    $55F8 move.w #$15fa,2(a0)                  lea    $C00D08,a0
+ *          move.w #$15fa,6(a0)                  bsr    $561C
+ *          move.w #$15fa,$102(a0)               lea    $C00F08,a0
+ *          move.w #$15fa,$106(a0)               bsr    $561C
+ *          adda.l #8,a0                         lea    $C01108,a0
+ *          dbf    d0,$55F8                      bsr    $561C
+ *          rts                            $561C lea    $C01308,a0
+ *                                               move.w #$13,d0
+ *                                               ...
+ *
+ *    The next code segment fixes the bonus related to entering ALL 10 Secret rooms.
+ *    In Rainbow Islands, If you enter the last secret room, you receive a 10,000,000
+ *    point bonus. If you have entered all 10 secret rooms, you receive a 50,000,000 point
+ *    bonus. (BUG THAT'S NOT A BUG - the games says 1,000,000 and 5,000,000, but the code gives
+ *    you 10mil and 50mil)
+ *    The counter is in $10D05C.b, the (rainbowo) romset never increments this counter, making
+ *    it impossible to achieve.
+ *
+ *    $56A2 cmpi.w #$31,$11c6(a5)          $56CA addi.b #1,$105C(a5)   ;increment the secret room count
+ *          bne                                  cmpi.w #$31,$11c6(a5) ;is it round 49 (50)?
+ *                                               bne
+ *
+ *    The final change fixes a Secret room bug that was noted by Stefan Jokisch.
+ *    In (rainbowo) it is possible to scroll the screen inside a secret room.
+ *    You can walk right off the top of the screen, and scroll the 'next' secret
+ *    room into view. This is fixed in (rainbow) with the following code;
+ *
+ *    $5F06 move.b #1,d0                   $5F34 tst.b  $11c4(a5)  ; in secret room?
+ *          jsr    $1736                         bne    $600A      ; exit this routine, which is getting
+ *                                               move.b #1,d0      ; the room height from c-chip bank 1
+ *                                               jsr    $1736      ; which we don't need
+ *                                               ...
+ *                                         $600A rts
+ *
+ *    The (jumping) bootleg is based on the (rainbowo) roms.
+ *
+ * Notes on Rainbow Islands Extra by Robert Gallagher
+ *    In Rainbow Islands Extra, there are more changes than just the differing enemies/rounds.
+ *
+ *    In RIE if you end a level with the same 2 digits in your score as xxxx220, you will receive
+ *    items at the "GOAL IN" worth 3000 points each (instead of 500pts) as:
+ *
+ *    00 = french fries
+ *    11 = neopolaton ice cream
+ *    22 = creme caramel
+ *    33 = hamburgers
+ *    44 = cake slice
+ *    55 = iced bun
+ *    66 = mug of beer
+ *    77 = hotdog on a stick
+ *    88 = vanilla ice cream
+ *    99 = blue popsicle
+ *
+ *    There are two other possibilities:
+ *    moneybags - worth 500pts if you don't have double digits, or worth 3000 points if you do (any)
+ *                if you got the 'Money Coin' powerup in a secret room.
+ *    hearts - worth 10,000 each, this is based on a timer in 0x0010DBA4 && 128 == 0, making this a
+ *             1 in 128 chance.
+ *
+ *    The items received in 'Secret Room' are not the same as Rainbow Islands. They are based on
+ *    the LAST diamond you collect in the round before entering. That is; you must still collect
+ *    the 7 diamonds in order, Red, Orange, Yellow... to enter a secret room, however, AFTER completing
+ *    this, you can still collect diamonds. If you collect (last), you get:
+ *
+ *    Red - Book of Continues - this allows you to continue after world 7
+ *    Orange - Money Bag - this will make a 100,000pt Money bag fall from the sky on every round.
+ *             it will also make all fruit at 'GOAL IN' into money bags.
+ *    Yellow - Key - when taken, this will show the Secret room code completely for about 8 seconds.
+ *    Green - Protection Fairy, gives you the protection fairy for about 8 seconds at the beginning
+ *            of each round, or after you die. (NOT perm. like RI, code at $C528 in RIE handles this,
+ *            and is distinctly different from the code at $BC8C in RI)
+ *    Blue - Yellow Potion, gives you perm. fast rainbow power
+ *    Indigo - Red Potion, gives you perm. 2X rainbow power
+ *    Violet - Shoes, gives you perm. fast feet.
+ *
+ *    Unlike the secret rooms in Rainbow Islands, in Rainbow Islands Extra, only 2 letters of the code
+ *    for that room are revealed. The first letter, and the second letter will corespond to the last
+ *    diamond collected before entering the secret room. (You can see this with the coloured hearts
+ *    that remain). The idea is that you must enter the secret room 7X to get the full code, making the
+ *    game harder. Otherwise, collecting a yellow diamond will give you the 'key' to the room, and reveal
+ *    the code for about 5 seconds.
+ *
+ *    In the secret rooms of RIE there is an added bonus; If you exit the room without collecting the
+ *    power-up item, you will receive a 1,000,000pt bonus. The text in the room in Japanese reads:
+ *    "KYOUKA-SOUBI WO TORAZUNI DERUTO 1000000 TEN HAIRUYO !!"
+ *
+ *    If you enter all 10 secret rooms in Rainbow Islands Extra, and do NOT collect the powerups in
+ *    _any_ of the rooms, you will receive "SPECIAL BIG BONUS !! 50000000 PTS."
+ *
+ *    If you enter all 10 secret rooms, and do NOT collect the bubble-rainbow power in secret room 10,
+ *    (though you may collect them in others) you will receive "SPECIAL BIG BONUS !! 10000000 PTS."
+ *
+ *    If you collect the bubble-rainbow power in secret room 10, you will receive "ALL ROOM CLEAR
+ *    5000000" bonus instead.
+ *
+ *    In Rainbow Islands Extra (as in Rainbow Islands), if you collect 2 of any colour 'cane'...
+ *      (canes are collected for collecting 7 of one colour of diamond, WITHOUT 'complete' happening, or
+ *      if 'complete', you must collect 7 of the same colour diamond within one round. (the diamond
+ *      counters are reset to one at the beginning of each round once 'complete' has occured).
+ *    ...you will receive a 'Potion' (not Rainbow powerup potions)
+ *    of the appropriate colour. Once collected, you will receive a
+ *    100,000pts. large fruit item at 'GOAL IN' for that round. Although the code for this is present in
+ *    Rainbow Islands, it is rarely seen. This is not a result of poor emulation, but rather poor coding;
+ *    In both RI and RIE, there are tables that indicate which special item is deserved, and what actions
+ *    are required to earn them. (the number of times the event must occur).
+ *    In both RI and RIE, you receive a special item for every 3rd enemy you kill as:
+ *    1. Shoes
+ *    2. Red Potion
+ *    3. Yellow Potion
+ *    4. Red Potion
+ *    5. Crystal Ball
+ *    6. Yellow star
+ *    7. Red Star
+ *    8. - Special item - depending on what you deserve.
+ *
+ *    The Special item table can be found at $ADC0 in RI, and $B5E8 in RIE. This table is checked in
+ *    linear fashion until a special item requirement is met.
+ *    items 24/25/26 are: Blue Ring/Violet Ring/Red Ring.
+ *    To get these items you collect: Red Potion/Yellow Potion/Shoes. (note that each potion collect =+2)
+ *    In Rainbow Islands, this table shows that we need only collect:
+ *    3 red potions (but each one counts as +2 if you created it, or +1 if you 'found' it in a level),
+ *    3 yellow potions ""
+ *    3 red shoes (only count as one)
+ *    The 'canes', and 'potions' occur -after- these entries (cane index 27-33, potion index 34-40)
+ *    So the reason that you (rarely!) see the canes, and hence the potions in RI, is because you will
+ *    almost ALWAYS satisfy at least one of these requirements: 2 RED potions are given before 1 'special'
+ *    In Rainbow Islands Extra however, the canes are more common. This is because the index shows that
+ *    we need to collect 12/12/12 of the above before we can get the rings.
+ *
+ *    One more condition has been added to RIE regards this;
+ *    if _no_ special item has been earned, you will receive a Potion that is the same colour as the
+ *    LAST diamond you have collected in the round.
+ *
+ * Bugs in Jumping
+ *
+ * The bootleggers didn't defeat the protection completely: Secret
+ * rooms are broken, some dying enemy sprites have obviously wrong
+ * graphics, monsters are falling through platforms etc.
+ *
+ * Secret rooms in Rainbow Islands
+ *
+ * Getting the small diamonds in order (red through to purple) opens
+ * a secret door in the boss room. The trick is to turn an enemy into
+ * a diamond of a specific color: It depends on its x position and
+ * direction. There is a cheat code at the top of each secret room
+ * that can be entered on the copyright screen:
+ *
+ *     L -> left
+ *     R -> right
+ *     J -> jump
+ *     B -> rainbow
+ *     S -> start
+ *
+ *                   |  regular   |  extra
+ *     --------------+------------+------------
+ *     Fast Feet     |  BLRBJSBJ  |  SLLSRJRR
+ *     Red Potion    |  RJSBJLBR  |  JLSSSBRJ
+ *     Yellow Potion |  SSSLLRRS  |  BRSLJSLJ
+ *     Hint A        |  BJBJBJRS  |  BJBJBJRS
+ *     Hint B        |  LJLSLBLS  |  LJLSLBLS
+ *     Continue      |  LBSJRLJL  |  LJLRSJJJ
+ *     Money Bags    |  RRLLBBJS  |  LLSBRRJB
+ *     Money + Cont  |  RRRRSBSJ  |  RSJRLBRS
+ *     Hint C        |  SJBLRJSR  |  SJBLRJSR
+ *     100M Counter  |  SRBJSLSB  |  BBSSJJJJ
+ *     Hint D        |  N/A       |  BBJJRLSL
+ *     Hint E        |  N/A       |  LRSLRSJR
+ *     Hint F        |  N/A       |  SBJLSBRR
+ */
 
 #include "driver.h"
 #include "vidhrdw/taitoic.h"
@@ -237,10 +223,6 @@ static WRITE16_HANDLER( jumping_sound_w )
 	}
 }
 
-
-/***************************************************************************
-                            MEMORY STRUCTURES
-***************************************************************************/
 
 static ADDRESS_MAP_START( rainbow_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM)
@@ -310,13 +292,12 @@ static ADDRESS_MAP_START( jumping_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-/**********************************************************
-                         SOUND
-
-              Rainbow uses a YM2151 and YM3012
-              Jumping uses two YM2203's
-***********************************************************/
-
+/**
+ *            SOUND
+ *
+ * Rainbow uses a YM2151 and YM3012
+ * Jumping uses two YM2203's
+ */
 static WRITE8_HANDLER( bankswitch_w )
 {
 	memory_set_bankptr(5, memory_region(REGION_CPU2) + ((data - 1) & 3) * 0x4000 + 0x10000);
@@ -365,10 +346,6 @@ static ADDRESS_MAP_START( jumping_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xbc00, 0xbc00) AM_WRITE(MWA8_NOP)	/* looks like a bankswitch, but sound works with or without it */
 ADDRESS_MAP_END
 
-
-/***********************************************************
-             INPUT PORTS, DIPs
-***********************************************************/
 
 INPUT_PORTS_START( rainbow )
 	PORT_START	/* DIP SWITCH A */
@@ -507,10 +484,6 @@ INPUT_PORTS_START( jumping )
 INPUT_PORTS_END
 
 
-/**************************************************************
-                         GFX DECODING
-**************************************************************/
-
 static const gfx_layout tilelayout =
 {
 	8,8,    /* 8*8 tiles */
@@ -572,12 +545,9 @@ static const gfx_decode jumping_gfxdecodeinfo[] =
 };
 
 
-/**************************************************************
-                   YM2151 & YM2203 (SOUND)
-**************************************************************/
-
-/* handler called by the YM2151 emulator when the internal timers cause an IRQ */
-
+/**
+ * Handler called by the YM2151 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int irq)
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -589,10 +559,6 @@ static struct YM2151interface ym2151_interface =
 	bankswitch_w
 };
 
-
-/***********************************************************
-                      MACHINE DRIVERS
-***********************************************************/
 
 static MACHINE_DRIVER_START( rainbow )
 
@@ -662,10 +628,6 @@ static MACHINE_DRIVER_START( jumping )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.30)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-                                  DRIVERS
-***************************************************************************/
 
 ROM_START( rainbow )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )

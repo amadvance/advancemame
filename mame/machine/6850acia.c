@@ -1,32 +1,30 @@
 // license:BSD-3-Clause
 // copyright-holders:smf
-/**********************************************************************
-
-    Motorola 6850 ACIA interface and emulation
-
-    This function is a simple emulation of a pair of MC6850
-    Asynchronous Communications Interface Adapters.
-
-**********************************************************************/
+/*
+ * Motorola 6850 ACIA interface and emulation
+ *
+ * This function is a simple emulation of a pair of MC6850
+ * Asynchronous Communications Interface Adapters.
+ */
 
 #include "driver.h"
 #include "6850acia.h"
 
-UINT8 m6850_irq_state; // referenced from machine/mpu4.c
-void update_mpu68_interrupts(void); // referenced from machine/mpu4.c
+UINT8 m6850_irq_state; /* referenced from machine/mpu4.c */
+void update_mpu68_interrupts(void); /* referenced from machine/mpu4.c */
 
-#define LOG_SERIAL	  // log serial communication
-#define  UART_LOG //enable UART data logging
-#define LOG_CTRL	  // log serial communication
+#define LOG_SERIAL	  /* log serial communication */
+#define  UART_LOG /* enable UART data logging */
+#define LOG_CTRL	  /* log serial communication */
 
-static int  get_normal_uart_status(void);	// retrieve status of uart on MPU4 board
-int uart1_status;	  // MC6850 status
-int uart2_status;	  // MC6850 status
-int vid_data_from_norm;	// data available for vid from MPU4
-int vid_normdata;			// data
-int norm_data_from_vid;	// data available for MPU4 from vid
-int norm_viddata;			// data
-int vid_acia_triggered; // flag <>0, ACIA receive IRQ
+static int  get_normal_uart_status(void);	/* retrieve status of uart on MPU4 board */
+int uart1_status;	  /* MC6850 status */
+int uart2_status;	  /* MC6850 status */
+int vid_data_from_norm;	/* data available for vid from MPU4 */
+int vid_normdata;			/* data */
+int norm_data_from_vid;	/* data available for MPU4 from vid */
+int norm_viddata;			/* data */
+int vid_acia_triggered; /* flag <>0, ACIA receive IRQ */
 int vid_uart_status;
 int norm_uart_status;
 int aciadata;
@@ -36,29 +34,28 @@ int vid_rx;
 
 void send_to_vid(int data)
 {
-  vid_data_from_norm = 1;		// set flag, data from MPU4 board available
-  vid_normdata       = data;	// store data
+  vid_data_from_norm = 1;		/* set flag, data from MPU4 board available */
+  vid_normdata       = data;	/* store data */
 
-  vid_uart_status |= 0x83; //TX full, RX empty, IRQ
+  vid_uart_status |= 0x83; /* TX full, RX empty, IRQ */
 
-  vid_acia_triggered = 1;		// set flag, acia IRQ triggered
+  vid_acia_triggered = 1;		/* set flag, acia IRQ triggered */
 
   m6850_irq_state = 1;
   update_mpu68_interrupts();
-  //cpunum_set_input_line(1, 2, HOLD_LINE );    // trigger IRQ
+  /* cpunum_set_input_line(1, 2, HOLD_LINE );    // trigger IRQ */
 
   #ifdef LOG_SERIAL
   logerror("svid  %02X  (%c)\n",data, data );
   #endif
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 int read_from_norm(void)
 {
   int data = vid_normdata;
 
-  vid_data_from_norm = 0;	  // clr flag,
+  vid_data_from_norm = 0;	  /* clr flag, */
 
   #ifdef LOG_SERIAL
   logerror("rnorm:%02X  (%c)\n",data, data );
@@ -67,13 +64,12 @@ int read_from_norm(void)
   return data;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 int  read_from_vid(void)
 {
   int data = norm_viddata;
 
-  norm_data_from_vid = 0;	  // clr flag
+  norm_data_from_vid = 0;	  /* clr flag */
 
   #ifdef LOG_SERIAL
   logerror("rvid:  %02X(%c)\n",data, data );
@@ -82,21 +78,19 @@ int  read_from_vid(void)
   return data;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 void send_to_norm(int data)
 {
-  norm_data_from_vid = 1;		// set flag, data from adder available
-  norm_viddata       = data;	// store data
+  norm_data_from_vid = 1;		/* set flag, data from adder available */
+  norm_viddata       = data;	/* store data */
 
-  norm_uart_status |= 0x83; //TX full, RX empty, IRQ
+  norm_uart_status |= 0x83; /* TX full, RX empty, IRQ */
 
   #ifdef LOG_SERIAL
   logerror("snorm %02X(%c)\n",data, data );
   #endif
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 int get_vid_uart_status(void)
 {
@@ -109,7 +103,6 @@ int get_vid_uart_status(void)
   return vid_uart_status;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static int get_normal_uart_status(void)
 {
@@ -121,16 +114,11 @@ static int get_normal_uart_status(void)
   return norm_uart_status;
 }
 
-///////////////////////////////////////////////////////////////////////////
-// serial port ////////////////////////////////////////////////////////////
-///////////////////////////////////////////////////////////////////////////
-
 READ8_HANDLER( uart1stat_r )
 {
   return uart1_status;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 READ8_HANDLER( uart1data_r )
 {
@@ -138,12 +126,11 @@ READ8_HANDLER( uart1data_r )
 if (norm_uart_status & 0x01)
 {
 }
-uart1_status &= 0x7e; // Clear the IRQ and the RDR Full
+uart1_status &= 0x7e; /* Clear the IRQ and the RDR Full */
 
-  return 0x06; //for now
+  return 0x06; /* for now */
 }
 }
-///////////////////////////////////////////////////////////////////////////
 
 WRITE8_HANDLER( uart1ctrl_w )
 {
@@ -222,35 +209,31 @@ logerror("#1 Uart control reg (%02X)\n",data);
 
 
 
-///////////////////////////////////////////////////////////////////////////
 
 WRITE8_HANDLER( uart1data_w )
 {
-uart1_status &= 0x7d;// Clear the IRQ and the TDR Empty
+uart1_status &= 0x7d; /* Clear the IRQ and the TDR Empty */
   #ifdef UART_LOG
   logerror("uart1:%c\n", data);
   #endif
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 READ8_HANDLER( uart2stat_r )
 {
   return uart2_status;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 READ8_HANDLER( uart2data_r )
 {
 if (norm_uart_status & 0x01)
 	{
 	}
-uart2_status &= 0x7e; // Clear the IRQ and the RDR Full
+uart2_status &= 0x7e; /* Clear the IRQ and the RDR Full */
     return 0x06;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 WRITE8_HANDLER( uart2ctrl_w )
 {
@@ -329,28 +312,25 @@ logerror("#2 Uart control reg (%02X)\n",data);
 #endif
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 WRITE8_HANDLER( uart2data_w )
 {
-uart2_status = uart2_status & 0x7d;// Clear the IRQ and the TDR Empty
+uart2_status = uart2_status & 0x7d; /* Clear the IRQ and the TDR Empty */
 #ifdef UART_LOG
 logerror("uart2:%c\n", data);
 #endif
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 WRITE8_HANDLER( mpu4_uart_tx_w )
 {
-norm_uart_status = norm_uart_status & 0xfd;// Clear the IRQ and the TDR Empty
+norm_uart_status = norm_uart_status & 0xfd; /* Clear the IRQ and the TDR Empty */
 #ifdef LOG_SERIAL
 logerror("transmitting to VidCard (%02X)\n",data);
 #endif
   send_to_vid(data);
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 WRITE8_HANDLER( mpu4_uart_ctrl_w )
 {
@@ -439,7 +419,6 @@ logerror("MPU4 control reg (%02X)\n",data);
 #endif
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 READ8_HANDLER( mpu4_uart_rx_r )
 {
@@ -447,7 +426,7 @@ if (norm_uart_status & 0x01)
 {
   aciadata = read_from_vid();
 }
-norm_uart_status = norm_uart_status & 0x7e; // Clear the IRQ and the RDR Full
+norm_uart_status = norm_uart_status & 0x7e; /* Clear the IRQ and the RDR Full */
 
 #ifdef LOG_SERIAL
 logerror("Received from VidCard (%02X)\n",aciadata);
@@ -455,24 +434,20 @@ logerror("Received from VidCard (%02X)\n",aciadata);
   return aciadata;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 READ8_HANDLER( mpu4_uart_ctrl_r )
 {
   return get_normal_uart_status();
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 
-///////////////////////////////////////////////////////////////////////////
 
 READ16_HANDLER( vidcard_uart_ctrl_r )
 {
   return get_vid_uart_status();
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 WRITE16_HANDLER( vidcard_uart_ctrl_w )
 {
@@ -540,7 +515,7 @@ WRITE16_HANDLER( vidcard_uart_ctrl_w )
          logerror("Vid Uart - /RTS=0, TX IRQ=1\n");
          break;
       case 0x40:
-         logerror("Vid Uart - /RTS=1, TX IRQ=0\n");// In this situation, we need to trigger our RTS function
+         logerror("Vid Uart - /RTS=1, TX IRQ=0\n"); /* In this situation, we need to trigger our RTS function */
          break;
       case 0x60:
          logerror("Vid Uart - /RTS=0, TX break level, TX IRQ=0\n");
@@ -555,14 +530,13 @@ WRITE16_HANDLER( vidcard_uart_ctrl_w )
       {
          logerror("Vid Uart - RX IRQ=0\n");
       }
-   //}
+   /* } */
 
   #ifdef LOG_CTRL
   logerror("VID uart ctrl:%02X\n", ctrl);
   #endif
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 READ16_HANDLER( vidcard_uart_rx_r )
 {
@@ -570,8 +544,8 @@ if (vid_uart_status & 0x01)
 {
   aciadata = read_from_norm();
 }
-vid_uart_status = vid_uart_status & 0x7e; // Clear the IRQ and the RDR Full
-//  return aciadata;
+vid_uart_status = vid_uart_status & 0x7e; /* Clear the IRQ and the RDR Full */
+/* return aciadata; */
   return (aciadata << 8) | 0x00ff;
 
 #ifdef LOG_SERIAL
@@ -580,17 +554,15 @@ vid_uart_status = vid_uart_status & 0x7e; // Clear the IRQ and the RDR Full
 
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 WRITE16_HANDLER( vidcard_uart_tx_w )
 {
-vid_uart_status = vid_uart_status & 0xfd;//0x7d;// Clear the IRQ and the TDR Empty
+vid_uart_status = vid_uart_status & 0xfd; /* 0x7d;// Clear the IRQ and the TDR Empty */
 
   if (ACCESSING_MSB)
   send_to_norm((data >> 8) & 0xff);
   if (ACCESSING_LSB)
-  send_to_norm(data & 0xff); //Fill TDR
+  send_to_norm(data & 0xff); /* Fill TDR */
 
 }
 
-///////////////////////////////////////////////////////////////////////////

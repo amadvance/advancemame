@@ -1,101 +1,96 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail,Ernesto Corvi,Andrew Prime,Zsolt Vasvari,Andreas Naive
-/***************************************************************************
-
-    NeoGeo Encryption
-
-    NeoGeo 'C' (Graphics) Rom encryption
-      CMC42 and CMC50 protection chips
-      Also contains 'S' (Text Layer) data on these games
-      M1 (Z80) rom is also encrypted for CMC50
-
-      Later games use additional basic scrambling on top of the standard
-      CMC scramble.
-
-    NeoGeo 'P' Rom Encryption
-      Used on various games
-
-      kof98
-        - unique early encryption
-      kof99, garou, garouo, mslug3, kof2000
-        - complex SMA chip which appears to contain part of the game rom
-          internally and decrypts the 68k code on the board.  Also has a
-          random number generator and  custom bankswitching
-          (see machine/neoprot.c)
-      kof2002, matrim, samsho5, samsh5p
-        - some basic block / bank swapping
-      svcchaos, kof2003, mslug5
-        - different scrambling with additional xor
-
-    NeoGeo 'V' Rom encryption
-      NEO-PCM2 chip used on various games
-      type1 used on pnyaa, rotd, mslug4
-      type2 used on kof2002, matrim, mslug5, svcchaos,
-                    samsho5, samsh5s, kof2003
-
-***************************************************************************/
+/*
+ * NeoGeo Encryption
+ *
+ * NeoGeo 'C' (Graphics) Rom encryption
+ *   CMC42 and CMC50 protection chips
+ *   Also contains 'S' (Text Layer) data on these games
+ *   M1 (Z80) rom is also encrypted for CMC50
+ *
+ *   Later games use additional basic scrambling on top of the standard
+ *   CMC scramble.
+ *
+ * NeoGeo 'P' Rom Encryption
+ *   Used on various games
+ *
+ *   kof98
+ *     - unique early encryption
+ *   kof99, garou, garouo, mslug3, kof2000
+ *     - complex SMA chip which appears to contain part of the game rom
+ *       internally and decrypts the 68k code on the board.  Also has a
+ *       random number generator and  custom bankswitching
+ *       (see machine/neoprot.c)
+ *   kof2002, matrim, samsho5, samsh5p
+ *     - some basic block / bank swapping
+ *   svcchaos, kof2003, mslug5
+ *     - different scrambling with additional xor
+ *
+ * NeoGeo 'V' Rom encryption
+ *   NEO-PCM2 chip used on various games
+ *   type1 used on pnyaa, rotd, mslug4
+ *   type2 used on kof2002, matrim, mslug5, svcchaos,
+ *                 samsho5, samsh5s, kof2003
+ */
 
 #include "driver.h"
 #include "neogeo.h"
 
 
-/***************************************************************************
-
-NeoGeo 'C' ROM encryption
-
-Starting with KOF99, all NeoGeo games have encrypted graphics. Additionally
-to that, the data for the front text layer, which was previously stored in
-a separate ROM, is stored at the end of the tile data.
-
-The encryption is one of the nastiest implementation of a XOR scheme ever
-seen, involving 9 seemingly uncorrelated 256-byte tables. All known games use
-the same tables except KOF2000 and MS4 which use a different set.
-
-The 32 data bits of every longword are decrypted in a single step (one byte at
-a time), but the values to use for the xor are determined in a convoluted way.
-It's actually so convoluted that it's too difficult to describe - please refer
-to the source below.
-Suffice to say that bytes are handled in couples (0&3 and 1&2), and the two xor
-values are taken from three tables, the indexes inside the tables depending on
-bits 0-7 and 8-15 of the address, in one case further xored through the table
-used in step 5) below. Additionally, the bytes in a couple can be swapped,
-depending either on bit 8 of the address, or on bit 16 xored with the table
-used in step 4) below.
-
-The 24 address bits are encrypted in five steps. Each step xors 8 bits with a
-value taken from a different table; the index inside the table depends on 8
-other bits.
-0) xor bits  0-7  with a fixed value that changes from game to game
-1) xor bits  8-15 depending on bits 16-23
-2) xor bits  8-15 depending on bits  0-7
-3) xor bits 16-23 depending on bits  0-7
-4) xor bits 16-23 depending on bits  8-15
-5) xor bits  0-7  depending on bits  8-15
-
-Each step acts on the current value, so e.g. step 4) uses bits 8-15 as modified
-by step 2).
-
-[Note: the table used in step 1) is currently incomplete due to lack of data to
-analyze]
-
-
-There are two major weaknesses in this encryption algorithm, that exposed it to
-a known plaintext attack.
-
-The first weakness is that the data xor depends on the address inside the
-encrypted ROM instead that on the decrypted address; together with the high
-concentration of 0x00 and 0xFF in the decrypted data (more than 60% of the
-total), this exposed easily recognizable patterns in the encrypted data, which
-could be exploited with some simple statistical checks. The deviousness of the
-xor scheme was the major difficulty.
-
-The second weakness is that the address scrambling works on 32-bit words. Since
-there are a large number of 32-bit values that appear only once in the whole
-encrypted ROM space, this means that once the xor layer was broken, a large
-table of encrypted-decrypted address correspondencies could be built and
-analyzed, quickly leading to the algorithm.
-
-***************************************************************************/
+/*
+ * NeoGeo 'C' ROM encryption
+ *
+ * Starting with KOF99, all NeoGeo games have encrypted graphics. Additionally
+ * to that, the data for the front text layer, which was previously stored in
+ * a separate ROM, is stored at the end of the tile data.
+ *
+ * The encryption is one of the nastiest implementation of a XOR scheme ever
+ * seen, involving 9 seemingly uncorrelated 256-byte tables. All known games use
+ * the same tables except KOF2000 and MS4 which use a different set.
+ *
+ * The 32 data bits of every longword are decrypted in a single step (one byte at
+ * a time), but the values to use for the xor are determined in a convoluted way.
+ * It's actually so convoluted that it's too difficult to describe - please refer
+ * to the source below.
+ * Suffice to say that bytes are handled in couples (0&3 and 1&2), and the two xor
+ * values are taken from three tables, the indexes inside the tables depending on
+ * bits 0-7 and 8-15 of the address, in one case further xored through the table
+ * used in step 5) below. Additionally, the bytes in a couple can be swapped,
+ * depending either on bit 8 of the address, or on bit 16 xored with the table
+ * used in step 4) below.
+ *
+ * The 24 address bits are encrypted in five steps. Each step xors 8 bits with a
+ * value taken from a different table; the index inside the table depends on 8
+ * other bits.
+ * 0) xor bits  0-7  with a fixed value that changes from game to game
+ * 1) xor bits  8-15 depending on bits 16-23
+ * 2) xor bits  8-15 depending on bits  0-7
+ * 3) xor bits 16-23 depending on bits  0-7
+ * 4) xor bits 16-23 depending on bits  8-15
+ * 5) xor bits  0-7  depending on bits  8-15
+ *
+ * Each step acts on the current value, so e.g. step 4) uses bits 8-15 as modified
+ * by step 2).
+ *
+ * [Note: the table used in step 1) is currently incomplete due to lack of data to
+ * analyze]
+ *
+ * There are two major weaknesses in this encryption algorithm, that exposed it to
+ * a known plaintext attack.
+ *
+ * The first weakness is that the data xor depends on the address inside the
+ * encrypted ROM instead that on the decrypted address; together with the high
+ * concentration of 0x00 and 0xFF in the decrypted data (more than 60% of the
+ * total), this exposed easily recognizable patterns in the encrypted data, which
+ * could be exploited with some simple statistical checks. The deviousness of the
+ * xor scheme was the major difficulty.
+ *
+ * The second weakness is that the address scrambling works on 32-bit words. Since
+ * there are a large number of 32-bit values that appear only once in the whole
+ * encrypted ROM space, this means that once the xor layer was broken, a large
+ * table of encrypted-decrypted address correspondencies could be built and
+ * analyzed, quickly leading to the algorithm.
+ */
 
 static const unsigned char *type0_t03;
 static const unsigned char *type0_t12;
@@ -210,7 +205,7 @@ static const unsigned char kof99_address_8_15_xor1[256] =
 	0x3a, 0x8d, 0x32, 0x5d, 0x68, 0xb9, 0x9f, 0x75, 0x19, 0x3f, 0xac, 0x37, 0x4f, 0xe7, 0x93, 0x89,
 	0x7e, 0x4a, 0x3b, 0xea, 0x74, 0x72, 0x43, 0xbd, 0x24, 0xef, 0xb6, 0xff, 0x64, 0x58, 0x84, 0x8b,
 	0xa7, 0xbb, 0xb2, 0xe1, 0x26, 0x2b, 0x50, 0xca, 0x21, 0xf9, 0x98, 0xa1, 0xe2, 0x42, 0x82, 0x48,
-//                                                              ^^^^  ^^^^  ^^^^  ^^^^
+/* ^^^^  ^^^^  ^^^^  ^^^^ */
 };
 
 static const unsigned char kof99_address_8_15_xor2[256] =
@@ -525,14 +520,14 @@ static void neogeo_gfx_decrypt(int extra_xor)
 
 	rom = memory_region(REGION_GFX3);
 
-	// Data xor
+	/* Data xor */
 	for (rpos = 0;rpos < rom_size/4;rpos++)
 	{
 		decrypt(buf+4*rpos+0, buf+4*rpos+3, rom[4*rpos+0], rom[4*rpos+3], type0_t03, type0_t12, type1_t03, rpos, (rpos>>8) & 1);
 		decrypt(buf+4*rpos+1, buf+4*rpos+2, rom[4*rpos+1], rom[4*rpos+2], type0_t12, type0_t03, type1_t12, rpos, ((rpos>>16) ^ address_16_23_xor2[(rpos>>8) & 0xff]) & 1);
 	}
 
-	// Address xor
+	/* Address xor */
 	for (rpos = 0;rpos < rom_size/4;rpos++)
 	{
 		int baser;
@@ -574,7 +569,9 @@ static void neogeo_gfx_decrypt(int extra_xor)
 	free(buf);
 }
 
-/* the S data comes from the end of the C data */
+/**
+ * The S data comes from the end of the C data
+ */
 void neogeo_sfix_decrypt(void)
 {
 	int i;
@@ -679,7 +676,9 @@ void cmc50_neogeo_m1_decrypt(void)
 }
 
 
-/* CMC42 protection chip */
+/**
+ * CMC42 protection chip
+ */
 void kof99_neogeo_gfx_decrypt(int extra_xor)
 {
 	type0_t03 =          kof99_type0_t03;
@@ -695,7 +694,9 @@ void kof99_neogeo_gfx_decrypt(int extra_xor)
 	neogeo_sfix_decrypt();
 }
 
-/* CMC50 protection chip */
+/**
+ * CMC50 protection chip
+ */
 void kof2000_neogeo_gfx_decrypt(int extra_xor)
 {
 	type0_t03 =          kof2000_type0_t03;
@@ -711,7 +712,9 @@ void kof2000_neogeo_gfx_decrypt(int extra_xor)
 	neogeo_sfix_decrypt();
 }
 
-/* CMC42 protection chip */
+/**
+ * CMC42 protection chip
+ */
 void cmc42_neogeo_gfx_decrypt(int extra_xor)
 {
 	type0_t03 =          kof99_type0_t03;
@@ -726,7 +729,9 @@ void cmc42_neogeo_gfx_decrypt(int extra_xor)
 	neogeo_gfx_decrypt(extra_xor);
 }
 
-/* CMC50 protection chip */
+/**
+ * CMC50 protection chip
+ */
 void cmc50_neogeo_gfx_decrypt(int extra_xor)
 {
 	type0_t03 =          kof2000_type0_t03;
@@ -742,8 +747,9 @@ void cmc50_neogeo_gfx_decrypt(int extra_xor)
 
 }
 
-/* svcchaos has an additional scramble on top of the standard CMC scrambling */
-
+/**
+ * Svcchaos has an additional scramble on top of the standard CMC scrambling
+ */
 void svcpcb_gfx_decrypt( void )
 {
 	static const unsigned char xor[ 4 ] = { 0x34, 0x21, 0xc4, 0xe9 };
@@ -773,20 +779,24 @@ void svcpcb_gfx_decrypt( void )
 	free( buf );
 }
 
-/* and a further swap on the s1 data */
+/**
+ * And a further swap on the s1 data
+ */
 void svcpcb_s1data_decrypt( void )
 {
 	int i;
 	UINT8 *s1 = memory_region( REGION_GFX1 );
 	size_t s1_size = memory_region_length( REGION_GFX1 );
 
-	for( i = 0; i < s1_size; i++ ) // Decrypt S
+	for( i = 0; i < s1_size; i++ ) /* Decrypt S */
 	{
 		s1[ i ] = BITSWAP8( s1[ i ] ^ 0xd2, 4, 0, 7, 2, 5, 1, 6, 3 );
 	}
 }
 
-/* Razoola & Halrin */
+/**
+ * Razoola & Halrin
+ */
 void kf2k3pcb_gfx_decrypt( void )
 {
 	static const unsigned char xor[ 4 ] = { 0x34, 0x21, 0xc4, 0xe9 };
@@ -817,13 +827,9 @@ void kf2k3pcb_gfx_decrypt( void )
 }
 
 
-/***************************************************************************
-
-NeoGeo 'P' ROM encryption
-
-***************************************************************************/
-
-/* Kof98 uses an early encryption, quite different from the others */
+/**
+ * Kof98 uses an early encryption, quite different from the others
+ */
 void kof98_decrypt_68k(void)
 {
 	UINT8 *src = memory_region(REGION_CPU1);
@@ -869,7 +875,9 @@ void kof98_decrypt_68k(void)
 	free(dst);
 }
 
-/* kof99, garou, garouo, mslug3 and kof2000 have and SMA chip which contains program code and decrypts the 68k roms */
+/**
+ * kof99, garou, garouo, mslug3 and kof2000 have and SMA chip which contains program code and decrypts the 68k roms
+ */
 void kof99_decrypt_68k(void)
 {
 	UINT16 *rom;
@@ -1032,8 +1040,9 @@ void kof2000_decrypt_68k(void)
 	}
 }
 
-/* kof2002, matrim, samsho5, samsh5p have some simple block swapping */
-
+/**
+ * kof2002, matrim, samsho5, samsh5p have some simple block swapping
+ */
 void kof2002_decrypt_68k(void)
 {
 	int i;
@@ -1075,7 +1084,7 @@ void samsho5_decrypt_68k(void)
 	UINT8 *src = memory_region(REGION_CPU1);
 	UINT8 *dst = malloc(0x800000);
 
-	if (dst) // Descramble P
+	if (dst) /* Descramble P */
 	{
 		memcpy( dst, src, 0x800000 );
 		for( i=0; i<16; ++i )
@@ -1093,7 +1102,7 @@ void samsh5p_decrypt_68k(void)
 	UINT8 *src = memory_region(REGION_CPU1);
 	UINT8 *dst = malloc(0x800000);
 
-	if (dst) // Descramble P
+	if (dst) /* Descramble P */
 	{
 		memcpy( dst, src, 0x800000 );
 		for( i=0; i<16; ++i )
@@ -1104,8 +1113,9 @@ void samsh5p_decrypt_68k(void)
 	}
 }
 
-/* mslug5, svcchaos, kof2003 have updated P rom scramble */
-
+/**
+ * mslug5, svcchaos, kof2003 have updated P rom scramble
+ */
 void mslug5_decrypt_68k(void)
 {
 	static const unsigned char xor1[ 0x20 ] = { 0xc2, 0x4b, 0x74, 0xfd, 0x0b, 0x34, 0xeb, 0xd7, 0x10, 0x6d, 0xf9, 0xce, 0x5d, 0xd5, 0x61, 0x29, 0xf5, 0xbe, 0x0d, 0x82, 0x72, 0x45, 0x0f, 0x24, 0xb3, 0x34, 0x1b, 0x99, 0xea, 0x09, 0xf3, 0x03 };
@@ -1194,7 +1204,7 @@ void kf2k3pcb_decrypt_s1data( void )
 	int tx_size = memory_region_length( REGION_GFX1 );
 	int srom_size = memory_region_length( REGION_GFX3 );
 
-	src = memory_region( REGION_GFX3 ) + srom_size - 0x1000000 - 0x80000; // Decrypt S
+	src = memory_region( REGION_GFX3 ) + srom_size - 0x1000000 - 0x80000; /* Decrypt S */
 	dst = memory_region( REGION_GFX1 );
 
 	for( i = 0; i < tx_size / 2; i++ )
@@ -1327,11 +1337,11 @@ void kof2003biosdecode(void)
 
 		for (a=0;a<0x80000/2;a++)
 		{
-			//data xor
+			/* data xor */
 			if (src[a] & 0x0004)	src[a] ^= 0x0001;
 			if (src[a] & 0x0010)	src[a] ^= 0x0002;
 			if (src[a] & 0x0020)	src[a] ^= 0x0008;
-			//address xor
+			/* address xor */
 			addr  = a & ~0xff;
 			addr |= address[a & 0x7f];
 			if ( a & 0x00008)	addr ^= 0x0008;
@@ -1346,14 +1356,14 @@ void kof2003biosdecode(void)
 		free(buf);
 }
 
-/***************************************************************************
+/*
+ * NeoGeo 'V' (PCM) ROM encryption
+ *   NEOPCM2 chip
+ */
 
-NeoGeo 'V' (PCM) ROM encryption
-  NEOPCM2 chip
-
-***************************************************************************/
-
-/* Neo-Pcm2 Drivers for Encrypted V Roms */
+/**
+ * Neo-Pcm2 Drivers for Encrypted V Roms
+ */
 void neo_pcm2_snk_1999(int value)
 {	/* thanks to Elsemi for the NEO-PCM2 info */
 	UINT16 *rom = (UINT16 *)memory_region(REGION_SOUND1);
@@ -1378,7 +1388,9 @@ void neo_pcm2_snk_1999(int value)
 	}
 }
 
-/* the later PCM2 games have additional scrambling */
+/**
+ * The later PCM2 games have additional scrambling
+ */
 void neo_pcm2_swap(int value)
 {
 	static const unsigned int addrs[7][2]={

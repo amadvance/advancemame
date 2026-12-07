@@ -1,28 +1,26 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/*******************************************************************************
-
-    Act Fancer (Japan)              FD (c) 1989 Data East Corporation
-    Act Fancer (World)              FE (c) 1989 Data East Corporation
-    Trio The Punch (World)          FC (c) 1989 Data East Corporation
-    Trio The Punch (Japan)          FF (c) 1989 Data East Corporation
-
-    The 'World' set has rom code FE, the 'Japan' set has rom code FD.
-
-    Most Data East games give the Japanese version the earlier code, though
-    there is no real difference between the sets.
-
-    I believe the USA version of Act Fancer is called 'Out Fencer'
-
-    Emulation by Bryan McPhail, mish@tendril.co.uk
-
-    Update of the 03/04/2005
-    Added Trio The Punch (World), this set will be the new parent.
-    Fixed filenames in both Trio The Punch sets to match correct labels on the pcb.
-
-    Update by Roberto Gandola, sophitia@email.it
-
-*******************************************************************************/
+/*
+ * Act Fancer (Japan)              FD (c) 1989 Data East Corporation
+ * Act Fancer (World)              FE (c) 1989 Data East Corporation
+ * Trio The Punch (World)          FC (c) 1989 Data East Corporation
+ * Trio The Punch (Japan)          FF (c) 1989 Data East Corporation
+ *
+ * The 'World' set has rom code FE, the 'Japan' set has rom code FD.
+ *
+ * Most Data East games give the Japanese version the earlier code, though
+ * there is no real difference between the sets.
+ *
+ * I believe the USA version of Act Fancer is called 'Out Fencer'
+ *
+ * Emulation by Bryan McPhail, mish@tendril.co.uk
+ *
+ * Update of the 03/04/2005
+ * Added Trio The Punch (World), this set will be the new parent.
+ * Fixed filenames in both Trio The Punch sets to match correct labels on the pcb.
+ *
+ * Update by Roberto Gandola, sophitia@email.it
+ */
 
 #include "driver.h"
 #include "cpu/m6502/m6502.h"
@@ -44,8 +42,6 @@ VIDEO_START( triothep );
 
 extern unsigned char *actfancr_pf1_data,*actfancr_pf2_data,*actfancr_pf1_rowscroll_data;
 static unsigned char *actfancr_ram;
-
-/******************************************************************************/
 
 static READ8_HANDLER( actfan_control_0_r )
 {
@@ -88,8 +84,6 @@ static WRITE8_HANDLER( actfancr_sound_w )
 	soundlatch_w(0,data & 0xff);
 	cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
 }
-
-/******************************************************************************/
 
 static ADDRESS_MAP_START( actfan_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x000000, 0x02ffff) AM_READ(MRA8_ROM)
@@ -143,8 +137,6 @@ static ADDRESS_MAP_START( triothep_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x1ff400, 0x1ff403) AM_WRITE(H6280_irq_status_w)
 ADDRESS_MAP_END
 
-/******************************************************************************/
-
 static ADDRESS_MAP_START( dec0_s_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x07ff) AM_READ(MRA8_RAM)
 	AM_RANGE(0x3000, 0x3000) AM_READ(soundlatch_r)
@@ -161,8 +153,6 @@ static ADDRESS_MAP_START( dec0_s_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x3800, 0x3800) AM_WRITE(OKIM6295_data_0_w)
 	AM_RANGE(0x4000, 0xffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 INPUT_PORTS_START( actfancr )
 	PORT_START_TAG("IN0")	/* Player 1 controls */
@@ -324,8 +314,6 @@ INPUT_PORTS_START( triothep )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
 
-/******************************************************************************/
-
 static const gfx_layout chars =
 {
 	8,8,	/* 8*8 chars */
@@ -379,8 +367,6 @@ static const gfx_decode triothep_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/******************************************************************************/
-
 static void sound_irq(int linestate)
 {
 	cpunum_set_input_line(1,0,linestate); /* IRQ */
@@ -390,8 +376,6 @@ static struct YM3812interface ym3812_interface =
 {
 	sound_irq
 };
-
-/******************************************************************************/
 
 static MACHINE_DRIVER_START( actfancr )
 
@@ -476,8 +460,6 @@ static MACHINE_DRIVER_START( triothep )
 	MDRV_SOUND_CONFIG(okim6295_interface_region_1)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.85)
 MACHINE_DRIVER_END
-
-/******************************************************************************/
 
 ROM_START( actfancr )
 	ROM_REGION( 0x30000, REGION_CPU1, 0 ) /* Need to allow full RAM allocation for now */
@@ -644,8 +626,6 @@ ROM_START( triothej )
 	ROM_REGION( 0x10000, REGION_SOUND1, 0 ) /* ADPCM sounds */
 	ROM_LOAD( "ff-17.bin", 0x00000, 0x10000, CRC(f0ab0d05) SHA1(29d3ab513a8d46a1cb70f5333fa56bb787a58288) )
 ROM_END
-
-/******************************************************************************/
 
 static READ8_HANDLER( cycle_r )
 {

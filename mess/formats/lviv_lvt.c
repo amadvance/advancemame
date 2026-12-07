@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Krzysztof Strzecha
-/* .LVT tape images */
+/*
+ * .LVT tape images
+ */
 #include "lviv_lvt.h"
 
 #define WAVEENTRY_LOW  -32768
@@ -57,8 +59,6 @@ static INT16* lviv_output_byte(INT16 *p, UINT8 byte)
 	return p;
 }
 
-/*************************************************************************************/
-
 static int lviv_cassette_calculate_size_in_samples(const UINT8 *bytes, int length)
 {
 	int size;
@@ -71,8 +71,6 @@ static int lviv_cassette_calculate_size_in_samples(const UINT8 *bytes, int lengt
 
 	return size;
 }
-
-/*************************************************************************************/
 
 static int lviv_cassette_fill_wave(INT16 *buffer, int length, UINT8 *bytes)
 {

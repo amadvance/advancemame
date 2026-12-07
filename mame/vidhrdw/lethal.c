@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, Nicola Salmoria
-/***************************************************************************
-
- Lethal Enforcers
- (c) 1992 Konami
-
- Video hardware emulation.
-
-***************************************************************************/
+/*
+ * Lethal Enforcers
+ * (c) 1992 Konami
+ *
+ * Video hardware emulation.
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -17,28 +15,29 @@
 
 static int sprite_colorbase;
 static int layer_colorbase[4];
-//static int layerpri[4] ={ 1,2,4,0 };
-
+/**
+ * Static int layerpri[4] ={ 1,2,4,0 };
+ */
 static void lethalen_sprite_callback(int *code, int *color, int *priority_mask)
 {
 	int pri = (*color & 0xfff0);
 	*color = *color & 0x000f;
-	*color+=0x400/64; // colourbase?
+	*color+=0x400/64; /* colourbase? */
 
-	/* this isn't ideal.. shouldn't need to hardcode it? not 100% sure about it anyway*/
-	if (pri==0x10) *priority_mask = 0xf0; // guys on first level
-	else if (pri==0x90) *priority_mask = 0xf0; // car doors
-	else if (pri==0x20) *priority_mask = 0xf0|0xcc; // people behind glass on 1st level
-	else if (pri==0xa0) *priority_mask = 0xf0|0xcc; // glass on 1st/2nd level
-	else if (pri==0x40) *priority_mask = 0; // blood splats?
-	else if (pri==0x00) *priority_mask = 0; // gunshots etc
-	else if (pri==0x30) *priority_mask = 0xf0|0xcc|0xaa; // mask sprites (always in a bad colour, used to do special effects i think
+	/* this isn't ideal.. shouldn't need to hardcode it? not 100% sure about it anyway */
+	if (pri==0x10) *priority_mask = 0xf0; /* guys on first level */
+	else if (pri==0x90) *priority_mask = 0xf0; /* car doors */
+	else if (pri==0x20) *priority_mask = 0xf0|0xcc; /* people behind glass on 1st level */
+	else if (pri==0xa0) *priority_mask = 0xf0|0xcc; /* glass on 1st/2nd level */
+	else if (pri==0x40) *priority_mask = 0; /* blood splats? */
+	else if (pri==0x00) *priority_mask = 0; /* gunshots etc */
+	else if (pri==0x30) *priority_mask = 0xf0|0xcc|0xaa; /* mask sprites (always in a bad colour, used to do special effects i think */
 	else
 	{
 		*priority_mask = 0;
 	}
 
-	*code = (*code & 0x3fff); // | spritebanks[(*code >> 12) & 3];
+	*code = (*code & 0x3fff); /* | spritebanks[(*code >> 12) & 3]; */
 }
 
 static void lethalen_tile_callback(int layer, int *code, int *color)
@@ -68,10 +67,10 @@ VIDEO_START(lethalen)
 
 	gfx_drawmode_table[63] = DRAWMODE_SHADOW;
 
-	// this game uses external linescroll RAM
+	/* this game uses external linescroll RAM */
 	K056832_SetExtLinescroll();
 
-	// the US and Japanese cabinets apparently use different mirror setups
+	/* the US and Japanese cabinets apparently use different mirror setups */
 	if (!strcmp(Machine->gamedrv->name, "lethalen"))
 	{
  		K056832_set_LayerOffset(0, 188, 0);
@@ -101,21 +100,21 @@ WRITE8_HANDLER(le_palette_control)
 {
 	switch (offset)
 	{
-		case 0:	// 40c8 - PCU1 from schematics
+		case 0:	/* 40c8 - PCU1 from schematics */
 			layer_colorbase[0] = ((data & 0x7)-1) * 0x40;
 			layer_colorbase[1] = (((data>>4) & 0x7)-1) * 0x40;
 			K056832_mark_plane_dirty(0);
 			K056832_mark_plane_dirty(1);
 			break;
 
-		case 4: // 40cc - PCU2 from schematics
+		case 4: /* 40cc - PCU2 from schematics */
 			layer_colorbase[2] = ((data & 0x7)-1) * 0x40;
 			layer_colorbase[3] = (((data>>4) & 0x7)-1) * 0x40;
 			K056832_mark_plane_dirty(2);
 			K056832_mark_plane_dirty(3);
 			break;
 
-		case 8:	// 40d0 - PCU3 from schematics
+		case 8:	/* 40d0 - PCU3 from schematics */
 			sprite_colorbase = ((data & 0x7)-1) * 0x40;
 			break;
 	}
@@ -134,7 +133,7 @@ VIDEO_UPDATE(lethalen)
 
 	K053245_sprites_draw_lethal(0, bitmap, cliprect);
 
-	// force "A" layer over top of everything
+	/* force "A" layer over top of everything */
 	K056832_tilemap_draw(bitmap, cliprect, 0, 0, 0);
 
 	draw_crosshair(bitmap, GUNX(2)+216, 240-GUNY(3), cliprect, 0);

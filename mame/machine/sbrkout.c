@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/*************************************************************************
-
-    Atari Super Breakout hardware
-
-*************************************************************************/
+/*
+ * Atari Super Breakout hardware
+ */
 
 #include "driver.h"
 #include "cpu/m6502/m6502.h"
@@ -17,17 +15,17 @@
 int sbrkout_game_switch = SBRKOUT_PROGRESSIVE;
 
 
-/***************************************************************************
-Interrupt
-
-Super Breakout has a three-position dial used to select which game to
-play - Progressive, Double, and Cavity.  We use the interrupt to check
-for a key press representing one of these three choices and set our
-game switch appropriately.  We can't just check for key values at the time
-the game checks the game switch, because we would probably lose a *lot* of
-key presses.  Also, MAME doesn't currently support a switch control like
-DIP switches that's used as a runtime control.
-***************************************************************************/
+/**
+ * Interrupt
+ *
+ * Super Breakout has a three-position dial used to select which game to
+ * play - Progressive, Double, and Cavity.  We use the interrupt to check
+ * for a key press representing one of these three choices and set our
+ * game switch appropriately.  We can't just check for key values at the time
+ * the game checks the game switch, because we would probably lose a *lot* of
+ * key presses.  Also, MAME doesn't currently support a switch control like
+ * DIP switches that's used as a runtime control.
+ */
 INTERRUPT_GEN( sbrkout_interrupt )
 {
     int game_switch=input_port_7_r(0);
@@ -63,14 +61,13 @@ WRITE8_HANDLER( sbrkout_irq_w )
 }
 
 
-/***************************************************************************
-Read DIPs
-
-We remap all of our DIP switches from a single byte to four bytes.  This is
-because some of the DIP switch settings would be spread across multiple
-bytes, and MAME doesn't currently support that.
-***************************************************************************/
-
+/**
+ * Read DIPs
+ *
+ * We remap all of our DIP switches from a single byte to four bytes.  This is
+ * because some of the DIP switch settings would be spread across multiple
+ * bytes, and MAME doesn't currently support that.
+ */
 READ8_HANDLER( sbrkout_read_DIPs_r )
 {
         switch (offset)
@@ -86,13 +83,13 @@ READ8_HANDLER( sbrkout_read_DIPs_r )
         }
 }
 
-/***************************************************************************
-Lamps
-
-The LEDs are turned on and off by two consecutive memory addresses.  The
-first address turns them off, the second address turns them on.  This is
-reversed for the Serve LED, which has a NOT on the signal.
-***************************************************************************/
+/**
+ * Lamps
+ *
+ * The LEDs are turned on and off by two consecutive memory addresses.  The
+ * first address turns them off, the second address turns them on.  This is
+ * reversed for the Serve LED, which has a NOT on the signal.
+ */
 WRITE8_HANDLER( sbrkout_start_1_led_w )
 {
 	set_led_status(0,offset & 1);

@@ -1,87 +1,85 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* Fit of Fighting / The History of Martial Arts / 'BB' */
-
-/* NIX or Novatecnia (both spanish) may have produced these
-   its probably NIX due to somes similarities with Pirates
-
-    Supported Games                  Rip-off of
-
-    Fit of Fighting                  Art of Fighting (neogeo.c)
-    The History of Martial Arts      Fighter's History (deco32.c)
-    'BB' Untitled Prototype          -none, original-
-
-   'BB' Prototype isn't a game as such, 'BB' was the label on
-   the prototype board. which appears to have been used simply
-   for testings / practice.  There is no 'game' to it, no
-   title screen, simply 3 characters, 1 portrait, 1 background,
-   the characters don't appear to have any moves other than
-   basic walking around.  There is also no sound.
-
-   The lack of Sound, GFX and Gameplay in this 'game' are NOT
-   emulation bugs.
-
-   There are some unused GFX in the roms, it might be interesting
-   to try and put them together and see what they form.
-
-*/
+/*
+ * Fit of Fighting / The History of Martial Arts / 'BB'
+ */
 
 /*
+ * NIX or Novatecnia (both spanish) may have produced these
+ * its probably NIX due to somes similarities with Pirates
+ *
+ *  Supported Games                  Rip-off of
+ *
+ *  Fit of Fighting                  Art of Fighting (neogeo.c)
+ *  The History of Martial Arts      Fighter's History (deco32.c)
+ *  'BB' Untitled Prototype          -none, original-
+ *
+ * 'BB' Prototype isn't a game as such, 'BB' was the label on
+ * the prototype board. which appears to have been used simply
+ * for testings / practice.  There is no 'game' to it, no
+ * title screen, simply 3 characters, 1 portrait, 1 background,
+ * the characters don't appear to have any moves other than
+ * basic walking around.  There is also no sound.
+ *
+ * The lack of Sound, GFX and Gameplay in this 'game' are NOT
+ * emulation bugs.
+ *
+ * There are some unused GFX in the roms, it might be interesting
+ * to try and put them together and see what they form.
+ */
 
-68k interrupts (fitfight)
-lev 1 : 0x64 : 0000 150C -
-lev 2 : 0x68 : 0000 3676 -
-lev 3 : 0x6c : 0000 1752 -
-lev 4 : 0x70 : 0000 1768 -
-lev 5 : 0x74 : 0000 177e -
-lev 6 : 0x78 : 0000 1794 -
-lev 7 : 0x7c : 0000 17aa -
-
-
-todo:
-
-fix scrolling
-sound
-fix s7prite colour problems.
-should these be considered clones or not since the game has
-been rewritten, they just use the gfx ...
-
-Stephh's notes :
-
-1) 'fitfight'
-
-  - Gameplay :
-      * The player who beats the other wins a point and the round number is increased.
-      * When there is a draw, nobody scores a point, but the round number is increased.
-      * The level ends when a players reaches the needed number of points or when the
-        round number is > the maximum round number.
-
-  - Winner :
-      * Player 1 wins if his number of points is >= player 2 number of points.
-      * Player 2 wins if his number of points is >  player 1 number of points.
-
-  - The "winner rule" introduces an ingame bug : when you play with LEFT player
-    against the CPU, you can win a level by only scoring "draws".
-
-
-2) 'histryma'
-
-  - Gameplay :
-      * The player who beats the other wins a point.
-      * When there is a draw, both players score a point.
-      * The level ends when a players reaches the needed number of points or when the
-        total of points is >= the maximum number of points.
-
-  - Winner :
-      * Player 1 wins if his number of points is >  player 2 number of points.
-      * Player 2 wins if his number of points is >= player 1 number of points.
-
-  - The "winner rule" introduces an ingame bug : when you play with RIGHT player
-    against the CPU, you can win a level by only scoring "draws".
-
-  - The "test mode" isn't correct for the Dip Switches !
-
-*/
+/*
+ * 68k interrupts (fitfight)
+ * lev 1 : 0x64 : 0000 150C -
+ * lev 2 : 0x68 : 0000 3676 -
+ * lev 3 : 0x6c : 0000 1752 -
+ * lev 4 : 0x70 : 0000 1768 -
+ * lev 5 : 0x74 : 0000 177e -
+ * lev 6 : 0x78 : 0000 1794 -
+ * lev 7 : 0x7c : 0000 17aa -
+ *
+ * todo:
+ *
+ * fix scrolling
+ * sound
+ * fix s7prite colour problems.
+ * should these be considered clones or not since the game has
+ * been rewritten, they just use the gfx ...
+ *
+ * Stephh's notes :
+ *
+ * 1) 'fitfight'
+ *
+ *   - Gameplay :
+ *       * The player who beats the other wins a point and the round number is increased.
+ *       * When there is a draw, nobody scores a point, but the round number is increased.
+ *       * The level ends when a players reaches the needed number of points or when the
+ *         round number is > the maximum round number.
+ *
+ *   - Winner :
+ *       * Player 1 wins if his number of points is >= player 2 number of points.
+ *       * Player 2 wins if his number of points is >  player 1 number of points.
+ *
+ *   - The "winner rule" introduces an ingame bug : when you play with LEFT player
+ *     against the CPU, you can win a level by only scoring "draws".
+ *
+ * 2) 'histryma'
+ *
+ *   - Gameplay :
+ *       * The player who beats the other wins a point.
+ *       * When there is a draw, both players score a point.
+ *       * The level ends when a players reaches the needed number of points or when the
+ *         total of points is >= the maximum number of points.
+ *
+ *   - Winner :
+ *       * Player 1 wins if his number of points is >  player 2 number of points.
+ *       * Player 2 wins if his number of points is >= player 1 number of points.
+ *
+ *   - The "winner rule" introduces an ingame bug : when you play with RIGHT player
+ *     against the CPU, you can win a level by only scoring "draws".
+ *
+ *   - The "test mode" isn't correct for the Dip Switches !
+ */
 
 #include "driver.h"
 #include "cpu/upd7810/upd7810.h"
@@ -129,8 +127,8 @@ static READ16_HANDLER(bbprot_700000_r)
 
 static WRITE16_HANDLER(fitfight_700000_w)
 {
-	COMBINE_DATA(&fof_700000[offset]);		// needed for scrolling
-	if (data < 0x0200)				// to avoid considering writes of 0x0200
+	COMBINE_DATA(&fof_700000[offset]);		/* needed for scrolling */
+	if (data < 0x0200)				/* to avoid considering writes of 0x0200 */
 		fitfight_700000_data = data;
 }
 
@@ -138,46 +136,51 @@ static ADDRESS_MAP_START( fitfight_main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_ROM
 
 	AM_RANGE(0x100000, 0x100001) AM_WRITE(MWA16_RAM) AM_BASE(&fof_100000)
-	//written at scanline 5, allways 1. Used by histryma/fitfight @0x0000ec2c/@0x0000f076
+	/* written at scanline 5, allways 1. Used by histryma/fitfight @0x0000ec2c/@0x0000f076 */
 
 	AM_RANGE(0x200000, 0x200001) AM_READ(input_port_0_word_r)
-	AM_RANGE(0x300000, 0x300001) AM_READ(input_port_1_word_r)	// for 'histryma' only
+	AM_RANGE(0x300000, 0x300001) AM_READ(input_port_1_word_r)	/* for 'histryma' only */
 	AM_RANGE(0x400000, 0x400001) AM_READ(input_port_2_word_r)
 	AM_RANGE(0x500000, 0x500001) AM_READ(input_port_3_word_r)
 
 	AM_RANGE(0x600000, 0x600001) AM_WRITE(MWA16_RAM) AM_BASE(&fof_600000)
-	//  Is 0x600000 controlling the slave audio CPU? data is 0x1111000zzzzzzzzz (9 sign. bits)
-	//  Used by histryma/fitfight:
-	//      @0x000031ae/0x00002b3a: 0xF000, once, during POST
-	//       0xe001ae/0xe00096 holds the address (0x600000), 0xe001b2/0xe0009a holds the word to output
-	//      @0x00003294/0x00002c1a: word content of 0xe001b2
-	//      @0x000032cc/?: 0xF0dd byte from 0xe001b5, dd seems to be allways 0xFD
-	//      @0x000036bc/?: 0xF0FD when inserting coin
-	//      @0x000037a6/0x000030e6: 0x??dd byte from 0xe08c05, 0xF101 then 0xF001/0xF157 then 0xF057
+	/*
+	 * Is 0x600000 controlling the slave audio CPU? data is 0x1111000zzzzzzzzz (9 sign. bits)
+	 * Used by histryma/fitfight:
+	 *     @0x000031ae/0x00002b3a: 0xF000, once, during POST
+	 *      0xe001ae/0xe00096 holds the address (0x600000), 0xe001b2/0xe0009a holds the word to output
+	 *     @0x00003294/0x00002c1a: word content of 0xe001b2
+	 *     @0x000032cc/?: 0xF0dd byte from 0xe001b5, dd seems to be allways 0xFD
+	 *     @0x000036bc/?: 0xF0FD when inserting coin
+	 *     @0x000037a6/0x000030e6: 0x??dd byte from 0xe08c05, 0xF101 then 0xF001/0xF157 then 0xF057
+	 */
 
-//  AM_RANGE(0x700000, 0x700001) AM_READ(xxxx) /* see init */
 	AM_RANGE(0x700000, 0x700001) AM_WRITE(fitfight_700000_w) AM_BASE(&fof_700000)
-	//  kept at 0xe07900/0xe04c56
+	/* kept at 0xe07900/0xe04c56 */
 
 	AM_RANGE(0x800000, 0x800001) AM_WRITE(MWA16_RAM) AM_BASE(&fof_800000)
-	//written at scanline 1, allways 0. Used by histryma/fitfight @0x00001d76/@0x00000f6a
+	/* written at scanline 1, allways 0. Used by histryma/fitfight @0x00001d76/@0x00000f6a */
 
-	AM_RANGE(0x900000, 0x900001) AM_WRITE(MWA16_RAM) AM_BASE(&fof_900000) //mid tilemap scroll
-	//  fitfigth: @0x00002b42,@0x00000f76
-	//  histryma: @0x000031b6,@0x00001d82
+	AM_RANGE(0x900000, 0x900001) AM_WRITE(MWA16_RAM) AM_BASE(&fof_900000) /* mid tilemap scroll */
+	/*
+	 * fitfigth: @0x00002b42,@0x00000f76
+	 * histryma: @0x000031b6,@0x00001d82
+	 */
 
-	AM_RANGE(0xa00000, 0xa00001) AM_WRITE(MWA16_RAM) AM_BASE(&fof_a00000) //bak tilemap scroll
-	//  fitfight: @0x00002b4a,@0x00000f82
-	//  histryma: @0x000031be,@0x00001d8e
+	AM_RANGE(0xa00000, 0xa00001) AM_WRITE(MWA16_RAM) AM_BASE(&fof_a00000) /* bak tilemap scroll */
+	/*
+	 * fitfight: @0x00002b4a,@0x00000f82
+	 * histryma: @0x000031be,@0x00001d8e
+	 */
 
 	AM_RANGE(0xb00000, 0xb03fff) AM_WRITENOP /* unused layer? */
 	AM_RANGE(0xb04000, 0xb07fff) AM_READWRITE(MRA16_RAM,fof_bak_tileram_w) AM_BASE(&fof_bak_tileram)
 	AM_RANGE(0xb08000, 0xb0bfff) AM_READWRITE(MRA16_RAM,fof_mid_tileram_w) AM_BASE(&fof_mid_tileram)
 	AM_RANGE(0xb0c000, 0xb0ffff) AM_READWRITE(MRA16_RAM,fof_txt_tileram_w) AM_BASE(&fof_txt_tileram)
 
-	AM_RANGE(0xb10000, 0xb13fff) AM_WRITENOP //used by histryma @0x0000b25a
-	AM_RANGE(0xb14000, 0xb17fff) AM_WRITENOP //used by histryma @0x0000b25a,b270
-	AM_RANGE(0xb18000, 0xb1bfff) AM_WRITENOP //used by histryma @0x0000b25a,b270,b286
+	AM_RANGE(0xb10000, 0xb13fff) AM_WRITENOP /* used by histryma @0x0000b25a */
+	AM_RANGE(0xb14000, 0xb17fff) AM_WRITENOP /* used by histryma @0x0000b25a,b270 */
+	AM_RANGE(0xb18000, 0xb1bfff) AM_WRITENOP /* used by histryma @0x0000b25a,b270,b286 */
 
 	AM_RANGE(0xc00000, 0xc00fff) AM_READWRITE(MRA16_RAM,paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16)
 
@@ -275,7 +278,7 @@ static UPD7810_CONFIG sound_cpu_config =
 /* I've put the inputs the same way they can be read in the "test mode" */
 
 INPUT_PORTS_START( fitfight )
-	PORT_START	// 0x200000.w
+	PORT_START	/* 0x200000.w */
 	/* players inputs -> 0xe022cc.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
@@ -294,18 +297,18 @@ INPUT_PORTS_START( fitfight )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_START2 )
 
-	PORT_START	// 0x300000.w (unused)
+	PORT_START	/* 0x300000.w (unused) */
 	PORT_BIT(  0xffff, IP_ACTIVE_LOW, IPT_UNUSED )
 
-	PORT_START	// 0x400000.w
+	PORT_START	/* 0x400000.w */
 	/* LSB : system inputs -> 0xe022cf.b */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_COIN3 )
 	PORT_BIT(  0x0008, IP_ACTIVE_LOW, IPT_COIN4 )
-	PORT_BIT(  0x0010, IP_ACTIVE_LOW, IPT_UNKNOWN )			// "Test"
+	PORT_BIT(  0x0010, IP_ACTIVE_LOW, IPT_UNKNOWN )			/* "Test" */
 	PORT_BIT(  0x0020, IP_ACTIVE_LOW, IPT_SERVICE1 )
-	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )			// "Fault" (= "Tilt" ?)
+	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )			/* "Fault" (= "Tilt" ?) */
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	/* MSB : SW2 -> 0xe04c26.b (cpl) */
 	PORT_DIPNAME( 0xf800, 0xf800, "Time" )
@@ -351,7 +354,7 @@ INPUT_PORTS_START( fitfight )
 	PORT_DIPSETTING(      0x0600, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(      0x0700, DEF_STR( 1C_1C ) )
 
-	PORT_START	// 0x500000.w
+	PORT_START	/* 0x500000.w */
 	/* MSB : SW3 -> 0xe04c24.b (cpl) */
 	PORT_DIPNAME( 0xe000, 0xe000, "Next Credit" )
 	PORT_DIPSETTING(      0x0000, DEF_STR( 4C_1C ) )
@@ -376,11 +379,11 @@ INPUT_PORTS_START( fitfight )
 	PORT_DIPSETTING(      0x0200, DEF_STR( On ) )
 	PORT_SERVICE( 0x0100, IP_ACTIVE_LOW )
 	/* LSB : SW1 -> 0xe04c25.b (cpl) */
-	PORT_DIPNAME( 0x0080, 0x0080, DEF_STR( Demo_Sounds ) )	// To be confirmed
+	PORT_DIPNAME( 0x0080, 0x0080, DEF_STR( Demo_Sounds ) )	/* To be confirmed */
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0080, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0070, 0x0060, "Needed Points/Maximum Rounds" )	// see notes
-//  PORT_DIPSETTING(      0x0070, "Endless" )
+	PORT_DIPNAME( 0x0070, 0x0060, "Needed Points/Maximum Rounds" )	/* see notes */
+/* PORT_DIPSETTING(      0x0070, "Endless" ) */
 	PORT_DIPSETTING(      0x0060, "1/2" )
 	PORT_DIPSETTING(      0x0050, "2/3" )
 	PORT_DIPSETTING(      0x0040, "2/4" )
@@ -388,13 +391,13 @@ INPUT_PORTS_START( fitfight )
 	PORT_DIPSETTING(      0x0020, "3/6" )
 	PORT_DIPSETTING(      0x0010, "4/7" )
 	PORT_DIPSETTING(      0x0000, "4/8" )
-	PORT_DIPNAME( 0x0008, 0x0000, "Select All Players" )		// in a 1 player game
-	PORT_DIPSETTING(      0x0008, DEF_STR( No ) )			// only Ryo and Robert available
+	PORT_DIPNAME( 0x0008, 0x0000, "Select All Players" )		/* in a 1 player game */
+	PORT_DIPSETTING(      0x0008, DEF_STR( No ) )			/* only Ryo and Robert available */
 	PORT_DIPSETTING(      0x0000, DEF_STR( Yes ) )
 	PORT_DIPNAME( 0x0004, 0x0004, DEF_STR( Unused ) )
 	PORT_DIPSETTING(      0x0004, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0002, 0x0002, DEF_STR( Unused ) )		// must be Off during P.O.S.T. !
+	PORT_DIPNAME( 0x0002, 0x0002, DEF_STR( Unused ) )		/* must be Off during P.O.S.T. ! */
 	PORT_DIPSETTING(      0x0002, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Unused ) )
@@ -403,7 +406,7 @@ INPUT_PORTS_START( fitfight )
 INPUT_PORTS_END
 
 INPUT_PORTS_START( histryma )
-	PORT_START	// 0x200000.w
+	PORT_START	/* 0x200000.w */
 	/* players inputs -> 0xe02cf2.w and 0xe02cf8.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
@@ -422,7 +425,7 @@ INPUT_PORTS_START( histryma )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_START2 )
 
-	PORT_START	// 0x300000.w
+	PORT_START	/* 0x300000.w */
 	/* LSB : players extra inputs -> 0xe02cf5.b and 0xe02cfb.b */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_BUTTON6 ) PORT_PLAYER(1)
@@ -435,21 +438,23 @@ INPUT_PORTS_START( histryma )
 	/* MSB : unused */
 	PORT_BIT(  0xff00, IP_ACTIVE_LOW, IPT_UNUSED )
 
-	PORT_START	// 0x400000.w
+	PORT_START	/* 0x400000.w */
 	/* LSB : system inputs -> 0xe02cf7.b and 0xe02cfd.b */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON6 ) PORT_PLAYER(2)
 	PORT_BIT(  0x0008, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT(  0x0010, IP_ACTIVE_LOW, IPT_UNKNOWN )			// "Test"
+	PORT_BIT(  0x0010, IP_ACTIVE_LOW, IPT_UNKNOWN )			/* "Test" */
 	PORT_BIT(  0x0020, IP_ACTIVE_LOW, IPT_SERVICE1 )
-	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )			// "Fault" (= "Tilt" ?)
-	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )			// "Test" (duplicated)
+	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )			/* "Fault" (= "Tilt" ?) */
+	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )			/* "Test" (duplicated) */
 	/* MSB : SW2 -> 0xe05874.b (cpl) */
 	PORT_DIPNAME( 0xf800, 0x0000, "Time" )
-//  PORT_DIPSETTING(      0xf800, "15" )                // duplicated setting
-//  PORT_DIPSETTING(      0xf000, "15" )                // duplicated setting
-//  PORT_DIPSETTING(      0xe800, "15" )                // duplicated setting
+/*
+ * PORT_DIPSETTING(      0xf800, "15" )                // duplicated setting
+ * PORT_DIPSETTING(      0xf000, "15" )                // duplicated setting
+ * PORT_DIPSETTING(      0xe800, "15" )                // duplicated setting
+ */
 	PORT_DIPSETTING(      0xe000, "15" )
 	PORT_DIPSETTING(      0xd800, "18" )
 	PORT_DIPSETTING(      0xd000, "21" )
@@ -489,7 +494,7 @@ INPUT_PORTS_START( histryma )
 	PORT_DIPSETTING(      0x0000, DEF_STR( 4C_3C ) )
 	PORT_DIPSETTING(      0x0700, DEF_STR( 1C_1C ) )
 
-	PORT_START	// 0x500000.w
+	PORT_START	/* 0x500000.w */
 	/* MSB : SW3 -> 0xe05872.b (cpl) */
 	PORT_DIPNAME( 0xe000, 0xe000, DEF_STR( Coin_B ) )
 	PORT_DIPSETTING(      0xe000, DEF_STR( 1C_1C ) )
@@ -514,11 +519,11 @@ INPUT_PORTS_START( histryma )
 	PORT_DIPSETTING(      0x0200, DEF_STR( On ) )
 	PORT_SERVICE( 0x0100, IP_ACTIVE_LOW )
 	/* LSB : SW1 -> 0xe05873.b (cpl) */
-	PORT_DIPNAME( 0x0080, 0x0080, DEF_STR( Demo_Sounds ) )	// To be confirmed
+	PORT_DIPNAME( 0x0080, 0x0080, DEF_STR( Demo_Sounds ) )	/* To be confirmed */
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0080, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0070, 0x0060, "Needed Points/Maximum Points" )	// see notes
-//  PORT_DIPSETTING(      0x0070, "Endless" )               // ends on a draw
+	PORT_DIPNAME( 0x0070, 0x0060, "Needed Points/Maximum Points" )	/* see notes */
+/* PORT_DIPSETTING(      0x0070, "Endless" )               // ends on a draw */
 	PORT_DIPSETTING(      0x0060, "1/2" )
 	PORT_DIPSETTING(      0x0050, "2/3" )
 	PORT_DIPSETTING(      0x0040, "2/4" )
@@ -526,13 +531,13 @@ INPUT_PORTS_START( histryma )
 	PORT_DIPSETTING(      0x0020, "3/6" )
 	PORT_DIPSETTING(      0x0010, "4/7" )
 	PORT_DIPSETTING(      0x0000, "4/8" )
-	PORT_DIPNAME( 0x0008, 0x0000, "Buttons" )				// 3 or 6 buttons as default ?
+	PORT_DIPNAME( 0x0008, 0x0000, "Buttons" )				/* 3 or 6 buttons as default ? */
 	PORT_DIPSETTING(      0x0008, "3" )
 	PORT_DIPSETTING(      0x0000, "6" )
 	PORT_DIPNAME( 0x0004, 0x0004, DEF_STR( Unused ) )
 	PORT_DIPSETTING(      0x0004, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0002, 0x0002, DEF_STR( Unused ) )		// must be Off during P.O.S.T. !
+	PORT_DIPNAME( 0x0002, 0x0002, DEF_STR( Unused ) )		/* must be Off during P.O.S.T. ! */
 	PORT_DIPSETTING(      0x0002, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Unused ) )
@@ -541,11 +546,13 @@ INPUT_PORTS_START( histryma )
 INPUT_PORTS_END
 
 /* Check inputs again when video emulation is better */
-/* Surprisingly, the Dip Switches look very similar to the ones from 'histryma'
-   (the only difference being that there is no "Needed Points/Maximum Points"
-   Dip Switch, the value always being set to "2/3") */
+/*
+ * Surprisingly, the Dip Switches look very similar to the ones from 'histryma'
+ * (the only difference being that there is no "Needed Points/Maximum Points"
+ * Dip Switch, the value always being set to "2/3")
+ */
 INPUT_PORTS_START( bbprot )
-	PORT_START	// 0x300000.w
+	PORT_START	/* 0x300000.w */
 	/* players inputs -> 0xe0545e.w and 0xe05464.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
@@ -564,7 +571,7 @@ INPUT_PORTS_START( bbprot )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_START2 )
 
-	PORT_START	// 0x380000.w
+	PORT_START	/* 0x380000.w */
 	/* LSB : players extra inputs -> 0xe05461.b and 0xe05467.b */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_BUTTON6 ) PORT_PLAYER(1)
@@ -577,21 +584,23 @@ INPUT_PORTS_START( bbprot )
 	/* MSB : unused */
 	PORT_BIT(  0xff00, IP_ACTIVE_LOW, IPT_UNUSED )
 
-	PORT_START	// 0x400000.w
+	PORT_START	/* 0x400000.w */
 	/* LSB : system inputs -> 0xe05463.b and 0xe05469.b */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON6 ) PORT_PLAYER(2)
 	PORT_BIT(  0x0008, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT(  0x0010, IP_ACTIVE_LOW, IPT_UNKNOWN )			// "Test"
+	PORT_BIT(  0x0010, IP_ACTIVE_LOW, IPT_UNKNOWN )			/* "Test" */
 	PORT_BIT(  0x0020, IP_ACTIVE_LOW, IPT_SERVICE1 )
-	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )			// "Fault" (= "Tilt" ?)
-	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )			// "Test" (duplicated)
+	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )			/* "Fault" (= "Tilt" ?) */
+	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )			/* "Test" (duplicated) */
 	/* MSB : SW2 -> 0xe07e84.b (cpl) */
 	PORT_DIPNAME( 0xf800, 0x0000, "Time" )
-//  PORT_DIPSETTING(      0xf800, "15" )                // duplicated setting
-//  PORT_DIPSETTING(      0xf000, "15" )                // duplicated setting
-//  PORT_DIPSETTING(      0xe800, "15" )                // duplicated setting
+/*
+ * PORT_DIPSETTING(      0xf800, "15" )                // duplicated setting
+ * PORT_DIPSETTING(      0xf000, "15" )                // duplicated setting
+ * PORT_DIPSETTING(      0xe800, "15" )                // duplicated setting
+ */
 	PORT_DIPSETTING(      0xe000, "15" )
 	PORT_DIPSETTING(      0xd800, "18" )
 	PORT_DIPSETTING(      0xd000, "21" )
@@ -631,7 +640,7 @@ INPUT_PORTS_START( bbprot )
 	PORT_DIPSETTING(      0x0000, DEF_STR( 4C_3C ) )
 	PORT_DIPSETTING(      0x0700, DEF_STR( 1C_1C ) )
 
-	PORT_START	// 0x480000.w
+	PORT_START	/* 0x480000.w */
 	/* MSB : SW3 -> 0xe07e82.b (cpl) */
 	PORT_DIPNAME( 0xe000, 0xe000, DEF_STR( Coin_B ) )
 	PORT_DIPSETTING(      0xe000, DEF_STR( 1C_1C ) )
@@ -656,7 +665,7 @@ INPUT_PORTS_START( bbprot )
 	PORT_DIPSETTING(      0x0200, DEF_STR( On ) )
 	PORT_SERVICE( 0x0100, IP_ACTIVE_LOW )
 	/* LSB : SW1 -> 0xe07e83.b (cpl) */
-	PORT_DIPNAME( 0x0080, 0x0080, DEF_STR( Demo_Sounds ) )	// To be confirmed
+	PORT_DIPNAME( 0x0080, 0x0080, DEF_STR( Demo_Sounds ) )	/* To be confirmed */
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0080, DEF_STR( On ) )
 	PORT_DIPNAME( 0x0040, 0x0040, DEF_STR( Unused ) )
@@ -668,13 +677,13 @@ INPUT_PORTS_START( bbprot )
 	PORT_DIPNAME( 0x0010, 0x0010, DEF_STR( Unused ) )
 	PORT_DIPSETTING(      0x0010, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0008, 0x0000, "Buttons" )				// 3 or 6 buttons as default ?
+	PORT_DIPNAME( 0x0008, 0x0000, "Buttons" )				/* 3 or 6 buttons as default ? */
 	PORT_DIPSETTING(      0x0008, "3" )
 	PORT_DIPSETTING(      0x0000, "6" )
 	PORT_DIPNAME( 0x0004, 0x0004, DEF_STR( Unused ) )
 	PORT_DIPSETTING(      0x0004, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0002, 0x0002, DEF_STR( Unused ) )		// must be Off during P.O.S.T. !
+	PORT_DIPNAME( 0x0002, 0x0002, DEF_STR( Unused ) )		/* must be Off during P.O.S.T. ! */
 	PORT_DIPSETTING(      0x0002, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Unused ) )
@@ -771,7 +780,7 @@ static MACHINE_DRIVER_START( fitfight )
 
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
-	MDRV_SOUND_ADD(OKIM6295, 1333333/165) // ~8080Hz ??? TODO: find out the real frequency
+	MDRV_SOUND_ADD(OKIM6295, 1333333/165) /* ~8080Hz ??? TODO: find out the real frequency */
 	MDRV_SOUND_CONFIG(okim6295_interface_region_1)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
@@ -796,32 +805,30 @@ static MACHINE_DRIVER_START( bbprot )
 
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
-	MDRV_SOUND_ADD(OKIM6295, 1333333/165) // ~8080Hz ??? TODO: find out the real frequency
+	MDRV_SOUND_ADD(OKIM6295, 1333333/165) /* ~8080Hz ??? TODO: find out the real frequency */
 	MDRV_SOUND_CONFIG(okim6295_interface_region_1)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
-/***
-
-Here's the info about this dump:
-
-Name:            Fit of Fighting
-Manufacturer:    Unknow (There are chances that was produced by NIX, but it's not                          possible to verify)
-Year:            Unknow
-Date Dumped:     16-07-2002 (DD-MM-YYYY)
-
-CPU:             68000, possibly at 12mhz
-SOUND:           OKIM6295
-GFX:             Unknown
-
-About the game:
-
-This game is a very horrible Art of Fighting rip-off, ripped graphics but
-reprogrammed from 0, FM music, no zooms, no damage in the fighters faces, poor IA,
-poor gameplay (you have to execute the special attacks very slowly to get them
-running!), but incredibly fun to see such a thing :) Hope you enjoy it!
-
-***/
+/*
+ * Here's the info about this dump:
+ *
+ * Name:            Fit of Fighting
+ * Manufacturer:    Unknow (There are chances that was produced by NIX, but it's not                          possible to verify)
+ * Year:            Unknow
+ * Date Dumped:     16-07-2002 (DD-MM-YYYY)
+ *
+ * CPU:             68000, possibly at 12mhz
+ * SOUND:           OKIM6295
+ * GFX:             Unknown
+ *
+ * About the game:
+ *
+ * This game is a very horrible Art of Fighting rip-off, ripped graphics but
+ * reprogrammed from 0, FM music, no zooms, no damage in the fighters faces, poor IA,
+ * poor gameplay (you have to execute the special attacks very slowly to get them
+ * running!), but incredibly fun to see such a thing :) Hope you enjoy it!
+ */
 
 ROM_START( fitfight )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 ) /* 68000 Code */
@@ -833,8 +840,8 @@ ROM_START( fitfight )
 	ROM_CONTINUE(          0x010000, 0x00c000 )
 
 	ROM_REGION( 0x100000, REGION_SOUND1, 0 ) /* OKI Samples? */
-	ROM_LOAD( "h7e_ff1.bin",  0x000000, 0x080000, CRC(3e12dfd8) SHA1(8f21abfc6a6aac9ad3fafe97d0279739c7b9fab9) ) //seems to be a merge of 2 0x040000 roms
-	ROM_LOAD( "h18e_ff1.bin", 0x080000, 0x080000, CRC(a7f36dbe) SHA1(206efb7f32d6123ed3e22790ff38dd0a8e1626d7) ) //seems to be a merge of 2 0x040000 roms
+	ROM_LOAD( "h7e_ff1.bin",  0x000000, 0x080000, CRC(3e12dfd8) SHA1(8f21abfc6a6aac9ad3fafe97d0279739c7b9fab9) ) /* seems to be a merge of 2 0x040000 roms */
+	ROM_LOAD( "h18e_ff1.bin", 0x080000, 0x080000, CRC(a7f36dbe) SHA1(206efb7f32d6123ed3e22790ff38dd0a8e1626d7) ) /* seems to be a merge of 2 0x040000 roms */
 
 	ROM_REGION( 0x100000, REGION_GFX1, ROMREGION_DISPOSE ) /* GFX */
 	ROM_LOAD( "p1_ff1.bin",   0x0c0000, 0x040000, CRC(542593b3) SHA1(068d9b5dc98a8353462705c64d2d287f270510a9) )
@@ -856,26 +863,24 @@ ROM_START( fitfight )
 	ROM_LOAD( "s8_ff1h.bin",  0x080000, 0x080000, CRC(1d00074f) SHA1(d5c6963aee5c47a77a097b0b1e254b1f1bc69a73) )
 ROM_END
 
-/***
-
-Name:            The History of Martial Arts
-Manufacturer:    Unknow, maybe NIX / Novatecnia
-Year:            Unknow
-Date Dumped:     18-07-2002 (DD-MM-YYYY)
-
-CPU:             68000
-SOUND:           OKIM6295
-GFX:             Unknown
-
-Country:         Maybe Spain
-
-About the game:
-
-This is a Karnov's revenge ripp off like Fit of Fighting with Art of Fighting.
-Same GFX, but reprogrammed from 0, and with FM music... Another nice bootleg!
-It was dumped from a faulty board, wich doesn't boot, but with intact eproms :)
-
-***/
+/*
+ * Name:            The History of Martial Arts
+ * Manufacturer:    Unknow, maybe NIX / Novatecnia
+ * Year:            Unknow
+ * Date Dumped:     18-07-2002 (DD-MM-YYYY)
+ *
+ * CPU:             68000
+ * SOUND:           OKIM6295
+ * GFX:             Unknown
+ *
+ * Country:         Maybe Spain
+ *
+ * About the game:
+ *
+ * This is a Karnov's revenge ripp off like Fit of Fighting with Art of Fighting.
+ * Same GFX, but reprogrammed from 0, and with FM music... Another nice bootleg!
+ * It was dumped from a faulty board, wich doesn't boot, but with intact eproms :)
+ */
 
 ROM_START( histryma )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 ) /* 68000 Code */
@@ -887,8 +892,8 @@ ROM_START( histryma )
 	ROM_CONTINUE(          0x010000, 0x00c000 )
 
 	ROM_REGION( 0x100000, REGION_SOUND1, 0 ) /* OKI Samples? */
-	ROM_LOAD( "u7_th.bin",  0x000000, 0x080000, CRC(88b41ef5) SHA1(565e2c4554dde79cd2da8b8a181b3378818223cc) ) //seems to be a merge of 2 0x040000 roms
-	ROM_LOAD( "u18_th.bin", 0x080000, 0x080000, CRC(a734cd77) SHA1(3fe4cba6f6d691dfc4775de634e6e39bf4bb08b8) ) //seems to be a merge of 2 0x040000 roms
+	ROM_LOAD( "u7_th.bin",  0x000000, 0x080000, CRC(88b41ef5) SHA1(565e2c4554dde79cd2da8b8a181b3378818223cc) ) /* seems to be a merge of 2 0x040000 roms */
+	ROM_LOAD( "u18_th.bin", 0x080000, 0x080000, CRC(a734cd77) SHA1(3fe4cba6f6d691dfc4775de634e6e39bf4bb08b8) ) /* seems to be a merge of 2 0x040000 roms */
 
 	ROM_REGION( 0x100000, REGION_GFX1, ROMREGION_DISPOSE ) /* GFX */
 	ROM_LOAD( "p1_th.bin",   0x0c0000, 0x040000, CRC(501c5336) SHA1(1743221d73d59ba40ddad3f69bc4aa1a51c29962) )
@@ -910,37 +915,35 @@ ROM_START( histryma )
 	ROM_LOAD( "s8h_th.bin",  0x080000, 0x080000, CRC(cd7bd0de) SHA1(2cd0f41e2575e667aa971f2f5716694dee203ab3) )
 ROM_END
 
-/***
-
-Here's the info about this dump:
-
-Name:            "BB" (Protoype name in some of the EPROM stickers)
-Manufacturer:    Unknow (There are chances that was produced by NIX, but it's not                          possible to verify, same as Fit of Fighting )
-Year:            Unknow
-Date Dumped:     17-07-2002 (DD-MM-YYYY)
-
-CPU:             68000, possibly at 12mhz
-SOUND:           OKIM6295 (It is present in the board, but it's not used,
-                           this prototype game does not have sound)
-GFX:             Unknown
-
-About the game:
-
-This is a prototype in VERY early stages of development. Maybe it was coded
-to gain some experience to be able to make Fit of Fighting bootleg.  A lot of
-missing/random graphics, no sound, no game itself, just jump, move, crouch... :)
-Badly coded scroll, no screen when you power on the board (just start pushing first
-button, coin and start to get into a game) or leave it some seconds to see a
-dramatically lame fight)... Character selection just shows garbage, maybe stage
-selection shows rubbish, and the game itself is all the time displaying a lot of
-garbage.. But this is VERY nice! :) The most funny thing about this game is that
-the three visible fighter characters can be based on some of the NIX workers, but
-i really can't verify this :)
-
-Some of the eproms seem to be two times inserted in different slots of the board,
-but with a different date wrote on the stickers, those are the ??_DD_MM.bin files.
-
-***/
+/*
+ * Here's the info about this dump:
+ *
+ * Name:            "BB" (Protoype name in some of the EPROM stickers)
+ * Manufacturer:    Unknow (There are chances that was produced by NIX, but it's not                          possible to verify, same as Fit of Fighting )
+ * Year:            Unknow
+ * Date Dumped:     17-07-2002 (DD-MM-YYYY)
+ *
+ * CPU:             68000, possibly at 12mhz
+ * SOUND:           OKIM6295 (It is present in the board, but it's not used,
+ *                            this prototype game does not have sound)
+ * GFX:             Unknown
+ *
+ * About the game:
+ *
+ * This is a prototype in VERY early stages of development. Maybe it was coded
+ * to gain some experience to be able to make Fit of Fighting bootleg.  A lot of
+ * missing/random graphics, no sound, no game itself, just jump, move, crouch... :)
+ * Badly coded scroll, no screen when you power on the board (just start pushing first
+ * button, coin and start to get into a game) or leave it some seconds to see a
+ * dramatically lame fight)... Character selection just shows garbage, maybe stage
+ * selection shows rubbish, and the game itself is all the time displaying a lot of
+ * garbage.. But this is VERY nice! :) The most funny thing about this game is that
+ * the three visible fighter characters can be based on some of the NIX workers, but
+ * i really can't verify this :)
+ *
+ * Some of the eproms seem to be two times inserted in different slots of the board,
+ * but with a different date wrote on the stickers, those are the ??_DD_MM.bin files.
+ */
 
 ROM_START( bbprot )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 ) /* 68000 Code */
@@ -975,8 +978,9 @@ ROM_START( bbprot )
 	ROM_LOAD( "s16_h_mc.bin",  0x080000, 0x080000, CRC(3b9091de) SHA1(b426dab6361f5d48519dc9de146e1b2270af6c8b) )
 ROM_END
 
-/* INIT */
-
+/**
+ * INIT
+ */
 static DRIVER_INIT( fitfight )
 {
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x700000, 0x700001, 0, 0, fitfight_700000_r);

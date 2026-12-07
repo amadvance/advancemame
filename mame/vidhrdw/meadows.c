@@ -1,10 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller
-/***************************************************************************
-
-    Meadows S2650 driver
-
-****************************************************************************/
+/*
+ * Meadows S2650 driver
+ */
 
 #include "driver.h"
 #include "artwork.h"
@@ -18,24 +16,12 @@
 static tilemap *bg_tilemap;
 
 
-/*************************************
- *
- *  Tilemap callbacks
- *
- *************************************/
-
 static void get_tile_info(int tile_index)
 {
 	SET_TILE_INFO(0, videoram[tile_index] & 0x7f, 0, 0);
 }
 
 
-
-/*************************************
- *
- *  Video startup
- *
- *************************************/
 
 VIDEO_START( meadows )
 {
@@ -47,12 +33,6 @@ VIDEO_START( meadows )
 
 
 
-/*************************************
- *
- *  Video RAM write
- *
- *************************************/
-
 WRITE8_HANDLER( meadows_videoram_w )
 {
 	videoram[offset] = data;
@@ -60,12 +40,6 @@ WRITE8_HANDLER( meadows_videoram_w )
 }
 
 
-
-/*************************************
- *
- *  Sprite RAM write
- *
- *************************************/
 
 WRITE8_HANDLER( meadows_spriteram_w )
 {
@@ -76,12 +50,6 @@ WRITE8_HANDLER( meadows_spriteram_w )
 
 
 
-/*************************************
- *
- *  Sprite rendering
- *
- *************************************/
-
 static void draw_sprites(mame_bitmap *bitmap, const rectangle *clip)
 {
 	int i;
@@ -91,7 +59,7 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *clip)
 		int x = spriteram[i+0] + SPR_ADJUST_X;
 		int y = spriteram[i+4] + SPR_ADJUST_Y;
 		int code = spriteram[i+8] & 0x0f; 		/* bit #0 .. #3 select sprite */
-/*      int bank = (spriteram[i+8] >> 4) & 1;      bit #4 selects prom ???    */
+/* int bank = (spriteram[i+8] >> 4) & 1;      bit #4 selects prom ??? */
 		int bank = i;							/* that fixes it for now :-/ */
 		int flip = spriteram[i+8] >> 5;			/* bit #5 flip vertical flag */
 
@@ -100,12 +68,6 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *clip)
 }
 
 
-
-/*************************************
- *
- *  Primary video update
- *
- *************************************/
 
 VIDEO_UPDATE( meadows )
 {

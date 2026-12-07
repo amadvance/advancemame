@@ -1,8 +1,6 @@
 // license:BSD-3-Clause
 // copyright-holders:ElSemi, R. Belmont, Ryan Holtz
 /*
- * wd33c93.c
- *
  * WD/AMD 33c93 SCSI controller, as seen in
  * early PCs, some MSX add-ons, NEC PC-88, and SGI
  * Indigo, Indigo2, and Indy systems.
@@ -10,7 +8,6 @@
  * References:
  * WD 33c93 manual
  * NetBSD 33c93 driver
- *
  */
 
 #include "driver.h"
@@ -19,14 +16,14 @@
 
 typedef struct
 {
-	void *data;		// device's "this" pointer
-	pSCSIDispatch handler;	// device's handler routine	
+	void *data;		/* device's "this" pointer */
+	pSCSIDispatch handler;	/* device's handler routine */
 } SCSIDev;
 
-static SCSIDev devices[8];	// SCSI IDs 0-7
+static SCSIDev devices[8];	/* SCSI IDs 0-7 */
 static struct WD33C93interface *intf;
 
-// 33c93 (aka SBIC) registers
+/* 33c93 (aka SBIC) registers */
 enum
 {
 	SBIC_myid = 0,
@@ -63,9 +60,9 @@ enum
 	SBIC_count_hi = 18,	
 	SBIC_count_med = 19,	
 	SBIC_count_lo = 20,	
-	SBIC_selid = 21,	// dest ID (33c93 is initiator)
-	SBIC_rselid = 22,	// source ID (33c93 is target)
-	SBIC_csr = 23,		// CSI status
+	SBIC_selid = 21,	/* dest ID (33c93 is initiator) */
+	SBIC_rselid = 22,	/* source ID (33c93 is target) */
+	SBIC_csr = 23,		/* CSI status */
 	SBIC_cmd = 24,		
 	SBIC_data = 25,		
 	SBIC_queue_tag = 26,	
@@ -74,18 +71,18 @@ enum
 	SBIC_num_registers
 };
 
-#define SBIC_MyID_Advanced	(0x08)	// in myid register, enable "Advanced Features"
+#define SBIC_MyID_Advanced	(0x08)	/* in myid register, enable "Advanced Features" */
 
-#define SBIC_CSR_Reset		(0x00)	// reset
-#define SBIC_CSR_Reset_Adv	(0x01)	// reset w/adv. features
-#define SBIC_CSR_Selected	(0x11)	// selection complete, in initiator mode
-#define SBIC_CSR_XferComplete	(0x16)	// initiator mode completed
+#define SBIC_CSR_Reset		(0x00)	/* reset */
+#define SBIC_CSR_Reset_Adv	(0x01)	/* reset w/adv. features */
+#define SBIC_CSR_Selected	(0x11)	/* selection complete, in initiator mode */
+#define SBIC_CSR_XferComplete	(0x16)	/* initiator mode completed */
 #define SBIC_CSR_MIS_2		(0x88)
 
-#define SBIC_AuxStat_DBR	(0x01)	// data buffer ready
-#define SBIC_AuxStat_CIP	(0x10)  // command in progress, chip is busy
-#define SBIC_AuxStat_BSY	(0x20)	// Level 2 command in progress
-#define SBIC_AuxStat_IRQ	(0x80)	// IRQ pending
+#define SBIC_AuxStat_DBR	(0x01)	/* data buffer ready */
+#define SBIC_AuxStat_CIP	(0x10)  /* command in progress, chip is busy */
+#define SBIC_AuxStat_BSY	(0x20)	/* Level 2 command in progress */
+#define SBIC_AuxStat_IRQ	(0x80)	/* IRQ pending */
 
 static UINT8 n33C93_RegisterSelect;
 static UINT8 n33C93_Data;
@@ -94,30 +91,32 @@ static UINT8 last_id;
 
 static void wd33c93_irq( int cmdtype )
 {
-	// set IRQ flag
+	/* set IRQ flag */
 	n33C93_Registers[ SBIC_aux_status ] = SBIC_AuxStat_DBR | SBIC_AuxStat_IRQ;
-	// clear busy flags
+	/* clear busy flags */
 	n33C93_Registers[ SBIC_aux_status ] &= ~(SBIC_AuxStat_CIP | SBIC_AuxStat_BSY);
 
-	// do any additional stuff required by the command
-	// (the driver may have done platform-specific DMA during the callback, we handle that here)
+	/*
+	 * do any additional stuff required by the command
+	 * (the driver may have done platform-specific DMA during the callback, we handle that here)
+	 */
 	switch (cmdtype)
 	{
-		case 1:	// select w/ATN and transfer
+		case 1:	/* select w/ATN and transfer */
 			n33C93_Registers[ SBIC_csr ] = SBIC_CSR_XferComplete;
-			n33C93_Registers[ SBIC_cmd_phase ] = 0x60; // command successfully completed
+			n33C93_Registers[ SBIC_cmd_phase ] = 0x60; /* command successfully completed */
 			break;
 
-		case 2: // select w/ATN, no transfer
+		case 2: /* select w/ATN, no transfer */
 			n33C93_Registers[ SBIC_csr ] = SBIC_CSR_Selected;
-			n33C93_Registers[ SBIC_cmd_phase ] = 0x10; // target selected
+			n33C93_Registers[ SBIC_cmd_phase ] = 0x10; /* target selected */
 			break;
 
 		default:
 			break;
 	}
 
-	// call the driver to handle this
+	/* call the driver to handle this */
 	if (intf->irq_callback)
 	{
 		intf->irq_callback(1);
@@ -154,7 +153,7 @@ WRITE8_HANDLER(wd33c93_w)
 			switch( n33C93_Data )
 			{
 			case 0x00: /* Reset controller */
-				// this clears all the registers
+				/* this clears all the registers */
 				memset(n33C93_Registers, 0, sizeof(n33C93_Registers));
 
 				if( n33C93_Registers[ SBIC_myid ] & SBIC_MyID_Advanced )
@@ -183,11 +182,11 @@ WRITE8_HANDLER(wd33c93_w)
 
 				last_id = n33C93_Registers[ SBIC_selid ] & 7;
 
-				// we don't support this at this time
-				n33C93_Registers[ SBIC_csr ] = 0x42;	// SEL_TimeOut
-				n33C93_Registers[ SBIC_cmd_phase ] = 0x00; // no device selected
+				/* we don't support this at this time */
+				n33C93_Registers[ SBIC_csr ] = 0x42;	/* SEL_TimeOut */
+				n33C93_Registers[ SBIC_cmd_phase ] = 0x00; /* no device selected */
 
-				wd33c93_clear_dma();	// no DMA
+				wd33c93_clear_dma();	/* no DMA */
 
 				wd33c93_immediate_irq();
 				break;
@@ -212,10 +211,10 @@ WRITE8_HANDLER(wd33c93_w)
 				}
 				else
 				{
-					n33C93_Registers[ SBIC_csr ] = 0x42;	// SEL_TimeOut
-					n33C93_Registers[ SBIC_cmd_phase ] = 0x00; // no device selected
+					n33C93_Registers[ SBIC_csr ] = 0x42;	/* SEL_TimeOut */
+					n33C93_Registers[ SBIC_cmd_phase ] = 0x00; /* no device selected */
 
-					wd33c93_clear_dma();	// no DMA
+					wd33c93_clear_dma();	/* no DMA */
 
 					wd33c93_immediate_irq();
 				}
@@ -243,13 +242,15 @@ READ8_HANDLER(wd33c93_r)
 	switch( offset )
 	{
 	case 0:
-//		if (activecpu_get_pc() != 0xbfc167d8)
-//			logerror("Read WD aux status = %x (PC=%x)\n", n33C93_Registers[ SBIC_aux_status ], activecpu_get_pc());
+/*
+ * if (activecpu_get_pc() != 0xbfc167d8)
+ *     logerror("Read WD aux status = %x (PC=%x)\n", n33C93_Registers[ SBIC_aux_status ], activecpu_get_pc());
+ */
 		rv = n33C93_Registers[ SBIC_aux_status ];
 		break;
 	case 1:
 
-		// ack IRQ on status read
+		/* ack IRQ on status read */
 		if (n33C93_RegisterSelect == SBIC_csr)
 		{
 			n33C93_Registers[ SBIC_aux_status ] &= ~SBIC_AuxStat_IRQ;
@@ -273,14 +274,14 @@ extern void wd33c93_init( struct WD33C93interface *interface )
 {
 	int i;
 
-	// save interface pointer for later
+	/* save interface pointer for later */
 	intf = interface;
 
 	memset(n33C93_Registers, 0, sizeof(n33C93_Registers));
 	memset(devices, 0, sizeof(devices));
 	n33C93_RegisterSelect = 0;
 
-	// try to open the devices
+	/* try to open the devices */
 	for (i = 0; i < interface->scsidevs->devs_present; i++)
 	{
 		devices[interface->scsidevs->devices[i].scsiID].handler = interface->scsidevs->devices[i].handler;
@@ -331,7 +332,7 @@ void *wd33c93_get_device(int id)
 
 void wd33c93_clear_dma(void)
 {
-	// indicate DMA completed by clearing the transfer count
+	/* indicate DMA completed by clearing the transfer count */
 	n33C93_Registers[ SBIC_count_lo ] = 0;
 	n33C93_Registers[ SBIC_count_med ] = 0;
 	n33C93_Registers[ SBIC_count_hi ] = 0;

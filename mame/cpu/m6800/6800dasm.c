@@ -18,7 +18,6 @@
  * argument types. This second try should give somewhat better results.
  * Named the undocumented HD63701YO opcodes $12 and $13 'asx1' and 'asx2',
  * since 'add contents of stack to x register' is what they do.
- *
  */
 
 #include "debugger.h"

@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/*******************************************************************************
-
-    Karnov - Bryan McPhail, mish@tendril.co.uk
-
-*******************************************************************************/
+/*
+ * Karnov - Bryan McPhail, mish@tendril.co.uk
+ */
 
 #include "driver.h"
 
@@ -14,33 +12,31 @@ UINT16 karnov_scroll[2], *karnov_pf_data;
 static tilemap *fix_tilemap;
 static int flipscreen;
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Karnov has two 1024x8 palette PROM.
-  I don't know the exact values of the resistors between the RAM and the
-  RGB output. I assumed these values (the same as Commando)
-
-  bit 7 -- 220 ohm resistor  -- GREEN
-        -- 470 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 2.2kohm resistor  -- GREEN
-        -- 220 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-        -- 1  kohm resistor  -- RED
-  bit 0 -- 2.2kohm resistor  -- RED
-
-  bit 7 -- unused
-        -- unused
-        -- unused
-        -- unused
-        -- 220 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-        -- 1  kohm resistor  -- BLUE
-  bit 0 -- 2.2kohm resistor  -- BLUE
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Karnov has two 1024x8 palette PROM.
+ * I don't know the exact values of the resistors between the RAM and the
+ * RGB output. I assumed these values (the same as Commando)
+ *
+ * bit 7 -- 220 ohm resistor  -- GREEN
+ *       -- 470 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 2.2kohm resistor  -- GREEN
+ *       -- 220 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ *       -- 1  kohm resistor  -- RED
+ * bit 0 -- 2.2kohm resistor  -- RED
+ *
+ * bit 7 -- unused
+ *       -- unused
+ *       -- unused
+ *       -- unused
+ *       -- 220 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ *       -- 1  kohm resistor  -- BLUE
+ * bit 0 -- 2.2kohm resistor  -- BLUE
+ */
 PALETTE_INIT( karnov )
 {
 	int i;
@@ -164,7 +160,7 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 
 		if (extra) y=y+16;
 
-	    /* Convert the co-ords..*/
+	    /* Convert the co-ords.. */
 		x=(x+16)%0x200;
 		y=(y+16)%0x200;
 		x=256 - x;
@@ -198,16 +194,12 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 	}
 }
 
-/******************************************************************************/
-
 VIDEO_UPDATE( karnov )
 {
 	draw_background(bitmap,cliprect);
 	draw_sprites(bitmap,cliprect);
 	tilemap_draw(bitmap,cliprect,fix_tilemap,0,0);
 }
-
-/******************************************************************************/
 
 static void get_fix_tile_info(int tile_index)
 {
@@ -230,8 +222,6 @@ WRITE16_HANDLER( karnov_playfield_w )
 	COMBINE_DATA(&karnov_pf_data[offset]);
 	dirty_f[offset] = 1;
 }
-
-/******************************************************************************/
 
 VIDEO_START( karnov )
 {
@@ -267,4 +257,3 @@ VIDEO_START( wndrplnt )
 	return 0;
 }
 
-/******************************************************************************/

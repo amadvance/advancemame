@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Chris Hardy
-/***************************************************************************
-
-Based on drivers from Juno First emulator by Chris Hardy (chrish@kcbbs.gen.nz)
-
-***************************************************************************/
+/*
+ * Based on drivers from Juno First emulator by Chris Hardy (chrish@kcbbs.gen.nz)
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -40,7 +38,9 @@ static WRITE8_HANDLER( hyperspt_coin_counter_w )
 	coin_counter_w(offset,data);
 }
 
-/* handle fake button for speed cheat */
+/**
+ * Handle fake button for speed cheat
+ */
 static READ8_HANDLER( konami_IN1_r )
 {
 	int res;
@@ -60,9 +60,7 @@ static READ8_HANDLER( konami_IN1_r )
 
 
 
-/*
- Track'n'Field has 1k of battery backed RAM which can be erased by setting a dipswitch
-*/
+/* Track'n'Field has 1k of battery backed RAM which can be erased by setting a dipswitch */
 static UINT8 *nvram;
 static size_t nvram_size;
 static int we_flipped_the_switch;
@@ -138,7 +136,6 @@ static ADDRESS_MAP_START( hyperspt_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x1000, 0x10ff) AM_READ(MRA8_RAM)
 	AM_RANGE(0x1600, 0x1600) AM_READ(input_port_4_r) /* DIP 2 */
 	AM_RANGE(0x1680, 0x1680) AM_READ(input_port_0_r) /* IO Coin */
-//  AM_RANGE(0x1681, 0x1681) AM_READ(input_port_1_r) /* P1 IO */
 	AM_RANGE(0x1681, 0x1681) AM_READ(konami_IN1_r) /* P1 IO and handle fake button for cheating */
 	AM_RANGE(0x1682, 0x1682) AM_READ(input_port_2_r) /* P2 IO */
 	AM_RANGE(0x1683, 0x1683) AM_READ(input_port_3_r) /* DIP 1 */
@@ -211,18 +208,18 @@ INPUT_PORTS_START( hyperspt )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
-//  PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
+/* PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN ) */
 	/* Fake button to press buttons 1 and 3 impossibly fast. Handle via konami_IN1_r */
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_NAME("Run Like Hell (Cheat)") PORT_PLAYER(1)
 
 	PORT_START_TAG("IN2")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON3  ) PORT_PLAYER(3) //PORT_COCKTAIL  These were commented out
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2  ) PORT_PLAYER(3) //PORT_COCKTAIL  before the system changed.
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON1  ) PORT_PLAYER(3) //PORT_COCKTAIL  Why?
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON3  ) PORT_PLAYER(3) /* PORT_COCKTAIL  These were commented out */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2  ) PORT_PLAYER(3) /* PORT_COCKTAIL  before the system changed. */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON1  ) PORT_PLAYER(3) /* PORT_COCKTAIL  Why? */
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_START4 )
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON3  ) PORT_PLAYER(4) //PORT_COCKTAIL
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2  ) PORT_PLAYER(4) //PORT_COCKTAIL
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON1  ) PORT_PLAYER(4) //PORT_COCKTAIL
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON3  ) PORT_PLAYER(4) /* PORT_COCKTAIL */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2  ) PORT_PLAYER(4) /* PORT_COCKTAIL */
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON1  ) PORT_PLAYER(4) /* PORT_COCKTAIL */
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	PORT_START_TAG("DSW0")
@@ -260,8 +257,10 @@ INPUT_PORTS_START( hyperspt )
 	PORT_DIPSETTING(	0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(	0x90, DEF_STR( 1C_7C ) )
 	PORT_DIPSETTING(	0x00, "Disabled" )
-/* 0x00 disables Coin 2. It still accepts coins and makes the sound, but
-   it doesn't give you any credit */
+/*
+ * 0x00 disables Coin 2. It still accepts coins and makes the sound, but
+ * it doesn't give you any credit
+ */
 
 	PORT_START_TAG("DSW1")
 	PORT_DIPNAME( 0x01, 0x00, "After Last Event" )
@@ -361,8 +360,10 @@ INPUT_PORTS_START( roadf )
 	PORT_DIPSETTING(	0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(	0x90, DEF_STR( 1C_7C ) )
 	PORT_DIPSETTING(	0x00, "Disabled" )
-/* 0x00 disables Coin 2. It still accepts coins and makes the sound, but
-   it doesn't give you any credit */
+/*
+ * 0x00 disables Coin 2. It still accepts coins and makes the sound, but
+ * it doesn't give you any credit
+ */
 
 	PORT_START_TAG("IN1")
 	PORT_DIPNAME( 0x01, 0x00, DEF_STR( Allow_Continue ) )
@@ -513,12 +514,6 @@ static MACHINE_DRIVER_START( roadf )
 	MDRV_VIDEO_START(roadf)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( hyperspt )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	 /* 64k for code */

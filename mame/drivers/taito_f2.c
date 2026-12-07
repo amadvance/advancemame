@@ -1,294 +1,265 @@
 // license:BSD-3-Clause
 // copyright-holders:David Graves, Bryan McPhail, Brad Oliver, Andrew Prime, Brian Troha, Nicola Salmoria
-/***************************************************************************
-
-Taito F2 System
-
-driver by David Graves, Bryan McPhail, Brad Oliver, Andrew Prime, Brian
-Troha, Nicola Salmoria with some initial help from Richard Bush
-
-The Taito F2 system is a fairly flexible hardware platform. The main board
-supports three 64x64 tiled scrolling background planes of 8x8 tiles, and a
-powerful sprite engine capable of handling all the video chores by itself
-(used in e.g. Super Space Invaders). The front tilemap has characters which
-are generated in RAM for maximum versatility (fading effects etc.).
-The expansion board can have additional gfx chip e.g. for a zooming/rotating
-tilemap, or additional tilemap planes.
-
-Sound is handled by a Z80 with a YM2610 connected to it.
-
-The memory map for each of the games is similar but shuffled around.
-
-Notes:
-- Metal Black has secret command to select stage.
-  Start the machine with holding service switch.
-  Then push 1p start, 1p start, 1p start, service SW, 1p start
-  while error message is displayed.
-
-(This also works in many of the other games. Use in Don Doko Don to play
- an extra set of fifty levels.)
-
-
-Custom chips
-------------
-The old version of the F2 main board (larger) has
-TC0100SCN (tilemaps)
-TC0200OBJ+TC0210FBC (sprites)
-TC0140SYT (sound communication & other stuff)
-
-The new version has
-TC0100SCN (tilemaps)
-TC0540OBN+TC0520TBC (sprites)
-TC0530SYC (sound communication & other stuff)
-
-            I/O    Priority / Palette      Additional gfx                 Other
-         --------- ------------------- ----------------------- ----------------------------
-finalb   TC0220IOC TC0110PCR TC0070RGB
-dondokod TC0220IOC TC0360PRI TC0260DAR TC0280GRD(x2)(zoom/rot)
-megab    TC0220IOC TC0360PRI TC0260DAR                         TC0030CMD(C-Chip protection)
-thundfox TC0220IOC TC0360PRI TC0260DAR TC0100SCN (so it has two)
-cameltry TC0220IOC TC0360PRI TC0260DAR TC0280GRD(x2)(zoom/rot)
-qtorimon TC0220IOC TC0110PCR TC0070RGB
-liquidk  TC0220IOC TC0360PRI TC0260DAR
-quizhq   TMP82C265 TC0110PCR TC0070RGB
-ssi      TC0510NIO           TC0260DAR
-gunfront TC0510NIO TC0360PRI TC0260DAR
-growl    TMP82C265 TC0360PRI TC0260DAR                         TC0190FMC(4 players input?sprite banking?)
-mjnquest           TC0110PCR TC0070RGB
-footchmp TE7750    TC0360PRI TC0260DAR TC0480SCP(tilemaps)     TC0190FMC(4 players input?sprite banking?)
-koshien  TC0510NIO TC0360PRI TC0260DAR
-yuyugogo TC0510NIO           TC0260DAR
-ninjak   TE7750    TC0360PRI TC0260DAR                         TC0190FMC(4 players input?sprite banking?)
-solfigtr ?         TC0360PRI TC0260DAR ?
-qzquest  TC0510NIO           TC0260DAR
-pulirula TC0510NIO TC0360PRI TC0260DAR TC0430GRW(zoom/rot)
-metalb   TC0510NIO TC0360PRI TC0260DAR TC0480SCP(tilemaps)
-qzchikyu TC0510NIO           TC0260DAR
-yesnoj   TMP82C265           TC0260DAR                         TC8521AP(RTC?)
-deadconx           TC0360PRI TC0260DAR TC0480SCP(tilemaps)     TC0190FMC(4 players input?sprite banking?)
-dinorex  TC0510NIO TC0360PRI TC0260DAR
-qjinsei  TC0510NIO TC0360PRI TC0260DAR
-qcrayon  TC0510NIO TC0360PRI TC0260DAR
-qcrayon2 TC0510NIO TC0360PRI TC0260DAR
-driftout TC0510NIO TC0360PRI TC0260DAR TC0430GRW(zoom/rot)
-
-
-
-F2 Game List
-------------
-. Final Blow                                                                       (1)
-. Don Doko Don                                                                     (2)
-. Mega Blast               http://www.taito.co.jp/game-history/80b/megabla.html    (3)
-. Quiz Torimonochou        http://www.taito.co.jp/game-history/90a/qui_tori.html   (4)
-. Quiz HQ                  http://www.taito.co.jp/game-history/90a/quiz_hq.html
-. Thunder Fox              http://www.taito.co.jp/game-history/90a/thu_fox.html
-. Liquid Kids              http://www.taito.co.jp/game-history/90a/miz_bak.html    (7)
-. SSI / Majestic 12        http://www.taito.co.jp/game-history/90a/mj12.html       (8)
-. Gun Frontier             http://www.taito.co.jp/game-history/90a/gunfro.html     (9)
-. Growl / Runark           http://www.taito.co.jp/game-history/90a/runark.html    (10)
-. Hat Trick Hero           http://www.taito.co.jp/game-history/90a/hthero.html    (11)
-. Mahjong Quest            http://www.taito.co.jp/game-history/90a/mahque.html    (12)
-. Yuu-yu no Quiz de Go!Go! http://www.taito.co.jp/game-history/90a/youyu.html     (13)
-. Ah Eikou no Koshien      http://www.taito.co.jp/game-history/90a/koshien.html   (14)
-. Ninja Kids               http://www.taito.co.jp/game-history/90a/ninjakids.html (15)
-. Quiz Quest               http://www.taito.co.jp/game-history/90a/q_quest.html
-. Metal Black              http://www.taito.co.jp/game-history/90a/metabla.html
-. Quiz Chikyu Boueigun     http://www.taito.co.jp/game-history/90a/qui_tik.html
-. Dinorex                  http://www.taito.co.jp/game-history/90a/dinorex.html
-. Pulirula
-. Dead Connection          http://www.taito.co.jp/game-history/90a/deadconn.html
-. Quiz Jinsei Gekijou      http://www.taito.co.jp/game-history/90a/qui_jin.html
-. Quiz Crayon Shinchan     http://www.taito.co.jp/game-history/90a/qcrashin.html
-. Crayon Shinchan Orato Asobo
-
-
-This list is translated version of
-http://www.aianet.or.jp/~eisetu/rom/rom_tait.html
-This page also contains info for other Taito boards.
-
-F2 Motherboard ( Big ) K1100432A, J1100183A
-               (Small) K1100608A, J1100242A
-
-Apr.1989 Final Blow (B82, M4300123A, K1100433A)
-Jul.1989 Don Doko Don (B95, M4300131A, K1100454A, J1100195A)
-Oct.1989 Mega Blast (C11)
-Feb.1990 Quiz Torimonochou (C41, K1100554A)
-Apr.1990 Cameltry (C38, M4300167A, K1100556A)
-Jul.1990 Quiz H.Q. (C53, K1100594A)
-Aug.1990 Thunder Fox (C28, M4300181A, K1100580A) (exists in F1 version too)
-Sep.1990 Liquid Kids/Mizubaku Daibouken (C49, K1100593A)
-Nov.1990 MJ-12/Super Space Invaders (C64, M4300195A, K1100616A, J1100248A)
-Jan.1991 Gun Frontier (C71, M4300199A, K1100625A, K1100629A(overseas))
-Feb.1991 Growl/Runark (C74, M4300210A, K1100639A)
-Mar.1991 Hat Trick Hero/Euro Football Championship (C80, K11J0646A)
-Mar.1991 Yuu-yu no Quiz de Go!Go! (C83, K11J0652A)
-Apr.1991 Ah Eikou no Koshien (C81, M43J0214A, K11J654A)
-Apr.1991 Ninja Kids (C85, M43J0217A, K11J0659A)
-May.1991 Mahjong Quest (C77, K1100637A, K1100637B)
-Jul.1991 Quiz Quest (C92, K11J0678A)
-Sep.1991 Metal Black (D12)
-Oct.1991 Drift Out (Visco) (M43X0241A, K11X0695A)
-Nov.1991 PuLiRuLa (C98, M43J0225A, K11J0672A)
-Feb.1992 Quiz Chikyu Boueigun (D19, K11J0705A)
-Jul.1992 Dead Connection (D28, K11J0715A)
-Nov.1992 Dinorex (D39, K11J0254A)
-Mar.1993 Quiz Jinsei Gekijou (D48, M43J0262A, K11J0742A)
-Aug.1993 Quiz Crayon Shinchan (D55, K11J0758A)
-Dec.1993 Crayon Shinchan Orato Asobo (D63, M43J0276A, K11J0779A)
-
-Mar.1992 Yes.No. Shinri Tokimeki Chart (Fortune teller machine) (D20, K11J0706B)
-
-Thunder Fox, Drift Out, "Quiz Crayon Shinchan", and "Crayon Shinchan
-Orato Asobo" has "Not F2" version PCB.
-Foreign version of Cameltry uses different hardware (B89's PLD,
-K1100573A, K1100574A).
-
-
-
-
-Sprite extension area types
-===========================
-
-These games need a special value for f2_spriteext:
-
-Yuyugogo = 1
-Pulirula = 2
-Dinorex = 3
-Quiz Crayon 1&2 = 3
-Quiz Jinsei = 3
-(all other games need it to be zero)
-
-TODO Lists
-==========
-
-- The sprite system is still partly a mystery, and not an accurate emulation.
-  A lot of sprite glitches are caused by data in sprite ram not being correct,
-  part from one frame and part from the previous one. There has to be some
-  buffering inside the chip but it's not clear how. See below the irq section
-  for a long list of observations on sprite glitches.
-
-  Other limitations include: misplaced tile of the zooming title in Qcrayon
-  (the one on the yellow background in attract); sprites when you get a home
-  run in Koshien are often out on x axis by 1 pixel.
-
-- TC0480SCP emulation (footchmp, metalb, deadconx) has slight inaccuracies.
-  Zoomed layers and zoomed pixel rows are not precisely positioned.
-
-- DIPS, still many unknown
-
-- Restored save states on some games tend to hang.
-
-- All non-quiz games except Solfigtr have 2 country sets dumped: if 1 byte diff
-  then create the third set.
-
-
-Don Doko Don
-------------
-
-Roz layer is one pixel out vertically when screen flipped.
-
-
-Cameltry (camltrua)
---------
-
-Alt version with YM2203 sound missing ADPCM chip? Also sound tempo
-may be fractionally too slow.
-
-
-Gun Frontier
-------------
-
-There are mask sprites used on the waterfall in the first round
-of attract demo, however it's not clear what they should mask since
-there don't seem to be sprites below them. Shadow maybe?
-(BM161104 - Fixed)
-
-
-Pulirula
---------
-
-In level 3, the mask sprites used for the door are misaligned by one pixel to
-the left.
-(BM100705 - Not a bug - various alignment problems seem to be confirmed from a real pcb).
-Shadows appear to have some kind of flicker effect on real pcb - not emulated/understood.
-
-Metal Black
------------
-
-Tilemap screenflip support has an issue: blue planet early in attract
-should be 1 pixel left.
-
-Sprite emulation issues may be responsible for minor glitches on the
-"bolts" on round 4 boss ship: some sprite/tilemap lag creeps in.
-
-Missing two blend effects: there's a sun sprite underneath tilemaps
-in round 1; and the boss sprite crosses under the tilemaps at start
-of round 5 finale.
-(BM161104 - Fixed)
-
-
-Yesnoj
-------
-
-Input mapping incomplete. There's a 0x01 one which only seems to be
-used in printer [printer test?] mode. It seems to be a printer status
-input. With the value currently returned, it sounds an alarm and says
-[Japanese trans.] "Error detected on the printer. Call machine operator."
-
-The timer stays at 00:00. Missing RTC emulation?
-
-[Coin lockout/ctr?]
-
-
-Quiz Crayon 2
--------------
-
-There should be a highlight circle around the player while it moves on the
-map. This is done by a sprite which doesn't have priority over the
-background. This is probably the same thing as the waterfall in Gun Frontier.
-(BM161104 - Fixed)
-
-Driftout
---------
-
-Sprites are 1 pixel too far right in screenflip.
-Roz layer is around 4 pixels too far down in screenflip.
-
-
-PCB Layout
-----------
-
-K11T0658A
-NINJA KIDS
-|----------------------------------------------|
-|PAL PAL  C85-12*.49  C85-15*.50   DSWA  DSWB  |
-|68000P12 C85-06.49   C85-07.50  OSC1  TE7750  |
-|                                              |
-|           84256      84256     C85-03.65     |
-|      MB3771                                  |
-| TCO190FMC                 TCO100SCN TC51832  |
-|C85-02.19  84256      84256          TC51832 J|
-|C85-01.17                        HM3-65764KS A|
-|                                             M|
-|TC51832 TC51832              TCO360PRI       M|
-|TC51832 TC51832   TCO540OBN       TCO260DAR  A|
-|TC51832 TC51832                               |
-|TC51832 TC51832   TCO520TBC                   |
-|TC51832 TC51832                OSC2  Z80A     |
-|TC51832 TC51832       TCO530SYC               |
-|TC51832 TC51832 C85-05.33    C85-14.54        |
-|                C85-04.31 YM2610 YM3016       |
-|----------------------------------------------|
-
-Notes:
-      OSC1 = 26.686MHz
-      OSC2 = 24.000MHz
-      68000 clock: 12.000MHz (24 / 2)
-        Z80 clock: 4.000MHz  (24 / 6)
-     YM2610 clock: 8.000MHz  (24 / 3)
-            Vsync: 60Hz
-
-***************************************************************************/
+/*
+ * Taito F2 System
+ *
+ * driver by David Graves, Bryan McPhail, Brad Oliver, Andrew Prime, Brian
+ * Troha, Nicola Salmoria with some initial help from Richard Bush
+ *
+ * The Taito F2 system is a fairly flexible hardware platform. The main board
+ * supports three 64x64 tiled scrolling background planes of 8x8 tiles, and a
+ * powerful sprite engine capable of handling all the video chores by itself
+ * (used in e.g. Super Space Invaders). The front tilemap has characters which
+ * are generated in RAM for maximum versatility (fading effects etc.).
+ * The expansion board can have additional gfx chip e.g. for a zooming/rotating
+ * tilemap, or additional tilemap planes.
+ *
+ * Sound is handled by a Z80 with a YM2610 connected to it.
+ *
+ * The memory map for each of the games is similar but shuffled around.
+ *
+ * Notes:
+ * - Metal Black has secret command to select stage.
+ *   Start the machine with holding service switch.
+ *   Then push 1p start, 1p start, 1p start, service SW, 1p start
+ *   while error message is displayed.
+ *
+ * (This also works in many of the other games. Use in Don Doko Don to play
+ *  an extra set of fifty levels.)
+ *
+ * Custom chips
+ * The old version of the F2 main board (larger) has
+ * TC0100SCN (tilemaps)
+ * TC0200OBJ+TC0210FBC (sprites)
+ * TC0140SYT (sound communication & other stuff)
+ *
+ * The new version has
+ * TC0100SCN (tilemaps)
+ * TC0540OBN+TC0520TBC (sprites)
+ * TC0530SYC (sound communication & other stuff)
+ *
+ *             I/O    Priority / Palette      Additional gfx                 Other
+ *          --------- ------------------- ----------------------- ----------------------------
+ * finalb   TC0220IOC TC0110PCR TC0070RGB
+ * dondokod TC0220IOC TC0360PRI TC0260DAR TC0280GRD(x2)(zoom/rot)
+ * megab    TC0220IOC TC0360PRI TC0260DAR                         TC0030CMD(C-Chip protection)
+ * thundfox TC0220IOC TC0360PRI TC0260DAR TC0100SCN (so it has two)
+ * cameltry TC0220IOC TC0360PRI TC0260DAR TC0280GRD(x2)(zoom/rot)
+ * qtorimon TC0220IOC TC0110PCR TC0070RGB
+ * liquidk  TC0220IOC TC0360PRI TC0260DAR
+ * quizhq   TMP82C265 TC0110PCR TC0070RGB
+ * ssi      TC0510NIO           TC0260DAR
+ * gunfront TC0510NIO TC0360PRI TC0260DAR
+ * growl    TMP82C265 TC0360PRI TC0260DAR                         TC0190FMC(4 players input?sprite banking?)
+ * mjnquest           TC0110PCR TC0070RGB
+ * footchmp TE7750    TC0360PRI TC0260DAR TC0480SCP(tilemaps)     TC0190FMC(4 players input?sprite banking?)
+ * koshien  TC0510NIO TC0360PRI TC0260DAR
+ * yuyugogo TC0510NIO           TC0260DAR
+ * ninjak   TE7750    TC0360PRI TC0260DAR                         TC0190FMC(4 players input?sprite banking?)
+ * solfigtr ?         TC0360PRI TC0260DAR ?
+ * qzquest  TC0510NIO           TC0260DAR
+ * pulirula TC0510NIO TC0360PRI TC0260DAR TC0430GRW(zoom/rot)
+ * metalb   TC0510NIO TC0360PRI TC0260DAR TC0480SCP(tilemaps)
+ * qzchikyu TC0510NIO           TC0260DAR
+ * yesnoj   TMP82C265           TC0260DAR                         TC8521AP(RTC?)
+ * deadconx           TC0360PRI TC0260DAR TC0480SCP(tilemaps)     TC0190FMC(4 players input?sprite banking?)
+ * dinorex  TC0510NIO TC0360PRI TC0260DAR
+ * qjinsei  TC0510NIO TC0360PRI TC0260DAR
+ * qcrayon  TC0510NIO TC0360PRI TC0260DAR
+ * qcrayon2 TC0510NIO TC0360PRI TC0260DAR
+ * driftout TC0510NIO TC0360PRI TC0260DAR TC0430GRW(zoom/rot)
+ *
+ * F2 Game List
+ * . Final Blow                                                                       (1)
+ * . Don Doko Don                                                                     (2)
+ * . Mega Blast               http://www.taito.co.jp/game-history/80b/megabla.html    (3)
+ * . Quiz Torimonochou        http://www.taito.co.jp/game-history/90a/qui_tori.html   (4)
+ * . Quiz HQ                  http://www.taito.co.jp/game-history/90a/quiz_hq.html
+ * . Thunder Fox              http://www.taito.co.jp/game-history/90a/thu_fox.html
+ * . Liquid Kids              http://www.taito.co.jp/game-history/90a/miz_bak.html    (7)
+ * . SSI / Majestic 12        http://www.taito.co.jp/game-history/90a/mj12.html       (8)
+ * . Gun Frontier             http://www.taito.co.jp/game-history/90a/gunfro.html     (9)
+ * . Growl / Runark           http://www.taito.co.jp/game-history/90a/runark.html    (10)
+ * . Hat Trick Hero           http://www.taito.co.jp/game-history/90a/hthero.html    (11)
+ * . Mahjong Quest            http://www.taito.co.jp/game-history/90a/mahque.html    (12)
+ * . Yuu-yu no Quiz de Go!Go! http://www.taito.co.jp/game-history/90a/youyu.html     (13)
+ * . Ah Eikou no Koshien      http://www.taito.co.jp/game-history/90a/koshien.html   (14)
+ * . Ninja Kids               http://www.taito.co.jp/game-history/90a/ninjakids.html (15)
+ * . Quiz Quest               http://www.taito.co.jp/game-history/90a/q_quest.html
+ * . Metal Black              http://www.taito.co.jp/game-history/90a/metabla.html
+ * . Quiz Chikyu Boueigun     http://www.taito.co.jp/game-history/90a/qui_tik.html
+ * . Dinorex                  http://www.taito.co.jp/game-history/90a/dinorex.html
+ * . Pulirula
+ * . Dead Connection          http://www.taito.co.jp/game-history/90a/deadconn.html
+ * . Quiz Jinsei Gekijou      http://www.taito.co.jp/game-history/90a/qui_jin.html
+ * . Quiz Crayon Shinchan     http://www.taito.co.jp/game-history/90a/qcrashin.html
+ * . Crayon Shinchan Orato Asobo
+ *
+ * This list is translated version of
+ * http://www.aianet.or.jp/~eisetu/rom/rom_tait.html
+ * This page also contains info for other Taito boards.
+ *
+ * F2 Motherboard ( Big ) K1100432A, J1100183A
+ *                (Small) K1100608A, J1100242A
+ *
+ * Apr.1989 Final Blow (B82, M4300123A, K1100433A)
+ * Jul.1989 Don Doko Don (B95, M4300131A, K1100454A, J1100195A)
+ * Oct.1989 Mega Blast (C11)
+ * Feb.1990 Quiz Torimonochou (C41, K1100554A)
+ * Apr.1990 Cameltry (C38, M4300167A, K1100556A)
+ * Jul.1990 Quiz H.Q. (C53, K1100594A)
+ * Aug.1990 Thunder Fox (C28, M4300181A, K1100580A) (exists in F1 version too)
+ * Sep.1990 Liquid Kids/Mizubaku Daibouken (C49, K1100593A)
+ * Nov.1990 MJ-12/Super Space Invaders (C64, M4300195A, K1100616A, J1100248A)
+ * Jan.1991 Gun Frontier (C71, M4300199A, K1100625A, K1100629A(overseas))
+ * Feb.1991 Growl/Runark (C74, M4300210A, K1100639A)
+ * Mar.1991 Hat Trick Hero/Euro Football Championship (C80, K11J0646A)
+ * Mar.1991 Yuu-yu no Quiz de Go!Go! (C83, K11J0652A)
+ * Apr.1991 Ah Eikou no Koshien (C81, M43J0214A, K11J654A)
+ * Apr.1991 Ninja Kids (C85, M43J0217A, K11J0659A)
+ * May.1991 Mahjong Quest (C77, K1100637A, K1100637B)
+ * Jul.1991 Quiz Quest (C92, K11J0678A)
+ * Sep.1991 Metal Black (D12)
+ * Oct.1991 Drift Out (Visco) (M43X0241A, K11X0695A)
+ * Nov.1991 PuLiRuLa (C98, M43J0225A, K11J0672A)
+ * Feb.1992 Quiz Chikyu Boueigun (D19, K11J0705A)
+ * Jul.1992 Dead Connection (D28, K11J0715A)
+ * Nov.1992 Dinorex (D39, K11J0254A)
+ * Mar.1993 Quiz Jinsei Gekijou (D48, M43J0262A, K11J0742A)
+ * Aug.1993 Quiz Crayon Shinchan (D55, K11J0758A)
+ * Dec.1993 Crayon Shinchan Orato Asobo (D63, M43J0276A, K11J0779A)
+ *
+ * Mar.1992 Yes.No. Shinri Tokimeki Chart (Fortune teller machine) (D20, K11J0706B)
+ *
+ * Thunder Fox, Drift Out, "Quiz Crayon Shinchan", and "Crayon Shinchan
+ * Orato Asobo" has "Not F2" version PCB.
+ * Foreign version of Cameltry uses different hardware (B89's PLD,
+ * K1100573A, K1100574A).
+ *
+ * Sprite extension area types
+ *
+ * These games need a special value for f2_spriteext:
+ *
+ * Yuyugogo = 1
+ * Pulirula = 2
+ * Dinorex = 3
+ * Quiz Crayon 1&2 = 3
+ * Quiz Jinsei = 3
+ * (all other games need it to be zero)
+ *
+ * TODO Lists
+ *
+ * - The sprite system is still partly a mystery, and not an accurate emulation.
+ *   A lot of sprite glitches are caused by data in sprite ram not being correct,
+ *   part from one frame and part from the previous one. There has to be some
+ *   buffering inside the chip but it's not clear how. See below the irq section
+ *   for a long list of observations on sprite glitches.
+ *
+ *   Other limitations include: misplaced tile of the zooming title in Qcrayon
+ *   (the one on the yellow background in attract); sprites when you get a home
+ *   run in Koshien are often out on x axis by 1 pixel.
+ *
+ * - TC0480SCP emulation (footchmp, metalb, deadconx) has slight inaccuracies.
+ *   Zoomed layers and zoomed pixel rows are not precisely positioned.
+ *
+ * - DIPS, still many unknown
+ *
+ * - Restored save states on some games tend to hang.
+ *
+ * - All non-quiz games except Solfigtr have 2 country sets dumped: if 1 byte diff
+ *   then create the third set.
+ *
+ * Don Doko Don
+ *
+ * Roz layer is one pixel out vertically when screen flipped.
+ *
+ * Cameltry (camltrua)
+ *
+ * Alt version with YM2203 sound missing ADPCM chip? Also sound tempo
+ * may be fractionally too slow.
+ *
+ * Gun Frontier
+ *
+ * There are mask sprites used on the waterfall in the first round
+ * of attract demo, however it's not clear what they should mask since
+ * there don't seem to be sprites below them. Shadow maybe?
+ * (BM161104 - Fixed)
+ *
+ * Pulirula
+ *
+ * In level 3, the mask sprites used for the door are misaligned by one pixel to
+ * the left.
+ * (BM100705 - Not a bug - various alignment problems seem to be confirmed from a real pcb).
+ * Shadows appear to have some kind of flicker effect on real pcb - not emulated/understood.
+ *
+ * Metal Black
+ *
+ * Tilemap screenflip support has an issue: blue planet early in attract
+ * should be 1 pixel left.
+ *
+ * Sprite emulation issues may be responsible for minor glitches on the
+ * "bolts" on round 4 boss ship: some sprite/tilemap lag creeps in.
+ *
+ * Missing two blend effects: there's a sun sprite underneath tilemaps
+ * in round 1; and the boss sprite crosses under the tilemaps at start
+ * of round 5 finale.
+ * (BM161104 - Fixed)
+ *
+ * Yesnoj
+ *
+ * Input mapping incomplete. There's a 0x01 one which only seems to be
+ * used in printer [printer test?] mode. It seems to be a printer status
+ * input. With the value currently returned, it sounds an alarm and says
+ * [Japanese trans.] "Error detected on the printer. Call machine operator."
+ *
+ * The timer stays at 00:00. Missing RTC emulation?
+ *
+ * [Coin lockout/ctr?]
+ *
+ * Quiz Crayon 2
+ *
+ * There should be a highlight circle around the player while it moves on the
+ * map. This is done by a sprite which doesn't have priority over the
+ * background. This is probably the same thing as the waterfall in Gun Frontier.
+ * (BM161104 - Fixed)
+ *
+ * Driftout
+ *
+ * Sprites are 1 pixel too far right in screenflip.
+ * Roz layer is around 4 pixels too far down in screenflip.
+ *
+ * PCB Layout
+ *
+ * K11T0658A
+ * NINJA KIDS
+ * |----------------------------------------------|
+ * |PAL PAL  C85-12*.49  C85-15*.50   DSWA  DSWB  |
+ * |68000P12 C85-06.49   C85-07.50  OSC1  TE7750  |
+ * |                                              |
+ * |           84256      84256     C85-03.65     |
+ * |      MB3771                                  |
+ * | TCO190FMC                 TCO100SCN TC51832  |
+ * |C85-02.19  84256      84256          TC51832 J|
+ * |C85-01.17                        HM3-65764KS A|
+ * |                                             M|
+ * |TC51832 TC51832              TCO360PRI       M|
+ * |TC51832 TC51832   TCO540OBN       TCO260DAR  A|
+ * |TC51832 TC51832                               |
+ * |TC51832 TC51832   TCO520TBC                   |
+ * |TC51832 TC51832                OSC2  Z80A     |
+ * |TC51832 TC51832       TCO530SYC               |
+ * |TC51832 TC51832 C85-05.33    C85-14.54        |
+ * |                C85-04.31 YM2610 YM3016       |
+ * |----------------------------------------------|
+ *
+ * Notes:
+ *       OSC1 = 26.686MHz
+ *       OSC2 = 24.000MHz
+ *       68000 clock: 12.000MHz (24 / 2)
+ *         Z80 clock: 4.000MHz  (24 / 6)
+ *      YM2610 clock: 8.000MHz  (24 / 3)
+ *             Vsync: 60Hz
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -304,10 +275,6 @@ static INT32 banknum = 0;
 static INT32 mjnquest_input;
 static INT32 yesnoj_dsw = 0;
 
-
-/**********************************************************
-                        GAME INPUTS
-**********************************************************/
 
 static WRITE16_HANDLER( taitof2_watchdog_w )
 {
@@ -615,8 +582,10 @@ static READ16_HANDLER( yesnoj_input_r )
          case 0x00:
               return input_port_0_word_r(0,mem_mask);	/* IN0 */
 
-/* case 0x01 only used if "printer" DSW is on, and appears to
-   be printer status byte */
+/*
+ * case 0x01 only used if "printer" DSW is on, and appears to
+ * be printer status byte
+ */
 
          case 0x02:
               return input_port_1_word_r(0,mem_mask); /* IN1 */
@@ -645,150 +614,146 @@ static READ16_HANDLER( yesnoj_dsw_r )
 	}
 }
 
-/******************************************************************
-                       INTERRUPTS (still a WIP)
-
-The are two interrupt request signals: VBL and DMA. DMA comes
-from the sprite generator (maybe when it has copied the data to
-a private buffer, or rendered the current frame, or who knows what
-else).
-The requests are mapped through a PAL so no hardwiring, but the PAL
-could be the same across all the games. All the games have just two
-valid vectors, IRQ5 and IRQ6.
-
-It seems that usually VBL maps to IRQ5 and DMA to IRQ6. However
-there are jumpers on the board allowing to swap the two interrupt
-request signals, so this could explain a need for certain games to
-have them in the opposite order.
-
-There are lots of sprite glitches in many games because the sprite ram
-is often updated in two out-of-sync chunks. I am almost sure there is
-some partial buffering going on in the sprite chip, and DMA has to
-play a part in it.
-
-
-             sprite ctrl regs         interrupts & sprites
-          0006 000a    8006 800a
-          ----------------------    -----------------------------------------------
-finalb    8000 0300    0000 0000    Needs partial buffering like dondokod to avoid glitches
-dondokod  8000 0000/8  0000 0000    IRQ6 just sets a flag. IRQ5 waits for that flag,
-                                    toggles ctrl register 0000<->0008, and copies bytes
-                                    0 and 8 *ONLY* of sprite data (code, color, flip,
-                                    ctrl). The other bytes of sprite data (coordinates
-                                    and zoom) are updated by the main program.
-                                    Caching sprite data and using bytes 0 and 8 from
-                                    previous frame and the others from *TWO* frames
-                                    before is enough to get glitch-free sprites that seem
-                                    to be perfectly in sync with scrolling (check the tree
-                                    mouths during level change).
-thundfox  8000 0000    0000 0000    IRQ6 copies bytes 0 and 8 *ONLY* of sprite data (code,
-                                    color, flip, ctrl). The other bytes of sprite data
-                                    (coordinates and zoom) are updated (I think) by the
-                                    main program.
-                                    The same sprite data caching that works for dondokod
-                                    improves sprites, but there are still glitches related
-                                    to zoom (check third round of attract mode). Those
-                                    glitches can be fixed by buffering also the zoom ctrl
-                                    byte.
-                                    Moreover, sprites are not in perfect sync with the
-                                    background (sometimes they are one frame behind, but
-                                    not always).
-qtorimon  8000 0000    0000 0000    IRQ6 does some stuff but doesn't seem to deal with
-                                    sprites. IRQ5 copies bytes 0, 8 *AND ALSO 2* of sprite
-                                    data in one routine, and immediately after that the
-                                    remaining bytes 4 and 6 in another routine, without
-                                    doing, it seems, any waiting inbetween.
-                                    Nevertheless, separated sprite data caching like in
-                                    dondokod is still required to avoid glitches.
-liquidk   8000 0000/8  0000 0000    Same as dondokod. An important difference is that
-                                    the sprite ctrl register doesn't toggle every frame
-                                    (because the handler can't complete the frame in
-                                    time?). This can be seen easily in the attract mode,
-                                    where sprite glitches appear.
-                                    Correctly handling the ctrl register and sprite data
-                                    caching seems to be vital to avoid sprite glitches.
-quizhq    8000 0000    0000 0000    Both IRQ5 and IRQ6 do stuff, I haven't investigated.
-                                    There is a very subtle sprite glitch if sprite data
-                                    buffering is not used: the blinking INSERT COIN in
-                                    the right window will get moved as garbage chars on
-                                    the left window score and STOCK for one frame when
-                                    INSERT COINS disappears from the right. This happens
-                                    because bytes 0 and 8 of the sprite data are one
-                                    frame behind and haven't been cleared yet.
-ssi       8000 0000    0000 0000    IRQ6 does nothing. IRQ5 copies bytes 0 and 8 *ONLY*
-                                    of sprite data (code, color, flip, ctrl). The other
-                                    bytes of sprite data (coordinates and zoom) are
-                                    updated by the main program.
-                                    The same sprite data caching that works for dondokod
-                                    avoids major glitches, but I'm not sure it's working
-                                    right when the big butterfly (time bonus) is on
-                                    screen (it flickers on and off every frame).
-gunfront  8000 1000/1  8001 1000/1  The toggling bit in the control register selects the
-                                    sprite bank used. It normally toggles every frame but
-                                    sticks for two frame when lots of action is going on
-                                    (see smart bombs in attract mode) and glitches will
-                                    appear if it is not respected.
-                                    IRQ6 writes the sprite ctrl registers, and also writes
-                                    related data to the sprites at 9033e0/90b3e0. The
-                                    active one gets 8000/8001 in byte 6 and 1001/1000 in
-                                    byte 10, while the other gets 0. Note that the value
-                                    in byte 10 is inverted from the active bank, as if it
-                                    were a way to tell the sprite hardware "after this, go
-                                    to the other bank".
-                                    Note also that IRQ6 isn't the only one writing to the
-                                    sprite ctrl registers, this is done also in the parts
-                                    that actually change the sprite data (I think it's
-                                    main program, not interrupt), so it's not clear who's
-                                    "in charge". Actually it seems that what IRQ6 writes
-                                    is soon overwritten so that what I outlined above
-                                    regarding 9033e0/90b3e0 is no longer true, and they
-                                    are no longer in sync with the ctrl registers, messing
-                                    up smart bombs.
-                                    There don't seem to be other glitches even without
-                                    sprite data buffering.
-growl     8000 0000    8001 0001    IRQ6 just sets a flag. I haven't investigated who
-                                    updates the sprite ram.
-                                    This game uses sprite banks like gunfront, but unlike
-                                    gunfront it doesn't change the ctrl registers. What it
-                                    does is change the sprites at 903210/90b210; 8000/8001
-                                    is always written in byte 6, while byte 10 receives
-                                    the active bank (1000 or 1001). There are also end of
-                                    list markers placed before that though, and those seem
-                                    to always match what's stored in the ctrl registers
-                                    (8000 1000 for the first bank and 8001 1001 for the
-                                    second).
-                                    There don't seem to be sprite glitches even without
-                                    sprite data buffering, but sprites are not in sync with
-                                    the background.
-mjnquest  8000 0800/8  0000 0000
-footchmp  8000 0000    8001 0001    IRQ6 just sets a flag (and writes to an unknown memory
-                                    location).
-                                    This games uses sprite banks as well, this time it
-                                    writes markers at 2033e0/20b3e0, it always writes
-                                    1000/1001 to byte 10, while it writes 8000 or 8001 to
-                                    byte 6 depending on the active bank. This is the exact
-                                    opposite of growl...
-hthero
-koshien   8000 0000    8001 0001    Another game using banks.The markers are again at
-                                    9033e0/90b3e0 but this time byte 6 receives 9000/9001.
-                                    Byte 10 is 1000 or 1001 depending on the active bank.
-yuyugogo  8000 0800/8  0000 0000
-ninjak    8000 0000    8001 0001    uses banks
-solfigtr  8000 0000    8001 0001    uses banks
-qzquest   8000 0000    0000 0000    Separated sprite data caching like in dondokod is
-                                    required to avoid glitches.
-pulirula  8000 0000    8001 0001    uses banks
-qzchikyu  8000 0000    0000 0000    With this game there are glitches and the sprite data
-                                    caching done in dondokod does NOT fix them.
-deadconx 8/9000 0000/1 8/9001 0000/1 I guess it's not a surprise that this game uses banks
-                                    in yet another different way.
-dinorex   8000 0000    8001 0001    uses banks
-driftout  8000 0000/8  0000 0000    The first control changes from 8000 to 0000 at the end
-                                    of the attract demo and seems to stay that way.
-
-
-******************************************************************/
-
+/**
+ *                        INTERRUPTS (still a WIP)
+ *
+ * The are two interrupt request signals: VBL and DMA. DMA comes
+ * from the sprite generator (maybe when it has copied the data to
+ * a private buffer, or rendered the current frame, or who knows what
+ * else).
+ * The requests are mapped through a PAL so no hardwiring, but the PAL
+ * could be the same across all the games. All the games have just two
+ * valid vectors, IRQ5 and IRQ6.
+ *
+ * It seems that usually VBL maps to IRQ5 and DMA to IRQ6. However
+ * there are jumpers on the board allowing to swap the two interrupt
+ * request signals, so this could explain a need for certain games to
+ * have them in the opposite order.
+ *
+ * There are lots of sprite glitches in many games because the sprite ram
+ * is often updated in two out-of-sync chunks. I am almost sure there is
+ * some partial buffering going on in the sprite chip, and DMA has to
+ * play a part in it.
+ *
+ *              sprite ctrl regs         interrupts & sprites
+ *           0006 000a    8006 800a
+ *           ----------------------    -----------------------------------------------
+ * finalb    8000 0300    0000 0000    Needs partial buffering like dondokod to avoid glitches
+ * dondokod  8000 0000/8  0000 0000    IRQ6 just sets a flag. IRQ5 waits for that flag,
+ *                                     toggles ctrl register 0000<->0008, and copies bytes
+ *                                     0 and 8 *ONLY* of sprite data (code, color, flip,
+ *                                     ctrl). The other bytes of sprite data (coordinates
+ *                                     and zoom) are updated by the main program.
+ *                                     Caching sprite data and using bytes 0 and 8 from
+ *                                     previous frame and the others from *TWO* frames
+ *                                     before is enough to get glitch-free sprites that seem
+ *                                     to be perfectly in sync with scrolling (check the tree
+ *                                     mouths during level change).
+ * thundfox  8000 0000    0000 0000    IRQ6 copies bytes 0 and 8 *ONLY* of sprite data (code,
+ *                                     color, flip, ctrl). The other bytes of sprite data
+ *                                     (coordinates and zoom) are updated (I think) by the
+ *                                     main program.
+ *                                     The same sprite data caching that works for dondokod
+ *                                     improves sprites, but there are still glitches related
+ *                                     to zoom (check third round of attract mode). Those
+ *                                     glitches can be fixed by buffering also the zoom ctrl
+ *                                     byte.
+ *                                     Moreover, sprites are not in perfect sync with the
+ *                                     background (sometimes they are one frame behind, but
+ *                                     not always).
+ * qtorimon  8000 0000    0000 0000    IRQ6 does some stuff but doesn't seem to deal with
+ *                                     sprites. IRQ5 copies bytes 0, 8 *AND ALSO 2* of sprite
+ *                                     data in one routine, and immediately after that the
+ *                                     remaining bytes 4 and 6 in another routine, without
+ *                                     doing, it seems, any waiting inbetween.
+ *                                     Nevertheless, separated sprite data caching like in
+ *                                     dondokod is still required to avoid glitches.
+ * liquidk   8000 0000/8  0000 0000    Same as dondokod. An important difference is that
+ *                                     the sprite ctrl register doesn't toggle every frame
+ *                                     (because the handler can't complete the frame in
+ *                                     time?). This can be seen easily in the attract mode,
+ *                                     where sprite glitches appear.
+ *                                     Correctly handling the ctrl register and sprite data
+ *                                     caching seems to be vital to avoid sprite glitches.
+ * quizhq    8000 0000    0000 0000    Both IRQ5 and IRQ6 do stuff, I haven't investigated.
+ *                                     There is a very subtle sprite glitch if sprite data
+ *                                     buffering is not used: the blinking INSERT COIN in
+ *                                     the right window will get moved as garbage chars on
+ *                                     the left window score and STOCK for one frame when
+ *                                     INSERT COINS disappears from the right. This happens
+ *                                     because bytes 0 and 8 of the sprite data are one
+ *                                     frame behind and haven't been cleared yet.
+ * ssi       8000 0000    0000 0000    IRQ6 does nothing. IRQ5 copies bytes 0 and 8 *ONLY*
+ *                                     of sprite data (code, color, flip, ctrl). The other
+ *                                     bytes of sprite data (coordinates and zoom) are
+ *                                     updated by the main program.
+ *                                     The same sprite data caching that works for dondokod
+ *                                     avoids major glitches, but I'm not sure it's working
+ *                                     right when the big butterfly (time bonus) is on
+ *                                     screen (it flickers on and off every frame).
+ * gunfront  8000 1000/1  8001 1000/1  The toggling bit in the control register selects the
+ *                                     sprite bank used. It normally toggles every frame but
+ *                                     sticks for two frame when lots of action is going on
+ *                                     (see smart bombs in attract mode) and glitches will
+ *                                     appear if it is not respected.
+ *                                     IRQ6 writes the sprite ctrl registers, and also writes
+ *                                     related data to the sprites at 9033e0/90b3e0. The
+ *                                     active one gets 8000/8001 in byte 6 and 1001/1000 in
+ *                                     byte 10, while the other gets 0. Note that the value
+ *                                     in byte 10 is inverted from the active bank, as if it
+ *                                     were a way to tell the sprite hardware "after this, go
+ *                                     to the other bank".
+ *                                     Note also that IRQ6 isn't the only one writing to the
+ *                                     sprite ctrl registers, this is done also in the parts
+ *                                     that actually change the sprite data (I think it's
+ *                                     main program, not interrupt), so it's not clear who's
+ *                                     "in charge". Actually it seems that what IRQ6 writes
+ *                                     is soon overwritten so that what I outlined above
+ *                                     regarding 9033e0/90b3e0 is no longer true, and they
+ *                                     are no longer in sync with the ctrl registers, messing
+ *                                     up smart bombs.
+ *                                     There don't seem to be other glitches even without
+ *                                     sprite data buffering.
+ * growl     8000 0000    8001 0001    IRQ6 just sets a flag. I haven't investigated who
+ *                                     updates the sprite ram.
+ *                                     This game uses sprite banks like gunfront, but unlike
+ *                                     gunfront it doesn't change the ctrl registers. What it
+ *                                     does is change the sprites at 903210/90b210; 8000/8001
+ *                                     is always written in byte 6, while byte 10 receives
+ *                                     the active bank (1000 or 1001). There are also end of
+ *                                     list markers placed before that though, and those seem
+ *                                     to always match what's stored in the ctrl registers
+ *                                     (8000 1000 for the first bank and 8001 1001 for the
+ *                                     second).
+ *                                     There don't seem to be sprite glitches even without
+ *                                     sprite data buffering, but sprites are not in sync with
+ *                                     the background.
+ * mjnquest  8000 0800/8  0000 0000
+ * footchmp  8000 0000    8001 0001    IRQ6 just sets a flag (and writes to an unknown memory
+ *                                     location).
+ *                                     This games uses sprite banks as well, this time it
+ *                                     writes markers at 2033e0/20b3e0, it always writes
+ *                                     1000/1001 to byte 10, while it writes 8000 or 8001 to
+ *                                     byte 6 depending on the active bank. This is the exact
+ *                                     opposite of growl...
+ * hthero
+ * koshien   8000 0000    8001 0001    Another game using banks.The markers are again at
+ *                                     9033e0/90b3e0 but this time byte 6 receives 9000/9001.
+ *                                     Byte 10 is 1000 or 1001 depending on the active bank.
+ * yuyugogo  8000 0800/8  0000 0000
+ * ninjak    8000 0000    8001 0001    uses banks
+ * solfigtr  8000 0000    8001 0001    uses banks
+ * qzquest   8000 0000    0000 0000    Separated sprite data caching like in dondokod is
+ *                                     required to avoid glitches.
+ * pulirula  8000 0000    8001 0001    uses banks
+ * qzchikyu  8000 0000    0000 0000    With this game there are glitches and the sprite data
+ *                                     caching done in dondokod does NOT fix them.
+ * deadconx 8/9000 0000/1 8/9001 0000/1 I guess it's not a surprise that this game uses banks
+ *                                     in yet another different way.
+ * dinorex   8000 0000    8001 0001    uses banks
+ * driftout  8000 0000/8  0000 0000    The first control changes from 8000 to 0000 at the end
+ *                                     of the attract demo and seems to stay that way.
+ */
 void taitof2_interrupt6(int x)
 {
 	cpunum_set_input_line(0,6,HOLD_LINE);
@@ -800,10 +765,6 @@ static INTERRUPT_GEN( taitof2_interrupt )
 	cpunum_set_input_line(0, 5, HOLD_LINE);
 }
 
-
-/****************************************************************
-                            SOUND
-****************************************************************/
 
 static void reset_sound_region(void)
 {
@@ -887,10 +848,6 @@ static WRITE16_HANDLER ( driveout_sound_command_w )
 	}
 }
 
-
-/***********************************************************
-                     MEMORY STRUCTURES
-***********************************************************/
 
 static ADDRESS_MAP_START( finalb_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM)
@@ -1122,7 +1079,6 @@ static ADDRESS_MAP_START( ssi_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x300000, 0x301fff) AM_WRITE(paletteram16_RRRRGGGGBBBBxxxx_word_w) AM_BASE(&paletteram16)
 	AM_RANGE(0x400000, 0x400001) AM_WRITE(taitosound_port16_msb_w)
 	AM_RANGE(0x400002, 0x400003) AM_WRITE(taitosound_comm16_msb_w)
-//  AM_RANGE(0x500000, 0x500001) AM_WRITE(MWA16_NOP)   /* ?? */
 	AM_RANGE(0x600000, 0x60ffff) AM_WRITE(TC0100SCN_word_0_w)	/* tilemaps (not used) */
 	AM_RANGE(0x620000, 0x62000f) AM_WRITE(TC0100SCN_ctrl_word_0_w)
 	AM_RANGE(0x800000, 0x80ffff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)   /* sprite ram */
@@ -1149,7 +1105,6 @@ static ADDRESS_MAP_START( gunfront_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x800000, 0x80ffff) AM_WRITE(TC0100SCN_word_0_w)	/* tilemaps */
 	AM_RANGE(0x820000, 0x82000f) AM_WRITE(TC0100SCN_ctrl_word_0_w)
 	AM_RANGE(0x900000, 0x90ffff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)
-//  AM_RANGE(0xa00000, 0xa00001) AM_WRITE(MWA16_NOP)   /* ?? */
 	AM_RANGE(0xb00000, 0xb0001f) AM_WRITE(TC0360PRI_halfword_w)	/* ?? */
 ADDRESS_MAP_END
 
@@ -1247,7 +1202,6 @@ static ADDRESS_MAP_START( koshien_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x800000, 0x80ffff) AM_READ(TC0100SCN_word_0_r)	/* tilemaps */
 	AM_RANGE(0x820000, 0x82000f) AM_READ(TC0100SCN_ctrl_word_0_r)
 	AM_RANGE(0x900000, 0x90ffff) AM_READ(MRA16_RAM)
-//  AM_RANGE(0xa20000, 0xa20001) AM_READ(koshien_spritebank_r)   /* for debugging spritebank */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( koshien_writemem, ADDRESS_SPACE_PROGRAM, 16 )
@@ -1386,7 +1340,6 @@ static ADDRESS_MAP_START( pulirula_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x300000, 0x30ffff) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x400000, 0x401fff) AM_WRITE(TC0430GRW_word_w)	/* ROZ tilemap */
 	AM_RANGE(0x402000, 0x40200f) AM_WRITE(TC0430GRW_ctrl_word_w)
-//  AM_RANGE(0x500000, 0x500001) AM_WRITE(MWA16_NOP)   /* ??? */
 	AM_RANGE(0x600000, 0x603fff) AM_WRITE(taitof2_sprite_extension_w) AM_BASE(&f2_sprite_extension) AM_SIZE(&f2_spriteext_size)
 	AM_RANGE(0x700000, 0x701fff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16)
 	AM_RANGE(0x800000, 0x80ffff) AM_WRITE(TC0100SCN_word_0_w)	/* tilemaps */
@@ -1411,7 +1364,6 @@ static ADDRESS_MAP_START( metalb_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0bffff) AM_WRITE(MWA16_ROM)
 	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x300000, 0x30ffff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)
-//  AM_RANGE(0x42000c, 0x42000f) AM_WRITE(MWA16_NOP)   /* zeroed */
 	AM_RANGE(0x500000, 0x50ffff) AM_WRITE(TC0480SCP_word_w)	  /* tilemaps */
 	AM_RANGE(0x530000, 0x53002f) AM_WRITE(TC0480SCP_ctrl_word_w)
 	AM_RANGE(0x600000, 0x60001f) AM_WRITE(TC0360PRI_halfword_w)
@@ -1419,7 +1371,6 @@ static ADDRESS_MAP_START( metalb_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x800000, 0x80000f) AM_WRITE(TC0510NIO_halfword_wordswap_w)
 	AM_RANGE(0x900000, 0x900001) AM_WRITE(taitosound_port16_msb_w)
 	AM_RANGE(0x900002, 0x900003) AM_WRITE(taitosound_comm16_msb_w)
-//  AM_RANGE(0xa00000, 0xa00001) AM_WRITE(MWA16_NOP)   /* ??? */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( qzchikyu_readmem, ADDRESS_SPACE_PROGRAM, 16 )
@@ -1452,7 +1403,6 @@ static ADDRESS_MAP_START( yesnoj_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x500000, 0x50ffff) AM_READ(TC0100SCN_word_0_r)	/* tilemaps */
 	AM_RANGE(0x520000, 0x52000f) AM_READ(TC0100SCN_ctrl_word_0_r)
 	AM_RANGE(0x600000, 0x601fff) AM_READ(MRA16_RAM)
-//  AM_RANGE(0x700000, 0x70000b) AM_READ(yesnoj_unknown_r)   /* what's this? */
 	AM_RANGE(0x800000, 0x800003) AM_READ(taitof2_msb_sound_r)
 	AM_RANGE(0xa00000, 0xa0000f) AM_READ(yesnoj_input_r)
 	AM_RANGE(0xb00000, 0xb00001) AM_READ(yesnoj_dsw_r)   /* ?? (reads this twice in init) */
@@ -1489,7 +1439,6 @@ static ADDRESS_MAP_START( deadconx_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x200000, 0x20ffff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)
 	AM_RANGE(0x300000, 0x30000f) AM_WRITE(taitof2_spritebank_w)
 	AM_RANGE(0x400000, 0x40ffff) AM_WRITE(TC0480SCP_word_w)	  /* tilemaps */
-//  AM_RANGE(0x42000c, 0x42000f) AM_WRITE(MWA16_NOP)   /* zeroed */
 	AM_RANGE(0x430000, 0x43002f) AM_WRITE(TC0480SCP_ctrl_word_w)
 	AM_RANGE(0x500000, 0x50001f) AM_WRITE(TC0360PRI_halfword_w)	/* uses 500002 like a watchdog !? */
 	AM_RANGE(0x600000, 0x601fff) AM_WRITE(paletteram16_RRRRGGGGBBBBxxxx_word_w) AM_BASE(&paletteram16)
@@ -1566,7 +1515,6 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( qcrayon_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM)
 	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM)
-//  AM_RANGE(0x200000, 0x200001) AM_WRITE(MWA16_NOP)   /* unknown */
 	AM_RANGE(0x300000, 0x3fffff) AM_WRITE(MWA16_ROM)
 	AM_RANGE(0x500000, 0x500001) AM_WRITE(taitosound_port16_msb_w)
 	AM_RANGE(0x500002, 0x500003) AM_WRITE(taitosound_comm16_msb_w)
@@ -1663,8 +1611,6 @@ static ADDRESS_MAP_START( driveout_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-/***************************************************************************/
-
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x4000, 0x7fff) AM_READ(MRA8_BANK2)
@@ -1696,8 +1642,8 @@ ADDRESS_MAP_END
 /* Alt US version of Cameltry, YM2203 sound, missing ADPCM ? */
 
 static ADDRESS_MAP_START( camltrua_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)	// I can't see a bank control, but there ARE some bytes past 0x8000
-//  AM_RANGE(0x4000, 0x7fff) AM_READ(MRA8_BANK1)
+	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)	/* I can't see a bank control, but there ARE some bytes past 0x8000 */
+/* AM_RANGE(0x4000, 0x7fff) AM_READ(MRA8_BANK1) */
 	AM_RANGE(0x8000, 0x8fff) AM_READ(MRA8_RAM)
 	AM_RANGE(0x9000, 0x9000) AM_READ(YM2203_status_port_0_r)
 	AM_RANGE(0xa001, 0xa001) AM_READ(taitosound_slave_comm_r)
@@ -1710,7 +1656,7 @@ static ADDRESS_MAP_START( camltrua_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x9001, 0x9001) AM_WRITE(YM2203_write_port_0_w)
 	AM_RANGE(0xa000, 0xa000) AM_WRITE(taitosound_slave_port_w)
 	AM_RANGE(0xa001, 0xa001) AM_WRITE(taitosound_slave_comm_w)
-//  AM_RANGE(0xb000, 0xb000) AM_WRITE(unknown_w)    // probably controlling sample player?
+/* AM_RANGE(0xb000, 0xb000) AM_WRITE(unknown_w)    // probably controlling sample player? */
 ADDRESS_MAP_END
 
 
@@ -1727,10 +1673,6 @@ static ADDRESS_MAP_START( driveout_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x9000, 0x9000) AM_WRITE(oki_bank_w)
 	AM_RANGE(0x9800, 0x9800) AM_WRITE(OKIM6295_data_0_w)
 ADDRESS_MAP_END
-
-/***********************************************************
-                     INPUT PORTS, DIPs
-***********************************************************/
 
 #define TAITO_COINAGE_WORLD_8 \
 	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Coin_A ) ) \
@@ -1996,7 +1938,7 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( thundfox )
 	PORT_START_TAG("DSWA")
-	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )  // all 2 in manual
+	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )  /* all 2 in manual */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Flip_Screen ) )
@@ -2137,7 +2079,7 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( qtorimon )
 	PORT_START_TAG("DSWA")
-	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) ) // all 5 in manual
+	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) ) /* all 5 in manual */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Flip_Screen ) )
@@ -2385,7 +2327,7 @@ INPUT_PORTS_START( growl )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	PORT_START_TAG("DSWA")
-	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )  //are "unused" verified from manual?
+	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )  /* are "unused" verified from manual? */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Flip_Screen ) )
@@ -2407,7 +2349,7 @@ INPUT_PORTS_START( growl )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x30, 0x30, "Cabinet Type" )
 	PORT_DIPSETTING(    0x30, "2 Players" )
-	PORT_DIPSETTING(    0x20, "4 Players / 4 Coin Slots" )	// Push Player button A to start
+	PORT_DIPSETTING(    0x20, "4 Players / 4 Coin Slots" )	/* Push Player button A to start */
 	PORT_DIPSETTING(    0x10, "4 Players / 2 cabinets combined" )
 	PORT_DIPSETTING(    0x00, "4 Players / 2 Coin Slots" )
 	PORT_DIPNAME( 0x40, 0x40, "Final Boss Continue" )
@@ -2481,7 +2423,7 @@ INPUT_PORTS_START( pulirula )
 	PORT_DIPSETTING(    0x0c, "3" )
 	PORT_DIPSETTING(    0x08, "4" )
 	PORT_DIPSETTING(    0x04, "5" )
-//  PORT_DIPSETTING(    0x00, "5" )
+/* PORT_DIPSETTING(    0x00, "5" ) */
 	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Lives ) )
 	PORT_DIPSETTING(    0x20, "2" )
 	PORT_DIPSETTING(    0x30, "3" )
@@ -2535,7 +2477,7 @@ INPUT_PORTS_START( qzquest )
 	TAITO_COINAGE_JAPAN_NEW_8
 
 	PORT_START_TAG("DSWB")
-	TAITO_DIFFICULTY_8  //??
+	TAITO_DIFFICULTY_8  /* ?? */
 	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -2598,7 +2540,7 @@ INPUT_PORTS_START( qzchikyu )
 	TAITO_COINAGE_JAPAN_NEW_8
 
 	PORT_START_TAG("DSWB")
-	TAITO_DIFFICULTY_8  //??
+	TAITO_DIFFICULTY_8  /* ?? */
 	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -2668,7 +2610,7 @@ INPUT_PORTS_START( footchmp )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_TILT )
 
 	PORT_START_TAG("DSWA")
-	PORT_DIPNAME( 0x01, 0x00, "Game Over Type" )	// 2p simultaneous play
+	PORT_DIPNAME( 0x01, 0x00, "Game Over Type" )	/* 2p simultaneous play */
 	PORT_DIPSETTING(    0x01, "Both Teams' Games Over" )
 	PORT_DIPSETTING(    0x00, "Losing Team's Game is Over" )
 	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Flip_Screen ) )
@@ -2689,13 +2631,13 @@ INPUT_PORTS_START( footchmp )
 	PORT_DIPSETTING(    0x08, " 3  Minutes" )
 	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0x30, "2 Players" )
-	PORT_DIPSETTING(    0x20, "4 Players / 4 Coin Slots" )	// Push Player button A to start
+	PORT_DIPSETTING(    0x20, "4 Players / 4 Coin Slots" )	/* Push Player button A to start */
 	PORT_DIPSETTING(    0x10, "4 Players / 2 cabinets combined" )
 	PORT_DIPSETTING(    0x00, "4 Players / 2 Coin Slots" )
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Allow_Continue ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x00, "Game Version" )	// Not used for Hat Trick Hero / Euro Champ '92
+	PORT_DIPNAME( 0x80, 0x00, "Game Version" )	/* Not used for Hat Trick Hero / Euro Champ '92 */
 	PORT_DIPSETTING(    0x00, DEF_STR( Normal ) )
 	PORT_DIPSETTING(    0x80, "European" )
 
@@ -2714,7 +2656,7 @@ INPUT_PORTS_START( hthero )
 	PORT_INCLUDE(footchmp)
 
 	PORT_MODIFY("DSWA")
-	PORT_DIPNAME( 0x80, 0x00, "Game Over Type" )	// 2p simultaneous play
+	PORT_DIPNAME( 0x80, 0x00, "Game Over Type" )	/* 2p simultaneous play */
 	PORT_DIPSETTING(    0x80, "Both Teams' Games Over" )
 	PORT_DIPSETTING(    0x00, "Losing Team's Game is Over" )
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Flip_Screen ) )
@@ -2748,7 +2690,7 @@ INPUT_PORTS_START( hthero )
 	PORT_DIPSETTING(    0x10, " 3  Minutes" )
 	PORT_DIPNAME( 0x0c, 0x0c, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0x0c, "2 Players" )
-	PORT_DIPSETTING(    0x04, "4 Players / 4 Coin Slots" )	// Push Player button A to start
+	PORT_DIPSETTING(    0x04, "4 Players / 4 Coin Slots" )	/* Push Player button A to start */
 	PORT_DIPSETTING(    0x08, "4 Players / 2 cabinets combined" )
 	PORT_DIPSETTING(    0x00, "4 Players / 2 Coin Slots" )
 	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Allow_Continue ) )
@@ -2781,7 +2723,7 @@ INPUT_PORTS_START( ninjak )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_COIN4 )
 
 	PORT_START_TAG("DSWA")
-	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )  //is this verified from manual?
+	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )  /* is this verified from manual? */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Flip_Screen ) )
@@ -2840,7 +2782,7 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( driftout )
 	PORT_START_TAG("DSWA")
-	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )  // all 5 in Service Mode
+	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )  /* all 5 in Service Mode */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Flip_Screen ) )
@@ -3075,7 +3017,7 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( dinorex )
 	PORT_START_TAG("DSWA")
-	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )  //are "unused" verified from manual?
+	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )  /* are "unused" verified from manual? */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Flip_Screen ) )
@@ -3094,13 +3036,13 @@ INPUT_PORTS_START( dinorex )
 	PORT_DIPSETTING(    0x0c, DEF_STR( Normal ) )
 	PORT_DIPSETTING(    0x04, "Big" )
 	PORT_DIPSETTING(    0x00, "Biggest" )
-	PORT_DIPNAME( 0x10, 0x10, "Timer Speed" )	 // Appears to make little difference
+	PORT_DIPNAME( 0x10, 0x10, "Timer Speed" )	 /* Appears to make little difference */
 	PORT_DIPSETTING(    0x10, DEF_STR( Normal ) )
 	PORT_DIPSETTING(    0x00, "Fast" )
 	PORT_DIPNAME( 0x20, 0x20, "Match Type" )
 	PORT_DIPSETTING(    0x20, "Best of 3" )
 	PORT_DIPSETTING(    0x00, DEF_STR( Single ) )
-	PORT_DIPNAME( 0x40, 0x40, "2 Player Mode" )	// actually this seems to be unknown
+	PORT_DIPNAME( 0x40, 0x40, "2 Player Mode" )	/* actually this seems to be unknown */
 	PORT_DIPSETTING(    0x40, DEF_STR( Upright ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Cocktail ) )
 	PORT_DIPNAME( 0x80, 0x80, "Upright Controls" )	/* ie single or two players at once */
@@ -3254,7 +3196,7 @@ INPUT_PORTS_START( quizhq )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(1)
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_PLAYER(1)	// ??
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_PLAYER(1)	/* ?? */
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_START1 )
@@ -3264,7 +3206,7 @@ INPUT_PORTS_START( quizhq )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(2)
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_PLAYER(2)	// ??
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_PLAYER(2)	/* ?? */
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_START2 )
@@ -3296,7 +3238,7 @@ INPUT_PORTS_START( quizhq )
 	PORT_DIPSETTING(    0x08, "10 seconds" )
 	PORT_DIPSETTING(    0x04, "15 seconds" )
 	PORT_DIPSETTING(    0x00, "20 seconds" )
-	PORT_DIPNAME( 0x30, 0x30, "Stock" )  // Lives
+	PORT_DIPNAME( 0x30, 0x30, "Stock" )  /* Lives */
 	PORT_DIPSETTING(    0x20, "1" )
 	PORT_DIPSETTING(    0x30, "2" )
 	PORT_DIPSETTING(    0x10, "3" )
@@ -3349,7 +3291,7 @@ INPUT_PORTS_START( qjinsei )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(1)
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_PLAYER(1)	// ??
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_PLAYER(1)	/* ?? */
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_START1 )
@@ -3359,7 +3301,7 @@ INPUT_PORTS_START( qjinsei )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(2)
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_PLAYER(2)	// ??
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_PLAYER(2)	/* ?? */
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_START2 )
@@ -3411,7 +3353,7 @@ INPUT_PORTS_START( qcrayon )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(1)
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_PLAYER(1)	// ??
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_PLAYER(1)	/* ?? */
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_START1 )
@@ -3421,7 +3363,7 @@ INPUT_PORTS_START( qcrayon )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(2)
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_PLAYER(2)	// ??
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_PLAYER(2)	/* ?? */
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_START2 )
@@ -3537,7 +3479,7 @@ INPUT_PORTS_START( yuyugogo )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(1)
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_PLAYER(1)	// ??
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_PLAYER(1)	/* ?? */
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_START1 )
@@ -3547,7 +3489,7 @@ INPUT_PORTS_START( yuyugogo )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(2)
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_PLAYER(2)	// ??
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_PLAYER(2)	/* ?? */
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_START2 )
@@ -3598,7 +3540,7 @@ INPUT_PORTS_START( mjnquest )
 
 	PORT_START      /* IN5 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_TILT )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )		// ?
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )		/* ? */
 	PORT_BIT( 0xfc, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START      /* IN6 */
@@ -3641,7 +3583,7 @@ INPUT_PORTS_START( mjnquest )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
 
-INPUT_PORTS_START( yesnoj )   // apparently no test mode, though text in rom suggests printer test
+INPUT_PORTS_START( yesnoj )   /* apparently no test mode, though text in rom suggests printer test */
 	PORT_START      /* IN0 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
@@ -3692,7 +3634,7 @@ INPUT_PORTS_START( yesnoj )   // apparently no test mode, though text in rom sug
 	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Coinage ) )   // same for both slots
+	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Coinage ) )   /* same for both slots */
 	PORT_DIPSETTING(    0x00, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( 2C_1C ) )
@@ -3705,10 +3647,6 @@ INPUT_PORTS_START( yesnoj )   // apparently no test mode, though text in rom sug
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
 
-
-/***********************************************************
-                        GFX DECODING
-***********************************************************/
 
 static const gfx_layout finalb_tilelayout =
 {
@@ -3823,7 +3761,9 @@ static const gfx_decode deadconx_gfxdecodeinfo[] =
 };
 
 
-/* handler called by the YM2610 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the YM2610 emulator when the internal timers cause an IRQ
+ */
 static void irq_handler(int irq)
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -3839,7 +3779,7 @@ static struct YM2610interface ym2610_interface =
 
 static WRITE8_HANDLER( camltrua_porta_w )
 {
-	// Implement //
+	/* Implement // */
 }
 
 static struct YM2203interface ym2203_interface =
@@ -3851,10 +3791,6 @@ static struct YM2203interface ym2203_interface =
 	irq_handler
 };
 
-
-/***********************************************************
-                      MACHINE DRIVERS
-***********************************************************/
 
 MACHINE_START( f2 )
 {
@@ -4030,7 +3966,7 @@ static MACHINE_DRIVER_START( ssi )
 
 	/* video hardware */
 	MDRV_VIDEO_START(taitof2_ssi)
-	MDRV_VIDEO_EOF(taitof2_partial_buffer_delayed_thundfox)	// buffer_delayed_thundfox instead of buffer_delayed fixes the butterfly powerup
+	MDRV_VIDEO_EOF(taitof2_partial_buffer_delayed_thundfox)	/* buffer_delayed_thundfox instead of buffer_delayed fixes the butterfly powerup */
 	MDRV_VIDEO_UPDATE(ssi)
 MACHINE_DRIVER_END
 
@@ -4396,10 +4332,6 @@ static MACHINE_DRIVER_START( driveout )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-                                  DRIVERS
-***************************************************************************/
-
 ROM_START( finalb )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )     /* 256k for 68000 code */
 	ROM_LOAD16_BYTE( "b82-09.10",  0x00000, 0x20000, CRC(632f1ecd) SHA1(aa3d1c2059b0dd619d1f6e3e0705b65b4f4be74e) )
@@ -4413,10 +4345,12 @@ ROM_START( finalb )
 	ROM_LOAD16_BYTE( "b82-04.4",   0x000000, 0x80000, CRC(6346f98e) SHA1(3fac5ea56b5ae280cd7ca0e0c6c308376056e1ba) ) /* sprites 4-bit format*/
 	ROM_LOAD16_BYTE( "b82-03.5",   0x000001, 0x80000, CRC(daa11561) SHA1(81dd596c1b36138904971c36466ec29d08d4fd84) ) /* sprites 4-bit format*/
 
-	/* Note: this is intentional to load at 0x180000, not at 0x100000
-       because finalb_driver_init will move some bits around before data
-       will be 'gfxdecoded'. The whole thing is because this data is 2bits-
-       while above is 4bits-packed format, for a total of 6 bits per pixel. */
+	/*
+	 * Note: this is intentional to load at 0x180000, not at 0x100000
+	 * because finalb_driver_init will move some bits around before data
+	 * will be 'gfxdecoded'. The whole thing is because this data is 2bits-
+	 * while above is 4bits-packed format, for a total of 6 bits per pixel.
+	 */
 
 	ROM_LOAD( "b82-05.3",    0x180000, 0x80000, CRC(aa90b93a) SHA1(06f41052659959c58d72c9f68f9f6069cb835672) ) /* sprites 2-bit format */
 
@@ -4444,10 +4378,12 @@ ROM_START( finalbj )
 	ROM_LOAD16_BYTE( "b82-04.4",   0x000000, 0x80000, CRC(6346f98e) SHA1(3fac5ea56b5ae280cd7ca0e0c6c308376056e1ba) ) /* sprites 4-bit format*/
 	ROM_LOAD16_BYTE( "b82-03.5",   0x000001, 0x80000, CRC(daa11561) SHA1(81dd596c1b36138904971c36466ec29d08d4fd84) ) /* sprites 4-bit format*/
 
-	/* Note: this is intentional to load at 0x180000, not at 0x100000
-       because finalb_driver_init will move some bits around before data
-       will be 'gfxdecoded'. The whole thing is because this data is 2bits-
-       while above is 4bits-packed format, for a total of 6 bits per pixel. */
+	/*
+	 * Note: this is intentional to load at 0x180000, not at 0x100000
+	 * because finalb_driver_init will move some bits around before data
+	 * will be 'gfxdecoded'. The whole thing is because this data is 2bits-
+	 * while above is 4bits-packed format, for a total of 6 bits per pixel.
+	 */
 
 	ROM_LOAD( "b82-05.3",    0x180000, 0x80000, CRC(aa90b93a) SHA1(06f41052659959c58d72c9f68f9f6069cb835672) ) /* sprites 2-bit format */
 
@@ -4476,10 +4412,12 @@ ROM_START( finalbu )
 	ROM_LOAD16_BYTE( "b82-04.4",   0x000000, 0x80000, CRC(6346f98e) SHA1(3fac5ea56b5ae280cd7ca0e0c6c308376056e1ba) ) /* sprites 4-bit format*/
 	ROM_LOAD16_BYTE( "b82-03.5",   0x000001, 0x80000, CRC(daa11561) SHA1(81dd596c1b36138904971c36466ec29d08d4fd84) ) /* sprites 4-bit format*/
 
-	/* Note: this is intentional to load at 0x180000, not at 0x100000
-       because finalb_driver_init will move some bits around before data
-       will be 'gfxdecoded'. The whole thing is because this data is 2bits-
-       while above is 4bits-packed format, for a total of 6 bits per pixel. */
+	/*
+	 * Note: this is intentional to load at 0x180000, not at 0x100000
+	 * because finalb_driver_init will move some bits around before data
+	 * will be 'gfxdecoded'. The whole thing is because this data is 2bits-
+	 * while above is 4bits-packed format, for a total of 6 bits per pixel.
+	 */
 
 	ROM_LOAD( "b82-05.3",    0x180000, 0x80000, CRC(aa90b93a) SHA1(06f41052659959c58d72c9f68f9f6069cb835672) ) /* sprites 2-bit format */
 
@@ -4499,7 +4437,7 @@ ROM_START( dondokod )
 	ROM_LOAD16_BYTE( "b95-12.bin",   0x00000, 0x20000, CRC(d0fce87a) SHA1(7b346d3b7cbaf0b5447d66a71e815202d796f140) )
 	ROM_LOAD16_BYTE( "b95-11-1.bin", 0x00001, 0x20000, CRC(dad40cd3) SHA1(6c07ed3dd609a8743f5851caa4d205bce8db595e) )
 	ROM_LOAD16_BYTE( "b95-10.bin",   0x40000, 0x20000, CRC(a46e1f0b) SHA1(4adfa7a788d31860e557c4059f77440fe12ac110) )
-	ROM_LOAD16_BYTE( "b95-14.bin",   0x40001, 0x20000, CRC(6e4e1351) SHA1(207db5f08904d36c1d27cf326eb9260771a836c2) )	// needs name verfied
+	ROM_LOAD16_BYTE( "b95-14.bin",   0x40001, 0x20000, CRC(6e4e1351) SHA1(207db5f08904d36c1d27cf326eb9260771a836c2) )	/* needs name verfied */
 
 	ROM_REGION( 0x080000, REGION_GFX1, ROMREGION_DISPOSE )	/* SCR */
 	ROM_LOAD( "b95-02.bin", 0x00000, 0x80000, CRC(67b4e979) SHA1(e709cc24e001bccde1178f7e645fc7aec442540c) )
@@ -4525,7 +4463,7 @@ ROM_START( dondokdu )
 	ROM_LOAD16_BYTE( "b95-12.bin",   0x00000, 0x20000, CRC(d0fce87a) SHA1(7b346d3b7cbaf0b5447d66a71e815202d796f140) )
 	ROM_LOAD16_BYTE( "b95-11-1.bin", 0x00001, 0x20000, CRC(dad40cd3) SHA1(6c07ed3dd609a8743f5851caa4d205bce8db595e) )
 	ROM_LOAD16_BYTE( "b95-10.bin",   0x40000, 0x20000, CRC(a46e1f0b) SHA1(4adfa7a788d31860e557c4059f77440fe12ac110) )
-	ROM_LOAD16_BYTE( "b95-13.bin",   0x40001, 0x20000, CRC(350d2c65) SHA1(60e8651256867648a24719e1bbd1367e89784e30) )	// needs name verfied
+	ROM_LOAD16_BYTE( "b95-13.bin",   0x40001, 0x20000, CRC(350d2c65) SHA1(60e8651256867648a24719e1bbd1367e89784e30) )	/* needs name verfied */
 
 	ROM_REGION( 0x080000, REGION_GFX1, ROMREGION_DISPOSE )	/* SCR */
 	ROM_LOAD( "b95-02.bin", 0x00000, 0x80000, CRC(67b4e979) SHA1(e709cc24e001bccde1178f7e645fc7aec442540c) )
@@ -4596,15 +4534,15 @@ ROM_START( megablst )
 	ROM_REGION( 0x80000, REGION_SOUND2, 0 )	/* Delta-T samples */
 	ROM_LOAD( "c11-02.30", 0x00000, 0x80000, CRC(451cc187) SHA1(a682f70bbe6cba2fe2c0a6791e8d33db34eb2cee) )
 
-//Pals  b89-01.8  b89-02.28  b89-04.27  c11-13.13  c11-14.23
+/* Pals  b89-01.8  b89-02.28  b89-04.27  c11-13.13  c11-14.23 */
 ROM_END
 
 ROM_START( megabj )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )     /* 256k for 68000 code */
-	ROM_LOAD16_BYTE( "c11-07.55",  0x00000, 0x20000, CRC(11d228b6) SHA1(5f658a4a0ece3ad4e02ccad6e2852e16dd338dfd) )	// c11-07.17
-	ROM_LOAD16_BYTE( "c11-08.39",  0x00001, 0x20000, CRC(a79d4dca) SHA1(72a97577981a303230374c5f5e201066f71d9cc5) )	// c11-08.19
-	ROM_LOAD16_BYTE( "c11-06.54",  0x40000, 0x20000, CRC(7c249894) SHA1(88dff86b446bcbc4e8ab14cfc3c57b40d25cfa97) )	// c11-06.16
-	ROM_LOAD16_BYTE( "c11-09.18",  0x40001, 0x20000, CRC(c830aad5) SHA1(967ad3e052572300f5f49375e5f8348f2d595680) )	// c11-09.18
+	ROM_LOAD16_BYTE( "c11-07.55",  0x00000, 0x20000, CRC(11d228b6) SHA1(5f658a4a0ece3ad4e02ccad6e2852e16dd338dfd) )	/* c11-07.17 */
+	ROM_LOAD16_BYTE( "c11-08.39",  0x00001, 0x20000, CRC(a79d4dca) SHA1(72a97577981a303230374c5f5e201066f71d9cc5) )	/* c11-08.19 */
+	ROM_LOAD16_BYTE( "c11-06.54",  0x40000, 0x20000, CRC(7c249894) SHA1(88dff86b446bcbc4e8ab14cfc3c57b40d25cfa97) )	/* c11-06.16 */
+	ROM_LOAD16_BYTE( "c11-09.18",  0x40001, 0x20000, CRC(c830aad5) SHA1(967ad3e052572300f5f49375e5f8348f2d595680) )	/* c11-09.18 */
 
 	ROM_REGION( 0x080000, REGION_GFX1, ROMREGION_DISPOSE )	/* SCR */
 	ROM_LOAD( "c11-05.58", 0x00000, 0x80000, CRC(733e6d8e) SHA1(47f3360f7c41b7e4a42e8198fc1bcce4e819181f) )
@@ -4651,7 +4589,7 @@ ROM_START( thundfox )		/* Thunder Fox */
 	ROM_REGION( 0x80000, REGION_SOUND2, 0 )	/* Delta-T samples */
 	ROM_LOAD( "c28-05.42", 0x00000, 0x80000, CRC(d3b238fa) SHA1(b4a0cdd7174e60527e7a47018d6117adc5518da1) )
 
-// Pals: c28-09.25  c28-10.26  c28-11.35  b89-01.19  b89-03.37  b89-04.33
+/* Pals: c28-09.25  c28-10.26  c28-11.35  b89-01.19  b89-03.37  b89-04.33 */
 ROM_END
 
 ROM_START( thndfoxu )		/* Thunder Fox */
@@ -4681,7 +4619,7 @@ ROM_START( thndfoxu )		/* Thunder Fox */
 	ROM_REGION( 0x80000, REGION_SOUND2, 0 )	/* Delta-T samples */
 	ROM_LOAD( "c28-05.42", 0x00000, 0x80000, CRC(d3b238fa) SHA1(b4a0cdd7174e60527e7a47018d6117adc5518da1) )
 
-// Pals: c28-09.25  c28-10.26  c28-11.35  b89-01.19  b89-03.37  b89-04.33
+/* Pals: c28-09.25  c28-10.26  c28-11.35  b89-01.19  b89-03.37  b89-04.33 */
 ROM_END
 
 ROM_START( thndfoxj )		/* Thunder Fox */
@@ -4973,7 +4911,7 @@ ROM_START( gunfront )
 
 	/* no Delta-T samples */
 
-// Pals c71-16.28  c71-07.27
+/* Pals c71-16.28  c71-07.27 */
 ROM_END
 
 ROM_START( gunfronj )
@@ -5025,7 +4963,7 @@ ROM_START( growl )
 	ROM_REGION( 0x080000, REGION_SOUND2, 0 )	/* Delta-T samples */
 	ROM_LOAD( "c74-05.ic29",   0x000000, 0x080000, CRC(e29c0828) SHA1(f541d724f118130bb7a8f9e790582c68779cc6b6) )
 
-//Pals c74-06.48  c74-07.47
+/* Pals c74-06.48  c74-07.47 */
 ROM_END
 
 ROM_START( growlu )
@@ -5148,7 +5086,7 @@ ROM_START( footchmp )
 
 	/* no Delta-T samples */
 
-// Pals c80-08.45  c80-09.46
+/* Pals c80-08.45  c80-09.46 */
 ROM_END
 
 ROM_START( hthero )
@@ -5189,14 +5127,14 @@ ROM_START( euroch92 )
 
 	ROM_REGION( 0x200000, REGION_GFX2, ROMREGION_DISPOSE )	/* OBJ */
 	ROM_LOAD( "ec92_19.rom", 0x000000, 0x100000, CRC(219141a5) SHA1(b549e91049dcb796d4104b4426674dd87589efde) )
-	ROM_LOAD( "c80-02.10",   0x100000, 0x100000, CRC(060a8b61) SHA1(b1888d8bce4c4624dc5bb64168c604ec64537c0e) )	// ec92_20.rom
+	ROM_LOAD( "c80-02.10",   0x100000, 0x100000, CRC(060a8b61) SHA1(b1888d8bce4c4624dc5bb64168c604ec64537c0e) )	/* ec92_20.rom */
 
 	ROM_REGION( 0x1c000, REGION_CPU2, 0 )	/* 64k for Z80 code */
 	ROM_LOAD( "ec92_27.rom", 0x00000, 0x04000, CRC(2db48e65) SHA1(43a47ebc91c043a996e966cf808d71256e158494) )
 	ROM_CONTINUE(            0x10000, 0x0c000 )
 
 	ROM_REGION( 0x100000, REGION_SOUND1, 0 )	/* YM2610 samples */
-	ROM_LOAD( "c80-03.57", 0x000000, 0x100000, CRC(609938d5) SHA1(54c7a7265dee5cb031fd402f4c74858d73bec652) )	// ec92_03.rom
+	ROM_LOAD( "c80-03.57", 0x000000, 0x100000, CRC(609938d5) SHA1(54c7a7265dee5cb031fd402f4c74858d73bec652) )	/* ec92_03.rom */
 
 	/* no Delta-T samples */
 ROM_END
@@ -5350,7 +5288,7 @@ ROM_START( solfigtr )	/* Solitary Fighter */
 
 	/* no Delta-T samples */
 
-//Pals c74-06.48
+/* Pals c74-06.48 */
 ROM_END
 
 ROM_START( qzquest )	/* Quiz Quest */
@@ -5810,8 +5748,10 @@ DRIVER_INIT( mjnquest )
 	int i;
 	UINT8 *gfx = memory_region(REGION_GFX2);
 
-	/* the bytes in each longword are in reversed order, put them in the
-       order used by the other games. */
+	/*
+	 * the bytes in each longword are in reversed order, put them in the
+	 * order used by the other games.
+	 */
 	for (i = 0;i < memory_region_length(REGION_GFX2);i += 2)
 	{
 		int t;

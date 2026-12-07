@@ -1,12 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    mips3dsm.c
-    Disassembler for the portable MIPS 3 emulator.
-    Written by Aaron Giles
-
-***************************************************************************/
+/*
+ * Disassembler for the portable MIPS 3 emulator.
+ * Written by Aaron Giles
+ */
 
 #include "cpuintrf.h"
 
@@ -77,10 +74,6 @@ static const char *ccreg[4][32] =
 	}
 };
 
-
-/***************************************************************************
-    CODE CODE
-***************************************************************************/
 
 INLINE char *signed_16bit(INT16 val)
 {

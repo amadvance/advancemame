@@ -4,10 +4,10 @@
 #include "crbaloon.h"
 
 
-/************************************************************************
-* crbaloon Sound System Analog emulation
-* Jan 2006, Derrick Renaud
-************************************************************************/
+/*
+ * crbaloon Sound System Analog emulation
+ * Jan 2006, Derrick Renaud
+ */
 
 
 /* Timing Sources */
@@ -24,7 +24,7 @@
 const struct discrete_555_desc desc_crbaloon_laugh_osc =
 {
 	DISC_555_OUT_SQW | DISC_555_OUT_DC,
-	5,				// B+ voltage of 555
+	5,				/* B+ voltage of 555 */
 	DEFAULT_555_VALUES
 };
 
@@ -37,9 +37,7 @@ const struct discrete_dac_r1_ladder desc_crbaloon_music_dac =
 
 DISCRETE_SOUND_START(crbaloon_discrete_interface)
 
-	/************************************************
-    * Input register mapping
-    ************************************************/
+	/* Input register mapping */
 	DISCRETE_INPUT_LOGIC(CRBALOON_LAUGH_EN)
 	DISCRETE_INPUT_LOGIC(CRBALOON_MUSIC_EN)
 	DISCRETE_INPUT_DATA (CRBALOON_MUSIC_DATA)
@@ -47,13 +45,13 @@ DISCRETE_SOUND_START(crbaloon_discrete_interface)
 	DISCRETE_ADJUSTMENT(CRBALOON_VR2, 1, 0, 0.5, DISC_LINADJ, 4)
 	DISCRETE_ADJUSTMENT(CRBALOON_VR3, 1, 0, 1,   DISC_LINADJ, 5)
 
-	/************************************************
-    * Laugh is a VCO modulated by a constant
-    * square wave.
-    ************************************************/
+	/*
+	 * Laugh is a VCO modulated by a constant
+	 * square wave.
+	 */
 	DISCRETE_555_ASTABLE(NODE_10, 1, RES_K(10), RES_K(100), CAP_U(1), &desc_crbaloon_laugh_osc)
 	DISCRETE_CRFILTER_VREF(NODE_11, 1, NODE_10,
-		1.0/(1.0/RES_K(5) + 1.0/RES_K(10) + 1.0/RES_K(100)), // 5k & 10k are 555 internal
+		1.0/(1.0/RES_K(5) + 1.0/RES_K(10) + 1.0/RES_K(100)), /* 5k & 10k are 555 internal */
 		CAP_U(10),
 		/* The following will calculate the reference control voltage with no signal applied to the cap. */
 		5.0* (1.0/(1.0/RES_K(10) + 1.0/RES_K(100))) / (RES_K(5)+(1.0/(1.0/RES_K(10) + 1.0/RES_K(100)))) )
@@ -61,19 +59,17 @@ DISCRETE_SOUND_START(crbaloon_discrete_interface)
 	DISCRETE_MULTIPLY(NODE_13, 1, NODE_12, CRBALOON_VR2)
 	DISCRETE_CRFILTER(CRBALOON_LAUGH_SND, 1, NODE_13, RES_K(20), CAP_U(1))
 
-	/************************************************
-    * Music Generator is amplitude modulated by a
-    * linear ramp.
-    ************************************************/
+	/*
+	 * Music Generator is amplitude modulated by a
+	 * linear ramp.
+	 */
 	DISCRETE_NOTE(NODE_20, 1, CRBALOON_16H / 2, CRBALOON_MUSIC_DATA, 255, 7, DISC_CLK_IS_FREQ)
 	DISCRETE_DAC_R1(NODE_21, CRBALOON_MUSIC_EN, NODE_20, DEFAULT_TTL_V_LOGIC_1, &desc_crbaloon_music_dac)
-//  DISCRETE_RAMP(NODE_21, 1, RAMP, GRAD, MIN, MAX, CLAMP)
+/* DISCRETE_RAMP(NODE_21, 1, RAMP, GRAD, MIN, MAX, CLAMP) */
 	DISCRETE_MULTIPLY(NODE_22, 1, NODE_21, CRBALOON_VR3)
 	DISCRETE_CRFILTER(CRBALOON_MUSIC_SND, 1, NODE_22, RES_K(50), CAP_U(1))
 
-	/************************************************
-    * Final mix and output.
-    ************************************************/
+	/* Final mix and output. */
 	DISCRETE_ADDER2(NODE_90, 1, CRBALOON_LAUGH_SND, CRBALOON_MUSIC_SND)
 	DISCRETE_CRFILTER(NODE_91, 1, NODE_90, RES_K(100), CAP_U(1))
 

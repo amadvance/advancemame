@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Jonathan Gevaryahu
-/***************************************************************************
-
-    Atari vector hardware
-
-***************************************************************************/
+/*
+ * Atari vector hardware
+ */
 
 #include "driver.h"
 #include "atari_vg.h"
@@ -31,18 +29,19 @@ WRITE8_HANDLER( atari_vg_earom_w )
 }
 
 
-/* 0,8 and 14 get written to this location, too.
+/**
+ * 0,8 and 14 get written to this location, too.
  * Don't know what they do exactly
  */
 WRITE8_HANDLER( atari_vg_earom_ctrl_w )
 {
 	logerror("earom ctrl: %02x:%02x\n",offset, data);
 	/*
-        0x01 = clock
-        0x02 = set data latch? - writes only (not always)
-        0x04 = write mode? - writes only
-        0x08 = set addr latch?
-    */
+	 * 0x01 = clock
+	 * 0x02 = set data latch? - writes only (not always)
+	 * 0x04 = write mode? - writes only
+	 * 0x08 = set addr latch?
+	 */
 	if (data & 0x01)
 		earom_data = earom[earom_offset];
 	if ((data & 0x0c) == 0x0c)

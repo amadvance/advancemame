@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Mariusz Wojcieszek, Ernesto Corvi, Dirk Best, Stephane Humbert
-/* Cubo CD32 (additional hardware and games by CD Express, Milan, Italy) */
+/*
+ * Cubo CD32 (additional hardware and games by CD Express, Milan, Italy)
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -826,7 +828,9 @@ static DRIVER_INIT( cd32 )
 	cubocd32_input_hack = 0;
 }
 
-/* The cabinet coin gate is supplied by the undumped protection controller. */
+/**
+ * The cabinet coin gate is supplied by the undumped protection controller.
+ */
 static void cndypuzl_input_hack(void)
 {
 	if(activecpu_get_pc() < amiga_chip_ram_size)

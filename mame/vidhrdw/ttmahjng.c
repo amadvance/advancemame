@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -38,11 +34,9 @@ PALETTE_INIT( ttmahjng )
 }
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( ttmahjng )
 {
 	if ((tmpbitmap1 = auto_bitmap_alloc(Machine->drv->screen_width,Machine->drv->screen_height)) == 0)
@@ -60,9 +54,6 @@ VIDEO_START( ttmahjng )
 	return 0;
 }
 
-/***************************************************************************
-  ttmahjng_out0_w
-***************************************************************************/
 WRITE8_HANDLER( ttmahjng_out0_w )
 {
 	static int last_write = 0;
@@ -78,9 +69,6 @@ WRITE8_HANDLER( ttmahjng_out0_w )
 	last_write = data;
 }
 
-/***************************************************************************
-  ttmahjng_out1_w
-***************************************************************************/
 WRITE8_HANDLER( ttmahjng_out1_w )
 {
 	static int last_write = 0;
@@ -98,41 +86,26 @@ WRITE8_HANDLER( ttmahjng_out1_w )
 	last_write = data;
 }
 
-/***************************************************************************
-  ttmahjng_sharedram_r
-***************************************************************************/
 READ8_HANDLER( ttmahjng_sharedram_r )
 {
 	return ttmahjng_sharedram[offset];
 }
 
-/***************************************************************************
-  ttmahjng_sharedram_w
-***************************************************************************/
 WRITE8_HANDLER( ttmahjng_sharedram_w )
 {
 	ttmahjng_sharedram[offset] = data;
 }
 
-/***************************************************************************
-  ttmahjng_videoram1_r
-***************************************************************************/
 READ8_HANDLER( ttmahjng_videoram1_r )
 {
 	return ttmahjng_videoram1[offset];
 }
 
-/***************************************************************************
-  ttmahjng_videoram2_r
-***************************************************************************/
 READ8_HANDLER( ttmahjng_videoram2_r )
 {
 	return ttmahjng_videoram1[offset];
 }
 
-/***************************************************************************
-  ttmahjng_videoram1_w
-***************************************************************************/
 WRITE8_HANDLER( ttmahjng_videoram1_w )
 {
 	ttmahjng_videoram1[offset] = data;
@@ -140,9 +113,6 @@ WRITE8_HANDLER( ttmahjng_videoram1_w )
 	common_videoram_w(offset, data, 0, tmpbitmap1);
 }
 
-/***************************************************************************
-  ttmahjng_videoram2_w
-***************************************************************************/
 WRITE8_HANDLER( ttmahjng_videoram2_w )
 {
 	ttmahjng_videoram2[offset] = data;
@@ -150,9 +120,6 @@ WRITE8_HANDLER( ttmahjng_videoram2_w )
 	common_videoram_w(offset, data, 4, tmpbitmap2);
 }
 
-/***************************************************************************
-  common_videoram_w
-***************************************************************************/
 static void common_videoram_w(int offset,int data,
                               int coloroffset, mame_bitmap *bitmap)
 {
@@ -188,13 +155,11 @@ static void common_videoram_w(int offset,int data,
 	}
 }
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 VIDEO_UPDATE( ttmahjng )
 {
 	if (video_remap_1)
@@ -218,7 +183,7 @@ VIDEO_UPDATE( ttmahjng )
 	{
 		int offs;
 
-		// redraw bitmaps
+		/* redraw bitmaps */
 		for (offs = 0; offs < ttmahjng_videoram_size; offs++)
 		{
 			ttmahjng_videoram1_w(offs, ttmahjng_videoram1[offs]);
@@ -234,9 +199,6 @@ VIDEO_UPDATE( ttmahjng )
 	copybitmap(bitmap,tmpbitmap1,0,0,0,0,&Machine->visible_area,TRANSPARENCY_COLOR,0);
 }
 
-/***************************************************************************
-  mofify_pen
- ***************************************************************************/
 static void modify_pen(int pen, int colorindex)
 {
 	int r,g,b,color;

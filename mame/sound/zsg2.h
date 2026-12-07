@@ -1,7 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert, R. Belmont, hap, superctr
 
-/* ZOOM ZSG-2 wavetable interface. */
+/*
+ * ZOOM ZSG-2 wavetable interface.
+ */
 
 #ifndef ZSG2_H
 #define ZSG2_H

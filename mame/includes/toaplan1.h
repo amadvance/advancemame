@@ -1,12 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Darren Olafson, Quench
-/***************************************************************************
-                ToaPlan game hardware from 1988-1991
-                ------------------------------------
-****************************************************************************/
+/*
+ * ToaPlan game hardware from 1988-1991
+ */
 
-
-/*----------- defined in machine/toaplan1.c -----------*/
 
 INTERRUPT_GEN( toaplan1_interrupt );
 WRITE16_HANDLER( toaplan1_intenable_w );
@@ -40,8 +37,6 @@ extern int toaplan1_unk_reset_port;
 extern UINT8 *toaplan1_sharedram;
 
 
-
-/*----------- defined in vidhrdw/toaplan1.c -----------*/
 
 READ16_HANDLER ( toaplan1_frame_done_r );
 WRITE16_HANDLER( toaplan1_bcu_control_w );

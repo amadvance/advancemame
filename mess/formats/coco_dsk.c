@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-	formats/coco_dsk.c
-
-	Tandy Color Computer / Dragon disk images
-
-*********************************************************************/
+/*
+ * Tandy Color Computer / Dragon disk images
+ */
 
 #include <string.h>
 #include <assert.h>
@@ -17,41 +13,41 @@
 #include "formats/basicdsk.h"
 #include "utils.h"
 
-/* ----------------------------------------------------------------------- 
- * JVC (Jeff Vavasour CoCo) format                                         
- *                                                                         
- * Used by Jeff Vavasour's CoCo Emulators                                  
- *                                              
- *	Documentation taken from Tim Linder's web site:
- *		http://home.netcom.com/~tlindner/JVC.html 
+/**
+ * JVC (Jeff Vavasour CoCo) format
  *
- *	A. Header length                                                       
- *		The header length is determined by the file length modulo 256:     
- *			headerSize = fileLength % 256;                                 
- *		This means that the header is variable length and the minimum size 
- *		is zero bytes, and the maximum size of 255 bytes.                  
+ * Used by Jeff Vavasour's CoCo Emulators
+ *
+ *  Documentation taken from Tim Linder's web site:
+ *      http://home.netcom.com/~tlindner/JVC.html
+ *
+ *  A. Header length
+ *      The header length is determined by the file length modulo 256:
+ *          headerSize = fileLength % 256;
+ *      This means that the header is variable length and the minimum size
+ *      is zero bytes, and the maximum size of 255 bytes.
  *
  * B. Header
- *		Here is a description of the header bytes:
- *			Byte Offset     Description            Default 
- *			-----------		-----------------      -------
- *			          0     Sectors per track      18 
- *                    1     Side count              1 
- *                    2     Sector size code        1 
- *                    3     First sector ID         1 
- *                    4     Sector attribute flag   0 
+ *      Here is a description of the header bytes:
+ *          Byte Offset     Description            Default
+ *          -----------     -----------------      -------
+ *                    0     Sectors per track      18
+ *                    1     Side count              1
+ *                    2     Sector size code        1
+ *                    3     First sector ID         1
+ *                    4     Sector attribute flag   0
  *
  *  If the sector attribute flag is zero then the track count is determined
  *  by the formula:
  *
- *		(fileLength - headerSize) / (sectorsPerTrack * (128 <<
- *			sectorSizeCode)) / sideCount
+ *      (fileLength - headerSize) / (sectorsPerTrack * (128 <<
+ *          sectorSizeCode)) / sideCount
  *
  *  If the sector attribute flag is non zero then the track count is
  *  determined by the more complex formula:
  *
- *		(fileLength - headerSize) / (sectorsPerTrack * ((128 <<
- *			sectorSizeCode) + 1) ) / sideCount
+ *      (fileLength - headerSize) / (sectorsPerTrack * ((128 <<
+ *          sectorSizeCode) + 1) ) / sideCount
  *
  *  If the length of the header is to short to contain the geometry desired,
  *  then the default values are assumed. If the header length is zero the all
@@ -63,58 +59,55 @@
  *  is zero then the sector data is at the beginning file.
  *
  *  C. Sectors per track
- *		This is the number of sectors per track (ones based). A value of 18
- *		means there are 18 sectors per track
+ *      This is the number of sectors per track (ones based). A value of 18
+ *      means there are 18 sectors per track
  *
- *	D. Side Count
- *		This is the number of sides in the disk image. Values of 1 or 2 are
- *		acceptable. If there are two sides then the tracks are interleaved.
- *		The first track in the image file is track zero side 1, the second
- *		track in the image file is track zero side 2.
+ *  D. Side Count
+ *      This is the number of sides in the disk image. Values of 1 or 2 are
+ *      acceptable. If there are two sides then the tracks are interleaved.
+ *      The first track in the image file is track zero side 1, the second
+ *      track in the image file is track zero side 2.
  *
- *	E. Sector size
- *		The is the same value that is stored in the wd179x ID field to
- *		determine sector size:
+ *  E. Sector size
+ *      The is the same value that is stored in the wd179x ID field to
+ *      determine sector size:
  *
- *			0x00		 128 bytes 
- *			0x01		 256 bytes 
- *			0x02		 512 bytes 
- *			0x03		1024 bytes 
+ *          0x00         128 bytes
+ *          0x01         256 bytes
+ *          0x02         512 bytes
+ *          0x03        1024 bytes
  *
- *	Other values are undefined. Every sector in the disk image must be the
- *	same size.
+ *  Other values are undefined. Every sector in the disk image must be the
+ *  same size.
  *
- *	F. First sector ID
- *		This determines the first sector ID for each track. Each successive
- *		sector adds one to the previous ID. If the first sector ID is 1, then
- *		the second sector has an ID of 2, and the third has an ID of 3.
+ *  F. First sector ID
+ *      This determines the first sector ID for each track. Each successive
+ *      sector adds one to the previous ID. If the first sector ID is 1, then
+ *      the second sector has an ID of 2, and the third has an ID of 3.
  *
- *	G. Sector Attribute Flag
- *		If this byte is non zero, then each sector contains an additional
- *		byte prepended to the sector data. If the attribute flag is zero then
- *		there are no extra bytes in front of the sector data. 
+ *  G. Sector Attribute Flag
+ *      If this byte is non zero, then each sector contains an additional
+ *      byte prepended to the sector data. If the attribute flag is zero then
+ *      there are no extra bytes in front of the sector data.
  *
- *	H. Sector attribute byte
- *		This byte is put at the begining of every sector if the header flag
- *		is turned on. The information this byte contains is the same as the
- *		status register (of the wd179x) would contain when a 'Read Sector'
- *		command was issued. The bit fields are defined as:
+ *  H. Sector attribute byte
+ *      This byte is put at the begining of every sector if the header flag
+ *      is turned on. The information this byte contains is the same as the
+ *      status register (of the wd179x) would contain when a 'Read Sector'
+ *      command was issued. The bit fields are defined as:
  *
- *		Bit position:
- *		---------------
- *		7 6 5 4 3 2 1 0
- *		| | | | | | | |
- *		| | | | | | | +--- Not used. Set to zero.
- *		| | | | | | +----- Not used. Set to zero.
- *		| | | | | +------- Not used. Set to zero.
- *		| | | | +--------- Set on CRC error.
- *		| | | +----------- Set if sector not found.
- *		| | +------------- Record type: 1 - Deleted Data Mark, 0 - Data Mark.
- *		| +--------------- Not Used. Set to zero.
- *		+----------------- Not Used. Set to zero.
- *
- * ----------------------------------------------------------------------- */
-
+ *      Bit position:
+ *      7 6 5 4 3 2 1 0
+ *      | | | | | | | |
+ *      | | | | | | | +--- Not used. Set to zero.
+ *      | | | | | | +----- Not used. Set to zero.
+ *      | | | | | +------- Not used. Set to zero.
+ *      | | | | +--------- Set on CRC error.
+ *      | | | +----------- Set if sector not found.
+ *      | | +------------- Record type: 1 - Deleted Data Mark, 0 - Data Mark.
+ *      | +--------------- Not Used. Set to zero.
+ *      +----------------- Not Used. Set to zero.
+ */
 static int coco_jvc_decode_header(floppy_image *floppy, UINT64 size,
 	struct basicdsk_geometry *geometry)
 {
@@ -239,7 +232,7 @@ static FLOPPY_CONSTRUCT(coco_jvc_construct)
 }
 
 
-/* ----------------------------------------------------------------------- 
+/**
  * OS-9 file format
  *
  * This file format is largely a hack because there are a large amount of
@@ -271,12 +264,12 @@ static FLOPPY_CONSTRUCT(coco_jvc_construct)
  * $1A     5       date of creation Y:M:D:H:M
  * $1F     32      ASCII name of disk, last letter has $80 added to it,
  *                 the full 32 bytes do not need to be used.
- * 
+ *
  * Allocation bit map, fill with zeros and set bits from low to high as
  * sectors are used. So, for a fresh disk sectors LSN0,LSN1,LSN2, and LSN3
  * will be in use so the first byte will be $FF $C0 and all others
  * in the map are $00
- * 
+ *
  * Root directory LSN2
  * Byte    size     use
  * $00      1       attributes will be $BF
@@ -295,8 +288,7 @@ static FLOPPY_CONSTRUCT(coco_jvc_construct)
  *                  none higher in tree
  * $20      1       value $AE     which is . with $80 added
  * $3F      1       value $02     LSN for start of this directory
- * ----------------------------------------------------------------------- */
-
+ */
 static floperr_t coco_os9_readheader(floppy_image *floppy, struct basicdsk_geometry *geometry)
 {
 	UINT8 header[0x20];
@@ -461,32 +453,29 @@ static FLOPPY_CONSTRUCT(coco_os9_construct)
 
 
 
-/* ----------------------------------------------------------------------- 
+/**
  * VDK file format
  *
  * Used by Paul Burgin's PC-Dragon emulator
  *
- *	Offset	Bytes	Field			Description
- *	------  -----   ------------	-----------
- *	     0	    1   magic1			Signature byte 1 ('d')
- *	     1	    1   magic2			Signature byte 2 ('k')
- *		 2		2	header_len		Total header length (little endian)
- *		 4		1	ver_actual		Version of the VDK format (0x10)
- *		 5		1	ver_compat		Backwards compatibility version (0x10)
- *		 6		1	source_id		Identify of the file source
- *		 7		1	source_ver		Version of the file source
- *		 8		1	tracks			Number of tracks
- *		 9		1	sides			Number of sides (1-2)
- *		10		1	flags			Various flags
- *	                                    bit 0: Write protect
- *	                                    bit 1: A Lock
- *	                                    bit 2: F Lock
- *	                                    bit 3: Disk set
- *		11		1	compression		Compression flags (bits 0-2) and name length
- * ----------------------------------------------------------------------- */
-
-
-
+ *  Offset  Bytes   Field           Description
+ *  ------  -----   ------------    -----------
+ *       0      1   magic1          Signature byte 1 ('d')
+ *       1      1   magic2          Signature byte 2 ('k')
+ *       2      2   header_len      Total header length (little endian)
+ *       4      1   ver_actual      Version of the VDK format (0x10)
+ *       5      1   ver_compat      Backwards compatibility version (0x10)
+ *       6      1   source_id       Identify of the file source
+ *       7      1   source_ver      Version of the file source
+ *       8      1   tracks          Number of tracks
+ *       9      1   sides           Number of sides (1-2)
+ *      10      1   flags           Various flags
+ *                                      bit 0: Write protect
+ *                                      bit 1: A Lock
+ *                                      bit 2: F Lock
+ *                                      bit 3: Disk set
+ *      11      1   compression     Compression flags (bits 0-2) and name length
+ */
 static int coco_vdk_decode_header(floppy_image *floppy, struct basicdsk_geometry *geometry)
 {
 	UINT8 header[12];
@@ -578,7 +567,7 @@ static FLOPPY_CONSTRUCT(coco_vdk_construct)
 
 
 
-/* ----------------------------------------------------------------------- 
+/*
  * DMK file format
  *
  * David M. Keil's disk image format is aptly called an 'on disk' image
@@ -588,17 +577,17 @@ static FLOPPY_CONSTRUCT(coco_vdk_construct)
  *
  *  HEADER DESCRIPTION:
  *
- *	Offset	Bytes	Field			Description
- *	------  -----   ------------	-----------
- *		 0      1   write_prot      0xff = Writed Protected, 0x00 = R/W
+ *  Offset  Bytes   Field           Description
+ *  ------  -----   ------------    -----------
+ *       0      1   write_prot      0xff = Writed Protected, 0x00 = R/W
  *       1      1   tracks          Number of tracks
  *       2      2   track_length    Bytes per track (little endian)
  *       4      1   disk_options    Miscellaneous flags
- *	                                    bit 0-3:  Unused
- *	                                    bit   4:  1=single sided 0=dbl
- *	                                    bit   5:  Unused
- *	                                    bit   6:  Single density?
- *	                                    bit   6:  Ignore density flags?
+ *                                      bit 0-3:  Unused
+ *                                      bit   4:  1=single sided 0=dbl
+ *                                      bit   5:  Unused
+ *                                      bit   6:  Single density?
+ *                                      bit   6:  Ignore density flags?
  *       5      7   reserved        Reserved for future use
  *      12      4   real_disk_code  If this is 0x12345678 (little endian)
  *                                  then access a real disk drive
@@ -606,12 +595,12 @@ static FLOPPY_CONSTRUCT(coco_vdk_construct)
  *
  * Each track begins with a track TOC, consisting of 64 little endian 16-bit
  * integers.  Each integer has the following format:
- *		bit 0-13:	Offset from begining of track to 'FE' byte of IDAM
- *					Note these are always sorted from first to last. All empty
- *					entries are 0x00
- *		bit 14:		Undefined (reserved)
- *		bit 15:		Sector double density (0=SD 1=DD)
- * ----------------------------------------------------------------------- */
+ *      bit 0-13:   Offset from begining of track to 'FE' byte of IDAM
+ *                  Note these are always sorted from first to last. All empty
+ *                  entries are 0x00
+ *      bit 14:     Undefined (reserved)
+ *      bit 15:     Sector double density (0=SD 1=DD)
+ */
 
 struct dmk_tag
 {
@@ -919,8 +908,8 @@ static floperr_t coco_dmk_seek_sector_in_track(floppy_image *floppy, int head, i
 			{
 				/* check IDAM integrity and check for matching sector */
 				if ((sector == dmk_idam_sector(&track_data[idam_offset]))
-/*					&& (track == dmk_idam_track(&track_data[idam_offset]))	*/
-/*					&& (head == dmk_idam_side(&track_data[idam_offset]))	*/
+/* && (track == dmk_idam_track(&track_data[idam_offset])) */
+/* && (head == dmk_idam_side(&track_data[idam_offset])) */
 					)
 					break;
 			}
@@ -1167,8 +1156,6 @@ FLOPPY_IDENTIFY(coco_dmk_identify)
 }
             
 
-
-/* ----------------------------------------------------------------------- */
 
 FLOPPY_OPTIONS_START( coco )
 	FLOPPY_OPTION( coco_jvc, "dsk\0",			"CoCo JVC disk image",	coco_jvc_identify,	coco_jvc_construct,

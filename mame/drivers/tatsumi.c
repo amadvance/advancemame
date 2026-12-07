@@ -1,74 +1,69 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-    Apache 3                                            ATF-011
-    Round Up 5                                          ATC-011
-    Cycle Warriors                                      ABA-011
-
-    Incredibly complex hardware!  These are all different boards, but share
-    a similar sprite chip (TZB215 on Apache 3, TZB315 on others).  Other
-    graphics (road, sky, bg/fg layers) all differ between games.
-
-    Todo:
-        Sprite rotation
-        Finish road layer (Round Up 5)
-        Implement road layer (Apache 3, Cycle Warriors)
-        BG layer(s) (Cycle Warriors)
-        BG layer (Round Up 5) - May be driven by missing VRAM data
-        Round Up 5 always boots with a coin inserted
-        Round Up 5 doesn't survive a reset
-        Dip switches
-        Various other things..
-
-    Emulation by Bryan McPhail, mish@tendril.co.uk
-
-
-    Cycle Warriors Board Layout
-
-    ABA-011
-
-
-            6296             CW24A                   5864
-                                CW25A                   5864
-            YM2151                  50MHz
-
-                                TZ8315                 CW26A
-                                                    5864
-        TC51821  TC51832                               D780C-1
-        TC51821  TC51832
-        TC51821  TC51832                     16MHz
-        TC51821  TC51832
-
-        CW00A   CW08A
-        CW01A   CW09A
-        CW02A   CW10A
-        CW03A   CW11A            68000-12              81C78
-        CW04A   CW12A                                  81C78
-        CW05A   CW13A                CW16B  CW18B      65256
-        CW06A   CW14A                CW17A  CW19A      65256
-        CW07A   CW15A                       CW20A
-                                            CW21       65256
-                                68000-12   CW22A      65256
-                                            CW23
-
-    ABA-012
-
-                            HD6445
-
-
-                            51832
-                            51832
-                            51832
-                            51832
-
-                            CW28
-                            CW29
-                            CW30
-
-    CW27
-
-***************************************************************************/
+/*
+ * Apache 3                                            ATF-011
+ * Round Up 5                                          ATC-011
+ * Cycle Warriors                                      ABA-011
+ *
+ * Incredibly complex hardware!  These are all different boards, but share
+ * a similar sprite chip (TZB215 on Apache 3, TZB315 on others).  Other
+ * graphics (road, sky, bg/fg layers) all differ between games.
+ *
+ * Todo:
+ *     Sprite rotation
+ *     Finish road layer (Round Up 5)
+ *     Implement road layer (Apache 3, Cycle Warriors)
+ *     BG layer(s) (Cycle Warriors)
+ *     BG layer (Round Up 5) - May be driven by missing VRAM data
+ *     Round Up 5 always boots with a coin inserted
+ *     Round Up 5 doesn't survive a reset
+ *     Dip switches
+ *     Various other things..
+ *
+ * Emulation by Bryan McPhail, mish@tendril.co.uk
+ *
+ * Cycle Warriors Board Layout
+ *
+ * ABA-011
+ *
+ *         6296             CW24A                   5864
+ *                             CW25A                   5864
+ *         YM2151                  50MHz
+ *
+ *                             TZ8315                 CW26A
+ *                                                 5864
+ *     TC51821  TC51832                               D780C-1
+ *     TC51821  TC51832
+ *     TC51821  TC51832                     16MHz
+ *     TC51821  TC51832
+ *
+ *     CW00A   CW08A
+ *     CW01A   CW09A
+ *     CW02A   CW10A
+ *     CW03A   CW11A            68000-12              81C78
+ *     CW04A   CW12A                                  81C78
+ *     CW05A   CW13A                CW16B  CW18B      65256
+ *     CW06A   CW14A                CW17A  CW19A      65256
+ *     CW07A   CW15A                       CW20A
+ *                                         CW21       65256
+ *                             68000-12   CW22A      65256
+ *                                         CW23
+ *
+ * ABA-012
+ *
+ *                         HD6445
+ *
+ *                         51832
+ *                         51832
+ *                         51832
+ *                         51832
+ *
+ *                         CW28
+ *                         CW29
+ *                         CW30
+ *
+ * CW27
+ */
 
 #include "driver.h"
 #include "tatsumi.h"
@@ -85,8 +80,6 @@ UINT16 bigfight_a20000[8], bigfight_a40000[2], bigfight_a60000[2];
 extern UINT16 bigfight_bank;
 UINT8 *apache3_bg_ram;
 
-/***************************************************************************/
-
 static READ16_HANDLER(cyclwarr_cpu_b_r) { return cyclwarr_cpub_ram[offset+0x800]; }
 static WRITE16_HANDLER(cyclwarr_cpu_b_w){ COMBINE_DATA(&cyclwarr_cpub_ram[offset+0x800]); }
 static READ16_HANDLER(cyclwarr_cpu_bb_r){ return cyclwarr_cpub_ram[offset]; }
@@ -100,15 +93,13 @@ static WRITE16_HANDLER(bigfight_a20000_w) { COMBINE_DATA(&bigfight_a20000[offset
 static WRITE16_HANDLER(bigfight_a40000_w) { COMBINE_DATA(&bigfight_a40000[offset]); }
 static WRITE16_HANDLER(bigfight_a60000_w) { COMBINE_DATA(&bigfight_a60000[offset]); }
 
-/***************************************************************************/
-
 static ADDRESS_MAP_START( readmem_apache3, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x00000, 0x07fff) AM_READ(MRA8_RAM)
 	AM_RANGE(0x08000, 0x08fff) AM_READ(MRA8_RAM)
 	AM_RANGE(0x0c000, 0x0dfff) AM_READ(MRA8_RAM)
-//  AM_RANGE(0x0e800, 0x0e803) AM_READ(MRA_NOP) // CRT
-	AM_RANGE(0x0f000, 0x0f000) AM_READ(input_port_3_r) // Dip 1
-	AM_RANGE(0x0f001, 0x0f001) AM_READ(input_port_4_r) // Dip 2
+/* AM_RANGE(0x0e800, 0x0e803) AM_READ(MRA_NOP) // CRT */
+	AM_RANGE(0x0f000, 0x0f000) AM_READ(input_port_3_r) /* Dip 1 */
+	AM_RANGE(0x0f001, 0x0f001) AM_READ(input_port_4_r) /* Dip 2 */
 	AM_RANGE(0x0f800, 0x0f801) AM_READ(apache3_bank_r)
 	AM_RANGE(0x10000, 0x1ffff) AM_READ(apache3_v30_v20_r)
 	AM_RANGE(0x20000, 0x2ffff) AM_READ(tatsumi_v30_68000_r)
@@ -119,8 +110,8 @@ static ADDRESS_MAP_START( writemem_apache3, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x00000, 0x07fff) AM_WRITE(MWA8_RAM)
 	AM_RANGE(0x08000, 0x08fff) AM_WRITE(apache3_palette_w) AM_BASE(&paletteram)
 	AM_RANGE(0x0c000, 0x0dfff) AM_WRITE(roundup5_text_w) AM_BASE(&videoram)
-	AM_RANGE(0x0e800, 0x0e803) AM_WRITE(MWA8_NOP) // CRT
-	AM_RANGE(0x0f000, 0x0f001) AM_WRITE(MWA8_NOP) // todo
+	AM_RANGE(0x0e800, 0x0e803) AM_WRITE(MWA8_NOP) /* CRT */
+	AM_RANGE(0x0f000, 0x0f001) AM_WRITE(MWA8_NOP) /* todo */
 	AM_RANGE(0x0f800, 0x0f801) AM_WRITE(apache3_bank_w)
 	AM_RANGE(0x10000, 0x1ffff) AM_WRITE(apache3_v30_v20_w)
 	AM_RANGE(0x20000, 0x23fff) AM_WRITE(tatsumi_v30_68000_w)
@@ -141,7 +132,7 @@ static ADDRESS_MAP_START( sub_writemem_apache3, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x90000, 0x93fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16)
 	AM_RANGE(0x9a000, 0x9a1ff) AM_WRITE(tatsumi_sprite_control_w) AM_BASE(&tatsumi_sprite_control_ram)
 	AM_RANGE(0xa0000, 0xa0001) AM_WRITE(apache3_a0000_w)
-	AM_RANGE(0xb0000, 0xb0001) AM_WRITE(apache3_irq_ack_w) //todo - z80 reset?
+	AM_RANGE(0xb0000, 0xb0001) AM_WRITE(apache3_irq_ack_w) /* todo - z80 reset? */
 	AM_RANGE(0xc0000, 0xc0001) AM_WRITE(MWA16_RAM) AM_BASE(&tatsumi_c_ram)
 	AM_RANGE(0xd0000, 0xdffff) AM_WRITE(MWA16_RAM) AM_BASE(&apache3_g_ram)
 	AM_RANGE(0xe0000, 0xe7fff) AM_WRITE(apache3_z80_w)
@@ -149,21 +140,21 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( readmem_iop_apache3, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x00000, 0x01fff) AM_READ(MRA8_RAM)
-	AM_RANGE(0x04000, 0x04003) AM_READ(MRA8_NOP) // piu select .. ?
-	AM_RANGE(0x06000, 0x06000) AM_READ(input_port_0_r) // esw
-	AM_RANGE(0x08001, 0x08001) AM_READ(tatsumi_hack_ym2151_r) //YM2151_status_port_0_r)
-	AM_RANGE(0x0a000, 0x0a000) AM_READ(tatsumi_hack_oki_r) //OKIM6295_status_0_r)
-	AM_RANGE(0x0e000, 0x0e000) AM_READ(apache3_adc_r) // adc
+	AM_RANGE(0x04000, 0x04003) AM_READ(MRA8_NOP) /* piu select .. ? */
+	AM_RANGE(0x06000, 0x06000) AM_READ(input_port_0_r) /* esw */
+	AM_RANGE(0x08001, 0x08001) AM_READ(tatsumi_hack_ym2151_r) /* YM2151_status_port_0_r) */
+	AM_RANGE(0x0a000, 0x0a000) AM_READ(tatsumi_hack_oki_r) /* OKIM6295_status_0_r) */
+	AM_RANGE(0x0e000, 0x0e000) AM_READ(apache3_adc_r) /* adc */
 	AM_RANGE(0xf0000, 0xfffff) AM_READ(MRA8_ROM)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writemem_iop_apache3, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x00000, 0x01fff) AM_WRITE(MWA8_RAM)
-	AM_RANGE(0x04000, 0x04003) AM_WRITE(MWA8_NOP) // piu select .. ?
+	AM_RANGE(0x04000, 0x04003) AM_WRITE(MWA8_NOP) /* piu select .. ? */
 	AM_RANGE(0x08000, 0x08000) AM_WRITE(YM2151_register_port_0_w)
 	AM_RANGE(0x08001, 0x08001) AM_WRITE(YM2151_data_port_0_w)
 	AM_RANGE(0x0a000, 0x0a000) AM_WRITE(OKIM6295_data_0_w)
-	AM_RANGE(0x0e000, 0x0e007) AM_WRITE(apache3_adc_w) //adc select
+	AM_RANGE(0x0e000, 0x0e007) AM_WRITE(apache3_adc_w) /* adc select */
 	AM_RANGE(0xf0000, 0xfffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
 
@@ -176,8 +167,6 @@ static ADDRESS_MAP_START( z80_writemem_apache3, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x00000, 0x1fff) AM_WRITE(MWA8_RAM) AM_BASE(&apache3_z80_ram)
 	AM_RANGE(0x08000, 0x83ff) AM_WRITE(MWA8_RAM) AM_BASE(&apache3_bg_ram)
 ADDRESS_MAP_END
-
-/*****************************************************************/
 
 static ADDRESS_MAP_START( readmem_roundup5, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x00000, 0x07fff) AM_READ(MRA8_RAM)
@@ -196,8 +185,8 @@ static ADDRESS_MAP_START( writemem_roundup5, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x08000, 0x0bfff) AM_WRITE(roundup5_text_w) AM_BASE(&videoram)
 	AM_RANGE(0x0c000, 0x0c003) AM_WRITE(roundup5_crt_w)
 	AM_RANGE(0x0d400, 0x0d40f) AM_WRITE(MWA8_RAM) AM_BASE(&roundup5_unknown0)
-	AM_RANGE(0x0d800, 0x0d801) AM_WRITE(MWA8_RAM) AM_BASE(&roundup5_unknown1) // VRAM2 X scroll (todo)
-	AM_RANGE(0x0dc00, 0x0dc01) AM_WRITE(MWA8_RAM) AM_BASE(&roundup5_unknown2) // VRAM2 Y scroll (todo)
+	AM_RANGE(0x0d800, 0x0d801) AM_WRITE(MWA8_RAM) AM_BASE(&roundup5_unknown1) /* VRAM2 X scroll (todo) */
+	AM_RANGE(0x0dc00, 0x0dc01) AM_WRITE(MWA8_RAM) AM_BASE(&roundup5_unknown2) /* VRAM2 Y scroll (todo) */
 	AM_RANGE(0x0e000, 0x0e001) AM_WRITE(roundup5_control_w)
 	AM_RANGE(0x0f000, 0x0ffff) AM_WRITE(roundup5_palette_w) AM_BASE(&paletteram)
 	AM_RANGE(0x10000, 0x1ffff) AM_WRITE(roundup_v30_z80_w)
@@ -220,18 +209,18 @@ static ADDRESS_MAP_START( writemem_roundup5_sub, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x80000, 0x83fff) AM_WRITE(MWA16_RAM) AM_BASE(&tatsumi_68k_ram)
 	AM_RANGE(0x90000, 0x93fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16)
 	AM_RANGE(0x9a000, 0x9a1ff) AM_WRITE(tatsumi_sprite_control_w) AM_BASE(&tatsumi_sprite_control_ram)
-	AM_RANGE(0xa0000, 0xa0fff) AM_WRITE(MWA16_RAM) AM_BASE(&roundup_r_ram) // Road control data
-	AM_RANGE(0xb0000, 0xb0fff) AM_WRITE(MWA16_RAM) AM_BASE(&roundup_p_ram) // Road pixel data
-	AM_RANGE(0xc0000, 0xc0fff) AM_WRITE(MWA16_RAM) AM_BASE(&roundup_l_ram) // Road colour data
+	AM_RANGE(0xa0000, 0xa0fff) AM_WRITE(MWA16_RAM) AM_BASE(&roundup_r_ram) /* Road control data */
+	AM_RANGE(0xb0000, 0xb0fff) AM_WRITE(MWA16_RAM) AM_BASE(&roundup_p_ram) /* Road pixel data */
+	AM_RANGE(0xc0000, 0xc0fff) AM_WRITE(MWA16_RAM) AM_BASE(&roundup_l_ram) /* Road colour data */
 	AM_RANGE(0xd0002, 0xd0003) AM_WRITE(roundup5_d0000_w) AM_BASE(&roundup5_d0000_ram)
 	AM_RANGE(0xe0000, 0xe0001) AM_WRITE(roundup5_e0000_w) AM_BASE(&roundup5_e0000_ram)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( readmem_roundup5_sound, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xdfff) AM_READ(MRA8_ROM)
-	AM_RANGE(0xe000, 0xffef) AM_READ(MRA8_RAM) // maybe less than this...
-	AM_RANGE(0xfff1, 0xfff1) AM_READ(tatsumi_hack_ym2151_r) //YM2151_status_port_0_r)
-	AM_RANGE(0xfff4, 0xfff4) AM_READ(OKIM6295_status_0_r) //OKIM6295_status_0_r)
+	AM_RANGE(0xe000, 0xffef) AM_READ(MRA8_RAM) /* maybe less than this... */
+	AM_RANGE(0xfff1, 0xfff1) AM_READ(tatsumi_hack_ym2151_r) /* YM2151_status_port_0_r) */
+	AM_RANGE(0xfff4, 0xfff4) AM_READ(OKIM6295_status_0_r) /* OKIM6295_status_0_r) */
 	AM_RANGE(0xfff8, 0xfff8) AM_READ(input_port_0_r)
 	AM_RANGE(0xfff9, 0xfff9) AM_READ(input_port_1_r)
 	AM_RANGE(0xfffc, 0xfffc) AM_READ(input_port_2_r)
@@ -244,11 +233,9 @@ static ADDRESS_MAP_START( writemem_roundup5_sound, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xfff1, 0xfff1) AM_WRITE(YM2151_data_port_0_w)
 	AM_RANGE(0xfff4, 0xfff4) AM_WRITE(OKIM6295_data_0_w)
 
-	AM_RANGE(0xfff9, 0xfff9) AM_WRITE(MWA8_NOP) //irq ack?
-	AM_RANGE(0xfffa, 0xfffa) AM_WRITE(MWA8_NOP) //irq ack?
+	AM_RANGE(0xfff9, 0xfff9) AM_WRITE(MWA8_NOP) /* irq ack? */
+	AM_RANGE(0xfffa, 0xfffa) AM_WRITE(MWA8_NOP) /* irq ack? */
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 static WRITE16_HANDLER(cyclwarr_sound_w)
 {
@@ -310,8 +297,6 @@ static ADDRESS_MAP_START( cyclwarr_z80_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xfffe, 0xfffe) AM_WRITE(MWA8_NOP)
 ADDRESS_MAP_END
 
-/******************************************************************************/
-
 static ADDRESS_MAP_START( bigfight_68000a_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x00ffff) AM_RAM AM_BASE(&cyclwarr_cpua_ram)
 
@@ -354,8 +339,6 @@ static ADDRESS_MAP_START( bigfight_68000b_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x100000, 0x17ffff) AM_ROMBANK(2) /* CPU A ROM */
 	AM_RANGE(0x200000, 0x27ffff) AM_ROMBANK(1) /* CPU B ROM */
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 INPUT_PORTS_START( apache3 )
 	PORT_START
@@ -720,8 +703,6 @@ INPUT_PORTS_START( roundup5 )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
 
-/******************************************************************************/
-
 static const gfx_layout roundup5_charlayout =
 {
 	8,8,	/* 16*16 sprites */
@@ -776,8 +757,6 @@ static const gfx_decode bigfight_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/******************************************************************************/
-
 static void sound_irq(int state)
 {
 	cpunum_set_input_line(2, INPUT_LINE_IRQ0, state);
@@ -803,10 +782,10 @@ static MACHINE_DRIVER_START( apache3 )
 	MDRV_CPU_ADD(M68000,20000000 / 2) /* 68000 CPU, 20MHz / 2 */
 	MDRV_CPU_PROGRAM_MAP(sub_readmem_apache3,sub_writemem_apache3)
 
-	MDRV_CPU_ADD(V20, 8000000) //???
+	MDRV_CPU_ADD(V20, 8000000) /* ??? */
 	MDRV_CPU_PROGRAM_MAP(readmem_iop_apache3,writemem_iop_apache3)
 
-	MDRV_CPU_ADD(Z80, 8000000) //???
+	MDRV_CPU_ADD(Z80, 8000000) /* ??? */
 	MDRV_CPU_PROGRAM_MAP(z80_readmem_apache3,z80_writemem_apache3)
 
 	MDRV_FRAMES_PER_SECOND(60)
@@ -847,7 +826,7 @@ static MACHINE_DRIVER_START( roundup5 )
 	MDRV_CPU_ADD(M68000,20000000 / 2) /* 68000 CPU, 20MHz / 2 */
 	MDRV_CPU_PROGRAM_MAP(readmem_roundup5_sub,writemem_roundup5_sub)
 
-	MDRV_CPU_ADD(Z80, 4000000) //???
+	MDRV_CPU_ADD(Z80, 4000000) /* ??? */
 	MDRV_CPU_PROGRAM_MAP(readmem_roundup5_sound,writemem_roundup5_sound)
 
 	MDRV_FRAMES_PER_SECOND(60)
@@ -943,7 +922,7 @@ static MACHINE_DRIVER_START( cyclwarr )
 	MDRV_SCREEN_SIZE(40*8, 32*8)
 	MDRV_VISIBLE_AREA(0*8, 40*8-1, 0*8, 30*8-1)
 	MDRV_GFXDECODE(bigfight_gfxdecodeinfo)
-	MDRV_PALETTE_LENGTH(8192 + 8192) //todo
+	MDRV_PALETTE_LENGTH(8192 + 8192) /* todo */
 
 	MDRV_VIDEO_START(cyclwarr)
 	MDRV_VIDEO_UPDATE(cyclwarr)
@@ -961,8 +940,6 @@ static MACHINE_DRIVER_START( cyclwarr )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "left", 0.75)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 0.75)
 MACHINE_DRIVER_END
-
-/***************************************************************************/
 
 ROM_START( apache3 )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 ) /* v30 main cpu */
@@ -1149,8 +1126,6 @@ ROM_START( cyclwarr )
 	ROM_LOAD( "cw25a",   0x020000, 0x20000, CRC(372c6bc8) SHA1(d4875bf3bffecf338bebba3b8d6a791585556a06) )
 ROM_END
 
-/***************************************************************************/
-
 static DRIVER_INIT( apache3 )
 {
 	UINT8 *dst = memory_region(REGION_GFX1);
@@ -1158,7 +1133,7 @@ static DRIVER_INIT( apache3 )
 	UINT8 *src2 = memory_region(REGION_GFX3);
 	int i;
 
-	cpunum_set_input_line(3, INPUT_LINE_HALT, ASSERT_LINE); // ?
+	cpunum_set_input_line(3, INPUT_LINE_HALT, ASSERT_LINE); /* ? */
 
 	for (i=0; i<0x100000; i+=32) {
 		memcpy(dst,src1,32);
@@ -1169,7 +1144,7 @@ static DRIVER_INIT( apache3 )
 		src2+=32;
 	}
 
-	// Copy sprite & palette data out of GFX rom area
+	/* Copy sprite & palette data out of GFX rom area */
 	tatsumi_rom_sprite_lookup1=auto_malloc(0x4000);
 	tatsumi_rom_sprite_lookup2=auto_malloc(0x4000);
 	tatsumi_rom_clut0=auto_malloc(0x1000);
@@ -1198,7 +1173,7 @@ static DRIVER_INIT( roundup5 )
 		src2+=32;
 	}
 
-	// Copy sprite & palette data out of GFX rom area
+	/* Copy sprite & palette data out of GFX rom area */
 	tatsumi_rom_sprite_lookup1=auto_malloc(0x4000);
 	tatsumi_rom_sprite_lookup2=auto_malloc(0x4000);
 	tatsumi_rom_clut0=auto_malloc(0x800);
@@ -1234,7 +1209,7 @@ static DRIVER_INIT( cyclwarr )
 	memcpy(cyclwarr_cpub_ram,dst+0x100000,8);
 	memory_set_bankptr(2, memory_region(REGION_CPU2) + 0x100000);
 
-	// Copy sprite & palette data out of GFX rom area
+	/* Copy sprite & palette data out of GFX rom area */
     tatsumi_rom_sprite_lookup1 = memory_region(REGION_GFX2);
 	tatsumi_rom_sprite_lookup2 = memory_region(REGION_GFX3);
 	tatsumi_rom_clut0 = memory_region(REGION_GFX2)+0x100000 - 0x1000;
@@ -1244,7 +1219,9 @@ static DRIVER_INIT( cyclwarr )
 }
 
 
-/* hack using same hookup as Cycle Warriors GFX 123 are double the size */
+/**
+ * Hack using same hookup as Cycle Warriors GFX 123 are double the size
+ */
 static DRIVER_INIT( bigfight )
 {
 	UINT8 *dst = memory_region(REGION_GFX1);
@@ -1268,7 +1245,7 @@ static DRIVER_INIT( bigfight )
 	memcpy(cyclwarr_cpub_ram,dst+0x100000,8);
 	memory_set_bankptr(2, memory_region(REGION_CPU2) + 0x100000);
 
-	// Copy sprite & palette data out of GFX rom area
+	/* Copy sprite & palette data out of GFX rom area */
     tatsumi_rom_sprite_lookup1 = memory_region(REGION_GFX2);
 	tatsumi_rom_sprite_lookup2 = memory_region(REGION_GFX3);
 	tatsumi_rom_clut0 = memory_region(REGION_GFX2)+0x200000 - 0x1000;
@@ -1277,13 +1254,11 @@ static DRIVER_INIT( bigfight )
 	tatsumi_reset();
 }
 
-/***************************************************************************/
-
 /* http://www.tatsu-mi.co.jp/game/HTML/history.html */
 
 /* 1986 Lock On */
 /* 1987 Gray Out */
-GAME( 1988, apache3,  0, apache3,   apache3,  apache3,  ROT0, "Tatsumi", "Apache 3", GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING ) // not passing the test screen
+GAME( 1988, apache3,  0, apache3,   apache3,  apache3,  ROT0, "Tatsumi", "Apache 3", GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING ) /* not passing the test screen */
 GAME( 1989, roundup5, 0, roundup5,  roundup5, roundup5, ROT0, "Tatsumi", "Round Up 5 - Super Delta Force", GAME_IMPERFECT_GRAPHICS )
 GAME( 1991, cyclwarr, 0, cyclwarr,  cyclwarr, cyclwarr, ROT0, "Tatsumi", "Cycle Warriors", GAME_IMPERFECT_GRAPHICS )
 GAME( 1992, bigfight, 0, bigfight,  bigfight, bigfight, ROT0, "Tatsumi", "Big Fight - Big Trouble In The Atlantic Ocean", GAME_IMPERFECT_GRAPHICS )

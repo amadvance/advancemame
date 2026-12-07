@@ -1,397 +1,394 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*****************************************************************************
-
-    cheat.c
-    by Ian Patterson [ianpatt at pacbell dot net]
-
-    The cheat engine for MAME. Allows you to search for locations in memory
-    where gameplay-related values are stored, and change them. In other words,
-    it lets you cheat.
-
-    TODO:
-        - conflict checking
-        - look in to adding auto-fire
-        - bounds checks for relative address cheats
-
-    Known Issues:
-        - signed fields displayed in hex don't accept negative values from
-            direct keyboard input
-
-*****************************************************************************/
-
-/****** Cheat File Specification **********************************************
-
-Type Field:
-
-MSB                             LSB
-33222222 22221111 11111100 00000000
-10987654 32109876 54321098 76543210
-
-                                    [ type ]
--------- -------- -------- -------x     one-shot cheat
--------- -------- -------- -----xx-     type
-                                            00 =    normal/delay
-                                            01 =    wait for modification
-                                            10 =    ignore if decrementing
-                                            11 =    watch
--------- -------- -------- ---xx---     operation (combined with operation
-                                        extend bit)
-                                            [extend = 0]
-                                                00 =    write with mask
-                                                01 =    add/subtract
-                                                10 =    force range
-                                                11 =    set/clear bits (for
-                                                        relative address mode)
-                                            [extend = 1]
-                                                00 =    unused
-                                                01 =    unused
-                                                10 =    unused
-                                                11 =    nothing
--------- -------- -------- xxx-----     parameter
-                                            type == 00  delay in seconds
-                                                        between operations
-                                            type == 01  delay after
-                                                        modification before
-                                                        operation in seconds
-                                            type == 10  decrement ignore value
-                                            type == 11  watch options
-                                                            display format
-                                                -00 =   hex
-                                                -01 =   decimal
-                                                -10 =   binary
-                                                -11 =   ascii
-                                                            show label
-                                                0-- =   no
-                                                1-- =   yes, copy from comment
-                                    [ user-selected value ]
--------- -------- -------x --------     enable
--------- -------- ------x- --------     displayed value
-                                            0 = value
-                                            1 = value + 1
--------- -------- -----x-- --------     minimum value
-                                            0 = 0
-                                            1 = 1
--------- -------- ----x--- --------     BCD
-                                    [ prefill ]
--------- -------- --xx---- --------     value/enable
-                                            00 =    disable
-                                            01 =    prefill with 0xFF
-                                            10 =    prefill with 0x00
-                                            11 =    prefill with 0x01
-                                    [ link / options ]
--------- -------- -x------ --------     don't add to list (used for commands)
--------- -------- x------- --------     add as extend for previous cheat
--------- -------x -------- --------     enable
--------- ------x- -------- --------     copy previous value
--------- -----x-- -------- --------     operation parameter
-                                            operation == 001    add/subtract
-                                                0 = add
-                                                1 = subtract
-                                            operation == 011    set/clear
-                                                0 = set
-                                                1 = clear
--------- ----x--- -------- --------     operation extend bit
--------- --xx---- -------- --------     bytes used
-                                            00 =    1
-                                            01 =    2
-                                            10 =    3
-                                            11 =    4
--------- -x------ -------- --------     endianness
-                                            locations associated with a
-                                            processor
-                                                0 =     same endianness as
-                                                        target processor
-                                                1 =     different endianness
-                                            generic locations
-                                                0 =     big endian
-                                                1 =     little endian
--------- x------- -------- --------     restore previous value on disable
-                                    [ location / effective address ]
----xxxxx -------- -------- --------     parameter
-                                            type == 000 CPU index
-                                            type == 001 region offset
-                                                        (REGION_xxx)
-                                            type == 010 CPU index
-                                            type == 011 custom cheat type
-                                                00000       comment
-                                                00001       EEPROM
-                                                00010       select
-                                                00011       assign activation key
-                                                00100       enable
-                                                00101       overclock
-                                                00110       refresh rate
-                                                ...         others?
-                                            type == 100 address size, CPU
-                                                ---00       8 bit
-                                                ---01       16 bit
-                                                ---10       24 bit
-                                                ---11       32 bit
-                                                xxx--       cpu
-xxx----- -------- -------- --------     type
-                                            000 =   standard memory write
-                                            001 =   memory region
-                                            010 =   write handler mapped memory
-                                            011 =   custom
-                                            100 =   relative address (CPU)
-                                            101 =   cheatscript
-                                            110 =   unused
-                                            111 =   unused
-
-Conversion Table:
-
-MSB                             LSB
-33222222 22221111 11111100 0000 0000
-10987654 32109876 54321098 7654 3210
-000xxxxx 00000000 00000000 0000 0000    000
-000xxxxx 00000000 00000000 0000 0001    001
-000xxxxx 00000000 00000000 0010 0000    002
-000xxxxx 00000000 00000000 0100 0000    003
-000xxxxx 00000000 00000000 1010 0000    004
-000xxxxx 00000000 00000000 0010 0010    005
-000xxxxx 00000000 00000000 0100 0010    006
-000xxxxx 00000000 00000000 1010 0010    007
-000xxxxx 00000000 00000000 0010 0100    008
-000xxxxx 00000000 00000000 0100 0100    009
-000xxxxx 00000000 00000000 0110 0100    010
-000xxxxx 00000000 00000000 1000 0100    011
-000xxxxx 00000000 00000000 0010 0011    015
-000xxxxx 00000000 00000000 0100 0011    016
-000xxxxx 00000000 00000000 1010 0011    017
-000xxxxx 00000000 00000000 0000 0000    020 (mask used)
-000xxxxx 00000000 00000000 0000 0001    021 (mask used)
-000xxxxx 00000000 00000000 0010 0000    022 (mask used)
-000xxxxx 00000000 00000000 0100 0000    023 (mask used)
-000xxxxx 00000000 00000000 1010 0000    024 (mask used)
-000xxxxx 00000000 00000000 0000 0000    040 (mask used)
-000xxxxx 00000000 00000000 0000 0001    041 (mask used)
-000xxxxx 00000000 00000000 0010 0000    042 (mask used)
-000xxxxx 00000000 00000000 0100 0000    043 (mask used)
-000xxxxx 00000000 00000000 1010 0000    044 (mask used)
-000xxxxx 00000000 00000001 0000 0011    060
-000xxxxx 00000000 00000011 0000 0011    061
-000xxxxx 00000000 00000101 0000 0011    062
-000xxxxx 00000000 00001001 0000 0011    063
-000xxxxx 00000000 00001011 0000 0011    064
-000xxxxx 00000000 00001101 0000 0011    065
-000xxxxx 00000000 00000001 0000 0001    070
-000xxxxx 00000000 00000011 0000 0001    071
-000xxxxx 00000000 00000101 0000 0001    072
-000xxxxx 00000000 00001001 0000 0001    073
-000xxxxx 00000000 00001011 0000 0001    074
-000xxxxx 00000000 00001101 0000 0001    075
-000xxxxx 00000000 00000000 0000 0011    080
-000xxxxx 00000000 00000010 0000 0011    081
-000xxxxx 00000000 00000100 0000 0011    082
-000xxxxx 00000000 00001000 0000 0011    083
-000xxxxx 00000000 00001010 0000 0011    084
-000xxxxx 00000000 00001100 0000 0011    085
-000xxxxx 00000000 00000000 0000 0001    090
-000xxxxx 00000000 00000010 0000 0001    091
-000xxxxx 00000000 00000100 0000 0001    092
-000xxxxx 00000000 00001000 0000 0001    093
-000xxxxx 00000000 00001010 0000 0001    094
-000xxxxx 00000000 00001100 0000 0001    095
-001xxxxx 10000000 00000000 0000 0000    100
-001xxxxx 00000000 00000000 0000 0001    101
-001xxxxx 10000000 00000000 0000 0000    102
-001xxxxx 00000000 00000000 0000 0001    103
-010xxxxx 10000000 00000000 0000 0000    110
-010xxxxx 00000000 00000000 0000 0001    111
-010xxxxx 10000000 00000000 0000 0000    112
-010xxxxx 00000000 00000000 0000 0001    113
-01100011 00000000 00000000 0000 0001    120
-01100011 00000000 00000000 0000 0001    121 (mask used)
-01100011 00000000 00000000 0000 0001    122 (mask used)
-00000000 00000001 00000000 0000 0000    5xx
-000xxxxx 00000000 00000000 0000 0110    998
-01100000 00000000 00000000 0000 0000    999
-
-Cheat Format:
-
-:[ drivername ]:[ type ]:[ address ]:[ data ]:[ extended data ]:[ name ]:[ description ]
-
-(for MESS)
-
-:[ drivername ]:[ CRC ]:[ type ]:[ address ]:[ data ]:[ extended data ]:[ name ]:[ description ]
-
-drivername      string  maximum 8 chars
-type            hex     32 bits
-CRC             hex     32 bits
-address         hex     32 bits
-data            hex     32 bits
-extended data   hex     32 bits
-name            string  maximum 255 chars
-description     string  maximum 255 chars
-
-Extended Data Field:
-
-[ force range ]
-
-0xAABB
-
-AA = minimum value accepted
-BB = maximum value accepted
-
-[ add/subtract ]
-
-The field will store either the minimum or maximum boundary for modification,
-depending on the operation parameter.
-
-[ write with mask ]
-
-The field will store a mask containing which bits are modified by the
-operation. For normal operation, set the mask to 0xFFFFFFFF.
-Example code: data = (data & ~mask) | (input & mask);
-
-Copy Previous Value:
-
-If this field is true, the value for this cheat is determined by taking the
-value read from the previous cheat and adding the value stored in the data
-field.
-
-Relative Address:
-
-The extend data field will store the the signed offset to be applied to the
-address read. Because of this, any operation using the extend data field may
-have interesting results. Use the special set/clear bits operations instead of
-a masked write.
-
-Select Cheat Type: (01100010 -------0 -------- --------) 0x62000000
-
-May be used only as the first cheat of a linked cheat. In the "Enable/Disable
-Cheat" menu, instead of simple listing On/Off or Set as the menu option, the
-engine will list the name fields of each of the subcheats. If the current
-selected subcheat is a one-shot cheat, pressing Enter will activate the
-currently subcheat. If the subcheat is an on/off cheat, the currently selected
-subcheat (and only that subcheat) will be activated.
-
-Assign Activation Key: (01100011 -------- -1------ --------) 0x63004000
-
-Assigns an activation key to a cheat. Put the index of the cheat you want to
-modify in the address field, then put the key index in the data field.
-
-Example: to set the second cheat in the cheat list to activate when "Q" is
-pressed, add this cheat to the file.
-
-:gamename:63004000:00000001:00000010:00000000:
-
-Key Index List:
-
-    A       00  Q       10  6       20  F3      30  [       40  PGDN    50  RCTRL   60
-    B       01  R       11  7       21  F4      31  ]       41  LEFT    51  LALT    61
-    C       02  S       12  8       22  F5      32  ENTER   42  RIGHT   52  RALT    62
-    D       03  T       13  9       23  F6      33  :       43  UP      53  SCRLOCK 63
-    E       04  U       14  [0]     24  F7      34  '       44  DOWN    54  NUMLOCK 64
-    F       05  V       15  [1]     25  F8      35  \       45  [/]     55  CAPSLCK 65
-    G       06  W       16  [2]     26  F9      36  \       46  [*]     56  LWIN    66
-    H       07  X       17  [3]     27  F10     37  ,       47  [-]     57  RWIN    67
-    I       08  Y       18  [4]     28  F11     38  .       48  [+]     58  MENU    68
-    J       09  Z       19  [5]     29  F12     39  /       49  [DEL]   59
-    K       0A  0       1A  [6]     2A  ESC     3A  SPACE   4A  [ENTER] 5A
-    L       0B  1       1B  [7]     2B  ~       3B  INS     4B  PRTSCR  5B
-    M       0C  2       1C  [8]     2C  -       3C  DEL     4C  PAUSE   5C
-    N       0D  3       1D  [9]     2D  =       3D  HOME    4D  LSHIFT  5D
-    O       0E  4       1E  F1      2E  BACKSP  3E  END     4E  RSHIFT  5E
-    P       0F  5       1F  F2      2F  TAB     3F  PGUP    4F  LCTRL   5F
-
-There are similar codes for joystick buttons; look at the table in input.h for those.
-
-Pre-Enable: (01100100 -------- -1------ --------) 0x64004000
-
-Enables a cheat on startup. Put the index of the cheat you want to enable in
-the address field.
-
-Example: to activate the eleventh cheat in the cheat list, add this cheat to
-the file:
-
-:gamename:64004000:0000000A:00000000:00000000:
-
-Overclock: (01100101 -------- -1------ --------) 0x65004000
-
-Overclocks a CPU. Put the CPU index you want in the address field, and the
-overclocking amount in the data field. Use 16.16 fixed point notation for
-the overclocking amount.
-
-Example 1: overclocking CPU #0 by 200%
-
-:gamename:65004000:00000000:00020000:00000000:
-
-Example 2: overclocking CPU #3 by 125%
-
-:gamename:65004000:00000003:00014000:00000000:
-
-To convert a percent to 16.16 fixed point notation, take the percentage as a
-decimal value (eg. 65% = .65) and multiply it by 65536. Then, convert the value
-to hex.
-
-Refresh rate: (01100110 -------- -1------ --------) 0x66004000
-
-Sets the refresh rate. Put the new refresh rate in the data field. Use 16.16 fixed
-point notation for the refresh rate.
-
-Example 1: set the refresh rate to 56.3333333
-
-:gamename:66004000:00000000:00385555:00000000:
-
-To convert a refresh rate to 16.16 fixed point notation, take the refresh rate as a
-decimal value (eg. 60.606060) and multiply it by 65536. Then, convert the value
-to hex.
-
-Cheat Engine Commands:
-
-These special cheat lines are used to set global preferences for the cheat engine. They follow
-this format:
-
-:_command:[ data ]
-
-The lower byte of the data field stores the command, and the remaining bytes store data
-for the command. Here is a list of the commands:
-
-0x00    disable help boxes (once I add them)
-0x01    use old-style cheat search box (now redundant)
-0x02    use new-style cheat search box
-0x03    don't print labels in new-style search menu
-0x04    auto-save cheats on exit
-
-So, if you wanted to use the old-style cheat box, you would add this line to your cheat.dat:
-
-:_command:00000001
-
-Watches:
-
-You can specify options for watches using the data field. Specify fields like this:
-
-MSB                             LSB
-33222222 22221111 11111100 00000000
-10987654 32109876 54321098 76543210
--------- -------- -------- xxxxxxxx     number of elements - 1
--------- -------- xxxxxxxx --------     bytes to skip after each element
--------- xxxxxxxx -------- --------     elements per line
-                                            0 = all on one line
-xxxxxxxx -------- -------- --------     signed value to add
-
-So, to make a watch on CPU1 address 0064407F with six elements, skipping three bytes after each element,
-showing two elements per line, you would do this:
-
-:gamename:00000006:0064407F:00020305:00000000:
-
-The extend data field is used to position the watch display.
-
-MSB                           LSB
-3322222222221111 1111110000000000
-1098765432109876 5432109876543210
-xxxxxxxxxxxxxxxx ----------------   x pixel offset
----------------- xxxxxxxxxxxxxxxx   y pixel offset
-
-Notes:
-
-- if you want to have a list of many on/off subcheats, include a "None" option,
-or there will be no way to disable the cheat
-- the engine will display "Press Enter to Activate Cheat" if a one-shot cheat
-is selected
-
-*******************************************************************************/
+/*
+ * By Ian Patterson [ianpatt at pacbell dot net]
+ *
+ * The cheat engine for MAME. Allows you to search for locations in memory
+ * where gameplay-related values are stored, and change them. In other words,
+ * it lets you cheat.
+ *
+ * TODO:
+ *     - conflict checking
+ *     - look in to adding auto-fire
+ *     - bounds checks for relative address cheats
+ *
+ * Known Issues:
+ *     - signed fields displayed in hex don't accept negative values from
+ *         direct keyboard input
+ */
+
+/*
+ * Cheat File Specification
+ *
+ * Type Field:
+ *
+ * MSB                             LSB
+ * 33222222 22221111 11111100 00000000
+ * 10987654 32109876 54321098 76543210
+ *
+ *                                     [ type ]
+ * -------- -------- -------- -------x     one-shot cheat
+ * -------- -------- -------- -----xx-     type
+ *                                             00 =    normal/delay
+ *                                             01 =    wait for modification
+ *                                             10 =    ignore if decrementing
+ *                                             11 =    watch
+ * -------- -------- -------- ---xx---     operation (combined with operation
+ *                                         extend bit)
+ *                                             [extend = 0]
+ *                                                 00 =    write with mask
+ *                                                 01 =    add/subtract
+ *                                                 10 =    force range
+ *                                                 11 =    set/clear bits (for
+ *                                                         relative address mode)
+ *                                             [extend = 1]
+ *                                                 00 =    unused
+ *                                                 01 =    unused
+ *                                                 10 =    unused
+ *                                                 11 =    nothing
+ * -------- -------- -------- xxx-----     parameter
+ *                                             type == 00  delay in seconds
+ *                                                         between operations
+ *                                             type == 01  delay after
+ *                                                         modification before
+ *                                                         operation in seconds
+ *                                             type == 10  decrement ignore value
+ *                                             type == 11  watch options
+ *                                                             display format
+ *                                                 -00 =   hex
+ *                                                 -01 =   decimal
+ *                                                 -10 =   binary
+ *                                                 -11 =   ascii
+ *                                                             show label
+ *                                                 0-- =   no
+ *                                                 1-- =   yes, copy from comment
+ *                                     [ user-selected value ]
+ * -------- -------- -------x --------     enable
+ * -------- -------- ------x- --------     displayed value
+ *                                             0 = value
+ *                                             1 = value + 1
+ * -------- -------- -----x-- --------     minimum value
+ *                                             0 = 0
+ *                                             1 = 1
+ * -------- -------- ----x--- --------     BCD
+ *                                     [ prefill ]
+ * -------- -------- --xx---- --------     value/enable
+ *                                             00 =    disable
+ *                                             01 =    prefill with 0xFF
+ *                                             10 =    prefill with 0x00
+ *                                             11 =    prefill with 0x01
+ *                                     [ link / options ]
+ * -------- -------- -x------ --------     don't add to list (used for commands)
+ * -------- -------- x------- --------     add as extend for previous cheat
+ * -------- -------x -------- --------     enable
+ * -------- ------x- -------- --------     copy previous value
+ * -------- -----x-- -------- --------     operation parameter
+ *                                             operation == 001    add/subtract
+ *                                                 0 = add
+ *                                                 1 = subtract
+ *                                             operation == 011    set/clear
+ *                                                 0 = set
+ *                                                 1 = clear
+ * -------- ----x--- -------- --------     operation extend bit
+ * -------- --xx---- -------- --------     bytes used
+ *                                             00 =    1
+ *                                             01 =    2
+ *                                             10 =    3
+ *                                             11 =    4
+ * -------- -x------ -------- --------     endianness
+ *                                             locations associated with a
+ *                                             processor
+ *                                                 0 =     same endianness as
+ *                                                         target processor
+ *                                                 1 =     different endianness
+ *                                             generic locations
+ *                                                 0 =     big endian
+ *                                                 1 =     little endian
+ * -------- x------- -------- --------     restore previous value on disable
+ *                                     [ location / effective address ]
+ * ---xxxxx -------- -------- --------     parameter
+ *                                             type == 000 CPU index
+ *                                             type == 001 region offset
+ *                                                         (REGION_xxx)
+ *                                             type == 010 CPU index
+ *                                             type == 011 custom cheat type
+ *                                                 00000       comment
+ *                                                 00001       EEPROM
+ *                                                 00010       select
+ *                                                 00011       assign activation key
+ *                                                 00100       enable
+ *                                                 00101       overclock
+ *                                                 00110       refresh rate
+ *                                                 ...         others?
+ *                                             type == 100 address size, CPU
+ *                                                 ---00       8 bit
+ *                                                 ---01       16 bit
+ *                                                 ---10       24 bit
+ *                                                 ---11       32 bit
+ *                                                 xxx--       cpu
+ * xxx----- -------- -------- --------     type
+ *                                             000 =   standard memory write
+ *                                             001 =   memory region
+ *                                             010 =   write handler mapped memory
+ *                                             011 =   custom
+ *                                             100 =   relative address (CPU)
+ *                                             101 =   cheatscript
+ *                                             110 =   unused
+ *                                             111 =   unused
+ *
+ * Conversion Table:
+ *
+ * MSB                             LSB
+ * 33222222 22221111 11111100 0000 0000
+ * 10987654 32109876 54321098 7654 3210
+ * 000xxxxx 00000000 00000000 0000 0000    000
+ * 000xxxxx 00000000 00000000 0000 0001    001
+ * 000xxxxx 00000000 00000000 0010 0000    002
+ * 000xxxxx 00000000 00000000 0100 0000    003
+ * 000xxxxx 00000000 00000000 1010 0000    004
+ * 000xxxxx 00000000 00000000 0010 0010    005
+ * 000xxxxx 00000000 00000000 0100 0010    006
+ * 000xxxxx 00000000 00000000 1010 0010    007
+ * 000xxxxx 00000000 00000000 0010 0100    008
+ * 000xxxxx 00000000 00000000 0100 0100    009
+ * 000xxxxx 00000000 00000000 0110 0100    010
+ * 000xxxxx 00000000 00000000 1000 0100    011
+ * 000xxxxx 00000000 00000000 0010 0011    015
+ * 000xxxxx 00000000 00000000 0100 0011    016
+ * 000xxxxx 00000000 00000000 1010 0011    017
+ * 000xxxxx 00000000 00000000 0000 0000    020 (mask used)
+ * 000xxxxx 00000000 00000000 0000 0001    021 (mask used)
+ * 000xxxxx 00000000 00000000 0010 0000    022 (mask used)
+ * 000xxxxx 00000000 00000000 0100 0000    023 (mask used)
+ * 000xxxxx 00000000 00000000 1010 0000    024 (mask used)
+ * 000xxxxx 00000000 00000000 0000 0000    040 (mask used)
+ * 000xxxxx 00000000 00000000 0000 0001    041 (mask used)
+ * 000xxxxx 00000000 00000000 0010 0000    042 (mask used)
+ * 000xxxxx 00000000 00000000 0100 0000    043 (mask used)
+ * 000xxxxx 00000000 00000000 1010 0000    044 (mask used)
+ * 000xxxxx 00000000 00000001 0000 0011    060
+ * 000xxxxx 00000000 00000011 0000 0011    061
+ * 000xxxxx 00000000 00000101 0000 0011    062
+ * 000xxxxx 00000000 00001001 0000 0011    063
+ * 000xxxxx 00000000 00001011 0000 0011    064
+ * 000xxxxx 00000000 00001101 0000 0011    065
+ * 000xxxxx 00000000 00000001 0000 0001    070
+ * 000xxxxx 00000000 00000011 0000 0001    071
+ * 000xxxxx 00000000 00000101 0000 0001    072
+ * 000xxxxx 00000000 00001001 0000 0001    073
+ * 000xxxxx 00000000 00001011 0000 0001    074
+ * 000xxxxx 00000000 00001101 0000 0001    075
+ * 000xxxxx 00000000 00000000 0000 0011    080
+ * 000xxxxx 00000000 00000010 0000 0011    081
+ * 000xxxxx 00000000 00000100 0000 0011    082
+ * 000xxxxx 00000000 00001000 0000 0011    083
+ * 000xxxxx 00000000 00001010 0000 0011    084
+ * 000xxxxx 00000000 00001100 0000 0011    085
+ * 000xxxxx 00000000 00000000 0000 0001    090
+ * 000xxxxx 00000000 00000010 0000 0001    091
+ * 000xxxxx 00000000 00000100 0000 0001    092
+ * 000xxxxx 00000000 00001000 0000 0001    093
+ * 000xxxxx 00000000 00001010 0000 0001    094
+ * 000xxxxx 00000000 00001100 0000 0001    095
+ * 001xxxxx 10000000 00000000 0000 0000    100
+ * 001xxxxx 00000000 00000000 0000 0001    101
+ * 001xxxxx 10000000 00000000 0000 0000    102
+ * 001xxxxx 00000000 00000000 0000 0001    103
+ * 010xxxxx 10000000 00000000 0000 0000    110
+ * 010xxxxx 00000000 00000000 0000 0001    111
+ * 010xxxxx 10000000 00000000 0000 0000    112
+ * 010xxxxx 00000000 00000000 0000 0001    113
+ * 01100011 00000000 00000000 0000 0001    120
+ * 01100011 00000000 00000000 0000 0001    121 (mask used)
+ * 01100011 00000000 00000000 0000 0001    122 (mask used)
+ * 00000000 00000001 00000000 0000 0000    5xx
+ * 000xxxxx 00000000 00000000 0000 0110    998
+ * 01100000 00000000 00000000 0000 0000    999
+ *
+ * Cheat Format:
+ *
+ * :[ drivername ]:[ type ]:[ address ]:[ data ]:[ extended data ]:[ name ]:[ description ]
+ *
+ * (for MESS)
+ *
+ * :[ drivername ]:[ CRC ]:[ type ]:[ address ]:[ data ]:[ extended data ]:[ name ]:[ description ]
+ *
+ * drivername      string  maximum 8 chars
+ * type            hex     32 bits
+ * CRC             hex     32 bits
+ * address         hex     32 bits
+ * data            hex     32 bits
+ * extended data   hex     32 bits
+ * name            string  maximum 255 chars
+ * description     string  maximum 255 chars
+ *
+ * Extended Data Field:
+ *
+ * [ force range ]
+ *
+ * 0xAABB
+ *
+ * AA = minimum value accepted
+ * BB = maximum value accepted
+ *
+ * [ add/subtract ]
+ *
+ * The field will store either the minimum or maximum boundary for modification,
+ * depending on the operation parameter.
+ *
+ * [ write with mask ]
+ *
+ * The field will store a mask containing which bits are modified by the
+ * operation. For normal operation, set the mask to 0xFFFFFFFF.
+ * Example code: data = (data & ~mask) | (input & mask);
+ *
+ * Copy Previous Value:
+ *
+ * If this field is true, the value for this cheat is determined by taking the
+ * value read from the previous cheat and adding the value stored in the data
+ * field.
+ *
+ * Relative Address:
+ *
+ * The extend data field will store the the signed offset to be applied to the
+ * address read. Because of this, any operation using the extend data field may
+ * have interesting results. Use the special set/clear bits operations instead of
+ * a masked write.
+ *
+ * Select Cheat Type: (01100010 -------0 -------- --------) 0x62000000
+ *
+ * May be used only as the first cheat of a linked cheat. In the "Enable/Disable
+ * Cheat" menu, instead of simple listing On/Off or Set as the menu option, the
+ * engine will list the name fields of each of the subcheats. If the current
+ * selected subcheat is a one-shot cheat, pressing Enter will activate the
+ * currently subcheat. If the subcheat is an on/off cheat, the currently selected
+ * subcheat (and only that subcheat) will be activated.
+ *
+ * Assign Activation Key: (01100011 -------- -1------ --------) 0x63004000
+ *
+ * Assigns an activation key to a cheat. Put the index of the cheat you want to
+ * modify in the address field, then put the key index in the data field.
+ *
+ * Example: to set the second cheat in the cheat list to activate when "Q" is
+ * pressed, add this cheat to the file.
+ *
+ * :gamename:63004000:00000001:00000010:00000000:
+ *
+ * Key Index List:
+ *
+ *     A       00  Q       10  6       20  F3      30  [       40  PGDN    50  RCTRL   60
+ *     B       01  R       11  7       21  F4      31  ]       41  LEFT    51  LALT    61
+ *     C       02  S       12  8       22  F5      32  ENTER   42  RIGHT   52  RALT    62
+ *     D       03  T       13  9       23  F6      33  :       43  UP      53  SCRLOCK 63
+ *     E       04  U       14  [0]     24  F7      34  '       44  DOWN    54  NUMLOCK 64
+ *     F       05  V       15  [1]     25  F8      35  \       45  [/]     55  CAPSLCK 65
+ *     G       06  W       16  [2]     26  F9      36  \       46  [*]     56  LWIN    66
+ *     H       07  X       17  [3]     27  F10     37  ,       47  [-]     57  RWIN    67
+ *     I       08  Y       18  [4]     28  F11     38  .       48  [+]     58  MENU    68
+ *     J       09  Z       19  [5]     29  F12     39  /       49  [DEL]   59
+ *     K       0A  0       1A  [6]     2A  ESC     3A  SPACE   4A  [ENTER] 5A
+ *     L       0B  1       1B  [7]     2B  ~       3B  INS     4B  PRTSCR  5B
+ *     M       0C  2       1C  [8]     2C  -       3C  DEL     4C  PAUSE   5C
+ *     N       0D  3       1D  [9]     2D  =       3D  HOME    4D  LSHIFT  5D
+ *     O       0E  4       1E  F1      2E  BACKSP  3E  END     4E  RSHIFT  5E
+ *     P       0F  5       1F  F2      2F  TAB     3F  PGUP    4F  LCTRL   5F
+ *
+ * There are similar codes for joystick buttons; look at the table in input.h for those.
+ *
+ * Pre-Enable: (01100100 -------- -1------ --------) 0x64004000
+ *
+ * Enables a cheat on startup. Put the index of the cheat you want to enable in
+ * the address field.
+ *
+ * Example: to activate the eleventh cheat in the cheat list, add this cheat to
+ * the file:
+ *
+ * :gamename:64004000:0000000A:00000000:00000000:
+ *
+ * Overclock: (01100101 -------- -1------ --------) 0x65004000
+ *
+ * Overclocks a CPU. Put the CPU index you want in the address field, and the
+ * overclocking amount in the data field. Use 16.16 fixed point notation for
+ * the overclocking amount.
+ *
+ * Example 1: overclocking CPU #0 by 200%
+ *
+ * :gamename:65004000:00000000:00020000:00000000:
+ *
+ * Example 2: overclocking CPU #3 by 125%
+ *
+ * :gamename:65004000:00000003:00014000:00000000:
+ *
+ * To convert a percent to 16.16 fixed point notation, take the percentage as a
+ * decimal value (eg. 65% = .65) and multiply it by 65536. Then, convert the value
+ * to hex.
+ *
+ * Refresh rate: (01100110 -------- -1------ --------) 0x66004000
+ *
+ * Sets the refresh rate. Put the new refresh rate in the data field. Use 16.16 fixed
+ * point notation for the refresh rate.
+ *
+ * Example 1: set the refresh rate to 56.3333333
+ *
+ * :gamename:66004000:00000000:00385555:00000000:
+ *
+ * To convert a refresh rate to 16.16 fixed point notation, take the refresh rate as a
+ * decimal value (eg. 60.606060) and multiply it by 65536. Then, convert the value
+ * to hex.
+ *
+ * Cheat Engine Commands:
+ *
+ * These special cheat lines are used to set global preferences for the cheat engine. They follow
+ * this format:
+ *
+ * :_command:[ data ]
+ *
+ * The lower byte of the data field stores the command, and the remaining bytes store data
+ * for the command. Here is a list of the commands:
+ *
+ * 0x00    disable help boxes (once I add them)
+ * 0x01    use old-style cheat search box (now redundant)
+ * 0x02    use new-style cheat search box
+ * 0x03    don't print labels in new-style search menu
+ * 0x04    auto-save cheats on exit
+ *
+ * So, if you wanted to use the old-style cheat box, you would add this line to your cheat.dat:
+ *
+ * :_command:00000001
+ *
+ * Watches:
+ *
+ * You can specify options for watches using the data field. Specify fields like this:
+ *
+ * MSB                             LSB
+ * 33222222 22221111 11111100 00000000
+ * 10987654 32109876 54321098 76543210
+ * -------- -------- -------- xxxxxxxx     number of elements - 1
+ * -------- -------- xxxxxxxx --------     bytes to skip after each element
+ * -------- xxxxxxxx -------- --------     elements per line
+ *                                             0 = all on one line
+ * xxxxxxxx -------- -------- --------     signed value to add
+ *
+ * So, to make a watch on CPU1 address 0064407F with six elements, skipping three bytes after each element,
+ * showing two elements per line, you would do this:
+ *
+ * :gamename:00000006:0064407F:00020305:00000000:
+ *
+ * The extend data field is used to position the watch display.
+ *
+ * MSB                           LSB
+ * 3322222222221111 1111110000000000
+ * 1098765432109876 5432109876543210
+ * xxxxxxxxxxxxxxxx ----------------   x pixel offset
+ * ---------------- xxxxxxxxxxxxxxxx   y pixel offset
+ *
+ * Notes:
+ *
+ * - if you want to have a list of many on/off subcheats, include a "None" option,
+ * or there will be no way to disable the cheat
+ * - the engine will display "Press Enter to Activate Cheat" if a one-shot cheat
+ * is selected
+ */
 
 #include "driver.h"
 #include "ui_text.h"
@@ -406,10 +403,10 @@ is selected
 
 #define OSD_READKEY_KLUDGE	1
 
-/**** Macros *****************************************************************/
-
-//  easy bitfield extraction and setting
-//  uses *_Shift, *_ShiftedMask, and *_Mask enums
+/*
+ * easy bitfield extraction and setting
+ * uses *_Shift, *_ShiftedMask, and *_Mask enums
+ */
 #define EXTRACT_FIELD(data, name)				(((data) >> k##name##_Shift) & k##name##_ShiftedMask)
 #define SET_FIELD(data, name, in)				(data = (data & ~(k##name##_ShiftedMask << k##name##_Shift)) | (((in) & k##name##_ShiftedMask) << k##name##_Shift))
 #define TEST_FIELD(data, name)					((data) & k##name##_Mask)
@@ -428,8 +425,6 @@ is selected
 #endif
 
 #define kRegionListLength						(REGION_MAX - REGION_INVALID)
-
-/**** Enums ******************************************************************/
 
 enum
 {
@@ -472,9 +467,11 @@ enum
 	kOperation_AddSubtract,
 	kOperation_ForceRange,
 	kOperation_SetOrClearBits,
-	// kOperation_Unused4,
-	// kOperation_Unused5,
-	// kOperation_Unused6,
+	/*
+	 * kOperation_Unused4,
+	 * kOperation_Unused5,
+	 * kOperation_Unused6,
+	 */
 	kOperation_None = 7
 };
 
@@ -508,24 +505,26 @@ enum
 
 enum
 {
-	// set for wait for modification or ignore if decrementing cheats when
-	// the targeted value has changed
-	// cleared after the operation is performed
+	/*
+	 * set for wait for modification or ignore if decrementing cheats when
+	 * the targeted value has changed
+	 * cleared after the operation is performed
+	 */
 	kActionFlag_WasModified =		1 << 0,
 
-	// set for one shot cheats after the operation is performed
+	/* set for one shot cheats after the operation is performed */
 	kActionFlag_OperationDone =		1 << 1,
 
-	// set if the extendData field is being used by something other than a mask value
+	/* set if the extendData field is being used by something other than a mask value */
 	kActionFlag_IgnoreMask =		1 << 2,
 
-	// set if the lastValue field contains valid data and can be restored if needed
+	/* set if the lastValue field contains valid data and can be restored if needed */
 	kActionFlag_LastValueGood =		1 << 3,
 
-	// set after value changes from prefill value
+	/* set after value changes from prefill value */
 	kActionFlag_PrefillDone =		1 << 4,
 
-	// set after prefill value written
+	/* set after prefill value written */
 	kActionFlag_PrefillWritten =	1 << 5,
 
 	kActionFlag_StateMask =			kActionFlag_OperationDone |
@@ -539,31 +538,31 @@ enum
 
 enum
 {
-	// true when the cheat is active
+	/* true when the cheat is active */
 	kCheatFlag_Active =					1 << 0,
 
-	// true if the cheat is entirely one shot
+	/* true if the cheat is entirely one shot */
 	kCheatFlag_OneShot =				1 << 1,
 
-	// true if the cheat is entirely null (ex. a comment)
+	/* true if the cheat is entirely null (ex. a comment) */
 	kCheatFlag_Null =					1 << 2,
 
-	// true if the cheat contains a user-select element
+	/* true if the cheat contains a user-select element */
 	kCheatFlag_UserSelect =				1 << 3,
 
-	// true if the cheat is a select cheat
+	/* true if the cheat is a select cheat */
 	kCheatFlag_Select =					1 << 4,
 
-	// true if the activation key is being pressed
+	/* true if the activation key is being pressed */
 	kCheatFlag_ActivationKeyPressed =	1 << 5,
 
-	// true if the cheat has been assigned an activation key
+	/* true if the cheat has been assigned an activation key */
 	kCheatFlag_HasActivationKey =		1 << 6,
 
-	// true if the cheat has been edited or is a new cheat
+	/* true if the cheat has been edited or is a new cheat */
 	kCheatFlag_Dirty =					1 << 7,
 
-	// masks
+	/* masks */
 	kCheatFlag_StateMask =			kCheatFlag_Active,
 	kCheatFlag_InfoMask =			kCheatFlag_OneShot |
 									kCheatFlag_Null |
@@ -605,11 +604,13 @@ enum
 
 enum
 {
-	// true if enabled for search
+	/* true if enabled for search */
 	kRegionFlag_Enabled =		1 << 0,
 
-	// true if the memory region has no mapped memory
-	// and uses a memory handler
+	/*
+	 * true if the memory region has no mapped memory
+	 * and uses a memory handler
+	 */
 	kRegionFlag_UsesHandler =	1 << 1
 };
 
@@ -621,11 +622,11 @@ enum
 
 enum
 {
-	kSearchSpeed_Fast = 0,		// RAM + some banks
-	kSearchSpeed_Medium,		// RAM + BANKx
-	kSearchSpeed_Slow,			// all memory areas except ROM, NOP, and custom handlers
-	kSearchSpeed_VerySlow,		// all memory areas except ROM and NOP
-	kSearchSpeed_AllMemory,		// entire CPU address space
+	kSearchSpeed_Fast = 0,		/* RAM + some banks */
+	kSearchSpeed_Medium,		/* RAM + BANKx */
+	kSearchSpeed_Slow,			/* all memory areas except ROM, NOP, and custom handlers */
+	kSearchSpeed_VerySlow,		/* all memory areas except ROM and NOP */
+	kSearchSpeed_AllMemory,		/* entire CPU address space */
 
 	kSearchSpeed_Max = kSearchSpeed_AllMemory
 };
@@ -676,8 +677,6 @@ enum
 
 	kEnergy_Max = kEnergy_NotEquals
 };
-
-/**** Structs ****************************************************************/
 
 struct CheatAction
 {
@@ -762,7 +761,7 @@ struct SearchRegion
 	UINT8	* backupLast;
 	UINT8	* backupStatus;
 
-	// 12345678 - 12345678 BANK31
+	/* 12345678 - 12345678 BANK31 */
 	char	name[32];
 
 	UINT32	numResults;
@@ -789,15 +788,15 @@ struct SearchInfo
 
 	char				* name;
 
-	INT8				bytes;	// 0 = 1, 1 = 2, 2 = 3, 3 = 4, 4 = bit
+	INT8				bytes;	/* 0 = 1, 1 = 2, 2 = 3, 3 = 4, 4 = bit */
 	UINT8				swap;
 	UINT8				sign;
 	INT8				lhs;
 	INT8				rhs;
 	INT8				comparison;
 
-	UINT8				targetType;	// cpu/region
-	UINT8				targetIdx;	// cpu or region index
+	UINT8				targetType;	/* cpu/region */
+	UINT8				targetIdx;	/* cpu or region index */
 
 	UINT32				value;
 
@@ -831,19 +830,19 @@ typedef struct CPUInfo	CPUInfo;
 
 struct MenuStringList
 {
-	const char	** mainList;		// editable menu item lists
+	const char	** mainList;		/* editable menu item lists */
 	const char	** subList;
 	char		* flagList;
 
-	char	** mainStrings;		// lists of usable strings
+	char	** mainStrings;		/* lists of usable strings */
 	char	** subStrings;
 
-	char	* buf;				// string storage
+	char	* buf;				/* string storage */
 
-	UINT32	length;				// number of menu items supported
-	UINT32	numStrings;			// number of strings supported
-	UINT32	mainStringLength;	// max length of main string
-	UINT32	subStringLength;	// max length of sub string
+	UINT32	length;				/* number of menu items supported */
+	UINT32	numStrings;			/* number of strings supported */
+	UINT32	mainStringLength;	/* max length of main string */
+	UINT32	subStringLength;	/* max length of sub string */
 };
 
 typedef struct MenuStringList	MenuStringList;
@@ -857,12 +856,8 @@ struct MenuItemInfoStruct
 
 typedef struct MenuItemInfoStruct	MenuItemInfoStruct;
 
-/**** Exported Globals *******************************************************/
-
 int			he_did_cheat = 0;
 const char	* cheatfile = NULL;
-
-/**** Local Globals **********************************************************/
 
 static mame_timer			* periodic_timer;
 
@@ -938,11 +933,11 @@ static const char *	kCheatNameTemplates[] =
 
 static CPUInfo rawCPUInfo =
 {
-	0,			// type
-	8,			// dataBits
-	8,			// addressBits
-	1,			// addressCharsNeeded
-	CPU_IS_BE	// endianness
+	0,			/* type */
+	8,			/* dataBits */
+	8,			/* addressBits */
+	1,			/* addressCharsNeeded */
+	CPU_IS_BE	/* endianness */
 };
 
 static const int kSearchByteIncrementTable[] =
@@ -1118,8 +1113,6 @@ static const char * kWatchDisplayTypeStringList[] =
 	"ASCII"
 };
 
-/**** Function Prototypes ****************************************************/
-
 static void 	cheat_periodic(int param);
 static void 	cheat_exit(void);
 
@@ -1271,10 +1264,6 @@ static int		IsAddressInRange(CheatAction * action, UINT32 length);
 
 static void		BuildCPUInfoList(void);
 
-/**** Imports ****************************************************************/
-
-/**** Code *******************************************************************/
-
 static int ShiftKeyPressed(void)
 {
 	return (code_pressed(KEYCODE_LSHIFT) || code_pressed(KEYCODE_RSHIFT));
@@ -1294,8 +1283,10 @@ static int AltKeyPressed(void)
 
 #if OSD_READKEY_KLUDGE
 
-/*  dirty hack until osd_readkey_unicode is supported in MAMEW
-    re-implementation of osd_readkey_unicode */
+/**
+ * Dirty hack until osd_readkey_unicode is supported in MAMEW
+ * re-implementation of osd_readkey_unicode
+ */
 static int ReadKeyAsync(int flush)
 {
 	int	code;
@@ -2184,7 +2175,7 @@ static INT32 UserSelectValueMenu(int selection, CheatEntry * entry)
 
 	action = &entry->actionList[0];
 
-	// if we're just entering, save the value
+	/* if we're just entering, save the value */
 	if(firstTime)
 	{
 		UINT32	min = EXTRACT_FIELD(action->type, UserSelectMinimum);
@@ -2192,7 +2183,7 @@ static INT32 UserSelectValueMenu(int selection, CheatEntry * entry)
 
 		value = ReadData(action);
 
-		// and check for valid BCD values
+		/* and check for valid BCD values */
 		if(TEST_FIELD(action->type, UserSelectBCD))
 		{
 			value = BCDToDecimal(value);
@@ -2210,10 +2201,10 @@ static INT32 UserSelectValueMenu(int selection, CheatEntry * entry)
 
 	displayValue = value;
 
-	// if the minimum display value is one, add one to the display value
+	/* if the minimum display value is one, add one to the display value */
 	if(TEST_FIELD(action->type, UserSelectMinimumDisplay))
 	{
-		// bcd -> dec
+		/* bcd -> dec */
 		if(TEST_FIELD(action->type, UserSelectBCD))
 		{
 			displayValue = BCDToDecimal(displayValue);
@@ -2221,14 +2212,14 @@ static INT32 UserSelectValueMenu(int selection, CheatEntry * entry)
 
 		displayValue++;
 
-		// dec -> bcd
+		/* dec -> bcd */
 		if(TEST_FIELD(action->type, UserSelectBCD))
 		{
 			displayValue = DecimalToBCD(displayValue);
 		}
 	}
 
-	// print it
+	/* print it */
 	if(TEST_FIELD(action->type, UserSelectBCD))
 	{
 		sprintf(buf, "\t%s\n\t%.2X\n", ui_getstring(UI_search_select_value), displayValue);
@@ -2238,7 +2229,7 @@ static INT32 UserSelectValueMenu(int selection, CheatEntry * entry)
 		sprintf(buf, "\t%s\n\t%.2X (%d)\n", ui_getstring(UI_search_select_value), displayValue, displayValue);
 	}
 
-	// create fake menu strings
+	/* create fake menu strings */
 	strcat(buf, "\t");
 	strcat(buf, ui_getstring(UI_lefthilight));
 	strcat(buf, " ");
@@ -2246,10 +2237,10 @@ static INT32 UserSelectValueMenu(int selection, CheatEntry * entry)
 	strcat(buf, " ");
 	strcat(buf, ui_getstring(UI_righthilight));
 
-	// print fake menu
+	/* print fake menu */
 	ui_draw_message_window(buf);
 
-	// get user input
+	/* get user input */
 	if(UIPressedRepeatThrottle(IPT_UI_LEFT, kHorizontalFastKeyRepeatRate))
 	{
 		delta = -1;
@@ -2259,15 +2250,15 @@ static INT32 UserSelectValueMenu(int selection, CheatEntry * entry)
 		delta = 1;
 	}
 
-	// done?
+	/* done? */
 	if(input_ui_pressed(IPT_UI_SELECT))
 	{
-		// ### redundant?? probably can be removed
+		/* redundant?? probably can be removed */
 		if(!firstTime)
 		{
 			int	i;
 
-			// copy data field to all user select cheats
+			/* copy data field to all user select cheats */
 			for(i = 0; i < entry->actionListLength; i++)
 			{
 				CheatAction	* traverse = &entry->actionList[0];
@@ -2278,11 +2269,11 @@ static INT32 UserSelectValueMenu(int selection, CheatEntry * entry)
 				}
 			}
 
-			// and activate the cheat
+			/* and activate the cheat */
 			ActivateCheat(entry);
 		}
 
-		// reset and return
+		/* reset and return */
 		firstTime = 1;
 		sel = -1;
 	}
@@ -2299,13 +2290,13 @@ static INT32 UserSelectValueMenu(int selection, CheatEntry * entry)
 		sel = -2;
 	}
 
-	// get a key
+	/* get a key */
 	keyValue = ReadHexInput();
 
-	// if we got a key
+	/* if we got a key */
 	if(keyValue != -1)
 	{
-		// add it
+		/* add it */
 		if(TEST_FIELD(action->type, UserSelectBCD))
 		{
 			if(value < 10)
@@ -2326,8 +2317,10 @@ static INT32 UserSelectValueMenu(int selection, CheatEntry * entry)
 		forceUpdate = 1;
 	}
 
-	// wrap-around with BCD stuff
-	// ### this is a really bad way to do this
+	/*
+	 * wrap-around with BCD stuff
+	 * ### this is a really bad way to do this
+	 */
 	if(delta || forceUpdate)
 	{
 		INT32	min = EXTRACT_FIELD(action->type, UserSelectMinimum);
@@ -2370,7 +2363,7 @@ static INT32 CommentMenu(int selection, CheatEntry * entry)
 
 	sel = selection - 1;
 
-	// create fake menu strings
+	/* create fake menu strings */
 	if(entry->comment && entry->comment[0])
 		comment = entry->comment;
 	else
@@ -2378,10 +2371,10 @@ static INT32 CommentMenu(int selection, CheatEntry * entry)
 
 	sprintf(buf, "%s\n\t%s %s %s", comment, ui_getstring(UI_lefthilight), ui_getstring(UI_OK), ui_getstring(UI_righthilight));
 
-	// print fake menu
+	/* print fake menu */
 	ui_draw_message_window(buf);
 
-	// done?
+	/* done? */
 	if(input_ui_pressed(IPT_UI_SELECT))
 	{
 		sel = -1;
@@ -2489,7 +2482,7 @@ static int EnableDisableCheatMenu(int selection, int firstTime)
 		}
 		else
 		{
-			// add submenu options for all cheats that are not comments
+			/* add submenu options for all cheats that are not comments */
 			if(!(traverse->flags & kCheatFlag_Null))
 			{
 				if(traverse->flags & kCheatFlag_OneShot)
@@ -2953,98 +2946,108 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 
 	enum
 	{
-		kType_Name = 0,					//  text        name
-										//  NOTE:   read from base cheat (for idx == 0)
-		kType_ExtendName,				//  text        extraName
-										//  NOTE:   read from subcheat for (idx > 0) && (cheat[0].type == Select)
-		kType_Comment,					//  text        comment
-										//  NOTE:   read from base cheat (for idx == 0)
-		kType_ActivationKey,			//  key         activationKey
-										//  NOTE:   read from base cheat (for idx == 0)
-		kType_Type,						//  select      Type                Normal/Delay - Wait - Ignore Decrement - Watch -
-										//                                  Comment - Select
-										//  NOTE: also uses location type field for comment and select
-		// if((Type != Comment) && (Type != Select))
-			// if(Type != Watch)
-				kType_OneShot,			//  select      OneShot             Off - On
+		kType_Name = 0,					/* text        name */
+										/* NOTE:   read from base cheat (for idx == 0) */
+		kType_ExtendName,				/* text        extraName */
+										/* NOTE:   read from subcheat for (idx > 0) && (cheat[0].type == Select) */
+		kType_Comment,					/* text        comment */
+										/* NOTE:   read from base cheat (for idx == 0) */
+		kType_ActivationKey,			/* key         activationKey */
+										/* NOTE:   read from base cheat (for idx == 0) */
+		kType_Type,						/* select      Type                Normal/Delay - Wait - Ignore Decrement - Watch - */
+										/*
+										 *                                 Comment - Select
+										 * NOTE: also uses location type field for comment and select
+										 */
+		/* if((Type != Comment) && (Type != Select)) */
+			/* if(Type != Watch) */
+				kType_OneShot,			/* select      OneShot             Off - On */
 				kType_RestorePreviousValue,
-										//  select      RestorePreviousValue
-										//                                  Off - On
-			// if((Type == Normal/Delay) || (Type == Wait))
-				kType_Delay,			//  value       TypeParameter       0 - 7
-			// if(Type == Ignore Decrement)
-				kType_IgnoreDecrementBy,//  value       TypeParameter       0 - 7
-			// if(Type == Watch)
-				kType_WatchSize,		//  value       Data                0x01 - 0xFF (stored as 0x00 - 0xFE)
-										//  NOTE: value is packed in to 0x000000FF
-				kType_WatchSkip,		//  value       Data                0x00 - 0xFF
-										//  NOTE: value is packed in to 0x0000FF00
-				kType_WatchPerLine,		//  value       Data                0x00 - 0xFF
-										//  NOTE: value is packed in to 0x00FF0000
-				kType_WatchAddValue,	//  value       Data                -0x80 - 0x7F
-										//  NOTE: value is packed in to 0xFF000000
-				kType_WatchFormat,		//  select      TypeParameter       Hex - Decimal - Binary - ASCII
-										//  NOTE: value is packed in to 0x03
-				kType_WatchLabel,		//  select      TypeParameter       Off - On
-										//  NOTE: value is packed in to 0x04
-				// and set operation to null
-			// else
-				kType_Operation,		//  select      Operation           Write - Add/Subtract - Force Range - Set/Clear Bits -
-										//                                  Null
-			// if((Operation == Write) && (LocationType != Relative Address))
-				kType_WriteMask,		//  value       extendData          0x00000000 - 0xFFFFFFFF
-			// if(Operation == Add/Subtract)
-				kType_AddSubtract,		//  select      OperationParameter  Add - Subtract
-				// if(LocationType != Relative Address)
-					// if(OperationParameter == Add)
+										/*
+										 * select      RestorePreviousValue
+										 *                                 Off - On
+										 */
+			/* if((Type == Normal/Delay) || (Type == Wait)) */
+				kType_Delay,			/* value       TypeParameter       0 - 7 */
+			/* if(Type == Ignore Decrement) */
+				kType_IgnoreDecrementBy, /* value       TypeParameter       0 - 7 */
+			/* if(Type == Watch) */
+				kType_WatchSize,		/* value       Data                0x01 - 0xFF (stored as 0x00 - 0xFE) */
+										/* NOTE: value is packed in to 0x000000FF */
+				kType_WatchSkip,		/* value       Data                0x00 - 0xFF */
+										/* NOTE: value is packed in to 0x0000FF00 */
+				kType_WatchPerLine,		/* value       Data                0x00 - 0xFF */
+										/* NOTE: value is packed in to 0x00FF0000 */
+				kType_WatchAddValue,	/* value       Data                -0x80 - 0x7F */
+										/* NOTE: value is packed in to 0xFF000000 */
+				kType_WatchFormat,		/* select      TypeParameter       Hex - Decimal - Binary - ASCII */
+										/* NOTE: value is packed in to 0x03 */
+				kType_WatchLabel,		/* select      TypeParameter       Off - On */
+										/* NOTE: value is packed in to 0x04 */
+				/* and set operation to null */
+			/* else */
+				kType_Operation,		/* select      Operation           Write - Add/Subtract - Force Range - Set/Clear Bits - */
+										/* Null */
+			/* if((Operation == Write) && (LocationType != Relative Address)) */
+				kType_WriteMask,		/* value       extendData          0x00000000 - 0xFFFFFFFF */
+			/* if(Operation == Add/Subtract) */
+				kType_AddSubtract,		/* select      OperationParameter  Add - Subtract */
+				/* if(LocationType != Relative Address) */
+					/* if(OperationParameter == Add) */
 						kType_AddMaximum,
-										//  value       extendData          0x00000000 - 0xFFFFFFFF
-					// else
+										/* value       extendData          0x00000000 - 0xFFFFFFFF */
+					/* else */
 						kType_SubtractMinimum,
-										//  value       extendData          0x00000000 - 0xFFFFFFFF
-			// if((Operation == Force Range) && (LocationType != Relative Address))
-				kType_RangeMinimum,		//  value       extendData          0x00 - 0xFF
-										//  NOTE: value is packed in to upper byte of extendData (as a word)
-				kType_RangeMaximum,		//  value       extendData          0x00 - 0xFF
-										//  NOTE: value is packed in to lower byte of extendData (as a word)
-			// if(Operation == Set/Clear)
-				kType_SetClear,			//  select      OperationParameter  Set - Clear
-			// if((Operation != Null) || (Type == Watch))
-				// if(Type != Watch)
+										/* value       extendData          0x00000000 - 0xFFFFFFFF */
+			/* if((Operation == Force Range) && (LocationType != Relative Address)) */
+				kType_RangeMinimum,		/* value       extendData          0x00 - 0xFF */
+										/* NOTE: value is packed in to upper byte of extendData (as a word) */
+				kType_RangeMaximum,		/* value       extendData          0x00 - 0xFF */
+										/* NOTE: value is packed in to lower byte of extendData (as a word) */
+			/* if(Operation == Set/Clear) */
+				kType_SetClear,			/* select      OperationParameter  Set - Clear */
+			/* if((Operation != Null) || (Type == Watch)) */
+				/* if(Type != Watch) */
 					kType_Data,
-					kType_UserSelect,		//  select      UserSelectEnable    Off - On
-					// if(UserSelect == On)
+					kType_UserSelect,		/* select      UserSelectEnable    Off - On */
+					/* if(UserSelect == On) */
 						kType_UserSelectMinimumDisp,
-											//  value       UserSelectMinimumDisplay
-											//                                  0 - 1
+											/*
+											 * value       UserSelectMinimumDisplay
+											 *                                 0 - 1
+											 */
 						kType_UserSelectMinimum,
-											//  value       UserSelectMinimum   0 - 1
-						kType_UserSelectBCD,//  select      UserSelectBCD       Off - On
-						kType_Prefill,		//  select      UserSelectPrefill   None - FF - 00 - 01
-					// if(idx > 0)
-						kType_CopyPrevious,	//  select      LinkCopyPreviousValue
-										//                                  Off - On
-				kType_ByteLength,		//  value       BytesUsed           1 - 4
-				// if(bytesUsed > 0)
-					kType_Endianness,	//  select      Endianness          Normal - Swap
-				kType_LocationType,		//  select      LocationType        Normal - Region - Mapped Memory - EEPROM -
-										//                                  Relative Address
-										//  NOTE: also uses LocationParameter for EEPROM type
-				// if((LocationType == Normal) || (LocationType == HandlerMemory))
-					kType_CPU,			//  value       LocationParameter   0 - 31
-				// if(LocationType == Region)
-					kType_Region,		//  select      LocationParameter   CPU1 - CPU2 - CPU3 - CPU4 - CPU5 - CPU6 - CPU7 -
-										//                                  CPU8 - GFX1 - GFX2 - GFX3 - GFX4 - GFX5 - GFX6 -
-										//                                  GFX7 - GFX8 - PROMS - SOUND1 - SOUND2 - SOUND3 -
-										//                                  SOUND4 - SOUND5 - SOUND6 - SOUND7 - SOUND8 -
-										//                                  USER1 - USER2 - USER3 - USER4 - USER5 - USER6 -
-										//                                  USER7
-				// if(LocationType == RelativeAddress)
-					kType_PackedCPU,	//  value       LocationParameter   0 - 7
-										//  NOTE: packed in to upper three bits of LocationParameter
-					kType_PackedSize,	//  value       LocationParameter   1 - 4
-										//  NOTE: packed in to lower two bits of LocationParameter
-					kType_AddressIndex,	//  value       extendData          -0x80000000 - 0x7FFFFFFF
+											/* value       UserSelectMinimum   0 - 1 */
+						kType_UserSelectBCD, /* select      UserSelectBCD       Off - On */
+						kType_Prefill,		/* select      UserSelectPrefill   None - FF - 00 - 01 */
+					/* if(idx > 0) */
+						kType_CopyPrevious,	/* select      LinkCopyPreviousValue */
+										/* Off - On */
+				kType_ByteLength,		/* value       BytesUsed           1 - 4 */
+				/* if(bytesUsed > 0) */
+					kType_Endianness,	/* select      Endianness          Normal - Swap */
+				kType_LocationType,		/* select      LocationType        Normal - Region - Mapped Memory - EEPROM - */
+										/*
+										 *                                 Relative Address
+										 * NOTE: also uses LocationParameter for EEPROM type
+										 */
+				/* if((LocationType == Normal) || (LocationType == HandlerMemory)) */
+					kType_CPU,			/* value       LocationParameter   0 - 31 */
+				/* if(LocationType == Region) */
+					kType_Region,		/* select      LocationParameter   CPU1 - CPU2 - CPU3 - CPU4 - CPU5 - CPU6 - CPU7 - */
+										/*
+										 * CPU8 - GFX1 - GFX2 - GFX3 - GFX4 - GFX5 - GFX6 -
+										 * GFX7 - GFX8 - PROMS - SOUND1 - SOUND2 - SOUND3 -
+										 * SOUND4 - SOUND5 - SOUND6 - SOUND7 - SOUND8 -
+										 * USER1 - USER2 - USER3 - USER4 - USER5 - USER6 -
+										 * USER7
+										 */
+				/* if(LocationType == RelativeAddress) */
+					kType_PackedCPU,	/* value       LocationParameter   0 - 7 */
+										/* NOTE: packed in to upper three bits of LocationParameter */
+					kType_PackedSize,	/* value       LocationParameter   1 - 4 */
+										/* NOTE: packed in to lower two bits of LocationParameter */
+					kType_AddressIndex,	/* value       extendData          -0x80000000 - 0x7FFFFFFF */
 				kType_Address,
 
 		kType_Return,
@@ -3057,13 +3060,13 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 	const char			** menuItem;
 	const char			** menuSubItem;
 	char				* flagBuf;
-	char				** extendDataBuf;		// FFFFFFFF (-80000000)
-	char				** addressBuf;			// FFFFFFFF
-	char				** dataBuf;				// 80000000 (-2147483648)
-	char				** watchSizeBuf;		// FF
-	char				** watchSkipBuf;		// FF
-	char				** watchPerLineBuf;		// FF
-	char				** watchAddValueBuf;	// FF
+	char				** extendDataBuf;		/* FFFFFFFF (-80000000) */
+	char				** addressBuf;			/* FFFFFFFF */
+	char				** dataBuf;				/* 80000000 (-2147483648) */
+	char				** watchSizeBuf;		/* FF */
+	char				** watchSkipBuf;		/* FF */
+	char				** watchPerLineBuf;		/* FF */
+	char				** watchAddValueBuf;	/* FF */
 	INT32				i;
 	INT32				total = 0;
 	MenuItemInfoStruct	* info = NULL;
@@ -3092,8 +3095,8 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 	extendDataBuf =		&menuStrings.mainStrings[entry->actionListLength * 0];
 	addressBuf =		&menuStrings.mainStrings[entry->actionListLength * 1];
 	dataBuf =			&menuStrings.mainStrings[entry->actionListLength * 2];
-	watchSizeBuf =		&menuStrings.mainStrings[entry->actionListLength * 3];	// these fields are wasteful
-	watchSkipBuf =		&menuStrings.mainStrings[entry->actionListLength * 4];	// but the alternative is even more ugly
+	watchSizeBuf =		&menuStrings.mainStrings[entry->actionListLength * 3];	/* these fields are wasteful */
+	watchSkipBuf =		&menuStrings.mainStrings[entry->actionListLength * 4];	/* but the alternative is even more ugly */
 	watchPerLineBuf =	&menuStrings.mainStrings[entry->actionListLength * 5];
 	watchAddValueBuf =	&menuStrings.mainStrings[entry->actionListLength * 6];
 
@@ -3117,7 +3120,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 
 		if(isSelect)
 		{
-			// do extend name field
+			/* do extend name field */
 
 			menuItemInfo[total].subcheat = i;
 			menuItemInfo[total].fieldType = kType_ExtendName;
@@ -3134,7 +3137,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 		if(i == 0)
 		{
 			{
-				// do name field
+				/* do name field */
 
 				menuItemInfo[total].subcheat = i;
 				menuItemInfo[total].fieldType = kType_Name;
@@ -3149,7 +3152,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 			}
 
 			{
-				// do comment field
+				/* do comment field */
 
 				menuItemInfo[total].subcheat = i;
 				menuItemInfo[total].fieldType = kType_Comment;
@@ -3164,7 +3167,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 			}
 
 			{
-				// do activation key field
+				/* do activation key field */
 
 				menuItemInfo[total].subcheat = i;
 				menuItemInfo[total].fieldType = kType_ActivationKey;
@@ -3182,7 +3185,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 				total++;
 			}
 
-			// check for select cheat
+			/* check for select cheat */
 
 			if(	(locationType == kLocation_Custom) &&
 				(locationParameter == kCustomLocation_Select))
@@ -3190,7 +3193,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 		}
 
 		{
-			// do type field
+			/* do type field */
 
 			menuItemInfo[total].subcheat = i;
 			menuItemInfo[total].fieldType = kType_Type;
@@ -3228,7 +3231,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 			if(type != kType_Watch)
 			{
 				{
-					// do one shot field
+					/* do one shot field */
 
 					menuItemInfo[total].subcheat = i;
 					menuItemInfo[total].fieldType = kType_OneShot;
@@ -3239,7 +3242,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 				}
 
 				{
-					// do restore previous value field
+					/* do restore previous value field */
 
 					menuItemInfo[total].subcheat = i;
 					menuItemInfo[total].fieldType = kType_RestorePreviousValue;
@@ -3252,7 +3255,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 
 			if((type == kType_NormalOrDelay) || (type == kType_WaitForModification))
 			{
-				// do delay field
+				/* do delay field */
 
 				menuItemInfo[total].subcheat = i;
 				menuItemInfo[total].fieldType = kType_Delay;
@@ -3264,7 +3267,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 
 			if(type == kType_IgnoreIfDecrementing)
 			{
-				// do ignore decrement by field
+				/* do ignore decrement by field */
 
 				menuItemInfo[total].subcheat = i;
 				menuItemInfo[total].fieldType = kType_IgnoreDecrementBy;
@@ -3277,7 +3280,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 			if(type == kType_Watch)
 			{
 				{
-					// do watch size field
+					/* do watch size field */
 
 					sprintf(watchSizeBuf[i], "%d", (traverse->originalDataField & 0xFF) + 1);
 
@@ -3290,7 +3293,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 				}
 
 				{
-					// do watch skip field
+					/* do watch skip field */
 
 					sprintf(watchSkipBuf[i], "%d", (traverse->data >> 8) & 0xFF);
 
@@ -3303,7 +3306,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 				}
 
 				{
-					// do watch per line field
+					/* do watch per line field */
 
 					sprintf(watchPerLineBuf[i], "%d", (traverse->data >> 16) & 0xFF);
 
@@ -3316,7 +3319,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 				}
 
 				{
-					// do watch add value field
+					/* do watch add value field */
 
 					{
 						INT8	temp = (traverse->data >> 24) & 0xFF;
@@ -3336,7 +3339,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 				}
 
 				{
-					// do watch format field
+					/* do watch format field */
 
 					menuItemInfo[total].subcheat = i;
 					menuItemInfo[total].fieldType = kType_WatchFormat;
@@ -3347,7 +3350,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 				}
 
 				{
-					// do watch label field
+					/* do watch label field */
 
 					menuItemInfo[total].subcheat = i;
 					menuItemInfo[total].fieldType = kType_WatchLabel;
@@ -3359,7 +3362,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 			}
 			else
 			{
-				// do operation field
+				/* do operation field */
 
 				menuItemInfo[total].subcheat = i;
 				menuItemInfo[total].fieldType = kType_Operation;
@@ -3371,7 +3374,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 
 			if((operation == kOperation_WriteMask) && (locationType != kLocation_IndirectIndexed))
 			{
-				// do mask field
+				/* do mask field */
 
 				int	numChars;
 
@@ -3399,7 +3402,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 			if(operation == kOperation_AddSubtract)
 			{
 				{
-					// do add/subtract field
+					/* do add/subtract field */
 
 					menuItemInfo[total].subcheat = i;
 					menuItemInfo[total].fieldType = kType_AddSubtract;
@@ -3413,7 +3416,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 				{
 					if(operationParameter)
 					{
-						// do subtract minimum field
+						/* do subtract minimum field */
 
 						sprintf(extendDataBuf[i], "%.8X", traverse->extendData);
 
@@ -3426,7 +3429,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 					}
 					else
 					{
-						// do add maximum field
+						/* do add maximum field */
 
 						sprintf(extendDataBuf[i], "%.8X", traverse->extendData);
 
@@ -3443,7 +3446,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 			if((operation == kOperation_ForceRange) && (locationType != kLocation_IndirectIndexed))
 			{
 				{
-					// do range minimum field
+					/* do range minimum field */
 
 					sprintf(extendDataBuf[i], "%.2X", (traverse->extendData >> 8) & 0xFF);
 
@@ -3456,7 +3459,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 				}
 
 				{
-					// do range maximum field
+					/* do range maximum field */
 
 					sprintf(extendDataBuf[i] + 3, "%.2X", (traverse->extendData >> 0) & 0xFF);
 
@@ -3471,7 +3474,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 
 			if(operation == kOperation_SetOrClearBits)
 			{
-				// do set/clear field
+				/* do set/clear field */
 
 				menuItemInfo[total].subcheat = i;
 				menuItemInfo[total].fieldType = kType_SetClear;
@@ -3489,7 +3492,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 				if(type != kType_Watch)
 				{
 					{
-						// do data field
+						/* do data field */
 
 						sprintf(dataBuf[i], "%.*X (%d)", (int)kCheatSizeDigitsTable[bytesUsed], traverse->originalDataField, traverse->originalDataField);
 
@@ -3503,7 +3506,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 					}
 
 					{
-						// do user select field
+						/* do user select field */
 
 						menuItemInfo[total].subcheat = i;
 						menuItemInfo[total].fieldType = kType_UserSelect;
@@ -3516,7 +3519,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 					if(userSelect)
 					{
 						{
-							// do user select minimum displayed value field
+							/* do user select minimum displayed value field */
 
 							menuItemInfo[total].subcheat = i;
 							menuItemInfo[total].fieldType = kType_UserSelectMinimumDisp;
@@ -3527,7 +3530,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 						}
 
 						{
-							// do user select minimum value field
+							/* do user select minimum value field */
 
 							menuItemInfo[total].subcheat = i;
 							menuItemInfo[total].fieldType = kType_UserSelectMinimum;
@@ -3538,7 +3541,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 						}
 
 						{
-							// do user select BCD field
+							/* do user select BCD field */
 
 							menuItemInfo[total].subcheat = i;
 							menuItemInfo[total].fieldType = kType_UserSelectBCD;
@@ -3549,7 +3552,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 						}
 
 						{
-							// do prefill field
+							/* do prefill field */
 
 							menuItemInfo[total].subcheat = i;
 							menuItemInfo[total].fieldType = kType_Prefill;
@@ -3562,7 +3565,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 
 					if(i > 0)
 					{
-						// do copy previous value field
+						/* do copy previous value field */
 
 						menuItemInfo[total].subcheat = i;
 						menuItemInfo[total].fieldType = kType_CopyPrevious;
@@ -3574,7 +3577,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 				}
 
 				{
-					// do byte length field
+					/* do byte length field */
 
 					menuItemInfo[total].subcheat = i;
 					menuItemInfo[total].fieldType = kType_ByteLength;
@@ -3586,7 +3589,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 
 				if(bytesUsed > 0)
 				{
-					// do endianness field
+					/* do endianness field */
 
 					menuItemInfo[total].subcheat = i;
 					menuItemInfo[total].fieldType = kType_Endianness;
@@ -3597,7 +3600,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 				}
 
 				{
-					// do location type field
+					/* do location type field */
 
 					menuItemInfo[total].subcheat = i;
 					menuItemInfo[total].fieldType = kType_LocationType;
@@ -3613,7 +3616,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 
 				if((locationType == kLocation_Standard) || (locationType == kLocation_HandlerMemory))
 				{
-					// do cpu field
+					/* do cpu field */
 
 					menuItemInfo[total].subcheat = i;
 					menuItemInfo[total].fieldType = kType_CPU;
@@ -3625,7 +3628,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 
 				if(locationType == kLocation_MemoryRegion)
 				{
-					// do region field
+					/* do region field */
 
 					menuItemInfo[total].subcheat = i;
 					menuItemInfo[total].fieldType = kType_Region;
@@ -3638,7 +3641,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 				if(locationType == kLocation_IndirectIndexed)
 				{
 					{
-						// do packed CPU field
+						/* do packed CPU field */
 
 						menuItemInfo[total].subcheat = i;
 						menuItemInfo[total].fieldType = kType_PackedCPU;
@@ -3649,7 +3652,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 					}
 
 					{
-						// do packed size field
+						/* do packed size field */
 
 						menuItemInfo[total].subcheat = i;
 						menuItemInfo[total].fieldType = kType_PackedSize;
@@ -3660,9 +3663,9 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 					}
 
 					{
-						// do address index field
+						/* do address index field */
 
-						// swap if negative
+						/* swap if negative */
 						if(traverse->extendData & 0x80000000)
 						{
 							int	temp = traverse->extendData;
@@ -3686,7 +3689,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 				}
 
 				{
-					// do address field
+					/* do address field */
 
 					int	charsToPrint = 8;
 
@@ -4405,7 +4408,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 
 	if(editActive)
 	{
-		// do edit text
+		/* do edit text */
 
 		dirty = 1;
 
@@ -4639,7 +4642,7 @@ static int DoSearchMenuClassic(int selection, int startNew)
 	INT32			sel = selection - 1;
 	const char		* menu_item[kMenu_Max + 2] = { 0 };
 	const char		* menu_subitem[kMenu_Max + 2] = { 0 };
-	//char          flagBuf[kMenu_Max + 2] = { 0 };
+	/* char          flagBuf[kMenu_Max + 2] = { 0 }; */
 	char			valueBuffer[60];
 	char			valueSignedBuffer[60];
 	char			cpuBuffer[20];
@@ -5599,7 +5602,7 @@ static int ViewSearchResults(int selection, int firstTime)
 	if(	(region->length < kSearchByteIncrementTable[search->bytes]) ||
 		!(region->flags & kRegionFlag_Enabled))
 	{
-		// no results...
+		/* no results... */
 	}
 	else
 	{
@@ -5795,7 +5798,6 @@ static int ViewSearchResults(int selection, int firstTime)
 	{
 		if(input_ui_pressed(IPT_UI_SAVE_CHEAT))
 		{
-			//
 		}
 
 		if(input_ui_pressed(IPT_UI_WATCH_VALUE))
@@ -6652,7 +6654,7 @@ static int SelectSearchRegions(int selection, SearchInfo * search)
 			AllocateSearchRegions(search);
 		}
 
-		if(sel == search->regionListLength)	// set search speed
+		if(sel == search->regionListLength)	/* set search speed */
 		{
 			if(search->searchSpeed > kSearchSpeed_Fast)
 				search->searchSpeed--;
@@ -6673,7 +6675,7 @@ static int SelectSearchRegions(int selection, SearchInfo * search)
 			AllocateSearchRegions(search);
 		}
 
-		if(sel == search->regionListLength)	// set search speed
+		if(sel == search->regionListLength)	/* set search speed */
 		{
 			if(search->searchSpeed < kSearchSpeed_Max)
 				search->searchSpeed++;
@@ -6868,10 +6870,10 @@ static INT32 DisplayHelp(int selection)
 					"\tFor Documentation\n"
 					"\t%s %s %s", ui_getstring(UI_lefthilight), ui_getstring(UI_OK), ui_getstring(UI_righthilight));
 
-	// print fake menu
+	/* print fake menu */
 	ui_draw_message_window(buf);
 
-	// done?
+	/* done? */
 	if(input_ui_pressed(IPT_UI_SELECT))
 	{
 		sel = -1;
@@ -7819,7 +7821,7 @@ static void FillBufferFromRegion(SearchRegion * region, UINT8 * buf)
 {
 	UINT32	offset;
 
-	// ### optimize if needed
+	/* optimize if needed */
 
 	for(offset = 0; offset < region->length; offset++)
 	{
@@ -7919,7 +7921,7 @@ static UINT8 DefaultEnableRegion(SearchRegion * region, SearchInfo * info)
 #ifndef MESS
 
 			{
-				// for neogeo, search bank one
+				/* for neogeo, search bank one */
 				if(	(!strcmp(Machine->gamedrv->parent, "neogeo")) &&
 					(info->targetType == kRegionType_CPU) &&
 					(info->targetIdx == 0) &&
@@ -7931,14 +7933,14 @@ static UINT8 DefaultEnableRegion(SearchRegion * region, SearchInfo * info)
 
 #if HAS_TMS34010
 
-			// for exterminator, search bank one
+			/* for exterminator, search bank one */
 			if(	(Machine->drv->cpu[1].cpu_type == CPU_TMS34010) &&
 				(info->targetType == kRegionType_CPU) &&
 				(info->targetIdx == 1) &&
 				(handler == MWA8_BANK1))
 				return 1;
 
-			// for smashtv, search bank two
+			/* for smashtv, search bank two */
 			if(	(Machine->drv->cpu[0].cpu_type == CPU_TMS34010) &&
 				(info->targetType == kRegionType_CPU) &&
 				(info->targetIdx == 0) &&
@@ -8287,7 +8289,7 @@ static int ConvertOldCode(int code, int cpu, int * data, int * extendData)
 	UINT32					newCode;
 	UINT8					linkCheat = 0;
 
-	// convert link cheats
+	/* convert link cheats */
 	if((code >= 500) && (code <= 699))
 	{
 		linkCheat = 1;
@@ -8295,7 +8297,7 @@ static int ConvertOldCode(int code, int cpu, int * data, int * extendData)
 		code -= 500;
 	}
 
-	// look up code
+	/* look up code */
 	while(traverse->oldCode >= 0)
 	{
 		if(code == traverse->oldCode)
@@ -8308,7 +8310,7 @@ static int ConvertOldCode(int code, int cpu, int * data, int * extendData)
 
 	logerror("ConvertOldCode: %d not found\n", code);
 
-	// not found
+	/* not found */
 	*extendData = 0;
 	return 0;
 
@@ -8316,17 +8318,17 @@ static int ConvertOldCode(int code, int cpu, int * data, int * extendData)
 
 	newCode = traverse->newCode;
 
-	// add in the CPU field
+	/* add in the CPU field */
 	if(!(traverse->customField & kCustomField_DontApplyCPUField))
 	{
 		newCode = (newCode & ~0x1F000000) | ((cpu << 24) & 0x1F000000);
 	}
 
-	// hack-ish, subtract one from data field for x5 user select
+	/* hack-ish, subtract one from data field for x5 user select */
 	if(traverse->customField & kCustomField_SubtractOne)
-		(*data)--;	// yaay for C operator precedence
+		(*data)--;	/* yaay for C operator precedence */
 
-	//  set up the extend data
+	/* set up the extend data */
 	if(traverse->customField & kCustomField_BitMask)
 	{
 		*extendData = *data;
@@ -8360,22 +8362,22 @@ static int MatchCommandCheatLine(char * buf)
 	{
 		switch(data & 0xFF)
 		{
-			case 0x00:	// disable help boxes
+			case 0x00:	/* disable help boxes */
 				break;
 
-			case 0x01:	// use old-style search
+			case 0x01:	/* use old-style search */
 				useClassicSearchBox = 1;
 				break;
 
-			case 0x02:	// use new-style search
+			case 0x02:	/* use new-style search */
 				useClassicSearchBox = 0;
 				break;
 
-			case 0x03:	// don't print labels in new-style search menu
+			case 0x03:	/* don't print labels in new-style search menu */
 				dontPrintNewLabels = 1;
 				break;
 
-			case 0x04:	// enable auto-save
+			case 0x04:	/* enable auto-save */
 				autoSaveEnabled = 1;
 				break;
 		}
@@ -8458,7 +8460,7 @@ static void LoadCheatFile(char * fileName)
 
 	foundCheatDatabase = 1;
 
-	// make the format strings
+	/* make the format strings */
 #ifdef MESS
 	sprintf(formatString, ":%s:%s", Machine->gamedrv->name, "%x:%x:%x:%x:%x:%[^:\n\r]:%[^:\n\r]");
 	sprintf(oldFormatString, "%s:%s", Machine->gamedrv->name, "%x:%d:%x:%x:%d:%[^:\n\r]:%[^:\n\r]");
@@ -8522,7 +8524,7 @@ static void LoadCheatFile(char * fileName)
 					continue;
 #endif
 
-				// convert the old code to the new format
+				/* convert the old code to the new format */
 				type = ConvertOldCode(oldCode, oldCPU, &data, &extendData);
 			}
 		}
@@ -8556,7 +8558,7 @@ static void LoadCheatFile(char * fileName)
 			}
 			else
 			{
-				// go to the next cheat
+				/* go to the next cheat */
 				ResizeCheatList(cheatListLength + 1);
 
 
@@ -8571,7 +8573,7 @@ static void LoadCheatFile(char * fileName)
 
 				entry->name = CreateStringCopy(name);
 
-				// copy the description if we got it
+				/* copy the description if we got it */
 				if(argumentsMatched == 6)
 				{
 					entry->comment = CreateStringCopy(description);
@@ -9916,10 +9918,10 @@ static void cheat_periodicOperation(CheatAction * action)
 
 			temp = ReadData(action);
 
-			// OperationParameter field stores add/subtract
+			/* OperationParameter field stores add/subtract */
 			if(TEST_FIELD(action->type, OperationParameter))
 			{
-				// subtract
+				/* subtract */
 
 				bound = action->extendData + action->data;
 
@@ -9928,7 +9930,7 @@ static void cheat_periodicOperation(CheatAction * action)
 			}
 			else
 			{
-				// add
+				/* add */
 
 				bound = action->extendData - action->data;
 
@@ -9967,13 +9969,13 @@ static void cheat_periodicOperation(CheatAction * action)
 
 			if(TEST_FIELD(action->type, OperationParameter))
 			{
-				// clear
+				/* clear */
 
 				temp &= ~action->data;
 			}
 			else
 			{
-				// set
+				/* set */
 
 				temp |= action->data;
 			}
@@ -10107,7 +10109,7 @@ static void cheat_periodicEntry(CheatEntry * entry)
 {
 	int	i;
 
-	// special handling for select cheats
+	/* special handling for select cheats */
 	if(entry->flags & kCheatFlag_Select)
 	{
 		if(entry->flags & kCheatFlag_HasActivationKey)
@@ -10151,7 +10153,7 @@ static void cheat_periodicEntry(CheatEntry * entry)
 			}
 		}
 
-		// if a subcheat is selected and it's a legal index, handle it
+		/* if a subcheat is selected and it's a legal index, handle it */
 		if(entry->selection && (entry->selection < entry->actionListLength))
 		{
 			cheat_periodicAction(&entry->actionList[entry->selection]);
@@ -10194,13 +10196,13 @@ static void cheat_periodicEntry(CheatEntry * entry)
 		if(!(entry->flags & kCheatFlag_Active))
 			return;
 
-		// update all actions
+		/* update all actions */
 		for(i = 0; i < entry->actionListLength; i++)
 		{
 			cheat_periodicAction(&entry->actionList[i]);
 		}
 
-		// if all actions are done, deactivate the cheat
+		/* if all actions are done, deactivate the cheat */
 		{
 			UINT8	done = 1;
 
@@ -10274,7 +10276,7 @@ static void UpdateCheatInfo(CheatEntry * entry, UINT8 isLoadTime)
 		{
 			if(isLoadTime)
 			{
-				// check for mask == 0, fix
+				/* check for mask == 0, fix */
 				if(	(operation == kOperation_WriteMask) &&
 					(action->extendData == 0))
 				{
@@ -10308,7 +10310,7 @@ static void BuildCPUInfoList(void)
 {
 	int	i;
 
-	// do regions
+	/* do regions */
 	{
 		const rom_entry *	traverse = rom_first_region(Machine->gamedrv);
 
@@ -10320,7 +10322,7 @@ static void BuildCPUInfoList(void)
 			{
 				UINT8	regionType = ROMREGION_GETTYPE(traverse);
 
-				// non-cpu region?
+				/* non-cpu region? */
 				if(	(regionType >= REGION_GFX1) &&
 					(regionType <= REGION_USER8))
 				{
@@ -10334,7 +10336,7 @@ static void BuildCPUInfoList(void)
 					info->addressBits = 0;
 					info->addressMask = length;
 
-					// build address mask
+					/* build address mask */
 					for(i = 0; i < 32; i++)
 					{
 						UINT32	mask = 1 << (31 - i);
@@ -10365,7 +10367,7 @@ static void BuildCPUInfoList(void)
 		}
 	}
 
-	// do CPUs
+	/* do CPUs */
 	{
 		memset(cpuInfoList, 0, sizeof(CPUInfo) * MAX_CPU);
 
@@ -10404,7 +10406,7 @@ static void BuildCPUInfoList(void)
 					break;
 			}
 
-			// copy to region list
+			/* copy to region list */
 			memcpy(regionInfo, info, sizeof(CPUInfo));
 		}
 	}

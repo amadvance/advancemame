@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, Miodrag Milanovic
-/*********************************************************************
-
-	snapquik.h
-
-	Snapshots and quickloads
-
-*********************************************************************/
+/*
+ * Snapshots and quickloads
+ */
 
 #ifndef SNAPQUIK_H
 #define SNAPQUIK_H

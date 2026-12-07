@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Midway DCS Audio Board
-
-****************************************************************************/
+/*
+ * Midway DCS Audio Board
+ */
 
 MACHINE_DRIVER_EXTERN( dcs_audio_2k );
 MACHINE_DRIVER_EXTERN( dcs_audio_2k_uart );

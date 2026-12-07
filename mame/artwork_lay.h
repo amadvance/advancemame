@@ -15,8 +15,10 @@ typedef struct artwork_lay_range
 	double left, top, right, bottom;
 } artwork_lay_range;
 
-/* The layout is discarded if its package is malformed. A missing package is
- * normal. All diagnostics are printed to the console, never to the UI. */
+/*
+ * The layout is discarded if its package is malformed. A missing package is
+ * normal. All diagnostics are printed to the console, never to the UI.
+ */
 void artwork_lay_open(const game_driver *driver, const char *requested_view,
 	int game_width, int game_height, int use_mask);
 void artwork_lay_close(void);

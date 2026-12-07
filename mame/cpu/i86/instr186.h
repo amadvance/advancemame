@@ -1,12 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/****************************************************************************
-*             real mode i286 emulator v1.4 by Fabrice Frances               *
-*               (initial work based on David Hedley's pcemu)                *
-****************************************************************************/
+/*
+ * real mode i286 emulator v1.4 by Fabrice Frances
+ *   (initial work based on David Hedley's pcemu)
+ */
 
-// file will be included in all cpu variants
-// timing value should move to separate array
+/*
+ * file will be included in all cpu variants
+ * timing value should move to separate array
+ */
 
 static void PREFIX186(_pusha)(void);
 static void PREFIX186(_popa)(void);

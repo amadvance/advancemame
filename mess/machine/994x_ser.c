@@ -1,26 +1,26 @@
 // license:LGPL-2.1+
 // copyright-holders:Michael Zapf
 /*
-	TI99/4(a) RS232 card emulation
-
-	This card features two RS232C ports (which share one single connector) and
-	one centronics-like fully bi-directional parallel port.  Each TI99 system
-	can accomodate two such RS232 cards (provided a resistor is moved in one of
-	the cards to change its CRU base address from >1300 to >1500), for a total
-	of four RS232 ports and two parallel ports.
-
-	The card is fairly simple: two 9902 chips handle one serial port each, two
-	unidirectional TTL buffers handle the PIO data bus, there is extra TTL for
-	address decoding and CRU interface, and a DSR ROM.
-
-	References:
-	<http://www.nouspikel.com/ti99/rs232c.htm>: great description of the
-		hardware and software aspects.
-	<ftp://ftp.whtech.com//datasheets/TMS9902A.max>: tms9902a datasheet
-	<ftp://ftp.whtech.com//datasheets/Hardware manuals/ti rs232 card schematic.max>
-
-	Raphael Nabet, 2003.
-*/
+ * TI99/4(a) RS232 card emulation
+ *
+ * This card features two RS232C ports (which share one single connector) and
+ * one centronics-like fully bi-directional parallel port.  Each TI99 system
+ * can accomodate two such RS232 cards (provided a resistor is moved in one of
+ * the cards to change its CRU base address from >1300 to >1500), for a total
+ * of four RS232 ports and two parallel ports.
+ *
+ * The card is fairly simple: two 9902 chips handle one serial port each, two
+ * unidirectional TTL buffers handle the PIO data bus, there is extra TTL for
+ * address decoding and CRU interface, and a DSR ROM.
+ *
+ * References:
+ * <http://www.nouspikel.com/ti99/rs232c.htm>: great description of the
+ *     hardware and software aspects.
+ * <ftp://ftp.whtech.com//datasheets/TMS9902A.max>: tms9902a datasheet
+ * <ftp://ftp.whtech.com//datasheets/Hardware manuals/ti rs232 card schematic.max>
+ *
+ * Raphael Nabet, 2003.
+ */
 
 #include "driver.h"
 #include "ti99_4x.h"
@@ -41,22 +41,22 @@ static WRITE8_HANDLER(rs232_mem_w);
 /* pointer to the rs232 ROM data */
 static UINT8 *rs232_DSR;
 
-static int pio_direction;	// a.k.a. PIOOC pio in output mode if 0
+static int pio_direction;	/* a.k.a. PIOOC pio in output mode if 0 */
 static int pio_handshakeout;
 static int pio_handshakein;
 static int pio_spareout;
 static int pio_sparein;
-static int flag0;	// spare
-static int cts1;	// a.k.a. flag1
-static int cts2;	// a.k.a. flag2
-static int led;		// a.k.a. flag3
+static int flag0;	/* spare */
+static int cts1;	/* a.k.a. flag1 */
+static int cts2;	/* a.k.a. flag2 */
+static int led;		/* a.k.a. flag3 */
 static int pio_out_buffer;
 static int pio_in_buffer;
 
 static mame_file *pio_fp;
 static int pio_readable;
 static int pio_writable;
-static int pio_write = 1/*0*/;	// 1 if image is to be written to
+static int pio_write = 1/*0*/;	/* 1 if image is to be written to */
 
 static mame_file *rs232_fp;
 
@@ -72,16 +72,16 @@ static const tms9902reset_param tms9902_params =
 {
 	3000000.,				/* clock rate (3MHz) */
 	int_callback,			/* called when interrupt pin state changes */
-	NULL,//rts_callback,			/* called when Request To Send pin state changes */
-	NULL,//brk_callback,			/* called when BReaK state changes */
+	NULL, /* rts_callback, called when Request To Send pin state changes */
+	NULL, /* brk_callback, called when BReaK state changes */
 	xmit_callback			/* called when a character is transmitted */
 };
 
 
 
-/*
-	Initialize pio unit and open image
-*/
+/**
+ * Initialize pio unit and open image
+ */
 DEVICE_LOAD( ti99_4_pio )
 {
 	int id = image_index_in_device(image);
@@ -101,9 +101,9 @@ DEVICE_LOAD( ti99_4_pio )
 	return INIT_PASS;
 }
 
-/*
-	close a pio image
-*/
+/**
+ * Close a pio image
+ */
 DEVICE_UNLOAD( ti99_4_pio )
 {
 	int id = image_index_in_device(image);
@@ -116,15 +116,17 @@ DEVICE_UNLOAD( ti99_4_pio )
 	pio_sparein = 0;
 }
 
-/*
-	Initialize rs232 unit and open image
-*/
+/**
+ * Initialize rs232 unit and open image
+ */
 DEVICE_LOAD( ti99_4_rs232 )
 {
 	int id = image_index_in_device(image);
 
-	/*if ((id < 0) || (id >= 2*MAX_RS232_CARDS))
-		return INIT_FAIL;*/
+	/*
+	 * if ((id < 0) || (id >= 2*MAX_RS232_CARDS))
+	 *   return INIT_FAIL;
+	 */
 	if (id != 0)
 		return INIT_FAIL;
 
@@ -144,23 +146,27 @@ DEVICE_LOAD( ti99_4_rs232 )
 	return INIT_PASS;
 }
 
-/*
-	close a rs232 image
-*/
+/**
+ * Close a rs232 image
+ */
 DEVICE_UNLOAD( ti99_4_rs232 )
 {
 
-	/*if ((id < 0) || (id >= 2*MAX_RS232_CARDS))
-		return;*/
-	/*if (id != 0)
-		return;*/
+	/*
+	 * if ((id < 0) || (id >= 2*MAX_RS232_CARDS))
+	 *   return;
+	 */
+	/*
+	 * if (id != 0)
+	 *   return;
+	 */
 
 	rs232_fp = NULL;
 }
 
-/*
-	Reset rs232 card, set up handlers
-*/
+/**
+ * Reset rs232 card, set up handlers
+ */
 void ti99_rs232_init(void)
 {
 	rs232_DSR = memory_region(region_dsr) + offset_rs232_dsr;
@@ -179,18 +185,18 @@ void ti99_rs232_init(void)
 	tms9902_init(1, &tms9902_params);
 }
 
-/*
-	rs232 card clean-up
-*/
+/**
+ * rs232 card clean-up
+ */
 void ti99_rs232_cleanup(void)
 {
 	tms9902_cleanup(0);
 	tms9902_cleanup(1);
 }
 
-/*
-	rs232 interrupt handler
-*/
+/**
+ * rs232 interrupt handler
+ */
 static void int_callback(int which, int INT)
 {
 	switch (which)
@@ -221,12 +227,12 @@ static void xmit_callback(int which, int data)
 		mame_fwrite(rs232_fp, &buf, 1);
 }
 
-/*
-	Read rs232 card CRU interface
-
-	bit 0: always 0
-	...
-*/
+/**
+ * Read rs232 card CRU interface
+ *
+ * bit 0: always 0
+ * ...
+ */
 static int rs232_cru_r(int offset)
 {
 	int reply;
@@ -280,9 +286,9 @@ static int rs232_cru_r(int offset)
 	return reply;
 }
 
-/*
-	Write rs232 card CRU interface
-*/
+/**
+ * Write rs232 card CRU interface
+ */
 static void rs232_cru_w(int offset, int data)
 {
 	switch (offset >> 5)
@@ -379,9 +385,9 @@ static void rs232_cru_w(int offset, int data)
 }
 
 
-/*
-	read a byte in rs232 DSR space
-*/
+/**
+ * Read a byte in rs232 DSR space
+ */
 static  READ8_HANDLER(rs232_mem_r)
 {
 	int reply;
@@ -400,9 +406,9 @@ static  READ8_HANDLER(rs232_mem_r)
 	return reply;
 }
 
-/*
-	write a byte in rs232 DSR space
-*/
+/**
+ * Write a byte in rs232 DSR space
+ */
 static WRITE8_HANDLER(rs232_mem_w)
 {
 	if (offset >= 0x1000)

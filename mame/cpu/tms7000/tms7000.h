@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:hap, Tim Lindner
-/*****************************************************************************
+/*
+ * tms7000.h (c header file)
+ * Portable TMS7000 emulator (Texas Instruments 7000)
  *
- *	 tms7000.h (c header file)
- *	 Portable TMS7000 emulator (Texas Instruments 7000)
- *
- *	 Copyright (c) 2001 tim lindner, all rights reserved.
- *
- *****************************************************************************/
+ * Copyright (c) 2001 tim lindner, all rights reserved.
+ */
 
 #ifndef _TMS7000_H
 #define _TMS7000_H
@@ -42,7 +40,7 @@ extern void tms7000_exl_get_info(UINT32 state, union cpuinfo *info);
 extern WRITE8_HANDLER( tms70x0_pf_w );
 extern  READ8_HANDLER( tms70x0_pf_r );
 
-//SJE: Added these..
+/* SJE: Added these.. */
 extern WRITE8_HANDLER( tms7000_internal_w );
 extern  READ8_HANDLER( tms7000_internal_r );
 

@@ -1,18 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-    Lemmings video emulation - Bryan McPhail, mish@tendril.co.uk
-
-*********************************************************************
-
-    There are two sets of sprites, the combination of custom chips 52 & 71.
-    There is a background pixel layer implemented with discrete logic
-    rather than a custom chip and a foreground VRAM tilemap layer that the
-    game mostly uses as a pixel layer (the vram format is arranged as
-    sequential pixels, rather than sequential characters).
-
-***************************************************************************/
+/*
+ * Lemmings video emulation - Bryan McPhail, mish@tendril.co.uk
+ *
+ * There are two sets of sprites, the combination of custom chips 52 & 71.
+ * There is a background pixel layer implemented with discrete logic
+ * rather than a custom chip and a foreground VRAM tilemap layer that the
+ * game mostly uses as a pixel layer (the vram format is arranged as
+ * sequential pixels, rather than sequential characters).
+ */
 
 #include "driver.h"
 #include "includes/lemmings.h"
@@ -22,8 +18,6 @@ static UINT16 *sprite_triple_buffer_0,*sprite_triple_buffer_1;
 static UINT8 *vram_buffer, *vram_dirty;
 static mame_bitmap *bitmap0;
 static tilemap *vram_tilemap;
-
-/******************************************************************************/
 
 static void lemmings_drawsprites(mame_bitmap *bitmap, UINT16 *spritedata, int gfxbank, UINT16 pri)
 {
@@ -80,8 +74,6 @@ static void lemmings_drawsprites(mame_bitmap *bitmap, UINT16 *spritedata, int gf
 	}
 }
 
-/******************************************************************************/
-
 static void get_tile_info(int tile_index)
 {
 	UINT16 tile=lemmings_vram_data[tile_index];
@@ -115,8 +107,6 @@ VIDEO_EOF( lemmings )
 	memcpy(sprite_triple_buffer_1,buffered_spriteram16_2,0x800);
 }
 
-/******************************************************************************/
-
 WRITE16_HANDLER( lemmings_pixel_0_w )
 {
 	int sx,sy,src,old;
@@ -144,8 +134,6 @@ WRITE16_HANDLER( lemmings_pixel_1_w )
 	old=lemmings_pixel_1_data[offset];
 	COMBINE_DATA(&lemmings_pixel_1_data[offset]);
 	src=lemmings_pixel_1_data[offset];
-//  if (old==src)
-//      return;
 
 	sy=((offset<<1)/0x200);
 	sx=((offset<<1)&0x1ff);

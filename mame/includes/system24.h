@@ -1,11 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert
-/*----------- defined in machine/system24.c -----------*/
+/*
+ * defined in machine/system24.c
+ */
 
-/* system24temp_ functions / variables are from shared rewrite files,
-   once the rest of the rewrite is complete they can be removed, I
-   just made a copy & renamed them for now to avoid any conflicts
-*/
+/*
+ * system24temp_ functions / variables are from shared rewrite files,
+ * once the rest of the rewrite is complete they can be removed, I
+ * just made a copy & renamed them for now to avoid any conflicts
+ */
 
 /* New Code */
 

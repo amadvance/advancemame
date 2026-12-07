@@ -1,11 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Zsolt Vasvari
-// thanks-to:John Butler, Ed Mueller
-/***************************************************************************
-
-    Taito Qix hardware
-
-***************************************************************************/
+/*
+ * thanks-to:John Butler, Ed Mueller
+ */
 
 #include "sound/discrete.h"
 
@@ -15,8 +12,6 @@
 #define COIN_CLOCK_OSC			4000000		/* 4 MHz */
 #define QIX_CHARACTER_CLOCK		(20000000/2/16)
 
-
-/*----------- defined in machine/qix.c -----------*/
 
 extern UINT8 *qix_68705_port_out;
 extern UINT8 *qix_68705_ddr;
@@ -52,8 +47,6 @@ WRITE8_HANDLER( qix_pia_0_w );
 INTERRUPT_GEN( qix_vblank_start );
 
 
-/*----------- defined in vidhrdw/qix.c -----------*/
-
 extern UINT8 *qix_videoaddress;
 extern UINT8 qix_cocktail_flip;
 
@@ -72,8 +65,6 @@ WRITE8_HANDLER( qix_paletteram_w );
 WRITE8_HANDLER( qix_palettebank_w );
 WRITE8_HANDLER( qix_flip_screen_w );
 
-
-/*----------- defined in sndhrdw/qix.c -----------*/
 
 extern struct discrete_sound_block qix_discrete_interface[];
 

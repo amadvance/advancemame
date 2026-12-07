@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Andrew Gardner
-/*************************************************************************
-
-    RDI Video Systems' Thayer's Quest
-
-    Keypad 0: Yes; keypad 1-8: Items, Drop Item, Give Score, Replay,
-    Combine Action, Save Game, Update, Hint; keypad decimal: No.
-    Number keys 1-4 select choices; Backspace clears, Enter confirms.
-
-*************************************************************************/
+/*
+ * RDI Video Systems' Thayer's Quest
+ *
+ * Keypad 0: Yes; keypad 1-8: Items, Drop Item, Give Score, Replay,
+ * Combine Action, Save Game, Update, Hint; keypad decimal: No.
+ * Number keys 1-4 select choices; Backspace clears, Enter confirms.
+ */
 
 #include "driver.h"
 #include "cpu/cop400/cop400.h"

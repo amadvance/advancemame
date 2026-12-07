@@ -1,39 +1,36 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail, Acho A. Tang, Nicola Salmoria
-/***************************************************************************
-
-    POW - Prisoners Of War (US)         A7008   SNK 1988
-    POW - Prisoners Of War (Japan)      A7008   SNK 1988
-    SAR - Search And Rescue (World)     A8007   SNK 1989
-    SAR - Search And Rescue (US)        A8007   SNK 1989
-    SAR - Search And Rescue (Japan)     A8007   SNK 1989
-    Street Smart (US version 1)         A8007   SNK 1989
-    Street Smart (US version 2)         A7008   SNK 1989
-    Street Smart (World version 1)      A8007   SNK 1989
-    Street Smart (Japan version 1)      A8007   SNK 1989
-    Ikari III - The Rescue (US)         A7007   SNK 1989
-
-    For some strange reason version 2 of Street Smart runs on Pow hardware!
-
-    Emulation by Bryan McPhail, mish@tendril.co.uk
-
-
-Change Log:
-
-FEB-2003 (AT)
-
-- bug fixes:
-
-    pow37b5yel: incorrect sprite priority
-  powj36rc2gre: scrambled Japanese text in cut scenes
-
-Notes:
-
-  Sprite flickerings and pop-up's not fixed. They look more like
-  sloppy programming than emulation issues. Also suggest redumping
-  sound ROM "dg7", it might be the cause of pow060gre.
-
-***************************************************************************/
+/*
+ *     POW - Prisoners Of War (US)         A7008   SNK 1988
+ *     POW - Prisoners Of War (Japan)      A7008   SNK 1988
+ *     SAR - Search And Rescue (World)     A8007   SNK 1989
+ *     SAR - Search And Rescue (US)        A8007   SNK 1989
+ *     SAR - Search And Rescue (Japan)     A8007   SNK 1989
+ *     Street Smart (US version 1)         A8007   SNK 1989
+ *     Street Smart (US version 2)         A7008   SNK 1989
+ *     Street Smart (World version 1)      A8007   SNK 1989
+ *     Street Smart (Japan version 1)      A8007   SNK 1989
+ *     Ikari III - The Rescue (US)         A7007   SNK 1989
+ *
+ *     For some strange reason version 2 of Street Smart runs on Pow hardware!
+ *
+ *     Emulation by Bryan McPhail, mish@tendril.co.uk
+ *
+ * Change Log:
+ *
+ * FEB-2003 (AT)
+ *
+ * - bug fixes:
+ *
+ *     pow37b5yel: incorrect sprite priority
+ *   powj36rc2gre: scrambled Japanese text in cut scenes
+ *
+ * Notes:
+ *
+ *   Sprite flickerings and pop-up's not fixed. They look more like
+ *   sloppy programming than emulation issues. Also suggest redumping
+ *   sound ROM "dg7", it might be the cause of pow060gre.
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -50,8 +47,6 @@ WRITE16_HANDLER( pow_flipscreen16_w );
 WRITE16_HANDLER( pow_video16_w );
 
 static int invert_controls;
-
-/******************************************************************************/
 
 static READ16_HANDLER( sound_cpu_r )
 {
@@ -132,8 +127,6 @@ static WRITE16_HANDLER( sound_w )
 	cpunum_set_input_line(1,INPUT_LINE_NMI,PULSE_LINE);
 }
 
-/*******************************************************************************/
-
 static ADDRESS_MAP_START( pow_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x040000, 0x043fff) AM_READ(MRA16_RAM)
@@ -155,7 +148,7 @@ static ADDRESS_MAP_START( pow_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x0c0000, 0x0c0001) AM_WRITE(pow_flipscreen16_w)
 	AM_RANGE(0x0f0008, 0x0f0009) AM_WRITE(MWA16_NOP)
 	AM_RANGE(0x100000, 0x100fff) AM_WRITE(pow_video16_w) AM_BASE(&videoram16)
-	AM_RANGE(0x101000, 0x101fff) AM_WRITE(MWA16_NOP) // unknown register writes
+	AM_RANGE(0x101000, 0x101fff) AM_WRITE(MWA16_NOP) /* unknown register writes */
 	AM_RANGE(0x200000, 0x207fff) AM_WRITE(pow_spriteram16_w) AM_BASE(&spriteram16)
 	AM_RANGE(0x400000, 0x400fff) AM_WRITE(pow_paletteram16_word_w) AM_BASE(&paletteram16)
 ADDRESS_MAP_END
@@ -191,8 +184,6 @@ static ADDRESS_MAP_START( searchar_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x400000, 0x400fff) AM_WRITE(pow_paletteram16_word_w) AM_BASE(&paletteram16)
 ADDRESS_MAP_END
 
-/******************************************************************************/
-
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xefff) AM_READ(MRA8_ROM)
 	AM_RANGE(0xf000, 0xf7ff) AM_READ(MRA8_RAM)
@@ -224,7 +215,6 @@ static ADDRESS_MAP_START( sound_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x80, 0x80) AM_WRITE(upd7759_0_reset_w)
 ADDRESS_MAP_END
 
-/******************************************************************************/
 #define POW_IN0\
 	PORT_START_TAG("IN0")	/* Player 1 controls */\
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP	 ) PORT_8WAY\
@@ -608,8 +598,6 @@ POW_IN2
 	PORT_BIT( 0xff, 0x00, IPT_DIAL ) PORT_SENSITIVITY(25) PORT_KEYDELTA(10) PORT_CODE_DEC(KEYCODE_N) PORT_CODE_INC(KEYCODE_M) PORT_REVERSE PORT_PLAYER(2)
 INPUT_PORTS_END
 
-/******************************************************************************/
-
 static const gfx_layout charlayout =
 {
 	8,8,	/* 8*8 chars */
@@ -683,8 +671,6 @@ static const gfx_decode ikari3_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/******************************************************************************/
-
 static void irqhandler(int irq)
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -699,8 +685,6 @@ static struct upd7759_interface upd7759_interface =
 {
 	REGION_SOUND1		/* memory region */
 };
-
-/******************************************************************************/
 
 static MACHINE_DRIVER_START( ikari3 )
 
@@ -852,8 +836,6 @@ static MACHINE_DRIVER_START( streetsm )
 	MDRV_SOUND_CONFIG(upd7759_interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 MACHINE_DRIVER_END
-
-/******************************************************************************/
 
 ROM_START( pow )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )
@@ -1187,14 +1169,10 @@ ROM_START( ikari3nr ) /* Normal Joystick */
 	ROM_LOAD16_BYTE( "ik3-4.c12",  0x000001, 0x10000, CRC(a43af6b5) SHA1(1ad3acadbadd21642932028ecd7c282f7fd02856) )
 ROM_END
 
-/******************************************************************************/
-
 static DRIVER_INIT( searchar )
 {
 	memory_set_bankptr(1, memory_region(REGION_USER1));
 }
-
-/******************************************************************************/
 
 GAME( 1988, pow,      0,        pow,     pow,       0,        ROT0,  "SNK", "P.O.W. - Prisoners of War (US)", 0 )
 GAME( 1988, powj,     pow,      pow,     powj,      0,        ROT0,  "SNK", "Datsugoku - Prisoners of War (Japan)", 0 )

@@ -1,36 +1,36 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/* Deco 156 analysis
-
- Data East chip 156 is an encrypted ARM processor.
-
- The 156 Chip is used on the following games:
-
- deco_mlc.c
-
- Stadium Hero 96 (stadhr96, stadh96a)
- Skull Fang (skullfng)
- Dunk Dream '95 / Hoops '96 (ddream95, hoops96)
-
- deco32.c
-
- Night Slashers (nslasher, nslashej)
-
- simpl156
-
- Charlie Ninja (charlien)
- Magical Drop / Magical Drop Plus / Chain Reaction (magdrop, magdropp, chainrec)
- Joe & Mac Returns (joemacr, joemacra)
- Party Time / Ganbare! Gonta!! 2 (prtytime, gangonta)
-
- deco156.c
-
- Osman (osman)
- Heavy Smash (hvysmsh)
- World Cup Volly '95 (wcvol95)
- Backfire!! (backfire, backfira)
-
-*/
+/*
+ * Deco 156 analysis
+ *
+ * Data East chip 156 is an encrypted ARM processor.
+ *
+ * The 156 Chip is used on the following games:
+ *
+ * deco_mlc.c
+ *
+ * Stadium Hero 96 (stadhr96, stadh96a)
+ * Skull Fang (skullfng)
+ * Dunk Dream '95 / Hoops '96 (ddream95, hoops96)
+ *
+ * deco32.c
+ *
+ * Night Slashers (nslasher, nslashej)
+ *
+ * simpl156
+ *
+ * Charlie Ninja (charlien)
+ * Magical Drop / Magical Drop Plus / Chain Reaction (magdrop, magdropp, chainrec)
+ * Joe & Mac Returns (joemacr, joemacra)
+ * Party Time / Ganbare! Gonta!! 2 (prtytime, gangonta)
+ *
+ * deco156.c
+ *
+ * Osman (osman)
+ * Heavy Smash (hvysmsh)
+ * World Cup Volly '95 (wcvol95)
+ * Backfire!! (backfire, backfira)
+ */
 
 #include "driver.h"
 
@@ -64,7 +64,7 @@ static void decrypt(UINT32 *src, UINT32 *dst, int length)
 
 		dword = src[addr];
 
-		// note that each of the following lines affects exactly two bits
+		/* note that each of the following lines affects exactly two bits */
 
 		if (a & 0x00004) dword ^= 0x04400000;
 		if (a & 0x00008) dword ^= 0x40000004;

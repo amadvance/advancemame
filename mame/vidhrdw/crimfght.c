@@ -6,24 +6,12 @@
 
 static int layer_colorbase[3],sprite_colorbase;
 
-/***************************************************************************
-
-  Callbacks for the K052109
-
-***************************************************************************/
-
 static void tile_callback(int layer,int bank,int *code,int *color)
 {
 	tile_info.flags = (*color & 0x20) ? TILE_FLIPX : 0;
 	*code |= ((*color & 0x1f) << 8) | (bank << 13);
 	*color = layer_colorbase[layer] + ((*color & 0xc0) >> 6);
 }
-
-/***************************************************************************
-
-  Callbacks for the K051960
-
-***************************************************************************/
 
 static void sprite_callback(int *code,int *color,int *priority,int *shadow)
 {
@@ -37,10 +25,10 @@ static void sprite_callback(int *code,int *color,int *priority,int *shadow)
 		case 0x00: *priority = 1; break;
 		case 0x40: *priority = 2; break;
 		case 0x20: *priority = 3; break;
-		/*   0x60 == 0x20 */
-		/*   0x50 priority over F and A, but not over B */
-		/*   0x30 priority over F, but not over A and B */
-		/*   0x70 == 0x30 */
+		/* 0x60 == 0x20 */
+		/* 0x50 priority over F and A, but not over B */
+		/* 0x30 priority over F, but not over A and B */
+		/* 0x70 == 0x30 */
 	}
 	/* bit 7 is on in the "Game Over" sprites, meaning unknown */
 	/* in Aliens it is the top bit of the code, but that's not needed here */
@@ -48,12 +36,9 @@ static void sprite_callback(int *code,int *color,int *priority,int *shadow)
 }
 
 
-/***************************************************************************
-
-    Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( crimfght )
 {
 	paletteram = auto_malloc(0x400);
@@ -71,12 +56,6 @@ VIDEO_START( crimfght )
 }
 
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 VIDEO_UPDATE( crimfght )
 {

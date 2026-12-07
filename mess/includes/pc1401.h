@@ -1,12 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Peter Trauner
-/*********************************************************************
-
-	pc1401.h
-
-	Pocket Computer 1401
-
-*********************************************************************/
+/*
+ * Pocket Computer 1401
+ */
 
 #ifndef PC1401_H
 #define PC1401_H
@@ -39,7 +35,7 @@ VIDEO_UPDATE( pc1401 );
 #define KEY_LEFT input_port_0_r(0)&1
 
 #define KEY_RIGHT input_port_1_r(0)&0x80
-// pc1403 sml
+/* pc1403 sml */
 #define KEY_SHIFT input_port_1_r(0)&0x20
 #define KEY_Q input_port_1_r(0)&0x10
 #define KEY_W input_port_1_r(0)&8

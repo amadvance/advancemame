@@ -1,18 +1,17 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller
-/******************************************************************************
- *  Microtan 65
+/*
+ * Microtan 65
  *
- *  machine driver
+ * machine driver
  *
- *  Juergen Buchmueller <pullmoll@t-online.de>, Jul 2000
+ * Juergen Buchmueller <pullmoll@t-online.de>, Jul 2000
  *
- *  Thanks go to Geoff Macdonald <mail@geoff.org.uk>
- *  for his site http:://www.geo255.redhotant.com
- *  and to Fabrice Frances <frances@ensica.fr>
- *  for his site http://www.ifrance.com/oric/microtan.html
- *
- *****************************************************************************/
+ * Thanks go to Geoff Macdonald <mail@geoff.org.uk>
+ * for his site http:://www.geo255.redhotant.com
+ * and to Fabrice Frances <frances@ensica.fr>
+ * for his site http://www.ifrance.com/oric/microtan.html
+ */
 
 #include "includes/microtan.h"
 #include "devices/cassette.h"
@@ -132,9 +131,11 @@ static char keyboard[8][9][8] = {
 
 static void microtan_set_irq_line(void)
 {
-    /* The 6502 IRQ line is active low and probably driven
-       by open collector outputs (guess). Since MAME/MESS use
-       a non-0 value for ASSERT_LINE we OR the signals here */
+    /*
+     * The 6502 IRQ line is active low and probably driven
+     * by open collector outputs (guess). Since MAME/MESS use
+     * a non-0 value for ASSERT_LINE we OR the signals here
+     */
     cpunum_set_input_line(0, 0, via_0_irq_line | via_1_irq_line | kbd_irq_line);
 }
 
@@ -143,9 +144,6 @@ static mess_image *cassette_device_image(void)
 	return image_from_devtype_and_index(IO_CASSETTE, 0);
 }
 
-/**************************************************************
- * VIA callback functions for VIA #0
- **************************************************************/
 static  READ8_HANDLER (via_0_in_a )
 {
     int data = readinputport(10);
@@ -217,9 +215,6 @@ static void via_0_irq(int state)
     microtan_set_irq_line();
 }
 
-/**************************************************************
- * VIA callback functions for VIA #1
- **************************************************************/
 static  READ8_HANDLER ( via_1_in_a )
 {
     int data = 0xff;
@@ -289,9 +284,6 @@ static void via_1_irq(int state)
     microtan_set_irq_line();
 }
 
-/**************************************************************
- * VIA read wrappers
- **************************************************************/
 #if VERBOSE
 static char *via_name[16] = {
     "PB  ","PA  ","DDRB","DDRA",
@@ -315,9 +307,6 @@ static char *via_name[16] = {
     return data;
 }
 
-/**************************************************************
- * VIA write wrappers
- **************************************************************/
 WRITE8_HANDLER( microtan_via_0_w )
 {
     LOG(("via_0_w (%2d) %s <- %02X\n", offset, via_name[offset], data));
@@ -330,9 +319,6 @@ WRITE8_HANDLER( microtan_via_1_w )
     via_1_w(offset,data);
 }
 
-/**************************************************************
- * VIA interface structure
- **************************************************************/
 static struct via6522_interface via6522[2] =
 {
     {   /* VIA#1 at bfc0-bfcf*/
@@ -417,7 +403,9 @@ WRITE8_HANDLER( microtan_sound_w )
 }
 
 
-/* This callback is called one clock cycle after BFF2 is written (delayed nmi) */
+/**
+ * This callback is called one clock cycle after BFF2 is written (delayed nmi)
+ */
 static void microtan_pulse_nmi(int param)
 {
     cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
@@ -749,7 +737,8 @@ static void microtan_snapshot_copy(UINT8 *snapshot_buff, int snapshot_size)
     if (snapshot_size == 8263)
     {
         int i, base;
-        /********** DMP format
+        /*
+         * DMP format
          * Lower 8k of RAM (0000 to 1fff)
          * 64 bytes of chunky graphics bits (first byte bit is for character at 0200, bit 1=0201, etc)
          * 7 bytes of CPU registers (PCL, PCH, PSW, A, IX, IY, SP)
@@ -772,7 +761,8 @@ static void microtan_snapshot_copy(UINT8 *snapshot_buff, int snapshot_size)
     else
     {
         int i, ramend, base;
-        /********** M65 format ************************************
+        /*
+         * M65 format
          *  2 bytes: File version
          *  2 bytes: RAM size
          *  n bytes: RAM (0000 to RAM Size)
@@ -939,17 +929,17 @@ DRIVER_INIT( microtan )
 
     switch (readinputport(0) & 3)
     {
-        case 0:  // 1K only :)
+        case 0:  /* 1K only :) */
             memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x0400, 0xbbff, 0, 0, MRA8_NOP);
             memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x0400, 0xbbff, 0, 0, MWA8_NOP);
             break;
-        case 1:  // +7K TANEX
+        case 1:  /* +7K TANEX */
             memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x0400, 0x1fff, 0, 0, MRA8_RAM);
             memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x0400, 0x1fff, 0, 0, MWA8_RAM);
             memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x2000, 0xbbff, 0, 0, MRA8_NOP);
             memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x2000, 0xbbff, 0, 0, MWA8_NOP);
             break;
-        default: // +7K TANEX + 40K TANRAM
+        default: /* +7K TANEX + 40K TANRAM */
             memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x0400, 0xbbff, 0, 0, MRA8_RAM);
             memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x0400, 0xbbff, 0, 0, MWA8_RAM);
             break;

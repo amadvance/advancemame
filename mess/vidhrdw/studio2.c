@@ -1,16 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/******************************************************************************
- PeT mess@utanet.at 2000
-******************************************************************************/
+/*
+ * PeT mess@utanet.at 2000
+ */
 #include "driver.h"
 #include "cpu/cdp1802/cdp1802.h"
 
 #include "includes/studio2.h"
 
-/*
-  emulation of the rcata10171v1 (cdp1861) video controller
- */
+/* emulation of the rcata10171v1 (cdp1861) video controller */
 
 
 static struct {
@@ -31,13 +29,15 @@ int studio2_get_vsync(void)
 #define LINES 256
 void studio2_video_sc_w(int state)
 {
-	/* Each state code accounts for one eight-clock machine cycle, including
-	   DMA and the extra execute cycle of long instructions. */
+	/*
+	 * Each state code accounts for one eight-clock machine cycle, including
+	 * DMA and the extra execute cycle of long instructions.
+	 */
 	if (state == CDP1802_STATE_CODE_S3_INTERRUPT)
 		activecpu_set_input_line(CDP1802_INPUT_LINE_INT, INTERNAL_CLEAR_LINE);
 
 	switch (studio2_video.state) {
-	case 0: // deactivated
+	case 0: /* deactivated */
 		break;
 	case 1:
 		studio2_video.count=29;
@@ -57,9 +57,11 @@ void studio2_video_sc_w(int state)
 	case 10:
 		--studio2_video.count;
 		if (studio2_video.count<=0) {
-			/* These callbacks run inside the CPU: change lines immediately,
-			   since queued changes would allow extra DMA transfers. The
-			   shared core updates R0 and accounts for the stolen cycles. */
+			/*
+			 * These callbacks run inside the CPU: change lines immediately,
+			 * since queued changes would allow extra DMA transfers. The
+			 * shared core updates R0 and accounts for the stolen cycles.
+			 */
 			studio2_video.byte=0;
 			activecpu_set_input_line(CDP1802_INPUT_LINE_DMAOUT, INTERNAL_ASSERT_LINE);
 			studio2_video.count+=COLUMNS;
@@ -68,8 +70,10 @@ void studio2_video_sc_w(int state)
 	case 11:
 		--studio2_video.count;
 		if (studio2_video.count<=0) {
-// while dma_activ is high Register0 is corrected for doublescanning
-// after is it waiting for it going high again
+/*
+ * while dma_activ is high Register0 is corrected for doublescanning
+ * after is it waiting for it going high again
+ */
 			studio2_video.dma_activ=1; 
 			studio2_video.count+=COLUMNS;
 			studio2_video.state++;
@@ -131,6 +135,6 @@ VIDEO_UPDATE( studio2 )
  READ8_HANDLER( cdp1861_video_enable_r )
 {
 	studio2_video.state=1;
-	return 0; //?
+	return 0; /* ? */
 }
 

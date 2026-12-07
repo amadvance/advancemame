@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Chris Hardy
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -17,23 +13,21 @@ static int colour_control;
 extern unsigned char spacefb_sound_latch;
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Space FB has one 32 bytes palette PROM, connected to the RGB output this
-  way:
-
-  bit 7 -- 220 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-        -- 220 ohm resistor  -- GREEN
-        -- 470 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 220 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-  bit 0 -- 1  kohm resistor  -- RED
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Space FB has one 32 bytes palette PROM, connected to the RGB output this
+ * way:
+ *
+ * bit 7 -- 220 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ *       -- 220 ohm resistor  -- GREEN
+ *       -- 470 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 220 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ * bit 0 -- 1  kohm resistor  -- RED
+ */
 PALETTE_INIT( spacefb )
 {
 	int i;
@@ -64,7 +58,7 @@ PALETTE_INIT( spacefb )
 		if (i & 3) colortable[i] = i;
 		else colortable[i] = 0;
 	}
-	// RGB background colour flash.. Only red background is actually used
+	/* RGB background colour flash.. Only red background is actually used */
 	palette_set_color(32,0x47,0,0);			/* Red */
 	palette_set_color(33,0,0,0x47);			/* Blue */
 	palette_set_color(34,0x47,0,0x47);		/* Red+Blue */
@@ -88,24 +82,18 @@ logerror("Port #2 = %02d\n",data);
 }
 
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
-
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 VIDEO_UPDATE( spacefb )
 {
 	int offs;
 	int spriteno, col_bit2;
 	int background_colour;
 
-	/*
-        Space Firebird only uses the red background flashing, but since we are documenting the hardware...
-
-    */
+	/* Space Firebird only uses the red background flashing, but since we are documenting the hardware... */
 
 	/* Clear the bitmap */
 	background_colour=0;
@@ -134,9 +122,11 @@ VIDEO_UPDATE( spacefb )
 	/* Draw the sprite/chars */
 	spriteno = (video_control & 0x20) ? 0x80 : 0x00;
 
-	/* A4 of the color PROM, depending on a jumper setting, can either come
-       from the CREF line or from sprite memory. CREF is the default
-       according to the schematics */
+	/*
+	 * A4 of the color PROM, depending on a jumper setting, can either come
+	 * from the CREF line or from sprite memory. CREF is the default
+	 * according to the schematics
+	 */
 	col_bit2 = (video_control & 0x40) ? 0x04 : 0x00;
 
 	for (offs = 0; offs < 128; offs++, spriteno++)

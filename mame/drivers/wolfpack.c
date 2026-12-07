@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Stefan Jokisch
-/***************************************************************************
-
-Atari Wolf Pack (prototype) driver
-
-***************************************************************************/
+/*
+ * Atari Wolf Pack (prototype) driver
+ */
 
 #include "driver.h"
 #include "sound/custom.h"
@@ -114,13 +112,13 @@ static READ8_HANDLER( wolfpack_misc_r )
 	UINT8 val = 0;
 
 	/* BIT0 => SPEECH BUSY */
-	/* BIT1 => COMP SIREN  */
-	/* BIT2 => SPARE       */
-	/* BIT3 => SPARE       */
-	/* BIT4 => COL DETECT  */
-	/* BIT5 => UNUSED      */
-	/* BIT6 => UNUSED      */
-	/* BIT7 => VBLANK      */
+	/* BIT1 => COMP SIREN */
+	/* BIT2 => SPARE */
+	/* BIT3 => SPARE */
+	/* BIT4 => COL DETECT */
+	/* BIT5 => UNUSED */
+	/* BIT6 => UNUSED */
+	/* BIT7 => VBLANK */
 
 	if (!s14001a_speech_busy())
 		val |= 0x01;

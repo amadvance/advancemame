@@ -126,8 +126,10 @@ static inline UINT32 jit_cache_set(UINT32 pc)
 }
 
 #if JIT_CACHE_WAYS > 1 && JIT_CACHE_POLICY == JIT_CACHE_POLICY_TREE_PLRU
-/* Heap-order bits: root 0, left child 1, right child 2.
- * Setting a path bit to the opposite child marks the accessed way recent. */
+/**
+ * Heap-order bits: root 0, left child 1, right child 2.
+ * Setting a path bit to the opposite child marks the accessed way recent.
+ */
 static inline UINT8 jit_cache_tree_mask(int way)
 {
 #if JIT_CACHE_WAYS == 2
@@ -164,7 +166,9 @@ static inline int jit_cache_victim(struct jit_cache *cache, UINT32 index)
 }
 #endif
 
-/* Uncounted probe for invalidation and other maintenance. */
+/**
+ * Uncounted probe for invalidation and other maintenance.
+ */
 static inline struct jit_block *jit_cache_probe(struct jit_cache *cache, UINT32 pc)
 {
 	struct jit_block *set = &cache->table[jit_cache_set(pc) * JIT_CACHE_WAYS];
@@ -201,8 +205,10 @@ static void jit_cache_drop(struct jit_block *block)
 	memset(block, 0, sizeof(*block));
 }
 
-/* Reserve only after the CPU has decided that compilation is allowed.
- * No compiled block may be executing while a slot is dropped or reused. */
+/**
+ * Reserve only after the CPU has decided that compilation is allowed.
+ * No compiled block may be executing while a slot is dropped or reused.
+ */
 static inline struct jit_block *jit_cache_reserve(struct jit_cache *cache, UINT32 pc)
 {
 	UINT32 index = jit_cache_set(pc);
@@ -325,11 +331,13 @@ static void jit_cache_emit_count(struct sljit_compiler *C, UINT64 *counter)
 #define JIT_CACHE_EMIT_COUNT(field) ((void)0)
 #endif
 
-/* Emit a complete associative chain lookup. Clobbers R1/R2, preserves
+/**
+ * Emit a complete associative chain lookup. Clobbers R1/R2, preserves
  * src (R0, a saved register, or an immediate) and the saved cycle register.
  * Tree-PLRU with multiple ways also clobbers R3 (four scratch registers
  * required), holding the set's tree pointer across the way probes.
- * All blocks must share a prologue; entry points follow that prologue. */
+ * All blocks must share a prologue; entry points follow that prologue.
+ */
 static void jit_cache_emit_chain(struct jit_cache *cache, struct sljit_compiler *C, sljit_s32 src, sljit_sw srcw,
 	sljit_s32 cycles, sljit_sw cyclesw)
 {

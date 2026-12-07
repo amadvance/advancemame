@@ -1,74 +1,71 @@
 // license:BSD-3-Clause
 // copyright-holders:Mirko Buffoni
-/***************************************************************************
-
-Senjyo / Star Force / Baluba-louk
-
-driver by Mirko Buffoni
-
-TODO:
-- wrong background colors in baluba, intermissions after round 13
-
-
-This board was obviously born to run Senjyo. Four scrolling layers, gradient
-background, sprite/background priorities, and even a small bitmap for the
-radar. Star Force uses only a small subset of the features.
-
-MAIN BOARD:
-0000-7fff ROM
-8000-8fff RAM
-9000-93ff Video RAM
-9400-97ff Color RAM
-9800-987f Sprites
-9c00-9dff Palette RAM
-a000-a37f Background Video RAM #3
-a800-aaff Background Video RAM #2
-b000-b1ff Background Video RAM #1
-b800-bbff Radar bitmap
-
-read:
-d000      IN0
-d001      IN1
-d002      IN2
-d003      ?
-d004      DSW1
-d005      DSW2
-
-write:
-9e20-9e21 background #1 x position
-9e25      background #1 y position
-9e28-9e29 background #? x position ??
-9e30-9e31 background #2 & #3 x position
-9e35      background #2 & #3 y position
-d000      flip screen
-d002      watchdog reset?
-          IN0/IN1 latch ? ( write before read IN0/IN1 )
-d004      sound command ( pio-a )
-
-SOUND BOARD
-memory read/write
-0000-3fff ROM
-4000-43ff RAM
-
-write
-8000 sound chip channel 1 1st 9f,bf,df,ff
-9000 sound chip channel 2 1st 9f,bf,df,ff
-a000 sound chip channel 3 1st 9f,bf,df,ff
-d000 bit 0-3 single sound volume ( freq = ctc2 )
-e000 ? ( initialize only )
-f000 ? ( initialize only )
-
-I/O read/write
-00   z80pio-A data     ( from sound command )
-01   z80pio-A controll ( mode 1 input )
-02   z80pio-B data     ( no use )
-03   z80pio-B controll ( mode 3 bit i/o )
-08   z80ctc-ch1        ( timer mode cysclk/16, bas clock 15.625KHz )
-09   z80ctc-ch2        ( cascade from ctc-1  , tempo interrupt 88.778Hz )
-0a   z80ctc-ch3        ( timer mode , single sound freq. )
-0b   z80ctc-ch4        ( no use )
-
-***************************************************************************/
+/*
+ * Senjyo / Star Force / Baluba-louk
+ *
+ * driver by Mirko Buffoni
+ *
+ * TODO:
+ * - wrong background colors in baluba, intermissions after round 13
+ *
+ * This board was obviously born to run Senjyo. Four scrolling layers, gradient
+ * background, sprite/background priorities, and even a small bitmap for the
+ * radar. Star Force uses only a small subset of the features.
+ *
+ * MAIN BOARD:
+ * 0000-7fff ROM
+ * 8000-8fff RAM
+ * 9000-93ff Video RAM
+ * 9400-97ff Color RAM
+ * 9800-987f Sprites
+ * 9c00-9dff Palette RAM
+ * a000-a37f Background Video RAM #3
+ * a800-aaff Background Video RAM #2
+ * b000-b1ff Background Video RAM #1
+ * b800-bbff Radar bitmap
+ *
+ * read:
+ * d000      IN0
+ * d001      IN1
+ * d002      IN2
+ * d003      ?
+ * d004      DSW1
+ * d005      DSW2
+ *
+ * write:
+ * 9e20-9e21 background #1 x position
+ * 9e25      background #1 y position
+ * 9e28-9e29 background #? x position ??
+ * 9e30-9e31 background #2 & #3 x position
+ * 9e35      background #2 & #3 y position
+ * d000      flip screen
+ * d002      watchdog reset?
+ *           IN0/IN1 latch ? ( write before read IN0/IN1 )
+ * d004      sound command ( pio-a )
+ *
+ * SOUND BOARD
+ * memory read/write
+ * 0000-3fff ROM
+ * 4000-43ff RAM
+ *
+ * write
+ * 8000 sound chip channel 1 1st 9f,bf,df,ff
+ * 9000 sound chip channel 2 1st 9f,bf,df,ff
+ * a000 sound chip channel 3 1st 9f,bf,df,ff
+ * d000 bit 0-3 single sound volume ( freq = ctc2 )
+ * e000 ? ( initialize only )
+ * f000 ? ( initialize only )
+ *
+ * I/O read/write
+ * 00   z80pio-A data     ( from sound command )
+ * 01   z80pio-A controll ( mode 1 input )
+ * 02   z80pio-B data     ( no use )
+ * 03   z80pio-B controll ( mode 3 bit i/o )
+ * 08   z80ctc-ch1        ( timer mode cysclk/16, bas clock 15.625KHz )
+ * 09   z80ctc-ch2        ( cascade from ctc-1  , tempo interrupt 88.778Hz )
+ * 0a   z80ctc-ch3        ( timer mode , single sound freq. )
+ * 0b   z80ctc-ch4        ( no use )
+ */
 
 #include "driver.h"
 #include "machine/z80ctc.h"
@@ -190,17 +187,17 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x9c00, 0x9dff) AM_WRITE(paletteram_IIBBGGRR_w) AM_BASE(&paletteram)
 	AM_RANGE(0x9e00, 0x9e1f) AM_WRITE(MWA8_RAM) AM_BASE(&senjyo_fgscroll)
 	AM_RANGE(0x9e20, 0x9e21) AM_WRITE(MWA8_RAM) AM_BASE(&senjyo_scrolly3)
-/*  { 0x9e22, 0x9e23, height of the layer (Senjyo only, fixed at 0x380) */
+/* { 0x9e22, 0x9e23, height of the layer (Senjyo only, fixed at 0x380) */
 	AM_RANGE(0x9e25, 0x9e25) AM_WRITE(MWA8_RAM) AM_BASE(&senjyo_scrollx3)
 	AM_RANGE(0x9e27, 0x9e27) AM_WRITE(senjyo_bgstripes_w) AM_BASE(&senjyo_bgstripesram)	/* controls width of background stripes */
 	AM_RANGE(0x9e28, 0x9e29) AM_WRITE(MWA8_RAM) AM_BASE(&senjyo_scrolly2)
-/*  { 0x9e2a, 0x9e2b, height of the layer (Senjyo only, fixed at 0x200) */
+/* { 0x9e2a, 0x9e2b, height of the layer (Senjyo only, fixed at 0x200) */
 	AM_RANGE(0x9e2d, 0x9e2d) AM_WRITE(MWA8_RAM) AM_BASE(&senjyo_scrollx2)
 	AM_RANGE(0x9e30, 0x9e31) AM_WRITE(MWA8_RAM) AM_BASE(&senjyo_scrolly1)
-/*  { 0x9e32, 0x9e33, height of the layer (Senjyo only, fixed at 0x100) */
+/* { 0x9e32, 0x9e33, height of the layer (Senjyo only, fixed at 0x100) */
 	AM_RANGE(0x9e35, 0x9e35) AM_WRITE(MWA8_RAM) AM_BASE(&senjyo_scrollx1)
-/*  { 0x9e38, 0x9e38, probably radar y position (Senjyo only, fixed at 0x61) */
-/*  { 0x9e3d, 0x9e3d, probably radar x position (Senjyo only, 0x00/0xc0 depending on screen flip) */
+/* { 0x9e38, 0x9e38, probably radar y position (Senjyo only, fixed at 0x61) */
+/* { 0x9e3d, 0x9e3d, probably radar x position (Senjyo only, 0x00/0xc0 depending on screen flip) */
 AM_RANGE(0x9e00, 0x9e3f) AM_WRITE(MWA8_RAM)
 	AM_RANGE(0xa000, 0xa7ff) AM_WRITE(senjyo_bg3videoram_w) AM_BASE(&senjyo_bg3videoram)
 	AM_RANGE(0xa800, 0xafff) AM_WRITE(senjyo_bg2videoram_w) AM_BASE(&senjyo_bg2videoram)
@@ -639,12 +636,6 @@ static MACHINE_DRIVER_START( senjyo )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.15)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( senjyo )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for code */

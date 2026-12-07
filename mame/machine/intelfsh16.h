@@ -1,27 +1,27 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
 /*
-    Flash ROM emulation
-
-    Explicitly supports:
-    Intel 28F016S5 (byte-wide)
-    AMD/Fujitsu 29F016 (byte-wide)
-    Sharp LH28F400 (word-wide)
-
-    Flash ROMs use a standardized command set across manufacturers,
-    so this emulation should work even for non-Intel and non-Sharp chips
-    as long as the game doesn't query the maker ID.
-*/
+ * Flash ROM emulation
+ *
+ * Explicitly supports:
+ * Intel 28F016S5 (byte-wide)
+ * AMD/Fujitsu 29F016 (byte-wide)
+ * Sharp LH28F400 (word-wide)
+ *
+ * Flash ROMs use a standardized command set across manufacturers,
+ * so this emulation should work even for non-Intel and non-Sharp chips
+ * as long as the game doesn't query the maker ID.
+ */
 
 /*
-    Differences from MAME:
-
-    Only the 16-bit Intel command set chips of the Taito G-NET (intelfsh16
-    devices of MAME): read array, read ID, read / clear status, word
-    program, block erase with its time and master lock. The contents are
-    host order words, so a driver can point a CPU straight at them.
-    Separate from intelfsh.c, which keeps the behavior of the other drivers.
-*/
+ * Differences from MAME:
+ *
+ * Only the 16-bit Intel command set chips of the Taito G-NET (intelfsh16
+ * devices of MAME): read array, read ID, read / clear status, word
+ * program, block erase with its time and master lock. The contents are
+ * host order words, so a driver can point a CPU straight at them.
+ * Separate from intelfsh.c, which keeps the behavior of the other drivers.
+ */
 
 #ifndef INTELFSH16_H
 #define INTELFSH16_H

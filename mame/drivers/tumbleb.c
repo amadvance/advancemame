@@ -1,189 +1,178 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood,Bryan McPhail
-/***************************************************************************
-
-  the following run on hardware which is physically not the same as
-  Tumble Pop but works in a very similar way.
-
-  Tumblepop             (c) 1991 Data East Corporation (Bootleg 1)
-  Tumblepop             (c) 1991 Data East Corporation (Bootleg 2)
-  Jump Kids             (c) 1993 Comad
-  Metal Saver           (c) 1994 First Amusement
-  Super Trio[1]         (c) 1994 GameAce
-  Fancy World           (c) 1995 Unico
-  Choky! Choky!         (c) 1995 SemiCom
-  Hatch Catch           (c) 1995 SemiCom
-  Cookie & Bibi[2]      (c) 1995 SemiCom
-  SD Fighters           (c) 1996 SemiCom (Korea Only)
-  Magic Purple          (c) 1996 Unico
-  B.C. Story            (c) 1997 SemiCom
-  MuHanSeungBu          (c) 1997 SemiCom (Korea Only)
-  Jumping Pop           (c) 2001 ESD
-
-  [1] has the same sprites as the bootlegs, not much else is the same tho
-
-  [2] test mode crashes the same way on the real board
-
-  Bootleg sound is not quite correct yet (Nothing on bootleg 2).
-  ** at least one of the bootlegs uses a protected PIC to drive the OKI **
-
-  If you reset the game while pressing START1 and START2, "VER 0.00 JAPAN"
-  is put into tile ram then MAME crashes !
-
-  One of the Jump Kids Sprite roms is bad, same with
-  the Sound CPU code, there's one unknown ROM.
-
-  Sometimes a garbage sprite gets left after the SemiCom logo in Hatch
-  Catch - other semicom games on different hw do this too, might just
-  be a bug in their code
-
-  Emulation by Bryan McPhail, mish@tendril.co.uk
-  Jumping Pop sound emulation by R. Belmont
-
-
-Stephh's notes (based on the games M68000 code and some tests) :
-
-1) 'tumblep*' and 'jumpkids'
-
-  - I don't understand the interest of the "Remove Monsters" Dip Switch :
-    as I haven't found a way to "end" a level, I guess that it was used to
-    test the backgrounds and the "platforms".
-
-  - The "Edit Levels" Dip Switch allows you to add/delete monsters and
-    change their position.
-
-    Notes (for 'tumblep', 'tumblepj', 'tumbleb2') :
-      * "worlds" and levels are 0-based (00-09 & 00-09) :
-
-          World      Name
-            0      America
-            1      Brazil
-            2      Asia
-            3      Soviet
-            4      Europe
-            5      Egypt
-            6      Australia
-            7      Antartica
-            8      Stratosphere
-            9      Space
-
-      * As levels x-9 and 9-x are only constitued of a "big boss", you can't
-        edit them !
-      * All data is stored within the range 0x02b8c8-0x02d2c9, but it should be
-        extended to 0x02ebeb (and perhaps 0x02ffff). TO BE CONFIRMED !
-      * Once your levels are ready, turn the Dip Switch OFF and reset the game.
-      * Of course, there is no possibility to save the levels when you exit
-        MAME, nor the way to reload the default ones 8(
-
-    Additional notes (for 'tumblepb') :
-      * All data is stored within the range 0x02b8c8-0x02d2c9, but it should be
-        extended to 0x02ebeb (and perhaps 0x02ebff). TO BE CONFIRMED !
-
-    Additional notes (for 'jumpkids') :
-      * As there are only 9 "worlds", editing "world" 9 ("Space") might cause
-        unpredictable weird results !
-      * The "worlds" names are the same, but the background is different :
-
-          World      Name            Background
-            0      America         Stadium
-            1      Brazil          Beach
-            2      Asia            Planet
-            3      Soviet          Prehistoric Ages
-            4      Europe          Castle
-            5      Egypt           Pyramids
-            6      Australia       Lunar base
-            7      Antartica       Bridge
-            8      Stratosphere    ???
-            9      Space           DOES NOT EXIST !
-
-        As I'm not sure of the description of the background, feel free to
-        improve the previous list.
-      * All data is stored within the range 0x02776e-0x029207, but it should be
-        extended to 0x02ab29 (and perhaps 0x02ab49). TO BE CONFIRMED !
-
-
-2) 'fncywrld'
-
-  - I'm not sure about the release date of this game :
-      * on the title screen, it ALWAYS displays 1996
-      * when "Language" Dip Switch is set to "English", there is a (c) 1996 "warning"
-        screen, but when it is set to "Korean", there is a (c) 1995 "warning" screen !
-
-  - I don't understand the interest of the "Remove Monsters" Dip Switch :
-    as I haven't found a way to "end" a level, I guess that it was used to
-    test the backgrounds and the "platforms".
-
-  - The "Edit Levels" Dip Switch allows you to add/delete monsters and
-    change their position.
-
-    This needs more investigation to get similar infos to the ones for the other
-    games in the driver.
-
-
-
-Hatch Catch
-Semicom, 1995
-
-PCB Layout
-----------
-
-|---------------------------------------------|
-|       M6295  0.UC1  4.096MHz      PAL  6.OR1|
-|YM3016 YM2151 6116                      7.OR2|
-|uPC1241H  PAL 1.UA7                     8.OR3|
-|         Z80B        6116               9.OR4|
-|                     6116             6116   |
-|                    PAL               6116   |
-|J                   PAL               PAL    |
-|A  PAL                                       |
-|M  6116                                   PAL|
-|M  6116                                      |
-|A  PAL PAL                                   |
-|   PAL                        4.M5           |
-|DSW1                          5.M6           |
-|             15MHz                           |
-|DSW2           62256          6264           |
-|               62256          6264    ACTEL  |
-|        68000  2.B16          PAL     A1020B |
-|87C52          3.B17                 (PLCC84)|
-|---------------------------------------------|
-
-Notes:
-        68k clock: 15MHz
-        Z80 clock: 3.42719MHz  <-- strange clock, but verified correct.
-      M6295 clock: 1.024MHz, sample rate = /132
-      87C52 clock: 15MHz
-     YM2151 clock: 3.42719MHz
-            VSync: 60Hz
-
-
- Jumping Pop
- -----------
-
- Jumping Pop is a complete rip-off of Tumble Pop, not even the levels have
- been changed, it simply has different hardware and new 8bpp backgrounds!
-
- Pang Pang
- ---------
-
- You can't select anything except the first stage on the 'select a stage'
- screen.
-
- If you get a high score then your entry in the high-score table will be
- corrupt.
-
- There is a chance that both of these are bugs of the original game, it is
- just a cheap hack of Tumble Pop afterall.  The board doesn't work so it's
- impossible to test.
-
- The sound is driven by a read-protected PIC, as is the case with the
- tumblepb2 bootleg.  I've simulated the sound in tumbleb2 and am using
- the same simulation code in pangpang, although pangpang has a few extra
- sounds which are not mapped.  As the board does not work the accuracy
- of the sound simulation cannot be verified.
-
-
-***************************************************************************/
+/*
+ *   the following run on hardware which is physically not the same as
+ *   Tumble Pop but works in a very similar way.
+ *
+ *   Tumblepop             (c) 1991 Data East Corporation (Bootleg 1)
+ *   Tumblepop             (c) 1991 Data East Corporation (Bootleg 2)
+ *   Jump Kids             (c) 1993 Comad
+ *   Metal Saver           (c) 1994 First Amusement
+ *   Super Trio[1]         (c) 1994 GameAce
+ *   Fancy World           (c) 1995 Unico
+ *   Choky! Choky!         (c) 1995 SemiCom
+ *   Hatch Catch           (c) 1995 SemiCom
+ *   Cookie & Bibi[2]      (c) 1995 SemiCom
+ *   SD Fighters           (c) 1996 SemiCom (Korea Only)
+ *   Magic Purple          (c) 1996 Unico
+ *   B.C. Story            (c) 1997 SemiCom
+ *   MuHanSeungBu          (c) 1997 SemiCom (Korea Only)
+ *   Jumping Pop           (c) 2001 ESD
+ *
+ *   [1] has the same sprites as the bootlegs, not much else is the same tho
+ *
+ *   [2] test mode crashes the same way on the real board
+ *
+ *   Bootleg sound is not quite correct yet (Nothing on bootleg 2).
+ *   ** at least one of the bootlegs uses a protected PIC to drive the OKI **
+ *
+ *   If you reset the game while pressing START1 and START2, "VER 0.00 JAPAN"
+ *   is put into tile ram then MAME crashes !
+ *
+ *   One of the Jump Kids Sprite roms is bad, same with
+ *   the Sound CPU code, there's one unknown ROM.
+ *
+ *   Sometimes a garbage sprite gets left after the SemiCom logo in Hatch
+ *   Catch - other semicom games on different hw do this too, might just
+ *   be a bug in their code
+ *
+ *   Emulation by Bryan McPhail, mish@tendril.co.uk
+ *   Jumping Pop sound emulation by R. Belmont
+ *
+ * Stephh's notes (based on the games M68000 code and some tests) :
+ *
+ * 1) 'tumblep*' and 'jumpkids'
+ *
+ *   - I don't understand the interest of the "Remove Monsters" Dip Switch :
+ *     as I haven't found a way to "end" a level, I guess that it was used to
+ *     test the backgrounds and the "platforms".
+ *
+ *   - The "Edit Levels" Dip Switch allows you to add/delete monsters and
+ *     change their position.
+ *
+ *     Notes (for 'tumblep', 'tumblepj', 'tumbleb2') :
+ *       * "worlds" and levels are 0-based (00-09 & 00-09) :
+ *
+ *           World      Name
+ *             0      America
+ *             1      Brazil
+ *             2      Asia
+ *             3      Soviet
+ *             4      Europe
+ *             5      Egypt
+ *             6      Australia
+ *             7      Antartica
+ *             8      Stratosphere
+ *             9      Space
+ *
+ *       * As levels x-9 and 9-x are only constitued of a "big boss", you can't
+ *         edit them !
+ *       * All data is stored within the range 0x02b8c8-0x02d2c9, but it should be
+ *         extended to 0x02ebeb (and perhaps 0x02ffff). TO BE CONFIRMED !
+ *       * Once your levels are ready, turn the Dip Switch OFF and reset the game.
+ *       * Of course, there is no possibility to save the levels when you exit
+ *         MAME, nor the way to reload the default ones 8(
+ *
+ *     Additional notes (for 'tumblepb') :
+ *       * All data is stored within the range 0x02b8c8-0x02d2c9, but it should be
+ *         extended to 0x02ebeb (and perhaps 0x02ebff). TO BE CONFIRMED !
+ *
+ *     Additional notes (for 'jumpkids') :
+ *       * As there are only 9 "worlds", editing "world" 9 ("Space") might cause
+ *         unpredictable weird results !
+ *       * The "worlds" names are the same, but the background is different :
+ *
+ *           World      Name            Background
+ *             0      America         Stadium
+ *             1      Brazil          Beach
+ *             2      Asia            Planet
+ *             3      Soviet          Prehistoric Ages
+ *             4      Europe          Castle
+ *             5      Egypt           Pyramids
+ *             6      Australia       Lunar base
+ *             7      Antartica       Bridge
+ *             8      Stratosphere    ???
+ *             9      Space           DOES NOT EXIST !
+ *
+ *         As I'm not sure of the description of the background, feel free to
+ *         improve the previous list.
+ *       * All data is stored within the range 0x02776e-0x029207, but it should be
+ *         extended to 0x02ab29 (and perhaps 0x02ab49). TO BE CONFIRMED !
+ *
+ * 2) 'fncywrld'
+ *
+ *   - I'm not sure about the release date of this game :
+ *       * on the title screen, it ALWAYS displays 1996
+ *       * when "Language" Dip Switch is set to "English", there is a (c) 1996 "warning"
+ *         screen, but when it is set to "Korean", there is a (c) 1995 "warning" screen !
+ *
+ *   - I don't understand the interest of the "Remove Monsters" Dip Switch :
+ *     as I haven't found a way to "end" a level, I guess that it was used to
+ *     test the backgrounds and the "platforms".
+ *
+ *   - The "Edit Levels" Dip Switch allows you to add/delete monsters and
+ *     change their position.
+ *
+ *     This needs more investigation to get similar infos to the ones for the other
+ *     games in the driver.
+ *
+ * Hatch Catch
+ * Semicom, 1995
+ *
+ * PCB Layout
+ *
+ * |---------------------------------------------|
+ * |       M6295  0.UC1  4.096MHz      PAL  6.OR1|
+ * |YM3016 YM2151 6116                      7.OR2|
+ * |uPC1241H  PAL 1.UA7                     8.OR3|
+ * |         Z80B        6116               9.OR4|
+ * |                     6116             6116   |
+ * |                    PAL               6116   |
+ * |J                   PAL               PAL    |
+ * |A  PAL                                       |
+ * |M  6116                                   PAL|
+ * |M  6116                                      |
+ * |A  PAL PAL                                   |
+ * |   PAL                        4.M5           |
+ * |DSW1                          5.M6           |
+ * |             15MHz                           |
+ * |DSW2           62256          6264           |
+ * |               62256          6264    ACTEL  |
+ * |        68000  2.B16          PAL     A1020B |
+ * |87C52          3.B17                 (PLCC84)|
+ * |---------------------------------------------|
+ *
+ * Notes:
+ *         68k clock: 15MHz
+ *         Z80 clock: 3.42719MHz  <-- strange clock, but verified correct.
+ *       M6295 clock: 1.024MHz, sample rate = /132
+ *       87C52 clock: 15MHz
+ *      YM2151 clock: 3.42719MHz
+ *             VSync: 60Hz
+ *
+ *  Jumping Pop
+ *
+ *  Jumping Pop is a complete rip-off of Tumble Pop, not even the levels have
+ *  been changed, it simply has different hardware and new 8bpp backgrounds!
+ *
+ *  Pang Pang
+ *
+ *  You can't select anything except the first stage on the 'select a stage'
+ *  screen.
+ *
+ *  If you get a high score then your entry in the high-score table will be
+ *  corrupt.
+ *
+ *  There is a chance that both of these are bugs of the original game, it is
+ *  just a cheap hack of Tumble Pop afterall.  The board doesn't work so it's
+ *  impossible to test.
+ *
+ *  The sound is driven by a read-protected PIC, as is the case with the
+ *  tumblepb2 bootleg.  I've simulated the sound in tumbleb2 and am using
+ *  the same simulation code in pangpang, although pangpang has a few extra
+ *  sounds which are not mapped.  As the board does not work the accuracy
+ *  of the sound simulation cannot be verified.
+ */
 
 #include "driver.h"
 #include "cpu/i8051/i8051.h"
@@ -238,12 +227,10 @@ static UINT16 *mainram;
 static UINT16 *maincpu;
 
 
-/******************************************************************************/
-
 static WRITE16_HANDLER( tumblepb_oki_w )
 {
 	OKIM6295_data_0_w(0,data&0xff);
-    /* STUFF IN OTHER BYTE TOO..*/
+    /* STUFF IN OTHER BYTE TOO.. */
 }
 
 static READ16_HANDLER( tumblepb_prot_r )
@@ -263,8 +250,6 @@ static WRITE16_HANDLER( jumppop_sound_w )
 	cpunum_set_input_line( 1, 0, ASSERT_LINE );
 }
 
-/******************************************************************************/
-
 static READ16_HANDLER( tumblepopb_controls_r )
 {
  	switch (offset<<1)
@@ -283,73 +268,71 @@ static READ16_HANDLER( tumblepopb_controls_r )
 	return -0;
 }
 
-/******************************************************************************/
+/*
+ * Tumble Pop Bootleg Sound Simulation + Notes
+ *   tumblepb2 uses a PIC for the sound cpu, this is read protected, so we have to simulate it
+ *
+ * 1-11 are instruments
+ * 12 - enemy bounce off sides
+ * 13 - collect coin/item
+ * 14 - ??
+ * 15 - suck clown
+ * 16 - suck man
+ * 17 - power up item
+ * 18 - general suck
+ * 19 - another suck? or unused?
+ * 1a - world 1 clown boss bomb explode (maybe)..
+ * 1b - brazil boss, fire from ground
+ * 1c - pop?
+ * 1d - world 1 clown boss hit
+ * 1e - america, turtle spit
+ * 1f - man spitting fire
+ * 20 - france boss die (maybe) / antartica boss land
+ * 21 - france boss being hit
+ * 22 - taken too long
+ * 23 - used for brazil music?
+ * 24 - used for brazil music?
+ * 25 - egypt world genie boss sound
+ * 26 - final boss
+ * 27 - bag explode warning
+ * 28 - Let's Clean Up
+ * 29 - Tumble Pop! (between levels..)
+ * 2a - You Did It!
+ * 2b - Death
+ * 2c - france world boss arms / snowman fire in antartica
+ * 2d - space enemy fire
+ * 2e - egypt world genie appear
+ * 2f - coin
+ * 30 - france cannon fire
+ * 31 - giant vacuum? (i got this once on antartica..)
+ * 32 - world 1 clown boss bomb bounce
+ * 33 - end level
+ * 34 - end world?
+ */
 
-/*  Tumble Pop Bootleg Sound Simulation + Notes
-  tumblepb2 uses a PIC for the sound cpu, this is read protected, so we have to simulate it
-
-1-11 are instruments
-12 - enemy bounce off sides
-13 - collect coin/item
-14 - ??
-15 - suck clown
-16 - suck man
-17 - power up item
-18 - general suck
-19 - another suck? or unused?
-1a - world 1 clown boss bomb explode (maybe)..
-1b - brazil boss, fire from ground
-1c - pop?
-1d - world 1 clown boss hit
-1e - america, turtle spit
-1f - man spitting fire
-20 - france boss die (maybe) / antartica boss land
-21 - france boss being hit
-22 - taken too long
-23 - used for brazil music?
-24 - used for brazil music?
-25 - egypt world genie boss sound
-26 - final boss
-27 - bag explode warning
-28 - Let's Clean Up
-29 - Tumble Pop! (between levels..)
-2a - You Did It!
-2b - Death
-2c - france world boss arms / snowman fire in antartica
-2d - space enemy fire
-2e - egypt world genie appear
-2f - coin
-30 - france cannon fire
-31 - giant vacuum? (i got this once on antartica..)
-32 - world 1 clown boss bomb bounce
-33 - end level
-34 - end world?
-
-*/
-
-/* music
-
-command 1 - stop?
-
-        4 - map screen
-        5 - america
-        6 - asia
-        7 - egypt
-        8 - antartica
-        9 - brazil
-        a - japan
-        b - australia
-        c - france
-        d - how to play
-
-
-        f - stage clear
-        10 - boss stage
-        12 - between levels
-
-        -- there are more tunes than we have music banks..
-           i guess some get repeated
-*/
+/*
+ * music
+ *
+ * command 1 - stop?
+ *
+ *         4 - map screen
+ *         5 - america
+ *         6 - asia
+ *         7 - egypt
+ *         8 - antartica
+ *         9 - brazil
+ *         a - japan
+ *         b - australia
+ *         c - france
+ *         d - how to play
+ *
+ *         f - stage clear
+ *         10 - boss stage
+ *         12 - between levels
+ *
+ *         -- there are more tunes than we have music banks..
+ *            i guess some get repeated
+ */
 
 
 
@@ -379,7 +362,7 @@ INTERRUPT_GEN( tumbleb2_interrupt )
 }
 
 static int tumbleb_sound_lookup[256] = {
-	/*0     1     2     3     4     5     6     7     8     9     a     b     c     d     e    f*/
+	/* 0     1     2     3     4     5     6     7     8     9     a     b     c     d     e    f */
 	0x00,  -2,  0x00, 0x00,   -2,   -2,   -2,   -2,   -2,   -2,   -2,   -2,   -2,   -2, 0x00,   -2, /* 0 */
 	  -2, 0x00,   -2, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, /* 1 */
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, /* 2 */
@@ -398,7 +381,9 @@ static int tumbleb_sound_lookup[256] = {
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00  /* f */
 };
 
-/* we use channels 1,2,3 for sound effects, and channel 4 for music */
+/**
+ * We use channels 1,2,3 for sound effects, and channel 4 for music
+ */
 void tumbleb2_set_music_bank(int bank)
 {
 	UINT8 *oki = memory_region(REGION_SOUND1);
@@ -427,22 +412,23 @@ void tumbleb2_play_sound (int data)
 }
 
 /* yay for terrible looped music .. there aren't even enough songs for all the levels */
-// bank 0 - tune 1 = end of level
-// bank 0 - tune 2 = end of stage?
-// bank 1 = map screen
-// bank 2 = asia
-// bank 3 = antartica?
-// bank 4 = south america
-// bank 5 = australia
-// bank 6 = america?? or europe?
-// bank 7 = how to play?
-// bank 8 = boss???
-
+/**
+ * Bank 0 - tune 1 = end of level
+ * bank 0 - tune 2 = end of stage?
+ * bank 1 = map screen
+ * bank 2 = asia
+ * bank 3 = antartica?
+ * bank 4 = south america
+ * bank 5 = australia
+ * bank 6 = america?? or europe?
+ * bank 7 = how to play?
+ * bank 8 = boss???
+ */
 void process_tumbleb2_music_command(int data)
 {
 	int status = OKIM6295_status_0_r(0);
 
-	if (data == 1) // stop?
+	if (data == 1) /* stop? */
 	{
 		if ((status&0x08)==0x08)
 		{
@@ -455,75 +441,75 @@ void process_tumbleb2_music_command(int data)
 		if (tumbleb2_music_is_playing != data)
 		{
 			tumbleb2_music_is_playing = data;
-			OKIM6295_data_0_w(0,0x40); // stop the current music
+			OKIM6295_data_0_w(0,0x40); /* stop the current music */
 			switch (data)
 			{
-				case 0x04: // map screen
+				case 0x04: /* map screen */
 					tumblep_music_bank = 1;
 					tumblep_music_command = 0x38;
 					break;
 
-				case 0x05: // america
+				case 0x05: /* america */
 					tumblep_music_bank = 6;
 					tumblep_music_command = 0x38;
 					break;
 
-				case 0x06: // asia
+				case 0x06: /* asia */
 					tumblep_music_bank = 2;
 					tumblep_music_command = 0x38;
 					break;
 
-				case 0x07: // africa/egypt -- don't seem to have a tune for this one
+				case 0x07: /* africa/egypt -- don't seem to have a tune for this one */
 					tumblep_music_bank = 4;
 					tumblep_music_command = 0x38;
 					break;
 
-				case 0x08: // antartica
+				case 0x08: /* antartica */
 					tumblep_music_bank = 3;
 					tumblep_music_command = 0x38;
 					break;
 
-				case 0x09: // brazil / south america
+				case 0x09: /* brazil / south america */
 					tumblep_music_bank = 4;
 					tumblep_music_command = 0x38;
 					break;
 
-				case 0x0a: // japan -- don't seem to have a tune
+				case 0x0a: /* japan -- don't seem to have a tune */
 					tumblep_music_bank = 2;
 					tumblep_music_command = 0x38;
 					break;
 
-				case 0x0b: // australia
+				case 0x0b: /* australia */
 					tumblep_music_bank = 5;
 					tumblep_music_command = 0x38;
 					break;
 
-				case 0x0c: // france/europe
+				case 0x0c: /* france/europe */
 					tumblep_music_bank = 6;
 					tumblep_music_command = 0x38;
 					break;
 
-				case 0x0d: // how to play
+				case 0x0d: /* how to play */
 					tumblep_music_bank = 7;
 					tumblep_music_command = 0x38;
 					break;
 
-				case 0x0f: // stage clear
+				case 0x0f: /* stage clear */
 					tumblep_music_bank = 0;
 					tumblep_music_command = 0x33;
 					break;
 
-				case 0x10: // boss stage
+				case 0x10: /* boss stage */
 					tumblep_music_bank = 8;
 					tumblep_music_command = 0x38;
 					break;
 
-				case 0x12: // world clear
+				case 0x12: /* world clear */
 					tumblep_music_bank = 0;
 					tumblep_music_command = 0x34;
 					break;
 
-				default: // anything else..
+				default: /* anything else.. */
 					tumblep_music_bank = 8;
 					tumblep_music_command = 0x38;
 					break;
@@ -558,8 +544,6 @@ WRITE16_HANDLER(tumbleb2_soundmcu_w)
 	}
 }
 
-/******************************************************************************/
-
 static ADDRESS_MAP_START( tumblepopb_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x100000, 0x100001) AM_READ(tumblepb_prot_r)
@@ -572,7 +556,7 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( tumblepopb_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 #if TUMBLEP_HACK
-	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_RAM)	// To write levels modifications
+	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_RAM)	/* To write levels modifications */
 #else
 	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM)
 #endif
@@ -580,7 +564,7 @@ static ADDRESS_MAP_START( tumblepopb_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x120000, 0x123fff) AM_WRITE(MWA16_RAM) AM_BASE(&tumblepb_mainram)
 	AM_RANGE(0x140000, 0x1407ff) AM_WRITE(paletteram16_xxxxBBBBGGGGRRRR_word_w) AM_BASE(&paletteram16)
 	AM_RANGE(0x160000, 0x1607ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size) /* Bootleg sprite buffer */
-	AM_RANGE(0x160800, 0x160807) AM_WRITE(MWA16_RAM) // writes past the end of spriteram
+	AM_RANGE(0x160800, 0x160807) AM_WRITE(MWA16_RAM) /* writes past the end of spriteram */
 	AM_RANGE(0x18000c, 0x18000d) AM_WRITE(MWA16_NOP)
 	AM_RANGE(0x1a0000, 0x1a07ff) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x300000, 0x30000f) AM_WRITE(tumblepb_control_0_w)
@@ -595,7 +579,7 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( fncywld_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x100000, 0x100001) AM_READ(YM2151_status_port_0_lsb_r)
-	AM_RANGE(0x100002, 0x100003) AM_READ(MRA16_NOP) // ym?
+	AM_RANGE(0x100002, 0x100003) AM_READ(MRA16_NOP) /* ym? */
 	AM_RANGE(0x100004, 0x100005) AM_READ(OKIM6295_status_0_lsb_r)
 	AM_RANGE(0x140000, 0x140fff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x160000, 0x1607ff) AM_READ(MRA16_RAM)
@@ -603,12 +587,12 @@ static ADDRESS_MAP_START( fncywld_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x320000, 0x321fff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x322000, 0x323fff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x1a0000, 0x1a07ff) AM_READ(MRA16_RAM)
-	AM_RANGE(0xff0000, 0xffffff) AM_READ(MRA16_RAM) // RAM
+	AM_RANGE(0xff0000, 0xffffff) AM_READ(MRA16_RAM) /* RAM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( fncywld_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 #if FNCYWLD_HACK
-	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_RAM)	// To write levels modifications
+	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_RAM)	/* To write levels modifications */
 #else
 	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM)
 #endif
@@ -627,7 +611,7 @@ static ADDRESS_MAP_START( fncywld_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x340400, 0x34047f) AM_WRITE(MWA16_NOP) /* Unused col scroll */
 	AM_RANGE(0x342000, 0x3421ff) AM_WRITE(MWA16_NOP)
 	AM_RANGE(0x342400, 0x34247f) AM_WRITE(MWA16_NOP)
-	AM_RANGE(0xff0000, 0xffffff) AM_WRITE(MWA16_RAM) // RAM
+	AM_RANGE(0xff0000, 0xffffff) AM_WRITE(MWA16_RAM) /* RAM */
 ADDRESS_MAP_END
 
 
@@ -659,7 +643,7 @@ static ADDRESS_MAP_START( sdfight_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x300000, 0x30000f) AM_WRITE(tumblepb_control_0_w)
 	AM_RANGE(0x320000, 0x320fff) AM_WRITE(tumblepb_pf1_data_w) AM_BASE(&tumblepb_pf1_data)
 	AM_RANGE(0x322000, 0x322fff) AM_WRITE(tumblepb_pf2_data_w) AM_BASE(&tumblepb_pf2_data)
-	AM_RANGE(0x341000, 0x342fff) AM_WRITE(MWA16_RAM) // extra ram?
+	AM_RANGE(0x341000, 0x342fff) AM_WRITE(MWA16_RAM) /* extra ram? */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( htchctch_readmem, ADDRESS_SPACE_PROGRAM, 16 )
@@ -685,7 +669,7 @@ static ADDRESS_MAP_START( htchctch_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x300000, 0x30000f) AM_WRITE(tumblepb_control_0_w)
 	AM_RANGE(0x320000, 0x320fff) AM_WRITE(tumblepb_pf1_data_w) AM_BASE(&tumblepb_pf1_data)
 	AM_RANGE(0x322000, 0x322fff) AM_WRITE(tumblepb_pf2_data_w) AM_BASE(&tumblepb_pf2_data)
-	AM_RANGE(0x341000, 0x342fff) AM_WRITE(MWA16_RAM) // extra ram?
+	AM_RANGE(0x341000, 0x342fff) AM_WRITE(MWA16_RAM) /* extra ram? */
 ADDRESS_MAP_END
 
 
@@ -723,8 +707,10 @@ static ADDRESS_MAP_START( jumppop_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 
 	AM_RANGE(0x300000, 0x303fff) AM_WRITE(tumblepb_pf2_data_w) AM_BASE(&tumblepb_pf2_data)
 	AM_RANGE(0x320000, 0x323fff) AM_WRITE(tumblepb_pf1_data_w) AM_BASE(&tumblepb_pf1_data)
-//  AM_RANGE(0x300000, 0x303fff) AM_WRITE(MWA16_RAM)
-//  AM_RANGE(0x320000, 0x323fff) AM_WRITE(MWA16_RAM)
+/*
+ * AM_RANGE(0x300000, 0x303fff) AM_WRITE(MWA16_RAM)
+ * AM_RANGE(0x320000, 0x323fff) AM_WRITE(MWA16_RAM)
+ */
 	AM_RANGE(0x380000, 0x38000f) AM_WRITE(MWA16_RAM) AM_BASE(&jumppop_control)
 
 ADDRESS_MAP_END
@@ -762,7 +748,7 @@ static ADDRESS_MAP_START( pangpang_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x120000, 0x123fff) AM_WRITE(MWA16_RAM) AM_BASE(&tumblepb_mainram)
 	AM_RANGE(0x140000, 0x1407ff) AM_WRITE(paletteram16_xxxxBBBBGGGGRRRR_word_w) AM_BASE(&paletteram16)
 	AM_RANGE(0x160000, 0x1607ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size) /* Bootleg sprite buffer */
-	AM_RANGE(0x160800, 0x160807) AM_WRITE(MWA16_RAM) // writes past the end of spriteram
+	AM_RANGE(0x160800, 0x160807) AM_WRITE(MWA16_RAM) /* writes past the end of spriteram */
 	AM_RANGE(0x1a0000, 0x1a07ff) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x300000, 0x30000f) AM_WRITE(tumblepb_control_0_w)
 	AM_RANGE(0x320000, 0x321fff) AM_WRITE(pangpang_pf1_data_w) AM_BASE(&tumblepb_pf1_data)
@@ -773,7 +759,7 @@ static ADDRESS_MAP_START( magipur_readmem, ADDRESS_SPACE_PROGRAM, 16 )
     AM_RANGE(0x000000, 0x00ffff) AM_READ(MRA16_RAM)
 	AM_RANGE(0xf00000, 0xffffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x100000, 0x100001) AM_READ(YM2151_status_port_0_lsb_r)
-	AM_RANGE(0x100002, 0x100003) AM_READ(MRA16_NOP) // ym?
+	AM_RANGE(0x100002, 0x100003) AM_READ(MRA16_NOP) /* ym? */
 	AM_RANGE(0x100004, 0x100005) AM_READ(OKIM6295_status_0_lsb_r)
 	AM_RANGE(0x140000, 0x140fff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x160000, 0x1607ff) AM_READ(MRA16_RAM)
@@ -781,7 +767,7 @@ static ADDRESS_MAP_START( magipur_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x320000, 0x321fff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x322000, 0x323fff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x1a0000, 0x1a07ff) AM_READ(MRA16_RAM)
-	AM_RANGE(0xff0000, 0xffffff) AM_READ(MRA16_RAM) // RAM
+	AM_RANGE(0xff0000, 0xffffff) AM_READ(MRA16_RAM) /* RAM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( magipur_writemem, ADDRESS_SPACE_PROGRAM, 16 )
@@ -803,10 +789,8 @@ static ADDRESS_MAP_START( magipur_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x340400, 0x34047f) AM_WRITE(MWA16_NOP) /* Unused col scroll */
 	AM_RANGE(0x342000, 0x3421ff) AM_WRITE(MWA16_NOP)
 	AM_RANGE(0x342400, 0x34247f) AM_WRITE(MWA16_NOP)
-	AM_RANGE(0xff0000, 0xffffff) AM_WRITE(MWA16_RAM) // RAM
+	AM_RANGE(0xff0000, 0xffffff) AM_WRITE(MWA16_RAM) /* RAM */
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 static WRITE8_HANDLER( YM2151_w )
 {
@@ -825,8 +809,8 @@ WRITE16_HANDLER( semicom_soundcmd_w )
 	if (ACCESSING_LSB)
 	{
 		soundlatch_w(0,data & 0xff);
-		// needed for Super Trio which reads the sound with polling
-//      cpu_spinuntil_time(TIME_IN_USEC(100));
+		/* needed for Super Trio which reads the sound with polling */
+/* cpu_spinuntil_time(TIME_IN_USEC(100)); */
 		cpu_boost_interleave(0, TIME_IN_USEC(20));
 
 	}
@@ -852,7 +836,7 @@ static ADDRESS_MAP_START( semicom_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf000, 0xf000) AM_WRITE(YM2151_register_port_0_w)
 	AM_RANGE(0xf001, 0xf001) AM_WRITE(YM2151_data_port_0_w)
 	AM_RANGE(0xf002, 0xf002) AM_WRITE(OKIM6295_data_0_w)
-//  AM_RANGE(0xf006, 0xf006) ??
+/* AM_RANGE(0xf006, 0xf006) ?? */
 	AM_RANGE(0xf00e, 0xf00e) AM_WRITE(oki_sound_bank_w)
 ADDRESS_MAP_END
 
@@ -901,7 +885,7 @@ static ADDRESS_MAP_START( jumpkids_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x120000, 0x123fff) AM_WRITE(MWA16_RAM) AM_BASE(&tumblepb_mainram)
 	AM_RANGE(0x140000, 0x1407ff) AM_WRITE(paletteram16_xxxxBBBBGGGGRRRR_word_w) AM_BASE(&paletteram16)
 	AM_RANGE(0x160000, 0x1607ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size) /* Bootleg sprite buffer */
-	AM_RANGE(0x160800, 0x160807) AM_WRITE(MWA16_RAM) // writes past the end of spriteram
+	AM_RANGE(0x160800, 0x160807) AM_WRITE(MWA16_RAM) /* writes past the end of spriteram */
 	AM_RANGE(0x18000c, 0x18000d) AM_WRITE(MWA16_NOP)
 	AM_RANGE(0x1a0000, 0x1a07ff) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x300000, 0x30000f) AM_WRITE(tumblepb_control_0_w)
@@ -929,8 +913,6 @@ static ADDRESS_MAP_START( jumpkids_sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x9800, 0x9800) AM_READWRITE(OKIM6295_status_0_r, OKIM6295_data_0_w)
 	AM_RANGE(0xa000, 0xa000) AM_READ(soundlatch_r)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 INPUT_PORTS_START( tumblepb )
 	PORT_START	/* Player 1 controls */
@@ -1003,14 +985,14 @@ INPUT_PORTS_START( tumblepb )
 #if TUMBLEP_HACK
 	PORT_DIPNAME( 0x08, 0x08, "Remove Monsters" )
 #else
-	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unused ) )		// See notes
+	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unused ) )		/* See notes */
 #endif
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 #if TUMBLEP_HACK
 	PORT_DIPNAME( 0x04, 0x04, "Edit Levels" )
 #else
-	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unused ) )		// See notes
+	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unused ) )		/* See notes */
 #endif
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -1058,7 +1040,7 @@ INPUT_PORTS_START( fncywld )
 	PORT_DIPSETTING(    0x20, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(    0x60, DEF_STR( 2C_1C ) )
-//  PORT_DIPSETTING(    0x00, DEF_STR( 2C_1C ) )        // duplicated setting
+/* PORT_DIPSETTING(    0x00, DEF_STR( 2C_1C ) )        // duplicated setting */
 	PORT_DIPSETTING(    0xe0, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0xc0, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_3C ) )
@@ -1069,7 +1051,7 @@ INPUT_PORTS_START( fncywld )
 	PORT_DIPNAME( 0x08, 0x00, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Language ) )			// only seems to the title screen
+	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Language ) )			/* only seems to the title screen */
 	PORT_DIPSETTING(    0x04, DEF_STR( English ) )
 	PORT_DIPSETTING(    0x00, "Korean" )
 	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Flip_Screen ) )
@@ -1085,7 +1067,7 @@ INPUT_PORTS_START( fncywld )
 	PORT_DIPSETTING(    0x00, "2" )
 	PORT_DIPSETTING(    0xc0, "3" )
 	PORT_DIPSETTING(    0x40, "4" )
-	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Difficulty ) )	// to be confirmed
+	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Difficulty ) )	/* to be confirmed */
 	PORT_DIPSETTING(    0x30, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Normal ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( Hard ) )
@@ -1094,14 +1076,14 @@ INPUT_PORTS_START( fncywld )
 #if FNCYWLD_HACK
 	PORT_DIPNAME( 0x08, 0x08, "Remove Monsters" )
 #else
-	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unused ) )		// See notes
+	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unused ) )		/* See notes */
 #endif
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 #if FNCYWLD_HACK
 	PORT_DIPNAME( 0x04, 0x04, "Edit Levels" )
 #else
-	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unused ) )		// See notes
+	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unused ) )		/* See notes */
 #endif
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -1888,56 +1870,56 @@ INPUT_PORTS_START( jumppop )
 	PORT_DIPSETTING(      0xc000, "3" )
 	PORT_DIPSETTING(      0x4000, "4" )
 /*
-    PORT_START
-    PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
-    PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-    PORT_DIPNAME( 0x0002, 0x0002, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(      0x0002, DEF_STR( Off ) )
-    PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-    PORT_DIPNAME( 0x0004, 0x0004, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(      0x0004, DEF_STR( Off ) )
-    PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-    PORT_DIPNAME( 0x0008, 0x0008, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(      0x0008, DEF_STR( Off ) )
-    PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-    PORT_DIPNAME( 0x0010, 0x0010, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(      0x0010, DEF_STR( Off ) )
-    PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-    PORT_DIPNAME( 0x0020, 0x0020, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(      0x0020, DEF_STR( Off ) )
-    PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-    PORT_DIPNAME( 0x0040, 0x0040, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(      0x0040, DEF_STR( Off ) )
-    PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-    PORT_DIPNAME( 0x0080, 0x0080, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(      0x0080, DEF_STR( Off ) )
-    PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-    PORT_DIPNAME( 0x0100, 0x0100, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(      0x0100, DEF_STR( Off ) )
-    PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-    PORT_DIPNAME( 0x0200, 0x0200, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(      0x0200, DEF_STR( Off ) )
-    PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-    PORT_DIPNAME( 0x0400, 0x0400, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(      0x0400, DEF_STR( Off ) )
-    PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-    PORT_DIPNAME( 0x0800, 0x0800, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(      0x0800, DEF_STR( Off ) )
-    PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-    PORT_DIPNAME( 0x1000, 0x1000, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(      0x1000, DEF_STR( Off ) )
-    PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-    PORT_DIPNAME( 0x2000, 0x2000, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(      0x2000, DEF_STR( Off ) )
-    PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-    PORT_DIPNAME( 0x4000, 0x4000, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(      0x4000, DEF_STR( Off ) )
-    PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-    PORT_DIPNAME( 0x8000, 0x8000, DEF_STR( Unknown ) )
-    PORT_DIPSETTING(      0x8000, DEF_STR( Off ) )
-    PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-*/
+ * PORT_START
+ * PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
+ * PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x0002, 0x0002, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(      0x0002, DEF_STR( Off ) )
+ * PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x0004, 0x0004, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(      0x0004, DEF_STR( Off ) )
+ * PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x0008, 0x0008, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(      0x0008, DEF_STR( Off ) )
+ * PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x0010, 0x0010, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(      0x0010, DEF_STR( Off ) )
+ * PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x0020, 0x0020, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(      0x0020, DEF_STR( Off ) )
+ * PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x0040, 0x0040, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(      0x0040, DEF_STR( Off ) )
+ * PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x0080, 0x0080, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(      0x0080, DEF_STR( Off ) )
+ * PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x0100, 0x0100, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(      0x0100, DEF_STR( Off ) )
+ * PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x0200, 0x0200, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(      0x0200, DEF_STR( Off ) )
+ * PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x0400, 0x0400, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(      0x0400, DEF_STR( Off ) )
+ * PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x0800, 0x0800, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(      0x0800, DEF_STR( Off ) )
+ * PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x1000, 0x1000, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(      0x1000, DEF_STR( Off ) )
+ * PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x2000, 0x2000, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(      0x2000, DEF_STR( Off ) )
+ * PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x4000, 0x4000, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(      0x4000, DEF_STR( Off ) )
+ * PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x8000, 0x8000, DEF_STR( Unknown ) )
+ * PORT_DIPSETTING(      0x8000, DEF_STR( Off ) )
+ * PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
+ */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( bcstory )
@@ -2178,7 +2160,7 @@ INPUT_PORTS_START( sdfight )
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_VBLANK )	// to be confirmed
+	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_VBLANK )	/* to be confirmed */
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -2270,7 +2252,7 @@ INPUT_PORTS_START( magipur )
 	PORT_DIPSETTING(    0x20, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(    0x60, DEF_STR( 2C_1C ) )
-//	PORT_DIPSETTING(    0x00, DEF_STR( 2C_1C ) )		// duplicated setting
+/* PORT_DIPSETTING(    0x00, DEF_STR( 2C_1C ) )		// duplicated setting */
 	PORT_DIPSETTING(    0xe0, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0xc0, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_3C ) )
@@ -2278,7 +2260,7 @@ INPUT_PORTS_START( magipur )
 	PORT_DIPNAME( 0x10, 0x10, "Allow Continue" )
 	PORT_DIPSETTING(    0x00, DEF_STR( No ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( Yes ) )
-	PORT_DIPNAME( 0x08, 0x00, DEF_STR( Demo_Sounds ) )	// to be confirmed
+	PORT_DIPNAME( 0x08, 0x00, DEF_STR( Demo_Sounds ) )	/* to be confirmed */
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unused ) )
@@ -2297,15 +2279,15 @@ INPUT_PORTS_START( magipur )
 	PORT_DIPSETTING(    0x00, "2" )
 	PORT_DIPSETTING(    0xc0, "3" )
 	PORT_DIPSETTING(    0x40, "4" )
-	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Difficulty ) )	// to be confirmed
+	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Difficulty ) )	/* to be confirmed */
 	PORT_DIPSETTING(    0x30, "Easy" )
 	PORT_DIPSETTING(    0x20, "Normal" )
 	PORT_DIPSETTING(    0x10, "Hard" )
 	PORT_DIPSETTING(    0x00, "Hardest" )
-	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unused ) )		// See notes
+	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unused ) )		/* See notes */
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unused ) )		// See notes
+	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unused ) )		/* See notes */
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Unused ) )
@@ -2315,8 +2297,6 @@ INPUT_PORTS_START( magipur )
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
-
-/******************************************************************************/
 
 static const gfx_layout tcharlayout =
 {
@@ -2420,8 +2400,6 @@ static const gfx_decode jumppop_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-
-/******************************************************************************/
 
 
 static MACHINE_DRIVER_START( tumblepb )
@@ -2617,7 +2595,7 @@ static MACHINE_DRIVER_START( htchctch )
 	MDRV_CPU_PROGRAM_MAP(semicom_sound_readmem,semicom_sound_writemem)
 
 	MDRV_FRAMES_PER_SECOND(60)
-	MDRV_VBLANK_DURATION(2400) // ?? cookbib needs it above ~2400 or the Joystick on the How to Play screen is the wrong colour?!
+	MDRV_VBLANK_DURATION(2400) /* ?? cookbib needs it above ~2400 or the Joystick on the How to Play screen is the wrong colour?! */
 
 	MDRV_MACHINE_RESET ( htchctch )
 
@@ -2863,8 +2841,6 @@ static MACHINE_DRIVER_START( magipur )
 MACHINE_DRIVER_END
 
 
-/******************************************************************************/
-
 ROM_START( tumbleb )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE ("thumbpop.12", 0x00000, 0x40000, CRC(0c984703) SHA1(588d2b2464e0027c8d0703a2b62ebda225ba4276) )
@@ -2888,7 +2864,7 @@ ROM_START( tumbleb2 )
 	ROM_LOAD16_BYTE( "thumbpop.3", 0x00001, 0x40000, CRC(89501c71) SHA1(2c202218934b845fdf7c99eaf280dccad90767f2) )
 
 	ROM_REGION( 0x2d4c, REGION_CPU2, 0 ) /* PIC16c57 */
-	ROM_LOAD( "pic_16c57", 0x00000, 0x2d4c, NO_DUMP ) // protected
+	ROM_LOAD( "pic_16c57", 0x00000, 0x2d4c, NO_DUMP ) /* protected */
 
 	ROM_REGION( 0x080000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD16_BYTE( "thumbpop.19",  0x00000, 0x40000, CRC(0795aab4) SHA1(85b38804446f6b0b4d8c3a59a8958d520c567a4e) )
@@ -2904,27 +2880,25 @@ ROM_START( tumbleb2 )
 ROM_END
 
 /*
-
-CPU
-1x MC68000P10 (main)
-1x Z8400APS (sound)
-1x OKI M6295 (sound)
-1x oscillator 12.000MHz (close to main)
-1x oscillator 8.000MHz (close to Z80 and Oki)
-1x oscillator 14.31818 (far from everything)
-
-ROMs
-1x 27C040 (21)
-1x 27C1000 (ic18)
-1x 27C256 (22)
-8x 27C020 (23-30)
-
-Note
-1x JAMMA edge connector
-1x trimmer (volume)
-2x 8 switches dip
-
-*/
+ * CPU
+ * 1x MC68000P10 (main)
+ * 1x Z8400APS (sound)
+ * 1x OKI M6295 (sound)
+ * 1x oscillator 12.000MHz (close to main)
+ * 1x oscillator 8.000MHz (close to Z80 and Oki)
+ * 1x oscillator 14.31818 (far from everything)
+ *
+ * ROMs
+ * 1x 27C040 (21)
+ * 1x 27C1000 (ic18)
+ * 1x 27C256 (22)
+ * 8x 27C020 (23-30)
+ *
+ * Note
+ * 1x JAMMA edge connector
+ * 1x trimmer (volume)
+ * 2x 8 switches dip
+ */
 
 ROM_START( jumpkids )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 Code */
@@ -2972,17 +2946,17 @@ ROM_START( fncywld )
 	ROM_LOAD( "00_fw01.bin", 0x000000, 0x040000, CRC(b395fe01) SHA1(ac7f2e21413658f8d2a1abf3a76b7817a4e050c9) )
 ROM_END
 
-/* Hatch Catch
-Interrupts
-
-Lev 1 0x64 0000 00c0 <- just reset .. not used
-Lev 2 0x68 0000 00c0  ""
-Lev 3 0x6c 0000 00c0  ""
-Lev 4 0x70 0000 00c0  ""
-Lev 5 0x74 0000 00c0  ""
-Lev 6 0x78 0012 0000 <- RAM shared with protection device (first 0x200 bytes?)
-
-*/
+/*
+ * Hatch Catch
+ * Interrupts
+ *
+ * Lev 1 0x64 0000 00c0 <- just reset .. not used
+ * Lev 2 0x68 0000 00c0  ""
+ * Lev 3 0x6c 0000 00c0  ""
+ * Lev 4 0x70 0000 00c0  ""
+ * Lev 5 0x74 0000 00c0  ""
+ * Lev 6 0x78 0012 0000 <- RAM shared with protection device (first 0x200 bytes?)
+ */
 
 ROM_START( htchctch )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 Code */
@@ -3023,8 +2997,10 @@ ROM_START( cookbib )
 	ROM_LOAD( "87c52.mcu", 0x00000, 0x10000 , NO_DUMP ) /* can't be dumped */
 
 	ROM_REGION16_BE( 0x200, REGION_USER1, 0 ) /* Data from Shared RAM */
-	/* this is not a real rom but instead the data extracted from
-       shared ram, the MCU puts it there */
+	/*
+	 * this is not a real rom but instead the data extracted from
+	 * shared ram, the MCU puts it there
+	 */
 	ROM_LOAD16_WORD( "protdata.bin", 0x00000, 0x200 , CRC(a77d13f4) SHA1(13db72f5b171b0c1226e97ea98d9edd7144d56d9) )
 
 	ROM_REGION( 0x020000, REGION_SOUND1, 0 ) /* Samples */
@@ -3076,25 +3052,23 @@ ROM_START( chokchok )
 ROM_END
 
 /*
-
-Metal Saver By First Amusement (1994)
-
-The pcb is identical to Final Tetris pcb
- (strange, final tetris is based on snowbros logic)
-
-1x 68k
-1x z80
-1x CA101 (probably an Ym2151)
-1x Oki 6295
-1x OSC 14mhz (near 68k)
-1x OSC 3.579545 (near z80)
-1x FPGA Actel 1020A PL84C
-1x unknown MCU (very similar to tyical Semicom mcu)
-2x banks of Dipswitch
-
-First Amusement logo is almost identical to Semicom logo.
-
-*/
+ * Metal Saver By First Amusement (1994)
+ *
+ * The pcb is identical to Final Tetris pcb
+ *  (strange, final tetris is based on snowbros logic)
+ *
+ * 1x 68k
+ * 1x z80
+ * 1x CA101 (probably an Ym2151)
+ * 1x Oki 6295
+ * 1x OSC 14mhz (near 68k)
+ * 1x OSC 3.579545 (near z80)
+ * 1x FPGA Actel 1020A PL84C
+ * 1x unknown MCU (very similar to tyical Semicom mcu)
+ * 2x banks of Dipswitch
+ *
+ * First Amusement logo is almost identical to Semicom logo.
+ */
 
 
 ROM_START( magicbal )
@@ -3235,8 +3209,10 @@ ROM_START( metlsavr )
 	ROM_LOAD( "87c52.mcu", 0x00000, 0x10000 , NO_DUMP ) /* can't be dumped */
 
 	ROM_REGION16_BE( 0x200, REGION_USER1, 0 ) /* Data from Shared RAM */
-	/* this is not a real rom but instead the data extracted from
-       shared ram, the MCU puts it there */
+	/*
+	 * this is not a real rom but instead the data extracted from
+	 * shared ram, the MCU puts it there
+	 */
 	ROM_LOAD16_WORD( "protdata.bin", 0x00000, 0x200 , CRC(17aa17a9) SHA1(5b83159c62473f79e7fced0d86acfaf697ad5537) )
 
 	ROM_REGION( 0x040000, REGION_SOUND1, 0 ) /* Samples */
@@ -3272,8 +3248,10 @@ ROM_START( bcstry )
 	ROM_LOAD( "87c52.mcu", 0x00000, 0x10000 , NO_DUMP ) /* can't be dumped */
 
 	ROM_REGION16_BE( 0x200, REGION_USER1, 0 ) /* Data from Shared RAM */
-	/* this is not a real rom but instead the data extracted from
-       shared ram, the MCU puts it there */
+	/*
+	 * this is not a real rom but instead the data extracted from
+	 * shared ram, the MCU puts it there
+	 */
 	/* taken from other set, check... */
 	ROM_LOAD16_WORD( "protdata.bin", 0x00000, 0x200 , CRC(e84e328c) SHA1(ce21988980654acb573bfb7396fd2f536204ecf0) )
 
@@ -3281,32 +3259,32 @@ ROM_START( bcstry )
 	ROM_LOAD( "bcstry_u.64", 0x00000, 0x40000, CRC(23f0e0fe) SHA1(a8c3cbb6378797db353ca2873e73ff157a6f8a3c) )
 
 	ROM_REGION( 0x200000, REGION_GFX1, 0 ) /* Tiles */
-	ROM_LOAD16_BYTE( "bcstry_u.109", 0x000000, 0x20000, CRC(eb04d37a) SHA1(818dc7aafac577920d94c65e47d965dc0474d92c) ) // tiles a plane 0
-	ROM_CONTINUE ( 0x100000,0x20000) // tiles a plane 1
-	ROM_CONTINUE ( 0x040000,0x20000) // tiles b plane 0
-	ROM_CONTINUE ( 0x140000,0x20000) // tiles b plane 1
-	ROM_LOAD16_BYTE( "bcstry_u.113", 0x000001, 0x20000, CRC(746ecdd7) SHA1(afb6dbc0fb94e7ce96a9b219f5f7cd3721d1c1c4) ) // tiles a plane 2
-	ROM_CONTINUE ( 0x100001,0x20000) // tiles a plane 3
-	ROM_CONTINUE ( 0x040001,0x20000) // tiles b plane 2
-	ROM_CONTINUE ( 0x140001,0x20000) // tiles b plane 3
-	ROM_LOAD16_BYTE( "bcstry_u.110", 0x080000, 0x20000, CRC(1bfe65c3) SHA1(27dec16b271866ff336d8b25d352977ca80c35bf) ) // tiles c plane 0
-	ROM_CONTINUE ( 0x180000,0x20000) // tiles c plane 1
-	ROM_CONTINUE ( 0x0c0000,0x20000) // tiles d plane 0
-	ROM_CONTINUE ( 0x1c0000,0x20000) // tiles d plane 1
-	ROM_LOAD16_BYTE( "bcstry_u.111", 0x080001, 0x20000, CRC(c8bf3a3c) SHA1(604fc57c4d3a581016aa2516236c568488d23c77) ) // tiles c plane 2
-	ROM_CONTINUE ( 0x180001,0x20000) // tiles c plane 3
-	ROM_CONTINUE ( 0x0c0001,0x20000) // tiles d plane 2
-	ROM_CONTINUE ( 0x1c0001,0x20000) // tiles d plane 3
+	ROM_LOAD16_BYTE( "bcstry_u.109", 0x000000, 0x20000, CRC(eb04d37a) SHA1(818dc7aafac577920d94c65e47d965dc0474d92c) ) /* tiles a plane 0 */
+	ROM_CONTINUE ( 0x100000,0x20000) /* tiles a plane 1 */
+	ROM_CONTINUE ( 0x040000,0x20000) /* tiles b plane 0 */
+	ROM_CONTINUE ( 0x140000,0x20000) /* tiles b plane 1 */
+	ROM_LOAD16_BYTE( "bcstry_u.113", 0x000001, 0x20000, CRC(746ecdd7) SHA1(afb6dbc0fb94e7ce96a9b219f5f7cd3721d1c1c4) ) /* tiles a plane 2 */
+	ROM_CONTINUE ( 0x100001,0x20000) /* tiles a plane 3 */
+	ROM_CONTINUE ( 0x040001,0x20000) /* tiles b plane 2 */
+	ROM_CONTINUE ( 0x140001,0x20000) /* tiles b plane 3 */
+	ROM_LOAD16_BYTE( "bcstry_u.110", 0x080000, 0x20000, CRC(1bfe65c3) SHA1(27dec16b271866ff336d8b25d352977ca80c35bf) ) /* tiles c plane 0 */
+	ROM_CONTINUE ( 0x180000,0x20000) /* tiles c plane 1 */
+	ROM_CONTINUE ( 0x0c0000,0x20000) /* tiles d plane 0 */
+	ROM_CONTINUE ( 0x1c0000,0x20000) /* tiles d plane 1 */
+	ROM_LOAD16_BYTE( "bcstry_u.111", 0x080001, 0x20000, CRC(c8bf3a3c) SHA1(604fc57c4d3a581016aa2516236c568488d23c77) ) /* tiles c plane 2 */
+	ROM_CONTINUE ( 0x180001,0x20000) /* tiles c plane 3 */
+	ROM_CONTINUE ( 0x0c0001,0x20000) /* tiles d plane 2 */
+	ROM_CONTINUE ( 0x1c0001,0x20000) /* tiles d plane 3 */
 
 	ROM_REGION( 0x400000, REGION_GFX2, ROMREGION_DISPOSE ) /* Sprites */
-	ROM_LOAD16_BYTE( "bcstry_u.100", 0x000000, 0x80000, CRC(8c11cbed) SHA1(e04e53af4fe732bf9d20a9ae5c2a90b576ee0b83) ) // b
-	ROM_LOAD16_BYTE( "bcstry_u.106", 0x000001, 0x80000, CRC(5219bcbf) SHA1(4b88eab7ffc2dc1de451ae4ee52f1536e179ea13) ) // b
-	ROM_LOAD16_BYTE( "bcstry_u.99",  0x100000, 0x80000, CRC(cdb1af87) SHA1(df1fbda5c7ce4fbd64d6db9eb80946e06119f096) ) // a
-	ROM_LOAD16_BYTE( "bcstry_u.105", 0x100001, 0x80000, CRC(8166b596) SHA1(cbf6f5cec5f6991bb1d4ec0ea03cd617ff38fc3b) ) // a
-	ROM_LOAD16_BYTE( "bcstry_u.104", 0x200000, 0x80000, CRC(377c0c71) SHA1(77efa9530b1c311d93c84dd8452701414f740269) ) // b
-	ROM_LOAD16_BYTE( "bcstry_u.108", 0x200001, 0x80000, CRC(442307ed) SHA1(71b7f19af64d9961f0f9205b86b4b0ebc13fddda) ) // b
-	ROM_LOAD16_BYTE( "bcstry_u.102", 0x300000, 0x80000, CRC(71b40ece) SHA1(1a13dfd7615a6f61851897ebcb10fa69bc8ae525) ) // a
-	ROM_LOAD16_BYTE( "bcstry_u.107", 0x300001, 0x80000, CRC(ab3c923a) SHA1(aaca1d2ed7b53e0933e0bd94a19458dd1598f204) ) // a
+	ROM_LOAD16_BYTE( "bcstry_u.100", 0x000000, 0x80000, CRC(8c11cbed) SHA1(e04e53af4fe732bf9d20a9ae5c2a90b576ee0b83) ) /* b */
+	ROM_LOAD16_BYTE( "bcstry_u.106", 0x000001, 0x80000, CRC(5219bcbf) SHA1(4b88eab7ffc2dc1de451ae4ee52f1536e179ea13) ) /* b */
+	ROM_LOAD16_BYTE( "bcstry_u.99",  0x100000, 0x80000, CRC(cdb1af87) SHA1(df1fbda5c7ce4fbd64d6db9eb80946e06119f096) ) /* a */
+	ROM_LOAD16_BYTE( "bcstry_u.105", 0x100001, 0x80000, CRC(8166b596) SHA1(cbf6f5cec5f6991bb1d4ec0ea03cd617ff38fc3b) ) /* a */
+	ROM_LOAD16_BYTE( "bcstry_u.104", 0x200000, 0x80000, CRC(377c0c71) SHA1(77efa9530b1c311d93c84dd8452701414f740269) ) /* b */
+	ROM_LOAD16_BYTE( "bcstry_u.108", 0x200001, 0x80000, CRC(442307ed) SHA1(71b7f19af64d9961f0f9205b86b4b0ebc13fddda) ) /* b */
+	ROM_LOAD16_BYTE( "bcstry_u.102", 0x300000, 0x80000, CRC(71b40ece) SHA1(1a13dfd7615a6f61851897ebcb10fa69bc8ae525) ) /* a */
+	ROM_LOAD16_BYTE( "bcstry_u.107", 0x300001, 0x80000, CRC(ab3c923a) SHA1(aaca1d2ed7b53e0933e0bd94a19458dd1598f204) ) /* a */
 ROM_END
 
 ROM_START( bcstrya )
@@ -3326,64 +3304,64 @@ ROM_START( bcstrya )
 	ROM_LOAD( "87c52.mcu", 0x00000, 0x10000 , NO_DUMP ) /* can't be dumped */
 
 	ROM_REGION16_BE( 0x200, REGION_USER1, 0 ) /* Data from Shared RAM */
-	/* this is not a real rom but instead the data extracted from
-       shared ram, the MCU puts it there */
+	/*
+	 * this is not a real rom but instead the data extracted from
+	 * shared ram, the MCU puts it there
+	 */
 	ROM_LOAD16_WORD( "protdata.bin", 0x00000, 0x200 , CRC(e84e328c) SHA1(ce21988980654acb573bfb7396fd2f536204ecf0) )
 
 	ROM_REGION( 0x040000, REGION_SOUND1, 0 ) /* Samples */
 	ROM_LOAD( "bcstry_u.64", 0x00000, 0x40000, CRC(23f0e0fe) SHA1(a8c3cbb6378797db353ca2873e73ff157a6f8a3c) )
 
 	ROM_REGION( 0x200000, REGION_GFX1, 0 ) /* Tiles */
-	ROM_LOAD16_BYTE( "bcstry_u.109", 0x000000, 0x20000, CRC(eb04d37a) SHA1(818dc7aafac577920d94c65e47d965dc0474d92c) ) // tiles a plane 0
-	ROM_CONTINUE ( 0x100000,0x20000) // tiles a plane 1
-	ROM_CONTINUE ( 0x040000,0x20000) // tiles b plane 0
-	ROM_CONTINUE ( 0x140000,0x20000) // tiles b plane 1
-	ROM_LOAD16_BYTE( "bcstry_u.113", 0x000001, 0x20000, CRC(746ecdd7) SHA1(afb6dbc0fb94e7ce96a9b219f5f7cd3721d1c1c4) ) // tiles a plane 2
-	ROM_CONTINUE ( 0x100001,0x20000) // tiles a plane 3
-	ROM_CONTINUE ( 0x040001,0x20000) // tiles b plane 2
-	ROM_CONTINUE ( 0x140001,0x20000) // tiles b plane 3
-	ROM_LOAD16_BYTE( "bcstry_u.110", 0x080000, 0x20000, CRC(1bfe65c3) SHA1(27dec16b271866ff336d8b25d352977ca80c35bf) ) // tiles c plane 0
-	ROM_CONTINUE ( 0x180000,0x20000) // tiles c plane 1
-	ROM_CONTINUE ( 0x0c0000,0x20000) // tiles d plane 0
-	ROM_CONTINUE ( 0x1c0000,0x20000) // tiles d plane 1
-	ROM_LOAD16_BYTE( "bcstry_u.111", 0x080001, 0x20000, CRC(c8bf3a3c) SHA1(604fc57c4d3a581016aa2516236c568488d23c77) ) // tiles c plane 2
-	ROM_CONTINUE ( 0x180001,0x20000) // tiles c plane 3
-	ROM_CONTINUE ( 0x0c0001,0x20000) // tiles d plane 2
-	ROM_CONTINUE ( 0x1c0001,0x20000) // tiles d plane 3
+	ROM_LOAD16_BYTE( "bcstry_u.109", 0x000000, 0x20000, CRC(eb04d37a) SHA1(818dc7aafac577920d94c65e47d965dc0474d92c) ) /* tiles a plane 0 */
+	ROM_CONTINUE ( 0x100000,0x20000) /* tiles a plane 1 */
+	ROM_CONTINUE ( 0x040000,0x20000) /* tiles b plane 0 */
+	ROM_CONTINUE ( 0x140000,0x20000) /* tiles b plane 1 */
+	ROM_LOAD16_BYTE( "bcstry_u.113", 0x000001, 0x20000, CRC(746ecdd7) SHA1(afb6dbc0fb94e7ce96a9b219f5f7cd3721d1c1c4) ) /* tiles a plane 2 */
+	ROM_CONTINUE ( 0x100001,0x20000) /* tiles a plane 3 */
+	ROM_CONTINUE ( 0x040001,0x20000) /* tiles b plane 2 */
+	ROM_CONTINUE ( 0x140001,0x20000) /* tiles b plane 3 */
+	ROM_LOAD16_BYTE( "bcstry_u.110", 0x080000, 0x20000, CRC(1bfe65c3) SHA1(27dec16b271866ff336d8b25d352977ca80c35bf) ) /* tiles c plane 0 */
+	ROM_CONTINUE ( 0x180000,0x20000) /* tiles c plane 1 */
+	ROM_CONTINUE ( 0x0c0000,0x20000) /* tiles d plane 0 */
+	ROM_CONTINUE ( 0x1c0000,0x20000) /* tiles d plane 1 */
+	ROM_LOAD16_BYTE( "bcstry_u.111", 0x080001, 0x20000, CRC(c8bf3a3c) SHA1(604fc57c4d3a581016aa2516236c568488d23c77) ) /* tiles c plane 2 */
+	ROM_CONTINUE ( 0x180001,0x20000) /* tiles c plane 3 */
+	ROM_CONTINUE ( 0x0c0001,0x20000) /* tiles d plane 2 */
+	ROM_CONTINUE ( 0x1c0001,0x20000) /* tiles d plane 3 */
 
 	ROM_REGION( 0x400000, REGION_GFX2, ROMREGION_DISPOSE ) /* Sprites */
-	ROM_LOAD16_BYTE( "bcstry_u.100", 0x000000, 0x80000, CRC(8c11cbed) SHA1(e04e53af4fe732bf9d20a9ae5c2a90b576ee0b83) ) // b
-	ROM_LOAD16_BYTE( "bcstry_u.106", 0x000001, 0x80000, CRC(5219bcbf) SHA1(4b88eab7ffc2dc1de451ae4ee52f1536e179ea13) ) // b
-	ROM_LOAD16_BYTE( "bcstry_u.99",  0x100000, 0x80000, CRC(cdb1af87) SHA1(df1fbda5c7ce4fbd64d6db9eb80946e06119f096) ) // a
-	ROM_LOAD16_BYTE( "bcstry_u.105", 0x100001, 0x80000, CRC(8166b596) SHA1(cbf6f5cec5f6991bb1d4ec0ea03cd617ff38fc3b) ) // a
-	ROM_LOAD16_BYTE( "bcstry_u.104", 0x200000, 0x80000, CRC(377c0c71) SHA1(77efa9530b1c311d93c84dd8452701414f740269) ) // b
-	ROM_LOAD16_BYTE( "bcstry_u.108", 0x200001, 0x80000, CRC(442307ed) SHA1(71b7f19af64d9961f0f9205b86b4b0ebc13fddda) ) // b
-	ROM_LOAD16_BYTE( "bcstry_u.102", 0x300000, 0x80000, CRC(71b40ece) SHA1(1a13dfd7615a6f61851897ebcb10fa69bc8ae525) ) // a
-	ROM_LOAD16_BYTE( "bcstry_u.107", 0x300001, 0x80000, CRC(ab3c923a) SHA1(aaca1d2ed7b53e0933e0bd94a19458dd1598f204) ) // a
+	ROM_LOAD16_BYTE( "bcstry_u.100", 0x000000, 0x80000, CRC(8c11cbed) SHA1(e04e53af4fe732bf9d20a9ae5c2a90b576ee0b83) ) /* b */
+	ROM_LOAD16_BYTE( "bcstry_u.106", 0x000001, 0x80000, CRC(5219bcbf) SHA1(4b88eab7ffc2dc1de451ae4ee52f1536e179ea13) ) /* b */
+	ROM_LOAD16_BYTE( "bcstry_u.99",  0x100000, 0x80000, CRC(cdb1af87) SHA1(df1fbda5c7ce4fbd64d6db9eb80946e06119f096) ) /* a */
+	ROM_LOAD16_BYTE( "bcstry_u.105", 0x100001, 0x80000, CRC(8166b596) SHA1(cbf6f5cec5f6991bb1d4ec0ea03cd617ff38fc3b) ) /* a */
+	ROM_LOAD16_BYTE( "bcstry_u.104", 0x200000, 0x80000, CRC(377c0c71) SHA1(77efa9530b1c311d93c84dd8452701414f740269) ) /* b */
+	ROM_LOAD16_BYTE( "bcstry_u.108", 0x200001, 0x80000, CRC(442307ed) SHA1(71b7f19af64d9961f0f9205b86b4b0ebc13fddda) ) /* b */
+	ROM_LOAD16_BYTE( "bcstry_u.102", 0x300000, 0x80000, CRC(71b40ece) SHA1(1a13dfd7615a6f61851897ebcb10fa69bc8ae525) ) /* a */
+	ROM_LOAD16_BYTE( "bcstry_u.107", 0x300001, 0x80000, CRC(ab3c923a) SHA1(aaca1d2ed7b53e0933e0bd94a19458dd1598f204) ) /* a */
 ROM_END
 
 /* Semicom Baseball */
 
 /*
-
-SemiCom Baseball (MuHanSeungBu)
-
-MC68HC000P10 & Z80
-QuickLogic QL2007-XPQ208C
-BS901, BS902 & AD-65 (YM2151, YM3012 & OKI M6295)
-P87C52EBPN MCU
-OSC: 4.096MHz, 15.000MHz
-Ram:
- UM62256E-70LL x 2 (by 68000)
- HY6264A LP-70 x 2 (by QuickLogic QL2007)
- Temic HM3-65738BK-5 (by Z80)
- Temic HM3-65738BK-5 x 2
- Sony CXK5814P-35L x 2
-
-No roms had any labels, I used the IC position and
-logical use (IE:z80 for the Z80 program rom)
-
-*/
+ * SemiCom Baseball (MuHanSeungBu)
+ *
+ * MC68HC000P10 & Z80
+ * QuickLogic QL2007-XPQ208C
+ * BS901, BS902 & AD-65 (YM2151, YM3012 & OKI M6295)
+ * P87C52EBPN MCU
+ * OSC: 4.096MHz, 15.000MHz
+ * Ram:
+ *  UM62256E-70LL x 2 (by 68000)
+ *  HY6264A LP-70 x 2 (by QuickLogic QL2007)
+ *  Temic HM3-65738BK-5 (by Z80)
+ *  Temic HM3-65738BK-5 x 2
+ *  Sony CXK5814P-35L x 2
+ *
+ * No roms had any labels, I used the IC position and
+ * logical use (IE:z80 for the Z80 program rom)
+ */
 
 ROM_START( semibase )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 Code */
@@ -3402,97 +3380,95 @@ ROM_START( semibase )
 	ROM_LOAD( "87c52.mcu", 0x00000, 0x10000 , NO_DUMP ) /* can't be dumped */
 
 	ROM_REGION16_BE( 0x200, REGION_USER1, 0 ) /* Data from Shared RAM */
-	/* once the game has decrypted this it's almost identical to bcstory with several ram addresses being 0x4 higher than in bcstory
-     and 1200FE: andi.b  #$f, D1  instead of #$3  (unless bcstory data is wrong?) */
+	/*
+	 * once the game has decrypted this it's almost identical to bcstory with several ram addresses being 0x4 higher than in bcstory
+	 * and 1200FE: andi.b  #$f, D1  instead of #$3  (unless bcstory data is wrong?)
+	 */
 	ROM_LOAD16_WORD( "protdata.bin", 0x00000, 0x200 , CRC(ecbf2163) SHA1(634b366a8c4ba8699851861bf935b55850f93a7f) )
 
 	ROM_REGION( 0x040000, REGION_SOUND1, 0 ) /* Samples */
 	ROM_LOAD( "ic64.snd", 0x00000, 0x40000, CRC(8a60649c) SHA1(aeb266436f6af4173b84dbb19362563b6c5db507) )
 
 	ROM_REGION( 0x200000, REGION_GFX1, 0 ) /* Tiles */
-	ROM_LOAD16_BYTE( "ic109.gfx", 0x000000, 0x20000, CRC(2b86e983) SHA1(f625da05d68c78173e346f9c60ab4b0672b9f357) ) // tiles a plane 0
-	ROM_CONTINUE ( 0x100000,0x20000) // tiles a plane 1
-	ROM_CONTINUE ( 0x040000,0x20000) // tiles b plane 0
-	ROM_CONTINUE ( 0x140000,0x20000) // tiles b plane 1
-	ROM_LOAD16_BYTE( "ic113.gfx", 0x000001, 0x20000, CRC(e39b6610) SHA1(604f876f0bf9ed70f627944397e78ee16869d0ba) ) // tiles a plane 2
-	ROM_CONTINUE ( 0x100001,0x20000) // tiles a plane 3
-	ROM_CONTINUE ( 0x040001,0x20000) // tiles b plane 2
-	ROM_CONTINUE ( 0x140001,0x20000) // tiles b plane 3
-	ROM_LOAD16_BYTE( "ic110.gfx", 0x080000, 0x20000, CRC(bba4a015) SHA1(4e03585ff493148b9eeaaabb8d37630962ab6c74) ) // tiles c plane 0
-	ROM_CONTINUE ( 0x180000,0x20000) // tiles c plane 1
-	ROM_CONTINUE ( 0x0c0000,0x20000) // tiles d plane 0
-	ROM_CONTINUE ( 0x1c0000,0x20000) // tiles d plane 1
-	ROM_LOAD16_BYTE( "ic111.gfx", 0x080001, 0x20000, CRC(61133b63) SHA1(8820c88297fbcf5e1102c01245391f49a9c63186) ) // tiles c plane 2
-	ROM_CONTINUE ( 0x180001,0x20000) // tiles c plane 3
-	ROM_CONTINUE ( 0x0c0001,0x20000) // tiles d plane 2
-	ROM_CONTINUE ( 0x1c0001,0x20000) // tiles d plane 3
+	ROM_LOAD16_BYTE( "ic109.gfx", 0x000000, 0x20000, CRC(2b86e983) SHA1(f625da05d68c78173e346f9c60ab4b0672b9f357) ) /* tiles a plane 0 */
+	ROM_CONTINUE ( 0x100000,0x20000) /* tiles a plane 1 */
+	ROM_CONTINUE ( 0x040000,0x20000) /* tiles b plane 0 */
+	ROM_CONTINUE ( 0x140000,0x20000) /* tiles b plane 1 */
+	ROM_LOAD16_BYTE( "ic113.gfx", 0x000001, 0x20000, CRC(e39b6610) SHA1(604f876f0bf9ed70f627944397e78ee16869d0ba) ) /* tiles a plane 2 */
+	ROM_CONTINUE ( 0x100001,0x20000) /* tiles a plane 3 */
+	ROM_CONTINUE ( 0x040001,0x20000) /* tiles b plane 2 */
+	ROM_CONTINUE ( 0x140001,0x20000) /* tiles b plane 3 */
+	ROM_LOAD16_BYTE( "ic110.gfx", 0x080000, 0x20000, CRC(bba4a015) SHA1(4e03585ff493148b9eeaaabb8d37630962ab6c74) ) /* tiles c plane 0 */
+	ROM_CONTINUE ( 0x180000,0x20000) /* tiles c plane 1 */
+	ROM_CONTINUE ( 0x0c0000,0x20000) /* tiles d plane 0 */
+	ROM_CONTINUE ( 0x1c0000,0x20000) /* tiles d plane 1 */
+	ROM_LOAD16_BYTE( "ic111.gfx", 0x080001, 0x20000, CRC(61133b63) SHA1(8820c88297fbcf5e1102c01245391f49a9c63186) ) /* tiles c plane 2 */
+	ROM_CONTINUE ( 0x180001,0x20000) /* tiles c plane 3 */
+	ROM_CONTINUE ( 0x0c0001,0x20000) /* tiles d plane 2 */
+	ROM_CONTINUE ( 0x1c0001,0x20000) /* tiles d plane 3 */
 
 	ROM_REGION( 0x400000, REGION_GFX2, ROMREGION_DISPOSE ) /* Sprites */
-	ROM_LOAD16_BYTE( "ic100.gfx", 0x000000, 0x80000, CRC(01c3d12a) SHA1(128c21b18f73445a8e77fe5dd3072c1b1e20c47a) ) // b
-	ROM_LOAD16_BYTE( "ic106.gfx", 0x000001, 0x80000, CRC(db282ac2) SHA1(127637967e7620cd7e81aff268fb776d0211e58a) ) // b
-	ROM_LOAD16_BYTE( "ic99.gfx",  0x100000, 0x80000, CRC(349df821) SHA1(34af8b748aad5807300f8e76eb8a99366878004b) ) // a
-	ROM_LOAD16_BYTE( "ic105.gfx", 0x100001, 0x80000, CRC(f7caa81c) SHA1(2270d133c7b116d66581fc688086dd331b811478) ) // a
-	ROM_LOAD16_BYTE( "ic104.gfx", 0x200000, 0x80000, CRC(51a5d38a) SHA1(0258ae29779f7f1246845622a579d37dca64fb2f) ) // b
-	ROM_LOAD16_BYTE( "ic108.gfx", 0x200001, 0x80000, CRC(b253d60e) SHA1(aca2f6c2233372841908377407068c5d45f5f9c4) ) // b
-	ROM_LOAD16_BYTE( "ic102.gfx", 0x300000, 0x80000, CRC(3caefe97) SHA1(e60c6ef9e1dd6abdd763648dbcebefa4f19364c4) ) // a
-	ROM_LOAD16_BYTE( "ic107.gfx", 0x300001, 0x80000, CRC(68109898) SHA1(dbc0d431da33e22b8d0f918b9c8a3c1667bc4f8e) ) // a
+	ROM_LOAD16_BYTE( "ic100.gfx", 0x000000, 0x80000, CRC(01c3d12a) SHA1(128c21b18f73445a8e77fe5dd3072c1b1e20c47a) ) /* b */
+	ROM_LOAD16_BYTE( "ic106.gfx", 0x000001, 0x80000, CRC(db282ac2) SHA1(127637967e7620cd7e81aff268fb776d0211e58a) ) /* b */
+	ROM_LOAD16_BYTE( "ic99.gfx",  0x100000, 0x80000, CRC(349df821) SHA1(34af8b748aad5807300f8e76eb8a99366878004b) ) /* a */
+	ROM_LOAD16_BYTE( "ic105.gfx", 0x100001, 0x80000, CRC(f7caa81c) SHA1(2270d133c7b116d66581fc688086dd331b811478) ) /* a */
+	ROM_LOAD16_BYTE( "ic104.gfx", 0x200000, 0x80000, CRC(51a5d38a) SHA1(0258ae29779f7f1246845622a579d37dca64fb2f) ) /* b */
+	ROM_LOAD16_BYTE( "ic108.gfx", 0x200001, 0x80000, CRC(b253d60e) SHA1(aca2f6c2233372841908377407068c5d45f5f9c4) ) /* b */
+	ROM_LOAD16_BYTE( "ic102.gfx", 0x300000, 0x80000, CRC(3caefe97) SHA1(e60c6ef9e1dd6abdd763648dbcebefa4f19364c4) ) /* a */
+	ROM_LOAD16_BYTE( "ic107.gfx", 0x300001, 0x80000, CRC(68109898) SHA1(dbc0d431da33e22b8d0f918b9c8a3c1667bc4f8e) ) /* a */
 ROM_END
 
 
 /*
-
-Jumping Pop
-ESD, 2001
-
-PCB Layout
-----------
-
-|------------------------------------------------------|
-| TDA1519A                62256         PAL            |
-| SAMPLES.BIN YM3014      62256         BG0.BIN        |
-|             YM3812    |---------|     BG1.BIN        |
-|6295   Z80   6116      |         |                    |
-|          Z80_PRG.BIN  |A40MX04  |PAL                 |
-|                       |         |                    |
-|J                      |         |                    |
-|A PAL                  |---------|                    |
-|M                           6116                      |
-|M                           6116                      |
-|A     14MHz                 6116                      |
-|      16MHz                 6116|---------|           |
-|      68K_PRG.BIN        PAL    |         |           |
-|                         PAL    |A40MX04  |           |
-|              |-----|    PAL    |         |  SP0.BIN  |
-|      62256   |68000|           |         |  SP1.BIN  |
-|DIP1  62256   |     |           |---------|           |
-|      PAL     |-----|           6116  6116            |
-|DIP2  PAL                       6116  6116            |
-|------------------------------------------------------|
-Notes:
-      68000   - Motorola MC68EC000FU10, running at 16.000MHz (QFP64)
-      YM3812  - Yamaha YM3812, running at 3.500MHz [14 / 4] (DIP24)
-      YM3012  - Yamaha YM3012 16bit Serial DAC (DIP8)
-      Z80     - Zilog Z84C0006FEC, running at 3.500MHz [14 / 4] (QFP44)
-      6295    - Oki M6295, running at 875kHz [14 / 16], samples rate 6.628787879kHz [875000 /132] (QFP44)
-      A40MX04 - Actel A40MX04-F FPGA (x2, PLCC84)
-      TDA1519A- Philips TDA1519A Dual 6W Power Amplifier
-      DIP1/2  - 8 Position Dip Switch
-      62256   - 8K x8 SRAM (x4, DIP28)
-      6116    - 2K x8 SRAM (x9, DIP24)
-      VSync   - 60Hz
-
-      ROMs -
-              Filename      Type                                      Use
-              ---------------------------------------------------------------------------
-              68K_PRG.BIN   Hitachi HN27C4096 256K x16 EPROM          68000 Program
-              Z80_PRG.BIN   Atmel AT27C020 256K x8 OTP MASKROM        Z80 Program
-              SAMPLES.BIN   Atmel AT27C020 256K x8 OTP MASKROM        Oki M6295 Samples
-              BG0/1.BIN     Macronix 29F8100MC 1M x8 SOP44 FlashROM   Background Graphics
-              SP0/1.BIN     Macronix 29F8100MC 1M x8 SOP44 FlashROM   Sprite Graphics
-
-              Note there are no IC locations on the PCB, so the extension of the ROMs is just 'BIN'
-
-*/
+ * Jumping Pop
+ * ESD, 2001
+ *
+ * PCB Layout
+ *
+ * |------------------------------------------------------|
+ * | TDA1519A                62256         PAL            |
+ * | SAMPLES.BIN YM3014      62256         BG0.BIN        |
+ * |             YM3812    |---------|     BG1.BIN        |
+ * |6295   Z80   6116      |         |                    |
+ * |          Z80_PRG.BIN  |A40MX04  |PAL                 |
+ * |                       |         |                    |
+ * |J                      |         |                    |
+ * |A PAL                  |---------|                    |
+ * |M                           6116                      |
+ * |M                           6116                      |
+ * |A     14MHz                 6116                      |
+ * |      16MHz                 6116|---------|           |
+ * |      68K_PRG.BIN        PAL    |         |           |
+ * |                         PAL    |A40MX04  |           |
+ * |              |-----|    PAL    |         |  SP0.BIN  |
+ * |      62256   |68000|           |         |  SP1.BIN  |
+ * |DIP1  62256   |     |           |---------|           |
+ * |      PAL     |-----|           6116  6116            |
+ * |DIP2  PAL                       6116  6116            |
+ * |------------------------------------------------------|
+ * Notes:
+ *       68000   - Motorola MC68EC000FU10, running at 16.000MHz (QFP64)
+ *       YM3812  - Yamaha YM3812, running at 3.500MHz [14 / 4] (DIP24)
+ *       YM3012  - Yamaha YM3012 16bit Serial DAC (DIP8)
+ *       Z80     - Zilog Z84C0006FEC, running at 3.500MHz [14 / 4] (QFP44)
+ *       6295    - Oki M6295, running at 875kHz [14 / 16], samples rate 6.628787879kHz [875000 /132] (QFP44)
+ *       A40MX04 - Actel A40MX04-F FPGA (x2, PLCC84)
+ *       TDA1519A- Philips TDA1519A Dual 6W Power Amplifier
+ *       DIP1/2  - 8 Position Dip Switch
+ *       62256   - 8K x8 SRAM (x4, DIP28)
+ *       6116    - 2K x8 SRAM (x9, DIP24)
+ *       VSync   - 60Hz
+ *
+ *       ROMs -
+ *               Filename      Type                                      Use
+ *               68K_PRG.BIN   Hitachi HN27C4096 256K x16 EPROM          68000 Program
+ *               Z80_PRG.BIN   Atmel AT27C020 256K x8 OTP MASKROM        Z80 Program
+ *               SAMPLES.BIN   Atmel AT27C020 256K x8 OTP MASKROM        Oki M6295 Samples
+ *               BG0/1.BIN     Macronix 29F8100MC 1M x8 SOP44 FlashROM   Background Graphics
+ *               SP0/1.BIN     Macronix 29F8100MC 1M x8 SOP44 FlashROM   Sprite Graphics
+ *
+ *               Note there are no IC locations on the PCB, so the extension of the ROMs is just 'BIN'
+ */
 
 ROM_START( jumppop )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 code */
@@ -3546,15 +3522,13 @@ ROM_START( suprtrio )
 ROM_END
 
 /*
-
-1x MC68000P10 (main)
-1x PIC16C57
-1x OKI M6295
-1x oscillator 8.000MHz (close to OKI)
-1x oscillator 14.000MHz
-1x oscillator 12.000000MHz
-
-*/
+ * 1x MC68000P10 (main)
+ * 1x PIC16C57
+ * 1x OKI M6295
+ * 1x oscillator 8.000MHz (close to OKI)
+ * 1x oscillator 14.000MHz
+ * 1x oscillator 12.000000MHz
+ */
 
 ROM_START( pangpang )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 code */
@@ -3562,9 +3536,9 @@ ROM_START( pangpang )
 	ROM_LOAD16_BYTE( "3.bin", 0x00001, 0x40000, CRC(2725cbe7) SHA1(3ce2d8b1460a26ac0d982103d8796cdc296a64e1) )
 
 	ROM_REGION( 0x2d4c, REGION_CPU2, 0 ) /* PIC16c57 */
-	ROM_LOAD( "pic_16c57", 0x00000, 0x2d4c, BAD_DUMP CRC(1ca515b4) SHA1(b2d302a7e45ac5b783d408584b93b534eaee6523) ) // protected :-(
+	ROM_LOAD( "pic_16c57", 0x00000, 0x2d4c, BAD_DUMP CRC(1ca515b4) SHA1(b2d302a7e45ac5b783d408584b93b534eaee6523) ) /* protected :-( */
 
-	ROM_REGION( 0x100000, REGION_GFX1, ROMREGION_DISPOSE ) // PF1 tilemap
+	ROM_REGION( 0x100000, REGION_GFX1, ROMREGION_DISPOSE ) /* PF1 tilemap */
 	ROM_LOAD16_BYTE( "11.bin", 0x00000, 0x20000, CRC(a2b9fec8) SHA1(121771466c288e132cdcf6abdc3bbe2578de9260) )
 	ROM_CONTINUE(0x80000,0x20000)
 	ROM_LOAD16_BYTE( "10.bin", 0x00001, 0x20000, CRC(4f59d7b9) SHA1(a0eabb44ecb6922f656a5032c0ab757813b9cc13) )
@@ -3603,7 +3577,6 @@ ROM_START( sdfight )
 	ROM_LOAD( "ua7", 0x00000, 0x10000 , CRC(c3d36da4) SHA1(7290a977bfa9a3d5e0c98a0f589d877e38aa10a1) )
 
 	ROM_REGION( 0x10000, REGION_CPU3, 0 ) /* Intel 87C52 MCU Code */
-	//ROM_LOAD( "87c52.mcu", 0x00000, 0x10000 , NO_DUMP ) /* can't be dumped */
 
 	ROM_REGION16_BE( 0x200, REGION_USER1, ROMREGION_ERASE00 ) /* Data from Shared RAM */
 	ROM_LOAD16_WORD( "protdata.bin", 0x00000, 0x200 , CRC(efb8b822) SHA1(139c39771c057ae322d3601f7e0a58b43fa8860a) )
@@ -3612,32 +3585,32 @@ ROM_START( sdfight )
 	ROM_LOAD( "uc1", 0x00000, 0x40000, CRC(535cae2c) SHA1(e9d59ab23cbbc0375987ea68e170ddb1cc75cff8) )
 
 	ROM_REGION( 0x200000, REGION_GFX1, 0 ) /* Tiles */
-	ROM_LOAD16_BYTE( "9.ug11", 0x000001, 0x20000, CRC(bf809ccd) SHA1(4d648d7cdeb5ce4a918b8372dbd33c2fbf307dc0) ) // tiles a plane 0
-	ROM_CONTINUE ( 0x100001,0x20000) // tiles a plane 1
-	ROM_CONTINUE ( 0x040001,0x20000) // tiles b plane 0
-	ROM_CONTINUE ( 0x140001,0x20000) // tiles b plane 1
-	ROM_LOAD16_BYTE( "10.ug12", 0x000000, 0x20000, CRC(a5a3bfa2) SHA1(9b0d791f80f4cba14b7fab1aa7550784d6c4c4f7) ) // tiles a plane 2
-	ROM_CONTINUE ( 0x100000,0x20000) // tiles a plane 3
-	ROM_CONTINUE ( 0x040000,0x20000) // tiles b plane 2
-	ROM_CONTINUE ( 0x140000,0x20000) // tiles b plane 3
-	ROM_LOAD16_BYTE( "15.ui11", 0x080001, 0x20000, CRC(3bc8aa6d) SHA1(a8983957da5e286ec437f2fc83dfabf81fe56ca2) ) // tiles c plane 0
-	ROM_CONTINUE ( 0x180001,0x20000) // tiles c plane 1
-	ROM_CONTINUE ( 0x0c0001,0x20000) // tiles d plane 0
-	ROM_CONTINUE ( 0x1c0001,0x20000) // tiles d plane 1
-	ROM_LOAD16_BYTE( "16.ui12", 0x080000, 0x20000, CRC(71e6b78d) SHA1(a676395b2357093c4800d8520df10f7ef17cb3ee) ) // tiles c plane 2
-	ROM_CONTINUE ( 0x180000,0x20000) // tiles c plane 3
-	ROM_CONTINUE ( 0x0c0000,0x20000) // tiles d plane 2
-	ROM_CONTINUE ( 0x1c0000,0x20000) // tiles d plane 3
+	ROM_LOAD16_BYTE( "9.ug11", 0x000001, 0x20000, CRC(bf809ccd) SHA1(4d648d7cdeb5ce4a918b8372dbd33c2fbf307dc0) ) /* tiles a plane 0 */
+	ROM_CONTINUE ( 0x100001,0x20000) /* tiles a plane 1 */
+	ROM_CONTINUE ( 0x040001,0x20000) /* tiles b plane 0 */
+	ROM_CONTINUE ( 0x140001,0x20000) /* tiles b plane 1 */
+	ROM_LOAD16_BYTE( "10.ug12", 0x000000, 0x20000, CRC(a5a3bfa2) SHA1(9b0d791f80f4cba14b7fab1aa7550784d6c4c4f7) ) /* tiles a plane 2 */
+	ROM_CONTINUE ( 0x100000,0x20000) /* tiles a plane 3 */
+	ROM_CONTINUE ( 0x040000,0x20000) /* tiles b plane 2 */
+	ROM_CONTINUE ( 0x140000,0x20000) /* tiles b plane 3 */
+	ROM_LOAD16_BYTE( "15.ui11", 0x080001, 0x20000, CRC(3bc8aa6d) SHA1(a8983957da5e286ec437f2fc83dfabf81fe56ca2) ) /* tiles c plane 0 */
+	ROM_CONTINUE ( 0x180001,0x20000) /* tiles c plane 1 */
+	ROM_CONTINUE ( 0x0c0001,0x20000) /* tiles d plane 0 */
+	ROM_CONTINUE ( 0x1c0001,0x20000) /* tiles d plane 1 */
+	ROM_LOAD16_BYTE( "16.ui12", 0x080000, 0x20000, CRC(71e6b78d) SHA1(a676395b2357093c4800d8520df10f7ef17cb3ee) ) /* tiles c plane 2 */
+	ROM_CONTINUE ( 0x180000,0x20000) /* tiles c plane 3 */
+	ROM_CONTINUE ( 0x0c0000,0x20000) /* tiles d plane 2 */
+	ROM_CONTINUE ( 0x1c0000,0x20000) /* tiles d plane 3 */
 
 	ROM_REGION( 0x400000, REGION_GFX2, ROMREGION_DISPOSE ) /* Sprites */
-	ROM_LOAD16_BYTE( "11.uk2", 0x000000, 0x80000, CRC(d006fadc) SHA1(79014bc0c7909763829ba02d5434d4543b4b80e5) ) // b
-	ROM_LOAD16_BYTE( "12.uk3", 0x000001, 0x80000, CRC(2a2f4153) SHA1(d86692ee17ad052fdd8fccded57e3e30012026f6) ) // b
-	ROM_LOAD16_BYTE( "5.uj2",  0x100000, 0x80000, CRC(f1246cbf) SHA1(de80a8f0d29ee76e11f38d9982ffcb4fd228153a) ) // b
-	ROM_LOAD16_BYTE( "6.uj3",  0x100001, 0x80000, CRC(d346878c) SHA1(93174f6f6cc797323c5e429bf324d4ffe081f072) ) // b
-	ROM_LOAD16_BYTE( "13.uk4", 0x200000, 0x80000, CRC(9bc40774) SHA1(b56c57258ec9c07c7efff9c0c632390d2d5ce4e2) ) // a
-	ROM_LOAD16_BYTE( "14.uk5", 0x200001, 0x80000, CRC(a1e61674) SHA1(a5a50f479a019b39082429fa3425a95480838f84) ) // a
-	ROM_LOAD16_BYTE( "7.uj4",  0x300000, 0x80000, CRC(dbdece8a) SHA1(20199cc915a1f8088372682c054cac69bc3b4918) ) // a
-	ROM_LOAD16_BYTE( "8.uj5",  0x300001, 0x80000, CRC(60be7dd1) SHA1(d212dee3acf696cac0843e968a71ec1fb9b16dc9) ) // a
+	ROM_LOAD16_BYTE( "11.uk2", 0x000000, 0x80000, CRC(d006fadc) SHA1(79014bc0c7909763829ba02d5434d4543b4b80e5) ) /* b */
+	ROM_LOAD16_BYTE( "12.uk3", 0x000001, 0x80000, CRC(2a2f4153) SHA1(d86692ee17ad052fdd8fccded57e3e30012026f6) ) /* b */
+	ROM_LOAD16_BYTE( "5.uj2",  0x100000, 0x80000, CRC(f1246cbf) SHA1(de80a8f0d29ee76e11f38d9982ffcb4fd228153a) ) /* b */
+	ROM_LOAD16_BYTE( "6.uj3",  0x100001, 0x80000, CRC(d346878c) SHA1(93174f6f6cc797323c5e429bf324d4ffe081f072) ) /* b */
+	ROM_LOAD16_BYTE( "13.uk4", 0x200000, 0x80000, CRC(9bc40774) SHA1(b56c57258ec9c07c7efff9c0c632390d2d5ce4e2) ) /* a */
+	ROM_LOAD16_BYTE( "14.uk5", 0x200001, 0x80000, CRC(a1e61674) SHA1(a5a50f479a019b39082429fa3425a95480838f84) ) /* a */
+	ROM_LOAD16_BYTE( "7.uj4",  0x300000, 0x80000, CRC(dbdece8a) SHA1(20199cc915a1f8088372682c054cac69bc3b4918) ) /* a */
+	ROM_LOAD16_BYTE( "8.uj5",  0x300001, 0x80000, CRC(60be7dd1) SHA1(d212dee3acf696cac0843e968a71ec1fb9b16dc9) ) /* a */
 ROM_END
 
 ROM_START( magipur )
@@ -3661,14 +3634,12 @@ ROM_START( magipur )
 	ROM_LOAD( "1-27c020.bin", 0x000000, 0x040000, CRC(84dcf771) SHA1(f8a693a11b14608a582a90b7fd7d3be92e46a0e1) )
 ROM_END
 
-/******************************************************************************/
-
 void tumblepb_patch_code(UINT16 offset)
 {
 	/* A hack which enables all Dip Switches effects */
 	UINT16 *RAM = (UINT16 *)memory_region(REGION_CPU1);
 	RAM[(offset + 0)/2] = 0x0240;
-	RAM[(offset + 2)/2] = 0xffff;	// andi.w  #$f3ff, D0
+	RAM[(offset + 2)/2] = 0xffff;	/* andi.w  #$f3ff, D0 */
 }
 
 
@@ -3726,8 +3697,10 @@ static DRIVER_INIT( jumpkids )
 static DRIVER_INIT( fncywld )
 {
 	#if FNCYWLD_HACK
-	/* This is a hack to allow you to use the extra features
-         of the 2 first "Unused" Dip Switch (see notes above). */
+	/*
+	 * This is a hack to allow you to use the extra features
+	 *   of the 2 first "Unused" Dip Switch (see notes above).
+	 */
 	UINT16 *RAM = (UINT16 *)memory_region(REGION_CPU1);
 	RAM[0x0005fa/2] = 0x4e71;
 	RAM[0x00060a/2] = 0x4e71;
@@ -3746,7 +3719,7 @@ static READ16_HANDLER( bcstory_1a0_read )
 static DRIVER_INIT ( bcstory )
 {
 	tumblepb_gfx1_rearrange();
-	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x180008, 0x180009, 0, 0, bcstory_1a0_read ); // io should be here??
+	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x180008, 0x180009, 0, 0, bcstory_1a0_read ); /* io should be here?? */
 }
 
 
@@ -3854,32 +3827,30 @@ static DRIVER_INIT( wondl96 )
 static DRIVER_INIT( magipur )
 {
 	UINT16 *src = (UINT16 *)memory_region(REGION_CPU1);
-	// copy vector table? game expects RAM at 0, and ROM at f00000?!
+	/* copy vector table? game expects RAM at 0, and ROM at f00000?! */
 	memcpy(mainram, src, 0x80);
 	memcpy(maincpu, memory_region(REGION_CPU1), memory_region_length(REGION_CPU1));
 
     tumblepb_gfx1_rearrange();
 }
 
-/******************************************************************************/
-
 GAME( 1991, tumbleb,  tumblep, tumblepb,  tumblepb, tumblepb, ROT0, "bootleg", "Tumble Pop (bootleg)", GAME_IMPERFECT_SOUND )
-GAME( 1991, tumbleb2, tumblep, tumbleb2,  tumblepb, tumbleb2, ROT0, "bootleg", "Tumble Pop (bootleg with PIC)", GAME_IMPERFECT_SOUND ) // PIC is protected, sound simulation not 100%
+GAME( 1991, tumbleb2, tumblep, tumbleb2,  tumblepb, tumbleb2, ROT0, "bootleg", "Tumble Pop (bootleg with PIC)", GAME_IMPERFECT_SOUND ) /* PIC is protected, sound simulation not 100% */
 GAME( 1993, jumpkids, 0,       jumpkids,  tumblepb, jumpkids, ROT0, "Comad", "Jump Kids", 0 )
-GAME( 1994, pangpang, 0,       pangpang,  tumblepb, tumbleb2, ROT0, "Dong Gue La Mi Ltd.", "Pang Pang", GAME_IMPERFECT_SOUND ) // PIC is protected, sound simulation not 100%
+GAME( 1994, pangpang, 0,       pangpang,  tumblepb, tumbleb2, ROT0, "Dong Gue La Mi Ltd.", "Pang Pang", GAME_IMPERFECT_SOUND ) /* PIC is protected, sound simulation not 100% */
 GAME( 1994, suprtrio, 0,       suprtrio,  suprtrio, suprtrio, ROT0, "Gameace", "Super Trio", 0 )
-GAME( 1996, fncywld,  0,       fncywld,   fncywld,  fncywld,  ROT0, "Unico", "Fancy World - Earth of Crisis" , 0 ) // game says 1996, testmode 1995?
+GAME( 1996, fncywld,  0,       fncywld,   fncywld,  fncywld,  ROT0, "Unico", "Fancy World - Earth of Crisis" , 0 ) /* game says 1996, testmode 1995? */
 GAME( 1996, magipur,  0,       magipur,   magipur,  magipur,  ROT0, "Unico",   "Magic Purple", 0 )
 GAME( 1994, metlsavr, 0,       metlsavr,  metlsavr, chokchok, ROT0, "First Amusement", "Metal Saver", 0 )
 GAME( 1994, magicbal, 0,       metlsavr,  magicbal, chokchok, ROT0, "SemiCom", "Magicball Fighting (Korea)", 0 )
-GAME( 1995, chokchok, 0,       htchctch_mcu, chokchok, chokchok, ROT0, "SemiCom", "Choky! Choky!", GAME_IMPERFECT_GRAPHICS ) // corruption during attract mode (tmap disable?)
+GAME( 1995, chokchok, 0,       htchctch_mcu, chokchok, chokchok, ROT0, "SemiCom", "Choky! Choky!", GAME_IMPERFECT_GRAPHICS ) /* corruption during attract mode (tmap disable?) */
 GAME( 1995, wlstar,   0,       cookbib_mcu, wlstar, wlstar, ROT0, "Mijin", "Wonder League Star - Sok-Magicball Fighting (Korea)", 0 )
-GAME( 1995, htchctch, 0,       htchctch_mcu, htchctch, htchctch, ROT0, "SemiCom", "Hatch Catch" , 0 ) // not 100% sure about gfx offsets
-GAME( 1995, cookbib,  0,       cookbib,   cookbib,  htchctch, ROT0, "SemiCom", "Cookie & Bibi (set 1)" , 0 ) // not 100% sure about gfx offsets
+GAME( 1995, htchctch, 0,       htchctch_mcu, htchctch, htchctch, ROT0, "SemiCom", "Hatch Catch" , 0 ) /* not 100% sure about gfx offsets */
+GAME( 1995, cookbib,  0,       cookbib,   cookbib,  htchctch, ROT0, "SemiCom", "Cookie & Bibi (set 1)" , 0 ) /* not 100% sure about gfx offsets */
 GAME( 1996, carket,   0,       htchctch, carket, carket, ROT0, "SemiCom", "Carket Ball", 0 )
 GAME( 1996, wondl96,  0,       cookbib_mcu, wondl96, wondl96, ROT0, "SemiCom", "Wonder League '96 (Korea)", 0 )
 GAME( 1996, sdfight,  0,       sdfight,   sdfight,  bcstory,  ROT0, "SemiCom / Tirano", "SD Fighters (Korea)", 0 )
-GAME( 1997, bcstry,   0,       bcstory,   bcstory,  bcstory,  ROT0, "SemiCom / Tirano", "B.C. Story (set 1)", GAME_IMPERFECT_GRAPHICS) // gfx offsets?
-GAME( 1997, bcstrya,  bcstry,  bcstory,   bcstory,  bcstory,  ROT0, "SemiCom / Tirano", "B.C. Story (set 2)", GAME_IMPERFECT_GRAPHICS) // gfx offsets?
-GAME( 1997, semibase, 0,       semibase,  semibase, bcstory,  ROT0, "SemiCom / DMD", "MuHanSeungBu (SemiCom Baseball) (Korea)", GAME_IMPERFECT_GRAPHICS)// sprite offsets..
+GAME( 1997, bcstry,   0,       bcstory,   bcstory,  bcstory,  ROT0, "SemiCom / Tirano", "B.C. Story (set 1)", GAME_IMPERFECT_GRAPHICS) /* gfx offsets? */
+GAME( 1997, bcstrya,  bcstry,  bcstory,   bcstory,  bcstory,  ROT0, "SemiCom / Tirano", "B.C. Story (set 2)", GAME_IMPERFECT_GRAPHICS) /* gfx offsets? */
+GAME( 1997, semibase, 0,       semibase,  semibase, bcstory,  ROT0, "SemiCom / DMD", "MuHanSeungBu (SemiCom Baseball) (Korea)", GAME_IMPERFECT_GRAPHICS) /* sprite offsets.. */
 GAME( 2001, jumppop,  0,       jumppop,   jumppop,  0, ORIENTATION_FLIP_X, "ESD", "Jumping Pop", 0 )

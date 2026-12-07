@@ -3,7 +3,6 @@
 #ifndef __FMOPL_H_
 #define __FMOPL_H_
 
-/* --- select emulation chips --- */
 #define BUILD_YM3812 (HAS_YM3812)
 #define BUILD_YM3526 (HAS_YM3526)
 #define BUILD_Y8950  (HAS_Y8950)
@@ -24,13 +23,13 @@ typedef signed int		INT32;   /* signed 32bit   */
 
 typedef stream_sample_t OPLSAMPLE;
 /*
-#if (OPL_SAMPLE_BITS==16)
-typedef INT16 OPLSAMPLE;
-#endif
-#if (OPL_SAMPLE_BITS==8)
-typedef INT8 OPLSAMPLE;
-#endif
-*/
+ * #if (OPL_SAMPLE_BITS==16)
+ * typedef INT16 OPLSAMPLE;
+ * #endif
+ * #if (OPL_SAMPLE_BITS==8)
+ * typedef INT8 OPLSAMPLE;
+ * #endif
+ */
 
 typedef void (*OPL_TIMERHANDLER)(void *param,int timer,double interval_Sec);
 typedef void (*OPL_IRQHANDLER)(void *param,int irq);
@@ -59,26 +58,26 @@ void YM3812SetUpdateHandler(void *chip, OPL_UPDATEHANDLER UpdateHandler, void *p
 #if BUILD_YM3526
 
 /*
-** Initialize YM3526 emulator(s).
-**
-** 'num' is the number of virtual YM3526's to allocate
-** 'clock' is the chip clock in Hz
-** 'rate' is sampling rate
-*/
+ * * Initialize YM3526 emulator(s).
+ *
+ * * 'num' is the number of virtual YM3526's to allocate
+ * * 'clock' is the chip clock in Hz
+ * * 'rate' is sampling rate
+ */
 void *YM3526Init(int clock, int rate);
-/* shutdown the YM3526 emulators*/
+/* shutdown the YM3526 emulators */
 void YM3526Shutdown(void *chip);
 void YM3526ResetChip(void *chip);
 int  YM3526Write(void *chip, int a, int v);
 unsigned char YM3526Read(void *chip, int a);
 int  YM3526TimerOver(void *chip, int c);
 /*
-** Generate samples for one of the YM3526's
-**
-** 'which' is the virtual YM3526 number
-** '*buffer' is the output buffer pointer
-** 'length' is the number of samples that should be generated
-*/
+ * * Generate samples for one of the YM3526's
+ *
+ * * 'which' is the virtual YM3526 number
+ * * '*buffer' is the output buffer pointer
+ * * 'length' is the number of samples that should be generated
+ */
 void YM3526UpdateOne(void *chip, OPLSAMPLE *buffer, int length);
 
 void YM3526SetTimerHandler(void *chip, OPL_TIMERHANDLER TimerHandler, void *param);

@@ -1,37 +1,34 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/**************************************************************************
-
-                                Air Buster
-                            (C) 1990  Kaneko
-
-                    driver by Luca Elia (l.elia@tin.it)
-
-[Screen]
-    Size:               256 x 256
-    Colors:             256 x 3
-    Color Space:        32R x 32G x 32B
-
-[Scrolling layers]
-    Number:             2
-    Size:               512 x 512
-    Scrolling:          X,Y
-    Tiles Size:         16 x 16
-    Tiles Number:       0x1000
-    Colors:             256 x 2 (0-511)
-    Format:
-                Offset:     0x400    0x000
-                Bit:        fedc---- --------   Color
-                            ----ba98 76543210   Code
-
-[Sprites]
-    On Screen:          256 x 2
-    In ROM:             0x2000
-    Colors:             256     (512-767)
-    Format:             See Below
-
-
-**************************************************************************/
+/*
+ *                                 Air Buster
+ *                             (C) 1990  Kaneko
+ *
+ *                     driver by Luca Elia (l.elia@tin.it)
+ *
+ * [Screen]
+ *     Size:               256 x 256
+ *     Colors:             256 x 3
+ *     Color Space:        32R x 32G x 32B
+ *
+ * [Scrolling layers]
+ *     Number:             2
+ *     Size:               512 x 512
+ *     Scrolling:          X,Y
+ *     Tiles Size:         16 x 16
+ *     Tiles Number:       0x1000
+ *     Colors:             256 x 2 (0-511)
+ *     Format:
+ *                 Offset:     0x400    0x000
+ *                 Bit:        fedc---- --------   Color
+ *                             ----ba98 76543210   Code
+ *
+ * [Sprites]
+ *     On Screen:          256 x 2
+ *     In ROM:             0x2000
+ *     Colors:             256     (512-767)
+ *     Format:             See Below
+ */
 #include "driver.h"
 
 UINT8 *airbustr_videoram2, *airbustr_colorram2;
@@ -75,29 +72,29 @@ WRITE8_HANDLER( airbustr_colorram2_w )
 	}
 }
 
-/*  Scroll Registers
-
-    Port:
-    4       Bg Y scroll, low 8 bits
-    6       Bg X scroll, low 8 bits
-    8       Fg Y scroll, low 8 bits
-    A       Fg X scroll, low 8 bits
-
-    C       3       2       1       0       <-Bit
-            Bg Y    Bg X    Fg Y    Fg X    <-Scroll High Bits (complemented!)
-*/
-
+/**
+ * Scroll Registers
+ *
+ * Port:
+ * 4       Bg Y scroll, low 8 bits
+ * 6       Bg X scroll, low 8 bits
+ * 8       Fg Y scroll, low 8 bits
+ * A       Fg X scroll, low 8 bits
+ *
+ * C       3       2       1       0       <-Bit
+ *         Bg Y    Bg X    Fg Y    Fg X    <-Scroll High Bits (complemented!)
+ */
 WRITE8_HANDLER( airbustr_scrollregs_w )
 {
 	static int bg_scrollx, bg_scrolly, fg_scrollx, fg_scrolly, highbits;
 
-	switch (offset)		// offset 0 <-> port 4
+	switch (offset)		/* offset 0 <-> port 4 */
 	{
-		case 0x00:	fg_scrolly =  data;	break;	// low 8 bits
+		case 0x00:	fg_scrolly =  data;	break;	/* low 8 bits */
 		case 0x02:	fg_scrollx =  data;	break;
 		case 0x04:	bg_scrolly =  data;	break;
 		case 0x06:	bg_scrollx =  data;	break;
-		case 0x08:	highbits   = ~data;	break;	// complemented high bits
+		case 0x08:	highbits   = ~data;	break;	/* complemented high bits */
 
 		default:	logerror("CPU #2 - port %02X written with %02X - PC = %04X\n", offset, data, activecpu_get_pc());
 	}
@@ -153,31 +150,30 @@ VIDEO_START( airbustr )
 	return 0;
 }
 
-/*      Sprites
-
-Offset:                 Values:
-
-000-0ff                 ?
-100-1ff                 ?
-200-2ff                 ?
-
-300-3ff     7654----    Color Code
-            ----3---    ?
-            -----2--    Multi Sprite
-            ------1-    Y Position High Bit
-            -------0    X Position High Bit
-
-400-4ff                 X Position Low 8 Bits
-500-5ff                 Y Position Low 8 Bits
-600-6ff                 Code Low 8 Bits
-
-700-7ff     7-------    Flip X
-            -6------    Flip Y
-            --5-----    ?
-            ---43210    Code High Bits
-
-*/
-
+/**
+ * Sprites
+ *
+ * Offset:                 Values:
+ *
+ * 000-0ff                 ?
+ * 100-1ff                 ?
+ * 200-2ff                 ?
+ *
+ * 300-3ff     7654----    Color Code
+ *             ----3---    ?
+ *             -----2--    Multi Sprite
+ *             ------1-    Y Position High Bit
+ *             -------0    X Position High Bit
+ *
+ * 400-4ff                 X Position Low 8 Bits
+ * 500-5ff                 Y Position Low 8 Bits
+ * 600-6ff                 Code Low 8 Bits
+ *
+ * 700-7ff     7-------    Flip X
+ *             -6------    Flip Y
+ *             --5-----    ?
+ *             ---43210    Code High Bits
+ */
 static void airbustr_draw_sprites( mame_bitmap *bitmap,const rectangle *cliprect )
 {
 	int i, offs;
@@ -200,7 +196,7 @@ static void airbustr_draw_sprites( mame_bitmap *bitmap,const rectangle *cliprect
 			int flipx = gfx & 0x80;
 			int flipy = gfx & 0x40;
 
-			// multi sprite
+			/* multi sprite */
 			if (attr & 0x04)
 			{
 				sx += x;
@@ -223,7 +219,7 @@ static void airbustr_draw_sprites( mame_bitmap *bitmap,const rectangle *cliprect
 			drawgfx(bitmap,Machine->gfx[1], code, color, flipx, flipy, sx, sy,
 				cliprect, TRANSPARENCY_PEN, 0);
 
-			// let's get back to normal to support multi sprites
+			/* let's get back to normal to support multi sprites */
 			if (flip_screen)
 			{
 				sx = 240 - sx;

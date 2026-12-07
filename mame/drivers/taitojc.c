@@ -1,338 +1,321 @@
 // license:LGPL-2.1+
 // copyright-holders:Ville Linde, Angelo Salese, hap
 /*
-
-Taito JC System
-
-Side By Side 2
-Taito, 1997
-
-This game runs on Taito JC System hardware
-
-PCB Layout
-----------
-
-Top board: MOTHER PCB-C K11X0838A  M43E0325A
-|---------------------------------------------------------------------------------|
-|                                                                 43256           |
-|54MHz                                   E23-32-1.51              43256           |
-|         424210 424210                                           43256           |
-|                      E23-29.39                                                  |
-|E23-25-1.3 TCO870HVP             E23-31.46                                       |
-|           (QFP208)   E23-30.40             E23-34.72      93C46.87              |
-|E23-26.4                                                                         |
-|                              MC68040RC25            CXD1178Q    TCO640FIO       |
-|424260     TMS320C31          (PGA TYPE)                         (QFP120)        |
-|           (QFP132)                                                              |
-|           labelled                                              TEST_SW         |
-|424260     "Taito E07-11"                                      MB3771   RESET_SW |
-|                                  E23-33.53                                      |
-|                                             CY7B991       MB8421-90             |
-|4218160    43256                    CY7B991                                      |
-|                                                                                 |
-|           43256        TCO770CMU                          E23-35.110            |
-|4218160                 (QFP208)                                                 |
-|                                    10MHz    MC68EC000     LC321664AJ-80         |
-|E23-27.13  TCO780FPA                                                             |
-|           (QFP240)                                        ENSONIC               |
-|                      D482445                TC51832       ESPR6 ES5510          |
-|                                             TC51832                             |
-|4218160               D482445                                                    |
-|                                 TCO840GLU                 MC33274   TDA1543     |
-|                      D482445    (QFP144)                                        |
-|4218160                                      16MHz         MB87078               |
-|           TCO780FPA  D482445           30.4761MHz                               |
-|           (QFP240)              ENSONIC                                         |
-|E23-28.18                        OTISR2                                          |
-|                                                                                 |
-|---------------------------------------------------------------------------------|
-
-Notes:
-      All 3K files are PALs type PALCE 16V8 and saved in Jedec format.
-
-Bottom board: JCG DAUGHTERL PCB-C K91E0677A
-|---------------------------------------------------------------------------------|
-|                                                                                 |
-|                                                                                 |
-|                    E38-19.30  E38-20.31                                         |
-|                                                                                 |
-|                                                                                 |
-|                                                                                 |
-|                                                                                 |
-|                                                                                 |
-|  E38-01.5   E38-09.18   E23-15.32                                               |
-|                                                                                 |
-|  E38-02.6   E38-10.19   E38-17.33                                               |
-|                                                                                 |
-|  E38-03.7   E38-11.20   E38-18.34                     E17-23.65                 |
-|                                                                                 |
-|  E38-04.8   E38-12.21   E38-21.35                     TC5563                    |
-|                                                                                 |
-|  E38-05.9   E38-13.22   SBS2_P0.36                       MC68HC11M0             |
-|                                                          (QFP80)                |
-|  E38-06.10  E38-14.23   SBS2_P1.37                                              |
-|                                                                                 |
-|  E38-07.11  E38-15.24   SBS2_P2.38                                              |
-|                                                          E23-37.69              |
-|  E38-08.12  E38-16.25   SBS2_P3.39                             SMC_COM20020I    |
-|                                                                                 |
-|                                                                                 |
-|                                                      E23-38.73                  |
-|                                                                                 |
-|                                                                                 |
-|                                                                                 |
-|                                                                                 |
-|                                                                                 |
-|---------------------------------------------------------------------------------|
-
-Notes:
-      All 3K files are PALs type PALCE 16V8 and saved in Jedec format.
-      MC68HC11: Microcontroller with 64k internal ROM (not read but probably protected anyway ;-)
-      ROMs .36-.39 are 27C4001, main program.
-      ROMs .5-.7, .9-.12, .18-.20, .22-.25 are 16M MASK, graphics.
-      ROMs .32-.35 are 16M MASK, ES5505 samples.
-      ROMs .8 and .21 are 4M MASK, graphics.
-      ROMs .30-.31 are 27C2001, 68000 sound program.
-      ROM .65 is 27C512, use unknown.
-
-----
-
---------------------------------------------------------------------------
-SIDE BY SIDE  / 2       JC-SYSTEM TYPE-C
---------------------------------------------------------------------------
- SIDE BY SIDE (E23) (C)TAITO 1996 VER 2.5J 1996/6/20 18:13:14
- E23-01 to 24 + E17-23 (BIOS ?)   E17:LANDING GEAR
-
- SIDE BY SIDE 2 (E38)   Not dumped
- ROMKIT : E38-01 to 21 , 23* to 26*
-
---------------------------------------------------------------------------
-DENSYA DE GO (E35)     JC-SYSTEM TYPE-C with TRAIN BOARD (Ext.Sound)
---------------------------------------------------------------------------
- DENSYA DE GO VER 2.2J 1997/2/4
- E35-01 to 26 + E35-28(TRAIN BOARD) + E17-23(BIOS?)
-
- DENSYA DE GO EX VER 2.4J 1997/4/18 13:38:34
- ROMKIT : E35-30 to 33
-
---------------------------------------------------------------------------
-DENSYA DE GO 2 (E52)   JC-SYSTEM TYPE-C with TRAIN BOARD (Ext.Sound)
---------------------------------------------------------------------------
- DENSYA DE GO 2 (KOUSOKUHEN RYOUSANSYA) VER 2.5 J 1998/3/2 15:30:55
- E52-01 to 24 , 25-1 to 28-1, 29, 30 + E35-28(TRAIN BOARD) + E17-23(BIOS?)
-
- DENSYA DE GO! 2 EX (3000BANDAI KOUSOKUHEN) VER 2.20 J 1998/7/15 17:42:38
- ROMKIT :  E52-31 to 38
-
-----
-
-Landing Gear
-Taito, 1995
-
-This is a flight simulator game running on Taito JC System hardware.
-The system comprises two boards plugged together back-to-back via five high density connectors.
-The top board contains the main CPU, all RAMs, graphics and sound hardware and the bottom
-board contains the game ROMs, communication devices and a MC68HC11 MCU. Landing Gear
-is a single player game so the board does not contain any communication hardware.
-This hardware seems to be the earliest revision of the JC board. This is the only JC game that
-had a 28-way edge connector, which is actually almost JAMMA. The power/GND, video and
-most buttons (test/service/coin/start etc) work fine using any standard JAMMA cab. However the
-analog controls are wired to another connector on the bottom PCB via an interface board.
-When other JC bottom boards are swapped to this top board, they will run fine, but some of the
-graphics are messed up. This is probably due to the different PALs and their changed locations.
-This seems to mostly affect the texture mapping (tested with swapping Side By Side 2) as the title
-and most of the background graphics are ok but the car textures are just a mess of pixels.
-
-PCB Layout
-----------
-
-Top board: MOTHER PCB  K11X0835A  M43E0304A
-|---------------------------------------------------------------------------------|
-|                                                                 43256  43256    |
-|54MHz                                                            43256           |
-|                                                                                 |
-|TC514260                                                                         |
-|         TCO870HVP  uPD424210                                    TCO640FIO       |
-|TC514260 (QFP208)   uPD424210             E07-08.65              (QFP120)        |
-|E07-02.4                                                                         |
-|                                                                                 |
-|TMS320C31  43256                                                                 |
-|(QFP132)   43256              MC68040RC25          E07-10.116  93C46.91          |
-|labelled          TCO770CMU   (PGA TYPE)                    E07-04.115  TEST_SW  |
-|"Taito E07-11"    (QFP208)                         E07-09.82      MB3771         |
-|                                                                                 |
-|                                                            MB8421-90            |
-|TC528257   E07-06.37                                                             |
-|                                                                                 |
-|TC528257   TC514260                                                              |
-|                              E07-07.49    CY7B991                               |
-|TC528257   TC514260           E07-03.50                     TC511664             |
-|                     TCO780FPA                                                   |
-|TC528257   TC514260  (QFP240)           10MHz   MC68EC000   ENSONIC              |
-|                                 CY7B991                    ESPR6 ES5510         |
-|TC528257   TC514260                                                              |
-|                                                                                 |
-|TC528257   TC514260              TCO840GLU   TC51832       MC33274   TDA1543     |
-|                                 (QFP144)    TC51832                             |
-|TC528257   TC514260                             16MHz      MB87078               |
-|                     TCO780FPA          30.4761MHz                               |
-|TC528257   TC514260  (QFP240)                                                    |
-|                                           ENSONIC                               |
-|TC528257             E07-05.22             OTISR2                                |
-|---------------------------------------------------------------------------------|
-
-Notes:
-      All 3K files are PALs type PALCE 16V8 and saved in Jedec format.
-
-Bottom board: JCG DAUGHTER PCB-L K91E0603A
-|---------------------------------------------------------------------------------|
-|                                                                                 |
-|                                                                                 |
-|                    E17-21.30  E17-22.31                                         |
-|                                                                                 |
-|                                                                                 |
-|                                                                                 |
-|                                                                                 |
-|                                                                                 |
-|  E17-01.5   E17-07.18   E17-13.32                                               |
-|                                                                                 |
-|  *          E17-08.19   E17-14.33                                               |
-|                                                                                 |
-|  *          *           E17-15.34                     E17-23.65                 |
-|                                                                                 |
-|  E17-02.8   *           E17-16.35                     TC5563                    |
-|                                                                                 |
-|  E17-03.9   E17-09.22   E17-37.36                        MC68HC11M0             |
-|                                                          (QFP80)                |
-|  E17-04.10  E17-10.23   E17-38.37                                               |
-|                                                                                 |
-|  E17-05.11  E17-11.24   E17-39.38                                               |
-|                                                          E09-21.69              |
-|  E17-06.12  E17-12.25   E17-40.39                                               |
-|                                                                                 |
-|                                                                                 |
-|                                                      E09-22.73                  |
-|                                                                                 |
-|                                                                                 |
-|                                                      E17-32.96                  |
-|                                                                                 |
-|                                                                                 |
-|---------------------------------------------------------------------------------|
-
-Notes:
-      All 3K files are PALs type PALCE 16V8 and saved in Jedec format.
-      MC68HC11: Surface-mounted QFP80 microcontroller with 64k internal ROM (not read but very likely protected)
-      ROMs .36-.39 are 27C4001, main program.
-      ROM .65 is 27C512, use unknown, possibly used with 68HC11 MCU.
-      ROMs .30-.31 are 27C2001, sound program.
-      ROMs .32-.35 are 16M MASK, sound.
-      ROMs .5-.25 are 16M MASK, graphics.
-      * Unpopulated ROM socket
-
-----
-
-Side By Side
-Taito, 1996
-
-This game runs on Taito JC System hardware and uses a 24kHz monitor.
-
-PCB Layout
-----------
-
-Top board: MOTHER PCB-C K11X0838A  M43E0325A
-|---------------------------------------------------------------------------------|
-|                                                                 43256           |
-|54MHz                                   E23-32-1.51              43256           |
-|         424210 424210                                           43256           |
-|                      E23-29.39                                                  |
-|E23-25-1.3 TCO870HVP             E23-31.46                                       |
-|           (QFP208)   E23-30.40             E23-34.72      93C46.87              |
-|E23-26.4                                                                         |
-|                              MC68040RC25            CXD1178Q    TCO640FIO       |
-|424260     TMS320C31          (PGA TYPE)                         (QFP120)        |
-|           (QFP132)                                                              |
-|           labelled                                              TEST_SW         |
-|424260     "Taito E07-11"                                      MB3771   RESET_SW |
-|                                  E23-33.53                                      |
-|                                             CY7B991       MB8421-90             |
-|4218160    43256                    CY7B991                                      |
-|                                                                                 |
-|           43256        TCO770CMU                          E23-35.110            |
-|4218160                 (QFP208)                                                 |
-|                                    10MHz    MC68EC000     LC321664AJ-80         |
-|E23-27.13  TCO780FPA                                                             |
-|           (QFP240)                                        ENSONIC               |
-|                      D482445                TC51832       ESPR6 ES5510          |
-|                                             TC51832                             |
-|4218160               D482445                                                    |
-|                                 TCO840GLU                 MC33274   TDA1543     |
-|                      D482445    (QFP144)                                        |
-|4218160                                      16MHz         MB87078               |
-|           TCO780FPA  D482445           30.4761MHz                               |
-|           (QFP240)              ENSONIC                                         |
-|E23-28.18                        OTISR2                                          |
-|                                                                                 |
-|---------------------------------------------------------------------------------|
-
-Notes:
-      All 3K files are PALs type PALCE 16V8 and saved in Jedec format.
-      CY7B991 : Programmable Skew Clock Buffer (PLCC32)
-      4218160 : 2M x8 / 1M x16 DRAM
-      424210  : 256K x16 DRAM
-      424260  : 256K x16 DRAM
-      43256   : 32K x8 SRAM
-      D482445 : DRAM?
-      LC321664: 64K x16 DRAM
-      TC51832 : 32K x8 SRAM
-
-Bottom board: JCG DAUGHTERL PCB-C K9100633A J9100434A (Sticker K91J0633A)
-|---------------------------------------------------------------------------------|
-|                                                                                 |
-|                                                                                 |
-|                    E23-23.30  E23-24.31                                         |
-|                                                                                 |
-|                                                                                 |
-|                                                                                 |
-|                                                                                 |
-|                                                                                 |
-|  E23-01.5   E23-08.18   E23-15.32                                               |
-|                                                                                 |
-|  E23-02.6   E23-09.19   E23-16.33                                               |
-|                                                                                 |
-|  E23-03.7   E23-10.20   E23-17.34                     E17-23.65                 |
-|                                                                                 |
-|  E23-04.8   E23-11.21   E23-18.35                     6264                      |
-|                                                                                 |
-|  E23-05.9   E23-12.22   E23-19.36                        MC68HC11M0             |
-|                                                          (QFP80)                |
-|  E23-06.10  E23-13.23   E23-20.37                                               |
-|                                                                                 |
-|  *          *           E23-21.38                                               |
-|                                                          E23-37.69              |
-|  E23-07.12  E23-14.25   E23-22.39                              SMC_COM20020I    |
-|                                                                                 |
-|                                                                                 |
-|                                                      E23-38.73                  |
-|                                                                                 |
-|                                                                                 |
-|                                                                                 |
-|                                                                                 |
-|                                                                                 |
-|---------------------------------------------------------------------------------|
-
-Notes:
-      All 3K files are PALs type PALCE 16V8 and saved in Jedec format.
-      6264: 8K x8 SRAM
-      SMC_COM20020I: Network communmication IC
-      MC68HC11: Microcontroller with 64k internal ROM capability (not read but probably protected anyway ;-)
-      ROMs .36-.39 are 27C4001, main program.
-      ROMs .5-.12, .18-.25 are 16M MASK, graphics.
-      ROMs .32-.35 are 16M MASK, sound data.
-      ROMs .30-.31 are 27C2001, sound program.
-      ROM  .65 is 27C512, linked to 68HC11 MCU
-      *    Unpopulated socket.
-
-*/
+ * Taito JC System
+ *
+ * Side By Side 2
+ * Taito, 1997
+ *
+ * This game runs on Taito JC System hardware
+ *
+ * PCB Layout
+ *
+ * Top board: MOTHER PCB-C K11X0838A  M43E0325A
+ * |---------------------------------------------------------------------------------|
+ * |                                                                 43256           |
+ * |54MHz                                   E23-32-1.51              43256           |
+ * |         424210 424210                                           43256           |
+ * |                      E23-29.39                                                  |
+ * |E23-25-1.3 TCO870HVP             E23-31.46                                       |
+ * |           (QFP208)   E23-30.40             E23-34.72      93C46.87              |
+ * |E23-26.4                                                                         |
+ * |                              MC68040RC25            CXD1178Q    TCO640FIO       |
+ * |424260     TMS320C31          (PGA TYPE)                         (QFP120)        |
+ * |           (QFP132)                                                              |
+ * |           labelled                                              TEST_SW         |
+ * |424260     "Taito E07-11"                                      MB3771   RESET_SW |
+ * |                                  E23-33.53                                      |
+ * |                                             CY7B991       MB8421-90             |
+ * |4218160    43256                    CY7B991                                      |
+ * |                                                                                 |
+ * |           43256        TCO770CMU                          E23-35.110            |
+ * |4218160                 (QFP208)                                                 |
+ * |                                    10MHz    MC68EC000     LC321664AJ-80         |
+ * |E23-27.13  TCO780FPA                                                             |
+ * |           (QFP240)                                        ENSONIC               |
+ * |                      D482445                TC51832       ESPR6 ES5510          |
+ * |                                             TC51832                             |
+ * |4218160               D482445                                                    |
+ * |                                 TCO840GLU                 MC33274   TDA1543     |
+ * |                      D482445    (QFP144)                                        |
+ * |4218160                                      16MHz         MB87078               |
+ * |           TCO780FPA  D482445           30.4761MHz                               |
+ * |           (QFP240)              ENSONIC                                         |
+ * |E23-28.18                        OTISR2                                          |
+ * |                                                                                 |
+ * |---------------------------------------------------------------------------------|
+ *
+ * Notes:
+ *       All 3K files are PALs type PALCE 16V8 and saved in Jedec format.
+ *
+ * Bottom board: JCG DAUGHTERL PCB-C K91E0677A
+ * |---------------------------------------------------------------------------------|
+ * |                                                                                 |
+ * |                                                                                 |
+ * |                    E38-19.30  E38-20.31                                         |
+ * |                                                                                 |
+ * |                                                                                 |
+ * |                                                                                 |
+ * |                                                                                 |
+ * |                                                                                 |
+ * |  E38-01.5   E38-09.18   E23-15.32                                               |
+ * |                                                                                 |
+ * |  E38-02.6   E38-10.19   E38-17.33                                               |
+ * |                                                                                 |
+ * |  E38-03.7   E38-11.20   E38-18.34                     E17-23.65                 |
+ * |                                                                                 |
+ * |  E38-04.8   E38-12.21   E38-21.35                     TC5563                    |
+ * |                                                                                 |
+ * |  E38-05.9   E38-13.22   SBS2_P0.36                       MC68HC11M0             |
+ * |                                                          (QFP80)                |
+ * |  E38-06.10  E38-14.23   SBS2_P1.37                                              |
+ * |                                                                                 |
+ * |  E38-07.11  E38-15.24   SBS2_P2.38                                              |
+ * |                                                          E23-37.69              |
+ * |  E38-08.12  E38-16.25   SBS2_P3.39                             SMC_COM20020I    |
+ * |                                                                                 |
+ * |                                                                                 |
+ * |                                                      E23-38.73                  |
+ * |                                                                                 |
+ * |                                                                                 |
+ * |                                                                                 |
+ * |                                                                                 |
+ * |                                                                                 |
+ * |---------------------------------------------------------------------------------|
+ *
+ * Notes:
+ *       All 3K files are PALs type PALCE 16V8 and saved in Jedec format.
+ *       MC68HC11: Microcontroller with 64k internal ROM (not read but probably protected anyway ;-)
+ *       ROMs .36-.39 are 27C4001, main program.
+ *       ROMs .5-.7, .9-.12, .18-.20, .22-.25 are 16M MASK, graphics.
+ *       ROMs .32-.35 are 16M MASK, ES5505 samples.
+ *       ROMs .8 and .21 are 4M MASK, graphics.
+ *       ROMs .30-.31 are 27C2001, 68000 sound program.
+ *       ROM .65 is 27C512, use unknown.
+ *
+ * SIDE BY SIDE  / 2       JC-SYSTEM TYPE-C
+ *  SIDE BY SIDE (E23) (C)TAITO 1996 VER 2.5J 1996/6/20 18:13:14
+ *  E23-01 to 24 + E17-23 (BIOS ?)   E17:LANDING GEAR
+ *
+ *  SIDE BY SIDE 2 (E38)   Not dumped
+ *  ROMKIT : E38-01 to 21 , 23* to 26*
+ *
+ * DENSYA DE GO (E35)     JC-SYSTEM TYPE-C with TRAIN BOARD (Ext.Sound)
+ *  DENSYA DE GO VER 2.2J 1997/2/4
+ *  E35-01 to 26 + E35-28(TRAIN BOARD) + E17-23(BIOS?)
+ *
+ *  DENSYA DE GO EX VER 2.4J 1997/4/18 13:38:34
+ *  ROMKIT : E35-30 to 33
+ *
+ * DENSYA DE GO 2 (E52)   JC-SYSTEM TYPE-C with TRAIN BOARD (Ext.Sound)
+ *  DENSYA DE GO 2 (KOUSOKUHEN RYOUSANSYA) VER 2.5 J 1998/3/2 15:30:55
+ *  E52-01 to 24 , 25-1 to 28-1, 29, 30 + E35-28(TRAIN BOARD) + E17-23(BIOS?)
+ *
+ *  DENSYA DE GO! 2 EX (3000BANDAI KOUSOKUHEN) VER 2.20 J 1998/7/15 17:42:38
+ *  ROMKIT :  E52-31 to 38
+ *
+ * Landing Gear
+ * Taito, 1995
+ *
+ * This is a flight simulator game running on Taito JC System hardware.
+ * The system comprises two boards plugged together back-to-back via five high density connectors.
+ * The top board contains the main CPU, all RAMs, graphics and sound hardware and the bottom
+ * board contains the game ROMs, communication devices and a MC68HC11 MCU. Landing Gear
+ * is a single player game so the board does not contain any communication hardware.
+ * This hardware seems to be the earliest revision of the JC board. This is the only JC game that
+ * had a 28-way edge connector, which is actually almost JAMMA. The power/GND, video and
+ * most buttons (test/service/coin/start etc) work fine using any standard JAMMA cab. However the
+ * analog controls are wired to another connector on the bottom PCB via an interface board.
+ * When other JC bottom boards are swapped to this top board, they will run fine, but some of the
+ * graphics are messed up. This is probably due to the different PALs and their changed locations.
+ * This seems to mostly affect the texture mapping (tested with swapping Side By Side 2) as the title
+ * and most of the background graphics are ok but the car textures are just a mess of pixels.
+ *
+ * PCB Layout
+ *
+ * Top board: MOTHER PCB  K11X0835A  M43E0304A
+ * |---------------------------------------------------------------------------------|
+ * |                                                                 43256  43256    |
+ * |54MHz                                                            43256           |
+ * |                                                                                 |
+ * |TC514260                                                                         |
+ * |         TCO870HVP  uPD424210                                    TCO640FIO       |
+ * |TC514260 (QFP208)   uPD424210             E07-08.65              (QFP120)        |
+ * |E07-02.4                                                                         |
+ * |                                                                                 |
+ * |TMS320C31  43256                                                                 |
+ * |(QFP132)   43256              MC68040RC25          E07-10.116  93C46.91          |
+ * |labelled          TCO770CMU   (PGA TYPE)                    E07-04.115  TEST_SW  |
+ * |"Taito E07-11"    (QFP208)                         E07-09.82      MB3771         |
+ * |                                                                                 |
+ * |                                                            MB8421-90            |
+ * |TC528257   E07-06.37                                                             |
+ * |                                                                                 |
+ * |TC528257   TC514260                                                              |
+ * |                              E07-07.49    CY7B991                               |
+ * |TC528257   TC514260           E07-03.50                     TC511664             |
+ * |                     TCO780FPA                                                   |
+ * |TC528257   TC514260  (QFP240)           10MHz   MC68EC000   ENSONIC              |
+ * |                                 CY7B991                    ESPR6 ES5510         |
+ * |TC528257   TC514260                                                              |
+ * |                                                                                 |
+ * |TC528257   TC514260              TCO840GLU   TC51832       MC33274   TDA1543     |
+ * |                                 (QFP144)    TC51832                             |
+ * |TC528257   TC514260                             16MHz      MB87078               |
+ * |                     TCO780FPA          30.4761MHz                               |
+ * |TC528257   TC514260  (QFP240)                                                    |
+ * |                                           ENSONIC                               |
+ * |TC528257             E07-05.22             OTISR2                                |
+ * |---------------------------------------------------------------------------------|
+ *
+ * Notes:
+ *       All 3K files are PALs type PALCE 16V8 and saved in Jedec format.
+ *
+ * Bottom board: JCG DAUGHTER PCB-L K91E0603A
+ * |---------------------------------------------------------------------------------|
+ * |                                                                                 |
+ * |                                                                                 |
+ * |                    E17-21.30  E17-22.31                                         |
+ * |                                                                                 |
+ * |                                                                                 |
+ * |                                                                                 |
+ * |                                                                                 |
+ * |                                                                                 |
+ * |  E17-01.5   E17-07.18   E17-13.32                                               |
+ * |                                                                                 |
+ * |  *          E17-08.19   E17-14.33                                               |
+ * |                                                                                 |
+ * |  *          *           E17-15.34                     E17-23.65                 |
+ * |                                                                                 |
+ * |  E17-02.8   *           E17-16.35                     TC5563                    |
+ * |                                                                                 |
+ * |  E17-03.9   E17-09.22   E17-37.36                        MC68HC11M0             |
+ * |                                                          (QFP80)                |
+ * |  E17-04.10  E17-10.23   E17-38.37                                               |
+ * |                                                                                 |
+ * |  E17-05.11  E17-11.24   E17-39.38                                               |
+ * |                                                          E09-21.69              |
+ * |  E17-06.12  E17-12.25   E17-40.39                                               |
+ * |                                                                                 |
+ * |                                                                                 |
+ * |                                                      E09-22.73                  |
+ * |                                                                                 |
+ * |                                                                                 |
+ * |                                                      E17-32.96                  |
+ * |                                                                                 |
+ * |                                                                                 |
+ * |---------------------------------------------------------------------------------|
+ *
+ * Notes:
+ *       All 3K files are PALs type PALCE 16V8 and saved in Jedec format.
+ *       MC68HC11: Surface-mounted QFP80 microcontroller with 64k internal ROM (not read but very likely protected)
+ *       ROMs .36-.39 are 27C4001, main program.
+ *       ROM .65 is 27C512, use unknown, possibly used with 68HC11 MCU.
+ *       ROMs .30-.31 are 27C2001, sound program.
+ *       ROMs .32-.35 are 16M MASK, sound.
+ *       ROMs .5-.25 are 16M MASK, graphics.
+ *       * Unpopulated ROM socket
+ *
+ * Side By Side
+ * Taito, 1996
+ *
+ * This game runs on Taito JC System hardware and uses a 24kHz monitor.
+ *
+ * PCB Layout
+ *
+ * Top board: MOTHER PCB-C K11X0838A  M43E0325A
+ * |---------------------------------------------------------------------------------|
+ * |                                                                 43256           |
+ * |54MHz                                   E23-32-1.51              43256           |
+ * |         424210 424210                                           43256           |
+ * |                      E23-29.39                                                  |
+ * |E23-25-1.3 TCO870HVP             E23-31.46                                       |
+ * |           (QFP208)   E23-30.40             E23-34.72      93C46.87              |
+ * |E23-26.4                                                                         |
+ * |                              MC68040RC25            CXD1178Q    TCO640FIO       |
+ * |424260     TMS320C31          (PGA TYPE)                         (QFP120)        |
+ * |           (QFP132)                                                              |
+ * |           labelled                                              TEST_SW         |
+ * |424260     "Taito E07-11"                                      MB3771   RESET_SW |
+ * |                                  E23-33.53                                      |
+ * |                                             CY7B991       MB8421-90             |
+ * |4218160    43256                    CY7B991                                      |
+ * |                                                                                 |
+ * |           43256        TCO770CMU                          E23-35.110            |
+ * |4218160                 (QFP208)                                                 |
+ * |                                    10MHz    MC68EC000     LC321664AJ-80         |
+ * |E23-27.13  TCO780FPA                                                             |
+ * |           (QFP240)                                        ENSONIC               |
+ * |                      D482445                TC51832       ESPR6 ES5510          |
+ * |                                             TC51832                             |
+ * |4218160               D482445                                                    |
+ * |                                 TCO840GLU                 MC33274   TDA1543     |
+ * |                      D482445    (QFP144)                                        |
+ * |4218160                                      16MHz         MB87078               |
+ * |           TCO780FPA  D482445           30.4761MHz                               |
+ * |           (QFP240)              ENSONIC                                         |
+ * |E23-28.18                        OTISR2                                          |
+ * |                                                                                 |
+ * |---------------------------------------------------------------------------------|
+ *
+ * Notes:
+ *       All 3K files are PALs type PALCE 16V8 and saved in Jedec format.
+ *       CY7B991 : Programmable Skew Clock Buffer (PLCC32)
+ *       4218160 : 2M x8 / 1M x16 DRAM
+ *       424210  : 256K x16 DRAM
+ *       424260  : 256K x16 DRAM
+ *       43256   : 32K x8 SRAM
+ *       D482445 : DRAM?
+ *       LC321664: 64K x16 DRAM
+ *       TC51832 : 32K x8 SRAM
+ *
+ * Bottom board: JCG DAUGHTERL PCB-C K9100633A J9100434A (Sticker K91J0633A)
+ * |---------------------------------------------------------------------------------|
+ * |                                                                                 |
+ * |                                                                                 |
+ * |                    E23-23.30  E23-24.31                                         |
+ * |                                                                                 |
+ * |                                                                                 |
+ * |                                                                                 |
+ * |                                                                                 |
+ * |                                                                                 |
+ * |  E23-01.5   E23-08.18   E23-15.32                                               |
+ * |                                                                                 |
+ * |  E23-02.6   E23-09.19   E23-16.33                                               |
+ * |                                                                                 |
+ * |  E23-03.7   E23-10.20   E23-17.34                     E17-23.65                 |
+ * |                                                                                 |
+ * |  E23-04.8   E23-11.21   E23-18.35                     6264                      |
+ * |                                                                                 |
+ * |  E23-05.9   E23-12.22   E23-19.36                        MC68HC11M0             |
+ * |                                                          (QFP80)                |
+ * |  E23-06.10  E23-13.23   E23-20.37                                               |
+ * |                                                                                 |
+ * |  *          *           E23-21.38                                               |
+ * |                                                          E23-37.69              |
+ * |  E23-07.12  E23-14.25   E23-22.39                              SMC_COM20020I    |
+ * |                                                                                 |
+ * |                                                                                 |
+ * |                                                      E23-38.73                  |
+ * |                                                                                 |
+ * |                                                                                 |
+ * |                                                                                 |
+ * |                                                                                 |
+ * |                                                                                 |
+ * |---------------------------------------------------------------------------------|
+ *
+ * Notes:
+ *       All 3K files are PALs type PALCE 16V8 and saved in Jedec format.
+ *       6264: 8K x8 SRAM
+ *       SMC_COM20020I: Network communmication IC
+ *       MC68HC11: Microcontroller with 64k internal ROM capability (not read but probably protected anyway ;-)
+ *       ROMs .36-.39 are 27C4001, main program.
+ *       ROMs .5-.12, .18-.25 are 16M MASK, graphics.
+ *       ROMs .32-.35 are 16M MASK, sound data.
+ *       ROMs .30-.31 are 27C2001, sound program.
+ *       ROM  .65 is 27C512, linked to 68HC11 MCU
+ *       *    Unpopulated socket.
+ */
 
 #include "driver.h"
 #include "taito_f3.h"
@@ -1437,26 +1420,27 @@ ROM_START( sidebs2 ) /* Side by Side 2 Ver 2.6 OK */
 	ROM_RELOAD(              0x0f80000, 0x080000 )
 
 	ROM_REGION16_BE( 0x1000000, REGION_SOUND1, ROMREGION_ERASE00 )
-	ROM_LOAD16_BYTE( "e23-15.ic32", 0x000000, 0x200000, CRC(8955b7c7) SHA1(767626bd5cf6810b0368ee85e487c12ef7e8a23d) ) // from sidebs (redump)
+	ROM_LOAD16_BYTE( "e23-15.ic32", 0x000000, 0x200000, CRC(8955b7c7) SHA1(767626bd5cf6810b0368ee85e487c12ef7e8a23d) ) /* from sidebs (redump) */
 	ROM_LOAD16_BYTE( "e38-17.ic33", 0x400000, 0x200000, CRC(61e81c7f) SHA1(aa650bc139685ad456c233b79aa60005a8fd6d79) )
 	ROM_LOAD16_BYTE( "e38-18.ic34", 0x800000, 0x200000, CRC(43e2f149) SHA1(32ea9156948a886dda5bd071e9f493ddc2b06212) )
 	ROM_LOAD16_BYTE( "e38-21.ic35", 0xc00000, 0x200000, CRC(25373c5f) SHA1(ab9f917dbde7c808be2cd836ce2d3fc558e290f1) )
 
-	/* PALS
-	e23-28.ic18    NOT A ROM
-	e23-27.ic13    NOT A ROM
-	e23-26.ic4     NOT A ROM
-	e23-25-1.ic3   NOT A ROM
-	e23-30.ic40    NOT A ROM
-	e23-29.ic39    NOT A ROM
-	e23-31.ic46    NOT A ROM
-	e23-32-1.ic51  NOT A ROM
-	e23-34.ic72    NOT A ROM
-	e23-33.ic53    NOT A ROM
-	e23-35.ic110   NOT A ROM
-	e23-38.ic73    NOT A ROM
-	e23-37.ic69    NOT A ROM
-	*/
+	/*
+	 * PALS
+	 * e23-28.ic18    NOT A ROM
+	 * e23-27.ic13    NOT A ROM
+	 * e23-26.ic4     NOT A ROM
+	 * e23-25-1.ic3   NOT A ROM
+	 * e23-30.ic40    NOT A ROM
+	 * e23-29.ic39    NOT A ROM
+	 * e23-31.ic46    NOT A ROM
+	 * e23-32-1.ic51  NOT A ROM
+	 * e23-34.ic72    NOT A ROM
+	 * e23-33.ic53    NOT A ROM
+	 * e23-35.ic110   NOT A ROM
+	 * e23-38.ic73    NOT A ROM
+	 * e23-37.ic69    NOT A ROM
+	 */
 ROM_END
 
 ROM_START( sidebs2u ) /* Side by Side 2 Ver 2.6 A */
@@ -1500,26 +1484,27 @@ ROM_START( sidebs2u ) /* Side by Side 2 Ver 2.6 A */
 	ROM_RELOAD(              0x0f80000, 0x080000 )
 
 	ROM_REGION16_BE( 0x1000000, REGION_SOUND1, ROMREGION_ERASE00 )
-	ROM_LOAD16_BYTE( "e23-15.ic32", 0x000000, 0x200000, CRC(8955b7c7) SHA1(767626bd5cf6810b0368ee85e487c12ef7e8a23d) ) // from sidebs (redump)
+	ROM_LOAD16_BYTE( "e23-15.ic32", 0x000000, 0x200000, CRC(8955b7c7) SHA1(767626bd5cf6810b0368ee85e487c12ef7e8a23d) ) /* from sidebs (redump) */
 	ROM_LOAD16_BYTE( "e38-17.ic33", 0x400000, 0x200000, CRC(61e81c7f) SHA1(aa650bc139685ad456c233b79aa60005a8fd6d79) )
 	ROM_LOAD16_BYTE( "e38-18.ic34", 0x800000, 0x200000, CRC(43e2f149) SHA1(32ea9156948a886dda5bd071e9f493ddc2b06212) )
 	ROM_LOAD16_BYTE( "e38-21.ic35", 0xc00000, 0x200000, CRC(25373c5f) SHA1(ab9f917dbde7c808be2cd836ce2d3fc558e290f1) )
 
-	/* PALS
-	e23-28.ic18    NOT A ROM
-	e23-27.ic13    NOT A ROM
-	e23-26.ic4     NOT A ROM
-	e23-25-1.ic3   NOT A ROM
-	e23-30.ic40    NOT A ROM
-	e23-29.ic39    NOT A ROM
-	e23-31.ic46    NOT A ROM
-	e23-32-1.ic51  NOT A ROM
-	e23-34.ic72    NOT A ROM
-	e23-33.ic53    NOT A ROM
-	e23-35.ic110   NOT A ROM
-	e23-38.ic73    NOT A ROM
-	e23-37.ic69    NOT A ROM
-	*/
+	/*
+	 * PALS
+	 * e23-28.ic18    NOT A ROM
+	 * e23-27.ic13    NOT A ROM
+	 * e23-26.ic4     NOT A ROM
+	 * e23-25-1.ic3   NOT A ROM
+	 * e23-30.ic40    NOT A ROM
+	 * e23-29.ic39    NOT A ROM
+	 * e23-31.ic46    NOT A ROM
+	 * e23-32-1.ic51  NOT A ROM
+	 * e23-34.ic72    NOT A ROM
+	 * e23-33.ic53    NOT A ROM
+	 * e23-35.ic110   NOT A ROM
+	 * e23-38.ic73    NOT A ROM
+	 * e23-37.ic69    NOT A ROM
+	 */
 ROM_END
 
 ROM_START( sidebs2j ) /* Side by Side 2 Evoluzione RR Ver 3.1 J */
@@ -1563,26 +1548,27 @@ ROM_START( sidebs2j ) /* Side by Side 2 Evoluzione RR Ver 3.1 J */
 	ROM_RELOAD(              0x0f80000, 0x080000 )
 
 	ROM_REGION16_BE( 0x1000000, REGION_SOUND1, ROMREGION_ERASE00 )
-	ROM_LOAD16_BYTE( "e23-15.ic32", 0x000000, 0x200000, CRC(8955b7c7) SHA1(767626bd5cf6810b0368ee85e487c12ef7e8a23d) ) // from sidebs (redump)
+	ROM_LOAD16_BYTE( "e23-15.ic32", 0x000000, 0x200000, CRC(8955b7c7) SHA1(767626bd5cf6810b0368ee85e487c12ef7e8a23d) ) /* from sidebs (redump) */
 	ROM_LOAD16_BYTE( "e38-17.ic33", 0x400000, 0x200000, CRC(61e81c7f) SHA1(aa650bc139685ad456c233b79aa60005a8fd6d79) )
 	ROM_LOAD16_BYTE( "e38-18.ic34", 0x800000, 0x200000, CRC(43e2f149) SHA1(32ea9156948a886dda5bd071e9f493ddc2b06212) )
 	ROM_LOAD16_BYTE( "e38-21.ic35", 0xc00000, 0x200000, CRC(25373c5f) SHA1(ab9f917dbde7c808be2cd836ce2d3fc558e290f1) )
 
-	/* PALS
-	e23-28.ic18    NOT A ROM
-	e23-27.ic13    NOT A ROM
-	e23-26.ic4     NOT A ROM
-	e23-25-1.ic3   NOT A ROM
-	e23-30.ic40    NOT A ROM
-	e23-29.ic39    NOT A ROM
-	e23-31.ic46    NOT A ROM
-	e23-32-1.ic51  NOT A ROM
-	e23-34.ic72    NOT A ROM
-	e23-33.ic53    NOT A ROM
-	e23-35.ic110   NOT A ROM
-	e23-38.ic73    NOT A ROM
-	e23-37.ic69    NOT A ROM
-	*/
+	/*
+	 * PALS
+	 * e23-28.ic18    NOT A ROM
+	 * e23-27.ic13    NOT A ROM
+	 * e23-26.ic4     NOT A ROM
+	 * e23-25-1.ic3   NOT A ROM
+	 * e23-30.ic40    NOT A ROM
+	 * e23-29.ic39    NOT A ROM
+	 * e23-31.ic46    NOT A ROM
+	 * e23-32-1.ic51  NOT A ROM
+	 * e23-34.ic72    NOT A ROM
+	 * e23-33.ic53    NOT A ROM
+	 * e23-35.ic110   NOT A ROM
+	 * e23-38.ic73    NOT A ROM
+	 * e23-37.ic69    NOT A ROM
+	 */
 ROM_END
 
 ROM_START( sidebs2ja ) /* Side by Side 2 Evoluzione Ver 2.4 J */
@@ -1626,26 +1612,27 @@ ROM_START( sidebs2ja ) /* Side by Side 2 Evoluzione Ver 2.4 J */
 	ROM_RELOAD(              0x0f80000, 0x080000 )
 
 	ROM_REGION16_BE( 0x1000000, REGION_SOUND1, ROMREGION_ERASE00 )
-	ROM_LOAD16_BYTE( "e23-15.ic32", 0x000000, 0x200000, CRC(8955b7c7) SHA1(767626bd5cf6810b0368ee85e487c12ef7e8a23d) ) // from sidebs (redump)
+	ROM_LOAD16_BYTE( "e23-15.ic32", 0x000000, 0x200000, CRC(8955b7c7) SHA1(767626bd5cf6810b0368ee85e487c12ef7e8a23d) ) /* from sidebs (redump) */
 	ROM_LOAD16_BYTE( "e38-17.ic33", 0x400000, 0x200000, CRC(61e81c7f) SHA1(aa650bc139685ad456c233b79aa60005a8fd6d79) )
 	ROM_LOAD16_BYTE( "e38-18.ic34", 0x800000, 0x200000, CRC(43e2f149) SHA1(32ea9156948a886dda5bd071e9f493ddc2b06212) )
 	ROM_LOAD16_BYTE( "e38-21.ic35", 0xc00000, 0x200000, CRC(25373c5f) SHA1(ab9f917dbde7c808be2cd836ce2d3fc558e290f1) )
 
-	/* PALS
-	e23-28.ic18    NOT A ROM
-	e23-27.ic13    NOT A ROM
-	e23-26.ic4     NOT A ROM
-	e23-25-1.ic3   NOT A ROM
-	e23-30.ic40    NOT A ROM
-	e23-29.ic39    NOT A ROM
-	e23-31.ic46    NOT A ROM
-	e23-32-1.ic51  NOT A ROM
-	e23-34.ic72    NOT A ROM
-	e23-33.ic53    NOT A ROM
-	e23-35.ic110   NOT A ROM
-	e23-38.ic73    NOT A ROM
-	e23-37.ic69    NOT A ROM
-	*/
+	/*
+	 * PALS
+	 * e23-28.ic18    NOT A ROM
+	 * e23-27.ic13    NOT A ROM
+	 * e23-26.ic4     NOT A ROM
+	 * e23-25-1.ic3   NOT A ROM
+	 * e23-30.ic40    NOT A ROM
+	 * e23-29.ic39    NOT A ROM
+	 * e23-31.ic46    NOT A ROM
+	 * e23-32-1.ic51  NOT A ROM
+	 * e23-34.ic72    NOT A ROM
+	 * e23-33.ic53    NOT A ROM
+	 * e23-35.ic110   NOT A ROM
+	 * e23-38.ic73    NOT A ROM
+	 * e23-37.ic69    NOT A ROM
+	 */
 ROM_END
 
 ROM_START( dendego )
@@ -1738,10 +1725,10 @@ ROM_END
 
 ROM_START( dendegox )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* 68040 code */
-	ROM_LOAD32_BYTE( "e35-30.ic36", 0x000000, 0x80000, CRC(57ee0975) SHA1(c7741a7e0e9c1fdebc6b942587d7ac5a6f26f66d) ) //ex
-	ROM_LOAD32_BYTE( "e35-31.ic37", 0x000001, 0x80000, CRC(bd5f2651) SHA1(73b760df351170ace019e4b61c82d8c6296a3632) ) //ex
-	ROM_LOAD32_BYTE( "e35-32.ic38", 0x000002, 0x80000, CRC(66be29d5) SHA1(e73937f5bda709a606d5cdf7316b26051317c22f) ) //ex
-	ROM_LOAD32_BYTE( "e35-33.ic39", 0x000003, 0x80000, CRC(76a6bde2) SHA1(ca456ec3f0410777362e3eb977ae156866271bd5) ) //ex
+	ROM_LOAD32_BYTE( "e35-30.ic36", 0x000000, 0x80000, CRC(57ee0975) SHA1(c7741a7e0e9c1fdebc6b942587d7ac5a6f26f66d) ) /* ex */
+	ROM_LOAD32_BYTE( "e35-31.ic37", 0x000001, 0x80000, CRC(bd5f2651) SHA1(73b760df351170ace019e4b61c82d8c6296a3632) ) /* ex */
+	ROM_LOAD32_BYTE( "e35-32.ic38", 0x000002, 0x80000, CRC(66be29d5) SHA1(e73937f5bda709a606d5cdf7316b26051317c22f) ) /* ex */
+	ROM_LOAD32_BYTE( "e35-33.ic39", 0x000003, 0x80000, CRC(76a6bde2) SHA1(ca456ec3f0410777362e3eb977ae156866271bd5) ) /* ex */
 
 	ROM_REGION( 0x180000, REGION_CPU2, 0 ) /* 68000 Code */
 	ROM_LOAD16_BYTE( "e35-25.ic30", 0x100001, 0x40000, CRC(8104de13) SHA1(e518fbaf91704cf5cb8ffbb4833e3adba8c18658) )
@@ -1824,16 +1811,16 @@ ROM_START( dendego2 )
 	ROM_REGION16_BE( 0x1000000, REGION_SOUND1, ROMREGION_ERASE00 )
 	ROM_LOAD16_BYTE( "e52-21.ic32",  0x000000, 0x200000, CRC(ba58081d) SHA1(bcb6c8781191d48f906ed404a3e7388097a64781) )
 	ROM_LOAD16_BYTE( "e52-22.ic33",  0x400000, 0x200000, CRC(dda281b1) SHA1(4851a6bf7902548c5033090a0e5c15f74c00ef58) )
-	ROM_LOAD16_BYTE( "e52-23.ic34",  0x800000, 0x200000, CRC(ebe2dcef) SHA1(16ae41e0f3bb242cbc2922f53cacbd99961a3f97) ) // same as e35-19.ic34 from dendego
+	ROM_LOAD16_BYTE( "e52-23.ic34",  0x800000, 0x200000, CRC(ebe2dcef) SHA1(16ae41e0f3bb242cbc2922f53cacbd99961a3f97) ) /* same as e35-19.ic34 from dendego */
 	ROM_LOAD16_BYTE( "e52-24.ic35",  0xc00000, 0x200000, CRC(a9a678da) SHA1(b980ae644ef0312acd63b017028af9bf2b084c29) )
 ROM_END
 
 ROM_START( dendego23k )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* 68040 code */
-	ROM_LOAD32_BYTE( "e52-35.ic36", 0x000000, 0x80000, CRC(d5b33eb8) SHA1(e05ad73986741827b7bbeac72af0a8324384bf6b) ) //2ex
-	ROM_LOAD32_BYTE( "e52-36.ic37", 0x000001, 0x80000, CRC(f3f3fabd) SHA1(4f88080091af2208d671c491284d992b5036908c) ) //2ex
-	ROM_LOAD32_BYTE( "e52-37.ic38", 0x000002, 0x80000, CRC(65b8ef31) SHA1(b61b391b160e81715ff355aeef65026d7e4dd9af) ) //2ex
-	ROM_LOAD32_BYTE( "e52-38.ic39", 0x000003, 0x80000, CRC(cf61f321) SHA1(c8493d2499afba673174b26044aca537e384916c) ) //2ex
+	ROM_LOAD32_BYTE( "e52-35.ic36", 0x000000, 0x80000, CRC(d5b33eb8) SHA1(e05ad73986741827b7bbeac72af0a8324384bf6b) ) /* 2ex */
+	ROM_LOAD32_BYTE( "e52-36.ic37", 0x000001, 0x80000, CRC(f3f3fabd) SHA1(4f88080091af2208d671c491284d992b5036908c) ) /* 2ex */
+	ROM_LOAD32_BYTE( "e52-37.ic38", 0x000002, 0x80000, CRC(65b8ef31) SHA1(b61b391b160e81715ff355aeef65026d7e4dd9af) ) /* 2ex */
+	ROM_LOAD32_BYTE( "e52-38.ic39", 0x000003, 0x80000, CRC(cf61f321) SHA1(c8493d2499afba673174b26044aca537e384916c) ) /* 2ex */
 
 	ROM_REGION( 0x180000, REGION_CPU2, 0 ) /* 68000 Code */
 	ROM_LOAD16_BYTE( "e52-29.ic30", 0x100001, 0x40000, CRC(6010162a) SHA1(f14920b26887f5387b3e261b63573d850195982a) )
@@ -1849,10 +1836,10 @@ ROM_START( dendego23k )
 	ROM_LOAD32_WORD( "e52-20.ic55", 0x0400000, 0x200000, CRC(e90eb71e) SHA1(f07518c718f773e20412393c0ebb3243f9b1d96c) )
 	ROM_LOAD32_WORD( "e52-05.ic9", 0x0800002, 0x200000, CRC(1ad0c612) SHA1(4ffc373fca8c1e1a5edbad3305b08f0867e9809c) )
 	ROM_LOAD32_WORD( "e52-13.ic22", 0x0800000, 0x200000, CRC(943af3f4) SHA1(bfc81aa5e5c22e44601428b9e980f09d0c65e38e) )
-	ROM_LOAD32_WORD( "e52-31.ic10", 0x0c00002, 0x200000, CRC(e9e2eb3d) SHA1(97e2dc907faa512d3fb140dafe3250f04991ff07) ) //2ex
-	ROM_LOAD32_WORD( "e52-33.ic23", 0x0c00000, 0x200000, CRC(6906f41f) SHA1(0d3f6fc4772417190d123ad38b0b8a8a532159c6) ) //2ex
-	ROM_LOAD32_WORD( "e52-32.ic11", 0x1000002, 0x200000, CRC(43d452fd) SHA1(20a4064904cf2f21d5f03236c99c9e21a49a1206) ) //2ex
-	ROM_LOAD32_WORD( "e52-34.ic24", 0x1000000, 0x200000, CRC(4ae1064b) SHA1(a5f1ad3262f8ffd09e9063a6dbe98d883b11a156) ) //2ex
+	ROM_LOAD32_WORD( "e52-31.ic10", 0x0c00002, 0x200000, CRC(e9e2eb3d) SHA1(97e2dc907faa512d3fb140dafe3250f04991ff07) ) /* 2ex */
+	ROM_LOAD32_WORD( "e52-33.ic23", 0x0c00000, 0x200000, CRC(6906f41f) SHA1(0d3f6fc4772417190d123ad38b0b8a8a532159c6) ) /* 2ex */
+	ROM_LOAD32_WORD( "e52-32.ic11", 0x1000002, 0x200000, CRC(43d452fd) SHA1(20a4064904cf2f21d5f03236c99c9e21a49a1206) ) /* 2ex */
+	ROM_LOAD32_WORD( "e52-34.ic24", 0x1000000, 0x200000, CRC(4ae1064b) SHA1(a5f1ad3262f8ffd09e9063a6dbe98d883b11a156) ) /* 2ex */
 	ROM_LOAD32_WORD( "e52-08.ic12", 0x1400002, 0x200000, CRC(d52e6b9c) SHA1(382a5fd4533ab641a09321208464d83f72e161e3) )
 	ROM_LOAD32_WORD( "e52-16.ic25", 0x1400000, 0x200000, CRC(db6dd6e2) SHA1(d345dbd745514d4777d52c4360787ea8c462ffb1) )
 
@@ -1872,7 +1859,7 @@ ROM_START( dendego23k )
 	ROM_REGION16_BE( 0x1000000, REGION_SOUND1, ROMREGION_ERASE00 )
 	ROM_LOAD16_BYTE( "e52-21.ic32",  0x000000, 0x200000, CRC(ba58081d) SHA1(bcb6c8781191d48f906ed404a3e7388097a64781) )
 	ROM_LOAD16_BYTE( "e52-22.ic33",  0x400000, 0x200000, CRC(dda281b1) SHA1(4851a6bf7902548c5033090a0e5c15f74c00ef58) )
-	ROM_LOAD16_BYTE( "e52-23.ic34",  0x800000, 0x200000, CRC(ebe2dcef) SHA1(16ae41e0f3bb242cbc2922f53cacbd99961a3f97) ) // same as e35-19.ic34 from dendego
+	ROM_LOAD16_BYTE( "e52-23.ic34",  0x800000, 0x200000, CRC(ebe2dcef) SHA1(16ae41e0f3bb242cbc2922f53cacbd99961a3f97) ) /* same as e35-19.ic34 from dendego */
 	ROM_LOAD16_BYTE( "e52-24.ic35",  0xc00000, 0x200000, CRC(a9a678da) SHA1(b980ae644ef0312acd63b017028af9bf2b084c29) )
 ROM_END
 

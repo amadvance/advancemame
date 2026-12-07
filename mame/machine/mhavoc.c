@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Appolo
-/***************************************************************************
-
-    Atari Major Havoc hardware
-
-***************************************************************************/
+/*
+ * Atari Major Havoc hardware
+ */
 
 #include "driver.h"
 #include "vidhrdw/avgdvg.h"
@@ -29,12 +27,6 @@ static UINT8 *ram_base;
 static UINT8 has_gamma_cpu;
 
 
-
-/*************************************
- *
- *  Interrupt handling
- *
- *************************************/
 
 static void cpu_irq_clock(int param)
 {
@@ -76,12 +68,6 @@ WRITE8_HANDLER( mhavoc_gamma_irq_ack_w )
 
 
 
-/*************************************
- *
- *  Machine init
- *
- *************************************/
-
 MACHINE_RESET( mhavoc )
 {
 	/* cache the base of memory region 1 */
@@ -116,12 +102,6 @@ MACHINE_RESET( mhavoc )
 
 
 
-/*************************************
- *
- *  Alpha -> gamma communications
- *
- *************************************/
-
 static void delayed_gamma_w(int data)
 {
 	/* mark the data received */
@@ -152,12 +132,6 @@ READ8_HANDLER( mhavoc_alpha_r )
 
 
 
-/*************************************
- *
- *  Gamma -> alpha communications
- *
- *************************************/
-
 WRITE8_HANDLER( mhavoc_alpha_w )
 {
 	alpha_rcvd = 0;
@@ -174,12 +148,6 @@ READ8_HANDLER( mhavoc_gamma_r )
 }
 
 
-
-/*************************************
- *
- *  RAM/ROM banking
- *
- *************************************/
 
 WRITE8_HANDLER( mhavoc_ram_banksel_w )
 {
@@ -207,12 +175,6 @@ WRITE8_HANDLER( mhavocpe_rom_banksel_w )
 }
 
 
-
-/*************************************
- *
- *  Input ports
- *
- *************************************/
 
 READ8_HANDLER( mhavoc_port_0_r )
 {
@@ -279,12 +241,6 @@ READ8_HANDLER( mhavoc_port_1_r )
 }
 
 
-
-/*************************************
- *
- *  Output ports
- *
- *************************************/
 
 WRITE8_HANDLER( mhavoc_out_0_w )
 {

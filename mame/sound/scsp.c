@@ -1,27 +1,27 @@
 // license:BSD-3-Clause
 // copyright-holders:ElSemi, R. Belmont
 /*
-    Sega/Yamaha YMF292-F (SCSP = Saturn Custom Sound Processor) emulation
-    By ElSemi
-    MAME/M1 conversion and cleanup by R. Belmont
-
-    This chip has 32 voices.  Each voice can play a sample or be part of
-    an FM construct.  Unlike traditional Yamaha FM chips, the base waveform
-    for the FM still comes from the wavetable RAM.
-
-    Unsupported:
-        - FM mode (VF3 uses it, Hanagumi might late in the title song...)
-        - on-board programmable DSP and related functionality
-
-    ChangeLog:
-    * November 25, 2003 (ES) Fixed buggy timers and envelope overflows.
-                            (RB) Improved sample rates other than 44100, multiple
-                         chips now works properly.
-    * December 02, 2003 (ES) Added DISDL register support, improves mix.
-    * April 28, 2004    (ES) Corrected envelope rates, added key-rate scaling,
-                             added ringbuffer support.
-    * January 8, 2005   (RB) Added ability to specify region offset for RAM.
-*/
+ * Sega/Yamaha YMF292-F (SCSP = Saturn Custom Sound Processor) emulation
+ * By ElSemi
+ * MAME/M1 conversion and cleanup by R. Belmont
+ *
+ * This chip has 32 voices.  Each voice can play a sample or be part of
+ * an FM construct.  Unlike traditional Yamaha FM chips, the base waveform
+ * for the FM still comes from the wavetable RAM.
+ *
+ * Unsupported:
+ *     - FM mode (VF3 uses it, Hanagumi might late in the title song...)
+ *     - on-board programmable DSP and related functionality
+ *
+ * ChangeLog:
+ * * November 25, 2003 (ES) Fixed buggy timers and envelope overflows.
+ *                         (RB) Improved sample rates other than 44100, multiple
+ *                      chips now works properly.
+ * * December 02, 2003 (ES) Added DISDL register support, improves mix.
+ * * April 28, 2004    (ES) Corrected envelope rates, added key-rate scaling,
+ *                          added ringbuffer support.
+ * * January 8, 2005   (RB) Added ability to specify region offset for RAM.
+ */
 
 #include <math.h>
 #include "sndintrf.h"
@@ -37,15 +37,15 @@
 
 #define EG_SHIFT	8
 
-// include the LFO handling code
+/* include the LFO handling code */
 #include "scsplfo.c"
 
 /*
-    SCSP features 32 programmable slots
-    that can generate FM and PCM (from ROM/RAM) sound
-*/
+ * SCSP features 32 programmable slots
+ * that can generate FM and PCM (from ROM/RAM) sound
+ */
 
-//SLOT PARAMETERS
+/* SLOT PARAMETERS */
 #define KEYONEX(slot)		((slot->udata.data[0x0]>>0x0)&0x1000)
 #define KEYONB(slot)		((slot->udata.data[0x0]>>0x0)&0x0800)
 #define SBCTL(slot)		((slot->udata.data[0x0]>>0x9)&0x0003)
@@ -95,7 +95,7 @@
 #define EFSDL(slot)		((slot->udata.data[0xB]>>0x5)&0x0007)
 #define EFPAN(slot)		((slot->udata.data[0xB]>>0x0)&0x001F)
 
-//Envelope times in ms
+/* Envelope times in ms */
 static const double ARTimes[64]={100000/*infinity*/,100000/*infinity*/,8100.0,6900.0,6000.0,4800.0,4000.0,3400.0,3000.0,2400.0,2000.0,1700.0,1500.0,
 					1200.0,1000.0,860.0,760.0,600.0,500.0,430.0,380.0,300.0,250.0,220.0,190.0,150.0,130.0,110.0,95.0,
 					76.0,63.0,55.0,47.0,38.0,31.0,27.0,24.0,19.0,15.0,13.0,12.0,9.4,7.9,6.8,6.0,4.7,3.8,3.4,3.0,2.4,
@@ -108,16 +108,16 @@ static const double DRTimes[64]={100000/*infinity*/,100000/*infinity*/,118200.0,
 typedef enum {ATTACK,DECAY1,DECAY2,RELEASE} _STATE;
 struct _EG
 {
-	int volume;	//
+	int volume;
 	_STATE state;
 	int step;
-	//step vals
-	int AR;		//Attack
-	int D1R;	//Decay1
-	int D2R;	//Decay2
-	int RR;		//Release
+	/* step vals */
+	int AR;		/* Attack */
+	int D1R;	/* Decay1 */
+	int D2R;	/* Decay2 */
+	int RR;		/* Release */
 
-	int DL;		//Decay level
+	int DL;		/* Decay level */
 	UINT8 EGHOLD;
 	UINT8 LPLINK;
 };
@@ -126,18 +126,18 @@ struct _SLOT
 {
 	union
 	{
-		UINT16 data[0x10];	//only 0x1a bytes used
+		UINT16 data[0x10];	/* only 0x1a bytes used */
 		UINT8 datab[0x20];
 	} udata;
-	UINT8 active;	//this slot is currently playing
-	UINT8 *base;		//samples base address
-	UINT32 cur_addr;	//current play address (24.8)
-	UINT32 step;		//pitch step (24.8)
-	struct _EG EG;			//Envelope
-	struct _LFO PLFO;		//Phase LFO
-	struct _LFO ALFO;		//Amplitude LFO
+	UINT8 active;	/* this slot is currently playing */
+	UINT8 *base;		/* samples base address */
+	UINT32 cur_addr;	/* current play address (24.8) */
+	UINT32 step;		/* pitch step (24.8) */
+	struct _EG EG;			/* Envelope */
+	struct _LFO PLFO;		/* Phase LFO */
+	struct _LFO ALFO;		/* Amplitude LFO */
 	int slot;
-	signed short Prev;	//Previous sample (for interpolation)
+	signed short Prev;	/* Previous sample (for interpolation) */
 };
 
 
@@ -202,7 +202,7 @@ struct _SCSP
 	int TimPris[3];
 	int TimCnt[3];
 
-	// DMA stuff
+	/* DMA stuff */
 	UINT32 scsp_dmea;
 	UINT16 scsp_drga;
 	UINT16 scsp_dtlg;
@@ -226,7 +226,7 @@ static stream_sample_t *bufferr;
 static int length;
 
 
-static signed short *RBUFDST;	//this points to where the sample will be stored in the RingBuf
+static signed short *RBUFDST;	/* this points to where the sample will be stored in the RingBuf */
 
 static unsigned char DecodeSCI(struct _SCSP *SCSP,unsigned char irq)
 {
@@ -333,7 +333,7 @@ static int EG_Update(struct _SLOT *slot)
 			if(slot->EG.volume>=(0x3ff<<EG_SHIFT))
 			{
 				slot->EG.state=DECAY1;
-				if(slot->EG.D1R>=(1024<<EG_SHIFT)) //Skip DECAY1, go directly to DECAY2
+				if(slot->EG.D1R>=(1024<<EG_SHIFT)) /* Skip DECAY1, go directly to DECAY2 */
 					slot->EG.state=DECAY2;
 				slot->EG.volume=0x3ff<<EG_SHIFT;
 			}
@@ -424,7 +424,7 @@ static void SCSP_Init(struct _SCSP *SCSP, const struct SCSPinterface *intf)
 	SCSP->MidiR=SCSP->MidiW=0;
 	SCSP->MidiOutR=SCSP->MidiOutW=0;
 
-	// get SCSP RAM
+	/* get SCSP RAM */
 	{
 		memset(SCSP,0,sizeof(*SCSP));
 
@@ -504,12 +504,12 @@ static void SCSP_Init(struct _SCSP *SCSP, const struct SCSPinterface *intf)
 		SCSP->RPANTABLE[i]=FIX((4.0*RPAN*TL*fSDL));
 	}
 
-	SCSP->ARTABLE[0]=SCSP->DRTABLE[0]=0;	//Infinite time
-	SCSP->ARTABLE[1]=SCSP->DRTABLE[1]=0;	//Infinite time
+	SCSP->ARTABLE[0]=SCSP->DRTABLE[0]=0;	/* Infinite time */
+	SCSP->ARTABLE[1]=SCSP->DRTABLE[1]=0;	/* Infinite time */
 	for(i=2;i<64;++i)
 	{
 		double t,step,scale;
-		t=ARTimes[i];	//In ms
+		t=ARTimes[i];	/* In ms */
 		if(t!=0.0)
 		{
 			step=(1023*1000.0)/((float) 44100.0f*t);
@@ -519,13 +519,13 @@ static void SCSP_Init(struct _SCSP *SCSP, const struct SCSPinterface *intf)
 		else
 			SCSP->ARTABLE[i]=1024<<EG_SHIFT;
 
-		t=DRTimes[i];	//In ms
+		t=DRTimes[i];	/* In ms */
 		step=(1023*1000.0)/((float) 44100.0f*t);
 		scale=(double) (1<<EG_SHIFT);
 		SCSP->DRTABLE[i]=(int) (step*scale);
 	}
 
-	// make sure all the slots are off
+	/* make sure all the slots are off */
 	for(i=0;i<32;++i)
 	{
 		SCSP->Slots[i].slot=i;
@@ -540,9 +540,9 @@ static void SCSP_Init(struct _SCSP *SCSP, const struct SCSPinterface *intf)
 	memset(SCSP->buffertmpl,0,44100*sizeof(signed int));
 	memset(SCSP->buffertmpr,0,44100*sizeof(signed int));
 
-	// no "pend"
+	/* no "pend" */
 	SCSP[0].udata.data[0x20/2] = 0;
-	//SCSP[1].udata.data[0x20/2] = 0;
+	/* SCSP[1].udata.data[0x20/2] = 0; */
 	SCSP->TimCnt[0] = 0xffff;
 	SCSP->TimCnt[1] = 0xffff;
 	SCSP->TimCnt[2] = 0xffff;
@@ -632,7 +632,7 @@ static void SCSP_UpdateReg(struct _SCSP *SCSP, int reg)
 				SCSP->TimCnt[2]=(SCSP->udata.data[0x1C/2]&0xff)<<8;
 			}
 			break;
-		case 0x22:	//SCIRE
+		case 0x22:	/* SCIRE */
 		case 0x23:
 
 			if(SCSP->Master)
@@ -669,8 +669,10 @@ static void SCSP_UpdateRegR(struct _SCSP *SCSP, int reg)
 		case 4:
 		case 5:
 			{
-				/* MOFUL/MOEMP/MIOVF/MIFUL/MIEMP and MIBUF, the oldest byte in the
-				   input FIFO; only reading MIBUF takes the byte */
+				/*
+				 * MOFUL/MOEMP/MIOVF/MIFUL/MIEMP and MIBUF, the oldest byte in the
+				 * input FIFO; only reading MIBUF takes the byte
+				 */
 				unsigned short v=SCSP->MidiStack[SCSP->MidiR];
 				if(((SCSP->MidiOutW+1)&15)==SCSP->MidiOutR)
 					v|=0x1000;
@@ -683,10 +685,12 @@ static void SCSP_UpdateRegR(struct _SCSP *SCSP, int reg)
 				SCSP->udata.data[0x4/2]=v;
 				if(SCSP->ReadPopsMidi)
 				{
-					/* reading MIBUF drops the MIDI interrupt; the next event raises
-					   it again if the FIFO still has bytes. Left raised, the sound
-					   CPU took it again on an empty FIFO and read stale bytes as
-					   MIDI data */
+					/*
+					 * reading MIBUF drops the MIDI interrupt; the next event raises
+					 * it again if the FIFO still has bytes. Left raised, the sound
+					 * CPU took it again on an empty FIFO and read stale bytes as
+					 * MIDI data
+					 */
 					SCSP->Int68kCB(0);
 					if(SCSP->MidiR!=SCSP->MidiW)
 					{
@@ -705,14 +709,18 @@ static void SCSP_UpdateRegR(struct _SCSP *SCSP, int reg)
 				unsigned char slot=SCSP->udata.data[0x8/2]>>11;
 				struct _SLOT *sl=SCSP->Slots+(slot&0x1f);
 				unsigned int CA=(sl->cur_addr>>(SHIFT+12))&0xf;
-				/* SGC (envelope state) and EG (attenuation, 0x1f = silent): sound
-				   drivers read them to know if a voice is free, and with always 0
-				   the voice looks busy forever (Find Love used only the slot 0
-				   and had no music) */
+				/*
+				 * SGC (envelope state) and EG (attenuation, 0x1f = silent): sound
+				 * drivers read them to know if a voice is free, and with always 0
+				 * the voice looks busy forever (Find Love used only the slot 0
+				 * and had no music)
+				 */
 				unsigned int SGC=sl->EG.state<<5;
 				unsigned int EG=0x1f-(sl->EG.volume>>(EG_SHIFT+5));
-				/* a stopped slot keeps the envelope of the last note: it is silent
-				   anyway, and the driver must see it as free */
+				/*
+				 * a stopped slot keeps the envelope of the last note: it is silent
+				 * anyway, and the driver must see it as free
+				 */
 				if(!sl->active)
 				{
 					SGC=RELEASE<<5;
@@ -742,9 +750,11 @@ static void SCSP_w16(struct _SCSP *SCSP,unsigned int addr,unsigned short val)
 	}
 	else if(addr>=0x600 && addr<0x680)
 		SCSP->RINGBUF[(addr-0x600)/2]=val;
-	/* the DSP registers (0x430-0x5ff coefficients and addresses, 0x680-0x6ff
-	   temporary memory) are not emulated: writing them as common registers
-	   or ring buffer overflowed the structure (the stream pointer included) */
+	/*
+	 * the DSP registers (0x430-0x5ff coefficients and addresses, 0x680-0x6ff
+	 * temporary memory) are not emulated: writing them as common registers
+	 * or ring buffer overflowed the structure (the stream pointer included)
+	 */
 }
 
 static unsigned short SCSP_r16(struct _SCSP *SCSP, unsigned int addr)
@@ -776,11 +786,13 @@ void SCSP_TimersAddTicks(struct _SCSP *SCSP, int ticks)
 	int i;
 	static const int pend_bit[3]={0x40,0x80,0x100};
 
-	/* the timers are 8 bit counters incrementing at 44.1 kHz / 2^prescaler. At
-	   the overflow they raise their pending bit and go on counting from 0, they
-	   never stop: a sound driver can acknowledge the pending bit before polling
-	   it (Find Love timer A, acknowledged by the handler of the timer B), and
-	   then it has to wait the next overflow to find it again */
+	/*
+	 * the timers are 8 bit counters incrementing at 44.1 kHz / 2^prescaler. At
+	 * the overflow they raise their pending bit and go on counting from 0, they
+	 * never stop: a sound driver can acknowledge the pending bit before polling
+	 * it (Find Love timer A, acknowledged by the handler of the timer B), and
+	 * then it has to wait the next overflow to find it again
+	 */
 	for(i=0;i<3;++i)
 	{
 		SCSP->TimCnt[i] += ticks << (8-((SCSP->udata.data[(0x18+i*2)/2]>>8)&0x7));
@@ -1014,7 +1026,6 @@ static void SCSP_DoMasterSamples(struct _SCSP *SCSP, int nsamples)
 		signed int smpl=*bufl1>>2;
 		signed int smpr=*bufr1>>2;
 
-//      if (!chip)
 		{
 			SCSP_TimersAddTicks(SCSP, 1);
 			CheckPendingIRQ(SCSP);
@@ -1047,8 +1058,10 @@ static void dma_scsp(struct _SCSP *SCSP)
 			 "DMEA: %04x DRGA: %04x DTLG: %04x\n"
 			 "DGATE: %d  DDIR: %d\n",SCSP->scsp_dmea,SCSP->scsp_drga,SCSP->scsp_dtlg,scsp_dgate ? 1 : 0,scsp_ddir ? 1 : 0);
 
-	/* Copy the dma values in a temp storage for resuming later *
-     * (DMA *can't* overwrite his parameters).                  */
+	/*
+	 * Copy the dma values in a temp storage for resuming later *
+	 * (DMA *can't* overwrite his parameters).
+	 */
 	if(!ddir)
 	{
 		tmp_dma[0] = scsp_regs[0x412/2];
@@ -1082,7 +1095,7 @@ static void dma_scsp(struct _SCSP *SCSP)
 		}
 	}
 
-	/*Resume the values*/
+	/* Resume the values */
 	if(!ddir)
 	{
 	 	scsp_regs[0x412/2] = tmp_dma[0];
@@ -1090,7 +1103,7 @@ static void dma_scsp(struct _SCSP *SCSP)
 		scsp_regs[0x416/2] = tmp_dma[2];
 	}
 
-	/*Job done,request a dma end irq*/
+	/* Job done,request a dma end irq */
 	if (SCSP->IntMainCB)
 	{
 		SCSP->udata.data[0x2c/2] |= 0x10;
@@ -1126,10 +1139,10 @@ static void *scsp_start(int sndindex, int clock, const void *config)
 
 	intf = config;
 
-	// init the emulation
+	/* init the emulation */
 	SCSP_Init(SCSP, intf);
 
-	// set up the IRQ callbacks
+	/* set up the IRQ callbacks */
 	{
 		SCSP->Int68kCB = intf->irq_callback;
 		SCSP->IntMainCB = intf->main_irq_callback;
@@ -1203,36 +1216,36 @@ static void SCSP_write(struct _SCSP *SCSP, offs_t offset, UINT16 data, UINT16 me
 
 	switch(offset*2)
 	{
-		// check DMA
+		/* check DMA */
 		case 0x412:
-		/*DMEA [15:1]*/
-		/*Sound memory address*/
+		/* DMEA [15:1] */
+		/* Sound memory address */
 		SCSP->scsp_dmea = (((scsp_regs[0x414/2] & 0xf000)>>12)*0x10000) | (scsp_regs[0x412/2] & 0xfffe);
 		break;
 		case 0x414:
-		/*DMEA [19:16]*/
+		/* DMEA [19:16] */
 		SCSP->scsp_dmea = (((scsp_regs[0x414/2] & 0xf000)>>12)*0x10000) | (scsp_regs[0x412/2] & 0xfffe);
-		/*DRGA [11:1]*/
-		/*Register memory address*/
+		/* DRGA [11:1] */
+		/* Register memory address */
 		SCSP->scsp_drga = scsp_regs[0x414/2] & 0x0ffe;
 		break;
 		case 0x416:
-		/*DGATE[14]*/
-		/*DDIR[13]*/
-		/*if 0 sound_mem -> reg*/
-		/*if 1 sound_mem <- reg*/
-		/*DEXE[12]*/
-		/*starting bit*/
-		/*DTLG[11:1]*/
-		/*size of transfer*/
+		/* DGATE[14] */
+		/* DDIR[13] */
+		/* if 0 sound_mem -> reg */
+		/* if 1 sound_mem <- reg */
+		/* DEXE[12] */
+		/* starting bit */
+		/* DTLG[11:1] */
+		/* size of transfer */
 		SCSP->scsp_dtlg = scsp_regs[0x416/2] & 0x0ffe;
 		if(scsp_dexe)
 		{
 			dma_scsp(SCSP);
-			scsp_regs[0x416/2]^=0x1000;//disable starting bit
+			scsp_regs[0x416/2]^=0x1000; /* disable starting bit */
 		}
 		break;
-		//check main cpu IRQ
+		/* check main cpu IRQ */
 		case 0x42a:
 			if(!SCSP->IntMainCB && stv_scu && !(stv_scu[40] & 0x40) /*&& scsp_regs[0x42c/2] & 0x20*/)/*Main CPU allow sound irq*/
 			{
@@ -1275,14 +1288,18 @@ WRITE16_HANDLER( SCSP_MidiIn )
 	CheckPendingIRQ(SCSP);
 }
 
-/* free room in the MIDI in queue */
+/**
+ * Free room in the MIDI in queue
+ */
 int SCSP_MidiInFree(void)
 {
 	struct _SCSP *SCSP = sndti_token(SOUND_SCSP, 0);
 	return 31 - ((SCSP->MidiW - SCSP->MidiR) & 31);
 }
 
-/* bytes sent by the sound CPU waiting to be read */
+/**
+ * Bytes sent by the sound CPU waiting to be read
+ */
 int SCSP_MidiOutAvail(void)
 {
 	struct _SCSP *SCSP = sndti_token(SOUND_SCSP, 0);
@@ -1303,10 +1320,6 @@ READ16_HANDLER( SCSP_MidiOutR )
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void scsp_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -1320,15 +1333,15 @@ void scsp_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = scsp_set_info;			break;
 		case SNDINFO_PTR_START:							info->start = scsp_start;				break;
 		case SNDINFO_PTR_STOP:							/* Nothing */							break;
 		case SNDINFO_PTR_RESET:							/* Nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "SCSP";						break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Sega/Yamaha custom";			break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

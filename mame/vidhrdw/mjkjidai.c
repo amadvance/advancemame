@@ -10,12 +10,6 @@ static tilemap *bg_tilemap;
 
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_tile_info(int tile_index)
 {
 	int attr = mjkjidai_videoram[tile_index + 0x800];
@@ -26,12 +20,9 @@ static void get_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( mjkjidai )
 {
 	bg_tilemap = tilemap_create(get_tile_info,tilemap_scan_rows,TILEMAP_OPAQUE,8,8,64,32);
@@ -42,12 +33,6 @@ VIDEO_START( mjkjidai )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( mjkjidai_videoram_w )
 {
@@ -89,12 +74,6 @@ WRITE8_HANDLER( mjkjidai_ctrl_w )
 
 
 
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
-
 static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {
 	int offs;
@@ -110,7 +89,7 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 
 		code >>= 2;
 
-		sx += (spriteram_2[offs] & 0x20) >> 5;	// not sure about this
+		sx += (spriteram_2[offs] & 0x20) >> 5;	/* not sure about this */
 
 		if (flip_screen)
 		{

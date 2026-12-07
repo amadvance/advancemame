@@ -1,71 +1,68 @@
 // license:BSD-3-Clause
 // copyright-holders:Mark McDougall, R. Belmont
-/*************************************************************
-
-    Namco ND-1 Driver - Mark McDougall
-                        R. Belmont
-
-        With contributions from:
-            James Jenkins
-            Walter Fath
-
-    Currently Supported Games:
-        Namco Classics Vol #1
-        Namco Classics Vol #2
-
-PCB Layout
-----------
-
-8655960101 (8655970101)
-|----------------------------------------|
-|    LA4705        NC1_MAIN0B.14D  68000 |
-|   4558  LC78815  NC1_MAIN1B.13D        |
-|J  POT1                                 |
-|                      AT28C16           |
-|A                                       |
-|                                        |
-|M                                       |
-|                    NC1_CG0.10C    *    |
-|M       M9524LT                         |
-|               POT2                     |
-|A                                       |
-|                    YGV608-F            |
-|                                        |
-|                                        |
-|        NC1_VOICE.7B    49.152MHz       |
-|N                  25.326MHz            |
-|A                                       |
-|M       C352                            |
-|C                 MACH210         C416  |
-|O                                       |
-|4                                       |
-|8       H8/3002                 62256   |
-|                  NC1_SUB.1C    62256   |
-|----------------------------------------|
-Notes:
-      68000 clock  : 12.288MHz (49.152 / 2)
-      H8/3002 clock: 16.384MHz (49.152 / 3)
-      VSync        : 60Hz
-
-      POT1    : Master volume
-      POT2    : Brightness adjustment (video level)
-      M9524LT : ? possibly some sort of RGB video output chip
-      AT28C16 : 2K x8 EEPROM
-      YGV608-F: Yamaha YVG608-F video controller
-      C352    : Namco custom QFP100
-      C416    : Namco custom QFP176
-      H8/3002 : Hitachi H8/3002 HD6413002F16 QFP100 microcontroller (H8/3002 has no internal ROM capability)
-      MACH210 : PLCC44 CPLD, Namco KEYCUS, stamped 'KC001'
-      62256   : 32K x8 SOJ28 SRAM
-      *       : Unpopulated position for SOP44 Mask ROM 'CG1'
-
-      NC1_MAIN0B.14D: 512K x16 EPROM type 27C240
-      NC1_MAIN1B.13D: 512K x16 EPROM type 27C240
-      NC1_SUB.1C    : 512K x16 EPROM type 27C240
-      NC1_CG0.10C   : 16MBit SOP44 Mask ROM
-      NC1_VOICE.7B  : 16MBit SOP44 Mask ROM
-
- *************************************************************/
+/*
+ *     Namco ND-1 Driver - Mark McDougall
+ *                         R. Belmont
+ *
+ *         With contributions from:
+ *             James Jenkins
+ *             Walter Fath
+ *
+ *     Currently Supported Games:
+ *         Namco Classics Vol #1
+ *         Namco Classics Vol #2
+ *
+ * PCB Layout
+ *
+ * 8655960101 (8655970101)
+ * |----------------------------------------|
+ * |    LA4705        NC1_MAIN0B.14D  68000 |
+ * |   4558  LC78815  NC1_MAIN1B.13D        |
+ * |J  POT1                                 |
+ * |                      AT28C16           |
+ * |A                                       |
+ * |                                        |
+ * |M                                       |
+ * |                    NC1_CG0.10C    *    |
+ * |M       M9524LT                         |
+ * |               POT2                     |
+ * |A                                       |
+ * |                    YGV608-F            |
+ * |                                        |
+ * |                                        |
+ * |        NC1_VOICE.7B    49.152MHz       |
+ * |N                  25.326MHz            |
+ * |A                                       |
+ * |M       C352                            |
+ * |C                 MACH210         C416  |
+ * |O                                       |
+ * |4                                       |
+ * |8       H8/3002                 62256   |
+ * |                  NC1_SUB.1C    62256   |
+ * |----------------------------------------|
+ * Notes:
+ *       68000 clock  : 12.288MHz (49.152 / 2)
+ *       H8/3002 clock: 16.384MHz (49.152 / 3)
+ *       VSync        : 60Hz
+ *
+ *       POT1    : Master volume
+ *       POT2    : Brightness adjustment (video level)
+ *       M9524LT : ? possibly some sort of RGB video output chip
+ *       AT28C16 : 2K x8 EEPROM
+ *       YGV608-F: Yamaha YVG608-F video controller
+ *       C352    : Namco custom QFP100
+ *       C416    : Namco custom QFP176
+ *       H8/3002 : Hitachi H8/3002 HD6413002F16 QFP100 microcontroller (H8/3002 has no internal ROM capability)
+ *       MACH210 : PLCC44 CPLD, Namco KEYCUS, stamped 'KC001'
+ *       62256   : 32K x8 SOJ28 SRAM
+ *       *       : Unpopulated position for SOP44 Mask ROM 'CG1'
+ *
+ *       NC1_MAIN0B.14D: 512K x16 EPROM type 27C240
+ *       NC1_MAIN1B.13D: 512K x16 EPROM type 27C240
+ *       NC1_SUB.1C    : 512K x16 EPROM type 27C240
+ *       NC1_CG0.10C   : 16MBit SOP44 Mask ROM
+ *       NC1_VOICE.7B  : 16MBit SOP44 Mask ROM
+ */
 
 #include "driver.h"
 #include "vidhrdw/ygv608.h"
@@ -74,8 +71,6 @@ Notes:
 #include "sound/c352.h"
 #include "machine/at28c16.h"
 
-/*************************************************************/
-
 static ADDRESS_MAP_START( namcond1_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_ROM
 	AM_RANGE(0x400000, 0x40ffff) AM_READWRITE(namcond1_shared_ram_r,namcond1_shared_ram_w) AM_BASE(&namcond1_shared_ram)
@@ -83,8 +78,6 @@ static ADDRESS_MAP_START( namcond1_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xa00000, 0xa00fff) AM_READWRITE(at28c16_16msb_0_r,at28c16_16msb_0_w)
 	AM_RANGE(0xc3ff00, 0xc3ffff) AM_READWRITE(namcond1_cuskey_r,namcond1_cuskey_w)
 ADDRESS_MAP_END
-
-/*************************************************************/
 
 INPUT_PORTS_START( namcond1 )
 	PORT_START      /* player 1 */
@@ -262,7 +255,7 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( nd1h8iomap, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(H8_PORT7, H8_PORT7) AM_READ( mcu_p7_read )
 	AM_RANGE(H8_PORTA, H8_PORTA) AM_READWRITE( mcu_pa_read, mcu_pa_write )
-	AM_RANGE(H8_ADC_0_L, H8_ADC_3_H) AM_NOP // MCU reads these, but the games have no analog controls
+	AM_RANGE(H8_ADC_0_L, H8_ADC_3_H) AM_NOP /* MCU reads these, but the games have no analog controls */
 ADDRESS_MAP_END
 
 static struct C352interface c352_interface =
@@ -278,13 +271,13 @@ static INTERRUPT_GEN( mcu_interrupt )
     }
 }
 
-/******************************************
-  ND-1 Master clock = 49.152MHz
-  - 680000  = 12288000 (CLK/4)
-  - H8/3002 = 16666667 (CLK/3) ??? huh?
-  - H8/3002 = 16384000 (CLK/3)
-  - The level 1 interrupt to the 68k has been measured at 60Hz.
-*******************************************/
+/*
+ * ND-1 Master clock = 49.152MHz
+ * - 680000  = 12288000 (CLK/4)
+ * - H8/3002 = 16666667 (CLK/3) ??? huh?
+ * - H8/3002 = 16384000 (CLK/3)
+ * - The level 1 interrupt to the 68k has been measured at 60Hz.
+ */
 
 static MACHINE_DRIVER_START( namcond1 )
 
@@ -309,8 +302,8 @@ static MACHINE_DRIVER_START( namcond1 )
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN)
-	MDRV_SCREEN_SIZE(288, 224)   // maximum display resolution (512x512 in theory)
-	MDRV_VISIBLE_AREA(0, 287, 0, 223)   // default visible area
+	MDRV_SCREEN_SIZE(288, 224)   /* maximum display resolution (512x512 in theory) */
+	MDRV_VISIBLE_AREA(0, 287, 0, 223)   /* default visible area */
 	MDRV_GFXDECODE(gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(256)
 

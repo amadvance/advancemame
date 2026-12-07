@@ -1,52 +1,47 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-tecmo.c
-
-driver by Nicola Salmoria
-
-
-Silkworm memory map (preliminary)
-
-0000-bfff ROM
-c000-c1ff Background video RAM #2
-c200-c3ff Background color RAM #2
-c400-c5ff Background video RAM #1
-c600-c7ff Background color RAM #1
-c800-cbff Video RAM
-cc00-cfff Color RAM
-d000-dfff RAM
-e000-e7ff Sprites
-e800-efff Palette RAM, groups of 2 bytes, 4 bits per gun: xB RG
-          e800-e9ff sprites
-          ea00-ebff characters
-          ec00-edff bg #1
-          ee00-efff bg #2
-f000-f7ff window for banked ROM
-
-read:
-f800      IN0 (heli) bit 0-3
-f801      IN0 bit 4-7
-f802      IN1 (jeep) bit 0-3
-f803      IN1 bit 4-7
-f806      DSWA bit 0-3
-f807      DSWA bit 4-7
-f808      DSWB bit 0-3
-f809      DSWB bit 4-7
-f80f      COIN
-
-write:
-f800-f801 bg #1 x scroll
-f802      bg #1 y scroll
-f803-f804 bg #2 x scroll
-f805      bg #2 y scroll
-f806      ????
-f808      ROM bank selector
-f809      ????
-f80b      ????
-
-***************************************************************************/
+/*
+ * Driver by Nicola Salmoria
+ *
+ * Silkworm memory map (preliminary)
+ *
+ * 0000-bfff ROM
+ * c000-c1ff Background video RAM #2
+ * c200-c3ff Background color RAM #2
+ * c400-c5ff Background video RAM #1
+ * c600-c7ff Background color RAM #1
+ * c800-cbff Video RAM
+ * cc00-cfff Color RAM
+ * d000-dfff RAM
+ * e000-e7ff Sprites
+ * e800-efff Palette RAM, groups of 2 bytes, 4 bits per gun: xB RG
+ *           e800-e9ff sprites
+ *           ea00-ebff characters
+ *           ec00-edff bg #1
+ *           ee00-efff bg #2
+ * f000-f7ff window for banked ROM
+ *
+ * read:
+ * f800      IN0 (heli) bit 0-3
+ * f801      IN0 bit 4-7
+ * f802      IN1 (jeep) bit 0-3
+ * f803      IN1 bit 4-7
+ * f806      DSWA bit 0-3
+ * f807      DSWA bit 4-7
+ * f808      DSWB bit 0-3
+ * f809      DSWB bit 4-7
+ * f80f      COIN
+ *
+ * write:
+ * f800-f801 bg #1 x scroll
+ * f802      bg #1 y scroll
+ * f803-f804 bg #2 x scroll
+ * f805      bg #2 y scroll
+ * f806      ????
+ * f808      ROM bank selector
+ * f809      ????
+ * f80b      ????
+ */
 #include "driver.h"
 #include "cpu/z80/z80.h"
 #include "sound/3812intf.h"
@@ -716,12 +711,6 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( rygar )
 	ROM_REGION( 0x18000, REGION_CPU1, 0 )	/* 64k for code */
 	ROM_LOAD( "5.5p",         0x00000, 0x08000, CRC(062cd55d) SHA1(656e29c890f5de964920b7841b3e11469cd20051) ) /* code */
@@ -957,10 +946,10 @@ ROM_START( backfirt )
 	/* not on this pcb? */
 ROM_END
 
-/*
-   video_type is used to distinguish Rygar, Silkworm and Gemini Wing.
-   This is needed because there is a difference in the tile and sprite indexing.
-*/
+/**
+ * video_type is used to distinguish Rygar, Silkworm and Gemini Wing.
+ * This is needed because there is a difference in the tile and sprite indexing.
+ */
 DRIVER_INIT( rygar )    { tecmo_video_type = 0; }
 DRIVER_INIT( silkworm ) { tecmo_video_type = 1; }
 DRIVER_INIT( gemini )   { tecmo_video_type = 2; }

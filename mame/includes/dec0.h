@@ -1,11 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/*----------- defined in drivers/dec0.c -----------*/
+/*
+ * defined in drivers/dec0.c
+ */
 
 extern UINT16 *dec0_ram;
 extern UINT8 *robocop_shared_ram;
-
-/*----------- defined in vidhrdw/dec0.c -----------*/
 
 /* Video emulation definitions */
 VIDEO_START( dec0 );
@@ -42,8 +42,6 @@ WRITE16_HANDLER( dec0_paletteram_b_w );
 READ8_HANDLER( dec0_pf3_data_8bit_r );
 WRITE8_HANDLER( dec0_pf3_data_8bit_w );
 WRITE8_HANDLER( dec0_pf3_control_8bit_w );
-
-/*----------- defined in machine/dec0.c -----------*/
 
 READ16_HANDLER( dec0_controls_r );
 READ16_HANDLER( dec0_rotary_r );

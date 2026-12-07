@@ -1,14 +1,13 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller, Robbbert
-/******************************************************************************
-	Motorola Evaluation Kit 6800 D2
-	MEK6800D2
-
-	machine Driver
-
-	Juergen Buchmueller <pullmoll@t-online.de>, Jan 2000
-
-******************************************************************************/
+/*
+ * Motorola Evaluation Kit 6800 D2
+ * MEK6800D2
+ *
+ * machine Driver
+ *
+ * Juergen Buchmueller <pullmoll@t-online.de>, Jan 2000
+ */
 #include "driver.h"
 #include "cpu/m6502/m6502.h"
 #include "vidhrdw/generic.h"
@@ -544,7 +543,7 @@ DRIVER_INIT( mekd2 )
 
 	dst = memory_region(2);
 	memset(dst, 0, 24 * 18 * 24 / 8);
-	for (i = 0; (i < 24)&&(keys[i]); i++) // only 23 keys inited!
+	for (i = 0; (i < 24)&&(keys[i]); i++) /* only 23 keys inited! */
 	{
 		for (y = 0; y < 18; y++)
 		{

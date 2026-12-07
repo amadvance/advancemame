@@ -1,141 +1,128 @@
 // license:BSD-3-Clause
 // copyright-holders:Paul Priest, David Haywood
-/******************************************************************************
-
-  'Face' LINDA board
- driver by Paul Priest + David Haywood
-
-*******************************************************************************
-
- Games on this Hardware
-
- Magical Cat Adventure (c)1993 Wintechno
- Nostradamus (c)1993 Face
-
-*******************************************************************************
-
- Hardware Overview:
-
-Magical Cat (C) 1993 Wintechno
-Board Name: LINDA5
-
- Main CPU: 68000-16
- Sound CPU: Z80
- Sound Chip: YMF286-K
-
- Custom: FACE FX1037 x1
-         038 x2 (As in Cave)
-
-
-Nostradamus (C) 1993 FACE
-Board Name: LINDA25
-
-  Main CPU: MC68000P12F 16MHz
- Sound CPU: Z8400B PS (Goldstar)
-Sound chip: YMF286-K & Y3016-F
-
-Graphics chips:
-176 Pin PQFP 038 9330EX705
-176 Pin PQFP 038 9320EX702
-176 Pin PQFP FX1037 FACE FA01-2075 (Face Custom)
-
-OSC 28.000 MHz - SEOAN SX0-T100
-OSC 16.000 MHz - Sunny SC0-010T
-
-8 Way DIP Switch x 2
-Push Button Test Switch
-
-Roms:
-NOS-PO-U 2740000PC-15 (68k Program) U29 - Odd
-NOS-PE-U 2740000PC-15 (68k Program) U30 - Even
-NOS-PS     D27C020-15 (Z80 program) U9
-
-As labelled on PCB, with location:
-NOS-SO-00.U83-
-NOS-SO-01.U85 \
-NOS-SO-02.U87  | Sprites Odd/Even (These are 27C8001)
-NOS-SE-00.U82  |
-NOS-SE-01.U84 /
-NOS-SE-02.U86-
-U92 & U93 are unpopulated
-
-NOS-SN-00.U53 Sound samples (Near the YMF286-K)
-
-NOS-B0-00.U58-
-NOS-B0-01.U59 \ Background (Seperate for each 038 chip?)
-NOS-B1-00.U60 /
-NOS-B1-01.U61-
-
-YMF286-K is compatible to YM2610 - see psikyo.c driver
-038 9320EX702 / 038 9330EX705    - see Cave.c driver
-
-Note # = Pin #1    PCB Layout:
-
-+----------------------------------------------------------------------------+
-| ___________                                                                |_
-|| NOS-B1-00 |                                                                J|
-|#___________|                ________   ________                             A|
-| ___________   __________   |NOS-PO-U| |NOS-PE-U|                            M|
-|| NOS-B1-01 | |          |  #________| #________|                            M|
-|#___________| | 038      |   ___________________    _______                  A|
-|              | 9330EX705|  |   MC68000P12F     |  |NOS-PS |                  |
-|              |__________#  |   16MHz           |  #_______|                 C|
-|                            #___________________|  ___________               o|
-| ___________   __________                         | Z8400B PS |              n|
-|| NOS-B0-00 | |          |                        #___________|              n|
-|#___________| | 038      |                        ______________             e|
-| ___________  | 9320EX702|                   SW1 |   YMF286-K   |            c|
-|| NOS-B0-01 | |__________#     _________         #______________|            t|
-|#___________|                 |FX1037   #  SW2                    _______    i|
-|                              |(C) Face |         ___________    |Y3016-F#   o|
-|                              |FA01-2075|        | NOS-SN-00 |   |_______|   n|
-|                              |_________|        #___________|               _|
-| ______                   ___  ___  ___       ___  ___  ___                 |
-||OSC 28|                 # N |# N |# N |  E  # N |# N |# N | E              |
-|#______|                 | O || O || O |  m  | O || O || O | m              |
-|                         | S || S || S |  p  | S || S || S | p              |
-| Empty                   | | || | || | |  t  | | || | || | | t              |
-|  OSC                    | S || S || S |  y  | S || S || S | y              |
-| ______                  | E || E || E |     | O || O || O |                |
-||OSC 16|                 | | || | || | |  S  | | || | || | | S              |
-|#______|                 | 0 || 0 || 0 |  C  | 0 || 0 || 0 | C              |
-|                         | 0 || 1 || 2 |  K  | 0 || 1 || 2 | K              |
-|    PUSHBTN              |___||___||___|  T  |___||___||___| T              |
-+----------------------------------------------------------------------------+
-
-*******************************************************************************
-
-Stephh's notes (based on the games M68000 code and some tests) :
-
-1) "mcatadv*'
-
-  - Player 1 Button 3 is only used in the "test" mode :
-      * to select "OBJECT ROM CHECK"
-      * in "BG ROM", to change the background number
-
-  - Do NOT trust the "NORMAL TESTMODE" for the system inputs !
-
-  - The Japan version has extra GFX/anims and it's harder than the other set.
-
-2) 'nost*'
-
-  - When entering the "test mode", you need to press SERVICE1 to cycle through
-    the different screens.
-
-*******************************************************************************
-
- todo:
-
- Flip Screen
-
-*******************************************************************************
-
- trivia:
-
- Magical Cat Adventure tests for 'MASICAL CAT ADVENTURE' in RAM on start-up
- and will write it there if not found, expecting a reset, great engrish ;-)
-
-******************************************************************************/
+/*
+ *   'Face' LINDA board
+ *  driver by Paul Priest + David Haywood
+ *
+ *  Games on this Hardware
+ *
+ *  Magical Cat Adventure (c)1993 Wintechno
+ *  Nostradamus (c)1993 Face
+ *
+ *  Hardware Overview:
+ *
+ * Magical Cat (C) 1993 Wintechno
+ * Board Name: LINDA5
+ *
+ *  Main CPU: 68000-16
+ *  Sound CPU: Z80
+ *  Sound Chip: YMF286-K
+ *
+ *  Custom: FACE FX1037 x1
+ *          038 x2 (As in Cave)
+ *
+ * Nostradamus (C) 1993 FACE
+ * Board Name: LINDA25
+ *
+ *   Main CPU: MC68000P12F 16MHz
+ *  Sound CPU: Z8400B PS (Goldstar)
+ * Sound chip: YMF286-K & Y3016-F
+ *
+ * Graphics chips:
+ * 176 Pin PQFP 038 9330EX705
+ * 176 Pin PQFP 038 9320EX702
+ * 176 Pin PQFP FX1037 FACE FA01-2075 (Face Custom)
+ *
+ * OSC 28.000 MHz - SEOAN SX0-T100
+ * OSC 16.000 MHz - Sunny SC0-010T
+ *
+ * 8 Way DIP Switch x 2
+ * Push Button Test Switch
+ *
+ * Roms:
+ * NOS-PO-U 2740000PC-15 (68k Program) U29 - Odd
+ * NOS-PE-U 2740000PC-15 (68k Program) U30 - Even
+ * NOS-PS     D27C020-15 (Z80 program) U9
+ *
+ * As labelled on PCB, with location:
+ * NOS-SO-00.U83-
+ * NOS-SO-01.U85 \
+ * NOS-SO-02.U87  | Sprites Odd/Even (These are 27C8001)
+ * NOS-SE-00.U82  |
+ * NOS-SE-01.U84 /
+ * NOS-SE-02.U86-
+ * U92 & U93 are unpopulated
+ *
+ * NOS-SN-00.U53 Sound samples (Near the YMF286-K)
+ *
+ * NOS-B0-00.U58-
+ * NOS-B0-01.U59 \ Background (Seperate for each 038 chip?)
+ * NOS-B1-00.U60 /
+ * NOS-B1-01.U61-
+ *
+ * YMF286-K is compatible to YM2610 - see psikyo.c driver
+ * 038 9320EX702 / 038 9330EX705    - see Cave.c driver
+ *
+ * Note # = Pin #1    PCB Layout:
+ *
+ * +----------------------------------------------------------------------------+
+ * | ___________                                                                |_
+ * || NOS-B1-00 |                                                                J|
+ * |#___________|                ________   ________                             A|
+ * | ___________   __________   |NOS-PO-U| |NOS-PE-U|                            M|
+ * || NOS-B1-01 | |          |  #________| #________|                            M|
+ * |#___________| | 038      |   ___________________    _______                  A|
+ * |              | 9330EX705|  |   MC68000P12F     |  |NOS-PS |                  |
+ * |              |__________#  |   16MHz           |  #_______|                 C|
+ * |                            #___________________|  ___________               o|
+ * | ___________   __________                         | Z8400B PS |              n|
+ * || NOS-B0-00 | |          |                        #___________|              n|
+ * |#___________| | 038      |                        ______________             e|
+ * | ___________  | 9320EX702|                   SW1 |   YMF286-K   |            c|
+ * || NOS-B0-01 | |__________#     _________         #______________|            t|
+ * |#___________|                 |FX1037   #  SW2                    _______    i|
+ * |                              |(C) Face |         ___________    |Y3016-F#   o|
+ * |                              |FA01-2075|        | NOS-SN-00 |   |_______|   n|
+ * |                              |_________|        #___________|               _|
+ * | ______                   ___  ___  ___       ___  ___  ___                 |
+ * ||OSC 28|                 # N |# N |# N |  E  # N |# N |# N | E              |
+ * |#______|                 | O || O || O |  m  | O || O || O | m              |
+ * |                         | S || S || S |  p  | S || S || S | p              |
+ * | Empty                   | | || | || | |  t  | | || | || | | t              |
+ * |  OSC                    | S || S || S |  y  | S || S || S | y              |
+ * | ______                  | E || E || E |     | O || O || O |                |
+ * ||OSC 16|                 | | || | || | |  S  | | || | || | | S              |
+ * |#______|                 | 0 || 0 || 0 |  C  | 0 || 0 || 0 | C              |
+ * |                         | 0 || 1 || 2 |  K  | 0 || 1 || 2 | K              |
+ * |    PUSHBTN              |___||___||___|  T  |___||___||___| T              |
+ * +----------------------------------------------------------------------------+
+ *
+ * Stephh's notes (based on the games M68000 code and some tests) :
+ *
+ * 1) "mcatadv*'
+ *
+ *   - Player 1 Button 3 is only used in the "test" mode :
+ *       * to select "OBJECT ROM CHECK"
+ *       * in "BG ROM", to change the background number
+ *
+ *   - Do NOT trust the "NORMAL TESTMODE" for the system inputs !
+ *
+ *   - The Japan version has extra GFX/anims and it's harder than the other set.
+ *
+ * 2) 'nost*'
+ *
+ *   - When entering the "test mode", you need to press SERVICE1 to cycle through
+ *     the different screens.
+ *
+ *  todo:
+ *
+ *  Flip Screen
+ *
+ *  trivia:
+ *
+ *  Magical Cat Adventure tests for 'MASICAL CAT ADVENTURE' in RAM on start-up
+ *  and will write it there if not found, expecting a reset, great engrish ;-)
+ */
 
 #include "driver.h"
 #include "sound/2610intf.h"
@@ -152,8 +139,6 @@ UINT16* mcatadv_videoram1, *mcatadv_videoram2;
 UINT16* mcatadv_scroll, *mcatadv_scroll2;
 UINT16* mcatadv_vidregs;
 
-
-/*** Main CPU ***/
 
 static READ16_HANDLER( mcatadv_dsw_r )
 {
@@ -181,24 +166,24 @@ static ADDRESS_MAP_START( mcatadv_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x200000, 0x200005) AM_READ(MRA16_RAM)
 	AM_RANGE(0x300000, 0x300005) AM_READ(MRA16_RAM)
 
-//  AM_RANGE(0x180018, 0x18001f) AM_READ(MRA16_NOP) // ?
+/* AM_RANGE(0x180018, 0x18001f) AM_READ(MRA16_NOP) // ? */
 
-	AM_RANGE(0x400000, 0x401fff) AM_READ(MRA16_RAM) // Tilemap 0
-	AM_RANGE(0x500000, 0x501fff) AM_READ(MRA16_RAM) // Tilemap 1
+	AM_RANGE(0x400000, 0x401fff) AM_READ(MRA16_RAM) /* Tilemap 0 */
+	AM_RANGE(0x500000, 0x501fff) AM_READ(MRA16_RAM) /* Tilemap 1 */
 
 	AM_RANGE(0x600000, 0x601fff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x602000, 0x602fff) AM_READ(MRA16_RAM)
 
-	AM_RANGE(0x700000, 0x707fff) AM_READ(MRA16_RAM) // Sprites
-	AM_RANGE(0x708000, 0x70ffff) AM_READ(MRA16_RAM) // Tests more than is needed?
+	AM_RANGE(0x700000, 0x707fff) AM_READ(MRA16_RAM) /* Sprites */
+	AM_RANGE(0x708000, 0x70ffff) AM_READ(MRA16_RAM) /* Tests more than is needed? */
 
-	AM_RANGE(0x800000, 0x800001) AM_READ(input_port_0_word_r)	// Inputs
-	AM_RANGE(0x800002, 0x800003) AM_READ(input_port_1_word_r)	// Inputs
-	AM_RANGE(0xa00000, 0xa00003) AM_READ(mcatadv_dsw_r)		// Dip Switches
+	AM_RANGE(0x800000, 0x800001) AM_READ(input_port_0_word_r)	/* Inputs */
+	AM_RANGE(0x800002, 0x800003) AM_READ(input_port_1_word_r)	/* Inputs */
+	AM_RANGE(0xa00000, 0xa00003) AM_READ(mcatadv_dsw_r)		/* Dip Switches */
 
 	AM_RANGE(0xb00000, 0xb0000f) AM_READ(MRA16_RAM)
 
-	AM_RANGE(0xb0001e, 0xb0001f) AM_READ(mcat_wd_r) // MCAT Only
+	AM_RANGE(0xb0001e, 0xb0001f) AM_READ(mcat_wd_r) /* MCAT Only */
 	AM_RANGE(0xc00000, 0xc00001) AM_READ(soundlatch2_word_r)
 ADDRESS_MAP_END
 
@@ -208,22 +193,20 @@ static ADDRESS_MAP_START( mcatadv_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x200000, 0x200005) AM_WRITE(MWA16_RAM) AM_BASE(&mcatadv_scroll)
 	AM_RANGE(0x300000, 0x300005) AM_WRITE(MWA16_RAM) AM_BASE(&mcatadv_scroll2)
 
-	AM_RANGE(0x400000, 0x401fff) AM_WRITE(mcatadv_videoram1_w) AM_BASE(&mcatadv_videoram1) // Tilemap 0
-	AM_RANGE(0x500000, 0x501fff) AM_WRITE(mcatadv_videoram2_w) AM_BASE(&mcatadv_videoram2) // Tilemap 1
+	AM_RANGE(0x400000, 0x401fff) AM_WRITE(mcatadv_videoram1_w) AM_BASE(&mcatadv_videoram1) /* Tilemap 0 */
+	AM_RANGE(0x500000, 0x501fff) AM_WRITE(mcatadv_videoram2_w) AM_BASE(&mcatadv_videoram2) /* Tilemap 1 */
 
 	AM_RANGE(0x600000, 0x601fff) AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)
-	AM_RANGE(0x602000, 0x602fff) AM_WRITE(MWA16_RAM) // Bigger than needs to be?
+	AM_RANGE(0x602000, 0x602fff) AM_WRITE(MWA16_RAM) /* Bigger than needs to be? */
 
-	AM_RANGE(0x700000, 0x707fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size) // Sprites, two halves for double buffering
-	AM_RANGE(0x708000, 0x70ffff) AM_WRITE(MWA16_RAM) // Tests more than is needed?
+	AM_RANGE(0x700000, 0x707fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size) /* Sprites, two halves for double buffering */
+	AM_RANGE(0x708000, 0x70ffff) AM_WRITE(MWA16_RAM) /* Tests more than is needed? */
 
-//  AM_RANGE(0x900000, 0x900001) AM_WRITE(mcat_coin_w) // Lockout / Counter MCAT Only
+/* AM_RANGE(0x900000, 0x900001) AM_WRITE(mcat_coin_w) // Lockout / Counter MCAT Only */
 	AM_RANGE(0xb00000, 0xb0000f) AM_WRITE(MWA16_RAM) AM_BASE(&mcatadv_vidregs)
-	AM_RANGE(0xb00018, 0xb00019) AM_WRITE(watchdog_reset16_w) // NOST Only
+	AM_RANGE(0xb00018, 0xb00019) AM_WRITE(watchdog_reset16_w) /* NOST Only */
 	AM_RANGE(0xc00000, 0xc00001) AM_WRITE(mcat_soundlatch_w)
 ADDRESS_MAP_END
-
-/*** Sound ***/
 
 static WRITE8_HANDLER ( mcatadv_sound_bw_w )
 {
@@ -234,17 +217,17 @@ static WRITE8_HANDLER ( mcatadv_sound_bw_w )
 
 
 static ADDRESS_MAP_START( mcatadv_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x3fff) AM_READ(MRA8_ROM		)	// ROM
-	AM_RANGE(0x4000, 0xbfff) AM_READ(MRA8_BANK1		)	// ROM
-	AM_RANGE(0xc000, 0xdfff) AM_READ(MRA8_RAM		)	// RAM
+	AM_RANGE(0x0000, 0x3fff) AM_READ(MRA8_ROM		)	/* ROM */
+	AM_RANGE(0x4000, 0xbfff) AM_READ(MRA8_BANK1		)	/* ROM */
+	AM_RANGE(0xc000, 0xdfff) AM_READ(MRA8_RAM		)	/* RAM */
 	AM_RANGE(0xe000, 0xe000) AM_READ(YM2610_status_port_0_A_r		)
 	AM_RANGE(0xe002, 0xe002) AM_READ(YM2610_status_port_0_B_r		)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( mcatadv_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x3fff) AM_WRITE(MWA8_ROM		)	// ROM
-	AM_RANGE(0x4000, 0xbfff) AM_WRITE(MWA8_ROM		)	// ROM
-	AM_RANGE(0xc000, 0xdfff) AM_WRITE(MWA8_RAM		)	// RAM
+	AM_RANGE(0x0000, 0x3fff) AM_WRITE(MWA8_ROM		)	/* ROM */
+	AM_RANGE(0x4000, 0xbfff) AM_WRITE(MWA8_ROM		)	/* ROM */
+	AM_RANGE(0xc000, 0xdfff) AM_WRITE(MWA8_RAM		)	/* RAM */
 	AM_RANGE(0xe000, 0xe000) AM_WRITE(YM2610_control_port_0_A_w)
 	AM_RANGE(0xe001, 0xe001) AM_WRITE(YM2610_data_port_0_A_w)
 	AM_RANGE(0xe002, 0xe002) AM_WRITE(YM2610_control_port_0_B_w)
@@ -264,15 +247,15 @@ ADDRESS_MAP_END
 
 
 static ADDRESS_MAP_START( nost_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM		)	// ROM
-	AM_RANGE(0x8000, 0xbfff) AM_READ(MRA8_BANK1		)	// ROM
-	AM_RANGE(0xc000, 0xdfff) AM_READ(MRA8_RAM		)	// RAM
+	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM		)	/* ROM */
+	AM_RANGE(0x8000, 0xbfff) AM_READ(MRA8_BANK1		)	/* ROM */
+	AM_RANGE(0xc000, 0xdfff) AM_READ(MRA8_RAM		)	/* RAM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( nost_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM		)	// ROM
-	AM_RANGE(0x8000, 0xbfff) AM_WRITE(MWA8_ROM		)	// ROM
-	AM_RANGE(0xc000, 0xdfff) AM_WRITE(MWA8_RAM		)	// RAM
+	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM		)	/* ROM */
+	AM_RANGE(0x8000, 0xbfff) AM_WRITE(MWA8_ROM		)	/* ROM */
+	AM_RANGE(0xc000, 0xdfff) AM_WRITE(MWA8_RAM		)	/* RAM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( nost_sound_readport, ADDRESS_SPACE_IO, 8 )
@@ -292,17 +275,15 @@ static ADDRESS_MAP_START( nost_sound_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x80, 0x80) AM_WRITE(soundlatch2_w)
 ADDRESS_MAP_END
 
-/*** Inputs ***/
-
 INPUT_PORTS_START( mcatadv )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1)
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)	// "Fire"
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)	// "Jump"
-	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)	// See notes
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)	/* "Fire" */
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)	/* "Jump" */
+	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)	/* See notes */
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0xfe00, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -312,8 +293,8 @@ INPUT_PORTS_START( mcatadv )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(2)
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(2)
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)	// "Fire"
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)	// "Jump"
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)	/* "Fire" */
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)	/* "Jump" */
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_COIN2 )
@@ -368,7 +349,7 @@ INPUT_PORTS_START( mcatadv )
 	PORT_DIPSETTING(    0x40, "Upright 1 Player" )
 	PORT_DIPSETTING(    0xc0, "Upright 2 Players" )
 	PORT_DIPSETTING(    0x80, DEF_STR( Cocktail ) )
-//  PORT_DIPSETTING(    0x00, "Upright 2 Players" )     // duplicated setting (NEVER tested)
+/* PORT_DIPSETTING(    0x00, "Upright 2 Players" )     // duplicated setting (NEVER tested) */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( nost )
@@ -378,12 +359,12 @@ INPUT_PORTS_START( nost )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1)
 	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_UNKNOWN )					// Button 2 in "test mode"
-	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )					// Button 3 in "test mode"
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_UNKNOWN )					/* Button 2 in "test mode" */
+	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )					/* Button 3 in "test mode" */
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_UNKNOWN )					// "test" 3 in "test mode"
-	PORT_BIT( 0x0800, IP_ACTIVE_HIGH, IPT_UNKNOWN )					// Must be LOW or startup freezes !
+	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_UNKNOWN )					/* "test" 3 in "test mode" */
+	PORT_BIT( 0x0800, IP_ACTIVE_HIGH, IPT_UNKNOWN )					/* Must be LOW or startup freezes ! */
 	PORT_BIT( 0xf400, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	PORT_START_TAG("IN1")
@@ -392,8 +373,8 @@ INPUT_PORTS_START( nost )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(2)
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(2)
 	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_UNKNOWN )					// Button 2 in "test mode"
-	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )					// Button 3 in "test mode"
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_UNKNOWN )					/* Button 2 in "test mode" */
+	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )					/* Button 3 in "test mode" */
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_SERVICE1 )
@@ -447,8 +428,6 @@ INPUT_PORTS_START( nost )
 	PORT_SERVICE( 0x80, IP_ACTIVE_LOW )
 INPUT_PORTS_END
 
-/*** GFX Decode ***/
-
 static const gfx_layout mcatadv_tiles16x16x4_layout =
 {
 	16,16,
@@ -468,7 +447,9 @@ static const gfx_decode mcatadv_gfxdecodeinfo[] =
 };
 
 
-/* Stolen from Psikyo.c */
+/**
+ * Stolen from Psikyo.c
+ */
 static void sound_irq( int irq )
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -488,7 +469,7 @@ static MACHINE_DRIVER_START( mcatadv )
 	MDRV_CPU_PROGRAM_MAP(mcatadv_readmem,mcatadv_writemem)
 	MDRV_CPU_VBLANK_INT(irq1_line_hold,1)
 
-	MDRV_CPU_ADD_TAG("sound", Z80, 28000000/4) // Guess, 3.5MHz is too slow and CPU comms fail reporting U9 bad.
+	MDRV_CPU_ADD_TAG("sound", Z80, 28000000/4) /* Guess, 3.5MHz is too slow and CPU comms fail reporting U9 bad. */
 	MDRV_CPU_PROGRAM_MAP(mcatadv_sound_readmem,mcatadv_sound_writemem)
 	MDRV_CPU_IO_MAP(mcatadv_sound_readport,mcatadv_sound_writeport)
 
@@ -505,7 +486,7 @@ static MACHINE_DRIVER_START( mcatadv )
 	MDRV_WATCHDOG_VBLANK_INIT(DEFAULT_60HZ_3S_VBLANK_WATCHDOG)
 
 	MDRV_VIDEO_START(mcatadv)
-	MDRV_VIDEO_EOF(mcatadv) // Buffer Spriteram
+	MDRV_VIDEO_EOF(mcatadv) /* Buffer Spriteram */
 	MDRV_VIDEO_UPDATE(mcatadv)
 
 	/* sound hardware */

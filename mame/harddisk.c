@@ -1,34 +1,22 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Generic MAME hard disk implementation, with differencing files
-
-***************************************************************************/
+/*
+ * Generic MAME hard disk implementation, with differencing files
+ */
 
 #include "driver.h"
 #include "harddisk.h"
 
 
 
-/*************************************
- *
- *  Constants
- *
- *************************************/
-
-/* decompressed hunks kept in memory per disk. Games stream the same data from
-   the disk again and again (CarnEvil rereads thousands of hunks during play),
-   and every hunk missing from the cache must be decompressed again */
+/*
+ * decompressed hunks kept in memory per disk. Games stream the same data from
+ * the disk again and again (CarnEvil rereads thousands of hunks during play),
+ * and every hunk missing from the cache must be decompressed again
+ */
 #define HARD_DISK_CACHE_BYTES	(8 * 1024 * 1024)
 
 
-
-/*************************************
- *
- *  Type definitions
- *
- *************************************/
 
 struct _hard_disk_file
 {
@@ -44,13 +32,9 @@ struct _hard_disk_file
 
 
 
-/*************************************
- *
- *  Hunk cache
- *
- *************************************/
-
-/* return the hunk from the cache, reading it first if it isn't there; 0 on a read error */
+/**
+ * Return the hunk from the cache, reading it first if it isn't there; 0 on a read error
+ */
 static UINT8 *cache_hunk(hard_disk_file *file, UINT32 hunknum)
 {
 	UINT32 slot = hunknum % file->cacheslots;
@@ -77,12 +61,9 @@ static UINT8 *cache_hunk(hard_disk_file *file, UINT32 hunknum)
 
 
 
-/*************************************
- *
- *  Open a hard disk
- *
- *************************************/
-
+/**
+ * Open a hard disk
+ */
 hard_disk_file *hard_disk_open_diff(chd_file *chd, chd_write_file *diff)
 {
 	int cylinders, heads, sectors, sectorbytes;
@@ -133,8 +114,10 @@ hard_disk_file *hard_disk_open_diff(chd_file *chd, chd_write_file *diff)
 	file->hunksectors = header->hunkbytes / file->info.sectorbytes;
 	file->hunkbytes = header->hunkbytes;
 
-	/* allocate the cache, never larger than the disk; with too little memory
-	   fall back to a single hunk, as the original implementation */
+	/*
+	 * allocate the cache, never larger than the disk; with too little memory
+	 * fall back to a single hunk, as the original implementation
+	 */
 	file->cacheslots = HARD_DISK_CACHE_BYTES / header->hunkbytes;
 	if (file->cacheslots > header->totalhunks)
 		file->cacheslots = header->totalhunks;
@@ -168,12 +151,9 @@ hard_disk_file *hard_disk_open(chd_file *chd)
 
 
 
-/*************************************
- *
- *  Close a hard disk
- *
- *************************************/
-
+/**
+ * Close a hard disk
+ */
 void hard_disk_close(hard_disk_file *file)
 {
 	if (!file)
@@ -188,12 +168,9 @@ void hard_disk_close(hard_disk_file *file)
 
 
 
-/*************************************
- *
- *  Return the handle to the CHD
- *
- *************************************/
-
+/**
+ * Return the handle to the CHD
+ */
 chd_file *hard_disk_get_chd(hard_disk_file *file)
 {
 	return file->chd;
@@ -201,12 +178,9 @@ chd_file *hard_disk_get_chd(hard_disk_file *file)
 
 
 
-/*************************************
- *
- *  Return hard disk specific info
- *
- *************************************/
-
+/**
+ * Return hard disk specific info
+ */
 hard_disk_info *hard_disk_get_info(hard_disk_file *file)
 {
 	return &file->info;
@@ -214,12 +188,9 @@ hard_disk_info *hard_disk_get_info(hard_disk_file *file)
 
 
 
-/*************************************
- *
- *  Read from a hard disk
- *
- *************************************/
-
+/**
+ * Read from a hard disk
+ */
 UINT32 hard_disk_read(hard_disk_file *file, UINT32 lbasector, UINT32 numsectors, void *buffer)
 {
 	UINT32 hunknum;
@@ -258,12 +229,9 @@ UINT32 hard_disk_read(hard_disk_file *file, UINT32 lbasector, UINT32 numsectors,
 
 
 
-/*************************************
- *
- *  Write to a hard disk
- *
- *************************************/
-
+/**
+ * Write to a hard disk
+ */
 UINT32 hard_disk_write(hard_disk_file *file, UINT32 lbasector, UINT32 numsectors, const void *buffer)
 {
 	UINT32 hunknum;

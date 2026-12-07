@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, Miodrag Milanovic
-/*********************************************************************
-
-	bitbngr.h
-
-	TRS style "bitbanger" serial port
-
-*********************************************************************/
+/*
+ * TRS style "bitbanger" serial port
+ */
 
 #ifndef BITBNGR_H
 #define BITBNGR_H

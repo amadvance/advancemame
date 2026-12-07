@@ -1,12 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari, Couriersud
-/***************************************************************************************
-    Drakton (c) 1984 Epos
-    decryption by Pierpaolo Prazzoli
-    based on decryptions of the other Epos games
-
-    For general documentation on how the encryption works, see machine/theglobp.c
-****************************************************************************************/
+/*
+ * Drakton (c) 1984 Epos
+ * decryption by Pierpaolo Prazzoli
+ * based on decryptions of the other Epos games
+ *
+ * For general documentation on how the encryption works, see machine/theglobp.c
+ */
 
 #include "driver.h"
 
@@ -22,9 +22,11 @@ static void drakton_decrypt_rom_8(void)
 	{
 		oldbyte = ROM[mem];
 
-		/*  Note: D2 is inverted and connected to D1, D5 is inverted and
-            connected to D0.  The other six data bits are converted by a
-            PAL10H8 driven by the counter. */
+		/*
+		 * Note: D2 is inverted and connected to D1, D5 is inverted and
+		 * connected to D0.  The other six data bits are converted by a
+		 * PAL10H8 driven by the counter.
+		 */
 
 		newbyte = (oldbyte & 0x02) | (~oldbyte & ~0x02);
 		newbyte = BITSWAP8(newbyte,7,6,1,3,0,4,2,5);
@@ -45,9 +47,11 @@ static void drakton_decrypt_rom_9(void)
 	{
 		oldbyte = ROM[mem];
 
-		/*  Note: D2 is inverted and connected to D1, D5 is inverted and
-            connected to D0.  The other six data bits are converted by a
-            PAL10H8 driven by the counter. */
+		/*
+		 * Note: D2 is inverted and connected to D1, D5 is inverted and
+		 * connected to D0.  The other six data bits are converted by a
+		 * PAL10H8 driven by the counter.
+		 */
 
 		newbyte = (oldbyte & 0x40) | (~oldbyte & ~0x40);
 		newbyte = BITSWAP8(newbyte,7,1,4,3,0,6,2,5);
@@ -68,9 +72,11 @@ static void drakton_decrypt_rom_A(void)
 	{
 		oldbyte = ROM[mem];
 
-		/*  Note: D2 is inverted and connected to D1, D5 is inverted and
-            connected to D0.  The other six data bits are converted by a
-            PAL10H8 driven by the counter. */
+		/*
+		 * Note: D2 is inverted and connected to D1, D5 is inverted and
+		 * connected to D0.  The other six data bits are converted by a
+		 * PAL10H8 driven by the counter.
+		 */
 
 		newbyte = (oldbyte & 0x8a) | (~oldbyte & ~0x8a);
 		newbyte = BITSWAP8(newbyte,7,6,1,0,3,4,2,5);
@@ -91,9 +97,11 @@ static void drakton_decrypt_rom_B(void)
 	{
 		oldbyte = ROM[mem];
 
-		/*  Note: D2 is inverted and connected to D1, D5 is inverted and
-            connected to D0.  The other six data bits are converted by a
-            PAL10H8 driven by the counter. */
+		/*
+		 * Note: D2 is inverted and connected to D1, D5 is inverted and
+		 * connected to D0.  The other six data bits are converted by a
+		 * PAL10H8 driven by the counter.
+		 */
 
 		newbyte = (oldbyte & 0xc8) | (~oldbyte & ~0xc8);
 		newbyte = BITSWAP8(newbyte,7,1,4,0,3,6,2,5);
@@ -104,9 +112,11 @@ static void drakton_decrypt_rom_B(void)
 
 DRIVER_INIT( drakton )
 {
-	/* While the PAL supports up to 16 decryption methods, only four
-        are actually used in the PAL.  Therefore, we'll take a little
-        memory overhead and decrypt the ROMs using each method in advance. */
+	/*
+	 * While the PAL supports up to 16 decryption methods, only four
+	 *  are actually used in the PAL.  Therefore, we'll take a little
+	 *  memory overhead and decrypt the ROMs using each method in advance.
+	 */
 	drakton_decrypt_rom_8();
 	drakton_decrypt_rom_9();
 	drakton_decrypt_rom_A();

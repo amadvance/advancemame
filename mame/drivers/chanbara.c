@@ -1,10 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Tomasz Slanina, David Haywood
 /*
-    Chanbara
-    Data East, 1985
-    Inputs and DIP switches by stephh.
-*/
+ * Chanbara
+ * Data East, 1985
+ * Inputs and DIP switches by stephh.
+ */
 
 #include "driver.h"
 #include "sound/2203intf.h"

@@ -1,26 +1,22 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner
-/***************************************************************************
-
-    machine/pc.c
-
-    Functions to emulate general aspects of the machine
-    (RAM, ROM, interrupts, I/O ports)
-
-    The information herein is heavily based on
-    'Ralph Browns Interrupt List'
-    Release 52, Last Change 20oct96
-
-    TODO:
-    clean up (maybe split) the different pieces of hardware
-    PIC, PIT, DMA... add support for LPT, COM (almost done)
-    emulation of a serial mouse on a COM port (almost done)
-    support for Game Controller port at 0x0201
-    support for XT harddisk (under the way, see machine/pc_hdc.c)
-    whatever 'hardware' comes to mind,
-    maybe SoundBlaster? EGA? VGA?
-
-***************************************************************************/
+/*
+ * Functions to emulate general aspects of the machine
+ * (RAM, ROM, interrupts, I/O ports)
+ *
+ * The information herein is heavily based on
+ * 'Ralph Browns Interrupt List'
+ * Release 52, Last Change 20oct96
+ *
+ * TODO:
+ * clean up (maybe split) the different pieces of hardware
+ * PIC, PIT, DMA... add support for LPT, COM (almost done)
+ * emulation of a serial mouse on a COM port (almost done)
+ * support for Game Controller port at 0x0201
+ * support for XT harddisk (under the way, see machine/pc_hdc.c)
+ * whatever 'hardware' comes to mind,
+ * maybe SoundBlaster? EGA? VGA?
+ */
 
 #ifdef MESS
 #include <assert.h>
@@ -88,10 +84,10 @@ static void pc_keyb_timer(int param);
 
 
 
-/* ---------------------------------------------------------------------- */
-
 #ifdef MESS
-/* called when a interrupt is set/cleared from com hardware */
+/**
+ * Called when a interrupt is set/cleared from com hardware
+ */
 static void pc_com_interrupt(int nr, int state)
 {
 	static const int irq[4] = {4, 3, 4, 3};
@@ -100,8 +96,10 @@ static void pc_com_interrupt(int nr, int state)
 	pic8259_set_irq_line(0, irq[nr], state);
 }
 
-/* called when com registers read/written - used to update peripherals that
-are connected */
+/**
+ * Called when com registers read/written - used to update peripherals that
+ * are connected
+ */
 static void pc_com_refresh_connected(int n, int data)
 {
 	/* mouse connected to this port? */
@@ -109,8 +107,10 @@ static void pc_com_refresh_connected(int n, int data)
 		pc_mouse_handshake_in(n,data);
 }
 
-/* PC interface to PC-com hardware. Done this way because PCW16 also
-uses PC-com hardware and doesn't have the same setup! */
+/*
+ * PC interface to PC-com hardware. Done this way because PCW16 also
+ * uses PC-com hardware and doesn't have the same setup!
+ */
 static uart8250_interface com_interface[4]=
 {
 	{
@@ -176,7 +176,7 @@ static const struct pit8253_config pc_pit8253_config =
 #ifdef MESS
 			pc_sh_speaker_change_clock
 #else
-			NULL //pc_sh_speaker_change_clock
+			NULL /* pc_sh_speaker_change_clock */
 #endif /* MESS */
 		}
 	}
@@ -200,7 +200,7 @@ static const struct pit8253_config pc_pit8254_config =
 #ifdef MESS
 			pc_sh_speaker_change_clock
 #else
-			NULL //pc_sh_speaker_change_clock
+			NULL /* pc_sh_speaker_change_clock */
 #endif /* MESS */
 		}
 	}
@@ -243,12 +243,6 @@ static CENTRONICS_CONFIG cent_config[3]={
 #endif
 
 
-
-/*************************************************************************
- *
- *      PC DMA stuff
- *
- *************************************************************************/
 
 static UINT8 dma_offset[2][4];
 static UINT8 at_pages[0x10];
@@ -390,8 +384,6 @@ static struct dma8237_interface pc_dma =
 
 
 
-/* ----------------------------------------------------------------------- */
-
 #ifdef MESS
 static void pc_fdc_interrupt(int state)
 {
@@ -416,8 +408,6 @@ static const struct pc_fdc_interface fdc_interface =
 #endif /* MESS */
 
 
-
-/* ----------------------------------------------------------------------- */
 
 static void pc_pic_set_int_line(int which, int interrupt)
 {
@@ -509,10 +499,10 @@ void init_pc_common(UINT32 flags)
 }
 
 /*
-   keyboard seams to permanently sent data clocked by the mainboard
-   clock line low for longer means "resync", keyboard sends 0xaa as answer
-   will become automatically 0x00 after a while
-*/
+ * keyboard seams to permanently sent data clocked by the mainboard
+ * clock line low for longer means "resync", keyboard sends 0xaa as answer
+ * will become automatically 0x00 after a while
+ */
 
 static struct {
 	UINT8 data;

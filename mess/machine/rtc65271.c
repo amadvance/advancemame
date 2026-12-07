@@ -1,21 +1,21 @@
 // license:BSD-3-Clause
 // copyright-holders:Raphael Nabet, R. Belmont
 /*
-	rtc65271 emulation
-
-	This chip is an RTC for computer built by Epson and Spezial-Electronic (I
-	think SE is the second source here).
-
-	Reference:
-	* Realtime Clock Module RTC-65271 Application Manual
-		<http://www.bgmicro.com/pdf/rtc65271.pdf>
-
-	Todo:
-	* Support square wave pin output?
-	* Support DSE mode?
-
-	Raphael Nabet, 2003-2004
-*/
+ * rtc65271 emulation
+ *
+ * This chip is an RTC for computer built by Epson and Spezial-Electronic (I
+ * think SE is the second source here).
+ *
+ * Reference:
+ * * Realtime Clock Module RTC-65271 Application Manual
+ *     <http://www.bgmicro.com/pdf/rtc65271.pdf>
+ *
+ * Todo:
+ * * Support square wave pin output?
+ * * Support DSE mode?
+ *
+ * Raphael Nabet, 2003-2004
+ */
 
 #include <math.h>
 #include <time.h>
@@ -27,17 +27,23 @@ static void rtc_SQW_callback(int dummy);
 static void rtc_begin_update_callback(int dummy);
 static void rtc_end_update_callback(int dummy);
 
-/* Delay between the beginning (UIP asserted) and the end (UIP cleared and
-update interrupt asserted) of the update cycle */
+/*
+ * Delay between the beginning (UIP asserted) and the end (UIP cleared and
+ * update interrupt asserted) of the update cycle
+ */
 #define UPDATE_CYCLE_TIME TIME_IN_USEC(1984)
-/* Delay between the assertion of UIP and the effective start of the update
-cycle */
-/*#define UPDATE_CYCLE_DELAY TIME_IN_USEC(244)*/
+/*
+ * Delay between the assertion of UIP and the effective start of the update
+ * cycle
+ */
+/* #define UPDATE_CYCLE_DELAY TIME_IN_USEC(244) */
 
 static struct
 {
-	/* 64 8-bit registers (10 clock registers, 4 control/status registers, and
-	50 bytes of user RAM) */
+	/*
+	 * 64 8-bit registers (10 clock registers, 4 control/status registers, and
+	 * 50 bytes of user RAM)
+	 */
 	UINT8 regs[64];
 	int cur_reg;
 
@@ -118,22 +124,20 @@ static const double SQW_period_table[16] =
 };
 
 
-/*
-	BCD utilities
-*/
+/* BCD utilities */
 
-/*
-	Increment a binary-encoded UINT8
-*/
+/**
+ * Increment a binary-encoded UINT8
+ */
 static UINT8 increment_binary(UINT8 data)
 {
 	return data+1;
 }
 
 
-/*
-	Increment a BCD-encoded UINT8
-*/
+/**
+ * Increment a BCD-encoded UINT8
+ */
 static UINT8 increment_BCD(UINT8 data)
 {
 	if ((data & 0x0f) < 0x09)
@@ -154,9 +158,9 @@ static UINT8 increment_BCD(UINT8 data)
 }
 
 
-/*
-	Convert a binary-encoded UINT8 to BCD
-*/
+/**
+ * Convert a binary-encoded UINT8 to BCD
+ */
 static UINT8 binary_to_BCD(UINT8 data)
 {
 	data %= 100;
@@ -165,9 +169,9 @@ static UINT8 binary_to_BCD(UINT8 data)
 }
 
 
-/*
-	Convert a BCD-encoded UINT8 to binary
-*/
+/**
+ * Convert a BCD-encoded UINT8 to binary
+ */
 static UINT8 BCD_to_binary(UINT8 data)
 {
 	if ((data & 0x0f) >= 0x0a)
@@ -179,14 +183,12 @@ static UINT8 BCD_to_binary(UINT8 data)
 }
 
 
-/*
-	Public functions
-*/
+/* Public functions */
 
 
-/*
-	load the SRAM and register contents from file
-*/
+/**
+ * Load the SRAM and register contents from file
+ */
 int rtc65271_file_load(mame_file *file)
 {
 	UINT8 buf;
@@ -265,9 +267,9 @@ int rtc65271_file_load(mame_file *file)
 	return 0;
 }
 
-/*
-	save the SRAM and register contents to file
-*/
+/**
+ * Save the SRAM and register contents to file
+ */
 int rtc65271_file_save(mame_file *file)
 {
 	UINT8 buf;
@@ -305,13 +307,13 @@ int rtc65271_file_save(mame_file *file)
 	return 0;
 }
 
-/*
-	Initialize clock
-
-	xram: pointer to 4kb RAM area
-	interrupt_callback: callback called when interrupt pin state changes (may
-		be NULL)
-*/
+/**
+ * Initialize clock
+ *
+ * xram: pointer to 4kb RAM area
+ * interrupt_callback: callback called when interrupt pin state changes (may
+ *     be NULL)
+ */
 void rtc65271_init(UINT8 *xram, void (*interrupt_callback)(int state))
 {
 	memset(&rtc, 0, sizeof(rtc));
@@ -324,12 +326,12 @@ void rtc65271_init(UINT8 *xram, void (*interrupt_callback)(int state))
 	rtc.interrupt_callback = interrupt_callback;
 }
 
-/*
-	Read a byte from clock
-
-	xramsel: select RTC register if 0, XRAM if 1
-	offset: address (A0-A5 pins)
-*/
+/**
+ * Read a byte from clock
+ *
+ * xramsel: select RTC register if 0, XRAM if 1
+ * offset: address (A0-A5 pins)
+ */
 UINT8 rtc65271_r(int xramsel, offs_t offset)
 {
 	int reply;
@@ -372,12 +374,12 @@ UINT8 rtc65271_r(int xramsel, offs_t offset)
 }
 
 
-/*
-	Read a byte from clock
-
-	xramsel: select RTC register if 0, XRAM if 1
-	offset: address (A0-A5 pins)
-*/
+/**
+ * Read a byte from clock
+ *
+ * xramsel: select RTC register if 0, XRAM if 1
+ * offset: address (A0-A5 pins)
+ */
 void rtc65271_w(int xramsel, offs_t offset, UINT8 data)
 {
 	if (xramsel)
@@ -396,8 +398,10 @@ void rtc65271_w(int xramsel, offs_t offset, UINT8 data)
 			switch (rtc.cur_reg)
 			{
 			case reg_second:
-				/* the data sheet says bit 7 is read-only.  (I have no idea of 
-				the reason why it is.) */
+				/*
+				 * the data sheet says bit 7 is read-only.  (I have no idea of
+				 * the reason why it is.)
+				 */
 				rtc.regs[reg_second] = data & 0x7f;
 				break;
 
@@ -425,7 +429,7 @@ void rtc65271_w(int xramsel, offs_t offset, UINT8 data)
 					}
 					else
 					{
-						/*if (rtc.SQW_internal_state)*/
+						/* if (rtc.SQW_internal_state) */
 							rtc.SQW_internal_state = 0;	/* right??? */
 
 						/* Stop the divider used for SQW and periodic interrupts. */
@@ -478,14 +482,12 @@ static void field_interrupts(void)
 }
 
 
-/*
-	Timer handlers
-*/
+/* Timer handlers */
 
-/*
-	Update SQW output state each half-period and assert periodic interrupt each
-	period.
-*/
+/**
+ * Update SQW output state each half-period and assert periodic interrupt each
+ * period.
+ */
 static void rtc_SQW_callback(int dummy)
 {
 	rtc.SQW_internal_state = ! rtc.SQW_internal_state;
@@ -497,9 +499,9 @@ static void rtc_SQW_callback(int dummy)
 	}
 }
 
-/*
-	Begin update cycle (called every second)
-*/
+/**
+ * Begin update cycle (called every second)
+ */
 static void rtc_begin_update_callback(int dummy)
 {
 	(void) dummy;
@@ -513,10 +515,10 @@ static void rtc_begin_update_callback(int dummy)
 	}
 }
 
-/*
-	End update cycle (called UPDATE_CYCLE_TIME = 1948us after start of update
-	cycle)
-*/
+/**
+ * End update cycle (called UPDATE_CYCLE_TIME = 1948us after start of update
+ * cycle)
+ */
 static void rtc_end_update_callback(int dummy)
 {
 	static const int days_in_month_table[12] =

@@ -3,16 +3,14 @@
 #ifndef ATARI_H
 #define ATARI_H
 
-/******************************************************************************
-    Atari 400/800
-
-    ANTIC video controller
-    GTIA  graphics television interface adapter
-
-    Juergen Buchmueller, June 1998
-******************************************************************************/
-
-/*----------- defined in machine/atari.c -----------*/
+/*
+ * Atari 400/800
+ *
+ * ANTIC video controller
+ * GTIA  graphics television interface adapter
+ *
+ * Juergen Buchmueller, June 1998
+ */
 
 typedef struct {
 	int  serout_count;
@@ -247,11 +245,11 @@ DRIVER_INIT( atari );
 /* make a four UINT32s from 4 bytes by quadrupling them */
 #define MKQD(b0,b1,b2,b3) MKD(b0,b0,b0,b0), MKD(b1,b1,b1,b1), MKD(b2,b2,b2,b2), MKD(b3,b3,b3,b3)
 
-/*****************************************************************************
+/*
  * If your memcpy does not expand too well if you use it with constant
  * size_t field, you might want to define these macros somehow different.
  * NOTE: dst is not necessarily UINT32 aligned (because of horz scrolling)!
- *****************************************************************************/
+ */
 #define COPY4(dst,s1) *dst++ = s1
 #define COPY8(dst,s1,s2) *dst++ = s1; *dst++ = s2
 #define COPY16(dst,s1,s2,s3,s4) *dst++ = s1; *dst++ = s2; *dst++ = s3; *dst++ = s4
@@ -595,9 +593,7 @@ typedef struct {
 	for( i = 0; i < width; i++ )								\
 		video->data[i] = RDVIDEO(i)
 
-/******************************************************************
- * common end of a single antic/gtia mode emulation function
- ******************************************************************/
+/* common end of a single antic/gtia mode emulation function */
 #define POST()													\
 	--antic.modelines
 
@@ -722,8 +718,6 @@ typedef struct {
 
 typedef void (*renderer_function)(VIDEO *video);
 
-/*----------- defined in vidhrdw/antic.c -----------*/
-
 extern ANTIC antic;
 
 void antic_reset(void);
@@ -775,8 +769,6 @@ void antic_mode_f_32(VIDEO *video);
 void antic_mode_f_40(VIDEO *video);
 void antic_mode_f_48(VIDEO *video);
 
-/*----------- defined in vidhrdw/gtia.c -----------*/
-
 extern GTIA gtia;
 
 void gtia_reset(void);
@@ -794,8 +786,6 @@ void gtia_mode_3_40(VIDEO *video);
 void gtia_mode_3_48(VIDEO *video);
 void gtia_render(VIDEO *video);
 
-/*----------- defined in vidhrdw/atari.c -----------*/
-
 extern char atari_frame_message[64+1];
 extern int atari_frame_counter;
 
@@ -806,8 +796,6 @@ void a400_interrupt(void);
 void a800_interrupt(void);
 void a800xl_interrupt(void);
 void a5200_interrupt(void);
-
-/*----------- defined in drivers/maxaflex.c -----------*/
 
 int atari_readinputport(int port);
 

@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-	formats/basicdsk.h
-
-	Floppy format code for basic disks
-
-*********************************************************************/
+/*
+ * Floppy format code for basic disks
+ */
 
 #ifndef BASICDSK_H
 #define BASICDSK_H

@@ -1,22 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert
-/*********************************************************************
-
-	systems/oric.c
-
-	Systems supported by this driver:
-
-	Oric 1,
-	Oric Atmos,
-	Oric Telestrat,
-	Pravetz 8D
-
-	Pravetz is a Bulgarian copy of the Oric Atmos and uses
-	Apple 2 disc drives for storage.
-
-	This driver originally by Paul Cook, rewritten by Kevin Thacker.
-
-*********************************************************************/
+/*
+ * Systems supported by this driver:
+ *
+ * Oric 1,
+ * Oric Atmos,
+ * Oric Telestrat,
+ * Pravetz 8D
+ *
+ * Pravetz is a Bulgarian copy of the Oric Atmos and uses
+ * Apple 2 disc drives for storage.
+ *
+ * This driver originally by Paul Cook, rewritten by Kevin Thacker.
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -34,28 +30,27 @@
 #include "includes/apple2.h"
 
 /*
-	Explaination of memory regions:
-
-	I have split the memory region &c000-&ffff in this way because:
-
-	All roms (os, microdisc and jasmin) use the 6502 IRQ vectors at the end
-	of memory &fff8-&ffff, but they are different sizes. The os is 16k, microdisc
-	is 8k and jasmin is 2k.
-
-	There is also 16k of ram at &c000-&ffff which is normally masked
-	by the os rom, but when the microdisc or jasmin interfaces are used,
-	this ram can be accessed. For the microdisc and jasmin, the ram not
-	covered by the roms for these interfaces, can be accessed
-	if it is enabled.
-
-	MRA8_BANK1,MRA8_BANK2 and MRA8_BANK3 are used for a 16k rom.
-	MRA8_BANK2 and MRA8_BANK3 are used for a 8k rom.
-	MRA8_BANK3 is used for a 2k rom.
-
-	0x0300-0x03ff is I/O access. It is not defined below because the
-	memory is setup dynamically depending on hardware that has been selected (microdisc, jasmin, apple2) etc.
-
-*/
+ * Explaination of memory regions:
+ *
+ * I have split the memory region &c000-&ffff in this way because:
+ *
+ * All roms (os, microdisc and jasmin) use the 6502 IRQ vectors at the end
+ * of memory &fff8-&ffff, but they are different sizes. The os is 16k, microdisc
+ * is 8k and jasmin is 2k.
+ *
+ * There is also 16k of ram at &c000-&ffff which is normally masked
+ * by the os rom, but when the microdisc or jasmin interfaces are used,
+ * this ram can be accessed. For the microdisc and jasmin, the ram not
+ * covered by the roms for these interfaces, can be accessed
+ * if it is enabled.
+ *
+ * MRA8_BANK1,MRA8_BANK2 and MRA8_BANK3 are used for a 16k rom.
+ * MRA8_BANK2 and MRA8_BANK3 are used for a 8k rom.
+ * MRA8_BANK3 is used for a 2k rom.
+ *
+ * 0x0300-0x03ff is I/O access. It is not defined below because the
+ * memory is setup dynamically depending on hardware that has been selected (microdisc, jasmin, apple2) etc.
+ */
 
 
 static ADDRESS_MAP_START(oric_mem, ADDRESS_SPACE_PROGRAM, 8)
@@ -66,8 +61,9 @@ static ADDRESS_MAP_START(oric_mem, ADDRESS_SPACE_PROGRAM, 8)
 ADDRESS_MAP_END
 
 /*
-The telestrat has the memory regions split into 16k blocks.
-Memory region &c000-&ffff can be ram or rom. */
+ * The telestrat has the memory regions split into 16k blocks.
+ * Memory region &c000-&ffff can be ram or rom.
+ */
 static ADDRESS_MAP_START(telestrat_mem, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE( 0x0000, 0x02ff) AM_RAM
 	AM_RANGE( 0x0300, 0x030f) AM_READWRITE( via_0_r, via_0_w )
@@ -334,17 +330,19 @@ ADDRESS_MAP_END
 INPUT_PORTS_START(oric)
 	INPUT_PORT_ORIC
 	PORT_START
-	/* floppy interface  */
+	/* floppy interface */
 	PORT_DIPNAME( 0x07, 0x00, "Floppy disc interface" )
 	PORT_DIPSETTING(    0x00, DEF_STR( None ) )
 	PORT_DIPSETTING(    0x01, "Microdisc" )
 	PORT_DIPSETTING(    0x02, "Jasmin" )
-/*	PORT_DIPSETTING(    0x03, "Low 8D DOS" ) */
-/*	PORT_DIPSETTING(    0x04, "High 8D DOS" ) */
+/* PORT_DIPSETTING(    0x03, "Low 8D DOS" ) */
+/* PORT_DIPSETTING(    0x04, "High 8D DOS" ) */
 
-	/* vsync cable hardware. This is a simple cable connected to the video output
-	to the monitor/television. The sync signal is connected to the cassette input
-	allowing interrupts to be generated from the vsync signal. */
+	/*
+	 * vsync cable hardware. This is a simple cable connected to the video output
+	 * to the monitor/television. The sync signal is connected to the cassette input
+	 * allowing interrupts to be generated from the vsync signal.
+	 */
 	PORT_DIPNAME(0x08, 0x00, "Vsync cable hardware")
 	PORT_DIPSETTING(0x0, DEF_STR( Off) )
 	PORT_DIPSETTING(0x8, DEF_STR( On) )
@@ -354,17 +352,19 @@ INPUT_PORTS_END
 INPUT_PORTS_START(orica)
 	INPUT_PORT_ORICA
 	PORT_START
-	/* floppy interface  */
+	/* floppy interface */
 	PORT_DIPNAME( 0x07, 0x00, "Floppy disc interface" )
 	PORT_DIPSETTING(    0x00, DEF_STR( None ) )
 	PORT_DIPSETTING(    0x01, "Microdisc" )
 	PORT_DIPSETTING(    0x02, "Jasmin" )
-/*	PORT_DIPSETTING(    0x03, "Low 8D DOS" ) */
-/*	PORT_DIPSETTING(    0x04, "High 8D DOS" ) */
+/* PORT_DIPSETTING(    0x03, "Low 8D DOS" ) */
+/* PORT_DIPSETTING(    0x04, "High 8D DOS" ) */
 
-	/* vsync cable hardware. This is a simple cable connected to the video output
-	to the monitor/television. The sync signal is connected to the cassette input
-	allowing interrupts to be generated from the vsync signal. */
+	/*
+	 * vsync cable hardware. This is a simple cable connected to the video output
+	 * to the monitor/television. The sync signal is connected to the cassette input
+	 * allowing interrupts to be generated from the vsync signal.
+	 */
     PORT_DIPNAME(0x08, 0x00, "Vsync cable hardware")
 	PORT_DIPSETTING(0x0, DEF_STR( Off) )
 	PORT_DIPSETTING(0x8, DEF_STR( On) )
@@ -388,9 +388,11 @@ INPUT_PORTS_END
 INPUT_PORTS_START(telstrat)
 	INPUT_PORT_ORICA
 	PORT_START
-	/* vsync cable hardware. This is a simple cable connected to the video output
-	to the monitor/television. The sync signal is connected to the cassette input
-	allowing interrupts to be generated from the vsync signal. */
+	/*
+	 * vsync cable hardware. This is a simple cable connected to the video output
+	 * to the monitor/television. The sync signal is connected to the cassette input
+	 * allowing interrupts to be generated from the vsync signal.
+	 */
 	PORT_BIT (0x07, 0x00, IPT_UNUSED)
 	PORT_DIPNAME(0x08, 0x00, "Vsync cable hardware")
 	PORT_DIPSETTING(0x0, DEF_STR( Off ) )
@@ -426,7 +428,9 @@ static const unsigned short oric_colortable[8] =
 	 0,1,2,3,4,5,6,7
 };
 
-/* Initialise the palette */
+/**
+ * Initialise the palette
+ */
 static PALETTE_INIT( oric )
 {
 	palette_set_colors(0, oric_palette, sizeof(oric_palette) / 3);
@@ -532,10 +536,10 @@ static void oric_common_cassette_getinfo(const device_class *devclass, UINT32 st
 	/* cassette */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_CASSETTE_FORMATS:				info->p = (void *) oric_cassette_formats; break;
 
 		default:										cassette_device_getinfo(devclass, state, info); break;
@@ -547,7 +551,7 @@ static void oric_common_printer_getinfo(const device_class *devclass, UINT32 sta
 	/* printer */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
 		default:										printer_device_getinfo(devclass, state, info); break;
@@ -564,19 +568,19 @@ static void oric1_floppy_getinfo(const device_class *devclass, UINT32 state, uni
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_FLOPPY; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 1; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 1; break;
 		case DEVINFO_INT_COUNT:							info->i = 4; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:							info->init = device_init_oric_floppy; break;
 		case DEVINFO_PTR_LOAD:							info->load = device_load_oric_floppy; break;
 		case DEVINFO_PTR_STATUS: break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "dsk"); break;
 	}
 }
@@ -591,10 +595,10 @@ static void prav8_floppy_getinfo(const device_class *devclass, UINT32 state, uni
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_FLOPPY_OPTIONS:				info->p = (void *) floppyoptions_apple2; break;
 
 		default:										floppy_device_getinfo(devclass, state, info); break;
@@ -607,7 +611,7 @@ SYSTEM_CONFIG_START(prav8)
 SYSTEM_CONFIG_END
 
 
-/*    YEAR   NAME       PARENT	COMPAT	MACHINE     INPUT       INIT    CONFIG    COMPANY         FULLNAME */
+/* YEAR   NAME       PARENT	COMPAT	MACHINE     INPUT       INIT    CONFIG    COMPANY         FULLNAME */
 COMP( 1983,  oric1,     0,      0,		oric,       oric,	    0,	    oric1,    "Tangerine",    "Oric 1" , 0)
 COMP( 1984,  orica,     oric1,	0,		oric,	    orica,	    0,	    oric1,    "Tangerine",    "Oric Atmos" , 0)
 COMP( 1985,  prav8d,    oric1,  0,		oric,       prav8d,     0,      prav8,    "Pravetz",      "Pravetz 8D", 0)

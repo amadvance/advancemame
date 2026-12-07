@@ -1,51 +1,49 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi
-/*******************************************************************
-
-Namco System 1 Video Hardware
-
-*******************************************************************/
+/*
+ * Namco System 1 Video Hardware
+ */
 
 #include "driver.h"
 
 
 /*
-  video ram map
-  0000-1fff : scroll playfield (0) : 64*64*2
-  2000-3fff : scroll playfield (1) : 64*64*2
-  4000-5fff : scroll playfield (2) : 64*64*2
-  6000-6fff : scroll playfield (3) : 64*32*2
-  7000-700f : ?
-  7010-77ef : fixed playfield (4)  : 36*28*2
-  77f0-77ff : ?
-  7800-780f : ?
-  7810-7fef : fixed playfield (5)  : 36*28*2
-  7ff0-7fff : ?
-*/
+ * video ram map
+ * 0000-1fff : scroll playfield (0) : 64*64*2
+ * 2000-3fff : scroll playfield (1) : 64*64*2
+ * 4000-5fff : scroll playfield (2) : 64*64*2
+ * 6000-6fff : scroll playfield (3) : 64*32*2
+ * 7000-700f : ?
+ * 7010-77ef : fixed playfield (4)  : 36*28*2
+ * 77f0-77ff : ?
+ * 7800-780f : ?
+ * 7810-7fef : fixed playfield (5)  : 36*28*2
+ * 7ff0-7fff : ?
+ */
 static UINT8 *namcos1_videoram;
 
 /*
-  paletteram map (s1ram  0x0000-0x7fff)
-  0000-17ff : palette page0 : sprite
-  2000-37ff : palette page1 : playfield
-  4000-57ff : palette page2 : playfield (shadow)
-  6000-77ff : palette page3 : work RAM
-
-  x800-x807 : CUS116 registers (visibility window)
-
-  so there is just 3x0x2000 RAM, plus the CUS116 internal registers.
-*/
+ * paletteram map (s1ram  0x0000-0x7fff)
+ * 0000-17ff : palette page0 : sprite
+ * 2000-37ff : palette page1 : playfield
+ * 4000-57ff : palette page2 : playfield (shadow)
+ * 6000-77ff : palette page3 : work RAM
+ *
+ * x800-x807 : CUS116 registers (visibility window)
+ *
+ * so there is just 3x0x2000 RAM, plus the CUS116 internal registers.
+ */
 extern UINT8 *namcos1_paletteram;
 static UINT8 namcos1_cus116[0x10];
 
 /*
-  spriteram map (s1ram 0x10000-0x10fff)
-  0000-07ff : work ram
-  0800-0fef : sprite ram    : 0x10 * 127
-  0ff0-0fff : display control registers
-
-  1000-1fff : playfield control registers
-*/
+ * spriteram map (s1ram 0x10000-0x10fff)
+ * 0000-07ff : work ram
+ * 0800-0fef : sprite ram    : 0x10 * 127
+ * 0ff0-0fff : display control registers
+ *
+ * 1000-1fff : playfield control registers
+ */
 static UINT8 *namcos1_spriteram;
 
 static UINT8 namcos1_playfield_control[0x20];
@@ -55,12 +53,6 @@ static UINT8 *tilemap_maskdata;
 
 
 
-
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
 
 INLINE void bg_get_info(int tile_index,UINT8 *info_vram)
 {
@@ -91,12 +83,9 @@ static void fg_get_info5(int tile_index) { fg_get_info(tile_index,&namcos1_video
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( namcos1 )
 {
 	int i;
@@ -152,12 +141,6 @@ VIDEO_START( namcos1 )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 READ8_HANDLER( namcos1_videoram_r )
 {
@@ -254,32 +237,25 @@ WRITE8_HANDLER( namcos1_spriteram_w )
 
 
 
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
-
-/*
-sprite format:
-
-0-3  scratchpad RAM
-4-9  CPU writes here, hardware copies from here to 10-15
-10   xx------  X size (16, 8, 32, 4)
-10   --x-----  X flip
-10   ---xx---  X offset inside 32x32 tile
-10   -----xxx  tile bank
-11   xxxxxxxx  tile number
-12   xxxxxxx-  color
-12   -------x  X position MSB
-13   xxxxxxxx  X position
-14   xxx-----  priority
-14   ---xx---  Y offset inside 32x32 tile
-14   -----xx-  Y size (16, 8, 32, 4)
-14   -------x  Y flip
-15   xxxxxxxx  Y position
-*/
-
+/**
+ * Sprite format:
+ *
+ * 0-3  scratchpad RAM
+ * 4-9  CPU writes here, hardware copies from here to 10-15
+ * 10   xx------  X size (16, 8, 32, 4)
+ * 10   --x-----  X flip
+ * 10   ---xx---  X offset inside 32x32 tile
+ * 10   -----xxx  tile bank
+ * 11   xxxxxxxx  tile number
+ * 12   xxxxxxx-  color
+ * 12   -------x  X position MSB
+ * 13   xxxxxxxx  X position
+ * 14   xxx-----  priority
+ * 14   ---xx---  Y offset inside 32x32 tile
+ * 14   -----xx-  Y size (16, 8, 32, 4)
+ * 14   -------x  Y flip
+ * 15   xxxxxxxx  Y position
+ */
 static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	const UINT8 *source = &spriteram[0x0800-0x20];	/* the last is NOT a sprite */
@@ -359,13 +335,13 @@ VIDEO_UPDATE( namcos1 )
 	fillbitmap(bitmap, get_black_pen(), cliprect);
 
 	/* berabohm uses asymmetrical visibility windows to iris on the character */
-	i = ((namcos1_cus116[0] << 8) | namcos1_cus116[1]) - 1;			// min x
+	i = ((namcos1_cus116[0] << 8) | namcos1_cus116[1]) - 1;			/* min x */
 	if (new_clip.min_x < i) new_clip.min_x = i;
-	i = ((namcos1_cus116[2] << 8) | namcos1_cus116[3]) - 1 - 1;		// max x
+	i = ((namcos1_cus116[2] << 8) | namcos1_cus116[3]) - 1 - 1;		/* max x */
 	if (new_clip.max_x > i) new_clip.max_x = i;
-	i = ((namcos1_cus116[4] << 8) | namcos1_cus116[5]) - 0x11;		// min y
+	i = ((namcos1_cus116[4] << 8) | namcos1_cus116[5]) - 0x11;		/* min y */
 	if (new_clip.min_y < i) new_clip.min_y = i;
-	i = ((namcos1_cus116[6] << 8) | namcos1_cus116[7]) - 0x11 - 1;	// max y
+	i = ((namcos1_cus116[6] << 8) | namcos1_cus116[7]) - 0x11 - 1;	/* max y */
 	if (new_clip.max_y > i) new_clip.max_y = i;
 
 	if (new_clip.max_x < new_clip.min_x || new_clip.max_y < new_clip.min_y)
@@ -398,7 +374,7 @@ VIDEO_UPDATE( namcos1 )
 	fillbitmap(priority_bitmap, 0, &new_clip);
 
 	/* bit 0-2 priority */
-	/* bit 3   disable  */
+	/* bit 3   disable */
 	for (priority = 0; priority < 8;priority++)
 	{
 		for (i = 0;i < 6;i++)

@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Stefan Jokisch
-/***************************************************************************
-
-Atari Boxer (prototype) driver
-
-  AKA Boxing, both game titles appear in the schematics
-
-  This game had some weird controls that don't work well in MAME.
-
-***************************************************************************/
+/*
+ * Atari Boxer (prototype) driver
+ *
+ *   AKA Boxing, both game titles appear in the schematics
+ *
+ *   This game had some weird controls that don't work well in MAME.
+ */
 
 #include "driver.h"
 

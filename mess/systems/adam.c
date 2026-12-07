@@ -1,187 +1,182 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/***************************************************************************
-
-  adam.c
-
-  Driver file to handle emulation of the ColecoAdam.
-
-  Marat Fayzullin (ColEm source)
-  Marcel de Kogel (AdamEm source)
-  Mike Balfour
-  Ben Bruscella
-  Sean Young
-  Jose Moya
-
-
-The Coleco ADAM is a Z80-based micro with all peripheral devices
-attached to an internal serial serial bus (ADAMnet) managed by 6801
-microcontrollers (processor, internal RAM, internal ROM, serial port).Each
-device had its own 6801, and the ADAMnet was managed by a "master" 6801 on
-the ADAM motherboard.  Each device was allotted a block of 21 bytes in Z80
-address space; device control was accomplished by poking function codes into
-the first byte of each device control block (hereafter DCB) after setup of
-other DCB locations with such things as:  buffer address in Z80 space, # of
-bytes to transfer, block # to access if it was a block device like a tape
-or disk drive, etc.  The master 6801 would interpret this data, and pass
-along internal ADAMnet requests to the desired peripheral, which would then
-send/receive its data and return the status of the operation.  The status
-codes were left in the same byte of the DCB as the function request, and
-certain bits of the status byte would reflect done/working on it/error/
-not present, and error codes were left in another DCB byte for things like
-CRC error, write protected disk, missing block, etc.
-
-ADAM's ROM operating system, EOS (Elementary OS), was constructed
-similar to CP/M in that it provided both a filesystem (like BDOS) and raw
-device interface (BIOS).  At the file level, sequential files could be
-created, opened, read, written, appended, closed, and deleted.  Forward-
-only random access was implemented (you could not move the R/W pointer
-backward, except clear to the beginning!), and all files had to be
-contiguous on disk/tape.  Directories could be initialized or searched
-for a matching filename (no wildcards allowed).  At the device level,
-individual devices could be read/written by block (for disks/tapes) or
-character-by-character (for printer, keyboard, and a prototype serial
-board which was never released).  Devices could be checked for their
-ADAMnet status, and reset if necessary.  There was no function provided
-to do low-level formatting of disks/tapes.
-
- At system startup, the EOS was loaded from ROM into the highest
-8K of RAM, a function call made to initialize the ADAMnet, and then
-any disks or tapes were checked for a boot medium; if found, block 0 of
-the medium was loaded in, and a jump made to the start of the boot code.
-The boot block would take over loading in the rest of the program.  If no
-boot media were found, a jump would be made to a ROM word processor (called
-SmartWriter).
-
- Coleco designed the ADAMnet to have up to 15 devices attached.
-Before they went bankrupt, Coleco had released a 64K memory expander and
-a 300-baud internal modem, but surprisingly neither of these was an
-ADAMnet device.  Disassembly of the RAMdisk drivers in ADAM CP/M 2.2, and
-of the ADAMlink terminal program revealed that these were simple port I/O
-devices, banks of XRAM being accessed by a special memory switch port not
-documented as part of the EOS.  The modem did not even use the interrupt
-capabilities of the Z80--it was simply polled.  A combination serial/
-parallel interface, each port of which *was* an ADAMnet device, reached the
-prototype stage, as did a 5MB hard disk, but neither was ever released to
-the public.  (One prototype serial/parallel board is still in existence,
-but the microcontroller ROMs have not yet been succcessfully read.)  So
-when Coleco finally bailed out of the computer business, a maximum ADAM
-system consisted of a daisy wheel printer, a keyboard, 2 tape drives, and
-2 disk drives (all ADAMnet devices), a 64K expander and a 300-baud modem
-(which were not ADAMnet devices).
-
- Third-party vendors reverse-engineered the modem (which had a
-2651 UART at its heart) and made a popular serial interface board.  It was
-not an ADAMnet device, however, because nobody knew how to make a new ADAMnet
-device (no design specs were ever released), and the 6801 microcontrollers
-had unreadable mask ROMs.  Disk drives, however, were easily upgraded from
-160K to as high as 1MB because, for some unknown reason, the disk controller
-boards used a separate microprocessor and *socketed* EPROM (which was
-promptly disassembled and reworked).  Hard drives were cobbled together from
-a Kaypro-designed board and accessed as standard I/O port devices.  A parallel
-interface card was similarly set up at its own I/O port.
-
-  Devices (15 max):
-    Device 0 = Master 6801 ADAMnet controller (uses the adam_pcb as DCB)
-    Device 1 = Keyboard
-    Device 2 = ADAM printer
-    Device 3 = Copywriter (projected)
-    Device 4 = Disk drive 1
-    Device 5 = Disk drive 2
-    Device 6 = Disk drive 3 (third party)
-    Device 7 = Disk drive 4 (third party)
-    Device 8 = Tape drive 1
-    Device 9 = Tape drive 3 (projected)
-    Device 10 = Unused
-    Device 11 = Non-ADAMlink modem
-    Device 12 = Hi-resolution monitor
-    Device 13 = ADAM parallel interface (never released)
-    Device 14 = ADAM serial interface (never released)
-    Device 15 = Gateway
-    Device 24 = Tape drive 2 (share DCB with Tape1)
-    Device 25 = Tape drive 4 (projected, may have share DCB with Tape3)
-    Device 26 = Expansion RAM disk drive (third party ID, not used by Coleco)
-    
-  Terminology:
-    EOS = Elementary Operating System
-    DCB = Device Control Block Table (21bytes each DCB, DCB+16=dev#, DCB+0=Status Byte) (0xFD7C)
-
-           0     Status byte
-         1-2     Buffer start address (lobyte, hibyte)
-         3-4     Buffer length (lobyte, hibyte)
-         5-8     Block number accessed (loword, hiword in lobyte, hibyte format)
-           9     High nibble of device number
-        10-15    Always zero (unknown purpose)
-          16     Low nibble of device number
-        17-18    Maximum block length (lobyte, hibyte)
-          19     Device type (0 for block device, 1 for character device)
-          20     Node type
-
-        - Writing to byte0 requests the following operations:
-            1     Return current status
-            2     Soft reset
-            3     Write
-            4     Read
-
-
-    FCB = File Control Block Table (32bytes, 2 max each application) (0xFCB0)
-    OCB = Overlay Control Block Table
-    adam_pcb = Processor Control Block Table, 4bytes (adam_pcb+3 = Number of valid DCBs) (0xFEC0 relocatable), current adam_pcb=[0xFD70]
-            adam_pcb+0 = Status, 0=Request Status of Z80 -> must return 0x81..0x82 to sync Master 6801 clk with Z80 clk
-            adam_pcb+1,adam_pcb+2 = address of adam_pcb start
-            adam_pcb+3 = device #
-            
-            - Writing to byte0:
-                1   Synchronize the Z80 clock (should return 0x81)
-                2   Synchronize the Master 6801 clock (should return 0x82)
-                3   Relocate adam_pcb
-
-            - Status values:
-                0x80 -> Success
-                0x81 -> Z80 clock in sync
-                0x82 -> Master 6801 clock in sync
-                0x83 -> adam_pcb relocated
-                0x9B -> Time Out
-            
-    DEV_ID = Device id
-  
-  
-    The ColecoAdam I/O map is contolled by the MIOC (Memory Input Output Controller):
-
-            20-3F (W) = Adamnet Writes
-            20-3F (R) = Adamnet Reads
-
-            42-42 (W) = Expansion RAM page selection, only useful if expansion greater than 64k
-            
-            40-40 (W) = Printer Data Out
-            40-40 (R) = Printer (Returns 0x41)
-            
-            5E-5E (RW)= Modem Data I/O
-            5F-5F (RW)= Modem Data Control Status
-            
-            60-7F (W) = Set Memory configuration
-            60-7F (R) = Read Memory configuration
-
-            80-9F (W) = Set both controllers to keypad mode
-            80-9F (R) = Not Connected
-
-            A0-BF (W) = Video Chip (TMS9928A), A0=0 -> Write Register 0 , A0=1 -> Write Register 1
-            A0-BF (R) = Video Chip (TMS9928A), A0=0 -> Read Register 0 , A0=1 -> Read Register 1
-
-            C0-DF (W) = Set both controllers to joystick mode 
-            C0-DF (R) = Not Connected
-
-            E0-FF (W) = Sound Chip (SN76496)
-            E0-FF (R) = Read Controller data, A1=0 -> read controller 1, A1=1 -> read controller 2
-
-TO DO:
-    - Improve Keyboard "Simulation" (No ROM dumps available for the keyboard MC6801 AdamNet MCU)
-    - Add Tape "Simulation" (No ROM dumps available for the Tape MC6801 AdamNet MCU)
-    - Add Disc "Simulation" (No ROM dumps available for the Disc MC6801 AdamNet MCU)
-    - Add Full ColecoAdam emulation (every MC6801) if ROM dumps become available.
-        Do you have the ROM dumps?... let us know.
-
-***************************************************************************/
+/*
+ *   adam.c
+ *
+ *   Driver file to handle emulation of the ColecoAdam.
+ *
+ *   Marat Fayzullin (ColEm source)
+ *   Marcel de Kogel (AdamEm source)
+ *   Mike Balfour
+ *   Ben Bruscella
+ *   Sean Young
+ *   Jose Moya
+ *
+ * The Coleco ADAM is a Z80-based micro with all peripheral devices
+ * attached to an internal serial serial bus (ADAMnet) managed by 6801
+ * microcontrollers (processor, internal RAM, internal ROM, serial port).Each
+ * device had its own 6801, and the ADAMnet was managed by a "master" 6801 on
+ * the ADAM motherboard.  Each device was allotted a block of 21 bytes in Z80
+ * address space; device control was accomplished by poking function codes into
+ * the first byte of each device control block (hereafter DCB) after setup of
+ * other DCB locations with such things as:  buffer address in Z80 space, # of
+ * bytes to transfer, block # to access if it was a block device like a tape
+ * or disk drive, etc.  The master 6801 would interpret this data, and pass
+ * along internal ADAMnet requests to the desired peripheral, which would then
+ * send/receive its data and return the status of the operation.  The status
+ * codes were left in the same byte of the DCB as the function request, and
+ * certain bits of the status byte would reflect done/working on it/error/
+ * not present, and error codes were left in another DCB byte for things like
+ * CRC error, write protected disk, missing block, etc.
+ *
+ * ADAM's ROM operating system, EOS (Elementary OS), was constructed
+ * similar to CP/M in that it provided both a filesystem (like BDOS) and raw
+ * device interface (BIOS).  At the file level, sequential files could be
+ * created, opened, read, written, appended, closed, and deleted.  Forward-
+ * only random access was implemented (you could not move the R/W pointer
+ * backward, except clear to the beginning!), and all files had to be
+ * contiguous on disk/tape.  Directories could be initialized or searched
+ * for a matching filename (no wildcards allowed).  At the device level,
+ * individual devices could be read/written by block (for disks/tapes) or
+ * character-by-character (for printer, keyboard, and a prototype serial
+ * board which was never released).  Devices could be checked for their
+ * ADAMnet status, and reset if necessary.  There was no function provided
+ * to do low-level formatting of disks/tapes.
+ *
+ *  At system startup, the EOS was loaded from ROM into the highest
+ * 8K of RAM, a function call made to initialize the ADAMnet, and then
+ * any disks or tapes were checked for a boot medium; if found, block 0 of
+ * the medium was loaded in, and a jump made to the start of the boot code.
+ * The boot block would take over loading in the rest of the program.  If no
+ * boot media were found, a jump would be made to a ROM word processor (called
+ * SmartWriter).
+ *
+ *  Coleco designed the ADAMnet to have up to 15 devices attached.
+ * Before they went bankrupt, Coleco had released a 64K memory expander and
+ * a 300-baud internal modem, but surprisingly neither of these was an
+ * ADAMnet device.  Disassembly of the RAMdisk drivers in ADAM CP/M 2.2, and
+ * of the ADAMlink terminal program revealed that these were simple port I/O
+ * devices, banks of XRAM being accessed by a special memory switch port not
+ * documented as part of the EOS.  The modem did not even use the interrupt
+ * capabilities of the Z80--it was simply polled.  A combination serial/
+ * parallel interface, each port of which *was* an ADAMnet device, reached the
+ * prototype stage, as did a 5MB hard disk, but neither was ever released to
+ * the public.  (One prototype serial/parallel board is still in existence,
+ * but the microcontroller ROMs have not yet been succcessfully read.)  So
+ * when Coleco finally bailed out of the computer business, a maximum ADAM
+ * system consisted of a daisy wheel printer, a keyboard, 2 tape drives, and
+ * 2 disk drives (all ADAMnet devices), a 64K expander and a 300-baud modem
+ * (which were not ADAMnet devices).
+ *
+ *  Third-party vendors reverse-engineered the modem (which had a
+ * 2651 UART at its heart) and made a popular serial interface board.  It was
+ * not an ADAMnet device, however, because nobody knew how to make a new ADAMnet
+ * device (no design specs were ever released), and the 6801 microcontrollers
+ * had unreadable mask ROMs.  Disk drives, however, were easily upgraded from
+ * 160K to as high as 1MB because, for some unknown reason, the disk controller
+ * boards used a separate microprocessor and *socketed* EPROM (which was
+ * promptly disassembled and reworked).  Hard drives were cobbled together from
+ * a Kaypro-designed board and accessed as standard I/O port devices.  A parallel
+ * interface card was similarly set up at its own I/O port.
+ *
+ *   Devices (15 max):
+ *     Device 0 = Master 6801 ADAMnet controller (uses the adam_pcb as DCB)
+ *     Device 1 = Keyboard
+ *     Device 2 = ADAM printer
+ *     Device 3 = Copywriter (projected)
+ *     Device 4 = Disk drive 1
+ *     Device 5 = Disk drive 2
+ *     Device 6 = Disk drive 3 (third party)
+ *     Device 7 = Disk drive 4 (third party)
+ *     Device 8 = Tape drive 1
+ *     Device 9 = Tape drive 3 (projected)
+ *     Device 10 = Unused
+ *     Device 11 = Non-ADAMlink modem
+ *     Device 12 = Hi-resolution monitor
+ *     Device 13 = ADAM parallel interface (never released)
+ *     Device 14 = ADAM serial interface (never released)
+ *     Device 15 = Gateway
+ *     Device 24 = Tape drive 2 (share DCB with Tape1)
+ *     Device 25 = Tape drive 4 (projected, may have share DCB with Tape3)
+ *     Device 26 = Expansion RAM disk drive (third party ID, not used by Coleco)
+ *
+ *   Terminology:
+ *     EOS = Elementary Operating System
+ *     DCB = Device Control Block Table (21bytes each DCB, DCB+16=dev#, DCB+0=Status Byte) (0xFD7C)
+ *
+ *            0     Status byte
+ *          1-2     Buffer start address (lobyte, hibyte)
+ *          3-4     Buffer length (lobyte, hibyte)
+ *          5-8     Block number accessed (loword, hiword in lobyte, hibyte format)
+ *            9     High nibble of device number
+ *         10-15    Always zero (unknown purpose)
+ *           16     Low nibble of device number
+ *         17-18    Maximum block length (lobyte, hibyte)
+ *           19     Device type (0 for block device, 1 for character device)
+ *           20     Node type
+ *
+ *         - Writing to byte0 requests the following operations:
+ *             1     Return current status
+ *             2     Soft reset
+ *             3     Write
+ *             4     Read
+ *
+ *     FCB = File Control Block Table (32bytes, 2 max each application) (0xFCB0)
+ *     OCB = Overlay Control Block Table
+ *     adam_pcb = Processor Control Block Table, 4bytes (adam_pcb+3 = Number of valid DCBs) (0xFEC0 relocatable), current adam_pcb=[0xFD70]
+ *             adam_pcb+0 = Status, 0=Request Status of Z80 -> must return 0x81..0x82 to sync Master 6801 clk with Z80 clk
+ *             adam_pcb+1,adam_pcb+2 = address of adam_pcb start
+ *             adam_pcb+3 = device #
+ *
+ *             - Writing to byte0:
+ *                 1   Synchronize the Z80 clock (should return 0x81)
+ *                 2   Synchronize the Master 6801 clock (should return 0x82)
+ *                 3   Relocate adam_pcb
+ *
+ *             - Status values:
+ *                 0x80 -> Success
+ *                 0x81 -> Z80 clock in sync
+ *                 0x82 -> Master 6801 clock in sync
+ *                 0x83 -> adam_pcb relocated
+ *                 0x9B -> Time Out
+ *
+ *     DEV_ID = Device id
+ *
+ *     The ColecoAdam I/O map is contolled by the MIOC (Memory Input Output Controller):
+ *
+ *             20-3F (W) = Adamnet Writes
+ *             20-3F (R) = Adamnet Reads
+ *
+ *             42-42 (W) = Expansion RAM page selection, only useful if expansion greater than 64k
+ *
+ *             40-40 (W) = Printer Data Out
+ *             40-40 (R) = Printer (Returns 0x41)
+ *
+ *             5E-5E (RW)= Modem Data I/O
+ *             5F-5F (RW)= Modem Data Control Status
+ *
+ *             60-7F (W) = Set Memory configuration
+ *             60-7F (R) = Read Memory configuration
+ *
+ *             80-9F (W) = Set both controllers to keypad mode
+ *             80-9F (R) = Not Connected
+ *
+ *             A0-BF (W) = Video Chip (TMS9928A), A0=0 -> Write Register 0 , A0=1 -> Write Register 1
+ *             A0-BF (R) = Video Chip (TMS9928A), A0=0 -> Read Register 0 , A0=1 -> Read Register 1
+ *
+ *             C0-DF (W) = Set both controllers to joystick mode
+ *             C0-DF (R) = Not Connected
+ *
+ *             E0-FF (W) = Sound Chip (SN76496)
+ *             E0-FF (R) = Read Controller data, A1=0 -> read controller 1, A1=1 -> read controller 2
+ *
+ * TO DO:
+ *     - Improve Keyboard "Simulation" (No ROM dumps available for the keyboard MC6801 AdamNet MCU)
+ *     - Add Tape "Simulation" (No ROM dumps available for the Tape MC6801 AdamNet MCU)
+ *     - Add Disc "Simulation" (No ROM dumps available for the Disc MC6801 AdamNet MCU)
+ *     - Add Full ColecoAdam emulation (every MC6801) if ROM dumps become available.
+ *         Do you have the ROM dumps?... let us know.
+ */
 
 
 #include "driver.h"
@@ -212,9 +207,9 @@ static ADDRESS_MAP_START ( adam_io, ADDRESS_SPACE_IO, 8)
 ADDRESS_MAP_END
 
 /*
-I do now know the real memory map of the Master 6801...
-and the 6801 ASM code is a replacement coded for this driver.
-*/
+ * I do now know the real memory map of the Master 6801...
+ * and the 6801 ASM code is a replacement coded for this driver.
+ */
 
 static ADDRESS_MAP_START( master6801_mem , ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE( 0x0100, 0x3fff) AM_ROM /* Replacement Master ROM code */
@@ -395,20 +390,17 @@ INPUT_PORTS_START( adam )
 	
 INPUT_PORTS_END
 
-/***************************************************************************
-
-  The interrupts come from the vdp. The vdp (tms9928a) interrupt can go up
-  and down; the Coleco only uses nmi interrupts (which is just a pulse). They
-  are edge-triggered: as soon as the vdp interrupt line goes up, an interrupt
-  is generated. Nothing happens when the line stays up or goes down.
-
-  To emulate this correctly, we set a callback in the tms9928a (they
-  can occur mid-frame). At every frame we call the TMS9928A_interrupt
-  because the vdp needs to know when the end-of-frame occurs, but we don't
-  return an interrupt.
-
-***************************************************************************/
-
+/**
+ * The interrupts come from the vdp. The vdp (tms9928a) interrupt can go up
+ * and down; the Coleco only uses nmi interrupts (which is just a pulse). They
+ * are edge-triggered: as soon as the vdp interrupt line goes up, an interrupt
+ * is generated. Nothing happens when the line stays up or goes down.
+ *
+ * To emulate this correctly, we set a callback in the tms9928a (they
+ * can occur mid-frame). At every frame we call the TMS9928A_interrupt
+ * because the vdp needs to know when the end-of-frame occurs, but we don't
+ * return an interrupt.
+ */
 static INTERRUPT_GEN( adam_interrupt )
 {
     TMS9928A_interrupt();
@@ -453,18 +445,18 @@ void adam_paddle_callback (int param)
 void set_memory_banks(void)
 {
 /*
-Lineal virtual memory map:
-
-0x00000, 0x07fff -> Lower Internal RAM
-0x08000, 0x0ffff -> Upper Internal RAM
-0x10000, 0x17fff -> Lower Expansion RAM
-0x18000, 0x1ffff -> Upper Expansion RAM
-0x20000, 0x27fff -> SmartWriter ROM
-0x28000, 0x2ffff -> Cartridge
-0x30000, 0x31fff -> OS7 ROM (ColecoVision ROM)
-0x32000, 0x39fff -> EOS ROM
-0x3A000, 0x41fff -> Used to Write Protect ROMs
-*/
+ * Lineal virtual memory map:
+ *
+ * 0x00000, 0x07fff -> Lower Internal RAM
+ * 0x08000, 0x0ffff -> Upper Internal RAM
+ * 0x10000, 0x17fff -> Lower Expansion RAM
+ * 0x18000, 0x1ffff -> Upper Expansion RAM
+ * 0x20000, 0x27fff -> SmartWriter ROM
+ * 0x28000, 0x2ffff -> Cartridge
+ * 0x30000, 0x31fff -> OS7 ROM (ColecoVision ROM)
+ * 0x32000, 0x39fff -> EOS ROM
+ * 0x3A000, 0x41fff -> Used to Write Protect ROMs
+ */
 	UINT8 *BankBase;
 	BankBase = &memory_region(REGION_CPU1)[0x00000];
 
@@ -607,8 +599,7 @@ static MACHINE_DRIVER_START( adam )
 	MDRV_CPU_IO_MAP(adam_io, 0)
 
     /* Master M6801 AdamNet controller */
-	//MDRV_CPU_ADD(M6800, 4000000)       /* 4.0 Mhz */
-	//MDRV_CPU_PROGRAM_MAP(master6801_mem, 0)
+	/* MDRV_CPU_PROGRAM_MAP(master6801_mem, 0) */
 
 	MDRV_CPU_VBLANK_INT(adam_interrupt,1)
 	MDRV_FRAMES_PER_SECOND(60)
@@ -627,33 +618,27 @@ static MACHINE_DRIVER_START( adam )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 /*
-os7.rom CRC(3AA93EF3)
-eos.rom CRC(05A37A34)
-wp.rom  CRC(58D86A2A)
-*/
+ * os7.rom CRC(3AA93EF3)
+ * eos.rom CRC(05A37A34)
+ * wp.rom  CRC(58D86A2A)
+ */
 /*
-Total Memory Size: 64k Internal RAM, 64k Expansion RAM, 32k SmartWriter ROM, 8k OS7, 32k Cartridge, 32k Extra
-
-Lineal virtual memory map:
-
-0x00000, 0x07fff -> Lower Internal RAM
-0x08000, 0x0ffff -> Upper Internal RAM
-0x10000, 0x17fff -> Lower Expansion RAM
-0x18000, 0x1ffff -> Upper Expansion RAM
-0x20000, 0x27fff -> SmartWriter ROM
-0x28000, 0x2ffff -> Cartridge
-0x30000, 0x31fff -> OS7 ROM (ColecoVision ROM)
-0x32000, 0x39fff -> EOS ROM
-0x3A000, 0x41fff -> Used to Write Protect ROMs
-0x42000, 0x47fff -> Low unused EOS ROM
-*/
+ * Total Memory Size: 64k Internal RAM, 64k Expansion RAM, 32k SmartWriter ROM, 8k OS7, 32k Cartridge, 32k Extra
+ *
+ * Lineal virtual memory map:
+ *
+ * 0x00000, 0x07fff -> Lower Internal RAM
+ * 0x08000, 0x0ffff -> Upper Internal RAM
+ * 0x10000, 0x17fff -> Lower Expansion RAM
+ * 0x18000, 0x1ffff -> Upper Expansion RAM
+ * 0x20000, 0x27fff -> SmartWriter ROM
+ * 0x28000, 0x2ffff -> Cartridge
+ * 0x30000, 0x31fff -> OS7 ROM (ColecoVision ROM)
+ * 0x32000, 0x39fff -> EOS ROM
+ * 0x3A000, 0x41fff -> Used to Write Protect ROMs
+ * 0x42000, 0x47fff -> Low unused EOS ROM
+ */
 ROM_START (adam)
 	ROM_REGION( 0x42000, REGION_CPU1, 0)
 	ROM_LOAD ("wp.rom", 0x20000, 0x8000, CRC(58d86a2a) SHA1(d4aec4efe1431e56fe52d83baf9118542c525255))
@@ -662,8 +647,7 @@ ROM_START (adam)
 
 	ROM_CART_LOAD(0, "rom\0col\0bin\0", 0x28000, 0x8000, ROM_NOMIRROR | ROM_OPTIONAL)
 
-	//ROM_REGION( 0x10000, REGION_CPU2, 0)
-	//ROM_LOAD ("master68.rom", 0x0100, 0x0E4, CRC(619a47b8)) /* Replacement 6801 Master ROM */
+	/* ROM_REGION( 0x10000, REGION_CPU2, 0) */
 ROM_END
 
 static void adam_cartslot_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
@@ -671,7 +655,7 @@ static void adam_cartslot_getinfo(const device_class *devclass, UINT32 state, un
 	/* cartslot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_VERIFY:						info->imgverify = adam_cart_verify; break;
 
 		default:										cartslot_device_getinfo(devclass, state, info); break;
@@ -683,10 +667,10 @@ static void adam_floppy_getinfo(const device_class *devclass, UINT32 state, unio
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 4; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_FLOPPY_OPTIONS:				info->p = (void *) floppyoptions_adam; break;
 
 		default:										floppy_device_getinfo(devclass, state, info); break;
@@ -698,12 +682,6 @@ SYSTEM_CONFIG_START(adam)
 	CONFIG_DEVICE(adam_floppy_getinfo)
 SYSTEM_CONFIG_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
-/*    YEAR  NAME    PARENT	COMPAT	MACHINE INPUT   INIT	CONFIG	COMPANY FULLNAME */
+/* YEAR  NAME    PARENT	COMPAT	MACHINE INPUT   INIT	CONFIG	COMPANY FULLNAME */
 COMP( 1982, adam,   0,		coleco,	adam,   adam,   0,		adam,	"Adam", "ColecoAdam" , 0)
 

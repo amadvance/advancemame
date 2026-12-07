@@ -1,8 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert, David Carne
 
-// Samsung Semiconductor KS0164 Wavetable Synthesizer
-// KS0164 core
+/*
+ * Samsung Semiconductor KS0164 Wavetable Synthesizer
+ * KS0164 core
+ */
 
 #include "driver.h"
 #include "streams.h"

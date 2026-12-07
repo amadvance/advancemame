@@ -1,22 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Alex Pasadyn,Zsolt Vasvari
-/***************************************************************************
-
-    TMS34010: Portable Texas Instruments TMS34010 emulator
-
-    Copyright (C) Alex Pasadyn/Zsolt Vasvari 1998
-    Parts based on code by Aaron Giles
-
-***************************************************************************/
+/*
+ * TMS34010: Portable Texas Instruments TMS34010 emulator
+ *
+ * Copyright (C) Alex Pasadyn/Zsolt Vasvari 1998
+ * Parts based on code by Aaron Giles
+ */
 
 #include "debugger.h"
 #include "tms34010.h"
 #include "34010ops.h"
 
-
-/***************************************************************************
-    FIELD WRITE FUNCTIONS
-***************************************************************************/
 
 static void wfield_01(offs_t offset,UINT32 data)
 {
@@ -197,10 +191,6 @@ void (*tms34010_wfield_functions[32])(offs_t offset,UINT32 data) =
 };
 
 
-
-/***************************************************************************
-    FIELD READ FUNCTIONS (ZERO-EXTEND)
-***************************************************************************/
 
 static UINT32 rfield_z_01(offs_t offset)
 {
@@ -440,10 +430,6 @@ UINT32 (*tms34010_rfield_functions_z[32])(offs_t offset) =
 	rfield_z_30, rfield_z_31
 };
 
-
-/***************************************************************************
-    FIELD READ FUNCTIONS (SIGN-EXTEND)
-***************************************************************************/
 
 static UINT32 rfield_s_01(offs_t offset)
 {

@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Paul Leaman
-/***************************************************************************
-
-  Speed Rumbler
-
-  Driver provided by Paul Leaman
-
-  M6809 for game, Z80 and YM-2203 for sound.
-
-***************************************************************************/
+/*
+ * Speed Rumbler
+ *
+ * Driver provided by Paul Leaman
+ *
+ * M6809 for game, Z80 and YM-2203 for sound.
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -30,13 +28,13 @@ VIDEO_EOF( srumbler );
 static WRITE8_HANDLER( srumbler_bankswitch_w )
 {
 	/*
-      banking is controlled by two PROMs. 0000-4fff is mapped to the same
-      address (RAM and I/O) for all banks, so we don't handle it here.
-      e000-ffff is all mapped to the same ROMs, however we do handle it
-      here anyway.
-      Note that 5000-8fff can be either ROM or RAM, so we should handle
-      that as well to be 100% accurate.
-     */
+	 * banking is controlled by two PROMs. 0000-4fff is mapped to the same
+	 * address (RAM and I/O) for all banks, so we don't handle it here.
+	 * e000-ffff is all mapped to the same ROMs, however we do handle it
+	 * here anyway.
+	 * Note that 5000-8fff can be either ROM or RAM, so we should handle
+	 * that as well to be 100% accurate.
+	 */
 	int i;
 	unsigned char *ROM = memory_region(REGION_USER1);
 	unsigned char *prom1 = memory_region(REGION_PROMS) + (data & 0xf0);
@@ -92,14 +90,14 @@ static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 /*
-The "scroll test" routine on the test screen appears to overflow and write
-over the control registers (0x4000-0x4080) when it clears the screen.
-
-This doesn't affect anything since it happens to write the correct value
-to the page register.
-
-Ignore the warnings about writing to unmapped memory.
-*/
+ * The "scroll test" routine on the test screen appears to overflow and write
+ * over the control registers (0x4000-0x4080) when it clears the screen.
+ *
+ * This doesn't affect anything since it happens to write the correct value
+ * to the page register.
+ *
+ * Ignore the warnings about writing to unmapped memory.
+ */
 
 static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1dff) AM_WRITE(MWA8_RAM)
@@ -305,12 +303,6 @@ static MACHINE_DRIVER_START( srumbler )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( srumbler )
 	ROM_REGION( 0x40000, REGION_USER1, 0 ) /* Paged ROMs */

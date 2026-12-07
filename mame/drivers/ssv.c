@@ -1,160 +1,153 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-                    -= Seta, Sammy, Visco (SSV) System =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-
-CPU          :      NEC V60
-
-Sound Chip   :      Ensoniq ES5506 (OTTOR2)
-
-Custom Chips :      ST-0004     (Video DAC)
-                    ST-0005     (Parallel I/O)
-                    ST-0006     (Video controller)
-                    ST-0007     (System controller)
-
-Others       :      Battery + MB3790 + LH5168D-10L (NVRAM)
-                    DX-102              (I/O)
-                    M62X42B             (RTC)
-                    ST010
-                    TA8210              (Audio AMP)
-                    uPD71051/7001C      (UART)
-
------------------------------------------------------------------------------------
-Main Board  ROM Board   Year + Game                                 By
------------------------------------------------------------------------------------
-STA-0001    STS-0001    93  Super Real Mahjong PIV                  Seta
-STA-0001    STS-0001    93  Dramatic Adventure Quiz Keith & Lucy    Visco
-STA-0001    SAM-5127    93  Survival Arts                           Sammy
-STA-0001    SAM-5127    93  Dyna Gears                              Sammy
-STA-0001B   VISCO-001B  94  Drift Out '94                           Visco
-STA-0001B   GOLF ROM    94  Eagle Shot Golf                         Sammy
-STA-0001B   ?           94  Twin Eagle II - The Rescue Mission      Seta
-STA-0001B   VISCO       95  Mobil Suit Gundam Final Shooting (1)    Banpresto
-STA-0001B   P1-102A     95  Mahjong Hyper Reaction                  Sammy
-?           ?           95  Ultra X Weapons / Ultra Keibitai        Banpresto + Tsuburaya Prod.
-STA-0001B   VISCO-JJ1   96  Lovely Pop Mahjong JangJang Shimasho    Visco
-STA-0001B   VISCO-001B  96  Storm Blade                             Visco
-STA-0001B   P1-105A     96? Meosis Magic                            Sammy
-STA-0001B   ?           97  Joryuu Syougi Kyoushitsu (2)            Visco
-STA-0001B   VISCO-JJ1   97  Koi Koi Shimasho 2                      Visco
-STA-0001B   P1-112A     97  Mahjong Hyper Reaction 2                Sammy
-STA-0001B   ?           97  Monster Slider                          Visco / Datt
-STA-0001    ?           97  Super Real Mahjong P7                   Seta
-STA-0001B   ?           98  Gourmet Battle Quiz Ryorioh CooKing     Visco
-STA-0001B   P1-112C     98  Pachinko Sexy Reaction                  Sammy
-STA-0001B   B1-001A     99  Pachinko Sexy Reaction 2                Sammy
-STA-0001B   P1-112C     99  Change Air Blade                        Visco
-STA-0001B   VISCO-JJ1   00  Lovely Pop Mahjong JangJang Shimasho 2  Visco
-STA-0001B   SSV_SUB     00  Vasara                                  Visco
-STA-0001B   SSV_SUB     01  Vasara 2                                Visco
------------------------------------------------------------------------------------
-
-(1) Uses ST-0009 & ST-0020 & Light Gun
-(2) Uses NEC V810 CPU as sub cpu
-
-SSV Hardware Overview
-Sammy/Seta/Visco, 1993-2001
-
-SSV was a joint venture between "S"ammy, "S"eta and "V"isco to produce a high quality 32-bit
-RISC-based hardware platform.
-
-The SSV main board contains all of the CPUs, RAM, custom ICs and sound chips. The lower PCB plugs
-into 4x 64-pin connectors and contains the game software and any additional game-specific connectors
-for controllers etc. The SSV games can be swapped by simply exchanging the lower (game) PCB onto any
-SSV main board. There is an older main board STA-0001 which is not compatible with _some_ of the
-newer games. The actual PCB will plug in, but the games will not boot up, instead displaying some
-kind of debug screen full of numbers. This is known to occur on Vasara and Vasara 2 but may occur
-with other games also. AFAIK, the actual PCBs look identical!
-
-PCB Layouts
------------
-
-Main Board (common to all SSV-based games)
-
-STA-0001B SYSTEM SSV
-|---------------------------------------------------------|
-| 2066   VOL                                              |
-|TA8210                    |--------|      74ALS245 x6    |
-|      TL072 |--------|    |        |                     |
-|H           |ENSONIC |    | ST0007 |                 JP1 |
-|      TL072 |ES5506  |    |        |   |--------|JP2     |
-|            |OTTOR2  |    |--------|   |        |74ALS74 |
-|S           |--------|                 |  V60   |        |
-|      D6376                74ALS08     |        |74F32   |
-|   74LS07                              |--------|        |
-|          TC4050                                 JP3     |
-|J TD62064                                                |
-|A              74ALS245                                  |
-|M      LM358      74ALS245                               |
-|M        |------|     74ALS245                           |
-|A        |ST0004|                 681000  681000         |
-|         |      |                                        |
-||------| |------| 43256  43256 43256       43256  43256  |
-||ST0005|                         |--------|      JP4     |
-||      |      48MHz              |        |       MB3771 |
-||------|42.9545MHz   74AC245     | ST0006 | 74ALS273     |
-|                         74F245  |        |       74F04  |
-| DSW1(8)   DSW2(8)               |--------|              |
-|---------------------------------------------------------|
-(Note All IC's Shown)
-
-Notes:
-      H       - 3 pin connector for additional sound output
-      S       - 5 pin connector for additional sound output
-      D6376   - NEC D6376 2-channel 16-bit D/A converter (SOIC16)
-      V60     - NEC D70615GD-16 V60 CPU, clock 16.000MHz [48/3] (QFP120)
-      ES5506  - Ensonic ES5506 sound IC, clock 16.000MHz [48/3] (PLCC68)
-      LM358   - National Semiconductor LM358 Low Power Dual Operational Amplifier (DIP8)
-      2066    - New Japan Radio NJM2066 Dual Operational Amplifier (DIP16)
-      TL072   - Texas Instruments TL072 Low Noise JFET-Input Operational Amplifier (DIP8)
-      TA8210  - Toshiba TA8210 20W 2-channel Audio Power Amplifier
-      43256   - Sharp LH52B256-70LL 32K x8 SRAM (DIP28)
-                Note all sockets with 43256 can accept DIP32 128K x8 SRAM instead depending on
-                game requirements
-      681000  - Samsung KM681000ALP-7L 128K x8 SRAM (DIP32)
-      JP1     - 3 pin jumper, hardwired on PCB to 2-3
-      JP2     - 3 pin jumper, hardwired on PCB to 2-3
-      JP3     - 3 pin jumper, hardwired on PCB to 1-3
-      JP4     - 3 pin jumper, hardwired on PCB to 1-3
-
-      SETA custom IC's -
-                         ST-0004 Video DAC (QFP64)
-                         ST-0005 Parallel I/O (QFP100)
-                         ST-0006 Video controller (QFP208, covered with large heaksink)
-                         ST-0007 System controller (QFP160)
-
-To Do:
-
-- all games :   CRT controller (resolution+visible area+flip screen?)
-
-- dynagear  :   visible area may be incorrect
-
-- hypreac2  :   communication with other units
-                tilemap sprites use the yoffset specified in the sprites-list?
-                (see the 8 pixel gap between the backgrounds and the black rows)
-
-- srmp4     :   Backgrounds are offset by $60 pixels, so they're kludged to work
-
-- srmp7     :   Needs interrupts by the sound chip (not properly hooked up yet). Kludged to work.
-
-- ultrax    :   bad gfx offsets and wrong visible area
-- twineag2  :   bad gfx offsets on some scenes
-
-    code @ $e75cdc
-
-     W:
-            0x482000 - 0x482007 - values taken from obj table
-            0x482040 - 0x482043 - write latch ?
-
-     R:
-            0x482022 - 0x482023 - result = direction, probably : 00 = down, 40 = left, 80 = up, c0 = right
-            0x482042 - 0x482043 - protection status bits ?
-
-***************************************************************************/
+/*
+ *                     -= Seta, Sammy, Visco (SSV) System =-
+ *
+ *                     driver by   Luca Elia (l.elia@tin.it)
+ *
+ * CPU          :      NEC V60
+ *
+ * Sound Chip   :      Ensoniq ES5506 (OTTOR2)
+ *
+ * Custom Chips :      ST-0004     (Video DAC)
+ *                     ST-0005     (Parallel I/O)
+ *                     ST-0006     (Video controller)
+ *                     ST-0007     (System controller)
+ *
+ * Others       :      Battery + MB3790 + LH5168D-10L (NVRAM)
+ *                     DX-102              (I/O)
+ *                     M62X42B             (RTC)
+ *                     ST010
+ *                     TA8210              (Audio AMP)
+ *                     uPD71051/7001C      (UART)
+ *
+ * Main Board  ROM Board   Year + Game                                 By
+ * STA-0001    STS-0001    93  Super Real Mahjong PIV                  Seta
+ * STA-0001    STS-0001    93  Dramatic Adventure Quiz Keith & Lucy    Visco
+ * STA-0001    SAM-5127    93  Survival Arts                           Sammy
+ * STA-0001    SAM-5127    93  Dyna Gears                              Sammy
+ * STA-0001B   VISCO-001B  94  Drift Out '94                           Visco
+ * STA-0001B   GOLF ROM    94  Eagle Shot Golf                         Sammy
+ * STA-0001B   ?           94  Twin Eagle II - The Rescue Mission      Seta
+ * STA-0001B   VISCO       95  Mobil Suit Gundam Final Shooting (1)    Banpresto
+ * STA-0001B   P1-102A     95  Mahjong Hyper Reaction                  Sammy
+ * ?           ?           95  Ultra X Weapons / Ultra Keibitai        Banpresto + Tsuburaya Prod.
+ * STA-0001B   VISCO-JJ1   96  Lovely Pop Mahjong JangJang Shimasho    Visco
+ * STA-0001B   VISCO-001B  96  Storm Blade                             Visco
+ * STA-0001B   P1-105A     96? Meosis Magic                            Sammy
+ * STA-0001B   ?           97  Joryuu Syougi Kyoushitsu (2)            Visco
+ * STA-0001B   VISCO-JJ1   97  Koi Koi Shimasho 2                      Visco
+ * STA-0001B   P1-112A     97  Mahjong Hyper Reaction 2                Sammy
+ * STA-0001B   ?           97  Monster Slider                          Visco / Datt
+ * STA-0001    ?           97  Super Real Mahjong P7                   Seta
+ * STA-0001B   ?           98  Gourmet Battle Quiz Ryorioh CooKing     Visco
+ * STA-0001B   P1-112C     98  Pachinko Sexy Reaction                  Sammy
+ * STA-0001B   B1-001A     99  Pachinko Sexy Reaction 2                Sammy
+ * STA-0001B   P1-112C     99  Change Air Blade                        Visco
+ * STA-0001B   VISCO-JJ1   00  Lovely Pop Mahjong JangJang Shimasho 2  Visco
+ * STA-0001B   SSV_SUB     00  Vasara                                  Visco
+ * STA-0001B   SSV_SUB     01  Vasara 2                                Visco
+ *
+ * (1) Uses ST-0009 & ST-0020 & Light Gun
+ * (2) Uses NEC V810 CPU as sub cpu
+ *
+ * SSV Hardware Overview
+ * Sammy/Seta/Visco, 1993-2001
+ *
+ * SSV was a joint venture between "S"ammy, "S"eta and "V"isco to produce a high quality 32-bit
+ * RISC-based hardware platform.
+ *
+ * The SSV main board contains all of the CPUs, RAM, custom ICs and sound chips. The lower PCB plugs
+ * into 4x 64-pin connectors and contains the game software and any additional game-specific connectors
+ * for controllers etc. The SSV games can be swapped by simply exchanging the lower (game) PCB onto any
+ * SSV main board. There is an older main board STA-0001 which is not compatible with _some_ of the
+ * newer games. The actual PCB will plug in, but the games will not boot up, instead displaying some
+ * kind of debug screen full of numbers. This is known to occur on Vasara and Vasara 2 but may occur
+ * with other games also. AFAIK, the actual PCBs look identical!
+ *
+ * PCB Layouts
+ *
+ * Main Board (common to all SSV-based games)
+ *
+ * STA-0001B SYSTEM SSV
+ * |---------------------------------------------------------|
+ * | 2066   VOL                                              |
+ * |TA8210                    |--------|      74ALS245 x6    |
+ * |      TL072 |--------|    |        |                     |
+ * |H           |ENSONIC |    | ST0007 |                 JP1 |
+ * |      TL072 |ES5506  |    |        |   |--------|JP2     |
+ * |            |OTTOR2  |    |--------|   |        |74ALS74 |
+ * |S           |--------|                 |  V60   |        |
+ * |      D6376                74ALS08     |        |74F32   |
+ * |   74LS07                              |--------|        |
+ * |          TC4050                                 JP3     |
+ * |J TD62064                                                |
+ * |A              74ALS245                                  |
+ * |M      LM358      74ALS245                               |
+ * |M        |------|     74ALS245                           |
+ * |A        |ST0004|                 681000  681000         |
+ * |         |      |                                        |
+ * ||------| |------| 43256  43256 43256       43256  43256  |
+ * ||ST0005|                         |--------|      JP4     |
+ * ||      |      48MHz              |        |       MB3771 |
+ * ||------|42.9545MHz   74AC245     | ST0006 | 74ALS273     |
+ * |                         74F245  |        |       74F04  |
+ * | DSW1(8)   DSW2(8)               |--------|              |
+ * |---------------------------------------------------------|
+ * (Note All IC's Shown)
+ *
+ * Notes:
+ *       H       - 3 pin connector for additional sound output
+ *       S       - 5 pin connector for additional sound output
+ *       D6376   - NEC D6376 2-channel 16-bit D/A converter (SOIC16)
+ *       V60     - NEC D70615GD-16 V60 CPU, clock 16.000MHz [48/3] (QFP120)
+ *       ES5506  - Ensonic ES5506 sound IC, clock 16.000MHz [48/3] (PLCC68)
+ *       LM358   - National Semiconductor LM358 Low Power Dual Operational Amplifier (DIP8)
+ *       2066    - New Japan Radio NJM2066 Dual Operational Amplifier (DIP16)
+ *       TL072   - Texas Instruments TL072 Low Noise JFET-Input Operational Amplifier (DIP8)
+ *       TA8210  - Toshiba TA8210 20W 2-channel Audio Power Amplifier
+ *       43256   - Sharp LH52B256-70LL 32K x8 SRAM (DIP28)
+ *                 Note all sockets with 43256 can accept DIP32 128K x8 SRAM instead depending on
+ *                 game requirements
+ *       681000  - Samsung KM681000ALP-7L 128K x8 SRAM (DIP32)
+ *       JP1     - 3 pin jumper, hardwired on PCB to 2-3
+ *       JP2     - 3 pin jumper, hardwired on PCB to 2-3
+ *       JP3     - 3 pin jumper, hardwired on PCB to 1-3
+ *       JP4     - 3 pin jumper, hardwired on PCB to 1-3
+ *
+ *       SETA custom IC's -
+ *                          ST-0004 Video DAC (QFP64)
+ *                          ST-0005 Parallel I/O (QFP100)
+ *                          ST-0006 Video controller (QFP208, covered with large heaksink)
+ *                          ST-0007 System controller (QFP160)
+ *
+ * To Do:
+ *
+ * - all games :   CRT controller (resolution+visible area+flip screen?)
+ *
+ * - dynagear  :   visible area may be incorrect
+ *
+ * - hypreac2  :   communication with other units
+ *                 tilemap sprites use the yoffset specified in the sprites-list?
+ *                 (see the 8 pixel gap between the backgrounds and the black rows)
+ *
+ * - srmp4     :   Backgrounds are offset by $60 pixels, so they're kludged to work
+ *
+ * - srmp7     :   Needs interrupts by the sound chip (not properly hooked up yet). Kludged to work.
+ *
+ * - ultrax    :   bad gfx offsets and wrong visible area
+ * - twineag2  :   bad gfx offsets on some scenes
+ *
+ *     code @ $e75cdc
+ *
+ *      W:
+ *             0x482000 - 0x482007 - values taken from obj table
+ *             0x482040 - 0x482043 - write latch ?
+ *
+ *      R:
+ *             0x482022 - 0x482023 - result = direction, probably : 00 = down, 40 = left, 80 = up, c0 = right
+ *             0x482042 - 0x482043 - protection status bits ?
+ */
 
 #include "driver.h"
 #include "machine/eeprom.h"
@@ -163,20 +156,14 @@ To Do:
 
 #include <math.h>
 
-/***************************************************************************
-
-
-                                Interrupts
-
-
-***************************************************************************/
-
 static UINT8 requested_int;
 static UINT16 *ssv_irq_vectors;
 static UINT16 irq_enable;
 static UINT16 *ssv_mainram;
 
-/* Update the IRQ state based on all possible causes */
+/**
+ * Update the IRQ state based on all possible causes
+ */
 static void update_irq_state(void)
 {
 	cpunum_set_input_line(0, 0, (requested_int & irq_enable)? ASSERT_LINE : CLEAR_LINE);
@@ -204,24 +191,24 @@ WRITE16_HANDLER( ssv_irq_ack_w )
 	update_irq_state();
 }
 
-/*
-    IRQ Enable Register:
-
-    drifto94:   c at the start
-    hypreact:   ff at the start
-    hypreac2:   ff at the start
-    janjans1:   0,6c,60
-    keithlcy:   c at the start
-    meosism:    ff at the start
-    mslider:    c at the start
-    ryorioh:    0,c at the start
-    srmp4:      8 at the start
-    srmp7:      8 at the start, 28, 40 (seems related to 21000e writes)
-    survarts:   0,8 at the start
-    sxyreact:   ff at the start
-    ultrax:     40,00 at the start then 42,4a
-    twineag2:   40,00 at the start then 42,4a
-*/
+/**
+ * IRQ Enable Register:
+ *
+ * drifto94:   c at the start
+ * hypreact:   ff at the start
+ * hypreac2:   ff at the start
+ * janjans1:   0,6c,60
+ * keithlcy:   c at the start
+ * meosism:    ff at the start
+ * mslider:    c at the start
+ * ryorioh:    0,c at the start
+ * srmp4:      8 at the start
+ * srmp7:      8 at the start, 28, 40 (seems related to 21000e writes)
+ * survarts:   0,8 at the start
+ * sxyreact:   ff at the start
+ * ultrax:     40,00 at the start then 42,4a
+ * twineag2:   40,00 at the start then 42,4a
+ */
 WRITE16_HANDLER( ssv_irq_enable_w )
 {
 	COMBINE_DATA(&irq_enable);
@@ -243,13 +230,13 @@ INTERRUPT_GEN( ssv_interrupt )
 	{
 		if(interrupt_ultrax)
 		{
-			requested_int |= 1 << 1;	// needed by ultrax to coin up, breaks cairblad
+			requested_int |= 1 << 1;	/* needed by ultrax to coin up, breaks cairblad */
 			update_irq_state();
 		}
 	}
 	else
 	{
-		requested_int |= 1 << 3;	// vblank
+		requested_int |= 1 << 3;	/* vblank */
 		update_irq_state();
 	}
 }
@@ -258,39 +245,31 @@ INTERRUPT_GEN( gdfs_interrupt )
 {
 	if (cpu_getiloops())
 	{
-		requested_int |= 1 << 6;	// reads lightgun (4 times for 4 axis)
+		requested_int |= 1 << 6;	/* reads lightgun (4 times for 4 axis) */
 		update_irq_state();
 	}
 	else
 	{
-		requested_int |= 1 << 3;	// vblank
+		requested_int |= 1 << 3;	/* vblank */
 		update_irq_state();
 	}
 }
 
-/***************************************************************************
-
-
-                            Coins Lockout / Counter
-
-
-***************************************************************************/
-
-/*
-    drifto94:   c3
-    janjans1:   c3
-    keithlcy:   c3
-    mslider:    c3, 83 in test mode
-    ryorioh:    c3
-
-    hypreac2:   80
-    hypreact:   80
-    meosism:    83
-    srmp4:      83, c0 in test mode (where only tilemap sprites are used)
-    srmp7:      80
-    survarts:   83
-    sxyreact:   80
-*/
+/**
+ * drifto94:   c3
+ * janjans1:   c3
+ * keithlcy:   c3
+ * mslider:    c3, 83 in test mode
+ * ryorioh:    c3
+ *
+ * hypreac2:   80
+ * hypreact:   80
+ * meosism:    83
+ * srmp4:      83, c0 in test mode (where only tilemap sprites are used)
+ * srmp7:      80
+ * survarts:   83
+ * sxyreact:   80
+ */
 static WRITE16_HANDLER( ssv_lockout_w )
 {
 	if (ACCESSING_LSB)
@@ -299,12 +278,14 @@ static WRITE16_HANDLER( ssv_lockout_w )
 		coin_lockout_w(0,~data & 0x02);
 		coin_counter_w(1, data & 0x04);
 		coin_counter_w(0, data & 0x08);
-//                        data & 0x40?
+/* data & 0x40? */
 		ssv_enable_video( data & 0x80);
 	}
 }
 
-/* Same as above but with inverted lockout lines */
+/**
+ * Same as above but with inverted lockout lines
+ */
 static WRITE16_HANDLER( ssv_lockout_inv_w )
 {
 	if (ACCESSING_LSB)
@@ -313,7 +294,7 @@ static WRITE16_HANDLER( ssv_lockout_inv_w )
 		coin_lockout_w(0, data & 0x02);
 		coin_counter_w(1, data & 0x04);
 		coin_counter_w(0, data & 0x08);
-//                        data & 0x40?
+/* data & 0x40? */
 		ssv_enable_video( data & 0x80);
 	}
 }
@@ -327,14 +308,6 @@ MACHINE_RESET( ssv )
 		timer_set(cpu_getscanlinetime(120), 0, pastelis_raster_interrupt);
 }
 
-
-/***************************************************************************
-
-
-                            Non-Volatile RAM
-
-
-***************************************************************************/
 
 static UINT16 *ssv_nvram;
 static size_t    ssv_nvram_size;
@@ -364,14 +337,6 @@ NVRAM_HANDLER( gdfs )
 	}
 }
 
-/***************************************************************************
-
-
-                                DSP
-
-
-***************************************************************************/
-
 
 static UINT16 *dsp_ram;
 
@@ -394,14 +359,6 @@ static WRITE16_HANDLER( dsp_w )
 
 
 
-/***************************************************************************
-
-
-                                Memory Maps
-
-
-***************************************************************************/
-
 static READ16_HANDLER( fake_r )   {   return ssv_scroll[offset];  }
 
 #define SSV_READMEM( _ROM  )										\
@@ -420,7 +377,7 @@ static READ16_HANDLER( fake_r )   {   return ssv_scroll[offset];  }
 	AM_RANGE(0x300000, 0x30007f) AM_READ(ES5506_data_0_word_r	)	/*  Sound   */	\
 	AM_RANGE(0x482000, 0x482fff) AM_READWRITE(MRA16_RAM, dsp_w) AM_BASE(&dsp_ram)   \
 	AM_RANGE(_ROM, 0xffffff) AM_READ(MRA16_BANK1			)	/*  ROM     */	    \
-//AM_RANGE(0x990000, 0x99007f) AM_READ(fake_r)
+/* AM_RANGE(0x990000, 0x99007f) AM_READ(fake_r) */
 
 #define SSV_WRITEMEM														                                \
 	AM_RANGE(0x000000, 0x00ffff) AM_WRITE(MWA16_RAM) AM_BASE(&ssv_mainram)                    /* RAM */     \
@@ -434,14 +391,10 @@ static READ16_HANDLER( fake_r )   {   return ssv_scroll[offset];  }
 	AM_RANGE(0x240000, 0x240071) AM_WRITE(ssv_irq_ack_w )                                 /* IRQ Ack */     \
 	AM_RANGE(0x260000, 0x260001) AM_WRITE(ssv_irq_enable_w)                               /* IRQ Enable */  \
 	AM_RANGE(0x300000, 0x30007f) AM_WRITE(ES5506_data_0_word_w)                           /* Sound */       \
-//AM_RANGE(0x990000, 0x99007f) AM_WRITE(ssv_scroll_w)
+/* AM_RANGE(0x990000, 0x99007f) AM_WRITE(ssv_scroll_w) */
 
 
 static UINT16 *ssv_input_sel;
-
-/***************************************************************************
-                                Drift Out '94
-***************************************************************************/
 
 static READ16_HANDLER( drifto94_rand_r )
 {
@@ -449,26 +402,22 @@ static READ16_HANDLER( drifto94_rand_r )
 }
 
 static ADDRESS_MAP_START( drifto94_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x480000, 0x480001) AM_READ(MRA16_NOP				)	// ?
-	AM_RANGE(0x510000, 0x510001) AM_READ(drifto94_rand_r		)	// ??
-	AM_RANGE(0x520000, 0x520001) AM_READ(drifto94_rand_r		)	// ??
-	AM_RANGE(0x580000, 0x5807ff) AM_READ(MRA16_RAM				)	// NVRAM
+	AM_RANGE(0x480000, 0x480001) AM_READ(MRA16_NOP				)	/* ? */
+	AM_RANGE(0x510000, 0x510001) AM_READ(drifto94_rand_r		)	/* ?? */
+	AM_RANGE(0x520000, 0x520001) AM_READ(drifto94_rand_r		)	/* ?? */
+	AM_RANGE(0x580000, 0x5807ff) AM_READ(MRA16_RAM				)	/* NVRAM */
 	SSV_READMEM( 0xc00000 )
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( drifto94_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-//  AM_RANGE(0x210002, 0x210003) AM_WRITE(MWA16_NOP             )   // ? 1 at the start
-	AM_RANGE(0x400000, 0x47ffff) AM_WRITE(MWA16_RAM				)	// ?
-	AM_RANGE(0x480000, 0x480001) AM_WRITE(MWA16_NOP				)	// ?
-	AM_RANGE(0x483000, 0x485fff) AM_WRITE(MWA16_NOP				)	// ?
-	AM_RANGE(0x500000, 0x500001) AM_WRITE(MWA16_NOP				)	// ??
-	AM_RANGE(0x580000, 0x5807ff) AM_WRITE(MWA16_RAM) AM_BASE(&ssv_nvram) AM_SIZE(&ssv_nvram_size	)	// NVRAM
+/* AM_RANGE(0x210002, 0x210003) AM_WRITE(MWA16_NOP             )   // ? 1 at the start */
+	AM_RANGE(0x400000, 0x47ffff) AM_WRITE(MWA16_RAM				)	/* ? */
+	AM_RANGE(0x480000, 0x480001) AM_WRITE(MWA16_NOP				)	/* ? */
+	AM_RANGE(0x483000, 0x485fff) AM_WRITE(MWA16_NOP				)	/* ? */
+	AM_RANGE(0x500000, 0x500001) AM_WRITE(MWA16_NOP				)	/* ?? */
+	AM_RANGE(0x580000, 0x5807ff) AM_WRITE(MWA16_RAM) AM_BASE(&ssv_nvram) AM_SIZE(&ssv_nvram_size	)	/* NVRAM */
 	SSV_WRITEMEM
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-                     Mobil Suit Gundam Final Shooting
-***************************************************************************/
 
 static int gdfs_gfxram_bank, gdfs_lightgun_select;
 static UINT16 *gdfs_blitram;
@@ -487,19 +436,21 @@ WRITE16_HANDLER( gdfs_eeprom_w )
 
 	if ( ACCESSING_MSB )
 	{
-//      data & 0x8000 ? (near palette writes)
-//      data & 0x0001 ?
+/*
+ * data & 0x8000 ? (near palette writes)
+ * data & 0x0001 ?
+ */
 
-		// latch the bit
+		/* latch the bit */
 		EEPROM_write_bit(data & 0x4000);
 
-		// reset line asserted: reset.
+		/* reset line asserted: reset. */
 		EEPROM_set_cs_line((data & 0x1000) ? CLEAR_LINE : ASSERT_LINE );
 
-		// clock line asserted: write latch or select next bit to read
+		/* clock line asserted: write latch or select next bit to read */
 		EEPROM_set_clock_line((data & 0x2000) ? ASSERT_LINE : CLEAR_LINE );
 
-		if (!(data_old & 0x0800) && (data & 0x0800))	// rising clock
+		if (!(data_old & 0x0800) && (data & 0x0800))	/* rising clock */
 			gdfs_lightgun_select = (data & 0x0300) >> 8;
 	}
 
@@ -526,7 +477,7 @@ static READ16_HANDLER( gdfs_blitram_r )
 	switch (offset)
 	{
 		case 0x00/2:
-			// blitter status? (bit C, bit A)
+			/* blitter status? (bit C, bit A) */
 			return 0;
 	}
 
@@ -613,18 +564,13 @@ static ADDRESS_MAP_START( gdfs_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                                Hyper Reaction
-***************************************************************************/
-
-/*
-    The game prints "backup ram ok" and there is code to test some ram
-    at 0x580000-0x5bffff. The test is skipped and this ram isn't used
-    though. I guess it's either a left-over or there are different
-    version with some battery backed RAM (which would indeed be on the
-    rom-board, AFAIK)
-*/
-
+/**
+ * The game prints "backup ram ok" and there is code to test some ram
+ * at 0x580000-0x5bffff. The test is skipped and this ram isn't used
+ * though. I guess it's either a left-over or there are different
+ * version with some battery backed RAM (which would indeed be on the
+ * rom-board, AFAIK)
+ */
 static READ16_HANDLER( hypreact_input_r )
 {
 	UINT16 input_sel = *ssv_input_sel;
@@ -637,101 +583,84 @@ static READ16_HANDLER( hypreact_input_r )
 }
 
 static ADDRESS_MAP_START( hypreact_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x210000, 0x210001) AM_READ(watchdog_reset16_r		)	// Watchdog
-//  AM_RANGE(0x280000, 0x280001) AM_READ(MRA16_NOP                  )   // ? read at the start, value not used
-	AM_RANGE(0xc00000, 0xc00001) AM_READ(hypreact_input_r			)	// Inputs
-	AM_RANGE(0xc00006, 0xc00007) AM_READ(MRA16_RAM					)	//
-	AM_RANGE(0xc00008, 0xc00009) AM_READ(MRA16_NOP					)	//
+	AM_RANGE(0x210000, 0x210001) AM_READ(watchdog_reset16_r		)	/* Watchdog */
+/* AM_RANGE(0x280000, 0x280001) AM_READ(MRA16_NOP                  )   // ? read at the start, value not used */
+	AM_RANGE(0xc00000, 0xc00001) AM_READ(hypreact_input_r			)	/* Inputs */
+	AM_RANGE(0xc00006, 0xc00007) AM_READ(MRA16_RAM					)
+	AM_RANGE(0xc00008, 0xc00009) AM_READ(MRA16_NOP					)
 	SSV_READMEM( 0xf00000 )
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( hypreact_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-//  AM_RANGE(0x210002, 0x210003) AM_WRITE(MWA16_NOP                 )   // ? 5 at the start
-	AM_RANGE(0x21000e, 0x21000f) AM_WRITE(ssv_lockout_inv_w			)	// Inverted lockout lines
-	AM_RANGE(0xc00006, 0xc00007) AM_WRITE(MWA16_RAM) AM_BASE(&ssv_input_sel	)	// Inputs
-	AM_RANGE(0xc00008, 0xc00009) AM_WRITE(MWA16_NOP					)	//
+/* AM_RANGE(0x210002, 0x210003) AM_WRITE(MWA16_NOP                 )   // ? 5 at the start */
+	AM_RANGE(0x21000e, 0x21000f) AM_WRITE(ssv_lockout_inv_w			)	/* Inverted lockout lines */
+	AM_RANGE(0xc00006, 0xc00007) AM_WRITE(MWA16_RAM) AM_BASE(&ssv_input_sel	)	/* Inputs */
+	AM_RANGE(0xc00008, 0xc00009) AM_WRITE(MWA16_NOP					)
 	SSV_WRITEMEM
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                                Hyper Reaction 2
-***************************************************************************/
-
 static ADDRESS_MAP_START( hypreac2_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x210000, 0x210001) AM_READ(watchdog_reset16_r		)	// Watchdog
-//  AM_RANGE(0x280000, 0x280001) AM_READ(MRA16_NOP                  )   // ? read at the start, value not used
-	AM_RANGE(0x500000, 0x500001) AM_READ(hypreact_input_r			)	// Inputs
-	AM_RANGE(0x500002, 0x500003) AM_READ(hypreact_input_r			)	// (again?)
-//    0x540000, 0x540003  communication with another unit
+	AM_RANGE(0x210000, 0x210001) AM_READ(watchdog_reset16_r		)	/* Watchdog */
+/* AM_RANGE(0x280000, 0x280001) AM_READ(MRA16_NOP                  )   // ? read at the start, value not used */
+	AM_RANGE(0x500000, 0x500001) AM_READ(hypreact_input_r			)	/* Inputs */
+	AM_RANGE(0x500002, 0x500003) AM_READ(hypreact_input_r			)	/* (again?) */
+/* 0x540000, 0x540003  communication with another unit */
 	SSV_READMEM( 0xe00000 )
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( hypreac2_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-//  AM_RANGE(0x210002, 0x210003) AM_WRITE(MWA16_NOP                 )   // ? 5 at the start
-	AM_RANGE(0x21000e, 0x21000f) AM_WRITE(ssv_lockout_inv_w			)	// Inverted lockout lines
-	AM_RANGE(0x520000, 0x520001) AM_WRITE(MWA16_RAM) AM_BASE(&ssv_input_sel	)	// Inputs
-//    0x540000, 0x540003  communication with other units
+/* AM_RANGE(0x210002, 0x210003) AM_WRITE(MWA16_NOP                 )   // ? 5 at the start */
+	AM_RANGE(0x21000e, 0x21000f) AM_WRITE(ssv_lockout_inv_w			)	/* Inverted lockout lines */
+	AM_RANGE(0x520000, 0x520001) AM_WRITE(MWA16_RAM) AM_BASE(&ssv_input_sel	)	/* Inputs */
+/* 0x540000, 0x540003  communication with other units */
 	SSV_WRITEMEM
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-                                Jan Jan Simasyo
-***************************************************************************/
 
 static READ16_HANDLER( srmp4_input_r );
 
 static ADDRESS_MAP_START( janjans1_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x210006, 0x210007) AM_READ(MRA16_NOP					)
-	AM_RANGE(0x800002, 0x800003) AM_READ(srmp4_input_r				)	// Inputs
+	AM_RANGE(0x800002, 0x800003) AM_READ(srmp4_input_r				)	/* Inputs */
 	SSV_READMEM( 0xc00000 )
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( janjans1_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x210000, 0x210001) AM_WRITE(MWA16_NOP					)	// koikois2 but not janjans1
-//  AM_RANGE(0x210002, 0x210003) AM_WRITE(MWA16_NOP                 )   // ? 1 at the start
-	AM_RANGE(0x800000, 0x800001) AM_WRITE(MWA16_RAM) AM_BASE(&ssv_input_sel	)	// Inputs
+	AM_RANGE(0x210000, 0x210001) AM_WRITE(MWA16_NOP					)	/* koikois2 but not janjans1 */
+/* AM_RANGE(0x210002, 0x210003) AM_WRITE(MWA16_NOP                 )   // ? 1 at the start */
+	AM_RANGE(0x800000, 0x800001) AM_WRITE(MWA16_RAM) AM_BASE(&ssv_input_sel	)	/* Inputs */
 	SSV_WRITEMEM
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                                Keith & Lucy
-***************************************************************************/
-
 static ADDRESS_MAP_START( keithlcy_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x21000e, 0x21000f) AM_READ(MRA16_NOP			)	//
+	AM_RANGE(0x21000e, 0x21000f) AM_READ(MRA16_NOP			)
 	SSV_READMEM( 0xe00000 )
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( keithlcy_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-//  AM_RANGE(0x210002, 0x210003) AM_WRITE(MWA16_NOP         )   // ? 1 at the start
-	AM_RANGE(0x210010, 0x210011) AM_WRITE(MWA16_NOP			)	//
-	AM_RANGE(0x400000, 0x47ffff) AM_WRITE(MWA16_RAM			)	// ?
+/* AM_RANGE(0x210002, 0x210003) AM_WRITE(MWA16_NOP         )   // ? 1 at the start */
+	AM_RANGE(0x210010, 0x210011) AM_WRITE(MWA16_NOP			)
+	AM_RANGE(0x400000, 0x47ffff) AM_WRITE(MWA16_RAM			)	/* ? */
 	SSV_WRITEMEM
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                                Meosis Magic
-***************************************************************************/
-
 static ADDRESS_MAP_START( meosism_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x210000, 0x210001) AM_READ(watchdog_reset16_r	)	// Watchdog
-//  AM_RANGE(0x280000, 0x280001) AM_READ(MRA16_NOP              )   // ? read once, value not used
-	AM_RANGE(0x580000, 0x58ffff) AM_READ(MRA16_RAM				)	// NVRAM
+	AM_RANGE(0x210000, 0x210001) AM_READ(watchdog_reset16_r	)	/* Watchdog */
+/* AM_RANGE(0x280000, 0x280001) AM_READ(MRA16_NOP              )   // ? read once, value not used */
+	AM_RANGE(0x580000, 0x58ffff) AM_READ(MRA16_RAM				)	/* NVRAM */
 	SSV_READMEM( 0xf00000 )
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( meosism_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-//  AM_RANGE(0x210002, 0x210003) AM_WRITE(MWA16_NOP             )   // ? 5 at the start
-//  AM_RANGE(0x500004, 0x500005) AM_WRITE(MWA16_NOP             )   // ? 0,58,18
-	AM_RANGE(0x580000, 0x58ffff) AM_WRITE(MWA16_RAM) AM_BASE(&ssv_nvram) AM_SIZE(&ssv_nvram_size	)	// NVRAM
+/*
+ * AM_RANGE(0x210002, 0x210003) AM_WRITE(MWA16_NOP             )   // ? 5 at the start
+ * AM_RANGE(0x500004, 0x500005) AM_WRITE(MWA16_NOP             )   // ? 0,58,18
+ */
+	AM_RANGE(0x580000, 0x58ffff) AM_WRITE(MWA16_RAM) AM_BASE(&ssv_nvram) AM_SIZE(&ssv_nvram_size	)	/* NVRAM */
 	SSV_WRITEMEM
 ADDRESS_MAP_END
 
-/***************************************************************************
-                                Monster Slider
-***************************************************************************/
-
-/* Monster Slider needs the RAM mirrored for the gameplay logic to work correctly */
-
+/**
+ * Monster Slider needs the RAM mirrored for the gameplay logic to work correctly
+ */
 static READ16_HANDLER( ssv_mainram_r )
 {
 	return ssv_mainram[offset];
@@ -743,35 +672,27 @@ static WRITE16_HANDLER( ssv_mainram_w )
 }
 
 static ADDRESS_MAP_START( mslider_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x010000, 0x01ffff) AM_READ(ssv_mainram_r ) // RAM Mirror
+	AM_RANGE(0x010000, 0x01ffff) AM_READ(ssv_mainram_r ) /* RAM Mirror */
 	SSV_READMEM( 0xf00000 )
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( mslider_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x010000, 0x01ffff) AM_WRITE(ssv_mainram_w) // RAM Mirror
-//  AM_RANGE(0x210002, 0x210003) AM_WRITE(MWA16_NOP         )   // ? 1 at the start
-	AM_RANGE(0x400000, 0x47ffff) AM_WRITE(MWA16_RAM			)	// ?
-//  AM_RANGE(0x500000, 0x500001) AM_WRITE(MWA16_NOP         )   // ? ff at the start
+	AM_RANGE(0x010000, 0x01ffff) AM_WRITE(ssv_mainram_w) /* RAM Mirror */
+/* AM_RANGE(0x210002, 0x210003) AM_WRITE(MWA16_NOP         )   // ? 1 at the start */
+	AM_RANGE(0x400000, 0x47ffff) AM_WRITE(MWA16_RAM			)	/* ? */
+/* AM_RANGE(0x500000, 0x500001) AM_WRITE(MWA16_NOP         )   // ? ff at the start */
 	SSV_WRITEMEM
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-                    Gourmet Battle Quiz Ryohrioh CooKing
-***************************************************************************/
 
 static ADDRESS_MAP_START( ryorioh_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	SSV_READMEM( 0xc00000 )
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( ryorioh_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x210000, 0x210001) AM_WRITE(watchdog_reset16_w	)	// Watchdog
-//  AM_RANGE(0x210002, 0x210003) AM_WRITE(MWA16_NOP             )   // ? 1 at the start
+	AM_RANGE(0x210000, 0x210001) AM_WRITE(watchdog_reset16_w	)	/* Watchdog */
+/* AM_RANGE(0x210002, 0x210003) AM_WRITE(MWA16_NOP             )   // ? 1 at the start */
 	SSV_WRITEMEM
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-                            Super Real Mahjong PIV
-***************************************************************************/
 
 static READ16_HANDLER( srmp4_input_r )
 {
@@ -785,26 +706,22 @@ static READ16_HANDLER( srmp4_input_r )
 }
 
 static ADDRESS_MAP_START( srmp4_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x210000, 0x210001) AM_READ(watchdog_reset16_r		)	// Watchdog
-	AM_RANGE(0xc0000a, 0xc0000b) AM_READ(srmp4_input_r				)	// Inputs
+	AM_RANGE(0x210000, 0x210001) AM_READ(watchdog_reset16_r		)	/* Watchdog */
+	AM_RANGE(0xc0000a, 0xc0000b) AM_READ(srmp4_input_r				)	/* Inputs */
 	SSV_READMEM( 0xf00000 )
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( srmp4_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-//  AM_RANGE(0x210002, 0x210003) AM_WRITE(MWA16_NOP                 )   // ? 1,5 at the start
-	AM_RANGE(0xc0000e, 0xc0000f) AM_WRITE(MWA16_RAM) AM_BASE(&ssv_input_sel	)	// Inputs
-	AM_RANGE(0xc00010, 0xc00011) AM_WRITE(MWA16_NOP					)	//
+/* AM_RANGE(0x210002, 0x210003) AM_WRITE(MWA16_NOP                 )   // ? 1,5 at the start */
+	AM_RANGE(0xc0000e, 0xc0000f) AM_WRITE(MWA16_RAM) AM_BASE(&ssv_input_sel	)	/* Inputs */
+	AM_RANGE(0xc00010, 0xc00011) AM_WRITE(MWA16_NOP					)
 	SSV_WRITEMEM
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                            Super Real Mahjong P7
-***************************************************************************/
-
-/*
-    Interrupts aren't supported by the chip emulator yet
-    (lev 5 in this case, I guess)
-*/
+/**
+ * Interrupts aren't supported by the chip emulator yet
+ * (lev 5 in this case, I guess)
+ */
 static READ16_HANDLER( srmp7_irqv_r )
 {
 	return 0x0080;
@@ -814,7 +731,7 @@ static WRITE16_HANDLER( srmp7_sound_bank_w )
 {
 	if (ACCESSING_LSB)
 	{
-		int bank = 0x400000/2 * (data & 1);	// UINT16 address
+		int bank = 0x400000/2 * (data & 1);	/* UINT16 address */
 		int voice;
 		for (voice = 0; voice < 32; voice++)
 			ES5506_voice_bank_0_w(voice, bank);
@@ -833,52 +750,46 @@ static READ16_HANDLER( srmp7_input_r )
 }
 
 static ADDRESS_MAP_START( srmp7_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x010000, 0x050faf) AM_READ(MRA16_RAM				)	// More RAM
-	AM_RANGE(0x210000, 0x210001) AM_READ(watchdog_reset16_r	)	// Watchdog
-	AM_RANGE(0x300076, 0x300077) AM_READ(srmp7_irqv_r			)	// Sound
-//    0x540000, 0x540003, related to lev 5 irq?
-	AM_RANGE(0x600000, 0x600001) AM_READ(srmp7_input_r			)	// Inputs
+	AM_RANGE(0x010000, 0x050faf) AM_READ(MRA16_RAM				)	/* More RAM */
+	AM_RANGE(0x210000, 0x210001) AM_READ(watchdog_reset16_r	)	/* Watchdog */
+	AM_RANGE(0x300076, 0x300077) AM_READ(srmp7_irqv_r			)	/* Sound */
+/* 0x540000, 0x540003, related to lev 5 irq? */
+	AM_RANGE(0x600000, 0x600001) AM_READ(srmp7_input_r			)	/* Inputs */
 	SSV_READMEM( 0xc00000 )
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( srmp7_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x010000, 0x050faf) AM_WRITE(MWA16_RAM					)	// More RAM
-//  AM_RANGE(0x210002, 0x210003) AM_WRITE(MWA16_NOP                 )   // ? 0,4 at the start
-	AM_RANGE(0x21000e, 0x21000f) AM_WRITE(ssv_lockout_inv_w			)	// Coin Counters / Lockouts
-//    0x540000, 0x540003, related to lev 5 irq?
-	AM_RANGE(0x580000, 0x580001) AM_WRITE(srmp7_sound_bank_w		)	// Sound Bank
-	AM_RANGE(0x680000, 0x680001) AM_WRITE(MWA16_RAM) AM_BASE(&ssv_input_sel	)	// Inputs
+	AM_RANGE(0x010000, 0x050faf) AM_WRITE(MWA16_RAM					)	/* More RAM */
+/* AM_RANGE(0x210002, 0x210003) AM_WRITE(MWA16_NOP                 )   // ? 0,4 at the start */
+	AM_RANGE(0x21000e, 0x21000f) AM_WRITE(ssv_lockout_inv_w			)	/* Coin Counters / Lockouts */
+/* 0x540000, 0x540003, related to lev 5 irq? */
+	AM_RANGE(0x580000, 0x580001) AM_WRITE(srmp7_sound_bank_w		)	/* Sound Bank */
+	AM_RANGE(0x680000, 0x680001) AM_WRITE(MWA16_RAM) AM_BASE(&ssv_input_sel	)	/* Inputs */
 	SSV_WRITEMEM
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                                Survival Arts
-***************************************************************************/
-
 static ADDRESS_MAP_START( survarts_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x210000, 0x210001) AM_READ(watchdog_reset16_r	)	// Watchdog
-//  AM_RANGE(0x290000, 0x290001) AM_READ(MRA16_NOP              )   // ?
-//  AM_RANGE(0x2a0000, 0x2a0001) AM_READ(MRA16_NOP              )   // ?
+	AM_RANGE(0x210000, 0x210001) AM_READ(watchdog_reset16_r	)	/* Watchdog */
+/*
+ * AM_RANGE(0x290000, 0x290001) AM_READ(MRA16_NOP              )   // ?
+ * AM_RANGE(0x2a0000, 0x2a0001) AM_READ(MRA16_NOP              )   // ?
+ */
 
-	AM_RANGE(0x400000, 0x43ffff) AM_READ(MRA16_RAM) // dyna
+	AM_RANGE(0x400000, 0x43ffff) AM_READ(MRA16_RAM) /* dyna */
 
-	AM_RANGE(0x500008, 0x500009) AM_READ(input_port_5_word_r	)	// Extra Buttons
+	AM_RANGE(0x500008, 0x500009) AM_READ(input_port_5_word_r	)	/* Extra Buttons */
 	SSV_READMEM( 0xf00000 )
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( survarts_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-//  AM_RANGE(0x210002, 0x210003) AM_WRITE(MWA16_NOP             )   // ? 0,4 at the start
-	AM_RANGE(0x400000, 0x43ffff) AM_WRITE(MWA16_RAM) // dyna
+/* AM_RANGE(0x210002, 0x210003) AM_WRITE(MWA16_NOP             )   // ? 0,4 at the start */
+	AM_RANGE(0x400000, 0x43ffff) AM_WRITE(MWA16_RAM) /* dyna */
 
 	SSV_WRITEMEM
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                        Joryuu Syougi Kyoushitsu
-***************************************************************************/
-
 INPUT_PORTS_START( jsk )
-	PORT_START	// IN0 - $210002
+	PORT_START	/* IN0 - $210002 */
 	PORT_DIPNAME( 0x0007, 0x0007, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( 5C_1C ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( 4C_1C ) )
@@ -901,7 +812,7 @@ INPUT_PORTS_START( jsk )
 	PORT_DIPSETTING(      0x0040, "5" )
 	PORT_DIPSETTING(      0x0000, "6" )
 
-	PORT_START	// IN1 - $210004
+	PORT_START	/* IN1 - $210004 */
 	PORT_DIPNAME( 0x0007, 0x0007, "Difficulty A" )
 	PORT_DIPSETTING(      0x0000, "1 (Novice)" )
 	PORT_DIPSETTING(      0x0001, "2" )
@@ -926,7 +837,7 @@ INPUT_PORTS_START( jsk )
 	PORT_DIPSETTING(      0x0080, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START	// IN2 - $210008
+	PORT_START	/* IN2 - $210008 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
@@ -936,7 +847,7 @@ INPUT_PORTS_START( jsk )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 
-	PORT_START	// IN3 - $21000a
+	PORT_START	/* IN3 - $21000a */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
@@ -946,14 +857,14 @@ INPUT_PORTS_START( jsk )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
 
-	PORT_START	// IN4 - $21000c
+	PORT_START	/* IN4 - $21000c */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(10)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(10)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW,  IPT_SERVICE1 )
 	PORT_BIT(  0x0008, IP_ACTIVE_LOW,  IPT_TILT     )
 	PORT_BIT(  0x00f0, IP_ACTIVE_LOW,  IPT_UNKNOWN  )
 
-	PORT_START	// IN5 - $500008
+	PORT_START	/* IN5 - $500008 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON6 ) PORT_PLAYER(1)
@@ -963,10 +874,6 @@ INPUT_PORTS_START( jsk )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_BUTTON6 ) PORT_PLAYER(2)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
-
-/***************************************************************************
-                            Pachinko Sexy Reaction
-***************************************************************************/
 
 static UINT16 serial;
 
@@ -989,8 +896,8 @@ static WRITE16_HANDLER( sxyreact_dial_w )
 		if (data & 0x20)
 			serial = readinputport(6) & 0xff;
 
-		if ( (old & 0x40) && !(data & 0x40) )	// $40 -> $00
-			serial <<= 1;						// shift 1 bit
+		if ( (old & 0x40) && !(data & 0x40) )	/* $40 -> $00 */
+			serial <<= 1;						/* shift 1 bit */
 
 		old = data;
 	}
@@ -998,65 +905,54 @@ static WRITE16_HANDLER( sxyreact_dial_w )
 
 static WRITE16_HANDLER( sxyreact_motor_w )
 {
-//  ui_popup("%04X",data);   // 8 = motor on; 0 = motor off
 }
 
 static ADDRESS_MAP_START( sxyreact_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-//  AM_RANGE(0x020000, 0x03ffff) AM_READ(ssv_mainram_r ) // sxyreac2 reads / writes here, why?
-	AM_RANGE(0x210000, 0x210001) AM_READ(watchdog_reset16_r	)	// Watchdog
-	AM_RANGE(0x500002, 0x500003) AM_READ(sxyreact_ballswitch_r	)	// ?
-	AM_RANGE(0x500004, 0x500005) AM_READ(sxyreact_dial_r		)	// Dial Value (serial)
-	AM_RANGE(0x580000, 0x58ffff) AM_READ(MRA16_RAM				)	// NVRAM
+/* AM_RANGE(0x020000, 0x03ffff) AM_READ(ssv_mainram_r ) // sxyreac2 reads / writes here, why? */
+	AM_RANGE(0x210000, 0x210001) AM_READ(watchdog_reset16_r	)	/* Watchdog */
+	AM_RANGE(0x500002, 0x500003) AM_READ(sxyreact_ballswitch_r	)	/* ? */
+	AM_RANGE(0x500004, 0x500005) AM_READ(sxyreact_dial_r		)	/* Dial Value (serial) */
+	AM_RANGE(0x580000, 0x58ffff) AM_READ(MRA16_RAM				)	/* NVRAM */
 	SSV_READMEM( 0xe00000 )
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( sxyreact_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-//  AM_RANGE(0x020000, 0x03ffff) AM_WRITE(ssv_mainram_w ) // sxyreac2 reads / writes here, why?
-//  AM_RANGE(0x210002, 0x210003) AM_WRITE(MWA16_NOP             )   // ? 1 at the start
-	AM_RANGE(0x21000e, 0x21000f) AM_WRITE(ssv_lockout_inv_w		)	// Inverted lockout lines
-	AM_RANGE(0x520000, 0x520001) AM_WRITE(sxyreact_dial_w		)	// Dial Value (advance 1 bit)
-	AM_RANGE(0x520004, 0x520005) AM_WRITE(sxyreact_motor_w		)	// Dial Motor?
-	AM_RANGE(0x580000, 0x58ffff) AM_WRITE(MWA16_RAM) AM_BASE(&ssv_nvram) AM_SIZE(&ssv_nvram_size	)	// NVRAM
+/*
+ * AM_RANGE(0x020000, 0x03ffff) AM_WRITE(ssv_mainram_w ) // sxyreac2 reads / writes here, why?
+ * AM_RANGE(0x210002, 0x210003) AM_WRITE(MWA16_NOP             )   // ? 1 at the start
+ */
+	AM_RANGE(0x21000e, 0x21000f) AM_WRITE(ssv_lockout_inv_w		)	/* Inverted lockout lines */
+	AM_RANGE(0x520000, 0x520001) AM_WRITE(sxyreact_dial_w		)	/* Dial Value (advance 1 bit) */
+	AM_RANGE(0x520004, 0x520005) AM_WRITE(sxyreact_motor_w		)	/* Dial Motor? */
+	AM_RANGE(0x580000, 0x58ffff) AM_WRITE(MWA16_RAM) AM_BASE(&ssv_nvram) AM_SIZE(&ssv_nvram_size	)	/* NVRAM */
 	SSV_WRITEMEM
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-                                Twin Eagle II
-***************************************************************************/
 
 /* standalone board based on SSV hardware */
 
 static ADDRESS_MAP_START( twineag2_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x010000, 0x03ffff) AM_READ(MRA16_RAM				)	// More RAM
-	AM_RANGE(0x210000, 0x210001) AM_READ(watchdog_reset16_r	)	// Watchdog (also value is cmp.b with mem 8)
+	AM_RANGE(0x010000, 0x03ffff) AM_READ(MRA16_RAM				)	/* More RAM */
+	AM_RANGE(0x210000, 0x210001) AM_READ(watchdog_reset16_r	)	/* Watchdog (also value is cmp.b with mem 8) */
 	SSV_READMEM( 0xe00000 )
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( twineag2_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x010000, 0x03ffff) AM_WRITE(MWA16_RAM				)	// More RAM
+	AM_RANGE(0x010000, 0x03ffff) AM_WRITE(MWA16_RAM				)	/* More RAM */
 	SSV_WRITEMEM
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-                                    Ultra X
-***************************************************************************/
 
 /* standalone board based on SSV hardware */
 
 static ADDRESS_MAP_START( ultrax_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x010000, 0x03ffff) AM_READ(MRA16_RAM				)	// More RAM
-	AM_RANGE(0x210000, 0x210001) AM_READ(watchdog_reset16_r	)	// Watchdog (also value is cmp.b with memory address 8)
+	AM_RANGE(0x010000, 0x03ffff) AM_READ(MRA16_RAM				)	/* More RAM */
+	AM_RANGE(0x210000, 0x210001) AM_READ(watchdog_reset16_r	)	/* Watchdog (also value is cmp.b with memory address 8) */
 	SSV_READMEM( 0xe00000 )
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( ultrax_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x010000, 0x03ffff) AM_WRITE(MWA16_RAM			)	// More RAM
-//  AM_RANGE(0x210002, 0x210003) AM_WRITE(MWA16_NOP         )   // ? 2,6 at the start
+	AM_RANGE(0x010000, 0x03ffff) AM_WRITE(MWA16_RAM			)	/* More RAM */
+/* AM_RANGE(0x210002, 0x210003) AM_WRITE(MWA16_NOP         )   // ? 2,6 at the start */
 	SSV_WRITEMEM
 ADDRESS_MAP_END
-
-/***************************************************************************
-            Joryuu Syougi Kyoushitsu
-***************************************************************************/
 
 /* communication latches between the V60 and the V810 sub CPU */
 static UINT32 jsk_latches[4];
@@ -1093,16 +989,16 @@ static WRITE16_HANDLER( jsk_latch16_w )
 }
 
 static ADDRESS_MAP_START( jsk_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x050000, 0x05ffff) AM_READ(ssv_mainram_r		)	// RAM Mirror?
-	AM_RANGE(0x400000, 0x47ffff) AM_READ(MRA16_RAM			)	// RAM?
-	AM_RANGE(0x900000, 0x900007) AM_READ(jsk_latch16_r		)	// Latches
+	AM_RANGE(0x050000, 0x05ffff) AM_READ(ssv_mainram_r		)	/* RAM Mirror? */
+	AM_RANGE(0x400000, 0x47ffff) AM_READ(MRA16_RAM			)	/* RAM? */
+	AM_RANGE(0x900000, 0x900007) AM_READ(jsk_latch16_r		)	/* Latches */
 	SSV_READMEM( 0xf00000 )
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( jsk_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x050000, 0x05ffff) AM_WRITE(ssv_mainram_w		)	// RAM Mirror?
-	AM_RANGE(0x210000, 0x210001) AM_WRITE(watchdog_reset16_w)	// Watchdog
-	AM_RANGE(0x400000, 0x47ffff) AM_WRITE(MWA16_RAM			)	// RAM?
-	AM_RANGE(0x900000, 0x900007) AM_WRITE(jsk_latch16_w		)	// Latches
+	AM_RANGE(0x050000, 0x05ffff) AM_WRITE(ssv_mainram_w		)	/* RAM Mirror? */
+	AM_RANGE(0x210000, 0x210001) AM_WRITE(watchdog_reset16_w)	/* Watchdog */
+	AM_RANGE(0x400000, 0x47ffff) AM_WRITE(MWA16_RAM			)	/* RAM? */
+	AM_RANGE(0x900000, 0x900007) AM_WRITE(jsk_latch16_w		)	/* Latches */
 	SSV_WRITEMEM
 ADDRESS_MAP_END
 
@@ -1113,10 +1009,6 @@ static ADDRESS_MAP_START( jsk_mem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x40000000, 0x4000000f) AM_READWRITE(jsk_latch32_r, jsk_latch32_w)
 	AM_RANGE(0xfff80000, 0xffffffff) AM_READ(MRA32_BANK2)
 ADDRESS_MAP_END
-
-/***************************************************************************
-  Eagle Shot Golf
-***************************************************************************/
 
 static UINT8 trackball_select, gfxrom_select;
 
@@ -1177,40 +1069,28 @@ static WRITE16_HANDLER( eaglshot_gfxram_w )
 
 static ADDRESS_MAP_START( eaglshot_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x180000, 0x1bffff) AM_READ(eaglshot_gfxram_r		)
-	AM_RANGE(0x210000, 0x210001) AM_READ(/*watchdog_reset16_r*/MRA16_NOP		)	// Watchdog
+	AM_RANGE(0x210000, 0x210001) AM_READ(/*watchdog_reset16_r*/MRA16_NOP		)	/* Watchdog */
 	AM_RANGE(0xa00000, 0xbfffff) AM_READ(eaglshot_gfxrom_r		)
-	AM_RANGE(0xc00000, 0xc007ff) AM_READ(MRA16_RAM				)	// NVRAM
+	AM_RANGE(0xc00000, 0xc007ff) AM_READ(MRA16_RAM				)	/* NVRAM */
 	AM_RANGE(0xd00000, 0xd00001) AM_READ(eaglshot_trackball_r	)
 	SSV_READMEM( 0xf00000 )
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( eaglshot_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x180000, 0x1bffff) AM_WRITE(eaglshot_gfxram_w		)
-//  AM_RANGE(0x210002, 0x210003) AM_WRITE(MWA16_NOP             )   // ? 0,4 at the start
-	AM_RANGE(0x21000e, 0x21000f) AM_WRITE(ssv_lockout_inv_w		)	// Inverted lockout lines
+/* AM_RANGE(0x210002, 0x210003) AM_WRITE(MWA16_NOP             )   // ? 0,4 at the start */
+	AM_RANGE(0x21000e, 0x21000f) AM_WRITE(ssv_lockout_inv_w		)	/* Inverted lockout lines */
 	AM_RANGE(0x800000, 0x800001) AM_WRITE(eaglshot_gfxrom_w		)
 	AM_RANGE(0x900000, 0x900001) AM_WRITE(eaglshot_trackball_w	)
-	AM_RANGE(0xc00000, 0xc007ff) AM_WRITE(MWA16_RAM) AM_BASE(&ssv_nvram) AM_SIZE(&ssv_nvram_size	)	// NVRAM
+	AM_RANGE(0xc00000, 0xc007ff) AM_WRITE(MWA16_RAM) AM_BASE(&ssv_nvram) AM_SIZE(&ssv_nvram_size	)	/* NVRAM */
 	SSV_WRITEMEM
 ADDRESS_MAP_END
 
 
 
-/***************************************************************************
-
-
-                                Input Ports
-
-
-***************************************************************************/
-
-
-/***************************************************************************
-                           Change Air Blade
-***************************************************************************/
 
 INPUT_PORTS_START( cairblad )
-	PORT_START	// IN0
+	PORT_START	/* IN0 */
 	PORT_DIPNAME( 0x0007, 0x0007, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(      0x0005, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(      0x0006, DEF_STR( 2C_1C ) )
@@ -1236,7 +1116,7 @@ INPUT_PORTS_START( cairblad )
 	PORT_DIPSETTING(      0x0080, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START	// IN1
+	PORT_START	/* IN1 */
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -1258,7 +1138,7 @@ INPUT_PORTS_START( cairblad )
 	PORT_DIPSETTING(      0x0000, DEF_STR( None ) )
 	PORT_SERVICE( 0x0080, IP_ACTIVE_LOW )
 
-	PORT_START	// IN2
+	PORT_START	/* IN2 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
@@ -1268,7 +1148,7 @@ INPUT_PORTS_START( cairblad )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 
-	PORT_START	// IN3
+	PORT_START	/* IN3 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
@@ -1278,7 +1158,7 @@ INPUT_PORTS_START( cairblad )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
 
-	PORT_START	// IN4
+	PORT_START	/* IN4 */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(10)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(10)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )
@@ -1287,12 +1167,8 @@ INPUT_PORTS_START( cairblad )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                                Drift Out '94
-***************************************************************************/
-
 INPUT_PORTS_START( drifto94 )
-	PORT_START	// IN0 - $210002
+	PORT_START	/* IN0 - $210002 */
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -1314,7 +1190,7 @@ INPUT_PORTS_START( drifto94 )
 	PORT_DIPSETTING(      0x0000, DEF_STR( 2C_3C ) )
 	PORT_DIPSETTING(      0x0080, DEF_STR( 1C_2C ) )
 
-	PORT_START	// IN1 - $210004
+	PORT_START	/* IN1 - $210004 */
 	PORT_DIPNAME( 0x0003, 0x0003, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(      0x0003, DEF_STR( Normal ) )
 	PORT_DIPSETTING(      0x0002, DEF_STR( Easy ) )
@@ -1338,7 +1214,7 @@ INPUT_PORTS_START( drifto94 )
 	PORT_DIPSETTING(      0x0080, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START	// IN2 - $210008
+	PORT_START	/* IN2 - $210008 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
@@ -1348,7 +1224,7 @@ INPUT_PORTS_START( drifto94 )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_UNUSED )
 
-	PORT_START	// IN3 - $21000a
+	PORT_START	/* IN3 - $21000a */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
@@ -1358,7 +1234,7 @@ INPUT_PORTS_START( drifto94 )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_UNUSED )
 
-	PORT_START	// IN4 - $21000c
+	PORT_START	/* IN4 - $21000c */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(10)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(10)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW,  IPT_SERVICE1 )
@@ -1367,12 +1243,8 @@ INPUT_PORTS_START( drifto94 )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                                Eagle Shot Golf
-***************************************************************************/
-
 INPUT_PORTS_START( eaglshot )
-	PORT_START	// IN0 - $210002
+	PORT_START	/* IN0 - $210002 */
 	PORT_DIPNAME( 0x000f, 0x0009, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(      0x0007, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(      0x0008, DEF_STR( 3C_1C ) )
@@ -1384,21 +1256,21 @@ INPUT_PORTS_START( eaglshot )
 	PORT_DIPSETTING(      0x000c, DEF_STR( 1C_4C ) )
 	PORT_DIPSETTING(      0x000b, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(      0x000a, DEF_STR( 1C_6C ) )
-// "** ADDED MULTIPLE COIN FEATURE **"
+/* "** ADDED MULTIPLE COIN FEATURE **" */
 	PORT_DIPSETTING(      0x0005, "Multiple Coin Feature A" )
-// 2c-1c, 4c-2c, 5c-3c & 6c-4c
+/* 2c-1c, 4c-2c, 5c-3c & 6c-4c */
 	PORT_DIPSETTING(      0x0004, "Multiple Coin Feature B" )
-// 2c-1c, 4c-3c
+/* 2c-1c, 4c-3c */
 	PORT_DIPSETTING(      0x0003, "Multiple Coin Feature C" )
-// 1c-1c, 2c-2c, 3c-3c, 4c-4c, 5c-6c
+/* 1c-1c, 2c-2c, 3c-3c, 4c-4c, 5c-6c */
 	PORT_DIPSETTING(      0x0002, "Multiple Coin Feature D" )
-// 1c-1c, 2c-2c, 3c-3c & 4c-5c
+/* 1c-1c, 2c-2c, 3c-3c & 4c-5c */
 	PORT_DIPSETTING(      0x0001, "Multiple Coin Feature E" )
-// 1c-1c, 2c-3c
+/* 1c-1c, 2c-3c */
 	PORT_DIPSETTING(      0x0000, DEF_STR( Free_Play ) )
 	PORT_DIPNAME( 0x0010, 0x0010, "Discount to Continue" )
 	PORT_DIPSETTING(      0x0010, DEF_STR( Off ) )
-	PORT_DIPSETTING(      0x0000, DEF_STR( On ) ) // 2 Coins to start, 1 to continue
+	PORT_DIPSETTING(      0x0000, DEF_STR( On ) ) /* 2 Coins to start, 1 to continue */
 	PORT_DIPNAME( 0x0020, 0x0020, "Controls" )
 	PORT_DIPSETTING(      0x0020, "Trackball" )
 	PORT_DIPSETTING(      0x0000, "Joystick" )
@@ -1409,13 +1281,13 @@ INPUT_PORTS_START( eaglshot )
 	PORT_DIPSETTING(      0x0080, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START	// IN1 - $210004
+	PORT_START	/* IN1 - $210004 */
 	PORT_DIPNAME( 0x0003, 0x0003, "Number of Holes" )
 	PORT_DIPSETTING(      0x0002, "2 Holes" )
 	PORT_DIPSETTING(      0x0003, "3 Holes" )
 	PORT_DIPSETTING(      0x0001, "4 Holes" )
 	PORT_DIPSETTING(      0x0000, "5 Holes" )
-	PORT_DIPNAME( 0x000c, 0x000c, DEF_STR( Difficulty ) ) // No listed value for ON & ON
+	PORT_DIPNAME( 0x000c, 0x000c, DEF_STR( Difficulty ) ) /* No listed value for ON & ON */
 	PORT_DIPSETTING(      0x0008, DEF_STR( Easy ) )
 	PORT_DIPSETTING(      0x000c, DEF_STR( Normal ) )
 	PORT_DIPSETTING(      0x0004, DEF_STR( Hard ) )
@@ -1430,7 +1302,7 @@ INPUT_PORTS_START( eaglshot )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_SERVICE( 0x0080, IP_ACTIVE_LOW )
 
-	PORT_START	// IN2 - $210008
+	PORT_START	/* IN2 - $210008 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
@@ -1440,7 +1312,7 @@ INPUT_PORTS_START( eaglshot )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 
-	PORT_START	// IN3 - $21000a
+	PORT_START	/* IN3 - $21000a */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
@@ -1450,7 +1322,7 @@ INPUT_PORTS_START( eaglshot )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
 
-	PORT_START	// IN4 - $21000c
+	PORT_START	/* IN4 - $21000c */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW,  IPT_COIN1 ) PORT_IMPULSE(10)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW,  IPT_COIN2 ) PORT_IMPULSE(10)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW,  IPT_SERVICE1 )
@@ -1458,21 +1330,17 @@ INPUT_PORTS_START( eaglshot )
 	PORT_BIT(  0x0010, IP_ACTIVE_LOW,  IPT_SERVICE ) PORT_NAME(DEF_STR( Test )) PORT_CODE(KEYCODE_F1)
 	PORT_BIT(  0x00f0, IP_ACTIVE_LOW,  IPT_UNKNOWN  )
 
-	PORT_START	// IN5 - trackball x ($d00000)
+	PORT_START	/* IN5 - trackball x ($d00000) */
     PORT_BIT( 0x0fff, 0x0000, IPT_TRACKBALL_X ) PORT_SENSITIVITY(30) PORT_KEYDELTA(30) PORT_RESET PORT_PLAYER(1)
 
-	PORT_START	// IN6 - trackball y ($d00000)
+	PORT_START	/* IN6 - trackball y ($d00000) */
     PORT_BIT( 0x0fff, 0x0000, IPT_TRACKBALL_Y ) PORT_SENSITIVITY(30) PORT_KEYDELTA(30) PORT_RESET PORT_PLAYER(1)
 
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                     Mobil Suit Gundam Final Shooting
-***************************************************************************/
-
 INPUT_PORTS_START( gdfs )
-	PORT_START	// IN0 - $210002
+	PORT_START	/* IN0 - $210002 */
 	PORT_DIPNAME( 0x0001, 0x0000, DEF_STR( Controls ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Joystick ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Light_Gun ) )
@@ -1483,12 +1351,11 @@ INPUT_PORTS_START( gdfs )
 	PORT_DIPSETTING(      0x0004, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_DIPNAME( 0x0018, 0x0018, DEF_STR( Coinage ) )
-//  PORT_DIPSETTING(      0x0000, DEF_STR( 2C_1C ) ) /* 2 Coins to Start, 1 Coin to Continue??? */
 	PORT_DIPSETTING(      0x0010, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(      0x0018, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(      0x0008, DEF_STR( 1C_2C ) )
 	PORT_DIPNAME( 0x0020, 0x0020, "Save Scores" )
-	PORT_DIPSETTING(      0x0000, DEF_STR( No ) )	// Clear NVRAM on boot
+	PORT_DIPSETTING(      0x0000, DEF_STR( No ) )	/* Clear NVRAM on boot */
 	PORT_DIPSETTING(      0x0020, DEF_STR( Yes ) )
 	PORT_DIPNAME( 0x0040, 0x0040, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(      0x0040, DEF_STR( Off ) )
@@ -1497,7 +1364,7 @@ INPUT_PORTS_START( gdfs )
 	PORT_DIPSETTING(      0x0080, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START	// IN1 - $210004
+	PORT_START	/* IN1 - $210004 */
 	PORT_DIPNAME( 0x0001, 0x0001, "Invert X Axis" )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -1513,19 +1380,19 @@ INPUT_PORTS_START( gdfs )
 	PORT_DIPNAME( 0x0010, 0x0010, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0010, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0020, 0x0020, "Damage From Machine Gun" )	// F76E34
+	PORT_DIPNAME( 0x0020, 0x0020, "Damage From Machine Gun" )	/* F76E34 */
 	PORT_DIPSETTING(      0x0020, "Light" )
 	PORT_DIPSETTING(      0x0000, "Heavy" )
-	PORT_DIPNAME( 0x0040, 0x0040, "Damage From Beam Cannon" )	// F77487
+	PORT_DIPNAME( 0x0040, 0x0040, "Damage From Beam Cannon" )	/* F77487 */
 	PORT_DIPSETTING(      0x0040, "Light" )
 	PORT_DIPSETTING(      0x0000, "Heavy" )
-	PORT_DIPNAME( 0x0080, 0x0080, "Damage From Missle" )	// F77255
+	PORT_DIPNAME( 0x0080, 0x0080, "Damage From Missle" )	/* F77255 */
 	PORT_DIPSETTING(      0x0080, "Light" )
 	PORT_DIPSETTING(      0x0000, "Heavy" )
 	
-	PORT_START	// IN2 - $210008
-	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START1  )					// press at boot for service mode
-	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)	// used in test mode
+	PORT_START	/* IN2 - $210008 */
+	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START1  )					/* press at boot for service mode */
+	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)	/* used in test mode */
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
 	PORT_BIT(  0x0008, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
 	PORT_BIT(  0x0010, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1)
@@ -1533,7 +1400,7 @@ INPUT_PORTS_START( gdfs )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN  ) PORT_PLAYER(1)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP    ) PORT_PLAYER(1)
 
-	PORT_START	// IN3 - $21000a
+	PORT_START	/* IN3 - $21000a */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START2  )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
@@ -1543,33 +1410,29 @@ INPUT_PORTS_START( gdfs )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN  ) PORT_PLAYER(2)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP    ) PORT_PLAYER(2)
 
-	PORT_START	// IN4 - $21000c
+	PORT_START	/* IN4 - $21000c */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_COIN1    ) PORT_IMPULSE(10)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_COIN2    ) PORT_IMPULSE(10)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )
 	PORT_BIT(  0x0008, IP_ACTIVE_LOW, IPT_TILT     )
 	PORT_BIT(  0x00f0, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 
-	PORT_START	// IN5 - $540000(0)
+	PORT_START	/* IN5 - $540000(0) */
 	PORT_BIT( 0xff, 0x80, IPT_LIGHTGUN_X ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(35) PORT_KEYDELTA(10) PORT_PLAYER(1)
 
-	PORT_START	// IN6 - $540000(1)
+	PORT_START	/* IN6 - $540000(1) */
 	PORT_BIT( 0xff, 0x80, IPT_LIGHTGUN_Y ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(35) PORT_KEYDELTA(10) PORT_PLAYER(1)
 
-	PORT_START	// IN7 - $540000(2)
+	PORT_START	/* IN7 - $540000(2) */
 	PORT_BIT( 0xff, 0x80, IPT_LIGHTGUN_X ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(35) PORT_KEYDELTA(10) PORT_PLAYER(2)
 
-	PORT_START	// IN8 - $540000(3)
+	PORT_START	/* IN8 - $540000(3) */
 	PORT_BIT( 0xff, 0x80, IPT_LIGHTGUN_Y ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(35) PORT_KEYDELTA(10) PORT_PLAYER(2)
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                                Hyper Reaction
-***************************************************************************/
-
 INPUT_PORTS_START( hypreact )
-	PORT_START	// IN0 - $210002
+	PORT_START	/* IN0 - $210002 */
 	PORT_DIPNAME( 0x0007, 0x0007, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(      0x0005, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(      0x0006, DEF_STR( 2C_1C ) )
@@ -1595,7 +1458,7 @@ INPUT_PORTS_START( hypreact )
 	PORT_DIPSETTING(      0x0080, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START	// IN1 - $210004
+	PORT_START	/* IN1 - $210004 */
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -1618,7 +1481,7 @@ INPUT_PORTS_START( hypreact )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_SERVICE( 0x0080, IP_ACTIVE_LOW )
 
-	PORT_START	// IN2 - $210008 (used in joystick mode)
+	PORT_START	/* IN2 - $210008 (used in joystick mode) */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_MAHJONG_CHI )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_MAHJONG_PON )
@@ -1628,24 +1491,24 @@ INPUT_PORTS_START( hypreact )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN )
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP   )
 
-	PORT_START	// IN3 - $21000a (used in joystick mode)
+	PORT_START	/* IN3 - $21000a (used in joystick mode) */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_MAHJONG_REACH )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_MAHJONG_RON )
-	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_MAHJONG_SCORE ) PORT_NAME("Tsumo")// Is this correct?
+	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_MAHJONG_SCORE ) PORT_NAME("Tsumo") /* Is this correct? */
 	PORT_BIT(  0x0010, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT )
 	PORT_BIT(  0x0020, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT  )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN        )
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN        )
 
-	PORT_START	// IN4 - $21000c
+	PORT_START	/* IN4 - $21000c */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(10)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(10)
-	PORT_BIT(  0x0004, IP_ACTIVE_LOW,  IPT_SERVICE1 )	// service coin & bet
+	PORT_BIT(  0x0004, IP_ACTIVE_LOW,  IPT_SERVICE1 )	/* service coin & bet */
 	PORT_BIT(  0x0008, IP_ACTIVE_LOW,  IPT_TILT     )
 	PORT_BIT(  0x00f0, IP_ACTIVE_LOW,  IPT_UNKNOWN  )
 
-	PORT_START	// IN5 - $c00000(0)
+	PORT_START	/* IN5 - $c00000(0) */
 	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_MAHJONG_A )
 	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_MAHJONG_E )
 	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_MAHJONG_I )
@@ -1654,7 +1517,7 @@ INPUT_PORTS_START( hypreact )
 	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_START1  )
 	PORT_BIT( 0xffc0, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN6 - $c00000(1)
+	PORT_START	/* IN6 - $c00000(1) */
 	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_MAHJONG_B )
 	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_MAHJONG_F )
 	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_MAHJONG_J )
@@ -1663,7 +1526,7 @@ INPUT_PORTS_START( hypreact )
 	PORT_BIT(0x0020, IP_ACTIVE_LOW, IPT_MAHJONG_BET )
 	PORT_BIT( 0xffc0, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN7 - $c00000(2)
+	PORT_START	/* IN7 - $c00000(2) */
 	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_MAHJONG_C )
 	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_MAHJONG_G )
 	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_MAHJONG_K )
@@ -1671,7 +1534,7 @@ INPUT_PORTS_START( hypreact )
 	PORT_BIT(0x0010, IP_ACTIVE_LOW, IPT_MAHJONG_RON )
 	PORT_BIT( 0xffe0, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN8 - $c00000(3)
+	PORT_START	/* IN8 - $c00000(3) */
 	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_MAHJONG_D )
 	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_MAHJONG_H )
 	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_MAHJONG_L )
@@ -1680,12 +1543,8 @@ INPUT_PORTS_START( hypreact )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                                Hyper Reaction 2
-***************************************************************************/
-
 INPUT_PORTS_START( hypreac2 )
-	PORT_START	// IN0 - $210002
+	PORT_START	/* IN0 - $210002 */
 	PORT_DIPNAME( 0x0007, 0x0007, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(      0x0005, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(      0x0006, DEF_STR( 2C_1C ) )
@@ -1711,7 +1570,7 @@ INPUT_PORTS_START( hypreac2 )
 	PORT_DIPSETTING(      0x0080, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START	// IN1 - $210004
+	PORT_START	/* IN1 - $210004 */
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -1734,7 +1593,7 @@ INPUT_PORTS_START( hypreac2 )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_SERVICE( 0x0080, IP_ACTIVE_LOW )
 
-	PORT_START	// IN2 - $210008
+	PORT_START	/* IN2 - $210008 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
@@ -1744,7 +1603,7 @@ INPUT_PORTS_START( hypreac2 )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 
-	PORT_START	// IN3 - $21000a
+	PORT_START	/* IN3 - $21000a */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
@@ -1754,14 +1613,14 @@ INPUT_PORTS_START( hypreac2 )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
 
-	PORT_START	// IN4 - $21000c
+	PORT_START	/* IN4 - $21000c */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(10)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(10)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW,  IPT_SERVICE1 )
 	PORT_BIT(  0x0008, IP_ACTIVE_LOW,  IPT_TILT     )
 	PORT_BIT(  0x00f0, IP_ACTIVE_LOW,  IPT_UNKNOWN  )
 
-	PORT_START	// IN5 - $500000(0)
+	PORT_START	/* IN5 - $500000(0) */
 	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_MAHJONG_A )
 	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_MAHJONG_E )
 	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_MAHJONG_I )
@@ -1770,7 +1629,7 @@ INPUT_PORTS_START( hypreac2 )
 	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_START1  )
 	PORT_BIT( 0xffc0, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN6 - $500000(1)
+	PORT_START	/* IN6 - $500000(1) */
 	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_MAHJONG_B )
 	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_MAHJONG_F )
 	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_MAHJONG_J )
@@ -1778,7 +1637,7 @@ INPUT_PORTS_START( hypreac2 )
 	PORT_BIT(0x0010, IP_ACTIVE_LOW, IPT_MAHJONG_REACH )
 	PORT_BIT( 0xffe0, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN7 - $500000(2)
+	PORT_START	/* IN7 - $500000(2) */
 	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_MAHJONG_C )
 	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_MAHJONG_G )
 	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_MAHJONG_K )
@@ -1786,7 +1645,7 @@ INPUT_PORTS_START( hypreac2 )
 	PORT_BIT(0x0010, IP_ACTIVE_LOW, IPT_MAHJONG_RON )
 	PORT_BIT( 0xffe0, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN8 - $500000(3)
+	PORT_START	/* IN8 - $500000(3) */
 	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_MAHJONG_D )
 	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_MAHJONG_H )
 	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_MAHJONG_L )
@@ -1795,12 +1654,8 @@ INPUT_PORTS_START( hypreac2 )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                                JangJang Shimasho
-***************************************************************************/
-
 INPUT_PORTS_START( janjans1 )
-	PORT_START	// IN0 - $210002
+	PORT_START	/* IN0 - $210002 */
 	PORT_DIPNAME( 0x0001, 0x0001, "Unknown 1-0" )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -1823,7 +1678,7 @@ INPUT_PORTS_START( janjans1 )
 	PORT_DIPSETTING(      0x0080, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START	// IN1 - $210004
+	PORT_START	/* IN1 - $210004 */
 	PORT_DIPNAME( 0x0003, 0x0003, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(      0x0002, DEF_STR( Easy ) )
 	PORT_DIPSETTING(      0x0003, DEF_STR( Normal ) )
@@ -1841,25 +1696,25 @@ INPUT_PORTS_START( janjans1 )
 	PORT_DIPSETTING(      0x0010, "2000" )
 	PORT_DIPSETTING(      0x0000, "3000" )
 	PORT_DIPNAME( 0x00c0, 0x00c0, "Communication" )
-//  PORT_DIPSETTING(      0x0080, "unused" )
+/* PORT_DIPSETTING(      0x0080, "unused" ) */
 	PORT_DIPSETTING(      0x00c0, DEF_STR( None ) )
 	PORT_DIPSETTING(      0x0040, "Board 1 (Main)" )
 	PORT_DIPSETTING(      0x0000, "Board 2 (Sub)" )
 
-	PORT_START	// IN2 - $210008
+	PORT_START	/* IN2 - $210008 */
 	PORT_BIT(  0x00ff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN3 - $21000a
+	PORT_START	/* IN3 - $21000a */
 	PORT_BIT(  0x00ff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN4 - $21000c
+	PORT_START	/* IN4 - $21000c */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(10)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(10)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW,  IPT_SERVICE1 )
 	PORT_BIT(  0x0008, IP_ACTIVE_LOW,  IPT_TILT     )
 	PORT_BIT(  0x00f0, IP_ACTIVE_LOW,  IPT_UNKNOWN  )
 
-	PORT_START	// IN5 - $800002(0)
+	PORT_START	/* IN5 - $800002(0) */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_MAHJONG_PON )
@@ -1869,7 +1724,7 @@ INPUT_PORTS_START( janjans1 )
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN6 - $800002(1)
+	PORT_START	/* IN6 - $800002(1) */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_MAHJONG_RON )
 	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_MAHJONG_CHI )
@@ -1879,7 +1734,7 @@ INPUT_PORTS_START( janjans1 )
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN7 - $800002(2)
+	PORT_START	/* IN7 - $800002(2) */
 	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_MAHJONG_BET )
 	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_MAHJONG_REACH )
 	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_MAHJONG_N )
@@ -1889,7 +1744,7 @@ INPUT_PORTS_START( janjans1 )
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN8 - $800002(3)
+	PORT_START	/* IN8 - $800002(3) */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_MAHJONG_KAN )
 	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_MAHJONG_M )
@@ -1900,10 +1755,6 @@ INPUT_PORTS_START( janjans1 )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
 
-
-/***************************************************************************
-                                Keith & Lucy
-***************************************************************************/
 
 static INPUT_PORTS_START( pastelis_joystick )
 	PORT_START_TAG("DSW1")
@@ -1994,7 +1845,7 @@ static INPUT_PORTS_START( pastelis )
 INPUT_PORTS_END
 
 INPUT_PORTS_START( keithlcy )
-	PORT_START	// IN0 - $210002
+	PORT_START	/* IN0 - $210002 */
 	PORT_DIPNAME( 0x0001, 0x0001, "Unknown 1-0" )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -2016,22 +1867,22 @@ INPUT_PORTS_START( keithlcy )
 	PORT_DIPSETTING(      0x0000, DEF_STR( 2C_3C ) )
 	PORT_DIPSETTING(      0x0080, DEF_STR( 1C_2C ) )
 
-	PORT_START	// IN1 - $210004
+	PORT_START	/* IN1 - $210004 */
 	PORT_DIPNAME( 0x0003, 0x0003, DEF_STR( Difficulty ) )
-	PORT_DIPSETTING(      0x0002, DEF_STR( Easy ) )      // 15 sec
-	PORT_DIPSETTING(      0x0003, DEF_STR( Normal )	)    // 12
-	PORT_DIPSETTING(      0x0001, DEF_STR( Hard ) )      // 10
-	PORT_DIPSETTING(      0x0000, DEF_STR( Hardest ) )   // 8
+	PORT_DIPSETTING(      0x0002, DEF_STR( Easy ) )      /* 15 sec */
+	PORT_DIPSETTING(      0x0003, DEF_STR( Normal )	)    /* 12 */
+	PORT_DIPSETTING(      0x0001, DEF_STR( Hard ) )      /* 10 */
+	PORT_DIPSETTING(      0x0000, DEF_STR( Hardest ) )   /* 8 */
 	PORT_DIPNAME( 0x000c, 0x000c, DEF_STR( Lives ) )
 	PORT_DIPSETTING(      0x0008, "2" )
 	PORT_DIPSETTING(      0x000c, "3" )
 	PORT_DIPSETTING(      0x0004, "4" )
 	PORT_DIPSETTING(      0x0000, "5" )
 	PORT_DIPNAME( 0x0030, 0x0030, DEF_STR( Bonus_Life ) )
-	PORT_DIPSETTING(      0x0030, "100k" )	//100
-	PORT_DIPSETTING(      0x0020, "150k" )	//150
-	PORT_DIPSETTING(      0x0010, "200k" )	//100
-	PORT_DIPSETTING(      0x0000, "200k?" )	//200
+	PORT_DIPSETTING(      0x0030, "100k" )	/* 100 */
+	PORT_DIPSETTING(      0x0020, "150k" )	/* 150 */
+	PORT_DIPSETTING(      0x0010, "200k" )	/* 100 */
+	PORT_DIPSETTING(      0x0000, "200k?" )	/* 200 */
 	PORT_DIPNAME( 0x0040, 0x0040, "Unknown 2-6" )
 	PORT_DIPSETTING(      0x0040, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -2039,7 +1890,7 @@ INPUT_PORTS_START( keithlcy )
 	PORT_DIPSETTING(      0x0080, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START	// IN2 - $210008
+	PORT_START	/* IN2 - $210008 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START1  )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -2049,7 +1900,7 @@ INPUT_PORTS_START( keithlcy )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
 
-	PORT_START	// IN3 - $21000a
+	PORT_START	/* IN3 - $21000a */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START2  )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -2059,7 +1910,7 @@ INPUT_PORTS_START( keithlcy )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
 
-	PORT_START	// IN4 - $21000c
+	PORT_START	/* IN4 - $21000c */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(10)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(10)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW,  IPT_SERVICE1 )
@@ -2068,12 +1919,8 @@ INPUT_PORTS_START( keithlcy )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                            Koi Koi Simasho 2
-***************************************************************************/
-
 INPUT_PORTS_START( koikois2 )
-	PORT_START	// IN0 - $210002
+	PORT_START	/* IN0 - $210002 */
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -2096,7 +1943,7 @@ INPUT_PORTS_START( koikois2 )
 	PORT_DIPSETTING(      0x0080, DEF_STR( Joystick ) )
 	PORT_DIPSETTING(      0x0000, "Keyboard" )
 
-	PORT_START	// IN1 - $210004
+	PORT_START	/* IN1 - $210004 */
 	PORT_DIPNAME( 0x0003, 0x0003, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(      0x0002, DEF_STR( Easy ) )
 	PORT_DIPSETTING(      0x0003, DEF_STR( Normal ) )
@@ -2115,12 +1962,12 @@ INPUT_PORTS_START( koikois2 )
 	PORT_DIPSETTING(      0x0020, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_DIPNAME( 0x00c0, 0x00c0, "Communication" )
-//  PORT_DIPSETTING(      0x0080, "unused" )
+/* PORT_DIPSETTING(      0x0080, "unused" ) */
 	PORT_DIPSETTING(      0x00c0, DEF_STR( None ) )
 	PORT_DIPSETTING(      0x0040, "Board 1 (Main)" )
 	PORT_DIPSETTING(      0x0000, "Board 2 (Sub)" )
 
-	PORT_START	// IN2 - $210008
+	PORT_START	/* IN2 - $210008 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
@@ -2130,7 +1977,7 @@ INPUT_PORTS_START( koikois2 )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 
-	PORT_START	// IN3 - $21000a
+	PORT_START	/* IN3 - $21000a */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
@@ -2140,14 +1987,14 @@ INPUT_PORTS_START( koikois2 )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
 
-	PORT_START	// IN4 - $21000c
+	PORT_START	/* IN4 - $21000c */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(10)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(10)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW,  IPT_SERVICE1 )
 	PORT_BIT(  0x0008, IP_ACTIVE_LOW,  IPT_TILT     )
 	PORT_BIT(  0x00f0, IP_ACTIVE_LOW,  IPT_UNKNOWN  )
 
-	PORT_START	// IN5 - $800002(0)
+	PORT_START	/* IN5 - $800002(0) */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_MAHJONG_PON )
@@ -2157,7 +2004,7 @@ INPUT_PORTS_START( koikois2 )
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN6 - $800002(1)
+	PORT_START	/* IN6 - $800002(1) */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_MAHJONG_RON )
 	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_MAHJONG_CHI )
@@ -2167,7 +2014,7 @@ INPUT_PORTS_START( koikois2 )
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN7 - $800002(2)
+	PORT_START	/* IN7 - $800002(2) */
 	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_MAHJONG_BET )
 	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_MAHJONG_REACH )
 	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_MAHJONG_N )
@@ -2177,7 +2024,7 @@ INPUT_PORTS_START( koikois2 )
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN8 - $800002(3)
+	PORT_START	/* IN8 - $800002(3) */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_MAHJONG_KAN )
 	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_MAHJONG_M )
@@ -2189,12 +2036,8 @@ INPUT_PORTS_START( koikois2 )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                                Meosis Magic
-***************************************************************************/
-
 INPUT_PORTS_START( meosism )
-	PORT_START	// IN0 - $210002
+	PORT_START	/* IN0 - $210002 */
 	PORT_DIPNAME( 0x0003, 0x0003, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(      0x0003, "1 Medal/1 Credit" )
 	PORT_DIPSETTING(      0x0001, "1 Medal/5 Credits" )
@@ -2219,7 +2062,7 @@ INPUT_PORTS_START( meosism )
 	PORT_DIPSETTING(      0x0080, DEF_STR( Low ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( High ) )
 
-	PORT_START	// IN1 - $210004
+	PORT_START	/* IN1 - $210004 */
 	PORT_DIPNAME( 0x0003, 0x0003, "Game Rate" )
 	PORT_DIPSETTING(      0x0000, "80%" )
 	PORT_DIPSETTING(      0x0002, "85%" )
@@ -2235,7 +2078,7 @@ INPUT_PORTS_START( meosism )
 	PORT_DIPSETTING(      0x0010, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_DIPNAME( 0x0020, 0x0000, DEF_STR( Controls ) )
-//  PORT_DIPSETTING(      0x0020, "Simple") )
+/* PORT_DIPSETTING(      0x0020, "Simple") ) */
 	PORT_DIPSETTING(      0x0000, "Complex" )
 	PORT_DIPNAME( 0x0040, 0x0000, "Coin Sensor" )
 	PORT_DIPSETTING(      0x0040, "Active High" )
@@ -2244,42 +2087,38 @@ INPUT_PORTS_START( meosism )
 	PORT_DIPSETTING(      0x0080, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START	// IN2 - $210008
-	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_BUTTON4        )	//bet
-	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_BUTTON3        )	//stop/r
-	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2        )	//stop/c
-	PORT_BIT(  0x0008, IP_ACTIVE_LOW, IPT_BUTTON1        )	//stop/l
-	PORT_BIT(  0x0010, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT )	//no
-	PORT_BIT(  0x0020, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT  )	//yes
-	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_START1         )	//start
-	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN        )	//-
+	PORT_START	/* IN2 - $210008 */
+	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_BUTTON4        )	/* bet */
+	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_BUTTON3        )	/* stop/r */
+	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2        )	/* stop/c */
+	PORT_BIT(  0x0008, IP_ACTIVE_LOW, IPT_BUTTON1        )	/* stop/l */
+	PORT_BIT(  0x0010, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT )	/* no */
+	PORT_BIT(  0x0020, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT  )	/* yes */
+	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_START1         )	/* start */
+	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN        )	/* - */
 
-	PORT_START	// IN3 - $21000a
-	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_UNKNOWN  )	//-
-	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME( DEF_STR( Service_Mode )) PORT_CODE(KEYCODE_F2)	//test
-	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_UNKNOWN  )	//-
-	PORT_BIT(  0x0008, IP_ACTIVE_LOW, IPT_SERVICE3 )	//payout
-	PORT_BIT(  0x0010, IP_ACTIVE_LOW, IPT_UNKNOWN  )	//-
-	PORT_BIT(  0x0020, IP_ACTIVE_LOW, IPT_TILT     )	//reset
-	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN  )	//-
-	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN  )	//-
+	PORT_START	/* IN3 - $21000a */
+	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_UNKNOWN  )	/* - */
+	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME( DEF_STR( Service_Mode )) PORT_CODE(KEYCODE_F2)	/* test */
+	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_UNKNOWN  )	/* - */
+	PORT_BIT(  0x0008, IP_ACTIVE_LOW, IPT_SERVICE3 )	/* payout */
+	PORT_BIT(  0x0010, IP_ACTIVE_LOW, IPT_UNKNOWN  )	/* - */
+	PORT_BIT(  0x0020, IP_ACTIVE_LOW, IPT_TILT     )	/* reset */
+	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN  )	/* - */
+	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN  )	/* - */
 
-	PORT_START	// IN4 - $21000c
+	PORT_START	/* IN4 - $21000c */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(10)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(10)
-	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )	//service coin
-	PORT_BIT(  0x0008, IP_ACTIVE_LOW, IPT_SERVICE2 )	//analyzer
-	PORT_BIT(  0x0010, IP_ACTIVE_LOW, IPT_BUTTON5  )	//max bet
+	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )	/* service coin */
+	PORT_BIT(  0x0008, IP_ACTIVE_LOW, IPT_SERVICE2 )	/* analyzer */
+	PORT_BIT(  0x0010, IP_ACTIVE_LOW, IPT_BUTTON5  )	/* max bet */
 	PORT_BIT(  0x00e0, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                                Monster Slider
-***************************************************************************/
-
 INPUT_PORTS_START( mslider )
-	PORT_START	// IN0 - $210002
+	PORT_START	/* IN0 - $210002 */
 	PORT_DIPNAME( 0x0007, 0x0007, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(      0x0005, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(      0x0006, DEF_STR( 2C_1C ) )
@@ -2303,7 +2142,7 @@ INPUT_PORTS_START( mslider )
 	PORT_DIPSETTING(      0x0080, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START	// IN1 - $210004
+	PORT_START	/* IN1 - $210004 */
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -2327,7 +2166,7 @@ INPUT_PORTS_START( mslider )
 	PORT_DIPSETTING(      0x0080, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START	// IN2 - $210008
+	PORT_START	/* IN2 - $210008 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
@@ -2337,7 +2176,7 @@ INPUT_PORTS_START( mslider )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 
-	PORT_START	// IN3 - $21000a
+	PORT_START	/* IN3 - $21000a */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
@@ -2347,7 +2186,7 @@ INPUT_PORTS_START( mslider )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
 
-	PORT_START	// IN4 - $21000c
+	PORT_START	/* IN4 - $21000c */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(10)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(10)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW,  IPT_SERVICE1 )
@@ -2356,12 +2195,8 @@ INPUT_PORTS_START( mslider )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                    Gourmet Battle Quiz Ryohrioh CooKing
-***************************************************************************/
-
 INPUT_PORTS_START( ryorioh )
-	PORT_START	// IN0 - $210002
+	PORT_START	/* IN0 - $210002 */
 	PORT_DIPNAME( 0x0001, 0x0001, "Unknown 1-0" )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -2384,7 +2219,7 @@ INPUT_PORTS_START( ryorioh )
 	PORT_DIPSETTING(      0x0080, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START	// IN1 - $210004
+	PORT_START	/* IN1 - $210004 */
 	PORT_DIPNAME( 0x0003, 0x0003, "Unknown 2-0&1*" )
 	PORT_DIPSETTING(      0x0002, "0" )
 	PORT_DIPSETTING(      0x0003, "1" )
@@ -2409,7 +2244,7 @@ INPUT_PORTS_START( ryorioh )
 	PORT_DIPSETTING(      0x0080, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START	// IN2 - $210008
+	PORT_START	/* IN2 - $210008 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START1  )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -2419,7 +2254,7 @@ INPUT_PORTS_START( ryorioh )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
 
-	PORT_START	// IN3 - $21000a
+	PORT_START	/* IN3 - $21000a */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START2  )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -2429,7 +2264,7 @@ INPUT_PORTS_START( ryorioh )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
 
-	PORT_START	// IN4 - $21000c
+	PORT_START	/* IN4 - $21000c */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(10)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(10)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW,  IPT_SERVICE1 )
@@ -2438,12 +2273,8 @@ INPUT_PORTS_START( ryorioh )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                            Super Real Mahjong PIV
-***************************************************************************/
-
 INPUT_PORTS_START( srmp4 )
-	PORT_START	// IN0 - $210002
+	PORT_START	/* IN0 - $210002 */
 	PORT_DIPNAME( 0x0007, 0x0007, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( 5C_1C ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( 4C_1C ) )
@@ -2469,7 +2300,7 @@ INPUT_PORTS_START( srmp4 )
 	PORT_DIPSETTING(      0x0080, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START	// IN1 - $210004
+	PORT_START	/* IN1 - $210004 */
 	PORT_DIPNAME( 0x0007, 0x0007, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(      0x0006, DEF_STR( Easiest ) )
 	PORT_DIPSETTING(      0x0005, DEF_STR( Easier ) )
@@ -2493,20 +2324,20 @@ INPUT_PORTS_START( srmp4 )
 	PORT_DIPSETTING(      0x0080, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START	// IN2 - $210008
+	PORT_START	/* IN2 - $210008 */
 	PORT_BIT(  0x00ff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN3 - $21000a
+	PORT_START	/* IN3 - $21000a */
 	PORT_BIT(  0x00ff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN4 - $21000c
+	PORT_START	/* IN4 - $21000c */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(10)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(10)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW,  IPT_SERVICE1 )
 	PORT_BIT(  0x0008, IP_ACTIVE_LOW,  IPT_TILT     )
 	PORT_BIT(  0x00f0, IP_ACTIVE_LOW,  IPT_UNKNOWN  )
 
-	PORT_START	// IN5 - $c0000a(0)
+	PORT_START	/* IN5 - $c0000a(0) */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_MAHJONG_PON )
@@ -2516,7 +2347,7 @@ INPUT_PORTS_START( srmp4 )
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN6 - $c0000a(1)
+	PORT_START	/* IN6 - $c0000a(1) */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_MAHJONG_RON )
 	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_MAHJONG_CHI )
@@ -2526,7 +2357,7 @@ INPUT_PORTS_START( srmp4 )
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN7 - $c0000a(2)
+	PORT_START	/* IN7 - $c0000a(2) */
 	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_MAHJONG_BET )
 	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_MAHJONG_REACH )
 	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_MAHJONG_N )
@@ -2536,7 +2367,7 @@ INPUT_PORTS_START( srmp4 )
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN8 - $c0000a(3)
+	PORT_START	/* IN8 - $c0000a(3) */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_MAHJONG_KAN )
 	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_MAHJONG_M )
@@ -2548,12 +2379,8 @@ INPUT_PORTS_START( srmp4 )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                            Super Real Mahjong P7
-***************************************************************************/
-
 INPUT_PORTS_START( srmp7 )
-	PORT_START	// IN0 - $210002
+	PORT_START	/* IN0 - $210002 */
 	PORT_DIPNAME( 0x0007, 0x0007, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( 5C_1C ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( 4C_1C ) )
@@ -2579,7 +2406,7 @@ INPUT_PORTS_START( srmp7 )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0080, DEF_STR( On ) )
 
-	PORT_START	// IN1 - $210004
+	PORT_START	/* IN1 - $210004 */
 	PORT_DIPNAME( 0x0007, 0x0007, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(      0x0006, DEF_STR( Easiest ) )
 	PORT_DIPSETTING(      0x0005, DEF_STR( Easier ) )
@@ -2603,21 +2430,21 @@ INPUT_PORTS_START( srmp7 )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_SERVICE( 0x0080, IP_ACTIVE_LOW )
 
-	PORT_START	// IN2 - $210008
+	PORT_START	/* IN2 - $210008 */
 	PORT_BIT(  0x00ff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN3 - $21000a
+	PORT_START	/* IN3 - $21000a */
 	PORT_BIT(  0x00ff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN4 - $21000c
+	PORT_START	/* IN4 - $21000c */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(10)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(10)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW,  IPT_SERVICE1 )
 	PORT_BIT(  0x0008, IP_ACTIVE_LOW,  IPT_TILT     )
-	PORT_BIT(  0x0010, IP_ACTIVE_LOW,  IPT_UNKNOWN  )	// tested
+	PORT_BIT(  0x0010, IP_ACTIVE_LOW,  IPT_UNKNOWN  )	/* tested */
 	PORT_BIT(  0x00e0, IP_ACTIVE_LOW,  IPT_UNKNOWN  )
 
-	PORT_START	// IN6 - $600000(0)
+	PORT_START	/* IN6 - $600000(0) */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_MAHJONG_RON )
 	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_MAHJONG_CHI )
@@ -2627,7 +2454,7 @@ INPUT_PORTS_START( srmp7 )
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN7 - $600000(1)
+	PORT_START	/* IN7 - $600000(1) */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_MAHJONG_REACH )
 	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_MAHJONG_N )
@@ -2637,7 +2464,7 @@ INPUT_PORTS_START( srmp7 )
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN8 - $600000(2)
+	PORT_START	/* IN8 - $600000(2) */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_MAHJONG_KAN )
 	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_MAHJONG_M )
@@ -2647,7 +2474,7 @@ INPUT_PORTS_START( srmp7 )
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN5 - $600000(3)
+	PORT_START	/* IN5 - $600000(3) */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_MAHJONG_PON )
@@ -2659,12 +2486,8 @@ INPUT_PORTS_START( srmp7 )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                                Storm Blade
-***************************************************************************/
-
 INPUT_PORTS_START( stmblade )
-	PORT_START	// IN0 - $210002
+	PORT_START	/* IN0 - $210002 */
 	PORT_DIPNAME( 0x0007, 0x0007, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(      0x0005, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(      0x0006, DEF_STR( 2C_1C ) )
@@ -2690,7 +2513,7 @@ INPUT_PORTS_START( stmblade )
 	PORT_DIPSETTING(      0x0080, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START	// IN1 - $210004
+	PORT_START	/* IN1 - $210004 */
     PORT_DIPNAME( 0x0001, 0x0000, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( On ) )
@@ -2712,7 +2535,7 @@ INPUT_PORTS_START( stmblade )
 	PORT_DIPSETTING(      0x0000, "800000" )
 	PORT_SERVICE( 0x0080, IP_ACTIVE_LOW )
 
-	PORT_START	// IN2 - $210008
+	PORT_START	/* IN2 - $210008 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
@@ -2722,7 +2545,7 @@ INPUT_PORTS_START( stmblade )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 
-	PORT_START	// IN3 - $21000a
+	PORT_START	/* IN3 - $21000a */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
@@ -2732,7 +2555,7 @@ INPUT_PORTS_START( stmblade )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
 
-	PORT_START	// IN4 - $21000c
+	PORT_START	/* IN4 - $21000c */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(10)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(10)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )
@@ -2741,13 +2564,9 @@ INPUT_PORTS_START( stmblade )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                                Survival Arts
-***************************************************************************/
-
 INPUT_PORTS_START( survarts )
-	PORT_START	// IN0 - $210002
-	PORT_DIPNAME( 0x000f, 0x000f, DEF_STR( Coin_A ) ) // Verified Defualt is 2 coins 1 Credit
+	PORT_START	/* IN0 - $210002 */
+	PORT_DIPNAME( 0x000f, 0x000f, DEF_STR( Coin_A ) ) /* Verified Defualt is 2 coins 1 Credit */
 	PORT_DIPSETTING(      0x0007, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(      0x0008, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(      0x0009, DEF_STR( 2C_1C ) )
@@ -2758,20 +2577,20 @@ INPUT_PORTS_START( survarts )
 	PORT_DIPSETTING(      0x000c, DEF_STR( 1C_4C ) )
 	PORT_DIPSETTING(      0x000b, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(      0x000a, DEF_STR( 1C_6C ) )
-// "** ADDED MULTIPLE COIN FEATURE **"
+/* "** ADDED MULTIPLE COIN FEATURE **" */
 	PORT_DIPSETTING(      0x0005, "Multiple Coin Feature A" )
-// 2c-1c, 4c-2c, 5c-3c & 6c-4c
+/* 2c-1c, 4c-2c, 5c-3c & 6c-4c */
 	PORT_DIPSETTING(      0x0004, "Multiple Coin Feature B" )
-// 2c-1c, 4c-3c
+/* 2c-1c, 4c-3c */
 	PORT_DIPSETTING(      0x0003, "Multiple Coin Feature C" )
-// 1c-1c, 2c-2c, 3c-3c, 4c-4c, 5c-6c
+/* 1c-1c, 2c-2c, 3c-3c, 4c-4c, 5c-6c */
 	PORT_DIPSETTING(      0x0002, "Multiple Coin Feature D" )
-// 1c-1c, 2c-2c, 3c-3c & 4c-5c
-	PORT_DIPNAME( 0x00f0, 0x00f0, DEF_STR( Coin_B ) ) // Verified Defualt is 2 coins 1 Credit
+/* 1c-1c, 2c-2c, 3c-3c & 4c-5c */
+	PORT_DIPNAME( 0x00f0, 0x00f0, DEF_STR( Coin_B ) ) /* Verified Defualt is 2 coins 1 Credit */
 	PORT_DIPSETTING(      0x0070, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(      0x0080, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(      0x0090, DEF_STR( 2C_1C ) )
-//	PORT_DIPSETTING(      0x0000, DEF_STR( 2C_1C ) ) // 2 Credits Start, 1 to continue
+/* PORT_DIPSETTING(      0x0000, DEF_STR( 2C_1C ) ) // 2 Credits Start, 1 to continue */
 	PORT_DIPSETTING(      0x00f0, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(      0x0060, DEF_STR( 2C_3C ) )
 	PORT_DIPSETTING(      0x00e0, DEF_STR( 1C_2C ) )
@@ -2779,17 +2598,17 @@ INPUT_PORTS_START( survarts )
 	PORT_DIPSETTING(      0x00c0, DEF_STR( 1C_4C ) )
 	PORT_DIPSETTING(      0x00b0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(      0x00a0, DEF_STR( 1C_6C ) )
-// "** ADDED MULTIPLE COIN FEATURE **"
+/* "** ADDED MULTIPLE COIN FEATURE **" */
 	PORT_DIPSETTING(      0x0050, "Multiple Coin Feature A" )
-// 2c-1c, 4c-2c, 5c-3c & 6c-4c
+/* 2c-1c, 4c-2c, 5c-3c & 6c-4c */
 	PORT_DIPSETTING(      0x0040, "Multiple Coin Feature B" )
-// 2c-1c, 4c-3c
+/* 2c-1c, 4c-3c */
 	PORT_DIPSETTING(      0x0030, "Multiple Coin Feature C" )
-// 1c-1c, 2c-2c, 3c-3c, 4c-4c, 5c-6c
+/* 1c-1c, 2c-2c, 3c-3c, 4c-4c, 5c-6c */
 	PORT_DIPSETTING(      0x0020, "Multiple Coin Feature D" )
-// 1c-1c, 2c-2c, 3c-3c & 4c-5c
+/* 1c-1c, 2c-2c, 3c-3c & 4c-5c */
 
-	PORT_START	// IN1 - $210004
+	PORT_START	/* IN1 - $210004 */
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -2813,7 +2632,7 @@ INPUT_PORTS_START( survarts )
 	PORT_DIPSETTING(      0x0080, "Heavy" )
 	PORT_DIPSETTING(      0x0000, "Heaviest" )
 
-	PORT_START	// IN2 - $210008
+	PORT_START	/* IN2 - $210008 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
@@ -2823,7 +2642,7 @@ INPUT_PORTS_START( survarts )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 
-	PORT_START	// IN3 - $21000a
+	PORT_START	/* IN3 - $21000a */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
@@ -2833,14 +2652,14 @@ INPUT_PORTS_START( survarts )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
 
-	PORT_START	// IN4 - $21000c
+	PORT_START	/* IN4 - $21000c */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(10)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(10)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW,  IPT_SERVICE1 )
 	PORT_BIT(  0x0008, IP_ACTIVE_LOW,  IPT_TILT     )
 	PORT_BIT(  0x00f0, IP_ACTIVE_LOW,  IPT_UNKNOWN  )
 
-	PORT_START	// IN5 - $500008
+	PORT_START	/* IN5 - $500008 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON6 ) PORT_PLAYER(1)
@@ -2851,12 +2670,8 @@ INPUT_PORTS_START( survarts )
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
 
-/***************************************************************************
-  Dyna Gears
-***************************************************************************/
-
 INPUT_PORTS_START( dynagear )
-	PORT_START	// IN0 - $210002
+	PORT_START	/* IN0 - $210002 */
 	PORT_DIPNAME( 0x000f, 0x000f, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(      0x0007, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(      0x0008, DEF_STR( 3C_1C ) )
@@ -2869,15 +2684,15 @@ INPUT_PORTS_START( dynagear )
 	PORT_DIPSETTING(      0x000b, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(      0x000a, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(      0x0000, "2 Credits Start, 1 to continue" )
-// "** ADDED MULTIPLE COIN FEATURE **"
+/* "** ADDED MULTIPLE COIN FEATURE **" */
 	PORT_DIPSETTING(      0x0005, "Multiple Coin Feature A" )
-// 2c-1c, 4c-2c, 5c-3c & 6c-4c
+/* 2c-1c, 4c-2c, 5c-3c & 6c-4c */
 	PORT_DIPSETTING(      0x0004, "Multiple Coin Feature B" )
-// 2c-1c, 4c-3c
+/* 2c-1c, 4c-3c */
 	PORT_DIPSETTING(      0x0003, "Multiple Coin Feature C" )
-// 1c-1c, 2c-2c, 3c-3c, 4c-4c, 5c-6c
+/* 1c-1c, 2c-2c, 3c-3c, 4c-4c, 5c-6c */
 	PORT_DIPSETTING(      0x0002, "Multiple Coin Feature D" )
-// 1c-1c, 2c-2c, 3c-3c & 4c-5c
+/* 1c-1c, 2c-2c, 3c-3c & 4c-5c */
 	PORT_DIPNAME( 0x00f0, 0x00f0, DEF_STR( Coin_B ) )
 	PORT_DIPSETTING(      0x0070, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(      0x0080, DEF_STR( 3C_1C ) )
@@ -2890,17 +2705,17 @@ INPUT_PORTS_START( dynagear )
 	PORT_DIPSETTING(      0x00b0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(      0x00a0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(      0x0000, "2 Credits Start, 1 to continue" )
-// "** ADDED MULTIPLE COIN FEATURE **"
+/* "** ADDED MULTIPLE COIN FEATURE **" */
 	PORT_DIPSETTING(      0x0050, "Multiple Coin Feature A" )
-// 2c-1c, 4c-2c, 5c-3c & 6c-4c
+/* 2c-1c, 4c-2c, 5c-3c & 6c-4c */
 	PORT_DIPSETTING(      0x0040, "Multiple Coin Feature B" )
-// 2c-1c, 4c-3c
+/* 2c-1c, 4c-3c */
 	PORT_DIPSETTING(      0x0030, "Multiple Coin Feature C" )
-// 1c-1c, 2c-2c, 3c-3c, 4c-4c, 5c-6c
+/* 1c-1c, 2c-2c, 3c-3c, 4c-4c, 5c-6c */
 	PORT_DIPSETTING(      0x0020, "Multiple Coin Feature D" )
-// 1c-1c, 2c-2c, 3c-3c & 4c-5c
+/* 1c-1c, 2c-2c, 3c-3c & 4c-5c */
 
-	PORT_START	// IN0 - $210004
+	PORT_START	/* IN0 - $210004 */
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -2924,7 +2739,7 @@ INPUT_PORTS_START( dynagear )
 	PORT_DIPSETTING(      0x0000, "3 Hearts" )
 	PORT_DIPSETTING(      0x0080, "4 Hearts" )
 
-	PORT_START	// IN2 - $210008
+	PORT_START	/* IN2 - $210008 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
@@ -2934,7 +2749,7 @@ INPUT_PORTS_START( dynagear )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 
-	PORT_START	// IN3 - $21000a
+	PORT_START	/* IN3 - $21000a */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
@@ -2944,7 +2759,7 @@ INPUT_PORTS_START( dynagear )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
 
-	PORT_START	// IN4 - $21000c
+	PORT_START	/* IN4 - $21000c */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(10)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(10)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW,  IPT_SERVICE1 )
@@ -2952,12 +2767,8 @@ INPUT_PORTS_START( dynagear )
 	PORT_BIT(  0x00f0, IP_ACTIVE_LOW,  IPT_UNKNOWN  )
 INPUT_PORTS_END
 
-/***************************************************************************
-                            Pachinko Sexy Reaction
-***************************************************************************/
-
 INPUT_PORTS_START( sxyreact )
-	PORT_START	// IN0 - $210002
+	PORT_START	/* IN0 - $210002 */
 	PORT_DIPNAME( 0x0007, 0x0007, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(      0x0005, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(      0x0006, DEF_STR( 2C_1C ) )
@@ -2968,23 +2779,25 @@ INPUT_PORTS_START( sxyreact )
 	PORT_DIPSETTING(      0x0001, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( 1C_6C ) )
 	PORT_BIT(     0x0038, IP_ACTIVE_LOW, IPT_UNUSED )
-//  PORT_DIPNAME( 0x0038, 0x0038, DEF_STR( Coin_B ) )
-//  PORT_DIPSETTING(      0x0028, DEF_STR( 3C_1C ) )
-//  PORT_DIPSETTING(      0x0030, DEF_STR( 2C_1C ) )
-//  PORT_DIPSETTING(      0x0038, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(      0x0020, DEF_STR( 1C_2C ) )
-//  PORT_DIPSETTING(      0x0018, DEF_STR( 1C_3C ) )
-//  PORT_DIPSETTING(      0x0010, DEF_STR( 1C_4C ) )
-//  PORT_DIPSETTING(      0x0008, DEF_STR( 1C_5C ) )
-//  PORT_DIPSETTING(      0x0000, DEF_STR( 1C_6C ) )
+/*
+ * PORT_DIPNAME( 0x0038, 0x0038, DEF_STR( Coin_B ) )
+ * PORT_DIPSETTING(      0x0028, DEF_STR( 3C_1C ) )
+ * PORT_DIPSETTING(      0x0030, DEF_STR( 2C_1C ) )
+ * PORT_DIPSETTING(      0x0038, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(      0x0020, DEF_STR( 1C_2C ) )
+ * PORT_DIPSETTING(      0x0018, DEF_STR( 1C_3C ) )
+ * PORT_DIPSETTING(      0x0010, DEF_STR( 1C_4C ) )
+ * PORT_DIPSETTING(      0x0008, DEF_STR( 1C_5C ) )
+ * PORT_DIPSETTING(      0x0000, DEF_STR( 1C_6C ) )
+ */
 	PORT_DIPNAME( 0x0040, 0x0040, "Credits To Play" )
 	PORT_DIPSETTING(      0x0040, "1" )
 	PORT_DIPSETTING(      0x0000, "2" )
-	PORT_DIPNAME( 0x0080, 0x0080, "Buy Balls With Credits" )	// press start
+	PORT_DIPNAME( 0x0080, 0x0080, "Buy Balls With Credits" )	/* press start */
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0080, DEF_STR( On ) )
 
-	PORT_START	// IN1 - $210004
+	PORT_START	/* IN1 - $210004 */
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -3007,20 +2820,20 @@ INPUT_PORTS_START( sxyreact )
 	PORT_DIPSETTING(      0x0080, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START	// IN2 - $210008
+	PORT_START	/* IN2 - $210008 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)	// -> ball sensor on
+	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)	/* -> ball sensor on */
 	PORT_BIT(  0x0008, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
 	PORT_BIT(  0x0010, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_2WAY PORT_PLAYER(1)
 	PORT_BIT(  0x0020, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_2WAY PORT_PLAYER(1)
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN3 - $21000a
-	PORT_BIT(  0x00ff, IP_ACTIVE_LOW, IPT_UNKNOWN )	// (player 2, only shown in test mode)
+	PORT_START	/* IN3 - $21000a */
+	PORT_BIT(  0x00ff, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* (player 2, only shown in test mode) */
 
-	PORT_START	// IN4 - $21000c
+	PORT_START	/* IN4 - $21000c */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(10)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_UNUSED   )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )
@@ -3028,21 +2841,17 @@ INPUT_PORTS_START( sxyreact )
 	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME("Test Advance") PORT_CODE(KEYCODE_F1)
 	PORT_BIT(  0x00e0, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 
-	PORT_START	// IN5 - $500002
-	PORT_BIT(  0x0001, IP_ACTIVE_HIGH,  IPT_SERVICE2 )	// ball switch on -> handle motor off
+	PORT_START	/* IN5 - $500002 */
+	PORT_BIT(  0x0001, IP_ACTIVE_HIGH,  IPT_SERVICE2 )	/* ball switch on -> handle motor off */
 
-	PORT_START	// IN6 - $500004
+	PORT_START	/* IN6 - $500004 */
 	PORT_BIT( 0xff, 0x00, IPT_PADDLE ) PORT_MINMAX(0,0xcf) PORT_SENSITIVITY(15) PORT_KEYDELTA(15) PORT_CENTERDELTA(0) PORT_CODE_DEC(KEYCODE_N) PORT_CODE_INC(KEYCODE_M)
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                                Twin Eagle II
-***************************************************************************/
-
 INPUT_PORTS_START( twineag2 )
-	PORT_START	// IN0 - $210002
-	PORT_DIPNAME( 0x000f, 0x000f, DEF_STR( Coin_A ) ) // No values listed for all "ON"
+	PORT_START	/* IN0 - $210002 */
+	PORT_DIPNAME( 0x000f, 0x000f, DEF_STR( Coin_A ) ) /* No values listed for all "ON" */
 	PORT_DIPSETTING(      0x0007, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(      0x0008, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(      0x0009, DEF_STR( 2C_1C ) )
@@ -3053,18 +2862,18 @@ INPUT_PORTS_START( twineag2 )
 	PORT_DIPSETTING(      0x000c, DEF_STR( 1C_4C ) )
 	PORT_DIPSETTING(      0x000b, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(      0x000a, DEF_STR( 1C_6C ) )
-// "** ADDED MULTIPLE COIN FEATURE **"
+/* "** ADDED MULTIPLE COIN FEATURE **" */
 	PORT_DIPSETTING(      0x0005, "Multiple Coin Feature A" )
-// 2c-1c, 4c-2c, 5c-3c & 6c-4c
+/* 2c-1c, 4c-2c, 5c-3c & 6c-4c */
 	PORT_DIPSETTING(      0x0004, "Multiple Coin Feature B" )
-// 2c-1c, 4c-3c
+/* 2c-1c, 4c-3c */
 	PORT_DIPSETTING(      0x0003, "Multiple Coin Feature C" )
-// 1c-1c, 2c-2c, 3c-3c, 4c-4c, 5c-6c
+/* 1c-1c, 2c-2c, 3c-3c, 4c-4c, 5c-6c */
 	PORT_DIPSETTING(      0x0002, "Multiple Coin Feature D" )
-// 1c-1c, 2c-2c, 3c-3c & 4c-5c
+/* 1c-1c, 2c-2c, 3c-3c & 4c-5c */
 	PORT_DIPSETTING(      0x0001, "Multiple Coin Feature E" )
-// 1c-1c, 2c-3c
-	PORT_DIPNAME( 0x00f0, 0x00f0, DEF_STR( Coin_B ) ) // No values listed for all "ON"
+/* 1c-1c, 2c-3c */
+	PORT_DIPNAME( 0x00f0, 0x00f0, DEF_STR( Coin_B ) ) /* No values listed for all "ON" */
 	PORT_DIPSETTING(      0x0070, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(      0x0080, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(      0x0090, DEF_STR( 2C_1C ) )
@@ -3075,19 +2884,19 @@ INPUT_PORTS_START( twineag2 )
 	PORT_DIPSETTING(      0x00c0, DEF_STR( 1C_4C ) )
 	PORT_DIPSETTING(      0x00b0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(      0x00a0, DEF_STR( 1C_6C ) )
-// "** ADDED MULTIPLE COIN FEATURE **"
+/* "** ADDED MULTIPLE COIN FEATURE **" */
 	PORT_DIPSETTING(      0x0050, "Multiple Coin Feature A" )
-// 2c-1c, 4c-2c, 5c-3c & 6c-4c
+/* 2c-1c, 4c-2c, 5c-3c & 6c-4c */
 	PORT_DIPSETTING(      0x0040, "Multiple Coin Feature B" )
-// 2c-1c, 4c-3c
+/* 2c-1c, 4c-3c */
 	PORT_DIPSETTING(      0x0030, "Multiple Coin Feature C" )
-// 1c-1c, 2c-2c, 3c-3c, 4c-4c, 5c-6c
+/* 1c-1c, 2c-2c, 3c-3c, 4c-4c, 5c-6c */
 	PORT_DIPSETTING(      0x0020, "Multiple Coin Feature D" )
-// 1c-1c, 2c-2c, 3c-3c & 4c-5c
+/* 1c-1c, 2c-2c, 3c-3c & 4c-5c */
 	PORT_DIPSETTING(      0x0010, "Multiple Coin Feature E" )
-// 1c-1c, 2c-3c
+/* 1c-1c, 2c-3c */
 
-	PORT_START	// IN1 - $210004
+	PORT_START	/* IN1 - $210004 */
 	PORT_DIPNAME( 0x0007, 0x0007, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(      0x0006, DEF_STR( Easiest ) )
 	PORT_DIPSETTING(      0x0005, DEF_STR( Easier ) )
@@ -3111,7 +2920,7 @@ INPUT_PORTS_START( twineag2 )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_SERVICE( 0x0080, IP_ACTIVE_LOW )
 
-	PORT_START	// IN2 - $210008
+	PORT_START	/* IN2 - $210008 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
@@ -3121,7 +2930,7 @@ INPUT_PORTS_START( twineag2 )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 
-	PORT_START	// IN3 - $21000a
+	PORT_START	/* IN3 - $21000a */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
@@ -3131,7 +2940,7 @@ INPUT_PORTS_START( twineag2 )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
 
-	PORT_START	// IN4 - $21000c
+	PORT_START	/* IN4 - $21000c */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(10)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(10)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW,  IPT_SERVICE1 )
@@ -3144,12 +2953,8 @@ INPUT_PORTS_START( twineag2 )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                                Ultra X
-***************************************************************************/
-
 INPUT_PORTS_START( ultrax )
-	PORT_START	// IN0 - $210002
+	PORT_START	/* IN0 - $210002 */
 	PORT_DIPNAME( 0x000f, 0x000f, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(      0x0008, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(      0x0009, DEF_STR( 2C_1C ) )
@@ -3169,21 +2974,21 @@ INPUT_PORTS_START( ultrax )
 	PORT_DIPSETTING(      0x00b0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(      0x00a0, DEF_STR( 1C_6C ) )
 
-	PORT_START	// IN1 - $210004
+	PORT_START	/* IN1 - $210004 */
 	PORT_DIPNAME( 0x0003, 0x0003, DEF_STR( Difficulty ) )
-	PORT_DIPSETTING(      0x0002, DEF_STR( Easy )	)	//$140
-	PORT_DIPSETTING(      0x0003, DEF_STR( Normal )	)	//$190
-	PORT_DIPSETTING(      0x0001, DEF_STR( Hard )	)	//$200
-	PORT_DIPSETTING(      0x0000, DEF_STR( Hardest )	)	//$300
+	PORT_DIPSETTING(      0x0002, DEF_STR( Easy )	)	/* $140 */
+	PORT_DIPSETTING(      0x0003, DEF_STR( Normal )	)	/* $190 */
+	PORT_DIPSETTING(      0x0001, DEF_STR( Hard )	)	/* $200 */
+	PORT_DIPSETTING(      0x0000, DEF_STR( Hardest )	)	/* $300 */
 	PORT_DIPNAME( 0x0014, 0x0004, "Country" )
 	PORT_DIPSETTING(      0x0000, "China" )
 	PORT_DIPSETTING(      0x0014, DEF_STR( Japan ) )
-//  PORT_DIPSETTING(      0x0010, DEF_STR( Japan ) )
+/* PORT_DIPSETTING(      0x0010, DEF_STR( Japan ) ) */
 	PORT_DIPSETTING(      0x0004, DEF_STR( World ) )
 	PORT_DIPNAME( 0x0008, 0x0008, DEF_STR( Free_Play ) )
 	PORT_DIPSETTING(      0x0008, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	// country            0x0010
+	/* country            0x0010 */
 	PORT_DIPNAME( 0x0020, 0x0020, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0020, DEF_STR( On ) )
@@ -3192,7 +2997,7 @@ INPUT_PORTS_START( ultrax )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_SERVICE( 0x0080, IP_ACTIVE_LOW )
 
-	PORT_START	// IN2 - $210008
+	PORT_START	/* IN2 - $210008 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
@@ -3202,7 +3007,7 @@ INPUT_PORTS_START( ultrax )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 
-	PORT_START	// IN3 - $21000a
+	PORT_START	/* IN3 - $21000a */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
@@ -3212,7 +3017,7 @@ INPUT_PORTS_START( ultrax )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
 
-	PORT_START	// IN4 - $21000c
+	PORT_START	/* IN4 - $21000c */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(10)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(10)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )
@@ -3222,12 +3027,8 @@ INPUT_PORTS_START( ultrax )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                               Vasara
-***************************************************************************/
-
 INPUT_PORTS_START( vasara )
-	PORT_START	// IN0 - $210002
+	PORT_START	/* IN0 - $210002 */
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Free_Play )  )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -3249,7 +3050,7 @@ INPUT_PORTS_START( vasara )
 	PORT_DIPSETTING(      0x0000, DEF_STR( 2C_3C ) )
 	PORT_DIPSETTING(      0x0080, DEF_STR( 1C_2C ) )
 
-	PORT_START	// IN1
+	PORT_START	/* IN1 */
 	PORT_DIPNAME( 0x0003, 0x0003, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(      0x0002, DEF_STR( Easy ) )
 	PORT_DIPSETTING(      0x0003, DEF_STR( Normal ) )
@@ -3272,7 +3073,7 @@ INPUT_PORTS_START( vasara )
 	PORT_DIPSETTING(      0x0080, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START	// IN2 - $210008
+	PORT_START	/* IN2 - $210008 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
@@ -3282,7 +3083,7 @@ INPUT_PORTS_START( vasara )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 
-	PORT_START	// IN3 - $21000a
+	PORT_START	/* IN3 - $21000a */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
@@ -3292,7 +3093,7 @@ INPUT_PORTS_START( vasara )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
 
-	PORT_START	// IN4 - $21000c
+	PORT_START	/* IN4 - $21000c */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(10)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(10)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )
@@ -3300,12 +3101,8 @@ INPUT_PORTS_START( vasara )
 	PORT_BIT(  0x00f0, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 INPUT_PORTS_END
 
-/***************************************************************************
-                               Vasara 2
-***************************************************************************/
-
 INPUT_PORTS_START( vasara2 )
-	PORT_START	// IN0 - $210002
+	PORT_START	/* IN0 - $210002 */
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Free_Play )  )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -3327,7 +3124,7 @@ INPUT_PORTS_START( vasara2 )
 	PORT_DIPSETTING(      0x0000, DEF_STR( 2C_3C ) )
 	PORT_DIPSETTING(      0x0080, DEF_STR( 1C_2C ) )
 
-	PORT_START	// IN1
+	PORT_START	/* IN1 */
 	PORT_DIPNAME( 0x0003, 0x0003, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(      0x0002, DEF_STR( Easy ) )
 	PORT_DIPSETTING(      0x0003, DEF_STR( Normal ) )
@@ -3351,7 +3148,7 @@ INPUT_PORTS_START( vasara2 )
 	PORT_DIPSETTING(      0x0080, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START	// IN2 - $210008
+	PORT_START	/* IN2 - $210008 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
@@ -3361,7 +3158,7 @@ INPUT_PORTS_START( vasara2 )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 
-	PORT_START	// IN3 - $21000a
+	PORT_START	/* IN3 - $21000a */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
@@ -3371,7 +3168,7 @@ INPUT_PORTS_START( vasara2 )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
 
-	PORT_START	// IN4 - $21000c
+	PORT_START	/* IN4 - $21000c */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(10)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(10)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )
@@ -3380,16 +3177,10 @@ INPUT_PORTS_START( vasara2 )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-
-
-                            Graphics Layouts
-
-
-***************************************************************************/
-
-/*  16 x 8 tiles. Depth is 8 bits, but can be decreased to 6 (and maybe
-    less) at runtime.   */
+/*
+ * 16 x 8 tiles. Depth is 8 bits, but can be decreased to 6 (and maybe
+ * less) at runtime.
+ */
 
 static const gfx_layout layout_16x8x8 =
 {
@@ -3421,8 +3212,8 @@ static const gfx_layout layout_16x8x6 =
 
 static const gfx_decode ssv_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &layout_16x8x8, 0, 0x8000/64 }, // [0] Sprites (256 colors)
-	{ REGION_GFX1, 0, &layout_16x8x6, 0, 0x8000/64 }, // [1] Sprites (64 colors)
+	{ REGION_GFX1, 0, &layout_16x8x8, 0, 0x8000/64 }, /* [0] Sprites (256 colors) */
+	{ REGION_GFX1, 0, &layout_16x8x6, 0, 0x8000/64 }, /* [1] Sprites (64 colors) */
 	{ -1 }
 };
 
@@ -3450,8 +3241,8 @@ static const gfx_layout layout_16x8x6_2 =
 
 static const gfx_decode eaglshot_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &layout_16x8x8_2, 0, 0x8000/64 }, // [0] Sprites (256 colors)
-	{ REGION_GFX1, 0, &layout_16x8x6_2, 0, 0x8000/64 }, // [1] Sprites (64 colors)
+	{ REGION_GFX1, 0, &layout_16x8x8_2, 0, 0x8000/64 }, /* [0] Sprites (256 colors) */
+	{ REGION_GFX1, 0, &layout_16x8x6_2, 0, 0x8000/64 }, /* [1] Sprites (64 colors) */
 	{ -1 }
 };
 
@@ -3468,20 +3259,12 @@ static const gfx_layout layout_16x16x8 =
 
 static const gfx_decode gdfs_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &layout_16x8x8,   0, 0x8000/64  }, // [0] Sprites (256 colors)
-	{ REGION_GFX1, 0, &layout_16x8x6,   0, 0x8000/64  }, // [1] Sprites (64 colors)
-	{ REGION_GFX2, 0, &layout_16x8x8_2, 0, 0x8000/64  }, // [2] Zooming Sprites (256 colors, decoded from ram)
-	{ REGION_GFX3, 0, &layout_16x16x8,  0, 0x8000/256 }, // [3] Tilemap
+	{ REGION_GFX1, 0, &layout_16x8x8,   0, 0x8000/64  }, /* [0] Sprites (256 colors) */
+	{ REGION_GFX1, 0, &layout_16x8x6,   0, 0x8000/64  }, /* [1] Sprites (64 colors) */
+	{ REGION_GFX2, 0, &layout_16x8x8_2, 0, 0x8000/64  }, /* [2] Zooming Sprites (256 colors, decoded from ram) */
+	{ REGION_GFX3, 0, &layout_16x16x8,  0, 0x8000/256 }, /* [3] Tilemap */
 	{ -1 }
 };
-
-/***************************************************************************
-
-
-                                Machine Drivers
-
-
-***************************************************************************/
 
 static struct ES5506interface es5506_interface =
 {
@@ -3491,17 +3274,14 @@ static struct ES5506interface es5506_interface =
 	REGION_SOUND4
 };
 
-/***************************************************************************
-
-    Some games (e.g. hypreac2) oddly map the high bits of the tile code
-    to the gfx roms: arranging the roms accordingly would waste tens of
-    megabytes. So we use a look-up table.
-
-    We also need to set up game specific offsets for sprites and layers
-    (at least until the CRT controlled will be emulated).
-
-***************************************************************************/
-
+/**
+ * Some games (e.g. hypreac2) oddly map the high bits of the tile code
+ * to the gfx roms: arranging the roms accordingly would waste tens of
+ * megabytes. So we use a look-up table.
+ *
+ * We also need to set up game specific offsets for sprites and layers
+ * (at least until the CRT controlled will be emulated).
+ */
 void init_ssv(void)
 {
 	int i;
@@ -3540,7 +3320,7 @@ DRIVER_INIT( gdfs )			{	init_ssv();
 DRIVER_INIT( hypreact )		{	init_ssv();
 								ssv_sprites_offsx = +0;	ssv_sprites_offsy = +0xf0;
 								ssv_tilemap_offsx = +0;	ssv_tilemap_offsy = -0xf7;	}
-DRIVER_INIT( hypreac2 )		{	hypreac2_init();	// different
+DRIVER_INIT( hypreac2 )		{	hypreac2_init();	/* different */
 								ssv_sprites_offsx = +0;	ssv_sprites_offsy = +0xf0;
 								ssv_tilemap_offsx = +0;	ssv_tilemap_offsy = -0xf8;	}
 DRIVER_INIT( janjans1 )		{	init_ssv();
@@ -3571,7 +3351,6 @@ DRIVER_INIT( ryorioh )		{	init_ssv();
 DRIVER_INIT( srmp4 )		{	init_ssv();
 								ssv_sprites_offsx = -8;	ssv_sprites_offsy = +0xf0;
 								ssv_tilemap_offsx = +0;	ssv_tilemap_offsy = -0xf0;
-//  ((UINT16 *)memory_region(REGION_USER1))[0x2b38/2] = 0x037a;   /* patch to see gal test mode */
 							}
 DRIVER_INIT( srmp7 )		{	init_ssv();
 								ssv_sprites_offsx = +0;	ssv_sprites_offsy = -0xf;
@@ -3585,7 +3364,7 @@ DRIVER_INIT( survarts )		{	init_ssv();
 DRIVER_INIT( dynagear )		{	init_ssv(); ssv_special = 3;
 								ssv_sprites_offsx = -8;	ssv_sprites_offsy = +0xec;
 								ssv_tilemap_offsx = +0;	ssv_tilemap_offsy = -0xec;	}
-DRIVER_INIT( sxyreact )		{	hypreac2_init();	// different
+DRIVER_INIT( sxyreact )		{	hypreac2_init();	/* different */
 								ssv_sprites_offsx = +0;	ssv_sprites_offsy = +0xe8;
 								ssv_tilemap_offsx = +0;	ssv_tilemap_offsy = -0xef;	}
 DRIVER_INIT( twineag2 )		{	init_ssv();interrupt_ultrax=1;
@@ -3895,134 +3674,116 @@ static MACHINE_DRIVER_START( jsk )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
 
-
-                                ROMs Loading
-
-
-***************************************************************************/
-
-
-/***************************************************************************
-
-                        Change Air Blade (Japan)
-
-Change Air Blade
-Sammy, 1999
-
-ROM board for use with System SSV Main Board
-PCB No: P1-112C
-
-Fairly sparsely populated board containing not much except....
-
-RAM   : 6262 (x1)
-OTHER : 3.6V Ni-Cd Battery
-PALs  : (x1, labelled AC412G00)
-
-ROMs  : (Filename  = ROM Label)
-        (Extension = PCB Location)
-------------------------------
-AC1801M01.U6    32M Mask
-AC1802M01.U9    32M Mask
-
-AC1805M01.U8    32M Mask
-AC1806M01.U11   32M Mask
-
-AC1803M01.U7    32M Mask
-AC1804M01.U10   32M Mask
-
-AC1807M01.U41   32M Mask
-AC1810E01.U32   27C160
-
-
-***************************************************************************/
+/*
+ *                         Change Air Blade (Japan)
+ *
+ * Change Air Blade
+ * Sammy, 1999
+ *
+ * ROM board for use with System SSV Main Board
+ * PCB No: P1-112C
+ *
+ * Fairly sparsely populated board containing not much except....
+ *
+ * RAM   : 6262 (x1)
+ * OTHER : 3.6V Ni-Cd Battery
+ * PALs  : (x1, labelled AC412G00)
+ *
+ * ROMs  : (Filename  = ROM Label)
+ *         (Extension = PCB Location)
+ * AC1801M01.U6    32M Mask
+ * AC1802M01.U9    32M Mask
+ *
+ * AC1805M01.U8    32M Mask
+ * AC1806M01.U11   32M Mask
+ *
+ * AC1803M01.U7    32M Mask
+ * AC1804M01.U10   32M Mask
+ *
+ * AC1807M01.U41   32M Mask
+ * AC1810E01.U32   27C160
+ */
 
 ROM_START( cairblad )
 	ROM_REGION16_LE( 0x200000, REGION_USER1, 0 )		/* V60 Code */
-	ROM_LOAD16_WORD( "ac1810e0.u32",  0x000000, 0x200000, CRC(13a0b4c2) SHA1(3498303e9b186ab329ee761cee9d4cb8ed552455) ) // AC1810E01.U32    27C160
+	ROM_LOAD16_WORD( "ac1810e0.u32",  0x000000, 0x200000, CRC(13a0b4c2) SHA1(3498303e9b186ab329ee761cee9d4cb8ed552455) ) /* AC1810E01.U32    27C160 */
 
 	ROM_REGION( 0x2000000, REGION_GFX1, ROMREGION_DISPOSE )	/* Sprites */
-	ROM_LOAD( "ac1801m0.u6",  0x0000000, 0x400000, CRC(1b2b6943) SHA1(95c5dc0ed1d533b2285452c8546346d96a90d097) ) // AC1801M01.U6    32M Mask
-	ROM_LOAD( "ac1802m0.u9",  0x0400000, 0x400000, CRC(e053b087) SHA1(9569e79c6363e8f97c27aacaa29d25cf32c4b4c1) ) // AC1802M01.U9    32M Mask
+	ROM_LOAD( "ac1801m0.u6",  0x0000000, 0x400000, CRC(1b2b6943) SHA1(95c5dc0ed1d533b2285452c8546346d96a90d097) ) /* AC1801M01.U6    32M Mask */
+	ROM_LOAD( "ac1802m0.u9",  0x0400000, 0x400000, CRC(e053b087) SHA1(9569e79c6363e8f97c27aacaa29d25cf32c4b4c1) ) /* AC1802M01.U9    32M Mask */
 
-	ROM_LOAD( "ac1803m0.u7",  0x0800000, 0x400000, CRC(45484866) SHA1(5e2f06743906be298202eafc233b76762d60d8aa) ) // AC1803M01.U7    32M Mask
-	ROM_LOAD( "ac1804m0.u10", 0x0c00000, 0x400000, CRC(5e0b2285) SHA1(b3b8f249c1b1b2e9438ebc3a669f3ebfb5aa5feb) ) // AC1804M01.U10   32M Mask
+	ROM_LOAD( "ac1803m0.u7",  0x0800000, 0x400000, CRC(45484866) SHA1(5e2f06743906be298202eafc233b76762d60d8aa) ) /* AC1803M01.U7    32M Mask */
+	ROM_LOAD( "ac1804m0.u10", 0x0c00000, 0x400000, CRC(5e0b2285) SHA1(b3b8f249c1b1b2e9438ebc3a669f3ebfb5aa5feb) ) /* AC1804M01.U10   32M Mask */
 
-	ROM_LOAD( "ac1805m0.u8",  0x1000000, 0x400000, CRC(19771f43) SHA1(d6a05392c58d3f60d666e08b3a82f06fa2c8e3a3) ) // AC1805M01.U8    32M Mask
-	ROM_LOAD( "ac1806m0.u11", 0x1400000, 0x400000, CRC(816b97dc) SHA1(3737cb37a4db720901661fa9b4e30c44181efb94) ) // AC1806M01.U11   32M Mask
+	ROM_LOAD( "ac1805m0.u8",  0x1000000, 0x400000, CRC(19771f43) SHA1(d6a05392c58d3f60d666e08b3a82f06fa2c8e3a3) ) /* AC1805M01.U8    32M Mask */
+	ROM_LOAD( "ac1806m0.u11", 0x1400000, 0x400000, CRC(816b97dc) SHA1(3737cb37a4db720901661fa9b4e30c44181efb94) ) /* AC1806M01.U11   32M Mask */
 
 	ROM_FILL(                 0x1800000, 0x800000, 0          )
 
 	ROM_REGION16_BE( 0x400000, REGION_SOUND1, 0 )	/* Samples */
-	ROM_LOAD16_WORD_SWAP( "ac1410m0.u41", 0x000000, 0x400000, CRC(ecf1f255) SHA1(984b1529b8f0c7d94ea713c85d71df00f54eba79) ) // AC1807M01.U41   32M Mask
+	ROM_LOAD16_WORD_SWAP( "ac1410m0.u41", 0x000000, 0x400000, CRC(ecf1f255) SHA1(984b1529b8f0c7d94ea713c85d71df00f54eba79) ) /* AC1807M01.U41   32M Mask */
 ROM_END
 
 
-/***************************************************************************
-
-                        Drift Out '94 - The hard order
-
-----------------------
-System SSV (STA-0001B)
-----------------------
-CPU  : NEC D70615GD-16-S (V60)
-Sound: Ensoniq ES5506 (OTTOR2)
-OSC  : 42.9545MHz(X2) 48.0000MHz(X3)
-
-Custom chips:
-ST-0004 (Video DAC?)
-ST-0005 (Parallel I/O?)
-ST-0006 (Video controller)
-ST-0007 (System controller)
-
-Program Work RAM  : 256Kbitx2 (expandable to 1Mx2)
-Object Work RAM   : 1Mbitx2
-Color Palette RAM : 256Kbitx3 (expandable to 1Mx3)
-
--------------------------
-SSV Subboard (VISCO-001B)
--------------------------
-ROMs:
-visco-33.bin - Main programs (27c4000)
-visco-37.bin /
-
-vg003-19.u26 - Data? (mask, read as 27c160)
-
-vg003-17.u22 - Samples (mask, read as 27c160)
-vg003-18.u15 /
-
-vg003-01.a0 - Graphics (mask, read as 27c160)
-vg003-05.a1 |
-vg003-09.a2 |
-vg009-13.a3 |
-vg009-02.b0 |
-vg003-06.b1 |
-vg003-10.b2 |
-vg003-14.b3 |
-vg003-03.c0 |
-vg003-07.c1 |
-vg003-11.c2 |
-vg003-15.c3 |
-vg003-04.d0 |
-vg003-08.d1 |
-vg003-12.d2 |
-vg003-16.d3 /
-
-GAL:
-vg003-22.u29 (16V8)
-
-Custom chip:
-ST010 (maybe D78C10?)
-
-Others:
-Lithium battery + MB3790 + LH5168D-10L
-
-***************************************************************************/
+/*
+ *                         Drift Out '94 - The hard order
+ *
+ * System SSV (STA-0001B)
+ * CPU  : NEC D70615GD-16-S (V60)
+ * Sound: Ensoniq ES5506 (OTTOR2)
+ * OSC  : 42.9545MHz(X2) 48.0000MHz(X3)
+ *
+ * Custom chips:
+ * ST-0004 (Video DAC?)
+ * ST-0005 (Parallel I/O?)
+ * ST-0006 (Video controller)
+ * ST-0007 (System controller)
+ *
+ * Program Work RAM  : 256Kbitx2 (expandable to 1Mx2)
+ * Object Work RAM   : 1Mbitx2
+ * Color Palette RAM : 256Kbitx3 (expandable to 1Mx3)
+ *
+ * SSV Subboard (VISCO-001B)
+ * ROMs:
+ * visco-33.bin - Main programs (27c4000)
+ * visco-37.bin /
+ *
+ * vg003-19.u26 - Data? (mask, read as 27c160)
+ *
+ * vg003-17.u22 - Samples (mask, read as 27c160)
+ * vg003-18.u15 /
+ *
+ * vg003-01.a0 - Graphics (mask, read as 27c160)
+ * vg003-05.a1 |
+ * vg003-09.a2 |
+ * vg009-13.a3 |
+ * vg009-02.b0 |
+ * vg003-06.b1 |
+ * vg003-10.b2 |
+ * vg003-14.b3 |
+ * vg003-03.c0 |
+ * vg003-07.c1 |
+ * vg003-11.c2 |
+ * vg003-15.c3 |
+ * vg003-04.d0 |
+ * vg003-08.d1 |
+ * vg003-12.d2 |
+ * vg003-16.d3 /
+ *
+ * GAL:
+ * vg003-22.u29 (16V8)
+ *
+ * Custom chip:
+ * ST010 (maybe D78C10?)
+ *
+ * Others:
+ * Lithium battery + MB3790 + LH5168D-10L
+ */
 
 ROM_START( drifto94 )
 	ROM_REGION16_LE( 0x400000, REGION_USER1, 0 )		/* V60 Code */
-	ROM_LOAD16_WORD( "vg003-19.u26", 0x000000, 0x200000, CRC(238e5e2b) SHA1(fe58f571857804263642d7d089df962327a007b6) )	// "SoundDriverV1.1a"
+	ROM_LOAD16_WORD( "vg003-19.u26", 0x000000, 0x200000, CRC(238e5e2b) SHA1(fe58f571857804263642d7d089df962327a007b6) )	/* "SoundDriverV1.1a" */
 	ROM_LOAD16_BYTE( "visco-37.u37", 0x200000, 0x080000, CRC(78fa3ccb) SHA1(0c79ff1aa31e7ca1eeb14fbef7774278fa83ba44) )
 	ROM_RELOAD(                      0x300000, 0x080000             )
 	ROM_LOAD16_BYTE( "visco-33.u33", 0x200001, 0x080000, CRC(88351146) SHA1(1decce44b5d244b57676177f417e4937d7088124) )
@@ -4056,88 +3817,85 @@ ROM_START( drifto94 )
 	ROM_LOAD16_BYTE( "vg003-18.u15", 0x000000, 0x200000, CRC(511b3e93) SHA1(09eda175c8f1b21c18645519cc6e89c6ca1fc5de) )
 
 	ROM_REGION( 0x11000, REGION_USER3, ROMREGION_DISPOSE )	/* ST010 DSP, not emulated */
-	ROM_LOAD( "st010.bin", 0x00000, 0x11000, CRC(aa11ee2d) SHA1(cc1984e989cb94e3dcbb5f99e085b5414e18a017) ) // BPMicro-compatible dump
+	ROM_LOAD( "st010.bin", 0x00000, 0x11000, CRC(aa11ee2d) SHA1(cc1984e989cb94e3dcbb5f99e085b5414e18a017) ) /* BPMicro-compatible dump */
 ROM_END
 
 
-/***************************************************************************
-
-Eagle Shot Golf
-Sammy, 1994
-
-GOLF ROM
-|----------------------------------------|
-| 514400                    GAL SI3-11   |
-|                           GAL SI3-12   |
-| 514400                                 |
-|          SI003-06.u31    SI003-09.u18  |
-| 514400                                 |
-|                                        |
-| 514400   SI003-05.u30    SI003-10.u20  |
-|                                        |
-| 514400                                 |
-|          SI003-04.u10                  |
-| 514400                                 |
-|                                        |
-| 514400   SI003-03.u11                  |
-|                                        |
-| 514400                                 |
-|          SI003-02.u12                  |
-|                                        |
-|                                        |
-|          SI003-01.u13    SI003-07.U23  |
-|                                        |
-|                                        |
-|                          SI003-08.U24  |
-|                                        |
-|                             uPD4701    |
-|                                        |
-|                             mc14584b   |
-|                                        |
-|                                 P1     |
-|-------------------------------||||||---|
-
- mc14584b - Motorola HEX Schmitt Trigger
-  uPD4701 - Mouse/Trackball interface by NEC
-   514400 - Hatachi HM514400BS7 1M x 4 DRAM (4 Megs of RAM)
-      GAL - GAL16V8B
-       P1 - 6 Pin trackball connector (same pinout as Golden Tee 9x series)
-
-Lower PCB
-PCB Number: GOLF ROM PCB
-RAM       : HM514400 (x8)
-PALs      : GAL16V8 (x2) labelled SI3-11 & SI3-12
-OTHER     : NEC D4701AC
-            Controls probably trackball, has 6 pin connector hooked up to a
-            mc14584b Logic IC. Joystick appears to be used also for selecting
-            stance, club and direction.
-
-ROMs      : U18 & U20 are used for main program.
-            All rest are 16M Mask
-            U23 & U24 are sound related, all others for GFX.
-
-Loc  ROMs           Use & eprom type
------------------------------------------
-U18  si003-09.prl - V60 Program (27C4001)
-U20  si003-10.prh /
-
-U23  si003-07.s0 - Samples (16M-Mask)
-U24  si003-08.s1 /
-
-U13  si003-01.d0 - Graphics (16M-Mask)
-U12  si003-02.d1 |
-U11  si003-03.d2 |
-U10  si003-04.d3 |
-U30  si003-05.d4 |
-U31  si003-06.d5 /
-
-NOTE: The "s" and "d" designations above are silk-screened on the rom PCB.
-
-Chips of note:  mc14584b - Motorola HEX Schmitt Trigger
-
-This chip is used for the trackball trigger / reading / converting values
-
-***************************************************************************/
+/*
+ * Eagle Shot Golf
+ * Sammy, 1994
+ *
+ * GOLF ROM
+ * |----------------------------------------|
+ * | 514400                    GAL SI3-11   |
+ * |                           GAL SI3-12   |
+ * | 514400                                 |
+ * |          SI003-06.u31    SI003-09.u18  |
+ * | 514400                                 |
+ * |                                        |
+ * | 514400   SI003-05.u30    SI003-10.u20  |
+ * |                                        |
+ * | 514400                                 |
+ * |          SI003-04.u10                  |
+ * | 514400                                 |
+ * |                                        |
+ * | 514400   SI003-03.u11                  |
+ * |                                        |
+ * | 514400                                 |
+ * |          SI003-02.u12                  |
+ * |                                        |
+ * |                                        |
+ * |          SI003-01.u13    SI003-07.U23  |
+ * |                                        |
+ * |                                        |
+ * |                          SI003-08.U24  |
+ * |                                        |
+ * |                             uPD4701    |
+ * |                                        |
+ * |                             mc14584b   |
+ * |                                        |
+ * |                                 P1     |
+ * |-------------------------------||||||---|
+ *
+ *  mc14584b - Motorola HEX Schmitt Trigger
+ *   uPD4701 - Mouse/Trackball interface by NEC
+ *    514400 - Hatachi HM514400BS7 1M x 4 DRAM (4 Megs of RAM)
+ *       GAL - GAL16V8B
+ *        P1 - 6 Pin trackball connector (same pinout as Golden Tee 9x series)
+ *
+ * Lower PCB
+ * PCB Number: GOLF ROM PCB
+ * RAM       : HM514400 (x8)
+ * PALs      : GAL16V8 (x2) labelled SI3-11 & SI3-12
+ * OTHER     : NEC D4701AC
+ *             Controls probably trackball, has 6 pin connector hooked up to a
+ *             mc14584b Logic IC. Joystick appears to be used also for selecting
+ *             stance, club and direction.
+ *
+ * ROMs      : U18 & U20 are used for main program.
+ *             All rest are 16M Mask
+ *             U23 & U24 are sound related, all others for GFX.
+ *
+ * Loc  ROMs           Use & eprom type
+ * U18  si003-09.prl - V60 Program (27C4001)
+ * U20  si003-10.prh /
+ *
+ * U23  si003-07.s0 - Samples (16M-Mask)
+ * U24  si003-08.s1 /
+ *
+ * U13  si003-01.d0 - Graphics (16M-Mask)
+ * U12  si003-02.d1 |
+ * U11  si003-03.d2 |
+ * U10  si003-04.d3 |
+ * U30  si003-05.d4 |
+ * U31  si003-06.d5 /
+ *
+ * NOTE: The "s" and "d" designations above are silk-screened on the rom PCB.
+ *
+ * Chips of note:  mc14584b - Motorola HEX Schmitt Trigger
+ *
+ * This chip is used for the trackball trigger / reading / converting values
+ */
 
 ROM_START( eaglshot )
 	ROM_REGION16_LE( 0x100000, REGION_USER1, 0 )		/* V60 Code */
@@ -4194,15 +3952,13 @@ ROM_START( eaglshotj )
 ROM_END
 
 
-/***************************************************************************
-
-                    (Mahjong) Hyper Reaction (Japan)
-
-(c)1995 Sammy, SSV system
-
-P1-102A (ROM board)
-
-***************************************************************************/
+/*
+ *                     (Mahjong) Hyper Reaction (Japan)
+ *
+ * (c)1995 Sammy, SSV system
+ *
+ * P1-102A (ROM board)
+ */
 
 ROM_START( hypreact )
 	ROM_REGION16_LE( 0x100000, REGION_USER1, 0 )		/* V60 Code */
@@ -4224,7 +3980,7 @@ ROM_START( hypreact )
 
 	ROM_FILL(                 0x1200000, 0x600000, 0          )
 
-//  The chip seems to use REGION1 too, but produces no sound from there.
+/* The chip seems to use REGION1 too, but produces no sound from there. */
 
 	ROM_REGION16_BE( 0x400000, REGION_SOUND3, 0 )	/* Samples */
 	ROM_LOAD16_WORD_SWAP( "s14-1-04.u4", 0x000000, 0x200000, CRC(a5955336) SHA1(1ac0f5d27224e93acfe449d8ca5c3ab3b7f5dd8c) )
@@ -4232,15 +3988,13 @@ ROM_START( hypreact )
 ROM_END
 
 
-/***************************************************************************
-
-                    (Mahjong) Hyper Reaction 2 (Japan)
-
-(c)1997 Sammy,SSV system
-
-P1-112A (ROM board)
-
-***************************************************************************/
+/*
+ *                     (Mahjong) Hyper Reaction 2 (Japan)
+ *
+ * (c)1997 Sammy,SSV system
+ *
+ * P1-112A (ROM board)
+ */
 
 ROM_START( hypreac2 )
 	ROM_REGION16_LE( 0x200000, REGION_USER1, 0 )		/* V60 Code */
@@ -4275,13 +4029,11 @@ ROM_START( hypreac2 )
 ROM_END
 
 
-/***************************************************************************
-
-             Lovely Pop Mahjong Jangjang Shimasho (Japan)
-
-(c)1996 Visco, SSV System
-
-***************************************************************************/
+/*
+ *              Lovely Pop Mahjong Jangjang Shimasho (Japan)
+ *
+ * (c)1996 Visco, SSV System
+ */
 
 ROM_START( janjans1 )
 	ROM_REGION16_LE( 0x400000, REGION_USER1, 0 )		/* V60 Code */
@@ -4315,20 +4067,18 @@ ROM_START( janjans1 )
 	ROM_LOAD16_BYTE( "jj1-snd1.bin", 0x000000, 0x200000, CRC(9b3a7ae5) SHA1(193743fcce779c4a8a73a44c54b5391d08116331) )
 ROM_END
 
-/***************************************************************************
-
-            Lovely Pop Mahjong JangJang Shimasho 2 (Japan)
-
-(c)1996-2000 Visco
-
-This game runs on SSV hardware. The game PCB is VISCO-JJ1
-The game PCB contains mostly just ROMs and logic, plus....
-NEC D71051 (DIP28)
-8MHz OSC TI 75175 (DIP8)
-2x PALs (near program ROMs)
-2x 8-pin connectors for extra controls
-
-***************************************************************************/
+/*
+ *             Lovely Pop Mahjong JangJang Shimasho 2 (Japan)
+ *
+ * (c)1996-2000 Visco
+ *
+ * This game runs on SSV hardware. The game PCB is VISCO-JJ1
+ * The game PCB contains mostly just ROMs and logic, plus....
+ * NEC D71051 (DIP28)
+ * 8MHz OSC TI 75175 (DIP8)
+ * 2x PALs (near program ROMs)
+ * 2x 8-pin connectors for extra controls
+ */
 
 ROM_START( janjans2 )
     ROM_REGION16_LE( 0x400000, REGION_USER1, 0 )        /* V60 Code */
@@ -4359,36 +4109,34 @@ ROM_START( janjans2 )
 ROM_END
 
 
-/***************************************************************************
-
-                            Joryuu Syougi Kyoushitsu
-
-(c)1997 Visco, System SSV ROM board
-
-CPU : NEC JAPAN D70732GD-25 (C)NEC1991 V810 9651MK007
-OSC : 48.0000MHz
-
-ROMs:
-JSK-U4 .BIN [ec22fb41] - (27c1001)
-JSK-U24.BIN [1fa6e156]  |
-JSK-U38.BIN [8e5c0de3]  |
-JSK-U52.BIN [19cc585f] /
-
-JSK-U71.BIN [b529f331] - (27c1001)
-JSK-U72.BIN [41ed8a9f] /
-
-JSK-S0.U65  [8d1a9aeb] - (16M mask)
-
-JSK-A0.BIN  [4bac3196] - (16M mask)
-JSK-B0.BIN  [40664e5a]  |
-JSK-C0.BIN  [2a230e64]  |
-JSK-D0.BIN  [911e53a6] /
-
-GAL (not dumped):
-U53.BIN     [--------] - GAL16V8B
-U70.BIN     [--------] /
-
-***************************************************************************/
+/*
+ *                             Joryuu Syougi Kyoushitsu
+ *
+ * (c)1997 Visco, System SSV ROM board
+ *
+ * CPU : NEC JAPAN D70732GD-25 (C)NEC1991 V810 9651MK007
+ * OSC : 48.0000MHz
+ *
+ * ROMs:
+ * JSK-U4 .BIN [ec22fb41] - (27c1001)
+ * JSK-U24.BIN [1fa6e156]  |
+ * JSK-U38.BIN [8e5c0de3]  |
+ * JSK-U52.BIN [19cc585f] /
+ *
+ * JSK-U71.BIN [b529f331] - (27c1001)
+ * JSK-U72.BIN [41ed8a9f] /
+ *
+ * JSK-S0.U65  [8d1a9aeb] - (16M mask)
+ *
+ * JSK-A0.BIN  [4bac3196] - (16M mask)
+ * JSK-B0.BIN  [40664e5a]  |
+ * JSK-C0.BIN  [2a230e64]  |
+ * JSK-D0.BIN  [911e53a6] /
+ *
+ * GAL (not dumped):
+ * U53.BIN     [--------] - GAL16V8B
+ * U70.BIN     [--------] /
+ */
 
 ROM_START( jsk )
 	ROM_REGION16_LE( 0x100000, REGION_USER1, 0 )		/* V60 Code */
@@ -4421,15 +4169,13 @@ ROM_START( jsk )
 ROM_END
 
 
-/***************************************************************************
-
-                Dramatic Adventure Quiz Keith & Lucy (Japan)
-
-(c)1993 Visco, SSV system
-
-STS-0001 (ROM board)
-
-***************************************************************************/
+/*
+ *                 Dramatic Adventure Quiz Keith & Lucy (Japan)
+ *
+ * (c)1993 Visco, SSV system
+ *
+ * STS-0001 (ROM board)
+ */
 
 ROM_START( pastelis )
 	ROM_REGION16_LE( 0x200000, REGION_USER1, 0 )
@@ -4458,7 +4204,7 @@ ROM_END
 
 ROM_START( keithlcy )
 	ROM_REGION16_LE( 0x200000, REGION_USER1, 0 )		/* V60 Code */
-	ROM_LOAD16_WORD( "vg002-07.u28", 0x000000, 0x100000, CRC(57f80ff5) SHA1(9dcc35a79d3799407190d113e0f1b57864d6c56a) )	// "SETA SoundDriver"
+	ROM_LOAD16_WORD( "vg002-07.u28", 0x000000, 0x100000, CRC(57f80ff5) SHA1(9dcc35a79d3799407190d113e0f1b57864d6c56a) )	/* "SETA SoundDriver" */
 	ROM_LOAD16_BYTE( "kl-p0l.u26",   0x100000, 0x080000, CRC(d7b177fb) SHA1(2a3533b952a7b2404720916662743c144e870c0b) )
 	ROM_LOAD16_BYTE( "kl-p0h.u27",   0x100001, 0x080000, CRC(9de7add4) SHA1(16f4405b12734cb6a83cff8be21d03bb3c2e2266) )
 
@@ -4474,38 +4220,36 @@ ROM_START( keithlcy )
 ROM_END
 
 
-/***************************************************************************
-
-                            Koi Koi Shimasho 2 (Japan)
-
-(c)1997 Visco, SSV System
-
-VISCO-JJ1 (same board as janjans1)
-
-OSC  :8.00000MHz
-
-KK2_A0.BIN   [0c89a9ae] GFX (32M mask)
-KK2_A1.BIN   [3f85ff19]  |
-KK2_B0.BIN   [4d028972]  |
-KK2_B1.BIN   [16e085f7]  |
-KK2_C0.BIN   [34b699d9]  |
-KK2_C1.BIN   [896fbb6f]  |
-KK2_D0.BIN   [0e3005a4]  |
-KK2_D1.BIN   [0116a5fb] /
-
-U26.BIN      [4be937a1] Programs (27c4001) (PROL)
-U27.BIN      [25f39d93] /                  (PROH)
-
-KK2_SND0.BIN [b27eaa94] Sound (16M mask)
-KK2_SND1.BIN [e5a963e1] /
-
-(socket for DATA ROM is empty)
-
-***************************************************************************/
+/*
+ *                             Koi Koi Shimasho 2 (Japan)
+ *
+ * (c)1997 Visco, SSV System
+ *
+ * VISCO-JJ1 (same board as janjans1)
+ *
+ * OSC  :8.00000MHz
+ *
+ * KK2_A0.BIN   [0c89a9ae] GFX (32M mask)
+ * KK2_A1.BIN   [3f85ff19]  |
+ * KK2_B0.BIN   [4d028972]  |
+ * KK2_B1.BIN   [16e085f7]  |
+ * KK2_C0.BIN   [34b699d9]  |
+ * KK2_C1.BIN   [896fbb6f]  |
+ * KK2_D0.BIN   [0e3005a4]  |
+ * KK2_D1.BIN   [0116a5fb] /
+ *
+ * U26.BIN      [4be937a1] Programs (27c4001) (PROL)
+ * U27.BIN      [25f39d93] /                  (PROH)
+ *
+ * KK2_SND0.BIN [b27eaa94] Sound (16M mask)
+ * KK2_SND1.BIN [e5a963e1] /
+ *
+ * (socket for DATA ROM is empty)
+ */
 
 ROM_START( koikois2 )
 	ROM_REGION16_LE( 0x400000, REGION_USER1, 0 )		/* V60 Code */
-//  socket for DATA ROM is empty
+/* socket for DATA ROM is empty */
 	ROM_LOAD16_BYTE( "u26.bin", 0x200000, 0x080000, CRC(4be937a1) SHA1(b2c22ec12fc110984bd1914f8e3e16a8cb866816) )
 	ROM_RELOAD(                 0x300000, 0x080000             )
 	ROM_LOAD16_BYTE( "u27.bin", 0x200001, 0x080000, CRC(25f39d93) SHA1(a36bc2fe5657f6ceada724fd42843e19408b39b8) )
@@ -4538,20 +4282,18 @@ ROM_START( koikois2 )
 ROM_END
 
 
-/***************************************************************************
-
-                        Meosis Magic (Japan, BET?)
-
-(c)1996 Sammy, SSV System
-
-P1-105A
-
-Custom:     DX-102 (I/O)
-Others:     M62X42B (RTC?)
-            64k SRAM (Back up)
-            Ni-Cd Battery
-
-***************************************************************************/
+/*
+ *                         Meosis Magic (Japan, BET?)
+ *
+ * (c)1996 Sammy, SSV System
+ *
+ * P1-105A
+ *
+ * Custom:     DX-102 (I/O)
+ * Others:     M62X42B (RTC?)
+ *             64k SRAM (Back up)
+ *             Ni-Cd Battery
+ */
 
 ROM_START( meosism )
 	ROM_REGION16_LE( 0x100000, REGION_USER1, 0 )		/* V60 Code */
@@ -4564,7 +4306,7 @@ ROM_START( meosism )
 	ROM_LOAD( "s15-1-5.u9", 0x400000, 0x200000, CRC(c0414b97) SHA1(3ca8423e04f606981d158065e38431f2509e1daa) )
 	ROM_LOAD( "s15-1-6.u8", 0x600000, 0x200000, CRC(d721aeb6) SHA1(3bef7e027a0e14fbf589aee32a6d9cab779da7d4) )
 
-//  The chip seems to use REGION1 too, but produces no sound from there.
+/* The chip seems to use REGION1 too, but produces no sound from there. */
 
 	ROM_REGION16_BE( 0x400000, REGION_SOUND3, 0 )	/* Samples */
 	ROM_LOAD16_WORD_SWAP( "s15-1-4.u45", 0x000000, 0x200000, CRC(0c6738a7) SHA1(acf9056bb052db7a11cf903d77ab16425d813835) )
@@ -4572,35 +4314,33 @@ ROM_START( meosism )
 ROM_END
 
 
-/***************************************************************************
-
-                            Monster Slider (Japan)
-
-(c)1997 Visco/PATT, System SSV
-
-ms-pl.bin - V60 main program (27c4000, low)
-ms-ph.bin - V60 main program (27c4000, high)
-
-ms-snd0.bin \
-            |- sound data (read as 27c160)
-ms-snd1.bin /
-
-ms-a0.bin \
-ms-b0.bin |- Graphics (read as 27c160)
-ms-c0.bin /
-
-ms-a1.bin \
-ms-b1.bin |- Graphics (27c4100)
-ms-c1.bin /
-
-vg001-14 \
-         |- (GAL16V8. not dumped)
-vg001-15 /
-
-Other parts:    uPD71051
-                OSC 8.0000MHz
-
-***************************************************************************/
+/*
+ *                             Monster Slider (Japan)
+ *
+ * (c)1997 Visco/PATT, System SSV
+ *
+ * ms-pl.bin - V60 main program (27c4000, low)
+ * ms-ph.bin - V60 main program (27c4000, high)
+ *
+ * ms-snd0.bin \
+ *             |- sound data (read as 27c160)
+ * ms-snd1.bin /
+ *
+ * ms-a0.bin \
+ * ms-b0.bin |- Graphics (read as 27c160)
+ * ms-c0.bin /
+ *
+ * ms-a1.bin \
+ * ms-b1.bin |- Graphics (27c4100)
+ * ms-c1.bin /
+ *
+ * vg001-14 \
+ *          |- (GAL16V8. not dumped)
+ * vg001-15 /
+ *
+ * Other parts:    uPD71051
+ *                 OSC 8.0000MHz
+ */
 
 ROM_START( mslider )
 	ROM_REGION16_LE( 0x100000, REGION_USER1, 0 )		/* V60 Code */
@@ -4625,13 +4365,11 @@ ROM_START( mslider )
 ROM_END
 
 
-/***************************************************************************
-
-                    Gourmet Battle Quiz Ryohrioh CooKing (Japan)
-
-(c)1998 Visco, SSV System
-
-***************************************************************************/
+/*
+ *                     Gourmet Battle Quiz Ryohrioh CooKing (Japan)
+ *
+ * (c)1998 Visco, SSV System
+ */
 
 ROM_START( ryorioh )
 	ROM_REGION16_LE( 0x400000, REGION_USER1, 0 )		/* V60 Code */
@@ -4663,40 +4401,38 @@ ROM_START( ryorioh )
 ROM_END
 
 
-/***************************************************************************
-
-                            Super Real Mahjong PIV
-
-(c)SETA 1993, System SSV
-
-CPU        : V60 (12MHz)
-Sound      : Ensoniq OTTO
-Work RAM   : 256Kbit (expandable to 1Mbitx2. SRMP7 requires this)
-Object RAM : 1Mbitx2
-Palette RAM: 256Kbitx3 (expandable to 1Mbitx3)
-
-sx001-01.a0 \
-sx001-02.b0 |
-sx001-03.c0 |
-sx001-04.a1 |
-sx001-05.b1 |- Graphics (16M Mask)
-sx001-06.c1 |
-sx001-07.a2 |
-sx001-08.b2 |
-sx001-09.c2 /
-
-sx001-10.sd0 - Sound - 16M Mask
-
-sx001-11.prl - Main program (low)  - 27c040
-sx001-12.prh - Main program (high) - 27c040
-
-Custom chips
-ST-0004 (Video DAC)
-ST-0005 (Parallel I/O)
-ST-0006 (Video controller - 32768 palettes from 24bit color)
-ST-0007 (System controller)
-
-***************************************************************************/
+/*
+ *                             Super Real Mahjong PIV
+ *
+ * (c)SETA 1993, System SSV
+ *
+ * CPU        : V60 (12MHz)
+ * Sound      : Ensoniq OTTO
+ * Work RAM   : 256Kbit (expandable to 1Mbitx2. SRMP7 requires this)
+ * Object RAM : 1Mbitx2
+ * Palette RAM: 256Kbitx3 (expandable to 1Mbitx3)
+ *
+ * sx001-01.a0 \
+ * sx001-02.b0 |
+ * sx001-03.c0 |
+ * sx001-04.a1 |
+ * sx001-05.b1 |- Graphics (16M Mask)
+ * sx001-06.c1 |
+ * sx001-07.a2 |
+ * sx001-08.b2 |
+ * sx001-09.c2 /
+ *
+ * sx001-10.sd0 - Sound - 16M Mask
+ *
+ * sx001-11.prl - Main program (low)  - 27c040
+ * sx001-12.prh - Main program (high) - 27c040
+ *
+ * Custom chips
+ * ST-0004 (Video DAC)
+ * ST-0005 (Parallel I/O)
+ * ST-0006 (Video controller - 32768 palettes from 24bit color)
+ * ST-0007 (System controller)
+ */
 
 ROM_START( srmp4 )
 	ROM_REGION16_LE( 0x100000, REGION_USER1, 0 )		/* V60 Code */
@@ -4749,13 +4485,11 @@ ROM_START( srmp4o )
 ROM_END
 
 
-/***************************************************************************
-
-                            Super Real Mahjong P7 (Japan)
-
-(c)1997 Seta, SSV system
-
-***************************************************************************/
+/*
+ *                             Super Real Mahjong P7 (Japan)
+ *
+ * (c)1997 Seta, SSV system
+ */
 
 ROM_START( srmp7 )
 	ROM_REGION16_LE( 0x400000, REGION_USER1, 0 )		/* V60 Code */
@@ -4804,107 +4538,100 @@ ROM_START( srmp7 )
 ROM_END
 
 
-/***************************************************************************
-
-         Survival Arts
-
-Sammy USA, 1994
-
-This game runs on SSV hardware.
-
-Game PCB Layout
----------------
-
-SAM-5127
-|----------------------------------------|
-| SI001-13.U6               4P     3P    |
-|                                        |
-| SI001-12.U7                            |
-|                                        |
-| SI001-11.U8                            |
-|                                        |
-| SI001-10.U9                            |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
-|                           SI001-08.U21 |
-|                                        |
-|                           SI001-05.U22 |
-|                                        |
-|                           SI001-02.U23 |
-|                                        |
-|                                        |
-|USA-PR-H.U3                             |
-|                                        |
-|USA-PR-L.U4  SI001-09.U15  SI001-07.U25 |
-|                                        |
-|             SI001-06.U16  SI001-04.U26 |
-|PAL                                     |
-|(SI001-14)   SI001-03.U17  SI001-01.U27 |
-|                                        |
-|----------------------------------------|
-
- Manufacturer: Sammy USA
- System Type: System SSV
-
- ----------------------
- System SSV (STA-0001)
- ----------------------
- CPU  : NEC D70615GD-16 (V60)
- Sound: Ensoniq ES5506 (OTTOR2)
- OSC  : 42.9545MHz(X2) 48.0000MHz(X3)
-
- Custom chips:
- ST-0004 (Video DAC)
- ST-0005 (Parallel I/O)
- ST-0006 (Video controller)
- ST-0007 (System controller)
-
- Program Work RAM  : 256Kbitx2 (expandable to 1Mx2)
- Object Work RAM   : 1Mbitx2
- Color Palette RAM : 256Kbitx3 (expandable to 1Mx3)
-
- -------------------------
- SSV Subboard (SAM-5127)
- -------------------------
- ROMs:
- USA-PR-H.u3 - V60 Program (27C4001)
- USA-PR-L.u4 /
-
- si001-10.s0 - Samples (16M-Mask)
- si001-12.s2 /
-
- si001-11.s1 - Samples (8M-Mask)
- si001-13.s3 /
-
- si001-01.a0 - Graphics (16M-Mask)
- si001-04.a1 |
- si001-05.a2 |
- si001-02.b0 |
- si001-05.b1 |
- si001-07.b2 |
- si001-03.c0 |
- si001-06.c1 |
- si001-09.c2 /
-
- Empty Sockets:
- DATA --- 16M-Mask
- A3     |
- B3     |
- C3     |
- D0-D3 /
-
- GAL:
- si003-14.u5 (16V8B)
-
- MISC:
- P3 10 Pin Header for Buttons 4-6 (Kick) for each player
- P4 10 Pin Header (unused)
-
-***************************************************************************/
+/*
+ *          Survival Arts
+ *
+ * Sammy USA, 1994
+ *
+ * This game runs on SSV hardware.
+ *
+ * Game PCB Layout
+ *
+ * SAM-5127
+ * |----------------------------------------|
+ * | SI001-13.U6               4P     3P    |
+ * |                                        |
+ * | SI001-12.U7                            |
+ * |                                        |
+ * | SI001-11.U8                            |
+ * |                                        |
+ * | SI001-10.U9                            |
+ * |                                        |
+ * |                                        |
+ * |                                        |
+ * |                                        |
+ * |                                        |
+ * |                                        |
+ * |                           SI001-08.U21 |
+ * |                                        |
+ * |                           SI001-05.U22 |
+ * |                                        |
+ * |                           SI001-02.U23 |
+ * |                                        |
+ * |                                        |
+ * |USA-PR-H.U3                             |
+ * |                                        |
+ * |USA-PR-L.U4  SI001-09.U15  SI001-07.U25 |
+ * |                                        |
+ * |             SI001-06.U16  SI001-04.U26 |
+ * |PAL                                     |
+ * |(SI001-14)   SI001-03.U17  SI001-01.U27 |
+ * |                                        |
+ * |----------------------------------------|
+ *
+ *  Manufacturer: Sammy USA
+ *  System Type: System SSV
+ *
+ *  System SSV (STA-0001)
+ *  CPU  : NEC D70615GD-16 (V60)
+ *  Sound: Ensoniq ES5506 (OTTOR2)
+ *  OSC  : 42.9545MHz(X2) 48.0000MHz(X3)
+ *
+ *  Custom chips:
+ *  ST-0004 (Video DAC)
+ *  ST-0005 (Parallel I/O)
+ *  ST-0006 (Video controller)
+ *  ST-0007 (System controller)
+ *
+ *  Program Work RAM  : 256Kbitx2 (expandable to 1Mx2)
+ *  Object Work RAM   : 1Mbitx2
+ *  Color Palette RAM : 256Kbitx3 (expandable to 1Mx3)
+ *
+ *  SSV Subboard (SAM-5127)
+ *  ROMs:
+ *  USA-PR-H.u3 - V60 Program (27C4001)
+ *  USA-PR-L.u4 /
+ *
+ *  si001-10.s0 - Samples (16M-Mask)
+ *  si001-12.s2 /
+ *
+ *  si001-11.s1 - Samples (8M-Mask)
+ *  si001-13.s3 /
+ *
+ *  si001-01.a0 - Graphics (16M-Mask)
+ *  si001-04.a1 |
+ *  si001-05.a2 |
+ *  si001-02.b0 |
+ *  si001-05.b1 |
+ *  si001-07.b2 |
+ *  si001-03.c0 |
+ *  si001-06.c1 |
+ *  si001-09.c2 /
+ *
+ *  Empty Sockets:
+ *  DATA --- 16M-Mask
+ *  A3     |
+ *  B3     |
+ *  C3     |
+ *  D0-D3 /
+ *
+ *  GAL:
+ *  si003-14.u5 (16V8B)
+ *
+ *  MISC:
+ *  P3 10 Pin Header for Buttons 4-6 (Kick) for each player
+ *  P4 10 Pin Header (unused)
+ */
 
 ROM_START( survarts )
 	ROM_REGION16_LE( 0x100000, REGION_USER1, 0 )		/* V60 Code */
@@ -4926,7 +4653,7 @@ ROM_START( survarts )
 
 	ROM_FILL(                0x1200000, 0x600000, 0          )
 
-//  The chip seems to use REGION1 too, but produces no sound from there.
+/* The chip seems to use REGION1 too, but produces no sound from there. */
 
 	ROM_REGION16_BE( 0x400000, REGION_SOUND3, 0 )	/* Samples */
 	ROM_LOAD16_WORD_SWAP( "si001-10.u9", 0x000000, 0x100000, CRC(5642b333) SHA1(84936af8b3882e116b279e422075f35aabdd232f) ) /* S0 */
@@ -4958,7 +4685,7 @@ ROM_START( survartsu )
 
 	ROM_FILL(                0x1200000, 0x600000, 0          )
 
-//  The chip seems to use REGION1 too, but produces no sound from there.
+/* The chip seems to use REGION1 too, but produces no sound from there. */
 
 	ROM_REGION16_BE( 0x400000, REGION_SOUND3, 0 )	/* Samples */
 	ROM_LOAD16_WORD_SWAP( "si001-10.u9", 0x000000, 0x100000, CRC(5642b333) SHA1(84936af8b3882e116b279e422075f35aabdd232f) ) /* S0 */
@@ -4970,7 +4697,7 @@ ROM_END
 ROM_START( survartsj )
 	ROM_REGION16_LE( 0x100000, REGION_USER1, 0 )		/* V60 Code */
 	ROM_LOAD16_BYTE( "jpn-pr-l.u4", 0x000000, 0x080000, CRC(e5a52e8c) SHA1(0a51c16d23d99c3e6a12f8a96c62fe8c72179a22) )
-	ROM_LOAD16_BYTE( "jan-pr-h.u3", 0x000001, 0x080000, CRC(051c9bca) SHA1(b8a7c5e4cb12cb0f05b5ba15394bd1fcf0476bf0) )	// jan typo on sticker
+	ROM_LOAD16_BYTE( "jan-pr-h.u3", 0x000001, 0x080000, CRC(051c9bca) SHA1(b8a7c5e4cb12cb0f05b5ba15394bd1fcf0476bf0) )	/* jan typo on sticker */
 
 	ROM_REGION( 0x1800000, REGION_GFX1, ROMREGION_DISPOSE )	/* Sprites */
 	ROM_LOAD( "si001-01.u27", 0x0000000, 0x200000, CRC(8b38fbab) SHA1(c4a67b24b33d4eef7b0f885bd69cae6c67bd3981) ) /* A0 */
@@ -4987,7 +4714,7 @@ ROM_START( survartsj )
 
 	ROM_FILL(                0x1200000, 0x600000, 0          )
 
-//  The chip seems to use REGION1 too, but produces no sound from there.
+/* The chip seems to use REGION1 too, but produces no sound from there. */
 
 	ROM_REGION16_BE( 0x400000, REGION_SOUND3, 0 )	/* Samples */
 	ROM_LOAD16_WORD_SWAP( "si001-10.u9", 0x000000, 0x100000, CRC(5642b333) SHA1(84936af8b3882e116b279e422075f35aabdd232f) ) /* S0 */
@@ -4996,49 +4723,46 @@ ROM_START( survartsj )
 	ROM_LOAD16_WORD_SWAP( "si001-13.u6", 0x300000, 0x100000, CRC(d66a7e26) SHA1(57b659daef00421b6742963f792bd5e020f625c9) ) /* S3 */
 ROM_END
 
-/***************************************************************************
-
-                        Dynagears
-Sammy, 1993
-
-This game runs on SSV hardware.
-
-Game PCB Layout
----------------
-
-SAM-5127
-|----------------------------------------|
-| SI002-10.U6                            |
-|                                        |
-| SI002-09.U7                            |
-|                                        |
-| SI002-08.U8                            |
-|                                        |
-| SI002-07.U9                            |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
-|                           SI002-05.U22 |
-|                                        |
-|                           SI002-02.U23 |
-|                                        |
-|                                        |
-|SI002-PRH.U3                            |
-|                                        |
-|SI002-PRL.U4                            |
-|                                        |
-|             SI002-06.U16  SI002-04.U26 |
-|PAL                                     |
-|(SI002-14)   SI002-03.U17  SI002-01.U27 |
-|                                        |
-|----------------------------------------|
-
-***************************************************************************/
+/*
+ *                         Dynagears
+ * Sammy, 1993
+ *
+ * This game runs on SSV hardware.
+ *
+ * Game PCB Layout
+ *
+ * SAM-5127
+ * |----------------------------------------|
+ * | SI002-10.U6                            |
+ * |                                        |
+ * | SI002-09.U7                            |
+ * |                                        |
+ * | SI002-08.U8                            |
+ * |                                        |
+ * | SI002-07.U9                            |
+ * |                                        |
+ * |                                        |
+ * |                                        |
+ * |                                        |
+ * |                                        |
+ * |                                        |
+ * |                                        |
+ * |                                        |
+ * |                           SI002-05.U22 |
+ * |                                        |
+ * |                           SI002-02.U23 |
+ * |                                        |
+ * |                                        |
+ * |SI002-PRH.U3                            |
+ * |                                        |
+ * |SI002-PRL.U4                            |
+ * |                                        |
+ * |             SI002-06.U16  SI002-04.U26 |
+ * |PAL                                     |
+ * |(SI002-14)   SI002-03.U17  SI002-01.U27 |
+ * |                                        |
+ * |----------------------------------------|
+ */
 
 ROM_START( dynagear )
 	ROM_REGION16_LE( 0x100000, REGION_USER1, 0 )		/* V60 Code */
@@ -5057,7 +4781,7 @@ ROM_START( dynagear )
 
 	ROM_FILL(                0xc00000, 0x400000, 0          )
 
-//  The chip seems to use REGION1 too, but produces no sound from there.
+/* The chip seems to use REGION1 too, but produces no sound from there. */
 
 	ROM_REGION16_BE( 0x400000, REGION_SOUND3, 0 )	/* Samples */
 	ROM_LOAD16_WORD_SWAP( "si002-07.u9", 0x000000, 0x100000, CRC(30d2bf11) SHA1(263e9a4e6a77aa451daf6d1225071cc1147a6541) )
@@ -5067,19 +4791,17 @@ ROM_START( dynagear )
 ROM_END
 
 
-/***************************************************************************
-
-                        Pachinko Sexy Reaction (Japan)
-
-(c)1998 Sammy, SSV system
-
-P1-112C (ROM board)
-
-Chips:  DX-102 x2
-        uPD7001C (ADC?)
-        64k NVRAM
-
-***************************************************************************/
+/*
+ *                         Pachinko Sexy Reaction (Japan)
+ *
+ * (c)1998 Sammy, SSV system
+ *
+ * P1-112C (ROM board)
+ *
+ * Chips:  DX-102 x2
+ *         uPD7001C (ADC?)
+ *         64k NVRAM
+ */
 
 ROM_START( sxyreact )
 	ROM_REGION16_LE( 0x200000, REGION_USER1, 0 )		/* V60 Code */
@@ -5108,66 +4830,64 @@ ROM_START( sxyreact )
 
 	ROM_REGION16_BE( 0x400000, REGION_SOUND2, 0 ) /* Samples */
 	ROM_LOAD16_WORD_SWAP( "ac1411m0.u42", 0x200000, 0x200000, CRC(2ba4ca43) SHA1(9cddf57094e68d3840a37f44fbdf2f43f539ba11) )
-	ROM_CONTINUE( 0x000000, 0x200000 )	// this will go in region 3
+	ROM_CONTINUE( 0x000000, 0x200000 )	/* this will go in region 3 */
 
-	// a few sparse samples are played from here
+	/* a few sparse samples are played from here */
 	ROM_REGION16_BE( 0x400000, REGION_SOUND3, 0 )	/* Samples */
 	ROM_COPY( REGION_SOUND2, 0x000000,    0x200000, 0x200000 )
 ROM_END
 
-/***************************************************************************
-
-                        Pachinko Sexy Reaction 2 (Japan)
-
-Pachinko Sexy Reaction 2
-Sammy, 1999
-
-SAMMY B1-001A
-|---------------------------------------------------------|
-|                                                         |
-|                                                         |
-|                                                         |
-|                                                         |
-|               U12   AC1702T00.U9                        |
-|                         AC1701T00.U6                    |
-|                                                         |
-|                                                         |
-|                                                         |
-|CN8                  AC1704T00.U10       AC1706T00.U11   |
-|               U13      AC1703T00.U7   U14   AC1705T00.U8|
-|                                                         |
-|                                                         |
-|                                                         |
-|                                                         |
-|         AC1708T00.U42                                   |
-|CN3             AC1707T00.U41                            |
-|                                                  BATT   |
-|                      AC1714E00.U32            U55       |
-|        CN5                   U47  U46  U2 U1  U35       |
-|     D7001C                                8464  GAL16V8 |
-|                                                         |
-|---------------------------------------------------------|
-Notes:
-      6264     - Fujitsu MB8464A-10LL-SK 8K x8 SRAM (DIP28)
-      D7001C   - NEC D7001C UART (DIP16)
-      BATT     - 3.6V NICD Battery
-      CN5      - 3 pin connector
-      CN3      - 10 pin connector
-      CN8      - 9 pin connector
-      U12,U13, \
-      U14      / Locations for SOP44 surface mounted ROMs, unpopulated
-      U47,U46, \
-      U2,U1    / Locations for DIP32 ROMs, unpopulated
-      U35      - Location for NEC D71051GU, unpopulated
-      U55      - Location for MSM62X42B Real Time Clock, unpopulated
-      GAL16V8  - Lattice GAL16V8D stamped 'AC1709G00' (DIP20)
-      U41,U42, \
-      U7,U8,   \
-      U10,U11  / OKI M27C3252CZ 32MBit SOP44 surface mounted maskROMs
-
-      U32      - ST Microelectronics M27C160 16MBit EPROM (DIP42)
-
-***************************************************************************/
+/*
+ *                         Pachinko Sexy Reaction 2 (Japan)
+ *
+ * Pachinko Sexy Reaction 2
+ * Sammy, 1999
+ *
+ * SAMMY B1-001A
+ * |---------------------------------------------------------|
+ * |                                                         |
+ * |                                                         |
+ * |                                                         |
+ * |                                                         |
+ * |               U12   AC1702T00.U9                        |
+ * |                         AC1701T00.U6                    |
+ * |                                                         |
+ * |                                                         |
+ * |                                                         |
+ * |CN8                  AC1704T00.U10       AC1706T00.U11   |
+ * |               U13      AC1703T00.U7   U14   AC1705T00.U8|
+ * |                                                         |
+ * |                                                         |
+ * |                                                         |
+ * |                                                         |
+ * |         AC1708T00.U42                                   |
+ * |CN3             AC1707T00.U41                            |
+ * |                                                  BATT   |
+ * |                      AC1714E00.U32            U55       |
+ * |        CN5                   U47  U46  U2 U1  U35       |
+ * |     D7001C                                8464  GAL16V8 |
+ * |                                                         |
+ * |---------------------------------------------------------|
+ * Notes:
+ *       6264     - Fujitsu MB8464A-10LL-SK 8K x8 SRAM (DIP28)
+ *       D7001C   - NEC D7001C UART (DIP16)
+ *       BATT     - 3.6V NICD Battery
+ *       CN5      - 3 pin connector
+ *       CN3      - 10 pin connector
+ *       CN8      - 9 pin connector
+ *       U12,U13, \
+ *       U14      / Locations for SOP44 surface mounted ROMs, unpopulated
+ *       U47,U46, \
+ *       U2,U1    / Locations for DIP32 ROMs, unpopulated
+ *       U35      - Location for NEC D71051GU, unpopulated
+ *       U55      - Location for MSM62X42B Real Time Clock, unpopulated
+ *       GAL16V8  - Lattice GAL16V8D stamped 'AC1709G00' (DIP20)
+ *       U41,U42, \
+ *       U7,U8,   \
+ *       U10,U11  / OKI M27C3252CZ 32MBit SOP44 surface mounted maskROMs
+ *
+ *       U32      - ST Microelectronics M27C160 16MBit EPROM (DIP42)
+ */
 
 ROM_START( sxyreac2 )
 	ROM_REGION16_LE( 0x200000, REGION_USER1, 0 )		/* V60 Code */
@@ -5200,24 +4920,21 @@ ROM_START( sxyreac2 )
 ROM_END
 
 
-/***************************************************************************
-
-                                Storm Blade
-CPU  : NEC D70615GD-16-S (V60)
-Sound: Ensoniq ES5506 (OTTOR2)
-
-
-Rom board  001B
-SSV mother board
-
-U37, U33 = 27c040
-U22, U41, U35, U25, U21, U11, U7  = 16 MEG MASK ROMS
-U32, U18, U4 = 4 MEG MASK ROMS
-U26 = 8 MEG MASK ROM
-
-There is a battery on the rom board @ BT1 (battery # CR2032 - 3 volts)
-
-***************************************************************************/
+/*
+ *                                 Storm Blade
+ * CPU  : NEC D70615GD-16-S (V60)
+ * Sound: Ensoniq ES5506 (OTTOR2)
+ *
+ * Rom board  001B
+ * SSV mother board
+ *
+ * U37, U33 = 27c040
+ * U22, U41, U35, U25, U21, U11, U7  = 16 MEG MASK ROMS
+ * U32, U18, U4 = 4 MEG MASK ROMS
+ * U26 = 8 MEG MASK ROM
+ *
+ * There is a battery on the rom board @ BT1 (battery # CR2032 - 3 volts)
+ */
 
 ROM_START( stmblade )
 	ROM_REGION16_LE( 0x400000, REGION_USER1, 0 )		/* V60 Code */
@@ -5243,7 +4960,7 @@ ROM_START( stmblade )
 	ROM_LOAD16_BYTE( "sb-snd0.u22", 0x000000, 0x200000, CRC(4efd605b) SHA1(9c97be105c923c7db847d9b9aea37025edb685a0) )
 
 	ROM_REGION( 0x11000, REGION_USER3, ROMREGION_DISPOSE )	/* ST010 DSP, not emulated */
-	ROM_LOAD( "st010.bin", 0x00000, 0x11000, CRC(aa11ee2d) SHA1(cc1984e989cb94e3dcbb5f99e085b5414e18a017) ) // BPMicro-compatible dump
+	ROM_LOAD( "st010.bin", 0x00000, 0x11000, CRC(aa11ee2d) SHA1(cc1984e989cb94e3dcbb5f99e085b5414e18a017) ) /* BPMicro-compatible dump */
 ROM_END
 
 ROM_START( stmbladej )
@@ -5270,15 +4987,9 @@ ROM_START( stmbladej )
 	ROM_LOAD16_BYTE( "sb-snd0.u22", 0x000000, 0x200000, CRC(4efd605b) SHA1(9c97be105c923c7db847d9b9aea37025edb685a0) )
 
 	ROM_REGION( 0x11000, REGION_USER3, ROMREGION_DISPOSE )	/* ST010 DSP, not emulated */
-	ROM_LOAD( "st010.bin", 0x00000, 0x11000, CRC(aa11ee2d) SHA1(cc1984e989cb94e3dcbb5f99e085b5414e18a017) ) // BPMicro-compatible dump
+	ROM_LOAD( "st010.bin", 0x00000, 0x11000, CRC(aa11ee2d) SHA1(cc1984e989cb94e3dcbb5f99e085b5414e18a017) ) /* BPMicro-compatible dump */
 ROM_END
 
-
-/***************************************************************************
-
-                                Twin Eagle II
-
-***************************************************************************/
 
 ROM_START( twineag2 )
 	ROM_REGION16_LE( 0x200000, REGION_USER1, 0 )		/* V60 Code */
@@ -5312,18 +5023,16 @@ ROM_START( twineag2 )
 	ROM_COPY( REGION_SOUND2, 0x000000, 0x000000, 0x400000 )
 
 	ROM_REGION( 0x11000, REGION_USER3, ROMREGION_DISPOSE )	/* ST010 DSP, not emulated */
-	ROM_LOAD( "st010.bin", 0x00000, 0x11000, CRC(aa11ee2d) SHA1(cc1984e989cb94e3dcbb5f99e085b5414e18a017) ) // BPMicro-compatible dump
+	ROM_LOAD( "st010.bin", 0x00000, 0x11000, CRC(aa11ee2d) SHA1(cc1984e989cb94e3dcbb5f99e085b5414e18a017) ) /* BPMicro-compatible dump */
 ROM_END
 
 
-/***************************************************************************
-
-                Ultra Keibitai / Ultra X Weapon
-
-(c)1995 Banpresto (developed by Seta)
-Hardware is almost identical to SSV system
-
-****************************************************************************/
+/*
+ *                 Ultra Keibitai / Ultra X Weapon
+ *
+ * (c)1995 Banpresto (developed by Seta)
+ * Hardware is almost identical to SSV system
+ */
 
 ROM_START( ultrax )
 	ROM_REGION16_LE( 0x200000, REGION_USER1, 0 )  /* V60 Code */
@@ -5384,91 +5093,86 @@ ROM_START( ultraxg )
 ROM_END
 
 
-/***************************************************************************
-
-                            Vasara / Vasara 2
-
-Visco Games, 2000 / 2001
-(info from the vasara 2 board but vasara should be the same)
-
-This is a sub board that fits any standard SSV main board.
-
-There's very little on the ROM board. Just 2x 27C040 EPROMs,
-4x 64Mbit SOP44 MASK ROMs, 3x 16Mbit SOP44 MASK ROMs,
-some logic and 2 PALs near the PROG & DATA ROMs.
-
-The actual ROM PCB has the capability to accept SOP44 and
-TSOP48 type 1 SMT ROMs though many of the positions are unpopulated.
-It's likely this same ROM board could be used for other Visco games.
-
-ROM PCB (PCB Number: SSV_SUB)
-
-SSV-SUB
-|-------------------------------------------|
-|                                           |
-|            logic chips (x14)              |
-|                                           |
-|                                           |
-|                                           |
-|  U4   U8   U3   U7   U2   U6   U1   U5    |
-|                                           |
-|                                           |
-|                                           |
-|                                           |
-|   U12    U11   logic (x3)   U10     U9    |
-|                                           |
-|                                           |
-|                                           |
-|                                           |
-|                                           |
-|                                           |
-|             U38             U34           |
-| U37  U36         U30  U31        PAL PAL  |
-|             U39             U35           |
-|                                           |
-|                                           |
-|-------------------------------------------|
-Notes:
-LOC      Vasara                  Vasara 2           Device
-----------------------------------------------------------------------
-U4       VASARA-1-D0             VASARA-2-D0        64M SOP44 MaskROM
-U3       VASARA-1-C0             VASARA-2-C0        64M SOP44 MaskROM
-U2       VASARA-1-B0             VASARA-2-B0        64M SOP44 MaskROM
-U1       VASARA-1-A0             VASARA-2-A0        64M SOP44 MaskROM
-U37      VASARA-1 SND1           VASARA-1 SND1      Macronix MX29F1610 SOP44 MaskROM
-U36      VASARA-1 SND0           VASARA-1 SND0      Macronix MX29F1610 SOP44 MaskROM
-U30      PRG-L U30               PRG-L U30          TMS 27C040 EPROM
-U31      PRG-H U31               PRG-H U31          TMS 27C040 EPROM
-U34      VASARA-1 DAT            VASARA-1 DAT       Macronix MX29F1610 MaskROM
-
-Locations U5, U6, U7 &U8 wired for Macronix MX29F1610 SOP44 but not populated.
-Locations U9, U10, U11, U12, U35, U38 & U39 wired for Macronix MX29F1610 TSOP48 but not populated.
-
-
-File Name     Labeled as        Loc. Printed*      ROM Type
------------------------------------------------------------------------
-prg-h.u31     PRG-H U31         U31  PRG H       | 27C040
-prg-l.u30     PRG-L U20         U30  PRG L      /
-s1.u37        C DAT VASARA-1    U37  S1         \
-s0.u36        B DAT VASARA-1    U36  S0          | Surface Mounted 16Mbit SOP44 MASK ROMs
-data.u34      A SND 1 VASARA-1  U34  DATA ROM   /
-d0.u4         VASARA-2-D0       U4   D0.D1      \
-c0.u3         VASARA-2-C0       U3   C0.C1       | Surface Mounted 64Mbit SOP44 MASK ROMs
-b0.u2         VASARA-2-B0       U2   B0.B1       |
-a0.u1         VASARA-2-A0       U1   A0.A1      /
-
-2x GAL16V8D
-
-Printed = Info silk-screened/printed on the actual PCB
-
-Vasara 2 has a secret character code like the Raizing games:
-
-    Insert Coin, UP UP UP DOWN DOWN DOWN UP UP UP UP UP UP UP  (Up x3, Down x3, Up x7)
-
-    Using this code will add a fifth selectable character called Saiga Magoichi
-    To enable this character full time, set dip 8 of switch 2
-
-****************************************************************************/
+/*
+ *                             Vasara / Vasara 2
+ *
+ * Visco Games, 2000 / 2001
+ * (info from the vasara 2 board but vasara should be the same)
+ *
+ * This is a sub board that fits any standard SSV main board.
+ *
+ * There's very little on the ROM board. Just 2x 27C040 EPROMs,
+ * 4x 64Mbit SOP44 MASK ROMs, 3x 16Mbit SOP44 MASK ROMs,
+ * some logic and 2 PALs near the PROG & DATA ROMs.
+ *
+ * The actual ROM PCB has the capability to accept SOP44 and
+ * TSOP48 type 1 SMT ROMs though many of the positions are unpopulated.
+ * It's likely this same ROM board could be used for other Visco games.
+ *
+ * ROM PCB (PCB Number: SSV_SUB)
+ *
+ * SSV-SUB
+ * |-------------------------------------------|
+ * |                                           |
+ * |            logic chips (x14)              |
+ * |                                           |
+ * |                                           |
+ * |                                           |
+ * |  U4   U8   U3   U7   U2   U6   U1   U5    |
+ * |                                           |
+ * |                                           |
+ * |                                           |
+ * |                                           |
+ * |   U12    U11   logic (x3)   U10     U9    |
+ * |                                           |
+ * |                                           |
+ * |                                           |
+ * |                                           |
+ * |                                           |
+ * |                                           |
+ * |             U38             U34           |
+ * | U37  U36         U30  U31        PAL PAL  |
+ * |             U39             U35           |
+ * |                                           |
+ * |                                           |
+ * |-------------------------------------------|
+ * Notes:
+ * LOC      Vasara                  Vasara 2           Device
+ * U4       VASARA-1-D0             VASARA-2-D0        64M SOP44 MaskROM
+ * U3       VASARA-1-C0             VASARA-2-C0        64M SOP44 MaskROM
+ * U2       VASARA-1-B0             VASARA-2-B0        64M SOP44 MaskROM
+ * U1       VASARA-1-A0             VASARA-2-A0        64M SOP44 MaskROM
+ * U37      VASARA-1 SND1           VASARA-1 SND1      Macronix MX29F1610 SOP44 MaskROM
+ * U36      VASARA-1 SND0           VASARA-1 SND0      Macronix MX29F1610 SOP44 MaskROM
+ * U30      PRG-L U30               PRG-L U30          TMS 27C040 EPROM
+ * U31      PRG-H U31               PRG-H U31          TMS 27C040 EPROM
+ * U34      VASARA-1 DAT            VASARA-1 DAT       Macronix MX29F1610 MaskROM
+ *
+ * Locations U5, U6, U7 &U8 wired for Macronix MX29F1610 SOP44 but not populated.
+ * Locations U9, U10, U11, U12, U35, U38 & U39 wired for Macronix MX29F1610 TSOP48 but not populated.
+ *
+ * File Name     Labeled as        Loc. Printed*      ROM Type
+ * prg-h.u31     PRG-H U31         U31  PRG H       | 27C040
+ * prg-l.u30     PRG-L U20         U30  PRG L      /
+ * s1.u37        C DAT VASARA-1    U37  S1         \
+ * s0.u36        B DAT VASARA-1    U36  S0          | Surface Mounted 16Mbit SOP44 MASK ROMs
+ * data.u34      A SND 1 VASARA-1  U34  DATA ROM   /
+ * d0.u4         VASARA-2-D0       U4   D0.D1      \
+ * c0.u3         VASARA-2-C0       U3   C0.C1       | Surface Mounted 64Mbit SOP44 MASK ROMs
+ * b0.u2         VASARA-2-B0       U2   B0.B1       |
+ * a0.u1         VASARA-2-A0       U1   A0.A1      /
+ *
+ * 2x GAL16V8D
+ *
+ * Printed = Info silk-screened/printed on the actual PCB
+ *
+ * Vasara 2 has a secret character code like the Raizing games:
+ *
+ *     Insert Coin, UP UP UP DOWN DOWN DOWN UP UP UP UP UP UP UP  (Up x3, Down x3, Up x7)
+ *
+ *     Using this code will add a fifth selectable character called Saiga Magoichi
+ *     To enable this character full time, set dip 8 of switch 2
+ */
 
 ROM_START( vasara )
 	ROM_REGION16_LE( 0x400000, REGION_USER1, 0 )		/* V60 Code */
@@ -5533,60 +5237,57 @@ ROM_START( vasara2a )
 	ROM_LOAD16_BYTE( "s1.u37", 0x000000, 0x200000, CRC(11cd7098) SHA1(f75288b5c89df039dfb41d66bd275cda8605e75a) )
 ROM_END
 
-/***************************************************************************
-
-Mobile Suit Gundam Final Shooting
-Banpresto, 1995
-
-Uses main board STA-0001B SYSTEM SSV
-
-Game Board Layout
------------------
-
-VISCO (no other PCB numbers)
-|---------------------------------------------------------|
-|                 GAL16V8(2)                              |
-|   VG004-01.U33            VG004-07.U39                  |
-|      VG004-02.U34           VG004-08.U40                |
-|        VG004-03.U35           VG004-10.U45      TC514400|
-|          VG004-04.U36           VG004-09.U43            |
-|            VG004-05.U37           VG004-11.U48  TC514400|
-|D1            VG004-06.U38                               |
-|                                       100MHz    TC514400|
-|                                                         |
-|                                |--------------| TC514400|
-|      TC551001                  |              |         |
-|P           |-------| GAL20V8   |              | TC514400|
-| S2914      | SETA  | GAL20V8   |     SETA     |         |
-|            |ST-0009| GAL20V8   |              | TC514400|
-|            |       |           |   ST-0020    |         |
-|            |-------|           |              | TC514400|
-|      TC551001                  |              |         |
-|           SSVV7.U16            |--------------| TC514400|
-|               VG004-12.U4                               |
-|C1                 VG004-13.U5  TC514260      VG004-14.U3|
-| ADC0809             TC55257    GAL16V8(1) SSV2SET0.U1   |
-|                     TC55257           SSVSET1.U2        |
-|---------------------------------------------------------|
-Notes:
-      D1         - 4 pin connector for power
-      P          - 10 pin connector
-      C1         - 10 pin connector for analog controls
-      ADC0809    - National Semiconductor ADC0809 8-Bit Microprocessor Compatible A/D Converter with 8-Channel Multiplexer (DIP28)
-      S2914      - Seiko S2914 EEPROM (DIP8)
-      TC551001   - Toshiba TC551001BFL-70L 128K x8 SRAM (SOP32)
-      TC55257    - Toshiba TC55257N-70L 32K x8 SRAM (SOP28)
-      TC514260   - Toshiba TC514260BJ-70 256K x16 DRAM (SOJ40)
-      GAL16V8(1) - Lattice GAL16V8B stamped 'VG004-18' (DIP20)
-      GAL16V8(2) - Lattice GAL16V8B stamped 'VG004-19' (DIP20)
-      GAL20V8    - Lattice GAL20V8B all 3 stamped 'VG004-20' and have identical contents (DIP24)
-      U16,U2,U1  - 4M MaskROM (DIP32)
-      All other ROMs are 8M/16M MaskROM (DIP42)
-      Custom Seta ICs -
-                       ST-0009 (QFP176)
-                       ST-0020 (QFP304, heatsinked)
-
-****************************************************************************/
+/*
+ * Mobile Suit Gundam Final Shooting
+ * Banpresto, 1995
+ *
+ * Uses main board STA-0001B SYSTEM SSV
+ *
+ * Game Board Layout
+ *
+ * VISCO (no other PCB numbers)
+ * |---------------------------------------------------------|
+ * |                 GAL16V8(2)                              |
+ * |   VG004-01.U33            VG004-07.U39                  |
+ * |      VG004-02.U34           VG004-08.U40                |
+ * |        VG004-03.U35           VG004-10.U45      TC514400|
+ * |          VG004-04.U36           VG004-09.U43            |
+ * |            VG004-05.U37           VG004-11.U48  TC514400|
+ * |D1            VG004-06.U38                               |
+ * |                                       100MHz    TC514400|
+ * |                                                         |
+ * |                                |--------------| TC514400|
+ * |      TC551001                  |              |         |
+ * |P           |-------| GAL20V8   |              | TC514400|
+ * | S2914      | SETA  | GAL20V8   |     SETA     |         |
+ * |            |ST-0009| GAL20V8   |              | TC514400|
+ * |            |       |           |   ST-0020    |         |
+ * |            |-------|           |              | TC514400|
+ * |      TC551001                  |              |         |
+ * |           SSVV7.U16            |--------------| TC514400|
+ * |               VG004-12.U4                               |
+ * |C1                 VG004-13.U5  TC514260      VG004-14.U3|
+ * | ADC0809             TC55257    GAL16V8(1) SSV2SET0.U1   |
+ * |                     TC55257           SSVSET1.U2        |
+ * |---------------------------------------------------------|
+ * Notes:
+ *       D1         - 4 pin connector for power
+ *       P          - 10 pin connector
+ *       C1         - 10 pin connector for analog controls
+ *       ADC0809    - National Semiconductor ADC0809 8-Bit Microprocessor Compatible A/D Converter with 8-Channel Multiplexer (DIP28)
+ *       S2914      - Seiko S2914 EEPROM (DIP8)
+ *       TC551001   - Toshiba TC551001BFL-70L 128K x8 SRAM (SOP32)
+ *       TC55257    - Toshiba TC55257N-70L 32K x8 SRAM (SOP28)
+ *       TC514260   - Toshiba TC514260BJ-70 256K x16 DRAM (SOJ40)
+ *       GAL16V8(1) - Lattice GAL16V8B stamped 'VG004-18' (DIP20)
+ *       GAL16V8(2) - Lattice GAL16V8B stamped 'VG004-19' (DIP20)
+ *       GAL20V8    - Lattice GAL20V8B all 3 stamped 'VG004-20' and have identical contents (DIP24)
+ *       U16,U2,U1  - 4M MaskROM (DIP32)
+ *       All other ROMs are 8M/16M MaskROM (DIP42)
+ *       Custom Seta ICs -
+ *                        ST-0009 (QFP176)
+ *                        ST-0020 (QFP304, heatsinked)
+ */
 
 ROM_START( gdfs )
 	ROM_REGION16_LE( 0x400000, REGION_USER1, 0 )		/* V60 Code */
@@ -5602,7 +5303,7 @@ ROM_START( gdfs )
 	ROM_LOAD( "vg004-10.u45", 0x200000, 0x200000, CRC(b3c6b1cb) SHA1(c601213e35d8dfd1244921da5c093f82145706d2) )
 	ROM_LOAD( "vg004-11.u48", 0x400000, 0x200000, CRC(1491def1) SHA1(344043302c81b4118cac4f692375b8af7ea68570) )
 
-	ROM_REGION( 0x1000000, REGION_GFX2, /*ROMREGION_DISPOSE*/0 )	// Zooming Sprites, read by a blitter
+	ROM_REGION( 0x1000000, REGION_GFX2, /*ROMREGION_DISPOSE*/0 )	/* Zooming Sprites, read by a blitter */
 	ROM_LOAD( "vg004-01.u33", 0x0000000, 0x200000, CRC(aa9a81c2) SHA1(a7d005f9be199e317aa4c6aed8a2ab322fe82119) )
 	ROM_LOAD( "vg004-02.u34", 0x0200000, 0x200000, CRC(fa40ecb4) SHA1(0513f3b6879dc7d207646d949d6ddb7251f77bcc) )
 	ROM_LOAD( "vg004-03.u35", 0x0400000, 0x200000, CRC(90004023) SHA1(041edb77b34e6677ac5b85ce542d87a9bb1baf31) )
@@ -5612,7 +5313,7 @@ ROM_START( gdfs )
 	ROM_LOAD( "vg004-07.u39", 0x0c00000, 0x200000, CRC(5e89fcf9) SHA1(db727ec8117e84c98037c756715e28fd5e39972a) )
 	ROM_LOAD( "vg004-08.u40", 0x0e00000, 0x200000, CRC(6b1746dc) SHA1(35e5ee02975474985a4a611dcc439fc3050b7f94) )
 
-	ROM_REGION( 0x80000, REGION_GFX3, ROMREGION_DISPOSE )	// Tilemap
+	ROM_REGION( 0x80000, REGION_GFX3, ROMREGION_DISPOSE )	/* Tilemap */
 	ROM_LOAD( "ssvv7.u16",    0x0000000, 0x080000, CRC(f1c3ab6f) SHA1(b7f54f7ae60650fee7570aa4dd4266c629149673) )
 
 	ROM_REGION16_BE( 0x400000, REGION_SOUND1, 0 )	/* Samples */
@@ -5629,32 +5330,24 @@ ROM_START( gdfs )
 	ROM_COPY( REGION_SOUND1, 0x000000, 0x000000, 0x400000 )
 ROM_END
 
-/***************************************************************************
-
-
-                                Game Drivers
-
-
-***************************************************************************/
-
-//     year   rom       clone     machine   inputs    init      monitor manufacturer          title                                               flags
+/* year   rom       clone     machine   inputs    init      monitor manufacturer          title                                               flags */
 
 GAME( 1993,  dynagear, 0,        dynagear, dynagear, dynagear, ROT0,   "Sammy",              "Dyna Gear",                                        GAME_NO_COCKTAIL | GAME_IMPERFECT_GRAPHICS )
 GAME( 1993,  keithlcy, 0,        keithlcy, keithlcy, keithlcy, ROT0,   "Visco",              "Dramatic Adventure Quiz Keith & Lucy (Japan)",     GAME_NO_COCKTAIL )
 GAME( 1993,  pastelis, 0,        pastelis, pastelis, pastelis, ROT0,   "Visco",              "Pastel Island (Japan, prototype)", GAME_NO_COCKTAIL | GAME_IMPERFECT_GRAPHICS )
 GAME( 1993,  srmp4,    0,        srmp4,    srmp4,    srmp4,    ROT0,   "Seta",               "Super Real Mahjong PIV (Japan)",                   GAME_NO_COCKTAIL )
-GAME( 1993,  srmp4o,   srmp4,    srmp4,    srmp4,    srmp4,    ROT0,   "Seta",               "Super Real Mahjong PIV (Japan, older set)",        GAME_NO_COCKTAIL ) // by the numbering of the program roms this should be older
+GAME( 1993,  srmp4o,   srmp4,    srmp4,    srmp4,    srmp4,    ROT0,   "Seta",               "Super Real Mahjong PIV (Japan, older set)",        GAME_NO_COCKTAIL ) /* by the numbering of the program roms this should be older */
 GAME( 1993,  survarts, 0,        survarts, survarts, survarts, ROT0,   "Sammy",              "Survival Arts (World)",                            GAME_NO_COCKTAIL )
 GAME( 1993,  survartsu,survarts, survarts, survarts, survarts, ROT0,   "American Sammy",     "Survival Arts (USA)",                              GAME_NO_COCKTAIL )
 GAME( 1993,  survartsj,survarts, survarts, survarts, survarts, ROT0,   "Sammy",              "Survival Arts (Japan)",                            GAME_NO_COCKTAIL )
 GAME( 1994,  drifto94, 0,        drifto94, drifto94, drifto94, ROT0,   "Visco",              "Drift Out '94 - The Hard Order (Japan)",           GAME_NO_COCKTAIL )
 GAME( 1994,  eaglshot, 0,        eaglshot, eaglshot, eaglshot, ROT0,   "Sammy",              "Eagle Shot Golf (US)",                               GAME_NO_COCKTAIL | GAME_IMPERFECT_GRAPHICS )
-GAME( 1994,  eaglshotj,eaglshot, eaglshot, eaglshot, eaglshot, ROT0,   "Sammy",              "Eagle Shot Golf (Japan, bootleg?)",                GAME_NO_COCKTAIL | GAME_IMPERFECT_GRAPHICS ) // from a bootleg ROM board with no proper Seta / Sammy markings, possibly original ROM tho?
+GAME( 1994,  eaglshotj,eaglshot, eaglshot, eaglshot, eaglshot, ROT0,   "Sammy",              "Eagle Shot Golf (Japan, bootleg?)",                GAME_NO_COCKTAIL | GAME_IMPERFECT_GRAPHICS ) /* from a bootleg ROM board with no proper Seta / Sammy markings, possibly original ROM tho? */
 GAME( 1995,  hypreact, 0,        hypreact, hypreact, hypreact, ROT0,   "Sammy",              "Mahjong Hyper Reaction (Japan)",                   GAME_NO_COCKTAIL )
 GAME( 1994,  twineag2, 0,        twineag2, twineag2, twineag2, ROT270, "Seta",               "Twin Eagle II - The Rescue Mission",               GAME_NO_COCKTAIL | GAME_IMPERFECT_GRAPHICS )
-GAME( 1995,  gdfs,     0,        gdfs,     gdfs,     gdfs,     ROT0,   "Banpresto",          "Mobile Suit Gundam Final Shooting (Japan)",        GAME_NO_COCKTAIL ) // title screen spells the title "Mobil" but standardized spelling is "Mobile"; it also lists the company name as "Banprest" instead of "Banpresto"
+GAME( 1995,  gdfs,     0,        gdfs,     gdfs,     gdfs,     ROT0,   "Banpresto",          "Mobile Suit Gundam Final Shooting (Japan)",        GAME_NO_COCKTAIL ) /* title screen spells the title "Mobil" but standardized spelling is "Mobile"; it also lists the company name as "Banprest" instead of "Banpresto" */
 GAME( 1995,  ultrax,   0,        ultrax,   ultrax,   ultrax,   ROT270, "Banpresto / Tsuburaya Productions / Seta", "Ultra X Weapons / Ultra Keibitai",        GAME_NO_COCKTAIL | GAME_IMPERFECT_GRAPHICS )
-GAME( 1995,  ultraxg,  ultrax,   ultrax,   ultrax,   ultrax,   ROT270, "Banpresto / Tsuburaya Productions / Seta", "Ultra X Weapons / Ultra Keibitai (Gamest review build)", GAME_NO_COCKTAIL | GAME_IMPERFECT_GRAPHICS ) // 95-02-16 15:30:24 on startup (newer, but could have pause functionality due to being a review build so left as clone)
+GAME( 1995,  ultraxg,  ultrax,   ultrax,   ultrax,   ultrax,   ROT270, "Banpresto / Tsuburaya Productions / Seta", "Ultra X Weapons / Ultra Keibitai (Gamest review build)", GAME_NO_COCKTAIL | GAME_IMPERFECT_GRAPHICS ) /* 95-02-16 15:30:24 on startup (newer, but could have pause functionality due to being a review build so left as clone) */
 GAME( 1996,  janjans1, 0,        janjans1, janjans1, janjans1, ROT0,   "Visco",              "Lovely Pop Mahjong JangJang Shimasho (Japan)",     GAME_NO_COCKTAIL | GAME_IMPERFECT_GRAPHICS )
 GAME( 1996?, meosism,  0,        meosism,  meosism,  meosism,  ROT0,   "Sammy",              "Meosis Magic (Japan)",                             GAME_NO_COCKTAIL )
 GAME( 1996,  stmblade, 0,        stmblade, stmblade, stmblade, ROT270, "Visco",              "Storm Blade (US)",                                 GAME_NO_COCKTAIL | GAME_IMPERFECT_GRAPHICS )
@@ -5673,9 +5366,9 @@ GAME( 2001,  vasara2,  0,        ryorioh,  vasara2,  vasara,   ROT270, "Visco", 
 GAME( 2001,  vasara2a, vasara2,  ryorioh,  vasara2,  vasara,   ROT270, "Visco",              "Vasara 2 (set 2)",                                 GAME_NO_COCKTAIL )
 
 
-//  Games not working properly:
+/* Games not working properly: */
 
 
-//  Games not working at all:
+/* Games not working at all: */
 
 GAME( 1997,  jsk,      0,        jsk,      jsk,      janjans1,      ROT0,   "Visco",              "Joryuu Syougi Kyoushitsu (Japan)",                 GAME_NO_COCKTAIL )

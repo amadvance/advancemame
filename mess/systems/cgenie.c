@@ -1,32 +1,32 @@
 // license:GPL-2.0+
 // copyright-holders:Dirk Best
-/***************************************************************************
-HAD to change the PORT_ANALOG defs in this file...	please check ;-)
-
-Colour Genie memory map
-
-CPU #1:
-0000-3fff ROM basic & bios		  R   D0-D7
-
-4000-bfff RAM
-c000-dfff ROM dos				  R   D0-D7
-e000-efff ROM extra 			  R   D0-D7
-f000-f3ff color ram 			  W/R D0-D3
-f400-f7ff font ram				  W/R D0-D7
-f800-f8ff keyboard matrix		  R   D0-D7
-ffe0-ffe3 floppy motor			  W   D0-D2
-		  floppy head select	  W   D3
-ffec-ffef FDC WD179x			  R/W D0-D7
-		  ffec command			  W
-		  ffec status			  R
-		  ffed track			  R/W
-		  ffee sector			  R/W
-		  ffef data 			  R/W
-
-Interrupts:
-IRQ mode 1
-NMI
-***************************************************************************/
+/*
+ * HAD to change the PORT_ANALOG defs in this file...  please check ;-)
+ *
+ * Colour Genie memory map
+ *
+ * CPU #1:
+ * 0000-3fff ROM basic & bios        R   D0-D7
+ *
+ * 4000-bfff RAM
+ * c000-dfff ROM dos                 R   D0-D7
+ * e000-efff ROM extra               R   D0-D7
+ * f000-f3ff color ram               W/R D0-D3
+ * f400-f7ff font ram                W/R D0-D7
+ * f800-f8ff keyboard matrix         R   D0-D7
+ * ffe0-ffe3 floppy motor            W   D0-D2
+ *           floppy head select      W   D3
+ * ffec-ffef FDC WD179x              R/W D0-D7
+ *           ffec command            W
+ *           ffec status             R
+ *           ffed track              R/W
+ *           ffee sector             R/W
+ *           ffef data               R/W
+ *
+ * Interrupts:
+ * IRQ mode 1
+ * NMI
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -37,9 +37,11 @@ NMI
 
 static ADDRESS_MAP_START (cgenie_mem, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x3fff) AM_ROM
-//	AM_RANGE(0x4000, 0xbfff) AM_RAM	// set up in MACHINE_START
-//	AM_RANGE(0xc000, 0xdfff) AM_ROM	// installed in cgenie_init_machine
-//	AM_RANGE(0xe000, 0xefff) AM_ROM	// installed in cgenie_init_machine
+/*
+ * AM_RANGE(0x4000, 0xbfff) AM_RAM // set up in MACHINE_START
+ * AM_RANGE(0xc000, 0xdfff) AM_ROM // installed in cgenie_init_machine
+ * AM_RANGE(0xe000, 0xefff) AM_ROM // installed in cgenie_init_machine
+ */
 	AM_RANGE(0xf000, 0xf3ff) AM_READWRITE( cgenie_colorram_r, cgenie_colorram_w ) AM_BASE( &colorram )
 	AM_RANGE(0xf400, 0xf7ff) AM_READWRITE( cgenie_fontram_r, cgenie_fontram_w) AM_BASE( &cgenie_fontram )
 	AM_RANGE(0xf800, 0xf8ff) AM_READ( cgenie_keyboard_r )
@@ -83,27 +85,27 @@ INPUT_PORTS_START( cgenie )
 	PORT_DIPSETTING(	0x08, DEF_STR( On ) )
 	PORT_BIT(0x07, 0x07, IPT_UNUSED)
 
-/**************************************************************************
-   +-------------------------------+	 +-------------------------------+
-   | 0	 1	 2	 3	 4	 5	 6	 7 |	 | 0   1   2   3   4   5   6   7 |
-+--+---+---+---+---+---+---+---+---+  +--+---+---+---+---+---+---+---+---+
-|0 | @ | A | B | C | D | E | F | G |  |0 | ` | a | b | c | d | e | f | g |
-|  +---+---+---+---+---+---+---+---+  |  +---+---+---+---+---+---+---+---+
-|1 | H | I | J | K | L | M | N | O |  |1 | h | i | j | k | l | m | n | o |
-|  +---+---+---+---+---+---+---+---+  |  +---+---+---+---+---+---+---+---+
-|2 | P | Q | R | S | T | U | V | W |  |2 | p | q | r | s | t | u | v | w |
-|  +---+---+---+---+---+---+---+---+  |  +---+---+---+---+---+---+---+---+
-|3 | X | Y | Z | [ |F-1|F-2|F-3|F-4|  |3 | x | y | z | { |F-5|F-6|F-7|F-8|
-|  +---+---+---+---+---+---+---+---+  |  +---+---+---+---+---+---+---+---+
-|4 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |  |4 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
-|  +---+---+---+---+---+---+---+---+  |  +---+---+---+---+---+---+---+---+
-|5 | 8 | 9 | : | ; | , | - | . | / |  |5 | 8 | 9 | * | + | < | = | > | ? |
-|  +---+---+---+---+---+---+---+---+  |  +---+---+---+---+---+---+---+---+
-|6 |ENT|CLR|BRK|UP |DN |LFT|RGT|SPC|  |6 |ENT|CLR|BRK|UP |DN |LFT|RGT|SPC|
-|  +---+---+---+---+---+---+---+---+  |  +---+---+---+---+---+---+---+---+
-|7 |SHF|ALT|PUP|PDN|INS|DEL|CTL|END|  |7 |SHF|ALT|PUP|PDN|INS|DEL|CTL|END|
-+--+---+---+---+---+---+---+---+---+  +--+---+---+---+---+---+---+---+---+
-***************************************************************************/
+/*
+ *    +-------------------------------+     +-------------------------------+
+ *    | 0   1   2   3   4   5   6   7 |     | 0   1   2   3   4   5   6   7 |
+ * +--+---+---+---+---+---+---+---+---+  +--+---+---+---+---+---+---+---+---+
+ * |0 | @ | A | B | C | D | E | F | G |  |0 | ` | a | b | c | d | e | f | g |
+ * |  +---+---+---+---+---+---+---+---+  |  +---+---+---+---+---+---+---+---+
+ * |1 | H | I | J | K | L | M | N | O |  |1 | h | i | j | k | l | m | n | o |
+ * |  +---+---+---+---+---+---+---+---+  |  +---+---+---+---+---+---+---+---+
+ * |2 | P | Q | R | S | T | U | V | W |  |2 | p | q | r | s | t | u | v | w |
+ * |  +---+---+---+---+---+---+---+---+  |  +---+---+---+---+---+---+---+---+
+ * |3 | X | Y | Z | [ |F-1|F-2|F-3|F-4|  |3 | x | y | z | { |F-5|F-6|F-7|F-8|
+ * |  +---+---+---+---+---+---+---+---+  |  +---+---+---+---+---+---+---+---+
+ * |4 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |  |4 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+ * |  +---+---+---+---+---+---+---+---+  |  +---+---+---+---+---+---+---+---+
+ * |5 | 8 | 9 | : | ; | , | - | . | / |  |5 | 8 | 9 | * | + | < | = | > | ? |
+ * |  +---+---+---+---+---+---+---+---+  |  +---+---+---+---+---+---+---+---+
+ * |6 |ENT|CLR|BRK|UP |DN |LFT|RGT|SPC|  |6 |ENT|CLR|BRK|UP |DN |LFT|RGT|SPC|
+ * |  +---+---+---+---+---+---+---+---+  |  +---+---+---+---+---+---+---+---+
+ * |7 |SHF|ALT|PUP|PDN|INS|DEL|CTL|END|  |7 |SHF|ALT|PUP|PDN|INS|DEL|CTL|END|
+ * +--+---+---+---+---+---+---+---+---+  +--+---+---+---+---+---+---+---+---+
+ */
 
 	PORT_START /* IN1 KEY ROW 0 */
 		PORT_BIT(0x01, 0x00, IPT_KEYBOARD) PORT_NAME("0.0: @")
@@ -203,16 +205,16 @@ INPUT_PORTS_START( cgenie )
 	PORT_BIT( 0xff, 0x60, IPT_AD_STICK_Y) PORT_SENSITIVITY(40) PORT_KEYDELTA(0) PORT_MINMAX(0x00,0xcf ) PORT_PLAYER(2) PORT_REVERSE
 
 	/* Joystick Keypad */
-	/* keypads were organized a 3 x 4 matrix and it looked	   */
-	/* exactly like a our northern telephone numerical pads    */
-	/* The addressing was done with a single clear bit 0..6    */
-	/* on i/o port A,  while all other bits were set.		   */
+	/* keypads were organized a 3 x 4 matrix and it looked */
+	/* exactly like a our northern telephone numerical pads */
+	/* The addressing was done with a single clear bit 0..6 */
+	/* on i/o port A,  while all other bits were set. */
 	/* (e.g. 0xFE addresses keypad1 row 0, 0xEF keypad2 row 1) */
 
-	/*		 bit  0   1   2   3   */
-	/* FE/F7  0  [3] [6] [9] [#]  */
-	/* FD/EF  1  [2] [5] [8] [0]  */
-	/* FB/DF  2  [1] [4] [7] [*]  */
+	/* bit  0   1   2   3 */
+	/* FE/F7  0  [3] [6] [9] [#] */
+	/* FD/EF  1  [2] [5] [8] [0] */
+	/* FB/DF  2  [1] [4] [7] [*] */
 
 	PORT_START /* IN13 */
 	PORT_BIT(0x01, 0x00, IPT_UNKNOWN) PORT_NAME("Joy 1 [3]") PORT_CODE(KEYCODE_3_PAD) PORT_CODE(JOYCODE_1_BUTTON3)
@@ -354,7 +356,9 @@ static unsigned short cgenie_colortable[] =
 	0,	  41,	39,   38,	/* TV set graphics colors: a bit brighter */
 };
 
-/* Initialise the palette */
+/**
+ * Initialise the palette
+ */
 static PALETTE_INIT( cgenie )
 {
 	palette_set_colors(0, cgenie_palette, sizeof(cgenie_palette) / 3);
@@ -406,12 +410,6 @@ static MACHINE_DRIVER_START( cgenie )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.75)	
 MACHINE_DRIVER_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START (cgenie)
 	ROM_REGION(0x13000,REGION_CPU1,0)
 	ROM_LOAD ("cgenie.rom",  0x00000, 0x4000, CRC(d359ead7) SHA1(d8c2fc389ad38c45fba0ed556a7d91abac5463f4))
@@ -431,13 +429,13 @@ static void cgenie_floppy_getinfo(const device_class *devclass, UINT32 state, un
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 4; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_cgenie_floppy; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "dsk"); break;
 
 		default:										legacybasicdsk_device_getinfo(devclass, state, info); break;
@@ -449,17 +447,17 @@ static void cgenie_cassette_getinfo(const device_class *devclass, UINT32 state, 
 	/* cassette */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_CASSETTE; break;
 		case DEVINFO_INT_READABLE:						info->i = 0;	/* INVALID */ break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 0;	/* INVALID */ break;
 		case DEVINFO_INT_CREATABLE:						info->i = 0;	/* INVALID */ break;
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_cgenie_cassette; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "cas"); break;
 	}
 }
@@ -472,5 +470,5 @@ SYSTEM_CONFIG_START(cgenie)
 	CONFIG_RAM			(32 * 1024)
 SYSTEM_CONFIG_END
 
-/*	  YEAR	NAME	  PARENT	COMPAT	MACHINE   INPUT 	INIT	  CONFIG     COMPANY	FULLNAME */
+/* YEAR	NAME	  PARENT	COMPAT	MACHINE   INPUT 	INIT	  CONFIG     COMPANY	FULLNAME */
 COMP( 1982, cgenie,   0,		0,		cgenie,   cgenie,	0,        cgenie,    "EACA Computers Ltd.",  "Colour Genie EG2000" , 0)

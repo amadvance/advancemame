@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:AJR
-/**********************************************************************
-
-    Dallas Semiconductor DS2430A 256-Bit 1-Wire EEPROM
-
-**********************************************************************/
+/*
+ * Dallas Semiconductor DS2430A 256-Bit 1-Wire EEPROM
+ */
 
 #ifndef DS2430A_H
 #define DS2430A_H

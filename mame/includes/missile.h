@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Atari Missile Command hardware
-
-*************************************************************************/
-
-/*----------- defined in drivers/missile.c -----------*/
+/*
+ * Atari Missile Command hardware
+ */
 
 extern UINT8 *missile_video2ram;
 extern UINT8 *missile_ram;
@@ -14,8 +10,6 @@ extern UINT8 *missile_ram;
 READ8_HANDLER( missile_r );
 WRITE8_HANDLER( missile_w );
 
-
-/*----------- defined in vidhrdw/missile.c -----------*/
 
 VIDEO_START( missile );
 VIDEO_UPDATE( missile );

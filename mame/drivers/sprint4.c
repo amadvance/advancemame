@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Stefan Jokisch
-/***************************************************************************
-
-Atari Sprint 4 + Ultra Tank driver
-
-***************************************************************************/
+/*
+ * Atari Sprint 4 + Ultra Tank driver
+ */
 
 #include "driver.h"
 #include "sprint4.h"

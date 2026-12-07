@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    SMC91C9X ethernet controller implementation
-
-    by Aaron Giles
-
-**************************************************************************/
+/*
+ * SMC91C9X ethernet controller implementation
+ *
+ * by Aaron Giles
+ */
 
 #ifndef __SMC91C9X__
 #define __SMC91C9X__

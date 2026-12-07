@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*** m6800: Portable 6800 class emulator *************************************/
+/*
+ * m6800: Portable 6800 class emulator
+ */
 
 #ifndef _M6800_H
 #define _M6800_H
@@ -17,16 +19,14 @@ enum {
 
 #define M6800_IRQ_LINE	0			/* IRQ line number */
 #define M6800_TIN_LINE	1			/* P20/Tin Input Capture line (eddge sense)     */
-									/* Active eddge is selecrable by internal reg.  */
-									/* raise eddge : CLEAR_LINE  -> ASSERT_LINE     */
-									/* fall  eddge : ASSERT_LINE -> CLEAR_LINE      */
-									/* it is usuali to use PULSE_LINE state         */
+									/* Active eddge is selecrable by internal reg. */
+									/* raise eddge : CLEAR_LINE  -> ASSERT_LINE */
+									/* fall  eddge : ASSERT_LINE -> CLEAR_LINE */
+									/* it is usuali to use PULSE_LINE state */
 
 extern void m6800_get_info(UINT32 state, union cpuinfo *info);
 
-/****************************************************************************
- * For now make the 6801 using the m6800 variables and functions
- ****************************************************************************/
+/* For now make the 6801 using the m6800 variables and functions */
 #if (HAS_M6801)
 #define M6801_A 					M6800_A
 #define M6801_B 					M6800_B
@@ -44,9 +44,7 @@ extern void m6800_get_info(UINT32 state, union cpuinfo *info);
 extern void m6801_get_info(UINT32 state, union cpuinfo *info);
 #endif
 
-/****************************************************************************
- * For now make the 6802 using the m6800 variables and functions
- ****************************************************************************/
+/* For now make the 6802 using the m6800 variables and functions */
 #if (HAS_M6802)
 #define M6802_A 					M6800_A
 #define M6802_B 					M6800_B
@@ -64,9 +62,7 @@ extern void m6801_get_info(UINT32 state, union cpuinfo *info);
 extern void m6802_get_info(UINT32 state, union cpuinfo *info);
 #endif
 
-/****************************************************************************
- * For now make the 6803 using the m6800 variables and functions
- ****************************************************************************/
+/* For now make the 6803 using the m6800 variables and functions */
 #if (HAS_M6803)
 #define M6803_A 					M6800_A
 #define M6803_B 					M6800_B
@@ -97,9 +93,7 @@ extern void m6803_get_info(UINT32 state, union cpuinfo *info);
 #define M6803_PORT2 0x101
 #endif
 
-/****************************************************************************
- * For now make the 6808 using the m6800 variables and functions
- ****************************************************************************/
+/* For now make the 6808 using the m6800 variables and functions */
 #if (HAS_M6808)
 #define M6808_A 					M6800_A
 #define M6808_B 					M6800_B
@@ -117,9 +111,7 @@ extern void m6803_get_info(UINT32 state, union cpuinfo *info);
 extern void m6808_get_info(UINT32 state, union cpuinfo *info);
 #endif
 
-/****************************************************************************
- * For now make the HD63701 using the m6800 variables and functions
- ****************************************************************************/
+/* For now make the HD63701 using the m6800 variables and functions */
 #if (HAS_HD63701)
 #define HD63701_A					 M6800_A
 #define HD63701_B					 M6800_B
@@ -151,9 +143,7 @@ WRITE8_HANDLER( hd63701_internal_registers_w );
 
 #endif
 
-/****************************************************************************
- * For now make the NSC8105 using the m6800 variables and functions
- ****************************************************************************/
+/* For now make the NSC8105 using the m6800 variables and functions */
 #if (HAS_NSC8105)
 #define NSC8105_A					 M6800_A
 #define NSC8105_B					 M6800_B
@@ -172,29 +162,25 @@ WRITE8_HANDLER( hd63701_internal_registers_w );
 extern void nsc8105_get_info(UINT32 state, union cpuinfo *info);
 #endif
 
-/****************************************************************************/
-/* Read a byte from given memory location                                   */
-/****************************************************************************/
+/* Read a byte from given memory location */
 /* ASG 971005 -- changed to program_read_byte_8/program_write_byte_8 */
 #define M6800_RDMEM(Addr) ((unsigned)program_read_byte_8(Addr))
 
-/****************************************************************************/
-/* Write a byte to given memory location                                    */
-/****************************************************************************/
+/* Write a byte to given memory location */
 #define M6800_WRMEM(Addr,Value) (program_write_byte_8(Addr,Value))
 
-/****************************************************************************/
-/* M6800_RDOP() is identical to M6800_RDMEM() except it is used for reading */
-/* opcodes. In case of system with memory mapped I/O, this function can be  */
-/* used to greatly speed up emulation                                       */
-/****************************************************************************/
+/*
+ * M6800_RDOP() is identical to M6800_RDMEM() except it is used for reading
+ * opcodes. In case of system with memory mapped I/O, this function can be
+ * used to greatly speed up emulation
+ */
 #define M6800_RDOP(Addr) ((unsigned)cpu_readop(Addr))
 
-/****************************************************************************/
-/* M6800_RDOP_ARG() is identical to M6800_RDOP() but it's used for reading  */
-/* opcode arguments. This difference can be used to support systems that    */
-/* use different encoding mechanisms for opcodes and opcode arguments       */
-/****************************************************************************/
+/*
+ * M6800_RDOP_ARG() is identical to M6800_RDOP() but it's used for reading
+ * opcode arguments. This difference can be used to support systems that
+ * use different encoding mechanisms for opcodes and opcode arguments
+ */
 #define M6800_RDOP_ARG(Addr) ((unsigned)cpu_readop_arg(Addr))
 
 #ifndef FALSE

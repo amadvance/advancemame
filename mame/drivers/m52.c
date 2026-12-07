@@ -1,44 +1,42 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Irem M52 hardware
-
-Moon Patrol memory map
-
-driver by Nicola Salmoria
-
-0000-3fff ROM
-8000-83ff Video RAM
-8400-87ff Color RAM
-e000-e7ff RAM
-
-
-read:
-8800      protection
-d000      IN0
-d001      IN1
-d002      IN2
-d003      DSW1
-d004      DSW2
-
-write:
-c800-c8ff sprites
-d000      sound command
-d001      flip screen
-
-I/O ports
-write:
-10-1f     scroll registers
-40        background #1 x position
-60        background #1 y position
-80        background #2 x position
-a0        background #2 y position
-c0        background control
-
-NOTE: It may be possible to remove the fake port now that conditional DIPS
-are supported. What should really be filled in for each mode?
-***************************************************************************/
+/*
+ * Irem M52 hardware
+ *
+ * Moon Patrol memory map
+ *
+ * driver by Nicola Salmoria
+ *
+ * 0000-3fff ROM
+ * 8000-83ff Video RAM
+ * 8400-87ff Color RAM
+ * e000-e7ff RAM
+ *
+ * read:
+ * 8800      protection
+ * d000      IN0
+ * d001      IN1
+ * d002      IN2
+ * d003      DSW1
+ * d004      DSW2
+ *
+ * write:
+ * c800-c8ff sprites
+ * d000      sound command
+ * d001      flip screen
+ *
+ * I/O ports
+ * write:
+ * 10-1f     scroll registers
+ * 40        background #1 x position
+ * 60        background #1 y position
+ * 80        background #2 x position
+ * a0        background #2 y position
+ * c0        background control
+ *
+ * NOTE: It may be possible to remove the fake port now that conditional DIPS
+ * are supported. What should really be filled in for each mode?
+ */
 
 #include "driver.h"
 #include "sndhrdw/irem.h"
@@ -66,7 +64,9 @@ VIDEO_UPDATE( mpatrol );
 
 
 /* this looks like some kind of protection. The game does strange things */
-/* if a read from this address doesn't return the value it expects. */
+/**
+ * If a read from this address doesn't return the value it expects.
+ */
 static READ8_HANDLER( mpatrol_protection_r )
 {
 	return activecpu_get_reg(Z80_DE) & 0xff;
@@ -380,12 +380,6 @@ static MACHINE_DRIVER_START( mpatrol )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( mpatrol )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for code */

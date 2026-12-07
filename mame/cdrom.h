@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    cdrom.h
-
-    Generic MAME cd-rom implementation
-
-***************************************************************************/
+/*
+ * Generic MAME cd-rom implementation
+ */
 
 #ifndef __MAME_CDROM_H__
 #define __MAME_CDROM_H__
@@ -115,7 +111,7 @@ int cdrom_audio_ended(cdrom_file *file);
 
 void cdrom_get_audio_data(cdrom_file *file, stream_sample_t *bufL, stream_sample_t *bufR, UINT32 samples_wanted);
 
-// TOC utilities
+/* TOC utilities */
 int cdrom_get_last_track(cdrom_file *file);
 int cdrom_get_adr_control(cdrom_file *file, int track);
 UINT32 cdrom_get_track_start(cdrom_file *file, int track, int msf);
@@ -123,5 +119,5 @@ int cdrom_get_track_type(cdrom_file *file, int track);
 cdrom_toc *cdrom_get_toc(cdrom_file *file);
 UINT32 cdrom_get_track_length(cdrom_file *file, int track);
 
-#endif	// __MAME_CDROM_H__
+#endif	/* __MAME_CDROM_H__ */
 

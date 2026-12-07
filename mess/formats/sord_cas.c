@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Tim Schuerewegen
-/**************************************************************************
-
-	sord_cas.c
-
-	Format code for Sord M5 cassette files
-
-**************************************************************************/
+/*
+ * Format code for Sord M5 cassette files
+ */
 
 #include <string.h>
 #include "sord_cas.h"
@@ -48,50 +44,52 @@ static casserr_t sordm5_tap_load( cassette_image *cassette)
 	UINT8 block_type, byte, bit;
 	UINT32 block_size, i, j;
 	size_t filler_length;
-	// init
+	/* init */
 	image_size = cassette_image_size(cassette);
 	image_pos = 0;
-	// read/check header
+	/* read/check header */
 	if (image_size < 16) return CASSETTE_ERROR_INVALIDIMAGE;
 	cassette_image_read( cassette, &header, image_pos, 16);
 	image_pos += 16;
 	if (memcmp( header, SORDM5_CAS_HEADER, sizeof(SORDM5_CAS_HEADER)) != 0) return CASSETTE_ERROR_INVALIDIMAGE;
-	// add silence (header)
+	/* add silence (header) */
 	err = cassette_put_sample( cassette, 0, time_index, SORDM5_WAVESAMPLES_HEADER, 0);
 	if (err) return err;
 	time_index += SORDM5_WAVESAMPLES_HEADER;
-	// process blocks
+	/* process blocks */
 	while (image_pos < image_size)
 	{
-		// read block type
+		/* read block type */
 		block_type = cassette_image_read_uint8( cassette, image_pos + 0);
 		if ((block_type != 'H') && (block_type != 'D')) return CASSETTE_ERROR_INVALIDIMAGE;
-		// read block size
+		/* read block size */
 		block_size = cassette_image_read_uint8( cassette, image_pos + 1);
 		if (block_size == 0) block_size = 0x100;
 		block_size += 3;
-		// add silence (header block)
+		/* add silence (header block) */
 		if (block_type == 'H')
 		{
 			err = cassette_put_sample( cassette, 0, time_index, SORDM5_WAVESAMPLES_BLOCK, 0);
 			if (err) return err;
 			time_index += SORDM5_WAVESAMPLES_BLOCK;
 		}
-		// add sync
+		/* add sync */
 		if (block_type == 'H') filler_length = 2.4 * (3150 / 8); else filler_length = 0.15 * (3150 / 8);
 		err = cassette_put_modulated_filler(cassette, 0, time_index, 0xFF, filler_length, &sordm5_cas_modulation, &time_displacement);
 		if (err) return err;
 		time_index += time_displacement;
-		// process block
+		/* process block */
 		for (i=0;i<block_size;i++)
 		{
-			// read byte
+			/* read byte */
 			byte = cassette_image_read_uint8( cassette, image_pos + i);
-			// calc/check checksum
-			// process byte
+			/*
+			 * calc/check checksum
+			 * process byte
+			 */
 			for (j=0;j<10;j++)
 			{
-				// get bit
+				/* get bit */
 				if (j < 2)
 				{
 					bit = ((j==0)?1:0);
@@ -100,24 +98,23 @@ static casserr_t sordm5_tap_load( cassette_image *cassette)
 				{
 					bit = (byte >> (j-2)) & 1;
 				}
-				// add bit
+				/* add bit */
 				err = cassette_put_modulated_data_bit( cassette, 0, time_index, bit, &sordm5_cas_modulation, &time_displacement);
 				if (err) return err;
 				time_index += time_displacement;
 			}
 		}
-		// mark end of block
+		/* mark end of block */
 		err = cassette_put_modulated_data_bit( cassette, 0, time_index, 1, &sordm5_cas_modulation, &time_displacement);
 		if (err) return err;
 		time_index += time_displacement;
-		// next block
+		/* next block */
 		image_pos += block_size;
 	}
-	// add silence (trailer)
+	/* add silence (trailer) */
 	err = cassette_put_sample( cassette, 0, time_index, SORDM5_WAVESAMPLES_TRAILER, 0);
 	if (err) return err;
 	time_index += SORDM5_WAVESAMPLES_TRAILER;
-	//
 	return CASSETTE_ERROR_SUCCESS;
 }
 

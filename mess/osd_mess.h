@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-	osd_mess.h
-
-	OS dependent calls for MESS
-
-*********************************************************************/
+/*
+ * OS dependent calls for MESS
+ */
 
 #ifndef OSD_MESS_H
 #define OSD_MESS_H
@@ -14,22 +10,16 @@
 struct _mame_file;
 typedef struct _mess_image mess_image;
 
-/* called by the filemanager code to allow the OS to override the file		*/
-/* selecting with it's own code. Return 0 if the MESS core should handle	*/
-/* file selection, -1 if the OS code does nothing or 1 if the OS code		*/
-/* changed a file.															*/
+/* called by the filemanager code to allow the OS to override the file */
+/* selecting with it's own code. Return 0 if the MESS core should handle */
+/* file selection, -1 if the OS code does nothing or 1 if the OS code */
+/* changed a file. */
 int osd_select_file(mess_image *img, char *filename);
 
 /* returns 1 if input of type IPT_KEYBOARD should be supressed */
 int osd_keyboard_disabled(void);
 
 
-
-/******************************************************************************
-
-  Device and file browsing
-
-******************************************************************************/
 
 /* Returns non-zero if a path is absolute, or zero if relative */
 int osd_is_absolute_path(const char *path);

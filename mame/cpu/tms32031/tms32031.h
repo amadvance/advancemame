@@ -1,22 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    tms32031.h
-    Interface file for the portable TMS32C031 emulator.
-    Written by Aaron Giles
-
-***************************************************************************/
+/*
+ * Interface file for the portable TMS32C031 emulator.
+ * Written by Aaron Giles
+ */
 
 #ifndef _TMS32031_H
 #define _TMS32031_H
 
 #include "cpuintrf.h"
 
-
-/***************************************************************************
-    TYPE DEFINITIONS
-***************************************************************************/
 
 struct tms32031_config
 {
@@ -26,10 +19,6 @@ struct tms32031_config
 	void		(*iack_w)(UINT8 val, offs_t addr);
 };
 
-
-/***************************************************************************
-    REGISTER ENUMERATION
-***************************************************************************/
 
 enum
 {
@@ -46,10 +35,6 @@ enum
 };
 
 
-/***************************************************************************
-    INTERRUPT CONSTANTS
-***************************************************************************/
-
 #define TMS32031_IRQ0		0		/* IRQ0 */
 #define TMS32031_IRQ1		1		/* IRQ1 */
 #define TMS32031_IRQ2		2		/* IRQ2 */
@@ -62,10 +47,6 @@ enum
 #define TMS32031_TINT1		9		/* timer 1 interrupt */
 #define TMS32031_DINT		10		/* DMA interrupt */
 
-
-/***************************************************************************
-    PUBLIC FUNCTIONS
-***************************************************************************/
 
 extern void tms32031_get_info(UINT32 state, union cpuinfo *info);
 extern void tms32032_get_info(UINT32 state, union cpuinfo *info);

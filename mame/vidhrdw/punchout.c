@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -52,20 +48,18 @@ static rectangle backgroundvisiblearea =
 
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Punch Out has a six 512x4 palette PROMs (one per gun; three for the top
-  monitor chars, three for everything else).
-  The PROMs are connected to the RGB output this way:
-
-  bit 3 -- 240 ohm resistor -- inverter  -- RED/GREEN/BLUE
-        -- 470 ohm resistor -- inverter  -- RED/GREEN/BLUE
-        -- 1  kohm resistor -- inverter  -- RED/GREEN/BLUE
-  bit 0 -- 2  kohm resistor -- inverter  -- RED/GREEN/BLUE
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Punch Out has a six 512x4 palette PROMs (one per gun; three for the top
+ * monitor chars, three for everything else).
+ * The PROMs are connected to the RGB output this way:
+ *
+ * bit 3 -- 240 ohm resistor -- inverter  -- RED/GREEN/BLUE
+ *       -- 470 ohm resistor -- inverter  -- RED/GREEN/BLUE
+ *       -- 1  kohm resistor -- inverter  -- RED/GREEN/BLUE
+ * bit 0 -- 2  kohm resistor -- inverter  -- RED/GREEN/BLUE
+ */
 static void convert_palette(const unsigned char *color_prom)
 {
 	int i;
@@ -222,11 +216,9 @@ DRIVER_INIT( armwrest )
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( punchout )
 {
 	dirtybuffer = auto_malloc(videoram_size);
@@ -333,13 +325,11 @@ WRITE8_HANDLER( punchout_palettebank_w )
 
 
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 VIDEO_UPDATE( punchout )
 {
 	int offs;

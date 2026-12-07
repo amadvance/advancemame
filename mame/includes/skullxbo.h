@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Atari Skull & Crossbones hardware
-
-*************************************************************************/
-
-/*----------- defined in vidhrdw/skullxbo.c -----------*/
+/*
+ * Atari Skull & Crossbones hardware
+ */
 
 WRITE16_HANDLER( skullxbo_playfieldlatch_w );
 WRITE16_HANDLER( skullxbo_xscroll_w );

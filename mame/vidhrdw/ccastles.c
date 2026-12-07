@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari Crystal Castles hardware
-
-***************************************************************************/
+/*
+ * Atari Crystal Castles hardware
+ */
 
 #include "driver.h"
 #include "ccastles.h"
@@ -20,31 +18,29 @@ unsigned char *ccastles_sprite_bank;
 unsigned char *ccastles_scrollx;
 unsigned char *ccastles_scrolly;
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Crystal Castles doesn't have a color PROM. It uses RAM to dynamically
-  create the palette. The resolution is 9 bit (3 bits per gun). The palette
-  contains 32 entries, but it is accessed through a memory windows 64 bytes
-  long: writing to the first 32 bytes sets the msb of the red component to 0,
-  while writing to the last 32 bytes sets it to 1.
-  The first 16 entries are used for sprites; the last 16 for the background
-  bitmap.
-
-  I don't know the exact values of the resistors between the RAM and the
-  RGB output, I assumed the usual ones.
-  bit 8 -- inverter -- 220 ohm resistor  -- RED
-  bit 7 -- inverter -- 470 ohm resistor  -- RED
-        -- inverter -- 1  kohm resistor  -- RED
-        -- inverter -- 220 ohm resistor  -- BLUE
-        -- inverter -- 470 ohm resistor  -- BLUE
-        -- inverter -- 1  kohm resistor  -- BLUE
-        -- inverter -- 220 ohm resistor  -- GREEN
-        -- inverter -- 470 ohm resistor  -- GREEN
-  bit 0 -- inverter -- 1  kohm resistor  -- GREEN
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Crystal Castles doesn't have a color PROM. It uses RAM to dynamically
+ * create the palette. The resolution is 9 bit (3 bits per gun). The palette
+ * contains 32 entries, but it is accessed through a memory windows 64 bytes
+ * long: writing to the first 32 bytes sets the msb of the red component to 0,
+ * while writing to the last 32 bytes sets it to 1.
+ * The first 16 entries are used for sprites; the last 16 for the background
+ * bitmap.
+ *
+ * I don't know the exact values of the resistors between the RAM and the
+ * RGB output, I assumed the usual ones.
+ * bit 8 -- inverter -- 220 ohm resistor  -- RED
+ * bit 7 -- inverter -- 470 ohm resistor  -- RED
+ *       -- inverter -- 1  kohm resistor  -- RED
+ *       -- inverter -- 220 ohm resistor  -- BLUE
+ *       -- inverter -- 470 ohm resistor  -- BLUE
+ *       -- inverter -- 1  kohm resistor  -- BLUE
+ *       -- inverter -- 220 ohm resistor  -- GREEN
+ *       -- inverter -- 470 ohm resistor  -- GREEN
+ * bit 0 -- inverter -- 1  kohm resistor  -- GREEN
+ */
 WRITE8_HANDLER( ccastles_paletteram_w )
 {
 	int r,g,b;
@@ -80,11 +76,9 @@ WRITE8_HANDLER( ccastles_paletteram_w )
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( ccastles )
 {
 	if ((tmpbitmap = auto_bitmap_alloc(Machine->drv->screen_width,Machine->drv->screen_height)) == 0)
@@ -217,13 +211,11 @@ WRITE8_HANDLER( ccastles_bitmode_w )
 }
 
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 static void redraw_bitmap(void)
 {
 	int x, y;

@@ -1,12 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
 /*
-Hot Body I
-
-ACE9412 / DM941204
-Z80: 6 MHz main CPU, 4 MHz audio CPU
-YM2151: 4 MHz, OKIM6295: 1 MHz
-*/
+ * Hot Body I
+ *
+ * ACE9412 / DM941204
+ * Z80: 6 MHz main CPU, 4 MHz audio CPU
+ * YM2151: 4 MHz, OKIM6295: 1 MHz
+ */
 
 #include "driver.h"
 #include "sound/2151intf.h"

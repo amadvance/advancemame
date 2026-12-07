@@ -1,10 +1,5 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol
-/***************************************************************************
-
-  vidhrdw/odyssey2.c
-
-***************************************************************************/
 
 #include <assert.h>
 #include "driver.h"
@@ -13,12 +8,14 @@
 #include "includes/odyssey2.h"
 
 
-/* character sprite colors
-   dark grey, red, green, orange, blue, violet, light grey, white
-   dark back / grid colors
-   black, dark blue, dark green, light green, red, violet, orange, light grey
-   light back / grid colors
-   black, blue, green, light green, red, violet, orange, light grey */
+/*
+ * character sprite colors
+ * dark grey, red, green, orange, blue, violet, light grey, white
+ * dark back / grid colors
+ * black, dark blue, dark green, light green, red, violet, orange, light grey
+ * light back / grid colors
+ * black, blue, green, light green, red, violet, orange, light grey
+ */
 
 UINT8 odyssey2_colors[] =
 {
@@ -55,7 +52,7 @@ UINT8 odyssey2_colors[] =
 };
 
 UINT8 o2_shape[0x40][8]={
-    { 0x7C,0xC6,0xC6,0xC6,0xC6,0xC6,0x7C,0x00 }, // 0
+    { 0x7C,0xC6,0xC6,0xC6,0xC6,0xC6,0x7C,0x00 }, /* 0 */
     { 0x18,0x38,0x18,0x18,0x18,0x18,0x3C,0x00 },
     { 0x3C,0x66,0x0C,0x18,0x30,0x60,0x7E,0x00 },
     { 0x7C,0xC6,0x06,0x3C,0x06,0xC6,0x7C,0x00 },
@@ -159,11 +156,9 @@ static int line;
 static double line_time;
 static UINT32 o2_snd_shift[2];
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( odyssey2 )
 {
 	o2_snd_shift[0] = Machine->sample_rate / 983;
@@ -175,12 +170,9 @@ VIDEO_START( odyssey2 )
 	return 0;
 }
 
-/***************************************************************************
-
-  Stop the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Stop the video hardware emulation.
+ */
 PALETTE_INIT( odyssey2 )
 {
 	palette_set_colors(0, odyssey2_colors, sizeof(odyssey2_colors) / 3);
@@ -266,7 +258,9 @@ INLINE void odyssey2_draw(UINT8 bg[][320], UINT8 code, int x, int y, int scale_x
     }
 }
 
-// different bit ordering, maybe I should change rom
+/**
+ * Different bit ordering, maybe I should change rom
+ */
 INLINE void odyssey2_draw_sprite(UINT8 bg[][320], UINT8 code, int x, int y, int scale_x, int scale_y, UINT8 color)
 {
     int m,x1,y1;
@@ -290,8 +284,10 @@ INLINE void odyssey2_draw_char(mame_bitmap *bitmap, UINT8 bg[][320], int x, int 
     offset=(offset+(y>>1))&0x1ff;
     Machine->gfx[0]->colortable[1]=Machine->pens[16+((color&0xe)>>1)];
 
-    // don't ask me about the technical background, but also this height thingy is needed
-    // invaders aliens (!) and shoot (-)
+    /*
+     * don't ask me about the technical background, but also this height thingy is needed
+     * invaders aliens (!) and shoot (-)
+     */
     n = 8-(ptr&7)-((y>>1)&7);
     if (n<3) n+=7;
     for (i=0; i<n; i++) {
@@ -303,12 +299,6 @@ INLINE void odyssey2_draw_char(mame_bitmap *bitmap, UINT8 bg[][320], int x, int 
 	offset=(offset+1)&0x1ff;
     }
 }
-
-/***************************************************************************
-
-  Refresh the video screen
-
-***************************************************************************/
 
 VIDEO_UPDATE( odyssey2 )
 {
@@ -322,7 +312,7 @@ VIDEO_UPDATE( odyssey2 )
 	plot_box(bitmap, 0, 0, bitmap->width, bitmap->height, Machine->pens[(o2_vdc.s.color>>3)&0x7]);
 	if (o2_vdc.s.control & 8)
 	{
-		// grid 8 points right compared to characters, sprites
+		/* grid 8 points right compared to characters, sprites */
 #define WIDTH 16
 #define HEIGHT 24
 		int w=2;

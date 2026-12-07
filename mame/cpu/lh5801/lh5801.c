@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner
-/*****************************************************************************
- *
- *	 Copyright (c) 2000 Peter Trauner, all rights reserved.
+/*
+ *   Copyright (c) 2000 Peter Trauner, all rights reserved.
  *
  * based on info found on an artikel for the tandy trs80 pc2
- *
- *****************************************************************************/
+ */
 #include <stdio.h>
 #include "driver.h"
 #include "state.h"
@@ -14,7 +12,7 @@
 
 #include "lh5801.h"
 
-//typedef int bool;
+/* typedef int bool; */
 
 #define VERBOSE 0
 
@@ -74,7 +72,7 @@ typedef struct
 	LH5801_CONFIG *config;
 
 	PAIR s, p, u, x, y;
-	int tm; //9 bit
+	int tm; /* 9 bit */
 
 	UINT8 t, a;
 
@@ -109,9 +107,6 @@ static LH5801_Regs lh5801= { 0 };
 #define V 0x08
 #define H 0x10
 
-/***************************************************************
- * include the opcode macros, functions and tables
- ***************************************************************/
 #include "5801tbl.c"
 
 void lh5801_init(void)
@@ -198,7 +193,7 @@ void lh5801_set_reg (int regnum, unsigned val)
 	case LH5801_Y: Y=val;break;
 	case LH5801_T: lh5801.t=val;break;
 	case LH5801_TM: lh5801.tm=val;break;
-	case LH5801_IN: break; //inputport!
+	case LH5801_IN: break; /* inputport! */
 	case LH5801_PV: lh5801.pv=val;break;
 	case LH5801_PU: lh5801.pu=val;break;
 	case LH5801_BF: lh5801.bf=val;break;
@@ -244,9 +239,9 @@ void lh5801_set_irq_callback(int (*callback)(int))
 {
 }
 
-/****************************************************************************
+/**
  * Return a formatted string for a register
- ****************************************************************************/
+ */
 const char *lh5801_info(void *context, int regnum)
 {
 	static char buffer[16][47+1];

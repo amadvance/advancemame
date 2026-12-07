@@ -1,51 +1,47 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood,Tomasz Slanina
-/* Wheels & Fire */
-
-/* driver by
- David Haywood
- Tomasz Slanina
-*/
+/*
+ * Wheels & Fire
+ */
 
 /*
+ * driver by
+ * David Haywood
+ * Tomasz Slanina
+ */
 
-Produttore  TCH
-N.revisione E133
-
-
-
-CPU
-
-2x MC68HC000FN16
-
-2x TPC1020BFN-084C
-1x BT478KPJ50-615-9132F
-1x S9530AG-ADC0808-CCV
-1x oscillator 32.000000MHz
-
-ROMs
-
-12x TMS27C040
-
-1x GAL16V8QS
-2x GAL22V10
-
-Note
-
-1x JAMMA connector
-1x VGA connector
-2x trimmer (volume)
-
-
-----
-
-uses a blitter for the gfx, this is not fully understood...
-
-interrupts are guessed / wrong, probably also related to the blitter.
-
-something is missing, currently needs a hack to boot
-
-*/
+/*
+ * Produttore  TCH
+ * N.revisione E133
+ *
+ * CPU
+ *
+ * 2x MC68HC000FN16
+ *
+ * 2x TPC1020BFN-084C
+ * 1x BT478KPJ50-615-9132F
+ * 1x S9530AG-ADC0808-CCV
+ * 1x oscillator 32.000000MHz
+ *
+ * ROMs
+ *
+ * 12x TMS27C040
+ *
+ * 1x GAL16V8QS
+ * 2x GAL22V10
+ *
+ * Note
+ *
+ * 1x JAMMA connector
+ * 1x VGA connector
+ * 2x trimmer (volume)
+ *
+ * uses a blitter for the gfx, this is not fully understood...
+ *
+ * interrupts are guessed / wrong, probably also related to the blitter.
+ *
+ * something is missing, currently needs a hack to boot
+ */
 
 
 #include "driver.h"
@@ -55,7 +51,7 @@ READ16_HANDLER( wheelfir_rand1 )
 {
 	static int toggle_bit;
 
-	toggle_bit ^= 0x8000; // must toggle..
+	toggle_bit ^= 0x8000; /* must toggle.. */
 
 	return readinputport(0)^toggle_bit;
 }
@@ -76,82 +72,79 @@ static UINT16 wheelfir_blitdata[16];
 static mame_bitmap *wheelfir_tmp_bitmap;
 
 /*
+ * A 30f7 - 3150 - 0059 - 0d5c - 0066 - 0000 - 0000 - 3c00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - A
+ * B
+ * C 48f7 - 4971 - 007a - 0d28 - 0032 - 0000 - 0000 - 3c00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - C
+ * C 48f7 - 4945 - 004e - 0d42 - 004c - 0000 - 0000 - 3c00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - C
+ * D 54f7 - 559d - 00a6 - 0d76 - 0080 - 0000 - 0000 - 3c00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - D
+ * E 1ff8 - 209d - 00a5 - 2728 - 0032 - 0000 - 0000 - 3d00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - E
+ * F
+ * G 60f7 - 6145 - 004e - 0d5c - 0066 - 0000 - 0000 - 3c00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - G
+ * H 6cf7 - 6d7c - 0085 - 0d28 - 0032 - 0000 - 0000 - 3c00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - H
+ * I 3efd - 3f5e - 0061 - 2d28 - 0032 - 0000 - 0000 - 3400 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - I
+ * I 3efd - 3f5e - 0061 - 2d42 - 004c - 0000 - 0000 - 3400 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - I
+ * I 3efd - 3fa0 - 00a3 - 2d42 - 004c - 0000 - 0000 - 3400 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - I
+ * J
+ * K
+ * L 40f8 - 415b - 0063 - 2776 - 0080 - 0000 - 0000 - 3d00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - L
+ * M 3cf6 - 3d5a - 0064 - eac4 - 00ce - 0000 - 0000 - 3b00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - M
+ * N 84f7 - 8566 - 006f - 0d42 - 004c - 0000 - 0000 - 3c00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - N
+ * N 84f7 - 85b3 - 00bc - 0d42 - 004c - 0000 - 0000 - 3c00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - N
+ * O 90f7 - 9150 - 0059 - 0d42 - 004c - 0000 - 0000 - 3c00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - O
+ * O 90f7 - 917c - 0085 - 0d42 - 004c - 0000 - 0000 - 3c00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - O
+ * O 90f7 - 91a8 - 00b1 - 0d42 - 004c - 0000 - 0000 - 3c00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - O
+ * P f0f7 - f187 - 0090 - 0d42 - 004c - 0000 - 0000 - 3c00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - P
+ * Q
+ * R fcf7 - fd71 - 007a - 0d76 - 0080 - 0000 - 0000 - 3c00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - R
+ * S 4bf8 - 4c45 - 004d - 2728 - 0032 - 0000 - 0000 - 3d00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - S
+ * S 4bf8 - 4ca8 - 00b0 - 2728 - 0032 - 0000 - 0000 - 3d00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - S
+ * S 4bf8 - 4cbe - 00c6 - 2742 - 004c - 0000 - 0000 - 3d00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - S
+ * T 08f7 - 0966 - 006f - 0d28 - 0032 - 0000 - 0000 - 3d00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - T
+ * T 08f7 - 0992 - 009b - 0d28 - 0032 - 0000 - 0000 - 3d00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - T
+ * T 08f7 - 09b3 - 00bc - 0d28 - 0032 - 0000 - 0000 - 3d00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - T
+ * T 08f7 - 0992 - 009b - 0d42 - 004c - 0000 - 0000 - 3d00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - T
+ * U 14f7 - 155b - 0064 - 0d90 - 009a - 0000 - 0000 - 3d00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - U
+ * V 20f7 - 21d4 - 00dd - 0d76 - 0080 - 0000 - 0000 - 3d00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - V
+ * W 20f3 - 214e - 005b - b628 - 0032 - 0000 - 0000 - 3a00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - W
+ * X 2cf7 - 2d50 - 0059 - 0dde - 00e8 - 0000 - 0000 - 3d00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - X
+ * Y 38f7 - 3921 - 002a - 0d76 - 0080 - 0000 - 0000 - 3d00 - 00d7 - c000 - 000c - 0000 - 0000 - 0000 - 00ff - ffff - ffff - Y
+ * Z
+ *     extra test mode reads..
+ *
+ *     ????
+ *     GAME OPTIONS
+ *     COIN OPTIONS
+ *     COLOR AND CONVERGENCY
+ *     SOUND
+ *     STATISTICS
+ *     COMUNICATION
+ *     EXIT
+ *
+ * U 14f7 - 155b - 0064 - 0d90 - 009a - 0000 - 0000 - 3d00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - U
+ * V 20f7 - 21d4 - 00dd - 0d76 - 0080 - 0000 - 0000 - 3d00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - V
+ * X 2cf7 - 2d50 - 0059 - 0dde - 00e8 - 0000 - 0000 - 3d00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - X
+ * Y 38f7 - 3921 - 002a - 0d76 - 0080 - 0000 - 0000 - 3d00 - 00d7 - c000 - 000c - 0000 - 0000 - 0000 - 00ff - ffff - ffff - Y
+ *
+ * by the grouping of the characters the test mode font should clearly be the one seen at the start of the last page. and
+ * scattered over the previous page.  letters are 12x12, and U/V/X/Y are +0x0c00 from each other in this data.
+ *
+ * by using 0xffff at 0xf as the draw command we seem to lose some data.. maybe its not right.
+ */
 
-A 30f7 - 3150 - 0059 - 0d5c - 0066 - 0000 - 0000 - 3c00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - A
-B
-C 48f7 - 4971 - 007a - 0d28 - 0032 - 0000 - 0000 - 3c00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - C
-C 48f7 - 4945 - 004e - 0d42 - 004c - 0000 - 0000 - 3c00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - C
-D 54f7 - 559d - 00a6 - 0d76 - 0080 - 0000 - 0000 - 3c00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - D
-E 1ff8 - 209d - 00a5 - 2728 - 0032 - 0000 - 0000 - 3d00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - E
-F
-G 60f7 - 6145 - 004e - 0d5c - 0066 - 0000 - 0000 - 3c00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - G
-H 6cf7 - 6d7c - 0085 - 0d28 - 0032 - 0000 - 0000 - 3c00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - H
-I 3efd - 3f5e - 0061 - 2d28 - 0032 - 0000 - 0000 - 3400 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - I
-I 3efd - 3f5e - 0061 - 2d42 - 004c - 0000 - 0000 - 3400 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - I
-I 3efd - 3fa0 - 00a3 - 2d42 - 004c - 0000 - 0000 - 3400 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - I
-J
-K
-L 40f8 - 415b - 0063 - 2776 - 0080 - 0000 - 0000 - 3d00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - L
-M 3cf6 - 3d5a - 0064 - eac4 - 00ce - 0000 - 0000 - 3b00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - M
-N 84f7 - 8566 - 006f - 0d42 - 004c - 0000 - 0000 - 3c00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - N
-N 84f7 - 85b3 - 00bc - 0d42 - 004c - 0000 - 0000 - 3c00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - N
-O 90f7 - 9150 - 0059 - 0d42 - 004c - 0000 - 0000 - 3c00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - O
-O 90f7 - 917c - 0085 - 0d42 - 004c - 0000 - 0000 - 3c00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - O
-O 90f7 - 91a8 - 00b1 - 0d42 - 004c - 0000 - 0000 - 3c00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - O
-P f0f7 - f187 - 0090 - 0d42 - 004c - 0000 - 0000 - 3c00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - P
-Q
-R fcf7 - fd71 - 007a - 0d76 - 0080 - 0000 - 0000 - 3c00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - R
-S 4bf8 - 4c45 - 004d - 2728 - 0032 - 0000 - 0000 - 3d00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - S
-S 4bf8 - 4ca8 - 00b0 - 2728 - 0032 - 0000 - 0000 - 3d00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - S
-S 4bf8 - 4cbe - 00c6 - 2742 - 004c - 0000 - 0000 - 3d00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - S
-T 08f7 - 0966 - 006f - 0d28 - 0032 - 0000 - 0000 - 3d00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - T
-T 08f7 - 0992 - 009b - 0d28 - 0032 - 0000 - 0000 - 3d00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - T
-T 08f7 - 09b3 - 00bc - 0d28 - 0032 - 0000 - 0000 - 3d00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - T
-T 08f7 - 0992 - 009b - 0d42 - 004c - 0000 - 0000 - 3d00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - T
-U 14f7 - 155b - 0064 - 0d90 - 009a - 0000 - 0000 - 3d00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - U
-V 20f7 - 21d4 - 00dd - 0d76 - 0080 - 0000 - 0000 - 3d00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - V
-W 20f3 - 214e - 005b - b628 - 0032 - 0000 - 0000 - 3a00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - W
-X 2cf7 - 2d50 - 0059 - 0dde - 00e8 - 0000 - 0000 - 3d00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - X
-Y 38f7 - 3921 - 002a - 0d76 - 0080 - 0000 - 0000 - 3d00 - 00d7 - c000 - 000c - 0000 - 0000 - 0000 - 00ff - ffff - ffff - Y
-Z
-    extra test mode reads..
-
-    ????
-    GAME OPTIONS
-    COIN OPTIONS
-    COLOR AND CONVERGENCY
-    SOUND
-    STATISTICS
-    COMUNICATION
-    EXIT
-
-U 14f7 - 155b - 0064 - 0d90 - 009a - 0000 - 0000 - 3d00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - U
-V 20f7 - 21d4 - 00dd - 0d76 - 0080 - 0000 - 0000 - 3d00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - V
-X 2cf7 - 2d50 - 0059 - 0dde - 00e8 - 0000 - 0000 - 3d00 - 0097 - c000 - 0008 - 0000 - 0000 - 0000 - 00ff - ffff - ffff - X
-Y 38f7 - 3921 - 002a - 0d76 - 0080 - 0000 - 0000 - 3d00 - 00d7 - c000 - 000c - 0000 - 0000 - 0000 - 00ff - ffff - ffff - Y
-
-by the grouping of the characters the test mode font should clearly be the one seen at the start of the last page. and
-scattered over the previous page.  letters are 12x12, and U/V/X/Y are +0x0c00 from each other in this data.
-
-
-by using 0xffff at 0xf as the draw command we seem to lose some data.. maybe its not right.
-
-*/
-
-/* each 512x512 page is
- 0x40000 bytes long
-
-therefore a 512x256 page is
- 0x20000 bytes...
-
-*/
+/*
+ * each 512x512 page is
+ *  0x40000 bytes long
+ *
+ * therefore a 512x256 page is
+ *  0x20000 bytes...
+ */
 
 /* it draws the background and road with direct writes to port 6... but where does this really go? an extra blit source page? */
 static int wheelfir_six_pos = 0;
 
 static WRITE16_HANDLER(wheelfir_blit_w)
 {
-	//wheelfir_blitdata[offset]=data;
+	/* wheelfir_blitdata[offset]=data; */
 	COMBINE_DATA(&wheelfir_blitdata[offset]);
 
 
@@ -259,7 +252,9 @@ VIDEO_START(wheelfir)
 
 static UINT8 wheelfir_palette[8192];
 static int wheelfir_palpos = 0;
-/* Press R to show a page of gfx, Q / E to move between pages, and W to clear the framebuffer */
+/**
+ * Press R to show a page of gfx, Q / E to move between pages, and W to clear the framebuffer
+ */
 VIDEO_UPDATE(wheelfir)
 {
 	int x,y;
@@ -335,16 +330,18 @@ static ADDRESS_MAP_START( wheelfir_main, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x7e0002, 0x7e0003) AM_READ(input_port_3_word_r)
 
 
-	AM_RANGE(0x700000, 0x70001f) AM_WRITE(wheelfir_blit_w) // blitter stuff
-	AM_RANGE(0x720000, 0x720001) AM_WRITE(pal_reset_pos_w) // always 0?
-	AM_RANGE(0x720002, 0x720003) AM_WRITE(pal_data_w) // lots of different values.. also blitter? palette?
-//  AM_RANGE(0x720004, 0x720005) AM_WRITE(MWA16_NOP) // always ffff?
+	AM_RANGE(0x700000, 0x70001f) AM_WRITE(wheelfir_blit_w) /* blitter stuff */
+	AM_RANGE(0x720000, 0x720001) AM_WRITE(pal_reset_pos_w) /* always 0? */
+	AM_RANGE(0x720002, 0x720003) AM_WRITE(pal_data_w) /* lots of different values.. also blitter? palette? */
+/* AM_RANGE(0x720004, 0x720005) AM_WRITE(MWA16_NOP) // always ffff? */
 
-//  AM_RANGE(0x740000, 0x740001) AM_WRITE(MWA16_NOP)
-//  AM_RANGE(0x760000, 0x760001) AM_WRITE(MWA16_NOP)
-//  AM_RANGE(0x740000, 0x740001) AM_WRITE(MWA16_NOP)
-//  AM_RANGE(0x7a0000, 0x7a0001) AM_WRITE(MWA16_NOP)
-//  AM_RANGE(0x7c0000, 0x7c0001) AM_WRITE(MWA16_NOP)
+/*
+ * AM_RANGE(0x740000, 0x740001) AM_WRITE(MWA16_NOP)
+ * AM_RANGE(0x760000, 0x760001) AM_WRITE(MWA16_NOP)
+ * AM_RANGE(0x740000, 0x740001) AM_WRITE(MWA16_NOP)
+ * AM_RANGE(0x7a0000, 0x7a0001) AM_WRITE(MWA16_NOP)
+ * AM_RANGE(0x7c0000, 0x7c0001) AM_WRITE(MWA16_NOP)
+ */
 
   ADDRESS_MAP_END
 
@@ -498,8 +495,8 @@ INPUT_PORTS_END
 static INTERRUPT_GEN( wheelfir_irq )
 {
 
-//  wheelfir_myram[0x1cb8]=mame_rand()&1;
-	wheelfir_myram[0x1cb9]=mame_rand()&1; // hack!
+/* wheelfir_myram[0x1cb8]=mame_rand()&1; */
+	wheelfir_myram[0x1cb9]=mame_rand()&1; /* hack! */
 	switch (  cpu_getiloops() )
 	{
 		case 0:
@@ -518,11 +515,11 @@ static INTERRUPT_GEN( wheelfir_irq )
 static MACHINE_DRIVER_START( wheelfir )
 	MDRV_CPU_ADD_TAG("main", M68000, 32000000/2)
 	MDRV_CPU_PROGRAM_MAP(wheelfir_main, 0)
-	MDRV_CPU_VBLANK_INT(wheelfir_irq,30)  // 1,3,5 valid
+	MDRV_CPU_VBLANK_INT(wheelfir_irq,30)  /* 1,3,5 valid */
 
 	MDRV_CPU_ADD_TAG("main", M68000, 32000000/2)
 	MDRV_CPU_PROGRAM_MAP(wheelfir_sub, 0)
-	MDRV_CPU_VBLANK_INT(irq1_line_hold,1) // 1 valid
+	MDRV_CPU_VBLANK_INT(irq1_line_hold,1) /* 1 valid */
 
 
 	MDRV_FRAMES_PER_SECOND(60)
@@ -548,7 +545,7 @@ ROM_START( wheelfir )
 	ROM_LOAD16_BYTE( "tch3.u83",  0x00001, 0x80000, CRC(43c014a6) SHA1(6c01a08dda204f36e8768795dd5d405576a49140) )
 	ROM_LOAD16_BYTE( "tch11.u65", 0x00000, 0x80000, CRC(fc894b2e) SHA1(ebe6d1adf889731fb6f53b4ce5f09c60e2aefb97) )
 
-	ROM_REGION( 0x400000, REGION_GFX1, 0 ) // 512x512 gfx pages
+	ROM_REGION( 0x400000, REGION_GFX1, 0 ) /* 512x512 gfx pages */
 	ROM_LOAD( "tch4.u52", 0x000000, 0x80000, CRC(fe4bc2c7) SHA1(33a2ef79cb13f9e7e7d513915c6e13c4e7fe0188) )
 	ROM_LOAD( "tch5.u53", 0x080000, 0x80000, CRC(a38b9ca5) SHA1(083c9f700b9df1039fb553e918e205c6d32057ad) )
 	ROM_LOAD( "tch6.u54", 0x100000, 0x80000, CRC(2733ae6b) SHA1(ebd91e123b670159f79be19a552d1ae0c8a0faff) )
@@ -556,13 +553,13 @@ ROM_START( wheelfir )
 	ROM_LOAD( "tch8.u56", 0x200000, 0x80000, CRC(22b661fe) SHA1(b6edf8e1e8b479ee8813502157615f54627dc7c1) )
 	ROM_LOAD( "tch9.u57", 0x280000, 0x80000, CRC(83c66de3) SHA1(50deaf3338d590340b928f891548c47ba8f3ca38) )
 	ROM_LOAD( "tch10.u58",0x300000, 0x80000, CRC(2036ed80) SHA1(910381e2ccdbc2d06f873021d8af02795d22f595) )
-	ROM_LOAD( "tch12.u59",0x380000, 0x80000, CRC(cce2e675) SHA1(f3d8916077b2e057169d0f254005cd959789a3b3) ) // font is in here
+	ROM_LOAD( "tch12.u59",0x380000, 0x80000, CRC(cce2e675) SHA1(f3d8916077b2e057169d0f254005cd959789a3b3) ) /* font is in here */
 ROM_END
 
 static DRIVER_INIT(wheelfir)
 {
 	UINT16 *RAM = (UINT16 *)memory_region(REGION_CPU1);
-	RAM[0xdd3da/2] = 0x4e71; // hack!
+	RAM[0xdd3da/2] = 0x4e71; /* hack! */
 }
 
 GAME( 199?, wheelfir,    0, wheelfir,    wheelfir,    wheelfir, ROT0,  "TCH", "Wheels & Fire", GAME_NOT_WORKING|GAME_NO_SOUND )

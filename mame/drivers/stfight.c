@@ -1,240 +1,233 @@
 // license:BSD-3-Clause
 // copyright-holders:Mark McDougall
-/*****************************          (by Mark McDougall)
- *** STREET FIGHT hardware ***  This has been adapted from the excellent
- *****************************  Psychic 5 description (by Roberto Ventura)
-
-Street Fight (c) Seibu Kaihatsu (1986)
-
-
-0) GENERAL.
-
-The game has two Z80s.
-The second CPU controls the two YM2203 sound chips.
-There is an OKI M5205 ADPCM chip fed directly from a ROM.
-Screen resolution is 256x224 (horizontal CRT).
-256 colors on screen.
-128 sprites (16x16).
-
-
-1) ROM CONTENTS.
-
-SF01    Main program code (encrypted)
-SF02    Main program code bank-switched? into main cpu space
-SF03    Sound program code
-SF04    ADPCM voice data
-SF05-07 Foreground tile pixel data
-SF09    Foreground map data
-SF10    Foreground map/tile data
-SF11-14 Background tile pixel data
-SF15    Background map data
-SF16    Background map/tile data
-SF17    Character pixel data
-SF18-21 Sprite pixel data
-
-All ROMS are 32K except SF17 which is 8K.
-
-Graphics format is a little messy, the 4 planes come from a bit in
-the high and low nibble of each byte of a consecutive pair of roms.
-
-All graphics are made of 16x16 (composite) tiles, each of which is composed
-of 4 consecutive 8x8 tiles. In all there are 1024 composite (16x16) tiles
-for each of the foreground, background and sprite layers. These can be
-considered as four banks each of 256 tiles.
-
-Text characters are defined as 8x8 tiles.
-
-
-2) CPU.
-
-The board has a single? crystal @12.000 MHz.
-Both CPU clocks run at 3MHz (12/4).
-
-The main Z80 runs in Interrupt mode 0 (IM0), the game program expects
-execution of two different restart (RST) instructions.
-RST 10,the main IRQ, is to be triggered each time the screen is refreshed.
-RST 08 must be triggered in order to make the game work properly. I haven't
-ascertained the exact frequency of this interrupt yet, though the game
-appears to run at the correct speed with RST08 at 30Hz. Curiously a trace
-on the interrupt pin shows two interrupts occuring at 60Hz, obviously the
-VBlank interrupt followed by a second interrupt some 3.3ms later. At some
-stage I'll get around to probing the data lines to find the interrupt
-vector addresses.
-
-Sound CPU runs in IM1.
-
-The sound CPU lies idle waiting the external IRQ occurrence executing code
-from $0100 to $010D.
-
-Game code/data is directly accessible by the main CPU. There is what
-appears to be some level data in the second half of sf02 that may
-never be bank-switched in!?! Graphics data, ADPCM samples and level maps
-are not accessed by the CPUs.
-
-Text video RAM is situated at $D000-$D7FF.
-
-
-3) MAIN CPU MEMORY MAP.
-
-$0000-$7FFF R   ROM sf01 (encrypted)
-$8000-$BFFF R   ROM sf02 (2 x 16k banks selected by D2 of ?)
-$C000-$C1FF W   Palette RAM
-$C200       R   player 1 controls hard value (negative logic)
-                - MSB:x,x,B2,B1,RIGHT,LEFT,DOWN,UP
-$C201       R   player 2 controls hard value (negative logic)
-                - MSB:x,x,B2,B1,RIGHT,LEFT,DOWN,UP
-$C202       R   start buttons (negative logic)
-                - MSB:x,x,x,P2,P1,x,x,x:LSB
-$C203       R   dipswitch #1 hard value (negative logic)
-                - 76543210
-                  xxxxx000  - coin A - 1 coin  / 1 credit
-                  xxxxx001           - 2 coins / 1 credit
-                  xxxxx010           - 1 coin  / 3 credits
-                  xxxxx011           - 4 coins / 1 credit
-                  xxxxx100           - 1 coin  / 2 credits
-                  xxxxx101           - 3 coins / 1 credit
-                  xxxxx110           - 1 coin  / 5 credits
-                  xxxxx111           - 5 coins / 1 credit
-                  xxx00xxx  - coin B - 1 coin  / 1 credit
-                  xxx01xxx           - 2 coins / 1 credit
-                  xxx10xxx           - 1 coin  / 2 credits
-                  xxx11xxx           - 2 coins / 3 credits
-                  xx1xxxxx  - test mode setting
-                  x1xxxxxx  - continue setting
-                  1xxxxxxx  - bullet colour setting
-$C204       R   dipswitch #2 hard value (negative logic)
-                - 76543210
-                  xxxxxxx1  - cabinet style
-                  xxxxx11x  - difficulty
-                  xxx11xxx  - number of lives (-1)
-                  x00xxxxx  - 10,000 & 30,000
-                  x01xxxxx  - 20,000 & 40,000
-                  x10xxxxx  - 30,000 & 60,000
-                  x11xxxxx  - 40,000 & 80,000
-                  1xxxxxxx  - demo sound on/off
-$C205       R   read to determine coin circuit check status
-$C500       W   play fm number
-$C600       W   play voice number
-$C700       W   ?coin mechanism control?
-$C804       W   ?watchdog?
-$C806       W   ???
-$C807       W   current sprite bank h/w register
-                - bank = b2,b0
-$D000-$D3FF W   VRAM (Character RAM)
-$D400-$D7FF W   VRAM (Attribute RAM)
-                - b7    Character bank from SF17
-                - b6    Flip Y
-                - b5    Flip X
-                - b4    ?
-                - b3-0  ? Colour/Palette
-$D800-$D801 W   foreground layer x coordinate h/w register
-$D802-$D803 W   foreground layer y coordinate h/w register
-$D804-$D805 W   background layer x coordinate h/w register
-$D806,$D808 W   background layer y coordinate h/w register
-$D807       W   layer control h/w register
-                - b7 = text layer
-                - b6 = sprite layer
-                - b5 = background layer
-                - b4 = foreground layer
-                - b0 = video orientation (1=upside-down)
-$E000-$FFFF RW  RAM SRM2064C (8k)
-$Fxx0-$Fxx3 W   Sprite Ram (every 32 ($20) bytes)
-                - xx0 sprite number
-                - xx1 sprite attribute
-                  - b7  sign extension of x coord
-                  - b4  flip x
-                - xx2 y coord of sprite
-                - xx3 x coord of sprite
-
-4) SOUND CPU MEMORY MAP.
-
-$0000-$7FFF R   ROM (sf03)
-$C000       W   YM2203 #1 address register
-$C001       W   YM2203 #1 data register
-$C800       W   YM2203 #2 address register
-$C801       W   YM2203 #2 data register
-$E800       W   ??
-$F000       R   FM Voice number to play
-                - b7    set for valid data latched
-                - b6-b0 voice number
-$F800-$FFFF RW  RAM
-
-
-5) COLOR RAM
-
-The palette system is dynamic, the game can show up to 256 different
-colors on screen.
-
-Each color component (RGB) depth is 4 bits, two bytes $100 apart are used
-for each color code (12 bits).
-
-format: unknown - probably RRRRGGGG - 0000BBBB
-
-I suspect that the colors are organized in sub-palettes, since the graphics
-layers are all 4 bits (16 colors) each. Each of the text/graphics layers
-have 'attribute' bytes associated with them that would define the palette
-usage for each character/tile.
-
-The 16 colours at offset $C0 appear to be the text palette. This group of
-colours does not appear to change throughout the game, and the lower 192
-colours fade in/out independantly of these 16 - consistent with observations
-of the real game. You'd think then that the palette would be reaonably
-easy to deduce from the text video ram attribute byte - go ahead and try! :P
-
-The mapping of graphics pixels to palette similarly escapes me, though I
-must admit I haven't exhausted all avenues of investigation just yet!
-
-There is a related mystery with the transparency colour. For the most part
-colour 15 corresponds to the transparent colour, except in a few cases.
-
-6) TILE-BASED LAYERS
-
-The foreground and background layers comprise static virtual layers which
-are 8 screens wide and 16 screens deep. The hardware scrolls around the
-layers by reading registers which are updated by sofware every VBlank.
-The text layer is fixed and cannot scroll.
-
-The maps that define the foreground and background layers are stored in
-ROMs accessed directly by the hardware. They consist of 256 bytes for
-each screen which define the tile number, and a corresponding byte in
-a matching ROM which defines the tile bank and presumably palette info.
-
-The top and bottom rows of the screen are not visible - resulting in a
-256x224 viewport rather than 256 square. The layers can be individually
-enabled/disabled. Inactive sprites are 'parked' at row 0.
-
-The rom layout for the foreground and sprite tiles are as you would expect,
-with the four 8x8 tiles that make a single composite tile consecutive in
-address. The background tiles are interleaved for presumably some good
-reason, the first two 8x8 tiles from composite tile n are followed by two
-8x8 tiles from the (n+512)'th composite tile.
-
-The map roms are similarly interleaved for the background layer only.
-
-7) SPRITES
-
-The sprites are mapped into RAM locations $F000-$FFFF using only the first
-4 bytes from each 32-byte slice. Intervening addresses appear to be
-conventional RAM. See the memory map for sprite data format.
-
- ****************************************************************************
-
-TODO:
-- palette is incorporated - fix!!!
-- handle transparency in text layer properly (how?)
-- second bank of sf02 is this used? (probably NOT)
-
-DONE? (check on real board)
-- sound (fm)
-- sound (adpcm)
-
-*****************************************************************************/
+/*
+ * (by Mark McDougall)
+ *  *** STREET FIGHT hardware ***  This has been adapted from the excellent
+ *  Psychic 5 description (by Roberto Ventura)
+ *
+ * Street Fight (c) Seibu Kaihatsu (1986)
+ *
+ * 0) GENERAL.
+ *
+ * The game has two Z80s.
+ * The second CPU controls the two YM2203 sound chips.
+ * There is an OKI M5205 ADPCM chip fed directly from a ROM.
+ * Screen resolution is 256x224 (horizontal CRT).
+ * 256 colors on screen.
+ * 128 sprites (16x16).
+ *
+ * 1) ROM CONTENTS.
+ *
+ * SF01    Main program code (encrypted)
+ * SF02    Main program code bank-switched? into main cpu space
+ * SF03    Sound program code
+ * SF04    ADPCM voice data
+ * SF05-07 Foreground tile pixel data
+ * SF09    Foreground map data
+ * SF10    Foreground map/tile data
+ * SF11-14 Background tile pixel data
+ * SF15    Background map data
+ * SF16    Background map/tile data
+ * SF17    Character pixel data
+ * SF18-21 Sprite pixel data
+ *
+ * All ROMS are 32K except SF17 which is 8K.
+ *
+ * Graphics format is a little messy, the 4 planes come from a bit in
+ * the high and low nibble of each byte of a consecutive pair of roms.
+ *
+ * All graphics are made of 16x16 (composite) tiles, each of which is composed
+ * of 4 consecutive 8x8 tiles. In all there are 1024 composite (16x16) tiles
+ * for each of the foreground, background and sprite layers. These can be
+ * considered as four banks each of 256 tiles.
+ *
+ * Text characters are defined as 8x8 tiles.
+ *
+ * 2) CPU.
+ *
+ * The board has a single? crystal @12.000 MHz.
+ * Both CPU clocks run at 3MHz (12/4).
+ *
+ * The main Z80 runs in Interrupt mode 0 (IM0), the game program expects
+ * execution of two different restart (RST) instructions.
+ * RST 10,the main IRQ, is to be triggered each time the screen is refreshed.
+ * RST 08 must be triggered in order to make the game work properly. I haven't
+ * ascertained the exact frequency of this interrupt yet, though the game
+ * appears to run at the correct speed with RST08 at 30Hz. Curiously a trace
+ * on the interrupt pin shows two interrupts occuring at 60Hz, obviously the
+ * VBlank interrupt followed by a second interrupt some 3.3ms later. At some
+ * stage I'll get around to probing the data lines to find the interrupt
+ * vector addresses.
+ *
+ * Sound CPU runs in IM1.
+ *
+ * The sound CPU lies idle waiting the external IRQ occurrence executing code
+ * from $0100 to $010D.
+ *
+ * Game code/data is directly accessible by the main CPU. There is what
+ * appears to be some level data in the second half of sf02 that may
+ * never be bank-switched in!?! Graphics data, ADPCM samples and level maps
+ * are not accessed by the CPUs.
+ *
+ * Text video RAM is situated at $D000-$D7FF.
+ *
+ * 3) MAIN CPU MEMORY MAP.
+ *
+ * $0000-$7FFF R   ROM sf01 (encrypted)
+ * $8000-$BFFF R   ROM sf02 (2 x 16k banks selected by D2 of ?)
+ * $C000-$C1FF W   Palette RAM
+ * $C200       R   player 1 controls hard value (negative logic)
+ *                 - MSB:x,x,B2,B1,RIGHT,LEFT,DOWN,UP
+ * $C201       R   player 2 controls hard value (negative logic)
+ *                 - MSB:x,x,B2,B1,RIGHT,LEFT,DOWN,UP
+ * $C202       R   start buttons (negative logic)
+ *                 - MSB:x,x,x,P2,P1,x,x,x:LSB
+ * $C203       R   dipswitch #1 hard value (negative logic)
+ *                 - 76543210
+ *                   xxxxx000  - coin A - 1 coin  / 1 credit
+ *                   xxxxx001           - 2 coins / 1 credit
+ *                   xxxxx010           - 1 coin  / 3 credits
+ *                   xxxxx011           - 4 coins / 1 credit
+ *                   xxxxx100           - 1 coin  / 2 credits
+ *                   xxxxx101           - 3 coins / 1 credit
+ *                   xxxxx110           - 1 coin  / 5 credits
+ *                   xxxxx111           - 5 coins / 1 credit
+ *                   xxx00xxx  - coin B - 1 coin  / 1 credit
+ *                   xxx01xxx           - 2 coins / 1 credit
+ *                   xxx10xxx           - 1 coin  / 2 credits
+ *                   xxx11xxx           - 2 coins / 3 credits
+ *                   xx1xxxxx  - test mode setting
+ *                   x1xxxxxx  - continue setting
+ *                   1xxxxxxx  - bullet colour setting
+ * $C204       R   dipswitch #2 hard value (negative logic)
+ *                 - 76543210
+ *                   xxxxxxx1  - cabinet style
+ *                   xxxxx11x  - difficulty
+ *                   xxx11xxx  - number of lives (-1)
+ *                   x00xxxxx  - 10,000 & 30,000
+ *                   x01xxxxx  - 20,000 & 40,000
+ *                   x10xxxxx  - 30,000 & 60,000
+ *                   x11xxxxx  - 40,000 & 80,000
+ *                   1xxxxxxx  - demo sound on/off
+ * $C205       R   read to determine coin circuit check status
+ * $C500       W   play fm number
+ * $C600       W   play voice number
+ * $C700       W   ?coin mechanism control?
+ * $C804       W   ?watchdog?
+ * $C806       W   ???
+ * $C807       W   current sprite bank h/w register
+ *                 - bank = b2,b0
+ * $D000-$D3FF W   VRAM (Character RAM)
+ * $D400-$D7FF W   VRAM (Attribute RAM)
+ *                 - b7    Character bank from SF17
+ *                 - b6    Flip Y
+ *                 - b5    Flip X
+ *                 - b4    ?
+ *                 - b3-0  ? Colour/Palette
+ * $D800-$D801 W   foreground layer x coordinate h/w register
+ * $D802-$D803 W   foreground layer y coordinate h/w register
+ * $D804-$D805 W   background layer x coordinate h/w register
+ * $D806,$D808 W   background layer y coordinate h/w register
+ * $D807       W   layer control h/w register
+ *                 - b7 = text layer
+ *                 - b6 = sprite layer
+ *                 - b5 = background layer
+ *                 - b4 = foreground layer
+ *                 - b0 = video orientation (1=upside-down)
+ * $E000-$FFFF RW  RAM SRM2064C (8k)
+ * $Fxx0-$Fxx3 W   Sprite Ram (every 32 ($20) bytes)
+ *                 - xx0 sprite number
+ *                 - xx1 sprite attribute
+ *                   - b7  sign extension of x coord
+ *                   - b4  flip x
+ *                 - xx2 y coord of sprite
+ *                 - xx3 x coord of sprite
+ *
+ * 4) SOUND CPU MEMORY MAP.
+ *
+ * $0000-$7FFF R   ROM (sf03)
+ * $C000       W   YM2203 #1 address register
+ * $C001       W   YM2203 #1 data register
+ * $C800       W   YM2203 #2 address register
+ * $C801       W   YM2203 #2 data register
+ * $E800       W   ??
+ * $F000       R   FM Voice number to play
+ *                 - b7    set for valid data latched
+ *                 - b6-b0 voice number
+ * $F800-$FFFF RW  RAM
+ *
+ * 5) COLOR RAM
+ *
+ * The palette system is dynamic, the game can show up to 256 different
+ * colors on screen.
+ *
+ * Each color component (RGB) depth is 4 bits, two bytes $100 apart are used
+ * for each color code (12 bits).
+ *
+ * format: unknown - probably RRRRGGGG - 0000BBBB
+ *
+ * I suspect that the colors are organized in sub-palettes, since the graphics
+ * layers are all 4 bits (16 colors) each. Each of the text/graphics layers
+ * have 'attribute' bytes associated with them that would define the palette
+ * usage for each character/tile.
+ *
+ * The 16 colours at offset $C0 appear to be the text palette. This group of
+ * colours does not appear to change throughout the game, and the lower 192
+ * colours fade in/out independantly of these 16 - consistent with observations
+ * of the real game. You'd think then that the palette would be reaonably
+ * easy to deduce from the text video ram attribute byte - go ahead and try! :P
+ *
+ * The mapping of graphics pixels to palette similarly escapes me, though I
+ * must admit I haven't exhausted all avenues of investigation just yet!
+ *
+ * There is a related mystery with the transparency colour. For the most part
+ * colour 15 corresponds to the transparent colour, except in a few cases.
+ *
+ * 6) TILE-BASED LAYERS
+ *
+ * The foreground and background layers comprise static virtual layers which
+ * are 8 screens wide and 16 screens deep. The hardware scrolls around the
+ * layers by reading registers which are updated by sofware every VBlank.
+ * The text layer is fixed and cannot scroll.
+ *
+ * The maps that define the foreground and background layers are stored in
+ * ROMs accessed directly by the hardware. They consist of 256 bytes for
+ * each screen which define the tile number, and a corresponding byte in
+ * a matching ROM which defines the tile bank and presumably palette info.
+ *
+ * The top and bottom rows of the screen are not visible - resulting in a
+ * 256x224 viewport rather than 256 square. The layers can be individually
+ * enabled/disabled. Inactive sprites are 'parked' at row 0.
+ *
+ * The rom layout for the foreground and sprite tiles are as you would expect,
+ * with the four 8x8 tiles that make a single composite tile consecutive in
+ * address. The background tiles are interleaved for presumably some good
+ * reason, the first two 8x8 tiles from composite tile n are followed by two
+ * 8x8 tiles from the (n+512)'th composite tile.
+ *
+ * The map roms are similarly interleaved for the background layer only.
+ *
+ * 7) SPRITES
+ *
+ * The sprites are mapped into RAM locations $F000-$FFFF using only the first
+ * 4 bytes from each 32-byte slice. Intervening addresses appear to be
+ * conventional RAM. See the memory map for sprite data format.
+ *
+ * TODO:
+ * - palette is incorporated - fix!!!
+ * - handle transparency in text layer properly (how?)
+ * - second bank of sf02 is this used? (probably NOT)
+ *
+ * DONE? (check on real board)
+ * - sound (fm)
+ * - sound (adpcm)
+ */
 
 #include "driver.h"
 #include "sound/2203intf.h"
 #include "sound/msm5205.h"
 
-// machine
+/* machine */
 DRIVER_INIT( empcity );
 DRIVER_INIT( stfight );
 MACHINE_RESET( stfight );
@@ -250,7 +243,7 @@ READ8_HANDLER( stfight_fm_r );
 void stfight_adpcm_int( int data );
 WRITE8_HANDLER( stfight_adpcm_control_w );
 
-// vidhrdw
+/* vidhrdw */
 PALETTE_INIT( stfight );
 WRITE8_HANDLER( stfight_text_char_w );
 WRITE8_HANDLER( stfight_text_attr_w );
@@ -259,7 +252,7 @@ WRITE8_HANDLER( stfight_sprite_bank_w );
 VIDEO_START( stfight );
 VIDEO_UPDATE( stfight );
 
-// vidhrdw
+/* vidhrdw */
 extern unsigned char *stfight_text_char_ram;
 extern unsigned char *stfight_text_attr_ram;
 extern unsigned char *stfight_vh_latch_ram;
@@ -428,9 +421,9 @@ static const gfx_layout fglayout =
 };
 
 /*
- *      The background tiles are interleaved in banks of 2
- *      - so we need to create two separate layout structs
- *        to handle them properly with tilemaps
+ * The background tiles are interleaved in banks of 2
+ * - so we need to create two separate layout structs
+ *   to handle them properly with tilemaps
  */
 
 /* background tiles */
@@ -537,12 +530,6 @@ static MACHINE_DRIVER_START( stfight )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( empcity )
 	ROM_REGION( 2*0x18000, REGION_CPU1, 0 )	/* 96k for code + 96k for decrypted opcodes */
@@ -752,12 +739,14 @@ ROM_START( stfight )
 	ROM_LOAD( "sf04.bin",   0x00000, 0x8000, CRC(1b8d0c07) SHA1(c163ccd2b7ed6c84facc075eb1564ca399f3ba17) )
 ROM_END
 
-/* not sure if this is a bootleg or not, it still displays the seibu copyright on a screen during the attract mode
-   but not during the initial startup, must investigate this set more later */
+/*
+ * not sure if this is a bootleg or not, it still displays the seibu copyright on a screen during the attract mode
+ * but not during the initial startup, must investigate this set more later
+ */
 ROM_START( stfighta )
 	ROM_REGION( 2*0x18000, REGION_CPU1, 0 )	/* 96k for code + 96k for decrypted opcodes */
-	ROM_LOAD( "sfight2.bin",     0x00000, 0x8000, CRC(8fb4dfc9) SHA1(0350f4a8749883a4e2e9c4aed2447a64a078f9ce) )//  2.bin 58.532715%
-	ROM_LOAD( "sfight1.bin",     0x10000, 0x8000, CRC(983ce746) SHA1(3c7b9498f1adf253ba651558ee40641ec3dbc5eb) )/* bank switched */ //  a-1.4q 99.737549%
+	ROM_LOAD( "sfight2.bin",     0x00000, 0x8000, CRC(8fb4dfc9) SHA1(0350f4a8749883a4e2e9c4aed2447a64a078f9ce) ) /* 2.bin 58.532715% */
+	ROM_LOAD( "sfight1.bin",     0x10000, 0x8000, CRC(983ce746) SHA1(3c7b9498f1adf253ba651558ee40641ec3dbc5eb) )/* bank switched */ /* a-1.4q 99.737549% */
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )	/* 64k for the second CPU */
 	ROM_LOAD( "sf03.bin",   0x0000,  0x8000, CRC(6a8cb7a6) SHA1(dc123cc48d3623752b78e7c23dd8d2f5adf84f92) )

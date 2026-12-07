@@ -1,9 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Derrick Renaud
-/************************************************************************
+/*
  * M-79 Ambush Sound System Analog Emulation
  * Nov 2008, Derrick Renaud
- ************************************************************************/
+ */
 
 #include "driver.h"
 #include "sound/mw_discrete.h"

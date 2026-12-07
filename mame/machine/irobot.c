@@ -1,17 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Dan Boris
-/***************************************************************************
-
-    Atari I, Robot hardware
-
-***************************************************************************/
+/*
+ * Atari I, Robot hardware
+ */
 
 #include "driver.h"
 #include "profiler.h"
 #include "cpu/m6809/m6809.h"
 #include "irobot.h"
 
-/* Note:
+/*
+ * Note:
  * There's probably something wrong with the way the Mathbox gets started.
  * Try compiling with IR_TIMING=1, run with logging on and take a look at
  * the resulting logilfe.
@@ -55,8 +54,6 @@ UINT8 irobot_alphamap;
 static void irmb_run(void);
 
 
-/***********************************************************************/
-
 
 
 READ8_HANDLER( irobot_sharedmem_r )
@@ -76,7 +73,9 @@ READ8_HANDLER( irobot_sharedmem_r )
 	return 0xFF;
 }
 
-/* Comment out the mbRAM =, comRAM2 = or comRAM1 = and it will start working */
+/**
+ * Comment out the mbRAM =, comRAM2 = or comRAM1 = and it will start working
+ */
 WRITE8_HANDLER( irobot_sharedmem_w )
 {
 	if (irobot_outx == 3)
@@ -232,8 +231,10 @@ READ8_HANDLER( irobot_control_r )
 
 }
 
-/*  we allow irmb_running and irvg_running to appear running before clearing
-    them to simulate the mathbox and vector generator running in real time */
+/**
+ * We allow irmb_running and irvg_running to appear running before clearing
+ * them to simulate the mathbox and vector generator running in real time
+ */
 READ8_HANDLER( irobot_status_r )
 {
 	int d=0;
@@ -255,47 +256,45 @@ READ8_HANDLER( irobot_status_r )
 }
 
 
-/***********************************************************************
-
-    I-Robot Mathbox
-
-    Based on 4 2901 chips slice processors connected to form a 16-bit ALU
-
-    Microcode roms:
-    6N: bits 0..3: Address of ALU A register
-    5P: bits 0..3: Address of ALU B register
-    6M: bits 0..3: ALU Function bits 5..8
-    7N: bits 0..3: ALU Function bits 1..4
-    8N: bits 0,1: Memory write timing
-        bit 2: Hardware multiply mode
-        bit 3: ALU Function bit 0
-    6P: bits 0,1: Direct addressing bits 0,1
-        bits 2,3: Jump address bits 0,1
-    8M: bits 0..3: Jump address bits 6..9
-    9N: bits 0..3: Jump address bits 2..5
-    8P: bits 0..3: Memory address bits 2..5
-    9M: bit 0: Shift control
-        bits 1..3: Jump type
-            0 = No Jump
-            1 = On carry
-            2 = On zero
-            3 = On positive
-            4 = On negative
-            5 = Unconditional
-            6 = Jump to Subroutine
-            7 = Return from Subroutine
-    7M: Bit 0: Mathbox memory enable
-        Bit 1: Latch data to address bus
-        Bit 2: Carry in select
-        Bit 3: Carry in value
-        (if 2,3 = 11 then mathbox is done)
-    9P: Bit 0: Hardware divide enable
-        Bits 1,2: Memory select
-        Bit 3: Memory R/W
-    7P: Bits 0,1: Direct addressing bits 6,7
-        Bits 2,3: Unused
-
-***********************************************************************/
+/*
+ * I-Robot Mathbox
+ *
+ * Based on 4 2901 chips slice processors connected to form a 16-bit ALU
+ *
+ * Microcode roms:
+ * 6N: bits 0..3: Address of ALU A register
+ * 5P: bits 0..3: Address of ALU B register
+ * 6M: bits 0..3: ALU Function bits 5..8
+ * 7N: bits 0..3: ALU Function bits 1..4
+ * 8N: bits 0,1: Memory write timing
+ *     bit 2: Hardware multiply mode
+ *     bit 3: ALU Function bit 0
+ * 6P: bits 0,1: Direct addressing bits 0,1
+ *     bits 2,3: Jump address bits 0,1
+ * 8M: bits 0..3: Jump address bits 6..9
+ * 9N: bits 0..3: Jump address bits 2..5
+ * 8P: bits 0..3: Memory address bits 2..5
+ * 9M: bit 0: Shift control
+ *     bits 1..3: Jump type
+ *         0 = No Jump
+ *         1 = On carry
+ *         2 = On zero
+ *         3 = On positive
+ *         4 = On negative
+ *         5 = Unconditional
+ *         6 = Jump to Subroutine
+ *         7 = Return from Subroutine
+ * 7M: Bit 0: Mathbox memory enable
+ *     Bit 1: Latch data to address bus
+ *     Bit 2: Carry in select
+ *     Bit 3: Carry in value
+ *     (if 2,3 = 11 then mathbox is done)
+ * 9P: Bit 0: Hardware divide enable
+ *     Bits 1,2: Memory select
+ *     Bit 3: Memory R/W
+ * 7P: Bits 0,1: Direct addressing bits 6,7
+ *     Bits 2,3: Unused
+ */
 
 #define FL_MULT	0x01
 #define FL_shift 0x02
@@ -367,7 +366,9 @@ void irmb_dout(const irmb_ops *curop, UINT32 d)
 }
 
 
-/* Convert microcode roms to a more usable form */
+/**
+ * Convert microcode roms to a more usable form
+ */
 void load_oproms(void)
 {
 	UINT8 *MB = memory_region(REGION_PROMS) + 0x20;
@@ -439,7 +440,9 @@ void load_oproms(void)
 }
 
 
-/* Init mathbox (only called once) */
+/**
+ * Init mathbox (only called once)
+ */
 DRIVER_INIT( irobot )
 {
 	int i;
@@ -572,7 +575,9 @@ static void irmb_done_callback (int param)
 #define JUMP7	SP = (SP - 1) & 15; curop = irmb_stack[SP];
 
 
-/* Run mathbox */
+/**
+ * Run mathbox
+ */
 void irmb_run(void)
 {
 	const irmb_ops *prevop = &mbops[0];

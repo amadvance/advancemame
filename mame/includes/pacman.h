@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/*************************************************************************
-
-    Namco PuckMan
-
-**************************************************************************/
-
-/*----------- defined in vidhrdw/pacman.c -----------*/
+/*
+ * Namco PuckMan
+ */
 
 PALETTE_INIT( pacman );
 VIDEO_START( pacman );
@@ -52,28 +48,18 @@ WRITE8_HANDLER( jrpacman_scroll_w );
 WRITE8_HANDLER( jrpacman_bgpriority_w );
 
 
-/*----------- defined in machine/pacplus.c -----------*/
-
 void pacplus_decode(void);
 
 
-/*----------- defined in machine/jumpshot.c -----------*/
-
 void jumpshot_decode(void);
 
-
-/*----------- defined in machine/theglobp.c -----------*/
 
 MACHINE_RESET( theglobp );
 READ8_HANDLER( theglobp_decrypt_rom );
 
 
-/*----------- defined in machine/mspacman.c -----------*/
-
 MACHINE_RESET( mspacman );
 WRITE8_HANDLER( mspacman_activate_rom );
-
-/*----------- defined in machine/acitya.c -------------*/
 
 MACHINE_RESET( acitya );
 READ8_HANDLER( acitya_decrypt_rom );

@@ -63,7 +63,9 @@ VIDEO_START( asterix )
 	return 0;
 }
 
-/* useful function to sort the three tile layers by priority order */
+/**
+ * Useful function to sort the three tile layers by priority order
+ */
 static void sortlayers(int *layer,int *pri)
 {
 #define SWAP(a,b) \
@@ -89,7 +91,7 @@ VIDEO_UPDATE( asterix )
 	tilebanks[2] = (K056832_get_lookup(2) << 10);
 	tilebanks[3] = (K056832_get_lookup(3) << 10);
 
-	// update color info and refresh tilemaps
+	/* update color info and refresh tilemaps */
 	sprite_colorbase = K053251_get_palette_index(K053251_CI1);
 
 	for (plane=0; plane<4; plane++)

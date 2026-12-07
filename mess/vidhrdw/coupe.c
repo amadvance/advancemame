@@ -1,15 +1,13 @@
 // license:GPL-2.0+
 // copyright-holders:Lee Hammerton, Dirk Best
-/***************************************************************************
-
- SAM Coupe Driver - Written By Lee Hammerton
-
-  Functions to emulate the video hardware of the coupe.
-
- At present these are not done using the mame driver standard, they are
- simply plot pixelled.. I will fix this in a future version.
-
-***************************************************************************/
+/*
+ * SAM Coupe Driver - Written By Lee Hammerton
+ *
+ *  Functions to emulate the video hardware of the coupe.
+ *
+ * At present these are not done using the mame driver standard, they are
+ * simply plot pixelled.. I will fix this in a future version.
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"

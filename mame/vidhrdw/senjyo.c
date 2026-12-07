@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mirko Buffoni
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 #include "machine/segacrpt.h"
@@ -47,12 +43,6 @@ DRIVER_INIT( senjyo )
 	scrollhack = 0;
 }
 
-
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
 
 static void get_fg_tile_info(int tile_index)
 {
@@ -111,12 +101,9 @@ static void get_bg3_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( senjyo )
 {
 	bgbitmap = auto_bitmap_alloc(256,256);
@@ -153,12 +140,6 @@ VIDEO_START( senjyo )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( senjyo_fgvideoram_w )
 {
@@ -206,12 +187,6 @@ WRITE8_HANDLER( senjyo_bgstripes_w )
 	*senjyo_bgstripesram = data;
 	set_vh_global_attribute(&senjyo_bgstripes, data);
 }
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 static void draw_bgbitmap(mame_bitmap *bitmap,const rectangle *cliprect)
 {

@@ -1,26 +1,23 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Hot Pinball
-Gals Pinball
-
-driver by Nicola Salmoria
-
-Notes:
-- to start a 2 or more players game, press the start button multiple times
-- the sprite graphics contain a "(c) Tecmo", and the sprite system is
-  indeed similar to other Tecmo games like Ninja Gaiden.
-
-
-TODO:
-- scrolling is wrong.
-- sprite/tile priority might be wrong. There is an unknown bit in the fg
-  tilemap, marking some tiles that I'm not currently drawing.
-- coin insertion is not recognized consistenly.
-- almost all dip switches unknown
-
-***************************************************************************/
+/*
+ * Hot Pinball
+ * Gals Pinball
+ *
+ * driver by Nicola Salmoria
+ *
+ * Notes:
+ * - to start a 2 or more players game, press the start button multiple times
+ * - the sprite graphics contain a "(c) Tecmo", and the sprite system is
+ *   indeed similar to other Tecmo games like Ninja Gaiden.
+ *
+ * TODO:
+ * - scrolling is wrong.
+ * - sprite/tile priority might be wrong. There is an unknown bit in the fg
+ *   tilemap, marking some tiles that I'm not currently drawing.
+ * - coin insertion is not recognized consistenly.
+ * - almost all dip switches unknown
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -358,12 +355,6 @@ static MACHINE_DRIVER_START( hotpinbl )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( galspnbl )
 	ROM_REGION( 0x400000, REGION_CPU1, 0 )	/* 68000 code */

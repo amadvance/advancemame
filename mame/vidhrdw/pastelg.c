@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Takahiro Nogi
-/******************************************************************************
-
-    Video Hardware for Nichibutsu Mahjong series.
-
-    Driver by Takahiro Nogi 2000/06/07 -
-
-******************************************************************************/
+/*
+ * Video Hardware for Nichibutsu Mahjong series.
+ *
+ * Driver by Takahiro Nogi 2000/06/07 -
+ */
 
 #include "driver.h"
 #include "nb1413m3.h"
@@ -31,10 +29,6 @@ void pastelg_vramflip(void);
 void pastelg_gfxdraw(void);
 
 
-/******************************************************************************
-
-
-******************************************************************************/
 PALETTE_INIT( pastelg )
 {
 	int i;
@@ -68,10 +62,6 @@ WRITE8_HANDLER( pastelg_clut_w )
 	pastelg_clut[offset] = data;
 }
 
-/******************************************************************************
-
-
-******************************************************************************/
 int pastelg_blitter_src_addr_r(void)
 {
 	return blitter_src_addr;
@@ -114,10 +104,6 @@ WRITE8_HANDLER( pastelg_romsel_w )
 	}
 }
 
-/******************************************************************************
-
-
-******************************************************************************/
 void pastelg_vramflip(void)
 {
 	static int pastelg_flipscreen_old = 0;
@@ -222,12 +208,12 @@ void pastelg_gfxdraw(void)
 
 			if (!readflag)
 			{
-				// 1st, 3rd, 5th, ... read
+				/* 1st, 3rd, 5th, ... read */
 				color = (color & 0x0f);
 			}
 			else
 			{
-				// 2nd, 4th, 6th, ... read
+				/* 2nd, 4th, 6th, ... read */
 				color = (color & 0xf0) >> 4;
 				gfxaddr++;
 			}
@@ -258,10 +244,6 @@ void pastelg_gfxdraw(void)
 	timer_set((double)nb1413m3_busyctr * TIME_IN_NSEC(2500), 0, blitter_timer_callback);
 }
 
-/******************************************************************************
-
-
-******************************************************************************/
 VIDEO_START( pastelg )
 {
 	if ((pastelg_tmpbitmap = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == 0) return 1;
@@ -271,10 +253,6 @@ VIDEO_START( pastelg )
 	return 0;
 }
 
-/******************************************************************************
-
-
-******************************************************************************/
 VIDEO_UPDATE( pastelg )
 {
 	int x, y;

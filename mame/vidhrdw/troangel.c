@@ -8,27 +8,25 @@ unsigned char *troangel_scroll;
 static int flipscreen;
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Tropical Angel has two 256x4 character palette PROMs, one 32x8 sprite
-  palette PROM, and one 256x4 sprite color lookup table PROM.
-
-  I don't know for sure how the palette PROMs are connected to the RGB
-  output, but it's probably something like this; note that RED and BLUE
-  are swapped wrt the usual configuration.
-
-  bit 7 -- 220 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-        -- 220 ohm resistor  -- GREEN
-        -- 470 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 220 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-  bit 0 -- 1  kohm resistor  -- BLUE
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Tropical Angel has two 256x4 character palette PROMs, one 32x8 sprite
+ * palette PROM, and one 256x4 sprite color lookup table PROM.
+ *
+ * I don't know for sure how the palette PROMs are connected to the RGB
+ * output, but it's probably something like this; note that RED and BLUE
+ * are swapped wrt the usual configuration.
+ *
+ * bit 7 -- 220 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ *       -- 220 ohm resistor  -- GREEN
+ *       -- 470 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 220 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ * bit 0 -- 1  kohm resistor  -- BLUE
+ */
 PALETTE_INIT( troangel )
 {
 	int i;

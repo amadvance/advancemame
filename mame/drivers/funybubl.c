@@ -1,23 +1,21 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
 /*
-
-Funny Bubble ...
-
-It's a puzzloop rip-off .. but with two Z80 CPUs
-the program roms say omega 1997
-the gfx roms say 1999
-title screen has no date
-
-( a z80 as the main cpu in 1999 ??! )
-
-todo :
-Funny Bubble has three clocks, 8 mhz, 12 mhz and 30 mhz
-8 mhz is near to roms 1/3/4, 30 mhz near to rom 2 (and the z80), 12 mhz is near to the gfx roms (7-10)
-
-convert to tilemaps
-
-*/
+ * Funny Bubble ...
+ *
+ * It's a puzzloop rip-off .. but with two Z80 CPUs
+ * the program roms say omega 1997
+ * the gfx roms say 1999
+ * title screen has no date
+ *
+ * ( a z80 as the main cpu in 1999 ??! )
+ *
+ * todo :
+ * Funny Bubble has three clocks, 8 mhz, 12 mhz and 30 mhz
+ * 8 mhz is near to roms 1/3/4, 30 mhz near to rom 2 (and the z80), 12 mhz is near to the gfx roms (7-10)
+ *
+ * convert to tilemaps
+ */
 
 
 
@@ -64,18 +62,18 @@ WRITE8_HANDLER( funybubl_oki_bank_sw )
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
-	AM_RANGE(0x8000, 0xbfff) AM_READ(MRA8_BANK2)	// banked port 1?
+	AM_RANGE(0x8000, 0xbfff) AM_READ(MRA8_BANK2)	/* banked port 1? */
 	AM_RANGE(0xc400, 0xc7ff) AM_READ(MRA8_RAM)
 	AM_RANGE(0xc800, 0xcfff) AM_READ(MRA8_RAM)
-	AM_RANGE(0xd000, 0xdfff) AM_READ(MRA8_BANK1)	// banked port 0?
+	AM_RANGE(0xd000, 0xdfff) AM_READ(MRA8_BANK1)	/* banked port 0? */
 	AM_RANGE(0xe000, 0xffff) AM_READ(MRA8_RAM)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0x8000, 0xbfff) AM_WRITE(MWA8_ROM)
-	AM_RANGE(0xc400, 0xcfff) AM_WRITE(funybubl_paldatawrite) AM_BASE(&funybubl_paletteram) // palette
-	AM_RANGE(0xd000, 0xdfff) AM_WRITE(MWA8_BANK1)	// banked port 0?
+	AM_RANGE(0xc400, 0xcfff) AM_WRITE(funybubl_paldatawrite) AM_BASE(&funybubl_paletteram) /* palette */
+	AM_RANGE(0xd000, 0xdfff) AM_WRITE(MWA8_BANK1)	/* banked port 0? */
 	AM_RANGE(0xe000, 0xffff) AM_WRITE(MWA8_RAM)
 ADDRESS_MAP_END
 
@@ -90,8 +88,8 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x00, 0x00) AM_WRITE(funybubl_vidram_bank_w)	// vidram bank
-	AM_RANGE(0x01, 0x01) AM_WRITE(funybubl_cpurombank_w)		// rom bank?
+	AM_RANGE(0x00, 0x00) AM_WRITE(funybubl_vidram_bank_w)	/* vidram bank */
+	AM_RANGE(0x01, 0x01) AM_WRITE(funybubl_cpurombank_w)		/* rom bank? */
 	AM_RANGE(0x03, 0x03) AM_WRITE(funybubl_soundcommand_w)
 	AM_RANGE(0x06, 0x06) AM_WRITE(MWA8_NOP)		/* Written directly after IO port 0 */
 	AM_RANGE(0x07, 0x07) AM_WRITE(MWA8_NOP)		/* Reset something on startup - Sound CPU ?? */
@@ -236,7 +234,7 @@ static MACHINE_DRIVER_START( funybubl )
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER )
 	MDRV_SCREEN_SIZE(512, 256)
 	MDRV_VISIBLE_AREA(12*8, 512-12*8-1, 16, 256-16-1)
-//  MDRV_VISIBLE_AREA(0*8, 512-1, 0, 256-1)
+/* MDRV_VISIBLE_AREA(0*8, 512-1, 0, 256-1) */
 
 	MDRV_GFXDECODE(gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(0x400)
@@ -259,7 +257,7 @@ ROM_START( funybubl )
 	ROM_LOAD( "a.ub16", 0x00000, 0x40000, CRC(4e799cdd) SHA1(c6474fd2f621c27224e847ecb88a1ae17a0dbaf9) )
 	ROM_RELOAD ( 0x10000, 0x40000 )
 
-	ROM_REGION( 0x200000, REGION_GFX1, ROMREGION_DISPOSE | ROMREGION_INVERT  ) // bg gfx 8x8x8
+	ROM_REGION( 0x200000, REGION_GFX1, ROMREGION_DISPOSE | ROMREGION_INVERT  ) /* bg gfx 8x8x8 */
 	ROM_LOAD( "f.ug13", 0x000000, 0x40000, CRC(64d7163d) SHA1(2619ac96e05779ea23c7f0f71665d284c79ba72f) )
 	ROM_LOAD( "g.uh13", 0x040000, 0x40000, CRC(6891e2b8) SHA1(ca711019e5c330759d2a90024dbc0e6731b6227f) )
 	ROM_LOAD( "h.ug15", 0x080000, 0x40000, CRC(ca7f7528) SHA1(6becfe8fabd19443a13b948838f41e10e5c9dc87) )
@@ -291,7 +289,7 @@ ROM_START( funybublc )
 	ROM_LOAD( "2.ub16", 0x00000, 0x40000, CRC(d684c13f) SHA1(6a58b44dd775f374d6fd476a8fd175c28a83a495)  )
 	ROM_RELOAD ( 0x10000, 0x40000 )
 
-	ROM_REGION( 0x200000, REGION_GFX1, ROMREGION_DISPOSE | ROMREGION_INVERT  ) // bg gfx 8x8x8
+	ROM_REGION( 0x200000, REGION_GFX1, ROMREGION_DISPOSE | ROMREGION_INVERT  ) /* bg gfx 8x8x8 */
 	ROM_LOAD( "7.ug12", 0x000000, 0x40000, CRC(87603d7b) SHA1(21aec4cd011691f8608c3ddab83697bd89634fc8) )
 	ROM_LOAD( "8.uh13", 0x040000, 0x40000, CRC(ab6031bd) SHA1(557793817f98c07c82caab4293aed7dffa4dbf7b) )
 	ROM_LOAD( "9.ug15", 0x080000, 0x40000, CRC(0e8352ff) SHA1(29679a7ece2585e1a66296439b68bd56c937e313) )

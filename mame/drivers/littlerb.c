@@ -1,10 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli, David Haywood, Angelo Salese
-/* Little Robin, (c)1994 TCH
-
-   Video commands update two persistent framebuffers. Scroll and copy
-   operations are not fully decoded.
-*/
+/*
+ * Little Robin, (c)1994 TCH
+ *
+ * Video commands update two persistent framebuffers. Scroll and copy
+ * operations are not fully decoded.
+ */
 
 #include "driver.h"
 #include "vidhrdw/tlc34076.h"

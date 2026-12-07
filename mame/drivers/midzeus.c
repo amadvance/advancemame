@@ -1,55 +1,52 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Driver for Midway Zeus games
-
-    driver by Aaron Giles
-
-    Games supported:
-        * Invasion - The Abductors
-        * Mortal Kombat 4
-        * Cruis'n Exotica
-        * The Grid
-
-    Known bugs:
-        * not done yet
-
-According to a Midway service bulletin
-As of 2/12/2001 the lastest software levels:
-
-Game Title       Level  Released
-----------------------------------
-Cruis'n Exotica  v2.4   08/23/2000
-Invasion         v5.0   12/14/1999
-The Grid         v1.2   10/18/2000
-
-**************************************************************************/
+/*
+ *     Driver for Midway Zeus games
+ *
+ *     driver by Aaron Giles
+ *
+ *     Games supported:
+ *         * Invasion - The Abductors
+ *         * Mortal Kombat 4
+ *         * Cruis'n Exotica
+ *         * The Grid
+ *
+ *     Known bugs:
+ *         * not done yet
+ *
+ * According to a Midway service bulletin
+ * As of 2/12/2001 the lastest software levels:
+ *
+ * Game Title       Level  Released
+ * Cruis'n Exotica  v2.4   08/23/2000
+ * Invasion         v5.0   12/14/1999
+ * The Grid         v1.2   10/18/2000
+ */
 
 /*
-    Differences from MAME:
-
-    Backported from the MAME C driver of 2011, with the later input ports
-    and the Invasion gun fixes of 2026 (gun triggers and position at the
-    right side of the screen),
-    with the Zeus video of 2015 in vidhrdw/midzeus.c. Written with C globals
-    and the 0.106 core API.
-
-    The screen is configured with the total size of the MAME raw parameters
-    (529x278 for Zeus, 666x438 for Zeus 2) and a VBLANK duration matching the
-    lines out of the visible area, so cpu_getscanline() and
-    cpu_gethorzbeampos() return the same beam positions of MAME.
-
-    The Zeus 2 video hardware (midzeus2.c) is not ported: Cruis'n Exotica and
-    The Grid have only a stub of the Zeus 2 registers and a black screen.
-    Their M48T35 timekeeper is a plain RAM, and the lamps and LEDs of
-    Cruis'n Exotica are not hooked up. The main and banked data ROMs of
-    Zeus 2 are in the single REGION_USER1, the banked data starting at
-    0x800000.
-
-    The decapped PIC16C57 dumps are loaded in REGION_USER2 but not hooked
-    up, as in MAME, and the dummy PIC CPU of invasn is not added.
-*/
+ * Differences from MAME:
+ *
+ * Backported from the MAME C driver of 2011, with the later input ports
+ * and the Invasion gun fixes of 2026 (gun triggers and position at the
+ * right side of the screen),
+ * with the Zeus video of 2015 in vidhrdw/midzeus.c. Written with C globals
+ * and the 0.106 core API.
+ *
+ * The screen is configured with the total size of the MAME raw parameters
+ * (529x278 for Zeus, 666x438 for Zeus 2) and a VBLANK duration matching the
+ * lines out of the visible area, so cpu_getscanline() and
+ * cpu_gethorzbeampos() return the same beam positions of MAME.
+ *
+ * The Zeus 2 video hardware (midzeus2.c) is not ported: Cruis'n Exotica and
+ * The Grid have only a stub of the Zeus 2 registers and a black screen.
+ * Their M48T35 timekeeper is a plain RAM, and the lamps and LEDs of
+ * Cruis'n Exotica are not hooked up. The main and banked data ROMs of
+ * Zeus 2 are in the single REGION_USER1, the banked data starting at
+ * 0x800000.
+ *
+ * The decapped PIC16C57 dumps are loaded in REGION_USER2 but not hooked
+ * up, as in MAME, and the dummy PIC CPU of invasn is not added.
+ */
 
 #include "driver.h"
 #include "cpu/tms32031/tms32031.h"
@@ -100,12 +97,6 @@ static void invasn_gun_callback(int param);
 
 
 
-/*************************************
- *
- *  Machine init
- *
- *************************************/
-
 static MACHINE_START( midzeus )
 {
 	timer[0] = timer_alloc(NULL);
@@ -136,12 +127,6 @@ static MACHINE_RESET( midzeus )
 
 
 
-/*************************************
- *
- *  Display interrupt generation
- *
- *************************************/
-
 static void display_irq_off(int param)
 {
 	cpunum_set_input_line(0, 0, CLEAR_LINE);
@@ -154,12 +139,6 @@ static INTERRUPT_GEN( display_irq )
 }
 
 
-
-/*************************************
- *
- *  CMOS access (Zeus only)
- *
- *************************************/
 
 static WRITE32_HANDLER( cmos_w )
 {
@@ -184,13 +163,10 @@ static WRITE32_HANDLER( cmos_protect_w )
 
 
 
-/*************************************
- *
- *  Timekeeper and ZPRAM access
- *  (Zeus 2 only)
- *
- *************************************/
-
+/**
+ * Timekeeper and ZPRAM access
+ * (Zeus 2 only)
+ */
 static READ32_HANDLER( zeus2_timekeeper_r )
 {
 	return timekeeper_ram[offset] | 0xffffff00;
@@ -222,12 +198,6 @@ static WRITE32_HANDLER( zpram_w )
 }
 
 
-
-/*************************************
- *
- *  Miscellaneous bit latches
- *
- *************************************/
 
 static READ32_HANDLER( bitlatches_r )
 {
@@ -328,12 +298,6 @@ static WRITE32_HANDLER( bitlatches_w )
 
 
 
-/*************************************
- *
- *  7-segment LED controls
- *
- *************************************/
-
 static READ32_HANDLER( crusnexo_leds_r )
 {
 	/* reads appear to just be for synchronization */
@@ -362,15 +326,10 @@ static WRITE32_HANDLER( crusnexo_leds_w )
 
 
 
-/*************************************
- *
- *  Link controller access (Zeus 2 only)
- *
- *************************************/
-
 /* read 8d0003, check bit 1, skip some stuff if 0 */
-/* write junk to 9e0000 */
-
+/**
+ * Write junk to 9e0000
+ */
 static READ32_HANDLER( linkram_r )
 {
 	logerror("%06X:unknown_8a000_r(%02X)\n", activecpu_get_pc(), offset);
@@ -389,12 +348,6 @@ static WRITE32_HANDLER( linkram_w )
 
 
 
-/*************************************
- *
- *  Zeus 2 registers (stub)
- *
- *************************************/
-
 static READ32_HANDLER( zeus2_r )
 {
 	return zeusbase[offset];
@@ -411,12 +364,6 @@ static VIDEO_UPDATE( midzeus2 )
 }
 
 
-
-/*************************************
- *
- *  TMS32031 I/O accesses
- *
- *************************************/
 
 static READ32_HANDLER( tms32031_control_r )
 {
@@ -458,12 +405,6 @@ static WRITE32_HANDLER( tms32031_control_w )
 
 
 
-/*************************************
- *
- *  49-way joystick handling
- *
- *************************************/
-
 static UINT32 custom_49way_r(void *param)
 {
 	static const UINT8 translate49[7] = { 0x8, 0xc, 0xe, 0xf, 0x3, 0x1, 0x0 };
@@ -494,12 +435,6 @@ static UINT32 keypad_r(void *param)
 
 
 
-/*************************************
- *
- *  Analog input handling
- *
- *************************************/
-
 static READ32_HANDLER( analog_r )
 {
 	static const char * const tags[] = { "ANALOG0", "ANALOG1", "ANALOG2", "ANALOG3" };
@@ -516,13 +451,9 @@ static WRITE32_HANDLER( analog_w )
 
 
 
-/*************************************
- *
- *  Lightgun handling
- *
- *************************************/
-
-/* time until the beam reaches the given position */
+/**
+ * Time until the beam reaches the given position
+ */
 static double time_until_pos(int y, int x)
 {
 	return cpu_getscanlinetime(y) + x * cpu_getscanlineperiod() / Machine->drv->screen_width;
@@ -626,12 +557,6 @@ static READ32_HANDLER( invasn_gun_r )
 
 
 
-/*************************************
- *
- *  Memory maps
- *
- *************************************/
-
 static ADDRESS_MAP_START( zeus_map, ADDRESS_SPACE_PROGRAM, 32 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
 	AM_RANGE(0x000000, 0x03ffff) AM_RAM AM_BASE(&ram_base)
@@ -668,50 +593,43 @@ static ADDRESS_MAP_START( zeus2_map, ADDRESS_SPACE_PROGRAM, 32 )
 ADDRESS_MAP_END
 
 /*
-
-    mk4:
-
-        writes to 9D0000: 00000009, FFFFFFFF
-        reads from 9D0000
-        writes to 9D0001: 00000000
-        writes to 9D0003: 00000374
-        writes to 9D0005: 00000000
-
-    crusnexo:
-
-        reads from 8A0000
-
-        writes to 9D0000: 00000000, 00000008, 00000009, FFFFFFFF
-        reads from 9D0000
-        writes to 9D0001: 00000000, 00000004, 00000204
-        writes to 9D0003: 00000374
-            -- hard coded to $374 at startup
-        writes to 9D0004: 0000000F
-            -- hard coded to $F at startup
-
-        writes to 9E0008: 00000000
-
-        writes to 9E8000: 00810081
-
-    thegrid:
-
-        writes to 9D0000: 00000008, 00000009, 0000008D
-        writes to 9D0001: 00000000, 00000004, 00000204
-        writes to 9D0003: 00000354
-        reads from 9D0003
-        writes to 9D0004: FFFFFFFF
-        writes to 9D0005: 00000000
-
-        writes to 9E8000: 00810081
-*/
-
-
-
-/*************************************
+ * mk4:
  *
- *  Input ports
+ *     writes to 9D0000: 00000009, FFFFFFFF
+ *     reads from 9D0000
+ *     writes to 9D0001: 00000000
+ *     writes to 9D0003: 00000374
+ *     writes to 9D0005: 00000000
  *
- *************************************/
+ * crusnexo:
+ *
+ *     reads from 8A0000
+ *
+ *     writes to 9D0000: 00000000, 00000008, 00000009, FFFFFFFF
+ *     reads from 9D0000
+ *     writes to 9D0001: 00000000, 00000004, 00000204
+ *     writes to 9D0003: 00000374
+ *         -- hard coded to $374 at startup
+ *     writes to 9D0004: 0000000F
+ *         -- hard coded to $F at startup
+ *
+ *     writes to 9E0008: 00000000
+ *
+ *     writes to 9E8000: 00810081
+ *
+ * thegrid:
+ *
+ *     writes to 9D0000: 00000008, 00000009, 0000008D
+ *     writes to 9D0001: 00000000, 00000004, 00000204
+ *     writes to 9D0003: 00000354
+ *     reads from 9D0003
+ *     writes to 9D0004: FFFFFFFF
+ *     writes to 9D0005: 00000000
+ *
+ *     writes to 9E8000: 00810081
+ */
+
+
 
 static INPUT_PORTS_START( mk4 )
 	PORT_START_TAG("DIPS")	/* DS1 */
@@ -1154,12 +1072,6 @@ static INPUT_PORTS_START( thegrid )
 INPUT_PORTS_END
 
 
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
-
 static MACHINE_DRIVER_START( midzeus )
 
 	/* basic machine hardware */
@@ -1216,12 +1128,6 @@ static MACHINE_DRIVER_START( midzeus2 )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( mk4 )
 	ROM_REGION16_LE( 0x1000000, REGION_SOUND1, ROMREGION_ERASEFF )	/* sound data */
@@ -1295,10 +1201,10 @@ ROM_END
 
 
 /*
-    Zeus 2 games: REGION_USER1 holds the 0x800000 bytes of main data (U10-U13)
-    followed by the 0x3000000 bytes of banked data, so the first bank appears
-    at 0xc00000 in the CPU address space.
-*/
+ * Zeus 2 games: REGION_USER1 holds the 0x800000 bytes of main data (U10-U13)
+ * followed by the 0x3000000 bytes of banked data, so the first bank appears
+ * at 0xc00000 in the CPU address space.
+ */
 
 ROM_START( crusnexo )
 	ROM_REGION16_LE( 0xc00000, REGION_SOUND1, ROMREGION_ERASEFF )	/* sound data */
@@ -1384,12 +1290,6 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Driver init
- *
- *************************************/
-
 static DRIVER_INIT( mk4 )
 {
 	dcs2_init(0, 0);
@@ -1429,12 +1329,6 @@ static DRIVER_INIT( thegrid )
 }
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1997, mk4,       0,        midzeus,  mk4,      mk4,      ROT0, "Midway", "Mortal Kombat 4 (version 3.0)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1999, invasnab,  0,        midzeus,  invasn,   invasn,   ROT0, "Midway", "Invasion: The Abductors (version 5.0)", GAME_IMPERFECT_GRAPHICS )

@@ -1,7 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Philip Bennett
 
-/* Entertainment Sciences AM29116-based Real Time Image Processor */
+/*
+ * Entertainment Sciences AM29116-based Real Time Image Processor
+ */
 
 #include "debugger.h"
 #include "driver.h"

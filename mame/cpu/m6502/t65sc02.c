@@ -1,36 +1,32 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/*****************************************************************************
+/*
+ * 65sc02 opcode functions and function pointer table
  *
- *   tbl65sc02.c
- *   65sc02 opcode functions and function pointer table
- *
- *   Copyright (c) 2000 Peter Trauner, all rights reserved.
- *
- *****************************************************************************/
+ * Copyright (c) 2000 Peter Trauner, all rights reserved.
+ */
 /* 4. February 2000 PeT fixed relative word operand */
 
-/* opcode already in 65c02
-   although docu says they were introduced with this cpu
-
- bbr
- bbs
- rmb
- smb
- trb
- tsb
-*/
+/*
+ * opcode already in 65c02
+ *   although docu says they were introduced with this cpu
+ *
+ * bbr
+ * bbs
+ * rmb
+ * smb
+ * trb
+ * tsb
+ */
 
 #undef	OP
 #define OP(nn) INLINE void m65sc02_##nn(void)
 
-/*****************************************************************************
- *****************************************************************************
- *
+/*
  *   overrides for 65C02 opcodes
  *
- *****************************************************************************
- * op    temp     cycles             rdmem   opc  wrmem   ********************/
+ * op    temp     cycles             rdmem   opc  wrmem
+ */
 #define m65sc02_00 m6502_00 								/* 7 BRK */
 #define m65sc02_20 m6502_20 								/* 6 JSR ABS */
 #define m65sc02_40 m6502_40 								/* 6 RTI */

@@ -1,21 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, Tomasz Slanina, David Haywood
-/*******************************************
-  Seta custom ST-0016 chip based games.
-    driver by Tomasz Slanina
-********************************************
-
-
-Todo:
-- find NMI source, and NMI enable/disable (timer ? video hw ?)
-
-Not working games :
-- Super Real Mahjong P5
-
-Super Eagle Shot: RAM 0x0a000000 - 0x0a003fff (8bit) is shared with ST-0016 ($f000-$ffff)
-   after boot, r3000 writes there "KCUFUOY" , and  ST-0016 "YOU!" ;)
-   Transparent color is wrong at title screen animation and around the sprites
-*/
+/*
+ *   Seta custom ST-0016 chip based games.
+ *     driver by Tomasz Slanina
+ *
+ * Todo:
+ * - find NMI source, and NMI enable/disable (timer ? video hw ?)
+ *
+ * Not working games :
+ * - Super Real Mahjong P5
+ *
+ * Super Eagle Shot: RAM 0x0a000000 - 0x0a003fff (8bit) is shared with ST-0016 ($f000-$ffff)
+ *    after boot, r3000 writes there "KCUFUOY" , and  ST-0016 "YOU!" ;)
+ *    Transparent color is wrong at title screen animation and around the sprites
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -28,12 +26,6 @@ Super Eagle Shot: RAM 0x0a000000 - 0x0a003fff (8bit) is shared with ST-0016 ($f0
 static int mux_port;
 UINT32 st0016_rom_bank;
 UINT8 *st0016_shared_ram;
-
-/*************************************
- *
- *  Machine's structure ST0016
- *
- *************************************/
 
 static ADDRESS_MAP_START( st0016_mem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_ROM
@@ -51,10 +43,10 @@ ADDRESS_MAP_END
 static READ8_HANDLER(mux_r)
 {
 /*
-    76543210
-        xxxx - input port #2
-    xxxx     - dip switches (2x8 bits) (multiplexed)
-*/
+ * 76543210
+ *     xxxx - input port #2
+ * xxxx     - dip switches (2x8 bits) (multiplexed)
+ */
 	int retval=input_port_2_r(0)&0x0f;
 	switch(mux_port&0x30)
 	{
@@ -96,12 +88,6 @@ static ADDRESS_MAP_START( st0016_io, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0xf0, 0xf0) AM_READ(st0016_dma_r)
 ADDRESS_MAP_END
 
-
-/*************************************
- *
- *  Machine's structure ST0016 + R3000
- *
- *************************************/
 
 static struct r3000_config config =
 {
@@ -167,7 +153,9 @@ static WRITE32_HANDLER(speglsht_cop_w)
 	}
 }
 
-/* matrix * vector */
+/**
+ * Matrix * vector
+ */
 static READ32_HANDLER(speglsht_cop_r)
 {
 	INT32 res = 0;
@@ -210,12 +198,6 @@ static ADDRESS_MAP_START( speglsht_mem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x0fc00000, 0x0fdfffff) AM_READ(MRA32_ROM) AM_REGION(REGION_USER1, 0)
 	AM_RANGE(0x1fc00000, 0x1fdfffff) AM_READ(MRA32_ROM) AM_REGION(REGION_USER1, 0)
 ADDRESS_MAP_END
-
-/*************************************
- *
- *  Machine's structure ST0016 + V810
- *
- *************************************/
 
 static UINT32 latches[8];
 
@@ -277,11 +259,6 @@ static ADDRESS_MAP_START( st0016_m2_io, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0xf0, 0xf0) AM_READ(st0016_dma_r)
 ADDRESS_MAP_END
 
-/*************************************
- *
- *  Generic port definitions
- *
- *************************************/
 static INPUT_PORTS_START( st0016 )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
@@ -365,12 +342,6 @@ static INPUT_PORTS_START( st0016 )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
 
-/*************************************
- *
- *  Game-specific port definitions
- *
- *************************************/
-
 INPUT_PORTS_START( renju )
 	PORT_INCLUDE( st0016 )
 
@@ -423,7 +394,7 @@ INPUT_PORTS_START( nratechu )
 	PORT_DIPSETTING(    0x80, DEF_STR( Japanese ) )
 
 	PORT_MODIFY("DSW2")	/* Dip switch B */
-	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Difficulty ) ) //  speed / time..
+	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Difficulty ) ) /* speed / time.. */
 	PORT_DIPSETTING(    0x02, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x03, DEF_STR( Normal ))
 	PORT_DIPSETTING(    0x01, DEF_STR( Hard ) )
@@ -575,7 +546,7 @@ INPUT_PORTS_END
 
 static const gfx_decode gfxdecodeinfo[] =
 {
-//  { 0, 0, &charlayout,      0, 16*4  },
+/* { 0, 0, &charlayout,      0, 16*4  }, */
 	{ -1 }	/* end of array */
 };
 
@@ -593,12 +564,6 @@ static struct ST0016interface st0016_interface =
 {
 	&st0016_charram
 };
-
-/*************************************
- *
- *  Machine driver(s)
- *
- *************************************/
 
 static MACHINE_DRIVER_START( st0016 )
 	/* basic machine hardware */
@@ -633,7 +598,7 @@ static MACHINE_DRIVER_START( mayjinsn )
 	MDRV_IMPORT_FROM(st0016)
 	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_IO_MAP(st0016_m2_io,0)
-	MDRV_CPU_ADD(V810, 10000000)//25 Mhz ?
+	MDRV_CPU_ADD(V810, 10000000) /* 25 Mhz ? */
 	MDRV_CPU_PROGRAM_MAP(v810_mem,0)
 	MDRV_INTERLEAVE(1)
 MACHINE_DRIVER_END
@@ -727,37 +692,32 @@ static MACHINE_DRIVER_START( speglsht )
 	MDRV_VIDEO_UPDATE(speglsht)
 MACHINE_DRIVER_END
 
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
 /*
-Renjyu Kizoku
-Visco, 1994
-
-PCB Layout
-
-E51-00001-A
-|------------------------------------|
-|AMP       UPD6376    424400  62256  |
-|    VOL      RESET   424400  62256  |
-|                                    |
-| TD62064 74273                      |
-|J        74273                      |
-|A        74273            42.9545MHz|
-|M                                   |
-|M        74245         UNKNOWN      |
-|A        74245          QFP208      |
-|         74245                      |
-|         74245                 48MHz|
-|                                    |
-|  74138  74138                      |
-|  74253  74253       RNJ2           |
-|                                    |
-|  DSW1   DSW2        RENJYU-1  6264 |
-|------------------------------------|
-*/
+ * Renjyu Kizoku
+ * Visco, 1994
+ *
+ * PCB Layout
+ *
+ * E51-00001-A
+ * |------------------------------------|
+ * |AMP       UPD6376    424400  62256  |
+ * |    VOL      RESET   424400  62256  |
+ * |                                    |
+ * | TD62064 74273                      |
+ * |J        74273                      |
+ * |A        74273            42.9545MHz|
+ * |M                                   |
+ * |M        74245         UNKNOWN      |
+ * |A        74245          QFP208      |
+ * |         74245                      |
+ * |         74245                 48MHz|
+ * |                                    |
+ * |  74138  74138                      |
+ * |  74253  74253       RNJ2           |
+ * |                                    |
+ * |  DSW1   DSW2        RENJYU-1  6264 |
+ * |------------------------------------|
+ */
 
 ROM_START( renju )
 	ROM_REGION( 0x290000, REGION_CPU1, 0 )
@@ -774,28 +734,27 @@ ROM_START( nratechu )
 ROM_END
 
 /*
-Super Real Mahjong P5
-(c)199x SETA
-
-CPU   : R3560(custom?)
-SOUND : TC6210AF(custom?)
-OSC.  : 50.0000MHz 42.9545MHz
-
-SX008-01.BIN ; CHR ROM
-SX008-02.BIN ;  |
-SX008-03.BIN ;  |
-SX008-04.BIN ;  |
-SX008-05.BIN ;  |
-SX008-06.BIN ;  |
-SX008-07.BIN ; /
-SX008-08.BIN ; SOUND DATA
-SX008-09.BIN ; /
-SX008-11.BIN ; MAIN PRG
-SX008-12.BIN ;  |
-SX008-13.BIN ;  |
-SX008-14.BIN ; /
-
-*/
+ * Super Real Mahjong P5
+ * (c)199x SETA
+ *
+ * CPU   : R3560(custom?)
+ * SOUND : TC6210AF(custom?)
+ * OSC.  : 50.0000MHz 42.9545MHz
+ *
+ * SX008-01.BIN ; CHR ROM
+ * SX008-02.BIN ;  |
+ * SX008-03.BIN ;  |
+ * SX008-04.BIN ;  |
+ * SX008-05.BIN ;  |
+ * SX008-06.BIN ;  |
+ * SX008-07.BIN ; /
+ * SX008-08.BIN ; SOUND DATA
+ * SX008-09.BIN ; /
+ * SX008-11.BIN ; MAIN PRG
+ * SX008-12.BIN ;  |
+ * SX008-13.BIN ;  |
+ * SX008-14.BIN ; /
+ */
 
 ROM_START( srmp5 )
 	ROM_REGION( 0x210000, REGION_CPU1, 0 )
@@ -820,47 +779,46 @@ ROM_START( srmp5 )
 ROM_END
 
 /*
-Super Eagle Shot
-(c)1993 Seta (distributed by Visco)
-E30-001A
-
-CPU  : Integrated Device IDT79R3051-25J 9407C (R3000A)
-Sound: ST-0016
-OSC  : 50.0000MHz (X1) 42.9545MHz (X3)
-
-ROMs:
-SX004-01.PR0 - Main programs (MX27C4000)
-SX004-02.PR1 |
-SX004-03.PR2 |
-SX004-04.PR3 /
-
-SX004-05.RD0 - Graphics? (D23C8000SCZ)
-SX004-06.RD1 /
-
-SX004-07.ZPR - Program? (16M mask, read as 27c160)
-
-GALs (not dumped):
-SX004-08.27 (16V8B)
-SX004-09.46 (16V8B)
-SX004-10.59 (16V8B)
-SX004-11.61 (22V10B)
-SX004-12.62 (22V10B)
-SX004-13.63 (22V10B)
-
-Custom chips:
-SETA ST-0015 60EN502F12 JAPAN 9415YAI (U18, 208pin PQFP, system controller)
-SETA ST-0016 TC6187AF JAPAN 9348YAA (U68, 208pin PQFP, sound & object)
-
-   ?      ST-0015              SX004-01   49.9545MHz    ST-0016       5588-25
-                               SX004-02      52B256-70  514256 514256
- 50MHz                         SX004-03      52B256-70  SX004-07
- 528257-70 514256-70 514256-70 SX004-04
- 528257-70 514256-70 514256-70 SX004-05
- 528257-70 514256-70 514256-70 SX004-06
-           514256-70 514256-70
-                                                NEC D6376
-
-*/
+ * Super Eagle Shot
+ * (c)1993 Seta (distributed by Visco)
+ * E30-001A
+ *
+ * CPU  : Integrated Device IDT79R3051-25J 9407C (R3000A)
+ * Sound: ST-0016
+ * OSC  : 50.0000MHz (X1) 42.9545MHz (X3)
+ *
+ * ROMs:
+ * SX004-01.PR0 - Main programs (MX27C4000)
+ * SX004-02.PR1 |
+ * SX004-03.PR2 |
+ * SX004-04.PR3 /
+ *
+ * SX004-05.RD0 - Graphics? (D23C8000SCZ)
+ * SX004-06.RD1 /
+ *
+ * SX004-07.ZPR - Program? (16M mask, read as 27c160)
+ *
+ * GALs (not dumped):
+ * SX004-08.27 (16V8B)
+ * SX004-09.46 (16V8B)
+ * SX004-10.59 (16V8B)
+ * SX004-11.61 (22V10B)
+ * SX004-12.62 (22V10B)
+ * SX004-13.63 (22V10B)
+ *
+ * Custom chips:
+ * SETA ST-0015 60EN502F12 JAPAN 9415YAI (U18, 208pin PQFP, system controller)
+ * SETA ST-0016 TC6187AF JAPAN 9348YAA (U68, 208pin PQFP, sound & object)
+ *
+ *    ?      ST-0015              SX004-01   49.9545MHz    ST-0016       5588-25
+ *                                SX004-02      52B256-70  514256 514256
+ *  50MHz                         SX004-03      52B256-70  SX004-07
+ *  528257-70 514256-70 514256-70 SX004-04
+ *  528257-70 514256-70 514256-70 SX004-05
+ *  528257-70 514256-70 514256-70 SX004-06
+ *            514256-70 514256-70
+ *                                                 NEC D6376
+ */
 
 ROM_START( speglsht )
 	ROM_REGION( 0x210000, REGION_CPU1, 0 )
@@ -879,57 +837,54 @@ ROM_START( speglsht )
 ROM_END
 
 /*
-Mayjinsen (JPN Ver.)
-(c)1994 Seta
-
-CPU:    UPD70732-25 V810 ?
-Sound:  Custom (ST-0016 ?)
-
-sx003.01    main prg
-sx003.02
-sx003.03
-sx003.04    /
-
-sx003.05d   chr
-sx003.06
-sx003.07d   /
-
------------
-
-Mayjinsen II
-Seta, 1994
-
-This game runs on Seta hardware. The game is similar to Shougi.
-
-PCB Layout
-----------
-
-E52-00001
-|----------------------------------------------------|
-|                  62256    62256    62256    62256  |
-| D70732GD-25                                        |
-| NEC 1991 V810    62256    62256    62256    62256  |
-|                                                    |
-|                  62256    62256    62256    62256  |
-|                                                    |
-|                SX007-01 SX007-02  SX007-03 SX007-04|
-|                                                    |
-|                                   6264             |
-|                                                    |
-|                   62256      42.9545MHz  48MHz     |
-|      PAL                                           |
-|                   62256                            |
-| 46MHz                          ST-0016   SX007-05  |
-|                                TC6210AF            |
-|                                                    |
-|                   TC514800                         |
-|                                                    |
-|                                           DSW1-8   |
-|                                                    |
-|                                           DSW2-8   |
-|                           JAMMA                    |
-|----------------------------------------------------|
-*/
+ * Mayjinsen (JPN Ver.)
+ * (c)1994 Seta
+ *
+ * CPU:    UPD70732-25 V810 ?
+ * Sound:  Custom (ST-0016 ?)
+ *
+ * sx003.01    main prg
+ * sx003.02
+ * sx003.03
+ * sx003.04    /
+ *
+ * sx003.05d   chr
+ * sx003.06
+ * sx003.07d   /
+ *
+ * Mayjinsen II
+ * Seta, 1994
+ *
+ * This game runs on Seta hardware. The game is similar to Shougi.
+ *
+ * PCB Layout
+ *
+ * E52-00001
+ * |----------------------------------------------------|
+ * |                  62256    62256    62256    62256  |
+ * | D70732GD-25                                        |
+ * | NEC 1991 V810    62256    62256    62256    62256  |
+ * |                                                    |
+ * |                  62256    62256    62256    62256  |
+ * |                                                    |
+ * |                SX007-01 SX007-02  SX007-03 SX007-04|
+ * |                                                    |
+ * |                                   6264             |
+ * |                                                    |
+ * |                   62256      42.9545MHz  48MHz     |
+ * |      PAL                                           |
+ * |                   62256                            |
+ * | 46MHz                          ST-0016   SX007-05  |
+ * |                                TC6210AF            |
+ * |                                                    |
+ * |                   TC514800                         |
+ * |                                                    |
+ * |                                           DSW1-8   |
+ * |                                                    |
+ * |                                           DSW2-8   |
+ * |                           JAMMA                    |
+ * |----------------------------------------------------|
+ */
 
 ROM_START(mayjinsn )
 	ROM_REGION( 0x190000, REGION_CPU1, 0 )
@@ -956,12 +911,6 @@ ROM_START(mayjisn2 )
 	ROM_LOAD32_BYTE( "sx007-02.4m",   0x00001, 0x20000,   CRC(61911eed) SHA1(1442b3867b85120ba652ec8205d74332addffb67) )
 	ROM_LOAD32_BYTE( "sx007-01.4s",   0x00000, 0x20000,   CRC(d210bfe5) SHA1(96d9f2b198d98125df4bd6b15705646d472a8a87) )
 ROM_END
-
-/*************************************
- *
- *  Game-specific driver inits
- *
- *************************************/
 
 static DRIVER_INIT(renju)
 {
@@ -994,12 +943,6 @@ static DRIVER_INIT(mayjisn2)
 	st0016_game=4;
 	memory_set_bankptr(2, memory_region(REGION_USER1));
 }
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME(  1994, renju,	0,	  st0016,   renju,    renju,    ROT0, "Visco", "Renju Kizoku", 0)
 GAME(  1996, nratechu,	0,	  st0016,   nratechu, nratechu, ROT0, "Seta",  "Neratte Chu", 0)

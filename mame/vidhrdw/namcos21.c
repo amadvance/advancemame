@@ -1,19 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino
-/***************************************************************************
-Namco System 21 Video Hardware
-
-- sprite hardware is identical to Namco System NB1
-- there are no tilemaps
-- 3d graphics are managed by DSP processors
-
-TODO: use fixed point arithmetic while rendering quads
-
-TODO: incorporate proper per-pixel transparency, instead of overloading the zbuffer
-
-TODO: add depth cueing support (palette bank selection using most significant bits of zcode), if this
-      is determined to be a feature of real hardware.
-*/
+/*
+ * Namco System 21 Video Hardware
+ *
+ * - sprite hardware is identical to Namco System NB1
+ * - there are no tilemaps
+ * - 3d graphics are managed by DSP processors
+ *
+ * TODO: use fixed point arithmetic while rendering quads
+ *
+ * TODO: incorporate proper per-pixel transparency, instead of overloading the zbuffer
+ *
+ * TODO: add depth cueing support (palette bank selection using most significant bits of zcode), if this
+ *       is determined to be a feature of real hardware.
+ */
 
 #include "driver.h"
 #include "namcos2.h"
@@ -168,22 +168,22 @@ update_palette( void )
 	int r,g,b;
 
 	/*
-    Palette:
-        0x0000..0x1fff  sprite palettes (0x10 sets of 0x100 colors)
-
-        0x2000..0x3fff  polygon palette bank0 (0x10 sets of 0x200 colors)
-            (in starblade, some palette animation effects are performed here)
-
-        0x4000..0x5fff  polygon palette bank1 (0x10 sets of 0x200 colors)
-
-        0x6000..0x7fff  polygon palette bank2 (0x10 sets of 0x200 colors)
-
-        The polygon-dedicated color sets within a bank typically increase in
-        intensity from very dark to full intensity.
-
-        Probably the selected palette is determined by most significant bits of z-code.
-        This is not yet hooked up.
-    */
+	 * Palette:
+	 *     0x0000..0x1fff  sprite palettes (0x10 sets of 0x100 colors)
+	 *
+	 *     0x2000..0x3fff  polygon palette bank0 (0x10 sets of 0x200 colors)
+	 *         (in starblade, some palette animation effects are performed here)
+	 *
+	 *     0x4000..0x5fff  polygon palette bank1 (0x10 sets of 0x200 colors)
+	 *
+	 *     0x6000..0x7fff  polygon palette bank2 (0x10 sets of 0x200 colors)
+	 *
+	 *     The polygon-dedicated color sets within a bank typically increase in
+	 *     intensity from very dark to full intensity.
+	 *
+	 *     Probably the selected palette is determined by most significant bits of z-code.
+	 *     This is not yet hooked up.
+	 */
 	for( i=0; i<NAMCOS21_NUM_COLORS; i++ )
 	{
 		data1 = paletteram16[0x00000/2+i];
@@ -252,8 +252,6 @@ VIDEO_UPDATE( namcos21_winrun )
 		}
 	}
 }
-
-/*********************************************************************************************/
 
 typedef struct
 {
@@ -438,10 +436,12 @@ namcos21_DrawQuad( int sx[4], int sy[4], int zcode[4], int color )
 
 	color &= 0x7fff;
 
-//      0x0000..0x1fff  sprite palettes (0x10 sets of 0x100 colors)
-//      0x2000..0x3fff  polygon palette bank0 (0x10 sets of 0x200 colors)
-//      0x4000..0x5fff  polygon palette bank1 (0x10 sets of 0x200 colors)
-//      0x6000..0x7fff  polygon palette bank2 (0x10 sets of 0x200 colors)
+/*
+ * 0x0000..0x1fff  sprite palettes (0x10 sets of 0x100 colors)
+ * 0x2000..0x3fff  polygon palette bank0 (0x10 sets of 0x200 colors)
+ * 0x4000..0x5fff  polygon palette bank1 (0x10 sets of 0x200 colors)
+ * 0x6000..0x7fff  polygon palette bank2 (0x10 sets of 0x200 colors)
+ */
 
 	/* map color code to hardware pen */
 	if (namcos2_gametype == NAMCOS21_WINRUN91)

@@ -1,31 +1,27 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/*****************************************************************************
- *
- *   m6509.c
- *   Portable 6509 emulator V1.0beta1
- *
- *   Copyright (c) 2000 Peter Trauner, all rights reserved.
- *   documentation by vice emulator team
- *
- *****************************************************************************/
 /*
-  2000 March 10 PeT added SO input line
-
-The basic difference is the amount of RAM these machines have been supplied with. The B128 and the CBM *10
-models had 128k RAM, the others 256k. This implies some banking scheme, as the 6502 can only address 64k. And
-indeed those machines use a 6509, that can address 1 MByte of RAM. It has 2 registers at addresses 0 and 1. The
-indirect bank register at address 1 determines the bank (0-15) where the opcodes LDA (zp),Y and STA (zp),Y
-take the data from. The exec bank register at address 0 determines the bank where all other read and write
-addresses take place.
-
- vice writes to bank register only with zeropage operand
- 0, 1 are bank register in all banks
-
- lda  (zp),y
- sta  (zp),y
-
-*/
+ * Portable 6509 emulator V1.0beta1
+ *
+ * Copyright (c) 2000 Peter Trauner, all rights reserved.
+ * documentation by vice emulator team
+ */
+/*
+ *   2000 March 10 PeT added SO input line
+ *
+ * The basic difference is the amount of RAM these machines have been supplied with. The B128 and the CBM *10
+ * models had 128k RAM, the others 256k. This implies some banking scheme, as the 6502 can only address 64k. And
+ * indeed those machines use a 6509, that can address 1 MByte of RAM. It has 2 registers at addresses 0 and 1. The
+ * indirect bank register at address 1 determines the bank (0-15) where the opcodes LDA (zp),Y and STA (zp),Y
+ * take the data from. The exec bank register at address 0 determines the bank where all other read and write
+ * addresses take place.
+ *
+ *  vice writes to bank register only with zeropage operand
+ *  0, 1 are bank register in all banks
+ *
+ *  lda  (zp),y
+ *  sta  (zp),y
+ */
 
 #include "debugger.h"
 #include "m6509.h"
@@ -94,10 +90,6 @@ typedef struct {
 static int m6509_ICount = 0;
 
 static m6509_Regs m6509;
-
-/***************************************************************
- * include the opcode macros, functions and tables
- ***************************************************************/
 
 #include "t6509.c"
 
@@ -286,15 +278,11 @@ static void m6509_set_irq_line(int irqline, int state)
 	}
 }
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void m6509_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + M6509_IRQ_LINE:	m6509_set_irq_line(M6509_IRQ_LINE, info->i); break;
 		case CPUINFO_INT_INPUT_STATE + M6509_SET_OVERFLOW:m6509_set_irq_line(M6509_SET_OVERFLOW, info->i); break;
 		case CPUINFO_INT_INPUT_STATE + INPUT_LINE_NMI:	m6509_set_irq_line(INPUT_LINE_NMI, info->i); break;
@@ -312,7 +300,7 @@ static void m6509_set_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + M6509_EA:			m6509.ea.w.l = info->i;					break;
 		case CPUINFO_INT_REGISTER + M6509_ZP:			m6509.zp.w.l = info->i;					break;
 
-		/* --- the following bits of info are set as pointers to data or functions --- */
+		/* the following bits of info are set as pointers to data or functions */
 		case CPUINFO_PTR_M6502_READINDEXED_CALLBACK:	m6509.rdmem_id = (read8_handler) info->f;	break;
 		case CPUINFO_PTR_M6502_WRITEINDEXED_CALLBACK:	m6509.wrmem_id = (write8_handler) info->f;	break;
 	}
@@ -320,15 +308,11 @@ static void m6509_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void m6509_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(m6502);				break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 2;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -368,7 +352,7 @@ void m6509_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + M6509_EA:			info->i = m6509.ea.w.l;					break;
 		case CPUINFO_INT_REGISTER + M6509_ZP:			info->i = m6509.zp.w.l;					break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = m6509_set_info;			break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = m6509_get_context;	break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = m6509_set_context;	break;
@@ -387,7 +371,7 @@ void m6509_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_M6502_READINDEXED_CALLBACK:	info->f = (genf *) m6509.rdmem_id;		break;
 		case CPUINFO_PTR_M6502_WRITEINDEXED_CALLBACK:	info->f = (genf *) m6509.wrmem_id;		break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "M6509"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "MOS Technology 6509"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.0beta"); break;

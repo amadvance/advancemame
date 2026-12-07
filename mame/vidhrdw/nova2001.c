@@ -1,38 +1,35 @@
 // license:BSD-3-Clause
 // copyright-holders:Howie Cohen, Frank Palazzolo, Alex Pasadyn, David Haywood, Phil Stroffolino, Uki
-/*******************************************************************************
-
-     Nova 2001 - Video Description:
-     --------------------------------------------------------------------------
-
-     Foreground Playfield Chars (static)
-        character code index from first set of chars
-     Foreground Playfield color modifier RAM
-        Char colors are normally taken from the first set of 16,
-        This is the pen for "color 1" for this tile (from the first 16 pens)
-
-     Background Playfield Chars (scrolling)
-        character code index from second set of chars
-     Foreground Playfield color modifier RAM
-        Char colors are normally taken from the second set of 16,
-        This is the pen for "color 1" for this tile (from the second 16 pens)
-     (Scrolling in controlled via the 8910 A and B port outputs)
-
-     Sprite memory is made of 32 byte records:
-
-        Sprite+0, 0x80 = Sprite Bank
-        Sprite+0, 0x7f = Sprite Character Code
-        Sprite+1, 0xff = X location
-        Sprite+2, 0xff = Y location
-        Sprite+3, 0x20 = Y Flip
-        Sprite+3, 0x10 = X Flip
-        Sprite+3, 0x0f = pen for "color 1" taken from the first 16 colors
-    Sprite+3, 0x80
-    Sprite+3, 0x40
-
-        All the rest are unknown and/or uneccessary.
-
-*******************************************************************************/
+/*
+ *  Nova 2001 - Video Description:
+ *
+ *  Foreground Playfield Chars (static)
+ *     character code index from first set of chars
+ *  Foreground Playfield color modifier RAM
+ *     Char colors are normally taken from the first set of 16,
+ *     This is the pen for "color 1" for this tile (from the first 16 pens)
+ *
+ *  Background Playfield Chars (scrolling)
+ *     character code index from second set of chars
+ *  Foreground Playfield color modifier RAM
+ *     Char colors are normally taken from the second set of 16,
+ *     This is the pen for "color 1" for this tile (from the second 16 pens)
+ *  (Scrolling in controlled via the 8910 A and B port outputs)
+ *
+ *  Sprite memory is made of 32 byte records:
+ *
+ *     Sprite+0, 0x80 = Sprite Bank
+ *     Sprite+0, 0x7f = Sprite Character Code
+ *     Sprite+1, 0xff = X location
+ *     Sprite+2, 0xff = Y location
+ *     Sprite+3, 0x20 = Y Flip
+ *     Sprite+3, 0x10 = X Flip
+ *     Sprite+3, 0x0f = pen for "color 1" taken from the first 16 colors
+ * Sprite+3, 0x80
+ * Sprite+3, 0x40
+ *
+ *     All the rest are unknown and/or uneccessary.
+ */
 
 #include "driver.h"
 
@@ -62,11 +59,11 @@ PALETTE_INIT( nova2001 )
 		color_prom++;
 	}
 
-	/* Color #1 is used for palette animation.          */
+	/* Color #1 is used for palette animation. */
 
-	/* To handle this, color entries 0-15 are based on  */
+	/* To handle this, color entries 0-15 are based on */
 	/* the primary 16 colors, while color entries 16-31 */
-	/* are based on the secondary set.                  */
+	/* are based on the secondary set. */
 
 	/* The only difference among 0-15 and 16-31 is that */
 	/* color #1 changes each time */

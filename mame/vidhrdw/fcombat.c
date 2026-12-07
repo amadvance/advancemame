@@ -1,10 +1,8 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina
-/***************************************************************************
-
-    Jaleco fcombat
-
-***************************************************************************/
+/*
+ * Jaleco fcombat
+ */
 
 #include "driver.h"
 
@@ -25,7 +23,7 @@ static tilemap *bgmap;
 
 static void get_bg_tile_info(int tile_index)
 {
-	int tileno,palno;//32*16 x 32
+	int tileno,palno; /* 32*16 x 32 */
 
 
 	tileno = memory_region(REGION_USER1)[tile_index];
@@ -40,23 +38,20 @@ static UINT8 char_bank;
 
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  The palette PROM is connected to the RGB output this way:
-
-  bit 7 -- 220 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-        -- 220 ohm resistor  -- GREEN
-        -- 470 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 220 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-  bit 0 -- 1  kohm resistor  -- RED
-
-***************************************************************************/
-
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * The palette PROM is connected to the RGB output this way:
+ *
+ * bit 7 -- 220 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ *       -- 220 ohm resistor  -- GREEN
+ *       -- 470 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 220 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ * bit 0 -- 1  kohm resistor  -- RED
+ */
 PALETTE_INIT( fcombat )
 {
 	int i;
@@ -96,12 +91,6 @@ PALETTE_INIT( fcombat )
 
 
 
-/*************************************
- *
- *  Video system startup
- *
- *************************************/
-
 VIDEO_START( fcombat )
 {
 	bgmap = tilemap_create(get_bg_tile_info,tilemap_scan_rows,TILEMAP_OPAQUE, 16, 16,32*8*2,32);
@@ -109,12 +98,6 @@ VIDEO_START( fcombat )
 }
 
 
-
-/*************************************
- *
- *  Video register I/O
- *
- *************************************/
 
 WRITE8_HANDLER( fcombat_videoreg_w )
 {
@@ -175,13 +158,13 @@ tilemap_mark_all_tiles_dirty(bgmap);
 
 		switch ((flags >> 3) & 3)
 		{
-			// 16x16
+			/* 16x16 */
 			case 0:
 				drawgfx(bitmap, gfx, code, color, xflip, yflip, x, y,
 				        cliprect, TRANSPARENCY_PEN, 0);
 				break;
 
-			// 16x32
+			/* 16x32 */
 			case 1:
 				if (fcombat_cocktail_flip)
 					y -= 16;
@@ -193,7 +176,7 @@ tilemap_mark_all_tiles_dirty(bgmap);
 				        cliprect, TRANSPARENCY_PEN, 0);
 				break;
 
-			// 16x64
+			/* 16x64 */
 			case 2:
 				if (fcombat_cocktail_flip)
 					y -= 48;
@@ -207,7 +190,7 @@ tilemap_mark_all_tiles_dirty(bgmap);
 				}
 				break;
 
-			// unused
+			/* unused */
 			case 3:
 				break;
 		}

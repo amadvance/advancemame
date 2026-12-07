@@ -1,39 +1,34 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-Ambush Memory Map (preliminary)
-
-driver by Zsolt Vasvari
-
-
-Memory Mapped:
-
-0000-7fff   R   ROM
-8000-87ff   R/W RAM
-a000        R   Watchdog Reset
-c080-c09f   W   Scroll RAM (1 byte for each column)
-c100-c1ff   W   Color RAM (1 line corresponds to 4 in the video ram)
-c200-c3ff   W   Sprite RAM
-c400-c7ff   W   Video RAM
-c800        R   DIP Switches
-cc00-cc03   W   ??? (Maybe analog sound triggers?)
-cc04        W   Flip Screen
-cc05        W   Color Bank Select
-cc07        W   Coin Counter
-
-
-I/O Ports:
-
-00-01       R/W AY8910 #0 (Port A = Input Port #0)
-80-81       R/W AY8910 #1 (Port A = Input Port #1)
-
-
-TODO:
-
-- Verify Z80 and AY8910 clock speeds
-
-***************************************************************************/
+/*
+ * Ambush Memory Map (preliminary)
+ *
+ * driver by Zsolt Vasvari
+ *
+ * Memory Mapped:
+ *
+ * 0000-7fff   R   ROM
+ * 8000-87ff   R/W RAM
+ * a000        R   Watchdog Reset
+ * c080-c09f   W   Scroll RAM (1 byte for each column)
+ * c100-c1ff   W   Color RAM (1 line corresponds to 4 in the video ram)
+ * c200-c3ff   W   Sprite RAM
+ * c400-c7ff   W   Video RAM
+ * c800        R   DIP Switches
+ * cc00-cc03   W   ??? (Maybe analog sound triggers?)
+ * cc04        W   Flip Screen
+ * cc05        W   Color Bank Select
+ * cc07        W   Coin Counter
+ *
+ * I/O Ports:
+ *
+ * 00-01       R/W AY8910 #0 (Port A = Input Port #0)
+ * 80-81       R/W AY8910 #1 (Port A = Input Port #1)
+ *
+ * TODO:
+ *
+ * - Verify Z80 and AY8910 clock speeds
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -218,12 +213,6 @@ static MACHINE_DRIVER_START( ambush )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( ambush )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )       /* 64k for code */

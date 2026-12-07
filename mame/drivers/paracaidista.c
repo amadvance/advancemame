@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Roberto Fresca, Grull Osgo, Curt Coder, AJR
-/***************************************************************************
-
-  Paracaidista
-  Video Game / Electrogame, 1979.
-
-  Driver by Roberto Fresca & Grull Osgo.
-  Intel 8085, 8155 RAM/I/O/timer and 8257 DMA controller.
-
-***************************************************************************/
+/*
+ * Paracaidista
+ * Video Game / Electrogame, 1979.
+ *
+ * Driver by Roberto Fresca & Grull Osgo.
+ * Intel 8085, 8155 RAM/I/O/timer and 8257 DMA controller.
+ */
 
 #include "driver.h"
 #include "cpu/i8085/i8085.h"

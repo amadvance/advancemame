@@ -6,12 +6,14 @@
 
 #include "includes/pocketc.h"
 
-/* PC126x
-   24x2 5x7 space between char
-   2000 .. 203b, 2800 .. 283b
-   2040 .. 207b, 2840 .. 287b
-  203d: 0 BUSY, 1 PRINT, 3 JAPAN, 4 SMALL, 5 SHIFT, 6 DEF
-  207c: 1 DEF 1 RAD 2 GRAD 5 ERROR 6 FLAG */
+/*
+ * PC126x
+ *  24x2 5x7 space between char
+ *  2000 .. 203b, 2800 .. 283b
+ *  2040 .. 207b, 2840 .. 287b
+ * 203d: 0 BUSY, 1 PRINT, 3 JAPAN, 4 SMALL, 5 SHIFT, 6 DEF
+ * 207c: 1 DEF 1 RAD 2 GRAD 5 ERROR 6 FLAG
+ */
 
 static unsigned char pocketc_palette[] =
 {

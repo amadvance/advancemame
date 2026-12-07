@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    BattleToads
-
-    driver by Aaron Giles
-
-**************************************************************************/
+/*
+ * BattleToads
+ *
+ * driver by Aaron Giles
+ */
 
 #include "driver.h"
 #include "cpu/tms34010/tms34010.h"
@@ -15,12 +13,6 @@
 #include "sound/bsmt2000.h"
 
 
-
-/*************************************
- *
- *  Global variables
- *
- *************************************/
 
 static UINT8 main_to_sound_data;
 static UINT8 main_to_sound_ready;
@@ -31,24 +23,12 @@ static UINT8 sound_int_state;
 
 
 
-/*************************************
- *
- *  Machine init
- *
- *************************************/
-
 static MACHINE_RESET( btoads )
 {
 	tlc34076_reset(6);
 }
 
 
-
-/*************************************
- *
- *  Main -> sound CPU communication
- *
- *************************************/
 
 static void delayed_sound_w(int param)
 {
@@ -88,12 +68,6 @@ static READ16_HANDLER( main_sound_r )
 
 
 
-/*************************************
- *
- *  Sound -> main CPU communication
- *
- *************************************/
-
 static WRITE8_HANDLER( sound_data_w )
 {
 	sound_to_main_data = data;
@@ -123,12 +97,6 @@ static READ8_HANDLER( sound_data_ready_r )
 
 
 
-/*************************************
- *
- *  Sound CPU interrupt generation
- *
- *************************************/
-
 static INTERRUPT_GEN( sound_interrupt )
 {
 	if (sound_int_state & 0x80)
@@ -149,12 +117,6 @@ static WRITE8_HANDLER( sound_int_state_w )
 
 
 
-/*************************************
- *
- *  Sound CPU BSMT2000 communication
- *
- *************************************/
-
 static READ8_HANDLER( bsmt_ready_r )
 {
 	return 0x80;
@@ -169,12 +131,6 @@ static WRITE8_HANDLER( bsmt2000_port_w )
 }
 
 
-
-/*************************************
- *
- *  Main CPU memory map
- *
- *************************************/
 
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x00000000, 0x003fffff) AM_RAM
@@ -206,12 +162,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Sound CPU memory map
- *
- *************************************/
-
 static ADDRESS_MAP_START( sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_ROM
 	AM_RANGE(0x8000, 0xffff) AM_RAM
@@ -227,12 +177,6 @@ static ADDRESS_MAP_START( sound_io_map, ADDRESS_SPACE_IO, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Input ports
- *
- *************************************/
 
 INPUT_PORTS_START( btoads )
 	PORT_START
@@ -305,12 +249,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  34010 configuration
- *
- *************************************/
-
 static struct tms34010_config tms_config =
 {
 	0,								/* halt on reset */
@@ -323,12 +261,6 @@ static struct tms34010_config tms_config =
 
 
 
-/*************************************
- *
- *  Sound definitions
- *
- *************************************/
-
 static struct BSMT2000interface bsmt2000_interface =
 {
 	12,
@@ -336,12 +268,6 @@ static struct BSMT2000interface bsmt2000_interface =
 };
 
 
-
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
 
 static MACHINE_DRIVER_START( btoads )
 
@@ -379,12 +305,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
-
 ROM_START( btoads )
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )	/* sound program */
 	ROM_LOAD( "btu102.bin", 0x0000, 0x8000, CRC(a90b911a) SHA1(6ec25161e68df1c9870d48cc2b1f85cd1a49aba9) )
@@ -398,11 +318,5 @@ ROM_START( btoads )
 ROM_END
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1994, btoads, 0, btoads, btoads, 0,  ROT0, "Rare", "Battle Toads", 0 )

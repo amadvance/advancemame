@@ -1,29 +1,27 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino, Paul Leaman
-/***************************************************************************
-
-Bionic Commando Video Hardware
-
-This board handles tile/tile and tile/sprite priority with a PROM. Its
-working is complicated and hardcoded in the driver.
-
-The PROM is a 256x4 chip, with address inputs wired as follows:
-
-A0 bg opaque
-A1 \
-A2 |  fg pen
-A3 |
-A4 /
-A5 fg has priority over sprites (bit 5 of tile attribute)
-A6 fg has not priority over bg (bits 6 & 7 of tile attribute both set)
-A7 sprite opaque
-
-The output selects the active layer, it can be:
-0  bg
-1  fg
-2  sprite
-
-***************************************************************************/
+/*
+ * Bionic Commando Video Hardware
+ *
+ * This board handles tile/tile and tile/sprite priority with a PROM. Its
+ * working is complicated and hardcoded in the driver.
+ *
+ * The PROM is a 256x4 chip, with address inputs wired as follows:
+ *
+ * A0 bg opaque
+ * A1 \
+ * A2 |  fg pen
+ * A3 |
+ * A4 /
+ * A5 fg has priority over sprites (bit 5 of tile attribute)
+ * A6 fg has not priority over bg (bits 6 & 7 of tile attribute both set)
+ * A7 sprite opaque
+ *
+ * The output selects the active layer, it can be:
+ * 0  bg
+ * 1  fg
+ * 2  sprite
+ */
 
 #include "driver.h"
 
@@ -33,12 +31,6 @@ UINT16 *bionicc_txvideoram;
 
 static tilemap *tx_tilemap, *bg_tilemap, *fg_tilemap;
 
-
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
 
 static void get_bg_tile_info(int tile_index)
 {
@@ -85,12 +77,9 @@ static void get_tx_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( bionicc )
 {
 	tx_tilemap = tilemap_create(get_tx_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,  8,8,32,32);
@@ -109,12 +98,6 @@ VIDEO_START( bionicc )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE16_HANDLER( bionicc_bgvideoram_w )
 {
@@ -184,12 +167,6 @@ WRITE16_HANDLER( bionicc_gfxctrl_w )
 }
 
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 static void bionicc_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 {

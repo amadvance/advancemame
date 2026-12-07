@@ -1,29 +1,22 @@
 // license:BSD-3-Clause
 // copyright-holders:Mathis Rosenhauer
-// thanks-to:Eric Smith, Brad Oliver, Bernd Wiebelt, Aaron Giles, Andrew Caldwell
-/*************************************************************************
-
-	avgdvg.c: Atari DVG and AVG
-
-	Some parts of this code are based on the original version by Eric
-	Smith, Brad Oliver, Bernd Wiebelt, Aaron Giles, Andrew Caldwell
-
-	The Schematics and Jed Margolin's article on Vector Generators were
-	very helpful in understanding the hardware.
-
-
-**************************************************************************/
+/*
+ * thanks-to:Eric Smith, Brad Oliver, Bernd Wiebelt, Aaron Giles, Andrew Caldwell
+ */
+/*
+ * avgdvg.c: Atari DVG and AVG
+ *
+ * Some parts of this code are based on the original version by Eric
+ * Smith, Brad Oliver, Bernd Wiebelt, Aaron Giles, Andrew Caldwell
+ *
+ * The Schematics and Jed Margolin's article on Vector Generators were
+ * very helpful in understanding the hardware.
+ */
 
 #include "driver.h"
 #include "avgdvg.h"
 #include "vector.h"
 
-
-/*************************************
- *
- *  Global variables
- *
- *************************************/
 
 UINT8 *tempest_colorram;
 UINT8 *mhavoc_colorram;
@@ -34,12 +27,6 @@ UINT16 *quantum_vectorram;
 /* From vector.c */
 extern int vector_updates;
 
-
-/*************************************
- *
- *  Macros and defines
- *
- *************************************/
 
 #define MASTER_CLOCK (12096000)
 #define VGSLICE      (10000)
@@ -57,12 +44,6 @@ extern int vector_updates;
 
 #define TWOSC(num,bits) ((INT32)((UINT32)(num) << (32 - (bits))) >> (32 - (bits)))
 
-
-/*************************************
- *
- *  Typedefs
- *
- *************************************/
 
 typedef struct _vgvector
 {
@@ -122,12 +103,6 @@ typedef struct _vgconf
 } vgconf;
 
 
-/*************************************
- *
- *  Static variables
- *
- *************************************/
-
 static int xmin, xmax, ymin, ymax;
 static int xcenter, ycenter;
 static mame_timer *vg_run_timer, *vg_halt_timer;
@@ -139,12 +114,6 @@ static vgconf *vgc;
 static int nvect;
 static vgvector vectbuf[MAXVECT];
 
-
-/*************************************
- *
- *  Flipping
- *
- *************************************/
 
 void avg_set_flip_x(int flip)
 {
@@ -164,12 +133,6 @@ static void avg_apply_flipping(int *x, int *y)
 		*y += (ycenter - *y) * 2;
 }
 
-
-/*************************************
- *
- *  Vector buffering
- *
- *************************************/
 
 static void vg_flush (void)
 {
@@ -214,17 +177,9 @@ static void vg_add_clip (int xmin, int ymin, int xmax, int ymax)
 }
 
 
-/*************************************
- *
- *  DVG handler functions
- *
- *************************************/
-
 static void dvg_data(vgdata *vg)
 {
-	/*
-	 * DVG uses low bit of state for address
-	 */
+	/* DVG uses low bit of state for address */
 	vg->data = vectorram[(vg->pc << 1) | (vg->state_latch & 1)];
 }
 
@@ -316,16 +271,16 @@ static int dvg_gostrobe(vgdata *vg)
 	{
 
 		/*
-		 *  The 7497 Bit Rate Multiplier is a 6 bit counter with
-		 *  clever decoding of output bits to perform the following
-		 *  operation:
+		 * The 7497 Bit Rate Multiplier is a 6 bit counter with
+		 * clever decoding of output bits to perform the following
+		 * operation:
 		 *
-		 *  fout = m/64 * fin
+		 * fout = m/64 * fin
 		 *
-		 *  where fin is the input frequency, fout is the output
-		 *  frequency and m is a factor at the input pins. Output
-		 *  pulses are more or less evenly spaced so we get straight
-		 *  lines. The DVG has two cascaded 7497s for each coordinate.
+		 * where fin is the input frequency, fout is the output
+		 * frequency and m is a factor at the input pins. Output
+		 * pulses are more or less evenly spaced so we get straight
+		 * lines. The DVG has two cascaded 7497s for each coordinate.
 		 */
 
 		countx = 0;
@@ -346,11 +301,11 @@ static int dvg_gostrobe(vgdata *vg)
 		c = (c + 1) & 0xfff;
 
 		/*
-		 *  Since x- and y-counters always hold the correct count
-		 *  wrt. to each other, we can do clipping exactly like the
-		 *  hardware does. That is, as soon as any counter's bit 10
-		 *  changes to high, we finish the vector. If bit 10 changes
-		 *  from high to low, we start a new vector.
+		 * Since x- and y-counters always hold the correct count
+		 * wrt. to each other, we can do clipping exactly like the
+		 * hardware does. That is, as soon as any counter's bit 10
+		 * changes to high, we finish the vector. If bit 10 changes
+		 * from high to low, we start a new vector.
 		 */
 
 		if (countx)
@@ -453,17 +408,14 @@ static int dvg_latch0(vgdata *vg)
 }
 
 
-/********************************************************************
+/**
+ * AVG handler functions
  *
- *  AVG handler functions
- *
- *  AVG is in many ways different from DVG. The only thing they have
- *  in common is the state machine approach. There are small
- *  differences among the AVGs, mostly related to color and vector
- *  clipping.
- *
- *******************************************************************/
-
+ * AVG is in many ways different from DVG. The only thing they have
+ * in common is the state machine approach. There are small
+ * differences among the AVGs, mostly related to color and vector
+ * clipping.
+ */
 static void avg_data(vgdata *vg)
 {
 	vg->data = vectorram[vg->pc ^ 1];
@@ -517,7 +469,8 @@ static int avg_latch0(vgdata *vg)
 
 static int quantum_st2st3(vgdata *vg)
 {
-	/* Quantum doesn't decode latch0 or latch2 but ST2 and ST3 are fed
+	/*
+	 * Quantum doesn't decode latch0 or latch2 but ST2 and ST3 are fed
 	 * into the address controller which incremets the PC
 	 */
 	vg->pc++;
@@ -582,9 +535,7 @@ static int bzone_latch1(vgdata *vg)
 
 static int mhavoc_latch1(vgdata *vg)
 {
-	/*
-	 * Major Havoc just has ymin clipping
-	 */
+	/* Major Havoc just has ymin clipping */
 
 	if (vg->lst == 0)
 	{
@@ -674,9 +625,7 @@ static int quantum_strobe0(vgdata *vg)
 	}
 	else
 	{
-		/*
-		 * Quantum normalizes to 12 bit
-		 */
+		/* Quantum normalizes to 12 bit */
 		i = 0;
 		while ((((vg->dvy ^ (vg->dvy << 1)) & 0x800) == 0)
 			   && (((vg->dvx ^ (vg->dvx << 1)) & 0x800) == 0)
@@ -1106,8 +1055,7 @@ static void vg_set_halt(int dummy)
 }
 
 
-/********************************************************************
- *
+/**
  * State Machine
  *
  * The state machine is a 256x4 bit PROM connected to a latch. The
@@ -1116,9 +1064,7 @@ static void vg_set_halt(int dummy)
  * RAM/ROM. The state machine is clocked with 1.5 MHz. Three bits of
  * the state are decoded and used to trigger various parts of the
  * hardware.
- *
- *******************************************************************/
-
+ */
 static void run_state_machine(int dummy)
 {
 	int cycles = 0;
@@ -1150,12 +1096,6 @@ static void run_state_machine(int dummy)
 }
 
 
-/*************************************
- *
- *  VG halt/vggo
- *
- ************************************/
-
 int avgdvg_done(void)
 {
 	return vg->sync_halt;
@@ -1186,12 +1126,9 @@ WRITE16_HANDLER( avgdvg_go_word_w )
 }
 
 
-/*************************************
- *
- *  Reset
- *
- ************************************/
-
+/**
+ * Reset
+ */
 WRITE8_HANDLER( avgdvg_reset_w )
 {
 	vgc->vgrst(vg);
@@ -1208,12 +1145,6 @@ MACHINE_RESET( avgdvg )
 	avgdvg_reset_w (0,0);
 }
 
-
-/*************************************
- *
- *  Vector generator init
- *
- ************************************/
 
 static int avgdvg_init(void)
 {
@@ -1236,12 +1167,6 @@ static int avgdvg_init(void)
 	return video_start_vector();
 }
 
-
-/*************************************
- *
- *  Configuration of VG variants
- *
- *************************************/
 
 static vgconf dvg_default =
 {
@@ -1370,12 +1295,6 @@ static vgconf avg_quantum =
 };
 
 
-/*************************************
- *
- *  Video startup
- *
- ************************************/
-
 VIDEO_START( dvg )
 {
 	vgc = &dvg_default;
@@ -1453,7 +1372,9 @@ VIDEO_START( avg_quantum )
 }
 
 
-/* Compatibility entry points for the AdvanceMAME machine configurations. */
+/**
+ * Compatibility entry points for the AdvanceMAME machine configurations.
+ */
 VIDEO_START( avg_redbaron )
 {
 	return video_start_avg();

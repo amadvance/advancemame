@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder, Joakim Larsson Edstrom
-/***************************************************************************
-
-    Z80 SIO implementation
-
-***************************************************************************/
+/*
+ * Z80 SIO implementation
+ */
 
 #include "driver.h"
 #include "z80sio.h"
@@ -12,10 +10,6 @@
 #include "cpu/z80/z80daisy.h"
 
 
-
-/***************************************************************************
-    DEBUGGING
-***************************************************************************/
 
 #define VERBOSE		1
 
@@ -26,10 +20,6 @@
 #endif
 
 
-
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
 
 /* interrupt states */
 #define INT_CHB_TRANSMIT	0x00		/* not confirmed */
@@ -120,7 +110,7 @@
 #define SIO_WR5_RTS						0x02		/* D1 = RTS */
 #define SIO_WR5_TX_CRC_ENABLE			0x01		/* D0 = Tx CRC enable */
 
-/* SIO write register 6  */
+/* SIO write register 6 */
 #define SIO_WR6_SYNC_7_0_MASK			0xff		/* D7-D0 = Sync bits 7-0 */
 
 /* SIO write register 7 */
@@ -142,24 +132,20 @@
 #define SIO_RR1_RX_OVERRUN_ERROR		0x20		/* D5 = Rx overrun error */
 #define SIO_RR1_PARITY_ERROR			0x10		/* D4 = Parity error */
 #define SIO_RR1_IFIELD_BITS_MASK		0x0e		/* D3-D1 = I field bits */
-													/*  100 = 0 in prev, 3 in 2nd prev */
-													/*  010 = 0 in prev, 4 in 2nd prev */
-													/*  110 = 0 in prev, 5 in 2nd prev */
-													/*  001 = 0 in prev, 6 in 2nd prev */
-													/*  101 = 0 in prev, 7 in 2nd prev */
-													/*  011 = 0 in prev, 8 in 2nd prev */
-													/*  111 = 1 in prev, 8 in 2nd prev */
-													/*  000 = 2 in prev, 8 in 2nd prev */
+													/* 100 = 0 in prev, 3 in 2nd prev */
+													/* 010 = 0 in prev, 4 in 2nd prev */
+													/* 110 = 0 in prev, 5 in 2nd prev */
+													/* 001 = 0 in prev, 6 in 2nd prev */
+													/* 101 = 0 in prev, 7 in 2nd prev */
+													/* 011 = 0 in prev, 8 in 2nd prev */
+													/* 111 = 1 in prev, 8 in 2nd prev */
+													/* 000 = 2 in prev, 8 in 2nd prev */
 #define SIO_RR1_ALL_SENT				0x01		/* D0 = All sent */
 
 /* SIO read register 2 (CH-B only) */
 #define SIO_RR2_VECTOR_MASK				0xff		/* D7-D0 = Interrupt vector */
 
 
-
-/***************************************************************************
-    TYPE DEFINITIONS
-***************************************************************************/
 
 struct _z80sio
 {
@@ -178,65 +164,56 @@ typedef struct _z80sio z80sio;
 
 
 
-/***************************************************************************
-    GLOBALS
-***************************************************************************/
-
 static z80sio sios[MAX_SIO];
 
 
-/*
-
-    Interrupt priorities:
-        Ch A receive
-        Ch A transmit
-        Ch A external/status
-        Ch B receive
-        Ch B transmit
-        Ch B external/status
-
-
-    Initial configuration (both channels):
-        005D:sio_reg_w(0,4) = 44
-                    01 = x16 clock mode
-                    00 = 8 bit sync character
-                    01 = 1 stop bit/character
-                    Parity odd
-                    Parity disabled
-
-        005D:sio_reg_w(0,3) = C1
-                    11 = Rx 8 bits/character
-                    No auto enables
-                    No enter hunt phase
-                    No Rx CRC enable
-                    No address search mode
-                    No sync character load inhibit
-                    Rx enable
-
-        005D:sio_reg_w(0,5) = 68
-                    DTR = 0
-                    11 = Tx 8 bits/character
-                    No send break
-                    Tx enable
-                    SDLC
-                    No RTS
-                    No CRC enable
-
-        005D:sio_reg_w(0,2) = 40
-                    Vector = 0x40
-
-        005D:sio_reg_w(0,1) = 1D
-                    No READY/WAIT
-                    No READY/WAIT function
-                    No READY/WAIT on R/T
-                    11 = int on all Rx characters (parity ignored)
-                    Status affects vector
-                    No Tx int enable
-                    Ext int enable
-
-*/
-
-
+/**
+ * Interrupt priorities:
+ *     Ch A receive
+ *     Ch A transmit
+ *     Ch A external/status
+ *     Ch B receive
+ *     Ch B transmit
+ *     Ch B external/status
+ *
+ * Initial configuration (both channels):
+ *     005D:sio_reg_w(0,4) = 44
+ *                 01 = x16 clock mode
+ *                 00 = 8 bit sync character
+ *                 01 = 1 stop bit/character
+ *                 Parity odd
+ *                 Parity disabled
+ *
+ *     005D:sio_reg_w(0,3) = C1
+ *                 11 = Rx 8 bits/character
+ *                 No auto enables
+ *                 No enter hunt phase
+ *                 No Rx CRC enable
+ *                 No address search mode
+ *                 No sync character load inhibit
+ *                 Rx enable
+ *
+ *     005D:sio_reg_w(0,5) = 68
+ *                 DTR = 0
+ *                 11 = Tx 8 bits/character
+ *                 No send break
+ *                 Tx enable
+ *                 SDLC
+ *                 No RTS
+ *                 No CRC enable
+ *
+ *     005D:sio_reg_w(0,2) = 40
+ *                 Vector = 0x40
+ *
+ *     005D:sio_reg_w(0,1) = 1D
+ *                 No READY/WAIT
+ *                 No READY/WAIT function
+ *                 No READY/WAIT on R/T
+ *                 11 = int on all Rx characters (parity ignored)
+ *                 Status affects vector
+ *                 No Tx int enable
+ *                 Ext int enable
+ */
 static void interrupt_check(z80sio *sio)
 {
 	/* if we have a callback, update it with the current state */
@@ -246,14 +223,9 @@ static void interrupt_check(z80sio *sio)
 
 
 
-/***************************************************************************
-    INITIALIZATION/CONFIGURATION
-***************************************************************************/
-
-/*-------------------------------------------------
-    z80sio_init - initialize a single SIO chip
--------------------------------------------------*/
-
+/**
+ * Initialize a single SIO chip
+ */
 void z80sio_init(int which, z80sio_interface *intf)
 {
 	z80sio *sio = sios + which;
@@ -272,10 +244,9 @@ void z80sio_init(int which, z80sio_interface *intf)
 }
 
 
-/*-------------------------------------------------
-    reset_channel - reset a single SIO channel
--------------------------------------------------*/
-
+/**
+ * Reset a single SIO channel
+ */
 static void reset_channel(z80sio *sio, int ch)
 {
 	sio->status[ch][0] = SIO_RR0_TX_BUFFER_EMPTY;
@@ -290,10 +261,9 @@ static void reset_channel(z80sio *sio, int ch)
 }
 
 
-/*-------------------------------------------------
-    z80sio_reset - reset a single SIO chip
--------------------------------------------------*/
-
+/**
+ * Reset a single SIO chip
+ */
 void z80sio_reset(int which)
 {
 	z80sio *sio = sios + which;
@@ -308,14 +278,9 @@ void z80sio_reset(int which)
 
 
 
-/***************************************************************************
-    CONTROL REGISTER READ/WRITE
-***************************************************************************/
-
-/*-------------------------------------------------
-    z80sio_c_w - write to a control register
--------------------------------------------------*/
-
+/**
+ * Write to a control register
+ */
 void z80sio_c_w(int which, int ch, UINT8 data)
 {
 	z80sio *sio = sios + which;
@@ -379,10 +344,9 @@ void z80sio_c_w(int which, int ch, UINT8 data)
 }
 
 
-/*-------------------------------------------------
-    z80sio_c_r - read from a control register
--------------------------------------------------*/
-
+/**
+ * Read from a control register
+ */
 UINT8 z80sio_c_r(int which, int ch)
 {
 	z80sio *sio = sios + which;
@@ -408,16 +372,10 @@ UINT8 z80sio_c_r(int which, int ch)
 
 
 
-/***************************************************************************
-    DATA REGISTER READ/WRITE
-***************************************************************************/
-
-/*-------------------------------------------------
-    transmit_complete - timer callback that is
-    signalled when the character has finished
-    transmitting
--------------------------------------------------*/
-
+/**
+ * Timer callback that is signalled when the character has finished
+ * transmitting
+ */
 static void transmit_complete(int param)
 {
 	z80sio *sio = sios + (param >> 1);
@@ -441,10 +399,9 @@ static void transmit_complete(int param)
 }
 
 
-/*-------------------------------------------------
-    z80sio_d_w - write to a data register
--------------------------------------------------*/
-
+/**
+ * Write to a data register
+ */
 void z80sio_d_w(int which, int ch, UINT8 data)
 {
 	z80sio *sio = sios + which;
@@ -470,10 +427,9 @@ void z80sio_d_w(int which, int ch, UINT8 data)
 }
 
 
-/*-------------------------------------------------
-    z80sio_d_r - read from a data register
--------------------------------------------------*/
-
+/**
+ * Read from a data register
+ */
 UINT8 z80sio_d_r(int which, int ch)
 {
 	z80sio *sio = sios + which;
@@ -492,15 +448,9 @@ UINT8 z80sio_d_r(int which, int ch)
 
 
 
-/***************************************************************************
-    CONTROL LINE READ/WRITE
-***************************************************************************/
-
-/*-------------------------------------------------
-    z80sio_get_dtr - return the state of the DTR
-    line
--------------------------------------------------*/
-
+/**
+ * Return the state of the DTR line
+ */
 int z80sio_get_dtr(int which, int ch)
 {
 	z80sio *sio = sios + which;
@@ -508,11 +458,9 @@ int z80sio_get_dtr(int which, int ch)
 }
 
 
-/*-------------------------------------------------
-    z80sio_get_rts - return the state of the RTS
-    line
--------------------------------------------------*/
-
+/**
+ * Return the state of the RTS line
+ */
 int z80sio_get_rts(int which, int ch)
 {
 	z80sio *sio = sios + which;
@@ -520,11 +468,10 @@ int z80sio_get_rts(int which, int ch)
 }
 
 
-/*-------------------------------------------------
-    z80sio_set_cts - set the state of the CTS
-    line
--------------------------------------------------*/
-
+/**
+ * z80sio_set_cts - set the state of the CTS
+ * line
+ */
 static void change_input_line(int param)
 {
 	z80sio *sio = sios + ((param >> 1) & 0x3f);
@@ -552,11 +499,9 @@ static void change_input_line(int param)
 }
 
 
-/*-------------------------------------------------
-    z80sio_set_cts - set the state of the CTS
-    line
--------------------------------------------------*/
-
+/**
+ * Set the state of the CTS line
+ */
 void z80sio_set_cts(int which, int ch, int state)
 {
 	/* operate deferred */
@@ -564,11 +509,9 @@ void z80sio_set_cts(int which, int ch, int state)
 }
 
 
-/*-------------------------------------------------
-    z80sio_set_dcd - set the state of the DCD
-    line
--------------------------------------------------*/
-
+/**
+ * Set the state of the DCD line
+ */
 void z80sio_set_dcd(int which, int ch, int state)
 {
 	/* operate deferred */
@@ -576,11 +519,9 @@ void z80sio_set_dcd(int which, int ch, int state)
 }
 
 
-/*-------------------------------------------------
-    z80sio_receive_data - receive data on the
-    input lines
--------------------------------------------------*/
-
+/**
+ * Receive data on the input lines
+ */
 void z80sio_receive_data(int which, int ch, UINT8 data)
 {
 	z80sio *sio = sios + which;
@@ -615,10 +556,6 @@ void z80sio_receive_data(int which, int ch, UINT8 data)
 }
 
 
-
-/***************************************************************************
-    DAISY CHAIN INTERFACE
-***************************************************************************/
 
 static const UINT8 int_priority[] =
 {

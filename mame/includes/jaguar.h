@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles,Nathan Woods,Angelo Salese, Robbbert
-/*************************************************************************
-
-    Atari Jaguar hardware
-
-*************************************************************************/
+/*
+ * Atari Jaguar hardware
+ */
 
 #ifndef ENABLE_SPEEDUP_HACKS
 #ifndef MESS
@@ -15,8 +13,6 @@
 #endif
 
 
-/*----------- defined in drivers/cojag.c -----------*/
-
 extern UINT8 cojag_is_r3000;
 
 extern UINT32 *jaguar_shared_ram;
@@ -25,8 +21,6 @@ extern UINT32 *jaguar_gpu_clut;
 extern UINT32 *jaguar_dsp_ram;
 extern UINT32 *jaguar_wave_rom;
 
-
-/*----------- defined in sndhrdw/jaguar.c -----------*/
 
 void jaguar_dsp_suspend(void);
 void jaguar_dsp_resume(void);
@@ -44,8 +38,6 @@ WRITE32_HANDLER( jaguar_jerry_regs32_w );
 READ32_HANDLER( jaguar_serial_r );
 WRITE32_HANDLER( jaguar_serial_w );
 
-
-/*----------- defined in vidhrdw/jaguar.c -----------*/
 
 extern UINT8 cojag_draw_crosshair;
 

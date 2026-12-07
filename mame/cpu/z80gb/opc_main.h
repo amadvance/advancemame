@@ -64,20 +64,20 @@
 }
 
 /*
-   #define		CP_A_X(x) \
-   { \
-   register UINT16 r; \
-   register UINT8 f; \
-   r=(UINT16)(Regs.b.A-(x)); \
-   if( ((UINT8)r)==0 ) \
-   f=FLAG_N|FLAG_Z; \
-   else \
-   f=FLAG_N; \
-   f|=(UINT8)((r>>8)&FLAG_C); \
-   if( (r^Regs.b.A^(x))&0x10 ) \
-   f|=FLAG_H; \
-   Regs.b.F=f; \
-   }
+ * #define      CP_A_X(x) \
+ * { \
+ * register UINT16 r; \
+ * register UINT8 f; \
+ * r=(UINT16)(Regs.b.A-(x)); \
+ * if( ((UINT8)r)==0 ) \
+ * f=FLAG_N|FLAG_Z; \
+ * else \
+ * f=FLAG_N; \
+ * f|=(UINT8)((r>>8)&FLAG_C); \
+ * if( (r^Regs.b.A^(x))&0x10 ) \
+ * f|=FLAG_H; \
+ * Regs.b.F=f; \
+ * }
  */
 
 #define	CP_A_X(x) \
@@ -1340,10 +1340,10 @@ case 0xE7: /*	   RST $20 */
   break;
 case 0xE8: /*	   ADD SP,n8 */
 /*
- *	 Z - Reset.
- *	 N - Reset.
- *	 H - Set or reset according to operation.
- *	 C - Set or reset according to operation.
+ * Z - Reset.
+ * N - Reset.
+ * H - Set or reset according to operation.
+ * C - Set or reset according to operation.
  */
 
   {
@@ -1437,13 +1437,12 @@ case 0xF7: /*	   RST $30 */
   break;
 case 0xF8: /*	   LD HL,SP+n8 */
 /*
- *	 n = one UINT8 signed immediate value.
+ *   n = one UINT8 signed immediate value.
  * Flags affected:
- *	 Z - Reset.
- *	 N - Reset.
- *	 H - Set or reset according to operation.
- *	 C - Set or reset according to operation.
- *
+ *   Z - Reset.
+ *   N - Reset.
+ *   H - Set or reset according to operation.
+ *   C - Set or reset according to operation.
  */
 
   {

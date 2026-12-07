@@ -1,55 +1,52 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/*************************************************************************************************************
-
-                                        -= Andamiro's Midas hardware =-
-
-                                            driver by Luca Elia
-
-    a reengineered Neo-Geo, with a few differences: no Z80, better sound chip, serial eeprom and 256 color tiles.
-    Plus a PIC12C508A microcontroller, probably for the protection checks (I've patched them out for now).
-
-    Hardware description:
-
-    http://web.archive.org/web/20041018094226/http://www.andamiro.com/kor/business/hard_05.html
-
-    CPU         MC68000
-
-    VRAM        256kbyte (4Display/Access bank)
-
-    PaletteRAM  96kbyte
-
-    Display     320(x)*224(y)
-
-    Sprite      16(x)*240(y(max))*380(max) (96 sprite/line(max))
-                128 level y-axis scaling (or line control effect)
-                16 level x-axis scale-down x,y fip
-                255color/sprite(of 256 palette set)
-
-    Text        8dot*8dot, 40(x)*28(y),
-                255color/text(of 16 palette set)
-
-    Color       32640 of 24bit True Color
-                (255 colors/sprite)
-
-    Sound       8 channel 44.1KHz(max) stereo
-                4bit ADPCM, 8bit PCM, 16bit PCM
-
-    Controller  4 direction,
-                6 button joystick * 2 player (max. 4 playersupport)
-                light-gun*2 player
-                trackball*2 player
-
-    Maximum ROM 2Gbit
-
-    size  220(x)mm * 210(y)mm
-
-
-    Notes:
-
-    - hammer: keep test button pressed during boot for hardware tests
-
-*************************************************************************************************************/
+/*
+ *                                     -= Andamiro's Midas hardware =-
+ *
+ *                                         driver by Luca Elia
+ *
+ * a reengineered Neo-Geo, with a few differences: no Z80, better sound chip, serial eeprom and 256 color tiles.
+ * Plus a PIC12C508A microcontroller, probably for the protection checks (I've patched them out for now).
+ *
+ * Hardware description:
+ *
+ * http://web.archive.org/web/20041018094226/http://www.andamiro.com/kor/business/hard_05.html
+ *
+ * CPU         MC68000
+ *
+ * VRAM        256kbyte (4Display/Access bank)
+ *
+ * PaletteRAM  96kbyte
+ *
+ * Display     320(x)*224(y)
+ *
+ * Sprite      16(x)*240(y(max))*380(max) (96 sprite/line(max))
+ *             128 level y-axis scaling (or line control effect)
+ *             16 level x-axis scale-down x,y fip
+ *             255color/sprite(of 256 palette set)
+ *
+ * Text        8dot*8dot, 40(x)*28(y),
+ *             255color/text(of 16 palette set)
+ *
+ * Color       32640 of 24bit True Color
+ *             (255 colors/sprite)
+ *
+ * Sound       8 channel 44.1KHz(max) stereo
+ *             4bit ADPCM, 8bit PCM, 16bit PCM
+ *
+ * Controller  4 direction,
+ *             6 button joystick * 2 player (max. 4 playersupport)
+ *             light-gun*2 player
+ *             trackball*2 player
+ *
+ * Maximum ROM 2Gbit
+ *
+ * size  220(x)mm * 210(y)mm
+ *
+ * Notes:
+ *
+ * - hammer: keep test button pressed during boot for hardware tests
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -238,10 +235,6 @@ static WRITE16_HANDLER( midas_gfxregs_w )
 	}
 }
 
-/***************************************************************************************
-                                       Live Quiz Show
-***************************************************************************************/
-
 static WRITE16_HANDLER( livequiz_coin_w )
 {
 	if (ACCESSING_LSB)
@@ -280,10 +273,6 @@ static ADDRESS_MAP_START( livequiz_map, ADDRESS_SPACE_PROGRAM, 16 )
 
 	AM_RANGE(0xe00000, 0xe3ffff) AM_RAM
 ADDRESS_MAP_END
-
-/***************************************************************************************
-                                          Hammer
-***************************************************************************************/
 
 /* the three dispensers (two prize ones and a ticket one) are driven by the same motor/status protocol */
 #define DISPENSER_PRIZE1 0
@@ -457,7 +446,7 @@ static gfx_decode midas_gfxdecodeinfo[] =
 
 INPUT_PORTS_START( livequiz )
 
-	PORT_START	// 900000
+	PORT_START	/* 900000 */
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(	0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(	0x00, DEF_STR( On ) )
@@ -492,11 +481,11 @@ INPUT_PORTS_START( livequiz )
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// 920000
+	PORT_START	/* 920000 */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW,  IPT_COIN1   )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW,  IPT_UNKNOWN )
-	PORT_BIT( 0x0008, IP_ACTIVE_HIGH, IPT_SPECIAL )	// EEPROM
+	PORT_BIT( 0x0008, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* EEPROM */
 	PORT_BIT( 0x0010, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT( 0x0020, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_SERVICE_NO_TOGGLE( 0x0040,   IP_ACTIVE_LOW )
@@ -511,7 +500,7 @@ INPUT_PORTS_START( livequiz )
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// 940000
+	PORT_START	/* 940000 */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -530,7 +519,7 @@ INPUT_PORTS_START( livequiz )
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// 980000
+	PORT_START	/* 980000 */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -549,7 +538,7 @@ INPUT_PORTS_START( livequiz )
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// ba0000
+	PORT_START	/* ba0000 */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_START3  )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -568,7 +557,7 @@ INPUT_PORTS_START( livequiz )
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// bc0000
+	PORT_START	/* bc0000 */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(3)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(3)
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(3)
@@ -591,13 +580,13 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( hammer )
 
-	PORT_START	// 900000
+	PORT_START	/* 900000 */
 	PORT_DIPNAME( 0x01, 0x01, "Debug Mode" )
 	PORT_DIPSETTING(	0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(	0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x06, 0x06, "Game Mode" )
 	PORT_DIPSETTING(	0x06, "Prize Game" )
-	PORT_DIPSETTING(	0x00, "Ticket Game 1" )	// not in manual, does not work (it requires a toggleable ticket dispenser)
+	PORT_DIPSETTING(	0x00, "Ticket Game 1" )	/* not in manual, does not work (it requires a toggleable ticket dispenser) */
 	PORT_DIPSETTING(	0x04, "Ticket Game 2" )
 	PORT_DIPSETTING(	0x02, "Generic Game" )
 	PORT_DIPNAME( 0x08, 0x08, "Warning Sound" )
@@ -625,7 +614,7 @@ INPUT_PORTS_START( hammer )
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// 920000
+	PORT_START	/* 920000 */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW,  IPT_COIN1     )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW,  IPT_COIN2     )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW,  IPT_SERVICE1  )
@@ -644,7 +633,7 @@ INPUT_PORTS_START( hammer )
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// 940000
+	PORT_START	/* 940000 */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -663,7 +652,7 @@ INPUT_PORTS_START( hammer )
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// 980000
+	PORT_START	/* 980000 */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -682,7 +671,7 @@ INPUT_PORTS_START( hammer )
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// ba0000
+	PORT_START	/* ba0000 */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -701,9 +690,9 @@ INPUT_PORTS_START( hammer )
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// bc0000
-	PORT_BIT( 0x0001, IP_ACTIVE_HIGH, IPT_SPECIAL )	// prize 1 sensor ("tejisw 1")
-	PORT_BIT( 0x0002, IP_ACTIVE_HIGH, IPT_SPECIAL )	// prize 2 sensor ("tejisw 2")
+	PORT_START	/* bc0000 */
+	PORT_BIT( 0x0001, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* prize 1 sensor ("tejisw 1") */
+	PORT_BIT( 0x0002, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* prize 2 sensor ("tejisw 2") */
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT( 0x0010, IP_ACTIVE_HIGH, IPT_SPECIAL )

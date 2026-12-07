@@ -1,19 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Lee Taylor
-/***************************************************************************
-
-Misc early Z80 games with simple color bitmap graphics
-
-    - Space King 2    (c) Konami
-    - Kosmo Killer    bootleg
-    - Kamikaze        (c) Leijac
-    - Astro Invader   (c) Stern
-    - Space Intruder  (c) Shoei
-
-Space Intruder emulation by Lee Taylor (lee@defender.demon.co.uk),
-    December 1998.
-
-***************************************************************************/
+/*
+ * Misc early Z80 games with simple color bitmap graphics
+ *
+ *     - Space King 2    (c) Konami
+ *     - Kosmo Killer    bootleg
+ *     - Kamikaze        (c) Leijac
+ *     - Astro Invader   (c) Stern
+ *     - Space Intruder  (c) Shoei
+ *
+ * Space Intruder emulation by Lee Taylor (lee@defender.demon.co.uk),
+ *     December 1998.
+ */
 
 #include "driver.h"
 #include "sound/samples.h"
@@ -404,7 +402,7 @@ ROM_END
 
 GAME( 1980, kamikaze, 0,        astinvad, kamikaze, 0, ROT270, "Konami (Leijac Corporation license)",  "Kamikaze", 0 )
 GAME( 1980, astinvad, kamikaze, astinvad, astinvad, 0, ROT270, "Stern",   "Astro Invader", 0 )
-GAME( 19??, kosmokil, kamikaze, astinvad, kamikaze, 0, ROT270, "bootleg", "Kosmo Killer", 0 ) // says >BEM< Mi Italy but it looks hacked in, dif revision of game tho.
+GAME( 19??, kosmokil, kamikaze, astinvad, kamikaze, 0, ROT270, "bootleg", "Kosmo Killer", 0 ) /* says >BEM< Mi Italy but it looks hacked in, dif revision of game tho. */
 GAME( 1979, spcking2, 0,        spcking2, spcking2, 0, ROT270, "Konami",  "Space King 2", 0 )
 GAME( 1980, spaceint, 0,        spaceint, spaceint, 0, ROT90,  "Shoei",   "Space Intruder", GAME_WRONG_COLORS )
 GAME( 1980, spaceinj, spaceint, spaceint, spaceint, 0, ROT90,  "Shoei",   "Space Intruder (Japan)", GAME_WRONG_COLORS )

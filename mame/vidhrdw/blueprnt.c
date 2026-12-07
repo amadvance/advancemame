@@ -6,18 +6,15 @@ UINT8 *blueprnt_scrollram;
 static int gfx_bank;
 static tilemap *bg_tilemap;
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Blue Print doesn't have color PROMs. For sprites, the ROM data is directly
-  converted into colors; for characters, it is converted through the color
-  code (bits 0-2 = RBG for 01 pixels, bits 3-5 = RBG for 10 pixels, 00 pixels
-  always black, 11 pixels use the OR of bits 0-2 and 3-5. Bit 6 is intensity
-  control)
-
-***************************************************************************/
-
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Blue Print doesn't have color PROMs. For sprites, the ROM data is directly
+ * converted into colors; for characters, it is converted through the color
+ * code (bits 0-2 = RBG for 01 pixels, bits 3-5 = RBG for 10 pixels, 00 pixels
+ * always black, 11 pixels use the OR of bits 0-2 and 3-5. Bit 6 is intensity
+ * control)
+ */
 PALETTE_INIT( blueprnt )
 {
 	int i;
@@ -126,7 +123,7 @@ static void blueprnt_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprec
 			flipy = !flipy;
 		}
 
-		// sprites are slightly misplaced, regardless of the screen flip
+		/* sprites are slightly misplaced, regardless of the screen flip */
 		drawgfx(bitmap, Machine->gfx[1], code, 0, flipx, flipy, 2+sx, sy-1,
 			cliprect, TRANSPARENCY_PEN, 0);
 		flipy = spriteram[offs + 2] & 0x80;

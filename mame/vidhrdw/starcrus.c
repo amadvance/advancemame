@@ -1,7 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Frank Palazzolo
 
-/* Ramtek - Star Cruiser */
+/*
+ * Ramtek - Star Cruiser
+ */
 
 #include "driver.h"
 #include "sound/samples.h"
@@ -32,14 +34,18 @@ static int explode2_on = 0;
 static int launch1_on = 0;
 static int launch2_on = 0;
 
-/* The collision detection techniques use in this driver
-   are well explained in the comments in the sprint2 driver */
+/*
+ * The collision detection techniques use in this driver
+ * are well explained in the comments in the sprint2 driver
+ */
 
 static int collision_reg = 0x00;
 
-/* I hate to have sound in vidhrdw, but the sprite and
-   audio bits are in the same bytes, and there are so few
-   samples... */
+/*
+ * I hate to have sound in vidhrdw, but the sprite and
+ * audio bits are in the same bytes, and there are so few
+ * samples...
+ */
 
 int starcrus_engine_sound_playing = 0;
 int starcrus_explode_sound_playing = 0;

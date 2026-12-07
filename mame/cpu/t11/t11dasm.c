@@ -1,12 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
 /*
- *   A T11 disassembler
+ * A T11 disassembler
  *
- *   Note: this is probably not the most efficient disassembler in the world :-)
+ * Note: this is probably not the most efficient disassembler in the world :-)
  *
- *   This code written by Aaron Giles (agiles@sirius.com) for the MAME project
- *
+ * This code written by Aaron Giles (agiles@sirius.com) for the MAME project
  */
 
 #include "debugger.h"

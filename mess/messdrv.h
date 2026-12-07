@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/***************************************************************************
-
-	messdrv.h
-
-	MESS specific driver stuff
-
-***************************************************************************/
+/*
+ * MESS specific driver stuff
+ */
 
 #ifndef MESSDRV_H
 #define MESSDRV_H
@@ -75,11 +71,11 @@ struct SystemConfigurationParamBlock
 		cfg->device_position++;										\
 	}																\
 
-/******************************************************************************
+/*
  * MESS' version of the GAME() macros of MAME
  * CONS is for consoles
  * COMP is for computers
- ******************************************************************************/
+ */
 #define CONS(YEAR,NAME,PARENT,COMPAT,MACHINE,INPUT,INIT,CONFIG,COMPANY,FULLNAME,FLAGS)	\
 extern const game_driver driver_##PARENT;   \
 extern const game_driver driver_##COMPAT;   \

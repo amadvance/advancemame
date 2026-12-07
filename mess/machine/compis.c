@@ -1,15 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/******************************************************************************
-
-	compis.c
-	machine driver
-
- ******************************************************************************/
-
-/*-------------------------------------------------------------------------*/
-/* Include files                                                           */
-/*-------------------------------------------------------------------------*/
+/*
+ * Machine driver
+ */
 
 #include "driver.h"
 #include "cpu/i86/i186intf.h"
@@ -23,10 +16,6 @@
 #include "includes/msm8251.h"
 #include "devices/basicdsk.h"
 #include "devices/printer.h"
-
-/*-------------------------------------------------------------------------*/
-/* Defines, constants, and global variables                                */
-/*-------------------------------------------------------------------------*/
 
 /* CPU 80186 */
 #define LATCH_INTS 1
@@ -177,19 +166,15 @@ typedef struct
 static TYP_COMPIS compis;
 
 
-/*-------------------------------------------------------------------------*/
-/* Name: compis_irq_set                                                    */
-/* Desc: IRQ - Issue an interrupt request                                  */
-/*-------------------------------------------------------------------------*/
+/**
+ * Name: compis_irq_set
+ * Desc: IRQ - Issue an interrupt request
+ */
 void compis_irq_set(UINT8 irq)
 {
 	cpunum_set_input_line_vector(0, 0, irq);
 	cpunum_set_input_line(0, 0, HOLD_LINE);
 }
-
-/*-------------------------------------------------------------------------*/
-/*  OSP PIC 8259                                                           */
-/*-------------------------------------------------------------------------*/
 
 void compis_osp_pic_irq(UINT8 irq)
 {
@@ -207,9 +192,6 @@ WRITE8_HANDLER ( compis_osp_pic_w )
 	pic8259_0_w (offset >> 1, data);
 }
 
-/*-------------------------------------------------------------------------*/
-/*  Keyboard                                                               */
-/*-------------------------------------------------------------------------*/
 void compis_keyb_update(void)
 {
 	UINT8 key_code;
@@ -271,9 +253,6 @@ void compis_keyb_init(void)
 	compis.usart.bytes_sent = 0;
 }
 
-/*-------------------------------------------------------------------------*/
-/*  FDC iSBX-218A                                                          */
-/*-------------------------------------------------------------------------*/
 static void compis_fdc_reset(void)
 {
 	nec765_reset(0);
@@ -362,34 +341,30 @@ WRITE8_HANDLER (compis_fdc_w)
 
 
 
-/*-------------------------------------------------------------------------*/
-/*  PPI 8255                                                               */
-/*-------------------------------------------------------------------------*/
-
-/*-------------------------------------------------------------------------*/
-/* Bit 0: J7-2 Centronics D0           		                           */
-/* Bit 1: J7-3 Centronics D1           		                           */
-/* Bit 2: J7-4 Centronics D2           		                           */
-/* Bit 3: J7-5 Centronics D3          		                           */
-/* Bit 4: J7-6 Centronics D4          		                           */
-/* Bit 5: J7-7 Centronics D5           		                           */
-/* Bit 6: J7-8 Centronics D6           		                           */
-/* Bit 7: J7-9 Centronics D7          		                           */
-/*-------------------------------------------------------------------------*/
+/**
+ * Bit 0: J7-2 Centronics D0
+ * Bit 1: J7-3 Centronics D1
+ * Bit 2: J7-4 Centronics D2
+ * Bit 3: J7-5 Centronics D3
+ * Bit 4: J7-6 Centronics D4
+ * Bit 5: J7-7 Centronics D5
+ * Bit 6: J7-8 Centronics D6
+ * Bit 7: J7-9 Centronics D7
+ */
 static WRITE8_HANDLER ( compis_ppi_port_a_w )
 {
 	compis.printer.data = data;
 }
-/*-------------------------------------------------------------------------*/
-/* Bit 0: J5-4                                                             */
-/* Bit 1: J5-5          		                                   */
-/* Bit 2: J6-3 Cassette read                                               */
-/* Bit 3: J2-6 DSR / S8-4 Test                                             */
-/* Bit 4: J4-6 DSR / S8-3 Test                                             */
-/* Bit 5: J7-11 Centronics BUSY               	                           */
-/* Bit 6: J7-13 Centronics SELECT			                   */
-/* Bit 7: Tmr0			      	                                   */
-/*-------------------------------------------------------------------------*/
+/**
+ * Bit 0: J5-4
+ * Bit 1: J5-5
+ * Bit 2: J6-3 Cassette read
+ * Bit 3: J2-6 DSR / S8-4 Test
+ * Bit 4: J4-6 DSR / S8-3 Test
+ * Bit 5: J7-11 Centronics BUSY
+ * Bit 6: J7-13 Centronics SELECT
+ * Bit 7: Tmr0
+ */
 static  READ8_HANDLER ( compis_ppi_port_b_r )
 {
 	UINT8 data;
@@ -403,16 +378,16 @@ static  READ8_HANDLER ( compis_ppi_port_b_r )
 
 	return 	data;
 }
-/*-------------------------------------------------------------------------*/
-/* Bit 0: J5-1                       		                           */
-/* Bit 1: J5-2                         		                           */
-/* Bit 2: Select: 1=time measure, DSR from J2/J4 pin 6. 0=read cassette	   */
-/* Bit 3: Datex: Tristate datex output (low)				   */
-/* Bit 4: V2-5 Floppy motor on/off    		                           */
-/* Bit 5: J7-1 Centronics STROBE               		                   */
-/* Bit 6: V2-4 Floppy Soft reset   			                   */
-/* Bit 7: V2-3 Floppy Terminal count      	                           */
-/*-------------------------------------------------------------------------*/
+/**
+ * Bit 0: J5-1
+ * Bit 1: J5-2
+ * Bit 2: Select: 1=time measure, DSR from J2/J4 pin 6. 0=read cassette
+ * Bit 3: Datex: Tristate datex output (low)
+ * Bit 4: V2-5 Floppy motor on/off
+ * Bit 5: J7-1 Centronics STROBE
+ * Bit 6: V2-4 Floppy Soft reset
+ * Bit 7: V2-3 Floppy Terminal count
+ */
 static WRITE8_HANDLER ( compis_ppi_port_c_w )
 {
 	/* Centronics Strobe */
@@ -448,10 +423,6 @@ WRITE8_HANDLER ( compis_ppi_w )
 {
 	ppi8255_0_w (offset >> 1, data);
 }
-
-/*-------------------------------------------------------------------------*/
-/*  PIT 8253                                                               */
-/*-------------------------------------------------------------------------*/
 
 static struct pit8253_config compis_pit_config[2] =
 {
@@ -489,10 +460,6 @@ WRITE8_HANDLER ( compis_pit_w )
 	pit8253_0_w (offset >> 1 , data);
 }
 
-/*-------------------------------------------------------------------------*/
-/*  OSP PIT 8254                                                           */
-/*-------------------------------------------------------------------------*/
-
 READ8_HANDLER ( compis_osp_pit_r )
 {
 	return pit8253_1_r (offset >> 1);
@@ -503,9 +470,6 @@ WRITE8_HANDLER ( compis_osp_pit_w )
 	pit8253_1_w (offset >> 1, data);
 }
 
-/*-------------------------------------------------------------------------*/
-/*  RTC 58174                                                              */
-/*-------------------------------------------------------------------------*/
  READ8_HANDLER ( compis_rtc_r )
 {
 	return mm58274c_r(0, offset >> 1);
@@ -516,15 +480,12 @@ WRITE8_HANDLER ( compis_rtc_w )
 	mm58274c_w(0, offset >> 1, data);
 }
 
-/*-------------------------------------------------------------------------*/
-/*  USART 8251                                                             */
-/*-------------------------------------------------------------------------*/
 void compis_usart_rxready(int state)
 {
 /*
-	if (state)
-		compis_pic_irq(COMPIS_IRQ_8251_RXRDY);
-*/
+ * if (state)
+ *     compis_pic_irq(COMPIS_IRQ_8251_RXRDY);
+ */
 }
 
 static struct msm8251_interface compis_usart_interface=
@@ -592,11 +553,6 @@ WRITE8_HANDLER ( compis_usart_w )
 	}
 }
 
-/*************************************
- *
- *	80186 interrupt controller
- *
- *************************************/
 static int int_callback(int line)
 {
 	if (LOG_INTERRUPTS)
@@ -778,12 +734,6 @@ static void handle_eoi(int data)
 	}
 }
 
-
-/*************************************
- *
- *	80186 internal timers
- *
- *************************************/
 
 static void internal_timer_int(int which)
 {
@@ -967,12 +917,6 @@ static void internal_timer_update(int which,
 
 
 
-/*************************************
- *
- *	80186 internal DMA
- *
- *************************************/
-
 static void dma_timer_callback(int which)
 {
 	struct dma_state *d = &i186.dma[which];
@@ -1039,8 +983,10 @@ static void update_dma_control(int which, int new_control)
 			if (LOG_DMA) logerror("Initiated DMA %d - count = %04X, source = %04X, dest = %04X\n", which, d->count, d->source, d->dest);
 
 			d->finished = 0;
-/*			timer_adjust(d->finish_timer,
-         TIME_IN_HZ(dac[dacnum].frequency) * (double)count, which, 0);*/
+/*
+ * timer_adjust(d->finish_timer,
+ * TIME_IN_HZ(dac[dacnum].frequency) * (double)count, which, 0);
+ */
 		}
 	}
 
@@ -1049,12 +995,6 @@ static void update_dma_control(int which, int new_control)
 }
 
 
-
-/*************************************
- *
- *	80186 internal I/O reads
- *
- *************************************/
 
 
  READ8_HANDLER( i186_internal_port_r )
@@ -1281,12 +1221,6 @@ static void update_dma_control(int which, int new_control)
 	}
 	return 0x00;
 }
-
-/*************************************
- *
- *	80186 internal I/O writes
- *
- *************************************/
 
 WRITE8_HANDLER( i186_internal_port_w )
 {
@@ -1533,10 +1467,10 @@ WRITE8_HANDLER( i186_internal_port_w )
 	}
 }
 
-/*-------------------------------------------------------------------------*/
-/* Name: compis                                                            */
-/* Desc: CPU - Initialize the 80186 CPU                                    */
-/*-------------------------------------------------------------------------*/
+/**
+ * Name: compis
+ * Desc: CPU - Initialize the 80186 CPU
+ */
 void compis_cpu_init(void)
 {
 	/* create timers here so they stick around */
@@ -1550,10 +1484,10 @@ void compis_cpu_init(void)
 	i186.dma[1].finish_timer = timer_alloc(dma_timer_callback);
 }
 
-/*-------------------------------------------------------------------------*/
-/* Name: compis                                                            */
-/* Desc: Driver - Init                                                     */
-/*-------------------------------------------------------------------------*/
+/**
+ * Name: compis
+ * Desc: Driver - Init
+ */
 static void compis_pic_set_int_line(int which, int interrupt)
 {
 	switch(which)
@@ -1582,10 +1516,10 @@ DRIVER_INIT( compis )
 	memset (&compis, 0, sizeof (compis) );
 }
 
-/*-------------------------------------------------------------------------*/
-/* Name: compis                                                            */
-/* Desc: Machine - Init                                                    */
-/*-------------------------------------------------------------------------*/
+/**
+ * Name: compis
+ * Desc: Machine - Init
+ */
 MACHINE_RESET( compis )
 {
 	/* CPU */
@@ -1614,10 +1548,10 @@ MACHINE_RESET( compis )
 	cpunum_set_irq_callback(0, compis_irq_callback);
 }
 
-/*-------------------------------------------------------------------------*/
-/* Name: compis                                                            */
-/* Desc: Interrupt - Vertical Blanking Interrupt                           */
-/*-------------------------------------------------------------------------*/
+/**
+ * Name: compis
+ * Desc: Interrupt - Vertical Blanking Interrupt
+ */
 INTERRUPT_GEN( compis_vblank_int )
 {
 	compis_keyb_update();

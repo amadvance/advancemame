@@ -1,14 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/***************************************************************************
-
-  vidhrdw.c
-
-  Written by Kenneth Lin (kenneth_lin@ai.vancouver.bc.ca)
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Written by Kenneth Lin (kenneth_lin@ai.vancouver.bc.ca)
+ *
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -139,7 +135,7 @@ static void jackal_draw_sprites_region( mame_bitmap *bitmap, const rectangle *cl
 			flipy = !flipy;
 		}
 
-		if (attr & 0xC)    // half-size sprite
+		if (attr & 0xC)    /* half-size sprite */
 		{
 			int spritenum = sn1*4 + ((sn2 & (8+4)) >> 2) + ((sn2 & (2+1)) << 10);
 			int mod = -8;
@@ -202,13 +198,13 @@ static void jackal_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect 
 
 	if (jackal_videoctrl[0x03] & 0x08)
 	{
-		sr = &RAM[0x03800];	// Sprite 2
-		ss = &RAM[0x13800];	// Additional Sprite 2
+		sr = &RAM[0x03800];	/* Sprite 2 */
+		ss = &RAM[0x13800];	/* Additional Sprite 2 */
 	}
 	else
 	{
-		sr = &RAM[0x03000];	// Sprite 1
-		ss = &RAM[0x13000];	// Additional Sprite 1
+		sr = &RAM[0x03000];	/* Sprite 1 */
+		ss = &RAM[0x13000];	/* Additional Sprite 1 */
 	}
 
 	jackal_draw_sprites_region(bitmap, cliprect, ss, 0x0f5, 3);

@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Manuel Abadia
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -16,12 +12,6 @@ unsigned char ajax_priority;
 static int layer_colorbase[3],sprite_colorbase,zoom_colorbase;
 
 
-/***************************************************************************
-
-  Callbacks for the K052109
-
-***************************************************************************/
-
 static void tile_callback(int layer,int bank,int *code,int *color)
 {
 	*code |= ((*color & 0x0f) << 8) | (bank << 12);
@@ -29,20 +19,15 @@ static void tile_callback(int layer,int bank,int *code,int *color)
 }
 
 
-/***************************************************************************
-
-  Callbacks for the K051960
-
-***************************************************************************/
-
 static void sprite_callback(int *code,int *color,int *priority,int *shadow)
 {
-	/* priority bits:
-       4 over zoom (0 = have priority)
-       5 over B    (0 = have priority)
-       6 over A    (1 = have priority)
-       never over F
-    */
+	/*
+	 * priority bits:
+	 * 4 over zoom (0 = have priority)
+	 * 5 over B    (0 = have priority)
+	 * 6 over A    (1 = have priority)
+	 * never over F
+	 */
 	*priority = 0xff00;							/* F = 8 */
 	if ( *color & 0x10) *priority |= 0xf0f0;	/* Z = 4 */
 	if (~*color & 0x40) *priority |= 0xcccc;	/* A = 2 */
@@ -51,12 +36,6 @@ static void sprite_callback(int *code,int *color,int *priority,int *shadow)
 }
 
 
-/***************************************************************************
-
-  Callbacks for the K051316
-
-***************************************************************************/
-
 static void zoom_callback(int *code,int *color)
 {
 	*code |= ((*color & 0x07) << 8);
@@ -64,12 +43,9 @@ static void zoom_callback(int *code,int *color)
 }
 
 
-/***************************************************************************
-
-    Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( ajax )
 {
 	layer_colorbase[0] = 64;
@@ -88,12 +64,6 @@ VIDEO_START( ajax )
 }
 
 
-
-/***************************************************************************
-
-    Display Refresh
-
-***************************************************************************/
 
 VIDEO_UPDATE( ajax )
 {

@@ -1,15 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol
 
-/* CGA palettes 
+/*
+ * CGA palettes
  *
  * The first 16 are for RGB monitors
  * The next  16 are for greyscale modes
  * The next  16 are for text modes on colour composite
  * The next  16*16 are Mode 6 (colour composite) }
  * The next  64*16 are Mode 4 (colour composite) } both indexed by the CGA colour select register 0x3D9
- * 
- */ 
+ */
 
 unsigned char cga_palette[1328][3] =
 {

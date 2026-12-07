@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Uki
-/*******************************************************************************
-
-Dr. Micro (c) 1983 Sanritsu
-
-Video hardware
-        driver by Uki
-
-*******************************************************************************/
+/*
+ * Dr. Micro (c) 1983 Sanritsu
+ *
+ * Video hardware
+ *         driver by Uki
+ */
 
 #include "driver.h"
 
@@ -16,8 +14,6 @@ static int flipscreen;
 static UINT8 *drmicro_videoram;
 static tilemap *drmicro_bg1;
 static tilemap *drmicro_bg2;
-
-/****************************************************************************/
 
 void drmicro_flip_w( int flip )
 {
@@ -39,8 +35,6 @@ READ8_HANDLER( drmicro_videoram_r )
 {
 	return drmicro_videoram[offset];
 }
-
-/****************************************************************************/
 
 static void get_bg1_tile_info(int tile_index)
 {
@@ -69,8 +63,6 @@ static void get_bg2_tile_info(int tile_index)
 
 	SET_TILE_INFO( 1, code, col, flags);
 }
-
-/****************************************************************************/
 
 PALETTE_INIT( drmicro )
 {

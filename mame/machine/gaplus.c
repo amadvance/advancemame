@@ -1,25 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Manuel Abadia, Ernesto Corvi, Nicola Salmoria
-/***************************************************************************
-
-  machine.c
-
-  Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
-  I/O ports)
-
-***************************************************************************/
+/*
+ * Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
+ * I/O ports)
+ */
 
 #include "driver.h"
 #include "machine/namcoio.h"
 #include "sound/samples.h"
 
 UINT8 *gaplus_customio_3;
-
-/************************************************************************************
-*                                                                                   *
-*           Gaplus custom I/O chips (preliminary)                                   *
-*                                                                                   *
-************************************************************************************/
 
 WRITE8_HANDLER( gaplus_customio_3_w )
 {

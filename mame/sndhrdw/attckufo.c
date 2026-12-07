@@ -1,12 +1,10 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina
-/***************************************************************************
-
-  Attack ufo sound emulation
-  based on MOS 6560 emulator by
-  PeT mess@utanet.at
-
-***************************************************************************/
+/*
+ * Attack ufo sound emulation
+ * based on MOS 6560 emulator by
+ * PeT mess@utanet.at
+ */
 #include <math.h>
 #include "driver.h"
 #include "streams.h"
@@ -129,9 +127,6 @@ void attckufo_soundport_w (int offset, int data)
 	}
 }
 
-/************************************/
-/* Sound handler update             */
-/************************************/
 static void attckufo_update (void *param,stream_sample_t **inputs, stream_sample_t **_buffer,int length)
 {
 	int i, v;
@@ -203,10 +198,6 @@ static void attckufo_update (void *param,stream_sample_t **inputs, stream_sample
 	}
 }
 
-/************************************/
-/* Sound handler start          */
-/************************************/
-
 
 void *attckufo_custom_start(int clock, const struct CustomSound_interface *config)
 {
@@ -215,8 +206,10 @@ void *attckufo_custom_start(int clock, const struct CustomSound_interface *confi
 	channel = stream_create(0, 1, options.samplerate, 0, attckufo_update);
 
 
-	/* buffer for fastest played sample for 5 second
-     * so we have enough data for min 5 second */
+	/*
+	 * buffer for fastest played sample for 5 second
+	 * so we have enough data for min 5 second
+	 */
 	noisesize = NOISE_FREQUENCY_MAX * NOISE_BUFFER_SIZE_SEC;
 	noise = (INT8*) auto_malloc (noisesize * sizeof (noise[0]));
 	{

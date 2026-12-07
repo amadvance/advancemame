@@ -8,12 +8,6 @@ int grchamp_cpu_irq_enable[2];
 static int comm_latch;
 static int comm_latch2[4];
 
-/***************************************************************************
-
-    Machine Init
-
-***************************************************************************/
-
 DRIVER_INIT( grchamp ) {
 	/* clear the irq latches */
 	grchamp_cpu_irq_enable[0] = grchamp_cpu_irq_enable[1] = 0;
@@ -24,16 +18,10 @@ DRIVER_INIT( grchamp ) {
 }
 
 /*
-    A note about port signals (note the preceding asterisk):
-    *OUTxx = OUT port signals from CPU1
-    OUTxx = OUT port signals from CPU2
-*/
-
-/***************************************************************************
-
-    CPU 1
-
-***************************************************************************/
+ * A note about port signals (note the preceding asterisk):
+ * *OUTxx = OUT port signals from CPU1
+ * OUTxx = OUT port signals from CPU2
+ */
 
 READ8_HANDLER( grchamp_port_0_r ) {
 	return comm_latch;
@@ -52,7 +40,6 @@ WRITE8_HANDLER( grchamp_control0_w ){
 	/* bit 7 = RADAR ON (S26) */
 	grchamp_videoreg0 = data;
 	grchamp_cpu_irq_enable[0] = data & 1;	/* bit 0 */
-//  osd_led_w( 0, ( ~data >> 4 ) & 1 );     /* bit 4 */
 }
 
 WRITE8_HANDLER( grchamp_coinled_w ){
@@ -61,8 +48,6 @@ WRITE8_HANDLER( grchamp_coinled_w ){
 	/* bit 4 = Coin Lockout */
 	/* bit 5 = Game Over lamp */
 	/* bit 6/7 = unused */
-//  coin_lockout_global_w( 0, ( data >> 4 ) & 1 );  /* bit 4 */
-//  osd_led_w( 1, ( ~data >> 5 ) & 1 );             /* bit 5 */
 }
 
 WRITE8_HANDLER( grchamp_sound_w ){
@@ -75,12 +60,6 @@ WRITE8_HANDLER( grchamp_comm_w ){
 	/* *OUT16 - Page 40 */
 	comm_latch2[ offset & 3] = data;
 }
-
-/***************************************************************************
-
-    CPU 2
-
-***************************************************************************/
 
 READ8_HANDLER( grchamp_port_1_r ) {
 	return comm_latch2[offset];
@@ -95,13 +74,14 @@ WRITE8_HANDLER( grchamp_port_1_w ) {
 		/* OUT2 - Page 43: writes to 'Left Synk Bus' */		/* bg0 xscroll? */
 
 	case 0x03: /* OUT3 - Page 45 */
-		/*  bit0-bit3 = Analog Tachometer output
-            bit4 = Palette selector. (Goes to A4 on the color prom). I believe this
-                select between colors 0-15 and colors 16-31.
-            bit5 = Center Layer 256H line enable. This bit enables/disables the
-                256H line (The extra higher bit for scroll) on the center (road) layer.
-            bit 6 and 7 = unused.
-        */
+		/*
+		 * bit0-bit3 = Analog Tachometer output
+		 * bit4 = Palette selector. (Goes to A4 on the color prom). I believe this
+		 *     select between colors 0-15 and colors 16-31.
+		 * bit5 = Center Layer 256H line enable. This bit enables/disables the
+		 *     256H line (The extra higher bit for scroll) on the center (road) layer.
+		 * bit 6 and 7 = unused.
+		 */
 		break;
 
 	case 0x04: /* OUT4 - Page 46 */
@@ -136,36 +116,31 @@ WRITE8_HANDLER( grchamp_port_1_w ) {
 		break;
 	}
 }
-/***************************************************************************
 
-    CPU 3
-
-***************************************************************************/
-
-WRITE8_HANDLER( grchamp_portA_0_w ) // IC 3B
+WRITE8_HANDLER( grchamp_portA_0_w ) /* IC 3B */
 {
 	discrete_sound_w(GRCHAMP_A_DATA, data);
 }
-WRITE8_HANDLER( grchamp_portB_0_w ) // IC 3B
+WRITE8_HANDLER( grchamp_portB_0_w ) /* IC 3B */
 {
 	discrete_sound_w(GRCHAMP_B_DATA, 255-data);
 }
 
-WRITE8_HANDLER( grchamp_portA_1_w ) // IC 2B
+WRITE8_HANDLER( grchamp_portA_1_w ) /* IC 2B */
 {
 
 }
 
-WRITE8_HANDLER( grchamp_portB_1_w ) // IC 2B
+WRITE8_HANDLER( grchamp_portB_1_w ) /* IC 2B */
 {
 
 }
 
-WRITE8_HANDLER( grchamp_portA_2_w ) // IC 1B
+WRITE8_HANDLER( grchamp_portA_2_w ) /* IC 1B */
 {
 
 }
-WRITE8_HANDLER( grchamp_portB_2_w ) // IC 1B
+WRITE8_HANDLER( grchamp_portB_2_w ) /* IC 1B */
 {
 
 }

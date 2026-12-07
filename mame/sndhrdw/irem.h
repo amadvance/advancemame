@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Couriersud
-/***************************************************************************
-
-    Irem audio interface
-
-****************************************************************************/
+/*
+ * Irem audio interface
+ */
 #include "sound/samples.h"
 
 MACHINE_DRIVER_EXTERN( irem_audio );

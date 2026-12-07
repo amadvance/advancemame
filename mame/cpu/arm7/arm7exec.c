@@ -1,37 +1,36 @@
 // license:BSD-3-Clause
 // copyright-holders:Steve Ellenoff
-/*****************************************************************************
+/*
+ *  arm7exec.c
+ *  Portable ARM7TDMI Core Emulator
  *
- *   arm7exec.c
- *   Portable ARM7TDMI Core Emulator
+ *  Copyright (c) 2004 Steve Ellenoff, all rights reserved.
  *
- *   Copyright (c) 2004 Steve Ellenoff, all rights reserved.
- *
- *  This work is based on:
- *  #1) 'Atmel Corporation ARM7TDMI (Thumb) Datasheet - January 1999'
- *  #2) Arm 2/3/6 emulator By Bryan McPhail (bmcphail@tendril.co.uk) and Phil Stroffolino (MAME CORE 0.76)
- *
- *****************************************************************************/
+ * This work is based on:
+ * #1) 'Atmel Corporation ARM7TDMI (Thumb) Datasheet - January 1999'
+ * #2) Arm 2/3/6 emulator By Bryan McPhail (bmcphail@tendril.co.uk) and Phil Stroffolino (MAME CORE 0.76)
+ */
 
-/******************************************************************************
- *  Notes:
- *         This file contains the code to run during the CPU EXECUTE METHOD.
- *         It has been split into it's own file (from the arm7core.c) so it can be
- *         directly compiled into any cpu core that wishes to use it.
+/*
+ * Notes:
+ *        This file contains the code to run during the CPU EXECUTE METHOD.
+ *        It has been split into it's own file (from the arm7core.c) so it can be
+ *        directly compiled into any cpu core that wishes to use it.
  *
- *         It should be included as follows in your cpu core:
+ *        It should be included as follows in your cpu core:
  *
- *         int arm7_execute( int cycles )
- *         {
- *         #include "arm7exec.c"
- *         }
- *
-*****************************************************************************/
+ *        int arm7_execute( int cycles )
+ *        {
+ *        #include "arm7exec.c"
+ *        }
+ */
 
 /* Modified: complete Thumb arithmetic, shifts and memory transfers. */
 
-/* This implementation uses an improved switch() for hopefully faster opcode fetches compared to my last version
-.. though there's still room for improvement. */
+/*
+ * This implementation uses an improved switch() for hopefully faster opcode fetches compared to my last version
+ * .. though there's still room for improvement.
+ */
 {
     UINT32 pc;
     UINT32 insn;
@@ -158,7 +157,6 @@
 				else
 				{
 					/* ASR.. */
-					//if( insn & THUMB_SHIFT_R ) /* Shift right */
 					{
 						rs = ( insn & THUMB_ADDSUB_RS ) >> THUMB_ADDSUB_RS_SHIFT;
 						rd = ( insn & THUMB_ADDSUB_RD ) >> THUMB_ADDSUB_RD_SHIFT;
@@ -394,7 +392,7 @@
 								rd = (insn & THUMB_ADDSUB_RD) >> THUMB_ADDSUB_RD_SHIFT;
 								op2 =(GET_CPSR & C_MASK) ? 0 : 1;
 								rn=GET_REGISTER(rd) - GET_REGISTER(rs) - op2;
-								HandleThumbALUSubFlags(rn, GET_REGISTER(rd), (GET_REGISTER(rs))); //?
+								HandleThumbALUSubFlags(rn, GET_REGISTER(rd), (GET_REGISTER(rs))); /* ? */
 								SET_REGISTER( rd, rn);
 								break;
 							case 0x7: /* ROR Rd, Rs */
@@ -494,7 +492,7 @@
 										break;
 									case 0x2:
 										SET_REGISTER( rd+8, GET_REGISTER(rd+8) + GET_REGISTER(rs) );
-										if (rd == 7) // urgh.. kov2 and martmast need this.. maybe anything else relying on R15 is wrong too
+										if (rd == 7) /* urgh.. kov2 and martmast need this.. maybe anything else relying on R15 is wrong too */
 										{
 											R15 += 2;
 											change_pc(R15);
@@ -766,7 +764,7 @@
 					rn = ( insn & THUMB_ADDSUB_RS ) >> THUMB_ADDSUB_RS_SHIFT;
 					rd = insn & THUMB_ADDSUB_RD;
 					offs = ( ( insn & THUMB_LSOP_OFFS ) >> THUMB_LSOP_OFFS_SHIFT ) << 2;
-					SET_REGISTER( rd, READ32(GET_REGISTER(rn) + offs) ); // fix
+					SET_REGISTER( rd, READ32(GET_REGISTER(rn) + offs) ); /* fix */
 					R15 += 2;
 				}
 				else /* Store */
@@ -1125,7 +1123,7 @@
 					addr += ( insn & THUMB_BLOP_OFFS ) << 1;
 					SET_REGISTER( 14, ( R15 + 2 ) | 1 );
 					R15 = addr;
-					//                      R15 += 2;
+					/* R15 += 2; */
 				}
 				else
 				{
@@ -1200,9 +1198,7 @@
         case COND_NV:
             goto L_Next;
         }
-        /*******************************************************************/
         /* If we got here - condition satisfied, so decode the instruction */
-        /*******************************************************************/
         switch( (insn & 0xF000000)>>24 )
         {
             case 0:
@@ -1210,10 +1206,10 @@
             case 2:
             case 3:
                 /* Branch and Exchange (BX) */
-                if( (insn&0x0ffffff0)==0x012fff10 )     //bits 27-4 == 000100101111111111110001
+                if( (insn&0x0ffffff0)==0x012fff10 )     /* bits 27-4 == 000100101111111111110001 */
                 {
                     R15 = GET_REGISTER(insn & 0x0f);
-                    //If new PC address has A0 set, switch to Thumb mode
+                    /* If new PC address has A0 set, switch to Thumb mode */
                     if(R15 & 1) {
                         SET_CPSR(GET_CPSR|T_MASK);
                         LOG(("%08x: Setting Thumb Mode due to R15 change to %08x\n",pc,R15));
@@ -1222,16 +1218,16 @@
                 }
                 else
                 /* Multiply OR Swap OR Half Word Data Transfer */
-                if( (insn & 0x0e000000)==0 && (insn & 0x80) && (insn & 0x10) )  //bits 27-25 == 000, bit 7=1, bit 4=1
+                if( (insn & 0x0e000000)==0 && (insn & 0x80) && (insn & 0x10) )  /* bits 27-25 == 000, bit 7=1, bit 4=1 */
                 {
                     /* Half Word Data Transfer */
-                    if(insn & 0x60)         //bits = 6-5 != 00
+                    if(insn & 0x60)         /* bits = 6-5 != 00 */
                     {
                         HandleHalfWordDT(insn);
                     }
                     else
                     /* Swap */
-                    if(insn & 0x01000000)   //bit 24 = 1
+                    if(insn & 0x01000000)   /* bit 24 = 1 */
                     {
                         HandleSwap(insn);
                     }
@@ -1239,7 +1235,7 @@
                     else
                     {
                         /* multiply long */
-                        if( insn&0x800000 ) //Bit 23 = 1 for Multiply Long
+                        if( insn&0x800000 ) /* Bit 23 = 1 for Multiply Long */
                         {
                             /* Signed? */
                             if( insn&0x00400000 )
@@ -1257,13 +1253,13 @@
                 }
                 else
                 /* Data Processing OR PSR Transfer */
-                if( (insn & 0x0c000000) ==0 )   //bits 27-26 == 00 - This check can only exist properly after Multiplication check above
+                if( (insn & 0x0c000000) ==0 )   /* bits 27-26 == 00 - This check can only exist properly after Multiplication check above */
                 {
                     /* PSR Transfer (MRS & MSR) */
-                    if( ((insn&0x0100000)==0) && ((insn&0x01800000)==0x01000000) ) //( S bit must be clear, and bit 24,23 = 10 )
+                    if( ((insn&0x0100000)==0) && ((insn&0x01800000)==0x01000000) ) /* ( S bit must be clear, and bit 24,23 = 10 ) */
                     {
                         HandlePSRTransfer(insn);
-                        ARM7_ICOUNT += 2;       //PSR only takes 1 - S Cycle, so we add + 2, since at end, we -3..
+                        ARM7_ICOUNT += 2;       /* PSR only takes 1 - S Cycle, so we add + 2, since at end, we -3.. */
                         R15 += 4;
                     }
                     /* Data Processing */
@@ -1310,17 +1306,17 @@
             case 0x0f:
                 ARM7.pendingSwi = 1;
                 ARM7_CHECKIRQ;
-                //couldn't find any cycle counts for SWI
+                /* couldn't find any cycle counts for SWI */
                 break;
             /* Undefined */
             default:
                 ARM7.pendingSwi = 1;
                 ARM7_CHECKIRQ;
-                ARM7_ICOUNT -= 1;               //undefined takes 4 cycles (page 77)
+                ARM7_ICOUNT -= 1;               /* undefined takes 4 cycles (page 77) */
                 LOG(("%08x:  Undefined instruction\n",pc-4));
                 L_Next:
                     R15 += 4;
-                    ARM7_ICOUNT +=2;    //Any unexecuted instruction only takes 1 cycle (page 193)
+                    ARM7_ICOUNT +=2;    /* Any unexecuted instruction only takes 1 cycle (page 193) */
         }
         }
 

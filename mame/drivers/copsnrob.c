@@ -1,58 +1,53 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-    Atari Cops'n Robbers hardware
-
-    driver by Zsolt Vasvari
-
-    Games supported:
-        * Sprint 1
-        * Sprint 2
-
-    Known issues:
-        * none at this time
-
-****************************************************************************
-
-    Cops'n Robbers memory map (preliminary)
-
-
-    0000-00ff RAM
-    0c00-0fff Video RAM
-    1200-1fff ROM
-
-    I/O Read:
-
-    1000 Vertical Sync
-    1002 Bit 0-6 Player 1 Gun Position
-         Bit 7   Player 1 Gas Pedal
-    1006 Same as above for Player 2
-    100A Same as above for Player 3
-    100E Same as above for Player 4
-    1012 DIP Switches
-         0-1 Coinage
-         2-3 Time Limit
-         4-7 Fire button for Player 1-4
-    1016 Bit 6 - Start 1
-         Bit 7 - Coin 1
-    101A Bit 6 - Start 2
-         Bit 7 - Coin 2
-
-    I/O Write:
-
-    0500-0503 Direction of the cars
-    0504-0507 (sounds/enable) - 0506: LED 1
-    0600      Beer Truck Y
-    0700-07ff Beer Truck Sync Area
-    0800-08ff Bullets RAM
-    0900-0903 Car Sprite #
-    0a00-0a03 Car Y Pos
-    0b00-0bff Car Sync Area
-    1000      Sound effect and start led triggers must be here - 1000: LED 2
-    1001-1003 ???
-
-***************************************************************************/
+/*
+ * Atari Cops'n Robbers hardware
+ *
+ * driver by Zsolt Vasvari
+ *
+ * Games supported:
+ *     * Sprint 1
+ *     * Sprint 2
+ *
+ * Known issues:
+ *     * none at this time
+ *
+ * Cops'n Robbers memory map (preliminary)
+ *
+ * 0000-00ff RAM
+ * 0c00-0fff Video RAM
+ * 1200-1fff ROM
+ *
+ * I/O Read:
+ *
+ * 1000 Vertical Sync
+ * 1002 Bit 0-6 Player 1 Gun Position
+ *      Bit 7   Player 1 Gas Pedal
+ * 1006 Same as above for Player 2
+ * 100A Same as above for Player 3
+ * 100E Same as above for Player 4
+ * 1012 DIP Switches
+ *      0-1 Coinage
+ *      2-3 Time Limit
+ *      4-7 Fire button for Player 1-4
+ * 1016 Bit 6 - Start 1
+ *      Bit 7 - Coin 1
+ * 101A Bit 6 - Start 2
+ *      Bit 7 - Coin 2
+ *
+ * I/O Write:
+ *
+ * 0500-0503 Direction of the cars
+ * 0504-0507 (sounds/enable) - 0506: LED 1
+ * 0600      Beer Truck Y
+ * 0700-07ff Beer Truck Sync Area
+ * 0800-08ff Bullets RAM
+ * 0900-0903 Car Sprite #
+ * 0a00-0a03 Car Y Pos
+ * 0b00-0bff Car Sync Area
+ * 1000      Sound effect and start led triggers must be here - 1000: LED 2
+ * 1001-1003 ???
+ */
 
 #include "driver.h"
 #include "artwork.h"
@@ -60,12 +55,6 @@
 #include "sound/discrete.h"
 
 
-
-/*************************************
- *
- *  Palette generation
- *
- *************************************/
 
 static PALETTE_INIT( copsnrob )
 {
@@ -75,12 +64,6 @@ static PALETTE_INIT( copsnrob )
 
 
 
-/*************************************
- *
- *  Video overlay
- *
- *************************************/
-
 OVERLAY_START( copsnrob_overlay )
 	OVERLAY_RECT(   0,   0,  72, 208, MAKE_ARGB(0x04,0x40,0x40,0xc0) )
 	OVERLAY_RECT(  72,   0, 188, 208, MAKE_ARGB(0x04,0xf0,0xf0,0x30) )
@@ -88,12 +71,6 @@ OVERLAY_START( copsnrob_overlay )
 OVERLAY_END
 
 
-
-/*************************************
- *
- *  LEDs
- *
- *************************************/
 
 extern struct discrete_sound_block copsnrob[];
 
@@ -119,12 +96,6 @@ static WRITE8_HANDLER( copsnrob_sound_w )
 
 
 
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(13) )
 	AM_RANGE(0x0000, 0x01ff) AM_RAM
@@ -136,8 +107,10 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0a00, 0x0a03) AM_WRITE(MWA8_RAM) AM_BASE(&copsnrob_cary)
 	AM_RANGE(0x0b00, 0x0bff) AM_RAM
 	AM_RANGE(0x0c00, 0x0fff) AM_RAM AM_BASE(&videoram) AM_SIZE(&videoram_size)
-//  AM_RANGE(0x1000, 0x1003) AM_WRITENOP
-//  AM_RANGE(0x1000, 0x1000) AM_READ(input_port_0_r)
+/*
+ * AM_RANGE(0x1000, 0x1003) AM_WRITENOP
+ * AM_RANGE(0x1000, 0x1000) AM_READ(input_port_0_r)
+ */
 	AM_RANGE(0x1000, 0x1000) AM_READ(copsnrob_misc_r)
 	AM_RANGE(0x1000, 0x1000) AM_WRITE(copsnrob_misc_w)
 	AM_RANGE(0x1002, 0x100e) AM_READ(copsnrob_gun_position_r)
@@ -148,12 +121,6 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( copsnrob )
 	PORT_START      /* IN0 */
@@ -206,12 +173,6 @@ INPUT_PORTS_START( copsnrob )
 INPUT_PORTS_END
 
 
-
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
 
 static const gfx_layout charlayout =
 {
@@ -269,12 +230,6 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
-
 static MACHINE_DRIVER_START( copsnrob )
 
 	/* basic machine hardware */
@@ -302,12 +257,6 @@ static MACHINE_DRIVER_START( copsnrob )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( copsnrob )
 	ROM_REGION( 0x2000, REGION_CPU1, 0 )     /* 64k for code */
@@ -341,23 +290,11 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Driver init
- *
- *************************************/
-
 static DRIVER_INIT( copsnrob )
 {
 	artwork_set_overlay(copsnrob_overlay);
 }
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1976, copsnrob, 0, copsnrob, copsnrob, copsnrob, ROT0, "Atari", "Cops'n Robbers", GAME_IMPERFECT_SOUND )

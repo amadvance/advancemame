@@ -1,45 +1,43 @@
 // license:BSD-3-Clause
 // copyright-holders:Mirko Buffoni
-/***************************************************************************
-
-Vulgus memory map (preliminary)
-
-driver by Mirko Buffoni
-
-MAIN CPU
-0000-9fff ROM
-cc00-cc7f Sprites
-d000-d3ff Video RAM
-d400-d7ff Color RAM
-d800-dbff background video RAM
-dc00-dfff background color RAM
-e000-efff RAM
-
-read:
-c000      IN0
-c001      IN1
-c002      IN2
-c003      DSW1
-c004      DSW2
-
-write:
-c802      background y scroll low 8 bits
-c803      background x scroll low 8 bits
-c805      background palette bank selector
-c902      background y scroll high bit
-c903      background x scroll high bit
-
-SOUND CPU
-0000-3fff ROM
-4000-47ff RAM
-
-write:
-8000      YM2203 #1 control
-8001      YM2203 #1 write
-c000      YM2203 #2 control
-c001      YM2203 #2 write
-
-***************************************************************************/
+/*
+ * Vulgus memory map (preliminary)
+ *
+ * driver by Mirko Buffoni
+ *
+ * MAIN CPU
+ * 0000-9fff ROM
+ * cc00-cc7f Sprites
+ * d000-d3ff Video RAM
+ * d400-d7ff Color RAM
+ * d800-dbff background video RAM
+ * dc00-dfff background color RAM
+ * e000-efff RAM
+ *
+ * read:
+ * c000      IN0
+ * c001      IN1
+ * c002      IN2
+ * c003      DSW1
+ * c004      DSW2
+ *
+ * write:
+ * c802      background y scroll low 8 bits
+ * c803      background x scroll low 8 bits
+ * c805      background palette bank selector
+ * c902      background y scroll high bit
+ * c903      background x scroll high bit
+ *
+ * SOUND CPU
+ * 0000-3fff ROM
+ * 4000-47ff RAM
+ *
+ * write:
+ * 8000      YM2203 #1 control
+ * 8001      YM2203 #1 write
+ * c000      YM2203 #2 control
+ * c001      YM2203 #2 write
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -155,7 +153,7 @@ INPUT_PORTS_START( vulgus )
 	PORT_DIPSETTING(    0x1c, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x0c, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(    0x14, DEF_STR( 1C_3C ) )
-/*  PORT_DIPSETTING(    0x00, "Invalid" ) disables both coins */
+/* PORT_DIPSETTING(    0x00, "Invalid" ) disables both coins */
 	PORT_DIPNAME( 0xe0, 0xe0, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( 5C_1C ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( 4C_1C ) )
@@ -167,8 +165,10 @@ INPUT_PORTS_START( vulgus )
 	PORT_DIPSETTING(    0x00, DEF_STR( Free_Play ) )
 
 	PORT_START      /* DSW1 */
-/* not sure about difficulty
-   Code perform a read and (& 0x03). NDMix*/
+/*
+ * not sure about difficulty
+ * Code perform a read and (& 0x03). NDMix
+ */
 	PORT_DIPNAME( 0x03, 0x03, "Difficulty?" )
 	PORT_DIPSETTING(    0x02, "Easy?" )
 	PORT_DIPSETTING(    0x03, "Normal?" )
@@ -282,12 +282,6 @@ static MACHINE_DRIVER_START( vulgus )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( vulgus )
 	ROM_REGION( 0x1c000, REGION_CPU1, 0 )	/* 64k for code */

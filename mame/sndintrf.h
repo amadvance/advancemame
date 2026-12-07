@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Nicola Salmoria
-/***************************************************************************
-
-    sndintrf.h
-
-    Core sound interface functions and definitions.
-
-***************************************************************************/
+/*
+ * Core sound interface functions and definitions.
+ */
 
 #ifndef __SNDINTRF_H__
 #define __SNDINTRF_H__
@@ -15,12 +11,6 @@
 #include "mame.h"
 #include "state.h"
 #include "timer.h"
-
-/***************************************************************************
-
-    Constants
-
-***************************************************************************/
 
 /* Enum listing all the sound chips */
 enum
@@ -125,12 +115,12 @@ enum
 /* Sound information constants */
 enum
 {
-	/* --- the following bits of info are returned as 64-bit signed integers --- */
+	/* the following bits of info are returned as 64-bit signed integers */
 	SNDINFO_INT_FIRST = 0x00000,
 
 	SNDINFO_INT_CORE_SPECIFIC = 0x08000,				/* R/W: core-specific values start here */
 
-	/* --- the following bits of info are returned as pointers to data or functions --- */
+	/* the following bits of info are returned as pointers to data or functions */
 	SNDINFO_PTR_FIRST = 0x10000,
 
 	SNDINFO_PTR_SET_INFO = SNDINFO_PTR_FIRST,			/* R/O: void (*set_info)(void *token, UINT32 state, sndinfo *info) */
@@ -140,7 +130,7 @@ enum
 
 	SNDINFO_PTR_CORE_SPECIFIC = 0x18000,				/* R/W: core-specific values start here */
 
-	/* --- the following bits of info are returned as NULL-terminated strings --- */
+	/* the following bits of info are returned as NULL-terminated strings */
 	SNDINFO_STR_FIRST = 0x20000,
 
 	SNDINFO_STR_NAME = SNDINFO_STR_FIRST,				/* R/O: name of the sound chip */
@@ -153,12 +143,6 @@ enum
 };
 
 
-
-/***************************************************************************
-
-    Type definitions
-
-***************************************************************************/
 
 typedef union _sndinfo sndinfo;
 union _sndinfo
@@ -175,12 +159,6 @@ union _sndinfo
 };
 
 
-
-/***************************************************************************
-
-    Sound chip interfaces by index
-
-***************************************************************************/
 
 /* get info accessors */
 INT64 sndnum_get_info_int(int sndnum, UINT32 state);
@@ -206,12 +184,6 @@ void *sndnum_token(int sndnum);
 
 
 
-/***************************************************************************
-
-    Sound chip interfaces by (type,index) pair
-
-***************************************************************************/
-
 /* get info accessors */
 INT64 sndti_get_info_int(int sndtype, int sndindex, UINT32 state);
 void *sndti_get_info_ptr(int sndtype, int sndindex, UINT32 state);
@@ -236,12 +208,6 @@ void *sndti_token(int sndtype, int sndindex);
 
 
 
-/***************************************************************************
-
-    Sound chip interfaces by type
-
-***************************************************************************/
-
 /* get info accessors */
 INT64 sndtype_get_info_int(int sndtype, UINT32 state);
 void *sndtype_get_info_ptr(int sndtype, UINT32 state);
@@ -255,12 +221,6 @@ const char *sndtype_get_info_string(int sndtype, UINT32 state);
 #define sndtype_core_credits(sndtype)			sndtype_get_info_string(sndtype, SNDINFO_STR_CORE_CREDITS)
 
 
-
-/***************************************************************************
-
-    Sound chip interfaces by (type,index) pair
-
-***************************************************************************/
 
 /* Initialization/Tear down */
 void sndintrf_init(void);

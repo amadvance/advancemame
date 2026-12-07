@@ -1,15 +1,14 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina
 /*
-    'Swinging Singles' by Yachiyo
-
-    xxx game
-    very preliminary driver by Tomasz Slanina
-
-    Bad dump ?
-    upper half of 7.bin = upper half of 8.bin
-
-*/
+ * 'Swinging Singles' by Yachiyo
+ *
+ * xxx game
+ * very preliminary driver by Tomasz Slanina
+ *
+ * Bad dump ?
+ * upper half of 7.bin = upper half of 8.bin
+ */
 
 #include "driver.h"
 
@@ -31,20 +30,20 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( ssingles_io_map, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x00, 0x00) AM_WRITENOP //e 3f - audio 1 (volume?)
+	AM_RANGE(0x00, 0x00) AM_WRITENOP /* e 3f - audio 1 (volume?) */
 	AM_RANGE(0x04, 0x04) AM_WRITENOP
 
-	AM_RANGE(0x06, 0x06) AM_WRITENOP //e 3f - audio 2 (volume?)
+	AM_RANGE(0x06, 0x06) AM_WRITENOP /* e 3f - audio 2 (volume?) */
 	AM_RANGE(0x0a, 0x0a) AM_WRITENOP
 
-	AM_RANGE(0x16, 0x16) AM_READNOP // $6049 - dips ?
-	AM_RANGE(0x18, 0x18) AM_READNOP // $604e - dips ?
-	AM_RANGE(0x1c, 0x1c) AM_READNOP // $635c - coin(s) ? (inc+daa after read)
+	AM_RANGE(0x16, 0x16) AM_READNOP /* $6049 - dips ? */
+	AM_RANGE(0x18, 0x18) AM_READNOP /* $604e - dips ? */
+	AM_RANGE(0x1c, 0x1c) AM_READNOP /* $635c - coin(s) ? (inc+daa after read) */
 
 	AM_RANGE(0x1a, 0x1a) AM_WRITENOP
 
-	AM_RANGE(0xfe, 0xfe) AM_WRITENOP // index ? (0-f)
-	AM_RANGE(0xff, 0xff) AM_WRITENOP // data ?
+	AM_RANGE(0xfe, 0xfe) AM_WRITENOP /* index ? (0-f) */
+	AM_RANGE(0xff, 0xff) AM_WRITENOP /* data ? */
 ADDRESS_MAP_END
 
 

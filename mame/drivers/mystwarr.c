@@ -2,7 +2,7 @@
 // copyright-holders:R. Belmont, Phil Stroffolino, Acho A. Tang, Nicola Salmoria
 #define MW_DEBUG     0
 
-/**************************************************************************
+/*
  * Mystic Warrior (c) 1993 Konami
  * Metamorphic Force (c) 1993 Konami
  * Violent Storm (c) 1993 Konami
@@ -67,8 +67,10 @@ static struct EEPROM_interface eeprom_interface =
 	"0100110000000" /* unlock command */
 };
 
-/* Gaiapolis and Polygonet Commanders use the ER5911,
-   but the command formats are slightly different.  Why? */
+/*
+ * Gaiapolis and Polygonet Commanders use the ER5911,
+ * but the command formats are slightly different.  Why?
+ */
 static struct EEPROM_interface eeprom_interface_gaia =
 {
 	7,			/* address bits */
@@ -189,9 +191,6 @@ static WRITE16_HANDLER( mmeeprom_w )
 }
 
 
-/**********************************************************************************/
-/* IRQ controllers */
-
 static INTERRUPT_GEN(mystwarr_interrupt)
 {
 	if (!(mw_irq_control & 0x01)) return;
@@ -251,8 +250,6 @@ static INTERRUPT_GEN(ddd_interrupt)
 	cpunum_set_input_line(0, MC68000_IRQ_5, HOLD_LINE);
 }
 
-
-/**********************************************************************************/
 
 static WRITE16_HANDLER( sound_cmd1_w )
 {
@@ -358,7 +355,9 @@ static READ16_HANDLER( dddcoins_r )
 }
 
 /* the interface with the 053247 is weird. The chip can address only 0x1000 bytes */
-/* of RAM, but they put 0x10000 there. The CPU can access them all. */
+/**
+ * Of RAM, but they put 0x10000 there. The CPU can access them all.
+ */
 static READ16_HANDLER( K053247_scattered_word_r )
 {
 	if (offset & 0x0078)
@@ -387,7 +386,7 @@ static WRITE16_HANDLER( K053247_scattered_word_w )
 /* 68000 memory handlers */
 /* Mystic Warriors */
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA16_ROM)	// main program
+	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA16_ROM)	/* main program */
 	AM_RANGE(0x200000, 0x20ffff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x400000, 0x40ffff) AM_READ(K053247_scattered_word_r)
 	AM_RANGE(0x482000, 0x48200f) AM_READ(K055673_rom_word_r)
@@ -398,7 +397,7 @@ static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x498014, 0x498015) AM_READ(sound_status_r)
 	AM_RANGE(0x498000, 0x49801f) AM_READ(MRA16_RAM)
 	AM_RANGE(0x600000, 0x601fff) AM_READ(K056832_ram_word_r)
-	AM_RANGE(0x602000, 0x603fff) AM_READ(K056832_ram_word_r)	// tilemap RAM mirror read(essential)
+	AM_RANGE(0x602000, 0x603fff) AM_READ(K056832_ram_word_r)	/* tilemap RAM mirror read(essential) */
 	AM_RANGE(0x680000, 0x683fff) AM_READ(K056832_mw_rom_word_r)
 	AM_RANGE(0x700000, 0x701fff) AM_READ(MRA16_RAM)
 #if MW_DEBUG
@@ -420,21 +419,21 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x48a000, 0x48a01f) AM_WRITE(K054338_word_w)
 	AM_RANGE(0x48c000, 0x48c03f) AM_WRITE(K056832_word_w)
 	AM_RANGE(0x490000, 0x490001) AM_WRITE(mweeprom_w)
-	AM_RANGE(0x492000, 0x492001) AM_WRITE(MWA16_NOP)	// watchdog
+	AM_RANGE(0x492000, 0x492001) AM_WRITE(MWA16_NOP)	/* watchdog */
 	AM_RANGE(0x49800c, 0x49800d) AM_WRITE(sound_cmd1_w)
 	AM_RANGE(0x49800e, 0x49800f) AM_WRITE(sound_cmd2_w)
 	AM_RANGE(0x498000, 0x49801f) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x49a000, 0x49a001) AM_WRITE(sound_irq_w)
 	AM_RANGE(0x49c000, 0x49c01f) AM_WRITE(K053252_word_w)
-	AM_RANGE(0x49e000, 0x49e007) AM_WRITE(irq_ack_w)	// VSCCS (custom)
+	AM_RANGE(0x49e000, 0x49e007) AM_WRITE(irq_ack_w)	/* VSCCS (custom) */
 	AM_RANGE(0x600000, 0x601fff) AM_WRITE(K056832_ram_word_w)
-	AM_RANGE(0x602000, 0x603fff) AM_WRITE(K056832_ram_word_w)	// tilemap RAM mirror write(essential)
+	AM_RANGE(0x602000, 0x603fff) AM_WRITE(K056832_ram_word_w)	/* tilemap RAM mirror write(essential) */
 	AM_RANGE(0x700000, 0x701fff) AM_WRITE(paletteram16_xrgb_word_be_w) AM_BASE(&paletteram16)
 ADDRESS_MAP_END
 
 /* Metamorphic Force */
 static ADDRESS_MAP_START( mmreadmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA16_ROM)	// main program
+	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA16_ROM)	/* main program */
 	AM_RANGE(0x200000, 0x20ffff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x210000, 0x210fff) AM_READ(K053247_word_r)
 	AM_RANGE(0x211000, 0x21ffff) AM_READ(MRA16_RAM)
@@ -447,9 +446,9 @@ static ADDRESS_MAP_START( mmreadmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x274002, 0x274003) AM_READ(mmplayer2_r)
 	AM_RANGE(0x278000, 0x278001) AM_READ(mmcoins_r)
 	AM_RANGE(0x278002, 0x278003) AM_READ(vseeprom_r)
-	AM_RANGE(0x27c000, 0x27c001) AM_READ(MRA16_NOP)	// watchdog lives here
+	AM_RANGE(0x27c000, 0x27c001) AM_READ(MRA16_NOP)	/* watchdog lives here */
 	AM_RANGE(0x300000, 0x301fff) AM_READ(K056832_ram_word_r)
-	AM_RANGE(0x302000, 0x303fff) AM_READ(K056832_ram_word_r)	// tilemap RAM mirror read(essential)
+	AM_RANGE(0x302000, 0x303fff) AM_READ(K056832_ram_word_r)	/* tilemap RAM mirror read(essential) */
 	AM_RANGE(0x310000, 0x311fff) AM_READ(K056832_mw_rom_word_r)
 	AM_RANGE(0x320000, 0x321fff) AM_READ(K053250_0_rom_r)
 	AM_RANGE(0x330000, 0x331fff) AM_READ(MRA16_RAM)
@@ -470,7 +469,7 @@ static ADDRESS_MAP_START( mmwritemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x211000, 0x21ffff) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x240000, 0x240007) AM_WRITE(K053246_word_w)
 	AM_RANGE(0x244010, 0x24401f) AM_WRITE(K053247_reg_word_w)
- 	AM_RANGE(0x24c000, 0x24ffff) AM_WRITE(K053250_0_ram_w)	// "LVC RAM" (53250_ram)
+ 	AM_RANGE(0x24c000, 0x24ffff) AM_WRITE(K053250_0_ram_w)	/* "LVC RAM" (53250_ram) */
 	AM_RANGE(0x250000, 0x25000f) AM_WRITE(K053250_0_w)
 	AM_RANGE(0x254000, 0x25401f) AM_WRITE(K054338_word_w)
 	AM_RANGE(0x258000, 0x2580ff) AM_WRITE(K055555_word_w)
@@ -483,19 +482,19 @@ static ADDRESS_MAP_START( mmwritemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x270000, 0x27003f) AM_WRITE(K056832_word_w)
 	AM_RANGE(0x27C000, 0x27C001) AM_WRITE(mmeeprom_w)
 	AM_RANGE(0x300000, 0x301fff) AM_WRITE(K056832_ram_word_w)
-	AM_RANGE(0x302000, 0x303fff) AM_WRITE(K056832_ram_word_w)	// tilemap RAM mirror write(essential)
+	AM_RANGE(0x302000, 0x303fff) AM_WRITE(K056832_ram_word_w)	/* tilemap RAM mirror write(essential) */
 	AM_RANGE(0x330000, 0x331fff) AM_WRITE(paletteram16_xrgb_word_be_w) AM_BASE(&paletteram16)
 ADDRESS_MAP_END
 
 /* Violent Storm */
 static ADDRESS_MAP_START( vsreadmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA16_ROM)		// main program
+	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA16_ROM)		/* main program */
 	AM_RANGE(0x200000, 0x20ffff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x210000, 0x210fff) AM_READ(K053247_word_r)
 	AM_RANGE(0x211000, 0x21ffff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x244000, 0x24400f) AM_READ(K055673_rom_word_r)
- 	AM_RANGE(0x24c000, 0x24ffff) AM_READ(MRA16_RAM)		// K053250_0_ram_r
-	AM_RANGE(0x250000, 0x25000f) AM_READ(MRA16_RAM)		// K053250_0_r
+ 	AM_RANGE(0x24c000, 0x24ffff) AM_READ(MRA16_RAM)		/* K053250_0_ram_r */
+	AM_RANGE(0x250000, 0x25000f) AM_READ(MRA16_RAM)		/* K053250_0_r */
 	AM_RANGE(0x25c000, 0x25c03f) AM_READ(K055550_word_r)
 	AM_RANGE(0x268014, 0x268015) AM_READ(sound_status_r)
 	AM_RANGE(0x268000, 0x26801f) AM_READ(MRA16_RAM)
@@ -503,10 +502,10 @@ static ADDRESS_MAP_START( vsreadmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x274002, 0x274003) AM_READ(mmplayer2_r)
 	AM_RANGE(0x278000, 0x278001) AM_READ(mmcoins_r)
 	AM_RANGE(0x278002, 0x278003) AM_READ(vseeprom_r)
-	AM_RANGE(0x27c000, 0x27c001) AM_READ(MRA16_NOP)		// watchdog lives here
+	AM_RANGE(0x27c000, 0x27c001) AM_READ(MRA16_NOP)		/* watchdog lives here */
 	AM_RANGE(0x300000, 0x301fff) AM_READ(K056832_ram_word_r)
-	AM_RANGE(0x302000, 0x303fff) AM_READ(K056832_ram_word_r) // tilemap RAM mirror read(essential)
-	AM_RANGE(0x304000, 0x305fff) AM_READ(K056832_ram_word_r) // tilemap RAM mirror read(essential)
+	AM_RANGE(0x302000, 0x303fff) AM_READ(K056832_ram_word_r) /* tilemap RAM mirror read(essential) */
+	AM_RANGE(0x304000, 0x305fff) AM_READ(K056832_ram_word_r) /* tilemap RAM mirror read(essential) */
 	AM_RANGE(0x310000, 0x311fff) AM_READ(K056832_mw_rom_word_r)
 	AM_RANGE(0x330000, 0x331fff) AM_READ(MRA16_RAM)
 #if MW_DEBUG
@@ -526,8 +525,8 @@ static ADDRESS_MAP_START( vswritemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x211000, 0x21ffff) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x240000, 0x240007) AM_WRITE(K053246_word_w)
 	AM_RANGE(0x244010, 0x24401f) AM_WRITE(K053247_reg_word_w)
- 	AM_RANGE(0x24c000, 0x24ffff) AM_WRITE(MWA16_RAM)			// K053250_0_ram_w
-	AM_RANGE(0x250000, 0x25000f) AM_WRITE(MWA16_RAM)			// K053250_0_w
+ 	AM_RANGE(0x24c000, 0x24ffff) AM_WRITE(MWA16_RAM)			/* K053250_0_ram_w */
+	AM_RANGE(0x250000, 0x25000f) AM_WRITE(MWA16_RAM)			/* K053250_0_w */
 	AM_RANGE(0x254000, 0x25401f) AM_WRITE(K054338_word_w)
 	AM_RANGE(0x258000, 0x2580ff) AM_WRITE(K055555_word_w)
 	AM_RANGE(0x25c000, 0x25c03f) AM_WRITE(K055550_word_w)
@@ -540,12 +539,14 @@ static ADDRESS_MAP_START( vswritemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x270000, 0x27003f) AM_WRITE(K056832_word_w)
 	AM_RANGE(0x27C000, 0x27C001) AM_WRITE(mmeeprom_w)
 	AM_RANGE(0x300000, 0x301fff) AM_WRITE(K056832_ram_word_w)
-	AM_RANGE(0x302000, 0x303fff) AM_WRITE(K056832_ram_word_w) // tilemap RAM mirror write(essential)
-	AM_RANGE(0x304000, 0x305fff) AM_WRITE(K056832_ram_word_w) // tilemap RAM mirror write(essential)
+	AM_RANGE(0x302000, 0x303fff) AM_WRITE(K056832_ram_word_w) /* tilemap RAM mirror write(essential) */
+	AM_RANGE(0x304000, 0x305fff) AM_WRITE(K056832_ram_word_w) /* tilemap RAM mirror write(essential) */
 	AM_RANGE(0x330000, 0x331fff) AM_WRITE(paletteram16_xrgb_word_be_w) AM_BASE(&paletteram16)
 ADDRESS_MAP_END
 
-// Martial Champion specific interfaces
+/**
+ * Martial Champion specific interfaces
+ */
 static READ16_HANDLER( K053247_martchmp_word_r )
 {
 	if (offset & 0x0018)
@@ -581,9 +582,11 @@ static WRITE16_HANDLER( mccontrol_w )
 	if (ACCESSING_MSB)
 	{
 		mw_irq_control = data>>8;
-		// bit 0 = watchdog
-		// bit 1 = IRQ enable
-		// bit 2 = OBJCHA
+		/*
+		 * bit 0 = watchdog
+		 * bit 1 = IRQ enable
+		 * bit 2 = OBJCHA
+		 */
 
 		K053246_set_OBJCHA_line((data&0x04) ? ASSERT_LINE : CLEAR_LINE);
 
@@ -595,22 +598,22 @@ static WRITE16_HANDLER( mccontrol_w )
 
 /* Martial Champion */
 static ADDRESS_MAP_START( mcreadmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM)			// main program
-	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM)			// work RAM
-	AM_RANGE(0x300000, 0x3fffff) AM_READ(MRA16_ROM)			// data ROM
-	AM_RANGE(0x402000, 0x40200f) AM_READ(K055673_rom_word_r)	// sprite ROM readback
+	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM)			/* main program */
+	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM)			/* work RAM */
+	AM_RANGE(0x300000, 0x3fffff) AM_READ(MRA16_ROM)			/* data ROM */
+	AM_RANGE(0x402000, 0x40200f) AM_READ(K055673_rom_word_r)	/* sprite ROM readback */
 	AM_RANGE(0x412000, 0x412001) AM_READ(mccontrol_r)
 	AM_RANGE(0x414000, 0x414001) AM_READ(player1_r)
 	AM_RANGE(0x414002, 0x414003) AM_READ(player2_r)
-	AM_RANGE(0x416000, 0x416001) AM_READ(mmcoins_r)			// coin
-	AM_RANGE(0x416002, 0x416003) AM_READ(mweeprom_r)			// eeprom read
-	AM_RANGE(0x418014, 0x418015) AM_READ(sound_status_r)		// z80 status
-	AM_RANGE(0x418000, 0x41801f) AM_READ(MRA16_RAM)			// sound regs fall through
-	AM_RANGE(0x480000, 0x483fff) AM_READ(K053247_martchmp_word_r)// sprite RAM
-	AM_RANGE(0x600000, 0x601fff) AM_READ(MRA16_RAM)			// palette RAM
-	AM_RANGE(0x680000, 0x681fff) AM_READ(K056832_ram_word_r)	// tilemap RAM
-	AM_RANGE(0x682000, 0x683fff) AM_READ(K056832_ram_word_r)	// tilemap RAM mirror read(essential)
-	AM_RANGE(0x700000, 0x703fff) AM_READ(K056832_mw_rom_word_r)	// tile ROM readback
+	AM_RANGE(0x416000, 0x416001) AM_READ(mmcoins_r)			/* coin */
+	AM_RANGE(0x416002, 0x416003) AM_READ(mweeprom_r)			/* eeprom read */
+	AM_RANGE(0x418014, 0x418015) AM_READ(sound_status_r)		/* z80 status */
+	AM_RANGE(0x418000, 0x41801f) AM_READ(MRA16_RAM)			/* sound regs fall through */
+	AM_RANGE(0x480000, 0x483fff) AM_READ(K053247_martchmp_word_r) /* sprite RAM */
+	AM_RANGE(0x600000, 0x601fff) AM_READ(MRA16_RAM)			/* palette RAM */
+	AM_RANGE(0x680000, 0x681fff) AM_READ(K056832_ram_word_r)	/* tilemap RAM */
+	AM_RANGE(0x682000, 0x683fff) AM_READ(K056832_ram_word_r)	/* tilemap RAM mirror read(essential) */
+	AM_RANGE(0x700000, 0x703fff) AM_READ(K056832_mw_rom_word_r)	/* tile ROM readback */
 #if MW_DEBUG
 	AM_RANGE(0x400000, 0x4000ff) AM_READ(K055555_word_r)
 	AM_RANGE(0x402010, 0x40201f) AM_READ(K053247_reg_word_r)
@@ -624,45 +627,45 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( mcwritemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM) AM_BASE(&gx_workram)
-	AM_RANGE(0x400000, 0x4000ff) AM_WRITE(K055555_word_w)		// PCU2
-	AM_RANGE(0x402010, 0x40201f) AM_WRITE(K053247_reg_word_w)	// OBJSET2
-	AM_RANGE(0x404000, 0x404007) AM_WRITE(K053246_word_w)		// OBJSET1
-	AM_RANGE(0x40a000, 0x40a01f) AM_WRITE(K054338_word_w)		// CLTC
-	AM_RANGE(0x40c000, 0x40c03f) AM_WRITE(K056832_word_w)		// VACSET
-	AM_RANGE(0x40e000, 0x40e03f) AM_WRITE(K053990_martchmp_word_w) // protection
+	AM_RANGE(0x400000, 0x4000ff) AM_WRITE(K055555_word_w)		/* PCU2 */
+	AM_RANGE(0x402010, 0x40201f) AM_WRITE(K053247_reg_word_w)	/* OBJSET2 */
+	AM_RANGE(0x404000, 0x404007) AM_WRITE(K053246_word_w)		/* OBJSET1 */
+	AM_RANGE(0x40a000, 0x40a01f) AM_WRITE(K054338_word_w)		/* CLTC */
+	AM_RANGE(0x40c000, 0x40c03f) AM_WRITE(K056832_word_w)		/* VACSET */
+	AM_RANGE(0x40e000, 0x40e03f) AM_WRITE(K053990_martchmp_word_w) /* protection */
 	AM_RANGE(0x410000, 0x410001) AM_WRITE(mweeprom_w)
 	AM_RANGE(0x412000, 0x412001) AM_WRITE(mccontrol_w)
-	AM_RANGE(0x41c000, 0x41c01f) AM_WRITE(K053252_word_w)		// CCU
-	AM_RANGE(0x41e000, 0x41e007) AM_WRITE(K056832_b_word_w)	// VSCCS
+	AM_RANGE(0x41c000, 0x41c01f) AM_WRITE(K053252_word_w)		/* CCU */
+	AM_RANGE(0x41e000, 0x41e007) AM_WRITE(K056832_b_word_w)	/* VSCCS */
 	AM_RANGE(0x41800c, 0x41800d) AM_WRITE(sound_cmd1_w)
 	AM_RANGE(0x41800e, 0x41800f) AM_WRITE(sound_cmd2_w)
-	AM_RANGE(0x418000, 0x41801f) AM_WRITE(MWA16_RAM)			// sound regs fall through
+	AM_RANGE(0x418000, 0x41801f) AM_WRITE(MWA16_RAM)			/* sound regs fall through */
 	AM_RANGE(0x41a000, 0x41a001) AM_WRITE(sound_irq_w)
 	AM_RANGE(0x480000, 0x483fff) AM_WRITE(K053247_martchmp_word_w) AM_BASE(&spriteram16)
 	AM_RANGE(0x600000, 0x601fff) AM_WRITE(paletteram16_xrgb_word_be_w) AM_BASE(&paletteram16)
 	AM_RANGE(0x680000, 0x681fff) AM_WRITE(K056832_ram_word_w)
-	AM_RANGE(0x682000, 0x683fff) AM_WRITE(K056832_ram_word_w)	// tilemap RAM mirror write(essential)
+	AM_RANGE(0x682000, 0x683fff) AM_WRITE(K056832_ram_word_w)	/* tilemap RAM mirror write(essential) */
 ADDRESS_MAP_END
 
 /* Ultimate Battler Dadandarn */
 static ADDRESS_MAP_START( dddreadmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA16_ROM)	// main program and data ROM
+	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA16_ROM)	/* main program and data ROM */
 	AM_RANGE(0x400000, 0x40ffff) AM_READ(K053247_scattered_word_r)
-	AM_RANGE(0x410000, 0x411fff) AM_READ(K056832_ram_word_r)	// tilemap RAM
-	AM_RANGE(0x412000, 0x413fff) AM_READ(K056832_ram_word_r) // tilemap RAM mirror read(essential)
+	AM_RANGE(0x410000, 0x411fff) AM_READ(K056832_ram_word_r)	/* tilemap RAM */
+	AM_RANGE(0x412000, 0x413fff) AM_READ(K056832_ram_word_r) /* tilemap RAM mirror read(essential) */
 	AM_RANGE(0x420000, 0x421fff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x440000, 0x443fff) AM_READ(K056832_mw_rom_word_r)
 	AM_RANGE(0x450000, 0x45000f) AM_READ(K055673_rom_word_r)
 	AM_RANGE(0x470000, 0x470fff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x48a014, 0x48a015) AM_READ(sound_status_msb_r)
-	AM_RANGE(0x48a000, 0x48a01f) AM_READ(MRA16_RAM)	// sound regs fall-through
-	AM_RANGE(0x48e000, 0x48e001) AM_READ(dddcoins_r)	// bit 3 (0x8) is test switch
+	AM_RANGE(0x48a000, 0x48a01f) AM_READ(MRA16_RAM)	/* sound regs fall-through */
+	AM_RANGE(0x48e000, 0x48e001) AM_READ(dddcoins_r)	/* bit 3 (0x8) is test switch */
 	AM_RANGE(0x48e020, 0x48e021) AM_READ(dddeeprom_r)
 	AM_RANGE(0x600000, 0x60ffff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x680000, 0x68003f) AM_READ(K055550_word_r)
-	AM_RANGE(0x800000, 0x87ffff) AM_READ(ddd_053936_tilerom_0_r)	// 256k tilemap readback
-	AM_RANGE(0xa00000, 0xa7ffff) AM_READ(ddd_053936_tilerom_1_r) // 128k tilemap readback
-	AM_RANGE(0xc00000, 0xdfffff) AM_READ(ddd_053936_tilerom_2_r)	// tile character readback
+	AM_RANGE(0x800000, 0x87ffff) AM_READ(ddd_053936_tilerom_0_r)	/* 256k tilemap readback */
+	AM_RANGE(0xa00000, 0xa7ffff) AM_READ(ddd_053936_tilerom_1_r) /* 128k tilemap readback */
+	AM_RANGE(0xc00000, 0xdfffff) AM_READ(ddd_053936_tilerom_2_r)	/* tile character readback */
 #if MW_DEBUG
 	AM_RANGE(0x430000, 0x430007) AM_READ(K053246_reg_word_r)
 	AM_RANGE(0x450010, 0x45001f) AM_READ(K053247_reg_word_r)
@@ -677,51 +680,53 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( dddwritemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x400000, 0x40ffff) AM_WRITE(K053247_scattered_word_w) AM_BASE(&spriteram16)
 	AM_RANGE(0x410000, 0x411fff) AM_WRITE(K056832_ram_word_w)
-	AM_RANGE(0x412000, 0x413fff) AM_WRITE(K056832_ram_word_w)	// tile RAM mirror write(essential)
+	AM_RANGE(0x412000, 0x413fff) AM_WRITE(K056832_ram_word_w)	/* tile RAM mirror write(essential) */
 	AM_RANGE(0x420000, 0x421fff) AM_WRITE(paletteram16_xrgb_word_be_w) AM_BASE(&paletteram16)
 	AM_RANGE(0x430000, 0x430007) AM_WRITE(K053246_word_w)
 	AM_RANGE(0x450010, 0x45001f) AM_WRITE(K053247_reg_word_w)
 	AM_RANGE(0x460000, 0x46001f) AM_WRITE(MWA16_RAM) AM_BASE(&K053936_0_ctrl)
 	AM_RANGE(0x470000, 0x470fff) AM_WRITE(MWA16_RAM) AM_BASE(&K053936_0_linectrl)
-	AM_RANGE(0x480000, 0x48003f) AM_WRITE(K056832_word_w)		// VACSET
-	AM_RANGE(0x482000, 0x482007) AM_WRITE(K056832_b_word_w)	// VSCCS
+	AM_RANGE(0x480000, 0x48003f) AM_WRITE(K056832_word_w)		/* VACSET */
+	AM_RANGE(0x482000, 0x482007) AM_WRITE(K056832_b_word_w)	/* VSCCS */
 	AM_RANGE(0x484000, 0x484003) AM_WRITE(ddd_053936_clip_w)
 	AM_RANGE(0x486000, 0x48601f) AM_WRITE(K053252_word_w)
 	AM_RANGE(0x488000, 0x4880ff) AM_WRITE(K055555_word_w)
 	AM_RANGE(0x48a00c, 0x48a00d) AM_WRITE(sound_cmd1_msb_w)
 	AM_RANGE(0x48a00e, 0x48a00f) AM_WRITE(sound_cmd2_msb_w)
-	AM_RANGE(0x48a000, 0x48a01f) AM_WRITE(MWA16_RAM)	// sound regs fall-through
+	AM_RANGE(0x48a000, 0x48a01f) AM_WRITE(MWA16_RAM)	/* sound regs fall-through */
 	AM_RANGE(0x48c000, 0x48c01f) AM_WRITE(K054338_word_w)
 	AM_RANGE(0x600000, 0x60ffff) AM_WRITE(MWA16_RAM) AM_BASE(&gx_workram)
 	AM_RANGE(0x680000, 0x68003f) AM_WRITE(K055550_word_w)
 	AM_RANGE(0x6a0000, 0x6a0001) AM_WRITE(mmeeprom_w)
 	AM_RANGE(0x6c0000, 0x6c0001) AM_WRITE(ddd_053936_enable_w)
 	AM_RANGE(0x6e0000, 0x6e0001) AM_WRITE(sound_irq_w)
-	AM_RANGE(0xe00000, 0xe00001) AM_WRITE(MWA16_NOP)	// watchdog
+	AM_RANGE(0xe00000, 0xe00001) AM_WRITE(MWA16_NOP)	/* watchdog */
 ADDRESS_MAP_END
 
 /* Gaiapolis */
-// a00000 = the 128k tilemap
-// 800000 = the 256k tilemap
-// c00000 = 936 tiles (7fffff window)
+/*
+ * a00000 = the 128k tilemap
+ * 800000 = the 256k tilemap
+ * c00000 = 936 tiles (7fffff window)
+ */
 static ADDRESS_MAP_START( gaiareadmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x2fffff) AM_READ(MRA16_ROM)	// main program
+	AM_RANGE(0x000000, 0x2fffff) AM_READ(MRA16_ROM)	/* main program */
 	AM_RANGE(0x400000, 0x40ffff) AM_READ(K053247_scattered_word_r)
-	AM_RANGE(0x410000, 0x411fff) AM_READ(K056832_ram_word_r)	// tilemap RAM
-	AM_RANGE(0x412000, 0x413fff) AM_READ(K056832_ram_word_r) // tilemap RAM mirror read(essential)
+	AM_RANGE(0x410000, 0x411fff) AM_READ(K056832_ram_word_r)	/* tilemap RAM */
+	AM_RANGE(0x412000, 0x413fff) AM_READ(K056832_ram_word_r) /* tilemap RAM mirror read(essential) */
 	AM_RANGE(0x420000, 0x421fff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x440000, 0x441fff) AM_READ(K056832_mw_rom_word_r)
 	AM_RANGE(0x450000, 0x45000f) AM_READ(K055673_rom_word_r)
 	AM_RANGE(0x470000, 0x470fff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x48a014, 0x48a015) AM_READ(sound_status_msb_r)
-	AM_RANGE(0x48a000, 0x48a01f) AM_READ(MRA16_RAM)	// sound regs fall-through
-	AM_RANGE(0x48e000, 0x48e001) AM_READ(dddcoins_r)	// bit 3 (0x8) is test switch
+	AM_RANGE(0x48a000, 0x48a01f) AM_READ(MRA16_RAM)	/* sound regs fall-through */
+	AM_RANGE(0x48e000, 0x48e001) AM_READ(dddcoins_r)	/* bit 3 (0x8) is test switch */
 	AM_RANGE(0x48e020, 0x48e021) AM_READ(dddeeprom_r)
 	AM_RANGE(0x600000, 0x60ffff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x660000, 0x6600ff) AM_READ(K054000_lsb_r)
-	AM_RANGE(0x800000, 0x87ffff) AM_READ(gai_053936_tilerom_0_r)	// 256k tilemap readback
-	AM_RANGE(0xa00000, 0xa7ffff) AM_READ(ddd_053936_tilerom_1_r) // 128k tilemap readback
-	AM_RANGE(0xc00000, 0xdfffff) AM_READ(gai_053936_tilerom_2_r)	// tile character readback
+	AM_RANGE(0x800000, 0x87ffff) AM_READ(gai_053936_tilerom_0_r)	/* 256k tilemap readback */
+	AM_RANGE(0xa00000, 0xa7ffff) AM_READ(ddd_053936_tilerom_1_r) /* 128k tilemap readback */
+	AM_RANGE(0xc00000, 0xdfffff) AM_READ(gai_053936_tilerom_2_r)	/* tile character readback */
 #if MW_DEBUG
 	AM_RANGE(0x430000, 0x430007) AM_READ(K053246_reg_word_r)
 	AM_RANGE(0x450010, 0x45001f) AM_READ(K053247_reg_word_r)
@@ -736,31 +741,29 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( gaiawritemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x400000, 0x40ffff) AM_WRITE(K053247_scattered_word_w) AM_BASE(&spriteram16)
 	AM_RANGE(0x410000, 0x411fff) AM_WRITE(K056832_ram_word_w)
-	AM_RANGE(0x412000, 0x413fff) AM_WRITE(K056832_ram_word_w)	// tilemap RAM mirror write(essential)
+	AM_RANGE(0x412000, 0x413fff) AM_WRITE(K056832_ram_word_w)	/* tilemap RAM mirror write(essential) */
 	AM_RANGE(0x412000, 0x4120ff) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x420000, 0x421fff) AM_WRITE(paletteram16_xrgb_word_be_w) AM_BASE(&paletteram16)
 	AM_RANGE(0x430000, 0x430007) AM_WRITE(K053246_word_w)
 	AM_RANGE(0x450010, 0x45001f) AM_WRITE(K053247_reg_word_w)
 	AM_RANGE(0x460000, 0x46001f) AM_WRITE(MWA16_RAM) AM_BASE(&K053936_0_ctrl)
 	AM_RANGE(0x470000, 0x470fff) AM_WRITE(MWA16_RAM) AM_BASE(&K053936_0_linectrl)
-	AM_RANGE(0x480000, 0x48003f) AM_WRITE(K056832_word_w)		// VACSET
-	AM_RANGE(0x482000, 0x482007) AM_WRITE(K056832_b_word_w)	// VSCCS
+	AM_RANGE(0x480000, 0x48003f) AM_WRITE(K056832_word_w)		/* VACSET */
+	AM_RANGE(0x482000, 0x482007) AM_WRITE(K056832_b_word_w)	/* VSCCS */
 	AM_RANGE(0x484000, 0x484003) AM_WRITE(ddd_053936_clip_w)
 	AM_RANGE(0x486000, 0x48601f) AM_WRITE(K053252_word_w)
 	AM_RANGE(0x488000, 0x4880ff) AM_WRITE(K055555_word_w)
 	AM_RANGE(0x48a00c, 0x48a00d) AM_WRITE(sound_cmd1_msb_w)
 	AM_RANGE(0x48a00e, 0x48a00f) AM_WRITE(sound_cmd2_msb_w)
-	AM_RANGE(0x48a000, 0x48a01f) AM_WRITE(MWA16_RAM)	// sound regs fall-through
+	AM_RANGE(0x48a000, 0x48a01f) AM_WRITE(MWA16_RAM)	/* sound regs fall-through */
 	AM_RANGE(0x48c000, 0x48c01f) AM_WRITE(K054338_word_w)
 	AM_RANGE(0x600000, 0x60ffff) AM_WRITE(MWA16_RAM) AM_BASE(&gx_workram)
 	AM_RANGE(0x660000, 0x6600ff) AM_WRITE(K054000_lsb_w)
 	AM_RANGE(0x6a0000, 0x6a0001) AM_WRITE(mmeeprom_w)
 	AM_RANGE(0x6c0000, 0x6c0001) AM_WRITE(ddd_053936_enable_w)
 	AM_RANGE(0x6e0000, 0x6e0001) AM_WRITE(sound_irq_w)
-	AM_RANGE(0xe00000, 0xe00001) AM_WRITE(MWA16_NOP) 	// watchdog
+	AM_RANGE(0xe00000, 0xe00001) AM_WRITE(MWA16_NOP) 	/* watchdog */
 ADDRESS_MAP_END
-
-/**********************************************************************************/
 
 static int cur_sound_region;
 
@@ -775,12 +778,13 @@ static WRITE8_HANDLER( sound_bankswitch_w )
 	reset_sound_region();
 }
 
-/* sound memory maps
-
-   there are 2 sound boards: the martial champion single-'539 version
-   and the dual-'539 version used by run and gun, violent storm, monster maulers,
-   gaiapolous, metamorphic force, and mystic warriors.  Their memory maps are
-   quite similar to xexex/gijoe/asterix's sound.
+/*
+ * sound memory maps
+ *
+ * there are 2 sound boards: the martial champion single-'539 version
+ * and the dual-'539 version used by run and gun, violent storm, monster maulers,
+ * gaiapolous, metamorphic force, and mystic warriors.  Their memory maps are
+ * quite similar to xexex/gijoe/asterix's sound.
  */
 
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
@@ -804,15 +808,13 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xe630, 0xe7ff) AM_WRITE(MWA8_RAM)
 	AM_RANGE(0xf000, 0xf000) AM_WRITE(soundlatch3_w)
 	AM_RANGE(0xf800, 0xf800) AM_WRITE(sound_bankswitch_w)
-	AM_RANGE(0xfff0, 0xfff3) AM_WRITE(MWA8_NOP)	// unknown write
+	AM_RANGE(0xfff0, 0xfff3) AM_WRITE(MWA8_NOP)	/* unknown write */
 ADDRESS_MAP_END
 
 static struct K054539interface k054539_interface =
 {
 	REGION_SOUND1
 };
-
-/**********************************************************************************/
 
 static const gfx_layout bglayout_4bpp =
 {
@@ -867,14 +869,14 @@ static MACHINE_RESET(mystwarr)
 {
 	int i;
 
-	// soften chorus(chip 0 channel 0-3), boost voice(chip 0 channel 4-7)
+	/* soften chorus(chip 0 channel 0-3), boost voice(chip 0 channel 4-7) */
 	for (i=0; i<=3; i++)
 	{
 		K054539_set_gain(0, i, 0.8);
 		K054539_set_gain(0, i+4, 2.0);
 	}
 
-	// soften percussions(chip 1 channel 0-7)
+	/* soften percussions(chip 1 channel 0-7) */
 	for (i=0; i<=7; i++) K054539_set_gain(1, i, 0.5);
 }
 
@@ -882,7 +884,7 @@ static MACHINE_RESET(dadandrn)
 {
 	int i;
 
-	// boost voice(chip 0 channel 4-7)
+	/* boost voice(chip 0 channel 4-7) */
 	for (i=4; i<=7; i++) K054539_set_gain(0, i, 2.0);
 }
 
@@ -890,7 +892,7 @@ static MACHINE_RESET(viostorm)
 {
 	int i;
 
-	// boost voice(chip 0 channel 4-7)
+	/* boost voice(chip 0 channel 4-7) */
 	for (i=4; i<=7; i++) K054539_set_gain(0, i, 2.0);
 }
 
@@ -898,7 +900,7 @@ static MACHINE_RESET(metamrph)
 {
 	int i;
 
-	// boost voice(chip 0 channel 4-7) and soften other channels
+	/* boost voice(chip 0 channel 4-7) and soften other channels */
 	for (i=0; i<=3; i++)
 	{
 		K054539_set_gain(0, i,   0.8);
@@ -914,7 +916,7 @@ static MACHINE_RESET(martchmp)
 
 	K054539_init_flags(0, K054539_REVERSE_STEREO);
 
-	// boost voice(chip 0 channel 4-7)
+	/* boost voice(chip 0 channel 4-7) */
 	for (i=4; i<=7; i++) K054539_set_gain(0, i, 1.4);
 }
 
@@ -922,7 +924,7 @@ static MACHINE_RESET(gaiapols)
 {
 	int i;
 
-	// boost voice(chip 0 channel 5-7)
+	/* boost voice(chip 0 channel 5-7) */
 	for (i=5; i<=7; i++) K054539_set_gain(0, i, 2.0);
 }
 
@@ -1065,8 +1067,6 @@ static MACHINE_DRIVER_START( martchmp )
 	MDRV_SCREEN_SIZE(64*8, 32*8)
 	MDRV_VISIBLE_AREA(32, 32+384-1, 16, 16+224-1)
 MACHINE_DRIVER_END
-
-/**********************************************************************************/
 
 INPUT_PORTS_START( mystwarr )
 	PORT_START
@@ -1408,8 +1408,6 @@ INPUT_PORTS_START( martchmp )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_START4 )
 INPUT_PORTS_END
 
-/**********************************************************************************/
-
 #define ROM_LOADTILE_WORD(name,offset,length,crc) ROMX_LOAD(name, offset, length, crc, ROM_GROUPWORD | ROM_SKIP(3) | ROM_REVERSE)
 #define ROM_LOADTILE_BYTE(name,offset,length,crc) ROMX_LOAD(name, offset, length, crc, ROM_GROUPBYTE | ROM_SKIP(4))
 
@@ -1641,7 +1639,7 @@ ROM_START( metamrph )
 	ROM_LOAD64_WORD( "224a13", 0x000006, 2*1024*1024, CRC(86b58feb) SHA1(5a43746e2cd3c7aca21496c092aef83e64b3ab2c) )
 
 	/* K053250 linescroll/zoom thingy */
-	ROM_REGION( 0x80000, REGION_GFX3, ROMREGION_ERASE00 ) // NOTE: region must be 2xROM size for unpacking
+	ROM_REGION( 0x80000, REGION_GFX3, ROMREGION_ERASE00 ) /* NOTE: region must be 2xROM size for unpacking */
 	ROM_LOAD( "224a14", 0x000000, 0x40000, CRC(3c79b404) SHA1(7c6bb4cbf050f314ea0cd3e8bc6e1947d0573084) )
 
 	/* sound data */
@@ -1676,7 +1674,7 @@ ROM_START( metamrpu )
 	ROM_LOAD64_WORD( "224a13", 0x000006, 2*1024*1024, CRC(86b58feb) SHA1(5a43746e2cd3c7aca21496c092aef83e64b3ab2c) )
 
 	/* K053250 linescroll/zoom thingy */
-	ROM_REGION( 0x80000, REGION_GFX3, 0 ) // NOTE: region must be 2xROM size for unpacking
+	ROM_REGION( 0x80000, REGION_GFX3, 0 ) /* NOTE: region must be 2xROM size for unpacking */
 	ROM_LOAD( "224a14", 0x000000, 0x40000, CRC(3c79b404) SHA1(7c6bb4cbf050f314ea0cd3e8bc6e1947d0573084) )
 
 	/* sound data */
@@ -1711,7 +1709,7 @@ ROM_START( metamrpj )
 	ROM_LOAD64_WORD( "224a13", 0x000006, 2*1024*1024, CRC(86b58feb) SHA1(5a43746e2cd3c7aca21496c092aef83e64b3ab2c) )
 
 	/* K053250 linescroll/zoom thingy */
-	ROM_REGION( 0x80000, REGION_GFX3, 0 ) // NOTE: region must be 2xROM size for unpacking
+	ROM_REGION( 0x80000, REGION_GFX3, 0 ) /* NOTE: region must be 2xROM size for unpacking */
 	ROM_LOAD( "224a14", 0x000000, 0x40000, CRC(3c79b404) SHA1(7c6bb4cbf050f314ea0cd3e8bc6e1947d0573084) )
 
 	/* sound data */
@@ -2121,7 +2119,7 @@ static DRIVER_INIT(metamrph)
 }
 
 
-/*           ROM       parent    machine   inp       init */
+/* ROM       parent    machine   inp       init */
 GAME( 1993, mystwarr, 0,        mystwarr, mystwarr, 0,        ROT0,  "Konami", "Mystic Warriors (ver EAA)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1993, mystwaru, mystwarr, mystwarr, mystwarr, 0,        ROT0,  "Konami", "Mystic Warriors (ver UAA)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1993, mmaulers, 0,        dadandrn, dadandrn, 0,        ROT0,  "Konami", "Monster Maulers (ver EAA)", GAME_IMPERFECT_GRAPHICS )

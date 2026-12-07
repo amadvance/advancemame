@@ -1,19 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Manuel Abadia
-/***************************************************************************
-
-Chequered Flag / Checkered Flag (GX717) (c) Konami 1988
-
-Notes:
-
-- 007232 volume & panning control is almost certainly wrong.
-- Needs HW tests or side-by-side tests to determine if the protection
-  is 100% ok now;
-- I've modified the YM2151 clock with an xtal of 2,on what I recall the
-  music at the title screen should end when the words "Chequered Flag"
-  flashes.Needs a comparison with a real PCB however. -AS
-
-***************************************************************************/
+/*
+ * Chequered Flag / Checkered Flag (GX717) (c) Konami 1988
+ *
+ * Notes:
+ *
+ * - 007232 volume & panning control is almost certainly wrong.
+ * - Needs HW tests or side-by-side tests to determine if the protection
+ *   is 100% ok now;
+ * - I've modified the YM2151 clock with an xtal of 2,on what I recall the
+ *   music at the title screen should end when the words "Chequered Flag"
+ *   flashes.Needs a comparison with a real PCB however. -AS
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -115,10 +113,6 @@ static WRITE8_HANDLER( chqflag_vreg_w )
 			palette_set_brightness(i,brt);
 	}
 
-//if ((data & 0xf8) && (data & 0xf8) != 0x88)
-//  ui_popup("chqflag_vreg_w %02x",data);
-
-
 	/* other bits unknown. bit 5 is used. */
 }
 
@@ -149,8 +143,6 @@ WRITE8_HANDLER( chqflag_sh_irqtrigger_w )
 	cpunum_set_input_line(1,0,HOLD_LINE);
 }
 
-
-/****************************************************************************/
 
 static ADDRESS_MAP_START( chqflag_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x0fff) AM_READ(MRA8_RAM)					/* RAM */
@@ -265,7 +257,7 @@ INPUT_PORTS_START( chqflag )
 	PORT_DIPSETTING(    0xb0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) )
-//  PORT_DIPSETTING(    0x00, "Coin Slot 2 Invalidity" )
+/* PORT_DIPSETTING(    0x00, "Coin Slot 2 Invalidity" ) */
 
 	PORT_START	/* DSW #2 (according to the manual SW1 thru SW5 are not used) */
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )

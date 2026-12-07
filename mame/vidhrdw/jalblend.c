@@ -1,17 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Luca Elia
-/***************************************************************************
-
-    Jaleco color blend emulation
-
-****************************************************************************
-
-    This implements the behaviour of color blending/alpha hardware
-    found in a small set of machines from the late 80's.
-
-    Thus far, Psychic 5, Argus, and Valtric are presumed to use it.
-
-****************************************************************************/
+/*
+ * Jaleco color blend emulation
+ *
+ * This implements the behaviour of color blending/alpha hardware
+ * found in a small set of machines from the late 80's.
+ *
+ * Thus far, Psychic 5, Argus, and Valtric are presumed to use it.
+ */
 
 
 /* each palette entry contains a fourth 'alpha' value */
@@ -19,7 +15,6 @@ static UINT8 *jal_blend_table;
 
 /*
  * 'Alpha' Format
- * ------------------
  *
  * Bytes     | Use
  * -76543210-+----------------
@@ -30,7 +25,9 @@ static UINT8 *jal_blend_table;
  *  -------x | blue add/subtract
  */
 
-/* basically an add/subtract function with clamping */
+/**
+ * Basically an add/subtract function with clamping
+ */
 static rgb_t jal_blend_func(rgb_t dest, rgb_t addMe, UINT8 alpha)
 {
 	int r  = (float)RGB_RED  (addMe) ;

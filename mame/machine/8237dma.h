@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/**********************************************************************
-
-    8237 DMA interface and emulation
-
-**********************************************************************/
+/*
+ * 8237 DMA interface and emulation
+ */
 
 #ifndef DMA8237_H
 #define DMA8237_H

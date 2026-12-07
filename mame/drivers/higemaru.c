@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Mirko Buffoni
-/****************************************************************************
-
-Higemaru
-
-driver by Mirko Buffoni
-
-****************************************************************************/
+/*
+ * Higemaru
+ *
+ * driver by Mirko Buffoni
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -204,12 +202,6 @@ static MACHINE_DRIVER_START( higemaru )
 	MDRV_SOUND_ADD(AY8910, 12000000/8)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( higemaru )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */

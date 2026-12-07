@@ -1,43 +1,37 @@
 // license:GPL-2.0+
 // copyright-holders:Jarek Burczynski, Tomasz Slanina
-/**********************************************************
-Strike Bowling  (c)1982 Taito
-
-driver by Jaroslaw Burczynski
-          Tomasz Slanina
-
-Todo:
- - analog sound
- - colors
-
-***********************************************************
-
-Runs on 3 board (color) hardware, similar to Space Invaders,
-but enhanced slightly (more ram, updated sound hardware etc.)
-
-Top Board
----------
-PCB No: KBO70001  KBN00001
-DIPSW : 8 position x2
-SOUND : AY-3-8910
-Volume POTs x4 (Master volume + 3 for separate sound levels)
-
-Middle Board
-------------
-PCB No: KBO70002  KBN00002
-CPU   : 8080
-XTAL  : 19.968MHz
-RAM   : 2114 x2
-ROMs  : 2732 x3 (main program)
-
-Bottom Board
-------------
-PCB No: KBO70003  KBN00003
-RAM   : TMS4060 x32
-ROMs  : 2716 x3, 2732 x1
-PROMs : NEC B406 (1kx4) x2
-
-***********************************************************/
+/*
+ * Strike Bowling  (c)1982 Taito
+ *
+ * driver by Jaroslaw Burczynski
+ *           Tomasz Slanina
+ *
+ * Todo:
+ *  - analog sound
+ *  - colors
+ *
+ * Runs on 3 board (color) hardware, similar to Space Invaders,
+ * but enhanced slightly (more ram, updated sound hardware etc.)
+ *
+ * Top Board
+ * PCB No: KBO70001  KBN00001
+ * DIPSW : 8 position x2
+ * SOUND : AY-3-8910
+ * Volume POTs x4 (Master volume + 3 for separate sound levels)
+ *
+ * Middle Board
+ * PCB No: KBO70002  KBN00002
+ * CPU   : 8080
+ * XTAL  : 19.968MHz
+ * RAM   : 2114 x2
+ * ROMs  : 2732 x3 (main program)
+ *
+ * Bottom Board
+ * PCB No: KBO70003  KBN00003
+ * RAM   : TMS4060 x32
+ * ROMs  : 2716 x3, 2732 x1
+ * PROMs : NEC B406 (1kx4) x2
+ */
 
 #include "driver.h"
 #include "cpu/i8039/i8039.h"
@@ -142,12 +136,12 @@ static INTERRUPT_GEN( sbw_interrupt )
 static WRITE8_HANDLER (system_w)
 {
 	/*
-        76543210
-        -------x flip screen/controls?
-        ------x- trackball x/y  select
-        -----x-- 1 ?
-        ----x--- flip screen/controls
-    */
+	 * 76543210
+	 * -------x flip screen/controls?
+	 * ------x- trackball x/y  select
+	 * -----x-- 1 ?
+	 * ----x--- flip screen/controls
+	 */
 	flip_screen_set(data&1);
 
 	if((sbw_system^data)&1)
@@ -162,12 +156,12 @@ static WRITE8_HANDLER (system_w)
 static WRITE8_HANDLER(graph_control_w)
 {
 	/*
-        76543210
-        -----xxx color PROM address lines A9,A8,A7
-        ----?--- nc ?
-        --xx---- background image select (address lines on tilemap rom)
-        xx------ color PROM address lines A4,A3
-    */
+	 * 76543210
+	 * -----xxx color PROM address lines A9,A8,A7
+	 * ----?--- nc ?
+	 * --xx---- background image select (address lines on tilemap rom)
+	 * xx------ color PROM address lines A4,A3
+	 */
 
 	color_prom_address = ((data&0x07)<<7) | ((data&0xc0)>>3);
 
@@ -298,7 +292,7 @@ static PALETTE_INIT( sbowling )
 	static const int resistances_b[2]  = { 270, 100 };
 	double outputs_r[1<<3], outputs_g[1<<3], outputs_b[1<<2];
 
-	/* the game uses output collector PROMs type: NEC B406  */
+	/* the game uses output collector PROMs type: NEC B406 */
 	compute_resistor_net_outputs(0, 255,	-1.0,
 		3,	resistances_rg, outputs_r,	0,	100,
 		3,	resistances_rg, outputs_g,	0,	100,

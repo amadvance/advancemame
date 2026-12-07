@@ -57,8 +57,6 @@ WRITE16_HANDLER( f3_volume_w )
 	if (offset==0) latch=(data>>8)&0x7;
 	if (offset==1) channel[latch]=data>>8;
 
-//      if (channel[7]!=last_l) mixer_set_volume(0, (int)((float)channel[7]*1.58)); /* Left master volume */
-//      if (channel[6]!=last_r) mixer_set_volume(1, (int)((float)channel[6]*1.58)); /* Right master volume */
 	last_l=channel[7];
 	last_r=channel[6];
 
@@ -168,12 +166,11 @@ READ16_HANDLER(es5510_dsp_r)
 	{
 		case 0x09: return (es5510_dil_latch >> 16) & 0xff;
 		case 0x0a: return (es5510_dil_latch >> 8) & 0xff;
-		case 0x0b: return (es5510_dil_latch >> 0) & 0xff; //TODO: docs says that this always returns 0
+		case 0x0b: return (es5510_dil_latch >> 0) & 0xff; /* TODO: docs says that this always returns 0 */
 	}
 
 	if (offset==0x12) return 0;
 
-//	if (offset>4)
 	if (offset==0x16) return 0x27;
 
 	return es5510_dsp_ram[offset];
@@ -182,9 +179,6 @@ READ16_HANDLER(es5510_dsp_r)
 WRITE16_HANDLER(es5510_dsp_w)
 {
 	UINT8 *snd_mem = (UINT8 *)memory_region(REGION_SOUND1);
-
-//	if (offset>4 && offset!=0x80  && offset!=0xa0  && offset!=0xc0  && offset!=0xe0)
-//		logerror("%06x: DSP write offset %04x %04x\n",activecpu_get_pc(),offset,data);
 
 	COMBINE_DATA(&es5510_dsp_ram[offset]);
 
@@ -198,7 +192,7 @@ WRITE16_HANDLER(es5510_dsp_w)
 
 		case 0x0c: es5510_dol_latch=(es5510_dol_latch&0x00ffff)|((data&0xff)<<16); break;
 		case 0x0d: es5510_dol_latch=(es5510_dol_latch&0xff00ff)|((data&0xff)<< 8); break;
-		case 0x0e: es5510_dol_latch=(es5510_dol_latch&0xffff00)|((data&0xff)<< 0); break; //TODO: docs says that this always returns 0xff
+		case 0x0e: es5510_dol_latch=(es5510_dol_latch&0xffff00)|((data&0xff)<< 0); break; /* TODO: docs says that this always returns 0xff */
 
 		case 0x0f:
 			es5510_dadr_latch=(es5510_dadr_latch&0x00ffff)|((data&0xff)<<16);

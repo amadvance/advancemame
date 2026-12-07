@@ -1,15 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Dan Boris
-/* from Andrew Scott (ascott@utkux.utcc.utk.edu) */
+/*
+ * from Andrew Scott (ascott@utkux.utcc.utk.edu)
+ */
 
 /*
-  updated by BUT
-  - corrected music tempo (not confirmed Satan of Saturn and clone)
-  - adjusted music freq (except Satan of Saturn and clone)
-  - adjusted music waveform
-  - support playing flag for music channel 0
-  - support HD38880 speech by samples
-*/
+ * updated by BUT
+ * - corrected music tempo (not confirmed Satan of Saturn and clone)
+ * - adjusted music freq (except Satan of Saturn and clone)
+ * - adjusted music waveform
+ * - support playing flag for music channel 0
+ * - support HD38880 speech by samples
+ */
 
 
 #include "driver.h"
@@ -56,7 +58,7 @@ const char *sasuke_sample_names[] =
 {
 	"*sasuke",
 
-	// SN76477 and discrete
+	/* SN76477 and discrete */
 	"hit.wav",
 	"boss_start.wav",
 	"shot.wav",
@@ -69,11 +71,11 @@ const char *vanguard_sample_names[] =
 {
 	"*vanguard",
 
-	// SN76477 and discrete
+	/* SN76477 and discrete */
 	"fire.wav",
 	"explsion.wav",
 
-	// HD38880 speech
+	/* HD38880 speech */
 	"vg_voi-0.wav",
 	"vg_voi-1.wav",
 	"vg_voi-2.wav",
@@ -98,7 +100,7 @@ const char *fantasy_sample_names[] =
 {
 	"*fantasy",
 
-	// HD38880 speech
+	/* HD38880 speech */
 	"ft_voi-0.wav",
 	"ft_voi-1.wav",
 	"ft_voi-2.wav",
@@ -270,7 +272,7 @@ static void build_waveform(int channel, int mask)
 
 	bit0 = bit1 = bit2 = bit3 = 0;
 
-	// bit 3
+	/* bit 3 */
 	if (mask & (1 | 2))
 		bit3 = 8;
 	else if (mask & 4)
@@ -278,13 +280,13 @@ static void build_waveform(int channel, int mask)
 	else if (mask & 8)
 		bit3 = 2;
 
-	// bit 2
+	/* bit 2 */
 	if (mask & 4)
 		bit2 = 8;
 	else if (mask & (2 | 8))
 		bit2 = 4;
 
-	// bit 1
+	/* bit 1 */
 	if (mask & 8)
 		bit1 = 8;
 	else if (mask & 4)
@@ -292,7 +294,7 @@ static void build_waveform(int channel, int mask)
 	else if (mask & 2)
 		bit1 = 2;
 
-	// bit 0
+	/* bit 0 */
 	bit0 = bit1 / 2;
 
 	if (bit0 + bit1 + bit2 + bit3 < 16)
@@ -359,10 +361,10 @@ void rockola_set_music_clock(double clock_time)
 
 void *rockola_sh_start(int clock, const struct CustomSound_interface *config)
 {
-	// adjusted
+	/* adjusted */
 	rockola_set_music_freq(43000);
 
-	// 38.99 Hz update (according to schematic)
+	/* 38.99 Hz update (according to schematic) */
 	rockola_set_music_clock(M_LN2 * (RES_K(18) * 2 + RES_K(1)) * CAP_U(1));
 
 	tone_stream = stream_create(0, 1, SAMPLE_RATE, NULL, rockola_tone_update);
@@ -382,17 +384,17 @@ WRITE8_HANDLER( sasuke_sound_w )
 	{
 	case 0:
 		/*
-            bit description
-
-            0   hit (ic52)
-            1   boss start (ic51)
-            2   shot
-            3   boss attack (ic48?)
-            4   ??
-            5
-            6
-            7   reset counter
-        */
+		 * bit description
+		 *
+		 * 0   hit (ic52)
+		 * 1   boss start (ic51)
+		 * 2   shot
+		 * 3   boss attack (ic48?)
+		 * 4   ??
+		 * 5
+		 * 6
+		 * 7   reset counter
+		 */
 
 		if ((~data & 0x01) && (LastPort1 & 0x01))
 			sample_start(0, 0, 0);
@@ -417,17 +419,17 @@ WRITE8_HANDLER( sasuke_sound_w )
 
 	case 1:
 		/*
-            bit description
-
-            0
-            1   wave form
-            2   wave form
-            3   wave form
-            4   MUSIC A8
-            5   MUSIC A9
-            6   MUSIC A10
-            7
-        */
+		 * bit description
+		 *
+		 * 0
+		 * 1   wave form
+		 * 2   wave form
+		 * 3   wave form
+		 * 4   MUSIC A8
+		 * 5   MUSIC A9
+		 * 6   MUSIC A10
+		 * 7
+		 */
 
 		/* select tune in ROM based on sound command byte */
 		tone_channels[0].base = 0x0000 + ((data & 0x70) << 4);
@@ -446,10 +448,7 @@ WRITE8_HANDLER( satansat_sound_w )
 	switch (offset)
 	{
 	case 0:
-		/*
-            bit description
-
-        */
+		/* bit description */
 
 		/* bit 0 = analog sound trigger */
 
@@ -474,10 +473,7 @@ WRITE8_HANDLER( satansat_sound_w )
 		LastPort1 = data;
 		break;
 	case 1:
-		/*
-            bit description
-
-        */
+		/* bit description */
 
 		/* select tune in ROM based on sound command byte */
 		tone_channels[0].base = 0x0000 + ((data & 0x0e) << 7);
@@ -509,17 +505,17 @@ WRITE8_HANDLER( vanguard_sound_w )
 	{
 	case 0:
 		/*
-            bit description
-
-            0   MUSIC A10
-            1   MUSIC A9
-            2   MUSIC A8
-            3   LS05 PORT 1
-            4   LS04 PORT 2
-            5   SHOT A
-            6   SHOT B
-            7   BOMB
-        */
+		 * bit description
+		 *
+		 * 0   MUSIC A10
+		 * 1   MUSIC A9
+		 * 2   MUSIC A8
+		 * 3   LS05 PORT 1
+		 * 4   LS04 PORT 2
+		 * 5   SHOT A
+		 * 6   SHOT B
+		 * 7   BOMB
+		 */
 
 		/* select musical tune in ROM based on sound command byte */
 		tone_channels[0].base = ((data & 0x07) << 8);
@@ -556,17 +552,17 @@ WRITE8_HANDLER( vanguard_sound_w )
 		break;
 	case 1:
 		/*
-            bit description
-
-            0   MUSIC A10
-            1   MUSIC A9
-            2   MUSIC A8
-            3   LS04 PORT 3
-            4   EXTP A (HD38880 external pitch control A)
-            5   EXTP B (HD38880 external pitch control B)
-            6
-            7
-        */
+		 * bit description
+		 *
+		 * 0   MUSIC A10
+		 * 1   MUSIC A9
+		 * 2   MUSIC A8
+		 * 3   LS04 PORT 3
+		 * 4   EXTP A (HD38880 external pitch control A)
+		 * 5   EXTP B (HD38880 external pitch control B)
+		 * 6
+		 * 7
+		 */
 
 		/* select tune in ROM based on sound command byte */
 		tone_channels[1].base = 0x0800 + ((data & 0x07) << 8);
@@ -582,17 +578,17 @@ WRITE8_HANDLER( vanguard_sound_w )
 		break;
 	case 2:
 		/*
-            bit description
-
-            0   AS 1    (sound0 waveform)
-            1   AS 2    (sound0 waveform)
-            2   AS 4    (sound0 waveform)
-            3   AS 3    (sound0 waveform)
-            4   AS 5    (sound1 waveform)
-            5   AS 6    (sound1 waveform)
-            6   AS 7    (sound1 waveform)
-            7   AS 8    (sound1 waveform)
-        */
+		 * bit description
+		 *
+		 * 0   AS 1    (sound0 waveform)
+		 * 1   AS 2    (sound0 waveform)
+		 * 2   AS 4    (sound0 waveform)
+		 * 3   AS 3    (sound0 waveform)
+		 * 4   AS 5    (sound1 waveform)
+		 * 5   AS 6    (sound1 waveform)
+		 * 6   AS 7    (sound1 waveform)
+		 * 7   AS 8    (sound1 waveform)
+		 */
 
 		build_waveform(0, (data & 0x3) | ((data & 4) << 1) | ((data & 8) >> 1));
 		build_waveform(1, data >> 4);
@@ -605,17 +601,17 @@ WRITE8_HANDLER( fantasy_sound_w )
 	{
 	case 0:
 		/*
-            bit description
-
-            0   MUSIC A10
-            1   MUSIC A9
-            2   MUSIC A8
-            3   LS04 PART 1
-            4   LS04 PART 2
-            5
-            6
-            7   BOMB
-        */
+		 * bit description
+		 *
+		 * 0   MUSIC A10
+		 * 1   MUSIC A9
+		 * 2   MUSIC A8
+		 * 3   LS04 PART 1
+		 * 4   LS04 PART 2
+		 * 5
+		 * 6
+		 * 7   BOMB
+		 */
 
 		/* select musical tune in ROM based on sound command byte */
 		tone_channels[0].base = 0x0000 + ((data & 0x07) << 8);
@@ -642,27 +638,25 @@ WRITE8_HANDLER( fantasy_sound_w )
 		/* BOMB */
 		SN76477_enable_w(0, (data & 0x80) ? 0 : 1);
 		/*
-
-            In the real hardware the SN76477 enable line is grounded
-            and the sound output is switched on/off by a 4066 IC.
-
-        */
+		 * In the real hardware the SN76477 enable line is grounded
+		 * and the sound output is switched on/off by a 4066 IC.
+		 */
 
 		LastPort1 = data;
 		break;
 	case 1:
 		/*
-            bit description
-
-            0   MUSIC A10
-            1   MUSIC A9
-            2   MUSIC A8
-            3   LS04 PART 3
-            4   EXT PA (HD38880 external pitch control A)
-            5   EXT PB (HD38880 external pitch control B)
-            6
-            7
-        */
+		 * bit description
+		 *
+		 * 0   MUSIC A10
+		 * 1   MUSIC A9
+		 * 2   MUSIC A8
+		 * 3   LS04 PART 3
+		 * 4   EXT PA (HD38880 external pitch control A)
+		 * 5   EXT PB (HD38880 external pitch control B)
+		 * 6
+		 * 7
+		 */
 
 		/* select tune in ROM based on sound command byte */
 		tone_channels[1].base = 0x0800 + ((data & 0x07) << 8);
@@ -678,34 +672,34 @@ WRITE8_HANDLER( fantasy_sound_w )
 		break;
 	case 2:
 		/*
-            bit description
-
-            0   AS 1    (sound0 waveform)
-            1   AS 3    (sound0 waveform)
-            2   AS 2    (sound0 waveform)
-            3   AS 4    (sound0 waveform)
-            4   AS 5    (sound1 waveform)
-            5   AS 6    (sound1 waveform)
-            6   AS 7    (sound1 waveform)
-            7   AS 8    (sound1 waveform)
-        */
+		 * bit description
+		 *
+		 * 0   AS 1    (sound0 waveform)
+		 * 1   AS 3    (sound0 waveform)
+		 * 2   AS 2    (sound0 waveform)
+		 * 3   AS 4    (sound0 waveform)
+		 * 4   AS 5    (sound1 waveform)
+		 * 5   AS 6    (sound1 waveform)
+		 * 6   AS 7    (sound1 waveform)
+		 * 7   AS 8    (sound1 waveform)
+		 */
 
 		build_waveform(0, (data & 0x9) | ((data & 2) << 1) | ((data & 4) >> 1));
 		build_waveform(1, data >> 4);
 		break;
 	case 3:
 		/*
-            bit description
-
-            0   BC 1
-            1   BC 2
-            2   BC 3
-            3   MUSIC A10
-            4   MUSIC A9
-            5   MUSIC A8
-            6
-            7   INV
-        */
+		 * bit description
+		 *
+		 * 0   BC 1
+		 * 1   BC 2
+		 * 2   BC 3
+		 * 3   MUSIC A10
+		 * 4   MUSIC A9
+		 * 5   MUSIC A8
+		 * 6
+		 * 7   INV
+		 */
 
 		/* select tune in ROM based on sound command byte */
 		tone_channels[2].base = 0x1000 + ((data & 0x70) << 4);
@@ -718,11 +712,11 @@ WRITE8_HANDLER( fantasy_sound_w )
 
 
 /*
-  Hitachi HD38880 speech synthesizer chip
-
-    I heard that this chip uses PARCOR coefficients but I don't know ROM data format.
-    How do I generate samples?
-*/
+ * Hitachi HD38880 speech synthesizer chip
+ *
+ *   I heard that this chip uses PARCOR coefficients but I don't know ROM data format.
+ *   How do I generate samples?
+ */
 
 
 /* HD38880 command */
@@ -750,16 +744,16 @@ double	hd38880_speed;
 static void rockola_speech_w(UINT8 data, UINT16 *table, int start)
 {
 	/*
-        bit description
-        0   SYBS1
-        1   SYBS2
-        2   SYBS3
-        3   SYBS4
-        4   CTP
-        5   CMV
-        6
-        7
-    */
+	 * bit description
+	 * 0   SYBS1
+	 * 1   SYBS2
+	 * 2   SYBS3
+	 * 3   SYBS4
+	 * 4   CTP
+	 * 5   CMV
+	 * 6
+	 * 7
+	 */
 
 	if ((data & HD38880_CTP) && (data & HD38880_CMV))
 	{
@@ -824,7 +818,7 @@ static void rockola_speech_w(UINT8 data, UINT16 *table, int start)
 				break;
 
 			case 0:
-				// ignore it
+				/* ignore it */
 				break;
 
 			default:
@@ -878,16 +872,15 @@ static void rockola_speech_w(UINT8 data, UINT16 *table, int start)
 }
 
 
-/*
- vanguard/fantasy speech
-
- ROM data format (INT2 = 0xf):
-  48 bits / frame
-  20 ms / frame
-  enable repeat
-  10 operations
-*/
-
+/**
+ * vanguard/fantasy speech
+ *
+ * ROM data format (INT2 = 0xf):
+ *  48 bits / frame
+ *  20 ms / frame
+ *  enable repeat
+ *  10 operations
+ */
 WRITE8_HANDLER( vanguard_speech_w )
 {
 	static UINT16 vanguard_table[16] =

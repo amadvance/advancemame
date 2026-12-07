@@ -1,18 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Alex Pasadyn,Zsolt Vasvari
-/***************************************************************************
+/*
+ * TMS34010: Portable Texas Instruments TMS34010 emulator
+ *
+ * Copyright (C) Alex Pasadyn/Zsolt Vasvari 1998
+ * Parts based on code by Aaron Giles
+ */
 
-    TMS34010: Portable Texas Instruments TMS34010 emulator
-
-    Copyright (C) Alex Pasadyn/Zsolt Vasvari 1998
-    Parts based on code by Aaron Giles
-
-***************************************************************************/
-
-
-/***************************************************************************
-    MISC MACROS
-***************************************************************************/
 
 #define ZEXTEND(val,width) if (width) (val) &= ((UINT32)0xffffffff >> (32 - (width)))
 #define SEXTEND(val,width) if (width) (val) = (INT32)((val) << (32 - (width))) >> (32 - (width))
@@ -27,10 +21,6 @@
 #define CORRECT_ODD_PC(x)	do { if (PC & 0x0f) logerror("%s to PC=%08X\n", x, PC); PC &= ~0x0f; } while (0)
 
 
-
-/***************************************************************************
-    FLAG HANDLING MACROS
-***************************************************************************/
 
 #define SIGN(val)			((val) & 0x80000000)
 
@@ -48,10 +38,6 @@
 #define SET_NZCV_ADD(a,b,r)	{ SET_NZ(r); SET_V_ADD(a,b,r); SET_C_ADD(a,b); }
 
 
-
-/***************************************************************************
-    UNIMPLEMENTED INSTRUCTION
-***************************************************************************/
 
 static void unimpl(void)
 {
@@ -82,10 +68,6 @@ static void unimpl(void)
 }
 
 
-
-/***************************************************************************
-    X/Y OPERATIONS
-***************************************************************************/
 
 #define ADD_XY(R)								\
 {												\
@@ -176,10 +158,6 @@ static void movy_a(void) { MOVY(A); }
 static void movy_b(void) { MOVY(B); }
 
 
-
-/***************************************************************************
-    PIXEL TRANSFER OPERATIONS
-***************************************************************************/
 
 #define PIXT_RI(R)			                        \
 {							 						\
@@ -276,10 +254,6 @@ static void drav_a(void) { DRAV(A); }
 static void drav_b(void) { DRAV(B); }
 
 
-
-/***************************************************************************
-    ARITHMETIC OPERATIONS
-***************************************************************************/
 
 #define ABS(R)			              			      		\
 {															\
@@ -1022,10 +996,6 @@ static void zext1_b(void) { ZEXT(1,B); }
 
 
 
-/***************************************************************************
-    MOVE INSTRUCTIONS
-***************************************************************************/
-
 #define MOVI_W(R)		       		       			    		\
 {			  													\
 	INT32 *rd = &R##REG(R##DSTREG);								\
@@ -1370,10 +1340,6 @@ static void move0_aa (void) { MOVE_AA(0); }
 static void move1_aa (void) { MOVE_AA(1); }
 
 
-
-/***************************************************************************
-    PROGRAM CONTROL INSTRUCTIONS
-***************************************************************************/
 
 #define CALL(R)													\
 {																\
@@ -1866,118 +1832,112 @@ static void trap(void)
 
 
 
-/***************************************************************************
-    34020 INSTRUCTIONS
-***************************************************************************/
-
-/************************************
-
-New 34020 ops:
-
-    0000 1100 000R dddd = ADDXYI IL,Rd
-    iiii iiii iiii iiii
-    iiii iiii iiii iiii
-
-    0000 0000 1111 00SD = BLMOVE S,D
-
-    0000 0110 0000 0000 = CEXEC S,c,ID,L
-    cccc cccc S000 0000
-    iiic cccc cccc cccc
-
-    1101 1000 0ccc cccS = CEXEC S,c,ID
-    iiic cccc cccc cccc
-
-    0000 1000 1111 0010 = CLIP
-
-    0000 0110 011R dddd = CMOVCG Rd1,Rd2,S,c,ID
-    cccc cccc S00R dddd
-    iiic cccc cccc cccc
-
-    0000 0110 101R dddd = CMOVCM *Rd+,n,S,c,ID
-    cccc cccc S00n nnnn
-    iiic cccc cccc cccc
-
-    0000 0110 110R dddd = CMOVCM -*Rd,n,S,c,ID
-    cccc cccc S00n nnnn
-    iiic cccc cccc cccc
-
-    0000 0110 0110 0000 = CMOVCS c,ID
-    cccc cccc 0000 0001
-    iiic cccc cccc cccc
-
-    0000 0110 001R ssss = CMOVGC Rs,c,ID
-    cccc cccc 0000 0000
-    iiic cccc cccc cccc
-
-    0000 0110 010R ssss = CMOVGC Rs1,Rs2,S,c,ID
-    cccc cccc S00R ssss
-    iiic cccc cccc cccc
-
-    0000 0110 100n nnnn = CMOVMC *Rs+,n,S,c,ID
-    cccc cccc S00R ssss
-    iiic cccc cccc cccc
-
-    0000 1000 001n nnnn = CMOVMC -*Rs,n,S,c,ID
-    cccc cccc S00R ssss
-    iiic cccc cccc cccc
-
-    0000 0110 111R dddd = CMOVMC *Rs+,Rd,S,c,ID
-    cccc cccc S00R ssss
-    iiic cccc cccc cccc
-
-    0011 01kk kkkR dddd = CMPK k,Rd
-
-    0000 1010 100R dddd = CVDXYL Rd
-
-    0000 1010 011R dddd = CVMXYL Rd
-
-    1110 101s sssR dddd = CVSXYL Rs,Rd
-
-    0000 0010 101R dddd = EXGPS Rd
-
-    1101 1110 Z001 1010 = FLINE Z
-
-    0000 1010 1011 1011 = FPIXEQ
-
-    0000 1010 1101 1011 = FPIXNE
-
-    0000 0010 110R dddd = GETPS Rd
-
-    0000 0000 0100 0000 = IDLE
-
-    0000 1100 0101 0111 = LINIT
-
-    0000 0000 1000 0000 = MWAIT
-
-    0000 1010 0011 0111 = PFILL XY
-
-    0000 1110 0001 0111 = PIXBLT L,M,L
-
-    0000 1000 0110 0000 = RETM
-
-    0111 101s sssR dddd = RMO Rs,Rd
-
-    0000 0010 100R dddd = RPIX Rd
-
-    0000 0010 0111 0011 = SETCDP
-
-    0000 0010 1111 1011 = SETCMP
-
-    0000 0010 0101 0001 = SETCSP
-
-    0111 111s sssR dddd = SWAPF *Rs,Rd,0
-
-    0000 1110 1111 1010 = TFILL XY
-
-    0000 1000 0000 1111 = TRAPL
-
-    0000 1000 0101 0111 = VBLT B,L
-
-    0000 1010 0101 0111 = VFILL L
-
-    0000 1010 0000 0000 = VLCOL
-
-************************************/
+/*
+ * New 34020 ops:
+ *
+ *     0000 1100 000R dddd = ADDXYI IL,Rd
+ *     iiii iiii iiii iiii
+ *     iiii iiii iiii iiii
+ *
+ *     0000 0000 1111 00SD = BLMOVE S,D
+ *
+ *     0000 0110 0000 0000 = CEXEC S,c,ID,L
+ *     cccc cccc S000 0000
+ *     iiic cccc cccc cccc
+ *
+ *     1101 1000 0ccc cccS = CEXEC S,c,ID
+ *     iiic cccc cccc cccc
+ *
+ *     0000 1000 1111 0010 = CLIP
+ *
+ *     0000 0110 011R dddd = CMOVCG Rd1,Rd2,S,c,ID
+ *     cccc cccc S00R dddd
+ *     iiic cccc cccc cccc
+ *
+ *     0000 0110 101R dddd = CMOVCM *Rd+,n,S,c,ID
+ *     cccc cccc S00n nnnn
+ *     iiic cccc cccc cccc
+ *
+ *     0000 0110 110R dddd = CMOVCM -*Rd,n,S,c,ID
+ *     cccc cccc S00n nnnn
+ *     iiic cccc cccc cccc
+ *
+ *     0000 0110 0110 0000 = CMOVCS c,ID
+ *     cccc cccc 0000 0001
+ *     iiic cccc cccc cccc
+ *
+ *     0000 0110 001R ssss = CMOVGC Rs,c,ID
+ *     cccc cccc 0000 0000
+ *     iiic cccc cccc cccc
+ *
+ *     0000 0110 010R ssss = CMOVGC Rs1,Rs2,S,c,ID
+ *     cccc cccc S00R ssss
+ *     iiic cccc cccc cccc
+ *
+ *     0000 0110 100n nnnn = CMOVMC *Rs+,n,S,c,ID
+ *     cccc cccc S00R ssss
+ *     iiic cccc cccc cccc
+ *
+ *     0000 1000 001n nnnn = CMOVMC -*Rs,n,S,c,ID
+ *     cccc cccc S00R ssss
+ *     iiic cccc cccc cccc
+ *
+ *     0000 0110 111R dddd = CMOVMC *Rs+,Rd,S,c,ID
+ *     cccc cccc S00R ssss
+ *     iiic cccc cccc cccc
+ *
+ *     0011 01kk kkkR dddd = CMPK k,Rd
+ *
+ *     0000 1010 100R dddd = CVDXYL Rd
+ *
+ *     0000 1010 011R dddd = CVMXYL Rd
+ *
+ *     1110 101s sssR dddd = CVSXYL Rs,Rd
+ *
+ *     0000 0010 101R dddd = EXGPS Rd
+ *
+ *     1101 1110 Z001 1010 = FLINE Z
+ *
+ *     0000 1010 1011 1011 = FPIXEQ
+ *
+ *     0000 1010 1101 1011 = FPIXNE
+ *
+ *     0000 0010 110R dddd = GETPS Rd
+ *
+ *     0000 0000 0100 0000 = IDLE
+ *
+ *     0000 1100 0101 0111 = LINIT
+ *
+ *     0000 0000 1000 0000 = MWAIT
+ *
+ *     0000 1010 0011 0111 = PFILL XY
+ *
+ *     0000 1110 0001 0111 = PIXBLT L,M,L
+ *
+ *     0000 1000 0110 0000 = RETM
+ *
+ *     0111 101s sssR dddd = RMO Rs,Rd
+ *
+ *     0000 0010 100R dddd = RPIX Rd
+ *
+ *     0000 0010 0111 0011 = SETCDP
+ *
+ *     0000 0010 1111 1011 = SETCMP
+ *
+ *     0000 0010 0101 0001 = SETCSP
+ *
+ *     0111 111s sssR dddd = SWAPF *Rs,Rd,0
+ *
+ *     0000 1110 1111 1010 = TFILL XY
+ *
+ *     0000 1000 0000 1111 = TRAPL
+ *
+ *     0000 1000 0101 0111 = VBLT B,L
+ *
+ *     0000 1010 0101 0111 = VFILL L
+ *
+ *     0000 1010 0000 0000 = VLCOL
+ */
 
 
 #define ADD_XYI(R)								\

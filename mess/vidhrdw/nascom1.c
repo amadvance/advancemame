@@ -1,12 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Dirk Best
-/***************************************************************************
-
-  nascom1.c
-
-  Functions to emulate the video hardware of the nascom1.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the nascom1.
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"

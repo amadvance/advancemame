@@ -1,10 +1,5 @@
 // license:BSD-3-Clause
 // copyright-holders:Dan Boris, Curt Coder
-/****************************************************************************
- *
-
- *
- ***************************************************************************/
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -31,19 +26,19 @@ int DasmCOP411(char *buffer, unsigned pc)
 	if ((op >= 0x80 && op <= 0xBE) || (op >= 0xC0 && op <= 0xFE)) {
 
 
-		if ((pc & 0x3E0) >= 0x80 && (pc & 0x3E0) < 0x100) //JP pages 2,3
+		if ((pc & 0x3E0) >= 0x80 && (pc & 0x3E0) < 0x100) /* JP pages 2,3 */
 		{
 			addr = (UINT16)((pc & 0x380) | (op & 0x7F));
 			sprintf(buffer,"JP %x",addr);
 		}
 		else
 		{
-			if ((op & 0xC0) == 0xC0) //JP other pages
+			if ((op & 0xC0) == 0xC0) /* JP other pages */
 			{
 				addr = (UINT16)((pc & 0x3C0) | (op & 0x3F));
 				sprintf(buffer,"JP %x",addr);
 			}
-			else					//JSRP
+			else					/* JSRP */
 			{
 				addr = (UINT16)(0x80 | (op & 0x3F));
 				sprintf(buffer,"JSRP %x",addr);
@@ -354,81 +349,81 @@ int DasmCOP411(char *buffer, unsigned pc)
 			sprintf(buffer,"LBI 3,0");
 			break;
 
-		// COMP
+		/* COMP */
 		case 0x40:
 			sprintf(buffer,"COMP");
 			break;
 
-		//RMB 2
+		/* RMB 2 */
 		case 0x42:
 			sprintf(buffer,"RMB 2");
 			break;
 
-		//RMB 3
+		/* RMB 3 */
 		case 0x43:
 			sprintf(buffer,"RMB 3");
 			break;
 
-		//NOP
+		/* NOP */
 		case 0x44:
 			sprintf(buffer,"NOP");
 			break;
 
-		//RMB 1
+		/* RMB 1 */
 		case 0x45:
 			sprintf(buffer,"RMB 1");
 			break;
 
-		//SMB 2
+		/* SMB 2 */
 		case 0x46:
 			sprintf(buffer,"SMB 2");
 			break;
 
-		//SMB 1
+		/* SMB 1 */
 		case 0x47:
 			sprintf(buffer,"SMB 1");
 			break;
 
-		//RET
+		/* RET */
 		case 0x48:
 			sprintf(buffer,"RET");
 			break;
 
-		//RETSK
+		/* RETSK */
 		case 0x49:
 			sprintf(buffer,"RETSK");
 			break;
 
-		//SMB 3
+		/* SMB 3 */
 		case 0x4B:
 			sprintf(buffer,"SMB 3");
 			break;
 
-		//RMB 0
+		/* RMB 0 */
 		case 0x4C:
 			sprintf(buffer,"RMB 0");
 			break;
 
-		//SMB 0
+		/* SMB 0 */
 		case 0x4D:
 			sprintf(buffer,"SMB 0");
 			break;
 
-		//CBA
+		/* CBA */
 		case 0x4E:
 			sprintf(buffer,"CBA");
 			break;
 
-		//XAS
+		/* XAS */
 		case 0x4F:
 			sprintf(buffer,"XAS");
 			break;
 
-		//CAB
+		/* CAB */
 			sprintf(buffer,"CAB");
 			break;
 
-		//ASIC
+		/* ASIC */
 		case 0x51:
 			sprintf(buffer,"AISC 1");
 			break;
@@ -513,7 +508,7 @@ int DasmCOP411(char *buffer, unsigned pc)
 			cnt = 2;
 			break;
 
-		//STII
+		/* STII */
 		case 0x70:
 			sprintf(buffer,"STII 0");
 			break;

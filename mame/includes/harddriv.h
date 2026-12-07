@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Driver for Atari polygon racer games
-
-**************************************************************************/
-
-/*----------- defined in machine/harddriv.c -----------*/
+/*
+ * Driver for Atari polygon racer games
+ */
 
 extern INT8 hdcpu_main;
 extern INT8 hdcpu_gsp;
@@ -173,8 +169,6 @@ READ16_HANDLER( hdadsp_speedup_r );
 READ16_HANDLER( hdds3_speedup_r );
 
 
-/*----------- defined in sndhrdw/harddriv.c -----------*/
-
 void hdsnd_init(void);
 
 extern UINT16 *hdsnddsp_ram;
@@ -214,8 +208,6 @@ READ16_HANDLER( hdsnddsp_rom_r );
 READ16_HANDLER( hdsnddsp_comram_r );
 READ16_HANDLER( hdsnddsp_compare_r );
 
-
-/*----------- defined in vidhrdw/harddriv.c -----------*/
 
 extern UINT8 hdgsp_multisync;
 extern UINT8 *hdgsp_vram;

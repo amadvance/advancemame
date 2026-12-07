@@ -8,23 +8,11 @@ static int layer_colorbase[3],sprite_colorbase,bg_colorbase;
 static int layerpri[3];
 
 
-/***************************************************************************
-
-  Callbacks for the K052109
-
-***************************************************************************/
-
 static void tile_callback(int layer,int bank,int *code,int *color)
 {
 	*code |= ((*color & 0x03) << 8) | ((*color & 0x10) << 6) | ((*color & 0x0c) << 9) | (bank << 13);
 	*color = layer_colorbase[layer] + ((*color & 0xe0) >> 5);
 }
-
-/***************************************************************************
-
-  Callbacks for the K053245
-
-***************************************************************************/
 
 static void sprite_callback(int *code,int *color,int *priority_mask)
 {
@@ -38,12 +26,9 @@ static void sprite_callback(int *code,int *color,int *priority_mask)
 }
 
 
-/***************************************************************************
-
-    Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( parodius )
 {
 	K053251_vh_start();
@@ -57,7 +42,9 @@ VIDEO_START( parodius )
 	return 0;
 }
 
-/* useful function to sort the three tile layers by priority order */
+/**
+ * Useful function to sort the three tile layers by priority order
+ */
 static void sortlayers(int *layer,int *pri)
 {
 #define SWAP(a,b) \

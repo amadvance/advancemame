@@ -1,131 +1,124 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/*******************************************************************************
- Super Pinball Action (c) 1991 Tecmo
-********************************************************************************
- driver by David Haywood
- inputs, dipswitches etc by Stephh
-
--general info-------------------------------------------------------------------
-
- A Pinball Game from Tecmo, the Hardware seems to be somewhere between that used
- for Tecmo's classic game Ninja Gaiden (see gaiden.c) and that used in Comad's
- Gals Pinball (see galspnbl.c) I imagine Comad took the hardware that this uses
- as a basis for writing their game on, adding a couple of features such as the
- pixel layer.
-
--readme file--------------------------------------------------------------------
-
- Super Pinball Action
- (c)1991 Tecmo
-
- CPU  : MC68000P12
- Sound: Z80A YM3812 Y3014B M6295
- OSC  : 12.000MHz 22.656MHz 4.00MHz
-
- ------
- 9002-A
- ------
- ROMs:
- a-u68.1 - Main programs (27c101)
- a-u67.2 /
-
- a-u14.3 - Sound program (27512)
-
- a-u19 - Samples (27c1001)
-
- 1 custom chip (u94, surface scrached)
-
- ------
- 9002-B
- ------
- ROMs:
- b-u98  - Graphics (Mask, read as 27c2001)
- b-u99  |
- b-u104 |
- b-u105 /
-
-
- b-u110 - Graphics (Mask, read as 27c2001)
- b-u111 /
-
- Custom chips:
- U101, U102, U106, U107: surface scrached
- probably 2 pairs of TECMO-3&4
- U133: surface scrached
- probably TECMO-6
- U112: TECMO-5
-
- --- Team Japump!!! ---
- http://www.rainemu.com/japump/
- http://japump.i.am/
- Dumped by Noel Miruru
- 17/Oct/2000
-
--working notes------------------------------------------------------------------
-
- 68k interrupts
- lev 1 : 0x64 : ffff ffff - invalid
- lev 2 : 0x68 : ffff ffff - invalid
- lev 3 : 0x6c : 0000 1a0a - vblank?
- lev 4 : 0x70 : ffff ffff - invalid
- lev 5 : 0x74 : ffff ffff - invalid
- lev 6 : 0x78 : 0000 1ab2 - writes to 90031
- lev 7 : 0x7c : ffff ffff - invalid
-
- I can't use tilemap routines because they don't work with tiles having a
- greater height than width, which is the case on this game once its rotated.
-
-TODO : (also check the notes from the galspnbl.c driver)
-
-  - coin insertion is not recognized consistenly.
-  - sprite/tile priority is sometimes wrong (see 1st table when ball in bumpers).
-  - lots of unknown writes, what are they meant to do
-  - verify some of the code which is from the other drivers such as sprite
-    drawing as priorities are questionable in places
-  - add support for blended sprites.
-
-Unmapped writes (P.O.S.T.)
-
-cpu #0 (PC=00001C3A): unmapped memory word write to 00090080 = 0F30 & FFFF
-cpu #0 (PC=00001C42): unmapped memory word write to 00090090 = 0E00 & FFFF
-cpu #0 (PC=00001C4A): unmapped memory word write to 000900A0 = 0F74 & FFFF
-cpu #0 (PC=00001C52): unmapped memory word write to 000900B0 = 0FBA & FFFF
-cpu #0 (PC=00001C5A): unmapped memory word write to 000900C0 = 0FDA & FFFF
-cpu #0 (PC=00001C62): unmapped memory word write to 000900D0 = 0F20 & FFFF
-cpu #0 (PC=00001C6A): unmapped memory word write to 000900E0 = 0FE7 & FFFF
-cpu #0 (PC=00001C72): unmapped memory word write to 000900F0 = 0FF1 & FFFF
-cpu #0 (PC=00001C7A): unmapped memory word write to 000A0110 = 0001 & FFFF
-cpu #0 (PC=00001C80): unmapped memory word write to 000A0010 = 0001 & FFFF
-cpu #0 (PC=00001C88): unmapped memory word write to 000A0200 = 001F & FFFF
-cpu #0 (PC=00001C90): unmapped memory word write to 000A0202 = 0010 & FFFF
-cpu #0 (PC=00001C98): unmapped memory word write to 000A0204 = 00E0 & FFFF
-cpu #0 (PC=00001CA0): unmapped memory word write to 000A0206 = 0001 & FFFF
-cpu #0 (PC=00002BFA): unmapped memory word write to 00090000 = 0000 & 00FF
-cpu #0 (PC=00002C08): unmapped memory word write to 000A0100 = FF85 & FFFF
-cpu #0 (PC=00002C10): unmapped memory word write to 000A0000 = FF85 & FFFF
-cpu #0 (PC=00002C18): unmapped memory word write to 000A0108 = 0010 & FFFF
-cpu #0 (PC=00002C20): unmapped memory word write to 000A0008 = 0010 & FFFF
-cpu #0 (PC=00002C28): unmapped memory word write to 000A0104 = 0000 & FFFF
-cpu #0 (PC=00002C2E): unmapped memory word write to 000A010C = 0000 & FFFF
-cpu #0 (PC=00002C34): unmapped memory word write to 000A0004 = 0000 & FFFF
-cpu #0 (PC=00002C3A): unmapped memory word write to 000A000C = 0000 & FFFF
-cpu #0 (PC=00002C42): unmapped memory word write to 00090050 = 0004 & 00FF
-cpu #0 (PC=00001A14): unmapped memory word write to 00090020 = 00AA & 00FF
-cpu #0 (PC=00001A1A): unmapped memory word write to 00090030 = 0055 & 00FF
-
-   Unmapped writes (when Dip Switches are displayed)
-
-cpu #0 (PC=00001A14): unmapped memory word write to 00090020 = 00FF & 00FF
-cpu #0 (PC=00001A1A): unmapped memory word write to 00090030 = 00FF & 00FF
-
-   Unmapped writes (when grid is displayed)
-
-cpu #0 (PC=0000326A): unmapped memory word write to 00090010 = 00FF & 00FF (only once)
-cpu #0 (PC=00001A14): unmapped memory word write to 00090020 = 00F6 & 00FF
-cpu #0 (PC=00001A1A): unmapped memory word write to 00090030 = 00F7 & 00FF
-
-*******************************************************************************/
+/*
+ *  Super Pinball Action (c) 1991 Tecmo
+ *  driver by David Haywood
+ *  inputs, dipswitches etc by Stephh
+ *
+ * -general info-------------------------------------------------------------------
+ *
+ *  A Pinball Game from Tecmo, the Hardware seems to be somewhere between that used
+ *  for Tecmo's classic game Ninja Gaiden (see gaiden.c) and that used in Comad's
+ *  Gals Pinball (see galspnbl.c) I imagine Comad took the hardware that this uses
+ *  as a basis for writing their game on, adding a couple of features such as the
+ *  pixel layer.
+ *
+ * -readme file--------------------------------------------------------------------
+ *
+ *  Super Pinball Action
+ *  (c)1991 Tecmo
+ *
+ *  CPU  : MC68000P12
+ *  Sound: Z80A YM3812 Y3014B M6295
+ *  OSC  : 12.000MHz 22.656MHz 4.00MHz
+ *
+ *  9002-A
+ *  ROMs:
+ *  a-u68.1 - Main programs (27c101)
+ *  a-u67.2 /
+ *
+ *  a-u14.3 - Sound program (27512)
+ *
+ *  a-u19 - Samples (27c1001)
+ *
+ *  1 custom chip (u94, surface scrached)
+ *
+ *  9002-B
+ *  ROMs:
+ *  b-u98  - Graphics (Mask, read as 27c2001)
+ *  b-u99  |
+ *  b-u104 |
+ *  b-u105 /
+ *
+ *  b-u110 - Graphics (Mask, read as 27c2001)
+ *  b-u111 /
+ *
+ *  Custom chips:
+ *  U101, U102, U106, U107: surface scrached
+ *  probably 2 pairs of TECMO-3&4
+ *  U133: surface scrached
+ *  probably TECMO-6
+ *  U112: TECMO-5
+ *
+ *  --- Team Japump!!! ---
+ *  http://www.rainemu.com/japump/
+ *  http://japump.i.am/
+ *  Dumped by Noel Miruru
+ *  17/Oct/2000
+ *
+ * -working notes------------------------------------------------------------------
+ *
+ *  68k interrupts
+ *  lev 1 : 0x64 : ffff ffff - invalid
+ *  lev 2 : 0x68 : ffff ffff - invalid
+ *  lev 3 : 0x6c : 0000 1a0a - vblank?
+ *  lev 4 : 0x70 : ffff ffff - invalid
+ *  lev 5 : 0x74 : ffff ffff - invalid
+ *  lev 6 : 0x78 : 0000 1ab2 - writes to 90031
+ *  lev 7 : 0x7c : ffff ffff - invalid
+ *
+ *  I can't use tilemap routines because they don't work with tiles having a
+ *  greater height than width, which is the case on this game once its rotated.
+ *
+ * TODO : (also check the notes from the galspnbl.c driver)
+ *
+ *   - coin insertion is not recognized consistenly.
+ *   - sprite/tile priority is sometimes wrong (see 1st table when ball in bumpers).
+ *   - lots of unknown writes, what are they meant to do
+ *   - verify some of the code which is from the other drivers such as sprite
+ *     drawing as priorities are questionable in places
+ *   - add support for blended sprites.
+ *
+ * Unmapped writes (P.O.S.T.)
+ *
+ * cpu #0 (PC=00001C3A): unmapped memory word write to 00090080 = 0F30 & FFFF
+ * cpu #0 (PC=00001C42): unmapped memory word write to 00090090 = 0E00 & FFFF
+ * cpu #0 (PC=00001C4A): unmapped memory word write to 000900A0 = 0F74 & FFFF
+ * cpu #0 (PC=00001C52): unmapped memory word write to 000900B0 = 0FBA & FFFF
+ * cpu #0 (PC=00001C5A): unmapped memory word write to 000900C0 = 0FDA & FFFF
+ * cpu #0 (PC=00001C62): unmapped memory word write to 000900D0 = 0F20 & FFFF
+ * cpu #0 (PC=00001C6A): unmapped memory word write to 000900E0 = 0FE7 & FFFF
+ * cpu #0 (PC=00001C72): unmapped memory word write to 000900F0 = 0FF1 & FFFF
+ * cpu #0 (PC=00001C7A): unmapped memory word write to 000A0110 = 0001 & FFFF
+ * cpu #0 (PC=00001C80): unmapped memory word write to 000A0010 = 0001 & FFFF
+ * cpu #0 (PC=00001C88): unmapped memory word write to 000A0200 = 001F & FFFF
+ * cpu #0 (PC=00001C90): unmapped memory word write to 000A0202 = 0010 & FFFF
+ * cpu #0 (PC=00001C98): unmapped memory word write to 000A0204 = 00E0 & FFFF
+ * cpu #0 (PC=00001CA0): unmapped memory word write to 000A0206 = 0001 & FFFF
+ * cpu #0 (PC=00002BFA): unmapped memory word write to 00090000 = 0000 & 00FF
+ * cpu #0 (PC=00002C08): unmapped memory word write to 000A0100 = FF85 & FFFF
+ * cpu #0 (PC=00002C10): unmapped memory word write to 000A0000 = FF85 & FFFF
+ * cpu #0 (PC=00002C18): unmapped memory word write to 000A0108 = 0010 & FFFF
+ * cpu #0 (PC=00002C20): unmapped memory word write to 000A0008 = 0010 & FFFF
+ * cpu #0 (PC=00002C28): unmapped memory word write to 000A0104 = 0000 & FFFF
+ * cpu #0 (PC=00002C2E): unmapped memory word write to 000A010C = 0000 & FFFF
+ * cpu #0 (PC=00002C34): unmapped memory word write to 000A0004 = 0000 & FFFF
+ * cpu #0 (PC=00002C3A): unmapped memory word write to 000A000C = 0000 & FFFF
+ * cpu #0 (PC=00002C42): unmapped memory word write to 00090050 = 0004 & 00FF
+ * cpu #0 (PC=00001A14): unmapped memory word write to 00090020 = 00AA & 00FF
+ * cpu #0 (PC=00001A1A): unmapped memory word write to 00090030 = 0055 & 00FF
+ *
+ *    Unmapped writes (when Dip Switches are displayed)
+ *
+ * cpu #0 (PC=00001A14): unmapped memory word write to 00090020 = 00FF & 00FF
+ * cpu #0 (PC=00001A1A): unmapped memory word write to 00090030 = 00FF & 00FF
+ *
+ *    Unmapped writes (when grid is displayed)
+ *
+ * cpu #0 (PC=0000326A): unmapped memory word write to 00090010 = 00FF & 00FF (only once)
+ * cpu #0 (PC=00001A14): unmapped memory word write to 00090020 = 00F6 & 00FF
+ * cpu #0 (PC=00001A1A): unmapped memory word write to 00090030 = 00F7 & 00FF
+ */
 
 #include "driver.h"
 #include "sound/okim6295.h"
@@ -161,7 +154,7 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( spbactn_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x00000, 0x3ffff) AM_WRITE(MWA16_ROM)
-	AM_RANGE(0x40000, 0x43fff) AM_WRITE(MWA16_RAM)	// main ram
+	AM_RANGE(0x40000, 0x43fff) AM_WRITE(MWA16_RAM)	/* main ram */
 	AM_RANGE(0x50000, 0x50fff) AM_WRITE(MWA16_RAM) AM_BASE(&spbactn_spvideoram)
 	AM_RANGE(0x60000, 0x67fff) AM_WRITE(MWA16_RAM) AM_BASE(&spbactn_fgvideoram)
 	AM_RANGE(0x70000, 0x77fff) AM_WRITE(MWA16_RAM) AM_BASE(&spbactn_bgvideoram)
@@ -170,7 +163,7 @@ static ADDRESS_MAP_START( spbactn_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	/* this is an awful lot of unknowns */
 	AM_RANGE(0x90000, 0x90001) AM_WRITE(MWA16_NOP)
 	AM_RANGE(0x90010, 0x90011) AM_WRITE(soundcommand_w)
-//  AM_RANGE(0x90020, 0x90021) AM_WRITE(soundcommand_w)
+/* AM_RANGE(0x90020, 0x90021) AM_WRITE(soundcommand_w) */
 	AM_RANGE(0x90030, 0x90031) AM_WRITE(MWA16_NOP)
 
 	AM_RANGE(0x90080, 0x90081) AM_WRITE(MWA16_NOP)
@@ -223,8 +216,8 @@ INPUT_PORTS_START( spbactn )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 )		// Left flipper
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON3 )		// "Shake"
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 )		/* Left flipper */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON3 )		/* "Shake" */
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
@@ -233,15 +226,15 @@ INPUT_PORTS_START( spbactn )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNKNOWN )		// "Shake" (duplicated)
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2 )		// Right flipper
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNKNOWN )		/* "Shake" (duplicated) */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2 )		/* Right flipper */
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	PORT_START	/* IN2 */
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_COIN1 )
 	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_COIN2 )
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_START1 )		// Press mulitple times for multiple players
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_START1 )		/* Press mulitple times for multiple players */
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -267,7 +260,7 @@ INPUT_PORTS_START( spbactn )
 	PORT_DIPSETTING(    0x28, "1 Coin/1 Credit 2/3" )
 	PORT_DIPSETTING(    0x30, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(    0x00, "1 Coin/1 Credit 5/6" )
-	PORT_DIPNAME( 0xc0, 0xc0, DEF_STR( Lives ) )		// Balls
+	PORT_DIPNAME( 0xc0, 0xc0, DEF_STR( Lives ) )		/* Balls */
 	PORT_DIPSETTING(    0x00, "2" )
 	PORT_DIPSETTING(    0xc0, "3" )
 	PORT_DIPSETTING(    0x80, "4" )
@@ -284,16 +277,16 @@ INPUT_PORTS_START( spbactn )
 	PORT_DIPSETTING(    0x0c, "200k and 800k" )
 	PORT_DIPSETTING(    0x08, "200k" )
 	PORT_DIPSETTING(    0x00, DEF_STR( None ) )
-	PORT_DIPNAME( 0x10, 0x10, "Hit Difficulty" )		// From .xls file - WHAT does that mean ?
+	PORT_DIPNAME( 0x10, 0x10, "Hit Difficulty" )		/* From .xls file - WHAT does that mean ? */
 	PORT_DIPSETTING(    0x10, DEF_STR( Normal ) )
 	PORT_DIPSETTING(    0x00, "Difficult" )
-	PORT_DIPNAME( 0x20, 0x20, "Display Instructions" )	// "Change Software" in .xls file
+	PORT_DIPNAME( 0x20, 0x20, "Display Instructions" )	/* "Change Software" in .xls file */
 	PORT_DIPSETTING(    0x00, DEF_STR( No ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Yes ) )
-	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Demo_Sounds ) )	// To be confirmed
+	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Demo_Sounds ) )	/* To be confirmed */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x80, "Match" )				// Check code at 0x00bf8c
+	PORT_DIPNAME( 0x80, 0x80, "Match" )				/* Check code at 0x00bf8c */
 	PORT_DIPSETTING(    0x80, "1/20" )
 	PORT_DIPSETTING(    0x00, "1/40" )
 INPUT_PORTS_END

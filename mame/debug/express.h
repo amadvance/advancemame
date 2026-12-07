@@ -1,22 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    express.h
-    Generic expressions engine.
-    Written by Aaron Giles
-    Copyright (c) 2006, Aaron Giles
-
-***************************************************************************/
+/*
+ * Generic expressions engine.
+ * Written by Aaron Giles
+ * Copyright (c) 2006, Aaron Giles
+ */
 
 #ifndef __EXPRESS_H__
 #define __EXPRESS_H__
 
 #include "mamecore.h"
-
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
 
 /* maximum number of parameters in a function call */
 #define MAX_FUNCTION_PARAMS					(16)
@@ -50,10 +43,6 @@
 
 
 
-/***************************************************************************
-    MACROS
-***************************************************************************/
-
 /* expression error assembly/disassembly macros */
 #define EXPRERR_ERROR_CLASS(x)				((x) >> 16)
 #define EXPRERR_ERROR_OFFSET(x)				((x) & 0xffff)
@@ -76,10 +65,6 @@
 #define MAKE_EXPRERR_TOO_MANY_STRINGS(x)	MAKE_EXPRERR(EXPRERR_TOO_MANY_STRINGS, (x))
 
 
-
-/***************************************************************************
-    TYPE DEFINITIONS
-***************************************************************************/
 
 /* symbol_entry describes a symbol in a symbol table */
 typedef struct _symbol_entry symbol_entry;
@@ -127,19 +112,11 @@ typedef UINT32 EXPRERR;
 
 
 
-/***************************************************************************
-    EXTERNAL DEPENDENCIES
-***************************************************************************/
-
 /* These must be provided by the caller */
 UINT64 	external_read_memory(int space, UINT32 offset, int size);
 void	external_write_memory(int space, UINT32 offset, int size, UINT64 value);
 
 
-
-/***************************************************************************
-    FUNCTION PROTOTYPES
-***************************************************************************/
 
 /* expression evaluation */
 EXPRERR 					expression_evaluate(const char *expression, const symbol_table *table, UINT64 *result);

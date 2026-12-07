@@ -1,20 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail, Nicola Salmoria
-/*************************************************************************
-
-  Volfied C-Chip Protection
-  =========================
-
-  The C-Chip (Taito TC0030CMD) is an unidentified mask programmed
-  microcontroller of some sort with 64 pins.  It probably has
-  about 2k of ROM and 8k of RAM.
-
-  Cheat:
-    volfied:0:100191:00:001:Complete level with 99.9% Now!
-    volfied:0:100192:99:501:Complete level with 99.9% Now! (2/3)
-    volfied:0:100193:09:501:Complete level with 99.9% Now! (3/3)
-
-*************************************************************************/
+/*
+ * Volfied C-Chip Protection
+ *
+ * The C-Chip (Taito TC0030CMD) is an unidentified mask programmed
+ * microcontroller of some sort with 64 pins.  It probably has
+ * about 2k of ROM and 8k of RAM.
+ *
+ * Cheat:
+ *   volfied:0:100191:00:001:Complete level with 99.9% Now!
+ *   volfied:0:100192:99:501:Complete level with 99.9% Now! (2/3)
+ *   volfied:0:100193:09:501:Complete level with 99.9% Now! (3/3)
+ */
 
 #include "driver.h"
 
@@ -287,7 +284,7 @@ static const UINT16* palette_data_lookup[] =
 
 static void timer_callback(int param)
 {
-	// Palette commands - palette data written to bank 0: $10 - $af
+	/* Palette commands - palette data written to bank 0: $10 - $af */
 	if (current_cmd>=0x1 && current_cmd<0x12)
 	{
 		const UINT16* palette_data=palette_data_lookup[current_cmd];
@@ -299,7 +296,7 @@ static void timer_callback(int param)
 		}
 	}
 
-	// Unknown command - result written to bank 0: $23
+	/* Unknown command - result written to bank 0: $23 */
 	if (current_cmd>=0x81 && current_cmd<0x92)
 	{
 		switch (current_cmd)
@@ -327,12 +324,6 @@ static void timer_callback(int param)
 	current_cmd=0;
 }
 
-/*************************************
- *
- * Writes to C-Chip - Important Bits
- *
- *************************************/
-
 WRITE16_HANDLER( volfied_cchip_bank_w )
 {
 	current_bank=data&7;
@@ -341,9 +332,6 @@ WRITE16_HANDLER( volfied_cchip_bank_w )
 WRITE16_HANDLER( volfied_cchip_data_w )
 {
 	cchip_ram[(current_bank * 0x400) + offset]=data;
-
-//  if (offset!=0x8)
-//      logerror("%08x:  volfied c write %04x %04x\n", activecpu_get_pc(), offset,data);
 
 	if (current_bank == 0)
 	{
@@ -359,39 +347,38 @@ WRITE16_HANDLER( volfied_cchip_data_w )
 
 		if (offset == 0x3fe)
 		{
-			/*******************
-            (This table stored in ROM at $146a8)
-            (Level number stored at $100198.b, from $100118.b, from $100098.b)
-            (Level number at at $b34 stored to $100098.b)
-
-            round 01 => data $0A
-            round 02 => data $01
-            round 03 => data $03
-            round 04 => data $08
-            round 05 => data $05
-            round 06 => data $04
-            round 07 => data $0B
-            round 08 => data $09
-            round 09 => data $07
-            round 10 => data $06
-            round 11 => data $0E
-            round 12 => data $0D
-            round 13 => data $02
-            round 14 => data $0C
-            round 15 => data $0F
-            round 16 => data $10
-            final    => data $11
-
-            ********************/
+			/*
+			 * (This table stored in ROM at $146a8)
+			 * (Level number stored at $100198.b, from $100118.b, from $100098.b)
+			 * (Level number at at $b34 stored to $100098.b)
+			 *
+			 * round 01 => data $0A
+			 * round 02 => data $01
+			 * round 03 => data $03
+			 * round 04 => data $08
+			 * round 05 => data $05
+			 * round 06 => data $04
+			 * round 07 => data $0B
+			 * round 08 => data $09
+			 * round 09 => data $07
+			 * round 10 => data $06
+			 * round 11 => data $0E
+			 * round 12 => data $0D
+			 * round 13 => data $02
+			 * round 14 => data $0C
+			 * round 15 => data $0F
+			 * round 16 => data $10
+			 * final    => data $11
+			 */
 
 			current_cmd = data;
 
-			// Palette request cmd - verified to take around 122242 68000 cycles to complete
+			/* Palette request cmd - verified to take around 122242 68000 cycles to complete */
 			if (current_cmd >= 0x1 && current_cmd < 0x12)
 			{
 				timer_set(TIME_IN_CYCLES(122242,0), 0, timer_callback);
 			}
-			// Unknown cmd - verified to take around 105500 68000 cycles to complete
+			/* Unknown cmd - verified to take around 105500 68000 cycles to complete */
 			else if (current_cmd >= 0x81 && current_cmd < 0x92)
 			{
 				timer_set(TIME_IN_CYCLES(105500,0), 0, timer_callback);
@@ -403,7 +390,7 @@ WRITE16_HANDLER( volfied_cchip_data_w )
 			}
 		}
 
-		// Some kind of timer command
+		/* Some kind of timer command */
 		if (offset == 0x3ff)
 		{
 			current_flag = data;
@@ -412,18 +399,12 @@ WRITE16_HANDLER( volfied_cchip_data_w )
 }
 
 
-/*************************************
- *
- * Reads from C-Chip
- *
- *************************************/
-
 READ16_HANDLER( volfied_cchip_status_r )
 {
 	/*
-        Bit 0x4 = Error signal
-        Bit 0x1 = Ready signal
-    */
+	 * Bit 0x4 = Error signal
+	 * Bit 0x1 = Ready signal
+	 */
 	return 0x1; /* Return 0x5 for C-Chip error */
 }
 
@@ -442,19 +423,17 @@ READ16_HANDLER( volfied_cchip_data_r )
 		}
 	}
 
-//  if (activecpu_get_pc()!=0x15ca8 && activecpu_get_pc()!=0x15cd8 && activecpu_get_pc()!=0x15cde)
-//      logerror("%08x:  volfied c read %04x (bank %04x)\n", activecpu_get_pc(), offset, current_bank);
-
 	/* Unknown */
 	if (current_bank == 2 && offset == 0x005)
 	{
-		/* Not fully understood - Game writes:
-            0001a0c2:  volfied c write 0005 00aa
-            0001a0ca:  volfied c write 0006 0055
-            0001a0d2:  volfied c write 0004 0065
-
-            Then expects 0x7c to replace the 0xaa some time later.
-        */
+		/*
+		 * Not fully understood - Game writes:
+		 *  0001a0c2:  volfied c write 0005 00aa
+		 *  0001a0ca:  volfied c write 0006 0055
+		 *  0001a0d2:  volfied c write 0004 0065
+		 *
+		 *  Then expects 0x7c to replace the 0xaa some time later.
+		 */
 		return 0x7c;                /* makes worm in round 1 appear */
 	}
 
@@ -473,12 +452,6 @@ READ16_HANDLER( volfied_cchip_data_r )
 	return cchip_ram[(current_bank * 0x400) + offset];
 }
 
-
-/*************************************
- *
- * C-Chip State Saving
- *
- *************************************/
 
 void volfied_cchip_init(void)
 {

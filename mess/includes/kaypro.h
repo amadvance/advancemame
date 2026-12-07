@@ -1,14 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Robbbert
-/******************************************************************************
+/*
+ * Interface for Kaypro 2x
  *
- *	kaypro.h
- *
- *	interface for Kaypro 2x
- *
- *	Juergen Buchmueller, July 1998
- *
- ******************************************************************************/
+ * Juergen Buchmueller, July 1998
+ */
 
 #include "machine/wd17xx.h"
 #include "machine/cpm_bios.h"

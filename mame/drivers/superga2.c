@@ -1,9 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, Sergey Svishchev
 /*
-    Nippel Super Games ][
-    An arcade board designed to run modified games from Apple ][.
-*/
+ * Nippel Super Games ][
+ * An arcade board designed to run modified games from Apple ][.
+ */
 
 #include "driver.h"
 #include "cpu/m6502/m6502.h"

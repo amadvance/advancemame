@@ -1,230 +1,215 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-    Data East 32 bit ARM based games:
-
-    Captain America
-    Dragon Gun
-    Fighter's History
-    Locked 'N Loaded
-    Night Slashers
-    Tattoo Assassins
-
-
-    Emulation by Bryan McPhail, mish@tendril.co.uk.  Thank you to Tim,
-    Avedis and Stiletto for many things including work on Fighter's
-    History protection and tracking down Tattoo Assassins!
-
-    Captain America & Fighter's History - reset with both start buttons
-    held down for test mode.  Reset with player 1 start held in Fighter's
-    History for 'Pattern Editor'.
-
-    Tattoo Assassins is a prototype, it is thought only 25 test units
-    were manufactured and distributed to test arcades before the game
-    was recalled.  TA is the only game developed by Data East Pinball
-    in USA, rather than Data East Corporation in Japan.
-
-    Tattoo Assassins uses DE Pinball soundboard 520-5077-00 R
-
-
-    Todo:
-    
-    Due to an un-emulated protection the behavior of the two final 
-    bosses is altered: Clown just dodges or parries; in the stage 
-    against Karnov the player automatically wins to avoid a possible 
-    bug, and thus having the possibility to see the ending. (Scandy)
-   
-    Tattoo Assassins & Dragongun use an unemulated chip (Ace/Jack) for
-    special blending effects.  It's exact effect is unclear.
-
-    Video backgrounds in Dragongun?
-
-
-
-Locked 'n Loaded (US)
-Data East Corporation (c) 1994
-
-DE-0359-2 PCB Layout - Same PCB as used for Dragon Gun, see comment below:
-
-------------------------------------------------------------
-|     32.220MHz   28.000MHz                 8M-7    8M-3   |
-|                                          MBM-05  MBM-03  |
-|         NH06-0   HuC6280A                 8M-5    8M-1   |
-|           YM2151                         MBM-04  MBM-02  |
---+                                                        |
---+           MBM-07                                       |
-|             MAR-07                74                     |
-| M6295 M6295 MBM-06                       MBM-01  NH05-0  |
-| M6295                                    MBM-00  NH04-0  |
-|                                      74                  |
-|J                                                         |
-|A                                                         |
-|M                                                         |
-|M                                          2M-5    2M-4   |
-|A  113                                    NH03-0  NH01-0  |
-|                                  101      2M-7    2M-6   |
---+                                        NH02-0  NH00-0  |
---+ DSW1   146                                             |
-|A             93C45                                       |
-|U                                +-------------------------+
-|X                                |         DE-0406-1       |
---|       ADC0808CCN              |       AUX PCB with      |
-  --------------------------------|      Gun Connectors     |
-                                  --------------------------+
-
-2M-4 through 2M-7 are empty sockets for additional program ROMs (used by dragon Gun)
-Odd numbered 8M are empty sockets
-AUX edge connector is a 48 pin type simular to those used on Namco System 11, 12, ect
-
-
-DE-0360-4 ROM board Layout:
-
-------------------------------------------------------------
-| CN2                   TC524256BZ-10 TC524256BZ-10  MAR-17|
-|                       TC524256BZ-10 TC524256BZ-10  MAR-18|
-| HM65256BLSP-10        TC524256BZ-10 TC524256BZ-10  MAR-19|
-| 16 of these chips     TC524256BZ-10 TC524256BZ-10  MAR-20|
-| in this area                                       MAR-21|
-|                                       Intel i750   MAR-22|
-|         187     23.000MHz                          MAR-23|
-|MBM-08                                              MAR-24|
-|MBM-09             20.0000MHz                       MAR-25|
-|MBM-10                                      145     MAR-26|
-|MBM-11  186                                         MAR-27|
-|MBM-12                                              MAR-28|
-|MBM-13                                                    |
-|MBM-14 PAL16L8BCN                          Intel i750     |
-|MBM-15 PAL16L8BCN                                         |
-| CN1                           25.000MHz      PAL16L8BCN  |
-------------------------------------------------------------
-
-CN1 = Triple row 32 pin connector
-CN2 = Dual row 32 pin connector
-
-Locked 'n Loaded appears to be a conversion of Dragon Gun (c) 1993 as
-there are 12 surface mounted GFX roms and 1 surface mounted sample rom
-left over from the conversion.  The roms labeled "MAR-xx" are those
-from Dragon Gun.
-
-
-
-Night Slashers
-Data East, 1993
-
-PCB Layout
-----------
-
-DE-0397-0   DEC-22VO
-|-----------------------------------------------------|
-| TA8205AH   Z80          |-----|              HBM-07 |
-|         6164    YM2151  | 52  |                     |
-|         LX02            |     | HBM-09       HBM-06 |
-|     YM3012      32MHz   |-----|                     |
-|  JP1   HBM-11   93C45                        HBM-05 |
-|CN2     HBM-10           |-----|                     |
-|  M6295(1)               | 52  |              HBM-04 |
-|     M6295(2)            |     |                     |
-|      |-----| |-----|    |-----|    |-----|   HBM-03 |
-|J     | 104 | | 153 |               | 52  |          |
-|A     |     | |     |     |-----|   |     |   HBM-02 |
-|M     |-----| |-----|     | 153 |   |-----|          |
-|M                         |     |           28.322MHz|
-|A                         |-----|                    |
-|    |-----| PAL                                      |
-|    | 99  | PROM              |-----| 6164    HBM-01 |
-|    |     |                   | 74  | 6164           |
-|    |-----|                   |     |         HBM-00 |
-|      |-----|  |-----|        |-----|                |
-|      | 153 |  | 200 |        |-----| 6164           |
-|      |     |  |     |        | 141 | 6164           |
-|      |-----|  |-----|        |     |   PAL          |
-|TEST_SW                       |-----|   PAL  |-----| |
-|                                             | 156 | |
-|           LH52250  LH52250   LX-01          |     | |
-|  CN3      LH52250  LH52250   LX-00          |-----| |
-|-----------------------------------------------------|
-Notes:
-       The CPU is chip 156. It's an encrypted ARM-based CPU. The CPU is running at 7.0805MHz [28.322/4]
-
-       Z80B      - Goldstar Z8400B, running at 3.5555MHz [32/9]
-       YM2151    - Yamaha YM2151 sound chip, running at 3.5555MHz [32/9]
-       OKI M6295 - Oki M6295 PCM Sample chip, (1) running at 1.000MHz [32/32]. Sample rate = 1000000 / 132
-                                              (2) running at 2.000MHz [32/16]. Sample rate = 2000000 / 132
-       6164      - UM6164BK-20 8K x8 SRAM
-       LH52250   - Sharp LH52250 32K x8 SRAM
-       93C45     - 128bytes x8 Serial EEPROM
-       PALs      - PAL 16L8ACN (x 2, near program ROMs, one at 3D labelled 'VM-00', one at 4D labelled 'VM-01')
-                   PAL 16l8ACN (near chip 99, located at 8J, labelled 'VM-02')
-       HSync     - 15.86kHz
-       VSync     - 58Hz
-       Custom ICs-
-                   DE #            Package Type      Additional #'s (for reference of scratched-off chips on other PCB's)
-                   ------------------------------------------------------------------------------------------------------
-                   156 (CPU)       100 Pin PQFP      932EV 301801
-                   141             160 Pin PQFP      24220F008
-                   74              160 Pin PQFP      24220F009
-                   99              208 Pin PQFP      L7A0967
-                   52 (x3)         128 Pin PQFP      9322EV 298251 VC5259-0001
-                   153 (x3)        144 Pin PQFP      L7A0888 9328
-                   104             100 Pin PQFP      L7A0717 9148
-                   200             100 Pin PQFP      JAPAN 9320PD027  (chip is darker black)
-
-       Other     - There's a small push button near the JAMMA connector to access test mode.
-                   All settings are via an on-board menu.
-
-                   All pinouts conform to standard JAMMA pinout.  Joystick is 8-way with 3 buttons used.
-
-                   JP1: 1-2 Sound Output in MONO
-                        2-3 Sound Output in STEREO
-
-                   CN2: 4 Pin connector (use when JP1 = 2-3)
-                        Pin #   Signal
-                         1      L-Speaker +
-                         2      L-Speaker -
-                         3      R-Speaker -
-                         4      R-Speaker +
-
-                   CN3: 15 Pin connector (Player 3)
-                        Pin #   Signal
-                         1      COIN SW3
-                         2      3P PUSH 3
-                         3      3P LEFT
-                         4      3P RIGHT
-                         5      3P UP
-                         6      3P DOWN
-                         7      3P PUSH 1
-                         8      3P PUSH 2
-                         9-13   NOT USED
-                         14-15  GND
-
-
-       ROMs      - MAINPRG1.1F     HN27C4096      \
-                   MAINPRG2.2F     HN27C4096      /  Main Program (no ROM stickers attached, DE ROM code unknown)
-
-                   Japanese Version
-                   LX01-.2F        HN27C4096      \
-                   LX00-.1F        HN27C4096      /  Main Program (Japan version)
-
-                   MBH-00.8C   42 pin 16M MASK  (read as 27C160)    \
-                   MBH-01.9C   42 pin 16M MASK  (read as 27C160)    |
-                   MBH-02.14C  42 pin 16M MASK  (read as 27C160)    |
-                   MBH-03.15C  40 pin 4M MASK   (read as MX27C4100) |
-                   MBH-04.16C  42 pin 16M MASK  (read as 27C160)    |
-                   MBH-05.17C  40 pin 4M MASK   (read as MX27C4100) | GFX
-                   MBH-06.18C  32 pin 8M MASK   (read as 27C080)    |
-                   MBH-07.19C  32 pin 2M MASK   (read as 27C020)    |
-                   MBH-08.16E  40 pin 4M MASK   (read as MX27C2100) |
-                   MBH-09.18E  40 pin 4M MASK   (read as MX27C2100) /
-
-                   MBH-10.14L  32 pin 4M MASK   (read as 27C040)    \
-                   MBH-11.16L  32 pin 4M MASK   (read as 27C040)    / Sound (Samples)
-
-                   LX02-.17L   27C512                                 Sound Program
-
-                   PROM.9J     Fujitsu MB7124 compatible with 82S147  Labelled 'LN-00'
-
-***************************************************************************/
+/*
+ *     Data East 32 bit ARM based games:
+ *
+ *     Captain America
+ *     Dragon Gun
+ *     Fighter's History
+ *     Locked 'N Loaded
+ *     Night Slashers
+ *     Tattoo Assassins
+ *
+ *     Emulation by Bryan McPhail, mish@tendril.co.uk.  Thank you to Tim,
+ *     Avedis and Stiletto for many things including work on Fighter's
+ *     History protection and tracking down Tattoo Assassins!
+ *
+ *     Captain America & Fighter's History - reset with both start buttons
+ *     held down for test mode.  Reset with player 1 start held in Fighter's
+ *     History for 'Pattern Editor'.
+ *
+ *     Tattoo Assassins is a prototype, it is thought only 25 test units
+ *     were manufactured and distributed to test arcades before the game
+ *     was recalled.  TA is the only game developed by Data East Pinball
+ *     in USA, rather than Data East Corporation in Japan.
+ *
+ *     Tattoo Assassins uses DE Pinball soundboard 520-5077-00 R
+ *
+ *     Todo:
+ *
+ *     Due to an un-emulated protection the behavior of the two final
+ *     bosses is altered: Clown just dodges or parries; in the stage
+ *     against Karnov the player automatically wins to avoid a possible
+ *     bug, and thus having the possibility to see the ending. (Scandy)
+ *
+ *     Tattoo Assassins & Dragongun use an unemulated chip (Ace/Jack) for
+ *     special blending effects.  It's exact effect is unclear.
+ *
+ *     Video backgrounds in Dragongun?
+ *
+ * Locked 'n Loaded (US)
+ * Data East Corporation (c) 1994
+ *
+ * DE-0359-2 PCB Layout - Same PCB as used for Dragon Gun, see comment below:
+ *
+ * |     32.220MHz   28.000MHz                 8M-7    8M-3   |
+ * |                                          MBM-05  MBM-03  |
+ * |         NH06-0   HuC6280A                 8M-5    8M-1   |
+ * |           YM2151                         MBM-04  MBM-02  |
+ * --+                                                        |
+ * --+           MBM-07                                       |
+ * |             MAR-07                74                     |
+ * | M6295 M6295 MBM-06                       MBM-01  NH05-0  |
+ * | M6295                                    MBM-00  NH04-0  |
+ * |                                      74                  |
+ * |J                                                         |
+ * |A                                                         |
+ * |M                                                         |
+ * |M                                          2M-5    2M-4   |
+ * |A  113                                    NH03-0  NH01-0  |
+ * |                                  101      2M-7    2M-6   |
+ * --+                                        NH02-0  NH00-0  |
+ * --+ DSW1   146                                             |
+ * |A             93C45                                       |
+ * |U                                +-------------------------+
+ * |X                                |         DE-0406-1       |
+ * --|       ADC0808CCN              |       AUX PCB with      |
+ *   --------------------------------|      Gun Connectors     |
+ *                                   --------------------------+
+ *
+ * 2M-4 through 2M-7 are empty sockets for additional program ROMs (used by dragon Gun)
+ * Odd numbered 8M are empty sockets
+ * AUX edge connector is a 48 pin type simular to those used on Namco System 11, 12, ect
+ *
+ * DE-0360-4 ROM board Layout:
+ *
+ * | CN2                   TC524256BZ-10 TC524256BZ-10  MAR-17|
+ * |                       TC524256BZ-10 TC524256BZ-10  MAR-18|
+ * | HM65256BLSP-10        TC524256BZ-10 TC524256BZ-10  MAR-19|
+ * | 16 of these chips     TC524256BZ-10 TC524256BZ-10  MAR-20|
+ * | in this area                                       MAR-21|
+ * |                                       Intel i750   MAR-22|
+ * |         187     23.000MHz                          MAR-23|
+ * |MBM-08                                              MAR-24|
+ * |MBM-09             20.0000MHz                       MAR-25|
+ * |MBM-10                                      145     MAR-26|
+ * |MBM-11  186                                         MAR-27|
+ * |MBM-12                                              MAR-28|
+ * |MBM-13                                                    |
+ * |MBM-14 PAL16L8BCN                          Intel i750     |
+ * |MBM-15 PAL16L8BCN                                         |
+ * | CN1                           25.000MHz      PAL16L8BCN  |
+ *
+ * CN1 = Triple row 32 pin connector
+ * CN2 = Dual row 32 pin connector
+ *
+ * Locked 'n Loaded appears to be a conversion of Dragon Gun (c) 1993 as
+ * there are 12 surface mounted GFX roms and 1 surface mounted sample rom
+ * left over from the conversion.  The roms labeled "MAR-xx" are those
+ * from Dragon Gun.
+ *
+ * Night Slashers
+ * Data East, 1993
+ *
+ * PCB Layout
+ *
+ * DE-0397-0   DEC-22VO
+ * |-----------------------------------------------------|
+ * | TA8205AH   Z80          |-----|              HBM-07 |
+ * |         6164    YM2151  | 52  |                     |
+ * |         LX02            |     | HBM-09       HBM-06 |
+ * |     YM3012      32MHz   |-----|                     |
+ * |  JP1   HBM-11   93C45                        HBM-05 |
+ * |CN2     HBM-10           |-----|                     |
+ * |  M6295(1)               | 52  |              HBM-04 |
+ * |     M6295(2)            |     |                     |
+ * |      |-----| |-----|    |-----|    |-----|   HBM-03 |
+ * |J     | 104 | | 153 |               | 52  |          |
+ * |A     |     | |     |     |-----|   |     |   HBM-02 |
+ * |M     |-----| |-----|     | 153 |   |-----|          |
+ * |M                         |     |           28.322MHz|
+ * |A                         |-----|                    |
+ * |    |-----| PAL                                      |
+ * |    | 99  | PROM              |-----| 6164    HBM-01 |
+ * |    |     |                   | 74  | 6164           |
+ * |    |-----|                   |     |         HBM-00 |
+ * |      |-----|  |-----|        |-----|                |
+ * |      | 153 |  | 200 |        |-----| 6164           |
+ * |      |     |  |     |        | 141 | 6164           |
+ * |      |-----|  |-----|        |     |   PAL          |
+ * |TEST_SW                       |-----|   PAL  |-----| |
+ * |                                             | 156 | |
+ * |           LH52250  LH52250   LX-01          |     | |
+ * |  CN3      LH52250  LH52250   LX-00          |-----| |
+ * |-----------------------------------------------------|
+ * Notes:
+ *        The CPU is chip 156. It's an encrypted ARM-based CPU. The CPU is running at 7.0805MHz [28.322/4]
+ *
+ *        Z80B      - Goldstar Z8400B, running at 3.5555MHz [32/9]
+ *        YM2151    - Yamaha YM2151 sound chip, running at 3.5555MHz [32/9]
+ *        OKI M6295 - Oki M6295 PCM Sample chip, (1) running at 1.000MHz [32/32]. Sample rate = 1000000 / 132
+ *                                               (2) running at 2.000MHz [32/16]. Sample rate = 2000000 / 132
+ *        6164      - UM6164BK-20 8K x8 SRAM
+ *        LH52250   - Sharp LH52250 32K x8 SRAM
+ *        93C45     - 128bytes x8 Serial EEPROM
+ *        PALs      - PAL 16L8ACN (x 2, near program ROMs, one at 3D labelled 'VM-00', one at 4D labelled 'VM-01')
+ *                    PAL 16l8ACN (near chip 99, located at 8J, labelled 'VM-02')
+ *        HSync     - 15.86kHz
+ *        VSync     - 58Hz
+ *        Custom ICs-
+ *                    DE #            Package Type      Additional #'s (for reference of scratched-off chips on other PCB's)
+ *                    156 (CPU)       100 Pin PQFP      932EV 301801
+ *                    141             160 Pin PQFP      24220F008
+ *                    74              160 Pin PQFP      24220F009
+ *                    99              208 Pin PQFP      L7A0967
+ *                    52 (x3)         128 Pin PQFP      9322EV 298251 VC5259-0001
+ *                    153 (x3)        144 Pin PQFP      L7A0888 9328
+ *                    104             100 Pin PQFP      L7A0717 9148
+ *                    200             100 Pin PQFP      JAPAN 9320PD027  (chip is darker black)
+ *
+ *        Other     - There's a small push button near the JAMMA connector to access test mode.
+ *                    All settings are via an on-board menu.
+ *
+ *                    All pinouts conform to standard JAMMA pinout.  Joystick is 8-way with 3 buttons used.
+ *
+ *                    JP1: 1-2 Sound Output in MONO
+ *                         2-3 Sound Output in STEREO
+ *
+ *                    CN2: 4 Pin connector (use when JP1 = 2-3)
+ *                         Pin #   Signal
+ *                          1      L-Speaker +
+ *                          2      L-Speaker -
+ *                          3      R-Speaker -
+ *                          4      R-Speaker +
+ *
+ *                    CN3: 15 Pin connector (Player 3)
+ *                         Pin #   Signal
+ *                          1      COIN SW3
+ *                          2      3P PUSH 3
+ *                          3      3P LEFT
+ *                          4      3P RIGHT
+ *                          5      3P UP
+ *                          6      3P DOWN
+ *                          7      3P PUSH 1
+ *                          8      3P PUSH 2
+ *                          9-13   NOT USED
+ *                          14-15  GND
+ *
+ *        ROMs      - MAINPRG1.1F     HN27C4096      \
+ *                    MAINPRG2.2F     HN27C4096      /  Main Program (no ROM stickers attached, DE ROM code unknown)
+ *
+ *                    Japanese Version
+ *                    LX01-.2F        HN27C4096      \
+ *                    LX00-.1F        HN27C4096      /  Main Program (Japan version)
+ *
+ *                    MBH-00.8C   42 pin 16M MASK  (read as 27C160)    \
+ *                    MBH-01.9C   42 pin 16M MASK  (read as 27C160)    |
+ *                    MBH-02.14C  42 pin 16M MASK  (read as 27C160)    |
+ *                    MBH-03.15C  40 pin 4M MASK   (read as MX27C4100) |
+ *                    MBH-04.16C  42 pin 16M MASK  (read as 27C160)    |
+ *                    MBH-05.17C  40 pin 4M MASK   (read as MX27C4100) | GFX
+ *                    MBH-06.18C  32 pin 8M MASK   (read as 27C080)    |
+ *                    MBH-07.19C  32 pin 2M MASK   (read as 27C020)    |
+ *                    MBH-08.16E  40 pin 4M MASK   (read as MX27C2100) |
+ *                    MBH-09.18E  40 pin 4M MASK   (read as MX27C2100) /
+ *
+ *                    MBH-10.14L  32 pin 4M MASK   (read as 27C040)    \
+ *                    MBH-11.16L  32 pin 4M MASK   (read as 27C040)    / Sound (Samples)
+ *
+ *                    LX02-.17L   27C512                                 Sound Program
+ *
+ *                    PROM.9J     Fujitsu MB7124 compatible with 82S147  Labelled 'LN-00'
+ */
 
 #include "driver.h"
 #include "cpu/arm/arm.h"
@@ -244,8 +229,6 @@ static void *raster_irq_timer;
 static UINT8 nslasher_sound_irq;
 
 extern void decrypt156(void);
-
-/**********************************************************************************/
 
 static void interrupt_gen(int scanline)
 {
@@ -267,22 +250,24 @@ static READ32_HANDLER( deco32_irq_controller_r )
 		cpunum_set_input_line(0, ARM_IRQ_LINE, CLEAR_LINE);
 		return 0;
 
-	case 3: /* Irq controller
-
-        Bit 0:  1 = Vblank active
-        Bit 1:  ? (Hblank active?  Captain America raster IRQ waits for this to go low)
-        Bit 2:
-        Bit 3:
-        Bit 4:  VBL Irq
-        Bit 5:  Raster IRQ
-        Bit 6:  Lightgun IRQ (on Lock N Load only)
-        Bit 7:
-        */
+	case 3:
+	/*
+	 * Irq controller
+	 *
+	 * Bit 0:  1 = Vblank active
+	 * Bit 1:  ? (Hblank active?  Captain America raster IRQ waits for this to go low)
+	 * Bit 2:
+	 * Bit 3:
+	 * Bit 4:  VBL Irq
+	 * Bit 5:  Raster IRQ
+	 * Bit 6:  Lightgun IRQ (on Lock N Load only)
+	 * Bit 7:
+	 */
 		if (cpu_getvblank())
 			return 0xffffff80 | 0x1 | 0x10; /* Assume VBL takes priority over possible raster/lightgun irq */
 
 		return 0xffffff80 | cpu_getvblank() | (cpu_getiloops() ? 0x40 : 0x20);
-//      return 0xffffff80 | cpu_getvblank() | (0x40); //test for lock load guns
+/* return 0xffffff80 | cpu_getvblank() | (0x40); //test for lock load guns */
 	}
 
 	logerror("%08x: Unmapped IRQ read %08x (%08x)\n",activecpu_get_pc(),offset,mem_mask);
@@ -318,8 +303,10 @@ static WRITE32_HANDLER( deco32_sound_w )
 
 static READ32_HANDLER( deco32_71_r )
 {
-	/* Bit 0x80 goes high when sprite DMA is complete, and low
-    while it's in progress, we don't bother to emulate it */
+	/*
+	 * Bit 0x80 goes high when sprite DMA is complete, and low
+	 * while it's in progress, we don't bother to emulate it
+	 */
 	return 0xffffffff;
 }
 
@@ -346,7 +333,7 @@ static READ32_HANDLER( fghthist_control_r )
 {
 	switch (offset) {
 	case 0: return 0xffff0000 | readinputport(0);
-	case 1: return 0xffff0000 | readinputport(1); //check top bits??
+	case 1: return 0xffff0000 | readinputport(1); /* check top bits?? */
 	case 2: return 0xfffffffe | EEPROM_read_bit();
 	}
 
@@ -362,12 +349,10 @@ static WRITE32_HANDLER( fghthist_eeprom_w )
 	}
 	else if (mem_mask&0x0000ff00)
 	{
-		// Volume port
+		/* Volume port */
 	}
 	  deco32_pri_w(0,data&0x1,0xffffffff); /* Bit 0 - layer priority toggle */
 }
-
-/**********************************************************************************/
 
 static READ32_HANDLER( dragngun_service_r )
 {
@@ -388,7 +373,7 @@ static READ32_HANDLER( dragngun_prot_r )
 	if (!strobe) strobe=8;
 	else strobe=0;
 
-//definitely vblank in locked load
+/* definitely vblank in locked load */
 
 	switch (offset<<1) {
 	case 0x140/2: return 0xffff0000 | readinputport(0); /* IN0 */
@@ -444,8 +429,6 @@ static WRITE32_HANDLER(dragngun_oki_2_w)
 	OKIM6295_data_2_w(0,data&0xff);
 }
 
-/**********************************************************************************/
-
 static int tattass_eprom_bit;
 
 static READ32_HANDLER( tattass_prot_r )
@@ -485,25 +468,24 @@ static WRITE32_HANDLER( tattass_control_w )
 	/* Eprom in low byte */
 	if (mem_mask==0xffffff00) { /* Byte write to low byte only (different from word writing including low byte) */
 		/*
-            The Tattoo Assassins eprom seems strange...  It's 1024 bytes in size, and 8 bit
-            in width, but offers a 'multiple read' mode where a bit stream can be read
-            starting at any byte boundary.
-
-            Multiple read mode:
-            Write 110aa000      [Read command, top two bits of address, 4 zeroes]
-            Write 00000000      [8 zeroes]
-            Write aaaaaaaa      [Bottom 8 bits of address]
-
-            Then bits are read back per clock, for as many bits as needed (NOT limited to byte
-            boundaries).
-
-            Write mode:
-            Write 000aa000      [Write command, top two bits of address, 4 zeroes]
-            Write 00000000      [8 zeroes]
-            Write aaaaaaaa      [Bottom 8 bits of address]
-            Write dddddddd      [8 data bits]
-
-        */
+		 * The Tattoo Assassins eprom seems strange...  It's 1024 bytes in size, and 8 bit
+		 * in width, but offers a 'multiple read' mode where a bit stream can be read
+		 * starting at any byte boundary.
+		 *
+		 * Multiple read mode:
+		 * Write 110aa000      [Read command, top two bits of address, 4 zeroes]
+		 * Write 00000000      [8 zeroes]
+		 * Write aaaaaaaa      [Bottom 8 bits of address]
+		 *
+		 * Then bits are read back per clock, for as many bits as needed (NOT limited to byte
+		 * boundaries).
+		 *
+		 * Write mode:
+		 * Write 000aa000      [Write command, top two bits of address, 4 zeroes]
+		 * Write 00000000      [8 zeroes]
+		 * Write aaaaaaaa      [Bottom 8 bits of address]
+		 * Write dddddddd      [8 data bits]
+		 */
 		if ((data&0x40)==0) {
 			if (bufPtr) {
 				int i;
@@ -589,7 +571,7 @@ static WRITE32_HANDLER( tattass_control_w )
 
 	/* Volume in high byte */
 	if (mem_mask==0xffff00ff) {
-		//TODO:  volume attenuation == ((data>>8)&0xff);
+		/* TODO:  volume attenuation == ((data>>8)&0xff); */
 		return;
 	}
 
@@ -607,15 +589,13 @@ static WRITE32_HANDLER( tattass_control_w )
 	/* Bit 0x100 ?? */
 }
 
-/**********************************************************************************/
-
 static READ32_HANDLER( nslasher_prot_r )
 {
 
 	switch (offset<<1) {
 	case 0x280: return readinputport(0) << 16| 0xffff; /* IN0 */
 	case 0x4c4: return readinputport(1) << 16| 0xffff; /* IN1 */
-	case 0x35a: return (EEPROM_read_bit()<< 16) | 0xffff; // Debug switch in low word??
+	case 0x35a: return (EEPROM_read_bit()<< 16) | 0xffff; /* Debug switch in low word?? */
 	}
 
 
@@ -657,8 +637,6 @@ static WRITE32_HANDLER( nslasheru_prot_w )
 	    cpunum_set_input_line(1,0,HOLD_LINE);
 	}
 }
-
-/**********************************************************************************/
 
 static ADDRESS_MAP_START( captaven_readmem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA32_ROM)
@@ -748,12 +726,12 @@ static ADDRESS_MAP_START( fghthist_writemem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x12002c, 0x12002f) AM_WRITE(fghthist_eeprom_w)
 	AM_RANGE(0x1201fc, 0x1201ff) AM_WRITE(deco32_sound_w)
 	AM_RANGE(0x140000, 0x140003) AM_WRITE(MWA32_NOP) /* VBL irq ack */
-	//148000 - IRQ mask (ca)...
+	/* 148000 - IRQ mask (ca)... */
 	AM_RANGE(0x168000, 0x169fff) AM_WRITE(deco32_buffered_palette_w) AM_BASE(&paletteram32)
 	AM_RANGE(0x16c008, 0x16c00b) AM_WRITE(deco32_palette_dma_w)
 
 	AM_RANGE(0x178000, 0x178fff) AM_WRITE(MWA32_RAM) AM_BASE(&spriteram32) AM_SIZE(&spriteram_size)
-	AM_RANGE(0x179000, 0x179fff) AM_WRITE(MWA32_RAM) AM_BASE(&spriteram32_2) // ?
+	AM_RANGE(0x179000, 0x179fff) AM_WRITE(MWA32_RAM) AM_BASE(&spriteram32_2) /* ? */
 	AM_RANGE(0x17c010, 0x17c013) AM_WRITE(buffer_spriteram32_w)
 
 	AM_RANGE(0x182000, 0x183fff) AM_WRITE(deco32_pf1_data_w) AM_BASE(&deco32_pf1_data)
@@ -827,8 +805,8 @@ static ADDRESS_MAP_START( dragngun_readmem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x218000, 0x21ffff) AM_READ(MRA32_RAM)
 	AM_RANGE(0x220000, 0x221fff) AM_READ(MRA32_RAM) /* Main spriteram */
 
-	AM_RANGE(0x204800, 0x204fff) AM_READ(MRA32_RAM) //0x10 byte increments only
-	AM_RANGE(0x228000, 0x2283ff) AM_READ(MRA32_RAM) //0x10 byte increments only
+	AM_RANGE(0x204800, 0x204fff) AM_READ(MRA32_RAM) /* 0x10 byte increments only */
+	AM_RANGE(0x228000, 0x2283ff) AM_READ(MRA32_RAM) /* 0x10 byte increments only */
 
 	AM_RANGE(0x300000, 0x3fffff) AM_READ(MRA32_ROM)
 
@@ -845,7 +823,7 @@ static ADDRESS_MAP_START( dragngun_writemem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x128000, 0x12800f) AM_WRITE(deco32_irq_controller_w)
 
 	AM_RANGE(0x130000, 0x131fff) AM_WRITE(deco32_buffered_palette_w) AM_BASE(&paletteram32)
-	AM_RANGE(0x138000, 0x138003) AM_WRITE(MWA32_NOP) // palette mode?  check
+	AM_RANGE(0x138000, 0x138003) AM_WRITE(MWA32_NOP) /* palette mode?  check */
 	AM_RANGE(0x138008, 0x13800b) AM_WRITE(deco32_palette_dma_w)
 
 	AM_RANGE(0x180000, 0x18001f) AM_WRITE(MWA32_RAM) AM_BASE(&deco32_pf12_control)
@@ -860,7 +838,7 @@ static ADDRESS_MAP_START( dragngun_writemem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x1e0000, 0x1e0fff) AM_WRITE(MWA32_RAM) AM_BASE(&deco32_pf3_rowscroll)
 	AM_RANGE(0x1e4000, 0x1e4fff) AM_WRITE(MWA32_RAM) AM_BASE(&deco32_pf4_rowscroll)
 
-	AM_RANGE(0x204800, 0x204fff) AM_WRITE(MWA32_RAM) // ace? 0x10 byte increments only  // 13f ff stuff
+	AM_RANGE(0x204800, 0x204fff) AM_WRITE(MWA32_RAM) /* ace? 0x10 byte increments only  // 13f ff stuff */
 
 	AM_RANGE(0x208000, 0x208fff) AM_WRITE(MWA32_RAM) AM_BASE(&dragngun_sprite_layout_0_ram)
 	AM_RANGE(0x20c000, 0x20cfff) AM_WRITE(MWA32_RAM) AM_BASE(&dragngun_sprite_layout_1_ram)
@@ -885,7 +863,7 @@ static ADDRESS_MAP_START( lockload_readmem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x120000, 0x120fff) AM_READ(dragngun_prot_r)
 	AM_RANGE(0x128000, 0x12800f) AM_READ(deco32_irq_controller_r)
 	AM_RANGE(0x130000, 0x131fff) AM_READ(MRA32_RAM)
-	AM_RANGE(0x138000, 0x138003) AM_READ(MRA32_RAM) //palette dma complete in bit 0x8? ack?  return 0 else tight loop
+	AM_RANGE(0x138000, 0x138003) AM_READ(MRA32_RAM) /* palette dma complete in bit 0x8? ack?  return 0 else tight loop */
 
 	AM_RANGE(0x170000, 0x170007) AM_READ(lockload_gun_mirror_r) /* Not on Dragongun */
 
@@ -907,14 +885,14 @@ static ADDRESS_MAP_START( lockload_readmem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x218000, 0x21ffff) AM_READ(MRA32_RAM)
 	AM_RANGE(0x220000, 0x221fff) AM_READ(MRA32_RAM) /* Main spriteram */
 
-	AM_RANGE(0x204800, 0x204fff) AM_READ(MRA32_RAM) //0x10 byte increments only
-	AM_RANGE(0x228000, 0x2283ff) AM_READ(MRA32_RAM) //0x10 byte increments only
+	AM_RANGE(0x204800, 0x204fff) AM_READ(MRA32_RAM) /* 0x10 byte increments only */
+	AM_RANGE(0x228000, 0x2283ff) AM_READ(MRA32_RAM) /* 0x10 byte increments only */
 
 	AM_RANGE(0x300000, 0x3fffff) AM_READ(MRA32_ROM)
 
 	AM_RANGE(0x400000, 0x400003) AM_READ(dragngun_oki_2_r)
 	AM_RANGE(0x420000, 0x420003) AM_READ(dragngun_eeprom_r)
-//  AM_RANGE(0x438000, 0x438003) AM_READ(dragngun_lightgun_r)
+/* AM_RANGE(0x438000, 0x438003) AM_READ(dragngun_lightgun_r) */
 	AM_RANGE(0x440000, 0x440003) AM_READ(dragngun_service_r)
 ADDRESS_MAP_END
 
@@ -926,7 +904,7 @@ static ADDRESS_MAP_START( lockload_writemem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x128000, 0x12800f) AM_WRITE(deco32_irq_controller_w)
 
 	AM_RANGE(0x130000, 0x131fff) AM_WRITE(deco32_buffered_palette_w) AM_BASE(&paletteram32)
-	AM_RANGE(0x138000, 0x138003) AM_WRITE(MWA32_NOP) // palette mode?  check
+	AM_RANGE(0x138000, 0x138003) AM_WRITE(MWA32_NOP) /* palette mode?  check */
 	AM_RANGE(0x138008, 0x13800b) AM_WRITE(deco32_palette_dma_w)
 	AM_RANGE(0x178008, 0x17800f) AM_WRITE(MWA32_NOP) /* Gun read ACK's */
 
@@ -942,7 +920,7 @@ static ADDRESS_MAP_START( lockload_writemem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x1e0000, 0x1e0fff) AM_WRITE(MWA32_RAM) AM_BASE(&deco32_pf3_rowscroll)
 	AM_RANGE(0x1e4000, 0x1e4fff) AM_WRITE(MWA32_RAM) AM_BASE(&deco32_pf4_rowscroll)
 
-	AM_RANGE(0x204800, 0x204fff) AM_WRITE(MWA32_RAM) // ace? 0x10 byte increments only  // 13f ff stuff
+	AM_RANGE(0x204800, 0x204fff) AM_WRITE(MWA32_RAM) /* ace? 0x10 byte increments only  // 13f ff stuff */
 
 	AM_RANGE(0x208000, 0x208fff) AM_WRITE(MWA32_RAM) AM_BASE(&dragngun_sprite_layout_0_ram)
 	AM_RANGE(0x20c000, 0x20cfff) AM_WRITE(MWA32_RAM) AM_BASE(&dragngun_sprite_layout_1_ram)
@@ -957,7 +935,7 @@ static ADDRESS_MAP_START( lockload_writemem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x300000, 0x3fffff) AM_WRITE(MWA32_ROM)
 	AM_RANGE(0x400000, 0x400003) AM_WRITE(dragngun_oki_2_w)
 	AM_RANGE(0x420000, 0x420003) AM_WRITE(dragngun_eeprom_w)
-//  AM_RANGE(0x430000, 0x43001f) AM_WRITE(dragngun_lightgun_w)
+/* AM_RANGE(0x430000, 0x43001f) AM_WRITE(dragngun_lightgun_w) */
 	AM_RANGE(0x500000, 0x500003) AM_WRITE(dragngun_sprite_control_w)
 ADDRESS_MAP_END
 
@@ -1073,7 +1051,6 @@ static ADDRESS_MAP_START( nslasher_writemem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x100000, 0x11ffff) AM_WRITE(MWA32_RAM) AM_BASE(&deco32_ram)
 
 	AM_RANGE(0x120000, 0x120003) AM_WRITE(MWA32_NOP) /* ACIA (unused) */
-//  AM_RANGE(0x130000, 0x130003) AM_WRITE(MWA32_NOP) /* Coin port (unused?) */
 	AM_RANGE(0x140000, 0x140003) AM_WRITE(MWA32_NOP) /* Vblank ack */
 	AM_RANGE(0x150000, 0x150003) AM_WRITE(nslasher_eeprom_w) /* Volume port/Eprom/Priority */
 
@@ -1116,7 +1093,6 @@ static ADDRESS_MAP_START( nslasheru_writemem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x100000, 0x11ffff) AM_WRITE(MWA32_RAM) AM_BASE(&deco32_ram)
 
 	AM_RANGE(0x120000, 0x120003) AM_WRITE(MWA32_NOP) /* ACIA (unused) */
-//  AM_RANGE(0x130000, 0x130003) AM_WRITE(MWA32_NOP) /* Coin port (unused?) */
 	AM_RANGE(0x140000, 0x140003) AM_WRITE(MWA32_NOP) /* Vblank ack */
 	AM_RANGE(0x150000, 0x150003) AM_WRITE(nslasher_eeprom_w) /* Volume port/Eprom/Priority */
 
@@ -1153,8 +1129,6 @@ static ADDRESS_MAP_START( nslasheru_writemem, ADDRESS_SPACE_PROGRAM, 32 )
 
 	AM_RANGE(0x200000, 0x200fff) AM_WRITE(nslasheru_prot_w) AM_BASE(&deco32_prot_ram) /* nslasheru H6280 sound irq via prot port*/
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 static int bsmt_latch;
 
@@ -1230,52 +1204,50 @@ static ADDRESS_MAP_START( nslasher_io_sound, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x0000, 0xffff) AM_ROM AM_REGION(REGION_CPU2, 0)
 ADDRESS_MAP_END
 
-/**********************************************************************************/
-
-/* Notes (2002.02.05) :
-
-When the "Continue Coin" Dip Switch is set to "2 Start/1 Continue",
-the "Coinage" Dip Switches have no effect.
-
-START, BUTTON1 and COIN effects :
-
-  2 players, common coin slots
-
-STARTn starts a game for player n. It adds 100 energy points each time it is pressed
-(provided there are still some credits, and energy is <= 900).
-
-BUTTON1n selects the character for player n.
-
-COIN1n adds credit(s)/coin(s).
-
-  2 players, individual coin slots
-
-NO STARTn button !
-
-BUTTON1n starts a game for player n. It also adds 100 energy points for each credit
-inserted for the player. It then selects the character for player n.
-
-COIN1n adds 100 energy points (based on "Coinage") for player n when ingame if energy
-<= 900, else adds credit(s)/coin(s) for player n.
-
-  4 players, common coin slots
-
-NO STARTn button !
-
-BUTTON1n starts a game for player n. It gives 100 energy points. It then selects the
-character for player n.
-
-  4 players, individual coin slots
-
-NO STARTn button !
-
-BUTTON1n starts a game for player n. It also adds 100 energy points for each credit
-inserted for the player. It then selects the character for player n.
-
-COIN1n adds 100 energy points (based on "Coinage") for player n when ingame if energy
-<= 900, else adds credit(s)/coin(s) for player n.
-
-*/
+/*
+ * Notes (2002.02.05) :
+ *
+ * When the "Continue Coin" Dip Switch is set to "2 Start/1 Continue",
+ * the "Coinage" Dip Switches have no effect.
+ *
+ * START, BUTTON1 and COIN effects :
+ *
+ *   2 players, common coin slots
+ *
+ * STARTn starts a game for player n. It adds 100 energy points each time it is pressed
+ * (provided there are still some credits, and energy is <= 900).
+ *
+ * BUTTON1n selects the character for player n.
+ *
+ * COIN1n adds credit(s)/coin(s).
+ *
+ *   2 players, individual coin slots
+ *
+ * NO STARTn button !
+ *
+ * BUTTON1n starts a game for player n. It also adds 100 energy points for each credit
+ * inserted for the player. It then selects the character for player n.
+ *
+ * COIN1n adds 100 energy points (based on "Coinage") for player n when ingame if energy
+ * <= 900, else adds credit(s)/coin(s) for player n.
+ *
+ *   4 players, common coin slots
+ *
+ * NO STARTn button !
+ *
+ * BUTTON1n starts a game for player n. It gives 100 energy points. It then selects the
+ * character for player n.
+ *
+ *   4 players, individual coin slots
+ *
+ * NO STARTn button !
+ *
+ * BUTTON1n starts a game for player n. It also adds 100 energy points for each credit
+ * inserted for the player. It then selects the character for player n.
+ *
+ * COIN1n adds 100 energy points (based on "Coinage") for player n when ingame if energy
+ * <= 900, else adds credit(s)/coin(s) for player n.
+ */
 
 INPUT_PORTS_START( captaven )
 	PORT_START
@@ -1444,7 +1416,7 @@ INPUT_PORTS_START( dragngun )
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )
-	PORT_BIT( 0x0008, IP_ACTIVE_HIGH, IPT_SPECIAL ) //check  //test BUTTON F2
+	PORT_BIT( 0x0008, IP_ACTIVE_HIGH, IPT_SPECIAL ) /* check  //test BUTTON F2 */
 	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNUSED )
@@ -1489,7 +1461,7 @@ INPUT_PORTS_START( dragngun )
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_VBLANK )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT(0x0004, 0x04, IPT_DIPSWITCH_NAME ) PORT_NAME( DEF_STR( Service_Mode )) PORT_TOGGLE PORT_CODE(KEYCODE_F2)
-	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_UNKNOWN ) //check  //test BUTTON F2
+	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* check  //test BUTTON F2 */
 	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -1528,10 +1500,10 @@ INPUT_PORTS_START( lockload )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_START2 )
 
 	PORT_START
-	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) //reset button??
+	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) /* reset button?? */
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 )
-	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )  //service??
-	PORT_BIT( 0x0008, IP_ACTIVE_HIGH, IPT_SPECIAL ) //check  //test BUTTON F2
+	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )  /* service?? */
+	PORT_BIT( 0x0008, IP_ACTIVE_HIGH, IPT_SPECIAL ) /* check  //test BUTTON F2 */
 	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
 	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
@@ -1573,11 +1545,11 @@ INPUT_PORTS_START( lockload )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
 	PORT_START
-	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN2 ) //IPT_VBLANK )
+	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN2 ) /* IPT_VBLANK ) */
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT(0x0004, 0x04, IPT_DIPSWITCH_NAME ) PORT_NAME( DEF_STR( Service_Mode )) PORT_TOGGLE PORT_CODE(KEYCODE_F2)
-//  PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME( DEF_STR( Service_Mode )) PORT_CODE(KEYCODE_F2)
-	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2) //check  //test BUTTON F2
+/* PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME( DEF_STR( Service_Mode )) PORT_CODE(KEYCODE_F2) */
+	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2) /* check  //test BUTTON F2 */
 	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(2)
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_PLAYER(2)
@@ -1679,8 +1651,6 @@ INPUT_PORTS_START( nslasher )
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(3)
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_START3 )
 INPUT_PORTS_END
-
-/**********************************************************************************/
 
 static const gfx_layout charlayout =
 {
@@ -1833,8 +1803,6 @@ static const gfx_decode gfxdecodeinfo_nslasher[] =
 	{ -1 } /* end of array */
 };
 
-/**********************************************************************************/
-
 static void sound_irq(int state)
 {
 	cpunum_set_input_line(1,1,state); /* IRQ 2 */
@@ -1903,8 +1871,8 @@ static const UINT8 tattass_default_eprom[0x160] =
 
 static struct EEPROM_interface eeprom_interface_tattass =
 {
-	10,				// address bits 10  ==> } 1024 byte eprom
-	8,				// data bits    8
+	10,				/* address bits 10  ==> } 1024 byte eprom */
+	8,				/* data bits    8 */
 };
 
 static NVRAM_HANDLER(tattass)
@@ -1919,8 +1887,6 @@ static NVRAM_HANDLER(tattass)
 		else memcpy(EEPROM_get_data_pointer(&len),tattass_default_eprom,0x160);
 	}
 }
-
-/**********************************************************************************/
 
 static MACHINE_RESET( deco32 )
 {
@@ -2125,7 +2091,7 @@ static MACHINE_DRIVER_START( lockload )
 	/* basic machine hardware */
 	MDRV_CPU_ADD(ARM, 28000000/4)
 	MDRV_CPU_PROGRAM_MAP(lockload_readmem,lockload_writemem)
-	MDRV_CPU_VBLANK_INT(deco32_vbl_interrupt,2) // From 2
+	MDRV_CPU_VBLANK_INT(deco32_vbl_interrupt,2) /* From 2 */
 
 	MDRV_CPU_ADD(H6280, 32220000/8)
 	/* audio CPU */
@@ -2297,8 +2263,6 @@ static MACHINE_DRIVER_START( nslasheru )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "left", 0.10)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 0.10)
 MACHINE_DRIVER_END
-
-/**********************************************************************************/
 
 ROM_START( captaven )
 	ROM_REGION(0x100000, REGION_CPU1, 0 ) /* ARM 32 bit code */
@@ -2839,18 +2803,19 @@ ROM_START( lockload )
 	ROM_LOAD32_BYTE( "mbm-15.a25",  0x400003, 0x100000,  CRC(789ce7b1) SHA1(3fb390ce0620ce7a63f7f46eac1ff0eb8ed76d26) )
 
 	ROM_REGION( 0x100000, REGION_GFX5, ROMREGION_ERASE00 ) /* Video data - same as Dragongun, probably leftover from a conversion */
-//  ROM_LOAD( "dgma17.bin",  0x00000,  0x100000,  CRC(7799ed23) SHA1(ae28ad4fa6033a3695fa83356701b3774b26e6b0) ) /* Todo - fix filenames */
-//  ROM_LOAD( "dgma18.bin",  0x00000,  0x100000,  CRC(ded66da9) SHA1(5134cb47043cc190a35ebdbf1912166669f9c055) )
-//  ROM_LOAD( "dgma19.bin",  0x00000,  0x100000,  CRC(bdd1ed20) SHA1(2435b23210b8fee4d39c30d4d3c6ea40afaa3b93) )
-//  ROM_LOAD( "dgma20.bin",  0x00000,  0x100000,  CRC(fa0462f0) SHA1(1a52617ad4d7abebc0f273dd979f4cf2d6a0306b) )
-//  ROM_LOAD( "dgma21.bin",  0x00000,  0x100000,  CRC(2d0a28ae) SHA1(d87f6f71bb76880e4d4f1eab8e0451b5c3df69a5) )
-//  ROM_LOAD( "dgma22.bin",  0x00000,  0x100000,  CRC(c85f3559) SHA1(a5d5cf9b18c9ef6a92d7643ca1ec9052de0d4a01) )
-//  ROM_LOAD( "dgma23.bin",  0x00000,  0x100000,  CRC(ba907d6a) SHA1(1fd99b66e6297c8d927c1cf723a613b4ee2e2f90) )
-//  ROM_LOAD( "dgma24.bin",  0x00000,  0x100000,  CRC(5cec45c8) SHA1(f99a26afaca9d9320477e469b09e3873bc8c156f) )
-//  ROM_LOAD( "dgma25.bin",  0x00000,  0x100000,  CRC(d65d895c) SHA1(4508dfff95a7aff5109dc74622cbb4503b0b5840) )
-//  ROM_LOAD( "dgma26.bin",  0x00000,  0x100000,  CRC(246a06c5) SHA1(447252be976a5059925f4ad98df8564b70198f62) )
-//  ROM_LOAD( "dgma27.bin",  0x00000,  0x100000,  CRC(3fcbd10f) SHA1(70fc7b88bbe35bbae1de14364b03d0a06d541de5) )
-//  ROM_LOAD( "dgma28.bin",  0x00000,  0x100000,  CRC(5a2ec71d) SHA1(447c404e6bb696f7eb7c61992a99b9be56f5d6b0) )
+/*
+ * ROM_LOAD( "dgma18.bin",  0x00000,  0x100000,  CRC(ded66da9) SHA1(5134cb47043cc190a35ebdbf1912166669f9c055) )
+ * ROM_LOAD( "dgma19.bin",  0x00000,  0x100000,  CRC(bdd1ed20) SHA1(2435b23210b8fee4d39c30d4d3c6ea40afaa3b93) )
+ * ROM_LOAD( "dgma20.bin",  0x00000,  0x100000,  CRC(fa0462f0) SHA1(1a52617ad4d7abebc0f273dd979f4cf2d6a0306b) )
+ * ROM_LOAD( "dgma21.bin",  0x00000,  0x100000,  CRC(2d0a28ae) SHA1(d87f6f71bb76880e4d4f1eab8e0451b5c3df69a5) )
+ * ROM_LOAD( "dgma22.bin",  0x00000,  0x100000,  CRC(c85f3559) SHA1(a5d5cf9b18c9ef6a92d7643ca1ec9052de0d4a01) )
+ * ROM_LOAD( "dgma23.bin",  0x00000,  0x100000,  CRC(ba907d6a) SHA1(1fd99b66e6297c8d927c1cf723a613b4ee2e2f90) )
+ * ROM_LOAD( "dgma24.bin",  0x00000,  0x100000,  CRC(5cec45c8) SHA1(f99a26afaca9d9320477e469b09e3873bc8c156f) )
+ * ROM_LOAD( "dgma25.bin",  0x00000,  0x100000,  CRC(d65d895c) SHA1(4508dfff95a7aff5109dc74622cbb4503b0b5840) )
+ * ROM_LOAD( "dgma26.bin",  0x00000,  0x100000,  CRC(246a06c5) SHA1(447252be976a5059925f4ad98df8564b70198f62) )
+ * ROM_LOAD( "dgma27.bin",  0x00000,  0x100000,  CRC(3fcbd10f) SHA1(70fc7b88bbe35bbae1de14364b03d0a06d541de5) )
+ * ROM_LOAD( "dgma28.bin",  0x00000,  0x100000,  CRC(5a2ec71d) SHA1(447c404e6bb696f7eb7c61992a99b9be56f5d6b0) )
+ */
 
 	ROM_REGION(0x100000, REGION_SOUND1, 0 )
 	ROM_LOAD( "mbm-06.n17",  0x00000, 0x100000,  CRC(f34d5999) SHA1(265b5f4e8598bcf9183bf9bd95db69b01536acb2) )
@@ -2859,7 +2824,7 @@ ROM_START( lockload )
 	ROM_LOAD( "mbm-07.n21",  0x00000, 0x80000,  CRC(414f3793) SHA1(ed5f63e57390d503193fd1e9f7294ae1da6d3539) )
 
 	ROM_REGION(0x80000, REGION_SOUND3, 0 )
-	ROM_LOAD( "mar-07.n19",  0x00000, 0x80000,  CRC(40287d62) SHA1(c00cb08bcdae55bcddc14c38e88b0484b1bc9e3e) )	// same as dragngun, unused?
+	ROM_LOAD( "mar-07.n19",  0x00000, 0x80000,  CRC(40287d62) SHA1(c00cb08bcdae55bcddc14c38e88b0484b1bc9e3e) )	/* same as dragngun, unused? */
 ROM_END
 
 ROM_START( tattass )
@@ -3136,8 +3101,6 @@ ROM_START( nslasheru )
 	ROM_LOAD( "mbh-11.16l", 0x000000,  0x80000,  CRC(0ec40b6b) SHA1(9fef44149608ae2a00f6a75a6f77f2efcab6e78e) )
 ROM_END
 
-/**********************************************************************************/
-
 static READ32_HANDLER( captaven_skip )
 {
 	UINT32 ret=deco32_ram[0x748c/4];
@@ -3185,8 +3148,6 @@ static READ32_HANDLER( nslasher_skip )
 	return ret;
 }
 
-/**********************************************************************************/
-
 static DRIVER_INIT( captaven )
 {
 	deco56_decrypt(REGION_GFX1);
@@ -3209,7 +3170,7 @@ static DRIVER_INIT( dragngun )
 	memcpy(DST_RAM+0x80000,SRC_RAM,0x10000);
 	memcpy(DST_RAM+0x110000,SRC_RAM+0x10000,0x10000);
 
-	ROM[0x1b32c/4]=0xe1a00000;//  NOP test switch lock
+	ROM[0x1b32c/4]=0xe1a00000; /* NOP test switch lock */
 
 	raster_offset=0;
 	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x11f15c, 0x11f15f, 0, 0, dragngun_skip);
@@ -3286,12 +3247,12 @@ static DRIVER_INIT( nslasher )
 
 	soundlatch_setclearedvalue(0xff);
 
-	/* The board for Night Slashers is very close to the Fighter's History and
-    Tattoo Assassins boards, but has an encrypted ARM cpu. */
+	/*
+	 * The board for Night Slashers is very close to the Fighter's History and
+	 * Tattoo Assassins boards, but has an encrypted ARM cpu.
+	 */
 
 }
-
-/**********************************************************************************/
 
 GAME( 1991, captaven, 0,        captaven, captaven, captaven, ROT0, "Data East Corporation", "Captain America and The Avengers (Asia Rev 1.9)", 0 )
 GAME( 1991, captavna, captaven, captaven, captaven, captaven, ROT0, "Data East Corporation", "Captain America and The Avengers (Asia Rev 1.0)", 0 )

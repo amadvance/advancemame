@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/******************************************************************************
-
-    palette.c
-
-    Palette handling functions.
-
-******************************************************************************/
+/*
+ * Palette handling functions.
+ */
 
 #include "driver.h"
 #include <math.h>
@@ -16,10 +12,6 @@
 
 #define VERBOSE 0
 
-
-/*-------------------------------------------------
-    CONSTANTS
--------------------------------------------------*/
 
 #define PEN_BRIGHTNESS_BITS		8
 #define MAX_PEN_BRIGHTNESS		(4 << PEN_BRIGHTNESS_BITS)
@@ -32,18 +24,10 @@ enum
 	DIRECT_RGB = DIRECT_15BIT | DIRECT_32BIT
 };
 
-/*-------------------------------------------------
-    GLOBAL VARIABLES
--------------------------------------------------*/
-
 UINT32 direct_rgb_components[3];
 UINT16 *palette_shadow_table;
 
 
-
-/*-------------------------------------------------
-    LOCAL VARIABLES
--------------------------------------------------*/
 
 rgb_t *game_palette;				/* RGB palette as set by the driver */
 static rgb_t *adjusted_palette;		/* actual RGB palette after brightness/gamma adjustments */
@@ -66,10 +50,6 @@ static UINT8 color_correct_table[(MAX_PEN_BRIGHTNESS * MAX_PEN_BRIGHTNESS) >> PE
 
 
 
-/*-------------------------------------------------
-    PROTOTYPES
--------------------------------------------------*/
-
 static int palette_alloc(void);
 static void palette_reset(void);
 static void recompute_adjusted_palette(int brightness_or_gamma_changed);
@@ -77,11 +57,9 @@ static void internal_modify_pen(pen_t pen, rgb_t color, int pen_bright);
 
 
 
-/*-------------------------------------------------
-    rgb_to_direct15 - convert an RGB triplet to
-    a 15-bit OSD-specified RGB value
--------------------------------------------------*/
-
+/**
+ * Convert an RGB triplet to a 15-bit OSD-specified RGB value
+ */
 INLINE UINT16 rgb_to_direct15(rgb_t rgb)
 {
 	return  (  RGB_RED(rgb) >> 3) * (direct_rgb_components[0] / 0x1f) +
@@ -91,11 +69,9 @@ INLINE UINT16 rgb_to_direct15(rgb_t rgb)
 
 
 
-/*-------------------------------------------------
-    rgb_to_direct32 - convert an RGB triplet to
-    a 32-bit OSD-specified RGB value
--------------------------------------------------*/
-
+/**
+ * Convert an RGB triplet to a 32-bit OSD-specified RGB value
+ */
 INLINE UINT32 rgb_to_direct32(rgb_t rgb)
 {
 	return    RGB_RED(rgb) * (direct_rgb_components[0] / 0xff) +
@@ -105,11 +81,9 @@ INLINE UINT32 rgb_to_direct32(rgb_t rgb)
 
 
 
-/*-------------------------------------------------
-    adjust_palette_entry - adjust a palette
-    entry for brightness and gamma
--------------------------------------------------*/
-
+/**
+ * Adjust a palette entry for brightness and gamma
+ */
 INLINE rgb_t adjust_palette_entry(rgb_t entry, int pen_bright)
 {
 	int r = color_correct_table[(RGB_RED(entry) * pen_bright) >> PEN_BRIGHTNESS_BITS];
@@ -120,10 +94,9 @@ INLINE rgb_t adjust_palette_entry(rgb_t entry, int pen_bright)
 
 
 
-/*-------------------------------------------------
-    mark_pen_dirty - mark a given pen index dirty
--------------------------------------------------*/
-
+/**
+ * Mark a given pen index dirty
+ */
 INLINE void mark_pen_dirty(int pen)
 {
 	dirty_palette[pen / 32] |= 1 << (pen % 32);
@@ -131,11 +104,9 @@ INLINE void mark_pen_dirty(int pen)
 
 
 
-/*-------------------------------------------------
-    palette_start - palette initialization that
-    takes place before the display is created
--------------------------------------------------*/
-
+/**
+ * Palette initialization that takes place before the display is created
+ */
 int palette_start(void)
 {
 	/* init statics */
@@ -194,64 +165,57 @@ int palette_start(void)
 }
 
 
-//* 072703AT (last update)
-/*-------------------------------------------------
-
-    palette_set_shadow_mode(mode)
-
-        mode: 0 = use preset 0 (default shadow)
-              1 = use preset 1 (default highlight)
-              2 = use preset 2 *
-              3 = use preset 3 *
-
-    * Preset 2 & 3 work independently under 32bpp,
-      supporting up to four different types of
-      shadows at one time. They mirror preset 1 & 2
-      in lower depth settings to maintain
-      compatibility.
-
-
-    palette_set_shadow_factor32(factor)
-
-        factor: 1.0(normal) to 0.0(pitch black)
-
-
-    palette_set_highlight_factor32(factor)
-
-        factor: 1.0(normal) and up(brighter)
-
-
-    palette_set_shadow_dRGB32(mode, dr, dg, db, noclip)
-
-        mode:    0 to   3 (which preset to configure)
-
-          dr: -255 to 255 ( red displacement )
-          dg: -255 to 255 ( green displacement )
-          db: -255 to 255 ( blue displacement )
-
-        noclip: 0 = resultant RGB clipped at 0x00/0xff
-                1 = resultant RGB wraparound 0x00/0xff
-
-
-    * Color shadows only work under 32bpp.
-      This function has no effect in lower color
-      depths where
-
-        palette_set_shadow_factor32() or
-        palette_set_highlight_factor32()
-
-      should be used instead.
-
-    * 32-bit shadows are lossy. Even with zero RGB
-      displacements the affected area will still look
-      slightly darkened.
-
-      Drivers should ensure all shadow pens in
-      gfx_drawmode_table[] are set to DRAWMODE_NONE
-      when RGB displacements are zero to avoid the
-      darkening effect.
-
--------------------------------------------------*/
+/*
+ * palette_set_shadow_mode(mode)
+ *
+ *     mode: 0 = use preset 0 (default shadow)
+ *           1 = use preset 1 (default highlight)
+ *           2 = use preset 2 *
+ *           3 = use preset 3 *
+ *
+ * * Preset 2 & 3 work independently under 32bpp,
+ *   supporting up to four different types of
+ *   shadows at one time. They mirror preset 1 & 2
+ *   in lower depth settings to maintain
+ *   compatibility.
+ *
+ * palette_set_shadow_factor32(factor)
+ *
+ *     factor: 1.0(normal) to 0.0(pitch black)
+ *
+ * palette_set_highlight_factor32(factor)
+ *
+ *     factor: 1.0(normal) and up(brighter)
+ *
+ * palette_set_shadow_dRGB32(mode, dr, dg, db, noclip)
+ *
+ *     mode:    0 to   3 (which preset to configure)
+ *
+ *       dr: -255 to 255 ( red displacement )
+ *       dg: -255 to 255 ( green displacement )
+ *       db: -255 to 255 ( blue displacement )
+ *
+ *     noclip: 0 = resultant RGB clipped at 0x00/0xff
+ *             1 = resultant RGB wraparound 0x00/0xff
+ *
+ * * Color shadows only work under 32bpp.
+ *   This function has no effect in lower color
+ *   depths where
+ *
+ *     palette_set_shadow_factor32() or
+ *     palette_set_highlight_factor32()
+ *
+ *   should be used instead.
+ *
+ * * 32-bit shadows are lossy. Even with zero RGB
+ *   displacements the affected area will still look
+ *   slightly darkened.
+ *
+ *   Drivers should ensure all shadow pens in
+ *   gfx_drawmode_table[] are set to DRAWMODE_NONE
+ *   when RGB displacements are zero to avoid the
+ *   darkening effect.
+ */
 #define MAX_SHADOW_PRESETS 4
 
 static UINT32 *shadow_table_base[MAX_SHADOW_PRESETS];
@@ -273,7 +237,7 @@ static void internal_set_shadow_preset(int mode, double factor, int dr, int dg, 
 
 	if ((table_ptr32 = shadow_table_base[mode]) == NULL) return;
 
-	if (style) // monotone shadows(style 1) or highlights(style 2)
+	if (style) /* monotone shadows(style 1) or highlights(style 2) */
 	{
 		if (factor < 0) factor = 0;
 
@@ -286,12 +250,12 @@ static void internal_set_shadow_preset(int mode, double factor, int dr, int dg, 
 		{
 			switch (style)
 			{
-				// modify shadows(first upper palette)
+				/* modify shadows(first upper palette) */
 				case 1:
 					palette_set_shadow_factor(factor);
 				break;
 
-				// modify highlights(second upper palette)
+				/* modify highlights(second upper palette) */
 				case 2:
 					palette_set_highlight_factor(factor);
 				break;
@@ -394,15 +358,15 @@ static void internal_set_shadow_preset(int mode, double factor, int dr, int dg, 
 						else
 							((UINT16*)table_ptr32)[i] = (UINT16)(r | g | b);
 					}
-				} // end of highlight_methods
-			} // end of factor
-		} // end of colormode
+				} /* end of highlight_methods */
+			} /* end of factor */
+		} /* end of colormode */
 
 		#if VERBOSE
 			ui_popup("shadow %d recalc factor:%1.2f style:%d", mode, factor, style);
 		#endif
 	}
-	else // color shadows or highlights(style 0)
+	else /* color shadows or highlights(style 0) */
 	{
 		if (!(colormode & DIRECT_RGB)) return;
 
@@ -497,11 +461,9 @@ void palette_set_highlight_method(int method)
 
 
 
-/*-------------------------------------------------
-    palette_alloc - allocate memory for palette
-    structures
--------------------------------------------------*/
-
+/**
+ * Allocate memory for palette structures
+ */
 static int palette_alloc(void)
 {
 	int max_total_colors = total_colors + 2;
@@ -640,11 +602,9 @@ static int palette_alloc(void)
 
 
 
-/*-------------------------------------------------
-    palette_init - palette initialization that
-    takes place after the display is created
--------------------------------------------------*/
-
+/**
+ * Palette initialization that takes place after the display is created
+ */
 int palette_init(void)
 {
 	int i;
@@ -726,12 +686,9 @@ int palette_init(void)
 
 
 
-/*-------------------------------------------------
-    palette_get_total_colors_with_ui - returns
-    the total number of palette entries including
-    UI
--------------------------------------------------*/
-
+/**
+ * Returns the total number of palette entries including UI
+ */
 int palette_get_total_colors_with_ui(void)
 {
 	int result = Machine->drv->total_colors;
@@ -746,11 +703,9 @@ int palette_get_total_colors_with_ui(void)
 
 
 
-/*-------------------------------------------------
-    palette_update_display - update the display
-    state with our latest info
--------------------------------------------------*/
-
+/**
+ * Update the display state with our latest info
+ */
 void palette_update_display(mame_display *display)
 {
 	/* palettized case: point to the palette info */
@@ -789,11 +744,9 @@ void palette_update_display(mame_display *display)
 
 
 
-/*-------------------------------------------------
-    internal_modify_single_pen - change a single
-    pen and recompute its adjusted RGB value
--------------------------------------------------*/
-
+/**
+ * Change a single pen and recompute its adjusted RGB value
+ */
 static void internal_modify_single_pen(pen_t pen, rgb_t color, int pen_bright)
 {
 	rgb_t adjusted_color;
@@ -835,12 +788,10 @@ static void internal_modify_single_pen(pen_t pen, rgb_t color, int pen_bright)
 
 
 
-/*-------------------------------------------------
-    internal_modify_pen - change a pen along with
-    its corresponding shadow/highlight
--------------------------------------------------*/
-
-static void internal_modify_pen(pen_t pen, rgb_t color, int pen_bright) //* new highlight operation
+/**
+ * Change a pen along with its corresponding shadow/highlight
+ */
+static void internal_modify_pen(pen_t pen, rgb_t color, int pen_bright) /* * new highlight operation */
 {
 #define FMAX (0xff<<PEN_BRIGHTNESS_BITS)
 
@@ -857,7 +808,7 @@ static void internal_modify_pen(pen_t pen, rgb_t color, int pen_bright) //* new 
 		{
 			pen += Machine->drv->total_colors;
 
-			if (shadow_factor > (1 << PEN_BRIGHTNESS_BITS) && highlight_method) // luminance > 1.0
+			if (shadow_factor > (1 << PEN_BRIGHTNESS_BITS) && highlight_method) /* luminance > 1.0 */
 			{
 				r = color>>16 & 0xff;
 				g = color>>8  & 0xff;
@@ -893,7 +844,7 @@ static void internal_modify_pen(pen_t pen, rgb_t color, int pen_bright) //* new 
 
 				internal_modify_single_pen(pen, r|g|b, pen_bright);
 			}
-			else // luminance <= 1.0
+			else /* luminance <= 1.0 */
 				internal_modify_single_pen(pen, color, (pen_bright * shadow_factor) >> PEN_BRIGHTNESS_BITS);
 		}
 
@@ -902,7 +853,7 @@ static void internal_modify_pen(pen_t pen, rgb_t color, int pen_bright) //* new 
 		{
 			pen += Machine->drv->total_colors;
 
-			if (highlight_factor > (1 << PEN_BRIGHTNESS_BITS) && highlight_method) // luminance > 1.0
+			if (highlight_factor > (1 << PEN_BRIGHTNESS_BITS) && highlight_method) /* luminance > 1.0 */
 			{
 				r = color>>16 & 0xff;
 				g = color>>8  & 0xff;
@@ -938,7 +889,7 @@ static void internal_modify_pen(pen_t pen, rgb_t color, int pen_bright) //* new 
 
 				internal_modify_single_pen(pen, r|g|b, pen_bright);
 			}
-			else // luminance <= 1.0
+			else /* luminance <= 1.0 */
 				internal_modify_single_pen(pen, color, (pen_bright * highlight_factor) >> PEN_BRIGHTNESS_BITS);
 		}
 	}
@@ -947,11 +898,9 @@ static void internal_modify_pen(pen_t pen, rgb_t color, int pen_bright) //* new 
 
 
 
-/*-------------------------------------------------
-    recompute_adjusted_palette - recompute the
-    entire palette after some major event
--------------------------------------------------*/
-
+/**
+ * Recompute the entire palette after some major event
+ */
 static void recompute_adjusted_palette(int brightness_or_gamma_changed)
 {
 	int i;
@@ -971,11 +920,9 @@ static void recompute_adjusted_palette(int brightness_or_gamma_changed)
 
 
 
-/*-------------------------------------------------
-    palette_reset - called after restore to
-    actually update the palette
--------------------------------------------------*/
-
+/**
+ * Called after restore to actually update the palette
+ */
 static void palette_reset(void)
 {
 	/* recompute everything */
@@ -984,11 +931,9 @@ static void palette_reset(void)
 
 
 
-/*-------------------------------------------------
-    palette_set_color - set a single palette
-    entry
--------------------------------------------------*/
-
+/**
+ * Set a single palette entry
+ */
 void palette_set_color(pen_t pen, UINT8 r, UINT8 g, UINT8 b)
 {
 	/* make sure we're in range */
@@ -1002,7 +947,9 @@ void palette_set_color(pen_t pen, UINT8 r, UINT8 g, UINT8 b)
 	internal_modify_pen(pen, MAKE_RGB(r, g, b), pen_brightness[pen]);
 }
 
-/* handy wrapper for palette_set_color */
+/**
+ * Handy wrapper for palette_set_color
+ */
 void palette_set_colors(pen_t color_base, const UINT8 *colors, int color_count)
 {
         while(color_count--)
@@ -1012,10 +959,9 @@ void palette_set_colors(pen_t color_base, const UINT8 *colors, int color_count)
         }
 }
 
-/*-------------------------------------------------
-    palette_get_color - return a single palette
-    entry
--------------------------------------------------*/
+/**
+ * Return a single palette entry
+ */
 void palette_get_color(pen_t pen, UINT8 *r, UINT8 *g, UINT8 *b)
 {
 	/* record the result from the game palette */
@@ -1035,11 +981,9 @@ void palette_get_color(pen_t pen, UINT8 *r, UINT8 *g, UINT8 *b)
 	ui_popup("palette_get_color() out of range");
 }
 
-/*-------------------------------------------------
-    palette_set_brightness - set the per-pen
-    brightness factor
--------------------------------------------------*/
-
+/**
+ * Set the per-pen brightness factor
+ */
 void palette_set_brightness(pen_t pen, double bright)
 {
 	/* compute the integral brightness value */
@@ -1057,11 +1001,9 @@ void palette_set_brightness(pen_t pen, double bright)
 
 
 
-/*-------------------------------------------------
-    palette_set_shadow_factor - set the global
-    shadow brightness factor
--------------------------------------------------*/
-
+/**
+ * Set the global shadow brightness factor
+ */
 void palette_set_shadow_factor(double factor)
 {
 	/* compute the integral shadow factor value */
@@ -1079,11 +1021,9 @@ void palette_set_shadow_factor(double factor)
 
 
 
-/*-------------------------------------------------
-    palette_set_highlight_factor - set the global
-    highlight brightness factor
--------------------------------------------------*/
-
+/**
+ * Set the global highlight brightness factor
+ */
 void palette_set_highlight_factor(double factor)
 {
 	/* compute the integral highlight factor value */
@@ -1101,11 +1041,9 @@ void palette_set_highlight_factor(double factor)
 
 
 
-/*-------------------------------------------------
-    palette_set_global_gamma - set the global
-    gamma factor
--------------------------------------------------*/
-
+/**
+ * Set the global gamma factor
+ */
 void palette_set_global_gamma(double _gamma)
 {
 	/* if the gamma changed, recompute */
@@ -1118,11 +1056,9 @@ void palette_set_global_gamma(double _gamma)
 
 
 
-/*-------------------------------------------------
-    palette_get_global_gamma - return the global
-    gamma factor
--------------------------------------------------*/
-
+/**
+ * Return the global gamma factor
+ */
 double palette_get_global_gamma(void)
 {
 	return global_gamma;
@@ -1130,11 +1066,9 @@ double palette_get_global_gamma(void)
 
 
 
-/*-------------------------------------------------
-    palette_set_global_brightness - set the global
-    brightness factor
--------------------------------------------------*/
-
+/**
+ * Set the global brightness factor
+ */
 void palette_set_global_brightness(double brightness)
 {
 	/* if the gamma changed, recompute */
@@ -1147,11 +1081,9 @@ void palette_set_global_brightness(double brightness)
 
 
 
-/*-------------------------------------------------
-    palette_set_global_brightness_adjust - set
-    the global brightness adjustment factor
--------------------------------------------------*/
-
+/**
+ * Set the global brightness adjustment factor
+ */
 void palette_set_global_brightness_adjust(double adjustment)
 {
 	/* if the gamma changed, recompute */
@@ -1164,11 +1096,9 @@ void palette_set_global_brightness_adjust(double adjustment)
 
 
 
-/*-------------------------------------------------
-    palette_get_global_brightness - return the global
-    brightness factor
--------------------------------------------------*/
-
+/**
+ * Return the global brightness factor
+ */
 double palette_get_global_brightness(void)
 {
 	return global_brightness;
@@ -1176,11 +1106,9 @@ double palette_get_global_brightness(void)
 
 
 
-/*-------------------------------------------------
-    get_black_pen - use this if you need to
-    fillbitmap() the background with black
--------------------------------------------------*/
-
+/**
+ * Use this if you need to fillbitmap() the background with black
+ */
 pen_t get_black_pen(void)
 {
 	return black_pen;

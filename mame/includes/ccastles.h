@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Atari Crystal Castles hardware
-
-*************************************************************************/
-
-/*----------- defined in vidhrdw/ccastles.c -----------*/
+/*
+ * Atari Crystal Castles hardware
+ */
 
 extern unsigned char *ccastles_screen_addr;
 extern unsigned char *ccastles_screen_inc;

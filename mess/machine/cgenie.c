@@ -1,13 +1,9 @@
 // license:GPL-2.0+
 // copyright-holders:Dirk Best
-/***************************************************************************
-
-  machine.c
-
-  Functions to emulate general aspects of the machine
-  (RAM, ROM, interrupts, I/O ports)
-
-***************************************************************************/
+/*
+ * Functions to emulate general aspects of the machine
+ * (RAM, ROM, interrupts, I/O ports)
+ */
 
 #include <stdarg.h>
 #include "driver.h"
@@ -39,14 +35,14 @@ static int port_ff = 0xff;
 
 
 
-/********************************************************
-   abbreviations used:
-   GPL	Granules Per Lump
-   GAT	Granule Allocation Table
-   GATL GAT Length
-   GATM GAT Mask
-   DDGA Disk Directory Granule Allocation
-*********************************************************/
+/*
+ * abbreviations used:
+ * GPL  Granules Per Lump
+ * GAT  Granule Allocation Table
+ * GATL GAT Length
+ * GATM GAT Mask
+ * DDGA Disk Directory Granule Allocation
+ */
 typedef struct
 {
 	UINT8 DDSL; 	 /* Disk Directory Start Lump (lump number of GAT) */
@@ -336,7 +332,8 @@ DEVICE_LOAD( cgenie_cassette )
 	return INIT_PASS;
 }
 
-/* basic-dsk is a disk image format which has the tracks and sectors
+/**
+ * basic-dsk is a disk image format which has the tracks and sectors
  * stored in order, no information is stored which details the number
  * of tracks, number of sides, number of sectors etc, so we need to
  * set that up here
@@ -431,17 +428,13 @@ DEVICE_LOAD( cgenie_floppy )
 	return INIT_PASS;
 }
 
-/*************************************
- *
- *				Tape emulation.
- *
- *************************************/
+/* Tape emulation. */
 
-/*******************************************************************
+/**
  * tape_put_byte
  * write next data byte to virtual tape. After collecting the first
  * nine bytes try to extract the kind of data and filename.
- *******************************************************************/
+ */
 static void tape_put_byte(UINT8 value)
 {
 	if( tape_count < 9 )
@@ -468,20 +461,20 @@ static void tape_put_byte(UINT8 value)
 	}
 }
 
-/*******************************************************************
+/**
  * tape_put_close
  * eventuall flush output buffer and close an open
  * virtual tape output file.
- *******************************************************************/
+ */
 static void tape_put_close(void)
 {
 	tape_count = 0;
 }
 
-/*******************************************************************
+/**
  * tape_put_bit
  * port FF tape status bit changed. Figure out what to do with it ;-)
- *******************************************************************/
+ */
 static void tape_put_bit(void)
 {
 	int now_cycles = activecpu_gettotalcycles();
@@ -581,11 +574,11 @@ static void tape_put_bit(void)
 	put_cycles = now_cycles;
 }
 
-/*******************************************************************
+/**
  * tape_get_byte
  * read next byte from input tape image file.
  * the first 32 bytes are faked to be sync header AA.
- *******************************************************************/
+ */
 static void tape_get_byte(void)
 {
 	UINT8 value;
@@ -624,12 +617,12 @@ static void tape_get_byte(void)
 	}
 }
 
-/*******************************************************************
+/**
  * tape_get_open
  * Open a virtual tape image file for input. Look for a special
  * header and skip leading description, if present.
  * The filename is taken from BASIC input buffer at 41E8 ff.
- *******************************************************************/
+ */
 static void tape_get_open(void)
 {
 	if( !tape_get_file )
@@ -714,11 +707,7 @@ static void tape_get_bit(void)
 	get_cycles = now_cycles;
 }
 
-/*************************************
- *
- *				Port handlers.
- *
- *************************************/
+/* Port handlers. */
 
 /* used bits on port FF */
 #define FF_CAS	0x01		   /* tape output signal */
@@ -831,12 +820,6 @@ int cgenie_port_xx_r( int offset )
 {
 	return 0xff;
 }
-
-/*************************************
- *									 *
- *		Memory handlers 			 *
- *									 *
- *************************************/
 
 static UINT8 psg_a_out = 0x00;
 static UINT8 psg_b_out = 0x00;
@@ -1028,9 +1011,6 @@ WRITE8_HANDLER( cgenie_motor_w )
 	wd179x_set_side(head);
 }
 
-/*************************************
- *		Keyboard					 *
- *************************************/
  READ8_HANDLER( cgenie_keyboard_r )
 {
 	int result = 0;
@@ -1054,10 +1034,6 @@ WRITE8_HANDLER( cgenie_motor_w )
 
 	return result;
 }
-
-/*************************************
- *		Video RAM					 *
- *************************************/
 
 int cgenie_videoram_r( int offset )
 {
@@ -1129,12 +1105,9 @@ WRITE8_HANDLER( cgenie_fontram_w )
 	cgenie_invalidate_range(code, code);
 }
 
-/*************************************
- *
- *		Interrupt handlers.
- *
- *************************************/
-
+/**
+ * Interrupt handlers.
+ */
 INTERRUPT_GEN( cgenie_frame_interrupt )
 {
 	if( cgenie_tv_mode != (readinputport(0) & 0x10) )

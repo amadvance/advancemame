@@ -1,6 +1,5 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino
-/* vidhrdw/namconb1.c */
 
 #include "driver.h"
 #include "namconb1.h"
@@ -9,7 +8,8 @@
 
 static UINT32 tilemap_tile_bank[4];
 
-/* nth_word32 is a general-purpose utility function, which allows us to
+/*
+ * nth_word32 is a general-purpose utility function, which allows us to
  * read from 32-bit aligned memory as if it were an array of 16 bit words.
  */
 INLINE UINT16
@@ -26,7 +26,8 @@ nth_word32( const UINT32 *source, int which )
 	}
 }
 
-/* nth_byte32 is a general-purpose utility function, which allows us to
+/*
+ * nth_byte32 is a general-purpose utility function, which allows us to
  * read from 32-bit aligned memory as if it were an array of bytes.
  */
 INLINE UINT8
@@ -56,8 +57,8 @@ NB2TilemapCB(UINT16 code, int *tile, int *mask )
 
 	if( namcos2_gametype == NAMCONB2_MACH_BREAKERS )
 	{
-		/*  00010203 04050607 00010203 04050607 (normal) */
-		/*  00010718 191a1b07 00010708 090a0b07 (alt bank) */
+		/* 00010203 04050607 00010203 04050607 (normal) */
+		/* 00010718 191a1b07 00010708 090a0b07 (alt bank) */
 		int bank = nth_byte32( namconb1_tilebank32, (code>>13)+8 );
 		mangle = (code&0x1fff) + bank*0x2000;
 		*tile = mangle;
@@ -81,10 +82,10 @@ namconb1_install_palette( void )
 	UINT32 r,g,b;
 	UINT32 *pSource;
 
-	/**
-     * This is unnecessarily expensive.  Better would be to mark palette entries dirty as
-     * they are modified, and only process those that have changed.
-     */
+	/*
+	 * This is unnecessarily expensive.  Better would be to mark palette entries dirty as
+	 * they are modified, and only process those that have changed.
+	 */
 	pen = 0;
 	for( page=0; page<4; page++ )
 	{
@@ -104,7 +105,7 @@ namconb1_install_palette( void )
 	}
 } /* namconb1_install_palette */
 
-/**
+/*
  * MCU simulation.  It manages coinage, input ports, and presumably
  * communication with the sound CPU.
  */
@@ -189,14 +190,12 @@ video_update_common( mame_bitmap *bitmap, const rectangle *cliprect, int bROZ )
 	}
 } /* video_update_common */
 
-/************************************************************************************************/
-
 VIDEO_UPDATE( namconb1 )
 {
 	int beamx,beamy;
 	/* compute window for custom screen blanking */
 	rectangle clip;
-	//004a 016a 0021 0101 0144 0020 (nebulas ray)
+	/* 004a 016a 0021 0101 0144 0020 (nebulas ray) */
 	UINT32 xclip = paletteram32[0x1800/4];
 	UINT32 yclip = paletteram32[0x1804/4];
 	clip.min_x = (xclip>>16)    - 0x4a;
@@ -242,13 +241,11 @@ VIDEO_START( namconb1 )
 	return -1;
 } /* namconb1 */
 
-/****************************************************************************************************/
-
 VIDEO_UPDATE( namconb2 )
 {
 	/* compute window for custom screen blanking */
 	rectangle clip;
-	//004a016a 00210101 01440020
+	/* 004a016a 00210101 01440020 */
 	UINT32 xclip = paletteram32[0x1800/4];
 	UINT32 yclip = paletteram32[0x1804/4];
 	clip.min_x = (xclip>>16)    - 0x4b;

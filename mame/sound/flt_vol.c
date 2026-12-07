@@ -46,10 +46,6 @@ void flt_volume_set_volume(int num, float volume)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void filter_volume_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -63,15 +59,15 @@ void filter_volume_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = filter_volume_set_info;break;
 		case SNDINFO_PTR_START:							info->start = filter_volume_start;		break;
 		case SNDINFO_PTR_STOP:							/* Nothing */							break;
 		case SNDINFO_PTR_RESET:							/* Nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "Volume Filter";				break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Filters";					break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

@@ -1,32 +1,30 @@
 // license:BSD-3-Clause
 // copyright-holders:MetalliC
-/*************************************************************************
-
-    Istrebiteli driver by MetalliC
-
-    Backported from MAME src/mame/ussr/istrebiteli.cpp
-
-    TODO:
-      hardware-like noise sound generation
-      accurate sprite collision
-
-    how to play:
-      insert one or more coins, each coin gives 2 minutes of play time, then press 1 or 2 player game start
-      hit enemy 15 or more times to get bonus game
-
-    test mode:
-      insert 12 or more coins then press 2 player start
-
-    notes:
-      dumped PCB is early game version, has several bugs, possible test/prototype.
-      later version was seen in St.Petersburg arcade museum, CPU board has single 8Kx8 ROM.
-
-    Differences from MAME:
-      Motogonki is not backported.
-      Tilemap is replaced by direct drawing of the 16 characters.
-      Coin counter is updated at VBLANK instead of on the input change.
-
-**************************************************************************/
+/*
+ * Istrebiteli driver by MetalliC
+ *
+ * Backported from MAME src/mame/ussr/istrebiteli.cpp
+ *
+ * TODO:
+ *   hardware-like noise sound generation
+ *   accurate sprite collision
+ *
+ * how to play:
+ *   insert one or more coins, each coin gives 2 minutes of play time, then press 1 or 2 player game start
+ *   hit enemy 15 or more times to get bonus game
+ *
+ * test mode:
+ *   insert 12 or more coins then press 2 player start
+ *
+ * notes:
+ *   dumped PCB is early game version, has several bugs, possible test/prototype.
+ *   later version was seen in St.Petersburg arcade museum, CPU board has single 8Kx8 ROM.
+ *
+ * Differences from MAME:
+ *   Motogonki is not backported.
+ *   Tilemap is replaced by direct drawing of the 16 characters.
+ *   Coin counter is updated at VBLANK instead of on the input change.
+ */
 
 #include "driver.h"
 #include "machine/8255ppi.h"
@@ -39,12 +37,6 @@ static UINT8 spr_ctrl[2];
 static UINT8 spr_collision[2];
 static UINT8 spr_xy[8];
 static UINT8 tileram[16];
-
-/*************************************
- *
- *  Sound
- *
- *************************************/
 
 /* 8 MHz / 2 / 256 clock, the stream runs at half of it */
 #define SOUND_RATE 7812
@@ -121,12 +113,6 @@ static WRITE8_HANDLER( sound_w )
 	snd_prev_data = data;
 }
 
-/*************************************
- *
- *  Video
- *
- *************************************/
-
 static PALETTE_INIT( istrebiteli )
 {
 	palette_set_color(0, 0x00, 0x00, 0x00);
@@ -159,13 +145,9 @@ static VIDEO_UPDATE( istrebiteli )
 	drawgfx(bitmap, Machine->gfx[2], code, 0, 0, 0, spr_xy[2], spr_xy[3], cliprect, TRANSPARENCY_PEN, 1);
 }
 
-/*************************************
- *
- *  Machine
- *
- *************************************/
-
-/* the coin switch is polled at VBLANK, the impulse lasts one frame */
+/**
+ * The coin switch is polled at VBLANK, the impulse lasts one frame
+ */
 static INTERRUPT_GEN( istrebiteli_interrupt )
 {
 	UINT8 coin = readinputport(3) & 1;
@@ -175,7 +157,9 @@ static INTERRUPT_GEN( istrebiteli_interrupt )
 	coin_prev = coin;
 }
 
-/* real hardware does per-pixel sprite collision detection, this is an approximation */
+/**
+ * Real hardware does per-pixel sprite collision detection, this is an approximation
+ */
 static int collision_r(int id)
 {
 	if ((spr_ctrl[id] & 0x80) == 0)
@@ -250,7 +234,9 @@ static MACHINE_RESET( istrebiteli )
 	ppi8255_init(&ppi8255_intf);
 }
 
-/* the CPU address and data buses are inverted on this PCB */
+/**
+ * The CPU address and data buses are inverted on this PCB
+ */
 static READ8_HANDLER( ppi0_r )
 {
 	return ppi8255_r(0, offset ^ 3) ^ 0xff;

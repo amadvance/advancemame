@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Brad Oliver,Fabio Priuli
-/***************************************************************************
-
-  nes.h
-
-  Headers for the Nintendo Entertainment System (Famicom).
-
-***************************************************************************/
+/*
+ * Headers for the Nintendo Entertainment System (Famicom).
+ */
 
 #ifndef NES_H
 #define NES_H

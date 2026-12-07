@@ -1,56 +1,52 @@
 // license:BSD-3-Clause
 // copyright-holders:zanac, Andrea Mazzoleni
-/***************************************************************************
-
-    sh2jit.c
-
-    Optional recompiler for the SH-2, built on the bundled sljit
-    (src/lib/sljit/sljit_mame.h; included by sh2.c).
-
-    Straight-line runs of instructions, ending at an unconditional jump
-    (with its delay slot) or at the first instruction left to the
-    interpreter, become native code. A block only runs when the
-    timeslice has enough cycles left for the whole of it (taking every
-    conditional branch), so every instruction it runs would have run in
-    the interpreter too, with the same cycles: the cycles of each
-    instruction are exactly the interpreter's.
-
-    - The usual ALU, shift, compare, move and multiply instructions and
-      all the branches are native code. The rarer ALU instructions
-      (ADDC, SUBC, ADDV, SUBV, NEGC, DIV0S, DIV1, DMULS, DMULU, ROTCL,
-      ROTCR, CMP/STR) call the interpreter for that instruction.
-    - Loads and stores go straight to the fast RAM the driver declares
-      (sh2_jit_add_fastram). Any other address, a misaligned access, an
-      address a CPU has a memory handler on, or a store over translated
-      code leaves the block just before that instruction ("side exit")
-      and the interpreter runs it, with its memory handlers, cycles and
-      timing. MAC.L, MAC.W, AND.B/OR.B/XOR.B/TST.B @(R0,GBR) and TAS.B
-      call the interpreter once the block has checked their addresses.
-    - LDC to SR, RTE, TRAPA and SLEEP (they change the interrupt state or
-      the flow) and the two busy loops the interpreter shortens (BRA $,
-      DT / BF $-2) end the block: the interpreter runs them. A delay slot
-      is only translated when it is a plain instruction that does not
-      read the PC.
-    - The SGL idle loop and the short polling loops that only read RAM,
-      TIER or FTCSR always go through the dispatcher, which counts at
-      once the iterations the rest of the timeslice would repeat
-      (jit_idle_skip, jit_spin_skip).
-
-    Blocks only start with no delay slot pending and no interrupt test
-    pending. Only code in fast RAM is translated. Writes over translated
-    code flush the translation cache, whoever makes them: the
-    interpreter (WB/WW/WL), the SH-2 DMA, the driver's DMA (through
-    sh2_jit_ram_written), and a state load.
-
-***************************************************************************/
+/*
+ * Optional recompiler for the SH-2, built on the bundled sljit
+ * (src/lib/sljit/sljit_mame.h; included by sh2.c).
+ *
+ * Straight-line runs of instructions, ending at an unconditional jump
+ * (with its delay slot) or at the first instruction left to the
+ * interpreter, become native code. A block only runs when the
+ * timeslice has enough cycles left for the whole of it (taking every
+ * conditional branch), so every instruction it runs would have run in
+ * the interpreter too, with the same cycles: the cycles of each
+ * instruction are exactly the interpreter's.
+ *
+ * - The usual ALU, shift, compare, move and multiply instructions and
+ *   all the branches are native code. The rarer ALU instructions
+ *   (ADDC, SUBC, ADDV, SUBV, NEGC, DIV0S, DIV1, DMULS, DMULU, ROTCL,
+ *   ROTCR, CMP/STR) call the interpreter for that instruction.
+ * - Loads and stores go straight to the fast RAM the driver declares
+ *   (sh2_jit_add_fastram). Any other address, a misaligned access, an
+ *   address a CPU has a memory handler on, or a store over translated
+ *   code leaves the block just before that instruction ("side exit")
+ *   and the interpreter runs it, with its memory handlers, cycles and
+ *   timing. MAC.L, MAC.W, AND.B/OR.B/XOR.B/TST.B @(R0,GBR) and TAS.B
+ *   call the interpreter once the block has checked their addresses.
+ * - LDC to SR, RTE, TRAPA and SLEEP (they change the interrupt state or
+ *   the flow) and the two busy loops the interpreter shortens (BRA $,
+ *   DT / BF $-2) end the block: the interpreter runs them. A delay slot
+ *   is only translated when it is a plain instruction that does not
+ *   read the PC.
+ * - The SGL idle loop and the short polling loops that only read RAM,
+ *   TIER or FTCSR always go through the dispatcher, which counts at
+ *   once the iterations the rest of the timeslice would repeat
+ *   (jit_idle_skip, jit_spin_skip).
+ *
+ * Blocks only start with no delay slot pending and no interrupt test
+ * pending. Only code in fast RAM is translated. Writes over translated
+ * code flush the translation cache, whoever makes them: the
+ * interpreter (WB/WW/WL), the SH-2 DMA, the driver's DMA (through
+ * sh2_jit_ram_written), and a state load.
+ */
 
 /*
-    Differences from MAME:
-
-    Not in MAME, which translates the SH-2 code with its UML recompiler
-    (src/devices/cpu/sh). This recompiler is built on sljit and keeps the
-    cycle timing of the interpreter.
-*/
+ * Differences from MAME:
+ *
+ * Not in MAME, which translates the SH-2 code with its UML recompiler
+ * (src/devices/cpu/sh). This recompiler is built on sljit and keeps the
+ * cycle timing of the interpreter.
+ */
 
 /* the sljit build shared by the recompilers decides where this one runs */
 #include "sljit_mame.h"
@@ -137,13 +133,13 @@ static int jit_ram_count;
 static UINT32 jit_granules;
 static UINT8 *jit_codemap;			/* a granule holds translated code */
 /*
-	Per CPU page tables (4 KB pages of the masked address space): the
-	host memory of a page the blocks may read (write) directly, NULL for
-	one that goes through the memory system. A page is direct when it
-	lies in one fast region and no memory handler of that CPU covers any
-	of it; for writes also when it holds no translated code (wbase is
-	the same without that condition, to restore the table on a flush).
-*/
+ * Per CPU page tables (4 KB pages of the masked address space): the
+ * host memory of a page the blocks may read (write) directly, NULL for
+ * one that goes through the memory system. A page is direct when it
+ * lies in one fast region and no memory handler of that CPU covers any
+ * of it; for writes also when it holds no translated code (wbase is
+ * the same without that condition, to restore the table on a flush).
+ */
 #define JIT_PAGE_SHIFT		12
 #define JIT_PAGES			((AM + 1) >> JIT_PAGE_SHIFT)
 static UINT8 **jit_rpage[MAX_CPU];
@@ -155,11 +151,9 @@ static size_t jit_code_bytes;
 static int jit_nomem_logged;
 
 
-/*************************************
- *  Fast RAM and translated code maps
- *************************************/
-
-/* the region holding 'size' bytes at 'address' (masked), or NULL */
+/**
+ * The region holding 'size' bytes at 'address' (masked), or NULL
+ */
 static INLINE struct jit_fastram *jit_find_ram(UINT32 address, UINT32 size)
 {
 	int i;
@@ -196,7 +190,9 @@ static void jit_flush(void)
 	jit_code_bytes = 0;
 }
 
-/* something wrote 'bytes' bytes at 'address' (masked with AM): flush if it was translated code */
+/**
+ * Something wrote 'bytes' bytes at 'address' (masked with AM): flush if it was translated code
+ */
 void sh2_jit_ram_written(UINT32 address, UINT32 bytes)
 {
 	struct jit_fastram *ram;
@@ -222,12 +218,12 @@ void sh2_jit_ram_written(UINT32 address, UINT32 bytes)
 	}
 }
 
-/*
-	What this CPU may access directly: the memory system must map a page
-	straight to the host memory of the region, as a RAM bank. Memory
-	handlers a driver installs over the RAM (speedups, protection) keep
-	their pages on the memory system, so they still run.
-*/
+/**
+ * What this CPU may access directly: the memory system must map a page
+ * straight to the host memory of the region, as a RAM bank. Memory
+ * handlers a driver installs over the RAM (speedups, protection) keep
+ * their pages on the memory system, so they still run.
+ */
 static int jit_build_pages(int cpunum)
 {
 	UINT32 p;
@@ -330,10 +326,6 @@ void sh2_jit_set(int enable)
 	}
 }
 
-
-/*************************************
- *  Instruction decoding
- *************************************/
 
 enum
 {
@@ -548,10 +540,6 @@ static void jit_decode(UINT16 op, UINT16 next, struct jit_op *o)
 }
 
 
-/*************************************
- *  Code generation helpers
- *************************************/
-
 #define JMEM(off)		SLJIT_MEM1(SLJIT_S0), (sljit_sw)(off)
 #define JREG(n)			JMEM(offsetof(SH2, r) + (n) * sizeof(UINT32))
 #define JSR_			JMEM(offsetof(SH2, sr))
@@ -579,7 +567,9 @@ struct jit_ctx
 	} exits[JIT_MAX_EXITS];
 };
 
-/* leave before instruction 'index': the interpreter runs it */
+/**
+ * Leave before instruction 'index': the interpreter runs it
+ */
 static void jit_add_exit(struct jit_ctx *ctx, struct sljit_jump *jump, UINT32 index)
 {
 	if (ctx->nexits < JIT_MAX_EXITS)
@@ -598,7 +588,9 @@ static void jit_emit_sub_cycles(struct sljit_compiler *C, UINT32 cycles)
 		sljit_emit_op2(C, SLJIT_SUB32, SLJIT_MEM0(), (sljit_sw)&sh2_icount, SLJIT_MEM0(), (sljit_sw)&sh2_icount, SLJIT_IMM, cycles);
 }
 
-/* T from the flag 'cond' of the operation just emitted */
+/**
+ * T from the flag 'cond' of the operation just emitted
+ */
 static void jit_set_t(struct sljit_compiler *C, sljit_s32 cond)
 {
 	sljit_emit_op_flags(C, SLJIT_MOV32, SLJIT_R1, 0, cond);
@@ -606,7 +598,9 @@ static void jit_set_t(struct sljit_compiler *C, sljit_s32 cond)
 	sljit_emit_op2(C, SLJIT_OR32, JSR_, SLJIT_R0, 0, SLJIT_R1, 0);
 }
 
-/* T from bit 'bit' of R2 (before the register changes) */
+/**
+ * T from bit 'bit' of R2 (before the register changes)
+ */
 static void jit_set_t_bit(struct sljit_compiler *C, int bit)
 {
 	if (bit)
@@ -618,15 +612,19 @@ static void jit_set_t_bit(struct sljit_compiler *C, int bit)
 	sljit_emit_op2(C, SLJIT_OR32, JSR_, SLJIT_R0, 0, SLJIT_R1, 0);
 }
 
-/* r[n] = r[n] op src */
+/**
+ * r[n] = r[n] op src
+ */
 static void jit_alu(struct sljit_compiler *C, sljit_s32 op, int n, sljit_s32 src, sljit_sw srcw)
 {
 	sljit_emit_op2(C, op, SLJIT_R0, 0, JREG(n), src, srcw);
 	sljit_emit_op1(C, SLJIT_MOV32, JREG(n), SLJIT_R0, 0);
 }
 
-/* T = (src1 cmp src2). The zero flag is asked with SLJIT_SET_Z: SLJIT_SET(SLJIT_EQUAL)
-   is 0, no flag at all, and the AArch64 back end then does not compare */
+/**
+ * T = (src1 cmp src2). The zero flag is asked with SLJIT_SET_Z: SLJIT_SET(SLJIT_EQUAL)
+ * is 0, no flag at all, and the AArch64 back end then does not compare
+ */
 static void jit_cmp(struct sljit_compiler *C, sljit_s32 cond, sljit_s32 src1, sljit_sw src1w, sljit_s32 src2, sljit_sw src2w)
 {
 	sljit_s32 setf = (cond == SLJIT_EQUAL) ? SLJIT_SET_Z : SLJIT_SET(cond & ~1);
@@ -649,12 +647,12 @@ static void jit_emit_helper(struct sljit_compiler *C, UINT16 op)
 }
 
 
-/*
-	DIV1 Rm,Rn. With Qn the old bit 31 of Rn, Rn = Rn << 1 | T, then Rm
-	is subtracted when the old Q equals M, added otherwise; c is the
-	borrow or carry. The interpreter's four cases reduce to
-	Q = Qn ^ c ^ M and T = !(Qn ^ c).
-*/
+/**
+ * DIV1 Rm,Rn. With Qn the old bit 31 of Rn, Rn = Rn << 1 | T, then Rm
+ * is subtracted when the old Q equals M, added otherwise; c is the
+ * borrow or carry. The interpreter's four cases reduce to
+ * Q = Qn ^ c ^ M and T = !(Qn ^ c).
+ */
 static void jit_emit_div1(struct sljit_compiler *C, int n, int m)
 {
 	struct sljit_jump *add, *done;
@@ -692,7 +690,9 @@ static void jit_emit_div1(struct sljit_compiler *C, int n, int m)
 	sljit_emit_op2(C, SLJIT_OR32, JSR_, SLJIT_R3, 0, SLJIT_R0, 0);
 }
 
-/* DMULS.L / DMULU.L: the 64-bit product into MACH:MACL */
+/**
+ * DMULS.L / DMULU.L: the 64-bit product into MACH:MACL
+ */
 static void jit_emit_dmul(struct sljit_compiler *C, int n, int m, int sign)
 {
 #if JIT_HOST64
@@ -709,10 +709,10 @@ static void jit_emit_dmul(struct sljit_compiler *C, int n, int m, int sign)
 	sljit_emit_op1(C, SLJIT_MOV32, JMACH, SLJIT_R1, 0);
 }
 
-/*
-	ADDC / SUBC: Rn = Rn +- Rm +- T, T = the carry (borrow) of either
-	step, as the interpreter's two comparisons.
-*/
+/**
+ * ADDC / SUBC: Rn = Rn +- Rm +- T, T = the carry (borrow) of either
+ * step, as the interpreter's two comparisons.
+ */
 static void jit_emit_carry(struct sljit_compiler *C, int n, int m, int sub)
 {
 	sljit_s32 op = sub ? SLJIT_SUB32 : SLJIT_ADD32;
@@ -726,12 +726,11 @@ static void jit_emit_carry(struct sljit_compiler *C, int n, int m, int sub)
 	sljit_emit_op2(C, SLJIT_OR32, JSR_, SLJIT_R1, 0, SLJIT_R2, 0);
 }
 
-/*************************************
- *  Plain instructions
+/**
+ * Plain instructions
  *
- *  Each case mirrors the interpreter in sh2.c exactly.
- *************************************/
-
+ * Each case mirrors the interpreter in sh2.c exactly.
+ */
 static void jit_emit_simple(struct jit_ctx *ctx, UINT16 op, UINT32 pc)
 {
 	struct sljit_compiler *C = ctx->C;
@@ -991,15 +990,11 @@ static void jit_emit_simple(struct jit_ctx *ctx, UINT16 op, UINT32 pc)
 }
 
 
-/*************************************
- *  Loads and stores
- *************************************/
-
 /*
-	The address of the access into R0 (32 bits). Post-increment and
-	pre-decrement registers change only after the access, in
-	jit_emit_mem_finish.
-*/
+ * The address of the access into R0 (32 bits). Post-increment and
+ * pre-decrement registers change only after the access, in
+ * jit_emit_mem_finish.
+ */
 struct jit_mem
 {
 	int		size;
@@ -1077,15 +1072,15 @@ static void jit_emit_mem_ea(struct sljit_compiler *C, UINT16 op, UINT32 pc, cons
 	}
 }
 
-/*
-	Host address of the 'size' bytes at R0 into R1, through the page
-	table of this CPU. Otherwise the access leaves before instruction
-	'index' for the interpreter, or goes to the 'slow' jumps (the memory
-	system in the block) when given: when it is misaligned (always a side
-	exit), at or above the special areas (cache, internal registers), or
-	in a page the memory system handles or, for a store, that holds
-	translated code. R0 keeps the address.
-*/
+/**
+ * Host address of the 'size' bytes at R0 into R1, through the page
+ * table of this CPU. Otherwise the access leaves before instruction
+ * 'index' for the interpreter, or goes to the 'slow' jumps (the memory
+ * system in the block) when given: when it is misaligned (always a side
+ * exit), at or above the special areas (cache, internal registers), or
+ * in a page the memory system handles or, for a store, that holds
+ * translated code. R0 keeps the address.
+ */
 static void jit_emit_mem_check(struct jit_ctx *ctx, int size, int store, UINT32 index, struct sljit_jump **slow, int *nslow)
 {
 	struct sljit_compiler *C = ctx->C;
@@ -1132,7 +1127,9 @@ static void jit_emit_mem_check(struct jit_ctx *ctx, int size, int store, UINT32 
 static void SLJIT_FUNC jit_verify_log_store(sljit_up host, sljit_u32 size);
 #endif
 
-/* a load's value (sign extended) is in R2: the register updates */
+/**
+ * A load's value (sign extended) is in R2: the register updates
+ */
 static void jit_emit_load_result(struct sljit_compiler *C, UINT16 op, const struct jit_mem *mi)
 {
 	int n = OPN(op), m = OPM(op);
@@ -1169,7 +1166,9 @@ static void jit_emit_load_result(struct sljit_compiler *C, UINT16 op, const stru
 	}
 }
 
-/* the access through the host pointer in R1, then the register updates */
+/**
+ * The access through the host pointer in R1, then the register updates
+ */
 static void jit_emit_mem_access(struct sljit_compiler *C, UINT16 op, const struct jit_mem *mi)
 {
 	int n = OPN(op), m = OPM(op);
@@ -1292,13 +1291,13 @@ static void jit_emit_mem_access(struct sljit_compiler *C, UINT16 op, const struc
 }
 
 /*
-	A load the fast path cannot do (a memory handler, the internal
-	registers): the memory system reads it here, as in the interpreter's
-	step: sh2_icount has the cycles before the instruction and the PC is
-	past it. The block leaves after the instruction when the handler
-	took cycles (a spin or yield hack, the end of the timeslice), raised
-	an interrupt or flushed the translated code.
-*/
+ * A load the fast path cannot do (a memory handler, the internal
+ * registers): the memory system reads it here, as in the interpreter's
+ * step: sh2_icount has the cycles before the instruction and the PC is
+ * past it. The block leaves after the instruction when the handler
+ * took cycles (a spin or yield hack, the end of the timeslice), raised
+ * an interrupt or flushed the translated code.
+ */
 static sljit_u32 jit_slow_break;
 
 static int jit_spin_io;	/* a read of the spin check went to a device (see jit_spin_skip) */
@@ -1308,8 +1307,10 @@ static sljit_s32 SLJIT_FUNC jit_slow_read(sljit_u32 ea, sljit_u32 size)
 	int before = sh2_icount;
 	INT32 v;
 
-	/* only TIER and FTCSR read the same all through a timeslice without side
-	   effects; any other device read stops a spin from being skipped */
+	/*
+	 * only TIER and FTCSR read the same all through a timeslice without side
+	 * effects; any other device read stops a spin from being skipped
+	 */
 	if (!((size == 1 && (ea == 0xfffffe10 || ea == 0xfffffe11)) || (size == 2 && ea == 0xfffffe10)))
 		jit_spin_io = 1;
 
@@ -1340,7 +1341,9 @@ static void SLJIT_FUNC jit_slow_write(sljit_u32 ea, sljit_u32 v, sljit_u32 size)
 	jit_slow_break = (sh2_icount != before || sh2.test_irq || jit_flush_pending);
 }
 
-/* a store's data into R1 (before the registers change) */
+/**
+ * A store's data into R1 (before the registers change)
+ */
 static void jit_emit_store_data(struct sljit_compiler *C, UINT16 op)
 {
 	int m = OPM(op);
@@ -1425,11 +1428,11 @@ static void jit_emit_mem(struct jit_ctx *ctx, UINT16 op, UINT32 pc, UINT32 index
 	sljit_set_label(done, sljit_emit_label(C));
 }
 
-/*
-	MAC.L, MAC.W, AND.B/OR.B/XOR.B/TST.B @(R0,GBR) and TAS.B: check the
-	addresses the interpreter will use, then let it run the instruction
-	(through fast RAM only, so no memory handler runs inside a block).
-*/
+/**
+ * MAC.L, MAC.W, AND.B/OR.B/XOR.B/TST.B @(R0,GBR) and TAS.B: check the
+ * addresses the interpreter will use, then let it run the instruction
+ * (through fast RAM only, so no memory handler runs inside a block).
+ */
 static void jit_emit_helper_mem(struct jit_ctx *ctx, UINT16 op, UINT32 index)
 {
 	struct sljit_compiler *C = ctx->C;
@@ -1451,11 +1454,11 @@ static void jit_emit_helper_mem(struct jit_ctx *ctx, UINT16 op, UINT32 index)
 		if (size == 4)
 		{
 			/*
-				MAC.L without saturation (S clear) in native code: the signed
-				64-bit product added to MACH:MACL, wrapping; with S set the
-				interpreter runs it. The 2 extra cycles are the helper's own
-				on that path, so they are taken here on this one.
-			*/
+			 * MAC.L without saturation (S clear) in native code: the signed
+			 * 64-bit product added to MACH:MACL, wrapping; with S set the
+			 * interpreter runs it. The 2 extra cycles are the helper's own
+			 * on that path, so they are taken here on this one.
+			 */
 			struct sljit_jump *sat, *done;
 			sljit_emit_op2u(C, SLJIT_AND32 | SLJIT_SET_Z, JSR_, SLJIT_IMM, S);
 			sat = sljit_emit_jump(C, SLJIT_NOT_ZERO);
@@ -1508,7 +1511,9 @@ static void jit_emit_helper_mem(struct jit_ctx *ctx, UINT16 op, UINT32 index)
 	jit_emit_helper(C, op);
 }
 
-/* a plain instruction (not a branch) */
+/**
+ * A plain instruction (not a branch)
+ */
 static void jit_emit_one(struct jit_ctx *ctx, UINT16 op, const struct jit_op *o, UINT32 pc, UINT32 index)
 {
 	switch (o->kind)
@@ -1529,17 +1534,17 @@ static void jit_emit_one(struct jit_ctx *ctx, UINT16 op, const struct jit_op *o,
 }
 
 
-/*************************************
- *  Branches
- *************************************/
-
-/* BSR, BSRF and JSR write PR */
+/**
+ * BSR, BSRF and JSR write PR
+ */
 static int jit_branch_links(UINT16 op)
 {
 	return ((op >> 12) & 15) == 11 || (op & 0xf0ff) == 0x0003 || (op & 0xf0ff) == 0x400b;
 }
 
-/* does the instruction read or write PR? */
+/**
+ * Does the instruction read or write PR?
+ */
 static int jit_touches_pr(UINT16 op)
 {
 	return (op & 0xf0ff) == 0x002a ||	/* STS PR,Rn */
@@ -1548,7 +1553,9 @@ static int jit_touches_pr(UINT16 op)
 		(op & 0xf0ff) == 0x4026;		/* LDS.L @Rm+,PR */
 }
 
-/* leave the block for the address in src/srcw after taking 'cycles' */
+/**
+ * Leave the block for the address in src/srcw after taking 'cycles'
+ */
 static void jit_emit_leave(struct sljit_compiler *C, UINT32 cycles, sljit_s32 src, sljit_sw srcw)
 {
 	jit_emit_sub_cycles(C, cycles);
@@ -1556,21 +1563,23 @@ static void jit_emit_leave(struct sljit_compiler *C, UINT32 cycles, sljit_s32 sr
 	sljit_emit_return(C, SLJIT_MOV32, src, srcw);
 }
 
-/* leave for the interpreter at 'pc' (a side exit): no chaining */
+/**
+ * Leave for the interpreter at 'pc' (a side exit): no chaining
+ */
 static void jit_emit_exit(struct sljit_compiler *C, UINT32 cycles, UINT32 pc)
 {
 	jit_emit_sub_cycles(C, cycles);
 	sljit_emit_return(C, SLJIT_MOV32, SLJIT_IMM, (sljit_sw)(INT32)pc);
 }
 
-/*
-	Branch at instruction 'index' (address pc). BT/BF leave when taken.
-	The others have a delay slot (instruction index + 1): its address
-	checks come first (a side exit leaves before the branch), then the
-	branch takes its target and writes PR as the interpreter does, then
-	the slot runs. BT/S and BF/S not taken just go on with the slot as
-	the next instruction.
-*/
+/**
+ * Branch at instruction 'index' (address pc). BT/BF leave when taken.
+ * The others have a delay slot (instruction index + 1): its address
+ * checks come first (a side exit leaves before the branch), then the
+ * branch takes its target and writes PR as the interpreter does, then
+ * the slot runs. BT/S and BF/S not taken just go on with the slot as
+ * the next instruction.
+ */
 static void jit_emit_branch(struct jit_ctx *ctx, UINT16 op, UINT16 slot, UINT32 pc, UINT32 index)
 {
 	struct sljit_compiler *C = ctx->C;
@@ -1647,9 +1656,7 @@ static void jit_emit_branch(struct jit_ctx *ctx, UINT16 op, UINT16 slot, UINT32 
 }
 
 
-/*************************************
- *  Debug: every block also runs through the interpreter
- *************************************/
+/* Debug: every block also runs through the interpreter */
 
 #ifdef SH2JIT_VERIFY
 #define SH2JIT_VLOG		512
@@ -1680,7 +1687,9 @@ static void SLJIT_FUNC jit_verify_log_store(sljit_up host, sljit_u32 size)
 	}
 }
 
-/* called by WB/WW/WL while the interpreter checks a block */
+/**
+ * Called by WB/WW/WL while the interpreter checks a block
+ */
 void sh2_jit_verify_store(UINT32 address, int size)
 {
 	if (interp_vlog_count < SH2JIT_VLOG)
@@ -1703,7 +1712,9 @@ static UINT8 *jit_host(UINT32 address, int size)
 
 static void sh2_step(void);
 
-/* runs the block, then the interpreter from the same state, and compares */
+/**
+ * Runs the block, then the interpreter from the same state, and compares
+ */
 static UINT32 jit_verify_block(struct jit_block *block)
 {
 	static SH2 save, jres;
@@ -1775,17 +1786,17 @@ static UINT32 jit_verify_block(struct jit_block *block)
 #endif
 
 
-/*************************************
- *  Block translation
- *************************************/
-
-/* the opcode the interpreter would run */
+/**
+ * The opcode the interpreter would run
+ */
 static UINT16 jit_fetch(UINT32 pc)
 {
 	return cpu_readop16(WORD_XOR_BE((UINT32)(pc & AM)));
 }
 
-/* can 'slot' be translated as the delay slot of 'op'? */
+/**
+ * Can 'slot' be translated as the delay slot of 'op'?
+ */
 static int jit_slot_ok(UINT16 op, UINT16 slot)
 {
 	struct jit_op so;
@@ -1801,35 +1812,35 @@ static int jit_slot_ok(UINT16 op, UINT16 slot)
 }
 
 /*
-	The idle loop of Sega's SGL library (vfremix, twcup98 and others),
-	where a CPU waits for a flag set by an interrupt, counting the
-	iterations in or out of vblank:
-
-	loop:	MOV.W	@R7,R2		; VDP2 TVSTAT
-		EXTU.W	R2,R2
-		AND	R1,R2			; R1 = 8: the vblank bit
-		TST	R2,R2
-		BT	out			; not in vblank
-		MOV.L	@R5,R3			; ++*R5
-		ADD	#1,R3
-		MOV.L	R3,@R5
-		BRA	next
-		NOP
-	out:	MOV.L	@R4,R2			; ++*R4
-		ADD	#1,R2
-		MOV.L	R2,@R4
-	next:	MOV.L	@R6,R0
-		CMP/EQ	#1,R0
-		BT	loop			; while *R6 == 1
-
-	Within a timeslice nothing can change *R6 (the other CPU and the
-	interrupts run between timeslices) nor the vblank bit (the line
-	counter changes between timeslices too), so every iteration takes
-	the same path: 15 cycles out of vblank, 16 in. The whole iterations
-	the timeslice has room for are done at once, leaving one and the
-	rest to the code; registers and flags are those every iteration
-	sets again.
-*/
+ * The idle loop of Sega's SGL library (vfremix, twcup98 and others),
+ * where a CPU waits for a flag set by an interrupt, counting the
+ * iterations in or out of vblank:
+ *
+ * loop:   MOV.W   @R7,R2      ; VDP2 TVSTAT
+ *     EXTU.W  R2,R2
+ *     AND R1,R2           ; R1 = 8: the vblank bit
+ *     TST R2,R2
+ *     BT  out         ; not in vblank
+ *     MOV.L   @R5,R3          ; ++*R5
+ *     ADD #1,R3
+ *     MOV.L   R3,@R5
+ *     BRA next
+ *     NOP
+ * out:    MOV.L   @R4,R2          ; ++*R4
+ *     ADD #1,R2
+ *     MOV.L   R2,@R4
+ * next:   MOV.L   @R6,R0
+ *     CMP/EQ  #1,R0
+ *     BT  loop            ; while *R6 == 1
+ *
+ * Within a timeslice nothing can change *R6 (the other CPU and the
+ * interrupts run between timeslices) nor the vblank bit (the line
+ * counter changes between timeslices too), so every iteration takes
+ * the same path: 15 cycles out of vblank, 16 in. The whole iterations
+ * the timeslice has room for are done at once, leaving one and the
+ * rest to the code; registers and flags are those every iteration
+ * sets again.
+ */
 #define JIT_IDLE_LEN	16
 static const UINT16 jit_idle_ops[JIT_IDLE_LEN] =
 {
@@ -1837,7 +1848,9 @@ static const UINT16 jit_idle_ops[JIT_IDLE_LEN] =
 	0xa003, 0x0009, 0x6242, 0x7201, 0x2422, 0x6062, 0x8801, 0x89ef
 };
 
-/* the host word of the RAM long at 'address', or NULL if it is not plain RAM of this CPU */
+/**
+ * The host word of the RAM long at 'address', or NULL if it is not plain RAM of this CPU
+ */
 static INLINE UINT32 *jit_idle_ram(UINT32 address)
 {
 	UINT8 *page;
@@ -1878,26 +1891,26 @@ static void jit_idle_skip(void)
 }
 
 /*
-	Polling loops: a block that starts with a short loop back to its own
-	start with BT or BF, which in between only reads memory (no
-	post-increment), moves, tests and compares, for example a slave
-	waiting for its input capture flag (in Winter Heat the driver already
-	suspends it, see stvhacks.c):
-
-	loop:	MOV.B	@R1,R0		; FTCSR
-		TST	#0x80,R0
-		BT	loop
-
-	As for the SGL idle loop, nothing it reads can change within a
-	timeslice: if one iteration leaves every register as it found it and
-	read only RAM (or TIER/FTCSR), every later iteration of the timeslice
-	is the same, so they are counted at once. A whole iteration and the
-	part of one that ends the timeslice are left to the code.
-
-	Most of the loops found this way poll a device instead (the VDP2
-	status, the SH-2 DMA, the sound RAM): after the first iteration that
-	reads one, the block is a plain block again.
-*/
+ * Polling loops: a block that starts with a short loop back to its own
+ * start with BT or BF, which in between only reads memory (no
+ * post-increment), moves, tests and compares, for example a slave
+ * waiting for its input capture flag (in Winter Heat the driver already
+ * suspends it, see stvhacks.c):
+ *
+ * loop:   MOV.B   @R1,R0      ; FTCSR
+ *     TST #0x80,R0
+ *     BT  loop
+ *
+ * As for the SGL idle loop, nothing it reads can change within a
+ * timeslice: if one iteration leaves every register as it found it and
+ * read only RAM (or TIER/FTCSR), every later iteration of the timeslice
+ * is the same, so they are counted at once. A whole iteration and the
+ * part of one that ends the timeslice are left to the code.
+ *
+ * Most of the loops found this way poll a device instead (the VDP2
+ * status, the SH-2 DMA, the sound RAM): after the first iteration that
+ * reads one, the block is a plain block again.
+ */
 #define JIT_SPIN_MAX	8
 
 static int jit_spin_op(UINT16 op)
@@ -1922,8 +1935,10 @@ static int jit_spin_op(UINT16 op)
 static int jit_spin_block(const UINT16 *ops, UINT32 count, UINT32 pc)
 {
 	UINT32 i;
-	/* the loop: from the start to a BT or BF back to it; the rest of the
-	   block only runs once the loop is left */
+	/*
+	 * the loop: from the start to a BT or BF back to it; the rest of the
+	 * block only runs once the loop is left
+	 */
 	for (i = 0; i < count && i < JIT_SPIN_MAX; i++)
 	{
 		UINT16 op = ops[i];
@@ -1948,14 +1963,18 @@ static void jit_spin_save(void)
 	jit_spin_io = 0;
 }
 
-/* after one iteration from 'before' cycles: counts the iterations the rest of the timeslice would repeat */
+/**
+ * After one iteration from 'before' cycles: counts the iterations the rest of the timeslice would repeat
+ */
 static void jit_spin_skip(struct jit_block *block, int before)
 {
 	int cost = before - sh2_icount, k;
-	/* a whole iteration read a device: the loop waits on something that can
-	   change within the timeslice (the VDP2 status, a DMA, a handler the
-	   driver installed) and is never skipped, so it stops paying for the
-	   dispatcher and the register checks, and other blocks chain into it again */
+	/*
+	 * a whole iteration read a device: the loop waits on something that can
+	 * change within the timeslice (the VDP2 status, a DMA, a handler the
+	 * driver installed) and is never skipped, so it stops paying for the
+	 * dispatcher and the register checks, and other blocks chain into it again
+	 */
 	if (jit_spin_io && sh2.pc == block->pc)
 	{
 		block->spin = 0;
@@ -2135,7 +2154,9 @@ static void jit_compile(struct jit_block *block, UINT32 pc)
 	}
 }
 
-/* the block at pc, or NULL */
+/**
+ * The block at pc, or NULL
+ */
 static INLINE struct jit_block *jit_lookup(UINT32 pc)
 {
 	struct jit_block *block = jit_cache_find(&jit_blocks, pc);
@@ -2149,14 +2170,14 @@ static INLINE struct jit_block *jit_lookup(UINT32 pc)
 	return block->cost ? block : NULL;
 }
 
-/*
-	Runs the block at the PC if there is one and the timeslice has room
-	for all of it: returns 1 when it ran at least one instruction
-	(sh2.pc and sh2_icount updated). Near the end of a timeslice the
-	interpreter steps through the last instructions one by one: blocks
-	are only translated when a long one could run, so those steps do not
-	leave blocks starting at every instruction.
-*/
+/**
+ * Runs the block at the PC if there is one and the timeslice has room
+ * for all of it: returns 1 when it ran at least one instruction
+ * (sh2.pc and sh2_icount updated). Near the end of a timeslice the
+ * interpreter steps through the last instructions one by one: blocks
+ * are only translated when a long one could run, so those steps do not
+ * leave blocks starting at every instruction.
+ */
 static INLINE int sh2_jit_run(void)
 {
 	struct jit_block *block = jit_lookup(sh2.pc);

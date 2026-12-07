@@ -1,103 +1,97 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli
 /*
-
-Championship Bowling
-Romstar Inc., 1989
-
-This game runs on Seta Hardware.
-
-PCB Layout
-----------
-
-PO-052A
-|---------------------------------------------------------|
-| MB3712     SW1        AB001009  AB001007  AB001005      |
-|                 X1-007                                  |
-|        VOL                          AB001006  AB001004  |
-|                                                         |
-|                       AB001008                          |
-|                                                         |
-|        4050                                             |
-|                                                         |
-|      CN1                             X1-002A            |
-|                                                         |
-|J                                                3V_BATT |
-|A                        2063         X1-001A            |
-|M                                                        |
-|M                                                  SW2   |
-|A         16MHz                                          |
-|                            4520                         |
-|                                                         |
-|                                                  6116   |
-|       X1-010                                            |
-|                                                         |
-|      |---------------ROM-Sub-Board----------------|     |
-|  3404|                                            |     |
-|      |    DIP32                                   |     |
-|      |                                          AB001001|
-|      |          6116                       Z80    |     |
-|      |                                            |     |
-|      |                                            |     |
-|------|--------------------------------------------|-----|
-
-
-ROM Sub Board (plugs into DIP32 socket on main board)
--------------
-
-PO-047A
-|--------------------------------------------|
-|                                            |
-|     AB003003           AB002003            |
-|                                            |
-|              AB003002            AB002002  |
-|                                            |
-| 74HC139                                    |
-|--------------------------------------------|
-
-Notes:
-      Z80 clock     - 4.000MHz [16/4]
-      X1-010 clocks - pin1 16.000MHz, pin2 8.000MHz, pin79 4.000MHz, pin80 2.000MHz
-      VSync         - 57.5Hz
-      2063          - Toshiba TMM2063AP-10 8K x8 SRAM (DIP28)
-      6116          - Hitachi 6116LP-2 2K x8 SRAM (DIP24)
-      MB3712        - Fujitsu MB3712 5.7 Watt Power AMP (SIP8)
-      4050          - Toshiba TC4050BP Non-Inverting Hex Buffer / Converter (DIP16)
-      4520          - Hitachi HD14520 Dual Up Counter (DIP16)
-      3404          - Japan Radio Co. JRC3404 Low Power Quad Op AMP (DIP8)
-      SW1           - Reset Switch
-      SW2           - 2-Position Switch (when ON, powers 6116 RAM near it)
-      3V_BATT       - Sony CR2032 3V Lithium Coin Battery
-      DIP32         - Empty DIP32 socket for connection of ROM Sub Board
-      CN1           - 4-pin Connector
-
-      Custom IC's -
-                    X1-001A (SDIP64) \ Sprite Generators
-                    X1-002A (SDIP64) /
-                    X1-007  (SDIP42)   Video DAC? (connected to RGB output)
-                    X1-010  (QFP80)    Sound Chip, 16Bit PCM
-
-      ROMs -
-            Filename        Type                Use
-            -----------------------------------------------
-            AB001001.U1    27C1000 (DIP32)      Z80 Program
-
-            AB001004.U7    512K MaskROM (DIP28) \
-            AB001005.U9    512K MaskROM (DIP28) | GFX
-            AB001006.U15   512K MaskROM (DIP28) |
-            AB001007.U22   512K MaskROM (DIP28) /
-
-            AB001008.U26   82S147 PROM (DIP20)
-            AB001009.U27   82S147 PROM (DIP20)
-
-            AB002002.2-2   2M MaskROM (DIP32)   \
-            AB002003.2-3   2M MaskROM (DIP32)   | PCM Samples (Connected to X1-010 via a sub-board)
-            AB003002.3-2   2M MaskROM (DIP32)   |
-            AB003003.3-3   2M MaskROM (DIP32)   /
-
-  Driver by Pierpaolo Prazzoli
-
-*/
+ * Championship Bowling
+ * Romstar Inc., 1989
+ *
+ * This game runs on Seta Hardware.
+ *
+ * PCB Layout
+ *
+ * PO-052A
+ * |---------------------------------------------------------|
+ * | MB3712     SW1        AB001009  AB001007  AB001005      |
+ * |                 X1-007                                  |
+ * |        VOL                          AB001006  AB001004  |
+ * |                                                         |
+ * |                       AB001008                          |
+ * |                                                         |
+ * |        4050                                             |
+ * |                                                         |
+ * |      CN1                             X1-002A            |
+ * |                                                         |
+ * |J                                                3V_BATT |
+ * |A                        2063         X1-001A            |
+ * |M                                                        |
+ * |M                                                  SW2   |
+ * |A         16MHz                                          |
+ * |                            4520                         |
+ * |                                                         |
+ * |                                                  6116   |
+ * |       X1-010                                            |
+ * |                                                         |
+ * |      |---------------ROM-Sub-Board----------------|     |
+ * |  3404|                                            |     |
+ * |      |    DIP32                                   |     |
+ * |      |                                          AB001001|
+ * |      |          6116                       Z80    |     |
+ * |      |                                            |     |
+ * |      |                                            |     |
+ * |------|--------------------------------------------|-----|
+ *
+ * ROM Sub Board (plugs into DIP32 socket on main board)
+ *
+ * PO-047A
+ * |--------------------------------------------|
+ * |                                            |
+ * |     AB003003           AB002003            |
+ * |                                            |
+ * |              AB003002            AB002002  |
+ * |                                            |
+ * | 74HC139                                    |
+ * |--------------------------------------------|
+ *
+ * Notes:
+ *       Z80 clock     - 4.000MHz [16/4]
+ *       X1-010 clocks - pin1 16.000MHz, pin2 8.000MHz, pin79 4.000MHz, pin80 2.000MHz
+ *       VSync         - 57.5Hz
+ *       2063          - Toshiba TMM2063AP-10 8K x8 SRAM (DIP28)
+ *       6116          - Hitachi 6116LP-2 2K x8 SRAM (DIP24)
+ *       MB3712        - Fujitsu MB3712 5.7 Watt Power AMP (SIP8)
+ *       4050          - Toshiba TC4050BP Non-Inverting Hex Buffer / Converter (DIP16)
+ *       4520          - Hitachi HD14520 Dual Up Counter (DIP16)
+ *       3404          - Japan Radio Co. JRC3404 Low Power Quad Op AMP (DIP8)
+ *       SW1           - Reset Switch
+ *       SW2           - 2-Position Switch (when ON, powers 6116 RAM near it)
+ *       3V_BATT       - Sony CR2032 3V Lithium Coin Battery
+ *       DIP32         - Empty DIP32 socket for connection of ROM Sub Board
+ *       CN1           - 4-pin Connector
+ *
+ *       Custom IC's -
+ *                     X1-001A (SDIP64) \ Sprite Generators
+ *                     X1-002A (SDIP64) /
+ *                     X1-007  (SDIP42)   Video DAC? (connected to RGB output)
+ *                     X1-010  (QFP80)    Sound Chip, 16Bit PCM
+ *
+ *       ROMs -
+ *             Filename        Type                Use
+ *             AB001001.U1    27C1000 (DIP32)      Z80 Program
+ *
+ *             AB001004.U7    512K MaskROM (DIP28) \
+ *             AB001005.U9    512K MaskROM (DIP28) | GFX
+ *             AB001006.U15   512K MaskROM (DIP28) |
+ *             AB001007.U22   512K MaskROM (DIP28) /
+ *
+ *             AB001008.U26   82S147 PROM (DIP20)
+ *             AB001009.U27   82S147 PROM (DIP20)
+ *
+ *             AB002002.2-2   2M MaskROM (DIP32)   \
+ *             AB002003.2-3   2M MaskROM (DIP32)   | PCM Samples (Connected to X1-010 via a sub-board)
+ *             AB003002.3-2   2M MaskROM (DIP32)   |
+ *             AB003003.3-3   2M MaskROM (DIP32)   /
+ *
+ *   Driver by Pierpaolo Prazzoli
+ */
 
 #include "driver.h"
 #include "sound/x1_010.h"
@@ -163,9 +157,9 @@ static ADDRESS_MAP_START( champbwl_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf007, 0xf007) AM_READ(input_port_3_r)
 
 	AM_RANGE(0xf000, 0xf000) AM_WRITE(champbwl_misc_w)
-	AM_RANGE(0xf002, 0xf002) AM_WRITENOP //buttons light?
-	AM_RANGE(0xf004, 0xf004) AM_WRITENOP //buttons light?
-	AM_RANGE(0xf006, 0xf006) AM_WRITENOP //buttons light?
+	AM_RANGE(0xf002, 0xf002) AM_WRITENOP /* buttons light? */
+	AM_RANGE(0xf004, 0xf004) AM_WRITENOP /* buttons light? */
+	AM_RANGE(0xf006, 0xf006) AM_WRITENOP /* buttons light? */
 	AM_RANGE(0xf800, 0xf800) AM_WRITENOP
 ADDRESS_MAP_END
 
@@ -177,8 +171,8 @@ INPUT_PORTS_START( champbwl )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_NAME("Player Change")
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_COIN2 )
-	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_SPECIAL ) // INT( 4M)
-	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_SPECIAL ) // INT(16M)
+	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_SPECIAL ) /* INT( 4M) */
+	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_SPECIAL ) /* INT(16M) */
 
 	PORT_START
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unknown ) )

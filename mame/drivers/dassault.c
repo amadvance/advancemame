@@ -1,124 +1,117 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-  Thunder Zone       (c) 1991 Data East Corporation (World 2 players)
-  Desert Assault     (c) 1991 Data East Corporation (USA 4 players)
-  Desert Assault     (c) 1991 Data East Corporation (USA 2 players)
-
-  I'm not sure if one of the alpha blending effects is correct (mode 0x8000,
-  the usual mode 0x4000 should be correct).  It may be some kind of orthogonal
-  priority effect where it should cut a hole in other higher priority sprites
-  to reveal a non-alpha'd hole, or alpha against a further back tilemap.
-
-  Emulation by Bryan McPhail, mish@tendril.co.uk
-
-
-Stephh's notes (based on the games M68000 code and some tests) :
-
-0) all games
-
-  - If the "Flip Screen" Dip Switch is correct, screen flipping is handled by
-    a write to 0x220000.w (dassault_control_1[0]) which isn't supported yet.
-  - I can't confirm the "Demo Sounds" Dip Switch, but the routine is the same
-    in all games (but different addresses) and it writes something to 0x180000.w
-    (see 'WRITE16_HANDLER( dassault_sound_w )').
-
-
-1) 'thndzone'
-
-  - "Max Players" Dip Switch set to "2" :
-
-      * COIN1    : adds coin(s)/credit(s) depending on "Coin A" Dip Switch
-      * COIN2    : adds coin(s)/credit(s) depending on "Coin B" Dip Switch
-      * COIN3    : adds coin(s)/credit(s) depending on "Coin A" Dip Switch
-      * COIN4    : adds coin(s)/credit(s) depending on "Coin A" Dip Switch
-      * SERVICE1 : adds 4 coins/credits
-
-      * START1   : starts a game for player 1
-      * START2   : starts a game for player 2
-
-      * BUTTON1n : "fire"
-      * BUTTON2n : "nuke"
-
-  - "Max Players" Dip Switch set to "4" :
-
-      * COIN1    : adds coin(s)/credit(s) depending on "Coin A" Dip Switch
-      * COIN2    : adds coin(s)/credit(s) depending on "Coin B" Dip Switch
-      * COIN3    : adds coin(s)/credit(s) depending on "Coin A" Dip Switch
-      * COIN4    : adds coin(s)/credit(s) depending on "Coin A" Dip Switch
-      * SERVICE1 : adds 4 coins/credits
-
-      * START1   : starts a game for player 1
-      * START2   : starts a game for player 2
-
-      * BUTTON1n : "fire" + starts a game for player n
-      * BUTTON2n : "nuke"
-
-
-2) 'dassault'
-
-  - "Max Players" Dip Switch set to "2" :
-
-      * COIN1    : adds coin(s)/credit(s) depending on "Coin A" Dip Switch
-      * COIN2    : adds coin(s)/credit(s) depending on "Coin B" Dip Switch
-      * COIN3    : NO EFFECT !
-      * COIN4    : NO EFFECT !
-      * SERVICE1 : adds 1 coin/credit
-
-      * START1   : starts a game for player 1
-      * START2   : starts a game for player 2
-
-      * BUTTON1n : "fire"
-      * BUTTON2n : "nuke"
-
-  - "Max Players" Dip Switch set to "3" :
-
-      * COIN1    : adds coin(s)/credit(s) for player 1 depending on "Coin A" Dip Switch
-      * COIN2    : adds coin(s)/credit(s) for player 2 depending on "Coin A" Dip Switch
-      * COIN3    : adds coin(s)/credit(s) for player 3 depending on "Coin A" Dip Switch
-      * COIN4    : adds coin(s)/credit(s) for FAKE player 4 depending on "Coin A" Dip Switch
-      * SERVICE1 : adds 1 coin/credit for all players (including FAKE player 4 !)
-
-      * START1   : NO EFFECT !
-      * START2   : NO EFFECT !
-
-      * BUTTON1n : "fire" + starts a game for player n
-      * BUTTON2n : "nuke"
-
-  - "Max Players" Dip Switch set to "4" :
-
-      * COIN1    : adds coin(s)/credit(s) for player 1 depending on "Coin A" Dip Switch
-      * COIN2    : adds coin(s)/credit(s) for player 2 depending on "Coin A" Dip Switch
-      * COIN3    : adds coin(s)/credit(s) for player 3 depending on "Coin A" Dip Switch
-      * COIN4    : adds coin(s)/credit(s) for player 4 depending on "Coin A" Dip Switch
-      * SERVICE1 : adds 1 coin/credit for all players
-
-      * START1   : NO EFFECT !
-      * START2   : NO EFFECT !
-
-      * BUTTON1n : "fire" + starts a game for player n
-      * BUTTON2n : "nuke"
-
-
-3) 'dassaul4'
-
-  - always 4 players :
-
-      * COIN1    : adds coin(s)/credit(s) for player 1 depending on "Coinage" Dip Switch
-      * COIN2    : adds coin(s)/credit(s) for player 2 depending on "Coinage" Dip Switch
-      * COIN3    : adds coin(s)/credit(s) for player 3 depending on "Coinage" Dip Switch
-      * COIN4    : adds coin(s)/credit(s) for player 4 depending on "Coinage" Dip Switch
-      * SERVICE1 : adds 1 coin/credit
-
-      * NO START1 !
-      * NO START2 !
-
-      * BUTTON1n : "fire" + starts a game for player n
-      * BUTTON2n : "nuke"
-
-
-***************************************************************************/
+/*
+ *   Thunder Zone       (c) 1991 Data East Corporation (World 2 players)
+ *   Desert Assault     (c) 1991 Data East Corporation (USA 4 players)
+ *   Desert Assault     (c) 1991 Data East Corporation (USA 2 players)
+ *
+ *   I'm not sure if one of the alpha blending effects is correct (mode 0x8000,
+ *   the usual mode 0x4000 should be correct).  It may be some kind of orthogonal
+ *   priority effect where it should cut a hole in other higher priority sprites
+ *   to reveal a non-alpha'd hole, or alpha against a further back tilemap.
+ *
+ *   Emulation by Bryan McPhail, mish@tendril.co.uk
+ *
+ * Stephh's notes (based on the games M68000 code and some tests) :
+ *
+ * 0) all games
+ *
+ *   - If the "Flip Screen" Dip Switch is correct, screen flipping is handled by
+ *     a write to 0x220000.w (dassault_control_1[0]) which isn't supported yet.
+ *   - I can't confirm the "Demo Sounds" Dip Switch, but the routine is the same
+ *     in all games (but different addresses) and it writes something to 0x180000.w
+ *     (see 'WRITE16_HANDLER( dassault_sound_w )').
+ *
+ * 1) 'thndzone'
+ *
+ *   - "Max Players" Dip Switch set to "2" :
+ *
+ *       * COIN1    : adds coin(s)/credit(s) depending on "Coin A" Dip Switch
+ *       * COIN2    : adds coin(s)/credit(s) depending on "Coin B" Dip Switch
+ *       * COIN3    : adds coin(s)/credit(s) depending on "Coin A" Dip Switch
+ *       * COIN4    : adds coin(s)/credit(s) depending on "Coin A" Dip Switch
+ *       * SERVICE1 : adds 4 coins/credits
+ *
+ *       * START1   : starts a game for player 1
+ *       * START2   : starts a game for player 2
+ *
+ *       * BUTTON1n : "fire"
+ *       * BUTTON2n : "nuke"
+ *
+ *   - "Max Players" Dip Switch set to "4" :
+ *
+ *       * COIN1    : adds coin(s)/credit(s) depending on "Coin A" Dip Switch
+ *       * COIN2    : adds coin(s)/credit(s) depending on "Coin B" Dip Switch
+ *       * COIN3    : adds coin(s)/credit(s) depending on "Coin A" Dip Switch
+ *       * COIN4    : adds coin(s)/credit(s) depending on "Coin A" Dip Switch
+ *       * SERVICE1 : adds 4 coins/credits
+ *
+ *       * START1   : starts a game for player 1
+ *       * START2   : starts a game for player 2
+ *
+ *       * BUTTON1n : "fire" + starts a game for player n
+ *       * BUTTON2n : "nuke"
+ *
+ * 2) 'dassault'
+ *
+ *   - "Max Players" Dip Switch set to "2" :
+ *
+ *       * COIN1    : adds coin(s)/credit(s) depending on "Coin A" Dip Switch
+ *       * COIN2    : adds coin(s)/credit(s) depending on "Coin B" Dip Switch
+ *       * COIN3    : NO EFFECT !
+ *       * COIN4    : NO EFFECT !
+ *       * SERVICE1 : adds 1 coin/credit
+ *
+ *       * START1   : starts a game for player 1
+ *       * START2   : starts a game for player 2
+ *
+ *       * BUTTON1n : "fire"
+ *       * BUTTON2n : "nuke"
+ *
+ *   - "Max Players" Dip Switch set to "3" :
+ *
+ *       * COIN1    : adds coin(s)/credit(s) for player 1 depending on "Coin A" Dip Switch
+ *       * COIN2    : adds coin(s)/credit(s) for player 2 depending on "Coin A" Dip Switch
+ *       * COIN3    : adds coin(s)/credit(s) for player 3 depending on "Coin A" Dip Switch
+ *       * COIN4    : adds coin(s)/credit(s) for FAKE player 4 depending on "Coin A" Dip Switch
+ *       * SERVICE1 : adds 1 coin/credit for all players (including FAKE player 4 !)
+ *
+ *       * START1   : NO EFFECT !
+ *       * START2   : NO EFFECT !
+ *
+ *       * BUTTON1n : "fire" + starts a game for player n
+ *       * BUTTON2n : "nuke"
+ *
+ *   - "Max Players" Dip Switch set to "4" :
+ *
+ *       * COIN1    : adds coin(s)/credit(s) for player 1 depending on "Coin A" Dip Switch
+ *       * COIN2    : adds coin(s)/credit(s) for player 2 depending on "Coin A" Dip Switch
+ *       * COIN3    : adds coin(s)/credit(s) for player 3 depending on "Coin A" Dip Switch
+ *       * COIN4    : adds coin(s)/credit(s) for player 4 depending on "Coin A" Dip Switch
+ *       * SERVICE1 : adds 1 coin/credit for all players
+ *
+ *       * START1   : NO EFFECT !
+ *       * START2   : NO EFFECT !
+ *
+ *       * BUTTON1n : "fire" + starts a game for player n
+ *       * BUTTON2n : "nuke"
+ *
+ * 3) 'dassaul4'
+ *
+ *   - always 4 players :
+ *
+ *       * COIN1    : adds coin(s)/credit(s) for player 1 depending on "Coinage" Dip Switch
+ *       * COIN2    : adds coin(s)/credit(s) for player 2 depending on "Coinage" Dip Switch
+ *       * COIN3    : adds coin(s)/credit(s) for player 3 depending on "Coinage" Dip Switch
+ *       * COIN4    : adds coin(s)/credit(s) for player 4 depending on "Coinage" Dip Switch
+ *       * SERVICE1 : adds 1 coin/credit
+ *
+ *       * NO START1 !
+ *       * NO START2 !
+ *
+ *       * BUTTON1n : "fire" + starts a game for player n
+ *       * BUTTON2n : "nuke"
+ */
 
 #include "driver.h"
 #include "cpu/h6280/h6280.h"
@@ -131,8 +124,6 @@ VIDEO_START( dassault );
 VIDEO_UPDATE( dassault );
 
 static UINT16 *dassault_ram,*shared_ram,*dassault_ram2;
-
-/**********************************************************************************/
 
 static READ16_HANDLER( dassault_control_r )
 {
@@ -175,7 +166,9 @@ static WRITE16_HANDLER( dassault_sound_w )
 	cpunum_set_input_line(2,0,HOLD_LINE); /* IRQ1 */
 }
 
-/* The CPU-CPU irq controller is overlaid onto the end of the shared memory */
+/**
+ * The CPU-CPU irq controller is overlaid onto the end of the shared memory
+ */
 static READ16_HANDLER( dassault_irq_r )
 {
 	switch (offset) {
@@ -204,8 +197,6 @@ static READ16_HANDLER( shared_ram_r )
 {
 	return shared_ram[offset];
 }
-
-/**********************************************************************************/
 
 static ADDRESS_MAP_START( dassault_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM)
@@ -265,8 +256,6 @@ static ADDRESS_MAP_START( dassault_sub_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x3fe000, 0x3fefff) AM_WRITE(shared_ram_w)
 ADDRESS_MAP_END
 
-/******************************************************************************/
-
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x000000, 0x00ffff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x100000, 0x100001) AM_READ(YM2203_status_port_0_r)
@@ -287,8 +276,6 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x1fec00, 0x1fec01) AM_WRITE(H6280_timer_w)
 	AM_RANGE(0x1ff400, 0x1ff403) AM_WRITE(H6280_irq_status_w)
 ADDRESS_MAP_END
-
-/**********************************************************************************/
 
 #define DASSAULT_PLAYER_INPUT( player, start ) \
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(player) PORT_8WAY \
@@ -311,7 +298,7 @@ INPUT_PORTS_START( thndzone )
 	PORT_START
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE1 )			// Adds 4 credits/coins !
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE1 )			/* Adds 4 credits/coins ! */
 	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_VBLANK )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNUSED )
@@ -365,7 +352,7 @@ INPUT_PORTS_START( thndzone )
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Demo_Sounds ) )		// Check code at 0x001490
+	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Demo_Sounds ) )		/* Check code at 0x001490 */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
@@ -434,11 +421,11 @@ INPUT_PORTS_START( dassault )
 	PORT_DIPSETTING(    0x30, "2" )
 	PORT_DIPSETTING(    0x20, "3" )
 	PORT_DIPSETTING(    0x10, "4" )
-//  PORT_DIPSETTING(    0x00, "4 (buggy)" )
+/* PORT_DIPSETTING(    0x00, "4 (buggy)" ) */
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Demo_Sounds ) )		// Check code at 0x0014bc
+	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Demo_Sounds ) )		/* Check code at 0x0014bc */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
@@ -512,7 +499,7 @@ INPUT_PORTS_START( dassaul4 )
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Demo_Sounds ) )		// Check code at 0x0014a4
+	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Demo_Sounds ) )		/* Check code at 0x0014a4 */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
@@ -525,8 +512,6 @@ INPUT_PORTS_START( dassaul4 )
 	PORT_START
 	DASSAULT_PLAYER_INPUT( 4, IPT_COIN4 )
 INPUT_PORTS_END
-
-/**********************************************************************************/
 
 static const gfx_layout charlayout =
 {
@@ -563,8 +548,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/**********************************************************************************/
-
 static void sound_irq(int state)
 {
 	cpunum_set_input_line(2,1,state);
@@ -581,8 +564,6 @@ static struct YM2151interface ym2151_interface =
 	sound_irq,
 	sound_bankswitch_w
 };
-
-/**********************************************************************************/
 
 static MACHINE_DRIVER_START( dassault )
 
@@ -635,8 +616,6 @@ static MACHINE_DRIVER_START( dassault )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "left", 0.25)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 0.25)
 MACHINE_DRIVER_END
-
-/**********************************************************************************/
 
 ROM_START( dassault )
 	ROM_REGION(0x80000, REGION_CPU1, 0 ) /* 68000 code */
@@ -806,8 +785,6 @@ ROM_START( thndzone )
 	/* Above prom also at 16s and 17s */
 ROM_END
 
-/**********************************************************************************/
-
 static READ16_HANDLER( dassault_main_skip )
 {
 	int ret=dassault_ram[0];
@@ -834,9 +811,11 @@ static void init_dassault(void)
 	UINT8 *dst = memory_region(REGION_GFX2);
 	UINT8 *tmp = (UINT8 *)malloc(0x80000);
 
-	/* Playfield 4 also has access to the char graphics, make things easier
-    by just copying the chars to both banks (if I just used a different gfx
-    bank then the colours would be wrong). */
+	/*
+	 * Playfield 4 also has access to the char graphics, make things easier
+	 * by just copying the chars to both banks (if I just used a different gfx
+	 * bank then the colours would be wrong).
+	 */
 	memcpy(tmp+0x000000,dst+0x80000,0x80000);
 	memcpy(dst+0x090000,tmp+0x00000,0x80000);
 	memcpy(dst+0x080000,src+0x00000,0x10000);
@@ -854,9 +833,11 @@ static void init_thndzone(void)
 	UINT8 *dst = memory_region(REGION_GFX2);
 	UINT8 *tmp = (UINT8 *)malloc(0x80000);
 
-	/* Playfield 4 also has access to the char graphics, make things easier
-    by just copying the chars to both banks (if I just used a different gfx
-    bank then the colours would be wrong). */
+	/*
+	 * Playfield 4 also has access to the char graphics, make things easier
+	 * by just copying the chars to both banks (if I just used a different gfx
+	 * bank then the colours would be wrong).
+	 */
 	memcpy(tmp+0x000000,dst+0x80000,0x80000);
 	memcpy(dst+0x090000,tmp+0x00000,0x80000);
 	memcpy(dst+0x080000,src+0x00000,0x10000);
@@ -867,8 +848,6 @@ static void init_thndzone(void)
 	/* Save time waiting on vblank bit */
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x3f8000, 0x3f8001, 0, 0, thndzone_main_skip);
 }
-
-/**********************************************************************************/
 
 GAME( 1991, thndzone, 0,        dassault, thndzone, thndzone, ROT0, "Data East Corporation", "Thunder Zone (World)", 0 )
 GAME( 1991, dassault, thndzone, dassault, dassault, dassault, ROT0, "Data East Corporation", "Desert Assault (US)", 0 )

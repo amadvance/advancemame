@@ -1,15 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Philip Bennett
-/*******************************************************************************
-
-Konami Target Panic (cabinet test PCB)
-
-Hardware notes:
-- PCB label: KONAMI PWB402613
-- Z84C0008PEC Z80 CPU, 4.0MHz ceramic resonator
-- simple bitmap video, no sound
-
-*******************************************************************************/
+/*
+ * Konami Target Panic (cabinet test PCB)
+ *
+ * Hardware notes:
+ * - PCB label: KONAMI PWB402613
+ * - Z84C0008PEC Z80 CPU, 4.0MHz ceramic resonator
+ * - simple bitmap video, no sound
+ */
 
 #include "driver.h"
 

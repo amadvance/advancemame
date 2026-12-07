@@ -55,8 +55,6 @@ static void traverse_list(UINT32 address);
 static void traverse_node(UINT32 address);
 static void traverse_root_node(UINT32 address);
 
-/*****************************************************************************/
-
 extern int model3_irq_state;
 
 extern int model3_step;
@@ -156,11 +154,11 @@ VIDEO_START( model3 )
 	init_matrix_stack();
 
 
-	// triangle buffers
+	/* triangle buffers */
 	triangle_buffer = auto_malloc(sizeof(TRIANGLE) * MAX_TRIANGLES);
 	alpha_triangle_buffer = auto_malloc(sizeof(TRIANGLE) * MAX_TRIANGLES);
 
-	// mirror / wrap tables
+	/* mirror / wrap tables */
 	for (j=0; j < 5; j++)
 	{
 		int size = 32 << j;
@@ -169,10 +167,10 @@ VIDEO_START( model3 )
 
 		for (t=0; t < size * 2; t++)
 		{
-			// wrapping
+			/* wrapping */
 			texture_wrap_table[j][t] = t & (size-1);
 
-			// mirroring
+			/* mirroring */
 			texture_mirror_table[j][t] = (t < size) ? t & (size-1) : size - (t & (size-1)) - 1;
 		}
 	}
@@ -499,9 +497,6 @@ READ64_HANDLER( model3_palette_r )
 }
 
 
-/*****************************************************************************/
-/* Real3D Graphics stuff */
-
 WRITE64_HANDLER( real3d_display_list_w )
 {
 	if(!(mem_mask & U64(0xffffffff00000000))) {
@@ -718,9 +713,6 @@ WRITE64_HANDLER( real3d_cmd_w )
 	real3d_display_list_end();
 }
 
-/*****************************************************************************/
-/* matrix and vector operations */
-
 INLINE float dot_product(VECTOR a, VECTOR b)
 {
 	return (a[0] * b[0]) + (a[1] * b[1]) + (a[2] * b[2]) + (a[3] * b[3]);
@@ -731,7 +723,9 @@ INLINE float dot_product3(VECTOR3 a, VECTOR3 b)
 	return (a[0] * b[0]) + (a[1] * b[1]) + (a[2] * b[2]);
 }
 
-/* multiplies a 4-element vector by a 4x4 matrix */
+/**
+ * Multiplies a 4-element vector by a 4x4 matrix
+ */
 static void matrix_multiply_vector(MATRIX matrix, VECTOR v, VECTOR *p)
 {
 	VECTOR out;
@@ -742,7 +736,9 @@ static void matrix_multiply_vector(MATRIX matrix, VECTOR v, VECTOR *p)
 	memcpy(p, &out, sizeof(VECTOR));
 }
 
-/* multiplies a 4x4 matrix with another 4x4 matrix */
+/**
+ * Multiplies a 4x4 matrix with another 4x4 matrix
+ */
 static void matrix_multiply(MATRIX a, MATRIX b, MATRIX *out)
 {
 	int i,j;
@@ -826,9 +822,6 @@ void translate_matrix_stack(float x, float y, float z)
 
 	matrix_multiply(tm, matrix_stack[matrix_stack_ptr], &matrix_stack[matrix_stack_ptr]);
 }
-
-/*****************************************************************************/
-/* transformation and rasterizing */
 
 INLINE void push_triangle(int alpha, TRIANGLE *tri)
 {
@@ -1107,7 +1100,7 @@ static void draw_model(UINT32 *model)
 			clip_vert[i].y = ((clip_vert[i].y * ooz) * viewport_focal_length) + center_y;
 		}
 
-		// lighting
+		/* lighting */
 		if ((header[6] & 0x10000) == 0)
 		{
 			dot = dot_product3(sn, parallel_light);
@@ -1123,7 +1116,7 @@ static void draw_model(UINT32 *model)
 		}
 		else
 		{
-			// apply luminosity
+			/* apply luminosity */
 			intensity = 256;
 		}
 
@@ -1219,7 +1212,7 @@ static void render_triangles(void)
 		}
 	}
 
-	//for (i=0; i < alpha_triangle_buffer_ptr; i++)
+	/* for (i=0; i < alpha_triangle_buffer_ptr; i++) */
 	for (i=alpha_triangle_buffer_ptr-1; i >= 0; i--)
 	{
 		TRIANGLE *tri = &alpha_triangle_buffer[i];
@@ -1290,9 +1283,6 @@ static void render_triangles(void)
 	}
 }
 
-/*****************************************************************************/
-/* display list parser */
-
 static UINT32 matrix_base_address;
 
 static UINT32 *get_memory_pointer(UINT32 address)
@@ -1337,8 +1327,10 @@ static void traverse_list4(UINT32 address)
 		draw_model(&model3_vrom[link & 0xffffff]);
 	}
 	else {		/* model in polygon ram */
-		/* TODO: polygon ram actually overrides the lowest 4MB of VROM.
-                 by moving the polygon ram there we could get rid of this distinction */
+		/*
+		 * TODO: polygon ram actually overrides the lowest 4MB of VROM.
+		 *       by moving the polygon ram there we could get rid of this distinction
+		 */
 		draw_model(&polygon_ram[link & 0xffffff]);
 	}
 }
@@ -1355,7 +1347,6 @@ static void traverse_list(UINT32 address)
 	{
 		UINT32 address = list[list_ptr++];
 
-		//if (address & 0x02000000 || address == 0) {
 		if(address == 0 || (address >> 24) != 0) {
 			end = 1;
 		}
@@ -1425,8 +1416,10 @@ static void traverse_node(UINT32 address)
 							draw_model(&model3_vrom[link & 0xffffff]);
 						}
 						else {		/* model in polygon ram */
-							/* TODO: polygon ram actually overrides the lowest 4MB of VROM.
-                                     by moving the polygon ram there we could get rid of this distinction */
+							/*
+							 * TODO: polygon ram actually overrides the lowest 4MB of VROM.
+							 *       by moving the polygon ram there we could get rid of this distinction
+							 */
 							draw_model(&polygon_ram[link & 0xffffff]);
 						}
 						break;

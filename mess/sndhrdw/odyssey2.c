@@ -1,13 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol
-/**************************************************************************************
-
-  sndhrdw/odyssey2.c
-
-  The VDC handles the audio in the Odyssey 2, so most of the code can be found
-  in vidhrdw/odyssey2.c.
-
-***************************************************************************************/
+/*
+ * The VDC handles the audio in the Odyssey 2, so most of the code can be found
+ * in vidhrdw/odyssey2.c.
+ */
 #include "driver.h"
 #include "includes/odyssey2.h"
 

@@ -1,13 +1,9 @@
 // license:GPL-2.0+
 // copyright-holders:Dirk Best
-/**********************************************************************
-
-  mess/machine/nascom1.c
-
-  Functions to emulate general aspects of the machine (RAM, ROM, interrups,
-  I/O ports)
-
-**********************************************************************/
+/*
+ * Functions to emulate general aspects of the machine (RAM, ROM, interrups,
+ * I/O ports)
+ */
 
 #include <stdio.h>
 #include "driver.h"
@@ -142,14 +138,14 @@ int	nascom1_read_cassette(void)
 	return (0);
 }
 
-/* Ascii .nas format
-
-   <addr> <byte> x 8 ^H^H^J
-   .
-
-   Note <addr> and <byte> are in hex.
-*/
-
+/**
+ * Ascii .nas format
+ *
+ * <addr> <byte> x 8 ^H^H^J
+ * .
+ *
+ * Note <addr> and <byte> are in hex.
+ */
 int	nascom1_init_cartridge(int id, mame_file *file)
 {
 	int		done;
@@ -171,9 +167,11 @@ int	nascom1_init_cartridge(int id, mame_file *file)
 			}
 			else
 			{
-			    /* printf ("%04X: %02X %02X %02X %02X %02X %02X %02X %02X\n",
-							  addr, filebyt1, filebyt2, filebyt3, filebyt4,
-									filebyt5, filebyt6, filebyt7, filebyt8); */
+			    /*
+			     * printf ("%04X: %02X %02X %02X %02X %02X %02X %02X %02X\n",
+			     *            addr, filebyt1, filebyt2, filebyt3, filebyt4,
+			     *                  filebyt5, filebyt6, filebyt7, filebyt8);
+			     */
 
 			}
 		}

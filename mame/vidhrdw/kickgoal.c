@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* Kick Goal - Vidhrdw */
+/*
+ * Kick Goal - Vidhrdw
+ */
 
 #include "driver.h"
 extern UINT16 *topdrive_fgram, *topdrive_bgram, *topdrive_bg2ram, *topdrive_scrram;
@@ -9,7 +11,9 @@ tilemap *topdrive_fgtm, *topdrive_bgtm, *topdrive_bg2tm;
 extern UINT16 *kickgoal_fgram, *kickgoal_bgram, *kickgoal_bg2ram, *kickgoal_scrram;
 tilemap *kickgoal_fgtm, *kickgoal_bgtm, *kickgoal_bg2tm;
 
-/* FG */
+/**
+ * FG
+ */
 static void get_kickgoal_fg_tile_info(int tile_index)
 {
 	int tileno = kickgoal_fgram[tile_index*2] & 0x0fff;
@@ -26,7 +30,9 @@ static void get_topdrive_fg_tile_info(int tile_index)
 	SET_TILE_INFO(0,tileno + 0x4000,color + 0x00,0);
 }
 
-/* BG */
+/**
+ * BG
+ */
 static void get_kickgoal_bg_tile_info(int tile_index)
 {
 	int tileno = kickgoal_bgram[tile_index*2] & 0x0fff;
@@ -43,7 +49,9 @@ static void get_topdrive_bg_tile_info(int tile_index)
 	SET_TILE_INFO(0,tileno + 0x6000,color + 0x10,0);
 }
 
-/* BG 2 */
+/**
+ * BG 2
+ */
 static void get_kickgoal_bg2_tile_info(int tile_index)
 {
 	int tileno = kickgoal_bg2ram[tile_index*2] & 0x07ff;
@@ -197,7 +205,7 @@ static void topdrive_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect,
 		int xpos = spriteram16[offs+3];
 		int ypos = spriteram16[offs+0] & 0x00ff;
 		int tileno = spriteram16[offs+2] & 0x3fff;
-		int pri   = (spriteram16[offs + 1] & 0x0010)>>4; // 0x0020 is NOT flip like kickgoal.cpp, probably another priority bit
+		int pri   = (spriteram16[offs + 1] & 0x0010)>>4; /* 0x0020 is NOT flip like kickgoal.cpp, probably another priority bit */
 		int color = spriteram16[offs+1] & 0x000f;
 
 		if (spriteram16[offs+0] & 0x0100) break;
@@ -233,18 +241,6 @@ VIDEO_UPDATE( kickgoal )
 	draw_sprites(bitmap,cliprect);
 
 	tilemap_draw(bitmap,cliprect,kickgoal_fgtm,0,0);
-
-	/*
-    ui_popup ("Regs %04x %04x %04x %04x %04x %04x %04x %04x",
-    kickgoal_scrram[0],
-    kickgoal_scrram[1],
-    kickgoal_scrram[2],
-    kickgoal_scrram[3],
-    kickgoal_scrram[4],
-    kickgoal_scrram[5],
-    kickgoal_scrram[6],
-    kickgoal_scrram[7]);
-    */
 }
 
 VIDEO_UPDATE( topdrive )
@@ -270,7 +266,9 @@ VIDEO_UPDATE( topdrive )
 
 /* Holywood Action */
 
-/* FG */
+/**
+ * FG
+ */
 static void get_actionhw_fg_tile_info(int tile_index)
 {
 	int tileno = kickgoal_fgram[tile_index*2] & 0x0fff;
@@ -279,7 +277,9 @@ static void get_actionhw_fg_tile_info(int tile_index)
 	SET_TILE_INFO(0,tileno + 0x7000*2,color + 0x00,0);
 }
 
-/* BG */
+/**
+ * BG
+ */
 static void get_actionhw_bg_tile_info(int tile_index)
 {
 	int tileno = kickgoal_bgram[tile_index*2] & 0x1fff;
@@ -290,7 +290,9 @@ static void get_actionhw_bg_tile_info(int tile_index)
 	SET_TILE_INFO(1,tileno + 0x0000,color + 0x10,(flipx ? TILE_FLIPX : 0) | (flipy ? TILE_FLIPY : 0));
 }
 
-/* BG 2 */
+/**
+ * BG 2
+ */
 static void get_actionhw_bg2_tile_info(int tile_index)
 {
 	int tileno = kickgoal_bg2ram[tile_index*2] & 0x1fff;

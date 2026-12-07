@@ -1,18 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Chris Moore
-/*************************************************************************
-
-    Leprechaun/Pot of Gold
-
-*************************************************************************/
-
-/*----------- defined in machine/leprechn.c -----------*/
+/*
+ * Leprechaun/Pot of Gold
+ */
 
 DRIVER_INIT( leprechn );
 READ8_HANDLER( leprechn_sh_0805_r );
 
-
-/*----------- defined in vidhrdw/leprechn.c -----------*/
 
 PALETTE_INIT( leprechn );
 VIDEO_START( leprechn );

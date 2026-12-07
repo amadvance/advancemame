@@ -1,13 +1,11 @@
 // license:GPL-2.0+
 // copyright-holders:Jarek Burczynski,Tatsuyuki Satoh
 /*
-  File: fm.h -- header file for software emulation for FM sound generator
-
-*/
+ * File: fm.h -- header file for software emulation for FM sound generator
+ */
 #ifndef _H_FM_FM_
 #define _H_FM_FM_
 
-/* --- select emulation chips --- */
 #define BUILD_YM2203  (HAS_YM2203)		/* build YM2203(OPN)   emulator */
 #define BUILD_YM2608  (HAS_YM2608)		/* build YM2608(OPNA)  emulator */
 #define BUILD_YM2610  (HAS_YM2610)		/* build YM2610(OPNB)  emulator */
@@ -20,11 +18,9 @@
 /* select timer system internal or external */
 #define FM_INTERNAL_TIMER 0
 
-/* --- speedup optimize --- */
 /* busy flag enulation , The definition of FM_GET_TIME_NOW() is necessary. */
 #define FM_BUSY_FLAG_SUPPORT 1
 
-/* --- external SSG(YM2149/AY-3-8910)emulator interface port */
 /* used by YM2203,YM2608,and YM2610 */
 struct ssg_callbacks
 {
@@ -34,10 +30,8 @@ struct ssg_callbacks
 	void (*reset)(void *param);
 };
 
-/* --- external callback funstions for realtime update --- */
-
 /* for busy flag emulation , function FM_GET_TIME_NOW() should */
-/* return present time in seconds with "double" precision  */
+/* return present time in seconds with "double" precision */
   /* in timer.c */
   #define FM_GET_TIME_NOW() timer_get_time()
 
@@ -72,83 +66,63 @@ struct ssg_callbacks
 
 
 typedef stream_sample_t FMSAMPLE;
-/*
-#if (FM_SAMPLE_BITS==16)
-typedef INT16 FMSAMPLE;
-#endif
-#if (FM_SAMPLE_BITS==8)
-typedef unsigned char  FMSAMPLE;
-#endif
-*/
 
 typedef void (*FM_TIMERHANDLER)(void *param,int c,int cnt,double stepTime);
 typedef void (*FM_IRQHANDLER)(void *param,int irq);
-/* FM_TIMERHANDLER : Stop or Start timer         */
-/* int n          = chip number                  */
-/* int c          = Channel 0=TimerA,1=TimerB    */
-/* int count      = timer count (0=stop)         */
-/* doube stepTime = step time of one count (sec.)*/
+/* FM_TIMERHANDLER : Stop or Start timer */
+/* int n          = chip number */
+/* int c          = Channel 0=TimerA,1=TimerB */
+/* int count      = timer count (0=stop) */
+/* doube stepTime = step time of one count (sec.) */
 
-/* FM_IRQHHANDLER : IRQ level changing sense     */
-/* int n       = chip number                     */
-/* int irq     = IRQ level 0=OFF,1=ON            */
+/* FM_IRQHHANDLER : IRQ level changing sense */
+/* int n       = chip number */
+/* int irq     = IRQ level 0=OFF,1=ON */
 
 #if BUILD_YM2203
-/* -------------------- YM2203(OPN) Interface -------------------- */
 
 /*
-** Initialize YM2203 emulator(s).
-**
-** 'num'           is the number of virtual YM2203's to allocate
-** 'baseclock'
-** 'rate'          is sampling rate
-** 'TimerHandler'  timer callback handler when timer start and clear
-** 'IRQHandler'    IRQ callback handler when changed IRQ level
-** return      0 = success
-*/
+ * * Initialize YM2203 emulator(s).
+ *
+ * * 'num'           is the number of virtual YM2203's to allocate
+ * * 'baseclock'
+ * * 'rate'          is sampling rate
+ * * 'TimerHandler'  timer callback handler when timer start and clear
+ * * 'IRQHandler'    IRQ callback handler when changed IRQ level
+ * * return      0 = success
+ */
 void * YM2203Init(void *param, int index, int baseclock, int rate,
                FM_TIMERHANDLER TimerHandler,FM_IRQHANDLER IRQHandler, const struct ssg_callbacks *ssg);
 
-/*
-** shutdown the YM2203 emulators
-*/
+/* * shutdown the YM2203 emulators */
 void YM2203Shutdown(void *chip);
 
-/*
-** reset all chip registers for YM2203 number 'num'
-*/
+/* * reset all chip registers for YM2203 number 'num' */
 void YM2203ResetChip(void *chip);
 
-/*
-** update one of chip
-*/
+/* * update one of chip */
 void YM2203UpdateOne(void *chip, FMSAMPLE *buffer, int length);
 
 /*
-** Write
-** return : InterruptLevel
-*/
+ * * Write
+ * * return : InterruptLevel
+ */
 int YM2203Write(void *chip,int a,unsigned char v);
 
 /*
-** Read
-** return : InterruptLevel
-*/
+ * * Read
+ * * return : InterruptLevel
+ */
 unsigned char YM2203Read(void *chip,int a);
 
-/*
-**  Timer OverFlow
-*/
+/* *  Timer OverFlow */
 int YM2203TimerOver(void *chip, int c);
 
-/*
-**  State Save
-*/
+/* *  State Save */
 void YM2203Postload(void *chip);
 #endif /* BUILD_YM2203 */
 
 #if BUILD_YM2608
-/* -------------------- YM2608(OPNA) Interface -------------------- */
 void * YM2608Init(void *param, int index, int baseclock, int rate,
                void *pcmroma,int pcmsizea,
                FM_TIMERHANDLER TimerHandler,FM_IRQHANDLER IRQHandler, const struct ssg_callbacks *ssg);
@@ -163,7 +137,6 @@ void YM2608Postload(void *chip);
 #endif /* BUILD_YM2608 */
 
 #if (BUILD_YM2610||BUILD_YM2610B)
-/* -------------------- YM2610(OPNB) Interface -------------------- */
 void * YM2610Init(void *param, int index, int baseclock, int rate,
                void *pcmroma,int pcmasize,void *pcmromb,int pcmbsize,
                FM_TIMERHANDLER TimerHandler,FM_IRQHANDLER IRQHandler, const struct ssg_callbacks *ssg);

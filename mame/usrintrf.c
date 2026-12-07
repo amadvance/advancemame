@@ -1,16 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Aaron Giles, Nathan Woods
 /*
-To do:
- - make single step work reliably
-*/
-/*********************************************************************
-
-    usrintrf.c
-
-    Functions used to handle MAME's user interface.
-
-*********************************************************************/
+ * To do:
+ *  - make single step work reliably
+ */
+/*
+ * usrintrf.c
+ *
+ * Functions used to handle MAME's user interface.
+ */
 
 #include "osdepend.h"
 #include "driver.h"
@@ -30,12 +28,6 @@ To do:
 #endif
 
 
-
-/*************************************
- *
- *  Constants
- *
- *************************************/
 
 #define SEL_BITS				12
 #define SEL_MASK				((1<<SEL_BITS)-1)
@@ -67,12 +59,6 @@ enum
 
 
 
-/*************************************
- *
- *  Type definitions
- *
- *************************************/
-
 typedef struct _input_item_data input_item_data;
 struct _input_item_data
 {
@@ -83,22 +69,10 @@ struct _input_item_data
 
 
 
-/*************************************
- *
- *  Macros
- *
- *************************************/
-
 #define UI_BOX_LR_BORDER		(ui_get_char_width(' ') / 2)
 #define UI_BOX_TB_BORDER		(ui_get_char_width(' ') / 2)
 
 
-
-/*************************************
- *
- *  Local variables
- *
- *************************************/
 
 /* raw coordinates, relative to the real scrbitmap */
 static rectangle uirawbounds;
@@ -166,12 +140,6 @@ static int elemindex;
 /* -- end this stuff will go away with the new rendering system */
 
 
-
-/*************************************
- *
- *  Font data
- *
- *************************************/
 
 static const UINT8 uifontdata[] =
 {
@@ -319,12 +287,6 @@ static const gfx_layout uifontlayout =
 
 
 
-/*************************************
- *
- *  Local prototypes
- *
- *************************************/
-
 static void draw_multiline_text_box(const char *text, int justify, float xpos, float ypos);
 static void create_font(void);
 static void onscrd_init(void);
@@ -371,12 +333,6 @@ static void render_ui(mame_bitmap *dest);
 /* -- end this stuff will go away with the new rendering system */
 
 
-
-/*************************************
- *
- *  Main initialization
- *
- *************************************/
 
 int ui_init(int show_disclaimer, int show_warnings, int show_gameinfo)
 {
@@ -429,12 +385,6 @@ int ui_init(int show_disclaimer, int show_warnings, int show_gameinfo)
 
 
 
-/*************************************
- *
- *  Clean up
- *
- *************************************/
-
 void ui_exit(void)
 {
 	if (uirotfont)
@@ -444,14 +394,11 @@ void ui_exit(void)
 
 
 
-/*************************************
- *
- *  Set the UI visible area
- *  (called by OSD layer, will go
- *  away with new rendering system)
- *
- *************************************/
-
+/**
+ * Set the UI visible area
+ * (called by OSD layer, will go
+ * away with new rendering system)
+ */
 void ui_set_visible_area(int xmin, int ymin, int xmax, int ymax)
 {
 	/* fill in the rect */
@@ -474,12 +421,9 @@ void ui_set_visible_area(int xmin, int ymin, int xmax, int ymax)
 
 
 
-/*************************************
- *
- *  Update and rendering frontend
- *
- *************************************/
-
+/**
+ * Update and rendering frontend
+ */
 void ui_update_and_render(mame_bitmap *bitmap)
 {
 	/* if we're single-stepping, pause now */
@@ -536,12 +480,6 @@ void ui_update_and_render(mame_bitmap *bitmap)
 
 
 
-/*************************************
- *
- *  Accessors for global variables
- *
- *************************************/
-
 int ui_is_dirty(void)
 {
 	return ui_dirty;
@@ -560,12 +498,6 @@ int ui_is_setup_active(void)
 }
 
 
-
-/*************************************
- *
- *  Accessors for rendering
- *
- *************************************/
 
 void ui_get_bounds(int *width, int *height)
 {
@@ -593,12 +525,6 @@ int ui_get_string_width(const char *s)
 
 
 
-/*************************************
- *
- *  Enable/disable FPS display
- *
- *************************************/
-
 void ui_show_fps_temp(double seconds)
 {
 	if (!showfps)
@@ -625,12 +551,6 @@ int ui_get_show_fps(void)
 
 
 
-/*************************************
- *
- *  Enable/disable profiler display
- *
- *************************************/
-
 void ui_set_show_profiler(int show)
 {
 	if (show)
@@ -653,12 +573,6 @@ int ui_get_show_profiler(void)
 }
 
 
-
-/*************************************
- *
- *  Popup message registration
- *
- *************************************/
 
 void CLIB_DECL ui_popup(const char *text,...)
 {
@@ -683,12 +597,6 @@ void CLIB_DECL ui_popup_time(int seconds, const char *text,...)
 
 
 
-/*************************************
- *
- *  Simple text renderer
- *
- *************************************/
-
 void ui_draw_text(const char *buf, int x, int y)
 {
 #if 1 /* AdvanceMAME: Use custom ui code */
@@ -701,12 +609,6 @@ void ui_draw_text(const char *buf, int x, int y)
 }
 
 
-
-/*************************************
- *
- *  Full featured text renderer
- *
- *************************************/
 
 void ui_draw_text_full(const char *s, int x, int y, int wrapwidth, int justify, int wrap, int draw, rgb_t fgcolor, rgb_t bgcolor, int *totalwidth, int *totalheight)
 {
@@ -854,12 +756,6 @@ void ui_draw_text_full(const char *s, int x, int y, int wrapwidth, int justify, 
 }
 
 
-
-/*************************************
- *
- *  Menu rendering
- *
- *************************************/
 
 void ui_draw_menu(const ui_menu_item *items, int numitems, int selected)
 {
@@ -1043,12 +939,6 @@ void ui_draw_menu(const ui_menu_item *items, int numitems, int selected)
 
 
 
-/*************************************
- *
- *  Menu management
- *
- *************************************/
-
 void ui_menu_stack_reset(void)
 {
 	menu_handler = NULL;
@@ -1094,12 +984,6 @@ UINT32 ui_menu_stack_pop(void)
 
 
 
-/*************************************
- *
- *  Generic menu keys
- *
- *************************************/
-
 int ui_menu_generic_keys(int *selected, int num_items)
 {
 	/* hitting cancel or selecting the last item returns to the previous menu */
@@ -1129,12 +1013,6 @@ int ui_menu_generic_keys(int *selected, int num_items)
 }
 
 
-
-/*************************************
- *
- *  Multiline message box rendering
- *
- *************************************/
 
 static void draw_multiline_text_box(const char *text, int justify, float xpos, float ypos)
 {
@@ -1190,12 +1068,9 @@ void ui_draw_message_window(const char *text)
 
 
 
-/*************************************
- *
- *  Create the UI font
- *
- *************************************/
-
+/**
+ * Create the UI font
+ */
 static void create_font(void)
 {
 	gfx_layout layout = uifontlayout;
@@ -1266,12 +1141,6 @@ static void create_font(void)
 }
 
 
-
-/*************************************
- *
- *  Keyboard handling
- *
- *************************************/
 
 static void handle_keys(mame_bitmap *bitmap)
 {
@@ -1381,12 +1250,6 @@ static void handle_keys(mame_bitmap *bitmap)
 }
 
 
-
-/*************************************
- *
- *  Main menu
- *
- *************************************/
 
 static UINT32 menu_osd_1(UINT32 state)
 {
@@ -1530,12 +1393,6 @@ do { \
 
 
 
-/*************************************
- *
- *  Default input groups menu
- *
- *************************************/
-
 static UINT32 menu_default_input_groups(UINT32 state)
 {
 	ui_menu_item item_list[IPG_TOTAL_GROUPS + 2];
@@ -1564,12 +1421,6 @@ static UINT32 menu_default_input_groups(UINT32 state)
 }
 
 
-
-/*************************************
- *
- *  Common input menu routines
- *
- *************************************/
 
 INLINE int input_menu_update_polling(input_seq *selected_seq, int *record_next, int *polling)
 {
@@ -1606,12 +1457,6 @@ INLINE void input_menu_toggle_none_default(input_seq *selected_seq, input_seq *o
 }
 
 
-
-/*************************************
- *
- *  Default input settings menu
- *
- *************************************/
 
 INLINE void default_input_menu_add_item(ui_menu_item *item, const char *format, const char *name, const input_seq *seq, const input_seq *defseq)
 {
@@ -1734,12 +1579,6 @@ static UINT32 menu_default_input(UINT32 state)
 }
 
 
-
-/*************************************
- *
- *  Game-specific input settings menu
- *
- *************************************/
 
 INLINE void game_input_menu_add_item(ui_menu_item *item, const char *format, input_port_entry *in, void *ref, int which)
 {
@@ -1897,13 +1736,10 @@ static UINT32 menu_game_input(UINT32 state)
 
 
 
-/*************************************
- *
- *  DIP switch/configurations/categories
- *  settings menu
- *
- *************************************/
-
+/**
+ * DIP switch/configurations/categories
+ * settings menu
+ */
 INLINE void switch_menu_add_item(ui_menu_item *item, const input_port_entry *in, int switch_entry, void *ref)
 {
 	const input_port_entry *tin;
@@ -2053,12 +1889,6 @@ static UINT32 menu_switches(UINT32 state)
 
 
 
-/*************************************
- *
- *  Analog settings menu
- *
- *************************************/
-
 INLINE void analog_menu_add_item(ui_menu_item *item, const input_port_entry *in, int append_string, int which_item)
 {
 	int value, minval, maxval;
@@ -2167,12 +1997,6 @@ static UINT32 menu_analog(UINT32 state)
 
 
 
-/*************************************
- *
- *  Joystick calibration menu
- *
- *************************************/
-
 static UINT32 menu_joystick_calibrate(UINT32 state)
 {
 	const char *msg;
@@ -2212,12 +2036,6 @@ static UINT32 menu_joystick_calibrate(UINT32 state)
 }
 
 
-
-/*************************************
- *
- *  Bookkeeping information screen
- *
- *************************************/
 
 #ifndef MESS
 static UINT32 menu_bookkeeping(UINT32 state)
@@ -2271,12 +2089,6 @@ static UINT32 menu_bookkeeping(UINT32 state)
 
 
 
-/*************************************
- *
- *  Game information screen
- *
- *************************************/
-
 #ifndef MESS
 static UINT32 menu_game_info(UINT32 state)
 {
@@ -2301,12 +2113,6 @@ static UINT32 menu_game_info(UINT32 state)
 
 
 
-/*************************************
- *
- *  Cheat menu
- *
- *************************************/
-
 static UINT32 menu_cheat(UINT32 state)
 {
 	int result = cheat_menu(state);
@@ -2316,12 +2122,6 @@ static UINT32 menu_cheat(UINT32 state)
 }
 
 
-
-/*************************************
- *
- *  Memory card menu
- *
- *************************************/
 
 static UINT32 menu_memory_card(UINT32 state)
 {
@@ -2403,12 +2203,6 @@ static UINT32 menu_memory_card(UINT32 state)
 
 
 
-/*************************************
- *
- *  Game reset action
- *
- *************************************/
-
 static UINT32 menu_reset_game(UINT32 state)
 {
 	/* request a reset */
@@ -2420,12 +2214,6 @@ static UINT32 menu_reset_game(UINT32 state)
 }
 
 
-
-/*************************************
- *
- *  MESS-specific menus
- *
- *************************************/
 
 #ifdef MESS
 static UINT32 menu_file_manager(UINT32 state)
@@ -2537,10 +2325,9 @@ static int sprintf_game_info(char *buf)
 
 
 
-/*-------------------------------------------------
-    erase_screen - erase the screen
--------------------------------------------------*/
-
+/**
+ * Erase the screen
+ */
 static void erase_screen(mame_bitmap *bitmap)
 {
 	fillbitmap(bitmap, get_black_pen(), NULL);
@@ -2605,7 +2392,6 @@ static void showcharset(mame_bitmap *bitmap)
 					colortable = 0;
 				}
 
-				/*if (changed) -- temporary */
 				{
 					erase_screen(bitmap);
 
@@ -2668,7 +2454,6 @@ static void showcharset(mame_bitmap *bitmap)
 				cpy = (uirotheight - uirotcharheight) / crotheight;
 				if (cpy == 0) cpy = 1;
 				skip_chars = cpx * cpy;
-				/*if (changed) -- temporary */
 				{
 					int flipx,flipy;
 					int lastdrawn=0;
@@ -2711,7 +2496,6 @@ static void showcharset(mame_bitmap *bitmap)
 			}
 			case 2: /* Tilemaps */
 			{
-				/*if (changed) -- temporary */
 				{
 					UINT32 tilemap_width, tilemap_height;
 					tilemap_nb_size (bank, &tilemap_width, &tilemap_height);
@@ -3213,19 +2997,11 @@ int ui_display_game_info(mame_bitmap *bitmap)
 
 
 
-/*********************************************************************
+/* start of On Screen Display handling */
 
-  start of On Screen Display handling
-
-*********************************************************************/
-
-/*-------------------------------------------------
-    drawbar - draw a thermometer bar
--------------------------------------------------*/
-
-
-
-
+/**
+ * Drawbar - draw a thermometer bar
+ */
 static void displayosd(const char *text,int percentage,int default_percentage)
 {
 #if 1 /* AdvanceMAME: Use custom ui code */
@@ -3634,12 +3410,6 @@ static int on_screen_display(int selected)
 	return sel + 1;
 }
 
-/*********************************************************************
-
-  end of On Screen Display handling
-
-*********************************************************************/
-
 static void initiate_load_save(int type)
 {
 	load_save_state = type;
@@ -3740,12 +3510,6 @@ static void ui_display_popup(void)
 
 
 
-
-/*************************************
- *
- *  Temporary rendering system
- *
- *************************************/
 
 static void ui_raw2rot_rect(rectangle *rect)
 {

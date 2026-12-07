@@ -66,8 +66,6 @@ INLINE void WRITE64(UINT32 a, UINT64 d)
 		ppc.write64(a, d);
 }
 
-/***********************************************************************/
-
 static UINT16 ppc_read16_unaligned(UINT32 a)
 {
 	return ((UINT16)ppc.read8(a+0) << 8) | ((UINT16)ppc.read8(a+1) << 0);
@@ -103,8 +101,6 @@ static void ppc_write64_unaligned(UINT32 a, UINT64 d)
 	ppc.write32(a+0, (UINT32)(d >> 32));
 	ppc.write32(a+4, (UINT32)(d));
 }
-
-/***********************************************************************/
 
 #define DSISR_PAGE		0x40000000
 #define DSISR_PROT		0x08000000
@@ -350,8 +346,6 @@ static UINT32 ppc_readop_translated(offs_t address)
 	return program_read_dword_64be(address);
 }
 
-/***********************************************************************/
-
 
 static offs_t ppc_dasm(char *buffer, offs_t pc, UINT8 *oprom, UINT8 *opram, int bytes)
 {
@@ -364,8 +358,6 @@ static offs_t ppc_dasm(char *buffer, offs_t pc, UINT8 *oprom, UINT8 *opram, int 
 	return 4;
 #endif
 }
-
-/***********************************************************************/
 
 static int ppc_readop(UINT32 offset, int size, UINT64 *value)
 {

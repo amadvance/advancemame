@@ -1,14 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Krzysztof Strzecha
-/***************************************************************************
-
-  lviv.c
-
-  Functions to emulate the video hardware of PK-01 Lviv.
-
-  Krzysztof Strzecha
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of PK-01 Lviv.
+ *
+ * Krzysztof Strzecha
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"

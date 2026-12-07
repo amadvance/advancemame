@@ -1,18 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/*** Tecmo Bowl (c)1987 Tecmo
-
-driver by David Haywood
-wip 20/01/2002
-
-Tecmo Bowl was a popular 4 player American Football game with two screens and
-attractive graphics
-
---- Current Issues
-
-Might be some priority glitches
-
-***/
+/*
+ * Tecmo Bowl (c)1987 Tecmo
+ *
+ * driver by David Haywood
+ * wip 20/01/2002
+ *
+ * Tecmo Bowl was a popular 4 player American Football game with two screens and
+ * attractive graphics
+ *
+ * --- Current Issues
+ *
+ * Might be some priority glitches
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -40,12 +40,11 @@ static WRITE8_HANDLER( tbowl_coin_counter_w )
 	coin_counter_w(0, data & 1);
 }
 
-/*** Banking
-
-note: check this, its borrowed from tecmo.c / wc90.c at the moment and could well be wrong
-
-***/
-
+/**
+ * Banking
+ *
+ * note: check this, its borrowed from tecmo.c / wc90.c at the moment and could well be wrong
+ */
 static WRITE8_HANDLER( tbowlb_bankswitch_w )
 {
 	int bankaddress;
@@ -68,10 +67,6 @@ static WRITE8_HANDLER( tbowlc_bankswitch_w )
 	memory_set_bankptr(2,&RAM[bankaddress]);
 }
 
-/*** Shared Ram Handlers
-
-***/
-
 static unsigned char *shared_ram;
 
 static READ8_HANDLER( shared_r )
@@ -91,13 +86,13 @@ static WRITE8_HANDLER( tbowl_sound_command_w )
 }
 
 
-/*** Memory Structures
-
-    Board B is the main board, reading inputs, and in control of the 2 bg layers & text layer etc.
-    Board C is the sub board, main job is the sprites
-    Board A is for the sound
-
-***/
+/*
+ * Memory Structures
+ *
+ * Board B is the main board, reading inputs, and in control of the 2 bg layers & text layer etc.
+ * Board C is the sub board, main job is the sprites
+ * Board A is for the sound
+ */
 
 
 /* Board B */
@@ -110,15 +105,15 @@ static ADDRESS_MAP_START( readmem_6206B, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xe000, 0xefff) AM_READ(MRA8_RAM)
 	AM_RANGE(0xf000, 0xf7ff) AM_READ(MRA8_BANK1) /* Banked ROM */
 	AM_RANGE(0xf800, 0xfbff) AM_READ(shared_r) /* RAM 2 */
-	AM_RANGE(0xfc00, 0xfc00) AM_READ(input_port_0_r) // Player 1 inputs
-	AM_RANGE(0xfc01, 0xfc01) AM_READ(input_port_1_r) // Player 2 inputs
-	AM_RANGE(0xfc02, 0xfc02) AM_READ(input_port_2_r) // Player 3 inputs
-	AM_RANGE(0xfc03, 0xfc03) AM_READ(input_port_3_r) // Player 4 inputs
-//  AM_RANGE(0xfc06, 0xfc06) AM_READ(dummy_r) // Read During NMI
-	AM_RANGE(0xfc07, 0xfc07) AM_READ(input_port_4_r) // System inputs
-	AM_RANGE(0xfc08, 0xfc08) AM_READ(input_port_5_r) // DSW1
-	AM_RANGE(0xfc09, 0xfc09) AM_READ(input_port_6_r) // DSW2
-	AM_RANGE(0xfc0a, 0xfc0a) AM_READ(input_port_7_r) // DSW3
+	AM_RANGE(0xfc00, 0xfc00) AM_READ(input_port_0_r) /* Player 1 inputs */
+	AM_RANGE(0xfc01, 0xfc01) AM_READ(input_port_1_r) /* Player 2 inputs */
+	AM_RANGE(0xfc02, 0xfc02) AM_READ(input_port_2_r) /* Player 3 inputs */
+	AM_RANGE(0xfc03, 0xfc03) AM_READ(input_port_3_r) /* Player 4 inputs */
+/* AM_RANGE(0xfc06, 0xfc06) AM_READ(dummy_r) // Read During NMI */
+	AM_RANGE(0xfc07, 0xfc07) AM_READ(input_port_4_r) /* System inputs */
+	AM_RANGE(0xfc08, 0xfc08) AM_READ(input_port_5_r) /* DSW1 */
+	AM_RANGE(0xfc09, 0xfc09) AM_READ(input_port_6_r) /* DSW2 */
+	AM_RANGE(0xfc0a, 0xfc0a) AM_READ(input_port_7_r) /* DSW3 */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writemem_6206B, ADDRESS_SPACE_PROGRAM, 8 )
@@ -127,17 +122,11 @@ static ADDRESS_MAP_START( writemem_6206B, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xa000, 0xbfff) AM_WRITE(tbowl_bg2videoram_w) AM_BASE(&tbowl_bg2videoram)
 	AM_RANGE(0xc000, 0xdfff) AM_WRITE(tbowl_bgvideoram_w) AM_BASE(&tbowl_bgvideoram)
 	AM_RANGE(0xe000, 0xefff) AM_WRITE(tbowl_txvideoram_w) AM_BASE(&tbowl_txvideoram)
-//  AM_RANGE(0xf000, 0xf000) AM_WRITE(unknown_write)* written during start-up, not again */
 	AM_RANGE(0xf000, 0xf7ff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0xf800, 0xfbff) AM_WRITE(shared_w) AM_BASE(&shared_ram) /* check */
 	AM_RANGE(0xfc00, 0xfc00) AM_WRITE(tbowlb_bankswitch_w)
-//  AM_RANGE(0xfc01, 0xfc01) AM_WRITE(unknown_write) /* written during start-up, not again */
-//  AM_RANGE(0xfc02, 0xfc02) AM_WRITE(unknown_write) /* written during start-up, not again */
 	AM_RANGE(0xfc03, 0xfc03) AM_WRITE(tbowl_coin_counter_w)
 	AM_RANGE(0xfc0d, 0xfc0d) AM_WRITE(tbowl_sound_command_w) /* not sure, used quite a bit */
-//  AM_RANGE(0xfc05, 0xfc05) AM_WRITE(unknown_write) /* no idea */
-//  AM_RANGE(0xfc08, 0xfc08) AM_WRITE(unknown_write) /* hardly used .. */
-//  AM_RANGE(0xfc0a, 0xfc0a) AM_WRITE(unknown_write) /* hardly used .. */
 	AM_RANGE(0xfc10, 0xfc10) AM_WRITE(tbowl_bg2xscroll_lo)
 	AM_RANGE(0xfc11, 0xfc11) AM_WRITE(tbowl_bg2xscroll_hi)
 	AM_RANGE(0xfc12, 0xfc12) AM_WRITE(tbowl_bg2yscroll_lo)
@@ -148,7 +137,9 @@ static ADDRESS_MAP_START( writemem_6206B, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xfc17, 0xfc17) AM_WRITE(tbowl_bgyscroll_hi)
 ADDRESS_MAP_END
 
-/* Board C */
+/**
+ * Board C
+ */
 static WRITE8_HANDLER ( tbowl_trigger_nmi )
 {
 	/* trigger NMI on 6206B's Cpu? (guess but seems to work..) */
@@ -167,7 +158,7 @@ static ADDRESS_MAP_START( writemem_6206C, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xbfff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0xc000, 0xd7ff) AM_WRITE(MWA8_RAM)
 	AM_RANGE(0xd800, 0xdfff) AM_WRITE(MWA8_RAM) AM_BASE(&tbowl_spriteram)
-	AM_RANGE(0xe000, 0xefff) AM_WRITE(paletteram_xxxxBBBBRRRRGGGG_be_w) AM_BASE(&paletteram) // 2x palettes, one for each monitor?
+	AM_RANGE(0xe000, 0xefff) AM_WRITE(paletteram_xxxxBBBBRRRRGGGG_be_w) AM_BASE(&paletteram) /* 2x palettes, one for each monitor? */
 	AM_RANGE(0xf000, 0xf7ff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0xf800, 0xfbff) AM_WRITE(shared_w)
 	AM_RANGE(0xfc00, 0xfc00) AM_WRITE(tbowlc_bankswitch_w)
@@ -238,50 +229,49 @@ static ADDRESS_MAP_START( writemem_6206A, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xe007, 0xe007) AM_WRITE(MWA8_NOP)	/* NMI acknowledge */
 ADDRESS_MAP_END
 
-/*** Input Ports
-
-Haze's notes :
-
-There are controls for 4 players, each player has 4 directions and 2 buttons as
-well as coin and start.  The service switch acts as inserting a coin for all
-4 players, the dipswitches are listed in the manual
-
-
-Steph's notes (2002.02.12) :
-
-I haven't found any manual, so my notes only rely on the Z80 code ...
-
-  -- Inputs --
-
-According to the Z80 code, here is the list of controls for each player :
-
-  - NO START button (you need to press BUTTON1n to start a game for player n)
-  - 4 or 8 directions (I can't tell for the moment, so I've chosen 8 directions)
-  - 2 buttons (I can't tell for the moment what they do)
-
-There are also 1 coin slot and a "Service" button for each player.
-
-1 "credit" will mean <<time defined by the "Player Time" Dip Switch>>.
-
-COINn adds one COIN for player n. When the number of coins fit the "Coinage"
-Dip Switch, 1 "credit" will be added.
-
-SERVICEn adds 1 "credit" for player n.
-
-There is also a GENERAL "Service" switch that adds 1 "credit" for ALL players.
-I've mapped it to the F1 key. If you have a better key and/or a better
-description for it, feel free to change it.
-
-  -- Dip Switches --
-
-According to the Z80 code, what is called "Difficulty" Dip Switch (DSW 1
-bits 0 and 1) doesn't seem to be tested. BTW, where did you find such info ?
-
-I haven't been able to determine yet the effect(s) of DSW3 bits 2 and 3.
-Could it be the "Difficulty" you mentioned that is HERE instead of DSW1
-bits 0 and 1 ? I'll try to have another look when the sprites stuff is finished.
-
-***/
+/*
+ * Input Ports
+ *
+ * Haze's notes :
+ *
+ * There are controls for 4 players, each player has 4 directions and 2 buttons as
+ * well as coin and start.  The service switch acts as inserting a coin for all
+ * 4 players, the dipswitches are listed in the manual
+ *
+ * Steph's notes (2002.02.12) :
+ *
+ * I haven't found any manual, so my notes only rely on the Z80 code ...
+ *
+ *   -- Inputs --
+ *
+ * According to the Z80 code, here is the list of controls for each player :
+ *
+ *   - NO START button (you need to press BUTTON1n to start a game for player n)
+ *   - 4 or 8 directions (I can't tell for the moment, so I've chosen 8 directions)
+ *   - 2 buttons (I can't tell for the moment what they do)
+ *
+ * There are also 1 coin slot and a "Service" button for each player.
+ *
+ * 1 "credit" will mean <<time defined by the "Player Time" Dip Switch>>.
+ *
+ * COINn adds one COIN for player n. When the number of coins fit the "Coinage"
+ * Dip Switch, 1 "credit" will be added.
+ *
+ * SERVICEn adds 1 "credit" for player n.
+ *
+ * There is also a GENERAL "Service" switch that adds 1 "credit" for ALL players.
+ * I've mapped it to the F1 key. If you have a better key and/or a better
+ * description for it, feel free to change it.
+ *
+ *   -- Dip Switches --
+ *
+ * According to the Z80 code, what is called "Difficulty" Dip Switch (DSW 1
+ * bits 0 and 1) doesn't seem to be tested. BTW, where did you find such info ?
+ *
+ * I haven't been able to determine yet the effect(s) of DSW3 bits 2 and 3.
+ * Could it be the "Difficulty" you mentioned that is HERE instead of DSW1
+ * bits 0 and 1 ? I'll try to have another look when the sprites stuff is finished.
+ */
 
 
 #define TBOWL_PLAYER_INPUT(_n_) \
@@ -360,15 +350,15 @@ INPUT_PORTS_START( tbowl )
 	PORT_DIPSETTING (   0xe0, "0:35" )
 	PORT_DIPSETTING (   0xe8, "0:30" )
 	PORT_DIPSETTING (   0xf0, "0:25" )
-//  PORT_DIPSETTING (   0xf8, "1:00" )
+/* PORT_DIPSETTING (   0xf8, "1:00" ) */
 
 	PORT_START	/* DSW2 (0xfc09 -> 0xffb5) */
-	PORT_DIPNAME( 0x03, 0x03, "Difficulty (unused ?)" )	// To be checked again
+	PORT_DIPNAME( 0x03, 0x03, "Difficulty (unused ?)" )	/* To be checked again */
 	PORT_DIPSETTING (   0x00, "0x00" )
 	PORT_DIPSETTING (   0x01, "0x01" )
 	PORT_DIPSETTING (   0x02, "0x02" )
 	PORT_DIPSETTING (   0x03, "0x03" )
-	PORT_DIPNAME( 0x0c, 0x0c, "Extra Time (Players)" )	// For multiple "credits"
+	PORT_DIPNAME( 0x0c, 0x0c, "Extra Time (Players)" )	/* For multiple "credits" */
 	PORT_DIPSETTING (   0x00, "0:30" )
 	PORT_DIPSETTING (   0x04, "0:20" )
 	PORT_DIPSETTING (   0x08, "0:10" )
@@ -378,10 +368,10 @@ INPUT_PORTS_START( tbowl )
 	PORT_DIPSETTING (   0x10, "51/60" )
 	PORT_DIPSETTING (   0x30, "47/60" )
 	PORT_DIPSETTING (   0x20, "42/60" )
-	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Demo_Sounds ) )	// Check code at 0x0393
+	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Demo_Sounds ) )	/* Check code at 0x0393 */
 	PORT_DIPSETTING (   0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING (   0x40, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x80, "Hi-Score Reset" )		// Only if P1 buttons 1 and 2 are pressed during P.O.S.T. !
+	PORT_DIPNAME( 0x80, 0x80, "Hi-Score Reset" )		/* Only if P1 buttons 1 and 2 are pressed during P.O.S.T. ! */
 	PORT_DIPSETTING (   0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING (   0x80, DEF_STR( On ) )
 
@@ -391,7 +381,7 @@ INPUT_PORTS_START( tbowl )
 	PORT_DIPSETTING (   0x01, "5:00" )
 	PORT_DIPSETTING (   0x03, "4:00" )
 	PORT_DIPSETTING (   0x02, "3:00" )
-	PORT_DIPNAME( 0x0c, 0x0c, "Unknown (in 0x8126.w)" )	// Check code at 0x6e16
+	PORT_DIPNAME( 0x0c, 0x0c, "Unknown (in 0x8126.w)" )	/* Check code at 0x6e16 */
 	PORT_DIPSETTING (   0x00, "0x00 = 0x54f3" )
 	PORT_DIPSETTING (   0x04, "0x04 = 0x54e1" )
 	PORT_DIPSETTING (   0x08, "0x08 = 0x54cf" )
@@ -399,8 +389,10 @@ INPUT_PORTS_START( tbowl )
 	PORT_BIT( 0xf0, IP_ACTIVE_LOW, IPT_UNUSED )
 INPUT_PORTS_END
 
-/* same as 'tbowl', but different "Quarter Time" Dip Switch
-   ("3:00" and "4:00" are inverted) */
+/*
+ * same as 'tbowl', but different "Quarter Time" Dip Switch
+ * ("3:00" and "4:00" are inverted)
+ */
 INPUT_PORTS_START( tbowlj )
 	PORT_START	/* player 1 inputs (0xfc00) */
 	TBOWL_PLAYER_INPUT(1)
@@ -466,15 +458,15 @@ INPUT_PORTS_START( tbowlj )
 	PORT_DIPSETTING (   0xe0, "0:35" )
 	PORT_DIPSETTING (   0xe8, "0:30" )
 	PORT_DIPSETTING (   0xf0, "0:25" )
-//  PORT_DIPSETTING (   0xf8, "1:00" )
+/* PORT_DIPSETTING (   0xf8, "1:00" ) */
 
 	PORT_START	/* DSW2 (0xfc09 -> 0xffb5) */
-	PORT_DIPNAME( 0x03, 0x03, "Difficulty (unused ?)" )	// To be checked again
+	PORT_DIPNAME( 0x03, 0x03, "Difficulty (unused ?)" )	/* To be checked again */
 	PORT_DIPSETTING (   0x00, "0x00" )
 	PORT_DIPSETTING (   0x01, "0x01" )
 	PORT_DIPSETTING (   0x02, "0x02" )
 	PORT_DIPSETTING (   0x03, "0x03" )
-	PORT_DIPNAME( 0x0c, 0x0c, "Extra Time (Players)" )	// For multiple "credits"
+	PORT_DIPNAME( 0x0c, 0x0c, "Extra Time (Players)" )	/* For multiple "credits" */
 	PORT_DIPSETTING (   0x00, "0:30" )
 	PORT_DIPSETTING (   0x04, "0:20" )
 	PORT_DIPSETTING (   0x08, "0:10" )
@@ -484,10 +476,10 @@ INPUT_PORTS_START( tbowlj )
 	PORT_DIPSETTING (   0x10, "51/60" )
 	PORT_DIPSETTING (   0x30, "47/60" )
 	PORT_DIPSETTING (   0x20, "42/60" )
-	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Demo_Sounds ) )	// Check code at 0x0393
+	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Demo_Sounds ) )	/* Check code at 0x0393 */
 	PORT_DIPSETTING (   0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING (   0x40, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x80, "Hi-Score Reset" )		// Only if P1 buttons 1 and 2 are pressed during P.O.S.T. !
+	PORT_DIPNAME( 0x80, 0x80, "Hi-Score Reset" )		/* Only if P1 buttons 1 and 2 are pressed during P.O.S.T. ! */
 	PORT_DIPSETTING (   0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING (   0x80, DEF_STR( On ) )
 
@@ -497,7 +489,7 @@ INPUT_PORTS_START( tbowlj )
 	PORT_DIPSETTING (   0x01, "5:00" )
 	PORT_DIPSETTING (   0x02, "4:00" )
 	PORT_DIPSETTING (   0x03, "3:00" )
-	PORT_DIPNAME( 0x0c, 0x0c, "Unknown (in 0x8126.w)" )	// Check code at 0x6e37
+	PORT_DIPNAME( 0x0c, 0x0c, "Unknown (in 0x8126.w)" )	/* Check code at 0x6e37 */
 	PORT_DIPSETTING (   0x00, "0x00 = 0x5414" )
 	PORT_DIPSETTING (   0x04, "0x04 = 0x5402" )
 	PORT_DIPSETTING (   0x08, "0x08 = 0x54f0" )
@@ -505,10 +497,6 @@ INPUT_PORTS_START( tbowlj )
 	PORT_BIT( 0xf0, IP_ACTIVE_LOW, IPT_UNUSED )
 INPUT_PORTS_END
 
-
-/*** Graphic Decodes
-
-***/
 
 static const gfx_layout charlayout =
 {
@@ -554,10 +542,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/*** Sound Bits
-
-*/
-
 static void irqhandler(int linestate)
 {
 	cpunum_set_input_line(2,0,linestate);
@@ -574,17 +558,17 @@ static struct MSM5205interface msm5205_interface =
 	MSM5205_S48_4B		/* 8KHz               */
 };
 
-/*** Machine Driver
-
-there are 3 boards, each with a cpu, boards b and c contain
-NEC D70008AC-8's which is just a Z80, board a (the sound board)
-has an actual Z80 chip
-
-Sound Hardware should be 2 YM3812's + 2 MSM5205's
-
-The game is displayed on 2 monitors
-
-***/
+/*
+ * Machine Driver
+ *
+ * there are 3 boards, each with a cpu, boards b and c contain
+ * NEC D70008AC-8's which is just a Z80, board a (the sound board)
+ * has an actual Z80 chip
+ *
+ * Sound Hardware should be 2 YM3812's + 2 MSM5205's
+ *
+ * The game is displayed on 2 monitors
+ */
 
 static MACHINE_DRIVER_START( tbowl )
 
@@ -639,76 +623,76 @@ static MACHINE_DRIVER_START( tbowl )
 MACHINE_DRIVER_END
 
 
-/* Board Layout from readme.txt
+/*
+ * Board Layout from readme.txt
+ *
+ * 6206A
+ * +-----------------------------------+
+ * |                                   |
+ * |                                   |
+ * |                                   |
+ * |       Z80                         |
+ * |                                   |
+ * |       1                           |
+ * |                                   |
+ * | 3                                 |
+ * |                                   |
+ * | 2                                 |
+ * +-----------------------------------+
+ *
+ * 6206B
+ * +-----------------------------------+
+ * |                                   |
+ * |                                   |
+ * |                                   |
+ * |   10          6                   |
+ * |   11          7                   |
+ * |   12          8                   |
+ * |   13          9                   |
+ * |                                   |
+ * |                                   |
+ * |                   NEC D70008AC-8  |
+ * |                       4           |
+ * |                       5           |
+ * | 14                                |
+ * | 15                                |
+ * |                                   |
+ * +-----------------------------------+
+ *
+ * 6206C
+ * +-----------------------------------+
+ * |                                   |
+ * |                                   |
+ * |                                   |
+ * |   D70008AC-8                      |
+ * |   24                              |
+ * |   25                              |
+ * |                                   |
+ * |                   20  16          |
+ * |                   21  17          |
+ * |                   22  18          |
+ * |                   23  19          |
+ * +-----------------------------------+
+ */
 
-6206A
-+-----------------------------------+
-|                                   |
-|                                   |
-|                                   |
-|       Z80                         |
-|                                   |
-|       1                           |
-|                                   |
-| 3                                 |
-|                                   |
-| 2                                 |
-+-----------------------------------+
-
-6206B
-+-----------------------------------+
-|                                   |
-|                                   |
-|                                   |
-|   10          6                   |
-|   11          7                   |
-|   12          8                   |
-|   13          9                   |
-|                                   |
-|                                   |
-|                   NEC D70008AC-8  |
-|                       4           |
-|                       5           |
-| 14                                |
-| 15                                |
-|                                   |
-+-----------------------------------+
-
-6206C
-+-----------------------------------+
-|                                   |
-|                                   |
-|                                   |
-|   D70008AC-8                      |
-|   24                              |
-|   25                              |
-|                                   |
-|                   20  16          |
-|                   21  17          |
-|                   22  18          |
-|                   23  19          |
-+-----------------------------------+
-
-*/
-
-/*** Rom Loading ***
-
-we currently have two dumps, one appears to be a world/us version, the
-other is clearly a Japan version as it displays a regional warning
-
-there is also a bad dump which for reference has the following roms
-different to the world dump
-
-    "24.rom" 0x10000 0x39a2d923 (code)
-    "25.rom" 0x10000 0x9a0a9cd6 (code / data)
-
-    "21.rom" 0x10000 0x93651858 (gfx)
-    "22.rom" 0x10000 0xee7561d9 (gfx)
-    "23.rom" 0x10000 0x46b3c186 (gfx)
-
-this fails its rom check so I assume its corrupt
-
-***/
+/*
+ * Rom Loading ***
+ *
+ * we currently have two dumps, one appears to be a world/us version, the
+ * other is clearly a Japan version as it displays a regional warning
+ *
+ * there is also a bad dump which for reference has the following roms
+ * different to the world dump
+ *
+ *     "24.rom" 0x10000 0x39a2d923 (code)
+ *     "25.rom" 0x10000 0x9a0a9cd6 (code / data)
+ *
+ *     "21.rom" 0x10000 0x93651858 (gfx)
+ *     "22.rom" 0x10000 0xee7561d9 (gfx)
+ *     "23.rom" 0x10000 0x46b3c186 (gfx)
+ *
+ * this fails its rom check so I assume its corrupt
+ */
 
 
 ROM_START( tbowl )

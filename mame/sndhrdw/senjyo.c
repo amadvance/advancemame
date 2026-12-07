@@ -7,7 +7,9 @@
 #include <math.h>
 
 
-/* z80 pio */
+/**
+ * z80 pio
+ */
 static void pio_interrupt(int state)
 {
 	cpunum_set_input_line(1, 0, state);
@@ -20,7 +22,9 @@ static z80pio_interface pio_intf =
 	0
 };
 
-/* z80 ctc */
+/**
+ * z80 ctc
+ */
 static void ctc_interrupt (int state)
 {
 	cpunum_set_input_line(1, 0, state);

@@ -1,9 +1,7 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont
 /*
- * ncr5380.c
- *
- * NCR 5380 SCSI controller, as seen in many 680x0 Macs, 
+ * NCR 5380 SCSI controller, as seen in many 680x0 Macs,
  * official Apple add-on cards for the Apple II series,
  * and probably some PC cards as well.
  *
@@ -15,11 +13,10 @@
  *
  * NOTES:
  * This implementation is tied closely to the drivers found in the Mac Plus ROM and the routines in Mac
- * System 6.0.3 that it patches out the ROM traps with.  While attempts have been made to 
+ * System 6.0.3 that it patches out the ROM traps with.  While attempts have been made to
  * have the behavior work according to the manual and not the specific Apple driver code,
  * there are almost certainly areas where that is true.  In particular, IRQs are not implemented
  * as they are unused on the Mac Plus.
- *
  */
 
 #include "driver.h"
@@ -54,11 +51,11 @@ static const char *wnames[] =
 
 typedef struct
 {
-	void *data;		// device's "this" pointer
-	pSCSIDispatch handler;	// device's handler routine	
+	void *data;		/* device's "this" pointer */
+	pSCSIDispatch handler;	/* device's handler routine */
 } SCSIDev;
 
-static SCSIDev devices[8];	// SCSI IDs 0-7
+static SCSIDev devices[8];	/* SCSI IDs 0-7 */
 static struct NCR5380interface *intf;
 
 static UINT8 n5380_Registers[8];
@@ -67,7 +64,9 @@ static UINT8 n5380_Command[32];
 static INT32 cmd_ptr, d_ptr, d_limit;
 static UINT8 n5380_Data[512];
 
-// get the length of a SCSI command based on it's command byte type
+/**
+ * Get the length of a SCSI command based on it's command byte type
+ */
 static int get_cmd_len(int cbyte)
 {
 	int group;
@@ -93,16 +92,16 @@ WRITE8_HANDLER(ncr5380_w)
 	switch( reg )
 	{
 		case R5380_OUTDATA:
-			// if we're in the command phase, collect the command bytes
+			/* if we're in the command phase, collect the command bytes */
 			if ((n5380_Registers[R5380_BUSSTATUS] & 0x1c) == 0x08)
 			{
 			 	n5380_Command[cmd_ptr++] = data;
 			}
 
-			// if we're in the select phase, this is the target id
+			/* if we're in the select phase, this is the target id */
 			if (n5380_Registers[R5380_INICOMMAND] == 0x04)
 			{
-				data &= 0x7f;	// clear the high bit
+				data &= 0x7f;	/* clear the high bit */
 				if (data == 0x40)
 				{
 					last_id = 6;
@@ -133,12 +132,12 @@ WRITE8_HANDLER(ncr5380_w)
 				}
 			}
 
-			// if this is a write, accumulate accordingly
+			/* if this is a write, accumulate accordingly */
 			if (((n5380_Registers[R5380_BUSSTATUS] & 0x1c) == 0x00) && (n5380_Registers[R5380_INICOMMAND] == 1))
 			{
 				n5380_Data[d_ptr] = data;
 
-				// if we've hit a sector, flush
+				/* if we've hit a sector, flush */
 				if (d_ptr == 511)
 				{
 					ncr5380_write_data(512, &n5380_Data[0]);
@@ -146,7 +145,7 @@ WRITE8_HANDLER(ncr5380_w)
 					d_limit -= 512;
 					d_ptr = 0;
 
-					// no more data?  set DMA END flag
+					/* no more data?  set DMA END flag */
 					if (d_limit <= 0)
 					{
 						n5380_Registers[R5380_BUSANDSTAT] = 0xc8;
@@ -157,21 +156,21 @@ WRITE8_HANDLER(ncr5380_w)
 					d_ptr++;
 				}
 
-				// make sure we don't upset the status readback
+				/* make sure we don't upset the status readback */
 				data = 0;
 			}
 			break;
 
 		case R5380_INICOMMAND:
-			if (data == 0)	// dropping the bus
+			if (data == 0)	/* dropping the bus */
 			{
-				// make sure it's not busy
+				/* make sure it's not busy */
 				n5380_Registers[R5380_BUSSTATUS] &= ~0x40;
 
-				// are we in the command phase?
+				/* are we in the command phase? */
 				if ((n5380_Registers[R5380_BUSSTATUS] & 0x1c) == 0x08)
 				{
-					// is the current command complete?
+					/* is the current command complete? */
 					if (get_cmd_len(n5380_Command[0]) == cmd_ptr)
 					{
 						if (VERBOSE)
@@ -181,19 +180,19 @@ WRITE8_HANDLER(ncr5380_w)
 
 						d_ptr = 0;
 	
-						// is data available?
+						/* is data available? */
 						if (d_limit > 0)
 						{
-							// make sure for transfers under 512 bytes that we always pad with a zero
+							/* make sure for transfers under 512 bytes that we always pad with a zero */
 							if (d_limit < 512)
 							{
 								n5380_Data[d_limit] = 0;
 							}
 						
-							// read back the amount available, or 512 bytes, whichever is smaller
+							/* read back the amount available, or 512 bytes, whichever is smaller */
 							ncr5380_read_data((d_limit < 512) ? d_limit : 512, n5380_Data);
 
-							// raise REQ to indicate data is available
+							/* raise REQ to indicate data is available */
 			 				n5380_Registers[R5380_BUSSTATUS] |= 0x20;
 						}
 					}
@@ -201,10 +200,12 @@ WRITE8_HANDLER(ncr5380_w)
 
 			}
 
-			if (data == 5)	// want the bus?
+			if (data == 5)	/* want the bus? */
 			{
-				// if the device exists, make the bus busy.
-				// otherwise don't.
+				/*
+				 * if the device exists, make the bus busy.
+				 * otherwise don't.
+				 */
 
 				if (devices[last_id].handler)
 				{
@@ -216,51 +217,51 @@ WRITE8_HANDLER(ncr5380_w)
 				}
 			}
 
-			if (data == 1)	// data bus (prelude to command?)
+			if (data == 1)	/* data bus (prelude to command?) */
 			{
-				// raise REQ
+				/* raise REQ */
 				n5380_Registers[R5380_BUSSTATUS] |= 0x20;
 			}
 
-			if (data & 0x10)	// ACK drops REQ
+			if (data & 0x10)	/* ACK drops REQ */
 			{
-				// drop REQ
+				/* drop REQ */
 				n5380_Registers[R5380_BUSSTATUS] &= ~0x20;
 			}
 			break;
 
 		case R5380_MODE:
-			if (data == 2)	// DMA
+			if (data == 2)	/* DMA */
 			{
-				// put us in DMA mode
+				/* put us in DMA mode */
 				n5380_Registers[R5380_BUSANDSTAT] |= 0x40;
 			}
 
-			if (data == 1)	// arbitrate?
+			if (data == 1)	/* arbitrate? */
 			{
-				n5380_Registers[R5380_INICOMMAND] |= 0x40; 	// set arbitration in progress
-				n5380_Registers[R5380_INICOMMAND] &= ~0x20;	// clear "lost arbitration"
+				n5380_Registers[R5380_INICOMMAND] |= 0x40; 	/* set arbitration in progress */
+				n5380_Registers[R5380_INICOMMAND] &= ~0x20;	/* clear "lost arbitration" */
 			}
 
 			if (data == 0)	
 			{
-				// drop DMA mode
+				/* drop DMA mode */
 				n5380_Registers[R5380_BUSANDSTAT] &= ~0x40;
 			}
 			break;
 
 		case R5380_TARGETCMD:
-			// sync the bus phase with what was just written
+			/* sync the bus phase with what was just written */
 			n5380_Registers[R5380_BUSSTATUS] &= ~0x1c;
 			n5380_Registers[R5380_BUSSTATUS] |= (data & 7)<<2;
 
-			// and set the "phase match" flag
+			/* and set the "phase match" flag */
 			n5380_Registers[R5380_BUSANDSTAT] |= 0x08;
 
-			// and set /REQ
+			/* and set /REQ */
 			n5380_Registers[R5380_BUSSTATUS] |= 0x20;
 
-			// if we're entering the command phase, start accumulating the data
+			/* if we're entering the command phase, start accumulating the data */
 			if ((n5380_Registers[R5380_BUSSTATUS] & 0x1c) == 0x08)
 			{
 				cmd_ptr = 0;
@@ -273,7 +274,7 @@ WRITE8_HANDLER(ncr5380_w)
 
 	n5380_Registers[reg] = data;
 
-	// note: busandstat overlaps startdma, so we need to do this here!
+	/* note: busandstat overlaps startdma, so we need to do this here! */
 	if (reg == R5380_STARTDMA)
 	{
 		n5380_Registers[R5380_BUSANDSTAT] = 0x48;
@@ -290,12 +291,12 @@ READ8_HANDLER(ncr5380_r)
 		case R5380_CURDATA:
 			rv = n5380_Registers[reg];
 			
-			// if we're in the data transfer phase, readback device data instead
+			/* if we're in the data transfer phase, readback device data instead */
 			if ((n5380_Registers[R5380_BUSSTATUS] & 0x1c) == 0x04)
 			{
 				rv = n5380_Data[d_ptr];
 
-				// if the limit's less than 512, only read "limit" bytes
+				/* if the limit's less than 512, only read "limit" bytes */
 				if (d_limit < 512)
 				{
 					if (d_ptr < (d_limit-1))
@@ -314,7 +315,7 @@ READ8_HANDLER(ncr5380_r)
 						d_limit -= 512;
 						d_ptr = 0;
 
-						// don't issue a "false" read
+						/* don't issue a "false" read */
 						if (d_limit > 0)
 						{
 							ncr5380_read_data((d_limit < 512) ? d_limit : 512, n5380_Data);
@@ -340,13 +341,13 @@ extern void ncr5380_init( struct NCR5380interface *interface )
 {
 	int i;
 
-	// save interface pointer for later
+	/* save interface pointer for later */
 	intf = interface;
 
 	memset(n5380_Registers, 0, sizeof(n5380_Registers));
 	memset(devices, 0, sizeof(devices));
 
-	// try to open the devices
+	/* try to open the devices */
 	for (i = 0; i < interface->scsidevs->devs_present; i++)
 	{
 		devices[interface->scsidevs->devices[i].scsiID].handler = interface->scsidevs->devices[i].handler;

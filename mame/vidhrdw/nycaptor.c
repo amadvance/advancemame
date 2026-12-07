@@ -1,12 +1,8 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 #include "driver.h"
 
 #ifdef MAME_DEBUG
@@ -22,11 +18,11 @@ UINT8 *nycaptor_spriteram;
 extern UINT8 *nycaptor_sharedram;
 extern int nyc_gametype;
 
-/*
- 298 (e298) - spot (0-3) , 299 (e299) - lives
- spot number isn't set to 0 in main menu ; lives - yes
- sprites in main menu req priority 'type' 0
-*/
+/**
+ * 298 (e298) - spot (0-3) , 299 (e299) - lives
+ * spot number isn't set to 0 in main menu ; lives - yes
+ * sprites in main menu req priority 'type' 0
+ */
 static int nycaptor_spot(void)
 {
 	if(nyc_gametype==0 || nyc_gametype==2)
@@ -74,10 +70,10 @@ VIDEO_START( nycaptor )
   nycaptor_spriteram = auto_malloc (160);
   bg_tilemap = tilemap_create( get_tile_info,tilemap_scan_rows,TILEMAP_SPLIT,8,8,32,32 );
 
-  tilemap_set_transmask(bg_tilemap,0,0xf800,0x7ff); //split 0
-  tilemap_set_transmask(bg_tilemap,1,0xfe00,0x01ff);//split 1
-  tilemap_set_transmask(bg_tilemap,2,0xfffc,0x0003);//split 2
-  tilemap_set_transmask(bg_tilemap,3,0xfff0,0x000f);//split 3
+  tilemap_set_transmask(bg_tilemap,0,0xf800,0x7ff); /* split 0 */
+  tilemap_set_transmask(bg_tilemap,1,0xfe00,0x01ff); /* split 1 */
+  tilemap_set_transmask(bg_tilemap,2,0xfffc,0x0003); /* split 2 */
+  tilemap_set_transmask(bg_tilemap,3,0xfff0,0x000f); /* split 3 */
 
 	paletteram = auto_malloc(0x200);
 	paletteram_2 = auto_malloc(0x200);
@@ -98,7 +94,7 @@ READ8_HANDLER( nycaptor_videoram_r )
 
 WRITE8_HANDLER( nycaptor_palette_w )
 {
-	if(nyc_gametype==2) //colt
+	if(nyc_gametype==2) /* colt */
 		return;
 
 	if (offset & 0x100)
@@ -155,7 +151,7 @@ void nycaptor_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect,int pr
 		int offs = (pr & 0x1f) * 4;
 		{
 			int code,sx,sy,flipx,flipy,pal,priori;
-			code = nycaptor_spriteram[offs+2] + ((nycaptor_spriteram[offs+1] & 0x10) << 4);//1 bit wolny = 0x20
+			code = nycaptor_spriteram[offs+2] + ((nycaptor_spriteram[offs+1] & 0x10) << 4); /* 1 bit wolny = 0x20 */
 			pal=nycaptor_spriteram[offs+1] & 0x0f;
 			sx = nycaptor_spriteram[offs+3];
 			sy = 240-nycaptor_spriteram[offs+0];
@@ -196,12 +192,12 @@ void nycaptor_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect,int pr
 
 #ifdef MAME_DEBUG
 /*
- Keys :
-   q/w/e/r - bg priority display select
-   a/s/d/f/g/h/j/k - sprite priority display select
-   z - clear
-   x - no bg/sprite pri.
-*/
+ * Keys :
+ *   q/w/e/r - bg priority display select
+ *   a/s/d/f/g/h/j/k - sprite priority display select
+ *   z - clear
+ *   x - no bg/sprite pri.
+ */
 
 #define mKEY_MASK(x,y) if (code_pressed_memory(x)){nycaptor_mask|=y;tilemap_mark_all_tiles_dirty( bg_tilemap );}
 

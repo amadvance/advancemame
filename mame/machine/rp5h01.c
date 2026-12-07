@@ -3,8 +3,6 @@
 #include "driver.h"
 #include "machine/rp5h01.h"
 
-/****************************************************************************/
-
 /* local copy of the interface pointer */
 static struct RP5H01_interface *intf;
 
@@ -24,8 +22,6 @@ typedef struct _RP5H01 {
 } RP5H01;
 
 static RP5H01 RP5H01_state[MAX_RP5H01];
-
-/****************************************************************************/
 
 int RP5H01_init( struct RP5H01_interface *interface ) {
 	int i;
@@ -50,8 +46,6 @@ int RP5H01_init( struct RP5H01_interface *interface ) {
 
 	return 0;
 }
-
-/****************************************************************************/
 
 void RP5H01_enable_w( int which, int data ) {
 	RP5H01	*chip;
@@ -181,8 +175,6 @@ int RP5H01_data_r( int which ) {
 	/* return the data */
 	return ( chip->data[byte] >> bit ) & 1;
 }
-
-/****************************************************************************/
 
 WRITE8_HANDLER( RP5H01_0_enable_w ) {
 	RP5H01_enable_w( 0, data );

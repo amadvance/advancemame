@@ -1,41 +1,37 @@
 // license:BSD-3-Clause
 // copyright-holders:Paul Leaman, Curt Coder
-/***************************************************************************
-
-  Sidearms
-  ========
-
-  Driver provided by Paul Leaman
-
-
-Change Log:
-
-JUL-2003 AAT
-
-- cleaned vidhrdw and corrected screen flipping
-
-JUN-2003 (Curt Coder)
-
-- converted driver to use tilemaps
-
-FEB-2003 AAT
-
-- added preliminary starfield emulation. circuit transcribed from
-  schematics but still not perfect.
-
-- rewrote video update and the following bugs seem to be fixed:
-
-  sidearms060red:  attract mode and stage six crashing
-  sidearms055gre:  strange background color
-  turtship37b5yel: various graphics glitches and priority problems
-
-Notes:
-
-  Unknown PROMs are mostly used for timing. Only the first four sprite
-  encoding parameters have been identified, the other 28(!) are
-  believed to be line-buffer controls.
-
-***************************************************************************/
+/*
+ *   Sidearms
+ *
+ *   Driver provided by Paul Leaman
+ *
+ * Change Log:
+ *
+ * JUL-2003 AAT
+ *
+ * - cleaned vidhrdw and corrected screen flipping
+ *
+ * JUN-2003 (Curt Coder)
+ *
+ * - converted driver to use tilemaps
+ *
+ * FEB-2003 AAT
+ *
+ * - added preliminary starfield emulation. circuit transcribed from
+ *   schematics but still not perfect.
+ *
+ * - rewrote video update and the following bugs seem to be fixed:
+ *
+ *   sidearms060red:  attract mode and stage six crashing
+ *   sidearms055gre:  strange background color
+ *   turtship37b5yel: various graphics glitches and priority problems
+ *
+ * Notes:
+ *
+ *   Unknown PROMs are mostly used for timing. Only the first four sprite
+ *   encoding parameters have been identified, the other 28(!) are
+ *   believed to be line-buffer controls.
+ */
 
 #include "driver.h"
 #include "sound/2203intf.h"
@@ -72,7 +68,9 @@ static WRITE8_HANDLER( sidearms_bankswitch_w )
 
 
 
-/* Turtle Ship input ports are rotated 90 degrees */
+/**
+ * Turtle Ship input ports are rotated 90 degrees
+ */
 static READ8_HANDLER( turtship_ports_r )
 {
 	int i,res;
@@ -163,8 +161,9 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf003, 0xf003) AM_WRITE(YM2203_write_port_1_w)
 ADDRESS_MAP_END
 
-/* Whizz */
-
+/**
+ * Whizz
+ */
 static WRITE8_HANDLER( whizz_bankswitch_w )
 {
 	int bankaddress;
@@ -702,7 +701,9 @@ static const gfx_decode turtship_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/* handler called by the 2203 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the 2203 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int irq)
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -882,10 +883,10 @@ ROM_START( sidearms )
 	ROM_LOAD( "b_03d.rom",    0x0000, 0x8000, CRC(6f348008) SHA1(b500bc32ba47e9cc9dcf2254b9455ac4d61992db) )
 
 	ROM_REGION( 0x0320, REGION_PROMS, 0 )
-	ROM_LOAD( "63s141.16h",   0x0000, 0x0100, CRC(75af3553) SHA1(14da009592877a6097b34ea844fa897ceda7465e) )	// timing
-	ROM_LOAD( "63s141.11h",   0x0100, 0x0100, CRC(a6e4d68f) SHA1(b9367e0c959cdf0397d33a49d778a66a407572b7) )	// color mixing
-	ROM_LOAD( "63s141.15h",   0x0200, 0x0100, CRC(c47c182a) SHA1(47d6139256e6838f633a04084bd0a7a84912f7fb) )	// timing
-	ROM_LOAD( "63s081.3j",    0x0300, 0x0020, CRC(c5817816) SHA1(cc642daafa0bcb160ee04e74e2d168fd44087608) )	// unknown
+	ROM_LOAD( "63s141.16h",   0x0000, 0x0100, CRC(75af3553) SHA1(14da009592877a6097b34ea844fa897ceda7465e) )	/* timing */
+	ROM_LOAD( "63s141.11h",   0x0100, 0x0100, CRC(a6e4d68f) SHA1(b9367e0c959cdf0397d33a49d778a66a407572b7) )	/* color mixing */
+	ROM_LOAD( "63s141.15h",   0x0200, 0x0100, CRC(c47c182a) SHA1(47d6139256e6838f633a04084bd0a7a84912f7fb) )	/* timing */
+	ROM_LOAD( "63s081.3j",    0x0300, 0x0020, CRC(c5817816) SHA1(cc642daafa0bcb160ee04e74e2d168fd44087608) )	/* unknown */
 ROM_END
 
 ROM_START( sidearmr )
@@ -927,10 +928,10 @@ ROM_START( sidearmr )
 	ROM_LOAD( "b_03d.rom",    0x0000, 0x8000, CRC(6f348008) SHA1(b500bc32ba47e9cc9dcf2254b9455ac4d61992db) )
 
 	ROM_REGION( 0x0320, REGION_PROMS, 0 )
-	ROM_LOAD( "63s141.16h",   0x0000, 0x0100, CRC(75af3553) SHA1(14da009592877a6097b34ea844fa897ceda7465e) )	// timing
-	ROM_LOAD( "63s141.11h",   0x0100, 0x0100, CRC(a6e4d68f) SHA1(b9367e0c959cdf0397d33a49d778a66a407572b7) )	// color mixing
-	ROM_LOAD( "63s141.15h",   0x0200, 0x0100, CRC(c47c182a) SHA1(47d6139256e6838f633a04084bd0a7a84912f7fb) )	// timing
-	ROM_LOAD( "63s081.3j",    0x0300, 0x0020, CRC(c5817816) SHA1(cc642daafa0bcb160ee04e74e2d168fd44087608) )	// unknown
+	ROM_LOAD( "63s141.16h",   0x0000, 0x0100, CRC(75af3553) SHA1(14da009592877a6097b34ea844fa897ceda7465e) )	/* timing */
+	ROM_LOAD( "63s141.11h",   0x0100, 0x0100, CRC(a6e4d68f) SHA1(b9367e0c959cdf0397d33a49d778a66a407572b7) )	/* color mixing */
+	ROM_LOAD( "63s141.15h",   0x0200, 0x0100, CRC(c47c182a) SHA1(47d6139256e6838f633a04084bd0a7a84912f7fb) )	/* timing */
+	ROM_LOAD( "63s081.3j",    0x0300, 0x0020, CRC(c5817816) SHA1(cc642daafa0bcb160ee04e74e2d168fd44087608) )	/* unknown */
 ROM_END
 
 ROM_START( sidearjp )
@@ -972,10 +973,10 @@ ROM_START( sidearjp )
 	ROM_LOAD( "b_03d.rom",    0x0000, 0x8000, CRC(6f348008) SHA1(b500bc32ba47e9cc9dcf2254b9455ac4d61992db) )
 
 	ROM_REGION( 0x0320, REGION_PROMS, 0 )
-	ROM_LOAD( "63s141.16h",   0x0000, 0x0100, CRC(75af3553) SHA1(14da009592877a6097b34ea844fa897ceda7465e) )	// timing
-	ROM_LOAD( "63s141.11h",   0x0100, 0x0100, CRC(a6e4d68f) SHA1(b9367e0c959cdf0397d33a49d778a66a407572b7) )	// color mixing
-	ROM_LOAD( "63s141.15h",   0x0200, 0x0100, CRC(c47c182a) SHA1(47d6139256e6838f633a04084bd0a7a84912f7fb) )	// timing
-	ROM_LOAD( "63s081.3j",    0x0300, 0x0020, CRC(c5817816) SHA1(cc642daafa0bcb160ee04e74e2d168fd44087608) )	// unknown
+	ROM_LOAD( "63s141.16h",   0x0000, 0x0100, CRC(75af3553) SHA1(14da009592877a6097b34ea844fa897ceda7465e) )	/* timing */
+	ROM_LOAD( "63s141.11h",   0x0100, 0x0100, CRC(a6e4d68f) SHA1(b9367e0c959cdf0397d33a49d778a66a407572b7) )	/* color mixing */
+	ROM_LOAD( "63s141.15h",   0x0200, 0x0100, CRC(c47c182a) SHA1(47d6139256e6838f633a04084bd0a7a84912f7fb) )	/* timing */
+	ROM_LOAD( "63s081.3j",    0x0300, 0x0020, CRC(c5817816) SHA1(cc642daafa0bcb160ee04e74e2d168fd44087608) )	/* unknown */
 ROM_END
 
 ROM_START( turtship )

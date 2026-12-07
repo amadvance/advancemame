@@ -1,22 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*********************************************************************
-
-    debugcpu.h
-
-    Debugger CPU/memory interface engine.
-
-*********************************************************************/
+/*
+ * Debugger CPU/memory interface engine.
+ */
 
 #ifndef __DEBUGCPU_H__
 #define __DEBUGCPU_H__
 
 #include "express.h"
 
-
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
 
 #define TRACE_LOOPS				64
 
@@ -36,19 +28,11 @@ enum
 
 
 
-/***************************************************************************
-    MACROS
-***************************************************************************/
-
 #define ADDR2BYTE(val,info,spc) (((val) << (info)->space[spc].addr2byte_lshift) >> (info)->space[spc].addr2byte_rshift)
 #define ADDR2BYTE_MASKED(val,info,spc) (ADDR2BYTE(val,info,spc) & (info)->space[spc].logbytemask)
 #define BYTE2ADDR(val,info,spc) (((val) << (info)->space[spc].addr2byte_rshift) >> (info)->space[spc].addr2byte_lshift)
 
 
-
-/***************************************************************************
-    TYPE DEFINITIONS
-***************************************************************************/
 
 typedef void (*debug_hook_read_ptr)(int spacenum, int size, offs_t address);
 typedef void (*debug_hook_write_ptr)(int spacenum, int size, offs_t address, UINT64 data);
@@ -69,9 +53,12 @@ struct _debug_trace_info
 	offs_t			history[TRACE_LOOPS];		/* history of recent PCs */
 	int				loops;						/* number of instructions in a loop */
 	int				nextdex;					/* next index */
-	offs_t			trace_over_target;			/* target for tracing over
-                                                    (0 = not tracing over,
-                                                    ~0 = not currently tracing over) */
+	offs_t			trace_over_target;
+	/*
+	 * target for tracing over
+	 * (0 = not tracing over,
+	 * ~0 = not currently tracing over)
+	 */
 };
 
 
@@ -148,18 +135,10 @@ struct _debug_cpu_watchpoint
 
 
 
-/***************************************************************************
-    GLOBAL VARIABLES
-***************************************************************************/
-
 extern FILE *debug_source_file;
 extern symbol_table *global_symtable;
 
 
-
-/***************************************************************************
-    FUNCTION PROTOTYPES
-***************************************************************************/
 
 /* initialization */
 void				debug_cpu_init(void);

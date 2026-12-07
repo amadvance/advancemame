@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Paul Daniels
-/**********************************************************************
-
-	p2000m.c
-
-	Functions to emulate video hardware of the p2000m
-
-**********************************************************************/
+/*
+ * Functions to emulate video hardware of the p2000m
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"

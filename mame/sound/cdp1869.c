@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/* RCA CDP1869/70/76 Video Interface System */
+/*
+ * RCA CDP1869/70/76 Video Interface System
+ */
 
 #include "sndintrf.h"
 #include "sound/cdp1869.h"

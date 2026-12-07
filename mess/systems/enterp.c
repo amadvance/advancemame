@@ -1,6 +1,6 @@
 // license:BSD-3-Clause
 // copyright-holders:Kevin Thacker, Curt Coder
-/******************************************************************************
+/*
  * Enterprise 128k driver
  *
  * Kevin Thacker 1999.
@@ -15,7 +15,7 @@
  * Chip which is as powerful, or more powerful than
  * the C64 SID, and a graphics chip capable of some
  * really nice graphics. Pity it doesn't have HW sprites!
- ******************************************************************************/
+ */
 
 #include "driver.h"
 #include "sndhrdw/dave.h"
@@ -28,10 +28,14 @@
 #include "devices/dsk.h"
 #include "image.h"
 
-/* there are 64us per line, although in reality
-   about 50 are visible. */
-/* there are 312 lines per screen, although in reality
-   about 35*8 are visible */
+/*
+ * there are 64us per line, although in reality
+ * about 50 are visible.
+ */
+/*
+ * there are 312 lines per screen, although in reality
+ * about 35*8 are visible
+ */
 #define ENTERPRISE_SCREEN_WIDTH (50*16)
 #define ENTERPRISE_SCREEN_HEIGHT	(35*8)
 
@@ -58,25 +62,31 @@
 WRITE8_HANDLER ( Nick_reg_w );
 
 
-/* The Page index for each 16k page is programmed into
-Dave. This index is a 8-bit number. The array below
-defines what data is pointed to by each of these page index's
-that can be selected. If NULL, when reading return floating
-bus byte, when writing ignore */
+/*
+ * The Page index for each 16k page is programmed into
+ * Dave. This index is a 8-bit number. The array below
+ * defines what data is pointed to by each of these page index's
+ * that can be selected. If NULL, when reading return floating
+ * bus byte, when writing ignore
+ */
 static unsigned char * Enterprise_Pages_Read[256];
 static unsigned char * Enterprise_Pages_Write[256];
 
 /* index of keyboard line to read */
 static int Enterprise_KeyboardLine = 0;
 
-/* set read/write pointers for CPU page */
+/**
+ * Set read/write pointers for CPU page
+ */
 static void	Enterprise_SetMemoryPage(int CPU_Page, int EP_Page)
 {
 	memory_set_bankptr((CPU_Page+1), Enterprise_Pages_Read[EP_Page & 0x0ff]);
 	memory_set_bankptr((CPU_Page+5), Enterprise_Pages_Write[EP_Page & 0x0ff]);
 }
 
-/* EP specific handling of dave register write */
+/**
+ * EP specific handling of dave register write
+ */
 static void enterprise_dave_reg_write(int RegIndex, int Data)
 {
 	switch (RegIndex)
@@ -165,9 +175,11 @@ static void enterprise_dave_interrupt(int state)
 		cpunum_set_input_line(0,0,CLEAR_LINE);
 }
 
-/* enterprise interface to dave - ok, so Dave chip is unique
-to Enterprise. But these functions make it nice and easy to see
-whats going on. */
+/*
+ * enterprise interface to dave - ok, so Dave chip is unique
+ * to Enterprise. But these functions make it nice and easy to see
+ * whats going on.
+ */
 DAVE_INTERFACE	enterprise_dave_interface=
 {
 	enterprise_dave_reg_read,
@@ -280,8 +292,10 @@ static WRITE8_HANDLER (	enterprise_wd177x_write )
 
 
 
-/* I've done this because the ram is banked in 16k blocks, and
-the rom can be paged into bank 0 and bank 3. */
+/*
+ * I've done this because the ram is banked in 16k blocks, and
+ * the rom can be paged into bank 0 and bank 3.
+ */
 ADDRESS_MAP_START( enterprise_mem , ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE( 0x00000, 0x03fff) AM_READWRITE( MRA8_BANK1, MWA8_BANK5 )
 	AM_RANGE( 0x04000, 0x07fff) AM_READWRITE( MRA8_BANK2, MWA8_BANK6 )
@@ -291,16 +305,16 @@ ADDRESS_MAP_END
 
 
 
-/* bit 0 - select drive 0,
-   bit 1 - select drive 1,
-   bit 2 - select drive 2,
-   bit 3 - select drive 3
-   bit 4 - side
-   bit 5 - mfm/fm select
-   bit 6 - disk change reset
-   bit 7 - in use
-*/
-
+/**
+ * Bit 0 - select drive 0,
+ * bit 1 - select drive 1,
+ * bit 2 - select drive 2,
+ * bit 3 - select drive 3
+ * bit 4 - side
+ * bit 5 - mfm/fm select
+ * bit 6 - disk change reset
+ * bit 7 - in use
+ */
 static int EXDOS_GetDriveSelection(int data)
 {
 	if (data & 0x01)
@@ -352,17 +366,16 @@ static WRITE8_HANDLER ( exdos_card_w )
 	wd179x_set_side(head);
 }
 
-/* bit 0 - ??
-   bit 1 - IRQ from WD1772
-   bit 2 - ??
-   bit 3 - ??
-   bit 4 - ??
-   bit 5 - ??
-   bit 6 - Disk change signal from disk drive
-   bit 7 - DRQ from WD1772
-*/
-
-
+/**
+ * Bit 0 - ??
+ * bit 1 - IRQ from WD1772
+ * bit 2 - ??
+ * bit 3 - ??
+ * bit 4 - ??
+ * bit 5 - ??
+ * bit 6 - Disk change signal from disk drive
+ * bit 7 - DRQ from WD1772
+ */
 static  READ8_HANDLER ( exdos_card_r )
 {
 	return EXDOS_CARD_R;
@@ -380,23 +393,23 @@ ADDRESS_MAP_END
 
 
 /*
-Enterprise Keyboard Matrix
-
-		Bit
-Line	0	 1	  2    3	4	 5	  6    7
-0		n	 \	  b    c	v	 x	  z    SHFT
-1		h	 N/C  g    d	f	 s	  a    CTRL
-2		u	 q	  y    r	t	 e	  w    TAB
-3		7	 1	  6    4	5	 3	  2    N/C
-4		F4	 F8   F3   F6	F5	 F7   F2   F1
-5		8	 N/C  9    -	0	 ^	  DEL  N/C
-6		j	 N/C  k    ;	l	 :	  ]    N/C
-7		STOP DOWN RGHT UP	HOLD LEFT RETN ALT
-8		m	 ERSE ,    /	.	 SHFT SPCE INS
-9		i	 N/C  o    @	p	 [	  N/C  N/C
-
-N/C - Not connected or just dont know!
-*/
+ * Enterprise Keyboard Matrix
+ *
+ *         Bit
+ * Line    0    1    2    3    4    5    6    7
+ * 0       n    \    b    c    v    x    z    SHFT
+ * 1       h    N/C  g    d    f    s    a    CTRL
+ * 2       u    q    y    r    t    e    w    TAB
+ * 3       7    1    6    4    5    3    2    N/C
+ * 4       F4   F8   F3   F6   F5   F7   F2   F1
+ * 5       8    N/C  9    -    0    ^    DEL  N/C
+ * 6       j    N/C  k    ;    l    :    ]    N/C
+ * 7       STOP DOWN RGHT UP   HOLD LEFT RETN ALT
+ * 8       m    ERSE ,    /    .    SHFT SPCE INS
+ * 9       i    N/C  o    @    p    [    N/C  N/C
+ *
+ * N/C - Not connected or just dont know!
+ */
 
 
 INPUT_PORTS_START( ep128 )
@@ -576,18 +589,12 @@ ROM_START( ep128a )
 		ROM_LOAD("exdos.rom",0x1c000,0x8000, CRC(d1d7e157) SHA1(31c8be089526aa8aa019c380cdf51ddd3ee76454))
 ROM_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 static void ep128_floppy_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
 {
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 4; break;
 
 		default:										legacydsk_device_getinfo(devclass, state, info); break;
@@ -600,7 +607,7 @@ SYSTEM_CONFIG_START(ep128)
 	CONFIG_DEVICE(ep128_floppy_getinfo)
 SYSTEM_CONFIG_END
 
-/*      YEAR  NAME		PARENT	COMPAT	MACHINE INPUT   INIT  CONFIG, COMPANY                 FULLNAME */
+/* YEAR  NAME		PARENT	COMPAT	MACHINE INPUT   INIT  CONFIG, COMPANY                 FULLNAME */
 COMP( 1984, ep128,		0,		0,		ep128,	ep128,	0,	  ep128,  "Intelligent Software", "Enterprise 128", GAME_IMPERFECT_SOUND )
 COMP( 1984, ep128a,	ep128,	0,		ep128,	ep128,	0,	  ep128,  "Intelligent Software", "Enterprise 128 (EXOS 2.1)", GAME_IMPERFECT_SOUND )
 

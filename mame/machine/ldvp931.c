@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/* Philips 22VP931 parallel interface and DATIC video timing. */
+/*
+ * Philips 22VP931 parallel interface and DATIC video timing.
+ */
 #include "driver.h"
 #include "hash.h"
 #include "cpu/i8039/i8039.h"

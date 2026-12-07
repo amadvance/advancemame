@@ -1,18 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Incredible Technologies/Strata system
-    (8-bit blitter variant)
-
-**************************************************************************/
-
-/*----------- defined in drivers/itech8.c -----------*/
+/*
+ * Incredible Technologies/Strata system
+ * (8-bit blitter variant)
+ */
 
 void itech8_update_interrupts(int periodic, int tms34061, int blitter);
 
-
-/*----------- defined in machine/slikshot.c -----------*/
 
 READ8_HANDLER( slikz80_port_r );
 WRITE8_HANDLER( slikz80_port_w );
@@ -24,8 +18,6 @@ WRITE8_HANDLER( slikshot_z80_control_w );
 void slikshot_set_crosshair_range(int miny, int maxy);
 VIDEO_UPDATE( slikshot );
 
-
-/*----------- defined in vidhrdw/itech8.c -----------*/
 
 extern UINT8 *itech8_grom_bank;
 

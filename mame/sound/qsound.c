@@ -1,37 +1,34 @@
 // license:BSD-3-Clause
 // copyright-holders:Paul Leaman, Miguel Angel Horna
-/***************************************************************************
-
-  Capcom System QSound(tm)
-  ========================
-
-  Driver by Paul Leaman (paul@vortexcomputing.demon.co.uk)
-        and Miguel Angel Horna (mahorna@teleline.es)
-
-  A 16 channel stereo sample player.
-
-  QSpace position is simulated by panning the sound in the stereo space.
-
-  Register
-  0  xxbb   xx = unknown bb = start high address
-  1  ssss   ssss = sample start address
-  2  pitch
-  3  unknown (always 0x8000)
-  4  loop offset from end address
-  5  end
-  6  master channel volume
-  7  not used
-  8  Balance (left=0x0110  centre=0x0120 right=0x0130)
-  9  unknown (most fixed samples use 0 for this register)
-
-  Many thanks to CAB (the author of Amuse), without whom this probably would
-  never have been finished.
-
-  If anybody has some information about this hardware, please send it to me
-  to mahorna@teleline.es or 432937@cepsz.unizar.es.
-  http://teleline.terra.es/personal/mahorna
-
-***************************************************************************/
+/*
+ * Capcom System QSound(tm)
+ *
+ * Driver by Paul Leaman (paul@vortexcomputing.demon.co.uk)
+ *       and Miguel Angel Horna (mahorna@teleline.es)
+ *
+ * A 16 channel stereo sample player.
+ *
+ * QSpace position is simulated by panning the sound in the stereo space.
+ *
+ * Register
+ * 0  xxbb   xx = unknown bb = start high address
+ * 1  ssss   ssss = sample start address
+ * 2  pitch
+ * 3  unknown (always 0x8000)
+ * 4  loop offset from end address
+ * 5  end
+ * 6  master channel volume
+ * 7  not used
+ * 8  Balance (left=0x0110  centre=0x0120 right=0x0130)
+ * 9  unknown (most fixed samples use 0 for this register)
+ *
+ * Many thanks to CAB (the author of Amuse), without whom this probably would
+ * never have been finished.
+ *
+ * If anybody has some information about this hardware, please send it to me
+ * to mahorna@teleline.es or 432937@cepsz.unizar.es.
+ * http://teleline.terra.es/personal/mahorna
+ */
 
 #include <math.h>
 #include "sndintrf.h"
@@ -40,21 +37,19 @@
 #include "qsound.h"
 
 /*
-Two Q sound drivers:
-DRIVER1 Based on the Amuse source
-DRIVER2 Miguel Angel Horna (mahorna@teleline.es)
-*/
+ * Two Q sound drivers:
+ * DRIVER1 Based on the Amuse source
+ * DRIVER2 Miguel Angel Horna (mahorna@teleline.es)
+ */
 #define QSOUND_DRIVER1	  1
 /*
-I don't know whether this system uses 8 bit or 16 bit samples.
-If it uses 16 bit samples then the sample ROM loading macros need
-to be modified to work with non-intel machines.
-*/
+ * I don't know whether this system uses 8 bit or 16 bit samples.
+ * If it uses 16 bit samples then the sample ROM loading macros need
+ * to be modified to work with non-intel machines.
+ */
 #define QSOUND_8BIT_SAMPLES 1
 
-/*
-Debug defines
-*/
+/* Debug defines */
 #define LOG_WAVE	0
 #define LOG_QSOUND  0
 
@@ -374,11 +369,6 @@ void qsound_set_command(struct qsound_info *chip, int data, int value)
 			break;
 		 case 9:
 			chip->channel[ch].reg9=value;
-/*
-#ifdef MAME_DEBUG
-            ui_popup("QSOUND REG 9=%04x",value);
-#endif
-*/
 			break;
 	}
 #if LOG_QSOUND
@@ -388,8 +378,9 @@ void qsound_set_command(struct qsound_info *chip, int data, int value)
 
 #if QSOUND_DRIVER1
 
-/* Driver 1 - based on the Amuse source */
-
+/**
+ * Driver 1 - based on the Amuse source
+ */
 void qsound_update( void *param, stream_sample_t **inputs, stream_sample_t **buffer, int length )
 {
 	struct qsound_info *chip = param;
@@ -453,13 +444,10 @@ void qsound_update( void *param, stream_sample_t **inputs, stream_sample_t **buf
 
 #else
 
-/* ----------------------------------------------------------------
-        QSound Sample Mixer (Slow)
-        Miguel Angel Horna mahorna@teleline.es
-
- ------------------------------------------------------------------ */
-
-
+/**
+ * QSound Sample Mixer (Slow)
+ * Miguel Angel Horna mahorna@teleline.es
+ */
 void calcula_mix(struct qsound_info *chip, int channel)
 {
 	int factl,factr;
@@ -523,10 +511,6 @@ void qsound_update(void *param,void **buffer,int length)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void qsound_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -540,15 +524,15 @@ void qsound_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = qsound_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = qsound_start;				break;
 		case SNDINFO_PTR_STOP:							/* Nothing */							break;
 		case SNDINFO_PTR_RESET:							/* Nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "Q-Sound";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Capcom custom";				break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;
@@ -557,4 +541,3 @@ void qsound_get_info(void *token, UINT32 state, sndinfo *info)
 	}
 }
 
-/**************** end of file ****************/

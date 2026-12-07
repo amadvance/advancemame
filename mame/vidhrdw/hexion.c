@@ -9,12 +9,6 @@ static tilemap *bg_tilemap[2];
 
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 INLINE void get_tile_info(int tile_index,UINT8 *ram)
 {
 	tile_index *= 4;
@@ -37,12 +31,9 @@ static void get_tile_info1(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( hexion )
 {
 	bg_tilemap[0] = tilemap_create(get_tile_info0,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,64,32);
@@ -63,12 +54,6 @@ VIDEO_START( hexion )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( hexion_bankswitch_w )
 {
@@ -156,12 +141,6 @@ WRITE8_HANDLER( hexion_gfxrom_select_w )
 }
 
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 VIDEO_UPDATE( hexion )
 {

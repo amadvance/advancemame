@@ -1,18 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Paul Leaman
-/***************************************************************************
-
-  Capcom System 1
-  ===============
-
-  Driver provided by:
-  Paul Leaman (paul@vortexcomputing.demon.co.uk)
-
-  68000 for game, Z80, YM-2151 and OKIM6295 for sound.
-
-  68000 clock speeds are unknown for all games (except where commented)
-
-***************************************************************************/
+/*
+ * Capcom System 1
+ *
+ * Driver provided by:
+ * Paul Leaman (paul@vortexcomputing.demon.co.uk)
+ *
+ * 68000 for game, Z80, YM-2151 and OKIM6295 for sound.
+ *
+ * 68000 clock speeds are unknown for all games (except where commented)
+ */
 
 #include "driver.h"
 #include "machine/eeprom.h"
@@ -143,13 +140,6 @@ INTERRUPT_GEN( cps1_interrupt )
 	cpunum_set_input_line(0, 2, HOLD_LINE);
 }
 
-/********************************************************************
-*
-*  Q Sound
-*  =======
-*
-********************************************************************/
-
 struct QSound_interface qsound_interface =
 {
 	REGION_SOUND1
@@ -197,7 +187,9 @@ static WRITE16_HANDLER( qsound_sharedram2_w )
 		qsound_sharedram2[offset] = data;
 }
 
-/* The CPS2Turbo music protocol reads the Z80 command and volume state. */
+/**
+ * The CPS2Turbo music protocol reads the Z80 command and volume state.
+ */
 UINT8 *cps_qsound_sharedram1(void)
 {
 	return qsound_sharedram1;
@@ -211,9 +203,9 @@ UINT8 *cps_qsound_sharedram2(void)
 static WRITE8_HANDLER( qsound_banksw_w )
 {
 	/*
-    Z80 bank register for music note data. It's odd that it isn't encrypted
-    though.
-    */
+	 * Z80 bank register for music note data. It's odd that it isn't encrypted
+	 * though.
+	 */
 	unsigned char *RAM = memory_region(REGION_CPU2);
 	int bankaddress=0x10000+((data&0x0f)*0x4000);
 	if (bankaddress >= memory_region_length(REGION_CPU2))
@@ -225,15 +217,12 @@ static WRITE8_HANDLER( qsound_banksw_w )
 }
 
 
-/********************************************************************
-*
-*  EEPROM
-*  ======
-*
-*   The EEPROM is accessed by a serial protocol using the register
-*   0xf1c006
-*
-********************************************************************/
+/*
+ * EEPROM
+ *
+ *  The EEPROM is accessed by a serial protocol using the register
+ *  0xf1c006
+ */
 
 static struct EEPROM_interface qsound_eeprom_interface =
 {
@@ -289,10 +278,10 @@ WRITE16_HANDLER( cps1_eeprom_port_w )
 	if (ACCESSING_LSB)
 	{
 		/*
-        bit 0 = data
-        bit 6 = clock
-        bit 7 = cs
-        */
+		 * bit 0 = data
+		 * bit 6 = clock
+		 * bit 7 = cs
+		 */
 		EEPROM_write_bit(data & 0x01);
 		EEPROM_set_cs_line((data & 0x80) ? CLEAR_LINE : ASSERT_LINE);
 		EEPROM_set_clock_line((data & 0x40) ? ASSERT_LINE : CLEAR_LINE);
@@ -357,7 +346,6 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf001, 0xf001) AM_WRITE(YM2151_data_port_0_w)
 	AM_RANGE(0xf002, 0xf002) AM_WRITE(OKIM6295_data_0_w)
 	AM_RANGE(0xf004, 0xf004) AM_WRITE(cps1_snd_bankswitch_w)
-//  AM_RANGE(0xf006, 0xf006) AM_WRITE(MWA8_NOP) /* ???? Unknown ???? */
 ADDRESS_MAP_END
 
 ADDRESS_MAP_START( qsound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
@@ -377,10 +365,6 @@ ADDRESS_MAP_START( qsound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xd003, 0xd003) AM_WRITE(qsound_banksw_w)
 	AM_RANGE(0xf000, 0xffff) AM_WRITE(MWA8_RAM) AM_BASE(&qsound_sharedram2)
 ADDRESS_MAP_END
-
-/***********************************************************
-             INPUT PORTS, DIPs
-***********************************************************/
 
 #define CPS1_COINAGE_1 \
 	PORT_DIPNAME( 0x07, 0x07, DEF_STR( Coin_A ) ) \
@@ -478,8 +462,8 @@ INPUT_PORTS_START( forgottn )
 
 	PORT_START_TAG("DSWB")
 	CPS1_DIFFICULTY_1
-	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unknown ) )			// Check code at 0x00111c
-	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )			// (0x00112c in 'lostwrld')
+	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unknown ) )			/* Check code at 0x00111c */
+	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )			/* (0x00112c in 'lostwrld') */
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
@@ -511,8 +495,8 @@ INPUT_PORTS_START( forgottn )
 	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) )			// Check code at 0x013c78
-	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )			// (0x013690 in 'lostwrld')
+	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) )			/* Check code at 0x013c78 */
+	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )			/* (0x013690 in 'lostwrld') */
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
@@ -559,7 +543,7 @@ INPUT_PORTS_START( ghouls )
 	PORT_DIPNAME( 0xc0, 0xc0, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0xc0, "Upright 1 Player" )
 	PORT_DIPSETTING(    0x80, "Upright 2 Players" )
-//  PORT_DIPSETTING(    0x40, DEF_STR( Cocktail ) )
+/* PORT_DIPSETTING(    0x40, DEF_STR( Cocktail ) ) */
 	PORT_DIPSETTING(    0x00, DEF_STR( Cocktail ) )
 
 	PORT_START_TAG("DSWB")
@@ -594,7 +578,7 @@ INPUT_PORTS_START( ghouls )
 	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unused ) )		// "Demo Sounds" in manual; doesn't work
+	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unused ) )		/* "Demo Sounds" in manual; doesn't work */
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Allow_Continue ) )
@@ -623,8 +607,10 @@ INPUT_PORTS_START( ghouls )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
 
-/* Same as 'ghouls' but additional "Freeze" Dip Switch, different "Lives" Dip Switch,
-   and LOTS of "debug" features (to be implemented) */
+/*
+ * Same as 'ghouls' but additional "Freeze" Dip Switch, different "Lives" Dip Switch,
+ * and LOTS of "debug" features (to be implemented)
+ */
 INPUT_PORTS_START( ghoulsu )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )
@@ -641,7 +627,7 @@ INPUT_PORTS_START( ghoulsu )
 	PORT_DIPNAME( 0xc0, 0xc0, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0xc0, "Upright 1 Player" )
 	PORT_DIPSETTING(    0x80, "Upright 2 Players" )
-//  PORT_DIPSETTING(    0x40, DEF_STR( Cocktail ) )
+/* PORT_DIPSETTING(    0x40, DEF_STR( Cocktail ) ) */
 	PORT_DIPSETTING(    0x00, DEF_STR( Cocktail ) )
 
 	PORT_START_TAG("DSWB")
@@ -676,7 +662,7 @@ INPUT_PORTS_START( ghoulsu )
 	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unused ) )		// "Demo Sounds" in manual; doesn't work
+	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unused ) )		/* "Demo Sounds" in manual; doesn't work */
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Allow_Continue ) )
@@ -722,7 +708,7 @@ INPUT_PORTS_START( daimakai )
 	PORT_DIPNAME( 0xc0, 0xc0, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0xc0, "Upright 1 Player" )
 	PORT_DIPSETTING(    0x80, "Upright 2 Players" )
-//  PORT_DIPSETTING(    0x40, DEF_STR( Cocktail ) )
+/* PORT_DIPSETTING(    0x40, DEF_STR( Cocktail ) ) */
 	PORT_DIPSETTING(    0x00, DEF_STR( Cocktail ) )
 
 	PORT_START_TAG("DSWB")
@@ -757,7 +743,7 @@ INPUT_PORTS_START( daimakai )
 	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unused ) )		// "Demo Sounds" in manual; doesn't work
+	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unused ) )		/* "Demo Sounds" in manual; doesn't work */
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Allow_Continue ) )
@@ -803,14 +789,16 @@ INPUT_PORTS_START( strider )
 	PORT_DIPNAME( 0xc0, 0xc0, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0xc0, "Upright 1 Player" )
 	PORT_DIPSETTING(    0x80, "Upright 2 Players" )
-//  PORT_DIPSETTING(    0x40, DEF_STR( Cocktail ) )
+/* PORT_DIPSETTING(    0x40, DEF_STR( Cocktail ) ) */
 	PORT_DIPSETTING(    0x00, DEF_STR( Cocktail ) )
 
 	PORT_START_TAG("DSWB")
 	CPS1_DIFFICULTY_2
-	/* In 'striderj', bit 3 is stored at 0xff8e77 ($e77,A5) via code at 0x000a2a,
-       but this address is never checked again.
-       In 'strider' and 'stridrja', this code even doesn't exist ! */
+	/*
+	 * In 'striderj', bit 3 is stored at 0xff8e77 ($e77,A5) via code at 0x000a2a,
+	 * but this address is never checked again.
+	 * In 'strider' and 'stridrja', this code even doesn't exist !
+	 */
 	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -819,15 +807,15 @@ INPUT_PORTS_START( strider )
 	PORT_DIPSETTING(    0x20, "30K, 50K then every 70K" )
 	PORT_DIPSETTING(    0x10, "20K & 60K only" )
 	PORT_DIPSETTING(    0x00, "30K & 60K only" )
-	PORT_DIPNAME( 0xc0, 0x00, "Internal Diff. on Life Loss" )		// Check code at 0x00d15a
+	PORT_DIPNAME( 0xc0, 0x00, "Internal Diff. on Life Loss" )		/* Check code at 0x00d15a */
 	PORT_DIPSETTING(    0xc0, "-3" )
-//  PORT_DIPSETTING(    0x40, "-1" )
+/* PORT_DIPSETTING(    0x40, "-1" ) */
 	PORT_DIPSETTING(    0x00, "-1" )
 	PORT_DIPSETTING(    0x80, "Default" )
 
 	PORT_START_TAG("DSWC")
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Lives ) )
-	PORT_DIPSETTING(    0x00, "2" )						// "6" in the "test mode"
+	PORT_DIPSETTING(    0x00, "2" )						/* "6" in the "test mode" */
 	PORT_DIPSETTING(    0x03, "3" )
 	PORT_DIPSETTING(    0x02, "4" )
 	PORT_DIPSETTING(    0x01, "5" )
@@ -848,7 +836,7 @@ INPUT_PORTS_START( strider )
 	PORT_DIPSETTING(    0x40, DEF_STR( Yes ) )
 	PORT_DIPNAME( 0x80, 0x80, "Game Mode")
 	PORT_DIPSETTING(    0x80, "Game" )
-	PORT_DIPSETTING(    0x00, DEF_STR( Test ) )					// To enable the "debug" features
+	PORT_DIPSETTING(    0x00, DEF_STR( Test ) )					/* To enable the "debug" features */
 
 	PORT_START_TAG("IN1")
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
@@ -869,8 +857,10 @@ INPUT_PORTS_START( strider )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
 
-/* "Debug" features to be implemented
-   Same as strider but additional "2 Coins to Start, 1 to Continue" Dip Switch */
+/*
+ * "Debug" features to be implemented
+ * Same as strider but additional "2 Coins to Start, 1 to Continue" Dip Switch
+ */
 INPUT_PORTS_START( stridrua )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )
@@ -887,14 +877,16 @@ INPUT_PORTS_START( stridrua )
 	PORT_DIPNAME( 0xc0, 0xc0, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0xc0, "Upright 1 Player" )
 	PORT_DIPSETTING(    0x80, "Upright 2 Players" )
-//  PORT_DIPSETTING(    0x40, DEF_STR( Cocktail ) )
+/* PORT_DIPSETTING(    0x40, DEF_STR( Cocktail ) ) */
 	PORT_DIPSETTING(    0x00, DEF_STR( Cocktail ) )
 
 	PORT_START_TAG("DSWB")
 	CPS1_DIFFICULTY_2
-	/* In 'striderj', bit 3 is stored at 0xff8e77 ($e77,A5) via code at 0x000a2a,
-       but this address is never checked again.
-       In 'strider' and 'stridrja', this code even doesn't exist ! */
+	/*
+	 * In 'striderj', bit 3 is stored at 0xff8e77 ($e77,A5) via code at 0x000a2a,
+	 * but this address is never checked again.
+	 * In 'strider' and 'stridrja', this code even doesn't exist !
+	 */
 	PORT_DIPNAME( 0x08, 0x08, "2 Coins to Start, 1 to Continue" )
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -903,15 +895,15 @@ INPUT_PORTS_START( stridrua )
 	PORT_DIPSETTING(    0x20, "30K, 50K then every 70K" )
 	PORT_DIPSETTING(    0x10, "20K & 60K only" )
 	PORT_DIPSETTING(    0x00, "30K & 60K only" )
-	PORT_DIPNAME( 0xc0, 0x00, "Internal Diff. on Life Loss" )		// Check code at 0x00d15a
+	PORT_DIPNAME( 0xc0, 0x00, "Internal Diff. on Life Loss" )		/* Check code at 0x00d15a */
 	PORT_DIPSETTING(    0xc0, "-3" )
-//  PORT_DIPSETTING(    0x40, "-1" )
+/* PORT_DIPSETTING(    0x40, "-1" ) */
 	PORT_DIPSETTING(    0x00, "-1" )
 	PORT_DIPSETTING(    0x80, "Default" )
 
 	PORT_START_TAG("DSWC")
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Lives ) )
-	PORT_DIPSETTING(    0x00, "2" )						// "6" in the "test mode"
+	PORT_DIPSETTING(    0x00, "2" )						/* "6" in the "test mode" */
 	PORT_DIPSETTING(    0x03, "3" )
 	PORT_DIPSETTING(    0x02, "4" )
 	PORT_DIPSETTING(    0x01, "5" )
@@ -932,7 +924,7 @@ INPUT_PORTS_START( stridrua )
 	PORT_DIPSETTING(    0x40, DEF_STR( Yes ) )
 	PORT_DIPNAME( 0x80, 0x80, "Game Mode")
 	PORT_DIPSETTING(    0x80, "Game" )
-	PORT_DIPSETTING(    0x00, DEF_STR( Test ) )					// To enable the "debug" features
+	PORT_DIPSETTING(    0x00, DEF_STR( Test ) )					/* To enable the "debug" features */
 
 	PORT_START_TAG("IN1")
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
@@ -966,8 +958,10 @@ INPUT_PORTS_START( dynwar )
 
 	PORT_START_TAG("DSWA")
 	CPS1_COINAGE_3
-	/* According to the manual, ALL bits 0 to 5 must be ON to have
-       "2 Coins/1 Credit (1 to continue)" for both coin slots */
+	/*
+	 * According to the manual, ALL bits 0 to 5 must be ON to have
+	 * "2 Coins/1 Credit (1 to continue)" for both coin slots
+	 */
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -1010,11 +1004,11 @@ INPUT_PORTS_START( dynwar )
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Demo_Sounds ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )			// "ON"  in the "test mode"
-	PORT_DIPSETTING(    0x20, DEF_STR( On ) )			// "OFF" in the "test mode"
+	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )			/* "ON"  in the "test mode" */
+	PORT_DIPSETTING(    0x20, DEF_STR( On ) )			/* "OFF" in the "test mode" */
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Allow_Continue ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( No ) )			// "ON"  in the "test mode"
-	PORT_DIPSETTING(    0x40, DEF_STR( Yes ) )			// "OFF" in the "test mode"
+	PORT_DIPSETTING(    0x00, DEF_STR( No ) )			/* "ON"  in the "test mode" */
+	PORT_DIPSETTING(    0x40, DEF_STR( Yes ) )			/* "OFF" in the "test mode" */
 	PORT_DIPNAME( 0x80, 0x80, "Game Mode")
 	PORT_DIPSETTING(    0x80, "Game" )
 	PORT_DIPSETTING(    0x00, DEF_STR( Test ) )
@@ -1053,12 +1047,14 @@ INPUT_PORTS_START( willow )
 
 	PORT_START_TAG("DSWA")
 	CPS1_COINAGE_3
-	/* According to the manual, ALL bits 0 to 5 must be ON to have
-       "2 Coins/1 Credit (1 to continue)" for both coin slots */
+	/*
+	 * According to the manual, ALL bits 0 to 5 must be ON to have
+	 * "2 Coins/1 Credit (1 to continue)" for both coin slots
+	 */
 	PORT_DIPNAME( 0xc0, 0xc0, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0xc0, "Upright 1 Player" )
 	PORT_DIPSETTING(    0x80, "Upright 2 Players" )
-//  PORT_DIPSETTING(    0x40, DEF_STR( Cocktail ) )
+/* PORT_DIPSETTING(    0x40, DEF_STR( Cocktail ) ) */
 	PORT_DIPSETTING(    0x00, DEF_STR( Cocktail ) )
 
 	PORT_START_TAG("DSWB")
@@ -1074,19 +1070,20 @@ INPUT_PORTS_START( willow )
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x80, "Stage Magic Continue" )		// Check code at 0x002e1c
+	PORT_DIPNAME( 0x80, 0x80, "Stage Magic Continue" )		/* Check code at 0x002e1c */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	/* When the Dip Switch is set to "On" , your magic and sword power will be increased
-       at the end of the level if you haven't bought the magic/sword item. But you won't
-         notice this before you use the character again. For example, magic power will be
-         increased at the end of level 1 but you won't notice it before level 3, and sword
-         power will be increased at the end of level 2 but you won't notice it before level 4.
-       Useful addresses to know :
-        - 0xff8344.w ($344,A5) : level       (00-05)
-        - 0xff8366.b ($366,A5) : magic power (00-06)
-        - 0xff8367.b ($367,A5) : sword power (00-04)
-    */
+	/*
+	 * When the Dip Switch is set to "On" , your magic and sword power will be increased
+	 * at the end of the level if you haven't bought the magic/sword item. But you won't
+	 *   notice this before you use the character again. For example, magic power will be
+	 *   increased at the end of level 1 but you won't notice it before level 3, and sword
+	 *   power will be increased at the end of level 2 but you won't notice it before level 4.
+	 * Useful addresses to know :
+	 *  - 0xff8344.w ($344,A5) : level       (00-05)
+	 *  - 0xff8366.b ($366,A5) : magic power (00-06)
+	 *  - 0xff8367.b ($367,A5) : sword power (00-04)
+	 */
 
 	PORT_START_TAG("DSWC")
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Lives ) )
@@ -1110,7 +1107,7 @@ INPUT_PORTS_START( willow )
 	PORT_DIPSETTING(    0x40, DEF_STR( Yes ) )
 	PORT_DIPNAME( 0x80, 0x80, "Game Mode")
 	PORT_DIPSETTING(    0x80, "Game" )
-	PORT_DIPSETTING(    0x00, DEF_STR( Test ) )					// To enable the "debug" features
+	PORT_DIPSETTING(    0x00, DEF_STR( Test ) )					/* To enable the "debug" features */
 
 	PORT_START_TAG("IN1")
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
@@ -1145,8 +1142,10 @@ INPUT_PORTS_START( unsquad )
 
 	PORT_START_TAG("DSWA")
 	CPS1_COINAGE_3
-	/* According to the manual, ALL bits 0 to 5 must be ON to have
-       "2 Coins/1 Credit (1 to continue)" for both coin slots */
+	/*
+	 * According to the manual, ALL bits 0 to 5 must be ON to have
+	 * "2 Coins/1 Credit (1 to continue)" for both coin slots
+	 */
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -1156,7 +1155,7 @@ INPUT_PORTS_START( unsquad )
 
 	PORT_START_TAG("DSWB")
 	CPS1_DIFFICULTY_1
-	PORT_DIPNAME( 0x18, 0x18, "Damage" )				// Check code at 0x006f4e
+	PORT_DIPNAME( 0x18, 0x18, "Damage" )				/* Check code at 0x006f4e */
 	PORT_DIPSETTING(    0x10, "Small" )
 	PORT_DIPSETTING(    0x18, DEF_STR( Normal ) )
 	PORT_DIPSETTING(    0x08, "Big" )
@@ -1216,8 +1215,10 @@ INPUT_PORTS_START( unsquad )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
 
-/* To enable other choices in the "test mode", you must press ("P1 Button 1" ('Ctrl')
-   or "P1 Button 2" ('Alt')) when "Service Mode" is ON */
+/*
+ * To enable other choices in the "test mode", you must press ("P1 Button 1" ('Ctrl')
+ * or "P1 Button 2" ('Alt')) when "Service Mode" is ON
+ */
 INPUT_PORTS_START( ffight )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )
@@ -1240,19 +1241,19 @@ INPUT_PORTS_START( ffight )
 
 	PORT_START_TAG("DSWB")
 	PORT_DIPNAME( 0x07, 0x04, "Difficulty Level 1" )
-	PORT_DIPSETTING(    0x07, DEF_STR( Easiest ) )		// "01"
-	PORT_DIPSETTING(    0x06, DEF_STR( Easier ) )		// "02"
-	PORT_DIPSETTING(    0x05, DEF_STR( Easy ) )			// "03"
-	PORT_DIPSETTING(    0x04, DEF_STR( Normal ) )		// "04"
-	PORT_DIPSETTING(    0x03, DEF_STR( Medium ) )		// "05"
-	PORT_DIPSETTING(    0x02, DEF_STR( Hard ) )			// "06"
-	PORT_DIPSETTING(    0x01, DEF_STR( Harder ) )		// "07"
-	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )		// "08"
+	PORT_DIPSETTING(    0x07, DEF_STR( Easiest ) )		/* "01" */
+	PORT_DIPSETTING(    0x06, DEF_STR( Easier ) )		/* "02" */
+	PORT_DIPSETTING(    0x05, DEF_STR( Easy ) )			/* "03" */
+	PORT_DIPSETTING(    0x04, DEF_STR( Normal ) )		/* "04" */
+	PORT_DIPSETTING(    0x03, DEF_STR( Medium ) )		/* "05" */
+	PORT_DIPSETTING(    0x02, DEF_STR( Hard ) )			/* "06" */
+	PORT_DIPSETTING(    0x01, DEF_STR( Harder ) )		/* "07" */
+	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )		/* "08" */
 	PORT_DIPNAME( 0x18, 0x10, "Difficulty Level 2" )
-	PORT_DIPSETTING(    0x18, DEF_STR( Easy ) )			// "01"
-	PORT_DIPSETTING(    0x10, DEF_STR( Normal ) )		// "02"
-	PORT_DIPSETTING(    0x08, DEF_STR( Hard ) )			// "03"
-	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )		// "04"
+	PORT_DIPSETTING(    0x18, DEF_STR( Easy ) )			/* "01" */
+	PORT_DIPSETTING(    0x10, DEF_STR( Normal ) )		/* "02" */
+	PORT_DIPSETTING(    0x08, DEF_STR( Hard ) )			/* "03" */
+	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )		/* "04" */
 	PORT_DIPNAME( 0x60, 0x60, DEF_STR( Bonus_Life ) )
 	PORT_DIPSETTING(    0x60, "100k" )
 	PORT_DIPSETTING(    0x40, "200k" )
@@ -1329,19 +1330,19 @@ INPUT_PORTS_START( ffightae )
 
 	PORT_START      /* DSWB */
 	PORT_DIPNAME( 0x07, 0x04, "Difficulty Level 1" )
-	PORT_DIPSETTING(    0x07, "Easiest" )				// "01"
-	PORT_DIPSETTING(    0x06, "Easier" )				// "02"
-	PORT_DIPSETTING(    0x05, "Easy" )				// "03"
-	PORT_DIPSETTING(    0x04, "Normal" )				// "04"
-	PORT_DIPSETTING(    0x03, "Medium" )				// "05"
-	PORT_DIPSETTING(    0x02, "Hard" )				// "06"
-	PORT_DIPSETTING(    0x01, "Harder" )				// "07"
-	PORT_DIPSETTING(    0x00, "Hardest" )				// "08"
+	PORT_DIPSETTING(    0x07, "Easiest" )				/* "01" */
+	PORT_DIPSETTING(    0x06, "Easier" )				/* "02" */
+	PORT_DIPSETTING(    0x05, "Easy" )				/* "03" */
+	PORT_DIPSETTING(    0x04, "Normal" )				/* "04" */
+	PORT_DIPSETTING(    0x03, "Medium" )				/* "05" */
+	PORT_DIPSETTING(    0x02, "Hard" )				/* "06" */
+	PORT_DIPSETTING(    0x01, "Harder" )				/* "07" */
+	PORT_DIPSETTING(    0x00, "Hardest" )				/* "08" */
 	PORT_DIPNAME( 0x18, 0x10, "Difficulty Level 2" )
-	PORT_DIPSETTING(    0x18, "Easy" )				// "01"
-	PORT_DIPSETTING(    0x10, "Normal" )				// "02"
-	PORT_DIPSETTING(    0x08, "Hard" )				// "03"
-	PORT_DIPSETTING(    0x00, "Hardest" )				// "04"
+	PORT_DIPSETTING(    0x18, "Easy" )				/* "01" */
+	PORT_DIPSETTING(    0x10, "Normal" )				/* "02" */
+	PORT_DIPSETTING(    0x08, "Hard" )				/* "03" */
+	PORT_DIPSETTING(    0x00, "Hardest" )				/* "04" */
 	PORT_DIPNAME( 0x60, 0x60, DEF_STR( Bonus_Life ) )
 	PORT_DIPSETTING(    0x60, "100k" )
 	PORT_DIPSETTING(    0x40, "200k" )
@@ -1442,7 +1443,7 @@ INPUT_PORTS_START( 1941 )
 	PORT_DIPSETTING(    0x00, "4 Bars" )
 
 	PORT_START_TAG("DSWC")
-	PORT_DIPNAME( 0x01, 0x01, "Throttle Game Speed" ) 	// turning this off will break the game
+	PORT_DIPNAME( 0x01, 0x01, "Throttle Game Speed" ) 	/* turning this off will break the game */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( On ) )
 	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Unused ) )
@@ -1586,19 +1587,20 @@ INPUT_PORTS_START( mercs )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_START3 )
 INPUT_PORTS_END
 
-/* According to code at 0x001c4e ('mtwins') or ('chikij') , ALL bits 0 to 5 of DSWA
-   must be ON to have "2 Coins/1 Credit (1 to continue)" for both coin slots.
-   But according to routine starting at 0x06b27c ('mtwins') or 0x06b4fa ('chikij'),
-   bit 6 of DSWA is tested to have the same "feature" in the "test mode".
-
-   Bits 3 and 4 of DSWB affect the number of lives AND the level of damage when you get hit.
-   When bit 5 of DSWB is ON you ALWAYS have 1 life but more energy (0x38 instead of 0x20).
-   Useful addresses to know :
-     - 0xff147b.b : lives  (player 1)
-     - 0xff153b.b : lives  (player 2)
-     - 0xff14ab.w : energy (player 1)
-     - 0xff156b.w : energy (player 2)
-*/
+/*
+ * According to code at 0x001c4e ('mtwins') or ('chikij') , ALL bits 0 to 5 of DSWA
+ * must be ON to have "2 Coins/1 Credit (1 to continue)" for both coin slots.
+ * But according to routine starting at 0x06b27c ('mtwins') or 0x06b4fa ('chikij'),
+ * bit 6 of DSWA is tested to have the same "feature" in the "test mode".
+ *
+ * Bits 3 and 4 of DSWB affect the number of lives AND the level of damage when you get hit.
+ * When bit 5 of DSWB is ON you ALWAYS have 1 life but more energy (0x38 instead of 0x20).
+ * Useful addresses to know :
+ *   - 0xff147b.b : lives  (player 1)
+ *   - 0xff153b.b : lives  (player 2)
+ *   - 0xff14ab.w : energy (player 1)
+ *   - 0xff156b.w : energy (player 2)
+ */
 INPUT_PORTS_START( mtwins )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )
@@ -1622,14 +1624,16 @@ INPUT_PORTS_START( mtwins )
 	PORT_START_TAG("DSWB")
 	CPS1_DIFFICULTY_1
 	PORT_DIPNAME( 0x38, 0x18, DEF_STR( Lives ) )
-//  PORT_DIPSETTING(    0x30, "1" )                 // 0x38 energy, smallest damage
-//  PORT_DIPSETTING(    0x38, "1" )                 // 0x38 energy, small damage
-//  PORT_DIPSETTING(    0x28, "1" )                 // 0x38 energy, big damage
-//  PORT_DIPSETTING(    0x20, "1" )                 // 0x38 energy, biggest damage
-	PORT_DIPSETTING(    0x10, "1" )					// 0x20 energy, smallest damage
-	PORT_DIPSETTING(    0x18, "2" )					// 0x20 energy, small damage
-	PORT_DIPSETTING(    0x08, "3" )					// 0x20 energy, big damage
-	PORT_DIPSETTING(    0x00, "4" )					// 0x20 energy, biggest damage
+/*
+ * PORT_DIPSETTING(    0x30, "1" )                 // 0x38 energy, smallest damage
+ * PORT_DIPSETTING(    0x38, "1" )                 // 0x38 energy, small damage
+ * PORT_DIPSETTING(    0x28, "1" )                 // 0x38 energy, big damage
+ * PORT_DIPSETTING(    0x20, "1" )                 // 0x38 energy, biggest damage
+ */
+	PORT_DIPSETTING(    0x10, "1" )					/* 0x20 energy, smallest damage */
+	PORT_DIPSETTING(    0x18, "2" )					/* 0x20 energy, small damage */
+	PORT_DIPSETTING(    0x08, "3" )					/* 0x20 energy, big damage */
+	PORT_DIPSETTING(    0x00, "4" )					/* 0x20 energy, biggest damage */
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -1682,11 +1686,13 @@ INPUT_PORTS_START( mtwins )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
 
-/* I guess that bit 7 of DSWB was used for debug purpose :
-     - code at 0x001094 : move players during "attract mode"
-     - code at 0x019b62 ('msword' and 'mswordr1'), 0x019bde ('mswordu') or 0x019c26 ('mswordj') : unknown effect
-     - code at 0x01c322 ('msword' and 'mswordr1'), 0x01c39e ('mswordu') or 0x01c3e0 ('mswordj') : unknown effect
-   These features are not available because of the 'bra' instruction after the test of bit 7. */
+/*
+ * I guess that bit 7 of DSWB was used for debug purpose :
+ *   - code at 0x001094 : move players during "attract mode"
+ *   - code at 0x019b62 ('msword' and 'mswordr1'), 0x019bde ('mswordu') or 0x019c26 ('mswordj') : unknown effect
+ *   - code at 0x01c322 ('msword' and 'mswordr1'), 0x01c39e ('mswordu') or 0x01c3e0 ('mswordj') : unknown effect
+ * These features are not available because of the 'bra' instruction after the test of bit 7.
+ */
 INPUT_PORTS_START( msword )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )
@@ -1708,24 +1714,24 @@ INPUT_PORTS_START( msword )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
 	PORT_START_TAG("DSWB")
-	PORT_DIPNAME( 0x07, 0x04, "Player's vitality consumption" )		// "Level 1"
-	PORT_DIPSETTING(    0x07, "1 (Easiest)" )				// "Easy 3"     (-1 every 28 frames)
-	PORT_DIPSETTING(    0x06, "2" )						// "Easy 2"     (-1 every 24 frames)
-	PORT_DIPSETTING(    0x05, "3" )						// "Easy 1"     (-1 every 20 frames)
-	PORT_DIPSETTING(    0x04, "4 (Normal)" )				// DEF_STR( Normal )        (-1 every 18 frames)
-	PORT_DIPSETTING(    0x03, "5" )						// "Difficult 1"    (-1 every 16 frames)
-	PORT_DIPSETTING(    0x02, "6" )						// "Difficult 2"    (-1 every 14 frames)
-	PORT_DIPSETTING(    0x01, "7" )						// "Difficult 3"    (-1 every 12 frames)
-	PORT_DIPSETTING(    0x00, "8 (Hardest)" )				// "Difficult 4"    (-1 every 8 frames)
-	PORT_DIPNAME( 0x38, 0x38, "Enemy's vitality and attacking power" )	// "Level 2"
-	PORT_DIPSETTING(    0x20, "1 (Easiest)" )				// "Easy 3"
-	PORT_DIPSETTING(    0x28, "2" )						// "Easy 2"
-	PORT_DIPSETTING(    0x30, "3" )						// "Easy 1"
-	PORT_DIPSETTING(    0x38, "4 (Normal)" )				// DEF_STR( Normal )
-	PORT_DIPSETTING(    0x18, "5" )						// "Difficult 1"
-	PORT_DIPSETTING(    0x10, "6" )						// "Difficult 2"
-	PORT_DIPSETTING(    0x08, "7" )						// "Difficult 3"
-	PORT_DIPSETTING(    0x00, "8 (Hardest)" )				// "Difficult 4"
+	PORT_DIPNAME( 0x07, 0x04, "Player's vitality consumption" )		/* "Level 1" */
+	PORT_DIPSETTING(    0x07, "1 (Easiest)" )				/* "Easy 3"     (-1 every 28 frames) */
+	PORT_DIPSETTING(    0x06, "2" )						/* "Easy 2"     (-1 every 24 frames) */
+	PORT_DIPSETTING(    0x05, "3" )						/* "Easy 1"     (-1 every 20 frames) */
+	PORT_DIPSETTING(    0x04, "4 (Normal)" )				/* DEF_STR( Normal )        (-1 every 18 frames) */
+	PORT_DIPSETTING(    0x03, "5" )						/* "Difficult 1"    (-1 every 16 frames) */
+	PORT_DIPSETTING(    0x02, "6" )						/* "Difficult 2"    (-1 every 14 frames) */
+	PORT_DIPSETTING(    0x01, "7" )						/* "Difficult 3"    (-1 every 12 frames) */
+	PORT_DIPSETTING(    0x00, "8 (Hardest)" )				/* "Difficult 4"    (-1 every 8 frames) */
+	PORT_DIPNAME( 0x38, 0x38, "Enemy's vitality and attacking power" )	/* "Level 2" */
+	PORT_DIPSETTING(    0x20, "1 (Easiest)" )				/* "Easy 3" */
+	PORT_DIPSETTING(    0x28, "2" )						/* "Easy 2" */
+	PORT_DIPSETTING(    0x30, "3" )						/* "Easy 1" */
+	PORT_DIPSETTING(    0x38, "4 (Normal)" )				/* DEF_STR( Normal ) */
+	PORT_DIPSETTING(    0x18, "5" )						/* "Difficult 1" */
+	PORT_DIPSETTING(    0x10, "6" )						/* "Difficult 2" */
+	PORT_DIPSETTING(    0x08, "7" )						/* "Difficult 3" */
+	PORT_DIPSETTING(    0x00, "8 (Hardest)" )				/* "Difficult 4" */
 	PORT_DIPNAME( 0x40, 0x00, "Stage Select" )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -1735,10 +1741,10 @@ INPUT_PORTS_START( msword )
 
 	PORT_START_TAG("DSWC")
 	PORT_DIPNAME( 0x03, 0x03, "Vitality Packs" )
-	PORT_DIPSETTING(    0x00, "1" )						// 0x0320
-	PORT_DIPSETTING(    0x03, "2" )						// 0x0640
-	PORT_DIPSETTING(    0x02, "3 (2 when continue)" )			// 0x0960 (0x0640 when continue)
-	PORT_DIPSETTING(    0x01, "4 (3 when continue)" )			// 0x0c80 (0x0960 when continue)
+	PORT_DIPSETTING(    0x00, "1" )						/* 0x0320 */
+	PORT_DIPSETTING(    0x03, "2" )						/* 0x0640 */
+	PORT_DIPSETTING(    0x02, "3 (2 when continue)" )			/* 0x0960 (0x0640 when continue) */
+	PORT_DIPSETTING(    0x01, "4 (3 when continue)" )			/* 0x0c80 (0x0960 when continue) */
 	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Free_Play ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -1893,7 +1899,7 @@ INPUT_PORTS_START( nemo )
 	PORT_DIPNAME( 0x18, 0x18, "Life Bar" )
 	PORT_DIPSETTING(    0x00, "Minimun" )
 	PORT_DIPSETTING(    0x18, DEF_STR( Medium ) )
-//  PORT_DIPSETTING(    0x10, DEF_STR( Medium ) )
+/* PORT_DIPSETTING(    0x10, DEF_STR( Medium ) ) */
 	PORT_DIPSETTING(    0x08, "Maximum" )
 	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
@@ -1928,7 +1934,7 @@ INPUT_PORTS_START( nemo )
 	PORT_DIPSETTING(    0x00, DEF_STR( Yes ) )
 	PORT_DIPNAME( 0x80, 0x80, "Game Mode")
 	PORT_DIPSETTING(    0x80, "Game" )
-	PORT_DIPSETTING(    0x00, DEF_STR( Test ) )					// To enable the "debug" features
+	PORT_DIPSETTING(    0x00, DEF_STR( Test ) )					/* To enable the "debug" features */
 
 	PORT_START_TAG("IN1")
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
@@ -2079,7 +2085,7 @@ INPUT_PORTS_START( sf2j )
 	CPS1_DIFFICULTY_1
 	PORT_DIPNAME( 0x08, 0x00, "2 Players Game" )
 	PORT_DIPSETTING(    0x08, "1 Credit/No Continue" )
-	PORT_DIPSETTING(    0x00, "2 Credits/Winner Continue" ) //Winner stays, loser pays, in other words.
+	PORT_DIPSETTING(    0x00, "2 Credits/Winner Continue" ) /* Winner stays, loser pays, in other words. */
 	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -2335,8 +2341,10 @@ INPUT_PORTS_START( kod )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_START3 )
 INPUT_PORTS_END
 
-/* Needs further checking
-   Same as kod but different "Bonus_life" values */
+/*
+ * Needs further checking
+ * Same as kod but different "Bonus_life" values
+ */
 INPUT_PORTS_START( kodj )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )
@@ -2487,7 +2495,7 @@ INPUT_PORTS_START( captcomm )
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0xc0, 0xc0, "Play Mode" )
-	PORT_DIPSETTING(    0x40, "1 Players" ) // Actual setting is 4 players
+	PORT_DIPSETTING(    0x40, "1 Players" ) /* Actual setting is 4 players */
 	PORT_DIPSETTING(    0xc0, "2 Players" )
 	PORT_DIPSETTING(    0x80, "3 Players" )
 	PORT_DIPSETTING(    0x00, "4 Players" )
@@ -3175,14 +3183,16 @@ INPUT_PORTS_START( qad )
 
 	PORT_START_TAG("DSWB")
 	PORT_DIPNAME( 0x07, 0x04, DEF_STR( Difficulty ) )
-//  PORT_DIPSETTING(    0x07, DEF_STR( Easiest ) )
+/* PORT_DIPSETTING(    0x07, DEF_STR( Easiest ) ) */
 	PORT_DIPSETTING(    0x06, DEF_STR( Easiest ) )
 	PORT_DIPSETTING(    0x05, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( Normal ) )
 	PORT_DIPSETTING(    0x03, DEF_STR( Hard ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( Hardest ) )
-//  PORT_DIPSETTING(    0x01, DEF_STR( Hardest ) )
-//  PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )
+/*
+ * PORT_DIPSETTING(    0x01, DEF_STR( Hardest ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )
+ */
 	PORT_DIPNAME( 0x18, 0x10, "Wisdom" )
 	PORT_DIPSETTING(    0x18, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( Normal ) )
@@ -3194,9 +3204,11 @@ INPUT_PORTS_START( qad )
 	PORT_DIPSETTING(    0xa0, "3" )
 	PORT_DIPSETTING(    0xc0, "4" )
 	PORT_DIPSETTING(    0xe0, "5" )
-//  PORT_DIPSETTING(    0x40, "1" )
-//  PORT_DIPSETTING(    0x20, "1" )
-//  PORT_DIPSETTING(    0x00, "1" )
+/*
+ * PORT_DIPSETTING(    0x40, "1" )
+ * PORT_DIPSETTING(    0x20, "1" )
+ * PORT_DIPSETTING(    0x00, "1" )
+ */
 
 	PORT_START_TAG("DSWC")
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )
@@ -3280,9 +3292,11 @@ INPUT_PORTS_START( qadj )
 	PORT_DIPSETTING(    0x05, "2" )
 	PORT_DIPSETTING(    0x04, "3" )
 	PORT_DIPSETTING(    0x03, "4" )
-//  PORT_DIPSETTING(    0x02, "4" )
-//  PORT_DIPSETTING(    0x01, "4" )
-//  PORT_DIPSETTING(    0x00, "4" )
+/*
+ * PORT_DIPSETTING(    0x02, "4" )
+ * PORT_DIPSETTING(    0x01, "4" )
+ * PORT_DIPSETTING(    0x00, "4" )
+ */
 	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -3293,11 +3307,13 @@ INPUT_PORTS_START( qadj )
 	PORT_DIPSETTING(    0xa0, "1" )
 	PORT_DIPSETTING(    0xc0, "2" )
 	PORT_DIPSETTING(    0xe0, "3" )
-//  PORT_DIPSETTING(    0x00, "1" )
-//  PORT_DIPSETTING(    0x20, "1" )
-//  PORT_DIPSETTING(    0x80, "1" )
-//  PORT_DIPSETTING(    0x40, "2" )
-//  PORT_DIPSETTING(    0x60, "3" )
+/*
+ * PORT_DIPSETTING(    0x00, "1" )
+ * PORT_DIPSETTING(    0x20, "1" )
+ * PORT_DIPSETTING(    0x80, "1" )
+ * PORT_DIPSETTING(    0x40, "2" )
+ * PORT_DIPSETTING(    0x60, "3" )
+ */
 
 	PORT_START_TAG("DSWC")
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unknown ) )
@@ -3388,9 +3404,11 @@ INPUT_PORTS_START( qtono2j )
 	PORT_DIPSETTING(    0xe0, "3" )
 	PORT_DIPSETTING(    0xa0, "4" )
 	PORT_DIPSETTING(    0xc0, "5" )
-//  PORT_DIPSETTING(    0x40, "?" )
-//  PORT_DIPSETTING(    0x20, "?" )
-//  PORT_DIPSETTING(    0x00, "?" )
+/*
+ * PORT_DIPSETTING(    0x40, "?" )
+ * PORT_DIPSETTING(    0x20, "?" )
+ * PORT_DIPSETTING(    0x00, "?" )
+ */
 
 	PORT_START_TAG("DSWC")
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unknown ) )
@@ -3514,7 +3532,7 @@ INPUT_PORTS_START( megaman )
 	PORT_DIPSETTING(    0x0d, DEF_STR( Free_Play ) )
 	/* 0x00 to 0x0c 1 Coin/1 Credit */
 	PORT_DIPNAME( 0x60, 0x60, "Coin slots" )
-//  PORT_DIPSETTING(    0x00, "Invalid" )
+/* PORT_DIPSETTING(    0x00, "Invalid" ) */
 	PORT_DIPSETTING(    0x40, "1, Individual" )
 	PORT_DIPSETTING(    0x20, "1, Common" )
 	PORT_DIPSETTING(    0x60, "2, Common" )
@@ -3627,7 +3645,7 @@ INPUT_PORTS_START( rockmanj )
 	PORT_DIPSETTING(    0x0d, DEF_STR( Free_Play ) )
 	/* 0x00 to 0x0c 1 Coin/1 Credit */
 	PORT_DIPNAME( 0x60, 0x60, "Coin slots" )
-//  PORT_DIPSETTING(    0x00, "Invalid" )
+/* PORT_DIPSETTING(    0x00, "Invalid" ) */
 	PORT_DIPSETTING(    0x40, "1, Individual" )
 	PORT_DIPSETTING(    0x20, "1, Common" )
 	PORT_DIPSETTING(    0x60, "2, Common" )
@@ -3756,7 +3774,7 @@ INPUT_PORTS_START( gulunpa )
 	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	// flipping this on any screen causes scroll1 layer left edge to be filled with tile 0x0014
+	/* flipping this on any screen causes scroll1 layer left edge to be filled with tile 0x0014 */
 	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -3813,15 +3831,15 @@ INPUT_PORTS_START( gulunpa )
 INPUT_PORTS_END
 
 /*
-Previously only the Right Hand Side of each 16x16 tile was used to make the 8x8 tiles
-with the following comment
-
-"fixes cawing which uses character 0x0002 as space, typo instead of 0x20?"
-
-A Final Fight board with mismatched USA and Japan GFX appears to prove this statement
-wrong as the columns of the tilemap alternate between sides of the 16x16 tile resulting
-in a corrupt WDUD screen (see ffightua)
-*/
+ * Previously only the Right Hand Side of each 16x16 tile was used to make the 8x8 tiles
+ * with the following comment
+ *
+ * "fixes cawing which uses character 0x0002 as space, typo instead of 0x20?"
+ *
+ * A Final Fight board with mismatched USA and Japan GFX appears to prove this statement
+ * wrong as the columns of the tilemap alternate between sides of the 16x16 tile resulting
+ * in a corrupt WDUD screen (see ffightua)
+ */
 
 INPUT_PORTS_START( ganbare )
 	PORT_START_TAG("IN0")
@@ -4089,14 +4107,11 @@ static struct YM2151interface ym2151_interface =
 
 
 
-/********************************************************************
-*
-*  Machine Driver macro
-*  ====================
-*
-*  Abusing the pre-processor.
-*
-********************************************************************/
+/*
+ * Machine Driver macro
+ *
+ * Abusing the pre-processor.
+ */
 
 static MACHINE_DRIVER_START( cps1 )
 
@@ -4209,12 +4224,6 @@ static MACHINE_DRIVER_START( qsound )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 #define CODE_SIZE 0x200000
 
@@ -4539,8 +4548,10 @@ ROM_START( dynwar )
 	ROM_LOAD( "tke18.11c",  0x00000, 0x20000, CRC(ac6e307d) SHA1(b490ce625bb7ce0904b0fd121fbfbd5252790f7a) )
 ROM_END
 
-/* the content of the smaller roms in this set is 99% identical, just japanese program roms
-   and an alt board layout to the parent dynwar set */
+/*
+ * the content of the smaller roms in this set is 99% identical, just japanese program roms
+ * and an alt board layout to the parent dynwar set
+ */
 ROM_START( dynwarj )
 	ROM_REGION( CODE_SIZE, REGION_CPU1, 0 )      /* 68000 code */
 	ROM_LOAD16_BYTE( "36.bin",       0x00000, 0x20000, CRC(1a516657) SHA1(f5c7c3bfd482eb59221cfd3eec4d47e717b04efa) )
@@ -4819,29 +4830,31 @@ ROM_START( ffightua )
 	ROMX_LOAD( "ff01-01m.bin", 0x000004, 0x80000, CRC(0b605e44) SHA1(5ce16af72858a57aefbf6efed820c2c51935882a) , ROM_GROUPWORD | ROM_SKIP(6) )
 	ROMX_LOAD( "ff03-03m.bin", 0x000006, 0x80000, CRC(52291cd2) SHA1(df5f3d3aa96a7a33ff22f2a31382942c4c4f1111) , ROM_GROUPWORD | ROM_SKIP(6) )
 
-	/* these roms (from the Japanese version) were on this PCB, but they don't belong here, they cause a corrupt
-       Winners Don't use Drugs logo, so I'm using the proper USA roms instead */
 	/*
-    ROMX_LOAD( "20_44ee.010",     0x000004, 0x20000, CRC(a1ab607a) SHA1(56784c028b82d9e2affd9610f56fde57063e4c28) , ROM_SKIP(7) ) // == ff24.bin
-    ROMX_LOAD( "10_f4d8.010",     0x000005, 0x20000, CRC(2dc18cf4) SHA1(5e3bd895600cd30d561a75a2fcb6cc8bc84f4bd1) , ROM_SKIP(7) ) // == ff17.bin
-    ROMX_LOAD( "22_91be.010",     0x000006, 0x20000, CRC(6535a57f) SHA1(f4da9ec13cad7e3287e34dcceb0eb2d20107bad6) , ROM_SKIP(7) ) // == ff38.bin
-    ROMX_LOAD( "12_b59f.010",     0x000007, 0x20000, CRC(c8bc4a57) SHA1(3eaf2b4e910fe1f79154020122d786d23a2e594a) , ROM_SKIP(7) ) // == ff32.bin
-    ROMX_LOAD( "21_cc37.010",     0x100004, 0x20000, CRC(6e8181ea) SHA1(2c32bc0364650ee6ca0d24754a7a3401295ffcd5) , ROM_SKIP(7) ) // == ff25.bin
-    ROMX_LOAD( "11_2268.010",     0x100005, 0x20000, CRC(b19ede59) SHA1(7e79ad9f17b36e042d774bef3bbb44018332ca01) , ROM_SKIP(7) ) // == ff18.bin
-    ROMX_LOAD( "23_0b85.010",     0x100006, 0x20000, CRC(9416b477) SHA1(f2310dfcfe960e8b822c07849b594d54dfc2b2ca) , ROM_SKIP(7) ) // == ff39.bin
-    ROMX_LOAD( "13_3346.010",     0x100007, 0x20000, CRC(7369fa07) SHA1(3b2750fe33729395217c96909b4b6c5f3d6e9943) , ROM_SKIP(7) ) // == ff33.bin
-    */
+	 * these roms (from the Japanese version) were on this PCB, but they don't belong here, they cause a corrupt
+	 * Winners Don't use Drugs logo, so I'm using the proper USA roms instead
+	 */
+	/*
+	 * ROMX_LOAD( "20_44ee.010",     0x000004, 0x20000, CRC(a1ab607a) SHA1(56784c028b82d9e2affd9610f56fde57063e4c28) , ROM_SKIP(7) ) // == ff24.bin
+	 * ROMX_LOAD( "10_f4d8.010",     0x000005, 0x20000, CRC(2dc18cf4) SHA1(5e3bd895600cd30d561a75a2fcb6cc8bc84f4bd1) , ROM_SKIP(7) ) // == ff17.bin
+	 * ROMX_LOAD( "22_91be.010",     0x000006, 0x20000, CRC(6535a57f) SHA1(f4da9ec13cad7e3287e34dcceb0eb2d20107bad6) , ROM_SKIP(7) ) // == ff38.bin
+	 * ROMX_LOAD( "12_b59f.010",     0x000007, 0x20000, CRC(c8bc4a57) SHA1(3eaf2b4e910fe1f79154020122d786d23a2e594a) , ROM_SKIP(7) ) // == ff32.bin
+	 * ROMX_LOAD( "21_cc37.010",     0x100004, 0x20000, CRC(6e8181ea) SHA1(2c32bc0364650ee6ca0d24754a7a3401295ffcd5) , ROM_SKIP(7) ) // == ff25.bin
+	 * ROMX_LOAD( "11_2268.010",     0x100005, 0x20000, CRC(b19ede59) SHA1(7e79ad9f17b36e042d774bef3bbb44018332ca01) , ROM_SKIP(7) ) // == ff18.bin
+	 * ROMX_LOAD( "23_0b85.010",     0x100006, 0x20000, CRC(9416b477) SHA1(f2310dfcfe960e8b822c07849b594d54dfc2b2ca) , ROM_SKIP(7) ) // == ff39.bin
+	 * ROMX_LOAD( "13_3346.010",     0x100007, 0x20000, CRC(7369fa07) SHA1(3b2750fe33729395217c96909b4b6c5f3d6e9943) , ROM_SKIP(7) ) // == ff33.bin
+	 */
 
 	ROM_REGION( 0x8000, REGION_GFX2, 0 )
 	ROM_COPY( REGION_GFX1, 0x000000, 0x000000, 0x8000 )	/* stars */
 
 	ROM_REGION( 0x18000, REGION_CPU2, 0 ) /* 64k for the audio CPU (+banks) */
-	ROM_LOAD( "23_ceb1.512",   0x00000, 0x08000, CRC(b8367eb5) SHA1(ec3db29fdd6200e9a8f4f8073a7e34aef731354f) ) // == ff09-09.bin
+	ROM_LOAD( "23_ceb1.512",   0x00000, 0x08000, CRC(b8367eb5) SHA1(ec3db29fdd6200e9a8f4f8073a7e34aef731354f) ) /* == ff09-09.bin */
 	ROM_CONTINUE(              0x10000, 0x08000 )
 
 	ROM_REGION( 0x40000, REGION_SOUND1, 0 )	/* Samples */
-	ROM_LOAD( "18_ccb5.010",  0x00000, 0x20000, CRC(375c66e7) SHA1(36189e23209ce4ae5d9cbabd1574540d0591e7b3) ) // == ff18-18.bin
-	ROM_LOAD( "19_476d.010",  0x20000, 0x20000, CRC(1ef137f9) SHA1(974b5e72aa28b87ebfa7438efbdfeda769dedf5e) ) // == ff19-19.bin
+	ROM_LOAD( "18_ccb5.010",  0x00000, 0x20000, CRC(375c66e7) SHA1(36189e23209ce4ae5d9cbabd1574540d0591e7b3) ) /* == ff18-18.bin */
+	ROM_LOAD( "19_476d.010",  0x20000, 0x20000, CRC(1ef137f9) SHA1(974b5e72aa28b87ebfa7438efbdfeda769dedf5e) ) /* == ff19-19.bin */
 ROM_END
 
 
@@ -5461,9 +5474,9 @@ ROM_END
 
 ROM_START( sf2 )
 	ROM_REGION( CODE_SIZE, REGION_CPU1, 0 )      /* 68000 code */
-	ROM_LOAD16_BYTE( "sf2e.30g",      0x00000, 0x20000, CRC(fe39ee33) SHA1(22558eb15e035b09b80935a32b8425d91cd79669) )	// matches sf2u.30i
+	ROM_LOAD16_BYTE( "sf2e.30g",      0x00000, 0x20000, CRC(fe39ee33) SHA1(22558eb15e035b09b80935a32b8425d91cd79669) )	/* matches sf2u.30i */
 	ROM_LOAD16_BYTE( "sf2e.37g",      0x00001, 0x20000, CRC(fb92cd74) SHA1(bf1ccfe7cc1133f0f65556430311108722add1f2) )
-	ROM_LOAD16_BYTE( "sf2e.31g",      0x40000, 0x20000, CRC(69a0a301) SHA1(86a3954335310865b14ce8b4e0e4499feb14fc12) )	// matches sf2u.31i
+	ROM_LOAD16_BYTE( "sf2e.31g",      0x40000, 0x20000, CRC(69a0a301) SHA1(86a3954335310865b14ce8b4e0e4499feb14fc12) )	/* matches sf2u.31i */
 	ROM_LOAD16_BYTE( "sf2e.38g",      0x40001, 0x20000, CRC(5e22db70) SHA1(6565946591a18eaf46f04c1aa449ee0ae9ac2901) )
 	ROM_LOAD16_BYTE( "sf2e.28g",      0x80000, 0x20000, CRC(8bf9f1e5) SHA1(bbcef63f35e5bff3f373968ba1278dd6bd86b593) )
 	ROM_LOAD16_BYTE( "sf2e.35g",      0x80001, 0x20000, CRC(626ef934) SHA1(507bda3e4519de237aca919cf72e543403ec9724) )
@@ -6331,23 +6344,23 @@ ROM_END
 
 ROM_START( sf2mix )
 	ROM_REGION( CODE_SIZE, REGION_CPU1, 0 )      /* 68000 code */
-	ROM_LOAD16_WORD_SWAP( "sf2mix.p1",  0x000000, 0x80000, CRC(41877bf2) SHA1(08c8562a8312ff3bf0b1c8476e093b1fb0269ff5) ) // 8f
-	ROM_LOAD16_WORD_SWAP( "sf2mix.p2",  0x080000, 0x80000, CRC(ecc7e105) SHA1(f6f07d97e14bbc3fc80551c7a5faee4606f99f7b) ) // 7f
-	ROM_LOAD16_WORD_SWAP( "sf2mix.p3",  0x100000, 0x80000, CRC(07fb17ea) SHA1(63bd2f436300ded1395067eb09068b94b2f1a8b3) ) // 6f
+	ROM_LOAD16_WORD_SWAP( "sf2mix.p1",  0x000000, 0x80000, CRC(41877bf2) SHA1(08c8562a8312ff3bf0b1c8476e093b1fb0269ff5) ) /* 8f */
+	ROM_LOAD16_WORD_SWAP( "sf2mix.p2",  0x080000, 0x80000, CRC(ecc7e105) SHA1(f6f07d97e14bbc3fc80551c7a5faee4606f99f7b) ) /* 7f */
+	ROM_LOAD16_WORD_SWAP( "sf2mix.p3",  0x100000, 0x80000, CRC(07fb17ea) SHA1(63bd2f436300ded1395067eb09068b94b2f1a8b3) ) /* 6f */
 
 	ROM_REGION( 0x600000, REGION_GFX1, 0 )
-	ROMX_LOAD( "sf2mix.c01",  0x000000, 0x80000, CRC(a8f70643) SHA1(0d3ab7fe1d0d15397a79c9bd304f22593a9b8d87) , ROM_GROUPWORD | ROM_SKIP(6) ) // 3a
-	ROMX_LOAD( "sf2mix.c02",  0x000002, 0x80000, CRC(f73f1913) SHA1(b36db11822f5601726892726f8505b7e8b676ab6) , ROM_GROUPWORD | ROM_SKIP(6) ) // 5a
-	ROMX_LOAD( "sf2mix.c03",  0x000004, 0x80000, CRC(a80234b4) SHA1(e8c3e8030fa2ce69465d97ccb02de622e9214b01) , ROM_GROUPWORD | ROM_SKIP(6) ) // 4a
-	ROMX_LOAD( "sf2mix.c04",  0x000006, 0x80000, CRC(4d910b53) SHA1(1f28fe150ddf77c91c8ae998ee52e068327335d5) , ROM_GROUPWORD | ROM_SKIP(6) ) // 6a
-	ROMX_LOAD( "sf2mix.c05",  0x200000, 0x80000, CRC(26a56c2c) SHA1(7120ab4e1006729faf90c4aab15f82f789538466) , ROM_GROUPWORD | ROM_SKIP(6) ) // 7a
-	ROMX_LOAD( "sf2mix.c06",  0x200002, 0x80000, CRC(3a2c2e5f) SHA1(98f5c5b30e1bbeb3cdbacf11a1a4d6c0dbfd0263) , ROM_GROUPWORD | ROM_SKIP(6) ) // 9a
-	ROMX_LOAD( "sf2mix.c07",  0x200004, 0x80000, CRC(f71b978c) SHA1(4d462d4a58966b214c60132e8df118844545ea7b) , ROM_GROUPWORD | ROM_SKIP(6) ) // 8a
-	ROMX_LOAD( "sf2mix.c08",  0x200006, 0x80000, CRC(8fe56540) SHA1(36d6fcb184cb694d8ebd6ceb211d7acae37e02c3) , ROM_GROUPWORD | ROM_SKIP(6) ) // 10a
-	ROMX_LOAD( "sf2mix.c09",  0x400000, 0x80000, CRC(f352721f) SHA1(55721a2fc451975fe061b4fa8b9e34e7254bafe1) , ROM_GROUPWORD | ROM_SKIP(6) ) // 3c
-	ROMX_LOAD( "sf2mix.c10",  0x400002, 0x80000, CRC(810c6499) SHA1(1c992f1c70c73bc970d0aa1ce6010887d8b78cfb) , ROM_GROUPWORD | ROM_SKIP(6) ) // 5c
-	ROMX_LOAD( "sf2mix.c11",  0x400004, 0x80000, CRC(75d7c15c) SHA1(53c7969a574f375a6d3df159eb762026d2d0128e) , ROM_GROUPWORD | ROM_SKIP(6) ) // 4c
-	ROMX_LOAD( "sf2mix.c12",  0x400006, 0x80000, CRC(642c40e7) SHA1(4ac94adf896aa57a242de0ad0d7c8fbf0ff8bd2d) , ROM_GROUPWORD | ROM_SKIP(6) ) // 6c
+	ROMX_LOAD( "sf2mix.c01",  0x000000, 0x80000, CRC(a8f70643) SHA1(0d3ab7fe1d0d15397a79c9bd304f22593a9b8d87) , ROM_GROUPWORD | ROM_SKIP(6) ) /* 3a */
+	ROMX_LOAD( "sf2mix.c02",  0x000002, 0x80000, CRC(f73f1913) SHA1(b36db11822f5601726892726f8505b7e8b676ab6) , ROM_GROUPWORD | ROM_SKIP(6) ) /* 5a */
+	ROMX_LOAD( "sf2mix.c03",  0x000004, 0x80000, CRC(a80234b4) SHA1(e8c3e8030fa2ce69465d97ccb02de622e9214b01) , ROM_GROUPWORD | ROM_SKIP(6) ) /* 4a */
+	ROMX_LOAD( "sf2mix.c04",  0x000006, 0x80000, CRC(4d910b53) SHA1(1f28fe150ddf77c91c8ae998ee52e068327335d5) , ROM_GROUPWORD | ROM_SKIP(6) ) /* 6a */
+	ROMX_LOAD( "sf2mix.c05",  0x200000, 0x80000, CRC(26a56c2c) SHA1(7120ab4e1006729faf90c4aab15f82f789538466) , ROM_GROUPWORD | ROM_SKIP(6) ) /* 7a */
+	ROMX_LOAD( "sf2mix.c06",  0x200002, 0x80000, CRC(3a2c2e5f) SHA1(98f5c5b30e1bbeb3cdbacf11a1a4d6c0dbfd0263) , ROM_GROUPWORD | ROM_SKIP(6) ) /* 9a */
+	ROMX_LOAD( "sf2mix.c07",  0x200004, 0x80000, CRC(f71b978c) SHA1(4d462d4a58966b214c60132e8df118844545ea7b) , ROM_GROUPWORD | ROM_SKIP(6) ) /* 8a */
+	ROMX_LOAD( "sf2mix.c08",  0x200006, 0x80000, CRC(8fe56540) SHA1(36d6fcb184cb694d8ebd6ceb211d7acae37e02c3) , ROM_GROUPWORD | ROM_SKIP(6) ) /* 10a */
+	ROMX_LOAD( "sf2mix.c09",  0x400000, 0x80000, CRC(f352721f) SHA1(55721a2fc451975fe061b4fa8b9e34e7254bafe1) , ROM_GROUPWORD | ROM_SKIP(6) ) /* 3c */
+	ROMX_LOAD( "sf2mix.c10",  0x400002, 0x80000, CRC(810c6499) SHA1(1c992f1c70c73bc970d0aa1ce6010887d8b78cfb) , ROM_GROUPWORD | ROM_SKIP(6) ) /* 5c */
+	ROMX_LOAD( "sf2mix.c11",  0x400004, 0x80000, CRC(75d7c15c) SHA1(53c7969a574f375a6d3df159eb762026d2d0128e) , ROM_GROUPWORD | ROM_SKIP(6) ) /* 4c */
+	ROMX_LOAD( "sf2mix.c12",  0x400006, 0x80000, CRC(642c40e7) SHA1(4ac94adf896aa57a242de0ad0d7c8fbf0ff8bd2d) , ROM_GROUPWORD | ROM_SKIP(6) ) /* 6c */
 
 	ROM_REGION( 0x8000, REGION_GFX2, 0 )
 	ROM_COPY( REGION_GFX1, 0x000000, 0x000000, 0x8000 )	/* stars */
@@ -7980,7 +7993,7 @@ ROM_START( gulunpa )
 	ROMX_LOAD( "2",     0x000002, 0x080000, CRC(ad033bce) SHA1(b37b1d341e61502aa4213b049b14974fab8a0445) , ROM_GROUPWORD | ROM_SKIP(6) )
 	ROMX_LOAD( "3",     0x000004, 0x080000, CRC(36c3951a) SHA1(74edaca2c78dd6a304ea702091a9f0b7f6036e41) , ROM_GROUPWORD | ROM_SKIP(6) )
 	ROMX_LOAD( "4",     0x000006, 0x080000, CRC(ff0cb826) SHA1(fec7833652e6789e886a1ec7b4680a608ddbbe20) , ROM_GROUPWORD | ROM_SKIP(6) )
-    ROM_FILL(0x000006, 1, 0xff) // patch first byte of ROM 4 pending redump (corrupt top line of 0 character, 8x8 tile data should match between ROM pairs)
+    ROM_FILL(0x000006, 1, 0xff) /* patch first byte of ROM 4 pending redump (corrupt top line of 0 character, 8x8 tile data should match between ROM pairs) */
 	
 	ROM_REGION( 0x8000, REGION_GFX2, 0 )
 	ROM_COPY( REGION_GFX1, 0x000000, 0x000000, 0x8000 )	/* stars */
@@ -8169,24 +8182,22 @@ static DRIVER_INIT( pang3 )
 
 
 
-/*
-    In MAME 0.287.
-*/
+/* In MAME 0.287. */
 
 GAME( 1988, forgottn, 0,        forgottn, forgottn, cps1,     ROT0,   "Capcom", "Forgotten Worlds (US)", 0 )
 GAME( 1988, lostwrld, forgottn, forgottn, forgottn, cps1,     ROT0,   "Capcom", "Lost Worlds (Japan)", 0 )
-GAME( 1988, ghouls,   0,        cps1,     ghouls,   cps1,     ROT0,   "Capcom", "Ghouls'n Ghosts (World)" , 0)						// Wed.26.10.1988 in the ROMS
-GAME( 1988, ghoulsu,  ghouls,   cps1,     ghoulsu,  cps1,     ROT0,   "Capcom", "Ghouls'n Ghosts (US)" , 0)						// Wed.26.10.1988 in the ROMS
-GAME( 1988, daimakai, ghouls,   cps1,     daimakai, cps1,     ROT0,   "Capcom", "Dai Makai-Mura (Japan)" , 0)						// Wed.26.10.1988 in the ROMS
+GAME( 1988, ghouls,   0,        cps1,     ghouls,   cps1,     ROT0,   "Capcom", "Ghouls'n Ghosts (World)" , 0)						/* Wed.26.10.1988 in the ROMS */
+GAME( 1988, ghoulsu,  ghouls,   cps1,     ghoulsu,  cps1,     ROT0,   "Capcom", "Ghouls'n Ghosts (US)" , 0)						/* Wed.26.10.1988 in the ROMS */
+GAME( 1988, daimakai, ghouls,   cps1,     daimakai, cps1,     ROT0,   "Capcom", "Dai Makai-Mura (Japan)" , 0)						/* Wed.26.10.1988 in the ROMS */
 GAME( 1989, strider,  0,        cps1,     strider,  cps1,     ROT0,   "Capcom", "Strider (US set 1)", 0 )
 GAME( 1989, stridrua, strider,  cps1,     stridrua, cps1,     ROT0,   "Capcom", "Strider (US set 2)", 0 )
 GAME( 1989, striderj, strider,  cps1,     strider,  cps1,     ROT0,   "Capcom", "Strider Hiryu (Japan set 1)", 0 )
 GAME( 1989, stridrja, strider,  cps1,     strider,  cps1,     ROT0,   "Capcom", "Strider Hiryu (Japan set 2)", 0 )
-GAME( 1989, dynwar,   0,        cps1,     dynwar,   cps1,     ROT0,   "Capcom", "Dynasty Wars (World)", 0 )						// (c) Capcom U.S.A.
+GAME( 1989, dynwar,   0,        cps1,     dynwar,   cps1,     ROT0,   "Capcom", "Dynasty Wars (World)", 0 )						/* (c) Capcom U.S.A. */
 GAME( 1989, dynwarj,  dynwar,   cps1,     dynwar,   cps1,     ROT0,   "Capcom", "Tenchi wo Kurau (Japan)", 0 )
 GAME( 1989, willow,   0,        cps1,     willow,   cps1,     ROT0,   "Capcom", "Willow (US)", 0 )
-GAME( 1989, willowj,  willow,   cps1,     willow,   cps1,     ROT0,   "Capcom", "Willow (Japan, Japanese)" , 0)					// Japan "warning"
-GAME( 1989, willowje, willow,   cps1,     willow,   cps1,     ROT0,   "Capcom", "Willow (Japan, English)", 0 )						// (c) Capcom U.S.A. but Japan "warning"
+GAME( 1989, willowj,  willow,   cps1,     willow,   cps1,     ROT0,   "Capcom", "Willow (Japan, Japanese)" , 0)					/* Japan "warning" */
+GAME( 1989, willowje, willow,   cps1,     willow,   cps1,     ROT0,   "Capcom", "Willow (Japan, English)", 0 )						/* (c) Capcom U.S.A. but Japan "warning" */
 GAME( 1989, unsquad,  0,        cps1,     unsquad,  cps1,     ROT0,   "Capcom", "U.N. Squadron (US)", 0 )
 GAME( 1989, area88,   unsquad,  cps1,     unsquad,  cps1,     ROT0,   "Capcom", "Area 88 (Japan)", 0 )
 GAME( 1989, ffight,   0,        cps1,     ffight,   cps1,     ROT0,   "Capcom", "Final Fight (World)", 0 )
@@ -8197,24 +8208,24 @@ GAME( 1989, ffightj1, ffight,   cps1,     ffight,   cps1,     ROT0,   "Capcom", 
 GAME( 1989, ffightae, ffight,   cps1,     ffightae, cps1,     ROT0,   "bootleg","Final Fight 30th Anniversary Edition", 0 )
 GAME( 1990, 1941,     0,        cps1,     1941,     cps1,     ROT270, "Capcom", "1941 - Counter Attack (World)", 0 )
 GAME( 1990, 1941j,    1941,     cps1,     1941,     cps1,     ROT270, "Capcom", "1941 - Counter Attack (Japan)", 0 )
-GAME( 1990, mercs,    0,        cps1,     mercs,    cps1,     ROT270, "Capcom", "Mercs (World 900302)" , 0)						// "ETC"
+GAME( 1990, mercs,    0,        cps1,     mercs,    cps1,     ROT270, "Capcom", "Mercs (World 900302)" , 0)						/* "ETC" */
 GAME( 1990, mercsu,   mercs,    cps1,     mercs,    cps1,     ROT270, "Capcom", "Mercs (US 900302)", 0 )
 GAME( 1990, mercsua,  mercs,    cps1,     mercs,    cps1,     ROT270, "Capcom", "Mercs (US 900608)", 0 )
 GAME( 1990, mercsj,   mercs,    cps1,     mercs,    cps1,     ROT270, "Capcom", "Senjou no Ookami II (Japan 900302)", 0 )
-GAME( 1990, mtwins,   0,        cps1,     mtwins,   cps1,     ROT0,   "Capcom", "Mega Twins (World 900619)", 0 )					// "ETC" - (c) Capcom U.S.A. with World "warning"
+GAME( 1990, mtwins,   0,        cps1,     mtwins,   cps1,     ROT0,   "Capcom", "Mega Twins (World 900619)", 0 )					/* "ETC" - (c) Capcom U.S.A. with World "warning" */
 GAME( 1990, chikij,   mtwins,   cps1,     mtwins,   cps1,     ROT0,   "Capcom", "Chiki Chiki Boys (Japan 900619)", 0 )
-GAME( 1990, msword,   0,        cps1,     msword,   cps1,     ROT0,   "Capcom", "Magic Sword - Heroic Fantasy (World 900725)" , 0)		// 25.07.1990  "Other Country"
-GAME( 1990, mswordr1, msword,   cps1,     msword,   cps1,     ROT0,   "Capcom", "Magic Sword - Heroic Fantasy (World 900623)" , 0)		// 23.06.1990  "Other Country"
-GAME( 1990, mswordu,  msword,   cps1,     msword,   cps1,     ROT0,   "Capcom", "Magic Sword - Heroic Fantasy (US 900725)" , 0)			// 25.07.1990  "U.S.A."
-GAME( 1990, mswordj,  msword,   cps1,     msword,   cps1,     ROT0,   "Capcom", "Magic Sword (Japan 900623)" , 0)					// 23.06.1990  "Japan"
-GAME( 1990, cawing,   0,        cps1,     cawing,   cps1,     ROT0,   "Capcom", "Carrier Air Wing (World 901012)" , 0)				// "ETC"
-GAME( 1990, cawingr1, cawing,   cps1,     cawing,   cps1,     ROT0,   "Capcom", "Carrier Air Wing (World 901009)" , 0)				// "ETC"
+GAME( 1990, msword,   0,        cps1,     msword,   cps1,     ROT0,   "Capcom", "Magic Sword - Heroic Fantasy (World 900725)" , 0)		/* 25.07.1990  "Other Country" */
+GAME( 1990, mswordr1, msword,   cps1,     msword,   cps1,     ROT0,   "Capcom", "Magic Sword - Heroic Fantasy (World 900623)" , 0)		/* 23.06.1990  "Other Country" */
+GAME( 1990, mswordu,  msword,   cps1,     msword,   cps1,     ROT0,   "Capcom", "Magic Sword - Heroic Fantasy (US 900725)" , 0)			/* 25.07.1990  "U.S.A." */
+GAME( 1990, mswordj,  msword,   cps1,     msword,   cps1,     ROT0,   "Capcom", "Magic Sword (Japan 900623)" , 0)					/* 23.06.1990  "Japan" */
+GAME( 1990, cawing,   0,        cps1,     cawing,   cps1,     ROT0,   "Capcom", "Carrier Air Wing (World 901012)" , 0)				/* "ETC" */
+GAME( 1990, cawingr1, cawing,   cps1,     cawing,   cps1,     ROT0,   "Capcom", "Carrier Air Wing (World 901009)" , 0)				/* "ETC" */
 GAME( 1990, cawingu,  cawing,   cps1,     cawing,   cps1,     ROT0,   "Capcom", "Carrier Air Wing (US 901012)", 0 )
 GAME( 1990, cawingj,  cawing,   cps1,     cawing,   cps1,     ROT0,   "Capcom", "U.S. Navy (Japan 901012)", 0 )
-GAME( 1990, nemo,     0,        cps1,     nemo,     cps1,     ROT0,   "Capcom", "Nemo (World 901130)" , 0)						// "ETC"
+GAME( 1990, nemo,     0,        cps1,     nemo,     cps1,     ROT0,   "Capcom", "Nemo (World 901130)" , 0)						/* "ETC" */
 GAME( 1990, nemoj,    nemo,     cps1,     nemo,     cps1,     ROT0,   "Capcom", "Nemo (Japan 901120)", 0 )
-GAME( 1991, sf2,      0,        sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II - The World Warrior (World 910522)" , 0)	// "ETC"
-GAME( 1991, sf2eb,    sf2,      sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II - The World Warrior (World 910214)" , 0)	// "ETC"
+GAME( 1991, sf2,      0,        sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II - The World Warrior (World 910522)" , 0)	/* "ETC" */
+GAME( 1991, sf2eb,    sf2,      sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II - The World Warrior (World 910214)" , 0)	/* "ETC" */
 GAME( 1991, sf2ua,    sf2,      sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II - The World Warrior (US 910206)", 0 )
 GAME( 1991, sf2ub,    sf2,      sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II - The World Warrior (US 910214)", 0 )
 GAME( 1991, sf2ud,    sf2,      sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II - The World Warrior (US 910318)", 0 )
@@ -8225,29 +8236,29 @@ GAME( 1991, sf2uk,    sf2,      sf2,      sf2,      cps1,     ROT0,   "Capcom", 
 GAME( 1991, sf2j,     sf2,      sf2,      sf2j,     cps1,     ROT0,   "Capcom", "Street Fighter II - The World Warrior (Japan 911210)", 0 )
 GAME( 1991, sf2ja,    sf2,      sf2,      sf2j,     cps1,     ROT0,   "Capcom", "Street Fighter II - The World Warrior (Japan 910214)", 0 )
 GAME( 1991, sf2jc,    sf2,      sf2,      sf2j,     cps1,     ROT0,   "Capcom", "Street Fighter II - The World Warrior (Japan 910306)", 0 )
-GAME( 1991, 3wonders, 0,        cps1,     3wonders, cps1,     ROT0,   "Capcom", "Three Wonders (World 910520)" , 0)					// "ETC"
+GAME( 1991, 3wonders, 0,        cps1,     3wonders, cps1,     ROT0,   "Capcom", "Three Wonders (World 910520)" , 0)					/* "ETC" */
 GAME( 1991, 3wonderu, 3wonders, cps1,     3wonders, cps1,     ROT0,   "Capcom", "Three Wonders (US 910520)", 0 )
 GAME( 1991, wonder3,  3wonders, cps1,     3wonders, cps1,     ROT0,   "Capcom", "Wonder 3 (Japan 910520)", 0 )
-GAME( 1991, kod,      0,        cps1,     kod,      cps1,     ROT0,   "Capcom", "The King of Dragons (World 910711)" , 0)				// "ETC"
+GAME( 1991, kod,      0,        cps1,     kod,      cps1,     ROT0,   "Capcom", "The King of Dragons (World 910711)" , 0)				/* "ETC" */
 GAME( 1991, kodu,     kod,      cps1,     kodj,     cps1,     ROT0,   "Capcom", "The King of Dragons (US 910910)", 0 )
 GAME( 1991, kodj,     kod,      cps1,     kodj,     cps1,     ROT0,   "Capcom", "The King of Dragons (Japan 910805)", 0 )
-GAME( 1991, kodb,     kod,      cps1,     kod,      cps1,     ROT0,   "Capcom", "The King of Dragons (bootleg)", GAME_NOT_WORKING )		// 910731  "ETC"
-GAME( 1991, captcomm, 0,        cps1,     captcomm, cps1,     ROT0,   "Capcom", "Captain Commando (World 911014)" , 0)				// "OTHER COUNTRY"
+GAME( 1991, kodb,     kod,      cps1,     kod,      cps1,     ROT0,   "Capcom", "The King of Dragons (bootleg)", GAME_NOT_WORKING )		/* 910731  "ETC" */
+GAME( 1991, captcomm, 0,        cps1,     captcomm, cps1,     ROT0,   "Capcom", "Captain Commando (World 911014)" , 0)				/* "OTHER COUNTRY" */
 GAME( 1991, captcomu, captcomm, cps1,     captcomm, cps1,     ROT0,   "Capcom", "Captain Commando (US 910928)", 0 )
 GAME( 1991, captcomj, captcomm, cps1,     captcomm, cps1,     ROT0,   "Capcom", "Captain Commando (Japan 911202)", 0 )
-GAME( 1991, knights,  0,        cps1,     knights,  cps1,     ROT0,   "Capcom", "Knights of the Round (World 911127)" , 0)				// "ETC"
+GAME( 1991, knights,  0,        cps1,     knights,  cps1,     ROT0,   "Capcom", "Knights of the Round (World 911127)" , 0)				/* "ETC" */
 GAME( 1991, knightsu, knights,  cps1,     knights,  cps1,     ROT0,   "Capcom", "Knights of the Round (US 911127)", 0 )
 GAME( 1991, knightsj, knights,  cps1,     knights,  cps1,     ROT0,   "Capcom", "Knights of the Round (Japan 911127)", 0 )
-GAME( 1992, sf2ce,    0,        sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II' - Champion Edition (World 920313)" , 0)	// "ETC"
+GAME( 1992, sf2ce,    0,        sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II' - Champion Edition (World 920313)" , 0)	/* "ETC" */
 GAME( 1992, sf2ceua,  sf2ce,    sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II' - Champion Edition (US 920313)", 0 )
 GAME( 1992, sf2ceub,  sf2ce,    sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II' - Champion Edition (US 920513)", 0 )
 GAME( 1992, sf2ceuc,  sf2ce,    sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II' - Champion Edition (US 920803)", 0 )
 GAME( 1992, sf2cej,   sf2ce,    sf2,      sf2j,     cps1,     ROT0,   "Capcom", "Street Fighter II' - Champion Edition (Japan 920513)", 0 )
-GAME( 1992, sf2rb,    sf2ce,    sf2,      sf2,      cps1,     ROT0,   "bootleg","Street Fighter II' - Champion Edition (Rainbow set 1)" , 0)	// 920322 - based on World version
-GAME( 1992, sf2rb2,   sf2ce,    sf2,      sf2,      cps1,     ROT0,   "bootleg","Street Fighter II' - Champion Edition (Rainbow set 2)" , 0)	// 920322 - based on World version
-GAME( 1992, sf2red,   sf2ce,    sf2,      sf2,      cps1,     ROT0,   "bootleg","Street Fighter II' - Champion Edition (Red Wave)" , 0)		// 920313 - based on World version
-GAME( 1992, sf2v004,  sf2ce,    sf2,      sf2,      cps1,     ROT0,   "bootleg","Street Fighter II! - Champion Edition (V004)", 0 )		// "102092" !!! - based on (heavily modified) World version
-GAME( 1992, sf2accp2, sf2ce,    sf2,      sf2,      cps1,     ROT0,   "bootleg","Street Fighter II' - Champion Edition (Accelerator Pt.II)" , 0)  // 920313 - based on USA version
+GAME( 1992, sf2rb,    sf2ce,    sf2,      sf2,      cps1,     ROT0,   "bootleg","Street Fighter II' - Champion Edition (Rainbow set 1)" , 0)	/* 920322 - based on World version */
+GAME( 1992, sf2rb2,   sf2ce,    sf2,      sf2,      cps1,     ROT0,   "bootleg","Street Fighter II' - Champion Edition (Rainbow set 2)" , 0)	/* 920322 - based on World version */
+GAME( 1992, sf2red,   sf2ce,    sf2,      sf2,      cps1,     ROT0,   "bootleg","Street Fighter II' - Champion Edition (Red Wave)" , 0)		/* 920313 - based on World version */
+GAME( 1992, sf2v004,  sf2ce,    sf2,      sf2,      cps1,     ROT0,   "bootleg","Street Fighter II! - Champion Edition (V004)", 0 )		/* "102092" !!! - based on (heavily modified) World version */
+GAME( 1992, sf2accp2, sf2ce,    sf2,      sf2,      cps1,     ROT0,   "bootleg","Street Fighter II' - Champion Edition (Accelerator Pt.II)" , 0)  /* 920313 - based on USA version */
 GAME( 1992, sf2m1,    sf2ce,    sf2,      sf2,      cps1,     ROT0,   "bootleg","Street Fighter II' - Champion Edition (M1)", GAME_NOT_WORKING )
 GAME( 1992, sf2m2,    sf2ce,    sf2,      sf2,      cps1,     ROT0,   "bootleg","Street Fighter II' - Champion Edition (M2)", GAME_NOT_WORKING )
 GAME( 1992, sf2m3,    sf2ce,    sf2,      sf2,      cps1,     ROT0,   "bootleg","Street Fighter II' - Champion Edition (M3)", GAME_NOT_WORKING )
@@ -8257,8 +8268,8 @@ GAME( 1992, sf2m6,    sf2ce,    sf2,      sf2,      cps1,     ROT0,   "bootleg",
 GAME( 1992, sf2m7,    sf2ce,    sf2,      sf2,      cps1,     ROT0,   "bootleg","Street Fighter II' - Champion Edition (M7)", 0 )
 GAME( 1992, sf2yyc,   sf2ce,    sf2,      sf2,      cps1,     ROT0,   "bootleg","Street Fighter II' - Champion Edition (YYC)", 0 )
 GAME( 1992, sf2koryu, sf2ce,    sf2,      sf2,      cps1,     ROT0,   "bootleg","Street Fighter II' - Champion Edition (Kouryu)", 0 )
-GAME( 1992, varth,    0,        cps1,     varth,    cps1,     ROT270, "Capcom", "Varth - Operation Thunderstorm (World 920714)" , 0)		// "ETC"
-GAME( 1992, varthr1,  varth,    cps1,     varth,    cps1,     ROT270, "Capcom", "Varth - Operation Thunderstorm (World 920612)" , 0)		// "ETC"
+GAME( 1992, varth,    0,        cps1,     varth,    cps1,     ROT270, "Capcom", "Varth - Operation Thunderstorm (World 920714)" , 0)		/* "ETC" */
+GAME( 1992, varthr1,  varth,    cps1,     varth,    cps1,     ROT270, "Capcom", "Varth - Operation Thunderstorm (World 920612)" , 0)		/* "ETC" */
 GAME( 1992, varthu,   varth,    cps1,     varth,    cps1,     ROT270, "Capcom (Romstar license)", "Varth - Operation Thunderstorm (US 920612)", 0 )
 GAME( 1992, varthj,   varth,    cps1,     varth,    cps1,     ROT270, "Capcom", "Varth - Operation Thunderstorm (Japan 920714)", 0 )
 GAME( 1992, cworld2j, 0,        cps1,     cworld2j, cps1,     ROT0,   "Capcom", "Capcom World 2 (Japan 920611)", 0 )
@@ -8271,20 +8282,20 @@ GAME( 1995, qtono2j,  0,        cps1,     qtono2j,  cps1,     ROT0,   "Capcom", 
 GAME( 1995, megaman,  0,        cps1,     megaman,  cps1,     ROT0,   "Capcom", "Mega Man - The Power Battle (CPS1 Asia 951006)", 0 )
 GAME( 1995, rockmanj, megaman,  cps1,     megaman,  cps1,     ROT0,   "Capcom", "Rockman - The Power Battle (CPS1 Japan 950922)", 0 )
 
-GAME( 1992, wof,      0,        qsound,   wof,      wof,      ROT0,   "Capcom", "Warriors of Fate (World 921002)" , 0)				// "ETC"
-GAME( 1992, wofa,     wof,      qsound,   wof,      wof,      ROT0,   "Capcom", "Sangokushi II (Asia 921005)" , 0)					// World "warning"
-GAME( 1992, wofu,     wof,      qsound,   wof,      wof,      ROT0,   "Capcom", "Warriors of Fate (US 921031)" , 0)					// World "warning"
+GAME( 1992, wof,      0,        qsound,   wof,      wof,      ROT0,   "Capcom", "Warriors of Fate (World 921002)" , 0)				/* "ETC" */
+GAME( 1992, wofa,     wof,      qsound,   wof,      wof,      ROT0,   "Capcom", "Sangokushi II (Asia 921005)" , 0)					/* World "warning" */
+GAME( 1992, wofu,     wof,      qsound,   wof,      wof,      ROT0,   "Capcom", "Warriors of Fate (US 921031)" , 0)					/* World "warning" */
 GAME( 1992, wofj,     wof,      qsound,   wof,      wof,      ROT0,   "Capcom", "Tenchi wo Kurau II - Sekiheki no Tatakai (Japan 921031)", 0 )
-GAME( 1993, dino,     0,        qsound,   dino,     dino,     ROT0,   "Capcom", "Cadillacs and Dinosaurs (World 930201)" , 0)			// "ETC"
+GAME( 1993, dino,     0,        qsound,   dino,     dino,     ROT0,   "Capcom", "Cadillacs and Dinosaurs (World 930201)" , 0)			/* "ETC" */
 GAME( 1993, dinou,    dino,     qsound,   dino,     dino ,    ROT0,   "Capcom", "Cadillacs and Dinosaurs (US 930201)", 0 )
 GAME( 1993, dinoj,    dino,     qsound,   dino,     dino ,    ROT0,   "Capcom", "Cadillacs Kyouryuu-Shinseiki (Japan 930201)", 0 )
-GAME( 1993, punisher, 0,        qsound,   punisher, punisher, ROT0,   "Capcom", "The Punisher (World 930422)" , 0)					// "ETC"
+GAME( 1993, punisher, 0,        qsound,   punisher, punisher, ROT0,   "Capcom", "The Punisher (World 930422)" , 0)					/* "ETC" */
 GAME( 1993, punishru, punisher, qsound,   punisher, punisher, ROT0,   "Capcom", "The Punisher (US 930422)", 0 )
 GAME( 1993, punishrj, punisher, qsound,   punisher, punisher, ROT0,   "Capcom", "The Punisher (Japan 930422)", 0 )
-GAME( 1993, slammast, 0,        qsound,   slammast, slammast, ROT0,   "Capcom", "Saturday Night Slam Masters (World 930713)" , 0)		// "ETC"
+GAME( 1993, slammast, 0,        qsound,   slammast, slammast, ROT0,   "Capcom", "Saturday Night Slam Masters (World 930713)" , 0)		/* "ETC" */
 GAME( 1993, slammasu, slammast, qsound,   slammast, slammast, ROT0,   "Capcom", "Saturday Night Slam Masters (US 930713)", 0 )
 GAME( 1993, mbomberj, slammast, qsound,   slammast, slammast, ROT0,   "Capcom", "Muscle Bomber - The Body Explosion (Japan 930713)", 0 )
-GAME( 1993, mbombrd,  0,        qsound,   slammast, slammast, ROT0,   "Capcom", "Muscle Bomber Duo - Ultimate Team Battle (World 931206)" , 0)  // "ETC"
+GAME( 1993, mbombrd,  0,        qsound,   slammast, slammast, ROT0,   "Capcom", "Muscle Bomber Duo - Ultimate Team Battle (World 931206)" , 0)  /* "ETC" */
 GAME( 1993, mbombrdj, mbombrd,  qsound,   slammast, slammast, ROT0,   "Capcom", "Muscle Bomber Duo - Heat Up Warriors (Japan 931206)", 0 )
 
 GAME( 2000, ganbare,  0, ganbare, ganbare,  ganbare,  ROT0, "Capcom", "Ganbare! Marine Kun (Japan 2K0411)", 0 )
@@ -8298,8 +8309,6 @@ GAME( 1995, pang3j,   pang3,    pang3,    pang3,    pang3,    ROT0,   "Mitchell"
 /* CPS1 Prototype */
 GAME( 1993, gulunpa,  0,        cps1,     gulunpa,  cps1,     ROT0,   "Capcom", "Gulun.Pa! (Japan 931220 L)", 0 )
 
-/*
-    In HBMAME 0.289.4, not in MAME 0.287.
-*/
+/* In HBMAME 0.289.4, not in MAME 0.287. */
 
 GAME( 2025, sf2mix,   sf2ce,    sf2,      sf2mix,   cps1,     ROT0,   "Zero800","Street Fighter II: Dream Battle (Mix 1.6)", GAME_SUPPORTS_SAVE | GAME_STANDALONE )

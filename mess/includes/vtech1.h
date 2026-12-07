@@ -13,26 +13,16 @@ extern int vtech1_latch;
 #define LASER310_MAIN_OSCILLATOR 17734000 /* 17.734MHz */
 
 
-/******************************************************************************
- Machine Initialisations
-******************************************************************************/
-
 MACHINE_START( laser110 );
 MACHINE_START( laser210 );
 MACHINE_START( laser310 );
 
 
-/******************************************************************************
- Devices
-******************************************************************************/
-
 DEVICE_LOAD( vtech1_floppy );
 SNAPSHOT_LOAD( vtech1 );
 
 
-/******************************************************************************
- Read/Write Handlers
-******************************************************************************/
+/* Read/Write Handlers */
 
 READ8_HANDLER ( vtech1_printer_r );
 WRITE8_HANDLER( vtech1_printer_w );
@@ -46,10 +36,6 @@ READ8_HANDLER ( vtech1_serial_r );
 WRITE8_HANDLER( vtech1_serial_w );
 WRITE8_HANDLER( vtech1_memory_bank_w );
 
-
-/******************************************************************************
- Interrup & Video
-******************************************************************************/
 
 void vtech1_interrupt(void);
 

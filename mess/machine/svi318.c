@@ -1,10 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Dirk Best
-/***************************************************************************
-
-    Spectravideo SVI-318 / SVI-328 machine emulation
-
-***************************************************************************/
+/*
+ * Spectravideo SVI-318 / SVI-328 machine emulation
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -28,8 +26,9 @@ static void svi318_set_banks(void);
 static unsigned long svi318_calcoffset(UINT8 t, UINT8 h, UINT8 s,
 	UINT8 tracks, UINT8 heads, UINT8 sec_per_track, UINT16 sector_length, UINT8 first_sector_id, UINT16 offset_track_zero);
 
-/* Cartridge */
-
+/**
+ * Cartridge
+ */
 DEVICE_LOAD( svi318_cart )
 {
 	UINT8 *p;
@@ -58,19 +57,18 @@ DEVICE_UNLOAD( svi318_cart )
 
 /* PPI */
 
-/*
- PPI Port A Input (address 98H)
- Bit Name     Description
-  0  TA       Joystick 1, /SENSE
-  1  TB       Joystick 1, EOC
-  2  TC       Joystick 2, /SENSE
-  3  TD       Joystick 2, EOC
-  4  TRIGGER1 Joystick 1, Trigger
-  5  TRIGGER2 Joystick 2, Trigger
-  6  /READY   Cassette, Ready
-  7  CASR     Cassette, Read data
-*/
-
+/**
+ * PPI Port A Input (address 98H)
+ * Bit Name     Description
+ *  0  TA       Joystick 1, /SENSE
+ *  1  TB       Joystick 1, EOC
+ *  2  TC       Joystick 2, /SENSE
+ *  3  TD       Joystick 2, EOC
+ *  4  TRIGGER1 Joystick 1, Trigger
+ *  5  TRIGGER2 Joystick 2, Trigger
+ *  6  /READY   Cassette, Ready
+ *  7  CASR     Cassette, Read data
+ */
 static READ8_HANDLER( svi318_ppi_port_a_r )
 {
 	UINT8 data = 0x3f;
@@ -85,12 +83,11 @@ static READ8_HANDLER( svi318_ppi_port_a_r )
 	return data;
 }
 
-/*
- PPI Port B Input (address 99H)
- Bit Name Description
-  0-7 Column status of selected keyboard line
-*/
-
+/**
+ * PPI Port B Input (address 99H)
+ * Bit Name Description
+ *  0-7 Column status of selected keyboard line
+ */
 static READ8_HANDLER( svi318_ppi_port_b_r )
 {
 	int row = svi.keyboard_row;
@@ -104,19 +101,18 @@ static READ8_HANDLER( svi318_ppi_port_b_r )
 	return 0xff;
 }
 
-/*
- PPI Port C Output (address 97H)
- Bit Name   Description
-  0  KB0    Keyboard, Line select 0
-  1  KB1    Keyboard, Line select 1
-  2  KB2    Keyboard, Line select 2
-  3  KB3    Keyboard, Line select 3
-  4  CASON  Cassette, Motor relay control (0=on, 1=off)
-  5  CASW   Cassette, Write data
-  6  CASAUD Cassette, Audio out (speaker mute/enable)
-  7  SOUND  Keyboard, Click sound bit (pulse)
-*/
-
+/**
+ * PPI Port C Output (address 97H)
+ * Bit Name   Description
+ *  0  KB0    Keyboard, Line select 0
+ *  1  KB1    Keyboard, Line select 1
+ *  2  KB2    Keyboard, Line select 2
+ *  3  KB3    Keyboard, Line select 3
+ *  4  CASON  Cassette, Motor relay control (0=on, 1=off)
+ *  5  CASW   Cassette, Write data
+ *  6  CASAUD Cassette, Audio out (speaker mute/enable)
+ *  7  SOUND  Keyboard, Click sound bit (pulse)
+ */
 static WRITE8_HANDLER( svi318_ppi_port_c_w )
 {
 	/* bit 0-3, keyboard row */
@@ -164,8 +160,9 @@ WRITE8_HANDLER( svi318_ppi_w )
 	ppi8255_0_w(offset, data);
 }
 
-/* Printer port */
-
+/**
+ * Printer port
+ */
 WRITE8_HANDLER( svi318_printer_w )
 {
 	if (!offset)
@@ -191,28 +188,26 @@ READ8_HANDLER( svi318_printer_r )
 
 /* PSG */
 
-/*
- PSG Port A Input: Joysticks
-*/
-
+/**
+ * PSG Port A Input: Joysticks
+ */
 READ8_HANDLER( svi318_psg_port_a_r )
 {
 	return readinputport(11);
 }
 
-/*
- PSG Port B Output: Memory banking & Caps Lock
- Bit Name    Description
-  0  /CART   Memory bank 11, ROM 0000-7FFF (Cartridge /CCS1, /CCS2)
-  1  /BK21   Memory bank 21, RAM 0000-7FFF
-  2  /BK22   Memory bank 22, RAM 8000-FFFF
-  3  /BK31   Memory bank 31, RAM 0000-7FFF
-  4  /BK32   Memory bank 32, RAM 8000-FFFF
-  5  CAPS    Caps-Lock LED
-  6  /ROM2   Memory bank 12, ROM 8000-BFFF (Cartridge /CCS3)
-  7  /ROM3   Memory bank 12, ROM C000-FFFF (Cartridge /CCS4)
-*/
-
+/**
+ * PSG Port B Output: Memory banking & Caps Lock
+ * Bit Name    Description
+ *  0  /CART   Memory bank 11, ROM 0000-7FFF (Cartridge /CCS1, /CCS2)
+ *  1  /BK21   Memory bank 21, RAM 0000-7FFF
+ *  2  /BK22   Memory bank 22, RAM 8000-FFFF
+ *  3  /BK31   Memory bank 31, RAM 0000-7FFF
+ *  4  /BK32   Memory bank 32, RAM 8000-FFFF
+ *  5  CAPS    Caps-Lock LED
+ *  6  /ROM2   Memory bank 12, ROM 8000-BFFF (Cartridge /CCS3)
+ *  7  /ROM3   Memory bank 12, ROM C000-FFFF (Cartridge /CCS4)
+ */
 WRITE8_HANDLER( svi318_psg_port_b_w )
 {
 	svi.cart = BIT(data, 0);
@@ -228,8 +223,9 @@ WRITE8_HANDLER( svi318_psg_port_b_w )
 	svi318_set_banks();
 }
 
-/* Disk drives */
-
+/**
+ * Disk drives
+ */
 static void svi_fdc_callback(int param)
 {
 	switch (param)
@@ -476,8 +472,9 @@ MACHINE_RESET( svi328b )
 	svi318_80col_init();
 }
 
-/* Memory banking */
-
+/**
+ * Memory banking
+ */
 WRITE8_HANDLER( svi318_writemem0 )
 {
 	int dips = readinputport(13);
@@ -644,8 +641,9 @@ static void svi318_set_banks(void)
 	}
 }
 
-/* Interrupts */
-
+/**
+ * Interrupts
+ */
 void svi318_vdp_interrupt(int state)
 {
 	svi.intvdp = state;
@@ -663,8 +661,9 @@ INTERRUPT_GEN( svi318_interrupt )
 	svi318_set_banks();
 }
 
-/* Init and Reset */
-
+/**
+ * Init and Reset
+ */
 DRIVER_INIT( svi318 )
 {
 	int i, n;

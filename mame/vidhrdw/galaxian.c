@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Couriersud
-/***************************************************************************
-
-  Galaxian hardware family
-
-***************************************************************************/
+/*
+ * Galaxian hardware family
+ */
 
 #include "driver.h"
 #include "includes/galaxian.h"
@@ -143,38 +141,36 @@ static UINT16 rockclim_h;
 
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Galaxian has one 32 bytes palette PROM, connected to the RGB output this way:
-
-  bit 7 -- 220 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-        -- 220 ohm resistor  -- GREEN
-        -- 470 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 220 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-  bit 0 -- 1  kohm resistor  -- RED
-
-  The output of the background star generator is connected this way:
-
-  bit 5 -- 100 ohm resistor  -- BLUE
-        -- 150 ohm resistor  -- BLUE
-        -- 100 ohm resistor  -- GREEN
-        -- 150 ohm resistor  -- GREEN
-        -- 100 ohm resistor  -- RED
-  bit 0 -- 150 ohm resistor  -- RED
-
-  The blue background in Scramble and other games goes through a 390 ohm
-  resistor.
-
-  The bullet RGB outputs go through 100 ohm resistors.
-
-  The RGB outputs have a 470 ohm pull-down each.
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Galaxian has one 32 bytes palette PROM, connected to the RGB output this way:
+ *
+ * bit 7 -- 220 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ *       -- 220 ohm resistor  -- GREEN
+ *       -- 470 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 220 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ * bit 0 -- 1  kohm resistor  -- RED
+ *
+ * The output of the background star generator is connected this way:
+ *
+ * bit 5 -- 100 ohm resistor  -- BLUE
+ *       -- 150 ohm resistor  -- BLUE
+ *       -- 100 ohm resistor  -- GREEN
+ *       -- 150 ohm resistor  -- GREEN
+ *       -- 100 ohm resistor  -- RED
+ * bit 0 -- 150 ohm resistor  -- RED
+ *
+ * The blue background in Scramble and other games goes through a 390 ohm
+ * resistor.
+ *
+ * The bullet RGB outputs go through 100 ohm resistors.
+ *
+ * The RGB outputs have a 470 ohm pull-down each.
+ */
 PALETTE_INIT( galaxian )
 {
 	int i;
@@ -240,11 +236,13 @@ PALETTE_INIT( turtles )
 	palette_init_galaxian(colortable, color_prom);
 
 
-	/*  The background color generator is connected this way:
-
-        RED   - 390 ohm resistor
-        GREEN - 470 ohm resistor
-        BLUE  - 390 ohm resistor */
+	/*
+	 * The background color generator is connected this way:
+	 *
+	 * RED   - 390 ohm resistor
+	 * GREEN - 470 ohm resistor
+	 * BLUE  - 390 ohm resistor
+	 */
 
 	for (i = 0; i < 8; i++)
 	{
@@ -264,11 +262,13 @@ PALETTE_INIT( stratgyx )
 	palette_init_galaxian(colortable, color_prom);
 
 
-	/*  The background color generator is connected this way:
-
-        RED   - 270 ohm resistor
-        GREEN - 560 ohm resistor
-        BLUE  - 470 ohm resistor */
+	/*
+	 * The background color generator is connected this way:
+	 *
+	 * RED   - 270 ohm resistor
+	 * GREEN - 560 ohm resistor
+	 * BLUE  - 470 ohm resistor
+	 */
 
 	for (i = 0; i < 8; i++)
 	{
@@ -319,24 +319,22 @@ PALETTE_INIT( rockclim )
 		color_prom++;
 	}
 }
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Dark Planet has one 32 bytes palette PROM, connected to the RGB output this way:
-
-  bit 5 -- 220 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-        -- 1  kohm resistor  -- BLUE
-        -- 220 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-  bit 0 -- 1  kohm resistor  -- RED
-
-  The bullet RGB outputs go through 100 ohm resistors.
-
-  The RGB outputs have a 470 ohm pull-down each.
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Dark Planet has one 32 bytes palette PROM, connected to the RGB output this way:
+ *
+ * bit 5 -- 220 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ *       -- 1  kohm resistor  -- BLUE
+ *       -- 220 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ * bit 0 -- 1  kohm resistor  -- RED
+ *
+ * The bullet RGB outputs go through 100 ohm resistors.
+ *
+ * The RGB outputs have a 470 ohm pull-down each.
+ */
 PALETTE_INIT( darkplnt )
 {
 	int i;
@@ -433,12 +431,14 @@ PALETTE_INIT( mariner )
 
 	/* set up background colors */
 
-	/* 16 shades of blue - the 4 bits are connected to the following resistors:
-
-        bit 0 -- 4.7 kohm resistor
-              -- 2.2 kohm resistor
-              -- 1   kohm resistor
-        bit 0 -- .47 kohm resistor */
+	/*
+	 * 16 shades of blue - the 4 bits are connected to the following resistors:
+	 *
+	 *  bit 0 -- 4.7 kohm resistor
+	 *        -- 2.2 kohm resistor
+	 *        -- 1   kohm resistor
+	 *  bit 0 -- .47 kohm resistor
+	 */
 
 	for (i = 0; i < 16; i++)
 	{
@@ -453,12 +453,9 @@ PALETTE_INIT( mariner )
 }
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 static void state_save_register(void)
 {
 	state_save_register_global_array(gfxbank);
@@ -1177,8 +1174,9 @@ READ8_HANDLER( rockclim_videoram_r )
 
 
 
-/* character banking functions */
-
+/**
+ * Character banking functions
+ */
 static void gmgalax_modify_charcode(UINT16 *code,UINT8 x)
 {
 	*code |= (gfxbank[0] << 9);
@@ -1252,8 +1250,9 @@ static void jumpbug_modify_charcode(UINT16 *code,UINT8 x)
 }
 
 
-/* sprite banking functions */
-
+/**
+ * Sprite banking functions
+ */
 static void gmgalax_modify_spritecode(UINT8 *spriteram,int *code,int *flipx,int *flipy,int offs)
 {
 	*code |= (gfxbank[0] << 7) | 0x40;
@@ -1334,8 +1333,9 @@ static void ad2083_modify_spritecode(UINT8 *spriteram,int *code,int *flipx,int *
 	*flipx = 0;
 }
 
-/* color PROM mapping functions */
-
+/**
+ * Color PROM mapping functions
+ */
 static void frogger_modify_color(UINT8 *color)
 {
 	*color = ((*color >> 1) & 0x03) | ((*color << 2) & 0x04);
@@ -1351,16 +1351,18 @@ static void drivfrcg_modify_color(UINT8 *color)
 	*color = ((*color & 0x40) >> 3) | (*color & 7);
 }
 
-/* y position mapping functions */
-
+/**
+ * Y position mapping functions
+ */
 static void frogger_modify_ypos(UINT8 *sy)
 {
 	*sy = (*sy << 4) | (*sy >> 4);
 }
 
 
-/* bullet drawing functions */
-
+/**
+ * Bullet drawing functions
+ */
 static void galaxian_draw_bullets(mame_bitmap *bitmap, int offs, int x, int y)
 {
 	int i;
@@ -1435,8 +1437,9 @@ static void theend_draw_bullets(mame_bitmap *bitmap, int offs, int x, int y)
 }
 
 
-/* background drawing functions */
-
+/**
+ * Background drawing functions
+ */
 static void galaxian_draw_background(mame_bitmap *bitmap)
 {
 	/* plain black background */
@@ -1483,12 +1486,14 @@ static void stratgyx_draw_background(mame_bitmap *bitmap)
 	UINT8 *prom;
 
 
-	/* the background PROM is connected the following way:
-
-       bit 0 = 0 enables the blue gun if BCB is asserted
-       bit 1 = 0 enables the red gun if BCR is asserted and
-                 the green gun if BCG is asserted
-       bits 2-7 are unconnected */
+	/*
+	 * the background PROM is connected the following way:
+	 *
+	 * bit 0 = 0 enables the blue gun if BCB is asserted
+	 * bit 1 = 0 enables the red gun if BCR is asserted and
+	 *           the green gun if BCG is asserted
+	 * bits 2-7 are unconnected
+	 */
 
 	prom = memory_region(REGION_USER1);
 
@@ -1572,9 +1577,11 @@ static void mariner_draw_background(mame_bitmap *bitmap)
 	UINT8 *prom;
 
 
-	/* the background PROM contains the color codes for each 8 pixel
-       line (column) of the screen.  The first 0x20 bytes for unflipped,
-       and the 2nd 0x20 bytes for flipped screen. */
+	/*
+	 * the background PROM contains the color codes for each 8 pixel
+	 * line (column) of the screen.  The first 0x20 bytes for unflipped,
+	 * and the 2nd 0x20 bytes for flipped screen.
+	 */
 
 	prom = memory_region(REGION_USER1);
 
@@ -1611,8 +1618,9 @@ static void mariner_draw_background(mame_bitmap *bitmap)
 }
 
 
-/* star drawing functions */
-
+/**
+ * Star drawing functions
+ */
 void galaxian_init_stars(int colors_offset)
 {
 	int i;
@@ -1942,14 +1950,11 @@ static void start_stars_scroll_timer()
 }
 
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
-
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 static void get_tile_info(int tile_index)
 {
 	UINT8 x = tile_index & 0x1f;

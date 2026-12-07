@@ -1,54 +1,48 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
 /*
-
-Twins
-Electronic Devices, 1994
-
-PCB Layout
-----------
-
-This is a very tiny PCB,
-only about 6 inches square.
-
-|-----------------------|
-|     6116   16MHz 62256|
-|TEST 6116 24C02        |
-|             PAL  62256|
-|J   62256 |--------|   |
-|A         |TPC1020 | 2 |
-|M   62256 |AFN-084C|   |
-|M         |        | 1 |
-|A         |--------|   |
-| AY3-8910              |
-|                 D70116|
-|-----------------------|
-Notes:
-    V30 clock      : 8.000MHz (16/2)
-    AY3-8910 clock : 2.000MHz (16/8)
-    VSync          : 50Hz
-
-
-
-seems a similar board to hotblocks
-
-same TPC1020 AFN-084C chip
-same 24c02 eeprom
-V30 instead of I88
-AY3-8910 instead of YM2149 (compatible)
-
-video is not banked in this case instead palette data is sent to the ports
-strange palette format.
-
-todo:
-hook up eeprom
-takes a long time to boot (eeprom?)
-
-
-Electronic Devices was printed on rom labels
-1994 date string is in ROM
-
-*/
+ * Twins
+ * Electronic Devices, 1994
+ *
+ * PCB Layout
+ *
+ * This is a very tiny PCB,
+ * only about 6 inches square.
+ *
+ * |-----------------------|
+ * |     6116   16MHz 62256|
+ * |TEST 6116 24C02        |
+ * |             PAL  62256|
+ * |J   62256 |--------|   |
+ * |A         |TPC1020 | 2 |
+ * |M   62256 |AFN-084C|   |
+ * |M         |        | 1 |
+ * |A         |--------|   |
+ * | AY3-8910              |
+ * |                 D70116|
+ * |-----------------------|
+ * Notes:
+ *     V30 clock      : 8.000MHz (16/2)
+ *     AY3-8910 clock : 2.000MHz (16/8)
+ *     VSync          : 50Hz
+ *
+ * seems a similar board to hotblocks
+ *
+ * same TPC1020 AFN-084C chip
+ * same 24c02 eeprom
+ * V30 instead of I88
+ * AY3-8910 instead of YM2149 (compatible)
+ *
+ * video is not banked in this case instead palette data is sent to the ports
+ * strange palette format.
+ *
+ * todo:
+ * hook up eeprom
+ * takes a long time to boot (eeprom?)
+ *
+ * Electronic Devices was printed on rom labels
+ * 1994 date string is in ROM
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -57,7 +51,9 @@ static UINT8 *twins_videoram;
 static UINT16 *twins_pal;
 static UINT16 paloff = 0;
 
-/* port 4 is eeprom */
+/**
+ * Port 4 is eeprom
+ */
 static READ8_HANDLER( twins_port4_r )
 {
 	return 0xff;
@@ -79,13 +75,17 @@ static WRITE8_HANDLER( port7_pal1_w )
 
 }
 
-/* ??? weird ..*/
+/**
+ * ??? weird ..
+ */
 static WRITE8_HANDLER( porte_paloff0_w )
 {
 	paloff = 0;
 }
 
-/* ??? weird ..*/
+/**
+ * ??? weird ..
+ */
 static WRITE8_HANDLER( portf_paloff1_w )
 {
 	paloff = 0;

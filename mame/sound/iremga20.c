@@ -1,35 +1,32 @@
 // license:BSD-3-Clause
 // copyright-holders:Acho A. Tang,R. Belmont
-/*********************************************************
-
-Irem GA20 PCM Sound Chip
-
-It's not currently known whether this chip is stereo.
-
-
-Revisions:
-
-04-15-2002 Acho A. Tang
-- rewrote channel mixing
-- added prelimenary volume and sample rate emulation
-
-05-30-2002 Acho A. Tang
-- applied hyperbolic gain control to volume and used
-  a musical-note style progression in sample rate
-  calculation(still very inaccurate)
-
-02-18-2004 R. Belmont
-- sample rate calculation reverse-engineered.
-  Thanks to Fujix, Yasuhiro Ogawa, the Guru, and Tormod
-  for real PCB samples that made this possible.
-
-*********************************************************/
+/*
+ * Irem GA20 PCM Sound Chip
+ *
+ * It's not currently known whether this chip is stereo.
+ *
+ * Revisions:
+ *
+ * 04-15-2002 Acho A. Tang
+ * - rewrote channel mixing
+ * - added prelimenary volume and sample rate emulation
+ *
+ * 05-30-2002 Acho A. Tang
+ * - applied hyperbolic gain control to volume and used
+ *   a musical-note style progression in sample rate
+ *   calculation(still very inaccurate)
+ *
+ * 02-18-2004 R. Belmont
+ * - sample rate calculation reverse-engineered.
+ *   Thanks to Fujix, Yasuhiro Ogawa, the Guru, and Tormod
+ *   for real PCB samples that made this possible.
+ */
 #include <math.h>
 #include "sndintrf.h"
 #include "streams.h"
 #include "iremga20.h"
 
-//AT
+/* AT */
 #define MAX_VOL 256
 
 #define MIX_CH(CH) \
@@ -46,7 +43,7 @@ Revisions:
 		play[CH] = ebx; \
 		edx += eax; \
 	}
-//ZT
+/* ZT */
 
 struct IremGA20_channel_def
 {
@@ -119,8 +116,9 @@ void IremGA20_update( void *param, stream_sample_t **inputs, stream_sample_t **b
 		chip->channel[ecx].play = play[ecx];
 	}
 }
-//ZT
-
+/**
+ * ZT
+ */
 WRITE8_HANDLER( IremGA20_w )
 {
 	struct IremGA20_chip_def *chip = sndti_token(SOUND_IREMGA20, 0);
@@ -155,11 +153,11 @@ WRITE8_HANDLER( IremGA20_w )
 		chip->channel[channel].rate = (chip->sr_table[data]<<8) / Machine->sample_rate;
 	break;
 
-	case 0xa: //AT: gain control
+	case 0xa: /* AT: gain control */
 		chip->channel[channel].volume = (data * MAX_VOL) / (data + 10);
 	break;
 
-	case 0xc: //AT: this is always written 2(enabling both channels?)
+	case 0xc: /* AT: this is always written 2(enabling both channels?) */
 		chip->channel[channel].play = data;
 		chip->channel[channel].pos = chip->channel[channel].start << 8;
 	break;
@@ -177,7 +175,7 @@ READ8_HANDLER( IremGA20_r )
 
 	switch (offset & 0xf)
 	{
-		case 0xe:	// voice status.  bit 0 is 1 if active. (routine around 0xccc in rtypeleo)
+		case 0xe:	/* voice status.  bit 0 is 1 if active. (routine around 0xccc in rtypeleo) */
 			return chip->channel[channel].play ? 1 : 0;
 			break;
 
@@ -260,10 +258,6 @@ static void *iremga20_start(int sndindex, int clock, const void *config)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void iremga20_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -277,15 +271,15 @@ void iremga20_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = iremga20_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = iremga20_start;			break;
 		case SNDINFO_PTR_STOP:							/* nothing */							break;
 		case SNDINFO_PTR_RESET:							info->reset = iremga20_reset;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "Irem GA20";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Irem custom";				break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

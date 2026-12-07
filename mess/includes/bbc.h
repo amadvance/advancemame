@@ -1,14 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Gordon Jefferyes, Nigel Barnes
-/******************************************************************************
-    BBC Model B
-
-    MESS Driver By:
-
-	Gordon Jefferyes
-	mess_bbc@gjeffery.dircon.co.uk
-
-******************************************************************************/
+/*
+ * BBC Model B
+ *
+ * MESS Driver By:
+ *
+ * Gordon Jefferyes
+ * mess_bbc@gjeffery.dircon.co.uk
+ */
 
 DRIVER_INIT( bbc );
 DRIVER_INIT( bbcm );

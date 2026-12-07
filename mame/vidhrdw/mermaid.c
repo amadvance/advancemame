@@ -31,7 +31,7 @@ PALETTE_INIT( mermaid )
 	#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
 	#define COLOR(gfxn,offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
 
-	// first, the char actor/sprite palette
+	/* first, the char actor/sprite palette */
 	int i;
 
 	for (i = 0; i < TOTAL_COLORS(0); i++)
@@ -45,10 +45,10 @@ PALETTE_INIT( mermaid )
 		color_prom++;
 	}
 
-	// blue background
+	/* blue background */
 	palette_set_color(TOTAL_COLORS(0), 0, 0, 0xff);
 
-	// set up background palette
+	/* set up background palette */
     COLOR(2,0) = 32;
     COLOR(2,1) = 33;
 
@@ -118,16 +118,16 @@ WRITE8_HANDLER( rougien_gfxbankswitch2_w )
 READ8_HANDLER( mermaid_collision_r )
 {
 	/*
-        collision register active LO
-        Bit 0
-        Bit 1 - Sprite - Foreground
-        Bit 2 - Sprite - Stream
-        Bit 3 - Sprite (Wind) - Sprite
-        Bit 4
-        Bit 5
-        Bit 6 - Sprite (Boat) - Sprite
-        Bit 7
-    */
+	 * collision register active LO
+	 * Bit 0
+	 * Bit 1 - Sprite - Foreground
+	 * Bit 2 - Sprite - Stream
+	 * Bit 3 - Sprite (Wind) - Sprite
+	 * Bit 4
+	 * Bit 5
+	 * Bit 6 - Sprite (Boat) - Sprite
+	 * Bit 7
+	 */
 
 	int collision = 0xff;
 
@@ -259,7 +259,7 @@ VIDEO_EOF( mermaid )
 	collision_sprite_sprite_boat = 0;
 	collision_sprite_sprite_wind = 0;
 
-	// check for "boat" sprite
+	/* check for "boat" sprite */
 	for (offs = spriteram_size - 4; offs >= spriteram_size - (4 * 2); offs -= 4)
 	{
 		int attr = spriteram[offs + 2];
@@ -300,7 +300,7 @@ VIDEO_EOF( mermaid )
 		if (rect.max_y > visarea->max_y)
 			rect.max_y = visarea->max_y;
 
-		// check collision sprite-background (stream)
+		/* check collision sprite-background (stream) */
 		fillbitmap(helper, 0, &rect);
 		fillbitmap(helper2, 0, &rect);
 
@@ -310,7 +310,7 @@ VIDEO_EOF( mermaid )
 
 		collision_sprite_background |= collision_check(&rect);
 
-		// check collision sprite-foreground
+		/* check collision sprite-foreground */
 		fillbitmap(helper, 0, &rect);
 		fillbitmap(helper2, 0, &rect);
 
@@ -320,7 +320,7 @@ VIDEO_EOF( mermaid )
 
 		collision_sprite_foreground |= collision_check(&rect);
 
-		// check collision sprite "boat" - sprite
+		/* check collision sprite "boat" - sprite */
 		fillbitmap(helper, 0, &rect);
 		fillbitmap(helper2, 0, &rect);
 
@@ -362,7 +362,7 @@ VIDEO_EOF( mermaid )
 		collision_sprite_sprite_boat |= collision_check(&rect);
 	}
 
-	// check for "sail" sprite
+	/* check for "sail" sprite */
 	for (offs = spriteram_size - 4 * 3; offs >= spriteram_size - (4 * 4); offs -= 4)
 	{
 		int attr = spriteram[offs + 2];
@@ -403,7 +403,7 @@ VIDEO_EOF( mermaid )
 		if (rect.max_y > visarea->max_y)
 			rect.max_y = visarea->max_y;
 
-		// check collision sprite "sail" - sprite
+		/* check collision sprite "sail" - sprite */
 		fillbitmap(helper, 0, &rect);
 		fillbitmap(helper2, 0, &rect);
 

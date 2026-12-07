@@ -1,57 +1,49 @@
 // license:BSD-3-Clause
 // copyright-holders: Hau
 /*
-
-Galactic Storm
-(c)1992 Taito
-
-----------------------------------------------------------
-MAIN PCB
-CPU:MC68EC020RP25
-TC0480SCP
-TC0100SCN
-TC0510NIO
-TC0580PIV x2
-TC0110PCR
-TC0470LIN x2
-TC0570SPC
-TC0610
-ADC0809CCN
-
-OSC1:32MHz
-OSC2:20MHz
-----------------------------------------------------------
-SOUND BOARD
-CPU:MC68000P12F,MC68681P
-ENSONIQ 5701,5510,5505
-
-OSC1:16MHz
-OSC2:30.47618MHz
-----------------------------------------------------------
-based on driver from taito/gunbustr.cpp by Bryan McPhail & David Graves
-Written by Hau
-07/03/2008
-
-
-tips
-$300.b debugmode
-$305.b invincibility
-
-TODO:
-- device-ify TC0610? (no other known users)
-- full screen rotation is incorrect in taito logo, end of stage, etc... (see https://youtu.be/lzPnO8Kej20)
-
-*/
+ * Galactic Storm
+ * (c)1992 Taito
+ *
+ * MAIN PCB
+ * CPU:MC68EC020RP25
+ * TC0480SCP
+ * TC0100SCN
+ * TC0510NIO
+ * TC0580PIV x2
+ * TC0110PCR
+ * TC0470LIN x2
+ * TC0570SPC
+ * TC0610
+ * ADC0809CCN
+ *
+ * OSC1:32MHz
+ * OSC2:20MHz
+ * SOUND BOARD
+ * CPU:MC68000P12F,MC68681P
+ * ENSONIQ 5701,5510,5505
+ *
+ * OSC1:16MHz
+ * OSC2:30.47618MHz
+ * based on driver from taito/gunbustr.cpp by Bryan McPhail & David Graves
+ * Written by Hau
+ * 07/03/2008
+ *
+ * tips
+ * $300.b debugmode
+ * $305.b invincibility
+ *
+ * TODO:
+ * - device-ify TC0610? (no other known users)
+ * - full screen rotation is incorrect in taito logo, end of stage, etc... (see https://youtu.be/lzPnO8Kej20)
+ */
 
 /*
-
-Differences from MAME:
-- The TC0610 rotation polygon is drawn with the legacy triangle rasterizer
-  with integer vertices, instead of the poly manager.
-- The EEPROM is initialized from the default data, instead of the ROM region.
-- The sound board is the one used by gunbustr.
-
-*/
+ * Differences from MAME:
+ * - The TC0610 rotation polygon is drawn with the legacy triangle rasterizer
+ *   with integer vertices, instead of the poly manager.
+ * - The EEPROM is initialized from the default data, instead of the ROM region.
+ * - The sound board is the one used by gunbustr.
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -68,8 +60,6 @@ static UINT16 coin_word, frame_counter = 0;
 static UINT32 *galastrm_ram;
 static UINT16 *sound_ram;
 extern INT16 galastrm_tc0610_ctrl_reg[2][8];
-
-/*********************************************************************/
 
 static void galastrm_interrupt6(int x)
 {
@@ -171,10 +161,6 @@ static WRITE32_HANDLER( galastrm_adstick_ctrl_w )
 	timer_set(TIME_IN_CYCLES(1000,0), 0, galastrm_interrupt6);
 }
 
-/***********************************************************
-             MEMORY STRUCTURES
-***********************************************************/
-
 static ADDRESS_MAP_START( galastrm_readmem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA32_ROM)
 	AM_RANGE(0x200000, 0x21ffff) AM_READ(MRA32_RAM)	/* main CPUA ram */
@@ -205,8 +191,6 @@ static ADDRESS_MAP_START( galastrm_writemem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0xd20000, 0xd2000f) AM_WRITE(TC0100SCN_ctrl_long_w)
 ADDRESS_MAP_END
 
-/******************************************************************************/
-
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x140000, 0x140fff) AM_READ(f3_68000_share_r)
@@ -228,10 +212,6 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xc00000, 0xcfffff) AM_WRITE(MWA16_ROM)
 	AM_RANGE(0xff8000, 0xffffff) AM_WRITE(MWA16_RAM)
 ADDRESS_MAP_END
-
-/***********************************************************
-             INPUT PORTS (dips in eprom)
-***********************************************************/
 
 INPUT_PORTS_START( galastrm )
 	PORT_START      /* IN0 */
@@ -277,10 +257,6 @@ INPUT_PORTS_START( galastrm )
 	PORT_BIT( 0xff, 0x80, IPT_AD_STICK_Y ) PORT_MINMAX(0x00,0xff) PORT_SENSITIVITY(60) PORT_KEYDELTA(15) PORT_REVERSE PORT_PLAYER(1)
 INPUT_PORTS_END
 
-/***********************************************************
-                GFX DECODING
-**********************************************************/
-
 static const gfx_layout tile16x16_layout =
 {
 	16,16,	/* 16*16 sprites */
@@ -310,10 +286,6 @@ static const gfx_decode galastrm_gfxdecodeinfo[] =
 	{ REGION_GFX1, 0x0, &charlayout,       0, 4096 },
 	{ -1 } /* end of array */
 };
-
-/***********************************************************
-                 MACHINE DRIVERS
-***********************************************************/
 
 static MACHINE_RESET( galastrm )
 {
@@ -406,8 +378,6 @@ static MACHINE_DRIVER_START( galastrm )
 	MDRV_SOUND_ROUTE(0, "left", 1.0)
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
 MACHINE_DRIVER_END
-
-/***************************************************************************/
 
 ROM_START( galastrm )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )	/* for 68020 code (CPU A) */

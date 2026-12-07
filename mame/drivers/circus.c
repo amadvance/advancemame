@@ -1,33 +1,31 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Coates
-/***************************************************************************
-
-Circus memory map
-
-driver by Mike Coates
-
-0000-00FF Base Page RAM
-0100-01FF Stack RAM
-1000-1FFF ROM
-2000      Clown Verticle Position
-3000      Clown Horizontal Position
-4000-43FF Video RAM
-8000      Clown Rotation and Audio Controls
-F000-FFF7 ROM
-FFF8-FFFF Interrupt and Reset Vectors
-
-A000      Control Switches
-C000      Option Switches
-D000      Paddle Position and Interrupt Reset
-
-  CHANGES:
-  MAB 09 MAR 99 - changed overlay support to use artwork functions
-  AAT 12 MAY 02 - General: fixed red and white hue and removed dirty flags.
-                  Ripcord: rewrote video driver, fixed gameplay, flipped
-                           control and tuned DIP switches.
-                  (Thanks Gregf for introducing these cool classics.)
-
-***************************************************************************/
+/*
+ * Circus memory map
+ *
+ * driver by Mike Coates
+ *
+ * 0000-00FF Base Page RAM
+ * 0100-01FF Stack RAM
+ * 1000-1FFF ROM
+ * 2000      Clown Verticle Position
+ * 3000      Clown Horizontal Position
+ * 4000-43FF Video RAM
+ * 8000      Clown Rotation and Audio Controls
+ * F000-FFF7 ROM
+ * FFF8-FFFF Interrupt and Reset Vectors
+ *
+ * A000      Control Switches
+ * C000      Option Switches
+ * D000      Paddle Position and Interrupt Reset
+ *
+ *   CHANGES:
+ *   MAB 09 MAR 99 - changed overlay support to use artwork functions
+ *   AAT 12 MAY 02 - General: fixed red and white hue and removed dirty flags.
+ *                   Ripcord: rewrote video driver, fixed gameplay, flipped
+ *                            control and tuned DIP switches.
+ *                   (Thanks Gregf for introducing these cool classics.)
+ */
 
 #include "driver.h"
 #include "artwork.h"
@@ -54,8 +52,8 @@ static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8000, 0x8000) AM_READ(MRA8_RAM)
 	AM_RANGE(0xa000, 0xa000) AM_READ(input_port_0_r)
 	AM_RANGE(0xc000, 0xc000) AM_READ(input_port_1_r) /* DSW */
-	AM_RANGE(0xd000, 0xd000) AM_READ(input_port_2_r) //AT
-	//AM_RANGE(0xd000, 0xd000) AM_READ(ripcord_IN2_r)
+	AM_RANGE(0xd000, 0xd000) AM_READ(input_port_2_r) /* AT */
+	/* AM_RANGE(0xd000, 0xd000) AM_READ(ripcord_IN2_r) */
 	AM_RANGE(0xf000, 0xffff) AM_READ(MRA8_ROM)
 ADDRESS_MAP_END
 
@@ -122,7 +120,7 @@ INPUT_PORTS_START( circus )
 	PORT_DIPSETTING(    0x02, "7" )
 	PORT_DIPSETTING(    0x03, "9" )
 	PORT_DIPNAME( 0x0c, 0x04, DEF_STR( Coinage ) )
-//  PORT_DIPSETTING(    0x08, DEF_STR( 2C_1C ) )
+/* PORT_DIPSETTING(    0x08, DEF_STR( 2C_1C ) ) */
 	PORT_DIPSETTING(    0x0c, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_2C ) )
@@ -202,7 +200,7 @@ INPUT_PORTS_START( robotbwl )
 	PORT_DIPSETTING(    0x10, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_2C ) )
-//  PORT_DIPSETTING(    0x18, DEF_STR( 1C_2C ) )
+/* PORT_DIPSETTING(    0x18, DEF_STR( 1C_2C ) ) */
 	PORT_DIPNAME( 0x60, 0x00, "Bowl Timer" )
 	PORT_DIPSETTING(    0x00, "3 seconds" )
 	PORT_DIPSETTING(    0x20, "5 seconds" )
@@ -230,7 +228,7 @@ INPUT_PORTS_START( crash )
 	PORT_DIPSETTING(    0x02, "4" )
 	PORT_DIPSETTING(    0x03, "5" )
 	PORT_DIPNAME( 0x0C, 0x04, DEF_STR( Coinage ) )
-//  PORT_DIPSETTING(    0x0c, DEF_STR( 2C_1C ) )
+/* PORT_DIPSETTING(    0x0c, DEF_STR( 2C_1C ) ) */
 	PORT_DIPSETTING(    0x08, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_2C ) )
@@ -266,7 +264,7 @@ INPUT_PORTS_START( ripcord )
 	PORT_DIPSETTING(    0x02, "7" )
 	PORT_DIPSETTING(    0x03, "9" )
 	PORT_DIPNAME( 0x0c, 0x04, DEF_STR( Coinage ) )
-//  PORT_DIPSETTING(    0x0c, DEF_STR( 2C_1C ) )
+/* PORT_DIPSETTING(    0x0c, DEF_STR( 2C_1C ) ) */
 	PORT_DIPSETTING(    0x08, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_2C ) )
@@ -330,10 +328,6 @@ static const gfx_decode robotbwl_gfxdecodeinfo[] =
 };
 
 
-
-/***************************************************************************
-  Machine drivers
-***************************************************************************/
 
 static MACHINE_DRIVER_START( circus )
 
@@ -464,7 +458,7 @@ static MACHINE_DRIVER_START( ripcord )
 	/* basic machine hardware */
 	MDRV_CPU_ADD(M6502, 705562)        /* 11.289MHz / 16 */
 	MDRV_CPU_PROGRAM_MAP(readmem,writemem)
-	//MDRV_CPU_VBLANK_INT(ripcord_interrupt,1) //AT
+	/* MDRV_CPU_VBLANK_INT(ripcord_interrupt,1) //AT */
 
 	MDRV_FRAMES_PER_SECOND(57)
 	MDRV_VBLANK_DURATION(3500)  /* frames per second, vblank duration (complete guess) */

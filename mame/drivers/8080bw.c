@@ -1,55 +1,47 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Tormod Tjaberg, Mirko Buffoni,Lee Taylor, Valerio Verrando, Zsolt Vasvari,Aaron Giles,Jonathan Gevaryahu,hap,Robbbert
-/****************************************************************************/
-/*                                                                          */
-/*  8080bw.c                                                                */
-/*                                                                          */
-/*  Michael Strutts, Nicola Salmoria, Tormod Tjaberg, Mirko Buffoni         */
-/*  Lee Taylor, Valerio Verrando, Marco Cassili, Zsolt Vasvari and others   */
-/*                                                                          */
-/*                                                                          */
-/*  Notes:                                                                  */
-/*  -----                                                                   */
-/*                                                                          */
-/*  - "The Amazing Maze Game" on title screen, but manual, flyer,           */
-/*    cabinet side art all call it just "Amazing Maze"                      */
-/*                                                                          */
-/*  - Desert Gun was originally named Road Runner. The name was changed     */
-/*    when Midway merged with Bally who had a game by the same title        */
-/*                                                                          */
-/*  - Space Invaders Deluxe still says Space Invaders Part II,              */
-/*    because according to KLOV, Midway was only allowed to make minor      */
-/*    modifications of the Taito code.                                      */
-/*                                                                          */
-/*                                                                          */
-/*  To Do:                                                                  */
-/*  -----                                                                   */
-/*                                                                          */
-/*  - Space Encounters: 'trench' circuit                                    */
-/*                                                                          */
-/*  - Phantom II: verify clouds                                             */
-/*                                                                          */
-/*                                                                          */
-/* Change Log:                                                              */
-/* ----------                                                               */
-/*                                                                          */
-/* 24 Dec 1998 - added sitv [LT]                                            */
-/*                                                                          */
-/* 21 Nov 1999 - added spacewar3 [LT]                                       */
-/*                                                                          */
-/* 26 May 2001 - added galxwars                                             */
-/*                     galxwar2                                             */
-/*                     jspectr2                                             */
-/*                     ozmawar2                                             */
-/*                     spaceatt                                             */
-/*                     sstrangr                                             */
-/*                                                                          */
-/* 26 May 2001 - changed galxwars input port so the new sets work           */
-/*                                                                          */
-/* 30 Jul 2001 - added sstrngr2                                             */
-/*                                                                          */
-/*                                                                          */
-/****************************************************************************/
+/*
+ * Michael Strutts, Nicola Salmoria, Tormod Tjaberg, Mirko Buffoni
+ * Lee Taylor, Valerio Verrando, Marco Cassili, Zsolt Vasvari and others
+ *
+ * Notes:
+ */
+/*
+ * - "The Amazing Maze Game" on title screen, but manual, flyer,
+ *   cabinet side art all call it just "Amazing Maze"
+ *
+ * - Desert Gun was originally named Road Runner. The name was changed
+ *   when Midway merged with Bally who had a game by the same title
+ *
+ * - Space Invaders Deluxe still says Space Invaders Part II,
+ *   because according to KLOV, Midway was only allowed to make minor
+ *   modifications of the Taito code.
+ *
+ * To Do:
+ */
+/*
+ *  - Space Encounters: 'trench' circuit
+ *
+ *  - Phantom II: verify clouds
+ *
+ * Change Log:
+ */
+/*
+ * 24 Dec 1998 - added sitv [LT]
+ *
+ * 21 Nov 1999 - added spacewar3 [LT]
+ *
+ * 26 May 2001 - added galxwars
+ *                     galxwar2
+ *                     jspectr2
+ *                     ozmawar2
+ *                     spaceatt
+ *                     sstrangr
+ *
+ * 26 May 2001 - changed galxwars input port so the new sets work
+ *
+ * 30 Jul 2001 - added sstrngr2
+ */
 
 #include "driver.h"
 #include "8080bw.h"
@@ -118,12 +110,6 @@ static MACHINE_DRIVER_START( 8080bw )
 MACHINE_DRIVER_END
 
 
-/*******************************************************/
-/*                                                     */
-/* Midway "Space Invaders"                             */
-/*                                                     */
-/*******************************************************/
-
 INPUT_PORTS_START( invaders )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_UNKNOWN )
@@ -191,12 +177,6 @@ static MACHINE_DRIVER_START( invaders )
 MACHINE_DRIVER_END
 
 
-/*******************************************************/
-/*                                                     */
-/* Space Invaders TV Version (Taito)                   */
-/*                                                     */
-/*******************************************************/
-
 /* same as Invaders with a test mode switch */
 
 INPUT_PORTS_START( sitv )
@@ -243,12 +223,6 @@ INPUT_PORTS_START( sitv )
 	PORT_DIPSETTING(    0x01, DEF_STR( Cocktail ) )
 INPUT_PORTS_END
 
-
-/*******************************************************/
-/*                                                     */
-/* Midway "Space Invaders Part II"                     */
-/*                                                     */
-/*******************************************************/
 
 INPUT_PORTS_START( invadpt2 )
 	PORT_START_TAG("IN0")
@@ -309,14 +283,10 @@ static MACHINE_DRIVER_START( invadpt2 )
 MACHINE_DRIVER_END
 
 
-/*******************************************************/
-/*                                                     */
-/* Zilec "Vortex"                                      */
-/*                                                     */
-/*******************************************************/
-
-/* Space Invaders CV/PV boardset with an epoxy module encrypting the ROMs
-   (A0, A3 and A9 inverted) and the I/O address A9 inverted */
+/*
+ * Space Invaders CV/PV boardset with an epoxy module encrypting the ROMs
+ * (A0, A3 and A9 inverted) and the I/O address A9 inverted
+ */
 
 static ADDRESS_MAP_START( vortex_readport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x00, 0x00) AM_MIRROR(0x04) AM_READ(input_port_2_r)
@@ -389,12 +359,6 @@ static MACHINE_DRIVER_START( vortex )
 	MDRV_PALETTE_INIT(invadpt2)
 MACHINE_DRIVER_END
 
-
-/*******************************************************/
-/*                                                     */
-/* Cosmo                                               */
-/*                                                     */
-/*******************************************************/
 
 INPUT_PORTS_START( cosmo )
 	PORT_START_TAG("IN0")
@@ -488,12 +452,6 @@ static MACHINE_DRIVER_START( cosmo )
 MACHINE_DRIVER_END
 
 
-/*******************************************************/
-/*                                                     */
-/* ?????? "Super Earth Invasion"                       */
-/*                                                     */
-/*******************************************************/
-
 INPUT_PORTS_START( earthinv )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_UNKNOWN )
@@ -539,12 +497,6 @@ INPUT_PORTS_START( earthinv )
 	PORT_DIPSETTING(    0x01, DEF_STR( Cocktail ) )
 INPUT_PORTS_END
 
-
-/*******************************************************/
-/*                                                     */
-/* ?????? "Space Attack II"                            */
-/*                                                     */
-/*******************************************************/
 
 INPUT_PORTS_START( spaceatt )
 	PORT_START_TAG("IN0")
@@ -594,12 +546,6 @@ INPUT_PORTS_START( spaceatt )
 	PORT_BIT( 0xff, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 INPUT_PORTS_END
 
-
-/*******************************************************/
-/*                                                     */
-/* Zenitone Microsec "Invaders Revenge"                */
-/*                                                     */
-/*******************************************************/
 
 INPUT_PORTS_START( invrvnge )
 	PORT_START_TAG("IN0")
@@ -656,12 +602,6 @@ static MACHINE_DRIVER_START( invrvnge )
 	MDRV_VISIBLE_AREA(1*8, 31*8-1, 4*8, 32*8-1)
 MACHINE_DRIVER_END
 
-
-/*******************************************************/
-/*                                                     */
-/* Midway "Space Invaders II Cocktail"                 */
-/*                                                     */
-/*******************************************************/
 
 INPUT_PORTS_START( invad2ct )
 	PORT_START_TAG("IN0")
@@ -728,12 +668,6 @@ static MACHINE_DRIVER_START( invad2ct )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)
 MACHINE_DRIVER_END
 
-
-/*******************************************************/
-/*                                                     */
-/* Yachiyo "Space Stranger"                            */
-/*                                                     */
-/*******************************************************/
 
 static ADDRESS_MAP_START( sstrangr_readport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x41, 0x41) AM_READ(input_port_2_r)
@@ -819,12 +753,6 @@ static MACHINE_DRIVER_START( sstrangr )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)
 MACHINE_DRIVER_END
 
-
-/*******************************************************/
-/*                                                     */
-/* Yachiyo "Space Stranger 2"                          */
-/*                                                     */
-/*******************************************************/
 
 /* colour version of Space Stranger, board has Stranger 2 written on it */
 
@@ -915,12 +843,6 @@ static MACHINE_DRIVER_START( sstrngr2 )
 MACHINE_DRIVER_END
 
 
-/*******************************************************/
-/*                                                     */
-/* Taito "Space Laser"                                 */
-/*                                                     */
-/*******************************************************/
-
 INPUT_PORTS_START( spclaser )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_UNKNOWN )
@@ -955,22 +877,18 @@ INPUT_PORTS_START( spclaser )
 	PORT_DIPNAME( 0x08, 0x00, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( On ) )
-	/*PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(2)
-    PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_2WAY PORT_PLAYER(2)
-    PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_2WAY PORT_PLAYER(2)
-    PORT_DIPNAME( 0x80, 0x00, DEF_STR(Coinage) )
-    PORT_DIPSETTING(    0x00, "1 Coin/1 or 2 Players" )
-    PORT_DIPSETTING(    0x80, "1 Coin/1 Player  2 Coins/2 Players" )   Irrelevant, causes bugs*/
+	/*
+	 * PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(2)
+	 * PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_2WAY PORT_PLAYER(2)
+	 * PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_2WAY PORT_PLAYER(2)
+	 * PORT_DIPNAME( 0x80, 0x00, DEF_STR(Coinage) )
+	 * PORT_DIPSETTING(    0x00, "1 Coin/1 or 2 Players" )
+	 * PORT_DIPSETTING(    0x80, "1 Coin/1 Player  2 Coins/2 Players" )   Irrelevant, causes bugs
+	 */
 
 	PORT_START_TAG("FAKE")		/* Dummy port for cocktail mode (not used) */
 	PORT_BIT( 0xff, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 INPUT_PORTS_END
-
-/*******************************************************/
-/*                                                     */
-/* Space War (Leijac)                                  */
-/*                                                     */
-/*******************************************************/
 
 INPUT_PORTS_START( spcewarl )
 	PORT_START_TAG("IN0")
@@ -1017,12 +935,6 @@ INPUT_PORTS_START( spcewarl )
 	PORT_BIT( 0xff, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 INPUT_PORTS_END
 
-/*******************************************************/
-/*                                                     */
-/* Space War Part 3                                    */
-/*                                                     */
-/*******************************************************/
-
 INPUT_PORTS_START( spacewr3 )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_UNKNOWN )
@@ -1068,12 +980,6 @@ INPUT_PORTS_START( spacewr3 )
 	PORT_DIPSETTING(    0x01, DEF_STR( Cocktail ) )
 INPUT_PORTS_END
 
-
-/*******************************************************/
-/*                                                     */
-/* Taito "Galaxy Wars"                                 */
-/*                                                     */
-/*******************************************************/
 
 INPUT_PORTS_START( galxwars )
 	PORT_START_TAG("IN0")
@@ -1122,12 +1028,6 @@ INPUT_PORTS_START( galxwars )
 INPUT_PORTS_END
 
 
-/*******************************************************/
-/*                                                     */
-/* Taito "Lunar Rescue"                                */
-/*                                                     */
-/*******************************************************/
-
 INPUT_PORTS_START( lrescue )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_UNKNOWN )
@@ -1172,12 +1072,6 @@ INPUT_PORTS_START( lrescue )
 	PORT_DIPSETTING(    0x01, DEF_STR( Cocktail ) )
 INPUT_PORTS_END
 
-
-/*******************************************************/
-/*                                                     */
-/* Universal "Cosmic Monsters"                         */
-/*                                                     */
-/*******************************************************/
 
 INPUT_PORTS_START( cosmicmo )
 	PORT_START_TAG("IN0")
@@ -1227,12 +1121,6 @@ INPUT_PORTS_START( cosmicmo )
 INPUT_PORTS_END
 
 
-/*******************************************************/
-/*                                                     */
-/* Sidam "Invasion"                                    */
-/*                                                     */
-/*******************************************************/
-
 INPUT_PORTS_START( invasion )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_UNKNOWN )
@@ -1279,17 +1167,13 @@ INPUT_PORTS_END
 
 
 
-/*******************************************************/
-/*                                                     */
-/* Nichibutsu "Rolling Crash"                          */
-/*                                                     */
-/*******************************************************/
-
 static ADDRESS_MAP_START( rollingc_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x2000, 0x3fff) AM_READ(MRA8_RAM)
-//  AM_RANGE(0x2000, 0x2002) AM_READ(MRA8_RAM)
-//  AM_RANGE(0x2003, 0x2003) AM_READ(hack)
+/*
+ * AM_RANGE(0x2000, 0x2002) AM_READ(MRA8_RAM)
+ * AM_RANGE(0x2003, 0x2003) AM_READ(hack)
+ */
 	AM_RANGE(0x4000, 0x5fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0xa000, 0xbfff) AM_READ(schaser_colorram_r)
 	AM_RANGE(0xe400, 0xffff) AM_READ(MRA8_RAM)
@@ -1364,12 +1248,6 @@ MACHINE_DRIVER_END
 
 
 
-/*******************************************************/
-/*                                                     */
-/* Midway "Space Encounters"                           */
-/*                                                     */
-/*******************************************************/
-
 static ADDRESS_MAP_START( spcenctr_readport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x00, 0x00) AM_READ(spcenctr_port_0_r) /* These 2 ports use Gray's binary encoding */
 	AM_RANGE(0x01, 0x01) AM_READ(spcenctr_port_1_r)
@@ -1421,12 +1299,6 @@ static MACHINE_DRIVER_START( spcenctr )
 	/* sound hardware */
 MACHINE_DRIVER_END
 
-
-/*******************************************************/
-/*                                                     */
-/* Midway "Gun Fight"                                  */
-/*                                                     */
-/*******************************************************/
 
 static ADDRESS_MAP_START( gunfight_readport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x00, 0x00) AM_READ(input_port_0_r)
@@ -1510,12 +1382,6 @@ static MACHINE_DRIVER_START( gunfight )
 MACHINE_DRIVER_END
 
 
-/*******************************************************/
-/*                                                     */
-/* Midway "M-4"                                        */
-/*                                                     */
-/*******************************************************/
-
 INPUT_PORTS_START( m4 )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW,  IPT_UNUSED )
@@ -1565,12 +1431,6 @@ static MACHINE_DRIVER_START( m4 )
 MACHINE_DRIVER_END
 
 
-/*******************************************************/
-/*                                                     */
-/* Midway "Boot Hill"                                  */
-/*                                                     */
-/*******************************************************/
-
 INPUT_PORTS_START( boothill )
     /* Gun position uses bits 4-6, handled using fake paddles */
 	PORT_START_TAG("IN0")      /* Player 2 */
@@ -1592,7 +1452,7 @@ INPUT_PORTS_START( boothill )
 	PORT_DIPSETTING(    0x02, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( 1C_2C ) )
-//  PORT_DIPSETTING(    0x03, DEF_STR( 1C_2C ) )
+/* PORT_DIPSETTING(    0x03, DEF_STR( 1C_2C ) ) */
 	PORT_DIPNAME( 0x0c, 0x00, "Time" )
 	PORT_DIPSETTING(    0x00, "60 seconds" )
 	PORT_DIPSETTING(    0x04, "70 seconds" )
@@ -1626,12 +1486,6 @@ static MACHINE_DRIVER_START( boothill )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)
 MACHINE_DRIVER_END
 
-
-/*******************************************************/
-/*                                                     */
-/* Taito "Space Chaser"                                */
-/*                                                     */
-/*******************************************************/
 
 static ADDRESS_MAP_START( schaser_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_READ(MRA8_ROM)
@@ -1726,7 +1580,7 @@ static MACHINE_DRIVER_START( schaser )
 
 	MDRV_SOUND_ADD(SN76477, 0)
 	MDRV_SOUND_CONFIG(schaser_sn76477_interface)
-	// This will be routed to the discrete system when that feature is working.
+	/* This will be routed to the discrete system when that feature is working. */
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 
 	MDRV_SOUND_ADD_TAG("discrete", DISCRETE, 0)
@@ -1734,12 +1588,6 @@ static MACHINE_DRIVER_START( schaser )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
-
-/*******************************************************/
-/*                                                     */
-/* Taito "Space Chaser" (CV version)                   */
-/*                                                     */
-/*******************************************************/
 
 INPUT_PORTS_START( schasrcv )
 	PORT_START_TAG("IN0")
@@ -1784,22 +1632,16 @@ INPUT_PORTS_START( schasrcv )
 	PORT_DIPSETTING(    0x01, DEF_STR( Cocktail ) )
 INPUT_PORTS_END
 
-/*******************************************************/
-/*                                                     */
-/* Taito "Straight Flush"                              */
-/*                                                     */
-/*******************************************************/
-
 static int sfl_int=0;
 
 static READ8_HANDLER( sfl_input_r )
 {
-	sfl_int^=0x80;//vblank flag ?
+	sfl_int^=0x80; /* vblank flag ? */
 	return sfl_int|input_port_1_r(0);
 }
 
 static ADDRESS_MAP_START( sflush_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x1fff) AM_READ(MRA8_RAM) //?
+	AM_RANGE(0x0000, 0x1fff) AM_READ(MRA8_RAM) /* ? */
 	AM_RANGE(0x4000, 0x5fff) AM_READ(MRA8_RAM)
 	AM_RANGE(0xa000, 0xbfff) AM_READ(schaser_colorram_r)
 	AM_RANGE(0x8008, 0x8008) AM_READ(input_port_2_r)
@@ -1867,15 +1709,7 @@ INPUT_PORTS_END
 
 
 
-/*******************************************************/
-/*                                                     */
-/* Midway "Clowns"                                     */
-/*                                                     */
-/*******************************************************/
-
-/*
- * Clowns (EPROM version)
- */
+/* Clowns (EPROM version) */
 INPUT_PORTS_START( clowns )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0xff, 0x7f, IPT_PADDLE ) PORT_MINMAX(0x01,0xfe) PORT_SENSITIVITY(100) PORT_KEYDELTA(10) PORT_CENTERDELTA(0)
@@ -1910,8 +1744,10 @@ INPUT_PORTS_START( clowns )
 	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Lives ) )
 	PORT_DIPSETTING(    0x00, "3" )
 	PORT_DIPSETTING(    0x40, "4" )
-	/* Test Mode - Open Coin SW for RAM-ROM Test,
-    Close Coin SW for Springboard Alignment */
+	/*
+	 * Test Mode - Open Coin SW for RAM-ROM Test,
+	 * Close Coin SW for Springboard Alignment
+	 */
 	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Test) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( On ) )
@@ -1983,12 +1819,6 @@ static MACHINE_DRIVER_START( clowns )
 MACHINE_DRIVER_END
 
 
-/*******************************************************/
-/*                                                     */
-/* Midway "Guided Missile"                             */
-/*                                                     */
-/*******************************************************/
-
 INPUT_PORTS_START( gmissile )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -2030,12 +1860,6 @@ INPUT_PORTS_START( gmissile )
 	PORT_SERVICE( 0x80, IP_ACTIVE_LOW )
 INPUT_PORTS_END
 
-
-/*******************************************************/
-/*                                                     */
-/* Midway "280 ZZZAP"                                  */
-/*                                                     */
-/*******************************************************/
 
 INPUT_PORTS_START( 280zzzap )
 	PORT_START_TAG("IN0")
@@ -2081,12 +1905,6 @@ static MACHINE_DRIVER_START( 280zzzap )
 	/* sound hardware */
 MACHINE_DRIVER_END
 
-
-/*******************************************************/
-/*                                                     */
-/* Taito "Lupin III"                                   */
-/*                                                     */
-/*******************************************************/
 
 INPUT_PORTS_START( lupin3a )
 	PORT_START_TAG("IN0")
@@ -2147,12 +1965,6 @@ static MACHINE_DRIVER_START( lupin3a )
 MACHINE_DRIVER_END
 
 
-/*******************************************************/
-/*                                                     */
-/* Taito "Polaris"                                     */
-/*                                                     */
-/*******************************************************/
-
 INPUT_PORTS_START( polaris )
 
 	PORT_START_TAG("IN0")
@@ -2185,17 +1997,21 @@ INPUT_PORTS_START( polaris )
 	PORT_DIPSETTING(    0x01, "4" )
 	PORT_DIPSETTING(    0x02, "5" )
 	PORT_DIPSETTING(    0x03, "6" )
-	/* 0x04 should be Cabinet - Upright/Cocktail,
-       but until the cocktail hack is changed,
-       this will have to do. */
+	/*
+	 * 0x04 should be Cabinet - Upright/Cocktail,
+	 * but until the cocktail hack is changed,
+	 * this will have to do.
+	 */
 	PORT_DIPNAME( 0x04, 0x00, "Number of Controls" )
 	PORT_DIPSETTING(    0x00, "1" )
 	PORT_DIPSETTING(    0x04, "2" )
 	PORT_DIPNAME( 0x08, 0x00, "Invincible Test" )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( On ) )
-	/* The Demo Sounds dip switch does function.
-     * It allows the sonar sounds to play in demo mode. */
+	/*
+	 * The Demo Sounds dip switch does function.
+	 * It allows the sonar sounds to play in demo mode.
+	 */
 	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( On ) )
@@ -2250,12 +2066,6 @@ static MACHINE_DRIVER_START( polaris )
 MACHINE_DRIVER_END
 
 
-/*******************************************************/
-/*                                                     */
-/* Midway "Laguna Racer"                               */
-/*                                                     */
-/*******************************************************/
-
 INPUT_PORTS_START( lagunar )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x0f, 0x00, IPT_PEDAL ) PORT_MINMAX(0x00,0x0f) PORT_SENSITIVITY(100) PORT_KEYDELTA(64)	/* accelerator */
@@ -2291,12 +2101,6 @@ INPUT_PORTS_START( lagunar )
 INPUT_PORTS_END
 
 
-
-/*******************************************************/
-/*                                                     */
-/* Midway "Phantom II"                                 */
-/*                                                     */
-/*******************************************************/
 
 static PALETTE_INIT( phantom2 )
 {
@@ -2357,12 +2161,6 @@ static MACHINE_DRIVER_START( phantom2 )
 MACHINE_DRIVER_END
 
 
-/*******************************************************/
-/*                                                     */
-/* Midway "Dog Patch"                                  */
-/*                                                     */
-/*******************************************************/
-
 INPUT_PORTS_START( dogpatch )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )
@@ -2400,12 +2198,6 @@ INPUT_PORTS_START( dogpatch )
 	PORT_DIPSETTING(    0x00, "275 Pts" )
 INPUT_PORTS_END
 
-
-/*******************************************************/
-/*                                                     */
-/* Midway "4 Player Bowling"                           */
-/*                                                     */
-/*******************************************************/
 
 static ADDRESS_MAP_START( bowler_readport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x01, 0x01) AM_READ(c8080bw_shift_data_comp_r)
@@ -2475,12 +2267,6 @@ static MACHINE_DRIVER_START( bowler )
 MACHINE_DRIVER_END
 
 
-/*******************************************************/
-/*                                                     */
-/* Midway "Shuffleboard"                               */
-/*                                                     */
-/*******************************************************/
-
 static ADDRESS_MAP_START( shuffle_readport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x01, 0x01) AM_READ(c8080bw_shift_data_r)
 	AM_RANGE(0x02, 0x02) AM_READ(input_port_0_r)				/* dip switch */
@@ -2495,7 +2281,7 @@ INPUT_PORTS_START( shuffle )
 	PORT_DIPSETTING(    0x00, DEF_STR( English ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( French ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( German ) )
-  /*PORT_DIPSETTING(    0x03, DEF_STR( German ) )*/
+  /* PORT_DIPSETTING(    0x03, DEF_STR( German ) ) */
 	PORT_DIPNAME( 0x0c, 0x04, "Points to Win" )
 	PORT_DIPSETTING(    0x00, "25" )
 	PORT_DIPSETTING(    0x04, "35" )
@@ -2539,12 +2325,6 @@ static MACHINE_DRIVER_START( shuffle )
 MACHINE_DRIVER_END
 
 
-/*******************************************************/
-/*                                                     */
-/* Midway "Sea Wolf"                                   */
-/*                                                     */
-/*******************************************************/
-
 static ADDRESS_MAP_START( seawolf_readport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x00, 0x00) AM_READ(c8080bw_shift_data_rev_r)
 	AM_RANGE(0x01, 0x01) AM_READ(input_port_0_r)
@@ -2570,7 +2350,7 @@ INPUT_PORTS_START( seawolf )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x0c, DEF_STR( 2C_3C ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( 1C_2C ) )
-	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_TILT ) // Reset High Scores
+	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_TILT ) /* Reset High Scores */
 	PORT_DIPNAME( 0xe0, 0x20, "Extended Play" )
 	PORT_DIPSETTING(    0x00, DEF_STR( None ) )
 	PORT_DIPSETTING(    0x20, "2000" )
@@ -2598,12 +2378,6 @@ static MACHINE_DRIVER_START( seawolf )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)
 MACHINE_DRIVER_END
 
-
-/*******************************************************/
-/*                                                     */
-/* Midway "Blue Shark"                                 */
-/*                                                     */
-/*******************************************************/
 
 INPUT_PORTS_START( blueshrk )
 	PORT_START_TAG("IN0")
@@ -2633,12 +2407,6 @@ static MACHINE_DRIVER_START( blueshrk )
 	/* sound hardware */
 MACHINE_DRIVER_END
 
-
-/*******************************************************/
-/*                                                     */
-/* Midway "Desert Gun"                                 */
-/*                                                     */
-/*******************************************************/
 
 INPUT_PORTS_START( desertgu )
 	PORT_START_TAG("IN0")
@@ -2678,12 +2446,6 @@ static MACHINE_DRIVER_START( desertgu )
 	/* sound hardware */
 MACHINE_DRIVER_END
 
-
-/*******************************************************/
-/*                                                     */
-/* Midway "Extra Innings"                              */
-/*                                                     */
-/*******************************************************/
 
 /*
  * The cocktail version has independent bat, pitch, and field controls
@@ -2726,12 +2488,6 @@ INPUT_PORTS_START( einnings )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_COIN1 )
 INPUT_PORTS_END
 
-
-/*******************************************************/
-/*                                                     */
-/* Midway "Amazing Maze"                               */
-/*                                                     */
-/*******************************************************/
 
 INPUT_PORTS_START( maze )
 	PORT_START_TAG("IN0")
@@ -2782,12 +2538,6 @@ INPUT_PORTS_START( maze )
 INPUT_PORTS_END
 
 
-/*******************************************************/
-/*                                                     */
-/* Midway "Tornado Baseball"                           */
-/*                                                     */
-/*******************************************************/
-
 INPUT_PORTS_START( tornbase )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_BUTTON3) PORT_PLAYER(1)
@@ -2833,12 +2583,6 @@ INPUT_PORTS_START( tornbase )
 	PORT_SERVICE( 0x80, IP_ACTIVE_HIGH )
 INPUT_PORTS_END
 
-
-/*******************************************************/
-/*                                                     */
-/* Midway "Checkmate"                                  */
-/*                                                     */
-/*******************************************************/
 
 static ADDRESS_MAP_START( checkmat_readport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x00, 0x00) AM_READ(input_port_0_r)
@@ -2912,12 +2656,6 @@ static MACHINE_DRIVER_START( checkmat )
 	/* sound hardware */
 MACHINE_DRIVER_END
 
-
-/*******************************************************/
-/*                                                     */
-/* Taito "Ozma Wars"                                   */
-/*                                                     */
-/*******************************************************/
 
 INPUT_PORTS_START( ozmawars )
 	PORT_START_TAG("IN0")
@@ -3009,12 +2747,6 @@ INPUT_PORTS_END
 
 
 
-/*******************************************************/
-/*                                                     */
-/* Emag "Super Invaders"                               */
-/*                                                     */
-/*******************************************************/
-
 INPUT_PORTS_START( sinvemag )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_UNKNOWN )
@@ -3064,12 +2796,6 @@ INPUT_PORTS_END
 
 
 
-/*******************************************************/
-/*                                                     */
-/* Jatre Specter (Taito?)                              */
-/*                                                     */
-/*******************************************************/
-
 INPUT_PORTS_START( jspecter )
 
 	PORT_START_TAG("IN0")
@@ -3090,7 +2816,7 @@ INPUT_PORTS_START( jspecter )
 	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_BUTTON1 )
 	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_2WAY
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_2WAY
-	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Difficulty ) ) //Bug reports imply this is a toggle switch, confirm?
+	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Difficulty ) ) /* Bug reports imply this is a toggle switch, confirm? */
 	PORT_DIPSETTING(    0x80, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Hard ) )
 
@@ -3119,12 +2845,6 @@ INPUT_PORTS_START( jspecter )
 	PORT_DIPSETTING(    0x01, DEF_STR( Cocktail ) )
 INPUT_PORTS_END
 
-
-/*******************************************************/
-/*                                                     */
-/* Taito "Balloon Bomber"                              */
-/*                                                     */
-/*******************************************************/
 
 INPUT_PORTS_START( ballbomb )
 	PORT_START_TAG("IN0")
@@ -3195,12 +2915,6 @@ static MACHINE_DRIVER_START( ballbomb )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
-
-/*******************************************************/
-/*                                                     */
-/* Wing "Yosaku To Donbei"                             */
-/*                                                     */
-/*******************************************************/
 
 static ADDRESS_MAP_START( yosakdon_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_READ(MRA8_ROM)
@@ -3293,12 +3007,6 @@ static MACHINE_DRIVER_START( yosakdon )
 MACHINE_DRIVER_END
 
 
-/*******************************************************/
-/*                                                     */
-/* Leijac "Space King"                                 */
-/*                                                     */
-/*******************************************************/
-
 INPUT_PORTS_START( spceking )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_UNKNOWN )
@@ -3345,12 +3053,6 @@ INPUT_PORTS_START( spceking )
 	PORT_DIPSETTING(    0x01, DEF_STR( Cocktail ) )
 INPUT_PORTS_END
 
-/*******************************************************/
-/*                                                     */
-/* Taito "Steel Worker"                                */
-/*                                                     */
-/*******************************************************/
-
 
 static WRITE8_HANDLER( steelwkr_sh_port_3_w )
 {
@@ -3358,7 +3060,7 @@ static WRITE8_HANDLER( steelwkr_sh_port_3_w )
 }
 
 static ADDRESS_MAP_START( steelwkr_readport, ADDRESS_SPACE_IO, 8 )
-/*	AM_RANGE(0x00, 0x00) AM_READ(input_port_0_r) */
+/* AM_RANGE(0x00, 0x00) AM_READ(input_port_0_r) */
 	AM_RANGE(0x01, 0x01) AM_READ(input_port_1_r)
 	AM_RANGE(0x02, 0x02) AM_READ(input_port_2_r)
 	AM_RANGE(0x03, 0x03) AM_READ(c8080bw_shift_data_r)
@@ -3373,15 +3075,15 @@ ADDRESS_MAP_END
 INPUT_PORTS_START( steelwkr )
 	PORT_START_TAG("IN0")
 /*
-	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_UNKNOWN )
-	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_UNKNOWN )
-	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_UNKNOWN )
-	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_UNKNOWN )
-	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_UNKNOWN )
-	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_UNKNOWN )
-	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_UNKNOWN )
-	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_UNKNOWN )
-*/
+ * PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_UNKNOWN )
+ * PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_UNKNOWN )
+ * PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_UNKNOWN )
+ * PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_UNKNOWN )
+ * PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_UNKNOWN )
+ * PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_UNKNOWN )
+ * PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_UNKNOWN )
+ * PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_UNKNOWN )
+ */
 	PORT_START_TAG("IN1")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW,  IPT_COIN1 )
 	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_START2 )
@@ -3425,12 +3127,6 @@ static MACHINE_DRIVER_START( steelwkr )
 	MDRV_PALETTE_INIT(invadpt2)
 MACHINE_DRIVER_END
 
-/*******************************************************/
-/*                                                     */
-/* Taito  "Indian battle"                                 */
-/*                                                     */
-/*******************************************************/
-
 INPUT_PORTS_START( indianbt )
 
 	PORT_START_TAG("IN0")
@@ -3469,27 +3165,25 @@ INPUT_PORTS_START( indianbt )
 INPUT_PORTS_END
 
 
-/*
- Protection / sound hw checks ?
-
- ld    a ,$b
- out  ($03),a
- out  ($01),a
- in   a,($00)
- and  $f0
- cp   $10
- jp   nz,$3000
- ld   a,$03
- out  ($03),a
- out  ($01),a
- in   a,($00)
- jp   $5de7
- and  $f0
- jp   z,$052b
- jp   $3000
-
-*/
-
+/**
+ * Protection / sound hw checks ?
+ *
+ * ld    a ,$b
+ * out  ($03),a
+ * out  ($01),a
+ * in   a,($00)
+ * and  $f0
+ * cp   $10
+ * jp   nz,$3000
+ * ld   a,$03
+ * out  ($03),a
+ * out  ($01),a
+ * in   a,($00)
+ * jp   $5de7
+ * and  $f0
+ * jp   z,$052b
+ * jp   $3000
+ */
 static READ8_HANDLER(indianbt_r)
 {
 	switch(activecpu_get_pc())
@@ -3601,27 +3295,25 @@ static MACHINE_DRIVER_START( lupin3 )
 MACHINE_DRIVER_END
 
 
-/*****************************************************
-
- Omori "Shuttle Invader" ??
-
- 8080 CPU
-
- 1x  SN76477
- 2x  SN75452
- 4x  8216 RAM
- 2x  TMS4045 RAM
- 16x MCM4027 RAM
- 1x  empty small socket. maybe (missing) PROM?
- 1x  8 position dipsw
- 1x  556
- 1x  458
- 1x  lm380 (amp chip)
-
- xtal 18MHz
- xtal 5.545MHz
-
-******************************************************/
+/*
+ * Omori "Shuttle Invader" ??
+ *
+ * 8080 CPU
+ *
+ * 1x  SN76477
+ * 2x  SN75452
+ * 4x  8216 RAM
+ * 2x  TMS4045 RAM
+ * 16x MCM4027 RAM
+ * 1x  empty small socket. maybe (missing) PROM?
+ * 1x  8 position dipsw
+ * 1x  556
+ * 1x  458
+ * 1x  lm380 (amp chip)
+ *
+ * xtal 18MHz
+ * xtal 5.545MHz
+ */
 
 INPUT_PORTS_START( shuttlei )
 	PORT_START_TAG("DSW")
@@ -5583,9 +5275,9 @@ ROM_START( invad2ct )
 ROM_END
 
 /* 640                                                                          "Midway", "Space Walk" */
-/* 749                                                                          "Midway", "4 Player Bowling Alley (cocktail) "*/
+/* 749                                                                          "Midway", "4 Player Bowling Alley (cocktail) " */
 /* 852 */ GAME( 1980, invaddlx, invadpt2, invaders, invadpt2, invaddlx, ROT270, "Taito (Midway license)", "Space Invaders Deluxe", 0 )
-/* 870                                                                          "Midway", "Space Invaders Deluxe (cocktail) "*/
+/* 870                                                                          "Midway", "Space Invaders Deluxe (cocktail) " */
 
 /* Taito games */
 

@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Phil Bennett
-/***************************************************************************
-
-    Kyuukoukabakugekitai - Dive Bomber Squad
-    (C) Konami 1989
-    GX840 PWB35165
-
-***************************************************************************/
+/*
+ * Kyuukoukabakugekitai - Dive Bomber Squad
+ * (C) Konami 1989
+ * GX840 PWB35165
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"

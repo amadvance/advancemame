@@ -1,9 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde, Angelo Salese
-/*  Taito Wolf System
-
-    Driver by Ville Linde
-*/
+/*
+ * Taito Wolf System
+ *
+ * Driver by Ville Linde
+ */
 
 #include "driver.h"
 #include "memconv.h"
@@ -111,7 +112,7 @@ static WRITE32_HANDLER(at32_dma8237_1_w)
 
 
 
-// Intel 82439TX System Controller (MXTC)
+/* Intel 82439TX System Controller (MXTC) */
 static UINT8 mxtc_config_reg[256];
 
 static UINT8 mxtc_config_r(int function, int reg)
@@ -125,13 +126,13 @@ static void mxtc_config_w(int function, int reg, UINT8 data)
 
 	switch(reg)
 	{
-		case 0x59:		// PAM0
+		case 0x59:		/* PAM0 */
 		{
-			if (data & 0x10)		// enable RAM access to region 0xf0000 - 0xfffff
+			if (data & 0x10)		/* enable RAM access to region 0xf0000 - 0xfffff */
 			{
 				memory_set_bankptr(1, bios_ram);
 			}
-			else					// disable RAM access (reads go to BIOS ROM)
+			else					/* disable RAM access (reads go to BIOS ROM) */
 			{
 				memory_set_bankptr(1, memory_region(REGION_USER1) + 0x30000);
 			}
@@ -194,7 +195,7 @@ static void intel82439tx_pci_w(int function, int reg, UINT32 data, UINT32 mem_ma
 	}
 }
 
-// Intel 82371AB PCI-to-ISA / IDE bridge (PIIX4)
+/* Intel 82371AB PCI-to-ISA / IDE bridge (PIIX4) */
 static UINT8 piix4_config_reg[4][256];
 
 static UINT8 piix4_config_r(int function, int reg)
@@ -249,7 +250,9 @@ static void intel82371ab_pci_w(int function, int reg, UINT32 data, UINT32 mem_ma
 	}
 }
 
-// ISA Plug-n-Play
+/**
+ * ISA Plug-n-Play
+ */
 static WRITE32_HANDLER( pnp_config_w )
 {
 	if (!(mem_mask & 0x0000ff00))
@@ -290,13 +293,11 @@ static WRITE32_HANDLER( fdc_w )
 
 static WRITE32_HANDLER(bios_ram_w)
 {
-	if (mxtc_config_reg[0x59] & 0x20)		// write to RAM if this region is write-enabled
+	if (mxtc_config_reg[0x59] & 0x20)		/* write to RAM if this region is write-enabled */
 	{
 		COMBINE_DATA(bios_ram + offset);
 	}
 }
-
-/*****************************************************************************/
 
 static ADDRESS_MAP_START( taitowlf_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x00000000, 0x0009ffff) AM_RAM
@@ -327,8 +328,6 @@ static ADDRESS_MAP_START(taitowlf_io, ADDRESS_SPACE_IO, 32)
 	AM_RANGE(0x0a78, 0x0a7b) AM_WRITE(pnp_data_w)
 	AM_RANGE(0x0cf8, 0x0cff) AM_READWRITE(pci_32le_r,				pci_32le_w)
 ADDRESS_MAP_END
-
-/*****************************************************************************/
 
 static const gfx_layout CGA_charlayout =
 {
@@ -490,21 +489,19 @@ static DRIVER_INIT( taitowlf )
 	ide_controller_init(0, &ide_intf);
 }
 
-/*****************************************************************************/
-
 ROM_START(pf2012)
 	ROM_REGION32_LE(0x40000, REGION_USER1, ROMREGION_ERASEFF)
-	// TAITO Ver1.0 1998/5/7
+	/* TAITO Ver1.0 1998/5/7 */
 	ROM_LOAD("p5tx-la_861.u16", 0x20000, 0x20000, CRC(a4d4a0fc) SHA1(af3a49a1bee416b58a61af28473f3dac0a4160c8))
 
 	ROM_REGION(0x08100, REGION_GFX1, 0)
     ROM_LOAD("cga.chr",     0x00000, 0x01000, CRC(42009069) SHA1(ed08559ce2d7f97f68b9f540bddad5b6295294dd))
 
-	ROM_REGION32_LE(0x400000, REGION_USER3, 0)		// Program ROM disk
+	ROM_REGION32_LE(0x400000, REGION_USER3, 0)		/* Program ROM disk */
 	ROM_LOAD("u1.bin", 0x000000, 0x200000, CRC(8f4c09cb) SHA1(0969a92fec819868881683c580f9e01cbedf4ad2))
 	ROM_LOAD("u2.bin", 0x200000, 0x200000, CRC(59881781) SHA1(85ff074ab2a922eac37cf96f0bf153a2dac55aa4))
 
-	ROM_REGION32_LE(0x4000000, REGION_USER4, 0)		// Data ROM disk
+	ROM_REGION32_LE(0x4000000, REGION_USER4, 0)		/* Data ROM disk */
 	ROM_LOAD("e59-01.u20", 0x0000000, 0x800000, CRC(60f2ce4a) SHA1(322dd62022527997ecc655347fdf75a092aefa8a) )
 	ROM_LOAD("e59-02.u23", 0x0800000, 0x800000, CRC(626df682) SHA1(35bb4f91201734ce7ccdc640a75030aaca3d1151) )
 	ROM_LOAD("e59-03.u26", 0x1000000, 0x800000, CRC(74e4efde) SHA1(630235c2e4a11f615b5f3b8c93e1e645da09eefe) )
@@ -514,21 +511,19 @@ ROM_START(pf2012)
 	ROM_LOAD("e59-07.u22", 0x3000000, 0x800000, CRC(1f0ddcdc) SHA1(72ffe08f5effab093bdfe9863f8a11f80e914272) )
 	ROM_LOAD("e59-08.u25", 0x3800000, 0x800000, CRC(8db38ffd) SHA1(4b71ea86fb774ba6a8ac45abf4191af64af007e7) )
 
-	ROM_REGION(0x1400000, REGION_SOUND1, 0)			// ZOOM sample data
+	ROM_REGION(0x1400000, REGION_SOUND1, 0)			/* ZOOM sample data */
 	ROM_LOAD("e59-09.u29", 0x0000000, 0x800000, CRC(d0da5c50) SHA1(56fb3c38f35244720d32a44fed28e6b58c7851f7) )
 	ROM_LOAD("e59-10.u32", 0x0800000, 0x800000, CRC(4c0e0a5c) SHA1(6454befa3a1dd532eb2a760129dcd7e611508730) )
 	ROM_LOAD("e59-11.u33", 0x1000000, 0x400000, CRC(c90a896d) SHA1(2b62992f20e4ca9634e7953fe2c553906de44f04) )
 
-	ROM_REGION(0x180000, REGION_CPU2, 0)			// MN10200 program
+	ROM_REGION(0x180000, REGION_CPU2, 0)			/* MN10200 program */
 	ROM_LOAD("e59-12.u13", 0x000000, 0x80000, CRC(9a473a7e) SHA1(b0ec7b0ae2b33a32da98899aa79d44e8e318ceb7) )
 	ROM_LOAD("e59-13.u15", 0x080000, 0x80000, CRC(77719880) SHA1(8382dd2dfb0dae60a3831ed6d3ff08539e2d94eb) )
 	ROM_LOAD("e59-14.u14", 0x100000, 0x40000, CRC(d440887c) SHA1(d965871860d757bc9111e9adb2303a633c662d6b) )
 	ROM_LOAD("e59-15.u16", 0x140000, 0x40000, CRC(eae8e523) SHA1(8a054d3ded7248a7906c4f0bec755ddce53e2023) )
 
-	ROM_REGION(0x20000, REGION_USER5, 0)			// bootscreen
+	ROM_REGION(0x20000, REGION_USER5, 0)			/* bootscreen */
 	ROM_LOAD("e58-04.u71", 0x000000, 0x20000, CRC(500e6113) SHA1(93226706517c02e336f96bdf9443785158e7becf) )
 ROM_END
-
-/*****************************************************************************/
 
 GAME(1998, pf2012, 0,	taitowlf, taitowlf, taitowlf,	ROT0,   "Taito",  "Psychic Force 2012 (Ver 2.04J)", GAME_NOT_WORKING | GAME_NO_SOUND);

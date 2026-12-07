@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino
-/***************************************************************************
-
-    Ninja Gaiden / Tecmo Knights Video Hardware
-
-***************************************************************************/
+/*
+ * Ninja Gaiden / Tecmo Knights Video Hardware
+ */
 
 #include "driver.h"
 
@@ -15,12 +13,6 @@ int raiga_alpha;
 
 static tilemap *text_layer,*foreground,*background;
 static mame_bitmap *sprite_bitmap, *tile_bitmap_bg, *tile_bitmap_fg;
-
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
 
 static void get_bg_tile_info(int tile_index)
 {
@@ -71,12 +63,9 @@ static void get_tx_tile_info(int tile_index)
 }
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( gaiden )
 {
 	/* set up tile layers */
@@ -151,12 +140,6 @@ VIDEO_START( drgnbowl )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE16_HANDLER( gaiden_flip_w )
 {
@@ -237,7 +220,7 @@ WRITE16_HANDLER( gaiden_sproffsety_w )
 {
 	if (ACCESSING_LSB) {
 		spr_offset_y = data;
-		// handled in draw_sprites
+		/* handled in draw_sprites */
 	}
 }
 
@@ -278,13 +261,9 @@ WRITE16_HANDLER( gaiden_videoram_w )
 
 
 
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
-
-/* mix & blend the paletted 16-bit tile and sprite bitmaps into an RGB 32-bit bitmap */
+/**
+ * Mix & blend the paletted 16-bit tile and sprite bitmaps into an RGB 32-bit bitmap
+ */
 static void blendbitmaps(
 		mame_bitmap *dest,mame_bitmap *src1,mame_bitmap *src2,mame_bitmap *src3,
 		int sx,int sy,const rectangle *clip)
@@ -394,7 +373,8 @@ static void blendbitmaps(
 	}
 }
 
-/* sprite format:
+/*
+ * sprite format:
  *
  *  word        bit                 usage
  * --------+-fedcba9876543210-+----------------
@@ -542,7 +522,8 @@ skip_sprite:
 }
 
 
-/* sprite format:
+/**
+ * Sprite format:
  *
  *  word        bit                 usage
  * --------+-fedcba9876543210-+----------------
@@ -559,7 +540,6 @@ skip_sprite:
  * 0x400   |-------------xxxx | color
  *         |---------x------- | x position (high bit)
  */
-
 static void drgnbowl_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	int i, code, color, x, y, flipx, flipy, priority_mask;
@@ -590,7 +570,7 @@ static void drgnbowl_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect
 				TRANSPARENCY_PEN,15,
 				priority_mask);
 
-		/* wrap x*/
+		/* wrap x */
 		pdrawgfx(bitmap,Machine->gfx[3],
 				code,
 				color,flipx,flipy,x-512,y,
@@ -624,8 +604,10 @@ VIDEO_UPDATE( raiga )
 	/* draw tilemaps into a 16-bit bitmap */
 	tilemap_draw(tile_bitmap_bg, cliprect,background, 0, 1);
 	tilemap_draw(tile_bitmap_fg, cliprect,foreground, 0, 2);
-	/* draw the blended tiles at a lower priority
-       so sprites covered by them will still be drawn */
+	/*
+	 * draw the blended tiles at a lower priority
+	 * so sprites covered by them will still be drawn
+	 */
 	tilemap_draw(tile_bitmap_fg, cliprect,foreground, 1, 0);
 	tilemap_draw(tile_bitmap_fg, cliprect,text_layer, 0, 4);
 

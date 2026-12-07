@@ -1,147 +1,142 @@
 // license:BSD-3-Clause
 // copyright-holders:Carlos A. Lozano, Rob Rosenbrock, Phil Stroffolino
-/***************************************************************************
-
-Solar Warrior / Xain'd Sleena
-Technos, 1986
-
-PCB Layout
-----------
-
-Top Board
-
-TA-0019-P1-03
-|------------------------------------------------------------------------|
-|M51516 YM3014 YM2203 YM2203 68A09 P2-0.49                               |
-|       YM3014                                                           |
-|                                  6116                                 |--|
-|                                                                       |  |
-|        2018                      *                                    |  |
-|        6148                                                           |  |
-|                           PT-0.59                                     |  |
-|                                  P3-0.46                              |  |
-|                                                                       |  |
-|J                                                                      |  |
-|A    DSW2                         P4-0.45                              |--|
-|M                                                     2018              |
-|M                                                                       |
-|A                                 P5-0.44                               |
-|     DSW1                                                               |
-|                                                                       |--|
-|                                  P6-0.43                              |  |
-|            68B09                                                      |  |
-|                                              68B09                    |  |
-|                   P9-02.66       P7-0.42                              |  |
-|                                                                       |  |
-|                                                                       |  |
-| 68705             PA-03.65       P8-0.41                              |  |
-| (PZ-0.113)                                P1-02.29  P0-02.15   6264   |--|
-|                                                                        |
-|                                  *                                     |
-|------------------------------------------------------------------------|
-Notes:
-        6809 - Hitachi HD68A09 / HD68B09 CPU, running at 1.500MHz [12/8] (x3, DIP40)
-      YM2203 - Yamaha YM2203C sound chip, running at 3.000MHz [12/4] (x2, DIP40)
-       68705 - Motorola MC68705P5S Microcontroller, running at 3.000MHz [12/4] (labelled 'PZ-0, DIP28)
-           * - Empty socket
-        6264 - Hitachi HM6264LP-15 8K x8 SRAM (DIP28)
-        2018 - Toshiba TMM2018D-45 2K x8 SRAM (DIP24)
-        6148 - Hitachi HM6148HP-45 1K x4 SRAM (DIP18)
-        6116 - Hitachi HM6116LP-3 2K x8 SRAM (DIP24)
-
-       VSync - 57Hz
-
-        ROMs - Name         Device       Use
-               P9-02.66     TMM24256   \ CPU1 program
-               PA-03.65     MBM27256   /
-
-               P0-02.15     TMM24256   \ CPU2 program
-               P1-02.29     TMM24256   /
-
-               P2-0.49      TMM24256     Sound CPU program
-
-               P3-0.46      TMM24256   / GFX
-               P4-0.45      TMM24256   |
-               P5-0.44      TMM24256   |
-               P6-0.43      TMM24256   |
-               P7-0.42      TMM24256   |
-               P8-0.41      TMM24256   /
-
-Bottom Board
-
-TA-0019-P2-03
-|------------------------------------------------------------------------|
-|    PK-0.136  PC-0.114                                                  |
-|    PL-0.135  PD-0.113                                                  |
-|                                                                       |--|
-|    PM-0.134  PE-0.112                                                 |  |
-|    PN-02.133 PF-02.111                                                |  |
-|                                                                       |  |
-|           2018                                                        |  |
-|                                                                       |  |
-|    PO-0.131  PG-0.109                                                 |  |
-|                                                                       |  |
-|    PP-0.130  PH-0.108                                                 |--|
-|                                                                  12MHz |
-|    PQ-0.129  PI-0.107                                PB-0.24           |
-|                                                                        |
-|    PR-0.128  PJ-0.106                                6116              |
-|                                                                       |--|
-|         2018                                                          |  |
-|                                                                       |  |
-|                                                                       |  |
-|                                                                       |  |
-|                                                                       |  |
-|                                                                       |  |
-|         2018                                                   2018   |  |
-|                                                                       |--|
-|             2018                                                       |
-|             2018                                                       |
-|------------------------------------------------------------------------|
-Notes:
-        2018 - Toshiba TMM2018D-45 2K x8 SRAM (DIP24)
-
-        ROMs - Name         Device       Use
-               PB-0.24      TMM24256   / GFX
-               PC-0.114     TMM24256   |
-               PD-0.113     TMM24256   |
-               PE-0.112     TMM24256   |
-               PF-02.111    MBM27256   |
-               PG-0.109     TMM24256   |
-               PH-0.108     TMM24256   |
-               PI-0.107     TMM24256   |
-               PJ-0.106     TMM24256   |
-               PK-0.136     TMM24256   |
-               PL-0.135     TMM24256   |
-               PM-0.134     TMM24256   |
-               PN-02.133    MBM27256   |
-               PO-0.131     TMM24256   |
-               PP-0.130     TMM24256   |
-               PQ-0.129     TMM24256   |
-               PR-0.128     TMM24256   /
-
-
-Driver by Carlos A. Lozano & Rob Rosenbrock & Phil Stroffolino
-Updates by Bryan McPhail, 12/12/2004:
-    Fixed NMI & FIRQ handling according to schematics.
-    Fixed clock speeds.
-    Implemented GFX priority register/priority PROM
-
-    Xain has a semi-bug that shows up in MAME - at 0xa26b there is a tight
-    loop that checks for the VBLANK input bit going high.  However at the
-    start of a game the VBLANK interrupt routine doesn't return before
-    the VBLANK input bit goes low (VBLANK is held high for 8 scanlines only).
-    This would cause the emulation to hang, but it would work on the real
-    board because the instruction currently being decoded would finish
-    before the NMI was taken, so the VBLANK bit and NMI are not actually
-    exactly synchronised in practice.  This is currently hacked in MAME
-    by raising the VBLANK bit a scanline early.
-
-
-TODO:
-    - 68705 microcontroller not dumped, patched out.
-
-***************************************************************************/
+/*
+ * Solar Warrior / Xain'd Sleena
+ * Technos, 1986
+ *
+ * PCB Layout
+ *
+ * Top Board
+ *
+ * TA-0019-P1-03
+ * |------------------------------------------------------------------------|
+ * |M51516 YM3014 YM2203 YM2203 68A09 P2-0.49                               |
+ * |       YM3014                                                           |
+ * |                                  6116                                 |--|
+ * |                                                                       |  |
+ * |        2018                      *                                    |  |
+ * |        6148                                                           |  |
+ * |                           PT-0.59                                     |  |
+ * |                                  P3-0.46                              |  |
+ * |                                                                       |  |
+ * |J                                                                      |  |
+ * |A    DSW2                         P4-0.45                              |--|
+ * |M                                                     2018              |
+ * |M                                                                       |
+ * |A                                 P5-0.44                               |
+ * |     DSW1                                                               |
+ * |                                                                       |--|
+ * |                                  P6-0.43                              |  |
+ * |            68B09                                                      |  |
+ * |                                              68B09                    |  |
+ * |                   P9-02.66       P7-0.42                              |  |
+ * |                                                                       |  |
+ * |                                                                       |  |
+ * | 68705             PA-03.65       P8-0.41                              |  |
+ * | (PZ-0.113)                                P1-02.29  P0-02.15   6264   |--|
+ * |                                                                        |
+ * |                                  *                                     |
+ * |------------------------------------------------------------------------|
+ * Notes:
+ *         6809 - Hitachi HD68A09 / HD68B09 CPU, running at 1.500MHz [12/8] (x3, DIP40)
+ *       YM2203 - Yamaha YM2203C sound chip, running at 3.000MHz [12/4] (x2, DIP40)
+ *        68705 - Motorola MC68705P5S Microcontroller, running at 3.000MHz [12/4] (labelled 'PZ-0, DIP28)
+ *            * - Empty socket
+ *         6264 - Hitachi HM6264LP-15 8K x8 SRAM (DIP28)
+ *         2018 - Toshiba TMM2018D-45 2K x8 SRAM (DIP24)
+ *         6148 - Hitachi HM6148HP-45 1K x4 SRAM (DIP18)
+ *         6116 - Hitachi HM6116LP-3 2K x8 SRAM (DIP24)
+ *
+ *        VSync - 57Hz
+ *
+ *         ROMs - Name         Device       Use
+ *                P9-02.66     TMM24256   \ CPU1 program
+ *                PA-03.65     MBM27256   /
+ *
+ *                P0-02.15     TMM24256   \ CPU2 program
+ *                P1-02.29     TMM24256   /
+ *
+ *                P2-0.49      TMM24256     Sound CPU program
+ *
+ *                P3-0.46      TMM24256   / GFX
+ *                P4-0.45      TMM24256   |
+ *                P5-0.44      TMM24256   |
+ *                P6-0.43      TMM24256   |
+ *                P7-0.42      TMM24256   |
+ *                P8-0.41      TMM24256   /
+ *
+ * Bottom Board
+ *
+ * TA-0019-P2-03
+ * |------------------------------------------------------------------------|
+ * |    PK-0.136  PC-0.114                                                  |
+ * |    PL-0.135  PD-0.113                                                  |
+ * |                                                                       |--|
+ * |    PM-0.134  PE-0.112                                                 |  |
+ * |    PN-02.133 PF-02.111                                                |  |
+ * |                                                                       |  |
+ * |           2018                                                        |  |
+ * |                                                                       |  |
+ * |    PO-0.131  PG-0.109                                                 |  |
+ * |                                                                       |  |
+ * |    PP-0.130  PH-0.108                                                 |--|
+ * |                                                                  12MHz |
+ * |    PQ-0.129  PI-0.107                                PB-0.24           |
+ * |                                                                        |
+ * |    PR-0.128  PJ-0.106                                6116              |
+ * |                                                                       |--|
+ * |         2018                                                          |  |
+ * |                                                                       |  |
+ * |                                                                       |  |
+ * |                                                                       |  |
+ * |                                                                       |  |
+ * |                                                                       |  |
+ * |         2018                                                   2018   |  |
+ * |                                                                       |--|
+ * |             2018                                                       |
+ * |             2018                                                       |
+ * |------------------------------------------------------------------------|
+ * Notes:
+ *         2018 - Toshiba TMM2018D-45 2K x8 SRAM (DIP24)
+ *
+ *         ROMs - Name         Device       Use
+ *                PB-0.24      TMM24256   / GFX
+ *                PC-0.114     TMM24256   |
+ *                PD-0.113     TMM24256   |
+ *                PE-0.112     TMM24256   |
+ *                PF-02.111    MBM27256   |
+ *                PG-0.109     TMM24256   |
+ *                PH-0.108     TMM24256   |
+ *                PI-0.107     TMM24256   |
+ *                PJ-0.106     TMM24256   |
+ *                PK-0.136     TMM24256   |
+ *                PL-0.135     TMM24256   |
+ *                PM-0.134     TMM24256   |
+ *                PN-02.133    MBM27256   |
+ *                PO-0.131     TMM24256   |
+ *                PP-0.130     TMM24256   |
+ *                PQ-0.129     TMM24256   |
+ *                PR-0.128     TMM24256   /
+ *
+ * Driver by Carlos A. Lozano & Rob Rosenbrock & Phil Stroffolino
+ * Updates by Bryan McPhail, 12/12/2004:
+ *     Fixed NMI & FIRQ handling according to schematics.
+ *     Fixed clock speeds.
+ *     Implemented GFX priority register/priority PROM
+ *
+ *     Xain has a semi-bug that shows up in MAME - at 0xa26b there is a tight
+ *     loop that checks for the VBLANK input bit going high.  However at the
+ *     start of a game the VBLANK interrupt routine doesn't return before
+ *     the VBLANK input bit goes low (VBLANK is held high for 8 scanlines only).
+ *     This would cause the emulation to hang, but it would work on the real
+ *     board because the instruction currently being decoded would finish
+ *     before the NMI was taken, so the VBLANK bit and NMI are not actually
+ *     exactly synchronised in practice.  This is currently hacked in MAME
+ *     by raising the VBLANK bit a scanline early.
+ *
+ * TODO:
+ *     - 68705 microcontroller not dumped, patched out.
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -259,7 +254,7 @@ static INTERRUPT_GEN( xain_interrupt )
 		cpunum_set_input_line(0, INPUT_LINE_NMI, ASSERT_LINE);
 
 	/* VBLANK input bit is held high from scanlines 248-255 */
-	if (scanline>=248-1) // -1 is a hack - see notes above
+	if (scanline>=248-1) /* -1 is a hack - see notes above */
 		vblank=0x20;
 	else
 		vblank=0;
@@ -274,7 +269,6 @@ static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x3a03, 0x3a03) AM_READ(input_port_3_r)
 	AM_RANGE(0x3a04, 0x3a04) AM_READ(xain_68705_r)	/* from the 68705 */
 	AM_RANGE(0x3a05, 0x3a05) AM_READ(xain_input_port_4_r)
-//  AM_RANGE(0x3a06, 0x3a06) AM_READ(MRA8_NOP)  /* ?? read (and discarded) on startup. Maybe reset the 68705 */
 	AM_RANGE(0x4000, 0x7fff) AM_READ(MRA8_BANK1)
 	AM_RANGE(0x8000, 0xffff) AM_READ(MRA8_ROM)
 ADDRESS_MAP_END
@@ -444,7 +438,9 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 
-/* handler called by the 2203 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the 2203 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int irq)
 {
 	cpunum_set_input_line(2,M6809_FIRQ_LINE,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -471,8 +467,7 @@ static MACHINE_DRIVER_START( xsleena )
 	/* audio CPU */
 	MDRV_CPU_PROGRAM_MAP(sound_readmem,sound_writemem)
 
-//  MDRV_CPU_ADD(M68705, 300000)    /* Confirmed 3MHz */
-//  MDRV_CPU_PROGRAM_MAP(mcu_readmem,mcu_writemem)
+/* MDRV_CPU_PROGRAM_MAP(mcu_readmem,mcu_writemem) */
 
 	MDRV_FRAMES_PER_SECOND(57)
 	MDRV_INTERLEAVE(100)
@@ -506,12 +501,6 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( xsleena )
 	ROM_REGION( 0x14000, REGION_CPU1, 0 )	/* 64k for code */
 	ROM_LOAD( "s-10.7d",      0x08000, 0x8000, CRC(370164be) SHA1(65c9951cac7dc3943fa4d5f9919ebb4c4f29b3ae) )
@@ -526,8 +515,10 @@ ROM_START( xsleena )
 	ROM_REGION( 0x10000, REGION_CPU3, 0 )	/* 64k for code */
 	ROM_LOAD( "s-3.4s",       0x8000, 0x8000, CRC(a5318cb8) SHA1(35fb28c5598e39f22552bb036ae356b78422f080) )
 
-//  ROM_REGION( 0x800, REGION_CPU4, 0 )
-//  ROM_LOAD( "pz-0.113",       0x000, 0x800, CRC(0) SHA1(0) )
+/*
+ * ROM_REGION( 0x800, REGION_CPU4, 0 )
+ * ROM_LOAD( "pz-0.113",       0x000, 0x800, CRC(0) SHA1(0) )
+ */
 
 	ROM_REGION( 0x08000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD( "s-12.8b",      0x00000, 0x8000, CRC(83c00dd8) SHA1(8e9b19281039b63072270c7a63d9fb30cda570fd) ) /* chars */
@@ -631,8 +622,10 @@ ROM_START( solarwar )
 	ROM_REGION( 0x10000, REGION_CPU3, 0 )	/* 64k for code */
 	ROM_LOAD( "s-3.4s",       0x8000, 0x8000, CRC(a5318cb8) SHA1(35fb28c5598e39f22552bb036ae356b78422f080) )
 
-//  ROM_REGION( 0x800, REGION_CPU4, 0 )
-//  ROM_LOAD( "pz-0.113",       0x000, 0x800, CRC(0) SHA1(0) )
+/*
+ * ROM_REGION( 0x800, REGION_CPU4, 0 )
+ * ROM_LOAD( "pz-0.113",       0x000, 0x800, CRC(0) SHA1(0) )
+ */
 
 	ROM_REGION( 0x08000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD( "s-12.8b",      0x00000, 0x8000, CRC(83c00dd8) SHA1(8e9b19281039b63072270c7a63d9fb30cda570fd) ) /* chars */

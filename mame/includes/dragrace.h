@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Stefan Jokisch
-/*************************************************************************
-
-    Atari Drag Race hardware
-
-*************************************************************************/
+/*
+ * Atari Drag Race hardware
+ */
 
 #include "sound/discrete.h"
 
@@ -24,11 +22,7 @@
 #define DRAGRACE_ATTRACT_EN		NODE_09
 
 
-/*----------- defined in sndhrdw/dragrace.c -----------*/
-
 extern struct discrete_sound_block dragrace_discrete_interface[];
-
-/*----------- defined in vidhrdw/dragrace.c -----------*/
 
 VIDEO_START( dragrace );
 VIDEO_UPDATE( dragrace );

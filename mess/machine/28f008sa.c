@@ -1,7 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*******************************************/
-/* Intel 28F008SA 5 Volt Flash-File Memory */
+/*
+ * Intel 28F008SA 5 Volt Flash-File Memory
+ */
 
 #include "driver.h"
 
@@ -64,7 +65,7 @@ typedef struct FLASH_FILE_MEMORY
 	/* index of 64k block to erase */
 	unsigned long flash_erase_block;
 
-	/* offset we were last suspended at, or offset the erase procedure started at*/
+	/* offset we were last suspended at, or offset the erase procedure started at */
 	unsigned long flash_offset;
 
 	void	*flash_timer;
@@ -98,7 +99,9 @@ static void flash_check_complete_erase(int index1)
 }
 
 
-/* callback for flash erase - if it gets to here, the erase procedure is completed */
+/**
+ * Callback for flash erase - if it gets to here, the erase procedure is completed
+ */
 static void	flash_timer_callback(int index1)
 {
 	if (flash[index1].flash_offset<65536)
@@ -110,12 +113,16 @@ static void	flash_timer_callback(int index1)
 
 	flash_check_complete_erase(index1);
 
-	/* stop timer from activating again, and do not let
-	MAME sub-system remove it from the list */
+	/*
+	 * stop timer from activating again, and do not let
+	 * MAME sub-system remove it from the list
+	 */
 	timer_reset(flash[index1].flash_timer, TIME_NEVER);
 }
 
-/* suspend erase operation */
+/**
+ * Suspend erase operation
+ */
 static void flash_suspend_erase(int index1)
 {
 	/* suspend */
@@ -131,8 +138,10 @@ static void flash_suspend_erase(int index1)
 		/* get time passed */
 		time_elapsed = timer_timeelapsed(flash[index1].flash_timer);
 
-		/* at this point in time, I don't believe it is necessary to know number of bits that have
-		been erased*/
+		/*
+		 * at this point in time, I don't believe it is necessary to know number of bits that have
+		 * been erased
+		 */
 
 		/* num bytes that have been erased in that time */
 		num_bytes = time_elapsed/FLASH_TIME_PER_BYTE_IN_SECS;
@@ -145,7 +154,7 @@ static void flash_suspend_erase(int index1)
 
 		if (num_bytes!=0)
 		{
-			/* back-fill from previous suspend point with erase data (fills up to this point)*/
+			/* back-fill from previous suspend point with erase data (fills up to this point) */
 			memset(flash[index1].base + (flash[index1].flash_erase_block<<16) + flash[index1].flash_offset, 0x0ff, num_bytes);
 		}
 		/* update offset */
@@ -242,7 +251,9 @@ void	flash_reset(int index1)
 }
 	
 
-/* flash read - offset is offset within flash-file (offset within 1mb)*/
+/**
+ * Flash read - offset is offset within flash-file (offset within 1mb)
+ */
 int flash_bank_handler_r(int index1, int offset)
 {
 	switch (flash[index1].flash_command)
@@ -278,7 +289,9 @@ int flash_bank_handler_r(int index1, int offset)
 	return 0x0ff;
 }
 
-/* flash write - offset is offset within flash-file (offset within 1mb)*/
+/**
+ * Flash write - offset is offset within flash-file (offset within 1mb)
+ */
 void flash_bank_handler_w(int index1, int offset, int data)
 {
 	/* for commands requiring more than one cycle */
@@ -399,4 +412,3 @@ void flash_bank_handler_w(int index1, int offset, int data)
 
 }
 
-/*******************************************/

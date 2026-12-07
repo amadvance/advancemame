@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Cyberball 68000 sound simulator
-
-****************************************************************************/
+/*
+ * Cyberball 68000 sound simulator
+ */
 
 #include "driver.h"
 #include "machine/atarigen.h"
@@ -34,12 +32,6 @@ void cyberbal_sound_reset(void)
 }
 
 
-
-/*************************************
- *
- *  6502 Sound Interface
- *
- *************************************/
 
 READ8_HANDLER( cyberbal_special_port3_r )
 {
@@ -91,12 +83,6 @@ WRITE8_HANDLER( cyberbal_sound_68k_6502_w )
 }
 
 
-
-/*************************************
- *
- *  68000 Sound Interface
- *
- *************************************/
 
 static void update_sound_68k_interrupts(void)
 {

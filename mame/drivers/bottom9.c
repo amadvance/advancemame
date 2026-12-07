@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Bottom of the Ninth (c) 1989 Konami
-
-Similar to S.P.Y.
-
-driver by Nicola Salmoria
-
-***************************************************************************/
+/*
+ * Bottom of the Ninth (c) 1989 Konami
+ *
+ * Similar to S.P.Y.
+ *
+ * driver by Nicola Salmoria
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -437,12 +435,6 @@ static MACHINE_DRIVER_START( bottom9 )
 	MDRV_SOUND_ROUTE(1, "mono", 0.40)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game ROMs
-
-***************************************************************************/
 
 ROM_START( bottom9 )
 	ROM_REGION( 0x28000, REGION_CPU1, 0 ) /* code + banked roms */

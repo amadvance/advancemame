@@ -6,24 +6,22 @@ static int flipscreen;
 static tilemap *layer0;
 extern unsigned char *pandoras_sharedram;
 
-/***********************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Pandora's Palace has one 32x8 palette PROM and two 256x4 lookup table
-  PROMs (one for characters, one for sprites).
-  The palette PROM is connected to the RGB output this way:
-
-  bit 7 -- 220 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-        -- 220 ohm resistor  -- GREEN
-        -- 470 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 220 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-  bit 0 -- 1  kohm resistor  -- RED
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Pandora's Palace has one 32x8 palette PROM and two 256x4 lookup table
+ * PROMs (one for characters, one for sprites).
+ * The palette PROM is connected to the RGB output this way:
+ *
+ * bit 7 -- 220 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ *       -- 220 ohm resistor  -- GREEN
+ *       -- 470 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 220 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ * bit 0 -- 1  kohm resistor  -- RED
+ */
 PALETTE_INIT( pandoras )
 {
 	int i;
@@ -67,12 +65,6 @@ PALETTE_INIT( pandoras )
 		COLOR(0,i) = (*(color_prom++) & 0x0f) + 0x10;
 }
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_tile_info0(int tile_index)
 {
 	unsigned char attr = colorram[tile_index];
@@ -84,12 +76,9 @@ static void get_tile_info0(int tile_index)
 	tile_info.priority = (attr & 0x20) >> 5;
 }
 
-/***************************************************************************
-
-    Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( pandoras )
 {
 	layer0 = tilemap_create(get_tile_info0,tilemap_scan_rows,TILEMAP_OPAQUE,8,8,32,32);
@@ -99,12 +88,6 @@ VIDEO_START( pandoras )
 
 	return 0;
 }
-
-/***************************************************************************
-
-  Memory Handlers
-
-***************************************************************************/
 
 READ8_HANDLER( pandoras_vram_r )
 {
@@ -144,12 +127,6 @@ WRITE8_HANDLER( pandoras_flipscreen_w )
 	flipscreen = data;
 	tilemap_set_flip(ALL_TILEMAPS, flipscreen ? (TILEMAP_FLIPY | TILEMAP_FLIPX) : 0);
 }
-
-/***************************************************************************
-
-  Screen Refresh
-
-***************************************************************************/
 
 static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, unsigned char* sr)
 {

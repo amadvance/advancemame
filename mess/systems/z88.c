@@ -1,19 +1,15 @@
 // license:GPL-2.0+
 // copyright-holders:Kevin Thacker,Sandro Ronco
-/******************************************************************************
-
-        z88.c
-
-        z88 Notepad computer
-
-        system driver
-
-        TODO:
-        - speaker controlled by constant tone or txd
-
-        Kevin Thacker [MESS driver]
-
- ******************************************************************************/
+/*
+ * Z88 Notepad computer
+ *
+ * system driver
+ *
+ * TODO:
+ * - speaker controlled by constant tone or txd
+ *
+ * Kevin Thacker [MESS driver]
+ */
 #include "driver.h"
 #include "includes/z88.h"
 #include "sound/speaker.h"
@@ -194,22 +190,21 @@ static void z88_install_memory_handler_pair(offs_t start, offs_t size, int bank_
 }
 
 
-/* Assumption:
-
-all banks can access the same memory blocks in the same way.
-bank 0 is special. If a bit is set in the com register,
-the lower 8k is replaced with the rom. Bank 0 has been split
-into 2 8k chunks, and all other banks into 16k chunks.
-I wanted to handle all banks in the code below, and this
-explains why the extra checks are done 
-
-
-	bank 0		0x0000-0x3FFF
-	bank 1		0x4000-0x7FFF
-	bank 2		0x8000-0xBFFF
-	bank 3		0xC000-0xFFFF
-*/
-
+/**
+ * Assumption:
+ *
+ * all banks can access the same memory blocks in the same way.
+ * bank 0 is special. If a bit is set in the com register,
+ * the lower 8k is replaced with the rom. Bank 0 has been split
+ * into 2 8k chunks, and all other banks into 16k chunks.
+ * I wanted to handle all banks in the code below, and this
+ * explains why the extra checks are done
+ *
+ *     bank 0      0x0000-0x3FFF
+ *     bank 1      0x4000-0x7FFF
+ *     bank 2      0x8000-0xBFFF
+ *     bank 3      0xC000-0xFFFF
+ */
 static void z88_refresh_memory_bank(int bank)
 {
 	void *read_addr;
@@ -359,25 +354,26 @@ static void blink_pb_w(int offset, int data, int reg_index)
 }
 
 
-/* segment register write */
+/**
+ * Segment register write
+ */
 static WRITE8_HANDLER(blink_srx_w)
 {
 	blink.mem[offset] = data;
 
 	z88_refresh_memory_bank(offset);
 }
-/*
- 00b0 00
-blink w: 00d0 00
-blink w: 00d1 00
-blink w: 00d2 00
-blink w: 00d3 00
-blink w: 01b5 01
-blink w: 01b4 01
-blink w: 03b1 03
-blink w: 03b6 03
-*/
-
+/**
+ *  00b0 00
+ * blink w: 00d0 00
+ * blink w: 00d1 00
+ * blink w: 00d2 00
+ * blink w: 00d3 00
+ * blink w: 01b5 01
+ * blink w: 01b4 01
+ * blink w: 03b1 03
+ * blink w: 03b6 03
+ */
 static WRITE8_HANDLER(z88_port_w)
 {
 	unsigned char port;
@@ -453,8 +449,10 @@ static WRITE8_HANDLER(z88_port_w)
 			}
 			else
 			{
-			   /* speaker under control of continuous tone,
-			   or txd */
+			   /*
+			    * speaker under control of continuous tone,
+			    * or txd
+			    */
 
 
 			}
@@ -611,19 +609,16 @@ ADDRESS_MAP_END
 
 
 /*
--------------------------------------------------------------------------
-         | D7     D6      D5      D4      D3      D2      D1      D0
--------------------------------------------------------------------------
-A15 (#7) | RSH    SQR     ESC     INDEX   CAPS    .       /       £
-A14 (#6) | HELP   LSH     TAB     DIA     MENU    ,       ;       '
-A13 (#5) | [      SPACE   1       Q       A       Z       L       0
-A12 (#4) | ]      LFT     2       W       S       X       M       P
-A11 (#3) | -      RGT     3       E       D       C       K       9
-A10 (#2) | =      DWN     4       R       F       V       J       O
-A9  (#1) | \      UP      5       T       G       B       U       I
-A8  (#0) | DEL    ENTER   6       Y       H       N       7       8
--------------------------------------------------------------------------
-*/
+ *          | D7     D6      D5      D4      D3      D2      D1      D0
+ * A15 (#7) | RSH    SQR     ESC     INDEX   CAPS    .       /       £
+ * A14 (#6) | HELP   LSH     TAB     DIA     MENU    ,       ;       '
+ * A13 (#5) | [      SPACE   1       Q       A       Z       L       0
+ * A12 (#4) | ]      LFT     2       W       S       X       M       P
+ * A11 (#3) | -      RGT     3       E       D       C       K       9
+ * A10 (#2) | =      DWN     4       R       F       V       J       O
+ * A9  (#1) | \      UP      5       T       G       B       U       I
+ * A8  (#0) | DEL    ENTER   6       Y       H       N       7       8
+ */
 
 INPUT_PORTS_START(z88)
 	/* 0 */
@@ -738,12 +733,6 @@ static MACHINE_DRIVER_START( z88 )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START(z88)
     ROM_REGION(((64*1024)+(128*1024)), REGION_CPU1,0)
     ROM_LOAD("z88v400.rom", 0x010000, 0x020000, CRC(1356d440) SHA1(23c63ceced72d0a9031cba08d2ebc72ca336921d))
@@ -754,6 +743,6 @@ SYSTEM_CONFIG_START( z88 )
 SYSTEM_CONFIG_END
 
 
-/*	   YEAR	    NAME	PARENT	COMPAT	MACHINE		INPUT		INIT	CONFIG	COMPANY					FULLNAME */
+/* YEAR	    NAME	PARENT	COMPAT	MACHINE		INPUT		INIT	CONFIG	COMPANY					FULLNAME */
 COMP( 1988,	z88,	0,		0,		z88,		z88,		0,		z88,	"Cambridge Computers",	"Z88",GAME_NOT_WORKING)
 

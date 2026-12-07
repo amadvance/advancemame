@@ -1,25 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-                            -= Seta Hardware =-
-
-***************************************************************************/
-
-/*----------- defined in drivers/seta.c -----------*/
+/*
+ * -= Seta Hardware =-
+ */
 
 #define	__uPD71054_TIMER	1
 
 void seta_coin_lockout_w(int data);
 
 
-/*----------- defined in vidhrdw/seta.c -----------*/
-
 extern UINT16 *seta_vram_0, *seta_vctrl_0;
 extern UINT16 *seta_vram_2, *seta_vctrl_2;
 extern UINT16 *seta_vregs;
 
-extern UINT16 *seta_workram; // Needed for zombraid Crosshair hack
+extern UINT16 *seta_workram; /* Needed for zombraid Crosshair hack */
 
 extern int seta_tiles_offset;
 
@@ -45,8 +39,6 @@ VIDEO_UPDATE( seta );
 VIDEO_UPDATE( seta_no_layers );
 
 
-/*----------- defined in vidhrdw/seta2.c -----------*/
-
 extern UINT16 *seta2_vregs;
 
 WRITE16_HANDLER( seta2_vregs_w );
@@ -57,8 +49,6 @@ VIDEO_UPDATE( seta2 );
 VIDEO_UPDATE( seta2_gun );
 VIDEO_EOF( seta2 );
 
-
-/*----------- defined in vidhrdw/ssv.c -----------*/
 
 extern UINT16 *ssv_scroll;
 

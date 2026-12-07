@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, ???
-/* IGS037 video, converted from MAME 0.287 to C. */
+/*
+ * IGS037 video, converted from MAME 0.287 to C.
+ */
 #include "driver.h"
 #include <stdbool.h>
 #include "includes/pgm2.h"
@@ -16,7 +18,7 @@ static void draw_sprite_pixel(const rectangle *cliprect, UINT32 palette_offset, 
 {
 	if (realx >= cliprect->min_x && realx <= cliprect->max_x && realy >= cliprect->min_y && realy <= cliprect->max_y)
 	{
-		const UINT16 pix = m_sprites_colour[palette_offset] & 0x3f; // there are some stray 0xff bytes in some roms, so mask
+		const UINT16 pix = m_sprites_colour[palette_offset] & 0x3f; /* there are some stray 0xff bytes in some roms, so mask */
 		const UINT16 pendat = pix + (pal * 0x40);
 		UINT16 *const dstptr_bitmap = (UINT16 *)m_sprite_bitmap->line[realy];
 		dstptr_bitmap[realx] = pendat;
@@ -42,16 +44,16 @@ static void draw_sprite_chunk(const rectangle *cliprect, UINT32 *palette_offset,
 
 		if (pix)
 		{
-			if (repeats != 0) // grow
+			if (repeats != 0) /* grow */
 			{
-				// draw it the base number of times
+				/* draw it the base number of times */
 				for (int i = 0; i < repeats; i++)
 				{
 					draw_sprite_pixel(cliprect, (*palette_offset), x + (*realxdraw), realy, pal);
 					(*realxdraw) += realdraw_inc;
 				}
 
-				// draw it again if zoom bit is set
+				/* draw it again if zoom bit is set */
 				if (xzoombit)
 				{
 					draw_sprite_pixel(cliprect, (*palette_offset), x + (*realxdraw), realy, pal);
@@ -61,7 +63,7 @@ static void draw_sprite_chunk(const rectangle *cliprect, UINT32 *palette_offset,
 				(*palette_offset) += palette_inc;
 				(*palette_offset) &= m_sprites_colour_size - 1;
 			}
-			else // shrink
+			else /* shrink */
 			{
 				if (xzoombit) draw_sprite_pixel(cliprect, (*palette_offset), x + (*realxdraw), realy, pal);
 
@@ -74,7 +76,7 @@ static void draw_sprite_chunk(const rectangle *cliprect, UINT32 *palette_offset,
 		}
 		else
 		{
-			if (repeats != 0) // grow
+			if (repeats != 0) /* grow */
 			{
 				for (int i = 0; i < repeats; i++)
 				{
@@ -86,7 +88,7 @@ static void draw_sprite_chunk(const rectangle *cliprect, UINT32 *palette_offset,
 					(*realxdraw) += realdraw_inc;
 				}
 			}
-			else // shrink
+			else /* shrink */
 			{
 				if (xzoombit) (*realxdraw) += realdraw_inc;
 			}
@@ -185,15 +187,17 @@ static void draw_sprites(const rectangle *cliprect)
 
 			const UINT32 unk0 = (pgm2_sp_videoram[i + 0] & 0x30000000) >> 0;
 
-			// kov3 uses this in places (eg. horsemen special move heads) and shops when it can only possibly mean 'disable'
-			// it is also used in places on kov2nl and orleg2, often the 'power up' effects surrounding your character to create an on/off flicker each frame
+			/*
+			 * kov3 uses this in places (eg. horsemen special move heads) and shops when it can only possibly mean 'disable'
+			 * it is also used in places on kov2nl and orleg2, often the 'power up' effects surrounding your character to create an on/off flicker each frame
+			 */
 			bool disable = (pgm2_sp_videoram[i + 0] & 0x40000000) >> 30;
 			if (disable) continue;
 
 			const UINT16 sizex = (pgm2_sp_videoram[i + 1] & 0x0000003f) >> 0;
 			const UINT16 sizey = (pgm2_sp_videoram[i + 1] & 0x00007fc0) >> 6;
 			bool const flipx = (pgm2_sp_videoram[i + 1] & 0x00800000) >> 23;
-			bool const reverse = (pgm2_sp_videoram[i + 1] & 0x80000000) >> 31; // more of a 'reverse entire drawing' flag than y-flip, but used for that purpose
+			bool const reverse = (pgm2_sp_videoram[i + 1] & 0x80000000) >> 31; /* more of a 'reverse entire drawing' flag than y-flip, but used for that purpose */
 			const UINT8 zoomx = (pgm2_sp_videoram[i + 1] & 0x007f0000) >> 16;
 			const UINT8 zoomy = (pgm2_sp_videoram[i + 1] & 0x7f000000) >> 24;
 			const UINT32 unk1 = (pgm2_sp_videoram[i + 1] & 0x00008000) >> 0;
@@ -205,11 +209,11 @@ static void draw_sprites(const rectangle *cliprect)
 			UINT32 mask_offset = (pgm2_sp_videoram[i + 2] << 1);
 			UINT32 palette_offset = (pgm2_sp_videoram[i + 3]);
 
-			// use all the bits of zoom to lookup, probably why the table is copied 4x in RAM
+			/* use all the bits of zoom to lookup, probably why the table is copied 4x in RAM */
 			const UINT32 zoomy_bits = pgm2_sp_zoom[zoomy];
 			const UINT32 zoomx_bits = pgm2_sp_zoom[zoomx];
 
-			// but use these bits as the scale factor
+			/* but use these bits as the scale factor */
 			const UINT8 xrepeats = (zoomx & 0x60)>>5;
 			const UINT8 yrepeats = (zoomy & 0x60)>>5;
 
@@ -222,7 +226,7 @@ static void draw_sprites(const rectangle *cliprect)
 			mask_offset &= m_sprites_mask_size - 1;
 			palette_offset &= m_sprites_colour_size - 1;
 
-			pal |= (pri << 6); // encode priority with the palette for manual mixing later
+			pal |= (pri << 6); /* encode priority with the palette for manual mixing later */
 
 			INT16 realy = y;
 
@@ -231,22 +235,22 @@ static void draw_sprites(const rectangle *cliprect)
 			{
 				UINT8 zoomy_bit = BIT(zoomy_bits, sourceline & 0x1f);
 
-				// store these for when we need to draw a line twice
+				/* store these for when we need to draw a line twice */
 				const UINT32 pre_palette_offset = palette_offset;
 				const UINT32 pre_mask_offset = mask_offset;
 
-				if (yrepeats != 0) // grow
+				if (yrepeats != 0) /* grow */
 				{
 					for (int i = 0; i < yrepeats; i++)
 					{
-						// draw it the base number of times
+						/* draw it the base number of times */
 						palette_offset = pre_palette_offset;
 						mask_offset = pre_mask_offset;
 						draw_sprite_line(cliprect,  &(mask_offset),  &(palette_offset),  x,  realy,  flipx,  reverse,  sizex,  pal,  1,  zoomx_bits,  xrepeats);
 						realy++;
 					}
 
-					if (zoomy_bit) // draw it again if zoom bit is set
+					if (zoomy_bit) /* draw it again if zoom bit is set */
 					{
 						palette_offset = pre_palette_offset;
 						mask_offset = pre_mask_offset;
@@ -256,7 +260,7 @@ static void draw_sprites(const rectangle *cliprect)
 
 					ydraw++;
 				}
-				else // shrink
+				else /* shrink */
 				{
 					draw_sprite_line(cliprect,  &(mask_offset),  &(palette_offset),  x,  realy,  flipx,  reverse,  sizex,  pal,  1,  zoomx_bits,  xrepeats);
 
@@ -298,7 +302,7 @@ static void copy_sprites_from_bitmap(mame_bitmap *bitmap, const rectangle *clipr
 
 VIDEO_UPDATE(pgm2)
 {
-	const UINT32 mode = pgm2_vidmode[0] & 0x00030000; // other bits not used?
+	const UINT32 mode = pgm2_vidmode[0] & 0x00030000; /* other bits not used? */
 
 	switch (mode >> 16)
 	{
@@ -320,7 +324,7 @@ VIDEO_UPDATE(pgm2)
 
 	const pen_t *paldata = (Machine->pens + 0x1200);
 
-	fillbitmap(bitmap, paldata[0], cliprect); // are there any places bg pen is showing so we know what it should be?
+	fillbitmap(bitmap, paldata[0], cliprect); /* are there any places bg pen is showing so we know what it should be? */
 
 	copy_sprites_from_bitmap(bitmap, cliprect, 1);
 
@@ -341,7 +345,7 @@ WRITE32_HANDLER(pgm2_fg_videoram_w)
 static void get_fg_tile_info(int tile_index)
 {
 	const UINT32 tileno = (pgm2_fg_videoram[tile_index] & 0x0003ffff) >> 0;
-	const UINT8 colour  = (pgm2_fg_videoram[tile_index] & 0x007c0000) >> 18; // 5 bits
+	const UINT8 colour  = (pgm2_fg_videoram[tile_index] & 0x007c0000) >> 18; /* 5 bits */
 	const UINT8 flipxy  = (pgm2_fg_videoram[tile_index] & 0x01800000) >> 23;
 
 	SET_TILE_INFO(0, tileno, colour, TILE_FLIPXY(flipxy));
@@ -356,7 +360,7 @@ WRITE32_HANDLER(pgm2_bg_videoram_w)
 static void get_bg_tile_info(int tile_index)
 {
 	const UINT32 tileno = (pgm2_bg_videoram[tile_index] & 0x0003ffff) >> 0;
-	const UINT8 colour  = (pgm2_bg_videoram[tile_index] & 0x003c0000) >> 18; // 4 bits
+	const UINT8 colour  = (pgm2_bg_videoram[tile_index] & 0x003c0000) >> 18; /* 4 bits */
 	const UINT8 flipxy  = (pgm2_bg_videoram[tile_index] & 0x01800000) >> 23;
 
 	SET_TILE_INFO(1, tileno, colour, TILE_FLIPXY(flipxy));

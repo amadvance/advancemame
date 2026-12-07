@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Stefan Jokisch
-/***************************************************************************
-
-Atari Orbit video emulation
-
-***************************************************************************/
+/*
+ * Atari Orbit video emulation
+ */
 
 #include "driver.h"
 #include "includes/orbit.h"

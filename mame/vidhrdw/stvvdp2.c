@@ -1,85 +1,84 @@
 // license:LGPL-2.1+
 // copyright-holders:David Haywood, Angelo Salese, Olivier Galibert, Mariusz Wojcieszek, R. Belmont
-/* Sega Saturn VDP2 */
+/*
+ * Sega Saturn VDP2
+ */
 
 /*
-
-the dirty marking stuff and tile decoding will probably be removed in the end anyway as we'll need custom
-rendering code since mame's drawgfx / tilesytem don't offer everything st-v needs
-
-this system seems far too complex to use Mame's tilemap system
-
-4 'scroll' planes (scroll screens)
-
-the scroll planes have slightly different capabilities
-
-NBG0
-NBG1
-NBG2
-NBG3
-
-2 'rotate' planes
-
-RBG0
-RBG1
-
--- other crap
-EXBG (external)
-
-------------------------------------------------------------------------------------------
-
-Notes of Interest:
-
--the test mode / bios is drawn with layer NBG3
-
--hanagumi Puts a 'RED' dragon logo in tileram (base 0x64000, 4bpp, 8x8 tiles) but
-its not displayed in gurus video.Update:It's actually not drawn because its
-priority value is 0.
-
--scrolling is screen display wise,meaning that a scrolling value is masked with the
-screen resolution size values.
-
--VDP1 priorities aren't taken into account yet,for now we fix the priority value to six...
-
--AFAIK Suikoenbu & Winter Heat are the only ST-V games that use Mode 2 as the Color RAM
-format.
-
--Bitmaps USES transparency pens,examples are:
-elandore's energy bars;
-mausuke's foreground(the one used on the playfield)(I guess that this is also
-alpha-blended);
-shanhigw's tile-based sprites;
-
-for now I've removed black pixels,it isn't 100% right so there MUST BE a better way
-for this...
-Update: some games uses transparent windows,others uses a transparency pen table like this:
-
-|------------------|---------------------|
-| Character count  | Transparency code   |
-|------------------|---------------------|
-| 16 colors        |=0x0 (4 bits)        |
-| 256 colors       |=0x00 (8 bits)       |
-| 2048 colors      |=0x000 (11 bits)     |
-| 32,768 colors    |MSB=0 (bit 15)       |
-| 16,770,000 colors|MSB=0 (bit 31)       |
-|------------------|---------------------|
-
-In other words,the first three types uses the offset and not the color allocated...
-
--Debug key list(only on a debug build):
-    \-T: NBG3 layer toggle
-    \-Y: NBG2 layer toggle
-    \-U: NBG1 layer toggle
-    \-I: NBG0 layer toggle
-    \-O: SPRITE toggle
-    \-K: RBG0 layer toggle
-    \-Z: Enables Window processing debug screen
-        \-C: Window 0 toggle
-        \-V: Window 1 toggle
-    \-W Decodes the graphics for F4 menu.
-    \-M Stores VDP1 ram contents from a file.
-    \-N Stores VDP1 ram contents into a file.
-*/
+ * the dirty marking stuff and tile decoding will probably be removed in the end anyway as we'll need custom
+ * rendering code since mame's drawgfx / tilesytem don't offer everything st-v needs
+ *
+ * this system seems far too complex to use Mame's tilemap system
+ *
+ * 4 'scroll' planes (scroll screens)
+ *
+ * the scroll planes have slightly different capabilities
+ *
+ * NBG0
+ * NBG1
+ * NBG2
+ * NBG3
+ *
+ * 2 'rotate' planes
+ *
+ * RBG0
+ * RBG1
+ *
+ * -- other crap
+ * EXBG (external)
+ *
+ * Notes of Interest:
+ *
+ * -the test mode / bios is drawn with layer NBG3
+ *
+ * -hanagumi Puts a 'RED' dragon logo in tileram (base 0x64000, 4bpp, 8x8 tiles) but
+ * its not displayed in gurus video.Update:It's actually not drawn because its
+ * priority value is 0.
+ *
+ * -scrolling is screen display wise,meaning that a scrolling value is masked with the
+ * screen resolution size values.
+ *
+ * -VDP1 priorities aren't taken into account yet,for now we fix the priority value to six...
+ *
+ * -AFAIK Suikoenbu & Winter Heat are the only ST-V games that use Mode 2 as the Color RAM
+ * format.
+ *
+ * -Bitmaps USES transparency pens,examples are:
+ * elandore's energy bars;
+ * mausuke's foreground(the one used on the playfield)(I guess that this is also
+ * alpha-blended);
+ * shanhigw's tile-based sprites;
+ *
+ * for now I've removed black pixels,it isn't 100% right so there MUST BE a better way
+ * for this...
+ * Update: some games uses transparent windows,others uses a transparency pen table like this:
+ *
+ * |------------------|---------------------|
+ * | Character count  | Transparency code   |
+ * |------------------|---------------------|
+ * | 16 colors        |=0x0 (4 bits)        |
+ * | 256 colors       |=0x00 (8 bits)       |
+ * | 2048 colors      |=0x000 (11 bits)     |
+ * | 32,768 colors    |MSB=0 (bit 15)       |
+ * | 16,770,000 colors|MSB=0 (bit 31)       |
+ * |------------------|---------------------|
+ *
+ * In other words,the first three types uses the offset and not the color allocated...
+ *
+ * -Debug key list(only on a debug build):
+ *     \-T: NBG3 layer toggle
+ *     \-Y: NBG2 layer toggle
+ *     \-U: NBG1 layer toggle
+ *     \-I: NBG0 layer toggle
+ *     \-O: SPRITE toggle
+ *     \-K: RBG0 layer toggle
+ *     \-Z: Enables Window processing debug screen
+ *         \-C: Window 0 toggle
+ *         \-V: Window 1 toggle
+ *     \-W Decodes the graphics for F4 menu.
+ *     \-M Stores VDP1 ram contents from a file.
+ *     \-N Stores VDP1 ram contents into a file.
+ */
 
 #include "driver.h"
 #include "profiler.h"
@@ -114,53 +113,53 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
 #endif
 
 /*
+ * -------------------------------------------------|-----------------------------|------------------------------
+ * |  Function        |  Normal Scroll Screen                                     |  Rotation Scroll Screen     |
+ * |                  |-----------------------------|-----------------------------|------------------------------
+ * |                  | NBG0         | NBG1         | NBG2         | NBG3         | RBG0         | RBG1         |
+ * -------------------------------------------------|-----------------------------|------------------------------
+ * | Character Colour | 16 colours   | 16 colours   | 16 colours   | 16 colours   | 16 colours   | 16 colours   |
+ * | Count            | 256 " "      | 256 " "      | 256 " "      | 256 " "      | 256 " "      | 256 " "      |
+ * |                  | 2048 " "     | 2048 " "     |              |              | 2048 " "     | 2048 " "     |
+ * |                  | 32768 " "    | 32768 " "    |              |              | 32768 " "    | 32768 " "    |
+ * |                  | 16770000 " " |              |              |              | 16770000 " " | 16770000 " " |
+ * -------------------------------------------------|-----------------------------|------------------------------
+ * | Character Size   | 1x1 Cells , 2x2 Cells                                                                   |
+ * -------------------------------------------------|-----------------------------|------------------------------
+ * | Pattern Name     | 1 word , 2 words                                                                        |
+ * | Data Size        |                                                                                         |
+ * -------------------------------------------------|-----------------------------|------------------------------
+ * | Plane Size       | 1 H x 1 V 1 Pages ; 2 H x 1 V 1 Pages ; 2 H x 2 V Pages (I don't understand ... )       |
+ * -------------------------------------------------|-----------------------------|------------------------------
+ * | Plane Count      | 4                                                         | 16                          |
+ * -------------------------------------------------|-----------------------------|------------------------------
+ * | Bitmap Possible  | Yes                         | No                          | Yes          | No           |
+ * -------------------------------------------------|-----------------------------|------------------------------
+ * | Bitmap Size      | 512 x 256                   | N/A                         | 512x256      | N/A          |
+ * |                  | 512 x 512                   |                             | 512x512      |              |
+ * |                  | 1024 x 256                  |                             |              |              |
+ * |                  | 1024 x 512                  |                             |              |              |
+ * -------------------------------------------------|-----------------------------|------------------------------
+ * | Scale            | 0.25 x - 256 x              | None                        | Any ?                       |
+ * -------------------------------------------------|-----------------------------|------------------------------
+ * | Rotation         | No                                                        | Yes                         |
+ * -------------------------------------------------|-----------------------------|-----------------------------|
+ * | Linescroll       | Yes                         | No                                                        |
+ * -------------------------------------------------|-----------------------------|------------------------------
+ * | Column Scroll    | Yes                         | No                                                        |
+ * -------------------------------------------------|-----------------------------|------------------------------
+ * | Mosaic           | Yes                                                       | Horizontal Only             |
+ * -------------------------------------------------|-----------------------------|------------------------------
+ */
 
--------------------------------------------------|-----------------------------|------------------------------
-|  Function        |  Normal Scroll Screen                                     |  Rotation Scroll Screen     |
-|                  |-----------------------------|-----------------------------|------------------------------
-|                  | NBG0         | NBG1         | NBG2         | NBG3         | RBG0         | RBG1         |
--------------------------------------------------|-----------------------------|------------------------------
-| Character Colour | 16 colours   | 16 colours   | 16 colours   | 16 colours   | 16 colours   | 16 colours   |
-| Count            | 256 " "      | 256 " "      | 256 " "      | 256 " "      | 256 " "      | 256 " "      |
-|                  | 2048 " "     | 2048 " "     |              |              | 2048 " "     | 2048 " "     |
-|                  | 32768 " "    | 32768 " "    |              |              | 32768 " "    | 32768 " "    |
-|                  | 16770000 " " |              |              |              | 16770000 " " | 16770000 " " |
--------------------------------------------------|-----------------------------|------------------------------
-| Character Size   | 1x1 Cells , 2x2 Cells                                                                   |
--------------------------------------------------|-----------------------------|------------------------------
-| Pattern Name     | 1 word , 2 words                                                                        |
-| Data Size        |                                                                                         |
--------------------------------------------------|-----------------------------|------------------------------
-| Plane Size       | 1 H x 1 V 1 Pages ; 2 H x 1 V 1 Pages ; 2 H x 2 V Pages (I don't understand ... )       |
--------------------------------------------------|-----------------------------|------------------------------
-| Plane Count      | 4                                                         | 16                          |
--------------------------------------------------|-----------------------------|------------------------------
-| Bitmap Possible  | Yes                         | No                          | Yes          | No           |
--------------------------------------------------|-----------------------------|------------------------------
-| Bitmap Size      | 512 x 256                   | N/A                         | 512x256      | N/A          |
-|                  | 512 x 512                   |                             | 512x512      |              |
-|                  | 1024 x 256                  |                             |              |              |
-|                  | 1024 x 512                  |                             |              |              |
--------------------------------------------------|-----------------------------|------------------------------
-| Scale            | 0.25 x - 256 x              | None                        | Any ?                       |
--------------------------------------------------|-----------------------------|------------------------------
-| Rotation         | No                                                        | Yes                         |
--------------------------------------------------|-----------------------------|-----------------------------|
-| Linescroll       | Yes                         | No                                                        |
--------------------------------------------------|-----------------------------|------------------------------
-| Column Scroll    | Yes                         | No                                                        |
--------------------------------------------------|-----------------------------|------------------------------
-| Mosaic           | Yes                                                       | Horizontal Only             |
--------------------------------------------------|-----------------------------|------------------------------
-
-*/
-
-/* 180000 - r/w - TVMD - TV Screen Mode
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       | DISP     |    --    |    --    |    --    |    --    |    --    |    --    | BDCLMD   |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       | LSMD1    | LSMD0    | VRESO1   | VRESO0   |    --    | HRESO2   | HRESO1   | HRESO0   |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180000 - r/w - TVMD - TV Screen Mode
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       | DISP     |    --    |    --    |    --    |    --    |    --    |    --    | BDCLMD   |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       | LSMD1    | LSMD0    | VRESO1   | VRESO0   |    --    | HRESO2   | HRESO1   | HRESO0   |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_TVMD 	((stv_vdp2_regs[0x000/4] >> 16)&0x0000ffff)
 
@@ -170,62 +169,76 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
 	#define STV_VDP2_VRES 	((STV_VDP2_TVMD & 0x0030) >> 4)
 	#define STV_VDP2_HRES 	((STV_VDP2_TVMD & 0x0007) >> 0)
 
-/* 180002 - r/w - EXTEN - External Signal Enable Register
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    | EXLTEN   | EXSYEN   |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    | DASEL    | EXBGEN   |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180002 - r/w - EXTEN - External Signal Enable Register
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    | EXLTEN   | EXSYEN   |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    | DASEL    | EXBGEN   |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
-/* 180004 - r/o - TVSTAT - Screen Status
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    | EXLTFG   | EXSYFG   |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    | VBLANK   | HBLANK   | ODD      | EVEN     |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180004 - r/o - TVSTAT - Screen Status
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    | EXLTFG   | EXSYFG   |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    | VBLANK   | HBLANK   | ODD      | EVEN     |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
-/* 180006 - r/w - VRSIZE - VRAM Size
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       | VRAMSZ   |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    | VER3     | VER2     | VER1     | VER0     |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180006 - r/w - VRSIZE - VRAM Size
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       | VRAMSZ   |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    | VER3     | VER2     | VER1     | VER0     |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_VRSIZE ((stv_vdp2_regs[0x004/4] >> 0)&0x0000ffff)
 
 	#define STV_VDP2_VRAMSZ ((STV_VDP2_VRSIZE & 0x8000) >> 15)
 
-/* 180008 - r/o - HCNT - H-Counter
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    | HCT9     | HCT8     |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       | HCT7     | HCT6     | HCT5     | HCT4     | HCT3     | HCT2     | HCT1     | HCT0     |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180008 - r/o - HCNT - H-Counter
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    | HCT9     | HCT8     |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       | HCT7     | HCT6     | HCT5     | HCT4     | HCT3     | HCT2     | HCT1     | HCT0     |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_HCNT ((stv_vdp2_regs[0x008/4] >> 16)&0x000003ff)
 
-/* 18000A - r/o - VCNT - V-Counter
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    | VCT9     | VCT8     |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       | VCT7     | VCT6     | VCT5     | VCT4     | VCT3     | VCT2     | VCT1     | VCT0     |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18000A - r/o - VCNT - V-Counter
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    | VCT9     | VCT8     |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       | VCT7     | VCT6     | VCT5     | VCT4     | VCT3     | VCT2     | VCT1     | VCT0     |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_VCNT ((stv_vdp2_regs[0x008/4] >> 0)&0x000003ff)
 
-/* 18000C - RESERVED
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18000C - RESERVED
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
-/* 18000E - r/w - RAMCTL - RAM Control
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |  CRKTE   |    --    | CRMD1    | CRMD0    |    --    |    --    | VRBMD    | VRAMD    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       | RDBSB11  | RDBSB10  | RDBSB01  | RDBSB00  | RDBSA11  | RDBSA10  | RDBSA01  | RDBSA00  |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18000E - r/w - RAMCTL - RAM Control
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |  CRKTE   |    --    | CRMD1    | CRMD0    |    --    |    --    | VRBMD    | VRAMD    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       | RDBSB11  | RDBSB10  | RDBSB01  | RDBSB00  | RDBSA11  | RDBSA10  | RDBSA01  | RDBSA00  |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_RAMCTL ((stv_vdp2_regs[0x00c/4] >> 0)&0x0000ffff)
 
@@ -237,91 +250,109 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
 	#define STV_VDP2_RDBSA0	((STV_VDP2_RAMCTL & 0x0003) >> 0)
 
 
-/* 180010 - r/w - -CYCA0L - VRAM CYCLE PATTERN (BANK A0)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       | VCP0A03  | VCP0A02  | VCP0A01  | VCP0A00  | VCP1A03  | VCP1A02  | VCP1A01  | VCP1A00  |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       | VCP2A03  | VCP2A02  | VCP2A01  | VCP2A00  | VCP3A03  | VCP3A02  | VCP3A01  | VCP3A00  |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180010 - r/w - -CYCA0L - VRAM CYCLE PATTERN (BANK A0)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       | VCP0A03  | VCP0A02  | VCP0A01  | VCP0A00  | VCP1A03  | VCP1A02  | VCP1A01  | VCP1A00  |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       | VCP2A03  | VCP2A02  | VCP2A01  | VCP2A00  | VCP3A03  | VCP3A02  | VCP3A01  | VCP3A00  |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_CYCA0L	((stv_vdp2_regs[0x010/4] >> 16)&0x0000ffff)
 
-/* 180012 - r/w - -CYCA0U - VRAM CYCLE PATTERN (BANK A0)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       | VCP4A03  | VCP4A02  | VCP4A01  | VCP4A00  | VCP5A03  | VCP5A02  | VCP5A01  | VCP5A00  |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       | VCP6A03  | VCP6A02  | VCP6A01  | VCP6A00  | VCP7A03  | VCP7A02  | VCP7A01  | VCP7A00  |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180012 - r/w - -CYCA0U - VRAM CYCLE PATTERN (BANK A0)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       | VCP4A03  | VCP4A02  | VCP4A01  | VCP4A00  | VCP5A03  | VCP5A02  | VCP5A01  | VCP5A00  |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       | VCP6A03  | VCP6A02  | VCP6A01  | VCP6A00  | VCP7A03  | VCP7A02  | VCP7A01  | VCP7A00  |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_CYCA0U	((stv_vdp2_regs[0x10/4] >> 0)&0x0000ffff)
 
-/* 180014 - r/w - -CYCA1L - VRAM CYCLE PATTERN (BANK A1)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       | VCP0A13  | VCP0A12  | VCP0A11  | VCP0A10  | VCP1A13  | VCP1A12  | VCP1A11  | VCP1A10  |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       | VCP2A13  | VCP2A12  | VCP2A11  | VCP2A10  | VCP3A13  | VCP3A12  | VCP3A11  | VCP3A10  |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180014 - r/w - -CYCA1L - VRAM CYCLE PATTERN (BANK A1)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       | VCP0A13  | VCP0A12  | VCP0A11  | VCP0A10  | VCP1A13  | VCP1A12  | VCP1A11  | VCP1A10  |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       | VCP2A13  | VCP2A12  | VCP2A11  | VCP2A10  | VCP3A13  | VCP3A12  | VCP3A11  | VCP3A10  |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_CYCA1L	((stv_vdp2_regs[0x014/4] >> 16)&0x0000ffff)
 
-/* 180016 - r/w - -CYCA1U - VRAM CYCLE PATTERN (BANK A1)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       | VCP4A13  | VCP4A12  | VCP4A11  | VCP4A10  | VCP5A13  | VCP5A12  | VCP5A11  | VCP5A10  |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       | VCP6A13  | VCP6A12  | VCP6A11  | VCP6A10  | VCP7A13  | VCP7A12  | VCP7A11  | VCP7A10  |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180016 - r/w - -CYCA1U - VRAM CYCLE PATTERN (BANK A1)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       | VCP4A13  | VCP4A12  | VCP4A11  | VCP4A10  | VCP5A13  | VCP5A12  | VCP5A11  | VCP5A10  |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       | VCP6A13  | VCP6A12  | VCP6A11  | VCP6A10  | VCP7A13  | VCP7A12  | VCP7A11  | VCP7A10  |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_CYCA1U	((stv_vdp2_regs[0x14/4] >> 0)&0x0000ffff)
 
-/* 180018 - r/w - -CYCB0L - VRAM CYCLE PATTERN (BANK B0)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       | VCP0B03  | VCP0B02  | VCP0B01  | VCP0B00  | VCP1B03  | VCP1B02  | VCP1B01  | VCP1B00  |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       | VCP2B03  | VCP2B02  | VCP2B01  | VCP2B00  | VCP3B03  | VCP3B02  | VCP3B01  | VCP3B00  |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180018 - r/w - -CYCB0L - VRAM CYCLE PATTERN (BANK B0)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       | VCP0B03  | VCP0B02  | VCP0B01  | VCP0B00  | VCP1B03  | VCP1B02  | VCP1B01  | VCP1B00  |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       | VCP2B03  | VCP2B02  | VCP2B01  | VCP2B00  | VCP3B03  | VCP3B02  | VCP3B01  | VCP3B00  |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_CYCA2L	((stv_vdp2_regs[0x018/4] >> 16)&0x0000ffff)
 
-/* 18001A - r/w - -CYCB0U - VRAM CYCLE PATTERN (BANK B0)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       | VCP4B03  | VCP4B02  | VCP4B01  | VCP4B00  | VCP5B03  | VCP5B02  | VCP5B01  | VCP5B00  |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       | VCP6B03  | VCP6B02  | VCP6B01  | VCP6B00  | VCP7B03  | VCP7B02  | VCP7B01  | VCP7B00  |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18001A - r/w - -CYCB0U - VRAM CYCLE PATTERN (BANK B0)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       | VCP4B03  | VCP4B02  | VCP4B01  | VCP4B00  | VCP5B03  | VCP5B02  | VCP5B01  | VCP5B00  |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       | VCP6B03  | VCP6B02  | VCP6B01  | VCP6B00  | VCP7B03  | VCP7B02  | VCP7B01  | VCP7B00  |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_CYCA2U	((stv_vdp2_regs[0x18/4] >> 0)&0x0000ffff)
 
-/* 18001C - r/w - -CYCB1L - VRAM CYCLE PATTERN (BANK B1)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       | VCP0B13  | VCP0B12  | VCP0B11  | VCP0B10  | VCP1B13  | VCP1B12  | VCP1B11  | VCP1B10  |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       | VCP2B13  | VCP2B12  | VCP2B11  | VCP2B10  | VCP3B13  | VCP3B12  | VCP3B11  | VCP3B10  |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18001C - r/w - -CYCB1L - VRAM CYCLE PATTERN (BANK B1)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       | VCP0B13  | VCP0B12  | VCP0B11  | VCP0B10  | VCP1B13  | VCP1B12  | VCP1B11  | VCP1B10  |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       | VCP2B13  | VCP2B12  | VCP2B11  | VCP2B10  | VCP3B13  | VCP3B12  | VCP3B11  | VCP3B10  |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_CYCA3L	((stv_vdp2_regs[0x01c/4] >> 16)&0x0000ffff)
 
-/* 18001E - r/w - -CYCB1U - VRAM CYCLE PATTERN (BANK B1)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       | VCP4B13  | VCP4B12  | VCP4B11  | VCP4B10  | VCP5B13  | VCP5B12  | VCP5B11  | VCP5B10  |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       | VCP6B13  | VCP6B12  | VCP6B11  | VCP6B10  | VCP7B13  | VCP7B12  | VCP7B11  | VCP7B10  |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18001E - r/w - -CYCB1U - VRAM CYCLE PATTERN (BANK B1)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       | VCP4B13  | VCP4B12  | VCP4B11  | VCP4B10  | VCP5B13  | VCP5B12  | VCP5B11  | VCP5B10  |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       | VCP6B13  | VCP6B12  | VCP6B11  | VCP6B10  | VCP7B13  | VCP7B12  | VCP7B11  | VCP7B10  |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_CYCA3U	((stv_vdp2_regs[0x1c/4] >> 0)&0x0000ffff)
 
-/* 180020 - r/w - BGON - SCREEN DISPLAY ENABLE
-
- this register allows each tilemap to be enabled or disabled and also which layers are solid
-
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    | R0TPON   | N3TPON   | N2TPON   | N1TPON   | N0TPON   |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    | R1ON     | R0ON     | N3ON     | N2ON     | N1ON     | N0ON     |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180020 - r/w - BGON - SCREEN DISPLAY ENABLE
+ *
+ * this register allows each tilemap to be enabled or disabled and also which layers are solid
+ *
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    | R0TPON   | N3TPON   | N2TPON   | N1TPON   | N0TPON   |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    | R1ON     | R0ON     | N3ON     | N2ON     | N1ON     | N0ON     |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_BGON ((stv_vdp2_regs[0x020/4] >> 16)&0x0000ffff)
 
-	// NxOn - Layer Enable Register
+	/* NxOn - Layer Enable Register */
 	#define STV_VDP2_xxON ((STV_VDP2_BGON & 0x001f) >> 0) /* to see if anything is enabled */
 
 	#define STV_VDP2_N0ON ((STV_VDP2_BGON & 0x0001) >> 0) /* N0On = NBG0 Enable */
@@ -331,7 +362,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
 	#define STV_VDP2_R0ON ((STV_VDP2_BGON & 0x0010) >> 4) /* R0On = RBG0 Enable */
 	#define STV_VDP2_R1ON ((STV_VDP2_BGON & 0x0020) >> 5) /* R1On = RBG1 Enable */
 
-	// NxTPON - Transparency Pen Enable Registers
+	/* NxTPON - Transparency Pen Enable Registers */
 	#define STV_VDP2_N0TPON ((STV_VDP2_BGON & 0x0100) >> 8) /*  N0TPON = NBG0 Draw Transparent Pen (as solid) /or/ RBG1 Draw Transparent Pen */
 	#define STV_VDP2_N1TPON ((STV_VDP2_BGON & 0x0200) >> 9) /*  N1TPON = NBG1 Draw Transparent Pen (as solid) /or/ EXBG Draw Transparent Pen */
 	#define STV_VDP2_N2TPON ((STV_VDP2_BGON & 0x0400) >> 10)/*  N2TPON = NBG2 Draw Transparent Pen (as solid) */
@@ -339,12 +370,13 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
 	#define STV_VDP2_R0TPON ((STV_VDP2_BGON & 0x1000) >> 12)/*  R0TPON = RBG0 Draw Transparent Pen (as solid) */
 
 /*
-180022 - MZCTL - Mosaic Control
-bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+ * 180022 - MZCTL - Mosaic Control
+ * bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *        |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *        |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *        |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *        \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_MZCTL ((stv_vdp2_regs[0x020/4] >> 0)&0x0000ffff)
 
@@ -354,112 +386,133 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	#define STV_VDP2_N1MZE ((STV_VDP2_MZCTL & 0x0002) >> 1)
 	#define STV_VDP2_N0MZE ((STV_VDP2_MZCTL & 0x0001) >> 0)
 
-/*180024 - Special Function Code Select
-
-180026 - Special Function Code
-
-180028 - CHCTLA - Character Control (NBG0, NBG1)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    | N1CHCN1  | N1CHCN0  | N1BMSZ1  | N1BMSZ0  | N1BMEN   | N1CHSZ   |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    | N0CHCN2  | N0CHCN1  | N0CHCN0  | N0BMSZ1  | N0BMSZ0  | N0BMEN   | N0CHSZ   |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180024 - Special Function Code Select
+ *
+ * 180026 - Special Function Code
+ *
+ * 180028 - CHCTLA - Character Control (NBG0, NBG1)
+ *  bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *        |    --    |    --    | N1CHCN1  | N1CHCN0  | N1BMSZ1  | N1BMSZ0  | N1BMEN   | N1CHSZ   |
+ *        |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *        |    --    | N0CHCN2  | N0CHCN1  | N0CHCN0  | N0BMSZ1  | N0BMSZ0  | N0BMEN   | N0CHSZ   |
+ *        \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_CHCTLA ((stv_vdp2_regs[0x028/4] >> 16)&0x0000ffff)
 
-/* -------------------------- NBG0 Character Control Registers -------------------------- */
-
-/*  N0CHCNx  NBG0 (or RGB1) Colour Depth
-    000 - 16 Colours
-    001 - 256 Colours
-    010 - 2048 Colours
-    011 - 32768 Colours (RGB5)
-    100 - 16770000 Colours (RGB8)
-    101 - invalid
-    110 - invalid
-    111 - invalid   */
+/*
+ * N0CHCNx  NBG0 (or RGB1) Colour Depth
+ * 000 - 16 Colours
+ * 001 - 256 Colours
+ * 010 - 2048 Colours
+ * 011 - 32768 Colours (RGB5)
+ * 100 - 16770000 Colours (RGB8)
+ * 101 - invalid
+ * 110 - invalid
+ * 111 - invalid
+ */
 	#define STV_VDP2_N0CHCN ((STV_VDP2_CHCTLA & 0x0070) >> 4)
 
-/*  N0BMSZx - NBG0 Bitmap Size *guessed*
-    00 - 512 x 256
-    01 - 512 x 512
-    10 - 1024 x 256
-    11 - 1024 x 512   */
+/*
+ * N0BMSZx - NBG0 Bitmap Size *guessed*
+ * 00 - 512 x 256
+ * 01 - 512 x 512
+ * 10 - 1024 x 256
+ * 11 - 1024 x 512
+ */
 	#define STV_VDP2_N0BMSZ ((STV_VDP2_CHCTLA & 0x000c) >> 2)
 
-/*  N0BMEN - NBG0 Bitmap Enable
-    0 - use cell mode
-    1 - use bitmap mode   */
+/*
+ * N0BMEN - NBG0 Bitmap Enable
+ * 0 - use cell mode
+ * 1 - use bitmap mode
+ */
 	#define STV_VDP2_N0BMEN ((STV_VDP2_CHCTLA & 0x0002) >> 1)
 
-/*  N0CHSZ - NBG0 Character (Tile) Size
-    0 - 1 cell  x 1 cell  (8x8)
-    1 - 2 cells x 2 cells (16x16)  */
+/*
+ * N0CHSZ - NBG0 Character (Tile) Size
+ * 0 - 1 cell  x 1 cell  (8x8)
+ * 1 - 2 cells x 2 cells (16x16)
+ */
 	#define STV_VDP2_N0CHSZ ((STV_VDP2_CHCTLA & 0x0001) >> 0)
 
-/* -------------------------- NBG1 Character Control Registers -------------------------- */
-
-/*  N1CHCNx - NBG1 (or EXB1) Colour Depth
-    00 - 16 Colours
-    01 - 256 Colours
-    10 - 2048 Colours
-    11 - 32768 Colours (RGB5)  */
+/*
+ * N1CHCNx - NBG1 (or EXB1) Colour Depth
+ * 00 - 16 Colours
+ * 01 - 256 Colours
+ * 10 - 2048 Colours
+ * 11 - 32768 Colours (RGB5)
+ */
 	#define STV_VDP2_N1CHCN ((STV_VDP2_CHCTLA & 0x3000) >> 12)
 
-/*  N1BMSZx - NBG1 Bitmap Size *guessed*
-    00 - 512 x 256
-    01 - 512 x 512
-    10 - 1024 x 256
-    11 - 1024 x 512   */
+/*
+ * N1BMSZx - NBG1 Bitmap Size *guessed*
+ * 00 - 512 x 256
+ * 01 - 512 x 512
+ * 10 - 1024 x 256
+ * 11 - 1024 x 512
+ */
 	#define STV_VDP2_N1BMSZ ((STV_VDP2_CHCTLA & 0x0c00) >> 10)
 
-/*  N1BMEN - NBG1 Bitmap Enable
-    0 - use cell mode
-    1 - use bitmap mode   */
+/*
+ * N1BMEN - NBG1 Bitmap Enable
+ * 0 - use cell mode
+ * 1 - use bitmap mode
+ */
 	#define STV_VDP2_N1BMEN ((STV_VDP2_CHCTLA & 0x0200) >> 9)
 
-/*  N1CHSZ - NBG1 Character (Tile) Size
-    0 - 1 cell  x 1 cell  (8x8)
-    1 - 2 cells x 2 cells (16x16)  */
+/*
+ * N1CHSZ - NBG1 Character (Tile) Size
+ * 0 - 1 cell  x 1 cell  (8x8)
+ * 1 - 2 cells x 2 cells (16x16)
+ */
 	#define STV_VDP2_N1CHSZ ((STV_VDP2_CHCTLA & 0x0100) >> 8)
 
 /*
-18002A - CHCTLB - Character Control (NBG2, NBG1, RBG0)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    | R0CHCN2  | R0CHCN1  | R0CHCN0  |    --    | R0BMSZ   | R0BMEN   | R0CHSZ   |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    | N3CHCN   | N3CHSZ   |    --    |    --    | N2CHCN   | N2CHSZ   |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+ * 18002A - CHCTLB - Character Control (NBG2, NBG1, RBG0)
+ *  bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *        |    --    | R0CHCN2  | R0CHCN1  | R0CHCN0  |    --    | R0BMSZ   | R0BMEN   | R0CHSZ   |
+ *        |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *        |    --    |    --    | N3CHCN   | N3CHSZ   |    --    |    --    | N2CHCN   | N2CHSZ   |
+ *        \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_CHCTLB ((stv_vdp2_regs[0x028/4] >> 0)&0x0000ffff)
 
-/* -------------------------- RBG0 Character Control Registers -------------------------- */
 
-
-/*  R0CHCNx  RBG0  Colour Depth
-    000 - 16 Colours
-    001 - 256 Colours
-    010 - 2048 Colours
-    011 - 32768 Colours (RGB5)
-    100 - 16770000 Colours (RGB8)
-    101 - invalid
-    110 - invalid
-    111 - invalid   */
+/*
+ * R0CHCNx  RBG0  Colour Depth
+ * 000 - 16 Colours
+ * 001 - 256 Colours
+ * 010 - 2048 Colours
+ * 011 - 32768 Colours (RGB5)
+ * 100 - 16770000 Colours (RGB8)
+ * 101 - invalid
+ * 110 - invalid
+ * 111 - invalid
+ */
 	#define STV_VDP2_R0CHCN ((STV_VDP2_CHCTLB & 0x7000) >> 12)
 
-/*  R0BMSZx - RBG0 Bitmap Size *guessed*
-    00 - 512 x 256
-    01 - 512 x 512  */
+/*
+ * R0BMSZx - RBG0 Bitmap Size *guessed*
+ * 00 - 512 x 256
+ * 01 - 512 x 512
+ */
 	#define STV_VDP2_R0BMSZ ((STV_VDP2_CHCTLB & 0x0400) >> 10)
 
-/*  R0BMEN - RBG0 Bitmap Enable
-    0 - use cell mode
-    1 - use bitmap mode   */
+/*
+ * R0BMEN - RBG0 Bitmap Enable
+ * 0 - use cell mode
+ * 1 - use bitmap mode
+ */
 	#define STV_VDP2_R0BMEN ((STV_VDP2_CHCTLB & 0x0200) >> 9)
 
-/*  R0CHSZ - NBG0 Character (Tile) Size
-    0 - 1 cell  x 1 cell  (8x8)
-    1 - 2 cells x 2 cells (16x16)  */
+/*
+ * R0CHSZ - NBG0 Character (Tile) Size
+ * 0 - 1 cell  x 1 cell  (8x8)
+ * 1 - 2 cells x 2 cells (16x16)
+ */
 	#define STV_VDP2_R0CHSZ ((STV_VDP2_CHCTLB & 0x0100) >> 8)
 
 	#define STV_VDP2_N3CHCN ((STV_VDP2_CHCTLB & 0x0020) >> 5)
@@ -469,201 +522,238 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 
 
 /*
-18002C - BMPNA - Bitmap Palette Number (NBG0, NBG1)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+ * 18002C - BMPNA - Bitmap Palette Number (NBG0, NBG1)
+ *  bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *        |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *        |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *        |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *        \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_BMPNA ((stv_vdp2_regs[0x02c/4] >> 16)&0x0000ffff)
 
 	#define STV_VDP2_N1BMP ((STV_VDP2_BMPNA & 0x0700) >> 8)
 	#define STV_VDP2_N0BMP ((STV_VDP2_BMPNA & 0x0007) >> 0)
 
-/* 18002E - Bitmap Palette Number (RBG0)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18002E - Bitmap Palette Number (RBG0)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_BMPNB ((stv_vdp2_regs[0x02c/4] >> 16)&0x0000ffff)
 
 	#define STV_VDP2_R0BMP ((STV_VDP2_BMPNB & 0x0007) >> 0)
 
-/* 180030 - PNCN0 - Pattern Name Control (NBG0)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       | N0PNB    | N0CNSM   |    --    |    --    |    --    |    --    | N0SPR    | N0SCC    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       | N0SPLT6  | N0SPLT5  | N0SPLT4  | N0SPCN4  | N0SPCN3  | N0SPCN2  | N0SPCN1  | N0SPCN0  |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180030 - PNCN0 - Pattern Name Control (NBG0)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       | N0PNB    | N0CNSM   |    --    |    --    |    --    |    --    | N0SPR    | N0SCC    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       | N0SPLT6  | N0SPLT5  | N0SPLT4  | N0SPCN4  | N0SPCN3  | N0SPCN2  | N0SPCN1  | N0SPCN0  |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_PNCN0 ((stv_vdp2_regs[0x030/4] >> 16)&0x0000ffff)
 
-/*  Pattern Data Size
-    0 = 2 bytes
-    1 = 1 byte */
+/*
+ * Pattern Data Size
+ * 0 = 2 bytes
+ * 1 = 1 byte
+ */
 	#define STV_VDP2_N0PNB  ((STV_VDP2_PNCN0 & 0x8000) >> 15)
 
-/*  Character Number Supplement (in 1 byte mode)
-    0 = Character Number = 10bits + 2bits for flip
-    1 = Character Number = 12 bits, no flip  */
+/*
+ * Character Number Supplement (in 1 byte mode)
+ * 0 = Character Number = 10bits + 2bits for flip
+ * 1 = Character Number = 12 bits, no flip
+ */
 	#define STV_VDP2_N0CNSM ((STV_VDP2_PNCN0 & 0x4000) >> 14)
 
-/*  NBG0 Special Priority Register (in 1 byte mode) */
+/* NBG0 Special Priority Register (in 1 byte mode) */
 	#define STV_VDP2_N0SPR ((STV_VDP2_PNCN0 & 0x0200) >> 9)
 
-/*  NBG0 Special Colour Control Register (in 1 byte mode) */
+/* NBG0 Special Colour Control Register (in 1 byte mode) */
 	#define STV_VDP2_N0SCC ((STV_VDP2_PNCN0 & 0x0100) >> 8)
 
-/*  Supplementary Palette Bits (in 1 byte mode) */
+/* Supplementary Palette Bits (in 1 byte mode) */
 	#define STV_VDP2_N0SPLT ((STV_VDP2_PNCN0 & 0x00e0) >> 5)
 
-/*  Supplementary Character Bits (in 1 byte mode) */
+/* Supplementary Character Bits (in 1 byte mode) */
 	#define STV_VDP2_N0SPCN ((STV_VDP2_PNCN0 & 0x001f) >> 0)
 
-/* 180032 - Pattern Name Control (NBG1)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180032 - Pattern Name Control (NBG1)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_PNCN1 ((stv_vdp2_regs[0x030/4] >> 0)&0x0000ffff)
 
-/*  Pattern Data Size
-    0 = 2 bytes
-    1 = 1 byte */
+/*
+ * Pattern Data Size
+ * 0 = 2 bytes
+ * 1 = 1 byte
+ */
 	#define STV_VDP2_N1PNB  ((STV_VDP2_PNCN1 & 0x8000) >> 15)
 
-/*  Character Number Supplement (in 1 byte mode)
-    0 = Character Number = 10bits + 2bits for flip
-    1 = Character Number = 12 bits, no flip  */
+/*
+ * Character Number Supplement (in 1 byte mode)
+ * 0 = Character Number = 10bits + 2bits for flip
+ * 1 = Character Number = 12 bits, no flip
+ */
 	#define STV_VDP2_N1CNSM ((STV_VDP2_PNCN1 & 0x4000) >> 14)
 
-/*  NBG0 Special Priority Register (in 1 byte mode) */
+/* NBG0 Special Priority Register (in 1 byte mode) */
 	#define STV_VDP2_N1SPR ((STV_VDP2_PNCN1 & 0x0200) >> 9)
 
-/*  NBG0 Special Colour Control Register (in 1 byte mode) */
+/* NBG0 Special Colour Control Register (in 1 byte mode) */
 	#define STV_VDP2_N1SCC ((STV_VDP2_PNCN1 & 0x0100) >> 8)
 
-/*  Supplementary Palette Bits (in 1 byte mode) */
+/* Supplementary Palette Bits (in 1 byte mode) */
 	#define STV_VDP2_N1SPLT ((STV_VDP2_PNCN1 & 0x00e0) >> 5)
 
-/*  Supplementary Character Bits (in 1 byte mode) */
+/* Supplementary Character Bits (in 1 byte mode) */
 	#define STV_VDP2_N1SPCN ((STV_VDP2_PNCN1 & 0x001f) >> 0)
 
 
-/* 180034 - Pattern Name Control (NBG2)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180034 - Pattern Name Control (NBG2)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_PNCN2 ((stv_vdp2_regs[0x034/4] >> 16)&0x0000ffff)
 
-/*  Pattern Data Size
-    0 = 2 bytes
-    1 = 1 byte */
+/*
+ * Pattern Data Size
+ * 0 = 2 bytes
+ * 1 = 1 byte
+ */
 	#define STV_VDP2_N2PNB  ((STV_VDP2_PNCN2 & 0x8000) >> 15)
 
-/*  Character Number Supplement (in 1 byte mode)
-    0 = Character Number = 10bits + 2bits for flip
-    1 = Character Number = 12 bits, no flip  */
+/*
+ * Character Number Supplement (in 1 byte mode)
+ * 0 = Character Number = 10bits + 2bits for flip
+ * 1 = Character Number = 12 bits, no flip
+ */
 	#define STV_VDP2_N2CNSM ((STV_VDP2_PNCN2 & 0x4000) >> 14)
 
-/*  NBG0 Special Priority Register (in 1 byte mode) */
+/* NBG0 Special Priority Register (in 1 byte mode) */
 	#define STV_VDP2_N2SPR ((STV_VDP2_PNCN2 & 0x0200) >> 9)
 
-/*  NBG0 Special Colour Control Register (in 1 byte mode) */
+/* NBG0 Special Colour Control Register (in 1 byte mode) */
 	#define STV_VDP2_N2SCC ((STV_VDP2_PNCN2 & 0x0100) >> 8)
 
-/*  Supplementary Palette Bits (in 1 byte mode) */
+/* Supplementary Palette Bits (in 1 byte mode) */
 	#define STV_VDP2_N2SPLT ((STV_VDP2_PNCN2 & 0x00e0) >> 5)
 
-/*  Supplementary Character Bits (in 1 byte mode) */
+/* Supplementary Character Bits (in 1 byte mode) */
 	#define STV_VDP2_N2SPCN ((STV_VDP2_PNCN2 & 0x001f) >> 0)
 
 
-/* 180036 - Pattern Name Control (NBG3)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       | N3PNB    | N3CNSM   |    --    |    --    |    --    |    --    | N3SPR    | N3SCC    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       | N3SPLT6  | N3SPLT5  | N3SPLT4  | N3SPCN4  | N3SPCN3  | N3SPCN2  | N3SPCN1  | N3SPCN0  |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180036 - Pattern Name Control (NBG3)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       | N3PNB    | N3CNSM   |    --    |    --    |    --    |    --    | N3SPR    | N3SCC    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       | N3SPLT6  | N3SPLT5  | N3SPLT4  | N3SPCN4  | N3SPCN3  | N3SPCN2  | N3SPCN1  | N3SPCN0  |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_PNCN3 ((stv_vdp2_regs[0x034/4] >> 0)&0x0000ffff)
 
-/*  Pattern Data Size
-    0 = 2 bytes
-    1 = 1 byte */
+/*
+ * Pattern Data Size
+ * 0 = 2 bytes
+ * 1 = 1 byte
+ */
 	#define STV_VDP2_N3PNB  ((STV_VDP2_PNCN3 & 0x8000) >> 15)
 
-/*  Character Number Supplement (in 1 byte mode)
-    0 = Character Number = 10bits + 2bits for flip
-    1 = Character Number = 12 bits, no flip  */
+/*
+ * Character Number Supplement (in 1 byte mode)
+ * 0 = Character Number = 10bits + 2bits for flip
+ * 1 = Character Number = 12 bits, no flip
+ */
 	#define STV_VDP2_N3CNSM ((STV_VDP2_PNCN3 & 0x4000) >> 14)
 
-/*  NBG0 Special Priority Register (in 1 byte mode) */
+/* NBG0 Special Priority Register (in 1 byte mode) */
 	#define STV_VDP2_N3SPR ((STV_VDP2_PNCN3 & 0x0200) >> 9)
 
-/*  NBG0 Special Colour Control Register (in 1 byte mode) */
+/* NBG0 Special Colour Control Register (in 1 byte mode) */
 	#define STV_VDP2_N3SCC ((STV_VDP2_PNCN3 & 0x0100) >> 8)
 
-/*  Supplementary Palette Bits (in 1 byte mode) */
+/* Supplementary Palette Bits (in 1 byte mode) */
 	#define STV_VDP2_N3SPLT ((STV_VDP2_PNCN3 & 0x00e0) >> 5)
 
-/*  Supplementary Character Bits (in 1 byte mode) */
+/* Supplementary Character Bits (in 1 byte mode) */
 	#define STV_VDP2_N3SPCN ((STV_VDP2_PNCN3 & 0x001f) >> 0)
 
 
-/* 180038 - Pattern Name Control (RBG0)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180038 - Pattern Name Control (RBG0)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_PNCR ((stv_vdp2_regs[0x038/4] >> 16)&0x0000ffff)
 
-/*  Pattern Data Size
-    0 = 2 bytes
-    1 = 1 byte */
+/*
+ * Pattern Data Size
+ * 0 = 2 bytes
+ * 1 = 1 byte
+ */
 	#define STV_VDP2_R0PNB  ((STV_VDP2_PNCR & 0x8000) >> 15)
 
-/*  Character Number Supplement (in 1 byte mode)
-    0 = Character Number = 10bits + 2bits for flip
-    1 = Character Number = 12 bits, no flip  */
+/*
+ * Character Number Supplement (in 1 byte mode)
+ * 0 = Character Number = 10bits + 2bits for flip
+ * 1 = Character Number = 12 bits, no flip
+ */
 	#define STV_VDP2_R0CNSM ((STV_VDP2_PNCR & 0x4000) >> 14)
 
-/*  NBG0 Special Priority Register (in 1 byte mode) */
+/* NBG0 Special Priority Register (in 1 byte mode) */
 	#define STV_VDP2_R0SPR ((STV_VDP2_PNCR & 0x0200) >> 9)
 
-/*  NBG0 Special Colour Control Register (in 1 byte mode) */
+/* NBG0 Special Colour Control Register (in 1 byte mode) */
 	#define STV_VDP2_R0SCC ((STV_VDP2_PNCR & 0x0100) >> 8)
 
-/*  Supplementary Palette Bits (in 1 byte mode) */
+/* Supplementary Palette Bits (in 1 byte mode) */
 	#define STV_VDP2_R0SPLT ((STV_VDP2_PNCR & 0x00e0) >> 5)
 
-/*  Supplementary Character Bits (in 1 byte mode) */
+/* Supplementary Character Bits (in 1 byte mode) */
 	#define STV_VDP2_R0SPCN ((STV_VDP2_PNCR & 0x001f) >> 0)
 
-/* 18003A - PLSZ - Plane Size (incomplete)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       | N3PLSZ1  | N3PLSZ0  |    --    |    --    | N1PLSZ1  | N1PLSZ0  | N0PLSZ1  | N0PLSZ0  |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18003A - PLSZ - Plane Size (incomplete)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       | N3PLSZ1  | N3PLSZ0  |    --    |    --    | N1PLSZ1  | N1PLSZ0  | N0PLSZ1  | N0PLSZ0  |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_PLSZ ((stv_vdp2_regs[0x038/4] >> 0)&0x0000ffff)
 
-	/* NBG0 Plane Size
-    00 1H Page x 1V Page
-    01 2H Pages x 1V Page
-    10 invalid
-    11 2H Pages x 2V Pages  */
+	/*
+	 * NBG0 Plane Size
+	 * 00 1H Page x 1V Page
+	 * 01 2H Pages x 1V Page
+	 * 10 invalid
+	 * 11 2H Pages x 2V Pages
+	 */
 	#define STV_VDP2_RBOVR	((STV_VDP2_PLSZ & 0xc000) >> 14)
 	#define STV_VDP2_RAOVR	((STV_VDP2_PLSZ & 0x0c00) >> 10)
 	#define STV_VDP2_N0PLSZ ((STV_VDP2_PLSZ & 0x0003) >> 0)
@@ -673,12 +763,14 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	#define STV_VDP2_RAPLSZ ((STV_VDP2_PLSZ & 0x0300) >> 8)
 	#define STV_VDP2_RBPLSZ ((STV_VDP2_PLSZ & 0x3000) >> 12)
 
-/* 18003C - MPOFN - Map Offset (NBG0, NBG1, NBG2, NBG3)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    | N3MP8    | N3MP7    | N3MP6    |    --    | N2MP8    | N2MP7    | N2MP6    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    | N1MP8    | N1MP7    | N1MP6    |    --    | N0MP8    | N0MP7    | N0MP6    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18003C - MPOFN - Map Offset (NBG0, NBG1, NBG2, NBG3)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    | N3MP8    | N3MP7    | N3MP6    |    --    | N2MP8    | N2MP7    | N2MP6    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    | N1MP8    | N1MP7    | N1MP6    |    --    | N0MP8    | N0MP7    | N0MP6    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_MPOFN_ ((stv_vdp2_regs[0x03c/4] >> 16)&0x0000ffff)
 
@@ -691,24 +783,28 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 
 
 
-/* 18003E - Map Offset (Rotation Parameter A,B)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18003E - Map Offset (Rotation Parameter A,B)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_MPOFR_ ((stv_vdp2_regs[0x03c/4] >> 0)&0x0000ffff)
 
 	#define STV_VDP2_RAMP_ ((STV_VDP2_MPOFR_ & 0x0007) >> 0)
 	#define STV_VDP2_RBMP_ ((STV_VDP2_MPOFR_ & 0x0070) >> 4)
 
-/* 180040 - MPABN0 - Map (NBG0, Plane A,B)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    | N0MPB5   | N0MPB4   | N0MPB3   | N0MPB2   | N0MPB1   | N0MPB0   |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    | N0MPA5   | N0MPA4   | N0MPA3   | N0MPA2   | N0MPA1   | N0MPA0   |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180040 - MPABN0 - Map (NBG0, Plane A,B)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    | N0MPB5   | N0MPB4   | N0MPB3   | N0MPB2   | N0MPB1   | N0MPB0   |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    | N0MPA5   | N0MPA4   | N0MPA3   | N0MPA2   | N0MPA1   | N0MPA0   |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_MPABN0 ((stv_vdp2_regs[0x040/4] >> 16)&0x0000ffff)
 
@@ -719,12 +815,14 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	#define STV_VDP2_N0MPA ((STV_VDP2_MPABN0 & 0x003f) >> 0)
 
 
-/* 180042 - MPCDN0 - (NBG0, Plane C,D)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    | N0MPD5   | N0MPD4   | N0MPD3   | N0MPD2   | N0MPD1   | N0MPD0   |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    | N0MPC5   | N0MPC4   | N0MPC3   | N0MPC2   | N0MPC1   | N0MPC0   |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180042 - MPCDN0 - (NBG0, Plane C,D)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    | N0MPD5   | N0MPD4   | N0MPD3   | N0MPD2   | N0MPD1   | N0MPD0   |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    | N0MPC5   | N0MPC4   | N0MPC3   | N0MPC2   | N0MPC1   | N0MPC0   |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_MPCDN0 ((stv_vdp2_regs[0x040/4] >> 0)&0x0000ffff)
 
@@ -735,12 +833,14 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	#define STV_VDP2_N0MPC ((STV_VDP2_MPCDN0 & 0x003f) >> 0)
 
 
-/* 180044 - Map (NBG1, Plane A,B)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180044 - Map (NBG1, Plane A,B)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_MPABN1 ((stv_vdp2_regs[0x044/4] >> 16)&0x0000ffff)
 
@@ -750,12 +850,14 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	/* N0MPA5 = lower 6 bits of Map Address of Plane A of Tilemap NBG1 */
 	#define STV_VDP2_N1MPA ((STV_VDP2_MPABN1 & 0x003f) >> 0)
 
-/* 180046 - Map (NBG1, Plane C,D)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180046 - Map (NBG1, Plane C,D)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_MPCDN1 ((stv_vdp2_regs[0x044/4] >> 0)&0x0000ffff)
 
@@ -766,12 +868,14 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	#define STV_VDP2_N1MPC ((STV_VDP2_MPCDN1 & 0x003f) >> 0)
 
 
-/* 180048 - Map (NBG2, Plane A,B)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180048 - Map (NBG2, Plane A,B)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_MPABN2 ((stv_vdp2_regs[0x048/4] >> 16)&0x0000ffff)
 
@@ -781,12 +885,14 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	/* N0MPA5 = lower 6 bits of Map Address of Plane A of Tilemap NBG2 */
 	#define STV_VDP2_N2MPA ((STV_VDP2_MPABN2 & 0x003f) >> 0)
 
-/* 18004a - Map (NBG2, Plane C,D)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18004a - Map (NBG2, Plane C,D)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_MPCDN2 ((stv_vdp2_regs[0x048/4] >> 0)&0x0000ffff)
 
@@ -796,12 +902,14 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	/* N0MPA5 = lower 6 bits of Map Address of Plane C of Tilemap NBG2 */
 	#define STV_VDP2_N2MPC ((STV_VDP2_MPCDN2 & 0x003f) >> 0)
 
-/* 18004c - Map (NBG3, Plane A,B)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18004c - Map (NBG3, Plane A,B)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_MPABN3 ((stv_vdp2_regs[0x04c/4] >> 16)&0x0000ffff)
 
@@ -812,12 +920,14 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	#define STV_VDP2_N3MPA ((STV_VDP2_MPABN3 & 0x003f) >> 0)
 
 
-/* 18004e - Map (NBG3, Plane C,D)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18004e - Map (NBG3, Plane C,D)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_MPCDN3 ((stv_vdp2_regs[0x04c/4] >> 0)&0x0000ffff)
 
@@ -827,12 +937,14 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	/* N0MPA5 = lower 6 bits of Map Address of Plane A of Tilemap NBG0 */
 	#define STV_VDP2_N3MPC ((STV_VDP2_MPCDN3 & 0x003f) >> 0)
 
-/* 180050 - Map (Rotation Parameter A, Plane A,B)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180050 - Map (Rotation Parameter A, Plane A,B)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_MPABRA ((stv_vdp2_regs[0x050/4] >> 16)&0x0000ffff)
 
@@ -844,12 +956,14 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 
 
 
-/* 180052 - Map (Rotation Parameter A, Plane C,D)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180052 - Map (Rotation Parameter A, Plane C,D)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 	#define STV_VDP2_MPCDRA ((stv_vdp2_regs[0x050/4] >> 0)&0x0000ffff)
 
 	/* R0MPB5 = lower 6 bits of Map Address of Plane D of Tilemap RBG0 */
@@ -858,12 +972,14 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	/* R0MPA5 = lower 6 bits of Map Address of Plane C of Tilemap RBG0 */
 	#define STV_VDP2_RAMPC ((STV_VDP2_MPCDRA & 0x003f) >> 0)
 
-/* 180054 - Map (Rotation Parameter A, Plane E,F)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180054 - Map (Rotation Parameter A, Plane E,F)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 	#define STV_VDP2_MPEFRA ((stv_vdp2_regs[0x054/4] >> 16)&0x0000ffff)
 
 	/* R0MPB5 = lower 6 bits of Map Address of Plane F of Tilemap RBG0 */
@@ -872,12 +988,14 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	/* R0MPA5 = lower 6 bits of Map Address of Plane E of Tilemap RBG0 */
 	#define STV_VDP2_RAMPE ((STV_VDP2_MPEFRA & 0x003f) >> 0)
 
-/* 180056 - Map (Rotation Parameter A, Plane G,H)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180056 - Map (Rotation Parameter A, Plane G,H)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 	#define STV_VDP2_MPGHRA ((stv_vdp2_regs[0x054/4] >> 0)&0x0000ffff)
 
 	/* R0MPB5 = lower 6 bits of Map Address of Plane H of Tilemap RBG0 */
@@ -886,12 +1004,14 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	/* R0MPA5 = lower 6 bits of Map Address of Plane G of Tilemap RBG0 */
 	#define STV_VDP2_RAMPG ((STV_VDP2_MPGHRA & 0x003f) >> 0)
 
-/* 180058 - Map (Rotation Parameter A, Plane I,J)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180058 - Map (Rotation Parameter A, Plane I,J)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 	#define STV_VDP2_MPIJRA ((stv_vdp2_regs[0x058/4] >> 16)&0x0000ffff)
 
 	/* R0MPB5 = lower 6 bits of Map Address of Plane J of Tilemap RBG0 */
@@ -900,12 +1020,14 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	/* R0MPA5 = lower 6 bits of Map Address of Plane I of Tilemap RBG0 */
 	#define STV_VDP2_RAMPI ((STV_VDP2_MPIJRA & 0x003f) >> 0)
 
-/* 18005a - Map (Rotation Parameter A, Plane K,L)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18005a - Map (Rotation Parameter A, Plane K,L)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 	#define STV_VDP2_MPKLRA ((stv_vdp2_regs[0x058/4] >> 0)&0x0000ffff)
 
 	/* R0MPB5 = lower 6 bits of Map Address of Plane L of Tilemap RBG0 */
@@ -914,12 +1036,14 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	/* R0MPA5 = lower 6 bits of Map Address of Plane K of Tilemap RBG0 */
 	#define STV_VDP2_RAMPK ((STV_VDP2_MPKLRA & 0x003f) >> 0)
 
-/* 18005c - Map (Rotation Parameter A, Plane M,N)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18005c - Map (Rotation Parameter A, Plane M,N)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 	#define STV_VDP2_MPMNRA ((stv_vdp2_regs[0x05c/4] >> 16)&0x0000ffff)
 
 	/* R0MPB5 = lower 6 bits of Map Address of Plane N of Tilemap RBG0 */
@@ -928,12 +1052,14 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	/* R0MPA5 = lower 6 bits of Map Address of Plane M of Tilemap RBG0 */
 	#define STV_VDP2_RAMPM ((STV_VDP2_MPMNRA & 0x003f) >> 0)
 
-/* 18005e - Map (Rotation Parameter A, Plane O,P)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18005e - Map (Rotation Parameter A, Plane O,P)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 	#define STV_VDP2_MPOPRA ((stv_vdp2_regs[0x05c/4] >> 0)&0x0000ffff)
 
 	/* R0MPB5 = lower 6 bits of Map Address of Plane P of Tilemap RBG0 */
@@ -942,12 +1068,14 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	/* R0MPA5 = lower 6 bits of Map Address of Plane O of Tilemap RBG0 */
 	#define STV_VDP2_RAMPO ((STV_VDP2_MPOPRA & 0x003f) >> 0)
 
-/* 180060 - Map (Rotation Parameter B, Plane A,B)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180060 - Map (Rotation Parameter B, Plane A,B)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_MPABRB ((stv_vdp2_regs[0x060/4] >> 16)&0x0000ffff)
 
@@ -958,12 +1086,14 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	#define STV_VDP2_RBMPA ((STV_VDP2_MPABRB & 0x003f) >> 0)
 
 
-/* 180062 - Map (Rotation Parameter B, Plane C,D)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180062 - Map (Rotation Parameter B, Plane C,D)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_MPCDRB ((stv_vdp2_regs[0x060/4] >> 0)&0x0000ffff)
 
@@ -973,12 +1103,14 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	/* R0MPc5 = lower 6 bits of Map Address of Plane C of Tilemap RBG0 */
 	#define STV_VDP2_RBMPC ((STV_VDP2_MPCDRB & 0x003f) >> 0)
 
-/* 180064 - Map (Rotation Parameter B, Plane E,F)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180064 - Map (Rotation Parameter B, Plane E,F)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_MPEFRB ((stv_vdp2_regs[0x064/4] >> 16)&0x0000ffff)
 
@@ -988,12 +1120,14 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	/* R0MPE5 = lower 6 bits of Map Address of Plane E of Tilemap RBG0 */
 	#define STV_VDP2_RBMPE ((STV_VDP2_MPEFRB & 0x003f) >> 0)
 
-/* 180066 - Map (Rotation Parameter B, Plane G,H)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180066 - Map (Rotation Parameter B, Plane G,H)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_MPGHRB ((stv_vdp2_regs[0x064/4] >> 0)&0x0000ffff)
 
@@ -1003,12 +1137,14 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	/* R0MPG5 = lower 6 bits of Map Address of Plane G of Tilemap RBG0 */
 	#define STV_VDP2_RBMPG ((STV_VDP2_MPGHRB & 0x003f) >> 0)
 
-/* 180068 - Map (Rotation Parameter B, Plane I,J)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180068 - Map (Rotation Parameter B, Plane I,J)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_MPIJRB ((stv_vdp2_regs[0x068/4] >> 16)&0x0000ffff)
 
@@ -1018,12 +1154,14 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	/* R0MPI5 = lower 6 bits of Map Address of Plane E of Tilemap RBG0 */
 	#define STV_VDP2_RBMPI ((STV_VDP2_MPIJRB & 0x003f) >> 0)
 
-/* 18006a - Map (Rotation Parameter B, Plane K,L)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18006a - Map (Rotation Parameter B, Plane K,L)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_MPKLRB ((stv_vdp2_regs[0x068/4] >> 0)&0x0000ffff)
 
@@ -1033,12 +1171,14 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	/* R0MPK5 = lower 6 bits of Map Address of Plane K of Tilemap RBG0 */
 	#define STV_VDP2_RBMPK ((STV_VDP2_MPKLRB & 0x003f) >> 0)
 
-/* 18006c - Map (Rotation Parameter B, Plane M,N)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18006c - Map (Rotation Parameter B, Plane M,N)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_MPMNRB ((stv_vdp2_regs[0x06c/4] >> 16)&0x0000ffff)
 
@@ -1048,12 +1188,14 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	/* R0MPM5 = lower 6 bits of Map Address of Plane M of Tilemap RBG0 */
 	#define STV_VDP2_RBMPM ((STV_VDP2_MPMNRB & 0x003f) >> 0)
 
-/* 18006e - Map (Rotation Parameter B, Plane O,P)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18006e - Map (Rotation Parameter B, Plane O,P)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_MPOPRB ((stv_vdp2_regs[0x06c/4] >> 0)&0x0000ffff)
 
@@ -1063,212 +1205,256 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	/* R0MPO5 = lower 6 bits of Map Address of Plane O of Tilemap RBG0 */
 	#define STV_VDP2_RBMPO ((STV_VDP2_MPOPRB & 0x003f) >> 0)
 
-/* 180070 - SCXIN0 - Screen Scroll (NBG0, Horizontal Integer Part)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180070 - SCXIN0 - Screen Scroll (NBG0, Horizontal Integer Part)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_SCXIN0 ((stv_vdp2_regs[0x070/4] >> 16)&0x0000ffff)
 
 
-/* 180072 - Screen Scroll (NBG0, Horizontal Fractional Part)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180072 - Screen Scroll (NBG0, Horizontal Fractional Part)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
-/* 180074 - SCYIN0 - Screen Scroll (NBG0, Vertical Integer Part)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180074 - SCYIN0 - Screen Scroll (NBG0, Vertical Integer Part)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 	#define STV_VDP2_SCYIN0 ((stv_vdp2_regs[0x074/4] >> 16)&0x0000ffff)
 
 
-/* 180076 - Screen Scroll (NBG0, Vertical Fractional Part)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180076 - Screen Scroll (NBG0, Vertical Fractional Part)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
-/* 180078 - Coordinate Inc (NBG0, Horizontal Integer Part)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180078 - Coordinate Inc (NBG0, Horizontal Integer Part)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_ZMXIN0 ((stv_vdp2_regs[0x078/4] >> 16)&0x0000ffff)
 	#define STV_VDP2_ZMXN0	(stv_vdp2_regs[0x078/4] & 0x007ff00)
 
 	#define STV_VDP2_N0ZMXI ((STV_VDP2_ZMXIN0 & 0x0007) >> 0)
 
-/* 18007a - Coordinate Inc (NBG0, Horizontal Fractional Part)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18007a - Coordinate Inc (NBG0, Horizontal Fractional Part)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_ZMXDN0 ((stv_vdp2_regs[0x078/4] >> 0)&0x0000ffff)
 
 	#define STV_VDP2_N0ZMXD ((STV_VDP2_ZMXDN0 >> 8)& 0xff)
 
-/* 18007c - Coordinate Inc (NBG0, Vertical Integer Part)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18007c - Coordinate Inc (NBG0, Vertical Integer Part)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_ZMYIN0 ((stv_vdp2_regs[0x07c/4] >> 16)&0x0000ffff)
 	#define STV_VDP2_ZMYN0	(stv_vdp2_regs[0x07c/4] & 0x007ff00)
 
 	#define STV_VDP2_N0ZMYI ((STV_VDP2_ZMYIN0 & 0x0007) >> 0)
 
-/* 18007e - Coordinate Inc (NBG0, Vertical Fractional Part)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18007e - Coordinate Inc (NBG0, Vertical Fractional Part)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_ZMYDN0 ((stv_vdp2_regs[0x07c/4] >> 0)&0x0000ffff)
 
 	#define STV_VDP2_N0ZMYD ((STV_VDP2_ZMYDN0 >> 8)& 0xff)
 
-/* 180080 - SCXIN1 - Screen Scroll (NBG1, Horizontal Integer Part)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180080 - SCXIN1 - Screen Scroll (NBG1, Horizontal Integer Part)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_SCXIN1 ((stv_vdp2_regs[0x080/4] >> 16)&0x0000ffff)
 
-/* 180082 - Screen Scroll (NBG1, Horizontal Fractional Part)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180082 - Screen Scroll (NBG1, Horizontal Fractional Part)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
-/* 180084 - SCYIN1 - Screen Scroll (NBG1, Vertical Integer Part)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180084 - SCYIN1 - Screen Scroll (NBG1, Vertical Integer Part)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_SCYIN1 ((stv_vdp2_regs[0x084/4] >> 16)&0x0000ffff)
 
-/* 180086 - Screen Scroll (NBG1, Vertical Fractional Part)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180086 - Screen Scroll (NBG1, Vertical Fractional Part)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
-/* 180088 - Coordinate Inc (NBG1, Horizontal Integer Part)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180088 - Coordinate Inc (NBG1, Horizontal Integer Part)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_ZMXIN1 ((stv_vdp2_regs[0x088/4] >> 16)&0x0000ffff)
 	#define STV_VDP2_ZMXN1	(stv_vdp2_regs[0x088/4] & 0x007ff00)
 
 	#define STV_VDP2_N1ZMXI ((STV_VDP2_ZMXIN1 & 0x0007) >> 0)
 
-/* 18008a - Coordinate Inc (NBG1, Horizontal Fractional Part)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18008a - Coordinate Inc (NBG1, Horizontal Fractional Part)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_ZMXDN1 ((stv_vdp2_regs[0x088/4] >> 0)&0x0000ffff)
 
 	#define STV_VDP2_N1ZMXD ((STV_VDP2_ZMXDN1 >> 8)& 0xff)
 
-/* 18008c - Coordinate Inc (NBG1, Vertical Integer Part)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18008c - Coordinate Inc (NBG1, Vertical Integer Part)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_ZMYIN1 ((stv_vdp2_regs[0x08c/4] >> 16)&0x0000ffff)
 	#define STV_VDP2_ZMYN1	(stv_vdp2_regs[0x08c/4] & 0x007ff00)
 
 	#define STV_VDP2_N1ZMYI ((STV_VDP2_ZMYIN1 & 0x0007) >> 0)
 
-/* 18008e - Coordinate Inc (NBG1, Vertical Fractional Part)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18008e - Coordinate Inc (NBG1, Vertical Fractional Part)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_ZMYDN1 ((stv_vdp2_regs[0x08c/4] >> 0)&0x0000ffff)
 
 	#define STV_VDP2_N1ZMYD ((STV_VDP2_ZMYDN1 >> 8)& 0xff)
 
-/* 180090 - SCXN2 - Screen Scroll (NBG2, Horizontal)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180090 - SCXN2 - Screen Scroll (NBG2, Horizontal)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_SCXN2 ((stv_vdp2_regs[0x090/4] >> 16)&0x0000ffff)
 
-/* 180092 - SCYN2 - Screen Scroll (NBG2, Vertical)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180092 - SCYN2 - Screen Scroll (NBG2, Vertical)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_SCYN2 ((stv_vdp2_regs[0x090/4] >> 0)&0x0000ffff)
 
-/* 180094 - SCXN3 - Screen Scroll (NBG3, Horizontal)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180094 - SCXN3 - Screen Scroll (NBG3, Horizontal)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_SCXN3 ((stv_vdp2_regs[0x094/4] >> 16)&0x0000ffff)
 
-/* 180096 - SCYN3 - Screen Scroll (NBG3, Vertical)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180096 - SCYN3 - Screen Scroll (NBG3, Vertical)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_SCYN3 ((stv_vdp2_regs[0x094/4] >> 0)&0x0000ffff)
 
-/* 180098 - Reduction Enable
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180098 - Reduction Enable
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
-/* 18009a - Line and Vertical Cell Scroll Control (NBG0, NBG1)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18009a - Line and Vertical Cell Scroll Control (NBG0, NBG1)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_SCRCTL ((stv_vdp2_regs[0x098/4] >> 0)&0x0000ffff)
 
@@ -1283,112 +1469,136 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	#define STV_VDP2_N0LSCX ((STV_VDP2_SCRCTL & 0x0002) >> 1)
 	#define STV_VDP2_N0VCSC ((STV_VDP2_SCRCTL & 0x0001) >> 0)
 
-/* 18009c - Vertical Cell Table Address (NBG0, NBG1)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18009c - Vertical Cell Table Address (NBG0, NBG1)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
-/* 18009e - Vertical Cell Table Address (NBG0, NBG1)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18009e - Vertical Cell Table Address (NBG0, NBG1)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
-/* 1800a0 - LSTA0U - Line Scroll Table Address (NBG0)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800a0 - LSTA0U - Line Scroll Table Address (NBG0)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_LSTA0U ((stv_vdp2_regs[0x0a0/4] >> 16)&0x00000007)
 
-/* 1800a2 - LSTA0L - Line Scroll Table Address (NBG0)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800a2 - LSTA0L - Line Scroll Table Address (NBG0)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_LSTA0L ((stv_vdp2_regs[0x0a0/4] >> 0)&0x0000fffe)
 
-/* 1800a4 - LSTA1U - Line Scroll Table Address (NBG1)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800a4 - LSTA1U - Line Scroll Table Address (NBG1)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_LSTA1U ((stv_vdp2_regs[0x0a4/4] >> 16)&0x00000007)
 
-/* 1800a6 - LSTA1L - Line Scroll Table Address (NBG1)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800a6 - LSTA1L - Line Scroll Table Address (NBG1)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_LSTA1L ((stv_vdp2_regs[0x0a4/4] >> 0)&0x0000fffe)
 
-/* 1800a8 - LCTAU - Line Colour Screen Table Address
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800a8 - LCTAU - Line Colour Screen Table Address
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_LCTAU	((stv_vdp2_regs[0x0a8/4] >> 16) & 0xffff)
 	#define STV_VDP2_LCCLMD	((STV_VDP2_LCTAU & 0x8000) >> 15)
 
-/* 1800aa - LCTAL - Line Colour Screen Table Address
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800aa - LCTAL - Line Colour Screen Table Address
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 	#define STV_VDP2_LCTAL	((stv_vdp2_regs[0x0a8/4] >> 0) & 0xffff)
 
 	#define STV_VDP2_LCTA	(stv_vdp2_regs[0x0a8/4] & 0x0003ffff)
 
-/* 1800ac - Back Screen Table Address
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |  BKCLMD  |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |  BKTA18  |  BKTA17  |  BKTA16  |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800ac - Back Screen Table Address
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |  BKCLMD  |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |  BKTA18  |  BKTA17  |  BKTA16  |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
-/* 1800ae - Back Screen Table Address
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |  BKTA15  |  BKTA14  |  BKTA13  |  BKTA12  |  BKTA11  |  BKTA10  |  BKTA9   |  BKTA8   |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |  BKTA7   |  BKTA7   |  BKTA6   |  BKTA5   |  BKTA4   |  BKTA3   |  BKTA2   |  BKTA0   |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800ae - Back Screen Table Address
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |  BKTA15  |  BKTA14  |  BKTA13  |  BKTA12  |  BKTA11  |  BKTA10  |  BKTA9   |  BKTA8   |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |  BKTA7   |  BKTA7   |  BKTA6   |  BKTA5   |  BKTA4   |  BKTA3   |  BKTA2   |  BKTA0   |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_BKTA_UL (stv_vdp2_regs[0x0ac/4])
 
 	#define STV_VDP2_BKCLMD ((STV_VDP2_BKTA_UL & 0x80000000) >> 31)
 	#define STV_VDP2_BKTA   ((STV_VDP2_BKTA_UL & 0x0003ffff) >> 0)
-	/*MSB of this register is used when the extra RAM cart is used,ignore it for now.*/
-	//  #define STV_VDP2_BKTA   ((STV_VDP2_BKTA_UL & 0x0007ffff) >> 0)
+	/* MSB of this register is used when the extra RAM cart is used,ignore it for now. */
+	/* #define STV_VDP2_BKTA   ((STV_VDP2_BKTA_UL & 0x0007ffff) >> 0) */
 
-/* 1800b0 - RPMD - Rotation Parameter Mode
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800b0 - RPMD - Rotation Parameter Mode
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_RPMD	((stv_vdp2_regs[0x0b0/4] >> 16) & 0x00000003)
 
-/* 1800b2 - RPRCTL - Rotation Parameter Read Control
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    | RBKASTRE | RBYSTRE  | RBXSTRE  |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    | RAKASTRE | RAYSTRE  | RBXSTRE  |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800b2 - RPRCTL - Rotation Parameter Read Control
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    | RBKASTRE | RBYSTRE  | RBXSTRE  |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    | RAKASTRE | RAYSTRE  | RBXSTRE  |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_RPRCTL		((stv_vdp2_regs[0x0b0/4] >> 0)&0x0000ffff)
 	#define STV_VDP2_RBKASTRE	((STV_VDP2_RPRCTL & 0x0400) >> 10)
@@ -1398,12 +1608,14 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	#define STV_VDP2_RAYSTRE	((STV_VDP2_RPRCTL & 0x0002) >> 1)
 	#define STV_VDP2_RAXSTRE	((STV_VDP2_RPRCTL & 0x0001) >> 0)
 
-/* 1800b4 - KTCTL - Coefficient Table Control
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |  RBKLCE  |  RBKMD1  |  RBKMD0  |  RBKDBS  |   RBKTE  |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |  RAKLCE  |  RAKMD1  |  RAKMD0  |  RAKDBS  |   RAKTE  |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800b4 - KTCTL - Coefficient Table Control
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |  RBKLCE  |  RBKMD1  |  RBKMD0  |  RBKDBS  |   RBKTE  |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |  RAKLCE  |  RAKMD1  |  RAKMD0  |  RAKDBS  |   RAKTE  |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define	STV_VDP2_KTCTL	((stv_vdp2_regs[0x0b4/4] >> 16) & 0x0000ffff)
 	#define STV_VDP2_RBKLCE	((STV_VDP2_KTCTL & 0x1000) >> 12)
@@ -1415,146 +1627,174 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	#define STV_VDP2_RAKDBS	((STV_VDP2_KTCTL & 0x0002) >> 1)
 	#define STV_VDP2_RAKTE	((STV_VDP2_KTCTL & 0x0001) >> 0)
 
-/* 1800b6 - KTAOF - Coefficient Table Address Offset (Rotation Parameter A,B)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    | RBKTAOS2 | RBKTAOS1 | RBKTAOS0 |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    | RAKTAOS2 | RAKTAOS1 | RAKTAOS0 |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800b6 - KTAOF - Coefficient Table Address Offset (Rotation Parameter A,B)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    | RBKTAOS2 | RBKTAOS1 | RBKTAOS0 |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    | RAKTAOS2 | RAKTAOS1 | RAKTAOS0 |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_KTAOF	((stv_vdp2_regs[0x0b4/4] >> 0) & 0x0000ffff)
 	#define STV_VDP2_RBKTAOS ((STV_VDP2_KTAOF & 0x0700) >> 8)
 	#define STV_VDP2_RAKTAOS ((STV_VDP2_KTAOF & 0x0007) >> 0)
 
-/* 1800b8 - OVPNRA - Screen Over Pattern Name (Rotation Parameter A)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800b8 - OVPNRA - Screen Over Pattern Name (Rotation Parameter A)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_OVPNRA	((stv_vdp2_regs[0x0b8/4] >> 16) & 0x0000ffff)
 
-/* 1800ba - Screen Over Pattern Name (Rotation Parameter B)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800ba - Screen Over Pattern Name (Rotation Parameter B)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_OVPNRB ((stv_vdp2_regs[0x0b8/4] >> 0) & 0x0000ffff)
 
-/* 1800bc - RPTAU - Rotation Parameter Table Address (Rotation Parameter A,B)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |  RPTA18  |  RPTA17  |  RPTA16  |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800bc - RPTAU - Rotation Parameter Table Address (Rotation Parameter A,B)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |  RPTA18  |  RPTA17  |  RPTA16  |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 	#define STV_VDP2_RPTAU	((stv_vdp2_regs[0x0bc/4] >> 16) & 0x00000007)
 
-/* 1800be - RPTAL - Rotation Parameter Table Address (Rotation Parameter A,B)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |  RPTA15  |  RPTA14  |  RPTA13  |  RPTA12  |  RPTA11  |  RPTA10  |   RPTA9  |   RPTA8  |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |   RPTA7  |   RPTA6  |   RPTA5  |   RPTA4  |   RPTA3  |   RPTA2  |   RPTA1  |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800be - RPTAL - Rotation Parameter Table Address (Rotation Parameter A,B)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |  RPTA15  |  RPTA14  |  RPTA13  |  RPTA12  |  RPTA11  |  RPTA10  |   RPTA9  |   RPTA8  |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |   RPTA7  |   RPTA6  |   RPTA5  |   RPTA4  |   RPTA3  |   RPTA2  |   RPTA1  |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_RPTAL	((stv_vdp2_regs[0x0bc/4] >> 0) & 0x0000fffe)
 
-/* 1800c0 - Window Position (W0, Horizontal Start Point)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800c0 - Window Position (W0, Horizontal Start Point)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_WPSX0 ((stv_vdp2_regs[0x0c0/4] >> 16)&0x0000ffff)
 
 	#define STV_VDP2_W0SX ((STV_VDP2_WPSX0 & 0x03ff) >> 0)
 
-/* 1800c2 - Window Position (W0, Vertical Start Point)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800c2 - Window Position (W0, Vertical Start Point)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_WPSY0 ((stv_vdp2_regs[0x0c0/4] >> 0)&0x0000ffff)
 
 	#define STV_VDP2_W0SY ((STV_VDP2_WPSY0 & 0x03ff) >> 0)
 
-/* 1800c4 - Window Position (W0, Horizontal End Point)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800c4 - Window Position (W0, Horizontal End Point)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_WPEX0 ((stv_vdp2_regs[0x0c4/4] >> 16)&0x0000ffff)
 
 	#define STV_VDP2_W0EX ((STV_VDP2_WPEX0 & 0x03ff) >> 0)
 
-/* 1800c6 - Window Position (W0, Vertical End Point)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800c6 - Window Position (W0, Vertical End Point)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_WPEY0 ((stv_vdp2_regs[0x0c4/4] >> 0)&0x0000ffff)
 
 	#define STV_VDP2_W0EY ((STV_VDP2_WPEY0 & 0x03ff) >> 0)
 
-/* 1800c8 - Window Position (W1, Horizontal Start Point)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800c8 - Window Position (W1, Horizontal Start Point)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_WPSX1 ((stv_vdp2_regs[0x0c8/4] >> 16)&0x0000ffff)
 
 	#define STV_VDP2_W1SX ((STV_VDP2_WPSX1 & 0x03ff) >> 0)
 
-/* 1800ca - Window Position (W1, Vertical Start Point)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800ca - Window Position (W1, Vertical Start Point)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_WPSY1 ((stv_vdp2_regs[0x0c8/4] >> 0)&0x0000ffff)
 
 	#define STV_VDP2_W1SY ((STV_VDP2_WPSY1 & 0x03ff) >> 0)
 
-/* 1800cc - Window Position (W1, Horizontal End Point)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800cc - Window Position (W1, Horizontal End Point)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_WPEX1 ((stv_vdp2_regs[0x0cc/4] >> 16)&0x0000ffff)
 
 	#define STV_VDP2_W1EX ((STV_VDP2_WPEX1 & 0x03ff) >> 0)
 
-/* 1800ce - Window Position (W1, Vertical End Point)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800ce - Window Position (W1, Vertical End Point)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_WPEY1 ((stv_vdp2_regs[0x0cc/4] >> 0)&0x0000ffff)
 
 	#define STV_VDP2_W1EY ((STV_VDP2_WPEY1 & 0x03ff) >> 0)
 
-/* 1800d0 - Window Control (NBG0, NBG1)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800d0 - Window Control (NBG0, NBG1)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_WCTLA ((stv_vdp2_regs[0x0d0/4] >> 16)&0x0000ffff)
 	#define STV_VDP2_N1LOG ((STV_VDP2_WCTLA & 0x8000) >> 15)
@@ -1572,12 +1812,14 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	#define STV_VDP2_N0W0E ((STV_VDP2_WCTLA & 0x0002) >> 1)
 	#define STV_VDP2_N0W0A ((STV_VDP2_WCTLA & 0x0001) >> 0)
 
-/* 1800d2 - Window Control (NBG2, NBG3)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800d2 - Window Control (NBG2, NBG3)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_WCTLB ((stv_vdp2_regs[0x0d0/4] >> 0)&0x0000ffff)
 	#define STV_VDP2_N3LOG ((STV_VDP2_WCTLB & 0x8000) >> 15)
@@ -1595,12 +1837,14 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	#define STV_VDP2_N2W0E ((STV_VDP2_WCTLB & 0x0002) >> 1)
 	#define STV_VDP2_N2W0A ((STV_VDP2_WCTLB & 0x0001) >> 0)
 
-/* 1800d4 - Window Control (RBG0, Sprite)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800d4 - Window Control (RBG0, Sprite)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_WCTLC ((stv_vdp2_regs[0x0d4/4] >> 16)&0x0000ffff)
 	#define STV_VDP2_SPLOG ((STV_VDP2_WCTLC & 0x8000) >> 15)
@@ -1618,49 +1862,61 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	#define STV_VDP2_R0W0E ((STV_VDP2_WCTLC & 0x0002) >> 1)
 	#define STV_VDP2_R0W0A ((STV_VDP2_WCTLC & 0x0001) >> 0)
 
-/* 1800d6 - Window Control (Parameter Window, Colour Calc. Window)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800d6 - Window Control (Parameter Window, Colour Calc. Window)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_RP_WINDOW (stv_vdp2_regs[0x0d4 / 4] & 0xff)
 
-/* 1800d8 - Line Window Table Address (W0)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800d8 - Line Window Table Address (W0)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
-/* 1800da - Line Window Table Address (W0)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800da - Line Window Table Address (W0)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
-/* 1800dc - Line Window Table Address (W1)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800dc - Line Window Table Address (W1)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
-/* 1800de - Line Window Table Address (W1)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800de - Line Window Table Address (W1)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
-/* 1800e0 - Sprite Control
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    | SPCCCS1  | SPCCCS0  |    --    |  SPCCN2  |  SPCCN1  |  SPCCN0  |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |  SPCLMD  | SPWINEN  |  SPTYPE3 |  SPTYPE2 |  SPTYPE1 |  SPTYPE0 |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800e0 - Sprite Control
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    | SPCCCS1  | SPCCCS0  |    --    |  SPCCN2  |  SPCCN1  |  SPCCN0  |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |  SPCLMD  | SPWINEN  |  SPTYPE3 |  SPTYPE2 |  SPTYPE1 |  SPTYPE0 |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_SPCTL		((stv_vdp2_regs[0xe0/4] >> 16)&0x0000ffff)
 	#define STV_VDP2_SPCCCS		((STV_VDP2_SPCTL & 0x3000) >> 12)
@@ -1669,47 +1925,55 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	#define STV_VDP2_SPWINEN	((STV_VDP2_SPCTL & 0x10) >> 4)
 	#define STV_VDP2_SPTYPE		(STV_VDP2_SPCTL & 0xf)
 
-/* 1800e2 - Shadow Control
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800e2 - Shadow Control
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_SDCTL		((stv_vdp2_regs[0x0e0/4] >> 0) & 0x0000ffff)
 
-/* 1800e4 - CRAOFA - Colour Ram Address Offset (NBG0 - NBG3)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    | N0CAOS2  | N3CAOS1  | N3CAOS0  |    --    | N2CAOS2  | N2CAOS1  | N2CAOS0  |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    | N1CAOS2  | N1CAOS1  | N1CAOS0  |    --    | N0CAOS2  | N0CAOS1  | N0CAOS0  |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800e4 - CRAOFA - Colour Ram Address Offset (NBG0 - NBG3)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    | N0CAOS2  | N3CAOS1  | N3CAOS0  |    --    | N2CAOS2  | N2CAOS1  | N2CAOS0  |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    | N1CAOS2  | N1CAOS1  | N1CAOS0  |    --    | N0CAOS2  | N0CAOS1  | N0CAOS0  |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_CRAOFA ((stv_vdp2_regs[0x0e4/4] >> 16)&0x0000ffff)
 
-	/* NxCAOS =  */
+	/* NxCAOS = */
 	#define STV_VDP2_N0CAOS ((STV_VDP2_CRAOFA & 0x0007) >> 0)
 	#define STV_VDP2_N1CAOS ((STV_VDP2_CRAOFA & 0x0070) >> 4)
 	#define STV_VDP2_N2CAOS ((STV_VDP2_CRAOFA & 0x0700) >> 8)
 	#define STV_VDP2_N3CAOS ((STV_VDP2_CRAOFA & 0x7000) >> 12)
 
 
-/* 1800e6 - Colour Ram Address Offset (RBG0, SPRITE)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800e6 - Colour Ram Address Offset (RBG0, SPRITE)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 	#define STV_VDP2_CRAOFB ((stv_vdp2_regs[0x0e4/4] >> 0)&0x0000ffff)
 	#define STV_VDP2_R0CAOS ((STV_VDP2_CRAOFB & 0x0007) >> 0)
 	#define STV_VDP2_SPCAOS ((STV_VDP2_CRAOFB & 0x0070) >> 4)
 
-/* 1800e8 - LNCLEN - Line Colour Screen Enable
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |  SPLCEN  |  R0LCEN  |  N3LCEN  |  N2LCEN  |  N1LCEN  | N0LCEN   |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800e8 - LNCLEN - Line Colour Screen Enable
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |  SPLCEN  |  R0LCEN  |  N3LCEN  |  N2LCEN  |  N1LCEN  | N0LCEN   |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_LNCLEN	((stv_vdp2_regs[0x0e8/4] >> 16)&0x0000ffff)
 	#define STV_VDP2_SPLCEN	((STV_VDP2_LNCLEN) & 0x0020) >> 5)
@@ -1719,19 +1983,23 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	#define STV_VDP2_N1LCEN	((STV_VDP2_LNCLEN) & 0x0002) >> 1)
 	#define STV_VDP2_N0LCEN	((STV_VDP2_LNCLEN) & 0x0001) >> 0)
 
-/* 1800ea - Special Priority Mode
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800ea - Special Priority Mode
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
-/* 1800ec - Colour Calculation Control
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |  BOKEN   |  BOKN2   |  BOKN1   |   BOKN0  |    --    |  EXCCEN  |  CCRTMD  |  CCMD    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |  SPCCEN  |  LCCCEN  |  R0CCEN  |  N3CCEN  |  N2CCEN  |  N1CCEN  |  N0CCEN  |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800ec - Colour Calculation Control
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |  BOKEN   |  BOKN2   |  BOKN1   |   BOKN0  |    --    |  EXCCEN  |  CCRTMD  |  CCMD    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |  SPCCEN  |  LCCCEN  |  R0CCEN  |  N3CCEN  |  N2CCEN  |  N1CCEN  |  N0CCEN  |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_CCCR		((stv_vdp2_regs[0xec/4]>>16)&0x0000ffff)
 	#define STV_VDP2_SPCCEN		((STV_VDP2_CCCR & 0x40) >> 6)
@@ -1742,188 +2010,224 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	#define STV_VDP2_N0CCEN		((STV_VDP2_CCCR & 0x1) >> 0)
 
 
-/* 1800ee - Special Colour Calculation Mode
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800ee - Special Colour Calculation Mode
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
-/* 1800f0 - Priority Number (Sprite 0,1)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |  S1PRIN2 |  S1PRIN1 |  S1PRIN0 |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |  S0PRIN2 |  S0PRIN1 |  S0PRIN0 |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800f0 - Priority Number (Sprite 0,1)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |  S1PRIN2 |  S1PRIN1 |  S1PRIN0 |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |  S0PRIN2 |  S0PRIN1 |  S0PRIN0 |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_PRISA		((stv_vdp2_regs[0xf0/4] >> 16) & 0x0000ffff)
 	#define STV_VDP2_S1PRIN		((STV_VDP2_PRISA & 0x0700) >> 8)
 	#define STV_VDP2_S0PRIN		((STV_VDP2_PRISA & 0x0007) >> 0)
 
-/* 1800f2 - Priority Number (Sprite 2,3)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |  S3PRIN2 |  S3PRIN1 |  S3PRIN0 |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |  S2PRIN2 |  S2PRIN1 |  S2PRIN0 |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800f2 - Priority Number (Sprite 2,3)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |  S3PRIN2 |  S3PRIN1 |  S3PRIN0 |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |  S2PRIN2 |  S2PRIN1 |  S2PRIN0 |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_PRISB		((stv_vdp2_regs[0xf0/4] >> 0) & 0x0000ffff)
 	#define STV_VDP2_S3PRIN		((STV_VDP2_PRISB & 0x0700) >> 8)
 	#define STV_VDP2_S2PRIN		((STV_VDP2_PRISB & 0x0007) >> 0)
 
-/* 1800f4 - Priority Number (Sprite 4,5)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |  S5PRIN2 |  S5PRIN1 |  S5PRIN0 |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |  S4PRIN2 |  S4PRIN1 |  S4PRIN0 |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800f4 - Priority Number (Sprite 4,5)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |  S5PRIN2 |  S5PRIN1 |  S5PRIN0 |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |  S4PRIN2 |  S4PRIN1 |  S4PRIN0 |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_PRISC		((stv_vdp2_regs[0xf4/4] >> 16) & 0x0000ffff)
 	#define STV_VDP2_S5PRIN		((STV_VDP2_PRISC & 0x0700) >> 8)
 	#define STV_VDP2_S4PRIN		((STV_VDP2_PRISC & 0x0007) >> 0)
 
-/* 1800f6 - Priority Number (Sprite 6,7)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |  S7PRIN2 |  S7PRIN1 |  S7PRIN0 |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |  S6PRIN2 |  S6PRIN1 |  S6PRIN0 |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800f6 - Priority Number (Sprite 6,7)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |  S7PRIN2 |  S7PRIN1 |  S7PRIN0 |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |  S6PRIN2 |  S6PRIN1 |  S6PRIN0 |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_PRISD		((stv_vdp2_regs[0xf4/4] >> 0) & 0x0000ffff)
 	#define STV_VDP2_S7PRIN		((STV_VDP2_PRISD & 0x0700) >> 8)
 	#define STV_VDP2_S6PRIN		((STV_VDP2_PRISD & 0x0007) >> 0)
 
 
-/* 1800f8 - PRINA - Priority Number (NBG 0,1)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800f8 - PRINA - Priority Number (NBG 0,1)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_PRINA ((stv_vdp2_regs[0x0f8/4] >> 16)&0x0000ffff)
 
 	#define STV_VDP2_N1PRIN ((STV_VDP2_PRINA & 0x0700) >> 8)
 	#define STV_VDP2_N0PRIN ((STV_VDP2_PRINA & 0x0007) >> 0)
 
-/* 1800fa - PRINB - Priority Number (NBG 2,3)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800fa - PRINB - Priority Number (NBG 2,3)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_PRINB ((stv_vdp2_regs[0x0f8/4] >> 0)&0x0000ffff)
 
 	#define STV_VDP2_N3PRIN ((STV_VDP2_PRINB & 0x0700) >> 8)
 	#define STV_VDP2_N2PRIN ((STV_VDP2_PRINB & 0x0007) >> 0)
 
-/* 1800fc - Priority Number (RBG0)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800fc - Priority Number (RBG0)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 	#define STV_VDP2_PRIR ((stv_vdp2_regs[0x0fc/4] >> 16)&0x0000ffff)
 
 	#define STV_VDP2_R0PRIN ((STV_VDP2_PRIR & 0x0007) >> 0)
 
-/* 1800fe - Reserved
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 1800fe - Reserved
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
-/* 180100 - Colour Calculation Ratio (Sprite 0,1)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |  S1CCRT4 |  S1CCRT3 |  S1CCRT2 |  S1CCRT1 |  S1CCRT0 |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |  S0CCRT4 |  S0CCRT3 |  S0CCRT2 |  S0CCRT1 |  S0CCRT0 |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180100 - Colour Calculation Ratio (Sprite 0,1)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |  S1CCRT4 |  S1CCRT3 |  S1CCRT2 |  S1CCRT1 |  S1CCRT0 |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |  S0CCRT4 |  S0CCRT3 |  S0CCRT2 |  S0CCRT1 |  S0CCRT0 |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_CCRSA		((stv_vdp2_regs[0x100/4] >> 16) & 0x0000ffff)
 	#define STV_VDP2_S1CCRT		((STV_VDP2_CCRSA & 0x1f00) >> 8)
 	#define STV_VDP2_S0CCRT		((STV_VDP2_CCRSA & 0x001f) >> 0)
 
-/* 180102 - Colour Calculation Ratio (Sprite 2,3)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |  S3CCRT4 |  S3CCRT3 |  S3CCRT2 |  S3CCRT1 |  S3CCRT0 |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |  S2CCRT4 |  S2CCRT3 |  S2CCRT2 |  S2CCRT1 |  S2CCRT0 |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180102 - Colour Calculation Ratio (Sprite 2,3)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |  S3CCRT4 |  S3CCRT3 |  S3CCRT2 |  S3CCRT1 |  S3CCRT0 |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |  S2CCRT4 |  S2CCRT3 |  S2CCRT2 |  S2CCRT1 |  S2CCRT0 |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_CCRSB		((stv_vdp2_regs[0x100/4] >> 0) & 0x0000ffff)
 	#define STV_VDP2_S3CCRT		((STV_VDP2_CCRSB & 0x1f00) >> 8)
 	#define STV_VDP2_S2CCRT		((STV_VDP2_CCRSB & 0x001f) >> 0)
 
-/* 180104 - Colour Calculation Ratio (Sprite 4,5)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |  S5CCRT4 |  S5CCRT3 |  S5CCRT2 |  S5CCRT1 |  S5CCRT0 |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |  S4CCRT4 |  S4CCRT3 |  S4CCRT2 |  S4CCRT1 |  S4CCRT0 |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180104 - Colour Calculation Ratio (Sprite 4,5)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |  S5CCRT4 |  S5CCRT3 |  S5CCRT2 |  S5CCRT1 |  S5CCRT0 |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |  S4CCRT4 |  S4CCRT3 |  S4CCRT2 |  S4CCRT1 |  S4CCRT0 |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_CCRSC		((stv_vdp2_regs[0x104/4 ]>> 16) & 0x0000ffff)
 	#define STV_VDP2_S5CCRT		((STV_VDP2_CCRSC & 0x1f00) >> 8)
 	#define STV_VDP2_S4CCRT		((STV_VDP2_CCRSC & 0x001f) >> 0)
 
-/* 180106 - Colour Calculation Ratio (Sprite 6,7)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |  S7CCRT4 |  S7CCRT3 |  S7CCRT2 |  S7CCRT1 |  S7CCRT0 |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |  S6CCRT4 |  S6CCRT3 |  S6CCRT2 |  S6CCRT1 |  S6CCRT0 |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180106 - Colour Calculation Ratio (Sprite 6,7)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |  S7CCRT4 |  S7CCRT3 |  S7CCRT2 |  S7CCRT1 |  S7CCRT0 |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |  S6CCRT4 |  S6CCRT3 |  S6CCRT2 |  S6CCRT1 |  S6CCRT0 |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_CCRSD		((stv_vdp2_regs[0x104/4 ]>> 0) & 0x0000ffff)
 	#define STV_VDP2_S7CCRT		((STV_VDP2_CCRSD & 0x1f00) >> 8)
 	#define STV_VDP2_S6CCRT		((STV_VDP2_CCRSD & 0x001f) >> 0)
 
-/* 180108 - Colour Calculation Ratio (NBG 0,1)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    | N1CCRT4  | N1CCRT3  | N1CCRT2  | N1CCRT1  | N1CCRT0  |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    | N0CCRT4  | N0CCRT3  | N0CCRT2  | N0CCRT1  | N0CCRT0  |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180108 - Colour Calculation Ratio (NBG 0,1)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    | N1CCRT4  | N1CCRT3  | N1CCRT2  | N1CCRT1  | N1CCRT0  |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    | N0CCRT4  | N0CCRT3  | N0CCRT2  | N0CCRT1  | N0CCRT0  |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_CCRNA	((stv_vdp2_regs[0x108/4] >> 16)&0x0000ffff)
 	#define STV_VDP2_N1CCRT	((STV_VDP2_CCRNA & 0x1f00) >> 8)
 	#define STV_VDP2_N0CCRT (STV_VDP2_CCRNA & 0x1f)
 
-/* 18010a - Colour Calculation Ratio (NBG 2,3)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    | N3CCRT4  | N3CCRT3  | N3CCRT2  | N3CCRT1  | N3CCRT0  |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    | N2CCRT4  | N2CCRT3  | N2CCRT2  | N2CCRT1  | N2CCRT0  |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18010a - Colour Calculation Ratio (NBG 2,3)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    | N3CCRT4  | N3CCRT3  | N3CCRT2  | N3CCRT1  | N3CCRT0  |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    | N2CCRT4  | N2CCRT3  | N2CCRT2  | N2CCRT1  | N2CCRT0  |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_CCRNB	((stv_vdp2_regs[0x108/4] >> 0)&0x0000ffff)
 	#define STV_VDP2_N3CCRT	((STV_VDP2_CCRNB & 0x1f00) >> 8)
 	#define STV_VDP2_N2CCRT (STV_VDP2_CCRNB & 0x1f)
 
-/* 18010c - Colour Calculation Ratio (RBG 0)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18010c - Colour Calculation Ratio (RBG 0)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_CCRR	((stv_vdp2_regs[0x10c/4] >> 16)&0x0000ffff)
 	#define STV_VDP2_R0CCRT (STV_VDP2_CCRR & 0x1f)
 
-/* 18010e - Colour Calculation Ratio (Line Colour Screen, Back Colour Screen)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18010e - Colour Calculation Ratio (Line Colour Screen, Back Colour Screen)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
-/* 180110 - Colour Offset Enable
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180110 - Colour Offset Enable
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_CLOFEN ((stv_vdp2_regs[0x110/4] >> 16)&0x0000ffff)
 	#define STV_VDP2_N0COEN ((STV_VDP2_CLOFEN & 0x01) >> 0)
@@ -1934,12 +2238,14 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	#define STV_VDP2_BKCOEN ((STV_VDP2_CLOFEN & 0x20) >> 5)
 	#define STV_VDP2_SPCOEN ((STV_VDP2_CLOFEN & 0x40) >> 6)
 
-/* 180112 - Colour Offset Select
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180112 - Colour Offset Select
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_CLOFSL ((stv_vdp2_regs[0x110/4] >> 0)&0x0000ffff)
 	#define STV_VDP2_N0COSL ((STV_VDP2_CLOFSL & 0x01) >> 0)
@@ -1950,57 +2256,69 @@ bit->  /----15----|----14----|----13----|----12----|----11----|----10----|----09
 	#define STV_VDP2_BKCOSL ((STV_VDP2_CLOFSL & 0x20) >> 5)
 	#define STV_VDP2_SPCOSL ((STV_VDP2_CLOFSL & 0x40) >> 6)
 
-/* 180114 - Colour Offset A (Red)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180114 - Colour Offset A (Red)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_COAR ((stv_vdp2_regs[0x114/4] >> 16)&0x0000ffff)
 
-/* 180116 - Colour Offset A (Green)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180116 - Colour Offset A (Green)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 	#define STV_VDP2_COAG ((stv_vdp2_regs[0x114/4] >> 0)&0x0000ffff)
 
-/* 180118 - Colour Offset A (Blue)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 180118 - Colour Offset A (Blue)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 
 	#define STV_VDP2_COAB ((stv_vdp2_regs[0x118/4] >> 16)&0x0000ffff)
 
-/* 18011a - Colour Offset B (Red)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18011a - Colour Offset B (Red)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 	#define STV_VDP2_COBR ((stv_vdp2_regs[0x118/4] >> 0)&0x0000ffff)
 
-/* 18011b - Colour Offset B (Green)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18011b - Colour Offset B (Green)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 	#define STV_VDP2_COBG ((stv_vdp2_regs[0x11c/4] >> 16)&0x0000ffff)
 
-/* 18011c - Colour Offset B (Blue)
- bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
-       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
-       \----------|----------|----------|----------|----------|----------|----------|---------*/
+/*
+ * 18011c - Colour Offset B (Blue)
+ * bit-> /----15----|----14----|----13----|----12----|----11----|----10----|----09----|----08----\
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       |----07----|----06----|----05----|----04----|----03----|----02----|----01----|----00----|
+ *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
+ *       \----------|----------|----------|----------|----------|----------|----------|---------
+ */
 	#define STV_VDP2_COBB ((stv_vdp2_regs[0x11c/4] >> 0)&0x0000ffff)
 
-/*For Debug purposes only*/
+/* For Debug purposes only */
 static struct stv_vdp2_debugging
 {
 	UINT8 l_en;	 /*For Layer enable/disable*/
@@ -2010,12 +2328,12 @@ static struct stv_vdp2_debugging
 } debug;
 
 /*
-Errors are currently mapped as follows:
-x--- ---- ---- ---- ---- ---- ---- ---- VRAM Size = 8 Mbit
--x-- ---- ---- ---- ---- ---- ---- ---- CRKTE used
----- ---- ---- ---- ---- ---- ---- --x- Mosaic Control
----- ---- ---- ---- ---- ---- ---- ---x Window on tilemap
-*/
+ * Errors are currently mapped as follows:
+ * x--- ---- ---- ---- ---- ---- ---- ---- VRAM Size = 8 Mbit
+ * -x-- ---- ---- ---- ---- ---- ---- ---- CRKTE used
+ * ---- ---- ---- ---- ---- ---- ---- --x- Mosaic Control
+ * ---- ---- ---- ---- ---- ---- ---- ---x Window on tilemap
+ */
 #define VDP2_ERR(_bit_) (debug.error & _bit_)
 #define VDP2_CHK(_bit_) (debug.error^=_bit_)
 
@@ -2055,7 +2373,7 @@ static struct stv_vdp2_tilemap_capabilities
 	UINT8  fade_control;
 	UINT8  window_control;
 
-//  UINT8  real_map_offset[16];
+/* UINT8  real_map_offset[16]; */
 
 	int layer_name; /* just to keep track */
 } stv2_current_tilemap;
@@ -2178,7 +2496,7 @@ static void stv_vdp2_fill_rotation_parameter_table( UINT8 rot_parameter )
 	if(LOG_ROZ == 1) logerror( "kx = %x, ky = %x\n", RP.kx, RP.ky );
 	if(LOG_ROZ == 1) logerror( "kast = %x, dkast = %x, dkax = %x\n", RP.kast, RP.dkast, RP.dkax );
 
-	/*Attempt to show on screen the rotation table*/
+	/* Attempt to show on screen the rotation table */
 	if(LOG_ROZ == 2)
 	{
 		if(code_pressed_memory(JOYCODE_1_UP))
@@ -2207,7 +2525,9 @@ static void stv_vdp2_fill_rotation_parameter_table( UINT8 rot_parameter )
 	}
 }
 
-/* check if RGB layer has rotation applied */
+/**
+ * Check if RGB layer has rotation applied
+ */
 static UINT8 stv_vdp2_is_rotation_applied(void)
 {
 #define _FIXED_1	(0x00010000)
@@ -2372,11 +2692,11 @@ static void stv_vdp2_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
 	}
 
 	/*
-    scalex and scaley are 16.16 fixed point numbers
-    1<<15 : shrink to 50%
-    1<<16 : uniform scale
-    1<<17 : double to 200%
-    */
+	 * scalex and scaley are 16.16 fixed point numbers
+	 * 1<<15 : shrink to 50%
+	 * 1<<16 : uniform scale
+	 * 1<<17 : double to 200%
+	 */
 
 
 	/* KW 991012 -- Added code to force clip to bitmap boundary */
@@ -2828,10 +3148,10 @@ static void stv_vdp2_draw_basic_bitmap(mame_bitmap *bitmap, const rectangle *cli
 	UINT16 pal_color_offset = 0;
 	UINT8* gfxdatalow, *gfxdatahigh;
 
-	/*Window effect 1=no draw*/
+	/* Window effect 1=no draw */
 	int tw;
 
-	/*Transparency code 1=opaque,0=transparent*/
+	/* Transparency code 1=opaque,0=transparent */
 	int t_pen;
 	if (!stv2_current_tilemap.enabled) return;
 
@@ -2873,19 +3193,19 @@ static void stv_vdp2_draw_basic_bitmap(mame_bitmap *bitmap, const rectangle *cli
 	gfxdatahigh = gfxdatalow + xlinesize*ysize;
 
 
-	/*Enable fading bit*/
+	/* Enable fading bit */
 	if(stv2_current_tilemap.fade_control & 1)
 	{
-		/*Select fading bit*/
+		/* Select fading bit */
 		pal_color_offset += ((stv2_current_tilemap.fade_control & 2) ? (2*2048) : (2048));
 	}
 
 	stv2_current_tilemap.bitmap_palette_number+=stv2_current_tilemap.colour_ram_address_offset;
-	stv2_current_tilemap.bitmap_palette_number&=7;//safety check
+	stv2_current_tilemap.bitmap_palette_number&=7; /* safety check */
 
 	switch(stv2_current_tilemap.colour_depth)
 	{
-		/*Palette Format*/
+		/* Palette Format */
 		case 1:
 			if ( stv2_current_tilemap.incx == 0x10000 && stv2_current_tilemap.incy == 0x10000 )
 			{
@@ -2968,13 +3288,13 @@ static void stv_vdp2_draw_basic_bitmap(mame_bitmap *bitmap, const rectangle *cli
 				}
 			}
 			break;
-		/*RGB format*/
+		/* RGB format */
 		/*
-        M                     L
-        S                     S
-        B                     B
-        --------BBBBBGGGGGRRRRR
-        */
+		 * M                     L
+		 * S                     S
+		 * B                     B
+		 * --------BBBBBGGGGGRRRRR
+		 */
 		case 3:
 			if ( stv2_current_tilemap.incx == 0x10000 && stv2_current_tilemap.incy == 0x10000 )
 			{
@@ -3047,18 +3367,18 @@ static void stv_vdp2_draw_basic_bitmap(mame_bitmap *bitmap, const rectangle *cli
 							}
 						}
 
-						//gfxdata+=2;
+						/* gfxdata+=2; */
 						if ( (gfxdata + 2*xs) >= gfxdatahigh ) gfxdata = gfxdatalow;
 					}
 				}
 			}
 			break;
 		/*
-        M                              L
-        S                              S
-        B                              B
-        --------BBBBBBBBGGGGGGGGRRRRRRRR
-        */
+		 * M                              L
+		 * S                              S
+		 * B                              B
+		 * --------BBBBBBBBGGGGGGGGRRRRRRRR
+		 */
 		case 4:
 			for (ycnt = 0; ycnt <ysize;ycnt++)
 			{
@@ -3071,7 +3391,7 @@ static void stv_vdp2_draw_basic_bitmap(mame_bitmap *bitmap, const rectangle *cli
 					t_pen = ((gfxdata[0] & 0x80) >> 7);
 					if(stv2_current_tilemap.transparency == TRANSPARENCY_NONE) t_pen = 1;
 
-					/*TODO: 8bpp*/
+					/* TODO: 8bpp */
 					b = (gfxdata[1] & 0xf8) >> 3;
 					g = (gfxdata[2] & 0xf8) >> 3;
 					r = (gfxdata[3] & 0xf8) >> 3;
@@ -3083,78 +3403,75 @@ static void stv_vdp2_draw_basic_bitmap(mame_bitmap *bitmap, const rectangle *cli
 							destline[xcnt] = b | g << 5 | r << 10;
 					}
 					gfxdata+=4;
-					/*This is not used for this type,see shanhigw Sunsoft logo*/
+					/* This is not used for this type,see shanhigw Sunsoft logo */
 				}
 			}
 			break;
 	}
 }
 
-  /*---------------------------------------------------------------------------
-   | Plane Size | Pattern Name Data Size | Character Size | Map Bits / Address |
-   ----------------------------------------------------------------------------|
-   |            |                        | 1 H x 1 V      | bits 6-0 * 0x02000 |
-   |            | 1 word                 |-------------------------------------|
-   |            |                        | 2 H x 2 V      | bits 8-0 * 0x00800 |
-   | 1 H x 1 V  ---------------------------------------------------------------|
-   |            |                        | 1 H x 1 V      | bits 5-0 * 0x04000 |
-   |            | 2 words                |-------------------------------------|
-   |            |                        | 2 H x 2 V      | bits 7-0 * 0x01000 |
-   -----------------------------------------------------------------------------
-   |            |                        | 1 H x 1 V      | bits 6-1 * 0x04000 |
-   |            | 1 word                 |-------------------------------------|
-   |            |                        | 2 H x 2 V      | bits 8-1 * 0x01000 |
-   | 2 H x 1 V  ---------------------------------------------------------------|
-   |            |                        | 1 H x 1 V      | bits 5-1 * 0x08000 |
-   |            | 2 words                |-------------------------------------|
-   |            |                        | 2 H x 2 V      | bits 7-1 * 0x02000 |
-   -----------------------------------------------------------------------------
-   |            |                        | 1 H x 1 V      | bits 6-2 * 0x08000 |
-   |            | 1 word                 |-------------------------------------|
-   |            |                        | 2 H x 2 V      | bits 8-2 * 0x02000 |
-   | 2 H x 2 V  ---------------------------------------------------------------|
-   |            |                        | 1 H x 1 V      | bits 5-2 * 0x10000 |
-   |            | 2 words                |-------------------------------------|
-   |            |                        | 2 H x 2 V      | bits 7-2 * 0x04000 |
-   --the-highest-bit-is-ignored-if-vram-is-only-4mbits------------------------*/
+  /*
+   * | Plane Size | Pattern Name Data Size | Character Size | Map Bits / Address |
+   * ----------------------------------------------------------------------------|
+   * |            |                        | 1 H x 1 V      | bits 6-0 * 0x02000 |
+   * |            | 1 word                 |-------------------------------------|
+   * |            |                        | 2 H x 2 V      | bits 8-0 * 0x00800 |
+   * | 1 H x 1 V  ---------------------------------------------------------------|
+   * |            |                        | 1 H x 1 V      | bits 5-0 * 0x04000 |
+   * |            | 2 words                |-------------------------------------|
+   * |            |                        | 2 H x 2 V      | bits 7-0 * 0x01000 |
+   * |            |                        | 1 H x 1 V      | bits 6-1 * 0x04000 |
+   * |            | 1 word                 |-------------------------------------|
+   * |            |                        | 2 H x 2 V      | bits 8-1 * 0x01000 |
+   * | 2 H x 1 V  ---------------------------------------------------------------|
+   * |            |                        | 1 H x 1 V      | bits 5-1 * 0x08000 |
+   * |            | 2 words                |-------------------------------------|
+   * |            |                        | 2 H x 2 V      | bits 7-1 * 0x02000 |
+   * |            |                        | 1 H x 1 V      | bits 6-2 * 0x08000 |
+   * |            | 1 word                 |-------------------------------------|
+   * |            |                        | 2 H x 2 V      | bits 8-2 * 0x02000 |
+   * | 2 H x 2 V  ---------------------------------------------------------------|
+   * |            |                        | 1 H x 1 V      | bits 5-2 * 0x10000 |
+   * |            | 2 words                |-------------------------------------|
+   * |            |                        | 2 H x 2 V      | bits 7-2 * 0x04000 |
+   * --the-highest-bit-is-ignored-if-vram-is-only-4mbits------------------------
+   */
 
 
-/*
-4.2 Sega's Cell / Character Pattern / Page / Plane / Map system, aka a rather annoying thing that makes optimizations hard
- (this is only for the normal tilemaps at the moment, i haven't even thought about the ROZ ones)
-
-Tiles:
-
-Cells are 8x8 gfx stored in video ram, they can be of various colour depths
-
-Character Patterns can be 8x8 or 16x16 (1 hcell x 1 vcell or 2 hcell x 2 vcell)
-  (a 16x16 character pattern is 4 8x8 cells put together)
-
-A page is made up of 64x64 cells, thats 64x64 character patterns in 8x8 mode or 32x32 character patterns in 16x16 mode.
-  64 * 8  = 512 (0x200)
-  32 * 16 = 512 (0x200)
-A page is _always_ 512 (0x200) pixels in each direction
-
-in 1 word mode a 32*16 x 32*16 page is 0x0800 bytes
-in 1 word mode a 64*8  x 64*8  page is 0x2000 bytes
-in 2 word mode a 32*16 x 32*16 page is 0x1000 bytes
-in 2 word mode a 64*8  x 64*8  page is 0x4000 bytes
-
-either 1, 2 or 4 pages make each plane depending on the plane size register (per tilemap)
-  therefore each plane is either
-  64 * 8 * 1 x 64 * 8 * 1 (512 x 512)
-  64 * 8 * 2 x 64 * 8 * 1 (1024 x 512)
-  64 * 8 * 2 x 64 * 8 * 2 (1024 x 1024)
-
-  32 * 16 * 1 x 32 * 16 * 1 (512 x 512)
-  32 * 16 * 2 x 32 * 16 * 1 (1024 x 512)
-  32 * 16 * 2 x 32 * 16 * 2 (1024 x 1024)
-
-map is always enabled?
-  map is a 2x2 arrangement of planes, all 4 of the planes can be the same.
-
-*/
-
+/**
+ * 4.2 Sega's Cell / Character Pattern / Page / Plane / Map system, aka a rather annoying thing that makes optimizations hard
+ *  (this is only for the normal tilemaps at the moment, i haven't even thought about the ROZ ones)
+ *
+ * Tiles:
+ *
+ * Cells are 8x8 gfx stored in video ram, they can be of various colour depths
+ *
+ * Character Patterns can be 8x8 or 16x16 (1 hcell x 1 vcell or 2 hcell x 2 vcell)
+ *   (a 16x16 character pattern is 4 8x8 cells put together)
+ *
+ * A page is made up of 64x64 cells, thats 64x64 character patterns in 8x8 mode or 32x32 character patterns in 16x16 mode.
+ *   64 * 8  = 512 (0x200)
+ *   32 * 16 = 512 (0x200)
+ * A page is _always_ 512 (0x200) pixels in each direction
+ *
+ * in 1 word mode a 32*16 x 32*16 page is 0x0800 bytes
+ * in 1 word mode a 64*8  x 64*8  page is 0x2000 bytes
+ * in 2 word mode a 32*16 x 32*16 page is 0x1000 bytes
+ * in 2 word mode a 64*8  x 64*8  page is 0x4000 bytes
+ *
+ * either 1, 2 or 4 pages make each plane depending on the plane size register (per tilemap)
+ *   therefore each plane is either
+ *   64 * 8 * 1 x 64 * 8 * 1 (512 x 512)
+ *   64 * 8 * 2 x 64 * 8 * 1 (1024 x 512)
+ *   64 * 8 * 2 x 64 * 8 * 2 (1024 x 1024)
+ *
+ *   32 * 16 * 1 x 32 * 16 * 1 (512 x 512)
+ *   32 * 16 * 2 x 32 * 16 * 1 (1024 x 512)
+ *   32 * 16 * 2 x 32 * 16 * 2 (1024 x 1024)
+ *
+ * map is always enabled?
+ *   map is a 2x2 arrangement of planes, all 4 of the planes can be the same.
+ */
 static void stv_vdp2_get_map_page( int x, int y, int *_map, int *_page )
 {
 	int page = 0;
@@ -3207,7 +3524,7 @@ static void stv_vdp2_get_map_page( int x, int y, int *_map, int *_page )
 			}
 		}
 	}
-	else //16
+	else /* 16 */
 	{
 		if ( stv2_current_tilemap.tile_size == 0 )
 		{
@@ -3321,28 +3638,30 @@ static void stv_vdp2_draw_basic_tilemap(mame_bitmap *bitmap, const rectangle *cl
 
 	/* Calculate the Number of tiles for x / y directions of each page (actually these will be the same */
 	/* (2-stv2_current_tilemap.tile_size) << 5) */
-	pgtiles_x = ((2-stv2_current_tilemap.tile_size) << 5); // 64 (8x8 mode) or 32 (16x16 mode)
-	pgtiles_y = ((2-stv2_current_tilemap.tile_size) << 5); // 64 (8x8 mode) or 32 (16x16 mode)
+	pgtiles_x = ((2-stv2_current_tilemap.tile_size) << 5); /* 64 (8x8 mode) or 32 (16x16 mode) */
+	pgtiles_y = ((2-stv2_current_tilemap.tile_size) << 5); /* 64 (8x8 mode) or 32 (16x16 mode) */
 
 	/* Calculate the Page Size in BYTES */
-	/* 64 * 64 * (1 * 2) = 0x2000 bytes
-       32 * 32 * (1 * 2) = 0x0800 bytes
-       64 * 64 * (2 * 2) = 0x4000 bytes
-       32 * 32 * (2 * 2) = 0x1000 bytes */
+	/*
+	 * 64 * 64 * (1 * 2) = 0x2000 bytes
+	 * 32 * 32 * (1 * 2) = 0x0800 bytes
+	 * 64 * 64 * (2 * 2) = 0x4000 bytes
+	 * 32 * 32 * (2 * 2) = 0x1000 bytes
+	 */
 
 	pgsize_bytes = (pgtiles_x * pgtiles_y) * ((2-stv2_current_tilemap.pattern_data_size)*2);
 
-   /*---------------------------------------------------------------------------
-   | Plane Size | Pattern Name Data Size | Character Size | Map Bits / Address |
-   ----------------------------------------------------------------------------|
-   |            |                        | 1 H x 1 V      | bits 6-0 * 0x02000 |
-   |            | 1 word                 |-------------------------------------|
-   |            |                        | 2 H x 2 V      | bits 8-0 * 0x00800 |
-   | 1 H x 1 V  ---------------------------------------------------------------|
-   |            |                        | 1 H x 1 V      | bits 5-0 * 0x04000 |
-   |            | 2 words                |-------------------------------------|
-   |            |                        | 2 H x 2 V      | bits 7-0 * 0x01000 |
-   ---------------------------------------------------------------------------*/
+   /*
+    * | Plane Size | Pattern Name Data Size | Character Size | Map Bits / Address |
+    * ----------------------------------------------------------------------------|
+    * |            |                        | 1 H x 1 V      | bits 6-0 * 0x02000 |
+    * |            | 1 word                 |-------------------------------------|
+    * |            |                        | 2 H x 2 V      | bits 8-0 * 0x00800 |
+    * | 1 H x 1 V  ---------------------------------------------------------------|
+    * |            |                        | 1 H x 1 V      | bits 5-0 * 0x04000 |
+    * |            | 2 words                |-------------------------------------|
+    * |            |                        | 2 H x 2 V      | bits 7-0 * 0x01000 |
+    */
 
 
 	/* Page Dimensions are always 0x200 pixes (512x512) */
@@ -3352,21 +3671,21 @@ static void stv_vdp2_draw_basic_tilemap(mame_bitmap *bitmap, const rectangle *cl
 	/* Work out the Plane Size in tiles and Plane Dimensions (pixels) */
 	switch (stv2_current_tilemap.plane_size & 3)
 	{
-		case 0: // 1 page * 1 page
+		case 0: /* 1 page * 1 page */
 			pltiles_x  = pgtiles_x;
 			plpixels_x = pgpixels_x;
 			pltiles_y  = pgtiles_y;
 			plpixels_y = pgpixels_y;
 			break;
 
-		case 1: // 2 pages * 1 page
+		case 1: /* 2 pages * 1 page */
 			pltiles_x  = pgtiles_x * 2;
 			plpixels_x = pgpixels_x * 2;
 			pltiles_y  = pgtiles_y;
 			plpixels_y = pgpixels_y;
 			break;
 
-		case 3: // 2 pages * 2 pages
+		case 3: /* 2 pages * 2 pages */
 			pltiles_x  = pgtiles_x * 2;
 			plpixels_x = pgpixels_x * 2;
 			pltiles_y  = pgtiles_y * 2;
@@ -3374,7 +3693,7 @@ static void stv_vdp2_draw_basic_tilemap(mame_bitmap *bitmap, const rectangle *cl
 			break;
 
 		default:
-			// illegal
+			/* illegal */
 			pltiles_x  = pgtiles_x;
 			plpixels_x = pgpixels_x;
 			pltiles_y  = pgtiles_y * 2;
@@ -3383,46 +3702,45 @@ static void stv_vdp2_draw_basic_tilemap(mame_bitmap *bitmap, const rectangle *cl
 	}
 
 	/* Plane Size in BYTES */
-	/* still the same as before
-       (64 * 1) * (64 * 1) * (1 * 2) = 0x02000 bytes
-       (32 * 1) * (32 * 1) * (1 * 2) = 0x00800 bytes
-       (64 * 1) * (64 * 1) * (2 * 2) = 0x04000 bytes
-       (32 * 1) * (32 * 1) * (2 * 2) = 0x01000 bytes
-       changed
-       (64 * 2) * (64 * 1) * (1 * 2) = 0x04000 bytes
-       (32 * 2) * (32 * 1) * (1 * 2) = 0x01000 bytes
-       (64 * 2) * (64 * 1) * (2 * 2) = 0x08000 bytes
-       (32 * 2) * (32 * 1) * (2 * 2) = 0x02000 bytes
-       changed
-       (64 * 2) * (64 * 1) * (1 * 2) = 0x08000 bytes
-       (32 * 2) * (32 * 1) * (1 * 2) = 0x02000 bytes
-       (64 * 2) * (64 * 1) * (2 * 2) = 0x10000 bytes
-       (32 * 2) * (32 * 1) * (2 * 2) = 0x04000 bytes
-    */
+	/*
+	 * still the same as before
+	 * (64 * 1) * (64 * 1) * (1 * 2) = 0x02000 bytes
+	 * (32 * 1) * (32 * 1) * (1 * 2) = 0x00800 bytes
+	 * (64 * 1) * (64 * 1) * (2 * 2) = 0x04000 bytes
+	 * (32 * 1) * (32 * 1) * (2 * 2) = 0x01000 bytes
+	 * changed
+	 * (64 * 2) * (64 * 1) * (1 * 2) = 0x04000 bytes
+	 * (32 * 2) * (32 * 1) * (1 * 2) = 0x01000 bytes
+	 * (64 * 2) * (64 * 1) * (2 * 2) = 0x08000 bytes
+	 * (32 * 2) * (32 * 1) * (2 * 2) = 0x02000 bytes
+	 * changed
+	 * (64 * 2) * (64 * 1) * (1 * 2) = 0x08000 bytes
+	 * (32 * 2) * (32 * 1) * (1 * 2) = 0x02000 bytes
+	 * (64 * 2) * (64 * 1) * (2 * 2) = 0x10000 bytes
+	 * (32 * 2) * (32 * 1) * (2 * 2) = 0x04000 bytes
+	 */
 
 	plsize_bytes = (pltiles_x * pltiles_y) * ((2-stv2_current_tilemap.pattern_data_size)*2);
 
-   /*---------------------------------------------------------------------------
-   | Plane Size | Pattern Name Data Size | Character Size | Map Bits / Address |
-   -----------------------------------------------------------------------------
-   | 1 H x 1 V   see above, nothing has changed                                |
-   -----------------------------------------------------------------------------
-   |            |                        | 1 H x 1 V      | bits 6-1 * 0x04000 |
-   |            | 1 word                 |-------------------------------------|
-   |            |                        | 2 H x 2 V      | bits 8-1 * 0x01000 |
-   | 2 H x 1 V  ---------------------------------------------------------------|
-   |            |                        | 1 H x 1 V      | bits 5-1 * 0x08000 |
-   |            | 2 words                |-------------------------------------|
-   |            |                        | 2 H x 2 V      | bits 7-1 * 0x02000 |
-   -----------------------------------------------------------------------------
-   |            |                        | 1 H x 1 V      | bits 6-2 * 0x08000 |
-   |            | 1 word                 |-------------------------------------|
-   |            |                        | 2 H x 2 V      | bits 8-2 * 0x02000 |
-   | 2 H x 2 V  ---------------------------------------------------------------|
-   |            |                        | 1 H x 1 V      | bits 5-2 * 0x10000 |
-   |            | 2 words                |-------------------------------------|
-   |            |                        | 2 H x 2 V      | bits 7-2 * 0x04000 |
-   --the-highest-bit-is-ignored-if-vram-is-only-4mbits------------------------*/
+   /*
+    * | Plane Size | Pattern Name Data Size | Character Size | Map Bits / Address |
+    * | 1 H x 1 V   see above, nothing has changed                                |
+    * |            |                        | 1 H x 1 V      | bits 6-1 * 0x04000 |
+    * |            | 1 word                 |-------------------------------------|
+    * |            |                        | 2 H x 2 V      | bits 8-1 * 0x01000 |
+    * | 2 H x 1 V  ---------------------------------------------------------------|
+    * |            |                        | 1 H x 1 V      | bits 5-1 * 0x08000 |
+    * |            | 2 words                |-------------------------------------|
+    * |            |                        | 2 H x 2 V      | bits 7-1 * 0x02000 |
+    * |            |                        | 1 H x 1 V      | bits 6-2 * 0x08000 |
+    * |            | 1 word                 |-------------------------------------|
+    * |            |                        | 2 H x 2 V      | bits 8-2 * 0x02000 |
+    * | 2 H x 2 V  ---------------------------------------------------------------|
+    * |            |                        | 1 H x 1 V      | bits 5-2 * 0x10000 |
+    * |            | 2 words                |-------------------------------------|
+    * |            |                        | 2 H x 2 V      | bits 7-2 * 0x04000 |
+    * --the-highest-bit-is-ignored-if-vram-is-only-4mbits------------------------
+    */
 
 
 	/* Work out the Map Sizes in tiles, Map Dimensions */
@@ -3446,17 +3764,16 @@ static void stv_vdp2_draw_basic_tilemap(mame_bitmap *bitmap, const rectangle *cl
 	mpsize_bytes = (mptiles_x * mptiles_y) * ((2-stv2_current_tilemap.pattern_data_size)*2);
 
 
-   /*-----------------------------------------------------------------------------------------------------------
-   |            |                        | 1 H x 1 V      | bits 6-1 (upper mask 0x07f) (0x1ff >> 2) * 0x04000 |
-   |            | 1 word                 |---------------------------------------------------------------------|
-   |            |                        | 2 H x 2 V      | bits 8-1 (upper mask 0x1ff) (0x1ff >> 0) * 0x01000 |
-   | 2 H x 1 V  -----------------------------------------------------------------------------------------------|
-   |            |                        | 1 H x 1 V      | bits 5-1 (upper mask 0x03f) (0x1ff >> 3) * 0x08000 |
-   |            | 2 words                |---------------------------------------------------------------------|
-   |            |                        | 2 H x 2 V      | bits 7-1 (upper mask 0x0ff) (0x1ff >> 1) * 0x02000 |
-   -------------------------------------------------------------------------------------------------------------
-    lower mask = ~stv2_current_tilemap.plane_size
-   -----------------------------------------------------------------------------------------------------------*/
+   /*
+    * |            |                        | 1 H x 1 V      | bits 6-1 (upper mask 0x07f) (0x1ff >> 2) * 0x04000 |
+    * |            | 1 word                 |---------------------------------------------------------------------|
+    * |            |                        | 2 H x 2 V      | bits 8-1 (upper mask 0x1ff) (0x1ff >> 0) * 0x01000 |
+    * | 2 H x 1 V  -----------------------------------------------------------------------------------------------|
+    * |            |                        | 1 H x 1 V      | bits 5-1 (upper mask 0x03f) (0x1ff >> 3) * 0x08000 |
+    * |            | 2 words                |---------------------------------------------------------------------|
+    * |            |                        | 2 H x 2 V      | bits 7-1 (upper mask 0x0ff) (0x1ff >> 1) * 0x02000 |
+    *  lower mask = ~stv2_current_tilemap.plane_size
+    */
 
 	/* Precalculate bases from MAP registers */
 	for (i = 0; i < stv2_current_tilemap.map_count; i++)
@@ -3472,7 +3789,7 @@ static void stv_vdp2_draw_basic_tilemap(mame_bitmap *bitmap, const rectangle *cl
 
 		base[i] &= 0x7ffff; /* shienryu needs this for the text layer, is there a problem elsewhere or is it just right without the ram cart */
 
-		base[i] = base[i] / 4; // convert bytes to DWORDS
+		base[i] = base[i] / 4; /* convert bytes to DWORDS */
 	}
 
 	/* other bits */
@@ -3484,7 +3801,7 @@ static void stv_vdp2_draw_basic_tilemap(mame_bitmap *bitmap, const rectangle *cl
 	mpsize_dwords = mpsize_bytes /4;
 
 
-	if (!stv2_current_tilemap.enabled) return; // stop right now if its disabled ...
+	if (!stv2_current_tilemap.enabled) return; /* stop right now if its disabled ... */
 
 	/* most things we need (or don't need) to work out are now worked out */
 
@@ -3588,12 +3905,12 @@ static void stv_vdp2_draw_basic_tilemap(mame_bitmap *bitmap, const rectangle *cl
 
 /* DECODE ANY TILES WE NEED TO DECODE */
 
-			pal += stv2_current_tilemap.colour_ram_address_offset<< 4; // bios uses this ..
+			pal += stv2_current_tilemap.colour_ram_address_offset<< 4; /* bios uses this .. */
 
-			/*Enable fading bit*/
+			/* Enable fading bit */
 			if(stv2_current_tilemap.fade_control & 1)
 			{
-				/*Select fading bit*/
+				/* Select fading bit */
 				pal += ((stv2_current_tilemap.fade_control & 2) ? (0x100) : (0x80));
 			}
 
@@ -3790,7 +4107,7 @@ static void stv_vdp2_draw_basic_tilemap(mame_bitmap *bitmap, const rectangle *cl
 			}
 		}
 
-		// store map information
+		/* store map information */
 		stv_vdp2_layer_data_placement.map_offset_min = 0x7fffffff;
 		stv_vdp2_layer_data_placement.map_offset_max = 0x00000000;
 		for (i = 0; i < stv2_current_tilemap.map_count; i++)
@@ -3817,8 +4134,10 @@ static void stv_vdp2_draw_basic_tilemap(mame_bitmap *bitmap, const rectangle *cl
 
 static void stv_vdp2_check_tilemap(mame_bitmap *bitmap, const rectangle *cliprect)
 {
-	/* the idea is here we check the tilemap capabilities / whats enabled and call an appropriate tilemap drawing routine, or
-      at the very list throw up a few errors if the tilemaps want to do something we don't support yet */
+	/*
+	 * the idea is here we check the tilemap capabilities / whats enabled and call an appropriate tilemap drawing routine, or
+	 * at the very list throw up a few errors if the tilemaps want to do something we don't support yet
+	 */
 
 	int window_applied = 0;
 	rectangle mycliprect;
@@ -3831,7 +4150,7 @@ static void stv_vdp2_check_tilemap(mame_bitmap *bitmap, const rectangle *cliprec
 	if (!stv2_current_tilemap.bitmap_enable || stv2_current_tilemap.colour_depth != 0)
 		window_applied = stv_vdp2_apply_window_on_layer(&mycliprect);
 
-	if (stv2_current_tilemap.bitmap_enable) // this layer is a bitmap
+	if (stv2_current_tilemap.bitmap_enable) /* this layer is a bitmap */
 	{
 		if ( window_applied )
 			stv2_current_tilemap.window_control = 0;
@@ -4042,12 +4361,14 @@ static void stv_vdp2_copy_roz_bitmap(mame_bitmap *bitmap,
 		if (rotation_window & 0x08)
 			stv_vdp2_get_window_line(1, vcnt, &window_start[1], &window_end[1]);
 
-		/*xsp = RP.A * ( ( RP.xst + RP.dxst * (vcnt << 16) ) - RP.px ) +
-              RP.B * ( ( RP.yst + RP.dyst * (vcnt << 16) ) - RP.py ) +
-              RP.C * ( RP.zst - RP.pz);
-        ysp = RP.D * ( ( RP.xst + RP.dxst * (vcnt << 16) ) - RP.px ) +
-              RP.E * ( ( RP.yst + RP.dyst * (vcnt << 16) ) - RP.py ) +
-              RP.F * ( RP.zst - RP.pz );*/
+		/*
+		 * xsp = RP.A * ( ( RP.xst + RP.dxst * (vcnt << 16) ) - RP.px ) +
+		 *       RP.B * ( ( RP.yst + RP.dyst * (vcnt << 16) ) - RP.py ) +
+		 *       RP.C * ( RP.zst - RP.pz);
+		 * ysp = RP.D * ( ( RP.xst + RP.dxst * (vcnt << 16) ) - RP.px ) +
+		 *       RP.E * ( ( RP.yst + RP.dyst * (vcnt << 16) ) - RP.py ) +
+		 *       RP.F * ( RP.zst - RP.pz );
+		 */
 		xsp = mul_fixed32( RP.A, RP.xst + mul_fixed32( RP.dxst, vcnt << (16 - vcnt_shift)) - RP.px ) +
 			  mul_fixed32( RP.B, RP.yst + mul_fixed32( RP.dyst, vcnt << (16 - vcnt_shift)) - RP.py ) +
 			  mul_fixed32( RP.C, RP.zst - RP.pz );
@@ -4249,22 +4570,20 @@ static void stv_vdp2_copy_roz_bitmap(mame_bitmap *bitmap,
 static void stv_vdp2_draw_NBG0(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	/*
-       Colours           : 16, 256, 2048, 32768, 16770000
-       Char Size         : 1x1 cells, 2x2 cells
-       Pattern Data Size : 1 word, 2 words
-       Plane Layouts     : 1 x 1, 2 x 1, 2 x 2
-       Planes            : 4
-       Bitmap            : Possible
-       Bitmap Sizes      : 512 x 256, 512 x 512, 1024 x 256, 1024 x 512
-       Scale             : 0.25 x - 256 x
-       Rotation          : No
-       Linescroll        : Yes
-       Column Scroll     : Yes
-       Mosaic            : Yes
-    */
+	 * Colours           : 16, 256, 2048, 32768, 16770000
+	 * Char Size         : 1x1 cells, 2x2 cells
+	 * Pattern Data Size : 1 word, 2 words
+	 * Plane Layouts     : 1 x 1, 2 x 1, 2 x 2
+	 * Planes            : 4
+	 * Bitmap            : Possible
+	 * Bitmap Sizes      : 512 x 256, 512 x 512, 1024 x 256, 1024 x 512
+	 * Scale             : 0.25 x - 256 x
+	 * Rotation          : No
+	 * Linescroll        : Yes
+	 * Column Scroll     : Yes
+	 * Mosaic            : Yes
+	 */
 	stv2_current_tilemap.enabled = STV_VDP2_N0ON;
-
-//  if (!stv2_current_tilemap.enabled) return; // stop right now if its disabled ...
 
 	if ( STV_VDP2_N0CCEN )
 	{
@@ -4336,22 +4655,20 @@ static void stv_vdp2_draw_NBG0(mame_bitmap *bitmap, const rectangle *cliprect)
 static void stv_vdp2_draw_NBG1(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	/*
-       Colours           : 16, 256, 2048, 32768
-       Char Size         : 1x1 cells, 2x2 cells
-       Pattern Data Size : 1 word, 2 words
-       Plane Layouts     : 1 x 1, 2 x 1, 2 x 2
-       Planes            : 4
-       Bitmap            : Possible
-       Bitmap Sizes      : 512 x 256, 512 x 512, 1024 x 256, 1024 x 512
-       Scale             : 0.25 x - 256 x
-       Rotation          : No
-       Linescroll        : Yes
-       Column Scroll     : Yes
-       Mosaic            : Yes
-    */
+	 * Colours           : 16, 256, 2048, 32768
+	 * Char Size         : 1x1 cells, 2x2 cells
+	 * Pattern Data Size : 1 word, 2 words
+	 * Plane Layouts     : 1 x 1, 2 x 1, 2 x 2
+	 * Planes            : 4
+	 * Bitmap            : Possible
+	 * Bitmap Sizes      : 512 x 256, 512 x 512, 1024 x 256, 1024 x 512
+	 * Scale             : 0.25 x - 256 x
+	 * Rotation          : No
+	 * Linescroll        : Yes
+	 * Column Scroll     : Yes
+	 * Mosaic            : Yes
+	 */
 	stv2_current_tilemap.enabled = STV_VDP2_N1ON;
-
-//  if (!stv2_current_tilemap.enabled) return; // stop right now if its disabled ...
 
 	if ( STV_VDP2_N1CCEN )
 	{
@@ -4423,29 +4740,27 @@ static void stv_vdp2_draw_NBG1(mame_bitmap *bitmap, const rectangle *cliprect)
 static void stv_vdp2_draw_NBG2(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	/*
-       NBG2 is the first of the 2 more basic tilemaps, it has exactly the same capabilities as NBG3
-
-       Colours           : 16, 256
-       Char Size         : 1x1 cells, 2x2 cells
-       Pattern Data Size : 1 word, 2 words
-       Plane Layouts     : 1 x 1, 2 x 1, 2 x 2
-       Planes            : 4
-       Bitmap            : No
-       Bitmap Sizes      : N/A
-       Scale             : No
-       Rotation          : No
-       Linescroll        : No
-       Column Scroll     : No
-       Mosaic            : Yes
-    */
+	 * NBG2 is the first of the 2 more basic tilemaps, it has exactly the same capabilities as NBG3
+	 *
+	 * Colours           : 16, 256
+	 * Char Size         : 1x1 cells, 2x2 cells
+	 * Pattern Data Size : 1 word, 2 words
+	 * Plane Layouts     : 1 x 1, 2 x 1, 2 x 2
+	 * Planes            : 4
+	 * Bitmap            : No
+	 * Bitmap Sizes      : N/A
+	 * Scale             : No
+	 * Rotation          : No
+	 * Linescroll        : No
+	 * Column Scroll     : No
+	 * Mosaic            : Yes
+	 */
 
 	stv2_current_tilemap.enabled = STV_VDP2_N2ON;
 
 	/* these modes for N0 disable this layer */
 	if (STV_VDP2_N0CHCN == 0x03) stv2_current_tilemap.enabled = 0;
 	if (STV_VDP2_N0CHCN == 0x04) stv2_current_tilemap.enabled = 0;
-
-//  if (!stv2_current_tilemap.enabled) return; // stop right now if its disabled ...
 
 	if ( STV_VDP2_N2CCEN )
 	{
@@ -4466,7 +4781,7 @@ static void stv_vdp2_draw_NBG2(mame_bitmap *bitmap, const rectangle *cliprect)
 	}
 	stv2_current_tilemap.colour_depth = STV_VDP2_N2CHCN;
 	stv2_current_tilemap.tile_size = STV_VDP2_N2CHSZ;
-	/* this layer can't be a bitmap,so ignore these registers*/
+	/* this layer can't be a bitmap,so ignore these registers */
 	stv2_current_tilemap.bitmap_enable = 0;
 	stv2_current_tilemap.bitmap_size = 0;
 	stv2_current_tilemap.bitmap_palette_number = 0;
@@ -4486,7 +4801,7 @@ static void stv_vdp2_draw_NBG2(mame_bitmap *bitmap, const rectangle *cliprect)
 
 	stv2_current_tilemap.scrollx = STV_VDP2_SCXN2;
 	stv2_current_tilemap.scrolly = STV_VDP2_SCYN2;
-	/*This layer can't be scaled*/
+	/* This layer can't be scaled */
 	stv2_current_tilemap.incx = 0x10000;
 	stv2_current_tilemap.incy = 0x10000;
 
@@ -4520,25 +4835,23 @@ static void stv_vdp2_draw_NBG2(mame_bitmap *bitmap, const rectangle *cliprect)
 static void stv_vdp2_draw_NBG3(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	/*
-       NBG3 is the second of the 2 more basic tilemaps, it has exactly the same capabilities as NBG2
-
-       Colours           : 16, 256
-       Char Size         : 1x1 cells, 2x2 cells
-       Pattern Data Size : 1 word, 2 words
-       Plane Layouts     : 1 x 1, 2 x 1, 2 x 2
-       Planes            : 4
-       Bitmap            : No
-       Bitmap Sizes      : N/A
-       Scale             : No
-       Rotation          : No
-       Linescroll        : No
-       Column Scroll     : No
-       Mosaic            : Yes
-    */
+	 * NBG3 is the second of the 2 more basic tilemaps, it has exactly the same capabilities as NBG2
+	 *
+	 * Colours           : 16, 256
+	 * Char Size         : 1x1 cells, 2x2 cells
+	 * Pattern Data Size : 1 word, 2 words
+	 * Plane Layouts     : 1 x 1, 2 x 1, 2 x 2
+	 * Planes            : 4
+	 * Bitmap            : No
+	 * Bitmap Sizes      : N/A
+	 * Scale             : No
+	 * Rotation          : No
+	 * Linescroll        : No
+	 * Column Scroll     : No
+	 * Mosaic            : Yes
+	 */
 
 	stv2_current_tilemap.enabled = STV_VDP2_N3ON;
-
-//  if (!stv2_current_tilemap.enabled) return; // stop right now if its disabled ...
 
 	/* these modes for N1 disable this layer */
 	if (STV_VDP2_N1CHCN == 0x03) stv2_current_tilemap.enabled = 0;
@@ -4563,7 +4876,7 @@ static void stv_vdp2_draw_NBG3(mame_bitmap *bitmap, const rectangle *cliprect)
 	}
 	stv2_current_tilemap.colour_depth = STV_VDP2_N3CHCN;
 	stv2_current_tilemap.tile_size = STV_VDP2_N3CHSZ;
-	/* this layer can't be a bitmap,so ignore these registers*/
+	/* this layer can't be a bitmap,so ignore these registers */
 	stv2_current_tilemap.bitmap_enable = 0;
 	stv2_current_tilemap.bitmap_size = 0;
 	stv2_current_tilemap.bitmap_palette_number = 0;
@@ -4583,7 +4896,7 @@ static void stv_vdp2_draw_NBG3(mame_bitmap *bitmap, const rectangle *cliprect)
 
 	stv2_current_tilemap.scrollx = STV_VDP2_SCXN3;
 	stv2_current_tilemap.scrolly = STV_VDP2_SCYN3;
-	/*This layer can't be scaled*/
+	/* This layer can't be scaled */
 	stv2_current_tilemap.incx = 0x10000;
 	stv2_current_tilemap.incy = 0x10000;
 
@@ -4762,7 +5075,7 @@ static void stv_vdp2_draw_rotation_screen(mame_bitmap *bitmap, const rectangle *
 		{
 			fillbitmap( stv_vdp2_roz_bitmap[iRP-1], get_black_pen(), &roz_clip_rect );
 			stv_vdp2_check_tilemap(stv_vdp2_roz_bitmap[iRP-1], &roz_clip_rect);
-			// prepare cache data
+			/* prepare cache data */
 			stv_rbg_cache_data.watch_vdp2_vram_writes |= iRP;
 			stv_rbg_cache_data.is_cache_dirty &= ~iRP;
 			memcpy(&stv_rbg_cache_data.layer_data[iRP-1], &stv2_current_tilemap, sizeof(stv2_current_tilemap));
@@ -4804,23 +5117,21 @@ static void stv_vdp2_draw_rotation_screen(mame_bitmap *bitmap, const rectangle *
 static void stv_vdp2_draw_RBG0(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	/*
-       Colours           : 16, 256, 2048, 32768, 16770000
-       Char Size         : 1x1 cells, 2x2 cells
-       Pattern Data Size : 1 word, 2 words
-       Plane Layouts     : 1 x 1, 2 x 1, 2 x 2
-       Planes            : 4
-       Bitmap            : Possible
-       Bitmap Sizes      : 512 x 256, 512 x 512, 1024 x 256, 1024 x 512
-       Scale             : 0.25 x - 256 x
-       Rotation          : Yes
-       Linescroll        : Yes
-       Column Scroll     : Yes
-       Mosaic            : Yes
-    */
+	 * Colours           : 16, 256, 2048, 32768, 16770000
+	 * Char Size         : 1x1 cells, 2x2 cells
+	 * Pattern Data Size : 1 word, 2 words
+	 * Plane Layouts     : 1 x 1, 2 x 1, 2 x 2
+	 * Planes            : 4
+	 * Bitmap            : Possible
+	 * Bitmap Sizes      : 512 x 256, 512 x 512, 1024 x 256, 1024 x 512
+	 * Scale             : 0.25 x - 256 x
+	 * Rotation          : Yes
+	 * Linescroll        : Yes
+	 * Column Scroll     : Yes
+	 * Mosaic            : Yes
+	 */
 
 	stv2_current_tilemap.enabled = STV_VDP2_R0ON;
-
-//  if (!stv2_current_tilemap.enabled) return; // stop right now if its disabled ...
 
 	if ( STV_VDP2_R0CCEN )
 	{
@@ -4872,7 +5183,7 @@ static void stv_vdp2_draw_RBG0(mame_bitmap *bitmap, const rectangle *cliprect)
 	stv2_current_tilemap.linescroll_table_address = 0;
 	stv2_current_tilemap.vertical_linescroll_enable = 0;
 
-	/*Use 0x80 as a normal/rotate switch*/
+	/* Use 0x80 as a normal/rotate switch */
 	stv2_current_tilemap.layer_name=0x80;
 
 	if ( !stv_vdp2_render_rbg0 ) return;
@@ -4880,18 +5191,18 @@ static void stv_vdp2_draw_RBG0(mame_bitmap *bitmap, const rectangle *cliprect)
 
 	switch(STV_VDP2_RPMD)
 	{
-		case 0://Rotation Parameter A
+		case 0: /* Rotation Parameter A */
 			stv_vdp2_draw_rotation_screen(bitmap, cliprect, 1 );
 			break;
-		case 1://Rotation Parameter B
-		//case 2:
+		case 1: /* Rotation Parameter B */
+		/* case 2: */
 			stv_vdp2_draw_rotation_screen(bitmap, cliprect, 2 );
 			break;
-		case 2://Rotation Parameter A & B CKTE
+		case 2: /* Rotation Parameter A & B CKTE */
 			stv_vdp2_draw_rotation_screen(bitmap, cliprect, 2 );
 			stv_vdp2_draw_rotation_screen(bitmap, cliprect, 1 );
 			break;
-		case 3://Rotation Parameter A & B Window
+		case 3: /* Rotation Parameter A & B Window */
 			if (STV_VDP2_RP_WINDOW & 0x0a)
 			{
 				/* Each pass must start with the original layer blending and scroll state. */
@@ -5007,7 +5318,7 @@ WRITE32_HANDLER ( stv_vdp2_cram_w )
 
 	switch( STV_VDP2_CRMD )
 	{
-		/*Mode 2/3*/
+		/* Mode 2/3 */
 		case 2:
 		case 3:
 		{
@@ -5017,7 +5328,7 @@ WRITE32_HANDLER ( stv_vdp2_cram_w )
 			palette_set_color(offset,r,g,b);
 		}
 		break;
-		/*Mode 0*/
+		/* Mode 0 */
 		case 0:
 		{
 			offset &= 0x3ff;
@@ -5038,7 +5349,7 @@ WRITE32_HANDLER ( stv_vdp2_cram_w )
 			palette_set_color(offset*2,r,g,b);
 		}
 		break;
-		/*Mode 1*/
+		/* Mode 1 */
 		case 1:
 		{
 			offset &= 0x7ff;
@@ -5071,7 +5382,7 @@ static void refresh_palette_data()
 	{
 		switch( STV_VDP2_CRMD )
 		{
-			/*Mode 2/3*/
+			/* Mode 2/3 */
 			case 2:
 			case 3:
 			{
@@ -5081,10 +5392,10 @@ static void refresh_palette_data()
 				palette_set_color(c_i,r,g,b);
 			}
 			break;
-			/*Mode 0*/
+			/* Mode 0 */
 			case 0:
 			{
-				//c_i &= 0x3ff;
+				/* c_i &= 0x3ff; */
 
 				b = ((stv_vdp2_cram[c_i] & 0x00007c00) >> 10);
 				g = ((stv_vdp2_cram[c_i] & 0x000003e0) >> 5);
@@ -5102,10 +5413,10 @@ static void refresh_palette_data()
 				palette_set_color(c_i*2,r,g,b);
 			}
 			break;
-			/*Mode 1*/
+			/* Mode 1 */
 			case 1:
 			{
-				//c_i &= 0x7ff;
+				/* c_i &= 0x7ff; */
 
 				b = ((stv_vdp2_cram[c_i] & 0x00007c00) >> 10);
 				g = ((stv_vdp2_cram[c_i] & 0x000003e0) >> 5);
@@ -5151,13 +5462,13 @@ READ32_HANDLER ( stv_vdp2_regs_r )
 	switch(offset)
 	{
 		case 0x4/4:
-		/*Screen Status Register*/
-								   /*VBLANK              HBLANK            ODD         PAL    */
+		/* Screen Status Register */
+								   /* VBLANK              HBLANK            ODD         PAL */
 			stv_vdp2_regs[offset] = (stv_vblank<<19) | (stv_hblank<<18) | (1 << 17) | (0 << 16);
 		break;
 		case 0x8/4:
-		/*H/V Counter Register*/
-								     /*H-Counter                               V-Counter                                         */
+		/* H/V Counter Register */
+								     /* H-Counter                               V-Counter */
 			stv_vdp2_regs[offset] = (((Machine->visible_area.max_x - 1)<<16)&0x3ff0000)|(((Machine->visible_area.max_y - 1)<<0)& ((STV_VDP2_LSMD == 3) ? 0x7ff : 0x3ff));
 			if(LOG_VDP2) logerror("CPU #%d PC(%08x) = VDP2: H/V counter read : %08x\n",cpu_getactivecpu(),activecpu_get_pc(),stv_vdp2_regs[offset]);
 			stv_vdp2_regs[offset] = 0;
@@ -5169,7 +5480,7 @@ READ32_HANDLER ( stv_vdp2_regs_r )
 int stv_vdp2_start ( void )
 {
 	stv_vdp2_regs = auto_malloc ( 0x040000 );
-	stv_vdp2_vram = auto_malloc ( 0x100000 ); // actually we only need half of it since we don't emulate extra 4mbit ram cart.
+	stv_vdp2_vram = auto_malloc ( 0x100000 ); /* actually we only need half of it since we don't emulate extra 4mbit ram cart. */
 	stv_vdp2_cram = auto_malloc ( 0x080000 );
 	stv_vdp2_gfx_decode = auto_malloc ( 0x100000 );
 	stv_vdp2_vram_dirty_8x8x4 = auto_malloc ( 0x100000 );
@@ -5188,7 +5499,9 @@ int stv_vdp2_start ( void )
 	return 0;
 }
 
-/* maybe we should move this to vidhrdw/stv.c */
+/**
+ * Maybe we should move this to vidhrdw/stv.c
+ */
 VIDEO_START( stv_vdp2 )
 {
 	stv_vdp2_roz_bitmap[0] =  stv_vdp2_roz_bitmap[1] = NULL;
@@ -5216,7 +5529,7 @@ static void stv_vdp2_dynamic_res_change()
 			break;
 	}
 
-	/*Double-density interlace mode,doubles the vertical res*/
+	/* Double-density interlace mode,doubles the vertical res */
 	if((STV_VDP2_LSMD & 3) == 3) { vert*=2;  }
 
 	switch( STV_VDP2_HRES & 7 )
@@ -5225,8 +5538,10 @@ static void stv_vdp2_dynamic_res_change()
 		case 1: horz = 352; break;
 		case 2: horz = 640; break;
 		case 3: horz = 704; break;
-		/*Exclusive modes,they sets the Vertical Resolution without considering the
-            VRES register.*/
+		/*
+		 * Exclusive modes,they sets the Vertical Resolution without considering the
+		 *   VRES register.
+		 */
 		case 4: horz = 320; vert = 480; break;
 		case 5: horz = 352; vert = 480; break;
 		case 6: horz = 640; vert = 480; break;
@@ -5236,20 +5551,22 @@ static void stv_vdp2_dynamic_res_change()
 	set_visible_area(0*8, horz-1,0*8, vert-1);
 }
 
-/*This is for calculating the rgb brightness*/
-/*TODO: Optimize this...*/
+/* This is for calculating the rgb brightness */
+/**
+ * TODO: Optimize this...
+ */
 static void	stv_vdp2_fade_effects()
 {
 	/*
-    Note:We have to use temporary storages because palette_get_color must use
-    variables setted with unsigned int8
-    */
+	 * Note:We have to use temporary storages because palette_get_color must use
+	 * variables setted with unsigned int8
+	 */
 	INT16 t_r,t_g,t_b;
 	UINT8 r,g,b;
 	int i;
 	for(i=0;i<2048;i++)
 	{
-		/*Fade A*/
+		/* Fade A */
 		palette_get_color(i, &r, &g, &b);
 		t_r = (STV_VDP2_COAR & 0x100) ? (r - (0x100 - (STV_VDP2_COAR & 0xff))) : ((STV_VDP2_COAR & 0xff) + r);
 		t_g = (STV_VDP2_COAG & 0x100) ? (g - (0x100 - (STV_VDP2_COAG & 0xff))) : ((STV_VDP2_COAG & 0xff) + g);
@@ -5265,7 +5582,7 @@ static void	stv_vdp2_fade_effects()
 		b = t_b;
 		palette_set_color(i+(2048*1),r,g,b);
 
-		/*Fade B*/
+		/* Fade B */
 		palette_get_color(i, &r, &g, &b);
 		t_r = (STV_VDP2_COBR & 0x100) ? (r - (0xff - (STV_VDP2_COBR & 0xff))) : ((STV_VDP2_COBR & 0xff) + r);
 		t_g = (STV_VDP2_COBG & 0x100) ? (g - (0xff - (STV_VDP2_COBG & 0xff))) : ((STV_VDP2_COBG & 0xff) + g);
@@ -5283,42 +5600,40 @@ static void	stv_vdp2_fade_effects()
 	}
 }
 
-/******************************************************************************************
-
-ST-V VDP2 window effect function version 0.03
-
-How it works: returns 0 if the requested pixel is drawnable,1 if it isn't.
-For tilemap and sprite layer, clipping rectangle is changed.
-
-Done:
--Basic support(w0 or w1),bitmaps only.
--W0 (outside) for tilemaps and sprite layer.
-
-Not Done:
--Windows on cells.Requires that the tilemap are converted to bitmap AFAIK...
--w0 & w1 at the same time.
--Window logic.
--Line window.
--Color Calculation.
--Rotation parameter Window.
-
-Window Registers are hooked up like this ATM:
-    x--- ---- UNUSED
-    -x-- ---- Sprite Window Area
-    --x- ---- Window 1 Area
-    ---x ---- Window 0 Area
-                  (0 = Inside,1 = Outside)
-    ---- x--- Sprite Window Enable
-    ---- -x-- Window 1 Enable
-    ---- --x- Window 0 Enable
-                  (0 = Disabled,1 = Enabled)
-    ---- ---x Window Logic
-                  (0 = OR,1 = AND)
-******************************************************************************************/
-
+/**
+ * ST-V VDP2 window effect function version 0.03
+ *
+ * How it works: returns 0 if the requested pixel is drawnable,1 if it isn't.
+ * For tilemap and sprite layer, clipping rectangle is changed.
+ *
+ * Done:
+ * -Basic support(w0 or w1),bitmaps only.
+ * -W0 (outside) for tilemaps and sprite layer.
+ *
+ * Not Done:
+ * -Windows on cells.Requires that the tilemap are converted to bitmap AFAIK...
+ * -w0 & w1 at the same time.
+ * -Window logic.
+ * -Line window.
+ * -Color Calculation.
+ * -Rotation parameter Window.
+ *
+ * Window Registers are hooked up like this ATM:
+ *     x--- ---- UNUSED
+ *     -x-- ---- Sprite Window Area
+ *     --x- ---- Window 1 Area
+ *     ---x ---- Window 0 Area
+ *                   (0 = Inside,1 = Outside)
+ *     ---- x--- Sprite Window Enable
+ *     ---- -x-- Window 1 Enable
+ *     ---- --x- Window 0 Enable
+ *                   (0 = Disabled,1 = Enabled)
+ *     ---- ---x Window Logic
+ *                   (0 = OR,1 = AND)
+ */
 static void stv_vdp2_get_window0_coordinates(UINT16 *s_x, UINT16 *e_x, UINT16 *s_y, UINT16 *e_y)
 {
-	/*W0*/
+	/* W0 */
  	switch(STV_VDP2_LSMD & 3)
 	{
 		case 0:
@@ -5334,24 +5649,24 @@ static void stv_vdp2_get_window0_coordinates(UINT16 *s_x, UINT16 *e_x, UINT16 *s
 	}
 	switch(STV_VDP2_HRES & 6)
 	{
-		/*Normal*/
+		/* Normal */
 		case 0:
 			*s_x = ((STV_VDP2_W0SX & 0x3fe) >> 1);
 			*e_x = ((STV_VDP2_W0EX & 0x3fe) >> 1);
 			break;
-		/*Hi-Res*/
+		/* Hi-Res */
 		case 2:
 			*s_x = ((STV_VDP2_W0SX & 0x3ff) >> 0);
 			*e_x = ((STV_VDP2_W0EX & 0x3ff) >> 0);
 			break;
-		/*Exclusive Normal*/
+		/* Exclusive Normal */
 		case 4:
 			*s_x = ((STV_VDP2_W0SX & 0x1ff) >> 0);
 			*e_x = ((STV_VDP2_W0EX & 0x1ff) >> 0);
 			*s_y = ((STV_VDP2_W0SY & 0x3ff) >> 0);
 			*e_y = ((STV_VDP2_W0EY & 0x3ff) >> 0);
 			break;
-		/*Exclusive Hi-Res*/
+		/* Exclusive Hi-Res */
 		case 6:
 			*s_x = ((STV_VDP2_W0SX & 0x1ff) << 1);
 			*e_x = ((STV_VDP2_W0EX & 0x1ff) << 1);
@@ -5363,7 +5678,7 @@ static void stv_vdp2_get_window0_coordinates(UINT16 *s_x, UINT16 *e_x, UINT16 *s
 
 static void stv_vdp2_get_window1_coordinates(UINT16 *s_x, UINT16 *e_x, UINT16 *s_y, UINT16 *e_y)
 {
-	/*W1*/
+	/* W1 */
 	switch(STV_VDP2_LSMD & 3)
 	{
 		case 0:
@@ -5379,24 +5694,24 @@ static void stv_vdp2_get_window1_coordinates(UINT16 *s_x, UINT16 *e_x, UINT16 *s
 	}
 	switch(STV_VDP2_HRES & 6)
 	{
-		/*Normal*/
+		/* Normal */
 		case 0:
 			*s_x = ((STV_VDP2_W1SX & 0x3fe) >> 1);
 			*e_x = ((STV_VDP2_W1EX & 0x3fe) >> 1);
 			break;
-		/*Hi-Res*/
+		/* Hi-Res */
 		case 2:
 			*s_x = ((STV_VDP2_W1SX & 0x3ff) >> 0);
 			*e_x = ((STV_VDP2_W1EX & 0x3ff) >> 0);
 			break;
-		/*Exclusive Normal*/
+		/* Exclusive Normal */
 		case 4:
 			*s_x = ((STV_VDP2_W1SX & 0x1ff) >> 0);
 			*e_x = ((STV_VDP2_W1EX & 0x1ff) >> 0);
 			*s_y = ((STV_VDP2_W1SY & 0x3ff) >> 0);
 			*e_y = ((STV_VDP2_W1EY & 0x3ff) >> 0);
 			break;
-		/*Exclusive Hi-Res*/
+		/* Exclusive Hi-Res */
 		case 6:
 			*s_x = ((STV_VDP2_W1SX & 0x1ff) << 1);
 			*e_x = ((STV_VDP2_W1EX & 0x1ff) << 1);
@@ -5418,7 +5733,7 @@ static int stv_vdp2_window_process(int x,int y)
 
 	if(stv2_current_tilemap.window_control & 2)
 	{
-		/*Outside Area*/
+		/* Outside Area */
 		if(stv2_current_tilemap.window_control & 0x10)
 		{
 			if(y < s_y || y > e_y)
@@ -5427,11 +5742,13 @@ static int stv_vdp2_window_process(int x,int y)
 			{
 				if(x < s_x || x > e_x)
 					return 1;
-				//else
-				//  return 0;
+				/*
+				 * else
+				 *   return 0;
+				 */
 			}
 		}
-		/*Inside Area*/
+		/* Inside Area */
 		else
 		{
 			if(y > s_y && y < e_y)
@@ -5439,8 +5756,10 @@ static int stv_vdp2_window_process(int x,int y)
 				if(x > s_x && x < e_x)
 					return 1;
 			}
-			//else
-			//  return 0;
+			/*
+			 * else
+			 *   return 0;
+			 */
 		}
 	}
 
@@ -5448,7 +5767,7 @@ static int stv_vdp2_window_process(int x,int y)
 
 	if(stv2_current_tilemap.window_control & 4)
 	{
-		/*Outside Area*/
+		/* Outside Area */
 		if(stv2_current_tilemap.window_control & 0x20)
 		{
 			if(y < s_y || y > e_y)
@@ -5457,11 +5776,13 @@ static int stv_vdp2_window_process(int x,int y)
 			{
 				if(x < s_x || x > e_x)
 					return 1;
-				//else
-				//  return 0;
+				/*
+				 * else
+				 *   return 0;
+				 */
 			}
 		}
-		/*Inside Area*/
+		/* Inside Area */
 		else
 		{
 			if(y > s_y && y < e_y)
@@ -5469,12 +5790,14 @@ static int stv_vdp2_window_process(int x,int y)
 				if(x > s_x && x < e_x)
 					return 1;
 			}
-			//else
-			//  return 0;
+			/*
+			 * else
+			 *   return 0;
+			 */
 		}
 	}
 	return 0;
-//  return 1;
+/* return 1; */
 }
 
 static int stv_vdp2_apply_window_on_layer(rectangle *cliprect)
@@ -5593,7 +5916,7 @@ void stv_vdp2_drawsprites(mame_bitmap *bitmap, const rectangle *cliprect, UINT8 
 		{ color_offset_pal = 2048*2; }
 	}
 
-	/* color calculation (alpha blending)*/
+	/* color calculation (alpha blending) */
 	if ( STV_VDP2_SPCCEN )
 	{
 		alpha_enabled = 0;
@@ -5616,8 +5939,10 @@ void stv_vdp2_drawsprites(mame_bitmap *bitmap, const rectangle *cliprect, UINT8 
 	else
 		interlace_framebuffer = 0;
 
-	/*Guess:Some games needs that the horizontal sprite size to be doubled
-      (TODO: understand the proper settings,it might not work like this)*/
+	/*
+	 * Guess:Some games needs that the horizontal sprite size to be doubled
+	 * (TODO: understand the proper settings,it might not work like this)
+	 */
 	if (((stv_vdp1_regs[0] >> 16) & 7) == 0 && (STV_VDP2_HRES & 2))
 		double_x = 1;
 	else
@@ -5683,7 +6008,7 @@ void stv_vdp2_drawsprites(mame_bitmap *bitmap, const rectangle *cliprect, UINT8 
 						pix &= sprite_colormask;
 						if ( pix == (sprite_colormask - 1) )
 						{
-							/*shadow - in reality, we should check from what layer pixel beneath comes...*/
+							/* shadow - in reality, we should check from what layer pixel beneath comes... */
 							if ( STV_VDP2_SDCTL & 0x3f )
 							{
 								bitmap_line[x] = (bitmap_line[x] & ~0x421) >> 1;
@@ -5701,7 +6026,7 @@ void stv_vdp2_drawsprites(mame_bitmap *bitmap, const rectangle *cliprect, UINT8 
 				}
 			}
 		}
-		else //alpha_enabled == 1
+		else /* alpha_enabled == 1 */
 		{
 			for ( y = mycliprect.min_y; y <= mycliprect.max_y; y++ )
 			{
@@ -5749,7 +6074,7 @@ void stv_vdp2_drawsprites(mame_bitmap *bitmap, const rectangle *cliprect, UINT8 
 						pix &= sprite_colormask;
 						if ( pix == (sprite_colormask - 1) )
 						{
-							/*shadow - in reality, we should check from what layer pixel beneath comes...*/
+							/* shadow - in reality, we should check from what layer pixel beneath comes... */
 							if ( STV_VDP2_SDCTL & 0x3f )
 							{
 								bitmap_line[x] = (bitmap_line[x] & ~0x421) >> 1;
@@ -5856,7 +6181,7 @@ void stv_vdp2_drawsprites(mame_bitmap *bitmap, const rectangle *cliprect, UINT8 
 					pix &= sprite_colormask;
 					if ( pix == (sprite_colormask - 1) )
 					{
-						/*shadow - in reality, we should check from what layer pixel beneath comes...*/
+						/* shadow - in reality, we should check from what layer pixel beneath comes... */
 						if ( STV_VDP2_SDCTL & 0x3f )
 						{
 							bitmap_line[x] = (bitmap_line[x] & ~0x421) >> 1;
@@ -5959,7 +6284,7 @@ VIDEO_UPDATE( stv_vdp2 )
 		memset(stv_sprite_priorities_used, 0, sizeof(stv_sprite_priorities_used));
 		memset(stv_sprite_priorities_in_fb_line, 0, sizeof(stv_sprite_priorities_in_fb_line));
 
-		/*If a plane has a priority value of zero it isn't shown at all.*/
+		/* If a plane has a priority value of zero it isn't shown at all. */
 		for(pri=1;pri<8;pri++)
 		{
 			if (debug.l_en & 1)    {if(pri==STV_VDP2_N3PRIN) stv_vdp2_draw_NBG3(bitmap,cliprect);}
@@ -5982,12 +6307,6 @@ VIDEO_UPDATE( stv_vdp2 )
 		VDP2_CHK(0x40000000);
 		printf("Warning: Color RAM Coefficient Table Ctrl used\n");
 	}
-
-	/*ui_popup("N0 %02x %04x %02x %04x N1 %02x %04x %02x %04x"
-    ,STV_VDP2_N0ZMXI,STV_VDP2_N0ZMXD
-    ,STV_VDP2_N0ZMYI,STV_VDP2_N0ZMYD
-    ,STV_VDP2_N1ZMXI,STV_VDP2_N1ZMXD
-    ,STV_VDP2_N1ZMYI,STV_VDP2_N1ZMYD);*/
 
 	if ( code_pressed_memory(KEYCODE_W) )
 	{

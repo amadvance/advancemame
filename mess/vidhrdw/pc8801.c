@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese
-/***************************************************************************
-
-	vidhrdw/pc8801.c
-
-	NEC PC-8801 series video hardware emulation
-
-***************************************************************************/
+/*
+ * NEC PC-8801 series video hardware emulation
+ */
 
 #include "driver.h"
 #include "includes/pc8801.h"

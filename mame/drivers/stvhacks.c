@@ -1,10 +1,10 @@
 // license:LGPL-2.1+
 // copyright-holders:David Haywood, Angelo Salese, Olivier Galibert, Mariusz Wojcieszek, R. Belmont
-/* ST-V SpeedUp Hacks */
-
 /*
-to be honest i think some of these cause more problems than they're worth ...
-*/
+ * ST-V SpeedUp Hacks
+ */
+
+/* to be honest i think some of these cause more problems than they're worth ... */
 
 #include "driver.h"
 #include "machine/eeprom.h"
@@ -20,12 +20,12 @@ extern double minit_boost_timeslice, sinit_boost_timeslice;
 
 DRIVER_INIT ( stv );
 
-/*
-IC-13 rom shifter routine,on 2000000-21fffff the game maps the rom bytes on the
-ODD (in every sense) bytes.This gets the IC-13 rom status to good and ends a emulation
-weird issue once and for all...
-We need to remove this and add the whole thing into the ROM loading structure...
-*/
+/**
+ * IC-13 rom shifter routine,on 2000000-21fffff the game maps the rom bytes on the
+ * ODD (in every sense) bytes.This gets the IC-13 rom status to good and ends a emulation
+ * weird issue once and for all...
+ * We need to remove this and add the whole thing into the ROM loading structure...
+ */
 static void ic13_shifter(void)
 {
 	UINT32 *rom = (UINT32 *)memory_region(REGION_USER1);
@@ -74,44 +74,46 @@ DRIVER_INIT ( ic13 )
 	init_stv();
 }
 /*
-EEPROM write 0000 to address 2d
-EEPROM write 0000 to address 2e
-EEPROM write 0000 to address 2f
-EEPROM write 0000 to address 30
-EEPROM write ffff to address 31
-EEPROM write ffff to address 32
-EEPROM write ffff to address 33
-EEPROM write ffff to address 34
-EEPROM write ffff to address 35
-EEPROM write ffff to address 36
-EEPROM write ffff to address 37
-EEPROM write ffff to address 38
-EEPROM write ffff to address 39
-EEPROM write ffff to address 3a
-EEPROM write ffff to address 3b
-EEPROM write ffff to address 3c
-EEPROM write ffff to address 3d
-EEPROM write ffff to address 3e
-EEPROM write ffff to address 3f
-*/
-/*static UINT8 stv_default_eeprom[128] = {
-    0x53,0x45,0xff,0xff,0xff,0xff,0x3b,0xe2,
-    0x00,0x00,0x00,0x00,0x00,0x02,0x01,0x00,
-    0x01,0x01,0x00,0x00,0x00,0x00,0x00,0x08,
-    0x08,0xfd,0x10,0x04,0x23,0x2a,0x00,0x00,
-    0x00,0x00,0x00,0x00,0xff,0xff,0xff,0xff,
-    0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,
-    0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,
-    0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,
-    0xff,0xff,0x3b,0xe2,0xff,0xff,0x00,0x00,
-    0x00,0x01,0x01,0x00,0x01,0x01,0x00,0x00,
-    0x00,0x00,0x00,0x08,0x08,0xfd,0x10,0x04,
-    0x23,0x2a,0x00,0x00,0x00,0x00,0x00,0x00,
-    0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,
-    0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,
-    0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,
-    0xff,0xff,0xff,0xff
-};*/
+ * EEPROM write 0000 to address 2d
+ * EEPROM write 0000 to address 2e
+ * EEPROM write 0000 to address 2f
+ * EEPROM write 0000 to address 30
+ * EEPROM write ffff to address 31
+ * EEPROM write ffff to address 32
+ * EEPROM write ffff to address 33
+ * EEPROM write ffff to address 34
+ * EEPROM write ffff to address 35
+ * EEPROM write ffff to address 36
+ * EEPROM write ffff to address 37
+ * EEPROM write ffff to address 38
+ * EEPROM write ffff to address 39
+ * EEPROM write ffff to address 3a
+ * EEPROM write ffff to address 3b
+ * EEPROM write ffff to address 3c
+ * EEPROM write ffff to address 3d
+ * EEPROM write ffff to address 3e
+ * EEPROM write ffff to address 3f
+ */
+/*
+ * static UINT8 stv_default_eeprom[128] = {
+ *     0x53,0x45,0xff,0xff,0xff,0xff,0x3b,0xe2,
+ *     0x00,0x00,0x00,0x00,0x00,0x02,0x01,0x00,
+ *     0x01,0x01,0x00,0x00,0x00,0x00,0x00,0x08,
+ *     0x08,0xfd,0x10,0x04,0x23,0x2a,0x00,0x00,
+ *     0x00,0x00,0x00,0x00,0xff,0xff,0xff,0xff,
+ *     0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,
+ *     0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,
+ *     0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,
+ *     0xff,0xff,0x3b,0xe2,0xff,0xff,0x00,0x00,
+ *     0x00,0x01,0x01,0x00,0x01,0x01,0x00,0x00,
+ *     0x00,0x00,0x00,0x08,0x08,0xfd,0x10,0x04,
+ *     0x23,0x2a,0x00,0x00,0x00,0x00,0x00,0x00,
+ *     0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,
+ *     0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,
+ *     0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,
+ *     0xff,0xff,0xff,0xff
+ * };
+ */
 
 static UINT8 shienryu_default_eeprom[128] = {
 	0x53,0x45,0x47,0x41,0x3b,0xe2,0x5e,0x09,
@@ -154,37 +156,33 @@ NVRAM_HANDLER( stv )
 	}
 }
 
-/*
-
-06013AE8: MOV.L   @($D4,PC),R5
-06013AEA: MOV.L   @($D8,PC),R0
-06013AEC: MOV.W   @R5,R5
-06013AEE: MOV.L   @R0,R0
-06013AF0: AND     R10,R5
-06013AF2: TST     R0,R0
-06013AF4: BTS     $06013B00
-06013AF6: EXTS.W  R5,R5
-06013B00: EXTS.W  R5,R5
-06013B02: TST     R5,R5
-06013B04: BF      $06013B0A
-06013B06: TST     R4,R4
-06013B08: BT      $06013AE8
-
-   (loops for 375868 instructions)
-
-*/
-
-
+/**
+ * 06013AE8: MOV.L   @($D4,PC),R5
+ * 06013AEA: MOV.L   @($D8,PC),R0
+ * 06013AEC: MOV.W   @R5,R5
+ * 06013AEE: MOV.L   @R0,R0
+ * 06013AF0: AND     R10,R5
+ * 06013AF2: TST     R0,R0
+ * 06013AF4: BTS     $06013B00
+ * 06013AF6: EXTS.W  R5,R5
+ * 06013B00: EXTS.W  R5,R5
+ * 06013B02: TST     R5,R5
+ * 06013B04: BF      $06013B0A
+ * 06013B06: TST     R4,R4
+ * 06013B08: BT      $06013AE8
+ *
+ *    (loops for 375868 instructions)
+ */
 READ32_HANDLER( stv_speedup_r )
 {
-	if (activecpu_get_pc()==0x60154b4) cpu_spinuntil_int(); // bios menus..
+	if (activecpu_get_pc()==0x60154b4) cpu_spinuntil_int(); /* bios menus.. */
 
 	return stv_workram_h[0x0335d0/4];
 }
 
 READ32_HANDLER( stv_speedup2_r )
 {
-	if (activecpu_get_pc()==0x6013af0) cpu_spinuntil_int(); // for use in japan
+	if (activecpu_get_pc()==0x6013af0) cpu_spinuntil_int(); /* for use in japan */
 
 	return stv_workram_h[0x0335bc/4];
 }
@@ -199,7 +197,7 @@ void install_stvbios_speedups(void)
 static READ32_HANDLER( shienryu_slave_speedup_r )
 {
  if (activecpu_get_pc()==0x06004410)
-  cpu_spinuntil_time(TIME_IN_USEC(20)); // is this safe... we can't skip till vbl because its not a vbl wait loop
+  cpu_spinuntil_time(TIME_IN_USEC(20)); /* is this safe... we can't skip till vbl because its not a vbl wait loop */
 
  return stv_workram_h[0x0ae8e4/4];
 }
@@ -207,7 +205,7 @@ static READ32_HANDLER( shienryu_slave_speedup_r )
 
 static READ32_HANDLER( shienryu_speedup_r )
 {
-	if (activecpu_get_pc()==0x060041C8) cpu_spinuntil_int(); // after you enable the sound cpu ...
+	if (activecpu_get_pc()==0x060041C8) cpu_spinuntil_int(); /* after you enable the sound cpu ... */
 	return stv_workram_h[0x0ae8e0/4];
 }
 
@@ -217,15 +215,15 @@ DRIVER_INIT(shienryu)
 	stv_default_eeprom = shienryu_default_eeprom;
 	stv_default_eeprom_length = sizeof(shienryu_default_eeprom);
 
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ae8e0, 0x60ae8e3, 0, 0, shienryu_speedup_r ); // after you enable sound cpu
-	memory_install_read32_handler(1, ADDRESS_SPACE_PROGRAM, 0x60ae8e4, 0x60ae8e7, 0, 0, shienryu_slave_speedup_r ); // after you enable sound cpu
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ae8e0, 0x60ae8e3, 0, 0, shienryu_speedup_r ); /* after you enable sound cpu */
+	memory_install_read32_handler(1, ADDRESS_SPACE_PROGRAM, 0x60ae8e4, 0x60ae8e7, 0, 0, shienryu_slave_speedup_r ); /* after you enable sound cpu */
 
 	init_stv();
 }
 
 static READ32_HANDLER( prikura_speedup_r )
 {
-	if (activecpu_get_pc()==0x6018642) cpu_spinuntil_int(); // after you enable the sound cpu ...
+	if (activecpu_get_pc()==0x6018642) cpu_spinuntil_int(); /* after you enable the sound cpu ... */
 	return stv_workram_h[0x0b9228/4];
 }
 
@@ -239,12 +237,12 @@ static void prikura_slave_speedup( UINT32 data )
 DRIVER_INIT(prikura)
 {
 /*
- 06018640: MOV.B   @R14,R0  // 60b9228
- 06018642: TST     R0,R0
- 06018644: BF      $06018640
-
-    (loops for 263473 instructions)
-*/
+ * 06018640: MOV.B   @R14,R0  // 60b9228
+ * 06018642: TST     R0,R0
+ * 06018644: BF      $06018640
+ *
+ *    (loops for 263473 instructions)
+ */
 	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60b9228, 0x60b922b, 0, 0, prikura_speedup_r );
 	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)prikura_slave_speedup );
 
@@ -258,7 +256,7 @@ DRIVER_INIT(prikura)
 
 static READ32_HANDLER( hanagumi_speedup_r )
 {
-	if (activecpu_get_pc()==0x06010162) cpu_spinuntil_int(); // title logos
+	if (activecpu_get_pc()==0x06010162) cpu_spinuntil_int(); /* title logos */
 
 	return stv_workram_h[0x94188/4];
 }
@@ -274,22 +272,22 @@ static READ32_HANDLER( hanagumi_slave_off )
 DRIVER_INIT(hanagumi)
 {
 /*
-    06013E1E: NOP
-    0601015E: MOV.L   @($6C,PC),R3
-    06010160: MOV.L   @R3,R0  (6094188)
-    06010162: TST     R0,R0
-    06010164: BT      $0601015A
-    0601015A: JSR     R14
-    0601015C: NOP
-    06013E20: MOV.L   @($34,PC),R3
-    06013E22: MOV.B   @($00,R3),R0
-    06013E24: TST     R0,R0
-    06013E26: BT      $06013E1C
-    06013E1C: RTS
-    06013E1E: NOP
-
-   (loops for 288688 instructions)
-*/
+ *  06013E1E: NOP
+ *  0601015E: MOV.L   @($6C,PC),R3
+ *  06010160: MOV.L   @R3,R0  (6094188)
+ *  06010162: TST     R0,R0
+ *  06010164: BT      $0601015A
+ *  0601015A: JSR     R14
+ *  0601015C: NOP
+ *  06013E20: MOV.L   @($34,PC),R3
+ *  06013E22: MOV.B   @($00,R3),R0
+ *  06013E24: TST     R0,R0
+ *  06013E26: BT      $06013E1C
+ *  06013E1C: RTS
+ *  06013E1E: NOP
+ *
+ * (loops for 288688 instructions)
+ */
    	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x6094188, 0x609418b, 0, 0, hanagumi_speedup_r );
    	memory_install_read32_handler(1, ADDRESS_SPACE_PROGRAM, 0x6015438, 0x601543b, 0, 0, hanagumi_slave_off );
 
@@ -301,23 +299,21 @@ DRIVER_INIT(hanagumi)
 
 /* these idle loops might change if the interrupts change / are fixed because i don't really think these are vblank waits... */
 
-/* puyosun
-
-CPU0: Aids Screen
-
-06021CF0: MOV.B   @($13,GBR),R0 (60ffc13)
-06021CF2: CMP/PZ  R0
-06021CF4: BT      $06021CF0
-   (loops for xxx instructions)
-
-   this is still very slow .. but i don't think it can be sped up further
-
-
-*/
-
+/**
+ * Puyosun
+ *
+ * CPU0: Aids Screen
+ *
+ * 06021CF0: MOV.B   @($13,GBR),R0 (60ffc13)
+ * 06021CF2: CMP/PZ  R0
+ * 06021CF4: BT      $06021CF0
+ *    (loops for xxx instructions)
+ *
+ *    this is still very slow .. but i don't think it can be sped up further
+ */
 static READ32_HANDLER( puyosun_speedup_r )
 {
-	if (activecpu_get_pc()==0x6021CF2) cpu_spinuntil_time(TIME_IN_USEC(400)); // spinuntilint breaks controls again .. urgh
+	if (activecpu_get_pc()==0x6021CF2) cpu_spinuntil_time(TIME_IN_USEC(400)); /* spinuntilint breaks controls again .. urgh */
 
 
 	return stv_workram_h[0x0ffc10/4];
@@ -332,7 +328,7 @@ static void puyosun_slave_speedup( UINT32 data )
 
 DRIVER_INIT(puyosun)
 {
-   	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffc10, 0x60ffc13, 0, 0, puyosun_speedup_r ); // idle loop of main cpu
+   	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffc10, 0x60ffc13, 0, 0, puyosun_speedup_r ); /* idle loop of main cpu */
 	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)puyosun_slave_speedup );
 
 	init_ic13();
@@ -349,26 +345,25 @@ DRIVER_INIT(puyosune)
 	minit_boost_timeslice = sinit_boost_timeslice = TIME_IN_USEC(50);
 }
 
-/* mausuke
-
-CPU0 Data East Logo:
-060461A0: MOV.B   @($13,GBR),R0  (60ffc13)
-060461A2: CMP/PZ  R0
-060461A4: BT      $060461A0
-   (loops for 232602 instructions)
-
-*/
-
+/**
+ * Mausuke
+ *
+ * CPU0 Data East Logo:
+ * 060461A0: MOV.B   @($13,GBR),R0  (60ffc13)
+ * 060461A2: CMP/PZ  R0
+ * 060461A4: BT      $060461A0
+ *    (loops for 232602 instructions)
+ */
 static READ32_HANDLER( mausuke_speedup_r )
 {
-	if (activecpu_get_pc()==0x060461A2) cpu_spinuntil_time(TIME_IN_USEC(20)); // spinuntilint breaks controls again .. urgh
+	if (activecpu_get_pc()==0x060461A2) cpu_spinuntil_time(TIME_IN_USEC(20)); /* spinuntilint breaks controls again .. urgh */
 
 	return stv_workram_h[0x0ffc10/4];
 }
 
 DRIVER_INIT(mausuke)
 {
-   	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffc10, 0x60ffc13, 0, 0, mausuke_speedup_r ); // idle loop of main cpu
+   	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffc10, 0x60ffc13, 0, 0, mausuke_speedup_r ); /* idle loop of main cpu */
 
 	init_ic13();
 
@@ -378,7 +373,7 @@ DRIVER_INIT(mausuke)
 
 static READ32_HANDLER( cottonbm_speedup_r )
 {
-	if (activecpu_get_pc()==0x06030EE4) cpu_spinuntil_time(TIME_IN_USEC(20)); // spinuntilint breaks lots of things
+	if (activecpu_get_pc()==0x06030EE4) cpu_spinuntil_time(TIME_IN_USEC(20)); /* spinuntilint breaks lots of things */
 
 	return stv_workram_h[0x0ffc10/4];
 }
@@ -405,7 +400,7 @@ static void cottonbm_slave_speedup( UINT32 data )
 
 DRIVER_INIT(cottonbm)
 {
-   	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffc10, 0x60ffc13, 0, 0, cottonbm_speedup_r ); // idle loop of main cpu
+   	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffc10, 0x60ffc13, 0, 0, cottonbm_speedup_r ); /* idle loop of main cpu */
 	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)cottonbm_slave_speedup );
 
 	init_stv();
@@ -415,7 +410,7 @@ DRIVER_INIT(cottonbm)
 
 static READ32_HANDLER( cotton2_speedup_r )
 {
-	if (activecpu_get_pc()==0x06031c7c) cpu_spinuntil_time(TIME_IN_USEC(20)); // spinuntilint breaks lots of things
+	if (activecpu_get_pc()==0x06031c7c) cpu_spinuntil_time(TIME_IN_USEC(20)); /* spinuntilint breaks lots of things */
 
 	return stv_workram_h[0x0ffc10/4];
 }
@@ -441,7 +436,7 @@ static void cotton2_slave_speedup( UINT32 data )
 
 DRIVER_INIT(cotton2)
 {
-   	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffc10, 0x60ffc13, 0, 0, cotton2_speedup_r ); // idle loop of main cpu
+   	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffc10, 0x60ffc13, 0, 0, cotton2_speedup_r ); /* idle loop of main cpu */
 	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)cotton2_slave_speedup );
 
 	init_stv();
@@ -459,7 +454,7 @@ static READ32_HANDLER( dnmtdeka_speedup_r )
 
 DRIVER_INIT(dnmtdeka)
 {
-//      memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60985a0, 0x60985a3, 0, 0, dnmtdeka_speedup_r ); // idle loop of main cpu
+/* memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60985a0, 0x60985a3, 0, 0, dnmtdeka_speedup_r ); // idle loop of main cpu */
 
 	init_ic13();
 }
@@ -490,9 +485,9 @@ static READ32_HANDLER( fhboxers_speedup3_r )
 
 DRIVER_INIT(fhboxers)
 {
-   	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x600420c, 0x600420f, 0, 0, fhboxers_speedup_r ); // idle loop of main cpu
-   	memory_install_read32_handler(1, ADDRESS_SPACE_PROGRAM, 0x6090740, 0x6090743, 0, 0, fhboxers_speedup2_r ); // idle loop of second cpu
-  	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x06090bb4, 0x06090bb7, 0, 0, fhboxers_speedup3_r ); // idle loop of main cpu
+   	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x600420c, 0x600420f, 0, 0, fhboxers_speedup_r ); /* idle loop of main cpu */
+   	memory_install_read32_handler(1, ADDRESS_SPACE_PROGRAM, 0x6090740, 0x6090743, 0, 0, fhboxers_speedup2_r ); /* idle loop of second cpu */
+  	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x06090bb4, 0x06090bb7, 0, 0, fhboxers_speedup3_r ); /* idle loop of main cpu */
 
 	init_ic13();
 }
@@ -514,8 +509,8 @@ static READ32_HANDLER( groovef_speedup_r )
 {
 	if (activecpu_get_pc()==0x060a4972)
 	{
-		cpu_spinuntil_int(); // title logos
-//      logerror ("groove speedup skipping\n");
+		cpu_spinuntil_int(); /* title logos */
+/* logerror ("groove speedup skipping\n"); */
 
 	}
 
@@ -536,7 +531,7 @@ DRIVER_INIT( groovef )
 	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60fffcc, 0x60fffcf, 0, 0, groovef_hack1_r );
 
 	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60c64ec, 0x60c64ef, 0, 0, groovef_speedup_r );
-//  memory_install_read32_handler(1, ADDRESS_SPACE_PROGRAM, 0x60060dc, 0x60060df, 0, 0, groovef_second_cpu_off_r ); // not a good idea, needs it for ai.
+/* memory_install_read32_handler(1, ADDRESS_SPACE_PROGRAM, 0x60060dc, 0x60060df, 0, 0, groovef_second_cpu_off_r ); // not a good idea, needs it for ai. */
 	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)groovef_slave_speedup );
 
 	init_stv();
@@ -547,31 +542,29 @@ DRIVER_INIT( groovef )
 
 /* danchih hangs on the title screen without this hack .. */
 
-/*  info from Saturnin Author
-
-> seems to be fully playable, can you be more specific about the scu level 2
-> dma stuff? i'd prefer a real solution than this hack, it could affect
-other
-> games too for all i know.
-
-Unfortunalely I don't know much more about it : I got this info from a
-person
-who ran the SGL object files through objdump ...
-
-0x060ffcbc _DMASt_SCU1
-0x060ffcbd _DMASt_SCU2
-
-But when I got games looping on thoses locations, the problem was related to
-a
-SCU interrupt (in indirect mode) which was registered but never triggered, a
-bug in my SH2 core prevented the SR bits to be correctly filled in some
-cases ...
-When the interrupt is correctly triggered, I don't have these loops anymore,
-and Hanafuda works without hack now (unless the sound ram one)
-
-
-*/
-
+/**
+ * Info from Saturnin Author
+ *
+ * > seems to be fully playable, can you be more specific about the scu level 2
+ * > dma stuff? i'd prefer a real solution than this hack, it could affect
+ * other
+ * > games too for all i know.
+ *
+ * Unfortunalely I don't know much more about it : I got this info from a
+ * person
+ * who ran the SGL object files through objdump ...
+ *
+ * 0x060ffcbc _DMASt_SCU1
+ * 0x060ffcbd _DMASt_SCU2
+ *
+ * But when I got games looping on thoses locations, the problem was related to
+ * a
+ * SCU interrupt (in indirect mode) which was registered but never triggered, a
+ * bug in my SH2 core prevented the SR bits to be correctly filled in some
+ * cases ...
+ * When the interrupt is correctly triggered, I don't have these loops anymore,
+ * and Hanafuda works without hack now (unless the sound ram one)
+ */
 static READ32_HANDLER( danchih_hack_r )
 {
 	logerror( "DMASt_SCU1: Read at PC=%08x, value = %08x\n", activecpu_get_pc(), stv_workram_h[0x0ffcbc/4] );
@@ -607,26 +600,24 @@ DRIVER_INIT( danchih )
 
 }
 
-/*
-060011AE: AND     #$0F,R0
-060011B0: MOV     #$5E,R1
-060011B2: ADD     R5,R1
-060011B4: MOV.B   R0,@R1
-060011B6: MOV     R5,R0
-060011B8: ADD     #$70,R0
-
-060011BA: MOV.B   @(R0,R4),R0 <- reads 0x02020000,cause of the crash
-060011BC: RTS
-060011BE: NOP
-060131AA: CMP/EQ  #$01,R0
-060131AC: BT      $0601321C
-060131AE: CMP/EQ  #$02,R0
-060131B0: BT      $0601324A
-
-TODO: understand where it gets 0x02020000,it must be 0x0000000
-
-*/
-
+/**
+ * 060011AE: AND     #$0F,R0
+ * 060011B0: MOV     #$5E,R1
+ * 060011B2: ADD     R5,R1
+ * 060011B4: MOV.B   R0,@R1
+ * 060011B6: MOV     R5,R0
+ * 060011B8: ADD     #$70,R0
+ *
+ * 060011BA: MOV.B   @(R0,R4),R0 <- reads 0x02020000,cause of the crash
+ * 060011BC: RTS
+ * 060011BE: NOP
+ * 060131AA: CMP/EQ  #$01,R0
+ * 060131AC: BT      $0601321C
+ * 060131AE: CMP/EQ  #$02,R0
+ * 060131B0: BT      $0601324A
+ *
+ * TODO: understand where it gets 0x02020000,it must be 0x0000000
+ */
 static READ32_HANDLER( astrass_hack_r )
 {
 	if(activecpu_get_pc()==0x60011bc) return 0x00000000;
@@ -653,8 +644,9 @@ DRIVER_INIT( astrass )
 	install_stv_5881(0x052e2901);
 }
 
-/* Treasure Hunt idle loop skipping */
-
+/**
+ * Treasure Hunt idle loop skipping
+ */
 static READ32_HANDLER(thunt_speedup_r)
 {
 	if (activecpu_get_pc() == 0x0602A026) cpu_spinuntil_int();
@@ -677,31 +669,31 @@ static void thunt_slave_speedup(UINT32 data)
 DRIVER_INIT(thunt)
 {
 /*
-0602A024: MOV.L   @R6,R0    // 06031424
-0602A026: TST     R0,R0
-0602A028: BF      $0602A024
-*/
+ * 0602A024: MOV.L   @R6,R0    // 06031424
+ * 0602A026: TST     R0,R0
+ * 0602A028: BF      $0602A024
+ */
 	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x06031424, 0x06031427, 0, 0, thunt_speedup_r );
 
 /*
-06013EE8: MOV.L   @($10,PC),R0
-06013EEA: MOV.B   @R0,R0
-06013EEC: EXTU.B  R0,R0
-06013EEE: TST     R0,R0
-06013EF0: BT      $06013EF6
-06013EF2: RTS
-06013EF4: MOV     #$01,R0
-*/
+ * 06013EE8: MOV.L   @($10,PC),R0
+ * 06013EEA: MOV.B   @R0,R0
+ * 06013EEC: EXTU.B  R0,R0
+ * 06013EEE: TST     R0,R0
+ * 06013EF0: BT      $06013EF6
+ * 06013EF2: RTS
+ * 06013EF4: MOV     #$01,R0
+ */
 	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x06075958, 0x0607595b, 0, 0, thunt_speedup2_r );
 
 /*
-0602AAF8: MOV.B   @R11,R2
-0602AAFA: EXTU.B  R2,R2
-0602AAFC: AND     R13,R2
-0602AAFE: CMP/EQ  R13,R2
-0602AB00: BF      $0602AB28
-0602AB28: BRA     $0602AAF8
-*/
+ * 0602AAF8: MOV.B   @R11,R2
+ * 0602AAFA: EXTU.B  R2,R2
+ * 0602AAFC: AND     R13,R2
+ * 0602AAFE: CMP/EQ  R13,R2
+ * 0602AB00: BF      $0602AB28
+ * 0602AB28: BRA     $0602AAF8
+ */
 
 	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf *)thunt_slave_speedup);
 
@@ -768,15 +760,15 @@ static void grdforce_slave_speedup( UINT32 data )
 DRIVER_INIT(grdforce)
 {
 /*
-06041E2C: MOV.L   @($03C8,GBR),R0
-06041E2E: JSR     R0
-06041E30: NOP
-06041A44: RTS
-06041A46: NOP
-06041E32: MOV.B   @($13,GBR),R0 //060ffc13
-06041E34: CMP/PZ  R0
-06041E36: BT      $06041E2C
-*/
+ * 06041E2C: MOV.L   @($03C8,GBR),R0
+ * 06041E2E: JSR     R0
+ * 06041E30: NOP
+ * 06041A44: RTS
+ * 06041A46: NOP
+ * 06041E32: MOV.B   @($13,GBR),R0 //060ffc13
+ * 06041E34: CMP/PZ  R0
+ * 06041E36: BT      $06041E2C
+ */
 	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x060ffc10, 0x060ffc13, 0, 0, grdforce_speedup_r );
 
 	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf *)grdforce_slave_speedup);

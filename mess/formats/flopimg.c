@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-	flopimg.c
-
-	Floppy disk image abstraction code
-
-*********************************************************************/
+/*
+ * Floppy disk image abstraction code
+ */
 
 #include <stdlib.h>
 #include <string.h>
@@ -67,11 +63,9 @@ OPTION_GUIDE_END
 
 static void floppy_close_internal(floppy_image *floppy, int close_file);
 
-/*********************************************************************
-	opening, closing and creating of floppy images
-*********************************************************************/
-
-/* basic floppy_image initialization common to floppy_open() and floppy_create() */
+/**
+ * Basic floppy_image initialization common to floppy_open() and floppy_create()
+ */
 static floppy_image *floppy_init(void *fp, const struct io_procs *procs, int flags)
 {
 	floppy_image *floppy;
@@ -91,8 +85,10 @@ static floppy_image *floppy_init(void *fp, const struct io_procs *procs, int fla
 
 
 
-/* main code for identifying and maybe opening a disk image; not exposed
- * directly because this function is big and hideous */
+/**
+ * Main code for identifying and maybe opening a disk image; not exposed
+ * directly because this function is big and hideous
+ */
 static floperr_t floppy_open_internal(void *fp, const struct io_procs *procs, const char *extension,
 	const struct FloppyFormat *floppy_options, int max_options, int flags, floppy_image **outfloppy,
 	int *outoption)
@@ -338,10 +334,6 @@ void floppy_close(floppy_image *floppy)
 
 
 
-/*********************************************************************
-	functions useful in format constructors
-*********************************************************************/
-
 struct FloppyCallbacks *floppy_callbacks(floppy_image *floppy)
 {
 	assert(floppy);
@@ -379,10 +371,6 @@ void floppy_set_filler(floppy_image *floppy, UINT8 filler)
 
 
 
-/*********************************************************************
-	calls for accessing the raw disk image
-*********************************************************************/
-
 void floppy_image_read(floppy_image *floppy, void *buffer, UINT64 offset, size_t length)
 {
 	io_generic_read(&floppy->io, buffer, offset, length);
@@ -410,10 +398,6 @@ UINT64 floppy_image_size(floppy_image *floppy)
 }
 
 
-
-/*********************************************************************
-	calls for accessing disk image data
-*********************************************************************/
 
 static floperr_t floppy_readwrite_sector(floppy_image *floppy, int head, int track, int sector, int offset,
 	void *buffer, size_t buffer_len, int writing, int indexed)
@@ -476,8 +460,10 @@ static floperr_t floppy_readwrite_sector(floppy_image *floppy, int head, int tra
 			/* ok we will be doing something */
 			if ((offset > 0) || (buffer_len < sector_length))
 			{
-				/* we will be doing an partial read/write; in other words we
-				 * will not be reading/writing a full sector */
+				/*
+				 * we will be doing an partial read/write; in other words we
+				 * will not be reading/writing a full sector
+				 */
 				new_alloc_buf = realloc(alloc_buf, sector_length);
 				if (!new_alloc_buf)
 				{
@@ -831,10 +817,6 @@ int floppy_is_read_only(floppy_image *floppy)
 
 
 
-/*********************************************************************
-	calls for track based IO
-*********************************************************************/
-
 floperr_t floppy_load_track(floppy_image *floppy, int head, int track, int dirtify, void **track_data, size_t *track_length)
 {
 	floperr_t err;
@@ -904,20 +886,12 @@ static floperr_t floppy_track_unload(floppy_image *floppy)
 
 
 
-/*********************************************************************
-	accessors for meta information about the image
-*********************************************************************/
-
 const char *floppy_format_description(floppy_image *floppy)
 {
 	return floppy->floppy_option->description;
 }
 
 
-
-/*********************************************************************
-	misc calls
-*********************************************************************/
 
 const char *floppy_error(floperr_t err)
 {

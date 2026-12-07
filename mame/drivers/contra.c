@@ -1,19 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Carlos A. Lozano, Phil Stroffolino
-/***************************************************************************
-
-Contra/Gryzor (c) 1987 Konami
-
-Notes:
-    Press 1P and 2P together to advance through tests.
-
-Credits:
-    Carlos A. Lozano: CPU emulation
-    Phil Stroffolino: video driver
-    Jose Tejada Gomez (of Grytra fame) for precious information on sprites
-    Eric Hustvedt: palette optimizations and cocktail support
-
-***************************************************************************/
+/*
+ * Contra/Gryzor (c) 1987 Konami
+ *
+ * Notes:
+ *     Press 1P and 2P together to advance through tests.
+ *
+ * Credits:
+ *     Carlos A. Lozano: CPU emulation
+ *     Phil Stroffolino: video driver
+ *     Jose Tejada Gomez (of Grytra fame) for precious information on sprites
+ *     Eric Hustvedt: palette optimizations and cocktail support
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -102,12 +100,12 @@ WRITE8_HANDLER(contra_k007452_w)
 
 	if (offset == 1)
 	{
-		// Starts multiplication process
+		/* Starts multiplication process */
 		multiply_result = math_regs[0] * math_regs[1];
 	}
 	else if (offset == 5)
 	{
-		// Starts division process
+		/* Starts division process */
 		UINT16 dividend = (math_regs[4]<<8) + math_regs[5];
 		UINT16 divisor = (math_regs[2]<<8) + math_regs[3];
 		if (!divisor) {
@@ -245,7 +243,7 @@ INPUT_PORTS_START( contra )
 	PORT_DIPSETTING(    0xc0, DEF_STR( 1C_4C ) )
 	PORT_DIPSETTING(    0xb0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
-	PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) )//marvins.c
+	PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) ) /* marvins.c */
 	/* 0x00 is invalid */
 
 	PORT_START	/* DSW1 */

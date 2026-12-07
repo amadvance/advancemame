@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert
-/***************************************************************************
-
-	Amiga floppy disk controller emulation
-
-***************************************************************************/
+/*
+ * Amiga floppy disk controller emulation
+ */
 
 #include "mame.h"
 #include "amiga.h"
@@ -491,18 +489,18 @@ void amiga_floppy_getinfo(const device_class *devclass, UINT32 state, union devi
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:					info->i = IO_FLOPPY; break;
 		case DEVINFO_INT_COUNT:					info->i = 4; break;
 		case DEVINFO_INT_READABLE:				info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:				info->i = 0; break;
 		case DEVINFO_INT_CREATABLE:				info->i = 0; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:					info->init = device_init_amiga_fdc; break;
 		case DEVINFO_PTR_LOAD:					info->load = device_load_amiga_fdc; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:		strcpy(info->s = device_temp_str(), "adf"); break;
 	}
 }

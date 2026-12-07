@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*****************************************************************************
-
-    6309dasm.c - a 6309 opcode disassembler
-
-*****************************************************************************/
+/*
+ * A 6309 opcode disassembler
+ */
 
 
 #include "debugger.h"
@@ -298,7 +296,7 @@ static const opcodeinfo hd6309_pg1opcodes[] =
 	{ 0xFF,2,"STU",     EXT, EA_UINT16,EA_MEM_WR,    6},
 };
 
-/* page 2 ops 10xx*/
+/* page 2 ops 10xx */
 static const opcodeinfo hd6309_pg2opcodes[] =
 {
 	{ 0x21,3,"LBRN",    LREL,EA_INT16, EA_REL_PC,    5},
@@ -715,7 +713,7 @@ offs_t hd6309_dasm(char *buffer, offs_t pc, UINT8 *oprom, UINT8 *opram, int byte
 		if( pb2 == 0x88 || pb2 == 0x8c )
 		{	/* 8-bit offset */
 
-			/* KW 11/05/98 Fix of indirect opcodes      */
+			/* KW 11/05/98 Fix of indirect opcodes */
 			offset = (INT8) opram[p];
 			p++;
 			if( pb == 0x8c || pb == 0xac || pb == 0xcc || pb == 0xec || pb == 0x9c || pb == 0xbc || pb == 0xdc || pb == 0xfc  ) reg = 4;
@@ -741,7 +739,7 @@ offs_t hd6309_dasm(char *buffer, offs_t pc, UINT8 *oprom, UINT8 *opram, int byte
 		if( pb2 == 0x89 || pb2 == 0x8d || pb2 == 0x8f || pb == 0xb0 || pb == 0xd0 || pb == 0xf0 )
 		{	/* 16-bit */
 
-			/* KW 11/05/98 Fix of indirect opcodes      */
+			/* KW 11/05/98 Fix of indirect opcodes */
 
 			if( !((pb == 0xcf) || (pb == 0xd0) || (pb == 0xef) || (pb == 0xf0) ) )
 			{

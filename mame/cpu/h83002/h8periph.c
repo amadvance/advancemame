@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont
-/***************************************************************************
-
- h8periph.c: Implementation of Hitachi H8/3002 on-board MCU functions.
-
- Original by The_Author & DynaChicken for the ZiNc emulator.
-
- Rewritten for MAME to use MAME timers and other facilities by R. Belmont
-
-****************************************************************************/
+/*
+ * Implementation of Hitachi H8/3002 on-board MCU functions.
+ *
+ * Original by The_Author & DynaChicken for the ZiNc emulator.
+ *
+ * Rewritten for MAME to use MAME timers and other facilities by R. Belmont
+ */
 
 #include "debugger.h"
 #include "h83002.h"
@@ -16,7 +14,7 @@
 
 #define H8_REG_START	(0x00ffff10)
 
-// timer registers
+/* timer registers */
 #define TSTR	(0x60)
 #define TIER0	(0x66)
 #define TIER1   (0x70)
@@ -40,7 +38,7 @@ static void h8itu_timer_0_cb(int num)
 	timer_adjust(h8.timer[0], TIME_NEVER, 0, 0);
 	h8.h8TCNT0 = 0;
 	h8.per_regs[TSR0] |= 4;
-	// interrupt on overflow ?
+	/* interrupt on overflow ? */
 	if(h8.per_regs[TIER0] & 4)
 	{
 		h8_3002_InterruptRequest(26);
@@ -54,7 +52,7 @@ static void h8itu_timer_1_cb(int num)
 	timer_adjust(h8.timer[1], TIME_NEVER, 0, 0);
 	h8.h8TCNT1 = 0;
 	h8.per_regs[TSR1] |= 4;
-	// interrupt on overflow ?
+	/* interrupt on overflow ? */
 	if(h8.per_regs[TIER1] & 4)
 	{
 		h8_3002_InterruptRequest(30);
@@ -68,7 +66,7 @@ static void h8itu_timer_2_cb(int num)
 	timer_adjust(h8.timer[2], TIME_NEVER, 0, 0);
 	h8.h8TCNT2 = 0;
 	h8.per_regs[TSR2] |= 4;
-	// interrupt on overflow ?
+	/* interrupt on overflow ? */
 	if(h8.per_regs[TIER2] & 4)
 	{
 		h8_3002_InterruptRequest(34);
@@ -82,7 +80,7 @@ static void h8itu_timer_3_cb(int num)
 	timer_adjust(h8.timer[3], TIME_NEVER, 0, 0);
 	h8.h8TCNT3 = 0;
 	h8.per_regs[TSR3] |= 4;
-	// interrupt on overflow ?
+	/* interrupt on overflow ? */
 	if(h8.per_regs[TIER3] & 4)
 	{
 		h8_3002_InterruptRequest(38);
@@ -96,7 +94,7 @@ static void h8itu_timer_4_cb(int num)
 	timer_adjust(h8.timer[4], TIME_NEVER, 0, 0);
 	h8.h8TCNT4 = 0;
 	h8.per_regs[TSR4] |= 4;
-	// interrupt on overflow ?
+	/* interrupt on overflow ? */
 	if(h8.per_regs[TIER4] & 4)
 	{
 		h8_3002_InterruptRequest(42);
@@ -172,7 +170,7 @@ static void h8_itu_sync_timers(int tnum)
 			break;
 	}
 
-	// get the time per unit
+	/* get the time per unit */
 	time = (double)TIME_TO_CYCLES(h8.cpu_number, 1) / tscales[ourTCR & 3];
 	time = 1.0 / time;
 
@@ -403,18 +401,18 @@ UINT8 h8_register_read8(UINT32 address)
 	{
 		switch(reg)
 		{
-		case 0xb4: // serial port A status
+		case 0xb4: /* serial port A status */
 			val = h8.per_regs[reg];
-			val |= 0xc4;		// transmit finished, receive ready, no errors
+			val |= 0xc4;		/* transmit finished, receive ready, no errors */
 			break;
-		case 0xb5: // serial port A receive
+		case 0xb5: /* serial port A receive */
 			val = io_read_byte(H8_SERIAL_A);
 			break;
-		case 0xbc: // serial port B status
+		case 0xbc: /* serial port B status */
 			val = h8.per_regs[reg];
-			val |= 0xc4;		// transmit finished, receive ready, no errors
+			val |= 0xc4;		/* transmit finished, receive ready, no errors */
 			break;
-		case 0xbd: // serial port B receive
+		case 0xbd: /* serial port B receive */
 			val = io_read_byte(H8_SERIAL_B);
 			break;
 		case 0xe0:
@@ -441,28 +439,28 @@ UINT8 h8_register_read8(UINT32 address)
 		case 0xe7:
 			val = io_read_byte_8(H8_ADC_3_L);
 			break;
-		case 0xe8:		// adc status
+		case 0xe8:		/* adc status */
 			val = h8.per_regs[reg];
 			break;
-		case 0xc7:    		// port 4 data
+		case 0xc7:    		/* port 4 data */
 			val = io_read_byte_8(H8_PORT4);
 			break;
-		case 0xcb:    		// port 6 data
+		case 0xcb:    		/* port 6 data */
 			val = io_read_byte_8(H8_PORT6);
 			break;
-		case 0xce:		// port 7 data
+		case 0xce:		/* port 7 data */
 			val = io_read_byte_8(H8_PORT7);
 			break;
-		case 0xcf:		// port 8 data
+		case 0xcf:		/* port 8 data */
 			val = io_read_byte_8(H8_PORT8);
 			break;
-		case 0xd2:		// port 9 data
+		case 0xd2:		/* port 9 data */
 			val = io_read_byte_8(H8_PORT9);
 			break;
-		case 0xd3:		// port a data
+		case 0xd3:		/* port a data */
 			val = io_read_byte_8(H8_PORTA);
 			break;
-		case 0xd6:		// port b data
+		case 0xd6:		/* port b data */
 			val = io_read_byte_8(H8_PORTB);
 			break;
 		default:
@@ -498,22 +496,22 @@ void h8_register_write8(UINT32 address, UINT8 val)
 		case 0xc7:
 			io_write_byte_8(H8_PORT4, val);
 			break;
-		case 0xcb:    		// port 6 data
+		case 0xcb:    		/* port 6 data */
 			io_write_byte_8(H8_PORT6, val);
 			break;
-		case 0xce:		// port 7 data
+		case 0xce:		/* port 7 data */
 			io_write_byte_8(H8_PORT7, val);
 			break;
-		case 0xcf:		// port 8 data
+		case 0xcf:		/* port 8 data */
 			io_write_byte_8(H8_PORT8, val);
 			break;
-		case 0xd2:		// port 9 data
+		case 0xd2:		/* port 9 data */
 			io_write_byte_8(H8_PORT9, val);
 			break;
-		case 0xd3:		// port a data
+		case 0xd3:		/* port a data */
 			io_write_byte_8(H8_PORTA, val);
 			break;
-		case 0xd6:		// port b data
+		case 0xd6:		/* port b data */
 			io_write_byte_8(H8_PORTB, val);
 			break;
 	}
@@ -548,7 +546,7 @@ void h8_itu_reset(void)
 	timer_adjust(h8.adc_timer, TIME_NEVER, 0, 0);
 	h8.per_regs[0xe8] = 0;
 	h8.per_regs[0xe9] = 0;
-	// stop all the timers
+	/* stop all the timers */
 	timer_adjust(h8.timer[0], TIME_NEVER, 0, 0);
 	timer_adjust(h8.timer[1], TIME_NEVER, 0, 0);
 	timer_adjust(h8.timer[2], TIME_NEVER, 0, 0);

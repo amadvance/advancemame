@@ -1,12 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    jaguar.c
-    Core implementation for the portable Jaguar DSP emulator.
-    Written by Aaron Giles
-
-***************************************************************************/
+/*
+ * Core implementation for the portable Jaguar DSP emulator.
+ * Written by Aaron Giles
+ */
 
 #include "debugger.h"
 #include "jaguar.h"
@@ -14,10 +11,6 @@
 #define LOG_GPU_IO		0
 #define LOG_DSP_IO		0
 
-
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
 
 #define ZFLAG				0x00001
 #define CFLAG				0x00002
@@ -53,10 +46,6 @@
 
 
 
-/***************************************************************************
-    MACROS
-***************************************************************************/
-
 #define PC				ctrl[G_PC]
 #define FLAGS			ctrl[G_FLAGS]
 
@@ -71,10 +60,6 @@
 #define WRITELONG(a,v)	program_write_dword_32be(a,v)
 
 
-
-/***************************************************************************
-    STRUCTURES & TYPEDEFS
-***************************************************************************/
 
 /* Jaguar Registers */
 typedef struct
@@ -101,18 +86,10 @@ typedef struct
 
 
 
-/***************************************************************************
-    PUBLIC GLOBAL VARIABLES
-***************************************************************************/
-
 static int	jaguar_icount;
 static int bankswitch_icount;
 
 
-
-/***************************************************************************
-    PRIVATE GLOBAL VARIABLES
-***************************************************************************/
 
 static jaguar_regs	jaguar;
 static UINT16 *		mirror_table;
@@ -123,10 +100,6 @@ static const UINT32 convert_zero[32] =
 { 32,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31 };
 
 
-
-/***************************************************************************
-    FUNCTION TABLES
-***************************************************************************/
 
 static void abs_rn(void);
 static void add_rn_rn(void);
@@ -241,17 +214,9 @@ static void (*dsp_op_table[64])(void) =
 
 
 
-/***************************************************************************
-    MEMORY ACCESSORS
-***************************************************************************/
-
 #define ROPCODE(pc)		(cpu_readop16(WORD_XOR_BE((UINT32)(pc))))
 
 
-
-/***************************************************************************
-    INLINES
-***************************************************************************/
 
 INLINE void update_register_banks(void)
 {
@@ -287,10 +252,6 @@ INLINE void update_register_banks(void)
 }
 
 
-
-/***************************************************************************
-    IRQ HANDLING
-***************************************************************************/
 
 static void check_irqs(void)
 {
@@ -349,10 +310,6 @@ static void set_irq_line(int irqline, int state)
 
 
 
-/***************************************************************************
-    CONTEXT SWITCHING
-***************************************************************************/
-
 static void jaguar_get_context(void *dst)
 {
 	/* copy the context */
@@ -371,10 +328,6 @@ static void jaguar_set_context(void *src)
 	check_irqs();
 }
 
-
-/***************************************************************************
-    INITIALIZATION AND SHUTDOWN
-***************************************************************************/
 
 static void init_tables(void)
 {
@@ -491,10 +444,6 @@ static void jaguar_exit(void)
 
 
 
-/***************************************************************************
-    CORE EXECUTION LOOP
-***************************************************************************/
-
 static int jaguargpu_execute(int cycles)
 {
 	/* if we're halted, we shouldn't be here */
@@ -518,7 +467,6 @@ static int jaguargpu_execute(int cycles)
 	do
 	{
 		/* debugging */
-		//if (jaguar.PC < 0xf03000 || jaguar.PC > 0xf04000) { fatalerror("GPU: jaguar.PC = %06X (ppc = %06X)", jaguar.PC, jaguar.ppc); }
 		jaguar.ppc = jaguar.PC;
 		CALL_MAME_DEBUG;
 
@@ -564,7 +512,6 @@ static int jaguardsp_execute(int cycles)
 	do
 	{
 		/* debugging */
-		//if (jaguar.PC < 0xf1b000 || jaguar.PC > 0xf1d000) { fatalerror(stderr, "DSP: jaguar.PC = %06X", jaguar.PC); }
 		jaguar.ppc = jaguar.PC;
 		CALL_MAME_DEBUG;
 
@@ -588,10 +535,6 @@ static int jaguardsp_execute(int cycles)
 }
 
 
-
-/***************************************************************************
-    DEBUGGER DEFINITIONS
-***************************************************************************/
 
 static UINT8 jaguar_reg_layout[] =
 {
@@ -625,10 +568,6 @@ static UINT8 jaguar_win_layout[] =
 
 
 
-/***************************************************************************
-    DISASSEMBLY HOOK
-***************************************************************************/
-
 static offs_t jaguargpu_dasm(char *buffer, offs_t pc)
 {
 #ifdef MAME_DEBUG
@@ -652,10 +591,6 @@ static offs_t jaguardsp_dasm(char *buffer, offs_t pc)
 }
 
 
-
-/***************************************************************************
-    OPCODES
-***************************************************************************/
 
 void abs_rn(void)
 {
@@ -1331,10 +1266,6 @@ void xor_rn_rn(void)
 
 
 
-/***************************************************************************
-    I/O HANDLING
-***************************************************************************/
-
 UINT32 jaguargpu_ctrl_r(int cpunum, offs_t offset)
 {
 	UINT32 result;
@@ -1443,10 +1374,6 @@ void jaguargpu_ctrl_w(int cpunum, offs_t offset, UINT32 data, UINT32 mem_mask)
 }
 
 
-
-/***************************************************************************
-    I/O HANDLING
-***************************************************************************/
 
 UINT32 jaguardsp_ctrl_r(int cpunum, offs_t offset)
 {
@@ -1559,15 +1486,11 @@ void jaguardsp_ctrl_w(int cpunum, offs_t offset, UINT32 data, UINT32 mem_mask)
 
 
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void jaguargpu_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + JAGUAR_IRQ0:	set_irq_line(JAGUAR_IRQ0, info->i);			break;
 		case CPUINFO_INT_INPUT_STATE + JAGUAR_IRQ1:	set_irq_line(JAGUAR_IRQ1, info->i);			break;
 		case CPUINFO_INT_INPUT_STATE + JAGUAR_IRQ2:	set_irq_line(JAGUAR_IRQ2, info->i);			break;
@@ -1616,15 +1539,11 @@ static void jaguargpu_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void jaguargpu_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(jaguar);				break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 5;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -1691,7 +1610,7 @@ void jaguargpu_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + JAGUAR_R31:			info->i = jaguar.r[31];					break;
 		case CPUINFO_INT_SP:							info->i = jaguar.b0[31];				break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = jaguargpu_set_info;		break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = jaguar_get_context;	break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = jaguar_set_context;	break;
@@ -1705,7 +1624,7 @@ void jaguargpu_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = jaguar_reg_layout;			break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = jaguar_win_layout;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "Jaguar GPU"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Atari Jaguar"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;
@@ -1763,18 +1682,14 @@ void jaguargpu_get_info(UINT32 state, union cpuinfo *info)
 }
 
 
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
-
 static void jaguardsp_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + JAGUAR_IRQ5:		set_irq_line(JAGUAR_IRQ5, info->i);		break;
 
-		/* --- the following bits of info are set as pointers to data or functions --- */
+		/* the following bits of info are set as pointers to data or functions */
 
 		default:
 			jaguargpu_set_info(state, info);
@@ -1786,18 +1701,18 @@ void jaguardsp_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_LINES:					info->i = 6;							break;
 		case CPUINFO_INT_INPUT_STATE + JAGUAR_IRQ5:		info->i = (jaguar.ctrl[G_CTRL] & 0x10000) ? ASSERT_LINE : CLEAR_LINE; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = jaguardsp_set_info;		break;
 		case CPUINFO_PTR_INIT:							info->init = jaguardsp_init;			break;
 		case CPUINFO_PTR_RESET:							info->reset = jaguardsp_reset;			break;
 		case CPUINFO_PTR_EXECUTE:						info->execute = jaguardsp_execute;		break;
 		case CPUINFO_PTR_DISASSEMBLE:					info->disassemble = jaguardsp_dasm;		break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "Jaguar DSP"); break;
 
 		default:

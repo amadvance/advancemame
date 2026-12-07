@@ -1,152 +1,151 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Phil Stroffolino, Mirko Buffoni
 /*
-    Sega System16 Hardware
-    major cleanup in progress - still a lot to do!
+ *     Sega System16 Hardware
+ *     major cleanup in progress - still a lot to do!
+ *
+ *     see vidhrdw/system16.c for more information
+ *
+ * Changes:
+ *
+ * 04/28/04  Charles MacDonald
+ * - Added MSM5205 sample playback to tturfbl.
+ *
+ * 03/17/04
+ * - Added correctly dumped ROM set for eswat to replace the old one. Game is encrypted and unplayable.
+ * - Moved Ace Attacker here from System 18 driver. Game is encrypted and unplayable.
+ * - Added sound support for tturf, tturfu, tturfbl (no samples), fpointbl, fpointbj
+ * - Fixed toryumon RAM test
+ * - Cleaned up timscannr, toryumon drivers
+ * 03/11/04
+ * - Cleaned up riotcity, aurail, altbeast, bayroute drivers
+ * - Added missing coin control to sys16_coinctrl_w
+ * - Removed 'extra' RAM in some drivers and replaced with sys16_tilebank_w
+ *
+ * To do:
+ * - tturf and tturfu have some invalid data written to the UPD7759. I think this causes the 'pop' sound when level 1 starts.
+ * - tturfbl has some serious problems with tilemap scrolling
+ * - bayroute has a bad sprite in the door of the level 1 boss
+ * - altbeast writes to mirrored sprite RAM at $441000
+ * - tturfu has bad single sprite frame when main character walks
+ * - dduxbl has some 'stuck' sprites
+ *
+ * Notes:
+ * - toryumon RAM test accesses mirrored work RAM. Maybe there's a better way to support this than using AM_MASK.
+ * - I separated the fpoint and fpointbl,fpointbj machine drivers as the latter two have different sound hardware,
+ *   but the original does not. I think this creates a dependancy where fpointbl.zip needs flpoint.001 from fpointbj.zip,
+ *   as fpointbl uses fpoint ROMs (it's parent), it's own, and the sound ROM from fpointbj.
+ *   So add fpoint.001 to fpointbl.zip for it to work.
+ *   I made fpointbl the parent of fpointbj so it would use the proper memory map for the sound hardware.
+ */
 
-    see vidhrdw/system16.c for more information
-
-Changes:
-
-04/28/04  Charles MacDonald
-- Added MSM5205 sample playback to tturfbl.
-
-03/17/04
-- Added correctly dumped ROM set for eswat to replace the old one. Game is encrypted and unplayable.
-- Moved Ace Attacker here from System 18 driver. Game is encrypted and unplayable.
-- Added sound support for tturf, tturfu, tturfbl (no samples), fpointbl, fpointbj
-- Fixed toryumon RAM test
-- Cleaned up timscannr, toryumon drivers
-03/11/04
-- Cleaned up riotcity, aurail, altbeast, bayroute drivers
-- Added missing coin control to sys16_coinctrl_w
-- Removed 'extra' RAM in some drivers and replaced with sys16_tilebank_w
-
-To do:
-- tturf and tturfu have some invalid data written to the UPD7759. I think this causes the 'pop' sound when level 1 starts.
-- tturfbl has some serious problems with tilemap scrolling
-- bayroute has a bad sprite in the door of the level 1 boss
-- altbeast writes to mirrored sprite RAM at $441000
-- tturfu has bad single sprite frame when main character walks
-- dduxbl has some 'stuck' sprites
-
-Notes:
-- toryumon RAM test accesses mirrored work RAM. Maybe there's a better way to support this than using AM_MASK.
-- I separated the fpoint and fpointbl,fpointbj machine drivers as the latter two have different sound hardware,
-  but the original does not. I think this creates a dependancy where fpointbl.zip needs flpoint.001 from fpointbj.zip,
-  as fpointbl uses fpoint ROMs (it's parent), it's own, and the sound ROM from fpointbj.
-  So add fpoint.001 to fpointbl.zip for it to work.
-  I made fpointbl the parent of fpointbj so it would use the proper memory map for the sound hardware.
-*/
-
-/***************************************************************************/
 /*
-  ASTORMBL
-          3. In the ending, the 3 heroes are floating into a half bubble. (see picture).
-          Also colour problems during ending as well.
-          4. In the later Shooting gallery stage (like inside the car shop and the factory (mission 3)),
-          there is some garbage graphics (sprite of death monsters that appear where they should not)
-
-    working:
-        Alex Kidd
-        Alien Storm (bootleg)
-        Alien Syndrome
-        Altered Beast (Ver 1)
-        Altered Beast (Ver 2)   (No Sound)
-        Atomic Point            (No Sound)
-        Aurail                  (Speech quality sounds poor)
-        Aurail (317-0168)
-        Bay Route
-        Body Slam
-        Dump Matsumoto (Japan, Body Slam)
-        Dynamite Dux (bootleg)
-        Enduro Racer (bootleg)
-        Enduro Racer (custom bootleg)
-        E-Swat (bootleg)
-        Fantasy Zone (Old Ver.)
-        Fantasy Zone (New Ver.)
-        Flash Point  (bootleg)
-        Golden Axe (Ver 1)
-        Golden Axe (Ver 2)
-        Hang-on
-        Heavyweight Champ: some minor graphics glitches
-        Major League: No game over.
-        Moonwalker (bootleg): Music Speed varies
-        Outrun (set 1)
-        Outrun (set 2)
-        Outrun (custom bootleg)
-        Passing Shot (bootleg)
-        Passing Shot (4 player bootleg)
-        Quartet: Glitch on highscore list
-        Quartet (Japan): Glitch on highscore list
-        Quartet 2: Glitch on highscore list
-        Riot City
-        SDI
-        Shadow Dancer
-        Shadow Dancer (Japan)
-        Shinobi
-        Shinobi (Sys16A Bootleg?)
-        Space Harrier
-        Super Hangon (bootleg)
-        Tetris (bootleg)
-        Time Scanner
-        Toryumon
-        Tough Turf (Japan)          (No Sound)
-        Tough Turf (US)             (No Sound)
-        Tough Turf (bootleg)    (No Speech Roms)
-        Wonderboy 3 - Monster Lair
-        Wonderboy 3 - Monster Lair (bootleg)
-        Wrestle War
-
-    not really working:
-        Shadow Dancer (bootleg)
-
-    protected:
-        Alex Kidd (jpn?)
-        Alien Syndrome
-        Alien Syndrome
-        Alien Syndrome (Japan)
-        Alien Storm
-        Alien Storm (2 Player)
-        Bay Route (317-0116)
-        Bay Route (protected bootleg 1)
-        Bay Route (protected bootleg 2)
-        Enduro Racer
-        E-Swat
-        Flash Point
-        Golden Axe (Ver 1 317-0121 Japan)
-        Golden Axe (Ver 2 317-0110)
-        Golden Axe (Ver 2 317-0122)
-        Golden Axe (protected bootleg)
-        Jyuohki (Japan, altered beast)
-        Moonwalker (317-0158)
-        Moonwalker (317-0159)
-        Passing Shot (317-0080)
-        Shinobi (Sys16B 317-0049)
-        Shinobi (Sys16A 317-0050)
-        SDI (Japan, old version)
-        Super Hangon
-        Tetris (Type A)
-        Tetris (Type B 317-0092)
-        Wonderboy 3 - Monster Lair (317-0089)
-
-    protected (No driver):
-        Ace Attacker
-        Action Fighter
-        Bloxeed
-        Clutch Hitter
-        Cotton (Japan)
-        Cotton
-        DD Crew
-        Dunk Shot
-        Excite League
-        Laser Ghost
-        MVP
-        Ryukyu
-        Super Leagu
-        Turbo Outrun
-        Turbo Outrun (Set 2)
-*/
+ * ASTORMBL
+ *         3. In the ending, the 3 heroes are floating into a half bubble. (see picture).
+ *         Also colour problems during ending as well.
+ *         4. In the later Shooting gallery stage (like inside the car shop and the factory (mission 3)),
+ *         there is some garbage graphics (sprite of death monsters that appear where they should not)
+ *
+ *   working:
+ *       Alex Kidd
+ *       Alien Storm (bootleg)
+ *       Alien Syndrome
+ *       Altered Beast (Ver 1)
+ *       Altered Beast (Ver 2)   (No Sound)
+ *       Atomic Point            (No Sound)
+ *       Aurail                  (Speech quality sounds poor)
+ *       Aurail (317-0168)
+ *       Bay Route
+ *       Body Slam
+ *       Dump Matsumoto (Japan, Body Slam)
+ *       Dynamite Dux (bootleg)
+ *       Enduro Racer (bootleg)
+ *       Enduro Racer (custom bootleg)
+ *       E-Swat (bootleg)
+ *       Fantasy Zone (Old Ver.)
+ *       Fantasy Zone (New Ver.)
+ *       Flash Point  (bootleg)
+ *       Golden Axe (Ver 1)
+ *       Golden Axe (Ver 2)
+ *       Hang-on
+ *       Heavyweight Champ: some minor graphics glitches
+ *       Major League: No game over.
+ *       Moonwalker (bootleg): Music Speed varies
+ *       Outrun (set 1)
+ *       Outrun (set 2)
+ *       Outrun (custom bootleg)
+ *       Passing Shot (bootleg)
+ *       Passing Shot (4 player bootleg)
+ *       Quartet: Glitch on highscore list
+ *       Quartet (Japan): Glitch on highscore list
+ *       Quartet 2: Glitch on highscore list
+ *       Riot City
+ *       SDI
+ *       Shadow Dancer
+ *       Shadow Dancer (Japan)
+ *       Shinobi
+ *       Shinobi (Sys16A Bootleg?)
+ *       Space Harrier
+ *       Super Hangon (bootleg)
+ *       Tetris (bootleg)
+ *       Time Scanner
+ *       Toryumon
+ *       Tough Turf (Japan)          (No Sound)
+ *       Tough Turf (US)             (No Sound)
+ *       Tough Turf (bootleg)    (No Speech Roms)
+ *       Wonderboy 3 - Monster Lair
+ *       Wonderboy 3 - Monster Lair (bootleg)
+ *       Wrestle War
+ *
+ *   not really working:
+ *       Shadow Dancer (bootleg)
+ *
+ *   protected:
+ *       Alex Kidd (jpn?)
+ *       Alien Syndrome
+ *       Alien Syndrome
+ *       Alien Syndrome (Japan)
+ *       Alien Storm
+ *       Alien Storm (2 Player)
+ *       Bay Route (317-0116)
+ *       Bay Route (protected bootleg 1)
+ *       Bay Route (protected bootleg 2)
+ *       Enduro Racer
+ *       E-Swat
+ *       Flash Point
+ *       Golden Axe (Ver 1 317-0121 Japan)
+ *       Golden Axe (Ver 2 317-0110)
+ *       Golden Axe (Ver 2 317-0122)
+ *       Golden Axe (protected bootleg)
+ *       Jyuohki (Japan, altered beast)
+ *       Moonwalker (317-0158)
+ *       Moonwalker (317-0159)
+ *       Passing Shot (317-0080)
+ *       Shinobi (Sys16B 317-0049)
+ *       Shinobi (Sys16A 317-0050)
+ *       SDI (Japan, old version)
+ *       Super Hangon
+ *       Tetris (Type A)
+ *       Tetris (Type B 317-0092)
+ *       Wonderboy 3 - Monster Lair (317-0089)
+ *
+ *   protected (No driver):
+ *       Ace Attacker
+ *       Action Fighter
+ *       Bloxeed
+ *       Clutch Hitter
+ *       Cotton (Japan)
+ *       Cotton
+ *       DD Crew
+ *       Dunk Shot
+ *       Excite League
+ *       Laser Ghost
+ *       MVP
+ *       Ryukyu
+ *       Super Leagu
+ *       Turbo Outrun
+ *       Turbo Outrun (Set 2)
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -176,9 +175,7 @@ static void sys16_video_config(void (*update)(void), int sprxoffs, int *bank)
 	sys16_obj_bank = bank ? bank : bank_default;
 }
 
-/***************************************************************************/
-
-// 7751 emulation
+/* 7751 emulation */
 WRITE8_HANDLER( sys16_7751_audio_8255_w );
  READ8_HANDLER( sys16_7751_audio_8255_r );
  READ8_HANDLER( sys16_7751_sh_rom_r );
@@ -190,8 +187,6 @@ WRITE8_HANDLER( sys16_7751_sh_offset_a0_a3_w );
 WRITE8_HANDLER( sys16_7751_sh_offset_a4_a7_w );
 WRITE8_HANDLER( sys16_7751_sh_offset_a8_a11_w );
 WRITE8_HANDLER( sys16_7751_sh_rom_select_w );
-
-/***************************************************************************/
 
 static UINT16 coinctrl;
 
@@ -219,35 +214,34 @@ static INTERRUPT_GEN( sys16_interrupt )
 
 
 
-/***************************************************************************/
 /*
-    Tough Turf (Datsu bootleg) sound emulation
-
-    Memory map
-
-    0000-7fff : ROM (fixed, tt014d68 0000-7fff)
-    8000-bfff : ROM (banked)
-    e000      : Bank control
-    e800      : Sound command latch
-    f000      : MSM5205 sample data buffer
-    f800-ffff : Work RAM
-
-    Interrupts
-
-    IRQ = Read sound command from $E800
-    NMI = Copy data from fixed/banked ROM to $F000
-
-    Bank control values
-
-    00 = tt014d68 8000-bfff
-    01 = tt014d68 c000-ffff
-    02 = tt0246ff 0000-3fff
-    03 = tt0246ff 4000-7fff
-    04 = tt0246ff 8000-bfff
-
-    The sample sound codes in the sound test are OK, but in-game sample playback is bad.
-    There seems to be more data in the high bits of the ROM bank control word which may be related.
-*/
+ * Tough Turf (Datsu bootleg) sound emulation
+ *
+ * Memory map
+ *
+ * 0000-7fff : ROM (fixed, tt014d68 0000-7fff)
+ * 8000-bfff : ROM (banked)
+ * e000      : Bank control
+ * e800      : Sound command latch
+ * f000      : MSM5205 sample data buffer
+ * f800-ffff : Work RAM
+ *
+ * Interrupts
+ *
+ * IRQ = Read sound command from $E800
+ * NMI = Copy data from fixed/banked ROM to $F000
+ *
+ * Bank control values
+ *
+ * 00 = tt014d68 8000-bfff
+ * 01 = tt014d68 c000-ffff
+ * 02 = tt0246ff 0000-3fff
+ * 03 = tt0246ff 4000-7fff
+ * 04 = tt0246ff 8000-bfff
+ *
+ * The sample sound codes in the sound test are OK, but in-game sample playback is bad.
+ * There seems to be more data in the high bits of the ROM bank control word which may be related.
+ */
 
 static int sample_buffer = 0;
 static int sample_select = 0;
@@ -341,8 +335,6 @@ static ADDRESS_MAP_START( tturfbl_sound_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x80, 0x80) AM_WRITE(MWA8_NOP)
 ADDRESS_MAP_END
 
-/*******************************************************************************/
-
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0xe800, 0xe800) AM_READ(soundlatch_r)
@@ -366,7 +358,7 @@ static ADDRESS_MAP_START( sound_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x01, 0x01) AM_WRITE(YM2151_data_port_0_w)
 ADDRESS_MAP_END
 
-// 7751 Sound
+/* 7751 Sound */
 static ADDRESS_MAP_START( sound_readmem_7751, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0xe800, 0xe800) AM_READ(soundlatch_r)
@@ -376,7 +368,7 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( sound_readport_7751, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
 	AM_RANGE(0x01, 0x01) AM_READ(YM2151_status_port_0_r)
-//    AM_RANGE(0x0e, 0x0e) AM_READ(sys16_7751_audio_8255_r)
+/* AM_RANGE(0x0e, 0x0e) AM_READ(sys16_7751_audio_8255_r) */
 	AM_RANGE(0xc0, 0xc0) AM_READ(soundlatch_r)
 ADDRESS_MAP_END
 
@@ -410,7 +402,7 @@ static ADDRESS_MAP_START( writeport_7751, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(I8039_p7, I8039_p7) AM_WRITE(sys16_7751_sh_rom_select_w)
 ADDRESS_MAP_END
 
-// 7759
+/* 7759 */
 static ADDRESS_MAP_START( sound_readmem_7759, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x8000, 0xdfff) AM_READ(MRA8_BANK1)
@@ -419,7 +411,7 @@ static ADDRESS_MAP_START( sound_readmem_7759, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-static WRITE8_HANDLER( upd7759_bank_w ) //*
+static WRITE8_HANDLER( upd7759_bank_w )
 {
 	int offs, size = memory_region_length(REGION_CPU2) - 0x10000;
 
@@ -456,9 +448,9 @@ static WRITE16_HANDLER( sound_command_nmi_w )
 	}
 }
 
-//static UINT16 coinctrl;
-
-
+/**
+ * Static UINT16 coinctrl;
+ */
 static WRITE16_HANDLER( sys16_coinctrl_w )
 {
 	if( ACCESSING_LSB )
@@ -469,13 +461,13 @@ static WRITE16_HANDLER( sys16_coinctrl_w )
 		set_led_status(0,coinctrl & 0x04);
 		coin_counter_w(1,coinctrl & 0x02);
 		coin_counter_w(0,coinctrl & 0x01);
-		/* bit 6 is also used (1 most of the time; 0 in dduxbl, sdi, wb3;
-           tturf has it normally 1 but 0 after coin insertion) */
+		/*
+		 * bit 6 is also used (1 most of the time; 0 in dduxbl, sdi, wb3;
+		 * tturf has it normally 1 but 0 after coin insertion)
+		 */
 		/* eswat sets bit 4 */
 	}
 }
-
-/***************************************************************************/
 
 static MACHINE_DRIVER_START( system16 )
 
@@ -547,8 +539,6 @@ static MACHINE_DRIVER_START( system16_7751 )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 0.80)
 MACHINE_DRIVER_END
 
-/***************************************************************************/
-
 static WRITE16_HANDLER( sys16_tilebank_w )
 {
 	if(ACCESSING_LSB)
@@ -592,32 +582,14 @@ static void set_bg_page( int data )
 
 
 
-/***************************************************************************/
-/***************************************************************************/
-/***************************************************************************/
 
 
 
 
-/***************************************************************************/
-
-
-/***************************************************************************/
-
-
-/***************************************************************************/
-
-/***************************************************************************/
-
-
-/***************************************************************************/
-
-
-/***************************************************************************/
 
 
 
-/***************************************************************************/
+
 
 INPUT_PORTS_START( aliensyn )
 	SYS16_JOY1
@@ -649,10 +621,6 @@ INPUT_PORTS_START( aliensyn )
 	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )
 INPUT_PORTS_END
 
-/****************************************************************************/
-
-
-/***************************************************************************/
 
 
 static ADDRESS_MAP_START( bayroute_readmem, ADDRESS_SPACE_PROGRAM, 16 )
@@ -662,16 +630,16 @@ static ADDRESS_MAP_START( bayroute_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x700000, 0x70ffff) AM_READ(SYS16_MRA16_TILERAM)
 	AM_RANGE(0x710000, 0x710fff) AM_READ(SYS16_MRA16_TEXTRAM)
 	AM_RANGE(0x800000, 0x800fff) AM_READ(SYS16_MRA16_PALETTERAM)
-	AM_RANGE(0x901002, 0x901003) AM_READ(input_port_0_word_r) // player1
-	AM_RANGE(0x901006, 0x901007) AM_READ(input_port_1_word_r) // player2
-	AM_RANGE(0x901000, 0x901001) AM_READ(input_port_2_word_r) // service
-	AM_RANGE(0x902002, 0x902003) AM_READ(input_port_3_word_r) // dip1
-	AM_RANGE(0x902000, 0x902001) AM_READ(input_port_4_word_r) // dip2
+	AM_RANGE(0x901002, 0x901003) AM_READ(input_port_0_word_r) /* player1 */
+	AM_RANGE(0x901006, 0x901007) AM_READ(input_port_1_word_r) /* player2 */
+	AM_RANGE(0x901000, 0x901001) AM_READ(input_port_2_word_r) /* service */
+	AM_RANGE(0x902002, 0x902003) AM_READ(input_port_3_word_r) /* dip1 */
+	AM_RANGE(0x902000, 0x902001) AM_READ(input_port_4_word_r) /* dip2 */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( bayroute_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0bffff) AM_WRITE(MWA16_ROM)
-	AM_RANGE(0x100000, 0x100003) AM_WRITE(MWA16_NOP) // tilebank control?
+	AM_RANGE(0x100000, 0x100003) AM_WRITE(MWA16_NOP) /* tilebank control? */
 	AM_RANGE(0x500000, 0x503fff) AM_WRITE(SYS16_MWA16_WORKINGRAM) AM_BASE(&sys16_workingram)
 	AM_RANGE(0x600000, 0x600fff) AM_WRITE(SYS16_MWA16_SPRITERAM) AM_BASE(&sys16_spriteram)
 	AM_RANGE(0x700000, 0x70ffff) AM_WRITE(SYS16_MWA16_TILERAM) AM_BASE(&sys16_tileram)
@@ -679,10 +647,8 @@ static ADDRESS_MAP_START( bayroute_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x800000, 0x800fff) AM_WRITE(SYS16_MWA16_PALETTERAM) AM_BASE(&paletteram16)
 	AM_RANGE(0x900000, 0x900001) AM_WRITE(sys16_coinctrl_w)
 	AM_RANGE(0xff0006, 0xff0007) AM_WRITE(sound_command_w)
-	AM_RANGE(0xff0020, 0xff003f) AM_WRITE(MWA16_NOP) // config regs
+	AM_RANGE(0xff0020, 0xff003f) AM_WRITE(MWA16_NOP) /* config regs */
 ADDRESS_MAP_END
-
-/***************************************************************************/
 
 static void bayroute_update_proc( void )
 {
@@ -715,7 +681,6 @@ static DRIVER_INIT( bayrouteb1 )
 	for (i = 0; i < 0x30000; i++)
 		memory_region(REGION_GFX1)[i] ^= 0xff;
 }
-/***************************************************************************/
 
 INPUT_PORTS_START( bayroute )
 	SYS16_JOY1
@@ -747,8 +712,6 @@ INPUT_PORTS_START( bayroute )
 	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )
 INPUT_PORTS_END
 
-/***************************************************************************/
-
 static MACHINE_DRIVER_START( bayroute )
 
 	/* basic machine hardware */
@@ -759,23 +722,9 @@ static MACHINE_DRIVER_START( bayroute )
 	MDRV_MACHINE_RESET(bayroute)
 MACHINE_DRIVER_END
 
-/***************************************************************************
-
-   Body Slam
-
-***************************************************************************/
 
 
-/***************************************************************************/
 
-
-/***************************************************************************/
-
-
-/***************************************************************************/
-
-
-/***************************************************************************/
 
 static ADDRESS_MAP_START( dduxbl_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0bffff) AM_READ(MRA16_ROM)
@@ -783,11 +732,11 @@ static ADDRESS_MAP_START( dduxbl_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x410000, 0x410fff) AM_READ(SYS16_MRA16_TEXTRAM)
 	AM_RANGE(0x440000, 0x440fff) AM_READ(SYS16_MRA16_SPRITERAM)
 	AM_RANGE(0x840000, 0x840fff) AM_READ(SYS16_MRA16_PALETTERAM)
-	AM_RANGE(0xc41002, 0xc41003) AM_READ(input_port_0_word_r) // player1
-	AM_RANGE(0xc41004, 0xc41005) AM_READ(input_port_1_word_r) // player2
-	AM_RANGE(0xc41000, 0xc41001) AM_READ(input_port_2_word_r) // service
-	AM_RANGE(0xc42002, 0xc42003) AM_READ(input_port_3_word_r) // dip1
-	AM_RANGE(0xc42000, 0xc42001) AM_READ(input_port_4_word_r) // dip2
+	AM_RANGE(0xc41002, 0xc41003) AM_READ(input_port_0_word_r) /* player1 */
+	AM_RANGE(0xc41004, 0xc41005) AM_READ(input_port_1_word_r) /* player2 */
+	AM_RANGE(0xc41000, 0xc41001) AM_READ(input_port_2_word_r) /* service */
+	AM_RANGE(0xc42002, 0xc42003) AM_READ(input_port_3_word_r) /* dip1 */
+	AM_RANGE(0xc42000, 0xc42001) AM_READ(input_port_4_word_r) /* dip2 */
 	AM_RANGE(0xffc000, 0xffffff) AM_READ(SYS16_MRA16_WORKINGRAM)
 ADDRESS_MAP_END
 
@@ -801,11 +750,9 @@ static ADDRESS_MAP_START( dduxbl_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xc40000, 0xc40001) AM_WRITE(sys16_coinctrl_w)
 	AM_RANGE(0xc40006, 0xc40007) AM_WRITE(sound_command_w)
 	AM_RANGE(0xc46000, 0xc4603f) AM_WRITE(SYS16_MWA16_EXTRAM2) AM_BASE(&sys16_extraram2)
-	AM_RANGE(0xfe0020, 0xfe003f) AM_WRITE(MWA16_NOP) // config regs
+	AM_RANGE(0xfe0020, 0xfe003f) AM_WRITE(MWA16_NOP) /* config regs */
 	AM_RANGE(0xffc000, 0xffffff) AM_WRITE(SYS16_MWA16_WORKINGRAM) AM_BASE(&sys16_workingram)
 ADDRESS_MAP_END
-
-/***************************************************************************/
 
 static void dduxbl_update_proc( void )
 {
@@ -821,7 +768,7 @@ static void dduxbl_update_proc( void )
 		unsigned char rd = sys16_extraram2[0x0026/2] & 0xff;
 
 		if (lu==4 && ld==4 && ru==5 && rd==5)
-		{ // fix a bug in chicago round (un-tested in MAME)
+		{ /* fix a bug in chicago round (un-tested in MAME) */
 			int vs=(*(UINT16 *)(&sys16_workingram[0x36ec]));
 			sys16_bg_scrolly = vs & 0xff;
 			sys16_fg_scrolly = vs & 0xff;
@@ -864,7 +811,7 @@ static MACHINE_RESET( dduxbl )
 
 static DRIVER_INIT( dduxbl )
 {
-	static int bank[16] = { //*
+	static int bank[16] = {
 		0,0,0,0,
 		0,0,0,4,
 		0,0,0,3,
@@ -874,7 +821,6 @@ static DRIVER_INIT( dduxbl )
 	machine_reset_sys16_onetime();
 	sys16_video_config(dduxbl_update_proc, -0x48, bank);
 }
-/***************************************************************************/
 
 INPUT_PORTS_START( ddux )
 	SYS16_SERVICE
@@ -910,8 +856,6 @@ INPUT_PORTS_START( ddux )
 	SYS16_COINAGE
 INPUT_PORTS_END
 
-/***************************************************************************/
-
 static MACHINE_DRIVER_START( dduxbl )
 
 	/* basic machine hardware */
@@ -922,21 +866,19 @@ static MACHINE_DRIVER_START( dduxbl )
 	MDRV_MACHINE_RESET(dduxbl)
 MACHINE_DRIVER_END
 
-/***************************************************************************/
-
 
 
 static ADDRESS_MAP_START( eswat_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x400000, 0x40ffff) AM_READ(SYS16_MRA16_TILERAM)
-	AM_RANGE(0x410000, 0x418fff) AM_READ(SYS16_MRA16_TEXTRAM) //*
+	AM_RANGE(0x410000, 0x418fff) AM_READ(SYS16_MRA16_TEXTRAM)
 	AM_RANGE(0x440000, 0x440fff) AM_READ(SYS16_MRA16_SPRITERAM)
 	AM_RANGE(0x840000, 0x840fff) AM_READ(SYS16_MRA16_PALETTERAM)
-	AM_RANGE(0xc41002, 0xc41003) AM_READ(input_port_0_word_r) // player1
-	AM_RANGE(0xc41006, 0xc41007) AM_READ(input_port_1_word_r) // player2
-	AM_RANGE(0xc41000, 0xc41001) AM_READ(input_port_2_word_r) // service
-	AM_RANGE(0xc42002, 0xc42003) AM_READ(input_port_3_word_r) // dip1
-	AM_RANGE(0xc42000, 0xc42001) AM_READ(input_port_4_word_r) // dip2
+	AM_RANGE(0xc41002, 0xc41003) AM_READ(input_port_0_word_r) /* player1 */
+	AM_RANGE(0xc41006, 0xc41007) AM_READ(input_port_1_word_r) /* player2 */
+	AM_RANGE(0xc41000, 0xc41001) AM_READ(input_port_2_word_r) /* service */
+	AM_RANGE(0xc42002, 0xc42003) AM_READ(input_port_3_word_r) /* dip1 */
+	AM_RANGE(0xc42000, 0xc42001) AM_READ(input_port_4_word_r) /* dip2 */
 	AM_RANGE(0xffc000, 0xffffff) AM_READ(SYS16_MRA16_WORKINGRAM)
 ADDRESS_MAP_END
 
@@ -965,8 +907,6 @@ static ADDRESS_MAP_START( eswatbl_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xffc000, 0xffffff) AM_WRITE(SYS16_MWA16_WORKINGRAM) AM_BASE(&sys16_workingram)
 ADDRESS_MAP_END
 
-
-/***************************************************************************/
 
 static void eswatbl_update_proc( void )
 {
@@ -1006,8 +946,6 @@ static DRIVER_INIT( eswatbl )
 	sys18_splittab_fg_x=&sys16_textram[0x0f80];
 }
 
-/***************************************************************************/
-
 INPUT_PORTS_START( eswat )
 	SYS16_JOY1
 	SYS16_JOY2
@@ -1039,8 +977,6 @@ INPUT_PORTS_START( eswat )
 	PORT_DIPSETTING(    0x80, "4" )
 INPUT_PORTS_END
 
-/***************************************************************************/
-
 static MACHINE_DRIVER_START( eswatbl )
 
 	/* basic machine hardware */
@@ -1051,38 +987,30 @@ static MACHINE_DRIVER_START( eswatbl )
 	MDRV_MACHINE_RESET(eswatbl)
 MACHINE_DRIVER_END
 
-/***************************************************************************/
 
 
-/***************************************************************************/
-
-
-/***************************************************************************/
-
-
-/***************************************************************************/
 
 
 static ADDRESS_MAP_START( fpointbl_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x01ffff) AM_ROM
-//  AM_RANGE(0x02002e, 0x020049) AM_READ(fp_io_service_dummy_r)
+/* AM_RANGE(0x02002e, 0x020049) AM_READ(fp_io_service_dummy_r) */
 	AM_RANGE(0x600006, 0x600007) AM_WRITE(sound_command_w)
-	AM_RANGE(0x601000, 0x601001) AM_READ(input_port_0_word_r) // service
-	AM_RANGE(0x601002, 0x601003) AM_READ(input_port_1_word_r) // player1
-	AM_RANGE(0x601004, 0x601005) AM_READ(input_port_2_word_r) // player2
-	AM_RANGE(0x600000, 0x600001) AM_READ(input_port_3_word_r) // dip1
-	AM_RANGE(0x600002, 0x600003) AM_READ(input_port_4_word_r) // dip2
+	AM_RANGE(0x601000, 0x601001) AM_READ(input_port_0_word_r) /* service */
+	AM_RANGE(0x601002, 0x601003) AM_READ(input_port_1_word_r) /* player1 */
+	AM_RANGE(0x601004, 0x601005) AM_READ(input_port_2_word_r) /* player2 */
+	AM_RANGE(0x600000, 0x600001) AM_READ(input_port_3_word_r) /* dip1 */
+	AM_RANGE(0x600002, 0x600003) AM_READ(input_port_4_word_r) /* dip2 */
 	AM_RANGE(0x400000, 0x40ffff) AM_READWRITE(SYS16_MRA16_TILERAM, SYS16_MWA16_TILERAM) AM_BASE(&sys16_tileram)
 	AM_RANGE(0x410000, 0x410fff) AM_READWRITE(SYS16_MRA16_TEXTRAM, SYS16_MWA16_TEXTRAM) AM_BASE(&sys16_textram)
 	AM_RANGE(0x440000, 0x440fff) AM_READWRITE(SYS16_MRA16_SPRITERAM, SYS16_MWA16_SPRITERAM) AM_BASE(&sys16_spriteram)
-//  AM_RANGE(0x44302a, 0x44304d) AM_READ(fp_io_service_dummy_r)
+/* AM_RANGE(0x44302a, 0x44304d) AM_READ(fp_io_service_dummy_r) */
 	AM_RANGE(0x840000, 0x840fff) AM_READWRITE(SYS16_MRA16_PALETTERAM, SYS16_MWA16_PALETTERAM) AM_BASE(&paletteram16)
-//  AM_RANGE(0xfe0006, 0xfe0007) AM_WRITE(sound_command_w) // original
-//  AM_RANGE(0xfe003e, 0xfe003f) AM_READ(fp_io_service_dummy_r)
+/*
+ * AM_RANGE(0xfe0006, 0xfe0007) AM_WRITE(sound_command_w) // original
+ * AM_RANGE(0xfe003e, 0xfe003f) AM_READ(fp_io_service_dummy_r)
+ */
 	AM_RANGE(0xffc000, 0xffffff) AM_READWRITE(SYS16_MRA16_WORKINGRAM, SYS16_MWA16_WORKINGRAM) AM_BASE(&sys16_workingram)
 ADDRESS_MAP_END
-
-/***************************************************************************/
 
 static void fpoint_update_proc( void )
 {
@@ -1131,7 +1059,6 @@ static DRIVER_INIT( fpointbl )
 	machine_reset_sys16_onetime();
 	sys16_video_config(fpoint_update_proc, -0xb8, NULL);
 }
-/***************************************************************************/
 
 INPUT_PORTS_START( fpointbl )
 	SYS16_SERVICE
@@ -1185,12 +1112,10 @@ INPUT_PORTS_START( fpointbl )
 	SYS16_COINAGE
 INPUT_PORTS_END
 
-/***************************************************************************/
-
 /*
-    Flash Point (Datsu bootlegs = fpointbl, fpointbj)
-    Has sound latch at $E000 instead of I/O ports $C0-FF
-*/
+ * Flash Point (Datsu bootlegs = fpointbl, fpointbj)
+ * Has sound latch at $E000 instead of I/O ports $C0-FF
+ */
 static ADDRESS_MAP_START( fpointbl_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0xe000, 0xe000) AM_READ(soundlatch_r)
@@ -1210,8 +1135,6 @@ static MACHINE_DRIVER_START( fpointbl )
 	MDRV_MACHINE_RESET(fpointbl)
 MACHINE_DRIVER_END
 
-/***************************************************************************/
-
 static READ16_HANDLER( ga_io_players_r ) {
 	return (readinputport(0) << 8) | readinputport(1);
 }
@@ -1227,11 +1150,11 @@ static ADDRESS_MAP_START( goldnaxe_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x140000, 0x140fff) AM_READ(SYS16_MRA16_PALETTERAM)
 	AM_RANGE(0x1f0000, 0x1f0003) AM_READ(SYS16_MRA16_EXTRAM)
 	AM_RANGE(0x200000, 0x200fff) AM_READ(SYS16_MRA16_SPRITERAM)
-	AM_RANGE(0xc41002, 0xc41003) AM_READ(input_port_0_word_r) // player1
-	AM_RANGE(0xc41006, 0xc41007) AM_READ(input_port_1_word_r) // player2
-	AM_RANGE(0xc41000, 0xc41001) AM_READ(input_port_2_word_r) // service
-	AM_RANGE(0xc42002, 0xc42003) AM_READ(input_port_3_word_r) // dip1
-	AM_RANGE(0xc42000, 0xc42001) AM_READ(input_port_4_word_r) // dip2
+	AM_RANGE(0xc41002, 0xc41003) AM_READ(input_port_0_word_r) /* player1 */
+	AM_RANGE(0xc41006, 0xc41007) AM_READ(input_port_1_word_r) /* player2 */
+	AM_RANGE(0xc41000, 0xc41001) AM_READ(input_port_2_word_r) /* service */
+	AM_RANGE(0xc42002, 0xc42003) AM_READ(input_port_3_word_r) /* dip1 */
+	AM_RANGE(0xc42000, 0xc42001) AM_READ(input_port_4_word_r) /* dip2 */
 	AM_RANGE(0xffecd0, 0xffecd1) AM_READ(ga_io_players_r)
 	AM_RANGE(0xffec96, 0xffec97) AM_READ(ga_io_service_r)
 	AM_RANGE(0xffc000, 0xffffff) AM_READ(SYS16_MRA16_WORKINGRAM)
@@ -1264,15 +1187,12 @@ static ADDRESS_MAP_START( goldnaxe_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x1f0000, 0x1f0003) AM_WRITE(SYS16_MWA16_EXTRAM) AM_BASE(&sys16_extraram)
 	AM_RANGE(0x200000, 0x200fff) AM_WRITE(SYS16_MWA16_SPRITERAM) AM_BASE(&sys16_spriteram)
 	AM_RANGE(0xc40000, 0xc40001) AM_WRITE(sys16_coinctrl_w)
-	AM_RANGE(0xc43000, 0xc43001) AM_WRITE(MWA16_NOP) // ?
-//  AM_RANGE(0xfe0006, 0xfe0007) AM_WRITE(MWA16_NOP) I think this is the real sound out
-	AM_RANGE(0xffec1c, 0xffec1d) AM_WRITE(goldnaxe_prot_w)// how does this really work?
-	AM_RANGE(0xffecfc, 0xffecfd) AM_WRITE(ga_sound_command_w)// probably just a buffer
+	AM_RANGE(0xc43000, 0xc43001) AM_WRITE(MWA16_NOP) /* ? */
+/* AM_RANGE(0xfe0006, 0xfe0007) AM_WRITE(MWA16_NOP) I think this is the real sound out */
+	AM_RANGE(0xffec1c, 0xffec1d) AM_WRITE(goldnaxe_prot_w) /* how does this really work? */
+	AM_RANGE(0xffecfc, 0xffecfd) AM_WRITE(ga_sound_command_w) /* probably just a buffer */
 	AM_RANGE(0xffc000, 0xffffff) AM_WRITE(SYS16_MWA16_WORKINGRAM) AM_BASE(&sys16_workingram) /* fails SCRATCH RAM test because of hacks */
-//  AM_RANGE(0xfffc00, 0xffffff) AM_WRITE(MWA15_NOP) /* 0x400 bytes; battery backed up */
 ADDRESS_MAP_END
-
-/***************************************************************************/
 
 static void goldnaxe_update_proc( void )
 {
@@ -1314,8 +1234,6 @@ static DRIVER_INIT( goldnaxeb1 )
 		memory_region(REGION_GFX1)[i] ^= 0xff;
 }
 
-/***************************************************************************/
-
 INPUT_PORTS_START( goldnaxe )
 	SYS16_JOY1
 	SYS16_JOY2
@@ -1346,8 +1264,6 @@ INPUT_PORTS_START( goldnaxe )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
 
-/***************************************************************************/
-
 static MACHINE_DRIVER_START( goldnaxe )
 
 	/* basic machine hardware */
@@ -1358,23 +1274,11 @@ static MACHINE_DRIVER_START( goldnaxe )
 	MDRV_MACHINE_RESET(goldnaxe)
 MACHINE_DRIVER_END
 
-/***************************************************************************/
 
 
 
-/***************************************************************************/
 
 
-/***************************************************************************/
-
-
-/***************************************************************************/
-
-
-/***************************************************************************/
-
-
-/***************************************************************************/
 
 static ADDRESS_MAP_START( passsht_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x01ffff) AM_READ(MRA16_ROM)
@@ -1382,11 +1286,11 @@ static ADDRESS_MAP_START( passsht_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x410000, 0x410fff) AM_READ(SYS16_MRA16_TEXTRAM)
 	AM_RANGE(0x440000, 0x440fff) AM_READ(SYS16_MRA16_SPRITERAM)
 	AM_RANGE(0x840000, 0x840fff) AM_READ(SYS16_MRA16_PALETTERAM)
-	AM_RANGE(0xc41002, 0xc41003) AM_READ(input_port_0_word_r) // player1
-	AM_RANGE(0xc41004, 0xc41005) AM_READ(input_port_1_word_r) // player2
-	AM_RANGE(0xc41000, 0xc41001) AM_READ(input_port_2_word_r) // service
-	AM_RANGE(0xc42002, 0xc42003) AM_READ(input_port_3_word_r) // dip1
-	AM_RANGE(0xc42000, 0xc42001) AM_READ(input_port_4_word_r) // dip2
+	AM_RANGE(0xc41002, 0xc41003) AM_READ(input_port_0_word_r) /* player1 */
+	AM_RANGE(0xc41004, 0xc41005) AM_READ(input_port_1_word_r) /* player2 */
+	AM_RANGE(0xc41000, 0xc41001) AM_READ(input_port_2_word_r) /* service */
+	AM_RANGE(0xc42002, 0xc42003) AM_READ(input_port_3_word_r) /* dip1 */
+	AM_RANGE(0xc42000, 0xc42001) AM_READ(input_port_4_word_r) /* dip2 */
 	AM_RANGE(0xffc000, 0xffffff) AM_READ(SYS16_MRA16_WORKINGRAM)
 ADDRESS_MAP_END
 
@@ -1418,22 +1322,22 @@ static READ16_HANDLER( passht4b_service_r )
 
 	passht4b_io1_val=0xff;
 
-	// player 1 buttons
+	/* player 1 buttons */
 	if(!(readinputport(0) & 0x10)) passht4b_io1_val &=0xfe;
 	if(!(readinputport(0) & 0x20)) passht4b_io1_val &=0xfd;
 	if(!(readinputport(0) & 0x80)) passht4b_io1_val &=0xfc;
 
-	// player 2 buttons
+	/* player 2 buttons */
 	if(!(readinputport(1) & 0x10)) passht4b_io1_val &=0xfb;
 	if(!(readinputport(1) & 0x20)) passht4b_io1_val &=0xf7;
 	if(!(readinputport(1) & 0x80)) passht4b_io1_val &=0xf3;
 
-	// player 3 buttons
+	/* player 3 buttons */
 	if(!(readinputport(5) & 0x10)) passht4b_io1_val &=0xef;
 	if(!(readinputport(5) & 0x20)) passht4b_io1_val &=0xdf;
 	if(!(readinputport(5) & 0x80)) passht4b_io1_val &=0xcf;
 
-	// player 4 buttons
+	/* player 4 buttons */
 	if(!(readinputport(6) & 0x10)) passht4b_io1_val &=0xbf;
 	if(!(readinputport(6) & 0x20)) passht4b_io1_val &=0x7f;
 	if(!(readinputport(6) & 0x80)) passht4b_io1_val &=0x3f;
@@ -1455,12 +1359,12 @@ static ADDRESS_MAP_START( passht4b_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xc41002, 0xc41003) AM_READ(passht4b_io1_r)
 	AM_RANGE(0xc41004, 0xc41005) AM_READ(passht4b_io2_r)
 	AM_RANGE(0xc41006, 0xc41007) AM_READ(passht4b_io3_r)
-	AM_RANGE(0xc42002, 0xc42003) AM_READ(input_port_3_word_r) // dip1
-	AM_RANGE(0xc42000, 0xc42001) AM_READ(input_port_4_word_r) // dip2
-	AM_RANGE(0xc43000, 0xc43001) AM_READ(input_port_0_word_r) // player1        // test mode only
-	AM_RANGE(0xc43002, 0xc43003) AM_READ(input_port_1_word_r) // player2
-	AM_RANGE(0xc43004, 0xc43005) AM_READ(input_port_5_word_r) // player3
-	AM_RANGE(0xc43006, 0xc43007) AM_READ(input_port_6_word_r) // player4
+	AM_RANGE(0xc42002, 0xc42003) AM_READ(input_port_3_word_r) /* dip1 */
+	AM_RANGE(0xc42000, 0xc42001) AM_READ(input_port_4_word_r) /* dip2 */
+	AM_RANGE(0xc43000, 0xc43001) AM_READ(input_port_0_word_r) /* player1        // test mode only */
+	AM_RANGE(0xc43002, 0xc43003) AM_READ(input_port_1_word_r) /* player2 */
+	AM_RANGE(0xc43004, 0xc43005) AM_READ(input_port_5_word_r) /* player3 */
+	AM_RANGE(0xc43006, 0xc43007) AM_READ(input_port_6_word_r) /* player4 */
 	AM_RANGE(0xffc000, 0xffffff) AM_READ(SYS16_MRA16_WORKINGRAM)
 ADDRESS_MAP_END
 
@@ -1474,8 +1378,6 @@ static ADDRESS_MAP_START( passht4b_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xc4600a, 0xc4600b) AM_WRITE(sys16_coinctrl_w)	/* coin counter doesn't work */
 	AM_RANGE(0xffc000, 0xffffff) AM_WRITE(SYS16_MWA16_WORKINGRAM) AM_BASE(&sys16_workingram)
 ADDRESS_MAP_END
-
-/***************************************************************************/
 
 static void passsht_update_proc( void )
 {
@@ -1504,7 +1406,7 @@ static MACHINE_RESET( passsht )
 	sys16_sprxoffset = -0x48;
 	sys16_spritesystem = sys16_sprite_passshot;
 
-	// fix name entry
+	/* fix name entry */
 	sys16_patch_code( 0x13a8,0xc0);
 
 	sys16_update_proc = passsht_update_proc;
@@ -1515,7 +1417,7 @@ static MACHINE_RESET( passht4b )
 	sys16_sprxoffset = -0xb8;
 	sys16_spritesystem = sys16_sprite_passshot;
 
-	// fix name entry
+	/* fix name entry */
 	sys16_patch_code( 0x138a,0xc0);
 
 	sys16_update_proc = passht4b_update_proc;
@@ -1536,8 +1438,6 @@ static DRIVER_INIT( passht4b )
 	for (i = 0; i < 0x30000; i++)
 		memory_region(REGION_GFX1)[i] ^= 0xff;
 }
-
-/***************************************************************************/
 
 INPUT_PORTS_START( passsht )
 	PORT_START_TAG("IN0")
@@ -1667,8 +1567,6 @@ INPUT_PORTS_START( passht4b )
 
 INPUT_PORTS_END
 
-/***************************************************************************/
-
 static MACHINE_DRIVER_START( passsht )
 
 	/* basic machine hardware */
@@ -1690,21 +1588,13 @@ static MACHINE_DRIVER_START( passht4b )
 	MDRV_MACHINE_RESET(passht4b)
 MACHINE_DRIVER_END
 
-/***************************************************************************/
 
-
-/***************************************************************************/
-
-
-/***************************************************************************/
 
 
 static DRIVER_INIT( shinobi )
 {
 	machine_reset_sys16_onetime();
 }
-
-/***************************************************************************/
 
 INPUT_PORTS_START( shinobi )
 	SYS16_JOY1
@@ -1738,10 +1628,6 @@ INPUT_PORTS_START( shinobi )
 
 INPUT_PORTS_END
 
-/***************************************************************************/
-
-
-/***************************************************************************/
 
 static ADDRESS_MAP_START( shinobl_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM)
@@ -1749,11 +1635,11 @@ static ADDRESS_MAP_START( shinobl_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x410000, 0x410fff) AM_READ(SYS16_MRA16_TEXTRAM)
 	AM_RANGE(0x440000, 0x440fff) AM_READ(SYS16_MRA16_SPRITERAM)
 	AM_RANGE(0x840000, 0x840fff) AM_READ(SYS16_MRA16_PALETTERAM)
-	AM_RANGE(0xc41002, 0xc41003) AM_READ(input_port_0_word_r) // player1
-	AM_RANGE(0xc41006, 0xc41007) AM_READ(input_port_1_word_r) // player2
-	AM_RANGE(0xc41000, 0xc41001) AM_READ(input_port_2_word_r) // service
-	AM_RANGE(0xc42000, 0xc42001) AM_READ(input_port_3_word_r) // dip1
-	AM_RANGE(0xc42002, 0xc42003) AM_READ(input_port_4_word_r) // dip2
+	AM_RANGE(0xc41002, 0xc41003) AM_READ(input_port_0_word_r) /* player1 */
+	AM_RANGE(0xc41006, 0xc41007) AM_READ(input_port_1_word_r) /* player2 */
+	AM_RANGE(0xc41000, 0xc41001) AM_READ(input_port_2_word_r) /* service */
+	AM_RANGE(0xc42000, 0xc42001) AM_READ(input_port_3_word_r) /* dip1 */
+	AM_RANGE(0xc42002, 0xc42003) AM_READ(input_port_4_word_r) /* dip2 */
 	AM_RANGE(0xffc000, 0xffffff) AM_READ(SYS16_MRA16_WORKINGRAM)
 ADDRESS_MAP_END
 
@@ -1767,8 +1653,6 @@ static ADDRESS_MAP_START( shinobl_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xc40002, 0xc40003) AM_WRITE(sys16_3d_coinctrl_w)
 	AM_RANGE(0xffc000, 0xffffff) AM_WRITE(SYS16_MWA16_WORKINGRAM) AM_BASE(&sys16_workingram)
 ADDRESS_MAP_END
-
-/***************************************************************************/
 
 static void shinobl_update_proc( void )
 {
@@ -1797,8 +1681,6 @@ static MACHINE_RESET( shinobls )
 
 
 
-/***************************************************************************/
-
 static MACHINE_DRIVER_START( shinobls )
 
 	/* basic machine hardware */
@@ -1808,8 +1690,6 @@ static MACHINE_DRIVER_START( shinobls )
 
 	MDRV_MACHINE_RESET(shinobls)
 MACHINE_DRIVER_END
-
-/***************************************************************************/
 
 
 
@@ -1822,11 +1702,11 @@ static ADDRESS_MAP_START( tetrisbl_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x418000, 0x41803f) AM_READ(SYS16_MRA16_EXTRAM2)
 	AM_RANGE(0x440000, 0x440fff) AM_READ(SYS16_MRA16_SPRITERAM)
 	AM_RANGE(0x840000, 0x840fff) AM_READ(SYS16_MRA16_PALETTERAM)
-	AM_RANGE(0xc41002, 0xc41003) AM_READ(input_port_0_word_r) // player1
-	AM_RANGE(0xc41006, 0xc41007) AM_READ(input_port_1_word_r) // player2
-	AM_RANGE(0xc41000, 0xc41001) AM_READ(input_port_2_word_r) // service
-	AM_RANGE(0xc42002, 0xc42003) AM_READ(input_port_3_word_r) // dip1
-	AM_RANGE(0xc42000, 0xc42001) AM_READ(input_port_4_word_r) // dip2
+	AM_RANGE(0xc41002, 0xc41003) AM_READ(input_port_0_word_r) /* player1 */
+	AM_RANGE(0xc41006, 0xc41007) AM_READ(input_port_1_word_r) /* player2 */
+	AM_RANGE(0xc41000, 0xc41001) AM_READ(input_port_2_word_r) /* service */
+	AM_RANGE(0xc42002, 0xc42003) AM_READ(input_port_3_word_r) /* dip1 */
+	AM_RANGE(0xc42000, 0xc42001) AM_READ(input_port_4_word_r) /* dip2 */
 	AM_RANGE(0xc80000, 0xc80001) AM_READ(MRA16_NOP)
 	AM_RANGE(0xffc000, 0xffffff) AM_READ(SYS16_MRA16_WORKINGRAM)
 ADDRESS_MAP_END
@@ -1844,8 +1724,6 @@ static ADDRESS_MAP_START( tetrisbl_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xc80000, 0xc80001) AM_WRITE(MWA16_NOP)
 	AM_RANGE(0xffc000, 0xffffff) AM_WRITE(SYS16_MWA16_WORKINGRAM) AM_BASE(&sys16_workingram)
 ADDRESS_MAP_END
-
-/***************************************************************************/
 
 
 
@@ -1875,8 +1753,6 @@ static DRIVER_INIT( tetrisbl )
 }
 
 
-/***************************************************************************/
-
 INPUT_PORTS_START( tetris )
 	SYS16_JOY1
 	SYS16_JOY2
@@ -1890,8 +1766,10 @@ INPUT_PORTS_START( tetris )
 	PORT_DIPNAME( 0x02, 0x00, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	/* from the code SW2:3,4 looks like some kind of difficulty level,
-	but all 4 levels points to the same place so it doesn't actually change anything!! */
+	/*
+	 * from the code SW2:3,4 looks like some kind of difficulty level,
+	 * but all 4 levels points to the same place so it doesn't actually change anything!!
+	 */
 	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -1911,8 +1789,6 @@ INPUT_PORTS_START( tetris )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
 
-/***************************************************************************/
-
 
 static MACHINE_DRIVER_START( tetrisbl )
 
@@ -1924,8 +1800,6 @@ static MACHINE_DRIVER_START( tetrisbl )
 	MDRV_MACHINE_RESET(tetrisbl)
 MACHINE_DRIVER_END
 
-/***************************************************************************/
-
 static READ16_HANDLER( tt_io_player1_r )
 { return input_port_0_r( offset ) << 8; }
 static READ16_HANDLER( tt_io_player2_r )
@@ -1935,37 +1809,33 @@ static READ16_HANDLER( tt_io_service_r )
 
 
 
-/***************************************************************************/
-
 /*
-    This game has a MCU which does the following:
-    - Get Z80 sound command out of work RAM and write to Z80 sound command register
-    - Read input ports and store to work RAM
+ * This game has a MCU which does the following:
+ * - Get Z80 sound command out of work RAM and write to Z80 sound command register
+ * - Read input ports and store to work RAM
+ *
+ * The routine which stores the sound code in RAM looks like this:
+ *
+ * ; D0 = sound command
+ * movem.l    d0-d1/a0, -(a7)
+ * lea        $2001d6, a0         ; base of 16-byte circular buffer
+ * move.w     $2001d4, d1         ; get buffer index
+ * move.b     d0, (a0, d1.w)      ; write sound command to buffer
+ * addq.w     #1, d1              ; next buffer index
+ * andi.w     #$000f, d1          ; wrap buffer index
+ * move.w     d1, $2001d4         ; save buffer index
+ * addq.w     #1, $2001d2         ; bump 'sound code written' flag
+ * movem.l    (a7)+, d0-d1/a0
+ * rts
+ *
+ * Most likely the MCU reads $2001D2 and copies the sound byte from $2001D6+$2001D4 to the sound command register.
+ * In tturfbl, a JSR is inserted over the first LEA instruction to a subroutine which copies D0 to the sound command
+ * register at $600007, and restores a0 to $2001D6 before returning.
+ *
+ * If the circular buffer is to prioritize sound requests, then this effect is lost in tturfbl. If it's just to
+ * be tricky, tturfbl handles it correctly.
+ */
 
-    The routine which stores the sound code in RAM looks like this:
-
-    ; D0 = sound command
-    movem.l    d0-d1/a0, -(a7)
-    lea        $2001d6, a0         ; base of 16-byte circular buffer
-    move.w     $2001d4, d1         ; get buffer index
-    move.b     d0, (a0, d1.w)      ; write sound command to buffer
-    addq.w     #1, d1              ; next buffer index
-    andi.w     #$000f, d1          ; wrap buffer index
-    move.w     d1, $2001d4         ; save buffer index
-    addq.w     #1, $2001d2         ; bump 'sound code written' flag
-    movem.l    (a7)+, d0-d1/a0
-    rts
-
-    Most likely the MCU reads $2001D2 and copies the sound byte from $2001D6+$2001D4 to the sound command register.
-    In tturfbl, a JSR is inserted over the first LEA instruction to a subroutine which copies D0 to the sound command
-    register at $600007, and restores a0 to $2001D6 before returning.
-
-    If the circular buffer is to prioritize sound requests, then this effect is lost in tturfbl. If it's just to
-    be tricky, tturfbl handles it correctly.
-*/
-
-
-/***************************************************************************/
 
 INPUT_PORTS_START( tturf )
 	SYS16_JOY1
@@ -1998,8 +1868,6 @@ INPUT_PORTS_START( tturf )
 INPUT_PORTS_END
 
 
-/***************************************************************************/
-
 static ADDRESS_MAP_START( tturfbl_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x2001e6, 0x2001e7) AM_READ(tt_io_service_r)
@@ -2010,13 +1878,13 @@ static ADDRESS_MAP_START( tturfbl_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x400000, 0x40ffff) AM_READ(SYS16_MRA16_TILERAM)
 	AM_RANGE(0x410000, 0x410fff) AM_READ(SYS16_MRA16_TEXTRAM)
 	AM_RANGE(0x500000, 0x500fff) AM_READ(SYS16_MRA16_PALETTERAM)
-	AM_RANGE(0x600002, 0x600003) AM_READ(input_port_3_word_r) // dip1
-	AM_RANGE(0x600000, 0x600001) AM_READ(input_port_4_word_r) // dip2
-	AM_RANGE(0x601002, 0x601003) AM_READ(input_port_0_word_r) // player1
-	AM_RANGE(0x601004, 0x601005) AM_READ(input_port_1_word_r) // player2
-	AM_RANGE(0x601000, 0x601001) AM_READ(input_port_2_word_r) // service
-	AM_RANGE(0x602002, 0x602003) AM_READ(input_port_3_word_r) // dip1
-	AM_RANGE(0x602000, 0x602001) AM_READ(input_port_4_word_r) // dip2
+	AM_RANGE(0x600002, 0x600003) AM_READ(input_port_3_word_r) /* dip1 */
+	AM_RANGE(0x600000, 0x600001) AM_READ(input_port_4_word_r) /* dip2 */
+	AM_RANGE(0x601002, 0x601003) AM_READ(input_port_0_word_r) /* player1 */
+	AM_RANGE(0x601004, 0x601005) AM_READ(input_port_1_word_r) /* player2 */
+	AM_RANGE(0x601000, 0x601001) AM_READ(input_port_2_word_r) /* service */
+	AM_RANGE(0x602002, 0x602003) AM_READ(input_port_3_word_r) /* dip1 */
+	AM_RANGE(0x602000, 0x602001) AM_READ(input_port_4_word_r) /* dip2 */
 	AM_RANGE(0xc46000, 0xc4601f) AM_READ(SYS16_MRA16_EXTRAM3)
 ADDRESS_MAP_END
 
@@ -2031,10 +1899,8 @@ static ADDRESS_MAP_START( tturfbl_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x600006, 0x600007) AM_WRITE(sound_command_w)
 	AM_RANGE(0xc44000, 0xc44001) AM_WRITE(MWA16_NOP)
 	AM_RANGE(0xc46000, 0xc4601f) AM_WRITE(SYS16_MWA16_EXTRAM3) AM_BASE(&sys16_extraram3)
-	AM_RANGE(0xff0020, 0xff003f) AM_WRITE(MWA16_NOP) // config regs
+	AM_RANGE(0xff0020, 0xff003f) AM_WRITE(MWA16_NOP) /* config regs */
 ADDRESS_MAP_END
-
-/***************************************************************************/
 
 static void tturfbl_update_proc( void )
 {
@@ -2091,8 +1957,6 @@ static DRIVER_INIT( tturfbl )
 	memcpy(mem, mem+0x10000, 0x8000);
 
 }
-/***************************************************************************/
-// sound ??
 static MACHINE_DRIVER_START( tturfbl )
 
 	/* basic machine hardware */
@@ -2115,16 +1979,10 @@ static MACHINE_DRIVER_START( tturfbl )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************/
-
-
-/***************************************************************************/
 
 
 
 
-
-/***************************************************************************/
 
 INPUT_PORTS_START( wb3b )
 	SYS16_JOY1
@@ -2158,10 +2016,6 @@ INPUT_PORTS_START( wb3b )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
 
-/***************************************************************************/
-
-
-/***************************************************************************/
 
 static ADDRESS_MAP_START( wb3bbl_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM)
@@ -2169,11 +2023,11 @@ static ADDRESS_MAP_START( wb3bbl_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x410000, 0x410fff) AM_READ(SYS16_MRA16_TEXTRAM)
 	AM_RANGE(0x440000, 0x440fff) AM_READ(SYS16_MRA16_SPRITERAM)
 	AM_RANGE(0x840000, 0x840fff) AM_READ(SYS16_MRA16_PALETTERAM)
-	AM_RANGE(0xc41002, 0xc41003) AM_READ(input_port_0_word_r) // player1
-	AM_RANGE(0xc41004, 0xc41005) AM_READ(input_port_1_word_r) // player2
-	AM_RANGE(0xc41000, 0xc41001) AM_READ(input_port_2_word_r) // service
-	AM_RANGE(0xc42002, 0xc42003) AM_READ(input_port_3_word_r) // dip1
-	AM_RANGE(0xc42000, 0xc42001) AM_READ(input_port_4_word_r) // dip2
+	AM_RANGE(0xc41002, 0xc41003) AM_READ(input_port_0_word_r) /* player1 */
+	AM_RANGE(0xc41004, 0xc41005) AM_READ(input_port_1_word_r) /* player2 */
+	AM_RANGE(0xc41000, 0xc41001) AM_READ(input_port_2_word_r) /* service */
+	AM_RANGE(0xc42002, 0xc42003) AM_READ(input_port_3_word_r) /* dip1 */
+	AM_RANGE(0xc42000, 0xc42001) AM_READ(input_port_4_word_r) /* dip2 */
 	AM_RANGE(0xc46000, 0xc4601f) AM_READ(SYS16_MRA16_EXTRAM3)
 	AM_RANGE(0xff0000, 0xffffff) AM_READ(SYS16_MRA16_WORKINGRAM)
 ADDRESS_MAP_END
@@ -2191,8 +2045,6 @@ static ADDRESS_MAP_START( wb3bbl_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xc46000, 0xc4601f) AM_WRITE(SYS16_MWA16_EXTRAM3) AM_BASE(&sys16_extraram3)
 	AM_RANGE(0xff0000, 0xffffff) AM_WRITE(SYS16_MWA16_WORKINGRAM) AM_BASE(&sys16_workingram)
 ADDRESS_MAP_END
-
-/***************************************************************************/
 
 static void wb3bbl_update_proc( void )
 {
@@ -2256,8 +2108,6 @@ static DRIVER_INIT( wb3bbl )
 		memory_region(REGION_GFX1)[i] ^= 0xff;
 }
 
-/***************************************************************************/
-
 static MACHINE_DRIVER_START( wb3bbl )
 
 	/* basic machine hardware */
@@ -2270,14 +2120,12 @@ MACHINE_DRIVER_END
 
 
 
-/*****************************************************************************/
-
 
 ROM_START( bayrouteb1 )
 	ROM_REGION( 0xc0000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "b4.bin", 0x000000, 0x10000, CRC(eb6646ae) SHA1(073bc0a3868e70785f44e497a949cd9e3b591a33) )
 	ROM_LOAD16_BYTE( "b2.bin", 0x000001, 0x10000, CRC(ecd9cd0e) SHA1(177c38ca02c4e87d6adcae77ce4e9237938d23a9) )
-	/* empty 0x20000-0x80000*/
+	/* empty 0x20000-0x80000 */
 	ROM_LOAD16_BYTE( "br.5a",  0x080000, 0x10000, CRC(9d6fd183) SHA1(5ae78d33c0e929886d84a25c0fbd62ab45dcbff4) )
 	ROM_LOAD16_BYTE( "br.2a",  0x080001, 0x10000, CRC(5ca1e3d2) SHA1(51ce67ed0a0054f9c9c4ac56c5775716c44d74b1) )
 	ROM_LOAD16_BYTE( "b8.bin", 0x0a0000, 0x10000, CRC(e7ca0331) SHA1(b255939576a84f4d266f31a7fde818e04ff35b24) )
@@ -2308,7 +2156,7 @@ ROM_START( bayrouteb2 )
 	ROM_REGION( 0xc0000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "br_04", 0x000000, 0x10000, CRC(2e33ebfc) SHA1(f6b5a4bd28d302abd6b1e5a9ec6f2a8b57ff213e) )
 	ROM_LOAD16_BYTE( "br_06", 0x000001, 0x10000, CRC(3db42313) SHA1(e1c874ebf83e1a458cefaa038fbe89a9804ca30d) )
-	/* empty 0x20000-0x80000*/
+	/* empty 0x20000-0x80000 */
 	ROM_LOAD16_BYTE( "br_03", 0x080000, 0x20000, CRC(285d256b) SHA1(73eac0131d14f0d7fe2a06cb2e0e57dcf4779cf9) )
 	ROM_LOAD16_BYTE( "br_05", 0x080001, 0x20000, CRC(552e6384) SHA1(2770b0c9d961671576e09ada2ebd7bb486f24547) )
 
@@ -2334,7 +2182,7 @@ ROM_START( bayrouteb2 )
 	ROM_LOAD( "br_02", 0x10000, 0x10000, CRC(ef63991b) SHA1(4221741780f88c80b3213ddca949bee7d4c1469a) )
 ROM_END
 
-// sys16B
+/* sys16B */
 
 ROM_START( dduxbl )
 	ROM_REGION( 0x0c0000, REGION_CPU1, 0 ) /* 68000 code */
@@ -2349,7 +2197,7 @@ ROM_START( dduxbl )
 	ROM_LOAD( "dduxb15.bin", 0x10000, 0x10000, CRC(ce0d2b30) SHA1(e60521c46f1650c9bdc76f2ceb91a6d61aaa0a09) )
 	ROM_LOAD( "dduxb16.bin", 0x20000, 0x10000, CRC(6de95434) SHA1(7bed2a0261cf6c2fbb3756633f05f0bb2173977c) )
 
-	ROM_REGION( 0xa0000, REGION_GFX2, 0 ) //* sprites */
+	ROM_REGION( 0xa0000, REGION_GFX2, 0 ) /* * sprites */
 	ROM_LOAD16_BYTE( "dduxb10.bin", 0x00001, 0x010000, CRC(0be3aee5) SHA1(48fc779b7398abbb82cd0d0d28705ece75b3c4e3) )
 	ROM_RELOAD( 0x20001, 0x010000 )
 	ROM_LOAD16_BYTE( "dduxb06.bin", 0x00000, 0x010000, CRC(b0079e99) SHA1(9bb4d3fa804a3d05a6e06b45a1280d7064e96ac6) )
@@ -2365,7 +2213,7 @@ ROM_START( dduxbl )
 	ROM_LOAD( "dduxb01.bin", 0x0000, 0x8000, CRC(0dbef0d7) SHA1(8b9afb2fcb946cec467b1e691c267194b503f841) )
 ROM_END
 
-// sys16B
+/* sys16B */
 
 
 ROM_START( eswatbl )
@@ -2395,7 +2243,7 @@ ROM_START( eswatbl )
 	ROM_LOAD( "ic6", 0x10000, 0x40000, CRC(254347c2) SHA1(bf2d83a69a5be375c7e42e9f7d6e65c1095a354c) )
 ROM_END
 
-// sys16B
+/* sys16B */
 
 
 ROM_START( fpointbl )
@@ -2413,7 +2261,7 @@ ROM_START( fpointbl )
 	ROM_LOAD16_BYTE( "12597.bin", 0x00000, 0x010000, CRC(6961e676) SHA1(7639d2da086b57a9a8d6100fdacf40d97d7c4772) )
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 ) /* sound CPU */
-	ROM_LOAD( "flpoint.001", 0x0000, 0x8000, CRC(c5b8e0fe) SHA1(6cf8c67151d8604326fc6dbf976c0635b452a844) )	// bootleg rom doesn't work, but should be correct!
+	ROM_LOAD( "flpoint.001", 0x0000, 0x8000, CRC(c5b8e0fe) SHA1(6cf8c67151d8604326fc6dbf976c0635b452a844) )	/* bootleg rom doesn't work, but should be correct! */
 ROM_END
 
 ROM_START( fpointbj )
@@ -2431,7 +2279,7 @@ ROM_START( fpointbj )
 	ROM_LOAD16_BYTE( "12597.bin", 0x00000, 0x010000, CRC(6961e676) SHA1(7639d2da086b57a9a8d6100fdacf40d97d7c4772) )
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 ) /* sound CPU */
-	ROM_LOAD( "flpoint.001", 0x0000, 0x8000, CRC(c5b8e0fe) SHA1(6cf8c67151d8604326fc6dbf976c0635b452a844) )	// bootleg rom doesn't work, but should be correct!
+	ROM_LOAD( "flpoint.001", 0x0000, 0x8000, CRC(c5b8e0fe) SHA1(6cf8c67151d8604326fc6dbf976c0635b452a844) )	/* bootleg rom doesn't work, but should be correct! */
 
 	/* stuff below isn't used but loaded because it was on the board .. */
 	ROM_REGION( 0x0120, REGION_PROMS, 0 )
@@ -2466,7 +2314,7 @@ ROM_START( goldnaxeb1 )
 	ROM_LOAD16_BYTE( "34.18",       0x020001, 0x10000, CRC(2ed96a26) SHA1(edcf915243e6f92d31cdfc53965438f6b6bff51d) )
 	ROM_LOAD16_BYTE( "37.bin",      0x100001, 0x10000, CRC(84dccc5b) SHA1(10263d98d663f1170c3203066f391075a1d64ff5) )
 	ROM_LOAD16_BYTE( "13.bin",      0x120001, 0x10000, CRC(3d41b995) SHA1(913d2a0c9a2ac6d36589966d7eb5537120ea6ff0) )
-	//ROM_LOAD16_BYTE( "ga18.a9",     0x120001, 0x10000, CRC(de346006) SHA1(65aa489373b6d2cccbb024f13fc190a7cae86274) ) // the old set had this rom, with most of the data blanked out.. why? logo removed? bad?
+	/* ROM_LOAD16_BYTE( "ga18.a9",     0x120001, 0x10000, CRC(de346006) SHA1(65aa489373b6d2cccbb024f13fc190a7cae86274) ) // the old set had this rom, with most of the data blanked out.. why? logo removed? bad? */
 
 	ROM_LOAD16_BYTE( "21.7",        0x000000, 0x10000, CRC(ede51fe0) SHA1(c05a2b51095a322bac5a67ee8886aecc186cbdfe) )
 	ROM_LOAD16_BYTE( "22.8",        0x020000, 0x10000, CRC(30989141) SHA1(f6e7ae258deedec11b1f80c19575c884aac26c56) )
@@ -2506,7 +2354,7 @@ ROM_START( goldnaxeb1 )
 	ROM_LOAD( "82s129.bin",     0x000, 0x100,  CRC(88962e80) SHA1(ebf3d57d53fcba727cf20e4bb26f12934f7d1bc7) )
 ROM_END
 
-// pre16
+/* pre16 */
 ROM_START( mjleague )
 	ROM_REGION( 0x030000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-7404.09b", 0x000000, 0x8000, CRC(ec1655b5) SHA1(5c1df364fa9733daa4478c5f88298089e4963c33) )
@@ -2514,7 +2362,7 @@ ROM_START( mjleague )
 	ROM_LOAD16_BYTE( "epr-7405.10b", 0x010000, 0x8000, CRC(7a4f4e38) SHA1(65a22097dd933e83f326bd64b3863915897780a6) )
 	ROM_LOAD16_BYTE( "epr-7402.07b", 0x010001, 0x8000, CRC(b7bef762) SHA1(214450e0b094f99ef38dec2a3e5cbdb0b30e917d) )
 	ROM_LOAD16_BYTE( "epra7406.11b", 0x020000, 0x8000, CRC(bb743639) SHA1(5d99638a79f02ce14374d3b1f3d9fbfc5c13c6e1) )
-	ROM_LOAD16_BYTE( "epra7403.08b", 0x020001, 0x8000, CRC(d86250cf) SHA1(fb5dabb7b9b9fe0bbe93e28c60311c7b3256107a) )	// Fails memory test. Bad rom?
+	ROM_LOAD16_BYTE( "epra7403.08b", 0x020001, 0x8000, CRC(d86250cf) SHA1(fb5dabb7b9b9fe0bbe93e28c60311c7b3256107a) )	/* Fails memory test. Bad rom? */
 
 	ROM_REGION( 0x18000, REGION_GFX1, ROMREGION_DISPOSE ) /* tiles */
 	ROM_LOAD( "epr-7051.09a", 0x00000, 0x08000, CRC(10ca255a) SHA1(ccf58ffcac2f7fbdbfbdf32601a1b97f359cbd91) )
@@ -2530,8 +2378,10 @@ ROM_START( mjleague )
 	ROM_LOAD16_BYTE( "epr-7061.04b", 0x020000, 0x8000, CRC(c808dad5) SHA1(9b65acc8dc23b16e56327298188d1a6ab48b2b5d) )
 	ROM_LOAD16_BYTE( "epr-7058.08a", 0x030001, 0x8000, CRC(b543675f) SHA1(35ffc9295a8849a18fabe156fdbc9801ea2179cd) )
 	ROM_LOAD16_BYTE( "epr-7062.05b", 0x030000, 0x8000, CRC(9168eb47) SHA1(daaa7836e627a0679e65373d8f20a9383ba4c905) )
-//  ROM_LOAD16_BYTE( "epr-7055.05a", 0x040001, 0x8000, CRC(1fb860bd) SHA1(4a4155d0352dfae9e402a2b2f1558ef17b1303b4) ) loaded twice??
-//  ROM_LOAD16_BYTE( "epr-7059.02b", 0x040000, 0x8000, CRC(3d14091d) SHA1(36208415b2012b6e948fefa15b0f7041748066be) ) loaded twice??
+/*
+ * ROM_LOAD16_BYTE( "epr-7055.05a", 0x040001, 0x8000, CRC(1fb860bd) SHA1(4a4155d0352dfae9e402a2b2f1558ef17b1303b4) ) loaded twice??
+ * ROM_LOAD16_BYTE( "epr-7059.02b", 0x040000, 0x8000, CRC(3d14091d) SHA1(36208415b2012b6e948fefa15b0f7041748066be) ) loaded twice??
+ */
 
 	ROM_REGION( 0x20000, REGION_CPU2, 0 ) /* sound CPU */
 	ROM_LOAD( "eprc7054.01b", 0x00000, 0x8000, CRC(4443b744) SHA1(73359a6e9d62b382dee47fea31b9e17eb26a0321) )
@@ -2597,17 +2447,19 @@ ROM_END
 
 ROM_START( shinobls )
 	ROM_REGION( 0x040000, REGION_CPU1, 0 ) /* 68000 code */
-// Star Bootleg
+/* Star Bootleg */
 	ROM_LOAD16_BYTE( "b3",          0x000000, 0x10000, CRC(38e59646) SHA1(6a13015a93260ab99811b95950bb122eade01c27) )
 	ROM_LOAD16_BYTE( "b1",          0x000001, 0x10000, CRC(8529d192) SHA1(202b912d20a2d82abe055b4a5e8c509ab7d69ff8) )
 	ROM_LOAD16_BYTE( "b4", 0x020000, 0x10000, CRC(a2a620bd) SHA1(f8b135ce14d6c5eac5e40ddfd5ad2f1e6f2bc7a6) )
 	ROM_LOAD16_BYTE( "b2", 0x020001, 0x10000, CRC(a3ceda52) SHA1(97a1c52a162fb1d43b3f8f16613b70ce582a8d26) )
 
-// Beta Bootleg
-//  ROM_LOAD16_BYTE( "4",           0x000000, 0x10000, CRC(c178a39c) )
-//  ROM_LOAD16_BYTE( "2",           0x000001, 0x10000, CRC(5ad8ebf2) )
-//  ROM_LOAD16_BYTE( "epr11263.43", 0x020000, 0x10000, CRC(a2a620bd) SHA1(f8b135ce14d6c5eac5e40ddfd5ad2f1e6f2bc7a6) )
-//  ROM_LOAD16_BYTE( "epr11261.25", 0x020001, 0x10000, CRC(a3ceda52) SHA1(97a1c52a162fb1d43b3f8f16613b70ce582a8d26) )
+/*
+ * Beta Bootleg
+ *  ROM_LOAD16_BYTE( "4",           0x000000, 0x10000, CRC(c178a39c) )
+ *  ROM_LOAD16_BYTE( "2",           0x000001, 0x10000, CRC(5ad8ebf2) )
+ *  ROM_LOAD16_BYTE( "epr11263.43", 0x020000, 0x10000, CRC(a2a620bd) SHA1(f8b135ce14d6c5eac5e40ddfd5ad2f1e6f2bc7a6) )
+ *  ROM_LOAD16_BYTE( "epr11261.25", 0x020001, 0x10000, CRC(a3ceda52) SHA1(97a1c52a162fb1d43b3f8f16613b70ce582a8d26) )
+ */
 
 	ROM_REGION( 0x30000, REGION_GFX1, ROMREGION_DISPOSE ) /* tiles */
 	ROM_LOAD( "b5", 0x00000, 0x10000, CRC(46627e7d) SHA1(66bb5b22a2100e7b9df303007a837bc2d52cf7ba) )
@@ -2622,8 +2474,8 @@ ROM_START( shinobls )
 	ROM_LOAD16_BYTE( "b12", 0x40001, 0x10000, CRC(c29ac34e) SHA1(b5e9b8c3233a7d6797f91531a0d9123febcf1660) )
 	ROM_LOAD16_BYTE( "b16", 0x40000, 0x10000, CRC(04a437f8) SHA1(ea5fed64443236e3404fab243761e60e2e48c84c) )
 	ROM_LOAD16_BYTE( "b13",         0x60001, 0x10000, CRC(7e98bd36) SHA1(069c51478af7567e704fc9e25c9e327f02db171d) )
-//  ROM_LOAD16_BYTE( "epr11297.30", 0x60000, 0x10000, CRC(b6e1fd72) SHA1(eb86e4bf880bd1a1d9bcab3f2f2e917bcaa06172) )
-	ROM_LOAD16_BYTE( "b17",         0x60000, 0x10000, CRC(0315cf42) SHA1(2d129171aece883cb9c2805f894b3867ec98332b) )	// Beta bootleg uses the rom above.
+/* ROM_LOAD16_BYTE( "epr11297.30", 0x60000, 0x10000, CRC(b6e1fd72) SHA1(eb86e4bf880bd1a1d9bcab3f2f2e917bcaa06172) ) */
+	ROM_LOAD16_BYTE( "b17",         0x60000, 0x10000, CRC(0315cf42) SHA1(2d129171aece883cb9c2805f894b3867ec98332b) )	/* Beta bootleg uses the rom above. */
 
 	ROM_REGION( 0x20000, REGION_CPU2, 0 ) /* sound CPU */
 	ROM_LOAD( "b8", 0x0000, 0x8000, CRC(dd50b745) SHA1(52e1977569d3713ad864d607170c9a61cd059a65) )
@@ -2635,16 +2487,11 @@ ROM_START( shinobls )
 	ROM_LOAD( "b9", 0x0000, 0x8000, CRC(6d7966da) SHA1(90f55a99f784c21d7c135e630f4e8b1d4d043d66) )
 ROM_END
 
-// sys16B
+/* sys16B */
 
-// sys16A custom
+/* sys16A custom */
 
-/*
-
-
-*/
-
-// sys16B
+/* sys16B */
 ROM_START( tetrisbl )
 	ROM_REGION( 0x040000, REGION_CPU1, ROMREGION_ERASEFF ) /* 68000 code */
 	ROM_LOAD16_BYTE( "rom2.bin", 0x000000, 0x10000, CRC(4d165c38) SHA1(04706b1977ae18bd09bafaf8ea65f8e5f32e04b8) )
@@ -2663,7 +2510,7 @@ ROM_START( tetrisbl )
 	ROM_LOAD( "epr12168.a7", 0x0000, 0x8000, CRC(bd9ba01b) SHA1(fafa7dc36cc057a50ae4cdf7a35f3594292336f4) )
 ROM_END
 
-// sys16B
+/* sys16B */
 ROM_START( tturfbl )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "tt042197.rom", 0x00000, 0x10000, CRC(deee5af1) SHA1(0caba775021dc7e28ac6b7af8eac4f49d3102c83) )
@@ -2686,13 +2533,13 @@ ROM_START( tturfbl )
 	ROM_LOAD16_BYTE( "12276.4b", 0x60001, 0x10000, CRC(838bd71f) SHA1(82d9d127438f5e1906b1cf40bf3b4727f2ee5685) )
 	ROM_LOAD16_BYTE( "12280.8b", 0x60000, 0x10000, CRC(639a57cb) SHA1(84fd8b96758d38f9e1ba1a3c2cf8099ec0452784) )
 
-	ROM_REGION( 0x30000, REGION_CPU2, 0 ) //* sound CPU */
+	ROM_REGION( 0x30000, REGION_CPU2, 0 ) /* * sound CPU */
 	ROM_LOAD( "tt014d68.rom", 0x10000, 0x10000, CRC(d4aab1d9) SHA1(94885896d59da1ecabe2377a194fcf61eaae3765) )
 	ROM_LOAD( "tt0246ff.rom", 0x20000, 0x10000, CRC(bb4bba8f) SHA1(b182a7e1d0425e93c2c1b93472aafd30a6af6907) )
 ROM_END
 
 
-// sys16B
+/* sys16B */
 ROM_START( wb3bbl )
 	ROM_REGION( 0x040000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "wb3_03", 0x000000, 0x10000, CRC(0019ab3b) SHA1(89d49a437690fa6e0c35bb9f1450042f89504714) )
@@ -2721,15 +2568,15 @@ ROM_END
 
 
 /* pre-System16 */
-/*          rom       parent    machine   inp       init */
+/* rom       parent    machine   inp       init */
 /* Alien Syndrome */
 
 /* System16A */
-/*          rom       parent    machine   inp       init */
+/* rom       parent    machine   inp       init */
 GAME( 1987, shinobls,  shinobi,  shinobls,  shinobi,  shinobi,  ROT0,   "bootleg (Star)", "Shinobi (Star bootleg, System 16A)", GAME_IMPERFECT_SOUND )
 
 /* System16B */
-/*          rom       parent    machine   inp       init */
+/* rom       parent    machine   inp       init */
 
 GAME( 1989, bayrouteb1, bayroute, bayroute, bayroute, bayrouteb1, ROT0,   "bootleg (Datsu)", "Bay Route (encrypted, protected bootleg)", GAME_NOT_WORKING )
 GAME( 1989, bayrouteb2, bayroute, bayroute, bayroute, bayrouteb1, ROT0,   "bootleg (Datsu)", "Bay Route (Datsu bootleg)", GAME_NOT_WORKING )

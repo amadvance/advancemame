@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, Miodrag Milanovic
-/*********************************************************************
-
-	cassette.h
-
-	MESS interface to the cassette image abstraction code
-
-*********************************************************************/
+/*
+ * MESS interface to the cassette image abstraction code
+ */
 
 #ifndef CASSETTE_H
 #define CASSETTE_H

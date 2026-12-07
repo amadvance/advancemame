@@ -1,75 +1,68 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-                            -=  SunA 8 Bit Games =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-    These games have only sprites, of a peculiar type:
-
-    there is a region of memory where 4 pages of 32x32 tile codes can
-    be written like a tilemap made of 4 pages of 256x256 pixels. Each
-    tile uses 2 bytes. Later games may use more pages through RAM
-    banking.
-
-    Sprites are rectangular regions of *tiles* fetched from there and
-    sent to the screen. Each sprite uses 4 bytes, held within the last
-    page of tiles.
-
-    * Note: later games use a more complex format than the following,
-            which is yet to be completely understood.
-
-                            [ Sprites Format ]
-
-
-    Offset:         Bits:               Value:
-
-        0.b                             Y (Bottom up)
-
-        1.b         7--- ----           Sprite Size (1 = 2x32 tiles; 0 = 2x2)
-
-                    2x2 Sprites:
-                    -65- ----           Tiles Row (height = 8 tiles)
-                    ---4 ----           Page
-
-                    2x32 Sprites:
-                    -6-- ----           Ignore X (Multisprite)
-                    --54 ----           Page
-
-                    ---- 3210           Tiles Column (width = 2 tiles)
-
-        2.b                             X
-
-        3.b         7--- ----
-                    -6-- ----           X (Sign Bit)
-                    --54 3---
-                    ---- -210           Tiles Bank
-
-
-                        [ Sprite's Tiles Format ]
-
-
-    Offset:         Bits:                   Value:
-
-        0.b                             Code (Low Bits)
-
-        1.b         7--- ----           Flip Y
-                    -6-- ----           Flip X
-                    --54 32--           Color
-                    ---- --10           Code (High Bits)
-
-
-
-    Set TILEMAPS to 1 to debug.
-    Press Z (you see the "tilemaps" in RAM) or
-    Press X (you see the "tilemaps" in ROM) then
-
-    - use Q&W to cycle through the pages.
-    - Use E&R to cycle through the tiles banks.
-    - Use A&S to cycle through the ROM banks (only with X pressed, of course).
-
-***************************************************************************/
+/*
+ *                         -=  SunA 8 Bit Games =-
+ *
+ *                 driver by   Luca Elia (l.elia@tin.it)
+ *
+ * These games have only sprites, of a peculiar type:
+ *
+ * there is a region of memory where 4 pages of 32x32 tile codes can
+ * be written like a tilemap made of 4 pages of 256x256 pixels. Each
+ * tile uses 2 bytes. Later games may use more pages through RAM
+ * banking.
+ *
+ * Sprites are rectangular regions of *tiles* fetched from there and
+ * sent to the screen. Each sprite uses 4 bytes, held within the last
+ * page of tiles.
+ *
+ * * Note: later games use a more complex format than the following,
+ *         which is yet to be completely understood.
+ *
+ *                         [ Sprites Format ]
+ *
+ * Offset:         Bits:               Value:
+ *
+ *     0.b                             Y (Bottom up)
+ *
+ *     1.b         7--- ----           Sprite Size (1 = 2x32 tiles; 0 = 2x2)
+ *
+ *                 2x2 Sprites:
+ *                 -65- ----           Tiles Row (height = 8 tiles)
+ *                 ---4 ----           Page
+ *
+ *                 2x32 Sprites:
+ *                 -6-- ----           Ignore X (Multisprite)
+ *                 --54 ----           Page
+ *
+ *                 ---- 3210           Tiles Column (width = 2 tiles)
+ *
+ *     2.b                             X
+ *
+ *     3.b         7--- ----
+ *                 -6-- ----           X (Sign Bit)
+ *                 --54 3---
+ *                 ---- -210           Tiles Bank
+ *
+ *                     [ Sprite's Tiles Format ]
+ *
+ * Offset:         Bits:                   Value:
+ *
+ *     0.b                             Code (Low Bits)
+ *
+ *     1.b         7--- ----           Flip Y
+ *                 -6-- ----           Flip X
+ *                 --54 32--           Color
+ *                 ---- --10           Code (High Bits)
+ *
+ * Set TILEMAPS to 1 to debug.
+ * Press Z (you see the "tilemaps" in RAM) or
+ * Press X (you see the "tilemaps" in ROM) then
+ *
+ * - use Q&W to cycle through the pages.
+ * - Use E&R to cycle through the tiles banks.
+ * - Use A&S to cycle through the ROM banks (only with X pressed, of course).
+ */
 
 #include "driver.h"
 
@@ -86,16 +79,14 @@ UINT8 brickzn_paletteram_enab, brickzn_prot2, brickzn_prot2_prev;
 
 /* Functions defined in vidhrdw: */
 
-WRITE8_HANDLER( suna8_spriteram_w );			// for debug
-WRITE8_HANDLER( suna8_banked_spriteram_w );	// for debug
+WRITE8_HANDLER( suna8_spriteram_w );			/* for debug */
+WRITE8_HANDLER( suna8_banked_spriteram_w );	/* for debug */
 
 VIDEO_START( suna8 );
 VIDEO_UPDATE( suna8 );
 
 
-/***************************************************************************
-    For Debug: there's no tilemap, just sprites.
-***************************************************************************/
+/* For Debug: there's no tilemap, just sprites. */
 #if TILEMAPS
 static tilemap *bg_tilemap;
 static int tiles, rombank, page;
@@ -154,9 +145,9 @@ WRITE8_HANDLER( suna8_banked_spriteram_w )
 	}
 }
 
-/*
-    Banked Palette RAM. The data is scrambled
-*/
+/**
+ * Banked Palette RAM. The data is scrambled
+ */
 WRITE8_HANDLER( brickzn_banked_paletteram_w )
 {
 	int r,g,b;
@@ -260,19 +251,11 @@ VIDEO_START( suna8_brickzn )
 	return result;
 }
 
-/***************************************************************************
-
-
-                                Sprites Drawing
-
-
-***************************************************************************/
-
 void suna8_draw_normal_sprites(mame_bitmap *bitmap,const rectangle *cliprect, int gfx)
 {
 	int i;
 	UINT8 *sprites = spriteram + gfx * 0x4000;
-	int mx = 0;	// multisprite x counter
+	int mx = 0;	/* multisprite x counter */
 
 	int max_x	=	Machine->drv->screen_width	- 8;
 	int max_y	=	Machine->drv->screen_height - 8;
@@ -330,7 +313,7 @@ void suna8_draw_normal_sprites(mame_bitmap *bitmap,const rectangle *cliprect, in
 				gfxbank = bank & 0x1f;
 				srcpg = (code >> 4) & 3;
 				break;
-// hardhea2: fire code=52/54 bank=a4; player code=02/04/06 bank=08; arrow:code=16 bank=27
+/* hardhea2: fire code=52/54 bank=a4; player code=02/04/06 bank=08; arrow:code=16 bank=27 */
 			case 0x40:
 				dimx = 4;					dimy = 4;
 				srcx  = (code & 0xe) * 2;
@@ -393,7 +376,7 @@ void suna8_draw_normal_sprites(mame_bitmap *bitmap,const rectangle *cliprect, in
 
 				drawgfx(	bitmap,Machine->gfx[gfx],
 							tile + (attr & 0x3)*0x100 + gfxbank,
-							(((attr >> 2) & 0xf) ^ colorbank),	// hardhea2 player2
+							(((attr >> 2) & 0xf) ^ colorbank),	/* hardhea2 player2 */
 							tile_flipx, tile_flipy,
 							sx, sy,
 							cliprect,TRANSPARENCY_PEN,15);
@@ -467,14 +450,6 @@ void suna8_draw_text_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 
 	}
 }
-
-/***************************************************************************
-
-
-                                Screen Drawing
-
-
-***************************************************************************/
 
 VIDEO_UPDATE( suna8 )
 {

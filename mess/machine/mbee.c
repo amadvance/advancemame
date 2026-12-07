@@ -1,13 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Robbbert
-/***************************************************************************
-
-	microbee.c
-
-    machine driver
-	Juergen Buchmueller <pullmoll@t-online.de>, Jan 2000
-
-****************************************************************************/
+/*
+ * Machine driver
+ * Juergen Buchmueller <pullmoll@t-online.de>, Jan 2000
+ */
 
 #include "driver.h"
 #include "machine/z80ctc.h"
@@ -51,15 +47,16 @@ static mess_image *cassette_device_image(void)
 	return image_from_devtype_and_index(IO_CASSETTE, 0);
 }
 
-/* PIO B data bits
- * 0	cassette data (input)
- * 1	cassette data (output)
- * 2	rs232 clock or DTR line
- * 3	rs232 CTS line (0: clear to send)
- * 4	rs232 input (0: mark)
- * 5	rs232 output (1: mark)
- * 6	speaker
- * 7	network interrupt
+/**
+ * PIO B data bits
+ * 0    cassette data (input)
+ * 1    cassette data (output)
+ * 2    rs232 clock or DTR line
+ * 3    rs232 CTS line (0: clear to send)
+ * 4    rs232 input (0: mark)
+ * 5    rs232 output (1: mark)
+ * 6    speaker
+ * 7    network interrupt
  */
 READ8_HANDLER ( mbee_pio_r )
 {
@@ -116,11 +113,12 @@ static void mbee_fdc_callback(int param)
 WRITE8_HANDLER ( mbee_fdc_motor_w )
 {
 	logerror("mbee fdc_motor_w $%02X\n", data);
-	/* Controller latch bits
-	 * 0-1	driver select
-	 * 2	head select
-	 * 3	density (0: FM, 1:MFM)
-	 * 4-7	unused
+	/*
+	 * Controller latch bits
+	 * 0-1  driver select
+	 * 2    head select
+	 * 3    density (0: FM, 1:MFM)
+	 * 4-7  unused
 	 */
 	fdc_drv = data & 3;
 	fdc_head = (data >> 2) & 1;

@@ -1,57 +1,47 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli, Tomasz Slanina
 /*
-
-    D-DAY   (c)Jaleco 1984
-
-    driver by Pierpaolo Prazzoli and Tomasz Slanina
-
--------------------------------------------------------
-Is it 1984 or 1987 game ?
-There's text inside rom "1987.07    BY  ELS"
-
-$842f = lives
-
--------------------------------------------------------
-
-    CPU  : Z80
-    Sound: Z80 AY-3-8910(x2)
-    OSC  : 12.000MHz
-    Other: Intel 8257 DMA controller
-
-    -------
-    DD-8416
-    -------
-    ROMs:
-    1  - (2764)
-    2  |
-    3  |
-    4  |
-    5  |
-    6  |
-    7  |
-    8  |
-    9  |
-    10 |
-    11 /
-
-    -------
-    DD-8417
-    -------
-    ROMs:
-    12 - (2732)
-    13 /
-
-    14 - (2732)
-    15 /
-
-    16 - (2764)
-    17 |
-    18 |
-    19 /
-
-
-*/
+ *     D-DAY   (c)Jaleco 1984
+ *
+ *     driver by Pierpaolo Prazzoli and Tomasz Slanina
+ *
+ * Is it 1984 or 1987 game ?
+ * There's text inside rom "1987.07    BY  ELS"
+ *
+ * $842f = lives
+ *
+ *     CPU  : Z80
+ *     Sound: Z80 AY-3-8910(x2)
+ *     OSC  : 12.000MHz
+ *     Other: Intel 8257 DMA controller
+ *
+ *     DD-8416
+ *     ROMs:
+ *     1  - (2764)
+ *     2  |
+ *     3  |
+ *     4  |
+ *     5  |
+ *     6  |
+ *     7  |
+ *     8  |
+ *     9  |
+ *     10 |
+ *     11 /
+ *
+ *     DD-8417
+ *     ROMs:
+ *     12 - (2732)
+ *     13 /
+ *
+ *     14 - (2732)
+ *     15 /
+ *
+ *     16 - (2764)
+ *     17 |
+ *     18 |
+ *     19 /
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -74,38 +64,37 @@ static UINT8 protAdr;
 
 
 /*
-    Protection device
-
-    24 pin IC with scratched surface, probably a mcu
-
-    Pinout:
-
-     1 - vcc
-     2 - ?
-     3 - I/O (input)
-     4 - I/O (input)
-     5 - I/O (input)
-     6 - I/O (input)
-     7 - vcc
-     8 - xtal
-     9 - ?
-    10 - gnd
-    11 - ?
-    12 - ?
-    13 - I/O (input)
-    14 - ?
-    15 - I/O (input)
-    16 - ?
-    17 - ?
-    18 - I/O (input)
-    19 - ?
-    20 - ?
-    21 - I/O (input)
-    22 - ?
-    23 - ?
-    24 - ?
-
-*/
+ * Protection device
+ *
+ * 24 pin IC with scratched surface, probably a mcu
+ *
+ * Pinout:
+ *
+ *  1 - vcc
+ *  2 - ?
+ *  3 - I/O (input)
+ *  4 - I/O (input)
+ *  5 - I/O (input)
+ *  6 - I/O (input)
+ *  7 - vcc
+ *  8 - xtal
+ *  9 - ?
+ * 10 - gnd
+ * 11 - ?
+ * 12 - ?
+ * 13 - I/O (input)
+ * 14 - ?
+ * 15 - I/O (input)
+ * 16 - ?
+ * 17 - ?
+ * 18 - I/O (input)
+ * 19 - ?
+ * 20 - ?
+ * 21 - I/O (input)
+ * 22 - ?
+ * 23 - ?
+ * 24 - ?
+ */
 
 static const UINT8 protData[0x10]=
 {
@@ -204,7 +193,7 @@ static WRITE8_HANDLER( i8257_LMSR_w )
 		INT32 size=(e00x_d[1][1]*256+e00x_d[1][0])&0x3ff;
 		INT32 i;
 
-		size++; //??
+		size++; /* ?? */
 
 		for(i=0;i<size;i++)
 		{

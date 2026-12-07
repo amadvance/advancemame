@@ -3,10 +3,6 @@
 #ifndef SPC700__HEADER
 #define SPC700__HEADER
 
-/* ======================================================================== */
-/* ============================= Configuration ============================ */
-/* ======================================================================== */
-
 #ifndef INLINE
 #define INLINE static
 #endif
@@ -14,10 +10,6 @@
 /* Turn on optimizations for SNES since it doesn't hook up the interrupt lines */
 #define SPC700_OPTIMIZE_SNES 1
 
-
-/* ======================================================================== */
-/* ============================== PROTOTYPES ============================== */
-/* ======================================================================== */
 
 enum
 {
@@ -30,12 +22,8 @@ enum
 
 
 
-/* ======================================================================== */
-/* ============================= INTERFACE API ============================ */
-/* ======================================================================== */
-
-/* This is the interface, not the implementation.  Please call the  */
-/* implementation APIs below.                                       */
+/* This is the interface, not the implementation.  Please call the */
+/* implementation APIs below. */
 
 
 void spc700_init(int index, int clock, const void *config, int (*irqcallback)(int));
@@ -73,7 +61,8 @@ unsigned spc700_get_reg(int regnum);
 /* Set a register in the core */
 void spc700_set_reg(int regnum, unsigned val);
 
-/* Note about NMI:
+/*
+ * Note about NMI:
  *   NMI is a one-shot trigger.  In order to trigger NMI again, you must
  *   clear NMI and then assert it again.
  */
@@ -106,10 +95,6 @@ extern int spc700_ICount;				/* cycle count */
 int spc700_execute(int clocks);
 
 
-/* ======================================================================== */
-/* =================== Functions Implemented by the Host ================== */
-/* ======================================================================== */
-
 /* Read data from RAM */
 unsigned int spc700_read_8(unsigned int address);
 
@@ -129,10 +114,6 @@ void spc700_branching(unsigned int new_pc);
 
 
 
-/* ======================================================================== */
-/* ================================= MAME ================================= */
-/* ======================================================================== */
-
 #include "cpuintrf.h"
 
 extern void spc700_get_info(UINT32 state, union cpuinfo *info);
@@ -142,18 +123,16 @@ extern void spc700_get_info(UINT32 state, union cpuinfo *info);
 
 #define spc700_read_8_direct(A)     spc700_read_8(A)
 #define spc700_write_8_direct(A, V) spc700_write_8(A, V)
-//#define spc700_read_instruction(A)    cpu_readop(A)
-//#define spc700_read_8_immediate(A)    cpu_readop_arg(A)
+/*
+ * #define spc700_read_instruction(A)    cpu_readop(A)
+ * #define spc700_read_8_immediate(A)    cpu_readop_arg(A)
+ */
 #define spc700_read_instruction(A)    program_read_byte_8(A)
 #define spc700_read_8_immediate(A)    program_read_byte_8(A)
 #define spc700_jumping(A)             change_pc(A)
 #define spc700_branching(A)	      change_pc(A)
 
 
-
-/* ======================================================================== */
-/* ============================== END OF FILE ============================= */
-/* ======================================================================== */
 
 #endif /* SPC700__HEADER */
 

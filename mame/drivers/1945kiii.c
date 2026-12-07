@@ -1,46 +1,42 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
 /*
-
-1945 K-3 driver
----------------
-
-1945K-III
-Oriental, 2000
-
-This game is a straight rip-off of Psikyo's Strikers 1945 III.
-
-PCB Layout
-----------
-
-ORIENTAL SOFT INC., -OPCX2-
-|--------------------------------------------|
-|    AD-65   SND-1.SU7            M16M-1.U62 |
-|                     PAL                    |
-|    AD-65   SND-2.SU4                       |
-|                                 M16M-2.U63 |
-|                                            |
-|                    KM681000                |
-|J                   KM681000     6116       |
-|A                                           |
-|M          62256    |-------|    6116       |
-|M          62256    |SPR800E|               |
-|A                   |OP-CX1 |    6116  6116 |
-|    6116   PRG-1.U51|QFP208 |               |
-|                    |-------|    6116  6116 |
-|    6116   PRG-2.U52                        |
-|                 |-----| |------|           |
-|           PAL   |     | |QL2003| M16M-3.U61|
-|           PAL   |68000| |PLCC84|           |
-|DSW1 DSW2        |-----| |------| PAL       |
-|             16MHz        27MHz             |
-|--------------------------------------------|
-Notes:
-     68000 clock : 16.000MHz
-    M6295 clocks : 1.000MHz (both), sample rate = 1000000 / 132
-           VSync : 60Hz
-
-*/
+ * 1945 K-3 driver
+ *
+ * 1945K-III
+ * Oriental, 2000
+ *
+ * This game is a straight rip-off of Psikyo's Strikers 1945 III.
+ *
+ * PCB Layout
+ *
+ * ORIENTAL SOFT INC., -OPCX2-
+ * |--------------------------------------------|
+ * |    AD-65   SND-1.SU7            M16M-1.U62 |
+ * |                     PAL                    |
+ * |    AD-65   SND-2.SU4                       |
+ * |                                 M16M-2.U63 |
+ * |                                            |
+ * |                    KM681000                |
+ * |J                   KM681000     6116       |
+ * |A                                           |
+ * |M          62256    |-------|    6116       |
+ * |M          62256    |SPR800E|               |
+ * |A                   |OP-CX1 |    6116  6116 |
+ * |    6116   PRG-1.U51|QFP208 |               |
+ * |                    |-------|    6116  6116 |
+ * |    6116   PRG-2.U52                        |
+ * |                 |-----| |------|           |
+ * |           PAL   |     | |QL2003| M16M-3.U61|
+ * |           PAL   |68000| |PLCC84|           |
+ * |DSW1 DSW2        |-----| |------| PAL       |
+ * |             16MHz        27MHz             |
+ * |--------------------------------------------|
+ * Notes:
+ *      68000 clock : 16.000MHz
+ *     M6295 clocks : 1.000MHz (both), sample rate = 1000000 / 132
+ *            VSync : 60Hz
+ */
 
 #include "driver.h"
 #include "sound/okim6295.h"
@@ -89,9 +85,9 @@ static void k3_draw_sprites ( mame_bitmap *bitmap, const rectangle *cliprect )
 		color = BIT(source2[0], 15) ? 0 : 1;
 
 		drawgfx(bitmap,gfx, tileno,color,0,0,xpos,ypos,cliprect,TRANSPARENCY_PEN,0);
-		drawgfx(bitmap,gfx, tileno,color,0,0,xpos,ypos-0x100,cliprect,TRANSPARENCY_PEN,0); // wrap
-		drawgfx(bitmap,gfx, tileno,color,0,0,xpos-0x200,ypos,cliprect,TRANSPARENCY_PEN,0); // wrap
-		drawgfx(bitmap,gfx, tileno,color,0,0,xpos-0x200,ypos-0x100,cliprect,TRANSPARENCY_PEN,0); // wrap
+		drawgfx(bitmap,gfx, tileno,color,0,0,xpos,ypos-0x100,cliprect,TRANSPARENCY_PEN,0); /* wrap */
+		drawgfx(bitmap,gfx, tileno,color,0,0,xpos-0x200,ypos,cliprect,TRANSPARENCY_PEN,0); /* wrap */
+		drawgfx(bitmap,gfx, tileno,color,0,0,xpos-0x200,ypos-0x100,cliprect,TRANSPARENCY_PEN,0); /* wrap */
 
 		source++;source2++;
 	}
@@ -123,18 +119,22 @@ WRITE16_HANDLER( k3_soundbanks_w )
 WRITE16_HANDLER( flagrall_soundbanks_w )
 {
 
-	//data &= mem_mask;
+	/* data &= mem_mask; */
 	
-	// 0x0200 on startup
-	// 0x0100 on startup
+	/*
+	 * 0x0200 on startup
+	 * 0x0100 on startup
+	 */
 
-	// 0x80 - ?
-	// 0x40 - ?
-	// 0x20 - toggles, might trigger vram -> buffer transfer?
-	// 0x10 - unknown, always on?
-	// 0x08 - ?
-	// 0x06 - oki bank
-	// 0x01 - ?
+	/*
+	 * 0x80 - ?
+	 * 0x40 - ?
+	 * 0x20 - toggles, might trigger vram -> buffer transfer?
+	 * 0x10 - unknown, always on?
+	 * 0x08 - ?
+	 * 0x06 - oki bank
+	 * 0x01 - ?
+	 */
 
 	if (data & 0xfcc9)
 		ui_popup("unk control %04x", data & 0xfcc9);
@@ -155,27 +155,27 @@ static ADDRESS_MAP_START( k3_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x480000, 0x480001) AM_READ(input_port_2_word_r)
 	AM_RANGE(0x4c0000, 0x4c0001) AM_READ(OKIM6295_status_1_msb_r)
 	AM_RANGE(0x500000, 0x500001) AM_READ(OKIM6295_status_0_msb_r)
-	AM_RANGE(0x8c0000, 0x8cffff) AM_READ(MRA16_RAM)// not used?
+	AM_RANGE(0x8c0000, 0x8cffff) AM_READ(MRA16_RAM) /* not used? */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( k3_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x0009CE, 0x0009CF) AM_WRITE(MWA16_NOP) // bug in code? (clean up log)
+	AM_RANGE(0x0009CE, 0x0009CF) AM_WRITE(MWA16_NOP) /* bug in code? (clean up log) */
         AM_RANGE(0x0009D0, 0x0009D1) AM_WRITE(MWA16_NOP)
-	AM_RANGE(0x0009D2, 0x0009D3) AM_WRITE(MWA16_NOP) // bug in code? (clean up log)
+	AM_RANGE(0x0009D2, 0x0009D3) AM_WRITE(MWA16_NOP) /* bug in code? (clean up log) */
 
-	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM) // ROM
-	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM) // Main Ram
-	AM_RANGE(0x200000, 0x2003ff) AM_WRITE(paletteram16_xBBBBBGGGGGRRRRR_word_w) AM_BASE(&paletteram16) // palette
+	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM) /* ROM */
+	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM) /* Main Ram */
+	AM_RANGE(0x200000, 0x2003ff) AM_WRITE(paletteram16_xBBBBBGGGGGRRRRR_word_w) AM_BASE(&paletteram16) /* palette */
 	AM_RANGE(0x240000, 0x240fff) AM_WRITE(MWA16_RAM) AM_BASE(&k3_spriteram_1)
 	AM_RANGE(0x280000, 0x280fff) AM_WRITE(MWA16_RAM) AM_BASE(&k3_spriteram_2)
 	AM_RANGE(0x2c0000, 0x2c07ff) AM_WRITE(k3_bgram_w) AM_BASE(&k3_bgram)
-	AM_RANGE(0x2c0800, 0x2c0fff) AM_WRITE(MWA16_RAM)// or does k3 have a bigger tilemap? (flagrall is definitely 32x32 tiles)
+	AM_RANGE(0x2c0800, 0x2c0fff) AM_WRITE(MWA16_RAM) /* or does k3 have a bigger tilemap? (flagrall is definitely 32x32 tiles) */
 	AM_RANGE(0x340000, 0x340001) AM_WRITE(k3_scrollx_w)
 	AM_RANGE(0x380000, 0x380001) AM_WRITE(k3_scrolly_w)
 	AM_RANGE(0x3c0000, 0x3c0001) AM_WRITE(k3_soundbanks_w)
 	AM_RANGE(0x4c0000, 0x4c0001) AM_WRITE(OKIM6295_data_1_msb_w)
 	AM_RANGE(0x500000, 0x500001) AM_WRITE(OKIM6295_data_0_msb_w)
-	AM_RANGE(0x8c0000, 0x8cffff) AM_WRITE(MWA16_RAM) // not used?
+	AM_RANGE(0x8c0000, 0x8cffff) AM_WRITE(MWA16_RAM) /* not used? */
 ADDRESS_MAP_END
 
 
@@ -194,17 +194,17 @@ static ADDRESS_MAP_START( flagrall_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( flagrall_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x0009CE, 0x0009CF) AM_WRITE(MWA16_NOP) // bug in code? (clean up log)
+	AM_RANGE(0x0009CE, 0x0009CF) AM_WRITE(MWA16_NOP) /* bug in code? (clean up log) */
         AM_RANGE(0x0009D0, 0x0009D1) AM_WRITE(MWA16_NOP)
-	AM_RANGE(0x0009D2, 0x0009D3) AM_WRITE(MWA16_NOP) // bug in code? (clean up log)
+	AM_RANGE(0x0009D2, 0x0009D3) AM_WRITE(MWA16_NOP) /* bug in code? (clean up log) */
 
-	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM) // ROM
-	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM) // Main Ram
-	AM_RANGE(0x200000, 0x2003ff) AM_WRITE(paletteram16_xBBBBBGGGGGRRRRR_word_w) AM_BASE(&paletteram16) // palette
+	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM) /* ROM */
+	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM) /* Main Ram */
+	AM_RANGE(0x200000, 0x2003ff) AM_WRITE(paletteram16_xBBBBBGGGGGRRRRR_word_w) AM_BASE(&paletteram16) /* palette */
 	AM_RANGE(0x240000, 0x240fff) AM_WRITE(MWA16_RAM) AM_BASE(&k3_spriteram_1)
 	AM_RANGE(0x280000, 0x280fff) AM_WRITE(MWA16_RAM) AM_BASE(&k3_spriteram_2)
 	AM_RANGE(0x2c0000, 0x2c07ff) AM_WRITE(k3_bgram_w) AM_BASE(&k3_bgram)
-	AM_RANGE(0x2c0800, 0x2c0fff) AM_WRITE(MWA16_RAM)// or does k3 have a bigger tilemap? (flagrall is definitely 32x32 tiles)
+	AM_RANGE(0x2c0800, 0x2c0fff) AM_WRITE(MWA16_RAM) /* or does k3 have a bigger tilemap? (flagrall is definitely 32x32 tiles) */
 	AM_RANGE(0x340000, 0x340001) AM_WRITE(k3_scrollx_w)
 	AM_RANGE(0x380000, 0x380001) AM_WRITE(k3_scrolly_w)
 	AM_RANGE(0x3c0000, 0x3c0001) AM_WRITE(flagrall_soundbanks_w)
@@ -329,7 +329,7 @@ INPUT_PORTS_START( flagrall )
 	PORT_START
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 )
-	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_START1 ) // needed to use the continue feature even if it's not used to start the game
+	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_START1 ) /* needed to use the continue feature even if it's not used to start the game */
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -464,23 +464,23 @@ ROM_START( 1945kiii )
 	ROM_REGION( 0x080000, REGION_SOUND2, 0 ) /* Samples */
 	ROM_LOAD( "snd-2.su4", 0x00000, 0x80000, CRC(47e3952e) SHA1(d56524621a3f11981e4434e02f5fdb7e89fff0b4) )
 
-	ROM_REGION( 0x400000, REGION_GFX1, 0 ) // sprites
+	ROM_REGION( 0x400000, REGION_GFX1, 0 ) /* sprites */
 	ROM_LOAD32_WORD( "m16m-1.u62", 0x000000, 0x200000, CRC(0b9a6474) SHA1(6110ecb17d0fef25935986af9a251fc6e88e3993) )
 	ROM_LOAD32_WORD( "m16m-2.u63", 0x000002, 0x200000, CRC(368a8c2e) SHA1(4b1f360c4a3a86d922035774b2c712be810ec548) )
 
-	ROM_REGION( 0x200000, REGION_GFX2, 0 ) // bg tiles
+	ROM_REGION( 0x200000, REGION_GFX2, 0 ) /* bg tiles */
 	ROM_LOAD( "m16m-3.u61", 0x00000, 0x200000, CRC(32fc80dd) SHA1(bee32493a250e9f21997114bba26b9535b1b636c) )
 ROM_END
 
 ROM_START( slspirit )
-	ROM_REGION( 0x100000, REGION_CPU1, 0 ) // 68000 Code
+	ROM_REGION( 0x100000, REGION_CPU1, 0 ) /* 68000 Code */
 	ROM_LOAD16_BYTE( "3.u34", 0x00001, 0x40000, CRC(b5ac3272) SHA1(da223ef3b006be03a11559e00ae9d7bbd2d06ee5) )
 	ROM_LOAD16_BYTE( "4.u35", 0x00000, 0x40000, CRC(86397bcb) SHA1(562dbb82c363039152aa574df72f73e9f71805d9) )
 
-	ROM_REGION( 0x080000, REGION_SOUND2, 0 ) // Samples
+	ROM_REGION( 0x080000, REGION_SOUND2, 0 ) /* Samples */
 	ROM_LOAD( "s21.su5", 0x00000, 0x80000, CRC(d4cbc27c) SHA1(feffa530baa4d70788a3598a12761827694a6275) )
 
-	ROM_REGION( 0x080000, REGION_SOUND1, 0 ) // Samples
+	ROM_REGION( 0x080000, REGION_SOUND1, 0 ) /* Samples */
 	ROM_LOAD( "s13.su4", 0x00000, 0x80000, CRC(d9c63d55) SHA1(7fd2fc08c859947dd4b1490132597ae23fcbed36) )
 
 	ROM_REGION( 0x400000, REGION_GFX1, 0 )
@@ -507,7 +507,7 @@ ROM_START( flagrall )
 	ROM_LOAD16_BYTE( "12_u35.bin", 0x00000, 0x40000, CRC(373b71a5) SHA1(be9ab93129e2ffd9bfe296c341dbdf47f1949ac7) )
 
         ROM_REGION( 0x100000, REGION_SOUND1, 0 ) /* Samples */
-	// 3x banks
+	/* 3x banks */
 	ROM_LOAD( "13_su4.bin", 0x00000, 0x80000, CRC(7b0630b3) SHA1(c615e6630ffd12c122762751c25c249393bf7abd) )
 	ROM_LOAD( "14_su6.bin", 0x80000, 0x40000, CRC(593b038f) SHA1(b00dcf321fe541ee52c34b79e69c44f3d7a9cd7c) )
 

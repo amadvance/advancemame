@@ -1,72 +1,69 @@
 // license:BSD-3-Clause
 // copyright-holders:Tomasz Slanina
-/**************************************************************************************************
-Reality Tennis - (c) 1993 TCH
-
- driver by Tomasz Slanina
-
-    based on informations provided by Antonio 'Peluko' Carrillo
-
-Game Credits:
-Antonio 'Peluko' Carrillo: programmer and game designer
-David Sandoval: hardware designer
-
-PCB Layout
-----------
-
-|-----------------------------------------------------|
-|  |-----|  KM424C257  tennis_6  tennis_12     -      |
-|  |Bt478|  KM424C257                                 |
-|  |-----|             tennis_5  tennis_11     -      |
-|           |-------|                                 |
-|           |Actel  | |-------|  tennis_10     -      |
-|           | A1020B| |Actel  |                       |
-|J          |-------| | A1020B|  tennis_9      -      |
-|A  32MHz    JOAQUIN  |-------|                       |
-|M                      JUANA    tennis_8      -      |
-|M            28C264                                  |
-|A          tennis_1  tennis_2   tennis_7  tennis_14  |
-|                                 GAL22V10            |
-|            MT5C256  MT5C256              tennis_13  |
-|          |------------------|     74HC404           |
-|          |      68000P8     |  tennis_3  tennis_4   |
-|          |------------------|                       |
-|                NE555              DAC        DAC    |
-|-----------------------------------------------------|
-
-Video hardware:
----------------
-Blitter based. Two layers with tricky doublebuffering.
-Two Actel FPGA chips (marked as JOAQUIN and JUANA).
-Juana can read data from ROMs. JOAQUIN - write to VRAM.
-Both can access 256x256 pixel pages.
-Size and direction of data read/write, as well as active page is
-selectable for each of the chips.
-
-Sound hardware (verify):
-------------------------
-~15 kHz 8 bit signed (music) and unsigned (sfx) sample player.
-Two custom DACs are conencted directly to data lines of sound ROMs.
-A0-A10 address lines are controlled by a counter, clocked by scaline
-clock ( not verified, just guessed ). Top lines are controlled by cpu,
-and select 2k sample to play. There's probably no way to stop the sample
-player - when there's nothing to play - first, empty 2k of ROMs are selected.
-
- TODO:
-- proper timing and interrupts (remove extra hacky blitter int generation @ vblank)
-- fix various gfx glitches here and there, mostly related to wrong size of data
-  (what's the correct size? based on src or dest rectangle ? is there some kind of zoom?
-  or just rect clipping?)
-- what the 70000a blitter reg is for ?
-- awfully similar to littlerb;
-**************************************************************************************************/
+/*
+ * Reality Tennis - (c) 1993 TCH
+ *
+ *  driver by Tomasz Slanina
+ *
+ *     based on informations provided by Antonio 'Peluko' Carrillo
+ *
+ * Game Credits:
+ * Antonio 'Peluko' Carrillo: programmer and game designer
+ * David Sandoval: hardware designer
+ *
+ * PCB Layout
+ *
+ * |-----------------------------------------------------|
+ * |  |-----|  KM424C257  tennis_6  tennis_12     -      |
+ * |  |Bt478|  KM424C257                                 |
+ * |  |-----|             tennis_5  tennis_11     -      |
+ * |           |-------|                                 |
+ * |           |Actel  | |-------|  tennis_10     -      |
+ * |           | A1020B| |Actel  |                       |
+ * |J          |-------| | A1020B|  tennis_9      -      |
+ * |A  32MHz    JOAQUIN  |-------|                       |
+ * |M                      JUANA    tennis_8      -      |
+ * |M            28C264                                  |
+ * |A          tennis_1  tennis_2   tennis_7  tennis_14  |
+ * |                                 GAL22V10            |
+ * |            MT5C256  MT5C256              tennis_13  |
+ * |          |------------------|     74HC404           |
+ * |          |      68000P8     |  tennis_3  tennis_4   |
+ * |          |------------------|                       |
+ * |                NE555              DAC        DAC    |
+ * |-----------------------------------------------------|
+ *
+ * Video hardware:
+ * Blitter based. Two layers with tricky doublebuffering.
+ * Two Actel FPGA chips (marked as JOAQUIN and JUANA).
+ * Juana can read data from ROMs. JOAQUIN - write to VRAM.
+ * Both can access 256x256 pixel pages.
+ * Size and direction of data read/write, as well as active page is
+ * selectable for each of the chips.
+ *
+ * Sound hardware (verify):
+ * ~15 kHz 8 bit signed (music) and unsigned (sfx) sample player.
+ * Two custom DACs are conencted directly to data lines of sound ROMs.
+ * A0-A10 address lines are controlled by a counter, clocked by scaline
+ * clock ( not verified, just guessed ). Top lines are controlled by cpu,
+ * and select 2k sample to play. There's probably no way to stop the sample
+ * player - when there's nothing to play - first, empty 2k of ROMs are selected.
+ *
+ *  TODO:
+ * - proper timing and interrupts (remove extra hacky blitter int generation @ vblank)
+ * - fix various gfx glitches here and there, mostly related to wrong size of data
+ *   (what's the correct size? based on src or dest rectangle ? is there some kind of zoom?
+ *   or just rect clipping?)
+ * - what the 70000a blitter reg is for ?
+ * - awfully similar to littlerb;
+ */
 
 /*
-Differences from MAME:
-- The parallel EEPROM is mapped as plain battery backed RAM.
-- The RAMDAC is emulated with simple palette index/data registers.
-- The PLD dumps are not loaded.
-*/
+ * Differences from MAME:
+ * - The parallel EEPROM is mapped as plain battery backed RAM.
+ * - The RAMDAC is emulated with simple palette index/data registers.
+ * - The PLD dumps are not loaded.
+ */
 
 #include "driver.h"
 #include "sound/dac.h"
@@ -124,43 +121,42 @@ static int offset_shift;
 static int unk_counter;
 static mame_bitmap *tmp_bitmap[RLT_NUM_BITMAPS];
 
-/*
-Blitter registers (names chosen arbitrarily):
-
-700000 - BLT_X_START
-  -------- xxxxxxxx dst x start
-  xxxxxxxx -------- src x start
-
-700002 - BLT_X_END
-  -------- xxxxxxxx dst x end
-  xxxxxxxx -------- src x end
-
-700004 - BLT_Y_START
-  -------- xxxxxxxx dst y start
-  xxxxxxxx -------- src y start
-
-700006 - BLT_Y_END
-  -------- xxxxxxxx dst y end
-  xxxxxxxx -------- src y end
-
-700008 - BLT_FLAGS
-  -------- -------x BLTFLAG_DST_X_DIR    x dst direction (step inc or dec)
-  -------- ------x- BLTFLAG_DST_Y_DIR    y dst direction
-  -------- -----x-- BLTFLAG_DST_LR       LR and UD controls the quarter of framebuffer to use
-  -------- ----x--- BLTFLAG_DST_UD       /
-  -------- --x----- BLTFLAG_DISPLAY_UD   display buffer select
-  -------x -------- BLTFLAG_SRC_X_DIR    x src direction
-  ------x- -------- BLTFLAG_SRC_Y_DIR    y src direction
-  -----x-- -------- BLTFLAG_SRC_LR       LR and UD controls the quarter of src buffer to use
-  ----x--- -------- BLTFLAG_SRC_UD       /
-  xxxx---- --------                      src ROM num
-
-70000c - BLT_START
-  -------x -------- BLTSTRT_ROM_MSB       src ROM MSB
-  -x------ -------- BLTSTRT_TRIGGER       blit start
-  x------- -------- BLTSTRT_LAYER         FG or BG layer of framebuffer
-*/
-
+/**
+ * Blitter registers (names chosen arbitrarily):
+ *
+ * 700000 - BLT_X_START
+ *   -------- xxxxxxxx dst x start
+ *   xxxxxxxx -------- src x start
+ *
+ * 700002 - BLT_X_END
+ *   -------- xxxxxxxx dst x end
+ *   xxxxxxxx -------- src x end
+ *
+ * 700004 - BLT_Y_START
+ *   -------- xxxxxxxx dst y start
+ *   xxxxxxxx -------- src y start
+ *
+ * 700006 - BLT_Y_END
+ *   -------- xxxxxxxx dst y end
+ *   xxxxxxxx -------- src y end
+ *
+ * 700008 - BLT_FLAGS
+ *   -------- -------x BLTFLAG_DST_X_DIR    x dst direction (step inc or dec)
+ *   -------- ------x- BLTFLAG_DST_Y_DIR    y dst direction
+ *   -------- -----x-- BLTFLAG_DST_LR       LR and UD controls the quarter of framebuffer to use
+ *   -------- ----x--- BLTFLAG_DST_UD       /
+ *   -------- --x----- BLTFLAG_DISPLAY_UD   display buffer select
+ *   -------x -------- BLTFLAG_SRC_X_DIR    x src direction
+ *   ------x- -------- BLTFLAG_SRC_Y_DIR    y src direction
+ *   -----x-- -------- BLTFLAG_SRC_LR       LR and UD controls the quarter of src buffer to use
+ *   ----x--- -------- BLTFLAG_SRC_UD       /
+ *   xxxx---- --------                      src ROM num
+ *
+ * 70000c - BLT_START
+ *   -------x -------- BLTSTRT_ROM_MSB       src ROM MSB
+ *   -x------ -------- BLTSTRT_TRIGGER       blit start
+ *   x------- -------- BLTSTRT_LAYER         FG or BG layer of framebuffer
+ */
 static WRITE16_HANDLER( blitter_w )
 {
 	int old_data = blitter[offset];
@@ -457,8 +453,10 @@ ROM_START( rltennis )
 
 ROM_END
 
-// PCB marked as "TCH-MAVIR.001
-// Two TI TPC1020AF instead of two Actel A1020B, also labeled as JOAQUIN (A) and JUANA (B)
+/*
+ * PCB marked as "TCH-MAVIR.001
+ * Two TI TPC1020AF instead of two Actel A1020B, also labeled as JOAQUIN (A) and JUANA (B)
+ */
 ROM_START( rltennisa )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
 	ROM_LOAD16_BYTE( "tennis_1_a.bin", 0x00001, 0x80000, CRC(30bd9f1d) SHA1(52225793fb1fee4d395f21c45756e9244cf60b9e) )

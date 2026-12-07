@@ -1,22 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari Blasteroids hardware
-
-    driver by Aaron Giles
-
-    Games supported:
-        * Blasteroids (1987) [5 sets]
-
-    Known bugs:
-        * none at this time
-
-****************************************************************************
-
-    Memory map (TBA)
-
-***************************************************************************/
+/*
+ * Atari Blasteroids hardware
+ *
+ * driver by Aaron Giles
+ *
+ * Games supported:
+ *     * Blasteroids (1987) [5 sets]
+ *
+ * Known bugs:
+ *     * none at this time
+ *
+ * Memory map (TBA)
+ */
 
 
 #include "driver.h"
@@ -25,12 +21,6 @@
 #include "blstroid.h"
 
 
-
-/*************************************
- *
- *  Initialization & interrupts
- *
- *************************************/
 
 static void update_interrupts(void)
 {
@@ -60,12 +50,6 @@ static MACHINE_RESET( blstroid )
 
 
 
-/*************************************
- *
- *  I/O read dispatch
- *
- *************************************/
-
 static READ16_HANDLER( inputs_r )
 {
 	int temp = readinputport(2 + (offset & 1));
@@ -75,12 +59,6 @@ static READ16_HANDLER( inputs_r )
 }
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 /* full map verified from schematics */
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
@@ -106,12 +84,6 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( blstroid )
 	PORT_START      /* ff9800 */
@@ -149,12 +121,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
-
 static const gfx_layout pflayout =
 {
 	16,8,
@@ -189,12 +155,6 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
-
 static MACHINE_DRIVER_START( blstroid )
 
 	/* basic machine hardware */
@@ -223,12 +183,6 @@ static MACHINE_DRIVER_START( blstroid )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
 
 ROM_START( blstroid )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )	/* 4*64k for 68000 code */
@@ -416,12 +370,6 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
-
 static DRIVER_INIT( blstroid )
 {
 	atarigen_eeprom_default = NULL;
@@ -429,12 +377,6 @@ static DRIVER_INIT( blstroid )
 }
 
 
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME( 1987, blstroid, 0,        blstroid, blstroid, blstroid, ROT0, "Atari Games", "Blasteroids (rev 4)", 0 )
 GAME( 1987, blstroi3, blstroid, blstroid, blstroid, blstroid, ROT0, "Atari Games", "Blasteroids (rev 3)", 0 )

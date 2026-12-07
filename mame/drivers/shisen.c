@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Shisen
-
-driver by Nicola Salmoria
-
-***************************************************************************/
+/*
+ * Shisen
+ *
+ * driver by Nicola Salmoria
+ */
 #include "driver.h"
 #include "sndhrdw/m72.h"
 #include "sound/dac.h"
@@ -278,12 +276,6 @@ static MACHINE_DRIVER_START( shisen )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( sichuan2 )
 	ROM_REGION( 0x30000, REGION_CPU1, 0 )	/* 64k+128k for main CPU */

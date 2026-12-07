@@ -1,10 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller, David Haywood
-/***********************************************************************
-
-    DECO Cassette System vidhrdw
-
- ***********************************************************************/
+/*
+ * DECO Cassette System vidhrdw
+ */
 
 #include "driver.h"
 #include "machine/decocass.h"
@@ -80,9 +78,6 @@ static UINT32 tile_offset[32*32] = {
 	0x100,0x101,0x102,0x103,0x104,0x105,0x106,0x107,0x187,0x186,0x185,0x184,0x183,0x182,0x181,0x180,0x300,0x301,0x302,0x303,0x304,0x305,0x306,0x307,0x387,0x386,0x385,0x384,0x383,0x382,0x381,0x380
 };
 
-/********************************************
-    state saving setup
- ********************************************/
 void decocass_video_state_save_init(void)
 {
 	state_save_register_global(watchdog_count);
@@ -98,10 +93,6 @@ void decocass_video_state_save_init(void)
 	state_save_register_global(center_h_shift_space);
 	state_save_register_global(center_v_shift);
 }
-
-/********************************************
-    tilemap callbacks
- ********************************************/
 
 static UINT32 fgvideoram_scan_cols( UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows )
 {
@@ -145,10 +136,6 @@ static void get_fg_tile_info(int tile_index)
 			color_center_bot & 1,
 			0);
 }
-
-/********************************************
-    big object
- ********************************************/
 
 static void draw_object(mame_bitmap *bitmap, const rectangle *cliprect)
 {
@@ -199,16 +186,12 @@ static void draw_center(mame_bitmap *bitmap, const rectangle *cliprect)
 		}
 }
 
-/********************************************
-    memory handlers
- ********************************************/
-
 WRITE8_HANDLER( decocass_paletteram_w )
 {
 	/*
-     * RGB output is inverted and A4 is inverted too
-     * (ME/ input on 1st paletteram, inverter -> ME/ on 2nd)
-     */
+	 * RGB output is inverted and A4 is inverted too
+	 * (ME/ input on 1st paletteram, inverter -> ME/ on 2nd)
+	 */
 	offset = (offset & 31) ^ 16;
 	paletteram_BBGGGRRR_w( offset, ~data );
 }
@@ -278,7 +261,9 @@ WRITE8_HANDLER( decocass_bgvideoram_w )
 	mark_bg_tile_dirty( offset );
 }
 
-/* The watchdog is a 4bit counter counting down every frame */
+/**
+ * The watchdog is a 4bit counter counting down every frame
+ */
 WRITE8_HANDLER( decocass_watchdog_count_w )
 {
 	LOG(1,("decocass_watchdog_count_w: $%02x\n", data));
@@ -294,15 +279,16 @@ WRITE8_HANDLER( decocass_watchdog_flip_w )
 WRITE8_HANDLER( decocass_color_missiles_w )
 {
 	LOG(1,("decocass_color_missiles_w: $%02x\n", data));
-	/* only bits D0-D2 and D4-D6 are connected to
-     * the color RAM demux:
-     * D0-D2 to the IC0 inputs
-     * D4-D6 to the IC1 inputs
-     */
+	/*
+	 * only bits D0-D2 and D4-D6 are connected to
+	 * the color RAM demux:
+	 * D0-D2 to the IC0 inputs
+	 * D4-D6 to the IC1 inputs
+	 */
 	color_missiles = data & 0x77;
 }
 
-/*
+/**
  * D0 - ??
  * D1 - ??
  * D2 - ptn 1/2
@@ -335,15 +321,15 @@ WRITE8_HANDLER( decocass_color_center_bot_w )
 		return;
 	LOG(1,("decocass_color_center_bot_w: $%02x (color:%d, center_bot:%d)\n", data, data&3, data>>4));
 	/*
-     * D7   CL3/4 (swap 2+4)
-     * D6   CL1
-     * D5   CL2
-     * D4   CL4
-     * D3   nc
-     * D2   nc
-     * D1   CLD4
-     * D0   CLD3
-     */
+	 * D7   CL3/4 (swap 2+4)
+	 * D6   CL1
+	 * D5   CL2
+	 * D4   CL4
+	 * D3   nc
+	 * D2   nc
+	 * D1   CLD4
+	 * D0   CLD3
+	 */
 	set_vh_global_attribute( &color_center_bot, data);
 }
 
@@ -401,10 +387,6 @@ WRITE8_HANDLER( decocass_center_v_shift_w )
 	center_v_shift = data;
 }
 
-/********************************************
-    memory handlers
- ********************************************/
-
 static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int color,
 						int sprite_y_adjust, int sprite_y_adjust_flip_screen,
 						UINT8 *sprite_ram, int interleave)
@@ -445,7 +427,7 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int col
 
 		sy += (flip_screen ? -256 : 256);
 
-		// Wrap around
+		/* Wrap around */
 		drawgfx(bitmap,Machine->gfx[1],
 				sprite_ram[offs + interleave],
 				color,
@@ -462,8 +444,10 @@ static void draw_missiles(mame_bitmap *bitmap, const rectangle *cliprect,
 {
 	int i,offs;
 
-	/* Draw the missiles (16 of them) seemingly with alternating colors
-     * from the E302 latch (color_missiles) */
+	/*
+	 * Draw the missiles (16 of them) seemingly with alternating colors
+	 * from the E302 latch (color_missiles)
+	 */
 	for (i = 0, offs = 0; i < 8; i++, offs += 4*interleave)
 	{
 		int sx,sy;

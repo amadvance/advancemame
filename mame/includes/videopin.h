@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Sebastien Monassa
-/*************************************************************************
-
-    Atari Video Pinball hardware
-
-*************************************************************************/
+/*
+ * Atari Video Pinball hardware
+ */
 
 #include "sound/discrete.h"
 
@@ -17,12 +15,8 @@
 #define VIDEOPIN_VOL_DATA		NODE_06
 
 
-/*----------- defined in sndhrdw/videopin.c -----------*/
-
 extern struct discrete_sound_block videopin_discrete_interface[];
 
-
-/*----------- defined in vidhrdw/videopin.c -----------*/
 
 extern UINT8* videopin_video_ram;
 

@@ -1,8 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Peter Trauner
-/******************************************************************************
- PeT mess@utanet.at 2000,2001
-******************************************************************************/
+/*
+ * PeT mess@utanet.at 2000,2001
+ */
 
 #include "driver.h"
 #include "artwork.h"

@@ -1,24 +1,20 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Coates
-/**************************************************************************
-
-    WOW/Votrax SC-01 Emulator
-
-    Mike@Dissfulfils.co.uk
-
-        Modified to match phonemes to words
-
-        Ajudd@quantime.co.uk
-
-**************************************************************************
-
-wow_sh_start  - Start emulation, load samples from Votrax subdirectory
-wow_sh_w      - Write data to votrax port
-wow_sh_status - Return busy status (-1 = busy)
-wow_port_2_r  - Returns status of voice port
-wow_sh_ update- Null
-
-**************************************************************************/
+/*
+ *     WOW/Votrax SC-01 Emulator
+ *
+ *     Mike@Dissfulfils.co.uk
+ *
+ *         Modified to match phonemes to words
+ *
+ *         Ajudd@quantime.co.uk
+ *
+ * wow_sh_start  - Start emulation, load samples from Votrax subdirectory
+ * wow_sh_w      - Write data to votrax port
+ * wow_sh_status - Return busy status (-1 = busy)
+ * wow_port_2_r  - Returns status of voice port
+ * wow_sh_ update- Null
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -27,9 +23,7 @@ wow_sh_ update- Null
 #include "includes/astrocde.h"
 
 
-/****************************************************************************
- * 64 Phonemes - currently 1 sample per phoneme, will be combined sometime!
- ****************************************************************************/
+/* 64 Phonemes - currently 1 sample per phoneme, will be combined sometime! */
 
 static const char *PhonemeTable[65] =
 {
@@ -44,11 +38,13 @@ static const char *PhonemeTable[65] =
  0
 };
 
-/* Missing samples : ready.wav from.wav one.wav bite.wav youl.wav explode.wav if.wav myself.wav back.wav
-   cant.wav do.wav wait.wav worlings.wav very.wav babies.wav breath.wav fire.wav beat.wav rest.wav
-   then.wav never.wav worlock.wav escape.wav door.wav try.wav any.wav harder.wav only.wav meet.wav with.wav
-   doom.wav pop.wav
-   Problems with YOU and YOU'LL and YOU'DD */
+/*
+ * Missing samples : ready.wav from.wav one.wav bite.wav youl.wav explode.wav if.wav myself.wav back.wav
+ * cant.wav do.wav wait.wav worlings.wav very.wav babies.wav breath.wav fire.wav beat.wav rest.wav
+ * then.wav never.wav worlock.wav escape.wav door.wav try.wav any.wav harder.wav only.wav meet.wav with.wav
+ * doom.wav pop.wav
+ * Problems with YOU and YOU'LL and YOU'DD
+ */
 
 static const char *wowWordTable[] =
 {
@@ -175,8 +171,9 @@ int wow_status_r(void)
 	return !sample_playing(0);
 }
 
-/* Read from port 2 (0x12) returns speech status as 0x80 */
-
+/**
+ * Read from port 2 (0x12) returns speech status as 0x80
+ */
 READ8_HANDLER( wow_port_2_r )
 {
 	int Ans;

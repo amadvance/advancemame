@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mirko Buffoni
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -15,21 +11,19 @@ static int palettebank, charbank, spriterambank;
 
 static tilemap *bg_tilemap;
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Iron Horse has three 256x4 palette PROMs (one per gun) and two 256x4
-  lookup table PROMs (one for characters, one for sprites).
-  I don't know for sure how the palette PROMs are connected to the RGB
-  output, but it's probably the usual:
-
-  bit 3 -- 220 ohm resistor  -- RED/GREEN/BLUE
-        -- 470 ohm resistor  -- RED/GREEN/BLUE
-        -- 1  kohm resistor  -- RED/GREEN/BLUE
-  bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Iron Horse has three 256x4 palette PROMs (one per gun) and two 256x4
+ * lookup table PROMs (one for characters, one for sprites).
+ * I don't know for sure how the palette PROMs are connected to the RGB
+ * output, but it's probably the usual:
+ *
+ * bit 3 -- 220 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 470 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 1  kohm resistor  -- RED/GREEN/BLUE
+ * bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
+ */
 PALETTE_INIT( ironhors )
 {
 	int i;
@@ -213,7 +207,7 @@ static void ironhors_draw_sprites( mame_bitmap *bitmap )
 
 			case 0x04:	/* 16x8 */
 				{
-					if (flip_screen) sy += 8; // this fixes the train wheels' position
+					if (flip_screen) sy += 8; /* this fixes the train wheels' position */
 
 					drawgfx(bitmap,Machine->gfx[2],
 							code & ~1,

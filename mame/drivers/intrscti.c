@@ -1,17 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
 /*
-
-Intersecti
-
-No names on the pcb and the only ascii text is in the sound rom "Intersecti". Has a daughterboard with "Serai-Padova-1" on it
-
-Having disassembled the 1911 code roms, I'd guess that there is a rom in the epoxy block.
-
-I've not had a chance to wire up the board yet, but it might be possible to write a trojan to display the rom(s) at $8000
-
-
-*/
+ * Intersecti
+ *
+ * No names on the pcb and the only ascii text is in the sound rom "Intersecti". Has a daughterboard with "Serai-Padova-1" on it
+ *
+ * Having disassembled the 1911 code roms, I'd guess that there is a rom in the epoxy block.
+ *
+ * I've not had a chance to wire up the board yet, but it might be possible to write a trojan to display the rom(s) at $8000
+ */
 
 #include "driver.h"
 
@@ -32,7 +29,7 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0x6000, 0x67ff) AM_WRITE(MWA8_RAM)
-	AM_RANGE(0x7000, 0x77ff) AM_WRITE(MWA8_RAM) AM_BASE(&intrscti_ram) // video ram
+	AM_RANGE(0x7000, 0x77ff) AM_WRITE(MWA8_RAM) AM_BASE(&intrscti_ram) /* video ram */
 	AM_RANGE(0x8000, 0x8fff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
 
@@ -133,7 +130,7 @@ DRIVER_INIT( intrscti )
 	int i;
 	for (i=0x8000;i<0x8fff;i++)
 	{
-		cpu[i]=0xc9; // ret
+		cpu[i]=0xc9; /* ret */
 	}
 }
 

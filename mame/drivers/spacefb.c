@@ -1,126 +1,121 @@
 // license:BSD-3-Clause
 // copyright-holders:Chris Hardy
-/***************************************************************************
-
-Space Firebird memory map (preliminary)
-
-  Memory Map figured out by Chris Hardy, Paul Johnson and Andy Clark
-  MAME driver by Chris Hardy
-
-  Schematics scanned and provided by James Twine
-  Thanks to Gary Walton for lending me his REAL Space Firebird
-
-  The way the sprites are drawn ARE correct. They are identical to the real
-  pcb.
-
-TODO
-    - Add Starfield. It is NOT a Galaxians starfield
-    - Need to verify that the red background is correct. Currently every sprite has 8x8 or 4x4 opaque pixels.
-      This is correct for the sprite over sprite graphics, but maybe incorrect for the background colour and stars
-
-0000-3FFF ROM       Code
-8000-83FF RAM       Sprite RAM
-C000-C7FF RAM       Game ram
-
-IO Ports
-
-IN:
-Port 0 - Player 1 I/O
-Port 1 - Player 2 I/O
-Port 2 - P1/P2 Start Test and Service
-Port 3 - Dipswitch
-
-
-OUT:
-Port 0 - RV,VREF and CREF
-Port 1 - Comms to the Sound card (via 8212 latch)
-Port 2 - Video contrast values (used by sound board only)
-Port 3 - Unused
-
-
-IN:
-Port 0
-
-   bit 0 = Player 1 Right
-   bit 1 = Player 1 Left
-   bit 2 = unused
-   bit 3 = unused
-   bit 4 = Player 1 Escape
-   bit 5 = unused
-   bit 6 = unused
-   bit 7 = Player 1 Fire
-
-Port 1
-
-   bit 0 = Player 2 Right
-   bit 1 = Player 2 Left
-   bit 2 = unused
-   bit 3 = unused
-   bit 4 = Player 2 Escape
-   bit 5 = unused
-   bit 6 = unused
-   bit 7 = Player 2 Fire
-
-Port 2
-
-   bit 0 = unused
-   bit 1 = unused
-   bit 2 = Start 1 Player game
-   bit 3 = Start 2 Players game
-   bit 4 = unused
-   bit 5 = unused
-   bit 6 = Test switch
-   bit 7 = Coin and Service switch
-
-Port 3
-
-   bit 0 = Dipswitch 1
-   bit 1 = Dipswitch 2
-   bit 2 = Dipswitch 3
-   bit 3 = Dipswitch 4
-   bit 4 = Dipswitch 5
-   bit 5 = Dipswitch 6
-   bit 6 = unused (Debug switch - Code jumps to $3800 on reset if on)
-   bit 7 = unused
-
-OUT:
-Port 0 - Video
-
-   bit 0 = Screen flip. (RV)
-   bit 1 = unused
-   bit 2 = unused
-   bit 3 = unused
-   bit 4 = unused
-   bit 5 = Char/Sprite Bank switch (VREF)
-   bit 6 = Turns on Bit 2 of the color PROM. Used to change the bird colors. (CREF)
-   bit 7 = unused
-
-Port 1
-    bit 0 = discrete sound (Enemy death)
-    bit 1 = INT to 8035
-    bit 2 = T1 input to 8035
-    bit 3 = PB4 input to 8035
-    bit 4 = PB5 input to 8035
-    bit 5 = T0 input to 8035
-    bit 6 = discrete sound (Ship fire)
-    bit 7 = discrete sound (Explosion noise)
-
-Port 2 - Video control
-
-These are passed to the sound board and are used to produce a
-red flash effect when you die.
-
-   bit 0 = CONT R       Changes contrast of the red/green/blue part of the stars. This is used to make the starfield flicker
-   bit 1 = CONT G
-   bit 2 = CONT B
-   bit 3 = ALRD         Turns background red on
-   bit 4 = ALBU         Turns background blue on
-   bit 5 = unused
-   bit 6 = unused
-   bit 7 = ALBA         Turns on Starfield or turns background colour to white
-
-
-***************************************************************************/
+/*
+ * Space Firebird memory map (preliminary)
+ *
+ *   Memory Map figured out by Chris Hardy, Paul Johnson and Andy Clark
+ *   MAME driver by Chris Hardy
+ *
+ *   Schematics scanned and provided by James Twine
+ *   Thanks to Gary Walton for lending me his REAL Space Firebird
+ *
+ *   The way the sprites are drawn ARE correct. They are identical to the real
+ *   pcb.
+ *
+ * TODO
+ *     - Add Starfield. It is NOT a Galaxians starfield
+ *     - Need to verify that the red background is correct. Currently every sprite has 8x8 or 4x4 opaque pixels.
+ *       This is correct for the sprite over sprite graphics, but maybe incorrect for the background colour and stars
+ *
+ * 0000-3FFF ROM       Code
+ * 8000-83FF RAM       Sprite RAM
+ * C000-C7FF RAM       Game ram
+ *
+ * IO Ports
+ *
+ * IN:
+ * Port 0 - Player 1 I/O
+ * Port 1 - Player 2 I/O
+ * Port 2 - P1/P2 Start Test and Service
+ * Port 3 - Dipswitch
+ *
+ * OUT:
+ * Port 0 - RV,VREF and CREF
+ * Port 1 - Comms to the Sound card (via 8212 latch)
+ * Port 2 - Video contrast values (used by sound board only)
+ * Port 3 - Unused
+ *
+ * IN:
+ * Port 0
+ *
+ *    bit 0 = Player 1 Right
+ *    bit 1 = Player 1 Left
+ *    bit 2 = unused
+ *    bit 3 = unused
+ *    bit 4 = Player 1 Escape
+ *    bit 5 = unused
+ *    bit 6 = unused
+ *    bit 7 = Player 1 Fire
+ *
+ * Port 1
+ *
+ *    bit 0 = Player 2 Right
+ *    bit 1 = Player 2 Left
+ *    bit 2 = unused
+ *    bit 3 = unused
+ *    bit 4 = Player 2 Escape
+ *    bit 5 = unused
+ *    bit 6 = unused
+ *    bit 7 = Player 2 Fire
+ *
+ * Port 2
+ *
+ *    bit 0 = unused
+ *    bit 1 = unused
+ *    bit 2 = Start 1 Player game
+ *    bit 3 = Start 2 Players game
+ *    bit 4 = unused
+ *    bit 5 = unused
+ *    bit 6 = Test switch
+ *    bit 7 = Coin and Service switch
+ *
+ * Port 3
+ *
+ *    bit 0 = Dipswitch 1
+ *    bit 1 = Dipswitch 2
+ *    bit 2 = Dipswitch 3
+ *    bit 3 = Dipswitch 4
+ *    bit 4 = Dipswitch 5
+ *    bit 5 = Dipswitch 6
+ *    bit 6 = unused (Debug switch - Code jumps to $3800 on reset if on)
+ *    bit 7 = unused
+ *
+ * OUT:
+ * Port 0 - Video
+ *
+ *    bit 0 = Screen flip. (RV)
+ *    bit 1 = unused
+ *    bit 2 = unused
+ *    bit 3 = unused
+ *    bit 4 = unused
+ *    bit 5 = Char/Sprite Bank switch (VREF)
+ *    bit 6 = Turns on Bit 2 of the color PROM. Used to change the bird colors. (CREF)
+ *    bit 7 = unused
+ *
+ * Port 1
+ *     bit 0 = discrete sound (Enemy death)
+ *     bit 1 = INT to 8035
+ *     bit 2 = T1 input to 8035
+ *     bit 3 = PB4 input to 8035
+ *     bit 4 = PB5 input to 8035
+ *     bit 5 = T0 input to 8035
+ *     bit 6 = discrete sound (Ship fire)
+ *     bit 7 = discrete sound (Explosion noise)
+ *
+ * Port 2 - Video control
+ *
+ * These are passed to the sound board and are used to produce a
+ * red flash effect when you die.
+ *
+ *    bit 0 = CONT R       Changes contrast of the red/green/blue part of the stars. This is used to make the starfield flicker
+ *    bit 1 = CONT G
+ *    bit 2 = CONT B
+ *    bit 3 = ALRD         Turns background red on
+ *    bit 4 = ALBU         Turns background blue on
+ *    bit 5 = unused
+ *    bit 6 = unused
+ *    bit 7 = ALBA         Turns on Starfield or turns background colour to white
+ */
 
 #include "driver.h"
 #include "cpu/i8039/i8039.h"
@@ -187,13 +182,13 @@ static WRITE8_HANDLER( spacefb_port_1_w )
 	bit6 = bit;
 
 /*
-    Explosion Noise
-
-    Actual sample has a bit of attack at the start, but these doesn't seem to be an easy way
-    to play the attack part, then loop the middle bit until the sample is turned off
-    Fortunately it seems like the recorded sample of the spaceship death is the longest the sample plays for.
-    We loop it just in case it runs out
-*/
+ * Explosion Noise
+ *
+ * Actual sample has a bit of attack at the start, but these doesn't seem to be an easy way
+ * to play the attack part, then loop the middle bit until the sample is turned off
+ * Fortunately it seems like the recorded sample of the spaceship death is the longest the sample plays for.
+ * We loop it just in case it runs out
+ */
 	bit = 1-((data >> 7) & 1);
 	if (bit ^ bit7)
 	{

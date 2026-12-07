@@ -1,11 +1,10 @@
 // license:GPL-2.0+
 // copyright-holders:Dirk Best
-/******************************************************************************
-	SYM-1
-
-	PeT mess@utanet.at May 2000
-
-******************************************************************************/
+/*
+ * SYM-1
+ *
+ * PeT mess@utanet.at May 2000
+ */
 #include "driver.h"
 #include "artwork.h"
 #include "vidhrdw/generic.h"

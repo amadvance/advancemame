@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 #include "includes/crbaloon.h"
@@ -17,18 +13,16 @@ INT8 crbaloon_collision;
 
 static tilemap *bg_tilemap;
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Crazy Balloon has no PROMs, the color code directly maps to a color:
-  all bits are inverted
-  bit 3 HALF (intensity)
-  bit 2 BLUE
-  bit 1 GREEN
-  bit 0 RED
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Crazy Balloon has no PROMs, the color code directly maps to a color:
+ * all bits are inverted
+ * bit 3 HALF (intensity)
+ * bit 2 BLUE
+ * bit 1 GREEN
+ * bit 0 RED
+ */
 PALETTE_INIT( crbaloon )
 {
 	int i;
@@ -121,7 +115,7 @@ static void crbaloon_draw_sprites( mame_bitmap *bitmap )
 	int x,y;
 
 	/* Check Collision - Draw balloon in background colour, if no */
-    /* collision occured, bitmap will be same as tmpbitmap        */
+    /* collision occured, bitmap will be same as tmpbitmap */
 
 	int bx = spritectrl[1];
 	int by = spritectrl[2] - 32;

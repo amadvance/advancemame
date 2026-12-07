@@ -1,15 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/*****************************************************************************
+/*
+ * Portable 6502/65c02/65sc02/6510/n2a03 emulator interface
  *
- *   m6502.h
- *   Portable 6502/65c02/65sc02/6510/n2a03 emulator interface
- *
- *   Copyright (c) 1998,1999,2000 Juergen Buchmueller, all rights reserved.
- *   65sc02 core Copyright (c) 2000 Peter Trauner.
- *   Deco16 portions Copyright (c) 2001 Bryan McPhail.
- *
- *****************************************************************************/
+ * Copyright (c) 1998,1999,2000 Juergen Buchmueller, all rights reserved.
+ * 65sc02 core Copyright (c) 2000 Peter Trauner.
+ * Deco16 portions Copyright (c) 2001 Bryan McPhail.
+ */
 /* 2.February 2000 PeT added 65sc02 subtype */
 
 #ifndef _M6502_H
@@ -44,9 +41,11 @@ enum {
 };
 
 #define M6502_IRQ_LINE		0
-/* use cpunum_set_input_line(cpu, M6502_SET_OVERFLOW, level)
-   to change level of the so input line
-   positiv edge sets overflow flag */
+/*
+ * use cpunum_set_input_line(cpu, M6502_SET_OVERFLOW, level)
+ * to change level of the so input line
+ * positiv edge sets overflow flag
+ */
 #define M6502_SET_OVERFLOW	1
 
 enum
@@ -65,9 +64,6 @@ extern void m6502_get_info(UINT32 state, union cpuinfo *info);
 extern unsigned m6502_dasm(char *buffer, offs_t pc, UINT8 *oprom, UINT8 *opram, int bytes);
 #endif
 
-/****************************************************************************
- * The 6510
- ****************************************************************************/
 #if (HAS_M6510)
 #define M6510_A 						M6502_A
 #define M6510_X 						M6502_X
@@ -147,9 +143,6 @@ extern void m8502_get_info(UINT32 state, union cpuinfo *info);
 #endif
 
 
-/****************************************************************************
- * The 2A03 (NES 6502 without decimal mode ADC/SBC)
- ****************************************************************************/
 #if (HAS_N2A03)
 #define N2A03_A 						M6502_A
 #define N2A03_X 						M6502_X
@@ -168,17 +161,16 @@ extern void n2a03_get_info(UINT32 state, union cpuinfo *info);
 
 #define N2A03_DEFAULTCLOCK (21477272.724 / 12)
 
-/* The N2A03 is integrally tied to its PSG (they're on the same die).
-   Bit 7 of address $4011 (the PSG's DPCM control register), when set,
-   causes an IRQ to be generated.  This function allows the IRQ to be called
-   from the PSG core when such an occasion arises. */
+/*
+ * The N2A03 is integrally tied to its PSG (they're on the same die).
+ * Bit 7 of address $4011 (the PSG's DPCM control register), when set,
+ * causes an IRQ to be generated.  This function allows the IRQ to be called
+ * from the PSG core when such an occasion arises.
+ */
 extern void n2a03_irq(void);
 #endif
 
 
-/****************************************************************************
- * The 65C02
- ****************************************************************************/
 #if (HAS_M65C02)
 #define M65C02_A						M6502_A
 #define M65C02_X						M6502_X
@@ -201,9 +193,6 @@ extern unsigned m65c02_dasm(char *buffer, offs_t pc, UINT8 *oprom, UINT8 *opram,
 
 #endif
 
-/****************************************************************************
- * The 65SC02
- ****************************************************************************/
 #if (HAS_M65SC02)
 #define M65SC02_A						M6502_A
 #define M65SC02_X						M6502_X
@@ -225,9 +214,6 @@ extern unsigned m65sc02_dasm(char *buffer, offs_t pc, UINT8 *oprom, UINT8 *opram
 #endif
 #endif
 
-/****************************************************************************
- * The DECO CPU16
- ****************************************************************************/
 #if (HAS_DECO16)
 #define DECO16_A						M6502_A
 #define DECO16_X						M6502_X

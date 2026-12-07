@@ -1,42 +1,42 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Samuel Neves, Peter Wilhelmsen, Morten Shearman Kirkegaard
-/* Sega Compression (and encryption) device
-
-    315-5838 - Decathlete (ST-V)
-    317-0229 - Dead or Alive (Model 2A)
-    317-0229 - Name Club / Name Club Ver 2 (ST-V) (tested as RCDD2 in the service menu!)
-    317-0230 - Winnie The Pooh Vol 2 / 3
-    317-0231 - Print Club Love Love / Print Club Love Love Ver 2 (ST-V)
-
-    Several Print Club (ST-V) carts have
-    an unpopulated space marked '317-0229' on the PCB
-
-    Package Type: TQFP100
-
-    Decathlete accesses the chip at 2 different addresses.
-
-    Dead of Alive has the source data in RAM, not ROM.
-    This is similar to how some 5881 games were set up, with the ST-V versions decrypting
-    data directly from ROM and the Model 2 ones using a RAM source buffer.
-
-    Decathlete decompresses all graphic data with the chip.
-
-    The Name Club games use the chip for decompressing data for the printer (full size
-    versions of the graphics?)
-
-    Print Club Love Love decrypts some start up code/data required for booting.
-
-    Dead or Alive decrypts a string that is checked on startup, nothing else.
-
-*/
+/*
+ * Sega Compression (and encryption) device
+ *
+ *  315-5838 - Decathlete (ST-V)
+ *  317-0229 - Dead or Alive (Model 2A)
+ *  317-0229 - Name Club / Name Club Ver 2 (ST-V) (tested as RCDD2 in the service menu!)
+ *  317-0230 - Winnie The Pooh Vol 2 / 3
+ *  317-0231 - Print Club Love Love / Print Club Love Love Ver 2 (ST-V)
+ *
+ *  Several Print Club (ST-V) carts have
+ *  an unpopulated space marked '317-0229' on the PCB
+ *
+ *  Package Type: TQFP100
+ *
+ *  Decathlete accesses the chip at 2 different addresses.
+ *
+ *  Dead of Alive has the source data in RAM, not ROM.
+ *  This is similar to how some 5881 games were set up, with the ST-V versions decrypting
+ *  data directly from ROM and the Model 2 ones using a RAM source buffer.
+ *
+ *  Decathlete decompresses all graphic data with the chip.
+ *
+ *  The Name Club games use the chip for decompressing data for the printer (full size
+ *  versions of the graphics?)
+ *
+ *  Print Club Love Love decrypts some start up code/data required for booting.
+ *
+ *  Dead or Alive decrypts a string that is checked on startup, nothing else.
+ */
 
 /*
-    Differences from MAME:
-
-    Written in C: a fixed word substitution followed by a programmable prefix
-    decompression. The four variants differ only in the substitution (routing,
-    tables and affine masks).
-*/
+ * Differences from MAME:
+ *
+ * Written in C: a fixed word substitution followed by a programmable prefix
+ * decompression. The four variants differ only in the substitution (routing,
+ * tables and affine masks).
+ */
 
 #include "driver.h"
 #include "state.h"

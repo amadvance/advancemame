@@ -1,57 +1,51 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia, David Haywood
-/***************************************************************************
-
-                              -= Metro Games =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-
-Note:   if MAME_DEBUG is defined, pressing Z with:
-
-                Q       Shows Layer 0
-                W       Shows Layer 1
-                E       Shows Layer 2
-                A       Shows Sprites
-
-        Keys can be used together!
-
-
-                            [ 3 Scrolling Layers ]
-
-        There is memory for a huge layer, but the actual tilemap
-        is a smaller window (of fixed size) carved from anywhere
-        inside that layer.
-
-        Tile Size:                  8 x 8 x 4
-        (later games can switch to  8 x 8 x 8, 16 x 16 x 4/8 at run time)
-
-        Big Layer Size:         2048 x 2048 (8x8 tiles) or 4096 x 4096 (16x16 tiles)
-
-        Tilemap Window Size:    512 x 256 (8x8 tiles) or 1024 x 512 (16x16 tiles)
-
-        The tile codes in memory do not map directly to tiles. They
-        are indexes into a table (with 0x200 entries) that defines
-        a virtual set of tiles for the 3 layers. Each entry in that
-        table adds 16 tiles to the set of available tiles, and decides
-        their color code.
-
-        Tile code with their msbit set are different as they mean:
-        draw a tile filled with a single color (0-1ff)
-
-
-                            [ 512 Zooming Sprites ]
-
-        The sprites are NOT tile based: the "tile" size can vary from
-        8 to 64 (independently for width and height) with an 8 pixel
-        granularity. The "tile" address is a multiple of 8x8 pixels.
-
-        Each sprite can be shrinked to ~1/4 or enlarged to ~32x following
-        an exponential curve of sizes (with one zoom value for both width
-        and height)
-
-
-***************************************************************************/
+/*
+ *                               -= Metro Games =-
+ *
+ *                     driver by   Luca Elia (l.elia@tin.it)
+ *
+ * Note:   if MAME_DEBUG is defined, pressing Z with:
+ *
+ *                 Q       Shows Layer 0
+ *                 W       Shows Layer 1
+ *                 E       Shows Layer 2
+ *                 A       Shows Sprites
+ *
+ *         Keys can be used together!
+ *
+ *                             [ 3 Scrolling Layers ]
+ *
+ *         There is memory for a huge layer, but the actual tilemap
+ *         is a smaller window (of fixed size) carved from anywhere
+ *         inside that layer.
+ *
+ *         Tile Size:                  8 x 8 x 4
+ *         (later games can switch to  8 x 8 x 8, 16 x 16 x 4/8 at run time)
+ *
+ *         Big Layer Size:         2048 x 2048 (8x8 tiles) or 4096 x 4096 (16x16 tiles)
+ *
+ *         Tilemap Window Size:    512 x 256 (8x8 tiles) or 1024 x 512 (16x16 tiles)
+ *
+ *         The tile codes in memory do not map directly to tiles. They
+ *         are indexes into a table (with 0x200 entries) that defines
+ *         a virtual set of tiles for the 3 layers. Each entry in that
+ *         table adds 16 tiles to the set of available tiles, and decides
+ *         their color code.
+ *
+ *         Tile code with their msbit set are different as they mean:
+ *         draw a tile filled with a single color (0-1ff)
+ *
+ *                             [ 512 Zooming Sprites ]
+ *
+ *         The sprites are NOT tile based: the "tile" size can vary from
+ *         8 to 64 (independently for width and height) with an 8 pixel
+ *         granularity. The "tile" address is a multiple of 8x8 pixels.
+ *
+ *         Each sprite can be shrinked to ~1/4 or enlarged to ~32x following
+ *         an exponential curve of sizes (with one zoom value for both width
+ *         and height)
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -120,14 +114,6 @@ UINT32 tilemap_scan_gstrik2( UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num
 }
 
 
-/***************************************************************************
-
-
-                            Palette GGGGGRRRRRBBBBBx
-
-
-***************************************************************************/
-
 WRITE16_HANDLER( metro_paletteram_w )
 {
 	int r,g,b;
@@ -143,34 +129,24 @@ WRITE16_HANDLER( metro_paletteram_w )
 }
 
 
-/***************************************************************************
+/*
+ *                     Tilemaps: Tiles Set & Window
+ *
+ * Each entry in the Tiles Set RAM uses 2 words to specify a starting
+ * tile code and a color code. This adds 16 consecutive tiles with
+ * that color code to the set of available tiles.
+ *
+ *     Offset:     Bits:                   Value:
+ *
+ *     0.w         fedc ---- ---- ----
+ *                 ---- ba98 7654 ----     Color Code
+ *                 ---- ---- ---- 3210     Code High Bits
+ *
+ *     2.w                                 Code Low Bits
+ */
 
 
-                        Tilemaps: Tiles Set & Window
-
-    Each entry in the Tiles Set RAM uses 2 words to specify a starting
-    tile code and a color code. This adds 16 consecutive tiles with
-    that color code to the set of available tiles.
-
-        Offset:     Bits:                   Value:
-
-        0.w         fedc ---- ---- ----
-                    ---- ba98 7654 ----     Color Code
-                    ---- ---- ---- 3210     Code High Bits
-
-        2.w                                 Code Low Bits
-
-
-***************************************************************************/
-
-
-/***************************************************************************
-
-
-                            Tilemaps: Rendering
-
-
-***************************************************************************/
+/* Tilemaps: Rendering */
 
 static tilemap *bg_tilemap[3];
 static tilemap *tilemap_16x16[3];
@@ -185,11 +161,15 @@ static UINT8 *empty_tiles;
 
 #define WIN_NX		(0x40)
 #define WIN_NY		(0x20)
-//#define WIN_NX        (0x40+1)
-//#define WIN_NY        (0x20+1)
+/*
+ * #define WIN_NX        (0x40+1)
+ * #define WIN_NY        (0x20+1)
+ */
 
 
-/* 8x8x4 tiles only */
+/**
+ * 8x8x4 tiles only
+ */
 INLINE void get_tile_info(int tile_index,int layer,UINT16 *vram)
 {
 	UINT16 code;
@@ -226,8 +206,10 @@ INLINE void get_tile_info(int tile_index,int layer,UINT16 *vram)
 }
 
 
-/* 8x8x4 or 8x8x8 tiles. It's the tile's color that decides: if its low 4
-   bits are high ($f,$1f,$2f etc) the tile is 8bpp, otherwise it's 4bpp */
+/**
+ * 8x8x4 or 8x8x8 tiles. It's the tile's color that decides: if its low 4
+ * bits are high ($f,$1f,$2f etc) the tile is 8bpp, otherwise it's 4bpp
+ */
 INLINE void get_tile_info_8bit(int tile_index,int layer,UINT16 *vram)
 {
 	UINT16 code;
@@ -269,8 +251,10 @@ INLINE void get_tile_info_8bit(int tile_index,int layer,UINT16 *vram)
 				TILE_FLIPXY((code & 0x6000) >> 13));
 }
 
-/* 16x16x4 or 16x16x8 tiles. It's the tile's color that decides: if its low 4
-   bits are high ($f,$1f,$2f etc) the tile is 8bpp, otherwise it's 4bpp */
+/**
+ * 16x16x4 or 16x16x8 tiles. It's the tile's color that decides: if its low 4
+ * bits are high ($f,$1f,$2f etc) the tile is 8bpp, otherwise it's 4bpp
+ */
 INLINE void get_tile_info_16x16_8bit(int tile_index,int layer,UINT16 *vram)
 {
 	UINT16 code;
@@ -354,7 +338,9 @@ WRITE16_HANDLER( metro_vram_2_w ) { metro_vram_w(offset,data,mem_mask,2,metro_vr
 
 
 
-/* Dirty the relevant tilemap when its window changes */
+/**
+ * Dirty the relevant tilemap when its window changes
+ */
 WRITE16_HANDLER( metro_window_w )
 {
 	UINT16 olddata = metro_window[offset];
@@ -369,21 +355,13 @@ WRITE16_HANDLER( metro_window_w )
 
 
 
-/***************************************************************************
-
-
-                            Video Init Routines
-
-
-***************************************************************************/
-
 /*
- Sprites are not tile based, so we decode their graphics at runtime.
-
- We can't do it at startup because drawgfx requires the tiles to be
- pre-rotated to support vertical games, and that, in turn, requires
- the tile's sizes to be known at startup - which we don't!
-*/
+ * Sprites are not tile based, so we decode their graphics at runtime.
+ *
+ * We can't do it at startup because drawgfx requires the tiles to be
+ * pre-rotated to support vertical games, and that, in turn, requires
+ * the tile's sizes to be known at startup - which we don't!
+ */
 
 int metro_sprite_xoffs, metro_sprite_yoffs;
 
@@ -534,68 +512,61 @@ VIDEO_START( gstrik2 )
 	return 0;
 }
 
-/***************************************************************************
-
-                                Video Registers
-
-
-        Offset:     Bits:                   Value:
-
-        0.w                                 Number Of Sprites To Draw
-        2.w         f--- ---- ---- ----     Disable Sprites Layer Priority
-                    -edc ---- ---- ----
-                    ---- ba-- ---- ----     Sprites Masked Layer
-                    ---- --98 ---- ----     Sprites Priority
-                    ---- ---- 765- ----
-                    ---- ---- ---4 3210     Sprites Masked Number
-        4.w                                 Sprites Y Offset
-        6.w                                 Sprites X Offset
-        8.w                                 Sprites Color Codes Start
-
-        -
-
-        10.w        fedc ba98 76-- ----
-                    ---- ---- --54 ----     Layer 2 Priority (3 backmost, 0 frontmost)
-                    ---- ---- ---- 32--     Layer 1 Priority
-                    ---- ---- ---- --10     Layer 0 Priority
-
-        12.w                                Backround Color
-
-
-***************************************************************************/
+/*
+ *                         Video Registers
+ *
+ * Offset:     Bits:                   Value:
+ *
+ * 0.w                                 Number Of Sprites To Draw
+ * 2.w         f--- ---- ---- ----     Disable Sprites Layer Priority
+ *             -edc ---- ---- ----
+ *             ---- ba-- ---- ----     Sprites Masked Layer
+ *             ---- --98 ---- ----     Sprites Priority
+ *             ---- ---- 765- ----
+ *             ---- ---- ---4 3210     Sprites Masked Number
+ * 4.w                                 Sprites Y Offset
+ * 6.w                                 Sprites X Offset
+ * 8.w                                 Sprites Color Codes Start
+ *
+ * -
+ *
+ * 10.w        fedc ba98 76-- ----
+ *             ---- ---- --54 ----     Layer 2 Priority (3 backmost, 0 frontmost)
+ *             ---- ---- ---- 32--     Layer 1 Priority
+ *             ---- ---- ---- --10     Layer 0 Priority
+ *
+ * 12.w                                Backround Color
+ */
 
 
 
-/***************************************************************************
+/*
+ *                                 Sprites Drawing
+ *
+ *         Offset:     Bits:                   Value:
+ *
+ *         0.w         fedc b--- ---- ----     Priority (0 = Max)
+ *                     ---- -a98 7654 3210     X
+ *
+ *         2.w         fedc ba-- ---- ----     Zoom (Both X & Y)
+ *                     ---- --98 7654 3210     Y
+ *
+ *         4.w         f--- ---- ---- ----     Flip X
+ *                     -e-- ---- ---- ----     Flip Y
+ *                     --dc b--- ---- ----     Size X *
+ *                     ---- -a98 ---- ----     Size Y *
+ *                     ---- ---- 7654 ----     Color
+ *                     ---- ---- ---- 3210     Code High Bits **
+ *
+ *         6.w                                 Code Low Bits  **
+ *
+ * *  8 pixel increments
+ * ** 8x8 pixel increments
+ */
 
-
-                                Sprites Drawing
-
-
-        Offset:     Bits:                   Value:
-
-        0.w         fedc b--- ---- ----     Priority (0 = Max)
-                    ---- -a98 7654 3210     X
-
-        2.w         fedc ba-- ---- ----     Zoom (Both X & Y)
-                    ---- --98 7654 3210     Y
-
-        4.w         f--- ---- ---- ----     Flip X
-                    -e-- ---- ---- ----     Flip Y
-                    --dc b--- ---- ----     Size X *
-                    ---- -a98 ---- ----     Size Y *
-                    ---- ---- 7654 ----     Color
-                    ---- ---- ---- 3210     Code High Bits **
-
-        6.w                                 Code Low Bits  **
-
-*  8 pixel increments
-** 8x8 pixel increments
-
-***************************************************************************/
-
-/* Draw sprites */
-
+/**
+ * Draw sprites
+ */
 void metro_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	const int region		=	REGION_GFX1;
@@ -753,16 +724,8 @@ void metro_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 
 
 
-/***************************************************************************
-
-
-                                Screen Drawing
-
-
-***************************************************************************/
-
 void metro_tilemap_draw	(mame_bitmap *bitmap, const rectangle *cliprect, tilemap *tmap, UINT32 flags, UINT32 priority,
-						 int sx, int sy, int wx, int wy)	// scroll & window values
+						 int sx, int sy, int wx, int wy)	/* scroll & window values */
 {
 #if 1
 		tilemap_set_scrollx(tmap, 0, sx - wx + (wx & 7));
@@ -808,9 +771,11 @@ void metro_tilemap_draw	(mame_bitmap *bitmap, const rectangle *cliprect, tilemap
 		if (clip.min_y < Machine->visible_area.min_y)	clip.min_y = Machine->visible_area.min_y;
 		if (clip.max_y > Machine->visible_area.max_y)	clip.max_y = Machine->visible_area.max_y;
 
-		/* The clip region's width must be a multiple of 8!
-           This fact renderes the function useless, as far as
-           we are concerned! */
+		/*
+		 * The clip region's width must be a multiple of 8!
+		 * This fact renderes the function useless, as far as
+		 * we are concerned!
+		 */
 		tilemap_set_clip(tmap, &clip);
 		tilemap_draw(bitmap,cliprect,tmap, flags, priority);
 	}
@@ -818,14 +783,16 @@ void metro_tilemap_draw	(mame_bitmap *bitmap, const rectangle *cliprect, tilemap
 }
 
 
-/* Draw all the layers that match the given priority */
+/**
+ * Draw all the layers that match the given priority
+ */
 static void draw_layers(mame_bitmap *bitmap, const rectangle *cliprect, int pri, int layers_ctrl)
 {
 	UINT16 layers_pri = metro_videoregs[0x10/2];
 	int layer;
 
 	/* Draw all the layers with priority == pri */
-	for (layer = 2; layer >= 0; layer--)	// tilemap[2] below?
+	for (layer = 2; layer >= 0; layer--)	/* tilemap[2] below? */
 	{
 		if ( pri == ((layers_pri >> (layer*2)) & 3) )
 		{
@@ -833,7 +800,7 @@ static void draw_layers(mame_bitmap *bitmap, const rectangle *cliprect, int pri,
 			UINT16 sy = metro_scroll[layer * 2 + 0];	UINT16 sx = metro_scroll[layer * 2 + 1];
 			UINT16 wy = metro_window[layer * 2 + 0];	UINT16 wx = metro_window[layer * 2 + 1];
 
-			if (layers_ctrl & (1<<layer))	// for debug
+			if (layers_ctrl & (1<<layer))	/* for debug */
 			{
 				/* Only *one* of tilemap_16x16 & tilemap is enabled at any given time! */
 				metro_tilemap_draw(bitmap,cliprect,bg_tilemap[layer], 0, 1<<(3-pri), sx, sy, wx, wy);
@@ -845,7 +812,9 @@ static void draw_layers(mame_bitmap *bitmap, const rectangle *cliprect, int pri,
 
 
 
-/* Dirty tilemaps when the tiles set changes */
+/**
+ * Dirty tilemaps when the tiles set changes
+ */
 static void dirty_tiles(int layer,UINT16 *vram,UINT8 *dirtyindex)
 {
 	int col,row;
@@ -910,23 +879,27 @@ VIDEO_UPDATE( metro )
 	fillbitmap(priority_bitmap,0,cliprect);
 	fillbitmap(bitmap,Machine->pens[((metro_videoregs[0x12/2] & 0x0fff) ^ 0x0ff) + 0x1000],cliprect);
 
-	/*  Screen Control Register:
-
-        f--- ---- ---- ----     ?
-        -edc b--- ---- ----
-        ---- -a98 ---- ----     ? Leds
-        ---- ---- 7--- ----     16x16 Tiles (Layer 2)
-        ---- ---- -6-- ----     16x16 Tiles (Layer 1)
-        ---- ---- --5- ----     16x16 Tiles (Layer 0)
-        ---- ---- ---4 32--
-        ---- ---- ---- --1-     ? Blank Screen
-        ---- ---- ---- ---0     Flip  Screen    */
+	/*
+	 * Screen Control Register:
+	 *
+	 * f--- ---- ---- ----     ?
+	 * -edc b--- ---- ----
+	 * ---- -a98 ---- ----     ? Leds
+	 * ---- ---- 7--- ----     16x16 Tiles (Layer 2)
+	 * ---- ---- -6-- ----     16x16 Tiles (Layer 1)
+	 * ---- ---- --5- ----     16x16 Tiles (Layer 0)
+	 * ---- ---- ---4 32--
+	 * ---- ---- ---- --1-     ? Blank Screen
+	 * ---- ---- ---- ---0     Flip  Screen
+	 */
 	if (screenctrl & 2)	return;
 	flip_screen_set(screenctrl & 1);
 
-	/* If the game supports 16x16 tiles, make sure that the
-       16x16 and 8x8 tilemaps of a given layer are not simultaneously
-       enabled! */
+	/*
+	 * If the game supports 16x16 tiles, make sure that the
+	 * 16x16 and 8x8 tilemaps of a given layer are not simultaneously
+	 * enabled!
+	 */
 	if (support_16x16)
 	{
 		int layer;

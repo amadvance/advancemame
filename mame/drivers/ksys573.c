@@ -1,338 +1,328 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, smf
-/***************************************************************************
-
-  Konami System 573
-  ===========================================================
-  Driver by R. Belmont & smf
-
-  NOTE: The first time you run each game, it will go through a special initialization
-  procedure.  This can be quite lengthy (in the case of Dark Horse Legend).  Let it
-  complete all the way before exiting MAME and you will not have to do it again!
-
-  NOTE 2: The first time you run Konami 80's Gallery, it will dump you on a clock
-  setting screen.  Press DOWN to select "SAVE AND EXIT" then press player 1 START
-  to continue.
-
-  Note 4: Some games require you to press f2 to skip the rtc cleared note.
-
-  -----------------------------------------------------------------------------------------
-
-  System 573 Hardware Overview
-  Konami, 1998-2001
-
-  This system uses Konami PSX-based hardware with an ATAPI CDROM drive.
-  GunMania (and probably GunMania Zone Plus) has no CDROM drive.
-  There is a slot for a security cart (cart is installed in CN14) and also a PCMCIA card slot.
-  The main board and CDROM drive are housed in a black metal box. GunMania doesn't have that box.
-  The games can be swapped by exchanging the CDROM disc and the security cart, whereby the main-board
-  FlashROMs are re-programmed after a small wait. On subsequent power-ups, there is a check to test if the
-  contents of the FlashROMs matches the CDROM, then the game boots up immediately.
-
-  PCMCIA card slot is used by Dance Dance Revolution (2ndMIX link ver. and later),
-  GUITARFREAKS (2ndMIX link ver. and later), drummania (7thMIX and later), and GunMania.
-  DDR and GF: 32M flash card is used to store edit data (players can edit data by PlayStation
-  console, and send data to arcade machine via PS memory card).
-  DM and GF: network PCB unit (for e-AMUSEMENT) is connected via PCMCIA slot.
-  GM: unknown (program data is stored in flash card?)
-
-  The games that run on this system include...
-
-  Game                                                Year       Hardware Code     CD Code
-  --------------------------------------------------------------------------------------------
-P Anime Champ                                         2000.12    GCA07 JA          (no CD)
-P Bass Angler                                         1998.03    GE765 JA          765 JA A02
-P Bass Angler 2                                       1998.07    GC865 JA          865 JA A02
-K Dance Dance Revolution Karaoke MIX (DAM-DDR)        1999.11    GQ921 JB          921 JB B02
-K Dance Dance Revolution Karaoke MIX (DAM-DDR) 2nd    2000.07    GQ947 JA          947 JA A02
-A Dance Dance Revolution                              1998.09    GC845 JA          845 JA(missing)/UA A01 / 845 JA A02
-A Dance Dance Revolution Internet Ranking ver.        1998.11    GC845 JB          845 JB A01 / 845 JA/UA A02
-A Dance Dance Revolution 2ndMIX                       1999.01    GC895 JA          895 JA A02
-A Dance Dance Revolution 2ndMIX LINK version          1999.04    GE885 JA          885 JA A02
-A DDR 2ndMIX with bmIIDX CLUB ver.                    1999.05    GN896 JA          896 JA A01
-A DDR 2ndMIX AND bmIIDX substream CLUB ver. 2         1999.05    GE984 JA          984 JA A01
-D Dance Dance Revolution Solo BASS MIX                1999.08    GQ894 JA          894 JA A02
-D Dance Dance Revolution 3rdMIX                       1999.10    GN887 AA/JA/KA    887 AA/JA/KA A02
-D Dance Dance Revolution Solo 2000                    1999.12    GC905 AA/JA       905 AA/JA A02
-D Dance Dance Revolution 3rdMIX PLUS                  2000.06    GCA22 JA          A22 JA A02
-D Dance Dance Revolution 4thMIX                       2000.08    GCA33 JA          A33 JA A02
-D Dance Dance Revolution 4thMIX PLUS                  2000.12    GCA34 JA          A34 JA A02
-D Dance Dance Revolution 5thMIX                       2001.03    GCA27 JA          A27 JA A02
-D DDRMAX Dance Dance Revolution 6thMIX                2001.10    GCB19 JA          B19 JA A02
-D DDRMAX2 Dance Dance Revolution 7thMIX               2002.03    GCB20 JA          B20 JA A02
-D Dance Dance Revolution EXTREME                      2002.12    GCC36 JA          C36 JA A02
-D Dance Maniax                                        2000.06    GE874 JA          874 JA A(needs redump)
-D Dance Maniax 2ndMIX                                 2000.12    GCA39 JA          A39 JA A02
-D Dance Maniax 2ndMIX APPEND J PARADISE               2001.04
-A Dancing Stage                                       1999.08    GN845 EA          845 EA(needs redump)
-D Dancing Stage Euro Mix                              2000       GE936 EA          936 EA A(needs redump)
-D Dancing Stage Euro Mix 2                            2000       G*C23 EA          C23 EA A02
-D Dancing Stage featuring Disney's Rave               2000.11    GCA37 JA          A37 JA A02
-D Dancing Stage featuring DREAMS COME TRUE            1999.12    GC910 JA          910 JA/JC A02
-A Dancing Stage featuring TRUE KiSS DESTiNATiON       1999.07    G*884 JA          884 JA A02
-P Dark Horse Legend                                   1998.03    GX706 JA          706 JA A02
-A drummania                                           1999.07    GQ881 JA          881 JA D01 / 881 JA A02
-D drummania 2ndMIX                                    2000.03    GE912 JA          912 JA B02
-D drummania 3rdMIX                                    2000.09    GCA23 JA          A23 JA A02
-D drummania 4thMIX                                    2001.03    GEA25 JA          A25 JA A02
-D drummania 5thMIX                                    2001.09    GCB05 JA          B05 JA A02
-D drummania 6thMIX                                    2002.02    GCB16 JA          B16 JA A02
-N drummania 7thMIX                                    2002.08    GCC07 JA          C07 JA A02
-N drummania 7thMIX power-up ver.                      2002.08    GEC07 JB          C07 JC A02
-N drummania 8thMIX                                    2003.04    GCC38 JA          C38 JA A02
-N drummania 9thMIX                                    2003.10    GCD09 JA          D09 JA A02
-N drummania 10thMIX                                   2004.04
-? Fighting Mania                                      2000
-P Fisherman's Bait                                    1998.06    GE765 UA          765 UA B02
-P Fisherman's Bait 2                                  1998       GC865 UA          865 UA B02
-P Fisherman's Bait Marlin Challenge                   1999       GX889             889 AA/EA/JA/UA(needs redump)
-P Gacha Gachamp                                       1999.01    GQ877 JA          GE877-JA(PCMCIA card)
-P Great Bishi Bashi Champ                             2002.??    GBA48 JA          (no CD)
-A GUITARFREAKS                                        1999.02    GQ886 EA/JA/UA/AA 886 ** A02/C02/D02
-A GUITARFREAKS 2ndMIX                                 1999.07    GQ883 JA          883 ** A02
-A GUITARFREAKS 2ndMIX Link Kit 1                      1999.09    GE929 JA          929 JA A02
-A GUITARFREAKS 2ndMIX Link Kit 2                      1999.11    GC929 JB          929 JB B02
-D GUITARFREAKS 3rdMIX                                 2000.04    GE949 JA          949 JA C01 / 949 JA C02
-D GUITARFREAKS 4thMIX                                 2000.08    GEA24 JA          A24 JA A02
-D GUITARFREAKS 5thMIX                                 2001.03    GCA26 JA          A26 JA A02
-D GUITARFREAKS 6thMIX                                 2001.09    GCB06 JA          B06 JA A02
-D GUITARFREAKS 7thMIX                                 2002.02    GCB17 JA          B17 JA A02
-N GUITARFREAKS 8thMIX                                 2002.08    GCC08 JA          C08 JA A02
-N GUITARFREAKS 8thMIX power-up ver.                   2002.11    GEC08 JB          C08 JB A02
-N GUITARFREAKS 9thMIX                                 2003.04    GCC39 JA          C39 JA A02
-N GUITARFREAKS 10thMIX                                2003.10    GCD10 JA          D10 JA A02
-N GUITARFREAKS 11thMIX                                2004.04
-G GunMania                                            2000.07    G?906 JA          (no CD)
-? *GunMania Zone Plus                                 2000.10    GCA15 JA
-P Handle Champ                                        1997.12    GQ710 JA          (no CD)
-P Hyper Bishi Bashi Champ                             1998.07    GC876 EA          (no CD)
-P Hyper Bishi Bashi Champ - 2 Player                  1999.08    GC908 JA          908    A02
-P Jikkyou Pawafuru Puro Yakyu EX                      1998.04    GX802 JA          802 JA B02
-P Jikkyou Pawafuru Puro Yakyu EX 98                   1998.08
-AA Kick & Kick                                        2001       GNA36 EA          (no CD)
-P Konami 80's Arcade Gallery                          1998.11    GC826 JA          826 JA A01
-P Konami 80's AC Special                              1998       GC826 UA          826 UA A01
-D Mambo a GoGo                                        2001.06
-D Punchmania Hokuto no Ken                            2000.03                      918 JA B02
-D Punchmania Hokuto no Ken 2                          2000.12                      A09 JA A02
-P *Salary Man Champ
-P Salary Man Champ - 2 Player                         2001.02    GCA18 JA          A18 JA(needs redump)
-P Step Champ                                          1999.12
-
-P: plain System573
-A: uses ext. analog I/O board GX700-PWB(F)
-AA: uses alt. ext. analog I/O board GX700-PWB(K)
-D: uses ext. digital sound and I/O board GX894-PWB(B)
-N: uses network PCB unit GUC07 + ext. digital sound and I/O board GX894-PWB(B)
-G: gun mania only, drives air soft gun (this game uses real BB bullet)
-K: uses karaoke I/O board GX921-PWB(B)
-
-
-  Note:
-       Not all games listed above are confirmed to run on System 573.
-       * - denotes undumped.
-
-  Main PCB Layout
-  ---------------
-                                                     External controls port
-  GX700-PWB(A)B                                               ||
-  (C)1997 KONAMI CO. LTD.                                     \/
-  |-----------------------------------------------------==============-------|
-  |   CN15            CNA                     CN10                           |
-  |        CN16                                                              |
-  |                                                 |------------------------|
-  | PQ30RV21                                        |                        |
-  |                         |-------|               |                        |
-  |             KM416V256   |SONY   |               |     PCMCIA SLOT        |
-  |                         |CXD2925|               |                        |
-  |                         |-------|               |                        |
-  |                                                 |                        |
-  |                                                 |------------------------|
-  | |-----|                                        CN21                      |
-  | |32M  |  |---------|     |---------|                                     |
-  | |-----|  |SONY     |     |SONY     |                                     |
-  |          |CXD8561Q |     |CXD8530CQ|           29F016   29F016   |--|    |
-  | |-----|  |         |     |         |                             |  |    |
-  | |32M  |  |         |     |         |                             |  |    |
-  | |-----|  |---------|     |---------|           29F016   29F016   |  |    |
-  |      53.693175MHz    67.7376MHz                                  |  |    |
-  |                                     |-----|                      |  |CN14|
-  |      KM48V514      KM48V514         |9536 |    29F016   29F016   |  |    |
-  |            KM48V514       KM48V514  |     |                      |  |    |
-  |      KM48V514      KM48V514         |-----|                      |  |    |
-  |            KM48V514      KM48V514              29F016   29F016   |--|    |
-  | MC44200FT                          M48T58Y-70PC1                         |
-  |                                                                      CN12|
-  |                                    700A01.22                             |
-  |                             14.7456MHz                                   |
-  |                  |-------|                                               |
-  |                  |KONAMI |    |----|                               LA4705|
-  |   058232         |056879 |    |3644|                            SM5877   |
-  |                  |       |    |----|         ADC0834                LM358|
-  |                  |-------|            ADM485           CN4               |
-  |                              CN5                        CN3      CN17    |
-  |                                TEST_SW  DIP4 USB   CN8     RCA-L/R   CN9 |
-  |--|          JAMMA            |-------------------------------------------|
-     |---------------------------|
-  Notes:
-  CNA       - 40-pin IDE cable connector
-  CN3       - 10-pin connector labelled 'ANALOG', connected to a 9-pin DSUB connector mounted in the
-              front face of the housing, labelled 'OPTION1'
-  CN4       - 12-pin connector labelled 'EXT-OUT'
-  CN5       - 10-pin connector labelled 'EXT-IN', connected to a 9-pin DSUB connector mounted in the
-              front face of the housing, labelled 'OPTION2'
-  CN8       - 15-pin DSUB plug labelled 'VGA-DSUB15' extending from the front face of the housing
-              labelled 'RGB'. Use of this connector is optional because the video is output via the
-              standard JAMMA connector
-  CN9       - 4-pin connector for amplified stereo sound output to 2 speakers
-  CN10      - Custom 80-pin connector (for mounting an additional plug-in board for extra controls,
-              possibly with CN21 also)
-  CN12      - 4-pin CD-DA input connector (for Red-Book audio from CDROM drive to main board)
-  CN14      - 44-pin security cartridge connector. The cartridge only contains a small PCB labelled
-              'GX700-PWB(D) (C)1997 KONAMI' and has locations for 2 ICs only
-              IC1 - Small SOIC8 chip, identified as a XICOR X76F041 security supervisor containing 4X
-              128 x8 secureFLASH arrays, stamped '0038323 E9750'
-              IC2 - Solder pads for mounting of a PLCC68 or QFP68 packaged IC (not populated)
-  CN15      - 4-pin CDROM power connector
-  CN16      - 2-pin fan connector
-  CN17      - 6-pin power connector, connected to an 8-pin power plug mounted in the front face
-              of the housing. This can be left unused because the JAMMA connector supplies all power
-              requirements to the PCB
-  CN21      - Custom 30-pin connector (purpose unknown, but probably for mounting an additional
-              plug-in board with CN10 also)
-  TEST_SW   - Push-button test switch
-  DIP4      - 4-position DIP switch
-  USB       - USB connector extended from the front face of the housing labelled 'I/O'
-  RCA-L/R   - RCA connectors for left/right audio output
-  PQ30RV21  - Sharp PQ30RV21 low-power voltage regulator (5 Volt to 3 Volt)
-  LA4705    - Sanyo LA4705 15W 2-channel power amplifier (SIP18)
-  LM358     - National Semiconductor LM358 low power dual operational amplifier (SOIC8, @ 33C)
-  CXD2925Q  - Sony CXD2925Q SPU (QFP100, @ 15Q)
-  CXD8561Q  - Sony CXD8561Q GPU (QFP208, @ 10M) Also found CXD8561BQ in some units
-  CXD8530CQ - Sony CXD8530CQ R3000-based CPU (QFP208, @ 17M)
-  9536      - Xilinx XC9536 in-system-programmable CPLD (PLCC44, @ 22J)
-  3644      - Hitachi H8/3644 HD6473644H microcontroller with 32k ROM & 1k RAM (QFP64, @ 18E,
-              labelled '700 02 38920')
-  056879    - Konami 056879 custom IC (QFP120, @ 13E)
-  MC44200FT - Motorola MC44200FT Triple 8-bit Video DAC (QFP44)
-  058232    - Konami 058232 custom ceramic IC (SIP14, @ 6C)
-  SM5877    - Nippon Precision Circuits SM5877 2-channel D/A converter (SSOP24, @32D)
-  ADM485    - Analog Devices ADM485 low power EIA RS-485 transceiver (SOIC8, @ 20C)
-  ADC0834   - National Semiconductor ADC0834 8-Bit Serial I/O A/D Converter with Multiplexer
-              Option (SOIC14, @ 24D)
-  M48T58Y-70- STMicroelectronics M48T58Y-70PC1 8k x8 Timekeeper RAM (DIP32, @ 22H)
-              Note that this is not used for protection. If you put in a new blank Timekeeper RAM
-              it will be programmed with some data on power-up. If you swap games, the Timekeeper
-              is updated with the new game data
-  29F016      Fujitsu 29F016A-90PFTN 2M x8 FlashROM (TSOP48, @ 27H/J/L/M & 31H/J/L/M)
-              Also found Sharp LH28F016S (2M x8 TSOP40) in some units
-  KM416V256 - Samsung Electronics KM416V256BT-7 256k x 16 DRAM (TSOP44/40, @ 11Q labelled 'SPUDR4M')
-  KM48V514  - Samsung Electronics KM48V514BJ-6 512k x 8 EDO DRAM (SOJ28, @ 16G/H, 14G/H, 12G/H, 9G/H labelled 'HDR4M8SJ')
-              Also found NEC 424805AL-A60 in some units
-  32M       - NEC D481850GF-A12 128k x 32Bit x 2 Banks SGRAM (QFP100, @ 4P & 4L)
-              Also found Samsung KM4132G271Q-12 in some units
-  Software  -
-              - 700A01.22G 4M MaskROM (DIP32, @ 22G). AMD 27C040 is also used
-              - SONY ATAPI CDROM drive, with CDROM disc containing program + graphics + sound
-                Some System 573 units contain a CR-583 drive dated October 1997, some contain a
-                CR-587 drive dated March 1998. Note that the CR-587 will not read CDR discs ;-)
-
-
-  Auxiliary Controls PCB
-  ----------------------
-
-  GE765-PWB(B)A (C)1998 KONAMI CO. LTD.
-  |-----------------------------|
-  |          CN33     C2242     |
-  |                   C2242     |
-  |       NRPS11-G1A            |
-  |                         CN35|
-  |  D4701                      |
-  |        74LS14     PC817     |-----------------|
-  |                                               |
-  |  PAL         PAL                              |
-  | (E765B1)    (E765B2)         LCX245           |
-  |                                               |
-  |  74LS174     PAL                              |
-  |             (E765B1)                          |
-  |                                               |
-  |              74LS174       CN31               |
-  |-----------------------------------------------|
-  Notes: (all IC's shown)
-        This PCB is known to be used for the fishing reel controls on all of the fishing games (at least).
-
-        CN31       - Connector joining this PCB to the MAIN PCB
-        CN33       - Connector used to join the external controls connector mounted on the outside of the
-                     metal case to this PCB.
-        CN35       - Power connector
-        NRPS11-G1A - Relay?
-        D4701      - NEC uPD4701 Encoder (SOP24)
-        C2242      - 2SC2242 Transistor
-        PC817      - Sharp PC817 Photo-coupler IC (DIP4)
-        PAL        - AMD PALCE16V8Q, stamped 'E765Bx' (DIP20)
-
-GX700-PWB(K)A (C)2000 KONAMI
-|-----------------------------|
-|    CN9        CN4         |
-|         CN3          CN5    |
-|                             |
-|   U2 U1                     |
-|                             |-----------------|
-|                                    CN6        |
-|         U3   U4 U5   U6                       |
-|   U7    U8                         U9-U16     |
-|               U17  U18                        |
-|                                               |
-|    U19                                        |
-|         U20   U21            CN1              |
-|        CN7   CN8             CN2              |
-|-----------------------------------------------|
-Notes: (all ICs shown)
-
-        CN1        - (bottom) Connector joining this PCB to the MAIN PCB
-        CN2        - (unpopulated custom 80-pin)
-        CN3        - JST ??12
-        CN4        - JST ??12
-        CN5        - JST ??12
-        CN6        - JST ??10
-        CN7        - (unpopulated 5-pin)
-        CN8        - (unpopulated 8-pin)
-        CN9        - (unpopulated 4-pin)
-        U1         - Maxim DS2401 (SOIC6)
-        U2         - (unpopulated SOIC8)
-        U3         - Motorola 74LS74A (SOIC14)
-        U4,U5,U6   - Motorola 74LS244 (SOIC20)
-        U7         - (unpopulated 4-pad)
-        U8         - AMD PALCE16V8Q-15, stamped 'X700K01' (DIP20)
-        U9-16      - Sharp PC817XF (DIP4)
-        U17        - TI 74LV245A (SOIC20)
-        U18        - Motorola 74LS273 (SOIC20)
-        U19        - (unpopulated PLCC44 socket)
-        U20        - (unpopulated SOIC16)
-        U21        - (unpopulated SOIC16)
-
-*/
+/*
+ *   Konami System 573
+ *   Driver by R. Belmont & smf
+ *
+ *   NOTE: The first time you run each game, it will go through a special initialization
+ *   procedure.  This can be quite lengthy (in the case of Dark Horse Legend).  Let it
+ *   complete all the way before exiting MAME and you will not have to do it again!
+ *
+ *   NOTE 2: The first time you run Konami 80's Gallery, it will dump you on a clock
+ *   setting screen.  Press DOWN to select "SAVE AND EXIT" then press player 1 START
+ *   to continue.
+ *
+ *   Note 4: Some games require you to press f2 to skip the rtc cleared note.
+ *
+ *   System 573 Hardware Overview
+ *   Konami, 1998-2001
+ *
+ *   This system uses Konami PSX-based hardware with an ATAPI CDROM drive.
+ *   GunMania (and probably GunMania Zone Plus) has no CDROM drive.
+ *   There is a slot for a security cart (cart is installed in CN14) and also a PCMCIA card slot.
+ *   The main board and CDROM drive are housed in a black metal box. GunMania doesn't have that box.
+ *   The games can be swapped by exchanging the CDROM disc and the security cart, whereby the main-board
+ *   FlashROMs are re-programmed after a small wait. On subsequent power-ups, there is a check to test if the
+ *   contents of the FlashROMs matches the CDROM, then the game boots up immediately.
+ *
+ *   PCMCIA card slot is used by Dance Dance Revolution (2ndMIX link ver. and later),
+ *   GUITARFREAKS (2ndMIX link ver. and later), drummania (7thMIX and later), and GunMania.
+ *   DDR and GF: 32M flash card is used to store edit data (players can edit data by PlayStation
+ *   console, and send data to arcade machine via PS memory card).
+ *   DM and GF: network PCB unit (for e-AMUSEMENT) is connected via PCMCIA slot.
+ *   GM: unknown (program data is stored in flash card?)
+ *
+ *   The games that run on this system include...
+ *
+ *   Game                                                Year       Hardware Code     CD Code
+ * P Anime Champ                                         2000.12    GCA07 JA          (no CD)
+ * P Bass Angler                                         1998.03    GE765 JA          765 JA A02
+ * P Bass Angler 2                                       1998.07    GC865 JA          865 JA A02
+ * K Dance Dance Revolution Karaoke MIX (DAM-DDR)        1999.11    GQ921 JB          921 JB B02
+ * K Dance Dance Revolution Karaoke MIX (DAM-DDR) 2nd    2000.07    GQ947 JA          947 JA A02
+ * A Dance Dance Revolution                              1998.09    GC845 JA          845 JA(missing)/UA A01 / 845 JA A02
+ * A Dance Dance Revolution Internet Ranking ver.        1998.11    GC845 JB          845 JB A01 / 845 JA/UA A02
+ * A Dance Dance Revolution 2ndMIX                       1999.01    GC895 JA          895 JA A02
+ * A Dance Dance Revolution 2ndMIX LINK version          1999.04    GE885 JA          885 JA A02
+ * A DDR 2ndMIX with bmIIDX CLUB ver.                    1999.05    GN896 JA          896 JA A01
+ * A DDR 2ndMIX AND bmIIDX substream CLUB ver. 2         1999.05    GE984 JA          984 JA A01
+ * D Dance Dance Revolution Solo BASS MIX                1999.08    GQ894 JA          894 JA A02
+ * D Dance Dance Revolution 3rdMIX                       1999.10    GN887 AA/JA/KA    887 AA/JA/KA A02
+ * D Dance Dance Revolution Solo 2000                    1999.12    GC905 AA/JA       905 AA/JA A02
+ * D Dance Dance Revolution 3rdMIX PLUS                  2000.06    GCA22 JA          A22 JA A02
+ * D Dance Dance Revolution 4thMIX                       2000.08    GCA33 JA          A33 JA A02
+ * D Dance Dance Revolution 4thMIX PLUS                  2000.12    GCA34 JA          A34 JA A02
+ * D Dance Dance Revolution 5thMIX                       2001.03    GCA27 JA          A27 JA A02
+ * D DDRMAX Dance Dance Revolution 6thMIX                2001.10    GCB19 JA          B19 JA A02
+ * D DDRMAX2 Dance Dance Revolution 7thMIX               2002.03    GCB20 JA          B20 JA A02
+ * D Dance Dance Revolution EXTREME                      2002.12    GCC36 JA          C36 JA A02
+ * D Dance Maniax                                        2000.06    GE874 JA          874 JA A(needs redump)
+ * D Dance Maniax 2ndMIX                                 2000.12    GCA39 JA          A39 JA A02
+ * D Dance Maniax 2ndMIX APPEND J PARADISE               2001.04
+ * A Dancing Stage                                       1999.08    GN845 EA          845 EA(needs redump)
+ * D Dancing Stage Euro Mix                              2000       GE936 EA          936 EA A(needs redump)
+ * D Dancing Stage Euro Mix 2                            2000       G*C23 EA          C23 EA A02
+ * D Dancing Stage featuring Disney's Rave               2000.11    GCA37 JA          A37 JA A02
+ * D Dancing Stage featuring DREAMS COME TRUE            1999.12    GC910 JA          910 JA/JC A02
+ * A Dancing Stage featuring TRUE KiSS DESTiNATiON       1999.07    G*884 JA          884 JA A02
+ * P Dark Horse Legend                                   1998.03    GX706 JA          706 JA A02
+ * A drummania                                           1999.07    GQ881 JA          881 JA D01 / 881 JA A02
+ * D drummania 2ndMIX                                    2000.03    GE912 JA          912 JA B02
+ * D drummania 3rdMIX                                    2000.09    GCA23 JA          A23 JA A02
+ * D drummania 4thMIX                                    2001.03    GEA25 JA          A25 JA A02
+ * D drummania 5thMIX                                    2001.09    GCB05 JA          B05 JA A02
+ * D drummania 6thMIX                                    2002.02    GCB16 JA          B16 JA A02
+ * N drummania 7thMIX                                    2002.08    GCC07 JA          C07 JA A02
+ * N drummania 7thMIX power-up ver.                      2002.08    GEC07 JB          C07 JC A02
+ * N drummania 8thMIX                                    2003.04    GCC38 JA          C38 JA A02
+ * N drummania 9thMIX                                    2003.10    GCD09 JA          D09 JA A02
+ * N drummania 10thMIX                                   2004.04
+ * ? Fighting Mania                                      2000
+ * P Fisherman's Bait                                    1998.06    GE765 UA          765 UA B02
+ * P Fisherman's Bait 2                                  1998       GC865 UA          865 UA B02
+ * P Fisherman's Bait Marlin Challenge                   1999       GX889             889 AA/EA/JA/UA(needs redump)
+ * P Gacha Gachamp                                       1999.01    GQ877 JA          GE877-JA(PCMCIA card)
+ * P Great Bishi Bashi Champ                             2002.??    GBA48 JA          (no CD)
+ * A GUITARFREAKS                                        1999.02    GQ886 EA/JA/UA/AA 886 ** A02/C02/D02
+ * A GUITARFREAKS 2ndMIX                                 1999.07    GQ883 JA          883 ** A02
+ * A GUITARFREAKS 2ndMIX Link Kit 1                      1999.09    GE929 JA          929 JA A02
+ * A GUITARFREAKS 2ndMIX Link Kit 2                      1999.11    GC929 JB          929 JB B02
+ * D GUITARFREAKS 3rdMIX                                 2000.04    GE949 JA          949 JA C01 / 949 JA C02
+ * D GUITARFREAKS 4thMIX                                 2000.08    GEA24 JA          A24 JA A02
+ * D GUITARFREAKS 5thMIX                                 2001.03    GCA26 JA          A26 JA A02
+ * D GUITARFREAKS 6thMIX                                 2001.09    GCB06 JA          B06 JA A02
+ * D GUITARFREAKS 7thMIX                                 2002.02    GCB17 JA          B17 JA A02
+ * N GUITARFREAKS 8thMIX                                 2002.08    GCC08 JA          C08 JA A02
+ * N GUITARFREAKS 8thMIX power-up ver.                   2002.11    GEC08 JB          C08 JB A02
+ * N GUITARFREAKS 9thMIX                                 2003.04    GCC39 JA          C39 JA A02
+ * N GUITARFREAKS 10thMIX                                2003.10    GCD10 JA          D10 JA A02
+ * N GUITARFREAKS 11thMIX                                2004.04
+ * G GunMania                                            2000.07    G?906 JA          (no CD)
+ * ? *GunMania Zone Plus                                 2000.10    GCA15 JA
+ * P Handle Champ                                        1997.12    GQ710 JA          (no CD)
+ * P Hyper Bishi Bashi Champ                             1998.07    GC876 EA          (no CD)
+ * P Hyper Bishi Bashi Champ - 2 Player                  1999.08    GC908 JA          908    A02
+ * P Jikkyou Pawafuru Puro Yakyu EX                      1998.04    GX802 JA          802 JA B02
+ * P Jikkyou Pawafuru Puro Yakyu EX 98                   1998.08
+ * AA Kick & Kick                                        2001       GNA36 EA          (no CD)
+ * P Konami 80's Arcade Gallery                          1998.11    GC826 JA          826 JA A01
+ * P Konami 80's AC Special                              1998       GC826 UA          826 UA A01
+ * D Mambo a GoGo                                        2001.06
+ * D Punchmania Hokuto no Ken                            2000.03                      918 JA B02
+ * D Punchmania Hokuto no Ken 2                          2000.12                      A09 JA A02
+ * P *Salary Man Champ
+ * P Salary Man Champ - 2 Player                         2001.02    GCA18 JA          A18 JA(needs redump)
+ * P Step Champ                                          1999.12
+ *
+ * P: plain System573
+ * A: uses ext. analog I/O board GX700-PWB(F)
+ * AA: uses alt. ext. analog I/O board GX700-PWB(K)
+ * D: uses ext. digital sound and I/O board GX894-PWB(B)
+ * N: uses network PCB unit GUC07 + ext. digital sound and I/O board GX894-PWB(B)
+ * G: gun mania only, drives air soft gun (this game uses real BB bullet)
+ * K: uses karaoke I/O board GX921-PWB(B)
+ *
+ *   Note:
+ *        Not all games listed above are confirmed to run on System 573.
+ *        * - denotes undumped.
+ *
+ *   Main PCB Layout
+ *                                                      External controls port
+ *   GX700-PWB(A)B                                               ||
+ *   (C)1997 KONAMI CO. LTD.                                     \/
+ *   |-----------------------------------------------------==============-------|
+ *   |   CN15            CNA                     CN10                           |
+ *   |        CN16                                                              |
+ *   |                                                 |------------------------|
+ *   | PQ30RV21                                        |                        |
+ *   |                         |-------|               |                        |
+ *   |             KM416V256   |SONY   |               |     PCMCIA SLOT        |
+ *   |                         |CXD2925|               |                        |
+ *   |                         |-------|               |                        |
+ *   |                                                 |                        |
+ *   |                                                 |------------------------|
+ *   | |-----|                                        CN21                      |
+ *   | |32M  |  |---------|     |---------|                                     |
+ *   | |-----|  |SONY     |     |SONY     |                                     |
+ *   |          |CXD8561Q |     |CXD8530CQ|           29F016   29F016   |--|    |
+ *   | |-----|  |         |     |         |                             |  |    |
+ *   | |32M  |  |         |     |         |                             |  |    |
+ *   | |-----|  |---------|     |---------|           29F016   29F016   |  |    |
+ *   |      53.693175MHz    67.7376MHz                                  |  |    |
+ *   |                                     |-----|                      |  |CN14|
+ *   |      KM48V514      KM48V514         |9536 |    29F016   29F016   |  |    |
+ *   |            KM48V514       KM48V514  |     |                      |  |    |
+ *   |      KM48V514      KM48V514         |-----|                      |  |    |
+ *   |            KM48V514      KM48V514              29F016   29F016   |--|    |
+ *   | MC44200FT                          M48T58Y-70PC1                         |
+ *   |                                                                      CN12|
+ *   |                                    700A01.22                             |
+ *   |                             14.7456MHz                                   |
+ *   |                  |-------|                                               |
+ *   |                  |KONAMI |    |----|                               LA4705|
+ *   |   058232         |056879 |    |3644|                            SM5877   |
+ *   |                  |       |    |----|         ADC0834                LM358|
+ *   |                  |-------|            ADM485           CN4               |
+ *   |                              CN5                        CN3      CN17    |
+ *   |                                TEST_SW  DIP4 USB   CN8     RCA-L/R   CN9 |
+ *   |--|          JAMMA            |-------------------------------------------|
+ *      |---------------------------|
+ *   Notes:
+ *   CNA       - 40-pin IDE cable connector
+ *   CN3       - 10-pin connector labelled 'ANALOG', connected to a 9-pin DSUB connector mounted in the
+ *               front face of the housing, labelled 'OPTION1'
+ *   CN4       - 12-pin connector labelled 'EXT-OUT'
+ *   CN5       - 10-pin connector labelled 'EXT-IN', connected to a 9-pin DSUB connector mounted in the
+ *               front face of the housing, labelled 'OPTION2'
+ *   CN8       - 15-pin DSUB plug labelled 'VGA-DSUB15' extending from the front face of the housing
+ *               labelled 'RGB'. Use of this connector is optional because the video is output via the
+ *               standard JAMMA connector
+ *   CN9       - 4-pin connector for amplified stereo sound output to 2 speakers
+ *   CN10      - Custom 80-pin connector (for mounting an additional plug-in board for extra controls,
+ *               possibly with CN21 also)
+ *   CN12      - 4-pin CD-DA input connector (for Red-Book audio from CDROM drive to main board)
+ *   CN14      - 44-pin security cartridge connector. The cartridge only contains a small PCB labelled
+ *               'GX700-PWB(D) (C)1997 KONAMI' and has locations for 2 ICs only
+ *               IC1 - Small SOIC8 chip, identified as a XICOR X76F041 security supervisor containing 4X
+ *               128 x8 secureFLASH arrays, stamped '0038323 E9750'
+ *               IC2 - Solder pads for mounting of a PLCC68 or QFP68 packaged IC (not populated)
+ *   CN15      - 4-pin CDROM power connector
+ *   CN16      - 2-pin fan connector
+ *   CN17      - 6-pin power connector, connected to an 8-pin power plug mounted in the front face
+ *               of the housing. This can be left unused because the JAMMA connector supplies all power
+ *               requirements to the PCB
+ *   CN21      - Custom 30-pin connector (purpose unknown, but probably for mounting an additional
+ *               plug-in board with CN10 also)
+ *   TEST_SW   - Push-button test switch
+ *   DIP4      - 4-position DIP switch
+ *   USB       - USB connector extended from the front face of the housing labelled 'I/O'
+ *   RCA-L/R   - RCA connectors for left/right audio output
+ *   PQ30RV21  - Sharp PQ30RV21 low-power voltage regulator (5 Volt to 3 Volt)
+ *   LA4705    - Sanyo LA4705 15W 2-channel power amplifier (SIP18)
+ *   LM358     - National Semiconductor LM358 low power dual operational amplifier (SOIC8, @ 33C)
+ *   CXD2925Q  - Sony CXD2925Q SPU (QFP100, @ 15Q)
+ *   CXD8561Q  - Sony CXD8561Q GPU (QFP208, @ 10M) Also found CXD8561BQ in some units
+ *   CXD8530CQ - Sony CXD8530CQ R3000-based CPU (QFP208, @ 17M)
+ *   9536      - Xilinx XC9536 in-system-programmable CPLD (PLCC44, @ 22J)
+ *   3644      - Hitachi H8/3644 HD6473644H microcontroller with 32k ROM & 1k RAM (QFP64, @ 18E,
+ *               labelled '700 02 38920')
+ *   056879    - Konami 056879 custom IC (QFP120, @ 13E)
+ *   MC44200FT - Motorola MC44200FT Triple 8-bit Video DAC (QFP44)
+ *   058232    - Konami 058232 custom ceramic IC (SIP14, @ 6C)
+ *   SM5877    - Nippon Precision Circuits SM5877 2-channel D/A converter (SSOP24, @32D)
+ *   ADM485    - Analog Devices ADM485 low power EIA RS-485 transceiver (SOIC8, @ 20C)
+ *   ADC0834   - National Semiconductor ADC0834 8-Bit Serial I/O A/D Converter with Multiplexer
+ *               Option (SOIC14, @ 24D)
+ *   M48T58Y-70- STMicroelectronics M48T58Y-70PC1 8k x8 Timekeeper RAM (DIP32, @ 22H)
+ *               Note that this is not used for protection. If you put in a new blank Timekeeper RAM
+ *               it will be programmed with some data on power-up. If you swap games, the Timekeeper
+ *               is updated with the new game data
+ *   29F016      Fujitsu 29F016A-90PFTN 2M x8 FlashROM (TSOP48, @ 27H/J/L/M & 31H/J/L/M)
+ *               Also found Sharp LH28F016S (2M x8 TSOP40) in some units
+ *   KM416V256 - Samsung Electronics KM416V256BT-7 256k x 16 DRAM (TSOP44/40, @ 11Q labelled 'SPUDR4M')
+ *   KM48V514  - Samsung Electronics KM48V514BJ-6 512k x 8 EDO DRAM (SOJ28, @ 16G/H, 14G/H, 12G/H, 9G/H labelled 'HDR4M8SJ')
+ *               Also found NEC 424805AL-A60 in some units
+ *   32M       - NEC D481850GF-A12 128k x 32Bit x 2 Banks SGRAM (QFP100, @ 4P & 4L)
+ *               Also found Samsung KM4132G271Q-12 in some units
+ *   Software  -
+ *               - 700A01.22G 4M MaskROM (DIP32, @ 22G). AMD 27C040 is also used
+ *               - SONY ATAPI CDROM drive, with CDROM disc containing program + graphics + sound
+ *                 Some System 573 units contain a CR-583 drive dated October 1997, some contain a
+ *                 CR-587 drive dated March 1998. Note that the CR-587 will not read CDR discs ;-)
+ *
+ *   Auxiliary Controls PCB
+ *
+ *   GE765-PWB(B)A (C)1998 KONAMI CO. LTD.
+ *   |-----------------------------|
+ *   |          CN33     C2242     |
+ *   |                   C2242     |
+ *   |       NRPS11-G1A            |
+ *   |                         CN35|
+ *   |  D4701                      |
+ *   |        74LS14     PC817     |-----------------|
+ *   |                                               |
+ *   |  PAL         PAL                              |
+ *   | (E765B1)    (E765B2)         LCX245           |
+ *   |                                               |
+ *   |  74LS174     PAL                              |
+ *   |             (E765B1)                          |
+ *   |                                               |
+ *   |              74LS174       CN31               |
+ *   |-----------------------------------------------|
+ *   Notes: (all IC's shown)
+ *         This PCB is known to be used for the fishing reel controls on all of the fishing games (at least).
+ *
+ *         CN31       - Connector joining this PCB to the MAIN PCB
+ *         CN33       - Connector used to join the external controls connector mounted on the outside of the
+ *                      metal case to this PCB.
+ *         CN35       - Power connector
+ *         NRPS11-G1A - Relay?
+ *         D4701      - NEC uPD4701 Encoder (SOP24)
+ *         C2242      - 2SC2242 Transistor
+ *         PC817      - Sharp PC817 Photo-coupler IC (DIP4)
+ *         PAL        - AMD PALCE16V8Q, stamped 'E765Bx' (DIP20)
+ *
+ * GX700-PWB(K)A (C)2000 KONAMI
+ * |-----------------------------|
+ * |    CN9        CN4         |
+ * |         CN3          CN5    |
+ * |                             |
+ * |   U2 U1                     |
+ * |                             |-----------------|
+ * |                                    CN6        |
+ * |         U3   U4 U5   U6                       |
+ * |   U7    U8                         U9-U16     |
+ * |               U17  U18                        |
+ * |                                               |
+ * |    U19                                        |
+ * |         U20   U21            CN1              |
+ * |        CN7   CN8             CN2              |
+ * |-----------------------------------------------|
+ * Notes: (all ICs shown)
+ *
+ *         CN1        - (bottom) Connector joining this PCB to the MAIN PCB
+ *         CN2        - (unpopulated custom 80-pin)
+ *         CN3        - JST ??12
+ *         CN4        - JST ??12
+ *         CN5        - JST ??12
+ *         CN6        - JST ??10
+ *         CN7        - (unpopulated 5-pin)
+ *         CN8        - (unpopulated 8-pin)
+ *         CN9        - (unpopulated 4-pin)
+ *         U1         - Maxim DS2401 (SOIC6)
+ *         U2         - (unpopulated SOIC8)
+ *         U3         - Motorola 74LS74A (SOIC14)
+ *         U4,U5,U6   - Motorola 74LS244 (SOIC20)
+ *         U7         - (unpopulated 4-pad)
+ *         U8         - AMD PALCE16V8Q-15, stamped 'X700K01' (DIP20)
+ *         U9-16      - Sharp PC817XF (DIP4)
+ *         U17        - TI 74LV245A (SOIC20)
+ *         U18        - Motorola 74LS273 (SOIC20)
+ *         U19        - (unpopulated PLCC44 socket)
+ *         U20        - (unpopulated SOIC16)
+ *         U21        - (unpopulated SOIC16)
+ */
 
 /*
-Differences from MAME:
-- Only the plain System 573 is emulated, with the X76F041 security cassette, the
-  GE765-PWB(B)A fishing reel board and the GX700-PWB(K) Kick & Kick board. The
-  games using the analog GX700-PWB(F), the digital GX894-PWB(B), the karaoke
-  board, the other security cassettes, the PC cards, the JVS devices and the
-  network are not included.
-- The ATAPI interface is emulated in the driver, connected to a CR-589 drive
-  with a reduced MMC command set.
-- The uPD4701 of the fishing reel board is emulated in the driver.
-- In the fishing games the unused inputs are removed and the reel switch is
-  on the player 1 button 1. In the Bass Challenge games the player 1 button 1
-  also acts as start to cast the line, and the reel switch is on the player 1
-  button 2.
-- The onboard flash is a single 16MB region, with the eight chips in the
-  order of the flash banks.
-- The visible area is limited to the display range set by the game, without
-  the black borders, and the default visible area of each game is the one
-  used during the game play.
-*/
+ * Differences from MAME:
+ * - Only the plain System 573 is emulated, with the X76F041 security cassette, the
+ *   GE765-PWB(B)A fishing reel board and the GX700-PWB(K) Kick & Kick board. The
+ *   games using the analog GX700-PWB(F), the digital GX894-PWB(B), the karaoke
+ *   board, the other security cassettes, the PC cards, the JVS devices and the
+ *   network are not included.
+ * - The ATAPI interface is emulated in the driver, connected to a CR-589 drive
+ *   with a reduced MMC command set.
+ * - The uPD4701 of the fishing reel board is emulated in the driver.
+ * - In the fishing games the unused inputs are removed and the reel switch is
+ *   on the player 1 button 1. In the Bass Challenge games the player 1 button 1
+ *   also acts as start to cast the line, and the reel switch is on the player 1
+ *   button 2.
+ * - The onboard flash is a single 16MB region, with the eight chips in the
+ *   order of the flash banks.
+ * - The visible area is limited to the display range set by the game, without
+ *   the black borders, and the default visible area of each game is the one
+ *   used during the game play.
+ */
 
 #include "driver.h"
 #include "state.h"
@@ -377,8 +367,9 @@ static NVRAM_HANDLER( konami573 )
 	}
 }
 
-/* H8 check at startup */
-
+/**
+ * H8 check at startup
+ */
 static void h8_clk_w( int state )
 {
 	if( h8_clk != state )
@@ -940,8 +931,9 @@ static void atapi_init( void )
 	state_save_register_global( atapi_xfermod );
 }
 
-/* Security cassette */
-
+/**
+ * Security cassette
+ */
 static WRITE32_HANDLER( security_w )
 {
 	COMBINE_DATA( &security_control );
@@ -1108,9 +1100,7 @@ static DRIVER_INIT( powyakex )
 	psx_gpu_crop_display( 0, 0, 8, 8 );
 }
 
-/*
-GE765-PWB(B)A
-*/
+/* GE765-PWB(B)A */
 
 static int upd4701_y;
 static int upd4701_starty;
@@ -1204,10 +1194,9 @@ static DRIVER_INIT( fbaitbc )
 	start1_alias = 0x00001000;
 }
 
-/*
-GX700-PWB(K)
-*/
-
+/**
+ * GX700-PWB(K)
+ */
 static READ32_HANDLER( gx700pwbk_io_r )
 {
 	switch( offset )

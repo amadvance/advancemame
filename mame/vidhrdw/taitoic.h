@@ -1,8 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, David Graves
-/***************************************************************************
-                Taito Custom Chips
-***************************************************************************/
+/*
+ * Taito Custom Chips
+ */
 
 extern const int TC0100SCN_SINGLE_VDU;	/* value set in taitoic.c */
 
@@ -16,8 +16,6 @@ int has_TC0360PRI(void);
 int has_TC0430GRW(void);
 int has_TC0480SCP(void);
 
-
-/***************************************************************************/
 
 int PC080SN_vh_start(int chips,int gfxnum,int x_offset,int y_offset,int y_invert,int opaque,int dblwidth);
 READ16_HANDLER ( PC080SN_word_0_r );
@@ -39,8 +37,6 @@ void PC080SN_tilemap_draw(mame_bitmap *bitmap,const rectangle *cliprect,int chip
 void PC080SN_tilemap_draw_special(mame_bitmap *bitmap,const rectangle *cliprect,int chip,int layer,int flags,UINT32 priority,UINT16 *ram);
 
 
-/***************************************************************************/
-
 int PC090OJ_vh_start(int gfxnum,int x_offset,int y_offset,int use_buffer);
 
 READ16_HANDLER( PC090OJ_word_0_r );
@@ -52,8 +48,6 @@ void PC090OJ_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect,int pri
 extern UINT16 PC090OJ_sprite_ctrl;
 
 
-/***************************************************************************/
-
 int TC0080VCO_vh_start(int gfxnum,int has_fg0,int bg_xoffs,int bg_yoffs,int bg_flip_yoffs);
 
 READ16_HANDLER ( TC0080VCO_word_r );
@@ -63,20 +57,24 @@ void TC0080VCO_tilemap_update(void);
 void TC0080VCO_tilemap_draw(mame_bitmap *bitmap,const rectangle *cliprect,int layer,int flags,UINT32 priority);
 
 
-/***************************************************************************/
-
-/* When writing a driver pass zero for all the offsets initially then
-   tweak them later. Most TC0100SCN games have y_offset=0 */
+/*
+ * When writing a driver pass zero for all the offsets initially then
+ * tweak them later. Most TC0100SCN games have y_offset=0
+ */
 
 int TC0100SCN_vh_start(int chips,int gfxnum,int x_offset,int y_offset,int flip_xoffs,
 		int flip_yoffs,int flip_text_xoffs,int flip_text_yoffs,int multiscrn_xoffs);
 
-/* Function to set separate color banks for the three tilemapped layers.
-   To change from the default (0,0,0) use after calling TC0100SCN_vh_start */
+/*
+ * Function to set separate color banks for the three tilemapped layers.
+ * To change from the default (0,0,0) use after calling TC0100SCN_vh_start
+ */
 void TC0100SCN_set_colbanks(int bg0,int bg1,int fg);
 
-/* Function to set separate color banks for each TC0100SCN.
-   To change from the default (0,0,0) use after calling TC0100SCN_vh_start */
+/*
+ * Function to set separate color banks for each TC0100SCN.
+ * To change from the default (0,0,0) use after calling TC0100SCN_vh_start
+ */
 void TC0100SCN_set_chip_colbanks(int chip0,int chip1,int chip2);
 
 /* Function to set bg tilemask < 0xffff */
@@ -111,12 +109,12 @@ WRITE16_HANDLER( TC0100SCN_triple_screen_w );
 void TC0100SCN_tilemap_update(void);
 int TC0100SCN_tilemap_draw(mame_bitmap *bitmap,const rectangle *cliprect,int chip,int layer,int flags,UINT32 priority);
 
-/* returns 0 or 1 depending on the lowest priority tilemap set in the internal
-   register. Use this function to draw tilemaps in the correct order. */
+/*
+ * returns 0 or 1 depending on the lowest priority tilemap set in the internal
+ * register. Use this function to draw tilemaps in the correct order.
+ */
 int TC0100SCN_bottomlayer(int chip);
 
-
-/***************************************************************************/
 
 int TC0280GRD_vh_start(int gfxnum);
 READ16_HANDLER ( TC0280GRD_word_r );
@@ -133,11 +131,11 @@ void TC0430GRW_tilemap_update(int base_color);
 void TC0430GRW_zoom_draw(mame_bitmap *bitmap,const rectangle *cliprect,int xoffset,int yoffset,UINT32 priority);
 
 
-/***************************************************************************/
-
-/* When writing a driver, pass zero for the text and flip offsets initially:
-   then tweak them once you have the 4 bg layer positions correct. Col_base
-   may be needed when tilemaps use a palette area from sprites. */
+/*
+ * When writing a driver, pass zero for the text and flip offsets initially:
+ * then tweak them once you have the 4 bg layer positions correct. Col_base
+ * may be needed when tilemaps use a palette area from sprites.
+ */
 
 int TC0480SCP_vh_start(int gfxnum,int pixels,int x_offset,int y_offset,int text_xoffs,int text_yoffs,int flip_xoffs,int flip_yoffs,int col_base);
 READ16_HANDLER ( TC0480SCP_word_r );
@@ -154,24 +152,22 @@ WRITE32_HANDLER( TC0480SCP_ctrl_long_w );
 void TC0480SCP_tilemap_update(void);
 void TC0480SCP_tilemap_draw(mame_bitmap *bitmap,const rectangle *cliprect,int layer,int flags,UINT32 priority);
 
-/* Returns the priority order of the bg tilemaps set in the internal
-   register. The order in which the four layers should be drawn is
-   returned in the lowest four nibbles  (msn = bottom layer; lsn = top) */
+/*
+ * Returns the priority order of the bg tilemaps set in the internal
+ * register. The order in which the four layers should be drawn is
+ * returned in the lowest four nibbles  (msn = bottom layer; lsn = top)
+ */
 int TC0480SCP_get_bg_priority(void);
 
 /* Undrfire needs to read this for a sprite/tile priority hack */
 extern int TC0480SCP_pri_reg;
 
 
-/***************************************************************************/
-
 READ16_HANDLER( TC0150ROD_word_r );
 WRITE16_HANDLER( TC0150ROD_word_w );
 int TC0150ROD_vh_start(void);
 void TC0150ROD_draw(mame_bitmap *bitmap,const rectangle *cliprect,int y_offs,int palette_offs,int type,int road_trans,UINT32 low_priority,UINT32 high_priority);
 
-
-/***************************************************************************/
 
 int TC0110PCR_vh_start(void);
 int TC0110PCR_1_vh_start(void);	/* 2nd chip */
@@ -192,10 +188,10 @@ WRITE16_HANDLER( TC0360PRI_halfword_w );
 WRITE16_HANDLER( TC0360PRI_halfword_swap_w );
 
 
-/***************************************************************************/
-
-/* I/O chips, all extremely similar. The TC0220IOC was sometimes addressed
-   through a port, typically on earlier games. */
+/*
+ * I/O chips, all extremely similar. The TC0220IOC was sometimes addressed
+ * through a port, typically on earlier games.
+ */
 
 READ8_HANDLER ( TC0220IOC_r );
 WRITE8_HANDLER( TC0220IOC_w );

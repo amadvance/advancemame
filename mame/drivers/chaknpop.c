@@ -46,12 +46,6 @@ WRITE8_HANDLER( chaknpop_txram_w );
 WRITE8_HANDLER( chaknpop_attrram_w );
 
 
-/***************************************************************************
-
-  Memory Handler(s)
-
-***************************************************************************/
-
 static WRITE8_HANDLER ( unknown_port_1_w )
 {
 }
@@ -66,12 +60,6 @@ static WRITE8_HANDLER ( coinlock_w )
 }
 
 
-/***************************************************************************
-
-  Memory Map(s)
-
-***************************************************************************/
-
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x8000, 0x87ff) AM_READ(MRA8_RAM)
@@ -80,16 +68,16 @@ static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8802, 0x8802) AM_READ(MRA8_NOP)            /* watchdog? */
 	AM_RANGE(0x8805, 0x8805) AM_READ(AY8910_read_port_0_r)
 	AM_RANGE(0x8807, 0x8807) AM_READ(AY8910_read_port_1_r)
-	AM_RANGE(0x8808, 0x8808) AM_READ(input_port_3_r)		// DSW C
-	AM_RANGE(0x8809, 0x8809) AM_READ(input_port_1_r)		// IN1
-	AM_RANGE(0x880a, 0x880a) AM_READ(input_port_0_r)		// IN0
-	AM_RANGE(0x880b, 0x880b) AM_READ(input_port_2_r)		// IN2
+	AM_RANGE(0x8808, 0x8808) AM_READ(input_port_3_r)		/* DSW C */
+	AM_RANGE(0x8809, 0x8809) AM_READ(input_port_1_r)		/* IN1 */
+	AM_RANGE(0x880a, 0x880a) AM_READ(input_port_0_r)		/* IN0 */
+	AM_RANGE(0x880b, 0x880b) AM_READ(input_port_2_r)		/* IN2 */
 	AM_RANGE(0x880c, 0x880c) AM_READ(chaknpop_gfxmode_r)
-	AM_RANGE(0x9000, 0x93ff) AM_READ(MRA8_RAM)			// TX tilemap
-	AM_RANGE(0x9800, 0x983f) AM_READ(MRA8_RAM)			// Color attribute
-	AM_RANGE(0x9840, 0x98ff) AM_READ(MRA8_RAM)			// sprite
+	AM_RANGE(0x9000, 0x93ff) AM_READ(MRA8_RAM)			/* TX tilemap */
+	AM_RANGE(0x9800, 0x983f) AM_READ(MRA8_RAM)			/* Color attribute */
+	AM_RANGE(0x9840, 0x98ff) AM_READ(MRA8_RAM)			/* sprite */
 	AM_RANGE(0xa000, 0xbfff) AM_READ(MRA8_ROM)
-	AM_RANGE(0xc000, 0xffff) AM_READ(MRA8_BANK1)			// bitmap plane 1-4
+	AM_RANGE(0xc000, 0xffff) AM_READ(MRA8_BANK1)			/* bitmap plane 1-4 */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
@@ -102,12 +90,12 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8806, 0x8806) AM_WRITE(AY8910_control_port_1_w)
 	AM_RANGE(0x8807, 0x8807) AM_WRITE(AY8910_write_port_1_w)
 	AM_RANGE(0x880c, 0x880c) AM_WRITE(chaknpop_gfxmode_w)
-	AM_RANGE(0x880D, 0x880D) AM_WRITE(coinlock_w)			// coin lock out
+	AM_RANGE(0x880D, 0x880D) AM_WRITE(coinlock_w)			/* coin lock out */
 	AM_RANGE(0x9000, 0x93ff) AM_WRITE(chaknpop_txram_w) AM_BASE(&chaknpop_txram)
 	AM_RANGE(0x9800, 0x983f) AM_WRITE(chaknpop_attrram_w) AM_BASE(&chaknpop_attrram)
 	AM_RANGE(0x9840, 0x98ff) AM_WRITE(MWA8_RAM) AM_BASE(&chaknpop_sprram) AM_SIZE(&chaknpop_sprram_size)
 	AM_RANGE(0xa000, 0xbfff) AM_WRITE(MWA8_ROM)
-	AM_RANGE(0xc000, 0xffff) AM_WRITE(MWA8_BANK1)			// bitmap plane 1-4
+	AM_RANGE(0xc000, 0xffff) AM_WRITE(MWA8_BANK1)			/* bitmap plane 1-4 */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( chaknpop_m68705_readmem, ADDRESS_SPACE_PROGRAM, 8 )
@@ -133,31 +121,25 @@ ADDRESS_MAP_END
 
 static struct AY8910interface ay8910_interface_1 =
 {
-	input_port_5_r,		// DSW A
-	input_port_4_r		// DSW B
+	input_port_5_r,		/* DSW A */
+	input_port_4_r		/* DSW B */
 };
 
 static struct AY8910interface ay8910_interface_2 =
 {
 	0,
 	0,
-	unknown_port_1_w,	// ??
-	unknown_port_2_w	// ??
+	unknown_port_1_w,	/* ?? */
+	unknown_port_2_w	/* ?? */
 };
 
-
-/***************************************************************************
-
-  Input Port(s)
-
-***************************************************************************/
 
 INPUT_PORTS_START( chaknpop )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_COIN1 )	// LEFT COIN
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_COIN2 )	// RIGHT COIN
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_COIN1 )	/* LEFT COIN */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_COIN2 )	/* RIGHT COIN */
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_SERVICE1 )
@@ -271,12 +253,6 @@ INPUT_PORTS_START( chaknpop )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-
-  Machine Driver(s)
-
-***************************************************************************/
-
 static const gfx_layout spritelayout =
 {
 	16,16,	/* 16*16 characters */
@@ -347,12 +323,6 @@ static MACHINE_DRIVER_START( chaknpop )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( chaknpop )
 	ROM_REGION( 0x18000, REGION_CPU1, 0 )			/* Main CPU */
 	ROM_LOAD( "a04-01.28",    0x00000, 0x2000, CRC(386fe1c8) SHA1(cca24abfb8a7f439251e7936036475c694002561) )
@@ -378,5 +348,5 @@ ROM_START( chaknpop )
 ROM_END
 
 
-/*  ( YEAR  NAME      PARENT    MACHINE   INPUT     INIT  MONITOR  COMPANY              FULLNAME ) */
+/* ( YEAR  NAME      PARENT    MACHINE   INPUT     INIT  MONITOR  COMPANY              FULLNAME ) */
 GAME( 1983, chaknpop, 0,        chaknpop, chaknpop, 0,    ROT0,  "Taito Corporation", "Chack'n Pop", 0)

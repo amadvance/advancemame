@@ -1,9 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli, Phil Bennett
 /*
-    Eolith 32 bits hardware: Vega system
-    Crazy War, Eolith, 2002.
-*/
+ * Eolith 32 bits hardware: Vega system
+ * Crazy War, Eolith, 2002.
+ */
 
 #include "driver.h"
 #include "cpu/e132xs/e132xs.h"

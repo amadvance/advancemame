@@ -1,99 +1,77 @@
 // license:BSD-3-Clause
 // copyright-holders:Yochizo
-/***************************************************************************
-
-Argus (Early NMK driver 1986-1987)
--------------------------------------
-driver by Yochizo
-
-
-Special thanks to :
-=====================
- - Gerardo Oporto Jorrin for dipswitch informations.
- - Suzuki2go for screenshots of Argus and Valtric.
- - Jarek Parchanski for Psychic5 driver.
-
-
-Supported games :
-==================
- Argus      (C) 1986 NMK / Jaleco
- Valtric    (C) 1986 NMK / Jaleco
- Butasan    (C) 1987 NMK / Jaleco
-
-
-System specs :
-===============
- Argus
- ---------------------------------------------------------------
-   CPU    : Z80 (4MHz) + Z80 (4MHz, Sound)
-   Sound  : YM2203 x 1
-   Layers : BG0, BG1, Sprite, Text [BG0 is controlled by VROMs]
-   Colors : 832 colors
-             Sprite : 128 colors
-             BG0    : 256 colors
-             BG1    : 256 colors
-             Text   : 256 colors
-   Others : Brightness controller  (Emulated)
-            Half transparent color (Not emulated)
-
- Valtric
- ---------------------------------------------------------------
-   CPU    : Z80 (5MHz) + Z80 (5MHz, Sound)
-   Sound  : YM2203 x 2
-   Layers : BG1, Sprite, Text
-   Colors : 768 colors
-             Sprite : 256 colors
-             BG1    : 256 colors
-             Text   : 256 colors
-   Others : Brightness controller  (Emulated)
-            Half transparent color (Not emulated)
-            Mosaic effect          (Not emulated)
-
- Butasan
- ---------------------------------------------------------------
-   CPU    : Z80 (5MHz) + Z80 (5MHz, Sound)
-   Sound  : YM2203 x 2
-   Layers : BG0, BG1, Sprite, Text [BG0 and BG1 is not shown simultaneously]
-   Colors : 672 colors
-             Sprite : 16x4 + 8x8 = 128 colors
-             BG0    : 256 colors
-             BG1    : 32 colors
-             Text   : 256 colors
-   Others : 2 VRAM pages           (Emulated)
-            Various sprite sizes   (Emulated)
-
-
-Note :
-=======
- - To enter test mode, press coin 2 key at start in Argus and Valtric.
-
-
-Known issues :
-===============
- - Mosaic effect in Valtric is not implemented.
- - Half transparent color (50% alpha blending) is not emulated.
- - Sprite priority switch of Butasan is shown in test mode. What will be
-   happened when set it ? JFF is not implemented this mistery switch too.
- - In Butasan, text layer will corrupt completely when you take a special
-   item.
- - Data proms of Butasan does exist. But I don't know what is used for.
- - Though clock speed of Argus is actually 4 MHz, major sprite problems
-   are broken out in the middle of slowdown. So, it is set 5 MHz now.
- - Sprite locations of Argus delay around 1 or 2 frames when horizontal
-   scroll occurs.
-
-****************************************************************************/
+/*
+ * Argus (Early NMK driver 1986-1987)
+ * driver by Yochizo
+ *
+ * Special thanks to :
+ *  - Gerardo Oporto Jorrin for dipswitch informations.
+ *  - Suzuki2go for screenshots of Argus and Valtric.
+ *  - Jarek Parchanski for Psychic5 driver.
+ *
+ * Supported games :
+ *  Argus      (C) 1986 NMK / Jaleco
+ *  Valtric    (C) 1986 NMK / Jaleco
+ *  Butasan    (C) 1987 NMK / Jaleco
+ *
+ * System specs :
+ *  Argus
+ *    CPU    : Z80 (4MHz) + Z80 (4MHz, Sound)
+ *    Sound  : YM2203 x 1
+ *    Layers : BG0, BG1, Sprite, Text [BG0 is controlled by VROMs]
+ *    Colors : 832 colors
+ *              Sprite : 128 colors
+ *              BG0    : 256 colors
+ *              BG1    : 256 colors
+ *              Text   : 256 colors
+ *    Others : Brightness controller  (Emulated)
+ *             Half transparent color (Not emulated)
+ *
+ *  Valtric
+ *    CPU    : Z80 (5MHz) + Z80 (5MHz, Sound)
+ *    Sound  : YM2203 x 2
+ *    Layers : BG1, Sprite, Text
+ *    Colors : 768 colors
+ *              Sprite : 256 colors
+ *              BG1    : 256 colors
+ *              Text   : 256 colors
+ *    Others : Brightness controller  (Emulated)
+ *             Half transparent color (Not emulated)
+ *             Mosaic effect          (Not emulated)
+ *
+ *  Butasan
+ *    CPU    : Z80 (5MHz) + Z80 (5MHz, Sound)
+ *    Sound  : YM2203 x 2
+ *    Layers : BG0, BG1, Sprite, Text [BG0 and BG1 is not shown simultaneously]
+ *    Colors : 672 colors
+ *              Sprite : 16x4 + 8x8 = 128 colors
+ *              BG0    : 256 colors
+ *              BG1    : 32 colors
+ *              Text   : 256 colors
+ *    Others : 2 VRAM pages           (Emulated)
+ *             Various sprite sizes   (Emulated)
+ *
+ * Note :
+ *  - To enter test mode, press coin 2 key at start in Argus and Valtric.
+ *
+ * Known issues :
+ *  - Mosaic effect in Valtric is not implemented.
+ *  - Half transparent color (50% alpha blending) is not emulated.
+ *  - Sprite priority switch of Butasan is shown in test mode. What will be
+ *    happened when set it ? JFF is not implemented this mistery switch too.
+ *  - In Butasan, text layer will corrupt completely when you take a special
+ *    item.
+ *  - Data proms of Butasan does exist. But I don't know what is used for.
+ *  - Though clock speed of Argus is actually 4 MHz, major sprite problems
+ *    are broken out in the middle of slowdown. So, it is set 5 MHz now.
+ *  - Sprite locations of Argus delay around 1 or 2 frames when horizontal
+ *    scroll occurs.
+ */
 
 
 #include "driver.h"
 #include "sound/2203intf.h"
 
-
-/***************************************************************************
-
-  Variables
-
-***************************************************************************/
 
 extern UINT8 *argus_paletteram;
 extern UINT8 *argus_txram;
@@ -145,12 +123,6 @@ WRITE8_HANDLER( butasan_txbackram_w );
 WRITE8_HANDLER( butasan_bg0backram_w );
 WRITE8_HANDLER( butasan_bg1_status_w );
 
-/***************************************************************************
-
-  Interrupt(s)
-
-***************************************************************************/
-
 static INTERRUPT_GEN( argus_interrupt )
 {
 	if (cpu_getiloops() == 0)
@@ -159,7 +131,9 @@ static INTERRUPT_GEN( argus_interrupt )
 	   cpunum_set_input_line_and_vector(0, 0, HOLD_LINE, 0xcf);	/* RST 08h */
 }
 
-/* Handler called by the YM2203 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the YM2203 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int irq)
 {
 	cpunum_set_input_line(1, 0, irq ? ASSERT_LINE : CLEAR_LINE);
@@ -174,12 +148,6 @@ static struct YM2203interface ym2203_interface =
 	irqhandler
 };
 
-
-/***************************************************************************
-
-  Memory Handler(s)
-
-***************************************************************************/
 
 
 static WRITE8_HANDLER( argus_bankselect_w )
@@ -256,20 +224,14 @@ static WRITE8_HANDLER( butasan_pagedram_w )
 }
 
 
-/***************************************************************************
-
-  Memory Map(s)
-
-***************************************************************************/
-
 static ADDRESS_MAP_START( argus_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x8000, 0xbfff) AM_READ(MRA8_BANK1)
-	AM_RANGE(0xc000, 0xc000) AM_READ(input_port_0_r)			// Coin
-	AM_RANGE(0xc001, 0xc001) AM_READ(input_port_1_r)			// Player 1
-	AM_RANGE(0xc002, 0xc002) AM_READ(input_port_2_r)			// Player 2
-	AM_RANGE(0xc003, 0xc003) AM_READ(input_port_3_r)			// DSW 1
-	AM_RANGE(0xc004, 0xc004) AM_READ(input_port_4_r)			// DSW 2
+	AM_RANGE(0xc000, 0xc000) AM_READ(input_port_0_r)			/* Coin */
+	AM_RANGE(0xc001, 0xc001) AM_READ(input_port_1_r)			/* Player 1 */
+	AM_RANGE(0xc002, 0xc002) AM_READ(input_port_2_r)			/* Player 2 */
+	AM_RANGE(0xc003, 0xc003) AM_READ(input_port_3_r)			/* DSW 1 */
+	AM_RANGE(0xc004, 0xc004) AM_READ(input_port_4_r)			/* DSW 2 */
 	AM_RANGE(0xc400, 0xcfff) AM_READ(argus_paletteram_r)
 	AM_RANGE(0xd000, 0xd7ff) AM_READ(argus_txram_r)
 	AM_RANGE(0xd800, 0xdfff) AM_READ(argus_bg1ram_r)
@@ -300,11 +262,11 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( valtric_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x8000, 0xbfff) AM_READ(MRA8_BANK1)
-	AM_RANGE(0xc000, 0xc000) AM_READ(input_port_0_r)			// Coin
-	AM_RANGE(0xc001, 0xc001) AM_READ(input_port_1_r)			// Player 1
-	AM_RANGE(0xc002, 0xc002) AM_READ(input_port_2_r)			// Player 2
-	AM_RANGE(0xc003, 0xc003) AM_READ(input_port_3_r)			// DSW 1
-	AM_RANGE(0xc004, 0xc004) AM_READ(input_port_4_r)			// DSW 2
+	AM_RANGE(0xc000, 0xc000) AM_READ(input_port_0_r)			/* Coin */
+	AM_RANGE(0xc001, 0xc001) AM_READ(input_port_1_r)			/* Player 1 */
+	AM_RANGE(0xc002, 0xc002) AM_READ(input_port_2_r)			/* Player 2 */
+	AM_RANGE(0xc003, 0xc003) AM_READ(input_port_3_r)			/* DSW 1 */
+	AM_RANGE(0xc004, 0xc004) AM_READ(input_port_4_r)			/* DSW 2 */
 	AM_RANGE(0xc400, 0xcfff) AM_READ(argus_paletteram_r)
 	AM_RANGE(0xd000, 0xd7ff) AM_READ(argus_txram_r)
 	AM_RANGE(0xd800, 0xdfff) AM_READ(argus_bg1ram_r)
@@ -333,11 +295,11 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( butasan_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x8000, 0xbfff) AM_READ(MRA8_BANK1)
-	AM_RANGE(0xc000, 0xc000) AM_READ(input_port_0_r)			// Coin
-	AM_RANGE(0xc001, 0xc001) AM_READ(input_port_1_r)			// Player 1
-	AM_RANGE(0xc002, 0xc002) AM_READ(input_port_2_r)			// Player 2
-	AM_RANGE(0xc003, 0xc003) AM_READ(input_port_3_r)			// DSW 1
-	AM_RANGE(0xc004, 0xc004) AM_READ(input_port_4_r)			// DSW 2
+	AM_RANGE(0xc000, 0xc000) AM_READ(input_port_0_r)			/* Coin */
+	AM_RANGE(0xc001, 0xc001) AM_READ(input_port_1_r)			/* Player 1 */
+	AM_RANGE(0xc002, 0xc002) AM_READ(input_port_2_r)			/* Player 2 */
+	AM_RANGE(0xc003, 0xc003) AM_READ(input_port_3_r)			/* DSW 1 */
+	AM_RANGE(0xc004, 0xc004) AM_READ(input_port_4_r)			/* DSW 2 */
 	AM_RANGE(0xc400, 0xc7ff) AM_READ(butasan_bg1ram_r)
 	AM_RANGE(0xc800, 0xcfff) AM_READ(argus_paletteram_r)
 	AM_RANGE(0xd000, 0xdfff) AM_READ(butasan_pagedram_r)
@@ -417,12 +379,6 @@ static ADDRESS_MAP_START( sound_writeport_2, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x81, 0x81) AM_WRITE(YM2203_write_port_1_w)
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-
-  Input Port(s)
-
-***************************************************************************/
 
 #define ARGUS_IN0\
 	PORT_START_TAG("IN0")\
@@ -621,12 +577,6 @@ ARGUS_IN2
 	PORT_DIPSETTING(    0x80, DEF_STR( 1C_4C ) )
 INPUT_PORTS_END
 
-
-/***************************************************************************
-
-  Machine Driver(s)
-
-***************************************************************************/
 
 static const gfx_layout charlayout =
 {
@@ -854,12 +804,6 @@ static MACHINE_DRIVER_START( butasan )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( argus )
 	ROM_REGION( 0x28000, REGION_CPU1, 0 ) 					/* Main CPU */
 	ROM_LOAD( "ag_02.bin", 0x00000, 0x08000, CRC(278a3f3d) SHA1(c5ac5a004ebf0194c33f71dab4020fa636cefbc2) )
@@ -956,7 +900,7 @@ ROM_START( butasan )
 ROM_END
 
 
-/*  ( YEAR   NAME     PARENT  MACHINE   INPUT     INIT  MONITOR  COMPANY                 FULLNAME ) */
+/* ( YEAR   NAME     PARENT  MACHINE   INPUT     INIT  MONITOR  COMPANY                 FULLNAME ) */
 GAME( 1986, argus,    0,      argus,    argus,    0,    ROT270,  "[NMK] (Jaleco license)", "Argus"          , 0 )
 GAME( 1986, valtric,  0,      valtric,  valtric,  0,    ROT270,  "[NMK] (Jaleco license)", "Valtric"        , 0 )
 GAME( 1987, butasan,  0,      butasan,  butasan,  0,    ROT0,    "[NMK] (Jaleco license)", "Butasan (Japan)", 0 )

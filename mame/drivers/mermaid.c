@@ -1,88 +1,81 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-    Mermaid
-    Sanritsu
-
-    driver by Zsolt Vasvari
-
-    Games supported:
-        * Mermaid
-        * Rougien
-
-    Known issues:
-        * Are the stars really supposed to go up in Rougien?
-
-
-Yachtsman
-Esco/Sanritsu, 1982
-
-PCB Layout
-----------
-
-
-Lower PCB
-
-C1-0111
-|--------------------------------------------------------------|
-|                                                              |
-|                                col_a.96               RV1    |
-|                                                              |
-|                                                       RV2    |
-|                    2016        col_b.95 HD10124 HD10124      |
-|                                                              |
-|2114                                                          |
-|2114    merv_2.26   2114   mera-0.79 HD10124 HD10124 6116     |
-|                                                              |
-|                    2114   mera-2.78                    6116  |
-|                                                              |
-|                           merb-0.77                          |
-|                                                              |
-|                           merb-2.76                          |
-|                                                              |
-|                                                              |
-|                                 24.576MHz HD10124 HD10124    |
-|                                                              |
-|                                                   HD10124    |
-|                                                              |
-|--------------------------------------------------------------|
-
-
-
-Top Board
-
-C2-0149
-|------------------------------------------|
-|Z80     mer-10.24   555    RV4 DSW1(8)    |
-|                                          |
-|        mer-9.23                          |
-|                                          |
-|        mer-8.22                          |
-|                                          |-|
-|   2114 mer-7.21           AY-3-8910        |
-|                                            |
-|   2114 mer-6.20                            |
-|                                            |
-|   2114 mer-5.19                            |
-|                                            |
-|   2114 mer-4.18  mervce.39                 |
-|                                            |
-|        mer-3.17           AY-3-8910        |
-|                                          |-|
-|        mer-2.16           RV3            |
-|                                          |
-|        mer-1.15                          |
-|------------------------------------------|
-
-Notes:
-         RV1/2 : Potentiometers
-         RV3/4 : Potentiometers
-      Z80 Clock: 3.072MHz
-          Vsync: 60Hz
-          HSync: 15.24kHz
-
-***************************************************************************/
+/*
+ *     Mermaid
+ *     Sanritsu
+ *
+ *     driver by Zsolt Vasvari
+ *
+ *     Games supported:
+ *         * Mermaid
+ *         * Rougien
+ *
+ *     Known issues:
+ *         * Are the stars really supposed to go up in Rougien?
+ *
+ * Yachtsman
+ * Esco/Sanritsu, 1982
+ *
+ * PCB Layout
+ *
+ * Lower PCB
+ *
+ * C1-0111
+ * |--------------------------------------------------------------|
+ * |                                                              |
+ * |                                col_a.96               RV1    |
+ * |                                                              |
+ * |                                                       RV2    |
+ * |                    2016        col_b.95 HD10124 HD10124      |
+ * |                                                              |
+ * |2114                                                          |
+ * |2114    merv_2.26   2114   mera-0.79 HD10124 HD10124 6116     |
+ * |                                                              |
+ * |                    2114   mera-2.78                    6116  |
+ * |                                                              |
+ * |                           merb-0.77                          |
+ * |                                                              |
+ * |                           merb-2.76                          |
+ * |                                                              |
+ * |                                                              |
+ * |                                 24.576MHz HD10124 HD10124    |
+ * |                                                              |
+ * |                                                   HD10124    |
+ * |                                                              |
+ * |--------------------------------------------------------------|
+ *
+ * Top Board
+ *
+ * C2-0149
+ * |------------------------------------------|
+ * |Z80     mer-10.24   555    RV4 DSW1(8)    |
+ * |                                          |
+ * |        mer-9.23                          |
+ * |                                          |
+ * |        mer-8.22                          |
+ * |                                          |-|
+ * |   2114 mer-7.21           AY-3-8910        |
+ * |                                            |
+ * |   2114 mer-6.20                            |
+ * |                                            |
+ * |   2114 mer-5.19                            |
+ * |                                            |
+ * |   2114 mer-4.18  mervce.39                 |
+ * |                                            |
+ * |        mer-3.17           AY-3-8910        |
+ * |                                          |-|
+ * |        mer-2.16           RV3            |
+ * |                                          |
+ * |        mer-1.15                          |
+ * |------------------------------------------|
+ *
+ * Notes:
+ *          RV1/2 : Potentiometers
+ *          RV3/4 : Potentiometers
+ *       Z80 Clock: 3.072MHz
+ *           Vsync: 60Hz
+ *           HSync: 15.24kHz
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -136,22 +129,22 @@ static ADDRESS_MAP_START( mermaid_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xdc00, 0xdfff) AM_RAM AM_WRITE(mermaid_colorram_w) AM_BASE(&colorram)
 	AM_RANGE(0xe000, 0xe000) AM_READ(input_port_0_r)
 	AM_RANGE(0xe000, 0xe001) AM_RAM AM_BASE(&mermaid_AY8910_enable)
-	AM_RANGE(0xe002, 0xe002) AM_WRITENOP	// ???
-	AM_RANGE(0xe003, 0xe003) AM_WRITENOP	// ???
-	AM_RANGE(0xe004, 0xe004) AM_WRITENOP	// ???
+	AM_RANGE(0xe002, 0xe002) AM_WRITENOP	/* ??? */
+	AM_RANGE(0xe003, 0xe003) AM_WRITENOP	/* ??? */
+	AM_RANGE(0xe004, 0xe004) AM_WRITENOP	/* ??? */
 	AM_RANGE(0xe005, 0xe005) AM_WRITE(mermaid_flip_screen_x_w)
 	AM_RANGE(0xe006, 0xe006) AM_WRITE(mermaid_flip_screen_y_w)
 	AM_RANGE(0xe007, 0xe007) AM_WRITE(interrupt_enable_w)
-	AM_RANGE(0xe800, 0xe800) AM_READ(input_port_1_r) AM_WRITENOP // ???
-	AM_RANGE(0xe801, 0xe801) AM_WRITENOP	// ???
-	AM_RANGE(0xe802, 0xe802) AM_WRITENOP	// ???
-	AM_RANGE(0xe803, 0xe803) AM_WRITENOP	// ???
+	AM_RANGE(0xe800, 0xe800) AM_READ(input_port_1_r) AM_WRITENOP /* ??? */
+	AM_RANGE(0xe801, 0xe801) AM_WRITENOP	/* ??? */
+	AM_RANGE(0xe802, 0xe802) AM_WRITENOP	/* ??? */
+	AM_RANGE(0xe803, 0xe803) AM_WRITENOP	/* ??? */
 	AM_RANGE(0xe804, 0xe804) AM_WRITE(rougien_gfxbankswitch1_w)
 	AM_RANGE(0xe805, 0xe805) AM_WRITE(rougien_gfxbankswitch2_w)
-	AM_RANGE(0xe807, 0xe807) AM_WRITENOP	// ???
+	AM_RANGE(0xe807, 0xe807) AM_WRITENOP	/* ??? */
 	AM_RANGE(0xf000, 0xf000) AM_READ(input_port_2_r)
 	AM_RANGE(0xf800, 0xf800) AM_READ(mermaid_collision_r)
-	AM_RANGE(0xf802, 0xf802) AM_WRITENOP	// ???
+	AM_RANGE(0xf802, 0xf802) AM_WRITENOP	/* ??? */
 	AM_RANGE(0xf806, 0xf806) AM_WRITE(mermaid_AY8910_write_port_w)
 	AM_RANGE(0xf807, 0xf807) AM_WRITE(mermaid_AY8910_control_port_w)
 ADDRESS_MAP_END
@@ -256,15 +249,15 @@ static const gfx_decode gfxdecodeinfo[] =
 /* Machine Driver */
 
 static MACHINE_DRIVER_START( mermaid )
-	// basic machine hardware
-	MDRV_CPU_ADD(Z80, 4000000)	// ???
+	/* basic machine hardware */
+	MDRV_CPU_ADD(Z80, 4000000)	/* ??? */
 	MDRV_CPU_PROGRAM_MAP(mermaid_map, 0)
 	MDRV_CPU_VBLANK_INT(nmi_line_pulse, 1)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
-	// video hardware
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32*8, 32*8)
 	MDRV_VISIBLE_AREA(0*8, 32*8-1, 2*8, 30*8-1)
@@ -277,7 +270,7 @@ static MACHINE_DRIVER_START( mermaid )
 	MDRV_VIDEO_UPDATE(mermaid)
 	MDRV_VIDEO_EOF(mermaid)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
 	MDRV_SOUND_ADD(AY8910, 1500000)
@@ -290,7 +283,7 @@ MACHINE_DRIVER_END
 /* ROMs */
 
 ROM_START( mermaid )
-	ROM_REGION( 0x10000, REGION_CPU1, 0 )       // 64k for code
+	ROM_REGION( 0x10000, REGION_CPU1, 0 )       /* 64k for code */
 	ROM_LOAD( "g960_32.15",	0x0000, 0x1000, CRC(8311f090) SHA1(c59485a712cf1cd384f03874c693b58e972fe4da) )
 	ROM_LOAD( "g960_33.16",	0x1000, 0x1000, CRC(9f274fc4) SHA1(4098e98c9d95f7e621de061925374154a23c5d35) )
 	ROM_LOAD( "g960_34.17",	0x2000, 0x1000, CRC(5f910179) SHA1(bcf1e24b7584d18f9e85a8b4aec6f03bb1034150) )
@@ -315,12 +308,12 @@ ROM_START( mermaid )
 	ROM_LOAD( "col_a.96", 	    0x0000, 0x0020, CRC(ef87bcd6) SHA1(00a5888ad028fabeb7369eed33be5cd49b6b7bb0) )
 	ROM_LOAD( "col_b.95", 	    0x0020, 0x0020, CRC(ca48abdd) SHA1(a864612c2c33acddfa9993ed10a1d63d2e3f145d) )
 
-	ROM_REGION( 0x1000, REGION_USER1, 0 )	// unknown
+	ROM_REGION( 0x1000, REGION_USER1, 0 )	/* unknown */
 	ROM_LOAD( "g960_42.39",	0x0000, 0x1000, CRC(287840bb) SHA1(9a1836f39f328b0c9672976d95a9ece45bb9e89f) )
 ROM_END
 
 ROM_START( rougien )
-	ROM_REGION( 0x10000, REGION_CPU1, 0 )       // 64k for code
+	ROM_REGION( 0x10000, REGION_CPU1, 0 )       /* 64k for code */
 	ROM_LOAD( "rou-00.bin", 0x0000, 0x1000, CRC(14cd1108) SHA1(46657fa4d900936e2a71ad43702d2c43fef09efe) )
 	ROM_LOAD( "rou-01.bin", 0x1000, 0x1000, CRC(ee40670d) SHA1(7c31c3b693999bc1ae42b9f2de1a9883d3db535d) )
 	ROM_LOAD( "rou-02.bin", 0x2000, 0x1000, CRC(5e528f46) SHA1(6bad10bb72eab423b6478e8d5a41e92f0b72793c) )
@@ -353,40 +346,40 @@ ROM_START( rougien )
 	ROM_LOAD( "prom_a.bin", 0x0000, 0x0020, CRC(49f619b9) SHA1(c936aaf79822628a2ffff169d236389bc2eef6a5) )
 	ROM_LOAD( "prom_b.bin", 0x0020, 0x0020, CRC(41ad4fc8) SHA1(a9d24586130f00cd350459635de5f4f7629e00b4) )
 
-	ROM_REGION( 0x3000, REGION_USER1, 0 )	// unknown
+	ROM_REGION( 0x3000, REGION_USER1, 0 )	/* unknown */
 	ROM_LOAD( "rou-40.bin", 0x0000, 0x1000, CRC(ab38b942) SHA1(9575f67e002c68d384122e05a12c6c0f21335825) )
 	ROM_LOAD( "rou-41.bin", 0x1000, 0x1000, CRC(59ed0d88) SHA1(7faf6ab01fa3c1c04c38d2ea27b27c47450876de) )
 	ROM_LOAD( "rou-42.bin", 0x2000, 0x1000, CRC(5ce13444) SHA1(e6da83190b26b094159a3a97deffd31d0d20a061) )
 ROM_END
 
 ROM_START( yachtmn )
-	ROM_REGION( 0x10000, REGION_CPU1, 0 )       // 64k for code
+	ROM_REGION( 0x10000, REGION_CPU1, 0 )       /* 64k for code */
 	ROM_LOAD( "mer-1.15",	0x0000, 0x1000, CRC(a102b180) SHA1(f1f029797d09d89c98ffc96b1e57f3ab8e89f35a) )
 	ROM_LOAD( "mer-2.16",	0x1000, 0x1000, CRC(0f2ba7fc) SHA1(5eac8300eb755f5f3a88776dbc5cf7995d2f3c44) )
 	ROM_LOAD( "mer-3.17",	0x2000, 0x1000, CRC(46c22b6b) SHA1(3d6293cf99e9263e986a6046a0f08ee0416a2856) )
 	ROM_LOAD( "mer-4.18",	0x3000, 0x1000, CRC(0ec84a12) SHA1(4f2d1509785d659b7e66df0525cbbd3a500370e2) )
 	ROM_LOAD( "mer-5.19",	0x4000, 0x1000, CRC(315153d5) SHA1(c3fa4c1e59026e291ddbd448aede159af9827714) )
-	ROM_LOAD( "g960_37.20",	0x5000, 0x1000, CRC(7d602527) SHA1(1a888bd1829b9f12dd820c49785bea6bc8edab04) ) // mer-6.20
+	ROM_LOAD( "g960_37.20",	0x5000, 0x1000, CRC(7d602527) SHA1(1a888bd1829b9f12dd820c49785bea6bc8edab04) ) /* mer-6.20 */
 	ROM_LOAD( "mer-7.21",	0x6000, 0x1000, CRC(20d56a6e) SHA1(b9867f073b38cbf6a98697fe6af6c4cb20d7f54b) )
-	ROM_LOAD( "g960_39.22",	0x7000, 0x1000, CRC(df0db390) SHA1(b466cf1abbf0703d6fbacc86c65d254ef310ba27) ) // mer-8.22
-	ROM_LOAD( "g960_40.23",	0x8000, 0x1000, CRC(fb7aba3f) SHA1(fe6903c11363ed4c34b29226df58e833150cc525) ) // mer-9.23
+	ROM_LOAD( "g960_39.22",	0x7000, 0x1000, CRC(df0db390) SHA1(b466cf1abbf0703d6fbacc86c65d254ef310ba27) ) /* mer-8.22 */
+	ROM_LOAD( "g960_40.23",	0x8000, 0x1000, CRC(fb7aba3f) SHA1(fe6903c11363ed4c34b29226df58e833150cc525) ) /* mer-9.23 */
 	ROM_LOAD( "mer-10.24",	0x9000, 0x1000, CRC(04ca4f8c) SHA1(c7a437fabe3dd6968258f13e688bd6ed8500eb8e) )
 
 	ROM_REGION( 0x4000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "g960_45.77",	0x0000, 0x1000, CRC(1f6b735e) SHA1(dd7ea4ef674f0495a87fc1929ea14852e8d8d338) ) // merb-0.77
-	ROM_LOAD( "g960_44.76",	0x1000, 0x1000, CRC(fd76074e) SHA1(673a214fc41b923191b4136c0cf39fc5efa970ba) ) // merb-2.76
+	ROM_LOAD( "g960_45.77",	0x0000, 0x1000, CRC(1f6b735e) SHA1(dd7ea4ef674f0495a87fc1929ea14852e8d8d338) ) /* merb-0.77 */
+	ROM_LOAD( "g960_44.76",	0x1000, 0x1000, CRC(fd76074e) SHA1(673a214fc41b923191b4136c0cf39fc5efa970ba) ) /* merb-2.76 */
 	ROM_LOAD( "mera-0.79",	0x2000, 0x1000, CRC(6e3e48c4) SHA1(810e140310e668343bc2052e6c9527c090e0aa3c) )
-	ROM_LOAD( "g960_46.78",	0x3000, 0x1000, CRC(50c117cd) SHA1(45b4055497c785218e2aaaffa86d732912555821) ) // mera-2.78
+	ROM_LOAD( "g960_46.78",	0x3000, 0x1000, CRC(50c117cd) SHA1(45b4055497c785218e2aaaffa86d732912555821) ) /* mera-2.78 */
 
 	ROM_REGION( 0x1000, REGION_GFX2, ROMREGION_DISPOSE )
-	ROM_LOAD( "g960_43.26",	0x0000, 0x1000, CRC(6f077417) SHA1(f2c20e03427a2f5a113c6a4cf95875b77a0ec418) ) // merv_2.26
+	ROM_LOAD( "g960_43.26",	0x0000, 0x1000, CRC(6f077417) SHA1(f2c20e03427a2f5a113c6a4cf95875b77a0ec418) ) /* merv_2.26 */
 
 	ROM_REGION( 0x40, REGION_PROMS, 0 )
-	ROM_LOAD( "col_a.96", 	    0x0000, 0x0020, CRC(ef87bcd6) SHA1(00a5888ad028fabeb7369eed33be5cd49b6b7bb0) ) // col_a.96
-	ROM_LOAD( "col_b.95", 	    0x0020, 0x0020, CRC(ca48abdd) SHA1(a864612c2c33acddfa9993ed10a1d63d2e3f145d) ) // col_b.95
+	ROM_LOAD( "col_a.96", 	    0x0000, 0x0020, CRC(ef87bcd6) SHA1(00a5888ad028fabeb7369eed33be5cd49b6b7bb0) ) /* col_a.96 */
+	ROM_LOAD( "col_b.95", 	    0x0020, 0x0020, CRC(ca48abdd) SHA1(a864612c2c33acddfa9993ed10a1d63d2e3f145d) ) /* col_b.95 */
 
-	ROM_REGION( 0x1000, REGION_USER1, 0 )	// unknown
-	ROM_LOAD( "g960_42.39",	0x0000, 0x1000, CRC(287840bb) SHA1(9a1836f39f328b0c9672976d95a9ece45bb9e89f) ) // mervce.39
+	ROM_REGION( 0x1000, REGION_USER1, 0 )	/* unknown */
+	ROM_LOAD( "g960_42.39",	0x0000, 0x1000, CRC(287840bb) SHA1(9a1836f39f328b0c9672976d95a9ece45bb9e89f) ) /* mervce.39 */
 ROM_END
 
 

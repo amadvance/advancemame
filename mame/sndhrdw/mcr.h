@@ -1,18 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    sndhrdw/mcr.c
-
-    Functions to emulate general the various MCR sound cards.
-
-***************************************************************************/
+/*
+ * Functions to emulate general the various MCR sound cards.
+ */
 
 #include "machine/6821pia.h"
 
 
-
-/************ Generic MCR routines ***************/
 
 void mcr_sound_init(UINT8 config);
 void mcr_sound_reset(void);
@@ -42,8 +36,6 @@ void squawkntalk_reset_w(int state);
 
 
 
-/************ Sound Configuration ***************/
-
 #define MCR_SSIO				0x01
 #define MCR_CHIP_SQUEAK_DELUXE	0x02
 #define MCR_SOUNDS_GOOD			0x04
@@ -53,8 +45,6 @@ void squawkntalk_reset_w(int state);
 
 
 
-/************ SSIO input ports ***************/
-
 #define SSIO_INPUT_PORTS \
 	AM_RANGE(0x00, 0x04) AM_MIRROR(0x18) AM_READ(ssio_input_port_r) \
 	AM_RANGE(0x07, 0x07) AM_MIRROR(0x18) AM_READ(ssio_status_r) \
@@ -62,8 +52,6 @@ void squawkntalk_reset_w(int state);
 	AM_RANGE(0x1c, 0x1f) AM_WRITE(ssio_data_w)
 
 
-
-/************ External definitions ***************/
 
 MACHINE_DRIVER_EXTERN( mcr_ssio );
 MACHINE_DRIVER_EXTERN( chip_squeak_deluxe );

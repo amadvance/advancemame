@@ -1,22 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-    Allied Leisure Clay Shoot hardware
-
-    driver by Zsolt Vasvari
-
-****************************************************************************/
+/*
+ * Allied Leisure Clay Shoot hardware
+ *
+ * driver by Zsolt Vasvari
+ */
 
 #include "driver.h"
 #include "includes/clayshoo.h"
 
-
-/*************************************
- *
- *  Palette generation
- *
- *************************************/
 
 PALETTE_INIT( clayshoo )
 {
@@ -24,12 +16,6 @@ PALETTE_INIT( clayshoo )
 	palette_set_color(1,0xff,0xff,0xff);  /* white */
 }
 
-
-/*************************************
- *
- *  Memory handlers
- *
- *************************************/
 
 WRITE8_HANDLER( clayshoo_videoram_w )
 {

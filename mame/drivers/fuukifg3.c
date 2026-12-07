@@ -1,143 +1,134 @@
 // license:BSD-3-Clause
 // copyright-holders:Paul Priest, David Haywood, Luca Elia
-/***************************************************************************
-
-                          -= Fuuki 32 Bit Games (FG-3) =-
-
-                driver by Paul Priest and David Haywood
-                based on fuukifg2 by Luca Elia
-
-Hardware is similar to FG-2 used for :
-"Go Go! Mile Smile", "Susume! Mile Smile (Japan)" & "Gyakuten!! Puzzle Bancho (Japan)"
-See fuukifg2.c
-
-Main  CPU   :   M68020
-
----------------------------------------------------------------------------
-Year + Game
----------------------------------------------------------------------------
-98  Asura Blade - Sword of Dynasty
-00  Asura Buster - Eternal Warriors
----------------------------------------------------------------------------
-
---
-Notes so far:
-
-- Dips, need DIP sheet.
-
-- Raster Effects are imperfect, bad frames when lots of new sprites.
-
-- The scroll values are generally wrong when flip screen is on and rasters are often incorrect
-
-Asura Blade
-Fuuki Co. Ltd., 1998
-
-PCB Layout
-----------
-
-Top Board
-
-FG-3J MAIN-J Revision:1.1
-|-----------------------------------------------------|
-|  YAC516  YMF278 N341256(x4) N341028 (x4)    FI-002K |
-|  33.8688MHz                 N341512(x4)             |
-|   PAL N341256                                       |
-|   Z80                     N341256                   |
-|                           N341256                   |
-|J DSW1                                               |
-|A                                                    |
-|M       12MHz                   FI-003K  N341256(x2) |
-|M DSW2                N341256(x3)                    |
-|A               PAL                                  |
-|         40MHz  PAL                                  |
-|  DSW3          PAL  N341256                         |
-|         68020  PAL  N341256                         |
-|        N341256      28.432MHz    M60067-0901FP      |
-|  DSW4  N341256 PAL                                  |
-|-----------------------------------------------------|
-
-Notes:
-      68020 clock: 20.000MHz
-        Z80 clock: 6.000MHz
-      YM278 clock: 33.8688MHz
-            VSync: 60Hz
-            Hsync: 15.81kHz
-
-
-Bottom Board
-
-FG-3J ROM-J 507KA0301P04       Rev:1.3
-|--------------------------------|
-|                          SROM  |
-|                                |
-|  SP01*      SP89         PCM   |
-|                                |
-|  SP23       SPAB               |
-|                                |
-|  SP45       SPCD         MAP   |
-|                                |
-|  SP67       SPEF*        PGM3  |
-|                                |
-|                          PGM2  |
-|                                |
-|  BG2123     BG1113       PGM1  |
-|                                |
-|  BG2022     BG1012       PGM0  |
-|--------------------------------|
-
-* = Not populated
-
-****************************************************************************
-Asura Buster
-Fuuki Co. Ltd.
-PCB Layout
-----------
-Top Board
-FG-3J MAIN-J Revision:1.1
-|-----------------------------------------------------|
-|  YAC516  YMF278 N341256(x4) N341028 (x4)    FI-002K |
-|  33.8688MHz                 N341512(x4)             |
-|   PAL N341256                                       |
-|   Z80                     N341256                   |
-|                           N341256                   |
-|J DSW1                                               |
-|A                                                    |
-|M       12MHz                   FI-003K  N341256(x2) |
-|M DSW2                N341256(x3)                    |
-|A               PAL                                  |
-|         40MHz  PAL                                  |
-|  DSW3          PAL  N341256                         |
-|         68020  PAL  N341256                         |
-|        N341256      28.432MHz    M60067-0901FP      |
-|  DSW4  N341256 PAL                                  |
-|-----------------------------------------------------|
-Notes:
-      68020 clock: 20.000MHz [40/2]
-        Z80 clock: 6.000MHz [12/2]
-      YM278 clock: 33.8688MHz
-            VSync: 60Hz
-            Hsync: 15.81kHz
-Bottom Board
-FG-3J ROM-J 507KA0301P04       Rev:1.3
-|--------------------------------|
-|                          SROM  |
-|                                |
-|  SP01       SP89         OPM   |
-|                                |
-|  SP23       SPAB               |
-|                                |
-|  SP45       SPCD         MAP   |
-|                                |
-|  SP67       SPEF         PGM3  |
-|                                |
-|                          PGM2  |
-|                                |
-|  BG2123     BG1113       PGM1  |
-|                                |
-|  BG2022     BG1012       PGM0  |
-|--------------------------------|
-
-***************************************************************************/
+/*
+ *                           -= Fuuki 32 Bit Games (FG-3) =-
+ *
+ *                 driver by Paul Priest and David Haywood
+ *                 based on fuukifg2 by Luca Elia
+ *
+ * Hardware is similar to FG-2 used for :
+ * "Go Go! Mile Smile", "Susume! Mile Smile (Japan)" & "Gyakuten!! Puzzle Bancho (Japan)"
+ * See fuukifg2.c
+ *
+ * Main  CPU   :   M68020
+ *
+ * Year + Game
+ * 98  Asura Blade - Sword of Dynasty
+ * 00  Asura Buster - Eternal Warriors
+ *
+ * --
+ * Notes so far:
+ *
+ * - Dips, need DIP sheet.
+ *
+ * - Raster Effects are imperfect, bad frames when lots of new sprites.
+ *
+ * - The scroll values are generally wrong when flip screen is on and rasters are often incorrect
+ *
+ * Asura Blade
+ * Fuuki Co. Ltd., 1998
+ *
+ * PCB Layout
+ *
+ * Top Board
+ *
+ * FG-3J MAIN-J Revision:1.1
+ * |-----------------------------------------------------|
+ * |  YAC516  YMF278 N341256(x4) N341028 (x4)    FI-002K |
+ * |  33.8688MHz                 N341512(x4)             |
+ * |   PAL N341256                                       |
+ * |   Z80                     N341256                   |
+ * |                           N341256                   |
+ * |J DSW1                                               |
+ * |A                                                    |
+ * |M       12MHz                   FI-003K  N341256(x2) |
+ * |M DSW2                N341256(x3)                    |
+ * |A               PAL                                  |
+ * |         40MHz  PAL                                  |
+ * |  DSW3          PAL  N341256                         |
+ * |         68020  PAL  N341256                         |
+ * |        N341256      28.432MHz    M60067-0901FP      |
+ * |  DSW4  N341256 PAL                                  |
+ * |-----------------------------------------------------|
+ *
+ * Notes:
+ *       68020 clock: 20.000MHz
+ *         Z80 clock: 6.000MHz
+ *       YM278 clock: 33.8688MHz
+ *             VSync: 60Hz
+ *             Hsync: 15.81kHz
+ *
+ * Bottom Board
+ *
+ * FG-3J ROM-J 507KA0301P04       Rev:1.3
+ * |--------------------------------|
+ * |                          SROM  |
+ * |                                |
+ * |  SP01*      SP89         PCM   |
+ * |                                |
+ * |  SP23       SPAB               |
+ * |                                |
+ * |  SP45       SPCD         MAP   |
+ * |                                |
+ * |  SP67       SPEF*        PGM3  |
+ * |                                |
+ * |                          PGM2  |
+ * |                                |
+ * |  BG2123     BG1113       PGM1  |
+ * |                                |
+ * |  BG2022     BG1012       PGM0  |
+ * |--------------------------------|
+ *
+ * * = Not populated
+ *
+ * Asura Buster
+ * Fuuki Co. Ltd.
+ * PCB Layout
+ * Top Board
+ * FG-3J MAIN-J Revision:1.1
+ * |-----------------------------------------------------|
+ * |  YAC516  YMF278 N341256(x4) N341028 (x4)    FI-002K |
+ * |  33.8688MHz                 N341512(x4)             |
+ * |   PAL N341256                                       |
+ * |   Z80                     N341256                   |
+ * |                           N341256                   |
+ * |J DSW1                                               |
+ * |A                                                    |
+ * |M       12MHz                   FI-003K  N341256(x2) |
+ * |M DSW2                N341256(x3)                    |
+ * |A               PAL                                  |
+ * |         40MHz  PAL                                  |
+ * |  DSW3          PAL  N341256                         |
+ * |         68020  PAL  N341256                         |
+ * |        N341256      28.432MHz    M60067-0901FP      |
+ * |  DSW4  N341256 PAL                                  |
+ * |-----------------------------------------------------|
+ * Notes:
+ *       68020 clock: 20.000MHz [40/2]
+ *         Z80 clock: 6.000MHz [12/2]
+ *       YM278 clock: 33.8688MHz
+ *             VSync: 60Hz
+ *             Hsync: 15.81kHz
+ * Bottom Board
+ * FG-3J ROM-J 507KA0301P04       Rev:1.3
+ * |--------------------------------|
+ * |                          SROM  |
+ * |                                |
+ * |  SP01       SP89         OPM   |
+ * |                                |
+ * |  SP23       SPAB               |
+ * |                                |
+ * |  SP45       SPCD         MAP   |
+ * |                                |
+ * |  SP67       SPEF         PGM3  |
+ * |                                |
+ * |                          PGM2  |
+ * |                                |
+ * |  BG2123     BG1113       PGM1  |
+ * |                                |
+ * |  BG2022     BG1012       PGM0  |
+ * |--------------------------------|
+ */
 
 #include "driver.h"
 #include "sound/262intf.h"
@@ -146,7 +137,7 @@ FG-3J ROM-J 507KA0301P04       Rev:1.3
 static int fuuki32_raster_enable = 1; /* Enabled by default */
 static UINT8 fuuki32_shared_ram[16];
 
-// Described in mame/vidhrdw/fuuki32.c
+/* Described in mame/vidhrdw/fuuki32.c */
 extern UINT32 *fuuki32_vram_0, *fuuki32_vram_1;
 extern UINT32 *fuuki32_vram_2, *fuuki32_vram_3;
 extern UINT32 *fuuki32_vregs, *fuuki32_priority, *fuuki32_tilebank;
@@ -163,8 +154,9 @@ VIDEO_START( fuuki32 );
 VIDEO_UPDATE( fuuki32 );
 VIDEO_EOF( fuuki32 );
 
-//UINT32 *fuuki32_shared_ram;
-
+/**
+ * UINT32 *fuuki32_shared_ram;
+ */
 static WRITE32_HANDLER( paletteram32_xRRRRRGGGGGBBBBB_dword_w )
 {
 	if(ACCESSING_MSW32)
@@ -200,14 +192,6 @@ static WRITE32_HANDLER( paletteram32_xRRRRRGGGGGBBBBB_dword_w )
 	}
 }
 
-/***************************************************************************
-
-
-                            Memory Maps - Main CPU
-
-
-***************************************************************************/
-
 
 #define FUUKI32_INPUT( _N_ ) \
 \
@@ -221,7 +205,9 @@ FUUKI32_INPUT( 1 ) /* $810000.l Player Inputs */
 FUUKI32_INPUT( 2 ) /* $880000.l Dipswitches + Service */
 FUUKI32_INPUT( 3 ) /* $890000.l More Dipswitches */
 
-/* Sound comms */
+/**
+ * Sound comms
+ */
 static READ32_HANDLER( snd_020_r )
 {
 	return fuuki32_shared_ram[offset*2]<<16 | fuuki32_shared_ram[(offset*2)+1];
@@ -240,68 +226,64 @@ static WRITE32_HANDLER( snd_020_w )
 	}
 }
 
-// Lines with empty comment are for debug only
+/* Lines with empty comment are for debug only */
 
 static ADDRESS_MAP_START( fuuki32_readmem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA32_ROM)
-	AM_RANGE(0x400000, 0x40ffff) AM_READ(MRA32_RAM) // Work RAM
-	AM_RANGE(0x410000, 0x41ffff) AM_READ(MRA32_RAM) // Work RAM (used by asurabus)
-	AM_RANGE(0x500000, 0x501fff) AM_READ(MRA32_RAM) // Tilemap 1
-	AM_RANGE(0x502000, 0x503fff) AM_READ(MRA32_RAM) // Tilemap 2
-	AM_RANGE(0x504000, 0x505fff) AM_READ(MRA32_RAM) // Tilemap bg
-	AM_RANGE(0x506000, 0x507fff) AM_READ(MRA32_RAM) // Tilemap bg2
-	AM_RANGE(0x508000, 0x517fff) AM_READ(MRA32_RAM) // More tilemap, or linescroll? Seems to be empty all of the time
-	AM_RANGE(0x600000, 0x601fff) AM_READ(MRA32_RAM) // Sprites
+	AM_RANGE(0x400000, 0x40ffff) AM_READ(MRA32_RAM) /* Work RAM */
+	AM_RANGE(0x410000, 0x41ffff) AM_READ(MRA32_RAM) /* Work RAM (used by asurabus) */
+	AM_RANGE(0x500000, 0x501fff) AM_READ(MRA32_RAM) /* Tilemap 1 */
+	AM_RANGE(0x502000, 0x503fff) AM_READ(MRA32_RAM) /* Tilemap 2 */
+	AM_RANGE(0x504000, 0x505fff) AM_READ(MRA32_RAM) /* Tilemap bg */
+	AM_RANGE(0x506000, 0x507fff) AM_READ(MRA32_RAM) /* Tilemap bg2 */
+	AM_RANGE(0x508000, 0x517fff) AM_READ(MRA32_RAM) /* More tilemap, or linescroll? Seems to be empty all of the time */
+	AM_RANGE(0x600000, 0x601fff) AM_READ(MRA32_RAM) /* Sprites */
 
-	AM_RANGE(0x700000, 0x703fff) AM_READ(MRA32_RAM) // Palette
+	AM_RANGE(0x700000, 0x703fff) AM_READ(MRA32_RAM) /* Palette */
 
-	AM_RANGE(0x800000, 0x800003) AM_READ(io32_0_r) // Coin
-	AM_RANGE(0x810000, 0x810003) AM_READ(io32_1_r) // Player Inputs
-	AM_RANGE(0x880000, 0x880003) AM_READ(io32_2_r) // Service + DIPS
-	AM_RANGE(0x890000, 0x890003) AM_READ(io32_3_r) // More DIPS
+	AM_RANGE(0x800000, 0x800003) AM_READ(io32_0_r) /* Coin */
+	AM_RANGE(0x810000, 0x810003) AM_READ(io32_1_r) /* Player Inputs */
+	AM_RANGE(0x880000, 0x880003) AM_READ(io32_2_r) /* Service + DIPS */
+	AM_RANGE(0x890000, 0x890003) AM_READ(io32_3_r) /* More DIPS */
 
-	AM_RANGE(0x8c0000, 0x8c001f) AM_READ(MRA32_RAM)// Video Registers
+	AM_RANGE(0x8c0000, 0x8c001f) AM_READ(MRA32_RAM) /* Video Registers */
 
-/**/AM_RANGE(0x8d0000, 0x8d0003) AM_READ(MRA32_RAM) // Flipscreen Related
-/**/AM_RANGE(0x8e0000, 0x8e0003) AM_READ(MRA32_RAM) // Controls layer order
+/**/AM_RANGE(0x8d0000, 0x8d0003) AM_READ(MRA32_RAM) /* Flipscreen Related */
+/**/AM_RANGE(0x8e0000, 0x8e0003) AM_READ(MRA32_RAM) /* Controls layer order */
 
-	AM_RANGE(0x903fe0, 0x903fff) AM_READ(snd_020_r) // Shared with Z80
-//  AM_RANGE(0x903fe0, 0x903fe3) AM_READ(fuuki32_sound_command_r) // Shared with Z80
-//  AM_RANGE(0x903fe4, 0x903fff) AM_READ(MRA32_RAM) // ??
+	AM_RANGE(0x903fe0, 0x903fff) AM_READ(snd_020_r) /* Shared with Z80 */
+/*
+ * AM_RANGE(0x903fe0, 0x903fe3) AM_READ(fuuki32_sound_command_r) // Shared with Z80
+ * AM_RANGE(0x903fe4, 0x903fff) AM_READ(MRA32_RAM) // ??
+ */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( fuuki32_writemem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x000000, 0x1fffff) AM_WRITE(MWA32_ROM)
-	AM_RANGE(0x400000, 0x40ffff) AM_WRITE(MWA32_RAM) // Work RAM
-	AM_RANGE(0x410000, 0x41ffff) AM_WRITE(MWA32_RAM) // Work RAM
-	AM_RANGE(0x500000, 0x501fff) AM_WRITE(fuuki32_vram_0_w) AM_BASE(&fuuki32_vram_0) // Tilemap 1
-	AM_RANGE(0x502000, 0x503fff) AM_WRITE(fuuki32_vram_1_w) AM_BASE(&fuuki32_vram_1) // Tilemap 2
-	AM_RANGE(0x504000, 0x505fff) AM_WRITE(fuuki32_vram_2_w) AM_BASE(&fuuki32_vram_2) // Tilemap bg
-	AM_RANGE(0x506000, 0x507fff) AM_WRITE(fuuki32_vram_3_w) AM_BASE(&fuuki32_vram_3) // Tilemap bg2
-	AM_RANGE(0x508000, 0x517fff) AM_WRITE(MWA32_RAM) // More tilemap, or linescroll? Seems to be empty all of the time
+	AM_RANGE(0x400000, 0x40ffff) AM_WRITE(MWA32_RAM) /* Work RAM */
+	AM_RANGE(0x410000, 0x41ffff) AM_WRITE(MWA32_RAM) /* Work RAM */
+	AM_RANGE(0x500000, 0x501fff) AM_WRITE(fuuki32_vram_0_w) AM_BASE(&fuuki32_vram_0) /* Tilemap 1 */
+	AM_RANGE(0x502000, 0x503fff) AM_WRITE(fuuki32_vram_1_w) AM_BASE(&fuuki32_vram_1) /* Tilemap 2 */
+	AM_RANGE(0x504000, 0x505fff) AM_WRITE(fuuki32_vram_2_w) AM_BASE(&fuuki32_vram_2) /* Tilemap bg */
+	AM_RANGE(0x506000, 0x507fff) AM_WRITE(fuuki32_vram_3_w) AM_BASE(&fuuki32_vram_3) /* Tilemap bg2 */
+	AM_RANGE(0x508000, 0x517fff) AM_WRITE(MWA32_RAM) /* More tilemap, or linescroll? Seems to be empty all of the time */
 
-	AM_RANGE(0x600000, 0x601fff) AM_WRITE(MWA32_RAM) AM_BASE(&spriteram32) AM_SIZE(&spriteram_size	)	// Sprites
-	AM_RANGE(0x700000, 0x703fff) AM_WRITE(paletteram32_xRRRRRGGGGGBBBBB_dword_w) AM_BASE(&paletteram32) // Palette
+	AM_RANGE(0x600000, 0x601fff) AM_WRITE(MWA32_RAM) AM_BASE(&spriteram32) AM_SIZE(&spriteram_size	)	/* Sprites */
+	AM_RANGE(0x700000, 0x703fff) AM_WRITE(paletteram32_xRRRRRGGGGGBBBBB_dword_w) AM_BASE(&paletteram32) /* Palette */
 
-	AM_RANGE(0x800000, 0x800003) AM_WRITE(MWA32_NOP) // Clear buffered inputs
-	AM_RANGE(0x810000, 0x810003) AM_WRITE(MWA32_NOP) // Clear buffered inputs
+	AM_RANGE(0x800000, 0x800003) AM_WRITE(MWA32_NOP) /* Clear buffered inputs */
+	AM_RANGE(0x810000, 0x810003) AM_WRITE(MWA32_NOP) /* Clear buffered inputs */
 
-	AM_RANGE(0x8c0000, 0x8c001f) AM_WRITE(MWA32_RAM) AM_BASE(&fuuki32_vregs)	// Video Registers
+	AM_RANGE(0x8c0000, 0x8c001f) AM_WRITE(MWA32_RAM) AM_BASE(&fuuki32_vregs)	/* Video Registers */
 
-	AM_RANGE(0x8d0000, 0x8d0003) AM_WRITE(MWA32_RAM) // Flipscreen Related
-	AM_RANGE(0x8e0000, 0x8e0003) AM_WRITE(MWA32_RAM) AM_BASE(&fuuki32_priority) // Controls layer order
+	AM_RANGE(0x8d0000, 0x8d0003) AM_WRITE(MWA32_RAM) /* Flipscreen Related */
+	AM_RANGE(0x8e0000, 0x8e0003) AM_WRITE(MWA32_RAM) AM_BASE(&fuuki32_priority) /* Controls layer order */
 
-	AM_RANGE(0x903fe0, 0x903fff) AM_WRITE(snd_020_w) // z80 comms
+	AM_RANGE(0x903fe0, 0x903fff) AM_WRITE(snd_020_w) /* z80 comms */
 
 	AM_RANGE(0xa00000, 0xa00003) AM_WRITE(MWA32_RAM) AM_BASE(&fuuki32_tilebank)
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-
-                            Memory Maps - Sound CPU
-
-***************************************************************************/
 
 static WRITE8_HANDLER ( fuuki32_sound_bw_w )
 {
@@ -321,17 +303,17 @@ static WRITE8_HANDLER( snd_z80_w )
 }
 
 static ADDRESS_MAP_START( fuuki32_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x5fff) AM_READ(MRA8_ROM		)	// ROM
-	AM_RANGE(0x6000, 0x6fff) AM_READ(MRA8_RAM		)	// RAM
+	AM_RANGE(0x0000, 0x5fff) AM_READ(MRA8_ROM		)	/* ROM */
+	AM_RANGE(0x6000, 0x6fff) AM_READ(MRA8_RAM		)	/* RAM */
 	AM_RANGE(0x7ff0, 0x7fff) AM_READ(snd_z80_r)
-	AM_RANGE(0x8000, 0xffff) AM_READ(MRA8_BANK1		)	// ROM
+	AM_RANGE(0x8000, 0xffff) AM_READ(MRA8_BANK1		)	/* ROM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( fuuki32_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x5fff) AM_WRITE(MWA8_ROM		)	// ROM
-	AM_RANGE(0x6000, 0x6fff) AM_WRITE(MWA8_RAM		)	// RAM
+	AM_RANGE(0x0000, 0x5fff) AM_WRITE(MWA8_ROM		)	/* ROM */
+	AM_RANGE(0x6000, 0x6fff) AM_WRITE(MWA8_RAM		)	/* RAM */
 	AM_RANGE(0x7ff0, 0x7fff) AM_WRITE(snd_z80_w)
-	AM_RANGE(0x8000, 0xffff) AM_WRITE(MWA8_ROM		)	// ROM
+	AM_RANGE(0x8000, 0xffff) AM_WRITE(MWA8_ROM		)	/* ROM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( fuuki32_sound_readport, ADDRESS_SPACE_IO, 8 )
@@ -352,16 +334,8 @@ static ADDRESS_MAP_START( fuuki32_sound_writeport, ADDRESS_SPACE_IO, 8 )
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-
-
-                                Input Ports
-
-
-***************************************************************************/
-
 INPUT_PORTS_START( asurabld )
-	PORT_START	// IN0 - $800000.w/$800002.w
+	PORT_START	/* IN0 - $800000.w/$800002.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_COIN1    )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_COIN2    )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_UNKNOWN  )
@@ -373,7 +347,7 @@ INPUT_PORTS_START( asurabld )
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_SERVICE1 )
 	PORT_BIT(  0xfe00, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 
-	PORT_START	// IN1 - $810000.w/$810002.w
+	PORT_START	/* IN1 - $810000.w/$810002.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
@@ -391,15 +365,15 @@ INPUT_PORTS_START( asurabld )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN                      )
 
-	PORT_START	// IN2 - $880000.w/$880002.w
+	PORT_START	/* IN2 - $880000.w/$880002.w */
 	PORT_SERVICE( 0x0001, 0x0001 )
-	PORT_DIPNAME( 0x0002, 0x0002, "Blood Colour" ) // Any other censorship? (Tested in 3 locations)
+	PORT_DIPNAME( 0x0002, 0x0002, "Blood Colour" ) /* Any other censorship? (Tested in 3 locations) */
 	PORT_DIPSETTING(      0x0002, "Red" )
 	PORT_DIPSETTING(      0x0000, "Green" )
-	PORT_DIPNAME( 0x0004, 0x0004, DEF_STR( Unknown ) ) // Tested @ 0917AC
+	PORT_DIPNAME( 0x0004, 0x0004, DEF_STR( Unknown ) ) /* Tested @ 0917AC */
 	PORT_DIPSETTING(      0x0004, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0008, 0x0008, DEF_STR( Unknown ) ) // Tested @ 0917AC
+	PORT_DIPNAME( 0x0008, 0x0008, DEF_STR( Unknown ) ) /* Tested @ 0917AC */
 	PORT_DIPSETTING(      0x0008, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_DIPNAME( 0x0030, 0x0030, "Timer" )
@@ -412,11 +386,11 @@ INPUT_PORTS_START( asurabld )
 	PORT_DIPSETTING(      0x0000, "Joint" )
 	PORT_BIT( 0xff00, IP_ACTIVE_LOW, IPT_UNUSED )
 
-	PORT_START	// IN3 - $890000.w/$890002.w
+	PORT_START	/* IN3 - $890000.w/$890002.w */
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x000e, 0x0000, "Computer Level" ) // See @ 0917CC
+	PORT_DIPNAME( 0x000e, 0x0000, "Computer Level" ) /* See @ 0917CC */
 	PORT_DIPSETTING(      0x0000, "0" )
 	PORT_DIPSETTING(      0x0008, "1" )
 	PORT_DIPSETTING(      0x0004, "2" )
@@ -443,7 +417,7 @@ INPUT_PORTS_START( asurabld )
 	PORT_DIPSETTING(      0xd000, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(      0xe000, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(      0xf000, DEF_STR( 1C_1C ) )
-	PORT_DIPSETTING(      0x0000, DEF_STR( Free_Play ) ) // Set both for Free Play
+	PORT_DIPSETTING(      0x0000, DEF_STR( Free_Play ) ) /* Set both for Free Play */
 	PORT_DIPNAME( 0x0f00, 0x0f00, DEF_STR( Coin_B ) )
 	PORT_DIPSETTING(      0x0800, DEF_STR( 8C_1C ) )
 	PORT_DIPSETTING(      0x0900, DEF_STR( 7C_1C ) )
@@ -453,18 +427,10 @@ INPUT_PORTS_START( asurabld )
 	PORT_DIPSETTING(      0x0d00, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(      0x0e00, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(      0x0f00, DEF_STR( 1C_1C ) )
-	PORT_DIPSETTING(      0x0000, DEF_STR( Free_Play ) ) // Set both for Free Play
+	PORT_DIPSETTING(      0x0000, DEF_STR( Free_Play ) ) /* Set both for Free Play */
 
 INPUT_PORTS_END
 
-
-/***************************************************************************
-
-
-                            Graphics Layouts
-
-
-***************************************************************************/
 
 /* 8x8x4 */
 static const gfx_layout layout_8x8x4 =
@@ -506,24 +472,16 @@ static const gfx_layout layout_16x16x8 =
 
 static const gfx_decode fuuki32_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &layout_16x16x4, 0x400*2, 0x40 }, // [0] Sprites
-	{ REGION_GFX2, 0, &layout_16x16x8, 0x400*0, 0x40 }, // [1] Layer 1
-	{ REGION_GFX3, 0, &layout_16x16x8, 0x400*1, 0x40 }, // [2] Layer 2
-	{ REGION_GFX4, 0, &layout_8x8x4,   0x400*3, 0x40 }, // [3] BG Layer
-	{ REGION_GFX4, 0, &layout_8x8x4,   0x400*3, 0x40 }, // [4] BG Layer 2 (GFX4!)
+	{ REGION_GFX1, 0, &layout_16x16x4, 0x400*2, 0x40 }, /* [0] Sprites */
+	{ REGION_GFX2, 0, &layout_16x16x8, 0x400*0, 0x40 }, /* [1] Layer 1 */
+	{ REGION_GFX3, 0, &layout_16x16x8, 0x400*1, 0x40 }, /* [2] Layer 2 */
+	{ REGION_GFX4, 0, &layout_8x8x4,   0x400*3, 0x40 }, /* [3] BG Layer */
+	{ REGION_GFX4, 0, &layout_8x8x4,   0x400*3, 0x40 }, /* [4] BG Layer 2 (GFX4!) */
 	{ -1 }
 };
 
 
-/***************************************************************************
-
-
-                                Machine Drivers
-
-
-***************************************************************************/
-
-#define INTERRUPTS_NUM	(256-1) // Give much better results than 256..
+#define INTERRUPTS_NUM	(256-1) /* Give much better results than 256.. */
 static INTERRUPT_GEN( fuuki32_interrupt )
 {
 	if ( cpu_getiloops() == 1 )
@@ -531,7 +489,7 @@ static INTERRUPT_GEN( fuuki32_interrupt )
 
 	if ( cpu_getiloops() == 0 )
 	{
-		cpunum_set_input_line(0, 3, PULSE_LINE);	// VBlank IRQ
+		cpunum_set_input_line(0, 3, PULSE_LINE);	/* VBlank IRQ */
 
 		if (code_pressed_memory(KEYCODE_F1))
 		{
@@ -542,7 +500,7 @@ static INTERRUPT_GEN( fuuki32_interrupt )
 
 	if ( ((fuuki32_vregs[0x1c/4]>>16) & 0xff) == (INTERRUPTS_NUM-1 - cpu_getiloops()) )
 	{
-		cpunum_set_input_line(0, 5, PULSE_LINE);	// Raster Line IRQ
+		cpunum_set_input_line(0, 5, PULSE_LINE);	/* Raster Line IRQ */
 		if(fuuki32_raster_enable) force_partial_update(cpu_getscanline());
 	}
 }
@@ -577,7 +535,7 @@ static MACHINE_DRIVER_START( fuuki32 )
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
 	/* video hardware */
-	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER) // | VIDEO_BUFFERS_SPRITERAM ) // Buffered by 2 frames
+	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER) /* | VIDEO_BUFFERS_SPRITERAM ) // Buffered by 2 frames */
 	MDRV_SCREEN_SIZE(64*8, 32*8)
 	MDRV_VISIBLE_AREA(0, 40*8-1, 0, 30*8-1)
 	MDRV_GFXDECODE(fuuki32_gfxdecodeinfo)
@@ -603,31 +561,21 @@ static MACHINE_DRIVER_START( fuuki32 )
 	MDRV_SOUND_ROUTE(1, "right", 0.50)
 MACHINE_DRIVER_END
 
-/***************************************************************************
-
-
-                                ROMs Loading
-
-
-***************************************************************************/
-
-/***************************************************************************
-
-                                Asura Blade
-Fuuki, 1999
-
-This dump is taken from a ROM board with number FG-3J ROM-J
-There's nothing on the board except some 4M EPROMs and several
-surface mounted MASK ROMs.
-
-The connectors on the board and the size of the board is similar
-to Jaleco Megasys32, however it's not compatible with it due to the
-connector spacing being different. The physical size of the board
-is too large to fit an SSV board.
-So, I have no idea what the main hardware is, the game probably
-runs on a custom Fuuki system board named 'FG-3'?
-
-***************************************************************************/
+/*
+ *                                 Asura Blade
+ * Fuuki, 1999
+ *
+ * This dump is taken from a ROM board with number FG-3J ROM-J
+ * There's nothing on the board except some 4M EPROMs and several
+ * surface mounted MASK ROMs.
+ *
+ * The connectors on the board and the size of the board is similar
+ * to Jaleco Megasys32, however it's not compatible with it due to the
+ * connector spacing being different. The physical size of the board
+ * is too large to fit an SSV board.
+ * So, I have no idea what the main hardware is, the game probably
+ * runs on a custom Fuuki system board named 'FG-3'?
+ */
 
 ROM_START( asurabld )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* M68020 */
@@ -657,10 +605,10 @@ ROM_START( asurabld )
 	ROM_LOAD( "bg2022.u25", 0x0000000, 0x400000, CRC(ee312cd3) SHA1(2ef9d51928d80375daf8e6b204bb66a8b9cbaee7) )
 	ROM_LOAD( "bg2123.u24", 0x0400000, 0x400000, CRC(4acfc469) SHA1(a98d06b967ebb3fa3b4c8aa3d7a05063ec981fb2) )
 
-	ROM_REGION( 0x200000, REGION_GFX4, ROMREGION_DISPOSE ) // background tiles
+	ROM_REGION( 0x200000, REGION_GFX4, ROMREGION_DISPOSE ) /* background tiles */
 	ROM_LOAD( "map.u5", 0x00000, 0x200000, CRC(e681155e) SHA1(458845b9c86df72685d92d0d4052aacc2fa7d1bd) )
 
-	ROM_REGION( 0x400000, REGION_SOUND1, 0 ) // OPL4 samples
+	ROM_REGION( 0x400000, REGION_SOUND1, 0 ) /* OPL4 samples */
 	ROM_LOAD( "pcm.u6", 0x00000, 0x400000, CRC(ac72225a) SHA1(8d16399ed34ac5bd69dbf43b2de2b0db9ac1c610) )
 ROM_END
 
@@ -693,22 +641,14 @@ ROM_START( asurabus )
 	ROM_LOAD( "bg2022.u25", 0x0000000, 0x400000, CRC(f46eda52) SHA1(46530016b32a164bd76c4f53e7b53b2beb28db06) )
 	ROM_LOAD( "bg2123.u24", 0x0400000, 0x400000, CRC(c4ebb86b) SHA1(a7093e6e02b64566d277cbbd5fa90cd430e7c8a0) )
 
-	ROM_REGION( 0x200000, REGION_GFX4, ROMREGION_DISPOSE ) // background tiles
+	ROM_REGION( 0x200000, REGION_GFX4, ROMREGION_DISPOSE ) /* background tiles */
 	ROM_LOAD( "map.u5", 0x00000, 0x200000, CRC(bd179dc5) SHA1(ce3fcac573b14fd5365eb5dcec3257e439d2c129) )
 
-	ROM_REGION( 0x400000, REGION_SOUND1, 0 ) // OPL4 samples
+	ROM_REGION( 0x400000, REGION_SOUND1, 0 ) /* OPL4 samples */
 	ROM_LOAD( "opm.u6", 0x00000, 0x400000, CRC(31b05be4) SHA1(d0f4f387f84a74591224b0f42b7f5c538a3dc498) )
 ROM_END
 
 
-
-/***************************************************************************
-
-
-                                Game Drivers
-
-
-***************************************************************************/
 
 GAME( 1998, asurabld,	0, fuuki32, asurabld, 0, ROT0, "Fuuki", "Asura Blade - Sword of Dynasty (Japan)", GAME_IMPERFECT_GRAPHICS )
 GAME( 2000, asurabus,	0, fuuki32, asurabld, 0, ROT0, "Fuuki", "Asura Buster - Eternal Warriors (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )

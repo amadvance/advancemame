@@ -1,11 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Zsolt Vasvari
-// thanks-to:John Butler, Ed Mueller
-/***************************************************************************
-
-    Taito Qix hardware
-
-***************************************************************************/
+/*
+ * thanks-to:John Butler, Ed Mueller
+ */
 
 #include "driver.h"
 #include "qix.h"
@@ -21,12 +18,6 @@ static UINT8 vram_mask;
 static UINT8 qix_palettebank;
 static int leds;
 
-
-/*************************************
- *
- *  Video startup
- *
- *************************************/
 
 VIDEO_START( qix )
 {
@@ -47,12 +38,6 @@ VIDEO_START( qix )
 
 
 
-/*************************************
- *
- *  Beam position tracking & screen update
- *
- *************************************/
-
 static void qix_screen_update_now(void)
 {
 	int vpos = cpu_getscanline();
@@ -65,12 +50,6 @@ static void qix_screen_update_now(void)
 
 
 
-/*************************************
- *
- *  Current scanline read
- *
- *************************************/
-
 READ8_HANDLER( qix_scanline_r )
 {
 	int scanline = cpu_getscanline();
@@ -79,24 +58,12 @@ READ8_HANDLER( qix_scanline_r )
 
 
 
-/*************************************
- *
- *  Cocktail flip
- *
- *************************************/
-
 WRITE8_HANDLER( qix_flip_screen_w )
 {
 	qix_cocktail_flip = data;
 }
 
 
-
-/*************************************
- *
- *  Video RAM mask
- *
- *************************************/
 
 WRITE8_HANDLER( slither_vram_mask_w )
 {
@@ -108,21 +75,18 @@ WRITE8_HANDLER( slither_vram_mask_w )
 
 
 
-/*************************************
+/**
+ * Direct video RAM read/write
  *
- *  Direct video RAM read/write
- *
- *  The screen is 256x256 with eight
- *  bit pixels (64K).  The screen is
- *  divided into two halves each half
- *  mapped by the video CPU at
- *  $0000-$7FFF.  The high order bit
- *  of the address latch at $9402
- *  specifies which half of the screen
- *  is being accessed.
- *
- *************************************/
-
+ * The screen is 256x256 with eight
+ * bit pixels (64K).  The screen is
+ * divided into two halves each half
+ * mapped by the video CPU at
+ * $0000-$7FFF.  The high order bit
+ * of the address latch at $9402
+ * specifies which half of the screen
+ * is being accessed.
+ */
 READ8_HANDLER( qix_videoram_r )
 {
 	/* add in the upper bit of the address latch */
@@ -133,8 +97,10 @@ READ8_HANDLER( qix_videoram_r )
 
 WRITE8_HANDLER( qix_videoram_w )
 {
-	/* update the screen in case the game is writing "behind" the beam -
-       Zookeeper likes to do this */
+	/*
+	 * update the screen in case the game is writing "behind" the beam -
+	 * Zookeeper likes to do this
+	 */
 	qix_screen_update_now();
 
 	/* add in the upper bit of the address latch */
@@ -147,8 +113,10 @@ WRITE8_HANDLER( qix_videoram_w )
 
 WRITE8_HANDLER( slither_videoram_w )
 {
-	/* update the screen in case the game is writing "behind" the beam -
-       Zookeeper likes to do this */
+	/*
+	 * update the screen in case the game is writing "behind" the beam -
+	 * Zookeeper likes to do this
+	 */
 	qix_screen_update_now();
 
 	/* add in the upper bit of the address latch */
@@ -160,21 +128,18 @@ WRITE8_HANDLER( slither_videoram_w )
 
 
 
-/*************************************
+/**
+ * Latched video RAM read/write
  *
- *  Latched video RAM read/write
- *
- *  The address latch works as follows.
- *  When the video CPU accesses $9400,
- *  the screen address is computed by
- *  using the values at $9402 (high
- *  byte) and $9403 (low byte) to get
- *  a value between $0000-$FFFF.  The
- *  value at that location is either
- *  returned or written.
- *
- *************************************/
-
+ * The address latch works as follows.
+ * When the video CPU accesses $9400,
+ * the screen address is computed by
+ * using the values at $9402 (high
+ * byte) and $9403 (low byte) to get
+ * a value between $0000-$FFFF.  The
+ * value at that location is either
+ * returned or written.
+ */
 READ8_HANDLER( qix_addresslatch_r )
 {
 	/* compute the value at the address latch */
@@ -209,12 +174,6 @@ WRITE8_HANDLER( slither_addresslatch_w )
 }
 
 
-
-/*************************************
- *
- *  Palette RAM
- *
- *************************************/
 
 WRITE8_HANDLER( qix_paletteram_w )
 {
@@ -278,12 +237,6 @@ WRITE8_HANDLER( qix_palettebank_w )
 }
 
 
-
-/*************************************
- *
- *  Core video refresh
- *
- *************************************/
 
 VIDEO_UPDATE( qix )
 {

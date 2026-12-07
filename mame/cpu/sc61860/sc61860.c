@@ -1,12 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner
-/*****************************************************************************
- *
- *	 sc61860.c
- *	 portable sharp 61860 emulator interface
+/*
+ *   sc61860.c
+ *   portable sharp 61860 emulator interface
  *   (sharp pocket computers)
  *
- *	 Copyright (c) 2000 Peter Trauner, all rights reserved.
+ *   Copyright (c) 2000 Peter Trauner, all rights reserved.
  *
  * History of changes:
  * 29.7.2001 Several changes listed below taken by Mario Konegger
@@ -15,7 +14,7 @@
  *         Changed 512ms timerinterval from 256 to 128, thus the
  *         duration of one period is 512ms.
  *         Extended execute procudure with HLT-mode of CPU.
- *****************************************************************************/
+ */
 #include <stdio.h>
 #include "driver.h"
 #include "state.h"
@@ -67,16 +66,14 @@ static UINT8 sc61860_win_layout[] = {
 	 0,23,80, 1,	/* command line window (bottom rows) */
 };
 
-/****************************************************************************
- * The 61860 registers.
- ****************************************************************************/
+/* The 61860 registers. */
 typedef struct
 {
     SC61860_CONFIG *config;
-    UINT8 ram[0x60]; // internal special ram
-    UINT8 p, q, r; //7 bits only?
+    UINT8 ram[0x60]; /* internal special ram */
+    UINT8 p, q, r; /* 7 bits only? */
 
-    UINT8 c;        // port c, used for HLT.
+    UINT8 c;        /* port c, used for HLT. */
     UINT8 d, h;
     UINT16 oldpc, pc, dp;
 
@@ -100,9 +97,6 @@ void sc61860_2ms_tick(int param)
 	sc61860.timer.t2ms=!sc61860.timer.t2ms;
 }
 
-/***************************************************************
- * include the opcode macros, functions and tables
- ***************************************************************/
 #include "scops.c"
 #include "sctable.c"
 
@@ -165,10 +159,6 @@ static int sc61860_execute(int cycles)
 }
 
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void sc61860_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
@@ -188,15 +178,11 @@ static void sc61860_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void sc61860_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(sc61860);				break;
 		case CPUINFO_INT_INPUT_LINES:						info->i = 0;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -229,7 +215,7 @@ void sc61860_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + SC61860_CARRY:			info->i =  sc61860.carry;						break;
 		case CPUINFO_INT_REGISTER + SC61860_ZERO:			info->i =  sc61860.zero;						break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = sc61860_set_info;				break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = sc61860_get_context;			break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = sc61860_set_context;			break;
@@ -242,7 +228,7 @@ void sc61860_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = sc61860_reg_layout;	break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = sc61860_win_layout;	break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "SC61860"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "SC61860"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.0beta"); break;

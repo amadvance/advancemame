@@ -1,24 +1,20 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari Escape hardware
-
-    driver by Aaron Giles
-
-    Games supported:
-        * Escape From The Planet Of The Robot Monsters (1989) [2 sets]
-        * Klax prototypes [2 sets]
-        * Guts n' Glory (prototype)
-
-    Known bugs:
-        * none at this time
-
-****************************************************************************
-
-    Memory map (TBA)
-
-***************************************************************************/
+/*
+ * Atari Escape hardware
+ *
+ * driver by Aaron Giles
+ *
+ * Games supported:
+ *     * Escape From The Planet Of The Robot Monsters (1989) [2 sets]
+ *     * Klax prototypes [2 sets]
+ *     * Guts n' Glory (prototype)
+ *
+ * Known bugs:
+ *     * none at this time
+ *
+ * Memory map (TBA)
+ */
 
 
 #include "driver.h"
@@ -28,21 +24,9 @@
 
 
 
-/*************************************
- *
- *  Statics
- *
- *************************************/
-
 static UINT16 *sync_data;
 
 
-
-/*************************************
- *
- *  Initialization
- *
- *************************************/
 
 static void update_interrupts(void)
 {
@@ -76,12 +60,6 @@ static MACHINE_RESET( eprom )
 
 
 
-/*************************************
- *
- *  I/O handling
- *
- *************************************/
-
 static READ16_HANDLER( special_port1_r )
 {
 	int result = readinputport(1);
@@ -104,12 +82,6 @@ static READ16_HANDLER( adc_r )
 
 
 
-/*************************************
- *
- *  Latch write handler
- *
- *************************************/
-
 static WRITE16_HANDLER( eprom_latch_w )
 {
 	/* reset extra CPU */
@@ -123,12 +95,6 @@ static WRITE16_HANDLER( eprom_latch_w )
 }
 
 
-
-/*************************************
- *
- *  Synchronization
- *
- *************************************/
 
 static READ16_HANDLER( sync_r )
 {
@@ -148,12 +114,6 @@ static WRITE16_HANDLER( sync_w )
 }
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x09ffff) AM_ROM
@@ -191,7 +151,7 @@ static ADDRESS_MAP_START( guts_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x260030, 0x260031) AM_READ(atarigen_sound_r)
 	AM_RANGE(0x2e0000, 0x2e0001) AM_WRITE(watchdog_reset16_w)
 	AM_RANGE(0x360000, 0x360001) AM_WRITE(atarigen_video_int_ack_w)
-//  AM_RANGE(0x360010, 0x360011) AM_WRITE(eprom_latch_w)
+/* AM_RANGE(0x360010, 0x360011) AM_WRITE(eprom_latch_w) */
 	AM_RANGE(0x360020, 0x360021) AM_WRITE(atarigen_sound_reset_w)
 	AM_RANGE(0x360030, 0x360031) AM_WRITE(atarigen_sound_w)
 	AM_RANGE(0x3e0000, 0x3e0fff) AM_READWRITE(MRA16_RAM, paletteram16_IIIIRRRRGGGGBBBB_word_w) AM_BASE(&paletteram16)
@@ -204,12 +164,6 @@ static ADDRESS_MAP_START( guts_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xff8000, 0xffffff) AM_RAM
 ADDRESS_MAP_END
 
-
-/*************************************
- *
- *  Extra CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( extra_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_ROM
@@ -226,12 +180,6 @@ static ADDRESS_MAP_START( extra_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( eprom )
 	PORT_START		/* 26000 */
@@ -355,12 +303,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
-
 static const gfx_layout anlayout =
 {
 	8,8,
@@ -401,12 +343,6 @@ static const gfx_decode guts_gfxdecodeinfo[] =
 };
 
 
-
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
 
 static MACHINE_DRIVER_START( eprom )
 
@@ -497,12 +433,6 @@ static MACHINE_DRIVER_START( guts )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
 
 ROM_START( eprom )
 	ROM_REGION( 0xa0000, REGION_CPU1, 0 )	/* 10*64k for 68000 code */
@@ -691,12 +621,6 @@ ROM_START( guts )
 ROM_END
 
 
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
-
 static DRIVER_INIT( eprom )
 {
 	atarigen_eeprom_default = NULL;
@@ -722,12 +646,6 @@ static DRIVER_INIT( guts )
 	atarijsa_init(1, 2, 1, 0x0002);
 }
 
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME( 1989, eprom,  0,     eprom, eprom, eprom, ROT0, "Atari Games", "Escape from the Planet of the Robot Monsters (set 1)", 0 )
 GAME( 1989, eprom2, eprom, eprom, eprom, eprom, ROT0, "Atari Games", "Escape from the Planet of the Robot Monsters (set 2)", 0 )

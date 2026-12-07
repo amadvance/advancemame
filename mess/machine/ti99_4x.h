@@ -1,8 +1,8 @@
 // license:LGPL-2.1+
 // copyright-holders:Michael Zapf
 /*
-	header file for machine/ti99_4x.c
-*/
+ * header file for machine/ti99_4x.c
+ */
 
 /* defines */
 
@@ -97,9 +97,12 @@ typedef enum
 	fdc_kind_none = 0,
 	fdc_kind_TI,				/* TI fdc */
 	fdc_kind_BwG,				/* SNUG's BwG fdc */
-	fdc_kind_hfdc				/* Myarc's HFDC (handles SD and DD floppies (I
-									think an HD update existed) and prehistoric
-									MFM hard disks) */
+	fdc_kind_hfdc
+	/*
+	 * Myarc's HFDC (handles SD and DD floppies (I
+	 * think an HD update existed) and prehistoric
+	 * MFM hard disks)
+	 */
 #if HAS_99CCFDC
 	,
 	fdc_kind_CC = 0x100			/* CorComp fdc */

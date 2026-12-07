@@ -1,44 +1,40 @@
 // license:GPL-2.0+
 // copyright-holders:Peter Trauner
-/******************************************************************************
- Peter.Trauner@jk.uni-linz.ac.at September 2000
-
-******************************************************************************/
 /*
-comquest plus
--------------
-team concepts
-
-laptop for childs
-
-language german
-
-lcd black/white, about 128x64, manual contrast control
-keyboard and 2 button joypad
-speaker 2, manual volume control:2 levels
-cartridge slot, serial port
-
-512 kbyte rom on print with little isolation/case
-12 pin chip on print with little isolation/case (eeprom? at i2c bus)
-cpu on print, soldered so nothing visible
-32 kbyte sram
-
-compuest a4 power printer
--------------------------
-line oriented ink printer (12 pixel head)
-for comquest serial port
-
-3 buttons, 2 leds
-bereit
-druckqualitaet
-zeilenvorschub/seitenvorschub
-
-only chip on board (40? dil)
-lsc43331op
-team concepts
-icq3250a-d
-1f71lctctab973
-
+ * Peter.Trauner@jk.uni-linz.ac.at September 2000
+ */
+/*
+ * comquest plus
+ * team concepts
+ *
+ * laptop for childs
+ *
+ * language german
+ *
+ * lcd black/white, about 128x64, manual contrast control
+ * keyboard and 2 button joypad
+ * speaker 2, manual volume control:2 levels
+ * cartridge slot, serial port
+ *
+ * 512 kbyte rom on print with little isolation/case
+ * 12 pin chip on print with little isolation/case (eeprom? at i2c bus)
+ * cpu on print, soldered so nothing visible
+ * 32 kbyte sram
+ *
+ * compuest a4 power printer
+ * line oriented ink printer (12 pixel head)
+ * for comquest serial port
+ *
+ * 3 buttons, 2 leds
+ * bereit
+ * druckqualitaet
+ * zeilenvorschub/seitenvorschub
+ *
+ * only chip on board (40? dil)
+ * lsc43331op
+ * team concepts
+ * icq3250a-d
+ * 1f71lctctab973
  */
 
 #include "driver.h"
@@ -58,10 +54,10 @@ static WRITE8_HANDLER(comquest_write)
 }
 
 static ADDRESS_MAP_START( comquest_mem , ADDRESS_SPACE_PROGRAM, 8)
-//	{ 0x0000, 0x7fff, MRA8_BANK1 },
+/* { 0x0000, 0x7fff, MRA8_BANK1 }, */
 	AM_RANGE(0x0000, 0x7fff) AM_ROM
 	AM_RANGE(0x8000, 0xffff) AM_READWRITE(MRA8_ROM, MWA8_RAM)
-//	{ 0x8000, 0xffff, MRA8_RAM }, // batterie buffered
+/* { 0x8000, 0xffff, MRA8_RAM }, // batterie buffered */
 ADDRESS_MAP_END
 
 #define DIPS_HELPER(bit, name, keycode, r) \
@@ -216,32 +212,32 @@ UINT32 amask= 0xffff;
 static MACHINE_DRIVER_START( comquest )
 	/* basic machine hardware */
 	MDRV_CPU_ADD(M6805, 4000000)		/* 4000000? */
-	/*MDRV_CPU_ADD(HD63705, 4000000)	instruction set looks like m6805/m6808 */
-	/*MDRV_CPU_ADD(M68705, 4000000)	instruction set looks like m6805/m6808 */
+	/* MDRV_CPU_ADD(HD63705, 4000000)	instruction set looks like m6805/m6808 */
+	/* MDRV_CPU_ADD(M68705, 4000000)	instruction set looks like m6805/m6808 */
 
 /*
-	8 bit bus, integrated io, serial io?,
-
-	starts at address zero?
-
-	not saturn, although very similar hardware compared to hp48g (build into big plastic case)
-	not sc61860, 62015?
-	not cdp1802
-	not tms9900?
-	not z80
-	not 6502, mitsubishi 740
-	not i86
-	not 6809
-	not 68008?
-	not tms32010
-	not t11
-	not arm
-	not 8039
-	not tms370
-	not lh5801
-	not fujitsu mb89150
-	not epson e0c88
-*/
+ * 8 bit bus, integrated io, serial io?,
+ *
+ * starts at address zero?
+ *
+ * not saturn, although very similar hardware compared to hp48g (build into big plastic case)
+ * not sc61860, 62015?
+ * not cdp1802
+ * not tms9900?
+ * not z80
+ * not 6502, mitsubishi 740
+ * not i86
+ * not 6809
+ * not 68008?
+ * not tms32010
+ * not t11
+ * not arm
+ * not 8039
+ * not tms370
+ * not lh5801
+ * not fujitsu mb89150
+ * not epson e0c88
+ */
 
 	MDRV_CPU_PROGRAM_MAP(comquest_mem, 0)
 	MDRV_CPU_CONFIG( amask )
@@ -268,48 +264,44 @@ static MACHINE_DRIVER_START( comquest )
 MACHINE_DRIVER_END
 
 ROM_START(comquest)
-//	ROM_REGION(0x10000,REGION_CPU1,0)
-//	ROM_REGION(0x80000,REGION_USER1,0)
+/*
+ * ROM_REGION(0x10000,REGION_CPU1,0)
+ * ROM_REGION(0x80000,REGION_USER1,0)
+ */
 	ROM_REGION(0x100000,REGION_CPU1,0)
 	ROM_LOAD("comquest.bin", 0x00000, 0x80000, CRC(2bf4b1a8) SHA1(8d1821cbde37cca2055b18df001438f7d138a8c1))
 /*
-000 +16kbyte graphics data?
-040 16kbyte code
-080 8kbyte code
-0a0 8kbyte code
-0c0 16kbyte code
-100 16kbyte code
-140 16kbyte code
-180 16kbyte code
-1c0 16kbyte code
-200 16kbyte code
-240 8kkbyte
-260 16kbyte !
-2a0 8kbyte
-2c0 8kbyte
-2e0 8kbyte
-300 +text
-720 empty
-740 empty
-760 empty
-780 16kb
-7c0 16kb
+ * 000 +16kbyte graphics data?
+ * 040 16kbyte code
+ * 080 8kbyte code
+ * 0a0 8kbyte code
+ * 0c0 16kbyte code
+ * 100 16kbyte code
+ * 140 16kbyte code
+ * 180 16kbyte code
+ * 1c0 16kbyte code
+ * 200 16kbyte code
+ * 240 8kkbyte
+ * 260 16kbyte !
+ * 2a0 8kbyte
+ * 2c0 8kbyte
+ * 2e0 8kbyte
+ * 300 +text
+ * 720 empty
+ * 740 empty
+ * 760 empty
+ * 780 16kb
+ * 7c0 16kb
  */
 
-//	ROM_REGION(0x100,REGION_GFX1,0)
+/* ROM_REGION(0x100,REGION_GFX1,0) */
 	ROM_REGION(0x80000,REGION_GFX1,0)
 	ROM_LOAD("comquest.bin", 0x00000, 0x80000, CRC(2bf4b1a8) SHA1(8d1821cbde37cca2055b18df001438f7d138a8c1))
 ROM_END
 
 SYSTEM_CONFIG_START(comquest)
-	/*CONFIG_DEVICE_CARTSLOT_REQ( 1, "bin\0", a2600_load_rom, NULL, NULL)*/
+	/* CONFIG_DEVICE_CARTSLOT_REQ( 1, "bin\0", a2600_load_rom, NULL, NULL) */
 SYSTEM_CONFIG_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
-/*    YEAR  NAME      PARENT	COMPAT	MACHINE   INPUT     INIT	CONFIG		MONITOR	COMPANY   FULLNAME */
+/* YEAR  NAME      PARENT	COMPAT	MACHINE   INPUT     INIT	CONFIG		MONITOR	COMPANY   FULLNAME */
 CONS( 19??, comquest, 0, 		0,		comquest, comquest, 0,		comquest,	"Data Concepts",  "Comquest Plus German", 0)

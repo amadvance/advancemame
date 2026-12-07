@@ -1,11 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, smf
-/***************************************************************************
-
- scsidev.h - Header which defines the interface between SCSI device handlers
-             and SCSI interfaces.
-
-***************************************************************************/
+/*
+ * Header which defines the interface between SCSI device handlers
+ *             and SCSI interfaces.
+ */
 
 #ifndef _SCSIDEV_H_
 #define _SCSIDEV_H_
@@ -27,7 +25,7 @@ typedef struct scsiconfigtable
 	SCSIConfigItem devices[SCSI_MAX_DEVICES];
 } SCSIConfigTable;
 
-// SCSI IDs
+/* SCSI IDs */
 enum
 {
 	SCSI_ID_0 = 0,
@@ -40,31 +38,27 @@ enum
 	SCSI_ID_7
 };
 
-// commands accepted by a SCSI device's dispatch handler
+/* commands accepted by a SCSI device's dispatch handler */
 enum
 {
-	SCSIOP_EXEC_COMMAND = 0,	// execute a command packet
-	SCSIOP_READ_DATA,		// data transfer from the device
-	SCSIOP_WRITE_DATA,		// data transfer to the device
-	SCSIOP_ALLOC_INSTANCE,		// allocate an instance of the device
-	SCSIOP_DELETE_INSTANCE,		// delete an instance of the device
-	SCSIOP_GET_DEVICE,		// get the device's internal device (CDROM or HDD pointer)
-	SCSIOP_SET_DEVICE,		// set the device's internal device (CDROM or HDD pointer)
+	SCSIOP_EXEC_COMMAND = 0,	/* execute a command packet */
+	SCSIOP_READ_DATA,		/* data transfer from the device */
+	SCSIOP_WRITE_DATA,		/* data transfer to the device */
+	SCSIOP_ALLOC_INSTANCE,		/* allocate an instance of the device */
+	SCSIOP_DELETE_INSTANCE,		/* delete an instance of the device */
+	SCSIOP_GET_DEVICE,		/* get the device's internal device (CDROM or HDD pointer) */
+	SCSIOP_SET_DEVICE,		/* set the device's internal device (CDROM or HDD pointer) */
 };
 
-// macros to make config structs cleaner
+/* macros to make config structs cleaner */
 #define SCSI_DEVICE_CDROM scsicd_dispatch
 #define SCSI_DEVICE_HARDDISK scsihd_dispatch
 
 
-/*----------- defined in machine/scsicd.c -----------*/
-
-// CD-ROM handler
+/* CD-ROM handler */
 int scsicd_dispatch(int operation, void *file, INT64 intparm, UINT8 *ptrparm);
 
-/*----------- defined in machine/scsihd.c -----------*/
-
-// hard disk handler
+/* hard disk handler */
 int scsihd_dispatch(int operation, void *file, INT64 intparm, UINT8 *ptrparm);
 
 #endif

@@ -1,106 +1,103 @@
 // license:BSD-3-Clause
 // copyright-holders:Krzysztof Strzecha
-/*******************************************************************************
-
-Primo driver by Krzysztof Strzecha
-
-What's new:
------------
-2005.05.19 -	Primo B-32 and B-48 testdrivers added.
-2005.05.15 -	EPROM+RAM expansion.
-		Support for .pp files improved.
-		Some cleanups.
-2005.05.12 -	Memory fixed for A-48 model what make it fully working.
-		Fixed address of second video memory area.
-
-To do:
-	1. Disk
-	2. V.24 / tape control
-	3. CDOS autoboot
-	4. Joystick
-	5. Printer
-	6. .PRI format
-
-Primo variants:
-	A-32 - 16kB RAM + 16KB ROM
-	A-48 - 32kB RAM + 16KB ROM
-	A-64 - 48kB RAM + 16KB ROM
-	B-64 - 48kB RAM + 16KB ROM
-
-CPU:
-	U880D (DDR clone of Z80), 2.5Mhz
-
-Memory map:
-	A-32
-	0000-3fff ROM
-	4000-7fff RAM
-	8000-bfff not mapped
-	c000-ffff not mapped
-
-	A-48
-	0000-3fff ROM
-	4000-7fff RAM
-	8000-bfff RAM
-	c000-ffff not mapped
-
-	A-64, B-64
-	0000-3fff ROM
-	4000-7fff RAM
-	8000-bfff RAM
-	c000-ffff RAM
-
-I/O Ports:
-	Write:
-	00h-3fh
-		bit 7 - NMI
-				0 - disable
-				1 - enable
-		bit 6 - joystick register shift
-		bit 5 - V.24 (2) / tape control
-		bit 4 - speaker
-		bit 3 - display page
-				0 - secondary
-				1 - primary
-		bit 2 - V.24 (1) / tape control
-		bit 1 - cassette output
-		bit 0 /
-				00 - -110mV
-				01 - 0V
-				10 - 0V
-				11 - 110mV
-	40h-ffh (B models only)
-		bit 7 - not used
-		bit 6 - not used
-		bit 5 - SCLK
-		bit 4 - SDATA
-		bit 3 - not used
-		bit 2 - SRQ
-		bit 1 - ATN
-		bit 0 - not used
-	Read:
-	00h-3fh
-		bit 7 - not used
-		bit 6 - not used
-		bit 5 - VBLANK
-		bit 4 - I4
-		bit 3 - I3
-		bit 2 - cassette input
-		bit 1 - reset
-		bit 0 - keyboard input
-	40h-ffh (B models only)
-		bit 7 - not used
-		bit 6 - not used
-		bit 5 - SCLK
-		bit 4 - SDATA
-		bit 3 - SRQ
-		bit 2 - joystick 2
-		bit 1 - ATN
-		bit 0 - joystick 1
-
-Interrupts:
-	NMI - 20ms (50HZ), can be disbled/enabled by I/O write
-
-*******************************************************************************/
+/*
+ * Primo driver by Krzysztof Strzecha
+ *
+ * What's new:
+ * 2005.05.19 -    Primo B-32 and B-48 testdrivers added.
+ * 2005.05.15 -    EPROM+RAM expansion.
+ *         Support for .pp files improved.
+ *         Some cleanups.
+ * 2005.05.12 -    Memory fixed for A-48 model what make it fully working.
+ *         Fixed address of second video memory area.
+ *
+ * To do:
+ *     1. Disk
+ *     2. V.24 / tape control
+ *     3. CDOS autoboot
+ *     4. Joystick
+ *     5. Printer
+ *     6. .PRI format
+ *
+ * Primo variants:
+ *     A-32 - 16kB RAM + 16KB ROM
+ *     A-48 - 32kB RAM + 16KB ROM
+ *     A-64 - 48kB RAM + 16KB ROM
+ *     B-64 - 48kB RAM + 16KB ROM
+ *
+ * CPU:
+ *     U880D (DDR clone of Z80), 2.5Mhz
+ *
+ * Memory map:
+ *     A-32
+ *     0000-3fff ROM
+ *     4000-7fff RAM
+ *     8000-bfff not mapped
+ *     c000-ffff not mapped
+ *
+ *     A-48
+ *     0000-3fff ROM
+ *     4000-7fff RAM
+ *     8000-bfff RAM
+ *     c000-ffff not mapped
+ *
+ *     A-64, B-64
+ *     0000-3fff ROM
+ *     4000-7fff RAM
+ *     8000-bfff RAM
+ *     c000-ffff RAM
+ *
+ * I/O Ports:
+ *     Write:
+ *     00h-3fh
+ *         bit 7 - NMI
+ *                 0 - disable
+ *                 1 - enable
+ *         bit 6 - joystick register shift
+ *         bit 5 - V.24 (2) / tape control
+ *         bit 4 - speaker
+ *         bit 3 - display page
+ *                 0 - secondary
+ *                 1 - primary
+ *         bit 2 - V.24 (1) / tape control
+ *         bit 1 - cassette output
+ *         bit 0 /
+ *                 00 - -110mV
+ *                 01 - 0V
+ *                 10 - 0V
+ *                 11 - 110mV
+ *     40h-ffh (B models only)
+ *         bit 7 - not used
+ *         bit 6 - not used
+ *         bit 5 - SCLK
+ *         bit 4 - SDATA
+ *         bit 3 - not used
+ *         bit 2 - SRQ
+ *         bit 1 - ATN
+ *         bit 0 - not used
+ *     Read:
+ *     00h-3fh
+ *         bit 7 - not used
+ *         bit 6 - not used
+ *         bit 5 - VBLANK
+ *         bit 4 - I4
+ *         bit 3 - I3
+ *         bit 2 - cassette input
+ *         bit 1 - reset
+ *         bit 0 - keyboard input
+ *     40h-ffh (B models only)
+ *         bit 7 - not used
+ *         bit 6 - not used
+ *         bit 5 - SCLK
+ *         bit 4 - SDATA
+ *         bit 3 - SRQ
+ *         bit 2 - joystick 2
+ *         bit 1 - ATN
+ *         bit 0 - joystick 1
+ *
+ * Interrupts:
+ *     NMI - 20ms (50HZ), can be disbled/enabled by I/O write
+ */
 #include "driver.h"
 #include "inputx.h"
 #include "cpu/z80/z80.h"
@@ -354,14 +351,14 @@ static void primo_cassette_getinfo(const device_class *devclass, UINT32 state, u
 	/* cassette */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_CASSETTE_FORMATS:				info->p = (void *) primo_ptp_format; break;
 		case DEVINFO_PTR_CASSETTE_OPTIONS:				info->p = (void *) &primo_cassette_options; break;
 
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_CASSETTE_DEFAULT_STATE:		info->i = CASSETTE_STOPPED | CASSETTE_SPEAKER_ENABLED; break;
 
 		default:										cassette_device_getinfo(devclass, state, info); break;
@@ -373,10 +370,10 @@ static void primo_snapshot_getinfo(const device_class *devclass, UINT32 state, u
 	/* snapshot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "pss"); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_SNAPSHOT_LOAD:					info->f = (genf *) snapshot_load_primo; break;
 
 		default:										snapshot_device_getinfo(devclass, state, info); break;
@@ -388,10 +385,10 @@ static void primo_quickload_getinfo(const device_class *devclass, UINT32 state, 
 	/* quickload */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "pp"); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_QUICKLOAD_LOAD:				info->f = (genf *) quickload_load_primo; break;
 
 		default:										quickload_device_getinfo(devclass, state, info); break;
@@ -403,7 +400,7 @@ static void primo_cartslot_getinfo(const device_class *devclass, UINT32 state, u
 	/* cartslot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_DESCRIPTION+0:					strcpy(info->s = device_temp_str(), "EPROM Expansion Bank #1"); break;
 		case DEVINFO_STR_DESCRIPTION+1:					strcpy(info->s = device_temp_str(), "EPROM Expansion Bank #2"); break;
 		case DEVINFO_STR_DESCRIPTION+2:					strcpy(info->s = device_temp_str(), "EPROM Expansion Bank #3"); break;
@@ -418,7 +415,7 @@ static void primo_floppy_getinfo(const device_class *devclass, UINT32 state, uni
 	/* snapshot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_NOT_WORKING:					info->i = 1; break;
 
 		default:										cbmfloppy_device_getinfo(devclass, state, info); break;
@@ -437,7 +434,7 @@ SYSTEM_CONFIG_START( primob )
 	CONFIG_DEVICE(primo_floppy_getinfo)
 SYSTEM_CONFIG_END
 
-/*     YEAR  NAME      PARENT    COMPAT MACHINE   INPUT  INIT     CONFIG COMPANY  FULLNAME */
+/* YEAR  NAME      PARENT    COMPAT MACHINE   INPUT  INIT     CONFIG COMPANY  FULLNAME */
 COMP ( 1984, primoa32, 0,        0,     primoa32, primo, primo32, primoa, "Microkey", "Primo A-32" , 0)
 COMP ( 1984, primoa48, primoa32, 0,     primoa48, primo, primo48, primoa, "Microkey", "Primo A-48" , 0)
 COMP ( 1984, primoa64, primoa32, 0,     primoa64, primo, primo64, primoa, "Microkey", "Primo A-64" , 0)

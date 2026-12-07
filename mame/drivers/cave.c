@@ -1,49 +1,41 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-                              -= Cave Hardware =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-
-Main  CPU    :  MC68000
-
-Sound CPU    :  Z80 [Optional]
-
-Sound Chips  :  YMZ280B or
-                OKIM6295 x (1|2) + YM2203 / YM2151 [Optional]
-
-Other        :  93C46 EEPROM
-
-
------------------------------------------------------------------------------------
-Year + Game         License     PCB         Tilemaps        Sprites         Other
------------------------------------------------------------------------------------
-94  Mazinger Z      Banpresto   ?           038 9335EX706   013 9341E7009   Z80
-94  PowerInstinct 2 Atlus       ATG02?      038 9429WX709?  013             Z80 NMK 112
-95  P.I. Legends    Atlus       AT047G2-B   038 9429WX709   013 9341E7009   Z80 NMK 112
-95  Metamoqester    Banpresto   BP947A      038 9437WX711   013 9346E7002   Z80
-95  Sailor Moon     Banpresto   BP945A      038 9437WX711   013 9346E7002   Z80
-95  Donpachi        Atlus       AT-C01DP-2  038 9429WX727   013 8647-01     NMK 112
-96  Air Gallet      Banpresto   BP962A      038 9437WX711   013 9346E7002   Z80
-96  Hotdog Storm    Marble      ?           ?                               Z80
-97  Dodonpachi      Atlus       ATC03D2     ?
-98  Dangun Feveron  Nihon Sys.  CV01        038 9808WX003   013 9807EX004
-98  ESP Ra.De.      Atlus       ATC04       ?
-98  Uo Poko         Jaleco      CV02        038 9749WX001   013 9749EX004
-99  Guwange         Atlus       ATC05       ?
-99  Gaia Crusaders  Noise Factory ?         038 9838WX003   013 9918EX008
-99  Koro Koro Quest Takumi      TUG-01B     038 9838WX004   013 9838EX004
------------------------------------------------------------------------------------
-
-To Do:
-
-- Sprite lag in some games (e.g. metmqstr). The sprites chip probably
-  generates interrupts (unknown_irq)
-
-
-***************************************************************************/
+/*
+ *                               -= Cave Hardware =-
+ *
+ *                     driver by   Luca Elia (l.elia@tin.it)
+ *
+ * Main  CPU    :  MC68000
+ *
+ * Sound CPU    :  Z80 [Optional]
+ *
+ * Sound Chips  :  YMZ280B or
+ *                 OKIM6295 x (1|2) + YM2203 / YM2151 [Optional]
+ *
+ * Other        :  93C46 EEPROM
+ *
+ * Year + Game         License     PCB         Tilemaps        Sprites         Other
+ * 94  Mazinger Z      Banpresto   ?           038 9335EX706   013 9341E7009   Z80
+ * 94  PowerInstinct 2 Atlus       ATG02?      038 9429WX709?  013             Z80 NMK 112
+ * 95  P.I. Legends    Atlus       AT047G2-B   038 9429WX709   013 9341E7009   Z80 NMK 112
+ * 95  Metamoqester    Banpresto   BP947A      038 9437WX711   013 9346E7002   Z80
+ * 95  Sailor Moon     Banpresto   BP945A      038 9437WX711   013 9346E7002   Z80
+ * 95  Donpachi        Atlus       AT-C01DP-2  038 9429WX727   013 8647-01     NMK 112
+ * 96  Air Gallet      Banpresto   BP962A      038 9437WX711   013 9346E7002   Z80
+ * 96  Hotdog Storm    Marble      ?           ?                               Z80
+ * 97  Dodonpachi      Atlus       ATC03D2     ?
+ * 98  Dangun Feveron  Nihon Sys.  CV01        038 9808WX003   013 9807EX004
+ * 98  ESP Ra.De.      Atlus       ATC04       ?
+ * 98  Uo Poko         Jaleco      CV02        038 9749WX001   013 9749EX004
+ * 99  Guwange         Atlus       ATC05       ?
+ * 99  Gaia Crusaders  Noise Factory ?         038 9838WX003   013 9918EX008
+ * 99  Koro Koro Quest Takumi      TUG-01B     038 9838WX004   013 9838EX004
+ *
+ * To Do:
+ *
+ * - Sprite lag in some games (e.g. metmqstr). The sprites chip probably
+ *   generates interrupts (unknown_irq)
+ */
 
 #include "driver.h"
 #include "machine/eeprom.h"
@@ -55,14 +47,6 @@ To Do:
 #include "sound/okim6295.h"
 #include "sound/ymz280b.h"
 
-/***************************************************************************
-
-
-                        Interrupt Handling Routines
-
-
-***************************************************************************/
-
 static int time_vblank_irq = 2000;
 static UINT8 irq_level;
 static UINT8 vblank_irq;
@@ -70,7 +54,9 @@ static UINT8 sound_irq;
 static UINT8 unknown_irq;
 static UINT8 agallet_vblank_irq;
 
-/* Update the IRQ state based on all possible causes */
+/**
+ * Update the IRQ state based on all possible causes
+ */
 static void update_irq_state(void)
 {
 	if (vblank_irq || sound_irq || unknown_irq)
@@ -97,14 +83,18 @@ static void cave_vblank_end(int param)
 	agallet_vblank_irq = 0;
 }
 
-/* Called once/frame to generate the VBLANK interrupt */
+/**
+ * Called once/frame to generate the VBLANK interrupt
+ */
 static INTERRUPT_GEN( cave_interrupt )
 {
 	timer_set(TIME_IN_USEC(17376-time_vblank_irq), 0, cave_vblank_start);
 	timer_set(TIME_IN_USEC(17376-time_vblank_irq + 2000), 0, cave_vblank_end);
 }
 
-/* Called by the YMZ280B to set the IRQ state */
+/**
+ * Called by the YMZ280B to set the IRQ state
+ */
 static void sound_irq_gen(int state)
 {
 	sound_irq = (state != 0);
@@ -112,22 +102,24 @@ static void sound_irq_gen(int state)
 }
 
 
-/*  Level 1 irq routines:
+/*
+ * Level 1 irq routines:
+ *
+ * Game        |first read | bit==0->routine + |
+ *             |offset:    | read this offset  |
+ *
+ * ddonpach    4,0         0 -> vblank + 4     1 -> rte    2 -> like 0     read sound
+ * dfeveron    0           0 -> vblank + 4     1 -> + 6    -               read sound
+ * uopoko      0           0 -> vblank + 4     1 -> + 6    -               read sound
+ * esprade     0           0 -> vblank + 4     1 -> rte    2 must be 0     read sound
+ * guwange     0           0 -> vblank + 6,4   1 -> + 6,4  2 must be 0     read sound
+ * mazinger    0           0 -> vblank + 4     rest -> scroll + 6
+ */
 
-    Game        |first read | bit==0->routine + |
-                |offset:    | read this offset  |
 
-    ddonpach    4,0         0 -> vblank + 4     1 -> rte    2 -> like 0     read sound
-    dfeveron    0           0 -> vblank + 4     1 -> + 6    -               read sound
-    uopoko      0           0 -> vblank + 4     1 -> + 6    -               read sound
-    esprade     0           0 -> vblank + 4     1 -> rte    2 must be 0     read sound
-    guwange     0           0 -> vblank + 6,4   1 -> + 6,4  2 must be 0     read sound
-    mazinger    0           0 -> vblank + 4     rest -> scroll + 6
-*/
-
-
-/* Reads the cause of the interrupt and clears the state */
-
+/**
+ * Reads the cause of the interrupt and clears the state
+ */
 static READ16_HANDLER( cave_irq_cause_r )
 {
 	int result = 0x0003;
@@ -141,10 +133,10 @@ static READ16_HANDLER( cave_irq_cause_r )
 	update_irq_state();
 
 /*
-    sailormn and agallet wait for bit 2 of $b80001 to go 1 -> 0.
-    It must happen once per frame as agallet uses this to show
-    the copyright notice screen for ~8.5s
-*/
+ * sailormn and agallet wait for bit 2 of $b80001 to go 1 -> 0.
+ * It must happen once per frame as agallet uses this to show
+ * the copyright notice screen for ~8.5s
+ */
 	if (offset == 0)
 	{
 		result &= ~4;
@@ -155,64 +147,75 @@ static READ16_HANDLER( cave_irq_cause_r )
 }
 
 
-/***************************************************************************
-
-
-                            Sound Handling Routines
-
-
-***************************************************************************/
-
-/*  We need a FIFO buffer for sailormn, where the inter-CPUs
-    communication is *really* tight */
+/*
+ * We need a FIFO buffer for sailormn, where the inter-CPUs
+ * communication is *really* tight
+ */
 static struct
 {
 	int len;
 	UINT8 data[32];
 }	soundbuf;
 
-//static UINT8 sound_flag1, sound_flag2;
-
+/**
+ * Static UINT8 sound_flag1, sound_flag2;
+ */
 static READ8_HANDLER( soundflags_r )
 {
-	// bit 2 is low: can read command (lo)
-	// bit 3 is low: can read command (hi)
-//  return  (sound_flag1 ? 0 : 4) |
-//          (sound_flag2 ? 0 : 8) ;
+	/*
+	 * bit 2 is low: can read command (lo)
+	 * bit 3 is low: can read command (hi)
+	 */
+/*
+ * return  (sound_flag1 ? 0 : 4) |
+ *         (sound_flag2 ? 0 : 8) ;
+ */
 return 0;
 }
 
 static READ16_HANDLER( soundflags_ack_r )
 {
-	// bit 0 is low: can write command
-	// bit 1 is low: can read answer
-//  return  ((sound_flag1 | sound_flag2) ? 1 : 0) |
-//          ((soundbuf.len>0        ) ? 0 : 2) ;
+	/*
+	 * bit 0 is low: can write command
+	 * bit 1 is low: can read answer
+	 */
+/*
+ * return  ((sound_flag1 | sound_flag2) ? 1 : 0) |
+ *         ((soundbuf.len>0        ) ? 0 : 2) ;
+ */
 
 return		((soundbuf.len>0        ) ? 0 : 2) ;
 }
 
-/* Main CPU: write a 16 bit sound latch and generate a NMI on the sound CPU */
+/**
+ * Main CPU: write a 16 bit sound latch and generate a NMI on the sound CPU
+ */
 static WRITE16_HANDLER( sound_cmd_w )
 {
 	soundlatch_word_w(offset,data,mem_mask);
 	cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
-	cpu_spinuntil_time(TIME_IN_USEC(50));	// Allow the other cpu to reply
+	cpu_spinuntil_time(TIME_IN_USEC(50));	/* Allow the other cpu to reply */
 }
 
-/* Sound CPU: read the low 8 bits of the 16 bit sound latch */
+/**
+ * Sound CPU: read the low 8 bits of the 16 bit sound latch
+ */
 static READ8_HANDLER( soundlatch_lo_r )
 {
 	return soundlatch_word_r(offset,0) & 0xff;
 }
 
-/* Sound CPU: read the high 8 bits of the 16 bit sound latch */
+/**
+ * Sound CPU: read the high 8 bits of the 16 bit sound latch
+ */
 static READ8_HANDLER( soundlatch_hi_r )
 {
 	return soundlatch_word_r(offset,0) >> 8;
 }
 
-/* Main CPU: read the latch written by the sound CPU (acknowledge) */
+/**
+ * Main CPU: read the latch written by the sound CPU (acknowledge)
+ */
 static READ16_HANDLER( soundlatch_ack_r )
 {
 	if (soundbuf.len>0)
@@ -228,7 +231,9 @@ static READ16_HANDLER( soundlatch_ack_r )
 }
 
 
-/* Sound CPU: write latch for the main CPU (acknowledge) */
+/**
+ * Sound CPU: write latch for the main CPU (acknowledge)
+ */
 static WRITE8_HANDLER( soundlatch_ack_w )
 {
 	soundbuf.data[soundbuf.len] = data;
@@ -240,7 +245,9 @@ static WRITE8_HANDLER( soundlatch_ack_w )
 
 
 
-/* Handles writes to the YMZ280B */
+/**
+ * Handles writes to the YMZ280B
+ */
 static WRITE16_HANDLER( cave_sound_w )
 {
 	if (ACCESSING_LSB)
@@ -250,20 +257,14 @@ static WRITE16_HANDLER( cave_sound_w )
 	}
 }
 
-/* Handles reads from the YMZ280B */
+/**
+ * Handles reads from the YMZ280B
+ */
 static READ16_HANDLER( cave_sound_r )
 {
 	return YMZ280B_status_0_r(offset);
 }
 
-
-/***************************************************************************
-
-
-                                    EEPROM
-
-
-***************************************************************************/
 
 static UINT8 cave_default_eeprom_type1[16] =	{0x00,0x0C,0x11,0x0D,0xFF,0xFF,0xFF,0xFF,0x00,0x00,0x11,0x11,0xFF,0xFF,0xFF,0xFF};  /* DFeveron, Guwange */
 static UINT8 cave_default_eeprom_type1feversos[18] =	{0x00,0x0C,0x16,0x27,0xFF,0xFF,0xFF,0xFF,0x00,0x00,0x11,0x11,0xFF,0xFF,0xFF,0xFF,0x05,0x19};  /* Fever SOS (code checks for the 0x0519 or it won't boot) */
@@ -272,7 +273,7 @@ static UINT8 cave_default_eeprom_type3[16] =	{0x00,0x03,0x08,0x00,0xFF,0xFF,0xFF
 static UINT8 cave_default_eeprom_type4[16] =	{0xF3,0xFE,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF};  /* Hotdog Storm */
 static UINT8 cave_default_eeprom_type5[16] =	{0xED,0xFF,0x00,0x00,0x12,0x31,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00};  /* Mazinger Z (6th byte is country code) */
 static UINT8 cave_default_eeprom_type6[18] =	{0xa5,0x00,0xa5,0x00,0xa5,0x00,0xa5,0x00,0xa5,0x01,0xa5,0x01,0xa5,0x04,0xa5,0x01,0xa5,0x02};	/* Sailor Moon (last byte is country code) */
-// Air Gallet. Byte 1f is the country code (0==JAPAN,U.S.A,EUROPE,HONGKONG,TAIWAN,KOREA)
+/* Air Gallet. Byte 1f is the country code (0==JAPAN,U.S.A,EUROPE,HONGKONG,TAIWAN,KOREA) */
 static UINT8 cave_default_eeprom_type7[48] =	{0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,
 												 0x00,0x00,0x00,0x00,0x00,0x03,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x02,
 												 0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0x00,0x00,0xff,0xff,0xff,0xff,0xff,0xff};
@@ -296,20 +297,20 @@ WRITE16_HANDLER( cave_eeprom_msb_w )
 	if (data & ~0xfe00)
 		logerror("CPU #0 PC: %06X - Unknown EEPROM bit written %04X\n",activecpu_get_pc(),data);
 
-	if ( ACCESSING_MSB )  // even address
+	if ( ACCESSING_MSB )  /* even address */
 	{
 		coin_lockout_w(1,~data & 0x8000);
 		coin_lockout_w(0,~data & 0x4000);
 		coin_counter_w(1, data & 0x2000);
 		coin_counter_w(0, data & 0x1000);
 
-		// latch the bit
+		/* latch the bit */
 		EEPROM_write_bit(data & 0x0800);
 
-		// reset line asserted: reset.
+		/* reset line asserted: reset. */
 		EEPROM_set_cs_line((data & 0x0200) ? CLEAR_LINE : ASSERT_LINE );
 
-		// clock line asserted: write latch or select next bit to read
+		/* clock line asserted: write latch or select next bit to read */
 		EEPROM_set_clock_line((data & 0x0400) ? ASSERT_LINE : CLEAR_LINE );
 	}
 }
@@ -322,15 +323,15 @@ WRITE16_HANDLER( sailormn_eeprom_msb_w )
 
 WRITE16_HANDLER( hotdogst_eeprom_msb_w )
 {
-	if ( ACCESSING_MSB )  // even address
+	if ( ACCESSING_MSB )  /* even address */
 	{
-		// latch the bit
+		/* latch the bit */
 		EEPROM_write_bit(data & 0x0800);
 
-		// reset line asserted: reset.
+		/* reset line asserted: reset. */
 		EEPROM_set_cs_line((data & 0x0200) ? CLEAR_LINE : ASSERT_LINE );
 
-		// clock line asserted: write latch or select next bit to read
+		/* clock line asserted: write latch or select next bit to read */
 		EEPROM_set_clock_line((data & 0x0400) ? CLEAR_LINE: ASSERT_LINE );
 	}
 }
@@ -340,55 +341,59 @@ WRITE16_HANDLER( cave_eeprom_lsb_w )
 	if (data & ~0x00ef)
 		logerror("CPU #0 PC: %06X - Unknown EEPROM bit written %04X\n",activecpu_get_pc(),data);
 
-	if ( ACCESSING_LSB )  // odd address
+	if ( ACCESSING_LSB )  /* odd address */
 	{
 		coin_lockout_w(1,~data & 0x0008);
 		coin_lockout_w(0,~data & 0x0004);
 		coin_counter_w(1, data & 0x0002);
 		coin_counter_w(0, data & 0x0001);
 
-		// latch the bit
+		/* latch the bit */
 		EEPROM_write_bit(data & 0x80);
 
-		// reset line asserted: reset.
+		/* reset line asserted: reset. */
 		EEPROM_set_cs_line((data & 0x20) ? CLEAR_LINE : ASSERT_LINE );
 
-		// clock line asserted: write latch or select next bit to read
+		/* clock line asserted: write latch or select next bit to read */
 		EEPROM_set_clock_line((data & 0x40) ? ASSERT_LINE : CLEAR_LINE );
 	}
 }
 
-/*  - No eeprom or lockouts */
+/**
+ * - No eeprom or lockouts
+ */
 WRITE16_HANDLER( gaia_coin_lsb_w )
 {
-	if ( ACCESSING_LSB )  // odd address
+	if ( ACCESSING_LSB )  /* odd address */
 	{
 		coin_counter_w(1, data & 0x0002);
 		coin_counter_w(0, data & 0x0001);
 	}
 }
 
-/*  - No coin lockouts
-    - Writing 0xcf00 shouldn't send a 1 bit to the eeprom   */
+/**
+ * - No coin lockouts
+ * - Writing 0xcf00 shouldn't send a 1 bit to the eeprom
+ */
 WRITE16_HANDLER( metmqstr_eeprom_msb_w )
 {
 	if (data & ~0xff00)
 		logerror("CPU #0 PC: %06X - Unknown EEPROM bit written %04X\n",activecpu_get_pc(),data);
 
-	if ( ACCESSING_MSB )  // even address
+	if ( ACCESSING_MSB )  /* even address */
 	{
 		coin_counter_w(1, data & 0x2000);
 		coin_counter_w(0, data & 0x1000);
 
 		if (~data & 0x0100)
 		{
-			// latch the bit
+			/* latch the bit */
 			EEPROM_write_bit(data & 0x0800);
 
-			// reset line asserted: reset.
+			/* reset line asserted: reset. */
 			EEPROM_set_cs_line((data & 0x0200) ? CLEAR_LINE : ASSERT_LINE );
 
-			// clock line asserted: write latch or select next bit to read
+			/* clock line asserted: write latch or select next bit to read */
 			EEPROM_set_clock_line((data & 0x0400) ? ASSERT_LINE : CLEAR_LINE );
 		}
 	}
@@ -413,16 +418,18 @@ NVRAM_HANDLER( cave )
 
 static struct EEPROM_interface eeprom_interface_93C46_8bit =
 {
-	7,				// address bits 7
-	8,				// data bits    8
-	"*110",			// read         1 10 aaaaaa
-	"*101",			// write        1 01 aaaaaa dddddddddddddddd
-	"*111",			// erase        1 11 aaaaaa
-	"*10000xxxx",	// lock         1 00 00xxxx
-	"*10011xxxx",	// unlock       1 00 11xxxx
+	7,				/* address bits 7 */
+	8,				/* data bits    8 */
+	"*110",			/* read         1 10 aaaaaa */
+	"*101",			/* write        1 01 aaaaaa dddddddddddddddd */
+	"*111",			/* erase        1 11 aaaaaa */
+	"*10000xxxx",	/* lock         1 00 00xxxx */
+	"*10011xxxx",	/* unlock       1 00 11xxxx */
 	1,
-//  "*10001xxxx"    // write all    1 00 01xxxx dddddddddddddddd
-//  "*10010xxxx"    // erase all    1 00 10xxxx
+/*
+ * "*10001xxxx"    // write all    1 00 01xxxx dddddddddddddddd
+ * "*10010xxxx"    // erase all    1 00 10xxxx
+ */
 };
 
 NVRAM_HANDLER( korokoro )
@@ -444,99 +451,81 @@ NVRAM_HANDLER( korokoro )
 
 
 
-/***************************************************************************
-
-
-                            Memory Maps - Main CPU
-
-
-***************************************************************************/
-
-/*  Lines starting with an empty comment in the following MemoryReadAddress
-     arrays are there for debug (e.g. the game does not read from those ranges
-    AFAIK)  */
-
-/***************************************************************************
-                                Dangun Feveron
-***************************************************************************/
+/*
+ * Lines starting with an empty comment in the following MemoryReadAddress
+ *  arrays are there for debug (e.g. the game does not read from those ranges
+ * AFAIK)
+ */
 
 static ADDRESS_MAP_START( dfeveron_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM				)	// ROM
-	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM				)	// RAM
-	AM_RANGE(0x300002, 0x300003) AM_READ(cave_sound_r			)	// YMZ280
-/**/AM_RANGE(0x400000, 0x407fff) AM_READ(MRA16_RAM				)	// Sprites
-/**/AM_RANGE(0x408000, 0x40ffff) AM_READ(MRA16_RAM				)	// Sprites?
-/**/AM_RANGE(0x500000, 0x507fff) AM_READ(MRA16_RAM				)	// Layer 0
-/**/AM_RANGE(0x600000, 0x607fff) AM_READ(MRA16_RAM				)	// Layer 1
-/**/AM_RANGE(0x708000, 0x708fff) AM_READ(MRA16_RAM				)	// Palette
-/**/AM_RANGE(0x710000, 0x710fff) AM_READ(MRA16_RAM				)	// ?
-	AM_RANGE(0x800000, 0x800007) AM_READ(cave_irq_cause_r		)	// IRQ Cause
-/**/AM_RANGE(0x900000, 0x900005) AM_READ(MRA16_RAM				)	// Layer 0 Control
-/**/AM_RANGE(0xa00000, 0xa00005) AM_READ(MRA16_RAM				)	// Layer 1 Control
-	AM_RANGE(0xb00000, 0xb00001) AM_READ(input_port_0_word_r	)	// Inputs
-	AM_RANGE(0xb00002, 0xb00003) AM_READ(cave_input1_r			)	// Inputs + EEPROM
+	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM				)	/* ROM */
+	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM				)	/* RAM */
+	AM_RANGE(0x300002, 0x300003) AM_READ(cave_sound_r			)	/* YMZ280 */
+/**/AM_RANGE(0x400000, 0x407fff) AM_READ(MRA16_RAM				)	/* Sprites */
+/**/AM_RANGE(0x408000, 0x40ffff) AM_READ(MRA16_RAM				)	/* Sprites? */
+/**/AM_RANGE(0x500000, 0x507fff) AM_READ(MRA16_RAM				)	/* Layer 0 */
+/**/AM_RANGE(0x600000, 0x607fff) AM_READ(MRA16_RAM				)	/* Layer 1 */
+/**/AM_RANGE(0x708000, 0x708fff) AM_READ(MRA16_RAM				)	/* Palette */
+/**/AM_RANGE(0x710000, 0x710fff) AM_READ(MRA16_RAM				)	/* ? */
+	AM_RANGE(0x800000, 0x800007) AM_READ(cave_irq_cause_r		)	/* IRQ Cause */
+/**/AM_RANGE(0x900000, 0x900005) AM_READ(MRA16_RAM				)	/* Layer 0 Control */
+/**/AM_RANGE(0xa00000, 0xa00005) AM_READ(MRA16_RAM				)	/* Layer 1 Control */
+	AM_RANGE(0xb00000, 0xb00001) AM_READ(input_port_0_word_r	)	/* Inputs */
+	AM_RANGE(0xb00002, 0xb00003) AM_READ(cave_input1_r			)	/* Inputs + EEPROM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( dfeveron_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0x300000, 0x300003) AM_WRITE(cave_sound_w					)	// YMZ280
-	AM_RANGE(0x400000, 0x407fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	// Sprites
-	AM_RANGE(0x408000, 0x40ffff) AM_WRITE(MWA16_RAM						)	// Sprites?
-	AM_RANGE(0x500000, 0x507fff) AM_WRITE(cave_vram_0_w) AM_BASE(&cave_vram_0	)	// Layer 0
-	AM_RANGE(0x600000, 0x607fff) AM_WRITE(cave_vram_1_w) AM_BASE(&cave_vram_1	)	// Layer 1
-	AM_RANGE(0x708000, 0x708fff) AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	// Palette
-	AM_RANGE(0x710c00, 0x710fff) AM_WRITE(MWA16_RAM						)	// ?
-	AM_RANGE(0x800000, 0x80007f) AM_WRITE(MWA16_RAM) AM_BASE(&cave_videoregs	)	// Video Regs
-	AM_RANGE(0x900000, 0x900005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_0		)	// Layer 0 Control
-	AM_RANGE(0xa00000, 0xa00005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_1		)	// Layer 1 Control
-	AM_RANGE(0xc00000, 0xc00001) AM_WRITE(cave_eeprom_msb_w				)	// EEPROM
+	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0x300000, 0x300003) AM_WRITE(cave_sound_w					)	/* YMZ280 */
+	AM_RANGE(0x400000, 0x407fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	/* Sprites */
+	AM_RANGE(0x408000, 0x40ffff) AM_WRITE(MWA16_RAM						)	/* Sprites? */
+	AM_RANGE(0x500000, 0x507fff) AM_WRITE(cave_vram_0_w) AM_BASE(&cave_vram_0	)	/* Layer 0 */
+	AM_RANGE(0x600000, 0x607fff) AM_WRITE(cave_vram_1_w) AM_BASE(&cave_vram_1	)	/* Layer 1 */
+	AM_RANGE(0x708000, 0x708fff) AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	/* Palette */
+	AM_RANGE(0x710c00, 0x710fff) AM_WRITE(MWA16_RAM						)	/* ? */
+	AM_RANGE(0x800000, 0x80007f) AM_WRITE(MWA16_RAM) AM_BASE(&cave_videoregs	)	/* Video Regs */
+	AM_RANGE(0x900000, 0x900005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_0		)	/* Layer 0 Control */
+	AM_RANGE(0xa00000, 0xa00005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_1		)	/* Layer 1 Control */
+	AM_RANGE(0xc00000, 0xc00001) AM_WRITE(cave_eeprom_msb_w				)	/* EEPROM */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                                Dodonpachi
-***************************************************************************/
-
 static ADDRESS_MAP_START( ddonpach_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM				)	// ROM
-	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM				)	// RAM
-	AM_RANGE(0x300002, 0x300003) AM_READ(cave_sound_r			)	// YMZ280
-/**/AM_RANGE(0x400000, 0x407fff) AM_READ(MRA16_RAM				)	// Sprites
-/**/AM_RANGE(0x408000, 0x40ffff) AM_READ(MRA16_RAM				)	// Sprites?
-/**/AM_RANGE(0x500000, 0x507fff) AM_READ(MRA16_RAM				)	// Layer 0
-/**/AM_RANGE(0x600000, 0x607fff) AM_READ(MRA16_RAM				)	// Layer 1
-/**/AM_RANGE(0x700000, 0x70ffff) AM_READ(MRA16_RAM				)	// Layer 2
-	AM_RANGE(0x800000, 0x800007) AM_READ(cave_irq_cause_r		)	// IRQ Cause
-/**/AM_RANGE(0x900000, 0x900005) AM_READ(MRA16_RAM				)	// Layer 0 Control
-/**/AM_RANGE(0xa00000, 0xa00005) AM_READ(MRA16_RAM				)	// Layer 1 Control
-/**/AM_RANGE(0xb00000, 0xb00005) AM_READ(MRA16_RAM				)	// Layer 2 Control
-/**/AM_RANGE(0xc00000, 0xc0ffff) AM_READ(MRA16_RAM				)	// Palette
-	AM_RANGE(0xd00000, 0xd00001) AM_READ(input_port_0_word_r	)	// Inputs
-	AM_RANGE(0xd00002, 0xd00003) AM_READ(cave_input1_r			)	// Inputs + EEPROM
+	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM				)	/* ROM */
+	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM				)	/* RAM */
+	AM_RANGE(0x300002, 0x300003) AM_READ(cave_sound_r			)	/* YMZ280 */
+/**/AM_RANGE(0x400000, 0x407fff) AM_READ(MRA16_RAM				)	/* Sprites */
+/**/AM_RANGE(0x408000, 0x40ffff) AM_READ(MRA16_RAM				)	/* Sprites? */
+/**/AM_RANGE(0x500000, 0x507fff) AM_READ(MRA16_RAM				)	/* Layer 0 */
+/**/AM_RANGE(0x600000, 0x607fff) AM_READ(MRA16_RAM				)	/* Layer 1 */
+/**/AM_RANGE(0x700000, 0x70ffff) AM_READ(MRA16_RAM				)	/* Layer 2 */
+	AM_RANGE(0x800000, 0x800007) AM_READ(cave_irq_cause_r		)	/* IRQ Cause */
+/**/AM_RANGE(0x900000, 0x900005) AM_READ(MRA16_RAM				)	/* Layer 0 Control */
+/**/AM_RANGE(0xa00000, 0xa00005) AM_READ(MRA16_RAM				)	/* Layer 1 Control */
+/**/AM_RANGE(0xb00000, 0xb00005) AM_READ(MRA16_RAM				)	/* Layer 2 Control */
+/**/AM_RANGE(0xc00000, 0xc0ffff) AM_READ(MRA16_RAM				)	/* Palette */
+	AM_RANGE(0xd00000, 0xd00001) AM_READ(input_port_0_word_r	)	/* Inputs */
+	AM_RANGE(0xd00002, 0xd00003) AM_READ(cave_input1_r			)	/* Inputs + EEPROM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( ddonpach_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM							)	// ROM
-	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM							)	// RAM
-	AM_RANGE(0x300000, 0x300003) AM_WRITE(cave_sound_w						)	// YMZ280
-	AM_RANGE(0x400000, 0x407fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	// Sprites
-	AM_RANGE(0x408000, 0x40ffff) AM_WRITE(MWA16_RAM							)	// Sprites?
-	AM_RANGE(0x500000, 0x507fff) AM_WRITE(cave_vram_0_w) AM_BASE(&cave_vram_0	)	// Layer 0
-	AM_RANGE(0x600000, 0x607fff) AM_WRITE(cave_vram_1_w) AM_BASE(&cave_vram_1	)	// Layer 1
-	AM_RANGE(0x700000, 0x70ffff) AM_WRITE(cave_vram_2_8x8_w) AM_BASE(&cave_vram_2	)	// Layer 2
-	AM_RANGE(0x800000, 0x80007f) AM_WRITE(MWA16_RAM) AM_BASE(&cave_videoregs		)	// Video Regs
-	AM_RANGE(0x900000, 0x900005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_0			)	// Layer 0 Control
-	AM_RANGE(0xa00000, 0xa00005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_1			)	// Layer 1 Control
-	AM_RANGE(0xb00000, 0xb00005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_2			)	// Layer 2 Control
-	AM_RANGE(0xc00000, 0xc0ffff) AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	// Palette
-	AM_RANGE(0xe00000, 0xe00001) AM_WRITE(cave_eeprom_msb_w					)	// EEPROM
+	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM							)	/* ROM */
+	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM							)	/* RAM */
+	AM_RANGE(0x300000, 0x300003) AM_WRITE(cave_sound_w						)	/* YMZ280 */
+	AM_RANGE(0x400000, 0x407fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	/* Sprites */
+	AM_RANGE(0x408000, 0x40ffff) AM_WRITE(MWA16_RAM							)	/* Sprites? */
+	AM_RANGE(0x500000, 0x507fff) AM_WRITE(cave_vram_0_w) AM_BASE(&cave_vram_0	)	/* Layer 0 */
+	AM_RANGE(0x600000, 0x607fff) AM_WRITE(cave_vram_1_w) AM_BASE(&cave_vram_1	)	/* Layer 1 */
+	AM_RANGE(0x700000, 0x70ffff) AM_WRITE(cave_vram_2_8x8_w) AM_BASE(&cave_vram_2	)	/* Layer 2 */
+	AM_RANGE(0x800000, 0x80007f) AM_WRITE(MWA16_RAM) AM_BASE(&cave_videoregs		)	/* Video Regs */
+	AM_RANGE(0x900000, 0x900005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_0			)	/* Layer 0 Control */
+	AM_RANGE(0xa00000, 0xa00005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_1			)	/* Layer 1 Control */
+	AM_RANGE(0xb00000, 0xb00005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_2			)	/* Layer 2 Control */
+	AM_RANGE(0xc00000, 0xc0ffff) AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	/* Palette */
+	AM_RANGE(0xe00000, 0xe00001) AM_WRITE(cave_eeprom_msb_w					)	/* EEPROM */
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-                                    Donpachi
-***************************************************************************/
 
 READ16_HANDLER( donpachi_videoregs_r )
 {
@@ -553,218 +542,200 @@ READ16_HANDLER( donpachi_videoregs_r )
 
 
 static ADDRESS_MAP_START( donpachi_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM					)	// ROM
-	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM					)	// RAM
-	AM_RANGE(0x200000, 0x207fff) AM_READ(MRA16_RAM					)	// Layer 1
-	AM_RANGE(0x300000, 0x307fff) AM_READ(MRA16_RAM					)	// Layer 0
-	AM_RANGE(0x400000, 0x407fff) AM_READ(MRA16_RAM					)	// Layer 2
-	AM_RANGE(0x500000, 0x507fff) AM_READ(MRA16_RAM					)	// Sprites
-	AM_RANGE(0x508000, 0x50ffff) AM_READ(MRA16_RAM					)	// Sprites?
-/**/AM_RANGE(0x600000, 0x600005) AM_READ(MRA16_RAM					)	// Layer 0 Control
-/**/AM_RANGE(0x700000, 0x700005) AM_READ(MRA16_RAM					)	// Layer 1 Control
-/**/AM_RANGE(0x800000, 0x800005) AM_READ(MRA16_RAM					)	// Layer 2 Control
-	AM_RANGE(0x900000, 0x90007f) AM_READ(donpachi_videoregs_r		)	// Video Regs
-/**/AM_RANGE(0xa08000, 0xa08fff) AM_READ(MRA16_RAM					)	// Palette
-	AM_RANGE(0xb00000, 0xb00001) AM_READ(OKIM6295_status_0_lsb_r	)	// M6295
-	AM_RANGE(0xb00010, 0xb00011) AM_READ(OKIM6295_status_1_lsb_r	)	//
-	AM_RANGE(0xc00000, 0xc00001) AM_READ(input_port_0_word_r		)	// Inputs
-	AM_RANGE(0xc00002, 0xc00003) AM_READ(cave_input1_r				)	// Inputs + EEPROM
+	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM					)	/* ROM */
+	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM					)	/* RAM */
+	AM_RANGE(0x200000, 0x207fff) AM_READ(MRA16_RAM					)	/* Layer 1 */
+	AM_RANGE(0x300000, 0x307fff) AM_READ(MRA16_RAM					)	/* Layer 0 */
+	AM_RANGE(0x400000, 0x407fff) AM_READ(MRA16_RAM					)	/* Layer 2 */
+	AM_RANGE(0x500000, 0x507fff) AM_READ(MRA16_RAM					)	/* Sprites */
+	AM_RANGE(0x508000, 0x50ffff) AM_READ(MRA16_RAM					)	/* Sprites? */
+/**/AM_RANGE(0x600000, 0x600005) AM_READ(MRA16_RAM					)	/* Layer 0 Control */
+/**/AM_RANGE(0x700000, 0x700005) AM_READ(MRA16_RAM					)	/* Layer 1 Control */
+/**/AM_RANGE(0x800000, 0x800005) AM_READ(MRA16_RAM					)	/* Layer 2 Control */
+	AM_RANGE(0x900000, 0x90007f) AM_READ(donpachi_videoregs_r		)	/* Video Regs */
+/**/AM_RANGE(0xa08000, 0xa08fff) AM_READ(MRA16_RAM					)	/* Palette */
+	AM_RANGE(0xb00000, 0xb00001) AM_READ(OKIM6295_status_0_lsb_r	)	/* M6295 */
+	AM_RANGE(0xb00010, 0xb00011) AM_READ(OKIM6295_status_1_lsb_r	)
+	AM_RANGE(0xc00000, 0xc00001) AM_READ(input_port_0_word_r		)	/* Inputs */
+	AM_RANGE(0xc00002, 0xc00003) AM_READ(cave_input1_r				)	/* Inputs + EEPROM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( donpachi_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM							)	// ROM
-	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM							)	// RAM
-	AM_RANGE(0x200000, 0x207fff) AM_WRITE(cave_vram_1_w) AM_BASE(&cave_vram_1	)	// Layer 1
-	AM_RANGE(0x300000, 0x307fff) AM_WRITE(cave_vram_0_w) AM_BASE(&cave_vram_0	)	// Layer 0
-	AM_RANGE(0x400000, 0x407fff) AM_WRITE(cave_vram_2_8x8_w) AM_BASE(&cave_vram_2	)	// Layer 2
-	AM_RANGE(0x500000, 0x507fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	// Sprites
-	AM_RANGE(0x508000, 0x50ffff) AM_WRITE(MWA16_RAM							)	// Sprites?
-	AM_RANGE(0x600000, 0x600005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_1			)	// Layer 1 Control
-	AM_RANGE(0x700000, 0x700005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_0			)	// Layer 0 Control
-	AM_RANGE(0x800000, 0x800005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_2			)	// Layer 2 Control
-	AM_RANGE(0x900000, 0x90007f) AM_WRITE(MWA16_RAM) AM_BASE(&cave_videoregs		)	// Video Regs
-	AM_RANGE(0xa08000, 0xa08fff) AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	// Palette
-	AM_RANGE(0xb00000, 0xb00003) AM_WRITE(OKIM6295_data_0_lsb_w				)	// M6295
-	AM_RANGE(0xb00010, 0xb00013) AM_WRITE(OKIM6295_data_1_lsb_w				)	//
-	AM_RANGE(0xb00020, 0xb0002f) AM_WRITE(NMK112_okibank_lsb_w				)	//
-	AM_RANGE(0xd00000, 0xd00001) AM_WRITE(cave_eeprom_msb_w					)	// EEPROM
+	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM							)	/* ROM */
+	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM							)	/* RAM */
+	AM_RANGE(0x200000, 0x207fff) AM_WRITE(cave_vram_1_w) AM_BASE(&cave_vram_1	)	/* Layer 1 */
+	AM_RANGE(0x300000, 0x307fff) AM_WRITE(cave_vram_0_w) AM_BASE(&cave_vram_0	)	/* Layer 0 */
+	AM_RANGE(0x400000, 0x407fff) AM_WRITE(cave_vram_2_8x8_w) AM_BASE(&cave_vram_2	)	/* Layer 2 */
+	AM_RANGE(0x500000, 0x507fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	/* Sprites */
+	AM_RANGE(0x508000, 0x50ffff) AM_WRITE(MWA16_RAM							)	/* Sprites? */
+	AM_RANGE(0x600000, 0x600005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_1			)	/* Layer 1 Control */
+	AM_RANGE(0x700000, 0x700005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_0			)	/* Layer 0 Control */
+	AM_RANGE(0x800000, 0x800005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_2			)	/* Layer 2 Control */
+	AM_RANGE(0x900000, 0x90007f) AM_WRITE(MWA16_RAM) AM_BASE(&cave_videoregs		)	/* Video Regs */
+	AM_RANGE(0xa08000, 0xa08fff) AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	/* Palette */
+	AM_RANGE(0xb00000, 0xb00003) AM_WRITE(OKIM6295_data_0_lsb_w				)	/* M6295 */
+	AM_RANGE(0xb00010, 0xb00013) AM_WRITE(OKIM6295_data_1_lsb_w				)
+	AM_RANGE(0xb00020, 0xb0002f) AM_WRITE(NMK112_okibank_lsb_w				)
+	AM_RANGE(0xd00000, 0xd00001) AM_WRITE(cave_eeprom_msb_w					)	/* EEPROM */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                                    Esprade
-***************************************************************************/
-
 static ADDRESS_MAP_START( esprade_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM				)	// ROM
-	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM				)	// RAM
-	AM_RANGE(0x300002, 0x300003) AM_READ(cave_sound_r			)	// YMZ280
-/**/AM_RANGE(0x400000, 0x407fff) AM_READ(MRA16_RAM				)	// Sprites
-/**/AM_RANGE(0x408000, 0x40ffff) AM_READ(MRA16_RAM				)	// Sprites?
-/**/AM_RANGE(0x500000, 0x507fff) AM_READ(MRA16_RAM				)	// Layer 0
-/**/AM_RANGE(0x600000, 0x607fff) AM_READ(MRA16_RAM				)	// Layer 1
-/**/AM_RANGE(0x700000, 0x707fff) AM_READ(MRA16_RAM				)	// Layer 2
-	AM_RANGE(0x800000, 0x800007) AM_READ(cave_irq_cause_r		)	// IRQ Cause
-/**/AM_RANGE(0x900000, 0x900005) AM_READ(MRA16_RAM				)	// Layer 0 Control
-/**/AM_RANGE(0xa00000, 0xa00005) AM_READ(MRA16_RAM				)	// Layer 1 Control
-/**/AM_RANGE(0xb00000, 0xb00005) AM_READ(MRA16_RAM				)	// Layer 2 Control
-/**/AM_RANGE(0xc00000, 0xc0ffff) AM_READ(MRA16_RAM				)	// Palette
-	AM_RANGE(0xd00000, 0xd00001) AM_READ(input_port_0_word_r	)	// Inputs
-	AM_RANGE(0xd00002, 0xd00003) AM_READ(cave_input1_r			)	// Inputs + EEPROM
+	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM				)	/* ROM */
+	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM				)	/* RAM */
+	AM_RANGE(0x300002, 0x300003) AM_READ(cave_sound_r			)	/* YMZ280 */
+/**/AM_RANGE(0x400000, 0x407fff) AM_READ(MRA16_RAM				)	/* Sprites */
+/**/AM_RANGE(0x408000, 0x40ffff) AM_READ(MRA16_RAM				)	/* Sprites? */
+/**/AM_RANGE(0x500000, 0x507fff) AM_READ(MRA16_RAM				)	/* Layer 0 */
+/**/AM_RANGE(0x600000, 0x607fff) AM_READ(MRA16_RAM				)	/* Layer 1 */
+/**/AM_RANGE(0x700000, 0x707fff) AM_READ(MRA16_RAM				)	/* Layer 2 */
+	AM_RANGE(0x800000, 0x800007) AM_READ(cave_irq_cause_r		)	/* IRQ Cause */
+/**/AM_RANGE(0x900000, 0x900005) AM_READ(MRA16_RAM				)	/* Layer 0 Control */
+/**/AM_RANGE(0xa00000, 0xa00005) AM_READ(MRA16_RAM				)	/* Layer 1 Control */
+/**/AM_RANGE(0xb00000, 0xb00005) AM_READ(MRA16_RAM				)	/* Layer 2 Control */
+/**/AM_RANGE(0xc00000, 0xc0ffff) AM_READ(MRA16_RAM				)	/* Palette */
+	AM_RANGE(0xd00000, 0xd00001) AM_READ(input_port_0_word_r	)	/* Inputs */
+	AM_RANGE(0xd00002, 0xd00003) AM_READ(cave_input1_r			)	/* Inputs + EEPROM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( esprade_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0x300000, 0x300003) AM_WRITE(cave_sound_w					)	// YMZ280
-	AM_RANGE(0x400000, 0x407fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	// Sprites
-	AM_RANGE(0x408000, 0x40ffff) AM_WRITE(MWA16_RAM						)	// Sprites?
-	AM_RANGE(0x500000, 0x507fff) AM_WRITE(cave_vram_0_w) AM_BASE(&cave_vram_0	)	// Layer 0
-	AM_RANGE(0x600000, 0x607fff) AM_WRITE(cave_vram_1_w) AM_BASE(&cave_vram_1	)	// Layer 1
-	AM_RANGE(0x700000, 0x707fff) AM_WRITE(cave_vram_2_w) AM_BASE(&cave_vram_2	)	// Layer 2
-	AM_RANGE(0x800000, 0x80007f) AM_WRITE(MWA16_RAM) AM_BASE(&cave_videoregs	)	// Video Regs
-	AM_RANGE(0x900000, 0x900005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_0		)	// Layer 0 Control
-	AM_RANGE(0xa00000, 0xa00005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_1		)	// Layer 1 Control
-	AM_RANGE(0xb00000, 0xb00005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_2		)	// Layer 2 Control
-	AM_RANGE(0xc00000, 0xc0ffff) AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	// Palette
-	AM_RANGE(0xe00000, 0xe00001) AM_WRITE(cave_eeprom_msb_w				)	// EEPROM
+	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0x300000, 0x300003) AM_WRITE(cave_sound_w					)	/* YMZ280 */
+	AM_RANGE(0x400000, 0x407fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	/* Sprites */
+	AM_RANGE(0x408000, 0x40ffff) AM_WRITE(MWA16_RAM						)	/* Sprites? */
+	AM_RANGE(0x500000, 0x507fff) AM_WRITE(cave_vram_0_w) AM_BASE(&cave_vram_0	)	/* Layer 0 */
+	AM_RANGE(0x600000, 0x607fff) AM_WRITE(cave_vram_1_w) AM_BASE(&cave_vram_1	)	/* Layer 1 */
+	AM_RANGE(0x700000, 0x707fff) AM_WRITE(cave_vram_2_w) AM_BASE(&cave_vram_2	)	/* Layer 2 */
+	AM_RANGE(0x800000, 0x80007f) AM_WRITE(MWA16_RAM) AM_BASE(&cave_videoregs	)	/* Video Regs */
+	AM_RANGE(0x900000, 0x900005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_0		)	/* Layer 0 Control */
+	AM_RANGE(0xa00000, 0xa00005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_1		)	/* Layer 1 Control */
+	AM_RANGE(0xb00000, 0xb00005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_2		)	/* Layer 2 Control */
+	AM_RANGE(0xc00000, 0xc0ffff) AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	/* Palette */
+	AM_RANGE(0xe00000, 0xe00001) AM_WRITE(cave_eeprom_msb_w				)	/* EEPROM */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                                    Gaia Crusaders
-***************************************************************************/
-
 static ADDRESS_MAP_START( gaia_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM				)	// ROM
-	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM				)	// RAM
-	AM_RANGE(0x300002, 0x300003) AM_READ(cave_sound_r			)	// YMZ280
-	AM_RANGE(0x400000, 0x407fff) AM_READ(MRA16_RAM				)	// Sprite bank 1
-	AM_RANGE(0x408000, 0x40ffff) AM_READ(MRA16_RAM				)	// Sprite bank 2
-	AM_RANGE(0x500000, 0x507fff) AM_READ(MRA16_RAM				)	// Layer 0
-	AM_RANGE(0x508000, 0x50ffff) AM_READ(MRA16_RAM				)	// More Layer 0, Tested but not used?
-	AM_RANGE(0x600000, 0x607fff) AM_READ(MRA16_RAM				)	// Layer 1
-	AM_RANGE(0x608000, 0x60ffff) AM_READ(MRA16_RAM				)	// More Layer 1, Tested but not used?
-	AM_RANGE(0x700000, 0x707fff) AM_READ(MRA16_RAM				)	// Layer 2
-	AM_RANGE(0x708000, 0x70ffff) AM_READ(MRA16_RAM				)	// More Layer 2, Tested but not used?
-	AM_RANGE(0x800000, 0x800007) AM_READ(cave_irq_cause_r		)	// IRQ Cause
-/**/AM_RANGE(0x900000, 0x900005) AM_READ(MRA16_RAM				)	// Layer 0 Control
-/**/AM_RANGE(0xa00000, 0xa00005) AM_READ(MRA16_RAM				)	// Layer 1 Control
-/**/AM_RANGE(0xb00000, 0xb00005) AM_READ(MRA16_RAM				)	// Layer 2 Control
-	AM_RANGE(0xc00000, 0xc0ffff) AM_READ(MRA16_RAM				)	// Palette
-	AM_RANGE(0xd00010, 0xd00011) AM_READ(input_port_0_word_r	)	// Inputs
-	AM_RANGE(0xd00012, 0xd00013) AM_READ(input_port_1_word_r	)	// Inputs
-	AM_RANGE(0xd00014, 0xd00015) AM_READ(input_port_2_word_r	)	// DIPS
+	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM				)	/* ROM */
+	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM				)	/* RAM */
+	AM_RANGE(0x300002, 0x300003) AM_READ(cave_sound_r			)	/* YMZ280 */
+	AM_RANGE(0x400000, 0x407fff) AM_READ(MRA16_RAM				)	/* Sprite bank 1 */
+	AM_RANGE(0x408000, 0x40ffff) AM_READ(MRA16_RAM				)	/* Sprite bank 2 */
+	AM_RANGE(0x500000, 0x507fff) AM_READ(MRA16_RAM				)	/* Layer 0 */
+	AM_RANGE(0x508000, 0x50ffff) AM_READ(MRA16_RAM				)	/* More Layer 0, Tested but not used? */
+	AM_RANGE(0x600000, 0x607fff) AM_READ(MRA16_RAM				)	/* Layer 1 */
+	AM_RANGE(0x608000, 0x60ffff) AM_READ(MRA16_RAM				)	/* More Layer 1, Tested but not used? */
+	AM_RANGE(0x700000, 0x707fff) AM_READ(MRA16_RAM				)	/* Layer 2 */
+	AM_RANGE(0x708000, 0x70ffff) AM_READ(MRA16_RAM				)	/* More Layer 2, Tested but not used? */
+	AM_RANGE(0x800000, 0x800007) AM_READ(cave_irq_cause_r		)	/* IRQ Cause */
+/**/AM_RANGE(0x900000, 0x900005) AM_READ(MRA16_RAM				)	/* Layer 0 Control */
+/**/AM_RANGE(0xa00000, 0xa00005) AM_READ(MRA16_RAM				)	/* Layer 1 Control */
+/**/AM_RANGE(0xb00000, 0xb00005) AM_READ(MRA16_RAM				)	/* Layer 2 Control */
+	AM_RANGE(0xc00000, 0xc0ffff) AM_READ(MRA16_RAM				)	/* Palette */
+	AM_RANGE(0xd00010, 0xd00011) AM_READ(input_port_0_word_r	)	/* Inputs */
+	AM_RANGE(0xd00012, 0xd00013) AM_READ(input_port_1_word_r	)	/* Inputs */
+	AM_RANGE(0xd00014, 0xd00015) AM_READ(input_port_2_word_r	)	/* DIPS */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( gaia_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0x300000, 0x300003) AM_WRITE(cave_sound_w					)	// YMZ280
-	AM_RANGE(0x400000, 0x407fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	// Sprite bank 1
-	AM_RANGE(0x408000, 0x40ffff) AM_WRITE(MWA16_RAM						)	// Sprite bank 2
-	AM_RANGE(0x500000, 0x507fff) AM_WRITE(cave_vram_0_w) AM_BASE(&cave_vram_0	)	// Layer 0
-	AM_RANGE(0x508000, 0x50ffff) AM_WRITE(MWA16_RAM						)	// More Layer 0, Tested but not used?
-	AM_RANGE(0x600000, 0x607fff) AM_WRITE(cave_vram_1_w) AM_BASE(&cave_vram_1	)	// Layer 1
-	AM_RANGE(0x608000, 0x60ffff) AM_WRITE(MWA16_RAM						)	// More Layer 1, Tested but not used?
-	AM_RANGE(0x700000, 0x707fff) AM_WRITE(cave_vram_2_w) AM_BASE(&cave_vram_2	)	// Layer 2
-	AM_RANGE(0x708000, 0x70ffff) AM_WRITE(MWA16_RAM						)	// More Layer 2, Tested but not used?
-	AM_RANGE(0x800000, 0x80007f) AM_WRITE(MWA16_RAM) AM_BASE(&cave_videoregs	)	// Video Regs
-	AM_RANGE(0x900000, 0x900005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_0		)	// Layer 0 Control
-	AM_RANGE(0xa00000, 0xa00005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_1		)	// Layer 1 Control
-	AM_RANGE(0xb00000, 0xb00005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_2		)	// Layer 2 Control
-	AM_RANGE(0xc00000, 0xc0ffff) AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	// Palette
-	AM_RANGE(0xd00010, 0xd00011) AM_WRITE(gaia_coin_lsb_w				)	// Coin counter only
-	AM_RANGE(0xd00014, 0xd00015) AM_WRITE(watchdog_reset16_w			)	// Watchdog?
+	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0x300000, 0x300003) AM_WRITE(cave_sound_w					)	/* YMZ280 */
+	AM_RANGE(0x400000, 0x407fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	/* Sprite bank 1 */
+	AM_RANGE(0x408000, 0x40ffff) AM_WRITE(MWA16_RAM						)	/* Sprite bank 2 */
+	AM_RANGE(0x500000, 0x507fff) AM_WRITE(cave_vram_0_w) AM_BASE(&cave_vram_0	)	/* Layer 0 */
+	AM_RANGE(0x508000, 0x50ffff) AM_WRITE(MWA16_RAM						)	/* More Layer 0, Tested but not used? */
+	AM_RANGE(0x600000, 0x607fff) AM_WRITE(cave_vram_1_w) AM_BASE(&cave_vram_1	)	/* Layer 1 */
+	AM_RANGE(0x608000, 0x60ffff) AM_WRITE(MWA16_RAM						)	/* More Layer 1, Tested but not used? */
+	AM_RANGE(0x700000, 0x707fff) AM_WRITE(cave_vram_2_w) AM_BASE(&cave_vram_2	)	/* Layer 2 */
+	AM_RANGE(0x708000, 0x70ffff) AM_WRITE(MWA16_RAM						)	/* More Layer 2, Tested but not used? */
+	AM_RANGE(0x800000, 0x80007f) AM_WRITE(MWA16_RAM) AM_BASE(&cave_videoregs	)	/* Video Regs */
+	AM_RANGE(0x900000, 0x900005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_0		)	/* Layer 0 Control */
+	AM_RANGE(0xa00000, 0xa00005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_1		)	/* Layer 1 Control */
+	AM_RANGE(0xb00000, 0xb00005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_2		)	/* Layer 2 Control */
+	AM_RANGE(0xc00000, 0xc0ffff) AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	/* Palette */
+	AM_RANGE(0xd00010, 0xd00011) AM_WRITE(gaia_coin_lsb_w				)	/* Coin counter only */
+	AM_RANGE(0xd00014, 0xd00015) AM_WRITE(watchdog_reset16_w			)	/* Watchdog? */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                                    Guwange
-***************************************************************************/
-
 static ADDRESS_MAP_START( guwange_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM				)	// ROM
-	AM_RANGE(0x200000, 0x20ffff) AM_READ(MRA16_RAM				)	// RAM
-	AM_RANGE(0x300000, 0x300007) AM_READ(cave_irq_cause_r		)	// IRQ Cause
-/**/AM_RANGE(0x400000, 0x407fff) AM_READ(MRA16_RAM				)	// Sprites
-/**/AM_RANGE(0x408000, 0x40ffff) AM_READ(MRA16_RAM				)	// Sprites?
-/**/AM_RANGE(0x500000, 0x507fff) AM_READ(MRA16_RAM				)	// Layer 0
-/**/AM_RANGE(0x600000, 0x607fff) AM_READ(MRA16_RAM				)	// Layer 1
-/**/AM_RANGE(0x700000, 0x707fff) AM_READ(MRA16_RAM				)	// Layer 2
-	AM_RANGE(0x800002, 0x800003) AM_READ(cave_sound_r			)	// YMZ280
-/**/AM_RANGE(0x900000, 0x900005) AM_READ(MRA16_RAM				)	// Layer 0 Control
-/**/AM_RANGE(0xa00000, 0xa00005) AM_READ(MRA16_RAM				)	// Layer 1 Control
-/**/AM_RANGE(0xb00000, 0xb00005) AM_READ(MRA16_RAM				)	// Layer 2 Control
-/**/AM_RANGE(0xc00000, 0xc0ffff) AM_READ(MRA16_RAM				)	// Palette
-	AM_RANGE(0xd00010, 0xd00011) AM_READ(input_port_0_word_r	)	// Inputs
-	AM_RANGE(0xd00012, 0xd00013) AM_READ(guwange_input1_r		)	// Inputs + EEPROM
+	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM				)	/* ROM */
+	AM_RANGE(0x200000, 0x20ffff) AM_READ(MRA16_RAM				)	/* RAM */
+	AM_RANGE(0x300000, 0x300007) AM_READ(cave_irq_cause_r		)	/* IRQ Cause */
+/**/AM_RANGE(0x400000, 0x407fff) AM_READ(MRA16_RAM				)	/* Sprites */
+/**/AM_RANGE(0x408000, 0x40ffff) AM_READ(MRA16_RAM				)	/* Sprites? */
+/**/AM_RANGE(0x500000, 0x507fff) AM_READ(MRA16_RAM				)	/* Layer 0 */
+/**/AM_RANGE(0x600000, 0x607fff) AM_READ(MRA16_RAM				)	/* Layer 1 */
+/**/AM_RANGE(0x700000, 0x707fff) AM_READ(MRA16_RAM				)	/* Layer 2 */
+	AM_RANGE(0x800002, 0x800003) AM_READ(cave_sound_r			)	/* YMZ280 */
+/**/AM_RANGE(0x900000, 0x900005) AM_READ(MRA16_RAM				)	/* Layer 0 Control */
+/**/AM_RANGE(0xa00000, 0xa00005) AM_READ(MRA16_RAM				)	/* Layer 1 Control */
+/**/AM_RANGE(0xb00000, 0xb00005) AM_READ(MRA16_RAM				)	/* Layer 2 Control */
+/**/AM_RANGE(0xc00000, 0xc0ffff) AM_READ(MRA16_RAM				)	/* Palette */
+	AM_RANGE(0xd00010, 0xd00011) AM_READ(input_port_0_word_r	)	/* Inputs */
+	AM_RANGE(0xd00012, 0xd00013) AM_READ(guwange_input1_r		)	/* Inputs + EEPROM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( guwange_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0x200000, 0x20ffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0x300000, 0x30007f) AM_WRITE(MWA16_RAM) AM_BASE(&cave_videoregs	)	// Video Regs
-	AM_RANGE(0x400000, 0x407fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	// Sprites
-	AM_RANGE(0x408000, 0x40ffff) AM_WRITE(MWA16_RAM						)	// Sprites?
-	AM_RANGE(0x500000, 0x507fff) AM_WRITE(cave_vram_0_w) AM_BASE(&cave_vram_0	)	// Layer 0
-	AM_RANGE(0x600000, 0x607fff) AM_WRITE(cave_vram_1_w) AM_BASE(&cave_vram_1	)	// Layer 1
-	AM_RANGE(0x700000, 0x707fff) AM_WRITE(cave_vram_2_w) AM_BASE(&cave_vram_2	)	// Layer 2
-	AM_RANGE(0x800000, 0x800003) AM_WRITE(cave_sound_w					)	// YMZ280
-	AM_RANGE(0x900000, 0x900005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_0		)	// Layer 0 Control
-	AM_RANGE(0xa00000, 0xa00005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_1		)	// Layer 1 Control
-	AM_RANGE(0xb00000, 0xb00005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_2		)	// Layer 2 Control
-	AM_RANGE(0xc00000, 0xc0ffff) AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	// Palette
-	AM_RANGE(0xd00010, 0xd00011) AM_WRITE(cave_eeprom_lsb_w				)	// EEPROM
-//  AM_RANGE(0xd00012, 0xd00013) AM_WRITE(MWA16_NOP             )   // ?
-//  AM_RANGE(0xd00014, 0xd00015) AM_WRITE(MWA16_NOP             )   // ? $800068 in dfeveron ? probably Watchdog
+	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0x200000, 0x20ffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0x300000, 0x30007f) AM_WRITE(MWA16_RAM) AM_BASE(&cave_videoregs	)	/* Video Regs */
+	AM_RANGE(0x400000, 0x407fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	/* Sprites */
+	AM_RANGE(0x408000, 0x40ffff) AM_WRITE(MWA16_RAM						)	/* Sprites? */
+	AM_RANGE(0x500000, 0x507fff) AM_WRITE(cave_vram_0_w) AM_BASE(&cave_vram_0	)	/* Layer 0 */
+	AM_RANGE(0x600000, 0x607fff) AM_WRITE(cave_vram_1_w) AM_BASE(&cave_vram_1	)	/* Layer 1 */
+	AM_RANGE(0x700000, 0x707fff) AM_WRITE(cave_vram_2_w) AM_BASE(&cave_vram_2	)	/* Layer 2 */
+	AM_RANGE(0x800000, 0x800003) AM_WRITE(cave_sound_w					)	/* YMZ280 */
+	AM_RANGE(0x900000, 0x900005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_0		)	/* Layer 0 Control */
+	AM_RANGE(0xa00000, 0xa00005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_1		)	/* Layer 1 Control */
+	AM_RANGE(0xb00000, 0xb00005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_2		)	/* Layer 2 Control */
+	AM_RANGE(0xc00000, 0xc0ffff) AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	/* Palette */
+	AM_RANGE(0xd00010, 0xd00011) AM_WRITE(cave_eeprom_lsb_w				)	/* EEPROM */
+/*
+ * AM_RANGE(0xd00012, 0xd00013) AM_WRITE(MWA16_NOP             )   // ?
+ * AM_RANGE(0xd00014, 0xd00015) AM_WRITE(MWA16_NOP             )   // ? $800068 in dfeveron ? probably Watchdog
+ */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                                Hotdog Storm
-***************************************************************************/
-
 static ADDRESS_MAP_START( hotdogst_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM				)	// ROM
-	AM_RANGE(0x300000, 0x30ffff) AM_READ(MRA16_RAM				)	// RAM
-/**/AM_RANGE(0x408000, 0x408fff) AM_READ(MRA16_RAM				)	// Palette
-/**/AM_RANGE(0x880000, 0x887fff) AM_READ(MRA16_RAM				)	// Layer 0
-/**/AM_RANGE(0x900000, 0x907fff) AM_READ(MRA16_RAM				)	// Layer 1
-/**/AM_RANGE(0x980000, 0x987fff) AM_READ(MRA16_RAM				)	// Layer 2
-	AM_RANGE(0xa80000, 0xa80007) AM_READ(cave_irq_cause_r		)	// IRQ Cause
-//  AM_RANGE(0xa8006e, 0xa8006f) AM_READ(soundlatch_ack_r       )   // From Sound CPU
-/**/AM_RANGE(0xb00000, 0xb00005) AM_READ(MRA16_RAM				)	// Layer 0 Control
-/**/AM_RANGE(0xb80000, 0xb80005) AM_READ(MRA16_RAM				)	// Layer 1 Control
-/**/AM_RANGE(0xc00000, 0xc00005) AM_READ(MRA16_RAM				)	// Layer 2 Control
-	AM_RANGE(0xc80000, 0xc80001) AM_READ(input_port_0_word_r	)	// Inputs
-	AM_RANGE(0xc80002, 0xc80003) AM_READ(cave_input1_r			)	// Inputs + EEPROM
-/**/AM_RANGE(0xf00000, 0xf07fff) AM_READ(MRA16_RAM				)	// Sprites
-/**/AM_RANGE(0xf08000, 0xf0ffff) AM_READ(MRA16_RAM				)	// Sprites?
+	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM				)	/* ROM */
+	AM_RANGE(0x300000, 0x30ffff) AM_READ(MRA16_RAM				)	/* RAM */
+/**/AM_RANGE(0x408000, 0x408fff) AM_READ(MRA16_RAM				)	/* Palette */
+/**/AM_RANGE(0x880000, 0x887fff) AM_READ(MRA16_RAM				)	/* Layer 0 */
+/**/AM_RANGE(0x900000, 0x907fff) AM_READ(MRA16_RAM				)	/* Layer 1 */
+/**/AM_RANGE(0x980000, 0x987fff) AM_READ(MRA16_RAM				)	/* Layer 2 */
+	AM_RANGE(0xa80000, 0xa80007) AM_READ(cave_irq_cause_r		)	/* IRQ Cause */
+/* AM_RANGE(0xa8006e, 0xa8006f) AM_READ(soundlatch_ack_r       )   // From Sound CPU */
+/**/AM_RANGE(0xb00000, 0xb00005) AM_READ(MRA16_RAM				)	/* Layer 0 Control */
+/**/AM_RANGE(0xb80000, 0xb80005) AM_READ(MRA16_RAM				)	/* Layer 1 Control */
+/**/AM_RANGE(0xc00000, 0xc00005) AM_READ(MRA16_RAM				)	/* Layer 2 Control */
+	AM_RANGE(0xc80000, 0xc80001) AM_READ(input_port_0_word_r	)	/* Inputs */
+	AM_RANGE(0xc80002, 0xc80003) AM_READ(cave_input1_r			)	/* Inputs + EEPROM */
+/**/AM_RANGE(0xf00000, 0xf07fff) AM_READ(MRA16_RAM				)	/* Sprites */
+/**/AM_RANGE(0xf08000, 0xf0ffff) AM_READ(MRA16_RAM				)	/* Sprites? */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( hotdogst_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0x300000, 0x30ffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0x408000, 0x408fff) AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	// Palette
-	AM_RANGE(0x880000, 0x887fff) AM_WRITE(cave_vram_0_w) AM_BASE(&cave_vram_0	)	// Layer 0
-	AM_RANGE(0x900000, 0x907fff) AM_WRITE(cave_vram_1_w) AM_BASE(&cave_vram_1	)	// Layer 1
-	AM_RANGE(0x980000, 0x987fff) AM_WRITE(cave_vram_2_w) AM_BASE(&cave_vram_2	)	// Layer 2
-	AM_RANGE(0xa8006e, 0xa8006f) AM_WRITE(sound_cmd_w					)	// To Sound CPU
-	AM_RANGE(0xa80000, 0xa8007f) AM_WRITE(MWA16_RAM) AM_BASE(&cave_videoregs	)	// Video Regs
-	AM_RANGE(0xb00000, 0xb00005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_0		)	// Layer 0 Control
-	AM_RANGE(0xb80000, 0xb80005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_1		)	// Layer 1 Control
-	AM_RANGE(0xc00000, 0xc00005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_2		)	// Layer 2 Control
-	AM_RANGE(0xd00000, 0xd00001) AM_WRITE(hotdogst_eeprom_msb_w			)	// EEPROM
-	AM_RANGE(0xd00002, 0xd00003) AM_WRITE(MWA16_NOP						)	// ???
-	AM_RANGE(0xf00000, 0xf07fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	// Sprites
-	AM_RANGE(0xf08000, 0xf0ffff) AM_WRITE(MWA16_RAM						)	// Sprites?
+	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0x300000, 0x30ffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0x408000, 0x408fff) AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	/* Palette */
+	AM_RANGE(0x880000, 0x887fff) AM_WRITE(cave_vram_0_w) AM_BASE(&cave_vram_0	)	/* Layer 0 */
+	AM_RANGE(0x900000, 0x907fff) AM_WRITE(cave_vram_1_w) AM_BASE(&cave_vram_1	)	/* Layer 1 */
+	AM_RANGE(0x980000, 0x987fff) AM_WRITE(cave_vram_2_w) AM_BASE(&cave_vram_2	)	/* Layer 2 */
+	AM_RANGE(0xa8006e, 0xa8006f) AM_WRITE(sound_cmd_w					)	/* To Sound CPU */
+	AM_RANGE(0xa80000, 0xa8007f) AM_WRITE(MWA16_RAM) AM_BASE(&cave_videoregs	)	/* Video Regs */
+	AM_RANGE(0xb00000, 0xb00005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_0		)	/* Layer 0 Control */
+	AM_RANGE(0xb80000, 0xb80005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_1		)	/* Layer 1 Control */
+	AM_RANGE(0xc00000, 0xc00005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_2		)	/* Layer 2 Control */
+	AM_RANGE(0xd00000, 0xd00001) AM_WRITE(hotdogst_eeprom_msb_w			)	/* EEPROM */
+	AM_RANGE(0xd00002, 0xd00003) AM_WRITE(MWA16_NOP						)	/* ??? */
+	AM_RANGE(0xf00000, 0xf07fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	/* Sprites */
+	AM_RANGE(0xf08000, 0xf0ffff) AM_WRITE(MWA16_RAM						)	/* Sprites? */
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-                               Koro Koro Quest
-***************************************************************************/
 
 static UINT16 leds[2];
 
@@ -780,7 +751,7 @@ WRITE16_HANDLER( korokoro_leds_w )
 
 	set_led_status(0, data & 0x8000);
 	set_led_status(1, data & 0x4000);
-	set_led_status(2, data & 0x1000);	// square button
+	set_led_status(2, data & 0x1000);	/* square button */
 	set_led_status(3, data & 0x0800);
 
 	coin_counter_w(0, data & 0x0010);
@@ -804,17 +775,17 @@ WRITE16_HANDLER( korokoro_eeprom_msb_w )
 		show_leds();
 	}
 
-	if ( ACCESSING_MSB )  // even address
+	if ( ACCESSING_MSB )  /* even address */
 	{
-		hopper = data & 0x0100;	// ???
+		hopper = data & 0x0100;	/* ??? */
 
-		// latch the bit
+		/* latch the bit */
 		EEPROM_write_bit(data & 0x4000);
 
-		// reset line asserted: reset.
+		/* reset line asserted: reset. */
 		EEPROM_set_cs_line((data & 0x1000) ? CLEAR_LINE : ASSERT_LINE );
 
-		// clock line asserted: write latch or select next bit to read
+		/* clock line asserted: write latch or select next bit to read */
 		EEPROM_set_clock_line((data & 0x2000) ? ASSERT_LINE : CLEAR_LINE );
 	}
 }
@@ -830,30 +801,34 @@ READ16_HANDLER( korokoro_input1_r )
 }
 
 static ADDRESS_MAP_START( korokoro_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_READ( MRA16_ROM				)	// ROM
-//  AM_RANGE(0x100000, 0x107fff) AM_READ( MRA16_RAM             )   // Layer 0
-//  AM_RANGE(0x140000, 0x140005) AM_READ( MRA16_RAM             )   // Layer 0 Control
-//  AM_RANGE(0x180000, 0x187fff) AM_READ( MRA16_RAM             )   // Sprites
-	AM_RANGE(0x1c0000, 0x1c0007) AM_READ( cave_irq_cause_r		)	// IRQ Cause
-//  AM_RANGE(0x200000, 0x207fff) AM_READ( MRA16_RAM             )   // Palette
-//  AM_RANGE(0x240000, 0x240003) AM_READ( cave_sound_r          )   // YMZ280
-	AM_RANGE(0x280000, 0x280001) AM_READ( korokoro_input0_r		)	// Inputs + ???
-	AM_RANGE(0x280002, 0x280003) AM_READ( korokoro_input1_r		)	// Inputs + EEPROM
-	AM_RANGE(0x300000, 0x30ffff) AM_READ( MRA16_RAM				)	// RAM
+	AM_RANGE(0x000000, 0x07ffff) AM_READ( MRA16_ROM				)	/* ROM */
+/*
+ * AM_RANGE(0x100000, 0x107fff) AM_READ( MRA16_RAM             )   // Layer 0
+ * AM_RANGE(0x140000, 0x140005) AM_READ( MRA16_RAM             )   // Layer 0 Control
+ * AM_RANGE(0x180000, 0x187fff) AM_READ( MRA16_RAM             )   // Sprites
+ */
+	AM_RANGE(0x1c0000, 0x1c0007) AM_READ( cave_irq_cause_r		)	/* IRQ Cause */
+/*
+ * AM_RANGE(0x200000, 0x207fff) AM_READ( MRA16_RAM             )   // Palette
+ * AM_RANGE(0x240000, 0x240003) AM_READ( cave_sound_r          )   // YMZ280
+ */
+	AM_RANGE(0x280000, 0x280001) AM_READ( korokoro_input0_r		)	/* Inputs + ??? */
+	AM_RANGE(0x280002, 0x280003) AM_READ( korokoro_input1_r		)	/* Inputs + EEPROM */
+	AM_RANGE(0x300000, 0x30ffff) AM_READ( MRA16_RAM				)	/* RAM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( korokoro_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_WRITE( MWA16_ROM				)	// ROM
-	AM_RANGE(0x100000, 0x107fff) AM_WRITE( cave_vram_0_w			) AM_BASE( &cave_vram_0		)	// Layer 0
-	AM_RANGE(0x140000, 0x140005) AM_WRITE( MWA16_RAM				) AM_BASE( &cave_vctrl_0	)	// Layer 0 Control
-	AM_RANGE(0x180000, 0x187fff) AM_WRITE( MWA16_RAM				) AM_BASE( &spriteram16		) AM_SIZE(&spriteram_size	)	// Sprites
-	AM_RANGE(0x1c0000, 0x1c007f) AM_WRITE( MWA16_RAM				) AM_BASE( &cave_videoregs	)	// Video Regs
-	AM_RANGE(0x200000, 0x207fff) AM_WRITE( paletteram16_xGGGGGRRRRRBBBBB_word_w	) AM_BASE(&paletteram16)	// Palette
-	AM_RANGE(0x240000, 0x240003) AM_WRITE( cave_sound_w				)	// YMZ280
+	AM_RANGE(0x000000, 0x07ffff) AM_WRITE( MWA16_ROM				)	/* ROM */
+	AM_RANGE(0x100000, 0x107fff) AM_WRITE( cave_vram_0_w			) AM_BASE( &cave_vram_0		)	/* Layer 0 */
+	AM_RANGE(0x140000, 0x140005) AM_WRITE( MWA16_RAM				) AM_BASE( &cave_vctrl_0	)	/* Layer 0 Control */
+	AM_RANGE(0x180000, 0x187fff) AM_WRITE( MWA16_RAM				) AM_BASE( &spriteram16		) AM_SIZE(&spriteram_size	)	/* Sprites */
+	AM_RANGE(0x1c0000, 0x1c007f) AM_WRITE( MWA16_RAM				) AM_BASE( &cave_videoregs	)	/* Video Regs */
+	AM_RANGE(0x200000, 0x207fff) AM_WRITE( paletteram16_xGGGGGRRRRRBBBBB_word_w	) AM_BASE(&paletteram16)	/* Palette */
+	AM_RANGE(0x240000, 0x240003) AM_WRITE( cave_sound_w				)	/* YMZ280 */
 	AM_RANGE(0x280008, 0x280009) AM_WRITE( korokoro_leds_w			)
-	AM_RANGE(0x28000a, 0x28000b) AM_WRITE( korokoro_eeprom_msb_w	)	// EEPROM
-	AM_RANGE(0x28000c, 0x28000d) AM_WRITE( MWA16_NOP				)	// 0 (watchdog?)
-	AM_RANGE(0x300000, 0x30ffff) AM_WRITE( MWA16_RAM				)	// RAM
+	AM_RANGE(0x28000a, 0x28000b) AM_WRITE( korokoro_eeprom_msb_w	)	/* EEPROM */
+	AM_RANGE(0x28000c, 0x28000d) AM_WRITE( MWA16_NOP				)	/* 0 (watchdog?) */
+	AM_RANGE(0x300000, 0x30ffff) AM_WRITE( MWA16_RAM				)	/* RAM */
 ADDRESS_MAP_END
 
 
@@ -993,100 +968,88 @@ ADDRESS_MAP_END
 
 
 
-/***************************************************************************
-                                Mazinger Z
-***************************************************************************/
-
 static ADDRESS_MAP_START( mazinger_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM				)	// ROM
-	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM				)	// RAM
-/**/AM_RANGE(0x200000, 0x207fff) AM_READ(MRA16_RAM				)	// Sprites
-/**/AM_RANGE(0x208000, 0x20ffff) AM_READ(MRA16_RAM				)	// Sprites?
-	AM_RANGE(0x300000, 0x300007) AM_READ(cave_irq_cause_r		)	// IRQ Cause
-	AM_RANGE(0x30006e, 0x30006f) AM_READ(soundlatch_ack_r		)	// From Sound CPU
-/**/AM_RANGE(0x404000, 0x407fff) AM_READ(MRA16_RAM				)	// Layer 1
-/**/AM_RANGE(0x504000, 0x507fff) AM_READ(MRA16_RAM				)	// Layer 0
-/**/AM_RANGE(0x600000, 0x600005) AM_READ(MRA16_RAM				)	// Layer 1 Control
-/**/AM_RANGE(0x700000, 0x700005) AM_READ(MRA16_RAM				)	// Layer 0 Control
-	AM_RANGE(0x800000, 0x800001) AM_READ(input_port_0_word_r	)	// Inputs
-	AM_RANGE(0x800002, 0x800003) AM_READ(cave_input1_r			)	// Inputs + EEPROM
-/**/AM_RANGE(0xc08000, 0xc0ffff) AM_READ(MRA16_RAM				)	// Palette
-	AM_RANGE(0xd00000, 0xd7ffff) AM_READ(MRA16_BANK1			)	// ROM
+	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM				)	/* ROM */
+	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM				)	/* RAM */
+/**/AM_RANGE(0x200000, 0x207fff) AM_READ(MRA16_RAM				)	/* Sprites */
+/**/AM_RANGE(0x208000, 0x20ffff) AM_READ(MRA16_RAM				)	/* Sprites? */
+	AM_RANGE(0x300000, 0x300007) AM_READ(cave_irq_cause_r		)	/* IRQ Cause */
+	AM_RANGE(0x30006e, 0x30006f) AM_READ(soundlatch_ack_r		)	/* From Sound CPU */
+/**/AM_RANGE(0x404000, 0x407fff) AM_READ(MRA16_RAM				)	/* Layer 1 */
+/**/AM_RANGE(0x504000, 0x507fff) AM_READ(MRA16_RAM				)	/* Layer 0 */
+/**/AM_RANGE(0x600000, 0x600005) AM_READ(MRA16_RAM				)	/* Layer 1 Control */
+/**/AM_RANGE(0x700000, 0x700005) AM_READ(MRA16_RAM				)	/* Layer 0 Control */
+	AM_RANGE(0x800000, 0x800001) AM_READ(input_port_0_word_r	)	/* Inputs */
+	AM_RANGE(0x800002, 0x800003) AM_READ(cave_input1_r			)	/* Inputs + EEPROM */
+/**/AM_RANGE(0xc08000, 0xc0ffff) AM_READ(MRA16_RAM				)	/* Palette */
+	AM_RANGE(0xd00000, 0xd7ffff) AM_READ(MRA16_BANK1			)	/* ROM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( mazinger_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM							)	// ROM
-	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM							)	// RAM
-	AM_RANGE(0x200000, 0x207fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	// Sprites
-	AM_RANGE(0x208000, 0x20ffff) AM_WRITE(MWA16_RAM							)	// Sprites?
-	AM_RANGE(0x300068, 0x300069) AM_WRITE(watchdog_reset16_w				)	// Watchdog
-	AM_RANGE(0x30006e, 0x30006f) AM_WRITE(sound_cmd_w						)	// To Sound CPU
-	AM_RANGE(0x300000, 0x30007f) AM_WRITE(MWA16_RAM) AM_BASE(&cave_videoregs		)	// Video Regs
-	AM_RANGE(0x400000, 0x407fff) AM_WRITE(cave_vram_1_8x8_w) AM_BASE(&cave_vram_1	)	// Layer 1
-	AM_RANGE(0x500000, 0x507fff) AM_WRITE(cave_vram_0_8x8_w) AM_BASE(&cave_vram_0	)	// Layer 0
-	AM_RANGE(0x600000, 0x600005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_1			)	// Layer 1 Control
-	AM_RANGE(0x700000, 0x700005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_0			)	// Layer 0 Control
-	AM_RANGE(0x900000, 0x900001) AM_WRITE(cave_eeprom_msb_w					)	// EEPROM
-	AM_RANGE(0xc08000, 0xc0ffff) AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	// Palette
-	AM_RANGE(0xd00000, 0xd7ffff) AM_WRITE(MWA16_ROM							)	// ROM
+	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM							)	/* ROM */
+	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM							)	/* RAM */
+	AM_RANGE(0x200000, 0x207fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	/* Sprites */
+	AM_RANGE(0x208000, 0x20ffff) AM_WRITE(MWA16_RAM							)	/* Sprites? */
+	AM_RANGE(0x300068, 0x300069) AM_WRITE(watchdog_reset16_w				)	/* Watchdog */
+	AM_RANGE(0x30006e, 0x30006f) AM_WRITE(sound_cmd_w						)	/* To Sound CPU */
+	AM_RANGE(0x300000, 0x30007f) AM_WRITE(MWA16_RAM) AM_BASE(&cave_videoregs		)	/* Video Regs */
+	AM_RANGE(0x400000, 0x407fff) AM_WRITE(cave_vram_1_8x8_w) AM_BASE(&cave_vram_1	)	/* Layer 1 */
+	AM_RANGE(0x500000, 0x507fff) AM_WRITE(cave_vram_0_8x8_w) AM_BASE(&cave_vram_0	)	/* Layer 0 */
+	AM_RANGE(0x600000, 0x600005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_1			)	/* Layer 1 Control */
+	AM_RANGE(0x700000, 0x700005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_0			)	/* Layer 0 Control */
+	AM_RANGE(0x900000, 0x900001) AM_WRITE(cave_eeprom_msb_w					)	/* EEPROM */
+	AM_RANGE(0xc08000, 0xc0ffff) AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	/* Palette */
+	AM_RANGE(0xd00000, 0xd7ffff) AM_WRITE(MWA16_ROM							)	/* ROM */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                                Metamoqester
-***************************************************************************/
-
 static ADDRESS_MAP_START( metmqstr_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM				)	// ROM
-	AM_RANGE(0x100000, 0x17ffff) AM_READ(MRA16_ROM				)	// ROM
-	AM_RANGE(0x200000, 0x27ffff) AM_READ(MRA16_ROM				)	// ROM
-	AM_RANGE(0x408000, 0x408fff) AM_READ(MRA16_RAM				)	// Palette
-	AM_RANGE(0x600000, 0x600001) AM_READ(watchdog_reset16_r	)	// Watchdog?
-	AM_RANGE(0x880000, 0x887fff) AM_READ(MRA16_RAM				)	// Layer 2
-	AM_RANGE(0x888000, 0x88ffff) AM_READ(MRA16_RAM				)	//
-	AM_RANGE(0x900000, 0x907fff) AM_READ(MRA16_RAM				)	// Layer 1
-	AM_RANGE(0x908000, 0x90ffff) AM_READ(MRA16_RAM				)	//
-	AM_RANGE(0x980000, 0x987fff) AM_READ(MRA16_RAM				)	// Layer 0
-	AM_RANGE(0x988000, 0x98ffff) AM_READ(MRA16_RAM				)	//
-	AM_RANGE(0xa80000, 0xa80007) AM_READ(cave_irq_cause_r		)	// IRQ Cause
-	AM_RANGE(0xa8006c, 0xa8006d) AM_READ(soundflags_ack_r		)	// Communication
-	AM_RANGE(0xa8006e, 0xa8006f) AM_READ(soundlatch_ack_r		)	// From Sound CPU
-/**/AM_RANGE(0xb00000, 0xb00005) AM_READ(MRA16_RAM				)	// Layer 0 Control
-/**/AM_RANGE(0xb80000, 0xb80005) AM_READ(MRA16_RAM				)	// Layer 1 Control
-/**/AM_RANGE(0xc00000, 0xc00005) AM_READ(MRA16_RAM				)	// Layer 2 Control
-	AM_RANGE(0xc80000, 0xc80001) AM_READ(input_port_0_word_r	)	// Inputs
-	AM_RANGE(0xc80002, 0xc80003) AM_READ(cave_input1_r			)	// Inputs + EEPROM
-	AM_RANGE(0xf00000, 0xf07fff) AM_READ(MRA16_RAM				)	// Sprites
-	AM_RANGE(0xf08000, 0xf0ffff) AM_READ(MRA16_RAM				)	// RAM
+	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM				)	/* ROM */
+	AM_RANGE(0x100000, 0x17ffff) AM_READ(MRA16_ROM				)	/* ROM */
+	AM_RANGE(0x200000, 0x27ffff) AM_READ(MRA16_ROM				)	/* ROM */
+	AM_RANGE(0x408000, 0x408fff) AM_READ(MRA16_RAM				)	/* Palette */
+	AM_RANGE(0x600000, 0x600001) AM_READ(watchdog_reset16_r	)	/* Watchdog? */
+	AM_RANGE(0x880000, 0x887fff) AM_READ(MRA16_RAM				)	/* Layer 2 */
+	AM_RANGE(0x888000, 0x88ffff) AM_READ(MRA16_RAM				)
+	AM_RANGE(0x900000, 0x907fff) AM_READ(MRA16_RAM				)	/* Layer 1 */
+	AM_RANGE(0x908000, 0x90ffff) AM_READ(MRA16_RAM				)
+	AM_RANGE(0x980000, 0x987fff) AM_READ(MRA16_RAM				)	/* Layer 0 */
+	AM_RANGE(0x988000, 0x98ffff) AM_READ(MRA16_RAM				)
+	AM_RANGE(0xa80000, 0xa80007) AM_READ(cave_irq_cause_r		)	/* IRQ Cause */
+	AM_RANGE(0xa8006c, 0xa8006d) AM_READ(soundflags_ack_r		)	/* Communication */
+	AM_RANGE(0xa8006e, 0xa8006f) AM_READ(soundlatch_ack_r		)	/* From Sound CPU */
+/**/AM_RANGE(0xb00000, 0xb00005) AM_READ(MRA16_RAM				)	/* Layer 0 Control */
+/**/AM_RANGE(0xb80000, 0xb80005) AM_READ(MRA16_RAM				)	/* Layer 1 Control */
+/**/AM_RANGE(0xc00000, 0xc00005) AM_READ(MRA16_RAM				)	/* Layer 2 Control */
+	AM_RANGE(0xc80000, 0xc80001) AM_READ(input_port_0_word_r	)	/* Inputs */
+	AM_RANGE(0xc80002, 0xc80003) AM_READ(cave_input1_r			)	/* Inputs + EEPROM */
+	AM_RANGE(0xf00000, 0xf07fff) AM_READ(MRA16_RAM				)	/* Sprites */
+	AM_RANGE(0xf08000, 0xf0ffff) AM_READ(MRA16_RAM				)	/* RAM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( metmqstr_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0x100000, 0x17ffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0x200000, 0x27ffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0x408000, 0x408fff) AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	// Palette
-	AM_RANGE(0x880000, 0x887fff) AM_WRITE(cave_vram_2_w) AM_BASE(&cave_vram_2	)	// Layer 2
-	AM_RANGE(0x888000, 0x88ffff) AM_WRITE(MWA16_RAM						)	//
-	AM_RANGE(0x900000, 0x907fff) AM_WRITE(cave_vram_1_w) AM_BASE(&cave_vram_1	)	// Layer 1
-	AM_RANGE(0x908000, 0x90ffff) AM_WRITE(MWA16_RAM						)	//
-	AM_RANGE(0x980000, 0x987fff) AM_WRITE(cave_vram_0_w) AM_BASE(&cave_vram_0	)	// Layer 0
-	AM_RANGE(0x988000, 0x98ffff) AM_WRITE(MWA16_RAM						)	//
-	AM_RANGE(0xa80068, 0xa80069) AM_WRITE(watchdog_reset16_w			)	// Watchdog?
-	AM_RANGE(0xa8006c, 0xa8006d) AM_WRITE(MWA16_NOP						)	// ?
-	AM_RANGE(0xa8006e, 0xa8006f) AM_WRITE(sound_cmd_w					)	// To Sound CPU
-	AM_RANGE(0xa80000, 0xa8007f) AM_WRITE(MWA16_RAM) AM_BASE(&cave_videoregs	)	// Video Regs
-	AM_RANGE(0xb00000, 0xb00005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_2		)	// Layer 2 Control
-	AM_RANGE(0xb80000, 0xb80005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_1		)	// Layer 1 Control
-	AM_RANGE(0xc00000, 0xc00005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_0		)	// Layer 0 Control
-	AM_RANGE(0xd00000, 0xd00001) AM_WRITE(metmqstr_eeprom_msb_w			)	// EEPROM
-	AM_RANGE(0xf00000, 0xf07fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	// Sprites
-	AM_RANGE(0xf08000, 0xf0ffff) AM_WRITE(MWA16_RAM						)	// RAM
+	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0x100000, 0x17ffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0x200000, 0x27ffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0x408000, 0x408fff) AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	/* Palette */
+	AM_RANGE(0x880000, 0x887fff) AM_WRITE(cave_vram_2_w) AM_BASE(&cave_vram_2	)	/* Layer 2 */
+	AM_RANGE(0x888000, 0x88ffff) AM_WRITE(MWA16_RAM						)
+	AM_RANGE(0x900000, 0x907fff) AM_WRITE(cave_vram_1_w) AM_BASE(&cave_vram_1	)	/* Layer 1 */
+	AM_RANGE(0x908000, 0x90ffff) AM_WRITE(MWA16_RAM						)
+	AM_RANGE(0x980000, 0x987fff) AM_WRITE(cave_vram_0_w) AM_BASE(&cave_vram_0	)	/* Layer 0 */
+	AM_RANGE(0x988000, 0x98ffff) AM_WRITE(MWA16_RAM						)
+	AM_RANGE(0xa80068, 0xa80069) AM_WRITE(watchdog_reset16_w			)	/* Watchdog? */
+	AM_RANGE(0xa8006c, 0xa8006d) AM_WRITE(MWA16_NOP						)	/* ? */
+	AM_RANGE(0xa8006e, 0xa8006f) AM_WRITE(sound_cmd_w					)	/* To Sound CPU */
+	AM_RANGE(0xa80000, 0xa8007f) AM_WRITE(MWA16_RAM) AM_BASE(&cave_videoregs	)	/* Video Regs */
+	AM_RANGE(0xb00000, 0xb00005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_2		)	/* Layer 2 Control */
+	AM_RANGE(0xb80000, 0xb80005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_1		)	/* Layer 1 Control */
+	AM_RANGE(0xc00000, 0xc00005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_0		)	/* Layer 0 Control */
+	AM_RANGE(0xd00000, 0xd00001) AM_WRITE(metmqstr_eeprom_msb_w			)	/* EEPROM */
+	AM_RANGE(0xf00000, 0xf07fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	/* Sprites */
+	AM_RANGE(0xf08000, 0xf0ffff) AM_WRITE(MWA16_RAM						)	/* RAM */
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-                                Power Instinct 2
-***************************************************************************/
 
 READ16_HANDLER( pwrinst2_eeprom_r )
 {
@@ -1114,56 +1077,52 @@ WRITE16_HANDLER( pwrinst2_vctrl_2_w )	{ vctrl_w(cave_vctrl_2, offset, data, mem_
 WRITE16_HANDLER( pwrinst2_vctrl_3_w )	{ vctrl_w(cave_vctrl_3, offset, data, mem_mask); }
 
 static ADDRESS_MAP_START( pwrinst2_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA16_ROM					)	// ROM
-	AM_RANGE(0x400000, 0x40ffff) AM_READ(MRA16_RAM					)	// RAM
-	AM_RANGE(0x500000, 0x500001) AM_READ(input_port_0_word_r		)	// Inputs
-	AM_RANGE(0x500002, 0x500003) AM_READ(input_port_1_word_r		)	//
-	AM_RANGE(0x600000, 0x6fffff) AM_READ(MRA16_ROM					) AM_REGION(REGION_USER1, 0)	// extra data ROM space
-	AM_RANGE(0x800000, 0x807fff) AM_READ(MRA16_RAM					)	// Layer 2
-	AM_RANGE(0x880000, 0x887fff) AM_READ(MRA16_RAM					)	// Layer 0
-	AM_RANGE(0x900000, 0x907fff) AM_READ(MRA16_RAM					)	// Layer 1
-	AM_RANGE(0x980000, 0x987fff) AM_READ(MRA16_RAM					)	// Layer 3
-	AM_RANGE(0xa00000, 0xa07fff) AM_READ(MRA16_RAM					)	// Sprites
-	AM_RANGE(0xa08000, 0xa0ffff) AM_READ(MRA16_RAM					)	// Sprites?
-	AM_RANGE(0xa10000, 0xa1ffff) AM_READ(MRA16_RAM					)	// Sprites?
-/**/AM_RANGE(0xb00000, 0xb00005) AM_READ(MRA16_RAM					)	// Layer 2 Control
-/**/AM_RANGE(0xb80000, 0xb80005) AM_READ(MRA16_RAM					)	// Layer 0 Control
-/**/AM_RANGE(0xc00000, 0xc00005) AM_READ(MRA16_RAM					)	// Layer 1 Control
-/**/AM_RANGE(0xc80000, 0xc80005) AM_READ(MRA16_RAM					)	// Layer 3 Control
-	AM_RANGE(0xa80000, 0xa8007f) AM_READ(donpachi_videoregs_r		)	// Video Regs
-	AM_RANGE(0xd80000, 0xd80001) AM_READ(soundlatch_ack_r			)	// From Sound CPU
-	AM_RANGE(0xe80000, 0xe80001) AM_READ(pwrinst2_eeprom_r			)	// EEPROM
-	AM_RANGE(0xf00000, 0xf04fff) AM_READ(MRA16_RAM					)	// Palette
+	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA16_ROM					)	/* ROM */
+	AM_RANGE(0x400000, 0x40ffff) AM_READ(MRA16_RAM					)	/* RAM */
+	AM_RANGE(0x500000, 0x500001) AM_READ(input_port_0_word_r		)	/* Inputs */
+	AM_RANGE(0x500002, 0x500003) AM_READ(input_port_1_word_r		)
+	AM_RANGE(0x600000, 0x6fffff) AM_READ(MRA16_ROM					) AM_REGION(REGION_USER1, 0)	/* extra data ROM space */
+	AM_RANGE(0x800000, 0x807fff) AM_READ(MRA16_RAM					)	/* Layer 2 */
+	AM_RANGE(0x880000, 0x887fff) AM_READ(MRA16_RAM					)	/* Layer 0 */
+	AM_RANGE(0x900000, 0x907fff) AM_READ(MRA16_RAM					)	/* Layer 1 */
+	AM_RANGE(0x980000, 0x987fff) AM_READ(MRA16_RAM					)	/* Layer 3 */
+	AM_RANGE(0xa00000, 0xa07fff) AM_READ(MRA16_RAM					)	/* Sprites */
+	AM_RANGE(0xa08000, 0xa0ffff) AM_READ(MRA16_RAM					)	/* Sprites? */
+	AM_RANGE(0xa10000, 0xa1ffff) AM_READ(MRA16_RAM					)	/* Sprites? */
+/**/AM_RANGE(0xb00000, 0xb00005) AM_READ(MRA16_RAM					)	/* Layer 2 Control */
+/**/AM_RANGE(0xb80000, 0xb80005) AM_READ(MRA16_RAM					)	/* Layer 0 Control */
+/**/AM_RANGE(0xc00000, 0xc00005) AM_READ(MRA16_RAM					)	/* Layer 1 Control */
+/**/AM_RANGE(0xc80000, 0xc80005) AM_READ(MRA16_RAM					)	/* Layer 3 Control */
+	AM_RANGE(0xa80000, 0xa8007f) AM_READ(donpachi_videoregs_r		)	/* Video Regs */
+	AM_RANGE(0xd80000, 0xd80001) AM_READ(soundlatch_ack_r			)	/* From Sound CPU */
+	AM_RANGE(0xe80000, 0xe80001) AM_READ(pwrinst2_eeprom_r			)	/* EEPROM */
+	AM_RANGE(0xf00000, 0xf04fff) AM_READ(MRA16_RAM					)	/* Palette */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( pwrinst2_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x1fffff) AM_WRITE(MWA16_ROM							)	// ROM
-	AM_RANGE(0x400000, 0x40ffff) AM_WRITE(MWA16_RAM							)	// RAM
-	AM_RANGE(0x700000, 0x700001) AM_WRITE(cave_eeprom_msb_w					)	// EEPROM
-	AM_RANGE(0x800000, 0x807fff) AM_WRITE(cave_vram_2_w) AM_BASE(&cave_vram_2	)	// Layer 2
-	AM_RANGE(0x880000, 0x887fff) AM_WRITE(cave_vram_0_w) AM_BASE(&cave_vram_0	)	// Layer 0
-	AM_RANGE(0x900000, 0x907fff) AM_WRITE(cave_vram_1_w) AM_BASE(&cave_vram_1	)	// Layer 1
-	AM_RANGE(0x980000, 0x987fff) AM_WRITE(cave_vram_3_8x8_w) AM_BASE(&cave_vram_3	)	// Layer 3
-	AM_RANGE(0xa00000, 0xa07fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	// Sprites
-	AM_RANGE(0xa08000, 0xa0ffff) AM_WRITE(MWA16_RAM							)	// Sprites?
-	AM_RANGE(0xa10000, 0xa1ffff) AM_WRITE(MWA16_RAM							)	// Sprites?
-	AM_RANGE(0xa80000, 0xa8007f) AM_WRITE(MWA16_RAM) AM_BASE(&cave_videoregs		)	// Video Regs
-	AM_RANGE(0xb00000, 0xb00005) AM_WRITE(pwrinst2_vctrl_2_w) AM_BASE(&cave_vctrl_2			)	// Layer 2 Control
-	AM_RANGE(0xb80000, 0xb80005) AM_WRITE(pwrinst2_vctrl_0_w) AM_BASE(&cave_vctrl_0			)	// Layer 0 Control
-	AM_RANGE(0xc00000, 0xc00005) AM_WRITE(pwrinst2_vctrl_1_w) AM_BASE(&cave_vctrl_1			)	// Layer 1 Control
-	AM_RANGE(0xc80000, 0xc80005) AM_WRITE(pwrinst2_vctrl_3_w) AM_BASE(&cave_vctrl_3			)	// Layer 3 Control
-	AM_RANGE(0xe00000, 0xe00001) AM_WRITE(sound_cmd_w						)	// To Sound CPU
-	AM_RANGE(0xf00000, 0xf04fff) AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	// Palette
+	AM_RANGE(0x000000, 0x1fffff) AM_WRITE(MWA16_ROM							)	/* ROM */
+	AM_RANGE(0x400000, 0x40ffff) AM_WRITE(MWA16_RAM							)	/* RAM */
+	AM_RANGE(0x700000, 0x700001) AM_WRITE(cave_eeprom_msb_w					)	/* EEPROM */
+	AM_RANGE(0x800000, 0x807fff) AM_WRITE(cave_vram_2_w) AM_BASE(&cave_vram_2	)	/* Layer 2 */
+	AM_RANGE(0x880000, 0x887fff) AM_WRITE(cave_vram_0_w) AM_BASE(&cave_vram_0	)	/* Layer 0 */
+	AM_RANGE(0x900000, 0x907fff) AM_WRITE(cave_vram_1_w) AM_BASE(&cave_vram_1	)	/* Layer 1 */
+	AM_RANGE(0x980000, 0x987fff) AM_WRITE(cave_vram_3_8x8_w) AM_BASE(&cave_vram_3	)	/* Layer 3 */
+	AM_RANGE(0xa00000, 0xa07fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	/* Sprites */
+	AM_RANGE(0xa08000, 0xa0ffff) AM_WRITE(MWA16_RAM							)	/* Sprites? */
+	AM_RANGE(0xa10000, 0xa1ffff) AM_WRITE(MWA16_RAM							)	/* Sprites? */
+	AM_RANGE(0xa80000, 0xa8007f) AM_WRITE(MWA16_RAM) AM_BASE(&cave_videoregs		)	/* Video Regs */
+	AM_RANGE(0xb00000, 0xb00005) AM_WRITE(pwrinst2_vctrl_2_w) AM_BASE(&cave_vctrl_2			)	/* Layer 2 Control */
+	AM_RANGE(0xb80000, 0xb80005) AM_WRITE(pwrinst2_vctrl_0_w) AM_BASE(&cave_vctrl_0			)	/* Layer 0 Control */
+	AM_RANGE(0xc00000, 0xc00005) AM_WRITE(pwrinst2_vctrl_1_w) AM_BASE(&cave_vctrl_1			)	/* Layer 1 Control */
+	AM_RANGE(0xc80000, 0xc80005) AM_WRITE(pwrinst2_vctrl_3_w) AM_BASE(&cave_vctrl_3			)	/* Layer 3 Control */
+	AM_RANGE(0xe00000, 0xe00001) AM_WRITE(sound_cmd_w						)	/* To Sound CPU */
+	AM_RANGE(0xf00000, 0xf04fff) AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	/* Palette */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                                Sailor Moon
-***************************************************************************/
-
 static READ16_HANDLER( sailormn_input0_r )
 {
-//  watchdog_reset16_r(0,0);    // written too rarely for mame.
+/* watchdog_reset16_r(0,0);    // written too rarely for mame. */
 	return readinputport(0);
 }
 
@@ -1173,7 +1132,7 @@ static READ16_HANDLER( agallet_irq_cause_r )
 
 	if (offset == 0)
 	{
-// Speed hack for agallet
+/* Speed hack for agallet */
 		if ((activecpu_get_pc() == 0xcdca) && (irq_cause & 4))
 			cpu_spinuntil_int();
 	}
@@ -1182,100 +1141,84 @@ static READ16_HANDLER( agallet_irq_cause_r )
 }
 
 static ADDRESS_MAP_START( sailormn_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM				)	// ROM
-	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM				)	// RAM
-	AM_RANGE(0x110000, 0x110001) AM_READ(MRA16_RAM				)	// (agallet)
-	AM_RANGE(0x200000, 0x3fffff) AM_READ(MRA16_ROM				)	// ROM
-	AM_RANGE(0x400000, 0x407fff) AM_READ(MRA16_RAM				)	// (agallet)
-	AM_RANGE(0x408000, 0x40bfff) AM_READ(MRA16_RAM				)	// Palette
-	AM_RANGE(0x40c000, 0x40ffff) AM_READ(MRA16_RAM				)	// (agallet)
-	AM_RANGE(0x410000, 0x410001) AM_READ(MRA16_RAM				)	// (agallet)
-	AM_RANGE(0x500000, 0x507fff) AM_READ(MRA16_RAM				)	// Sprites
-	AM_RANGE(0x508000, 0x50ffff) AM_READ(MRA16_RAM				)	// Sprites?
-	AM_RANGE(0x510000, 0x510001) AM_READ(MRA16_RAM				)	// (agallet)
-	AM_RANGE(0x600000, 0x600001) AM_READ(sailormn_input0_r		)	// Inputs + Watchdog!
-	AM_RANGE(0x600002, 0x600003) AM_READ(cave_input1_r			)	// Inputs + EEPROM
-	AM_RANGE(0x800000, 0x887fff) AM_READ(MRA16_RAM				)	// Layer 0
-	AM_RANGE(0x880000, 0x887fff) AM_READ(MRA16_RAM				)	// Layer 1
-	AM_RANGE(0x900000, 0x907fff) AM_READ(MRA16_RAM				)	// Layer 2
-	AM_RANGE(0x908000, 0x908001) AM_READ(MRA16_RAM				)	// (agallet)
-/**/AM_RANGE(0xa00000, 0xa00005) AM_READ(MRA16_RAM				)	// Layer 0 Control
-/**/AM_RANGE(0xa80000, 0xa80005) AM_READ(MRA16_RAM				)	// Layer 1 Control
-/**/AM_RANGE(0xb00000, 0xb00005) AM_READ(MRA16_RAM				)	// Layer 2 Control
-	AM_RANGE(0xb80000, 0xb80007) AM_READ(cave_irq_cause_r		)	// IRQ Cause (bit 2 tested!)
-	AM_RANGE(0xb8006c, 0xb8006d) AM_READ(soundflags_ack_r		)	// Communication
-	AM_RANGE(0xb8006e, 0xb8006f) AM_READ(soundlatch_ack_r		)	// From Sound CPU
+	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM				)	/* ROM */
+	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM				)	/* RAM */
+	AM_RANGE(0x110000, 0x110001) AM_READ(MRA16_RAM				)	/* (agallet) */
+	AM_RANGE(0x200000, 0x3fffff) AM_READ(MRA16_ROM				)	/* ROM */
+	AM_RANGE(0x400000, 0x407fff) AM_READ(MRA16_RAM				)	/* (agallet) */
+	AM_RANGE(0x408000, 0x40bfff) AM_READ(MRA16_RAM				)	/* Palette */
+	AM_RANGE(0x40c000, 0x40ffff) AM_READ(MRA16_RAM				)	/* (agallet) */
+	AM_RANGE(0x410000, 0x410001) AM_READ(MRA16_RAM				)	/* (agallet) */
+	AM_RANGE(0x500000, 0x507fff) AM_READ(MRA16_RAM				)	/* Sprites */
+	AM_RANGE(0x508000, 0x50ffff) AM_READ(MRA16_RAM				)	/* Sprites? */
+	AM_RANGE(0x510000, 0x510001) AM_READ(MRA16_RAM				)	/* (agallet) */
+	AM_RANGE(0x600000, 0x600001) AM_READ(sailormn_input0_r		)	/* Inputs + Watchdog! */
+	AM_RANGE(0x600002, 0x600003) AM_READ(cave_input1_r			)	/* Inputs + EEPROM */
+	AM_RANGE(0x800000, 0x887fff) AM_READ(MRA16_RAM				)	/* Layer 0 */
+	AM_RANGE(0x880000, 0x887fff) AM_READ(MRA16_RAM				)	/* Layer 1 */
+	AM_RANGE(0x900000, 0x907fff) AM_READ(MRA16_RAM				)	/* Layer 2 */
+	AM_RANGE(0x908000, 0x908001) AM_READ(MRA16_RAM				)	/* (agallet) */
+/**/AM_RANGE(0xa00000, 0xa00005) AM_READ(MRA16_RAM				)	/* Layer 0 Control */
+/**/AM_RANGE(0xa80000, 0xa80005) AM_READ(MRA16_RAM				)	/* Layer 1 Control */
+/**/AM_RANGE(0xb00000, 0xb00005) AM_READ(MRA16_RAM				)	/* Layer 2 Control */
+	AM_RANGE(0xb80000, 0xb80007) AM_READ(cave_irq_cause_r		)	/* IRQ Cause (bit 2 tested!) */
+	AM_RANGE(0xb8006c, 0xb8006d) AM_READ(soundflags_ack_r		)	/* Communication */
+	AM_RANGE(0xb8006e, 0xb8006f) AM_READ(soundlatch_ack_r		)	/* From Sound CPU */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sailormn_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM							)	// ROM
-	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM							)	// RAM
-	AM_RANGE(0x110000, 0x110001) AM_WRITE(MWA16_RAM							)	// (agallet)
-	AM_RANGE(0x200000, 0x3fffff) AM_WRITE(MWA16_ROM							)	// ROM
-	AM_RANGE(0x400000, 0x407fff) AM_WRITE(MWA16_RAM							)	// (agallet)
-	AM_RANGE(0x408000, 0x40bfff) AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	// Palette
-	AM_RANGE(0x40c000, 0x40ffff) AM_WRITE(MWA16_RAM							)	// (agallet)
-	AM_RANGE(0x410000, 0x410001) AM_WRITE(MWA16_RAM							)	// (agallet)
-	AM_RANGE(0x500000, 0x507fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	// Sprites
-	AM_RANGE(0x508000, 0x50ffff) AM_WRITE(MWA16_RAM							)	// Sprites?
-	AM_RANGE(0x510000, 0x510001) AM_WRITE(MWA16_RAM							)	// (agallet)
-	AM_RANGE(0x700000, 0x700001) AM_WRITE(sailormn_eeprom_msb_w				)	// EEPROM
-	AM_RANGE(0x800000, 0x807fff) AM_WRITE(cave_vram_0_w) AM_BASE(&cave_vram_0		)	// Layer 0
-	AM_RANGE(0x880000, 0x887fff) AM_WRITE(cave_vram_1_w) AM_BASE(&cave_vram_1		)	// Layer 1
-	AM_RANGE(0x900000, 0x907fff) AM_WRITE(cave_vram_2_w) AM_BASE(&cave_vram_2		)	// Layer 2
-	AM_RANGE(0x908000, 0x908001) AM_WRITE(MWA16_RAM							)	// (agallet)
-	AM_RANGE(0xa00000, 0xa00005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_0			)	// Layer 0 Control
-	AM_RANGE(0xa80000, 0xa80005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_1			)	// Layer 1 Control
-	AM_RANGE(0xb00000, 0xb00005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_2			)	// Layer 2 Control
-	AM_RANGE(0xb8006e, 0xb8006f) AM_WRITE(sound_cmd_w						)	// To Sound CPU
-	AM_RANGE(0xb80000, 0xb8007f) AM_WRITE(MWA16_RAM) AM_BASE(&cave_videoregs		)	// Video Regs
+	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM							)	/* ROM */
+	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM							)	/* RAM */
+	AM_RANGE(0x110000, 0x110001) AM_WRITE(MWA16_RAM							)	/* (agallet) */
+	AM_RANGE(0x200000, 0x3fffff) AM_WRITE(MWA16_ROM							)	/* ROM */
+	AM_RANGE(0x400000, 0x407fff) AM_WRITE(MWA16_RAM							)	/* (agallet) */
+	AM_RANGE(0x408000, 0x40bfff) AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	/* Palette */
+	AM_RANGE(0x40c000, 0x40ffff) AM_WRITE(MWA16_RAM							)	/* (agallet) */
+	AM_RANGE(0x410000, 0x410001) AM_WRITE(MWA16_RAM							)	/* (agallet) */
+	AM_RANGE(0x500000, 0x507fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	/* Sprites */
+	AM_RANGE(0x508000, 0x50ffff) AM_WRITE(MWA16_RAM							)	/* Sprites? */
+	AM_RANGE(0x510000, 0x510001) AM_WRITE(MWA16_RAM							)	/* (agallet) */
+	AM_RANGE(0x700000, 0x700001) AM_WRITE(sailormn_eeprom_msb_w				)	/* EEPROM */
+	AM_RANGE(0x800000, 0x807fff) AM_WRITE(cave_vram_0_w) AM_BASE(&cave_vram_0		)	/* Layer 0 */
+	AM_RANGE(0x880000, 0x887fff) AM_WRITE(cave_vram_1_w) AM_BASE(&cave_vram_1		)	/* Layer 1 */
+	AM_RANGE(0x900000, 0x907fff) AM_WRITE(cave_vram_2_w) AM_BASE(&cave_vram_2		)	/* Layer 2 */
+	AM_RANGE(0x908000, 0x908001) AM_WRITE(MWA16_RAM							)	/* (agallet) */
+	AM_RANGE(0xa00000, 0xa00005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_0			)	/* Layer 0 Control */
+	AM_RANGE(0xa80000, 0xa80005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_1			)	/* Layer 1 Control */
+	AM_RANGE(0xb00000, 0xb00005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_2			)	/* Layer 2 Control */
+	AM_RANGE(0xb8006e, 0xb8006f) AM_WRITE(sound_cmd_w						)	/* To Sound CPU */
+	AM_RANGE(0xb80000, 0xb8007f) AM_WRITE(MWA16_RAM) AM_BASE(&cave_videoregs		)	/* Video Regs */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                                    Uo Poko
-***************************************************************************/
-
 static ADDRESS_MAP_START( uopoko_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM				)	// ROM
-	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM				)	// RAM
-	AM_RANGE(0x300002, 0x300003) AM_READ(cave_sound_r			)	// YMZ280
-/**/AM_RANGE(0x400000, 0x407fff) AM_READ(MRA16_RAM				)	// Sprites
-/**/AM_RANGE(0x408000, 0x40ffff) AM_READ(MRA16_RAM				)	// Sprites?
-/**/AM_RANGE(0x500000, 0x507fff) AM_READ(MRA16_RAM				)	// Layer 0
-	AM_RANGE(0x600000, 0x600007) AM_READ(cave_irq_cause_r		)	// IRQ Cause
-/**/AM_RANGE(0x700000, 0x700005) AM_READ(MRA16_RAM				)	// Layer 0 Control
-/**/AM_RANGE(0x800000, 0x80ffff) AM_READ(MRA16_RAM				)	// Palette
-	AM_RANGE(0x900000, 0x900001) AM_READ(input_port_0_word_r	)	// Inputs
-	AM_RANGE(0x900002, 0x900003) AM_READ(cave_input1_r			)	// Inputs + EEPROM
+	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM				)	/* ROM */
+	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM				)	/* RAM */
+	AM_RANGE(0x300002, 0x300003) AM_READ(cave_sound_r			)	/* YMZ280 */
+/**/AM_RANGE(0x400000, 0x407fff) AM_READ(MRA16_RAM				)	/* Sprites */
+/**/AM_RANGE(0x408000, 0x40ffff) AM_READ(MRA16_RAM				)	/* Sprites? */
+/**/AM_RANGE(0x500000, 0x507fff) AM_READ(MRA16_RAM				)	/* Layer 0 */
+	AM_RANGE(0x600000, 0x600007) AM_READ(cave_irq_cause_r		)	/* IRQ Cause */
+/**/AM_RANGE(0x700000, 0x700005) AM_READ(MRA16_RAM				)	/* Layer 0 Control */
+/**/AM_RANGE(0x800000, 0x80ffff) AM_READ(MRA16_RAM				)	/* Palette */
+	AM_RANGE(0x900000, 0x900001) AM_READ(input_port_0_word_r	)	/* Inputs */
+	AM_RANGE(0x900002, 0x900003) AM_READ(cave_input1_r			)	/* Inputs + EEPROM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( uopoko_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0x300000, 0x300003) AM_WRITE(cave_sound_w					)	// YMZ280
-	AM_RANGE(0x400000, 0x407fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	// Sprites
-	AM_RANGE(0x408000, 0x40ffff) AM_WRITE(MWA16_RAM						)	// Sprites?
-	AM_RANGE(0x500000, 0x507fff) AM_WRITE(cave_vram_0_w) AM_BASE(&cave_vram_0	)	// Layer 0
-	AM_RANGE(0x600000, 0x60007f) AM_WRITE(MWA16_RAM) AM_BASE(&cave_videoregs	)	// Video Regs
-	AM_RANGE(0x700000, 0x700005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_0		)	// Layer 0 Control
-	AM_RANGE(0x800000, 0x80ffff) AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	// Palette
-	AM_RANGE(0xa00000, 0xa00001) AM_WRITE(cave_eeprom_msb_w				)	// EEPROM
+	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0x300000, 0x300003) AM_WRITE(cave_sound_w					)	/* YMZ280 */
+	AM_RANGE(0x400000, 0x407fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	/* Sprites */
+	AM_RANGE(0x408000, 0x40ffff) AM_WRITE(MWA16_RAM						)	/* Sprites? */
+	AM_RANGE(0x500000, 0x507fff) AM_WRITE(cave_vram_0_w) AM_BASE(&cave_vram_0	)	/* Layer 0 */
+	AM_RANGE(0x600000, 0x60007f) AM_WRITE(MWA16_RAM) AM_BASE(&cave_videoregs	)	/* Video Regs */
+	AM_RANGE(0x700000, 0x700005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_0		)	/* Layer 0 Control */
+	AM_RANGE(0x800000, 0x80ffff) AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16)	/* Palette */
+	AM_RANGE(0xa00000, 0xa00001) AM_WRITE(cave_eeprom_msb_w				)	/* EEPROM */
 ADDRESS_MAP_END
 
 
-
-/***************************************************************************
-
-
-                        Memory Maps - Sound CPU (Optional)
-
-
-***************************************************************************/
-
-/***************************************************************************
-                                Hotdog Storm
-***************************************************************************/
 
 WRITE8_HANDLER( hotdogst_rombank_w )
 {
@@ -1296,39 +1239,35 @@ WRITE8_HANDLER( hotdogst_okibank_w )
 }
 
 static ADDRESS_MAP_START( hotdogst_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x3fff) AM_READ(MRA8_ROM	)	// ROM
-	AM_RANGE(0x4000, 0x7fff) AM_READ(MRA8_BANK2	)	// ROM (Banked)
-	AM_RANGE(0xe000, 0xffff) AM_READ(MRA8_RAM	)	// RAM
+	AM_RANGE(0x0000, 0x3fff) AM_READ(MRA8_ROM	)	/* ROM */
+	AM_RANGE(0x4000, 0x7fff) AM_READ(MRA8_BANK2	)	/* ROM (Banked) */
+	AM_RANGE(0xe000, 0xffff) AM_READ(MRA8_RAM	)	/* RAM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( hotdogst_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x3fff) AM_WRITE(MWA8_ROM	)	// ROM
-	AM_RANGE(0x4000, 0x7fff) AM_WRITE(MWA8_ROM	)	// ROM (Banked)
-	AM_RANGE(0xe000, 0xffff) AM_WRITE(MWA8_RAM	)	// RAM
+	AM_RANGE(0x0000, 0x3fff) AM_WRITE(MWA8_ROM	)	/* ROM */
+	AM_RANGE(0x4000, 0x7fff) AM_WRITE(MWA8_ROM	)	/* ROM (Banked) */
+	AM_RANGE(0xe000, 0xffff) AM_WRITE(MWA8_RAM	)	/* RAM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( hotdogst_sound_readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x30, 0x30) AM_READ(soundlatch_lo_r			)	// From Main CPU
-	AM_RANGE(0x40, 0x40) AM_READ(soundlatch_hi_r			)	//
-	AM_RANGE(0x50, 0x50) AM_READ(YM2203_status_port_0_r	)	// YM2203
-	AM_RANGE(0x51, 0x51) AM_READ(YM2203_read_port_0_r		)	//
-	AM_RANGE(0x60, 0x60) AM_READ(OKIM6295_status_0_r		)	// M6295
+	AM_RANGE(0x30, 0x30) AM_READ(soundlatch_lo_r			)	/* From Main CPU */
+	AM_RANGE(0x40, 0x40) AM_READ(soundlatch_hi_r			)
+	AM_RANGE(0x50, 0x50) AM_READ(YM2203_status_port_0_r	)	/* YM2203 */
+	AM_RANGE(0x51, 0x51) AM_READ(YM2203_read_port_0_r		)
+	AM_RANGE(0x60, 0x60) AM_READ(OKIM6295_status_0_r		)	/* M6295 */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( hotdogst_sound_writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x00, 0x00) AM_WRITE(hotdogst_rombank_w		)	// ROM bank
-	AM_RANGE(0x50, 0x50) AM_WRITE(YM2203_control_port_0_w	)	// YM2203
-	AM_RANGE(0x51, 0x51) AM_WRITE(YM2203_write_port_0_w		)	//
-	AM_RANGE(0x60, 0x60) AM_WRITE(OKIM6295_data_0_w			)	// M6295
-	AM_RANGE(0x70, 0x70) AM_WRITE(hotdogst_okibank_w		)	// Samples bank
+	AM_RANGE(0x00, 0x00) AM_WRITE(hotdogst_rombank_w		)	/* ROM bank */
+	AM_RANGE(0x50, 0x50) AM_WRITE(YM2203_control_port_0_w	)	/* YM2203 */
+	AM_RANGE(0x51, 0x51) AM_WRITE(YM2203_write_port_0_w		)
+	AM_RANGE(0x60, 0x60) AM_WRITE(OKIM6295_data_0_w			)	/* M6295 */
+	AM_RANGE(0x70, 0x70) AM_WRITE(hotdogst_okibank_w		)	/* Samples bank */
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-                                Mazinger Z
-***************************************************************************/
 
 WRITE8_HANDLER( mazinger_rombank_w )
 {
@@ -1340,39 +1279,35 @@ WRITE8_HANDLER( mazinger_rombank_w )
 }
 
 static ADDRESS_MAP_START( mazinger_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x3fff) AM_READ(MRA8_ROM	)	// ROM
-	AM_RANGE(0x4000, 0x7fff) AM_READ(MRA8_BANK2	)	// ROM (Banked)
-	AM_RANGE(0xc000, 0xc7ff) AM_READ(MRA8_RAM	)	// RAM
-	AM_RANGE(0xf800, 0xffff) AM_READ(MRA8_RAM	)	// RAM
+	AM_RANGE(0x0000, 0x3fff) AM_READ(MRA8_ROM	)	/* ROM */
+	AM_RANGE(0x4000, 0x7fff) AM_READ(MRA8_BANK2	)	/* ROM (Banked) */
+	AM_RANGE(0xc000, 0xc7ff) AM_READ(MRA8_RAM	)	/* RAM */
+	AM_RANGE(0xf800, 0xffff) AM_READ(MRA8_RAM	)	/* RAM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( mazinger_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x3fff) AM_WRITE(MWA8_ROM	)	// ROM
-	AM_RANGE(0x4000, 0x7fff) AM_WRITE(MWA8_ROM	)	// ROM (Banked)
-	AM_RANGE(0xc000, 0xc7ff) AM_WRITE(MWA8_RAM	)	// RAM
-	AM_RANGE(0xf800, 0xffff) AM_WRITE(MWA8_RAM	)	// RAM
+	AM_RANGE(0x0000, 0x3fff) AM_WRITE(MWA8_ROM	)	/* ROM */
+	AM_RANGE(0x4000, 0x7fff) AM_WRITE(MWA8_ROM	)	/* ROM (Banked) */
+	AM_RANGE(0xc000, 0xc7ff) AM_WRITE(MWA8_RAM	)	/* RAM */
+	AM_RANGE(0xf800, 0xffff) AM_WRITE(MWA8_RAM	)	/* RAM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( mazinger_sound_readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x30, 0x30) AM_READ(soundlatch_lo_r			)	// From Main CPU
-	AM_RANGE(0x52, 0x52) AM_READ(YM2203_status_port_0_r	)	// YM2203
+	AM_RANGE(0x30, 0x30) AM_READ(soundlatch_lo_r			)	/* From Main CPU */
+	AM_RANGE(0x52, 0x52) AM_READ(YM2203_status_port_0_r	)	/* YM2203 */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( mazinger_sound_writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x00, 0x00) AM_WRITE(mazinger_rombank_w		)	// ROM bank
-	AM_RANGE(0x10, 0x10) AM_WRITE(soundlatch_ack_w			)	// To Main CPU
-	AM_RANGE(0x50, 0x50) AM_WRITE(YM2203_control_port_0_w	)	// YM2203
-	AM_RANGE(0x51, 0x51) AM_WRITE(YM2203_write_port_0_w		)	//
-	AM_RANGE(0x70, 0x70) AM_WRITE(OKIM6295_data_0_w			)	// M6295
-	AM_RANGE(0x74, 0x74) AM_WRITE(hotdogst_okibank_w		)	// Samples bank
+	AM_RANGE(0x00, 0x00) AM_WRITE(mazinger_rombank_w		)	/* ROM bank */
+	AM_RANGE(0x10, 0x10) AM_WRITE(soundlatch_ack_w			)	/* To Main CPU */
+	AM_RANGE(0x50, 0x50) AM_WRITE(YM2203_control_port_0_w	)	/* YM2203 */
+	AM_RANGE(0x51, 0x51) AM_WRITE(YM2203_write_port_0_w		)
+	AM_RANGE(0x70, 0x70) AM_WRITE(OKIM6295_data_0_w			)	/* M6295 */
+	AM_RANGE(0x74, 0x74) AM_WRITE(hotdogst_okibank_w		)	/* Samples bank */
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-                                Metamoqester
-***************************************************************************/
 
 WRITE8_HANDLER( metmqstr_rombank_w )
 {
@@ -1402,40 +1337,36 @@ WRITE8_HANDLER( metmqstr_okibank1_w )
 }
 
 static ADDRESS_MAP_START( metmqstr_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x3fff) AM_READ(MRA8_ROM	)	// ROM
-	AM_RANGE(0x4000, 0x7fff) AM_READ(MRA8_BANK1	)	// ROM (Banked)
-	AM_RANGE(0xe000, 0xffff) AM_READ(MRA8_RAM	)	// RAM
+	AM_RANGE(0x0000, 0x3fff) AM_READ(MRA8_ROM	)	/* ROM */
+	AM_RANGE(0x4000, 0x7fff) AM_READ(MRA8_BANK1	)	/* ROM (Banked) */
+	AM_RANGE(0xe000, 0xffff) AM_READ(MRA8_RAM	)	/* RAM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( metmqstr_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x3fff) AM_WRITE(MWA8_ROM	)	// ROM
-	AM_RANGE(0x4000, 0x7fff) AM_WRITE(MWA8_ROM	)	// ROM (Banked)
-	AM_RANGE(0xe000, 0xffff) AM_WRITE(MWA8_RAM	)	// RAM
+	AM_RANGE(0x0000, 0x3fff) AM_WRITE(MWA8_ROM	)	/* ROM */
+	AM_RANGE(0x4000, 0x7fff) AM_WRITE(MWA8_ROM	)	/* ROM (Banked) */
+	AM_RANGE(0xe000, 0xffff) AM_WRITE(MWA8_RAM	)	/* RAM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( metmqstr_sound_readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x20, 0x20) AM_READ(soundflags_r				)	// Communication
-	AM_RANGE(0x30, 0x30) AM_READ(soundlatch_lo_r			)	// From Main CPU
-	AM_RANGE(0x40, 0x40) AM_READ(soundlatch_hi_r			)	//
-	AM_RANGE(0x51, 0x51) AM_READ(YM2151_status_port_0_r	)	// YM2151
+	AM_RANGE(0x20, 0x20) AM_READ(soundflags_r				)	/* Communication */
+	AM_RANGE(0x30, 0x30) AM_READ(soundlatch_lo_r			)	/* From Main CPU */
+	AM_RANGE(0x40, 0x40) AM_READ(soundlatch_hi_r			)
+	AM_RANGE(0x51, 0x51) AM_READ(YM2151_status_port_0_r	)	/* YM2151 */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( metmqstr_sound_writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x00, 0x00) AM_WRITE(metmqstr_rombank_w		)	// Rom Bank
-	AM_RANGE(0x50, 0x50) AM_WRITE(YM2151_register_port_0_w	)	// YM2151
-	AM_RANGE(0x51, 0x51) AM_WRITE(YM2151_data_port_0_w		)	//
-	AM_RANGE(0x60, 0x60) AM_WRITE(OKIM6295_data_0_w			)	// M6295 #0
-	AM_RANGE(0x70, 0x70) AM_WRITE(metmqstr_okibank0_w		)	// Samples Bank #0
-	AM_RANGE(0x80, 0x80) AM_WRITE(OKIM6295_data_1_w			)	// M6295 #1
-	AM_RANGE(0x90, 0x90) AM_WRITE(metmqstr_okibank1_w		)	// Samples Bank #1
+	AM_RANGE(0x00, 0x00) AM_WRITE(metmqstr_rombank_w		)	/* Rom Bank */
+	AM_RANGE(0x50, 0x50) AM_WRITE(YM2151_register_port_0_w	)	/* YM2151 */
+	AM_RANGE(0x51, 0x51) AM_WRITE(YM2151_data_port_0_w		)
+	AM_RANGE(0x60, 0x60) AM_WRITE(OKIM6295_data_0_w			)	/* M6295 #0 */
+	AM_RANGE(0x70, 0x70) AM_WRITE(metmqstr_okibank0_w		)	/* Samples Bank #0 */
+	AM_RANGE(0x80, 0x80) AM_WRITE(OKIM6295_data_1_w			)	/* M6295 #1 */
+	AM_RANGE(0x90, 0x90) AM_WRITE(metmqstr_okibank1_w		)	/* Samples Bank #1 */
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-                                Power Instinct 2
-***************************************************************************/
 
 WRITE8_HANDLER( pwrinst2_rombank_w )
 {
@@ -1447,43 +1378,39 @@ WRITE8_HANDLER( pwrinst2_rombank_w )
 }
 
 static ADDRESS_MAP_START( pwrinst2_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM	)	// ROM
-	AM_RANGE(0x8000, 0xbfff) AM_READ(MRA8_BANK1	)	// ROM (Banked)
-	AM_RANGE(0xe000, 0xffff) AM_READ(MRA8_RAM	)	// RAM
+	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM	)	/* ROM */
+	AM_RANGE(0x8000, 0xbfff) AM_READ(MRA8_BANK1	)	/* ROM (Banked) */
+	AM_RANGE(0xe000, 0xffff) AM_READ(MRA8_RAM	)	/* RAM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( pwrinst2_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM	)	// ROM
-	AM_RANGE(0x8000, 0xbfff) AM_WRITE(MWA8_ROM	)	// ROM (Banked)
-	AM_RANGE(0xe000, 0xffff) AM_WRITE(MWA8_RAM	)	// RAM
+	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM	)	/* ROM */
+	AM_RANGE(0x8000, 0xbfff) AM_WRITE(MWA8_ROM	)	/* ROM (Banked) */
+	AM_RANGE(0xe000, 0xffff) AM_WRITE(MWA8_RAM	)	/* RAM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( pwrinst2_sound_readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x00, 0x00) AM_READ(OKIM6295_status_0_r		)	// M6295
-	AM_RANGE(0x08, 0x08) AM_READ(OKIM6295_status_1_r		)	//
-	AM_RANGE(0x40, 0x40) AM_READ(YM2203_status_port_0_r	)	// YM2203
-	AM_RANGE(0x41, 0x41) AM_READ(YM2203_read_port_0_r		)	//
-	AM_RANGE(0x60, 0x60) AM_READ(soundlatch_hi_r			)	// From Main CPU
-	AM_RANGE(0x70, 0x70) AM_READ(soundlatch_lo_r			)	//
+	AM_RANGE(0x00, 0x00) AM_READ(OKIM6295_status_0_r		)	/* M6295 */
+	AM_RANGE(0x08, 0x08) AM_READ(OKIM6295_status_1_r		)
+	AM_RANGE(0x40, 0x40) AM_READ(YM2203_status_port_0_r	)	/* YM2203 */
+	AM_RANGE(0x41, 0x41) AM_READ(YM2203_read_port_0_r		)
+	AM_RANGE(0x60, 0x60) AM_READ(soundlatch_hi_r			)	/* From Main CPU */
+	AM_RANGE(0x70, 0x70) AM_READ(soundlatch_lo_r			)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( pwrinst2_sound_writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x00, 0x00) AM_WRITE(OKIM6295_data_0_w			)	// M6295
-	AM_RANGE(0x08, 0x08) AM_WRITE(OKIM6295_data_1_w			)	//
-	AM_RANGE(0x10, 0x17) AM_WRITE(NMK112_okibank_w			)	// Samples bank
-	AM_RANGE(0x40, 0x40) AM_WRITE(YM2203_control_port_0_w	)	// YM2203
-	AM_RANGE(0x41, 0x41) AM_WRITE(YM2203_write_port_0_w		)	//
-        AM_RANGE(0x50, 0x50) AM_WRITE(soundlatch_ack_w			)       // To Main CPU
-//  AM_RANGE(0x51, 0x51) AM_WRITE(MWA8_NOP      )   // ?? volume
-	AM_RANGE(0x80, 0x80) AM_WRITE(pwrinst2_rombank_w		)	// ROM bank
+	AM_RANGE(0x00, 0x00) AM_WRITE(OKIM6295_data_0_w			)	/* M6295 */
+	AM_RANGE(0x08, 0x08) AM_WRITE(OKIM6295_data_1_w			)
+	AM_RANGE(0x10, 0x17) AM_WRITE(NMK112_okibank_w			)	/* Samples bank */
+	AM_RANGE(0x40, 0x40) AM_WRITE(YM2203_control_port_0_w	)	/* YM2203 */
+	AM_RANGE(0x41, 0x41) AM_WRITE(YM2203_write_port_0_w		)
+        AM_RANGE(0x50, 0x50) AM_WRITE(soundlatch_ack_w			)       /* To Main CPU */
+/* AM_RANGE(0x51, 0x51) AM_WRITE(MWA8_NOP      )   // ?? volume */
+	AM_RANGE(0x80, 0x80) AM_WRITE(pwrinst2_rombank_w		)	/* ROM bank */
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-                                Sailor Moon
-***************************************************************************/
 
 static UINT8 *mirror_ram;
 static READ8_HANDLER( mirror_ram_r )
@@ -1523,60 +1450,52 @@ WRITE8_HANDLER( sailormn_okibank1_w )
 }
 
 static ADDRESS_MAP_START( sailormn_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x3fff) AM_READ(MRA8_ROM					)	// ROM
-	AM_RANGE(0x4000, 0x7fff) AM_READ(MRA8_BANK1					)	// ROM (Banked)
-	AM_RANGE(0xc000, 0xdfff) AM_READ(mirror_ram_r				)	// RAM
-	AM_RANGE(0xe000, 0xffff) AM_READ(mirror_ram_r				)	// Mirrored RAM (agallet)
+	AM_RANGE(0x0000, 0x3fff) AM_READ(MRA8_ROM					)	/* ROM */
+	AM_RANGE(0x4000, 0x7fff) AM_READ(MRA8_BANK1					)	/* ROM (Banked) */
+	AM_RANGE(0xc000, 0xdfff) AM_READ(mirror_ram_r				)	/* RAM */
+	AM_RANGE(0xe000, 0xffff) AM_READ(mirror_ram_r				)	/* Mirrored RAM (agallet) */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sailormn_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x3fff) AM_WRITE(MWA8_ROM					)	// ROM
-	AM_RANGE(0x4000, 0x7fff) AM_WRITE(MWA8_ROM					)	// ROM (Banked)
-	AM_RANGE(0xc000, 0xdfff) AM_WRITE(mirror_ram_w) AM_BASE(&mirror_ram	)	// RAM
-	AM_RANGE(0xe000, 0xffff) AM_WRITE(mirror_ram_w				)	// Mirrored RAM (agallet)
+	AM_RANGE(0x0000, 0x3fff) AM_WRITE(MWA8_ROM					)	/* ROM */
+	AM_RANGE(0x4000, 0x7fff) AM_WRITE(MWA8_ROM					)	/* ROM (Banked) */
+	AM_RANGE(0xc000, 0xdfff) AM_WRITE(mirror_ram_w) AM_BASE(&mirror_ram	)	/* RAM */
+	AM_RANGE(0xe000, 0xffff) AM_WRITE(mirror_ram_w				)	/* Mirrored RAM (agallet) */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sailormn_sound_readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x20, 0x20) AM_READ(soundflags_r				)	// Communication
-	AM_RANGE(0x30, 0x30) AM_READ(soundlatch_lo_r			)	// From Main CPU
-	AM_RANGE(0x40, 0x40) AM_READ(soundlatch_hi_r			)	//
-	AM_RANGE(0x51, 0x51) AM_READ(YM2151_status_port_0_r	)	// YM2151
-	AM_RANGE(0x60, 0x60) AM_READ(OKIM6295_status_0_r		)	// M6295 #0
-	AM_RANGE(0x80, 0x80) AM_READ(OKIM6295_status_1_r		)	// M6295 #1
+	AM_RANGE(0x20, 0x20) AM_READ(soundflags_r				)	/* Communication */
+	AM_RANGE(0x30, 0x30) AM_READ(soundlatch_lo_r			)	/* From Main CPU */
+	AM_RANGE(0x40, 0x40) AM_READ(soundlatch_hi_r			)
+	AM_RANGE(0x51, 0x51) AM_READ(YM2151_status_port_0_r	)	/* YM2151 */
+	AM_RANGE(0x60, 0x60) AM_READ(OKIM6295_status_0_r		)	/* M6295 #0 */
+	AM_RANGE(0x80, 0x80) AM_READ(OKIM6295_status_1_r		)	/* M6295 #1 */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sailormn_sound_writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x00, 0x00) AM_WRITE(sailormn_rombank_w		)	// Rom Bank
-	AM_RANGE(0x10, 0x10) AM_WRITE(soundlatch_ack_w			)	// To Main CPU
-	AM_RANGE(0x50, 0x50) AM_WRITE(YM2151_register_port_0_w	)	// YM2151
-	AM_RANGE(0x51, 0x51) AM_WRITE(YM2151_data_port_0_w		)	//
-	AM_RANGE(0x60, 0x60) AM_WRITE(OKIM6295_data_0_w			)	// M6295 #0
-	AM_RANGE(0x70, 0x70) AM_WRITE(sailormn_okibank0_w		)	// Samples Bank #0
-	AM_RANGE(0x80, 0x80) AM_WRITE(OKIM6295_data_1_w			)	// M6295 #1
-	AM_RANGE(0xc0, 0xc0) AM_WRITE(sailormn_okibank1_w		)	// Samples Bank #1
+	AM_RANGE(0x00, 0x00) AM_WRITE(sailormn_rombank_w		)	/* Rom Bank */
+	AM_RANGE(0x10, 0x10) AM_WRITE(soundlatch_ack_w			)	/* To Main CPU */
+	AM_RANGE(0x50, 0x50) AM_WRITE(YM2151_register_port_0_w	)	/* YM2151 */
+	AM_RANGE(0x51, 0x51) AM_WRITE(YM2151_data_port_0_w		)
+	AM_RANGE(0x60, 0x60) AM_WRITE(OKIM6295_data_0_w			)	/* M6295 #0 */
+	AM_RANGE(0x70, 0x70) AM_WRITE(sailormn_okibank0_w		)	/* Samples Bank #0 */
+	AM_RANGE(0x80, 0x80) AM_WRITE(OKIM6295_data_1_w			)	/* M6295 #1 */
+	AM_RANGE(0xc0, 0xc0) AM_WRITE(sailormn_okibank1_w		)	/* Samples Bank #1 */
 ADDRESS_MAP_END
 
 
 
-/***************************************************************************
-
-
-                                Input Ports
-
-
-***************************************************************************/
-
 /*
-    dfeveron config menu:
-    101624.w -> 8,a6    preferences
-    101626.w -> c,a6    (1:coin<<4|credit) <<8 | (2:coin<<4|credit)
-*/
+ * dfeveron config menu:
+ * 101624.w -> 8,a6    preferences
+ * 101626.w -> c,a6    (1:coin<<4|credit) <<8 | (2:coin<<4|credit)
+ */
 
 /* Most games use this */
 INPUT_PORTS_START( cave )
-	PORT_START	// IN0 - Player 1
+	PORT_START	/* IN0 - Player 1 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN	 ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
@@ -1588,14 +1507,14 @@ INPUT_PORTS_START( cave )
 
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(6)
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME( DEF_STR( Service_Mode )) PORT_CODE(KEYCODE_F2)
-	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_UNKNOWN )	// sw? exit service mode
-	PORT_BIT(  0x0800, IP_ACTIVE_LOW, IPT_UNKNOWN )	// sw? enter & exit service mode
+	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* sw? exit service mode */
+	PORT_BIT(  0x0800, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* sw? enter & exit service mode */
 	PORT_BIT(  0x1000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x2000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN1 - Player 2
+	PORT_START	/* IN1 - Player 2 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN	 ) PORT_PLAYER(2)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(2)
@@ -1608,7 +1527,7 @@ INPUT_PORTS_START( cave )
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(6)
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW,  IPT_SERVICE1)
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW,  IPT_UNKNOWN )
-	PORT_BIT(  0x0800, IP_ACTIVE_HIGH, IPT_SPECIAL )	// eeprom bit
+	PORT_BIT(  0x0800, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* eeprom bit */
 	PORT_BIT(  0x1000, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT(  0x2000, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW,  IPT_UNKNOWN )
@@ -1617,7 +1536,7 @@ INPUT_PORTS_END
 
 /* Gaia Crusaders, no EEPROM. Has DIPS */
 INPUT_PORTS_START( gaia )
-	PORT_START	// IN0 - Player 1 + 2
+	PORT_START	/* IN0 - Player 1 + 2 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN	 ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
@@ -1636,7 +1555,7 @@ INPUT_PORTS_START( gaia )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(2)
 
-	PORT_START	// IN1 - Coins
+	PORT_START	/* IN1 - Coins */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(6)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(6)
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME( DEF_STR( Service_Mode )) PORT_CODE(KEYCODE_F2)
@@ -1655,7 +1574,7 @@ INPUT_PORTS_START( gaia )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN2 - Dips
+	PORT_START	/* IN2 - Dips */
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -1792,7 +1711,7 @@ INPUT_PORTS_END
 
 /* Mazinger Z (has region stored in Eeprom) */
 INPUT_PORTS_START( mazinger )
-	PORT_START	// IN0 - Player 1
+	PORT_START	/* IN0 - Player 1 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN	 ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
@@ -1804,14 +1723,14 @@ INPUT_PORTS_START( mazinger )
 
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(6)
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME( DEF_STR( Service_Mode )) PORT_CODE(KEYCODE_F2)
-	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_UNKNOWN )	// sw? exit service mode
-	PORT_BIT(  0x0800, IP_ACTIVE_LOW, IPT_UNKNOWN )	// sw? enter & exit service mode
+	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* sw? exit service mode */
+	PORT_BIT(  0x0800, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* sw? enter & exit service mode */
 	PORT_BIT(  0x1000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x2000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN1 - Player 2
+	PORT_START	/* IN1 - Player 2 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN	 ) PORT_PLAYER(2)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(2)
@@ -1824,13 +1743,13 @@ INPUT_PORTS_START( mazinger )
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(6)
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW,  IPT_SERVICE1)
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW,  IPT_UNKNOWN )
-	PORT_BIT(  0x0800, IP_ACTIVE_HIGH, IPT_SPECIAL )	// eeprom bit
+	PORT_BIT(  0x0800, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* eeprom bit */
 	PORT_BIT(  0x1000, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT(  0x2000, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 
-	PORT_START	// Eeprom Region
+	PORT_START	/* Eeprom Region */
 	PORT_DIPNAME( 0xff, 0x31, DEF_STR( Region ) )
 	PORT_DIPSETTING(    0x30, DEF_STR( Japan ) )
 	PORT_DIPSETTING(    0x31, DEF_STR( World ) )
@@ -1838,7 +1757,7 @@ INPUT_PORTS_END
 
 /* Sailor Moon / Air Gallet (has region stored in Eeprom) */
 INPUT_PORTS_START( sailormn )
-	PORT_START	// IN0 - Player 1
+	PORT_START	/* IN0 - Player 1 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN	 ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
@@ -1850,14 +1769,14 @@ INPUT_PORTS_START( sailormn )
 
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(6)
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME( DEF_STR( Service_Mode )) PORT_CODE(KEYCODE_F2)
-	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_UNKNOWN )	// sw? exit service mode
-	PORT_BIT(  0x0800, IP_ACTIVE_LOW, IPT_UNKNOWN )	// sw? enter & exit service mode
+	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* sw? exit service mode */
+	PORT_BIT(  0x0800, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* sw? enter & exit service mode */
 	PORT_BIT(  0x1000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x2000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN1 - Player 2
+	PORT_START	/* IN1 - Player 2 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN	 ) PORT_PLAYER(2)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(2)
@@ -1870,13 +1789,13 @@ INPUT_PORTS_START( sailormn )
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(6)
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW,  IPT_SERVICE1)
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW,  IPT_UNKNOWN )
-	PORT_BIT(  0x0800, IP_ACTIVE_HIGH, IPT_SPECIAL )	// eeprom bit
+	PORT_BIT(  0x0800, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* eeprom bit */
 	PORT_BIT(  0x1000, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT(  0x2000, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 
-	PORT_START	// Eeprom Region
+	PORT_START	/* Eeprom Region */
 	PORT_DIPNAME( 0xff, 0x02, DEF_STR( Region ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Japan ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( USA ) )
@@ -1888,7 +1807,7 @@ INPUT_PORTS_END
 
 /* Different layout */
 INPUT_PORTS_START( guwange )
-	PORT_START	// IN0 - Player 1 & 2
+	PORT_START	/* IN0 - Player 1 & 2 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_START1  )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_UP	 ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
@@ -1907,7 +1826,7 @@ INPUT_PORTS_START( guwange )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 
-	PORT_START	// IN1 - Coins
+	PORT_START	/* IN1 - Coins */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(6)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(6)
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW,  IPT_SERVICE ) PORT_NAME( DEF_STR( Service_Mode )) PORT_CODE(KEYCODE_F2)
@@ -1915,7 +1834,7 @@ INPUT_PORTS_START( guwange )
 	PORT_BIT(  0x0010, IP_ACTIVE_LOW,  IPT_UNKNOWN  )
 	PORT_BIT(  0x0020, IP_ACTIVE_LOW,  IPT_UNKNOWN  )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW,  IPT_UNKNOWN  )
-	PORT_BIT(  0x0080, IP_ACTIVE_HIGH, IPT_SPECIAL )	// eeprom bit
+	PORT_BIT(  0x0080, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* eeprom bit */
 
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -1929,7 +1848,7 @@ INPUT_PORTS_END
 
 /* Normal layout but with 4 buttons */
 INPUT_PORTS_START( metmqstr )
-	PORT_START	// IN0 - Player 1
+	PORT_START	/* IN0 - Player 1 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN	 ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
@@ -1942,13 +1861,13 @@ INPUT_PORTS_START( metmqstr )
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(6)
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME( DEF_STR( Service_Mode )) PORT_CODE(KEYCODE_F2)
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(1)
-	PORT_BIT(  0x0800, IP_ACTIVE_LOW, IPT_UNKNOWN )	// sw? enter & exit service mode
+	PORT_BIT(  0x0800, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* sw? enter & exit service mode */
 	PORT_BIT(  0x1000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x2000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START	// IN1 - Player 2
+	PORT_START	/* IN1 - Player 2 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN	 ) PORT_PLAYER(2)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(2)
@@ -1961,7 +1880,7 @@ INPUT_PORTS_START( metmqstr )
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(6)
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW,  IPT_SERVICE1)
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(2)
-	PORT_BIT(  0x0800, IP_ACTIVE_HIGH, IPT_SPECIAL )	// eeprom bit
+	PORT_BIT(  0x0800, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* eeprom bit */
 	PORT_BIT(  0x1000, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT(  0x2000, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW,  IPT_UNKNOWN )
@@ -1970,12 +1889,12 @@ INPUT_PORTS_END
 
 
 INPUT_PORTS_START( korokoro )
-	PORT_START	// IN0
-	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_COIN1   ) PORT_IMPULSE(10)	// bit 0x0010 of leds (coin)
-	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_COIN2   ) PORT_IMPULSE(10)	// bit 0x0020 of leds (does coin sound)
-	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_COIN3   ) PORT_IMPULSE(10)	// bit 0x0080 of leds
-	PORT_BIT(  0x0008, IP_ACTIVE_LOW, IPT_BUTTON1 )	// round  button (choose)
-	PORT_BIT(  0x0010, IP_ACTIVE_LOW, IPT_BUTTON2 )	// square button (select in service mode / medal out in game)
+	PORT_START	/* IN0 */
+	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_COIN1   ) PORT_IMPULSE(10)	/* bit 0x0010 of leds (coin) */
+	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_COIN2   ) PORT_IMPULSE(10)	/* bit 0x0020 of leds (does coin sound) */
+	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_COIN3   ) PORT_IMPULSE(10)	/* bit 0x0080 of leds */
+	PORT_BIT(  0x0008, IP_ACTIVE_LOW, IPT_BUTTON1 )	/* round  button (choose) */
+	PORT_BIT(  0x0010, IP_ACTIVE_LOW, IPT_BUTTON2 )	/* square button (select in service mode / medal out in game) */
 	PORT_BIT(  0x0020, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -1984,12 +1903,12 @@ INPUT_PORTS_START( korokoro )
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0800, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT(  0x1000, IP_ACTIVE_LOW, IPT_SERVICE2)	// service medal out?
+	PORT_BIT(  0x1000, IP_ACTIVE_LOW, IPT_SERVICE2)	/* service medal out? */
 	PORT_SERVICE( 0x2000, IP_ACTIVE_LOW )
-	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_SERVICE1)	// service coin
-	PORT_BIT(  0x8000, IP_ACTIVE_HIGH, IPT_SPECIAL)	// motor / hopper status ???
+	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_SERVICE1)	/* service coin */
+	PORT_BIT(  0x8000, IP_ACTIVE_HIGH, IPT_SPECIAL)	/* motor / hopper status ??? */
 
-	PORT_START	// IN1
+	PORT_START	/* IN1 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW,  IPT_UNKNOWN )
@@ -2003,20 +1922,12 @@ INPUT_PORTS_START( korokoro )
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT(  0x0800, IP_ACTIVE_LOW,  IPT_UNKNOWN )
-	PORT_BIT(  0x1000, IP_ACTIVE_HIGH, IPT_SPECIAL )	// eeprom bit
+	PORT_BIT(  0x1000, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* eeprom bit */
 	PORT_BIT(  0x2000, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 INPUT_PORTS_END
 
-
-/***************************************************************************
-
-
-                            Graphics Layouts
-
-
-***************************************************************************/
 
 INPUT_PORTS_START( ppsatan )
 	PORT_START_TAG("SYSTEM")
@@ -2084,8 +1995,10 @@ static const gfx_layout layout_8x8x6 =
 	8*8*8
 };
 
-/* 8x8x6 tiles (4 bits in one rom, 2 bits in the other,
-   unpacked in 2 pages of 4 bits) */
+/*
+ * 8x8x6 tiles (4 bits in one rom, 2 bits in the other,
+ * unpacked in 2 pages of 4 bits)
+ */
 static const gfx_layout layout_8x8x6_2 =
 {
 	8,8,
@@ -2110,94 +2023,78 @@ static const gfx_layout layout_8x8x8 =
 };
 
 
-/***************************************************************************
-                                Dangun Feveron
-***************************************************************************/
-
 static const gfx_decode dfeveron_gfxdecodeinfo[] =
 {
-	/* There are only $800 colors here, the first half for sprites
-       the second half for tiles. We use $8000 virtual colors instead
-       for consistency with games having $8000 real colors.
-       A PALETTE_INIT function is thus needed for sprites */
+	/*
+	 * There are only $800 colors here, the first half for sprites
+	 * the second half for tiles. We use $8000 virtual colors instead
+	 * for consistency with games having $8000 real colors.
+	 * A PALETTE_INIT function is thus needed for sprites
+	 */
 
-//    REGION_GFX1                                       // Sprites
-	{ REGION_GFX2, 0, &layout_8x8x4,	0x4400, 0x40 }, // [0] Layer 0
-	{ REGION_GFX3, 0, &layout_8x8x4,	0x4400, 0x40 }, // [1] Layer 1
+/* REGION_GFX1                                       // Sprites */
+	{ REGION_GFX2, 0, &layout_8x8x4,	0x4400, 0x40 }, /* [0] Layer 0 */
+	{ REGION_GFX3, 0, &layout_8x8x4,	0x4400, 0x40 }, /* [1] Layer 1 */
 	{ -1 }
 };
-
-/***************************************************************************
-                                Dodonpachi
-***************************************************************************/
 
 static const gfx_decode ddonpach_gfxdecodeinfo[] =
 {
-	/* Layers 0&1 are 4 bit deep and use the first 16 of every 256
-       colors for any given color code (a PALETTE_INIT function
-       is provided for these layers, filling the 8000-83ff entries
-       in the color table). Layer 2 uses the whole 256 for any given
-       color code and the 4000-7fff range in the color table.   */
+	/*
+	 * Layers 0&1 are 4 bit deep and use the first 16 of every 256
+	 * colors for any given color code (a PALETTE_INIT function
+	 * is provided for these layers, filling the 8000-83ff entries
+	 * in the color table). Layer 2 uses the whole 256 for any given
+	 * color code and the 4000-7fff range in the color table.
+	 */
 
-//    REGION_GFX1                                       // Sprites
-	{ REGION_GFX2, 0, &layout_8x8x4,	0x8000, 0x40 }, // [0] Layer 0
-	{ REGION_GFX3, 0, &layout_8x8x4,	0x8000, 0x40 }, // [1] Layer 1
-	{ REGION_GFX4, 0, &layout_8x8x8,	0x4000, 0x40 }, // [2] Layer 2
+/* REGION_GFX1                                       // Sprites */
+	{ REGION_GFX2, 0, &layout_8x8x4,	0x8000, 0x40 }, /* [0] Layer 0 */
+	{ REGION_GFX3, 0, &layout_8x8x4,	0x8000, 0x40 }, /* [1] Layer 1 */
+	{ REGION_GFX4, 0, &layout_8x8x8,	0x4000, 0x40 }, /* [2] Layer 2 */
 	{ -1 }
 };
-
-/***************************************************************************
-                                Donpachi
-***************************************************************************/
 
 static const gfx_decode donpachi_gfxdecodeinfo[] =
 {
-	/* There are only $800 colors here, the first half for sprites
-       the second half for tiles. We use $8000 virtual colors instead
-       for consistency with games having $8000 real colors.
-       A PALETTE_INIT function is thus needed for sprites */
+	/*
+	 * There are only $800 colors here, the first half for sprites
+	 * the second half for tiles. We use $8000 virtual colors instead
+	 * for consistency with games having $8000 real colors.
+	 * A PALETTE_INIT function is thus needed for sprites
+	 */
 
-//    REGION_GFX1                                       // Sprites
-	{ REGION_GFX2, 0, &layout_8x8x4,	0x4400, 0x40 }, // [0] Layer 0
-	{ REGION_GFX3, 0, &layout_8x8x4,	0x4400, 0x40 }, // [1] Layer 1
-	{ REGION_GFX4, 0, &layout_8x8x4,	0x4400, 0x40 }, // [2] Layer 2
+/* REGION_GFX1                                       // Sprites */
+	{ REGION_GFX2, 0, &layout_8x8x4,	0x4400, 0x40 }, /* [0] Layer 0 */
+	{ REGION_GFX3, 0, &layout_8x8x4,	0x4400, 0x40 }, /* [1] Layer 1 */
+	{ REGION_GFX4, 0, &layout_8x8x4,	0x4400, 0x40 }, /* [2] Layer 2 */
 	{ -1 }
 };
-
-/***************************************************************************
-                                Esprade
-***************************************************************************/
 
 static const gfx_decode esprade_gfxdecodeinfo[] =
 {
-//    REGION_GFX1                                       // Sprites
-	{ REGION_GFX2, 0, &layout_8x8x8,	0x4000, 0x40 }, // [0] Layer 0
-	{ REGION_GFX3, 0, &layout_8x8x8,	0x4000, 0x40 }, // [1] Layer 1
-	{ REGION_GFX4, 0, &layout_8x8x8,	0x4000, 0x40 }, // [2] Layer 2
+/* REGION_GFX1                                       // Sprites */
+	{ REGION_GFX2, 0, &layout_8x8x8,	0x4000, 0x40 }, /* [0] Layer 0 */
+	{ REGION_GFX3, 0, &layout_8x8x8,	0x4000, 0x40 }, /* [1] Layer 1 */
+	{ REGION_GFX4, 0, &layout_8x8x8,	0x4000, 0x40 }, /* [2] Layer 2 */
 	{ -1 }
 };
-
-/***************************************************************************
-                                Hotdog Storm
-***************************************************************************/
 
 static const gfx_decode hotdogst_gfxdecodeinfo[] =
 {
-	/* There are only $800 colors here, the first half for sprites
-       the second half for tiles. We use $8000 virtual colors instead
-       for consistency with games having $8000 real colors.
-       A PALETTE_INIT function is needed for sprites */
+	/*
+	 * There are only $800 colors here, the first half for sprites
+	 * the second half for tiles. We use $8000 virtual colors instead
+	 * for consistency with games having $8000 real colors.
+	 * A PALETTE_INIT function is needed for sprites
+	 */
 
-//    REGION_GFX1                                       // Sprites
-	{ REGION_GFX2, 0, &layout_8x8x4,	0x4000, 0x40 }, // [0] Layer 0
-	{ REGION_GFX3, 0, &layout_8x8x4,	0x4000, 0x40 }, // [1] Layer 1
-	{ REGION_GFX4, 0, &layout_8x8x4,	0x4000, 0x40 }, // [2] Layer 2
+/* REGION_GFX1                                       // Sprites */
+	{ REGION_GFX2, 0, &layout_8x8x4,	0x4000, 0x40 }, /* [0] Layer 0 */
+	{ REGION_GFX3, 0, &layout_8x8x4,	0x4000, 0x40 }, /* [1] Layer 1 */
+	{ REGION_GFX4, 0, &layout_8x8x4,	0x4000, 0x40 }, /* [2] Layer 2 */
 	{ -1 }
 };
-
-/***************************************************************************
-                                Koro Koro Quest
-***************************************************************************/
 
 static const gfx_decode ppsatan_gfxdecodeinfo[] =
 {
@@ -2209,88 +2106,68 @@ static const gfx_decode ppsatan_gfxdecodeinfo[] =
 
 static const gfx_decode korokoro_gfxdecodeinfo[] =
 {
-//    REGION_GFX1                                       // Sprites
-	{ REGION_GFX2, 0, &layout_8x8x4,	0x4400, 0x40 }, // [0] Layer 0
+/* REGION_GFX1                                       // Sprites */
+	{ REGION_GFX2, 0, &layout_8x8x4,	0x4400, 0x40 }, /* [0] Layer 0 */
 	{ -1 }
 };
-
-/***************************************************************************
-                                Mazinger Z
-***************************************************************************/
 
 static const gfx_decode mazinger_gfxdecodeinfo[] =
 {
-	/*  Sprites are 4 bit deep.
-        Layer 0 is 4 bit deep.
-        Layer 1 uses 64 color palettes, but the game only fills the
-        first 16 colors of each palette, Indeed, the gfx data in ROM
-        is empty in the top 4 bits. Additionally even if there are
-        $40 color codes, only $400 colors are addressable.
-        A PALETTE_INIT function is thus needed for sprites and layer 0.   */
+	/*
+	 * Sprites are 4 bit deep.
+	 * Layer 0 is 4 bit deep.
+	 * Layer 1 uses 64 color palettes, but the game only fills the
+	 * first 16 colors of each palette, Indeed, the gfx data in ROM
+	 * is empty in the top 4 bits. Additionally even if there are
+	 * $40 color codes, only $400 colors are addressable.
+	 * A PALETTE_INIT function is thus needed for sprites and layer 0.
+	 */
 
-//    REGION_GFX1                                       // Sprites
-	{ REGION_GFX2, 0, &layout_8x8x4,	0x4000, 0x40 }, // [0] Layer 0
-	{ REGION_GFX3, 0, &layout_8x8x6,	0x4400, 0x40 }, // [1] Layer 1
+/* REGION_GFX1                                       // Sprites */
+	{ REGION_GFX2, 0, &layout_8x8x4,	0x4000, 0x40 }, /* [0] Layer 0 */
+	{ REGION_GFX3, 0, &layout_8x8x6,	0x4400, 0x40 }, /* [1] Layer 1 */
 	{ -1 }
 };
 
-
-/***************************************************************************
-                                Power Instinct 2
-***************************************************************************/
 
 static const gfx_decode pwrinst2_gfxdecodeinfo[] =
 {
-//    REGION_GFX1                                       // Sprites
-	{ REGION_GFX2, 0, &layout_8x8x4,	0x0800+0x8000, 0x40 }, // [0] Layer 0
-	{ REGION_GFX3, 0, &layout_8x8x4,	0x1000+0x8000, 0x40 }, // [1] Layer 1
-	{ REGION_GFX4, 0, &layout_8x8x4,	0x1800+0x8000, 0x40 }, // [2] Layer 2
-	{ REGION_GFX5, 0, &layout_8x8x4,	0x2000+0x8000, 0x40 }, // [3] Layer 3
+/* REGION_GFX1                                       // Sprites */
+	{ REGION_GFX2, 0, &layout_8x8x4,	0x0800+0x8000, 0x40 }, /* [0] Layer 0 */
+	{ REGION_GFX3, 0, &layout_8x8x4,	0x1000+0x8000, 0x40 }, /* [1] Layer 1 */
+	{ REGION_GFX4, 0, &layout_8x8x4,	0x1800+0x8000, 0x40 }, /* [2] Layer 2 */
+	{ REGION_GFX5, 0, &layout_8x8x4,	0x2000+0x8000, 0x40 }, /* [3] Layer 3 */
 	{ -1 }
 };
 
-
-/***************************************************************************
-                                Sailor Moon
-***************************************************************************/
 
 static const gfx_decode sailormn_gfxdecodeinfo[] =
 {
 	/* 4 bit sprites ? */
-//    REGION_GFX1                                       // Sprites
-	{ REGION_GFX2, 0, &layout_8x8x4,	0x4400, 0x40 }, // [0] Layer 0
-	{ REGION_GFX3, 0, &layout_8x8x4,	0x4800, 0x40 }, // [1] Layer 1
-	{ REGION_GFX4, 0, &layout_8x8x6_2,	0x4c00, 0x40 }, // [2] Layer 2
+/* REGION_GFX1                                       // Sprites */
+	{ REGION_GFX2, 0, &layout_8x8x4,	0x4400, 0x40 }, /* [0] Layer 0 */
+	{ REGION_GFX3, 0, &layout_8x8x4,	0x4800, 0x40 }, /* [1] Layer 1 */
+	{ REGION_GFX4, 0, &layout_8x8x6_2,	0x4c00, 0x40 }, /* [2] Layer 2 */
 	{ -1 }
 };
 
-
-/***************************************************************************
-                                Uo Poko
-***************************************************************************/
 
 static const gfx_decode uopoko_gfxdecodeinfo[] =
 {
-//    REGION_GFX1                                       // Sprites
-	{ REGION_GFX2, 0, &layout_8x8x8,	0x4000, 0x40 }, // [0] Layer 0
+/* REGION_GFX1                                       // Sprites */
+	{ REGION_GFX2, 0, &layout_8x8x8,	0x4000, 0x40 }, /* [0] Layer 0 */
 	{ -1 }
 };
 
-
-/***************************************************************************
-
-
-                                Machine Drivers
-
-
-***************************************************************************/
 
 MACHINE_RESET( cave )
 {
 	soundbuf.len = 0;
 
-	/* modify the eeprom on a reset with the desired region for the games that have the
-       region factory set in eeprom */
+	/*
+	 * modify the eeprom on a reset with the desired region for the games that have the
+	 * region factory set in eeprom
+	 */
 	if (cave_region_byte >= 0)
 		EEPROM_get_data_pointer(0)[cave_region_byte] =  readinputport(2);
 }
@@ -2316,10 +2193,6 @@ static struct YM2203interface ym2203_interface =
 	0,0,0,0,irqhandler
 };
 
-
-/***************************************************************************
-                                Dangun Feveron
-***************************************************************************/
 
 static MACHINE_DRIVER_START( dfeveron )
 
@@ -2356,10 +2229,6 @@ static MACHINE_DRIVER_START( dfeveron )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-                                Dodonpachi
-***************************************************************************/
-
 static MACHINE_DRIVER_START( ddonpach )
 
 	/* basic machine hardware */
@@ -2379,7 +2248,7 @@ static MACHINE_DRIVER_START( ddonpach )
 	MDRV_VISIBLE_AREA(0, 320-1, 0, 240-1)
 	MDRV_GFXDECODE(ddonpach_gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(0x8000)
-	MDRV_COLORTABLE_LENGTH(0x8000 + 0x40*16)	// $400 extra entries for layers 1&2
+	MDRV_COLORTABLE_LENGTH(0x8000 + 0x40*16)	/* $400 extra entries for layers 1&2 */
 
 	MDRV_PALETTE_INIT(ddonpach)
 	MDRV_VIDEO_START(cave_3_layers)
@@ -2394,10 +2263,6 @@ static MACHINE_DRIVER_START( ddonpach )
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-                                    Donpachi
-***************************************************************************/
 
 static MACHINE_DRIVER_START( donpachi )
 
@@ -2439,10 +2304,6 @@ static MACHINE_DRIVER_START( donpachi )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-                                Esprade
-***************************************************************************/
-
 static MACHINE_DRIVER_START( esprade )
 
 	/* basic machine hardware */
@@ -2476,10 +2337,6 @@ static MACHINE_DRIVER_START( esprade )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-                                    Gaia Crusaders
-***************************************************************************/
-
 static MACHINE_DRIVER_START( gaia )
 
 	/* basic machine hardware */
@@ -2512,10 +2369,6 @@ static MACHINE_DRIVER_START( gaia )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-                                    Guwange
-***************************************************************************/
-
 static MACHINE_DRIVER_START( guwange )
 
 	/* basic machine hardware */
@@ -2547,10 +2400,6 @@ static MACHINE_DRIVER_START( guwange )
 	MDRV_SOUND_ROUTE(0, "left", 1.0)
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-                                Hotdog Storm
-***************************************************************************/
 
 static MACHINE_DRIVER_START( hotdogst )
 
@@ -2602,10 +2451,6 @@ static MACHINE_DRIVER_START( hotdogst )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 1.0)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-                               Koro Koro Quest
-***************************************************************************/
 
 static MACHINE_DRIVER_START( korokoro )
 
@@ -2706,10 +2551,6 @@ static MACHINE_DRIVER_START( crusherm )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-                                Mazinger Z
-***************************************************************************/
-
 static MACHINE_DRIVER_START( mazinger )
 
 	/* basic machine hardware */
@@ -2718,7 +2559,7 @@ static MACHINE_DRIVER_START( mazinger )
 	MDRV_CPU_VBLANK_INT(cave_interrupt,1)
 
 	MDRV_CPU_ADD(Z80, 4000000)
-//  /* audio CPU */ // Bidirectional communication
+/* audio CPU // Bidirectional communication */
 	MDRV_CPU_PROGRAM_MAP(mazinger_sound_readmem,mazinger_sound_writemem)
 	MDRV_CPU_IO_MAP(mazinger_sound_readport,mazinger_sound_writeport)
 
@@ -2761,10 +2602,6 @@ static MACHINE_DRIVER_START( mazinger )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 2.0)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-                                Metamoqester
-***************************************************************************/
 
 static MACHINE_DRIVER_START( metmqstr )
 
@@ -2817,11 +2654,7 @@ static MACHINE_DRIVER_START( metmqstr )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-                                Power Instinct 2
-***************************************************************************/
-
-/*  X1 = 12 MHz, X2 = 28 MHz, X3 = 16 MHz. OKI: / 165 mode A ; / 132 mode B */
+/* X1 = 12 MHz, X2 = 28 MHz, X3 = 16 MHz. OKI: / 165 mode A ; / 132 mode B */
 
 static MACHINE_DRIVER_START( pwrinst2 )
 
@@ -2879,10 +2712,6 @@ static MACHINE_DRIVER_START( pwrinst2 )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-                        Sailor Moon / Air Gallet
-***************************************************************************/
-
 static MACHINE_DRIVER_START( sailormn )
 
 	/* basic machine hardware */
@@ -2891,13 +2720,13 @@ static MACHINE_DRIVER_START( sailormn )
 	MDRV_CPU_VBLANK_INT(cave_interrupt,1)
 
 	MDRV_CPU_ADD(Z80, 8000000)
-//  /* audio CPU */ // Bidirectional Communication
+/* audio CPU // Bidirectional Communication */
 	MDRV_CPU_PROGRAM_MAP(sailormn_sound_readmem,sailormn_sound_writemem)
 	MDRV_CPU_IO_MAP(sailormn_sound_readport,sailormn_sound_writeport)
 
 	MDRV_FRAMES_PER_SECOND(15625/271.5)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
-//  MDRV_INTERLEAVE(10)
+/* MDRV_INTERLEAVE(10) */
 
 	MDRV_MACHINE_RESET(cave)
 	MDRV_NVRAM_HANDLER(cave)
@@ -2910,7 +2739,7 @@ static MACHINE_DRIVER_START( sailormn )
 	MDRV_PALETTE_LENGTH(0x2000)
 	MDRV_COLORTABLE_LENGTH(0x8000)	/* $8000 palette entries for consistency with the other games */
 
-	MDRV_PALETTE_INIT(sailormn)	// 4 bit sprites, 6 bit tiles
+	MDRV_PALETTE_INIT(sailormn)	/* 4 bit sprites, 6 bit tiles */
 	MDRV_VIDEO_START(sailormn_3_layers)	/* Layer 2 has 1 banked ROM */
 	MDRV_VIDEO_UPDATE(cave)
 
@@ -2932,10 +2761,6 @@ static MACHINE_DRIVER_START( sailormn )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 1.0)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-                                Uo Poko
-***************************************************************************/
 
 static MACHINE_DRIVER_START( uopoko )
 
@@ -2969,18 +2794,12 @@ static MACHINE_DRIVER_START( uopoko )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-
-                                ROMs Loading
-
-
-***************************************************************************/
-
-/* 4 bits -> 8 bits. Even and odd pixels are swapped */
+/**
+ * 4 bits -> 8 bits. Even and odd pixels are swapped
+ */
 static void unpack_sprites(void)
 {
-	const int region		=	REGION_GFX1;	// sprites
+	const int region		=	REGION_GFX1;	/* sprites */
 
 	const unsigned int len	=	memory_region_length(region);
 	unsigned char *src		=	memory_region(region) + len / 2 - 1;
@@ -2995,10 +2814,12 @@ static void unpack_sprites(void)
 }
 
 
-/* 4 bits -> 8 bits. Even and odd pixels and even and odd words, are swapped */
+/**
+ * 4 bits -> 8 bits. Even and odd pixels and even and odd words, are swapped
+ */
 static void ddonpach_unpack_sprites(void)
 {
-	const int region		=	REGION_GFX1;	// sprites
+	const int region		=	REGION_GFX1;	/* sprites */
 
 	const unsigned int len	=	memory_region_length(region);
 	unsigned char *src		=	memory_region(region) + len / 2 - 1;
@@ -3020,10 +2841,12 @@ static void ddonpach_unpack_sprites(void)
 }
 
 
-/* 2 pages of 4 bits -> 8 bits */
+/**
+ * 2 pages of 4 bits -> 8 bits
+ */
 static void esprade_unpack_sprites(void)
 {
-	const int region		=	REGION_GFX1;	// sprites
+	const int region		=	REGION_GFX1;	/* sprites */
 
 	unsigned char *src		=	memory_region(region);
 	unsigned char *dst		=	memory_region(region) + memory_region_length(region);
@@ -3040,55 +2863,53 @@ static void esprade_unpack_sprites(void)
 	}
 }
 
-/***************************************************************************
+/*
+ *                                 Air Gallet
+ *
+ * Banpresto
+ * Runs on identical board to Sailor Moon (several sockets unpopulated)
+ *
+ * PCB: BP945A (overstamped with BP962A)
+ * CPU: TMP68HC000P16 (68000, 64 pin DIP)
+ * SND: Z84C0008PEC (Z80, 40 pin DIP), OKI M6295 x 2, YM2151, YM3012
+ * OSC: 28.000MHz, 16.000MHz
+ * RAM: 62256 x 8, NEC 424260 x 2, 6264 x 5
+ *
+ * Other Chips:
+ * SGS Thomson ST93C46CB1 (EEPROM)
+ * PALS (same as Sailor Moon, not dumped):
+ *       18CV8 label SMBG
+ *       18CV8 label SMZ80
+ *       18CV8 label SMCPU
+ *       GAL16V8 (located near BP962A.U47)
+ *
+ * GFX:  038 9437WX711 (176 pin PQFP)
+ *       038 9437WX711 (176 pin PQFP)
+ *       038 9437WX711 (176 pin PQFP)
+ *       013 9346E7002 (240 pin PQFP)
+ *
+ * On PCB near JAMMA connector is a small push button to access test mode.
+ *
+ * ROMS:
+ * BP962A.U9   27C040      Sound Program
+ * BP962A.U45  27C240      Main Program
+ * BP962A.U47  23C16000    Sound
+ * BP962A.U48  23C16000    Sound
+ * BP962A.U53  23C16000    GFX
+ * BP962A.U54  23C16000    GFX
+ * BP962A.U57  23C16000    GFX
+ * BP962A.U65  23C16000    GFX
+ * BP962A.U76  23C16000    GFX
+ * BP962A.U77  23C16000    GFX
+ */
 
-                                Air Gallet
-
-Banpresto
-Runs on identical board to Sailor Moon (several sockets unpopulated)
-
-PCB: BP945A (overstamped with BP962A)
-CPU: TMP68HC000P16 (68000, 64 pin DIP)
-SND: Z84C0008PEC (Z80, 40 pin DIP), OKI M6295 x 2, YM2151, YM3012
-OSC: 28.000MHz, 16.000MHz
-RAM: 62256 x 8, NEC 424260 x 2, 6264 x 5
-
-Other Chips:
-SGS Thomson ST93C46CB1 (EEPROM)
-PALS (same as Sailor Moon, not dumped):
-      18CV8 label SMBG
-      18CV8 label SMZ80
-      18CV8 label SMCPU
-      GAL16V8 (located near BP962A.U47)
-
-GFX:  038 9437WX711 (176 pin PQFP)
-      038 9437WX711 (176 pin PQFP)
-      038 9437WX711 (176 pin PQFP)
-      013 9346E7002 (240 pin PQFP)
-
-On PCB near JAMMA connector is a small push button to access test mode.
-
-ROMS:
-BP962A.U9   27C040      Sound Program
-BP962A.U45  27C240      Main Program
-BP962A.U47  23C16000    Sound
-BP962A.U48  23C16000    Sound
-BP962A.U53  23C16000    GFX
-BP962A.U54  23C16000    GFX
-BP962A.U57  23C16000    GFX
-BP962A.U65  23C16000    GFX
-BP962A.U76  23C16000    GFX
-BP962A.U77  23C16000    GFX
-
-***************************************************************************/
-
-ROM_START( agallet )	// Shows "Taiwan Only" on the copyright notice screen.
+ROM_START( agallet )	/* Shows "Taiwan Only" on the copyright notice screen. */
 	ROM_REGION( 0x400000, REGION_CPU1, 0 )		/* 68000 code */
 	ROM_LOAD16_WORD_SWAP( "bp962a.u45", 0x000000, 0x080000, CRC(24815046) SHA1(f5eeae60b923ae850b335e7898a2760407631d8b) )
-	//empty
+	/* empty */
 
 	ROM_REGION( 0x88000, REGION_CPU2, 0 )	/* Z80 code */
-	ROM_LOAD( "bp962a.u9",  0x00000, 0x08000, CRC(06caddbe) SHA1(6a3cc50558ba19a31b21b7f3ec6c6e2846244ff1) )	// 1xxxxxxxxxxxxxxxxxx = 0xFF
+	ROM_LOAD( "bp962a.u9",  0x00000, 0x08000, CRC(06caddbe) SHA1(6a3cc50558ba19a31b21b7f3ec6c6e2846244ff1) )	/* 1xxxxxxxxxxxxxxxxxx = 0xFF */
 	ROM_CONTINUE(           0x10000, 0x78000             )
 
 	ROM_REGION( 0x400000 * 2, REGION_GFX1, 0 )		/* Sprites (do not dispose) */
@@ -3096,7 +2917,7 @@ ROM_START( agallet )	// Shows "Taiwan Only" on the copyright notice screen.
 	ROM_LOAD( "bp962a.u77", 0x200000, 0x200000, CRC(ea2ba35e) SHA1(72487f21d44fe7be9a98068ce7f57a43c132945f) )
 
 	ROM_REGION( 0x100000, REGION_GFX2, ROMREGION_DISPOSE )	/* Layer 0 */
-	ROM_LOAD( "bp962a.u53", 0x000000, 0x100000, CRC(fcd9a107) SHA1(169b94db8389e7d47d4d77f36907a62c30fea727) )	// FIRST AND SECOND HALF IDENTICAL
+	ROM_LOAD( "bp962a.u53", 0x000000, 0x100000, CRC(fcd9a107) SHA1(169b94db8389e7d47d4d77f36907a62c30fea727) )	/* FIRST AND SECOND HALF IDENTICAL */
 	ROM_CONTINUE(           0x000000, 0x100000             )
 
 	ROM_REGION( 0x200000, REGION_GFX3, ROMREGION_DISPOSE )	/* Layer 1 */
@@ -3106,27 +2927,25 @@ ROM_START( agallet )	// Shows "Taiwan Only" on the copyright notice screen.
 	/* 4 bit part */
 	ROM_LOAD( "bp962a.u57", 0x000000, 0x200000, CRC(6d608957) SHA1(15f6e8346f5f95eb229505b1b4666dabeb810ee8) )
 	/* 2 bit part */
-	ROM_LOAD( "bp962a.u65", 0x200000, 0x100000, CRC(135fcf9a) SHA1(2e8c89c2627bbdef160d96724d07883fb2fa1a57) )	// FIRST AND SECOND HALF IDENTICAL
+	ROM_LOAD( "bp962a.u65", 0x200000, 0x100000, CRC(135fcf9a) SHA1(2e8c89c2627bbdef160d96724d07883fb2fa1a57) )	/* FIRST AND SECOND HALF IDENTICAL */
 	ROM_CONTINUE(           0x200000, 0x100000             )
 
 	ROM_REGION( 0x240000, REGION_SOUND1, 0 )	/* OKIM6295 #0 Samples */
 	/* Leave the 0x40000 bytes addressable by the chip empty */
-	ROM_LOAD( "bp962a.u48", 0x040000, 0x200000, CRC(ae00a1ce) SHA1(5e8c74df0ac77efb3080406870856f958be14f79) )	// 16 x $20000, FIRST AND SECOND HALF IDENTICAL
+	ROM_LOAD( "bp962a.u48", 0x040000, 0x200000, CRC(ae00a1ce) SHA1(5e8c74df0ac77efb3080406870856f958be14f79) )	/* 16 x $20000, FIRST AND SECOND HALF IDENTICAL */
 
 	ROM_REGION( 0x240000, REGION_SOUND2, 0 )	/* OKIM6295 #1 Samples */
 	/* Leave the 0x40000 bytes addressable by the chip empty */
-	ROM_LOAD( "bp962a.u47", 0x040000, 0x200000, CRC(6d4e9737) SHA1(81c7ecdfc2d38d0b35e26745866f6672f566f936) )	// 16 x $20000, FIRST AND SECOND HALF IDENTICAL
+	ROM_LOAD( "bp962a.u47", 0x040000, 0x200000, CRC(6d4e9737) SHA1(81c7ecdfc2d38d0b35e26745866f6672f566f936) )	/* 16 x $20000, FIRST AND SECOND HALF IDENTICAL */
 ROM_END
 
 
-/***************************************************************************
-
-                                Dangun Feveron
-
-Board:  CV01
-OSC:    28.0, 16.0, 16.9 MHz
-
-***************************************************************************/
+/*
+ *                                 Dangun Feveron
+ *
+ * Board:  CV01
+ * OSC:    28.0, 16.0, 16.9 MHz
+ */
 
 ROM_START( dfeveron )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -3148,92 +2967,90 @@ ROM_START( dfeveron )
 ROM_END
 
 /*
-
-Fever SOS
-
-this doesn't work, I don't know why, roms should be good
-
-Jumper JP1:
-INT Version - 2 & 3
-JAP Version - 1 & 2
-
-However there are more differences:
-
-U4:
-INT Version  - 9838EX003
-JAP Version - 9807EX004
-
-UA2 & UB2:
-INT Version  - 038 9838WX001
-JAP Version - 038 9808WX003
-
-TA8030S (Beside SW1)
-INT Version  - NOT MOUNTED
-JAP Version - TA8030S (WatchDog Timer, might be controlled by JP1)
-
-U47 & U48 - Differ
-U38 & U37 - Differ
-
-These chips however are Static RAM so I don't think anything is wrong!
-
-I suspect the main difference is the graphics chips. Looks like the
-international version is running on different H/W ?
-
-It actually looks like the international version is older than
-the Japanese version PCB wise, but the software date is 98/09/25
-and mine is 98/09/17!
-
-The famous full extent of the JAM is inside the image but so is
-"full extent" of the LAW. There are also other version strings
-inside the same image look here...
-
-          NOTICE
-  THIS GAME IS FOR USE IN
-                KOREA ONLY
-            HONG KONG ONLY
-               TAIWAN ONLY
-       SOUTHEAST ASIA ONLY
-               EUROPE ONLY
-                U.S.A ONLY
-                JAPAN ONLY
-SALES, EXPORT OR OPERATION
-OUTSIDE THIS COUNTRY MAY BE
-CONSTRUED AS COPYRIGHT AND
-TRADEMARK INFRINGEMENT AND
-IS STRICTLY PROHIBITED.
-VIOLATOR AND SUBJECT TO
-SEVERE PENALTIES AND WILL
-BE PROSECUTED TO THE FULL
-EXTENT OF THE JAM.
-              98/09/10 VER.
-
-Look at the version date!
-
-          NOTICE
-THIS GAME MAY NOT BE SOLD,
-EXPORTED OR OPERATED
-WITHOUTPROOF OF LEGAL CONSENT
-BY CAVE CO.,LTD.
-VIOLATION OF THESE TERMS WILL
-RESULT IN COPYRIGHT AND
-TRADEMARK INFRINGEMENT,AND IS
-STRICTLY PROHIBITED.
-VIOLATORS ARE SUBJECT TO
-SEVERE PENALTIES AND WILL BE
-PROSECUTED TO THE FULL EXTENT
-OF THE LAW GOVERNED BY THE
-COUNTRY OF ORIGIN.
-                 98/09/25 VER
-
-This is from Fever SOS image! Both version strings are present!
-
-The PCB is also different, UD's PCB does not have the Cave logo and
-the CV01 marker in the lower left corner of the PCB.
-
-There is some "engrish" story inside the UD image but this is NOT
-present in the japanese images...
-
-*/
+ * Fever SOS
+ *
+ * this doesn't work, I don't know why, roms should be good
+ *
+ * Jumper JP1:
+ * INT Version - 2 & 3
+ * JAP Version - 1 & 2
+ *
+ * However there are more differences:
+ *
+ * U4:
+ * INT Version  - 9838EX003
+ * JAP Version - 9807EX004
+ *
+ * UA2 & UB2:
+ * INT Version  - 038 9838WX001
+ * JAP Version - 038 9808WX003
+ *
+ * TA8030S (Beside SW1)
+ * INT Version  - NOT MOUNTED
+ * JAP Version - TA8030S (WatchDog Timer, might be controlled by JP1)
+ *
+ * U47 & U48 - Differ
+ * U38 & U37 - Differ
+ *
+ * These chips however are Static RAM so I don't think anything is wrong!
+ *
+ * I suspect the main difference is the graphics chips. Looks like the
+ * international version is running on different H/W ?
+ *
+ * It actually looks like the international version is older than
+ * the Japanese version PCB wise, but the software date is 98/09/25
+ * and mine is 98/09/17!
+ *
+ * The famous full extent of the JAM is inside the image but so is
+ * "full extent" of the LAW. There are also other version strings
+ * inside the same image look here...
+ *
+ *           NOTICE
+ *   THIS GAME IS FOR USE IN
+ *                 KOREA ONLY
+ *             HONG KONG ONLY
+ *                TAIWAN ONLY
+ *        SOUTHEAST ASIA ONLY
+ *                EUROPE ONLY
+ *                 U.S.A ONLY
+ *                 JAPAN ONLY
+ * SALES, EXPORT OR OPERATION
+ * OUTSIDE THIS COUNTRY MAY BE
+ * CONSTRUED AS COPYRIGHT AND
+ * TRADEMARK INFRINGEMENT AND
+ * IS STRICTLY PROHIBITED.
+ * VIOLATOR AND SUBJECT TO
+ * SEVERE PENALTIES AND WILL
+ * BE PROSECUTED TO THE FULL
+ * EXTENT OF THE JAM.
+ *               98/09/10 VER.
+ *
+ * Look at the version date!
+ *
+ *           NOTICE
+ * THIS GAME MAY NOT BE SOLD,
+ * EXPORTED OR OPERATED
+ * WITHOUTPROOF OF LEGAL CONSENT
+ * BY CAVE CO.,LTD.
+ * VIOLATION OF THESE TERMS WILL
+ * RESULT IN COPYRIGHT AND
+ * TRADEMARK INFRINGEMENT,AND IS
+ * STRICTLY PROHIBITED.
+ * VIOLATORS ARE SUBJECT TO
+ * SEVERE PENALTIES AND WILL BE
+ * PROSECUTED TO THE FULL EXTENT
+ * OF THE LAW GOVERNED BY THE
+ * COUNTRY OF ORIGIN.
+ *                  98/09/25 VER
+ *
+ * This is from Fever SOS image! Both version strings are present!
+ *
+ * The PCB is also different, UD's PCB does not have the Cave logo and
+ * the CV01 marker in the lower left corner of the PCB.
+ *
+ * There is some "engrish" story inside the UD image but this is NOT
+ * present in the japanese images...
+ */
 
 ROM_START( feversos )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -3254,18 +3071,16 @@ ROM_START( feversos )
 	ROM_LOAD( "cv01-u19.bin", 0x000000, 0x400000, CRC(5f5514da) SHA1(53f27364aee544572a82649c9ff29bacc642b732) )
 ROM_END
 
-/***************************************************************************
-
-                                Dodonpachi (Japan)
-
-PCB:    AT-C03 D2
-CPU:    MC68000-16
-Sound:  YMZ280B
-OSC:    28.0000MHz
-        16.0000MHz
-        16.9MHz (16.9344MHz?)
-
-***************************************************************************/
+/*
+ *                                 Dodonpachi (Japan)
+ *
+ * PCB:    AT-C03 D2
+ * CPU:    MC68000-16
+ * Sound:  YMZ280B
+ * OSC:    28.0000MHz
+ *         16.0000MHz
+ *         16.9MHz (16.9344MHz?)
+ */
 
 ROM_START( ddonpachjh )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
@@ -3344,43 +3159,38 @@ ROM_START( ddonpchj )
 ROM_END
 
 
-/***************************************************************************
-
-                                Donpachi
-
-Known versions:
-
-USA      Version 1.12 1995/05/2x
-Korea    Version 1.12 1995/05/2x
-Japan    Version 1.01 1995/05/11
-
-BOARD #:      AT-C01DP-2
-CPU:          TMP68HC000-16
-VOICE:        M6295 x2
-OSC:          28.000/16.000/4.220MHz
-EEPROM:       ATMEL 93C46
-CUSTOM:       ATLUS 8647-01 013
-              038 9429WX727 x3
-              NMK 112 (M6295 sample ROM banking)
-
----------------------------------------------------
- filenames          devices       kind
----------------------------------------------------
- PRG.U29            27C4096       68000 main prg.
- U58.BIN            27C020        gfx   data
- ATDP.U32           57C8200       M6295 data
- ATDP.U33           57C16200      M6295 data
- ATDP.U44           57C16200      gfx   data
- ATDP.U45           57C16200      gfx   data
- ATDP.U54           57C8200       gfx   data
- ATDP.U57           57C8200       gfx   data
-
- USA Version
-----------------------------------------------------
- prgu.U29           27C4002       68000 Main Program
- text.u58           27C2001       Labeled as "TEXT"
-
-***************************************************************************/
+/*
+ *                                 Donpachi
+ *
+ * Known versions:
+ *
+ * USA      Version 1.12 1995/05/2x
+ * Korea    Version 1.12 1995/05/2x
+ * Japan    Version 1.01 1995/05/11
+ *
+ * BOARD #:      AT-C01DP-2
+ * CPU:          TMP68HC000-16
+ * VOICE:        M6295 x2
+ * OSC:          28.000/16.000/4.220MHz
+ * EEPROM:       ATMEL 93C46
+ * CUSTOM:       ATLUS 8647-01 013
+ *               038 9429WX727 x3
+ *               NMK 112 (M6295 sample ROM banking)
+ *
+ *  filenames          devices       kind
+ *  PRG.U29            27C4096       68000 main prg.
+ *  U58.BIN            27C020        gfx   data
+ *  ATDP.U32           57C8200       M6295 data
+ *  ATDP.U33           57C16200      M6295 data
+ *  ATDP.U44           57C16200      gfx   data
+ *  ATDP.U45           57C16200      gfx   data
+ *  ATDP.U54           57C8200       gfx   data
+ *  ATDP.U57           57C8200       gfx   data
+ *
+ *  USA Version
+ *  prgu.U29           27C4002       68000 Main Program
+ *  text.u58           27C2001       Labeled as "TEXT"
+ */
 
 ROM_START( donpachi )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 )		/* 68000 code */
@@ -3464,14 +3274,12 @@ ROM_START( donpachk )
 ROM_END
 
 
-/***************************************************************************
-
-                                    Esprade
-
-ATC04
-OSC:    28.0, 16.0, 16.9 MHz
-
-***************************************************************************/
+/*
+ *                                     Esprade
+ *
+ * ATC04
+ * OSC:    28.0, 16.0, 16.9 MHz
+ */
 
 ROM_START( esprade )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -3552,45 +3360,42 @@ ROM_START( espradeo )
 ROM_END
 
 
-/***************************************************************************
-
-                                Gaia Crusaders
-
-Noise Factory, 1999
-
-PCB Layout
-----------
-
-|------------------------------------------------|
-|   YAC516    YMZ280B      XC9536      68000     |
-|          16MHz                       PRG2   PAL|
-|                          TC51832     PRG1      |
-|     SND3     SND2        TC51832   28.322MHz   |
-|              SND1        62256     16MHz       |
-|                          62256                 |
-|J 62256 62256 62256 62256 62256 62256           |
-|A                                 KM416C256     |
-|M                                      KM416C256|
-|M     -------------------  ---------------      |
-|A     |     |     |     |  |             | 62256|
-|      |     |     |     |  |             |      |
-| DSW1 |     |     |     |  |013 9918EX008| 62256|
-|      |038 9838WX003(x3)|  |             |      |
-|      -------------------  ---------------      |
-| DSW2                                           |
-|                    XC9536          OBJ2        |
-|                                                |
-|       BG2     BG3    BG1           OBJ1        |
-|                                                |
-|------------------------------------------------|
-
-Notes:
-      68000 clock  : 16.000MHz
-      YMZ280B clock: 16.000MHz
-      VSync        : 58Hz
-      HSync        : 15.40kHz
-
-***************************************************************************/
+/*
+ *                                 Gaia Crusaders
+ *
+ * Noise Factory, 1999
+ *
+ * PCB Layout
+ *
+ * |------------------------------------------------|
+ * |   YAC516    YMZ280B      XC9536      68000     |
+ * |          16MHz                       PRG2   PAL|
+ * |                          TC51832     PRG1      |
+ * |     SND3     SND2        TC51832   28.322MHz   |
+ * |              SND1        62256     16MHz       |
+ * |                          62256                 |
+ * |J 62256 62256 62256 62256 62256 62256           |
+ * |A                                 KM416C256     |
+ * |M                                      KM416C256|
+ * |M     -------------------  ---------------      |
+ * |A     |     |     |     |  |             | 62256|
+ * |      |     |     |     |  |             |      |
+ * | DSW1 |     |     |     |  |013 9918EX008| 62256|
+ * |      |038 9838WX003(x3)|  |             |      |
+ * |      -------------------  ---------------      |
+ * | DSW2                                           |
+ * |                    XC9536          OBJ2        |
+ * |                                                |
+ * |       BG2     BG3    BG1           OBJ1        |
+ * |                                                |
+ * |------------------------------------------------|
+ *
+ * Notes:
+ *       68000 clock  : 16.000MHz
+ *       YMZ280B clock: 16.000MHz
+ *       VSync        : 58Hz
+ *       HSync        : 15.40kHz
+ */
 
 ROM_START( gaia )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -3617,18 +3422,16 @@ ROM_START( gaia )
 ROM_END
 
 
-/***************************************************************************
-
-                                Guwange (Japan)
-
-PCB:    ATC05
-CPU:    MC68000-16
-Sound:  YMZ280B
-OSC:    28.0000MHz
-        16.0000MHz
-        16.9MHz
-
-***************************************************************************/
+/*
+ *                                 Guwange (Japan)
+ *
+ * PCB:    ATC05
+ * CPU:    MC68000-16
+ * Sound:  YMZ280B
+ * OSC:    28.0000MHz
+ *         16.0000MHz
+ *         16.9MHz
+ */
 
 ROM_START( guwange )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -3642,8 +3445,10 @@ ROM_START( guwange )
 	ROM_RELOAD(                  0x1800000, 0x400000 )
 	ROM_LOAD16_BYTE( "u085.bin", 0x1000001, 0x400000, CRC(a7d5659e) SHA1(10abac022ebe106a3ca7186ff18ca2757f903033) )
 	ROM_RELOAD(                  0x1800001, 0x400000 )
-//sprite bug fix?
-//  ROM_FILL(                    0x1800000, 0x800000, 0xff )
+/*
+ * sprite bug fix?
+ *   ROM_FILL(                    0x1800000, 0x800000, 0xff )
+ */
 
 	ROM_REGION( 0x800000, REGION_GFX2, ROMREGION_DISPOSE )	/* Layer 0 */
 	ROM_LOAD( "u101.bin", 0x000000, 0x800000, CRC(0369491f) SHA1(ca6b1345506f13a17c9bace01637d1f61a278644) )
@@ -3670,8 +3475,10 @@ ROM_START( guwanges )
 	ROM_RELOAD(                  0x1800000, 0x400000 )
 	ROM_LOAD16_BYTE( "u085.bin", 0x1000001, 0x400000, CRC(a7d5659e) SHA1(10abac022ebe106a3ca7186ff18ca2757f903033) )
 	ROM_RELOAD(                  0x1800001, 0x400000 )
-//sprite bug fix?
-//	ROM_FILL(                    0x1800000, 0x800000, 0xff )
+/*
+ * sprite bug fix?
+ *     ROM_FILL(                    0x1800000, 0x800000, 0xff )
+ */
 
 	ROM_REGION( 0x800000, REGION_GFX2, ROMREGION_DISPOSE )	/* Layer 0 */
 	ROM_LOAD( "u101.bin", 0x000000, 0x800000, CRC(0369491f) SHA1(ca6b1345506f13a17c9bace01637d1f61a278644) )
@@ -3687,26 +3494,24 @@ ROM_START( guwanges )
 ROM_END
 
 
-/***************************************************************************
-
-                                Hot Dog Storm
-Marble 1996
-
-6264 6264 MP7 6264 6264 MP6 6264 6264 MP5  32MHz
-                                                6264
-                                                6264
-                                                  MP4
-                                                  MP3
-                                                       93C46
-                                      68257
-                                      68257 68000-12
-                                             YM2203
-                                          Z80
-  MP8 MP9
-  68257
-  68257                         U19    MP1      6296
-
-***************************************************************************/
+/*
+ *                                 Hot Dog Storm
+ * Marble 1996
+ *
+ * 6264 6264 MP7 6264 6264 MP6 6264 6264 MP5  32MHz
+ *                                                 6264
+ *                                                 6264
+ *                                                   MP4
+ *                                                   MP3
+ *                                                        93C46
+ *                                       68257
+ *                                       68257 68000-12
+ *                                              YM2203
+ *                                           Z80
+ *   MP8 MP9
+ *   68257
+ *   68257                         U19    MP1      6296
+ */
 
 ROM_START( hotdogst )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )	/* 68000 code */
@@ -3714,7 +3519,7 @@ ROM_START( hotdogst )
 	ROM_LOAD16_BYTE( "mp4u28", 0x00001, 0x80000, CRC(6f1c3c4b) SHA1(ab4e4d9b2ef74a2eefda718e120bef05fd0346ff) )
 
 	ROM_REGION( 0x48000, REGION_CPU2, 0 )	/* Z80 code */
-	ROM_LOAD( "mp2u19", 0x00000, 0x08000, CRC(ff979ebe) SHA1(4cb80086cfdc69a321c7f75455cef89e20488b76) )	// FIRST AND SECOND HALF IDENTICAL
+	ROM_LOAD( "mp2u19", 0x00000, 0x08000, CRC(ff979ebe) SHA1(4cb80086cfdc69a321c7f75455cef89e20488b76) )	/* FIRST AND SECOND HALF IDENTICAL */
 	ROM_CONTINUE(       0x10000, 0x38000             )
 
 	ROM_REGION( 0x400000 * 2, REGION_GFX1, 0 )		/* Sprites: * 2 , do not dispose */
@@ -3732,34 +3537,32 @@ ROM_START( hotdogst )
 
 	ROM_REGION( 0xc0000, REGION_SOUND1, 0 )	/* Samples */
 	/* Leave the 0x40000 bytes addressable by the chip empty */
-	ROM_LOAD( "mp1u65", 0x40000, 0x80000, CRC(4868be1b) SHA1(32b8234b19fdbe07fa5057fa7965e36807e35e77) )	// 1xxxxxxxxxxxxxxxxxx = 0xFF, 4 x 0x20000
+	ROM_LOAD( "mp1u65", 0x40000, 0x80000, CRC(4868be1b) SHA1(32b8234b19fdbe07fa5057fa7965e36807e35e77) )	/* 1xxxxxxxxxxxxxxxxxx = 0xFF, 4 x 0x20000 */
 ROM_END
 
 
-/***************************************************************************
-
-Koro Koro Quest
-
-Hardware is kind of Banpresto-ish
-
- PCB Number - TUG-01B MP001-00175
- 68000-16 + 16MHZ OSC
- YMZ280B + YAC516-M + Xtal 16.9344MHz
- 93C46 EEPROM
- Custom - 9838EX004 (QFP240), 9838WX004 (QFP144) + OSC 28MHz
- RAM - 62256 (x8), M5M44260 (x2)
- 3volt battery
- GAL16V8H (x5)
-
-***************************************************************************/
+/*
+ * Koro Koro Quest
+ *
+ * Hardware is kind of Banpresto-ish
+ *
+ *  PCB Number - TUG-01B MP001-00175
+ *  68000-16 + 16MHZ OSC
+ *  YMZ280B + YAC516-M + Xtal 16.9344MHz
+ *  93C46 EEPROM
+ *  Custom - 9838EX004 (QFP240), 9838WX004 (QFP144) + OSC 28MHz
+ *  RAM - 62256 (x8), M5M44260 (x2)
+ *  3volt battery
+ *  GAL16V8H (x5)
+ */
 
 ROM_START( korokoro )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )		/* 68000 Code */
-	ROM_LOAD16_WORD_SWAP( "mp-001_ver07.u0130", 0x000000, 0x080000, CRC(86c7241f) SHA1(c9f0ab63c4fe36df1300445e9bb0d5c6a1bb733f) ) // 1xxxxxxxxxxxxxxxxxx = 0xFF
+	ROM_LOAD16_WORD_SWAP( "mp-001_ver07.u0130", 0x000000, 0x080000, CRC(86c7241f) SHA1(c9f0ab63c4fe36df1300445e9bb0d5c6a1bb733f) ) /* 1xxxxxxxxxxxxxxxxxx = 0xFF */
 
 	ROM_REGION( 0x180000 * 2, REGION_GFX1, 0 )		/* Sprites: * 2 , do not dispose */
 	ROM_LOAD( "mp-001_ver01.u1066", 0x000000, 0x100000, CRC(c5c6af7e) SHA1(13ac26fd703672a01d629be4e5efe9fb8720a4fb) )
-	ROM_LOAD( "mp-001_ver01.u1051", 0x100000, 0x080000, CRC(fe5e28e8) SHA1(44da1a7d813b149f9bae351bbcbd0bc2d4c70e10) )	// 1xxxxxxxxxxxxxxxxxx = 0xFF
+	ROM_LOAD( "mp-001_ver01.u1051", 0x100000, 0x080000, CRC(fe5e28e8) SHA1(44da1a7d813b149f9bae351bbcbd0bc2d4c70e10) )	/* 1xxxxxxxxxxxxxxxxxx = 0xFF */
 
 	ROM_REGION( 0x100000, REGION_GFX2, ROMREGION_DISPOSE )	/* Layer 0 */
 	ROM_LOAD( "mp-001_ver01.u1060", 0x000000, 0x100000, CRC(ec9cf9d8) SHA1(32fa7120e30c14e484de3b3a9c93efe3654d43c8) )
@@ -3769,30 +3572,28 @@ ROM_START( korokoro )
 ROM_END
 
 
-/***************************************************************************
-
-                                Mazinger Z
-
-Banpresto 1994
-
-U63               038               62256
-                  9335EX706         62256
-3664                            62256  62256
-3664                                U924      32MHz
-                                    U24
-U60               038             68000
-                  9335EX706
-3664                                U21   YM2203  92E422
-3664                                Z80
-                                    3664
-                  013
-                  9341E7009
-U56
-U55
-
-62256 62256      514260  514260     U64         M6295
-
-***************************************************************************/
+/*
+ *                                 Mazinger Z
+ *
+ * Banpresto 1994
+ *
+ * U63               038               62256
+ *                   9335EX706         62256
+ * 3664                            62256  62256
+ * 3664                                U924      32MHz
+ *                                     U24
+ * U60               038             68000
+ *                   9335EX706
+ * 3664                                U21   YM2203  92E422
+ * 3664                                Z80
+ *                                     3664
+ *                   013
+ *                   9341E7009
+ * U56
+ * U55
+ *
+ * 62256 62256      514260  514260     U64         M6295
+ */
 
 ROM_START( mazinger )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )		/* 68000 code */
@@ -3813,60 +3614,58 @@ ROM_START( mazinger )
 	ROM_LOAD( "bp943a-1.u60", 0x000000, 0x200000, CRC(46327415) SHA1(679d26caefa975569198fac550105c370e2be00d) )
 
 	ROM_REGION( 0x200000, REGION_GFX3, ROMREGION_DISPOSE )	/* Layer 1 */
-	ROM_LOAD( "bp943a-0.u63", 0x000000, 0x200000, CRC(c1fed98a) SHA1(c276505f80a49b129862966a19db507f97153e45) )	// FIXED BITS (xxxxxxxx00000000)
+	ROM_LOAD( "bp943a-0.u63", 0x000000, 0x200000, CRC(c1fed98a) SHA1(c276505f80a49b129862966a19db507f97153e45) )	/* FIXED BITS (xxxxxxxx00000000) */
 
 	ROM_REGION( 0x0c0000, REGION_SOUND1, 0 )	/* Samples */
 	/* Leave the 0x40000 bytes addressable by the chip empty */
-	ROM_LOAD( "bp943a-4.u64", 0x040000, 0x080000, CRC(3fc7f29a) SHA1(feb21b918243c0a03dfa4a80cc80b86be4f62680) )	// 4 x $20000
+	ROM_LOAD( "bp943a-4.u64", 0x040000, 0x080000, CRC(3fc7f29a) SHA1(feb21b918243c0a03dfa4a80cc80b86be4f62680) )	/* 4 x $20000 */
 ROM_END
 
 
-/***************************************************************************
-
-                                Metamoqester
-
-[Ninja Master (World version)?]
-(C) 1995 Banpresto
-
-PCB: BP947A
-CPU: MC68HC000P16 (68000, 64 pin DIP)
-SND: Z0840008PSC (Z80, 40 pin DIP), AD-65 x 2 (= OKI M6295), YM2151, CY5002 (= YM3012)
-OSC: 32.000 MHz
-RAM: LGS GM76C88ALFW-15 x 9 (28 pin SOP), LGS GM71C4260AJ70 x 2 (40 pin SOJ)
-     Hitachi HM62256LFP-12T x 2 (40 pin SOJ)
-
-Other Chips:
-AT93C46 (EEPROM)
-PAL (not dumped, located near 68000): ATF16V8 x 1
-
-GFX:  (Same GFX chips as "Sailor Moon")
-
-      038 9437WX711 (176 pin PQFP)
-      038 9437WX711 (176 pin PQFP)
-      038 9437WX711 (176 pin PQFP)
-      013 9346E7002 (240 pin PQFP)
-
-On PCB near JAMMA connector is a small push button labelled SW1 to access test mode.
-
-ROMS:
-BP947A.U37  16M Mask    \ Oki Samples
-BP947A.U42  16M Mask    /
-
-BP947A.U46  16M Mask    \
-BP947A.U47  16M Mask    |
-BP947A.U48  16M Mask    |
-BP947A.U49  16M Mask    | GFX
-BP947A.U50  16M Mask    |
-BP947A.U51  16M Mask    |
-BP947A.U52  16M Mask    /
-
-BP947A.U20  27C020        Sound PRG
-
-BP947A.U25  27C240      \
-BP947A.U28  27C240      | Main PRG
-BP947A.U29  27C240      /
-
-***************************************************************************/
+/*
+ *                                 Metamoqester
+ *
+ * [Ninja Master (World version)?]
+ * (C) 1995 Banpresto
+ *
+ * PCB: BP947A
+ * CPU: MC68HC000P16 (68000, 64 pin DIP)
+ * SND: Z0840008PSC (Z80, 40 pin DIP), AD-65 x 2 (= OKI M6295), YM2151, CY5002 (= YM3012)
+ * OSC: 32.000 MHz
+ * RAM: LGS GM76C88ALFW-15 x 9 (28 pin SOP), LGS GM71C4260AJ70 x 2 (40 pin SOJ)
+ *      Hitachi HM62256LFP-12T x 2 (40 pin SOJ)
+ *
+ * Other Chips:
+ * AT93C46 (EEPROM)
+ * PAL (not dumped, located near 68000): ATF16V8 x 1
+ *
+ * GFX:  (Same GFX chips as "Sailor Moon")
+ *
+ *       038 9437WX711 (176 pin PQFP)
+ *       038 9437WX711 (176 pin PQFP)
+ *       038 9437WX711 (176 pin PQFP)
+ *       013 9346E7002 (240 pin PQFP)
+ *
+ * On PCB near JAMMA connector is a small push button labelled SW1 to access test mode.
+ *
+ * ROMS:
+ * BP947A.U37  16M Mask    \ Oki Samples
+ * BP947A.U42  16M Mask    /
+ *
+ * BP947A.U46  16M Mask    \
+ * BP947A.U47  16M Mask    |
+ * BP947A.U48  16M Mask    |
+ * BP947A.U49  16M Mask    | GFX
+ * BP947A.U50  16M Mask    |
+ * BP947A.U51  16M Mask    |
+ * BP947A.U52  16M Mask    /
+ *
+ * BP947A.U20  27C020        Sound PRG
+ *
+ * BP947A.U25  27C240      \
+ * BP947A.U28  27C240      | Main PRG
+ * BP947A.U29  27C240      /
+ */
 
 ROM_START( metmqstr )
 	ROM_REGION( 0x280000, REGION_CPU1, 0 )		/* 68000 code */
@@ -3885,25 +3684,25 @@ ROM_START( metmqstr )
 	ROM_LOAD( "bp947a.u52", 0x600000, 0x200000, CRC(70c64875) SHA1(1c20ab100ccfdf42c97a25e4deb9041b83f5ca8d) )
 
 	ROM_REGION( 0x100000, REGION_GFX2, ROMREGION_DISPOSE )	/* Layer 0 */
-	ROM_LOAD( "bp947a.u48", 0x000000, 0x100000, CRC(04ff6a3d) SHA1(7187db436f7a2ab59a3f5c6ab297b3d740e20f1d) )	// FIRST AND SECOND HALF IDENTICAL
+	ROM_LOAD( "bp947a.u48", 0x000000, 0x100000, CRC(04ff6a3d) SHA1(7187db436f7a2ab59a3f5c6ab297b3d740e20f1d) )	/* FIRST AND SECOND HALF IDENTICAL */
 	ROM_CONTINUE(           0x000000, 0x100000             )
 
 	ROM_REGION( 0x100000, REGION_GFX3, ROMREGION_DISPOSE )	/* Layer 1 */
-	ROM_LOAD( "bp947a.u47", 0x000000, 0x100000, CRC(0de42827) SHA1(05d452ca11a31f941cb8a9b0cbb0b59c6b0cbdcb) )	// FIRST AND SECOND HALF IDENTICAL
+	ROM_LOAD( "bp947a.u47", 0x000000, 0x100000, CRC(0de42827) SHA1(05d452ca11a31f941cb8a9b0cbb0b59c6b0cbdcb) )	/* FIRST AND SECOND HALF IDENTICAL */
 	ROM_CONTINUE(           0x000000, 0x100000             )
 
 	ROM_REGION( 0x100000, REGION_GFX4, ROMREGION_DISPOSE )	/* Layer 2 */
-	ROM_LOAD( "bp947a.u46", 0x000000, 0x100000, CRC(0f9c906e) SHA1(03872e8be28637df66373bddb04ed91de4f9db75) )	// FIRST AND SECOND HALF IDENTICAL
+	ROM_LOAD( "bp947a.u46", 0x000000, 0x100000, CRC(0f9c906e) SHA1(03872e8be28637df66373bddb04ed91de4f9db75) )	/* FIRST AND SECOND HALF IDENTICAL */
 	ROM_CONTINUE(           0x000000, 0x100000             )
 
 	ROM_REGION( 0x140000, REGION_SOUND1, 0 )	/* OKIM6295 #1 Samples */
 	/* Leave the 0x40000 bytes addressable by the chip empty */
-	ROM_LOAD( "bp947a.u42", 0x040000, 0x100000, CRC(2ce8ff2a) SHA1(8ef8c5b7d4a0e60c980c2962e75f7977faafa311) )	// FIRST AND SECOND HALF IDENTICAL
+	ROM_LOAD( "bp947a.u42", 0x040000, 0x100000, CRC(2ce8ff2a) SHA1(8ef8c5b7d4a0e60c980c2962e75f7977faafa311) )	/* FIRST AND SECOND HALF IDENTICAL */
 	ROM_CONTINUE(           0x040000, 0x100000             )
 
 	ROM_REGION( 0x140000, REGION_SOUND2, 0 )	/* OKIM6295 #2 Samples */
 	/* Leave the 0x40000 bytes addressable by the chip empty */
-	ROM_LOAD( "bp947a.u37", 0x040000, 0x100000, CRC(c3077c8f) SHA1(0a76316a81b7de78279b859549eb5161a721ac71) )	// FIRST AND SECOND HALF IDENTICAL
+	ROM_LOAD( "bp947a.u37", 0x040000, 0x100000, CRC(c3077c8f) SHA1(0a76316a81b7de78279b859549eb5161a721ac71) )	/* FIRST AND SECOND HALF IDENTICAL */
 	ROM_CONTINUE(           0x040000, 0x100000             )
 ROM_END
 
@@ -3924,42 +3723,40 @@ ROM_START( nmaster )
 	ROM_LOAD( "bp947a.u52", 0x600000, 0x200000, CRC(70c64875) SHA1(1c20ab100ccfdf42c97a25e4deb9041b83f5ca8d) )
 
 	ROM_REGION( 0x100000, REGION_GFX2, ROMREGION_DISPOSE )	/* Layer 0 */
-	ROM_LOAD( "bp947a.u48", 0x000000, 0x100000, CRC(04ff6a3d) SHA1(7187db436f7a2ab59a3f5c6ab297b3d740e20f1d) )	// FIRST AND SECOND HALF IDENTICAL
+	ROM_LOAD( "bp947a.u48", 0x000000, 0x100000, CRC(04ff6a3d) SHA1(7187db436f7a2ab59a3f5c6ab297b3d740e20f1d) )	/* FIRST AND SECOND HALF IDENTICAL */
 	ROM_CONTINUE(           0x000000, 0x100000             )
 
 	ROM_REGION( 0x100000, REGION_GFX3, ROMREGION_DISPOSE )	/* Layer 1 */
-	ROM_LOAD( "bp947a.u47", 0x000000, 0x100000, CRC(0de42827) SHA1(05d452ca11a31f941cb8a9b0cbb0b59c6b0cbdcb) )	// FIRST AND SECOND HALF IDENTICAL
+	ROM_LOAD( "bp947a.u47", 0x000000, 0x100000, CRC(0de42827) SHA1(05d452ca11a31f941cb8a9b0cbb0b59c6b0cbdcb) )	/* FIRST AND SECOND HALF IDENTICAL */
 	ROM_CONTINUE(           0x000000, 0x100000             )
 
 	ROM_REGION( 0x100000, REGION_GFX4, ROMREGION_DISPOSE )	/* Layer 2 */
-	ROM_LOAD( "bp947a.u46", 0x000000, 0x100000, CRC(0f9c906e) SHA1(03872e8be28637df66373bddb04ed91de4f9db75) )	// FIRST AND SECOND HALF IDENTICAL
+	ROM_LOAD( "bp947a.u46", 0x000000, 0x100000, CRC(0f9c906e) SHA1(03872e8be28637df66373bddb04ed91de4f9db75) )	/* FIRST AND SECOND HALF IDENTICAL */
 	ROM_CONTINUE(           0x000000, 0x100000             )
 
 	ROM_REGION( 0x140000, REGION_SOUND1, 0 )	/* OKIM6295 #1 Samples */
 	/* Leave the 0x40000 bytes addressable by the chip empty */
-	ROM_LOAD( "bp947a.u42", 0x040000, 0x100000, CRC(2ce8ff2a) SHA1(8ef8c5b7d4a0e60c980c2962e75f7977faafa311) )	// FIRST AND SECOND HALF IDENTICAL
+	ROM_LOAD( "bp947a.u42", 0x040000, 0x100000, CRC(2ce8ff2a) SHA1(8ef8c5b7d4a0e60c980c2962e75f7977faafa311) )	/* FIRST AND SECOND HALF IDENTICAL */
 	ROM_CONTINUE(           0x040000, 0x100000             )
 
 	ROM_REGION( 0x140000, REGION_SOUND2, 0 )	/* OKIM6295 #2 Samples */
 	/* Leave the 0x40000 bytes addressable by the chip empty */
-	ROM_LOAD( "bp947a.u37", 0x040000, 0x100000, CRC(c3077c8f) SHA1(0a76316a81b7de78279b859549eb5161a721ac71) )	// FIRST AND SECOND HALF IDENTICAL
+	ROM_LOAD( "bp947a.u37", 0x040000, 0x100000, CRC(c3077c8f) SHA1(0a76316a81b7de78279b859549eb5161a721ac71) )	/* FIRST AND SECOND HALF IDENTICAL */
 	ROM_CONTINUE(           0x040000, 0x100000             )
 ROM_END
 
 
-/***************************************************************************
-
-                            Power Instinct 2
-
-(c)1994 Atlus
-CPU: 68000, Z80
-Sound: YM2203, AR17961 (x2)
-Custom: NMK 112 (M6295 sample ROM banking), Atlus 8647-01  013, 038 (x4)
-X1 = 12 MHz
-X2 = 28 MHz
-X3 = 16 MHz
-
-***************************************************************************/
+/*
+ *                             Power Instinct 2
+ *
+ * (c)1994 Atlus
+ * CPU: 68000, Z80
+ * Sound: YM2203, AR17961 (x2)
+ * Custom: NMK 112 (M6295 sample ROM banking), Atlus 8647-01  013, 038 (x4)
+ * X1 = 12 MHz
+ * X2 = 28 MHz
+ * X3 = 16 MHz
+ */
 
 ROM_START( pwrinst2 )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 )		/* 68000 code */
@@ -4054,58 +3851,56 @@ ROM_START( pwrins2j )
 ROM_END
 
 /*
-
-Power Instinct Legends (US)
-Gouketsuji Ichizoku Saikyou Densetsu (Japan)
-Atlus, 1995
-
-PCB Layout
-----------
-
-AT047G2-B ATLUS
-|---------------------------------------------------------------|
-|LM324 M6295  G02_U53          Z80  16MHz 28MHz 12MHz  TA8030S  |
-|VOL          G02_U54 |------| SOUND_U3                TEXT_U82 |
-|      M6295  G02_U55 |NMK112|   6264         6264              |
-|uPC2505      G02_U56 |      |                        |------|  |
-|      4558           |------|                6264    |038   |  |
-|     Y3014   YM2203    PAL                           |9429WX|  |
-|                                            ATGS_U89 |------|  |
-|J       TEST_SW  62256                                         |
-|A    93C46       62256                       6264    |------|  |
-|M            |----SUB-BOARD-----|                    |038   |  |
-|M    |---|   |*P  P *P  P *P *P |      PAL   6264    |9429WX|  |
-|A    |   |   | R  R  R  R  R  R |                    |------|  |
-|     | 6 |   | 1  O  1  O  1  1 |           ATGS_U81           |
-|     | 8 |   | 2  G  2  G  2  2 |                    |------|  |
-|     | 0 |   | U  U  U  U  U  U |            6264    |038   |  |
-|     | 0 |   | 2  4  4  4  3  5 |                    |9429WX|  |
-|     | 0 |   |    5     4       |62256       6264    |------|  |
-|     |   |   |------------------|62256                         |
-|     |---|     PAL            |-------|     ATGS_U78 |------|  |
-|--------|                     |8647-01|              |038   |  |
-|*ATGS_U1|                     |013    |    KM416C256 |9429WX|  |
-|        |                     |9341E70|              |------|  |
-|        |G02_U66    G02_U63   |-------|                6264    |
-|        |  G02_U65    G02_U62   62256      KM416C256           |
-|*ATGS_U2|    G02_U64    G02_U61 62256                  6264    |
-|--------|------------------------------------------------------|
-Notes:
-      ROMs marked with * are located on a plug-in sub board
-      68000 clock - 16.000MHz
-      Z80 clock   - 8.000MHz [16/2]
-      6295 clocks - 3.000MHz [12/4], sample rate = 3000000 / 165
-      YM2203 clock- 4.000MHz [16/4]
-      VSync       - 57.5Hz
-      HSync       - 15.23kHz
-
-      ROMs -
-            U3       : 27C1001 EPROM
-            U82      : 27C040 EPROM
-            PR12*    : 27C040 EPROMs
-            PROG*    : 27C040 EPROMs
-            ALL other ROMs are soldered-in 16M 42 pin MASKROM (read as 27C160)
-*/
+ * Power Instinct Legends (US)
+ * Gouketsuji Ichizoku Saikyou Densetsu (Japan)
+ * Atlus, 1995
+ *
+ * PCB Layout
+ *
+ * AT047G2-B ATLUS
+ * |---------------------------------------------------------------|
+ * |LM324 M6295  G02_U53          Z80  16MHz 28MHz 12MHz  TA8030S  |
+ * |VOL          G02_U54 |------| SOUND_U3                TEXT_U82 |
+ * |      M6295  G02_U55 |NMK112|   6264         6264              |
+ * |uPC2505      G02_U56 |      |                        |------|  |
+ * |      4558           |------|                6264    |038   |  |
+ * |     Y3014   YM2203    PAL                           |9429WX|  |
+ * |                                            ATGS_U89 |------|  |
+ * |J       TEST_SW  62256                                         |
+ * |A    93C46       62256                       6264    |------|  |
+ * |M            |----SUB-BOARD-----|                    |038   |  |
+ * |M    |---|   |*P  P *P  P *P *P |      PAL   6264    |9429WX|  |
+ * |A    |   |   | R  R  R  R  R  R |                    |------|  |
+ * |     | 6 |   | 1  O  1  O  1  1 |           ATGS_U81           |
+ * |     | 8 |   | 2  G  2  G  2  2 |                    |------|  |
+ * |     | 0 |   | U  U  U  U  U  U |            6264    |038   |  |
+ * |     | 0 |   | 2  4  4  4  3  5 |                    |9429WX|  |
+ * |     | 0 |   |    5     4       |62256       6264    |------|  |
+ * |     |   |   |------------------|62256                         |
+ * |     |---|     PAL            |-------|     ATGS_U78 |------|  |
+ * |--------|                     |8647-01|              |038   |  |
+ * |*ATGS_U1|                     |013    |    KM416C256 |9429WX|  |
+ * |        |                     |9341E70|              |------|  |
+ * |        |G02_U66    G02_U63   |-------|                6264    |
+ * |        |  G02_U65    G02_U62   62256      KM416C256           |
+ * |*ATGS_U2|    G02_U64    G02_U61 62256                  6264    |
+ * |--------|------------------------------------------------------|
+ * Notes:
+ *       ROMs marked with * are located on a plug-in sub board
+ *       68000 clock - 16.000MHz
+ *       Z80 clock   - 8.000MHz [16/2]
+ *       6295 clocks - 3.000MHz [12/4], sample rate = 3000000 / 165
+ *       YM2203 clock- 4.000MHz [16/4]
+ *       VSync       - 57.5Hz
+ *       HSync       - 15.23kHz
+ *
+ *       ROMs -
+ *             U3       : 27C1001 EPROM
+ *             U82      : 27C040 EPROM
+ *             PR12*    : 27C040 EPROMs
+ *             PROG*    : 27C040 EPROMs
+ *             ALL other ROMs are soldered-in 16M 42 pin MASKROM (read as 27C160)
+ */
 
 ROM_START( plegends )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 )		/* 68000 code */
@@ -4204,53 +3999,51 @@ ROM_START( plegendj )
 ROM_END
 
 
-/***************************************************************************
-
-                                Sailor Moon
-
-(C) 1995 Banpresto
-PCB: BP945A
-CPU: TMP68HC000P16 (68000, 64 pin DIP)
-SND: Z84C0008PEC (Z80, 40 pin DIP), OKI M6295 x 2, YM2151, YM3012
-OSC: 28.000MHz, 16.000MHz
-RAM: NEC 43256 x 8, NEC 424260 x 2, Sanyo LC3664 x 5
-
-Other Chips:
-SGS Thomson ST93C46CB1 (EEPROM?)
-PALS (not dumped):
-      18CV8 label SMBG
-      18CV8 label SMZ80
-      18CV8 label SMCPU
-      GAL16V8 (located near BPSM-U47)
-
-GFX:  038 9437WX711 (176 pin PQFP)
-      038 9437WX711 (176 pin PQFP)
-      038 9437WX711 (176 pin PQFP)
-      013 9346E7002 (240 pin PQFP)
-
-On PCB near JAMMA connector is a small push button to access test mode.
-
-ROMS:
-BP945A.U9   27C040      Sound Program
-BP945A.U45  27C240      Main Program
-BPSM.U46    23C16000    Main Program?
-BPSM.U47    23C4000     Sound?
-BPSM.U48    23C16000    Sound?
-BPSM.U53    23C16000    GFX
-BPSM.U54    23C16000    GFX
-BPSM.U57    23C16000    GFX
-BPSM.U58    23C16000    GFX
-BPSM.U59    23C16000    GFX
-BPSM.U60    23C16000    GFX
-BPSM.U61    23C16000    GFX
-BPSM.U62    23C16000    GFX
-BPSM.U63    23C16000    GFX
-BPSM.U64    23C16000    GFX
-BPSM.U65    23C16000    GFX
-BPSM.U76    23C16000    GFX
-BPSM.U77    23C16000    GFX
-
-***************************************************************************/
+/*
+ *                                 Sailor Moon
+ *
+ * (C) 1995 Banpresto
+ * PCB: BP945A
+ * CPU: TMP68HC000P16 (68000, 64 pin DIP)
+ * SND: Z84C0008PEC (Z80, 40 pin DIP), OKI M6295 x 2, YM2151, YM3012
+ * OSC: 28.000MHz, 16.000MHz
+ * RAM: NEC 43256 x 8, NEC 424260 x 2, Sanyo LC3664 x 5
+ *
+ * Other Chips:
+ * SGS Thomson ST93C46CB1 (EEPROM?)
+ * PALS (not dumped):
+ *       18CV8 label SMBG
+ *       18CV8 label SMZ80
+ *       18CV8 label SMCPU
+ *       GAL16V8 (located near BPSM-U47)
+ *
+ * GFX:  038 9437WX711 (176 pin PQFP)
+ *       038 9437WX711 (176 pin PQFP)
+ *       038 9437WX711 (176 pin PQFP)
+ *       013 9346E7002 (240 pin PQFP)
+ *
+ * On PCB near JAMMA connector is a small push button to access test mode.
+ *
+ * ROMS:
+ * BP945A.U9   27C040      Sound Program
+ * BP945A.U45  27C240      Main Program
+ * BPSM.U46    23C16000    Main Program?
+ * BPSM.U47    23C4000     Sound?
+ * BPSM.U48    23C16000    Sound?
+ * BPSM.U53    23C16000    GFX
+ * BPSM.U54    23C16000    GFX
+ * BPSM.U57    23C16000    GFX
+ * BPSM.U58    23C16000    GFX
+ * BPSM.U59    23C16000    GFX
+ * BPSM.U60    23C16000    GFX
+ * BPSM.U61    23C16000    GFX
+ * BPSM.U62    23C16000    GFX
+ * BPSM.U63    23C16000    GFX
+ * BPSM.U64    23C16000    GFX
+ * BPSM.U65    23C16000    GFX
+ * BPSM.U76    23C16000    GFX
+ * BPSM.U77    23C16000    GFX
+ */
 
 ROM_START( sailormn )
 	ROM_REGION( 0x400000, REGION_CPU1, 0 )		/* 68000 code */
@@ -4281,16 +4074,16 @@ ROM_START( sailormn )
 	/* 2 bit part */
 	ROM_LOAD( "bpsm.u65", 0xa00000, 0x200000, CRC(f60fb7b5) SHA1(72cb8908cd687a330e14657664cd35037a52c39e) )
 	ROM_LOAD( "bpsm.u64", 0xc00000, 0x200000, CRC(6559d31c) SHA1(bf688123a4beff625652cc1844bf0dc192f5c90f) )
-	ROM_LOAD( "bpsm.u63", 0xe00000, 0x100000, CRC(d57a56b4) SHA1(e039b336887b66eba4e0630a3cb04cbd8fe14073) )	// FIRST AND SECOND HALF IDENTICAL
+	ROM_LOAD( "bpsm.u63", 0xe00000, 0x100000, CRC(d57a56b4) SHA1(e039b336887b66eba4e0630a3cb04cbd8fe14073) )	/* FIRST AND SECOND HALF IDENTICAL */
 	ROM_CONTINUE(         0xe00000, 0x100000             )
 
 	ROM_REGION( 0x240000, REGION_SOUND1, 0 )	/* OKIM6295 #0 Samples */
 	/* Leave the 0x40000 bytes addressable by the chip empty */
-	ROM_LOAD( "bpsm.u48", 0x040000, 0x200000, CRC(498e4ed1) SHA1(28d45a41702d9e5af4e214c1800b2e513ec84d51) )	// 16 x $20000
+	ROM_LOAD( "bpsm.u48", 0x040000, 0x200000, CRC(498e4ed1) SHA1(28d45a41702d9e5af4e214c1800b2e513ec84d51) )	/* 16 x $20000 */
 
 	ROM_REGION( 0x240000, REGION_SOUND2, 0 )	/* OKIM6295 #1 Samples */
 	/* Leave the 0x40000 bytes addressable by the chip empty */
-	ROM_LOAD( "bpsm.u47", 0x040000, 0x080000, CRC(0f2901b9) SHA1(ebd3e9e39e8d2bc91688dac19b99548a28b4733c) )	// 4 x $20000
+	ROM_LOAD( "bpsm.u47", 0x040000, 0x080000, CRC(0f2901b9) SHA1(ebd3e9e39e8d2bc91688dac19b99548a28b4733c) )	/* 4 x $20000 */
 	ROM_RELOAD(           0x0c0000, 0x080000             )
 	ROM_RELOAD(           0x140000, 0x080000             )
 	ROM_RELOAD(           0x1c0000, 0x080000             )
@@ -4325,29 +4118,27 @@ ROM_START( sailormo )
 	/* 2 bit part */
 	ROM_LOAD( "bpsm.u65", 0xa00000, 0x200000, CRC(f60fb7b5) SHA1(72cb8908cd687a330e14657664cd35037a52c39e) )
 	ROM_LOAD( "bpsm.u64", 0xc00000, 0x200000, CRC(6559d31c) SHA1(bf688123a4beff625652cc1844bf0dc192f5c90f) )
-	ROM_LOAD( "bpsm.u63", 0xe00000, 0x100000, CRC(d57a56b4) SHA1(e039b336887b66eba4e0630a3cb04cbd8fe14073) )	// FIRST AND SECOND HALF IDENTICAL
+	ROM_LOAD( "bpsm.u63", 0xe00000, 0x100000, CRC(d57a56b4) SHA1(e039b336887b66eba4e0630a3cb04cbd8fe14073) )	/* FIRST AND SECOND HALF IDENTICAL */
 	ROM_CONTINUE(         0xe00000, 0x100000             )
 
 	ROM_REGION( 0x240000, REGION_SOUND1, 0 )	/* OKIM6295 #0 Samples */
 	/* Leave the 0x40000 bytes addressable by the chip empty */
-	ROM_LOAD( "bpsm.u48", 0x040000, 0x200000, CRC(498e4ed1) SHA1(28d45a41702d9e5af4e214c1800b2e513ec84d51) )	// 16 x $20000
+	ROM_LOAD( "bpsm.u48", 0x040000, 0x200000, CRC(498e4ed1) SHA1(28d45a41702d9e5af4e214c1800b2e513ec84d51) )	/* 16 x $20000 */
 
 	ROM_REGION( 0x240000, REGION_SOUND2, 0 )	/* OKIM6295 #1 Samples */
 	/* Leave the 0x40000 bytes addressable by the chip empty */
-	ROM_LOAD( "bpsm.u47", 0x040000, 0x080000, CRC(0f2901b9) SHA1(ebd3e9e39e8d2bc91688dac19b99548a28b4733c) )	// 4 x $20000
+	ROM_LOAD( "bpsm.u47", 0x040000, 0x080000, CRC(0f2901b9) SHA1(ebd3e9e39e8d2bc91688dac19b99548a28b4733c) )	/* 4 x $20000 */
 	ROM_RELOAD(           0x0c0000, 0x080000             )
 	ROM_RELOAD(           0x140000, 0x080000             )
 	ROM_RELOAD(           0x1c0000, 0x080000             )
 ROM_END
 
 
-/***************************************************************************
-
-                                    Uo Poko
-Board: CV02
-OSC:    28.0, 16.0, 16.9 MHz
-
-***************************************************************************/
+/*
+ *                                     Uo Poko
+ * Board: CV02
+ * OSC:    28.0, 16.0, 16.9 MHz
+ */
 
 ROM_START( uopoko )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -4384,16 +4175,12 @@ ROM_END
 
 
 
-/***************************************************************************
+/* Drivers Init Routines - Rom decryption/unpacking, global vars etc. */
 
-
-    Drivers Init Routines - Rom decryption/unpacking, global vars etc.
-
-
-***************************************************************************/
-
-/* Tiles are 6 bit, 4 bits stored in one rom, 2 bits in the other.
-   Expand the 2 bit part into a 4 bit layout, so we can decode it */
+/**
+ * Tiles are 6 bit, 4 bits stored in one rom, 2 bits in the other.
+ * Expand the 2 bit part into a 4 bit layout, so we can decode it
+ */
 void sailormn_unpack_tiles( const int region )
 {
 	unsigned char *src		=	memory_region(region) + (memory_region_length(region)/4)*3 - 1;
@@ -4495,7 +4282,7 @@ DRIVER_INIT( cave )
 	cave_default_eeprom_length = 0;
 	cave_region_byte = -1;
 
-	cave_spritetype = 0;	// Normal sprites
+	cave_spritetype = 0;	/* Normal sprites */
 	cave_kludge = 0;
 	time_vblank_irq = 100;
 
@@ -4536,7 +4323,7 @@ DRIVER_INIT( agallet )
 
 	unpack_sprites();
 
-//  Speed Hack
+/* Speed Hack */
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0xb80000, 0xb80001, 0, 0, agallet_irq_cause_r);
 }
 
@@ -4573,7 +4360,7 @@ DRIVER_INIT( ddonpach )
 	cave_region_byte = -1;
 
 	ddonpach_unpack_sprites();
-	cave_spritetype = 1;	// "different" sprites (no zooming?)
+	cave_spritetype = 1;	/* "different" sprites (no zooming?) */
 	time_vblank_irq = 90;
 }
 
@@ -4586,10 +4373,10 @@ DRIVER_INIT( donpachi )
 	cave_region_byte = -1;
 
 	ddonpach_unpack_sprites();
-	cave_spritetype = 1;	// "different" sprites (no zooming?)
+	cave_spritetype = 1;	/* "different" sprites (no zooming?) */
 	time_vblank_irq = 90;
 
-	NMK112_set_paged_table(0, 0);	// chip #0 (music) is not paged
+	NMK112_set_paged_table(0, 0);	/* chip #0 (music) is not paged */
 }
 
 DRIVER_INIT( esprade )
@@ -4612,7 +4399,7 @@ DRIVER_INIT( gaia )
 	/* No EEPROM */
 
 	unpack_sprites();
-	cave_spritetype = 2;	// Normal sprites with different position handling
+	cave_spritetype = 2;	/* Normal sprites with different position handling */
 	time_vblank_irq = 2000;	/**/
 }
 
@@ -4637,7 +4424,7 @@ DRIVER_INIT( hotdogst )
 	cave_region_byte = -1;
 
 	unpack_sprites();
-	cave_spritetype = 2;	// Normal sprites with different position handling
+	cave_spritetype = 2;	/* Normal sprites with different position handling */
 	time_vblank_irq = 2000;	/**/
 }
 
@@ -4664,7 +4451,7 @@ DRIVER_INIT( mazinger )
 	cave_region_byte = 0x05;
 
 	unpack_sprites();
-	cave_spritetype = 2;	// Normal sprites with different position handling
+	cave_spritetype = 2;	/* Normal sprites with different position handling */
 	cave_kludge = 3;
 	time_vblank_irq = 2100;
 
@@ -4678,7 +4465,7 @@ DRIVER_INIT( metmqstr )
 	init_cave();
 
 	unpack_sprites();
-	cave_spritetype = 2;	// Normal sprites with different position handling
+	cave_spritetype = 2;	/* Normal sprites with different position handling */
 	cave_kludge = 3;
 	time_vblank_irq = 17376;
 }
@@ -4716,14 +4503,16 @@ DRIVER_INIT( pwrins2j )
 
 DRIVER_INIT( pwrinst2 )
 {
-	/* this patch fixes on of the moves, why is it needed? is the rom bad or is there another
-       problem? does the Japan set need it or not? */
+	/*
+	 * this patch fixes on of the moves, why is it needed? is the rom bad or is there another
+	 * problem? does the Japan set need it or not?
+	 */
 	init_pwrins2j();
 
-#if 1		//ROM PATCH
+#if 1		/* ROM PATCH */
 	{
 		UINT16 *rom = (UINT16 *)memory_region(REGION_CPU1);
-		rom[0xD46C/2] = 0xD482;			// kurara dash fix  0xd400 -> 0xd482
+		rom[0xD46C/2] = 0xD482;			/* kurara dash fix  0xd400 -> 0xd482 */
 	}
 #endif
 
@@ -4755,7 +4544,7 @@ DRIVER_INIT( sailormn )
 	cave_region_byte = 0x11;
 
 	unpack_sprites();
-	cave_spritetype = 2;	// Normal sprites with different position handling
+	cave_spritetype = 2;	/* Normal sprites with different position handling */
 	cave_kludge = 1;
 	time_vblank_irq = 2000;
 }
@@ -4783,30 +4572,20 @@ DRIVER_INIT( korokoro )
 	time_vblank_irq = 2000;	/**/
 }
 
-/***************************************************************************
-
-
-                                Game Drivers
-
-
-***************************************************************************/
-
-/*
-    In MAME 0.287.
-*/
+/* In MAME 0.287. */
 
 GAME( 1994, pwrinst2, 0,        pwrinst2, metmqstr, pwrinst2, ROT0,   "Atlus/Cave",                           "Power Instinct 2 (USA)"                  , 0 ) /* 94.04.08 */
 GAME( 1994, pwrins2j, pwrinst2, pwrinst2, metmqstr, pwrins2j, ROT0,   "Atlus/Cave",                           "Gouketsuji Ichizoku 2 (Japan)"           , 0 ) /* 94.04.08 */
-GAME( 1994, mazinger, 0,        mazinger, mazinger, mazinger, ROT90,  "Banpresto/Dynamic Pl. Toei Animation", "Mazinger Z"                              , 0 ) // region in eeprom
+GAME( 1994, mazinger, 0,        mazinger, mazinger, mazinger, ROT90,  "Banpresto/Dynamic Pl. Toei Animation", "Mazinger Z"                              , 0 ) /* region in eeprom */
 GAME( 1995, donpachi, 0,        donpachi, cave,     donpachi, ROT270, "Atlus/Cave",                           "DonPachi (US)"                           , 0 )
 GAME( 1995, donpachj, donpachi, donpachi, cave,     donpachi, ROT270, "Atlus/Cave",                           "DonPachi (Japan)"                        , 0 )
 GAME( 1995, metmqstr, 0,        metmqstr, metmqstr, metmqstr, ROT0,   "Banpresto/Pandorabox",                 "Metamoqester"                            , 0 )
 GAME( 1995, nmaster,  metmqstr, metmqstr, metmqstr, metmqstr, ROT0,   "Banpresto/Pandorabox",                 "Oni - The Ninja Master (Japan)"          , 0 )
 GAME( 1995, plegends, 0,        pwrinst2, metmqstr, pwrins2j, ROT0,   "Atlus/Cave",                           "Power Instinct Legends (USA)"            , 0 ) /* 95.06.20 */
 GAME( 1995, plegendj, plegends, pwrinst2, metmqstr, pwrins2j, ROT0,   "Atlus/Cave",                           "Gouketsuji Ichizoku Saikyou Densetsu (Japan)", 0 ) /* 95.06.20 */
-GAME( 1995, sailormn, 0,        sailormn, sailormn, sailormn, ROT0,   "Banpresto",                            "Pretty Soldier Sailor Moon (95/03/22B)"  , 0 ) // region in eeprom
-GAME( 1995, sailormo, sailormn, sailormn, sailormn, sailormn, ROT0,   "Banpresto",                            "Pretty Soldier Sailor Moon (95/03/22)"   , 0 ) // region in eeprom
-GAME( 1996, agallet,  0,        sailormn, sailormn, agallet,  ROT270, "Banpresto / Gazelle",                  "Air Gallet"                              , 0 ) // board was taiwan, region in eeprom
+GAME( 1995, sailormn, 0,        sailormn, sailormn, sailormn, ROT0,   "Banpresto",                            "Pretty Soldier Sailor Moon (95/03/22B)"  , 0 ) /* region in eeprom */
+GAME( 1995, sailormo, sailormn, sailormn, sailormn, sailormn, ROT0,   "Banpresto",                            "Pretty Soldier Sailor Moon (95/03/22)"   , 0 ) /* region in eeprom */
+GAME( 1996, agallet,  0,        sailormn, sailormn, agallet,  ROT270, "Banpresto / Gazelle",                  "Air Gallet"                              , 0 ) /* board was taiwan, region in eeprom */
 GAME( 1996, hotdogst, 0,        hotdogst, cave,     hotdogst, ROT90,  "Marble",                               "Hotdog Storm"                            , 0 )
 GAME( 1996, ppsatan,  0, ppsatan,  ppsatan,  ppsatan,  ROT0, "Kato Seisakujo Co., Ltd.", "Poka Poka Satan (Japan)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1997, ddonpach, 0,        ddonpach, cave,     ddonpach, ROT270, "Atlus/Cave",                           "DoDonPachi (International)"              , 0 )
@@ -4820,20 +4599,18 @@ GAME( 1998, uopoko,   0,        uopoko,   cave,     uopoko,   ROT0,   "Cave (Jal
 GAME( 1998, uopokoj,  uopoko,   uopoko,   cave,     uopoko,   ROT0,   "Cave (Jaleco license)",                "Puzzle Uo Poko (Japan)"                  , 0 )
 GAME( 1999, guwange,  0,        guwange,  guwange,  guwange,  ROT270, "Atlus/Cave",                           "Guwange (Japan)"                         , 0 )
 GAME( 1999, guwanges, guwange,  guwange,  guwange,  guwange,  ROT270, "Atlus/Cave",                           "Guwange (Japan Special Ver 2000 7-7)"    , 0 )
-GAME( 1999, gaia,     0,        gaia,     gaia,     gaia,     ROT0,   "Noise Factory",                        "Gaia Crusaders",        GAME_IMPERFECT_SOUND ) // cuts out occasionally
+GAME( 1999, gaia,     0,        gaia,     gaia,     gaia,     ROT0,   "Noise Factory",                        "Gaia Crusaders",        GAME_IMPERFECT_SOUND ) /* cuts out occasionally */
 GAME( 1999, korokoro, 0,        korokoro, korokoro, korokoro, ROT0,   "Takumi",                               "Koro Koro Quest (Japan)"                 , 0 )
 GAME( 1999, crusherm, 0, crusherm, korokoro, korokoro, ROT0, "Takumi", "Crusher Makochan (Japan)", 0 )
 GAME( 2001, theroes,  0, gaia,     theroes,  gaia,     ROT0, "Primetek Investments", "Thunder Heroes (set 1)", GAME_IMPERFECT_SOUND )
 
 /*
-    In MAME 0.287, but with a different set: other dumps, other CHDs, or
-    the MAME ROMs combined differently. Same game and version as in MAME.
-*/
+ * In MAME 0.287, but with a different set: other dumps, other CHDs, or
+ * the MAME ROMs combined differently. Same game and version as in MAME.
+ */
 
 GAME( 1995, donpachk, donpachi, donpachi, cave,     donpachi, ROT270, "Atlus/Cave",                           "DonPachi (Korea)"                        , 0 )
 
-/*
-    In HBMAME 0.289.4, not in MAME 0.287.
-*/
+/* In HBMAME 0.289.4, not in MAME 0.287. */
 
 GAME( 2021, ddonpachjh, ddonpach, ddonpach, cave, ddonpach, ROT270, "Olifante", "DoDonPachi (Japan, hack)", 0 )
